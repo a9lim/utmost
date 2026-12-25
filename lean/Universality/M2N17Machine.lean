@@ -587,7 +587,7 @@ theorem layout_split (P : Prog) : ∀ (σ : List Bool) (u k i : Nat), σ.length 
   | cons f P ih =>
     intro σ u k i hl h hf
     cases σ with
-    | nil => simp at hl
+    | nil => exact absurd hl.symm (Nat.succ_ne_zero _)
     | cons s0 σ =>
       have hl' : σ.length = P.length := by simpa using hl
       by_cases h1 : u < f.length
@@ -780,7 +780,7 @@ theorem layout_all (P : Prog) : ∀ σ : List Bool, σ.length = P.length →
   | cons f P ih =>
     intro σ hl hf
     cases σ with
-    | nil => simp at hl
+    | nil => exact absurd hl.symm (Nat.succ_ne_zero _)
     | cons s0 σ =>
       have hl' : σ.length = P.length := by simpa using hl
       cases P with
