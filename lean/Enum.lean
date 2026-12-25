@@ -30,6 +30,7 @@ the table the cheapest for the kernel is taken, by the costs of `costs`.
 
     enum emit M PLAN ROOT MODULE [certs=F,F] [proved=F,F] [weight=150000]
         [group=200] [heavy=60000] [lo=KEY hi=KEY] [costs=FILE] [holes=FILE]
+        [threads=8]
 
 reads such a list and writes the Lean modules of `MODULE` under the Lake
 source root `ROOT`: `MODULE.Syms`, `MODULE.Proved`, one `MODULE.Part<k>` a
@@ -49,13 +50,26 @@ weigh more than `weight` together, at 50 microseconds of kernel time a unit.
     enum calibrate M PLAN DIR [certs=F,F] [count=24]
 
 writes to `DIR` one module for each way the tables of the list pass, with
-the kernel checks of `count` of those tables, runs `lake env lean` on each,
-and prints the costs it measures in the format `costs` reads. Run it from
-the Lake directory.
+the kernel checks of `count` of those tables (four or twenty times as many
+for a cheap route), runs `lake env lean` on each, and prints the costs it
+measures in the format `costs` reads. Run it from the Lake directory.
 
     enum costs M
 
 prints the costs used when none are given.
+
+    enum key M SPEC...
+
+prints, for each machine in standard format, the key, the code and the
+table of the least normal form of its orbit, the row the walk reaches for
+it (`-` if no form of it is normal: its states do not all reach each other).
+
+    enum orbit M SPEC...
+
+prints the machines of the orbit of each, the machine itself first.
+
+`plan` and `emit` also take `ranges=LO:HI,LO:HI` in place of `lo` and `hi`:
+several slices, with gaps between them.
 -/
 
 open Utmost
@@ -85,6 +99,17 @@ def Opts.files (o : Opts) (k : String) : List String :=
   match o.kv.get? k with
   | some v => (v.splitOn ",").filter (· ≠ "")
   | none => []
+
+/-- The ranges of keys asked for: `ranges=LO:HI,LO:HI`, or `lo=` and `hi=`,
+    or the whole class, which ends at `all`. In key order. -/
+def Opts.ranges (o : Opts) (all : Nat) : List (Nat × Nat) :=
+  match o.kv.get? "ranges" with
+  | some v =>
+    ((v.splitOn ",").filterMap fun r =>
+      match r.splitOn ":" with
+      | [a, b] => some (a.toNat!, b.toNat!)
+      | _ => none).mergeSort fun a b => a.1 ≤ b.1
+  | none => [(o.nat "lo" 0, o.nat "hi" all)]
 
 /-! ## Symmetries and machines -/
 
@@ -268,18 +293,20 @@ structure Costs where
   rankKB : Nat
   row : Nat
 
-/-- The costs measured on `(3, 2)` for classes of at most three states and
-    on a sample of `(4, 2)` for the others
-    (`decidability/targets/4x2-enumeration.md`). The routes `typed`, `carry`
-    and `sweep` are priced out: their witnesses accept the same tables. -/
+/-- The costs `calibrate` measured on `(3, 2)` for classes of at most three
+    states and on a sample of `(4, 2)`, every thousandth table, for the
+    others (`decidability/targets/4x2-enumeration.md`); those of the routes
+    the samples had no table for are older measurements on tables another
+    route takes first. The routes `typed`, `carry` and `sweep` are priced
+    out: their witnesses accept the same tables. -/
 def defaultCosts (m : Nat) : Costs :=
   let big := 1000000000
   if m ≤ 3 then
-    ⟨#[250, 40, 20, 20, 1200, 35000, 25, 40, 50, 75, big, big, big, 400, 960, 5300, 25000,
-      55, 75, 110, 120, 140, 200, 300, 1500, 6400, 370, 750], 200, 400, 2000, 4000, 14⟩
+    ⟨#[250, 41, 22, 24, 1200, 35000, 27, 40, 50, 59, big, big, big, 400, 960, 5300, 25000,
+      52, 75, 111, 110, 142, 160, 300, 1500, 6400, 370, 750], 211, 355, 3010, 5590, 14⟩
   else
-    ⟨#[480, 50, 20, 20, 2400, 35000, 20, 40, 50, 60, big, big, big, 760, 1240, 10000, 50000,
-      60, 90, 140, 160, 190, 230, 470, 2000, 6400, 460, 1180], 300, 500, 3000, 6200, 12⟩
+    ⟨#[480, 56, 20, 26, 2400, 35000, 28, 36, 50, 66, big, big, big, 760, 1240, 10000, 50000,
+      67, 96, 135, 194, 212, 312, 541, 2000, 6400, 567, 1180], 335, 601, 18890, 5726, 12⟩
 
 def Costs.lines (c : Costs) : String :=
   String.join ((List.range c.route.size).map fun i => s!"{i}\t{c.route[i]!}\n") ++
@@ -459,30 +486,33 @@ def emit (m : Nat) [NeZero m] (o : Opts) (plan : Array Row) (root module : Strin
   let groupSize := max 1 (o.nat "group" 200)
   let heavy := o.nat "heavy" 60000
   let all := total m n
-  let lo0 := o.nat "lo" 0
-  let hi0 := o.nat "hi" all
+  let ranges := o.ranges all
   let W := s!"Decidability.M4N2.Witness {m}"
   -- The rows, worked out on several threads.
-  let threads := 8
+  let threads := max 1 (o.nat "threads" 8)
   let per := plan.size / threads + 1
   let tasks := (List.range threads).map fun t =>
     Task.spawn fun _ => (plan.extract (t * per) ((t + 1) * per)).map fun r =>
       (r, rowOut m costs st heavy r)
   let outs : Array (Row × Out) := tasks.foldl (fun acc t => acc ++ t.get) #[]
-  -- Cut into chunks.
+  -- Cut into chunks, range by range, with gaps between the ranges.
   let mut pieces : Array Piece := #[]
-  if lo0 > 0 then pieces := pieces.push ⟨lo0, true, #[]⟩
-  let mut cur : Array (Row × Out) := #[]
-  let mut w := 0
-  for x in outs do
-    if !cur.isEmpty && w + x.2.weight > maxWeight then
-      pieces := pieces.push ⟨x.1.key, false, cur⟩
-      cur := #[]
-      w := 0
-    cur := cur.push x
-    w := w + x.2.weight
-  pieces := pieces.push ⟨hi0, false, cur⟩
-  if hi0 < all then pieces := pieces.push ⟨all, true, #[]⟩
+  let mut done := 0
+  for (rlo, rhi) in ranges do
+    if done < rlo then pieces := pieces.push ⟨rlo, true, #[]⟩
+    let mut cur : Array (Row × Out) := #[]
+    let mut w := 0
+    for x in outs do
+      if x.1.key < rlo || rhi ≤ x.1.key then continue
+      if !cur.isEmpty && w + x.2.weight > maxWeight then
+        pieces := pieces.push ⟨x.1.key, false, cur⟩
+        cur := #[]
+        w := 0
+      cur := cur.push x
+      w := w + x.2.weight
+    pieces := pieces.push ⟨rhi, false, cur⟩
+    done := rhi
+  if done < all then pieces := pieces.push ⟨all, true, #[]⟩
   let other := s!"Emitted with `{module}`, which gives the command. Do not edit by hand."
   let footer := s!"\nend {module}\n"
   -- Theorems filed.
@@ -492,6 +522,7 @@ def emit (m : Nat) [NeZero m] (o : Opts) (plan : Array Row) (root module : Strin
     ",".intercalate (st.proved.toList.map fun (s, d, _, _) =>
       s!"\n  /- {s} -/ ({(ofSpec m s).code}, {d})") ++ "]\n\n" ++
     "/-- Each of those deciders is right for its machine. -/\n" ++
+    s!"set_option maxRecDepth {8 * st.proved.size + 1000} in\n" ++
     "theorem proved_ok : Utmost.Cell.Proved proved :=\n" ++
     String.join (st.proved.toList.map fun (_, _, t, _) => s!"  .cons {t} (by decide +kernel) <|\n") ++
     "  .nil\n"
@@ -590,7 +621,7 @@ def emit (m : Nat) [NeZero m] (o : Opts) (plan : Array Row) (root module : Strin
     s!"    group{ngroups - 1}_upTo) (by decide +kernel)\n"
   let about :=
     s!"Emitted by `lake exe enum emit {m} …`. Do not edit by hand.\n\n" ++
-    s!"The walk of `Utmost.Enum.sweep` over the class ({m}, {n}), keys {lo0} to {hi0 - 1}, in\n" ++
+    s!"The walk of `Utmost.Enum.sweep` over the class ({m}, {n}), {ranges.length} range(s) of keys, in\n" ++
     s!"{pieces.size} chunks and {ngroups} groups: {plan.size} tables, " ++
     s!"{(outs.filter (·.2.entry.isSome)).size} of them with a witness,\n{holes.size} holes." ++
     (if closed then " Nothing is left open." else " Not closed: there is a gap or a hole.")
@@ -644,6 +675,11 @@ def calibrate (m : Nat) [NeZero m] (o : Opts) (plan : Array Row) (dir : String) 
   let mut jobs : List (String × Nat × Nat × Task (Except IO.Error Nat)) := []
   for k in kinds do
     let rows := plan.filter (·.kind == k)
+    -- More rows of a cheap kind, so that its time stands out from the base.
+    let cheap := match k.toNat? with
+      | some i => costs.route.getD i 1000
+      | none => 1000
+    let count := if cheap < 100 then 20 * count else if cheap < 1000 then 4 * count else count
     let step := max 1 (rows.size / max 1 count)
     let picked := ((List.range count).filterMap fun i => rows[i * step]?).map fun r =>
       (r, rowOut m costs st 1000000000 r)
@@ -670,7 +706,7 @@ def calibrate (m : Nat) [NeZero m] (o : Opts) (plan : Array Row) (dir : String) 
 def usage : String :=
   "usage: enum count M | enum plan M [threads= step= lo= hi= costs=] | " ++
   "enum emit M PLAN ROOT MODULE [certs= proved= weight= group= heavy= lo= hi= costs= holes=] | " ++
-  "enum calibrate M PLAN DIR [certs= count=] | enum costs M"
+  "enum calibrate M PLAN DIR [certs= count=] | enum costs M | enum key M SPEC... | enum orbit M SPEC..."
 
 def run (m : Nat) [NeZero m] (cmd : String) (o : Opts) : IO UInt32 := do
   let n := 2
@@ -687,7 +723,7 @@ def run (m : Nat) [NeZero m] (cmd : String) (o : Opts) : IO UInt32 := do
     let costs ← readCosts m o
     let threads := o.nat "threads" 8
     let step := o.nat "step" 1
-    let all := leaves m n (o.nat "lo" 0) (o.nat "hi" (total m n))
+    let all := (o.ranges (total m n)).foldl (fun acc r => acc ++ leaves m n r.1 r.2) #[]
     let ls := if step ≤ 1 then all else
       ((List.range (all.size / step)).map fun i => all[i * step]!).toArray
     let per := ls.size / threads + 1
@@ -696,6 +732,24 @@ def run (m : Nat) [NeZero m] (cmd : String) (o : Opts) : IO UInt32 := do
     let out ← IO.getStdout
     for t in tasks do
       for line in t.get do out.putStrLn line
+    return 0
+  | "key", specs =>
+    for sp in specs do
+      let M := ofSpec m sp
+      let forms := (M :: (syms m n).map fun g => tabulate ((g.toSymmetry m n).onTM M)).filter
+        fun M' => Enum.normalB M'
+      match forms.foldl (fun (best : Option (TM m 2)) M' =>
+          match best with
+          | some b => if Enum.key M' < Enum.key b then some M' else some b
+          | none => some M') none with
+      | some L => IO.println s!"{Enum.key L}\t{L.code}\t{spec L}\t{sp}"
+      | none => IO.println s!"-\t-\t-\t{sp}"
+    return 0
+  | "orbit", specs =>
+    for sp in specs do
+      let M := ofSpec m sp
+      IO.println (" ".intercalate
+        (spec M :: (syms m n).map fun g => spec (tabulate ((g.toSymmetry m n).onTM M))))
     return 0
   | "emit", [plan, root, module] => emit m o (← readPlan plan) root module
   | "calibrate", [plan, dir] => calibrate m o (← readPlan plan) dir
