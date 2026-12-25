@@ -3,7 +3,86 @@ import Utmost.Fenced
 /-!
 # Machines whose margins hold finitely many words
 
-Work in progress: see `decidability/targets/4x2-structure.md`, section 10.
+This file decides halting for the machines of section 10 of
+`decidability/targets/4x2-structure.md` (case B7, `Margin`), for any number
+of states and symbols. `Utmost/Fenced.lean` is the case in which the only
+word is the empty one.
+
+**The setting.** A tape is given on finitely many cells, `h` of them from
+`lo` on, the head among them. The cells beyond on one side are a *margin* and
+what they hold, read outward, a *word*. The head steps onto the right margin
+only by a move right, so in a state some move right leads to (`entryB`). From
+then until it steps back the head stays out there, so what happens depends
+only on that state and the word: a *visit*. It is followed on a zipper
+(`vstep`, `vrun`), and `Rep P c q t` says that a configuration `c` of the
+machine holds the zipper `t` on the cells from `P` outward; `rep_step` is
+that the two then take the same step.
+
+**The condition** (`Closed M K D ws`, boolean `checkB`). A list of words `ws`
+with the empty word in it, each at most `D` cells long, such that the visit of
+each word in each entering state (`okB`)
+
+- halts within `K` steps, or
+- steps back within `K` steps and leaves a word of `ws`, up to blanks at its
+  end, or
+- carries a certificate `loopB M a b k` that it never ends.
+
+**The certificate.** After `a` steps the visit is still out there. Keep of
+its zipper the `k` cells behind the head, the head and the cells beyond.
+From that, `b ≥ 1` more steps do not go behind the `k` cells and end in the
+same state on a zipper that has the same head, the same cells beyond, and
+the same `k` cells behind (`extB`); it may have more behind those. `Rep` is
+relative to a cell, so the configuration then holds the zipper it held `b`
+steps before, from a cell at least as far out (`rep_ext`), and the stretch
+is repeated for ever (`never_of_loop`). This one rule covers the two of the
+note: a configuration that repeats, and a repeat shifted outward on cells not
+visited before.
+
+**The argument.** Call a time *good* when the head is on the cells given and
+each margin holds a word of its list (`Good`). Time `0` is good. From a good
+time that is not the last, the next step stays on the cells, which is a good
+time again, or it begins a visit to a word of the list; then the run halts
+within `K` more steps or is back within `K` steps, at a good time (`visit`,
+`progress`). At a good time every cell further than `D` from the cells given
+is blank, so the configuration is one of `m · h' · n ^ h'`, `h' = h + 2 D`,
+and a run that halts is never in the same configuration twice. So it takes
+fewer than `(K + 1) · (m · h' · n ^ h' + 1)` steps (`time_lt_of_good`), and
+the decider runs the machine that long.
+
+**The test** (`test W D K`). `find` looks for the lists and the certificates
+and nothing about it is proved; `checkB` checks what it found on both sides,
+and only that is proved to mean anything (`closed_of_check`). `find` is the
+search of `examples/structure.rs` step for step, with its bounds: at most `W`
+words of at most `D` cells, every visit resolved within `K` steps. The family
+with the tool's bounds is `family` (`W = 64`, `D = 32`, `K = 4096`).
+
+**Against the hand argument.** No step of section 10 failed. The statement
+here differs from it in these places.
+
+- The hand statement is for any machine whose sets of words are finite. The
+  theorem is for a machine with lists that pass `checkB`, so with a bound on
+  every visit that ends and a certificate for every visit that does not. A
+  machine with finite sets and a visit that never ends for a reason
+  `loopB` does not see is in the hand family and not in this one.
+- The hand bound is `m · (L + 2 D) · n ^ (L + 2 D)` steps with `D` a bound on
+  how far out a visit goes. Here `D` bounds the length of the words only and
+  the bound is `K + 1` times larger: good times are counted, not all times,
+  and nothing is said of where the head is during a visit.
+- "Depends only on the state and the word" is `Rep` and `rep_step`. The
+  cells given are fixed by the tape at time `0` (the head and the two lists of
+  the zipper, which may end in blanks) and do not change during the run, so
+  the question of a margin that begins elsewhere later does not arise.
+- Words are compared up to blanks at their end (`eqPad`) and not cut.
+
+**The same machines as `examples/structure.rs`.** `find` reports "never" at
+the step the tool does, with `a`, `b`, `k` read off the earlier moment the
+tool compares with: its time, the time since, and how far behind the head
+the run has been since. That `checkB` then passes is argued and not proved,
+and nothing in the theorem rests on it. The two tests were compared on each
+side separately (`decidability/open4x2/MarginFlags.lean`,
+`examples/margin_flags.rs`) on every orbit of `(3, 2)` (153,929, of which
+143,041 pass on both sides) and on 130,000 random tables of `(4, 2)`,
+`(3, 3)`, `(5, 2)` and `(2, 4)`, with no difference.
 -/
 
 namespace Utmost

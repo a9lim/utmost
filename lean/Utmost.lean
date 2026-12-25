@@ -23,6 +23,7 @@ import Utmost.Absorb
 import Utmost.OneSided
 import Utmost.Sustained
 import Utmost.Fenced
+import Utmost.Margin
 import Utmost.Pushdown
 import Utmost.OneInk
 import Utmost.TwoTag

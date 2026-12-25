@@ -804,6 +804,55 @@ scarcer direction: 132,296 left of 570,491. Three: 386,226 of 1,947,904.
 The row of section 7, "two arrivals come back and one or two halt", is down
 from 16,638 machines to 1,497.
 
+**In Lean [L]** (2026-12-25). `lean/Utmost/Margin.lean`:
+`Margin.family : Family m n`, for any number of states and symbols, with
+`Margin.machineDecidedBy : test W D K M = true → MachineDecidedBy M (decide K
+D M)`. Axioms: the test `propext`, the decider none, the theorem `propext`,
+`Classical.choice`, `Quot.sound`. No step of the argument above failed. What
+the Lean statement is, where it is not the statement above:
+
+- *A table, not a finite set.* The theorem is about a machine with two lists
+  of words that pass a check (`Closed`, boolean `checkB`): the empty word is
+  in the list, and the visit of each word in each entering state halts
+  within `K` steps, comes back within `K` steps with a word of the list, or
+  has a certificate that it never ends. A machine whose sets are finite but
+  one of whose endless visits has no such certificate is in the family above
+  and not in the Lean one.
+- *One rule for "never".* The certificate is `loopB M a b k`: `a` steps into
+  the visit, keep the `k` cells behind the head, the head and everything
+  beyond; `b ≥ 1` more steps from there do not go behind those `k` cells and
+  end in the same state with the same head, the same cells beyond and the
+  same `k` cells behind. The configuration then holds, from a cell at least
+  as far out, the zipper it held `b` steps before, so the stretch repeats
+  (`never_of_loop`). A repeated configuration is the case "same cell"; the
+  shifted repeat on fresh cells is the case where both moments are on a
+  fresh cell and `k` reaches back to the innermost cell visited between
+  them. The proof needs no shift of the tape: `Rep P c q t`, "`c` holds the
+  zipper `t` from the cell `P` outward", is already relative to `P`.
+- *The bound.* `(K + 1) · (m · h' · n ^ h' + 1)` steps with `h' = h + 2 D`,
+  where `D` bounds the length of the words and not how far out a visit goes:
+  the times with the head on the input are counted, at most `K + 1` steps
+  apart, and at those every cell further than `D` from the input is blank.
+- *The input* is the cells the zipper is given on (head and two lists), fixed
+  at time `0`. It never moves, so a visit always begins on the same cell and
+  "depends only on the state and the word" needs nothing more
+  (`Rep`, `rep_step`).
+- *Words* are compared up to blanks at the end, not cut.
+
+The test first runs the search of `structure.rs`, ported step for step and
+not proved (`find`), and then checks what it found. Compared with the tool on
+each side separately (`examples/margin_flags.rs`,
+`decidability/open4x2/MarginFlags.lean`): the 153,929 orbits of `(3, 2)` and
+130,000 random tables (60,000 of `(4, 2)`, 30,000 of `(3, 3)`, 20,000 of
+`(5, 2)`, 20,000 of `(2, 4)`), no difference **[N]**. Among the random
+tables the tool puts 1,918, 6,102, 805 and 5,538 in the case `Margin`.
+
+Kernel time for `decide +kernel` on the test, `(4, 2)` machines of the case:
+36 ms on average over 60 drawn at random (the tables have 2 to 63 words, 4
+at the median); 0.16 s for a table of 19 words and 1.2 s for one of 63
+(`lean/Decidability/MarginSamples.lean`). At the average, the 2.0 million
+machines of B7 are about 20 hours of one core.
+
 ## 11. `Typed`: margin words of finitely many types **[H]**
 
 Added 2026-12-25. It takes 282,476 of the 518,522 machines section 10 leaves.

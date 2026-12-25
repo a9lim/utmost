@@ -204,6 +204,23 @@ UTM encoders (`StandardUTMWitness` / `UniformUTMWitness`) must be computable
   such times in a halting run, and a visit lasts at most `m (m + 3) + 1`
   steps, which bounds the run (`Fenced.time_lt`); the decider runs the
   machine that long.
+- `Utmost/Margin.lean` — `Margin.family : Family m n`: the machines for
+  which the cells beyond the cells a tape is given on hold, whenever the head
+  is not among them, one of finitely many words (case B7 of
+  `decidability/targets/4x2-structure.md`, section 10; `Fenced` is the case of
+  the empty word alone). A visit beyond is followed on a zipper (`vrun`), and
+  `Rep P c q t` ties a configuration to the zipper it holds from the cell `P`
+  outward. `Closed M K D ws` (boolean `checkB`): the visit of each word of
+  `ws` in each entering state halts within `K` steps, comes back within `K`
+  steps with a word of `ws`, or has a certificate `loopB` that it never ends:
+  a stretch after which the zipper is the same from a cell at least as far
+  out (`never_of_loop`). At every time the head is on the given cells the
+  margins hold words of the lists (`Good`, `progress`), which bounds a
+  halting run by `(K + 1) · (m · h' · n ^ h' + 1)` steps, `h' = h + 2 D`
+  (`time_lt_of_good`); the decider runs the machine that long. The test
+  `test W D K` searches for the lists and certificates as
+  `examples/structure.rs` does (`find`, not proved) and checks them; only the
+  check is proved to mean anything.
 - `Utmost/Pushdown.lean` — `Pushdown.family : Family m n`: the machines every
   left move of which writes a blank, and their mirror images (case B4 of
   `decidability/targets/4x2-structure.md`). The tape left of the head is a
@@ -239,6 +256,9 @@ UTM encoders (`StandardUTMWitness` / `UniformUTMWitness`) must be computable
   `Utmost.Sustained` (depth 3), `Utmost.Fenced`, `Utmost.Pushdown` and
   `Utmost.OneInk` run in the kernel on one `(4, 2)` machine each, and the
   one-ink decider on the blank tape. No cell rests on it.
+- `Decidability/MarginSamples.lean` — The test of `Utmost.Margin` run in the
+  kernel on three `(4, 2)` machines, with tables of 4, 19 and 63 words. No
+  cell rests on it.
 - `Decidability/M2N3Slow.lean` — The six `(2, 3)` machines whose halting time
   is exponential in the input, each with `slowN_decided : MachineDecidedBy …`
   from a closed set and a rank. Not the cell: that needs every machine.
