@@ -163,6 +163,287 @@ def word (M : TM m 2) (q : Fin m) (s : Fin 2) (L R : Nat) : List (Sym m) :=
 def encode (M : TM m 2) (q : Fin m) (t : Tape 2) : List (Sym m) :=
   word M q t.head (num t.left) (num t.right)
 
+/-! ## Passes of the system -/
+
+theorem system_out (M : TM m 2) : (system M).out = out M := by
+  funext a
+  cases a <;> rfl
+
+theorem system_prod_isSome (M : TM m 2) {a : Sym m} (h : a ≠ .H) :
+    ((system M).prod a).isSome = true := by
+  cases a with
+  | H => exact absurd rfl h
+  | x => rfl
+  | mk r q s => rfl
+
+/-- No symbol of the word is the halting symbol. -/
+def NoH (w : List (Sym m)) : Prop := ∀ a ∈ w, a ≠ Sym.H
+
+@[simp] theorem noH_nil : NoH ([] : List (Sym m)) := fun _ h => absurd h (by simp)
+
+@[simp] theorem noH_cons (a : Sym m) (w : List (Sym m)) : NoH (a :: w) ↔ a ≠ .H ∧ NoH w := by
+  simp [NoH]
+
+@[simp] theorem noH_rep (n : Nat) (blk t : List (Sym m)) (hb : NoH blk) :
+    NoH (rep n blk t) ↔ NoH t := by
+  constructor
+  · intro h a ha
+    refine h a ?_
+    clear h hb
+    induction n with
+    | zero => exact ha
+    | succ n ih =>
+      rw [rep_succ]
+      exact List.mem_append_right _ ih
+  · intro h a ha
+    cases mem_rep ha with
+    | inl h' => exact hb a h'
+    | inr h' => exact h a h'
+
+/-- A pass over an even-length word with no halting symbol in it. -/
+theorem steps_even {M : TM m 2} {w : List (Sym m)} (hlen : w.length % 2 = 0)
+    (h2 : 2 ≤ w.length) (hH : NoH w) :
+    (system M).Steps w ((evens w).flatMap (out M)) := by
+  rw [← system_out]
+  exact TwoTag.Steps.pass_even hlen h2 fun a ha =>
+    system_prod_isSome M (hH a (mem_of_mem_evens ha))
+
+/-- A pass over an odd-length word with no halting symbol in it. -/
+theorem steps_odd {M : TM m 2} {a : Sym m} {w : List (Sym m)} (hlen : w.length % 2 = 0)
+    (h2 : 2 ≤ w.length) (ha : out M a ≠ []) (hH : NoH (a :: w)) :
+    (system M).Steps (a :: w) ((evens (a :: w)).flatMap (out M)).tail := by
+  rw [← system_out] at ha ⊢
+  exact TwoTag.Steps.pass_odd hlen h2 ha fun c hc =>
+    system_prod_isSome M (hH c (mem_of_mem_evens hc))
+
+/-! ## One machine step
+
+Four cases: the direction of the move, and the parity of the half tape the
+head moves onto. Each is three passes, with the two intermediate words written
+out. -/
+
+section Moves
+
+variable {M : TM m 2} {q q' : Fin m} {s w : Fin 2}
+
+theorem symA_of_step {d : Dir} (h : M.trans q s = .step w d q') : symA M q s = .mk .A q s := by
+  simp [symA, h]
+
+theorem right_even (h : M.trans q s = .step w .R q') (L k : Nat) :
+    (system M).Steps (word M q s L (2 * k)) (word M q' 0 (w.val + 2 * L) k) := by
+  have hA := symA_of_step h
+  have p1 : (system M).Steps (word M q s L (2 * k))
+      (.mk .C q s :: .x :: rep (w.val + 2 * L) [.mk .c q s, .x]
+        (.mk .S q s :: rep (2 * k) [.mk .s q s] [])) := by
+    have := steps_even (M := M) (w := word M q s L (2 * k))
+      (by simp [word] <;> omega) (by simp [word]) (by simp [word, hA])
+    simpa [word, hA, out, h] using this
+  have p2 : (system M).Steps
+      (.mk .C q s :: .x :: rep (w.val + 2 * L) [.mk .c q s, .x]
+        (.mk .S q s :: rep (2 * k) [.mk .s q s] []))
+      (.mk .D0 q s :: rep (w.val + 2 * L) [.mk .d1 q s, .mk .d0 q s]
+        (.mk .T1 q s :: .mk .T0 q s :: rep k [.mk .t1 q s, .mk .t0 q s] [])) := by
+    have := steps_odd (M := M) (a := .mk .C q s)
+      (w := .x :: rep (w.val + 2 * L) [.mk .c q s, .x]
+        (.mk .S q s :: rep (2 * k) [.mk .s q s] []))
+      (by simp <;> omega) (by simp <;> omega) (by simp [out, h]) (by simp)
+    simpa [out, h] using this
+  have p3 : (system M).Steps
+      (.mk .D0 q s :: rep (w.val + 2 * L) [.mk .d1 q s, .mk .d0 q s]
+        (.mk .T1 q s :: .mk .T0 q s :: rep k [.mk .t1 q s, .mk .t0 q s] []))
+      (word M q' 0 (w.val + 2 * L) k) := by
+    have := steps_odd (M := M) (a := .mk .D0 q s)
+      (w := rep (w.val + 2 * L) [.mk .d1 q s, .mk .d0 q s]
+        (.mk .T1 q s :: .mk .T0 q s :: rep k [.mk .t1 q s, .mk .t0 q s] []))
+      (by simp <;> omega) (by simp <;> omega) (by simp [out, h]) (by simp)
+    simpa [word, out, h] using this
+  exact p1.trans (p2.trans p3)
+
+theorem right_odd (h : M.trans q s = .step w .R q') (L k : Nat) :
+    (system M).Steps (word M q s L (2 * k + 1)) (word M q' 1 (w.val + 2 * L) k) := by
+  have hA := symA_of_step h
+  have p1 : (system M).Steps (word M q s L (2 * k + 1))
+      (.mk .C q s :: .x :: rep (w.val + 2 * L) [.mk .c q s, .x]
+        (.mk .S q s :: .mk .s q s :: rep (2 * k) [.mk .s q s] [])) := by
+    have := steps_even (M := M) (w := word M q s L (2 * k + 1))
+      (by simp [word] <;> omega) (by simp [word]) (by simp [word, hA])
+    simpa [word, hA, out, h] using this
+  have p2 : (system M).Steps
+      (.mk .C q s :: .x :: rep (w.val + 2 * L) [.mk .c q s, .x]
+        (.mk .S q s :: .mk .s q s :: rep (2 * k) [.mk .s q s] []))
+      (.mk .D1 q s :: .mk .D0 q s :: rep (w.val + 2 * L) [.mk .d1 q s, .mk .d0 q s]
+        (.mk .T1 q s :: .mk .T0 q s :: rep k [.mk .t1 q s, .mk .t0 q s] [])) := by
+    have := steps_even (M := M)
+      (w := .mk .C q s :: .x :: rep (w.val + 2 * L) [.mk .c q s, .x]
+        (.mk .S q s :: .mk .s q s :: rep (2 * k) [.mk .s q s] []))
+      (by simp <;> omega) (by simp) (by simp)
+    simpa [out, h] using this
+  have p3 : (system M).Steps
+      (.mk .D1 q s :: .mk .D0 q s :: rep (w.val + 2 * L) [.mk .d1 q s, .mk .d0 q s]
+        (.mk .T1 q s :: .mk .T0 q s :: rep k [.mk .t1 q s, .mk .t0 q s] []))
+      (word M q' 1 (w.val + 2 * L) k) := by
+    have := steps_even (M := M)
+      (w := .mk .D1 q s :: .mk .D0 q s :: rep (w.val + 2 * L) [.mk .d1 q s, .mk .d0 q s]
+        (.mk .T1 q s :: .mk .T0 q s :: rep k [.mk .t1 q s, .mk .t0 q s] []))
+      (by simp <;> omega) (by simp) (by simp)
+    simpa [word, out, h] using this
+  exact p1.trans (p2.trans p3)
+
+theorem left_even (h : M.trans q s = .step w .L q') (k R : Nat) :
+    (system M).Steps (word M q s (2 * k) R) (word M q' 0 k (w.val + 2 * R)) := by
+  have hA := symA_of_step h
+  have p1 : (system M).Steps (word M q s (2 * k) R)
+      (.mk .S q s :: rep (2 * k) [.mk .s q s]
+        (.mk .C q s :: .mk .z q s :: rep (w.val + 2 * R) [.mk .c q s, .mk .y q s] [])) := by
+    have := steps_even (M := M) (w := word M q s (2 * k) R)
+      (by simp [word] <;> omega) (by simp [word]) (by simp [word, hA])
+    simpa [word, hA, out, h] using this
+  have p2 : (system M).Steps
+      (.mk .S q s :: rep (2 * k) [.mk .s q s]
+        (.mk .C q s :: .mk .z q s :: rep (w.val + 2 * R) [.mk .c q s, .mk .y q s] []))
+      (.mk .T0 q s :: rep k [.mk .t1 q s, .mk .t0 q s]
+        (.mk .E1 q s :: .mk .E0 q s :: rep (w.val + 2 * R) [.mk .e1 q s, .mk .e0 q s] [])) := by
+    have := steps_odd (M := M) (a := .mk .S q s)
+      (w := rep (2 * k) [.mk .s q s]
+        (.mk .C q s :: .mk .z q s :: rep (w.val + 2 * R) [.mk .c q s, .mk .y q s] []))
+      (by simp <;> omega) (by simp <;> omega) (by simp [out, h]) (by simp)
+    simpa [out, h] using this
+  have p3 : (system M).Steps
+      (.mk .T0 q s :: rep k [.mk .t1 q s, .mk .t0 q s]
+        (.mk .E1 q s :: .mk .E0 q s :: rep (w.val + 2 * R) [.mk .e1 q s, .mk .e0 q s] []))
+      (word M q' 0 k (w.val + 2 * R)) := by
+    have := steps_odd (M := M) (a := .mk .T0 q s)
+      (w := rep k [.mk .t1 q s, .mk .t0 q s]
+        (.mk .E1 q s :: .mk .E0 q s :: rep (w.val + 2 * R) [.mk .e1 q s, .mk .e0 q s] []))
+      (by simp <;> omega) (by simp <;> omega) (by simp [out, h]) (by simp)
+    simpa [word, out, h] using this
+  exact p1.trans (p2.trans p3)
+
+theorem left_odd (h : M.trans q s = .step w .L q') (k R : Nat) :
+    (system M).Steps (word M q s (2 * k + 1) R) (word M q' 1 k (w.val + 2 * R)) := by
+  have hA := symA_of_step h
+  have p1 : (system M).Steps (word M q s (2 * k + 1) R)
+      (.mk .S q s :: .mk .s q s :: rep (2 * k) [.mk .s q s]
+        (.mk .C q s :: .mk .z q s :: rep (w.val + 2 * R) [.mk .c q s, .mk .y q s] [])) := by
+    have := steps_even (M := M) (w := word M q s (2 * k + 1) R)
+      (by simp [word] <;> omega) (by simp [word]) (by simp [word, hA])
+    simpa [word, hA, out, h] using this
+  have p2 : (system M).Steps
+      (.mk .S q s :: .mk .s q s :: rep (2 * k) [.mk .s q s]
+        (.mk .C q s :: .mk .z q s :: rep (w.val + 2 * R) [.mk .c q s, .mk .y q s] []))
+      (.mk .T1 q s :: .mk .T0 q s :: rep k [.mk .t1 q s, .mk .t0 q s]
+        (.mk .D1 q s :: .mk .D0 q s :: rep (w.val + 2 * R) [.mk .d1 q s, .mk .d0 q s] [])) := by
+    have := steps_even (M := M)
+      (w := .mk .S q s :: .mk .s q s :: rep (2 * k) [.mk .s q s]
+        (.mk .C q s :: .mk .z q s :: rep (w.val + 2 * R) [.mk .c q s, .mk .y q s] []))
+      (by simp <;> omega) (by simp) (by simp)
+    simpa [out, h] using this
+  have p3 : (system M).Steps
+      (.mk .T1 q s :: .mk .T0 q s :: rep k [.mk .t1 q s, .mk .t0 q s]
+        (.mk .D1 q s :: .mk .D0 q s :: rep (w.val + 2 * R) [.mk .d1 q s, .mk .d0 q s] []))
+      (word M q' 1 k (w.val + 2 * R)) := by
+    have := steps_even (M := M)
+      (w := .mk .T1 q s :: .mk .T0 q s :: rep k [.mk .t1 q s, .mk .t0 q s]
+        (.mk .D1 q s :: .mk .D0 q s :: rep (w.val + 2 * R) [.mk .d1 q s, .mk .d0 q s] []))
+      (by simp <;> omega) (by simp) (by simp)
+    simpa [word, out, h] using this
+  exact p1.trans (p2.trans p3)
+
+/-- A right move pushes `w` onto the left number and pops the bit `b` off the
+    right one. -/
+theorem right_move (h : M.trans q s = .step w .R q') (L k : Nat) (b : Fin 2) :
+    (system M).Steps (word M q s L (b.val + 2 * k)) (word M q' b (w.val + 2 * L) k) := by
+  match b with
+  | ⟨0, _⟩ =>
+    rw [show (⟨0, by omega⟩ : Fin 2).val + 2 * k = 2 * k from Nat.zero_add _]
+    exact right_even h L k
+  | ⟨1, _⟩ =>
+    rw [show (⟨1, by omega⟩ : Fin 2).val + 2 * k = 2 * k + 1 from Nat.add_comm _ _]
+    exact right_odd h L k
+
+/-- A left move pushes `w` onto the right number and pops the bit `b` off the
+    left one. -/
+theorem left_move (h : M.trans q s = .step w .L q') (k R : Nat) (b : Fin 2) :
+    (system M).Steps (word M q s (b.val + 2 * k) R) (word M q' b k (w.val + 2 * R)) := by
+  match b with
+  | ⟨0, _⟩ =>
+    rw [show (⟨0, by omega⟩ : Fin 2).val + 2 * k = 2 * k from Nat.zero_add _]
+    exact left_even h k R
+  | ⟨1, _⟩ =>
+    rw [show (⟨1, by omega⟩ : Fin 2).val + 2 * k = 2 * k + 1 from Nat.add_comm _ _]
+    exact left_odd h k R
+
+end Moves
+
+/-! ## The simulation -/
+
+/-- One machine step that does not halt is matched by at least one step of the
+    tag system, between the words of the two configurations. -/
+theorem steps_encode {M : TM m 2} {q q' : Fin m} {w : Fin 2} {d : Dir} {t : Tape 2}
+    (h : M.trans q t.head = .step w d q') :
+    (system M).Steps (encode M q t) (encode M q' (Tape.move d { t with head := w })) := by
+  obtain ⟨l, s, r⟩ := t
+  cases d with
+  | R =>
+    cases r with
+    | nil => exact right_even h (num l) 0
+    | cons b r => exact right_move h (num l) (num r) b
+  | L =>
+    cases l with
+    | nil => exact left_even h 0 (num r)
+    | cons b l => exact left_move h (num l) (num r) b
+
+/-- The word of a configuration is halted exactly when the machine's next
+    step halts. -/
+theorem isHalted_encode (M : TM m 2) (q : Fin m) (t : Tape 2) :
+    (system M).isHalted (encode M q t) = true ↔ M.trans q t.head = .halt := by
+  cases h : M.trans q t.head <;> simp [encode, word, symA, h, TwoTag.isHalted, system]
+
+/-- The relation the simulation keeps: a running configuration with its word,
+    a halted one with any halted word. -/
+def Related (M : TM m 2) : Config m 2 → List (Sym m) → Prop
+  | .halted _, w => (system M).isHalted w = true
+  | .running q t, w => w = encode M q t
+
+/-- The tag system of `M` halts on the word of a configuration exactly when
+    `M` halts from that configuration. -/
+theorem halts_encode (M : TM m 2) (q : Fin m) (t : Tape 2) :
+    (system M).Halts (encode M q t) ↔ HaltsFrom M q t := by
+  rw [TwoTag.halts_iff_iter, HaltsFrom, halts_iff_iter]
+  refine halts_iff_of_simulation (step M) (system M).step Config.isHalted (system M).isHalted
+    (Related M) (TwoTag.isHalted_step _) ?_ ?_ ?_ (a := .running q t) rfl
+  · intro a b hR ha
+    cases a with
+    | halted t => exact ⟨0, hR⟩
+    | running q t => exact absurd ha Bool.false_ne_true
+  · intro a b hR hb
+    cases a with
+    | halted t => exact ⟨0, rfl⟩
+    | running q t =>
+      cases hR
+      have h := (isHalted_encode M q t).mp hb
+      refine ⟨1, ?_⟩
+      show (step M (.running q t)).isHalted = true
+      simp [step, h, Config.isHalted]
+  · intro a b hR ha
+    cases a with
+    | halted t => exact absurd ha (by simp [Config.isHalted])
+    | running q t =>
+      cases hR
+      cases h : M.trans q t.head with
+      | halt =>
+        refine ⟨1, Nat.one_pos, ?_⟩
+        have hh := (isHalted_encode M q t).mpr h
+        show Related M (step M (.running q t)) ((system M).step (encode M q t))
+        simp only [step, h]
+        exact TwoTag.isHalted_step _ _ hh
+      | step w d q' =>
+        obtain ⟨k, hk, hrun⟩ := (steps_encode h).iter
+        refine ⟨k, hk, ?_⟩
+        show Related M (step M (.running q t)) _
+        simp only [step, h]
+        exact hrun
+
 end CockeMinsky
 
 end Utmost
