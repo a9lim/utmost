@@ -1,5 +1,6 @@
 import Utmost.Symmetry
 import Utmost.Closed
+import Utmost.Family
 
 /-!
 # Machines that never move left twice in a row
@@ -815,6 +816,13 @@ theorem machineDecidedBy_either (M : TM m n)
     rw [hL, Bool.false_or] at h
     have hd := machineDecidedBy M.reflect (noTwoLeft_of_check M.reflect h) q t.reflect
     exact hd.trans (haltsFrom_reflect M q t)
+
+/-- The machines that never move left twice in a row or never move right twice
+    in a row, as a family. -/
+def family : Family m n where
+  test M := noTwoLeftB M || noTwoLeftB M.reflect
+  decide := decideEither
+  sound := machineDecidedBy_either
 
 end Frontier
 

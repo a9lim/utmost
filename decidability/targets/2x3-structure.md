@@ -10,7 +10,8 @@ read. Each case carries one of four marks:
 - **conjecture**: expected, not shown.
 
 The split is not finished. Seven arguments cover 215,856 of the 230,599
-machines that have a halting instruction. The last case is a residue of 14,743
+machines that have a halting instruction, and the first two of them, which
+cover 139,471, are theorems in Lean. The last case is a residue of 14,743
 machines for which this note has no argument, listed in
 [`../structure/residue.txt`](../structure/residue.txt). That is far from a
 short list of exceptions, and the section on the residue says what is known
@@ -131,12 +132,40 @@ or takes the step into `B`, and from the configuration after that step the
 first half decides. The decider runs `M_A` until it halts, which it may do
 only after the one-state decider has said it will, so the search ends.
 
-**Lean.** `lean/Utmost/TwoPhase.lean`, for every `m` and `n`: see the
-statement there. If that file is absent from the tree you are reading, the
-half "from `A`" is by hand.
+**Lean.** `lean/Decidability/NeverLeft.lean`:
 
-This is the second lead of the brief, and it holds as stated: such a machine
-is two one-state machines in a row.
+```lean
+theorem NeverLeft.decideBefore_spec (M : TM m n) (q p : Fin m)
+    (hp : ∀ s w d q', M.trans p s = .step w d q' → q' = p)
+    (hq : ∀ s w d q', M.trans q s = .step w d q' → q' = q ∨ q' = p) (t : Tape n) :
+    decideBefore M q p t = true ↔ HaltsFrom M q t
+
+theorem NeverLeft.machineDecidedBy (M : TM 2 n)
+    (h : (neverLeftB M 0 || neverLeftB M 1) = true) :
+    MachineDecidedBy M (NeverLeft.decide M)
+```
+
+The first is for any number of states: `p` is never left and the instructions
+of `q` lead to `q` or `p`. The second is the case of two states, with
+`neverLeftB` the computable test.
+
+One point about the decider needs a decision by whoever uses it for a cell.
+`#print axioms NeverLeft.decide` lists `Classical.choice`. The search for the
+tape on which the run in `A` ends (`endTape`) has no bound on its length, so
+it is defined by recursion on a proof that the run halts, and that proof cites
+`OneState.decidedBy`, which uses `Classical.choice` in several lemmas. The
+axiom is inside a proof and nothing executed depends on it: the definition is
+not `noncomputable`, and `#eval` runs it (it agrees with simulation on 240
+random starts over four machines of C2). But the term does mention it, and
+`decidability/README.md` asks for a decider whose term does not. Two ways to
+remove it: make the half of `OneState.decidedBy` that says "the decider
+answers `true` only if the machine halts" free of choice, or bound the halting
+time of a one-state machine by a computable function and search with fuel.
+`#print axioms NeverLeft.machineDecidedBy`: `propext`, `Classical.choice`,
+`Quot.sound`.
+
+So the guess that such a machine is in effect a one-state machine holds: it
+is two of them in a row.
 
 ## The crossing lemma (hand)
 
@@ -310,8 +339,8 @@ actually comes back in.
 ## C8. The residue (14,743)
 
 [`../structure/residue.txt`](../structure/residue.txt) lists one
-representative of each orbit. All have both states reachable from each other,
-two left moves in a row somewhere and two right moves in a row somewhere.
+representative of each orbit. In all of them each state can reach the other,
+and two moves in a row are possible to the left and to the right.
 
 | Halting instructions | Moves in the rarer direction | Seas that absorb | Orbits |
 |---:|---:|---:|---:|
@@ -361,7 +390,7 @@ machines `0LA1RB???_2LA---0RB`. They lie in 13 different orbits: 7 in C6 and
 
 So the six machines of `M2N3Slow.lean` are not the machines with exponential
 halting times. They are the ones whose halting times passed the survey's cap
-of 4,000 steps at span 8; this counter needs 502 steps there. How many
+of 4,000 steps at span 8; from this start the counter needs 247 steps there. How many
 machines of C8 are exponential is not known here.
 
 **What separates the slow machines.** By table, nothing that I found beyond
@@ -371,7 +400,9 @@ them; C2, C5 and C6 allow exponential times. All seven exponential machines
 named above have one halting instruction and exactly two instructions in the
 rarer direction. In five of them those two lead to the same state; in the
 other two (`1LA0RA1LB_2RA0RB---` and `1LA0RB1LB_2RA0RA---`) they belong to the
-same state. Neither property is rare in C8. The counter above shows what such
+same state. Neither property is rare: of the 12,184 machines of C8 with one
+halting instruction and two instructions in the rarer direction, 4,238 have
+the first and 4,946 the second. The counter above shows what such
 a machine needs: a state that resets a digit and moves on, sets a digit and
 turns; another that walks back over reset digits; and a third symbol to turn
 it round. That takes four instructions and all three symbols, and leaves one
@@ -387,7 +418,48 @@ in should do. For the second I know of no argument short of a closed set and
 a rank for each machine, which is what `utmost rank` produces and what this
 note set out to avoid. A count of the two kinds was not made.
 
-## The three leads
+## As rows of a class table
+
+`lean/Utmost/Cell.lean` proves a class from a table in which every machine
+code passes a boolean row check: no halting instruction, or a symmetry lowers
+the code, or a closed set and a rank pass their checks. A structural theorem
+fits the same mould when it is stated as a test on the table and a decider
+that is right for every machine passing the test. `lean/Utmost/Family.lean`
+is that statement:
+
+```lean
+structure Family (m n : Nat) [NeZero n] where
+  test : TM m n → Bool
+  decide : TM m n → Fin m → Tape n → Bool
+  sound : ∀ M, test M = true → MachineDecidedBy M (decide M)
+```
+
+`Family.or` joins two families into one. `Frontier.family : Family m n` is C1
+and `NeverLeft.family : Family 2 n` is C2, so
+`Frontier.family.or NeverLeft.family` is one test and one decider for 139,471
+of the 230,599 rows of `(2, 3)` that would otherwise need a certificate.
+
+What `Cell` needs in order to use one, which I did not change since the file
+is another line of work: `rowOK` gets a fourth alternative
+`F.test (TM.ofCode m n c)`; `decideFuel`, where no symmetry lowers the code,
+asks `F.test M` before it looks for a certificate and answers `F.decide M q t`;
+and the proof of that branch is `F.sound M`. The tests are a few dozen table
+lookups, so a row that passes by a family costs the kernel almost nothing next
+to a closed set and a rank. The decider of a family is never evaluated by the
+kernel, only its test.
+
+Two things to check before relying on this. Whether the machines for which
+the certificate search finds no closed set lie in C1 or C2 is not known here;
+the list of them was not available to me. And `NeverLeft.decide` mentions
+`Classical.choice` (see C2), which a class decider built from it would
+inherit.
+
+C3, C4 and C5 are also tests on the table, with deciders that just run the
+machine for a computed number of steps, so each would be a `Family` once its
+bound is proved in Lean: 35,698 more rows. C7 is a test on the machine too,
+but an expensive one for the kernel (a graph on up to 104,976 nodes).
+
+## Three starting guesses, and what became of them
 
 1. *Count directions; a single instruction in one direction.* Machines with
    all moves one way are in C1. In the core (both states reachable from each
@@ -421,8 +493,10 @@ first visit to a non-blank cell; no turn after leaving the hull. No violation.
 
 ## Not done
 
-- The counts of C1 and C2 are from `cases.py`, not from Lean.
-- C3, C4 and C5 are table conditions with short proofs and would formalise
-  along the lines of `Frontier.lean`; the crossing lemma is the largest piece.
+- The counts of C1 and C2 are from `cases.py`, not from Lean. The Lean
+  theorems say that a machine passing the test is decided; how many machines
+  pass is counted outside the kernel.
+- C3, C4 and C5 are not formalised. C4 and C5 need no lemma beyond their own
+  paragraph; C3 needs the crossing lemma, which is the largest piece.
 - C6 needs its constants computed.
 - C8.
