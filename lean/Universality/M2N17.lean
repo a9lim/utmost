@@ -164,15 +164,15 @@ def Prog.isHalted (P : Prog) (s : PState) : Bool :=
 /-- The condition under which the machine follows the program for one step:
     the word has two symbols; a cell is read only while every family below
     its own is fresh, and the cells it puts out after the first are positive;
-    a halting address is beyond every cell and is read only while every
-    family but the top one is fresh. -/
+    a halting address is beyond every cell and every terminator, and is read
+    only while every family but the top one is fresh. -/
 def Prog.legalAt (P : Prog) (s : PState) : Bool :=
   match s.word with
   | u :: _ :: _ =>
     match locate P u with
     | some (k, i) =>
       (s.stale.take k).all (· == false) && ((P.getD k []).drop (i + 1)).all (1 ≤ ·)
-    | none => decide (size P ≤ u + 1) && (s.stale.take (P.length - 1)).all (· == false)
+    | none => decide (size P ≤ u) && (s.stale.take (P.length - 1)).all (· == false)
   | _ => false
 
 def Prog.init (P : Prog) (w : List Nat) : PState := ⟨w, replicate P.length false⟩

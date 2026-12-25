@@ -770,7 +770,7 @@ theorem rel_halted {sw : List (Fin k)} {s : PState} (hR : Rel S sw s)
     constructor
     · simp [Prog.isHalted, locate_halt]
     · have hl : (compile S).length - 1 = k + 3 := by rw [length_compile]; rfl
-      have hs : size (compile S) ≤ haltAddr S + 1 := by rw [size_compile, haltAddr]; omega
+      have hs : size (compile S) ≤ haltAddr S := by rw [size_compile, haltAddr]; omega
       simp only [Prog.legalAt, locate_halt, hl, take_st c (Nat.le_refl _), decide_eq_true hs,
         Bool.and_self]
 
