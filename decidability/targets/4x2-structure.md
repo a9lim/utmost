@@ -417,7 +417,14 @@ the first `0`, where `δ(q, 0)` halts or is `(c, R, p)`.
 
 The three claims were first checked by simulation: 3,000 of the 11,185, a
 dozen random tapes each from every state, no exception. In Lean:
-`OneTurn.machineDecidedBy`, test `leftB M || leftB M.reflect`.
+`OneTurn.machineDecidedBy`, test `leftB M || leftB M.reflect`, and
+`OneTurn.family`. The test, written again in Rust
+(`examples/oneturn_flags.rs`), agrees with the Lean one
+(`decidability/open4x2/OneTurnFlags.lean`) on all 403,361 orbits of `(3, 2)`,
+on 200,000 random `(4, 2)` tables and on the 35,107: it passes on exactly the
+11,185 of shape (B), 4,230 of them in the Lean core, and on 103 of the 333.
+All 11,185 have the loop moving right, so they pass by the mirror image; in
+876 of them the walk reaches `q`, and none of those is in the Lean core.
 
 **Shape (A): by hand, not in Lean.** The loop runs left turning zeros into
 ones and stops at the first `1`, where `δ(q, 1)` halts or is `(c, R, p)`.
@@ -428,7 +435,9 @@ the turn writes `c`; the walk from `p` over the `k` ones just written writes
 `w₀ … w_{k-1}` and arrives on the next new cell in its state `p_k`; then
 right over new cells until `q` meets a `0` again. The walk's instructions
 all read `1`, so `p_i` and `w_i` are one fixed sequence, periodic after at
-most `m` terms. Three things follow, each checked on 3,000 of the 23,922.
+most `m` terms. Four things follow. The first, the first half of the third,
+and that the loop starts only on new cells were checked on 3,000 of the
+23,922; the rest is argument only.
 
 - A run left that leaves the stored tape never ends, so a halting run stays
   right of the tape's left end. What has to be bounded is how often a round
