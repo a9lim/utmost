@@ -17,6 +17,7 @@
 //! over the refined sides. The rank search runs over the result, and what it
 //! leaves is printed transition by transition.
 //!
+//! `--pairs` tries every pair of the parity automata, one on each side.
 //! `--greedy` adds menu automata one at a time, keeping at each round the one
 //! that leaves the fewest transitions. `--menu` tries a fixed list of such automata (see `menu_labels`) on either
 //! side and on both, and `--lprod`/`--rprod` also take their names. `--save
@@ -105,10 +106,12 @@ fn refine(c: &Mitm, l: &Side, r: &Side) -> Mitm {
     out
 }
 
-/// The labelling automata tried by `--menu`: windows, the parity of the
-/// distance to the nearest cell holding a given symbol, the parity of the
-/// distance to the far end of the support, parities of counts, and whether a
-/// symbol occurs.
+/// The labelling automata tried by `--menu`: windows (`w1`, `w2`), the parity
+/// of the distance to the nearest cell holding a given symbol (`p0`, `p1`,
+/// `p2`), the parity of the distance to the far end of the support (`pe`),
+/// the parity of the length of the run of one symbol next to the head (`r0`,
+/// `r1`, `r2`), parities of counts (`c1`, `c2`, `c12`), and whether a symbol
+/// occurs (`has0`, `has1`, `has2`).
 fn menu_labels(n: usize) -> Vec<(String, Side)> {
     let mut out = vec![("w1".to_string(), Side::window(n, 1)), ("w2".to_string(), Side::window(n, 2))];
     if n == 3 {
@@ -117,6 +120,9 @@ fn menu_labels(n: usize) -> Vec<(String, Side)> {
             ("p1", "0,1,0/2,1,2/1,1,1"),
             ("p2", "0,0,1/2,2,1/1,1,1"),
             ("pe", "0,1,1/2,2,2/1,1,1"),
+            ("r0", "0,1,1/2,1,1/1,1,1"),
+            ("r1", "0,1,0/0,0,0"),
+            ("r2", "0,0,1/0,0,0"),
             ("c1", "0,1,0/1,0,1"),
             ("c2", "0,0,1/1,1,0"),
             ("c12", "0,1,1/1,0,0"),
@@ -169,6 +175,7 @@ fn run() -> Result<(), String> {
     let mut growth = 0usize;
     let mut dump: Option<String> = None;
     let mut greedy = false;
+    let mut pairs = false;
     let mut save: Option<String> = None;
     let (mut cand, mut left, mut right): (Option<String>, Option<Side>, Option<Side>) = (None, None, None);
     let (mut lwin, mut rwin) = (0usize, 0usize);
@@ -182,6 +189,7 @@ fn run() -> Result<(), String> {
             "--regrow" => regrow = true,
             "--quiet" => quiet = true,
             "--menu" => menu = true,
+            "--pairs" => (menu, pairs) = (true, true),
             "--greedy" => greedy = true,
             _ => {
                 let val = args.get(i).ok_or_else(|| format!("{flag} requires a value"))?;
@@ -325,6 +333,15 @@ fn run() -> Result<(), String> {
         }
         for l in &labels {
             combos.push((l, l));
+        }
+        if pairs {
+            let parity = |name: &str| name.starts_with('p') || name.starts_with('r');
+            combos.clear();
+            for l in labels.iter().filter(|l| parity(&l.0)) {
+                for r in labels.iter().filter(|r| parity(&r.0)) {
+                    combos.push((l, r));
+                }
+            }
         }
         for (l, r) in combos {
             let c = refine(&cert, &l.1, &r.1);
