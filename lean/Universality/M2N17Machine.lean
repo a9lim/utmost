@@ -211,6 +211,130 @@ local macro "tape_nf" "[" rules:Lean.Parser.Tactic.simpLemma,* "]" : tactic =>
     pl_I, pl_IR, pl_JR, pl_JL, pl_B, pl_BR, pl_BL, pl_DR, pl_DL, pl_B2, pl_C, pl_CR, pl_CL,
     pl_ER, pl_EL, pl_C2, $rules,*] at *)
 
+/-! ## Stage one: counting off the first address -/
+
+/-- One count. The head takes a `1` from the word, crosses the marked zone `F`
+    and the `1`s beyond it to the next `b`, marks it, and comes back. -/
+theorem zigzag (F : List (Fin 17)) (hF : F.all isLB = true) (a : Nat) (Rest R : List (Fin 17)) :
+    Reaches machine (.running q1 (Tape.atR (F ++ replicate a I ++ B :: Rest) (I :: R)))
+      (.running q1 (Tape.atR (IL :: F ++ replicate a IL ++ BL :: Rest) R)) := by
+  have hxs : (F ++ replicate a I).all (machine.loops .L q1) = true :=
+    all_append_of (all_imp hF (by decide)) (all_replicate_of (by decide) a)
+  have hys : ((F ++ replicate a I).reverse.map (machine.write q1) ++ [C2]).all
+      (machine.loops .R q1) = true :=
+    all_append_of (all_map_of (all_reverse_of
+      (all_append_of (all_imp hF (q := fun a => isLB a || a == I) (by decide))
+        (all_replicate_of (by decide) a))) (by decide)) (by decide)
+  have s1 := Reaches.atR_left machine (q := q1) (a := I) (w := C2) (q' := q1) rfl
+    (F ++ replicate a I ++ B :: Rest) R
+  have s2 := Reaches.sweepL machine q1 (F ++ replicate a I) hxs (B :: Rest) (C2 :: R)
+  have s3 := Reaches.atL_right machine (q := q1) (a := B) (w := BL) (q' := q1) rfl Rest
+    ((F ++ replicate a I).reverse.map (machine.write q1) ++ C2 :: R)
+  have s4 := Reaches.sweepR machine q1 ((F ++ replicate a I).reverse.map (machine.write q1) ++ [C2])
+    hys (BL :: Rest) R
+  have e : ((F ++ replicate a I).reverse.map (machine.write q1) ++ [C2]).reverse.map
+      (machine.write q1) ++ BL :: Rest = IL :: F ++ replicate a IL ++ BL :: Rest := by
+    have hF' : (F.map (machine.write q1)).map (machine.write q1) = F := by
+      rw [List.map_map]
+      exact map_eq_self_of_all hF (by decide)
+    simp only [List.reverse_append, List.map_append, List.map_reverse, List.reverse_reverse,
+      List.reverse_cons, List.reverse_nil, List.nil_append, List.map_cons,
+      List.map_replicate, List.reverse_replicate, List.append_assoc, List.cons_append, hF']
+    rfl
+  rw [e] at s4
+  simp only [List.append_assoc, List.cons_append, List.nil_append] at *
+  exact s1.trans (s2.trans (s3.trans s4))
+
+/-- Runs of `1`s closed by a `b` each: the program as the count sees it. -/
+def blocks (as : List Nat) : List (Fin 17) := as.flatMap fun a => replicate a I ++ [B]
+
+theorem blocks_cons (a : Nat) (as : List Nat) :
+    blocks (a :: as) = replicate a I ++ B :: blocks as := by
+  simp [blocks]
+
+theorem blocks_append (as bs : List Nat) : blocks (as ++ bs) = blocks as ++ blocks bs := by
+  simp [blocks]
+
+theorem all_blocks (as : List Nat) : (blocks as).all isIB = true := by
+  induction as with
+  | nil => rfl
+  | cons a as ih =>
+    rw [blocks_cons]
+    exact all_append_of (all_replicate_of (by decide) a) (all_cons_of (by decide) ih)
+
+/-- Stage one. One `1` of the word is spent for each block passed. -/
+theorem stage1 (as : List Nat) (F : List (Fin 17)) (hF : F.all isLB = true)
+    (Rest R : List (Fin 17)) :
+    Reaches machine (.running q1 (Tape.atR (F ++ blocks as ++ Rest) (replicate as.length I ++ R)))
+      (.running q1 (Tape.atR (replicate as.length IL ++ F ++ (blocks as).map toL ++ Rest) R)) := by
+  induction as generalizing F with
+  | nil => exact Reaches.refl _ _
+  | cons a as ih =>
+    have s1 := zigzag F hF a (blocks as ++ Rest) (replicate as.length I ++ R)
+    have hF' : (IL :: F ++ replicate a IL ++ [BL]).all isLB = true :=
+      all_append_of (all_append_of (all_cons_of (by decide) hF) (all_replicate_of (by decide) a))
+        (by decide)
+    have s2 := ih (IL :: F ++ replicate a IL ++ [BL]) hF'
+    have e : replicate as.length IL ++ (IL :: F ++ replicate a IL ++ [BL]) ++
+        (blocks as).map toL ++ Rest =
+        replicate (a :: as).length IL ++ F ++ (blocks (a :: as)).map toL ++ Rest := by
+      simp only [blocks_cons, List.length_cons, List.replicate_succ', List.map_append,
+        List.map_cons, List.map_replicate, List.append_assoc, List.cons_append, List.nil_append]
+      rfl
+    rw [e] at s2
+    simp only [blocks_cons, List.length_cons, List.replicate_succ, List.append_assoc,
+      List.cons_append, List.nil_append] at s1 s2 ⊢
+    exact s1.trans s2
+
+/-! ## Stage two: copying from a cell to the end of its family -/
+
+/-- From the end of stage one to the copying loop. The `c` after the first
+    address becomes a `1`, and the head crosses the marked zone to the cell. -/
+theorem toCopy (F : List (Fin 17)) (hF : F.all isLB = true) (Rest R : List (Fin 17)) :
+    Reaches machine (.running q1 (Tape.atR (F ++ Rest) (C :: R)))
+      (.running q2 (Tape.atL Rest ((F.map (machine.write q2)).reverse ++ IR :: R))) := by
+  have s1 := Reaches.atR_left machine (q := q1) (a := C) (w := IR) (q' := q2) rfl (F ++ Rest) R
+  have s2 := Reaches.sweepL machine q2 F (all_imp hF (by decide)) Rest (IR :: R)
+  tape_nf []
+  exact s1.trans s2
+
+/-- Copy one `1`: mark it in the cell, cross to the right end, write a `1`
+    there and come back. -/
+theorem copy1 (Mid : List (Fin 17)) (hMid : Mid.all ok2 = true) (Rest : List (Fin 17)) :
+    Reaches machine (.running q2 (Tape.atL (I :: Rest) Mid))
+      (.running q2 (Tape.atL Rest (IR :: Mid.map arr ++ [IR]))) := by
+  have s1 := Reaches.atL_right machine (q := q2) (a := I) (w := IL) (q' := q2) rfl Rest Mid
+  have s2 := Reaches.sweepR machine q2 Mid (all_imp hMid (by decide)) (IL :: Rest) []
+  have s3 := Reaches.atR_nil_left machine (q := q2) (w := IR) (q' := q2) rfl
+    (Mid.reverse.map (machine.write q2) ++ IL :: Rest)
+  have hxs : (Mid.reverse.map (machine.write q2) ++ [IL]).all (machine.loops .L q2) = true :=
+    all_append_of (all_map_of (all_reverse_of hMid) (by decide)) (by decide)
+  have s4 := Reaches.sweepL machine q2 (Mid.reverse.map (machine.write q2) ++ [IL]) hxs Rest [IR]
+  have h : (Mid.map (machine.write q2)).map (machine.write q2) = Mid.map arr := by
+    rw [List.map_map]
+    exact map_congr_of_all hMid (by decide)
+  tape_nf [h]
+  exact s1.trans (s2.trans (s3.trans s4))
+
+/-- Copy a run of `1`s. -/
+theorem copyN (j : Nat) (Mid : List (Fin 17)) (hMid : Mid.all ok2 = true) (Rest : List (Fin 17)) :
+    Reaches machine (.running q2 (Tape.atL (replicate (j + 1) I ++ Rest) Mid))
+      (.running q2 (Tape.atL Rest
+        (replicate (j + 1) IR ++ Mid.map arr ++ replicate (j + 1) IR))) := by
+  induction j generalizing Mid with
+  | zero => exact copy1 Mid hMid Rest
+  | succ j ih =>
+    have s1 := copy1 Mid hMid (replicate (j + 1) I ++ Rest)
+    have hMid' : (IR :: Mid.map arr ++ [IR]).all ok2 = true :=
+      all_append_of (all_cons_of (by decide) (all_map_of hMid (by decide))) (by decide)
+    have s2 := ih (IR :: Mid.map arr ++ [IR]) hMid'
+    have h : (Mid.map arr).map arr = Mid.map arr := by
+      rw [List.map_map]
+      exact List.map_congr_left fun a _ => (by decide : ∀ a : Fin 17, (arr ∘ arr) a = arr a) a
+    simp only [List.replicate_succ] at s1 s2 ⊢
+    tape_nf [h]
+    exact s1.trans s2
+
 end M2N17
 
 end Utmost
