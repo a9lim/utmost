@@ -1912,6 +1912,78 @@ processes (3.5 min), which prints the least depth for each machine;
 `cores 4 2 6` on the sample (40 s); `cores 3 2` (50 s). The lists are those
 of the run above.
 
+**`Margin` and `Typed` as routes, and the order** (added 2026-12-25, after
+the paragraph above). `routes` has fifteen entries: `margin` and `typed`
+(`Margin.test 64 32 4096`, `Typed.test 64 32 4096`, the tool's bounds) are
+added, and the list is put in the order that costs the kernel least:
+`one-sided`, `fenced`, `one-ink`, `pushdown`, `sustained-3`, `dead-halt-20`,
+`frontier`, `absorb`, `first-visit`, `margin`, `typed`, `window-cell`,
+`window-1`, `window-2`, `window-3`. The decider still depends on `propext`
+and `Quot.sound` only. With the fifteen, every figure but the last exact:
+
+| | Orbits |
+|---|---:|
+| Left by the five routes of section 3 | 2,553,502 |
+| `dead-halt-20` takes | 301,136 |
+| `frontier`, `absorb`, `first-visit` take | 0 |
+| `margin` takes | 1,816,861 |
+| `typed` takes | 227,885 |
+| **Left by the first eleven routes** (exact) | **207,620** |
+| `window-cell`, `window-1` take | 0 |
+| `window-2`, `window-3` take (a sample of one in twenty: 0 of 10,381; one machine known) | a few |
+| **`Core`: left by all fifteen** | **207,620 less what the two wide windows take: at most 207,619** |
+
+- **Against the tool.** The tool leaves 236,046 after `Margin` and `Typed`.
+  On the 2,553,502 the Lean tests alone accept 2,022,971 (`margin`) and
+  288,899 more (`typed`), and no machine passes `margin` and fails `typed`.
+  On the tool's 2,518,395 they are the tool's cases machine for machine:
+  1,999,873, 282,476, and the 236,046 rejected by both. The other 35,107
+  are `OneTurn`, which the tool takes on the literature and Lean does not:
+  `margin` accepts 23,098 of them, `typed` 6,423, and 5,586 are left. So
+  the two leave 241,632 = 236,046 + 5,586, and `dead-halt-20` takes 34,012
+  of those.
+- **What the 207,620 are**, by the tool's cases: 97,300 of the 114,161 of
+  its core (B10), 104,734 of the 121,885 of `Carry` (B9, a hand proof with
+  no Lean family), and the 5,586 `OneTurn`. `dead-halt-20` takes 16,861 of
+  the tool's core (three more than depth 13 does), 17,151 of `Carry` and
+  none of those `OneTurn`.
+- **The windows take nothing new.** Every one of the 210,950 machines
+  `window-cell` and `window-1` accept passes `margin`. `window-2` and
+  `window-3` cost 62 ms a machine on the 207,620, 27 minutes on eight
+  processes, so they were run on every twentieth: none of 10,381 passes.
+  `0LA0LB_1LC---_1RC0RD_0RC0RA` is among the 207,620 and passes `window-3`
+  (above), so the core is at most 207,619; by the sample the wide windows
+  take fewer than about 60.
+- **The order, and what it rests on.** Kernel time of `decide +kernel` on
+  each test, for ten machines of the sample that the five reject: 17 ms,
+  4 ms, 0.4 ms, 2 ms and 138 ms for the five; 45 ms for `dead-halt-20`; 1 to
+  3 ms for `frontier`, `absorb`, `first-visit`; 31 ms and 104 ms for
+  `window-cell` and `window-1`. `margin` is 36 ms where it passes (section
+  10) and 0.5 to 2.6 s where it fails; `typed` is about twice `margin` where
+  `margin` passes and 1.3 to 3.3 s otherwise, since it runs the search of
+  `margin` first; `window-2` is 0.7 s where it passes and 1 to 4 s where it
+  fails; `window-3` is 5 s and 6 to 40 s. So `typed` costs the kernel less
+  than either wide window and accepts more than half of what reaches it,
+  where the windows accept next to nothing: the windows go last. Compiled,
+  a machine the five reject costs 33 µs for `dead-halt-20`, 78 µs for
+  `margin`, 370 µs for `typed`, 2.6 ms and 14 ms for the wide windows.
+- **`margin` could be left out.** It accepts nothing `typed` does not, and
+  a machine it rejects pays its search twice. It is kept because its
+  decider only runs the machine, and because where it passes it is the
+  cheaper test.
+
+For `(3, 2)` with the fifteen, exactly: the five leave 3,958, `dead-halt-20`
+takes 401, `margin` 2,763, `typed` 519, the windows none, and **275** are
+left where 1,871 were.
+
+**Run for this paragraph:** `cores 4 2 11 9` (the letters of `margin` and
+`typed` alone) on the 2,553,502 in eight processes (3 min);
+`cores 4 2 15 13` (the wide windows) on every twentieth of the 207,620 in
+eight processes (1.5 min); `cores 3 2` (50 s); the kernel times from ten
+machines, one file a test. The letters of `dead-halt-20` and of the narrow
+windows are those of the runs above. The comparison with the tool uses the
+lists of `structure 4 2 --list`.
+
 ## 23. The multiplier regime
 
 Added 2026-12-25, by a separate session working only on the machines whose
