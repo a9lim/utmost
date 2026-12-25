@@ -1,10 +1,21 @@
-import Universality.M2N17Transform
+import Universality.M2N17.Transform
 
 /-!
-# `MachineSpec` for the `(2,17)` candidate: work in progress
+# `MachineSpec` for the `(2,17)` machine
 
-The machine against the model of family programs, stage by stage. The plan is
-in `universality/2x17.md`, section 5.
+`machineSpec` proves `M2N17.MachineSpec`: the machine halts on the tape of a
+family program exactly when the program halts, on every run all of whose
+steps are legal.
+
+One step of the program is one cycle of the machine (`cycle`). The count
+(`stage1`) spends one `1` of the first address for each `b` it marks, and so
+reaches the cell the address names; legality says every terminator it
+crosses is fresh. The copy (`prodCopy`) appends the cell and the cells after
+it in its family to the word, and at the terminator toggles the far cell
+(`closeB`), which is the one place this machine differs from the `(2,18)`
+one. The last stage (`finish`, `reopen`) restores the program and drops the
+two addresses read. On a halting address the count runs into the wall
+(`halting`).
 -/
 
 namespace Utmost
@@ -965,9 +976,6 @@ theorem machineSpec : MachineSpec := by
           obtain ⟨j, hj, hit⟩ := hc.iter_pos_of_ne (by rw [hz]; exact startCfg_ne P z _ _ _)
           rw [hstep] at hleg' ⊢
           exact ⟨j, hj, by simpa [toggle_length] using hl, hleg', z + u + v + 2, hit⟩
-
-/-- A standard universal Turing machine with 2 states and 17 symbols. -/
-def universal : StandardUTMWitness machine := witness machineSpec transformSpec
 
 end M2N17
 

@@ -1,12 +1,11 @@
-import Universality.M2N17
+import Universality.M2N17.Program
 
 /-!
 # `TransformSpec` for the `(2,17)` candidate
 
 `transformSpec` proves `M2N17.TransformSpec`: on the program `compile S` of a
 2-tag system whose run is never short, every step is legal and the program
-halts exactly when the system does. With it the `(2,17)` claim rests on
-`M2N17.MachineSpec` alone, which is still open (`witnessOfMachineSpec`).
+halts exactly when the system does.
 
 The proof reads the word of the program as a sequence of items: segments
 `[b₀, μ, b₁]` of symbols, pairs `μ μ` and inert blocks `ω μ w t w' t`. A
@@ -843,11 +842,6 @@ theorem transformSpec : TransformSpec := by
       h0
     unfold Prog.Halts TwoTag.Halts
     simpa [TwoTag.run_eq_iter] using this
-
-/-- A standard universal Turing machine with 2 states and 17 symbols, if
-    `MachineSpec` holds. -/
-def witnessOfMachineSpec (hM : MachineSpec) : StandardUTMWitness machine :=
-  witness hM transformSpec
 
 end M2N17
 
