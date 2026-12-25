@@ -1853,6 +1853,65 @@ on the 2,553,502 (6 min); `cores 4 2 12` on the two samples (3.5 min);
 `structure 4 2 --core` for the tool's core (35 s); `cores 3 2` on the list
 of `(3, 2)` (45 s). The lists are not kept in the repository.
 
+**`DeadHalt` as a route** (added 2026-12-25, later the same day).
+`lean/Utmost/DeadHalt.lean` has the family of section 23.4 for any class,
+and `routes` has it at depth 20 as its sixth entry, `dead-halt-20`, after the
+five of section 3 and before the others, so the list has thirteen. The
+numbers above are of the twelve and stand as they were written. With the
+thirteen:
+
+| | Orbits |
+|---|---:|
+| Strongly connected, with a halting transition | 9,991,252 |
+| `dead-halt-20` would take if it were first (exact) | 1,516,380 |
+| Left by the five routes of section 3 | 2,553,502 |
+| `dead-halt-20` takes of those (exact) | 301,136 |
+| … of which `window-cell` and `window-1` took before | 13,017 |
+| **Left by the first eleven routes** (exact) | **2,054,433** |
+| `window-2` and `window-3` take (from the sample) | about 1,064,000 |
+| **`Core`: left by all thirteen** (from the sample) | **about 990,000**, ± 10,000 (two standard errors) |
+
+- **What it takes from the core.** Of the 23,377 machines of the sample that
+  the twelve routes leave, `dead-halt-20` accepts 3,532, which is 15.1%:
+  about 177,000 of the 1,167,000. Of the sample's 46,945 that ten routes
+  leave it accepts 5,772, and of the 41,173 others the two wide windows
+  leave 19,845, which is 48.2% of the exact 2,054,433.
+- **By depth.** The least `k` at which the test passes, for the 301,136:
+
+  | `k` | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11–13 | 14–16 | 17–20 |
+  |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+  | Machines | 195,560 | 60,292 | 19,540 | 13,026 | 4,697 | 2,428 | 1,851 | 1,256 | 828 | 1,183 | 379 | 96 |
+
+  In the sample of the twelve-route core the same count is 2,470, 640, 222,
+  125, 35, 21, 11, 1, 3 for `k` from 2 to 10, then one machine at 11, two at
+  14 and one at 19. So depth 13, where the tool's core stops (23.4), has all
+  but three of the 3,532, and depth 2 alone has seven in ten.
+- **Why depth 20 and one route.** A test at depth `k` passes at every larger
+  depth (the last `k` instructions of a longer sequence are a sequence, with
+  less known); this is not proved in Lean, and on the sample the letter of
+  `dead-halt-20` is `1` exactly where some depth up to 20 passes. The
+  compiled test costs 4 µs a machine at depth 13, 10 µs at 16 and 33 µs at
+  20, against 3 ms and 20 ms for the two wide windows, so the depth is not a
+  cost. Past 20 it becomes one: depths 21 to 28 on the first 27,443 of the
+  sample's 45,027 machines that fail at 20 took three minutes and accepted
+  none.
+- **Why sixth.** The core is the same wherever the route stands. Sixth
+  keeps the five letters `Cores.lean` compares with the tool's, and puts a
+  test of microseconds before the windows.
+- **The same test as the tool's.** On the 114,161 machines of the tool's
+  core, `cores dead 4 14` and `multipliers --dead 14` give the same least
+  `k` for every machine: 16,858 pass, in the numbers of 23.4. At depth 2 the
+  13,212 are also those of `decidability/multipliers/deadhalt.py`.
+
+For `(3, 2)` with the thirteen, exactly: the five leave 3,958, `dead-halt-20`
+takes 401, the windows 50, 548, 1,099 and 220, and 1,640 are left where
+1,871 were.
+
+**Run for this paragraph:** `cores dead 4 20` on the 9,991,252 in eight
+processes (3.5 min), which prints the least depth for each machine;
+`cores 4 2 6` on the sample (40 s); `cores 3 2` (50 s). The lists are those
+of the run above.
+
 ## 23. The multiplier regime
 
 Added 2026-12-25, by a separate session working only on the machines whose
@@ -2100,6 +2159,48 @@ ones are also `DeadHalt`. Together the three take 28,333 machines, and
 left: 75,059 counters, 3,776 with an unresolved visit, 4,197 of another
 shape, 673 with two `Sweep` sides, and **2,123 with a `NoCut` side, the
 multipliers**. None of the 34 special machines is `DeadHalt`.
+
+**In Lean [L]** (2026-12-25). `lean/Utmost/DeadHalt.lean`, for any number of
+states and symbols:
+
+    DeadHalt.machineDecidedBy (k : Nat) (M : TM m n) :
+      deadB k M = true → MachineDecidedBy M (decide k M)
+
+with `decide k M q t` the answer to "has the run from `q` on `t` halted
+after `k` steps". The test and the decider depend on no axiom, the theorem
+on `propext` and `Quot.sound`. Lemma D holds as stated; what the Lean proof
+adds is the definition, which the hand proof leaves to the phrase "the tape
+is what they wrote, where they wrote".
+
+- *What is known* is a zipper around the head: the cell under it and the
+  cells to its left and right, nearest first, each `some s` (the sequence
+  last wrote `s` there) or `none`, with `none` beyond both lists. A sequence
+  starts in any state with nothing known. An instruction of state `q` on
+  symbol `s` can be next if its entry does not halt and the head cell is
+  `none` or `some s`; it makes the cell `some w` and moves the zipper. After
+  `k` instructions the sequence *ends on a halt* if the entry of its state
+  halts on some symbol the head cell allows. `reach M k q L h R` is the
+  search for such a sequence and `deadB k M` says no state has one.
+- *The lemma that carries it* (`reach_of_run`): if a zipper agrees with a
+  tape (every `some s` is on the tape), and the machine run on that tape for
+  exactly `k` steps is then on a halting entry, then `reach` holds for the
+  zipper. The empty zipper agrees with every tape. So with the test passed
+  no run, from any state and tape, is on a halting entry after exactly `k`
+  steps; a run that is there after `j ≥ k` steps is, taken from step
+  `j − k`, one that is there after exactly `k` (`no_late_halt`).
+- *The same test as the tool's.* The cells a sequence has written are the
+  cells it has been on, an interval, so the zipper holds what the tool's
+  list of positions holds, and the two searches take the same branches. On
+  the 114,161 machines the two give the same least `k` for every machine.
+- *What the test means.* A sequence found by `reach` can be run on a tape:
+  write on each cell it reads as unknown the symbol it reads there. So
+  `deadB k M` fails exactly when some state and tape halt at step `k + 1`
+  and no sooner. This converse is not in Lean. It says the test loses
+  nothing at its depth: a machine that fails it at every depth has halting
+  runs of every length.
+
+It is a route of the core theorem at depth 20; the counts against the Lean
+core are in section 22.
 
 Why earlier families missed these: every family of sections 3 to 16 is
 about what the tape can hold. None asks whether the halt can be reached. The
