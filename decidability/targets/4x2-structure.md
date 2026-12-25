@@ -2804,8 +2804,8 @@ no such term.
   state, any one state), in 2 to 9 levels.
 - **The closed set is empty: every run of either machine halts**, from
   every state and every finite tape. `halts_all` says so in the kernel.
-  These are the third and fourth machines of the cell known to be total
-  with a loop that multiplies (#42 and #46 are the others, 23.7).
+  #42 and #46, their siblings by one instruction, have an empty closed set
+  too (23.7).
 - `Hard/Free5.lean` and `Hard/Free6.lean`: `pass`, `halt_even`, `back_odd`,
   `restore`, `restores`, `round`; `halts_Z`, by induction on a power of 2
   that does not divide `n + 5` (`two_pow_dvd_of_three_mul`);
@@ -2814,8 +2814,9 @@ no such term.
 With a block of ones on the left and anything on the right the run reads
 the right half-tape in pieces: a `1` is one more cell of the block, `0 1`
 is three more (`D` fills a blank on the left on its way back), `0 0` is a
-round, and the blanks at the end are the free loop **[H]**. The modules do
-not need this: the rank covers it.
+round, and the blanks at the end are the free loop **[H]**; checked by
+simulation for `n ≤ 8` and every continuation of at most four cells
+**[N]**. The modules do not need this: the rank covers it.
 
 ### 24.8 The eight together
 
@@ -2857,11 +2858,12 @@ induction on a half-tape with a block rule inside), and Lemma I of 23.6 is
 its shape for integer slopes, but each block rule is the machine's own.
 
 Run for this section, all here on 2026-12-25 and nothing longer than a
-minute: `utmost rank` with an exempt set on the eight machines (about 30
+minute: `utmost rank` with an exempt set on the eight machines (about 35
 probes; the longest is #5's at 39 s), `docket` once on #18, traces and
 small simulations of the macro rules before each was proved
 (`C:[0]000000001` for #18; the wall and counter rules for `k ≤ 3` and all
-words of at most three cells), `lake build` of each module by name (#5 40
+words of at most three cells; the reading rules of 24.7), `lake build` of
+each module by name (#5 40
 s, the third free loop 11 s, the others about a second), `#print axioms` on
 each `decided`, `decider` and on the two `halts_all`. Nothing under `src/`
 changed.
