@@ -8,13 +8,15 @@
 //! For the decidability direction, `enumerate` generates one transition table
 //! per symmetry orbit of a class, `survey` runs each on every small start
 //! configuration, and `regular` computes closed regular sets of configurations,
-//! the non-halting certificates that `lean/Utmost/Mitm.lean` checks.
+//! the non-halting certificates that `lean/Utmost/Mitm.lean` checks. `search`
+//! looks for the side automaton such a set needs to contain one configuration.
 
 pub mod emit;
 pub mod enumerate;
 pub mod machine;
 pub mod reference;
 pub mod regular;
+pub mod search;
 pub mod survey;
 pub mod tm;
 
