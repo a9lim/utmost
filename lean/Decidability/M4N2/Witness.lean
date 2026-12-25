@@ -11,9 +11,12 @@ any number of states:
 - `rank`: a certificate of `Utmost/Cell.lean`, a closed set and a rank.
 - `typed`, `carry`, `sweep`: the tables that the routes of those names search
   for, written out. The route's test searches and then checks; here the
-  kernel only checks (`Typed.testC`, `Carry.testC`, `Sweeper.certB`, with the
-  bounds of the routes), which is some twenty to forty times less work for
-  `typed`.
+  kernel only checks (`Typed.testC`, `Carry.testC`, `Sweeper.certB`), which
+  is some twenty times less work for `typed`. `carry` and `sweep` are checked
+  with the bounds of their routes. `typed` names its bounds, the cells and
+  the steps of `Typed.testC`, so the typings of `typed` (32 and 4,096), of
+  `typed-wide` (64 and 16,384) and of any later search are all this one
+  kind.
 - `filed`: the machine has a theorem of its own, filed under its code in a
   list `proved`.
 - `via`: the witness is for another machine of the orbit, the image of the
@@ -24,6 +27,12 @@ any number of states:
 
 `kind proved` packs the check and the decider for `Utmost.Enum.Chunk`, and
 `kind_sound` is its theorem.
+
+A route that searches for a certificate and has a check and a theorem for
+the certificate alone gets a kind here by one constructor of `Witness`, its
+line in `Witness.check`, its line in `Witness.decide` and its case in
+`Witness.sound`; the tool `Enum.lean` then needs the search in its list
+`wkinds`, under a letter, and a cost.
 -/
 
 namespace Decidability.M4N2
@@ -35,7 +44,7 @@ variable {m : Nat}
 /-- What a table is filed with. -/
 inductive Witness (m : Nat) where
   | rank (c : Cell.Cert)
-  | typed (cL cR : Typed.Cert m 2)
+  | typed (D K : Nat) (cL cR : Typed.Cert m 2)
   | carry (mirror : Bool) (j : Nat) (cL : Typed.Cert m 2) (C : Carry.Cert m 2)
   | sweep (c : Sweeper.Cert m 2)
   | filed (code : Nat)
@@ -53,7 +62,7 @@ def Witness.sym (st stInv : List Nat) (flip : Bool) : Symmetry m 2 :=
 /-- The check of a witness on a machine. -/
 def Witness.check (proved : List (Nat × (Fin m → Tape 2 → Bool))) : Witness m → TM m 2 → Bool
   | .rank c, M => c.check M
-  | .typed cL cR, M => Typed.testC 32 4096 cL cR M
+  | .typed D K cL cR, M => Typed.testC D K cL cR M
   | .carry mirror j cL C, M =>
     Carry.testC j 32 4096 (2 * m + 2) (Carry.lcmUpTo m) cL C (bif mirror then M.reflect else M)
   | .sweep c, M => Sweeper.certB 72 60000 M c
@@ -66,7 +75,7 @@ def Witness.check (proved : List (Nat × (Fin m → Tape 2 → Bool))) : Witness
 def Witness.decide (proved : List (Nat × (Fin m → Tape 2 → Bool))) :
     Witness m → TM m 2 → Fin m → Tape 2 → Bool
   | .rank c, M => Rank.decide c.closed c.rank M
-  | .typed cL cR, M => Typed.decideC 4096 cL cR M
+  | .typed _ K cL cR, M => Typed.decideC K cL cR M
   | .carry mirror j cL C, M => fun q t =>
     bif mirror then
       Carry.decideC j 4096 (2 * m + 2) (Carry.lcmUpTo m) 4096 cL C M.reflect q t.reflect
@@ -90,7 +99,7 @@ theorem Witness.sound {proved : List (Nat × (Fin m → Tape 2 → Bool))}
     have hC := (Bool.and_eq_true _ _).mp
       (show (c.closed.check M && Rank.check c.closed c.rank M) = true from h)
     exact machineDecidedBy_of_rank hC.1 hC.2
-  | .typed _ _, _, h => Typed.decided_of_certs h
+  | .typed _ _ _ _, _, h => Typed.decided_of_certs h
   | .carry true _ _ _, M, h => fun q t =>
     ((Carry.decided_of_certs (G := 4096) h) q t.reflect).trans (haltsFrom_reflect M q t)
   | .carry false _ _ _, _, h => Carry.decided_of_certs h

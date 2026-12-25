@@ -22,11 +22,13 @@ prints the number of tables the walk reaches and of skeletons they are over.
 lists the tables the walk reaches (with `lo` and `hi`, those with keys from
 `lo` to `hi - 1`; with `step`, every `step`-th), one a line: key, skeleton,
 code, the machine in standard format, and what the table passes by. That is
-the place in `Decidability.M4N2.checkRoutes` of a route; or `T`, `C` or `S`
-for a witness of `typed`, `carry` or `sweep`, the tables the route of that
-name searches for, written into the chunk so that the kernel only checks
-them; or `-`, a table of the core, which needs a certificate. Of what accepts
-the table the cheapest for the kernel is taken, by the costs of `costs`.
+the place in `Decidability.M4N2.checkRoutes` of a route; or the letter of a
+witness, what a route that searches would find, written into the chunk so
+that the kernel only checks it (`T` and `W` the typings of `typed` and
+`typed-wide`, `C` the tables of `carry`, `S` those of `sweep`); or `-`, a
+table of the core, which needs a certificate. Of what accepts the table the
+cheapest for the kernel is taken, by the costs of `costs`. A plan is for the
+list of routes it was made with: when the list changes, plan again.
 
     enum emit M PLAN ROOT MODULE [certs=F,F] [proved=F,F] [weight=150000]
         [group=200] [heavy=60000] [lo=KEY hi=KEY] [costs=FILE] [holes=FILE]
@@ -250,11 +252,12 @@ def term {α : Type} [Repr α] (x : α) : String := Id.run do
     out := out ++ "." ++ last ++ rest
   return out
 
-/-- The two typings the search of `typed` finds, if they pass its check. -/
-def typedW {m : Nat} (M : TM m 2) : Option String :=
-  let cR := Typed.find 64 32 4096 M
-  let cL := Typed.find 64 32 4096 M.reflect
-  if Typed.testC 32 4096 cL cR M then some s!".typed ({term cL}) ({term cR})" else none
+/-- The two typings the search of `typed` finds with margins of `W` words,
+    `D` cells and `K` steps, if they pass its check. -/
+def typedW {m : Nat} (W D K : Nat) (M : TM m 2) : Option String :=
+  let cR := Typed.find W D K M
+  let cL := Typed.find W D K M.reflect
+  if Typed.testC D K cL cR M then some s!".typed {D} {K} ({term cL}) ({term cR})" else none
 
 /-- What the search of `carry` finds, in the order `Carry.testB` tries. -/
 def carryW {m : Nat} (M : TM m 2) : Option String :=
@@ -279,77 +282,120 @@ def sweepW {m : Nat} (M : TM m 2) : Option String :=
   | some c => if Sweeper.certB 72 60000 M c then some s!".sweep ({term c})" else none
   | none => none
 
+/-- A kind of witness the tool can find for a table: the letter a plan
+    calls it by, and the search, which gives the witness as a Lean term. A
+    route that searches for a certificate is listed here once, in place of
+    being asked about in the kernel. -/
+structure WKind (m : Nat) where
+  tag : String
+  find : TM m 2 → Option String
+
+/-- The kinds of witness found by a search, in no order: the plan takes the
+    cheapest that finds one. `T` and `W` are the typings of `typed` and of
+    `typed-wide`. -/
+def wkinds (m : Nat) : List (WKind m) :=
+  [⟨"T", typedW 64 32 4096⟩, ⟨"W", typedW 256 64 16384⟩, ⟨"C", carryW⟩, ⟨"S", sweepW⟩]
+
 /-! ## Costs -/
 
+/-- The routes the tables are checked against, each under a label: its name,
+    and for a name several routes have, `#` and which of them it is. Costs
+    are kept by label, so that they stay with their routes when the list of
+    routes grows. -/
+def labels (m : Nat) : Array String := Id.run do
+  let names := (Decidability.M4N2.checkRoutes : List (Route m 2)).map (·.name)
+  let mut out := #[]
+  for nm in names do
+    if (names.filter (· == nm)).length > 1 then
+      out := out.push s!"{nm}#{(out.filter fun (l : String) => l.startsWith (nm ++ "#")).size}"
+    else out := out.push nm
+  return out
+
+/-- A cost no plan takes. -/
+def never : Nat := 1000000000
+
 /-- What a row costs the kernel, in units of 50 microseconds: a route by its
-    place in `checkRoutes`, a witness of `typed`, `carry` or `sweep`, a
-    certificate for every thousand bytes of its line, and the walk for every
-    table it reaches. -/
+    place in `checkRoutes`, a witness by its letter, a certificate for every
+    thousand bytes of its line, and the walk for every table it reaches. -/
 structure Costs where
   route : Array Nat
-  typed : Nat
-  carry : Nat
-  sweep : Nat
+  wit : List (String × Nat)
   rankKB : Nat
   row : Nat
+
+def Costs.witness (c : Costs) (tag : String) : Nat :=
+  (c.wit.lookup tag).getD 1000
 
 /-- The costs `calibrate` measured on `(3, 2)` for classes of at most three
     states and on a sample of `(4, 2)`, every thousandth table, for the
     others (`decidability/targets/4x2-enumeration.md`); those of the routes
     the samples had no table for are older measurements on tables another
-    route takes first. The routes `typed`, `carry` and `sweep` are priced
-    out: their witnesses accept the same tables. -/
+    route takes first. The routes that search for a certificate are never
+    taken: their witnesses accept the same tables. A route not listed costs
+    a thousand units. -/
 def defaultCosts (m : Nat) : Costs :=
-  let big := 1000000000
-  if m ≤ 3 then
-    ⟨#[250, 41, 22, 24, 1200, 35000, 27, 40, 50, 59, big, big, big, 400, 960, 5300, 25000,
-      52, 75, 111, 110, 142, 160, 300, 1500, 6400, 370, 750], 211, 355, 3010, 5590, 14⟩
-  else
-    ⟨#[480, 56, 20, 26, 2400, 35000, 28, 36, 50, 66, big, big, big, 760, 1240, 10000, 50000,
-      67, 96, 135, 194, 212, 312, 541, 2000, 6400, 567, 1180], 335, 601, 18890, 5726, 12⟩
+  let carried := [("typed", never), ("carry", never), ("sweep", never), ("typed-wide", never)]
+  let tbl : List (String × Nat) := carried ++
+    if m ≤ 3 then
+      [("one-sided", 250), ("fenced", 41), ("one-ink", 22), ("pushdown", 24),
+        ("sustained-3", 1200), ("dead-halt-20", 35000), ("frontier", 27), ("absorb", 40),
+        ("first-visit", 50), ("one-turn", 59), ("window-cell", 400), ("window-1", 960),
+        ("window-2", 5300), ("window-3", 25000), ("dead-halt#0", 52), ("dead-halt#1", 75),
+        ("dead-halt#2", 111), ("dead-halt#3", 110), ("dead-halt#4", 142), ("dead-halt#5", 160),
+        ("dead-halt#6", 300), ("dead-halt#7", 1500), ("dead-halt#8", 6400),
+        ("sustained-1", 370), ("sustained-2", 750)]
+    else
+      [("one-sided", 480), ("fenced", 56), ("one-ink", 20), ("pushdown", 26),
+        ("sustained-3", 2400), ("dead-halt-20", 35000), ("frontier", 28), ("absorb", 36),
+        ("first-visit", 50), ("one-turn", 66), ("window-cell", 760), ("window-1", 1240),
+        ("window-2", 10000), ("window-3", 50000), ("dead-halt#0", 67), ("dead-halt#1", 96),
+        ("dead-halt#2", 135), ("dead-halt#3", 194), ("dead-halt#4", 212), ("dead-halt#5", 312),
+        ("dead-halt#6", 541), ("dead-halt#7", 2000), ("dead-halt#8", 6400),
+        ("sustained-1", 567), ("sustained-2", 1180)]
+  ⟨(labels m).map fun l => (tbl.lookup l).getD 1000,
+    if m ≤ 3 then [("T", 211), ("W", 400), ("C", 355), ("S", 3010)]
+    else [("T", 335), ("W", 600), ("C", 601), ("S", 18890)],
+    if m ≤ 3 then 5590 else 5726, if m ≤ 3 then 14 else 12⟩
 
-def Costs.lines (c : Costs) : String :=
-  String.join ((List.range c.route.size).map fun i => s!"{i}\t{c.route[i]!}\n") ++
-    s!"T\t{c.typed}\nC\t{c.carry}\nS\t{c.sweep}\nrank/kb\t{c.rankKB}\nrow\t{c.row}\n"
+def Costs.lines (m : Nat) (c : Costs) : String :=
+  let ls := labels m
+  String.join ((List.range c.route.size).map fun i => s!"{ls[i]!}\t{c.route[i]!}\n") ++
+    String.join (c.wit.map fun (t, u) => s!"{t}\t{u}\n") ++
+    s!"rank/kb\t{c.rankKB}\nrow\t{c.row}\n"
 
+/-- The default costs, with those of the files `costs` in their place: lines
+    of a label of a route, a letter of a witness, `rank/kb` or `row`, a tab
+    and a cost. -/
 def readCosts (m : Nat) (o : Opts) : IO Costs := do
   let mut c := defaultCosts m
+  let ls := labels m
   for path in o.files "costs" do
     for line in (← IO.FS.readFile path).splitOn "\n" do
       match line.splitOn "\t" with
       | [k, v] =>
         let u := (strip v).toNat!
-        match k with
-        | "T" => c := { c with typed := u }
-        | "C" => c := { c with carry := u }
-        | "S" => c := { c with sweep := u }
-        | "rank/kb" => c := { c with rankKB := u }
-        | "row" => c := { c with row := u }
-        | _ => match k.toNat? with
+        if k == "rank/kb" then c := { c with rankKB := u }
+        else if k == "row" then c := { c with row := u }
+        else match ls.idxOf? k with
           | some i => c := { c with route := c.route.setIfInBounds i u }
-          | none => pure ()
+          | none => c := { c with wit := (k, u) :: c.wit.filter (·.1 != k) }
       | _ => pure ()
   return c
 
 /-! ## The plan -/
 
-/-- What a table passes by: `T`, `C`, `S`, `-` or the place of a route. -/
+/-- What a table passes by: the place of a route, the letter of a witness,
+    or `-`. The cheapest that accepts it. -/
 def bestKind {m : Nat} (costs : Costs) (M : TM m 2) : String :=
   let L : List (Route m 2) := Decidability.M4N2.checkRoutes
-  let cands : List (Nat × String) :=
-    ((List.range L.length).map fun i => (costs.route.getD i 1000000000, toString i)) ++
-      [(costs.typed, "T"), (costs.carry, "C"), (costs.sweep, "S")]
-  let sorted := (cands.filter (·.1 < 1000000000)).mergeSort fun a b => a.1 ≤ b.1
-  let ok (k : String) : Bool :=
-    match k with
-    | "T" => (typedW M).isSome
-    | "C" => (carryW M).isSome
-    | "S" => (sweepW M).isSome
-    | _ => match L[k.toNat!]? with
-      | some R => R.test M
-      | none => false
-  match sorted.find? fun c => ok c.2 with
-  | some c => c.2
+  let cands : List (Nat × (Unit → Bool) × String) :=
+    (L.zipIdx.map fun (R, i) =>
+        (costs.route.getD i 1000, (fun (_ : Unit) => R.test M), toString i)) ++
+      (wkinds m).map fun k =>
+        (costs.witness k.tag, (fun (_ : Unit) => (k.find M).isSome), k.tag)
+  let sorted := (cands.filter (·.1 < never)).mergeSort fun a b => a.1 ≤ b.1
+  match sorted.find? fun c => c.2.1 () with
+  | some c => c.2.2
   | none => "-"
 
 def planLine (m : Nat) [NeZero m] (costs : Costs) (W : Nat) (x : Nat × Nat) : String :=
@@ -433,10 +479,10 @@ def rowOut (m : Nat) [NeZero m] (costs : Costs) (st : Store) (heavy : Nat) (r : 
     match w with
     | some w => { hint := nroutes, entry := some s!"({r.code}, {w})", weight := cost + costs.row }
     | none => { hint := nroutes + 1, weight := costs.row, hole := some "witness-not-found" }
+  match (wkinds m).find? (·.tag == r.kind) with
+  | some k => wit (k.find M) (costs.witness k.tag)
+  | none =>
   match r.kind with
-  | "T" => wit (typedW M) costs.typed
-  | "C" => wit (carryW M) costs.carry
-  | "S" => wit (sweepW M) costs.sweep
   | "-" =>
     -- The machines of the orbit, the table itself first.
     let orbit : List (Option Sym × TM m 2) :=
@@ -670,6 +716,7 @@ def calibrate (m : Nat) [NeZero m] (o : Opts) (plan : Array Row) (dir : String) 
   let count := o.nat "count" 24
   IO.FS.createDirAll dir
   let kinds := (plan.toList.map (·.kind)).eraseDups
+  let ls := labels m
   let base := s!"{dir}/ProbeBase.lean"
   IO.FS.writeFile base (probeText m [])
   let mut jobs : List (String × Nat × Nat × Task (Except IO.Error Nat)) := []
@@ -697,7 +744,7 @@ def calibrate (m : Nat) [NeZero m] (o : Opts) (plan : Array Row) (dir : String) 
       let net := ms - b0
       IO.eprintln s!"{k}: {rows} rows, {size} bytes of witness, {net} ms"
       if k == "-" then IO.println s!"rank/kb\t{net * 20 * 1000 / max 1 size}"
-      else IO.println s!"{k}\t{net * 20 / rows}"
+      else IO.println s!"{match k.toNat? with | some i => ls[i]! | none => k}\t{net * 20 / rows}"
     | .error e => IO.eprintln s!"{k}: {e}"
   return 0
 
@@ -717,7 +764,7 @@ def run (m : Nat) [NeZero m] (cmd : String) (o : Opts) : IO UInt32 := do
     IO.println s!"{ls.size} tables over {skeletons ls} skeletons"
     return 0
   | "costs", _ =>
-    IO.print (defaultCosts m).lines
+    IO.print ((defaultCosts m).lines m)
     return 0
   | "plan", _ =>
     let costs ← readCosts m o
