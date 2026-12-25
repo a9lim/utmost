@@ -766,6 +766,132 @@ theorem cycle (P : Prog) (z u v : Nat) (rest : List Nat) (σ : List Bool) (k i :
   tape_nf [unL_IL, unL_BL, hA]
   exact s1.trans (s2.trans s3)
 
+/-! ## Halting -/
+
+/-- The whole tape of a program whose families below the top are fresh: all
+    of it blocks up to the wall, or up to the stale far cell of the top
+    terminator. -/
+theorem layout_all (P : Prog) : ∀ σ : List Bool, σ.length = P.length →
+    (σ.take (P.length - 1)).all (· == false) = true →
+    ∃ as : List Nat, (layout P σ = blocks as ++ [EL, EL] ∧ as.length = size P) ∨
+      (layout P σ = blocks as ++ B2 :: [EL, EL] ∧ as.length + 1 = size P) := by
+  induction P with
+  | nil => intro σ _ _; exact ⟨[], Or.inl ⟨rfl, rfl⟩⟩
+  | cons f P ih =>
+    intro σ hl hf
+    cases σ with
+    | nil => simp at hl
+    | cons s0 σ =>
+      have hl' : σ.length = P.length := by simpa using hl
+      cases P with
+      | nil =>
+        have hσ : σ = [] := List.eq_nil_of_length_eq_zero hl'
+        subst hσ
+        cases s0 with
+        | false =>
+          refine ⟨f.map (· + 1) ++ [0], Or.inl ⟨?_, by simp [size]⟩⟩
+          show famCells f ++ B :: [EL, EL] = _
+          rw [famCells_eq, blocks_append]
+          simp [blocks]
+        | true =>
+          refine ⟨f.map (· + 1), Or.inr ⟨?_, by simp [size]⟩⟩
+          show famCells f ++ B2 :: [EL, EL] = _
+          rw [famCells_eq]
+      | cons f' P =>
+        have e1 : (f :: f' :: P).length - 1 = ((f' :: P).length - 1) + 1 := by simp
+        rw [e1, List.take_succ_cons, List.all_cons, Bool.and_eq_true] at hf
+        have hs0 : s0 = false := by simpa using hf.1
+        subst hs0
+        obtain ⟨as, h⟩ := ih σ hl' hf.2
+        refine ⟨f.map (· + 1) ++ 0 :: as, ?_⟩
+        rcases h with ⟨e, hlen⟩ | ⟨e, hlen⟩
+        · refine Or.inl ⟨?_, by rw [size_cons, ← hlen]; simp; omega⟩
+          show famCells f ++ B :: layout (f' :: P) σ = _
+          rw [e, famCells_eq, blocks_append, blocks_cons]
+          simp
+        · refine Or.inr ⟨?_, by rw [size_cons, ← hlen]; simp; omega⟩
+          show famCells f ++ B :: layout (f' :: P) σ = _
+          rw [e, famCells_eq, blocks_append, blocks_cons]
+          simp
+
+theorem halt_at (L R : List (Fin 17)) {c : Config 2 17}
+    (h : Reaches machine c (.running q1 (Tape.atL (EL :: L) R))) : Halts machine c :=
+  (h.trans (Reaches.of_step rfl)).halts (step_atL_halt machine (q := q1) (a := EL) rfl L R)
+
+/-- The count runs to the wall, or stops exactly at it. -/
+theorem haltA (as : List Nat) (z d : Nat) (R : List (Fin 17)) :
+    Halts machine (.running q1 (Tape.atR ((replicate z IL ++ [BL]) ++ blocks as ++ [EL, EL])
+      (replicate as.length I ++ (replicate d I ++ C :: R)))) := by
+  have hF0 : (replicate z IL ++ [BL]).all isLB = true :=
+    all_append_of (all_replicate_of (by decide) z) (by decide)
+  have s1 := stage1 as (replicate z IL ++ [BL]) hF0 [EL, EL] (replicate d I ++ C :: R)
+  have hF : (replicate as.length IL ++ (replicate z IL ++ [BL]) ++ (blocks as).map toL).all isLB
+      = true :=
+    all_append_of (all_append_of (all_replicate_of (by decide) _) hF0)
+      (all_map_of (all_blocks as) (by decide))
+  cases d with
+  | zero =>
+    have s2 := toCopy _ hF [EL, EL] R
+    have s3 := Reaches.atL_left machine (q := q2) (a := EL) (w := C2) (q' := q1) rfl [EL]
+      (((replicate as.length IL ++ (replicate z IL ++ [BL]) ++ (blocks as).map toL).map
+        (machine.write q2)).reverse ++ IR :: R)
+    exact halt_at [] _ (s1.trans (s2.trans s3))
+  | succ d =>
+    have s2 := Reaches.atR_left machine (q := q1) (a := I) (w := C2) (q' := q1) rfl
+      (replicate as.length IL ++ (replicate z IL ++ [BL]) ++ (blocks as).map toL ++ [EL, EL])
+      (replicate d I ++ C :: R)
+    have s3 := Reaches.sweepL machine q1 _ (all_imp hF (by decide)) [EL, EL]
+      (C2 :: (replicate d I ++ C :: R))
+    exact halt_at [EL] _ (s1.trans (s2.trans s3))
+
+/-- The count meets the stale far cell of the top terminator. -/
+theorem haltB (as : List Nat) (z d : Nat) (R : List (Fin 17)) :
+    Halts machine (.running q1 (Tape.atR
+      ((replicate z IL ++ [BL]) ++ blocks as ++ B2 :: [EL, EL])
+      (replicate as.length I ++ (replicate (d + 1) I ++ C :: R)))) := by
+  have hF0 : (replicate z IL ++ [BL]).all isLB = true :=
+    all_append_of (all_replicate_of (by decide) z) (by decide)
+  have s1 := stage1 as (replicate z IL ++ [BL]) hF0 (B2 :: [EL, EL])
+    (replicate (d + 1) I ++ C :: R)
+  have hF : (replicate as.length IL ++ (replicate z IL ++ [BL]) ++ (blocks as).map toL).all isLB
+      = true :=
+    all_append_of (all_append_of (all_replicate_of (by decide) _) hF0)
+      (all_map_of (all_blocks as) (by decide))
+  have s2 := Reaches.atR_left machine (q := q1) (a := I) (w := C2) (q' := q1) rfl
+    (replicate as.length IL ++ (replicate z IL ++ [BL]) ++ (blocks as).map toL ++ B2 :: [EL, EL])
+    (replicate d I ++ C :: R)
+  have s3 := Reaches.sweepL machine q1 _ (all_imp hF (by decide)) (B2 :: [EL, EL])
+    (C2 :: (replicate d I ++ C :: R))
+  have s4 := Reaches.atL_left machine (q := q1) (a := B2) (w := DR) (q' := q2) rfl [EL, EL]
+    ((replicate as.length IL ++ (replicate z IL ++ [BL]) ++ (blocks as).map toL).reverse.map
+      (machine.write q1) ++ C2 :: (replicate d I ++ C :: R))
+  have s5 := Reaches.atL_left machine (q := q2) (a := EL) (w := C2) (q' := q1) rfl [EL]
+    (DR :: ((replicate as.length IL ++ (replicate z IL ++ [BL]) ++ (blocks as).map toL).reverse.map
+      (machine.write q1) ++ C2 :: (replicate d I ++ C :: R)))
+  exact halt_at [] _ (s1.trans (s2.trans (s3.trans (s4.trans s5))))
+
+theorem startCfg_split (P : Prog) (z d v : Nat) (as rest : List Nat) (σ : List Bool)
+    (T : List (Fin 17)) (e : layout P σ = blocks as ++ T) :
+    startCfg P z ⟨(as.length + d) :: v :: rest, σ⟩ =
+      .running q1 (Tape.atR ((replicate z IL ++ [BL]) ++ blocks as ++ T)
+        (replicate as.length I ++ (replicate d I ++ C :: encNat (v :: rest)))) := by
+  simp only [startCfg, e, encNat_cons, List.append_assoc, List.cons_append, List.nil_append]
+  rw [← List.replicate_append_replicate, List.append_assoc]
+
+/-- On a halting address the machine halts. -/
+theorem halting (P : Prog) (z u v : Nat) (rest : List Nat) (σ : List Bool)
+    (hl : σ.length = P.length) (hu : size P ≤ u)
+    (hf : (σ.take (P.length - 1)).all (· == false) = true) :
+    Halts machine (startCfg P z ⟨u :: v :: rest, σ⟩) := by
+  obtain ⟨as, h⟩ := layout_all P σ hl hf
+  rcases h with ⟨e, hlen⟩ | ⟨e, hlen⟩
+  · obtain ⟨d, rfl⟩ : ∃ d, u = as.length + d := ⟨u - as.length, by omega⟩
+    rw [startCfg_split P z d v as rest σ _ e]
+    exact haltA as z d _
+  · obtain ⟨d, rfl⟩ : ∃ d, u = as.length + (d + 1) := ⟨u - as.length - 1, by omega⟩
+    rw [startCfg_split P z (d + 1) v as rest σ _ e]
+    exact haltB as z d _
+
 end M2N17
 
 end Utmost
