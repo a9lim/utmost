@@ -166,8 +166,8 @@ const USAGE: &str = "usage: utmost rank <SPEC> | <M> <N> [--from FILE] [--out FI
                    [--no-search] [--max-span L] [--max-steps S] [--max-states K] [--rounds R]
                    [--experiments E] [--learn-states K] [--splits K]
                    [--shapes D:B,D:B,...] [--conflicts N] [--lean IDENT]
-                   [--chunk-certs K] [--chunk-rows R] [--lean-root DIR] [--file-chunks J]
-                   [--family-term TERM] [--family-import MODULE]... [--allow-missing]
+                   [--chunk-certs K] [--chunk-weight W] [--chunk-rows R] [--lean-root DIR]
+                   [--file-chunks J] [--family-term TERM] [--family-import MODULE]... [--allow-missing]
 
 Find a closed regular set of configurations that never halt (as `utmost
 decide` does) and a rank that falls at every step outside it: a list of
@@ -194,7 +194,10 @@ pieces and its table emitted from the pieces.
 With --lean MODULE a class run emits the Lean of the class instead: the table
 of all certificates and the kernel checks that `Utmost.Cell` assembles into a
 decider of the class, in chunks of at most --chunk-certs certificates (default
-64) and --chunk-rows machine codes (default 1024). That is one module on
+64) and --chunk-rows machine codes (default 1024); --chunk-weight also bounds
+the size of a chunk's certificates together (classes times symbols times
+matrix entries per class), so that a large certificate gets a chunk of its
+own. That is one module on
 standard output, or with --lean-root DIR files under the Lake source root DIR;
 there, --file-chunks J spreads the chunks over part modules of J chunks each,
 which Lake builds in parallel. With --families the table is checked against a
@@ -234,7 +237,7 @@ pub fn run(args: &[String]) -> Result<(), String> {
     let mut sample = 1u64;
     let mut out_path: Option<String> = None;
     let mut lean: Option<String> = None;
-    let mut layout = cell::Layout { max_certs: 64, max_rows: 1024, file_chunks: 0 };
+    let mut layout = cell::Layout { max_certs: 64, max_weight: u64::MAX, max_rows: 1024, file_chunks: 0 };
     let mut lean_root: Option<String> = None;
     let mut slice = (0u64, 1u64);
     let mut families: Vec<&'static family::Family> = Vec::new();
@@ -275,6 +278,7 @@ pub fn run(args: &[String]) -> Result<(), String> {
             "--lean" => lean = Some(val.clone()),
             "--chunk-certs" => layout.max_certs = val.parse().map_err(|_| bad())?,
             "--chunk-rows" => layout.max_rows = val.parse().map_err(|_| bad())?,
+            "--chunk-weight" => layout.max_weight = val.parse().map_err(|_| bad())?,
             "--file-chunks" => layout.file_chunks = val.parse().map_err(|_| bad())?,
             "--lean-root" => lean_root = Some(val.clone()),
             "--from" => tables = Some(read_machine_list(val, m, n)?),
@@ -297,8 +301,8 @@ pub fn run(args: &[String]) -> Result<(), String> {
     if split.max_span == 0 || split.max_span > MAX_SPAN || sample == 0 || max_splits == 0 {
         return Err(USAGE.to_string());
     }
-    if layout.max_certs == 0 || layout.max_rows == 0 {
-        return Err("--chunk-certs and --chunk-rows must be positive".into());
+    if layout.max_certs == 0 || layout.max_rows == 0 || layout.max_weight == 0 {
+        return Err("--chunk-certs, --chunk-rows and --chunk-weight must be positive".into());
     }
     if lean_root.is_none() && layout.file_chunks > 0 {
         return Err("--file-chunks writes several modules and needs --lean-root".into());

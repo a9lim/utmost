@@ -62,6 +62,16 @@ fn unpack_hex(text: &str, bits: usize, count: usize) -> Result<Vec<u32>, String>
 }
 
 impl Entry {
+    /// A measure of the work of checking the entry: the matrix entries its
+    /// checks compare, one per class, per cell that comes into view, per
+    /// entry of each level's matrices (and one more for the closed set). The
+    /// kernel's time for a certificate grows with it, so chunks are cut by
+    /// it as well as by count.
+    pub fn weight(&self) -> u64 {
+        let per_class: usize = 1 + self.levels.iter().map(|l| l.d * l.d).sum::<usize>();
+        (self.cert.nonhalt.len() * self.cert.n * per_class) as u64
+    }
+
     /// The entry as one line of a certificate file: the machine, the two
     /// side counts, the two side automata, the marked set, and the levels,
     /// separated by tabs. A level is `d:bits:l0:r0:aL:aR:w` with every table
@@ -157,24 +167,39 @@ pub fn code_count(m: u8, n: u8) -> u128 {
 }
 
 /// Cut the codes `0 .. total` into consecutive chunks of at most `max_rows`
-/// codes holding at most `max_certs` of the sorted `codes` each. Returns each
-/// chunk's end (one past its last code) and the range of `codes` it holds.
-pub fn chunks(codes: &[u128], total: u128, max_certs: usize, max_rows: u128) -> Vec<(u128, Range<usize>)> {
-    assert!(max_certs >= 1 && max_rows >= 1);
+/// codes holding at most `max_certs` of the sorted `codes` each, and no more
+/// than `max_weight` of their `weights` unless one certificate alone weighs
+/// more. Returns each chunk's end (one past its last code) and the range of
+/// `codes` it holds.
+pub fn chunks(
+    codes: &[u128],
+    weights: &[u64],
+    total: u128,
+    max_certs: usize,
+    max_weight: u64,
+    max_rows: u128,
+) -> Vec<(u128, Range<usize>)> {
+    assert!(max_certs >= 1 && max_rows >= 1 && weights.len() == codes.len());
     assert!(codes.windows(2).all(|w| w[0] < w[1]), "codes are not strictly increasing");
     assert!(codes.last().is_none_or(|&c| c < total), "a code is outside the class");
     let mut out = Vec::new();
-    let (mut lo, mut first) = (0u128, 0usize);
+    let (mut lo, mut first, mut weight) = (0u128, 0usize, 0u64);
     for (i, &code) in codes.iter().enumerate() {
         while code - lo >= max_rows {
             lo += max_rows;
             out.push((lo, first..i));
-            first = i;
+            (first, weight) = (i, 0);
         }
+        if i > first && weight.saturating_add(weights[i]) > max_weight {
+            lo = code;
+            out.push((lo, first..i));
+            (first, weight) = (i, 0);
+        }
+        weight = weight.saturating_add(weights[i]);
         if i + 1 - first == max_certs {
             lo = code + 1;
             out.push((lo, first..i + 1));
-            first = i + 1;
+            (first, weight) = (i + 1, 0);
         }
     }
     while total - lo > max_rows {
@@ -269,12 +294,14 @@ impl Cover {
     }
 }
 
-/// How a table is laid out in Lean: at most `max_certs` certificates and
-/// `max_rows` codes per chunk, and `file_chunks` chunks per part module, or
-/// everything in one module if `file_chunks` is `0`.
+/// How a table is laid out in Lean: at most `max_certs` certificates of at
+/// most `max_weight` together ([`Entry::weight`]) and `max_rows` codes per
+/// chunk, and `file_chunks` chunks per part module, or everything in one
+/// module if `file_chunks` is `0`.
 #[derive(Clone, Copy, Debug)]
 pub struct Layout {
     pub max_certs: usize,
+    pub max_weight: u64,
     pub max_rows: u128,
     pub file_chunks: usize,
 }
@@ -309,7 +336,8 @@ pub fn emit_lean(
     let mut order: Vec<&Entry> = entries.iter().collect();
     order.sort_by_key(|e| e.table.index());
     let codes: Vec<u128> = order.iter().map(|e| e.table.index()).collect();
-    let cut = chunks(&codes, code_count(m, n), layout.max_certs, layout.max_rows);
+    let weights: Vec<u64> = order.iter().map(|e| e.weight()).collect();
+    let cut = chunks(&codes, &weights, code_count(m, n), layout.max_certs, layout.max_weight, layout.max_rows);
     let family = &cover.term;
 
     let header = |imports: &[String], title: &str, body: &str| {
@@ -444,20 +472,26 @@ mod tests {
     #[test]
     fn chunks_partition_the_codes() {
         let codes: Vec<u128> = vec![0, 1, 2, 3, 40, 41, 95, 96, 97, 98];
+        let weights: Vec<u64> = vec![5, 1, 1, 9, 2, 2, 30, 1, 1, 1];
         for (max_certs, max_rows) in [(1usize, 1u128), (3, 10), (4, 1000), (100, 7), (100, 100), (2, 50)] {
-            let cut = chunks(&codes, 100, max_certs, max_rows);
-            let (mut lo, mut next) = (0u128, 0usize);
-            for (hi, range) in &cut {
-                assert!(*hi > lo && hi - lo <= max_rows, "{max_certs} {max_rows}");
-                assert_eq!(range.start, next);
-                assert!(range.len() <= max_certs);
-                assert!(codes[range.clone()].iter().all(|&c| lo <= c && c < *hi));
-                (lo, next) = (*hi, range.end);
+            for max_weight in [1u64, 6, 12, u64::MAX] {
+                let cut = chunks(&codes, &weights, 100, max_certs, max_weight, max_rows);
+                let (mut lo, mut next) = (0u128, 0usize);
+                for (hi, range) in &cut {
+                    assert!(*hi > lo && hi - lo <= max_rows, "{max_certs} {max_rows}");
+                    assert_eq!(range.start, next);
+                    assert!(range.len() <= max_certs);
+                    // Only a certificate alone in its chunk may be over the weight.
+                    let weight: u64 = weights[range.clone()].iter().sum();
+                    assert!(weight <= max_weight || range.len() == 1, "{max_weight} {range:?}");
+                    assert!(codes[range.clone()].iter().all(|&c| lo <= c && c < *hi));
+                    (lo, next) = (*hi, range.end);
+                }
+                assert_eq!((lo, next), (100, codes.len()));
             }
-            assert_eq!((lo, next), (100, codes.len()));
         }
-        assert_eq!(chunks(&[], 9, 5, 100), vec![(9, 0..0)]);
-        assert_eq!(chunks(&[], 9, 5, 4), vec![(4, 0..0), (8, 0..0), (9, 0..0)]);
+        assert_eq!(chunks(&[], &[], 9, 5, 1, 100), vec![(9, 0..0)]);
+        assert_eq!(chunks(&[], &[], 9, 5, 1, 4), vec![(4, 0..0), (8, 0..0), (9, 0..0)]);
     }
 
     /// The emitted symmetries are the group without the identity, each
@@ -528,7 +562,7 @@ mod tests {
         filed.sort();
         assert_eq!(filed, needed);
 
-        let layout = Layout { max_certs: 64, max_rows: 1024, file_chunks: 0 };
+        let layout = Layout { max_certs: 64, max_weight: u64::MAX, max_rows: 1024, file_chunks: 0 };
         let none = Cover::none(2, 2);
         let one = emit_lean(2, 2, &entries, &none, layout, "Decidability.M2N2.Table", "utmost rank 2 2 --lean X");
         assert_eq!(one.len(), 1);
@@ -536,7 +570,7 @@ mod tests {
         let lean = &one[0].text;
         assert_eq!(lean.matches("Utmost.Mitm.ofTables").count(), 625);
         assert_eq!(lean.matches("Utmost.Cell.symmetryOfTables").count(), 3);
-        let cut = chunks(&filed, 6561, 64, 1024);
+        let cut = chunks(&filed, &vec![1; filed.len()], 6561, 64, u64::MAX, 1024);
         assert_eq!(lean.matches("_check : Utmost.Cell.Chunk.check dsyms (Utmost.Cell.noFamily 2 2) ").count(), cut.len());
 
         // A certificate file line reads back as the same entry, and a line
