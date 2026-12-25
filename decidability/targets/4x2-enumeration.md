@@ -1,0 +1,335 @@
+# `(4, 2)`: the enumeration a class theorem needs
+
+`Decidability.M4N2.decidedBy_of_cores` decides `(4, 2)` once the machines of
+two cores are decided: the irreducible machines with a halting transition
+that no route accepts, for three states and for four. This note is about the
+step from "a certificate for every such machine" to that hypothesis: a walk,
+in Lean, over the machines that have to be covered, with a proof that it
+leaves none out. It is built and proved for any class, and run on `(3, 2)`,
+which it proves a second time.
+
+Marks, on every claim:
+
+- **[L]** proved in Lean in this repository (zero `sorry`, axioms below);
+- **[R]** checked by a run, with the range;
+- **[H]** argued by hand here;
+- **[G]** a guess.
+
+Written 2026-12-25. Files: `lean/Utmost/Enumerate.lean` (the walk and its
+theorems), `lean/Decidability/M4N2/CheckRoutes.lean` (the routes the walk
+tests against), `lean/Decidability/M3N2/ByCore.lean` (the theorem for
+`(3, 2)`), `lean/Enum.lean` (the tool that plans and emits), Lake targets
+`M3N2Core` and `enum` in `lean/lakefile.toml`. None is imported by the
+default build: `Utmost.lean` and `Decidability.lean` are as they were, and
+`Utmost.Enumerate` and `Decidability.M4N2.CheckRoutes` build with no warning
+on their own (`lake build Utmost.Enumerate Decidability.M4N2.CheckRoutes`).
+
+## 1. What is proved
+
+    theorem Utmost.Enum.decided_of_covered
+        (syms : List (Symmetry m n)) (dsyms : List Cell.DSym)
+        (L : List (Route m n)) (hL : Route.AllSound L)
+        (proved : List (Nat × (Fin m → Tape n → Bool))) (chunks : List Chunk)
+        (hok : Cell.dsymsOK syms dsyms = true) (hproved : Cell.Proved proved)
+        (hfiled : filedB proved chunks = true) (hcov : Covered dsyms L 0 chunks)
+        (hend : upTo 0 chunks = (m + 1) ^ (m * n) * Cell.radix m n ^ (m * n))
+        (M : TM m n) (hirr : Irreducible M) (hh : hasHaltTransB M = true) :
+        MachineDecidedBy M (coreDecide syms L (certOf chunks) (Cell.lookupP proved) M)
+
+**[L]**, for every `m` and `n` (both nonzero). Chunks that pass their kernel
+checks and reach the last key give a decider that is right on every
+irreducible machine with a halting transition. That is more than
+`Route.decidedBy_of_core` asks for, since its core also assumes that no
+route accepts the machine. Nothing in the file is specific to a class or to
+two symbols. `CheckRoutes.lean` and the tool are for two symbols, because
+the list of routes is.
+
+    theorem Decidability.M3N2.ByCore.decidedBy :
+        DecidedBy (Decidability.M4N2.decide3 c3)
+
+**[L]**, with no hypothesis; `c3` is `Enum.coreDecide` over the emitted
+chunks of `(3, 2)`. `lake build M3N2Core`, 195 jobs, no warning. Axioms, as
+`#print axioms` gives them:
+
+| | Axioms |
+|---|---|
+| `Decidability.M3N2.ByCore.c3` | `propext`, `Quot.sound` |
+| `Decidability.M3N2.ByCore.decide` (`decide3 c3`) | `propext`, `Quot.sound` |
+| `Decidability.M3N2.ByCore.c3_correct`, `decidedBy` | `propext`, `Classical.choice`, `Quot.sound` |
+| `Utmost.Enum.coreDecide` | `propext`, `Quot.sound` |
+| `Utmost.Enum.Chunk.check`, `sweep`, `canonFuel` | `propext` |
+| `Utmost.Enum.decided_of_covered` | `propext`, `Classical.choice`, `Quot.sound` |
+| `Decidability.M4N2.checkRoutes` | `propext`, `Quot.sound` |
+
+`decide3 c3` takes the theorem of `(2, 2)` as an argument and lists nothing
+more, because `Decidability.M2N2.decidedBy` itself depends on `propext` and
+`Quot.sound` only.
+
+The decider runs **[R]**: `ByCore.lean` has `#guard`s on the champion of the
+class and on six start configurations of `---0RC_0LB1LC_1RA1LB`, a machine
+of the core that is not a normal form, and the answers are those of
+`utmost run`.
+
+## 2. The design
+
+The existing tables (`Utmost/Cell.lean`) have a row for every one of the
+`(2mn + 1)^(mn)` tables of a class and leave most of them by a symmetry to a
+smaller code. That is 4.8 million rows for `(3, 2)` and 7 billion for
+`(4, 2)`. The walk here reaches one table for each orbit that has to be
+covered, and settles everything else on fewer digits.
+
+**The skeleton.** The skeleton of a table keeps, for each cell, only where
+it goes: `0` for a halt, `q + 1` for a step to state `q`. Having a halting
+transition, having a closed set of states, and the numbering of the states
+are properties of the skeleton, so they are decided once for all the
+`(2n)^(cells that step)` tables that share it.
+
+**Normal form.** A skeleton is normal if reading its cells in row-major
+order from state `0` mentions the states in the order of their numbers, and
+has mentioned every state before its row is read (`Enum.scan`, `Normal`).
+**[L]** every irreducible machine is a relabelling of a normal one: while
+the reading finds a state numbered too high, exchanging it with the number
+it should have keeps what was read and makes the read part longer
+(`scanLen_lt_of_swap`), and the reading can only get stuck when the states
+mentioned so far are closed (`closed_of_stuck`, `not_stuck_of_irreducible`).
+`canonFuel` is the decider that follows the exchanges; `canonFuel_correct`.
+
+**Least forms.** A machine still has up to `2m (n - 1)!` normal forms: a
+choice of the state called `0`, a reflection, a renaming of the symbols.
+Tables are ordered by a key, the skeleton first and the code after it, and a
+normal table is left to another when a symmetry of a list takes it to a
+normal table with a smaller key (`lowersK`). The proof is an induction on
+the key (`descend_correct`) and never needs the least form to be unique.
+Because the decider answers at the least form, a route's test does not have
+to be invariant under the symmetries.
+
+**The walk.** `skelSweep` walks the tree of skeleton digits and leaves a
+subtree as soon as it is not normal; `skelLeaf` drops a complete skeleton
+with no halt, with a closed set, or with a symmetry to a smaller normal
+skeleton, and keeps the symmetries that fix it; `fillSweep` walks the tables
+over a kept skeleton with those symmetries pruning on digits as in
+`Cell.sweep`. `sweep_sound` **[L]**: for every normal irreducible machine
+with a halting transition and a key in the range, a symmetry lowers it or
+the walk hands it to the leaf.
+
+**Rows.** The walk threads a state through its leaves. In a chunk the state
+is a list of hints, one number for each table reached, in the order of the
+walk: the place of a route in the list of routes, or a number past the list
+for a table with a certificate, which is filed under its code in the chunk.
+The kernel evaluates the one test the hint names (`leafB`). The tool runs
+the same walk compiled with a leaf that collects, so the hints line up with
+the kernel's order by construction; a wrong hint fails the check and proves
+nothing false. **[R]** on the last chunk of `(3, 2)`: with a hint removed,
+a hint added, or the first hint changed to a route that rejects its table,
+`decide +kernel` fails; unchanged, it passes.
+
+**The routes of the walk.** The list a row is tested against need not be
+the list of the class theorem: any sound list gives a decider for the core.
+`checkRoutes` is `routes` followed by `dead-halt` at depths 2, 3, 4, 5, 6,
+8, 10, 13, 16 and `sustained` at depths 1 and 2, which accept nothing new
+and cost the kernel less where they pass (section 3).
+
+**What the walk reaches** **[R]** (compiled, whole classes, `enum count`):
+
+| Class | Tables | Skeletons | Reached | Skeletons kept |
+|---|---:|---:|---:|---:|
+| `(2, 2)` | 6,561 | 81 | 212 | 9 |
+| `(3, 2)` | 4,826,809 | 4,096 | 34,904 | 90 |
+| `(4, 2)` | 6,975,757,441 | 390,625 | 9,991,252 | 1,665 |
+
+34,904 and 9,991,252 are the counts of strongly connected orbits with a
+halting transition in section 22 of `4x2-structure.md`, so the walk reaches
+one table an orbit. Only "at least one" is proved, and only that is needed.
+
+## 3. Measured on `(3, 2)`
+
+Machine: 18 cores, 128 GB, Lean 4.32.2, other jobs running beside. Kernel
+time is user time of `lean` on a module with one `decide +kernel`, less
+0.13 s for a module that proves `true = true`.
+
+**The whole proof** **[R]**: `LEAN_NUM_THREADS=8 lake build M3N2Core` from a
+tree where only the emitted modules are missing: 182 s wall, 1,333 CPU-s
+(1,353 and 1,497 on two earlier runs), largest process 5.2 GB. 144 chunks, 3
+to 25 s each, median 11 s. Emitted Lean: 262 KB in 146 files. The existing
+proof of the class is 5.6 MB and 1.95 CPU-hours.
+
+**The walk alone** **[R]**: one `decide +kernel` of the walk over the whole
+class with a leaf that counts: 24.4 s, 6.9 GB. That is 0.70 ms a table
+reached, and it is all that the 4.79 million tables not reached cost:
+tables with no halt, reducible tables, tables that are not normal, and
+tables a symmetry lowers are never rows.
+
+**A row, by what passes it** **[R]**. Kernel milliseconds a table, on tables
+a plan gives to that route (the number probed in brackets). The rows of
+`typed` and `window-2` are those of the plan that was built; the others were
+timed under a plan with slightly different costs, which gave `typed` 2,614
+rows and `window-2` none.
+
+| Hint | Rows in the plan | ms a row |
+|---|---:|---:|
+| `pushdown` | 15,800 | 0.95 (400) |
+| `frontier` | 7,204 | 1.2 (400) |
+| `fenced` | 1,906 | 2.0 (400) |
+| `one-ink` | 1,196 | 0.9 (400) |
+| `one-sided` | 508 | 12.7 (150) |
+| `one-turn` | 180 | 3.8 (150) |
+| `dead-halt` at 2, 3, 4, 5, 6, 8 | 1,328 | 2.7, 3.8, 5.5, 5.9, 7.0, 9.7 |
+| `dead-halt` at 10, 13 | 14 | 7, 57 (7 and 3 rows) |
+| `sustained-1`, `sustained-2` | 1,509, 1,779 | 18, 38 (150 each) |
+| `window-cell`, `window-1` | 76, 544 | 20, 48 (150 each) |
+| `window-2` | 1,099 | 267 (30) |
+| `typed` | 1,515 | 547 (30) |
+| `carry` | 150 | 409 (60) |
+| `sweep` | 20 | 556 (20) |
+| certificate | 76 | 227 (all 76) |
+
+Routes no row uses, on tables they accept: `sustained-3` 30 ms (20),
+`dead-halt-20` 0.6 to 1.7 s (4 and 20), `dead-halt-16` 0.32 s (20),
+`window-3` 1.3 s (4). These rows sum to 1,400 s with the walk; the build
+took 1,333 to 1,497.
+
+`typed` and `window-2` are 1,120 of those seconds. **Most of `typed` is its
+search** **[R]**: the test runs an unverified search for a typing of each
+side and then checks it. With the two typings written into the module and
+the kernel left to check them (`Typed.testC`, which is in Lean with its
+theorem `Typed.decided_of_certs`), 30 of the 1,515 rows take 9.7 ms each
+where they took 547. The chunks do not do this yet (section 5).
+
+## 4. The estimate for `(4, 2)`
+
+`enum plan 4 8 1000` plans every thousandth table of the class (9,991
+tables, 4 s); probes time the kernel on rows of that sample.
+
+| Hint | Rows, thousands (sample × 1000) | ms a row **[R]** (probed) | CPU-hours |
+|---|---:|---:|---:|
+| the walk | 9,991 | 0.6 (three ranges of 10,000) | 1.7 |
+| `pushdown`, `frontier` | 3,211, 2,208 | 1.0, 1.0 (120 each) | 1.5 |
+| `fenced`, `one-ink`, `absorb`, `one-turn` | 416, 142, 30, 20 | 2.4, 0.9, 1, 3 | 0.3 |
+| `dead-halt` at 2 to 16 | 742 | 2.9 to 320 | 1.4 |
+| `sustained-1`, `sustained-2` | 865, 761 | 23, 59 (30, 40) | 18.0 |
+| `window-cell`, `window-1` | 9, 136 | 38, 62 (9, 40) | 2.4 |
+| `typed` | 1,306 | 349 (30) | 126.6 |
+| `carry` | 61 | 395 (12) | 6.7 |
+| `sweep` | 13 | 2,900 (12) | 10.5 |
+| certificate | 71; exact count at most 91,814 | 510, or 1,740 with the tail (below) | 13 to 44 |
+| **All** | | | **about 180 to 210** |
+
+- The counts are from a sample of one in a thousand **[R]**, so a kind with
+  a thousand sample rows is good to about 3% and `carry` and `sweep` to a
+  quarter. Section 22 has the exact counts in route order (`carry` 98,416,
+  `sweep` 13,160, 91,814 left); the plan gives a table to the cheapest
+  route that accepts it, so its split is different.
+- **Certificates** **[R]**. For the 71 sample tables with no route,
+  `utmost rank 4 2 --from … --time-limit 30` finds 69 certificates
+  (78.7 CPU-s in all) and is cut off on two. The kernel checks 68 of them in
+  35 s together, 8.6 GB, and the largest (279 KB of text against a median of
+  843 bytes) in about 85 s and 15 GB. At the sample's rate that is one
+  machine in 69, some 1,300, that are too heavy to check whole; the
+  existing split checks of `Utmost/Cell.lean` are for these, and they are
+  not wired to this walk (section 5).
+- **With the typings of `typed` in the rows** **[R]**: 14.7 ms a row in
+  place of 349 (30 rows of the sample), so 5.3 CPU-hours in place of 126.6,
+  and the class comes to **about 60 to 90 CPU-hours**. `typed` with its
+  typings written out also passes on all 24 probed rows of each of
+  `sustained-1`, `sustained-2`, `window-1` and `window-2` at about 10 ms,
+  which would take the 20 hours of those rows to 5 **[R]** on 96 rows,
+  **[G]** for the rest.
+- **Memory.** A chunk of weight 150,000 peaked at 5.2 GB on `(3, 2)`, so
+  eighteen at a time is some 90 GB. On this machine the class is then 10 to
+  12 hours of wall time as designed, or 4 to 5 with typings in the rows.
+
+**Emitted Lean** **[H]** from the measured sizes: 10 million hints at three
+to four bytes, 35 MB; certificates, 91,814 at 1.6 KB (the sample's mean
+without its largest) to 5.9 KB (with it), 0.15 to 0.54 GB; one module a
+chunk, 30,000 to 90,000 of them at the present weight. So 0.2 to 0.6 GB as
+designed. Typings written as plain terms are 530 bytes a row, 0.7 GB more
+for the 1.3 million `typed` rows; a packed form like `Level.ofPacked` would
+be several times smaller **[G]**.
+
+**Outside the kernel** **[H]** from the sample: the plan for the whole
+class is 4 to 5 CPU-hours of compiled tests (15.7 CPU-s for 9,991 tables);
+the certificate search is about 28 CPU-hours at a 30 s limit (1.1 s a
+machine) and leaves about 3% to the methods of `4x2-docket.md`.
+
+## 5. What would have to change at that scale
+
+1. **Rows that carry what a route's search finds.** This is the factor of
+   three in the estimate. `Chunk.entries` holds `Cell.Cert` only; it needs a
+   second kind of entry, a pair of `Typed.Cert`, checked by `Typed.testC`
+   and answered by `Typed.decideC`. The theorem is there
+   (`Typed.decided_of_certs`); what is missing is the case in `Enum.Row`,
+   `restDecide`, `leafB` and `Chunk.check_sound`, and in the tool, which
+   already prints typings for its probe (`enum probe-typed`). Whether
+   `carry` (395 ms) and `sweep` (2.9 s) have a search that could be taken
+   out the same way was not looked at.
+2. **Groups of chunks.** One module cannot import and name 30,000 chunks.
+   `Covered.append`, `upTo_append` and `filedB_append` **[L]** let groups be
+   checked apart and joined; the tool writes one flat list. `certOf` is a
+   list walked chunk by chunk, which the kernel never evaluates but the
+   decider does when it runs.
+3. **Heavy certificates.** A certificate the kernel cannot check whole has
+   to come in through `proved`, a decider with a theorem of its own, built
+   from the split checks the Rust emitter writes for the existing tables.
+   That adapter is not written.
+4. **Certificates for these representatives.** A row is the least normal
+   form of its orbit, which is not the least code the stored certificates
+   are for. Searching again is cheap where the search succeeds. A machine
+   with a hand proof (`M4N2/Special.lean`, `Free`, `Hard/`) is carried over
+   by `machineDecidedBy_of_onTM` and filed in `proved`.
+5. **The weights.** The plan's costs are a table by route, entered by hand
+   from the probes, one for three states and one for four. The chunk
+   weights they give were 20% to 30% under the build's time on `(3, 2)`.
+
+None of this is the obstacle to the theorem. That is the 200 to 700
+machines of the core with no certificate (`docs/STATUS.md`).
+
+## 6. What failed, or was changed on the way
+
+- **One certificate.** `utmost rank` finds a certificate for 75 of the 76
+  tables of `(3, 2)` with no route in 18 s and none for
+  `---0LB_1LA1RC_0RC1RB`, nor with more splits, shapes and conflicts in 61
+  s. `decidability/data/3x2-certs-docket.txt` has one for it, for this very
+  table, and the proof uses it.
+- **`dead-halt-20` in the kernel.** It costs 0.6 to 1.7 s a row whatever
+  the depth at which the machine passes; hence the shallower depths in
+  `checkRoutes`.
+- **The heartbeat limit.** The kernel check of a chunk with `typed` rows
+  stops at the default `maxHeartbeats` (seen at 25 s of `typed`), so the
+  emitted checks set it to 0.
+- **The first cost table** was from 20 tables a route, taken from all the
+  tables a route accepts and not from those it would be given, and had
+  `typed` at 100 ms. The first chunk built took 39 s for a predicted 20.
+- **The tool's first collector** pushed onto an array inside the walk; a
+  closure held the array, every push copied it, and `(4, 2)` did not finish
+  in seven minutes. With a list it takes one second.
+
+## 7. Commands
+
+From the repository root, with `target/release/utmost` built:
+
+    cd lean && lake build enum && cd ..
+    lean/.lake/build/bin/enum plan 3 8 > target/3x2-core-plan.tsv
+    awk -F'\t' '$5=="-"{print $4}' target/3x2-core-plan.tsv > target/3x2-core-list.txt
+    cargo run --release -- rank 3 2 --from target/3x2-core-list.txt \
+        --certs-out target/3x2-core-certs.txt --out target/3x2-core-missing.tsv
+    rm -rf lean/Generated/M3N2Core lean/Generated/M3N2Core.lean
+    lean/.lake/build/bin/enum emit 3 target/3x2-core-plan.tsv \
+        target/3x2-core-certs.txt,decidability/data/3x2-certs-docket.txt \
+        lean Generated.M3N2Core
+    cd lean && LEAN_NUM_THREADS=8 lake build M3N2Core
+
+The plan takes 4 s, the search 35 s, the build three minutes. The last
+lines of the build print the axioms. `enum emit` stops and lists the
+machines if a table with no route has no certificate.
+
+The sample of `(4, 2)` and the probes:
+
+    lean/.lake/build/bin/enum count 4
+    lean/.lake/build/bin/enum plan 4 8 1000 > target/4x2-core-sample.tsv
+    lean/.lake/build/bin/enum probe 4 target/4x2-core-sample.tsv 10 30 > probe.lean
+    lean/.lake/build/bin/enum probe-typed 4 target/4x2-core-sample.tsv 10 30 > typed.lean
+    cd lean && time lake env lean ../probe.lean
+
+A probe is a module with one theorem, the tests of some rows; the third
+argument is the place of a route in `checkRoutes`, counted from 0 (`typed`
+is 10).
