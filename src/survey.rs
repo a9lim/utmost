@@ -186,38 +186,39 @@ impl Default for MachineStats {
     }
 }
 
-/// Transition table unpacked for the inner loop.
+/// Transition table unpacked for the inner loop:
+/// `0` => Halt; non-zero => `(next_row_off << 16) | ((delta_i8 as u8) << 8) | write`.
 #[derive(Clone, Copy)]
-struct Packed {
-    n: usize,
-    halt: [bool; 16],
-    write: [u8; 16],
-    right: [bool; 16],
-    next: [u8; 16],
+pub(crate) struct Packed {
+    pub(crate) n: usize,
+    pub(crate) table: [u32; 16],
 }
 
 impl Packed {
-    fn new(t: &Table) -> Self {
-        let mut p = Packed {
-            n: t.n as usize,
-            halt: [true; 16],
-            write: [0; 16],
-            right: [false; 16],
-            next: [0; 16],
-        };
+    pub(crate) fn new(t: &Table) -> Self {
+        let n = t.n as usize;
+        let mut table = [0u32; 16];
         for i in 0..t.len() {
             let code = t.cells[i];
             if code != 0 {
                 let c = code - 1;
                 let wd = c / t.m;
-                p.halt[i] = false;
-                p.write[i] = wd / 2;
-                p.right[i] = wd % 2 == 1;
-                p.next[i] = c % t.m;
+                let write = (wd / 2) as u32;
+                let delta_byte: u32 = if wd % 2 == 1 { 0x01 } else { 0xFF };
+                let next_off = ((c % t.m) as u32) * (n as u32);
+                table[i] = (next_off << 16) | (delta_byte << 8) | write;
             }
         }
-        p
+        Packed { n, table }
     }
+}
+
+fn splitmix64(x: &mut u64) -> u64 {
+    *x = x.wrapping_add(0x9E37_79B9_7F4A_7C15);
+    let mut z = *x;
+    z = (z ^ (z >> 30)).wrapping_mul(0xBF58_476D_1CE4_E5B9);
+    z = (z ^ (z >> 27)).wrapping_mul(0x94D0_49BB_1331_11EB);
+    z ^ (z >> 31)
 }
 
 /// Record of the head reaching a new extreme, kept for the translated-cycle check.
@@ -294,12 +295,16 @@ pub struct Surveyor {
     left: Extreme,
 }
 
-fn splitmix64(x: &mut u64) -> u64 {
-    *x = x.wrapping_add(0x9E37_79B9_7F4A_7C15);
-    let mut z = *x;
-    z = (z ^ (z >> 30)).wrapping_mul(0xBF58_476D_1CE4_E5B9);
-    z = (z ^ (z >> 27)).wrapping_mul(0x94D0_49BB_1331_11EB);
-    z ^ (z >> 31)
+#[inline(always)]
+pub(crate) fn pack_query_key(q: usize, cells: &[u8], head: usize) -> u128 {
+    debug_assert!(cells.len() <= MAX_SPAN && head < cells.len());
+    let mut k = ((q as u128) << 10) | ((cells.len() as u128) << 5) | (head as u128);
+    let mut shift = 14u32;
+    for &c in cells {
+        k |= (c as u128) << shift;
+        shift += 4;
+    }
+    k
 }
 
 impl Surveyor {
@@ -356,16 +361,40 @@ impl Surveyor {
 
     /// A side automaton learned with this surveyor as the halting oracle.
     pub fn learn_side(&mut self, table: &Table, left: bool, experiment_len: usize) -> Option<Side> {
+        let mut cache = std::collections::HashMap::new();
+        self.learn_side_cached(table, left, experiment_len, &mut cache)
+    }
+
+    /// Like [`Surveyor::learn_side`], sharing oracle query answers through `cache`
+    /// across multiple experiment lengths and orientations for the same `table`.
+    pub(crate) fn learn_side_cached<S: std::hash::BuildHasher>(
+        &mut self,
+        table: &Table,
+        left: bool,
+        experiment_len: usize,
+        cache: &mut std::collections::HashMap<u128, bool, S>,
+    ) -> Option<Side> {
         let packed = Packed::new(table);
         let can_halt = halt_reachable_states(table);
         let (m, n) = (table.m as usize, table.n as usize);
+        if can_halt == 0 {
+            return Some(Side { k: 1, d: vec![0; n] });
+        }
         let max_states = self.max_states;
         let mut oracle = |q: usize, cells: &[u8], head: usize| {
-            can_halt & (1 << q) != 0
-                && matches!(
-                    self.classify_packed(&packed, &[], q as u8, cells, head),
-                    Verdict::Halt(_)
-                )
+            if can_halt & (1 << q) == 0 {
+                return false;
+            }
+            let key = pack_query_key(q, cells, head);
+            if let Some(&ans) = cache.get(&key) {
+                return ans;
+            }
+            let ans = matches!(
+                self.classify_packed(&packed, &[], q as u8, cells, head),
+                Verdict::Halt(_)
+            );
+            cache.insert(key, ans);
+            ans
         };
         Side::learn(m, n, left, experiment_len, max_states, MAX_SPAN, &mut oracle)
     }
@@ -377,12 +406,13 @@ impl Surveyor {
     pub fn fixed_side_sets(&mut self, table: &Table) -> Vec<Mitm> {
         let n = table.n as usize;
         let mut out: Vec<Mitm> = Vec::new();
+        let mut cache = std::collections::HashMap::new();
         for left in [true, false] {
             let mut sides: Vec<Side> = (0..=self.windows)
                 .map(|depth| Side::window(n, depth))
                 .collect();
             for e in 1..=self.experiments {
-                sides.extend(self.learn_side(table, left, e));
+                sides.extend(self.learn_side_cached(table, left, e, &mut cache));
             }
             for side in &sides {
                 let c = if left {
@@ -434,32 +464,42 @@ impl Surveyor {
         debug_assert!(!cells.is_empty() && cells.len() <= MAX_SPAN && head < cells.len());
         let n = tab.n;
         let o = self.origin;
+        let max_steps = self.max_steps;
+        let tape_ptr = self.tape.as_mut_ptr();
+        let zob_ptr = self.zobrist.as_ptr();
         let mut hash = 0u64;
         for (i, &c) in cells.iter().enumerate() {
-            self.tape[o + i] = c;
-            hash ^= self.zobrist[(o + i) * n + c as usize];
+            // SAFETY: `o + i < o + MAX_SPAN < self.tape.len()`.
+            unsafe {
+                *tape_ptr.add(o + i) = c;
+                hash ^= *zob_ptr.add((o + i) * n + c as usize);
+            }
         }
         // Touched bounds: everything outside `[lo, hi]` is blank and unvisited.
         let mut lo = o;
         let mut hi = o + cells.len() - 1;
         let mut pos = o + head;
-        let mut q = state as usize;
+        let mut soff = state as usize * n;
         let mut steps = 0u32;
         self.right.reset();
         self.left.reset();
+        let mut r_turn = usize::MAX;
+        let mut l_turn = 0usize;
 
-        // Brent's cycle detection over (state, position, tape hash).
-        let (mut t_q, mut t_pos, mut t_hash) = (q, pos, hash);
+        // Brent's cycle detection over (state_off, position, tape hash).
+        let (mut t_soff, mut t_pos, mut t_hash) = (soff, pos, hash);
         let mut power = 1u32;
         let mut lam = 0u32;
 
         let verdict = loop {
-            let s = self.tape[pos] as usize;
-            let e = q * n + s;
-            if tab.halt[e] {
+            // SAFETY: `pos` moves at most `max_steps` from `[o, o + MAX_SPAN)` inside `tape`.
+            let s = unsafe { *tape_ptr.add(pos) } as usize;
+            let entry = unsafe { *tab.table.get_unchecked(soff + s) };
+            if entry == 0 {
                 break Verdict::Halt(steps + 1);
             }
-            if steps >= self.max_steps {
+            if steps >= max_steps {
+                let q = soff / n;
                 if closed
                     .iter()
                     .any(|c| c.contains(q, &self.tape[lo..=hi], pos - lo))
@@ -472,36 +512,36 @@ impl Surveyor {
                 self.last.cells.extend_from_slice(&self.tape[lo..=hi]);
                 break Verdict::Unresolved;
             }
-            let w = tab.write[e] as usize;
+            let w = (entry & 0xFF) as usize;
             if w != s {
-                hash ^= self.zobrist[pos * n + s] ^ self.zobrist[pos * n + w];
-                self.tape[pos] = w as u8;
+                let zbase = pos * n;
+                unsafe {
+                    hash ^= *zob_ptr.add(zbase + s) ^ *zob_ptr.add(zbase + w);
+                    *tape_ptr.add(pos) = w as u8;
+                }
             }
-            q = tab.next[e] as usize;
-            if tab.right[e] {
-                pos += 1;
-            } else {
-                pos -= 1;
-            }
+            soff = (entry >> 16) as usize;
+            let delta = ((entry >> 8) as i8) as isize;
+            pos = (pos as isize + delta) as usize;
             steps += 1;
 
-            if pos < self.right.turn {
-                self.right.turn = pos;
+            if pos < r_turn {
+                r_turn = pos;
             }
-            if pos > self.left.turn {
-                self.left.turn = pos;
+            if pos > l_turn {
+                l_turn = pos;
             }
 
             if pos > hi {
                 hi = pos;
                 let r = &mut self.right;
                 r.count += 1;
-                if r.set && r.state == q {
+                if r.set && r.state == soff {
                     let shift = pos - r.pos;
                     let mut same = true;
-                    let mut x = r.turn;
+                    let mut x = r_turn;
                     while x <= r.pos {
-                        if r.at(x) != self.tape[x + shift] {
+                        if r.at(x) != unsafe { *tape_ptr.add(x + shift) } {
                             same = false;
                             break;
                         }
@@ -513,23 +553,24 @@ impl Surveyor {
                 }
                 if r.count.is_power_of_two() {
                     r.set = true;
-                    r.state = q;
+                    r.state = soff;
                     r.pos = pos;
                     r.snap_lo = lo;
                     r.snap.clear();
                     r.snap.extend_from_slice(&self.tape[lo..=pos]);
+                    r_turn = pos;
                     r.turn = pos;
                 }
             } else if pos < lo {
                 lo = pos;
                 let l = &mut self.left;
                 l.count += 1;
-                if l.set && l.state == q {
+                if l.set && l.state == soff {
                     let shift = l.pos - pos;
                     let mut same = true;
                     let mut x = l.pos;
-                    while x <= l.turn {
-                        if l.at(x) != self.tape[x - shift] {
+                    while x <= l_turn {
+                        if l.at(x) != unsafe { *tape_ptr.add(x - shift) } {
                             same = false;
                             break;
                         }
@@ -541,29 +582,31 @@ impl Surveyor {
                 }
                 if l.count.is_power_of_two() {
                     l.set = true;
-                    l.state = q;
+                    l.state = soff;
                     l.pos = pos;
                     l.snap_lo = pos;
                     l.snap.clear();
                     l.snap.extend_from_slice(&self.tape[pos..=hi]);
+                    l_turn = pos;
                     l.turn = pos;
                 }
             }
 
-            if q == t_q && pos == t_pos && hash == t_hash {
+            if soff == t_soff && pos == t_pos && hash == t_hash {
                 break Verdict::Cycle;
             }
             lam += 1;
             if lam == power {
                 // Checkpoints double, so the closed-set test costs O(span · log steps).
                 if power >= 16
+                    && !closed.is_empty()
                     && closed
                         .iter()
-                        .any(|c| c.contains(q, &self.tape[lo..=hi], pos - lo))
+                        .any(|c| c.contains(soff / n, &self.tape[lo..=hi], pos - lo))
                 {
                     break Verdict::ClosedSet;
                 }
-                t_q = q;
+                t_soff = soff;
                 t_pos = pos;
                 t_hash = hash;
                 power = power.saturating_mul(2);
@@ -571,8 +614,12 @@ impl Surveyor {
             }
         };
 
-        for c in &mut self.tape[lo..=hi] {
-            *c = 0;
+        if hi - lo < 32 {
+            for i in lo..=hi {
+                unsafe { *tape_ptr.add(i) = 0 };
+            }
+        } else {
+            self.tape[lo..=hi].fill(0);
         }
         verdict
     }
@@ -611,70 +658,81 @@ impl Surveyor {
         assert_eq!(table.n as usize, self.symbols);
         let packed = Packed::new(table);
         let can_halt = halt_reachable_states(table);
-        let n = self.symbols;
+        let n = self.symbols as u8;
         let mut stats = MachineStats::default();
         // Closed sets found so far for this machine.
         let mut closed: Vec<Mitm> = Vec::new();
         let mut fixed_tried = false;
         let mut cells = [0u8; MAX_SPAN];
         for span in 1..=max_span {
-            let total = (n as u64).pow(span as u32);
-            for code in 0..total {
-                let mut c = code;
-                for cell in cells.iter_mut().take(span) {
-                    *cell = (c % n as u64) as u8;
-                    c /= n as u64;
-                }
-                for head in 0..span {
-                    let left_ok = head == 0 || cells[0] != 0;
-                    let right_ok = head == span - 1 || cells[span - 1] != 0;
-                    if !(left_ok && right_ok) {
-                        continue;
-                    }
-                    for state in 0..table.m {
-                        let v = if can_halt & (1 << state) == 0 {
-                            Verdict::NoHaltReachable
-                        } else {
-                            let v = self.classify_packed(&packed, &closed, state, &cells[..span], head);
-                            if v == Verdict::Unresolved
-                                && self.settle(table, &mut closed, &mut fixed_tried)
-                            {
-                                Verdict::ClosedSet
+            cells[..span].fill(0);
+            loop {
+                if span == 1 || cells[0] != 0 || cells[span - 1] != 0 {
+                    let first_head = if cells[span - 1] != 0 { 0 } else { span - 1 };
+                    let last_head = if cells[0] != 0 { span - 1 } else { 0 };
+                    for head in first_head..=last_head {
+                        for state in 0..table.m {
+                            let v = if can_halt & (1 << state) == 0 {
+                                Verdict::NoHaltReachable
                             } else {
-                                v
-                            }
-                        };
-                        stats.configs += 1;
-                        let start = Start {
-                            state,
-                            head: head as u8,
-                            span: span as u8,
-                            cells,
-                        };
-                        match v {
-                            Verdict::Halt(k) => {
-                                stats.halted += 1;
-                                if k > stats.max_halt_by_span[span] {
-                                    stats.max_halt_by_span[span] = k;
+                                let v = self.classify_packed(&packed, &closed, state, &cells[..span], head);
+                                if v == Verdict::Unresolved
+                                    && self.settle(table, &mut closed, &mut fixed_tried)
+                                {
+                                    Verdict::ClosedSet
+                                } else {
+                                    v
                                 }
-                                if k > stats.max_halt {
-                                    stats.max_halt = k;
-                                    stats.worst_halt = Some(start);
+                            };
+                            stats.configs += 1;
+                            match v {
+                                Verdict::Halt(k) => {
+                                    stats.halted += 1;
+                                    if k > stats.max_halt_by_span[span] {
+                                        stats.max_halt_by_span[span] = k;
+                                    }
+                                    if k > stats.max_halt {
+                                        stats.max_halt = k;
+                                        stats.worst_halt = Some(Start {
+                                            state,
+                                            head: head as u8,
+                                            span: span as u8,
+                                            cells,
+                                        });
+                                    }
                                 }
-                            }
-                            Verdict::NoHaltReachable => stats.no_halt_reachable += 1,
-                            Verdict::Cycle => stats.cycles += 1,
-                            Verdict::TranslatedCycle => stats.translated += 1,
-                            Verdict::ClosedSet => stats.closed += 1,
-                            Verdict::Unresolved => {
-                                stats.unresolved += 1;
-                                stats.unresolved_by_span[span] += 1;
-                                if stats.first_unresolved.is_none() {
-                                    stats.first_unresolved = Some(start);
+                                Verdict::NoHaltReachable => stats.no_halt_reachable += 1,
+                                Verdict::Cycle => stats.cycles += 1,
+                                Verdict::TranslatedCycle => stats.translated += 1,
+                                Verdict::ClosedSet => stats.closed += 1,
+                                Verdict::Unresolved => {
+                                    stats.unresolved += 1;
+                                    stats.unresolved_by_span[span] += 1;
+                                    if stats.first_unresolved.is_none() {
+                                        stats.first_unresolved = Some(Start {
+                                            state,
+                                            head: head as u8,
+                                            span: span as u8,
+                                            cells,
+                                        });
+                                    }
                                 }
                             }
                         }
                     }
+                }
+                // Advance odometer on `cells[..span]`.
+                let mut pos = 0;
+                while pos < span {
+                    cells[pos] += 1;
+                    if cells[pos] < n {
+                        break;
+                    }
+                    cells[pos] = 0;
+                    pos += 1;
+                }
+                if pos == span {
+                    break;
                 }
             }
         }

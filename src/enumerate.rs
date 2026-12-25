@@ -166,6 +166,11 @@ impl Symmetry {
             && self.symbol_perm.iter().enumerate().all(|(i, &p)| i == p as usize)
     }
 
+    #[inline]
+    pub(crate) fn src_and_cmap(&self) -> (&[u8; MAX_CELLS], &[u8; 2 * MAX_CELLS + 1]) {
+        (&self.src, &self.cmap)
+    }
+
     /// The image table.
     pub fn apply(&self, t: &Table) -> Table {
         let mut out = *t;
@@ -174,6 +179,13 @@ impl Symmetry {
         }
         out
     }
+}
+
+/// Cache-compact symmetry data for the enumerator's inner loop (no heap pointers).
+#[derive(Clone, Copy)]
+struct FastSym {
+    src: [u8; MAX_CELLS],
+    cmap: [u8; 2 * MAX_CELLS + 1],
 }
 
 fn permutations(items: &[u8]) -> Vec<Vec<u8>> {
@@ -216,8 +228,8 @@ pub struct Enumerator {
     pub n: u8,
     len: usize,
     radix: u8,
-    /// Non-identity symmetries.
-    syms: Vec<Symmetry>,
+    /// Non-identity symmetries in compact layout.
+    syms: Vec<FastSym>,
 }
 
 impl Enumerator {
@@ -226,6 +238,7 @@ impl Enumerator {
         let syms = symmetries(m, n)
             .into_iter()
             .filter(|g| !g.is_identity())
+            .map(|g| FastSym { src: g.src, cmap: g.cmap })
             .collect();
         Enumerator {
             m,
@@ -242,17 +255,33 @@ impl Enumerator {
 
     /// Whether `t` is the least table in its orbit.
     pub fn is_canonical(&self, t: &Table) -> bool {
-        self.syms
-            .iter()
-            .all(|g| g.apply(t).cells[..self.len] >= t.cells[..self.len])
+        let len = self.len;
+        let cells = &t.cells;
+        for sym in &self.syms {
+            for i in 0..len {
+                let a = cells[i];
+                let b = sym.cmap[cells[sym.src[i] as usize] as usize];
+                if b != a {
+                    if b < a {
+                        return false;
+                    }
+                    break;
+                }
+            }
+        }
+        true
     }
 
     /// The least table in the orbit of `t`.
     pub fn canonicalize(&self, t: &Table) -> Table {
+        let len = self.len;
         let mut best = *t;
-        for g in &self.syms {
-            let img = g.apply(t);
-            if img.cells[..self.len] < best.cells[..self.len] {
+        let mut img = *t;
+        for sym in &self.syms {
+            for i in 0..len {
+                img.cells[i] = sym.cmap[t.cells[sym.src[i] as usize] as usize];
+            }
+            if img.cells[..len] < best.cells[..len] {
                 best = img;
             }
         }
@@ -261,7 +290,18 @@ impl Enumerator {
 
     /// Number of symmetries fixing `t`, identity included.
     pub fn stabilizer_order(&self, t: &Table) -> usize {
-        1 + self.syms.iter().filter(|g| g.apply(t) == *t).count()
+        let len = self.len;
+        let cells = &t.cells;
+        let mut count = 1usize;
+        'sym: for sym in &self.syms {
+            for i in 0..len {
+                if sym.cmap[cells[sym.src[i] as usize] as usize] != cells[i] {
+                    continue 'sym;
+                }
+            }
+            count += 1;
+        }
+        count
     }
 
     /// Every length-`depth` prefix that some orbit representative extends.
@@ -269,8 +309,10 @@ impl Enumerator {
         let depth = depth.min(self.len);
         let mut out = Vec::new();
         let mut t = Table::all_halt(self.m, self.n);
-        let alive: Vec<(u16, u8)> = (0..self.syms.len() as u16).map(|g| (g, 0)).collect();
-        self.dfs(&mut t, 0, &[], depth, &alive, &mut |t: &Table| {
+        let mut alive_stack: Vec<(u16, u8)> = Vec::with_capacity(self.syms.len() * (depth + 1));
+        alive_stack.extend((0..self.syms.len() as u16).map(|g| (g, 0)));
+        let end = alive_stack.len();
+        self.dfs(&mut t, 0, &[], depth, &mut alive_stack, 0, end, &mut |t: &Table| {
             out.push(t.cells[..depth].to_vec())
         });
         out
@@ -279,31 +321,143 @@ impl Enumerator {
     /// Call `f` on every orbit representative whose cells start with `prefix`.
     pub fn for_each<F: FnMut(&Table)>(&self, prefix: &[u8], f: &mut F) {
         let mut t = Table::all_halt(self.m, self.n);
-        let alive: Vec<(u16, u8)> = (0..self.syms.len() as u16).map(|g| (g, 0)).collect();
-        self.dfs(&mut t, 0, prefix, self.len, &alive, f);
+        let mut alive_stack: Vec<(u16, u8)> = Vec::with_capacity(self.syms.len() * (self.len + 1));
+        alive_stack.extend((0..self.syms.len() as u16).map(|g| (g, 0)));
+        let end = alive_stack.len();
+        self.dfs(&mut t, 0, prefix, self.len, &mut alive_stack, 0, end, f);
     }
 
-    /// Cells `[0, d)` of `t` are assigned. `alive` lists the symmetries not yet
-    /// known to map `t` to something larger, each with the length of the prefix
-    /// on which its image is known to agree with `t`.
+    /// Unconstrained enumeration once no symmetry remains alive.
+    fn fill_free<F: FnMut(&Table)>(
+        &self,
+        t: &mut Table,
+        d: usize,
+        prefix: &[u8],
+        stop: usize,
+        f: &mut F,
+    ) {
+        let radix = self.radix;
+        let rem = stop - d;
+        if d >= prefix.len() {
+            match rem {
+                0 => {
+                    f(t);
+                    return;
+                }
+                1 => {
+                    for v0 in 0..radix {
+                        t.cells[d] = v0;
+                        f(t);
+                    }
+                    t.cells[d] = 0;
+                    return;
+                }
+                2 => {
+                    for v0 in 0..radix {
+                        t.cells[d] = v0;
+                        for v1 in 0..radix {
+                            t.cells[d + 1] = v1;
+                            f(t);
+                        }
+                    }
+                    t.cells[d] = 0;
+                    t.cells[d + 1] = 0;
+                    return;
+                }
+                3 => {
+                    for v0 in 0..radix {
+                        t.cells[d] = v0;
+                        for v1 in 0..radix {
+                            t.cells[d + 1] = v1;
+                            for v2 in 0..radix {
+                                t.cells[d + 2] = v2;
+                                f(t);
+                            }
+                        }
+                    }
+                    t.cells[d] = 0;
+                    t.cells[d + 1] = 0;
+                    t.cells[d + 2] = 0;
+                    return;
+                }
+                _ => {
+                    for v in 0..radix {
+                        t.cells[d] = v;
+                        self.fill_free(t, d + 1, prefix, stop, f);
+                    }
+                    t.cells[d] = 0;
+                    return;
+                }
+            }
+        }
+        if d == stop {
+            f(t);
+            return;
+        }
+        t.cells[d] = prefix[d];
+        self.fill_free(t, d + 1, prefix, stop, f);
+        t.cells[d] = 0;
+    }
+
+    /// Cells `[0, d)` of `t` are assigned. `alive_stack[alive_start..alive_end]`
+    /// lists the symmetries not yet known to map `t` to something larger, each
+    /// with the length of the prefix on which its image is known to agree with `t`.
+    #[allow(clippy::too_many_arguments)]
     fn dfs<F: FnMut(&Table)>(
         &self,
         t: &mut Table,
         d: usize,
         prefix: &[u8],
         stop: usize,
-        alive: &[(u16, u8)],
+        alive_stack: &mut Vec<(u16, u8)>,
+        alive_start: usize,
+        alive_end: usize,
         f: &mut F,
     ) {
-        let mut next_alive: Vec<(u16, u8)> = Vec::with_capacity(alive.len());
-        for &(g, j) in alive {
-            let sym = &self.syms[g as usize];
+        let cells = &t.cells;
+        let syms = &self.syms;
+        if d == stop {
+            for idx in alive_start..alive_end {
+                let (g, j) = alive_stack[idx];
+                // SAFETY: `g < syms.len()`.
+                let sym = unsafe { syms.get_unchecked(g as usize) };
+                let mut i = j as usize;
+                while i < d {
+                    let src_i = unsafe { *sym.src.get_unchecked(i) } as usize;
+                    if src_i >= d {
+                        break;
+                    }
+                    let a = unsafe { *cells.get_unchecked(i) };
+                    let b = unsafe { *sym.cmap.get_unchecked(*cells.get_unchecked(src_i) as usize) };
+                    if b < a {
+                        return;
+                    }
+                    if b > a {
+                        break;
+                    }
+                    i += 1;
+                }
+            }
+            f(t);
+            return;
+        }
+
+        let next_start = alive_end;
+        for idx in alive_start..alive_end {
+            let (g, j) = alive_stack[idx];
+            // SAFETY: `g < syms.len()`.
+            let sym = unsafe { syms.get_unchecked(g as usize) };
             let mut i = j as usize;
             let mut dead = false;
-            while i < d && (sym.src[i] as usize) < d {
-                let a = t.cells[i];
-                let b = sym.cmap[t.cells[sym.src[i] as usize] as usize];
+            while i < d {
+                let src_i = unsafe { *sym.src.get_unchecked(i) } as usize;
+                if src_i >= d {
+                    break;
+                }
+                let a = unsafe { *cells.get_unchecked(i) };
+                let b = unsafe { *sym.cmap.get_unchecked(*cells.get_unchecked(src_i) as usize) };
                 if b < a {
+                    alive_stack.truncate(next_start);
                     return;
                 }
                 if b > a {
@@ -313,23 +467,25 @@ impl Enumerator {
                 i += 1;
             }
             if !dead {
-                next_alive.push((g, i as u8));
+                alive_stack.push((g, i as u8));
             }
         }
-        if d == stop {
-            f(t);
+        let next_end = alive_stack.len();
+        if next_start == next_end {
+            self.fill_free(t, d, prefix, stop, f);
             return;
         }
         if d < prefix.len() {
             t.cells[d] = prefix[d];
-            self.dfs(t, d + 1, prefix, stop, &next_alive, f);
+            self.dfs(t, d + 1, prefix, stop, alive_stack, next_start, next_end, f);
         } else {
             for v in 0..self.radix {
                 t.cells[d] = v;
-                self.dfs(t, d + 1, prefix, stop, &next_alive, f);
+                self.dfs(t, d + 1, prefix, stop, alive_stack, next_start, next_end, f);
             }
         }
         t.cells[d] = 0;
+        alive_stack.truncate(next_start);
     }
 }
 

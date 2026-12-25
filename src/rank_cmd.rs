@@ -101,14 +101,13 @@ pub fn rank_machine_exempting(
         if tried >= max_splits.max(1) || effort.out_of_time() {
             break;
         }
-        if !decide::settles(table, &cert, split.max_span, split.max_steps) {
+        let Some(audit) = decide::audit_if_settled(table, &cert, split.max_span, split.max_steps) else {
             continue;
-        }
+        };
         tried += 1;
         let (cert, exempt, found) = search_exempting(table, cert, exempt, effort);
         let done = found.complete();
         if done || first.is_none() {
-            let audit = decide::audit(table, &cert, split.max_span, split.max_steps);
             let ranked = Ranked { cert, exempt, source, audit, found, tried };
             if done {
                 return Some(ranked);
@@ -424,12 +423,42 @@ pub fn run(args: &[String]) -> Result<(), String> {
     let mut stored: HashMap<u128, cell::Entry> = HashMap::new();
     for path in &cert_files {
         let text = std::fs::read_to_string(path).map_err(|e| format!("{path}: {e}"))?;
-        for (number, line) in text.lines().enumerate() {
-            if line.trim().is_empty() || line.starts_with('#') {
-                continue;
+        let lines: Vec<(usize, &str)> = text
+            .lines()
+            .enumerate()
+            .filter(|(_, line)| !line.trim().is_empty() && !line.starts_with('#'))
+            .collect();
+        let workers = threads.max(1).min(lines.len().max(1));
+        if workers == 1 || lines.len() < 64 {
+            for &(number, line) in &lines {
+                let entry =
+                    cell::Entry::parse_line(m, n, line).map_err(|e| format!("{path}:{}: {e}", number + 1))?;
+                stored.insert(entry.table.index(), entry);
             }
-            let entry = cell::Entry::parse_line(m, n, line).map_err(|e| format!("{path}:{}: {e}", number + 1))?;
-            stored.insert(entry.table.index(), entry);
+        } else {
+            let chunk_size = lines.len().div_ceil(workers);
+            let parts: Vec<Result<Vec<cell::Entry>, String>> = thread::scope(|scope| {
+                let handles: Vec<_> = lines
+                    .chunks(chunk_size)
+                    .map(|chunk| {
+                        scope.spawn(move || {
+                            let mut out = Vec::with_capacity(chunk.len());
+                            for &(number, line) in chunk {
+                                let entry = cell::Entry::parse_line(m, n, line)
+                                    .map_err(|e| format!("{path}:{}: {e}", number + 1))?;
+                                out.push(entry);
+                            }
+                            Ok(out)
+                        })
+                    })
+                    .collect();
+                handles.into_iter().map(|h| h.join().unwrap()).collect()
+            });
+            for part in parts {
+                for entry in part? {
+                    stored.insert(entry.table.index(), entry);
+                }
+            }
         }
     }
 
@@ -438,6 +467,7 @@ pub fn run(args: &[String]) -> Result<(), String> {
     // no halting transition, or a family or a stored certificate already
     // settles it) is reported and left out.
     let mut proved: HashMap<u128, cell::Proved> = HashMap::new();
+    let en_check = (!proved_files.is_empty()).then(|| Enumerator::new(m, n));
     for path in &proved_files {
         let text = std::fs::read_to_string(path).map_err(|e| format!("{path}: {e}"))?;
         for (number, line) in text.lines().enumerate() {
@@ -448,7 +478,7 @@ pub fn run(args: &[String]) -> Result<(), String> {
             let spec = p.table.to_machine().format_standard();
             let why = if p.table.halt_count() == 0 {
                 Some("has no halting transition")
-            } else if !Enumerator::new(m, n).is_canonical(&p.table) {
+            } else if !en_check.as_ref().unwrap().is_canonical(&p.table) {
                 Some("is not the least machine of its orbit")
             } else if family::first(&families, &p.table).is_some() {
                 Some("is decided by a family")
@@ -485,6 +515,11 @@ pub fn run(args: &[String]) -> Result<(), String> {
             state.2[which] += 1;
             return;
         }
+        let code = t.index();
+        if proved.contains_key(&code) {
+            state.2[families.len()] += 1;
+            return;
+        }
         let machine = t.to_machine().format_standard();
         let blank = |machine: String, micros: u64| Row {
             machine,
@@ -499,11 +534,7 @@ pub fn run(args: &[String]) -> Result<(), String> {
             entry: None,
             stored: false,
         };
-        if proved.contains_key(&t.index()) {
-            state.2[families.len()] += 1;
-            return;
-        }
-        if let Some(e) = stored.get(&t.index()) {
+        if let Some(e) = stored.get(&code) {
             state.1.push(Row {
                 split: Some((e.cert.kl, e.cert.kr, "file".to_string())),
                 entry: keep.then(|| cell::Entry { table: e.table, cert: e.cert.clone(), levels: e.levels.clone() }),

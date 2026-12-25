@@ -662,172 +662,179 @@ impl Runner {
 
         let macro_ptr = self.macro_table.as_mut_ptr();
 
-        // Hot RLE macro-block loop.
-        let exit_kind: u8 = loop {
-            if rem == 0 {
-                break EXIT_DONE;
-            }
-            match side {
-                Side::Left => {
-                    let (blk, count_opt) = match self.right.last() {
-                        Some(r) => (r.blk, Some(r.count)),
-                        None => (0u16, None),
-                    };
-                    let idx = state_row + (blk as usize);
-                    // SAFETY: `state < states`, `blk < num_blocks`, `idx < side_stride < total_entries <= macro_table.len()`.
-                    let mut raw = unsafe { *macro_ptr.add(idx) };
-                    if raw == 0 {
-                        raw = compute_macro_entry(table, symbols, b, Side::Left, state, blk);
-                        unsafe { *macro_ptr.add(idx) = raw };
-                        self.dirty_indices.push(idx as u32);
-                    }
-                    let steps = (raw as u32) as u64;
-                    let kind = ((raw >> 56) & 3) as u8;
-                    if kind >= KIND_HALT || rem < steps {
-                        break kind;
-                    }
-                    let new_blk = (raw >> 32) as u16;
-                    let next_state = (raw >> 48) as u8;
+        // Hot RLE macro-block loop: stay inside the active side's inner loop
+        // across consecutive sweeps instead of re-dispatching `side` each step.
+        let exit_kind: u8 = 'outer: loop {
+            // Side::Left loop (entering `self.right.last()` from its left edge).
+            loop {
+                if rem == 0 {
+                    break 'outer EXIT_DONE;
+                }
+                let (blk, count_opt) = match self.right.last() {
+                    Some(r) => (r.blk, Some(r.count)),
+                    None => (0u16, None),
+                };
+                let idx = state_row + (blk as usize);
+                // SAFETY: `state < states`, `blk < num_blocks`, `idx < side_stride < total_entries <= macro_table.len()`.
+                let mut raw = unsafe { *macro_ptr.add(idx) };
+                if raw == 0 {
+                    raw = compute_macro_entry(table, symbols, b, Side::Left, state, blk);
+                    unsafe { *macro_ptr.add(idx) = raw };
+                    self.dirty_indices.push(idx as u32);
+                }
+                let steps = (raw as u32) as u64;
+                let kind = ((raw >> 56) & 3) as u8;
+                if kind >= KIND_HALT || rem < steps {
+                    break 'outer kind;
+                }
+                let new_blk = (raw >> 32) as u16;
+                let next_state = (raw >> 48) as u8;
 
-                    if kind == KIND_EXIT_RIGHT {
-                        if next_state == state {
-                            let k = match count_opt {
-                                Some(c) => {
-                                    if c <= max_safe_k_cap && c.saturating_mul(steps) <= rem {
-                                        self.right.pop();
-                                        c
-                                    } else {
-                                        let k = (rem / steps).min(max_safe_k_cap);
-                                        pop_k(&mut self.right, k);
-                                        k
-                                    }
+                if kind == KIND_EXIT_RIGHT {
+                    if next_state == state {
+                        let k = match count_opt {
+                            Some(c) => {
+                                if c <= max_safe_k_cap && c.saturating_mul(steps) <= rem {
+                                    self.right.pop();
+                                    c
+                                } else {
+                                    let k = (rem / steps).min(max_safe_k_cap);
+                                    pop_k(&mut self.right, k);
+                                    k
                                 }
-                                None => (rem / steps).min(max_safe_k_cap),
-                            };
-                            push_run(&mut self.left, new_blk, k);
-                            rem -= k * steps;
-                            boundary_pos += (k as i64) * b_i64;
-                            if boundary_pos > max_pos {
-                                max_pos = boundary_pos;
                             }
-                        } else {
-                            if count_opt.is_some() {
-                                pop_k(&mut self.right, 1);
-                            }
-                            push_run(&mut self.left, new_blk, 1);
-                            rem -= steps;
-                            boundary_pos += b_i64;
-                            if boundary_pos > max_pos {
-                                max_pos = boundary_pos;
-                            }
-                            state = next_state;
-                            state_row = (state as usize) * num_blocks;
+                            None => (rem / steps).min(max_safe_k_cap),
+                        };
+                        push_run(&mut self.left, new_blk, k);
+                        rem -= k * steps;
+                        boundary_pos += (k as i64) * b_i64;
+                        if boundary_pos > max_pos {
+                            max_pos = boundary_pos;
                         }
                     } else {
-                        // KIND_EXIT_LEFT: bounced back out left side of top of `right`.
-                        let max_local = ((raw >> 58) & 63) as i64;
-                        if new_blk != blk {
-                            if count_opt.is_some() {
-                                pop_k(&mut self.right, 1);
-                            }
-                            push_run(&mut self.right, new_blk, 1);
+                        if count_opt.is_some() {
+                            pop_k(&mut self.right, 1);
                         }
+                        push_run(&mut self.left, new_blk, 1);
                         rem -= steps;
-                        let reach_right = boundary_pos + max_local;
-                        if reach_right > max_pos {
-                            max_pos = reach_right;
+                        boundary_pos += b_i64;
+                        if boundary_pos > max_pos {
+                            max_pos = boundary_pos;
                         }
+                        state = next_state;
+                        state_row = (state as usize) * num_blocks;
+                    }
+                } else {
+                    // KIND_EXIT_LEFT: bounced back out left side of top of `right`.
+                    let max_local = ((raw >> 58) & 63) as i64;
+                    if new_blk != blk {
+                        if count_opt.is_some() {
+                            pop_k(&mut self.right, 1);
+                        }
+                        push_run(&mut self.right, new_blk, 1);
+                    }
+                    rem -= steps;
+                    let reach_right = boundary_pos + max_local;
+                    if reach_right > max_pos {
+                        max_pos = reach_right;
+                    }
+                    let new_head = boundary_pos - 1;
+                    if new_head < min_pos {
+                        min_pos = new_head;
+                    }
+                    if next_state != state {
+                        state = next_state;
+                        state_row = (state as usize) * num_blocks;
+                    }
+                    side = Side::Right;
+                    break;
+                }
+            }
+
+            // Side::Right loop (entering `self.left.last()` from its right edge).
+            loop {
+                if rem == 0 {
+                    break 'outer EXIT_DONE;
+                }
+                let (blk, count_opt) = match self.left.last() {
+                    Some(r) => (r.blk, Some(r.count)),
+                    None => (0u16, None),
+                };
+                let idx = side_stride + state_row + (blk as usize);
+                // SAFETY: `state < states`, `blk < num_blocks`, `idx < total_entries <= macro_table.len()`.
+                let mut raw = unsafe { *macro_ptr.add(idx) };
+                if raw == 0 {
+                    raw = compute_macro_entry(table, symbols, b, Side::Right, state, blk);
+                    unsafe { *macro_ptr.add(idx) = raw };
+                    self.dirty_indices.push(idx as u32);
+                }
+                let steps = (raw as u32) as u64;
+                let kind = ((raw >> 56) & 3) as u8;
+                if kind >= KIND_HALT || rem < steps {
+                    break 'outer kind;
+                }
+                let new_blk = (raw >> 32) as u16;
+                let next_state = (raw >> 48) as u8;
+
+                if kind == KIND_EXIT_LEFT {
+                    if next_state == state {
+                        let k = match count_opt {
+                            Some(c) => {
+                                if c <= max_safe_k_cap && c.saturating_mul(steps) <= rem {
+                                    self.left.pop();
+                                    c
+                                } else {
+                                    let k = (rem / steps).min(max_safe_k_cap);
+                                    pop_k(&mut self.left, k);
+                                    k
+                                }
+                            }
+                            None => (rem / steps).min(max_safe_k_cap),
+                        };
+                        push_run(&mut self.right, new_blk, k);
+                        rem -= k * steps;
+                        boundary_pos -= (k as i64) * b_i64;
                         let new_head = boundary_pos - 1;
                         if new_head < min_pos {
                             min_pos = new_head;
                         }
-                        if next_state != state {
-                            state = next_state;
-                            state_row = (state as usize) * num_blocks;
-                        }
-                        side = Side::Right;
-                    }
-                }
-                Side::Right => {
-                    let (blk, count_opt) = match self.left.last() {
-                        Some(r) => (r.blk, Some(r.count)),
-                        None => (0u16, None),
-                    };
-                    let idx = side_stride + state_row + (blk as usize);
-                    // SAFETY: `state < states`, `blk < num_blocks`, `idx < total_entries <= macro_table.len()`.
-                    let mut raw = unsafe { *macro_ptr.add(idx) };
-                    if raw == 0 {
-                        raw = compute_macro_entry(table, symbols, b, Side::Right, state, blk);
-                        unsafe { *macro_ptr.add(idx) = raw };
-                        self.dirty_indices.push(idx as u32);
-                    }
-                    let steps = (raw as u32) as u64;
-                    let kind = ((raw >> 56) & 3) as u8;
-                    if kind >= KIND_HALT || rem < steps {
-                        break kind;
-                    }
-                    let new_blk = (raw >> 32) as u16;
-                    let next_state = (raw >> 48) as u8;
-
-                    if kind == KIND_EXIT_LEFT {
-                        if next_state == state {
-                            let k = match count_opt {
-                                Some(c) => {
-                                    if c <= max_safe_k_cap && c.saturating_mul(steps) <= rem {
-                                        self.left.pop();
-                                        c
-                                    } else {
-                                        let k = (rem / steps).min(max_safe_k_cap);
-                                        pop_k(&mut self.left, k);
-                                        k
-                                    }
-                                }
-                                None => (rem / steps).min(max_safe_k_cap),
-                            };
-                            push_run(&mut self.right, new_blk, k);
-                            rem -= k * steps;
-                            boundary_pos -= (k as i64) * b_i64;
-                            let new_head = boundary_pos - 1;
-                            if new_head < min_pos {
-                                min_pos = new_head;
-                            }
-                        } else {
-                            if count_opt.is_some() {
-                                pop_k(&mut self.left, 1);
-                            }
-                            push_run(&mut self.right, new_blk, 1);
-                            rem -= steps;
-                            boundary_pos -= b_i64;
-                            let new_head = boundary_pos - 1;
-                            if new_head < min_pos {
-                                min_pos = new_head;
-                            }
-                            state = next_state;
-                            state_row = (state as usize) * num_blocks;
-                        }
                     } else {
-                        // KIND_EXIT_RIGHT: bounced back out right side of top of `left`.
-                        let min_local = ((raw >> 58) & 63) as i64;
-                        if new_blk != blk {
-                            if count_opt.is_some() {
-                                pop_k(&mut self.left, 1);
-                            }
-                            push_run(&mut self.left, new_blk, 1);
+                        if count_opt.is_some() {
+                            pop_k(&mut self.left, 1);
                         }
+                        push_run(&mut self.right, new_blk, 1);
                         rem -= steps;
-                        let reach_left = boundary_pos - b_i64 + min_local;
-                        if reach_left < min_pos {
-                            min_pos = reach_left;
+                        boundary_pos -= b_i64;
+                        let new_head = boundary_pos - 1;
+                        if new_head < min_pos {
+                            min_pos = new_head;
                         }
-                        if boundary_pos > max_pos {
-                            max_pos = boundary_pos;
-                        }
-                        if next_state != state {
-                            state = next_state;
-                            state_row = (state as usize) * num_blocks;
-                        }
-                        side = Side::Left;
+                        state = next_state;
+                        state_row = (state as usize) * num_blocks;
                     }
+                } else {
+                    // KIND_EXIT_RIGHT: bounced back out right side of top of `left`.
+                    let min_local = ((raw >> 58) & 63) as i64;
+                    if new_blk != blk {
+                        if count_opt.is_some() {
+                            pop_k(&mut self.left, 1);
+                        }
+                        push_run(&mut self.left, new_blk, 1);
+                    }
+                    rem -= steps;
+                    let reach_left = boundary_pos - b_i64 + min_local;
+                    if reach_left < min_pos {
+                        min_pos = reach_left;
+                    }
+                    if boundary_pos > max_pos {
+                        max_pos = boundary_pos;
+                    }
+                    if next_state != state {
+                        state = next_state;
+                        state_row = (state as usize) * num_blocks;
+                    }
+                    side = Side::Left;
+                    break;
                 }
             }
         };
@@ -1747,6 +1754,36 @@ fn collect_rle_nonzero(
                         d.write((p + o0, s0));
                         d.add(1).write((p + o1, s1));
                         d = d.add(2);
+                    }
+                    p += b_i64;
+                }
+            }
+            3 => {
+                let (o0, s0) = nz_offsets[0];
+                let (o1, s1) = nz_offsets[1];
+                let (o2, s2) = nz_offsets[2];
+                for _ in 0..r.count {
+                    unsafe {
+                        d.write((p + o0, s0));
+                        d.add(1).write((p + o1, s1));
+                        d.add(2).write((p + o2, s2));
+                        d = d.add(3);
+                    }
+                    p += b_i64;
+                }
+            }
+            4 => {
+                let (o0, s0) = nz_offsets[0];
+                let (o1, s1) = nz_offsets[1];
+                let (o2, s2) = nz_offsets[2];
+                let (o3, s3) = nz_offsets[3];
+                for _ in 0..r.count {
+                    unsafe {
+                        d.write((p + o0, s0));
+                        d.add(1).write((p + o1, s1));
+                        d.add(2).write((p + o2, s2));
+                        d.add(3).write((p + o3, s3));
+                        d = d.add(4);
                     }
                     p += b_i64;
                 }

@@ -78,10 +78,44 @@
 //! falls to window 11, whose 2049 states a side minimize to 63 and 34.
 
 use std::collections::HashMap;
+use std::hash::{BuildHasherDefault, Hasher};
 
 use crate::enumerate::Table;
 use crate::regular::{Mitm, Side};
 use crate::tm::{Action, Dir};
+
+#[derive(Default)]
+struct FxHasher(u64);
+
+impl Hasher for FxHasher {
+    #[inline]
+    fn finish(&self) -> u64 {
+        self.0
+    }
+    #[inline]
+    fn write(&mut self, bytes: &[u8]) {
+        let mut h = self.0;
+        let mut chunks = bytes.chunks_exact(8);
+        for chunk in &mut chunks {
+            let w = u64::from_ne_bytes(chunk.try_into().unwrap());
+            h = (h.rotate_left(5) ^ w).wrapping_mul(0x517cc1b727220a95);
+        }
+        for &b in chunks.remainder() {
+            h = (h.rotate_left(5) ^ b as u64).wrapping_mul(0x517cc1b727220a95);
+        }
+        self.0 = h;
+    }
+    #[inline]
+    fn write_u32(&mut self, i: u32) {
+        self.0 = (self.0.rotate_left(5) ^ i as u64).wrapping_mul(0x517cc1b727220a95);
+    }
+    #[inline]
+    fn write_u64(&mut self, i: u64) {
+        self.0 = (self.0.rotate_left(5) ^ i).wrapping_mul(0x517cc1b727220a95);
+    }
+}
+
+type FxMap<K, V> = HashMap<K, V, BuildHasherDefault<FxHasher>>;
 
 const UNDEF: u32 = u32::MAX;
 
@@ -169,7 +203,7 @@ struct Dfs<'a> {
     kmax: usize,
     /// States of the suspect automaton: `(a, q)` as `a * m + q`, then the sink.
     np: usize,
-    acts: Vec<Action>,
+    acts: [Action; 16],
     /// Left moves `(q, s, write, next)`.
     lefts: Vec<(usize, usize, usize, usize)>,
     /// Right moves `(q, s, write, next)`.
@@ -182,17 +216,23 @@ struct Dfs<'a> {
     other: &'a [u8],
     /// The partial automaton: `d[a * n + x]`, `UNDEF` where not yet chosen.
     d: Vec<u32>,
+    /// Defined transitions `(a, x, b)` in push order for fast undo and iteration.
+    defined: Vec<(u8, u8, u8)>,
+    /// Reverse transition lists: `rev_d[b]` holds `(a, x)` with `d[a * n + x] == b`.
+    rev_d: Vec<Vec<(u8, u8)>>,
     k: usize,
     /// `t[depth][x * np + p]`: suspect-automaton states reached from `p` on `x`.
     t: Vec<Vec<u128>>,
     queue: Vec<(u8, u8)>,
     demanded: Vec<u128>,
+    needs_stack: Vec<(u8, u8)>,
     nodes: u64,
     max_nodes: u64,
     out_of_budget: bool,
 }
 
 /// Mark the entries `(x, p)` for `p` in `set` as demanded, queueing the new ones.
+#[inline]
 fn demand(queue: &mut Vec<(u8, u8)>, demanded: &mut [u128], x: usize, set: u128) {
     let mut new = set & !demanded[x];
     demanded[x] |= new;
@@ -217,12 +257,14 @@ impl<'a> Dfs<'a> {
         if kmax == 0 || np > 128 {
             return None;
         }
-        let acts: Vec<Action> = (0..m * n).map(|i| Table::decode(table.m, table.cells[i])).collect();
+        let mut acts = [Action::Halt; 16];
         let mut lefts = Vec::new();
         let mut rights = Vec::new();
         for q in 0..m {
             for s in 0..n {
-                if let Action::Step { write, dir, next } = acts[q * n + s] {
+                let act = Table::decode(table.m, table.cells[q * n + s]);
+                acts[q * n + s] = act;
+                if let Action::Step { write, dir, next } = act {
                     let mv = (q, s, write as usize, next as usize);
                     if dir == Dir::Left {
                         lefts.push(mv);
@@ -262,137 +304,227 @@ impl<'a> Dfs<'a> {
             given,
             other,
             d: vec![UNDEF; kmax * n],
+            defined: Vec::with_capacity(kmax * n),
+            rev_d: vec![Vec::new(); kmax],
             k: 1,
             t,
-            queue: Vec::new(),
+            queue: Vec::with_capacity(128),
             demanded: vec![0; n],
+            needs_stack: Vec::with_capacity(256),
             nodes: 0,
             max_nodes,
             out_of_budget: false,
         };
         // Blanks are invisible: `δ(0, 0) = 0`.
         dfs.d[0] = 0;
+        dfs.defined.push((0, 0, 0));
+        dfs.rev_d[0].push((0, 0));
         dfs.add_rules(0, 0, 0, 0);
         Some(dfs)
     }
 
     /// Add to `t[depth]` the rules of the new transition `δ(a, x) = b`, and
-    /// take the least solution again. `d` and `k` already hold the transition.
+    /// take the least solution again using dirty-bitmask propagation.
+    /// `d`, `defined`, `rev_d` and `k` already hold the transition.
     fn add_rules(&mut self, depth: usize, a: usize, x: usize, b: usize) {
-        let (m, n, np) = (self.m, self.n, self.np);
+        let (m, np) = (self.m, self.np);
         let t = &mut self.t[depth];
+        let mut dirty = [0u128; 16];
+        let mut any_dirty = false;
         for &(q, s, w, next) in &self.rights {
             if w == x {
-                t[s * np + a * m + q] |= 1 << (b * m + next);
+                let dst_p = a * m + q;
+                let bit = 1u128 << (b * m + next);
+                let cell = &mut t[s * np + dst_p];
+                if *cell & bit == 0 {
+                    *cell |= bit;
+                    dirty[s] |= 1u128 << dst_p;
+                    any_dirty = true;
+                }
             }
         }
-        loop {
-            let mut changed = false;
+        if self.lefts.is_empty() {
+            return;
+        }
+        // Apply left rules directly for the newly defined transition `δ(a, x) = b`.
+        for &(q, s, w, next) in &self.lefts {
+            let mut set = t[x * np + a * m + next];
+            if set == 0 {
+                continue;
+            }
+            let w_base = w * np;
+            let mut add = 0u128;
+            while set != 0 {
+                add |= t[w_base + set.trailing_zeros() as usize];
+                set &= set - 1;
+            }
+            let dst_p = b * m + q;
+            let cell = &mut t[s * np + dst_p];
+            if *cell | add != *cell {
+                *cell |= add;
+                dirty[s] |= 1u128 << dst_p;
+                any_dirty = true;
+            }
+        }
+        while any_dirty {
+            let mut next_dirty = [0u128; 16];
+            any_dirty = false;
             for &(q, s, w, next) in &self.lefts {
-                for a2 in 0..self.k {
-                    for y in 0..n {
-                        let a = self.d[a2 * n + y];
-                        if a == UNDEF {
-                            continue;
-                        }
-                        let mut set = t[y * np + a2 * m + next];
-                        let mut add = 0u128;
-                        while set != 0 {
-                            add |= t[w * np + set.trailing_zeros() as usize];
-                            set &= set - 1;
-                        }
-                        let cell = &mut t[s * np + a as usize * m + q];
-                        if *cell | add != *cell {
-                            *cell |= add;
-                            changed = true;
-                        }
+                let dw = dirty[w];
+                let s_base = s * np;
+                let w_base = w * np;
+                for &(a2_u, y_u, a_dst_u) in &self.defined {
+                    let (a2, y, a_dst) = (a2_u as usize, y_u as usize, a_dst_u as usize);
+                    let p2 = a2 * m + next;
+                    let set = t[y * np + p2];
+                    if set == 0 {
+                        continue;
+                    }
+                    let mut sub = if (dirty[y] >> p2) & 1 != 0 { set } else { set & dw };
+                    if sub == 0 {
+                        continue;
+                    }
+                    let mut add = 0u128;
+                    while sub != 0 {
+                        add |= t[w_base + sub.trailing_zeros() as usize];
+                        sub &= sub - 1;
+                    }
+                    let dst_p = a_dst * m + q;
+                    let cell = &mut t[s_base + dst_p];
+                    if *cell | add != *cell {
+                        *cell |= add;
+                        next_dirty[s] |= 1u128 << dst_p;
+                        any_dirty = true;
                     }
                 }
             }
-            if !changed {
-                return;
-            }
+            dirty = next_dirty;
         }
     }
 
     /// Define `δ(a, x) = b` and put the resulting rules in `t[depth + 1]`.
+    #[inline]
     fn define(&mut self, depth: usize, a: usize, x: usize, b: usize) {
         self.d[a * self.n + x] = b as u32;
+        self.defined.push((a as u8, x as u8, b as u8));
+        self.rev_d[b].push((a as u8, x as u8));
         self.k = self.k.max(b + 1);
         let (lo, hi) = self.t.split_at_mut(depth + 1);
         hi[0].copy_from_slice(&lo[depth]);
         self.add_rules(depth + 1, a, x, b);
     }
 
-    /// Whether the start is suspect under `t[depth]`, with the undefined
-    /// demanded transitions appended to `needs` when one is given and the
-    /// start is not suspect.
-    fn eval(&mut self, depth: usize, needs: Option<&mut Vec<(usize, usize)>>) -> Eval {
-        let mut queue = std::mem::take(&mut self.queue);
-        let mut demanded = std::mem::take(&mut self.demanded);
-        queue.clear();
-        demanded.fill(0);
-        let out = self.eval_with(depth, &mut queue, &mut demanded, needs);
-        self.queue = queue;
-        self.demanded = demanded;
-        out
+    #[inline]
+    fn undefine(&mut self, a: usize, x: usize, b: usize, old_k: usize) {
+        self.d[a * self.n + x] = UNDEF;
+        self.defined.pop();
+        self.rev_d[b].pop();
+        self.k = old_k;
     }
 
-    fn eval_with(
-        &self,
-        depth: usize,
-        queue: &mut Vec<(u8, u8)>,
-        demanded: &mut [u128],
-        needs: Option<&mut Vec<(usize, usize)>>,
-    ) -> Eval {
+    /// Fast lookahead check: whether the start is suspect under `t[depth]`,
+    /// without tracking demanded transitions or touching scratch buffers.
+    #[inline]
+    fn eval_is_suspect(&self, depth: usize) -> bool {
         let (m, n, np) = (self.m, self.n, self.np);
         let sink = np - 1;
+        let sink_bit = 1u128 << sink;
         let t = &self.t[depth];
-        let track = needs.is_some();
         let mut a = 0usize;
         for &c in self.given {
             let b = self.d[a * n + c as usize];
             if b == UNDEF {
-                // The start's own class is not known yet.
-                if let Some(needs) = needs {
-                    needs.push((a, c as usize));
-                }
-                return Eval::Open;
+                return false;
             }
             a = b as usize;
         }
         let image = |x: usize, mut set: u128| {
+            let base = x * np;
             let mut out = 0u128;
             while set != 0 {
-                out |= t[x * np + set.trailing_zeros() as usize];
+                out |= t[base + set.trailing_zeros() as usize];
+                set &= set - 1;
+            }
+            out
+        };
+        let mut cur = image(self.head, 1u128 << (a * m + self.state));
+        if cur & sink_bit != 0 {
+            return true;
+        }
+        for &c in self.other {
+            cur = image(c as usize, cur);
+            if cur & sink_bit != 0 {
+                return true;
+            }
+        }
+        loop {
+            let next = cur | image(0, cur);
+            if next & sink_bit != 0 {
+                return true;
+            }
+            if next == cur {
+                return false;
+            }
+            cur = next;
+        }
+    }
+
+    /// Whether the start is suspect under `t[depth]`, appending undefined
+    /// demanded transitions to `self.needs_stack` when not suspect.
+    fn eval_demanded(&mut self, depth: usize) -> Eval {
+        let (m, n, np) = (self.m, self.n, self.np);
+        let sink = np - 1;
+        let sink_bit = 1u128 << sink;
+        let t = &self.t[depth];
+        let mut a = 0usize;
+        for &c in self.given {
+            let b = self.d[a * n + c as usize];
+            if b == UNDEF {
+                self.needs_stack.push((a as u8, c));
+                return Eval::Open;
+            }
+            a = b as usize;
+        }
+        self.queue.clear();
+        self.demanded.fill(0);
+        let queue = &mut self.queue;
+        let demanded = &mut self.demanded;
+        let image = |x: usize, mut set: u128| {
+            let base = x * np;
+            let mut out = 0u128;
+            while set != 0 {
+                out |= t[base + set.trailing_zeros() as usize];
                 set &= set - 1;
             }
             out
         };
         let mut cur = 1u128 << (a * m + self.state);
-        let mut step = |x: usize, cur: u128| {
-            if track {
-                demand(queue, demanded, x, cur);
-            }
-            image(x, cur)
-        };
-        cur = step(self.head, cur);
+        demand(queue, demanded, self.head, cur);
+        cur = image(self.head, cur);
+        if cur & sink_bit != 0 {
+            return Eval::Suspect;
+        }
         for &c in self.other {
-            cur = step(c as usize, cur);
+            let x = c as usize;
+            demand(queue, demanded, x, cur);
+            cur = image(x, cur);
+            if cur & sink_bit != 0 {
+                return Eval::Suspect;
+            }
         }
         loop {
-            let next = cur | step(0, cur);
+            demand(queue, demanded, 0, cur);
+            let next = cur | image(0, cur);
+            if next & sink_bit != 0 {
+                return Eval::Suspect;
+            }
             if next == cur {
                 break;
             }
             cur = next;
         }
-        if cur >> sink & 1 != 0 {
-            return Eval::Suspect;
-        }
-        let Some(needs) = needs else {
-            return Eval::Open;
-        };
+        let start_needs = self.needs_stack.len();
+        let mut need_seen = [0u128; 16];
         let mut i = 0;
         while i < queue.len() {
             let (x, p) = (queue[i].0 as usize, queue[i].1 as usize);
@@ -404,25 +536,25 @@ impl<'a> Dfs<'a> {
             match self.acts[q * n + x] {
                 Action::Halt => {}
                 Action::Step { write, dir: Dir::Right, .. } => {
-                    let need = (a, write as usize);
-                    if self.d[a * n + write as usize] == UNDEF && !needs.contains(&need) {
-                        needs.push(need);
+                    let w = write as usize;
+                    if self.d[a * n + w] == UNDEF && (need_seen[w] >> a) & 1 == 0 {
+                        need_seen[w] |= 1u128 << a;
+                        self.needs_stack.push((a as u8, write));
                     }
                 }
                 Action::Step { write, dir: Dir::Left, next } => {
-                    for a2 in 0..self.k {
-                        for y in 0..n {
-                            if self.d[a2 * n + y] as usize == a {
-                                let p2 = a2 * m + next as usize;
-                                demand(queue, demanded, y, 1 << p2);
-                                demand(queue, demanded, write as usize, t[y * np + p2]);
-                            }
-                        }
+                    let w = write as usize;
+                    let q2 = next as usize;
+                    for &(a2_u, y_u) in &self.rev_d[a] {
+                        let (a2, y) = (a2_u as usize, y_u as usize);
+                        let p2 = a2 * m + q2;
+                        demand(queue, demanded, y, 1u128 << p2);
+                        demand(queue, demanded, w, t[y * np + p2]);
                     }
                 }
             }
         }
-        if needs.is_empty() {
+        if self.needs_stack.len() == start_needs {
             Eval::Closed
         } else {
             Eval::Open
@@ -451,44 +583,73 @@ impl<'a> Dfs<'a> {
             return None;
         }
         self.nodes += 1;
-        let mut needs = Vec::new();
-        match self.eval(depth, Some(&mut needs)) {
-            Eval::Suspect => return None,
+        let needs_start = self.needs_stack.len();
+        match self.eval_demanded(depth) {
+            Eval::Suspect => {
+                self.needs_stack.truncate(needs_start);
+                return None;
+            }
             Eval::Closed => {
+                self.needs_stack.truncate(needs_start);
                 let side = self.completed();
                 return accept(&side).then_some(side);
             }
             Eval::Open => {}
         }
+        let needs_end = self.needs_stack.len();
         let k = self.k;
         // The transition with the fewest targets that do not make the start
         // suspect at once. A new state is tried first: the bound below this
-        // one had no certificate.
-        let mut best: Option<(usize, usize, Vec<usize>)> = None;
-        for &(a, x) in &needs {
-            let mut viable = Vec::new();
-            for b in (k < self.kmax).then_some(k).into_iter().chain(0..k) {
-                self.define(depth, a, x, b);
-                if self.eval(depth + 1, None) != Eval::Suspect {
-                    viable.push(b);
+        // one had no certificate. Early-abort any candidate once it reaches
+        // `best_len`, since it can no longer improve on `best`.
+        let mut best_a = 0usize;
+        let mut best_x = 0usize;
+        let mut best_len = usize::MAX;
+        let mut best_viable = [0u8; 128];
+        let mut cur_viable = [0u8; 128];
+        let can_add = k < self.kmax;
+        for idx in needs_start..needs_end {
+            let (a_u, x_u) = self.needs_stack[idx];
+            let (a, x) = (a_u as usize, x_u as usize);
+            let mut cur_len = 0usize;
+            if can_add {
+                self.define(depth, a, x, k);
+                if !self.eval_is_suspect(depth + 1) {
+                    cur_viable[cur_len] = k as u8;
+                    cur_len += 1;
                 }
-                self.d[a * self.n + x] = UNDEF;
-                self.k = k;
+                self.undefine(a, x, k, k);
             }
-            let forced = viable.len() <= 1;
-            if best.as_ref().is_none_or(|(_, _, v)| viable.len() < v.len()) {
-                best = Some((a, x, viable));
+            if cur_len < best_len {
+                for b in 0..k {
+                    self.define(depth, a, x, b);
+                    if !self.eval_is_suspect(depth + 1) {
+                        cur_viable[cur_len] = b as u8;
+                        cur_len += 1;
+                        if cur_len >= best_len {
+                            self.undefine(a, x, b, k);
+                            break;
+                        }
+                    }
+                    self.undefine(a, x, b, k);
+                }
             }
-            if forced {
-                break;
+            if cur_len < best_len {
+                best_a = a;
+                best_x = x;
+                best_len = cur_len;
+                best_viable[..cur_len].copy_from_slice(&cur_viable[..cur_len]);
+                if best_len <= 1 {
+                    break;
+                }
             }
         }
-        let (a, x, viable) = best.expect("an open node has a demanded transition");
-        for b in viable {
-            self.define(depth, a, x, b);
+        self.needs_stack.truncate(needs_start);
+        for &b_u in &best_viable[..best_len] {
+            let b = b_u as usize;
+            self.define(depth, best_a, best_x, b);
             let found = self.run(depth + 1, accept);
-            self.d[a * self.n + x] = UNDEF;
-            self.k = k;
+            self.undefine(best_a, best_x, b, k);
             if found.is_some() || self.out_of_budget {
                 return found;
             }
@@ -583,18 +744,41 @@ pub fn search(table: &Table, state: usize, cells: &[u8], head: usize, limits: &L
     report
 }
 
+/// Reachable states from `0` in `d`, as a boolean mask.
+fn reachable_mask(k: usize, n: usize, d: &[u32]) -> Vec<bool> {
+    let mut seen = vec![false; k];
+    seen[0] = true;
+    let mut queue = Vec::with_capacity(k);
+    queue.push(0usize);
+    let mut i = 0;
+    while i < queue.len() {
+        let base = queue[i] * n;
+        for x in 0..n {
+            let b = d[base + x] as usize;
+            if !seen[b] {
+                seen[b] = true;
+                queue.push(b);
+            }
+        }
+        i += 1;
+    }
+    seen
+}
+
 /// The coarsest partition of the states reachable from `0` in the automaton
 /// `d` that separates states with different `row`s and is respected by the
 /// transitions. Returns each reachable state's class, classes numbered in
 /// breadth-first order from state `0`, and the number of classes.
 pub(crate) fn coarsest<R: std::hash::Hash + Eq>(k: usize, n: usize, d: &[u32], row: impl Fn(usize) -> R) -> (Vec<u32>, usize) {
-    let mut reach = vec![0usize];
+    let mut reach = Vec::with_capacity(k);
+    reach.push(0usize);
     let mut seen = vec![false; k];
     seen[0] = true;
     let mut i = 0;
     while i < reach.len() {
+        let base = reach[i] * n;
         for x in 0..n {
-            let b = d[reach[i] * n + x] as usize;
+            let b = d[base + x] as usize;
             if !seen[b] {
                 seen[b] = true;
                 reach.push(b);
@@ -603,28 +787,51 @@ pub(crate) fn coarsest<R: std::hash::Hash + Eq>(k: usize, n: usize, d: &[u32], r
         i += 1;
     }
     let mut class = vec![UNDEF; k];
-    let mut rows: HashMap<R, u32> = HashMap::new();
+    let mut rows: FxMap<R, u32> = FxMap::default();
     for &a in &reach {
         let next = rows.len() as u32;
         class[a] = *rows.entry(row(a)).or_insert(next);
     }
     let mut count = rows.len();
-    loop {
-        let mut split: HashMap<Vec<u32>, u32> = HashMap::new();
-        let mut refined = vec![UNDEF; k];
-        for &a in &reach {
-            let mut key = Vec::with_capacity(n + 1);
-            key.push(class[a]);
-            key.extend((0..n).map(|x| class[d[a * n + x] as usize]));
-            let next = split.len() as u32;
-            refined[a] = *split.entry(key).or_insert(next);
+    let mut refined = vec![UNDEF; k];
+    if n <= 7 {
+        let mut split: FxMap<[u32; 8], u32> = FxMap::default();
+        loop {
+            split.clear();
+            for &a in &reach {
+                let mut key = [0u32; 8];
+                key[0] = class[a];
+                let base = a * n;
+                for x in 0..n {
+                    key[x + 1] = class[d[base + x] as usize];
+                }
+                let next = split.len() as u32;
+                refined[a] = *split.entry(key).or_insert(next);
+            }
+            let stable = split.len() == count;
+            count = split.len();
+            std::mem::swap(&mut class, &mut refined);
+            if stable {
+                return (class, count);
+            }
         }
-        let stable = split.len() == count;
-        count = split.len();
-        class = refined;
-        if stable {
-            // `reach` is in breadth-first order, so first-seen numbering is too.
-            return (class, count);
+    } else {
+        loop {
+            let mut split: FxMap<Vec<u32>, u32> = FxMap::default();
+            for &a in &reach {
+                let mut key = Vec::with_capacity(n + 1);
+                key.push(class[a]);
+                let base = a * n;
+                key.extend((0..n).map(|x| class[d[base + x] as usize]));
+                let next = split.len() as u32;
+                refined[a] = *split.entry(key).or_insert(next);
+            }
+            let stable = split.len() == count;
+            count = split.len();
+            std::mem::swap(&mut class, &mut refined);
+            if stable {
+                return (class, count);
+            }
         }
     }
 }
@@ -636,32 +843,41 @@ pub(crate) fn coarsest<R: std::hash::Hash + Eq>(k: usize, n: usize, d: &[u32], r
 /// and [`Mitm::contains`] agrees with `c` on every configuration.
 pub fn minimize(c: &Mitm) -> Mitm {
     let (m, n, kl, kr) = (c.m, c.n, c.kl, c.kr);
-    let at = |a: usize, q: usize, s: usize, b: usize| c.nonhalt[((a * m + q) * n + s) * kr + b];
-    // Rows over every state of the other side: a finer start than needed for
-    // unreachable ones, which only ever costs nothing, as the reachable
-    // columns alone decide the classes below.
-    let reach_l: Vec<bool> = {
-        let (class, _) = coarsest(kl, n, &c.dl, |_| 0u8);
-        class.iter().map(|&x| x != UNDEF).collect()
-    };
-    let reach_r: Vec<bool> = {
-        let (class, _) = coarsest(kr, n, &c.dr, |_| 0u8);
-        class.iter().map(|&x| x != UNDEF).collect()
-    };
+    let nonhalt = &c.nonhalt;
+    let reach_l = reachable_mask(kl, n, &c.dl);
+    let reach_r = reachable_mask(kr, n, &c.dr);
+    let live_r: Vec<usize> = (0..kr).filter(|&b| reach_r[b]).collect();
+    let live_l: Vec<usize> = (0..kl).filter(|&a| reach_l[a]).collect();
+    let words_l = (m * n * live_r.len()).div_ceil(64);
+    let words_r = (m * n * live_l.len()).div_ceil(64);
     let (cl, nl) = coarsest(kl, n, &c.dl, |a| {
-        let mut row = Vec::new();
+        let mut row = vec![0u64; words_l];
+        let mut bit = 0usize;
         for q in 0..m {
             for s in 0..n {
-                row.extend((0..kr).filter(|&b| reach_r[b]).map(|b| at(a, q, s, b)));
+                let base = ((a * m + q) * n + s) * kr;
+                for &b in &live_r {
+                    if nonhalt[base + b] {
+                        row[bit >> 6] |= 1u64 << (bit & 63);
+                    }
+                    bit += 1;
+                }
             }
         }
         row
     });
     let (cr, nr) = coarsest(kr, n, &c.dr, |b| {
-        let mut row = Vec::new();
+        let mut row = vec![0u64; words_r];
+        let mut bit = 0usize;
         for q in 0..m {
             for s in 0..n {
-                row.extend((0..kl).filter(|&a| reach_l[a]).map(|a| at(a, q, s, b)));
+                let qs = (q * n + s) * kr + b;
+                for &a in &live_l {
+                    if nonhalt[(a * m * n) * kr + qs] {
+                        row[bit >> 6] |= 1u64 << (bit & 63);
+                    }
+                    bit += 1;
+                }
             }
         }
         row
@@ -685,8 +901,10 @@ pub fn minimize(c: &Mitm) -> Mitm {
     for (a2, &a) in rep_l.iter().enumerate() {
         for q in 0..m {
             for s in 0..n {
+                let dst_base = ((a2 * m + q) * n + s) * nr;
+                let src_base = ((a * m + q) * n + s) * kr;
                 for (b2, &b) in rep_r.iter().enumerate() {
-                    out.nonhalt[((a2 * m + q) * n + s) * nr + b2] = at(a, q, s, b);
+                    out.nonhalt[dst_base + b2] = nonhalt[src_base + b];
                 }
             }
         }
@@ -883,7 +1101,7 @@ mod tests {
                 dfs.define(depth, slot / 2, slot % 2, (next() % targets as u64) as usize);
                 depth += 1;
                 assert!(dfs.t[depth - 1].iter().zip(&dfs.t[depth]).all(|(old, new)| old & !new == 0));
-                let suspect = dfs.eval(depth, None) == Eval::Suspect;
+                let suspect = dfs.eval_is_suspect(depth);
                 assert!(suspect || !was_suspect);
                 turned += (suspect && !was_suspect) as u32;
                 was_suspect = suspect;

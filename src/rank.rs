@@ -26,11 +26,34 @@
 //! matrix entries bounded by a small number.
 
 use std::collections::HashMap;
+use std::hash::{BuildHasherDefault, Hasher};
 
 use crate::enumerate::Table;
 use crate::regular::Mitm;
 use crate::sat::{Lit, Nat, Outcome, Solver};
 use crate::tm::{Action, Dir};
+
+#[derive(Default)]
+struct FxHasher(u64);
+
+impl Hasher for FxHasher {
+    #[inline]
+    fn finish(&self) -> u64 {
+        self.0
+    }
+    #[inline]
+    fn write(&mut self, bytes: &[u8]) {
+        for &b in bytes {
+            self.0 = (self.0.rotate_left(5) ^ b as u64).wrapping_mul(0x517cc1b727220a95);
+        }
+    }
+    #[inline]
+    fn write_u64(&mut self, i: u64) {
+        self.0 = (self.0.rotate_left(5) ^ i).wrapping_mul(0x517cc1b727220a95);
+    }
+}
+
+type FxMap<K, V> = HashMap<K, V, BuildHasherDefault<FxHasher>>;
 
 /// One level of a rank over a certificate with `kl × kr` side states for an
 /// `(m, n)` machine: dimension `d`, and tables of `d × d` matrices over the
@@ -193,9 +216,11 @@ impl Level {
         }
     }
 
+    #[inline]
     fn mat<'a>(&self, table: &'a [u32], index: u32) -> &'a [u32] {
         let dd = self.d * self.d;
-        &table[index as usize * dd..(index as usize + 1) * dd]
+        let off = index as usize * dd;
+        &table[off..off + dd]
     }
 
     /// The two sides of a transition's inequality: `W[src] · AR[far]` against
@@ -217,14 +242,100 @@ impl Level {
     }
 
     /// Whether the level is weak or strict on `t`.
+    #[inline]
     pub fn fall(&self, t: &Transition) -> Fall {
-        let (x, y) = self.sides(t);
-        if x.iter().zip(&y).any(|(a, b)| a < b) {
-            Fall::Fails
-        } else if x[0] > y[0] {
-            Fall::Strict
+        let d = self.d;
+        let (xp, xq, yp, yq) = if t.right {
+            (
+                self.mat(&self.w, t.src),
+                self.mat(&self.ar, t.far),
+                self.mat(&self.al, t.near),
+                self.mat(&self.w, t.dst),
+            )
         } else {
-            Fall::Weak
+            (
+                self.mat(&self.al, t.far),
+                self.mat(&self.w, t.src),
+                self.mat(&self.w, t.dst),
+                self.mat(&self.ar, t.near),
+            )
+        };
+        match d {
+            1 => {
+                let x = xp[0] as u64 * xq[0] as u64;
+                let y = yp[0] as u64 * yq[0] as u64;
+                if x < y {
+                    Fall::Fails
+                } else if x > y {
+                    Fall::Strict
+                } else {
+                    Fall::Weak
+                }
+            }
+            2 => {
+                let x00 = xp[0] as u64 * xq[0] as u64 + xp[1] as u64 * xq[2] as u64;
+                let y00 = yp[0] as u64 * yq[0] as u64 + yp[1] as u64 * yq[2] as u64;
+                if x00 < y00 {
+                    return Fall::Fails;
+                }
+                let x01 = xp[0] as u64 * xq[1] as u64 + xp[1] as u64 * xq[3] as u64;
+                let y01 = yp[0] as u64 * yq[1] as u64 + yp[1] as u64 * yq[3] as u64;
+                if x01 < y01 {
+                    return Fall::Fails;
+                }
+                let x10 = xp[2] as u64 * xq[0] as u64 + xp[3] as u64 * xq[2] as u64;
+                let y10 = yp[2] as u64 * yq[0] as u64 + yp[3] as u64 * yq[2] as u64;
+                if x10 < y10 {
+                    return Fall::Fails;
+                }
+                let x11 = xp[2] as u64 * xq[1] as u64 + xp[3] as u64 * xq[3] as u64;
+                let y11 = yp[2] as u64 * yq[1] as u64 + yp[3] as u64 * yq[3] as u64;
+                if x11 < y11 {
+                    Fall::Fails
+                } else if x00 > y00 {
+                    Fall::Strict
+                } else {
+                    Fall::Weak
+                }
+            }
+            _ if d <= 8 => {
+                let mut x00 = 0u128;
+                let mut y00 = 0u128;
+                for i in 0..d {
+                    let row = i * d;
+                    for j in 0..d {
+                        let mut sx = 0u128;
+                        let mut sy = 0u128;
+                        for k in 0..d {
+                            sx += xp[row + k] as u128 * xq[k * d + j] as u128;
+                            sy += yp[row + k] as u128 * yq[k * d + j] as u128;
+                        }
+                        if sx < sy {
+                            return Fall::Fails;
+                        }
+                        if i == 0 && j == 0 {
+                            x00 = sx;
+                            y00 = sy;
+                        }
+                    }
+                }
+                if x00 > y00 {
+                    Fall::Strict
+                } else {
+                    Fall::Weak
+                }
+            }
+            _ => {
+                let x = product(d, xp, xq);
+                let y = product(d, yp, yq);
+                if x.iter().zip(&y).any(|(a, b)| a < b) {
+                    Fall::Fails
+                } else if x[0] > y[0] {
+                    Fall::Strict
+                } else {
+                    Fall::Weak
+                }
+            }
         }
     }
 
@@ -325,7 +436,87 @@ pub fn good(levels: &[Level], t: &Transition) -> bool {
 /// unmarked classes. Halting entries and transitions from or into a marked
 /// class ask for nothing.
 pub fn check(c: &Mitm, table: &Table, levels: &[Level]) -> bool {
-    sized(c, table) && levels.iter().all(|l| l.shape(c)) && transitions(c, table).iter().all(|t| good(levels, t))
+    if !sized(c, table) || !levels.iter().all(|l| l.shape(c)) {
+        return false;
+    }
+    let (m, n, kl, kr) = (c.m, c.n, c.kl, c.kr);
+    let nonhalt = &c.nonhalt;
+    let dl = &c.dl;
+    let dr = &c.dr;
+    for q in 0..m {
+        for s in 0..n {
+            let Action::Step { write, dir, next } = Table::decode(table.m, table.cells[q * n + s]) else {
+                continue;
+            };
+            let (w, q2) = (write as usize, next as usize);
+            match dir {
+                Dir::Right => {
+                    for a in 0..kl {
+                        let a2 = dl[a * n + w] as usize;
+                        let src_base = ((a * m + q) * n + s) * kr;
+                        let dst_q = (a2 * m + q2) * n;
+                        let near = (a * n + w) as u32;
+                        for b2 in 0..kr {
+                            for x in 0..n {
+                                let b = dr[b2 * n + x] as usize;
+                                let src = src_base + b;
+                                if nonhalt[src] {
+                                    continue;
+                                }
+                                let dst = (dst_q + x) * kr + b2;
+                                if nonhalt[dst] {
+                                    continue;
+                                }
+                                let t = Transition {
+                                    right: true,
+                                    src: src as u32,
+                                    dst: dst as u32,
+                                    near,
+                                    far: (b2 * n + x) as u32,
+                                };
+                                if !good(levels, &t) {
+                                    return false;
+                                }
+                            }
+                        }
+                    }
+                }
+                Dir::Left => {
+                    for a2 in 0..kl {
+                        let dst_q = (a2 * m + q2) * n;
+                        for x in 0..n {
+                            let a = dl[a2 * n + x] as usize;
+                            let src_base = ((a * m + q) * n + s) * kr;
+                            let dst_base = (dst_q + x) * kr;
+                            let far = (a2 * n + x) as u32;
+                            for b in 0..kr {
+                                let src = src_base + b;
+                                if nonhalt[src] {
+                                    continue;
+                                }
+                                let b2 = dr[b * n + w] as usize;
+                                let dst = dst_base + b2;
+                                if nonhalt[dst] {
+                                    continue;
+                                }
+                                let t = Transition {
+                                    right: false,
+                                    src: src as u32,
+                                    dst: dst as u32,
+                                    near: (b * n + w) as u32,
+                                    far,
+                                };
+                                if !good(levels, &t) {
+                                    return false;
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+    true
 }
 
 /// The level the class graph gives for free: one dimension, and `W` the
@@ -429,44 +620,55 @@ pub fn free_level(c: &Mitm, live: &[Transition]) -> Option<Level> {
     Some(level)
 }
 
+const UNALLOC: u32 = u32::MAX;
+
 /// The unknowns of one level, as numbers in a solver. Only the matrices some
 /// live transition mentions are unknowns; the others are read back as zero
 /// (`W`) or the identity (`AL`, `AR`).
 struct Problem {
     d: usize,
+    dd: usize,
     bound: usize,
     s: Solver,
-    w: Vec<Option<Vec<Nat>>>,
-    al: Vec<Option<Vec<Nat>>>,
-    ar: Vec<Option<Vec<Nat>>>,
+    /// Flat arena of `d × d` matrices; matrix `id` lives at `mats[id..id + dd]`.
+    mats: Vec<Nat>,
+    w: Vec<u32>,
+    al: Vec<u32>,
+    ar: Vec<u32>,
     l0: Option<Vec<Nat>>,
     r0: Option<Vec<Nat>>,
-    /// Products already built: `(false, i, c)` is `AL[i] · W[c]` and
-    /// `(true, c, i)` is `W[c] · AR[i]`.
-    products: HashMap<(bool, u32, u32), Vec<Nat>>,
+    /// Products already built: key packs `(right << 63) | (a << 32) | b`,
+    /// value is offset in `mats`.
+    products: FxMap<u64, u32>,
 }
 
 impl Problem {
     fn new(c: &Mitm, d: usize, bound: usize) -> Problem {
         Problem {
             d,
+            dd: d * d,
             bound,
             s: Solver::new(),
-            w: vec![None; c.nonhalt.len()],
-            al: vec![None; c.kl * c.n],
-            ar: vec![None; c.kr * c.n],
+            mats: Vec::new(),
+            w: vec![UNALLOC; c.nonhalt.len()],
+            al: vec![UNALLOC; c.kl * c.n],
+            ar: vec![UNALLOC; c.kr * c.n],
             l0: None,
             r0: None,
-            products: HashMap::new(),
+            products: FxMap::default(),
         }
     }
 
-    fn matrix(&mut self, corner: bool) -> Vec<Nat> {
-        let m: Vec<Nat> = (0..self.d * self.d).map(|_| self.s.nat_var(self.bound)).collect();
-        if corner {
-            self.s.add_clause(&[m[0].at_least(1)]);
+    fn alloc_matrix(&mut self, corner: bool) -> u32 {
+        let off = self.mats.len() as u32;
+        for idx in 0..self.dd {
+            let v = self.s.nat_var(self.bound);
+            if corner && idx == 0 {
+                self.s.add_clause(&[v.at_least(1)]);
+            }
+            self.mats.push(v);
         }
-        m
+        off
     }
 
     fn vector(&mut self) -> Vec<Nat> {
@@ -475,133 +677,153 @@ impl Problem {
         v
     }
 
-    fn sum(&mut self, terms: Vec<Nat>) -> Nat {
-        let mut it = terms.into_iter();
-        let mut acc = it.next().unwrap();
-        for t in it {
-            acc = self.s.nat_add(&acc, &t);
+    fn w_off(&mut self, class: u32) -> usize {
+        let cur = self.w[class as usize];
+        if cur != UNALLOC {
+            return cur as usize;
         }
-        acc
-    }
-
-    fn w(&mut self, class: u32) -> Vec<Nat> {
-        if self.w[class as usize].is_none() {
-            let m = self.matrix(false);
-            self.w[class as usize] = Some(m);
-        }
-        self.w[class as usize].clone().unwrap()
+        let off = self.alloc_matrix(false);
+        self.w[class as usize] = off;
+        off as usize
     }
 
     /// `AL[index]`. The first use of `AL[0, 0]` also brings in the blank left
     /// vector and the requirement that the matrix leaves it alone.
-    fn al(&mut self, index: u32) -> Vec<Nat> {
-        if self.al[index as usize].is_none() {
-            let m = self.matrix(true);
-            if index == 0 {
-                let l0 = self.vector();
-                for j in 0..self.d {
-                    let terms = (0..self.d).map(|i| self.s.nat_mul(&l0[i], &m[i * self.d + j])).collect();
-                    let image = self.sum(terms);
-                    self.s.nat_ge(&image, &l0[j]);
-                    self.s.nat_ge(&l0[j], &image);
-                }
-                self.l0 = Some(l0);
-            }
-            self.al[index as usize] = Some(m);
+    fn al_off(&mut self, index: u32) -> usize {
+        let cur = self.al[index as usize];
+        if cur != UNALLOC {
+            return cur as usize;
         }
-        self.al[index as usize].clone().unwrap()
-    }
-
-    fn ar(&mut self, index: u32) -> Vec<Nat> {
-        if self.ar[index as usize].is_none() {
-            let m = self.matrix(true);
-            if index == 0 {
-                let r0 = self.vector();
-                for i in 0..self.d {
-                    let terms = (0..self.d).map(|j| self.s.nat_mul(&m[i * self.d + j], &r0[j])).collect();
-                    let image = self.sum(terms);
-                    self.s.nat_ge(&image, &r0[i]);
-                    self.s.nat_ge(&r0[i], &image);
-                }
-                self.r0 = Some(r0);
-            }
-            self.ar[index as usize] = Some(m);
-        }
-        self.ar[index as usize].clone().unwrap()
-    }
-
-    fn times(&mut self, p: &[Nat], q: &[Nat]) -> Vec<Nat> {
-        let d = self.d;
-        let mut out = Vec::with_capacity(d * d);
-        for i in 0..d {
+        let off = self.alloc_matrix(true);
+        self.al[index as usize] = off;
+        if index == 0 {
+            let l0 = self.vector();
+            let d = self.d;
+            let o = off as usize;
             for j in 0..d {
-                let terms = (0..d).map(|k| self.s.nat_mul(&p[i * d + k], &q[k * d + j])).collect();
-                out.push(self.sum(terms));
+                let mut acc = self.s.nat_mul(&l0[0], &self.mats[o + j]);
+                for i in 1..d {
+                    let term = self.s.nat_mul(&l0[i], &self.mats[o + i * d + j]);
+                    acc = self.s.nat_add(&acc, &term);
+                }
+                self.s.nat_ge(&acc, &l0[j]);
+                self.s.nat_ge(&l0[j], &acc);
+            }
+            self.l0 = Some(l0);
+        }
+        off as usize
+    }
+
+    fn ar_off(&mut self, index: u32) -> usize {
+        let cur = self.ar[index as usize];
+        if cur != UNALLOC {
+            return cur as usize;
+        }
+        let off = self.alloc_matrix(true);
+        self.ar[index as usize] = off;
+        if index == 0 {
+            let r0 = self.vector();
+            let d = self.d;
+            let o = off as usize;
+            for i in 0..d {
+                let mut acc = self.s.nat_mul(&self.mats[o + i * d], &r0[0]);
+                for j in 1..d {
+                    let term = self.s.nat_mul(&self.mats[o + i * d + j], &r0[j]);
+                    acc = self.s.nat_add(&acc, &term);
+                }
+                self.s.nat_ge(&acc, &r0[i]);
+                self.s.nat_ge(&r0[i], &acc);
+            }
+            self.r0 = Some(r0);
+        }
+        off as usize
+    }
+
+    fn times_into(&mut self, p_off: usize, q_off: usize) -> u32 {
+        let d = self.d;
+        let out_off = self.mats.len() as u32;
+        self.mats.reserve(self.dd);
+        for i in 0..d {
+            let row = p_off + i * d;
+            for j in 0..d {
+                let mut acc = self.s.nat_mul(&self.mats[row], &self.mats[q_off + j]);
+                for k in 1..d {
+                    let term = self.s.nat_mul(&self.mats[row + k], &self.mats[q_off + k * d + j]);
+                    acc = self.s.nat_add(&acc, &term);
+                }
+                self.mats.push(acc);
             }
         }
-        out
+        out_off
     }
 
     /// `AL[index] · W[class]`.
-    fn al_w(&mut self, index: u32, class: u32) -> Vec<Nat> {
-        if let Some(p) = self.products.get(&(false, index, class)) {
-            return p.clone();
+    fn al_w_off(&mut self, index: u32, class: u32) -> usize {
+        let key = ((index as u64) << 32) | (class as u64);
+        if let Some(&off) = self.products.get(&key) {
+            return off as usize;
         }
-        let (a, w) = (self.al(index), self.w(class));
-        let p = self.times(&a, &w);
-        self.products.insert((false, index, class), p.clone());
-        p
+        let a = self.al_off(index);
+        let w = self.w_off(class);
+        let off = self.times_into(a, w);
+        self.products.insert(key, off);
+        off as usize
     }
 
     /// `W[class] · AR[index]`.
-    fn w_ar(&mut self, class: u32, index: u32) -> Vec<Nat> {
-        if let Some(p) = self.products.get(&(true, class, index)) {
-            return p.clone();
+    fn w_ar_off(&mut self, class: u32, index: u32) -> usize {
+        let key = (1u64 << 63) | ((class as u64) << 32) | (index as u64);
+        if let Some(&off) = self.products.get(&key) {
+            return off as usize;
         }
-        let (w, a) = (self.w(class), self.ar(index));
-        let p = self.times(&w, &a);
-        self.products.insert((true, class, index), p.clone());
-        p
+        let w = self.w_off(class);
+        let a = self.ar_off(index);
+        let off = self.times_into(w, a);
+        self.products.insert(key, off);
+        off as usize
     }
 
     /// Require the level to be weak on `t`; the literal returned forces it to
     /// be strict there when true.
     fn constrain(&mut self, t: &Transition) -> Lit {
-        let (x, y) = if t.right {
-            (self.w_ar(t.src, t.far), self.al_w(t.near, t.dst))
+        let (x_off, y_off) = if t.right {
+            (self.w_ar_off(t.src, t.far), self.al_w_off(t.near, t.dst))
         } else {
-            (self.al_w(t.far, t.src), self.w_ar(t.dst, t.near))
+            (self.al_w_off(t.far, t.src), self.w_ar_off(t.dst, t.near))
         };
-        for (a, b) in x.iter().zip(&y) {
-            self.s.nat_ge(a, b);
+        for idx in 0..self.dd {
+            self.s.nat_ge(&self.mats[x_off + idx], &self.mats[y_off + idx]);
         }
         let strict = self.s.new_var();
-        self.s.nat_gt_if(strict, &x[0], &y[0]);
+        self.s.nat_gt_if(strict, &self.mats[x_off], &self.mats[y_off]);
         strict
     }
 
     /// The level the solver's last model describes.
     fn read(&self, c: &Mitm) -> Level {
-        let dd = self.d * self.d;
+        let dd = self.dd;
         let mut level = Level::blank(c, self.d);
         let put = |into: &mut [u32], from: &[Nat]| {
             for (slot, nat) in into.iter_mut().zip(from) {
                 *slot = self.s.nat_value(nat) as u32;
             }
         };
-        for (i, m) in self.w.iter().enumerate() {
-            if let Some(m) = m {
-                put(&mut level.w[i * dd..(i + 1) * dd], m);
+        for (i, &off) in self.w.iter().enumerate() {
+            if off != UNALLOC {
+                let o = off as usize;
+                put(&mut level.w[i * dd..(i + 1) * dd], &self.mats[o..o + dd]);
             }
         }
-        for (i, m) in self.al.iter().enumerate() {
-            if let Some(m) = m {
-                put(&mut level.al[i * dd..(i + 1) * dd], m);
+        for (i, &off) in self.al.iter().enumerate() {
+            if off != UNALLOC {
+                let o = off as usize;
+                put(&mut level.al[i * dd..(i + 1) * dd], &self.mats[o..o + dd]);
             }
         }
-        for (i, m) in self.ar.iter().enumerate() {
-            if let Some(m) = m {
-                put(&mut level.ar[i * dd..(i + 1) * dd], m);
+        for (i, &off) in self.ar.iter().enumerate() {
+            if off != UNALLOC {
+                let o = off as usize;
+                put(&mut level.ar[i * dd..(i + 1) * dd], &self.mats[o..o + dd]);
             }
         }
         if let Some(v) = &self.l0 {
@@ -794,25 +1016,61 @@ pub fn search(c: &Mitm, table: &Table, effort: &Effort) -> Found {
 /// A natural number made of `bits`-bit fields, field `i` at bit `i * bits`,
 /// in hexadecimal.
 pub(crate) fn packed_hex(fields: &[u32], bits: usize) -> String {
-    let mut nibbles = vec![0u8; (fields.len() * bits).div_ceil(4).max(1)];
-    for (i, &v) in fields.iter().enumerate() {
+    const HEX: &[u8; 16] = b"0123456789abcdef";
+    let mut nibbles = Vec::with_capacity((fields.len() * bits).div_ceil(4).max(1));
+    let mut acc = 0u64;
+    let mut have = 0usize;
+    for &v in fields {
         assert!(bits == 32 || v >> bits == 0, "field does not fit");
-        for t in 0..bits {
-            if v >> t & 1 == 1 {
-                let at = i * bits + t;
-                nibbles[at / 4] |= 1 << (at % 4);
-            }
+        acc |= (v as u64) << have;
+        have += bits;
+        while have >= 4 {
+            nibbles.push(HEX[(acc & 0xf) as usize]);
+            acc >>= 4;
+            have -= 4;
         }
     }
-    while nibbles.len() > 1 && *nibbles.last().unwrap() == 0 {
+    if have > 0 {
+        nibbles.push(HEX[(acc & 0xf) as usize]);
+    }
+    while nibbles.len() > 1 && *nibbles.last().unwrap() == b'0' {
         nibbles.pop();
     }
-    let mut s = String::with_capacity(nibbles.len() + 2);
-    s.push_str("0x");
-    for &x in nibbles.iter().rev() {
-        s.push(char::from_digit(x as u32, 16).unwrap());
+    if nibbles.is_empty() {
+        nibbles.push(b'0');
     }
-    s
+    nibbles.reverse();
+    let mut out = Vec::with_capacity(nibbles.len() + 2);
+    out.extend_from_slice(b"0x");
+    out.extend_from_slice(&nibbles);
+    // SAFETY: All bytes are ASCII hex digits and `0x`.
+    unsafe { String::from_utf8_unchecked(out) }
+}
+
+/// Pack a slice of booleans directly as a hexadecimal natural number, bit `i`
+/// at position `i`.
+pub(crate) fn bits_hex(bits: &[bool]) -> String {
+    const HEX: &[u8; 16] = b"0123456789abcdef";
+    let mut nibbles = Vec::with_capacity(bits.len().div_ceil(4).max(1));
+    for chunk in bits.chunks(4) {
+        let mut nib = 0usize;
+        for (j, &b) in chunk.iter().enumerate() {
+            nib |= (b as usize) << j;
+        }
+        nibbles.push(HEX[nib]);
+    }
+    while nibbles.len() > 1 && *nibbles.last().unwrap() == b'0' {
+        nibbles.pop();
+    }
+    if nibbles.is_empty() {
+        nibbles.push(b'0');
+    }
+    nibbles.reverse();
+    let mut out = Vec::with_capacity(nibbles.len() + 2);
+    out.extend_from_slice(b"0x");
+    out.extend_from_slice(&nibbles);
+    // SAFETY: All bytes are ASCII hex digits and `0x`.
+    unsafe { String::from_utf8_unchecked(out) }
 }
 
 /// The levels as Lean terms of type `Utmost.Level`, in the packed layout

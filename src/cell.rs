@@ -39,28 +39,79 @@ pub struct Entry {
 }
 
 /// A list of booleans as a hexadecimal number, item `i` at bit `i`.
+#[inline]
 fn bits_hex(bits: &[bool]) -> String {
-    let fields: Vec<u32> = bits.iter().map(|&b| b as u32).collect();
-    rank::packed_hex(&fields, 1)
+    rank::bits_hex(bits)
+}
+
+#[inline(always)]
+fn hex_nibble(b: u8) -> Option<u32> {
+    match b {
+        b'0'..=b'9' => Some((b - b'0') as u32),
+        b'a'..=b'f' => Some((b - b'a' + 10) as u32),
+        b'A'..=b'F' => Some((b - b'A' + 10) as u32),
+        _ => None,
+    }
 }
 
 /// The first `count` fields of `bits` bits each of a hexadecimal number, the
 /// inverse of [`rank::packed_hex`].
 fn unpack_hex(text: &str, bits: usize, count: usize) -> Result<Vec<u32>, String> {
-    let digits = text.strip_prefix("0x").ok_or_else(|| format!("'{text}' is not hexadecimal"))?;
-    let nibbles: Vec<u32> = digits
-        .chars()
-        .rev()
-        .map(|c| c.to_digit(16).ok_or_else(|| format!("'{text}' is not hexadecimal")))
-        .collect::<Result<_, _>>()?;
+    let digits = text.strip_prefix("0x").ok_or_else(|| format!("'{text}' is not hexadecimal"))?.as_bytes();
     if bits == 0 || bits > 32 {
         return Err(format!("fields of {bits} bits"));
     }
-    let bit = |at: usize| nibbles.get(at / 4).is_some_and(|x| x >> (at % 4) & 1 == 1);
-    if (count * bits..nibbles.len() * 4).any(bit) {
+    let mut out = Vec::with_capacity(count);
+    let mask = if bits == 32 { u64::MAX } else { (1u64 << bits) - 1 };
+    let mut acc = 0u64;
+    let mut have = 0usize;
+    let mut rev_idx = digits.len();
+    for _ in 0..count {
+        while have < bits {
+            if rev_idx > 0 {
+                rev_idx -= 1;
+                let nib = hex_nibble(digits[rev_idx])
+                    .ok_or_else(|| format!("'{text}' is not hexadecimal"))?;
+                acc |= (nib as u64) << have;
+            }
+            have += 4;
+        }
+        out.push((acc & mask) as u32);
+        acc >>= bits;
+        have -= bits;
+    }
+    if acc != 0 {
         return Err(format!("'{text}' has more than {count} fields of {bits} bits"));
     }
-    Ok((0..count).map(|i| (0..bits).fold(0u32, |v, t| v | (bit(i * bits + t) as u32) << t)).collect())
+    while rev_idx > 0 {
+        rev_idx -= 1;
+        let nib = hex_nibble(digits[rev_idx])
+            .ok_or_else(|| format!("'{text}' is not hexadecimal"))?;
+        if nib != 0 {
+            return Err(format!("'{text}' has more than {count} fields of {bits} bits"));
+        }
+    }
+    Ok(out)
+}
+
+/// Fast 1-bit specialization of [`unpack_hex`] directly into `Vec<bool>`.
+fn unpack_bits(text: &str, count: usize) -> Result<Vec<bool>, String> {
+    let digits = text.strip_prefix("0x").ok_or_else(|| format!("'{text}' is not hexadecimal"))?.as_bytes();
+    let mut out = vec![false; count];
+    let mut bit_idx = 0usize;
+    for &b in digits.iter().rev() {
+        let nib = hex_nibble(b).ok_or_else(|| format!("'{text}' is not hexadecimal"))?;
+        for t in 0..4usize {
+            let set = (nib >> t) & 1 == 1;
+            if bit_idx < count {
+                out[bit_idx] = set;
+            } else if set {
+                return Err(format!("'{text}' has more than {count} fields of 1 bits"));
+            }
+            bit_idx += 1;
+        }
+    }
+    Ok(out)
 }
 
 impl Entry {
@@ -79,35 +130,65 @@ impl Entry {
     /// separated by tabs. A level is `d:bits:l0:r0:aL:aR:w` with every table
     /// packed as in the Lean literal, and levels are separated by `;`.
     pub fn to_line(&self) -> String {
-        let list = |v: &[u32]| v.iter().map(|x| x.to_string()).collect::<Vec<_>>().join(",");
-        let levels: Vec<String> = self
-            .levels
-            .iter()
-            .map(|l| {
-                let bits = (32 - l.max_entry().leading_zeros()).max(1) as usize;
-                let hex = |v: &[u32]| rank::packed_hex(v, bits);
-                format!("{}:{bits}:{}:{}:{}:{}:{}", l.d, hex(&l.l0), hex(&l.r0), hex(&l.al), hex(&l.ar), hex(&l.w))
-            })
-            .collect();
-        format!(
-            "{}\t{}\t{}\t{}\t{}\t{}\t{}",
+        let mut out = String::with_capacity(256 + (self.cert.dl.len() + self.cert.dr.len()) * 3);
+        let _ = write!(
+            out,
+            "{}\t{}\t{}\t",
             self.table.to_machine().format_standard(),
             self.cert.kl,
-            self.cert.kr,
-            list(&self.cert.dl),
-            list(&self.cert.dr),
-            bits_hex(&self.cert.nonhalt),
-            levels.join(";")
-        )
+            self.cert.kr
+        );
+        for (i, &x) in self.cert.dl.iter().enumerate() {
+            if i > 0 {
+                out.push(',');
+            }
+            let _ = write!(out, "{x}");
+        }
+        out.push('\t');
+        for (i, &x) in self.cert.dr.iter().enumerate() {
+            if i > 0 {
+                out.push(',');
+            }
+            let _ = write!(out, "{x}");
+        }
+        out.push('\t');
+        out.push_str(&bits_hex(&self.cert.nonhalt));
+        out.push('\t');
+        for (i, l) in self.levels.iter().enumerate() {
+            if i > 0 {
+                out.push(';');
+            }
+            let bits = (32 - l.max_entry().leading_zeros()).max(1) as usize;
+            let _ = write!(
+                out,
+                "{}:{bits}:{}:{}:{}:{}:{}",
+                l.d,
+                rank::packed_hex(&l.l0, bits),
+                rank::packed_hex(&l.r0, bits),
+                rank::packed_hex(&l.al, bits),
+                rank::packed_hex(&l.ar, bits),
+                rank::packed_hex(&l.w, bits)
+            );
+        }
+        out
     }
 
     /// Read a line written by [`Entry::to_line`] for a machine of the class
     /// `(m, n)`. The closed set and the rank are checked, so an entry that
     /// comes back is as good as one just found.
     pub fn parse_line(m: u8, n: u8, line: &str) -> Result<Entry, String> {
-        let fields: Vec<&str> = line.split('\t').collect();
-        let [spec, kl, kr, dl, dr, marked, levels] = fields[..] else {
-            return Err(format!("expected 7 fields, found {}", fields.len()));
+        let mut it = line.split('\t');
+        let (Some(spec), Some(kl), Some(kr), Some(dl), Some(dr), Some(marked), Some(levels), None) = (
+            it.next(),
+            it.next(),
+            it.next(),
+            it.next(),
+            it.next(),
+            it.next(),
+            it.next(),
+            it.next(),
+        ) else {
+            return Err(format!("expected 7 fields, found {}", line.split('\t').count()));
         };
         let machine = Machine::parse_standard(spec).map_err(|e| format!("{spec}: {e}"))?;
         if (machine.states, machine.symbols) != (m, n) {
@@ -118,10 +199,11 @@ impl Entry {
         let (kl, kr) = (count(kl)?, count(kr)?);
         let (m, n) = (m as usize, n as usize);
         let side = |text: &str, k: usize| -> Result<Vec<u32>, String> {
-            let d: Vec<u32> = text
-                .split(',')
-                .map(|x| x.parse::<u32>().map_err(|_| format!("{spec}: bad state '{x}'")))
-                .collect::<Result<_, _>>()?;
+            let mut d = Vec::with_capacity(k * n);
+            for x in text.split(',') {
+                let v = x.parse::<u32>().map_err(|_| format!("{spec}: bad state '{x}'"))?;
+                d.push(v);
+            }
             if d.len() != k * n || d.iter().any(|&x| x as usize >= k) {
                 return Err(format!("{spec}: a side automaton does not have {k} states"));
             }
@@ -135,13 +217,22 @@ impl Entry {
             kr,
             dl: side(dl, kl)?,
             dr: side(dr, kr)?,
-            nonhalt: unpack_hex(marked, 1, classes)?.iter().map(|&b| b == 1).collect(),
+            nonhalt: unpack_bits(marked, classes)?,
         };
         let mut out = Vec::new();
         for text in levels.split(';').filter(|s| !s.is_empty()) {
-            let parts: Vec<&str> = text.split(':').collect();
-            let [d, bits, l0, r0, al, ar, w] = parts[..] else {
-                return Err(format!("{spec}: a level has {} parts", parts.len()));
+            let mut pit = text.split(':');
+            let (Some(d), Some(bits), Some(l0), Some(r0), Some(al), Some(ar), Some(w), None) = (
+                pit.next(),
+                pit.next(),
+                pit.next(),
+                pit.next(),
+                pit.next(),
+                pit.next(),
+                pit.next(),
+                pit.next(),
+            ) else {
+                return Err(format!("{spec}: a level has {} parts", text.split(':').count()));
             };
             let (d, bits) = (count(d)?, count(bits)?);
             out.push(Level {
@@ -238,45 +329,21 @@ pub fn chunks(
 /// each digit becomes. These are the lists of `Utmost.Cell.DSym`.
 fn digit_symmetries(m: u8, n: u8) -> Vec<(Vec<u8>, Vec<u8>)> {
     let cells = m as usize * n as usize;
+    let radix = Table::radix(m, n) as usize;
     symmetries(m, n)
         .iter()
         .filter(|g| !g.is_identity())
         .map(|g| {
-            let mut src = vec![0u8; cells];
-            for from in 0..cells {
-                let mut t = Table::all_halt(m, n);
-                t.cells[from] = 1;
-                let image = g.apply(&t);
-                let to = (0..cells).find(|&i| image.cells[i] != 0).expect("a step stays a step");
-                src[to] = from as u8;
-            }
-            let cmap: Vec<u8> = (0..Table::radix(m, n))
-                .map(|d| {
-                    let mut t = Table::all_halt(m, n);
-                    t.cells[src[0] as usize] = d;
-                    g.apply(&t).cells[0]
-                })
-                .collect();
-            (src, cmap)
+            let (src, cmap) = g.src_and_cmap();
+            (src[..cells].to_vec(), cmap[..radix].to_vec())
         })
         .collect()
 }
 
-/// Whether the first digits `p` of a table show that one of the symmetries
-/// lowers its code, as `Utmost.Cell.prunable` decides it: the table and its
-/// image agree digit by digit until the image has the smaller one, and every
-/// digit looked at is among `p`.
-fn prunable(dsyms: &[(Vec<u8>, Vec<u8>)], p: &[u8]) -> bool {
-    dsyms.iter().any(|(src, cmap)| {
-        for (i, &own) in p.iter().enumerate() {
-            let Some(&from) = p.get(src[i] as usize) else { return false };
-            let image = cmap[from as usize];
-            if image != own {
-                return image < own;
-            }
-        }
-        false
-    })
+#[derive(Clone, Copy)]
+struct WalkSym {
+    src: [u8; crate::enumerate::MAX_CELLS],
+    cmap: [u8; 2 * crate::enumerate::MAX_CELLS + 1],
 }
 
 /// Call `leaf` on every table the walk of `Utmost.Cell.sweep` reaches, in
@@ -284,24 +351,119 @@ fn prunable(dsyms: &[(Vec<u8>, Vec<u8>)], p: &[u8]) -> bool {
 /// flag says whether the table is the least of its orbit, which is where the
 /// walk goes on to the tests of the row.
 fn walk(m: u8, n: u8, leaf: &mut impl FnMut(&Table, bool)) {
+    fn fill_all_least(radix: u8, t: &mut Table, j: usize, len: usize, leaf: &mut impl FnMut(&Table, bool)) {
+        if j == len {
+            leaf(t, true);
+            return;
+        }
+        for d in 0..radix {
+            t.cells[j] = d;
+            fill_all_least(radix, t, j + 1, len, leaf);
+        }
+        t.cells[j] = 0;
+    }
+
+    #[allow(clippy::too_many_arguments)]
     fn below(
-        dsyms: &[(Vec<u8>, Vec<u8>)],
+        syms: &[WalkSym],
         radix: u8,
         t: &mut Table,
         j: usize,
+        len: usize,
+        alive_stack: &mut Vec<(u16, u8)>,
+        alive_start: usize,
+        alive_end: usize,
         leaf: &mut impl FnMut(&Table, bool),
     ) {
-        let pruned = prunable(dsyms, &t.cells[..j]);
-        if j == t.len() {
-            leaf(t, !pruned);
-        } else if !pruned {
-            for d in 0..radix {
-                t.cells[j] = d;
-                below(dsyms, radix, t, j + 1, leaf);
+        let cells = &t.cells;
+        if j == len {
+            for idx in alive_start..alive_end {
+                let (g, start_i) = alive_stack[idx];
+                let sym = &syms[g as usize];
+                let mut i = start_i as usize;
+                while i < j {
+                    let from = sym.src[i] as usize;
+                    if from >= j {
+                        break;
+                    }
+                    let own = cells[i];
+                    let img = sym.cmap[cells[from] as usize];
+                    if img != own {
+                        if img < own {
+                            leaf(t, false);
+                            return;
+                        }
+                        break;
+                    }
+                    i += 1;
+                }
+            }
+            leaf(t, true);
+            return;
+        }
+        let next_start = alive_end;
+        for idx in alive_start..alive_end {
+            let (g, start_i) = alive_stack[idx];
+            let sym = &syms[g as usize];
+            let mut i = start_i as usize;
+            let mut dead = false;
+            while i < j {
+                let from = sym.src[i] as usize;
+                if from >= j {
+                    break;
+                }
+                let own = cells[i];
+                let img = sym.cmap[cells[from] as usize];
+                if img != own {
+                    if img < own {
+                        alive_stack.truncate(next_start);
+                        return;
+                    }
+                    dead = true;
+                    break;
+                }
+                i += 1;
+            }
+            if !dead {
+                alive_stack.push((g, i as u8));
             }
         }
+        let next_end = alive_stack.len();
+        if next_start == next_end {
+            fill_all_least(radix, t, j, len, leaf);
+            return;
+        }
+        for d in 0..radix {
+            t.cells[j] = d;
+            below(syms, radix, t, j + 1, len, alive_stack, next_start, next_end, leaf);
+        }
+        t.cells[j] = 0;
+        alive_stack.truncate(next_start);
     }
-    below(&digit_symmetries(m, n), Table::radix(m, n), &mut Table::all_halt(m, n), 0, leaf);
+
+    let syms: Vec<WalkSym> = symmetries(m, n)
+        .iter()
+        .filter(|g| !g.is_identity())
+        .map(|g| {
+            let (src, cmap) = g.src_and_cmap();
+            WalkSym { src: *src, cmap: *cmap }
+        })
+        .collect();
+    let len = m as usize * n as usize;
+    let mut alive_stack: Vec<(u16, u8)> = Vec::with_capacity(syms.len() * (len + 1));
+    alive_stack.extend((0..syms.len() as u16).map(|g| (g, 0)));
+    let end = alive_stack.len();
+    below(
+        &syms,
+        Table::radix(m, n),
+        &mut Table::all_halt(m, n),
+        0,
+        len,
+        &mut alive_stack,
+        0,
+        end,
+        leaf,
+    );
 }
 
 /// How many microseconds of a family's cost make one unit of weight. A unit
@@ -536,13 +698,19 @@ fn pair_costs(e: &Entry) -> (Vec<u64>, Vec<u64>) {
     let c = &e.cert;
     let (m, n, kl, kr) = (c.m, c.n, c.kl, c.kr);
     let per_class: u64 = e.levels.iter().map(|l| (l.d * l.d) as u64).sum();
+    let mut acts = [Action::Halt; 16];
+    for i in 0..m * n {
+        acts[i] = Table::decode(m as u8, e.table.cells[i]);
+    }
     let marked = |a: usize, q: usize, s: usize, b: usize| c.nonhalt[((a * m + q) * n + s) * kr + b];
     let (mut right, mut left) = (vec![0u64; kl * kr], vec![0u64; kl * kr]);
     for a in 0..kl {
         for b in 0..kr {
+            let mut r_cost = 0u64;
+            let mut l_cost = 0u64;
             for q in 0..m {
                 for s in 0..n {
-                    let Action::Step { write, dir, next } = Table::decode(m as u8, e.table.cells[q * n + s]) else {
+                    let Action::Step { write, dir, next } = acts[q * n + s] else {
                         continue;
                     };
                     let (w, q2) = (write as usize, next as usize);
@@ -551,17 +719,19 @@ fn pair_costs(e: &Entry) -> (Vec<u64>, Vec<u64>) {
                             Dir::Right => {
                                 let compared = !marked(a, q, s, c.dr[b * n + x] as usize)
                                     && !marked(c.dl[a * n + w] as usize, q2, x, b);
-                                right[a * kr + b] += 1 + if compared { per_class } else { 0 };
+                                r_cost += 1 + if compared { per_class } else { 0 };
                             }
                             Dir::Left => {
                                 let compared = !marked(c.dl[a * n + x] as usize, q, s, b)
                                     && !marked(a, q2, x, c.dr[b * n + w] as usize);
-                                left[a * kr + b] += 1 + if compared { per_class } else { 0 };
+                                l_cost += 1 + if compared { per_class } else { 0 };
                             }
                         }
                     }
                 }
             }
+            right[a * kr + b] = r_cost;
+            left[a * kr + b] = l_cost;
         }
     }
     (right, left)

@@ -19,19 +19,16 @@ pub enum Stop {
     Checkpoint,
 }
 
-#[derive(Clone, Copy)]
-struct Packed {
-    write: u8,
-    next: u8,
-    /// `-1` or `+1`; `0` marks a halt entry.
-    delta: i8,
-    flag: bool,
-}
+/// Bit 31 marks a halt or flagged checkpoint entry so the hot loop needs only
+/// one branch per transition.
+/// Layout: `STOP_BIT (31) | next_off (16..31) | delta_i8 (8..16) | write (0..8)`.
+/// For a halt entry, `delta_i8 == 0` and `STOP_BIT` is set.
+const STOP_BIT: u32 = 1 << 31;
 
 /// One machine on one growable tape.
 pub struct Sim {
     symbols: usize,
-    table: Vec<Packed>,
+    table: Vec<u32>,
     /// Tape cells; cell `i` holds coordinate `i as i64 - origin as i64`.
     pub tape: Vec<u8>,
     pub origin: usize,
@@ -52,17 +49,20 @@ impl Sim {
         assert!(state < machine.states, "start state out of range");
         assert!(head <= cells.len(), "head outside the input");
         let symbols = machine.symbols as usize;
+        assert!(
+            machine.states as usize * symbols <= 32767,
+            "transition table exceeds packed offset range"
+        );
         let table = machine
             .table
             .iter()
             .map(|a| match *a {
-                Action::Halt => Packed { write: 0, next: 0, delta: 0, flag: false },
-                Action::Step { write, dir, next } => Packed {
-                    write,
-                    next,
-                    delta: if dir == Dir::Left { -1 } else { 1 },
-                    flag: false,
-                },
+                Action::Halt => STOP_BIT,
+                Action::Step { write, dir, next } => {
+                    let delta_byte: u32 = if dir == Dir::Left { 0xFF } else { 0x01 };
+                    let next_off = (next as u32) * (symbols as u32);
+                    (next_off << 16) | (delta_byte << 8) | (write as u32)
+                }
             })
             .collect::<Vec<_>>();
         let mut tape = vec![0u8; MARGIN + cells.len() + MARGIN];
@@ -73,7 +73,7 @@ impl Sim {
 
     /// Flag the entry `(state, symbol)`: `run` returns right after applying it.
     pub fn flag(&mut self, state: u8, symbol: u8) {
-        self.table[state as usize * self.symbols + symbol as usize].flag = true;
+        self.table[state as usize * self.symbols + symbol as usize] |= STOP_BIT;
     }
 
     pub fn scanned(&self) -> u8 {
@@ -96,7 +96,11 @@ impl Sim {
 
     /// Run for at most `fuel` steps.
     pub fn run(&mut self, fuel: u64) -> Stop {
+        let symbols = self.symbols;
+        let table_ptr = self.table.as_ptr();
+        let uses_ptr = self.uses.as_mut_ptr();
         let mut left = fuel;
+        let mut soff = self.state as usize * symbols;
         while left > 0 {
             if self.head == 0 {
                 self.grow_left();
@@ -107,35 +111,115 @@ impl Sim {
             // The head moves one cell per step, so this many steps stay in bounds.
             let room = self.head.min(self.tape.len() - 1 - self.head) as u64;
             let chunk = left.min(room);
-            let mut head = self.head;
-            let mut state = self.state as usize;
+            let base_ptr = self.tape.as_mut_ptr();
+            let mut cur = unsafe { base_ptr.add(self.head) };
             let mut done = 0u64;
             let mut stop = None;
             while done < chunk {
-                let idx = state * self.symbols + self.tape[head] as usize;
-                let p = self.table[idx];
-                self.uses[idx] += 1;
-                done += 1;
-                if p.delta == 0 {
-                    stop = Some(Stop::Halted);
-                    break;
-                }
-                self.tape[head] = p.write;
-                head = (head as isize + p.delta as isize) as usize;
-                state = p.next as usize;
-                if p.flag {
+                // SAFETY: `cur` stays strictly inside `tape` for `chunk` steps;
+                // `soff + sym < table.len() == uses.len()`.
+                let sym = unsafe { *cur };
+                let idx = soff + sym as usize;
+                let entry = unsafe { *table_ptr.add(idx) };
+                if (entry & STOP_BIT) != 0 {
+                    unsafe { *uses_ptr.add(idx) += 1 };
+                    done += 1;
+                    let delta = (entry >> 8) as i8;
+                    if delta == 0 {
+                        stop = Some(Stop::Halted);
+                        break;
+                    }
+                    unsafe {
+                        *cur = entry as u8;
+                        cur = cur.offset(delta as isize);
+                    }
+                    soff = ((entry & !STOP_BIT) >> 16) as usize;
                     stop = Some(Stop::Checkpoint);
                     break;
                 }
+                let next_soff = (entry >> 16) as usize;
+                let write = entry as u8;
+                let delta = (entry >> 8) as i8;
+                if next_soff == soff {
+                    // Self-loop sweep: process consecutive identical symbols with
+                    // 8-byte SWAR chunks and one batched `uses[idx]` update.
+                    let rem = chunk - done;
+                    let splat_s = u64::from_ne_bytes([sym; 8]);
+                    let mut run = 0u64;
+                    if delta > 0 {
+                        if write == sym {
+                            while run + 8 <= rem
+                                && unsafe { cur.cast::<u64>().read_unaligned() } == splat_s
+                            {
+                                cur = unsafe { cur.add(8) };
+                                run += 8;
+                            }
+                            while run < rem && unsafe { *cur } == sym {
+                                cur = unsafe { cur.add(1) };
+                                run += 1;
+                            }
+                        } else {
+                            let splat_w = u64::from_ne_bytes([write; 8]);
+                            while run + 8 <= rem
+                                && unsafe { cur.cast::<u64>().read_unaligned() } == splat_s
+                            {
+                                unsafe { cur.cast::<u64>().write_unaligned(splat_w) };
+                                cur = unsafe { cur.add(8) };
+                                run += 8;
+                            }
+                            while run < rem && unsafe { *cur } == sym {
+                                unsafe { *cur = write };
+                                cur = unsafe { cur.add(1) };
+                                run += 1;
+                            }
+                        }
+                    } else if write == sym {
+                        while run + 8 <= rem
+                            && unsafe { cur.sub(7).cast::<u64>().read_unaligned() } == splat_s
+                        {
+                            cur = unsafe { cur.sub(8) };
+                            run += 8;
+                        }
+                        while run < rem && unsafe { *cur } == sym {
+                            cur = unsafe { cur.sub(1) };
+                            run += 1;
+                        }
+                    } else {
+                        let splat_w = u64::from_ne_bytes([write; 8]);
+                        while run + 8 <= rem
+                            && unsafe { cur.sub(7).cast::<u64>().read_unaligned() } == splat_s
+                        {
+                            unsafe { cur.sub(7).cast::<u64>().write_unaligned(splat_w) };
+                            cur = unsafe { cur.sub(8) };
+                            run += 8;
+                        }
+                        while run < rem && unsafe { *cur } == sym {
+                            unsafe { *cur = write };
+                            cur = unsafe { cur.sub(1) };
+                            run += 1;
+                        }
+                    }
+                    unsafe { *uses_ptr.add(idx) += run };
+                    done += run;
+                } else {
+                    unsafe {
+                        *uses_ptr.add(idx) += 1;
+                        *cur = write;
+                        cur = cur.offset(delta as isize);
+                    }
+                    soff = next_soff;
+                    done += 1;
+                }
             }
-            self.head = head;
-            self.state = state as u8;
+            self.head = unsafe { cur.offset_from(base_ptr) } as usize;
             self.steps += done;
             left -= done;
             if let Some(s) = stop {
+                self.state = (soff / symbols) as u8;
                 return s;
             }
         }
+        self.state = (soff / symbols) as u8;
         Stop::Fuel
     }
 

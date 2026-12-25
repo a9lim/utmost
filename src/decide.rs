@@ -16,11 +16,163 @@
 //! None of this proves the runs outside `N` end; that is the job of a rank
 //! that falls at every step outside `N`.
 
+use std::collections::HashMap;
+use std::hash::{BuildHasherDefault, Hasher};
+use std::ops::ControlFlow;
+
 use crate::enumerate::Table;
 use crate::regular::{Mitm, Side};
 use crate::search::{minimize, search, Limits};
 use crate::survey::{Surveyor, MAX_SPAN};
 use crate::tm::{Action, Dir};
+
+#[derive(Default)]
+struct FxHasher(u64);
+
+impl Hasher for FxHasher {
+    #[inline]
+    fn finish(&self) -> u64 {
+        self.0
+    }
+    #[inline]
+    fn write(&mut self, bytes: &[u8]) {
+        for &b in bytes {
+            self.0 = (self.0.rotate_left(5) ^ b as u64).wrapping_mul(0x517cc1b727220a95);
+        }
+    }
+    #[inline]
+    fn write_u64(&mut self, i: u64) {
+        self.0 = (self.0.rotate_left(5) ^ i).wrapping_mul(0x517cc1b727220a95);
+    }
+    #[inline]
+    fn write_u128(&mut self, i: u128) {
+        self.write_u64(i as u64);
+        self.write_u64((i >> 64) as u64);
+    }
+}
+
+type FxMap<K, V> = HashMap<K, V, BuildHasherDefault<FxHasher>>;
+
+#[inline]
+fn decode_table(table: &Table) -> [Action; 16] {
+    let mut acts = [Action::Halt; 16];
+    for i in 0..table.len() {
+        acts[i] = Table::decode(table.m, table.cells[i]);
+    }
+    acts
+}
+
+struct FateBuf {
+    left: Vec<(u8, u32)>,
+    right: Vec<(u8, u32)>,
+}
+
+impl FateBuf {
+    fn new() -> Self {
+        FateBuf {
+            left: Vec::with_capacity(256),
+            right: Vec::with_capacity(256),
+        }
+    }
+
+    #[inline]
+    fn run(&mut self, acts: &[Action; 16], c: &Mitm, state: usize, cells: &[u8], head: usize, max_steps: u32) -> Fate {
+        let (m, n, kr) = (c.m, c.n, c.kr);
+        let dl = &c.dl;
+        let dr = &c.dr;
+        let nonhalt = &c.nonhalt;
+        self.left.clear();
+        self.right.clear();
+        let mut a = 0usize;
+        for &x in &cells[..head] {
+            a = dl[a * n + x as usize] as usize;
+            self.left.push((x, a as u32));
+        }
+        let mut b = 0usize;
+        for &x in cells[head + 1..].iter().rev() {
+            b = dr[b * n + x as usize] as usize;
+            self.right.push((x, b as u32));
+        }
+        let (mut q, mut s) = (state, cells[head] as usize);
+        for step in 0..=max_steps {
+            if nonhalt[((a * m + q) * n + s) * kr + b] {
+                return Fate::Absorbed(step);
+            }
+            let Action::Step { write, dir, next } = acts[q * n + s] else {
+                return Fate::Halt(step + 1);
+            };
+            if step == max_steps {
+                break;
+            }
+            match dir {
+                Dir::Right => {
+                    a = dl[a * n + write as usize] as usize;
+                    self.left.push((write, a as u32));
+                    if let Some((x, _)) = self.right.pop() {
+                        s = x as usize;
+                        b = self.right.last().map_or(0, |&(_, st)| st as usize);
+                    } else {
+                        s = 0;
+                        b = 0;
+                    }
+                }
+                Dir::Left => {
+                    b = dr[b * n + write as usize] as usize;
+                    self.right.push((write, b as u32));
+                    if let Some((x, _)) = self.left.pop() {
+                        s = x as usize;
+                        a = self.left.last().map_or(0, |&(_, st)| st as usize);
+                    } else {
+                        s = 0;
+                        a = 0;
+                    }
+                }
+            }
+            q = next as usize;
+        }
+        Fate::Unresolved
+    }
+}
+
+/// Call `f(state, cells, head)` for every start configuration of span
+/// `1..=max_span`, stopping early if `f` returns `ControlFlow::Break`.
+pub(crate) fn try_for_each_start<B>(
+    m: usize,
+    n: usize,
+    max_span: usize,
+    mut f: impl FnMut(usize, &[u8], usize) -> ControlFlow<B>,
+) -> ControlFlow<B> {
+    assert!(max_span >= 1 && max_span <= MAX_SPAN);
+    let n_u8 = n as u8;
+    let mut cells = [0u8; MAX_SPAN];
+    for span in 1..=max_span {
+        cells[..span].fill(0);
+        loop {
+            if span == 1 || cells[0] != 0 || cells[span - 1] != 0 {
+                let first_head = if cells[span - 1] != 0 { 0 } else { span - 1 };
+                let last_head = if cells[0] != 0 { span - 1 } else { 0 };
+                for head in first_head..=last_head {
+                    for state in 0..m {
+                        f(state, &cells[..span], head)?;
+                    }
+                }
+            }
+            let mut pos = 0;
+            while pos < span {
+                cells[pos] += 1;
+                if cells[pos] < n_u8 {
+                    break;
+                }
+                cells[pos] = 0;
+                pos += 1;
+            }
+            if pos == span {
+                break;
+            }
+        }
+    }
+    ControlFlow::Continue(())
+}
 
 impl Mitm {
     /// Whether the unmarked classes are closed under the step relation: from
@@ -90,45 +242,9 @@ pub enum Fate {
 /// beside each cell sits the automaton state of the half-tape from the far end
 /// up to that cell, so the class of a configuration is read off the two tops.
 pub fn fate(table: &Table, c: &Mitm, state: usize, cells: &[u8], head: usize, max_steps: u32) -> Fate {
-    let (m, n, kr) = (c.m, c.n, c.kr);
-    let mut left: Vec<(u8, u32)> = Vec::with_capacity(cells.len() + 64);
-    let mut right: Vec<(u8, u32)> = Vec::with_capacity(cells.len() + 64);
-    let mut a = 0u32;
-    for &x in &cells[..head] {
-        a = c.dl[a as usize * n + x as usize];
-        left.push((x, a));
-    }
-    let mut b = 0u32;
-    for &x in cells[head + 1..].iter().rev() {
-        b = c.dr[b as usize * n + x as usize];
-        right.push((x, b));
-    }
-    let (mut q, mut s) = (state, cells[head] as usize);
-    for step in 0..=max_steps {
-        let a = left.last().map_or(0, |&(_, a)| a) as usize;
-        let b = right.last().map_or(0, |&(_, b)| b) as usize;
-        if c.nonhalt[((a * m + q) * n + s) * kr + b] {
-            return Fate::Absorbed(step);
-        }
-        let Action::Step { write, dir, next } = Table::decode(table.m, table.cells[q * n + s]) else {
-            return Fate::Halt(step + 1);
-        };
-        if step == max_steps {
-            break;
-        }
-        match dir {
-            Dir::Right => {
-                left.push((write, c.dl[a * n + write as usize]));
-                s = right.pop().map_or(0, |(x, _)| x as usize);
-            }
-            Dir::Left => {
-                right.push((write, c.dr[b * n + write as usize]));
-                s = left.pop().map_or(0, |(x, _)| x as usize);
-            }
-        }
-        q = next as usize;
-    }
-    Fate::Unresolved
+    let acts = decode_table(table);
+    let mut buf = FateBuf::new();
+    buf.run(&acts, c, state, cells, head, max_steps)
 }
 
 /// The fates of every start configuration up to a span.
@@ -160,34 +276,20 @@ impl Audit {
 /// `1..=max_span`: the cells are exactly the hull of the head and the
 /// non-blank cells.
 pub fn for_each_start(m: usize, n: usize, max_span: usize, mut f: impl FnMut(usize, &[u8], usize)) {
-    assert!(max_span >= 1 && max_span <= MAX_SPAN);
-    let mut cells = [0u8; MAX_SPAN];
-    for span in 1..=max_span {
-        for code in 0..(n as u64).pow(span as u32) {
-            let mut c = code;
-            for cell in cells.iter_mut().take(span) {
-                *cell = (c % n as u64) as u8;
-                c /= n as u64;
-            }
-            for head in 0..span {
-                let left_ok = head == 0 || cells[0] != 0;
-                let right_ok = head == span - 1 || cells[span - 1] != 0;
-                if left_ok && right_ok {
-                    for state in 0..m {
-                        f(state, &cells[..span], head);
-                    }
-                }
-            }
-        }
-    }
+    let _ = try_for_each_start::<()>(m, n, max_span, |state, cells, head| {
+        f(state, cells, head);
+        ControlFlow::Continue(())
+    });
 }
 
 /// Follow every start configuration of span at most `max_span` to its fate.
 pub fn audit(table: &Table, c: &Mitm, max_span: usize, max_steps: u32) -> Audit {
+    let acts = decode_table(table);
+    let mut buf = FateBuf::new();
     let mut out = Audit::default();
     for_each_start(table.m as usize, table.n as usize, max_span, |state, cells, head| {
         out.configs += 1;
-        match fate(table, c, state, cells, head, max_steps) {
+        match buf.run(&acts, c, state, cells, head, max_steps) {
             Fate::Absorbed(0) => out.marked += 1,
             Fate::Absorbed(steps) => {
                 out.absorbed += 1;
@@ -203,14 +305,46 @@ pub fn audit(table: &Table, c: &Mitm, max_span: usize, max_steps: u32) -> Audit 
     out
 }
 
+/// Like [`audit`], stopping at the first unresolved start configuration and
+/// returning `None` if any exists.
+pub(crate) fn audit_if_settled(table: &Table, c: &Mitm, max_span: usize, max_steps: u32) -> Option<Audit> {
+    let acts = decode_table(table);
+    let mut buf = FateBuf::new();
+    let mut out = Audit::default();
+    match try_for_each_start(table.m as usize, table.n as usize, max_span, |state, cells, head| {
+        out.configs += 1;
+        match buf.run(&acts, c, state, cells, head, max_steps) {
+            Fate::Absorbed(0) => out.marked += 1,
+            Fate::Absorbed(steps) => {
+                out.absorbed += 1;
+                out.max_absorb = out.max_absorb.max(steps);
+            }
+            Fate::Halt(steps) => {
+                out.halted += 1;
+                out.max_halt = out.max_halt.max(steps);
+            }
+            Fate::Unresolved => return ControlFlow::Break(()),
+        }
+        ControlFlow::Continue(())
+    }) {
+        ControlFlow::Continue(()) => Some(out),
+        ControlFlow::Break(()) => None,
+    }
+}
+
 /// Whether every start configuration of span at most `max_span` halts or
 /// enters the marked set within `max_steps`; stops at the first that does not.
 pub fn settles(table: &Table, c: &Mitm, max_span: usize, max_steps: u32) -> bool {
-    let mut ok = true;
-    for_each_start(table.m as usize, table.n as usize, max_span, |state, cells, head| {
-        ok = ok && fate(table, c, state, cells, head, max_steps) != Fate::Unresolved;
-    });
-    ok
+    let acts = decode_table(table);
+    let mut buf = FateBuf::new();
+    try_for_each_start(table.m as usize, table.n as usize, max_span, |state, cells, head| {
+        if buf.run(&acts, c, state, cells, head, max_steps) == Fate::Unresolved {
+            ControlFlow::Break(())
+        } else {
+            ControlFlow::Continue(())
+        }
+    })
+    .is_continue()
 }
 
 /// Certificates from deriving each side from the other in turn. The first
@@ -275,13 +409,14 @@ pub struct Effort {
 /// with the other side derived.
 pub fn candidates(surveyor: &mut Surveyor, table: &Table, effort: Effort) -> Vec<(String, Mitm)> {
     let mut out: Vec<(String, Mitm)> = Vec::new();
+    let mut cache: FxMap<u128, bool> = FxMap::default();
     for left in [true, false] {
         let name = if left { "left" } else { "right" };
         for (i, c) in alternation(table, left, effort.max_states, effort.rounds).into_iter().enumerate() {
             out.push((format!("alternate-{name}-{}", i + 1), c));
         }
         for e in 1..=effort.experiments {
-            let Some(side) = surveyor.learn_side(table, left, e) else {
+            let Some(side) = surveyor.learn_side_cached(table, left, e, &mut cache) else {
                 break;
             };
             let c = if left {
@@ -309,36 +444,64 @@ pub fn union(x: &Mitm, y: &Mitm) -> Mitm {
     let (m, n) = (x.m, x.n);
     // Reachable pairs of one side, numbered from the start pair, with their
     // transition table.
-    let product = |dx: &[u32], dy: &[u32]| -> (Vec<(u32, u32)>, Vec<u32>) {
+    let product = |kx: usize, ky: usize, dx: &[u32], dy: &[u32]| -> (Vec<(u32, u32)>, Vec<u32>) {
         let mut pairs = vec![(0u32, 0u32)];
-        let mut index = std::collections::HashMap::from([((0u32, 0u32), 0u32)]);
         let mut d = Vec::new();
-        let mut i = 0;
-        while i < pairs.len() {
-            let (a, b) = pairs[i];
-            for sym in 0..n {
-                let next = (dx[a as usize * n + sym], dy[b as usize * n + sym]);
-                let id = *index.entry(next).or_insert_with(|| {
-                    pairs.push(next);
-                    pairs.len() as u32 - 1
-                });
-                d.push(id);
+        if kx * ky <= 65_536 {
+            let mut index = vec![u32::MAX; kx * ky];
+            index[0] = 0;
+            let mut i = 0;
+            while i < pairs.len() {
+                let (a, b) = pairs[i];
+                for sym in 0..n {
+                    let na = dx[a as usize * n + sym];
+                    let nb = dy[b as usize * n + sym];
+                    let slot = &mut index[na as usize * ky + nb as usize];
+                    let id = if *slot != u32::MAX {
+                        *slot
+                    } else {
+                        let id = pairs.len() as u32;
+                        *slot = id;
+                        pairs.push((na, nb));
+                        id
+                    };
+                    d.push(id);
+                }
+                i += 1;
             }
-            i += 1;
+        } else {
+            let mut index: FxMap<u64, u32> = FxMap::default();
+            index.insert(0, 0);
+            let mut i = 0;
+            while i < pairs.len() {
+                let (a, b) = pairs[i];
+                for sym in 0..n {
+                    let na = dx[a as usize * n + sym];
+                    let nb = dy[b as usize * n + sym];
+                    let key = ((na as u64) << 32) | (nb as u64);
+                    let id = *index.entry(key).or_insert_with(|| {
+                        pairs.push((na, nb));
+                        pairs.len() as u32 - 1
+                    });
+                    d.push(id);
+                }
+                i += 1;
+            }
         }
         (pairs, d)
     };
-    let (lp, dl) = product(&x.dl, &y.dl);
-    let (rp, dr) = product(&x.dr, &y.dr);
+    let (lp, dl) = product(x.kl, y.kl, &x.dl, &y.dl);
+    let (rp, dr) = product(x.kr, y.kr, &x.dr, &y.dr);
     let (kl, kr) = (lp.len(), rp.len());
     let mut nonhalt = vec![false; kl * m * n * kr];
     for (a, &(ax, ay)) in lp.iter().enumerate() {
         for q in 0..m {
             for s in 0..n {
+                let dst_base = ((a * m + q) * n + s) * kr;
+                let x_base = ((ax as usize * m + q) * n + s) * x.kr;
+                let y_base = ((ay as usize * m + q) * n + s) * y.kr;
                 for (b, &(bx, by)) in rp.iter().enumerate() {
-                    nonhalt[((a * m + q) * n + s) * kr + b] = x.nonhalt
-                        [((ax as usize * m + q) * n + s) * x.kr + bx as usize]
-                        || y.nonhalt[((ay as usize * m + q) * n + s) * y.kr + by as usize];
+                    nonhalt[dst_base + b] = x.nonhalt[x_base + bx as usize] || y.nonhalt[y_base + by as usize];
                 }
             }
         }
@@ -357,13 +520,18 @@ pub fn union(x: &Mitm, y: &Mitm) -> Mitm {
 /// The first start configuration up to `max_span` that neither halts nor
 /// enters the marked set of `c` within `max_steps`.
 pub fn first_unresolved(table: &Table, c: &Mitm, max_span: usize, max_steps: u32) -> Option<(usize, Vec<u8>, usize)> {
-    let mut found = None;
-    for_each_start(table.m as usize, table.n as usize, max_span, |state, cells, head| {
-        if found.is_none() && fate(table, c, state, cells, head, max_steps) == Fate::Unresolved {
-            found = Some((state, cells.to_vec(), head));
+    let acts = decode_table(table);
+    let mut buf = FateBuf::new();
+    match try_for_each_start(table.m as usize, table.n as usize, max_span, |state, cells, head| {
+        if buf.run(&acts, c, state, cells, head, max_steps) == Fate::Unresolved {
+            ControlFlow::Break((state, cells.to_vec(), head))
+        } else {
+            ControlFlow::Continue(())
         }
-    });
-    found
+    }) {
+        ControlFlow::Break(found) => Some(found),
+        ControlFlow::Continue(()) => None,
+    }
 }
 
 /// Where a run has got to after `steps` steps: state, the hull of the head
@@ -466,8 +634,7 @@ pub fn patched(table: &Table, base: Mitm, effort: Effort) -> Option<(Mitm, usize
 /// them, a certificate patched together from searched closed sets.
 pub fn find_split(surveyor: &mut Surveyor, table: &Table, effort: Effort) -> Option<Split> {
     for (source, cert) in candidates(surveyor, table, effort) {
-        if settles(table, &cert, effort.max_span, effort.max_steps) {
-            let audit = audit(table, &cert, effort.max_span, effort.max_steps);
+        if let Some(audit) = audit_if_settled(table, &cert, effort.max_span, effort.max_steps) {
             return Some(Split { cert, audit, source });
         }
     }

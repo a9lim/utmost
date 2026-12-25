@@ -31,8 +31,38 @@
 //!   so it can use a restriction no fixed automaton above has: only the
 //!   windows that run produces.
 
+use std::collections::HashMap;
+use std::hash::{BuildHasherDefault, Hasher};
+
 use crate::enumerate::Table;
 use crate::tm::{Action, Dir};
+
+#[derive(Default)]
+struct FxHasher(u64);
+
+impl Hasher for FxHasher {
+    #[inline]
+    fn finish(&self) -> u64 {
+        self.0
+    }
+    #[inline]
+    fn write(&mut self, bytes: &[u8]) {
+        for &b in bytes {
+            self.0 = (self.0.rotate_left(5) ^ b as u64).wrapping_mul(0x517cc1b727220a95);
+        }
+    }
+    #[inline]
+    fn write_u64(&mut self, i: u64) {
+        self.0 = (self.0.rotate_left(5) ^ i).wrapping_mul(0x517cc1b727220a95);
+    }
+    #[inline]
+    fn write_u128(&mut self, i: u128) {
+        self.write_u64(i as u64);
+        self.write_u64((i >> 64) as u64);
+    }
+}
+
+type FxMap<K, V> = HashMap<K, V, BuildHasherDefault<FxHasher>>;
 
 /// Two side automata, both starting in state `0`, and a marked set of classes.
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -113,29 +143,39 @@ impl Side {
         oracle: &mut Oracle,
     ) -> Option<Side> {
         let others = half_tapes(n, experiment_len);
-        let mut cells: Vec<u8> = Vec::new();
-        let mut row = |w: &[u8], oracle: &mut Oracle| -> Option<Vec<bool>> {
-            let mut r = Vec::with_capacity(m * n * others.len());
+        let bits = m * n * others.len();
+        let words = bits.div_ceil(64);
+        let mut cells: Vec<u8> = Vec::with_capacity(max_span);
+        let mut row = |w: &[u8], oracle: &mut Oracle| -> Option<Vec<u64>> {
+            let mut r = vec![0u64; words];
+            let mut bit = 0usize;
             for o in &others {
                 if w.len() + 1 + o.len() > max_span {
                     return None;
                 }
                 let (l, rt) = if left { (w, o.as_slice()) } else { (o.as_slice(), w) };
+                let head = l.len();
+                cells.clear();
+                cells.extend(l.iter().rev());
+                cells.push(0);
+                cells.extend_from_slice(rt);
                 for q in 0..m {
                     for s in 0..n {
-                        cells.clear();
-                        cells.extend(l.iter().rev());
-                        cells.push(s as u8);
-                        cells.extend(rt.iter());
-                        r.push(oracle(q, &cells, l.len()));
+                        cells[head] = s as u8;
+                        if oracle(q, &cells, head) {
+                            r[bit >> 6] |= 1u64 << (bit & 63);
+                        }
+                        bit += 1;
                     }
                 }
             }
             Some(r)
         };
         let mut reps: Vec<Vec<u8>> = vec![Vec::new()];
-        let mut rows = vec![row(&[], oracle)?];
-        let mut d: Vec<u32> = Vec::new();
+        let first_row = row(&[], oracle)?;
+        let mut row_map: FxMap<Vec<u64>, usize> = FxMap::default();
+        row_map.insert(first_row, 0);
+        let mut d: Vec<u32> = Vec::with_capacity(max_states * n);
         let mut i = 0;
         while i < reps.len() {
             for x in 0..n {
@@ -146,15 +186,16 @@ impl Side {
                     w.pop();
                 }
                 let r = row(&w, oracle)?;
-                let j = match rows.iter().position(|known| *known == r) {
-                    Some(j) => j,
+                let j = match row_map.get(&r) {
+                    Some(&j) => j,
                     None => {
                         if reps.len() >= max_states {
                             return None;
                         }
+                        let id = reps.len();
                         reps.push(w);
-                        rows.push(r);
-                        reps.len() - 1
+                        row_map.insert(r, id);
+                        id
                     }
                 };
                 d.push(j as u32);
@@ -220,7 +261,19 @@ impl Mitm {
             return None;
         }
         let halt = 1u128 << sink;
-        let acts: Vec<Action> = (0..m * n).map(|i| Table::decode(table.m, table.cells[i])).collect();
+        let mut acts = [Action::Halt; 16];
+        let mut lefts: [(usize, usize, usize, usize); 16] = [(0, 0, 0, 0); 16];
+        let mut nlefts = 0usize;
+        for q in 0..m {
+            for s in 0..n {
+                let act = Table::decode(table.m, table.cells[q * n + s]);
+                acts[q * n + s] = act;
+                if let Action::Step { write, dir: Dir::Left, next } = act {
+                    lefts[nlefts] = (q, s, write as usize, next as usize);
+                    nlefts += 1;
+                }
+            }
+        }
         // t[x * np + p]: states reached from `p` by reading `x`.
         let mut t = vec![0u128; n * np];
         for x in 0..n {
@@ -232,50 +285,75 @@ impl Mitm {
                     t[s * np + a * m + q] = match acts[q * n + s] {
                         Action::Halt => halt,
                         Action::Step { write, dir: Dir::Right, next } => {
-                            1 << (left.d[a * n + write as usize] as usize * m + next as usize)
+                            1u128 << (left.d[a * n + write as usize] as usize * m + next as usize)
                         }
                         Action::Step { .. } => 0,
                     };
                 }
             }
         }
-        let image = |t: &[u128], x: usize, mut set: u128| {
-            let mut out = 0u128;
-            while set != 0 {
-                out |= t[x * np + set.trailing_zeros() as usize];
-                set &= set - 1;
-            }
-            out
-        };
-        loop {
-            let mut changed = false;
-            for q in 0..m {
-                for s in 0..n {
-                    let Action::Step { write, dir: Dir::Left, next } = acts[q * n + s] else {
-                        continue;
-                    };
+        let left_moves = &lefts[..nlefts];
+        if !left_moves.is_empty() {
+            let mut dirty = [!0u128; 16];
+            loop {
+                let mut next_dirty = [0u128; 16];
+                let mut changed = false;
+                for &(q, s, w, next) in left_moves {
+                    let dw = dirty[w];
+                    let s_base = s * np;
+                    let w_base = w * np;
                     for a2 in 0..kl {
+                        let p2 = a2 * m + next;
+                        let p2_bit = 1u128 << p2;
                         for x in 0..n {
+                            let set = t[x * np + p2];
+                            if set == 0 || ((dirty[x] & p2_bit) == 0 && (set & dw) == 0) {
+                                continue;
+                            }
                             let a = left.d[a2 * n + x] as usize;
-                            let add = image(&t, write as usize, t[x * np + a2 * m + next as usize]);
-                            let cell = &mut t[s * np + a * m + q];
+                            let mut rem = set;
+                            let mut add = 0u128;
+                            while rem != 0 {
+                                add |= t[w_base + rem.trailing_zeros() as usize];
+                                rem &= rem - 1;
+                            }
+                            let dst_p = a * m + q;
+                            let cell = &mut t[s_base + dst_p];
                             if *cell | add != *cell {
                                 *cell |= add;
+                                next_dirty[s] |= 1u128 << dst_p;
                                 changed = true;
                             }
                         }
                     }
                 }
-            }
-            if !changed {
-                break;
+                if !changed {
+                    break;
+                }
+                dirty = next_dirty;
             }
         }
-        // States from which reading `x` can lead into `set`.
-        let pre = |x: usize, set: u128| {
-            (0..np)
-                .filter(|&p| t[x * np + p] & set != 0)
-                .fold(0u128, |acc, p| acc | 1 << p)
+        // Transpose `t` into `rev[x * np + q]`: states `p` from which reading `x` can reach `q`.
+        let mut rev = vec![0u128; n * np];
+        for x in 0..n {
+            let base = x * np;
+            for p in 0..np {
+                let mut dst = t[base + p];
+                let p_bit = 1u128 << p;
+                while dst != 0 {
+                    rev[base + dst.trailing_zeros() as usize] |= p_bit;
+                    dst &= dst - 1;
+                }
+            }
+        }
+        let pre = |x: usize, mut set: u128| -> u128 {
+            let base = x * np;
+            let mut out = 0u128;
+            while set != 0 {
+                out |= rev[base + set.trailing_zeros() as usize];
+                set &= set - 1;
+            }
+            out
         };
         // The blank half-tape: states that reach the sink on blanks alone.
         let mut blank = halt;
@@ -286,23 +364,29 @@ impl Mitm {
             }
             blank = next;
         }
-        let mut sets = vec![blank];
-        let mut dr: Vec<u32> = Vec::new();
+        let mut sets = Vec::with_capacity(max_states.min(32));
+        sets.push(blank);
+        let mut set_map: FxMap<u128, u32> = FxMap::default();
+        set_map.insert(blank, 0);
+        let mut dr: Vec<u32> = Vec::with_capacity(max_states.min(32) * n);
         let mut i = 0;
         while i < sets.len() {
+            let cur_set = sets[i];
             for x in 0..n {
-                let set = pre(x, sets[i]);
-                let j = match sets.iter().position(|&known| known == set) {
-                    Some(j) => j,
+                let set = pre(x, cur_set);
+                let j = match set_map.get(&set) {
+                    Some(&j) => j,
                     None => {
                         if sets.len() >= max_states {
                             return None;
                         }
+                        let id = sets.len() as u32;
                         sets.push(set);
-                        sets.len() - 1
+                        set_map.insert(set, id);
+                        id
                     }
                 };
-                dr.push(j as u32);
+                dr.push(j);
             }
             i += 1;
         }
@@ -311,9 +395,10 @@ impl Mitm {
         for a in 0..kl {
             for q in 0..m {
                 for s in 0..n {
+                    let ts = t[s * np + a * m + q];
+                    let row_base = ((a * m + q) * n + s) * kr;
                     for (b, &set) in sets.iter().enumerate() {
-                        let i = out.idx(a, q, s, b);
-                        out.nonhalt[i] = t[s * np + a * m + q] & set == 0;
+                        out.nonhalt[row_base + b] = ts & set == 0;
                     }
                 }
             }
@@ -361,75 +446,150 @@ impl Mitm {
         }
         let k = n.pow(window as u32);
         let top = k / n;
-        let acts: Vec<Action> = (0..m * n).map(|i| Table::decode(table.m, table.cells[i])).collect();
+        let kp1 = k + 1;
+        let mut acts = [Action::Halt; 16];
+        for i in 0..m * n {
+            acts[i] = Table::decode(table.m, table.cells[i]);
+        }
         let shift = |a: usize, x: usize| (a * n + x) % k;
         // allowed_l[a * n + x]: a left half-tape with window `a` may be extended by `x`.
         let mut allowed_l = vec![false; k * n];
         let mut allowed_r = vec![false; k * n];
         allowed_l[0] = true;
         allowed_r[0] = true;
-        let mut a = 0usize;
+        let mut a0 = 0usize;
         for &c in &cells[..head] {
-            allowed_l[a * n + c as usize] = true;
-            a = shift(a, c as usize);
+            allowed_l[a0 * n + c as usize] = true;
+            a0 = shift(a0, c as usize);
         }
-        let mut b = 0usize;
+        let mut b0 = 0usize;
         for &c in cells[head + 1..].iter().rev() {
-            allowed_r[b * n + c as usize] = true;
-            b = shift(b, c as usize);
+            allowed_r[b0 * n + c as usize] = true;
+            b0 = shift(b0, c as usize);
         }
-        let idx = |a: usize, q: usize, s: usize, b: usize| ((a * m + q) * n + s) * k + b;
-        let mut marked = vec![false; k * m * n * k];
-        marked[idx(a, state, cells[head] as usize, b)] = true;
-        loop {
-            let mut changed = false;
-            for a in 0..k {
-                for q in 0..m {
-                    for s in 0..n {
-                        for b in 0..k {
-                            if !marked[idx(a, q, s, b)] {
+
+        // Write marks directly into the output `nonhalt` table (stride `k + 1`)
+        // to avoid allocating and copying a second `(k * m * n * k)` table.
+        let mut nonhalt = vec![false; kp1 * m * n * kp1];
+        let idx = |a: usize, q: usize, s: usize, b: usize| ((a * m + q) * n + s) * kp1 + b;
+
+        // Worklist BFS over newly marked `(a, q, s, b)` entries, indexed by far
+        // window so newly-allowed transitions trigger only matching marked entries.
+        let mut queue: Vec<(u32, u8, u8, u32)> = Vec::with_capacity(256);
+        let mut by_right: Vec<Vec<(u32, u8, u8)>> = vec![Vec::new(); k];
+        let mut by_left: Vec<Vec<(u32, u8, u8)>> = vec![Vec::new(); k];
+
+        let s0 = cells[head] as usize;
+        if acts[state * n + s0] == Action::Halt {
+            return None;
+        }
+        nonhalt[idx(a0, state, s0, b0)] = true;
+        queue.push((a0 as u32, state as u8, s0 as u8, b0 as u32));
+
+        let mut head_q = 0usize;
+        while head_q < queue.len() {
+            let (a_u32, q_u8, s_u8, b_u32) = queue[head_q];
+            head_q += 1;
+            let (a, q, s, b) = (a_u32 as usize, q_u8 as usize, s_u8 as usize, b_u32 as usize);
+            let Action::Step { write, dir, next } = acts[q * n + s] else {
+                return None;
+            };
+            let (w, q2) = (write as usize, next as usize);
+            match dir {
+                Dir::Right => {
+                    by_right[b].push((a_u32, q_u8, s_u8));
+                    let edge = a * n + w;
+                    if !allowed_l[edge] {
+                        allowed_l[edge] = true;
+                        // Every marked left-moving entry with `a_m = (a % top) * n + w`
+                        // can now step into `a2 = a` reading `x = w`.
+                        let far_a = (a % top) * n + w;
+                        for &(bm_u32, qm_u8, sm_u8) in &by_left[far_a] {
+                            let Action::Step { write: wm, next: qm2, .. } =
+                                acts[qm_u8 as usize * n + sm_u8 as usize]
+                            else {
                                 continue;
+                            };
+                            let b2 = shift(bm_u32 as usize, wm as usize);
+                            let qm2 = qm2 as usize;
+                            let id = idx(a, qm2, w, b2);
+                            if !nonhalt[id] {
+                                if acts[qm2 * n + w] == Action::Halt {
+                                    return None;
+                                }
+                                nonhalt[id] = true;
+                                queue.push((a as u32, qm2 as u8, w as u8, b2 as u32));
                             }
-                            let Action::Step { write, dir, next } = acts[q * n + s] else {
+                        }
+                    }
+                    let a2 = shift(a, w);
+                    let x = b % n;
+                    let b_div = b / n;
+                    for y in 0..n {
+                        let b2 = b_div + y * top;
+                        if !allowed_r[b2 * n + x] {
+                            continue;
+                        }
+                        let id = idx(a2, q2, x, b2);
+                        if !nonhalt[id] {
+                            if acts[q2 * n + x] == Action::Halt {
                                 return None;
-                            };
-                            let (w, q2) = (write as usize, next as usize);
-                            // `near` is the side the head leaves, `far` the side it enters.
-                            let (near, far, near_allowed, far_allowed) = match dir {
-                                Dir::Right => (a, b, &mut allowed_l, &allowed_r),
-                                Dir::Left => (b, a, &mut allowed_r, &allowed_l),
-                            };
-                            if !near_allowed[near * n + w] {
-                                near_allowed[near * n + w] = true;
-                                changed = true;
                             }
-                            let near2 = shift(near, w);
-                            let x = far % n;
-                            for y in 0..n {
-                                let far2 = far / n + y * top;
-                                if !far_allowed[far2 * n + x] {
-                                    continue;
+                            nonhalt[id] = true;
+                            queue.push((a2 as u32, q2 as u8, x as u8, b2 as u32));
+                        }
+                    }
+                }
+                Dir::Left => {
+                    by_left[a].push((b_u32, q_u8, s_u8));
+                    let edge = b * n + w;
+                    if !allowed_r[edge] {
+                        allowed_r[edge] = true;
+                        // Every marked right-moving entry with `b_m = (b % top) * n + w`
+                        // can now step into `b2 = b` reading `x = w`.
+                        let far_b = (b % top) * n + w;
+                        for &(am_u32, qm_u8, sm_u8) in &by_right[far_b] {
+                            let Action::Step { write: wm, next: qm2, .. } =
+                                acts[qm_u8 as usize * n + sm_u8 as usize]
+                            else {
+                                continue;
+                            };
+                            let a2 = shift(am_u32 as usize, wm as usize);
+                            let qm2 = qm2 as usize;
+                            let id = idx(a2, qm2, w, b);
+                            if !nonhalt[id] {
+                                if acts[qm2 * n + w] == Action::Halt {
+                                    return None;
                                 }
-                                let i = match dir {
-                                    Dir::Right => idx(near2, q2, x, far2),
-                                    Dir::Left => idx(far2, q2, x, near2),
-                                };
-                                if !marked[i] {
-                                    marked[i] = true;
-                                    changed = true;
-                                }
+                                nonhalt[id] = true;
+                                queue.push((a2 as u32, qm2 as u8, w as u8, b as u32));
                             }
+                        }
+                    }
+                    let b2 = shift(b, w);
+                    let x = a % n;
+                    let a_div = a / n;
+                    for y in 0..n {
+                        let a2 = a_div + y * top;
+                        if !allowed_l[a2 * n + x] {
+                            continue;
+                        }
+                        let id = idx(a2, q2, x, b2);
+                        if !nonhalt[id] {
+                            if acts[q2 * n + x] == Action::Halt {
+                                return None;
+                            }
+                            nonhalt[id] = true;
+                            queue.push((a2 as u32, q2 as u8, x as u8, b2 as u32));
                         }
                     }
                 }
             }
-            if !changed {
-                break;
-            }
         }
+
         // Windows are states `0..k`, state `k` is dead.
         let side = |allowed: &[bool]| -> Vec<u32> {
-            let mut d = vec![k as u32; (k + 1) * n];
+            let mut d = vec![k as u32; kp1 * n];
             for a in 0..k {
                 for x in 0..n {
                     if allowed[a * n + x] {
@@ -439,30 +599,18 @@ impl Mitm {
             }
             d
         };
-        let mut out = Mitm {
+        Some(Mitm {
             m,
             n,
-            kl: k + 1,
-            kr: k + 1,
+            kl: kp1,
+            kr: kp1,
             dl: side(&allowed_l),
             dr: side(&allowed_r),
-            nonhalt: vec![false; (k + 1) * m * n * (k + 1)],
-        };
-        for a in 0..k {
-            for q in 0..m {
-                for s in 0..n {
-                    for b in 0..k {
-                        if marked[idx(a, q, s, b)] {
-                            let i = out.idx(a, q, s, b);
-                            out.nonhalt[i] = true;
-                        }
-                    }
-                }
-            }
-        }
-        Some(out)
+            nonhalt,
+        })
     }
 
+    #[inline]
     fn idx(&self, a: usize, q: usize, s: usize, b: usize) -> usize {
         ((a * self.m + q) * self.n + s) * self.kr + b
     }
@@ -478,62 +626,85 @@ impl Mitm {
     pub fn mark_greatest_closed(&mut self, table: &Table) {
         let (m, n, kl, kr) = (self.m, self.n, self.kl, self.kr);
         assert_eq!((table.m as usize, table.n as usize), (m, n));
-        let acts: Vec<Action> = (0..m * n).map(|i| Table::decode(table.m, table.cells[i])).collect();
-        for a in 0..kl {
-            for q in 0..m {
-                for s in 0..n {
-                    let live = acts[q * n + s] != Action::Halt;
-                    for b in 0..kr {
-                        let i = self.idx(a, q, s, b);
-                        self.nonhalt[i] = live;
+        let mut acts = [Action::Halt; 16];
+        // Predecessors by next state `q2` for Right and Left moves: `(q, s, write)`.
+        let mut right_preds: [Vec<(usize, usize, usize)>; 16] = std::array::from_fn(|_| Vec::new());
+        let mut left_preds: [Vec<(usize, usize, usize)>; 16] = std::array::from_fn(|_| Vec::new());
+        for q in 0..m {
+            for s in 0..n {
+                let act = Table::decode(table.m, table.cells[q * n + s]);
+                acts[q * n + s] = act;
+                if let Action::Step { write, dir, next } = act {
+                    match dir {
+                        Dir::Right => right_preds[next as usize].push((q, s, write as usize)),
+                        Dir::Left => left_preds[next as usize].push((q, s, write as usize)),
                     }
                 }
             }
         }
-        loop {
-            let mut changed = false;
+        // Reverse automaton maps: `inv_dl[w * kl + a2]` = list of `a` with `dl[a * n + w] == a2`.
+        let mut inv_dl = vec![Vec::<u32>::new(); n * kl];
+        for a in 0..kl {
+            for w in 0..n {
+                inv_dl[w * kl + self.dl[a * n + w] as usize].push(a as u32);
+            }
+        }
+        let mut inv_dr = vec![Vec::<u32>::new(); n * kr];
+        for b in 0..kr {
+            for w in 0..n {
+                inv_dr[w * kr + self.dr[b * n + w] as usize].push(b as u32);
+            }
+        }
+        let mut queue: Vec<(u32, u8, u8, u32)> = Vec::new();
+        for a in 0..kl {
             for q in 0..m {
                 for s in 0..n {
-                    let Action::Step { write, dir, next } = acts[q * n + s] else {
-                        continue;
-                    };
-                    let (w, q2) = (write as usize, next as usize);
-                    match dir {
-                        Dir::Right => {
-                            for a in 0..kl {
-                                let a2 = self.dl[a * n + w] as usize;
-                                for b2 in 0..kr {
-                                    for x in 0..n {
-                                        let b = self.dr[b2 * n + x] as usize;
-                                        let i = self.idx(a, q, s, b);
-                                        if self.nonhalt[i] && !self.nonhalt[self.idx(a2, q2, x, b2)] {
-                                            self.nonhalt[i] = false;
-                                            changed = true;
-                                        }
-                                    }
-                                }
-                            }
-                        }
-                        Dir::Left => {
-                            for a2 in 0..kl {
-                                for x in 0..n {
-                                    let a = self.dl[a2 * n + x] as usize;
-                                    for b in 0..kr {
-                                        let b2 = self.dr[b * n + w] as usize;
-                                        let i = self.idx(a, q, s, b);
-                                        if self.nonhalt[i] && !self.nonhalt[self.idx(a2, q2, x, b2)] {
-                                            self.nonhalt[i] = false;
-                                            changed = true;
-                                        }
-                                    }
-                                }
-                            }
+                    let live = acts[q * n + s] != Action::Halt;
+                    let base = ((a * m + q) * n + s) * kr;
+                    self.nonhalt[base..base + kr].fill(live);
+                    if !live {
+                        for b in 0..kr {
+                            queue.push((a as u32, q as u8, s as u8, b as u32));
                         }
                     }
                 }
             }
-            if !changed {
-                return;
+        }
+        let mut head = 0usize;
+        while head < queue.len() {
+            let (a2_u, q2_u, x_u, b2_u) = queue[head];
+            head += 1;
+            let (a2, q2, x, b2) = (a2_u as usize, q2_u as usize, x_u as usize, b2_u as usize);
+            // Predecessors that moved Right into `(a2, q2, x, b2)`:
+            // `b = dr[b2, x]`, `dl[a, w] = a2`.
+            if !right_preds[q2].is_empty() {
+                let b = self.dr[b2 * n + x] as usize;
+                for &(q, s, w) in &right_preds[q2] {
+                    for &a_u in &inv_dl[w * kl + a2] {
+                        let a = a_u as usize;
+                        let i = ((a * m + q) * n + s) * kr + b;
+                        if self.nonhalt[i] {
+                            self.nonhalt[i] = false;
+                            queue.push((a_u, q as u8, s as u8, b as u32));
+                        }
+                    }
+                }
+            }
+            // Predecessors that moved Left into `(a2, q2, x, b2)`:
+            // `a = dl[a2, x]`, `dr[b, w] = b2`.
+            if !left_preds[q2].is_empty() {
+                let a = self.dl[a2 * n + x] as usize;
+                for &(q, s, w) in &left_preds[q2] {
+                    let row_base = ((a * m + q) * n + s) * kr;
+                    for &b_u in &inv_dr[w * kr + b2] {
+                        let b = b_u as usize;
+                        let i = row_base + b;
+                        if self.nonhalt[i] {
+                            self.nonhalt[i] = false;
+                            queue.push((a as u32, q as u8, s as u8, b_u));
+                        }
+                    }
+                }
             }
         }
     }
@@ -557,61 +728,70 @@ impl Mitm {
         if self.dl[0] != 0 || self.dr[0] != 0 {
             return false;
         }
-        let act = |q: usize, s: usize| Table::decode(table.m, table.cells[q * n + s]);
-        // checkRight
-        for a in 0..kl {
-            for q in 0..m {
-                for s in 0..n {
-                    for b2 in 0..kr {
-                        for x in 0..n {
-                            let b = self.dr[b2 * n + x] as usize;
-                            if !self.nonhalt[self.idx(a, q, s, b)] {
-                                continue;
-                            }
-                            let ok = match act(q, s) {
-                                Action::Halt => false,
-                                Action::Step {
-                                    write,
-                                    dir: Dir::Right,
-                                    next,
-                                } => {
-                                    let a2 = self.dl[a * n + write as usize] as usize;
-                                    self.nonhalt[self.idx(a2, next as usize, x, b2)]
+        let mut in_dl = vec![false; kl];
+        for &a in &self.dl {
+            in_dl[a as usize] = true;
+        }
+        let mut in_dr = vec![false; kr];
+        for &b in &self.dr {
+            in_dr[b as usize] = true;
+        }
+        let nonhalt = &self.nonhalt;
+        let dl = &self.dl;
+        let dr = &self.dr;
+        for q in 0..m {
+            for s in 0..n {
+                match Table::decode(table.m, table.cells[q * n + s]) {
+                    Action::Halt => {
+                        for a in 0..kl {
+                            let row = &nonhalt[((a * m + q) * n + s) * kr..((a * m + q) * n + s + 1) * kr];
+                            if in_dl[a] {
+                                if row.iter().any(|&v| v) {
+                                    return false;
                                 }
-                                Action::Step { dir: Dir::Left, .. } => true,
-                            };
-                            if !ok {
-                                return false;
+                            } else {
+                                for b in 0..kr {
+                                    if in_dr[b] && row[b] {
+                                        return false;
+                                    }
+                                }
                             }
                         }
                     }
-                }
-            }
-        }
-        // checkLeft
-        for a2 in 0..kl {
-            for x in 0..n {
-                for q in 0..m {
-                    for s in 0..n {
-                        for b in 0..kr {
-                            let a = self.dl[a2 * n + x] as usize;
-                            if !self.nonhalt[self.idx(a, q, s, b)] {
-                                continue;
-                            }
-                            let ok = match act(q, s) {
-                                Action::Halt => false,
-                                Action::Step {
-                                    write,
-                                    dir: Dir::Left,
-                                    next,
-                                } => {
-                                    let b2 = self.dr[b * n + write as usize] as usize;
-                                    self.nonhalt[self.idx(a2, next as usize, x, b2)]
+                    Action::Step { write, dir: Dir::Right, next } => {
+                        let (w, q2) = (write as usize, next as usize);
+                        for a in 0..kl {
+                            let src_row = ((a * m + q) * n + s) * kr;
+                            let a2 = dl[a * n + w] as usize;
+                            let dst_q = (a2 * m + q2) * n;
+                            for b2 in 0..kr {
+                                let dr_base = b2 * n;
+                                for x in 0..n {
+                                    let b = dr[dr_base + x] as usize;
+                                    if nonhalt[src_row + b] && !nonhalt[(dst_q + x) * kr + b2] {
+                                        return false;
+                                    }
                                 }
-                                Action::Step { dir: Dir::Right, .. } => true,
-                            };
-                            if !ok {
-                                return false;
+                            }
+                        }
+                    }
+                    Action::Step { write, dir: Dir::Left, next } => {
+                        let (w, q2) = (write as usize, next as usize);
+                        for a2 in 0..kl {
+                            let dl_base = a2 * n;
+                            let dst_q = (a2 * m + q2) * n;
+                            for x in 0..n {
+                                let a = dl[dl_base + x] as usize;
+                                let src_row = ((a * m + q) * n + s) * kr;
+                                let dst_row = (dst_q + x) * kr;
+                                for b in 0..kr {
+                                    if nonhalt[src_row + b] {
+                                        let b2 = dr[b * n + w] as usize;
+                                        if !nonhalt[dst_row + b2] {
+                                            return false;
+                                        }
+                                    }
+                                }
                             }
                         }
                     }
@@ -638,41 +818,35 @@ impl Mitm {
 
     /// The marked set as a hexadecimal natural number, bit `idx(a, q, s, b)`.
     fn bits_hex(&self) -> String {
-        let mut digits = vec![0u8; self.nonhalt.len() / 4 + 1];
-        for (i, &bit) in self.nonhalt.iter().enumerate() {
-            if bit {
-                digits[i / 4] |= 1 << (i % 4);
-            }
-        }
-        while digits.len() > 1 && *digits.last().unwrap() == 0 {
-            digits.pop();
-        }
-        let mut s = String::from("0x");
-        for &d in digits.iter().rev() {
-            s.push(char::from_digit(d as u32, 16).unwrap());
-        }
-        s
+        crate::rank::bits_hex(&self.nonhalt)
     }
 
     /// The certificate as a Lean term of type `Utmost.Mitm`, in the shape
     /// `Utmost.Mitm.ofTables` reads, with `sep` before each of its three tables.
     pub fn lean_term(&self, sep: &str) -> String {
-        let list = |v: &[u32]| {
-            v.iter()
-                .map(|x| x.to_string())
-                .collect::<Vec<_>>()
-                .join(", ")
-        };
-        format!(
-            "Utmost.Mitm.ofTables {} {} {} {}{sep}[{}]{sep}[{}]{sep}{}",
-            self.m,
-            self.n,
-            self.kl,
-            self.kr,
-            list(&self.dl),
-            list(&self.dr),
-            self.bits_hex()
-        )
+        use std::fmt::Write;
+        let hex = self.bits_hex();
+        let mut out = String::with_capacity(64 + (self.dl.len() + self.dr.len()) * 4 + hex.len() + sep.len() * 3);
+        let _ = write!(out, "Utmost.Mitm.ofTables {} {} {} {}{sep}[", self.m, self.n, self.kl, self.kr);
+        for (i, &x) in self.dl.iter().enumerate() {
+            if i > 0 {
+                out.push_str(", ");
+            }
+            let _ = write!(out, "{x}");
+        }
+        out.push(']');
+        out.push_str(sep);
+        out.push('[');
+        for (i, &x) in self.dr.iter().enumerate() {
+            if i > 0 {
+                out.push_str(", ");
+            }
+            let _ = write!(out, "{x}");
+        }
+        out.push(']');
+        out.push_str(sep);
+        out.push_str(&hex);
+        out
     }
 
     /// Emit `def <name> : Utmost.Mitm`.
