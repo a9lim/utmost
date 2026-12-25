@@ -59,7 +59,10 @@ learned.
 ## Highest-leverage targets
 
 The standard UTM antichain stood from 2009 until `(2, 17)` was found here on
-2026-12-25; every other machine on it was designed by hand:
+2026-12-25; every other machine on it was designed by hand. One claim sits
+below it: ais523's `(2, 14)` machine of 2023, which simulates a restricted
+cyclic tag system and whose proof is neither refereed nor in Lean
+([`2x14.md`](2x14.md)). The table lists what is proved:
 
 | Current record | Product `m·n` | Year & method | Priority targets |
 |---|---:|---|---|
@@ -123,6 +126,10 @@ records its designs and the exact point where each breaks:
   that found no machine. A 16-symbol table with 29 instructions is exact on
   single-cell outputs and cannot grow its word; the note has the three
   ways a second output cell fails to fit, and what was not tried.
+- [`2x14.md`](2x14.md) — ais523's `(2, 14)` machine (2023), which this
+  repository did not find and its literature search missed: what the claim
+  rests on, the two links that were run here, what a Lean proof needs, and
+  what its architecture offers the other cells.
 - [`2x17.md`](2x17.md) — the `(2, 17)` machine: the designs that failed, the
   family-program encoding that works, and what the Lean proof covers.
 - [`2x18.md`](2x18.md) — the stage invariants of Rogozhin's `(2, 18)`, for a

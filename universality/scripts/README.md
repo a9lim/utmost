@@ -24,3 +24,13 @@ skeleton, `zipper.py` the shuttle design, `nondestr.py` the tokens that are
 never destroyed, and `rz46.py` and `std.py` are helpers. Kept as written by
 the agent that made the attempt; the tables, tapes and step counts are in the
 note.
+
+## `lab214/`
+
+The two checks behind [`../2x14.md`](../2x14.md), ais523's `(2, 14)` machine
+(2023). `probe.py` runs the machine against a Grill Tag reference on the
+wiki's example and on random systems, with an encoder written from the prose
+of the Stack Exchange answer (100 s for 400 systems). `genera.py` compiles
+Genera Tag with modulus 2 and productions of length two into Grill Tag by the
+numbers of the esolangs page and compares the two word by word (6 s for 200
+systems).
