@@ -6,13 +6,15 @@
 //! literal emitter (`emit`) targeting `lean/Utmost/TM.lean`.
 //!
 //! For the decidability direction, `enumerate` generates one transition table
-//! per symmetry orbit of a class and `survey` runs each on every small start
-//! configuration.
+//! per symmetry orbit of a class, `survey` runs each on every small start
+//! configuration, and `regular` computes closed regular sets of configurations,
+//! the non-halting certificates that `lean/Utmost/Mitm.lean` checks.
 
 pub mod emit;
 pub mod enumerate;
 pub mod machine;
 pub mod reference;
+pub mod regular;
 pub mod survey;
 pub mod tm;
 

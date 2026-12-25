@@ -6,7 +6,8 @@ use std::sync::atomic::{AtomicUsize, Ordering};
 use std::thread;
 
 use utmost::enumerate::{Enumerator, Table};
-use utmost::survey::{MachineStats, Surveyor, MAX_SPAN};
+use utmost::regular::{Mitm, Side};
+use utmost::survey::{MachineStats, Start, Surveyor, MAX_DERIVED_STATES, MAX_SPAN, MAX_STATES};
 use utmost::{emit, machine, reference, tm, Machine, Outcome};
 
 fn main() {
@@ -23,6 +24,7 @@ fn main() {
         "lean" => cmd_lean(&args[1..]),
         "enum" => cmd_enum(&args[1..]),
         "survey" => cmd_survey(&args[1..]),
+        "closed" => cmd_closed(&args[1..]),
         "table" => {
             print_table();
             Ok(())
@@ -48,7 +50,11 @@ USAGE:
   utmost lean  <SPEC> [--name <IDENT>]
   utmost enum  <M> <N> [--list] [--threads <T>]
   utmost survey <M> <N> [--max-span <L>] [--max-steps <S>] [--sample <K>]
+                        [--windows <W>] [--experiments <E>] [--max-states <K>]
+                        [--from <FILE>]
                         [--threads <T>] [--top <N>] [--out <FILE>]
+  utmost closed <SPEC> [--start <CONFIG>] [--windows <W>] [--side left|right]
+                       [--experiments <E> | --depth <D>] [--lean <IDENT>]
   utmost table"
     );
 }
@@ -334,12 +340,68 @@ struct SurveyWorker {
     no_halt_reachable: u64,
     cycles: u64,
     translated: u64,
+    closed: u64,
     unresolved: u64,
     fully_resolved: u64,
     /// Machines with an unresolved start configuration.
     open: Vec<SurveyRow>,
     /// Fully resolved machines with the longest halting runs.
     slow: Vec<SurveyRow>,
+}
+
+impl SurveyWorker {
+    fn absorb(&mut self, t: &Table, stats: MachineStats, top: usize) {
+        self.machines += 1;
+        self.configs += stats.configs;
+        self.halted += stats.halted;
+        self.no_halt_reachable += stats.no_halt_reachable;
+        self.cycles += stats.cycles;
+        self.translated += stats.translated;
+        self.closed += stats.closed;
+        self.unresolved += stats.unresolved;
+        if stats.unresolved == 0 {
+            self.fully_resolved += 1;
+            self.slow.push(SurveyRow { table: *t, stats });
+            if self.slow.len() > 4 * top.max(1) {
+                self.slow
+                    .sort_by(|a, b| b.stats.max_halt.cmp(&a.stats.max_halt));
+                self.slow.truncate(top.max(1));
+            }
+        } else {
+            self.open.push(SurveyRow { table: *t, stats });
+        }
+    }
+}
+
+/// Machines named in the first tab-separated column of `path`, one per line;
+/// a header line starting with `machine` is skipped.
+fn read_machine_list(path: &str, m: u8, n: u8) -> Result<Vec<Table>, String> {
+    let text = std::fs::read_to_string(path).map_err(|e| format!("{path}: {e}"))?;
+    let mut out = Vec::new();
+    for line in text.lines() {
+        let spec = line.split('\t').next().unwrap_or("").trim();
+        if spec.is_empty() || spec == "machine" {
+            continue;
+        }
+        let machine = Machine::parse_standard(spec).map_err(|e| format!("{path}: {spec}: {e}"))?;
+        if (machine.states, machine.symbols) != (m, n) {
+            return Err(format!("{path}: {spec} is not a ({m}, {n}) machine"));
+        }
+        out.push(Table::from_machine(&machine).ok_or_else(|| format!("{spec}: too large"))?);
+    }
+    Ok(out)
+}
+
+/// Default longest experiments for learned side automata.
+const DEFAULT_EXPERIMENTS: usize = 2;
+
+/// Largest window whose automaton has at most 32 states per side.
+fn default_windows(n: u8) -> usize {
+    let mut w = 0;
+    while (n as usize).pow(w as u32 + 1) <= 32 {
+        w += 1;
+    }
+    w
 }
 
 fn sample_hash(t: &Table) -> u64 {
@@ -368,6 +430,10 @@ fn cmd_survey(args: &[String]) -> Result<(), String> {
     let mut threads = default_threads();
     let mut top = 15usize;
     let mut out_path: Option<String> = None;
+    let mut from_path: Option<String> = None;
+    let mut experiments = DEFAULT_EXPERIMENTS;
+    let mut windows = default_windows(n);
+    let mut max_states = MAX_STATES;
     let mut i = 2;
     while i < args.len() {
         let flag = args[i].as_str();
@@ -383,6 +449,10 @@ fn cmd_survey(args: &[String]) -> Result<(), String> {
             "--threads" => threads = val.parse().map_err(|_| bad())?,
             "--top" => top = val.parse().map_err(|_| bad())?,
             "--out" => out_path = Some(val.clone()),
+            "--from" => from_path = Some(val.clone()),
+            "--max-states" => max_states = val.parse().map_err(|_| bad())?,
+            "--windows" => windows = val.parse().map_err(|_| bad())?,
+            "--experiments" => experiments = val.parse().map_err(|_| bad())?,
             _ => return Err(format!("unknown flag '{flag}'")),
         }
         i += 1;
@@ -392,50 +462,60 @@ fn cmd_survey(args: &[String]) -> Result<(), String> {
     }
 
     let en = Enumerator::new(m, n);
-    let workers = par_canonical(
-        &en,
-        threads,
-        || SurveyWorker {
-            surveyor: Surveyor::new(n, max_steps),
-            machines: 0,
-            configs: 0,
-            halted: 0,
-            no_halt_reachable: 0,
-            cycles: 0,
-            translated: 0,
-            unresolved: 0,
-            fully_resolved: 0,
-            open: Vec::new(),
-            slow: Vec::new(),
-        },
-        |w: &mut SurveyWorker, t| {
+    let new_worker = || SurveyWorker {
+        surveyor: Surveyor::new(n, max_steps)
+            .with_windows(windows)
+            .with_experiments(experiments)
+            .with_max_states(max_states),
+        machines: 0,
+        configs: 0,
+        halted: 0,
+        no_halt_reachable: 0,
+        cycles: 0,
+        translated: 0,
+        closed: 0,
+        unresolved: 0,
+        fully_resolved: 0,
+        open: Vec::new(),
+        slow: Vec::new(),
+    };
+    let workers = match &from_path {
+        None => par_canonical(&en, threads, new_worker, |w: &mut SurveyWorker, t| {
             if t.halt_count() == 0 || (sample > 1 && sample_hash(t) % sample != 0) {
                 return;
             }
             let stats = w.surveyor.survey(t, max_span);
-            w.machines += 1;
-            w.configs += stats.configs;
-            w.halted += stats.halted;
-            w.no_halt_reachable += stats.no_halt_reachable;
-            w.cycles += stats.cycles;
-            w.translated += stats.translated;
-            w.unresolved += stats.unresolved;
-            if stats.unresolved == 0 {
-                w.fully_resolved += 1;
-                w.slow.push(SurveyRow { table: *t, stats });
-                if w.slow.len() > 4 * top.max(1) {
-                    w.slow.sort_by(|a, b| b.stats.max_halt.cmp(&a.stats.max_halt));
-                    w.slow.truncate(top.max(1));
-                }
-            } else {
-                w.open.push(SurveyRow { table: *t, stats });
-            }
-        },
-    );
+            w.absorb(t, stats, top);
+        }),
+        Some(path) => {
+            let tables = read_machine_list(path, m, n)?;
+            let cursor = AtomicUsize::new(0);
+            thread::scope(|scope| {
+                let handles: Vec<_> = (0..threads.max(1))
+                    .map(|_| {
+                        scope.spawn(|| {
+                            let mut w = new_worker();
+                            loop {
+                                let i = cursor.fetch_add(1, Ordering::Relaxed);
+                                if i >= tables.len() {
+                                    break;
+                                }
+                                let stats = w.surveyor.survey(&tables[i], max_span);
+                                w.absorb(&tables[i], stats, top);
+                            }
+                            w
+                        })
+                    })
+                    .collect();
+                handles.into_iter().map(|h| h.join().unwrap()).collect()
+            })
+        }
+    };
 
     let (mut machines, mut configs, mut halted, mut cycles, mut translated, mut unresolved) =
         (0u64, 0u64, 0u64, 0u64, 0u64, 0u64);
     let mut no_halt_reachable = 0u64;
+    let mut closed = 0u64;
     let mut fully_resolved = 0u64;
     let mut open = Vec::new();
     let mut slow = Vec::new();
@@ -446,6 +526,7 @@ fn cmd_survey(args: &[String]) -> Result<(), String> {
         no_halt_reachable += w.no_halt_reachable;
         cycles += w.cycles;
         translated += w.translated;
+        closed += w.closed;
         unresolved += w.unresolved;
         fully_resolved += w.fully_resolved;
         open.extend(w.open);
@@ -466,12 +547,13 @@ fn cmd_survey(args: &[String]) -> Result<(), String> {
     slow.truncate(top);
 
     println!(
-        "class=({m}, {n}) max_span={max_span} max_steps={max_steps} sample=1/{sample} group_order={}",
-        en.group_order()
+        "class=({m}, {n}) max_span={max_span} max_steps={max_steps} sample=1/{sample} windows={windows} experiments={} source={}",
+        experiments,
+        from_path.as_deref().unwrap_or("all orbits")
     );
     println!("machines={machines} start_configs={configs}");
     println!(
-        "runs: halted={halted} no_halt_reachable={no_halt_reachable} cycle={cycles} translated_cycle={translated} unresolved={unresolved}"
+        "runs: halted={halted} no_halt_reachable={no_halt_reachable} cycle={cycles} translated_cycle={translated} closed_set={closed} unresolved={unresolved}"
     );
     println!(
         "machines: fully_resolved={fully_resolved} with_unresolved={}",
@@ -480,13 +562,14 @@ fn cmd_survey(args: &[String]) -> Result<(), String> {
 
     let row_line = |r: &SurveyRow| {
         format!(
-            "{}\t{}\t{}\t{}\t{}\t{}\t{}\t{}\t{}\t{}\t{}\t{}",
+            "{}\t{}\t{}\t{}\t{}\t{}\t{}\t{}\t{}\t{}\t{}\t{}\t{}",
             r.table.to_machine().format_standard(),
             r.table.halt_count(),
             r.stats.configs,
             r.stats.halted,
             r.stats.cycles,
             r.stats.translated,
+            r.stats.closed,
             r.stats.unresolved,
             r.stats.max_halt,
             span_list(&r.stats.max_halt_by_span, max_span),
@@ -498,7 +581,7 @@ fn cmd_survey(args: &[String]) -> Result<(), String> {
                 .unwrap_or_default(),
         )
     };
-    let header = "machine\thalt_transitions\tconfigs\thalted\tcycle\ttranslated\tunresolved\tmax_halt\tmax_halt_by_span\tunresolved_by_span\tworst_halt\tfirst_unresolved";
+    let header = "machine\thalt_transitions\tconfigs\thalted\tcycle\ttranslated\tclosed_set\tunresolved\tmax_halt\tmax_halt_by_span\tunresolved_by_span\tworst_halt\tfirst_unresolved";
 
     println!("\nslowest fully resolved machines (max halting steps):");
     for r in &slow {
@@ -535,6 +618,135 @@ fn cmd_survey(args: &[String]) -> Result<(), String> {
         }
         out.flush().map_err(|e| e.to_string())?;
         println!("\nwrote {} open machines to {path}", open.len());
+    }
+    Ok(())
+}
+
+fn cmd_closed(args: &[String]) -> Result<(), String> {
+    let usage = "usage: utmost closed <SPEC> [--start CONFIG] [--windows W]
+                     [--side left|right] [--experiments E | --depth D]
+                     [--max-steps S] [--max-states K] [--lean IDENT]
+
+With only --start: the least closed set grown from CONFIG, at the smallest
+window up to W. Otherwise the greatest closed set over one fixed side
+automaton, learned with experiments up to length E (default) or remembering
+the D cells nearest the head; --start then asks that it contain CONFIG.";
+    let spec = args.first().ok_or_else(|| usage.to_string())?;
+    let machine = Machine::parse_standard(spec).map_err(|e| e.to_string())?;
+    let table = Table::from_machine(&machine).ok_or_else(|| "machine too large".to_string())?;
+    let (m, n) = (machine.states as usize, machine.symbols as usize);
+    let mut experiments: Option<usize> = None;
+    let mut depth: Option<usize> = None;
+    let mut left: Option<bool> = None;
+    let mut max_states = MAX_STATES;
+    let mut max_steps = 4000u32;
+    let mut start: Option<Start> = None;
+    let mut windows = default_windows(machine.symbols);
+    let mut lean: Option<String> = None;
+    let mut i = 1;
+    while i < args.len() {
+        let flag = args[i].as_str();
+        i += 1;
+        let val = args
+            .get(i)
+            .ok_or_else(|| format!("{flag} requires a value"))?;
+        let bad = || format!("invalid value '{val}' for {flag}");
+        match flag {
+            "--experiments" => experiments = Some(val.parse().map_err(|_| bad())?),
+            "--depth" => depth = Some(val.parse().map_err(|_| bad())?),
+            "--side" => {
+                left = Some(match val.as_str() {
+                    "left" => true,
+                    "right" => false,
+                    _ => return Err(bad()),
+                })
+            }
+            "--max-steps" => max_steps = val.parse().map_err(|_| bad())?,
+            "--max-states" => max_states = val.parse().map_err(|_| bad())?,
+            "--start" => start = Some(Start::parse(val).ok_or_else(bad)?),
+            "--windows" => windows = val.parse().map_err(|_| bad())?,
+            "--lean" => lean = Some(val.clone()),
+            _ => return Err(format!("unknown flag '{flag}'")),
+        }
+        i += 1;
+    }
+    if let Some(st) = &start {
+        if st.state as usize >= m || st.cells[..st.span as usize].iter().any(|&c| c as usize >= n) {
+            return Err("--start names a state or symbol the machine lacks".into());
+        }
+    }
+    let fixed_side = experiments.is_some() || depth.is_some() || left.is_some() || start.is_none();
+    let cert = if fixed_side {
+        let left = left.unwrap_or(true);
+        let side = match depth {
+            Some(depth) => Side::window(n, depth),
+            None => Surveyor::new(machine.symbols, max_steps)
+                .with_max_states(max_states)
+                .learn_side(&table, left, experiments.unwrap_or(DEFAULT_EXPERIMENTS))
+                .ok_or_else(|| "learning gave up: the side needs more states or longer queries".to_string())?,
+        };
+        let c = if left {
+            Mitm::from_left(&table, &side, MAX_DERIVED_STATES)
+        } else {
+            Mitm::from_right(&table, &side, MAX_DERIVED_STATES)
+        }
+        .ok_or_else(|| format!("the derived side needs more than {MAX_DERIVED_STATES} states"))?;
+        if let Some(st) = &start {
+            if !c.contains(st.state as usize, &st.cells[..st.span as usize], st.head as usize) {
+                return Err(format!("the closed set does not contain {}", st.format()));
+            }
+        }
+        c
+    } else {
+        let st = start.unwrap();
+        let cells = &st.cells[..st.span as usize];
+        (1..=windows)
+            .find_map(|w| Mitm::local_closure(&table, st.state as usize, cells, st.head as usize, w))
+            .ok_or_else(|| format!("no closed set up to window {windows}: every one meets a halting class"))?
+    };
+    if !cert.check(&table) {
+        return Err("internal error: the closed set fails its own check".into());
+    }
+    match lean {
+        None => {
+            println!(
+                "machine={} side_states={}x{} classes={} marked={}",
+                machine.format_standard(),
+                cert.kl,
+                cert.kr,
+                cert.nonhalt.len(),
+                cert.marked()
+            );
+        }
+        Some(name) => {
+            print!("{}", emit::emit_lean(&machine, &name));
+            println!();
+            print!("{}", cert.emit_lean(&format!("{name}Closed")));
+            println!();
+            println!(
+                "theorem {name}Closed_check : {name}Closed.check {name} = true := by decide +kernel"
+            );
+            if let Some(st) = &start {
+                let cells = &st.cells[..st.span as usize];
+                let head = st.head as usize;
+                let fin = |c: &u8| format!("⟨{c}, by omega⟩");
+                let left: Vec<String> = cells[..head].iter().rev().map(fin).collect();
+                let right: Vec<String> = cells[head + 1..].iter().map(fin).collect();
+                println!();
+                println!("/-- `{}` never halts from `{}`. -/", machine.format_standard(), st.format());
+                println!("theorem {name}_not_halts :");
+                println!("    ¬ Utmost.HaltsFrom {name} ⟨{}, by omega⟩", st.state);
+                println!(
+                    "      ({{ left := [{}], head := {}, right := [{}] }} : Utmost.Tape {n}) :=",
+                    left.join(", "),
+                    fin(&cells[head]),
+                    right.join(", ")
+                );
+                println!(
+                    "  {name}Closed.not_halts_of_check {name} {name}Closed_check _ _ (by decide +kernel)"
+                );
+            }
+        }
     }
     Ok(())
 }

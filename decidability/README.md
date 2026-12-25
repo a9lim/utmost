@@ -43,8 +43,13 @@ return `false` on them and focus exclusively on machines with at least one
 ## Measurements
 
 - [`survey.md`](survey.md) — orbit counts for `(2, 2)`, `(3, 2)`, `(2, 3)`,
-  `(4, 2)` and a first arbitrary-input survey of each: how many machines the
-  simplest detectors leave open, and what the open ones look like.
+  `(4, 2)` and an arbitrary-input survey of each at small spans: nothing is
+  left open in the first three, and 44 machines in `(4, 2)`.
+- [`certificates.md`](certificates.md) — what a Lean proof for one machine is
+  made of: the closed regular set half, which is built and kernel-checked, and
+  the halting half, which is open.
+- [`data/4x2_open_span8.tsv`](data/4x2_open_span8.tsv) — the 44 `(4, 2)`
+  machines with a start configuration of span at most 8 still unresolved.
 
 ## Active targets
 

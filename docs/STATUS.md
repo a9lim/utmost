@@ -40,15 +40,23 @@ Last updated: 2026-12-24.
 
 Measured 2026-12-24 (`decidability/survey.md`): orbits with a halt transition
 under state relabeling, symbol relabeling and reflection, and how many of them
-have a start configuration (span ≤ 10, 8, 6, 8 respectively) that halting,
-state-graph reachability, cycles and translated cycles leave unsettled.
+have a start configuration up to the given span that is neither seen to halt
+nor shown never to halt (state-graph reachability, cycles, translated cycles,
+closed regular sets). This is a survey of small inputs, not a proof about any
+class.
 
-| Class | Orbits with a halt | Open after the simple detectors |
-|---|---:|---:|
-| `(2, 2)` | 625 | 0 |
-| `(3, 2)` | 153,929 | 152 |
-| `(2, 3)` | 230,599 | 1,061 |
-| `(4, 2)` | 55,958,553 | ≈ 120,000 (239 in a 1-in-500 sample) |
+| Class | Orbits with a halt | Max span | Open machines |
+|---|---:|---:|---:|
+| `(2, 2)` | 625 | 10 | 0 |
+| `(3, 2)` | 153,929 | 10 | 0 |
+| `(2, 3)` | 230,599 | 8 | 0 |
+| `(4, 2)` | 55,958,553 | 8 | 44 (`decidability/data/4x2_open_span8.tsv`) |
+
+Lean, non-halting half: `Utmost.Mitm.not_halts_of_check` proves that a closed
+regular set certificate passing a boolean check contains no halting
+configuration; four emitted certificates are kernel-checked in
+`lean/Decidability/Samples.lean`. The halting half (a ranking outside the
+closed set) has no checker yet; see `decidability/certificates.md`.
 
 1. **Warm-up / kernel validation:** formalize `(2, 2)` and `(3, 2)` in
    `lean/Decidability/` to exercise the computable-decider interface and Rust

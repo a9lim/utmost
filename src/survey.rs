@@ -19,11 +19,24 @@
 //!   same state, and the tape between the far turning point and the head agrees
 //!   at both times up to the shift. Everything beyond a new extreme is blank,
 //!   so the run repeats shifted forever.
+//!
+//! A third rung keeps, per machine, a list of closed regular sets of
+//! configurations ([`crate::regular::Mitm`]); a run that enters one never
+//! halts. A set is added when a run reaches the step cap outside all of them:
+//! the least closed set grown from the configuration the run has reached, at
+//! the smallest window that works. The first time that fails, the machine
+//! also gets the greatest closed sets over a few fixed side automata, learned
+//! from its halting behaviour on small configurations or remembering the
+//! cells nearest the head. Every set is checked before it is used.
 
 use crate::enumerate::Table;
+use crate::regular::{Mitm, Side};
 
 /// Largest start span the survey supports.
-pub const MAX_SPAN: usize = 16;
+pub const MAX_SPAN: usize = 24;
+
+/// Default bound on the states of a learned side automaton.
+pub const MAX_STATES: usize = 20;
 
 /// Outcome of one run.
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
@@ -34,6 +47,8 @@ pub enum Verdict {
     NoHaltReachable,
     Cycle,
     TranslatedCycle,
+    /// The run entered a marked class of a closed regular set.
+    ClosedSet,
     Unresolved,
 }
 
@@ -78,6 +93,43 @@ pub struct Start {
 }
 
 impl Start {
+    /// Parse the format [`Start::format`] writes, e.g. `B:01[2]0`.
+    pub fn parse(text: &str) -> Option<Start> {
+        let (state, rest) = text.split_once(':')?;
+        let &[state] = state.as_bytes() else { return None };
+        if !state.is_ascii_uppercase() {
+            return None;
+        }
+        let mut start = Start {
+            state: state - b'A',
+            head: 0,
+            span: 0,
+            cells: [0; MAX_SPAN],
+        };
+        let mut head = None;
+        let mut bracket = false;
+        for ch in rest.chars() {
+            match ch {
+                '[' if head.is_none() && !bracket => bracket = true,
+                ']' if bracket && head.is_some() => bracket = false,
+                _ => {
+                    let c = ch.to_digit(36)? as u8;
+                    let i = start.span as usize;
+                    if i >= MAX_SPAN || bracket && head.is_some() {
+                        return None;
+                    }
+                    if bracket {
+                        head = Some(i as u8);
+                    }
+                    start.cells[i] = c;
+                    start.span += 1;
+                }
+            }
+        }
+        start.head = head?;
+        (!bracket).then_some(start)
+    }
+
     /// `B:01[2]0` style: state, then the cells with the head cell bracketed.
     pub fn format(&self) -> String {
         let mut s = String::new();
@@ -106,6 +158,7 @@ pub struct MachineStats {
     pub no_halt_reachable: u64,
     pub cycles: u64,
     pub translated: u64,
+    pub closed: u64,
     pub unresolved: u64,
     pub max_halt: u32,
     pub max_halt_by_span: [u32; MAX_SPAN + 1],
@@ -122,6 +175,7 @@ impl Default for MachineStats {
             no_halt_reachable: 0,
             cycles: 0,
             translated: 0,
+            closed: 0,
             unresolved: 0,
             max_halt: 0,
             max_halt_by_span: [0; MAX_SPAN + 1],
@@ -208,10 +262,31 @@ impl Extreme {
     }
 }
 
+/// The configuration a run had reached when it was cut off.
+#[derive(Clone, Debug, Default)]
+pub struct Reached {
+    pub state: usize,
+    pub head: usize,
+    pub cells: Vec<u8>,
+}
+
+/// Most run-grown closed sets kept per machine.
+const MAX_CLOSED_SETS: usize = 12;
+
+/// Most states the derived side of a fixed-side closed set may have.
+pub const MAX_DERIVED_STATES: usize = 256;
+
 /// Reusable simulator state for one thread.
 pub struct Surveyor {
     symbols: usize,
     max_steps: u32,
+    /// Largest window for closed sets grown from a run; `0` turns them off.
+    windows: usize,
+    /// Longest experiments for learned side automata; `0` turns them off.
+    experiments: usize,
+    max_states: usize,
+    /// Where a run stood when it reached the step cap.
+    last: Reached,
     origin: usize,
     tape: Vec<u8>,
     zobrist: Vec<u64>,
@@ -242,6 +317,10 @@ impl Surveyor {
         Surveyor {
             symbols,
             max_steps,
+            windows: 0,
+            experiments: 0,
+            max_states: MAX_STATES,
+            last: Reached::default(),
             origin: max_steps as usize + 4,
             tape: vec![0u8; width],
             zobrist,
@@ -250,14 +329,108 @@ impl Surveyor {
         }
     }
 
+    /// Grow closed sets from runs that reach the step cap, trying windows
+    /// `1..=windows`.
+    pub fn with_windows(mut self, windows: usize) -> Self {
+        self.windows = windows;
+        self
+    }
+
+    /// The configuration the last unresolved run had reached.
+    pub fn reached(&self) -> &Reached {
+        &self.last
+    }
+
+    /// Learn side automata with experiments on half-tapes of length
+    /// `1..=experiments`.
+    pub fn with_experiments(mut self, experiments: usize) -> Self {
+        self.experiments = experiments;
+        self
+    }
+
+    /// Bound the states of each learned side automaton.
+    pub fn with_max_states(mut self, max_states: usize) -> Self {
+        self.max_states = max_states;
+        self
+    }
+
+    /// A side automaton learned with this surveyor as the halting oracle.
+    pub fn learn_side(&mut self, table: &Table, left: bool, experiment_len: usize) -> Option<Side> {
+        let packed = Packed::new(table);
+        let can_halt = halt_reachable_states(table);
+        let (m, n) = (table.m as usize, table.n as usize);
+        let max_states = self.max_states;
+        let mut oracle = |q: usize, cells: &[u8], head: usize| {
+            can_halt & (1 << q) != 0
+                && matches!(
+                    self.classify_packed(&packed, &[], q as u8, cells, head),
+                    Verdict::Halt(_)
+                )
+        };
+        Side::learn(m, n, left, experiment_len, max_states, MAX_SPAN, &mut oracle)
+    }
+
+    /// The greatest closed sets over fixed side automata, in both
+    /// orientations: sides learned at experiment lengths `1..=experiments`,
+    /// and window sides of depth `0..=windows`. Empty sets and repeats are
+    /// left out, and every set returned has passed its check.
+    pub fn fixed_side_sets(&mut self, table: &Table) -> Vec<Mitm> {
+        let n = table.n as usize;
+        let mut out: Vec<Mitm> = Vec::new();
+        for left in [true, false] {
+            let mut sides: Vec<Side> = (0..=self.windows)
+                .map(|depth| Side::window(n, depth))
+                .collect();
+            for e in 1..=self.experiments {
+                sides.extend(self.learn_side(table, left, e));
+            }
+            for side in &sides {
+                let c = if left {
+                    Mitm::from_left(table, side, MAX_DERIVED_STATES)
+                } else {
+                    Mitm::from_right(table, side, MAX_DERIVED_STATES)
+                };
+                let Some(c) = c else { continue };
+                if c.marked() > 0 && !out.contains(&c) {
+                    assert!(c.check(table), "fixed-side closed set fails its check");
+                    out.push(c);
+                }
+            }
+        }
+        out
+    }
+
     /// Run `table` from `state` on `cells` with the head on `cells[head]`.
     pub fn classify(&mut self, table: &Table, state: u8, cells: &[u8], head: usize) -> Verdict {
         assert_eq!(table.n as usize, self.symbols);
         let packed = Packed::new(table);
-        self.classify_packed(&packed, state, cells, head)
+        self.classify_packed(&packed, &[], state, cells, head)
     }
 
-    fn classify_packed(&mut self, tab: &Packed, state: u8, cells: &[u8], head: usize) -> Verdict {
+    /// As [`Surveyor::classify`], also watching for the run to enter one of
+    /// the closed sets.
+    pub fn classify_with(
+        &mut self,
+        table: &Table,
+        closed: &[Mitm],
+        state: u8,
+        cells: &[u8],
+        head: usize,
+    ) -> Verdict {
+        assert_eq!(table.n as usize, self.symbols);
+        let packed = Packed::new(table);
+        self.classify_packed(&packed, closed, state, cells, head)
+    }
+
+    /// On `Verdict::Unresolved` the configuration reached is left in `self.last`.
+    fn classify_packed(
+        &mut self,
+        tab: &Packed,
+        closed: &[Mitm],
+        state: u8,
+        cells: &[u8],
+        head: usize,
+    ) -> Verdict {
         debug_assert!(!cells.is_empty() && cells.len() <= MAX_SPAN && head < cells.len());
         let n = tab.n;
         let o = self.origin;
@@ -287,6 +460,16 @@ impl Surveyor {
                 break Verdict::Halt(steps + 1);
             }
             if steps >= self.max_steps {
+                if closed
+                    .iter()
+                    .any(|c| c.contains(q, &self.tape[lo..=hi], pos - lo))
+                {
+                    break Verdict::ClosedSet;
+                }
+                self.last.state = q;
+                self.last.head = pos - lo;
+                self.last.cells.clear();
+                self.last.cells.extend_from_slice(&self.tape[lo..=hi]);
                 break Verdict::Unresolved;
             }
             let w = tab.write[e] as usize;
@@ -372,6 +555,14 @@ impl Surveyor {
             }
             lam += 1;
             if lam == power {
+                // Checkpoints double, so the closed-set test costs O(span · log steps).
+                if power >= 16
+                    && closed
+                        .iter()
+                        .any(|c| c.contains(q, &self.tape[lo..=hi], pos - lo))
+                {
+                    break Verdict::ClosedSet;
+                }
                 t_q = q;
                 t_pos = pos;
                 t_hash = hash;
@@ -386,6 +577,34 @@ impl Surveyor {
         verdict
     }
 
+    /// Try to certify the configuration in `self.last` as non-halting with a
+    /// new closed set, keeping the set for later runs of the same machine.
+    fn settle(&mut self, table: &Table, closed: &mut Vec<Mitm>, fixed_tried: &mut bool) -> bool {
+        let found = (1..=self.windows).find_map(|w| {
+            Mitm::local_closure(table, self.last.state, &self.last.cells, self.last.head, w)
+        });
+        if let Some(c) = found {
+            // Every closed-set verdict rests on a certificate that passed the
+            // same check the Lean kernel runs.
+            assert!(c.check(table), "run-grown closed set fails its check");
+            if closed.len() < MAX_CLOSED_SETS {
+                closed.push(c);
+            }
+            return true;
+        }
+        if !*fixed_tried {
+            *fixed_tried = true;
+            let reached = self.last.clone();
+            let sets = self.fixed_side_sets(table);
+            let inside = sets
+                .iter()
+                .any(|c| c.contains(reached.state, &reached.cells, reached.head));
+            closed.extend(sets);
+            return inside;
+        }
+        false
+    }
+
     /// Survey every start configuration of span `1..=max_span`.
     pub fn survey(&mut self, table: &Table, max_span: usize) -> MachineStats {
         assert!(max_span >= 1 && max_span <= MAX_SPAN);
@@ -394,6 +613,9 @@ impl Surveyor {
         let can_halt = halt_reachable_states(table);
         let n = self.symbols;
         let mut stats = MachineStats::default();
+        // Closed sets found so far for this machine.
+        let mut closed: Vec<Mitm> = Vec::new();
+        let mut fixed_tried = false;
         let mut cells = [0u8; MAX_SPAN];
         for span in 1..=max_span {
             let total = (n as u64).pow(span as u32);
@@ -413,7 +635,14 @@ impl Surveyor {
                         let v = if can_halt & (1 << state) == 0 {
                             Verdict::NoHaltReachable
                         } else {
-                            self.classify_packed(&packed, state, &cells[..span], head)
+                            let v = self.classify_packed(&packed, &closed, state, &cells[..span], head);
+                            if v == Verdict::Unresolved
+                                && self.settle(table, &mut closed, &mut fixed_tried)
+                            {
+                                Verdict::ClosedSet
+                            } else {
+                                v
+                            }
                         };
                         stats.configs += 1;
                         let start = Start {
@@ -436,6 +665,7 @@ impl Surveyor {
                             Verdict::NoHaltReachable => stats.no_halt_reachable += 1,
                             Verdict::Cycle => stats.cycles += 1,
                             Verdict::TranslatedCycle => stats.translated += 1,
+                            Verdict::ClosedSet => stats.closed += 1,
                             Verdict::Unresolved => {
                                 stats.unresolved += 1;
                                 stats.unresolved_by_span[span] += 1;
@@ -500,7 +730,7 @@ mod tests {
                             assert!(!truth.halted(), "{} {:?}", machine.format_standard(), cells);
                             nonhalts += 1;
                         }
-                        Verdict::NoHaltReachable | Verdict::Unresolved => {}
+                        Verdict::NoHaltReachable | Verdict::ClosedSet | Verdict::Unresolved => {}
                     }
                     if halt_reachable_states(&t) & (1 << state) == 0 {
                         assert!(!truth.halted());

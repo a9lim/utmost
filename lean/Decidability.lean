@@ -1,4 +1,5 @@
 import Utmost
+import Decidability.Samples
 
 -- Import completed, zero-sorry decidability proofs here, e.g.:
 -- import Decidability.M2N3
