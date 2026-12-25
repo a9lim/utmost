@@ -251,10 +251,11 @@ For the last two the closed set itself is missing. None of them looks like
 anything but a counter; the difficulty is in the certificate format, not in
 deciding them.
 
-### Walk-and-sweep counters (2 open; round maps checked for five)
+### Walk-and-sweep counters (1 open; round maps checked for five)
 
 Five machines share one loop; the fourth of the table below has a
-certificate (above), and the first two have one built from the count (below). State B sweeps right over nonzero cells,
+certificate (above), and the first three have one built from the count
+(below). State B sweeps right over nonzero cells,
 rewriting them, to the first 0; there it writes a symbol and turns. The
 machine then walks left through the cells it has swept, in states A and B,
 rewriting them; the walk turns back when B meets a nonzero cell, and B sweeps
@@ -324,8 +325,8 @@ the count, and for `1LB1LA---_2LA0RB1RB` both the prefix and the suffix
 classes number more than 60 at length 12.
 
 A level need not be the exact count, so this does not show that no rank
-exists. One does for the first machine, with a count level of dimension 5:
-the next paragraphs build it.
+exists. One does for each of the three exponential counters, with the exact
+count as a level, of dimension 5, 8 and 6: the next paragraphs build them.
 
 **Building the level from the count: `1LA---2LB_1LA2RB0RB` (proved in Lean).**
 The certificate is in `../data/2x3-certs-docket.txt`, made by
@@ -425,6 +426,80 @@ are constant until the walk first meets a 0 in state A, and after that depend
 on one number `p`, which goes to `2p + 1` at each step of B and starts at 1.
 That is four classes (A next or B next, before or after), with the blank one
 and one for the rest.
+
+**`1LA2LB---_2LA1RB0RB` (proved in Lean).** By `counters.py` again: sides
+`13x7`, 511 unmarked classes, levels of dimension 2, 2, 6, 3 (strict on 510 of
+1,274 transitions, then 247 of 764, 288 of 517, 229 of 229), largest entry
+219, weight 82,782; accepted by the Rust checker and by the kernel (run, 14 s
+and 3.4 GB, axioms `propext` and `Quot.sound`). On the tape: left of the head
+0 for 0, 1 for 1 and 2 for a wall; among the waiting cells 1 for 1 and 2 for
+0. The levels are the same four. Three things differ from the first two.
+
+*The count automaton.* The count has rank 11. `conerep.py` finds nothing
+with prefixes up to length 4, 5 or 6, and with length 7 returns seventeen
+coordinates with entries up to 2 (run, 40 s to 2 minutes; checked against the
+count on all words up to length 12; kept in `../docket2x3/M29-count.json`).
+Twelve are plain, `N(pz)` for `p` among the empty word, `1`, `11`, `110`,
+`111`, `1100`, `1110`, `11000`, `110000`, `110001`, `1100010`, `1100011`, and
+five are differences:
+
+```
+N(1111z) − N(11z)    N(11101z) − N(1z)    N(11110z) − N(110z)
+N(111010z) − N(z)    N(111100z) − N(1100z)
+```
+
+A letter in front takes each plain coordinate to exactly one plain coordinate
+plus differences, and takes differences to differences.
+
+*The left side carries the prefix as a state.* Used as it stands, the
+automaton fails the check twice over. `Rank.check` wants the first coordinate
+of a left vector to stay positive, and a 1 in front moves `N(z)` to `N(1z)`
+and leaves nothing behind. Adding a constant coordinate in front does not
+help: exactly one plain coordinate of a left vector is 1 and the rest are 0,
+so the constant is their sum, the vector is written twice, and the linear
+program finds no strict step (run, at dimension 18). So the twelve plain
+coordinates become states of the left automaton, which follows the prefix `p`
+(thirteen states with the one for no wall in sight), and the left vector is
+`(1, the five differences)`: over `u` in class `p`, `N(uz) = N(pz) + l(u) ·
+x(z)`. The count level then has dimension 6 and not 18, and the class matrix
+of a class in state `p` is where `N(pz)` is written as a function of the
+right vector.
+
+*The shapes behind a walk.* The walk writes a `1` for a 0 met in state A, and
+`2 2` for a 1 met in state A with a 0 to its left (which B meets); it turns
+when B meets a 1. So
+behind a walk the half-tape is a string of `1` and `2 2` ending at the cell
+the sweep appended, and its two count vectors together (`y` and `x` of the
+first machine, 34 numbers) span 8 dimensions with A next and 6 with B next:
+no single `p`. `../docket2x3/walkcone.py` finds the coordinates instead. It
+splits the half-tapes by a right automaton, and for each class takes the
+smallest vector as a base and the cone of nonnegative vectors in the span of
+the class's differences; when that cone has as many extreme rays as
+dimensions, every vector of the class is the base plus a combination of the
+rays with coefficients in the naturals, in one way only, and a cell in front
+acts on the coefficients by a matrix over the naturals. Five classes are
+enough (run; every cone simplicial on all half-tapes to depth 16, matrix
+entries up to 3): with A next, after a `2 2` or at the start (three
+coefficients), after an odd run of `1` (three), after an even run (two); with
+B next, after a `1` (three) and otherwise (two). Finer splits (run lengths 1,
+2, odd, even; the start apart) work too and cost weight: 141,912 with twelve
+right classes against 82,782 with seven. One coarser split, B next as a
+single class, is simplicial with six coefficients, which would raise the
+dimension.
+
+The right automaton has no class for a 0 with something beyond it: every
+half-tape holding one is in the class of the rest, where the count level is
+zero, and the second level pays, since each sweep fills the first zero it
+meets.
+
+**What the three have in common, as a method.** (1) Find the round map and
+count rounds; (2) close a cone of prefix differences to get the count over
+the naturals; (3) put on the left the count's row vector, moving any
+coordinate that cannot stay positive into the left automaton; (4) on the
+right, split the half-tapes a walk leaves until each class's vectors form a
+simplicial cone, and use the coefficients as coordinates; (5) solve the
+class matrices by linear program. Steps 2 and 4 are searches of seconds to
+minutes; nothing else is searched.
 
 ### Two more of the same family (2, not analysed)
 

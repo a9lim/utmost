@@ -101,3 +101,9 @@ if __name__=='__main__':
             co=incone(S,img(c,x),True)
             print('  ',None if co is None else list(co), incone(S,img(c,x)).round(3).tolist() if co is None else '')
     print('N =',incone(S,target,True))
+    if 'dump' in sys.argv:      # `dump FILE`: the representation as JSON
+        import json
+        T=[[[int(v) for v in incone(S,img(c,x),True)] for c in S] for x in (0,1)]
+        x0=[int(N(c[0]))-(0 if c[1] is None else int(N(c[1]))) for c in S]
+        json.dump({'T0':T[0],'T1':T[1],'x0':x0,'gens':[fmt(c) for c in S]},
+                  open(sys.argv[sys.argv.index('dump')+1],'w'))

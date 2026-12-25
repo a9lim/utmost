@@ -23,7 +23,7 @@ import itertools
 import sys
 import numpy as np
 from scipy.optimize import linprog, milp, LinearConstraint, Bounds
-from scipy.sparse import lil_matrix
+from scipy.sparse import lil_matrix, csr_matrix, coo_matrix, kron, vstack
 
 
 def parse(spec):
@@ -136,29 +136,29 @@ class Problem:
         nw = len(cls) * d * d
         rest = self.rest
         nt = len(rest)
-        rows = []
+        # One block of d*d rows per transition: vec(pre_s W[src] post_s) -
+        # vec(pre_d W[dst] post_d), by Kronecker products, and -1 on the
+        # transition's own variable in the row of entry (0, 0).
+        blocks = []
+        top = []
         for t, st in enumerate(rest):
             (pre_s, post_s), (pre_d, post_d) = self.sides(st, lv)
-            src, dst = st[1], st[2]
-            for i in range(d):
-                for j in range(d):
-                    row = {}
-                    for k in range(d):
-                        for l in range(d):
-                            cs = int(pre_s[i][k]) * int(post_s[l][j])
-                            if cs:
-                                row[base[src] + k * d + l] = row.get(base[src] + k * d + l, 0) + cs
-                            cd = int(pre_d[i][k]) * int(post_d[l][j])
-                            if cd:
-                                row[base[dst] + k * d + l] = row.get(base[dst] + k * d + l, 0) - cd
-                    rows.append((row, t if (i, j) == (0, 0) else None))
-        A = lil_matrix((len(rows), nw + nt))
-        for r, (row, t) in enumerate(rows):
-            for k, v in row.items():
-                A[r, k] = v
-            if t is not None:
-                A[r, nw + t] = -1
+            f = lambda M: csr_matrix(np.array(M, dtype=float))
+            ks = kron(f(pre_s), f(post_s).T).tocoo()
+            kd = kron(f(pre_d), f(post_d).T).tocoo()
+            block = coo_matrix(
+                (np.concatenate([ks.data, -kd.data]),
+                 (np.concatenate([ks.row, kd.row]),
+                  np.concatenate([ks.col + base[st[1]], kd.col + base[st[2]]]))),
+                shape=(d * d, nw + nt))
+            blocks.append(block)
+            top.append(t * d * d)
+        A = vstack(blocks).tolil() if blocks else lil_matrix((0, nw + nt))
+        for t, r in enumerate(top):
+            A[r, nw + t] = -1
         A = A.tocsr()
+        nrows = A.shape[0]
+        rows = [(None, (r // (d * d)) if r % (d * d) == 0 else None) for r in range(nrows)]
         ub = [0 if (want is not None and not want(st)) else 1 for st in rest]
         c = np.concatenate([np.zeros(nw), -np.ones(nt)])
         res = linprog(c, A_ub=-A, b_ub=np.zeros(len(rows)),
