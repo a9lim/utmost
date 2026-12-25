@@ -587,3 +587,83 @@ exist (the count as a first level, then the 8 levels lifted, then a level
 that is 0 on the frontier classes), at about 1.6 million units of weight;
 `docket` with the two automata as `--lprod`/`--rprod` gets to 990 of 50,160
 transitions in 17 levels and stops there.
+
+### `1LB0LB---_2LA1RB0RB` and `1LB---0LB_2LA2RB0RB`
+
+Not delivered. What follows is what each does, what was measured, and where
+the routes stop.
+
+**What they do.** Both sweep right in B and walk left alternating A and B.
+The sweep stops at the first 0, writes a 2 there and turns: call B on a 0 a
+*turn*, and write `u ^ v` for the tape at a turn. The walk then reads cells
+in pairs, `x` under A and `y` under B, going left; `y = 0` becomes 2 and the
+walk goes on, any other `y` ends it and the sweep starts back from the cell
+of `x`.
+
+In `1LB0LB---_2LA1RB0RB` A flips `x` (0 and 1; on a 2 it halts), the walk's
+last `y` keeps a 1 and turns a 2 into 0, and the sweep keeps 1s and erases
+2s. From one turn to the next, with `y` not 0 and `ȳ` its new value:
+
+    u y 1 ^ v          →  u ȳ ^ 2 v                  the turn moves one cell left
+    u y 0 ^ v1 0 v2    →  u ȳ 1 0 σ(v1) ^ v2         v1 over {1,2}, σ erases its 2s
+
+and when the walk passes pairs `x_k 0 x_{k-1} 0 … 0 x_0` first, it flips all
+the `x_i` and the sweep comes back to the leftmost of them that was a 1,
+leaving `(1 0)…` on its left and `2 x̄ 2 x̄ … 2` on its right; if none was a 1
+it runs on through `v` as in the second rule. Every 2 left of the turn is a
+cell the head has never been on, because the sweep erases every 2 it passes
+and the walk's 2s end up right of the next turn or erased. So the machine
+halts exactly when a walk meets one of the original 2s under A.
+
+In `1LB---0LB_2LA2RB0RB` the sweep ages what it passes, 1 to 2 and 2 to 0;
+A turns 0 into 1 and 2 into 0 and halts on a 1; the walk's last `y` goes 1
+to 2 or 2 to 0. The two rules become `u y 2 ^ v → u ŷ ^ 2 v` and
+`u y 0 ^ v1 0 v2 → u ŷ 2 0 τ(v1) ^ v2`.
+
+**Measured** (`tmp` probes of this session, all starts of a span, both
+states and every head position; `turns.py` prints a run at its turns).
+
+- A halting run is confined to the cells it started on and two more on the
+  right. On the left, a head on a blank with only blanks further left never
+  comes back (A and B write `…2121` forever). On the right, a halting run
+  takes at most 2 blanks, for both machines and every start up to span 11;
+  at the third the tape ends in a pattern that marches right forever.
+- Within that window the number of turns grows with the span (12, 18, 27, 31
+  at spans 7, 9, 11, 12 for the first machine, 10, 18, 24, 28 for the
+  second), and so does every kind of turn sorted by the two cells next to
+  it, except the turns that halt at once. The slowest halting runs take 117
+  and 136 steps at spans 12 and 13 for the first machine, 109 and 143 for
+  the second. The family `A: 2221022 1^n [1] 0001` of the first takes
+  `117 + 19 n` steps, so time is linear along it.
+
+**Where the routes stop.**
+
+- *A rank.* With every turn exempted a rank of two levels exists at once
+  (`utmost rank … --exempt 'B:.*[0].*'`), so all the difficulty is in a
+  quantity that falls from one turn to the next under the rules above. With
+  only the turns at the right end exempted, which is what settled
+  `---2LB1RB_1LB2RB0RA`, no rank is found: 144 and 251 class transitions are
+  left over the default closed sets, and windows of up to two cells on each
+  side or three and one leave more (`docket --exempt`, added for this, at
+  150,000 conflicts). The right end is visited at most twice, so exempting
+  it removes almost nothing; the count of `Utmost/Descent.lean` needs events
+  that recur a bounded number of times, and here no kind of turn other than
+  those does.
+- *A bound on crossings.* The most crossings of one boundary grow with the
+  span (15, 17, 17, 19, 21 at spans 9 to 13 for the first machine), so the
+  tests of `Window.lean` for a constant bound do not apply.
+- *Confinement.* The two facts of the first bullet above would decide both
+  machines without any potential: a run that stays in a window of `w` cells
+  and has not halted after `2 · w · 3^w` steps has repeated a configuration
+  and never halts. The first fact is a closed set; the second is a count of
+  the kind `frontier.c` computes (at most 2, outside a closed set that holds
+  the march to the right). What is missing in Lean is the step from "the
+  head stays in the window" to "the run is periodic or short", a pigeonhole
+  over configurations with positions; `Crossing.lean` has the pieces for
+  crossing sequences, not for this. This is the route I would take next. It
+  gives a decider that is exponential in the tape, as `FirstVisit.lean` does.
+
+Nothing here suggests a hard halting problem: both machines are
+space-bounded on halting runs by the two measured facts, and those are
+finite-state statements of the kind already checked for the first zigzag.
+What is not understood is the quantity that makes the time linear.

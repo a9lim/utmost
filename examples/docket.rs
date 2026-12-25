@@ -27,6 +27,10 @@
 //! `--lean NAME` writes the certificate found as a Lean module `NAME.lean` in
 //! the current directory, for a kernel check of one machine.
 //!
+//! `--exempt PATTERN` (may be repeated; patterns as `utmost rank --exempt`
+//! takes them) asks the rank to fall only outside the refined closed set and
+//! the patterns, and reports what is found. It writes no certificate.
+//!
 //! A side automaton `TABLE` is its states separated by `/`, each state the
 //! successors on symbols `0, 1, …` separated by commas, state 0 first:
 //! `0,1,0/0,1,1` has two states.
@@ -184,6 +188,7 @@ fn run() -> Result<(), String> {
     let (mut cand, mut left, mut right): (Option<String>, Option<Side>, Option<Side>) = (None, None, None);
     let (mut lwin, mut rwin) = (0usize, 0usize);
     let (mut lprod, mut rprod): (Vec<Side>, Vec<Side>) = (Vec::new(), Vec::new());
+    let mut exempt: Vec<String> = Vec::new();
     let mut i = 1;
     while i < args.len() {
         let flag = args[i].as_str();
@@ -204,6 +209,7 @@ fn run() -> Result<(), String> {
                     "--right" => right = Some(parse_side(val, n)?),
                     "--lprod" => lprod.push(named_side(val, n)?),
                     "--rprod" => rprod.push(named_side(val, n)?),
+                    "--exempt" => exempt.push(val.clone()),
                     "--save" => save = Some(val.clone()),
                     "--lean" => lean = Some(val.clone()),
                     "--dump" => dump = Some(val.clone()),
@@ -450,8 +456,30 @@ fn run() -> Result<(), String> {
             }
         }
     }
-    let found = rank::search(&cert, &table, &effort);
-    let mut live: Vec<Transition> = rank::transitions(&cert, &table);
+    // With --exempt the rank is asked to fall only outside the closed set
+    // and the patterns, as `utmost rank --exempt` does over its own closed
+    // sets; here the closed set is the refined one. This reports whether
+    // such a rank exists and what is left, and writes nothing.
+    let searched = match utmost::pattern::parse_all(table.m as usize, n, &exempt)? {
+        None => cert.clone(),
+        Some(e) => {
+            if save.is_some() || lean.is_some() {
+                return Err("--exempt goes without --save and --lean".into());
+            }
+            let (cert, e) = utmost::pattern::over_product(&cert, &e);
+            let marked = cert.with_marks(&e);
+            println!(
+                "exempt: sides={}x{} classes={} marked with the patterns={}",
+                marked.kl,
+                marked.kr,
+                marked.nonhalt.len(),
+                marked.nonhalt.iter().filter(|&&b| b).count()
+            );
+            marked
+        }
+    };
+    let found = rank::search(&searched, &table, &effort);
+    let mut live: Vec<Transition> = rank::transitions(&searched, &table);
     let total = live.len();
     for (i, level) in found.levels.iter().enumerate() {
         let before = live.len();
@@ -507,7 +535,9 @@ fn run() -> Result<(), String> {
         file.write_all(format!("# {how}\n{line}\n").as_bytes()).map_err(|e| format!("{path}: {e}"))?;
         println!("saved to {path}");
     }
-    if !found.complete() && !quiet {
+    // Classes are named over the automata of the closed set, which are not
+    // those of the search when patterns are exempted.
+    if !found.complete() && !quiet && exempt.is_empty() {
         println!("transitions left:");
         for t in &live {
             let c = t.src as usize;
