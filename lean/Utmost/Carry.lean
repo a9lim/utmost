@@ -42,7 +42,8 @@ The proof, in the order of the file:
   and then verifies. The fuel is the number of tables.
 - `testC`, `decided_of_certs`, `findC`, `test`, `family`: the test with the
   tables given, the unverified search for them, and the family, which tries
-  the machine and its mirror image.
+  the machine and its mirror image, first with a table of `Margin` for the
+  other side and then with a typing.
 
 `test`, `decide` and what they call are computable and depend on `propext`
 and `Quot.sound` only. The theorems use `Classical.choice`: `Out` is not
@@ -2397,39 +2398,62 @@ def lcmUpTo : Nat → Nat
   | 0 => 1
   | k + 1 => Nat.lcm (lcmUpTo k) (k + 1)
 
-/-- The test for the right margin of `M`: the tables found are closed and
-    their chains repeat, and the left margin has a closed list of words or a
-    typing that passes its checks. -/
-def testR (M : TM m n) : Bool :=
-  testC 32 4096 (2 * m + 2) (lcmUpTo m) (Typed.find 64 32 4096 M.reflect) (findC M) M
+/-- The side the search of `Margin` alone gives for `M`. It is tried first:
+    the search for a typing is slow where it fails. -/
+def findM (M : TM m n) : Typed.Cert m n :=
+  match Margin.find 64 32 4096 M with
+  | some T => .margin T
+  | none => .margin []
 
-/-- The decider for a machine that passes `testR`. -/
-def decideR (M : TM m n) (q : Fin m) (t : Tape n) : Bool :=
-  decideC 4096 (2 * m + 2) (lcmUpTo m) 4096 (Typed.find 64 32 4096 M.reflect) (findC M) M q t
+/-- The test for the right margin of `M`, with the search `fd` for the left
+    one: the tables found are closed and their chains repeat, and what `fd`
+    gives for the left margin passes its checks. -/
+def testW (fd : TM m n → Typed.Cert m n) (M : TM m n) : Bool :=
+  testC 32 4096 (2 * m + 2) (lcmUpTo m) (fd M.reflect) (findC M) M
 
-theorem decided_of_testR {M : TM m n} (h : testR M = true) :
-    MachineDecidedBy M (decideR M) :=
+/-- The decider for a machine that passes `testW fd`. -/
+def decideW (fd : TM m n → Typed.Cert m n) (M : TM m n) (q : Fin m) (t : Tape n) : Bool :=
+  decideC 4096 (2 * m + 2) (lcmUpTo m) 4096 (fd M.reflect) (findC M) M q t
+
+theorem decided_of_testW {fd : TM m n → Typed.Cert m n} {M : TM m n}
+    (h : testW fd M = true) : MachineDecidedBy M (decideW fd M) :=
   decided_of_certs h
 
 /-- The test: one margin passes requests on in boundedly many ways and the
-    other is a side. -/
+    other is a side. The machine and its mirror image are tried with a table
+    of `Margin` for the side, then with whatever `Typed.find` gives. -/
 def test (M : TM m n) : Bool :=
-  testR M || testR M.reflect
+  testW findM M || testW findM M.reflect ||
+    testW (Typed.find 64 32 4096) M || testW (Typed.find 64 32 4096) M.reflect
 
-/-- The decider: go up the levels of whichever margin passes. -/
+/-- The decider: go up the levels of the first that passes. -/
 def decide (M : TM m n) (q : Fin m) (t : Tape n) : Bool :=
-  if testR M = true then decideR M q t else decideR M.reflect q t.reflect
+  if testW findM M = true then decideW findM M q t
+  else if testW findM M.reflect = true then decideW findM M.reflect q t.reflect
+  else if testW (Typed.find 64 32 4096) M = true then
+    decideW (Typed.find 64 32 4096) M q t
+  else decideW (Typed.find 64 32 4096) M.reflect q t.reflect
 
 theorem machineDecidedBy {M : TM m n} (h : test M = true) : MachineDecidedBy M (decide M) := by
   unfold test at h
   intro q t
   unfold decide
-  by_cases h1 : testR M = true
+  by_cases h1 : testW findM M = true
   · rw [if_pos h1]
-    exact decided_of_testR h1 q t
+    exact decided_of_testW h1 q t
   · rw [if_neg h1]
-    rw [Bool.or_eq_true] at h
-    exact (decided_of_testR (h.resolve_left h1) q t.reflect).trans (haltsFrom_reflect M q t)
+    by_cases h2 : testW findM M.reflect = true
+    · rw [if_pos h2]
+      exact (decided_of_testW h2 q t.reflect).trans (haltsFrom_reflect M q t)
+    · rw [if_neg h2]
+      by_cases h3 : testW (Typed.find 64 32 4096) M = true
+      · rw [if_pos h3]
+        exact decided_of_testW h3 q t
+      · rw [if_neg h3]
+        rw [Bool.or_eq_true, Bool.or_eq_true, Bool.or_eq_true] at h
+        have h4 : testW (Typed.find 64 32 4096) M.reflect = true :=
+          h.resolve_left fun h' => h'.elim (fun h'' => h''.elim h1 h2) h3
+        exact (decided_of_testW h4 q t.reflect).trans (haltsFrom_reflect M q t)
 
 /-- The family. -/
 def family : Family m n where
