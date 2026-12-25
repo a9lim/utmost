@@ -623,6 +623,149 @@ theorem layout_split (P : Prog) : ∀ (σ : List Bool) (u k i : Nat), σ.length 
               rw [e2, famCells_eq, blocks_append, blocks_cons]
               simp [cellOut]
 
+/-! ## One cycle -/
+
+/-- Left arrows off `1` and `b`. -/
+def unL (a : Fin 17) : Fin 17 := if a = IL then I else if a = BL then B else a
+
+theorem unL_IL : unL IL = I := rfl
+theorem unL_BL : unL BL = B := rfl
+
+theorem all_seps (ns : List Nat) : (seps ns).all isIB = true := by
+  induction ns with
+  | nil => rfl
+  | cons n ns ih =>
+    cases ns with
+    | nil => exact all_replicate_of (by decide) n
+    | cons m ns =>
+      show (replicate n I ++ B :: I :: seps (m :: ns)).all isIB = true
+      exact all_append_of (all_replicate_of (by decide) n)
+        (all_cons_of (by decide) (all_cons_of (by decide) ih))
+
+theorem encNat_cons (u : Nat) (w : List Nat) :
+    encNat (u :: w) = replicate u I ++ C :: encNat w := by
+  simp [encNat]
+
+theorem encNat_append (w w' : List Nat) : encNat (w ++ w') = encNat w ++ encNat w' := by
+  simp [encNat]
+
+theorem all_encNat (w : List Nat) : (encNat w).all isIC = true := by
+  induction w with
+  | nil => rfl
+  | cons u w ih =>
+    rw [encNat_cons]
+    exact all_append_of (all_replicate_of (by decide) u) (all_cons_of (by decide) ih)
+
+theorem all_appNs (ns : List Nat) : (appNs ns).all isJE = true := by
+  induction ns with
+  | nil => rfl
+  | cons n ns ih =>
+    cases ns with
+    | nil => exact all_replicate_of (by decide) n
+    | cons m ns =>
+      show (replicate n JR ++ ER :: appNs (m :: ns)).all isJE = true
+      exact all_append_of (all_replicate_of (by decide) n) (all_cons_of (by decide) ih)
+
+/-- With the marks off and a closing `c`, what the copy appended is the code
+    of the output. -/
+theorem appNs_pl (ns : List Nat) (hne : ns ≠ []) : (appNs ns).map pl ++ [C] = encNat ns := by
+  induction ns with
+  | nil => exact absurd rfl hne
+  | cons n ns ih =>
+    cases ns with
+    | nil => simp [appNs, encNat, pl_JR]
+    | cons m ns =>
+      have := ih (by simp)
+      rw [encNat_cons, ← this]
+      simp [appNs, pl_JR, pl_ER]
+
+/-- From the end of the count to the end of stage three. -/
+theorem cycleMid (F : List (Fin 17)) (hF : F.all isLB = true) (ns : List Nat)
+    (hpos : ∀ n ∈ ns, 0 < n) (hne : ns ≠ []) (b : Bool) (v : Nat) (E : List (Fin 17))
+    (hE : E.all isIC = true) (Rest : List (Fin 17)) :
+    Reaches machine
+      (.running q1 (Tape.atR (F ++ (seps ns ++ B :: far b :: Rest))
+        (C :: (replicate v I ++ C :: E))))
+      (.running q1 (Tape.atL
+        (replicate v I ++ I :: (F.map unL ++ (seps ns ++ B :: far (!b) :: Rest)))
+        (C2 :: (E ++ encNat ns)))) := by
+  have s1 := toCopy F hF (seps ns ++ B :: far b :: Rest) (replicate v I ++ C :: E)
+  have hW : (F.map (machine.write q2)).all (fun a => a == IR || a == BR) = true :=
+    all_map_of hF (by decide)
+  have hMid : ((F.map (machine.write q2)).reverse ++ IR :: (replicate v I ++ C :: E)).all ok2
+      = true :=
+    all_append_of (all_reverse_of (all_imp hW (by decide)))
+      (all_cons_of (by decide) (all_append_of (all_replicate_of (by decide) v)
+        (all_cons_of (by decide) (all_imp hE (by decide)))))
+  have s2 := prodCopy ns hpos hne b _ hMid Rest
+  have hU : (((seps ns).map mk').reverse ++ (((F.map (machine.write q2)).reverse).map mk' ++
+      JR :: replicate v JR)).all isJD = true :=
+    all_append_of (all_reverse_of (all_map_of (all_seps ns) (by decide)))
+      (all_append_of (all_map_of (all_reverse_of hW) (by decide))
+        (all_cons_of (by decide) (all_replicate_of (by decide) v)))
+  have hV : (E.map mk' ++ appNs ns).all isJE = true :=
+    all_append_of (all_map_of hE (by decide)) (all_appNs ns)
+  have s3 := finish _ _ hU hV (B :: far (!b) :: Rest)
+  have h1 : ((F.map (machine.write q2)).map mk').map pl = F.map unL := by
+    rw [List.map_map, List.map_map]
+    exact map_congr_of_all hF (by decide)
+  have h2 : ((seps ns).map mk').map pl = seps ns := by
+    rw [List.map_map]
+    exact map_eq_self_of_all (all_seps ns) (by decide)
+  have h3 : (E.map mk').map pl = E := by
+    rw [List.map_map]
+    exact map_eq_self_of_all hE (by decide)
+  have h4 := appNs_pl ns hne
+  tape_nf [h1, h2, h3, h4]
+  exact s1.trans (s2.trans s3)
+
+theorem rep3 (a : Fin 17) (v u z : Nat) (X : List (Fin 17)) :
+    replicate (v + 1 + u + z) a ++ X
+      = replicate v a ++ a :: (replicate u a ++ (replicate z a ++ X)) := by
+  rw [← List.replicate_append_replicate, ← List.replicate_append_replicate,
+    ← List.replicate_append_replicate]
+  simp only [List.append_assoc, List.cons_append, List.nil_append, List.replicate_one]
+
+/-- One step of the program is one cycle of the machine, when the step is
+    legal. -/
+theorem cycle (P : Prog) (z u v : Nat) (rest : List Nat) (σ : List Bool) (k i : Nat)
+    (hl : σ.length = P.length) (hloc : locate P u = some (k, i))
+    (hf : (σ.take k).all (· == false) = true)
+    (ht : ((P.getD k []).drop (i + 1)).all (1 ≤ ·) = true) :
+    Reaches machine (startCfg P z ⟨u :: v :: rest, σ⟩)
+      (startCfg P (z + u + v + 2) ⟨rest ++ cellOut P k i, toggle σ k⟩) := by
+  obtain ⟨as, b, Rest, hlen, e1, e2⟩ := layout_split P σ u k i hl hloc hf
+  have hpos : ∀ n ∈ cellOut P k i, 0 < n := by
+    intro n hn
+    rw [cellOut, List.mem_cons] at hn
+    rcases hn with rfl | hn
+    · omega
+    · have h1 := List.all_eq_true.mp ht n hn
+      have h2 : 1 ≤ n := by simpa using h1
+      omega
+  have hne : cellOut P k i ≠ [] := by simp [cellOut]
+  subst hlen
+  have hF0 : (replicate z IL ++ [BL]).all isLB = true :=
+    all_append_of (all_replicate_of (by decide) z) (by decide)
+  have s1 := stage1 as (replicate z IL ++ [BL]) hF0
+    (seps (cellOut P k i) ++ B :: far b :: Rest) (C :: (replicate v I ++ C :: encNat rest))
+  have hF : (replicate as.length IL ++ (replicate z IL ++ [BL]) ++ (blocks as).map toL).all isLB
+      = true :=
+    all_append_of (all_append_of (all_replicate_of (by decide) _) hF0)
+      (all_map_of (all_blocks as) (by decide))
+  have s2 := cycleMid _ hF (cellOut P k i) hpos hne b v (encNat rest) (all_encNat rest) Rest
+  have s3 := reopen (v + 1 + as.length + z)
+    (blocks as ++ (seps (cellOut P k i) ++ B :: far (!b) :: Rest))
+    (encNat rest ++ encNat (cellOut P k i))
+  rw [rep3 I v as.length z] at s3
+  have hA : ((blocks as).map toL).map unL = blocks as := by
+    rw [List.map_map]
+    exact map_eq_self_of_all (all_blocks as) (by decide)
+  have hz : z + as.length + v + 2 = (v + 1 + as.length + z) + 1 := by omega
+  simp only [startCfg, e1, e2, encNat_cons, encNat_append, hz, List.replicate_succ]
+  tape_nf [unL_IL, unL_BL, hA]
+  exact s1.trans (s2.trans s3)
+
 end M2N17
 
 end Utmost
