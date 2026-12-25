@@ -16,10 +16,10 @@
 //! cells nearest the head, and `--lprod TABLE`, `--rprod TABLE` by a given
 //! automaton, which leaves the marked set alone and gives a rank more classes
 //! to tell apart; `--regrow` re-marks the greatest closed set
-//! over the refined sides; `--minimize` then rewrites the certificate over
-//! the smallest side automata that carry the same marked set. The rank search
-//! runs over the result, and what it leaves is printed transition by
-//! transition.
+//! over the refined sides. `--minimize` rewrites the closed set, before any
+//! refinement, over the smallest side automata that carry the same marked
+//! set. The rank search runs over the result, and what it leaves is printed
+//! transition by transition.
 //!
 //! `--conflicts`, `--first`, `--grow` and `--all` are the solver's budgets
 //! (`rank::Effort`): for one machine, for a level strict on one transition,
@@ -277,6 +277,9 @@ fn run() -> Result<(), String> {
             }
         }
     };
+    if minimize {
+        cert = utmost::search::minimize(&cert);
+    }
     if lwin > 0 || rwin > 0 {
         cert = refine(&cert, &Side::window(n, lwin), &Side::window(n, rwin));
     }
@@ -289,9 +292,6 @@ fn run() -> Result<(), String> {
     }
     if regrow {
         cert.mark_greatest_closed(&table);
-    }
-    if minimize {
-        cert = utmost::search::minimize(&cert);
     }
     if greedy {
         // Labellings added one at a time: each round tries every menu

@@ -575,3 +575,47 @@ Why the search missed it: the same reason, in the mirror. The set needs up
 to nine cells exactly on one side together with an eight-cell window on the
 other; the side derived from either hand-written one alone has 60 and 219
 states.
+
+**Certificate (kernel).** Over the merged sides (18 by 16) the default rank
+search finds 15 levels over 3,818 transitions in 3 s: eight free, six of
+dimension 2 with entries 0 and 1, and one of dimension 3 with entries up to
+2. Every start up to span 10 halts or enters the set (run: `--growth 10`,
+unresolved 0; slowest halt 93 steps, longest run into the set 113). Weight
+(1,728 − 228) × 3 × (1 + 8 + 24 + 9) = 189,000, above the 150,000 aimed at.
+The line is in `../data/2x3-certs-noset.txt`, read and checked by `utmost
+rank 2 3 --from … --certs … --no-search`; as a Lean module of its own it
+passes `decide +kernel` in 9 s with a peak of 2.4 GB (the first machine's,
+at weight 53,952: 6 s, 1.9 GB), and `#print axioms` on its `_decided`
+theorem shows `propext` and `Quot.sound`.
+
+```
+L=$(python3 decidability/docket2x3/noset/m2_sides.py | sed -n 1p)
+R=$(python3 decidability/docket2x3/noset/m2_sides.py | sed -n 2p)
+cargo run --release --example docket -- 1LB0RB---_2LA1LB1RA --left "$L" --right "$R" --minimize --quiet
+```
+
+What was tried to make it smaller, none of it better (run): the unmerged
+sides (18 by 17, 20 levels, weight 266,616); a window of one cell or a
+parity from the menu on either side of the merged sides (17 to 21 levels
+over more classes); larger solver budgets for each level (`--grow`, `--all`:
+the same levels); larger shapes first (more levels of dimension 3). The
+level of dimension 3 serves 31 transitions between classes whose left state
+is a short suffix (`1`, `10`, `101`, `1010` or none) and whose right
+half-tape is one of the cycle's: runs that follow the cycle with the wrong
+cells where the eight should begin. Those classes form a loop that no run
+goes round twice, so the level is paying for the coarseness of the left
+automaton there, and a left automaton that also held the suffixes of such
+near-cyclers would probably need fewer levels over more classes
+(conjecture, not tried).
+
+### Both machines: what the search lacked
+
+Neither set is deep. Each is a blank-side escape together with one cycler
+whose orbit is 30 or 38 shapes, and the rank outside it is ordinary. What
+the search has no candidate for is a set that pins one half-tape *exactly*
+(up to six and nine cells before blanks) while reading a window of the other
+(six and eight cells). A candidate of this kind is cheap to build from a
+cycler once it is seen: run one period, and for each step take the cells the
+rest of the period still visits on the side the cycler leaves behind, and
+the whole half-tape on the side it grows into. `noset/m2_sides.py` does
+this for one cycler and could be made a source of candidates in `decide`.
