@@ -8,5 +8,5 @@ cut -f1 $1 | while read -r spec; do
   sides=$(print -r -- $out | grep -o 'sides=[0-9x]*' | head -1)
   halt=$(print -r -- $out | grep 'slowest halt' | sed 's/.*: //')
   open=$(print -r -- $out | grep 'unresolved:' | sed 's/.*: //')
-  print -r -- "$spec\t$sides\thalt: $halt\topen: $open"
+  print -r -- "$spec	$sides	halt: $halt	open: $open"
 done

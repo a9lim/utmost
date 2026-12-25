@@ -15,6 +15,8 @@ Rungs:
   pairs    one of has1, pe, p1, r1, c1 on each side (25 pairs)
   mixed    a parity on one side with a window of one or two cells on the other
   min      the windows again over the minimized closed set (--minimize)
+  quick    the labellings that settled most machines of the sample: one or
+           two cells on one side, one on both, q3 and q2 on both, two on both
   runs     qK and zK for K = 2, 3, 4 on both sides, on one, and one of each:
            qK is the length modulo K of the run of ones next to the head,
            with whether the half-tape is that run alone; zK the length
@@ -74,6 +76,10 @@ def rungs(names):
                 for k in (1, 2):
                     out.append(["--lprod", p, "--rwin", str(k)])
                     out.append(["--rprod", p, "--lwin", str(k)])
+        elif name == "quick":
+            out += [win(0, 1), win(1, 0), win(1, 1), win(0, 2), win(2, 0)]
+            out += [["--lprod", q(k), "--rprod", q(k)] for k in (3, 2)]
+            out += [win(2, 2)]
         elif name == "runs":
             for k in (3, 2, 4):
                 out.append(["--lprod", q(k), "--rprod", q(k)])

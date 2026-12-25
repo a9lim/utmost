@@ -110,3 +110,23 @@ end of the file is rewritten from them.
   So the menu wants run lengths modulo 3 and 4 as well as parities; the
   ladder now has `qK` and `zK` (runs of ones, runs of blanks) for
   `K = 2, 3, 4`.
+- **The 109 timeouts at 120 s, complete** (`../docket4x2/triage/slow120/`):
+  25 get a certificate from the default search, 75 end as `no-rank` and 9
+  still time out. Median closed set of the 84 left: 524 class transitions;
+  the largest 52,893.
+- **Kernel.** The three certificates built so far (the two machines with no
+  closed set and the modulo-3 sweeper), each emitted by `docket --line …
+  --lean` and checked with `lean` against the built `Utmost.Rank`: all pass
+  `decide +kernel`, `#print axioms` gives `propext` and `Quot.sound` (4 s
+  and 1.3 GB, 15 s and 3.6 GB, 8 s and 2.0 GB; weights 51,884, 133,632 and
+  136,032).
+- **`---1LB_1RC0LC_1LD1RC_0RA1LA`** (empty closed set, quadratic): no menu
+  labelling works, `q3` on both sides does at once (rust).
+- **`0LB---_0LC0RC_0RD1LA_1RB0RB`: the default closed set is incomplete.**
+  4 starts of span 9 and 31 of span 10 neither halt nor enter it (run:
+  `--growth 10`). They end in a glider the span-6 survey never meets:
+  from `C:11110011[0]` the left block of ones is used up one at a time and
+  then `1 0^6 1 000 [0]` travels right, three cells every 87 steps. With
+  the glider's shapes added (`cycler.py --prod`, `--regrow`) no start up to
+  span 11 is unresolved, and the rank search then leaves 2,029 of 12,317
+  transitions at 400,000 conflicts. Not finished.

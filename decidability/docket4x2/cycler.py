@@ -18,7 +18,9 @@ It prints the options for `examples/docket.rs`: one automaton that finds the
 longest such ending and one that holds the exact half-tapes, for each side,
 as `--left … --lprod … --right … --rprod … --regrow`. The marked set is then
 the greatest closed set over them; the script only chooses what the classes
-can tell apart. `--show` prints the shapes instead.
+can tell apart. `--show` prints the shapes instead. With `--prod` all four
+automata are printed as `--lprod`/`--rprod`, to refine the closed set the
+probe finds by itself instead of replacing it.
 
 This is `docket2x3/noset/m2_sides.py` for any machine and several cyclers.
 """
@@ -149,7 +151,8 @@ def main():
             (rexact if s > 0 else rend).add(tuple(reversed(r)))
     if '--show' in sys.argv:
         return
-    opts = ['--left', table(ending(lend)), '--right', table(ending(rend))]
+    first = ['--lprod', '--rprod'] if '--prod' in sys.argv else ['--left', '--right']
+    opts = [first[0], table(ending(lend)), first[1], table(ending(rend))]
     if lexact:
         opts += ['--lprod', table(exact(lexact))]
     if rexact:
