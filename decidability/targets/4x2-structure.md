@@ -435,41 +435,89 @@ the 333 on 103. All 11,185 have the loop moving right, so they pass by the
 mirror image; in 876 of them the walk reaches `q`, and none of those is in
 the Lean core.
 
-**Shape (A): by hand, not in Lean.** The loop runs left turning zeros into
-ones and stops at the first `1`, where `δ(q, 1)` halts or is `(c, R, p)`.
-Since cells between the head and `hi` hold `1`, the loop can start only on a
-cell the head is on for the first time. So a run is a sequence of *rounds*:
-from a new cell `y` holding `0`, left to the nearest `1`, at `x = y - k`;
-the turn writes `c`; the walk from `p` over the `k` ones just written writes
-`w₀ … w_{k-1}` and arrives on the next new cell in its state `p_k`; then
-right over new cells until `q` meets a `0` again. The walk's instructions
-all read `1`, so `p_i` and `w_i` are one fixed sequence, periodic after at
-most `m` terms. Four things follow. The first, the first half of the third,
-and that the loop starts only on new cells were checked on 3,000 of the
-23,922; the rest is argument only.
+**Shape (A).** The loop runs left turning zeros into ones and stops at the
+first `1`, where `δ(q, 1)` halts or is `(c, R, p)`. Since cells between the
+head and `hi` hold `1`, the loop can start only on a cell the head is on for
+the first time. So a run is a sequence of *rounds*: from a new cell `y`
+holding `0`, left to the nearest `1`, at `x = y - d`; then right again over
+the `d + 1` ones, in the states `u_0 = q, u_1, …, u_d`, where `u_{i+1}` is
+the state `δ(u_i, 1)` leads to, writing `ω_0 = c, ω_1, …, ω_d`, and onto the
+next new cell in `u_{d+1}`; then right over new cells until `q` meets a `0`
+again. The walk's instructions all read `1`, so `u` and `ω` are one fixed
+sequence each, periodic after at most `m` terms.
 
-- A run left that leaves the stored tape never ends, so a halting run stays
-  right of the tape's left end. What has to be bounded is how often a round
-  comes back down past a given boundary.
-- The tape left of `hi` is a stack. A round reads only its top block
-  `1 0^{k-1}` and replaces it by `c w₀ … w_{k-1}` and what the walk over new
-  cells writes.
-- If `c = 1` the head never again goes left of the first turn, and past the
-  stored tape the next `k` is a function of `k` alone. If some `w_i` in the
-  periodic part is `1`, `k` is at most `2m + 1` from the second round on, and
-  the argument of (B) would finish. If the periodic part is all zeros, `k`
-  can grow, by a step that depends on `k` modulo the period: a counter with
-  resets, which halts within a bound or never (the lemma of
-  `lean/Utmost/Threshold.lean` once per stretch between resets).
-- If `c = 0` the turn erases the `1` it stopped at and the next round can
-  reach below it: the block lengths are a stack of counters, read modulo the
-  period, and the machine is a deterministic pushdown system on them. That
-  is decidable, with a bound on the returns past a boundary that does not
-  depend on the tape beyond it; I have not written the bound out.
+*The crossings are bounded by how far right the head gets* (every `c`). Let
+`γ` be `1` when the head is right of a boundary `β`, in `q`, on a `0`, and
+`0` otherwise. At every moment
 
-Of the 1,356 machines of shape (A) in the Lean core, 825 have `c = 0` and a
-walk that writes only zeros, 248 have `c = 1` and such a walk, and 187 a walk
-whose periodic part is all zeros after some ones.
+    (crossings of β from right to left) + γ  ≤  hi − start + 1.
+
+A step of the loop has `γ = 1` before it, and it is a crossing only if it
+lands left of `β`, where `γ = 0`. A step right onto a cell already visited
+lands on a `1`, so `γ = 0` after it. A step right onto a new cell raises
+`hi`. So a bound on `hi` in halting runs gives the decider, and the rest is
+about `hi`.
+
+**Shape (A) with `c = 1`, or with `δ(q, 1)` halting: the bound, by hand.**
+
+1. *A run left over nothing but zeros never ends*: the machine is in `q` on
+   a `0` with zeros all the way left, and that stays so. Hence a halting run
+   stays right of the tape's left end and writes nothing left of it.
+2. *The frontier system.* Take the head on a new cell `y` beyond the stored
+   tape, in state `s`, and let `d` be the distance to the nearest `1` below.
+   What happens until the next new cell depends on `(s, d)` only:
+   - `s ≠ q`: `δ(s, 0)` halts; or writes `0`, giving `(s', d + 1)`; or
+     writes `1`, giving `(s', 1)`.
+   - `s = q`: a round. It halts if one of `u_0, …, u_d` halts on `1`. If not
+     it arrives on `y + 1` in `u_{d+1}`, and the nearest `1` is now at
+     distance `1 + tz(d + 1)`, where `tz(i)` counts the zeros at the end of
+     `ω_0 … ω_{i-1}`. Since `ω_0 = 1` that is at most `d + 1`: the `1` the
+     round stopped at is still there, and nothing below it is read again.
+
+   So `hi` is where the system started plus the number of steps it has made.
+   (With no `1` at all on the tape, `q` on a new cell is case 1 and the other
+   states do as above.)
+3. *It is a counter with resets.* Carry `a = u_d` along with `s`, so that the
+   control is `(s, a)`, `m²` values, and the counter is `d`. Let `u` have
+   period `λ` after at most `m` terms. If the periodic part of `ω` holds a
+   `1` then `tz ≤ m` always, and every round lands at `d ≤ m + 1`. If it
+   holds none, let `k < m` be the place of the last `1` of `ω`: for `d ≥ k`,
+   `tz(d + 1) = d − k`, so the round lands at `d + 1 − k`, and for `d ≥ 2m`
+   the state to carry there, `u_{d+1−k}`, is `u_{d + k(λ−1) + 1}`: what
+   `k(λ − 1) + 1` more steps of the walk make of `a`. So from `d = 2m` up a
+   step either halts, or adds a fixed number, at most `1`, to `d` without
+   reading it, or lands at `d ≤ 2m + 1` (a *reset*: a `1` written on a new
+   cell, or a round in the first case).
+4. *The bound.* `lean/Utmost/Threshold.lean` proves that a system whose steps
+   from `H` up do not read the counter and raise it by at most `D`, and from
+   below `H` land at `J` at most, keeps its counter at or under
+   `L₀ + J + H + N·D` in a run that halts, `N` the number of controls. The
+   stretch after the last reset is such a run, of the system with the resets
+   made halts; it halts, since if not the real run would follow it for ever;
+   and it starts at `L₀ ≤ J`, or at `d₀` if there was no reset. With
+   `N = m²`, `H = 2m`, `D = 1`, `J = 2m + 1` and
+   `d₀ ≤ left + right + 1` (by 1):
+
+       d  ≤  K = d₀ + 6m + 2 + m²,
+
+   and a run that halts repeats no configuration, so the system makes fewer
+   than `m²·(K + 1)` steps and `hi < right + 1 + m²·(K + 1)`.
+
+Probed (`probe1.py`, not kept) before formalising, on the 264 machines of
+this shape that the Lean core then held and on 250 three-state ones, eight
+random tapes each from every state: the system gives the state and the
+distance at every new cell beyond the tape, the crossings never exceed
+`hi − start + 1`, `tz ≤ m` in the first case and `tz(d + 1) = d − k`,
+`u_{d+1−k} = σ^{k(λ−1)+1}(u_d)` in the second. No exception.
+
+**Shape (A) with `c = 0`: by hand in outline, not in Lean.** The turn erases
+the `1` it stopped at, so `1 + tz(d + 1)` can be `d + 2` and the next round
+reaches below: the tape left of `hi` is a stack of blocks `1 0^{d-1}`, a
+round replaces the top one by `ω_0 … ω_d`, and the block lengths are counters
+read through `u`, that is, exactly below `m` and modulo the period above.
+The machine is a deterministic pushdown system on them. That is decidable,
+with a bound on the returns past a boundary that does not depend on the tape
+beyond it; I have not written the bound out.
 
 ### 3.7 Counts by case and by size of the hardest component
 
