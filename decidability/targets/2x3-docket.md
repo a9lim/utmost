@@ -409,3 +409,92 @@ building the level instead of searching for it:
 The other route is the three-part certificate of `../certificates.md`: exempt
 the sink class and prove the round map and the count in Lean. The round maps
 above are the statements such a proof would need.
+
+## The three zigzags, machine by machine
+
+Notes from a second pass over the three machines of "Zigzags of linear
+time", written as the work went. Scripts are in `../docket2x3/zigzag/`.
+
+### `---2LB1RB_1LB2RB0RA`
+
+**As a rewriting system (hand; `zigzag/m1turns.py` runs it).** Every start
+is in state B after at most one step, and B returns to B after one or three
+steps. Write `u > z v` for B on the cell `z` with `u` to its left and `v` to
+its right, and `u < v` for B on the last cell of `u` with a 1 to its right
+and then `v` (so `u y < v` is the same configuration as `u > y 1 v`). Then
+
+```
+0 <  ->  < 1        > 1    ->  2 >
+2 <  ->  < 2        > 0    ->  <
+1 <  ->  2 2 >      > 2 1  ->  < 2
+                    > 2 2  ->  0 1 >
+                    > 2 0  ->  halt
+```
+
+Going left the pointer turns 0s into 1s and carries 2s along unchanged,
+until it meets a 1, which it turns (with the 1 it carries) into `2 2` and
+turns round. Going right it turns 1s into 2s and pairs of 2s into `0 1`,
+and turns back on a 0 (which it removes) or on a single 2 before a 1 (it
+removes the 1); a single 2 before a 0 is the halt. It runs left for ever
+exactly when no 1 is left to its left, which is the closed set.
+
+**Frames (hand; `zigzag/m1frames.py`).** A 1 on the left is where the next
+leftward run ends, and nothing left of it is read or written before that.
+So the left half-tape is a stack of *frames* `1 a` with `a` over {0, 2}, and
+the run inside the top frame, with `a` left of the pointer and `w` right of
+it, is a recursion: writing `E(a, w)` for the right word when the pointer
+comes back to the frame's 1, and `a'` for `a` with each 0 made 1,
+
+```
+E(a, e)     = a'           (uses up one blank of the right half-tape)
+E(a, 0 w)   = a' w         E(a, 2 1 w) = a' 2 w        E(a, 2 0 w) = halt
+E(a, 1 w)   = E(a 2, w)    E(a, 2 2 w) = E(a 0 2 2, E(e, w))
+```
+
+The last rule is the machine's whole difficulty: a pair of 2s opens a frame
+of its own, the rest of the word is run inside it, and what comes back is
+run again by the frame outside. The word that comes back can be longer than
+the word that went in (`E(e, 2222) = 1222122`), because every time a right
+word is used up the machine takes one more blank from the right.
+
+**Why no short potential exists (hand).** A pair `2 2` right of the pointer
+becomes a frame `0 1` when the pointer passes it going right, and a frame
+becomes a pair again, one cell further right, when the pointer comes back
+to it; passed going left a pair stays a pair. Read a frame as the bit 1 and
+a pair as the bit 0: a leftward run clears the lowest set bit and the
+rightward run that follows sets every bit below it. That is a binary
+counter counting down, and it is fed by the blanks of the right half-tape,
+one a turn, so nothing is used up. From `1^n <` the turns at a 1 number 1, 3
+and 6 for `n` = 1, 2, 3, as the counter says (less one), and for every `n ≥
+4` the machine halts after 80 steps. What stops the counter is the litter
+it leaves: each pair that moves leaves a 0, which comes back as a 1 and then
+as a single 2, and a single 2 at the right end of the word is the halt.
+So the machine is fast because it halts, not because anything runs out, and
+a rank has to know that those configurations halt. Two things follow, both
+checked by hand as systems of inequalities:
+
+- no weight per cell, different on the two sides of the head, falls at
+  every step (the rules `2 <`, `2 <`, `0 <`, `> 2 2`, `1 <`, `> 2 1` use up
+  nothing between them), and linear programming over windows of up to three
+  cells a side, with or without the parity of each run of 2s or of the
+  count of 2s, agrees (run: `../docket2x3/lprank.py`, stuck after one
+  level every time);
+- no "number written in a mixed radix" does either (a value built by
+  folding `x -> mu(c) x + g(c)` over the cells): the same six rules force
+  every multiplier to be conserved, and the blank the machine takes from the
+  right has multiplier 1, which forces them all to 1. The search agrees:
+  over the default closed set no level of dimension 2 with entries up to 16
+  exists for the 12 transitions left (run).
+
+**What is invariant (hand).** Going right the pointer never changes the
+parity of the number of 2s to its right: it removes them two at a time.
+So with an odd number of 2s between the pointer and the blanks it cannot
+use the word up; it turns on a 1 or a 0 inside the word, or halts.
+
+**How the time grows (run: `zigzag/cross.c`, every start to span 14).**
+Slowest settling 82, 142, 144, 160, 177, 181, 190, 204, 229, 249, 271 steps
+for spans 4 to 14, and the most crossings of one boundary 15, 17, 17, 17,
+18, 19, 19, 24, 25, 25, 26. So the crossing count is not bounded by a small
+constant, if it is bounded at all. The settling time is not a rational
+series: the Hankel matrix of the time over half-tapes of length up to 4, 5,
+6 has rank 23, 43, 71 for B on a blank (run: `zigzag/hank.py`).
