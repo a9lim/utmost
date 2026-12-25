@@ -10,7 +10,8 @@ order of the list. The first five letters are always computed: they are the
 five families of section 3 of `decidability/targets/4x2-structure.md`, and
 `examples/family_flags.rs` prints the same five from the tests of
 `examples/structure.rs`. The others are computed only for a machine those
-five reject and are `-` otherwise.
+five reject and are `-` otherwise. `lake exe cores 4 2 K` stops after the first
+`K` routes of the list.
 
 The tests are the Lean tests themselves, compiled, so the count of the core
 uses the very booleans `Decidability.M4N2.Core` is stated with. Whether a
@@ -41,10 +42,11 @@ def ofSpec (m n : Nat) [NeZero m] [NeZero n] (s : String) : TM m n :=
   { trans := fun q x => tbl.getD (q.val * n + x.val) .halt }
 
 /-- The letters for one machine: the first `always` routes are all run, the
-    rest only if none of those accepts. -/
-def letters {m n : Nat} [NeZero n] (always : Nat) (L : List (Route m n)) (M : TM m n) : String :=
+    rest only if none of those accepts, and none beyond the first `upto`. -/
+def letters {m n : Nat} [NeZero n] (always upto : Nat) (L : List (Route m n)) (M : TM m n) :
+    String :=
   let head := (L.take always).map fun R => R.test M
-  let tail := L.drop always
+  let tail := (L.take upto).drop always
   let h := String.ofList (head.map fun b => if b then '1' else '0')
   if head.any id then h ++ String.ofList (tail.map fun _ => '-')
   else h ++ String.ofList (tail.map fun R => if R.test M then '1' else '0')
@@ -60,10 +62,15 @@ partial def loop (h : IO.FS.Stream) (out : IO.FS.Stream) (f : String → String)
 def main (args : List String) : IO Unit := do
   let stdin ← IO.getStdin
   let stdout ← IO.getStdout
-  match args with
-  | ["4", "2"] => loop stdin stdout fun s => letters 5 Decidability.M4N2.routes (ofSpec 4 2 s)
-  | ["3", "2"] => loop stdin stdout fun s => letters 5 Decidability.M4N2.routes (ofSpec 3 2 s)
+  let upto := match args with
+    | [_, _, k] => k.toNat!
+    | _ => 1000
+  match args.take 2 with
+  | ["4", "2"] =>
+    loop stdin stdout fun s => letters 5 upto Decidability.M4N2.routes (ofSpec 4 2 s)
+  | ["3", "2"] =>
+    loop stdin stdout fun s => letters 5 upto Decidability.M4N2.routes (ofSpec 3 2 s)
   | ["names"] =>
     for R in (Decidability.M4N2.routes : List (Route 4 2)) do
       IO.println R.name
-  | _ => IO.eprintln "usage: cores 4 2 < machines | cores 3 2 < machines | cores names"
+  | _ => IO.eprintln "usage: cores 4 2 [K] < machines | cores 3 2 [K] < machines | cores names"
