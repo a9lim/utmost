@@ -1020,8 +1020,8 @@ commonest shape first.
   (6 min), the samples of sections 10 to 12, the list of the fenced row and
   `open4x2/unary.py` over its 1,381 machines (45 s; a first run with larger
   bounds was stopped at ten minutes).
-- `cargo test --release` was not rerun: nothing under `src/` changed, only
-  `examples/structure.rs`.
+- `cargo test --release`: passes (80 tests). Nothing under `src/` changed,
+  only `examples/structure.rs`.
 
 Not run: any dynamic probe over the core or a family of it, other than the
 row of 1,381. Nothing was looked up outside the repository.
