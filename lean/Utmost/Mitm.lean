@@ -290,6 +290,191 @@ def ofTables (m n kL kR : Nat) (dL dR : List Nat) (bits : Nat) : Mitm where
   dR := fun b x => dR.getD (b * n + x) 0
   nonhalt := fun a q s b => bits.testBit (((a * m + q) * n + s) * kR + b)
 
+/-- The same classification with every table one natural number: `dL` in
+    fields of `bL` bits and `dR` in fields of `bR` bits, indexed as in
+    `ofTables`, and the marked set read in two steps, first the row of the
+    left state `a` (`m·n·kR` bits) and then the bit in it.
+
+    The kernel reads an entry of a list by walking to it and keeps every step
+    of the walk until the declaration is checked, which for an automaton of
+    two hundred states is megabytes per entry read. A field of a number is
+    one shift. -/
+def ofPacked (m n kL kR bL dL bR dR bits : Nat) : Mitm where
+  kL := kL
+  kR := kR
+  dL := fun a x => (dL >>> ((a * n + x) * bL)) % 2 ^ bL
+  dR := fun b x => (dR >>> ((b * n + x) * bR)) % 2 ^ bR
+  nonhalt := fun a q s b =>
+    ((bits >>> (a * (m * n * kR))) % 2 ^ (m * n * kR)).testBit ((q * n + s) * kR + b)
+
+end Mitm
+
+/-! ## Checks in pieces
+
+The checks of a classification are conjunctions over its classes, so they can
+be made a range of classes at a time, each range a kernel computation of its
+own, and put together afterwards. The kernel's memory for one computation
+grows with the work in it, and for the largest classifications the whole
+check is more than one computation can hold.
+
+The ranges are counted from a number, which also keeps the terms the kernel
+handles small. `allFin k` hands its function the index `i` wrapped
+`k - 1 - i` times. The kernel remembers what it has reduced by the term, and
+terms that agree up to a large numeral deep inside, as the same index into
+the tables of two levels does, are told apart only by comparing them in
+full. With hundreds of states and dozens of levels that comparing costs more
+than the check itself. -/
+
+/-- `p` holds at the `k` numbers from `lo` on. The numbers are handed to `p`
+    as `lo + j` with `j` a numeral, so that the terms stay small. -/
+def allFrom (p : Nat → Bool) (lo : Nat) : Nat → Bool
+  | 0 => true
+  | k + 1 => p (lo + k) && allFrom p lo k
+
+theorem allFrom_spec {p : Nat → Bool} {lo : Nat} :
+    ∀ {k : Nat}, allFrom p lo k = true → ∀ i, lo ≤ i → i < lo + k → p i = true
+  | 0, _, _, h1, h2 => absurd h2 (Nat.not_lt.mpr h1)
+  | k + 1, h, i, h1, h2 => by
+    have h' : (p (lo + k) && allFrom p lo k) = true := h
+    obtain ⟨hp, hrest⟩ := (Bool.and_eq_true _ _).mp h'
+    cases Nat.lt_or_ge i (lo + k) with
+    | inl hlt => exact allFrom_spec hrest i h1 hlt
+    | inr hge =>
+      have he : lo + k = i := by omega
+      exact he ▸ hp
+
+/-- `p` holds below `k`. -/
+theorem allFrom_zero {p : Nat → Bool} {k : Nat} (h : allFrom p 0 k = true) (i : Nat) (hi : i < k) :
+    p i = true :=
+  allFrom_spec h i (Nat.zero_le _) ((Nat.zero_add k).symm ▸ hi)
+
+/-- `p` holds from `lo` up to `hi - 1`. -/
+theorem allFrom_range {p : Nat → Bool} {lo hi : Nat} (h : allFrom p lo (hi - lo) = true)
+    (i : Nat) (h1 : lo ≤ i) (h2 : i < hi) : p i = true :=
+  allFrom_spec h i h1 (by omega)
+
+/-- The check `q lo hi` passes on each of the consecutive ranges that start
+    at `lo` and end where the list says. -/
+def Pieces (q : Nat → Nat → Bool) : Nat → List Nat → Prop
+  | _, [] => True
+  | lo, hi :: rest => q lo hi = true ∧ Pieces q hi rest
+
+theorem Pieces.nil {q : Nat → Nat → Bool} {lo : Nat} : Pieces q lo [] :=
+  trivial
+
+theorem Pieces.cons {q : Nat → Nat → Bool} {lo hi : Nat} {rest : List Nat}
+    (h : q lo hi = true) (hrest : Pieces q hi rest) : Pieces q lo (hi :: rest) :=
+  ⟨h, hrest⟩
+
+/-- Where a list of consecutive ranges that starts at `lo` ends. -/
+def endOf : Nat → List Nat → Nat
+  | lo, [] => lo
+  | _, hi :: rest => endOf hi rest
+
+/-- If `q lo hi` says that `p` holds from `lo` up to `hi - 1`, pieces that
+    pass give `p` on everything they cover. -/
+theorem Pieces.spec {q : Nat → Nat → Bool} {p : Nat → Bool}
+    (hq : ∀ lo hi, q lo hi = true → ∀ i, lo ≤ i → i < hi → p i = true) :
+    ∀ (cuts : List Nat) (lo : Nat), Pieces q lo cuts →
+      ∀ i, lo ≤ i → i < endOf lo cuts → p i = true
+  | [], _, _, _, h1, h2 => absurd h2 (Nat.not_lt.mpr h1)
+  | hi :: rest, lo, h, i, h1, h2 => by
+    cases Nat.lt_or_ge i hi with
+    | inl hlt => exact hq lo hi h.1 i h1 hlt
+    | inr hge => exact Pieces.spec hq rest hi h.2 i hge h2
+
+/-- A pair of a left state `a` and a right state `b` is numbered
+    `a * kR + b`. The number is below the count of pairs, and the pair is
+    read back from it. -/
+theorem pair_spec {kL kR a b : Nat} (ha : a < kL) (hb : b < kR) :
+    a * kR + b < kL * kR ∧ (a * kR + b) / kR = a ∧ (a * kR + b) % kR = b := by
+  have hpos : 0 < kR := Nat.lt_of_le_of_lt (Nat.zero_le _) hb
+  refine ⟨?_, ?_, ?_⟩
+  · calc a * kR + b < a * kR + kR := Nat.add_lt_add_left hb _
+      _ = (a + 1) * kR := (Nat.succ_mul a kR).symm
+      _ ≤ kL * kR := Nat.mul_le_mul_right kR ha
+  · rw [Nat.add_comm, Nat.add_mul_div_right _ _ hpos, Nat.div_eq_of_lt hb, Nat.zero_add]
+  · rw [Nat.add_comm, Nat.add_mul_mod_self_right, Nat.mod_eq_of_lt hb]
+
+namespace Mitm
+
+/-- `wellFormed` with the states counted up from `0`. -/
+def shapeB (A : Mitm) (n : Nat) : Bool :=
+  Nat.blt 0 A.kL && Nat.blt 0 A.kR
+    && allFrom (fun a => allFin n (fun x => Nat.blt (A.dL a x.val) A.kL)) 0 A.kL
+    && allFrom (fun b => allFin n (fun x => Nat.blt (A.dR b x.val) A.kR)) 0 A.kR
+    && Nat.beq (A.dL 0 0) 0 && Nat.beq (A.dR 0 0) 0
+
+theorem wellFormed_of_shapeB {A : Mitm} {n : Nat} (h : A.shapeB n = true) :
+    A.wellFormed n = true := by
+  simp only [shapeB, Bool.and_eq_true] at h
+  obtain ⟨⟨⟨⟨⟨h1, h2⟩, h3⟩, h4⟩, h5⟩, h6⟩ := h
+  simp only [wellFormed, Bool.and_eq_true, allFin_eq_true_iff]
+  exact ⟨⟨⟨⟨⟨h1, h2⟩, fun a x => allFin_eq_true_iff.mp (allFrom_zero h3 a.val a.isLt) x⟩,
+    fun b x => allFin_eq_true_iff.mp (allFrom_zero h4 b.val b.isLt) x⟩, h5⟩, h6⟩
+
+/-- The part of `checkRight` for the left state `a` and the right state `b'`. -/
+def rightAt {m n : Nat} (A : Mitm) (M : TM m n) (a b' : Nat) : Bool :=
+  allFin m fun q => allFin n fun s => allFin n fun x =>
+    !A.nonhalt a q.val s.val (A.dR b' x.val) ||
+      match M.trans q s with
+      | .halt => false
+      | .step w .R q' => A.nonhalt (A.dL a w.val) q'.val x.val b'
+      | .step _ .L _ => true
+
+/-- The part of `checkLeft` for the left state `a'` and the right state `b`. -/
+def leftAt {m n : Nat} (A : Mitm) (M : TM m n) (a' b : Nat) : Bool :=
+  allFin n fun x => allFin m fun q => allFin n fun s =>
+    !A.nonhalt (A.dL a' x.val) q.val s.val b ||
+      match M.trans q s with
+      | .halt => false
+      | .step w .L q' => A.nonhalt a' q'.val x.val (A.dR b w.val)
+      | .step _ .R _ => true
+
+/-- `rightAt` at the pair numbered `i`. -/
+def rightCell {m n : Nat} (A : Mitm) (M : TM m n) (i : Nat) : Bool :=
+  A.rightAt M (i / A.kR) (i % A.kR)
+
+/-- `leftAt` at the pair numbered `i`. -/
+def leftCell {m n : Nat} (A : Mitm) (M : TM m n) (i : Nat) : Bool :=
+  A.leftAt M (i / A.kR) (i % A.kR)
+
+/-- One piece of `checkRight`: the pairs numbered `lo` up to `hi - 1`. -/
+def rightOn {m n : Nat} (A : Mitm) (M : TM m n) (lo hi : Nat) : Bool :=
+  allFrom (A.rightCell M) lo (hi - lo)
+
+/-- One piece of `checkLeft`: the pairs numbered `lo` up to `hi - 1`. -/
+def leftOn {m n : Nat} (A : Mitm) (M : TM m n) (lo hi : Nat) : Bool :=
+  allFrom (A.leftCell M) lo (hi - lo)
+
+/-- **The check from its pieces.** The classification has the right shape,
+    and pieces of `checkRight` and of `checkLeft` (`rightOn`, `leftOn`) cover
+    every pair of a left state and a right state. -/
+theorem check_of_pieces {m n : Nat} {A : Mitm} {M : TM m n} (hwf : A.shapeB n = true)
+    (cutsR cutsL : List Nat)
+    (hR : Pieces (A.rightOn M) 0 cutsR) (hRend : A.kL * A.kR ≤ endOf 0 cutsR)
+    (hL : Pieces (A.leftOn M) 0 cutsL) (hLend : A.kL * A.kR ≤ endOf 0 cutsL) :
+    A.check M = true := by
+  have hright : A.checkRight M = true := by
+    simp only [checkRight, allFin_eq_true_iff]
+    intro a q s b' x
+    obtain ⟨hlt, hdiv, hmod⟩ := pair_spec a.isLt b'.isLt
+    have h := Pieces.spec (p := A.rightCell M) (fun _ _ h => allFrom_range h) cutsR 0 hR (a.val * A.kR + b'.val) (Nat.zero_le _)
+      (Nat.lt_of_lt_of_le hlt hRend)
+    simp only [rightCell, hdiv, hmod, rightAt, allFin_eq_true_iff] at h
+    exact h q s x
+  have hleft : A.checkLeft M = true := by
+    simp only [checkLeft, allFin_eq_true_iff]
+    intro a' x q s b
+    obtain ⟨hlt, hdiv, hmod⟩ := pair_spec a'.isLt b.isLt
+    have h := Pieces.spec (p := A.leftCell M) (fun _ _ h => allFrom_range h) cutsL 0 hL (a'.val * A.kR + b.val) (Nat.zero_le _)
+      (Nat.lt_of_lt_of_le hlt hLend)
+    simp only [leftCell, hdiv, hmod, leftAt, allFin_eq_true_iff] at h
+    exact h x q s
+  show (A.wellFormed n && A.checkRight M && A.checkLeft M) = true
+  rw [wellFormed_of_shapeB hwf, hright, hleft]
+  rfl
+
 end Mitm
 
 end Utmost

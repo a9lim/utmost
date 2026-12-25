@@ -3,7 +3,7 @@ import Utmost.Cell
 /-!
 # Symmetries of the class (2, 2)
 
-Emitted by `utmost rank 2 2 --lean Decidability.M2N2.Table --lean-root lean --file-chunks 2`. Do not edit by hand.
+Emitted with `Decidability.M2N2.Table`, which gives the command. Do not edit by hand.
 -/
 
 namespace Decidability.M2N2.Table
@@ -22,13 +22,5 @@ def dsyms : List Utmost.Cell.DSym := [
   ⟨[2, 3, 0, 1], [0, 4, 3, 2, 1, 8, 7, 6, 5]⟩]
 
 theorem dsyms_ok : Utmost.Cell.dsymsOK syms dsyms = true := by decide +kernel
-
-/-- The machines decided by a theorem of their own in place of a certificate,
-    each code with its decider. -/
-def proved : List (Nat × (Fin 2 → Utmost.Tape 2 → Bool)) := []
-
-/-- Each of those deciders is right for its machine. -/
-theorem proved_ok : Utmost.Cell.Proved proved :=
-  .nil
 
 end Decidability.M2N2.Table

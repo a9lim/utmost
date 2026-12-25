@@ -34,7 +34,12 @@ UTM encoders (`StandardUTMWitness` / `UniformUTMWitness`) must be computable
   `machineDecidedBy_of_rank`: a checked closed set and a checked rank decide
   the machine, by `Rank.decide`, which simulates until the machine halts or
   enters the set. `Level.ofPacked` is the literal form `utmost rank … --lean`
-  emits.
+  emits. For a certificate too heavy for one kernel computation both checks
+  come in pieces: `Mitm.rightOn`/`leftOn` and `Rank.rightOn`/`leftOn` are the
+  checks on a range of pairs of a left state and a right state,
+  `Mitm.check_of_pieces` and `Rank.check_of_pieces` put the pieces of a
+  partition together, and `Mitm.ofPacked` and `Level.ofPackedRows` are
+  literal forms whose reads leave little behind in the kernel's memory.
 - `Utmost/Exempt.lean` — A third part for the same certificate, for machines
   with no rank outside any closed set: a set of classes the rank is excused
   from, with a proof supplied per machine that each of its configurations
@@ -52,7 +57,10 @@ UTM encoders (`StandardUTMWitness` / `UniformUTMWitness`) must be computable
   `Cell.anyFamily` joins a list of them), or its certificate checks, or a
   decider with a theorem of its own is filed under its code (`Cell.Proved`).
   `Cell.decide` is the decider of the class and `Cell.decidedBy_of_covered`
-  its correctness, from kernel checks of the rows in chunks. A chunk is
+  its correctness, from kernel checks of the rows in chunks. A chunk names
+  the codes of its machines that pass by a theorem and not the theorems, and
+  `Cell.filedB` ties those codes to the list of deciders once for the table,
+  so that a new theorem leaves every other chunk's check as it was. A chunk is
   checked by one walk of the tree of tables, digit by digit (`Cell.sweep`),
   which leaves a subtree as soon as its first digits show that a symmetry
   lowers every machine in it (`Cell.prunable`). This is what every decidable
@@ -161,6 +169,62 @@ UTM encoders (`StandardUTMWitness` / `UniformUTMWitness`) must be computable
   (`Absorb.Soaks M` and the same of the mirror image, test `soaksB`). A
   halting run on a tape of `h` cells takes fewer than `m · h · n ^ h + m`
   steps (`Absorb.time_lt`), and the decider runs the machine that long.
+- `Utmost/OneSided.lean` — `OneSided.family : Family m n`: the machines no
+  cycle of whose state graph moves the head left on balance, and their mirror
+  images (case B1 of `decidability/targets/4x2-structure.md`). The hypothesis
+  is a potential on the states (`OneSided.Drift M h`); with one bounded by
+  `B` the head is never more than `B` cells left of a cell it was on
+  (`never_far`), so every boundary is crossed leftward at most
+  `m · (2B + 1) · n ^ (2B + 1)` times before a halt (`lcross_le`), and
+  `Crossing.machineDecidedBy` gives the decider. The test `noLeftB` computes a
+  candidate potential by relaxation and checks it; only the check is proved
+  to mean anything. `lcross_confined` counts the crossings of a boundary in a
+  stretch of a run during which the head stays on `w` cells.
+- `Utmost/Sustained.lean` — `Sustained.family d : Family m n`, for any depth
+  `d`: the machines no cycle of which, among those a run can follow over
+  cells it has already visited, moves the head left on balance, and their
+  mirror images (case B5 of `decidability/targets/4x2-structure.md`, which
+  counts depth 3). A window is the last `d` instructions of a run
+  (`windows`, `allowed`, `known`), the hypothesis a potential on windows
+  (`Sustained.Pot`). Over a stretch in which the leftmost visited cell does
+  not change, the head ends at most `B + d` cells left of where it began
+  (`sustain_of_pot`), and from that every boundary is crossed leftward at
+  most `2 · m · w · n ^ w` times, `w = 2 (B + d) + 1` (`lcross_le`). The test
+  `sustainB M d` relaxes a candidate potential and checks it; only the check
+  is proved to mean anything.
+- `Utmost/Fenced.lean` — `Fenced.family : Family m n`: the machines whose
+  visits to the blank tape beyond the cells they were given do not come back
+  or leave that tape blank, on both sides (cases `BlankKept` and `Fenced`, B2
+  of `decidability/targets/4x2-structure.md`; `Utmost/Absorb.lean` is the
+  case in which no visit comes back). The test `fenceB` follows every state a
+  move outward leads to over blank cells (`walk`), and takes a walk that has
+  not ended only with a certificate that it never will (`cert`,
+  `never_of_cert`). At every time the head is on the given cells the rest of
+  the tape is blank (`Good`, `progress`), there are at most `m · h · n ^ h`
+  such times in a halting run, and a visit lasts at most `m (m + 3) + 1`
+  steps, which bounds the run (`Fenced.time_lt`); the decider runs the
+  machine that long.
+- `Utmost/Pushdown.lean` — `Pushdown.family : Family m n`: the machines every
+  left move of which writes a blank, and their mirror images (case B4 of
+  `decidability/targets/4x2-structure.md`). The tape left of the head is a
+  stack. `ex` follows the machine from a cell until the head moves left of
+  it, with the right side given as a number of blank cells and how much of
+  the input is still beyond them; `ex_sound`, `ex_complete` and `ex_fuel`
+  (fuel `m · n · (a + j + 1)²` is enough) make it a summary of the cell.
+  `down` pops the left half of the tape and `bottom` the blank cells below
+  it, at most `m · (|S0| + 1)` of them (`bottom_bound`). The decider
+  (`Pushdown.decideLeft`) follows the stack; it does not run the machine for
+  a number of steps.
+- `Utmost/OneInk.lean` — `OneInk.family : Family m n`: the machines every
+  instruction of which writes the same symbol (case B3 of
+  `decidability/targets/4x2-structure.md`). The visited cells are one block
+  of that symbol. `walk` follows the head inside it and `res_add` is the
+  traversal lemma: with at least `m - 1` cells of ink ahead, `m!` more
+  change nothing. `hop` goes from one step off the ink to the next, similar
+  exits (`ESim`: same state, symbol and input left, ink equal or at least
+  `m` and congruent modulo `m!`) have similar successors (`hop_sim`), and a
+  halting run has fewer than `m + 2 m n (|L| + 1)(|R| + 1) · m!` exits
+  (`go_bound`). The decider (`OneInk.decideInk`) follows the exits.
 - `Decidability.lean` — Root import for proved decidable cells (`Decidability/M2N3.lean`, `M4N2.lean`, …).
 - `Decidability/Samples.lean` — Four emitted non-halting certificates checked
   by `decide +kernel`. They exercise the format; no cell rests on them.
@@ -171,6 +235,10 @@ UTM encoders (`StandardUTMWitness` / `UniformUTMWitness`) must be computable
   `Utmost.Absorb` run in the kernel on one `(2, 3)` machine each, and the
   decider of the second on a start that halts and on the blank tape. No cell
   rests on it.
+- `Decidability/FamilySamples.lean` — The tests of `Utmost.OneSided`,
+  `Utmost.Sustained` (depth 3), `Utmost.Fenced`, `Utmost.Pushdown` and
+  `Utmost.OneInk` run in the kernel on one `(4, 2)` machine each, and the
+  one-ink decider on the blank tape. No cell rests on it.
 - `Decidability/M2N3Slow.lean` — The six `(2, 3)` machines whose halting time
   is exponential in the input, each with `slowN_decided : MachineDecidedBy …`
   from a closed set and a rank. Not the cell: that needs every machine.
@@ -229,7 +297,7 @@ builds the default targets `Utmost`, `Decidability` and `Universality`.
 ## The class (2, 3)
 
 `Decidability.M2N3.decidedBy` rests on a table of about 91,000 certificates:
-63 MB of Lean and several CPU-hours of kernel time
+69 MB of Lean and several CPU-hours of kernel time
 ([`../decidability/targets/2x3.md`](../decidability/targets/2x3.md) has the
 measurements). So the table is emitted and not committed, and it has a Lake
 target of its own, `M2N3`, which is not a default target. From the repository
@@ -242,7 +310,8 @@ cargo run --release -- rank 2 3 --families frontier,never-left --threads 24 \
     --proved decidability/data/2x3-proved.tsv \
     --certs-out target/2x3-certs.txt --out target/2x3-missing.tsv \
     --lean Generated.M2N3.Table --lean-root lean \
-    --chunk-certs 64 --chunk-rows 371293 --file-chunks 4 \
+    --chunk-certs 64 --chunk-rows 371293 --chunk-weight 150000 \
+    --split-weight 150000 --file-chunks 1 \
     --family-term Decidability.M2N3.family \
     --family-import Decidability.M2N3.Families
 cd lean && lake build M2N3
@@ -260,13 +329,42 @@ searching, replace `--certs-out target/2x3-certs.txt` by
 table and then `Decidability/M2N3.lean`, whose last two lines print the axioms
 of the decider and of the theorem.
 
+The kernel's memory for one `decide +kernel` grows with the weight of the
+certificates it checks (`Entry::weight` in `src/cell.rs`), so the layout
+bounds it. `--chunk-weight 150000` ends a chunk before its certificates
+weigh more than that together, and `--file-chunks 1` gives every chunk a
+module, hence a Lean process, of its own. `--split-weight 150000` takes each
+certificate heavier than that out of the chunks, 105 of them, into modules of
+its own under `lean/Generated/M2N3/Table/Split<code>/`: `Data` holds the
+machine, the closed set and the levels, `Shape`, `Closed<k>`, `Right<k>` and
+`Left<k>` hold the checks cut into pieces of at most about that weight, one
+theorem a piece and eight pieces a module, and `Split<code>.lean` puts them
+together into `decided : Utmost.MachineDecidedBy machine decider`, which the
+table files in its `proved` list like any machine with a theorem of its own.
+Measured on the two largest certificates (203 by 22 and 256 by 21 states), a
+piece takes 3 to 15 CPU-seconds and 1.1 to 2.7 GB here; the largest certificate
+checked whole was still growing past 23 GB on the build machine.
+
 While some machine has neither a certificate nor a theorem, the first command
 writes the certificates and the list `target/2x3-missing.tsv` and stops
 without a table. With `--allow-missing` it emits the table all the same: each
 chunk that holds such a machine says so in its comment and fails its check,
-and every other chunk can be built. A machine keeps its place in its chunk
-whether it has a certificate, a theorem or nothing, so supplying one later
-changes one part module and Lake rebuilds only that one.
+and every other chunk can be built.
+
+A machine keeps its place in its chunk whether it has a certificate, a
+theorem or nothing. A chunk lists the codes of its own machines that pass by
+a theorem and does not mention the theorems: those are in
+`Table/Proved.lean`, which only `Table.lean` imports, and `Table.filed`
+checks once that every code a chunk lists has its decider there. Only
+`Table.lean` quotes the command. So after one more line in
+`decidability/data/2x3-proved.tsv` the emitter writes the same text for
+every module but three, the chunk that holds the machine, `Table/Proved.lean`
+and `Table.lean`, and Lake rebuilds those. A certificate added through
+`--certs` also changes only its own chunk as long as the chunk stays within
+`--chunk-weight`; past that the chunks after it are cut differently and are
+checked again. To deliver a certificate without that risk, emit it as a
+theorem (`utmost rank <SPEC> --lean NAME` writes the module) and file it in
+the `--proved` file.
 
 What goes where when the table changes:
 

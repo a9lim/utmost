@@ -3,7 +3,10 @@
 //! ```bash
 //! cargo run --release --example docket -- <SPEC> [--list] [--cand NAME]
 //!     [--left TABLE] [--right TABLE] [--lwin K] [--rwin K] [--regrow]
-//!     [--shapes D:B,...] [--conflicts N] [--quiet]
+//!     [--minimize]
+//!     [--shapes D:B,...] [--conflicts N] [--first N] [--grow N] [--all N]
+//!     [--levels K]
+//!     [--quiet]
 //! ```
 //!
 //! The closed set is, in this order: the greatest closed set over the side
@@ -14,8 +17,16 @@
 //! cells nearest the head, and `--lprod TABLE`, `--rprod TABLE` by a given
 //! automaton, which leaves the marked set alone and gives a rank more classes
 //! to tell apart; `--regrow` re-marks the greatest closed set
-//! over the refined sides. The rank search runs over the result, and what it
-//! leaves is printed transition by transition.
+//! over the refined sides. `--minimize` rewrites the closed set, before any
+//! refinement, over the smallest side automata that carry the same marked
+//! set. The rank search runs over the result, and what it leaves is printed
+//! transition by transition.
+//!
+//! `--conflicts`, `--first`, `--grow` and `--all` are the solver's budgets
+//! (`rank::Effort`): for one machine, for a level strict on one transition,
+//! for each attempt to make it strict on one more, and for a level strict on
+//! all of them at once. `--levels K` stops the search after `K` levels, to
+//! see which transitions are still live there.
 //!
 //! `--pairs` tries every pair of the parity automata, one on each side.
 //! `--greedy` adds menu automata one at a time, keeping at each round the one
@@ -116,9 +127,23 @@ fn refine(c: &Mitm, l: &Side, r: &Side) -> Mitm {
 /// `p2`), the parity of the distance to the far end of the support (`pe`),
 /// the parity of the length of the run of one symbol next to the head (`r0`,
 /// `r1`, `r2`), parities of counts (`c1`, `c2`, `c12`), and whether a symbol
-/// occurs (`has0`, `has1`, `has2`).
+/// occurs (`has0`, `has1`, `has2`). With two symbols the list is `has1`
+/// (whether the half-tape is blank), `pe`, `p1`, `r1` and `c1`.
 fn menu_labels(n: usize) -> Vec<(String, Side)> {
     let mut out = vec![("w1".to_string(), Side::window(n, 1)), ("w2".to_string(), Side::window(n, 2))];
+    if n == 2 {
+        // With two symbols the nearest 1 is the end of the run of 0s next to
+        // the head, so `p1` is also that run's parity and there is no `r0`.
+        for (name, table) in [
+            ("has1", "0,1/1,1"),
+            ("pe", "0,1/2,2/1,1"),
+            ("p1", "0,1/2,1/1,1"),
+            ("r1", "0,1/0,0"),
+            ("c1", "0,1/1,0"),
+        ] {
+            out.push((name.to_string(), parse_side(table, n).unwrap()));
+        }
+    }
     if n == 3 {
         for (name, table) in [
             ("p0", "0,1,1/0,0,0"),
@@ -177,6 +202,7 @@ fn run() -> Result<(), String> {
     let mut split = Effort { rounds: 6, experiments: 3, max_states: MAX_DERIVED_STATES, max_span: 6, max_steps: 100_000 };
     let mut effort = rank::Effort::default();
     let (mut list, mut regrow, mut quiet, mut menu) = (false, false, false, false);
+    let mut minimize = false;
     let mut growth = 0usize;
     let mut dump: Option<String> = None;
     let mut greedy = false;
@@ -194,6 +220,7 @@ fn run() -> Result<(), String> {
         match flag {
             "--list" => list = true,
             "--regrow" => regrow = true,
+            "--minimize" => minimize = true,
             "--quiet" => quiet = true,
             "--menu" => menu = true,
             "--pairs" => (menu, pairs) = (true, true),
@@ -218,6 +245,9 @@ fn run() -> Result<(), String> {
                     "--max-steps" => split.max_steps = val.parse().map_err(|_| bad())?,
                     "--conflicts" => effort.total_conflicts = val.parse().map_err(|_| bad())?,
                     "--first" => effort.first_conflicts = val.parse().map_err(|_| bad())?,
+                    "--grow" => effort.grow_conflicts = val.parse().map_err(|_| bad())?,
+                    "--levels" => effort.max_levels = val.parse().map_err(|_| bad())?,
+                    "--all" => effort.all_conflicts = val.parse().map_err(|_| bad())?,
                     "--shapes" => {
                         effort.shapes = val
                             .split(',')
@@ -304,6 +334,9 @@ fn run() -> Result<(), String> {
             }
         }
     };
+    if minimize {
+        cert = utmost::search::minimize(&cert);
+    }
     if lwin > 0 || rwin > 0 {
         cert = refine(&cert, &Side::window(n, lwin), &Side::window(n, rwin));
     }

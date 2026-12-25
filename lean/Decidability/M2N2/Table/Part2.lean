@@ -3,7 +3,7 @@ import Decidability.M2N2.Table.Syms
 /-!
 # Certificate table of the class (2, 2), chunks 4 to 5
 
-Emitted by `utmost rank 2 2 --lean Decidability.M2N2.Table --lean-root lean --file-chunks 2`. Do not edit by hand.
+Emitted with `Decidability.M2N2.Table`, which gives the command. Do not edit by hand.
 -/
 
 namespace Decidability.M2N2.Table
@@ -75,10 +75,10 @@ def chunk4 : Utmost.Cell.Chunk := ⟨538, [
   (535, ⟨Utmost.Mitm.ofTables 2 2 1 1 [0, 0] [0, 0] 0x0, [.ofPacked 2 2 1 1 1 1 0x1 0x1 0x3 0x3 0xe, .ofPacked 2 2 1 1 2 1 0x1 0x3 0x75 0x95 0xfd70, .ofPacked 2 2 1 1 1 1 0x1 0x1 0x3 0x3 0x2, .ofPacked 2 2 1 1 2 1 0x1 0x1 0x91 0xd9 0x2000]⟩), -- ---1LB_1LA0RB
   (536, ⟨Utmost.Mitm.ofTables 2 2 1 1 [0, 0] [0, 0] 0x0, [.ofPacked 2 2 1 1 1 1 0x1 0x1 0x3 0x3 0xe, .ofPacked 2 2 1 1 2 1 0x3 0x1 0xf3 0x19 0x4140, .ofPacked 2 2 1 1 1 1 0x1 0x1 0x3 0x3 0x2]⟩), -- ---1LB_1LA1LA
   (537, ⟨Utmost.Mitm.ofTables 2 2 1 1 [0, 0] [0, 0] 0x0, [.ofPacked 2 2 1 1 1 1 0x1 0x1 0x3 0x3 0xe, .ofPacked 2 2 1 1 2 1 0x3 0x1 0xf3 0x19 0x4140, .ofPacked 2 2 1 1 1 1 0x1 0x1 0x3 0x3 0xa]⟩) -- ---1LB_1LA1LB
-]⟩
+], []⟩
 
 theorem chunk4_check :
-    Utmost.Cell.Chunk.check dsyms (Utmost.Cell.noFamily 2 2) proved 467 chunk4 = true := by
+    Utmost.Cell.Chunk.check dsyms (Utmost.Cell.noFamily 2 2) 467 chunk4 = true := by
   decide +kernel
 
 set_option maxRecDepth 100000 in
@@ -148,10 +148,10 @@ def chunk5 : Utmost.Cell.Chunk := ⟨773, [
   (770, ⟨Utmost.Mitm.ofTables 2 2 2 3 [0, 1, 1, 1] [0, 1, 2, 1, 2, 1] 0x40fc7, [.ofPacked 2 2 2 3 1 3 0x1 0x1 0x249 0x9249 0x6dd800051000000000, .ofPacked 2 2 2 3 2 1 0x1 0x1 0x9b99 0x9d9991 0x300000505000000000000]⟩), -- 0LA---_0RB1LA
   (771, ⟨Utmost.Mitm.ofTables 2 2 2 1 [0, 1, 1, 1] [0, 0] 0xcd, [.ofPacked 2 2 2 1 1 1 0x1 0x1 0xf 0x3 0x10, .ofPacked 2 2 2 1 2 1 0x1 0x1 0x9799 0x91 0x50000]⟩), -- 0LA---_0RB1LB
   (772, ⟨Utmost.Mitm.ofTables 2 2 3 2 [0, 1, 2, 1, 2, 1] [0, 1, 1, 1] 0x101013, [.ofPacked 2 2 3 2 1 3 0x1 0x1 0x9249 0x249 0x4980124a0009498000, .ofPacked 2 2 3 2 2 1 0x1 0x1 0x9b9991 0x9d91 0x3000550000000000200000]⟩) -- 0LA---_0RB1RA
-]⟩
+], []⟩
 
 theorem chunk5_check :
-    Utmost.Cell.Chunk.check dsyms (Utmost.Cell.noFamily 2 2) proved 538 chunk5 = true := by
+    Utmost.Cell.Chunk.check dsyms (Utmost.Cell.noFamily 2 2) 538 chunk5 = true := by
   decide +kernel
 
 end Decidability.M2N2.Table

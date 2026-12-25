@@ -558,8 +558,235 @@ on a 0. Each family above is a regular set, so a closed set should exist
 (conjecture), but
 the greatest closed sets over the patched sides refined by windows, and over
 a side that tracks the parity of every run (`--left`/`--right` with the
-seven-state run-parity automaton), do not contain them (run). These two need
-the non-halting set worked out by hand before any rank.
+seven-state run-parity automaton), do not contain them (run).
+
+**Both worked out by hand, and both now have a certificate** (added later on
+2026-12-25; `../data/2x3-certs-noset.txt`). The counts at the head of this
+file and the list of open machines there predate this.
+
+Scripts: `../docket2x3/noset/`.
+
+#### `---1LA1RB_2RB2LB1RA`
+
+```
+A: 0 halt   1 -> 1LA   2 -> 1RB
+B: 0 -> 2RB   1 -> 2LB   2 -> 1RA
+```
+
+**How it moves (hand).** The head moves right only over 0s and 2s and left
+only over 1s. Moving right, B turns a 0 into 2 and stays B; on a 2 either
+state writes 1 and becomes the other. Moving left, A leaves 1s alone and B
+turns them into 2s. It turns from right to left on a 1, keeping its state,
+and from left to right on a 2 (the state changes) or, for B, on a 0 (which
+becomes 2); A on a 0 halts. So a cell that is not 0 never becomes 0 again.
+
+**No run stays in a bounded part of the tape (hand).** A bounded run that
+does not halt is periodic, and the leftmost cell it visits is one where it
+turns from left to right. That cell holds 2 at the turn and 1 after it, and
+only B moving left through it could write 2 again, which would take the head
+further left.
+
+So a run that never halts leaves every bounded region, and there are two
+ways to do that:
+
+1. **To the right.** The head reaches a blank with only blanks to its right.
+   In state A that halts; in state B the machine writes 2s for ever. The set
+   `B:[0]` with a blank right half-tape, any left half-tape, is closed.
+2. **To the left.** A halts on a blank, so the left end of the support is
+   pushed only by B, which walks left over 1s to the blank next to them,
+   writes 2 and turns. Write `(a, W)` for the configuration `B:[0] 2^a W`
+   with a blank left half-tape, `a ≥ 1`. The sweep back right turns `2 2^a`
+   into `2 1^a` and arrives at `W` in state A if `a` is odd, B if `a` is
+   even. From there (hand, each a few steps; run: `noset/m1.py rows`, 2,700
+   random tapes, no mismatch):
+
+   | from | to |
+   |---|---|
+   | `(a, 0…)`, `a` odd | halts |
+   | `(a, 1 W′)`, `a` odd | `(2, 1^a W′)` |
+   | `(a, 11 W″)`, `a` even | `(a + 3, W″)` |
+
+   and in the other cases (`a` odd before a 2; `a` even before `0`, `2`,
+   `10`, `12`) the head goes on into `W`. The first two rows give a cycle
+   that needs nothing of `W′`:
+
+   ```
+   (2, 1^k W′) → (5, 1^(k−2) W′) → (2, 1^(k+2) W′)      k ≥ 3
+   (a, 1 W′) → (2, 1^a W′)                               a odd, a ≥ 3
+   ```
+
+   30 steps for the first line, the support growing by two cells on the
+   left. The head never goes more than six cells from the left end, so the
+   right half-tape beyond the first few cells is arbitrary. This is the
+   cycler of `B:[0]111101`, and the `0 1` at its right end plays no part.
+
+**That is all of it, as far as checked (run).** `noset/m1.py` runs every
+start configuration of a span until it halts, reaches family 1, or reaches
+`(a, 1…)` with `a` odd and at least 3 or `(2, 111…)`. Up to span 9 nothing
+is left over: 224,567 starts of span 9 halt, 67,053 end in family 1 and
+23,308 in family 2.
+
+**The closed set.** The cycle of family 2 passes through 30 shapes in its 30
+steps, each a word of at most six cells between the blanks and the head and a
+beginning of the right half-tape:
+
+```
+left  (blanks beyond):  nothing, 1, 11, 111, 1111, 2, 21, 211, 2111, 21111, 211111
+right (anything after):  2^i 1^j with i ≤ 5, or a blank half-tape for family 1
+```
+
+So the left automaton holds those eleven words and one state for every other
+half-tape (12 states), and the right one says whether the half-tape is blank
+and otherwise how it begins: the length of the run of 2s at the head up to
+5, and of the run of 1s after it as far as the cycle looks (19 states).
+`noset/m1_sides.py` prints both. The marked set is the greatest closed set
+over them, 244 of 1,368 classes.
+
+Why the search missed it: its side automata are grown to hold one
+configuration or learned from short experiments, and this set needs the left
+word exactly and six cells of the right at once, 12 by 19 states where the
+patched sets had found a few. A parity is not enough either: over the left
+automaton that keeps only the parity of the run of 1s (`2 (11)*`, `2 1 (11)*`
+and so on) 12,450 starts of span 9 are left unresolved, because the cycle
+needs `a ≥ 3` and `k ≥ 3` and not only `a` odd (run).
+
+**Certificate (kernel).** Over those sides the default rank search finds six
+levels, three free and three of dimension 2 with entries 0 and 1, over 3,015
+transitions, in 0.2 s. Every start up to span 9 halts or enters the set (run:
+`--growth 9`, unresolved 0; slowest halt 128 steps, longest run into the set
+111). Weight (1,368 − 244) × 3 × (1 + 3 + 12) = 53,952. The line is in
+`../data/2x3-certs-noset.txt`; `utmost rank 2 3 --from` a list holding the
+machine `--certs` that file `--no-search` reports it read and checked. As a
+Lean module of its own (`docket --lean`) it passes `decide +kernel` in 7 s,
+and `#print axioms` on its `_decided` theorem shows `propext` and
+`Quot.sound`.
+
+```
+L=$(python3 decidability/docket2x3/noset/m1_sides.py | sed -n 1p)
+R=$(python3 decidability/docket2x3/noset/m1_sides.py | sed -n 2p)
+cargo run --release --example docket -- ---1LA1RB_2RB2LB1RA --left "$L" --right "$R" --quiet
+```
+
+#### `1LB0RB---_2LA1LB1RA`
+
+```
+A: 0 -> 1LB   1 -> 0RB   2 halt
+B: 0 -> 2LA   1 -> 1LB   2 -> 1RA
+```
+
+**How it moves (hand).** No transition moves right off a 0, so the head
+turns back at once on a blank to its right, and the support grows there by
+at most a cell a visit. Moving left over 0s the two states alternate, A
+writing 1 and B writing 2; B also walks left over 1s. In macro steps, with
+`x` the cell to the left:
+
+```
+x A:[0]    →  B:[x] 1          x B:[0]  →  A:[x] 2
+x A:[1] 0  →  B:[x] 1 2        x B:[1]  →  B:[x] 1
+x A:[1] 1  →  A:[x] 2 1        B:[2] y  →  1 A:[y]
+A:[1] 2 y  →  0 1 A:[y]        A:[2]       halts
+```
+
+So moving right, A passes pairs `1 2` and leaves `0 1`, and B passes one 2
+and leaves 1.
+
+Two ways of not halting:
+
+1. **To the left.** On a 0 with a blank left half-tape, in either state, the
+   machine writes `… 2 1 2 1` leftward for ever. That set is closed, with any
+   right half-tape.
+2. **A cycler that travels right.** With blanks to the right and any `L`,
+
+   ```
+   L 1 0 1 0 0 1 0 1 A:[0]   →   L 0 0 1 0 1 0 0 1 0 1 A:[0]      38 steps
+   ```
+
+   and over those steps the head does not go left of the first of the eight
+   cells, so `L` is never read and this is one family for every `L`. By the
+   macro steps (hand; `noset/m2_sides.py orbit` prints the 38 shapes and
+   checks the period):
+
+   ```
+   1 0 1 0 0 1 0 1 A:[0]
+   1 0 1 0 0 A:[1] 2 1 1            the 0 is filled, B walks back and turns
+   1 0 1 0 0 0 1 A:[1] 1            one 12 passed
+   1 0 1 0 0 0 A:[1] 2 1
+   1 0 1 0 0 0 0 1 A:[1]            at the blank
+   1 0 1 0 0 0 0 B:[1] 1 2
+   A:[1] 2 1 1 2 1 2 1 1 2          the walk left, over the four 0s
+   0 1 A:[1] 1 2 1 2 1 1 2
+   0 A:[1] 2 1 2 1 2 1 1 2
+   0 0 1 0 1 0 1 A:[1] 1 2          three 12s passed
+   0 0 1 0 1 0 A:[1] 2 1 2
+   0 0 1 0 1 0 0 1 0 1 A:[0]        two more
+   ```
+
+   It is the cycler of `A:201222[1]`, whose `2 0 1` is such an `L`.
+
+**That is all of it, as far as checked (run).** `noset/m2.py` runs every
+start of a span until it halts, reaches family 1, or reaches the first shape
+of family 2. Up to span 10 nothing is left over: of the starts of span 10,
+654,765 halt, 244,858 end in family 1 and 150,137 in family 2.
+
+**The closed set.** This is the mirror image of the first machine. Each of
+the 38 shapes is a suffix of the left half-tape (the cells from the first of
+the eight to the head, at most nine) and the whole right half-tape (at most
+nine cells before blanks). The left automaton holds the longest of those 16
+suffixes the half-tape ends with, with one state for a blank half-tape and
+one for no suffix at all (18 states); the right automaton holds the 16 right
+half-tapes exactly, with one state for every other (17 states, 16 after
+merging the two that no context tells apart). The marked set is the greatest
+closed set over them, 228 of 1,728 classes.
+
+Why the search missed it: the same reason, in the mirror. The set needs up
+to nine cells exactly on one side together with a window of up to nine on
+the other; the side derived from either hand-written one alone has 60 and 219
+states.
+
+**Certificate (kernel).** Over the merged sides (18 by 16) the default rank
+search finds 15 levels over 3,818 transitions in 3 s: eight free, six of
+dimension 2 with entries 0 and 1, and one of dimension 3 with entries up to
+2. Every start up to span 10 halts or enters the set (run: `--growth 10`,
+unresolved 0; slowest halt 93 steps, longest run into the set 113). Weight
+(1,728 − 228) × 3 × (1 + 8 + 24 + 9) = 189,000, above the 150,000 aimed at.
+The line is in `../data/2x3-certs-noset.txt`, read and checked by `utmost
+rank 2 3 --from … --certs … --no-search`; as a Lean module of its own it
+passes `decide +kernel` in 9 s with a peak of 2.4 GB (the first machine's,
+at weight 53,952: 6 s, 1.9 GB), and `#print axioms` on its `_decided`
+theorem shows `propext` and `Quot.sound`.
+
+```
+L=$(python3 decidability/docket2x3/noset/m2_sides.py | sed -n 1p)
+R=$(python3 decidability/docket2x3/noset/m2_sides.py | sed -n 2p)
+cargo run --release --example docket -- 1LB0RB---_2LA1LB1RA --left "$L" --right "$R" --minimize --quiet
+```
+
+What was tried to make it smaller, none of it better (run): the unmerged
+sides (18 by 17, 20 levels, weight 266,616); a window of one to three cells
+or a parity from the menu on either side of the merged sides (17 to 29
+levels over more classes); larger solver budgets for each level (`--grow`,
+`--all`, `--first`: the same levels, and within 1.5 million conflicts no
+level of dimension 2 with entries up to 2 where the one of dimension 3
+stands); larger shapes first
+(more levels of dimension 3). The level of dimension 3 serves 31 transitions
+between classes whose left state is a short suffix (`1`, `10`, `101`, `1010`
+or none) and whose right half-tape is one of the cycle's: runs that follow
+the cycle with the wrong cells where the eight should begin. Finer left
+states did not shorten the rank, so the levels seem to belong to those
+near-cyclers and not to the coarseness of the automaton; they were not
+analysed by hand.
+
+#### Both machines: what the search lacked
+
+Neither set is deep. Each is a blank-side escape together with one cycler
+whose orbit is 30 or 38 shapes, and the rank outside it is ordinary. What
+the search has no candidate for is a set that pins one half-tape *exactly*
+(up to six and nine cells before blanks) while reading a window of the other
+(six and nine cells). A candidate of this kind is cheap to build from a
+cycler once it is seen: run one period, and for each step take the cells the
+rest of the period still visits on the side the cycler leaves behind, and
+the whole half-tape on the side it grows into. `noset/m2_sides.py` does
+this for one cycler and could be made a source of candidates in `decide`.
 
 ## A route for the open ones
 

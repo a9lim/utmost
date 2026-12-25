@@ -103,7 +103,11 @@ records its designs and the exact point where each breaks:
   same state.
 - [`4x5.md`](4x5.md) — `(4, 5)` and `(5, 4)`: eleven designs, and a
   16-instruction `(4, 5)` skeleton that does everything except print a
-  terminator.
+  terminator. A second pass (sections A to H) asks what the cheap tables
+  compute instead: the skeleton's own system is decidable, the class where
+  every marker is a separator is too weak (a wall that nothing passes), and
+  two questions stay open (units that are markers, with real constants; the
+  single-multiplier map for coprime `u > h ≥ 2`).
 - [`design.md`](design.md) — the question across cells: restricting the class
   of systems to the image of our own translation frees no entry in any
   frontier table; a new intermediate system (nested-production queue

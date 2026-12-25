@@ -3,7 +3,7 @@ import Decidability.M2N2.Table.Syms
 /-!
 # Certificate table of the class (2, 2), chunks 8 to 9
 
-Emitted by `utmost rank 2 2 --lean Decidability.M2N2.Table --lean-root lean --file-chunks 2`. Do not edit by hand.
+Emitted with `Decidability.M2N2.Table`, which gives the command. Do not edit by hand.
 -/
 
 namespace Decidability.M2N2.Table
@@ -54,18 +54,18 @@ def chunk8 : Utmost.Cell.Chunk := ⟨2552, [
   (2160, ⟨Utmost.Mitm.ofTables 2 2 2 1 [0, 1, 1, 1] [0, 0] 0x5, [.ofPacked 2 2 2 1 1 2 0x1 0x1 0x55 0x5 0x1a08, .ofPacked 2 2 2 1 2 1 0x1 0x1 0x9799 0x19 0x5000000]⟩), -- 0LB1RB_1LB---
   (2169, ⟨Utmost.Mitm.ofTables 2 2 1 1 [0, 0] [0, 0] 0x0, [.ofPacked 2 2 1 1 1 1 0x1 0x1 0x3 0x3 0x7, .ofPacked 2 2 1 1 2 1 0x3 0x1 0x13 0x53 0x31c, .ofPacked 2 2 1 1 1 1 0x1 0x1 0x3 0x3 0x3]⟩), -- 0LB1RB_1RA---
   (2178, ⟨Utmost.Mitm.ofTables 2 2 1 3 [0, 0] [0, 1, 2, 2, 2, 2] 0x48, [.ofPacked 2 2 1 3 1 2 0x1 0x1 0x5 0x555 0x24d3d, .ofPacked 2 2 1 3 2 1 0x1 0x1 0x19 0x9d9999 0x200000000]⟩) -- 0LB1RB_1RB---
-]⟩
+], []⟩
 
 theorem chunk8_check :
-    Utmost.Cell.Chunk.check dsyms (Utmost.Cell.noFamily 2 2) proved 1528 chunk8 = true := by
+    Utmost.Cell.Chunk.check dsyms (Utmost.Cell.noFamily 2 2) 1528 chunk8 = true := by
   decide +kernel
 
 set_option maxRecDepth 100000 in
 /-- Codes 2552 to 3575, 0 certificates of weight 0. -/
-def chunk9 : Utmost.Cell.Chunk := ⟨3576, []⟩
+def chunk9 : Utmost.Cell.Chunk := ⟨3576, [], []⟩
 
 theorem chunk9_check :
-    Utmost.Cell.Chunk.check dsyms (Utmost.Cell.noFamily 2 2) proved 2552 chunk9 = true := by
+    Utmost.Cell.Chunk.check dsyms (Utmost.Cell.noFamily 2 2) 2552 chunk9 = true := by
   decide +kernel
 
 end Decidability.M2N2.Table

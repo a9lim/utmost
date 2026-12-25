@@ -28,27 +28,49 @@ takes, and nothing about whether the case's argument is right.
 | A | **State graph not strongly connected** | 45,967,301 | 82.1% | reduction **[L]** |
 | A1 | every component has at most two states, or the only larger one is never left and has no halting transition | 33,503,949 | 59.9% | **[L]**, outright |
 | A2 | a three-state component has to be decided | 12,463,352 | 22.3% | **[L]** given the three-state component |
-| | … that component is in a family of section 3 | 11,158,522 | 19.9% | **[H]** |
+| | … that component is in a family of section 3 | 11,158,522 | 19.9% | family **[L]**; not yet joined to the reduction |
 | | … it has a single instruction in one direction | 110,997 | 0.2% | **[Lit]** |
-| | … it is in the three-state core | 1,193,833 | 2.1% | **[Lit]** (`(3, 2)`) |
+| | … it has bounded margins (section 10) | 922,611 | 1.6% | **[H]** |
+| | … its margins are typed (section 11) | 184,464 | 0.3% | **[H]** |
+| | … it passes requests down one margin in boundedly many ways (section 16) | 59,133 | 0.1% | **[H]** |
+| | … it is in the three-state core | 27,625 | 0.05% | **[Lit]** (`(3, 2)`) |
 | B | **Strongly connected** | 9,991,252 | 17.9% | |
-| B1 | `OneSided`: no cycle of states moves the head left on balance, or none right | 3,973,972 | 7.1% | **[H]** |
-| B2 | `Fenced` (with `BlankKept`): the written part of the tape cannot grow | 1,034,001 | 1.8% | **[H]** |
-| B3 | `OneInk`: every instruction writes the same non-blank symbol | 49,728 | 0.1% | **[H]** |
-| B4 | `Pushdown`: every instruction moving one way writes a blank | 810,760 | 1.4% | **[H]** |
-| B5 | `Sustained`: cells the machine has visited cannot carry the head left for ever, or not right | 1,569,289 | 2.8% | **[H]** |
+| B1 | `OneSided`: no cycle of states moves the head left on balance, or none right | 3,973,972 | 7.1% | **[L]** |
+| B2 | `Fenced` (with `BlankKept`): the written part of the tape cannot grow | 1,034,001 | 1.8% | **[L]** |
+| B3 | `OneInk`: every instruction writes the same non-blank symbol | 49,728 | 0.1% | **[L]** |
+| B4 | `Pushdown`: every instruction moving one way writes a blank | 810,760 | 1.4% | **[L]** |
+| B5 | `Sustained`: cells the machine has visited cannot carry the head left for ever, or not right | 1,569,289 | 2.8% | **[L]** |
 | B6 | `OneTurn`: a single instruction in one direction | 35,107 | 0.1% | **[Lit]** |
-| B7 | **Core** | 2,518,395 | 4.5% | open |
+| B7 | `Margin`: the cells beyond the input, on either side, only ever hold one of finitely many words (section 10) | 1,999,873 | 3.6% | **[H]** |
+| B8 | `Typed`: on each side those cells hold finitely many words, or words of finitely many types that fix how the margin answers the head (section 11) | 282,476 | 0.5% | **[H]** |
+| B9 | `Carry`: one side as in B7 or B8; on the other, requests are passed down the margin in a bounded number of ways (section 16) | 121,885 | 0.2% | **[H]** |
+| B10 | **Core** | 114,161 | 0.2% | open |
 
 Read downward, each case holds what the cases above it did not take. So:
 
-- settled with nothing taken from the literature: 52,100,221 orbits (93.1%);
+- settled with nothing taken from the literature: 55,670,663 orbits (99.5%);
 - settled if `(3, 2)` and the single-instruction theorem are granted:
-  53,440,158 (95.5%);
-- open: **2,518,395 strongly connected four-state machines (4.5%)**.
+  55,844,392 (99.8%);
+- open: **114,161 strongly connected four-state machines (0.2%)**.
 
-None of this moves the cell. A1 is the only part in the kernel; the families
-of section 3 are hand proofs, and the core is open.
+Until section 10 (2026-12-25) the core was the 2,518,395 machines that B1 to
+B6 leave; sections 4 to 8 were written about that core and keep its numbers.
+Sections 10 onward are about what `Margin`, `Typed` and `Carry` leave.
+
+None of this moves the cell. A1 is in the kernel, and so are the five
+families of section 3 (B1 to B5), each as a `Utmost.Family` for any number of
+states and symbols (2026-12-25; section 3 says where each Lean statement
+differs from the hand argument). The count of machines a family takes is
+still the tool's: the kernel has each theorem, not a table of the class. The
+Lean tests accept the same machines as the tool's on every orbit of `(3, 2)`
+and on 130,000 random tables of four classes (section 9). Not yet done:
+joining the families to the reduction of section 1, so that A2 and B1 to B5
+become one theorem about `(4, 2)`. The families of sections 10, 11 and 16
+(B7, B8 and B9) are hand proofs. B7 and B8 differ from B1 to B6 in kind: the
+property is not read off the table at a glance. The tool builds a finite
+table for the machine and checks it, and the hand argument is that a table
+which passes the check decides the machine. B9 is again a property read off
+the table. The core is open.
 
 A machine of the core can be settled in one of three ways, and this note is
 about the first: a structural family theorem (sections 1 and 3); a searched
@@ -153,10 +175,13 @@ family first.
 All are stated for the machine with its exits turned into halts, so they
 apply to a component as well as to a whole machine. 3.1 to 3.5 work for any
 number of states and symbols. "Beyond the input" means past every cell
-that was non-blank or under the head at the start. Each proof ends in a bound
-on how long to simulate; none is in Lean.
+that was non-blank or under the head at the start. Each is now a theorem in
+Lean (`lean/Utmost/OneSided.lean`, `Fenced.lean`, `OneInk.lean`,
+`Pushdown.lean`, `Sustained.lean`), packaged as a `Utmost.Family`; the
+paragraph *In Lean* under each says what the kernel has and where the hand
+argument had to be repaired. The hand arguments are kept as written.
 
-### 3.1 `OneSided` **[H]**
+### 3.1 `OneSided` **[L]**
 
 *Statement.* Give each moving instruction, as an edge of the state graph,
 weight `+1` if it moves right and `−1` if left. If no cycle has negative
@@ -175,9 +200,21 @@ direction, and every machine with one such instruction that is not a
 self-loop. The case where the head stays within one cell of the furthest cell
 reached (never two left moves in a row) is case C1 of
 [`2x3-structure.md`](2x3-structure.md) and is in the kernel
-(`Utmost/Frontier.lean`); the general bound `m − 1` is not.
+(`Utmost/Frontier.lean`).
 
-### 3.2 `Fenced`, with `BlankKept` **[H]**
+*In Lean.* `OneSided.machineDecidedBy`, test `noLeftB M || noLeftB M.reflect`.
+The hypothesis is a potential on the states (`Drift M h`: `h` rises by at
+most one along a right move and falls by at least one along a left move),
+which exists exactly when no cycle moves left on balance. The proof does not
+go by records and windows: with a potential bounded by `B` the head is never
+more than `B` cells left of a cell it was on, so between the first and the
+last crossing of a boundary to the left it stays on `2B + 1` cells, a halting
+run repeats no configuration, and the crossing lemma
+(`Crossing.machineDecidedBy`) does the rest. No gap in the hand argument. The
+decider runs the machine for a number of steps computed from the crossing
+bound, which is far too large to run.
+
+### 3.2 `Fenced`, with `BlankKept` **[L]**
 
 *Statement.* Say the machine is *fenced on the right* if, for every state `q`
 that some right-moving instruction leads to, the following walk never leaves
@@ -201,7 +238,21 @@ run is a walk on finitely many configurations (state, position, contents of
 the input's cells). Case C5 of `2x3-structure.md` is the case where no visit
 returns.
 
-### 3.3 `OneInk` **[H]**
+*In Lean.* `Fenced.machineDecidedBy`, test `fenceB M && fenceB M.reflect`;
+one family for both rows of the tool, since `BlankKept` always passes the
+fence test. No error in the hand argument. Two steps are made explicit. That
+a visit which has not ended in `m(m + 3)` steps never comes back is not
+proved; the test asks for a certificate instead (two of the walk's first
+`m + 1` configurations in the same state, the later one no nearer), and that
+this certificate is always there is argued in the module and checked against
+the tool, not proved. And "a walk on finitely many configurations" needs the
+tape outside the input to be blank at every time the head is inside it, which
+holds because a visit that wrote a non-blank never returns (`Good`,
+`progress`). The decider runs the machine for
+`(m(m + 3) + 2) · m · h · n^h + m(m + 3) + 1 + m` steps on a tape given on
+`h` cells.
+
+### 3.3 `OneInk` **[L]**
 
 *Statement.* If every instruction writes the same non-blank symbol `a`, the
 machine is decided.
@@ -215,7 +266,19 @@ blank, and the block grows by one cell. So the pair (state and side on
 leaving, length modulo `K`) for a suitable `K` determines the next pair, and
 the sequence of pairs is eventually periodic.
 
-### 3.4 `Pushdown` **[H]**
+*In Lean.* `OneInk.machineDecidedBy`, with the tool's test. **The hand
+statement is false as written and true with two additions.** The pair (state
+and side on leaving, length modulo `K`) determines the next pair only once
+the block is at least `m` cells long: a walk can cross a short block and yet
+halt or turn back inside a longer one of the same length modulo `K`. And
+until the input is used up, the symbol under the head and what is left of the
+input on each side are part of the state. With both, and `K = m!`, exits that
+agree in this sense have successors that agree (`hop_sim`), and a halting run
+steps off the block fewer than `m + 2mn(|L| + 1)(|R| + 1) · m!` times
+(`go_bound`). The traversal lemma is `res_add`. The decider follows the
+exits. The theorem does not need the symbol to be non-blank.
+
+### 3.4 `Pushdown` **[L]**
 
 *Statement.* If every left-moving instruction writes a blank (or every
 right-moving one), the machine is decided.
@@ -232,7 +295,20 @@ popping is a function on finitely many controls. The cells of the input to
 the right are read once each and split the run into finitely many such
 phases.
 
-### 3.5 `Sustained` **[H]**
+*In Lean.* `Pushdown.machineDecidedBy`, test `popsB M || popsB M.reflect`.
+**A gap in the hand argument, closed.** With cells of the input still to the
+right, "halts, goes on for ever, or pops" does not say whether the run on
+blanks ever climbs as far as the next input cell, where it stops being a run
+on blanks. The summary in Lean (`ex`) carries the headroom: the number `a` of
+blank cells right of the head and the number `j` of input cells beyond them.
+Fuel `m · n · (a + j + 1)²` is enough for it (`ex_fuel`). Two consequences:
+below the input the run can pop `m · (|S0| + 1)` blank cells before it must
+repeat, not `m`; and the repeat argument needs that a pop which returns all
+its input never read any (`ex_shift`). The family is not narrowed. The
+decider follows the stack and does not run the machine for a number of
+steps.
+
+### 3.5 `Sustained` **[L]**
 
 *Statement.* Fix a depth `d` (3 in the counts). A *window* is a sequence of
 `d` instructions that could be consecutive in a run whose left moves all land
@@ -263,6 +339,20 @@ Either way a bounded simulation decides. Depth 1 already uses which symbols
 each direction writes; `OneSided` is the same statement without the
 restriction to visited cells. At depth 5 the case takes about 61,000 more
 four-state machines (measured before `Fenced` was added to the tool).
+
+*In Lean.* `Sustained.machineDecidedBy d`, for every depth `d`, test
+`sustainB M d || sustainB M.reflect d`; depth 3 is the row of the tree. The
+hypothesis is a potential on the windows (`Pot`), which exists exactly when
+the graph has no cycle moving left on balance. No error in the hand
+argument; three points are made explicit. The "plus `d`": a stretch is a
+walk in the graph only from `d` steps in, since before that the history
+reaches back to moves that may have landed on new cells. The two cases of the
+argument are two phases of one run, so the crossings of each are bounded and
+added. And the second rule rests on the invariant that every cell from the
+leftmost visited one up to the head holds a symbol some right move writes
+(`written`). The proof ends in the crossing lemma, as 3.1 does, and the
+decider's number of steps is as large. At depth 0 the Lean test is not off:
+it passes when no instruction moves left, or none right.
 
 ### 3.6 `OneTurn` **[Lit]**
 
@@ -377,7 +467,7 @@ times and still halt, which no closed set with a rank follows
 | `---0LB_1RB1RC_1LA0RD_1LA1RD` (#2) | `y ↦ 3y/2`, `y = n + 3` even | `v_2(n + 3)` | `m2_decided` |
 | `---0LB_1RB1RC_0LD0RD_1LA1RD` (#4) | the same | the same | `m4_decided` |
 | `---1LB_0RC0RB_1LD1RC_1LD1LA` (#27) | `u ↦ 5u/3`, `3 ∣ u`, `u = 2m + 5` | `v_3(u)`, then a paid step or a halt | `m27_decided` |
-| `---0LB_1RB0RC_1LD1RC_1RC0LA` | `y ↦ 3y/2`, `y = n + 4` even | `v_2(n + 4)` | `free4_decided_of_exempt`, given its induction |
+| `---0LB_1RB0RC_1LD1RC_1RC0LA` | `y ↦ 3y/2`, `y = n + 4` even | `v_2(n + 4)` | `free4_decided` (since 2026-12-25) |
 
 **The fourth machine.** It is new here, and the third route covers it up to
 one induction. Its table: `A0` halts, `A1→0LB`, `B0→1RB`, `B1→0RC`,
@@ -415,8 +505,10 @@ theorem free4_decided_of_exempt
 decides the machine given `hE`: every `B:[0]00 1^k` on a blank tape halts or
 enters the closed set. By the rules it halts for `k ≥ 1` (`k = 0` runs right
 for ever, inside the closed set) **[H]**; by simulation for `1 ≤ k ≤ 40`
-**[N]**. The Lean proof of `hE` is not done; it is the induction of
-`Loop.exempt_halts` in `M4N2Free.lean` with these three rules. Without the
+**[N]**. *Update, 2026-12-25:* `hE` is now proved in the same file
+(`free4_exempt_settles`, by the induction of `Loop.exempt_halts` in
+`M4N2Free.lean` with these three rules), so `free4_decided` holds outright;
+`lake build` is clean and both theorems use `propext` and `Quot.sound` only. Without the
 exempt set the search finds no rank, and with `C:1*[0]` or `C:1*01*[0]` as
 the exempt set it finds none either.
 
@@ -539,10 +631,18 @@ whether any of the 16,638 machines of row four has an exchange at all.
 1. **Kernel today:** A1, 59.9% of the class; the conditional theorem
    `M4N2.decidedBy_of_cores`; and, of the core, the three free loops decided
    on `main`.
-2. **The five families in Lean.** Each is a boolean on the table and a
-   bounded simulation, so each fits `Family.ofPred`. `OneSided` first: with
-   the reduction it settles 23.3 million orbits (41.7%) by one argument.
-   Together they bring the kernel's share to 93.1%.
+2. **The five families in Lean: done** (2026-12-25), each a `Utmost.Family`
+   for any `m` and `n`. What is left of this step is assembly: `Family.or` of
+   the five, then `Family.reduce` and `M4N2.decidedBy_of_cores` with that
+   family on three and on four states, so that the kernel's theorem reads
+   "`(4, 2)` is decided once the cores are". By the tool's count that is
+   93.1% of the class. Each soundness proof uses `Classical.choice`; the
+   tests and deciders do not, so a class decider is better built from
+   `OneSided.decide`, `Fenced.decide` and the like and not from the `decide`
+   field of a `Family` value, which carries the proof. Counted after the
+   other four, `OneInk` takes 5,328 strongly connected four-state orbits (of
+   its 49,728) and 12,333 with a three-state component; `Sustained` takes
+   the rest.
 3. **`(3, 2)`:** 3,958 orbits beyond the families, all regular at span 10
    **[N]**. Either Pavlotskaya's proof is formalised, or new families are
    found there first, where the core is 700 times smaller.
@@ -587,10 +687,924 @@ Run in this session:
 - `cargo test --release` on the merged tree: passes (19 s). Nothing under
   `src/` was changed on this branch.
 
+Run on 2026-12-25, for the Lean families:
+
+- `cargo run --release --example family_flags -- FILE`: the five tests of
+  `structure.rs`, each on its own, for every machine of a file
+  (`examples/family_flags.rs`; the test functions are copies).
+- The five Lean tests (`OneSided.family`, `Fenced.family`, `OneInk.family`,
+  `Pushdown.family`, `Sustained.family 3`), run by the Lean interpreter on
+  the same files (`decidability/open4x2/FamilyFlags.lean`) and compared line
+  by line: no difference on the 153,929
+  orbits of `(3, 2)` (`utmost enum 3 2 --list`), nor on 60,000 random tables
+  of `(4, 2)`, 30,000 of `(3, 3)`, 20,000 of `(5, 2)` and 20,000 of `(2, 4)`
+  **[N]**. That the tests agree on every table is argued in the modules and
+  not proved.
+- `structure.rs` with `OneInk` moved behind `Pushdown` and `Sustained`: the
+  5,328 and 12,333 of section 8.
+- `#print axioms`: every test and decider `propext` at most; every soundness
+  theorem `propext`, `Classical.choice`, `Quot.sound`.
+- `lean/Decidability/FamilySamples.lean`: each test by `decide +kernel` on one
+  `(4, 2)` machine.
+
 Not run: any survey; any search over machines beyond the classification and
 the probe of the 153.
 Nothing was looked up outside the repository.
 
 Files: `lean/Utmost/Reduce.lean`, `lean/Decidability/Reducible.lean`,
 `lean/Decidability/M4N2FreeMore.lean`, `examples/structure.rs`,
-`decidability/open4x2/spans.py`.
+`decidability/open4x2/spans.py`; and for the families
+`lean/Utmost/OneSided.lean`, `Sustained.lean`, `Fenced.lean`,
+`Pushdown.lean`, `OneInk.lean`, `examples/family_flags.rs`.
+
+## 10. `Margin`: the tape beyond the input holds finitely many words **[H]**
+
+Added 2026-12-25. One family that takes 79.4% of the core of section 5.
+
+**Setting.** Fix a start configuration. The *input* is the least interval of
+cells that holds the head and every non-blank cell. The cells right of it are
+the *right margin*; its content is a *word*, read from the input outward,
+with the blanks after its last non-blank cell dropped. At the start the word
+is empty. The left margin is the mirror image.
+
+**Visits.** The head enters the right margin only by a right-moving
+instruction, so in a state of `E_R`, the states such instructions lead to.
+What happens from then until it steps back onto the input depends only on
+the state `q` and the word `w` out there, since everything beyond `w` is
+blank. Call that the *visit* `(q, w)`. It ends in one of three ways:
+
+- it *returns*: the head steps back onto the input in a state `r`, and the
+  margin holds a word `w'`;
+- it *halts*;
+- it does *neither, ever*.
+
+**The set of words.** Let `W_R` be the least set of words with the empty word
+in it and, for `w` in it and `q` in `E_R`, the word `w'` of a visit `(q, w)`
+that returns. By induction on the run, the right margin holds a word of `W_R`
+whenever the head is not in it.
+
+*Statement.* If `W_R` and `W_L` are finite, the machine is decided.
+
+*Argument.* Let `D` bound how far out a returning or halting visit from
+`W × E` goes, on either side. A run consists of steps on the input and
+visits. If some visit neither returns nor halts, the run never halts.
+Otherwise every configuration of the run has the head and all non-blank
+cells within `D` cells of the input, so a run on an input of `L` cells that
+halts does so within `m · (L + 2D) · n^(L + 2D)` steps: beyond that a
+configuration has repeated. Simulation to that bound decides. The halting set
+need not be regular: within the input the machine is a linear bounded
+automaton.
+
+**The test.** `margin` in `examples/structure.rs` builds `W` from the empty
+word and follows each visit until it returns, halts, or is *seen* never to do
+either, which is one of:
+
+- a configuration repeats;
+- the head stands on a cell it has not visited before, beyond everything
+  written, in a state `q` in which it stood on such a cell before, and the
+  cells from the innermost cell visited since then up to the head hold what
+  the same stretch held then. Then the run from the earlier moment repeats
+  shifted outward for ever and never reaches further in **[H]**: its next
+  round reads the same symbols in the same states.
+
+The machine passes if on both sides the set closes with at most 64 words of
+at most 32 cells and every visit is resolved within 4,096 steps. A machine
+that fails may still have finite sets; the bounds matter little (below).
+`Fenced` and `BlankKept` are the case `W = {empty}`, and before this section
+the tool recognised a visit that never returns only when it ran straight
+outward on blanks. Most of the 2.0 million machines taken here write a few
+cells past the end of the input and then stay inside, or run away outward in
+a cycle that turns back a cell or two on each round.
+
+**Counts** (`cargo run --release --example structure -- 4 2`, 18 s):
+
+| | before | `Margin` | left |
+|---|---:|---:|---:|
+| four-state core | 2,518,395 | 1,999,873 | **518,522** |
+| three-state components of `(4, 2)` in the three-state core (A2) | 1,193,833 | 922,611 | 271,222 |
+| core of `(3, 2)` | 3,625 | 2,799 | 826 |
+
+With bounds 8 words, 8 cells, 256 steps the four-state count is 1,916,262;
+with 256, 64 and 65,536 it is 2,001,164. So what is left is not left for
+want of search: 517,231 machines have, on one side at least, a margin that
+does grow without bound or a visit not resolved in 65,536 steps.
+
+**What the tree now uses about three states.** A decider for 1,159 orbits of
+`(3, 2)` (826 in its core, 333 with a single instruction in one direction),
+which appear as components in 382,219 orbits of `(4, 2)`.
+
+**Checks [N].** All 153 machines of the span-10 list are still in the core,
+as are the four free-loop machines and #34. On 400 machines drawn from the
+family, 60 random inputs each (up to 12 cells, any head position and state),
+every run of 60,000 steps halted (15,554), repeated a configuration (1,126)
+or went more than 32 cells past the input (7,320); none of the last kind
+halted afterwards, and no halting run used more than 8 cells of margin
+(`scratch` script, not kept).
+
+**By the remaining core's direction counts.** Two instructions in the
+scarcer direction: 132,296 left of 570,491. Three: 386,226 of 1,947,904.
+229,968 are fenced on one side in the sense of 3.2 and 288,554 on neither.
+The row of section 7, "two arrivals come back and one or two halt", is down
+from 16,638 machines to 1,497.
+
+## 11. `Typed`: margin words of finitely many types **[H]**
+
+Added 2026-12-25. It takes 282,476 of the 518,522 machines section 10 leaves.
+
+A margin can grow without bound and still be felt only through finitely many
+of its properties. In `---0LB_1RC1LB_0RA0RD_1LA1LC` the left margin holds
+`1^n` or `0 1^n` (first cell nearest the input), and the machine only ever
+feels whether `n` is 0, 1 or more. In `---0LB_1RB0RC_1LC1LD_1RB1LA`, one of
+the 153, the right margin holds `1^n` and what is felt is `n mod 4`.
+
+**A typing** of the right margin (the left is the mirror image) is a finite
+table:
+
+- a finite set of *types*, one of them, `0`, the type of the empty word;
+- a partial map `T(x, t)`: the type of the word `x·w` from its first cell
+  `x` and the type `t` of the rest `w`, with `T(0, 0) = 0`. So a type is
+  computed from the far end of a word inward, and a word is *typed* if `T`
+  is defined all the way;
+- for each type `t` a set `Ent(t)` of states and, for `q` in it, an *answer*
+  `ans(t, q)`: `halts`, `never`, or `returns (r, t')`.
+
+What a typing claims: for every typed word `w` of type `t` and `q` in
+`Ent(t)`, the visit `(q, w)` of section 10 ends as `ans(t, q)` says, and if
+it returns, the word it leaves is typed, of type `t'`.
+
+**Check 1, consistency.** For each `(x, t)` where `T` is defined and each `q`
+in `Ent(T(x, t))`, run the machine on the first cell alone: the cell holds
+`x`, the state is `q`, the rest has type `t`. An instruction that moves
+toward the input ends the run with `returns (r, T(c, t'))`, where `c` is
+what the cell now holds and `t'` the type the rest now has; `T(c, t')` must
+be defined. An instruction that moves outward, to a state `r`, is a visit to
+the rest: `r` must be in `Ent(t')`, and `ans(t', r)` says whether the run
+halts, never ends, or goes on from the cell in a new state with a rest of a
+new type. If cell, state and type come round again, the run never ends. The
+outcome must be `ans(T(x, t), q)`.
+
+*Lemma 1.* If check 1 passes, then for `w` typed of type `t` and `q` in
+`Ent(t)`: if the visit `(q, w)` halts, `ans(t, q) = halts`; if it returns in
+state `r` leaving `w'`, then `w'` is typed and `ans(t, q) = returns (r, type
+of w')`. So where the answer is `never`, the visit never ends.
+
+*Proof.* Induction on the number of steps of the visit. Write `w = x·v`
+(`x = 0` and `v` empty for the empty word). The visit is a run on the first
+cell, broken by visits to `v` and to what `v` becomes. Each of those ends in
+fewer steps, so the lemma holds for it and it ended as the table says. Hence
+the run of check 1 for `(x, type of v, q)` is the actual run, step for step,
+and it ends the same way: it cannot come round, because the actual run ends.
+Check 1 says its outcome is `ans(t, q)`. ∎
+
+Lemma 1 leaves one thing open: an answer `halts` or `returns` for a visit
+that in fact never ends. A machine that runs outward for ever on blanks is
+consistent with "every visit returns".
+
+**Check 2, termination.**
+
+- *Anchor.* The answers of type 0 are those of actual runs on the blank
+  margin.
+- *Depth.* `d(t, q)` is 0 if no run of check 1 for a word of type `t`
+  entered in `q` visits the rest; otherwise one more than the largest `d` of
+  the visits those runs make; infinite if that recursion does not end. Where
+  `d` is finite the visit ends, by induction on `d`.
+- *Growth.* Call `(t, q)` *level* if every visit its runs make is level, and
+  its run on the empty word leaves a blank on the cell (the largest such set
+  of pairs). A level visit that returns leaves a word no longer than it
+  found, by induction on its steps.
+- *The condition.* In every run of check 1 whose outcome is not `never`,
+  each visit of infinite depth comes before any visit that is not level.
+
+*Lemma 2.* If both checks pass, every visit `(q, w)` with `w` typed, `q` in
+`Ent`, and an answer other than `never` ends.
+
+*Proof.* Induction on the length of `w`. The empty word is the anchor. For
+`w = x·v`, follow the run of check 1, which makes finitely many visits. One
+of finite depth ends. One of infinite depth is made while the rest is no
+longer than `v`, so shorter than `w`, and ends by induction. ∎
+
+**From a typing to a decision.** The margin words of section 10 are typed
+and entered only in states of `Ent`, because the table is built from the
+empty word under every state that can enter. So if each side has a finite
+set of words or a typing, a run is followed exactly by a finite system:
+state, head position and content of the input, and a word or type for each
+margin. On an input of `L` cells it has at most `m · L · n^L · |types| ·
+|types|` configurations. Follow it until it halts, meets `never`, or
+repeats; the machine halts exactly in the first case. As in section 10
+nothing says the halting set is regular.
+
+**What the tool does.** `typing` in `examples/structure.rs` guesses types by
+experiment: two words get one type if they answer alike under every sequence
+of 2, 3 or 4 entering states (it tries the depths in turn), with at most 64
+types. None of that is trusted; the two checks are run on the table it ends
+with. `--typing FILE` prints the tables of the machines listed in a file.
+A machine that fails may have a typing the experiment did not find.
+
+**Counts** (`cargo run --release --example structure -- 4 2`, 27 s):
+
+| | before | `Typed` | left |
+|---|---:|---:|---:|
+| four-state core | 518,522 | 282,476 | **236,046** |
+| three-state components of `(4, 2)` in the three-state core (A2) | 271,222 | 184,464 | 86,758 |
+| core of `(3, 2)` | 826 | 560 | 266 |
+
+The tree now uses a decider for 599 orbits of `(3, 2)` (266 in its core, 333
+with a single instruction in one direction).
+
+**The 153.** 21 of the machines of the span-10 list are `Typed`, so this is
+the first hand family to take any of them. All 21 are among those whose
+example start the certificate search had settled; the 49 it left open
+(`4x2-open.md`), the four free-loop machines included, are still in the
+core.
+
+**Checks [N].** An independent script read the printed tables of 200
+machines drawn from the family and compared them with plain simulation: on
+every typed word of up to 9 cells and every entering state (12,347 halting
+and 77,518 returning visits, all as the table says; 390 `never`, none ended
+in 20,000 steps), and visit by visit along runs from 30 random inputs a
+machine (970,153 returning and 188 halting visits as the table says; 268
+`never`, none ended). Twelve visits the table said return had not done so in
+20,000 steps; the words were 2,500 to 10,000 cells long, and with 3·10^7
+steps all twelve returned as the table says. No disagreement.
+
+**The remaining core by the fence of 3.2.** 110,877 fenced on one side,
+125,169 on neither. The row of section 7, "two arrivals come back and one or
+two halt": 740 machines (16,638 before section 10, 1,497 after it).
+
+## 12. What is left of the core, read from a sample
+
+Added 2026-12-25. 300 machines drawn from the 236,046 **[N]**. For each
+side: is the set of margin words finite, and if not, how many states enter
+the margin, how many states come back, and how long the words get after 60
+of them have been found.
+
+- 284 of the 300 have one finite side and one open side; 16 are open on both.
+- On the open side the words are short for their number in about 250: under
+  12 cells after 60 words. These are positional counters. The others grow by
+  a cell or more a visit.
+- The answers depend on the counter. In `---1LB_1RC1LA_1RD0RC_0LB1LA` the
+  left margin is entered in `A` or `B`. With `k` ones at the near end
+  followed by a blank, `B` returns if `k` is even and `A` if `k` is odd, both
+  in `C` leaving `0^k 1`, and each halts in the other case **[H]**. That is
+  adding one in binary, with a test on the parity of the low run of ones.
+  No typing of section 11 exists for it: the type of the word a visit leaves
+  depends on the rest of the word and not only on the type it had.
+
+So the next family is about counters, and section 11 does not reach them
+because its answers must give the new type from the old one. A lead, not
+carried out: when every return is in one state, the input and the finite
+side cannot learn anything from the counter except that it has not halted,
+so their requests come round with a period; the counter's own demands
+(here: `B` exactly when the low run is even) do not, so such a run halts or
+stops visiting. For this machine that is a proof that every run with
+infinitely many left visits halts **[H]**: the parity of the low run of
+ones of `j` is not eventually periodic in `j`. What a family needs is the
+general form: a table showing that the margin is a counter in some base and
+that its answers are read by a finite automaton from the near end, after
+which a finite control reading an automatic sequence is decided by a
+standard construction **[Lit, not looked up]**.
+
+## 13. Free loops, by argument
+
+Added 2026-12-25. What can be said from the table about which machines can
+have a free loop (section 6), with the mark of each statement.
+
+1. **No `Margin` machine has one [H].** In a `Margin` machine, whenever the
+   head is on the input the margins hold words of the finite sets `W`, of at
+   most `D` cells (section 10). A round of a free loop takes `C(n)` to
+   `C(n')` with `n' − n` unbounded, and goes on to another round or a halt,
+   so from the input of `C(n)` the head comes back to a tape more than `D`
+   cells longer. That cannot happen. So the machines that can have a free
+   loop are among the 518,522 of section 10, by argument and with no probe.
+2. **`Typed` [count, not a proof].** None of the four known loops has a
+   typing that the tool finds. I could not prove that none can: a loop that
+   never reads the word before its block runs inside one visit to a margin,
+   and a typing only constrains how a visit ends. A `Typed` machine is
+   decided either way; what is open is whether one could need an exempt set
+   in the kernel. If none does, the list is within the 236,046.
+3. **A round is many deep trips [H].** Fix `k`. A stay of the head within
+   `k` cells of the far end of the written tape is a run on a known word of
+   `k` cells followed by blanks. There are `m · 2^k` of those; each halts,
+   runs away for ever, or goes further in than `k` after extending the tape
+   by a bounded number of cells, at most `c(k)`. So a round that lengthens
+   the tape by `n' − n` and does not run away takes more than
+   `(n' − n) / c(k)` trips deeper than `k`, for every `k`. A free loop is
+   not a local process at the growing end.
+4. **The shape of the four known loops [H for the fourth, read from the rules for the others].** Each is
+   a marker moving through a block. A cycle is one trip of the head from
+   the marker to the growing end and back; it moves the marker `q` cells
+   toward that end and lengthens the tape by `g = q − p` cells, so the
+   stretch between marker and end shrinks by `p` a cycle, and when it is
+   used up `n` cells have become `qn / p`. The remainder of `n` by `p`
+   decides what happens there: one class finds the configuration of a new
+   round, the others halt or need a cell of the input. For the fourth
+   machine `q = 3`, `g = 1`: the kernel's `Free4.round` is
+   `L 0 1^(b+2) [C] → L 111 0 1^b [C]`. #2 and #4 have the same ratio
+   and #27 has 5 to 3; for those three I read the ratio off the rules of
+   `4x2-open.md` and did not recount the cells of a cycle. A cycle costs
+   about `n` steps, a round about `n²`.
+5. **Not done.** A property of the table that every machine with a free loop
+   has and few machines have. Statement 4 is a description of four tables;
+   a loop built on a counter instead of a marker is not excluded by anything
+   above, and section 12 says counters are what the core is made of.
+
+## 14. The second free class, at a fence
+
+Added 2026-12-25. **Still not settled.** What this session adds to section 7.
+
+**The row is smaller.** "Fenced on a side, two arrivals come back, one or
+two halt" held 16,638 machines of the old core. `Margin` leaves 1,497 and
+`Typed` 740, by the tool's test of 3.2. By the wider test "the margin on
+that side stays blank" (section 10 with `W` the empty word alone) the row is
+1,381 machines of the 236,046. Every one has an open margin on the other
+side.
+
+**Probe of the row [N].** `open4x2/unary.py` on all 1,381, blocks up to 32
+cells in the eight shapes, 40,000 steps a run (45 s): no machine has a
+halting run that touches more than five times the cells it started with.
+At the same bounds the probe reports each of the four known free loops. So
+on these shapes no machine of the row has an exchange that goes round even
+once and halts; a two-class machine in the row would have to show only on
+longer blocks or other shapes.
+
+**The wall lemma [H].** Take the fence on the left. Suppose every state that
+a left-moving instruction leads to has, for a blank, a halt or an
+instruction `0R·`. Then:
+
+- a blank cell with the head to its right stays blank, and the head never
+  gets to its left again: a move onto it from the right ends in a halt or
+  writes a blank and steps back;
+- so the nearest blank left of the head only ever moves right, everything
+  left of it is dead, and the cells between it and the head are all ones;
+- a deep trip left is therefore a walk over ones. Its states come round with
+  a period of at most 3, it writes a periodic word, and the state in which
+  it meets the wall is fixed by the length of the run of ones modulo that
+  period. That is where the residue classes of section 7 come from in these
+  machines.
+
+493 of the 1,381 satisfy the hypothesis **[count, by a script over the
+list]**. In all 493 three states are reached by left-moving instructions:
+one halts on a blank, two have `0R·`, and the fourth state holds the only
+instruction that turns a blank into a one and is entered only moving right.
+
+**What the lemma gives, and what it does not.** The machine is then a head
+with a unary counter on its left (the run of ones back to the wall) and a
+stack on its right. Where the walk left has period 3 and writes a blank
+somewhere in its period, the fourth state is stopped by that blank within
+three cells of the wall on its way back, so the head works within a bounded
+distance of the wall and the wall crosses the block once, in linear time:
+no exchange. Where the walk writes only ones, each trip adds one cell and
+the arrival state goes round the three, so the halting arrival comes up
+within three trips. That covers the walks of period 3 as a sketch
+**[H, sketch]**; I did not write out periods 1 and 2, where a state outside
+the walk can turn back toward the growing end, and I did not prove that a
+counter and a stack tied together in this way cannot multiply in general.
+
+**The other 888** have a returning arrival that walks further left on
+blanks before it comes back, so a blank is not a wall for them and the
+lemma says nothing.
+
+So for the fenced case the question is now a list of 1,381 machines, none
+of which shows an exchange on the probe, with an argument sketched for part
+of 493 of them. Without a fence (125,169 machines of the core) section 7,
+item 3 stands as it was.
+
+## 15. A plan for the counters, and the route as it stands
+
+Added 2026-12-25. Nothing in this section is proved.
+
+**Why a counter should be decidable.** The margin beyond its first cell,
+starting blank, is the margin again. So a margin is one cell, with two
+states (its symbol), in front of a copy of itself, and for a counter the
+cell passes on at most one request in every visit. Write `F` for the finite
+system made of the control, the input and the other side. The first time
+the head reaches depth `d + 1` a counter's first `d` cells are in one fixed
+pattern (all carried), so the whole configuration at that moment is a
+configuration `f_d` of `F` and an entering state. From there to the first
+visit of depth `d + 2` the machine runs `F` against a `d`-cell counter for
+one full period. If that is the same composition at every level, say
+`G_(d+1) = Ψ(G_d)` for maps `G_d` from configurations of `F` to
+configurations, halting or looping, then the `G_d` are eventually periodic
+in `d`, because there are finitely many such maps, and the run halts exactly
+if halting comes up before the period closes. A run that halts reaches
+finitely many depths, so this decides it.
+
+**What a family needs.** A table, checked like the one of section 11, that
+certifies for a machine: each visit passes on at most one request; the
+pattern at the first visit of each depth; and the composition `Ψ`. The
+machine of section 12 is the model: there `Ψ` is "run twice, with one visit
+of the next cell between". I would start from the 250 in 300 of the sample
+that are counters with the other side finite, read twenty of their tables
+with `--typing` and `scratch`-style traces, and write the check for the
+commonest shape first.
+
+**The route now.**
+
+1. Kernel: as in section 8, plus `free4_decided`, so all four known free
+   loops are decided in Lean.
+2. Hand families: B1 to B8. Of 9,991,252 strongly connected four-state
+   orbits, 236,046 are left (2.4%).
+3. `Margin` and `Typed` in Lean are a checker for a finite table and the two
+   lemmas of section 11; both are inductions on a run and on a word, with no
+   arithmetic. The tables are small: at most 64 words or 64 types. A cell
+   moved through them needs one checker and its soundness proof in
+   `Utmost`, then a table for each machine, by the scheme of `Cell.lean`,
+   or a proof that the search of the tool always ends for the class, which
+   I do not have.
+4. The 153: 21 are `Typed`, 132 are in the core, the four free loops among
+   them.
+5. Free loops: section 13. The second free class: section 14.
+
+**Run in this session (2026-12-25), all by me.**
+
+- `cargo run --release --example structure -- 4 2 --core FILE`: the counts
+  of sections 10 and 11 (18 s and 27 s), and with other bounds for the
+  sensitivity figures; the same for `3 2`; `--list` on the 153 and on the
+  four free loops; `--typing` for the checks of section 11.
+- `cd lean && lake build`: clean, 52 jobs, after the proof of
+  `free4_exempt_settles`; `#print axioms free4_decided`: `propext`,
+  `Quot.sound`.
+- Scripts in `scratch/` (not kept in the repository): the check of 400
+  `Margin` machines against simulation, the check of 200 `Typed` tables
+  (6 min), the samples of sections 10 to 12, the list of the fenced row and
+  `open4x2/unary.py` over its 1,381 machines (45 s; a first run with larger
+  bounds was stopped at ten minutes).
+- `cargo test --release`: passes (80 tests). Nothing under `src/` changed,
+  only `examples/structure.rs`.
+
+Not run: any dynamic probe over the core or a family of it, other than the
+row of 1,381. Nothing was looked up outside the repository.
+
+## 16. `Carry`: a margin whose cells pass a request on in one way **[H]**
+
+Added 2026-12-26. This is the counter family that section 15 planned. The
+argument came out simpler than the plan: no pattern at the first visit of a
+depth is needed, and the property is read off the table.
+
+**Setting.** One side, the *finite* side, has a finite set of margin words
+(section 10) or a typing (section 11). The other side is the *open* margin.
+For a given input, write `F` for control, input and finite side together;
+`F` has finitely many configurations.
+
+**Cells.** The open margin is a row of cells. A cell is entered from the
+inside in some state `q`; call that a *request* `q`. The cell deals with it
+by the instructions executed on this cell: a move further out is a request
+to the rest of the margin, and the cell *passes on*; the rest comes back in
+some state (its *answer*), or halts, or never comes back; in the end the
+cell steps inward in some state, which is its own answer, or halts. Two
+facts carry the argument:
+
+- what a cell does depends on the request, on what it holds, and on the
+  answers it gets, and on nothing else;
+- the rest of the margin beyond a cell that has never been entered is
+  blank, so it is the whole margin over again.
+
+**Drivers.** A *driver* is a finite system that makes requests and takes
+answers: finitely many states; for each state the request it is waiting on;
+for each state and answer the next state, or `halt`, or `loop`; and a start,
+which is a state, `halt` or `loop`. `D_0` is `F` seen from the open margin:
+its states are the configurations of `F` at the moments the head steps into
+the margin. `D_(d+1)` is `D_d` together with one more cell, blank at first;
+its states are a state of `D_d` waiting on the cell, the symbol the cell
+holds, and the state the cell passed on. `D_(d+1)` is computed from `D_d`
+and the table, and from nothing else.
+
+*Lemma A.* `D_d` starts with `halt` exactly if the run on this input halts
+without entering cell `d + 1` of the open margin, and with `loop` exactly if
+it runs for ever without entering it. So the run halts if and only if some
+`D_d` starts with `halt`.
+
+*Proof.* `D_d`, followed to its first request, is the run of the machine to
+the first time the head enters cell `d + 1`: until then that cell and all
+beyond are blank and are not looked at. A run that halts enters finitely
+many cells. ∎
+
+*Lemma B.* Say two drivers *behave alike* if from their starts they make the
+same requests under every sequence of answers. If `D_i` and `D_j` behave
+alike, `i < j`, and none of `D_0, …, D_j` starts with `halt`, the run never
+halts.
+
+*Proof.* If `D` and `D'` behave alike, so do `D` with a cell and `D'` with a
+cell, because the cell sees only requests and gives only answers. So
+`D_(i+k)` and `D_(j+k)` behave alike for every `k`, the starts come round
+with period `j − i`, and none is `halt`. Lemma A. ∎
+
+So the procedure "compute `D_0, D_1, …`, each reduced to its behaviour; stop
+at a start `halt` (the run halts), a start `loop`, or a behaviour seen
+before (it does not)" is correct for every machine with a finite side,
+whenever it stops.
+
+**When it must stop: the property.** For a state `q` that can enter a cell,
+look at every move outward the cell can make while it deals with `q`,
+whatever it held and whatever answers came back. If all of them leave the
+same symbol in the cell and go out in the same state, say the cell *passes
+`q` on in one way*. (What a cell can hold and what answers can come back
+are the least sets closed under the table, starting from a blank cell.)
+
+*Lemma C.* If every request is passed on in at most one way, every `D_d` has
+at most as many states as `D_0`.
+
+*Proof.* A state of `D_(d+1)` is a state `s` of `D_d` with the symbol left
+and the state passed on, and those two are fixed by the request `s` waits
+on. ∎
+
+Drivers with a bounded number of states have finitely many behaviours, so
+under the hypothesis of Lemma C the procedure stops on every input, and the
+machine is decided.
+
+**The model.** In `---1LB_1RC1LA_1RD0RC_0LB1LA` (section 12) the left margin
+is entered in `A` or `B`. On a one, `A` leaves the one and goes out in `B`,
+and `B` leaves it and goes out in `A`; on a blank `A` halts and `B` writes a
+one and comes back in `C`; the only answer is `C`, which erases the one and
+steps in. So `A` and `B` are each passed on in one way. The procedure, on
+1,200 inputs of 60 machines of the family, never needed more than 5 levels
+or a driver of more than 8 states **[N]**.
+
+**Count** (`cargo run --release --example structure -- 4 2`, 38 s): 57,955
+of the 236,046 have a finite side and an open side that passes every
+request on in at most one way. That is less than the 250 in 300 that
+section 12 called counters: in most of the rest a request can be passed on
+in two ways (see below).
+
+**Boundedly many ways.** Lemma C needs less. Call a *way* for `q` a pair
+(symbol left, state gone out in) that the cell can produce while it deals
+with `q`, and a *chain* a way for `q`, then a way for the state that went
+out, and so on.
+
+*Lemma C′.* If the number of chains of length `d` from any state is at most
+`B` for every `d`, every `D_d` has at most `B` times as many states as
+`D_0`.
+
+*Proof.* A state of `D_d` is a state of `D_0` with what cells 1 to `d` left
+and passed on, which is a chain of length `d` from its request. ∎
+
+Chains stay bounded in number exactly if every state that some chain leads
+back to has a single way that can be continued for ever; a state met at
+most once on a chain may have several. That is the test `carry` in
+`examples/structure.rs`, and it is a property of the table: no search, no
+bound, no simulation.
+
+**Counts with Lemma C′** (38 s):
+
+| | before | `Carry` | left |
+|---|---:|---:|---:|
+| four-state core | 236,046 | 114,454 | **121,592** |
+| three-state components of `(4, 2)` in the three-state core (A2) | 86,758 | 56,533 | 30,225 |
+| core of `(3, 2)` | 266 | 173 | 93 |
+
+The tree now uses a decider for 426 orbits of `(3, 2)` (93 in its core, 333
+with a single instruction in one direction).
+
+**The 153 and the 49.** 26 of the 153 are `Carry` (with the 21 of section
+11, 47 are now in hand families and 106 in the core). Of the 49 that the
+certificate search left open, 15 are `Carry`: #9, #19, #22, #24, #25, #29,
+#33, #38 to #41, #43 to #45 and #48. All 15 are in the group of 18 that
+`4x2-open.md` classified by hand as counters; the family was built from one
+machine outside that list, so this is a check of both. The other three
+counters (#18, #47, #49), the 15 integer multipliers, the 13 rational
+multipliers with fuel and the three free loops are in the core, as is the
+fourth free loop.
+
+**Checks [N].** The procedure of Lemma B, written independently of the tool
+(`scratch/levels.py`), against plain simulation: 300 machines with a single
+way and 30 random inputs each (up to 8 cells): 5,178 verdicts "halts", all
+confirmed by a run that halts; 3,702 "never", none halted in 300,000 steps;
+at most 7 levels and drivers of at most 6 states. 200 machines of the wider
+family, 25 inputs each: 2,890 and 2,110, at most 6 levels and 12 states. No
+disagreement, and no input on which the procedure did not stop.
+
+**Outside the family the procedure also stops [N].** On 53 machines of the
+remaining core that have one finite side, 6 small inputs each, it gave a
+verdict within 14 levels every time (155 halt, 163 never, all agreeing with
+simulation). Lemmas A and B hold for them; what is missing is a reason why
+the drivers stay small. In those machines a request can be passed on in two
+ways for ever, so chains are many, but the drivers that occur merge most of
+them. A proof would type the pending cells from the near end, as section 11
+types the far end.
+
+**Three machines that differ in kind [H, from the tables].**
+
+- `---1LB_1RC1LA_1RD0RC_0LB1LA`, the model: two requests, `A` and `B`, each
+  handed on as the other over a one; a single answer, `C`. The control
+  learns nothing from the counter but that it has not halted.
+- `---0LB_1RC1LB_1RA1RD_0LB0RC`, #19 of the 49: one request, `B`, handed on
+  as `B` over a one (`B1 = 1LB`) and turned at the first blank
+  (`B0 = 1RC`). It comes back as `C` or as `D`, so here the counter does
+  tell the control something, and Lemma C does not care: the bound is on
+  the ways out, not on the answers.
+- `---0LB_1RB0RC_1LD0RB_1LA1LA`: `A` has two ways, (blank, `B`) and
+  (one, `D`); `D` hands on as `A`; `B` is never handed on. So chains run
+  `A, D, A, D, …` with at most one turn into `B` at the end: two chains of
+  each length, which is Lemma C′ with `B = 2` and not Lemma C.
+
+**Blocks.** Nothing in Lemmas A to C′ uses that a cell is one tape cell.
+Cut the margin into blocks of `k` cells and read "cell" as "block": a
+request enters the near end of a block, a way is what the block is left
+holding and the state that leaves its far end. Some machines have
+boundedly many chains of blocks and not of cells; their counters keep a
+digit on two or three cells. The tool tries `k = 1, 2, 3`.
+
+**Counts with blocks** (34 s), replacing the table above:
+
+| | before | `Carry` | left |
+|---|---:|---:|---:|
+| four-state core | 236,046 | 121,885 | **114,161** |
+| three-state components of `(4, 2)` in the three-state core (A2) | 86,758 | 59,133 | 27,625 |
+| core of `(3, 2)` | 266 | 181 | 85 |
+
+114,454 of the 121,885 pass with single cells. The tree uses a decider for
+418 orbits of `(3, 2)` (85 and 333). Of the 153, 27 are `Carry`, 21 `Typed`
+and 105 in the core; of the 49, still 15 and 34. The procedure against
+simulation on 80 of the machines that need blocks, 20 inputs each: 796
+"halts" confirmed, 784 "never" with no halt in 300,000 steps, at most 5
+levels **[N]**.
+
+## 17. What is left after `Carry`
+
+Added 2026-12-26. 114,161 strongly connected four-state machines. Among
+them are the four free loops and 34 of the 49 machines of `4x2-open.md`
+(three of the free loops are among the 49), so 35 machines with a hand
+analysis; without them 114,126.
+
+**A sample of 240, by the open margin [N].**
+
+| Kind | of 240 |
+|---|---:|
+| counters: few cells for many visits, visits that stay near the input | 144 |
+| long words, visits that stay near the input | 34 |
+| long words, visits that go to the far end | 42 |
+| short words, visits that go to the far end | 7 |
+| open on both sides | 13 |
+
+- **The counters (60%) are not finished.** In all 144 the chains of section
+  16 are unbounded in number: a request is handed on over a blank and over
+  a one in different ways, so what the cells held when the request went
+  down is part of the state of `D_d`. The halting runs of such a machine do
+  not seem to go deep with many distinct patterns; in the example I read,
+  `0LB1LB_1RC1LA_1RD---_1RB0RD`, the left margin is made of pairs `00` and
+  `11`, and a request reaches depth `2k` only when all `k` pairs are `11`.
+  The least sets of section 16 do not see that. What is needed is the set
+  of patterns that cells 1 to `d` can hold at the moment a request passes
+  cell `d`, as an invariant computed from the table; if it has boundedly
+  many members of each length, Lemma C′ applies with it in place of the
+  chains.
+- **Long words with deep visits (17%)** are the multipliers and sweepers:
+  the 28 multipliers of `4x2-open.md` and the free loops are of this kind.
+  Lemmas A and B hold, but on the example starts of the multipliers the
+  procedure had not stopped after 60 levels, with drivers that grow by a
+  state or two a level: those runs halt far out. Nothing here bounds them.
+- **Open on both sides (5%)**: section 16 needs one finite side.
+
+## 18. The second free class: the wall lemma for every period
+
+Added 2026-12-26. **Still not settled**, but the walled part of the fenced
+row is now argued for all periods. No machine with two classes that both
+restart free came up in sections 16 and 17.
+
+**The row after `Carry`.** By the wide test of section 14, "one margin stays
+blank, two arrivals come back, one or two halt": 564 machines of the
+114,161 (1,381 before `Carry`). 195 satisfy the wall hypothesis and 369 do
+not. The walk left over ones has period 3 in 41 of the 195, period 2 in 54,
+period 1 in 32, both in 11, and in 57 no walk goes deep at all
+**[count, script]**.
+
+**Setting** (fence on the left; hypothesis of section 14). The blank
+nearest the head on its left is the *wall*; the cells between it and the
+head are ones; the wall only moves right; a blank becomes a one only when
+the head has just moved right onto it.
+
+**Three facts, for any period [H].**
+
+1. *A trip left is shallow or goes to the wall.* Going left the head is in
+   one of at most three states and reads ones. If an instruction for a one
+   turns it right within the first three cells, the trip is shallow. If
+   not, the states come round, and the trip ends at the wall, having
+   written an eventually periodic word over the whole run of ones; it meets
+   the wall in a state fixed by the length of the run modulo the period,
+   and halts there or steps back.
+2. *After a trip to the wall the left part is one periodic word.* Whatever
+   was between wall and head before is overwritten. So at every moment
+   after the head has first reached the far end of the tape, the tape right
+   of the wall is: what the head has written on its way right since the
+   last such trip; then the unread rest of the last periodic word; then
+   blanks.
+3. *The way right is a finite process on a periodic word.* It reads a
+   periodic word, makes shallow turns, sometimes leaves a blank behind
+   (which moves the wall up and forgets everything before it), and
+   sometimes goes back to the wall, which by 1 and 2 puts a fresh periodic
+   word behind it and a state fixed by a residue. So where it stands after
+   `a` cells is fixed by its state at the wall and by `a` modulo a constant
+   `M`.
+
+**Consequence [H, sketch: fact 3 is stated, not proved step by step].** Call
+a *pass* the stretch from one arrival at the far end to the next. At the
+start of a pass the configuration is given by a state, a bounded stretch of
+tape, and the length `L` from wall to far end, of which only `L mod M`
+matters once `L` is large. A pass changes `L` by a bounded amount. So the
+passes are the steps of a finite system: from any configuration the run
+halts within a bounded number of passes, or never, or `L` shrinks to
+nothing and the run goes on at the far end alone, which is a local process.
+An exchange with a restart needs the block it has made to be read again;
+here it lies left of the wall and is dead. So a walled machine has no
+free loop, with one class or two, and is decided. This covers periods 1, 2
+and 3 alike; the case of period 3 in section 14 is a special case, and
+what I was missing there for periods 1 and 2 (a state outside the walk
+that turns back toward the far end) is the shallow turn of fact 1.
+
+The hypothesis is a property of the table, so this would be a family if
+fact 3 is written out: 2,672 of the 114,161 satisfy it on one side
+**[count]**. I have not put it in the tree.
+
+**The other 369 fenced machines of the row.** A returning arrival writes a
+blank and goes on left before it comes back, so a blank does not stop the
+head and the left of the head is not a run of ones. They are fenced, so
+the margin on that side is trivial; all of the difficulty is in the open
+margin, and by section 17 that is a counter in most of them. They need the
+invariant of section 17, not a statement about fences.
+
+**The unfenced machines** (57,792 of the 114,161 by the test of 3.2). The
+classes of a leftover are not told apart at an end, so nothing in sections
+7, 14 or 18 applies. Two things would: the counter invariant of section
+17, which would remove most of them without saying anything about
+exchanges; and, for the machines with long words and deep visits (about a
+sixth of the sample), a proof that an exchange is a marker and a growing
+end as in section 13, item 4, after which the classes are the states in
+which the marker can meet the end. I have neither.
+
+**Run on 2026-12-26, all by me.** `cargo run --release --example structure
+-- 4 2 --core FILE` for each version of `carry` (31 to 38 s) and `3 2`;
+`--list` on the 153, the 49 and the four free loops; `cargo test --release`
+(88 tests pass after merging `main`; nothing under `src/` or `lean/`
+changed).
+Scripts in `scratch/`, not kept: `levels.py`, the procedure of section 16
+against simulation (580 machines in all, under 3 minutes each run; one run
+over machines outside the family was stopped and redone with small bounds);
+the samples of sections 16 to 18; the procedure on the example starts of
+the 34 machines of the 49 that are left. No dynamic probe over the core.
+Nothing was looked up outside the repository.
+
+## 19. `Carry` for whoever formalises it
+
+Added 2026-12-26. Section 16 restated so that each line is a definition or
+a statement to prove. Take the open margin on the left; mirror otherwise.
+`m` states, `n` symbols, as in `Utmost.TM m n`.
+
+**19.1 Half-tape.** A margin content is `x : List (Fin n)`, nearest cell
+first, blank beyond. A *visit* `(q, x)` starts the machine in state `q` on
+the first cell of `x` and runs until the head steps right off that cell.
+`Visit q x res` is a relation with `res` one of `returns r x'`, `halts`,
+`never`. It is a relation and not a function because `never` is not
+computed; only its functionality (at most one `res`, and at least one
+classically) is used.
+
+**19.2 First-cell decomposition** (shared with `Typed`, Lemma 1 of section
+11). For `x = c :: y` (take `c = 0`, `y = []` when `x = []`) the visit
+`(q, x)` is the following loop on a pair (state `s`, symbol `c`), started
+at `(q, c)`:
+
+- `δ(s, c) = halt`: `halts`;
+- `δ(s, c) = step w R r`: `returns r (w :: y)`;
+- `δ(s, c) = step w L q'`: take `Visit q' y res'`. If `res'` is `halts` or
+  `never`, so is the visit; if `returns r' y'`, go on from `(r', w)` with
+  `y := y'`.
+
+Lemma `visit_cons`: `Visit q (c :: y) res` holds iff that loop yields
+`res`, with `never` also when the loop does not end. Proof: unfold the run
+at the times the head is on the first cell.
+
+**19.3 Drivers.** `Outcome S := halt | loop | wait (s : S)`. A driver is
+`S : Type` (finite), `req : S → Fin m`, `next : S → Fin m → Outcome S`,
+`start : Outcome S`. `Halts D o x` is the least predicate with
+
+- `Halts D halt x`;
+- `Visit (req s) x halts → Halts D (wait s) x`;
+- `Visit (req s) x (returns r x') → Halts D (next s r) x' →
+  Halts D (wait s) x`.
+
+Nothing makes `loop` halt. The link to the machine is a separate lemma that
+belongs with `Margin` and `Typed`: for a machine whose right side has a
+finite table and for every start configuration, there is a driver `D_0`
+with `S` the configurations of control, input and right side at the moments
+the head steps into the left margin, such that the machine halts iff
+`Halts D_0 D_0.start []`. `next` runs the finite system until it halts
+(`halt`), repeats a configuration or meets a `never` of the right side
+(`loop`), or steps left again (`wait`).
+
+**19.4 One more cell.** `push D` has `S' := S × Fin n × Fin m` (the state
+waiting, the symbol the cell is left holding, the state passed on). With
+`cell (s, c, t)` the following function, total by a fuel of
+`|S| · n · m + 1` (past the fuel a triple has repeated, so return `loop`):
+
+- `δ(t, c) = halt`: `halt`;
+- `δ(t, c) = step w L q'`: `wait (s, w, q')`;
+- `δ(t, c) = step w R r`: by `next s r`: `halt` and `loop` as they are;
+  `wait s₂` gives `cell (s₂, w, req s₂)`.
+
+Then `(push D).req (s, w, q') = q'`, `(push D).next (s, w, q') r' =
+cell (s, w, r')`, and `(push D).start` is `D.start` if that is `halt` or
+`loop`, and `cell (s, 0, req s)` if it is `wait s`.
+
+Lemma `push_halts` (self-similarity): for all `s`, `c`, `y`,
+`Halts D (wait s) (c :: y) ↔ Halts (push D) (cell (s, c, req s)) y`.
+Proof: each direction by induction on the derivation, using `visit_cons`;
+the loop of 19.2 and the function `cell` take the same steps. Corollary:
+`Halts D D.start [] ↔ Halts (push D) (push D).start []`, because `[]` and
+`[0]` are the same content.
+
+**19.5 Lemma A.** `Halts D D.start [] ↔ ∃ d, (push^[d] D).start = halt`.
+Right to left is the corollary `d` times. Left to right: index `Halts` by
+the number `k` of machine steps its visits take in all; show that if
+`D.start ≠ halt` then `push D` halts with an index smaller than `k` (a
+visit that is passed on spends a step on the first cell); induct on `k`.
+
+**19.6 Lemma B.** Let `≈` be the largest relation on outcomes of two
+drivers with `halt ≈ halt`, `loop ≈ loop`, and `wait s ≈ wait s'` only if
+`req s = req s'` and `next s r ≈ next s' r` for all `r`. Write `D ≈ D'` for
+`D.start ≈ D'.start`. Then (i) `D ≈ D' → push D ≈ push D'`, by showing
+that `cell (s, c, t) ≈ cell (s', c, t)` whenever `wait s ≈ wait s'`
+(induction on the fuel, then coinduction on the relation "same `c`, same
+`q'`, related first components"); (ii) so `push^[i] D ≈ push^[j] D` gives
+`push^[i+k] D ≈ push^[j+k] D`, and `≈` preserves `start = halt`; (iii) with
+Lemma A: if `push^[i] D ≈ push^[j] D`, `i < j`, and no `push^[d] D` with
+`d < j` starts with `halt`, then `¬ Halts D D.start []`.
+
+**19.7 Lemma C′ and the decision.** `ways q` is the finite set of pairs
+`(w, q')` computed by `carry`: the least sets `held ⊆ Fin n`,
+`back q ⊆ Fin m`, `ways q` with `0 ∈ held` and, for `q` a target of a left
+move and the loop of 19.2 started at `(q, c)`, `c ∈ held`, continued after
+a left move `step w L q'` from every `(r', w)` with `r' ∈ back q'`: each
+left move puts `(w, q')` in `ways q`, each right move `step w R r` puts
+`r` in `back q` and `w` in `held`. Soundness lemma: the reachable states
+of `push^[d] D` are of the form `(s, chain)` with `chain` a path of length
+`d` in the graph `q → q'` labelled `w` for `(w, q') ∈ ways q`, starting at
+`req s`; proved with the invariant "every cell ever entered holds a symbol
+of `held`, and every visit `(q, ·)` that returns does so in `back q`".
+If paths of each length from each state number at most `B`, the reachable
+part of every `push^[d] D` has at most `B · |S|` states. Drivers with at
+most `K` reachable states have finitely many classes under `≈` (two of
+them with equal unfoldings to depth `2K` are related: Moore's bound on the
+disjoint union), so some `i < j` as in Lemma B exist unless a start is
+`halt` or `loop` first, and the search for them is the decision procedure.
+
+The case `B = 1` needs none of the last paragraph's machinery: there the
+reachable states of `push D` inject into `S` by forgetting `(w, q')`, so
+every level is a driver on `S` itself, levels can be compared by equality,
+and the pigeonhole is on the finite type of such drivers. 57,955 of the
+121,885 machines of the family are of that kind, so it is the place to
+start. Blocks of `k` cells: replace `Fin n` by `Fin n ^ k` and the loop of
+19.2 by a run on `k` cells; nothing else changes.
+
+## 20. The pattern invariant for two-way counters: it does not exist as stated
+
+Added 2026-12-26. Section 17 proposed to bound the patterns that cells 1 to
+`d` can hold when a request passes cell `d`, so that Lemma C′ would apply.
+**The patterns are not bounded in number**, so that route is closed; what
+would work instead is at the end.
+
+**Three machines [N, each by listing the patterns over the first 400 margin
+words reachable from blank under every entering state].**
+
+| Machine, side | patterns of length 1, 2, 3, … |
+|---|---|
+| `0LB1LB_1RC1LA_1RD---_1RB0RD`, left | 3, 4, 5, 6, 7, 8, 9, 10, … |
+| `0LB0RC_1RA1LC_1RA0LD_1LA---`, left | 4, 6, 10, 15, 21, 28, 37, 45, … |
+| `---0LB_1LA0RC_1LD1RB_0RB1LD`, right | 3, 5, 8, 12, 17, 24, 33, 45, 61, 82, … |
+
+In the first the patterns of length `d` are `1^d` and the `d` words with a
+single blank: linear growth. In the second the growth is quadratic and in
+the third faster. So in none of them is the number bounded, and no
+invariant on patterns can make it so.
+
+**Why the first is still easy [H, for the instructions; N for the claim on
+inputs].** `A` is handed on as `B` over either symbol and `B` as `A` over a
+one. A pattern with a blank is doomed: when the answer comes back, `D`
+erases the ones on its way in, writes a one at the blank and answers `B`;
+the cell before hands `A` out again, which now meets an erased cell, comes
+back as `C` onto a one, and `C1` is the halt. So the patterns differ, but
+all those with a blank behave alike: they halt. On every input of up to 7
+cells (6,152 of them) the procedure of section 16 stops within 3 levels
+with drivers of at most 3 states after merging.
+
+**The second is not easy.** On inputs of 7 cells it needs up to 10 levels
+and 19 states after merging, and both grow with the input.
+
+**What would work.** The bound that matters is on the *behaviours* of
+pending patterns and not on the patterns. Two things stand in the way of a
+table for it:
+
+1. a pattern's behaviour is decided by the answer travelling back in
+   through the cells, and that trip can hand requests out again into cells
+   it has just changed (as in the first machine), so it is not one pass
+   over the pattern. A summary that stops at the first such request (I
+   tried this on paper) calls every one of these patterns alive and bounds
+   nothing;
+2. between two requests at depth `d` the first `d` cells go through their
+   idle contents, which for a counter are all `2^d` of them. A typing from
+   the near end in the manner of section 11 would have to type those too,
+   and they do not have finitely many behaviours.
+
+So the honest statement is that Lemmas A and B give a correct procedure for
+every machine with a finite side, it stopped on every input I gave it for
+machines of this kind, and I have no proof that it always stops outside
+`Carry`. The kinds left are as in section 17; nothing has changed in the
+counts since section 16.

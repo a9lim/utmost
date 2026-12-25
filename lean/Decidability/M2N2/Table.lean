@@ -5,6 +5,7 @@ import Decidability.M2N2.Table.Part3
 import Decidability.M2N2.Table.Part4
 import Decidability.M2N2.Table.Part5
 import Decidability.M2N2.Table.Part6
+import Decidability.M2N2.Table.Proved
 
 /-!
 # Certificate table of the class (2, 2)
@@ -40,7 +41,10 @@ def chunks : List Utmost.Cell.Chunk := [
   chunk12,
   chunk13]
 
-theorem covered : Utmost.Cell.Covered dsyms (Utmost.Cell.noFamily 2 2) proved 0 chunks :=
+/-- Every code a chunk lists as passing by a theorem has its decider in `proved`. -/
+theorem filed : Utmost.Cell.filedB proved chunks = true := by decide +kernel
+
+theorem covered : Utmost.Cell.Covered dsyms (Utmost.Cell.noFamily 2 2) 0 chunks :=
   .cons chunk0_check <|
   .cons chunk1_check <|
   .cons chunk2_check <|

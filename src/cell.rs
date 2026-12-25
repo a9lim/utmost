@@ -26,6 +26,7 @@ use std::ops::Range;
 use crate::enumerate::{symmetries, Table};
 use crate::rank::{self, Level};
 use crate::regular::Mitm;
+use crate::tm::{Action, Dir};
 use crate::Machine;
 
 /// One row of a class table: a machine, and the closed set and rank that
@@ -353,18 +354,278 @@ impl Cover {
 /// chunks per part module, or everything in one module if `file_chunks` is
 /// `0`. A machine counts whether or not it has its certificate, so without a
 /// bound on the weight the layout depends only on which machines need one.
+///
+/// A certificate that weighs more than `split_weight` is not put in a chunk.
+/// It gets modules of its own ([`split_modules`]) in which its checks are
+/// cut into pieces of about that weight, and its machine passes by the
+/// theorem they end in. That needs part modules, so it is not done when
+/// `file_chunks` is `0`.
 #[derive(Clone, Copy, Debug)]
 pub struct Layout {
     pub max_certs: usize,
     pub max_weight: u64,
     pub max_rows: u128,
     pub file_chunks: usize,
+    pub split_weight: u64,
 }
+
+/// What a chunk's comment says of a machine with neither a certificate nor a
+/// theorem.
+const NOTHING: &str = "nothing yet";
+
+/// How many pieces of a split certificate go into one module. Lean checks the
+/// theorems of a module one after another, and the kernel's memory for one is
+/// given back before the next.
+const SPLIT_FILE_PIECES: usize = 8;
 
 /// One emitted Lean module: its dotted name and its text.
 pub struct Module {
     pub name: String,
     pub text: String,
+}
+
+/// The line that says where a module other than the table's own comes from.
+/// It does not quote the command: a module's text is what Lake goes by, and a
+/// command that differs in a file name or a thread count must not make every
+/// module of the table new.
+fn emitted_with(module: &str) -> String {
+    format!("Emitted with `{module}`, which gives the command. Do not edit by hand.")
+}
+
+/// What each pair of a left state `a` and a right state `b` costs the rank
+/// check, the pair numbered `a * kr + b`, for the moves to the right and for
+/// the moves to the left (`Utmost.Rank.rightAt`, `leftAt`): one unit per
+/// transition looked at, and the matrix entries of all levels for each
+/// transition between unmarked classes, where the levels are compared. The
+/// kernel stops at the first level that is strict on a transition, so this
+/// is an upper bound.
+fn pair_costs(e: &Entry) -> (Vec<u64>, Vec<u64>) {
+    let c = &e.cert;
+    let (m, n, kl, kr) = (c.m, c.n, c.kl, c.kr);
+    let per_class: u64 = e.levels.iter().map(|l| (l.d * l.d) as u64).sum();
+    let marked = |a: usize, q: usize, s: usize, b: usize| c.nonhalt[((a * m + q) * n + s) * kr + b];
+    let (mut right, mut left) = (vec![0u64; kl * kr], vec![0u64; kl * kr]);
+    for a in 0..kl {
+        for b in 0..kr {
+            for q in 0..m {
+                for s in 0..n {
+                    let Action::Step { write, dir, next } = Table::decode(m as u8, e.table.cells[q * n + s]) else {
+                        continue;
+                    };
+                    let (w, q2) = (write as usize, next as usize);
+                    for x in 0..n {
+                        match dir {
+                            Dir::Right => {
+                                let compared = !marked(a, q, s, c.dr[b * n + x] as usize)
+                                    && !marked(c.dl[a * n + w] as usize, q2, x, b);
+                                right[a * kr + b] += 1 + if compared { per_class } else { 0 };
+                            }
+                            Dir::Left => {
+                                let compared = !marked(c.dl[a * n + x] as usize, q, s, b)
+                                    && !marked(a, q2, x, c.dr[b * n + w] as usize);
+                                left[a * kr + b] += 1 + if compared { per_class } else { 0 };
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+    (right, left)
+}
+
+/// Cut `0 .. costs.len()` into consecutive ranges of at most `max` cost each,
+/// or one item where a single item costs more. Returns the ends.
+fn cut_pieces(costs: &[u64], max: u64) -> Vec<usize> {
+    let mut ends = Vec::new();
+    let mut sum = 0u64;
+    for (i, &cost) in costs.iter().enumerate() {
+        if i > 0 && sum > 0 && sum.saturating_add(cost) > max {
+            ends.push(i);
+            sum = 0;
+        }
+        sum = sum.saturating_add(cost);
+    }
+    ends.push(costs.len());
+    ends
+}
+
+/// What one transition looked at by the closed set's check counts for, in
+/// the units of [`pair_costs`]: the kernel takes about as long over it as
+/// over that many matrix entries of a rank.
+const CLOSED_UNIT: u64 = 2;
+
+/// The closed set of a split certificate as a Lean term of type
+/// `Utmost.Mitm`, in the shape `Utmost.Mitm.ofPacked` reads: every table one
+/// number.
+fn lean_mitm_packed(c: &Mitm, sep: &str) -> String {
+    let width = |k: usize| (usize::BITS - (k.max(2) - 1).leading_zeros()) as usize;
+    let (bl, br) = (width(c.kl), width(c.kr));
+    format!(
+        "Utmost.Mitm.ofPacked {} {} {} {}{sep}{bl} {}{sep}{br} {}{sep}{}",
+        c.m,
+        c.n,
+        c.kl,
+        c.kr,
+        rank::packed_hex(&c.dl, bl),
+        rank::packed_hex(&c.dr, br),
+        bits_hex(&c.nonhalt)
+    )
+}
+
+/// The Lean of one certificate checked in pieces, for a certificate too heavy
+/// for one kernel computation. The modules, under `<module>.Split<code>`:
+///
+/// - `.Data`: the machine, the closed set, the levels and the decider;
+/// - `.Shape`: the closed set and the levels have the shapes their checks ask;
+/// - `.Closed<k>`: the pieces of the closed set's check;
+/// - `.Right<k>` and `.Left<k>`: the pieces of the rank's check;
+/// - `<module>.Split<code>` itself, which puts them together into
+///   `decided : Utmost.MachineDecidedBy machine decider`.
+///
+/// A piece is a range of pairs of a left state and a right state and one
+/// `decide +kernel` theorem, of at most about `max` weight ([`pair_costs`]),
+/// and a module holds [`SPLIT_FILE_PIECES`] of them. The tables are packed
+/// so that reading a field leaves little behind (`Utmost.Mitm.ofPacked`,
+/// `Utmost.Level.ofPackedRows`). Returns the modules, the last one last, and
+/// the machine as one that passes by that theorem.
+pub fn split_modules(e: &Entry, module: &str, max: u64) -> (Vec<Module>, Proved) {
+    let (m, n) = (e.cert.m, e.cert.n);
+    let code = e.table.index();
+    let spec = e.table.to_machine().format_standard();
+    let name = format!("{module}.Split{code}");
+    let head = |imports: &[String], title: &str| {
+        let imports: String = imports.iter().map(|i| format!("import {i}\n")).collect();
+        format!("{imports}\n/-!\n# {title}\n\n{}\n-/\n\nnamespace {name}\n", emitted_with(module))
+    };
+    let foot = format!("\nend {name}\n");
+    let levels: Vec<String> = rank::lean_levels(&e.cert, &e.levels)
+        .iter()
+        .map(|l| format!("  {}", l.replacen(".ofPacked ", ".ofPackedRows ", 1)))
+        .collect();
+    let mut out = vec![Module {
+        name: format!("{name}.Data"),
+        text: format!(
+            "{}\n/-- `{spec}`, the machine of code {code}. -/\n\
+             def machine : Utmost.TM {m} {n} := Utmost.TM.ofCode {m} {n} {code}\n\n\
+             set_option maxRecDepth 100000 in\n\
+             /-- A closed set of configurations of `machine` that never halt: {} by {} states. -/\n\
+             def closed : Utmost.Mitm :=\n  {}\n\n\
+             set_option maxRecDepth 100000 in\n\
+             /-- A rank that falls at every step of `machine` outside `closed`: {} levels,\n    \
+             weight {}. -/\n\
+             def levels : List Utmost.Level := [\n{}]\n\n\
+             /-- Run `machine` until it halts or enters `closed`. -/\n\
+             def decider : Fin {m} → Utmost.Tape {n} → Bool :=\n  \
+             Utmost.Rank.decide closed levels machine\n{foot}",
+            head(&["Utmost.Cell".to_string()], &format!("The certificate of `{spec}`")),
+            e.cert.kl,
+            e.cert.kr,
+            lean_mitm_packed(&e.cert, "\n    "),
+            e.levels.len(),
+            e.weight(),
+            levels.join(",\n")
+        ),
+    }];
+    let data = out[0].name.clone();
+    out.push(Module {
+        name: format!("{name}.Shape"),
+        text: format!(
+            "{}\ntheorem closed_shape : closed.shapeB {n} = true := by\n  decide +kernel\n\n\
+             theorem levels_shape : levels.all (Utmost.Rank.shapeB closed {n}) = true := by\n  decide +kernel\n{foot}",
+            head(&[data.clone()], &format!("The shapes of the closed set of `{spec}` and of its levels"))
+        ),
+    });
+    // The pieces of one check on one side: the theorems `<prefix><j>`, each
+    // `<check> lo hi = true`, spread over the modules `<file><k>`.
+    let pairs = e.cert.kl * e.cert.kr;
+    let mut pieces = |prefix: &str, check: &str, file: &str, what: &str, costs: &[u64]| -> Vec<usize> {
+        let ends = cut_pieces(costs, max);
+        let mut lo = 0usize;
+        let texts: Vec<String> = ends
+            .iter()
+            .enumerate()
+            .map(|(j, &hi)| {
+                let text = format!(
+                    "\n/-- Pairs {lo} to {}, weight at most {}. -/\n\
+                     theorem {prefix}{j} : {check} {lo} {hi} = true := by\n  decide +kernel\n",
+                    hi - 1,
+                    costs[lo..hi].iter().sum::<u64>()
+                );
+                lo = hi;
+                text
+            })
+            .collect();
+        let from = out.iter().filter(|x| x.name.starts_with(&format!("{name}.{file}"))).count();
+        for (k, part) in texts.chunks(SPLIT_FILE_PIECES).enumerate() {
+            out.push(Module {
+                name: format!("{name}.{file}{}", from + k),
+                text: format!("{}{}{foot}", head(&[data.clone()], &format!("{what} of `{spec}`, in pieces")), part.concat()),
+            });
+        }
+        ends
+    };
+    let flat = vec![CLOSED_UNIT * (m * n * n) as u64; pairs];
+    let closed_right =
+        pieces("closedRight", "closed.rightOn machine", "Closed", "The check of the closed set", &flat);
+    let closed_left = pieces("closedLeft", "closed.leftOn machine", "Closed", "The check of the closed set", &flat);
+    let (right, left) = pair_costs(e);
+    let rank_right = pieces(
+        "right",
+        "Utmost.Rank.rightOn closed levels machine",
+        "Right",
+        "The check of the rank on moves to the right",
+        &right,
+    );
+    let rank_left = pieces(
+        "left",
+        "Utmost.Rank.leftOn closed levels machine",
+        "Left",
+        "The check of the rank on moves to the left",
+        &left,
+    );
+    let imports: Vec<String> = out[1..].iter().map(|p| p.name.clone()).collect();
+    let list = |ends: &[usize]| ends.iter().map(|x| x.to_string()).collect::<Vec<_>>().join(", ");
+    let chain = |prefix: &str, count: usize| {
+        (0..count).map(|j| format!(".cons {prefix}{j} <|\n    ")).collect::<String>() + ".nil"
+    };
+    let count = closed_right.len() + closed_left.len() + rank_right.len() + rank_left.len();
+    out.push(Module {
+        name: name.clone(),
+        text: format!(
+            "{}\nset_option maxRecDepth {depth} in\n\
+             /-- The closed set passes its check: the pieces cover every pair of a left state\n    \
+             and a right state. -/\n\
+             theorem closed_check : closed.check machine = true :=\n  \
+             Utmost.Mitm.check_of_pieces closed_shape\n    [{}]\n    [{}]\n    \
+             ({}) (by decide +kernel)\n    ({}) (by decide +kernel)\n\n\
+             set_option maxRecDepth {depth} in\n\
+             /-- The rank passes its check, likewise. -/\n\
+             theorem rank_check : Utmost.Rank.check closed levels machine = true :=\n  \
+             Utmost.Rank.check_of_pieces levels_shape\n    [{}]\n    [{}]\n    \
+             ({}) (by decide +kernel)\n    ({}) (by decide +kernel)\n\n\
+             /-- `{spec}` halts from a configuration exactly when `decider` says so. -/\n\
+             theorem decided : Utmost.MachineDecidedBy machine decider :=\n  \
+             Utmost.machineDecidedBy_of_rank closed_check rank_check\n{foot}",
+            head(&imports, &format!("`{spec}` is decided, by a certificate checked in pieces")),
+            list(&closed_right),
+            list(&closed_left),
+            chain("closedRight", closed_right.len()),
+            chain("closedLeft", closed_left.len()),
+            list(&rank_right),
+            list(&rank_left),
+            chain("right", rank_right.len()),
+            chain("left", rank_left.len()),
+            depth = 4 * count + 1000
+        ),
+    });
+    let proved = Proved {
+        table: e.table,
+        decider: format!("{name}.decider"),
+        theorem: format!("{name}.decided"),
+        import: name,
+    };
+    (out, proved)
 }
 
 /// Emit the Lean of the table of the class `(m, n)` and the kernel checks of
@@ -390,23 +651,35 @@ pub fn emit_lean(
 ) -> Vec<Module> {
     // Every machine that needs a certificate or a theorem takes a place, in
     // code order: its certificate, or a note of why there is none.
-    let mut order: Vec<(Table, Result<&Entry, &str>)> = entries.iter().map(|e| (e.table, Ok(e))).collect();
+    // A certificate over the split weight leaves the table for modules of
+    // its own and comes back as a machine with a theorem.
+    let split = if layout.file_chunks == 0 { u64::MAX } else { layout.split_weight };
+    let mut split_out: Vec<Module> = Vec::new();
+    let mut split_proved: Vec<Proved> = Vec::new();
+    for e in entries.iter().filter(|e| e.weight() > split) {
+        let (modules, proved) = split_modules(e, module, split);
+        split_out.extend(modules);
+        split_proved.push(proved);
+    }
+    let entries: Vec<&Entry> = entries.iter().filter(|e| e.weight() <= split).collect();
+    let mut order: Vec<(Table, Result<&Entry, &str>)> = entries.iter().map(|e| (e.table, Ok(*e))).collect();
     order.extend(cover.proved.iter().map(|p| (p.table, Err("a theorem"))));
-    order.extend(cover.missing.iter().map(|t| (*t, Err("nothing yet"))));
+    order.extend(split_proved.iter().map(|p| (p.table, Err("a certificate checked in pieces"))));
+    order.extend(cover.missing.iter().map(|t| (*t, Err(NOTHING))));
     order.sort_by_key(|(t, _)| t.index());
     let codes: Vec<u128> = order.iter().map(|(t, _)| t.index()).collect();
     let weights: Vec<u64> = order.iter().map(|(_, e)| e.map_or(0, Entry::weight)).collect();
     let cut = chunks(&codes, &weights, code_count(m, n), layout.max_certs, layout.max_weight, layout.max_rows);
     let family = &cover.term;
 
-    let header = |imports: &[String], title: &str, body: &str| {
+    let own = format!("Emitted by `{command}`. Do not edit by hand.");
+    let other = emitted_with(module);
+    let header = |imports: &[String], title: &str, body: &str, origin: &str| {
         let imports: String = imports.iter().map(|i| format!("import {i}\n")).collect();
-        format!(
-            "{imports}\n/-!\n# {title}\n\nEmitted by `{command}`. Do not edit by hand.\n{body}-/\n\nnamespace {module}\n"
-        )
+        format!("{imports}\n/-!\n# {title}\n\n{origin}\n{body}-/\n\nnamespace {module}\n")
     };
     let footer = format!("\nend {module}\n");
-    let mut proved: Vec<&Proved> = cover.proved.iter().collect();
+    let mut proved: Vec<&Proved> = cover.proved.iter().chain(&split_proved).collect();
     proved.sort_by_key(|p| p.table.index());
     let mut covered = "the least machine of every symmetry orbit with a halting transition".to_string();
     if cover.rows > 0 {
@@ -443,20 +716,25 @@ pub fn emit_lean(
             )
         }
     );
-    let mut syms = format!(
+    let syms = format!(
         "\n/-- The symmetries of the class other than the identity. -/\n{}\n\
          /-- The same symmetries on digits: where each cell of the image comes from, and\n    \
          what each digit becomes. -/\n{}\n\
-         theorem dsyms_ok : Utmost.Cell.dsymsOK syms dsyms = true := by decide +kernel\n\n\
-         /-- The machines decided by a theorem of their own in place of a certificate,\n    \
-         each code with its decider. -/\n\
-         def proved : List (Nat × (Fin {m} → Utmost.Tape {n} → Bool)) := [",
+         theorem dsyms_ok : Utmost.Cell.dsymsOK syms dsyms = true := by decide +kernel\n",
         lean_symmetries(m, n),
         lean_digit_symmetries(m, n)
     );
+    // The deciders and their theorems are kept apart from the chunks: no
+    // chunk mentions them, so one more theorem leaves every other chunk as
+    // it was.
+    let mut filed = format!(
+        "\n/-- The machines decided by a theorem of their own in place of a certificate,\n    \
+         each code with its decider. -/\n\
+         def proved : List (Nat × (Fin {m} → Utmost.Tape {n} → Bool)) := ["
+    );
     for (j, p) in proved.iter().enumerate() {
         let _ = write!(
-            syms,
+            filed,
             "\n  ({}, {}){} -- {}",
             p.table.index(),
             p.decider,
@@ -465,20 +743,23 @@ pub fn emit_lean(
         );
     }
     let _ = write!(
-        syms,
-        "{}]\n\n/-- Each of those deciders is right for its machine. -/\n\
+        filed,
+        "{}]\n\n{}/-- Each of those deciders is right for its machine. -/\n\
          theorem proved_ok : Utmost.Cell.Proved proved :=\n",
-        if proved.is_empty() { "" } else { "\n" }
+        if proved.is_empty() { "" } else { "\n" },
+        // The proof is one application per machine, nested.
+        if proved.len() > 50 { format!("set_option maxRecDepth {} in\n", 8 * proved.len() + 1000) } else { String::new() }
     );
     for p in &proved {
-        let _ = writeln!(syms, "  .cons {} (by decide +kernel) <|", p.theorem);
+        let _ = writeln!(filed, "  .cons {} (by decide +kernel) <|", p.theorem);
     }
-    syms.push_str("  .nil\n");
+    filed.push_str("  .nil\n");
     let mut base = vec!["Utmost.Cell".to_string()];
     base.extend(cover.imports.iter().cloned());
+    let mut theorems = vec!["Utmost.Cell".to_string()];
     for p in &proved {
-        if !base.contains(&p.import) {
-            base.push(p.import.clone());
+        if !theorems.contains(&p.import) {
+            theorems.push(p.import.clone());
         }
     }
 
@@ -489,6 +770,12 @@ pub fn emit_lean(
         let bare: Vec<String> = order[range.clone()]
             .iter()
             .filter_map(|(t, e)| e.err().map(|why| format!("`{}` ({why})", t.to_machine().format_standard())))
+            .collect();
+        // The codes of the chunk that pass by a theorem.
+        let own: Vec<String> = order[range.clone()]
+            .iter()
+            .filter(|(_, e)| e.is_err_and(|why| why != NOTHING))
+            .map(|(t, _)| t.index().to_string())
             .collect();
         // The elaborator's default recursion limit is too low for some of
         // the largest certificates of (2, 3).
@@ -514,11 +801,12 @@ pub fn emit_lean(
         }
         let _ = write!(
             text,
-            "{}]⟩\n\n\
+            "{}], [{}]⟩\n\n\
              theorem chunk{i}_check :\n    \
-             Utmost.Cell.Chunk.check dsyms {family} proved {lo} chunk{i} = true := by\n  \
+             Utmost.Cell.Chunk.check dsyms {family} {lo} chunk{i} = true := by\n  \
              decide +kernel\n",
-            if certs.is_empty() { "" } else { "\n" }
+            if certs.is_empty() { "" } else { "\n" },
+            own.join(", ")
         );
         chunk_texts.push(text);
         lo = *hi;
@@ -527,14 +815,16 @@ pub fn emit_lean(
     let names: Vec<String> = (0..cut.len()).map(|i| format!("chunk{i}")).collect();
     let mut assembly = format!(
         "\n/-- The whole table, in code order. -/\n\
-         def chunks : List Utmost.Cell.Chunk := [\n  {}]\n\n",
+         def chunks : List Utmost.Cell.Chunk := [\n  {}]\n\n\
+         /-- Every code a chunk lists as passing by a theorem has its decider in `proved`. -/\n\
+         theorem filed : Utmost.Cell.filedB proved chunks = true := by decide +kernel\n\n",
         names.join(",\n  ")
     );
     if cut.len() > 100 {
         // The proof below is one application per chunk, nested.
         let _ = writeln!(assembly, "set_option maxRecDepth {} in", 4 * cut.len() + 1000);
     }
-    let _ = writeln!(assembly, "theorem covered : Utmost.Cell.Covered dsyms {family} proved 0 chunks :=");
+    let _ = writeln!(assembly, "theorem covered : Utmost.Cell.Covered dsyms {family} 0 chunks :=");
     for name in &names {
         let _ = writeln!(assembly, "  .cons {name}_check <|");
     }
@@ -547,13 +837,19 @@ pub fn emit_lean(
 
     let title = format!("Certificate table of the class ({m}, {n})");
     if layout.file_chunks == 0 {
-        let text = format!("{}{syms}{}{assembly}{footer}", header(&base, &title, &about), chunk_texts.concat());
+        for import in &theorems[1..] {
+            base.push(import.clone());
+        }
+        let text =
+            format!("{}{syms}{filed}{}{assembly}{footer}", header(&base, &title, &about, &own), chunk_texts.concat());
         return vec![Module { name: module.to_string(), text }];
     }
-    let mut out = vec![Module {
+    let mut out = split_out;
+    let split_count = out.len();
+    out.push(Module {
         name: format!("{module}.Syms"),
-        text: format!("{}{syms}{footer}", header(&base, &format!("Symmetries of the class ({m}, {n})"), "")),
-    }];
+        text: format!("{}{syms}{footer}", header(&base, &format!("Symmetries of the class ({m}, {n})"), "", &other)),
+    });
     for (k, part) in chunk_texts.chunks(layout.file_chunks).enumerate() {
         let first = k * layout.file_chunks;
         out.push(Module {
@@ -563,16 +859,25 @@ pub fn emit_lean(
                 header(
                     &[format!("{module}.Syms")],
                     &format!("{title}, chunks {first} to {}", first + part.len() - 1),
-                    ""
+                    "",
+                    &other
                 ),
                 part.concat()
             ),
         });
     }
-    let imports: Vec<String> = out[1..].iter().map(|p| p.name.clone()).collect();
+    let mut imports: Vec<String> = out[split_count + 1..].iter().map(|p| p.name.clone()).collect();
+    imports.push(format!("{module}.Proved"));
+    out.push(Module {
+        name: format!("{module}.Proved"),
+        text: format!(
+            "{}{filed}{footer}",
+            header(&theorems, &format!("Machines of the class ({m}, {n}) decided by theorems of their own"), "", &other)
+        ),
+    });
     out.push(Module {
         name: module.to_string(),
-        text: format!("{}{assembly}{footer}", header(&imports, &title, &about)),
+        text: format!("{}{assembly}{footer}", header(&imports, &title, &about, &own)),
     });
     out
 }
@@ -584,6 +889,35 @@ mod tests {
     use crate::enumerate::Enumerator;
     use crate::rank_cmd::rank_machine;
     use crate::survey::{Surveyor, MAX_DERIVED_STATES};
+
+    /// How many chunks list `code` among their machines with a theorem.
+    fn chunks_listing(text: &str, code: &str) -> usize {
+        text.lines()
+            .filter(|line| {
+                line.rsplit_once("], [").is_some_and(|(_, tail)| {
+                    tail.strip_suffix("]⟩").is_some_and(|list| list.split(", ").any(|c| c == code))
+                })
+            })
+            .count()
+    }
+
+    /// Pieces are consecutive, end at the last item, and stay under the bound
+    /// unless one item alone is over it.
+    #[test]
+    fn pieces_partition_the_pairs() {
+        let costs = [5u64, 1, 1, 9, 2, 2, 30, 1, 1, 1, 0, 0];
+        for max in [1u64, 6, 12, 100] {
+            let ends = cut_pieces(&costs, max);
+            assert_eq!(*ends.last().unwrap(), costs.len());
+            let mut lo = 0;
+            for &hi in &ends {
+                assert!(hi > lo);
+                assert!(costs[lo..hi].iter().sum::<u64>() <= max || hi == lo + 1, "{max} {lo} {hi}");
+                lo = hi;
+            }
+        }
+        assert_eq!(cut_pieces(&[0, 0, 0], 5), vec![3]);
+    }
 
     /// Chunks are consecutive, end at the last code, and respect both bounds.
     #[test]
@@ -679,7 +1013,7 @@ mod tests {
         filed.sort();
         assert_eq!(filed, needed);
 
-        let layout = Layout { max_certs: 64, max_weight: u64::MAX, max_rows: 1024, file_chunks: 0 };
+        let layout = Layout { max_certs: 64, max_weight: u64::MAX, max_rows: 1024, file_chunks: 0, split_weight: u64::MAX };
         let none = Cover::none(2, 2);
         let one = emit_lean(2, 2, &entries, &none, layout, "Decidability.M2N2.Table", "utmost rank 2 2 --lean X");
         assert_eq!(one.len(), 1);
@@ -688,7 +1022,9 @@ mod tests {
         assert_eq!(lean.matches("Utmost.Mitm.ofTables").count(), 625);
         assert_eq!(lean.matches("Utmost.Cell.symmetryOfTables").count(), 3);
         let cut = chunks(&filed, &vec![1; filed.len()], 6561, 64, u64::MAX, 1024);
-        assert_eq!(lean.matches("Utmost.Cell.Chunk.check dsyms (Utmost.Cell.noFamily 2 2) proved ").count(), cut.len());
+        assert_eq!(lean.matches("Utmost.Cell.Chunk.check dsyms (Utmost.Cell.noFamily 2 2) ").count(), cut.len());
+        // No machine passes by a theorem, so no chunk lists a code.
+        assert_eq!(lean.matches("], []⟩\n").count(), cut.len());
         assert!(lean.contains("def proved : List (Nat × (Fin 2 → Utmost.Tape 2 → Bool)) := []\n"));
         assert!(lean.contains("theorem proved_ok : Utmost.Cell.Proved proved :=\n  .nil\n"));
 
@@ -727,9 +1063,13 @@ mod tests {
             "utmost rank 2 2 --lean X",
         );
         let count = cut.len().div_ceil(3);
-        assert_eq!(parts.len(), count + 2);
+        assert_eq!(parts.len(), count + 3);
         assert_eq!(parts[0].name, "Decidability.M2N2.Table.Syms");
-        assert_eq!(parts[count + 1].name, "Decidability.M2N2.Table");
+        assert_eq!(parts[count + 1].name, "Decidability.M2N2.Table.Proved");
+        assert_eq!(parts[count + 2].name, "Decidability.M2N2.Table");
+        // The deciders are in a module of their own that no chunk imports.
+        assert!(parts[count + 1].text.contains("def proved ") && !parts[0].text.contains("proved"));
+        assert!(parts[count + 2].text.contains("import Decidability.M2N2.Table.Proved\n"));
         let all: String = parts.iter().map(|p| p.text.as_str()).collect();
         for needle in [
             "def syms ",
@@ -738,6 +1078,7 @@ mod tests {
             "def proved ",
             "theorem proved_ok ",
             "def chunks ",
+            "theorem filed ",
             "theorem covered ",
             "theorem upTo_chunks ",
         ] {
@@ -751,8 +1092,56 @@ mod tests {
         for (k, part) in parts[1..=count].iter().enumerate() {
             assert_eq!(part.name, format!("Decidability.M2N2.Table.Part{k}"));
             assert!(part.text.starts_with("import Decidability.M2N2.Table.Syms\n"));
-            assert!(parts[count + 1].text.contains(&format!("import {}\n", part.name)));
+            assert!(!part.text.contains("proved"));
+            assert!(parts[count + 2].text.contains(&format!("import {}\n", part.name)));
         }
+
+        // A certificate over the split weight leaves the table for modules
+        // of its own, checked in pieces, and its machine passes by the
+        // theorem they end in.
+        let limit = entries.iter().map(Entry::weight).max().unwrap() - 1;
+        let heavy: Vec<&Entry> = entries.iter().filter(|e| e.weight() > limit).collect();
+        assert!(!heavy.is_empty() && heavy.len() < 100);
+        let split = emit_lean(
+            2,
+            2,
+            &entries,
+            &none,
+            Layout { file_chunks: 3, split_weight: limit, ..layout },
+            "Decidability.M2N2.Table",
+            "utmost rank 2 2 --lean X",
+        );
+        let all: String = split.iter().map(|p| p.text.as_str()).collect();
+        assert_eq!(all.matches("Utmost.Mitm.ofTables").count(), 625 - heavy.len());
+        assert_eq!(all.matches("Utmost.Mitm.ofPacked ").count(), heavy.len());
+        assert_eq!(all.matches("(a certificate checked in pieces)").count(), heavy.len());
+        for e in &heavy {
+            let name = format!("Decidability.M2N2.Table.Split{}", e.table.index());
+            for part in ["", ".Data", ".Shape", ".Closed0", ".Right0", ".Left0"] {
+                assert!(split.iter().any(|p| p.name == format!("{name}{part}")), "{name}{part}");
+            }
+            assert!(all.contains(&format!("\n  ({}, {name}.decider)", e.table.index())));
+            // Its chunk lists the code among those with a theorem.
+            assert_eq!(chunks_listing(&all, &e.table.index().to_string()), 1);
+            assert!(all.contains(&format!("\n  .cons {name}.decided (by decide +kernel) <|\n")));
+            let pairs = e.cert.kl * e.cert.kr;
+            let (right, left) = pair_costs(e);
+            assert_eq!((right.len(), left.len()), (pairs, pairs));
+            let root = &split.iter().find(|p| p.name == name).unwrap().text;
+            assert_eq!(root.matches(&format!("{pairs}]\n")).count(), 4, "four lists of pieces end at the last pair");
+        }
+        // With one module there is nowhere to put them, so nothing is split.
+        let whole = emit_lean(
+            2,
+            2,
+            &entries,
+            &none,
+            Layout { split_weight: limit, ..layout },
+            "Decidability.M2N2.Table",
+            "utmost rank 2 2 --lean X",
+        );
+        assert_eq!(whole.len(), 1);
+        assert_eq!(whole[0].text.matches("Utmost.Mitm.ofTables").count(), 625);
 
         // A machine with a theorem of its own is filed in `proved` under its
         // code, with the module of the theorem imported, and takes no
@@ -772,6 +1161,10 @@ mod tests {
         assert!(with.starts_with("import Utmost.Cell\nimport Own.Module\n"));
         assert!(with.contains(&format!("\n  ({}, Own.decide) -- {spec}\n]\n", own.index())));
         assert!(with.contains("theorem proved_ok : Utmost.Cell.Proved proved :=\n  .cons Own.decided (by decide +kernel) <|\n  .nil\n"));
+        // The chunk that holds the machine lists its code, and no other chunk
+        // lists anything.
+        assert_eq!(with.matches(&format!("], [{}]⟩\n", own.index())).count(), 1);
+        assert_eq!(with.matches("], []⟩\n").count(), cut.len() - 1);
         assert_eq!(with.matches("Utmost.Mitm.ofTables").count(), 624);
         // The machine keeps its place in the layout, so every other chunk is
         // what it was, and the same holds for a machine with nothing yet.

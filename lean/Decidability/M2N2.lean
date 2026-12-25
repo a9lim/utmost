@@ -33,7 +33,7 @@ def decide : Utmost.TM 2 2 → Fin 2 → Utmost.Tape 2 → Bool :=
     when `M` halts from state `q` on the tape `t`. -/
 theorem decidedBy : Utmost.DecidedBy decide :=
   Utmost.Cell.decidedBy_of_covered Table.syms Table.dsyms _ Table.proved Table.chunks
-    Table.dsyms_ok Table.proved_ok Table.covered Table.upTo_chunks
+    Table.dsyms_ok Table.proved_ok Table.filed Table.covered Table.upTo_chunks
 
 /-! ## The decider runs
 

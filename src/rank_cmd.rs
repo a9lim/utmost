@@ -221,9 +221,9 @@ const USAGE: &str = "usage: utmost rank <SPEC> | <M> <N> [--from FILE] [--out FI
                    [--experiments E] [--learn-states K] [--splits K]
                    [--shapes D:B,D:B,...] [--conflicts N] [--lean IDENT]
                    [--chunk-certs K] [--chunk-weight W] [--chunk-rows R] [--lean-root DIR]
-                   [--file-chunks J] [--family-term TERM] [--family-import MODULE]...
-                   [--proved FILE]... [--allow-missing] [--exempt PATTERN]...
-                   [--time-limit SECONDS]
+                   [--file-chunks J] [--split-weight W] [--family-term TERM]
+                   [--family-import MODULE]... [--proved FILE]... [--allow-missing]
+                   [--exempt PATTERN]... [--time-limit SECONDS]
 
 Find a closed regular set of configurations that never halt (as `utmost
 decide` does) and a rank that falls at every step outside it: a list of
@@ -265,7 +265,12 @@ certificate gets a chunk of its own. A machine keeps its place in a chunk
 whether it has a certificate, a theorem or nothing yet, so without
 --chunk-weight supplying one later changes that chunk only. That is one module on standard output, or with --lean-root DIR files
 under the Lake source root DIR; there, --file-chunks J spreads the chunks over
-part modules of J chunks each, which Lake builds in parallel. With --families
+part modules of J chunks each, which Lake builds in parallel. With
+--split-weight W (and --file-chunks) a certificate that weighs more than W is
+left out of the chunks: it gets modules of its own, <MODULE>.Split<code>, in
+which its checks are cut into pieces of at most about W, each piece a kernel
+computation of its own, and its machine passes by the theorem they end in.
+The kernel's memory for one computation grows with the weight. With --families
 the table is checked against a Lean family, named by --family-term and found
 in the modules --family-import gives; it has to accept what the families
 listed accept. --proved FILE names machines that pass by a Lean theorem of
@@ -312,7 +317,8 @@ pub fn run(args: &[String]) -> Result<(), String> {
     let mut sample = 1u64;
     let mut out_path: Option<String> = None;
     let mut lean: Option<String> = None;
-    let mut layout = cell::Layout { max_certs: 64, max_weight: u64::MAX, max_rows: 1024, file_chunks: 0 };
+    let mut layout =
+        cell::Layout { max_certs: 64, max_weight: u64::MAX, max_rows: 1024, file_chunks: 0, split_weight: u64::MAX };
     let mut lean_root: Option<String> = None;
     let mut slice = (0u64, 1u64);
     let mut families: Vec<&'static family::Family> = Vec::new();
@@ -358,6 +364,7 @@ pub fn run(args: &[String]) -> Result<(), String> {
             "--chunk-rows" => layout.max_rows = val.parse().map_err(|_| bad())?,
             "--chunk-weight" => layout.max_weight = val.parse().map_err(|_| bad())?,
             "--file-chunks" => layout.file_chunks = val.parse().map_err(|_| bad())?,
+            "--split-weight" => layout.split_weight = val.parse().map_err(|_| bad())?,
             "--lean-root" => lean_root = Some(val.clone()),
             "--exempt" => exempt.push(val.clone()),
             "--time-limit" => time_limit = Some(val.parse::<f64>().ok().filter(|s| *s > 0.0).ok_or_else(bad)?),
