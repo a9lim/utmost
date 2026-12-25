@@ -2384,6 +2384,121 @@ mismatch in any of them **[N]**. Lemma S2's procedure is not implemented.
 What `Sweep` is not: `Typed` (section 11) does not take these machines even
 at the larger bounds, although a residue is a type; I did not find out why.
 
+**In Lean [L]** (2026-12-25). `lean/Utmost/Sweeper.lean`, for any number of
+states and symbols:
+
+    Sweeper.decided_of_cert :
+      certB D K M c = true → MachineDecidedBy M (decideC K c M)
+    Sweeper.machineDecidedBy (ps : List Nat) (D K : Nat) (M : TM m n) :
+      test ps D K M = true → MachineDecidedBy M (decide ps D K M)
+    Sweeper.family : Family m n     -- test [1, 2, 3, 4, 6, 12] 72 60000
+
+A certificate `c` says which side sweeps and holds a certificate of `Typed`
+(section 11: a table of `Margin` or a typing) for the other side and a table
+for the sweeping one. `test` takes it from a search, a port of
+`multipliers.rs` that is not proved; what is proved is that a certificate
+that passes `certB` decides the machine. Axioms: `test`, `decide` and `certB`
+`propext`; the theorems `propext`, `Classical.choice`, `Quot.sound`. Lemma P
+is proved and not cited: `lean/Utmost/Paste.lean`, on the tape as a function
+of the cell, carried here to a visit on a zipper (`pump_halt`, `pump_back`,
+`pump_beyond`, `pump_before`). **The family takes all 12,670**, with no
+restriction on the blocks: its test is true of every one of them, evaluated
+by `lean --run` and not in the kernel, which has checked twenty. Lemmas P
+and S1 hold as the Lean statements below; Lemma S2 holds with another proof.
+What differs, and what the text above needed:
+
+- *A block is three words, and a rule is two equalities of words.* An entry
+  of the table is `(pre, rep, post)`; its word with the counter `L` is
+  `pre repᴸ post`, for `L ≥ 1` (`rep` empty: one word, `L = 0`). The rule of
+  a block for a state is one run, on the word with the counter `0`, written
+  `a s b` with `|s| = |rep|` and `a` not empty, and checked to satisfy
+  `a s s b = pre rep post`. A run that comes back leaving `a' s' b'` names an
+  entry and a counter `c ≥ 1`, and the check is that `a' s'ᵗ⁺¹ b'` and
+  `a' s'ᵗ⁺² b'` are that entry's words with the counters `c` and `c + 1`
+  (`t` below). Two instances give all of them (`pump_words`: if
+  `a s b = u rᶜ v` and `a s s b = u rᶜ⁺¹ v` then `a sʲ⁺¹ b = u rᶜ⁺ʲ v`), with
+  no assumption on how `s` lies in the block. So the units, the residues
+  modulo 12, "both cuts inside the `u'`-part" and "`|u|` divides `MC`" are
+  not in the statement, and the step "the same for the answer" of Lemma S1 is
+  a check. The tool's block `(x, u, y, r)` is the entry with
+  `pre = x u^((24 + r)/|u|)`, `rep = u^(12/|u|)`, `post = y`.
+- *The counters a rule is used for.* By item 4 the answer to a short word of
+  a block may be a word of `K` and not of a block, and Lemma S1 does not say
+  from which length the rule holds. A row of the Lean table has a list
+  `small`: the visits to the words with the counters `1, …, t`,
+  `t = |small|`, are followed directly, each with its own check as for a
+  word, and the rule answers the counters above `t`, where its answer has
+  the counter `c + (L − t − 1) ≥ 1`.
+- *"From some moment on the head stays beyond `s`, or before `s`"* (Lemma P,
+  third case) is a hypothesis about an endless run, and a check needs
+  something finite that implies it. There are two certificates. `beyond a b
+  k`: after `a` steps a stretch of `b` steps comes round in the sense of
+  `Margin.loopB`, keeping `k` cells behind the head; the cell from which the
+  run then holds the repeating zipper is beyond `s`; and the two cuts have
+  equal crossing sequences after `a + b` steps. `before a b`: after `a`
+  steps the head is before `s`, `b ≥ 1` steps later the state and the whole
+  zipper are as they were, the cut before `s` is not crossed in between, and
+  the two cuts have equal crossing sequences after `a` steps. The tool's
+  test for "never" yields one of the two for every rule of the 12,670 that
+  needs one.
+- *Lemma S2 by a bound, not by the stopping rule.* The procedure (a)–(c) is
+  not what Lean has. Its proof that one of them happens is a limit argument
+  and gives no bound, and (b) leaves out a run that from some moment never
+  enters the open margin again, which has no next moment. In Lean the machine
+  is a system (`sstep`): a control (state, the input cells, the type of the
+  finite side, the entry of the open side) and the counter; a step of the
+  system is a step of the machine on the input or a whole visit to a
+  margin, and a visit that never ends is a step to the same configuration.
+  With the *threshold* `H` one more than the longest `small`, the system
+  does not look at a counter `L ≥ H` (its step commutes with adding to it),
+  a step raises the counter by at most the *rise* `D` of the table, and a
+  step from below `H` leaves it at most the *jump* `J`, found by running the
+  answers below `H`. For such a system `Utmost/Threshold.lean` proves: it
+  halts exactly when it halts within `N · (J + H + N · D + 1)` steps, `N`
+  the number of control states, here `nʰ · h · m ·` (types of the finite
+  side) `·` (entries), `h` the cells of the input. The decider runs the
+  system that long. The argument is (c) and one step more (`stretch_le`):
+  in a run that halts, along a stretch of moments at or above `H` the
+  counter never exceeds its value at the start of the stretch by more than
+  `N · D`, because among the first `N + 1` of them two have the same
+  control, by (c) the counter is smaller at the second, and from then on the
+  stretch goes on with that period, lower each time round.
+- *The finite side* is any certificate of `Typed`, not only a list of words;
+  the search produces lists of words.
+- *The period.* Nothing in the check knows the number 12. The search takes
+  the period as an argument (a block is `x uᵏ y` with `k·|u| ≥ 3p` and
+  `k·|u| ≡ r` modulo `p`, the rule's run on the word with `2p + r` cells),
+  and the family tries `p = 1, 2, 3, 4, 6, 12` in turn and keeps the first
+  certificate that passes. With `p = 12` it is the tool's search. A shorter
+  period gives a smaller table and a cheaper check: of the 12,670 the
+  family settles 109 with `p = 1`, 7,169 with `p = 2`, 2,389 with `p = 3`,
+  2,011 with `p = 4`, 887 with `p = 6` and 105 with `p = 12`.
+- *More than two symbols.* The check and the theorem are for any `n`; the
+  search knows only the tool's ten units, which are words over `0` and `1`.
+
+**Compared with the tool** (`decidability/open4x2/SweeperFlags.lean`, which
+prints for each side whether the search with `p = 12` closes, with or
+without a block, and whether its table passes the check; against
+`multipliers --out`): no difference on either side of any machine, on every
+orbit of `(3, 2)` (153,929), on 20,000 tables of `(4, 2)` drawn uniformly at
+random, on every tenth machine of the core (11,416) and on the 12,670; and
+every table the search found passed its check. The family, with its shorter
+periods, takes every machine with one side finite and the other `Sweep` in
+these files and a few more: 7,558 orbits of `(3, 2)` against 7,556, 1,503 of
+the 20,000 random tables against 1,489, and 1,299 of the tenth of the core
+against 1,277. Of those 22 in the core, 5 have both sides finite for the
+tool and 17 have a side that the tool's search does not close with 12
+cells, so the whole core should hold on the order of 170 machines beyond
+the 12,670; I did not run it (the harness prints the period as a third
+field). **In the kernel** the test on 16 machines drawn
+at random from the 12,670 takes 0.6 to 7.1 s a machine, mean 2.6 s
+(`decide +kernel`, whole file, eight at once), so the 12,670 would cost about
+nine hours of one core; with `p = 12` alone the same 16 take 10 to 85 s,
+mean 40 s. Four machines are in `lean/Decidability/SweeperSamples.lean`: one
+whose rules halt or come back, one with `beyond`, one with `before`, one with
+a counter followed directly. Not in Lean: `Sweep` on both sides (1,077), and
+no route to the class theorem yet.
+
 ### 23.4 `DeadHalt`: a halt that nothing can reach after a few steps **[H]**
 
 Found by reading the most Collatz-like machine the multiplier probe of 23.5

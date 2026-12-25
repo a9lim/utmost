@@ -9,9 +9,10 @@ import Utmost.Fenced
 import Utmost.Pushdown
 import Utmost.OneInk
 import Utmost.DeadHalt
-import Utmost.Margin
 import Utmost.Typed
 import Utmost.Carry
+import Utmost.Sweeper
+import Utmost.OneTurn
 import Decidability.M2N2
 
 /-!
@@ -22,21 +23,33 @@ the class `(4, 2)` is decided once the class `(3, 2)` is and the machines of
 the four-state core are (`decidedBy_of_core`).
 
 **The routes.** `routes` lists every family that is a test on the table and
-proved for any number of states and symbols, each as a test and a decider
-with no proof attached (`Utmost.Route`). There are sixteen, in the order that
-costs the kernel least for a machine the first of them to accept decides:
+proved for any number of states, each as a test and a decider with no proof
+attached (`Utmost.Route`). The list is for two symbols, since `one-turn` is
+proved for two only; the others hold for any number. There are seventeen, in
+the order that costs the kernel least for a machine the first of them to
+accept decides:
 
 1. the five of section 3 of the note, in the order of its tree, each read off
    the table: `one-sided`, `fenced`, `one-ink`, `pushdown`, `sustained-3`;
-2. `dead-halt-20` (`Utmost/DeadHalt.lean`), then `frontier`, `absorb` and
-   `first-visit`, also read off the table;
-3. `margin`, `typed` and `carry` (`Utmost/Margin.lean`, `Utmost/Typed.lean`,
-   `Utmost/Carry.lean`, with the bounds of the tool), which search for a
+2. `dead-halt-20` (`Utmost/DeadHalt.lean`), then `frontier`, `absorb`,
+   `first-visit` and `one-turn` (`Utmost/OneTurn.lean`: a single left
+   instruction, or a single right one, that is not the loop on a blank
+   writing a 1), also read off the table;
+3. `typed`, `carry` and `sweep` (`Utmost/Typed.lean`, `Utmost/Carry.lean`,
+   `Utmost/Sweeper.lean`, with the bounds of the tool), which search for a
    table and check it; `carry` is the family for single cells, without the
-   blocks of two or three cells of the hand argument;
+   blocks of two or three cells of the hand argument, and `sweep` has it on
+   one side;
 4. the four windows of `Utmost/Window.lean`, last: on `(4, 2)` the two narrow
-   ones accept nothing `margin` does not, the two wide ones next to nothing,
+   ones accept nothing `typed` does not, the two wide ones next to nothing,
    and a wide window costs the kernel seconds where it fails.
+
+`margin` (`Utmost/Margin.lean`) was a route until 2026-12-25 and is not one
+now. Its theorem stands, but its decider runs the machine for a number of
+steps exponential in the longest margin word allowed, 32 cells, with no early
+exit, and never returns in practice; `typed` accepts every machine it
+accepted (by count over the connected `(4, 2)` and `(3, 2)` machines with a
+halting transition, not by proof) and decides by following a finite system.
 
 `routes_sound` is the list of their theorems.
 
@@ -66,12 +79,13 @@ namespace Decidability.M4N2
 
 open Utmost
 
-variable {m n : Nat} [NeZero n]
+variable {m : Nat}
 
-/-- The routes, for any class, in the order that costs least: the five of the
-    `(4, 2)` case tree in its order, the other tests read off the table, then
-    the two that search for a table, and the windows last. -/
-def routes : List (Route m n) := [
+/-- The routes, for any number of states and two symbols, in the order that
+    costs least: the five of the `(4, 2)` case tree in its order, the other
+    tests read off the table, then the three that search for a table, and the
+    windows last. -/
+def routes : List (Route m 2) := [
   ⟨"one-sided", fun M => OneSided.noLeftB M || OneSided.noLeftB M.reflect, OneSided.decide⟩,
   ⟨"fenced", fun M => Fenced.fenceB M && Fenced.fenceB M.reflect, Fenced.decide⟩,
   ⟨"one-ink", OneInk.test, OneInk.decide⟩,
@@ -84,9 +98,10 @@ def routes : List (Route m n) := [
   ⟨"absorb", fun M => Absorb.soaksB M && Absorb.soaksB M.reflect, Absorb.decide⟩,
   ⟨"first-visit", fun M => FirstVisit.freshB M || FirstVisit.freshB M.reflect,
     FirstVisit.decide⟩,
-  ⟨"margin", Margin.test 64 32 4096, Margin.decide 4096 32⟩,
+  ⟨"one-turn", fun M => OneTurn.oneB M || OneTurn.oneB M.reflect, OneTurn.decide⟩,
   ⟨"typed", Typed.test 64 32 4096, Typed.decide 64 32 4096⟩,
   ⟨"carry", Carry.test, Carry.decide⟩,
+  ⟨"sweep", Sweeper.test Sweeper.periods 72 60000, Sweeper.decide Sweeper.periods 72 60000⟩,
   ⟨"window-cell", fun M => Window.winTest M 0 0 || Window.winTest M.reflect 0 0,
     Window.decide 0 0⟩,
   ⟨"window-1", fun M => Window.winTest M 1 0 || Window.winTest M.reflect 1 0,
@@ -98,13 +113,13 @@ def routes : List (Route m n) := [
 
 /-- A route written out is sound if its decider is right where its test
     passes. Stating it so keeps the tests folded when the list is checked:
-    the search of `Margin.test` unfolded is thousands of steps deep. -/
-theorem sound_mk (name : String) (test : TM m n → Bool) (dec : TM m n → Fin m → Tape n → Bool)
+    the search of `Typed.test` unfolded is thousands of steps deep. -/
+theorem sound_mk (name : String) (test : TM m 2 → Bool) (dec : TM m 2 → Fin m → Tape 2 → Bool)
     (h : ∀ M, test M = true → MachineDecidedBy M (dec M)) : (Route.mk name test dec).Sound :=
   h
 
 /-- Every route decides the machines it accepts. -/
-theorem routes_sound : Route.AllSound (routes : List (Route m n)) :=
+theorem routes_sound : Route.AllSound (routes : List (Route m 2)) :=
   ⟨sound_mk _ _ _ OneSided.machineDecidedBy,
     sound_mk _ _ _ Fenced.machineDecidedBy,
     sound_mk _ _ _ OneInk.machineDecidedBy,
@@ -114,9 +129,10 @@ theorem routes_sound : Route.AllSound (routes : List (Route m n)) :=
     sound_mk _ _ _ Frontier.machineDecidedBy_either,
     sound_mk _ _ _ Absorb.machineDecidedBy,
     sound_mk _ _ _ FirstVisit.machineDecidedBy,
-    sound_mk _ _ _ (Margin.machineDecidedBy 64 32 4096),
+    sound_mk _ _ _ OneTurn.machineDecidedBy,
     sound_mk _ _ _ (Typed.machineDecidedBy 64 32 4096),
     sound_mk _ _ _ (fun _ h => Carry.machineDecidedBy h),
+    sound_mk _ _ _ (Sweeper.machineDecidedBy Sweeper.periods 72 60000),
     sound_mk _ _ _ (Window.machineDecidedBy 0 0),
     sound_mk _ _ _ (Window.machineDecidedBy 1 0),
     sound_mk _ _ _ (Window.machineDecidedBy 2 1),
@@ -194,7 +210,7 @@ theorem windowed_decided : MachineDecidedBy windowed (Window.decide 3 2 windowed
   Window.machineDecidedBy 3 2 windowed windowed_test
 
 /-- None of the first eleven routes accepts it. `carry`, the twelfth, does,
-    and so does the last window. -/
+    and so does the last window, which is the one used below. -/
 theorem windowed_late : Route.accepts (routes.take 11) windowed = false := by
   decide +kernel
 
@@ -202,7 +218,7 @@ theorem windowed_late : Route.accepts (routes.take 11) windowed = false := by
 theorem windowed_not_core : ¬ Core windowed := by
   intro h
   have hacc : Route.accepts routes windowed = true :=
-    Route.accepts_of_getElem? routes 15 "window-3"
+    Route.accepts_of_getElem? routes 16 "window-3"
       (fun M => Window.winTest M 3 2 || Window.winTest M.reflect 3 2) (Window.decide 3 2)
       windowed rfl windowed_test
   rw [h.2.2] at hacc

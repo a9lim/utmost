@@ -6,7 +6,10 @@ import Utmost.Pigeonhole
 
 The decision behind Lemma S2 of section 23.3 of
 `decidability/targets/4x2-structure.md`, without the machine. A system has a
-control state out of `N` and a counter. From the threshold `H` on, a step does
+control state and a counter. The control states a run goes through are told
+apart by a number below `N` (`Coded`); nothing else is asked of their type, so
+that a control state can be a structure and need not be listed. From the
+threshold `H` on, a step does
 not look at the counter: the same step from a counter `e` larger gives the
 same control state and a counter `e` larger, and halts if the other does
 (`Tame.shift`). Such a step raises the counter by at most `D` (`Tame.rise`).
@@ -44,50 +47,58 @@ bound, and the bound needs one more step than the note has.
 margin together with the block that margin holds, and the counter is the
 length of the block's periodic part; the moments are the entries into the
 margin. That the moments of a machine with a table are such a system is
-Lemma S1, which is not in Lean.
+Lemma S1, in `Utmost/Sweeper.lean`.
 -/
 
 namespace Utmost
 
 namespace Threshold
 
-variable {N : Nat}
+variable {S : Type}
 
 /-- A control state and the counter. -/
-abbrev Conf (N : Nat) := Fin N × Nat
+abbrev Conf (S : Type) := S × Nat
 
 /-- `k` steps of a system; `none` once it has halted. -/
-def run (step : Conf N → Option (Conf N)) : Nat → Conf N → Option (Conf N)
+def run (step : Conf S → Option (Conf S)) : Nat → Conf S → Option (Conf S)
   | 0, c => some c
   | k + 1, c => (run step k c).bind step
 
 /-- From `H` on a step does not look at the counter and raises it by at most
     `D`; below `H` it leaves a counter of at most `J`. -/
-structure Tame (step : Conf N → Option (Conf N)) (H D J : Nat) : Prop where
-  shift : ∀ (σ : Fin N) (L e : Nat), H ≤ L →
+structure Tame (step : Conf S → Option (Conf S)) (H D J : Nat) : Prop where
+  shift : ∀ (σ : S) (L e : Nat), H ≤ L →
     step (σ, L + e) = (step (σ, L)).map fun x => (x.1, x.2 + e)
-  rise : ∀ (σ : Fin N) (L : Nat) (σ' : Fin N) (L' : Nat), H ≤ L →
+  rise : ∀ (σ : S) (L : Nat) (σ' : S) (L' : Nat), H ≤ L →
     step (σ, L) = some (σ', L') → L' ≤ L + D
-  jump : ∀ (σ : Fin N) (L : Nat) (σ' : Fin N) (L' : Nat), L < H →
+  jump : ∀ (σ : S) (L : Nat) (σ' : S) (L' : Nat), L < H →
     step (σ, L) = some (σ', L') → L' ≤ J
 
-variable {step : Conf N → Option (Conf N)}
+/-- The control states of the run from `c` are told apart by `code`, a number
+    below `N`. -/
+structure Coded (step : Conf S → Option (Conf S)) (c : Conf S) (N : Nat) (code : S → Nat) :
+    Prop where
+  lt : ∀ (t : Nat) (σ : S) (L : Nat), run step t c = some (σ, L) → code σ < N
+  inj : ∀ (t t' : Nat) (σ σ' : S) (L L' : Nat), run step t c = some (σ, L) →
+    run step t' c = some (σ', L') → code σ = code σ' → σ = σ'
+
+variable {step : Conf S → Option (Conf S)}
 
 /-! ## Runs -/
 
-theorem run_succ_of {c x : Conf N} {t : Nat} (h : run step t c = some x) :
+theorem run_succ_of {c x : Conf S} {t : Nat} (h : run step t c = some x) :
     run step (t + 1) c = step x := by
   show (run step t c).bind step = step x
   rw [h]
   rfl
 
-theorem run_none_succ {c : Conf N} {t : Nat} (h : run step t c = none) :
+theorem run_none_succ {c : Conf S} {t : Nat} (h : run step t c = none) :
     run step (t + 1) c = none := by
   show (run step t c).bind step = none
   rw [h]
   rfl
 
-theorem run_none_mono {c : Conf N} {a : Nat} (h : run step a c = none) :
+theorem run_none_mono {c : Conf S} {a : Nat} (h : run step a c = none) :
     ∀ b, a ≤ b → run step b c = none
   | 0, hab => by
     have e : a = 0 := by omega
@@ -99,7 +110,7 @@ theorem run_none_mono {c : Conf N} {a : Nat} (h : run step a c = none) :
       exact h
     · exact run_none_succ (run_none_mono h b (by omega))
 
-theorem run_some_before {c y : Conf N} {t : Nat} (h : run step t c = some y) (s : Nat)
+theorem run_some_before {c y : Conf S} {t : Nat} (h : run step t c = some y) (s : Nat)
     (hs : s ≤ t) : ∃ σ L, run step s c = some (σ, L) := by
   cases hx : run step s c with
   | none =>
@@ -107,7 +118,7 @@ theorem run_some_before {c y : Conf N} {t : Nat} (h : run step t c = some y) (s 
     cases h
   | some x => exact ⟨x.1, x.2, rfl⟩
 
-theorem run_add (step : Conf N → Option (Conf N)) (a : Nat) (c : Conf N) :
+theorem run_add (step : Conf S → Option (Conf S)) (a : Nat) (c : Conf S) :
     ∀ b, run step (a + b) c = (run step a c).bind (run step b)
   | 0 => by
     show run step a c = (run step a c).bind (run step 0)
@@ -118,7 +129,7 @@ theorem run_add (step : Conf N → Option (Conf N)) (a : Nat) (c : Conf N) :
     cases run step a c <;> rfl
 
 /-- A run that is in one configuration twice does not halt. -/
-theorem no_halt_of_repeat {c x : Conf N} {i j : Nat} (hij : i < j)
+theorem no_halt_of_repeat {c x : Conf S} {i j : Nat} (hij : i < j)
     (hi : run step i c = some x) (hj : run step j c = some x) : ∀ k, run step k c ≠ none := by
   have hp : run step (j - i) x = some x := by
     have h := run_add step i c (j - i)
@@ -142,18 +153,18 @@ theorem no_halt_of_repeat {c x : Conf N} {i j : Nat} (hij : i < j)
 /-! ## At or above the threshold -/
 
 /-- At time `t` the run is still going and its counter is at least `H`. -/
-def High (step : Conf N → Option (Conf N)) (H : Nat) (c : Conf N) (t : Nat) : Prop :=
+def High (step : Conf S → Option (Conf S)) (H : Nat) (c : Conf S) (t : Nat) : Prop :=
   ∃ σ L, run step t c = some (σ, L) ∧ H ≤ L
 
-theorem pair_inj {σ σ' : Fin N} {L L' : Nat} (h : some (σ, L) = some (σ', L')) :
+theorem pair_inj {σ σ' : S} {L L' : Nat} (h : some (σ, L) = some (σ', L')) :
     σ = σ' ∧ L = L' := by
   cases h
   exact ⟨rfl, rfl⟩
 
 /-- **A control state that comes back with a counter no smaller,** above the
     threshold all the while: the run does not halt. -/
-theorem no_halt_of_rise {H D J : Nat} (hT : Tame step H D J) {c : Conf N} {i j : Nat}
-    {σ : Fin N} {L e : Nat} (hij : i < j) (hi : run step i c = some (σ, L))
+theorem no_halt_of_rise {H D J : Nat} (hT : Tame step H D J) {c : Conf S} {i j : Nat}
+    {σ : S} {L e : Nat} (hij : i < j) (hi : run step i c = some (σ, L))
     (hj : run step j c = some (σ, L + e)) (hh : ∀ t, i ≤ t → t ≤ j → High step H c t) :
     ∀ k, run step k c ≠ none := by
   have key : ∀ k, ∃ σ' L', run step (i + k) c = some (σ', L') ∧ H ≤ L' ∧
@@ -191,9 +202,9 @@ theorem no_halt_of_rise {H D J : Nat} (hT : Tame step H D J) {c : Conf N} {i j :
 
 /-- Along times at or above the threshold the counter rises by at most `D` a
     step. -/
-theorem rise_le {H D J : Nat} (hT : Tame step H D J) {c : Conf N} {s : Nat} {σs : Fin N}
+theorem rise_le {H D J : Nat} (hT : Tame step H D J) {c : Conf S} {s : Nat} {σs : S}
     {Ls : Nat} (hs : run step s c = some (σs, Ls)) :
-    ∀ (k : Nat) (σ : Fin N) (L : Nat), run step (s + k) c = some (σ, L) →
+    ∀ (k : Nat) (σ : S) (L : Nat), run step (s + k) c = some (σ, L) →
       (∀ u, s ≤ u → u ≤ s + k → High step H c u) → L ≤ Ls + k * D
   | 0, σ, L, h, _ => by
     rw [Nat.add_zero, hs] at h
@@ -210,22 +221,22 @@ theorem rise_le {H D J : Nat} (hT : Tame step H D J) {c : Conf N} {s : Nat} {σs
     omega
 
 /-- The control state at time `t`, and `d` if the run has halted. -/
-def ctl (step : Conf N → Option (Conf N)) (c : Conf N) (d : Fin N) (t : Nat) : Fin N :=
+def ctl (step : Conf S → Option (Conf S)) (c : Conf S) (d : S) (t : Nat) : S :=
   match run step t c with
   | some x => x.1
   | none => d
 
-theorem ctl_of {c : Conf N} {d σ : Fin N} {L t : Nat} (h : run step t c = some (σ, L)) :
+theorem ctl_of {c : Conf S} {d σ : S} {L t : Nat} (h : run step t c = some (σ, L)) :
     ctl step c d t = σ := by
   unfold ctl
   rw [h]
 
 /-- **In a run that halts, a stretch of times at or above the threshold never
     carries the counter more than `N · D` above where the stretch began.** -/
-theorem stretch_le {H D J : Nat} (hT : Tame step H D J) {c : Conf N}
-    (hhalt : ∃ T, run step T c = none) {s : Nat} {σs : Fin N} {Ls : Nat}
+theorem stretch_le {H D J N : Nat} {code : S → Nat} (hT : Tame step H D J) {c : Conf S}
+    (hC : Coded step c N code) (hhalt : ∃ T, run step T c = none) {s : Nat} {σs : S} {Ls : Nat}
     (hs : run step s c = some (σs, Ls)) :
-    ∀ (t : Nat) (σ : Fin N) (L : Nat), s ≤ t → run step t c = some (σ, L) →
+    ∀ (t : Nat) (σ : S) (L : Nat), s ≤ t → run step t c = some (σ, L) →
       (∀ u, s ≤ u → u ≤ t → High step H c u) → L ≤ Ls + N * D := by
   intro t
   induction t using Nat.strongRecOn with
@@ -236,13 +247,18 @@ theorem stretch_le {H D J : Nat} (hT : Tame step H D J) {c : Conf N}
         (fun u h1 h2 => hh u h1 (by omega))
       have h2 : (t - s) * D ≤ N * D := Nat.mul_le_mul_right D (by omega)
       omega
-    · obtain ⟨i, j, hij, hj, he⟩ := exists_repeat (fun i => ctl step c σs (s + i))
+    · obtain ⟨i, j, hij, hj, he⟩ := exists_repeat_nat N
+        (fun i => code (ctl step c σs (s + i))) (fun i hi => by
+          obtain ⟨σa, La, ha, _⟩ := hh (s + i) (by omega) (by omega)
+          show code (ctl step c σs (s + i)) < N
+          rw [ctl_of ha]
+          exact hC.lt _ _ _ ha)
       obtain ⟨σa, La, ha, _⟩ := hh (s + i) (by omega) (by omega)
       obtain ⟨σb, Lb, hb, _⟩ := hh (s + j) (by omega) (by omega)
       have hσ : σb = σa := by
-        have h1 : ctl step c σs (s + i) = ctl step c σs (s + j) := he
+        have h1 : code (ctl step c σs (s + i)) = code (ctl step c σs (s + j)) := he
         rw [ctl_of ha, ctl_of hb] at h1
-        exact h1.symm
+        exact (hC.inj _ _ _ _ _ _ ha hb h1).symm
       subst hσ
       by_cases hle : La ≤ Lb
       · obtain ⟨T, hT'⟩ := hhalt
@@ -283,9 +299,9 @@ theorem stretch_le {H D J : Nat} (hT : Tame step H D J) {c : Conf N}
 def cap (N H D J L₀ : Nat) : Nat :=
   L₀ + J + H + N * D
 
-theorem counter_le {H D J : Nat} (hT : Tame step H D J) {σ₀ : Fin N} {L₀ : Nat}
-    (hhalt : ∃ T, run step T (σ₀, L₀) = none) :
-    ∀ (t : Nat) (σ : Fin N) (L : Nat), run step t (σ₀, L₀) = some (σ, L) →
+theorem counter_le {H D J N : Nat} {code : S → Nat} (hT : Tame step H D J) {σ₀ : S} {L₀ : Nat}
+    (hC : Coded step (σ₀, L₀) N code) (hhalt : ∃ T, run step T (σ₀, L₀) = none) :
+    ∀ (t : Nat) (σ : S) (L : Nat), run step t (σ₀, L₀) = some (σ, L) →
       L ≤ cap N H D J L₀ := by
   intro t σ L ht
   by_cases hL : L < H
@@ -318,20 +334,20 @@ theorem counter_le {H D J : Nat} (hT : Tame step H D J) {σ₀ : Fin N} {L₀ : 
           exact hs
         have h3 := hT.jump σp Lp σs Ls hlow hstep
         omega
-    have h4 := stretch_le hT hhalt hs t σ L hst ht hh
+    have h4 := stretch_le hT hC hhalt hs t σ L hst ht hh
     unfold cap
     omega
 
 /-- The configuration at time `t` as a number below `N · w`, for counters
     below `w`. -/
-def code (step : Conf N → Option (Conf N)) (c : Conf N) (w t : Nat) : Nat :=
+def num (step : Conf S → Option (Conf S)) (code : S → Nat) (c : Conf S) (w t : Nat) : Nat :=
   match run step t c with
-  | some x => x.1.val * w + x.2
+  | some x => code x.1 * w + x.2
   | none => 0
 
-theorem code_of {c : Conf N} {σ : Fin N} {L w t : Nat} (h : run step t c = some (σ, L)) :
-    code step c w t = σ.val * w + L := by
-  unfold code
+theorem num_of {code : S → Nat} {c : Conf S} {σ : S} {L w t : Nat}
+    (h : run step t c = some (σ, L)) : num step code c w t = code σ * w + L := by
+  unfold num
   rw [h]
 
 theorem digits {a b a' b' w : Nat} (hb : b < w) (hb' : b' < w) (h : a * w + b = a' * w + b') :
@@ -349,8 +365,8 @@ theorem digits {a b a' b' w : Nat} (hb : b < w) (hb' : b' < w) (h : a * w + b = 
   exact ⟨rfl, by omega⟩
 
 /-- **A run that halts does so within `N · (L₀ + J + H + N · D + 1)` steps.** -/
-theorem halts_within {H D J : Nat} (hT : Tame step H D J) (σ₀ : Fin N) (L₀ : Nat)
-    (hhalt : ∃ T, run step T (σ₀, L₀) = none) :
+theorem halts_within {H D J N : Nat} {code : S → Nat} (hT : Tame step H D J) (σ₀ : S)
+    (L₀ : Nat) (hC : Coded step (σ₀, L₀) N code) (hhalt : ∃ T, run step T (σ₀, L₀) = none) :
     run step (N * (cap N H D J L₀ + 1)) (σ₀, L₀) = none := by
   cases hend : run step (N * (cap N H D J L₀ + 1)) (σ₀, L₀) with
   | none => rfl
@@ -360,29 +376,30 @@ theorem halts_within {H D J : Nat} (hT : Tame step H D J) (σ₀ : Fin N) (L₀ 
         run step t (σ₀, L₀) = some (σ, L) ∧ L < cap N H D J L₀ + 1 := by
       intro t ht
       obtain ⟨σ, L, h⟩ := run_some_before hend t ht
-      exact ⟨σ, L, h, Nat.lt_succ_of_le (counter_le hT hhalt t σ L h)⟩
+      exact ⟨σ, L, h, Nat.lt_succ_of_le (counter_le hT hC hhalt t σ L h)⟩
     obtain ⟨i, j, hij, hj, he⟩ := exists_repeat_nat (N * (cap N H D J L₀ + 1))
-      (code step (σ₀, L₀) (cap N H D J L₀ + 1)) (fun t ht => by
+      (num step code (σ₀, L₀) (cap N H D J L₀ + 1)) (fun t ht => by
         obtain ⟨σ, L, h, hL⟩ := hdef t ht
-        rw [code_of h]
-        have h1 : (σ.val + 1) * (cap N H D J L₀ + 1) ≤ N * (cap N H D J L₀ + 1) :=
-          Nat.mul_le_mul_right _ σ.isLt
+        rw [num_of h]
+        have h1 : (code σ + 1) * (cap N H D J L₀ + 1) ≤ N * (cap N H D J L₀ + 1) :=
+          Nat.mul_le_mul_right _ (hC.lt _ _ _ h)
         rw [Nat.succ_mul] at h1
         omega)
     obtain ⟨σi, Li, hi, hLi⟩ := hdef i (by omega)
     obtain ⟨σj, Lj, hj', hLj⟩ := hdef j hj
-    rw [code_of hi, code_of hj'] at he
+    rw [num_of hi, num_of hj'] at he
     obtain ⟨e1, e2⟩ := digits hLi hLj he
-    have e3 : σi = σj := Fin.ext e1
+    have e3 : σi = σj := hC.inj _ _ _ _ _ _ hi hj' e1
     subst e2 e3
     obtain ⟨T, hT'⟩ := hhalt
     exact no_halt_of_repeat hij hi hj' T hT'
 
 /-- So halting is decided by running that long. -/
-theorem halts_iff {H D J : Nat} (hT : Tame step H D J) (σ₀ : Fin N) (L₀ : Nat) :
+theorem halts_iff {H D J N : Nat} {code : S → Nat} (hT : Tame step H D J) (σ₀ : S) (L₀ : Nat)
+    (hC : Coded step (σ₀, L₀) N code) :
     (∃ T, run step T (σ₀, L₀) = none) ↔
       run step (N * (cap N H D J L₀ + 1)) (σ₀, L₀) = none :=
-  ⟨halts_within hT σ₀ L₀, fun h => ⟨_, h⟩⟩
+  ⟨halts_within hT σ₀ L₀ hC, fun h => ⟨_, h⟩⟩
 
 end Threshold
 
