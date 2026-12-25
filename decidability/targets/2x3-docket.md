@@ -383,38 +383,15 @@ on a 0. Each family above is a regular set, so a closed set should exist
 (conjecture), but
 the greatest closed sets over the patched sides refined by windows, and over
 a side that tracks the parity of every run (`--left`/`--right` with the
-seven-state run-parity automaton), do not contain them (run). These two need
-the non-halting set worked out by hand before any rank.
+seven-state run-parity automaton), do not contain them (run).
 
-## A route for the open ones
+**Both worked out by hand, and both now have a certificate** (added later on
+2026-12-25; `../data/2x3-certs-noset.txt`). The counts at the head of this
+file and the list of open machines there predate this.
 
-Two things worked beyond the menu and point the same way. A machine's own
-round count gave the labelling for `1LA---2LB_2LA2RB0RB`. And the count of
-the first walk-and-sweep machine is a weighted automaton of the kind a level
-is, with small natural entries, which the search does not find. That suggests
-building the level instead of searching for it:
+Scripts: `../docket2x3/noset/`.
 
-1. The number of rounds (or of steps) left is a function of the left
-   half-tape, the class and the right half-tape. Sample it by running the
-   machine; factor it through a basis of half-tapes as above. This is linear
-   algebra, not search.
-2. With the two side families of matrices fixed, the per-class matrices of a
-   level satisfy linear inequalities, so they come from a linear program
-   and scale to naturals. `../docket2x3/lprank.py` does this for additive
-   levels.
-3. What is not automatic is a basis in which every matrix is nonnegative.
-   For the first machine, differences of the count along a prefix (`b`, `c`,
-   `e` above) gave one.
-
-The other route is the three-part certificate of `../certificates.md`: exempt
-the sink class and prove the round map and the count in Lean. The round maps
-above are the statements such a proof would need.
-
-## The two machines with no closed set, worked by hand
-
-Added 2026-12-25. Scripts: `../docket2x3/noset/`.
-
-### `---1LA1RB_2RB2LB1RA`
+#### `---1LA1RB_2RB2LB1RA`
 
 ```
 A: 0 halt   1 -> 1LA   2 -> 1RB
@@ -445,7 +422,8 @@ ways to do that:
    writes 2 and turns. Write `(a, W)` for the configuration `B:[0] 2^a W`
    with a blank left half-tape, `a ≥ 1`. The sweep back right turns `2 2^a`
    into `2 1^a` and arrives at `W` in state A if `a` is odd, B if `a` is
-   even. From there (hand, each a few steps):
+   even. From there (hand, each a few steps; run: `noset/m1.py rows`, 2,700
+   random tapes, no mismatch):
 
    | from | to |
    |---|---|
@@ -514,7 +492,7 @@ R=$(python3 decidability/docket2x3/noset/m1_sides.py | sed -n 2p)
 cargo run --release --example docket -- ---1LA1RB_2RB2LB1RA --left "$L" --right "$R" --quiet
 ```
 
-### `1LB0RB---_2LA1LB1RA`
+#### `1LB0RB---_2LA1LB1RA`
 
 ```
 A: 0 -> 1LB   1 -> 0RB   2 halt
@@ -534,7 +512,8 @@ x A:[1] 1  →  A:[x] 2 1        B:[2] y  →  1 A:[y]
 A:[1] 2 y  →  0 1 A:[y]        A:[2]       halts
 ```
 
-So moving right the head only passes `(12)*`, in state A, and leaves `(01)*`.
+So moving right, A passes pairs `1 2` and leaves `0 1`, and B passes one 2
+and leaves 1.
 
 Two ways of not halting:
 
@@ -548,13 +527,26 @@ Two ways of not halting:
    ```
 
    and over those steps the head does not go left of the first of the eight
-   cells (hand, by the macro steps: the 0 becomes `1`, B walks back and the
-   walk left turns `0 0 1` and then the four 0s it has made into `2 1`s, A
-   turns at the leading 1, and two passes of `(12)* → (01)*` lay the eight
-   cells down again two places on; `noset/m2_sides.py orbit` prints the 38
-   shapes and checks the period). `L` is never read, so this is one family
-   for every `L`. It is the cycler of `A:201222[1]`, whose `2 0 1` is such
-   an `L`.
+   cells, so `L` is never read and this is one family for every `L`. By the
+   macro steps (hand; `noset/m2_sides.py orbit` prints the 38 shapes and
+   checks the period):
+
+   ```
+   1 0 1 0 0 1 0 1 A:[0]
+   1 0 1 0 0 A:[1] 2 1 1            the 0 is filled, B walks back and turns
+   1 0 1 0 0 0 1 A:[1] 1            one 12 passed
+   1 0 1 0 0 0 A:[1] 2 1
+   1 0 1 0 0 0 0 1 A:[1]            at the blank
+   1 0 1 0 0 0 0 B:[1] 1 2
+   A:[1] 2 1 1 2 1 2 1 1 2          the walk left, over the four 0s
+   0 1 A:[1] 1 2 1 2 1 1 2
+   0 A:[1] 2 1 2 1 2 1 1 2
+   0 0 1 0 1 0 1 A:[1] 1 2          three 12s passed
+   0 0 1 0 1 0 A:[1] 2 1 2
+   0 0 1 0 1 0 0 1 0 1 A:[0]        two more
+   ```
+
+   It is the cycler of `A:201222[1]`, whose `2 0 1` is such an `L`.
 
 **That is all of it, as far as checked (run).** `noset/m2.py` runs every
 start of a span until it halts, reaches family 1, or reaches the first shape
@@ -572,8 +564,8 @@ merging the two that no context tells apart). The marked set is the greatest
 closed set over them, 228 of 1,728 classes.
 
 Why the search missed it: the same reason, in the mirror. The set needs up
-to nine cells exactly on one side together with an eight-cell window on the
-other; the side derived from either hand-written one alone has 60 and 219
+to nine cells exactly on one side together with a window of up to nine on
+the other; the side derived from either hand-written one alone has 60 and 219
 states.
 
 **Certificate (kernel).** Over the merged sides (18 by 16) the default rank
@@ -608,14 +600,38 @@ automaton there, and a left automaton that also held the suffixes of such
 near-cyclers would probably need fewer levels over more classes
 (conjecture, not tried).
 
-### Both machines: what the search lacked
+#### Both machines: what the search lacked
 
 Neither set is deep. Each is a blank-side escape together with one cycler
 whose orbit is 30 or 38 shapes, and the rank outside it is ordinary. What
 the search has no candidate for is a set that pins one half-tape *exactly*
 (up to six and nine cells before blanks) while reading a window of the other
-(six and eight cells). A candidate of this kind is cheap to build from a
+(six and nine cells). A candidate of this kind is cheap to build from a
 cycler once it is seen: run one period, and for each step take the cells the
 rest of the period still visits on the side the cycler leaves behind, and
 the whole half-tape on the side it grows into. `noset/m2_sides.py` does
 this for one cycler and could be made a source of candidates in `decide`.
+
+## A route for the open ones
+
+Two things worked beyond the menu and point the same way. A machine's own
+round count gave the labelling for `1LA---2LB_2LA2RB0RB`. And the count of
+the first walk-and-sweep machine is a weighted automaton of the kind a level
+is, with small natural entries, which the search does not find. That suggests
+building the level instead of searching for it:
+
+1. The number of rounds (or of steps) left is a function of the left
+   half-tape, the class and the right half-tape. Sample it by running the
+   machine; factor it through a basis of half-tapes as above. This is linear
+   algebra, not search.
+2. With the two side families of matrices fixed, the per-class matrices of a
+   level satisfy linear inequalities, so they come from a linear program
+   and scale to naturals. `../docket2x3/lprank.py` does this for additive
+   levels.
+3. What is not automatic is a basis in which every matrix is nonnegative.
+   For the first machine, differences of the count along a prefix (`b`, `c`,
+   `e` above) gave one.
+
+The other route is the three-part certificate of `../certificates.md`: exempt
+the sink class and prove the round map and the count in Lean. The round maps
+above are the statements such a proof would need.

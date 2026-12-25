@@ -5,6 +5,7 @@
 //!     [--left TABLE] [--right TABLE] [--lwin K] [--rwin K] [--regrow]
 //!     [--minimize]
 //!     [--shapes D:B,...] [--conflicts N] [--first N] [--grow N] [--all N]
+//!     [--levels K]
 //!     [--quiet]
 //! ```
 //!
@@ -24,7 +25,8 @@
 //! `--conflicts`, `--first`, `--grow` and `--all` are the solver's budgets
 //! (`rank::Effort`): for one machine, for a level strict on one transition,
 //! for each attempt to make it strict on one more, and for a level strict on
-//! all of them at once. Raising `--grow` gives fewer and stronger levels.
+//! all of them at once. `--levels K` stops the search after `K` levels, to
+//! see which transitions are still live there.
 //!
 //! `--pairs` tries every pair of the parity automata, one on each side.
 //! `--greedy` adds menu automata one at a time, keeping at each round the one
@@ -226,6 +228,7 @@ fn run() -> Result<(), String> {
                     "--conflicts" => effort.total_conflicts = val.parse().map_err(|_| bad())?,
                     "--first" => effort.first_conflicts = val.parse().map_err(|_| bad())?,
                     "--grow" => effort.grow_conflicts = val.parse().map_err(|_| bad())?,
+                    "--levels" => effort.max_levels = val.parse().map_err(|_| bad())?,
                     "--all" => effort.all_conflicts = val.parse().map_err(|_| bad())?,
                     "--shapes" => {
                         effort.shapes = val
