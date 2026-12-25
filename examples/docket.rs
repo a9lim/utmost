@@ -35,6 +35,8 @@
 //! FILE` appends a found certificate to a certificate file as `utmost rank
 //! --certs` reads it, after a comment line holding the command.
 //!
+//! `--line FILE` reads this machine's certificate from a `--certs` file
+//! instead of searching (with `--lean NAME`, to write it as a module).
 //! `--lean NAME` writes the certificate found as a Lean module `NAME.lean` in
 //! the current directory, for a kernel check of one machine.
 //!
@@ -207,6 +209,7 @@ fn run() -> Result<(), String> {
     let mut pairs = false;
     let mut save: Option<String> = None;
     let mut lean: Option<String> = None;
+    let mut line: Option<String> = None;
     let (mut cand, mut left, mut right): (Option<String>, Option<Side>, Option<Side>) = (None, None, None);
     let (mut lwin, mut rwin) = (0usize, 0usize);
     let (mut lprod, mut rprod): (Vec<Side>, Vec<Side>) = (Vec::new(), Vec::new());
@@ -233,6 +236,7 @@ fn run() -> Result<(), String> {
                     "--rprod" => rprod.push(named_side(val, n)?),
                     "--save" => save = Some(val.clone()),
                     "--lean" => lean = Some(val.clone()),
+                    "--line" => line = Some(val.clone()),
                     "--dump" => dump = Some(val.clone()),
                     "--growth" => growth = val.parse().map_err(|_| bad())?,
                     "--lwin" => lwin = val.parse().map_err(|_| bad())?,
@@ -259,6 +263,42 @@ fn run() -> Result<(), String> {
                 i += 1;
             }
         }
+    }
+    if let Some(path) = &line {
+        // A certificate built elsewhere (`decidability/docket2x3/buildrank.py`):
+        // read its line, which checks it, and write it as a Lean module.
+        let text = std::fs::read_to_string(path).map_err(|e| format!("{path}: {e}"))?;
+        let row = text
+            .lines()
+            .find(|l| !l.starts_with('#') && l.split('\t').next() == Some(spec.as_str()))
+            .ok_or_else(|| format!("{path}: no line for {spec}"))?;
+        let entry = utmost::cell::Entry::parse_line(table.m, table.n, row)?;
+        let unmarked = entry.cert.nonhalt.iter().filter(|&&b| !b).count();
+        let squares: usize = entry.levels.iter().map(|l| l.d * l.d).sum();
+        println!(
+            "{spec}: sides {}x{}, {} unmarked classes, {} levels (d = {:?}), weight {}",
+            entry.cert.kl,
+            entry.cert.kr,
+            unmarked,
+            entry.levels.len(),
+            entry.levels.iter().map(|l| l.d).collect::<Vec<_>>(),
+            unmarked * n * (1 + squares)
+        );
+        if let Some(name) = &lean {
+            let mut out = String::from("import Utmost.Rank\n\n");
+            out.push_str(&utmost::emit::emit_lean(&table.to_machine(), name));
+            out.push('\n');
+            out.push_str(&entry.cert.emit_lean(&format!("{name}Closed")));
+            out.push_str(&format!("\ntheorem {name}Closed_check : {name}Closed.check {name} = true := by decide +kernel\n\n"));
+            out.push_str(&rank::emit_lean(&entry.cert, &entry.levels, name));
+            out.push('\n');
+            out.push_str(&rank::emit_lean_theorem(name));
+            out.push_str(&format!("\n#print axioms {name}_decided\n"));
+            let file = format!("{name}.lean");
+            std::fs::write(&file, out).map_err(|e| format!("{file}: {e}"))?;
+            println!("Lean written to {file}");
+        }
+        return Ok(());
     }
     let mut surveyor = Surveyor::new(table.n, split.max_steps).with_max_states(40);
     let (source, mut cert) = match (left, right) {

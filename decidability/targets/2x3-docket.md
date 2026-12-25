@@ -251,10 +251,11 @@ For the last two the closed set itself is missing. None of them looks like
 anything but a counter; the difficulty is in the certificate format, not in
 deciding them.
 
-### Walk-and-sweep counters (4 open; round maps checked for five)
+### Walk-and-sweep counters (1 open; round maps checked for five)
 
-Five machines share one loop; the fourth of the table below now has a
-certificate (above). State B sweeps right over nonzero cells,
+Five machines share one loop; the fourth of the table below has a
+certificate (above), and the first three have one built from the count
+(below). State B sweeps right over nonzero cells,
 rewriting them, to the first 0; there it writes a symbol and turns. The
 machine then walks left through the cells it has swept, in states A and B,
 rewriting them; the walk turns back when B meets a nonzero cell, and B sweeps
@@ -324,7 +325,181 @@ the count, and for `1LB1LA---_2LA0RB1RB` both the prefix and the suffix
 classes number more than 60 at length 12.
 
 A level need not be the exact count, so this does not show that no rank
-exists (conjecture: one does, with a level of dimension between 6 and 20).
+exists. One does for each of the three exponential counters, with the exact
+count as a level, of dimension 5, 8 and 6: the next paragraphs build them.
+
+**Building the level from the count: `1LA---2LB_1LA2RB0RB` (proved in Lean).**
+The certificate is in `../data/2x3-certs-docket.txt`, made by
+`../docket2x3/counters.py` with no search: the side automata and the side
+matrices of each level are written out by hand, and the class matrices, which
+are then all that is left, come from a linear program
+(`../docket2x3/buildrank.py`: with the side matrices fixed, every condition of
+`Rank.check` is a linear inequality between entries of class matrices). Sides
+`2x5`, 35 unmarked classes, four levels of dimension 2, 2, 5, 3, largest entry
+10, weight 4,515. The Rust checker accepts the line (run), and the module the
+probe writes from it (`docket SPEC --line FILE --lean NAME`) passes the kernel
+with axioms `propext` and `Quot.sound` (run, 0.6 s).
+
+On the tape the letters are: left of the head, 0 for 0, 2 for 1, and 1 for a
+wall; right of the head, where cells wait for the next sweep, 1 for 1 and 2
+for 0, up to the first 0. The four levels, in order:
+
+1. *Walls*: the number of cells holding 1 in the left half-tape. The machine
+   never writes a 1 to the left of the head, so this never rises, and it
+   falls when the walk steps onto a wall.
+2. *Inner zeros*: the number of zeros in the right half-tape with a nonzero
+   cell beyond. It never rises either, and falls when a sweep reaches one.
+   The level also holds one bit, set while a walk runs beside a right
+   half-tape that no walk could have left: the sweep that ends such a walk
+   clears it.
+3. *Rounds*: the exact number of rounds left before the walk reaches the
+   nearest wall, wherever the head is.
+4. *Inside a round*: twice the left moves the walk still has, plus the cells
+   up to the first 0 on the right.
+
+What made the third level hard to find is that `Rank.check` compares matrices
+entry by entry, which asks for more than the values on tapes: if every
+coordinate of the side vectors is positive on some tape, a level that equals
+the count has to satisfy each step as an identity between matrices. So the
+count must not be written in two ways. During a sweep the count is `1 + l(u) ·
+T · y(v)`, with `l` the row vector of the count automaton over the left
+half-tape and `y` its column vector over the waiting cells. During a walk it
+is the count of the word as it stood before the walk, and the cells the walk
+has passed, read as that word, give a second vector `x(v)`. Carrying both
+`x` and `y` fails at the step where the walk turns, where the round's one
+identity `N(P 11 S) = 1 + N(P 00 S̄ 1)` would have to hold between different
+coordinates (the linear program finds no strict step at all). What works is
+to notice that behind a walk the vector `y` is one of three shapes with a
+single number `p` in each,
+
+```
+(p, 1 + p, 0, 1 + p)    (p, 0, 1 + p, 1 + p)    (p, 0, 1 + p, 2 + 2p)
+```
+
+for a right half-tape whose run of 1s at the head end has odd length, has even
+length, or is empty (it starts with 2, or with a 0 that has something beyond
+it). A 1 in front takes the first
+shape to the second with `p ↦ 2p + 1` and the others to the first, a 2 takes
+the first two to the third, and `p` is kept otherwise. The right automaton has
+these three classes, the blank one, and a fifth for every other half-tape
+(for instance one holding `22`); in the three the right vector is `(1, p)`
+and in the fifth it is `(1, y)`. Over them the word before the walk has
+`x = (0, 0, 1 + p, 2 + 2p)` or `(0, 0, 1 + p, 1 + p)`, so both vectors are
+functions of `p` with coefficients in the naturals, and the round's identity
+becomes one between polynomials: with `l(u) = (1, b, c, e)`, a walk in state
+A on a 1 with a 1 to its left is worth `(1 + p)(1 + 2c + 2e)`, and so is the
+sweep that follows. In the fifth class a walk has no value (zero) and the bit
+of the second level pays for the step that ends it.
+
+**`1LB---2LB_1LA2RB0RB` (proved in Lean).** The same construction, by
+`counters.py`: sides `2x6`, 42 unmarked classes, levels of dimension 2, 2, 8,
+3, weight 10,332; accepted by the Rust checker and by the kernel (run, 1.6 s,
+axioms `propext` and `Quot.sound`). Two things had to be found.
+
+*A count automaton with entries in the naturals.* The count has rank 5, and
+the representation on a Hankel basis has negative and fractional entries.
+`../docket2x3/conerep.py` looks for one in the naturals instead: it takes as
+candidate coordinates the functions `z ↦ N(pz) − N(p′z)` that are nowhere
+negative, for prefixes up to a length, drops any whose value at `0z` or `1z`
+is not a combination of the others with coefficients that are not negative,
+and repeats; what is left, pruned, is a cone closed under putting a letter in
+front. For the first machine this returns the four coordinates found by hand
+(run). For this one, with prefixes up to length 4, it returns eight (run;
+checked against the count on all words up to length 11):
+
+```
+n = N(z)                    a3 = N(11z) − N(1z)        h6 = (N(1011z) − N(11z)) / 2
+a1 = N(1z) − N(z)           h4 = (N(101z) − N(1z)) / 2 a7 = N(1110z) − N(110z)
+a2 = N(10z) − N(z)          a5 = N(111z) − N(11z)
+
+on 0:  (n, a1, a2, a3, h4, a5, h6, a7) ↦ (n,      a2, 2 a1, a1 + h4, a2, a7,   2 h4, 4 a1)
+on 1:  (n, a1, a2, a3, h4, a5, h6, a7) ↦ (n + a1, a3, 2 h4, a5,      h6, 2 h6, a5,   2 h4 + a5)
+```
+
+from `(0, 0, 2, 1, 0, 2, 0, 4)`. Eight coordinates for a count of rank 5 is
+redundant, and that does no harm on the left: what must not be redundant is
+the vector the certificate carries on the right.
+
+*The shapes behind a walk.* Here A and B alternate, so behind a walk every
+second cell is a 1 written by B and the others are free. The count vectors
+are constant until the walk first meets a 0 in state A, and after that depend
+on one number `p`, which goes to `2p + 1` at each step of B and starts at 1.
+That is four classes (A next or B next, before or after), with the blank one
+and one for the rest.
+
+**`1LA2LB---_2LA1RB0RB` (proved in Lean).** By `counters.py` again: sides
+`13x7`, 511 unmarked classes, levels of dimension 2, 2, 6, 3 (strict on 510 of
+1,274 transitions, then 247 of 764, 288 of 517, 229 of 229), largest entry
+219, weight 82,782; accepted by the Rust checker and by the kernel (run, 14 s
+and 3.4 GB, axioms `propext` and `Quot.sound`). On the tape: left of the head
+0 for 0, 1 for 1 and 2 for a wall; among the waiting cells 1 for 1 and 2 for
+0. The levels are the same four. Three things differ from the first two.
+
+*The count automaton.* The count has rank 11. `conerep.py` finds nothing
+with prefixes up to length 4, 5 or 6, and with length 7 returns seventeen
+coordinates with entries up to 2 (run, 40 s to 2 minutes; checked against the
+count on all words up to length 12; kept in `../docket2x3/M29-count.json`).
+Twelve are plain, `N(pz)` for `p` among the empty word, `1`, `11`, `110`,
+`111`, `1100`, `1110`, `11000`, `110000`, `110001`, `1100010`, `1100011`, and
+five are differences:
+
+```
+N(1111z) − N(11z)    N(11101z) − N(1z)    N(11110z) − N(110z)
+N(111010z) − N(z)    N(111100z) − N(1100z)
+```
+
+A letter in front takes each plain coordinate to exactly one plain coordinate
+plus differences, and takes differences to differences.
+
+*The left side carries the prefix as a state.* Used as it stands, the
+automaton fails the check twice over. `Rank.check` wants the first coordinate
+of a left vector to stay positive, and a 1 in front moves `N(z)` to `N(1z)`
+and leaves nothing behind. Adding a constant coordinate in front does not
+help: exactly one plain coordinate of a left vector is 1 and the rest are 0,
+so the constant is their sum, the vector is written twice, and the linear
+program finds no strict step (run, at dimension 18). So the twelve plain
+coordinates become states of the left automaton, which follows the prefix `p`
+(thirteen states with the one for no wall in sight), and the left vector is
+`(1, the five differences)`: over `u` in class `p`, `N(uz) = N(pz) + l(u) ·
+x(z)`. The count level then has dimension 6 and not 18, and the class matrix
+of a class in state `p` is where `N(pz)` is written as a function of the
+right vector.
+
+*The shapes behind a walk.* The walk writes a `1` for a 0 met in state A, and
+`2 2` for a 1 met in state A with a 0 to its left (which B meets); it turns
+when B meets a 1. So
+behind a walk the half-tape is a string of `1` and `2 2` ending at the cell
+the sweep appended, and its two count vectors together (`y` and `x` of the
+first machine, 34 numbers) span 8 dimensions with A next and 6 with B next:
+no single `p`. `../docket2x3/walkcone.py` finds the coordinates instead. It
+splits the half-tapes by a right automaton, and for each class takes the
+smallest vector as a base and the cone of nonnegative vectors in the span of
+the class's differences; when that cone has as many extreme rays as
+dimensions, every vector of the class is the base plus a combination of the
+rays with coefficients in the naturals, in one way only, and a cell in front
+acts on the coefficients by a matrix over the naturals. Five classes are
+enough (run; every cone simplicial on all half-tapes to depth 16, matrix
+entries up to 3): with A next, after a `2 2` or at the start (three
+coefficients), after an odd run of `1` (three), after an even run (two); with
+B next, after a `1` (three) and otherwise (two). Finer splits (run lengths 1,
+2, odd, even; the start apart) work too and cost weight: 141,912 with twelve
+right classes against 82,782 with seven. One coarser split, B next as a
+single class, is simplicial with six coefficients, which would raise the
+dimension.
+
+The right automaton has no class for a 0 with something beyond it: every
+half-tape holding one is in the class of the rest, where the count level is
+zero, and the second level pays, since each sweep fills the first zero it
+meets.
+
+**What the three have in common, as a method.** (1) Find the round map and
+count rounds; (2) close a cone of prefix differences to get the count over
+the naturals; (3) put on the left the count's row vector, moving any
+coordinate that cannot stay positive into the left automaton; (4) on the
+right, split the half-tapes a walk leaves until each class's vectors form a
+simplicial cone, and use the coefficients as coordinates; (5) solve the
+class matrices by linear program. Steps 2 and 4 are searches of seconds to
+minutes; nothing else is searched.
 
 ### Two more of the same family (2, not analysed)
 

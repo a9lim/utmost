@@ -190,10 +190,11 @@ Lean, one machine at a time (`decidability/certificates.md`):
    its own. The two machines for which no closed set was known have one each now
    (`decidability/data/2x3-certs-noset.txt`): each non-halting set is an
    escape over blanks on one side and a single cycler, and the closed set
-   pins one half-tape exactly. **9 machines remain**, with what is known of
-   each in `decidability/targets/2x3-docket.md`: four walk-and-sweep
-   counters, two quadratic machines of one family, and three linear-time
-   zigzags. Until they are settled the emitter stops,
+   pins one half-tape exactly. The three binary walk-and-sweep counters have certificates too, with
+   levels built from the round count and the rest found by a linear program
+   (`decidability/docket2x3/counters.py`). **6 machines remain**, with what
+   is known of each in `decidability/targets/2x3-docket.md`: three
+   quadratic-time machines and three linear-time zigzags. Until they are settled the emitter stops,
    so nothing is claimed for the cell. Kernel memory grows with the size of
    a certificate (about 3 GB and 10 to 14 GB per million units of the
    emitter's weight), so 8 certificates of weight 1.5 to 16 million need
