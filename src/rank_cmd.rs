@@ -1,0 +1,531 @@
+//! `utmost rank`: a closed set and a rank for one machine or a whole class.
+//!
+//! For one machine this is the whole pipeline of a per-machine decider: find
+//! the closed set ([`crate::decide`]), find the rank outside it
+//! ([`crate::rank::search`]), check both, and emit Lean. For a class it does
+//! so for every machine with a halting transition and reports what is left.
+
+use std::collections::BTreeMap;
+use std::fs::File;
+use std::io::{BufWriter, Write};
+use std::sync::atomic::{AtomicUsize, Ordering};
+use std::thread;
+use std::time::Instant;
+
+use crate::decide::{self, Audit};
+use crate::enumerate::{Enumerator, Table, MAX_CELLS};
+use crate::rank::{self, Found, Origin};
+use crate::regular::Mitm;
+use crate::survey::{Surveyor, MAX_DERIVED_STATES, MAX_SPAN};
+use crate::{emit, Machine};
+
+/// A certificate that settles every small start configuration, and the rank
+/// search over it.
+pub struct Ranked {
+    pub cert: Mitm,
+    /// Which construction gave the certificate, as in [`decide::Split`].
+    pub source: String,
+    pub audit: Audit,
+    pub found: Found,
+    /// How many certificates were given to the rank search.
+    pub tried: usize,
+}
+
+/// Find a closed set and a rank outside it for `table`.
+///
+/// The closed set is [`decide::find_split`]'s: the smallest candidate that
+/// leaves no start configuration up to `split.max_span` undecided. If the
+/// rank search does not finish over it, the next candidates that settle are
+/// tried, up to `max_splits` in all, and the first complete rank is
+/// returned; failing that, the attempt over the first. `None` if no
+/// candidate settles.
+pub fn rank_machine(
+    surveyor: &mut Surveyor,
+    table: &Table,
+    split: decide::Effort,
+    effort: &rank::Effort,
+    max_splits: usize,
+) -> Option<Ranked> {
+    let mut first: Option<Ranked> = None;
+    let mut tried = 0;
+    for (source, cert) in decide::candidates(surveyor, table, split) {
+        if tried >= max_splits.max(1) {
+            break;
+        }
+        if !decide::settles(table, &cert, split.max_span, split.max_steps) {
+            continue;
+        }
+        assert!(cert.check(table), "certificate fails its check");
+        tried += 1;
+        let found = rank::search(&cert, table, effort);
+        let done = found.complete();
+        if done || first.is_none() {
+            let audit = decide::audit(table, &cert, split.max_span, split.max_steps);
+            let ranked = Ranked { cert, source, audit, found, tried };
+            if done {
+                return Some(ranked);
+            }
+            first = Some(ranked);
+        }
+    }
+    first.map(|mut r| {
+        r.tried = tried;
+        r
+    })
+}
+
+fn origin_name(o: Origin) -> String {
+    match o {
+        Origin::Free => "free".to_string(),
+        Origin::Solved { d, bound } => format!("d{d}b{bound}"),
+    }
+}
+
+/// One machine's row in a class run.
+struct Row {
+    machine: String,
+    /// Side sizes and source of the certificate, if any settled.
+    split: Option<(usize, usize, String)>,
+    transitions: usize,
+    remaining: usize,
+    origins: Vec<Origin>,
+    conflicts: u64,
+    tried: usize,
+    micros: u64,
+}
+
+impl Row {
+    fn ranked(&self) -> bool {
+        self.split.is_some() && self.remaining == 0
+    }
+}
+
+fn sample_hash(t: &Table) -> u64 {
+    let idx = t.index();
+    let mut z = (idx as u64) ^ ((idx >> 64) as u64).rotate_left(29);
+    z = z.wrapping_add(0x9E37_79B9_7F4A_7C15);
+    z = (z ^ (z >> 30)).wrapping_mul(0xBF58_476D_1CE4_E5B9);
+    z = (z ^ (z >> 27)).wrapping_mul(0x94D0_49BB_1331_11EB);
+    z ^ (z >> 31)
+}
+
+fn read_machine_list(path: &str, m: u8, n: u8) -> Result<Vec<Table>, String> {
+    let text = std::fs::read_to_string(path).map_err(|e| format!("{path}: {e}"))?;
+    let mut out = Vec::new();
+    for line in text.lines() {
+        let spec = line.split('\t').next().unwrap_or("").trim();
+        if spec.is_empty() || spec == "machine" {
+            continue;
+        }
+        let machine = Machine::parse_standard(spec).map_err(|e| format!("{path}: {spec}: {e}"))?;
+        if (machine.states, machine.symbols) != (m, n) {
+            return Err(format!("{path}: {spec} is not a ({m}, {n}) machine"));
+        }
+        out.push(Table::from_machine(&machine).ok_or_else(|| format!("{spec}: too large"))?);
+    }
+    Ok(out)
+}
+
+fn parse_shapes(text: &str) -> Option<Vec<(usize, u32)>> {
+    let shapes: Option<Vec<(usize, u32)>> = text
+        .split(',')
+        .map(|part| {
+            let (d, b) = part.split_once(':')?;
+            let (d, b) = (d.parse::<usize>().ok()?, b.parse::<u32>().ok()?);
+            (d >= 1 && d <= 8 && b >= 1 && b <= 16).then_some((d, b))
+        })
+        .collect();
+    shapes.filter(|s| !s.is_empty())
+}
+
+const USAGE: &str = "usage: utmost rank <SPEC> | <M> <N> [--from FILE] [--out FILE] [--threads T] [--sample K]
+                   [--max-span L] [--max-steps S] [--max-states K] [--rounds R]
+                   [--experiments E] [--learn-states K] [--splits K]
+                   [--shapes D:B,D:B,...] [--conflicts N] [--lean IDENT]
+
+Find a closed regular set of configurations that never halt (as `utmost
+decide` does) and a rank that falls at every step outside it: a list of
+weighted automata over the set's own side automata, compared
+lexicographically. The rank is searched level by level, taking a level from
+the class graph when one is free and otherwise asking a SAT solver for
+matrices of dimension D with entries up to B, in the order --shapes gives,
+within N conflicts per machine. If the search fails over the smallest closed
+set that settles every small start configuration, the next K - 1 are tried.
+
+For one machine, print the levels found; --lean emits the machine, the closed
+set, the rank and the theorem that they decide the machine. For a class, do
+so for every machine with a halting transition (every K-th with --sample) and
+report the counts; --out lists the machines left without a rank.";
+
+/// Run `utmost rank` on its arguments (without the subcommand name).
+pub fn run(args: &[String]) -> Result<(), String> {
+    let first = args.first().ok_or_else(|| USAGE.to_string())?;
+    let class = first.parse::<u8>().is_ok();
+    let (m, n, mut tables, mut i) = if class {
+        let parse = |s: Option<&String>| s.and_then(|s| s.parse::<u8>().ok()).ok_or_else(|| USAGE.to_string());
+        let (m, n) = (parse(args.first())?, parse(args.get(1))?);
+        if m == 0 || n == 0 || (m as usize) * (n as usize) > MAX_CELLS {
+            return Err(format!("class ({m}, {n}) is outside the enumerator's range"));
+        }
+        (m, n, None, 2)
+    } else {
+        let machine = Machine::parse_standard(first).map_err(|e| e.to_string())?;
+        let t = Table::from_machine(&machine).ok_or_else(|| "machine too large".to_string())?;
+        (machine.states, machine.symbols, Some(vec![t]), 1)
+    };
+    let mut split = decide::Effort {
+        rounds: 6,
+        experiments: 3,
+        max_states: MAX_DERIVED_STATES,
+        max_span: 6,
+        max_steps: 100_000,
+    };
+    let mut effort = rank::Effort::default();
+    let mut learn_states = 40usize;
+    let mut max_splits = 3usize;
+    let mut threads = thread::available_parallelism().map(|p| p.get()).unwrap_or(1).min(8);
+    let mut sample = 1u64;
+    let mut out_path: Option<String> = None;
+    let mut lean: Option<String> = None;
+    while i < args.len() {
+        let flag = args[i].as_str();
+        i += 1;
+        let val = args.get(i).ok_or_else(|| format!("{flag} requires a value"))?;
+        let bad = || format!("invalid value '{val}' for {flag}");
+        match flag {
+            "--max-span" => split.max_span = val.parse().map_err(|_| bad())?,
+            "--max-steps" => split.max_steps = val.parse().map_err(|_| bad())?,
+            "--max-states" => split.max_states = val.parse().map_err(|_| bad())?,
+            "--experiments" => split.experiments = val.parse().map_err(|_| bad())?,
+            "--rounds" => split.rounds = val.parse().map_err(|_| bad())?,
+            "--learn-states" => learn_states = val.parse().map_err(|_| bad())?,
+            "--splits" => max_splits = val.parse().map_err(|_| bad())?,
+            "--shapes" => effort.shapes = parse_shapes(val).ok_or_else(bad)?,
+            "--conflicts" => effort.total_conflicts = val.parse().map_err(|_| bad())?,
+            "--threads" => threads = val.parse().map_err(|_| bad())?,
+            "--sample" => sample = val.parse().map_err(|_| bad())?,
+            "--out" => out_path = Some(val.clone()),
+            "--lean" => lean = Some(val.clone()),
+            "--from" => tables = Some(read_machine_list(val, m, n)?),
+            _ => return Err(format!("unknown flag '{flag}'")),
+        }
+        i += 1;
+    }
+    if split.max_span == 0 || split.max_span > MAX_SPAN || sample == 0 || max_splits == 0 {
+        return Err(USAGE.to_string());
+    }
+    if !class {
+        let table = tables.as_ref().and_then(|l| l.first().copied()).unwrap();
+        return one(&table, split, &effort, learn_states, max_splits, lean.as_deref());
+    }
+    if lean.is_some() {
+        return Err("--lean is for one machine".into());
+    }
+
+    let started = Instant::now();
+    let init = || {
+        (
+            Surveyor::new(n, split.max_steps).with_max_states(learn_states),
+            Vec::<Row>::new(),
+        )
+    };
+    let visit = |state: &mut (Surveyor, Vec<Row>), t: &Table| {
+        if t.halt_count() == 0 || (sample > 1 && sample_hash(t) % sample != 0) {
+            return;
+        }
+        let clock = Instant::now();
+        let ranked = rank_machine(&mut state.0, t, split, &effort, max_splits);
+        let micros = clock.elapsed().as_micros() as u64;
+        let machine = t.to_machine().format_standard();
+        state.1.push(match ranked {
+            None => Row {
+                machine,
+                split: None,
+                transitions: 0,
+                remaining: 0,
+                origins: Vec::new(),
+                conflicts: 0,
+                tried: 0,
+                micros,
+            },
+            Some(r) => Row {
+                machine,
+                split: Some((r.cert.kl, r.cert.kr, r.source)),
+                transitions: r.found.transitions,
+                remaining: r.found.remaining,
+                origins: r.found.origins,
+                conflicts: r.found.conflicts,
+                tried: r.tried,
+                micros,
+            },
+        });
+    };
+    let mut rows: Vec<Row> = match &tables {
+        Some(list) => {
+            let cursor = AtomicUsize::new(0);
+            thread::scope(|scope| {
+                let handles: Vec<_> = (0..threads.max(1).min(list.len().max(1)))
+                    .map(|_| {
+                        scope.spawn(|| {
+                            let mut state = init();
+                            loop {
+                                let i = cursor.fetch_add(1, Ordering::Relaxed);
+                                if i >= list.len() {
+                                    break;
+                                }
+                                visit(&mut state, &list[i]);
+                            }
+                            state.1
+                        })
+                    })
+                    .collect();
+                handles.into_iter().flat_map(|h| h.join().unwrap()).collect()
+            })
+        }
+        None => {
+            let en = Enumerator::new(m, n);
+            let prefixes = en.prefixes(3);
+            let cursor = AtomicUsize::new(0);
+            thread::scope(|scope| {
+                let handles: Vec<_> = (0..threads.max(1))
+                    .map(|_| {
+                        scope.spawn(|| {
+                            let mut state = init();
+                            loop {
+                                let i = cursor.fetch_add(1, Ordering::Relaxed);
+                                if i >= prefixes.len() {
+                                    break;
+                                }
+                                en.for_each(&prefixes[i], &mut |t: &Table| visit(&mut state, t));
+                            }
+                            state.1
+                        })
+                    })
+                    .collect();
+                handles.into_iter().flat_map(|h| h.join().unwrap()).collect()
+            })
+        }
+    };
+    rows.sort_by(|a, b| a.machine.cmp(&b.machine));
+    let wall = started.elapsed().as_secs_f64();
+
+    let (mut no_split, mut ranked, mut stuck, mut free_only, mut no_levels, mut later_split) = (0u64, 0u64, 0u64, 0u64, 0u64, 0u64);
+    let mut by_levels: BTreeMap<usize, u64> = BTreeMap::new();
+    let mut by_origin: BTreeMap<Origin, u64> = BTreeMap::new();
+    let mut by_hardest: BTreeMap<Origin, u64> = BTreeMap::new();
+    let (mut most_levels, mut most_classes, mut slowest): (Option<&Row>, Option<&Row>, Option<&Row>) = (None, None, None);
+    let (mut conflicts, mut cpu) = (0u64, 0u64);
+    let classes = |r: &Row| r.split.as_ref().map_or(0, |(kl, kr, _)| kl * kr * m as usize * n as usize);
+    for row in &rows {
+        conflicts += row.conflicts;
+        cpu += row.micros;
+        if slowest.is_none_or(|s| row.micros > s.micros) {
+            slowest = Some(row);
+        }
+        if row.split.is_none() {
+            no_split += 1;
+            continue;
+        }
+        if !row.ranked() {
+            stuck += 1;
+            continue;
+        }
+        ranked += 1;
+        later_split += (row.tried > 1) as u64;
+        no_levels += row.origins.is_empty() as u64;
+        free_only += row.origins.iter().all(|&o| o == Origin::Free) as u64;
+        *by_levels.entry(row.origins.len()).or_default() += 1;
+        for &o in &row.origins {
+            *by_origin.entry(o).or_default() += 1;
+        }
+        if let Some(&hardest) = row.origins.iter().max() {
+            *by_hardest.entry(hardest).or_default() += 1;
+        }
+        if most_levels.is_none_or(|s| row.origins.len() > s.origins.len()) {
+            most_levels = Some(row);
+        }
+        if most_classes.is_none_or(|s| classes(row) > classes(s)) {
+            most_classes = Some(row);
+        }
+    }
+    println!(
+        "class=({m}, {n}) machines={}{} max_span={} max_steps={} rounds<={} experiments<={} learn_states={learn_states} splits<={max_splits}",
+        rows.len(),
+        if sample > 1 { format!(" (sample 1 in {sample})") } else { String::new() },
+        split.max_span,
+        split.max_steps,
+        split.rounds,
+        split.experiments
+    );
+    let shapes: Vec<String> = effort.shapes.iter().map(|&(d, b)| format!("{d}:{b}")).collect();
+    println!(
+        "solver shapes (dimension:largest entry): {}; conflicts per machine <= {}",
+        shapes.join(","),
+        effort.total_conflicts
+    );
+    println!("closed set and rank, both checked: {ranked}");
+    println!("  of which free levels only (no solver): {free_only}");
+    println!("  of which no level at all (nothing steps between unmarked classes): {no_levels}");
+    println!("  of which over a later closed set than the smallest: {later_split}");
+    println!("closed set but no rank: {stuck}");
+    println!("no closed set settles the small start configurations: {no_split}");
+    let hist = |map: &BTreeMap<usize, u64>| map.iter().map(|(k, v)| format!("{k}:{v}")).collect::<Vec<_>>().join(" ");
+    println!("levels per rank (levels:machines): {}", hist(&by_levels));
+    let origins = |map: &BTreeMap<Origin, u64>| {
+        map.iter().map(|(&k, v)| format!("{}:{v}", origin_name(k))).collect::<Vec<_>>().join(" ")
+    };
+    println!("levels by kind (kind:levels): {}", origins(&by_origin));
+    println!("machines by hardest level (kind:machines): {}", origins(&by_hardest));
+    let describe = |r: &Row| {
+        let (kl, kr, source) = r.split.as_ref().unwrap();
+        format!(
+            "{} sides {kl}x{kr} ({source}), {} classes, {} transitions, {} levels, {} conflicts, {:.3}s",
+            r.machine,
+            classes(r),
+            r.transitions,
+            r.origins.len(),
+            r.conflicts,
+            r.micros as f64 / 1e6
+        )
+    };
+    if let Some(r) = most_levels {
+        println!("most levels: {}", describe(r));
+    }
+    if let Some(r) = most_classes {
+        println!("largest certificate: {}", describe(r));
+    }
+    if let Some(r) = slowest {
+        println!("slowest machine: {} {:.3}s", r.machine, r.micros as f64 / 1e6);
+    }
+    println!(
+        "solver conflicts: {conflicts}; time: {wall:.1}s wall on {threads} threads, {:.1}s summed over machines",
+        cpu as f64 / 1e6
+    );
+    if let Some(path) = out_path {
+        let file = File::create(&path).map_err(|e| format!("{path}: {e}"))?;
+        let mut w = BufWriter::new(file);
+        let io = |e: std::io::Error| format!("{path}: {e}");
+        writeln!(
+            w,
+            "machine\twhy\tleft_states\tright_states\tsource\ttransitions\tlevels\tremaining\tconflicts\tsplits_tried\tseconds"
+        )
+        .map_err(io)?;
+        let mut written = 0u64;
+        for row in rows.iter().filter(|r| !r.ranked()) {
+            written += 1;
+            match &row.split {
+                None => writeln!(w, "{}\tno-closed-set\t\t\t\t\t\t\t\t\t{:.3}", row.machine, row.micros as f64 / 1e6)
+                    .map_err(io)?,
+                Some((kl, kr, source)) => writeln!(
+                    w,
+                    "{}\tno-rank\t{kl}\t{kr}\t{source}\t{}\t{}\t{}\t{}\t{}\t{:.3}",
+                    row.machine,
+                    row.transitions,
+                    row.origins.len(),
+                    row.remaining,
+                    row.conflicts,
+                    row.tried,
+                    row.micros as f64 / 1e6
+                )
+                .map_err(io)?,
+            }
+        }
+        println!("wrote {written} machines without a rank to {path}");
+    }
+    Ok(())
+}
+
+/// `utmost rank <SPEC>`: one machine, with its levels listed or as Lean.
+fn one(
+    table: &Table,
+    split: decide::Effort,
+    effort: &rank::Effort,
+    learn_states: usize,
+    max_splits: usize,
+    lean: Option<&str>,
+) -> Result<(), String> {
+    let machine = table.to_machine();
+    let spec = machine.format_standard();
+    if table.halt_count() == 0 {
+        return Err(format!("{spec} has no halting transition, so it never halts and needs no rank"));
+    }
+    let clock = Instant::now();
+    let mut surveyor = Surveyor::new(table.n, split.max_steps).with_max_states(learn_states);
+    let r = rank_machine(&mut surveyor, table, split, effort, max_splits).ok_or_else(|| {
+        format!(
+            "{spec}: no closed set settles every start configuration up to span {} within {} steps",
+            split.max_span, split.max_steps
+        )
+    })?;
+    let seconds = clock.elapsed().as_secs_f64();
+    let (c, f) = (&r.cert, &r.found);
+    let mut report: Vec<String> = Vec::new();
+    report.push(format!(
+        "machine={spec} side_states={}x{} source={} classes={} marked={} transitions={}",
+        c.kl,
+        c.kr,
+        r.source,
+        c.nonhalt.len(),
+        c.marked(),
+        f.transitions
+    ));
+    report.push(format!(
+        "start configurations up to span {}: {} in the set, {} halt (slowest {}), {} enter the set (longest {})",
+        split.max_span, r.audit.marked, r.audit.halted, r.audit.max_halt, r.audit.absorbed, r.audit.max_absorb
+    ));
+    let mut live = f.transitions;
+    for (i, (level, (&origin, &removed))) in f.levels.iter().zip(f.origins.iter().zip(&f.removed)).enumerate() {
+        report.push(format!(
+            "  level {}: {} d={} largest entry {}, strict on {removed} of {live}",
+            i + 1,
+            match origin {
+                Origin::Free => "free".to_string(),
+                Origin::Solved { d, bound } => format!("solver {d}:{bound}"),
+            },
+            level.d,
+            level.max_entry()
+        ));
+        live -= removed;
+    }
+    let dims: Vec<String> = f.levels.iter().map(|l| l.d.to_string()).collect();
+    report.push(format!(
+        "{}: {} levels, dimensions [{}], {} conflicts, {} closed set(s) tried, {seconds:.2}s",
+        if f.complete() { "rank found and checked" } else { "NO RANK" },
+        f.levels.len(),
+        dims.join(","),
+        f.conflicts,
+        r.tried
+    ));
+    if !f.complete() {
+        report.push(format!("{} class transitions are left with no strict level", f.remaining));
+    }
+    match lean {
+        None => {
+            for line in &report {
+                println!("{line}");
+            }
+        }
+        Some(name) => {
+            for line in &report {
+                eprintln!("{line}");
+            }
+            if !f.complete() {
+                return Err("no rank to emit".into());
+            }
+            print!("{}", emit::emit_lean(&machine, name));
+            println!();
+            print!("{}", c.emit_lean(&format!("{name}Closed")));
+            println!();
+            println!("theorem {name}Closed_check : {name}Closed.check {name} = true := by decide +kernel");
+            println!();
+            print!("{}", rank::emit_lean(c, &f.levels, name));
+            println!();
+            print!("{}", rank::emit_lean_theorem(name));
+        }
+    }
+    if f.complete() {
+        Ok(())
+    } else {
+        Err(format!("{spec}: no rank found"))
+    }
+}
