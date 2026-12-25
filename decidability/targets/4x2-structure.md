@@ -2314,9 +2314,10 @@ that passes `certB` decides the machine. Axioms: `test`, `decide` and `certB`
 is proved and not cited: `lean/Utmost/Paste.lean`, on the tape as a function
 of the cell, carried here to a visit on a zipper (`pump_halt`, `pump_back`,
 `pump_beyond`, `pump_before`). **The family takes all 12,670**, with no
-restriction on the blocks. Lemmas P and S1 hold as the Lean statements
-below; Lemma S2 holds with another proof. What differs, and what the text
-above needed:
+restriction on the blocks: its test is true of every one of them, evaluated
+by `lean --run` and not in the kernel, which has checked twenty. Lemmas P
+and S1 hold as the Lean statements below; Lemma S2 holds with another proof.
+What differs, and what the text above needed:
 
 - *A block is three words, and a rule is two equalities of words.* An entry
   of the table is `(pre, rep, post)`; its word with the counter `L` is
