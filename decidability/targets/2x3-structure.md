@@ -1,0 +1,428 @@
+# The `(2, 3)` class by structure
+
+A case split of the 2-state 3-symbol machines by what their tables look like,
+with one argument per case, aimed at a proof of decidability that a person can
+read. Each case carries one of four marks:
+
+- **Lean**: a theorem in `lean/`, checked by the kernel.
+- **hand**: proved in this note.
+- **numerical**: checked by running programs, over the range stated.
+- **conjecture**: expected, not shown.
+
+The split is not finished. Seven arguments cover 215,856 of the 230,599
+machines that have a halting instruction. The last case is a residue of 14,743
+machines for which this note has no argument, listed in
+[`../structure/residue.txt`](../structure/residue.txt). That is far from a
+short list of exceptions, and the section on the residue says what is known
+about it.
+
+## The tree
+
+Machines are counted up to renaming the states, swapping the two non-blank
+symbols, and reflection (`utmost enum 2 3`). A machine goes to the first case
+whose condition it meets. Every condition is unchanged by the three
+symmetries, so the counts do not depend on the choice of representative.
+
+| Case | Condition | Orbits | Why halting is decidable | Mark |
+|---|---|---:|---|---|
+| C0 | no halting instruction | 374,400 | it never halts | Lean |
+| C1 | never two left moves in a row, or never two right moves in a row | 74,376 | the head stays within one cell of the furthest cell reached | Lean |
+| C2 | one state cannot reach the other | 65,095 | two one-state machines, one after the other | Lean |
+| C3 | one-cell test | 22,171 | every boundary is crossed a bounded number of times | hand |
+| C4 | turns happen only on first visits | 11,859 | at most `k + 1` turns on a tape with `k` non-blank cells | hand |
+| C5 | both blank seas absorb | 1,668 | the head never comes back from the blank tape | hand |
+| C6 | the direction of a move decides the next state | 1,177 | each blank sea answers by counting, as for one state | hand, existence only |
+| C7 | window test, radius 1 to 4 | 39,510 | as C3 | hand, on a hypothesis a program checks for each machine |
+| C8 | none of the above | 14,743 | no argument here | numerical; 6 of them Lean |
+
+C1 to C7 sum to 215,856 and all eight to 230,599. The conditions of C1 to C6
+are read off the transition table and cover 176,346 machines (76.5% of those
+with a halting instruction). C7 adds 39,510 (to 93.6%) and is of a different
+kind: the argument is one lemma, but whether a machine satisfies its hypothesis
+is settled by a small graph computation for that machine. C7 by radius: 23,963
+at radius 1, then 14,251, 1,231 and 65.
+
+Order matters only for the counts. Of the 65,095 machines of C2, 54,497 also
+meet one of C3 to C7.
+
+## Words used
+
+An *instruction* is a pair (state, symbol read) with what the machine does on
+it: halt, or write a symbol, move left or right, and go to a state. For a
+direction `d`:
+
+- `Tgt(d)` is the set of states that instructions moving in direction `d` lead
+  to. After a move in direction `d` the machine is in a state of `Tgt(d)`.
+- `Src(d)` is the set of states that have an instruction moving in direction `d`.
+- `W(d)` is the set of symbols written by instructions moving in direction `d`.
+
+The *hull* of a start configuration is the shortest interval of cells holding
+every non-blank cell and the head; `h` is its length. The two *seas* are the
+blank cells to its left and to its right. A *boundary* is the line between two
+neighbouring cells, and the head *crosses* it when it moves from one to the
+other. `m` is the number of states and `n` the number of symbols; the
+arguments of C1, C3, C4, C5, C7 and the lemma below hold for every `m` and `n`,
+and the counts are for `m = 2`, `n = 3`.
+
+Each condition is stated for one direction. The mirror image holds by
+reflection (`Utmost.haltsFrom_reflect`).
+
+## C0. No halting instruction (374,400, Lean)
+
+`Utmost.not_halts_of_no_halt_trans`.
+
+## C1. Never two moves the same way in a row (74,376, Lean)
+
+**Condition.** `Tgt(L)` and `Src(L)` are disjoint: no instruction that moves
+left leads to a state that has an instruction moving left. Or the same for
+right. Machines whose moves all go one way are the special case where one of
+the two sets is empty (17,886 of the 74,376).
+
+**Argument.** After a move left the next step moves right or halts. So if the
+head is at the rightmost cell it has reached, cell `x`, the only cells it can
+touch before reaching `x + 1` are `x - 1` and `x`. What it does there depends
+on the state and those two symbols, which is `m·n²` possibilities: within
+`m·n²` trips to `x - 1` and back it has halted, has moved on to `x + 1`, or is
+in a loop for ever. When it moves on, all that the future needs from the past
+is the state and the symbol left at `x`. The decider follows the head cell by
+cell across the tape to the right of the start. Beyond the hull every new cell
+is blank, so the pair (state, symbol behind the head) determines the next pair,
+and after `m·n` blank cells without halting the pairs repeat and the head runs
+right for ever. Halting time is linear in the length of the tape.
+
+**Lean.** `lean/Utmost/Frontier.lean`, for every `m` and `n`:
+
+```lean
+def NoTwoLeft (M : TM m n) : Prop :=
+  ∀ q s w p, M.trans q s = .step w .L p → ∀ s' w' p', M.trans p s' ≠ .step w' .L p'
+
+theorem Frontier.machineDecidedBy (M : TM m n) (H : NoTwoLeft M) :
+    MachineDecidedBy M (Frontier.decide M)
+
+theorem Frontier.machineDecidedBy_either (M : TM m n)
+    (h : (noTwoLeftB M || noTwoLeftB M.reflect) = true) :
+    MachineDecidedBy M (Frontier.decideEither M)
+```
+
+`noTwoLeftB` is the computable test and `noTwoLeft_of_check` its soundness.
+`#print axioms`: the two theorems use `propext` and `Quot.sound`; `decide` and
+`decideEither` use `propext` only. `lean/Decidability/FrontierSamples.lean`
+runs the decider in the kernel on `1LB0LB---_2RA2RB1RA`: the test, a start that
+halts after 33 steps, and the blank tape, on which it never halts.
+
+What is not in Lean: that exactly 74,376 orbit representatives pass the test.
+That count is from `cases.py`.
+
+## C2. One state cannot reach the other (65,095, Lean)
+
+**Condition.** Not strongly connected: no instruction of `B` leads to `A`, or
+none of `A` leads to `B`. Say `B` is never left.
+
+**From `B`.** The machine is a one-state machine from then on.
+`OneState.decide_restrict` (`lean/Decidability/OneState.lean`, argument in
+[`../one-state.md`](../one-state.md)) decides it.
+
+**From `A`.** Let `M_A` be the one-state machine that does what `M` does in
+`A`, except that it halts where `M` would go to `B`. While `M` is in `A` the
+two machines make the same steps. If `M_A` never halts, `M` stays in `A` for
+ever and never halts. If `M_A` halts, it does so on a tape `t'` that `M`
+reaches in state `A` with the head on the same cell. There `M` either halts,
+or takes the step into `B`, and from the configuration after that step the
+first half decides. The decider runs `M_A` until it halts, which it may do
+only after the one-state decider has said it will, so the search ends.
+
+**Lean.** `lean/Utmost/TwoPhase.lean`, for every `m` and `n`: see the
+statement there. If that file is absent from the tree you are reading, the
+half "from `A`" is by hand.
+
+This is the second lead of the brief, and it holds as stated: such a machine
+is two one-state machines in a row.
+
+## The crossing lemma (hand)
+
+**Lemma.** Suppose there is a number `C` such that in every halting
+computation of `M` every boundary is crossed at most `C` times. Let
+`N = m + m² + … + m^C`. Then a halting computation never takes the head more
+than `N` cells beyond the hull on either side, and it lasts at most
+`C·(h + 2N) + 1` steps. So halting is decidable for `M`: run it that long.
+
+It is enough to bound the crossings in one direction. Crossings of a boundary
+alternate in direction, so at most `C'` leftward crossings means at most
+`2C' + 1` in all.
+
+**Proof.** This is the crossing-sequence argument for one-tape machines
+(Hennie 1965). The *crossing sequence* of a boundary is the list of states the
+machine is in just after each crossing of it, in order. Take a boundary `β` in
+the right sea. The head starts to its left, so crossings of `β` go right, left,
+right, and so on. What happens to the left of `β` is determined by the start
+configuration and the states in which the head comes back across `β` (the even
+entries); it produces the odd entries. What happens to the right of `β`
+depends on the odd entries alone, because the tape there starts blank, and it
+produces the even entries.
+
+Suppose a halting computation takes the head to cell `b + N + 1`, where `b` is
+the right end of the hull. The `N + 1` boundaries between `b` and `b + N + 1`
+are each crossed, at most `C` times, and there are only `N` sequences of
+between one and `C` states. So two of them, `β` to the left of `β'`, have the
+same crossing sequence. The head does not end between them: it ends to the
+right of a boundary exactly when it has crossed it an odd number of times, and
+the two sequences have the same length. Now cut out the cells between `β` and
+`β'`. The left side of `β` and the right side of `β'` fit together, since each
+receives exactly the states it received before, and they make up a halting
+computation. Its start configuration is the one we began with, because the
+cells cut out were blank and blank cells remain beyond. But its head goes less
+far right than before. A machine has one computation from a configuration, so
+this is a contradiction.
+
+The same holds on the left. So the head stays within `h + 2N` cells, which
+have fewer than `h + 2N` boundaries between them and one at each end that is
+never crossed; every step but the last crosses one, each at most `C` times. ∎
+
+## C3. The one-cell test (22,171, hand)
+
+**Condition.** Draw an arrow from instruction `e` to instruction `e'` when
+`e'` reads the symbol `e` writes and the state of `e'` is in `Tgt(d')`, where
+`d'` is the direction opposite to the one `e` moves in. The test for left
+passes when no instruction that moves left lies on a cycle of this graph. C3
+is: the test passes for left or for right.
+
+**Argument.** Take one cell and the instructions executed on its successive
+visits. After `e` the head leaves the cell on one side and can only come back
+from that side, by a move in the opposite direction, so in a state of
+`Tgt(d')`; and it reads what `e` wrote. So the instructions executed at a cell
+form a path in the graph. An instruction that is on no cycle occurs at most
+once on a path. If the test for left passes, each cell is left leftward at
+most once per left-moving instruction, so every boundary is crossed leftward
+at most 5 times, in every computation. The crossing lemma applies with
+`C = 11`.
+
+## C4. Turns only on first visits (11,859, hand)
+
+**Condition.** No instruction (state `q`, symbol `s`) that moves left has both
+`q` in `Tgt(R)` and `s` in `W(L) ∪ {0}`. Or the mirror image.
+
+**Argument.** Call a step that moves left right after a step that moved right
+a *turn*. At a turn the machine is in a state of `Tgt(R)` at some cell `x`,
+reads `s`, and moves left, so by the condition `s` is not blank and was not
+written by an instruction moving left. Suppose `x` had been visited before.
+Then `s` was written on the last visit, by an instruction that moved right,
+and the head left `x` to the right. It has now arrived at `x` by a move right,
+that is from `x - 1`, and it cannot have got from `x + 1` to `x - 1` without
+visiting `x` in between. So `x` is visited for the first time, and `s` is its
+original symbol, which is not blank.
+
+Hence a tape with `k` non-blank cells allows at most `k` turns. The head's
+path is then at most `k + 1` stretches of left moves and `k + 2` of right
+moves. A stretch that goes past every cell visited so far and past the hull
+reads only blanks, so within `m` further cells it ends, or it has repeated a
+state and never ends. So a halting computation stays within `m·(2k + 3)` cells
+of the hull, and each stretch is at most `h + 2m·(2k + 3)` long: the time is
+at most `(2k + 3)·(h + 2m·(2k + 3)) + 1`, quadratic in the length of the tape.
+The decider runs the machine that long.
+
+## C5. Both seas absorb (1,668, hand)
+
+**Condition.** A state `q` is *absorbed* to the right when, started on blank
+tape moving right, it never turns back: following `q` on blanks, it halts, or
+it moves right again and again until a state repeats. The right sea absorbs
+when every state of `Tgt(R)` is absorbed to the right; likewise the left with
+`Tgt(L)`. C5 is: both absorb.
+
+**Argument.** The first time the head leaves the hull, say to the right, it
+is in a state of `Tgt(R)` on cells that have never been visited. It halts
+within `m` steps or runs right for ever. Before that the head is inside the
+hull, where there are `m·h·n^h` configurations, so it has left, halted or
+looped within that many steps. Bounded space: the decider runs the machine for
+`m·h·n^h + m` steps.
+
+## C6. The direction of a move decides the next state (1,177, hand, existence only)
+
+**Condition.** `Tgt(L)` and `Tgt(R)` each have exactly one state. (If it is
+the same state for both, the machine is in C2.)
+
+**Argument.** Every entry into the right sea is by a move right from the last
+cell of the hull, so in the one state of `Tgt(R)`, and every return from it is
+by a move left, so in the one state of `Tgt(L)`. What the sea does on its
+`j`-th entry depends only on what the first `j - 1` entries left in it. By
+induction on `j` that does not depend on the input at all: for the machine
+there is a number `J_R`, possibly infinite, such that the right sea hands the
+head back on entries `1` to `J_R - 1`, and on entry `J_R` either halts or keeps
+the head for ever without halting. The same holds on the left with `J_L`.
+
+So the machine on a hull of length `h` is a finite system: the contents of the
+hull, the position and state of the head, and the two entry counts, each
+capped at its `J` when that is finite and ignored when it is not. The decider
+steps this system, answering each entry into a sea from the constants, until
+it halts, a sea keeps the head, or a state of the system repeats.
+
+**What this does and does not give.** It proves that each such machine has a
+decider. It does not compute `J_L`, `J_R` and the two outcomes, so it is not a
+decider one can write down, and it could not go into Lean as it stands.
+
+**Conjecture.** The constants are computed by the one-state calculus of
+[`../one-state.md`](../one-state.md). A machine of C6 is a one-state machine
+whose instruction depends on the symbol and on the side the head arrives from,
+and the side a cell is next entered from is the side it was last left on. So
+a cell's walk runs over pairs (symbol, side) in place of symbols, and
+half-tapes still answer by counting. I expect `OneState` to generalise with
+that change and did not carry it out.
+
+Machines of C6 can take exponentially long to halt; see the counters below.
+
+## C7. The window test (39,510, hand on a computed hypothesis)
+
+**Condition, for radius `K`.** Take a window of `2K` cells, `K` on each side
+of one boundary. A node is (contents of the window, head position in it,
+state): `2·2K·3^(2K)` nodes, 36 for `K = 1` and 104,976 for `K = 4`. From a
+node the machine takes one step. If the head stays inside, that is an *inner*
+edge, and it is marked when it crosses the central boundary. If the head
+leaves, the window keeps its contents until the head comes back, which can
+only be from the side it left on and by a move toward the window: the node
+gets an *outer* edge to each node with those contents, the head on the end
+cell, and a state of `Tgt` for that move. The test for left passes when no
+strongly connected component contains both a leftward central crossing and an
+outer edge. C7 is: for some `K` from 1 to 4 the test passes for left or for
+right.
+
+**Argument.** Fix a boundary of the tape and look at the computation only
+while the head is within `K` cells of it. Those moments trace a path in the
+graph. A path meets each component once, in one stretch. In a component with
+no leftward central crossing there are none to count. In a component with one
+there are no outer edges, so while the path is in it the head stays in the
+window and every step is determined; if the path stays longer than the
+component has nodes it repeats a node and the machine loops for ever. So in a
+halting computation the path makes at most one leftward central crossing per
+node, plus one per passage between components: fewer than `2·2·2K·3^(2K)` in
+all. The crossing lemma applies.
+
+**What is computed.** Whether the test passes, for each machine, by
+`../structure/crossing.c`. The lemma is general; the hypothesis is not a
+property one reads off a table, and nobody has looked at 39,510 graphs. A
+second implementation of the test in `cases.py` agrees with `crossing.c` on
+all 55,430 machines that reached the test at radius 1 before C6 was added, and
+on a sample of 200 at radius 2.
+
+Larger radii add little: 65 machines at radius 4. Many machines of C8 do have
+boundedly many crossings in every halting computation but no window shows it,
+because an outer edge allows the head to come back in a state it never
+actually comes back in.
+
+## C8. The residue (14,743)
+
+[`../structure/residue.txt`](../structure/residue.txt) lists one
+representative of each orbit. All have both states reachable from each other,
+two left moves in a row somewhere and two right moves in a row somewhere.
+
+| Halting instructions | Moves in the rarer direction | Seas that absorb | Orbits |
+|---:|---:|---:|---:|
+| 1 | 1 (4 the other way) | one | 2,042 |
+| 1 | 2 (3 the other way) | none | 4,298 |
+| 1 | 2 (3 the other way) | one | 7,886 |
+| 2 | 1 (3 the other way) | one | 186 |
+| 2 | 2 (2 the other way) | none | 108 |
+| 2 | 2 (2 the other way) | one | 220 |
+| 3 | 1 (2 the other way) | one | 3 |
+
+**What is known about them.**
+
+- **Lean**, six machines: `1LA0RA1LB_2RA0RB---`, `---0LA1RB_2RB1LA0LB`,
+  `1LB---2RA_1RA2LB1RB`, `1LA1RB---_1LB2LA0RB`, `1LA---2RB_1LB2LA0RB`,
+  `1LA0RB1LB_2RA0RA---` are decided in `lean/Decidability/M2N3Slow.lean`, each
+  by a closed regular set and a rank.
+- **Numerical**, all of them: the survey ([`../survey.md`](../survey.md))
+  found every start configuration up to span 8 to halt or to be caught by a
+  non-halting certificate. That is evidence, not a proof.
+- **Numerical**, one more: `utmost rank 0LA1RB1RA_2LA---0RB` finds a closed set
+  and a rank for the counter below in 1.4 s.
+
+**The residue contains counters, and the six are not all of them (hand).**
+Take `0LA1RB1RA_2LA---0RB`:
+
+```
+A: 0 → 0 L A    1 → 1 R B    2 → 1 R A
+B: 0 → 2 L A    1 → halt     2 → 0 R B
+```
+
+Start in `B` on the first of `k + 1` blanks that have a `1` on each side. The
+blanks and `2`s to the right of the left `1` are the digits of a binary
+number, lowest digit first, `2` for one. `B` adds one: it turns `2`s to `0`s
+moving right until it meets a `0`, makes it `2`, and hands over to `A`. `A`
+walks left over the `0`s just made to the left `1`, which sends it back as
+`B` on the lowest digit. An addition that carries over `t` digits takes
+`2t + 2` steps, and `t` runs over the number of times 2 divides
+`1, 2, …, 2^(k+1) - 1`, which sum to `2^(k+1) - k - 2`. When all `k + 1`
+digits are `2`, `B` runs over them and halts on the right `1`, in `k + 2`
+steps. Total: `2^(k+3) - k - 4` steps, on a tape of `k + 3` cells. A simulation
+agrees for `k = 0, …, 13` (4, 11, 26, 57, …, 65,519).
+
+`A` never reads a `2` in these runs, so the same count holds for all 13
+machines `0LA1RB???_2LA---0RB`. They lie in 13 different orbits: 7 in C6 and
+6 in C8.
+
+So the six machines of `M2N3Slow.lean` are not the machines with exponential
+halting times. They are the ones whose halting times passed the survey's cap
+of 4,000 steps at span 8; this counter needs 502 steps there. How many
+machines of C8 are exponential is not known here.
+
+**What separates the slow machines.** By table, nothing that I found beyond
+this tree. Every argument of C1, C3, C4 and C7 gives a halting time linear or
+quadratic in the length of the tape, so an exponential machine fails all of
+them; C2, C5 and C6 allow exponential times. All seven exponential machines
+named above have one halting instruction and exactly two instructions in the
+rarer direction. In five of them those two lead to the same state; in the
+other two (`1LA0RA1LB_2RA0RB---` and `1LA0RB1LB_2RA0RA---`) they belong to the
+same state. Neither property is rare in C8. The counter above shows what such
+a machine needs: a state that resets a digit and moves on, sets a digit and
+turns; another that walks back over reset digits; and a third symbol to turn
+it round. That takes four instructions and all three symbols, and leaves one
+instruction free.
+
+**What an argument for the residue would need (conjecture).** The machines of
+C8 that I traced on random tapes are of two kinds: those that halt or fall
+into a loop or a steady drift within a few dozen steps, where the window test
+fails only for the reason given under C7; and sweepers, whose head goes back
+and forth over a growing or shrinking stretch (bouncers, eroders, counters).
+For the first kind a sharper account of which states the head can come back
+in should do. For the second I know of no argument short of a closed set and
+a rank for each machine, which is what `utmost rank` produces and what this
+note set out to avoid. A count of the two kinds was not made.
+
+## The three leads
+
+1. *Count directions; a single instruction in one direction.* Machines with
+   all moves one way are in C1. In the core (both states reachable from each
+   other, two moves in a row possible each way) there are 18,474 machines with
+   exactly one instruction in the rarer direction. C3 to C7 cover 16,243 of
+   them and 2,231 are in C8. I did not find one argument for the whole family.
+   The picture of the far side of the tape as a stack is right, but the
+   contents between the head and the stack can act as a counter.
+2. *One state cannot reach the other.* C2.
+3. *Two instructions one way and three the other.* This is where the residue
+   lives (12,184 of its 14,743 machines) and where all seven exponential
+   machines are. See above for what does and does not separate them.
+
+## Reproducing the counts
+
+```
+cargo run --release -- enum 2 3 --list > all23.txt
+cc -O2 -o crossing decidability/structure/crossing.c
+python3 decidability/structure/cases.py all23.txt --crossing ./crossing \
+    --residue residue.txt --check
+```
+
+About two minutes. The script prints the table above and where the seven
+exponential machines fall.
+
+Also run while writing this, as checks on the hand arguments and not as part
+of them: 4,800 simulated runs for each of C3, C4 and C5 (120 machines, 40
+random starts of span up to 10, 1,500 steps), testing the claim each argument
+makes about a run: no left-moving instruction twice at a cell; every turn on a
+first visit to a non-blank cell; no turn after leaving the hull. No violation.
+
+## Not done
+
+- The counts of C1 and C2 are from `cases.py`, not from Lean.
+- C3, C4 and C5 are table conditions with short proofs and would formalise
+  along the lines of `Frontier.lean`; the crossing lemma is the largest piece.
+- C6 needs its constants computed.
+- C8.
