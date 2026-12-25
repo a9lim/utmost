@@ -520,6 +520,7 @@ structure Cert (m n : Nat) where
   back : List (List Bool)
   seen : List (List (List Bool))
   ways : List (List (Fin n × Fin m))
+  deriving DecidableEq
 
 def Cert.heldAt (C : Cert m n) (c : Fin n) : Bool :=
   C.held.getD c.val false
@@ -1940,6 +1941,387 @@ theorem deep_halt (hC : Closed M C) (hblank : C.heldAt (blank n) = true) {B : Na
   exact ⟨.wait σj, hσj, hci, hcj, hn⟩
 
 end Deep
+
+/-! ## The decider
+
+Go up the levels. A level that halts or never ends settles the question. A
+level that ends at its exit is compared with the exits of the levels before:
+`check` looks for a list of pairs of states, with the two exits among them,
+that is closed under the answers of `back`, and if it finds one the two
+levels behave alike and the machine never halts. The fuel is the number of
+tables, after which the machine never halts either. -/
+
+section Decide
+
+/-- Two ends alike, with exits that are a pair of the list. -/
+def alikeB (ps : List (XState m n × XState m n)) : XOut m n → XOut m n → Bool
+  | .halt, .halt => true
+  | .loop, .loop => true
+  | .wait a, .wait b => ps.any fun p => decide (p = (a, b))
+  | _, _ => false
+
+/-- The pairs of the list leave in the same state and end alike under every
+    answer of `back`, at a pair of the list. -/
+def bisimB (M : TM m n) (ansL : Nat → Fin m → Ans m) (sL : Nat) (C : Cert m n)
+    (ps : List (XState m n × XState m n)) : Bool :=
+  ps.all fun p =>
+    decide (p.1.q = p.2.q) && decide (p.1.t.right = []) && decide (p.2.t.right = []) &&
+      (List.finRange m).all fun r =>
+        !C.backAt p.1.q r ||
+          alikeB ps (outF M ansL sL (resume p.1 r)) (outF M ansL sL (resume p.2 r))
+
+omit [NeZero n] in
+theorem mem_of_any {α : Type} [DecidableEq α] {l : List α} {x : α}
+    (h : (l.any fun p => decide (p = x)) = true) : x ∈ l := by
+  obtain ⟨p, hp, e⟩ := List.any_eq_true.1 h
+  rw [← of_decide_eq_true e]
+  exact hp
+
+omit [NeZero n] in
+theorem all_finRange {k : Nat} {p : Fin k → Bool} (h : (List.finRange k).all p = true)
+    (x : Fin k) : p x = true :=
+  List.all_eq_true.1 h x (List.mem_finRange x)
+
+omit [NeZero n] in
+theorem resRel_of_alikeB {ps : List (XState m n × XState m n)} {P P' : XState m n → Prop} :
+    ∀ {o o' : XOut m n}, alikeB ps o o' = true → (∀ a, o = .wait a → P a) →
+      (∀ b, o' = .wait b → P' b) → ResRel (fun σ σ' => (σ, σ') ∈ ps ∧ P σ ∧ P' σ') o o'
+  | .halt, .halt, _, _, _ => trivial
+  | .loop, .loop, _, _, _ => trivial
+  | .wait a, .wait b, h, ha, hb => ⟨mem_of_any h, ha a rfl, hb b rfl⟩
+  | .halt, .loop, h, _, _ => absurd h Bool.false_ne_true
+  | .halt, .wait _, h, _, _ => absurd h Bool.false_ne_true
+  | .loop, .halt, h, _, _ => absurd h Bool.false_ne_true
+  | .loop, .wait _, h, _, _ => absurd h Bool.false_ne_true
+  | .wait _, .halt, h, _, _ => absurd h Bool.false_ne_true
+  | .wait _, .loop, h, _, _ => absurd h Bool.false_ne_true
+
+theorem bisim_of_bisimB {M : TM m n} (SL : Side M.reflect) {C : Cert m n}
+    {ps : List (XState m n × XState m n)} (h : bisimB M SL.ans SL.size C ps = true) :
+    Bisim M SL.ans C (fun σ σ' => (σ, σ') ∈ ps ∧ Valid SL σ.a ∧ Valid SL σ'.a) := by
+  rintro σ σ' ⟨hmem, hv, hv'⟩
+  unfold bisimB at h
+  have hp : (decide (σ.q = σ'.q) && decide (σ.t.right = []) && decide (σ'.t.right = []) &&
+      (List.finRange m).all fun r =>
+        !C.backAt σ.q r ||
+          alikeB ps (outF M SL.ans SL.size (resume σ r)) (outF M SL.ans SL.size (resume σ' r)))
+      = true := List.all_eq_true.1 h (σ, σ') hmem
+  rw [Bool.and_eq_true, Bool.and_eq_true, Bool.and_eq_true] at hp
+  obtain ⟨⟨⟨hq, hr⟩, hr'⟩, hall⟩ := hp
+  refine ⟨of_decide_eq_true hq, of_decide_eq_true hr, of_decide_eq_true hr',
+    fun r hback o ho => ?_⟩
+  have ha := all_finRange hall r
+  rw [hback] at ha
+  have ha' : alikeB ps (outF M SL.ans SL.size (resume σ r))
+      (outF M SL.ans SL.size (resume σ' r)) = true := ha
+  have h1 : Out M SL.ans (resume σ r) (outF M SL.ans SL.size (resume σ r)) := outF_spec SL hv
+  have h2 : Out M SL.ans (resume σ' r) (outF M SL.ans SL.size (resume σ' r)) :=
+    outF_spec SL hv'
+  rw [out_fun ho h1]
+  refine ⟨_, h2, resRel_of_alikeB ha' (fun a e => ?_) (fun b e => ?_)⟩
+  · rw [e] at h1
+    exact (exit_props SL h1).2.2.2 hv
+  · rw [e] at h2
+    exact (exit_props SL h2).2.2.2 hv'
+
+/-- A search for a closed list of pairs from the pairs of `todo`. Nothing is
+    proved of it: `bisimB` checks what it finds. -/
+def grow (M : TM m n) (ansL : Nat → Fin m → Ans m) (sL : Nat) (C : Cert m n) :
+    Nat → List (XState m n × XState m n) → List (XState m n × XState m n) →
+      List (XState m n × XState m n)
+  | 0, _, ps => ps
+  | _ + 1, [], ps => ps
+  | f + 1, p :: rest, ps =>
+    if ps.any (fun p' => decide (p' = p)) then grow M ansL sL C f rest ps
+    else
+      grow M ansL sL C f
+        (((List.finRange m).filterMap fun r =>
+          if C.backAt p.1.q r then
+            match outF M ansL sL (resume p.1 r), outF M ansL sL (resume p.2 r) with
+            | .wait a, .wait b => some (a, b)
+            | _, _ => none
+          else none) ++ rest) (p :: ps)
+
+/-- The exits `σi` and `σ` behave alike, by a list of pairs found within `G`
+    steps. -/
+def check (M : TM m n) (ansL : Nat → Fin m → Ans m) (sL : Nat) (C : Cert m n) (G : Nat)
+    (σi σ : XState m n) : Bool :=
+  let ps := grow M ansL sL C G [(σi, σ)] []
+  (ps.any fun p => decide (p = (σi, σ))) && bisimB M ansL sL C ps
+
+/-- Go up the levels from `d`, with the exits of the levels before in
+    `hist`. -/
+def dec (M : TM m n) (ansL : Nat → Fin m → Ans m) (sL : Nat) (C : Cert m n) (G : Nat)
+    (q : Fin m) (t : Tape n) : Nat → Nat → List (XState m n) → Bool
+  | 0, _, _ => false
+  | f + 1, d, hist =>
+    match outF M ansL sL (init q t d) with
+    | .halt => true
+    | .loop => false
+    | .wait σ =>
+      if hist.any (fun σi => check M ansL sL C G σi σ) = true then false
+      else dec M ansL sL C G q t f (d + 1) (σ :: hist)
+
+/-- The decider: the levels up to the number of tables. -/
+def cdecide (ansL : Nat → Fin m → Ans m) (sL : Nat) (C : Cert m n) (B G : Nat) (M : TM m n)
+    (q : Fin m) (t : Tape n) : Bool :=
+  dec M ansL sL C G q t
+    ((n ^ tw t * sL * B * m + 3) ^ (n ^ tw t * sL * B * m * m + 1) + 1) 0 []
+
+theorem dec_spec {M : TM m n} (SL : Side M.reflect) {C : Cert m n} (hC : Closed M C)
+    (hblank : C.heldAt (blank n) = true) {B : Nat} (hB : ∀ d q, (ch M C d q).length ≤ B)
+    (G : Nat) (q : Fin m) (t : Tape n) :
+    ∀ (f d : Nat) (hist : List (XState m n)),
+      f + d = (n ^ tw t * SL.size * B * m + 3) ^ (n ^ tw t * SL.size * B * m * m + 1) + 1 →
+      (∀ d', d' < d → ∃ σ, Out M SL.ans (init q t d') (.wait σ)) →
+      (∀ σi, σi ∈ hist → ∃ i, i < d ∧ Out M SL.ans (init q t i) (.wait σi)) →
+      (dec M SL.ans SL.size C G q t f d hist = true ↔
+        ∃ T, halting M (iter M T (PConf.ofTape q 0 t)))
+  | 0, d, hist, hfd, hlev, _ => by
+    have hno := deep_halt SL hC hblank hB q t fun d' hd' => hlev d' (by omega)
+    constructor
+    · intro h
+      exact absurd h Bool.false_ne_true
+    · rintro ⟨T, hT⟩
+      exact absurd hT (hno T)
+  | f + 1, d, hist, hfd, hlev, hhist => by
+    have ho : Out M SL.ans (init q t d) (outF M SL.ans SL.size (init q t d)) :=
+      outF_spec SL (valid_zero SL)
+    cases hout : outF M SL.ans SL.size (init q t d) with
+    | halt =>
+      rw [hout] at ho
+      have e : dec M SL.ans SL.size C G q t (f + 1) d hist = true := by simp only [dec, hout]
+      rw [e]
+      exact ⟨fun _ => halts_of_out_halt SL q t ho, fun _ => rfl⟩
+    | loop =>
+      rw [hout] at ho
+      have e : dec M SL.ans SL.size C G q t (f + 1) d hist = false := by simp only [dec, hout]
+      rw [e]
+      constructor
+      · intro h
+        exact absurd h Bool.false_ne_true
+      · rintro ⟨T, hT⟩
+        exact absurd hT (never_of_out_loop SL q t ho T)
+    | wait σ =>
+      rw [hout] at ho
+      have e : dec M SL.ans SL.size C G q t (f + 1) d hist =
+          (if hist.any (fun σi => check M SL.ans SL.size C G σi σ) = true then false
+            else dec M SL.ans SL.size C G q t f (d + 1) (σ :: hist)) := by
+        simp only [dec, hout]
+      rw [e]
+      by_cases hany : hist.any (fun σi => check M SL.ans SL.size C G σi σ) = true
+      · rw [if_pos hany]
+        obtain ⟨σi, hmem, hchk⟩ := List.any_eq_true.1 hany
+        obtain ⟨i, hi, hσi⟩ := hhist σi hmem
+        have hchk' : ((grow M SL.ans SL.size C G [(σi, σ)] []).any
+              (fun p => decide (p = (σi, σ))) &&
+            bisimB M SL.ans SL.size C (grow M SL.ans SL.size C G [(σi, σ)] [])) = true := hchk
+        rw [Bool.and_eq_true] at hchk'
+        have hno := never_of_sim SL q t hC hblank (bisim_of_bisimB SL hchk'.2) hi
+          (fun o ho' => by
+            rw [out_fun ho' hσi]
+            exact ⟨.wait σ, ho, mem_of_any hchk'.1,
+              (exit_props SL hσi).2.2.2 (valid_zero SL),
+              (exit_props SL ho).2.2.2 (valid_zero SL)⟩) ⟨σi, hσi⟩
+        constructor
+        · intro h
+          exact absurd h Bool.false_ne_true
+        · rintro ⟨T, hT⟩
+          exact absurd hT (hno T)
+      · rw [if_neg hany]
+        exact dec_spec SL hC hblank hB G q t f (d + 1) (σ :: hist) (by omega)
+          (fun d' hd' => by
+            by_cases hd : d' = d
+            · rw [hd]
+              exact ⟨σ, ho⟩
+            · exact hlev d' (by omega))
+          (fun σi hmem => by
+            rcases List.mem_cons.1 hmem with h | h
+            · rw [h]
+              exact ⟨d, Nat.lt_succ_self d, ho⟩
+            · obtain ⟨i, hi, hσi⟩ := hhist σi h
+              exact ⟨i, by omega, hσi⟩)
+
+/-- A machine whose left margin is a side, with closed tables for its right
+    margin and boundedly many chains of ways, is decided by going up the
+    levels. -/
+theorem decided_of_side {M : TM m n} (SL : Side M.reflect) {C : Cert m n} (hC : Closed M C)
+    (hblank : C.heldAt (blank n) = true) {B : Nat} (hB : ∀ d q, (ch M C d q).length ≤ B)
+    (G : Nat) : MachineDecidedBy M (cdecide SL.ans SL.size C B G M) := by
+  intro q t
+  have h := dec_spec SL hC hblank hB G q t _ 0 [] rfl
+    (fun d' hd' => absurd hd' (Nat.not_lt_zero d')) (fun σi hmem => nomatch hmem)
+  refine Iff.trans h ⟨?_, ?_⟩
+  · rintro ⟨j, hj⟩
+    exact ⟨j + 1, PConf.run_of_halting M j q t 0 hj⟩
+  · rintro ⟨k, hk⟩
+    exact PConf.halting_of_run M k q t 0 hk
+
+end Decide
+
+/-! ## The test -/
+
+section Test
+
+/-- The tables are closed, as a check. -/
+def closedB (M : TM m n) (C : Cert m n) : Bool :=
+  (List.finRange m).all fun q =>
+    ((List.finRange n).all fun c => !(entryB M q && C.heldAt c) || C.seenAt q q c) &&
+    ((List.finRange m).all fun s => (List.finRange n).all fun c =>
+      !C.seenAt q s c ||
+        match M.trans s c with
+        | .halt => true
+        | .step w .L r => C.backAt q r && C.heldAt w
+        | .step w .R q' => (C.waysAt q).any fun e => decide (e = (w, q'))) &&
+    ((C.waysAt q).all fun e =>
+      (List.finRange m).all fun r => !C.backAt e.2 r || C.seenAt q r e.1)
+
+omit [NeZero n] in
+theorem closed_of_closedB {M : TM m n} {C : Cert m n} (h : closedB M C = true) :
+    Closed M C := by
+  unfold closedB at h
+  have hq := fun q => all_finRange h q
+  refine ⟨fun q c he hh => ?_, fun q s c w r hs hM => ?_, fun q s c w q' hs hM => ?_,
+    fun q w q' r hw hb => ?_⟩
+  · have h1 := hq q
+    rw [Bool.and_eq_true, Bool.and_eq_true] at h1
+    have h2 := all_finRange h1.1.1 c
+    rw [he, hh] at h2
+    exact h2
+  · have h1 := hq q
+    rw [Bool.and_eq_true, Bool.and_eq_true] at h1
+    have h2 := all_finRange (all_finRange h1.1.2 s) c
+    rw [hs, hM] at h2
+    have h3 : (C.backAt q r && C.heldAt w) = true := h2
+    rw [Bool.and_eq_true] at h3
+    exact h3
+  · have h1 := hq q
+    rw [Bool.and_eq_true, Bool.and_eq_true] at h1
+    have h2 := all_finRange (all_finRange h1.1.2 s) c
+    rw [hs, hM] at h2
+    have h3 : ((C.waysAt q).any fun e => decide (e = (w, q'))) = true := h2
+    exact mem_of_any h3
+  · have h1 := hq q
+    rw [Bool.and_eq_true, Bool.and_eq_true] at h1
+    have h2 := List.all_eq_true.1 h1.2 (w, q') hw
+    have h3 : (!C.backAt q' r || C.seenAt q r w) = true := all_finRange h2 r
+    rw [hb] at h3
+    exact h3
+
+/-- The test, with the certificates given: closed tables for the right
+    margin whose chains of ways repeat between lengths `a` and `a + p`, and a
+    side for the left margin. -/
+def testC (D K a p : Nat) (cL : Typed.Cert m n) (C : Cert m n) (M : TM m n) : Bool :=
+  closedB M C && C.heldAt (blank n) && boundB M C a p && Typed.certB M.reflect D K cL
+
+/-- The decider, with the certificates given. -/
+def decideC (K a p G : Nat) (cL : Typed.Cert m n) (C : Cert m n) (M : TM m n) (q : Fin m)
+    (t : Tape n) : Bool :=
+  cdecide (Typed.certAns M.reflect K cL) (Typed.certSize cL) C (bmax M C (a + p)) G M q t
+
+theorem decided_of_certs {D K a p G : Nat} {cL : Typed.Cert m n} {C : Cert m n} {M : TM m n}
+    (h : testC D K a p cL C M = true) : MachineDecidedBy M (decideC K a p G cL C M) := by
+  unfold testC at h
+  rw [Bool.and_eq_true, Bool.and_eq_true, Bool.and_eq_true] at h
+  obtain ⟨⟨⟨h1, h2⟩, h3⟩, h4⟩ := h
+  obtain ⟨SL, hL1, hL2⟩ := Typed.side_of_cert h4
+  have hd := decided_of_side SL (closed_of_closedB h1) h2 (ch_le h3) G
+  rw [hL1, hL2] at hd
+  exact hd
+
+/-! ## An unverified search for the tables
+
+The least tables closed under the instructions, by rounds. Nothing is proved
+of it: `closedB` checks what it finds. -/
+
+def dedup {α : Type} [DecidableEq α] : List α → List α
+  | [] => []
+  | x :: xs => if (dedup xs).any (fun y => decide (y = x)) then dedup xs else x :: dedup xs
+
+/-- One round. -/
+def roundC (M : TM m n) (C : Cert m n) : Cert m n where
+  held := (List.finRange n).map fun c =>
+    C.heldAt c || decide (c = blank n) ||
+      (List.finRange m).any fun q => (List.finRange m).any fun s =>
+        (List.finRange n).any fun c0 =>
+          C.seenAt q s c0 &&
+            match M.trans s c0 with
+            | .step w .L _ => decide (w = c)
+            | _ => false
+  back := (List.finRange m).map fun q => (List.finRange m).map fun r =>
+    C.backAt q r ||
+      (List.finRange m).any fun s => (List.finRange n).any fun c0 =>
+        C.seenAt q s c0 &&
+          match M.trans s c0 with
+          | .step _ .L r' => decide (r' = r)
+          | _ => false
+  seen := (List.finRange m).map fun q => (List.finRange m).map fun s =>
+    (List.finRange n).map fun c =>
+      C.seenAt q s c || (decide (s = q) && entryB M q && C.heldAt c) ||
+        (C.waysAt q).any fun e => decide (e.1 = c) && C.backAt e.2 s
+  ways := (List.finRange m).map fun q =>
+    dedup ((List.finRange m).flatMap fun s => (List.finRange n).filterMap fun c0 =>
+      if C.seenAt q s c0 then
+        match M.trans s c0 with
+        | .step w .R q' => some (w, q')
+        | _ => none
+      else none)
+
+/-- Rounds until nothing changes. -/
+def iterC (M : TM m n) : Nat → Cert m n → Cert m n
+  | 0, C => C
+  | k + 1, C => if roundC M C = C then C else iterC M k (roundC M C)
+
+/-- The tables found for `M`. -/
+def findC (M : TM m n) : Cert m n :=
+  iterC M (2 * m * m * n + m * m + n + 2) ⟨[], [], [], []⟩
+
+/-- The least common multiple of the numbers up to `k`. -/
+def lcmUpTo : Nat → Nat
+  | 0 => 1
+  | k + 1 => Nat.lcm (lcmUpTo k) (k + 1)
+
+/-- The test for the right margin of `M`: the tables found are closed and
+    their chains repeat, and the left margin has a closed list of words or a
+    typing that passes its checks. -/
+def testR (M : TM m n) : Bool :=
+  testC 32 4096 (2 * m + 2) (lcmUpTo m) (Typed.find 64 32 4096 M.reflect) (findC M) M
+
+/-- The decider for a machine that passes `testR`. -/
+def decideR (M : TM m n) (q : Fin m) (t : Tape n) : Bool :=
+  decideC 4096 (2 * m + 2) (lcmUpTo m) 4096 (Typed.find 64 32 4096 M.reflect) (findC M) M q t
+
+theorem decided_of_testR {M : TM m n} (h : testR M = true) :
+    MachineDecidedBy M (decideR M) :=
+  decided_of_certs h
+
+/-- The test: one margin passes requests on in boundedly many ways and the
+    other is a side. -/
+def test (M : TM m n) : Bool :=
+  testR M || testR M.reflect
+
+/-- The decider: go up the levels of whichever margin passes. -/
+def decide (M : TM m n) (q : Fin m) (t : Tape n) : Bool :=
+  if testR M = true then decideR M q t else decideR M.reflect q t.reflect
+
+theorem machineDecidedBy {M : TM m n} (h : test M = true) : MachineDecidedBy M (decide M) := by
+  unfold test at h
+  intro q t
+  unfold decide
+  by_cases h1 : testR M = true
+  · rw [if_pos h1]
+    exact decided_of_testR h1 q t
+  · rw [if_neg h1]
+    rw [Bool.or_eq_true] at h
+    exact (decided_of_testR (h.resolve_left h1) q t.reflect).trans (haltsFrom_reflect M q t)
+
+/-- The family. -/
+def family : Family m n where
+  test := test
+  decide := decide
+  sound _ h := machineDecidedBy h
+
+end Test
 
 end Carry
 
