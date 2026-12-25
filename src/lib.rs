@@ -13,13 +13,16 @@
 //! `rank` finds the other half of a per-machine decision, `family` tests which
 //! machines a structural theorem already decides, and `cell` lays the
 //! certificates of the rest of a class out as the table
-//! `lean/Utmost/Cell.lean` checks.
+//! `lean/Utmost/Cell.lean` checks. `pattern` reads a regular set of
+//! configurations written as a pattern, which is how a set whose fate is
+//! proved by hand is exempted from a rank.
 
 pub mod cell;
 pub mod emit;
 pub mod enumerate;
 pub mod family;
 pub mod machine;
+pub mod pattern;
 pub mod rank;
 pub mod rank_cmd;
 pub mod reference;

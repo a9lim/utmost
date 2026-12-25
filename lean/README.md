@@ -35,6 +35,16 @@ UTM encoders (`StandardUTMWitness` / `UniformUTMWitness`) must be computable
   the machine, by `Rank.decide`, which simulates until the machine halts or
   enters the set. `Level.ofPacked` is the literal form `utmost rank … --lean`
   emits.
+- `Utmost/Exempt.lean` — A third part for the same certificate, for machines
+  with no rank outside any closed set: a set of classes the rank is excused
+  from, with a proof supplied per machine that each of its configurations
+  halts or enters the closed set. `machineDecidedBy_of_rank_exempt` is the
+  assembly and `Rank.decideOfReaches` the decider. `Mitm.marksOfBits` is the
+  literal form `utmost rank … --exempt … --lean` emits.
+- `Utmost/Blanks.lean` — Tapes that hold the same cells and differ in how many
+  blanks their lists spell out (`SameCells`, `Tape.Same`) halt together
+  (`haltsFrom_congr`). This is how a statement about a class of a certificate
+  becomes one about an explicit tape.
 - `Utmost/Cell.lean` — From one machine to a class. Machines are numbered by
   their tables (`TM.code`, `TM.ofCode`); a row of a class table (`Cell.Row`)
   holds if a symmetry lowers the machine's code, or it has no halting
@@ -120,6 +130,11 @@ UTM encoders (`StandardUTMWitness` / `UniformUTMWitness`) must be computable
 - `Decidability/M2N3Slow.lean` — The six `(2, 3)` machines whose halting time
   is exponential in the input, each with `slowN_decided : MachineDecidedBy …`
   from a closed set and a rank. Not the cell: that needs every machine.
+- `Decidability/M4N2Free.lean` — Three `(4, 2)` machines whose loops need no
+  input and that no closed set and rank decide, each with
+  `mK_decided : MachineDecidedBy …` from a closed set, an exempt set and a
+  rank outside both. The halting of the exempt sets is proved from the
+  machines' macro rules. Not the cell.
 - `Decidability/OneSymbol.lean` — `OneSymbol.decidedBy`: every class `(m, 1)` is
   decidable, by following the states for `m` steps.
 - `Decidability/OneState.lean` — `OneState.decidedBy`: every class `(1, n)` is

@@ -493,19 +493,20 @@ def settled {m n : Nat} (A : Mitm) : Config m n → Bool
 
 /-- The value of a configuration at a level. Halted configurations are never
     compared and get `0`. -/
-private def configValue {m n : Nat} (A : Mitm) (lv : Level) : Config m n → Nat
+def configValue {m n : Nat} (A : Mitm) (lv : Level) : Config m n → Nat
   | .halted _ => 0
   | .running q t => value A lv q t
 
 /-- One step from a running configuration in an unmarked class either settles
-    or lowers the tuple of values. -/
-private theorem step_falls {m n : Nat} [NeZero n] (A : Mitm) (levels : List Level) (M : TM m n)
-    (hA : A.check M = true) (hR : check A levels M = true)
+    or lowers the tuple of values. Of the marked set this uses only which
+    classes it holds, not that it is closed, so it serves any set of classes
+    exempted from the rank (`Utmost/Exempt.lean`). -/
+theorem step_falls {m n : Nat} [NeZero n] (A : Mitm) (levels : List Level) (M : TM m n)
+    (hA : A.wellFormed n = true) (hR : check A levels M = true)
     (q : Fin m) (t : Tape n) (hN : A.inN q t = false) :
     settled A (step M (.running q t)) = true ∨
       LexFalls (configValue A) levels (step M (.running q t)) (.running q t) := by
-  simp only [Mitm.check, Bool.and_eq_true] at hA
-  obtain ⟨hkL, hkR, hdL, hdR, hL0, hR0⟩ := A.wellFormed_spec n hA.1.1
+  obtain ⟨hkL, hkR, hdL, hdR, hL0, hR0⟩ := A.wellFormed_spec n hA
   simp only [check, Bool.and_eq_true] at hR
   obtain ⟨⟨hshape, hRight⟩, hLeft⟩ := hR
   cases htr : M.trans q t.head with
@@ -585,6 +586,9 @@ theorem reaches_of_check {m n : Nat} [NeZero n] {A : Mitm} {levels : List Level}
     Reaches M (settled A) c := by
   refine (lexFalls_wf (configValue A) levels).induction
     (C := fun c : Config m n => Reaches M (settled A) c) c ?_
+  have hwf : A.wellFormed n = true := by
+    simp only [Mitm.check, Bool.and_eq_true] at hA
+    exact hA.1.1
   intro c ih
   cases hs : settled A c with
   | true => exact ⟨0, hs⟩
@@ -592,7 +596,7 @@ theorem reaches_of_check {m n : Nat} [NeZero n] {A : Mitm} {levels : List Level}
     cases c with
     | halted t => exact Bool.noConfusion hs
     | running q t =>
-      cases step_falls A levels M hA hR q t hs with
+      cases step_falls A levels M hwf hR q t hs with
       | inl hnext => exact ⟨1, hnext⟩
       | inr hfall =>
         obtain ⟨k, hk⟩ := ih _ hfall

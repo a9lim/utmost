@@ -144,8 +144,12 @@ Lean, one machine at a time (`decidability/certificates.md`):
    analysed by hand (`decidability/targets/4x2-open.md`): none is a
    Collatz-type problem, but three of them always halt after a number of
    rounds given by a 2-adic or 3-adic valuation, and for those no rank of the
-   present kind exists. The certificate needs a third part, a set of
-   configurations proved to halt by a separate argument. The class is too
+   present kind exists. The certificate now has a third part for them, a set
+   of configurations whose runs are proved by a separate argument to halt or
+   enter the closed set (`lean/Utmost/Exempt.lean`), and the three machines
+   are decided in Lean (`lean/Decidability/M4N2Free.lean`, 2026-12-25): the
+   first `(4, 2)` machines decided here that the automatic certificate
+   cannot reach. The class is too
    large for a table alone (56 million certificates), so the route is
    structural families first — see `decidability/targets/4x2.md`.
 
