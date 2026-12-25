@@ -15,17 +15,38 @@
 //! To add a family: write its test here, add it to [`FAMILIES`], and add the
 //! Lean family to the list of the class (`families` in
 //! `lean/Decidability/M2N3/Families.lean`).
+//!
+//! A family need not have a copy here. `NAME@FILE` in a list of families is
+//! the family `NAME` as a file gives it: the machines of `FILE`, one a line,
+//! which the Lean test itself was found to accept. `lake exe routes` writes
+//! such a file by running the Lean tests of a class compiled
+//! (`lean/Routes.lean`), so there is no second implementation to keep in
+//! step. The file is trusted no more than a copy is.
+
+use std::collections::HashSet;
 
 use crate::enumerate::Table;
-use crate::tm::{Action, Dir};
+use crate::tm::{Action, Dir, Machine};
 
 /// One family: its name on the command line, the Lean family it copies, the
-/// classes it is stated for, and its test.
+/// classes it is stated for, and its test. A family read from a file has in
+/// `listed` the codes of the machines it accepts, and its `test` is not used.
 pub struct Family {
     pub name: &'static str,
     pub lean: &'static str,
     pub applies: fn(u8, u8) -> bool,
     pub test: fn(&Table) -> bool,
+    pub listed: Option<&'static HashSet<u128>>,
+}
+
+impl Family {
+    /// Whether the family accepts the machine.
+    pub fn accepts(&self, t: &Table) -> bool {
+        match self.listed {
+            Some(codes) => codes.contains(&t.index()),
+            None => (self.test)(t),
+        }
+    }
 }
 
 /// Every family there is a Lean theorem for.
@@ -35,34 +56,78 @@ pub const FAMILIES: &[Family] = &[
         lean: "Utmost.Frontier.family",
         applies: |_, _| true,
         test: frontier,
+        listed: None,
     },
     Family {
         name: "never-left",
         lean: "Utmost.NeverLeft.family",
         applies: |m, _| m == 2,
         test: never_left,
+        listed: None,
     },
 ];
 
-/// The families named in a comma-separated list, in that order.
+/// The families named in a comma-separated list, in that order. An item is
+/// the name of a family of [`FAMILIES`], or `NAME@FILE` for a family read
+/// from a file ([`listed`]).
 pub fn parse_list(text: &str, m: u8, n: u8) -> Result<Vec<&'static Family>, String> {
     let mut out = Vec::new();
-    for name in text.split(',').map(str::trim).filter(|s| !s.is_empty()) {
-        let family = FAMILIES.iter().find(|f| f.name == name).ok_or_else(|| {
+    for item in text.split(',').map(str::trim).filter(|s| !s.is_empty()) {
+        if let Some((name, path)) = item.split_once('@') {
+            let text = std::fs::read_to_string(path).map_err(|e| format!("{path}: {e}"))?;
+            let codes = listed(&text, name, m, n).map_err(|e| format!("{path}: {e}"))?;
+            let family: &'static Family = Box::leak(Box::new(Family {
+                name: Box::leak(name.to_string().into_boxed_str()),
+                lean: Box::leak(format!("as listed in {path}").into_boxed_str()),
+                applies: |_, _| true,
+                test: |_| false,
+                listed: Some(Box::leak(Box::new(codes))),
+            }));
+            out.push(family);
+            continue;
+        }
+        let family = FAMILIES.iter().find(|f| f.name == item).ok_or_else(|| {
             let known: Vec<&str> = FAMILIES.iter().map(|f| f.name).collect();
-            format!("unknown family '{name}' (known: {})", known.join(", "))
+            format!("unknown family '{item}' (known: {}, or NAME@FILE)", known.join(", "))
         })?;
         if !(family.applies)(m, n) {
-            return Err(format!("family '{name}' is not stated for the class ({m}, {n})"));
+            return Err(format!("family '{item}' is not stated for the class ({m}, {n})"));
         }
         out.push(family);
     }
     Ok(out)
 }
 
+/// The codes of the machines a file gives to the family `name`. A line holds
+/// a machine of the class in standard format, alone or as the first of
+/// several fields separated by tabs. With three fields or more the third
+/// names the line's family, as in the output of `lake exe routes`, and only
+/// the lines of `name` count. Blank lines and lines that start with `#` are
+/// skipped.
+pub fn listed(text: &str, name: &str, m: u8, n: u8) -> Result<HashSet<u128>, String> {
+    let mut codes = HashSet::new();
+    for line in text.lines() {
+        if line.trim().is_empty() || line.starts_with('#') {
+            continue;
+        }
+        let fields: Vec<&str> = line.split('\t').collect();
+        if fields.len() >= 3 && fields[2].trim() != name {
+            continue;
+        }
+        let spec = fields[0].trim();
+        let machine = Machine::parse_standard(spec).map_err(|e| format!("{spec}: {e:?}"))?;
+        let table = Table::from_machine(&machine).ok_or_else(|| format!("{spec}: not a table"))?;
+        if (table.m, table.n) != (m, n) {
+            return Err(format!("{spec}: not a machine of the class ({m}, {n})"));
+        }
+        codes.insert(table.index());
+    }
+    Ok(codes)
+}
+
 /// The first family of `list` that accepts `t`, as its index.
 pub fn first(list: &[&Family], t: &Table) -> Option<usize> {
-    list.iter().position(|f| (f.test)(t))
+    list.iter().position(|f| f.accepts(t))
 }
 
 fn action(t: &Table, q: u8, s: u8) -> Action {
@@ -102,7 +167,6 @@ pub fn never_left(t: &Table) -> bool {
 mod tests {
     use super::*;
     use crate::enumerate::Enumerator;
-    use crate::tm::Machine;
 
     fn table(spec: &str) -> Table {
         Table::from_machine(&Machine::parse_standard(spec).unwrap()).unwrap()
@@ -142,8 +206,24 @@ mod tests {
         assert_eq!(counts, [74_376, 65_095, 91_128]);
     }
 
+    /// A family read from a file accepts the machines of its own lines.
+    #[test]
+    fn a_listed_family_accepts_its_lines() {
+        let text = "# from routes\n1RB1LB_1LA---_------\t1\treducible\t2500\n\
+                    1RB---_1LC0RA_0LA1RC\t4\twindow-cell\t13000\n";
+        let codes = listed(text, "reducible", 3, 2).unwrap();
+        assert_eq!(codes.len(), 1);
+        assert!(codes.contains(&table("1RB1LB_1LA---_------").index()));
+        // One field a line: every line counts, whatever the name.
+        assert_eq!(listed("1RB1LB_1LA---_------\n\n1RB---_1LC0RA_0LA1RC\n", "any", 3, 2).unwrap().len(), 2);
+        // A machine of another class, and a line that is no machine.
+        assert!(listed("1RB1LB_1LA---\n", "any", 3, 2).is_err());
+        assert!(listed("machine\n", "any", 3, 2).is_err());
+    }
+
     #[test]
     fn lists_are_checked() {
+        assert!(parse_list("reducible@no/such/file", 3, 2).is_err());
         assert!(parse_list("frontier,nothing", 2, 3).is_err());
         assert!(parse_list("never-left", 3, 2).is_err());
         assert_eq!(parse_list("", 2, 3).unwrap().len(), 0);
