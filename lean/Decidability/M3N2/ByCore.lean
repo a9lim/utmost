@@ -1,5 +1,5 @@
-import Decidability.M4N2.CheckRoutes
-import Generated.M3N2Core
+import Decidability.M4N2.Witness
+import Generated.M3N2Core.Closed
 
 /-!
 # The class (3, 2) a second time, through its core
@@ -17,11 +17,13 @@ route accepts.
 What the theorem asks for comes from `Utmost/Enumerate.lean`. The kernel
 walks the least normal forms of the irreducible machines with a halting
 transition (`Utmost.Enum.sweep`), 34,904 of them, one for every orbit under
-the twelve symmetries of the class, and for each evaluates the one test a
-hint names: a route of `Decidability.M4N2.checkRoutes`, or the checks of a
-certificate. `Utmost.Enum.decided_of_covered` turns the chunks of that walk
-into a decider for every irreducible machine with a halting transition,
-which is more than the core.
+the twelve symmetries of the class, and for each evaluates the one check a
+hint names: a route of `Decidability.M4N2.checkRoutes`, or the witness filed
+for the table (`Decidability.M4N2.Witness`): the typings or tables a
+searching route would find, written out, or a certificate, which may be one
+made for another machine of the orbit. `Utmost.Enum.decided_of_closed` turns
+the chunks of that walk into a decider for every irreducible machine with a
+halting transition, which is more than the core.
 
 This module is not part of the default build. It imports
 `Generated.M3N2Core`, which is not in the repository;
@@ -35,20 +37,22 @@ open Utmost
 
 /-- The decider of the core of `(3, 2)`: take the machine to its least
     normal form, by exchanges of states and then by symmetries, and answer
-    there by the first route that accepts it or by its certificate. It is
-    right on every irreducible machine with a halting transition. -/
+    there by the first route that accepts it or by its witness. It is right
+    on every irreducible machine with a halting transition. -/
 def c3 : TM 3 2 → Fin 3 → Tape 2 → Bool :=
   Enum.coreDecide Generated.M3N2Core.syms Decidability.M4N2.checkRoutes
-    (Enum.certOf Generated.M3N2Core.chunks) (Cell.lookupP Generated.M3N2Core.proved)
+    (Enum.restOf Generated.M3N2Core.kind (Enum.witOf Generated.M3N2Core.chunks)
+      (fun _ _ _ => false))
 
 /-- `c3` decides every machine of the class whose states all reach each
     other and that has a halting transition. -/
 theorem c3_correct (M : TM 3 2) (hirr : Irreducible M) (hh : hasHaltTransB M = true) :
     MachineDecidedBy M (c3 M) :=
-  Enum.decided_of_covered Generated.M3N2Core.syms Generated.M3N2Core.dsyms
-    Decidability.M4N2.checkRoutes Decidability.M4N2.checkRoutes_sound Generated.M3N2Core.proved
-    Generated.M3N2Core.chunks Generated.M3N2Core.dsyms_ok Generated.M3N2Core.proved_ok
-    Generated.M3N2Core.filed Generated.M3N2Core.covered Generated.M3N2Core.upTo_chunks M hirr hh
+  Enum.decided_of_closed Generated.M3N2Core.syms Generated.M3N2Core.dsyms
+    Decidability.M4N2.checkRoutes Decidability.M4N2.checkRoutes_sound Generated.M3N2Core.kind
+    (Decidability.M4N2.kind_sound Generated.M3N2Core.proved_ok) (fun _ _ _ => false)
+    Generated.M3N2Core.chunks Generated.M3N2Core.dsyms_ok Generated.M3N2Core.covered
+    Generated.M3N2Core.upTo_chunks Generated.M3N2Core.closed M hirr hh
 
 /-- The decider of the class: `Decidability.M4N2.decide3` over `c3`. -/
 def decide : TM 3 2 → Fin 3 → Tape 2 → Bool :=

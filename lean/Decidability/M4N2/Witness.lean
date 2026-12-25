@@ -1,0 +1,131 @@
+import Decidability.M4N2.CheckRoutes
+import Utmost.Enumerate
+
+/-!
+# What a table of the core is filed with
+
+A table of the walk of `Utmost/Enumerate.lean` that no route is asked about
+passes by a witness, which the kernel checks. The kinds, for two symbols and
+any number of states:
+
+- `rank`: a certificate of `Utmost/Cell.lean`, a closed set and a rank.
+- `typed`, `carry`, `sweep`: the tables that the routes of those names search
+  for, written out. The route's test searches and then checks; here the
+  kernel only checks (`Typed.testC`, `Carry.testC`, `Sweeper.certB`, with the
+  bounds of the routes), which is some twenty to forty times less work for
+  `typed`.
+- `filed`: the machine has a theorem of its own, filed under its code in a
+  list `proved`.
+- `via`: the witness is for another machine of the orbit, the image of the
+  table under the relabelling of states `st` (with inverse `stInv`) and, with
+  `flip`, the reflection. The kernel computes the image's code and checks
+  the witness there, so a certificate or a theorem made for any
+  representative serves as it is.
+
+`kind proved` packs the check and the decider for `Utmost.Enum.Chunk`, and
+`kind_sound` is its theorem.
+-/
+
+namespace Decidability.M4N2
+
+open Utmost
+
+variable {m : Nat}
+
+/-- What a table is filed with. -/
+inductive Witness (m : Nat) where
+  | rank (c : Cell.Cert)
+  | typed (cL cR : Typed.Cert m 2)
+  | carry (mirror : Bool) (j : Nat) (cL : Typed.Cert m 2) (C : Carry.Cert m 2)
+  | sweep (c : Sweeper.Cert m 2)
+  | filed (code : Nat)
+  | via (st stInv : List Nat) (flip : Bool) (w : Witness m)
+
+section
+
+variable [NeZero m]
+
+/-- The symmetry a `via` names: a relabelling of the states and maybe the
+    reflection, the symbols as they are. -/
+def Witness.sym (st stInv : List Nat) (flip : Bool) : Symmetry m 2 :=
+  Cell.symmetryOfTables m 2 st stInv [0, 1] [0, 1] flip
+
+/-- The check of a witness on a machine. -/
+def Witness.check (proved : List (Nat × (Fin m → Tape 2 → Bool))) : Witness m → TM m 2 → Bool
+  | .rank c, M => c.check M
+  | .typed cL cR, M => Typed.testC 32 4096 cL cR M
+  | .carry mirror j cL C, M =>
+    Carry.testC j 32 4096 (2 * m + 2) (Carry.lcmUpTo m) cL C (bif mirror then M.reflect else M)
+  | .sweep c, M => Sweeper.certB 72 60000 M c
+  | .filed code, M => Nat.beq M.code code && (Cell.lookupP proved code).isSome
+  | .via st stInv flip w, M =>
+    Enum.force ((Witness.sym st stInv flip).onTM M).code fun c =>
+      Witness.check proved w (TM.ofCode m 2 c)
+
+/-- The decider a witness gives. -/
+def Witness.decide (proved : List (Nat × (Fin m → Tape 2 → Bool))) :
+    Witness m → TM m 2 → Fin m → Tape 2 → Bool
+  | .rank c, M => Rank.decide c.closed c.rank M
+  | .typed cL cR, M => Typed.decideC 4096 cL cR M
+  | .carry mirror j cL C, M => fun q t =>
+    bif mirror then
+      Carry.decideC j 4096 (2 * m + 2) (Carry.lcmUpTo m) 4096 cL C M.reflect q t.reflect
+    else Carry.decideC j 4096 (2 * m + 2) (Carry.lcmUpTo m) 4096 cL C M q t
+  | .sweep c, M => Sweeper.decideC 60000 c M
+  | .filed code, _ =>
+    match Cell.lookupP proved code with
+    | some d => d
+    | none => fun _ _ => false
+  | .via st stInv flip w, M => fun q t =>
+    Witness.decide proved w ((Witness.sym st stInv flip).onTM M)
+      ((Witness.sym (m := m) st stInv flip).states.toFun q)
+      ((Witness.sym (m := m) st stInv flip).onTape t)
+
+/-- A witness that passes its check decides its machine. -/
+theorem Witness.sound {proved : List (Nat × (Fin m → Tape 2 → Bool))}
+    (hproved : Cell.Proved proved) :
+    ∀ (w : Witness m) (M : TM m 2), w.check proved M = true →
+      MachineDecidedBy M (w.decide proved M)
+  | .rank c, M, h => by
+    have hC := (Bool.and_eq_true _ _).mp
+      (show (c.closed.check M && Rank.check c.closed c.rank M) = true from h)
+    exact machineDecidedBy_of_rank hC.1 hC.2
+  | .typed _ _, _, h => Typed.decided_of_certs h
+  | .carry true _ _ _, M, h => fun q t =>
+    ((Carry.decided_of_certs (G := 4096) h) q t.reflect).trans (haltsFrom_reflect M q t)
+  | .carry false _ _ _, _, h => Carry.decided_of_certs h
+  | .sweep _, _, h => Sweeper.decided_of_cert h
+  | .filed code, M, h => by
+    obtain ⟨h1, h2⟩ := (Bool.and_eq_true _ _).mp
+      (show (Nat.beq M.code code && (Cell.lookupP proved code).isSome) = true from h)
+    show MachineDecidedBy M
+      (match Cell.lookupP proved code with
+      | some d => d
+      | none => fun _ _ => false)
+    cases hd : Cell.lookupP proved code with
+    | none =>
+      rw [hd] at h2
+      exact absurd h2 Bool.false_ne_true
+    | some d => exact hproved.lookup hd M (Nat.eq_of_beq_eq_true h1)
+  | .via st stInv flip w, M, h => by
+    have h' : Witness.check proved w
+        (TM.ofCode m 2 ((Witness.sym st stInv flip).onTM M).code) = true := by
+      have h0 : Enum.force ((Witness.sym st stInv flip).onTM M).code (fun c =>
+          Witness.check proved w (TM.ofCode m 2 c)) = true := h
+      rw [Enum.force_eq] at h0
+      exact h0
+    rw [TM.ofCode_code] at h'
+    exact machineDecidedBy_of_onTM _ (Witness.sound hproved w _ h')
+
+/-- The witnesses as a kind for the chunks of `Utmost/Enumerate.lean`, with
+    `proved` the theorems filed. -/
+def kind (proved : List (Nat × (Fin m → Tape 2 → Bool))) : Enum.Kind m 2 (Witness m) :=
+  ⟨Witness.check proved, Witness.decide proved⟩
+
+theorem kind_sound {proved : List (Nat × (Fin m → Tape 2 → Bool))}
+    (hproved : Cell.Proved proved) : (kind proved).Sound :=
+  fun w M h => Witness.sound hproved w M h
+
+end
+
+end Decidability.M4N2
