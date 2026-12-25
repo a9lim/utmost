@@ -5,6 +5,7 @@ import Utmost.Symmetry
 import Utmost.Closed
 import Utmost.Mitm
 import Utmost.Rank
+import Utmost.Cell
 import Utmost.Universality
 import Utmost.Simulation
 import Utmost.Sweep

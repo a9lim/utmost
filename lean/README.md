@@ -35,6 +35,12 @@ UTM encoders (`StandardUTMWitness` / `UniformUTMWitness`) must be computable
   the machine, by `Rank.decide`, which simulates until the machine halts or
   enters the set. `Level.ofPacked` is the literal form `utmost rank … --lean`
   emits.
+- `Utmost/Cell.lean` — From one machine to a class. Machines are numbered by
+  their tables (`TM.code`, `TM.ofCode`); a row of a class table passes
+  (`Cell.rowOK`) if the machine has no halting transition, or a symmetry
+  lowers its code, or its certificate checks. `Cell.decide` is the decider of
+  the class and `Cell.decidedBy_of_covered` its correctness, from kernel
+  checks of the rows in chunks. This is what every decidable cell reuses.
 - `Utmost/Universality.lean` — `Type`-level computable universality witnesses
   (`UniformUTMWitness`, `StandardUTMWitness`) reducing arbitrary finite-tape
   binary Turing machine halting to `U`.
@@ -105,6 +111,12 @@ UTM encoders (`StandardUTMWitness` / `UniformUTMWitness`) must be computable
   first; `decidability/one-state.md` has the argument. `OneState.decide_restrict`
   applies it to a state of any machine that no transition leaves. Neither
   class is in the frontier table.
+- `Decidability/M2N2.lean` — The class `(2, 2)`: `Decidability.M2N2.decide` and
+  `Decidability.M2N2.decidedBy : DecidedBy decide`. Its table,
+  `Decidability/M2N2/Table.lean` and the modules under `Decidability/M2N2/Table/`,
+  is emitted by
+  `utmost rank 2 2 --lean Decidability.M2N2.Table --lean-root lean --file-chunks 2`
+  and is not edited by hand.
 - `Universality.lean` — Root import for proved standard UTM cells (`Universality/M2N17.lean`, `M14N2.lean`, …).
 - `Universality/M3N9.lean` — Kudlek and Rogozhin's machine with 3 states and
   9 symbols is a standard universal Turing machine:

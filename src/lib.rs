@@ -10,7 +10,10 @@
 //! configuration, and `regular` computes closed regular sets of configurations,
 //! the non-halting certificates that `lean/Utmost/Mitm.lean` checks. `search`
 //! looks for the side automaton such a set needs to contain one configuration.
+//! `rank` finds the other half of a per-machine decision, and `cell` lays the
+//! certificates of a whole class out as the table `lean/Utmost/Cell.lean` checks.
 
+pub mod cell;
 pub mod emit;
 pub mod enumerate;
 pub mod machine;

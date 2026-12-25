@@ -654,8 +654,9 @@ impl Mitm {
         s
     }
 
-    /// Emit `def <name> : Utmost.Mitm` in the shape `Utmost.Mitm.ofTables` reads.
-    pub fn emit_lean(&self, name: &str) -> String {
+    /// The certificate as a Lean term of type `Utmost.Mitm`, in the shape
+    /// `Utmost.Mitm.ofTables` reads, with `sep` before each of its three tables.
+    pub fn lean_term(&self, sep: &str) -> String {
         let list = |v: &[u32]| {
             v.iter()
                 .map(|x| x.to_string())
@@ -663,7 +664,7 @@ impl Mitm {
                 .join(", ")
         };
         format!(
-            "def {name} : Utmost.Mitm :=\n  Utmost.Mitm.ofTables {} {} {} {}\n    [{}]\n    [{}]\n    {}\n",
+            "Utmost.Mitm.ofTables {} {} {} {}{sep}[{}]{sep}[{}]{sep}{}",
             self.m,
             self.n,
             self.kl,
@@ -672,6 +673,11 @@ impl Mitm {
             list(&self.dr),
             self.bits_hex()
         )
+    }
+
+    /// Emit `def <name> : Utmost.Mitm`.
+    pub fn emit_lean(&self, name: &str) -> String {
+        format!("def {name} : Utmost.Mitm :=\n  {}\n", self.lean_term("\n    "))
     }
 }
 
