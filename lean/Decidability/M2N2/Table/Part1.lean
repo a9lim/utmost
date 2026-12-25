@@ -8,6 +8,7 @@ Emitted by `utmost rank 2 2 --lean Decidability.M2N2.Table --lean-root lean --fi
 
 namespace Decidability.M2N2.Table
 
+set_option maxRecDepth 100000 in
 /-- Codes 172 to 235, 64 certificates of weight 4848. -/
 def chunk2 : Utmost.Cell.Chunk := ⟨236, [
   (172, ⟨Utmost.Mitm.ofTables 2 2 1 1 [0, 0] [0, 0] 0x0, [.ofPacked 2 2 1 1 1 1 0x1 0x1 0x3 0x3 0xe, .ofPacked 2 2 1 1 2 1 0x3 0x1 0xf3 0x91 0x4140, .ofPacked 2 2 1 1 1 1 0x1 0x1 0x3 0x3 0x2]⟩), -- ---0LB_0LA0LA
@@ -80,6 +81,7 @@ theorem chunk2_check :
     Utmost.Cell.Chunk.check dsyms (Utmost.Cell.noFamily 2 2) proved 172 chunk2 = true := by
   decide +kernel
 
+set_option maxRecDepth 100000 in
 /-- Codes 236 to 466, 64 certificates of weight 4192. -/
 def chunk3 : Utmost.Cell.Chunk := ⟨467, [
   (236, ⟨Utmost.Mitm.ofTables 2 2 1 2 [0, 0] [0, 1, 0, 1] 0xfc, []⟩), -- ---0LB_1RB0LB

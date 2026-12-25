@@ -327,20 +327,32 @@ pub struct Cover {
     pub rows: usize,
     /// The machines that pass by a theorem of their own.
     pub proved: Vec<Proved>,
+    /// The machines that need a certificate or a theorem and have neither.
+    /// Their chunks fail, and they keep their places in the layout, so that
+    /// supplying one later changes that chunk only.
+    pub missing: Vec<Table>,
 }
 
 impl Cover {
     /// No family and no theorems: every representative with a halting
     /// transition needs a certificate.
     pub fn none(m: u8, n: u8) -> Cover {
-        Cover { term: format!("(Utmost.Cell.noFamily {m} {n})"), imports: Vec::new(), rows: 0, proved: Vec::new() }
+        Cover {
+            term: format!("(Utmost.Cell.noFamily {m} {n})"),
+            imports: Vec::new(),
+            rows: 0,
+            proved: Vec::new(),
+            missing: Vec::new(),
+        }
     }
 }
 
-/// How a table is laid out in Lean: at most `max_certs` certificates of at
-/// most `max_weight` together ([`Entry::weight`]) and `max_rows` codes per
-/// chunk, and `file_chunks` chunks per part module, or everything in one
-/// module if `file_chunks` is `0`.
+/// How a table is laid out in Lean: at most `max_certs` machines that need a
+/// certificate or a theorem, certificates of at most `max_weight` together
+/// ([`Entry::weight`]) and `max_rows` codes per chunk, and `file_chunks`
+/// chunks per part module, or everything in one module if `file_chunks` is
+/// `0`. A machine counts whether or not it has its certificate, so without a
+/// bound on the weight the layout depends only on which machines need one.
 #[derive(Clone, Copy, Debug)]
 pub struct Layout {
     pub max_certs: usize,
@@ -376,10 +388,14 @@ pub fn emit_lean(
     module: &str,
     command: &str,
 ) -> Vec<Module> {
-    let mut order: Vec<&Entry> = entries.iter().collect();
-    order.sort_by_key(|e| e.table.index());
-    let codes: Vec<u128> = order.iter().map(|e| e.table.index()).collect();
-    let weights: Vec<u64> = order.iter().map(|e| e.weight()).collect();
+    // Every machine that needs a certificate or a theorem takes a place, in
+    // code order: its certificate, or a note of why there is none.
+    let mut order: Vec<(Table, Result<&Entry, &str>)> = entries.iter().map(|e| (e.table, Ok(e))).collect();
+    order.extend(cover.proved.iter().map(|p| (p.table, Err("a theorem"))));
+    order.extend(cover.missing.iter().map(|t| (*t, Err("nothing yet"))));
+    order.sort_by_key(|(t, _)| t.index());
+    let codes: Vec<u128> = order.iter().map(|(t, _)| t.index()).collect();
+    let weights: Vec<u64> = order.iter().map(|(_, e)| e.map_or(0, Entry::weight)).collect();
     let cut = chunks(&codes, &weights, code_count(m, n), layout.max_certs, layout.max_weight, layout.max_rows);
     let family = &cover.term;
 
@@ -415,8 +431,17 @@ pub fn emit_lean(
          {covered},\n\
          {} in all, filed under its code (`Utmost.TM.code`). A chunk covers a range\n\
          of codes, and its `_check` theorem is the kernel walking the tables of that\n\
-         range (`Utmost.Cell.Chunk.check`).\n",
-        order.len()
+         range (`Utmost.Cell.Chunk.check`).\n{}",
+        entries.len(),
+        if cover.missing.is_empty() {
+            String::new()
+        } else {
+            format!(
+                "\n{} machines have neither a certificate nor a theorem, so the chunks that\n\
+                 hold them fail and this is not yet a table of the class.\n",
+                cover.missing.len()
+            )
+        }
     );
     let mut syms = format!(
         "\n/-- The symmetries of the class other than the identity. -/\n{}\n\
@@ -460,21 +485,30 @@ pub fn emit_lean(
     let mut chunk_texts: Vec<String> = Vec::with_capacity(cut.len());
     let mut lo = 0u128;
     for (i, (hi, range)) in cut.iter().enumerate() {
+        let certs: Vec<&Entry> = order[range.clone()].iter().filter_map(|(_, e)| e.ok()).collect();
+        let bare: Vec<String> = order[range.clone()]
+            .iter()
+            .filter_map(|(t, e)| e.err().map(|why| format!("`{}` ({why})", t.to_machine().format_standard())))
+            .collect();
+        // The elaborator's default recursion limit is too low for some of
+        // the largest certificates of (2, 3).
         let mut text = format!(
-            "\n/-- Codes {lo} to {}, {} certificates of weight {}. -/\n\
+            "\nset_option maxRecDepth 100000 in\n\
+             /-- Codes {lo} to {}, {} certificates of weight {}.{} -/\n\
              def chunk{i} : Utmost.Cell.Chunk := ⟨{hi}, [",
             hi - 1,
-            range.len(),
-            weights[range.clone()].iter().sum::<u64>()
+            certs.len(),
+            weights[range.clone()].iter().sum::<u64>(),
+            if bare.is_empty() { String::new() } else { format!(" Without one: {}.", bare.join(", ")) }
         );
-        for (j, e) in order[range.clone()].iter().enumerate() {
+        for (j, e) in certs.iter().enumerate() {
             let _ = write!(
                 text,
                 "\n  ({}, ⟨{}, [{}]⟩){} -- {}",
                 e.table.index(),
                 e.cert.lean_term(" "),
                 rank::lean_levels(&e.cert, &e.levels).join(", "),
-                if j + 1 < range.len() { "," } else { "" },
+                if j + 1 < certs.len() { "," } else { "" },
                 e.table.to_machine().format_standard()
             );
         }
@@ -484,7 +518,7 @@ pub fn emit_lean(
              theorem chunk{i}_check :\n    \
              Utmost.Cell.Chunk.check dsyms {family} proved {lo} chunk{i} = true := by\n  \
              decide +kernel\n",
-            if range.is_empty() { "" } else { "\n" }
+            if certs.is_empty() { "" } else { "\n" }
         );
         chunk_texts.push(text);
         lo = *hi;
@@ -739,5 +773,17 @@ mod tests {
         assert!(with.contains(&format!("\n  ({}, Own.decide) -- {spec}\n]\n", own.index())));
         assert!(with.contains("theorem proved_ok : Utmost.Cell.Proved proved :=\n  .cons Own.decided (by decide +kernel) <|\n  .nil\n"));
         assert_eq!(with.matches("Utmost.Mitm.ofTables").count(), 624);
+        // The machine keeps its place in the layout, so every other chunk is
+        // what it was, and the same holds for a machine with nothing yet.
+        let chunk_defs = |text: &str| -> Vec<String> {
+            text.lines().filter(|l| l.starts_with("def chunk")).map(str::to_string).collect()
+        };
+        assert_eq!(chunk_defs(with), chunk_defs(lean));
+        assert!(with.contains(&format!("Without one: `{spec}` (a theorem). -/")));
+        let cover = Cover { missing: vec![own], ..Cover::none(2, 2) };
+        let without = &emit_lean(2, 2, &entries, &cover, layout, "Decidability.M2N2.Table", "utmost rank 2 2 --lean X")[0].text;
+        assert_eq!(chunk_defs(without), chunk_defs(lean));
+        assert!(without.contains(&format!("Without one: `{spec}` (nothing yet). -/")));
+        assert!(without.contains("1 machines have neither a certificate nor a theorem"));
     }
 }

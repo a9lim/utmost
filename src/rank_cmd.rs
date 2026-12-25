@@ -249,11 +249,13 @@ can be searched in pieces and its table emitted from the pieces.
 
 With --lean MODULE a class run emits the Lean of the class instead: the table
 of all certificates and the kernel checks that `Utmost.Cell` assembles into a
-decider of the class, in chunks of at most --chunk-certs certificates (default
-64) and --chunk-rows machine codes (default 1024); --chunk-weight also bounds
-the size of a chunk's certificates together (classes times symbols times
-matrix entries per class), so that a large certificate gets a chunk of its
-own. That is one module on standard output, or with --lean-root DIR files
+decider of the class, in chunks of at most --chunk-certs machines that need a
+certificate (default 64) and --chunk-rows machine codes (default 1024);
+--chunk-weight also bounds the size of a chunk's certificates together
+(classes times symbols times matrix entries per class), so that a large
+certificate gets a chunk of its own. A machine keeps its place in a chunk
+whether it has a certificate, a theorem or nothing yet, so without
+--chunk-weight supplying one later changes that chunk only. That is one module on standard output, or with --lean-root DIR files
 under the Lake source root DIR; there, --file-chunks J spreads the chunks over
 part modules of J chunks each, which Lake builds in parallel. With --families
 the table is checked against a Lean family, named by --family-term and found
@@ -736,9 +738,13 @@ pub fn run(args: &[String]) -> Result<(), String> {
         let family_rows = by_family[..families.len()].iter().sum::<u64>() as usize;
         let mut cover = match family_term {
             None => cell::Cover::none(m, n),
-            Some(term) => cell::Cover { term, imports: family_imports, rows: family_rows, proved: Vec::new() },
+            Some(term) => cell::Cover { term, imports: family_imports, rows: family_rows, ..cell::Cover::none(m, n) },
         };
         cover.proved = proved.into_values().collect();
+        for row in rows.iter().filter(|r| r.entry.is_none()) {
+            let machine = Machine::parse_standard(&row.machine).map_err(|e| e.to_string())?;
+            cover.missing.push(Table::from_machine(&machine).ok_or("machine too large")?);
+        }
         let entries: Vec<cell::Entry> = rows.into_iter().filter_map(|r| r.entry).collect();
         let command = format!("utmost rank {}", args.join(" "));
         let modules = cell::emit_lean(m, n, &entries, &cover, layout, &namespace, &command);

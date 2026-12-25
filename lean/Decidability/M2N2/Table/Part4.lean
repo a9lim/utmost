@@ -8,6 +8,7 @@ Emitted by `utmost rank 2 2 --lean Decidability.M2N2.Table --lean-root lean --fi
 
 namespace Decidability.M2N2.Table
 
+set_option maxRecDepth 100000 in
 /-- Codes 1528 to 2551, 43 certificates of weight 5440. -/
 def chunk8 : Utmost.Cell.Chunk := ⟨2552, [
   (1528, ⟨Utmost.Mitm.ofTables 2 2 1 4 [0, 0] [0, 1, 2, 3, 0, 1, 2, 3] 0x550f, [.ofPacked 2 2 1 4 1 1 0x1 0x1 0x3 0xff 0xaa00]⟩), -- 0LB---_1RA1RA
@@ -59,6 +60,7 @@ theorem chunk8_check :
     Utmost.Cell.Chunk.check dsyms (Utmost.Cell.noFamily 2 2) proved 1528 chunk8 = true := by
   decide +kernel
 
+set_option maxRecDepth 100000 in
 /-- Codes 2552 to 3575, 0 certificates of weight 0. -/
 def chunk9 : Utmost.Cell.Chunk := ⟨3576, []⟩
 
