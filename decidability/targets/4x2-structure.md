@@ -1608,3 +1608,29 @@ every machine with a finite side, it stopped on every input I gave it for
 machines of this kind, and I have no proof that it always stops outside
 `Carry`. The kinds left are as in section 17; nothing has changed in the
 counts since section 16.
+
+## 21. The certificate search on a sample of the core
+
+Added 2026-12-25. A probe, not a survey: how much of the core of 114,161
+(section 17) does the ordinary per-machine search (`utmost rank`, closed set
+and rank, the method of the `(2, 3)` table) already decide?
+
+- 400 machines drawn at random (seed 20261225), 20 s a machine: 388 get a
+  certificate. With 150 s on the twelve left, two more do; nine end as "no
+  rank" and one still times out. One of the twelve is on the span-10 list.
+- 4,000 machines drawn at random (seed 4242), 30 s a machine on a loaded box:
+  3,859 get a certificate, 109 time out, 30 have a closed set and no rank, 2
+  have no closed set. The 141 are in
+  `decidability/data/4x2-core-sample4000-no-certificate.tsv`.
+- The certificates of the 3,859 take 8.3 MB as text, 2.1 KB a machine with a
+  heavy tail (median under 400 bytes); the `(2, 3)` store is 0.55 KB a
+  machine.
+
+So about 97% of the core is within reach of the method that decides
+`(2, 3)`, at roughly five times that table's size if every core machine went
+in as a certificate, and what the search leaves is of the order of 3,000 to
+4,000 machines. Those, not the 114,161, are the docket of the cell: the
+families of sections 10, 11 and 16 matter for it as explanations and as a
+way to keep the table small, and the machines that decide whether the cell
+closes are the ones no certificate reaches.
+
