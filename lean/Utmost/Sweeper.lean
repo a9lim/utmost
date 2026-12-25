@@ -2121,6 +2121,334 @@ theorem sstep_width {M : TM m n} {ansL : Nat → Fin m → Ans m}
 
 end System
 
+/-! ## The threshold, the rise and the jump of a table -/
+
+/-- The largest value of `f` on a list. -/
+def lmax {α : Type} (f : α → Nat) : List α → Nat
+  | [] => 0
+  | x :: xs => max (f x) (lmax f xs)
+
+theorem le_lmax {α : Type} (f : α → Nat) : ∀ (l : List α) (x : α), x ∈ l → f x ≤ lmax f l
+  | [], _, h => nomatch h
+  | y :: ys, x, h => by
+    show f x ≤ max (f y) (lmax f ys)
+    rcases List.mem_cons.1 h with e | h'
+    · rw [e]
+      exact Nat.le_max_left _ _
+    · exact Nat.le_trans (le_lmax f ys x h') (Nat.le_max_right _ _)
+
+theorem getD_le_lmax {α : Type} (f : α → Nat) (d : α) :
+    ∀ (l : List α) (i : Nat), f (l.getD i d) ≤ max (f d) (lmax f l)
+  | [], _ => Nat.le_max_left _ _
+  | x :: xs, 0 => by
+    show f x ≤ max (f d) (max (f x) (lmax f xs))
+    omega
+  | x :: xs, i + 1 => by
+    show f (xs.getD i d) ≤ max (f d) (max (f x) (lmax f xs))
+    have := getD_le_lmax f d xs i
+    omega
+
+/-- The counter a row adds to when its rule comes back. -/
+def Row.inc (r : Row m) : Nat :=
+  match r.fin with
+  | .back _ _ c => c
+  | .halts => 0
+  | .beyond _ _ _ => 0
+  | .before _ _ => 0
+
+/-- The threshold of a table: above every counter a row follows directly. -/
+def thrOf (T : Table m n) : Nat :=
+  lmax (fun x : Entry n × List (Row m) => lmax (fun r : Row m => r.small.length) x.2) T + 1
+
+/-- The most a rule of the table adds to the counter. -/
+def riseOf (T : Table m n) : Nat :=
+  lmax (fun x : Entry n × List (Row m) => lmax Row.inc x.2) T
+
+theorem small_lt_thr (T : Table m n) (a : Nat) (q : Fin m) :
+    (rowAt T a q).small.length < thrOf T := by
+  have h1 : (rowAt T a q).small.length ≤
+      max 0 (lmax (fun r : Row m => r.small.length) (T.getD a (⟨[], [], []⟩, [])).2) :=
+    getD_le_lmax (fun r : Row m => r.small.length) ⟨[], 0, .halts⟩ _ q.val
+  have h2 : lmax (fun r : Row m => r.small.length) (T.getD a (⟨[], [], []⟩, [])).2 ≤
+      max 0 (lmax (fun x : Entry n × List (Row m) =>
+        lmax (fun r : Row m => r.small.length) x.2) T) :=
+    getD_le_lmax (fun x : Entry n × List (Row m) => lmax (fun r : Row m => r.small.length) x.2)
+      (⟨[], [], []⟩, []) T a
+  unfold thrOf
+  omega
+
+theorem inc_le_rise (T : Table m n) (a : Nat) (q : Fin m) : (rowAt T a q).inc ≤ riseOf T := by
+  have h1 : (rowAt T a q).inc ≤ max 0 (lmax Row.inc (T.getD a (⟨[], [], []⟩, [])).2) :=
+    getD_le_lmax Row.inc (⟨[], 0, .halts⟩ : Row m) _ q.val
+  have h2 : lmax Row.inc (T.getD a (⟨[], [], []⟩, [])).2 ≤
+      max 0 (lmax (fun x : Entry n × List (Row m) => lmax Row.inc x.2) T) :=
+    getD_le_lmax (fun x : Entry n × List (Row m) => lmax Row.inc x.2) (⟨[], [], []⟩, []) T a
+  unfold riseOf
+  omega
+
+theorem ruleAns_shift (row : Row m) {L : Nat} (e : Nat) (hL : row.small.length < L) :
+    ruleAns row (L + e) = (ruleAns row L).shift e := by
+  cases hfin : row.fin with
+  | halts => simp only [ruleAns, hfin, SAns.shift]
+  | beyond a b k => simp only [ruleAns, hfin, SAns.shift]
+  | before a b => simp only [ruleAns, hfin, SAns.shift]
+  | back r a c =>
+    have e1 : ruleAns row (L + e) = .returns r a (c + (L + e - (row.small.length + 1))) := by
+      simp only [ruleAns, hfin]
+    have e2 : ruleAns row L = .returns r a (c + (L - (row.small.length + 1))) := by
+      simp only [ruleAns, hfin]
+    rw [e1, e2]
+    show SAns.returns r a (c + (L + e - (row.small.length + 1))) =
+      SAns.returns r a (c + (L - (row.small.length + 1)) + e)
+    have e3 : c + (L + e - (row.small.length + 1)) = c + (L - (row.small.length + 1)) + e := by
+      omega
+    rw [e3]
+
+theorem ruleAns_rise (row : Row m) {L : Nat} {r : Fin m} {a' L' : Nat}
+    (h : ruleAns row L = .returns r a' L') : L' ≤ L + row.inc := by
+  cases hfin : row.fin with
+  | halts =>
+    have e : ruleAns row L = .halts := by simp only [ruleAns, hfin]
+    rw [e] at h
+    exact nomatch h
+  | beyond a b k =>
+    have e : ruleAns row L = .never := by simp only [ruleAns, hfin]
+    rw [e] at h
+    exact nomatch h
+  | before a b =>
+    have e : ruleAns row L = .never := by simp only [ruleAns, hfin]
+    rw [e] at h
+    exact nomatch h
+  | back r0 a c =>
+    have e : ruleAns row L = .returns r0 a (c + (L - (row.small.length + 1))) := by
+      simp only [ruleAns, hfin]
+    rw [e] at h
+    injection h with _ _ h3
+    have e2 : row.inc = c := by
+      unfold Row.inc
+      rw [hfin]
+    omega
+
+section Bounds
+
+variable [NeZero n]
+
+/-- From the threshold on the answers do not look at the counter. -/
+theorem sans_shift (M : TM m n) (K : Nat) (T : Table m n) (a L e : Nat) (q : Fin m)
+    (hL : thrOf T ≤ L) : sans M K T a (L + e) q = (sans M K T a L q).shift e := by
+  have hs := small_lt_thr T a q
+  unfold sans
+  by_cases ha : a < T.length
+  · rw [if_pos ha, if_pos ha]
+    cases he : (entryAt T a).rep.isEmpty with
+    | true =>
+      rw [if_pos rfl, if_pos rfl, if_neg (show ¬ L + e = 0 by omega),
+        if_neg (show ¬ L = 0 by omega)]
+      rfl
+    | false =>
+      rw [if_neg (show ¬ (false = true) by decide), if_neg (show ¬ (false = true) by decide),
+        if_neg (show ¬ L + e ≤ (rowAt T a q).small.length by omega),
+        if_neg (show ¬ L ≤ (rowAt T a q).small.length by omega)]
+      exact ruleAns_shift _ e (by omega)
+  · rw [if_neg ha, if_neg ha]
+    rfl
+
+/-- From the threshold on an answer raises the counter by at most the rise
+    of the table. -/
+theorem sans_rise (M : TM m n) (K : Nat) (T : Table m n) (a L : Nat) (q r : Fin m)
+    (a' L' : Nat) (hL : thrOf T ≤ L) (h : sans M K T a L q = .returns r a' L') :
+    L' ≤ L + riseOf T := by
+  have hs := small_lt_thr T a q
+  have hi := inc_le_rise T a q
+  unfold sans at h
+  by_cases ha : a < T.length
+  · rw [if_pos ha] at h
+    cases he : (entryAt T a).rep.isEmpty with
+    | true =>
+      rw [he, if_pos rfl, if_neg (show ¬ L = 0 by omega)] at h
+      exact nomatch h
+    | false =>
+      rw [he, if_neg (show ¬ (false = true) by decide),
+        if_neg (show ¬ L ≤ (rowAt T a q).small.length by omega)] at h
+      have := ruleAns_rise _ h
+      omega
+  · rw [if_neg ha] at h
+    exact nomatch h
+
+/-- The counter an answer leaves. -/
+def SAns.ctr : SAns m → Nat
+  | .returns _ _ L => L
+  | .halts => 0
+  | .never => 0
+
+/-- A bound on the counters the answers leave below the threshold. -/
+def jumpOf (M : TM m n) (K : Nat) (T : Table m n) : Nat :=
+  thrOf T + lmax (fun a => lmax (fun L => lmax (fun q => (sans M K T a L q).ctr)
+    (List.finRange m)) (List.range (thrOf T))) (List.range T.length)
+
+theorem sans_jump (M : TM m n) (K : Nat) (T : Table m n) (a L : Nat) (q r : Fin m)
+    (a' L' : Nat) (hL : L < thrOf T) (h : sans M K T a L q = .returns r a' L') :
+    L' ≤ jumpOf M K T := by
+  by_cases ha : a < T.length
+  · have h1 := le_lmax (fun q => (sans M K T a L q).ctr) (List.finRange m) q
+      (List.mem_finRange q)
+    have h2 := le_lmax (fun L => lmax (fun q => (sans M K T a L q).ctr) (List.finRange m))
+      (List.range (thrOf T)) L (List.mem_range.2 hL)
+    have h3 := le_lmax (fun a => lmax (fun L => lmax (fun q => (sans M K T a L q).ctr)
+      (List.finRange m)) (List.range (thrOf T))) (List.range T.length) a (List.mem_range.2 ha)
+    have e : (sans M K T a L q).ctr = L' := by
+      rw [h]
+      rfl
+    rw [e] at h1
+    have h2' : lmax (fun q => (sans M K T a L q).ctr) (List.finRange m) ≤
+        lmax (fun L => lmax (fun q => (sans M K T a L q).ctr) (List.finRange m))
+          (List.range (thrOf T)) := h2
+    have h3' : lmax (fun L => lmax (fun q => (sans M K T a L q).ctr) (List.finRange m))
+        (List.range (thrOf T)) ≤
+        lmax (fun a => lmax (fun L => lmax (fun q => (sans M K T a L q).ctr)
+          (List.finRange m)) (List.range (thrOf T))) (List.range T.length) := h3
+    unfold jumpOf
+    omega
+  · unfold sans at h
+    rw [if_neg ha] at h
+    exact nomatch h
+
+/-- The system of a table is tame. -/
+theorem tame_of_table (M : TM m n) (ansL : Nat → Fin m → Ans m) (K : Nat) (T : Table m n) :
+    Threshold.Tame (sstep M ansL (sans M K T)) (thrOf T) (riseOf T) (jumpOf M K T) :=
+  tame_sstep (Nat.le_add_right _ _) (sans_shift M K T) (sans_rise M K T) (sans_jump M K T)
+
+/-! ## The decision -/
+
+/-- Up to `k` steps of the system: has it halted? -/
+def srun (M : TM m n) (ansL : Nat → Fin m → Ans m) (ansR : Nat → Nat → Fin m → SAns m) :
+    Nat → AState m n → Nat → Bool
+  | 0, _, _ => false
+  | k + 1, σ, L =>
+    match sstepR M ansL ansR σ L with
+    | .halted => true
+    | .never => false
+    | .next σ' L' => srun M ansL ansR k σ' L'
+
+theorem run_succ_front {S : Type} (step : Threshold.Conf S → Option (Threshold.Conf S)) (k : Nat)
+    (x : Threshold.Conf S) :
+    Threshold.run step (k + 1) x = (step x).bind (Threshold.run step k) := by
+  rw [Nat.add_comm k 1, Threshold.run_add]
+  rfl
+
+theorem run_self {S : Type} {step : Threshold.Conf S → Option (Threshold.Conf S)}
+    {x : Threshold.Conf S} (h : step x = some x) : ∀ k, Threshold.run step k x = some x
+  | 0 => rfl
+  | k + 1 => by
+    show (Threshold.run step k x).bind step = some x
+    rw [run_self h k]
+    exact h
+
+omit [NeZero n] in
+theorem srun_iff (M : TM m n) (ansL : Nat → Fin m → Ans m) (ansR : Nat → Nat → Fin m → SAns m) :
+    ∀ (k : Nat) (σ : AState m n) (L : Nat),
+      srun M ansL ansR k σ L = true ↔ Threshold.run (sstep M ansL ansR) k (σ, L) = none
+  | 0, _, _ => ⟨fun h => Bool.noConfusion h, fun h => nomatch h⟩
+  | k + 1, σ, L => by
+    rw [run_succ_front]
+    cases hs : sstepR M ansL ansR σ L with
+    | halted =>
+      have e1 : srun M ansL ansR (k + 1) σ L = true := by simp only [srun, hs]
+      have e2 : sstep M ansL ansR (σ, L) = none := by rw [sstep_eq, hs]
+      rw [e1, e2]
+      exact ⟨fun _ => rfl, fun _ => rfl⟩
+    | never =>
+      have e1 : srun M ansL ansR (k + 1) σ L = false := by simp only [srun, hs]
+      have e2 : sstep M ansL ansR (σ, L) = some (σ, L) := by rw [sstep_eq, hs]
+      rw [e1, e2]
+      show false = true ↔ Threshold.run (sstep M ansL ansR) k (σ, L) = none
+      rw [run_self e2 k]
+      exact ⟨fun h => Bool.noConfusion h, fun h => nomatch h⟩
+    | next σ' L' =>
+      have e1 : srun M ansL ansR (k + 1) σ L = srun M ansL ansR k σ' L' := by
+        simp only [srun, hs]
+      have e2 : sstep M ansL ansR (σ, L) = some (σ', L') := by rw [sstep_eq, hs]
+      rw [e1, e2]
+      exact srun_iff M ansL ansR k σ' L'
+
+/-- The number of control states of the system on the cells of `t`, with
+    `sL` states of the left margin and `sR` entries of the right. -/
+def statesOf (m n : Nat) (t : Tape n) (sL sR : Nat) : Nat :=
+  n ^ Absorb.width t * Absorb.width t * m * sL * sR
+
+/-- The decider: follow the system for as long as a halting run of a tame
+    system can take. -/
+def sdecide (M : TM m n) (ansL : Nat → Fin m → Ans m) (ansR : Nat → Nat → Fin m → SAns m)
+    (sL sR H D J : Nat) (q : Fin m) (t : Tape n) : Bool :=
+  srun M ansL ansR
+    (statesOf m n t sL sR * (Threshold.cap (statesOf m n t sL sR) H D J 0 + 1)) (init q t) 0
+
+omit [NeZero n] in
+theorem run_width {M : TM m n} {ansL : Nat → Fin m → Ans m}
+    {ansR : Nat → Nat → Fin m → SAns m} {x0 : AState m n × Nat} :
+    ∀ (k : Nat) (y : AState m n × Nat), Threshold.run (sstep M ansL ansR) k x0 = some y →
+      y.1.t.left.length + 1 + y.1.t.right.length =
+        x0.1.t.left.length + 1 + x0.1.t.right.length
+  | 0, y, h => by
+    have e : x0 = y := Option.some.inj h
+    rw [e]
+  | k + 1, y, h => by
+    have h' : (Threshold.run (sstep M ansL ansR) k x0).bind (sstep M ansL ansR) = some y := h
+    cases hr : Threshold.run (sstep M ansL ansR) k x0 with
+    | none =>
+      rw [hr] at h'
+      exact nomatch h'
+    | some z =>
+      rw [hr] at h'
+      rw [sstep_width h', run_width k z hr]
+
+/-- **The theorem for one orientation.** With a side known through finitely
+    many states on the left and a table that passes on the right, the machine
+    is decided by following the system. -/
+theorem decided_of_table {M : TM m n} (SL : Side M.reflect) {K : Nat} {T : Table m n}
+    (hT : checkB M K T = true) :
+    MachineDecidedBy M (sdecide M SL.ans (sans M K T) SL.size T.length (thrOf T) (riseOf T)
+      (jumpOf M K T)) := by
+  intro q t
+  have hrel := srel_init SL hT q t
+  have hsem := srel_run SL hT (init q t, 0) _ hrel
+  have hfit : ∀ k σ L, Threshold.run (sstep M SL.ans (sans M K T)) k (init q t, 0) = some (σ, L) →
+      Fits (Absorb.width t) SL.size T.length σ := by
+    intro k σ L hk
+    have h := hsem k
+    rw [hk] at h
+    obtain ⟨j, _, hr, _⟩ := h
+    exact ⟨run_width k (σ, L) hk, SL.lt _ _ _ hr.hL, hr.hR.1⟩
+  have hC : Threshold.Coded (sstep M SL.ans (sans M K T)) (init q t, 0)
+      (statesOf m n t SL.size T.length) (acode (Absorb.width t) SL.size T.length) :=
+    ⟨fun k σ L hk => acode_lt (hfit k σ L hk),
+      fun k k' σ σ' L L' hk hk' he => acode_inj (hfit k σ L hk) (hfit k' σ' L' hk') he⟩
+  have hiff := Threshold.halts_iff (tame_of_table M SL.ans K T) (init q t) 0 hC
+  constructor
+  · intro hd
+    have hnone := (srun_iff _ _ _ _ _ _).1 hd
+    have h := hsem (statesOf m n t SL.size T.length *
+      (Threshold.cap (statesOf m n t SL.size T.length) (thrOf T) (riseOf T) (jumpOf M K T) 0 + 1))
+    rw [hnone] at h
+    obtain ⟨j, hj⟩ := h
+    exact ⟨j + 1, PConf.run_of_halting M j q t 0 hj⟩
+  · rintro ⟨k, hk⟩
+    obtain ⟨T0, hT0⟩ := PConf.halting_of_run M k q t 0 hk
+    have hex : ∃ k, Threshold.run (sstep M SL.ans (sans M K T)) k (init q t, 0) = none := by
+      cases hr : Threshold.run (sstep M SL.ans (sans M K T)) (T0 + 1) (init q t, 0) with
+      | none => exact ⟨T0 + 1, hr⟩
+      | some y =>
+        exfalso
+        have h := hsem (T0 + 1)
+        rw [hr] at h
+        obtain ⟨j, h1, _, h3⟩ := h
+        rcases h3 with h3 | h3
+        · exact h1 T0 (by omega) hT0
+        · exact h3 T0 hT0
+    exact (srun_iff _ _ _ _ _ _).2 (hiff.1 hex)
+
+end Bounds
+
 end Sweeper
 
 end Utmost
