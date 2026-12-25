@@ -7,6 +7,7 @@ import Utmost.Mitm
 import Utmost.Rank
 import Utmost.Universality
 import Utmost.Simulation
+import Utmost.Pigeonhole
 import Utmost.TwoTag
 import Utmost.CockeMinsky
 import Utmost.TagUniversality
