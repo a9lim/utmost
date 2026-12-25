@@ -1,10 +1,11 @@
-"""Four probes of the counter `---1LB_0LC0LB_1LA0RD_1RC1RD`, over every start
+"""Five probes of the counter `---1LB_0LC0LB_1LA0RD_1RC1RD`, over every start
 of a span (every state, every head position inside the span, every content).
 
     counterc.py potential SPAN   the binary potential falls at every C-time
     counterc.py steps SPAN       a potential that falls at every step
     counterc.py frontier SPAN    where the last run of ones starts at a frontier visit
     counterc.py shapes SPAN      what the machine builds to the right of the start
+    counterc.py marked SPAN      the marked copy of the machine never halts
 
 A C-time is a step at which the machine is in state C. Between two of them it
 applies one of two macro rules (hand analysis, `4x2-docket.md`):
@@ -27,6 +28,13 @@ next to the head, and `E0` the last cell of the start's span. The claim is
 `shapes`: the cells to the right of `E0` at C-times with the head at or to the
 left of `E0`. The claim is that they are pairs `00` and `11` counted from the
 right end, with at most one odd cell at the left.
+
+`marked`: a copy of the machine on four symbols, a bit and a mark that no step
+changes (0, 1 unmarked; 2, 3 marked). `A` on a blank walks left for ever in
+place of the halt, and the only halt is `C` on an unmarked 1. The start's span
+and one blank to its right are marked. The claim is that this machine never
+halts from such a start: `C` never stands on a 1 more than one cell past the
+start's span.
 """
 import sys
 
@@ -138,5 +146,40 @@ def shapes(span):
         print("  ", s or "(blank)")
 
 
+MARKED = "0LA1LB2LA3LB_0LC0LB2LC2LB_1LA---3LA2RD_1RC1RD3RC3RD"
+
+
+def marked(span):
+    rows = MARKED.split("_")
+    table = [[None if r[3 * a:3 * a + 3] == "---" else
+              (int(r[3 * a]), -1 if r[3 * a + 1] == "L" else 1, ord(r[3 * a + 2]) - 65)
+              for a in range(4)] for r in rows]
+    n = halts = longest = 0
+    for q in range(4):
+        for h in range(span):
+            for bits in range(1 << span):
+                n += 1
+                tape = {i: 2 + ((bits >> i) & 1) for i in range(span)}
+                tape[span] = 2
+                pos, s, lo = h, q, 0
+                for step in range(CAP):
+                    if s == 0 and pos < lo:      # A to the left of every one: it walks for ever
+                        longest = max(longest, step)
+                        break
+                    t = table[s][tape.get(pos, 0)]
+                    if t is None:
+                        halts += 1
+                        break
+                    tape[pos] = t[0]
+                    if t[0] in (1, 3):
+                        lo = min(lo, pos)
+                    pos += t[1]
+                    s = t[2]
+                else:
+                    raise RuntimeError("no end within the cap")
+    print(f"span {span}: {n} marked starts, {halts} halt; the others reach the walk within {longest} steps")
+
+
 if __name__ == "__main__":
-    {"potential": potential, "steps": steps, "frontier": frontier, "shapes": shapes}[sys.argv[1]](int(sys.argv[2]))
+    {"potential": potential, "steps": steps, "frontier": frontier, "shapes": shapes,
+     "marked": marked}[sys.argv[1]](int(sys.argv[2]))

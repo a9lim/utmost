@@ -589,6 +589,24 @@ of a fixed cell, with the three or four forms the head takes when it is
 inside that region; the left of that cell is arbitrary, and the cases where
 a run of ones crosses the boundary are where the work is.
 
+**The invariant as a certificate: tried, not found.** Take a copy of the
+machine on four symbols, a bit and a mark that no step changes, with `A` on
+a blank walking left for ever in place of the halt and one halt, `C` on an
+unmarked `1`: `0LA1LB2LA3LB_0LC0LB2LC2LB_1LA---3LA2RD_1RC1RD3RC3RD`
+(symbols 0, 1 unmarked, 2, 3 marked). Mark the start's span and one blank to
+its right. This machine never halts from such a start (run,
+`counterc.py marked`: 40,960 starts of 10 cells), which is the claim "`C`
+never stands on a `1` more than one cell past the start" as a non-halting
+problem; a closed set for it that holds every such start would be the
+invariant, checked by the kernel. `utmost decide` finds closed sets for it
+in 0.6 s (4 by 1 up to 42 by 8 side states), but they only absorb the starts
+later: 6,349 to 10,580 of the 14,344 marked starts of up to 8 cells lie
+inside (run). The greatest closed set over side automata written by hand
+from the pairs (9 by 19 states; with windows of up to three cells, 112 by
+251) holds 1,275 to 3,939 of them (run). So the pairs alone are not the
+invariant. What else it needs, the parity of a run of ones that crosses the
+boundary at least, I did not pin down.
+
 ### `0LB---_1RC0LC_0RD0RA_1LA1RB`: the bouncer
 
 `A`: 0 → 0LB, 1 halts. `B`: 0 → 1RC, 1 → 0LC. `C`: 0 → 0RD, 1 → 0RA.
