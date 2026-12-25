@@ -27,8 +27,20 @@ is shorter than two). `TwoTagUTMWitness.toStandardOfNormal` in
 `lean/Utmost/TagUniversality.lean` then turns "`U` simulates 2-tag systems in
 normal form, through a computable finite encoding" into
 `StandardUTMWitness U`. So a universality proof for a machine in Rogozhin's
-family only has to simulate tag systems. The Neary–Woods machines simulate
-bi-tag systems; they need a second bridge of the same kind, not yet written.
+family only has to simulate tag systems.
+
+The Neary–Woods machines simulate bi-tag systems, and the same bridge exists
+for those. `lean/Utmost/BiTag.lean` has the model, following
+`src/universal/bitag.rs`. `lean/Utmost/TagToBiTag.lean` translates a 2-tag
+system over `k` symbols into a bi-tag system over `k + 1` data and `k + 2`
+control symbols, and with Cocke–Minsky a binary machine with `m` states into
+one over `3 + 44 m` and `4 + 44 m`; `halts_machineSystem_iff` is the halting
+equivalence. The translation lands in `BiTag.Normal`: the last control symbol
+is the only halting one and is not the only control symbol, and the word is a
+configuration (exactly one control symbol) of at least three symbols.
+`BiTagUTMWitness.toStandardOfNormal` in `lean/Utmost/BiTagUniversality.lean`
+turns "`U` simulates bi-tag systems in normal form" into
+`StandardUTMWitness U`. No machine has been proved against either bridge yet.
 
 ## Highest-leverage targets
 

@@ -7,6 +7,7 @@ use super::clockwise::{bitag_word, check_chain, Clockwise, TmConfig};
 use super::neary_woods::{track, Nw, Tracked};
 use super::rogozhin::Rz;
 use super::tag::TwoTag;
+use super::tag_to_bitag::{bitag_system, bitag_word as tag_bitag_word};
 use crate::tm::{Action, Dir, Machine};
 
 /// Deterministic generator (xorshift64*), so batteries are reproducible.
@@ -131,6 +132,23 @@ pub fn random_tag(rng: &mut Rng, max_symbols: u32, halt_one_in: u64, t2: bool) -
     (TwoTag::new(prods).expect("in range by construction"), word)
 }
 
+/// A random 2-tag system for the translation to bi-tag systems
+/// ([`super::tag_to_bitag`]): one halting symbol, numbered last, and
+/// productions of zero to four symbols, with a start word of two to six.
+pub fn random_short_tag(rng: &mut Rng, max_symbols: u32, halt_one_in: u64) -> (TwoTag, Vec<u32>) {
+    let n = 1 + rng.below(max_symbols as u64) as u32;
+    let mut prods = Vec::new();
+    for _ in 0..n {
+        let len = rng.below(5);
+        let w = (0..len).map(|_| if rng.below(halt_one_in) == 0 { n } else { rng.below(n as u64) as u32 }).collect();
+        prods.push(Some(w));
+    }
+    prods.push(None);
+    let len = 2 + rng.below(5) as usize;
+    let word = (0..len).map(|_| rng.below(n as u64) as u32).collect();
+    (TwoTag::new(prods).expect("in range by construction"), word)
+}
+
 /// Drive `rz` on `cases` random 2-tag systems, each for at most `max_macro`
 /// productions. A system whose word drops below two symbols within that many
 /// productions is drawn again: the machines are specified on runs that halt
@@ -166,6 +184,55 @@ pub fn tag_battery(rz: Rz, seed: u64, cases: u64, max_macro: u64, fuel: u64) -> 
             }
             None if r.halted => return Err(format!("case {case}: machine halted on a running tag system")),
             _ => {}
+        }
+        sum.add(&r);
+        case += 1;
+    }
+    Ok(sum)
+}
+
+/// Drive `nw` on `cases` random 2-tag systems translated to bi-tag systems by
+/// [`super::tag_to_bitag`], the route of the Lean reduction, each for at most
+/// `max_macro` bi-tag productions. A tag run that gets shorter than two
+/// symbols is outside the class the translation is specified on and is drawn
+/// again.
+pub fn translated_battery(nw: Nw, seed: u64, cases: u64, max_macro: u64, fuel: u64) -> Result<Summary, String> {
+    let mut rng = Rng(seed);
+    let mut sum = Summary::default();
+    let mut case = 0;
+    while case < cases {
+        let (t, word) = random_short_tag(&mut rng, 2, 5);
+        // A tag production takes two turns of a bi-tag word of at least three
+        // symbols, so this covers every production the machine will simulate.
+        let mut tw: VecDeque<u32> = word.iter().copied().collect();
+        let mut short = false;
+        for _ in 0..max_macro / 6 + 1 {
+            if !t.step(&mut tw) {
+                break;
+            }
+            short |= tw.len() < 2;
+        }
+        if short {
+            continue;
+        }
+        let b = bitag_system(&t);
+        let start = tag_bitag_word(&word);
+        let mut w: VecDeque<Sym> = start.iter().copied().collect();
+        let expect = b.run(&mut w, max_macro);
+        let r = track(nw, &b, &start, max_macro, fuel)
+            .map_err(|e| format!("case {case}: {e}; productions {:?}, word {word:?}", t.prods))?;
+        match expect {
+            Outcome::Halted { steps } => {
+                if !(r.halted && r.macro_steps == steps) {
+                    return Err(format!("case {case}: bi-tag system halts after {steps}, machine reported {r:?}"));
+                }
+            }
+            Outcome::Fuel => {
+                if r.halted || r.macro_steps < max_macro {
+                    return Err(format!("case {case}: machine reported {r:?} on a running bi-tag system"));
+                }
+            }
+            Outcome::Stuck { .. } => return Err(format!("case {case}: translated word is not a configuration")),
         }
         sum.add(&r);
         case += 1;
@@ -302,6 +369,72 @@ mod tests {
         // U(9,3) never finishes reading the pair.
         let t = track(Nw::U9x3, &b, &word, 10, 10_000_000).unwrap();
         assert!(!t.halted && t.macro_steps == 0);
+    }
+
+    /// The four machines on 2-tag systems translated to bi-tag systems the
+    /// way the Lean reduction does it (`lean/Utmost/TagToBiTag.lean`).
+    #[test]
+    fn translated_tag_systems_on_all_four() {
+        for nw in ALL {
+            let sum = translated_battery(nw, 0x2B17A6, 16, 150, 400_000_000)
+                .unwrap_or_else(|e| panic!("{}: {e}", nw.name()));
+            assert!(sum.halting >= 4 && sum.halting <= 12, "{}: {} halting", nw.name(), sum.halting);
+            assert!(sum.macro_steps > 1_000, "{}: {} productions", nw.name(), sum.macro_steps);
+        }
+    }
+
+    /// The edge of `BiTag.Normal` that every machine handles: words of three
+    /// symbols with the control symbol in each position, and start words that
+    /// already hold the halt symbol.
+    #[test]
+    fn three_symbol_words_and_halt_symbol_in_the_start_word() {
+        let b = BiTag::new(
+            2,
+            3,
+            vec![
+                Prod::One { k: 1, m: 0 },
+                Prod::Two { v: 0, k: 1, m: 2 },
+                Prod::One { k: 0, m: 0 },
+                Prod::One { k: 1, m: 2 },
+            ],
+        )
+        .unwrap();
+        let (a0, a1) = (Sym::A(0), Sym::A(1));
+        for word in [
+            [Sym::E(0), a0, a1],
+            [a0, Sym::E(0), a1],
+            [a0, a1, Sym::E(0)],
+            [Sym::E(1), a1, a1],
+            [Sym::E(2), a0, a1],
+            [a1, Sym::E(2), a0],
+            [a1, a0, Sym::E(2)],
+        ] {
+            let mut w: VecDeque<Sym> = word.iter().copied().collect();
+            let Outcome::Halted { steps } = b.run(&mut w, 100) else { panic!("{word:?} does not halt") };
+            for nw in ALL {
+                let t = track(nw, &b, &word, 100, 10_000_000).unwrap_or_else(|e| panic!("{e}"));
+                assert!(t.halted && t.macro_steps == steps, "{} on {word:?}", nw.name());
+            }
+        }
+    }
+
+    /// Outside `BiTag.Normal`: a system whose only control symbol is the halt
+    /// symbol. The bi-tag system halts as soon as that symbol is at the front,
+    /// and none of the four machines does: with no `P(e, a)` in the encoded
+    /// system the count that ends at its left edge is off. Three of them carry
+    /// on as if a production had been read; `U(15,2)` never returns.
+    #[test]
+    fn halt_symbol_alone_is_outside_the_class() {
+        let b = BiTag::new(2, 1, vec![]).unwrap();
+        let word = [Sym::A(1), Sym::E(0), Sym::A(0)];
+        let mut w: VecDeque<Sym> = word.iter().copied().collect();
+        assert_eq!(b.run(&mut w, 10), Outcome::Halted { steps: 1 });
+        for nw in ALL {
+            match track(nw, &b, &word, 10, 5_000_000) {
+                Ok(t) => assert!(nw == Nw::U15x2 && !t.halted && t.macro_steps == 1, "{}: {t:?}", nw.name()),
+                Err(e) => assert!(nw != Nw::U15x2 && e.contains("went on past the halt symbol"), "{e}"),
+            }
+        }
     }
 
     #[test]

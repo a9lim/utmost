@@ -151,8 +151,9 @@ does, from a tape and start state computed from the source.
 `(3,9)` is the table to formalise first against `TwoTagUTMWitness`.
 
 - It takes `TwoTag.Normal` as it stands, so `toStandardOfNormal` applies with
-  no further reduction. `(4,6)` would need the unproved `T2` lemma, and the
-  four Neary–Woods machines need a bi-tag bridge that does not exist in Lean.
+  no further reduction. `(4,6)` would need the unproved `T2` lemma. The four
+  Neary–Woods machines now have a bridge of their own (last section); which
+  family makes the easier first proof has not been weighed again since.
 - It has 26 instructions against 35 for `(2,18)`, and its three states roughly
   follow the three stages of a cycle (`A` counts, `B` copies, `C` restores; a
   few entries hand over between them), which keeps most sweep invariants per
@@ -172,3 +173,62 @@ cycle adds `N_r + N_s + 2` to `r`. The proof must use `NeverShort`.
 `(2,18)` is the second choice. It also takes `Normal` directly and passed
 everything thrown at it, including the one-symbol words, but it has more
 instructions, two states multiplexing three stages, and a scanned source.
+
+## The bi-tag bridge
+
+Added the same day; **proved** here means kernel-checked in `lean/`.
+`lean/Utmost/BiTag.lean`, `TagToBiTag.lean` and
+`BiTagUniversality.lean` do for bi-tag systems what the 2-tag files do:
+`halts_machineSystem_iff` reduces halting of a binary machine to halting of a
+bi-tag system, `normal_machineSystem` puts the result in `BiTag.Normal`, and
+`BiTagUTMWitness.toStandardOfNormal` turns a machine that simulates such
+systems into a `StandardUTMWitness` (proved, with `propext` and `Quot.sound`
+only).
+
+**The route is not Neary and Woods's.** They go through clockwise Turing
+machines because that costs polynomial time. Here only halting matters, and a
+2-tag system turns into a bi-tag system in one short step once a bi-tag system
+is read as a machine with a queue: the control symbol takes the data symbol at
+the front and puts one or two at the back (`BiTag.Steps.ctl`). A 2-tag step
+takes two from the front and puts a production at the back, so two queue steps
+do it when the production has at most four symbols, which every Cocke–Minsky
+production has (`length_out_le`). A queue step cannot put nothing, so a
+one-symbol production leaves a junk data symbol that later readings skip. The
+whole proof is one invariant, "the word without its junk is the tag word",
+through three inductions over the junk in front (proved). The clockwise
+chain would have needed a third model, an invariant for a circular tape with
+two sentinels through plain, carrying and round-trip states, and a proof of
+this repository's own change for machines that write the blank, which has only
+been tested (guess, on the size of that proof). What the short route costs is
+the exponential slowdown Cocke–Minsky already has, and a large system:
+`3 + 44 m` data and `4 + 44 m` control symbols.
+
+**The junk is why the tag run must never get short** (run). A bi-tag word
+cannot shrink, so the system cannot see that only junk is left and skips it
+for ever where the tag system has halted on a short word: `0 → 0` on `0 0`
+does exactly that (`short_run_is_outside_the_class`). `halts_biTagSystem_iff`
+takes `TwoTag.NeverShort` as a hypothesis, which Cocke–Minsky words meet
+(proved), and the random test of `src/universal/tag_to_bitag.rs` draws such
+runs again.
+
+**What `BiTag.Normal` asks, and how each part is known.**
+
+- The last control symbol is the only halting one: the encoders' convention
+  (read).
+- The word is a configuration, exactly one control symbol: Definition 3.1 of
+  the paper encodes nothing else (read).
+- At least three symbols: `(9,3)` fails on a pair (run; and read, its first
+  cycle ends on the first `b` of the next symbol).
+- A control symbol other than the halting one: all four fail without one, as
+  encoded here (run; see `baselines.md`).
+
+That the class is enough for the four machines is not proved. It is the class
+the bench runs inside of (run): the random batteries, three-symbol words,
+start words holding the halt symbol, and 2-tag systems put through the
+translation. The class is closed under a step (`Normal.step`), so a machine
+proof can carry it as part of its loop invariant, and it rules out stuck words
+(`Normal.not_stuck`); both proved.
+
+**Not covered.** 2-tag systems with a production of more than four symbols:
+the queue reading would need extra turns of the word and marked symbols. No
+translation in this repository produces one.

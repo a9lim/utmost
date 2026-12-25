@@ -10,3 +10,6 @@ import Utmost.Simulation
 import Utmost.TwoTag
 import Utmost.CockeMinsky
 import Utmost.TagUniversality
+import Utmost.BiTag
+import Utmost.TagToBiTag
+import Utmost.BiTagUniversality

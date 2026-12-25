@@ -12,6 +12,7 @@
 
 pub mod bitag;
 pub mod clockwise;
+pub mod tag_to_bitag;
 pub mod sim;
 pub mod neary_woods;
 pub mod bench;
