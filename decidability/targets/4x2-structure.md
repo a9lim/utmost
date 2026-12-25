@@ -1459,3 +1459,30 @@ the work went, so later subsections may correct earlier ones.
 2. The second free class without a fence.
 3. One integer multiplier and one fuelled rational multiplier taken to the
    kernel with the three-part certificate.
+
+### 19.1 The special machines that a closed set and a rank decide **[L]**
+
+Of the 34 machines of `4x2-open.md` left in the core, three are free loops
+and already decided. For the other 31, `utmost rank <machine> --lean mK
+--time-limit 240` (default effort, run here, three at a time, under five
+minutes in all) finds a closed set and a rank for **22**:
+
+| Kind | Decided | No rank found |
+|---|---|---|
+| integer multipliers (15) | #12 #16 #17 #20 #21 #30 #31 #35 | #1 #5 #6 #11 #32 #42 #46 |
+| rational with fuel (13) | #3 #7 #8 #10 #13 #14 #15 #23 #26 #28 #34 #37 | #36 |
+| counters (3) | #47 #49 | #18 |
+
+The 22 are in `lean/Decidability/M4N2/Special.lean`, each block the
+emitter's output unchanged: `Decidability.M4N2.Special.mK_decided :
+MachineDecidedBy mK (Rank.decide mKClosed mKRank mK)`, on every state and
+every finite tape. `lake build Decidability.M4N2.Special` takes 103 s on a
+loaded machine; `#print axioms` gives `propext` and `Quot.sound` for all 22.
+The module is built by name and is not imported by `Decidability.lean`.
+
+So a fuelled multiplier costs nothing beyond the search when the search
+succeeds: no third part and no hand lemma, because fuel is exactly what a
+level counts (`4x2-open.md`, section 5). The 12 rational ones show that a
+non-regular halting set (`k > v_2(y)`) is no obstacle. What is left of the
+34 is nine machines: seven integer multipliers, #36 and #18. Subsection 19.5
+takes them up.
