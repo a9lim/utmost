@@ -14,6 +14,7 @@ pub mod emit;
 pub mod enumerate;
 pub mod machine;
 pub mod reference;
+pub mod decide;
 pub mod regular;
 pub mod survey;
 pub mod tm;

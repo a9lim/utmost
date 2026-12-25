@@ -5,6 +5,7 @@ use std::process;
 use std::sync::atomic::{AtomicUsize, Ordering};
 use std::thread;
 
+use utmost::decide::{find_split, trace_split, Audit};
 use utmost::enumerate::{Enumerator, Table};
 use utmost::regular::{Mitm, Side};
 use utmost::survey::{MachineStats, Start, Surveyor, MAX_DERIVED_STATES, MAX_SPAN, MAX_STATES};
@@ -25,6 +26,7 @@ fn main() {
         "enum" => cmd_enum(&args[1..]),
         "survey" => cmd_survey(&args[1..]),
         "closed" => cmd_closed(&args[1..]),
+        "decide" => cmd_decide(&args[1..]),
         "table" => {
             print_table();
             Ok(())
@@ -53,6 +55,8 @@ USAGE:
                         [--windows <W>] [--experiments <E>] [--max-states <K>]
                         [--from <FILE>]
                         [--threads <T>] [--top <N>] [--out <FILE>]
+  utmost decide <SPEC> | <M> <N> [--max-span <L>] [--max-steps <S>] [--experiments <E>]
+                        [--from <FILE>] [--threads <T>] [--out <FILE>]
   utmost closed <SPEC> [--start <CONFIG>] [--windows <W>] [--side left|right]
                        [--experiments <E> | --depth <D>] [--lean <IDENT>]
   utmost table"
@@ -745,6 +749,187 @@ the D cells nearest the head; --start then asks that it contain CONFIG.";
                 println!(
                     "  {name}Closed.not_halts_of_check {name} {name}Closed_check _ _ (by decide +kernel)"
                 );
+            }
+        }
+    }
+    Ok(())
+}
+
+/// One machine's row in `utmost decide` output.
+struct DecideRow {
+    machine: String,
+    /// Side sizes, experiment length, whether the complement is closed, and
+    /// the audit; `None` if no certificate settled every start configuration.
+    found: Option<(usize, usize, usize, bool, Audit)>,
+}
+
+fn cmd_decide(args: &[String]) -> Result<(), String> {
+    let usage = "usage: utmost decide <SPEC> | <M> <N> [--from FILE] [--out FILE] [--threads T]
+                     [--max-span L] [--max-steps S] [--max-states K] [--experiments E]
+                     [--learn-states K]
+
+Look for a closed regular set of configurations that never halt such that
+every start configuration up to span L either halts or enters the set within
+S steps: learn one side automaton from halting behaviour with experiments of
+length 1..=E, derive the other. With a class, do so for every machine in it
+that has a halting transition.";
+    let first = args.first().ok_or_else(|| usage.to_string())?;
+    let class = first.parse::<u8>().is_ok();
+    let (m, n, tables, mut i) = if class {
+        let (m, n) = parse_class(args, usage)?;
+        (m, n, None, 2)
+    } else {
+        let machine = Machine::parse_standard(first).map_err(|e| e.to_string())?;
+        let t = Table::from_machine(&machine).ok_or_else(|| "machine too large".to_string())?;
+        (machine.states, machine.symbols, Some(vec![t]), 1)
+    };
+    let mut tables = tables;
+    let mut max_span = 6usize;
+    let mut max_steps = 4000u32;
+    let mut max_states = MAX_DERIVED_STATES;
+    let mut experiments = 3usize;
+    let mut learn_states = 40usize;
+    let mut threads = default_threads();
+    let mut out_path: Option<String> = None;
+    while i < args.len() {
+        let flag = args[i].as_str();
+        i += 1;
+        let val = args
+            .get(i)
+            .ok_or_else(|| format!("{flag} requires a value"))?;
+        let bad = || format!("invalid value '{val}' for {flag}");
+        match flag {
+            "--max-span" => max_span = val.parse().map_err(|_| bad())?,
+            "--max-steps" => max_steps = val.parse().map_err(|_| bad())?,
+            "--max-states" => max_states = val.parse().map_err(|_| bad())?,
+            "--experiments" => experiments = val.parse().map_err(|_| bad())?,
+            "--learn-states" => learn_states = val.parse().map_err(|_| bad())?,
+            "--threads" => threads = val.parse().map_err(|_| bad())?,
+            "--out" => out_path = Some(val.clone()),
+            "--from" => tables = Some(read_machine_list(val, m, n)?),
+            _ => return Err(format!("unknown flag '{flag}'")),
+        }
+        i += 1;
+    }
+    if max_span == 0 || max_span > MAX_SPAN {
+        return Err(format!("--max-span must be 1..={MAX_SPAN}"));
+    }
+    let init = || {
+        (
+            Surveyor::new(n, max_steps).with_max_states(learn_states),
+            Vec::<DecideRow>::new(),
+        )
+    };
+    let visit = |state: &mut (Surveyor, Vec<DecideRow>), t: &Table| {
+        if t.halt_count() > 0 {
+            let found = find_split(&mut state.0, t, experiments, max_states, max_span, max_steps).map(|f| {
+                assert!(f.cert.check(t), "certificate fails its check");
+                (f.cert.kl, f.cert.kr, f.experiments, f.cert.complement_closed(t), f.audit)
+            });
+            state.1.push(DecideRow {
+                machine: t.to_machine().format_standard(),
+                found,
+            });
+        }
+    };
+    let mut rows: Vec<DecideRow> = match &tables {
+        Some(list) => {
+            let cursor = AtomicUsize::new(0);
+            thread::scope(|scope| {
+                let handles: Vec<_> = (0..threads.max(1).min(list.len().max(1)))
+                    .map(|_| {
+                        scope.spawn(|| {
+                            let mut state = init();
+                            loop {
+                                let i = cursor.fetch_add(1, Ordering::Relaxed);
+                                if i >= list.len() {
+                                    break;
+                                }
+                                visit(&mut state, &list[i]);
+                            }
+                            state.1
+                        })
+                    })
+                    .collect();
+                handles.into_iter().flat_map(|h| h.join().unwrap()).collect()
+            })
+        }
+        None => {
+            let en = Enumerator::new(m, n);
+            par_canonical(&en, threads, init, visit)
+                .into_iter()
+                .flat_map(|s| s.1)
+                .collect()
+        }
+    };
+    rows.sort_by(|a, b| a.machine.cmp(&b.machine));
+    let (mut none, mut settled, mut closed, mut all_halt, mut with_absorption) = (0u64, 0u64, 0u64, 0u64, 0u64);
+    let mut by_experiments = [0u64; 16];
+    let (mut max_kl, mut max_kr, mut max_halt, mut max_absorb, mut max_classes) = (0usize, 0usize, 0u32, 0u32, 0usize);
+    for row in &rows {
+        match &row.found {
+            None => none += 1,
+            Some((kl, kr, e, cc, a)) => {
+                settled += 1;
+                closed += *cc as u64;
+                all_halt += (a.marked == 0 && a.absorbed == 0) as u64;
+                with_absorption += (a.absorbed > 0) as u64;
+                by_experiments[(*e).min(15)] += 1;
+                max_kl = max_kl.max(*kl);
+                max_kr = max_kr.max(*kr);
+                max_classes = max_classes.max(kl * kr * m as usize * n as usize);
+                max_halt = max_halt.max(a.max_halt);
+                max_absorb = max_absorb.max(a.max_absorb);
+            }
+        }
+    }
+    println!(
+        "class=({m}, {n}) machines={} max_span={max_span} max_steps={max_steps} experiments<={experiments} learn_states={learn_states}",
+        rows.len()
+    );
+    println!("every start configuration halts or enters the set: {settled}");
+    println!("  of which nothing marked and every one halts: {all_halt}");
+    println!("  of which the complement is closed too: {closed}");
+    println!("  of which some run enters the set from outside: {with_absorption}");
+    println!("no such set found: {none}");
+    let hist: Vec<String> = by_experiments
+        .iter()
+        .enumerate()
+        .filter(|(_, &c)| c > 0)
+        .map(|(e, c)| format!("{e}:{c}"))
+        .collect();
+    println!("experiment length needed: {}", hist.join(" "));
+    println!("largest sides: left {max_kl}, right {max_kr}; most classes: {max_classes}");
+    println!("slowest halt from outside: {max_halt}; longest run into the set: {max_absorb}");
+    if !class {
+        if let Some(t) = tables.as_ref().and_then(|l| l.first()) {
+            if let Some((kl, kr, e, cc, a)) = &rows[0].found {
+                println!("{} side_states={kl}x{kr} experiments={e} complement_closed={cc} {a:?}", rows[0].machine);
+            }
+            let mut surveyor = Surveyor::new(n, max_steps).with_max_states(learn_states);
+            for line in trace_split(&mut surveyor, t, experiments, max_states, max_span, max_steps) {
+                println!("  {line}");
+            }
+        }
+    }
+    if let Some(path) = out_path {
+        let file = File::create(&path).map_err(|e| format!("{path}: {e}"))?;
+        let mut w = BufWriter::new(file);
+        let io = |e: std::io::Error| format!("{path}: {e}");
+        writeln!(
+            w,
+            "machine\tfound\tleft_states\tright_states\texperiments\tcomplement_closed\tmarked\thalted\tabsorbed\tmax_halt\tmax_absorb"
+        )
+        .map_err(io)?;
+        for row in &rows {
+            match &row.found {
+                None => writeln!(w, "{}\tno\t\t\t\t\t\t\t\t\t", row.machine).map_err(io)?,
+                Some((kl, kr, e, cc, a)) => writeln!(
+                    w,
+                    "{}\tyes\t{kl}\t{kr}\t{e}\t{cc}\t{}\t{}\t{}\t{}\t{}",
+                    row.machine, a.marked, a.halted, a.absorbed, a.max_halt, a.max_absorb
+                )
+                .map_err(io)?,
             }
         }
     }
