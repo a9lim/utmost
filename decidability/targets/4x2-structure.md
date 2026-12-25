@@ -1025,3 +1025,94 @@ commonest shape first.
 
 Not run: any dynamic probe over the core or a family of it, other than the
 row of 1,381. Nothing was looked up outside the repository.
+
+## 16. `Carry`: a margin whose cells pass a request on in one way **[H]**
+
+Added 2026-12-26. This is the counter family that section 15 planned. The
+argument came out simpler than the plan: no pattern at the first visit of a
+depth is needed, and the property is read off the table.
+
+**Setting.** One side, the *finite* side, has a finite set of margin words
+(section 10) or a typing (section 11). The other side is the *open* margin.
+For a given input, write `F` for control, input and finite side together;
+`F` has finitely many configurations.
+
+**Cells.** The open margin is a row of cells. A cell is entered from the
+inside in some state `q`; call that a *request* `q`. The cell deals with it
+by the instructions executed on this cell: a move further out is a request
+to the rest of the margin, and the cell *passes on*; the rest comes back in
+some state (its *answer*), or halts, or never comes back; in the end the
+cell steps inward in some state, which is its own answer, or halts. Two
+facts carry the argument:
+
+- what a cell does depends on the request, on what it holds, and on the
+  answers it gets, and on nothing else;
+- the rest of the margin beyond a cell that has never been entered is
+  blank, so it is the whole margin over again.
+
+**Drivers.** A *driver* is a finite system that makes requests and takes
+answers: finitely many states; for each state the request it is waiting on;
+for each state and answer the next state, or `halt`, or `loop`; and a start,
+which is a state, `halt` or `loop`. `D_0` is `F` seen from the open margin:
+its states are the configurations of `F` at the moments the head steps into
+the margin. `D_(d+1)` is `D_d` together with one more cell, blank at first;
+its states are a state of `D_d` waiting on the cell, the symbol the cell
+holds, and the state the cell passed on. `D_(d+1)` is computed from `D_d`
+and the table, and from nothing else.
+
+*Lemma A.* `D_d` starts with `halt` exactly if the run on this input halts
+without entering cell `d + 1` of the open margin, and with `loop` exactly if
+it runs for ever without entering it. So the run halts if and only if some
+`D_d` starts with `halt`.
+
+*Proof.* `D_d`, followed to its first request, is the run of the machine to
+the first time the head enters cell `d + 1`: until then that cell and all
+beyond are blank and are not looked at. A run that halts enters finitely
+many cells. ∎
+
+*Lemma B.* Say two drivers *behave alike* if from their starts they make the
+same requests under every sequence of answers. If `D_i` and `D_j` behave
+alike, `i < j`, and none of `D_0, …, D_j` starts with `halt`, the run never
+halts.
+
+*Proof.* If `D` and `D'` behave alike, so do `D` with a cell and `D'` with a
+cell, because the cell sees only requests and gives only answers. So
+`D_(i+k)` and `D_(j+k)` behave alike for every `k`, the starts come round
+with period `j − i`, and none is `halt`. Lemma A. ∎
+
+So the procedure "compute `D_0, D_1, …`, each reduced to its behaviour; stop
+at a start `halt` (the run halts), a start `loop`, or a behaviour seen
+before (it does not)" is correct for every machine with a finite side,
+whenever it stops.
+
+**When it must stop: the property.** For a state `q` that can enter a cell,
+look at every move outward the cell can make while it deals with `q`,
+whatever it held and whatever answers came back. If all of them leave the
+same symbol in the cell and go out in the same state, say the cell *passes
+`q` on in one way*. (What a cell can hold and what answers can come back
+are the least sets closed under the table, starting from a blank cell.)
+
+*Lemma C.* If every request is passed on in at most one way, every `D_d` has
+at most as many states as `D_0`.
+
+*Proof.* A state of `D_(d+1)` is a state `s` of `D_d` with the symbol left
+and the state passed on, and those two are fixed by the request `s` waits
+on. ∎
+
+Drivers with a bounded number of states have finitely many behaviours, so
+under the hypothesis of Lemma C the procedure stops on every input, and the
+machine is decided.
+
+**The model.** In `---1LB_1RC1LA_1RD0RC_0LB1LA` (section 12) the left margin
+is entered in `A` or `B`. On a one, `A` leaves the one and goes out in `B`,
+and `B` leaves it and goes out in `A`; on a blank `A` halts and `B` writes a
+one and comes back in `C`; the only answer is `C`, which erases the one and
+steps in. So `A` and `B` are each passed on in one way. The procedure, on
+1,200 inputs of 60 machines of the family, never needed more than 5 levels
+or a driver of more than 8 states **[N]**.
+
+**Count** (`cargo run --release --example structure -- 4 2`, 38 s): 57,955
+of the 236,046 have a finite side and an open side that passes every
+request on in at most one way. That is less than the 250 in 300 that
+section 12 called counters: in most of the rest a request can be passed on
+in two ways (see below).
