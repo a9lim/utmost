@@ -32,8 +32,8 @@ takes, and nothing about whether the case's argument is right.
 | | … it has a single instruction in one direction | 110,997 | 0.2% | **[Lit]** |
 | | … it has bounded margins (section 10) | 922,611 | 1.6% | **[H]** |
 | | … its margins are typed (section 11) | 184,464 | 0.3% | **[H]** |
-| | … it passes requests down one margin in boundedly many ways (section 16) | 56,533 | 0.1% | **[H]** |
-| | … it is in the three-state core | 30,225 | 0.1% | **[Lit]** (`(3, 2)`) |
+| | … it passes requests down one margin in boundedly many ways (section 16) | 59,133 | 0.1% | **[H]** |
+| | … it is in the three-state core | 27,625 | 0.05% | **[Lit]** (`(3, 2)`) |
 | B | **Strongly connected** | 9,991,252 | 17.9% | |
 | B1 | `OneSided`: no cycle of states moves the head left on balance, or none right | 3,973,972 | 7.1% | **[H]** |
 | B2 | `Fenced` (with `BlankKept`): the written part of the tape cannot grow | 1,034,001 | 1.8% | **[H]** |
@@ -43,15 +43,15 @@ takes, and nothing about whether the case's argument is right.
 | B6 | `OneTurn`: a single instruction in one direction | 35,107 | 0.1% | **[Lit]** |
 | B7 | `Margin`: the cells beyond the input, on either side, only ever hold one of finitely many words (section 10) | 1,999,873 | 3.6% | **[H]** |
 | B8 | `Typed`: on each side those cells hold finitely many words, or words of finitely many types that fix how the margin answers the head (section 11) | 282,476 | 0.5% | **[H]** |
-| B9 | `Carry`: one side as in B7 or B8; on the other, requests are passed down the margin in a bounded number of ways (section 16) | 114,454 | 0.2% | **[H]** |
-| B10 | **Core** | 121,592 | 0.2% | open |
+| B9 | `Carry`: one side as in B7 or B8; on the other, requests are passed down the margin in a bounded number of ways (section 16) | 121,885 | 0.2% | **[H]** |
+| B10 | **Core** | 114,161 | 0.2% | open |
 
 Read downward, each case holds what the cases above it did not take. So:
 
-- settled with nothing taken from the literature: 55,660,632 orbits (99.5%);
+- settled with nothing taken from the literature: 55,670,663 orbits (99.5%);
 - settled if `(3, 2)` and the single-instruction theorem are granted:
-  55,836,961 (99.8%);
-- open: **121,592 strongly connected four-state machines (0.2%)**.
+  55,844,392 (99.8%);
+- open: **114,161 strongly connected four-state machines (0.2%)**.
 
 Until section 10 (2026-12-25) the core was the 2,518,395 machines that B1 to
 B6 leave; sections 4 to 8 were written about that core and keep its numbers.
@@ -1190,3 +1190,25 @@ types the far end.
   (one, `D`); `D` hands on as `A`; `B` is never handed on. So chains run
   `A, D, A, D, …` with at most one turn into `B` at the end: two chains of
   each length, which is Lemma C′ with `B = 2` and not Lemma C.
+
+**Blocks.** Nothing in Lemmas A to C′ uses that a cell is one tape cell.
+Cut the margin into blocks of `k` cells and read "cell" as "block": a
+request enters the near end of a block, a way is what the block is left
+holding and the state that leaves its far end. Some machines have
+boundedly many chains of blocks and not of cells; their counters keep a
+digit on two or three cells. The tool tries `k = 1, 2, 3`.
+
+**Counts with blocks** (34 s), replacing the table above:
+
+| | before | `Carry` | left |
+|---|---:|---:|---:|
+| four-state core | 236,046 | 121,885 | **114,161** |
+| three-state components of `(4, 2)` in the three-state core (A2) | 86,758 | 59,133 | 27,625 |
+| core of `(3, 2)` | 266 | 181 | 85 |
+
+114,454 of the 121,885 pass with single cells. The tree uses a decider for
+418 orbits of `(3, 2)` (85 and 333). Of the 153, 27 are `Carry`, 21 `Typed`
+and 105 in the core; of the 49, still 15 and 34. The procedure against
+simulation on 80 of the machines that need blocks, 20 inputs each: 796
+"halts" confirmed, 784 "never" with no halt in 300,000 steps, at most 5
+levels **[N]**.
