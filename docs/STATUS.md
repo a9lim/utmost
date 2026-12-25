@@ -246,10 +246,18 @@ Lean, one machine at a time (`decidability/certificates.md`):
    table lists that theorem's axioms, `Classical.choice` among them through
    four families' soundness proofs. Either those proofs lose the axiom or
    the audit is read as allowing a classical proof that only bounds a
-   search; it does not matter until the core is decided. Two further hand families, each a
-   table built by `examples/structure.rs` with a hand proof that a table
+   search; it does not matter until the core is decided. Two further families, each a
+   table built by `examples/structure.rs` with a proof that a table
    passing its checks decides the machine, bring that core to **236,046**
-   (2026-12-25): `Margin` (the cells beyond the input only ever hold one of
+   (2026-12-25). Both began as hand arguments and are Lean theorems since
+   the same day, for any number of states and symbols
+   (`lean/Utmost/Margin.lean`, `Margin.machineDecidedBy`;
+   `lean/Utmost/Typed.lean`, `Typed.decided_of_certs`; tests and deciders at
+   most `propext`). Neither hand argument needed a repair; the Lean tests
+   agree with the tool's on every orbit of `(3, 2)` and on 130,000 random
+   tables of four classes; the kernel takes about 36 ms a machine for a
+   margin table and 33 ms for a typing written out. They are not yet among
+   the routes of `decidedBy_of_core`. The two are `Margin` (the cells beyond the input only ever hold one of
    finitely many words, so a halting run stays within a fixed distance of
    the input; 1,999,873) and `Typed` (margin words fall into finitely many
    types that fix how the margin answers the head; 282,476, among them 21 of
