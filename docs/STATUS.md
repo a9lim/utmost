@@ -344,9 +344,18 @@ Lean, one machine at a time (`decidability/certificates.md`):
      as an argument (it searches for the exit from a closed set of states,
      and the theorem is what says the search ends), so a `(4, 2)` decider
      built on the `(3, 2)` table lists that theorem's axioms,
-     `Classical.choice` among them. Either those proofs lose the axiom or
-     the audit is read as allowing a classical proof that only bounds a
-     search. (d) Running time: every decider is computable and only `typed`
+     `Classical.choice` among them. The search is
+     `Rank.runUntil` in `decideExit` (`lean/Utmost/Reduce.lean`), which
+     runs the cut-off machine until it leaves and takes the proof that it
+     does as an argument; there is no step bound to give it instead,
+     because a decider returns a boolean. Either the proofs of the smaller
+     class lose the axiom, or the audit for this cell is three lines in
+     place of one: `Decidability.M4N2.decide`, the `(3, 2)` decider and
+     the core decider each at `propext` and `Quot.sound`, the choice
+     entering only through the argument of type `DecidedBy d3`, a proof.
+     Claude's reading (2026-12-25) is that the second meets the rule as
+     written ("only in proofs, never in computable deciders") and that it
+     is a9's to say; nothing depends on it until the core is decided. (d) Running time: every decider is computable and only `typed`
      among the searching routes answers quickly; `carry`, `sweep` and
      `one-turn` run a system up to a bound that grows fast with the width
      of the tape (section 22 of the note).
