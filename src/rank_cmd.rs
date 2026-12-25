@@ -7,11 +7,12 @@
 //!
 //! For some machines no rank falls at every step outside the closed set: the
 //! machine has a loop that needs no input and still ends, after a number of
-//! rounds no weighted automaton counts. `--halting PATTERN` names a regular
-//! set of configurations that are known to halt for a reason of their own,
-//! and the rank then only has to fall at steps between configurations outside
-//! both sets. That the named configurations do halt is not checked here beyond
-//! running the small ones; the emitted Lean takes it as a hypothesis.
+//! rounds no weighted automaton counts. `--exempt PATTERN` names a regular
+//! set of configurations whose runs are known, for a reason of their own, to
+//! halt or enter the closed set, and the rank then only has to fall at steps
+//! between configurations outside both sets. That the named configurations do
+//! so is not checked here beyond running the small ones; the emitted Lean
+//! takes it as a hypothesis.
 
 use std::collections::BTreeMap;
 use std::fs::File;
@@ -32,9 +33,9 @@ use crate::{cell, emit, pattern, Machine};
 /// search over it.
 pub struct Ranked {
     pub cert: Mitm,
-    /// The set given as known to halt, over the side automata of `cert`,
+    /// The set exempted from the rank, over the side automata of `cert`,
     /// which are then the product of the closed set's and the given set's.
-    pub halting: Option<Mitm>,
+    pub exempt: Option<Mitm>,
     /// Which construction gave the certificate, as in [`decide::Split`].
     pub source: String,
     pub audit: Audit,
@@ -61,37 +62,38 @@ pub fn rank_machine(
     rank_machine_exempting(surveyor, table, split, effort, max_splits, None)
 }
 
-/// The rank search over `cert`, with the classes of `halting` exempted if it
+/// The rank search over `cert`, with the classes of `exempt` excused if it
 /// is given: the certificate as searched over, the exempted set over the same
 /// side automata, and what was found.
 fn search_exempting(
     table: &Table,
     cert: Mitm,
-    halting: Option<&Mitm>,
+    exempt: Option<&Mitm>,
     effort: &rank::Effort,
 ) -> (Mitm, Option<Mitm>, Found) {
     assert!(cert.check(table), "certificate fails its check");
-    let Some(h) = halting else {
+    let Some(e) = exempt else {
         let found = rank::search(&cert, table, effort);
         return (cert, None, found);
     };
-    let (cert, h) = pattern::over_product(&cert, h);
+    let (cert, e) = pattern::over_product(&cert, e);
     assert!(cert.check(table), "certificate fails its check over the product automata");
-    let found = rank::search(&cert.with_marks(&h), table, effort);
-    (cert, Some(h), found)
+    let found = rank::search(&cert.with_marks(&e), table, effort);
+    (cert, Some(e), found)
 }
 
 /// As [`rank_machine`], with the rank asked to fall only at steps between
-/// configurations outside both the closed set and `halting`, a set of
-/// configurations known to halt. The certificate returned is then over the
-/// product of its own side automata and those of `halting`.
+/// configurations outside both the closed set and `exempt`, a set of
+/// configurations known to halt or enter the closed set. The certificate
+/// returned is then over the product of its own side automata and those of
+/// `exempt`.
 pub fn rank_machine_exempting(
     surveyor: &mut Surveyor,
     table: &Table,
     split: decide::Effort,
     effort: &rank::Effort,
     max_splits: usize,
-    halting: Option<&Mitm>,
+    exempt: Option<&Mitm>,
 ) -> Option<Ranked> {
     let mut first: Option<Ranked> = None;
     let mut tried = 0;
@@ -103,11 +105,11 @@ pub fn rank_machine_exempting(
             continue;
         }
         tried += 1;
-        let (cert, halting, found) = search_exempting(table, cert, halting, effort);
+        let (cert, exempt, found) = search_exempting(table, cert, exempt, effort);
         let done = found.complete();
         if done || first.is_none() {
             let audit = decide::audit(table, &cert, split.max_span, split.max_steps);
-            let ranked = Ranked { cert, halting, source, audit, found, tried };
+            let ranked = Ranked { cert, exempt, source, audit, found, tried };
             if done {
                 return Some(ranked);
             }
@@ -120,11 +122,11 @@ pub fn rank_machine_exempting(
         let n = table.n as usize;
         let empty = Mitm::over(table.m as usize, n, Side::window(n, 0), Side::window(n, 0));
         let (cert, patches) = decide::patched(table, empty, split)?;
-        let (cert, halting, found) = search_exempting(table, cert, halting, effort);
+        let (cert, exempt, found) = search_exempting(table, cert, exempt, effort);
         let audit = decide::audit(table, &cert, split.max_span, split.max_steps);
         return Some(Ranked {
             cert,
-            halting,
+            exempt,
             source: format!("patched-{patches}"),
             audit,
             found,
@@ -208,7 +210,7 @@ const USAGE: &str = "usage: utmost rank <SPEC> | <M> <N> [--from FILE] [--out FI
                    [--experiments E] [--learn-states K] [--splits K]
                    [--shapes D:B,D:B,...] [--conflicts N] [--lean IDENT]
                    [--chunk-certs K] [--chunk-rows R] [--lean-root DIR] [--file-chunks J]
-                   [--halting PATTERN]...
+                   [--exempt PATTERN]...
 
 Find a closed regular set of configurations that never halt (as `utmost
 decide` does) and a rank that falls at every step outside it: a list of
@@ -220,13 +222,14 @@ within N conflicts per machine. If the search fails over the smallest closed
 set that settles every small start configuration, the next K - 1 are tried.
 
 For one machine, print the levels found; --lean emits the machine, the closed
-set, the rank and the theorem that they decide the machine. --halting (one
+set, the rank and the theorem that they decide the machine. --exempt (one
 machine only, may be repeated) gives a regular set of configurations known to
-halt, as a pattern Q:LEFT[HEAD]RIGHT with regular expressions for the two
-half-tapes in tape order and blanks beyond them, such as 'B:1*[0]01+'. The
-rank then has to fall only at steps between configurations outside the closed
-set and outside the patterns, and the emitted theorem takes as a hypothesis
-that the configurations of the patterns halt. For a class, do
+halt or to enter the closed set, as a pattern Q:LEFT[HEAD]RIGHT with regular
+expressions for the two half-tapes in tape order and blanks beyond them, such
+as 'B:1*[0]01+'. The rank then has to fall only at steps between
+configurations outside the closed set and outside the patterns, and the
+emitted theorem takes as a hypothesis that every configuration of the patterns
+halts or enters the closed set. For a class, do
 so for every machine with a halting transition (every K-th with --sample) and
 report the counts; --out lists the machines left without a rank. With --lean
 MODULE a class run emits the Lean of the class instead: the table of all
@@ -269,7 +272,7 @@ pub fn run(args: &[String]) -> Result<(), String> {
     let mut lean: Option<String> = None;
     let mut layout = cell::Layout { max_certs: 64, max_rows: 1024, file_chunks: 0 };
     let mut lean_root: Option<String> = None;
-    let mut halting: Vec<String> = Vec::new();
+    let mut exempt: Vec<String> = Vec::new();
     while i < args.len() {
         let flag = args[i].as_str();
         i += 1;
@@ -293,7 +296,7 @@ pub fn run(args: &[String]) -> Result<(), String> {
             "--chunk-rows" => layout.max_rows = val.parse().map_err(|_| bad())?,
             "--file-chunks" => layout.file_chunks = val.parse().map_err(|_| bad())?,
             "--lean-root" => lean_root = Some(val.clone()),
-            "--halting" => halting.push(val.clone()),
+            "--exempt" => exempt.push(val.clone()),
             "--from" => tables = Some(read_machine_list(val, m, n)?),
             _ => return Err(format!("unknown flag '{flag}'")),
         }
@@ -313,10 +316,10 @@ pub fn run(args: &[String]) -> Result<(), String> {
     }
     if !class {
         let table = tables.as_ref().and_then(|l| l.first().copied()).unwrap();
-        return one(&table, split, &effort, learn_states, max_splits, lean.as_deref(), &halting);
+        return one(&table, split, &effort, learn_states, max_splits, lean.as_deref(), &exempt);
     }
-    if !halting.is_empty() {
-        return Err("--halting goes with one machine".into());
+    if !exempt.is_empty() {
+        return Err("--exempt goes with one machine".into());
     }
     if lean.is_some() && (tables.is_some() || sample > 1) {
         return Err("--lean for a class needs every machine of it: drop --from and --sample".into());
@@ -597,30 +600,39 @@ fn write_modules(root: &str, module: &str, modules: &[cell::Module]) -> Result<(
     }
 }
 
-/// What running the small configurations of a set given as halting shows.
-struct HaltingAudit {
+/// What running the small configurations of an exempted set shows.
+struct ExemptAudit {
     configs: u64,
     halted: u64,
-    slowest: u32,
-    /// The first configuration not seen to halt.
+    slowest_halt: u32,
+    /// How many enter the closed set, and the longest run into it.
+    absorbed: u64,
+    longest_absorb: u32,
+    /// The first configuration seen to do neither.
     stray: Option<String>,
 }
 
-/// Run every start configuration up to `max_span` that lies in `halting`,
-/// for at most `max_steps` steps or until it enters the closed set `cert`.
-fn audit_halting(table: &Table, cert: &Mitm, halting: &Mitm, max_span: usize, max_steps: u32) -> HaltingAudit {
-    let mut out = HaltingAudit { configs: 0, halted: 0, slowest: 0, stray: None };
+/// Run every start configuration up to `max_span` that lies in `exempt`, for
+/// at most `max_steps` steps or until it halts or enters the closed set
+/// `cert`.
+fn audit_exempt(table: &Table, cert: &Mitm, exempt: &Mitm, max_span: usize, max_steps: u32) -> ExemptAudit {
+    let mut out =
+        ExemptAudit { configs: 0, halted: 0, slowest_halt: 0, absorbed: 0, longest_absorb: 0, stray: None };
     decide::for_each_start(table.m as usize, table.n as usize, max_span, |state, cells, head| {
-        if !halting.contains(state, cells, head) {
+        if !exempt.contains(state, cells, head) {
             return;
         }
         out.configs += 1;
         match decide::fate(table, cert, state, cells, head, max_steps) {
             decide::Fate::Halt(steps) => {
                 out.halted += 1;
-                out.slowest = out.slowest.max(steps);
+                out.slowest_halt = out.slowest_halt.max(steps);
             }
-            _ => {
+            decide::Fate::Absorbed(steps) => {
+                out.absorbed += 1;
+                out.longest_absorb = out.longest_absorb.max(steps);
+            }
+            decide::Fate::Unresolved => {
                 if out.stray.is_none() {
                     let digits = |c: &[u8]| c.iter().map(|x| x.to_string()).collect::<String>();
                     out.stray = Some(format!(
@@ -645,7 +657,7 @@ fn one(
     learn_states: usize,
     max_splits: usize,
     lean: Option<&str>,
-    halting: &[String],
+    exempt: &[String],
 ) -> Result<(), String> {
     let machine = table.to_machine();
     let spec = machine.format_standard();
@@ -653,7 +665,7 @@ fn one(
         return Err(format!("{spec} has no halting transition, so it never halts and needs no rank"));
     }
     let clock = Instant::now();
-    let given = pattern::parse_all(table.m as usize, table.n as usize, halting)?;
+    let given = pattern::parse_all(table.m as usize, table.n as usize, exempt)?;
     let mut surveyor = Surveyor::new(table.n, split.max_steps).with_max_states(learn_states);
     let r = rank_machine_exempting(&mut surveyor, table, split, effort, max_splits, given.as_ref()).ok_or_else(|| {
         format!(
@@ -677,20 +689,22 @@ fn one(
         "start configurations up to span {}: {} in the set, {} halt (slowest {}), {} enter the set (longest {})",
         split.max_span, r.audit.marked, r.audit.halted, r.audit.max_halt, r.audit.absorbed, r.audit.max_absorb
     ));
-    if let Some(h) = &r.halting {
-        let a = audit_halting(table, c, h, split.max_span, split.max_steps);
+    if let Some(e) = &r.exempt {
+        let a = audit_exempt(table, c, e, split.max_span, split.max_steps);
         report.push(format!(
-            "given as halting: {} ({} classes); of its {} start configurations up to span {}, {} halt (slowest {})",
-            halting.join(" "),
-            h.marked(),
+            "exempt: {} ({} classes); of its {} start configurations up to span {}, {} halt (slowest {}), {} enter the set (longest {})",
+            exempt.join(" "),
+            e.marked(),
             a.configs,
             split.max_span,
             a.halted,
-            a.slowest
+            a.slowest_halt,
+            a.absorbed,
+            a.longest_absorb
         ));
         if let Some(stray) = a.stray {
             return Err(format!(
-                "{spec}: {stray} is in the set given as halting and does not halt within {} steps",
+                "{spec}: {stray} is exempted and neither halts nor enters the closed set within {} steps",
                 split.max_steps
             ));
         }
@@ -740,15 +754,15 @@ fn one(
             println!();
             println!("theorem {name}Closed_check : {name}Closed.check {name} = true := by decide +kernel");
             println!();
-            if let Some(h) = &r.halting {
-                println!("/-- The configurations given as halting: `{}`. -/", halting.join("`, `"));
-                println!("def {name}Halting : Nat → Nat → Nat → Nat → Bool :=\n  {}", h.lean_marks());
+            if let Some(e) = &r.exempt {
+                println!("/-- The configurations exempted from the rank: `{}`. -/", exempt.join("`, `"));
+                println!("def {name}Exempt : Nat → Nat → Nat → Nat → Bool :=\n  {}", e.lean_marks());
                 println!();
             }
             print!("{}", rank::emit_lean(c, &f.levels, name));
             println!();
-            if r.halting.is_some() {
-                print!("{}", rank::emit_lean_theorem_halting(name));
+            if r.exempt.is_some() {
+                print!("{}", rank::emit_lean_theorem_exempt(name));
             } else {
                 print!("{}", rank::emit_lean_theorem(name));
             }

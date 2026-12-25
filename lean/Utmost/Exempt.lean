@@ -1,7 +1,7 @@
 import Utmost.Rank
 
 /-!
-# Three-part certificates: a closed set, a set that halts, and a rank outside both
+# Three-part certificates: a closed set, an exempt set, and a rank outside both
 
 `machineDecidedBy_of_rank` decides a machine from a closed regular set `N` of
 configurations that never halt and a rank that falls at every step outside
@@ -13,27 +13,31 @@ into the blank half-tape and uses up nothing. A tuple of weighted-automaton
 values cannot fall along chains of that shape
 (`decidability/targets/4x2-open.md`, section 6).
 
-The certificate here has a third part: a set `H` of configurations that halt,
-proved by an argument of its own. The rank then has to fall only at steps
-between configurations outside both `N` and `H`. The decider does not change.
-It simulates until the machine halts or enters `N`, and that ends because
-outside `N` and `H` the rank falls, and from `H` the machine halts.
+The certificate here has a third part: a set `E` of configurations whose runs
+halt or enter `N`, proved by an argument of its own. The rank then has to fall
+only at steps between configurations outside both `N` and `E`. The decider
+does not change. It simulates until the machine halts or enters `N`, and that
+ends because outside `N` and `E` the rank falls, and from `E` the run gets
+there by the separate argument.
 
 - `Rank.reaches_of_exempt` is the general statement. A rank over any
   well-formed `Mitm` whose marked classes are *exempt*, with a proof that
   every exempt configuration reaches a stopping condition, shows that every
   configuration reaches it. Nothing is asked of the exempt set but that.
-- `Rank.reaches_of_check_halting` is the three-part certificate: the exempt
-  classes are those of a closed set `A` together with a second marked set `H`
-  over the same side automata (`A.exempt H`), and every configuration of `H`
-  halts.
+- `Rank.reaches_of_check_exempt` is the three-part certificate: the exempt
+  classes are those of a closed set `A` together with a second marked set `E`
+  over the same side automata (`A.exempt E`), and every configuration of `E`
+  halts or enters `A`. `Rank.reaches_of_check_halting` is the case where
+  every configuration of `E` halts.
 - `Rank.decideOfReaches` is the decider, simulation until the machine halts
   or enters the closed set, for any proof that this always happens, and
   `machineDecidedBy_of_reaches` its correctness.
-- `machineDecidedBy_of_rank_halting` puts them together.
+- `machineDecidedBy_of_rank_exempt` and `machineDecidedBy_of_rank_halting`
+  put them together.
 
-`H` is a second marking of the classes of `A` so that the rank check stays a
-boolean. That its configurations halt is a hypothesis each machine supplies.
+`E` is a second marking of the classes of `A` so that the rank check stays a
+boolean. What becomes of its configurations is a hypothesis each machine
+supplies.
 -/
 
 namespace Utmost
@@ -46,13 +50,14 @@ def mark (A : Mitm) (H : Nat → Nat → Nat → Nat → Bool) : Mitm :=
   { A with nonhalt := H }
 
 /-- `A` with the classes marked by `H` marked as well: the classes a rank is
-    excused from when `A` is a closed set and `H` a set that halts. -/
+    excused from when `A` is a closed set and `H` a set whose configurations
+    are known to halt or enter it. -/
 def exempt (A : Mitm) (H : Nat → Nat → Nat → Nat → Bool) : Mitm :=
   { A with nonhalt := fun a q s b => A.nonhalt a q s b || H a q s b }
 
 /-- A marked set read from one natural number, bit
     `((a·m + q)·n + s)·kR + b`, as `Mitm.ofTables` reads its own. This is the
-    shape `utmost rank --halting` emits. -/
+    shape `utmost rank --exempt` emits. -/
 def marksOfBits (m n kR bits : Nat) : Nat → Nat → Nat → Nat → Bool :=
   fun a q s b => bits.testBit (((a * m + q) * n + s) * kR + b)
 
@@ -144,16 +149,18 @@ theorem reaches_settled_of_halts (A : Mitm) (M : TM m n) (c : Config m n) (h : H
     rw [hc] at hk
     exact absurd hk Bool.false_ne_true
 
-/-- The three-part certificate. `A` is a checked closed set, `H` marks more
-    classes over the same side automata, every configuration in a class of `H`
-    halts, and the rank falls at every step between classes outside both. Then
-    every configuration halts or enters the closed set in finitely many steps. -/
-theorem reaches_of_check_halting {A : Mitm} {H : Nat → Nat → Nat → Nat → Bool}
+/-- The three-part certificate. `A` is a checked closed set, `E` marks more
+    classes over the same side automata, the run from every configuration in a
+    class of `E` halts or enters the closed set, and the rank falls at every
+    step between classes outside both. Then every configuration halts or
+    enters the closed set in finitely many steps. -/
+theorem reaches_of_check_exempt {A : Mitm} {E : Nat → Nat → Nat → Nat → Bool}
     {levels : List Level} {M : TM m n}
-    (hA : A.check M = true) (hR : check (A.exempt H) levels M = true)
-    (hH : ∀ (q : Fin m) (t : Tape n), (A.mark H).inN q t = true → HaltsFrom M q t)
+    (hA : A.check M = true) (hR : check (A.exempt E) levels M = true)
+    (hE : ∀ (q : Fin m) (t : Tape n), (A.mark E).inN q t = true →
+      Reaches M (settled A) (.running q t))
     (c : Config m n) : Reaches M (settled A) c := by
-  have hwf : (A.exempt H).wellFormed n = true := by
+  have hwf : (A.exempt E).wellFormed n = true := by
     simp only [Mitm.check, Bool.and_eq_true] at hA
     exact hA.1.1
   refine reaches_of_exempt hwf hR (settled A) (fun _ => rfl) ?_ c
@@ -163,7 +170,16 @@ theorem reaches_of_check_halting {A : Mitm} {H : Nat → Nat → Nat → Nat →
   | true => exact ⟨0, hN⟩
   | false =>
     rw [hN, Bool.false_or] at hin
-    exact reaches_settled_of_halts A M _ (hH q t hin)
+    exact hE q t hin
+
+/-- The three-part certificate when every configuration of the third part
+    halts. -/
+theorem reaches_of_check_halting {A : Mitm} {H : Nat → Nat → Nat → Nat → Bool}
+    {levels : List Level} {M : TM m n}
+    (hA : A.check M = true) (hR : check (A.exempt H) levels M = true)
+    (hH : ∀ (q : Fin m) (t : Tape n), (A.mark H).inN q t = true → HaltsFrom M q t)
+    (c : Config m n) : Reaches M (settled A) c :=
+  reaches_of_check_exempt hA hR (fun q t h => reaches_settled_of_halts A M _ (hH q t h)) c
 
 /-- Decide halting of `M` from `(q, t)` by simulating until the machine halts
     or enters a marked class of `A`, and reporting which. The proof that this
@@ -207,11 +223,21 @@ theorem machineDecidedBy_of_reaches {m n : Nat} [NeZero n] {A : Mitm} {M : TM m 
       have hrun : Halts M (.running q' t') := hc ▸ halts_of_halts_run M k _ hh
       exact absurd hrun (A.not_halts_of_check M hA q' t' hstop)
 
-/-- How the three parts assemble: a checked closed set `A`, a set `H` of
-    configurations each of which halts, and a rank that passes its check with
-    the classes of both exempted, decide the machine. The decider is the one
-    of `machineDecidedBy_of_rank`: simulation until the machine halts or
-    enters the closed set. -/
+/-- How the three parts assemble: a checked closed set `A`, a set `E` of
+    configurations each of which halts or enters `A`, and a rank that passes
+    its check with the classes of both exempted, decide the machine. The
+    decider is the one of `machineDecidedBy_of_rank`: simulation until the
+    machine halts or enters the closed set. -/
+theorem machineDecidedBy_of_rank_exempt {m n : Nat} [NeZero n] {A : Mitm}
+    {E : Nat → Nat → Nat → Nat → Bool} {levels : List Level} {M : TM m n}
+    (hA : A.check M = true) (hR : Rank.check (A.exempt E) levels M = true)
+    (hE : ∀ (q : Fin m) (t : Tape n), (A.mark E).inN q t = true →
+      Rank.Reaches M (Rank.settled A) (.running q t)) :
+    MachineDecidedBy M
+      (Rank.decideOfReaches A M (Rank.reaches_of_check_exempt hA hR hE)) :=
+  machineDecidedBy_of_reaches hA _
+
+/-- The same when every configuration of the third part halts. -/
 theorem machineDecidedBy_of_rank_halting {m n : Nat} [NeZero n] {A : Mitm}
     {H : Nat → Nat → Nat → Nat → Bool} {levels : List Level} {M : TM m n}
     (hA : A.check M = true) (hR : Rank.check (A.exempt H) levels M = true)

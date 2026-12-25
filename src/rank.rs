@@ -850,21 +850,24 @@ pub fn emit_lean_theorem(name: &str) -> String {
     )
 }
 
-/// As [`emit_lean_theorem`] when a set `<name>Halting` of configurations is
+/// As [`emit_lean_theorem`] when a set `<name>Exempt` of configurations is
 /// exempted from the rank: the rank passes its check over the certificate
 /// with those classes marked as well, and the machine is decided given that
-/// every configuration of the set halts, which is left to be proved by hand.
-pub fn emit_lean_theorem_halting(name: &str) -> String {
+/// every configuration of the set halts or enters the closed set, which is
+/// left to be proved by hand.
+pub fn emit_lean_theorem_exempt(name: &str) -> String {
     format!(
         "theorem {name}Rank_check :\n    \
-         Utmost.Rank.check ({name}Closed.exempt {name}Halting) {name}Rank {name} = true := by decide +kernel\n\n\
+         Utmost.Rank.check ({name}Closed.exempt {name}Exempt) {name}Rank {name} = true := by decide +kernel\n\n\
          /-- Halting of `{name}` from every state and finite tape is decided, by running it until it\n    \
-         halts or enters the closed set, given that every configuration of `{name}Halting` halts. -/\n\
-         theorem {name}_decided_of_halting\n    \
-         (hH : ∀ q t, ({name}Closed.mark {name}Halting).inN q t = true → Utmost.HaltsFrom {name} q t) :\n    \
+         halts or enters the closed set, given that every configuration of `{name}Exempt` does one\n    \
+         of the two. -/\n\
+         theorem {name}_decided_of_exempt\n    \
+         (hE : ∀ q t, ({name}Closed.mark {name}Exempt).inN q t = true →\n      \
+         Utmost.Rank.Reaches {name} (Utmost.Rank.settled {name}Closed) (.running q t)) :\n    \
          Utmost.MachineDecidedBy {name}\n      \
          (Utmost.Rank.decideOfReaches {name}Closed {name}\n        \
-         (Utmost.Rank.reaches_of_check_halting {name}Closed_check {name}Rank_check hH)) :=\n  \
-         Utmost.machineDecidedBy_of_rank_halting {name}Closed_check {name}Rank_check hH\n"
+         (Utmost.Rank.reaches_of_check_exempt {name}Closed_check {name}Rank_check hE)) :=\n  \
+         Utmost.machineDecidedBy_of_rank_exempt {name}Closed_check {name}Rank_check hE\n"
     )
 }

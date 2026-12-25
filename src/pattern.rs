@@ -18,8 +18,8 @@
 //!
 //! [`parse`] turns a pattern into a [`Mitm`] whose marked classes are exactly
 //! the configurations it describes, over the smallest side automata that
-//! carry it. This is how a set of configurations proved to halt by hand is
-//! handed to the rank search ([`crate::rank_cmd`], `--halting`).
+//! carry it. This is how a set of configurations whose fate is proved by
+//! hand is handed to the rank search ([`crate::rank_cmd`], `--exempt`).
 
 use std::collections::{BTreeSet, HashMap};
 
