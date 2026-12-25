@@ -14,15 +14,20 @@ Last updated: 2026-12-24.
   (Pavlotskaya 1973; Kudlek 1996), `(3, 2)` (Pavlotskaya 1978).
 - **Literature claimed (unpublished proof):** `(2, 3)` with a halting transition
   (Pavlotskaya 1973).
-- **Lean-verified in this repo:** none yet (scaffolding complete; `Utmost`
-  foundation ready).
+- **Lean-verified in this repo:** no cell yet. Single machines are: the six
+  slow `(2, 3)` machines, each decided on every state and finite tape
+  (`lean/Decidability/M2N3Slow.lean`).
 
 ### Standard universal antichain (upper staircase — finite input on blank tape)
 
 - **Literature proven:** `(15, 2)`, `(9, 3)`, `(6, 4)`, `(5, 5)` (Neary & Woods
   2009, bi-tag), `(4, 6)` (Rogozhin 1996, 2-tag, 22 instructions), `(3, 9)`
   (Kudlek & Rogozhin 2002, 2-tag), `(2, 18)` (Rogozhin 1996, 2-tag).
-- **Lean-verified in this repo:** none yet.
+- **Lean-verified in this repo:** no machine yet. The reduction every such
+  proof needs is: binary Turing machine halting reduces to 2-tag system
+  halting (`lean/Utmost/CockeMinsky.lean`), and a machine that simulates 2-tag
+  systems in normal form is a standard universal machine
+  (`lean/Utmost/TagUniversality.lean`).
 
 ### Known Collatz-hard strata inside the gap
 
@@ -50,29 +55,50 @@ class.
 | `(2, 2)` | 625 | 10 | 0 |
 | `(3, 2)` | 153,929 | 10 | 0 |
 | `(2, 3)` | 230,599 | 8 | 0 |
-| `(4, 2)` | 55,958,553 | 8 | 44 (`decidability/data/4x2_open_span8.tsv`) |
+| `(4, 2)` | 55,958,553 | 8 | 44, all since settled by searched side automata (`decidability/data/4x2_open_span8_search.tsv`) |
+| `(4, 2)` | 55,958,553 | 10 | 153 (`decidability/data/4x2_open_span10.tsv`) |
 
-Lean, non-halting half: `Utmost.Mitm.not_halts_of_check` proves that a closed
-regular set certificate passing a boolean check contains no halting
-configuration; four emitted certificates are kernel-checked in
-`lean/Decidability/Samples.lean`. The halting half (a ranking outside the
-closed set) has no checker yet; see `decidability/certificates.md`.
+The surveys are not being widened: they size a class and point at its hard
+machines, and prove nothing about it.
 
-1. **Warm-up / kernel validation:** formalize `(2, 2)` and `(3, 2)` in
-   `lean/Decidability/` to exercise the computable-decider interface and Rust
-   enumeration/certificate pipeline.
-2. **Close the asterisk:** prove and formalize `(2, 3)` (Pavlotskaya's 1973
-   unpublished claim) — see `decidability/targets/2x3.md`.
-3. **First new decidable cell:** attack `(4, 2)` — the lone open cell in the
-   entire gap with no known Collatz-like machine — see
-   `decidability/targets/4x2.md`.
+Lean, one machine at a time (`decidability/certificates.md`):
+
+- `Utmost.Mitm.not_halts_of_check`: a closed regular set certificate that
+  passes a boolean check contains no halting configuration.
+- `Utmost.machineDecidedBy_of_rank`: such a set, with a lexicographic rank
+  that passes a second boolean check, decides the machine. The decider
+  simulates until the machine halts or enters the set. The set need not be
+  all the non-halting configurations, which matters because for four of the
+  six slow `(2, 3)` machines the halting set is not regular.
+- `lean/Decidability/M2N3Slow.lean`: the six slow `(2, 3)` machines, decided.
+- `Utmost.decidedBy_of_representatives`: a class is decided once its symmetry
+  orbit representatives are.
+
+What no cell has yet is every machine of its class.
+
+1. **First cell, `(2, 2)`:** every one of its 625 orbit representatives gets a
+   closed set and a rank from `utmost rank 2 2`; what is missing is the Lean
+   assembly of a table of certificates into `DecidedBy` for the class. That
+   assembly is the template for the larger cells.
+2. **Close the asterisk, `(2, 3)`:** a case split by machine structure with
+   one general argument per family, and per-machine certificates only for
+   what is left; about 230,000 separate certificates would be the wrong scale
+   — see `decidability/targets/2x3.md`.
+3. **First new decidable cell, `(4, 2)`:** the lone open cell in the gap with
+   no known Collatz-like machine. Next is a hand analysis of the 49 machines
+   still unexplained at span 10 — see `decidability/targets/4x2.md`.
 
 ### Standard universality (`universality/`)
 
-1. **Shared Lean universality bridge:** formalize one small reference universal
-   model (e.g. binary tag / cyclic tag / 2-counter machine) with a verified
-   reduction from arbitrary binary `TM m' 2`, so any candidate UTM proof only
-   needs to simulate that intermediate model.
+1. **Shared Lean universality bridge (done for 2-tag systems):**
+   `CockeMinsky.halts_tagSystem_iff` reduces halting of any binary `TM m' 2`
+   to halting of a 2-tag system in normal form, and
+   `TwoTagUTMWitness.toStandardOfNormal` turns a machine that simulates such
+   systems into a `StandardUTMWitness`. The Neary–Woods machines simulate
+   bi-tag systems and would need a second bridge.
+1a. **First kernel-checked universal machine:** prove that one known machine
+   that simulates 2-tag systems directly (Rogozhin's or Kudlek–Rogozhin's, or
+   Minsky's `(7, 4)`) does so, against that bridge.
 2. **Highest-slack target — `(2, n)` column:** Rogozhin's `(2, 18)` (1996,
    2-tag) sits at state-symbol product 36 vs. 24 at `(4, 6)` and `(6, 4)`.
    Target `(2, 17)` and below.

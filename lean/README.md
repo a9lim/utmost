@@ -28,6 +28,13 @@ UTM encoders (`StandardUTMWitness` / `UniformUTMWitness`) must be computable
   a marked set of classes, the boolean `Mitm.check`, and its soundness
   `Mitm.not_halts_of_check`. `Mitm.ofTables` is the literal form
   `utmost closed … --lean` emits.
+- `Utmost/Rank.lean` — The other half of a per-machine decision: a list of
+  `Level`s (weighted automata over a certificate's side automata, with natural
+  number matrices) compared lexicographically, the boolean `Rank.check`, and
+  `machineDecidedBy_of_rank`: a checked closed set and a checked rank decide
+  the machine, by `Rank.decide`, which simulates until the machine halts or
+  enters the set. `Level.ofPacked` is the literal form `utmost rank … --lean`
+  emits.
 - `Utmost/Universality.lean` — `Type`-level computable universality witnesses
   (`UniformUTMWitness`, `StandardUTMWitness`) reducing arbitrary finite-tape
   binary Turing machine halting to `U`.
@@ -57,6 +64,9 @@ UTM encoders (`StandardUTMWitness` / `UniformUTMWitness`) must be computable
 - `Decidability.lean` — Root import for proved decidable cells (`Decidability/M2N3.lean`, `M4N2.lean`, …).
 - `Decidability/Samples.lean` — Four emitted non-halting certificates checked
   by `decide +kernel`. They exercise the format; no cell rests on them.
+- `Decidability/M2N3Slow.lean` — The six `(2, 3)` machines whose halting time
+  is exponential in the input, each with `slowN_decided : MachineDecidedBy …`
+  from a closed set and a rank. Not the cell: that needs every machine.
 - `Universality.lean` — Root import for proved standard UTM cells (`Universality/M2N17.lean`, `M14N2.lean`, …).
 
 ## Building

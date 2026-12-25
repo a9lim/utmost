@@ -147,6 +147,34 @@ certificates per machine, and none is unresolved. Per-machine sizes are in
 `cargo run --release --example search_open`. The rung is not in
 `utmost survey` yet, so the table above still shows 44.
 
+**Span 10 was run once for `(4, 2)`, and will not be widened.** With all three
+rungs at a 4,000-step cap, `jobe` classified 1,260,634,281,984 start
+configurations of span at most 10: 792,997,712,870 halt, 215,874,560,000
+cannot reach a halting state, 61,081,380,357 cycle, 190,060,309,035 are
+translated cycles, 620,076,689 end in a closed set, and 243,033 are
+unresolved, on 153 machines
+([`data/4x2_open_span10.tsv`](data/4x2_open_span10.tsv)). The side-automaton
+search was then tried on one unresolved start of each and stopped after 150
+machines: 101 certified, 49 not
+([`data/4x2_open_span10_search_partial.tsv`](data/4x2_open_span10_search_partial.tsv)).
+"Not" means that no side automaton of up to 10 states and no least closed set
+up to window 12 contains that start. Any of the 49 may be a slow halter, as
+the nine-fold machine was at span 8; which are is not known. A wider span or a
+longer search adds rows of this kind without saying why a machine does what
+it does, so these machines are being studied by hand instead
+([`targets/4x2.md`](targets/4x2.md)).
+
+**`(2, 3)`: one closed set per machine that catches every small run.** A
+decider needs more than a verdict per run: one closed set for the machine,
+with every configuration outside it halting or entering it
+([`certificates.md`](certificates.md)). `utmost decide 2 3` looks for the
+smallest such set that works on all start configurations up to span 6. At a
+4,000-step cap one candidate works for 230,541 of the 230,599 machines: for
+44,728 the empty set (everything halts), and for 80,840 some run starts
+outside the set and enters it later. Of the other 58, 32 are settled at a
+200,000-step cap with more candidates, and the last 26 by joining several
+closed sets. The largest side automaton in the first pass has 256 states.
+
 ## What this does not show
 
 - A machine with no open run up to span 8 or 10 can still misbehave on longer
@@ -163,10 +191,16 @@ certificates per machine, and none is unresolved. Per-machine sizes are in
 
 ## Where it points
 
-The non-halting side of `(2, 3)` looks regular: at span 8 every run that does
-not halt ends in a cycle, a translated cycle or a closed regular set this
-search finds. What the
-survey does not give is the other half of a decision procedure, a reason the
-remaining configurations all halt. The six exponential machines rule out any
-ranking that is linear in the tape. [`certificates.md`](certificates.md) takes
-this up.
+At span 8 every run of a `(2, 3)` machine that does not halt ends in a cycle,
+a translated cycle or a closed regular set this search finds. That does not
+make the halting sets regular: for four of the six exponential machines they
+are not ([`halters/README.md`](halters/README.md)). What a decider needs is a
+closed set that every non-halting run falls into and a rank that falls outside
+it, and the six machines rule out any rank that is linear in the tape.
+[`certificates.md`](certificates.md) describes the rank that works and the
+kernel-checked proofs for the six.
+
+The surveys have done what surveys can do. They sized the classes and showed
+which machines are hard; they do not say why, and they prove nothing about a
+class. The work from here is argument: structural theorems for families of
+machines, and hand analysis of the hard ones.

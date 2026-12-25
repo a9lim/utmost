@@ -46,10 +46,15 @@ return `false` on them and focus exclusively on machines with at least one
   `(4, 2)` and an arbitrary-input survey of each at small spans: nothing is
   left open in the first three, and 44 machines in `(4, 2)`.
 - [`certificates.md`](certificates.md) — what a Lean proof for one machine is
-  made of: the closed regular set half, which is built and kernel-checked, and
-  the halting half, which is open.
-- [`data/4x2_open_span8.tsv`](data/4x2_open_span8.tsv) — the 44 `(4, 2)`
-  machines with a start configuration of span at most 8 still unresolved.
+  made of: a closed regular set and a lexicographic rank outside it, both
+  built and kernel-checked, and the six slow `(2, 3)` machines decided that
+  way.
+- [`halters/`](halters/README.md) — a hand analysis of those six machines:
+  how each computes, which configurations halt, and why four of the halting
+  sets are not regular.
+- [`data/`](data/) — the `(4, 2)` machines with unresolved runs at span 8 (44,
+  all since settled) and at span 10 (153), with the results of the
+  side-automaton search on them.
 
 ## Active targets
 

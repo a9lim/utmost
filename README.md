@@ -46,7 +46,7 @@ and `n ≥ 18, m ≥ 2` (Rogozhin 1996) are **standard universal**.
 - [`decidability/`](decidability/README.md) — Bottom-up work expanding the decidable staircase (`(2,3)`, `(4,2)`, …).
 - [`universality/`](universality/README.md) — Top-down work shrinking the standard UTM staircase (`(2,18)`, `(15,2)`, `(3,9)`, `(4,6)`, `(5,5)`, `(6,4)`, `(9,3)`).
 - [`lean/`](lean/README.md) — Standalone Lean 4 kernel formalization (`Utmost`, `Decidability`, `Universality`).
-- [`src/`](src/) — Fast, zero-dependency Rust simulator, bbchallenge-format parser, differential-tested reference spec, symmetry-reduced class enumerator, arbitrary-input survey, closed-regular-set certificate search, and Lean literal emitter (`utmost`).
+- [`src/`](src/) — Fast, zero-dependency Rust simulator, bbchallenge-format parser, differential-tested reference spec, symmetry-reduced class enumerator, arbitrary-input survey, closed-regular-set and rank certificate search, and Lean literal emitter (`utmost`).
 
 ## Quick start
 
@@ -65,6 +65,9 @@ cargo run --release -- survey 2 3 --max-span 6 --max-steps 4000
 
 # Find a closed regular set showing a machine never halts, as a Lean certificate
 cargo run --release -- closed 1LB---_1RC0LB_1RB1RA --depth 0 --start "A:[0]" --lean parityBouncer
+
+# Decide one machine on every finite tape: a closed set plus a rank outside it, as a Lean theorem
+cargo run --release -- rank 1LA0RA1LB_2RA0RB--- --lean slow1
 
 # Kernel-check the Lean 4 foundation and all proved frontier modules
 cd lean && lake build

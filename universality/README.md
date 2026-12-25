@@ -17,11 +17,18 @@ provides:
    `q0 : Fin m`, such that:
    `Halts U (.running q0 (encode M t)) ↔ Halts M (.running q_init t)`.
 
-In practice, it is far cleaner to build **one reusable verified bridge** in
-`lean/Utmost/` (for example, `BinaryTM → TwoTag`, `BinaryTM → BiTag`,
-`BinaryTM → CyclicTag`, or `BinaryTM → TwoCounter`), and then prove that each
-new candidate `U` simulates that intermediate model via a computable finite
-encoding.
+The reusable bridge exists for 2-tag systems. `lean/Utmost/CockeMinsky.lean`
+translates a binary machine, a start state and a finite tape into a 2-tag
+system over `2 + 44 m` symbols and a start word, and proves
+`halts_tagSystem_iff`: the system halts on the word exactly when the machine
+halts. The translation lands in a normal form (`TwoTag.Normal`: the last
+symbol is the only halting symbol, no production is empty, no word on the run
+is shorter than two). `TwoTagUTMWitness.toStandardOfNormal` in
+`lean/Utmost/TagUniversality.lean` then turns "`U` simulates 2-tag systems in
+normal form, through a computable finite encoding" into
+`StandardUTMWitness U`. So a universality proof for a machine in Rogozhin's
+family only has to simulate tag systems. The Neary–Woods machines simulate
+bi-tag systems; they need a second bridge of the same kind, not yet written.
 
 ## Highest-leverage targets
 
