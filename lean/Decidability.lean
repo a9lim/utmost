@@ -8,6 +8,7 @@ import Decidability.NeverLeft
 import Decidability.M2N2
 import Decidability.Reducible
 import Decidability.M4N2Free
+import Decidability.M4N2FreeMore
 
 -- Import completed, zero-sorry decidability proofs here, e.g.:
 -- import Decidability.M2N3

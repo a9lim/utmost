@@ -50,6 +50,13 @@ Read downward, each case holds what the cases above it did not take. So:
 None of this moves the cell. A1 is the only part in the kernel; the families
 of section 3 are hand proofs, and the core is open.
 
+A machine of the core can be settled in one of three ways, and this note is
+about the first: a structural family theorem (sections 1 and 3); a searched
+certificate, a closed set with a rank ([`../certificates.md`](../certificates.md));
+or, for a machine with a free loop, a certificate with an exempt set and a
+short induction (`lean/Utmost/Exempt.lean`). Section 6 is about which
+machines need the third.
+
 ## 1. Cutting along a closed set of states **[L]**
 
 A set `S` of states is *closed* if no transition leaves it. Let `T` be the
@@ -82,24 +89,29 @@ graph. The decider runs the `T` side with `Rank.runUntil` up to its halting
 configuration and hands the exit to the `S` side (`decideExit_spec`,
 `Decider.split`).
 
-**The form asked for.** A family is a decidable predicate on the table
-together with a decider and its proof:
+**The form asked for.** A `Family` (`Utmost/Family.lean`) is a boolean test
+on the table with a decider correct wherever the test passes, so a row of a
+class table can pass by it. The reduction is an operation on families
+**[L]**:
 
 ```lean
-def Family (m n : Nat) [NeZero n] := (M : TM m n) → Option (Decider M)
+def Family.reduce (F : Family m n) : Family (m + 1) n
+theorem Family.reduce_complete (F : Family m n) (hF : ∀ N, F.test N = true)
+    (M : TM (m + 1) n) (h : F.reduce.test M = false) : Irreducible M
 ```
 
-with `Family.mem` (the predicate), `Family.decide`, `Family.ofPred` (from a
-boolean predicate and a decider correct on it), `Family.ofClass` (a whole
-decided class), `Family.noHalt`, `Family.orElse`, and `Family.reduce`, which
-takes a family of `(m, n)` to the `(m + 1, n)` machines some closed set cuts
-into two of its members. `Family.reduce_complete`: if the smaller family is a
-whole class, what `reduce` does not take is irreducible. A row check in the
-sense of `Utmost/Cell.lean` can use `F.mem M` as one more way to pass.
+`F.reduce` passes the `(m + 1)`-state machines that some closed set cuts into
+two machines passing `F`, and decides them. Inside, the work is done on a
+`Choice m n := (M : TM m n) → Option (Decider M)`, the same information in
+the form in which a decider for a machine can be assembled from deciders for
+its parts (`Choice.ofFamily`, `Choice.toFamily`, `Choice.ofPred`,
+`Choice.ofClass`, `Choice.noHalt`, `Choice.orElse`, `Choice.reduce`).
+`Decidability/NeverLeft.lean` is the two-state instance of the same cut,
+proved separately.
 
 **Applied to two symbols** (`lean/Decidability/Reducible.lean`):
 
-- `Reducible.two` is `(2, 2)`, from `M2N2.decidedBy`. `Reducible.three` and
+- `Reducible.two` is `(2, 2)` as a `Choice`, from `M2N2.decidedBy`. `Reducible.three` and
   `Reducible.four` are two rounds of `reduce`, each with the machines without
   a halting transition added. Their deciders are correct by construction
   **[L]**. That `Reducible.four` takes every machine of A1 is argued by hand
@@ -139,8 +151,8 @@ family first.
 ## 3. Families of strongly connected machines
 
 All are stated for the machine with its exits turned into halts, so they
-apply to a component as well as to a whole machine. The first four work for
-any number of states and symbols. "Beyond the input" means past every cell
+apply to a component as well as to a whole machine. 3.1 to 3.5 work for any
+number of states and symbols. "Beyond the input" means past every cell
 that was non-blank or under the head at the start. Each proof ends in a bound
 on how long to simulate; none is in Lean.
 
@@ -160,7 +172,10 @@ so either a record repeats one, and the run is periodic and never halts, or
 records stop, and the head stays in `m` cells, where it halts or repeats a
 configuration. This covers every machine with no instruction in one
 direction, and every machine with one such instruction that is not a
-self-loop.
+self-loop. The case where the head stays within one cell of the furthest cell
+reached (never two left moves in a row) is case C1 of
+[`2x3-structure.md`](2x3-structure.md) and is in the kernel
+(`Utmost/Frontier.lean`); the general bound `m − 1` is not.
 
 ### 3.2 `Fenced`, with `BlankKept` **[H]**
 
@@ -183,7 +198,8 @@ ever be in. So a visit beyond the input halts, never returns, or returns in a
 state `ret(q)` with the tape unchanged, and which of these is read off the
 table. With both sides fenced, the tape outside the input stays blank and the
 run is a walk on finitely many configurations (state, position, contents of
-the input's cells).
+the input's cells). Case C5 of `2x3-structure.md` is the case where no visit
+returns.
 
 ### 3.3 `OneInk` **[H]**
 
@@ -333,36 +349,129 @@ route.
   blank just right of a block `1^n`, blank elsewhere: for `n` even it comes
   back to the same shape with `1^(3n/2 + 2)`, for `n` odd it halts. With
   `y = n + 4`, `y ↦ 3y/2` while `y` is even, so every such start halts, after
-  `v_2(n + 4)` rounds. Checked for `n ≤ 64` with no mismatch, and from
-  `n = 28` (`y = 32`): five rounds, halt at step 200,185 **[N]**. Not derived
-  from the table by hand.
+  `v_2(n + 4)` rounds. Derived in section 6 **[H]**; checked for `n ≤ 64` with
+  no mismatch, and from `n = 28` (`y = 32`): five rounds, halt at step 200,185
+  **[N]**.
 - `0LB---_0RC0LC_1LA0RD_0RB1RD` from `C:1011111[1]`: no halt in 2·10⁶ steps,
   span 2,684; the tape is `101 0^(4k) …(1000)^j [·](0011)^i`, with `k` growing
   by one a cycle. It looks like a bouncer with a quadratic clock **[N]**, one
   trace.
 
-**Which machines need a valuation argument.** Four are known:
+**Which machines need a valuation argument.** Four are known; section 6 is
+about whether there are more.
 
-| Machine | Loop | Halts after |
-|---|---|---|
-| `---0LB_1RB1RC_1LA0RD_1LA1RD` (#2) | `y ↦ 3y/2`, `y = n + 3` even | `v_2(n + 3)` rounds |
-| `---0LB_1RB1RC_0LD0RD_1LA1RD` (#4) | the same | the same |
-| `---1LB_0RC0RB_1LD1RC_1LD1LA` (#27) | `u ↦ 5u/3`, `3 ∣ u` | `v_3(u)` rounds, then a paid step or a halt |
-| `---0LB_1RB0RC_1LD1RC_1RC0LA` | `y ↦ 3y/2`, `y = n + 4` even | `v_2(n + 4)` rounds |
+## 6. Free loops: the list the third route has to cover
 
-The first three are proved by hand in `4x2-open.md`, with the proof that no
-rank of the present kind exists for them; that argument uses only that the
-loop needs no fuel, so it should apply to the fourth as well **[C]**. For the
-other multipliers of the 49 the loop spends an input cell each round, and a
-rank that counts the fuel exists. I know of no other free loop, and have no
-argument that these four are all.
+A *free loop* here is a round trip that restarts from the tape alone: a family
+of configurations `C(n)`, blank beyond the block on the side it grows into,
+with `C(n)` leading to `C(n')`, `n' > n`, for every `n` of some residue
+class, and no cell of the input used up. Its runs can go round any number of
+times and still halt, which no closed set with a rank follows
+(`4x2-open.md`, section 6); it needs an exempt set (`Utmost/Exempt.lean`).
 
-## 6. A second free class
+**The known list.** The kernel theorems are in
+`lean/Decidability/M4N2Free.lean`.
 
-The question, from section 7 of `4x2-open.md`: every multiplier trades `p`
-cells for `q` per round trip and the leftover selects what happens next; a
-Collatz-type problem needs two leftovers that both restart the exchange from
-the tape alone. Is there room for that in four states?
+| Machine | Loop | Rounds | In the kernel |
+|---|---|---|---|
+| `---0LB_1RB1RC_1LA0RD_1LA1RD` (#2) | `y ↦ 3y/2`, `y = n + 3` even | `v_2(n + 3)` | `m2_decided` |
+| `---0LB_1RB1RC_0LD0RD_1LA1RD` (#4) | the same | the same | `m4_decided` |
+| `---1LB_0RC0RB_1LD1RC_1LD1LA` (#27) | `u ↦ 5u/3`, `3 ∣ u`, `u = 2m + 5` | `v_3(u)`, then a paid step or a halt | `m27_decided` |
+| `---0LB_1RB0RC_1LD1RC_1RC0LA` | `y ↦ 3y/2`, `y = n + 4` even | `v_2(n + 4)` | `free4_decided_of_exempt`, given its induction |
+
+**The fourth machine.** It is new here, and the third route covers it up to
+one induction. Its table: `A0` halts, `A1→0LB`, `B0→1RB`, `B1→0RC`,
+`C0→1LD`, `C1→1RC`, `D0→1RC`, `D1→0LA`. Take `C` on the blank just right of
+a block of `b` ones with a blank before it, and any word `L` before that
+**[H]**:
+
+- *Round*, `b ≥ 2`: `C:L 0 1^b[0] → C:L 111 0 1^(b−2)[0]`. `C` adds a 1. Then
+  `D`, `A`, `B` erase three ones going left and `C`, `D`, `C` put them back,
+  which leaves `D` one cell further left, seven steps a cell, as long as it
+  has two ones to its left. With one left, `D` and `A` erase two ones, `B`
+  reads the blank before the block and writes three ones, erases the next,
+  and `C` runs to the end. Two ones are traded for three.
+- *Halt*, `b = 1`: `D` erases the one and `A` reads the blank before it.
+- *Reset*, `b = 0`: `C:L 0[0] → C:L 11[0]`: `C` adds a 1, `D` fills the blank
+  and `C` steps past.
+
+On a blank tape `C:1^n[0]` is the case `b = n`, `L` empty: `n` even gives
+`C:1^(3n/2)0[0]` and then `C:1^(3n/2 + 2)[0]`; `n` odd halts. With a word to
+the left, each reset uses up one blank of it, which a rank can count.
+
+`utmost rank '---0LB_1RB0RC_1LD1RC_1RC0LA' --exempt 'B:[0]001*' --splits 1`
+finds the rest in 3 s: a closed set (2 × 5 side states, 80 classes), and a
+rank of 24 levels outside it and the exempt set `B:[0]00 1^k`, which the
+round from `C:1^n[0]` passes through. Both are checked by the kernel in
+`lean/Decidability/M4N2FreeMore.lean`, and
+
+```lean
+theorem free4_decided_of_exempt
+    (hE : ∀ q t, (free4Closed.mark free4Exempt).inN q t = true →
+      Utmost.Rank.Reaches free4 (Utmost.Rank.settled free4Closed) (.running q t)) :
+    Utmost.MachineDecidedBy free4 …
+```
+
+decides the machine given `hE`: every `B:[0]00 1^k` on a blank tape halts or
+enters the closed set. By the rules it halts for `k ≥ 1` (`k = 0` runs right
+for ever, inside the closed set) **[H]**; by simulation for `1 ≤ k ≤ 40`
+**[N]**. The Lean proof of `hE` is not done; it is the induction of
+`Loop.exempt_halts` in `M4N2Free.lean` with these three rules. Without the
+exempt set the search finds no rank, and with `C:1*[0]` or `C:1*01*[0]` as
+the exempt set it finds none either.
+
+**What the structure says [H].** A free loop is in the core, because each
+family of section 3 rules one out:
+
+- in `OneSided` and `Sustained` machines the head cannot make round trips of
+  unbounded length over its own writing (3.1, 3.5);
+- in `Fenced` machines the written part of the tape cannot grow (3.2);
+- in `OneInk` machines the sequence of exits from the block is eventually
+  periodic with a lead-in bounded by the table (3.3), and in `Pushdown`
+  machines each cell of the input is popped once, in a bounded number of
+  steps, and what follows on blank tape is periodic (3.4). Either way a run
+  ends within a bounded number of round trips, or never.
+
+Inside the core the static analysis of this note does not narrow the list. It
+gives one handle: in a core machine fenced on a side, a loop that restarts at
+the fence needs an arriving state that comes back (539,362 of the 1,310,036
+fenced core machines have one; #27 is among them). It does not produce the
+list.
+
+**What a probe says [N].** `open4x2/unary.py` runs every state and head
+symbol on eight unary and period-2 shapes on a blank tape, `n ≤ 64`, and
+reports halting runs that touch many times the cells they started with. It
+had been run on the 49. Run here on the other 104 machines of the 153
+(142 s):
+
+- 101 show nothing;
+- `---0LB_1RB0RC_1LD1RC_1RC0LA` shows the free loop above (360 cells touched
+  from 28);
+- two certified machines, `0LB0LA_1RB1RC_1LA0RD_1RA---` and
+  `---0LB_1RC1LD_1LA0RB_1RC0LC`, show a fixed multiple on the shapes
+  `(10)^n`: about `6n` and `10n − 4` cells, linear in `n`. That is one
+  multiplication that spends the pattern, not a loop.
+
+So **among the 153 the free loops are these four** as far as this probe
+sees, three of them already decided.
+
+**Outside the 153: not known.** The span-10 list does not have to contain
+every free loop. Three rounds from a block of five cells cost a few hundred
+to a few thousand steps, which is under the survey's cap of 4,000, and then
+the run halts and counts as resolved. The four above were listed because some
+small start reaches a block of high valuation (`B:1010[1]` reaches `1^12`,
+`y = 16`, in the fourth). The direct answer would be the same probe over the
+2.5 million core machines on blank-tape starts. That is a survey over the
+class; I did not run it, and the list is not complete without it or an
+argument in its place.
+
+## 7. A second free class
+
+With one free residue class a loop ends by a valuation, and the third route
+covers it. The question, from section 7 of `4x2-open.md`: every multiplier
+trades `p` cells for `q` per round trip and the leftover selects what happens
+next; a Collatz-type problem needs two leftovers that both restart the
+exchange from the tape alone. Is there room for that in four states?
 
 **I did not settle it.** What follows is what the structure gives.
 
@@ -417,18 +526,19 @@ the tape alone. Is there room for that in four states?
 
 5. **Where a counterexample would be [N].** If it shows itself on some start
    of span at most 10 by a run longer than 4,000 steps that no closed set
-   explains, it is among the 153, and there it is not: 101 are certified, and
-   the other 52 have at most one free class. With rounds of about `n²` steps
+   explains, it is among the 153, and there none has been seen: the probe
+   of section 6 finds four free loops among them, each with one free class. With rounds of about `n²` steps
    and a third of the orbits ending each round, a two-class machine would
    probably show at that size, but not certainly.
 
 So: **not proved, not refuted.** The sharpest finite question I can state is
 whether any of the 16,638 machines of row four has an exchange at all.
 
-## 7. The route, with what remains
+## 8. The route, with what remains
 
-1. **Kernel today:** A1, 59.9% of the class, and the conditional theorem
-   `M4N2.decidedBy_of_cores`.
+1. **Kernel today:** A1, 59.9% of the class; the conditional theorem
+   `M4N2.decidedBy_of_cores`; and, of the core, the three free loops decided
+   on `main`.
 2. **The five families in Lean.** Each is a boolean on the table and a
    bounded simulation, so each fits `Family.ofPred`. `OneSided` first: with
    the reduction it settles 23.3 million orbits (41.7%) by one argument.
@@ -442,10 +552,13 @@ whether any of the 16,638 machines of row four has an exchange at all.
    fenced on one side, which makes those machines run on a half-line with a
    wall whose effect is a finite function; that is the next structure I would
    try to use.
-5. **Valuation machines:** four known, all with one free class.
-6. **The second free class:** open (section 6).
+5. **Free loops:** four known, all with one free class; three are in the
+   kernel on `main`, and `---0LB_1RB0RC_1LD1RC_1RC0LA` has its certificate
+   there but not its induction. The list is complete only as far as a probe
+   of the 153 goes (section 6).
+6. **The second free class:** open (section 7).
 
-## 8. What was run, and where
+## 9. What was run, and where
 
 Run in this session:
 
@@ -453,8 +566,9 @@ Run in this session:
   above (25 s; 2.5 min with `--depth 5`). The same for `2 2` and `3 2`.
   `--list FILE` names the case of each machine in a file; it gave "Core" for
   all 153.
-- `cd lean && lake build`: 42 jobs, no warning, no `sorry`. `#print axioms`:
-  `decideExit_spec` and `Decider.split` use `propext`; `Family.reduce`,
+- `cd lean && lake build`, after merging `main`: 52 jobs, no warning, no
+  `sorry`. `#print axioms`: `decideExit_spec` and `Decider.split` use
+  `propext`; `Choice.reduce`, `Choice.reduce_complete`, `Family.reduce`,
   `Family.reduce_complete`, `decidedBy_of_irreducible`, `Reducible.three`,
   `Reducible.four`, `M3N2.decidedBy_of_core`, `M4N2.decidedBy_of_cores` and
   the decider `M4N2.decide` use `propext` and `Quot.sound`.
@@ -464,10 +578,19 @@ Run in this session:
 - `python3 ../open4x2/spans.py`: the traces of section 5, and
   `spans.py --block '---0LB_1RB0RC_1LD1RC_1RC0LA' C 64` for the rule of the
   fourth free loop.
+- `python3 ../open4x2/unary.py SPEC` on the 104 machines of the 153 that are
+  not among the 49 (142 s): section 6.
+- `utmost rank '---0LB_1RB0RC_1LD1RC_1RC0LA' --exempt PATTERN --splits 1` for
+  three patterns (3 to 6 s each), and with `--lean free4` for the module.
+  `free4_decided_of_exempt` uses `propext` and `Quot.sound`.
 
-Not run: `cargo test --release` (nothing under `src/` changed); any survey;
-any search over machines beyond the classification. Nothing was looked up
-outside the repository.
+- `cargo test --release` on the merged tree: passes (19 s). Nothing under
+  `src/` was changed on this branch.
+
+Not run: any survey; any search over machines beyond the classification and
+the probe of the 153.
+Nothing was looked up outside the repository.
 
 Files: `lean/Utmost/Reduce.lean`, `lean/Decidability/Reducible.lean`,
-`examples/structure.rs`, `decidability/open4x2/spans.py`.
+`lean/Decidability/M4N2FreeMore.lean`, `examples/structure.rs`,
+`decidability/open4x2/spans.py`.
