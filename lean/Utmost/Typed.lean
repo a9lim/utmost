@@ -2228,10 +2228,16 @@ inductive Cert (m n : Nat) where
   | margin (T : Margin.Table n)
   | typed (tb : Table m n) (top : List Bool)
 
+/-- Enough instructions for a run on one cell to end or come round: one more
+    than the number of its states. -/
+def fuelOf (tb : Table m n) : Nat :=
+  m * n * tb.step.length + 1
+
 /-- The check of what is given for the right side of `M`. -/
-def certB (M : TM m n) (D K F : Nat) : Cert m n → Bool
+def certB (M : TM m n) (D K : Nat) : Cert m n → Bool
   | .margin T => checkB M K D T && mheadB T
-  | .typed tb top => consB M tb F && groundB M tb F K && reachB M tb top
+  | .typed tb top =>
+    consB M tb (fuelOf tb) && groundB M tb (fuelOf tb) K && reachB M tb top
 
 /-- The answers that side gives. -/
 def certAns (M : TM m n) (K : Nat) : Cert m n → Nat → Fin m → Ans m
@@ -2243,23 +2249,23 @@ def certSize : Cert m n → Nat
   | .margin T => T.length
   | .typed _ top => top.length
 
-theorem side_of_cert {M : TM m n} {D K F : Nat} :
-    ∀ {c : Cert m n}, certB M D K F c = true →
+theorem side_of_cert {M : TM m n} {D K : Nat} :
+    ∀ {c : Cert m n}, certB M D K c = true →
       ∃ S : Side M, S.ans = certAns M K c ∧ S.size = certSize c
   | .margin T, h => by
     have h' : (checkB M K D T && mheadB T) = true := h
     rw [Bool.and_eq_true] at h'
     exact ⟨marginSide h'.1 h'.2, rfl, rfl⟩
   | .typed tb top, h => by
-    have h' : (consB M tb F && groundB M tb F K && reachB M tb top) = true := h
+    have h' : (consB M tb (fuelOf tb) && groundB M tb (fuelOf tb) K && reachB M tb top) = true := h
     rw [Bool.and_eq_true, Bool.and_eq_true] at h'
     exact ⟨typedSide (consistent_of_consB h'.1.1) (grounded_of_groundB h'.1.2)
       (reach_of_reachB h'.2), rfl, rfl⟩
 
 /-- The test, with what is given for the left side (of the mirror image) and
     for the right. -/
-def testC (D K F : Nat) (cL cR : Cert m n) (M : TM m n) : Bool :=
-  certB M D K F cR && certB M.reflect D K F cL
+def testC (D K : Nat) (cL cR : Cert m n) (M : TM m n) : Bool :=
+  certB M D K cR && certB M.reflect D K cL
 
 /-- The decider: follow the system. -/
 def decideC (K : Nat) (cL cR : Cert m n) (M : TM m n) (q : Fin m) (t : Tape n) : Bool :=
@@ -2267,8 +2273,8 @@ def decideC (K : Nat) (cL cR : Cert m n) (M : TM m n) (q : Fin m) (t : Tape n) :
 
 /-- A machine each of whose sides has a closed list of words or a typing that
     passes both checks is decided by following the system. -/
-theorem decided_of_certs {D K F : Nat} {cL cR : Cert m n} {M : TM m n}
-    (h : testC D K F cL cR M = true) : MachineDecidedBy M (decideC K cL cR M) := by
+theorem decided_of_certs {D K : Nat} {cL cR : Cert m n} {M : TM m n}
+    (h : testC D K cL cR M = true) : MachineDecidedBy M (decideC K cL cR M) := by
   unfold testC at h
   rw [Bool.and_eq_true] at h
   obtain ⟨SR, hR1, hR2⟩ := side_of_cert h.1
@@ -2279,8 +2285,8 @@ theorem decided_of_certs {D K F : Nat} {cL cR : Cert m n} {M : TM m n}
 
 /-- The family, for any way of finding what to give for a side. Nothing is
     assumed of `find`: what it gives is checked. -/
-def familyWith (find : TM m n → Cert m n) (D K F : Nat) : Family m n where
-  test M := testC D K F (find M.reflect) (find M) M
+def familyWith (find : TM m n → Cert m n) (D K : Nat) : Family m n where
+  test M := testC D K (find M.reflect) (find M) M
   decide M := decideC K (find M.reflect) (find M) M
   sound _ h := decided_of_certs h
 

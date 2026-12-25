@@ -944,11 +944,12 @@ structure Rec (m n : Nat) where
   time : Nat
 
 /-- What the search says of a visit. -/
-inductive Found (n : Nat) where
+inductive Found (m n : Nat) where
   | halts
   /-- With the certificate `loopB M a b k`. -/
   | never (a b k : Nat)
-  | returns (w : List (Fin n))
+  /-- In state `r`, leaving the word `w`. -/
+  | returns (r : Fin m) (w : List (Fin n))
   | unknown
 
 /-- A word without the blanks at its end. -/
@@ -961,7 +962,7 @@ def trim (w : List (Fin n)) : List (Fin n) :=
     renewed at times `1, 2, 4, …`. -/
 def search (M : TM m n) (cells : Nat) :
     Nat → Nat → Fin m → Tape n → Nat → List (Rec m n) → Fin m × Tape n × Nat × Nat → Nat →
-      Found n
+      Found m n
   | 0, _, _, _, _, _, _, _ => .unknown
   | fuel + 1, time, q, t, fresh, recs, saved, saveAt =>
     let p := t.left.length
@@ -989,11 +990,11 @@ def search (M : TM m n) (cells : Nat) :
           let saveAt2 := if time = saveAt then saveAt * 2 else saveAt
           match vstep M q t with
           | .halt => .halts
-          | .back _ w => .returns (trim w)
+          | .back r w => .returns r (trim w)
           | .more q' t' => search M cells fuel (time + 1) q' t' fresh2 recs2 saved2 saveAt2
 
 /-- The search from the first cell of the word `w`. -/
-def searchFrom (M : TM m n) (cells fuel : Nat) (q : Fin m) (w : List (Fin n)) : Found n :=
+def searchFrom (M : TM m n) (cells fuel : Nat) (q : Fin m) (w : List (Fin n)) : Found m n :=
   search M cells fuel 0 q (start w) w.length [] (q, start w, 0, 0) 1
 
 /-- The visits of one word in the states `qs` in turn: a hint for each, and
@@ -1009,7 +1010,7 @@ def scan (M : TM m n) (words cells fuel : Nat) (w : List (Fin n)) :
       | .halts => (scan M words cells fuel w qs all).map fun r => (none :: r.1, r.2)
       | .never a b k =>
         (scan M words cells fuel w qs all).map fun r => (some (a, b, k) :: r.1, r.2)
-      | .returns w' =>
+      | .returns _ w' =>
         if all.contains w' then
           (scan M words cells fuel w qs all).map fun r => (none :: r.1, r.2)
         else if all.length = words then none
