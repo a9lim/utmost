@@ -614,10 +614,18 @@ whether any of the 16,638 machines of row four has an exchange at all.
 1. **Kernel today:** A1, 59.9% of the class; the conditional theorem
    `M4N2.decidedBy_of_cores`; and, of the core, the three free loops decided
    on `main`.
-2. **The five families in Lean.** Each is a boolean on the table and a
-   bounded simulation, so each fits `Family.ofPred`. `OneSided` first: with
-   the reduction it settles 23.3 million orbits (41.7%) by one argument.
-   Together they bring the kernel's share to 93.1%.
+2. **The five families in Lean: done** (2026-12-25), each a `Utmost.Family`
+   for any `m` and `n`. What is left of this step is assembly: `Family.or` of
+   the five, then `Family.reduce` and `M4N2.decidedBy_of_cores` with that
+   family on three and on four states, so that the kernel's theorem reads
+   "`(4, 2)` is decided once the cores are". By the tool's count that is
+   93.1% of the class. Each soundness proof uses `Classical.choice`; the
+   tests and deciders do not, so a class decider is better built from
+   `OneSided.decide`, `Fenced.decide` and the like and not from the `decide`
+   field of a `Family` value, which carries the proof. Counted after the
+   other four, `OneInk` takes 5,328 strongly connected four-state orbits (of
+   its 49,728) and 12,333 with a three-state component; `Sustained` takes
+   the rest.
 3. **`(3, 2)`:** 3,958 orbits beyond the families, all regular at span 10
    **[N]**. Either Pavlotskaya's proof is formalised, or new families are
    found there first, where the core is 700 times smaller.
@@ -662,10 +670,31 @@ Run in this session:
 - `cargo test --release` on the merged tree: passes (19 s). Nothing under
   `src/` was changed on this branch.
 
+Run on 2026-12-25, for the Lean families:
+
+- `cargo run --release --example family_flags -- FILE`: the five tests of
+  `structure.rs`, each on its own, for every machine of a file
+  (`examples/family_flags.rs`; the test functions are copies).
+- The five Lean tests (`OneSided.family`, `Fenced.family`, `OneInk.family`,
+  `Pushdown.family`, `Sustained.family 3`), run by the Lean interpreter on
+  the same files and compared line by line: no difference on the 153,929
+  orbits of `(3, 2)` (`utmost enum 3 2 --list`), nor on 60,000 random tables
+  of `(4, 2)`, 30,000 of `(3, 3)`, 20,000 of `(5, 2)` and 20,000 of `(2, 4)`
+  **[N]**. That the tests agree on every table is argued in the modules and
+  not proved.
+- `structure.rs` with `OneInk` moved behind `Pushdown` and `Sustained`: the
+  5,328 and 12,333 of section 8.
+- `#print axioms`: every test and decider `propext` at most; every soundness
+  theorem `propext`, `Classical.choice`, `Quot.sound`.
+- `lean/Decidability/FamilySamples.lean`: each test by `decide +kernel` on one
+  `(4, 2)` machine.
+
 Not run: any survey; any search over machines beyond the classification and
 the probe of the 153.
 Nothing was looked up outside the repository.
 
 Files: `lean/Utmost/Reduce.lean`, `lean/Decidability/Reducible.lean`,
 `lean/Decidability/M4N2FreeMore.lean`, `examples/structure.rs`,
-`decidability/open4x2/spans.py`.
+`decidability/open4x2/spans.py`; and for the families
+`lean/Utmost/OneSided.lean`, `Sustained.lean`, `Fenced.lean`,
+`Pushdown.lean`, `OneInk.lean`, `examples/family_flags.rs`.

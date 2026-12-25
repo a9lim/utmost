@@ -232,6 +232,10 @@ UTM encoders (`StandardUTMWitness` / `UniformUTMWitness`) must be computable
   `Utmost.Absorb` run in the kernel on one `(2, 3)` machine each, and the
   decider of the second on a start that halts and on the blank tape. No cell
   rests on it.
+- `Decidability/FamilySamples.lean` — The tests of `Utmost.OneSided`,
+  `Utmost.Sustained` (depth 3), `Utmost.Fenced`, `Utmost.Pushdown` and
+  `Utmost.OneInk` run in the kernel on one `(4, 2)` machine each, and the
+  one-ink decider on the blank tape. No cell rests on it.
 - `Decidability/M2N3Slow.lean` — The six `(2, 3)` machines whose halting time
   is exponential in the input, each with `slowN_decided : MachineDecidedBy …`
   from a closed set and a rank. Not the cell: that needs every machine.
