@@ -37,9 +37,8 @@ accept decides:
    writing a 1), also read off the table;
 3. `typed`, `carry` and `sweep` (`Utmost/Typed.lean`, `Utmost/Carry.lean`,
    `Utmost/Sweeper.lean`, with the bounds of the tool), which search for a
-   table and check it; `carry` is the family for single cells, without the
-   blocks of two or three cells of the hand argument, and `sweep` has it on
-   one side;
+   table and check it; `carry` is the family with blocks of one, two or
+   three cells (`Carry.testB`), and `sweep` has a sweeper on one side;
 4. the four windows of `Utmost/Window.lean`, last: on `(4, 2)` the two narrow
    ones accept nothing `typed` does not, the two wide ones next to nothing,
    and a wide window costs the kernel seconds where it fails.
@@ -100,7 +99,7 @@ def routes : List (Route m 2) := [
     FirstVisit.decide⟩,
   ⟨"one-turn", fun M => OneTurn.oneB M || OneTurn.oneB M.reflect, OneTurn.decide⟩,
   ⟨"typed", Typed.test 64 32 4096, Typed.decide 64 32 4096⟩,
-  ⟨"carry", Carry.test, Carry.decide⟩,
+  ⟨"carry", Carry.testB, Carry.decideB⟩,
   ⟨"sweep", Sweeper.test Sweeper.periods 72 60000, Sweeper.decide Sweeper.periods 72 60000⟩,
   ⟨"window-cell", fun M => Window.winTest M 0 0 || Window.winTest M.reflect 0 0,
     Window.decide 0 0⟩,
@@ -131,7 +130,7 @@ theorem routes_sound : Route.AllSound (routes : List (Route m 2)) :=
     sound_mk _ _ _ FirstVisit.machineDecidedBy,
     sound_mk _ _ _ OneTurn.machineDecidedBy,
     sound_mk _ _ _ (Typed.machineDecidedBy 64 32 4096),
-    sound_mk _ _ _ (fun _ h => Carry.machineDecidedBy h),
+    sound_mk _ _ _ (fun _ h => Carry.machineDecidedByB h),
     sound_mk _ _ _ (Sweeper.machineDecidedBy Sweeper.periods 72 60000),
     sound_mk _ _ _ (Window.machineDecidedBy 0 0),
     sound_mk _ _ _ (Window.machineDecidedBy 1 0),

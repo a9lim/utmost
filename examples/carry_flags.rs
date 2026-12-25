@@ -11,14 +11,14 @@
 //! 1. a letter for the right side and one for the left, as `typed_flags`
 //!    does: `m` if the set of words closes there, `t` if a typing is found
 //!    that passes the check, `-` if neither;
-//! 2. `c` or `-` for the right side and for the left: `carry` with single
-//!    cells (blocks of one) holds of that side;
+//! 2. six letters, `c` or `-`: `carry` holds of the right side with blocks of
+//!    one, two and three cells, then of the left side with the same;
 //! 3. `1` or `0`: the test with single cells, which is that one side has a
-//!    `c` and the other a letter;
+//!    `c` for blocks of one and the other a letter;
 //! 4. `1` or `0`: the same with blocks of one, two or three cells, which is
 //!    what `classify` asks.
 //!
-//! `decidability/open4x2/CarryFlags.lean` prints the first three from Lean.
+//! `decidability/open4x2/CarryFlags.lean` prints the same four from Lean.
 //! The functions are copies of those in `structure.rs`, and the bounds are
 //! read from the same environment variables.
 
@@ -689,10 +689,13 @@ fn main() {
             (left != '-' && carry(k, symbols, &st, Dir::Right, block))
                 || (right != '-' && carry(k, symbols, &st, Dir::Left, block))
         };
+        let flags: String = [Dir::Right, Dir::Left]
+            .into_iter()
+            .flat_map(|dir| (1..=3).map(move |block| (dir, block)))
+            .map(|(dir, block)| flag(carry(k, symbols, &st, dir, block)))
+            .collect();
         println!(
-            "{spec}\t{right}{left}\t{}{}\t{}\t{}",
-            flag(carry(k, symbols, &st, Dir::Right, 1)),
-            flag(carry(k, symbols, &st, Dir::Left, 1)),
+            "{spec}\t{right}{left}\t{flags}\t{}\t{}",
             test(1) as u8,
             (1..=3).any(test) as u8
         );
