@@ -271,12 +271,13 @@ Lean, one machine at a time (`decidability/certificates.md`):
      the one for `OneInk`), dead-halt-20 (no sequence of 20 instructions
      ends on the halting entry, so the machine halts within 20 steps or
      never), frontier, absorb, first-visit, one-turn (a single left
-     instruction that is not the loop `δ(q, 0) = (1, L, q)`; an argument
-     worked out here, not taken from Pavlotskaya), typed (the cells beyond
-     the input fall into finitely many types that fix how the margin
-     answers the head), carry (one side finite and the other a row of
-     cells in which a request is handed on in a bounded number of ways; in
-     Lean for single cells), sweep (a block visited with two cuts that
+     instruction, unless it is the loop `δ(q, 0) = (1, L, q)` in a state
+     whose other instruction writes a blank; an argument worked out here,
+     not taken from Pavlotskaya, and one case short of her theorem), typed
+     (the cells beyond the input fall into finitely many types that fix how
+     the margin answers the head), carry (one side finite and the other a
+     row of blocks of one to three cells in which a request is handed on in
+     a bounded number of ways), sweep (a block visited with two cuts that
      carry the same crossing sequence, on one side), and four windows.
      `one-turn`, `carry` and `sweep` became Lean theorems and routes on
      2026-12-25; formalising `carry` repaired a gap in its hand argument,
@@ -289,24 +290,29 @@ Lean, one machine at a time (`decidability/certificates.md`):
    - **The count** (`lake exe cores 4 2`, the Lean tests compiled). 82.1%
      of the orbits are not strongly connected. Of the 10 million that are,
      the five routes of the tree leave 2,553,502; the first eleven leave
-     203,390; `carry` takes 98,416 and `sweep` 13,160; **91,814** are left
-     before the windows, which take none of every tenth. So the Lean core
-     is **at most 91,814** orbits. It was about 1.17 million with twelve
-     tests and at most 207,619 with fifteen. The three-state core, by the
-     same routes, is exactly 76 (it was 275), and `(3, 2)` is decided in
-     any case.
-   - **What the 91,814 are**, by the counting tool's cases: 86,715 of its
-     own core of 114,161; 4,729 machines of `Carry` that need blocks of two
-     or three cells, which the hand argument has and the Lean family does
-     not; and 370 with a single left instruction of the loop shape, by a
-     hand analysis a counter with resets or a deterministic pushdown system
-     (section 3.6 of the note, not finished). From a sample of the tool's
-     core, about 60% are counters whose requests travel differently over a
-     blank and over a one, and about a sixth are sweepers and multipliers
-     with deep visits.
+     202,989; `carry` takes 104,734 and `sweep` 11,434; **86,821** are left
+     before the windows, which take none of a sample of 9,182. So the Lean
+     core is **at most 86,821** orbits. It was about 1.17 million with
+     twelve tests and at most 207,619 with fifteen. The three-state core,
+     by the same routes, is exactly 68 (it was 275), and `(3, 2)` is
+     decided in any case.
+   - **What the 86,821 are**: the counting tool's own core of 114,161 less
+     what `dead-halt-20` and `sweep` take of it, which leaves 86,715, and
+     106 machines with a single left instruction, the loop on a blank whose
+     turn writes a blank; by a hand analysis those are deterministic
+     pushdown systems (section 3.6 of the note, not proved). Every machine
+     of the tool's hand family `Carry` is taken. From a sample of the
+     tool's core, about 60% are counters whose requests travel differently
+     over a blank and over a one, and about a sixth are sweepers and
+     multipliers with deep visits.
    - **Certificates for the core** (`decidability/targets/4x2-docket.md`).
-     Of 4,000 machines drawn from the tool's core, 3,859 get a closed set
-     and a rank from the search at 30 s. Of the 141 that do not, 128 now
+     The search at 5 s a machine, run over the whole core on 2026-12-25
+     (11.6 CPU-hours), gives a closed set and a rank to 80,871 of the
+     86,821, each checked by the Rust checker and none yet by the kernel;
+     5,950 have none (5,407 cut off at 5 s, 522 with a closed set and no
+     rank, 21 with no closed set). The store is 160 MB and is not in the
+     repository yet. A longer search takes more: of 4,000 machines drawn
+     from the tool's core, 3,859 get a closed set and a rank at 30 s. Of the 141 that do not, 128 now
      have a certificate in the same format
      (`decidability/data/4x2-certs-docket.txt.gz`, all read and checked by
      the Rust checker, seven by the kernel): 25 from a longer search, 99
@@ -334,10 +340,9 @@ Lean, one machine at a time (`decidability/certificates.md`):
      lemma came of the eight: they share a skeleton and each block rule
      (`k ↦ 3k + 1`, `u ↦ 4u/3`, `n ↦ 3n/2`, a binary counter run to its end)
      is the machine's own (section 24 of the note).
-   - **What stands between this and the cell.** (a) The 91,814: a family
-     for the counters, blocks for `carry`, the loop shape of `one-turn`,
-     then certificates for the rest and proofs of their own for a few
-     hundred. (b) The enumeration: `Core` is a predicate, so a proof for
+   - **What stands between this and the cell.** (a) The 86,821:
+     certificates for most, kernel-checked, and for the few hundred the
+     recipe leaves a family for each kind or proofs of their own. (b) The enumeration: `Core` is a predicate, so a proof for
      every core machine has to evaluate the routes over the class in the
      kernel or argue which machines they reject; neither is started. (c)
      The audit: the reduction's decider takes the smaller class's theorem
@@ -355,10 +360,10 @@ Lean, one machine at a time (`decidability/certificates.md`):
      entering only through the argument of type `DecidedBy d3`, a proof.
      Claude's reading (2026-12-25) is that the second meets the rule as
      written ("only in proofs, never in computable deciders") and that it
-     is a9's to say; nothing depends on it until the core is decided. (d) Running time: every decider is computable and only `typed`
-     among the searching routes answers quickly; `carry`, `sweep` and
-     `one-turn` run a system up to a bound that grows fast with the width
-     of the tape (section 22 of the note).
+     is a9's to say; nothing depends on it until the core is decided. (d) Running time: every decider is computable, and `typed` and
+     `carry` answer quickly; `sweep` and `one-turn` run a system up to a
+     bound that grows fast with the width of the tape (section 22 of the
+     note).
    - **Observations kept from the survey.** The conjecture that four
      states leave no room for a second multiplying class is false as
      stated: `---0LB_1RB1RC_1LA1RD_0LB0LD`, entering `1^n` on its left in

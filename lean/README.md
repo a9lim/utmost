@@ -385,13 +385,15 @@ UTM encoders (`StandardUTMWitness` / `UniformUTMWitness`) must be computable
   `decidedBy_of_cores` assumes the three-state core in place of `(3, 2)`.
   The decider depends on `propext` and `Quot.sound` only. `lake exe cores 4 2`
   (`Cores.lean`) runs the tests of the routes compiled, for counting the
-  core: at most 91,814 orbits of `(4, 2)` and exactly 76 of `(3, 2)`
+  core: at most 86,821 orbits of `(4, 2)` and exactly 68 of `(3, 2)`
   (section 22 of `decidability/targets/4x2-structure.md`).
 - `Utmost/OneTurn.lean`, `Utmost/Carry.lean`, `Utmost/Sweeper.lean` — Three
   families that are routes of that theorem since 2026-12-25: a single left
-  instruction that is not the loop on a blank writing a 1 (two symbols); a
-  row of cells that hands a request on in boundedly many ways, for single
-  cells; a block swept with two cuts carrying the same crossing sequence.
+  instruction, unless it is the loop on a blank writing a 1 in a state
+  whose other instruction writes a blank (two symbols; the loop case is
+  `Utmost/TurnLoop.lean`); a row of blocks of one to three cells that hands
+  a request on in boundedly many ways; a block swept with two cuts carrying
+  the same crossing sequence.
   Each has `machineDecidedBy`, a test and a decider free of
   `Classical.choice`, and samples under `Decidability/`
   (`OneTurnSamples.lean`, `CarrySamples.lean`, `SweeperSamples.lean`).
