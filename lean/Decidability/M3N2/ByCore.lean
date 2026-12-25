@@ -60,9 +60,13 @@ theorem decidedBy : DecidedBy (Decidability.M4N2.decide3 c3) :=
 
 /-! ## The decider runs
 
-The answers are those `utmost run` gives by simulation. The first machine is
-the champion of its class; the second is in the core and is decided by a
-certificate, through a symmetry. -/
+`decide` is an ordinary program, and `#guard` runs it. The answers are those
+`utmost run` gives by simulation. The first machine is the champion of its
+class, and a route answers for it. The second is in the core: no route
+accepts it, and it is not a normal form, so `c3` takes it by an exchange of
+states and a reflection to `---0LB_1LA1RC_0RC1RB`, whose certificate is the
+one of the class that took the longest search
+(`decidability/data/3x2-certs-docket.txt`). -/
 
 /-- Standard-format TM (3, 2): `1RB---_1LB0RC_1LC1LA` -/
 def champion : TM 3 2 where
@@ -74,6 +78,35 @@ def champion : TM 3 2 where
   | 2, 0 => .step ⟨1, by omega⟩ .L ⟨2, by omega⟩
   | 2, 1 => .step ⟨1, by omega⟩ .L ⟨0, by omega⟩
   | _, _ => .halt
+
+/-- Standard-format TM (3, 2): `---0RC_0LB1LC_1RA1LB` -/
+def image : TM 3 2 where
+  trans q s := match q.val, s.val with
+  | 0, 0 => .halt
+  | 0, 1 => .step ⟨0, by omega⟩ .R ⟨2, by omega⟩
+  | 1, 0 => .step ⟨0, by omega⟩ .L ⟨1, by omega⟩
+  | 1, 1 => .step ⟨1, by omega⟩ .L ⟨2, by omega⟩
+  | 2, 0 => .step ⟨1, by omega⟩ .R ⟨0, by omega⟩
+  | 2, 1 => .step ⟨1, by omega⟩ .L ⟨1, by omega⟩
+  | _, _ => .halt
+
+-- `utmost run 1RB---_1LB0RC_1LC1LA`: halts after 21 steps.
+#guard decide champion 0 Tape.blank
+-- No route accepts the second machine, and it is not a normal form.
+#guard !Route.accepts Decidability.M4N2.routes image
+#guard !Enum.normalB image
+-- `utmost run ---0RC_0LB1LC_1RA1LB`: halts after 1 step.
+#guard decide image 0 Tape.blank
+-- `utmost run ---0RC_0LB1LC_1RA1LB --state C --tape 1`: runs to the left forever.
+#guard !decide image 2 (Tape.ofList [1])
+-- `utmost run ---0RC_0LB1LC_1RA1LB --state B`: runs to the left forever.
+#guard !decide image 1 Tape.blank
+-- `utmost run ---0RC_0LB1LC_1RA1LB --state B --tape 1`: halts after 5 steps.
+#guard decide image 1 (Tape.ofList [1])
+-- `utmost run ---0RC_0LB1LC_1RA1LB --state C --tape 011`: halts after 11 steps.
+#guard decide image 2 (Tape.ofList [0, 1, 1])
+-- `utmost run ---0RC_0LB1LC_1RA1LB --state A --tape 1101`: runs to the left forever.
+#guard !decide image 0 (Tape.ofList [1, 1, 0, 1])
 
 end Decidability.M3N2.ByCore
 

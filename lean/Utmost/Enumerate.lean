@@ -27,8 +27,8 @@ state numbered too high, exchanging it with the number it should have leaves
 everything read so far as it was and makes the read part longer
 (`scanLen_lt_of_swap`); and reading can only get stuck on a row whose state
 was never mentioned when the states mentioned so far form a closed set
-(`not_irreducible_of_stuck`). `canonFuel` is the decider that follows the
-exchanges, `canonFuel_correct` its correctness.
+(`closed_of_stuck`, `not_stuck_of_irreducible`). `canonFuel` is the decider
+that follows the exchanges, `canonFuel_correct` its correctness.
 
 **Least forms.** A machine has up to `2 · m · (n - 1)!` normal forms: one for
 each state taken as state `0`, each reflected or not, each with its symbols
@@ -55,7 +55,9 @@ tables in the same order.
 
 **Chunks.** A chunk is a range of keys with the hints and certificates of its
 tables, and `Chunk.check` is one walk clipped to the range.
-`decided_of_covered` assembles chunks that reach the last key.
+`decided_of_covered` assembles chunks that reach the last key, and
+`Covered.append` lets a class with more chunks than one module can name be
+assembled from groups of them.
 
 Nothing here is specific to a class. The kernel never evaluates the decider:
 it evaluates `Chunk.check`.
@@ -97,16 +99,6 @@ theorem cell_mod [NeZero n] (q : Fin m) (s : Fin n) : (q.val * n + s.val) % n = 
 theorem skelDigit_cell [NeZero m] [NeZero n] (M : TM m n) (q : Fin m) (s : Fin n) :
     skelDigit M (q.val * n + s.val) = skelCode (M.trans q s) := by
   rw [skelDigit, cell_div, cell_mod, Cell.fin_val, Cell.fin_val]
-
-/-- A cell is `(i / n, i % n)`. -/
-theorem cell_eq [NeZero n] {i : Nat} (hi : i < m * n) :
-    ∃ (q : Fin m) (s : Fin n), i = q.val * n + s.val := by
-  have hn : 0 < n := Nat.pos_of_ne_zero (NeZero.ne n)
-  have hq : i / n < m := (Nat.div_lt_iff_lt_mul hn).mpr hi
-  refine ⟨⟨i / n, hq⟩, ⟨i % n, Nat.mod_lt _ hn⟩, ?_⟩
-  show i = i / n * n + i % n
-  rw [Nat.mul_comm]
-  exact (Nat.div_add_mod i n).symm
 
 /-- A halting cell has code `0`. -/
 theorem cellCode_of_skel_zero [NeZero m] [NeZero n] (M : TM m n) (i : Nat)
@@ -1377,11 +1369,37 @@ def upTo : Nat → List Chunk → Nat
   | lo, [] => lo
   | _, ch :: rest => upTo ch.hi rest
 
+/-- Lists of chunks checked apart go together: a class too large for one
+    module to name all its chunks is assembled from groups of them. -/
+theorem upTo_append : ∀ (a b : List Chunk) (lo : Nat), upTo lo (a ++ b) = upTo (upTo lo a) b
+  | [], _, _ => rfl
+  | ch :: rest, b, _ => upTo_append rest b ch.hi
+
+theorem Covered.append {dsyms : List Cell.DSym} {L : List (Route m n)} :
+    ∀ {a b : List Chunk} {lo : Nat}, Covered dsyms L lo a → Covered dsyms L (upTo lo a) b →
+      Covered dsyms L lo (a ++ b)
+  | [], _, _, _, hb => hb
+  | _ :: _, _, _, ha, hb => ⟨ha.1, Covered.append ha.2 hb⟩
+
 /-- Every code a chunk lists as passing by a theorem has a decider filed
     under it in `proved`. -/
 def filedB (proved : List (Nat × (Fin m → Tape n → Bool))) : List Chunk → Bool
   | [] => true
   | ch :: rest => ch.proved.all (fun c => (Cell.lookupP proved c).isSome) && filedB proved rest
+
+omit [NeZero m] [NeZero n] in
+theorem filedB_append (proved : List (Nat × (Fin m → Tape n → Bool))) :
+    ∀ {a b : List Chunk}, filedB proved a = true → filedB proved b = true →
+      filedB proved (a ++ b) = true
+  | [], _, _, hb => hb
+  | ch :: rest, b, ha, hb => by
+    have ha' : (ch.proved.all (fun c => (Cell.lookupP proved c).isSome) &&
+      filedB proved rest) = true := ha
+    obtain ⟨h1, h2⟩ := (Bool.and_eq_true _ _).mp ha'
+    show (ch.proved.all (fun c => (Cell.lookupP proved c).isSome) &&
+      filedB proved (rest ++ b)) = true
+    rw [h1, filedB_append proved h2 hb]
+    rfl
 
 theorem rows_of_covered {syms : List (Symmetry m n)} {dsyms : List Cell.DSym}
     (hok : Cell.dsymsOK syms dsyms = true) (L : List (Route m n))

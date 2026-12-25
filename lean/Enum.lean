@@ -39,10 +39,14 @@ prints a Lean module with one theorem: the test of `Utmost.Enum.leafB` on
 route at place `KIND`, for timing the kernel on one kind of row. With
 `CERTS`, the tables are those with no route, each with its certificate.
 `probe-accepted` takes the tables from all those the route accepts.
+`probe-typed M PLAN KIND COUNT` prints the check of `Utmost.Typed.testC` on
+tables the list gives to the route at place `KIND`, with the two typings the
+search of `typed` finds written out, for timing the check without the search.
 
     lake exe enum count M
 
-prints the number of tables the walk reaches and what it left on the way.
+prints the number of tables the walk reaches and the number of skeletons
+they are over.
 -/
 
 open Utmost
@@ -128,15 +132,34 @@ def leaves (m n : Nat) [NeZero m] [NeZero n] (parts : Nat := 64) : Array (Nat ×
     Task.spawn fun _ => leavesIn m n (cut i) (cut (i + 1))
   tasks.foldl (fun acc t => acc ++ t.get) #[]
 
+/-- The number of skeletons a list of tables in the order of the walk is
+    over. -/
+def skeletons (ls : Array (Nat × Nat)) : Nat := Id.run do
+  let mut skels := 0
+  let mut last := 0
+  for i in [0:ls.size] do
+    let sc := ls[i]!.1 + 1
+    if sc != last then
+      skels := skels + 1
+      last := sc
+  return skels
+
 /-- What one evaluation of a route's test costs the kernel on a machine it
     accepts, in units of 50 microseconds, by its place in
-    `Decidability.M4N2.checkRoutes`; measured on `(3, 2)`
-    (`decidability/targets/4x2-enumeration.md`). -/
-def routeCost : List Nat :=
-  [250, 40, 20, 20, 1200, 35000, 25, 40, 50, 75, 7500, 8200, 11100, 400, 960, 3600, 25000,
-    55, 75, 110, 120, 140, 200, 300, 1500, 6400, 370, 750]
+    `Decidability.M4N2.checkRoutes`: measured on tables of `(3, 2)` for
+    classes of at most three states and on a sample of `(4, 2)` for the
+    others (`decidability/targets/4x2-enumeration.md`). A route with no
+    table of the sample to its name has a guess. -/
+def routeCost (m : Nat) : List Nat :=
+  if m ≤ 3 then
+    [250, 40, 20, 20, 1200, 35000, 25, 40, 50, 75, 7500, 8200, 11100, 400, 960, 3600, 25000,
+      55, 75, 110, 120, 140, 200, 300, 1500, 6400, 370, 750]
+  else
+    [480, 50, 20, 20, 2400, 35000, 20, 40, 50, 60, 6700, 7900, 58000, 760, 1240, 10000, 50000,
+      60, 90, 140, 160, 190, 230, 470, 2000, 6400, 460, 1180]
 
-/-- The cost of a row that passes by a certificate, in the same units. -/
+/-- The cost of a row that passes by a certificate, in the same units: the
+    mean over the certificates of `(3, 2)`. -/
 def certCost : Nat := 4600
 
 /-- The place of the cheapest route that accepts the machine. Routes are
@@ -146,7 +169,7 @@ def bestRoute {m : Nat} (M : TM m 2) : Option Nat := Id.run do
   let mut best : Option (Nat × Nat) := none
   let mut i := 0
   for R in (Decidability.M4N2.checkRoutes : List (Route m 2)) do
-    let cost := routeCost.getD i 1000000
+    let cost := (routeCost m).getD i 1000000
     if best.all (fun b => cost < b.2) then
       if R.test M then best := some (i, cost)
     i := i + 1
@@ -228,7 +251,7 @@ def emit (m : Nat) [NeZero m] (plan : Array Row) (certs : Std.HashMap String Str
   let nroutes := (Decidability.M4N2.checkRoutes : List (Route m 2)).length
   let weight (r : Row) : Nat :=
     match r.route with
-    | some i => routeCost.getD i 1000 + 20
+    | some i => (routeCost m).getD i 1000 + 20
     | none => certCost
   -- Cut the list into chunks: each a range of rows.
   let mut cuts : Array (Nat × Nat) := #[]
@@ -344,12 +367,37 @@ def probe (m : Nat) [NeZero m] (plan : Array Row) (kind : Option Nat) (count : N
   s!"    Utmost.Enum.leafB (Decidability.M4N2.checkRoutes : List (Utmost.Route {m} 2)) entries [] {hint} c) = true := by\n" ++
   "  decide +kernel\n"
 
+deriving instance Repr for Utmost.Typed.Ans
+deriving instance Repr for Utmost.Typed.Table
+deriving instance Repr for Utmost.Typed.Cert
+
+/-- A module with one theorem: on `count` tables the plan gives to `typed`,
+    the check of `Utmost.Typed.testC` with the two certificates the search of
+    the route finds written out, so that the kernel checks them and does not
+    search. For timing what a row that carried its typing would cost. -/
+def probeTyped (m : Nat) [NeZero m] (plan : Array Row) (kind count : Nat) : String :=
+  let rows := plan.filter (·.route == some kind)
+  let step := max 1 (rows.size / max 1 count)
+  let picked := (List.range count).filterMap fun i => rows[i * step]?
+  let one (r : Row) : String :=
+    let M := ofCode m 2 r.code
+    let cR : Typed.Cert m 2 := Typed.find 64 32 4096 M
+    let cL : Typed.Cert m 2 := Typed.find 64 32 4096 M.reflect
+    s!"  Utmost.Typed.testC 32 4096\n    (({(repr cL).pretty 1000000}) : Utmost.Typed.Cert {m} 2)\n" ++
+    s!"    (({(repr cR).pretty 1000000}) : Utmost.Typed.Cert {m} 2)\n" ++
+    s!"    (Utmost.TM.ofCode {m} 2 {r.code})"
+  "import Decidability.M4N2.CheckRoutes\nimport Utmost.Enumerate\n\n" ++
+  "set_option maxRecDepth 100000 in\nset_option maxHeartbeats 0 in\n" ++
+  s!"/-- {picked.length} of {rows.size} tables of kind {kind}, with their typings. -/\n" ++
+  "theorem probe : (\n" ++ " &&\n".intercalate (picked.map one) ++ ") = true := by\n  decide +kernel\n"
+
 def run (m : Nat) [NeZero m] (args : List String) : IO UInt32 := do
   let n := 2
   let W := Cell.radix m n ^ (m * n)
   match args with
   | "count" :: _ =>
-    IO.println s!"{(leaves m n).size} tables"
+    let ls := leaves m n
+    IO.println s!"{ls.size} tables over {skeletons ls} skeletons"
     return 0
   | "plan" :: rest =>
     let threads := (rest.head?.bind (·.toNat?)).getD 8
@@ -373,6 +421,9 @@ def run (m : Nat) [NeZero m] (args : List String) : IO UInt32 := do
     return 0
   | ["probe-accepted", plan, kind, count] =>
     IO.print (probe m (← readPlan plan) kind.toNat? count.toNat! {} true)
+    return 0
+  | ["probe-typed", plan, kind, count] =>
+    IO.print (probeTyped m (← readPlan plan) kind.toNat! count.toNat!)
     return 0
   | ["probe", plan, _, count, certs] =>
     IO.print (probe m (← readPlan plan) none count.toNat! (← readCerts m n certs))
