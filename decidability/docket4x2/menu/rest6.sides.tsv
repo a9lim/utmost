@@ -1,0 +1,7 @@
+0LA0RB_1RA1LC_0LD---_1LB0LD	--left 0,2/1,2/1,2 --right 0,2/1,2/1,3/4,3/1,5/1,3 --lprod 0,1/2,5/5,3/4,5/5,5/5,5 --rprod 0,1/1,1 --regrow
+---1LB_1LC0LB_1RD0LA_0RD1RC	--left 0,1/1,1 --right 0,1/1,1 --rprod 0,1/1,1 --regrow
+0LA0RB_1RA0LC_1LD---_1LB0LD	--left 0,2/1,2/1,2 --right 0,1/1,1 --lprod 0,1/1,1 --rprod 0,1/1,1 --regrow
+0LA1LB_1RC1LA_1RD0RC_1RA---	--left 0,1/1,1 --right 0,1/1,1 --lprod 0,1/1,1 --regrow
+---1LB_0LC0LB_1LA0RD_1RC1RD	--left 0,1/1,1 --right 0,1/1,1 --regrow
+---0LB_1LC1RD_1LA1LC_1RB0RB	--left 0,2/1,2/1,3/4,3/1,2 --right 0,1/1,1 --rprod 0,1/4,2/3,4/4,4/4,4 --regrow
+---1LB_0LC1LD_0RD0LA_1RC0LD	--left 0,1/1,1 --right 0,2/1,2/3,2/1,2 --lprod 0,1/2,2/2,2 --rprod 0,1/1,1 --regrow

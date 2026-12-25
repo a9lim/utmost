@@ -1,0 +1,11 @@
+machine	why	left_states	right_states	source	transitions	levels	remaining	conflicts	splits_tried	seconds
+---0LB_0LA0LC_1RD1LA_1RC0LD	no-rank	1	4	alternate-left-1	46	3	24	152766	3	27.390
+---0LB_0LC1RC_1LA0RD_1RD1RC	timeout	16	60	patched-2	10446	57	3329	430775	1	120.040
+---0LB_0RC0LD_1RC0LA_1LC1RB	no-rank	1	3	alternate-left-1	37	7	17	161312	3	20.855
+---0LB_0RC1LD_1RC0LD_0LC0LA	no-rank	1	2	alternate-left-1	24	5	15	166568	3	33.043
+---0LB_1LA0LC_1RD0RC_1RB0RB	no-rank	8	8	learn-right-1	819	13	153	218743	2	28.391
+---0LB_1LA0RC_1LD1RB_1RB0LB	no-rank	5	4	learn-right-1	237	12	74	218529	2	14.051
+---0LB_1LA0RC_1LD1RB_1RB0RC	no-rank	5	4	learn-right-1	229	12	74	218529	2	13.785
+---0LB_1LA0RC_1LD1RB_1RB1LA	no-rank	4	7	learn-left-1	332	7	98	214781	2	13.998
+---0LB_1LA0RC_1LD1RB_1RB1RA	no-rank	5	4	learn-right-1	234	12	74	218529	2	12.368
+---0LB_1LA0RC_1LD1RB_1RB1RC	no-rank	3	9	learn-left-1	303	8	96	219614	2	14.184
