@@ -796,36 +796,50 @@ fn typing(
 /// at most one way: for each state `q` that can enter a cell, every move
 /// further out made while the cell deals with `q` (whatever the cell held,
 /// whatever came back from beyond) leaves the same symbol in the cell and
-/// goes out in the same state. Section 16 of the note.
+/// goes out in the same state. What a cell can hold and what can come back
+/// are the least sets closed under the table. Section 16 of the note.
 fn carry(k: usize, symbols: usize, st: &[(usize, usize, usize, Dir, usize)], dir: Dir) -> bool {
     let tr = lookup(k, symbols, st);
     let enters: Vec<usize> = (0..k)
         .filter(|&q| st.iter().any(|x| x.3 == dir && x.4 == q))
         .collect();
-    let back: Vec<usize> = (0..k)
-        .filter(|&q| st.iter().any(|x| x.3 != dir && x.4 == q))
-        .collect();
-    for &q in &enters {
-        let mut passed: Option<(usize, usize)> = None;
-        let mut todo: Vec<(usize, usize)> = (0..symbols).map(|x| (q, x)).collect();
-        let mut seen = vec![false; k * symbols];
-        while let Some((s, c)) = todo.pop() {
-            if std::mem::replace(&mut seen[s * symbols + c], true) {
-                continue;
+    // `held[x]`: a cell can hold `x` when it is entered from the inside.
+    // `back[q]`: the states in which a margin entered in `q` can come back.
+    let mut held = vec![false; symbols];
+    held[0] = true;
+    let mut back = vec![0u32; k];
+    loop {
+        let mut grew = false;
+        for &q in &enters {
+            let mut passed: Option<(usize, usize)> = None;
+            let mut todo: Vec<(usize, usize)> =
+                (0..symbols).filter(|&x| held[x]).map(|x| (q, x)).collect();
+            let mut seen = vec![false; k * symbols];
+            while let Some((s, c)) = todo.pop() {
+                if std::mem::replace(&mut seen[s * symbols + c], true) {
+                    continue;
+                }
+                let Some((w, d, r)) = tr[s * symbols + c] else {
+                    continue;
+                };
+                if d != dir {
+                    if back[q] & (1 << r) == 0 || !held[w] {
+                        back[q] |= 1 << r;
+                        held[w] = true;
+                        grew = true;
+                    }
+                    continue;
+                }
+                if *passed.get_or_insert((w, r)) != (w, r) {
+                    return false;
+                }
+                todo.extend((0..k).filter(|&b| back[r] & (1 << b) != 0).map(|b| (b, w)));
             }
-            let Some((w, d, r)) = tr[s * symbols + c] else {
-                continue;
-            };
-            if d != dir {
-                continue;
-            }
-            if *passed.get_or_insert((w, r)) != (w, r) {
-                return false;
-            }
-            todo.extend(back.iter().map(|&b| (b, w)));
+        }
+        if !grew {
+            return true;
         }
     }
-    true
 }
 
 /// What one irreducible machine (a component with its exits as halts) is.
