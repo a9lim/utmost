@@ -40,7 +40,7 @@ takes, and nothing about whether the case's argument is right.
 | B3 | `OneInk`: every instruction writes the same non-blank symbol | 49,728 | 0.1% | **[L]** |
 | B4 | `Pushdown`: every instruction moving one way writes a blank | 810,760 | 1.4% | **[L]** |
 | B5 | `Sustained`: cells the machine has visited cannot carry the head left for ever, or not right | 1,569,289 | 2.8% | **[L]** |
-| B6 | `OneTurn`: a single instruction in one direction | 35,107 | 0.1% | **[L]** for 11,185 (the loop on `1`, section 3.6); **[Lit]** for 23,922 |
+| B6 | `OneTurn`: a single instruction in one direction | 35,107 | 0.1% | **[L]** for 23,146 (the loop on `1`, and the loop on `0` whose turn writes `1`; section 3.6); **[Lit]** for 11,961 |
 | B7 | `Margin`: the cells beyond the input, on either side, only ever hold one of finitely many words (section 10) | 1,999,873 | 3.6% | **[H]** |
 | B8 | `Typed`: on each side those cells hold finitely many words, or words of finitely many types that fix how the margin answers the head (section 11) | 282,476 | 0.5% | **[H]** |
 | B9 | `Carry`: one side as in B7 or B8; on the other, requests are passed down the margin in a bounded number of ways (section 16) | 121,885 | 0.2% | **[H]** |
@@ -49,7 +49,8 @@ takes, and nothing about whether the case's argument is right.
 Read downward, each case holds what the cases above it did not take. So:
 
 - settled with nothing taken from the literature: 55,670,663 orbits (99.5%),
-  and 11,185 of B6 since section 3.6 was proved for the loop on `1`;
+  and 23,146 of B6 since section 3.6 was proved for the loop on `1` and for
+  the loop on `0` whose turn writes `1`;
 - settled if `(3, 2)` and the single-instruction theorem are granted:
   55,844,392 (99.8%);
 - open: **114,161 strongly connected four-state machines (0.2%)**.
@@ -357,7 +358,7 @@ leftmost visited one up to the head holds a symbol some right move writes
 decider's number of steps is as large. At depth 0 the Lean test is not off:
 it passes when no instruction moves left, or none right.
 
-### 3.6 `OneTurn` **[Lean, but for the loop on `0`: by hand in part, else Lit]**
+### 3.6 `OneTurn` **[Lean, but for the loop on `0` whose turn writes `0`: by hand in outline, else Lit]**
 
 Two symbols and a single left-moving instruction. The tool's test is that and
 nothing more (`lefts == 1`, or one right-moving instruction), tried after the
@@ -381,7 +382,10 @@ on the list). Two shapes are left, by the symbol the loop reads.
 | | 35,107 | 5,586 | 333 |
 
 "In the Lean core" is what the first eleven routes of the class theorem
-leave (`margin` and `typed` take the rest of the 35,107; section 22).
+leave (`margin` and `typed` take the rest of the 35,107; section 22). Since
+then `sweep` has taken 986 of the 1,356 of shape (A) there, and 370 were
+left: 264 with the turn writing `1`, which the argument below now takes, and
+106 with the turn writing `0`.
 
 Two facts hold in both shapes, with `hi` the rightmost cell visited. Every
 cell right of the head up to `hi` holds `1`: it was last left by the loop.
@@ -420,56 +424,134 @@ the first `0`, where `δ(q, 0)` halts or is `(c, R, p)`.
 The three claims were first checked by simulation: 3,000 of the 11,185, a
 dozen random tapes each from every state, no exception.
 
-*In Lean.* `OneTurn.machineDecidedBy`, for any number of states: a two-symbol
-machine with exactly one instruction moving left is decided from every state
-and tape unless that instruction is the loop `δ(q, 0) = (1, L, q)`; the same
-for one moving right. The test is `oneB M || oneB M.reflect`, the family
-`OneTurn.family`. The decider is `Pushdown`'s when every left move writes a
-blank and a bounded simulation otherwise, the crossing lemma applied to the
-depth bound above (or to depth one when `q' ≠ q`). The same test written
-again in Rust (`examples/oneturn_flags.rs`) agrees with the Lean one
-(`decidability/open4x2/OneTurnFlags.lean`) on all 403,361 orbits of `(3, 2)`,
-on 200,000 random `(4, 2)` tables and on the 35,107. Of the 35,107 it passes
-on exactly the 11,185 of shape (B), 4,230 of them in the Lean core, and of
-the 333 on 103. All 11,185 have the loop moving right, so they pass by the
-mirror image; in 876 of them the walk reaches `q`, and none of those is in
-the Lean core.
+*In Lean.* The depth bound above, for any number of states
+(`OneTurn.boundedOn`, and `boundedOn_hop` for depth one when `q' ≠ q`), with
+the crossing lemma for a bound that depends on the tape. Of the 35,107,
+11,185 have shape (B), 4,230 of them in the Lean core, and of the 333, 103.
+All 11,185 have the loop moving right, so they pass by the mirror image; in
+876 of them the walk reaches `q`, and none of those is in the Lean core. The
+theorem and the test are below, after shape (A).
 
-**Shape (A): by hand, not in Lean.** The loop runs left turning zeros into
-ones and stops at the first `1`, where `δ(q, 1)` halts or is `(c, R, p)`.
-Since cells between the head and `hi` hold `1`, the loop can start only on a
-cell the head is on for the first time. So a run is a sequence of *rounds*:
-from a new cell `y` holding `0`, left to the nearest `1`, at `x = y - k`;
-the turn writes `c`; the walk from `p` over the `k` ones just written writes
-`w₀ … w_{k-1}` and arrives on the next new cell in its state `p_k`; then
-right over new cells until `q` meets a `0` again. The walk's instructions
-all read `1`, so `p_i` and `w_i` are one fixed sequence, periodic after at
-most `m` terms. Four things follow. The first, the first half of the third,
-and that the loop starts only on new cells were checked on 3,000 of the
-23,922; the rest is argument only.
+**Shape (A).** The loop runs left turning zeros into ones and stops at the
+first `1`, where `δ(q, 1)` halts or is `(c, R, p)`. Since cells between the
+head and `hi` hold `1`, the loop can start only on a cell the head is on for
+the first time. So a run is a sequence of *rounds*: from a new cell `y`
+holding `0`, left to the nearest `1`, at `x = y - d`; then right again over
+the `d + 1` ones, in the states `u_0 = q, u_1, …, u_d`, where `u_{i+1}` is
+the state `δ(u_i, 1)` leads to, writing `ω_0 = c, ω_1, …, ω_d`, and onto the
+next new cell in `u_{d+1}`; then right over new cells until `q` meets a `0`
+again. The walk's instructions all read `1`, so `u` and `ω` are one fixed
+sequence each, periodic after at most `m` terms.
 
-- A run left that leaves the stored tape never ends, so a halting run stays
-  right of the tape's left end. What has to be bounded is how often a round
-  comes back down past a given boundary.
-- The tape left of `hi` is a stack. A round reads only its top block
-  `1 0^{k-1}` and replaces it by `c w₀ … w_{k-1}` and what the walk over new
-  cells writes.
-- If `c = 1` the head never again goes left of the first turn, and past the
-  stored tape the next `k` is a function of `k` alone. If some `w_i` in the
-  periodic part is `1`, `k` is at most `2m + 1` from the second round on, and
-  the argument of (B) would finish. If the periodic part is all zeros, `k`
-  can grow, by a step that depends on `k` modulo the period: a counter with
-  resets, which halts within a bound or never (the lemma of
-  `lean/Utmost/Threshold.lean` once per stretch between resets).
-- If `c = 0` the turn erases the `1` it stopped at and the next round can
-  reach below it: the block lengths are a stack of counters, read modulo the
-  period, and the machine is a deterministic pushdown system on them. That
-  is decidable, with a bound on the returns past a boundary that does not
-  depend on the tape beyond it; I have not written the bound out.
+*The crossings are bounded by how far right the head gets* (every `c`). Let
+`γ` be `1` when the head is right of a boundary `β`, in `q`, on a `0`, and
+`0` otherwise. At every moment
 
-Of the 1,356 machines of shape (A) in the Lean core, 825 have `c = 0` and a
-walk that writes only zeros, 248 have `c = 1` and such a walk, and 187 a walk
-whose periodic part is all zeros after some ones.
+    (crossings of β from right to left) + γ  ≤  hi − start + 1.
+
+A step of the loop has `γ = 1` before it, and it is a crossing only if it
+lands left of `β`, where `γ = 0`. A step right onto a cell already visited
+lands on a `1`, so `γ = 0` after it. A step right onto a new cell raises
+`hi`. So a bound on `hi` in halting runs gives the decider, and the rest is
+about `hi`.
+
+**Shape (A) with `c = 1`, or with `δ(q, 1)` halting: the bound, by hand.**
+
+1. *A run left over nothing but zeros never ends*: the machine is in `q` on
+   a `0` with zeros all the way left, and that stays so. Hence a halting run
+   stays right of the tape's left end and writes nothing left of it.
+2. *The frontier system.* Take the head on a new cell `y` beyond the stored
+   tape, in state `s`, and let `d` be the distance to the nearest `1` below.
+   What happens until the next new cell depends on `(s, d)` only:
+   - `s ≠ q`: `δ(s, 0)` halts; or writes `0`, giving `(s', d + 1)`; or
+     writes `1`, giving `(s', 1)`.
+   - `s = q`: a round. It halts if one of `u_0, …, u_d` halts on `1`. If not
+     it arrives on `y + 1` in `u_{d+1}`, and the nearest `1` is now at
+     distance `1 + tz(d + 1)`, where `tz(i)` counts the zeros at the end of
+     `ω_0 … ω_{i-1}`. Since `ω_0 = 1` that is at most `d + 1`: the `1` the
+     round stopped at is still there, and nothing below it is read again.
+
+   So `hi` is where the system started plus the number of steps it has made.
+   (With no `1` at all on the tape, `q` on a new cell is case 1 and the other
+   states do as above.)
+3. *It is a counter with resets.* Carry `a = u_d` along with `s`, so that the
+   control is `(s, a)`, `m²` values, and the counter is `d`. Let `u` have
+   period `λ` after at most `m` terms. If the periodic part of `ω` holds a
+   `1` then `tz ≤ m` always, and every round lands at `d ≤ m + 1`. If it
+   holds none, let `k < m` be the place of the last `1` of `ω`: for `d ≥ k`,
+   `tz(d + 1) = d − k`, so the round lands at `d + 1 − k`, and for `d ≥ 2m`
+   the state to carry there, `u_{d+1−k}`, is `u_{d + k(λ−1) + 1}`: what
+   `k(λ − 1) + 1` more steps of the walk make of `a`. So from `d = 2m` up a
+   step either halts, or adds a fixed number, at most `1`, to `d` without
+   reading it, or lands at `d ≤ 2m + 1` (a *reset*: a `1` written on a new
+   cell, or a round in the first case).
+4. *The bound.* `lean/Utmost/Threshold.lean` proves that a system whose steps
+   from `H` up do not read the counter and raise it by at most `D`, and from
+   below `H` land at `J` at most, keeps its counter at or under
+   `L₀ + J + H + N·D` in a run that halts, `N` the number of controls. The
+   stretch after the last reset is such a run, of the system with the resets
+   made halts; it halts, since if not the real run would follow it for ever;
+   and it starts at `L₀ ≤ J`, or at `d₀` if there was no reset. With
+   `N = m²`, `H = 2m`, `D = 1`, `J = 2m + 1` and
+   `d₀ ≤ left + right + 1` (by 1):
+
+       d  ≤  K = d₀ + 6m + 2 + m²,
+
+   and a run that halts repeats no configuration, so the system makes fewer
+   than `m²·(K + 1)` steps and `hi < right + 1 + m²·(K + 1)`.
+
+Probed (`probe1.py`, not kept) before formalising, on the 264 machines of
+this shape that the Lean core then held and on 250 three-state ones, eight
+random tapes each from every state: the system gives the state and the
+distance at every new cell beyond the tape, the crossings never exceed
+`hi − start + 1`, `tz ≤ m` in the first case and `tz(d + 1) = d − k`,
+`u_{d+1−k} = σ^{k(λ−1)+1}(u_d)` in the second. No exception.
+
+*In Lean* (`lean/Utmost/TurnLoop.lean`, any number of states).
+`TurnLoop.boundedOn`: a machine whose one instruction moving left is
+`δ(q, 0) = (1, L, q)`, with `δ(q, 1)` halting or writing `1`, crosses every
+boundary at most `2·(right + m²·(K + 1) + 2) + 1` times before it halts,
+`K = left + right + 6m + 3 + m²`. The proof is the one above, with these
+differences.
+
+- One threshold, `2m`, serves both cases of step 3, and the first case is
+  proved as `tz ≤ 2m`; the hand version has `m` there.
+- A state that halts on `1` counts as a state the walk stays in, writing
+  `1`. A walk that halts is then an instance of the first case, and "the
+  turn halts or writes `1`" is the one condition `wr M q = 1`.
+- The system is defined on every `(s, a, d)`, and it agrees with the system
+  that has no resets only where `a = u_d`, which holds along a run
+  (`cons_run`). `Threshold` wants its hypothesis for every counter, so the
+  system without resets reads the state to carry from `a`, not from `d`.
+- With no `1` on the tape the system runs with a counter that means nothing
+  (`Mode.blank`). Its rounds are then wrong, and never taken: `q` on a new
+  cell with a blank tape is case 1.
+- The lemma for resets (`Resets.halts_within`) is stated for any two systems
+  that differ only where one halts and the other lands at `J` at most.
+
+**The theorem.** `OneTurn.machineDecidedBy`, for any number of states: a
+two-symbol machine with exactly one instruction moving left is decided from
+every state and tape unless that instruction is the loop
+`δ(q, 0) = (1, L, q)` and `δ(q, 1)` writes `0`; the same for one moving
+right. The test is `oneB M || oneB M.reflect`, the family `OneTurn.family`.
+The decider is `Pushdown`'s when every left move writes a blank and a
+bounded simulation otherwise, the crossing lemma with the sum of the two
+bounds. The same test written again in Rust (`examples/oneturn_flags.rs`)
+agrees with the Lean one (`decidability/open4x2/OneTurnFlags.lean`), as do
+the tests of the two shapes, on all 403,361 orbits of `(3, 2)`, on 200,000
+random `(4, 2)` tables, on the 35,107 and on the 370. Of the 35,107 the test
+passes on 23,146, the 11,185 of shape (B) and the 11,961 of shape (A) whose
+turn writes `1`; of the 370 on 264.
+
+**Shape (A) with `c = 0`: by hand in outline, not in Lean.** This is what the
+theorem leaves: 11,961 of the 35,107, and 106 of the 370. The turn erases
+the `1` it stopped at, so `1 + tz(d + 1)` can be `d + 2` and the next round
+reaches below: the tape left of `hi` is a stack of blocks `1 0^{d-1}`, a
+round replaces the top one by `ω_0 … ω_d`, and the block lengths are counters
+read through `u`, that is, exactly below `m` and modulo the period above.
+The machine is a deterministic pushdown system on them. That is decidable,
+with a bound on the returns past a boundary that does not depend on the tape
+beyond it; I have not written the bound out.
 
 ### 3.7 Counts by case and by size of the hardest component
 
@@ -2214,59 +2296,71 @@ the core). `routes` is now `one-sided`, `fenced`, `one-ink`, `pushdown`,
 `sustained-3`, `dead-halt-20`, `frontier`, `absorb`, `first-visit`,
 `one-turn`, `typed`, `carry`, `sweep`, `window-cell`, `window-1`,
 `window-2`, `window-3`, and the list is for two symbols, since `one-turn`
-(`Utmost/OneTurn.lean`) is proved for two only. `carry` is
-`Utmost/Carry.lean` for single cells (section 16), `sweep` is
-`Utmost/Sweeper.lean` with a sweeper on one side (section 23.3). The decider
-still depends on `propext` and `Quot.sound` only. `margin` is left out, as
-the paragraph above said it could be: its decider runs the machine for a
-number of steps exponential in the longest margin word allowed (32 cells,
-so more than 2^64 steps on any input) with no early exit and never returns,
-where `typed` follows a finite system; the count below confirms that no
-machine is lost by it.
+(`Utmost/OneTurn.lean`, `Utmost/TurnLoop.lean`, section 3.6) is proved for
+two only. `carry` is `Carry.testB` of `Utmost/Carry.lean`, with blocks of
+one, two or three cells (section 16); `sweep` is `Utmost/Sweeper.lean` with
+a sweeper on one side (section 23.3). The decider still depends on `propext`
+and `Quot.sound` only. `margin` is left out, as the paragraph above said it
+could be: its decider runs the machine for a number of steps exponential in
+the longest margin word allowed (32 cells, so more than 2^64 steps on any
+input) with no early exit and never returns, where `typed` follows a finite
+system; the count below confirms that no machine is lost by it.
 
 | | Orbits |
 |---|---:|
 | Left by the five routes of section 3 | 2,553,502 |
-| Left by the first eleven (through `typed`; exact) | 203,390 |
-| of the 207,620 above, `one-turn` takes | 4,230 |
-| `carry` takes | 98,416 |
-| `sweep` takes | 13,160 |
-| **Left by the first thirteen** (exact) | **91,814** |
-| the four windows, on every tenth of those (9,182) | 0 |
-| **`Core`: left by all seventeen** | **at most 91,814** |
+| Left by the nine read off the table and `typed` (the 207,620 above) | 207,620 |
+| `one-turn` takes, of those | 4,631 |
+| **Left by the first eleven** (exact) | 202,989 |
+| `carry` takes | 104,734 |
+| `sweep` takes | 11,434 |
+| **Left by the first thirteen** (exact) | **86,821** |
+| the four windows, on a tenth of the 91,814 of the first count (9,182) | 0 |
+| **`Core`: left by all seventeen** | **at most 86,821** |
 
-- **What the 91,814 are**, by the tool's cases: 86,715 of the 114,161 of its
-  core (B10), 4,729 of the 121,885 of `Carry` (B9; these need the blocks of
-  two or three cells that the Lean family does not have), and 370 of the
-  35,107 `OneTurn` (the loop `δ(q, 0) = (1, L, q)`, section 3.6). `sweep`
-  takes 10,585 of the tool's core, 1,589 of `Carry` and 986 of `OneTurn`.
-- **Dropping `margin` loses nothing**: the first eleven leave 203,390 =
-  207,620 − 4,230, the 4,230 being exactly what `one-turn` adds.
+- **Counted twice.** The first count, the same day, had `carry` for single
+  cells and `one-turn` without the loop on a blank: the first eleven left
+  203,390, `carry` took 98,416, `sweep` 13,160, and 91,814 were left. With
+  blocks `carry` takes every machine single cells took and 6,318 more (all
+  of the tool's `Carry`), and `one-turn` takes 401 more. The stages above
+  are those of the first count with the new letters of `one-turn` and
+  `carry` joined in; `sweep` was not run again, its letter being known for
+  every machine the new `carry` leaves.
+- **What the 86,821 are**, by the tool's cases: 86,715 of the 114,161 of its
+  core (B10), none of `Carry` (B9), and 106 of the 35,107 `OneTurn` (the
+  loop `δ(q, 0) = (1, L, q)` whose turn `δ(q, 1)` writes a blank, section
+  3.6). So the Lean core is the tool's core less what `dead-halt-20` and
+  `sweep` take of it (16,861 and 10,585), and those 106.
+- **Dropping `margin` loses nothing**: the nine and `typed` leave the same
+  207,620 as the eleven with `margin` did.
 - **The windows.** `0LA0LB_1LC---_1RC0RD_0RC0RA`, the one machine known to
-  pass `window-3` and nothing before it, passes `carry`, so no machine is
-  known that a window takes from the 91,814; by the sample they take fewer
-  than about 30.
-- **Compiled cost** on a machine the earlier routes reject: 2 ms for
+  pass `window-3` and nothing before it in the old order, passes `carry`,
+  so no machine is known that a window takes from the core; by the sample
+  they take fewer than about 30.
+- **Compiled cost** on a machine the earlier routes reject: 2 to 3 ms for
   `carry`, 23 ms for `sweep`.
-- **What a decider costs to run.** `typed` answers at once. `carry`'s fuel
-  is a tower in the width of the tape (section 16, "In Lean"), `one-turn`'s
-  is too large to run, and `sweep` runs its system for
-  `s · (J + H + s · D + 1)` steps, where `s = n^w · w · m ·` (the two table
-  sizes), `w` is the width of the tape and `J`, `H`, `D` come from the
-  table: 33,664 steps on the blank tape and 33.6 million on four cells for
-  the first sample machine. All pass the audit; none but `typed` is a
-  decider one would run on a long tape.
+- **What a decider costs to run.** `typed` answers at once, and so does
+  `carry` since its level is compared by its number of digits and never
+  formed (600 decisions on tapes of up to 100 cells in about a second, by
+  the run of section 16; 2,032 decisions on tapes of up to six cells agree
+  with plain runs here). `one-turn` decides by the crossing lemma up to a
+  bound on crossings, with a fuel that was not run, and `sweep` runs its
+  system for `s · (J + H + s · D + 1)` steps, where `s = n^w · w · m ·` (the
+  two table sizes), `w` is the width of the tape and `J`, `H`, `D` come
+  from the table: 33,664 steps on the blank tape and 33.6 million on four
+  cells for the first sample machine. All pass the audit.
 
 For `(3, 2)` with the seventeen, exactly: the five leave 3,958,
-`dead-halt-20` takes 401, `one-turn` 103, `typed` 3,208, `carry` 150,
-`sweep` 20, the windows none, and **76** are left where 275 were.
+`dead-halt-20` takes 401, `one-turn` 218, `typed` 3,098, `carry` 158,
+`sweep` 15, the windows none, and **68** are left where 275 were.
 
 **Run for this paragraph:** `cores 4 2 11` on the 271,153 machines of the
 tool's three lists (its core, `Carry`, `OneTurn`), which hold the 207,620;
 `cores 4 2 12 11` on the 203,390 left, `cores 4 2 13 12` on the 104,974
 left, `cores 4 2 17 13` on every tenth of the 91,814; eight processes, ten
-minutes in all, six of them `sweep`. `cores 3 2` on the 34,904 (one
-minute).
+minutes in all, six of them `sweep`. Then, with the two families widened,
+`cores 4 2 10 9` and `cores 4 2 12 11` on the 203,390 again (two minutes).
+`cores 3 2` on the 34,904 (one minute).
 
 ## 23. The multiplier regime
 

@@ -33,8 +33,9 @@ accept decides:
    the table: `one-sided`, `fenced`, `one-ink`, `pushdown`, `sustained-3`;
 2. `dead-halt-20` (`Utmost/DeadHalt.lean`), then `frontier`, `absorb`,
    `first-visit` and `one-turn` (`Utmost/OneTurn.lean`: a single left
-   instruction, or a single right one, that is not the loop on a blank
-   writing a 1), also read off the table;
+   instruction, or a single right one, unless it is the loop on a blank
+   writing a 1 in a state whose other instruction writes a blank), also
+   read off the table;
 3. `typed`, `carry` and `sweep` (`Utmost/Typed.lean`, `Utmost/Carry.lean`,
    `Utmost/Sweeper.lean`, with the bounds of the tool), which search for a
    table and check it; `carry` is the family with blocks of one, two or

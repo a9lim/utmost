@@ -2,15 +2,16 @@ import Utmost.FirstVisit
 import Utmost.OneSided
 import Utmost.Pushdown
 import Utmost.Pigeonhole
+import Utmost.TurnLoop
 
 /-!
 # Two symbols and one instruction moving left
 
 A two-symbol machine with exactly one instruction moving left,
 `δ(q, a) = (b, L, q')`. This file decides every such machine, for any number
-of states, **unless the instruction is the loop `δ(q, 0) = (1, L, q)`**, and
-every mirror image of one (`machineDecidedBy`, test `oneB M || oneB M.reflect`,
-`family`). The cases:
+of states, **unless the instruction is the loop `δ(q, 0) = (1, L, q)` and
+`δ(q, 1)` writes `0`**, and every mirror image of one (`machineDecidedBy`,
+test `oneB M || oneB M.reflect`, `family`). The cases:
 
 * `q' ≠ q` (`Hop`). After a move left the machine is not in `q`, so it never
   moves left twice in a row: the head is never more than one cell left of the
@@ -22,8 +23,10 @@ every mirror image of one (`machineDecidedBy`, test `oneB M || oneB M.reflect`,
   ones without changing them and stops at the first `0`. This is the case
   with an argument of its own, and the rest of this header is about it.
 * `δ(q, 0) = (1, L, q)`: the machine runs left turning zeros into ones and
-  stops at the first `1`. That shape is not decided here; see
-  `decidability/targets/4x2-structure.md`, section 3.6.
+  stops at the first `1`, where `δ(q, 1)`, the turn, halts or sends it right
+  again. If the turn halts or writes `1` the crossings are bounded, by the
+  argument of `Utmost/TurnLoop.lean`. If it writes `0` the machine is not
+  decided here; see `decidability/targets/4x2-structure.md`, section 3.6.
 
 ## The argument for the loop on `1`
 
@@ -779,15 +782,16 @@ theorem loop_of_check {M : TM m 2} {q : Fin m} (h : loopB M q = true) : Loop M q
   exact ⟨of_decide_eq_true h.1, only_of_check h.2⟩
 
 /-- The instruction `δ(q, a)` moves left, and it is not the loop that reads
-    `0` and writes `1`. -/
+    `0` and writes `1`, unless `δ(q, 1)` halts or writes `1`. -/
 def kindB (M : TM m 2) (q : Fin m) (a : Fin 2) : Bool :=
   match M.trans q a with
   | .step b .L q' =>
-    !(Decidable.decide (q' = q) && Decidable.decide (a = 0) && Decidable.decide (b = 1))
+    !(Decidable.decide (q' = q) && Decidable.decide (a = 0) && Decidable.decide (b = 1)) ||
+      Decidable.decide (TurnLoop.wr M q = 1)
   | _ => false
 
 /-- The test: exactly one instruction of `M` moves left, and it is not a loop
-    `δ(q, 0) = (1, L, q)`. -/
+    `δ(q, 0) = (1, L, q)` with `δ(q, 1)` writing `0`. -/
 def oneB (M : TM m 2) : Bool :=
   (List.finRange m).any fun q => (List.finRange 2).any fun a => onlyB M q a && kindB M q a
 
@@ -796,15 +800,26 @@ def oneB (M : TM m 2) : Bool :=
 def leftB (M : TM m 2) : Bool :=
   (List.finRange m).any (loopB M)
 
+/-- The bound on crossings for the tape `t` that serves every shape: the one
+    above and the one for the loop on `0`. -/
+def boundAll (m : Nat) (t : Tape 2) : Nat :=
+  bound m t + TurnLoop.bound m t
+
+theorem boundedOn_mono {M : TM m 2} {C C' : Tape 2 → Nat} (h : BoundedOn M C)
+    (hle : ∀ t, C t ≤ C' t) : BoundedOn M C' :=
+  fun q t T hT β => Nat.le_trans (h q t T hT β) (hle t)
+
 /-- The decider for a machine that passes `oneB`: the decider of `Pushdown`
     if every move left writes a blank, and a bounded simulation if not. -/
 def decideLeft (M : TM m 2) (q : Fin m) (t : Tape 2) : Bool :=
-  if Pushdown.popsB M then Pushdown.decideLeft M q t else decideOn (bound m) M q t
+  if Pushdown.popsB M then Pushdown.decideLeft M q t else decideOn (boundAll m) M q t
 
 /-- A machine with one instruction moving left that passes the test and does
     not write a blank with it crosses boundaries a bounded number of times. -/
 theorem boundedOn_of_check {M : TM m 2} (h : oneB M = true) (hP : Pushdown.popsB M = false) :
-    BoundedOn M (bound m) := by
+    BoundedOn M (boundAll m) := by
+  have hle1 : ∀ t : Tape 2, bound m t ≤ boundAll m t := fun t => Nat.le_add_right _ _
+  have hle2 : ∀ t : Tape 2, TurnLoop.bound m t ≤ boundAll m t := fun t => Nat.le_add_left _ _
   obtain ⟨q, _, h1⟩ := List.any_eq_true.1 h
   obtain ⟨a, _, h2⟩ := List.any_eq_true.1 h1
   rw [Bool.and_eq_true] at h2
@@ -841,17 +856,19 @@ theorem boundedOn_of_check {M : TM m 2} (h : oneB M = true) (hP : Pushdown.popsB
             rw [hpops] at hP
             exact absurd hP (by decide)
           · exact hb1
-        have ha : a = 1 := by
-          rcases sym_cases a with ha0 | ha1
-          · have hk' : (!(Decidable.decide (q' = q) && Decidable.decide (a = 0) &&
-                Decidable.decide (b = 1))) = true := hk
-            rw [decide_eq_true hq, decide_eq_true ha0, decide_eq_true hb] at hk'
-            exact absurd hk' (by decide)
-          · exact ha1
-        rw [hq, hb, ha] at hM
-        rw [ha] at honly
-        exact boundedOn ⟨hM, honly⟩
-      · refine boundedOn_hop (q := q) (a := a) ⟨honly, fun w p hw => ?_⟩
+        rcases sym_cases a with ha | ha
+        · -- the loop on `0`: the turn halts or writes `1`
+          have hk' : (!(Decidable.decide (q' = q) && Decidable.decide (a = 0) &&
+              Decidable.decide (b = 1)) || Decidable.decide (TurnLoop.wr M q = 1)) = true := hk
+          rw [decide_eq_true hq, decide_eq_true ha, decide_eq_true hb] at hk'
+          have hwr : TurnLoop.wr M q = 1 := of_decide_eq_true hk'
+          rw [hq, hb, ha] at hM
+          rw [ha] at honly
+          exact boundedOn_mono (TurnLoop.boundedOn ⟨hM, honly⟩ hwr) hle2
+        · rw [hq, hb, ha] at hM
+          rw [ha] at honly
+          exact boundedOn_mono (boundedOn ⟨hM, honly⟩) hle1
+      · refine boundedOn_mono (boundedOn_hop (q := q) (a := a) ⟨honly, fun w p hw => ?_⟩) hle1
         rw [hM] at hw
         injection hw with _ _ e3
         rw [← e3]
@@ -863,7 +880,7 @@ theorem machineDecidedBy_left (M : TM m 2) (h : oneB M = true) :
   unfold decideLeft
   cases hP : Pushdown.popsB M with
   | true => exact Pushdown.machineDecidedBy_left M (Pushdown.pops_of_check M hP) q t
-  | false => exact machineDecidedBy_on M (bound m) (boundedOn_of_check h hP) q t
+  | false => exact machineDecidedBy_on M (boundAll m) (boundedOn_of_check h hP) q t
 
 /-- The decider for a machine that passes the test or whose mirror image
     does. -/
@@ -872,8 +889,8 @@ def decide (M : TM m 2) (q : Fin m) (t : Tape 2) : Bool :=
 
 /-- Halting is decidable, from every state and every finite-support tape, for
     every two-symbol machine with a single instruction moving left, unless
-    that instruction is a loop `δ(q, 0) = (1, L, q)`; and for every mirror
-    image of such a machine. -/
+    that instruction is a loop `δ(q, 0) = (1, L, q)` and `δ(q, 1)` writes `0`;
+    and for every mirror image of such a machine. -/
 theorem machineDecidedBy (M : TM m 2) (h : (oneB M || oneB M.reflect) = true) :
     MachineDecidedBy M (decide M) := by
   intro q t
@@ -897,14 +914,36 @@ theorem oneB_of_leftB {M : TM m 2} (h : leftB M = true) : oneB M = true := by
   unfold kindB
   rw [of_decide_eq_true h1.1]
   show (!(Decidable.decide (q = q) && Decidable.decide ((1 : Fin 2) = 0) &&
-    Decidable.decide ((1 : Fin 2) = 1))) = true
+    Decidable.decide ((1 : Fin 2) = 1)) || Decidable.decide (TurnLoop.wr M q = 1)) = true
   rw [show Decidable.decide ((1 : Fin 2) = 0) = false from by decide, Bool.and_false,
     Bool.false_and]
   rfl
 
+/-- The test restricted to the shape `Utmost/TurnLoop.lean` adds: the one
+    instruction moving left is a loop `δ(q, 0) = (1, L, q)`, and `δ(q, 1)`
+    halts or writes `1`. -/
+def turnB (M : TM m 2) : Bool :=
+  (List.finRange m).any fun q =>
+    Decidable.decide (M.trans q 0 = .step 1 .L q) && onlyB M q 0 &&
+      Decidable.decide (TurnLoop.wr M q = 1)
+
+/-- Such a machine passes the test. -/
+theorem oneB_of_turnB {M : TM m 2} (h : turnB M = true) : oneB M = true := by
+  obtain ⟨q, hq, h1⟩ := List.any_eq_true.1 h
+  rw [Bool.and_eq_true, Bool.and_eq_true] at h1
+  obtain ⟨⟨h2, h3⟩, h4⟩ := h1
+  refine List.any_eq_true.2 ⟨q, hq, List.any_eq_true.2 ⟨0, List.mem_finRange 0, ?_⟩⟩
+  rw [Bool.and_eq_true]
+  refine ⟨h3, ?_⟩
+  unfold kindB
+  rw [of_decide_eq_true h2]
+  show (!(Decidable.decide (q = q) && Decidable.decide ((0 : Fin 2) = 0) &&
+    Decidable.decide ((1 : Fin 2) = 1)) || Decidable.decide (TurnLoop.wr M q = 1)) = true
+  rw [h4, Bool.or_true]
+
 /-- The two-symbol machines with a single instruction moving left, or a
-    single one moving right, that is not a loop reading `0` and writing
-    `1`. -/
+    single one moving right, unless it is a loop that reads `0` and writes
+    `1` while the same state on a `1` writes `0`. -/
 def family : Family m 2 where
   test M := oneB M || oneB M.reflect
   decide := decide
