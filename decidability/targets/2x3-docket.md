@@ -406,8 +406,15 @@ Repairs tried, all failing for the same reason:
   strict, all of them steps into a halting class.
 
 **What is left.** A level's left weights can depend on the left context
-only, with one fixed choice of coordinates. Either such a level exists
-(none found; the windows and run parities of the menu are of this kind), or
+only, with one fixed choice of coordinates. For additive weights of a
+window that is settled at the level of rounds: a round is
+`P x 0 T ↦ P (x−1) 0 T′ 1` for every `P`, so the old and new words are two
+runs of the window automaton that part at the turn, and "every round
+lowers the sum by 1" is again an exact linear program
+(`../docket2x3/leftpot.py`). It has no solution for windows of 1 to 5
+cells. So a rank, if there is one, has a first level that is weak on some
+rounds and strict on others, over left labels that are not windows, or is
+not additive; none was found. Otherwise
 the machine needs a theorem of its own: the potential above, its 58-state
 check by `decide`, the round map for a start in mid-round (right of the head
 a cell holds one more than after the sweep, and a 0 there is where a later
