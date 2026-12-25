@@ -225,6 +225,13 @@ UTM encoders (`StandardUTMWitness` / `UniformUTMWitness`) must be computable
   `m` and congruent modulo `m!`) have similar successors (`hop_sim`), and a
   halting run has fewer than `m + 2 m n (|L| + 1)(|R| + 1) · m!` exits
   (`go_bound`). The decider (`OneInk.decideInk`) follows the exits.
+- `Utmost/Route.lean` — A `Route` is a test on the table and a decider with
+  no proof attached, so that a class decider built from routes depends on no
+  axiom the proofs of the families use. `Route.first` answers by the first
+  route that accepts a machine, `Route.Core L M` says that `M` is
+  irreducible, has a halting transition and is accepted by no route of `L`,
+  and `Route.decidedBy_of_core` decides a class from the class one state
+  smaller and a decider for that core.
 - `Decidability.lean` — Root import for proved decidable cells (`Decidability/M2N3.lean`, `M4N2.lean`, …).
 - `Decidability/Samples.lean` — Four emitted non-halting certificates checked
   by `decide +kernel`. They exercise the format; no cell rests on them.
@@ -269,6 +276,16 @@ UTM encoders (`StandardUTMWitness` / `UniformUTMWitness`) must be computable
   and `Decidability.M2N3.decidedBy : DecidedBy decide`, over the table
   `Generated.M2N3.Table`. It is not imported by `Decidability.lean` and not
   part of the default build; see "The class (2, 3)" below.
+- `Decidability/M4N2/Core.lean` — The class `(4, 2)` down to its core.
+  `Decidability.M4N2.routes` lists the twelve families read off the table
+  (one-sided, fenced, one-ink, pushdown, sustained at depth 3, frontier,
+  absorb, first-visit and four windows), `Decidability.M4N2.Core M` is what
+  they and the reduction leave, and
+  `decidedBy_of_core : DecidedBy d3 → (∀ M, Core M → MachineDecidedBy M (c4 M)) → DecidedBy (decide d3 h3 c4)`.
+  `decidedBy_of_cores` assumes the three-state core in place of `(3, 2)`.
+  The decider depends on `propext` and `Quot.sound` only. `lake exe cores 4 2`
+  (`Cores.lean`) runs the tests of the routes compiled, for counting the
+  core.
 - `Universality.lean` — Root import for proved standard UTM cells (`Universality/M2N17.lean`, `M14N2.lean`, …).
 - `Universality/M3N9.lean` — Kudlek and Rogozhin's machine with 3 states and
   9 symbols is a standard universal Turing machine:
