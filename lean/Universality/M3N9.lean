@@ -1,6 +1,88 @@
 import Utmost.Sweep
 import Utmost.TagUniversality
 
+/-!
+# A universal Turing machine with 3 states and 9 symbols
+
+The machine of M. Kudlek and Yu. Rogozhin, *A universal Turing machine with 3
+states and 9 symbols* (DLT 2001, LNCS 2295, pp. 311–318, 2002), with its table
+taken from p. 314. It simulates 2-tag systems. This file proves that it is a
+standard universal Turing machine in the sense of `Utmost/Universality.lean`:
+`uniformWitness : UniformUTMWitness machine`, with the blank tape symbol `0`,
+a finite tape, one start state, and halting by the machine's one halting
+entry.
+
+## Symbols
+
+The paper's nine symbols, in the order used here, are `1` with a left arrow
+(the blank, `IL`), `1` (`I`), `1` with a right arrow (`IR`), `b`, `b` with a
+left arrow, `b` with a right arrow (`B`, `BL`, `BR`), and `c`, `c` with a left
+arrow, `c` with a right arrow (`C`, `CL`, `CR`). The states `q1`, `q2`, `q3`
+are `A`, `B`, `C` of the machine string.
+
+## The code
+
+Let the system have symbols `0, …, n`, of which `n` is the halting symbol, and
+let `mᵢ` be the length of the production of `i`. Symbol `i` has a unary code
+of length `Nᵢ`, where `N₀ = 1` and `Nᵢ₊₁ = Nᵢ + 2 mᵢ + 2` (`codeLen`). The
+tape is, left to right,
+
+    1→ b   Pₙ₋₁ … P₁ P₀   b   1ᶻ   c 1^N(w₁) c 1^N(w₂) … c 1^N(wₗ) c→
+
+with the head on the first `c`, in state `q3`. The production `x₁ … xₘ` of a
+symbol is coded as `b 1 b  b b 1^N(xₘ)  …  b b 1^N(x₁)`. `leftTape` is
+everything left of the head, written from the head outwards, and `encWord` is
+the word. A fresh tape has `z = 0`; later the `1ᶻ` are the cells of the
+symbols already read. This is the paper's code with the symbols numbered from
+`0` and with the closing `c→` made explicit.
+
+The number of `b`s between the head and the code of the production of `i` is
+exactly `Nᵢ`, and between the head and the pair `1→ b` it is `Nₙ`. That is the
+whole trick: the first symbol's code is used as a counter to find its
+production.
+
+## One cycle
+
+A cycle starts in `q3` on the `c` that opens the word `y y' rest`, and has
+three stages.
+
+1. **Count** (`zigzag`, `stage1`). The opening `c` becomes `1`. Then, for each
+   `1` in the code of `y`, the head goes left to the next unmarked `b`, marks
+   it, and returns. Going right it puts left arrows on everything it crosses
+   and going left it takes them off again, so the cells between the last
+   marked `b` and the head are the *marked zone* `F`, all `1←` and `b←`. The
+   invariant is `Tape.atR (F ++ blocks as ++ Rest) (1^|as| ++ R)` in `q1`,
+   where `blocks as` are the runs of `1` closed by `b` still to be counted.
+2. **Copy** (`toCopy`, `copy1`, `copyC`, `block`, `prodCopy`). When the count
+   meets the `c` that closes the code of `y`, the head is at the code of the
+   production of `y`. That `c` becomes a `1`, which is how `y'` is deleted:
+   its code joins the run of `1`s. The loop invariant is `Tape.atL Rest Mid`
+   in `q2`, with `Rest` the unread part of the production code and `Mid`
+   everything to the right. For each `1` read the head runs to the right end,
+   writes `1→` and comes back (`copy1`); the passes flip the arrows of `Mid`
+   to the left and back to the right. On `b b` it writes `c→` at the right
+   end instead (`copyC`), and that pass takes the arrows off `1` and `c`, so
+   after each symbol the word is plain again.
+3. **Restore** (`finish`). At the header `b 1 b` the head turns right in `q3`
+   and takes the arrows off the `b`s up to the first `c`, which opens the
+   third symbol of the old word. The production code is as it was and the
+   tape is the code of `rest ++ p`, with `z` larger by `N(y) + N(y') + 2`.
+
+On the code of the halting symbol the count runs through every production,
+the copying loop finds `b` and then `1→`, and `(q3, 1→)` is the halting entry
+(`haltEnd`). `cycleCore` and `haltCore` put the stages together for lists of
+numbers; `cycle` and `halting` instantiate them for a tag system.
+
+## What the proof needs from the system
+
+`TwoTag.Normal`: the last symbol is the only halting symbol, no production is
+empty, and no word on the run is shorter than two symbols. The third is
+needed: on a word of one symbol the count finds no closing `c` and the machine
+does not halt, although the tag system has. The Cocke–Minsky translation of
+`Utmost/CockeMinsky.lean` produces systems in this form, which gives the
+witness.
+-/
+
 namespace Utmost
 
 namespace M3N9
@@ -456,6 +538,288 @@ theorem haltCore (as : List Nat) (R : List (Fin 9)) :
     (((replicate as.length IL ++ (blocks as).map toL).map (machine.write q2)).reverse ++ IR :: R)
   tape_nf []
   exact s1.halts_of (s2.halts_of s3)
+
+/-! ## The code of a 2-tag system -/
+
+/-- The run lengths of the code of a production whose symbols have codes of
+    lengths `ns`, as stage one counts them: `1ⁿ b b` for each symbol, then the
+    header `b 1 b`. -/
+def prodAs (ns : List Nat) : List Nat := ns.flatMap (fun n => [n, 0]) ++ [0, 1]
+
+theorem prodAs_cons (n : Nat) (ns : List Nat) : prodAs (n :: ns) = n :: 0 :: prodAs ns := by
+  simp [prodAs]
+
+theorem blocks_prodAs (ns : List Nat) : blocks (prodAs ns) = prodBlocks ns ++ [B, I, B] := by
+  induction ns with
+  | nil => rfl
+  | cons n ns ih =>
+    rw [prodAs_cons, blocks_cons, blocks_cons, ih, prodBlocks_cons]
+    simp
+
+theorem length_prodAs (ns : List Nat) : (prodAs ns).length = 2 * ns.length + 2 := by
+  induction ns with
+  | nil => rfl
+  | cons n ns ih =>
+    rw [prodAs_cons]
+    simp only [List.length_cons, ih]
+    omega
+
+/-- The code of a word whose symbols have codes of lengths `ns`: `c 1ⁿ` for
+    each symbol, closed by a `c` with a right arrow. -/
+def encWord (ns : List Nat) : List (Fin 9) := ns.flatMap (fun n => C :: replicate n I) ++ [CR]
+
+theorem encWord_cons (n : Nat) (ns : List Nat) :
+    encWord (n :: ns) = C :: (replicate n I ++ encWord ns) := by
+  simp [encWord]
+
+theorem all_encWord (ns : List Nat) : (encWord ns).all ok2 = true := by
+  induction ns with
+  | nil => rfl
+  | cons n ns ih =>
+    rw [encWord_cons]
+    exact all_cons_of (by decide) (all_append_of (all_replicate_of (by decide) n) ih)
+
+theorem encWord_eq_cons (ns : List Nat) (h : ns ≠ []) : ∃ T, encWord ns = C :: T := by
+  cases ns with
+  | nil => exact absurd rfl h
+  | cons n ns => exact ⟨_, encWord_cons n ns⟩
+
+theorem cons_appNs (ms : List Nat) (h : ms ≠ []) : C :: appNs ms = encWord ms := by
+  induction ms with
+  | nil => exact absurd rfl h
+  | cons m ms ih =>
+    cases ms with
+    | nil => simp [appNs, encWord]
+    | cons m' ms => rw [appNs, encWord_cons, ← ih (by simp)]
+
+/-- The old word with its arrow taken off, followed by what a production
+    appends, is the code of the new word. -/
+theorem map_plp_encWord (ns ms : List Nat) (h : ms ≠ []) :
+    (encWord ns).map plp ++ appNs ms = encWord (ns ++ ms) := by
+  induction ns with
+  | nil => exact cons_appNs ms h
+  | cons n ns ih =>
+    rw [List.cons_append, encWord_cons, encWord_cons, ← ih]
+    simp [plp_C, plp_I]
+
+section Encoding
+
+variable {k : Nat} (S : TwoTag (Fin k))
+
+/-- The production of the symbol numbered `i`, empty if it has none. -/
+def prodAt (i : Nat) : List (Fin k) := if h : i < k then S.out ⟨i, h⟩ else []
+
+/-- The length `N` of the unary code of the symbol numbered `i`: `N₀ = 1` and
+    `Nᵢ₊₁ = Nᵢ + 2 mᵢ + 2`, where `mᵢ` is the length of the production of
+    symbol `i`. It is the number of `b`s in the codes of the productions of
+    the symbols before `i`, plus one. -/
+def codeLen : Nat → Nat
+  | 0 => 1
+  | i + 1 => codeLen i + 2 * (prodAt S i).length + 2
+
+/-- The code lengths of the symbols of a word. -/
+def codes (w : List (Fin k)) : List Nat := w.map fun x => codeLen S x.val
+
+/-- The run lengths of the codes of the productions of symbols `0, …, r - 1`,
+    the nearest to the word first. -/
+def tailAs : Nat → List Nat
+  | 0 => []
+  | r + 1 => tailAs r ++ prodAs (codes S (prodAt S r))
+
+/-- Everything left of the word, nearest cell first: `z` cells of `1` left by
+    the symbols already read, the code `b` that ends the count for symbol `0`,
+    the codes of the productions, and the pair on which the machine halts. -/
+def leftTape (z : Nat) : List (Fin 9) :=
+  replicate z I ++ B :: (blocks (tailAs S (k - 1)) ++ [B, IR])
+
+/-- The configuration at the start of a cycle: state `q3` on the first `c` of
+    the code of the word. -/
+def startCfg (z : Nat) (w : List (Fin k)) : Config 3 9 :=
+  .running q3 (Tape.atR (leftTape S z) (encWord (codes S w)))
+
+/-- The tape for a 2-tag system and a start word. -/
+def encodeTape (w : List (Fin k)) : Tape 9 := Tape.atR (leftTape S 0) (encWord (codes S w))
+
+theorem codeLen_pos (i : Nat) : 0 < codeLen S i := by
+  cases i with
+  | zero => exact Nat.one_pos
+  | succ i => rw [codeLen]; omega
+
+theorem codes_pos (w : List (Fin k)) : ∀ n ∈ codes S w, 0 < n := by
+  intro n hn
+  obtain ⟨x, _, rfl⟩ := List.mem_map.mp hn
+  exact codeLen_pos S _
+
+theorem length_tailAs (r : Nat) : (tailAs S r).length + 1 = codeLen S r := by
+  induction r with
+  | zero => rfl
+  | succ r ih =>
+    rw [tailAs, codeLen, List.length_append, length_prodAs, codes, List.length_map]
+    omega
+
+theorem tailAs_split (r n : Nat) (h : r ≤ n) : ∃ T, tailAs S n = tailAs S r ++ T := by
+  induction n with
+  | zero =>
+    have : r = 0 := by omega
+    subst this
+    exact ⟨[], by simp⟩
+  | succ n ih =>
+    by_cases hr : r = n + 1
+    · subst hr
+      exact ⟨[], by simp⟩
+    · obtain ⟨T, hT⟩ := ih (by omega)
+      exact ⟨T ++ prodAs (codes S (prodAt S n)), by rw [tailAs, hT, List.append_assoc]⟩
+
+theorem cons_leftTape (z : Nat) : I :: leftTape S z = leftTape S (z + 1) := by
+  simp [leftTape, List.replicate_succ]
+
+theorem replicate_append_leftTape (a z : Nat) :
+    replicate a I ++ leftTape S z = leftTape S (a + z) := by
+  simp [leftTape, ← List.append_assoc, List.replicate_append_replicate]
+
+/-- The first step of a cycle takes the `c` that opens the word. -/
+theorem step_startCfg (z : Nat) (y y' : Fin k) (rest : List (Fin k)) :
+    step machine (startCfg S z (y :: y' :: rest)) =
+      .running q1 (Tape.atR (I :: leftTape S z) (replicate (codeLen S y.val) I ++
+        C :: (replicate (codeLen S y'.val) I ++ encWord (codes S rest)))) := by
+  have hw : encWord (codes S (y :: y' :: rest)) = C :: (replicate (codeLen S y.val) I ++
+      C :: (replicate (codeLen S y'.val) I ++ encWord (codes S rest))) := by
+    simp [codes, encWord_cons]
+  show step machine (.running q3 (Tape.atR (leftTape S z) (encWord (codes S (y :: y' :: rest))))) = _
+  rw [hw]
+  exact step_atR_right machine (q := q3) (a := C) (w := I) (q' := q1) rfl _ _
+
+/-- One step of the tag system is one cycle of the machine. -/
+theorem cycle (z : Nat) (y y' : Fin k) (rest p : List (Fin k)) (hp : S.prod y = some p)
+    (hne : p ≠ []) (hy : y.val + 1 < k) :
+    ∃ z' j, 0 < j ∧ iter (step machine) j (startCfg S z (y :: y' :: rest)) =
+      startCfg S z' (rest ++ p) := by
+  obtain ⟨T, hT⟩ := tailAs_split S (y.val + 1) (k - 1) (by omega)
+  have hpa : prodAt S y.val = p := by simp [prodAt, TwoTag.out, hp]
+  have hcp : codes S p ≠ [] := by simpa [codes] using hne
+  obtain ⟨T', hT'⟩ := encWord_eq_cons (codes S (rest ++ p)) (by simp [codes, hne])
+  have hET : (encWord (codes S rest)).map plp ++ appNs (codes S p) = C :: T' := by
+    rw [map_plp_encWord _ _ hcp, ← hT']
+    simp [codes]
+  have core := cycleCore ((z + 1) :: tailAs S y.val) (codes S p) (codes_pos S p) hcp
+    (blocks T ++ [B, IR]) (codeLen S y'.val) (encWord (codes S rest)) T' (all_encWord _) hET
+  have hleft : blocks ((z + 1) :: tailAs S y.val) ++
+      (prodBlocks (codes S p) ++ B :: I :: B :: (blocks T ++ [B, IR])) = I :: leftTape S z := by
+    simp [leftTape, hT, tailAs, hpa, blocks_append, blocks_cons, blocks_prodAs,
+      List.replicate_succ]
+  have hlen : ((z + 1) :: tailAs S y.val).length = codeLen S y.val := by
+    rw [List.length_cons]
+    exact length_tailAs S y.val
+  have hend : replicate (codeLen S y'.val) I ++ I :: (replicate (codeLen S y.val) I ++
+      (I :: leftTape S z)) =
+      leftTape S (codeLen S y'.val + (codeLen S y.val + (z + 1) + 1)) := by
+    rw [cons_leftTape, replicate_append_leftTape, cons_leftTape, replicate_append_leftTape]
+  rw [hleft, hlen, hend, ← hT'] at core
+  exact ⟨_, Reaches.iter_pos (step_startCfg S z y y' rest) core⟩
+
+/-- On a word that starts with the halting symbol the machine halts. -/
+theorem halting (z : Nat) (y y' : Fin k) (rest : List (Fin k)) (hy : y.val + 1 = k) :
+    Halts machine (startCfg S z (y :: y' :: rest)) := by
+  have core := haltCore ((z + 1) :: tailAs S y.val)
+    (replicate (codeLen S y'.val) I ++ encWord (codes S rest))
+  have hk : k - 1 = y.val := by omega
+  have hleft : blocks ((z + 1) :: tailAs S y.val) ++ [B, IR] = I :: leftTape S z := by
+    simp [leftTape, hk, blocks_cons, List.replicate_succ]
+  have hlen : ((z + 1) :: tailAs S y.val).length = codeLen S y.val := by
+    rw [List.length_cons]
+    exact length_tailAs S y.val
+  rw [hleft, hlen] at core
+  exact (Reaches.of_step (step_startCfg S z y y' rest)).halts_of core
+
+/-- The machine halts on the code of a 2-tag system in normal form exactly
+    when the system halts. -/
+theorem halts_iff (w : List (Fin k)) (h : S.Normal w) :
+    HaltsFrom machine q3 (encodeTape S w) ↔ S.Halts w := by
+  rw [TwoTag.halts_iff_iter]
+  show Halts machine (startCfg S 0 w) ↔ _
+  rw [halts_iff_iter]
+  refine halts_iff_of_simulation S.step (step machine) S.isHalted Config.isHalted
+    (fun w c => S.NeverShort w ∧ ∃ z, c = startCfg S z w) (isHalted_step machine) ?_ ?_ ?_
+    ⟨h.neverShort, 0, rfl⟩
+  · rintro w c ⟨hns, z, rfl⟩ hw
+    rw [← halts_iff_iter]
+    have h2 := hns 0
+    match w, h2, hw with
+    | y :: y' :: rest, _, hw =>
+      have hy : S.prod y = none := by simpa [TwoTag.isHalted] using hw
+      exact halting S z y y' rest ((h.halt_iff y).mp hy)
+  · rintro w c ⟨_, z, rfl⟩ hc
+    exact absurd hc (by simp [startCfg, Config.isHalted])
+  · rintro w c ⟨hns, z, rfl⟩ hw
+    have h2 := hns 0
+    match w, h2, hns, hw with
+    | y :: y' :: rest, _, hns, hw =>
+      cases hp : S.prod y with
+      | none => simp [TwoTag.isHalted, hp] at hw
+      | some p =>
+        have hy : y.val + 1 < k := by
+          have h1 : ¬ (y.val + 1 = k) := fun e => by
+            have := (h.halt_iff y).mpr e
+            rw [hp] at this
+            exact absurd this (by simp)
+          have := y.isLt
+          omega
+        obtain ⟨z', j, hj, hrun⟩ := cycle S z y y' rest p hp (h.prod_ne_nil y p hp) hy
+        have hstep : S.step (y :: y' :: rest) = rest ++ p := by simp [TwoTag.step, hp]
+        refine ⟨j, hj, ?_, z', ?_⟩
+        · intro i
+          exact hns (i + 1)
+        · rw [hrun, hstep]
+
+end Encoding
+
+/-! ## The witness -/
+
+/-- The machine simulates every 2-tag system in normal form, from one start
+    state. -/
+def tagWitness : UniformTwoTagUTMWitness machine fun _ S w => S.Normal w where
+  startState := q3
+  encodeTape S w := encodeTape S w
+  correct S w h := halts_iff S w h
+
+/-- Kudlek and Rogozhin's machine with 3 states and 9 symbols is a standard
+    universal Turing machine, with one start state for every encoded input. -/
+def uniformWitness : UniformUTMWitness machine := tagWitness.toUniformOfNormal
+
+/-- The same as a `StandardUTMWitness`. -/
+def witness : StandardUTMWitness machine := uniformWitness.toStandard
+
+/-! ## A run -/
+
+namespace Example
+
+/-- Rogozhin's example: `a₀ → a₁ a₀ a₂`, `a₁ → a₀`, and `a₂` halts. -/
+def sys : TwoTag (Fin 3) where
+  prod i := match i.val with
+    | 0 => some [1, 0, 2]
+    | 1 => some [0]
+    | _ => none
+
+/-- On `a₁ a₀ a₀` the system halts after three steps, at `a₂ a₀`. -/
+example : sys.run 3 [1, 0, 0] = [2, 0] ∧ sys.isHalted (sys.run 2 [1, 0, 0]) = false ∧
+    sys.isHalted (sys.run 3 [1, 0, 0]) = true := by
+  decide +kernel
+
+/-- The tape for it: `1→ b`, the two production codes and `b` to the left of
+    the head, and `c 1⁹ c 1 c 1 c→` from the head on. -/
+example : (encodeTape sys [1, 0, 0]).left.reverse.map (·.val) =
+      [2, 3] ++ [3, 1, 3, 3, 3, 1] ++
+        ([3, 1, 3] ++ (3 :: 3 :: replicate 13 1) ++ [3, 3, 1] ++ (3 :: 3 :: replicate 9 1)) ++ [3] ∧
+    ((encodeTape sys [1, 0, 0]).head :: (encodeTape sys [1, 0, 0]).right).map (·.val) =
+      6 :: replicate 9 1 ++ [6, 1, 6, 1, 8] := by
+  decide +kernel
+
+/-- The machine halts on it after exactly 6068 steps. -/
+example : (run machine 6067 (.running q3 (encodeTape sys [1, 0, 0]))).isHalted = false ∧
+    (run machine 6068 (.running q3 (encodeTape sys [1, 0, 0]))).isHalted = true := by
+  decide +kernel
+
+end Example
 
 end M3N9
 
