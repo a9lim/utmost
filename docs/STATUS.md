@@ -209,9 +209,14 @@ Lean, one machine at a time (`decidability/certificates.md`):
    finitely many words, so a halting run stays within a fixed distance of
    the input; 1,999,873) and `Typed` (margin words fall into finitely many
    types that fix how the margin answers the head; 282,476, among them 21 of
-   the 153). In the same count the three-state core falls to 266. From a
-   sample, most of what is left are machines with a positional counter on
-   one margin. A fourth machine with a free loop was found among the 153 and
+   the 153). In the same count the three-state core falls to 266. A third hand family,
+   `Carry` (one side finite and the other a row of cells in which a request
+   is handed on in a bounded number of ways, a property read off the table;
+   121,885), brings the four-state core to **114,161** and the three-state
+   one to 85. From a
+   sample of what is left, about 60% are counters whose requests travel
+   differently over a blank and over a one, and about a sixth are
+   multipliers and sweepers with deep visits, the regime of the free loops. A fourth machine with a free loop was found among the 153 and
    is decided in the kernel (`M4N2FreeMore.free4_decided`), so all four
    known free loops are. No `Margin` machine can have a free loop (by hand).
    Whether any machine has two residue classes that both restart without

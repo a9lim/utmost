@@ -12,7 +12,8 @@
 //! the cases are counted. Each case up to `OneTurn` is a syntactic property
 //! of the table. `Margin` and `Typed` are not: for those the tool builds a
 //! finite table for the machine and checks it (sections 10 and 11 of the
-//! note). The arguments that a case is decidable are in that note and in
+//! note). `Carry` asks for one such side and a property of the table on the
+//! other (section 16). The arguments that a case is decidable are in that note and in
 //! `lean/Utmost/Reduce.lean`, not here. With `--core FILE` the machines no
 //! case takes are written out, one per line. `--depth N` sets how many
 //! instructions of history the `Sustained` case follows (default 3; 0 turns
@@ -792,6 +793,124 @@ fn typing(
     None
 }
 
+/// Whether, on the side `dir`, requests are passed down the margin in a
+/// bounded number of ways, the margin being cut into blocks of `block` cells.
+/// For a state `q` that can enter a block, a *way* is a move out of the far
+/// end of the block made while the block deals with `q` (whatever it held,
+/// whatever came back from beyond): what the block is left holding and the
+/// state that goes out. A chain is a way for `q`, then a way for the state
+/// that went out, and so on. The test is that the number of chains of length
+/// `d` from any state stays bounded as `d` grows. What a block can hold and
+/// what can come back are the least sets closed under the table. Section 16
+/// of the note.
+fn carry(
+    k: usize,
+    symbols: usize,
+    st: &[(usize, usize, usize, Dir, usize)],
+    dir: Dir,
+    block: usize,
+) -> bool {
+    let tr = lookup(k, symbols, st);
+    let enters: Vec<usize> = (0..k)
+        .filter(|&q| st.iter().any(|x| x.3 == dir && x.4 == q))
+        .collect();
+    // A block's content is a number in base `symbols`, cell 0 the nearest.
+    let contents = symbols.pow(block as u32);
+    let digit = |b: usize, p: usize| b / symbols.pow(p as u32) % symbols;
+    let put = |b: usize, p: usize, x: usize| {
+        let unit = symbols.pow(p as u32);
+        b - digit(b, p) * unit + x * unit
+    };
+    // `held[b]`: a block can hold `b` when it is entered from the inside.
+    // `back[q]`: the states in which a margin entered in `q` can come back.
+    // `ways[q]`: the (block left, state gone out in) pairs for `q`.
+    let mut held = vec![false; contents];
+    held[0] = true;
+    let mut back = vec![0u32; k];
+    let mut ways: Vec<Vec<(usize, usize)>> = vec![Vec::new(); k];
+    loop {
+        let mut grew = false;
+        for &q in &enters {
+            let mut todo: Vec<(usize, usize, usize)> =
+                (0..contents).filter(|&b| held[b]).map(|b| (0, q, b)).collect();
+            let mut seen = vec![false; block * k * contents];
+            while let Some((mut p, mut s, mut b)) = todo.pop() {
+                loop {
+                    let at = (p * k + s) * contents + b;
+                    if std::mem::replace(&mut seen[at], true) {
+                        break;
+                    }
+                    let Some((w, d, r)) = tr[s * symbols + digit(b, p)] else {
+                        break;
+                    };
+                    b = put(b, p, w);
+                    s = r;
+                    if d != dir {
+                        if p == 0 {
+                            if back[q] & (1 << s) == 0 || !held[b] {
+                                back[q] |= 1 << s;
+                                held[b] = true;
+                                grew = true;
+                            }
+                            break;
+                        }
+                        p -= 1;
+                    } else if p + 1 == block {
+                        if !ways[q].contains(&(b, s)) {
+                            ways[q].push((b, s));
+                            grew = true;
+                        }
+                        for a in 0..k {
+                            if back[s] & (1 << a) != 0 {
+                                todo.push((p, a, b));
+                            }
+                        }
+                        break;
+                    } else {
+                        p += 1;
+                    }
+                }
+            }
+        }
+        if !grew {
+            break;
+        }
+    }
+    // A state is live if chains of every length start from it, and recurs if
+    // some chain leads from it back to it. A chain meets a state that does not
+    // recur at most once, so chains stay bounded in number exactly if every
+    // state that recurs has a single way to a live state.
+    let mut live = vec![true; k];
+    loop {
+        let mut changed = false;
+        for q in 0..k {
+            if live[q] && !ways[q].iter().any(|&(_, r)| live[r]) {
+                live[q] = false;
+                changed = true;
+            }
+        }
+        if !changed {
+            break;
+        }
+    }
+    let mut reach = vec![vec![false; k]; k];
+    for q in 0..k {
+        for &(_, r) in &ways[q] {
+            reach[q][r] = true;
+        }
+    }
+    for mid in 0..k {
+        for a in 0..k {
+            for b in 0..k {
+                if reach[a][mid] && reach[mid][b] {
+                    reach[a][b] = true;
+                }
+            }
+        }
+    }
+    (0..k).all(|q| !reach[q][q] || ways[q].iter().filter(|&&(_, r)| live[r]).count() == 1)
+}
+
 /// What one irreducible machine (a component with its exits as halts) is.
 #[derive(Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Debug)]
 enum Case {
@@ -821,6 +940,9 @@ enum Case {
     /// On each side the cells beyond the input hold finitely many words, or
     /// words of finitely many types that fix how they answer the head.
     Typed,
+    /// One side as in `Margin` or `Typed`; on the other, requests are passed
+    /// down the margin in a bounded number of ways.
+    Carry,
     /// None of the above.
     Core,
 }
@@ -876,6 +998,15 @@ fn classify(
         && (right || typing(k, symbols, st, Dir::Right, caps).is_some())
     {
         return Case::Typed;
+    }
+    let left = left || typing(k, symbols, st, Dir::Left, caps).is_some();
+    let right = right || typing(k, symbols, st, Dir::Right, caps).is_some();
+    for block in 1..=3 {
+        if (left && carry(k, symbols, st, Dir::Right, block))
+            || (right && carry(k, symbols, st, Dir::Left, block))
+        {
+            return Case::Carry;
+        }
     }
     Case::Core
 }
