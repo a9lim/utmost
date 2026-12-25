@@ -693,6 +693,334 @@ theorem follow {M : TM m n} {tb : Table m n} (hL : ∀ N, L M tb N)
             rw [e2]
             exact hN2
 
+/-- Every cell of the word from the `ℓ`th on is blank. -/
+def Len (w : List (Fin n)) (ℓ : Nat) : Prop :=
+  ∀ i, ℓ ≤ i → w.getD i (blank n) = blank n
+
+theorem len_cons_succ {x : Fin n} {v : List (Fin n)} {ℓ : Nat} (h : Len v ℓ) :
+    Len (x :: v) (ℓ + 1) := by
+  intro i hi
+  cases i with
+  | zero => exact absurd hi (Nat.not_succ_le_zero ℓ)
+  | succ i =>
+    rw [List.getD_cons_succ]
+    exact h i (by omega)
+
+theorem len_cons_zero {v : List (Fin n)} (h : Len v 0) : Len (blank n :: v) 0 := by
+  intro i _
+  cases i with
+  | zero => rfl
+  | succ i =>
+    rw [List.getD_cons_succ]
+    exact h i (Nat.zero_le i)
+
+/-- A typed word of blanks has the type of the empty word. -/
+theorem type_of_blank {tb : Table m n} (h0 : tb.stepAt 0 (blank n) = some 0) :
+    ∀ (v : List (Fin n)) (t : Nat), Len v 0 → typeOf tb v = some t → t = 0
+  | [], t, _, h => (Option.some.inj h).symm
+  | y :: v, t, hl, h => by
+    have hy : y = blank n := hl 0 (Nat.le_refl 0)
+    have hv : Len v 0 := fun i _ => hl (i + 1) (Nat.zero_le _)
+    cases hv' : typeOf tb v with
+    | none =>
+      have : (match typeOf tb v with
+        | none => none
+        | some t => tb.stepAt t y) = some t := h
+      rw [hv'] at this
+      exact nomatch this
+    | some t1 =>
+      have h1 : (match typeOf tb v with
+        | none => none
+        | some t => tb.stepAt t y) = some t := h
+      rw [hv', type_of_blank h0 v t1 hv hv', hy] at h1
+      have h2 : tb.stepAt 0 (blank n) = some t := h1
+      rw [h0] at h2
+      exact (Option.some.inj h2).symm
+
+/-- Follow the run on the first cell for up to `k` instructions: every visit
+    to the rest that it makes is level and may be made, and if `z`, the cell
+    is blank when the run steps back. -/
+def lwalk (M : TM m n) (tb : Table m n) (z : Bool) : Nat → Fin n → Fin m → Nat → Bool
+  | 0, _, _, _ => false
+  | k + 1, c, s, t =>
+    match M.trans s c with
+    | .halt => true
+    | .step w d r =>
+      match d with
+      | .L => !z || decide (w = blank n)
+      | .R =>
+        tb.entAt t r && tb.levelAt t r &&
+          match tb.ansAt t r with
+          | .halts => true
+          | .never => true
+          | .returns s2 t2 => lwalk M tb z k w s2 t2
+
+theorem lwalk_L {M : TM m n} {tb : Table m n} {z : Bool} {k : Nat} {c w : Fin n} {s r : Fin m}
+    {t : Nat} (h : M.trans s c = .step w .L r) :
+    lwalk M tb z (k + 1) c s t = (!z || decide (w = blank n)) := by
+  simp only [lwalk, h]
+
+theorem lwalk_R {M : TM m n} {tb : Table m n} {z : Bool} {k : Nat} {c w : Fin n} {s r : Fin m}
+    {t : Nat} (h : M.trans s c = .step w .R r) :
+    lwalk M tb z (k + 1) c s t =
+      (tb.entAt t r && tb.levelAt t r &&
+        match tb.ansAt t r with
+        | .halts => true
+        | .never => true
+        | .returns s2 t2 => lwalk M tb z k w s2 t2) := by
+  simp only [lwalk, h]
+
+/-- Check 2. `anchor`: the visits of the empty word that the table says end
+    do end, within `K` steps. `depth`: where a visit has a nest `d`, the
+    visits its runs make have smaller nests. `cond`: in a run that the table
+    says ends, a visit without a nest comes before every visit that is not
+    level. `level`: the runs of a level visit that comes back make level
+    visits only, and leave a blank on the cell of a blank word. -/
+structure Grounded (M : TM m n) (tb : Table m n) (F K : Nat) : Prop where
+  anchor : ∀ q, tb.entAt 0 q = true → tb.ansAt 0 q ≠ .never →
+    (vrun M K q (start ([] : List (Fin n))) = .halt ∨
+      ∃ r w, vrun M K q (start ([] : List (Fin n))) = .back r w)
+  depth : ∀ (t0 : Nat) (x : Fin n) (t : Nat) (q : Fin m) (d : Nat), tb.stepAt t0 x = some t →
+    tb.entAt t q = true → tb.ansAt t q ≠ .never → tb.nestAt t q = some d →
+    walk M tb (fun _ t' r =>
+      match tb.nestAt t' r with
+      | some d' => decide (d' < d)
+      | none => false) F false x q t0 = true
+  cond : ∀ (t0 : Nat) (x : Fin n) (t : Nat) (q : Fin m), tb.stepAt t0 x = some t →
+    tb.entAt t q = true → tb.ansAt t q ≠ .never →
+    walk M tb (fun g t' r => (tb.nestAt t' r).isSome || !g) F false x q t0 = true
+  level : ∀ (t0 : Nat) (x : Fin n) (t : Nat) (q : Fin m), tb.stepAt t0 x = some t →
+    tb.entAt t q = true → tb.levelAt t q = true → (∃ r t', tb.ansAt t q = .returns r t') →
+    lwalk M tb (decide (x = blank n) && decide (t0 = 0)) F x q t0 = true
+
+/-- A visit with a nest ends, where the table says it does. -/
+theorem ends_of_nest {M : TM m n} {tb : Table m n} {F K : Nat} (hC : Consistent M tb F)
+    (hG : Grounded M tb F K) :
+    ∀ (d : Nat) (w : List (Fin n)) (t : Nat) (q : Fin m), typeOf tb w = some t →
+      tb.entAt t q = true → tb.ansAt t q ≠ .never → tb.nestAt t q = some d →
+      Ends M q (start w) := by
+  intro d
+  induction d using Nat.strongRecOn with
+  | _ d ih =>
+    intro w t q hw hent hans hnest
+    obtain ⟨x, v, t0, hv, hst, hsw, _⟩ := decomp hC.zero hw
+    rw [hsw]
+    refine follow (lemma1 hC) _ (fun _ _ => True) ?_ ?_ F false x q t0 v
+      (hG.depth t0 x t q d hst hent hans hnest) hv trivial
+    · intro g u t' r _ hu hent' hok hans'
+      have hok' : (match tb.nestAt t' r with
+        | some d' => decide (d' < d)
+        | none => false) = true := hok
+      cases hn : tb.nestAt t' r with
+      | none =>
+        rw [hn] at hok'
+        exact Bool.noConfusion hok'
+      | some d' =>
+        rw [hn] at hok'
+        exact ih d' (of_decide_eq_true hok') u t' r hu hent' hans' hn
+    · intros
+      trivial
+
+/-- Following a run on the first cell that steps back, when the visits it
+    makes are level: the rest stays within `ℓ` cells. -/
+theorem level_track {M : TM m n} {tb : Table m n} (hL : ∀ N, L M tb N) (z : Bool) (ℓ : Nat) :
+    ∀ N, (∀ N', N' < N → ∀ (u : List (Fin n)) (t' : Nat) (r r2 : Fin m) (u' : List (Fin n)),
+        typeOf tb u = some t' → tb.entAt t' r = true → tb.levelAt t' r = true →
+        vrun M N' r (start u) = .back r2 u' → Len u ℓ → Len u' ℓ) →
+      ∀ (k : Nat) (c : Fin n) (s : Fin m) (t0 : Nat) (v : List (Fin n)) (r : Fin m)
+        (w' : List (Fin n)), lwalk M tb z k c s t0 = true → typeOf tb v = some t0 → Len v ℓ →
+        vrun M N s ⟨[], c, v⟩ = .back r w' →
+        ∃ cf vf, w' = cf :: vf ∧ Len vf ℓ ∧ (z = true → cf = blank n) := by
+  intro N
+  induction N using Nat.strongRecOn with
+  | _ N ih =>
+    intro hlev k c s t0 v r w' hk hv hlen hrun
+    cases N with
+    | zero => exact nomatch (show Out.more s ⟨[], c, v⟩ = Out.back r w' from hrun)
+    | succ N1 =>
+      cases k with
+      | zero => exact Bool.noConfusion hk
+      | succ k1 =>
+        cases hM : M.trans s c with
+        | halt =>
+          have hvs : vstep M s ⟨[], c, v⟩ = .halt := vstep_halt hM
+          rw [vrun_succ_halt hvs] at hrun
+          exact nomatch hrun
+        | step w d r0 =>
+          cases d with
+          | L =>
+            have hvs : vstep M s ⟨[], c, v⟩ = .back r0 (w :: v) := vstep_L_nil hM rfl
+            rw [vrun_succ_back hvs] at hrun
+            injection hrun with e1 e2
+            rw [lwalk_L hM] at hk
+            refine ⟨w, v, e2.symm, hlen, fun hz => ?_⟩
+            rw [hz] at hk
+            exact of_decide_eq_true hk
+          | R =>
+            have hvs : vstep M s ⟨[], c, v⟩ = .more r0 (under w (start v)) := vstep_R hM
+            rw [vrun_succ_more hvs] at hrun
+            rw [lwalk_R hM, Bool.and_eq_true, Bool.and_eq_true] at hk
+            obtain ⟨⟨hent, hlv⟩, hrest⟩ := hk
+            cases hsub : vrun M N1 r0 (start v) with
+            | more q2 t2 =>
+              rw [vrun_under_more w N1 r0 (start v) q2 t2 hsub] at hrun
+              exact nomatch hrun
+            | halt =>
+              rw [vrun_under_halt w N1 r0 (start v) hsub] at hrun
+              exact nomatch hrun
+            | back r2 v' =>
+              obtain ⟨j, hj, hu⟩ := vrun_under_back w N1 r0 (start v) r2 v' hsub
+              have hadd : vrun M ((j + 1) + (N1 - (j + 1))) r0 (under w (start v)) =
+                  vrun M (N1 - (j + 1)) r2 ⟨[], w, v'⟩ := vrun_add_more hu _
+              have e : (j + 1) + (N1 - (j + 1)) = N1 := by omega
+              rw [e] at hadd
+              rw [hadd] at hrun
+              obtain ⟨t2, hv2, ha⟩ := (hL N1 v t0 r0 hv hent).2 r2 v' hsub
+              rw [ha] at hrest
+              have hlen' := hlev N1 (Nat.lt_succ_self _) v t0 r0 r2 v' hv hent hlv hsub hlen
+              exact ih (N1 - (j + 1)) (by omega) (fun N' hN' => hlev N' (by omega))
+                k1 w r2 t2 v' r w' hrest hv2 hlen' hrun
+
+/-- A level visit that comes back leaves a word no longer than it found. -/
+theorem level_len {M : TM m n} {tb : Table m n} {F K : Nat} (hC : Consistent M tb F)
+    (hG : Grounded M tb F K) :
+    ∀ (N : Nat) (w : List (Fin n)) (t : Nat) (q r : Fin m) (w' : List (Fin n)) (ℓ : Nat),
+      typeOf tb w = some t → tb.entAt t q = true → tb.levelAt t q = true →
+      vrun M N q (start w) = .back r w' → Len w ℓ → Len w' ℓ := by
+  intro N
+  induction N using Nat.strongRecOn with
+  | _ N ih =>
+    intro w t q r w' ℓ hw hent hlev hrun hlen
+    obtain ⟨x, v, t0, hv, hst, hsw, hget⟩ := decomp hC.zero hw
+    have hans : ∃ r t', tb.ansAt t q = .returns r t' := by
+      obtain ⟨t', _, ha⟩ := (lemma1 hC N w t q hw hent).2 r w' hrun
+      exact ⟨r, t', ha⟩
+    have hlw := hG.level t0 x t q hst hent hlev hans
+    rw [hsw] at hrun
+    have hlen' : Len (x :: v) ℓ := fun i hi => by
+      rw [← hget i]
+      exact hlen i hi
+    cases ℓ with
+    | zero =>
+      have hx : x = blank n := hlen' 0 (Nat.le_refl 0)
+      have hv0 : Len v 0 := fun i _ => hlen' (i + 1) (Nat.zero_le _)
+      have ht0 : t0 = 0 := type_of_blank hC.zero v t0 hv0 hv
+      have hz : (decide (x = blank n) && decide (t0 = 0)) = true := by
+        rw [Bool.and_eq_true]
+        exact ⟨decide_eq_true hx, decide_eq_true ht0⟩
+      rw [hz] at hlw
+      obtain ⟨cf, vf, e, hvf, hcf⟩ := level_track (lemma1 hC) true 0 N
+        (fun N' hN' u t' r r2 u' => ih N' hN' u t' r r2 u' 0) F x q t0 v r w' hlw hv hv0 hrun
+      rw [e, hcf rfl]
+      exact len_cons_zero hvf
+    | succ ℓ1 =>
+      have hv1 : Len v ℓ1 := fun i hi => hlen' (i + 1) (by omega)
+      obtain ⟨cf, vf, e, hvf, _⟩ := level_track (lemma1 hC) _ ℓ1 N
+        (fun N' hN' u t' r r2 u' => ih N' hN' u t' r r2 u' ℓ1) F x q t0 v r w' hlw hv hv1 hrun
+      rw [e]
+      exact len_cons_succ hvf
+
+/-- A visit to a typed word of at most `ℓ` cells ends, where the table says
+    it does. -/
+theorem ends_of_len {M : TM m n} {tb : Table m n} {F K : Nat} (hC : Consistent M tb F)
+    (hG : Grounded M tb F K) :
+    ∀ (ℓ : Nat) (w : List (Fin n)) (t : Nat) (q : Fin m), typeOf tb w = some t →
+      tb.entAt t q = true → tb.ansAt t q ≠ .never → Len w ℓ → Ends M q (start w) := by
+  intro ℓ
+  induction ℓ with
+  | zero =>
+    intro w t q hw hent hans hlen
+    have ht : t = 0 := type_of_blank hC.zero w t hlen hw
+    rw [ht] at hent hans
+    have hanchor := hG.anchor q hent hans
+    -- The blank tape holds both the word and the empty word.
+    let c : PConf m n := ⟨q, 0, fun _ => blank n⟩
+    have hrepE : Rep 0 c q (start ([] : List (Fin n))) := by
+      refine ⟨rfl, ?_, rfl, ?_, ?_⟩
+      · show (0 : Int) = 0 + ((0 : Nat) : Int)
+        omega
+      · intro i hi
+        exact absurd hi (Nat.not_lt_zero i)
+      · intro i
+        rfl
+    have hrepW : Rep 0 c q (start w) := by
+      refine ⟨rfl, ?_, ?_, ?_, ?_⟩
+      · show (0 : Int) = 0 + ((0 : Nat) : Int)
+        omega
+      · show blank n = w.headD (blank n)
+        rw [headD_eq_getD]
+        exact (hlen 0 (Nat.le_refl 0)).symm
+      · intro i hi
+        exact absurd hi (Nat.not_lt_zero i)
+      · intro i
+        show blank n = w.tail.getD i (blank n)
+        rw [getD_tail]
+        exact (hlen (i + 1) (Nat.zero_le _)).symm
+    refine ⟨K, ?_⟩
+    cases hvw : vrun M K q (start w) with
+    | halt => exact Or.inl rfl
+    | back r w' => exact Or.inr ⟨r, w', rfl⟩
+    | more q' t' =>
+      exfalso
+      obtain ⟨hnh, _⟩ := run_more K c q (start w) hrepW q' t' hvw
+      rcases hanchor with hh | ⟨r, w0, hb⟩
+      · obtain ⟨j, hj, hhalt⟩ := run_halt K c q (start ([] : List (Fin n))) hrepE hh
+        exact hnh j hj hhalt
+      · obtain ⟨j, hj, _, _, hp, _, _⟩ := run_back K c q (start ([] : List (Fin n))) hrepE r w0 hb
+        have e : (j + 1) + (K - (j + 1)) = K := by omega
+        cases hvj : vrun M (j + 1) q (start w) with
+        | more q2 t2 =>
+          have hp2 := (run_more (j + 1) c q (start w) hrepW q2 t2 hvj).2.p
+          omega
+        | halt =>
+          have h1 := vrun_add_halt hvj (K - (j + 1))
+          rw [e, hvw] at h1
+          exact nomatch h1
+        | back r2 w2 =>
+          have h1 := vrun_add_back hvj (K - (j + 1))
+          rw [e, hvw] at h1
+          exact nomatch h1
+  | succ ℓ ih =>
+    intro w t q hw hent hans hlen
+    obtain ⟨x, v, t0, hv, hst, hsw, hget⟩ := decomp hC.zero hw
+    have hv1 : Len v ℓ := fun i hi => by
+      have h1 := hlen (i + 1) (by omega)
+      rw [hget (i + 1)] at h1
+      exact h1
+    rw [hsw]
+    refine follow (lemma1 hC) _ (fun g u => g = true ∨ Len u ℓ) ?_ ?_ F false x q t0 v
+      (hG.cond t0 x t q hst hent hans) hv (Or.inr hv1)
+    · intro g u t' r hP hu hent' hok hans'
+      have hok' : ((tb.nestAt t' r).isSome || !g) = true := hok
+      cases hn : tb.nestAt t' r with
+      | some d => exact ends_of_nest hC hG d u t' r hu hent' hans' hn
+      | none =>
+        rw [hn] at hok'
+        cases g with
+        | true => exact Bool.noConfusion hok'
+        | false =>
+          rcases hP with hP | hP
+          · exact Bool.noConfusion hP
+          · exact ih u t' r hu hent' hans' hP
+    · intro g u t' r N s2 u' hP hu hent' _ hb
+      cases g with
+      | true => exact Or.inl rfl
+      | false =>
+        cases hl : tb.levelAt t' r with
+        | false => exact Or.inl rfl
+        | true =>
+          rcases hP with hP | hP
+          · exact Bool.noConfusion hP
+          · exact Or.inr (level_len hC hG N u t' r s2 u' ℓ hu hent' hl hb hP)
+
+/-- Lemma 2. With both checks, a visit to a typed word in a state that may
+    enter its type ends, unless the table says `never`. -/
+theorem lemma2 {M : TM m n} {tb : Table m n} {F K : Nat} (hC : Consistent M tb F)
+    (hG : Grounded M tb F K) {w : List (Fin n)} {t : Nat} {q : Fin m}
+    (hw : typeOf tb w = some t) (hent : tb.entAt t q = true) (hans : tb.ansAt t q ≠ .never) :
+    Ends M q (start w) :=
+  ends_of_len hC hG w.length w t q hw hent hans fun _ hi => getD_of_length_le _ _ _ hi
+
 end Typed
 
 end Utmost
