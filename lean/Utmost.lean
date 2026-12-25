@@ -16,6 +16,7 @@ import Utmost.Position
 import Utmost.Crossing
 import Utmost.Window
 import Utmost.FirstVisit
+import Utmost.Absorb
 import Utmost.TwoTag
 import Utmost.CockeMinsky
 import Utmost.TagUniversality

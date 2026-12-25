@@ -177,6 +177,38 @@ structure HaltsAt (M : TM m n) (c : PConf m n) (T : Nat) : Prop where
   halt : halting M (iter M T c)
   before : ∀ t, t < T → ¬ halting M (iter M t c)
 
+theorem iter_add (M : TM m n) (a b : Nat) (c : PConf m n) :
+    iter M (a + b) c = iter M a (iter M b c) := by
+  induction a with
+  | zero => rw [Nat.zero_add]; rfl
+  | succ a ih =>
+    rw [Nat.succ_add]
+    show next M (iter M (a + b) c) = next M (iter M a (iter M b c))
+    rw [ih]
+
+/-- A run that halts at `T`, taken up at time `e`, halts `T - e` steps later. -/
+theorem HaltsAt.shift {M : TM m n} {c : PConf m n} {T : Nat} (h : HaltsAt M c T) {e : Nat}
+    (he : e ≤ T) : HaltsAt M (iter M e c) (T - e) where
+  halt := by
+    rw [← iter_add, Nat.sub_add_cancel he]
+    exact h.halt
+  before t ht := by
+    rw [← iter_add]
+    exact h.before (t + e) (by omega)
+
+/-- A run that halts is never in the same configuration twice before it does. -/
+theorem HaltsAt.no_repeat {M : TM m n} {c : PConf m n} {T : Nat} (h : HaltsAt M c T) {i j : Nat}
+    (hij : i < j) (hj : j ≤ T) : iter M i c ≠ iter M j c := by
+  intro e
+  have h1 : iter M T c = iter M (T - j + i) c := by
+    have e1 : T = T - j + j := by omega
+    rw [e1, iter_add, ← e, ← iter_add]
+    have e2 : T - j + j - j = T - j := by omega
+    rw [e2]
+  have h2 := h.halt
+  rw [h1] at h2
+  exact h.before (T - j + i) (by omega) h2
+
 /-- The head passes every cell between two it has been on. -/
 theorem exists_pos_eq (M : TM m n) (c : PConf m n) :
     ∀ (t : Nat) (x : Int), c.p ≤ x → x ≤ (iter M t c).p → ∃ s, s ≤ t ∧ (iter M s c).p = x := by

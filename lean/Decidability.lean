@@ -2,6 +2,7 @@ import Utmost
 import Decidability.Samples
 import Decidability.FrontierSamples
 import Decidability.WindowSamples
+import Decidability.StructureSamples
 import Decidability.M2N3Slow
 import Decidability.OneSymbol
 import Decidability.OneState

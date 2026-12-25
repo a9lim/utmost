@@ -62,7 +62,8 @@ UTM encoders (`StandardUTMWitness` / `UniformUTMWitness`) must be computable
   reaches a halting instruction after `T` steps). `PConf.ofTape` reads a
   zipper as such a configuration, and `PConf.halting_of_run` and
   `PConf.run_of_halting` carry halting between the two models. Also
-  reflection (`PConf.reflect`) and translation (`PConf.next_shift`). For
+  reflection (`PConf.reflect`), translation (`PConf.next_shift`), and
+  `HaltsAt.no_repeat`: a halting run is never in one configuration twice. For
   arguments about where the head is, which the zipper hides.
 - `Utmost/Crossing.lean` — The crossing lemma, for any `m` and `n`: if every
   boundary is crossed at most `C` times in every halting run
@@ -128,11 +129,20 @@ UTM encoders (`StandardUTMWitness` / `UniformUTMWitness`) must be computable
   On a tape with `k` cells right of the head such a machine crosses every
   boundary leftward at most `k + 1` times (`FirstVisit.lcross_le`), and
   `Crossing.machineDecidedBy_on` gives the decider.
+- `Utmost/Absorb.lean` — `Absorb.family : Family m n`: the machines whose
+  head never comes back once it steps off the cells the tape was given on
+  (`Absorb.Soaks M` and the same of the mirror image, test `soaksB`). A
+  halting run on a tape of `h` cells takes fewer than `m · h · n ^ h + m`
+  steps (`Absorb.time_lt`), and the decider runs the machine that long.
 - `Decidability.lean` — Root import for proved decidable cells (`Decidability/M2N3.lean`, `M4N2.lean`, …).
 - `Decidability/Samples.lean` — Four emitted non-halting certificates checked
   by `decide +kernel`. They exercise the format; no cell rests on them.
 - `Decidability/WindowSamples.lean` — The window test run in the kernel on
   three `(2, 3)` machines: the one-cell window, radius 1 and radius 2. No cell
+  rests on it.
+- `Decidability/StructureSamples.lean` — The tests of `Utmost.FirstVisit` and
+  `Utmost.Absorb` run in the kernel on one `(2, 3)` machine each, and the
+  decider of the second on a start that halts and on the blank tape. No cell
   rests on it.
 - `Decidability/M2N3Slow.lean` — The six `(2, 3)` machines whose halting time
   is exponential in the input, each with `slowN_decided : MachineDecidedBy …`

@@ -31,7 +31,7 @@ symmetries, so the counts do not depend on the choice of representative.
 | C2 | one state cannot reach the other | 65,095 | two one-state machines, one after the other | Lean |
 | C3 | one-cell test | 22,171 | every boundary is crossed a bounded number of times | Lean |
 | C4 | turns happen only on first visits | 11,859 | at most `k + 1` turns on a tape with `k` non-blank cells | Lean |
-| C5 | both blank seas absorb | 1,668 | the head never comes back from the blank tape | hand |
+| C5 | both blank seas absorb | 1,668 | the head never comes back from the blank tape | Lean |
 | C6 | the direction of a move decides the next state | 1,177 | each blank sea answers by counting, as for one state | hand, existence only |
 | C7 | window test, radius 1 to 4 | 39,510 | as C3 | Lean, with a test the kernel runs for each machine |
 | C8 | none of the above | 14,743 | no argument here | numerical; 6 of them Lean |
@@ -333,7 +333,7 @@ use `propext`, `Classical.choice` and `Quot.sound`. Compiled, `freshB` gives
 the same answer as `first_visit_test` of `cases.py` on all 230,599
 representatives, in each direction.
 
-## C5. Both seas absorb (1,668, hand)
+## C5. Both seas absorb (1,668, Lean)
 
 **Condition.** A state `q` is *absorbed* to the right when, started on blank
 tape moving right, it never turns back: following `q` on blanks, it halts, or
@@ -347,6 +347,33 @@ within `m` steps or runs right for ever. Before that the head is inside the
 hull, where there are `m·h·n^h` configurations, so it has left, halted or
 looped within that many steps. Bounded space: the decider runs the machine for
 `m·h·n^h + m` steps.
+
+**Lean.** `lean/Utmost/Absorb.lean`, for every `m` and `n`, with the argument
+and the bound as above (`h` is `width t`, the head and the two lists of the
+tape as given, which contains the hull):
+
+```lean
+def Absorb.Soaks (M : TM m n) : Prop :=
+  ∀ q s w p, M.trans q s = .step w .R p → soak M m p = true
+
+theorem Absorb.time_lt {M : TM m n} (hR : Soaks M) (hL : Soaks M.reflect) (q : Fin m)
+    (t : Tape n) {T : Nat} (hT : HaltsAt M (PConf.ofTape q 0 t) T) :
+    T < m * width t * n ^ width t + m
+
+theorem Absorb.machineDecidedBy (M : TM m n) (h : (soaksB M && soaksB M.reflect) = true) :
+    MachineDecidedBy M (Absorb.decide M)
+
+def Absorb.family : Family m n
+```
+
+`soak M m p` follows `p` over blanks for `m` steps and fails if it moves left.
+`#print axioms`: `soaksB` uses `propext`, `Absorb.decide` none, the theorems
+`propext`, `Classical.choice` and `Quot.sound`. Compiled, `soaksB M` and
+`soaksB M.reflect` give the same answers as `sea_absorbing` of `cases.py` for
+right and left on all 230,599 representatives.
+`lean/Decidability/StructureSamples.lean` runs this test and the one of C4 in
+the kernel on one machine each, and this decider on a start that halts and on
+the blank tape.
 
 ## C6. The direction of a move decides the next state (1,177, hand, existence only)
 
