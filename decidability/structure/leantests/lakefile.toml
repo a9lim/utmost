@@ -1,0 +1,10 @@
+name = "leantests"
+version = "0.1.0"
+
+[[require]]
+name = "utmost"
+path = "../../../lean"
+
+[[lean_exe]]
+name = "leantests"
+root = "Main"
