@@ -1,0 +1,12 @@
+name = "utmost"
+version = "0.1.0"
+defaultTargets = ["Utmost", "Decidability", "Universality"]
+
+[[lean_lib]]
+name = "Utmost"
+
+[[lean_lib]]
+name = "Decidability"
+
+[[lean_lib]]
+name = "Universality"

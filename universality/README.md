@@ -1,0 +1,58 @@
+# Standard Universality Frontier (Upper Staircase)
+
+Goal: push the **standard universal** boundary down-left by constructing
+strictly smaller single-tape deterministic UTMs (finite input on a blank tape,
+explicit `.halt` transition) and proving universality in Lean 4.
+
+## Formal target (`lean/Utmost/Universality.lean`)
+
+A cell `(m, n)` flips to `U★` when a Lean module under `lean/Universality/`
+provides:
+
+1. A concrete machine `U : Utmost.TM m n` (emitted via `utmost lean` and
+   pinned to its standard text string).
+2. A zero-`sorry` Lean proof of `Utmost.IsStandardUTM U`: a computable encoder
+   from arbitrary binary Turing machines `M : TM m' 2` and finite input tapes
+   `t : Tape 2` into finite initial tapes `encode M t : Tape n` and start state
+   `q0 : Fin m`, such that:
+   `Halts U (.running q0 (encode M t)) ↔ Halts M (.running q_init t)`.
+
+In practice, it is far cleaner to build **one reusable verified bridge** in
+`lean/Utmost/` (for example, `BinaryTM → TwoTag`, `BinaryTM → BiTag`,
+`BinaryTM → CyclicTag`, or `BinaryTM → TwoCounter`), and then prove that each
+new candidate `U` simulates that intermediate model via a computable finite
+encoding.
+
+## Highest-leverage targets
+
+The current standard UTM antichain has not moved since 2009 — and every
+machine on it was designed by hand:
+
+| Current record | Product `m·n` | Year & method | Priority targets |
+|---|---:|---|---|
+| `(2, 18)` | 36 | Rogozhin 1996 (2-tag) | **`(2, 17)` … `(2, 12)`** (largest slack!) |
+| `(15, 2)` | 30 | Neary & Woods 2009 (bi-tag) | **`(14, 2)` … `(11, 2)`** (binary flagship) |
+| `(3, 9)` | 27 | Kudlek & Rogozhin 2002 (2-tag) | **`(3, 8)`**, **`(3, 7)`** |
+| `(9, 3)` | 27 | Neary & Woods 2009 (bi-tag) | **`(8, 3)`**, **`(7, 3)`** |
+| `(5, 5)` | 25 | Neary & Woods 2009 (bi-tag, 22 instr) | **`(5, 4)`** (product 20) |
+| `(4, 6)` | 24 | Rogozhin 1996 (2-tag, 22 instr) | **`(4, 5)`** (product 20) |
+| `(6, 4)` | 24 | Neary & Woods 2009 (bi-tag) | **`(5, 4)`** (product 20) |
+
+## Strategy notes
+
+- **Co-design the intermediate model with the TM sweep.** Every historical jump
+  came from switching the simulated model (direct → 2-tag → bi-tag). Promising
+  modern candidates:
+  - Variants of **bi-tag** or **binary tag** systems (note Halava & Salo 2026,
+    `arXiv:2612.09469`, gave a tighter cyclic-tag → binary-tag encoding).
+  - **Finite-tape cyclic tag** (looping a finite program segment instead of
+    requiring a semi-weak infinite periodic background).
+  - **Tiny 2-counter / unary-arithmetic / FRACTRAN-like** machines exploiting
+    how compactly small TMs perform modular-affine sweeps.
+  - **Strongly universal 1D cellular automata** (no periodic ether needed).
+- **Test ruthlessly in Rust before touching Lean.** Every candidate UTM +
+  encoder must pass a broad battery of halting and non-halting test programs
+  via `utmost` before formalization begins.
+
+See [`baselines.md`](baselines.md) for the exact transition tables of the
+current record holders.

@@ -1,0 +1,67 @@
+# Working in `utmost`
+
+Companion to `blam`, aimed at closing the gap between **decidable** and
+**standard universal** single-tape deterministic Turing machines from both
+directions. `README.md` holds the public map and live frontier table;
+`docs/STATUS.md` is the single authority for moving progress, verified
+antichains, and the open docket.
+
+Read `docs/STATUS.md` and the relevant direction README (`decidability/README.md`
+or `universality/README.md`) before starting work.
+
+## Ground rules
+
+- **Lean kernel is the sole bar for moving a table cell.** A cell in `README.md`
+  only flips to `D★` or `U★` once a zero-`sorry`, standalone Lean 4 proof in
+  `lean/` builds cleanly with `cd lean && lake build` and passes an axiom audit
+  (`propext`, `Quot.sound`, and — only in proofs, never in computable deciders
+  or encoders — `Classical.choice`). No Mathlib dependency; keep kernel builds
+  fast and self-contained.
+- **Strict standard model — no weak-universality loopholes.** Every machine in
+  `Utmost.TM m n` runs on a finite-support bi-infinite tape (`Utmost.Tape n`,
+  blank symbol `0` outside finite support) with an explicit halting action.
+  Weakly or semi-weakly universal constructions (infinite periodic tape
+  backgrounds) are out of scope for flipping `U` cells in `README.md`.
+- **Single authoritative convention across Rust and Lean:**
+  - States are `0 .. m-1` (`A`, `B`, … in standard text format; initial state
+    is `0` = `A` unless a theorem quantifies over all states).
+  - Symbols are `0 .. n-1` (`0` is always the blank symbol).
+  - Moves are `L` (left) and `R` (right); no stay-put move.
+  - A transition is either `.halt` or `.step write dir next`.
+  - Taking `.halt` transitions `.running q t` to `.halted t` in **one step**
+    without modifying the tape. Note: bbchallenge strings like `1RZ` specify a
+    write/move on the halting transition; both `---` and `*Z` parse to
+    `Action::Halt`, matching bbchallenge halting *step counts* (`BB(2)=6`,
+    `BB(3)=21`, `BB(4)=107`, `BB(2,3)=38`, `BB(2,4)=3,932,964`) while leaving
+    the final tape unchanged on the halting step.
+- **Rust verification bar:** any change to `src/` must pass
+  `cargo test --release` (which differential-tests `machine` against
+  `reference` and checks known benchmark TMs). Keep the core crate free of
+  unnecessary dependencies and keep every simulator total (fuel-bounded,
+  typed `Outcome`, never hangs).
+- **Use `utmost lean` to emit machine literals.** Never hand-transcribe a
+  transition table into Lean when `cargo run --release -- lean <spec>` can emit
+  it directly; pin the machine string in a doc comment alongside the Lean def.
+
+## Multi-agent coordination
+
+Multiple agents (Claude, Gemini, GPT) may work in this repo across sessions on
+both frontiers:
+
+- Keep exploratory notes, failed attempts, and target-specific proof plans
+  inside `decidability/` or `universality/` (never clutter the repo root).
+- Put each new cell's Lean formalization in its own module under
+  `lean/Decidability/` (e.g. `lean/Decidability/M2N3.lean`, `M4N2.lean`) or
+  `lean/Universality/` (e.g. `lean/Universality/M2N17.lean`, `M14N2.lean`), and
+  import it from `lean/Decidability.lean` or `lean/Universality.lean` only once
+  it builds cleanly with zero `sorry`.
+- Before flipping any cell in `README.md`, check:
+  1. `cd lean && lake build` succeeds with zero warnings/errors and zero `sorry`.
+  2. `#print axioms` on the main theorem shows only standard Lean axioms, and
+     the decider/encoder function itself is computable (no `noncomputable`, no
+     `Classical.choice` in the executable term).
+  3. Update `README.md` (table + key/footnotes) and `docs/STATUS.md` together.
+- Do not edit `lean/Utmost/TM.lean` or `lean/Utmost/Halting.lean` definitions
+  lightly — every downstream proof depends on them. If you need a new shared
+  intermediate model (e.g., `Utmost/TwoTag.lean`, `Utmost/BiTag.lean`,
+  `Utmost/Counter.lean`), add it as a clean additive module under `lean/Utmost/`.
