@@ -16,10 +16,16 @@ bridge in `Utmost/CockeMinsky.lean` ends in `TwoTag (Fin k)`.
 Besides the model this file has the tool every proof about a tag system needs,
 the *pass*: reading a whole word once. A step reads the symbols at even
 positions only, so a pass over `w` appends the productions of `evens w` in
-order (`run_pass_even`). When `w` has odd length the last step also eats the
-first symbol of what the pass produced (`run_pass_odd`), which is how a tag
+order (`Steps.pass_even`). When `w` has odd length the last step also eats the
+first symbol of what the pass produced (`Steps.pass_odd`), which is how a tag
 system tests parity. `rep` writes the repeated blocks such words are made of,
 with the lemmas that push `evens`, `odds` and `flatMap` through them.
+
+`Steps S w w'` says that `w'` is reached from `w` in at least one step with no
+word shorter than two symbols on the way; the positive count is what
+`halts_iff_of_simulation` asks for, and the length bound is what shows that a
+run halts only by reading a halting symbol (`NeverShort`). `Normal` collects
+the properties a simulating machine may rely on.
 -/
 
 namespace Utmost
@@ -434,9 +440,10 @@ theorem length_run_relabel (S : TwoTag α) (enc : α → β) (dec : β → α)
 def NeverShort (S : TwoTag α) (w : List α) : Prop :=
   ∀ k, 2 ≤ (S.run k w).length
 
-/-- The form in which small universal machines take a 2-tag system: the last
-    symbol is the only halting symbol, no production is empty, and the run
-    from the start word halts only by reading the halting symbol. -/
+/-- A system and start word in the form the translation from Turing machines
+    produces, which a simulating machine may rely on: the last symbol is the
+    only halting symbol, no production is empty, and the run from the start
+    word halts only by reading the halting symbol. -/
 structure Normal {k : Nat} (S : TwoTag (Fin k)) (w : List (Fin k)) : Prop where
   halt_iff : ∀ i : Fin k, S.prod i = none ↔ i.val + 1 = k
   prod_ne_nil : ∀ (i : Fin k) (p : List (Fin k)), S.prod i = some p → p ≠ []
