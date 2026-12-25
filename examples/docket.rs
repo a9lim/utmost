@@ -114,9 +114,23 @@ fn refine(c: &Mitm, l: &Side, r: &Side) -> Mitm {
 /// `p2`), the parity of the distance to the far end of the support (`pe`),
 /// the parity of the length of the run of one symbol next to the head (`r0`,
 /// `r1`, `r2`), parities of counts (`c1`, `c2`, `c12`), and whether a symbol
-/// occurs (`has0`, `has1`, `has2`).
+/// occurs (`has0`, `has1`, `has2`). With two symbols the list is `has1`
+/// (whether the half-tape is blank), `pe`, `p1`, `r1` and `c1`.
 fn menu_labels(n: usize) -> Vec<(String, Side)> {
     let mut out = vec![("w1".to_string(), Side::window(n, 1)), ("w2".to_string(), Side::window(n, 2))];
+    if n == 2 {
+        // With two symbols the nearest 1 is the end of the run of 0s next to
+        // the head, so `p1` is also that run's parity and there is no `r0`.
+        for (name, table) in [
+            ("has1", "0,1/1,1"),
+            ("pe", "0,1/2,2/1,1"),
+            ("p1", "0,1/2,1/1,1"),
+            ("r1", "0,1/0,0"),
+            ("c1", "0,1/1,0"),
+        ] {
+            out.push((name.to_string(), parse_side(table, n).unwrap()));
+        }
+    }
     if n == 3 {
         for (name, table) in [
             ("p0", "0,1,1/0,0,0"),
