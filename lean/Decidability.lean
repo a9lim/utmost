@@ -5,6 +5,7 @@ import Decidability.WindowSamples
 import Decidability.StructureSamples
 import Decidability.FamilySamples
 import Decidability.MarginSamples
+import Decidability.TypedSamples
 import Decidability.M2N3Slow
 import Decidability.OneSymbol
 import Decidability.OneState

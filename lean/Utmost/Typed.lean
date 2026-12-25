@@ -3,8 +3,67 @@ import Utmost.Margin
 /-!
 # Machines whose margins hold words of finitely many types
 
-Work in progress: section 11 of `decidability/targets/4x2-structure.md`. Not
-imported from `Utmost.lean`.
+Section 11 of `decidability/targets/4x2-structure.md`. `Margin` decides a
+machine when the cells beyond the cells a tape is given on can hold only
+finitely many words. Here the words may be infinitely many, as long as they
+fall into finitely many types and the type of a word, with the state that
+enters, fixes how the visit ends and the type of the word it leaves.
+
+## A typing
+
+A `Table` gives, for types `0, 1, …` with `0` the type of the empty word:
+`step`, the type of `x · w` from `x` and the type of `w`; `ent`, the states
+that may enter a margin of each type; `ans`, how a type answers a state
+(`halts`, `never`, or `returns r t`: back in state `r` leaving a word of type
+`t`); and two columns for the second check, `nest` and `level`. The table is
+all that is checked. No word is.
+
+## The two checks and the two lemmas
+
+Check 1, `Consistent` (boolean `consB`): for every first cell `x`, type `t0`
+of the rest and state `q` that may enter `t = step t0 x`, the run on the
+first cell, with its visits to the rest answered by the table (`crun`),
+gives the answer of `t` to `q`. `lemma1`: then a visit to a typed word that
+halts or steps back does so as the table says, and leaves a typed word. By
+induction on the number of steps.
+
+Check 2, `Grounded` (boolean `groundB`): the visits of the empty word that
+the table says end do end (`anchor`); a visit with a nest `d` makes, in its
+runs, visits with smaller nests (`depth`); in a run that the table says ends,
+a visit without a nest comes before every visit that is not level (`cond`);
+the runs of a level visit make level visits only (`level`). `lemma2`: with
+both checks a visit to a typed word ends unless the table says `never`. By
+induction on a bound on the length of the word, and inside it on the nest.
+
+## From a typing to a decision
+
+A `Side` is a margin known through finitely many states: each state answers
+each entering state, and the answer is right for every tape whose margin is
+in that state. `typedSide` makes one from a typing that passes both checks
+and whose types between visits may be entered by every state that enters the
+side (`Reach`, boolean `reachB`); `marginSide` makes one from a table of
+`Margin`. With a side on the left and on the right, a run is followed by a
+finite system (`astep`): the state, the head, the cells given, and a state
+for each margin. `rel_run` says the system follows the run, and
+`decided_of_sides` that the machine is decided by following it for as many
+steps as it has states: if it has not stopped by then it is in a cycle.
+
+## The test
+
+`testC D K cL cR M` checks what is given for each side (`Cert`: a table of
+`Margin` or a typing). `decided_of_certs` is the theorem. `familyWith find`
+is a family for any `find`, and `test W D K`, `decide W D K` and `family` use
+the search `find`, a port of `typing` in `examples/structure.rs`, of which
+nothing is proved.
+
+## Against the hand argument
+
+Neither lemma needed a repair. Three things are stated differently. `nest`
+and `level` are given and checked, not computed as a least depth and a
+largest set: any that pass will do. The length of a word enters as a bound
+(`Len`), so blanks at the end of a word need no care. And "comes round" in a
+run on a cell is seen by running it one more time than it has states
+(`fuelOf`) and then finding where it is again.
 -/
 
 namespace Utmost
@@ -2570,6 +2629,22 @@ def find (W D K : Nat) (M : TM m n) : Cert m n :=
         | none => none with
     | some c => c
     | none => .margin []
+
+/-- The test: on each side the search gives a table of `Margin` or a typing,
+    and it passes its check. The bounds: at most `W` words of at most `D`
+    cells in a table, and `K` steps to follow a visit. -/
+def test (W D K : Nat) (M : TM m n) : Bool :=
+  testC D K (find W D K M.reflect) (find W D K M) M
+
+/-- The decider: follow the system whose margins have the states of what the
+    search gives. -/
+def decide (W D K : Nat) (M : TM m n) : Fin m → Tape n → Bool :=
+  decideC K (find W D K M.reflect) (find W D K M) M
+
+/-- A machine that passes the test is decided. -/
+theorem machineDecidedBy (W D K : Nat) (M : TM m n) (h : test W D K M = true) :
+    MachineDecidedBy M (decide W D K M) :=
+  decided_of_certs h
 
 /-- The family `Typed`, with the bounds of the tool. -/
 def family : Family m n :=

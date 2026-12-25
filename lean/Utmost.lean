@@ -24,6 +24,7 @@ import Utmost.OneSided
 import Utmost.Sustained
 import Utmost.Fenced
 import Utmost.Margin
+import Utmost.Typed
 import Utmost.Pushdown
 import Utmost.OneInk
 import Utmost.TwoTag

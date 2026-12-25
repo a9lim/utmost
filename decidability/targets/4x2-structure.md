@@ -929,8 +929,8 @@ consistent with "every visit returns".
 of finite depth ends. One of infinite depth is made while the rest is no
 longer than `v`, so shorter than `w`, and ends by induction. ∎
 
-**The two lemmas in Lean [L]** (2026-12-25, `lean/Utmost/Typed.lean`, not
-yet a family). `Typed.lemma1` and `Typed.lemma2` are Lemmas 1 and 2, for any
+**The two lemmas in Lean [L]** (2026-12-25, `lean/Utmost/Typed.lean`).
+`Typed.lemma1` and `Typed.lemma2` are Lemmas 1 and 2, for any
 number of states and symbols, about visits followed on the zipper of
 `Margin` (`vrun`). Neither needed a repair. How they are stated:
 
@@ -961,8 +961,49 @@ number of states and symbols, about visits followed on the zipper of
   lemma (`follow`). The base case is every word of blanks, not the empty
   list alone; it goes through the blank tape, which holds both.
 
-Left to do for a family: the two checks as booleans, the system that
-follows a run by types with its decider, and the search for a table.
+**The family in Lean [L]** (2026-12-25). `Typed.family : Family m n`, for
+any number of states and symbols, and under it
+
+    Typed.decided_of_certs : testC D K cL cR M = true →
+      MachineDecidedBy M (decideC K cL cR M)
+
+where `cL` and `cR` are what is given for the left and the right side, each a
+table of `Margin` or a typing, and `testC` is the check of both. The test
+depends on `propext`, the decider on `propext`, the theorem on `propext`,
+`Quot.sound` and `Classical.choice`.
+
+- The decision below is `decided_of_sides`. A side (`Side`) is a margin with
+  finitely many states and an answer of each state to each entering state
+  that is right. A typing that passes both checks is one (`typedSide`), and
+  so is a table of `Margin` (`marginSide`), so the two kinds of side mix as
+  in the tool. The system (`astep`) has the machine's state, the head, the
+  cells given and a state for each margin, `n^h · h · m · sL · sR` states in
+  all, and is followed for that many steps.
+- One condition is added to the two checks, and the tool has it as the first
+  loop of its search: the types a margin has between visits (type 0 and what
+  the answers to entering states lead to) may be entered by every state that
+  enters the side (`Reach`). Without it the system could ask a type for an
+  answer it does not have.
+- The tool's requirement that every type entered be the type of some first
+  cell and rest is not needed: a type that is not has no word.
+- The search (`Typed.find`) is a port of the tool's and is not proved. It
+  gives a table of `Margin` where that search succeeds and a typing
+  otherwise.
+
+Compared with the tool, side by side, right and left apart
+(`examples/typed_flags.rs` against `decidability/open4x2/TypedFlags.lean`):
+the same letter on both sides of all 153,929 orbits of `(3, 2)` and of
+130,000 random tables (60,000 of `(4, 2)`, 30,000 of `(3, 3)`, 20,000 of
+`(5, 2)`, 20,000 of `(2, 4)`; seed 20261225). No difference. The 268 machines
+of case `Typed` in the `(4, 2)` sample all pass; their typings have 1 to 10
+types. The tool walks its table of pairs in the order of a hash map, so the
+numbering of types can differ from run to run; nothing was seen to depend on
+it.
+
+In the kernel (`decide +kernel`), over 40 of those 268: 1.6 s a machine for
+`Typed.test`, which runs the search, and 33 ms a machine for `testC` on a
+table and typing written out (`lean/Decidability/TypedSamples.lean` has both
+forms). A class proof would want the second.
 
 **From a typing to a decision.** The margin words of section 10 are typed
 and entered only in states of `Ent`, because the table is built from the

@@ -221,6 +221,23 @@ UTM encoders (`StandardUTMWitness` / `UniformUTMWitness`) must be computable
   `test W D K` searches for the lists and certificates as
   `examples/structure.rs` does (`find`, not proved) and checks them; only the
   check is proved to mean anything.
+- `Utmost/Typed.lean` — `Typed.family : Family m n`: the machines each of
+  whose margins holds one of finitely many words, as in `Margin`, or words of
+  finitely many types that fix how they answer the head (section 11 of
+  `decidability/targets/4x2-structure.md`). A typing is a `Table`: the type
+  of a word from its first cell and the type of the rest, the states that
+  may enter each type, and the answers. `Consistent` (boolean `consB`) is
+  check 1 and `lemma1` what it gives: a visit to a typed word that ends, ends
+  as the table says. `Grounded` (boolean `groundB`) is check 2 and `lemma2`
+  what both give: such a visit ends unless the table says `never`. A `Side`
+  is a margin known through finitely many states with right answers;
+  `typedSide` and `marginSide` make one from a typing and from a table of
+  `Margin`. `decided_of_sides`: with a side on the left and on the right the
+  machine is decided by following a finite system (`arun`) for as many steps
+  as it has states. `testC` checks a table or typing given for each side
+  (`Cert`), and `decided_of_certs` is the theorem; `familyWith find` is a
+  family for any way `find` of getting them. `find` ports the search of
+  `examples/structure.rs` and is not proved.
 - `Utmost/Pushdown.lean` — `Pushdown.family : Family m n`: the machines every
   left move of which writes a blank, and their mirror images (case B4 of
   `decidability/targets/4x2-structure.md`). The tape left of the head is a
@@ -259,6 +276,9 @@ UTM encoders (`StandardUTMWitness` / `UniformUTMWitness`) must be computable
 - `Decidability/MarginSamples.lean` — The test of `Utmost.Margin` run in the
   kernel on three `(4, 2)` machines, with tables of 4, 19 and 63 words. No
   cell rests on it.
+- `Decidability/TypedSamples.lean` — The test of `Utmost.Typed` run in the
+  kernel on three `(4, 2)` machines, with typings of 2, 7 and 10 types, and
+  for the first the check alone on a typing written out. No cell rests on it.
 - `Decidability/M2N3Slow.lean` — The six `(2, 3)` machines whose halting time
   is exponential in the input, each with `slowN_decided : MachineDecidedBy …`
   from a closed set and a rank. Not the cell: that needs every machine.
