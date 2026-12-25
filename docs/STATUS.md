@@ -260,7 +260,24 @@ Lean, one machine at a time (`decidability/certificates.md`):
    one to 85. From a
    sample of what is left, about 60% are counters whose requests travel
    differently over a blank and over a one, and about a sixth are
-   multipliers and sweepers with deep visits, the regime of the free loops. A fourth machine with a free loop was found among the 153 and
+   multipliers and sweepers with deep visits, the regime of the free loops. A
+   closer look at that sixth (section 23 of the structure note) found that
+   it is mostly sweepers, not multipliers, and added three hand families:
+   `Sweep` (a block visited with two cuts that carry the same crossing
+   sequence; 12,670), `DeadHalt(k)` (no sequence of `k` instructions ends on
+   the halting entry, so the machine halts within `k` steps or never;
+   16,858) and `Margin` at wider bounds (1,120). By that count 85,828 are
+   left. Of the 34 machines the surveys found hardest, 29 are decided in the
+   kernel, 26 of them by a plain closed set and rank
+   (`lean/Decidability/M4N2/Special.lean`, `SpecialLabelled.lean`); #5, #11,
+   #18, #32 and #36 are not, nor are three halting free loops found since.
+   The conjecture that four states leave no room for a second multiplying
+   class is false as stated: `---0LB_1RB1RC_1LA1RD_0LB0LD`, entering `1^n`
+   on its left in state `A`, comes back with `1^(5n/3-1)`, `1^((5n+1)/3)` or
+   `1^((5n-1)/3)` by `n mod 3` (checked for `n` up to 60). Its halting
+   entry cannot be reached after two steps, so it says nothing about the
+   halting problem of the class; no machine was seen with two multiplying
+   classes and a reachable halt. A fourth machine with a free loop was found among the 153 and
    is decided in the kernel (`M4N2FreeMore.free4_decided`), so all four
    known free loops are. No `Margin` machine can have a free loop (by hand).
    Whether any machine has two residue classes that both restart without

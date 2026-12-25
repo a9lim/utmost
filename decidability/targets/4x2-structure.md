@@ -1727,3 +1727,503 @@ connected orbits the five leave 3,958, the windows take 50, 576, 1,206 and
 on the 2,553,502 (6 min); `cores 4 2 12` on the two samples (3.5 min);
 `structure 4 2 --core` for the tool's core (35 s); `cores 3 2` on the list
 of `(3, 2)` (45 s). The lists are not kept in the repository.
+
+## 23. The multiplier regime
+
+Added 2026-12-25, by a separate session working only on the machines whose
+visits to the open side go deep (section 17: 42 of a sample of 240), and on
+the 34 machines of `4x2-open.md` left in the core. Marks as in the rest of
+the note; **[count]** is a count by `examples/multipliers.rs`. Written as
+the work went, so later subsections may correct earlier ones.
+
+### 23.0 Plan
+
+1. What a multiplier in four states has to look like: what a round is, where
+   its fuel lives, how it stops. Sources: the 28 round maps of `4x2-open.md`
+   and traces of deep-visit machines sampled from the core.
+2. The second free class without a fence.
+3. One integer multiplier and one fuelled rational multiplier taken to the
+   kernel with the three-part certificate.
+
+### 23.1 The special machines that a closed set and a rank decide **[L]**
+
+Of the 34 machines of `4x2-open.md` left in the core, three are free loops
+and already decided. For the other 31, `utmost rank <machine> --lean mK
+--time-limit 240` (default effort, run here, three at a time, under five
+minutes in all) finds a closed set and a rank for **22**:
+
+| Kind | Decided | No rank found |
+|---|---|---|
+| integer multipliers (15) | #12 #16 #17 #20 #21 #30 #31 #35 | #1 #5 #6 #11 #32 #42 #46 |
+| rational with fuel (13) | #3 #7 #8 #10 #13 #14 #15 #23 #26 #28 #34 #37 | #36 |
+| counters (3) | #47 #49 | #18 |
+
+The 22 are in `lean/Decidability/M4N2/Special.lean`, each block the
+emitter's output unchanged: `Decidability.M4N2.Special.mK_decided :
+MachineDecidedBy mK (Rank.decide mKClosed mKRank mK)`, on every state and
+every finite tape. `lake build Decidability.M4N2.Special` takes 103 s on a
+loaded machine; `#print axioms` gives `propext` and `Quot.sound` for all 22.
+The module is built by name and is not imported by `Decidability.lean`.
+
+So a fuelled multiplier costs nothing beyond the search when the search
+succeeds: no third part and no hand lemma, because fuel is exactly what a
+level counts (`4x2-open.md`, section 5). The 12 rational ones show that a
+non-regular halting set (`k > v_2(y)`) is no obstacle. What is left of the
+34 is nine machines: seven integer multipliers, #36 and #18. Subsection 23.5
+takes them up.
+
+### 23.2 What a deep margin holds: one block, so one counter **[N, a sample]**
+
+A sample of 400 machines of the core (seed 1225, `../multipliers/margin.py`). For each side, the least set of margin words of section 10 was grown
+to 120 words, and a side called *deep* or *mid* when its words get long and
+half, or a sixth, of the visits to words of eight cells or more reach the
+far end. 104 of the 400 have such a side (55 deep, 49 mid; 82 of the 104
+have a finite set of words on the other side). The 28 multipliers and the
+three free loops of `4x2-open.md` all come out deep or mid, and the three
+counters #18, #47, #49 do not.
+
+**In all 104 the long margin words are a single periodic block:** `x u^n y`
+with `u` one of `1`, `01`, `10` (a few of period 3), and `x`, `y` of at most
+four cells, `x` nearest the input. So a deep margin is a unary counter, and
+the question about a machine is what a visit does to `n`.
+
+**The visit map.** For an entering state `q` and a type `(x, u, y)`, a visit
+to `x u^n y` ends in a halt, never comes back, or comes back in a state `q'`
+leaving `x' u'^n' y'`. Tabulating this for `n ≤ 36` and fitting each residue
+class of `n` (`../multipliers/vmap.py`) gives, for every one of the 104
+but two, rules of the form
+
+> `(q, x u^n y)`, `n ≡ r (mod M)` → halt, or never, or `(q', x' u'^(an+b) y')`
+
+with `M ≤ 12`. For #26 the left margin reads `B: 1^n → B: 1^(3n/2+2)` for
+`n` even and a halt for `n` odd, and for #32 the right margin reads
+`C: 1^n → D: 1^(2n+2)`, `A: 1^(2n+1)`, `B: 1^(2n)` for `n ≡ 0, 1, 2 (mod 3)`:
+a round of `4x2-open.md` is **one visit**, and the multiplication happens
+inside it.
+
+**Slopes in the sample.** Counting cells, so that `1^n → (01)^(n/2)` has
+slope 1:
+
+| Slopes of the visit map on the deep side | of 104 |
+|---|---:|
+| all 1: every visit changes the length of the block by a bounded amount | 100 |
+| 1 and 2 | 1 |
+| 1 and 3/2 | 1 |
+| no fit at these bounds | 2 |
+
+So the deep-visit machines of the core are, almost all of them, **sweepers
+and not multipliers**: the head crosses the block a bounded number of times
+a visit, tests its length modulo a small number, and adds or removes a few
+cells. A true multiplier is about one machine in a hundred of the core by
+this sample, of the order of a thousand machines and not twenty thousand.
+The two regimes need different arguments, and the first is easy (23.3).
+
+### 23.3 `Sweep`: a margin that is a counter with bounded steps **[H]**
+
+The sweepers of 23.2 are a family, by a table the tool builds and an
+argument that a machine with such a table is decided. Setting and words as
+in section 10: a *visit* to a margin runs from the head's step onto its
+first cell to its step back onto the input; it is a function of the
+entering state and the margin word.
+
+**Cuts.** A *cut* is the boundary between two neighbouring cells of the
+margin, not the one next to the input. The *crossing sequence* of a visit at
+a cut is the list of its moves across the cut, each with its direction and
+the state after it.
+
+*Lemma P (repeating a stretch).* Let a visit from state `q` to the word
+`a s b` have the same crossing sequence at the cut before `s` and at the cut
+after `s`, with `a` not empty. If the visit comes back in state `q'` leaving
+`a' s' b'` (`a'`, `s'` what the cells of `a`, `s` hold at the end), then for
+every `j ≥ 1` the visit from `q` to `a s^j b` comes back in `q'` leaving
+`a' s'^j b'`. If it halts, so does the visit to `a s^j b`. If it never comes
+back, and from some moment on the head stays on cells that are all beyond
+`s` or all before `s`, the visit to `a s^j b` never comes back.
+
+*Proof.* This is the cut-and-paste lemma for crossing sequences of a
+one-tape machine **[Lit: Hennie 1965; Hopcroft and Ullman 1979, section
+12.2; recalled, not looked up]**. In outline: what the head does inside a
+stretch of cells between entering it and leaving it depends on what the
+stretch holds and on the side and state of entry. Number the crossings of a
+cut in time. By induction on time, in the run on `a s^j b` the `i`-th
+crossing of every one of the `j + 1` cuts around the copies of `s` is the
+`i`-th entry of the common sequence, each copy of `s` is entered and left
+exactly as `s` was, and so ends holding `s'`; `a` and `b` see what they saw.
+A run that never comes back is cut at the moment named: up to it the lemma
+for finite runs applies, and after it the head stays in a part of the tape
+that is as it was. ∎
+
+**The table.** Fix `MC = 12` cells. A *block* is the set of words `x u^n y`
+with `x`, `y` of at most four cells, `u` one of ten units of at most three
+cells, `n·|u| ≥ 36` and `n·|u| ≡ r (mod MC)`. The table of a side is a
+finite set `K` of words and blocks with:
+
+1. the empty word is in `K`;
+2. for every word of `K` and every state that can enter the margin, the
+   visit halts, never comes back (the criterion of section 10, or a
+   configuration that repeats), or comes back leaving a word that is in `K`
+   or in a block of `K`;
+3. for every block of `K` and every such state, one run: the visit to the
+   shortest word of the block's class with at least 24 cells of `u`, with
+   two cuts inside the `u`-part, `MC` cells apart, that satisfy Lemma P;
+   if it comes back, the word it leaves is `x' u'^n' y'` with both cuts
+   inside the `u'`-part;
+4. the block that 3 leads to, for words of at least 36 cells, is in `K`,
+   and where the answer to a word of the block is shorter than 36 cells it
+   is in `K` as a word.
+
+*Lemma S1.* With such a table, whenever the head is not in the margin the
+margin holds a word of `K` or of a block of `K`; and a visit to a word
+`x u^n y` of a block ends as the block's run does, in the same state, with
+`n'·|u'| − n·|u|` the same number `Δ` of cells for the whole block.
+
+*Proof.* The stretch between the two cuts is `MC` cells of a `|u|`-periodic
+word and `|u|` divides `MC`, so repeating it `j` times gives the word of the
+same block with `(j − 1)·MC` more cells; the same for the answer. Lemma P.
+The first claim is the induction of section 10. ∎
+
+*Lemma S2 (decision).* A machine with a finite set of margin words on one
+side (section 10) and a table as above on the other is decided.
+
+*Proof.* Fix an input. Let `F` be everything but the open margin: state,
+head, input cells, the word on the finite side. `F` has finitely many
+configurations. The run is a sequence of *moments* at which the head enters
+the open margin, each given by a configuration `f` of `F` and the margin
+word, which is a word of `K` or a block with a length `L`. From one moment
+the next is computed by the table and a bounded simulation, unless the run
+halts or a visit never comes back. Simulate, and stop when
+
+- (a) the run halts;
+- (b) a visit never comes back, or a moment repeats: no halt;
+- (c) two moments `t₁ < t₂` have the same `f`, the same block and lengths
+  `L₁ ≤ L₂`, and every moment between them has a block of at least
+  `36 + D` cells, `D` the largest `−Δ` of the table: no halt, because the
+  stretch from `t₁` to `t₂` used only the block rules, which do not look
+  at the length, so it repeats from `t₂` with lengths at least as large.
+
+One of these happens. If not, the run is infinite and no moment repeats.
+There are finitely many moments with a word of `K` or a length below any
+given bound, so the lengths tend to infinity. From some moment on all are
+at least `36 + D`, and then `(f, block)` at one moment fixes it at the next,
+so it comes round with a period; over a period the length changes by a
+fixed `δ`, and `δ ≤ 0` contradicts either "no moment repeats" or "tends to
+infinity". So (c) happens. ∎
+
+**Counts** (`cargo run --release --example multipliers -- CORE`, 8 s for the
+114,161): each side of each machine is `Blank` or `Fin` (finitely many
+words, at bounds of 400 words and 72 cells), `Sweep` (a table), or the
+reason no table was built.
+
+| Sides | Machines | |
+|---|---:|---|
+| `Blank` or `Fin`, and `Sweep` | **12,670** | decided by Lemma S2 |
+| `Blank` or `Fin` on both | 1,120 | `Margin` at larger bounds: `structure --list` with `MARGIN_WORDS=400 MARGIN_CELLS=72 MARGIN_STEPS=60000` says `Margin` for all 1,120 |
+| `Sweep` on both | 1,077 | two counters; not argued |
+| a side with no pair of cuts (`NoCut`) | 3,149 | the multipliers, 23.4 |
+| a side of another shape (`BadShape`), none `NoCut` | 4,982 | two blocks, longer affixes or units; not looked at |
+| a visit not resolved in 60,000 steps (`Unknown`), neither of the above | 6,154 | mostly a visit that never comes back and is not a plain runaway |
+| too many words on a side, the other `Blank`, `Fin`, `Sweep` or the same | 85,009 | the counters |
+
+So **the core falls to 100,371** if `Sweep` and the wider `Margin` are
+taken (114,161 − 12,670 − 1,120). The counts are the tool's. As a test of
+the tool and of Lemma P together, with `CHECK=1` every block rule of every
+accepted table is replayed on the words 12, 24 and 60 cells longer: no
+mismatch in any of them **[N]**. Lemma S2's procedure is not implemented.
+
+What `Sweep` is not: `Typed` (section 11) does not take these machines even
+at the larger bounds, although a residue is a type; I did not find out why.
+
+### 23.4 `DeadHalt`: a halt that nothing can reach after a few steps **[H]**
+
+Found by reading the most Collatz-like machine the multiplier probe of 23.5
+turned up, `---0LB_1RB1RC_1LA1RD_0LB0LD`. Its left margin multiplies by 5/3
+in all three residue classes and its runs from a blank tape go round nine
+times and more. It halts within two steps or never: `A0` is the only halt,
+`A` is entered only by `C0 → 1LA`, `C` only by `B1 → 1RC`, so `A` always
+arrives on the cell `B` has just written a one on. Its dynamics are hard and
+its halting problem is trivial. The same holds for a large part of the
+core, and it is a property of the table.
+
+**Definition.** A *`k`-run* is a sequence of `k` instructions, each starting
+in the state the one before ends in, followed on cells of which only those
+written inside the sequence are known: an instruction on a cell written
+earlier in the sequence must read what was last written there, and on any
+other cell it may read anything. The machine is `DeadHalt(k)` if no `k`-run
+ends in a state `h` on a cell that is known to hold `s`, or is not known,
+with `(h, s)` a halting pair.
+
+*Lemma D.* A `DeadHalt(k)` machine halts within `k` steps or never, from
+every state and every tape. So "run `k` steps" decides it.
+
+*Proof.* If a run executes `k` instructions or more and then halts, its last
+`k` instructions are a `k`-run (the tape is what they wrote, where they
+wrote), and it ends in the halting state on the halting symbol. ∎
+
+**Counts** (`multipliers CORE --dead 14`, under a second):
+
+| Least `k` | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11–13 | all |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| Machines of the core | 13,212 | 2,333 | 683 | 404 | 150 | 24 | 24 | 14 | 11 | 3 | **16,858** |
+
+**Check [N].** Every start of span 8 (all states and head positions, 400
+steps) on 661 of the machines with `k = 2` and on 501 with `k = 3` to `8`:
+the latest halt is at step `k` exactly, in every group.
+
+**With 23.3.** 2,270 of the `Sweep` machines and 45 of the wider `Margin`
+ones are also `DeadHalt`. Together the three take 28,333 machines, and
+**the core falls from 114,161 to 85,828**. By the kinds of 23.3, what is
+left: 75,059 counters, 3,776 with an unresolved visit, 4,197 of another
+shape, 673 with two `Sweep` sides, and **2,123 with a `NoCut` side, the
+multipliers**. None of the 34 special machines is `DeadHalt`.
+
+Why earlier families missed these: every family of sections 3 to 16 is
+about what the tape can hold. None asks whether the halt can be reached. The
+surveys saw nothing because these machines are easy for a certificate (a
+closed set over windows); the tree had no family for them.
+
+### 23.5 The multipliers, and the second free class
+
+**The list.** 3,149 machines of the core have a side with no pair of cuts
+(`NoCut`, 23.3). All 28 multipliers and the three free loops of
+`4x2-open.md` are among them, and the fourth free loop. Fitting the visit
+map of that side as in 23.2 (`../multipliers/vcat.py`; `n ≤ 36`, a
+minute for the list) **[N]**:
+
+| Visit map of the `NoCut` side | Machines | not `DeadHalt` |
+|---|---:|---:|
+| slope 1 only: a visit that takes about `n²` steps and changes the block by a bounded amount (a shift, as the `1 0^a` phase of #26) | 1,357 | 845 |
+| integer slopes (2, 3, 4) | 1,274 | 819 |
+| a slope that is not an integer (3/2, 4/3, 5/3, 5/2, …) | 480 | 423 |
+| no fit | 38 | 36 |
+
+In the 480, a rule often has **two or three residue classes that all come
+back multiplied**: 254 machines have such a rule. For instance
+`---0LB_0LC1LB_1RC1RD_1LD0RA`, state `B` on `1^n` in the left margin:
+`n ≡ 0, 1, 2 (mod 3)` give back `1^(4n/3+2)` in `C`, `1^((4n+5)/3)` in `D`,
+`0 1^((4n+1)/3)` in `A`. So a division with several live remainders is
+common in four states. What decides whether it is a problem is what the
+rest of the machine does with the answer.
+
+**The probe [N].** For each of the 518 machines with a slope that is not
+an integer or with no fit, every entering state and every block `1^n`,
+`6 ≤ n ≤ 29`, on an otherwise blank tape, 2·10⁶ steps (`../multipliers/orbit.c`; 13 s): the length of the margin at each entry, and the number of
+entries at which it has grown by a quarter or more.
+
+- 498 machines: at most one multiplication in any run. The division is
+  there, and nothing brings the head back for a second one without input.
+- 21 machines show two or more in a row. Eleven are `DeadHalt`. One is a
+  two-sided bouncer whose short blocks grow by a quarter (not a
+  multiplier loop). **Nine have a loop that restarts from the tape alone:**
+
+| Machine | Loop on a blank tape | Ends |
+|---|---|---|
+| #2, #4, the fourth of section 6 | `y ↦ 3y/2` | halt, by a valuation (kernel) |
+| #27 | `u ↦ 5u/3` | halt or the closed set (kernel) |
+| `---1LB_0RC0RB_0LD1RC_1LD1LA` | #27 with `C0 → 0LD`: `C: 1^n → B: 1^((4n−2)/3)` for `n ≡ 2 (mod 3)`, and `B` restarts at the fence; `n ≡ 1` gives `A` (halt), `n ≡ 0` gives `D` (runs left for ever) | halt or runaway; one free class |
+| `---0LB_0RC1LA_1RD1RC_1LB1LD` | `B: 1^n → C: 1^(3n/2)`, `n` even (odd halts); `A: 1^n → D: 1^((3n−1)/2)`, `n` odd (even halts); between rounds the other margin adds `k` cells in round `k`. From `A: 1^19`: 28, 42, 63+1, 96+2, 147+3, 225+4, halt at step 34,319 | halt; one free class a rule. With `y = x + 2k + 4` the round is `y ↦ 3y/2` |
+| `---1LB_0RC0LA_1RD1RC_1LB1LD` | the same with `A` and `B` exchanged | halt; one free class a rule |
+| `---0LB_1LB1LC_0RD0RC_1LA1RD` | `D: 1^n 01 → 1^(3n/2−2) 011` and back, both parities come back, in `C` or `B` | no halt in the loop: the class that does not go round runs away |
+| `0LB0LA_0LC1LB_1RD---_1RD1RA` | `B: 1^n → A: 1^((5n+1)/2)`, `n` odd | no halt in the loop: `n` even runs away |
+
+So **three free loops that halt are new**, none of them in the list of 153:
+the survey could not see them (section 6 said why). Each has one free class
+a rule and ends by a valuation, so each needs an exempt set and an
+induction of the kind in `M4N2FreeMore.lean`. They are siblings of #27, #42
+and #46 by one instruction. **Seven halting free loops are now known, four
+of them decided.**
+
+**A machine with three live classes, and why it does not matter.**
+`---0LB_1RB1RC_1LA1RD_0LB0LD`, with `A` entering the left margin on `1^n`:
+
+> `n ≡ 0 (mod 3)`: back in `D` with `1^(5n/3 − 1)`;
+> `n ≡ 1`: back in `B` with `1^((5n + 1)/3)`;
+> `n ≡ 2`: back in `C` with `1^((5n − 1)/3)`.
+
+By hand **[H]**: `A`, `B`, `C` carry a hole left through the block, four
+steps a cell, leaving it as it was; at the left end `B` turns on the blank
+beyond it and fills right to the first one it meets, `C` passes the next,
+`D` erases the third and everything back to the left end, and `B` starts
+again two cells further left. A trip moves the edge of the erased part
+three cells right and the left end two cells left, so `n` cells become
+`5n/3`, and the remainder is the state in which the edge meets the input:
+`B`, `C` or `D`. All three go on: `C` on a blank writes a one and re-enters
+as `A` at once; `D` re-enters as `B`, which comes back as `C`; `B` fills
+right to the next one of the other margin and comes back as `D`. From
+`A: 1^18` on a blank tape the block is 29, 48, 79+2, 134+2, 227+2, 382+2,
+639+4, 1072+4, 1793+4, … with residues 2, 0, 0, 1, 1, 0, 1, 2, and the run
+is still going at 3·10⁶ steps **[N]**; other starts end with `B` running
+right for ever. Whether every orbit ends that way is a question of Mahler's
+kind and I see no way to answer it.
+
+This is the Collatz-like dynamics that `4x2-open.md`, section 7, asked
+about: **four states do leave room for an exchange with three live
+remainders and a restart from the tape alone.** The conjecture there, as
+stated, is false. But the machine is `DeadHalt(2)` (23.4): it halts within
+two steps or never, so its halting problem is trivial and it explains
+nothing about the cell. Building the exchange and its restarts uses seven
+instructions, and the eighth, the halt, is in a place nothing reaches.
+
+**What is proved and what is not.**
+
+- *Proved [H]:* a `DeadHalt` machine is decided whatever its dynamics
+  (Lemma D); a machine with a finite side and a `Sweep` side has no free
+  loop at all, with one class or two (Lemma S1: every visit changes the
+  block by a bounded amount, so no round multiplies).
+- *Proved [H]:* in a multiplying visit some cut of the block is crossed an
+  unbounded number of times as `n` grows. If the crossing sequences at the
+  cuts of the block were bounded, two cuts a multiple of the rule's modulus
+  apart would have the same one for `n` large, and by Lemma P the answer
+  would grow by exactly the stretch repeated, which is slope 1. This is
+  section 13, item 3, in a sharper form: the trips of a round all pass one
+  place.
+- *Not proved:* that an exchange must be a marker and a growing end. It is
+  not true of a head in a periodic block in general: on a block of blanks
+  a machine can run a counter. For these machines it would have to come
+  from a table of the trips, one per machine.
+- *Checked, not proved [N]:* among the 518 machines of the core whose
+  multiplying side the table recognises, no machine has a loop on a blank
+  tape in which two residue classes go round and a third halts. The loops
+  with two or three live classes are in machines whose halt is dead or
+  whose other classes run away.
+- *Not covered:* the 4,197 machines with a side of another shape and the
+  3,776 with an unresolved visit (23.4), where a multiplying side may hide
+  behind an affix of more than four cells or two blocks; and loops that
+  need a context that is not blank, as #27's does.
+
+So the question is now narrower. A Collatz-like halting problem in `(4, 2)`
+needs a rule with two classes that come back multiplied, a third outcome
+that halts, and a halt that stays reachable; the first is common, and the
+three together were not seen. The finite check that would settle it for
+the recognised multipliers is the table of *moments* of Lemma S2 with the
+rules of 23.2 in place of the block rules: 423 machines.
+
+### 23.6 The shapes, with what decides each
+
+For a machine with a finite set of words on one side, write the run as the
+*moments* of Lemma S2: a configuration `f` of the finite part and the open
+margin, which is a short word or a block `x u^n y`. If every visit to a
+block is given by a rule
+
+> `(q, x u^n y)`, `n ≡ r (mod M)`, `n ≥ n₀` → halt, never, or
+> `(q', x' u'^((a n + b)/p) y')`
+
+then the machine is a finite control with one counter, and its shape is the
+set of slopes `a/p`. A round of a multiplier is one visit; its fuel is
+whatever `f` has to hold for the control to ask for that visit again.
+
+| Shape | Slopes | Decided by | Machines of the core |
+|---|---|---|---:|
+| **S, sweeper** | 1, rules proved by two cuts | Lemma S2 **[H]** | 12,670 **[count]** |
+| **S′, shifter** | 1, but a visit takes about `n²` steps and no two cuts agree | Lemma S2, once its rules are proved | 845 not `DeadHalt` **[N, fitted]** |
+| **I, integer multiplier** | integers `≥ 1` | Lemma I below, once its rules are proved | 819 **[N, fitted]** |
+| **R, rational multiplier** | some `a/p` not an integer | fuel (a rank), or a valuation (an exempt set and an induction), machine by machine | 423 **[N, fitted]**; 36 more with no fit |
+
+*Lemma I (integer slopes) [H, given the rules].* If every rule has `p = 1`
+and `a ≥ 1`, the machine is decided, by the procedure of Lemma S2 with (c)
+read as: two moments with the same `f`, the same block and residue,
+`L₁ ≤ L₂`, and all lengths between them above the thresholds. *Proof.* The
+image of a residue class mod `M` under `n ↦ a n + b` is in one class, so
+`(f, block, residue)` at one moment fixes it at the next while the lengths
+are above the thresholds; and each rule is increasing in `n`, so the
+stretch from `t₁` to `t₂` repeats from `t₂` with lengths at least as large.
+If the run is infinite and no moment repeats, lengths tend to infinity, the
+sequence of `(f, block, residue)` is periodic, and over a period the length
+goes through an increasing affine map that does not send it down. ∎
+
+That is the reason integer multipliers are easy (`4x2-open.md`, section 3),
+as a statement about the whole shape and not about one family of inputs.
+It fails for `p > 1` at one point only: the residue of `(a n + b)/p` mod `M`
+is not fixed by the residue of `n`. A valuation is exactly the information
+that is lost.
+
+*What a rational multiplier needs.* Let a *multiplying moment* be one whose
+visit uses a rule with `p > 1`.
+
+- **Fuel.** If there is a rank on `f` that no moment raises and every
+  multiplying moment lowers, a run has at most as many multiplying moments
+  as the rank of its input, and between them it is a shape-I machine. The
+  12 rational machines of 23.1 are of this kind, and the rank the search
+  finds for each is that statement in the kernel.
+- **One free class.** If a multiplying moment can come round with `f`
+  unchanged, the run from it is the orbit of a map `n ↦ (a n + b)/p` on one
+  residue class, which leaves the class after `v_p` of an affine function
+  of `n` rounds. Seven machines (23.5). The other margin may add a term
+  that grows with the round, as in `---0LB_0RC1LA_1RD1RC_1LB1LD`, where
+  the invariant is `y = x + 2k + 4` in the block `x` and the round `k`.
+- **Two free classes with a live halt:** not seen (23.5).
+
+What a rule costs to prove. For shape S the two cuts are the proof. For the
+other shapes a rule is an induction over the trips of the visit: a marker
+that moves `q` cells a trip while the stretch it has to cross shrinks by
+`p` (section 13, item 4), which is what `Free4.round` is in the kernel. I
+did not build a checker for such rules, so the last three rows are fitted
+tables, not families.
+
+### 23.7 The 34 special machines
+
+| | Machines | Where |
+|---|---|---|
+| free loops, decided before | #2 #4 #27 | `M4N2Free.lean` |
+| closed set and rank, default search | #3 #7 #8 #10 #12 #13 #14 #15 #16 #17 #20 #21 #23 #26 #28 #30 #31 #34 #35 #37 #47 #49 | `M4N2/Special.lean` |
+| closed set and rank over labelled side automata | #1 (`w2` both sides), #6 (`w2` left), #42 (`pe` left), #46 (`w1` left) | `M4N2/SpecialLabelled.lean` |
+| not decided | #5 #11 #32 #36 #18 | below |
+
+**29 of the 34 are decided in the kernel**, 26 of them new here, all with
+axioms `propext` and `Quot.sound`. For #42 and #46 the closed set is empty:
+every run of those two machines halts.
+
+`cargo run --release --example docket -- <machine> --menu` tries a fixed
+list of labelling automata on either side; a label leaves the closed set
+alone and gives the rank classes to tell apart (the tool and the idea are
+the `(2, 3)` docket's). It finds a rank for four of the nine machines the
+default search left, in 40 s to 9 minutes each.
+
+The five that are left, and what was tried on each (all run here):
+
+- **#11** and **#32**: the menu, the greedy combination of menu labels
+  (stopped at 500 s), and on either side a count of cells modulo 3 and 6
+  from the farthest one, a count of ones modulo 3, and the length modulo 3
+  of the run of blanks next to the head: no rank; 13 to 76 transitions
+  left. For #32 also the exempt sets `B:.*[1]111`, `B:.*[1]1111` and
+  `B:.*[1]1*` (#27's, of which #32 is the integer sibling): 9 or 10
+  transitions left. #32 has a free round (`m ↦ 2m + 3`), which a rank has
+  to pass through once.
+- **#36**: the menu, no rank (24 left at best).
+- **#5** and **#18**: closed sets of 127 × 15 and 27 × 4 side states; the
+  menu did not finish in 9 minutes.
+
+By 23.6, #11 and #32 are shape I with the other side blank (#11:
+`B: 1^n → C: 1^(3n+1)`; #32: `C: 1^n → 1^(2n+2), 1^(2n+1), 1^(2n)` by
+`n mod 3`), so Lemma I decides them once their rules are proved; that is a
+different certificate from a rank, and the one I would build next for
+these. #5 has integer rules too, but its other side has too many words for
+the lemma as stated, and #36 is shape R with fuel (`B: 1^n → B:
+1^((3n+7)/2)`, `n` odd).
+
+### 23.8 What was run
+
+All by this session, 2026-12-25, nothing longer than nine minutes and
+nothing over the class but the three counts below.
+
+- Over the 114,161 machines of the core (the list from `structure 4 2
+  --core`, 46 s): `multipliers CORE` (the tables of 23.3, 8 s; with
+  `CHECK=1`, the replay of every rule), `multipliers CORE --dead 14`
+  (under a second), and `structure --list` with raised bounds on the 1,120
+  machines of 23.3.
+- On lists cut out by those counts: the fitted visit maps of the 3,149
+  machines with a `NoCut` side (a minute), the blank-tape probe of 518 of
+  them (13 s), every start of span 8 on 1,162 `DeadHalt` machines (5 s).
+- On samples and single machines: the margin words and visit maps of 400
+  machines of the core and of the 34; traces.
+- `utmost rank` on 31 machines, `docket --menu` on nine, `docket --greedy`
+  and four hand-made labels on #11 and #32, three exempt sets on #32.
+- `lake build Decidability.M4N2.Special Decidability.M4N2.SpecialLabelled`
+  (103 s and 5 s), `#print axioms` on the 26 theorems; `cargo test
+  --release` (88 pass; nothing under `src/` changed).
+
+Kept: `examples/multipliers.rs`, the two Lean modules, the probes in
+[`../multipliers/`](../multipliers/) with the commands, and the fitted visit
+maps and blank-tape orbits in `../data/4x2-nocut-visitmaps.tsv` and
+`../data/4x2-rational-orbits.tsv`. Nothing
+was looked up outside the repository; the two citations in Lemma P are
+from memory.
