@@ -24,6 +24,9 @@
 //! FILE` appends a found certificate to a certificate file as `utmost rank
 //! --certs` reads it, after a comment line holding the command.
 //!
+//! `--lean NAME` writes the certificate found as a Lean module `NAME.lean` in
+//! the current directory, for a kernel check of one machine.
+//!
 //! A side automaton `TABLE` is its states separated by `/`, each state the
 //! successors on symbols `0, 1, …` separated by commas, state 0 first:
 //! `0,1,0/0,1,1` has two states.
@@ -177,6 +180,7 @@ fn run() -> Result<(), String> {
     let mut greedy = false;
     let mut pairs = false;
     let mut save: Option<String> = None;
+    let mut lean: Option<String> = None;
     let (mut cand, mut left, mut right): (Option<String>, Option<Side>, Option<Side>) = (None, None, None);
     let (mut lwin, mut rwin) = (0usize, 0usize);
     let (mut lprod, mut rprod): (Vec<Side>, Vec<Side>) = (Vec::new(), Vec::new());
@@ -201,6 +205,7 @@ fn run() -> Result<(), String> {
                     "--lprod" => lprod.push(named_side(val, n)?),
                     "--rprod" => rprod.push(named_side(val, n)?),
                     "--save" => save = Some(val.clone()),
+                    "--lean" => lean = Some(val.clone()),
                     "--dump" => dump = Some(val.clone()),
                     "--growth" => growth = val.parse().map_err(|_| bad())?,
                     "--lwin" => lwin = val.parse().map_err(|_| bad())?,
@@ -401,6 +406,22 @@ fn run() -> Result<(), String> {
         println!("  slowest halt: {}", halts.join(" "));
         println!("  longest absorb: {}", absorbs.join(" "));
         println!("  unresolved: {}", open.join(" "));
+        // The first few start configurations that neither halt nor enter
+        // the set, to look at by hand.
+        let mut shown = 0;
+        decide::for_each_start(m, n, growth, |state, cells, head| {
+            if shown < 8 && decide::fate(&table, &cert, state, cells, head, split.max_steps) == decide::Fate::Unresolved {
+                shown += 1;
+                let text = |c: &[u8]| c.iter().map(|x| x.to_string()).collect::<String>();
+                println!(
+                    "  unresolved start: {}:{}[{}]{}",
+                    (b'A' + state as u8) as char,
+                    text(&cells[..head]),
+                    cells[head],
+                    text(&cells[head + 1..])
+                );
+            }
+        });
         return Ok(());
     }
     let lrep = representatives(n, cert.kl, &cert.dl);
@@ -454,6 +475,25 @@ fn run() -> Result<(), String> {
         live.len(),
         found.conflicts
     );
+    if let Some(name) = &lean {
+        // The certificate as a Lean module of its own, as `utmost rank
+        // <SPEC> --lean` writes one for a certificate it found.
+        if !found.complete() {
+            return Err("no rank to emit".into());
+        }
+        let mut text = String::from("import Utmost.Rank\n\n");
+        text.push_str(&utmost::emit::emit_lean(&table.to_machine(), name));
+        text.push('\n');
+        text.push_str(&cert.emit_lean(&format!("{name}Closed")));
+        text.push_str(&format!("\ntheorem {name}Closed_check : {name}Closed.check {name} = true := by decide +kernel\n\n"));
+        text.push_str(&rank::emit_lean(&cert, &found.levels, name));
+        text.push('\n');
+        text.push_str(&rank::emit_lean_theorem(name));
+        text.push_str(&format!("\n#print axioms {name}_decided\n"));
+        let path = format!("{name}.lean");
+        std::fs::write(&path, text).map_err(|e| format!("{path}: {e}"))?;
+        println!("Lean written to {path}");
+    }
     if let Some(path) = save {
         if !found.complete() {
             return Err("no rank to save".into());
