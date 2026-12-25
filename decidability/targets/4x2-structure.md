@@ -929,6 +929,41 @@ consistent with "every visit returns".
 of finite depth ends. One of infinite depth is made while the rest is no
 longer than `v`, so shorter than `w`, and ends by induction. ∎
 
+**The two lemmas in Lean [L]** (2026-12-25, `lean/Utmost/Typed.lean`, not
+yet a family). `Typed.lemma1` and `Typed.lemma2` are Lemmas 1 and 2, for any
+number of states and symbols, about visits followed on the zipper of
+`Margin` (`vrun`). Neither needed a repair. How they are stated:
+
+- A table (`Typed.Table`) holds `T` (`step`), `Ent`, the answers, and two
+  columns that check 2 needs: `nest`, the depth where it is finite, and
+  `level`. The two are taken as given and checked, not computed: any `nest`
+  under which the visits of a run have smaller nests will do, and any set
+  `level` closed under "the runs make level visits only". The least depth
+  and the largest level set are the best choices, and the proof needs
+  neither.
+- Check 1 is `Consistent M tb F`: `T(0, 0) = 0`, and `comp` (the run on the
+  first cell, `F` instructions, then `never` if it comes round within `F`
+  more) gives the table's answer for every `(x, t)` and entering state.
+  `comp_sound`: an answer of `comp` is the answer of the run however long it
+  is followed.
+- Lemma 1 (`lemma1`, by `tr_of_l`) is by induction on the number of steps,
+  as above. The one device: a visit to the rest is the same visit with one
+  more cell behind the head (`vrun_under_*`).
+- Check 2 is `Grounded M tb F K`: `anchor` (the visits of the empty word
+  that the table says end do end within `K` steps), `depth`, `cond` (the
+  condition) and `level`. The length of a word enters as a bound, `Len w ℓ`:
+  every cell from the `ℓ`th on is blank. So blanks at the end of a word need
+  no care, and "leaves a blank on the cell of the empty word" is the case
+  `ℓ = 0` of `level_len`.
+- Lemma 2 (`lemma2`) is `ends_of_len` at `ℓ` the length of the list, by
+  induction on `ℓ`, with `ends_of_nest` (induction on the nest) for the
+  visits of finite depth. Both follow the run on the first cell by one
+  lemma (`follow`). The base case is every word of blanks, not the empty
+  list alone; it goes through the blank tape, which holds both.
+
+Left to do for a family: the two checks as booleans, the system that
+follows a run by types with its decider, and the search for a table.
+
 **From a typing to a decision.** The margin words of section 10 are typed
 and entered only in states of `Ent`, because the table is built from the
 empty word under every state that can enter. So if each side has a finite
