@@ -58,12 +58,12 @@ learned.
 
 ## Highest-leverage targets
 
-The current standard UTM antichain has not moved since 2009 — and every
-machine on it was designed by hand:
+The standard UTM antichain stood from 2009 until `(2, 17)` was found here on
+2026-12-25; every other machine on it was designed by hand:
 
 | Current record | Product `m·n` | Year & method | Priority targets |
 |---|---:|---|---|
-| `(2, 18)` | 36 | Rogozhin 1996 (2-tag) | **`(2, 17)` … `(2, 12)`** (largest slack!) |
+| `(2, 17)` | 34 | this repository, 2026-12-25 (2-tag, through family programs; `2x17.md`); before it `(2, 18)`, Rogozhin 1996 | **`(2, 16)` … `(2, 12)`** (largest slack!) |
 | `(15, 2)` | 30 | Neary & Woods 2009 (bi-tag) | **`(14, 2)` … `(11, 2)`** (binary flagship) |
 | `(3, 9)` | 27 | Kudlek & Rogozhin 2002 (2-tag) | **`(3, 8)`**, **`(3, 7)`** |
 | `(9, 3)` | 27 | Neary & Woods 2009 (bi-tag) | **`(8, 3)`**, **`(7, 3)`** |
@@ -103,7 +103,11 @@ records its designs and the exact point where each breaks:
   same state.
 - [`4x5.md`](4x5.md) — `(4, 5)` and `(5, 4)`: eleven designs, and a
   16-instruction `(4, 5)` skeleton that does everything except print a
-  terminator.
+  terminator. A second pass (sections A to H) asks what the cheap tables
+  compute instead: the skeleton's own system is decidable, the class where
+  every marker is a separator is too weak (a wall that nothing passes), and
+  two questions stay open (units that are markers, with real constants; the
+  single-multiplier map for coprime `u > h ≥ 2`).
 - [`design.md`](design.md) — the question across cells: restricting the class
   of systems to the image of our own translation frees no entry in any
   frontier table; a new intermediate system (nested-production queue
@@ -111,9 +115,34 @@ records its designs and the exact point where each breaks:
   not proved) removes the per-production stop and the restore, and the
   saving is spent again on finding the data front; and a queue system has to
   print terminators (section 3.7).
+- [`2x17.md`](2x17.md) — the `(2, 17)` machine: the designs that failed, the
+  family-program encoding that works, and what the Lean proof covers.
 - [`2x18.md`](2x18.md) — the stage invariants of Rogozhin's `(2, 18)`, for a
   proof or for a `(2, 17)` attempt.
 
 The common obstacle in all three: locating the front of the data after a
 clean return, and carrying the bit "unit or terminator" to the end of the
 tape. Scripts are in [`scripts/`](scripts/).
+
+## Literature check for `(2, 17)` (2026-12-25)
+
+A web search run through Gemini on 2026-12-25 found no standard universal
+machine with 2 states and fewer than 18 symbols, and no other improvement to
+the `(states, symbols)` staircase since 2009. It reported opening the
+Wikipedia and bbchallenge wiki pages on universal Turing machines (revisions
+of 2026-12-15 and 2026-11-20, both still listing `(2, 18)`), Neary and
+Woods's 2011 survey (arXiv:1110.2230), and the contents of three
+repositories of machine-produced mathematics. The pages were not opened
+here, and a negative search cannot rule out work that is not indexed.
+
+Two related lines it reported, also not opened here:
+
+- Lean 4 formalisations of all seven classic machines, `(2, 18)` among them,
+  as simulations of tag or bi-tag systems (T. Yokoyama's
+  `small-machine-zoo` repository, 2026-12-17), with the reduction from
+  Turing machines to those systems left outside Lean.
+- Two unrefereed preprints by M. Schroeder (2026-09 and 2026-10) lowering
+  the number of instructions of a standard universal machine from 22 to 21
+  and 20, at `(5, 5)`, with Lean developments. The `(2, 17)` machine here
+  has 33 instructions, so it does not bear on that count.
+

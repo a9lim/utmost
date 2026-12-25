@@ -251,10 +251,11 @@ For the last two the closed set itself is missing. None of them looks like
 anything but a counter; the difficulty is in the certificate format, not in
 deciding them.
 
-### Walk-and-sweep counters (4 open; round maps checked for five)
+### Walk-and-sweep counters (1 open; round maps checked for five)
 
-Five machines share one loop; the fourth of the table below now has a
-certificate (above). State B sweeps right over nonzero cells,
+Five machines share one loop; the fourth of the table below has a
+certificate (above), and the first three have one built from the count
+(below). State B sweeps right over nonzero cells,
 rewriting them, to the first 0; there it writes a symbol and turns. The
 machine then walks left through the cells it has swept, in states A and B,
 rewriting them; the walk turns back when B meets a nonzero cell, and B sweeps
@@ -324,7 +325,181 @@ the count, and for `1LB1LA---_2LA0RB1RB` both the prefix and the suffix
 classes number more than 60 at length 12.
 
 A level need not be the exact count, so this does not show that no rank
-exists (conjecture: one does, with a level of dimension between 6 and 20).
+exists. One does for each of the three exponential counters, with the exact
+count as a level, of dimension 5, 8 and 6: the next paragraphs build them.
+
+**Building the level from the count: `1LA---2LB_1LA2RB0RB` (proved in Lean).**
+The certificate is in `../data/2x3-certs-docket.txt`, made by
+`../docket2x3/counters.py` with no search: the side automata and the side
+matrices of each level are written out by hand, and the class matrices, which
+are then all that is left, come from a linear program
+(`../docket2x3/buildrank.py`: with the side matrices fixed, every condition of
+`Rank.check` is a linear inequality between entries of class matrices). Sides
+`2x5`, 35 unmarked classes, four levels of dimension 2, 2, 5, 3, largest entry
+10, weight 4,515. The Rust checker accepts the line (run), and the module the
+probe writes from it (`docket SPEC --line FILE --lean NAME`) passes the kernel
+with axioms `propext` and `Quot.sound` (run, 0.6 s).
+
+On the tape the letters are: left of the head, 0 for 0, 2 for 1, and 1 for a
+wall; right of the head, where cells wait for the next sweep, 1 for 1 and 2
+for 0, up to the first 0. The four levels, in order:
+
+1. *Walls*: the number of cells holding 1 in the left half-tape. The machine
+   never writes a 1 to the left of the head, so this never rises, and it
+   falls when the walk steps onto a wall.
+2. *Inner zeros*: the number of zeros in the right half-tape with a nonzero
+   cell beyond. It never rises either, and falls when a sweep reaches one.
+   The level also holds one bit, set while a walk runs beside a right
+   half-tape that no walk could have left: the sweep that ends such a walk
+   clears it.
+3. *Rounds*: the exact number of rounds left before the walk reaches the
+   nearest wall, wherever the head is.
+4. *Inside a round*: twice the left moves the walk still has, plus the cells
+   up to the first 0 on the right.
+
+What made the third level hard to find is that `Rank.check` compares matrices
+entry by entry, which asks for more than the values on tapes: if every
+coordinate of the side vectors is positive on some tape, a level that equals
+the count has to satisfy each step as an identity between matrices. So the
+count must not be written in two ways. During a sweep the count is `1 + l(u) ·
+T · y(v)`, with `l` the row vector of the count automaton over the left
+half-tape and `y` its column vector over the waiting cells. During a walk it
+is the count of the word as it stood before the walk, and the cells the walk
+has passed, read as that word, give a second vector `x(v)`. Carrying both
+`x` and `y` fails at the step where the walk turns, where the round's one
+identity `N(P 11 S) = 1 + N(P 00 S̄ 1)` would have to hold between different
+coordinates (the linear program finds no strict step at all). What works is
+to notice that behind a walk the vector `y` is one of three shapes with a
+single number `p` in each,
+
+```
+(p, 1 + p, 0, 1 + p)    (p, 0, 1 + p, 1 + p)    (p, 0, 1 + p, 2 + 2p)
+```
+
+for a right half-tape whose run of 1s at the head end has odd length, has even
+length, or is empty (it starts with 2, or with a 0 that has something beyond
+it). A 1 in front takes the first
+shape to the second with `p ↦ 2p + 1` and the others to the first, a 2 takes
+the first two to the third, and `p` is kept otherwise. The right automaton has
+these three classes, the blank one, and a fifth for every other half-tape
+(for instance one holding `22`); in the three the right vector is `(1, p)`
+and in the fifth it is `(1, y)`. Over them the word before the walk has
+`x = (0, 0, 1 + p, 2 + 2p)` or `(0, 0, 1 + p, 1 + p)`, so both vectors are
+functions of `p` with coefficients in the naturals, and the round's identity
+becomes one between polynomials: with `l(u) = (1, b, c, e)`, a walk in state
+A on a 1 with a 1 to its left is worth `(1 + p)(1 + 2c + 2e)`, and so is the
+sweep that follows. In the fifth class a walk has no value (zero) and the bit
+of the second level pays for the step that ends it.
+
+**`1LB---2LB_1LA2RB0RB` (proved in Lean).** The same construction, by
+`counters.py`: sides `2x6`, 42 unmarked classes, levels of dimension 2, 2, 8,
+3, weight 10,332; accepted by the Rust checker and by the kernel (run, 1.6 s,
+axioms `propext` and `Quot.sound`). Two things had to be found.
+
+*A count automaton with entries in the naturals.* The count has rank 5, and
+the representation on a Hankel basis has negative and fractional entries.
+`../docket2x3/conerep.py` looks for one in the naturals instead: it takes as
+candidate coordinates the functions `z ↦ N(pz) − N(p′z)` that are nowhere
+negative, for prefixes up to a length, drops any whose value at `0z` or `1z`
+is not a combination of the others with coefficients that are not negative,
+and repeats; what is left, pruned, is a cone closed under putting a letter in
+front. For the first machine this returns the four coordinates found by hand
+(run). For this one, with prefixes up to length 4, it returns eight (run;
+checked against the count on all words up to length 11):
+
+```
+n = N(z)                    a3 = N(11z) − N(1z)        h6 = (N(1011z) − N(11z)) / 2
+a1 = N(1z) − N(z)           h4 = (N(101z) − N(1z)) / 2 a7 = N(1110z) − N(110z)
+a2 = N(10z) − N(z)          a5 = N(111z) − N(11z)
+
+on 0:  (n, a1, a2, a3, h4, a5, h6, a7) ↦ (n,      a2, 2 a1, a1 + h4, a2, a7,   2 h4, 4 a1)
+on 1:  (n, a1, a2, a3, h4, a5, h6, a7) ↦ (n + a1, a3, 2 h4, a5,      h6, 2 h6, a5,   2 h4 + a5)
+```
+
+from `(0, 0, 2, 1, 0, 2, 0, 4)`. Eight coordinates for a count of rank 5 is
+redundant, and that does no harm on the left: what must not be redundant is
+the vector the certificate carries on the right.
+
+*The shapes behind a walk.* Here A and B alternate, so behind a walk every
+second cell is a 1 written by B and the others are free. The count vectors
+are constant until the walk first meets a 0 in state A, and after that depend
+on one number `p`, which goes to `2p + 1` at each step of B and starts at 1.
+That is four classes (A next or B next, before or after), with the blank one
+and one for the rest.
+
+**`1LA2LB---_2LA1RB0RB` (proved in Lean).** By `counters.py` again: sides
+`13x7`, 511 unmarked classes, levels of dimension 2, 2, 6, 3 (strict on 510 of
+1,274 transitions, then 247 of 764, 288 of 517, 229 of 229), largest entry
+219, weight 82,782; accepted by the Rust checker and by the kernel (run, 14 s
+and 3.4 GB, axioms `propext` and `Quot.sound`). On the tape: left of the head
+0 for 0, 1 for 1 and 2 for a wall; among the waiting cells 1 for 1 and 2 for
+0. The levels are the same four. Three things differ from the first two.
+
+*The count automaton.* The count has rank 11. `conerep.py` finds nothing
+with prefixes up to length 4, 5 or 6, and with length 7 returns seventeen
+coordinates with entries up to 2 (run, 40 s to 2 minutes; checked against the
+count on all words up to length 12; kept in `../docket2x3/M29-count.json`).
+Twelve are plain, `N(pz)` for `p` among the empty word, `1`, `11`, `110`,
+`111`, `1100`, `1110`, `11000`, `110000`, `110001`, `1100010`, `1100011`, and
+five are differences:
+
+```
+N(1111z) − N(11z)    N(11101z) − N(1z)    N(11110z) − N(110z)
+N(111010z) − N(z)    N(111100z) − N(1100z)
+```
+
+A letter in front takes each plain coordinate to exactly one plain coordinate
+plus differences, and takes differences to differences.
+
+*The left side carries the prefix as a state.* Used as it stands, the
+automaton fails the check twice over. `Rank.check` wants the first coordinate
+of a left vector to stay positive, and a 1 in front moves `N(z)` to `N(1z)`
+and leaves nothing behind. Adding a constant coordinate in front does not
+help: exactly one plain coordinate of a left vector is 1 and the rest are 0,
+so the constant is their sum, the vector is written twice, and the linear
+program finds no strict step (run, at dimension 18). So the twelve plain
+coordinates become states of the left automaton, which follows the prefix `p`
+(thirteen states with the one for no wall in sight), and the left vector is
+`(1, the five differences)`: over `u` in class `p`, `N(uz) = N(pz) + l(u) ·
+x(z)`. The count level then has dimension 6 and not 18, and the class matrix
+of a class in state `p` is where `N(pz)` is written as a function of the
+right vector.
+
+*The shapes behind a walk.* The walk writes a `1` for a 0 met in state A, and
+`2 2` for a 1 met in state A with a 0 to its left (which B meets); it turns
+when B meets a 1. So
+behind a walk the half-tape is a string of `1` and `2 2` ending at the cell
+the sweep appended, and its two count vectors together (`y` and `x` of the
+first machine, 34 numbers) span 8 dimensions with A next and 6 with B next:
+no single `p`. `../docket2x3/walkcone.py` finds the coordinates instead. It
+splits the half-tapes by a right automaton, and for each class takes the
+smallest vector as a base and the cone of nonnegative vectors in the span of
+the class's differences; when that cone has as many extreme rays as
+dimensions, every vector of the class is the base plus a combination of the
+rays with coefficients in the naturals, in one way only, and a cell in front
+acts on the coefficients by a matrix over the naturals. Five classes are
+enough (run; every cone simplicial on all half-tapes to depth 16, matrix
+entries up to 3): with A next, after a `2 2` or at the start (three
+coefficients), after an odd run of `1` (three), after an even run (two); with
+B next, after a `1` (three) and otherwise (two). Finer splits (run lengths 1,
+2, odd, even; the start apart) work too and cost weight: 141,912 with twelve
+right classes against 82,782 with seven. One coarser split, B next as a
+single class, is simplicial with six coefficients, which would raise the
+dimension.
+
+The right automaton has no class for a 0 with something beyond it: every
+half-tape holding one is in the class of the rest, where the count level is
+zero, and the second level pays, since each sweep fills the first zero it
+meets.
+
+**What the three have in common, as a method.** (1) Find the round map and
+count rounds; (2) close a cone of prefix differences to get the count over
+the naturals; (3) put on the left the count's row vector, moving any
+coordinate that cannot stay positive into the left automaton; (4) on the
+right, split the half-tapes a walk leaves until each class's vectors form a
+simplicial cone, and use the coefficients as coordinates; (5) solve the
+class matrices by linear program. Steps 2 and 4 are searches of seconds to
+minutes; nothing else is searched.
 
 ### Two more of the same family (2, not analysed)
 
@@ -383,8 +558,235 @@ on a 0. Each family above is a regular set, so a closed set should exist
 (conjecture), but
 the greatest closed sets over the patched sides refined by windows, and over
 a side that tracks the parity of every run (`--left`/`--right` with the
-seven-state run-parity automaton), do not contain them (run). These two need
-the non-halting set worked out by hand before any rank.
+seven-state run-parity automaton), do not contain them (run).
+
+**Both worked out by hand, and both now have a certificate** (added later on
+2026-12-25; `../data/2x3-certs-noset.txt`). The counts at the head of this
+file and the list of open machines there predate this.
+
+Scripts: `../docket2x3/noset/`.
+
+#### `---1LA1RB_2RB2LB1RA`
+
+```
+A: 0 halt   1 -> 1LA   2 -> 1RB
+B: 0 -> 2RB   1 -> 2LB   2 -> 1RA
+```
+
+**How it moves (hand).** The head moves right only over 0s and 2s and left
+only over 1s. Moving right, B turns a 0 into 2 and stays B; on a 2 either
+state writes 1 and becomes the other. Moving left, A leaves 1s alone and B
+turns them into 2s. It turns from right to left on a 1, keeping its state,
+and from left to right on a 2 (the state changes) or, for B, on a 0 (which
+becomes 2); A on a 0 halts. So a cell that is not 0 never becomes 0 again.
+
+**No run stays in a bounded part of the tape (hand).** A bounded run that
+does not halt is periodic, and the leftmost cell it visits is one where it
+turns from left to right. That cell holds 2 at the turn and 1 after it, and
+only B moving left through it could write 2 again, which would take the head
+further left.
+
+So a run that never halts leaves every bounded region, and there are two
+ways to do that:
+
+1. **To the right.** The head reaches a blank with only blanks to its right.
+   In state A that halts; in state B the machine writes 2s for ever. The set
+   `B:[0]` with a blank right half-tape, any left half-tape, is closed.
+2. **To the left.** A halts on a blank, so the left end of the support is
+   pushed only by B, which walks left over 1s to the blank next to them,
+   writes 2 and turns. Write `(a, W)` for the configuration `B:[0] 2^a W`
+   with a blank left half-tape, `a ≥ 1`. The sweep back right turns `2 2^a`
+   into `2 1^a` and arrives at `W` in state A if `a` is odd, B if `a` is
+   even. From there (hand, each a few steps; run: `noset/m1.py rows`, 2,700
+   random tapes, no mismatch):
+
+   | from | to |
+   |---|---|
+   | `(a, 0…)`, `a` odd | halts |
+   | `(a, 1 W′)`, `a` odd | `(2, 1^a W′)` |
+   | `(a, 11 W″)`, `a` even | `(a + 3, W″)` |
+
+   and in the other cases (`a` odd before a 2; `a` even before `0`, `2`,
+   `10`, `12`) the head goes on into `W`. The first two rows give a cycle
+   that needs nothing of `W′`:
+
+   ```
+   (2, 1^k W′) → (5, 1^(k−2) W′) → (2, 1^(k+2) W′)      k ≥ 3
+   (a, 1 W′) → (2, 1^a W′)                               a odd, a ≥ 3
+   ```
+
+   30 steps for the first line, the support growing by two cells on the
+   left. The head never goes more than six cells from the left end, so the
+   right half-tape beyond the first few cells is arbitrary. This is the
+   cycler of `B:[0]111101`, and the `0 1` at its right end plays no part.
+
+**That is all of it, as far as checked (run).** `noset/m1.py` runs every
+start configuration of a span until it halts, reaches family 1, or reaches
+`(a, 1…)` with `a` odd and at least 3 or `(2, 111…)`. Up to span 9 nothing
+is left over: 224,567 starts of span 9 halt, 67,053 end in family 1 and
+23,308 in family 2.
+
+**The closed set.** The cycle of family 2 passes through 30 shapes in its 30
+steps, each a word of at most six cells between the blanks and the head and a
+beginning of the right half-tape:
+
+```
+left  (blanks beyond):  nothing, 1, 11, 111, 1111, 2, 21, 211, 2111, 21111, 211111
+right (anything after):  2^i 1^j with i ≤ 5, or a blank half-tape for family 1
+```
+
+So the left automaton holds those eleven words and one state for every other
+half-tape (12 states), and the right one says whether the half-tape is blank
+and otherwise how it begins: the length of the run of 2s at the head up to
+5, and of the run of 1s after it as far as the cycle looks (19 states).
+`noset/m1_sides.py` prints both. The marked set is the greatest closed set
+over them, 244 of 1,368 classes.
+
+Why the search missed it: its side automata are grown to hold one
+configuration or learned from short experiments, and this set needs the left
+word exactly and six cells of the right at once, 12 by 19 states where the
+patched sets had found a few. A parity is not enough either: over the left
+automaton that keeps only the parity of the run of 1s (`2 (11)*`, `2 1 (11)*`
+and so on) 12,450 starts of span 9 are left unresolved, because the cycle
+needs `a ≥ 3` and `k ≥ 3` and not only `a` odd (run).
+
+**Certificate (kernel).** Over those sides the default rank search finds six
+levels, three free and three of dimension 2 with entries 0 and 1, over 3,015
+transitions, in 0.2 s. Every start up to span 9 halts or enters the set (run:
+`--growth 9`, unresolved 0; slowest halt 128 steps, longest run into the set
+111). Weight (1,368 − 244) × 3 × (1 + 3 + 12) = 53,952. The line is in
+`../data/2x3-certs-noset.txt`; `utmost rank 2 3 --from` a list holding the
+machine `--certs` that file `--no-search` reports it read and checked. As a
+Lean module of its own (`docket --lean`) it passes `decide +kernel` in 7 s,
+and `#print axioms` on its `_decided` theorem shows `propext` and
+`Quot.sound`.
+
+```
+L=$(python3 decidability/docket2x3/noset/m1_sides.py | sed -n 1p)
+R=$(python3 decidability/docket2x3/noset/m1_sides.py | sed -n 2p)
+cargo run --release --example docket -- ---1LA1RB_2RB2LB1RA --left "$L" --right "$R" --quiet
+```
+
+#### `1LB0RB---_2LA1LB1RA`
+
+```
+A: 0 -> 1LB   1 -> 0RB   2 halt
+B: 0 -> 2LA   1 -> 1LB   2 -> 1RA
+```
+
+**How it moves (hand).** No transition moves right off a 0, so the head
+turns back at once on a blank to its right, and the support grows there by
+at most a cell a visit. Moving left over 0s the two states alternate, A
+writing 1 and B writing 2; B also walks left over 1s. In macro steps, with
+`x` the cell to the left:
+
+```
+x A:[0]    →  B:[x] 1          x B:[0]  →  A:[x] 2
+x A:[1] 0  →  B:[x] 1 2        x B:[1]  →  B:[x] 1
+x A:[1] 1  →  A:[x] 2 1        B:[2] y  →  1 A:[y]
+A:[1] 2 y  →  0 1 A:[y]        A:[2]       halts
+```
+
+So moving right, A passes pairs `1 2` and leaves `0 1`, and B passes one 2
+and leaves 1.
+
+Two ways of not halting:
+
+1. **To the left.** On a 0 with a blank left half-tape, in either state, the
+   machine writes `… 2 1 2 1` leftward for ever. That set is closed, with any
+   right half-tape.
+2. **A cycler that travels right.** With blanks to the right and any `L`,
+
+   ```
+   L 1 0 1 0 0 1 0 1 A:[0]   →   L 0 0 1 0 1 0 0 1 0 1 A:[0]      38 steps
+   ```
+
+   and over those steps the head does not go left of the first of the eight
+   cells, so `L` is never read and this is one family for every `L`. By the
+   macro steps (hand; `noset/m2_sides.py orbit` prints the 38 shapes and
+   checks the period):
+
+   ```
+   1 0 1 0 0 1 0 1 A:[0]
+   1 0 1 0 0 A:[1] 2 1 1            the 0 is filled, B walks back and turns
+   1 0 1 0 0 0 1 A:[1] 1            one 12 passed
+   1 0 1 0 0 0 A:[1] 2 1
+   1 0 1 0 0 0 0 1 A:[1]            at the blank
+   1 0 1 0 0 0 0 B:[1] 1 2
+   A:[1] 2 1 1 2 1 2 1 1 2          the walk left, over the four 0s
+   0 1 A:[1] 1 2 1 2 1 1 2
+   0 A:[1] 2 1 2 1 2 1 1 2
+   0 0 1 0 1 0 1 A:[1] 1 2          three 12s passed
+   0 0 1 0 1 0 A:[1] 2 1 2
+   0 0 1 0 1 0 0 1 0 1 A:[0]        two more
+   ```
+
+   It is the cycler of `A:201222[1]`, whose `2 0 1` is such an `L`.
+
+**That is all of it, as far as checked (run).** `noset/m2.py` runs every
+start of a span until it halts, reaches family 1, or reaches the first shape
+of family 2. Up to span 10 nothing is left over: of the starts of span 10,
+654,765 halt, 244,858 end in family 1 and 150,137 in family 2.
+
+**The closed set.** This is the mirror image of the first machine. Each of
+the 38 shapes is a suffix of the left half-tape (the cells from the first of
+the eight to the head, at most nine) and the whole right half-tape (at most
+nine cells before blanks). The left automaton holds the longest of those 16
+suffixes the half-tape ends with, with one state for a blank half-tape and
+one for no suffix at all (18 states); the right automaton holds the 16 right
+half-tapes exactly, with one state for every other (17 states, 16 after
+merging the two that no context tells apart). The marked set is the greatest
+closed set over them, 228 of 1,728 classes.
+
+Why the search missed it: the same reason, in the mirror. The set needs up
+to nine cells exactly on one side together with a window of up to nine on
+the other; the side derived from either hand-written one alone has 60 and 219
+states.
+
+**Certificate (kernel).** Over the merged sides (18 by 16) the default rank
+search finds 15 levels over 3,818 transitions in 3 s: eight free, six of
+dimension 2 with entries 0 and 1, and one of dimension 3 with entries up to
+2. Every start up to span 10 halts or enters the set (run: `--growth 10`,
+unresolved 0; slowest halt 93 steps, longest run into the set 113). Weight
+(1,728 − 228) × 3 × (1 + 8 + 24 + 9) = 189,000, above the 150,000 aimed at.
+The line is in `../data/2x3-certs-noset.txt`, read and checked by `utmost
+rank 2 3 --from … --certs … --no-search`; as a Lean module of its own it
+passes `decide +kernel` in 9 s with a peak of 2.4 GB (the first machine's,
+at weight 53,952: 6 s, 1.9 GB), and `#print axioms` on its `_decided`
+theorem shows `propext` and `Quot.sound`.
+
+```
+L=$(python3 decidability/docket2x3/noset/m2_sides.py | sed -n 1p)
+R=$(python3 decidability/docket2x3/noset/m2_sides.py | sed -n 2p)
+cargo run --release --example docket -- 1LB0RB---_2LA1LB1RA --left "$L" --right "$R" --minimize --quiet
+```
+
+What was tried to make it smaller, none of it better (run): the unmerged
+sides (18 by 17, 20 levels, weight 266,616); a window of one to three cells
+or a parity from the menu on either side of the merged sides (17 to 29
+levels over more classes); larger solver budgets for each level (`--grow`,
+`--all`, `--first`: the same levels, and within 1.5 million conflicts no
+level of dimension 2 with entries up to 2 where the one of dimension 3
+stands); larger shapes first
+(more levels of dimension 3). The level of dimension 3 serves 31 transitions
+between classes whose left state is a short suffix (`1`, `10`, `101`, `1010`
+or none) and whose right half-tape is one of the cycle's: runs that follow
+the cycle with the wrong cells where the eight should begin. Finer left
+states did not shorten the rank, so the levels seem to belong to those
+near-cyclers and not to the coarseness of the automaton; they were not
+analysed by hand.
+
+#### Both machines: what the search lacked
+
+Neither set is deep. Each is a blank-side escape together with one cycler
+whose orbit is 30 or 38 shapes, and the rank outside it is ordinary. What
+the search has no candidate for is a set that pins one half-tape *exactly*
+(up to six and nine cells before blanks) while reading a window of the other
+(six and nine cells). A candidate of this kind is cheap to build from a
+cycler once it is seen: run one period, and for each step take the cells the
+rest of the period still visits on the side the cycler leaves behind, and
+the whole half-tape on the side it grows into. `noset/m2_sides.py` does
+this for one cycler and could be made a source of candidates in `decide`.
 
 ## A route for the open ones
 

@@ -38,6 +38,34 @@ Last updated: 2026-12-24.
 - **Literature proven:** `(15, 2)`, `(9, 3)`, `(6, 4)`, `(5, 5)` (Neary & Woods
   2009, bi-tag), `(4, 6)` (Rogozhin 1996, 2-tag, 22 instructions), `(3, 9)`
   (Kudlek & Rogozhin 2002, 2-tag), `(2, 18)` (Rogozhin 1996, 2-tag).
+- **Found and Lean-verified in this repo:** `(2, 17)` (2026-12-25). The machine
+  `gLAgLA4RA1RA3LA7RA9RA5LA5RA8LA8LB2LBdRAeLAfRB---0RA_2LB0RB0RB4RB1LBaRA7RB6LB9RB6LB5RAdRBdRBcLBgRBgLAbLB`
+  is a standard universal machine: `Utmost.M2N17.uniformWitness :
+  UniformUTMWitness M2N17.machine` and `M2N17.witness`
+  (`lean/Universality/M2N17.lean`; axioms `propext`, `Quot.sound`; the encoder
+  is computable). It is Rogozhin's `(2, 18)` machine without the symbol `b3`:
+  33 instructions and one halt. Without `b3` each use of a production leaves
+  its terminator's far cell toggled, and a count cannot cross a toggled
+  terminator. The table is not repaired; the encoding is. Several addresses
+  share one terminator (a family), and every 2-tag system in normal form is
+  compiled (`M2N17.compile`) to a program in which a family below the top one
+  is read twice in a row or not at all, so that its terminator is always
+  restored before a count has to cross it. `transformSpec` proves the
+  compiled program makes only such steps and halts exactly when the tag
+  system does; `machineSpec` proves the machine halts on a program's tape
+  exactly when the program does. The cost is that every tag step leaves a few
+  inert symbols in the word, so the word grows with the length of the run.
+
+  What has checked it: the Lean kernel (a build from scratch in a fresh
+  clone, then again on `main`), and one end-to-end test independent of the
+  proof's author, thirteen small tag systems in normal form through the Lean
+  encoder and a separate simulator (eight halting ones halt at the halting
+  entry after 0.5 to 6.2 million steps; five that cycle do not halt in
+  3 × 10⁹ steps). No person has read the proof. `universality/2x17.md` is the
+  design log, including the designs that failed. A literature search through
+  Gemini the same day found no two-state standard universal machine below
+  18 symbols (`universality/README.md`, "Literature check"); its pages were
+  not opened here.
 - **Lean-verified in this repo:** `(3, 9)` (2026-12-24). Kudlek and
   Rogozhin's machine
   `8LA8LA7RA4RA3LA4RA2LB1LC0RA_2LB0RB0RB5LC5LB4RB7RB8LB7RB_6LC1RC---8RA5LC3RC1RA1LC5LB`
@@ -162,10 +190,14 @@ Lean, one machine at a time (`decidability/certificates.md`):
    are refined by a small labelling automaton (a window of cells next to
    the head, a parity, or the machine's own round count):
    `decidability/data/2x3-certs-docket.txt`, each checked in the kernel on
-   its own. **11 machines remain**, with what is known of each in
-   `decidability/targets/2x3-docket.md`: four walk-and-sweep counters, two
-   quadratic machines of one family, three linear-time zigzags, and two for
-   which no closed set is known. Until they are settled the emitter stops,
+   its own. The two machines for which no closed set was known have one each now
+   (`decidability/data/2x3-certs-noset.txt`): each non-halting set is an
+   escape over blanks on one side and a single cycler, and the closed set
+   pins one half-tape exactly. The three binary walk-and-sweep counters have certificates too, with
+   levels built from the round count and the rest found by a linear program
+   (`decidability/docket2x3/counters.py`). **6 machines remain**, with what
+   is known of each in `decidability/targets/2x3-docket.md`: three
+   quadratic-time machines and three linear-time zigzags. Until they are settled the emitter stops,
    so nothing is claimed for the cell. Kernel memory grows with the size of
    a certificate (about 3 GB and 10 to 14 GB per million units of the
    emitter's weight), so 8 certificates of weight 1.5 to 16 million need
@@ -192,12 +224,40 @@ Lean, one machine at a time (`decidability/certificates.md`):
    four-state binary machines, using the `(2, 2)` proof. By count, 82.1% of
    the 55,958,553 orbits are not strongly connected. Five families argued by
    hand take 7.4 million of the 10 million that are, and what is left is a
-   core of 2,518,395 strongly connected machines with no argument, which
-   holds all 153 machines the span-10 survey left open. A fourth machine
-   with a free loop was found among those 153; its certificate is in the
-   kernel and its exempt lemma is not yet (`M4N2FreeMore.lean`). Whether any
-   machine has two residue classes that both restart without input is still
-   open. The class is too
+   core of 2,518,395 strongly connected machines, which holds all 153
+   machines the span-10 survey left open. The five families are theorems in Lean for any
+   number of states and symbols (`lean/Utmost/{OneSided,Sustained,Fenced,
+   Pushdown,OneInk}.lean`, deciders free of choice); formalising them closed
+   a gap in the hand argument for `Pushdown` and corrected the one for
+   `OneInk`, and the Lean tests agree with the counting tool on every orbit
+   of `(3, 2)` and on 130,000 random tables. They are joined to the
+   reduction in one theorem, `Decidability.M4N2.decidedBy_of_core`
+   (`lean/Decidability/M4N2/Core.lean`): `(4, 2)` is decided once `(3, 2)`
+   is and every machine of a Lean-defined core is, the core being the
+   strongly connected machines with a halting transition that twelve tests
+   reject (the five families and the windows up to radius 3; the decider's
+   axioms are `propext` and `Quot.sound`). Counted with the Lean tests
+   compiled, ten of the twelve leave 2,342,552 orbits exactly, and by a
+   sample of one machine in fifty all twelve leave about 1.17 million. Two further hand families, each a
+   table built by `examples/structure.rs` with a hand proof that a table
+   passing its checks decides the machine, bring that core to **236,046**
+   (2026-12-25): `Margin` (the cells beyond the input only ever hold one of
+   finitely many words, so a halting run stays within a fixed distance of
+   the input; 1,999,873) and `Typed` (margin words fall into finitely many
+   types that fix how the margin answers the head; 282,476, among them 21 of
+   the 153). In the same count the three-state core falls to 266. A third hand family,
+   `Carry` (one side finite and the other a row of cells in which a request
+   is handed on in a bounded number of ways, a property read off the table;
+   121,885), brings the four-state core to **114,161** and the three-state
+   one to 85. From a
+   sample of what is left, about 60% are counters whose requests travel
+   differently over a blank and over a one, and about a sixth are
+   multipliers and sweepers with deep visits, the regime of the free loops. A fourth machine with a free loop was found among the 153 and
+   is decided in the kernel (`M4N2FreeMore.free4_decided`), so all four
+   known free loops are. No `Margin` machine can have a free loop (by hand).
+   Whether any machine has two residue classes that both restart without
+   input is still open; the fenced candidates are down to 1,381, none of
+   which shows an exchange on a probe. The class is too
    large for a table alone (56 million certificates), so the route is
    structural families first — see `decidability/targets/4x2.md`.
 
@@ -223,7 +283,8 @@ Lean, one machine at a time (`decidability/certificates.md`):
    reuses.
 2. **Highest-slack target — `(2, n)` column:** Rogozhin's `(2, 18)` (1996,
    2-tag) sits at state-symbol product 36 vs. 24 at `(4, 6)` and `(6, 4)`.
-   Target `(2, 17)` and below.
+   `(2, 17)` is done (above). Next `(2, 16)`: the `(2, 17)` machine still
+   spends entries on the terminator, and the family encoding may free more.
 3. **Binary column — `(m, 2)`:** beat Neary & Woods's `(15, 2)` (2009, bi-tag,
    product 30) toward `(14, 2)` and below.
 4. **Knees of the staircase:** `(3, 9) → (3, 8)` (still 2002 2-tag),

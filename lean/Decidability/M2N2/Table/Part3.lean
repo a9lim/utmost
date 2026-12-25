@@ -3,7 +3,7 @@ import Decidability.M2N2.Table.Syms
 /-!
 # Certificate table of the class (2, 2), chunks 6 to 7
 
-Emitted by `utmost rank 2 2 --lean Decidability.M2N2.Table --lean-root lean --file-chunks 2`. Do not edit by hand.
+Emitted with `Decidability.M2N2.Table`, which gives the command. Do not edit by hand.
 -/
 
 namespace Decidability.M2N2.Table
@@ -75,10 +75,10 @@ def chunk6 : Utmost.Cell.Chunk := ⟨1180, [
   (1143, ⟨Utmost.Mitm.ofTables 2 2 1 2 [0, 0] [0, 1, 0, 1] 0x3f, []⟩), -- 0LA1LA_0LA---
   (1161, ⟨Utmost.Mitm.ofTables 2 2 1 2 [0, 0] [0, 1, 0, 1] 0x3f, []⟩), -- 0LA1LA_0RA---
   (1179, ⟨Utmost.Mitm.ofTables 2 2 1 2 [0, 0] [0, 1, 0, 1] 0x3f, []⟩) -- 0LA1LA_1LA---
-]⟩
+], []⟩
 
 theorem chunk6_check :
-    Utmost.Cell.Chunk.check dsyms (Utmost.Cell.noFamily 2 2) proved 773 chunk6 = true := by
+    Utmost.Cell.Chunk.check dsyms (Utmost.Cell.noFamily 2 2) 773 chunk6 = true := by
   decide +kernel
 
 set_option maxRecDepth 100000 in
@@ -148,10 +148,10 @@ def chunk7 : Utmost.Cell.Chunk := ⟨1528, [
   (1525, ⟨Utmost.Mitm.ofTables 2 2 1 3 [0, 0] [0, 1, 2, 1, 2, 2] 0x641, [.ofPacked 2 2 1 3 1 2 0x1 0x1 0x5 0x555 0x824028, .ofPacked 2 2 1 3 2 1 0x3 0x1 0x13 0xdf9199 0x200100000750, .ofPacked 2 2 1 3 1 1 0x1 0x1 0x3 0x3f 0x904, .ofPacked 2 2 1 3 2 1 0x1 0x1 0x31 0x9d9999 0x200200000600, .ofPacked 2 2 1 3 1 2 0x1 0x1 0x5 0x555 0x20010]⟩), -- 0LB---_1RA0RB
   (1526, ⟨Utmost.Mitm.ofTables 2 2 5 2 [0, 1, 2, 3, 4, 1, 3, 3, 2, 3] [0, 1, 0, 1] 0x300d003d3, [.ofPacked 2 2 5 2 1 2 0x1 0x1 0x55555 0x55 0xe600e60a040b56000400, .ofPacked 2 2 5 2 2 1 0x1 0x3 0x979b9b1399 0x9115 0x407000004070055000000500003000000000000, .ofPacked 2 2 5 2 1 2 0x1 0x1 0x55555 0x55 0x11001102000001000000]⟩), -- 0LB---_1RA1LA
   (1527, ⟨Utmost.Mitm.ofTables 2 2 1 1 [0, 0] [0, 0] 0x0, [.ofPacked 2 2 1 1 1 1 0x1 0x1 0x3 0x3 0xd, .ofPacked 2 2 1 1 2 1 0x3 0x3 0x13 0x15 0x205, .ofPacked 2 2 1 1 1 2 0x1 0x1 0x5 0x5 0x90, .ofPacked 2 2 1 1 2 1 0x1 0x1 0x79 0x19 0x5000]⟩) -- 0LB---_1RA1LB
-]⟩
+], []⟩
 
 theorem chunk7_check :
-    Utmost.Cell.Chunk.check dsyms (Utmost.Cell.noFamily 2 2) proved 1180 chunk7 = true := by
+    Utmost.Cell.Chunk.check dsyms (Utmost.Cell.noFamily 2 2) 1180 chunk7 = true := by
   decide +kernel
 
 end Decidability.M2N2.Table

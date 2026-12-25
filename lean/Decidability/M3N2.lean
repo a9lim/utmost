@@ -48,7 +48,7 @@ def decide : Utmost.TM 3 2 → Fin 3 → Utmost.Tape 2 → Bool :=
     when `M` halts from state `q` on the tape `t`. -/
 theorem decidedBy : Utmost.DecidedBy decide :=
   Utmost.Cell.decidedBy_of_covered Table.syms Table.dsyms family Table.proved Table.chunks
-    Table.dsyms_ok Table.proved_ok Table.covered Table.upTo_chunks
+    Table.dsyms_ok Table.proved_ok Table.filed Table.covered Table.upTo_chunks
 
 /-- The class `(4, 2)` is decided once its machines with a halting transition
     whose states all reach each other are. -/
