@@ -119,6 +119,10 @@ records its designs and the exact point where each breaks:
   of each of the 29 instructions of `(15, 2)`, five state merges that fail, and
   a hand argument for why none is spare; the same look at `(9, 3)` and
   `(5, 5)`.
+- [`2x16.md`](2x16.md) — `(2, 16)`: an attempt from the `(2, 17)` machine
+  that found no machine. A 16-symbol table with 29 instructions is exact on
+  single-cell outputs and cannot grow its word; the note has the three
+  ways a second output cell fails to fit, and what was not tried.
 - [`2x17.md`](2x17.md) — the `(2, 17)` machine: the designs that failed, the
   family-program encoding that works, and what the Lean proof covers.
 - [`2x18.md`](2x18.md) — the stage invariants of Rogozhin's `(2, 18)`, for a

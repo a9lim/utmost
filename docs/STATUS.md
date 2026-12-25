@@ -394,8 +394,20 @@ Lean, one machine at a time (`decidability/certificates.md`):
    reuses.
 2. **Highest-slack target — `(2, n)` column:** Rogozhin's `(2, 18)` (1996,
    2-tag) sits at state-symbol product 36 vs. 24 at `(4, 6)` and `(6, 4)`.
-   `(2, 17)` is done (above). Next `(2, 16)`: the `(2, 17)` machine still
-   spends entries on the terminator, and the family encoding may free more.
+   `(2, 17)` is done (above). An attempt at `(2, 16)` from that machine
+   (2026-12-25, `universality/2x16.md`) found no machine and proved
+   nothing. Dropping its seventeenth symbol leaves a 16-symbol table with 29
+   instructions that does every cycle right on single-cell outputs (300
+   random cases), and is not universal: each read deletes two symbols and
+   appends one. Buying a second output cell with the two free entries and
+   no symbol fails three ways, each run or argued by hand: the trigger cell
+   needs a form of its own or shares one and then works once; the return
+   over the program and over the word read the same symbol and must write
+   different ones; and any static cell that says "go on" or "stop" is
+   restored as a plain cell. That is an argument about this architecture
+   (a zigzag count in one state, trips in the other, a mark by a round
+   trip), not a lower bound for the cell. Left as guesses: count marks that
+   are never undone, a hand-over carried by the word, one-family programs.
 3. **Binary column — `(m, 2)`:** beat Neary & Woods's `(15, 2)` (2009, bi-tag,
    product 30) toward `(14, 2)` and below. A first attempt (2026-12-25,
    `universality/14x2.md`) found no `(14, 2)` machine and proved nothing:
