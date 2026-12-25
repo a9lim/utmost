@@ -461,9 +461,11 @@ pub fn emit_lean(
     let mut lo = 0u128;
     for (i, (hi, range)) in cut.iter().enumerate() {
         let mut text = format!(
-            "\n/-- Codes {lo} to {}, {} certificates. -/\ndef chunk{i} : Utmost.Cell.Chunk := ⟨{hi}, [",
+            "\n/-- Codes {lo} to {}, {} certificates of weight {}. -/\n\
+             def chunk{i} : Utmost.Cell.Chunk := ⟨{hi}, [",
             hi - 1,
-            range.len()
+            range.len(),
+            weights[range.clone()].iter().sum::<u64>()
         );
         for (j, e) in order[range.clone()].iter().enumerate() {
             let _ = write!(

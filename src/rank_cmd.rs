@@ -188,8 +188,9 @@ left without a rank.
 --families leaves out the machines a structural family decides (`frontier`,
 `never-left`; see src/family.rs), which need no certificate. --certs-out
 writes the certificates found to a file, one machine a line, and --certs
-reads such files back: a machine found there is not searched again, and with
---no-search the others are only reported. So a class can be searched in
+reads such files back (lines that start with `#` are skipped, and every
+certificate is checked again as it is read): a machine found there is not
+searched again, and with --no-search the others are only reported. So a class can be searched in
 pieces and its table emitted from the pieces.
 
 With --lean MODULE a class run emits the Lean of the class instead: the table
@@ -335,7 +336,7 @@ pub fn run(args: &[String]) -> Result<(), String> {
     for path in &cert_files {
         let text = std::fs::read_to_string(path).map_err(|e| format!("{path}: {e}"))?;
         for (number, line) in text.lines().enumerate() {
-            if line.trim().is_empty() {
+            if line.trim().is_empty() || line.starts_with('#') {
                 continue;
             }
             let entry = cell::Entry::parse_line(m, n, line).map_err(|e| format!("{path}:{}: {e}", number + 1))?;

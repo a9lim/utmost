@@ -8,7 +8,7 @@ Emitted by `utmost rank 2 2 --lean Decidability.M2N2.Table --lean-root lean --fi
 
 namespace Decidability.M2N2.Table
 
-/-- Codes 773 to 1179, 64 certificates. -/
+/-- Codes 773 to 1179, 64 certificates of weight 8296. -/
 def chunk6 : Utmost.Cell.Chunk := ⟨1180, [
   (773, ⟨Utmost.Mitm.ofTables 2 2 2 1 [0, 1, 1, 1] [0, 0] 0xcd, [.ofPacked 2 2 2 1 1 1 0x1 0x1 0xf 0x3 0x10, .ofPacked 2 2 2 1 2 1 0x1 0x1 0x9799 0x91 0x50000]⟩), -- 0LA---_0RB1RB
   (774, ⟨Utmost.Mitm.ofTables 2 2 2 1 [0, 1, 1, 1] [0, 0] 0x5, [.ofPacked 2 2 2 1 1 2 0x1 0x1 0x55 0x5 0x2100, .ofPacked 2 2 2 1 2 1 0x1 0x1 0x9799 0x91 0x50000]⟩), -- 0LA---_1LA---
@@ -80,7 +80,7 @@ theorem chunk6_check :
     Utmost.Cell.Chunk.check dsyms (Utmost.Cell.noFamily 2 2) proved 773 chunk6 = true := by
   decide +kernel
 
-/-- Codes 1180 to 1527, 64 certificates. -/
+/-- Codes 1180 to 1527, 64 certificates of weight 11856. -/
 def chunk7 : Utmost.Cell.Chunk := ⟨1528, [
   (1188, ⟨Utmost.Mitm.ofTables 2 2 2 1 [0, 1, 1, 1] [0, 0] 0x37, [.ofPacked 2 2 2 1 1 1 0x1 0x1 0xf 0x3 0x40, .ofPacked 2 2 2 1 2 1 0x1 0x1 0x9799 0x19 0x5000000]⟩), -- 0LA1LA_1LB---
   (1197, ⟨Utmost.Mitm.ofTables 2 2 1 2 [0, 0] [0, 1, 0, 1] 0x3f, []⟩), -- 0LA1LA_1RA---
