@@ -111,7 +111,14 @@ Where it breaks, two things with two instructions:
   parity travel (needs four instructions); consuming tokens left to right (two
   more instructions).
 
-Not run. The 17-entry core has not been simulated.
+Run ([`scripts/design/core54.py`](scripts/design/core54.py), a 60-line
+interpreter started in `E` on the first cell of the queue). With the program
+`b^{u_K} X … X b^{u_1} X b^{u_0}`, delimiters numbered from the right, and the
+unfinished end of the queue holding `z` cells, one cycle on the address
+`n < K` appends `z + 1 + u_n`, then `u_{n+1}, …, u_{K-1}` as closed numbers,
+and leaves `u_K` unfinished; the program is intact and the history is a run of
+`b`. Four cases agree with that cell for cell (two programs, addresses 1, 2
+and 3). In every case `C` then walks off the left end, as said above.
 
 Section 3 does not rescue it either, for a reason that can be read off the
 table: the nested system needs markers that print nothing, and here the cell
@@ -268,14 +275,22 @@ queues, not tapes.
 
 The three kinds of cell are all needed, as far as I can see:
 
-- **Every marker is also a separator token** (two kinds, the natural reading
-  of the `(5,4)` design above). Each number then emits the *bases* of all
-  higher numbers as real symbols, not as pulses; they reset the tail, and the
-  weight that reaches the next cell is the same for every sender.
-- **Every unit token is also a marker.** Then `α(n) = n − σ_j`, the own number
-  is forced, and a cell can only keep its residue and copy its neighbour's
-  class. With a "common unit" added on every step this may still compute; I
-  did not find out.
+- **Every marker is also a separator token** (two kinds; it is what the
+  `(5,4)` core of 2.2 computes, and it is the class left open in `4x5.md`,
+  design 5). Address `n` appends `z + 1 + u_n`, then `u_{n+1}, …, u_{K-1}`.
+  The constants are no longer free: they are the own numbers of the other
+  addresses, so they are real symbols that go on to print, not pulses. The
+  only pulse is the address `K`, and the number of pulses at the end of a
+  block is the same for every address but one, so the next cell learns
+  nothing from them. In the prefix form of the same thing no address is a
+  pulse at all, the unfinished end always holds the same number, and the
+  system is a tag system with deletion number one, where every symbol evolves
+  alone. I did not find a universal class and did not rule one out.
+- **Every unit token is also a marker.** Then the own number is forced: with
+  separators at the addresses `σ_1 < σ_2 < …`, address `n` appends
+  `z + (σ_i − n)` for the first `σ_i ≥ n`, then the gaps `σ_{i+1} − σ_i, …`.
+  Every class is folded onto the same interval, so a number keeps only its
+  distance to the next separator. I did not find out whether that computes.
 - **Forward order** (emit while indexing, so that the output for `n` is a
   prefix read away from the data). The own number is then fixed and the
   variable part goes to the *next* number; the cells become relays that cannot
@@ -319,6 +334,67 @@ front.
   `M3N9.lean` are the place to check it.
 - **Two symbols**: not attempted.
 
+### 3.7 A queue system has to print terminators (hand)
+
+`4x5.md` ends by asking for a universal queue system whose calls never print
+a terminator, or print one only in a fixed pattern. Neither exists in the
+family, for a reason that does not depend on the machine.
+
+- *Never.* A terminator leaves the queue with every address read, and one is
+  made only when the unfinished end is itself read against the blank. So the
+  number of closed numbers never goes up, and once the input is used the
+  queue is one number. Addresses are bounded by the program, so the
+  configuration is one of finitely many, and halting is decidable. The free
+  deletion by parity only makes numbers go faster.
+- *In a fixed pattern* (`bXbX…`, the end of the tape as memory). The queue
+  then holds nothing but its length. With the marks in a finite program that
+  is a finite control and one counter, and halting is decidable for
+  one-counter machines.
+- *Unbounded addresses instead.* The other way out is arithmetic on a few
+  long numbers. A count against a finite program gives it only if the program
+  is read cyclically, and then one call computes `U ⌊n/m⌋ + c_{n mod m}` with
+  the same multiplier `U/m` for every residue. Conway's universal functions
+  need the multiplier to depend on the residue, which is known only when the
+  count ends.
+
+So the bit "unit or terminator" has to reach the end of the tape under the
+control of the entry, and the nested system does not change that: it needs
+both tokens too.
+
+### 3.8 Other architectures (hand)
+
+- **One symbol per kind of cell.** Give markers, marked markers, the two
+  tokens, the history and the blank a symbol each and let single-purpose
+  states read them. The count is then two pure passes and a look ahead, the
+  copy two carries and a return, and nothing has to be restored. That is
+  eight states and six symbols. The published machines are far below it
+  because every state has two jobs (the right pass of the count is a carry,
+  the return is the dispatch), and the nested system does not add a third.
+- **No program on the tape.** If the queue system were wired into the states,
+  the front would be the edge of the blank and nothing would have to be
+  found. For a system "delete the first symbol `a`, append a word that
+  depends on `a` and on the last symbol `d`", one state per `a` to carry it,
+  one to step back, one per `d` to come forward and write, and a return: `2k
+  + 2` states for `k` symbols and the blank. Two symbols would be `(6,3)`.
+  But the system then has four rules, and no universal system of that size is
+  known in any model with halting and a finite start; the small ones that are
+  known (Rule 110, cyclic tag systems) get their program from a periodic
+  background or an outside list.
+- **The queue on both sides of the program.** Read addresses on the right,
+  append at the far left; when the right side is empty, read from the left,
+  where the oldest number is the one next to the program, and append at the
+  far right. The copy then never crosses the front, and the count's marks
+  between the pointer and the front survive it, which is the cheap front
+  `4x5.md` asks for. For one table to serve both directions it has to be its
+  own mirror image under a pairing of states and of symbols. The count is:
+  `A/g = bLA` and `B/b = gRB`, `A/c = XLA` and `B/X = cRB`, `A/X = cRB` and
+  `B/c = XLA` are three mirror pairs, and they pair one delimiter on the left
+  with one unit on the right. Where it breaks: those pairs and the pass of
+  untouched cells use every entry of `A` and `B` except the blank, so an
+  address can end only at a blank, and a sweep cannot pass a blank inside the
+  queue it is appending to; and the copy needs two sweeping states and their
+  two mirror images, which with the count is six states.
+
 ## 4. The common obstacle
 
 Every attempt above ended at the same place: **the data front**. A machine
@@ -339,4 +415,13 @@ The nested system removes the *other* per-cycle searches (the production's
 end, the end of the restore), which is why I expected it to pay. It does not
 remove this one. A design that did not have to find the data front, a queue
 whose front is where the head already is, would be a different architecture
-from all seven tables; I do not have one.
+from all seven tables. The two I could name are in 3.8 (no program on the
+tape; the queue on both sides), and neither gave a machine.
+
+`3x8.md` and `4x5.md` reach the same place from inside two families and add
+the second cost, the bit "unit or terminator", which 3.7 shows no queue
+system avoids. What is still open on the side of the system, as far as I can
+see: whether the two tied classes of 3.5 are universal (the `(5,4)` core and
+the nineteen-instruction `(5,5)` design of `4x5.md` compute the first), and
+whether some system other than a queue of addresses fits a small table at
+all.
