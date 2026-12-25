@@ -12,6 +12,7 @@ import Decidability.M2N2
 import Decidability.Reducible
 import Decidability.M2N3.Families
 import Decidability.M3N2.Families
+import Decidability.M3N2.Routes
 import Decidability.M4N2Free
 import Decidability.M4N2FreeMore
 import Decidability.M4N2.Core

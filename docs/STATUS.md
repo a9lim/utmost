@@ -238,7 +238,15 @@ Lean, one machine at a time (`decidability/certificates.md`):
    reject (the five families and the windows up to radius 3; the decider's
    axioms are `propext` and `Quot.sound`). Counted with the Lean tests
    compiled, ten of the twelve leave 2,342,552 orbits exactly, and by a
-   sample of one machine in fifty all twelve leave about 1.17 million. Two further hand families, each a
+   sample of one machine in fifty all twelve leave about 1.17 million. One
+   thing stands between that theorem and a decider that passes the audit:
+   the reduction's decider takes the smaller class's theorem as an argument
+   (it searches for the exit from a closed set of states, and the theorem is
+   what says the search ends), so a `(4, 2)` decider built on the `(3, 2)`
+   table lists that theorem's axioms, `Classical.choice` among them through
+   four families' soundness proofs. Either those proofs lose the axiom or
+   the audit is read as allowing a classical proof that only bounds a
+   search; it does not matter until the core is decided. Two further hand families, each a
    table built by `examples/structure.rs` with a hand proof that a table
    passing its checks decides the machine, bring that core to **236,046**
    (2026-12-25): `Margin` (the cells beyond the input only ever hold one of

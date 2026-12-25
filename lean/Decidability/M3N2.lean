@@ -1,4 +1,4 @@
-import Decidability.M3N2.Families
+import Decidability.M3N2.Routes
 import Generated.M3N2.Table
 
 /-!
@@ -24,7 +24,11 @@ machine
 - has a decider and a theorem of its own, filed under its code in
   `Table.proved` (`Table.proved_ok`).
 
-`Utmost.Cell.decidedBy_of_covered` turns that into the theorem, and
+`Utmost.Cell.decidedBy_of_covered` turns that into a theorem for the decider
+over `family`. The decider named here is the same function over `routes`,
+the tests and deciders of the families with no proof attached
+(`Utmost.Cell.decideRoutes`, `Utmost.Cell.decidedBy_routes`), so that its
+axioms are not those of the families' proofs. The theorem is for it, and
 `Utmost.M4N2.decidedBy_of_three` (`Decidability/Reducible.lean`) takes it as
 its hypothesis: with it the class `(4, 2)` is decided once its four-state
 machines whose states all reach each other are.
@@ -41,14 +45,15 @@ open Generated.M3N2
     its closed set; if it has no certificate, the decider filed for it
     answers. -/
 def decide : Utmost.TM 3 2 → Fin 3 → Utmost.Tape 2 → Bool :=
-  Utmost.Cell.decide Table.syms family (Utmost.Cell.certOf Table.chunks)
+  Utmost.Cell.decideRoutes Table.syms routes (Utmost.Cell.certOf Table.chunks)
     (Utmost.Cell.lookupP Table.proved)
 
 /-- Halting is decidable for the class (3, 2): `decide M q t` is `true` exactly
     when `M` halts from state `q` on the tape `t`. -/
 theorem decidedBy : Utmost.DecidedBy decide :=
-  Utmost.Cell.decidedBy_of_covered Table.syms Table.dsyms family Table.proved Table.chunks
-    Table.dsyms_ok Table.proved_ok Table.filed Table.covered Table.upTo_chunks
+  Utmost.Cell.decidedBy_routes routes_match
+    (Utmost.Cell.decidedBy_of_covered Table.syms Table.dsyms family Table.proved Table.chunks
+      Table.dsyms_ok Table.proved_ok Table.filed Table.covered Table.upTo_chunks)
 
 /-- The class `(4, 2)` is decided once its machines with a halting transition
     whose states all reach each other are. -/
