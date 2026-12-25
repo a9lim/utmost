@@ -50,8 +50,11 @@ machine on it was designed by hand:
 - **Co-design the intermediate model with the TM sweep.** Every historical jump
   came from switching the simulated model (direct → 2-tag → bi-tag). Promising
   modern candidates:
-  - Variants of **bi-tag** or **binary tag** systems (note Halava & Salo 2026,
-    `arXiv:2612.09469`, gave a tighter cyclic-tag → binary-tag encoding).
+  - Variants of **bi-tag** or **binary tag** systems. Halava & Salo,
+    `arXiv:2612.09469` (2026-12-06), "The Post Correspondence Problem with Four
+    Pairs", announce a new simulation of cyclic tag systems by binary tag
+    systems, formalised in Lean. The paper is about PCP, not about small
+    universal machines; only its abstract has been read here.
   - **Finite-tape cyclic tag** (looping a finite program segment instead of
     requiring a semi-weak infinite periodic background).
   - **Tiny 2-counter / unary-arithmetic / FRACTRAN-like** machines exploiting
@@ -62,4 +65,6 @@ machine on it was designed by hand:
   via `utmost` before formalization begins.
 
 See [`baselines.md`](baselines.md) for the exact transition tables of the
-current record holders.
+current record holders and what each has been checked against, and
+[`notes.md`](notes.md) for the literature check, what the bench found, and
+where the known constructions have slack.

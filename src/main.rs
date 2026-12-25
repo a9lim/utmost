@@ -28,6 +28,7 @@ fn main() {
         "closed" => cmd_closed(&args[1..]),
         "decide" => cmd_decide(&args[1..]),
         "rank" => utmost::rank_cmd::run(&args[1..]),
+        "utm" => utmost::universal::cli::run(&args[1..]),
         "table" => {
             print_table();
             Ok(())
