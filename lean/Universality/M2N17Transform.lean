@@ -25,6 +25,18 @@ theorem locate_cons_ge (f : List Nat) (P : Prog) (u : Nat) :
   have h3 : f.length + 1 + u - f.length - 1 = u := by omega
   simp only [locate, h1, h2, if_false, h3]
 
+theorem getD_append_length (xs : List Nat) (a b d : Nat) :
+    (xs ++ [a, b]).getD xs.length d = a := by
+  induction xs with
+  | nil => rfl
+  | cons x xs ih => exact ih
+
+theorem drop_append_length_succ (xs : List Nat) (a b : Nat) :
+    (xs ++ [a, b]).drop (xs.length + 1) = [b] := by
+  induction xs with
+  | nil => rfl
+  | cons x xs ih => exact ih
+
 section Compile
 
 variable {k : Nat} (S : TwoTag (Fin k))
@@ -116,7 +128,7 @@ theorem locate_compile_add (v : Nat) :
 theorem mu_ge : 8 ≤ mu S := base_ge S k
 
 theorem locate_t : locate (compile S) tAddr = some (1, 0) := by
-  rw [compile_eq]; simp [locate, tAddr, wAddr]
+  rw [compile_eq]; simp [locate, tAddr]
 
 theorem locate_w : locate (compile S) wAddr = some (2, 0) := by
   rw [compile_eq]; simp [locate, tAddr, wAddr]
@@ -151,6 +163,73 @@ theorem locate_om : locate (compile S) (om S) = some (k + 3, 1) := by
 
 theorem locate_halt : locate (compile S) (haltAddr S) = none := by
   rw [haltAddr, locate_top]; simp [locate]
+
+/-! ## The families and their outputs -/
+
+theorem getD_t : (compile S).getD 1 [] = [mu S - 1] := by rw [compile_eq]; rfl
+
+theorem getD_w : (compile S).getD 2 [] = [mu S - 1, wAddr, tAddr] := by rw [compile_eq]; rfl
+
+theorem getD_sym (b : Fin k) : (compile S).getD (b.val + 3) [] = fam S b.val := by
+  rw [compile_eq]
+  simp [List.getD_eq_getElem?_getD, List.getElem?_append_left, b.isLt]
+
+theorem getD_top : (compile S).getD (k + 3) [] = [mu S - 1, mu S] := by
+  rw [compile_eq]
+  simp [List.getD_eq_getElem?_getD]
+
+theorem cellOut_t : cellOut (compile S) 1 0 = [mu S] := by
+  have := mu_ge S
+  rw [cellOut, getD_t]; simp; omega
+
+theorem cellOut_w : cellOut (compile S) 2 0 = [mu S, wAddr, tAddr] := by
+  have := mu_ge S
+  rw [cellOut, getD_w]; simp; omega
+
+theorem cellOut_w' : cellOut (compile S) 2 1 = [wAddr + 1, tAddr] := by
+  rw [cellOut, getD_w]; simp
+
+theorem cellOut_mu : cellOut (compile S) (k + 3) 0 = [mu S, mu S] := by
+  have := mu_ge S
+  rw [cellOut, getD_top]; simp; omega
+
+theorem cellOut_om : cellOut (compile S) (k + 3) 1 = [om S] := by
+  rw [cellOut, getD_top]; simp [om]
+
+/-- A segment starts with a positive address. -/
+theorem seg_eq (b : Fin k) : ∃ x y, seg S b = [x, mu S, y] ∧ 1 ≤ x ∧ 1 ≤ y := by
+  have := mu_ge S
+  have := base_ge S b.val
+  unfold seg
+  split
+  · exact ⟨_, _, rfl, by unfold haltAddr; omega, by unfold haltAddr; omega⟩
+  · exact ⟨_, _, rfl, by omega, by omega⟩
+
+theorem famBody_eq (i : Nat) : ∃ x xs, famBody S i = x :: xs ∧ 1 ≤ x := by
+  have := mu_ge S
+  unfold famBody
+  cases prodAt S i with
+  | nil => exact ⟨om S, [mu S], rfl, by unfold om; omega⟩
+  | cons a p =>
+    obtain ⟨x, y, hxy, hx, _⟩ := seg_eq S a
+    exact ⟨x, _, by rw [List.flatMap_cons, hxy]; rfl, hx⟩
+
+/-- The long output: the body of the family, then `w t`. -/
+theorem cellOut_sym0 (b : Fin k) :
+    cellOut (compile S) (b.val + 3) 0 = famBody S b.val ++ [wAddr, tAddr] := by
+  obtain ⟨x, xs, hx, h1⟩ := famBody_eq S b.val
+  rw [cellOut, getD_sym, fam, hx]; simp; omega
+
+/-- The short output, from the cell that holds `w`. -/
+theorem cellOut_sym1 (b : Fin k) :
+    cellOut (compile S) (b.val + 3) (3 * (prodAt S b.val).length + 2) = [wAddr + 1, tAddr] := by
+  obtain ⟨x, xs, hx, h1⟩ := famBody_eq S b.val
+  have hl := length_famBody S b.val
+  rw [hx, List.length_cons] at hl
+  have e : 3 * (prodAt S b.val).length + 2 = xs.length + 1 := by omega
+  rw [cellOut, getD_sym, fam, hx, e]
+  simp only [List.headD_cons, List.tail_cons, List.getD_cons_succ, List.drop_succ_cons,
+    getD_append_length, drop_append_length_succ]
 
 end Compile
 
