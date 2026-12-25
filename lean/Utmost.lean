@@ -12,6 +12,9 @@ import Utmost.Universality
 import Utmost.Simulation
 import Utmost.Sweep
 import Utmost.Pigeonhole
+import Utmost.Position
+import Utmost.Crossing
+import Utmost.Window
 import Utmost.TwoTag
 import Utmost.CockeMinsky
 import Utmost.TagUniversality

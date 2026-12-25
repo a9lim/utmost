@@ -56,6 +56,30 @@ UTM encoders (`StandardUTMWitness` / `UniformUTMWitness`) must be computable
   `TM m n`.
 - `Utmost/Pigeonhole.lean` — `exists_repeat`: among the first `n + 1` values of
   a sequence in `Fin n`, two are equal. No dependencies.
+- `Utmost/Position.lean` — The same machines with the head at an integer
+  position: `PConf` (a state, a position, a function from `Int` to symbols),
+  `PConf.next`, `PConf.iter`, and `HaltsAt M c T` (the run from `c` first
+  reaches a halting instruction after `T` steps). `PConf.ofTape` reads a
+  zipper as such a configuration, and `PConf.halting_of_run` and
+  `PConf.run_of_halting` carry halting between the two models. Also
+  reflection (`PConf.reflect`) and translation (`PConf.next_shift`). For
+  arguments about where the head is, which the zipper hides.
+- `Utmost/Crossing.lean` — The crossing lemma, for any `m` and `n`: if every
+  boundary is crossed at most `C` times in every halting run
+  (`Crossing.Bounded M C`), halting is decided by running the machine for a
+  number of steps computed from `C` and the tape (`Crossing.decide`,
+  `Crossing.machineDecidedBy`). `Crossing.bounded_of_lcross` reduces the
+  hypothesis to crossings in one direction. The proof compares the time the
+  head spends right of two boundaries with the same crossing sequence
+  (`pump`); it does not cut the tape.
+- `Utmost/Window.lean` — A test for the hypothesis of the crossing lemma that
+  the kernel can run on a machine: `Window.winTest M a b`, for a window of `a`
+  cells left of a boundary and `b + 1` right of it, and
+  `Window.family a b : Family m n`, the machines for which it or its mirror
+  image passes. `Window.cell` is the one-cell test and `Window.radius K` the
+  window of `K` cells each side. The test computes a number for every node of
+  the window and then checks them (`Window.check`); only the check is proved
+  to mean anything (`Window.bounded`).
 - `Utmost/TwoTag.lean` — The intermediate model for universality proofs:
   2-tag systems `TwoTag α` (`prod : α → Option (List α)`, `none` for a halting
   symbol) with `step`, `run`, `isHalted`, `Halts`. Also the pass lemmas
@@ -100,6 +124,9 @@ UTM encoders (`StandardUTMWitness` / `UniformUTMWitness`) must be computable
 - `Decidability.lean` — Root import for proved decidable cells (`Decidability/M2N3.lean`, `M4N2.lean`, …).
 - `Decidability/Samples.lean` — Four emitted non-halting certificates checked
   by `decide +kernel`. They exercise the format; no cell rests on them.
+- `Decidability/WindowSamples.lean` — The window test run in the kernel on
+  three `(2, 3)` machines: the one-cell window, radius 1 and radius 2. No cell
+  rests on it.
 - `Decidability/M2N3Slow.lean` — The six `(2, 3)` machines whose halting time
   is exponential in the input, each with `slowN_decided : MachineDecidedBy …`
   from a closed set and a rank. Not the cell: that needs every machine.
