@@ -31,7 +31,8 @@ takes, and nothing about whether the case's argument is right.
 | | … that component is in a family of section 3 | 11,158,522 | 19.9% | **[H]** |
 | | … it has a single instruction in one direction | 110,997 | 0.2% | **[Lit]** |
 | | … it has bounded margins (section 10) | 922,611 | 1.6% | **[H]** |
-| | … it is in the three-state core | 271,222 | 0.5% | **[Lit]** (`(3, 2)`) |
+| | … its margins are typed (section 11) | 184,464 | 0.3% | **[H]** |
+| | … it is in the three-state core | 86,758 | 0.2% | **[Lit]** (`(3, 2)`) |
 | B | **Strongly connected** | 9,991,252 | 17.9% | |
 | B1 | `OneSided`: no cycle of states moves the head left on balance, or none right | 3,973,972 | 7.1% | **[H]** |
 | B2 | `Fenced` (with `BlankKept`): the written part of the tape cannot grow | 1,034,001 | 1.8% | **[H]** |
@@ -40,21 +41,25 @@ takes, and nothing about whether the case's argument is right.
 | B5 | `Sustained`: cells the machine has visited cannot carry the head left for ever, or not right | 1,569,289 | 2.8% | **[H]** |
 | B6 | `OneTurn`: a single instruction in one direction | 35,107 | 0.1% | **[Lit]** |
 | B7 | `Margin`: the cells beyond the input, on either side, only ever hold one of finitely many words (section 10) | 1,999,873 | 3.6% | **[H]** |
-| B8 | **Core** | 518,522 | 0.9% | open |
+| B8 | `Typed`: on each side those cells hold finitely many words, or words of finitely many types that fix how the margin answers the head (section 11) | 282,476 | 0.5% | **[H]** |
+| B9 | **Core** | 236,046 | 0.4% | open |
 
 Read downward, each case holds what the cases above it did not take. So:
 
-- settled with nothing taken from the literature: 55,022,705 orbits (98.3%);
+- settled with nothing taken from the literature: 55,489,645 orbits (99.2%);
 - settled if `(3, 2)` and the single-instruction theorem are granted:
-  55,440,031 (99.1%);
-- open: **518,522 strongly connected four-state machines (0.9%)**.
+  55,722,507 (99.6%);
+- open: **236,046 strongly connected four-state machines (0.4%)**.
 
 Until section 10 (2026-12-25) the core was the 2,518,395 machines that B1 to
 B6 leave; sections 4 to 8 were written about that core and keep its numbers.
-Sections 10 onward are about what `Margin` leaves.
+Sections 10 onward are about what `Margin` and `Typed` leave.
 
 None of this moves the cell. A1 is the only part in the kernel; the families
-of sections 3 and 10 are hand proofs, and the core is open.
+of sections 3, 10 and 11 are hand proofs, and the core is open. B7 and B8
+differ from B1 to B6 in kind: the property is not read off the table at a
+glance. The tool builds a finite table for the machine and checks it, and
+the hand argument is that a table which passes the check decides the machine.
 
 A machine of the core can be settled in one of three ways, and this note is
 about the first: a structural family theorem (sections 1 and 3); a searched
@@ -690,3 +695,127 @@ scarcer direction: 132,296 left of 570,491. Three: 386,226 of 1,947,904.
 229,968 are fenced on one side in the sense of 3.2 and 288,554 on neither.
 The row of section 7, "two arrivals come back and one or two halt", is down
 from 16,638 machines to 1,497.
+
+## 11. `Typed`: margin words of finitely many types **[H]**
+
+Added 2026-12-25. It takes 282,476 of the 518,522 machines section 10 leaves.
+
+A margin can grow without bound and still be felt only through finitely many
+of its properties. In `---0LB_1RC1LB_0RA0RD_1LA1LC` the left margin holds
+`1^n` or `0 1^n` (first cell nearest the input), and the machine only ever
+feels whether `n` is 0, 1 or more. In `---0LB_1RB0RC_1LC1LD_1RB1LA`, one of
+the 153, the right margin holds `1^n` and what is felt is `n mod 4`.
+
+**A typing** of the right margin (the left is the mirror image) is a finite
+table:
+
+- a finite set of *types*, one of them, `0`, the type of the empty word;
+- a partial map `T(x, t)`: the type of the word `x·w` from its first cell
+  `x` and the type `t` of the rest `w`, with `T(0, 0) = 0`. So a type is
+  computed from the far end of a word inward, and a word is *typed* if `T`
+  is defined all the way;
+- for each type `t` a set `Ent(t)` of states and, for `q` in it, an *answer*
+  `ans(t, q)`: `halts`, `never`, or `returns (r, t')`.
+
+What a typing claims: for every typed word `w` of type `t` and `q` in
+`Ent(t)`, the visit `(q, w)` of section 10 ends as `ans(t, q)` says, and if
+it returns, the word it leaves is typed, of type `t'`.
+
+**Check 1, consistency.** For each `(x, t)` where `T` is defined and each `q`
+in `Ent(T(x, t))`, run the machine on the first cell alone: the cell holds
+`x`, the state is `q`, the rest has type `t`. An instruction that moves
+toward the input ends the run with `returns (r, T(c, t'))`, where `c` is
+what the cell now holds and `t'` the type the rest now has; `T(c, t')` must
+be defined. An instruction that moves outward, to a state `r`, is a visit to
+the rest: `r` must be in `Ent(t')`, and `ans(t', r)` says whether the run
+halts, never ends, or goes on from the cell in a new state with a rest of a
+new type. If cell, state and type come round again, the run never ends. The
+outcome must be `ans(T(x, t), q)`.
+
+*Lemma 1.* If check 1 passes, then for `w` typed of type `t` and `q` in
+`Ent(t)`: if the visit `(q, w)` halts, `ans(t, q) = halts`; if it returns in
+state `r` leaving `w'`, then `w'` is typed and `ans(t, q) = returns (r, type
+of w')`. So where the answer is `never`, the visit never ends.
+
+*Proof.* Induction on the number of steps of the visit. Write `w = x·v`
+(`x = 0` and `v` empty for the empty word). The visit is a run on the first
+cell, broken by visits to `v` and to what `v` becomes. Each of those ends in
+fewer steps, so the lemma holds for it and it ended as the table says. Hence
+the run of check 1 for `(x, type of v, q)` is the actual run, step for step,
+and it ends the same way: it cannot come round, because the actual run ends.
+Check 1 says its outcome is `ans(t, q)`. ∎
+
+Lemma 1 leaves one thing open: an answer `halts` or `returns` for a visit
+that in fact never ends. A machine that runs outward for ever on blanks is
+consistent with "every visit returns".
+
+**Check 2, termination.**
+
+- *Anchor.* The answers of type 0 are those of actual runs on the blank
+  margin.
+- *Depth.* `d(t, q)` is 0 if no run of check 1 for a word of type `t`
+  entered in `q` visits the rest; otherwise one more than the largest `d` of
+  the visits those runs make; infinite if that recursion does not end. Where
+  `d` is finite the visit ends, by induction on `d`.
+- *Growth.* Call `(t, q)` *level* if every visit its runs make is level, and
+  its run on the empty word leaves a blank on the cell (the largest such set
+  of pairs). A level visit that returns leaves a word no longer than it
+  found, by induction on its steps.
+- *The condition.* In every run of check 1 whose outcome is not `never`,
+  each visit of infinite depth comes before any visit that is not level.
+
+*Lemma 2.* If both checks pass, every visit `(q, w)` with `w` typed, `q` in
+`Ent`, and an answer other than `never` ends.
+
+*Proof.* Induction on the length of `w`. The empty word is the anchor. For
+`w = x·v`, follow the run of check 1, which makes finitely many visits. One
+of finite depth ends. One of infinite depth is made while the rest is no
+longer than `v`, so shorter than `w`, and ends by induction. ∎
+
+**From a typing to a decision.** The margin words of section 10 are typed
+and entered only in states of `Ent`, because the table is built from the
+empty word under every state that can enter. So if each side has a finite
+set of words or a typing, a run is followed exactly by a finite system:
+state, head position and content of the input, and a word or type for each
+margin. On an input of `L` cells it has at most `m · L · n^L · |types| ·
+|types|` configurations. Follow it until it halts, meets `never`, or
+repeats; the machine halts exactly in the first case. As in section 10
+nothing says the halting set is regular.
+
+**What the tool does.** `typing` in `examples/structure.rs` guesses types by
+experiment: two words get one type if they answer alike under every sequence
+of 2, 3 or 4 entering states (it tries the depths in turn), with at most 64
+types. None of that is trusted; the two checks are run on the table it ends
+with. `--typing FILE` prints the tables of the machines listed in a file.
+A machine that fails may have a typing the experiment did not find.
+
+**Counts** (`cargo run --release --example structure -- 4 2`, 27 s):
+
+| | before | `Typed` | left |
+|---|---:|---:|---:|
+| four-state core | 518,522 | 282,476 | **236,046** |
+| three-state components of `(4, 2)` in the three-state core (A2) | 271,222 | 184,464 | 86,758 |
+| core of `(3, 2)` | 826 | 560 | 266 |
+
+The tree now uses a decider for 599 orbits of `(3, 2)` (266 in its core, 333
+with a single instruction in one direction).
+
+**The 153.** 21 of the machines of the span-10 list are `Typed`, so this is
+the first hand family to take any of them. All 21 are among those whose
+example start the certificate search had settled; the 49 it left open
+(`4x2-open.md`), the four free-loop machines included, are still in the
+core.
+
+**Checks [N].** An independent script read the printed tables of 200
+machines drawn from the family and compared them with plain simulation: on
+every typed word of up to 9 cells and every entering state (12,347 halting
+and 77,518 returning visits, all as the table says; 390 `never`, none ended
+in 20,000 steps), and visit by visit along runs from 30 random inputs a
+machine (970,153 returning and 188 halting visits as the table says; 268
+`never`, none ended). Twelve visits the table said return had not done so in
+20,000 steps; the words were 2,500 to 10,000 cells long, and with 3·10^7
+steps all twelve returned as the table says. No disagreement.
+
+**The remaining core by the fence of 3.2.** 110,877 fenced on one side,
+125,169 on neither. The row of section 7, "two arrivals come back and one or
+two halt": 740 machines (16,638 before section 10, 1,497 after it).
