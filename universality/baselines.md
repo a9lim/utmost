@@ -49,12 +49,30 @@ All four passed:
   `BB(2)`, `BB(3)`, `BB(4)`, a 600-step prefix of `BB(5)`, five non-halting
   machines on three tapes each, and 300 random machines with up to four states.
 
+- 16 random 2-tag systems translated to bi-tag systems the way the Lean
+  reduction does it (`src/universal/tag_to_bitag.rs`, the executable copy of
+  `lean/Utmost/TagToBiTag.lean`), 7 of which reach the halt symbol: 1814
+  productions tracked. The tag systems have at most three symbols, so that the
+  encoded bi-tag systems stay small.
+- Words of three symbols with the control symbol in each position, and start
+  words that already hold the halt symbol.
+
 Things the bench found:
 
 - `(9,3)` runs to the right for ever on a bi-tag word that is only a pair
   `e a`. It finds the end of the pair by the first cell of the next symbol. The
   other three handle such words. Words that come from Turing machines have at
   least four symbols and never shrink.
+- None of the four halts on a system whose only control symbol is the halt
+  symbol (`h = 1`), as encoded here. Three of them carry on as if a production
+  had been read and `(15,2)` never returns. For `(9,3)` the cause is a count,
+  worked out by hand from the table: the machine halts when a `b` of `⟨e_h⟩`
+  finds no `δc*` word left to mark, `⟨B⟩` holds `4hq + 2` such words when its
+  leftmost entry is a `⟨P(e, a)⟩`, and one more when it is `V²⟨P(a_q)⟩`. The
+  other three were not analysed. Equation (4) of the paper does not say what
+  `⟨B⟩` is for `h = 1`, so this is a fact about the encoder as much as about
+  the tables. Both this and the pair are excluded by the Lean class
+  `BiTag.Normal`, and neither arises from a Turing machine.
 - The paper's prose says `(15,2)` halts in `u10` reading `c`; its table (and
   the string above) has the halting entry at `u10` reading `b`. The table is
   the one that works.
@@ -168,5 +186,13 @@ end from a Turing machine or from an arbitrary 2-tag system.
   `rogozhin::track` would close that gap. Expect it to be slow: tape contents
   are held in unary, and these machines re-cross the whole filler region on
   every count.
+- Nor have the four bi-tag machines been run from a Turing machine through
+  the route the Lean reduction takes (Cocke–Minsky, then `tag_to_bitag`). They
+  have been run from Turing machines through the clockwise chain, and on
+  translated 2-tag systems, separately. The route's bi-tag system for a
+  machine with two states has 91 data and 92 control symbols, so 8281 encoded
+  productions, each tens of thousands of cells long even in the most compact
+  of the four encodings; it would first have to be cut down to the symbols a
+  run reaches.
 - M. Schroeder's 2026 `(5,5)` machines with 21 and 20 instructions (see
   [`notes.md`](notes.md)) have been read but not run.

@@ -66,6 +66,29 @@ UTM encoders (`StandardUTMWitness` / `UniformUTMWitness`) must be computable
   `TwoTagUTMWitness.toStandardOfNormal`, which turns a witness for systems in
   normal form into `StandardUTMWitness U`. `UniformTwoTagUTMWitness` is the
   fixed-start-state version.
+- `Utmost/BiTag.lean` — The intermediate model of Neary and Woods's four
+  machines: bi-tag systems `BiTag α ε` over data symbols `α` and control
+  symbols `ε` (`prod : ε → Option (α → BiTag.Prod α ε)`, `none` for a halting
+  control symbol), with `step`, `run`, `isHalted`, `Halts`, following
+  `src/universal/bitag.rs`. A word is halted when a halting control symbol is
+  at its front; a word that is not a configuration is stuck and never halts.
+  Also `Steps.ctl`, the reading of a bi-tag system as a machine with a queue,
+  `BiTag.relabel`, and the normal form `BiTag.Normal` (last control symbol the
+  only halting one and not the only control symbol, the word a configuration
+  of at least three symbols), which every step keeps (`Normal.step`).
+- `Utmost/TagToBiTag.lean` — The computable translation of a 2-tag system
+  `S : TwoTag (Fin k)` into `biTagSystem S : BiTag (Fin (k + 1)) (Fin (k + 2))`
+  and `biTagWord w`, with `halts_biTagSystem_iff` for systems whose
+  productions have at most four symbols on runs that never get short, and
+  `normal_biTagSystem`. Composed with Cocke–Minsky: `machineSystem M`,
+  `machineWord M q t`,
+  `halts_machineSystem_iff : (machineSystem M).Halts (machineWord M q t) ↔ HaltsFrom M q t`
+  and `normal_machineSystem`. This is not Neary and Woods's route through
+  clockwise Turing machines; the file says why.
+- `Utmost/BiTagUniversality.lean` — The same bridge for bi-tag systems:
+  `BiTagUTMWitness U C` and `BiTagUTMWitness.toStandardOfNormal`, which turns
+  a witness for bi-tag systems in normal form into `StandardUTMWitness U`.
+  `UniformBiTagUTMWitness` is the fixed-start-state version.
 - `Decidability.lean` — Root import for proved decidable cells (`Decidability/M2N3.lean`, `M4N2.lean`, …).
 - `Decidability/Samples.lean` — Four emitted non-halting certificates checked
   by `decide +kernel`. They exercise the format; no cell rests on them.

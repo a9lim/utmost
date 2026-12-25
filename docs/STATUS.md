@@ -102,8 +102,15 @@ What no cell has yet is every machine of its class.
    `CockeMinsky.halts_tagSystem_iff` reduces halting of any binary `TM m' 2`
    to halting of a 2-tag system in normal form, and
    `TwoTagUTMWitness.toStandardOfNormal` turns a machine that simulates such
-   systems into a `StandardUTMWitness`. The Neary–Woods machines simulate
-   bi-tag systems and would need a second bridge.
+   systems into a `StandardUTMWitness`. The same exists for bi-tag systems,
+   which the four Neary–Woods machines simulate:
+   `TagToBiTag.halts_machineSystem_iff` reduces binary machine halting to
+   bi-tag halting (through the 2-tag normal form, two queue steps per tag
+   step), and `BiTagUTMWitness.toStandardOfNormal` composes it
+   (`lean/Utmost/BiTag.lean`, `TagToBiTag.lean`, `BiTagUniversality.lean`).
+   Its class `BiTag.Normal` asks for at least two control symbols and a word
+   of at least three symbols; the bench shows the four machines fail outside
+   it, and that they succeed inside it is tested, not proved.
 1a. **First kernel-checked universal machine (done, `(3, 9)`):** see above.
    `(2, 18)` is the other frontier machine that takes the same normal form;
    `(4, 6)` accepts only a restricted class of tag systems whose reduction its
