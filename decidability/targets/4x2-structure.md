@@ -1176,7 +1176,7 @@ tests of `routes`, compiled from the Lean definitions, on that list.
 | **Left by the first ten routes** (exact) | **2,342,552** |
 | `window-2` takes (from a sample) | about 834,000 |
 | `window-3` takes (from a sample) | about 342,000 |
-| **`Core`: left by all twelve** (from a sample) | **about 1,167,000**, ± 11,000 |
+| **`Core`: left by all twelve** (from a sample) | **about 1,167,000**, ± 11,000 (two standard errors) |
 
 - **The five tests are the tool's.** On every one of the 9,991,252 machines
   the five Lean letters equal the tool's five, so B1 to B5 are the same
@@ -1202,17 +1202,17 @@ tests of `routes`, compiled from the Lean definitions, on that list.
   class on this machine, so they were run on every fiftieth machine of the
   2,553,502 (51,070 machines): 16,718 first accepted by `window-2`, 6,850 by
   `window-3`, 23,377 by no route. That is 49.8% of what ten routes leave,
-  with a standard error of 0.23 points. Of the tool's 2,518,395 the sample
-  leaves 45.4%, about 1,144,000, the 236,046 of the tool's core among them;
-  so the windows already decide in Lean about 1,379,000 of the 2,282,349
-  machines of B7 and B8, six in ten.
+  with a standard error of 0.23 points. Of the tool's 2,518,395 the twelve
+  routes leave about 1,142,000 by the same sample, the 236,046 of the tool's
+  core among them; so the windows already decide in Lean about 1,376,000 of
+  the 2,282,349 machines of B7 and B8, six in ten.
 - **The tool's core is almost untouched.** On every twentieth machine of the
   236,046 (11,803 machines) `window-2` accepts none and `window-3` one,
   `0LA0LB_1LC---_1RC0RD_0RC0RA`. It is decided in the kernel
   (`Decidability.M4N2.windowed_decided`, `windowed_not_core`). So a few
   dozen machines of the open core, at a guess, are already decided by a
-  window of radius 3; the exact list is a run of about ten minutes on ten
-  processes, not made.
+  window of radius 3; the exact list is a run of a quarter to half an hour
+  on ten processes, not made.
 
 For `(3, 2)` the same routes, all twelve, exactly: of 34,904 strongly
 connected orbits the five leave 3,958, the windows take 50, 576, 1,206 and
