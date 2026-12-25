@@ -1,5 +1,6 @@
 import Utmost
 import Universality.M3N9
+import Universality.M5N5
 
 -- Import completed, zero-sorry standard UTM proofs here, e.g.:
 -- import Universality.M2N17
