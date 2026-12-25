@@ -8,21 +8,19 @@ from sim217 import step
 
 def compile_system(prods):
     """prods: productions of symbols 0..k-2 (nonempty); symbol k-1 halts.
-    Returns (fams, seg) with seg(b) the segment of symbol b."""
+    Returns (fams, seg, names) with seg(b) the segment of symbol b. The layout
+    is the one of `compile` in lean/Universality/M2N17.lean: every symbol has a
+    family, the halting one included (it is never used)."""
     k = len(prods) + 1
-    n = [3 * len(p) + 2 for p in prods]               # cells before w in b's family
-    base = {}; a = 0
-    base["dummy"] = a; a += 2
-    base["t"] = a; a += 2
-    base["W"] = a; a += 4
-    for b in range(k - 1): base[b] = a; a += n[b] + 3
-    base["top"] = a; a += 3
-    mu, om, H = base["top"], base["top"] + 1, a
-    t, w = base["t"], base["W"]
-    def seg(b): return [H, mu, H] if b == k - 1 else [base[b], mu, base[b] + n[b]]
+    P = prods + [[]]
+    base = [8]
+    for b in range(k): base.append(base[b] + 3 * len(P[b]) + 5)
+    mu = base[k]; om, H = mu + 1, mu + 3
+    t, w = 2, 4
+    def seg(b): return [H, mu, H] if b == k - 1 else [base[b], mu, base[b] + 3 * len(P[b]) + 2]
     fams = [[1], [mu - 1], [mu - 1, w, t]]
-    for b in range(k - 1):
-        g = [x for c in prods[b] for x in seg(c)] + [om, mu]
+    for b in range(k):
+        g = [x for c in P[b] for x in seg(c)] + [om, mu]
         fams.append([g[0] - 1] + g[1:] + [w, t])
     fams.append([mu - 1, mu])
     return fams, seg, dict(mu=mu, om=om, H=H, t=t, w=w)
