@@ -1909,7 +1909,36 @@ The five that are left, and what was tried on each (all run here):
 - **#5** and **#18**: closed sets of 127 × 15 and 27 × 4 side states; the
   menu did not finish in 9 minutes.
 
-By 19.6, #11 and #5 are shape I and #32 too (its visit map is
-`C: 1^n → 1^(2n+2), 1^(2n+1), 1^(2n)` by `n mod 3`), so Lemma I decides
-them once their rules are proved; that is a different certificate from a
-rank, and the one I would build next for these.
+By 19.6, #11 and #32 are shape I with the other side blank (#11:
+`B: 1^n → C: 1^(3n+1)`; #32: `C: 1^n → 1^(2n+2), 1^(2n+1), 1^(2n)` by
+`n mod 3`), so Lemma I decides them once their rules are proved; that is a
+different certificate from a rank, and the one I would build next for
+these. #5 has integer rules too, but its other side has too many words for
+the lemma as stated, and #36 is shape R with fuel (`B: 1^n → B:
+1^((3n+7)/2)`, `n` odd).
+
+### 19.8 What was run
+
+All by this session, 2026-12-25, nothing longer than nine minutes and
+nothing over the class but the three counts below.
+
+- Over the 114,161 machines of the core (the list from `structure 4 2
+  --core`, 46 s): `multipliers CORE` (the tables of 19.3, 8 s; with
+  `CHECK=1`, the replay of every rule), `multipliers CORE --dead 14`
+  (under a second), and `structure --list` with raised bounds on the 1,120
+  machines of 19.3.
+- On lists cut out by those counts: the fitted visit maps of the 3,149
+  machines with a `NoCut` side (a minute), the blank-tape probe of 518 of
+  them (13 s), every start of span 8 on 1,162 `DeadHalt` machines (5 s).
+- On samples and single machines: the margin words and visit maps of 400
+  machines of the core and of the 34; traces.
+- `utmost rank` on 31 machines, `docket --menu` on nine, `docket --greedy`
+  and four hand-made labels on #11 and #32, three exempt sets on #32.
+- `lake build Decidability.M4N2.Special Decidability.M4N2.SpecialLabelled`
+  (103 s and 5 s), `#print axioms` on the 26 theorems; `cargo test
+  --release` (88 pass; nothing under `src/` changed).
+
+Kept: `examples/multipliers.rs` and the two Lean modules. The Python and C
+probes were in `scratch/` and are described where they are used. Nothing
+was looked up outside the repository; the two citations in Lemma P are
+from memory.
