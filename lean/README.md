@@ -401,6 +401,16 @@ UTM encoders (`StandardUTMWitness` / `UniformUTMWitness`) must be computable
   each `decided : MachineDecidedBy machine decider` at `propext` and
   `Quot.sound`: #5, #11, #18, #32, #36 of the list of hardest machines and
   three with a free loop.
+- `Utmost/Local.lean` — A closed set given as any Boolean predicate, with
+  a proof that every run halts or enters it, decides the machine by
+  simulation (`machineDecidedBy_of_stop`); and if the set does not look at
+  one side of the head, the proof may take that side blank
+  (`reaches_of_blank_right`, `reaches_of_blank_left`).
+- `Decidability/M4N2/Docket/` — Machines of the `(4, 2)` core that no
+  certificate recipe reached, each with `decided : MachineDecidedBy machine
+  decider`: `CounterA`, `CounterB`, `Zigzag1`, `Zigzag8`. `CounterC` is a
+  reduction only: decided if the machine halts from one state on a blank
+  with blanks to its right (`FrontierHalts`, open).
 - `Utmost/Enumerate.lean` — The enumeration a class theorem with a core
   needs: a walk over one least normal form for every orbit of irreducible
   machines with a halting transition, with a proof that it misses none

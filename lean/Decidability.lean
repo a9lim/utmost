@@ -41,6 +41,8 @@ import Decidability.M4N2.Hard.Free7
 import Decidability.M4N2.Docket.CounterA
 import Decidability.M4N2.Docket.CounterB
 import Decidability.M4N2.Docket.CounterC
+import Decidability.M4N2.Docket.Zigzag1
+import Decidability.M4N2.Docket.Zigzag8
 import Decidability.M4N2.Core
 
 -- Import completed, zero-sorry decidability proofs here, e.g.:

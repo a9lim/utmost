@@ -321,7 +321,8 @@ for each the open part is the rank, or a closed set small enough to
 search over.
 
 - **Zigzags with a small closed set and no rank found** (8; linear or
-  quadratic). `0LA1LB_1RC1LA_1RD0RC_1RA---`: closed set of 2 by 2 states,
+  quadratic; two of them, the first and the last below, are decided
+  since: see "The zigzags"). `0LA1LB_1RC1LA_1RD0RC_1RA---`: closed set of 2 by 2 states,
   50 transitions, slowest halt 115 steps at span 14, and no rank under
   any labelling tried at 2,000,000 conflicts. Read by hand: moving left
   the head skips blanks and pairs `11` and turns at a single `1`; moving
@@ -703,3 +704,276 @@ the glider's structure" would have to know the three phases (`10`, `1000`,
 - The bouncer and the glider, both without a proof shape. For both the
   closed set is complete and small enough to check, and what is missing is
   any quantity that falls on the halting runs.
+
+## The zigzags
+
+The eight machines of "What is left" that are zigzags, taken up again on
+2026-12-25. Two are decided in Lean. Six are open, and for those this
+section says what was read off them and what did not work. Looking for
+what the eight share led to a family, the *trail*, which takes none of the
+six but, by a prototype that is not Lean, about 96% of the core.
+
+Each claim below is marked: **lean** (kernel-checked, in the tree),
+**run** (a computation, with its range), **hand** (argued from the
+table or from traces), **guess**.
+
+| # | machine | closed set (sides) | state |
+|---|---|---|---|
+| 1 | `0LA1LB_1RC1LA_1RD0RC_1RA---` | 3 by 1 | decided (lean) |
+| 2 | `---1LB_0LC1LD_0RD0LA_1RC0LD` | 23 by 13 | open |
+| 3 | `0LA0RB_1RA1LC_0LD---_1LB0LD` | 205 by 18 | open |
+| 4 | `---1LB_1LC0LB_1RD0LA_0RD1RC` | 1 by 3 | open, macro rules written |
+| 5 | `0LA0RB_1RA0LC_1LD---_1LB0LD` | 2 by 6 | open |
+| 6 | `---0LB_1LC1RD_1LA1LC_1RB0RB` | 5 by 6 | open |
+| 7 | `0LB1LC_1LA0RD_1LB---_1RB0RB` | 43 by 29 | open |
+| 8 | `---0LB_0LC1RC_1LA0RD_1RD1RC` | (not needed) | decided (lean) |
+
+The closed sets are the ones `examples/docket.rs` finds by default, each
+with no start unresolved up to span 6 (run).
+
+### What is proved
+
+- **Machine 8** (lean): `Decidability.M4N2.Docket.Zigzag8.decided :
+  MachineDecidedBy machine decider`, by `Typed.decided_of_certs` on what
+  `Typed.find 128 32 4096` gives. The machine was in the family `Typed`
+  all along: its left margin holds the empty word and its right margin one
+  of 77 words, the longest of 11 cells, and the routes of the class allow
+  64 words. `decider` on axioms `propext`, `Quot.sound`; the kernel takes
+  3 s for the test.
+- **Machine 1** (lean): `Decidability.M4N2.Docket.Zigzag1.decided`, by
+  hand, 450 lines. `decider` simulates until the machine halts or `A` or
+  `B` is on a scan to the left that never turns (`closed`), and depends on
+  `propext`, `Quot.sound`. The argument is in the next subsection.
+- **`lean/Utmost/Local.lean`** (lean), which machine 1 uses and which is
+  not about machine 1: `machineDecidedBy_of_stop` (a closed set given as
+  any Boolean predicate with a proof that nothing in it halts, and a proof
+  that every run halts or enters it, decide the machine by simulation) and
+  `reaches_of_blank_right` (if the set does not look at the cells right of
+  the head, it is enough to prove that every run from a blank right
+  half-tape halts or enters it).
+
+Each decider against `Utmost.run`, on every tape of exactly 8 cells with
+the head on each cell, from every state (run; this covers the shorter
+tapes, some of them more than once):
+
+| machine | configurations | halt within 2,000 and within 20,000 steps | disagreements | time, interpreted |
+|---|---|---|---|---|
+| 1 | 8,192 | 5,568 | 0 | 40 s |
+| 8 | 8,192 | 5,057 | 0 | 57 s |
+
+Both finish on every tape tried. The same on 6 cells: 1,536
+configurations, 943 and 989 halting, no disagreement, about a second.
+
+### Machine 1, and why its proof has the shape it has
+
+`A`: 0 → 0LA, 1 → 1LB. `B`: 0 → 1RC, 1 → 1LA. `C`: 0 → 1RD, 1 → 0RC.
+`D`: 0 → 1RA, 1 halts.
+
+`A` and `B` scan left without writing; `A` passes a 0 and `A` then `B`
+pass `11`. The scan turns where `B` meets a 0. A turn is the rewriting
+`0 1ⁿ 0 0 → 1 0ⁿ 1 1`, with `A` on the cell after, and a halt at
+`0 1ⁿ 0 1` (hand; this is the reading of "What is left", made exact).
+
+Three things carry the proof (lean, `Zigzag1.lean`):
+
+1. **The closed set looks one way.** The only runs that do not halt are
+   scans that never turn, and whether a scan turns depends on the cells
+   left of the head alone. So cells right of the head of which nothing is
+   known can be dealt with one at a time, by induction on how many there
+   are: the run agrees with the run on blanks until the head first steps
+   onto one of them (`Utmost.reaches_append`).
+2. **What the scan leaves behind is regular.** Call a stretch *paired* if
+   it is made of 0s and `11`s (`Tok`). A scan moves the cells it passes to
+   the right of the head unchanged, and what it passed was paired, or it
+   would have turned. A turn on a paired right half-tape leaves it paired
+   again but for the cells next to the head (`cscan`).
+3. **The induction is on the other half-tape.** With a paired right
+   half-tape, `main` proves that `A` on a cell and `B` on a cell next to a
+   1 halt or enter the closed set, by induction on the left half-tape.
+   After a turn the head is on a 0, and the next scan comes back to where
+   the turn was, one cell further left (`after_turn`); or it is on a 1,
+   and then a chain of turns three cells back eats the pairs of the right
+   half-tape one or more at a time (`link`, `chain`), after which the
+   machine halts within two turns or is back in the first case.
+
+The longest halting run grows linearly in the span (run: 32 to 95 steps
+at spans 2 to 11).
+
+**Why no rank was found** (run, then guess). Over the 3 by 1 closed set
+the search stops with 27 of 35 transitions unranked at 20,000 conflicts.
+With labellings read off the rules above (the right half-tape by whether
+it is paired so far, the left by the parity of its runs, with windows of
+one and two cells) it stops with 99 to 378 transitions unranked at
+300,000 conflicts. Guess: a rank exists. The proof above is a
+lexicographic induction on (unknown cells on the right, the left
+half-tape, the paired stretch a chain has left), and the middle term is
+the whole left half-tape, which a turn does not shorten at the step where
+the head is.
+
+### What the other six do
+
+Read from the tables and from traces of a few hundred steps (hand).
+
+- **4**, `A`: 0 halts, 1 → 1LB. `B`: 0 → 1LC, 1 → 0LB. `C`: 0 → 1RD,
+  1 → 0LA. `D`: 0 → 0RD, 1 → 1RC. The mirror image of machine 1 in its
+  closed set: the runs that do not halt are `D` running right over blanks,
+  whatever is on the left (1 by 3). Moving right, `D` passes 0s, and
+  `D` then `C` turn `1 0` into `1 1` and go on: what they leave is paired.
+  At `1 1` they turn: `C` erases the second 1 and `B` goes down the left
+  half-tape. The descent reads it, nearest cell first, as blocks
+  `1ᵃ 0 1 1`, each rewritten to `0ᵃ 1 0 1`, and ends at `1ᵃ 0 0`, which
+  becomes `0ᵃ 1 1` with `D` sent back right, or at `1ᵃ 0 1 0`, where the
+  machine halts. On the way back `D` and `C` fill the blocks in, and where
+  a block had `a = 0` they turn again, inside the stretch they are
+  rebuilding. What is missing is an invariant for the left half-tape that
+  this preserves and a measure that a turn lowers. The blocks are a stack
+  of counters and not a finite state: see "The trail" below. A lead
+  (hand, not checked): a turn at the front always comes back to the front
+  or halts, with `1 1` restored there, so the unread cells go down by two
+  a turn and the induction on them is sound once the turn is known to end.
+  Inside a turn a descent is recursive: at a block `1ᵃ 0 1 1` it calls the
+  descent of what lies deeper, which comes back with `D` or with `C` on
+  the kept 1; with `D` the block is filled in and the call returns, with
+  `C` the 1 is erased and the machine halts or descends again one cell
+  deeper. `reaches_of_blank_left` (`lean/Utmost/Local.lean`) gives the
+  blank left half-tape to start from.
+- **5**, `A`: 0 → 0LA, 1 → 0RB. `B`: 0 → 1RA, 1 → 0LC. `C`: 0 → 1LD,
+  1 halts. `D`: 0 → 1LB, 1 → 0LD. A lone 1 with blanks on its right
+  glides right for ever under `A` and `B`, one cell every three steps,
+  and `A` on a blank left half-tape runs left for ever. The closed set
+  is those two (2 by 6); the first does not look left.
+- **3** is machine 5 with `B`: 1 → 1LC and `C`: 0 → 0LD. The same glider;
+  the closed set found is much larger (205 by 18).
+- **6**, `A`: 0 halts, 1 → 0LB. `B`: 0 → 1LC, 1 → 1RD. `C`: 0 → 1LA,
+  1 → 1LC. `D`: 0 → 1RB, 1 → 0RB. Moving right `B` and `D` alternate, `B`
+  wanting a 1 and `D` flipping the cell after it. Nearly every start
+  halts (834 of 896 at span 6, run): moving left `C` passes ones, and
+  halts at `0 0`. The runs that do not halt are one glider, `B` on
+  `1 0 1 1` with blanks beyond, which moves one cell right every seven
+  steps and leaves a 1 behind.
+- **2**, `A`: 0 halts, 1 → 1LB. `B`: 0 → 0LC, 1 → 1LD. `C`: 0 → 0RD,
+  1 → 0LA. `D`: 0 → 1RC, 1 → 0LD. Over blanks `C` and `D` alternate to
+  the right for ever, writing `0 1`; `D` erases ones on its way left.
+  A glider to the left as well. Closed set 23 by 13.
+- **7**, `A`: 0 → 0LB, 1 → 1LC. `B`: 0 → 1LA, 1 → 0RD. `C`: 0 → 1LB,
+  1 halts. `D`: 0 → 1RB, 1 → 0RB. Over blanks `A` and `B` alternate to
+  the left for ever, writing `1 0`. Closed set 43 by 29.
+
+### What they have in common
+
+- **Two states alternate along one direction** (hand): `A`, `B` going left
+  in 1 and 7; `D`, `C` or `C`, `D` going right in 4 and 2; `B`, `D` going
+  right in 6; `A`, `B` carrying the glider in 3 and 5. So that scan
+  handles the tape two cells at a time, and where it turns depends on the
+  parity of a run. This is why the menu's labellings by run length modulo
+  2 looked right and still did not give a rank.
+- **One side is simple and the other is not** (run, `structure --typing`
+  at the default bounds): on one side the margin holds one word (the right
+  of 2, 3, 4, 5; the left of 6, 7, 8) or 20 words (the right of 1); on the
+  other the words the head leaves have no finite typing that `Typed`
+  finds. For machine 8 that was the limit of 64 words and nothing else.
+  For the other seven the number of behaviours of the words on the open
+  side grows with their length (run, for 1, 3, 4, 5 and 6: classes of all
+  words of up to 10 cells under visits. The right side of machine 1 levels
+  off at 57; the left side of machine 4 has 164, 268, 428 at 8, 9, 10
+  cells).
+- **The runs that do not halt are an escape or a glider**, and the set of
+  them looks at one side only or nearly (run, the closed sets above; exact
+  for 1 and 4, by one bit of the left half-tape for 5, by one cell for 6).
+- **The halting runs are where the difficulty is.** With the simple side
+  blank, the machine is a walk over the other side, and what it leaves
+  behind it has to be remembered. For machine 1 a finite memory is enough
+  (run: 50 types, next subsection). For the other six none was found with
+  300 types on either side (run), and for machine 4 the rules above say
+  why: the memory is the list of block lengths.
+
+### The trail: a family this led to
+
+Prototype only (`../docket4x2/trail.py`); nothing in this subsection is
+Lean.
+
+Pick a side for the *trail*. Follow the machine as a walk over the other
+side, one cell at a time: on the cell at the front it halts, or loops, or
+moves on, and then that cell joins the trail; or it steps back onto the
+trail, a *visit*, which ends or does not. A certificate is a typing of the
+trails the walk makes, as in `Typed`: finitely many types, the type of a
+trail with one more cell, and what a visit in each state does to a trail
+of each type. It differs from `Typed` in three ways.
+
+- The typing is asked only of the trails the walk makes and the visits it
+  pays, from every state. `Typed` types a margin under every sequence of
+  visits the cells given could send, and that is what fails on the open
+  side of these machines. Here the cells given are not a window that stays;
+  each joins the trail as the walk passes it.
+- There are two empty trails to start from: blanks beyond (`blank`), and
+  cells beyond of which nothing is known (`wall`). A visit that runs out
+  of a trail over the wall puts the head on the first unknown cell with
+  one fewer of them, which is an induction, the one of `Local.lean`
+  without the condition on the closed set.
+- No closed set and no rank. Given the table, the machine is a finite
+  automaton over the unread side, and over the blanks beyond it the pairs
+  (state, type) come round or the walk ends.
+
+Soundness is argued by hand (the first check of `Typed`, and visits end by
+induction on the trail) and tested (run): for every machine with a table
+among 400 of the sample below, from every state on every tape of 6 cells
+with the head on the cell next to the trail side, what the walk says
+against a run of 3,000 steps, 102,400 starts with the
+trail side blank and 511,440 with each of the 16 words of four cells
+beyond it that the walk does not reach: no mismatch. The same for the 83
+docket machines: 21,248 and 92,864 starts, no mismatch. The prototype
+takes a visit that has not ended after 6,000 steps for one that never
+ends; a checker would have to see the loop in the table.
+
+What it takes (run, at most 120 types and 3 s a side):
+
+| set | machines | with a table |
+|---|---|---|
+| the 13 left open | 13 | 3: both counters with a wall (6 and 11 types) and the bouncer (50); no zigzag |
+| the docket sample still in the core | 125 | 83 (44 of the 52 of `menu`, 17 of 21 of `search-120s`, 12 of 23 of `ladder`, 5 of 12 cyclers) |
+| 2,000 of the 91,814 of the core, at random | 2,000 | 1,921: 96.0%, 95.1% to 96.9% with the sampling error |
+
+So about 88,000 of the core's 91,814 orbits (87,300 to 89,000), if the
+prototype is right and the Lean test finds what it finds (guess, on that
+condition). Of the 1,921 tables 689 have at most 8 types and 1,328 at
+most 16. `trail/core2000.tsv` and `trail/docket125.tsv` have the lines.
+
+Machine 1 has a table over the blank trail (50 types) and none over the
+wall with 120 types, and its Lean proof is that case: the closed set that
+does not look right stands in for the wall.
+
+What a Lean version needs (guess at the size: that of `Typed.lean`):
+`Typed.lemma1` and `lemma2` from a second base word, the walk and its
+soundness, and a decider. The decider cannot be the abstract walk alone,
+since after the head runs out of the trail it needs the cells as they are
+then; it can be the simulation itself, run in step with the walk.
+
+### What did not work
+
+- Rank searches for machine 1 with labellings from its macro rules (run,
+  above).
+- A typing of trails by their behaviour to a fixed depth, depths 1 to 6:
+  inconsistent, or over 200 types, at every depth for all eight on both
+  sides (run). The
+  search that works adds a distinguishing experiment only when the check
+  finds two trails of one type that the walk treats differently.
+- A trail typing for the six open zigzags: none with 120 types over both
+  bases, none with 300 over blanks alone, either side (run).
+- Machine 4 by the method of machine 1: the mirrored lemma is easy and
+  the closed set is as simple, but the trail is not regular and no
+  measure was found in the time given.
+
+### Wider bounds for `Typed`
+
+By `examples/structure.rs`, not the Lean test, on the 91,814 of the core
+(run): with 128 words 755 more machines are in the case `Margin` or
+`Typed`, with 256 words, 64 cells and 16,384 steps 1,014 more. Of the 125
+docket machines in the core that is 2 and 3; of the 13 left open, machine
+8 alone. The Lean test was run on machine 8 only.
+
+### What is left
+
+Six zigzags: 2, 3, 4, 5, 6, 7. For 4, 5 and 6 the closed set is small and
+looks one way or nearly, so the mirror image of `reaches_of_blank_right`
+applies and what is missing is the induction on the other half-tape. For
+2, 3 and 7 nothing beyond the tables above was read.

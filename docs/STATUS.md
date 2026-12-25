@@ -327,6 +327,33 @@ Lean, one machine at a time (`decidability/certificates.md`):
      certificate, of which the recipe certifies 88% and leaves 200 to 700,
      by kind mostly zigzags and counters. The sample cannot exclude a kind
      rarer than about 90 machines.
+   - **The thirteen, 2026-12-25: four decided, nine open.** Two counters
+     and two zigzags are decided in Lean
+     (`lean/Decidability/M4N2/Docket/CounterA.lean`, `CounterB.lean`,
+     `Zigzag1.lean`, `Zigzag8.lean`; deciders at `propext` and
+     `Quot.sound`, each agreeing with plain runs on every tape of up to
+     seven or eight cells). The counters went by a rank with one whole
+     state exempt and an induction on the half-tape that state's pass reads
+     once; one zigzag was in `typed` all along with 77 margin words where
+     the route allows 64, and the other took a hand proof of 450 lines on
+     a new lemma (`lean/Utmost/Local.lean`: a closed set that does not look
+     at one side lets that side be taken blank). Open: six zigzags, whose
+     trail is a stack of block lengths and not a finite state; the third
+     counter, reduced in Lean to one hypothesis (`CounterC.FrontierHalts`:
+     it halts from `C` on a blank with blanks to the right), with a
+     potential that falls at every visit in 5 million of them and is not
+     well-founded; the bouncer; the glider.
+   - **A family found on the way, not in Lean: the trail.** Follow the
+     machine as a walk over one side and type the tape it leaves behind,
+     as `typed` does, but only for the trails the walk makes, with no
+     closed set and no rank (`decidability/docket4x2/trail.py`, soundness
+     argued by hand, 0 mismatches against runs on 600,000 starts). The
+     prototype finds a table for 1,921 of 2,000 machines drawn from the
+     core, for 258 of 320 drawn from the 5,950 without a certificate, for
+     83 of the 125 docket machines in the core, and for three of the
+     thirteen (both counters and the bouncer; no zigzag). Wider bounds for
+     `typed` (128 or 256 margin words) take about 750 to 1,000 more core
+     machines by the Rust tool.
    - **The hardest machines known are all decided.** Of the 34 machines
      the surveys found hardest, 26 have a plain closed set and rank
      (`lean/Decidability/M4N2/Special.lean`, `SpecialLabelled.lean`), three
