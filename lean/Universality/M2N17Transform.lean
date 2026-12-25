@@ -37,6 +37,81 @@ theorem drop_append_length_succ (xs : List Nat) (a b : Nat) :
   | nil => rfl
   | cons x xs ih => exact ih
 
+/-! ## Legal paths -/
+
+/-- `n` steps from `s` to `s'`, each of them legal. -/
+def LSteps (P : Prog) (n : Nat) (s s' : PState) : Prop :=
+  iter P.step n s = s' ∧ ∀ j, j < n → P.legalAt (iter P.step j s) = true
+
+theorem LSteps.refl (P : Prog) (s : PState) : LSteps P 0 s s := ⟨rfl, fun _ h => absurd h (by omega)⟩
+
+theorem LSteps.trans {P : Prog} {a b : Nat} {s s' s'' : PState}
+    (h₁ : LSteps P a s s') (h₂ : LSteps P b s' s'') : LSteps P (a + b) s s'' := by
+  refine ⟨by rw [iter_add, h₁.1, h₂.1], fun j hj => ?_⟩
+  by_cases hja : j < a
+  · exact h₁.2 j hja
+  · have e : j = a + (j - a) := by omega
+    rw [e, iter_add, h₁.1]
+    exact h₂.2 (j - a) (by omega)
+
+theorem LSteps.one {P : Prog} {s : PState} (h : P.legalAt s = true) : LSteps P 1 s (P.step s) :=
+  ⟨rfl, fun j hj => by
+    have : j = 0 := by omega
+    subst this; exact h⟩
+
+/-- Reading a cell: the step and its legality. -/
+theorem lsteps_read {P : Prog} {u v : Nat} {rest : List Nat} {σ : List Bool} {f i : Nat}
+    (h : locate P u = some (f, i)) (h1 : (σ.take f).all (· == false) = true)
+    (h2 : ∀ x ∈ (cellOut P f i).tail, 1 ≤ x) :
+    LSteps P 1 ⟨u :: v :: rest, σ⟩ ⟨rest ++ cellOut P f i, toggle σ f⟩ := by
+  have hs : P.step ⟨u :: v :: rest, σ⟩ = ⟨rest ++ cellOut P f i, toggle σ f⟩ := by
+    simp [Prog.step, h]
+  rw [← hs]
+  refine LSteps.one ?_
+  have h2' : ((P.getD f []).drop (i + 1)).all (1 ≤ ·) = true := by
+    rw [List.all_eq_true]
+    intro x hx
+    exact decide_eq_true (h2 x hx)
+  simp only [Prog.legalAt, h, h1, h2', Bool.and_self]
+
+/-! ## Stale lists -/
+
+theorem toggle_toggle (σ : List Bool) (j : Nat) : toggle (toggle σ j) j = σ := by
+  induction σ generalizing j with
+  | nil => rfl
+  | cons b bs ih =>
+    cases j with
+    | zero => simp [toggle]
+    | succ j => simp [toggle, ih]
+
+theorem take_toggle (σ : List Bool) (j : Nat) : (toggle σ j).take j = σ.take j := by
+  induction σ generalizing j with
+  | nil => rfl
+  | cons b bs ih =>
+    cases j with
+    | zero => rfl
+    | succ j => simp [toggle, ih]
+
+/-- Every family below the top fresh, the top one `c`. -/
+def st (n : Nat) (c : Bool) : List Bool := replicate n false ++ [c]
+
+theorem toggle_st (n : Nat) (c : Bool) : toggle (st n c) n = st n (!c) := by
+  induction n with
+  | zero => rfl
+  | succ n ih => simp only [st, List.replicate_succ, List.cons_append, toggle]; exact congrArg _ ih
+
+theorem take_st {n j : Nat} (c : Bool) (h : j ≤ n) :
+    ((st n c).take j).all (· == false) = true := by
+  rw [List.all_eq_true]
+  intro x hx
+  have hx' := List.mem_of_mem_take hx
+  have : (st n c).take j = (replicate n false).take j := by
+    rw [st, List.take_append_of_le_length (by simpa using h)]
+  rw [this] at hx
+  have := List.mem_of_mem_take hx
+  simp at this
+  simp [this.2]
+
 section Compile
 
 variable {k : Nat} (S : TwoTag (Fin k))
