@@ -149,7 +149,22 @@ Lean, one machine at a time (`decidability/certificates.md`):
    enter the closed set (`lean/Utmost/Exempt.lean`), and the three machines
    are decided in Lean (`lean/Decidability/M4N2Free.lean`, 2026-12-25): the
    first `(4, 2)` machines decided here that the automatic certificate
-   cannot reach. The class is too
+   cannot reach. The case tree of the class is
+   `decidability/targets/4x2-structure.md` (2026-12-25). In Lean:
+   `decidedBy_of_irreducible` (`lean/Utmost/Reduce.lean`, any `m` and `n`)
+   reduces a class to the class with one state fewer and its own machines
+   with a strongly connected state graph and a halting transition, and
+   `M4N2.decidedBy_of_cores` (`lean/Decidability/Reducible.lean`) reduces
+   `(4, 2)` to deciders for the strongly connected three-state and
+   four-state binary machines, using the `(2, 2)` proof. By count, 82.1% of
+   the 55,958,553 orbits are not strongly connected. Five families argued by
+   hand take 7.4 million of the 10 million that are, and what is left is a
+   core of 2,518,395 strongly connected machines with no argument, which
+   holds all 153 machines the span-10 survey left open. A fourth machine
+   with a free loop was found among those 153; its certificate is in the
+   kernel and its exempt lemma is not yet (`M4N2FreeMore.lean`). Whether any
+   machine has two residue classes that both restart without input is still
+   open. The class is too
    large for a table alone (56 million certificates), so the route is
    structural families first — see `decidability/targets/4x2.md`.
 
