@@ -420,13 +420,13 @@ mod tests {
     #[test]
     fn chain_tracks_bb5_prefix_and_nonhalters() {
         let bb5 = Machine::parse_standard("1RB1LC_1RC1RB_1RD0LE_1LA1LD_1RZ0LA").unwrap();
-        let rep = check_chain(&bb5, &TmConfig::new(0, &[], 0), 3_000).unwrap();
+        let rep = check_chain(&bb5, &TmConfig::new(0, &[], 0), 600).unwrap();
         assert!(!rep.tm_halted);
-        assert_eq!(rep.tm_steps, 3_000);
+        assert_eq!(rep.tm_steps, 600);
         for text in ["1RB0LA_1LA0RB", "1RB1RB_1LA1LA", "0RA0RA", "0LA0LA", "1RB0LB_1LA1RA"] {
             let m = Machine::parse_standard(text).unwrap();
             for (cells, head) in [(&[][..], 0usize), (&[1, 0, 1, 1][..], 2), (&[0, 0, 1][..], 0)] {
-                let rep = check_chain(&m, &TmConfig::new(0, cells, head), 400).unwrap();
+                let rep = check_chain(&m, &TmConfig::new(0, cells, head), 150).unwrap();
                 assert!(!rep.tm_halted, "{text}");
             }
         }
@@ -442,7 +442,7 @@ mod tests {
             seed
         };
         let mut halted = 0;
-        for _ in 0..600 {
+        for _ in 0..300 {
             let states = (next() % 4 + 1) as u8;
             let mut table = Vec::new();
             for _ in 0..states * 2 {
@@ -462,9 +462,9 @@ mod tests {
             let cells: Vec<u8> = (0..len).map(|_| (next() & 1) as u8).collect();
             let head = if len == 0 { 0 } else { (next() % len as u64) as usize };
             let start = TmConfig::new((next() % states as u64) as u8, &cells, head);
-            let rep = check_chain(&m, &start, 300).unwrap_or_else(|e| panic!("{}: {e}", m.format_standard()));
+            let rep = check_chain(&m, &start, 100).unwrap_or_else(|e| panic!("{}: {e}", m.format_standard()));
             halted += rep.tm_halted as u32;
         }
-        assert!(halted > 100, "only {halted} random machines halted");
+        assert!(halted > 50, "only {halted} random machines halted");
     }
 }

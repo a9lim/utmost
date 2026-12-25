@@ -5,6 +5,8 @@ use std::collections::VecDeque;
 use super::bitag::{BiTag, Outcome, Prod, Sym};
 use super::clockwise::{bitag_word, check_chain, Clockwise, TmConfig};
 use super::neary_woods::{track, Nw, Tracked};
+use super::rogozhin::Rz;
+use super::tag::TwoTag;
 use crate::tm::{Action, Dir, Machine};
 
 /// Deterministic generator (xorshift64*), so batteries are reproducible.
@@ -106,6 +108,71 @@ pub fn bitag_battery(nw: Nw, seed: u64, cases: u64, max_macro: u64, fuel: u64) -
     Ok(sum)
 }
 
+/// A random 2-tag system in the form the 2-tag machines take (one halting
+/// symbol, numbered last; no empty production) and a start word. With `t2`
+/// set it is in Rogozhin's class `T2`, which `U(4,6)` needs: productions
+/// `a_n a_n beta`, and `a_n -> a_n a_n`.
+pub fn random_tag(rng: &mut Rng, max_symbols: u32, halt_one_in: u64, t2: bool) -> (TwoTag, Vec<u32>) {
+    let n = if t2 { 2 + rng.below(max_symbols as u64 - 1) as u32 } else { 1 + rng.below(max_symbols as u64) as u32 };
+    let pick = |rng: &mut Rng| if rng.below(halt_one_in) == 0 { n } else { rng.below(n as u64) as u32 };
+    let mut prods = Vec::new();
+    for i in 0..n {
+        let mut w = if t2 { vec![n - 1, n - 1] } else { Vec::new() };
+        if !(t2 && i == n - 1) {
+            for _ in 0..1 + rng.below(if t2 { 2 } else { 3 }) {
+                w.push(pick(rng));
+            }
+        }
+        prods.push(Some(w));
+    }
+    prods.push(None);
+    let len = 2 + rng.below(5) as usize;
+    let word = (0..len).map(|_| rng.below(n as u64) as u32).collect();
+    (TwoTag::new(prods).expect("in range by construction"), word)
+}
+
+/// Drive `rz` on `cases` random 2-tag systems, each for at most `max_macro`
+/// productions. A system whose word drops below two symbols within that many
+/// productions is drawn again: the machines are specified on runs that halt
+/// only at the halting symbol, which is the Lean side's `TwoTag.Normal`.
+/// Two-symbol words are kept.
+pub fn tag_battery(rz: Rz, seed: u64, cases: u64, max_macro: u64, fuel: u64) -> Result<Summary, String> {
+    let mut rng = Rng(seed);
+    let mut sum = Summary::default();
+    let mut case = 0;
+    while case < cases {
+        let (t, word) = random_tag(&mut rng, 5, 5, rz == Rz::U4x6);
+        let mut w: VecDeque<u32> = word.iter().copied().collect();
+        let mut expect = None;
+        let mut short = w.len() < 2;
+        for k in 0..max_macro {
+            if !t.step(&mut w) {
+                expect = Some(k);
+                break;
+            }
+            short |= w.len() < 2;
+        }
+        if expect.is_none() && t.is_halted(&w) {
+            expect = Some(max_macro);
+        }
+        if short {
+            continue;
+        }
+        let r = super::rogozhin::track(rz, &t, &word, max_macro, fuel)
+            .map_err(|e| format!("case {case}: {e}; productions {:?}, word {word:?}", t.prods))?;
+        match expect {
+            Some(steps) if !(r.halted && r.macro_steps == steps) => {
+                return Err(format!("case {case}: tag system halts after {steps}, machine reported {r:?}"));
+            }
+            None if r.halted => return Err(format!("case {case}: machine halted on a running tag system")),
+            _ => {}
+        }
+        sum.add(&r);
+        case += 1;
+    }
+    Ok(sum)
+}
+
 /// A random binary machine with at most `max_states` states.
 pub fn random_tm(rng: &mut Rng, max_states: u8) -> Machine {
     let states = 1 + rng.below(max_states as u64) as u8;
@@ -201,6 +268,27 @@ mod tests {
             let sum = bitag_battery(nw, 0xC0FFEE, 60, 40, 200_000_000).unwrap_or_else(|e| panic!("{}: {e}", nw.name()));
             assert!(sum.halting >= 10 && sum.halting <= 50, "{}: {} halting", nw.name(), sum.halting);
         }
+    }
+
+    #[test]
+    fn random_tag_systems_on_all_three() {
+        for rz in super::super::rogozhin::ALL {
+            let sum = tag_battery(rz, 0xBEEF, 60, 40, 200_000_000).unwrap_or_else(|e| panic!("{}: {e}", rz.name()));
+            assert!(sum.halting >= 10 && sum.halting <= 50, "{}: {} halting", rz.name(), sum.halting);
+        }
+    }
+
+    /// Outside `TwoTag.Normal`: `a1 a1` with `a1 -> a2` leaves the halting
+    /// symbol alone on the word. `U(2,18)` still halts; `U(3,9)` never finishes
+    /// the production. Of 400 random systems (seed 0xBEEF, 30 productions),
+    /// the 22 that reach a one-symbol word were the only ones `U(3,9)` failed.
+    #[test]
+    fn one_symbol_word_is_outside_the_class() {
+        use super::super::rogozhin::track as rtrack;
+        let t = TwoTag::new(vec![Some(vec![1]), None]).unwrap();
+        let r = rtrack(Rz::U2x18, &t, &[0, 0], 10, 10_000_000).unwrap();
+        assert!(r.halted && r.macro_steps == 1);
+        assert!(rtrack(Rz::U3x9, &t, &[0, 0], 10, 10_000_000).unwrap_err().contains("out of fuel"));
     }
 
     #[test]

@@ -25,6 +25,7 @@ fn main() {
         "enum" => cmd_enum(&args[1..]),
         "survey" => cmd_survey(&args[1..]),
         "closed" => cmd_closed(&args[1..]),
+        "utm" => utmost::universal::cli::run(&args[1..]),
         "table" => {
             print_table();
             Ok(())
