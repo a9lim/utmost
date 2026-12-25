@@ -919,6 +919,28 @@ theorem oneB_of_leftB {M : TM m 2} (h : leftB M = true) : oneB M = true := by
     Bool.false_and]
   rfl
 
+/-- The test restricted to the shape `Utmost/TurnLoop.lean` adds: the one
+    instruction moving left is a loop `δ(q, 0) = (1, L, q)`, and `δ(q, 1)`
+    halts or writes `1`. -/
+def turnB (M : TM m 2) : Bool :=
+  (List.finRange m).any fun q =>
+    Decidable.decide (M.trans q 0 = .step 1 .L q) && onlyB M q 0 &&
+      Decidable.decide (TurnLoop.wr M q = 1)
+
+/-- Such a machine passes the test. -/
+theorem oneB_of_turnB {M : TM m 2} (h : turnB M = true) : oneB M = true := by
+  obtain ⟨q, hq, h1⟩ := List.any_eq_true.1 h
+  rw [Bool.and_eq_true, Bool.and_eq_true] at h1
+  obtain ⟨⟨h2, h3⟩, h4⟩ := h1
+  refine List.any_eq_true.2 ⟨q, hq, List.any_eq_true.2 ⟨0, List.mem_finRange 0, ?_⟩⟩
+  rw [Bool.and_eq_true]
+  refine ⟨h3, ?_⟩
+  unfold kindB
+  rw [of_decide_eq_true h2]
+  show (!(Decidable.decide (q = q) && Decidable.decide ((0 : Fin 2) = 0) &&
+    Decidable.decide ((1 : Fin 2) = 1)) || Decidable.decide (TurnLoop.wr M q = 1)) = true
+  rw [h4, Bool.or_true]
+
 /-- The two-symbol machines with a single instruction moving left, or a
     single one moving right, unless it is a loop that reads `0` and writes
     `1` while the same state on a `1` writes `0`. -/
