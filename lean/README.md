@@ -204,6 +204,40 @@ UTM encoders (`StandardUTMWitness` / `UniformUTMWitness`) must be computable
   such times in a halting run, and a visit lasts at most `m (m + 3) + 1`
   steps, which bounds the run (`Fenced.time_lt`); the decider runs the
   machine that long.
+- `Utmost/Margin.lean` — `Margin.family : Family m n`: the machines for
+  which the cells beyond the cells a tape is given on hold, whenever the head
+  is not among them, one of finitely many words (case B7 of
+  `decidability/targets/4x2-structure.md`, section 10; `Fenced` is the case of
+  the empty word alone). A visit beyond is followed on a zipper (`vrun`), and
+  `Rep P c q t` ties a configuration to the zipper it holds from the cell `P`
+  outward. `Closed M K D ws` (boolean `checkB`): the visit of each word of
+  `ws` in each entering state halts within `K` steps, comes back within `K`
+  steps with a word of `ws`, or has a certificate `loopB` that it never ends:
+  a stretch after which the zipper is the same from a cell at least as far
+  out (`never_of_loop`). At every time the head is on the given cells the
+  margins hold words of the lists (`Good`, `progress`), which bounds a
+  halting run by `(K + 1) · (m · h' · n ^ h' + 1)` steps, `h' = h + 2 D`
+  (`time_lt_of_good`); the decider runs the machine that long. The test
+  `test W D K` searches for the lists and certificates as
+  `examples/structure.rs` does (`find`, not proved) and checks them; only the
+  check is proved to mean anything.
+- `Utmost/Typed.lean` — `Typed.family : Family m n`: the machines each of
+  whose margins holds one of finitely many words, as in `Margin`, or words of
+  finitely many types that fix how they answer the head (section 11 of
+  `decidability/targets/4x2-structure.md`). A typing is a `Table`: the type
+  of a word from its first cell and the type of the rest, the states that
+  may enter each type, and the answers. `Consistent` (boolean `consB`) is
+  check 1 and `lemma1` what it gives: a visit to a typed word that ends, ends
+  as the table says. `Grounded` (boolean `groundB`) is check 2 and `lemma2`
+  what both give: such a visit ends unless the table says `never`. A `Side`
+  is a margin known through finitely many states with right answers;
+  `typedSide` and `marginSide` make one from a typing and from a table of
+  `Margin`. `decided_of_sides`: with a side on the left and on the right the
+  machine is decided by following a finite system (`arun`) for as many steps
+  as it has states. `testC` checks a table or typing given for each side
+  (`Cert`), and `decided_of_certs` is the theorem; `familyWith find` is a
+  family for any way `find` of getting them. `find` ports the search of
+  `examples/structure.rs` and is not proved.
 - `Utmost/Pushdown.lean` — `Pushdown.family : Family m n`: the machines every
   left move of which writes a blank, and their mirror images (case B4 of
   `decidability/targets/4x2-structure.md`). The tape left of the head is a
@@ -265,6 +299,12 @@ UTM encoders (`StandardUTMWitness` / `UniformUTMWitness`) must be computable
   `Utmost.Sustained` (depth 3), `Utmost.Fenced`, `Utmost.Pushdown` and
   `Utmost.OneInk` run in the kernel on one `(4, 2)` machine each, and the
   one-ink decider on the blank tape. No cell rests on it.
+- `Decidability/MarginSamples.lean` — The test of `Utmost.Margin` run in the
+  kernel on three `(4, 2)` machines, with tables of 4, 19 and 63 words. No
+  cell rests on it.
+- `Decidability/TypedSamples.lean` — The test of `Utmost.Typed` run in the
+  kernel on three `(4, 2)` machines, with typings of 2, 7 and 10 types, and
+  for the first the check alone on a typing written out. No cell rests on it.
 - `Decidability/M2N3Slow.lean` — The six `(2, 3)` machines whose halting time
   is exponential in the input, each with `slowN_decided : MachineDecidedBy …`
   from a closed set and a rank. Not the cell: that needs every machine.
@@ -363,8 +403,10 @@ rm -rf lean/Generated/M2N3
 cargo run --release -- rank 2 3 --families frontier,never-left --threads 24 \
     --certs decidability/data/2x3-certs-raised.txt \
     --certs decidability/data/2x3-certs-docket.txt \
-    --certs decidability/data/2x3-certs-noset.txt \
     --proved decidability/data/2x3-proved.tsv \
+    --proved decidability/data/2x3-proved-docket.tsv \
+    --proved decidability/data/2x3-proved-quadratic.tsv \
+    --proved decidability/data/2x3-proved-zigzag.tsv \
     --certs-out target/2x3-certs.txt --out target/2x3-missing.tsv \
     --lean Generated.M2N3.Table --lean-root lean \
     --chunk-certs 64 --chunk-rows 371293 --chunk-weight 150000 \
@@ -379,9 +421,25 @@ family decides and that has neither a certificate in a `--certs` file nor a
 theorem in a `--proved` file, and writes `lean/Generated/M2N3/Table.lean` and
 the modules under `lean/Generated/M2N3/Table/` (`.gitignore` leaves
 `lean/Generated/` out). `rm -rf lean/Generated/M2N3` comes first because the
-emitter refuses to write next to part modules of an earlier layout. Six
+emitter refuses to write next to part modules of an earlier layout. Two
 machines still have neither a certificate nor a theorem, so for now the
 command needs `--allow-missing` to write a table at all (see below).
+
+A machine decided after the table's chunks were laid out goes in as a
+theorem, through a `--proved` file, even when what decides it is an ordinary
+certificate: a certificate added through `--certs` can move the boundaries
+of every later chunk, and each moved chunk is a module the kernel has to
+check again, while a theorem changes only the chunk that holds the machine.
+The five certificates found late (`decidability/data/2x3-certs-counters.txt`
+and `2x3-certs-noset.txt`) are therefore filed as the modules
+`Decidability/M2N3/Docket/*.lean`, each written from its certificate line by
+`cargo run --release --example docket -- SPEC --line FILE --lean NAME`, 
+`Decidability/M2N3/Quadratic1.lean` is a three-part certificate with a proof
+of its own, `Decidability/M2N3/ZigzagOne.lean` a three-part certificate
+whose exempt set is settled by a count that never rises
+(`Utmost/Descent.lean`), and `Decidability/M2N3/Confined.lean` decides two
+machines by the margin family (`Utmost/Margin.lean`), whose test the kernel
+evaluates on each.
 
 The certificates are not in the repository, apart from the few found by hand
 or at a raised effort in the three `--certs` files. The other 91,095 are what

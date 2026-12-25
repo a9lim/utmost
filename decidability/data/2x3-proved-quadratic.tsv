@@ -1,0 +1,4 @@
+# (2, 3) machines of the quadratic walk-and-sweep family that pass by a Lean
+# theorem of their own; read by `utmost rank 2 3 --proved`. The format is that
+# of `2x3-proved.tsv`: machine, decider, theorem and module, separated by tabs.
+1LB1LA---_2LA0RB1RB	Decidability.M2N3.Quadratic1.decider	Decidability.M2N3.Quadratic1.decided	Decidability.M2N3.Quadratic1

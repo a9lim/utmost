@@ -195,9 +195,23 @@ Lean, one machine at a time (`decidability/certificates.md`):
    escape over blanks on one side and a single cycler, and the closed set
    pins one half-tape exactly. The three binary walk-and-sweep counters have certificates too, with
    levels built from the round count and the rest found by a linear program
-   (`decidability/docket2x3/counters.py`). **6 machines remain**, with what
-   is known of each in `decidability/targets/2x3-docket.md`: three
-   quadratic-time machines and three linear-time zigzags. Until they are settled the emitter stops,
+   (`decidability/docket2x3/counters.py`). The quadratic-time machine `1LB1LA---_2LA0RB1RB` is decided by a
+   three-part certificate (`lean/Decidability/M2N3/Quadratic1.lean`): the
+   round starts are an exempt set, settled by an induction on a potential
+   that falls every round, and the rank covers the rest. The three zigzags are decided too: `---2LB1RB_1LB2RB0RA` by a
+   three-part certificate whose exempt set, the visits to the frontier, is
+   settled by a count that never rises and falls at each visit
+   (`lean/Utmost/Descent.lean`, `Decidability/M2N3/ZigzagOne.lean`), and
+   `1LB0LB---_2LA1RB0RB` and `1LB---0LB_2LA2RB0RB` by the margin family
+   written for `(4, 2)` the same night, whose test the kernel evaluates on
+   each (`Decidability/M2N3/Confined.lean`; their theorems use
+   `Classical.choice`, their deciders do not). **2 machines remain**:
+   `1LA2LB0RA_1RA1LA---` and `1LA2LB0RA_1RA2LA---`, which shift the tape a
+   cell each round; their round map is known
+   (`decidability/targets/2x3-docket.md`). The nine machines decided since
+   the table's chunks were laid out are filed as theorems
+   (`decidability/data/2x3-proved-*.tsv`), so that only the nine chunks
+   holding them differ from what the kernel has already checked. Until they are settled the emitter stops,
    so nothing is claimed for the cell. Kernel memory grows with the size of
    a certificate (about 3 GB and 10 to 14 GB per million units of the
    emitter's weight), so 8 certificates of weight 1.5 to 16 million need
@@ -246,10 +260,18 @@ Lean, one machine at a time (`decidability/certificates.md`):
    table lists that theorem's axioms, `Classical.choice` among them through
    four families' soundness proofs. Either those proofs lose the axiom or
    the audit is read as allowing a classical proof that only bounds a
-   search; it does not matter until the core is decided. Two further hand families, each a
-   table built by `examples/structure.rs` with a hand proof that a table
+   search; it does not matter until the core is decided. Two further families, each a
+   table built by `examples/structure.rs` with a proof that a table
    passing its checks decides the machine, bring that core to **236,046**
-   (2026-12-25): `Margin` (the cells beyond the input only ever hold one of
+   (2026-12-25). Both began as hand arguments and are Lean theorems since
+   the same day, for any number of states and symbols
+   (`lean/Utmost/Margin.lean`, `Margin.machineDecidedBy`;
+   `lean/Utmost/Typed.lean`, `Typed.decided_of_certs`; tests and deciders at
+   most `propext`). Neither hand argument needed a repair; the Lean tests
+   agree with the tool's on every orbit of `(3, 2)` and on 130,000 random
+   tables of four classes; the kernel takes about 36 ms a machine for a
+   margin table and 33 ms for a typing written out. They are not yet among
+   the routes of `decidedBy_of_core`. The two are `Margin` (the cells beyond the input only ever hold one of
    finitely many words, so a halting run stays within a fixed distance of
    the input; 1,999,873) and `Typed` (margin words fall into finitely many
    types that fix how the margin answers the head; 282,476, among them 21 of

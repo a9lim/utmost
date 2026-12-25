@@ -501,9 +501,38 @@ simplicial cone, and use the coefficients as coordinates; (5) solve the
 class matrices by linear program. Steps 2 and 4 are searches of seconds to
 minutes; nothing else is searched.
 
-### `1LB1LA---_2LA0RB1RB` in detail (open)
+### `1LB1LA---_2LA0RB1RB` in detail (proved in Lean)
 
 A: 0 → 1LB, 1 → 1LA, 2 halts. B: 0 → 2LA, 1 → 0RB, 2 → 1RB.
+
+**Decided** (2026-12-25), by a three-part certificate
+(`../certificates.md`): `lean/Decidability/M2N3/Quadratic1.lean`, theorem
+`decided : MachineDecidedBy machine decider`, on `propext` and `Quot.sound`
+for the theorem and for the decider; the module builds in under two seconds.
+Its line for the table is in `../data/2x3-proved-quadratic.tsv`. The parts:
+
+- *The exempt set* is `B:.*[0]`: state B on a blank with blanks to its right
+  and any word to its left, which is the start of a round.
+- *The closed set and the rank* are what
+  `utmost rank 1LB1LA---_2LA0RB1RB --exempt 'B:.*[0]' --splits 1` finds at
+  once: sides `4x2`, 48 classes of which 16 are closed and 4 exempt, 68
+  transitions, four levels of dimension 1, 2, 1, 2. The closed set holds
+  every configuration with no 2 at or left of the head (a 2 is never written
+  left of the head, and A halts on nothing else), so a walk that reaches the
+  end of the left half-tape is in it. The rank only has to follow a run to
+  the next start of a round: the rest of a walk, the sweep back, and the
+  rounds that end on a 0 with unswept cells beyond it, each of which uses
+  that 0 up. Starts in mid-round are the rank's and need no round map.
+- *What is proved about the exempt set* (`exempt_settles`): from `B:L[0]` the
+  machine halts or enters the closed set, by induction on the potential of
+  `L` below. `walk_settles` follows one walk on the machine by induction on
+  the word, with the table of the round as a function `cell`; `edge_ok` and
+  `turn_ok` are the conditions of the programme on the 58 states, by
+  `decide`; `drop` sums them along the word and `pot_round` says that a round
+  whose walk turns lowers the potential by at least 1.
+
+The decider runs: on all 729 round starts with a left word of six cells it
+answers as the round map does (562 halt).
 
 **A round.** B sweeps right taking one from every cell until a 0, writes 2
 there and turns. The walk left starts in A: A on 1 goes on; A on 0 switches
@@ -534,8 +563,9 @@ after one period, and the settled tail of the tape is `(001)^m`. Per block
 `e_out = −2·e_in + 7·(1 if a B was swallowed)`. Turns are swallowed Bs, and
 those come from `BB`, which a cell makes out of `AA B`.
 
-**Rounds are linear** (run): at most `2(n − 3)` over words in `{0,1}^n`
-(`1^k 000`: two rounds a 1, one turn far and one near), `2(n − 1)` with 2s.
+**Rounds are linear** (run, to length 9): at most `2(n − 3)` over words in
+`{0,1}^n` from `n = 5` (`1^k 000`: two rounds a 1, one turn far and one
+near; 1, 1, 2 at `n` = 2, 3, 4), and exactly `2(n − 1)` with 2s.
 Turns near the frontier come in runs of no fixed length (5 at length 10, 7
 at 11).
 
@@ -550,6 +580,20 @@ sampling. `k = 2`: no solution. `k = 3`: weights 0 to 4 over 58 states,
 least drop 1 on all 35,222 rounds of words up to length 10 (run as a second
 check). So a word of `n` cells has at most `4n` rounds: the machine is
 decidable, by a proof on paper.
+
+*The form the Lean proof uses* (`../docket2x3/quadpot.py`) differs in three
+ways, each to keep the statement local. The sum runs over every cell of the
+left half-tape as written out, not from the leftmost nonzero one: the weights
+above give a cell of value 0 that no walk reaches the weight 2, so that sum
+changes with the blanks written out, which does no harm (a round changes no
+such cell) but the path of the automaton may now end at any state in which
+walk 1 has turned, and the programme has to be solved again for that. A walk
+that halts counts as one that turned and left the 2 alone, for walk 1 as
+well, so no hypothesis about halting is carried. And `h` is in the naturals.
+The integer programme has a solution over the same 58 states, weights 0 to 4
+and `h` 0 to 5, least drop 1 on all 11,682 rounds of words up to length 9
+(run). It has none over all 81 states of the automaton (run), so the Lean
+proof carries the set of 58 as an invariant.
 
 **Why that is not a level.** Take a stretch `u` of the left half-tape and a
 run during which the head stays right of it. A level's value is
@@ -589,13 +633,11 @@ lowers the sum by 1" is again an exact linear program
 (`../docket2x3/leftpot.py`). It has no solution for windows of 1 to 5
 cells. So a rank, if there is one, has a first level that is weak on some
 rounds and strict on others, over left labels that are not windows, or is
-not additive; none was found. Otherwise
-the machine needs a theorem of its own: the potential above, its 58-state
-check by `decide`, the round map for a start in mid-round (right of the head
-a cell holds one more than after the sweep, and a 0 there is where a later
-walk starts: the lookahead reads `1` as 0, `2` as 1, and at a `0` shifts in
-a new walk), and `Crossing.machineDecidedBy_on` with a bound linear in the
-span. That proof was not written.
+not additive; none was found. The theorem above takes the other way, and
+needs less than was expected here: with the round starts exempted, a start
+in mid-round is followed by the rank, so the proof by hand is about round
+starts only, and it needs no bound on the rounds, only that the potential
+falls.
 
 ### Two more of the same family (2, round map found, open)
 
@@ -939,3 +981,272 @@ building the level instead of searching for it:
 The other route is the three-part certificate of `../certificates.md`: exempt
 the sink class and prove the round map and the count in Lean. The round maps
 above are the statements such a proof would need.
+
+## The three zigzags, machine by machine
+
+Notes from a second pass over the three machines of "Zigzags of linear
+time", written as the work went. Scripts are in `../docket2x3/zigzag/`.
+
+### `---2LB1RB_1LB2RB0RA`
+
+**As a rewriting system (hand; `zigzag/m1turns.py` runs it).** Every start
+is in state B after at most one step, and B returns to B after one or three
+steps. Write `u > z v` for B on the cell `z` with `u` to its left and `v` to
+its right, and `u < v` for B on the last cell of `u` with a 1 to its right
+and then `v` (so `u y < v` is the same configuration as `u > y 1 v`). Then
+
+```
+0 <  ->  < 1        > 1    ->  2 >
+2 <  ->  < 2        > 0    ->  <
+1 <  ->  2 2 >      > 2 1  ->  < 2
+                    > 2 2  ->  0 1 >
+                    > 2 0  ->  halt
+```
+
+Going left the pointer turns 0s into 1s and carries 2s along unchanged,
+until it meets a 1, which it turns (with the 1 it carries) into `2 2` and
+turns round. Going right it turns 1s into 2s and pairs of 2s into `0 1`,
+and turns back on a 0 (which it removes) or on a single 2 before a 1 (it
+removes the 1); a single 2 before a 0 is the halt. It runs left for ever
+exactly when no 1 is left to its left, which is the closed set.
+
+**Frames (hand; `zigzag/m1frames.py`).** A 1 on the left is where the next
+leftward run ends, and nothing left of it is read or written before that.
+So the left half-tape is a stack of *frames* `1 a` with `a` over {0, 2}, and
+the run inside the top frame, with `a` left of the pointer and `w` right of
+it, is a recursion: writing `E(a, w)` for the right word when the pointer
+comes back to the frame's 1, and `a'` for `a` with each 0 made 1,
+
+```
+E(a, e)     = a'           (uses up one blank of the right half-tape)
+E(a, 0 w)   = a' w         E(a, 2 1 w) = a' 2 w        E(a, 2 0 w) = halt
+E(a, 1 w)   = E(a 2, w)    E(a, 2 2 w) = E(a 0 2 2, E(e, w))
+```
+
+The last rule is the machine's whole difficulty: a pair of 2s opens a frame
+of its own, the rest of the word is run inside it, and what comes back is
+run again by the frame outside. The word that comes back can be longer than
+the word that went in (`E(e, 2222) = 1222122`), because every time a right
+word is used up the machine takes one more blank from the right.
+
+**Why no short potential exists (hand).** A pair `2 2` right of the pointer
+becomes a frame `0 1` when the pointer passes it going right, and a frame
+becomes a pair again, one cell further right, when the pointer comes back
+to it; passed going left a pair stays a pair. Read a frame as the bit 1 and
+a pair as the bit 0: a leftward run clears the lowest set bit and the
+rightward run that follows sets every bit below it. That is a binary
+counter counting down, and it is fed by the blanks of the right half-tape,
+one a turn, so nothing is used up. From `1^n <` the turns at a 1 number 1, 3
+and 6 for `n` = 1, 2, 3, as the counter says (less one), and for every `n ≥
+4` the machine halts after 80 steps. What stops the counter is the litter
+it leaves: each pair that moves leaves a 0, which comes back as a 1 and then
+as a single 2, and a single 2 at the right end of the word is the halt.
+So the machine is fast because it halts, not because anything runs out, and
+a rank has to know that those configurations halt. Two things follow, both
+checked by hand as systems of inequalities:
+
+- no weight per cell, different on the two sides of the head, falls at
+  every step (the rules `2 <`, `2 <`, `0 <`, `> 2 2`, `1 <`, `> 2 1` use up
+  nothing between them), and linear programming over windows of up to three
+  cells a side, with or without the parity of each run of 2s or of the
+  count of 2s, agrees (run: `../docket2x3/lprank.py`, stuck after one
+  level every time);
+- no "number written in a mixed radix" does either (a value built by
+  folding `x -> mu(c) x + g(c)` over the cells): the same six rules force
+  every multiplier to be conserved, and the blank the machine takes from the
+  right has multiplier 1, which forces them all to 1. The search agrees:
+  over the default closed set no level of dimension 2 with entries up to 16
+  exists for the 12 transitions left (run).
+
+**What is invariant (hand).** Going right the pointer never changes the
+parity of the number of 2s to its right: it removes them two at a time.
+So with an odd number of 2s between the pointer and the blanks it cannot
+use the word up; it turns on a 1 or a 0 inside the word, or halts.
+
+**How the time grows (run: `zigzag/cross.c`, every start to span 14).**
+Slowest settling 82, 142, 144, 160, 177, 181, 190, 204, 229, 249, 271 steps
+for spans 4 to 14, and the most crossings of one boundary 15, 17, 17, 17,
+18, 19, 19, 24, 25, 25, 26. So the crossing count is not bounded by a small
+constant, if it is bounded at all. The settling time is not a rational
+series: the Hankel matrix of the time over half-tapes of length up to 4, 5,
+6 has rank 23, 43, 71 for B on a blank (run: `zigzag/hank.py`).
+
+#### The frontier, and a count that falls there
+
+A *frontier configuration* is B on a blank with a blank right half-tape
+(`X >` with nothing after the pointer). The machine takes one blank there and
+turns. Two facts split the problem in two.
+
+**Between frontier visits a rank exists.** With the frontier configurations
+exempted, `utmost rank '---2LB1RB_1LB2RB0RA' --exempt 'B:.*[0]'` finds a rank
+of 8 levels, dimensions `[1,2,1,2,1,2,2,2]`, over 3x2 side automata (36
+classes) in 0.01 s. So every run halts, enters the closed set, or reaches the
+frontier; the binary counter of the earlier section only ever gets its fuel
+at the frontier. The same exemption does not help the other two zigzags (144
+and 131 class transitions left).
+
+**The frontier is visited a bounded number of times.** Let `nxt(X)` be the
+left word at the next frontier visit after `X >` (`m1frontier.py`). Over all
+`X` of length at most 12 the longest chain `X, nxt(X), nxt²(X), …` has 10
+members (`100001011`, and `1 0^k 1011` for every `k` tried). The words become
+rigid as the chain goes on: of the 2187 possible last-seven-cell tails, 293
+occur after one visit, 50 after two, 21, 11, 8, 7, 4, 2 and then 1
+(`…010222022`, which halts). From the sixth visit on the excursion between
+two visits stays within 7 cells of the frontier; before that it can reach
+the far end of the tape, but what it digs up there is arbitrary and what it
+brings back is not.
+
+The last seven cells of `X` bound the number of visits still to come: the
+graph on 7-cell tails with an edge `tail(X) → tail(nxt(X))` has no cycle, and
+its longest path has 12 vertices. For 6-cell tails it has cycles.
+
+**This is a finite-state fact, checked on classes.** `frontier.c` takes the
+classes of configurations given by the last `J` cells of the left half-tape
+and, on the right, the whole half-tape when it is a word over `{1,2}` of
+length at most `JR` and otherwise its `JR` far cells and its nearest cell
+(the machine writes only 1 and 2 when moving left, so nothing else occurs
+after a frontier visit). It computes `g(class)`, the largest number of
+frontier classes on any path of class transitions. For `J = 7, JR = 7` this
+is finite, at most 12, for every class (13.4 million classes at `JR = 8`,
+under a second); for `J = 6` or `JR = 6` a frontier class lies on a cycle.
+So `g` is a function of the class that never rises along a step and falls at
+every step from a frontier configuration, and together with the rank above
+it shows that every run halts or enters the closed set.
+
+The smallest side automata on which this `g` is still a function of the
+class have 235 left and 180 right states (254,000 classes). That is too
+large for a rank certificate of the usual kind, which would carry the 8
+levels over all of them. Two things are left to do: make the automata
+smaller (any coarser pair on which the class graph still has no cycle
+through a frontier class will do, and `g` is only the least such function),
+and check `g` in Lean on its own, apart from the rank, which needs a checker
+for "never rises, falls at the exempt classes" next to `Rank.check`.
+
+#### Delivered: `lean/Decidability/M2N3/ZigzagOne.lean`
+
+Both things are done, and the machine is decided by a theorem of its own.
+
+`shrink.c` merges states of the 235 x 180 automata two at a time, closing
+under the transition tables, and keeps a merge when the class graph still has
+no cycle through a frontier class. It stops at 60 left and 55 right states
+(19,800 classes, `g` at most 13) after 8 seconds; no further single merge
+survives. `emit_descent.py` checks the result again, transition by
+transition, and prints it as Lean.
+
+`lean/Utmost/Descent.lean` is the checker, next to `Exempt.lean`. Given side
+automata `B` with some classes marked and a function `g` of the classes,
+`Descent.check` tests that `g` does not rise along any class transition and
+falls along every one from a marked class. `Descent.reaches_of_descent` is
+the consequence: if every run reaches a stopping set or a marked class, every
+run reaches the stopping set (induction on `g`). `reaches_of_rank_descent`
+joins that to a rank with exempt classes, and `Descent.bridge_spec` connects
+the automata of the closed set to those of `B` from a finite check, when
+both are in state 0 exactly on blank half-tapes. Nothing in it is particular
+to this machine: it replaces the hand proof that `Exempt.lean` asks for,
+whenever the exempt configurations recur a bounded number of times and a
+finite-state count shows it.
+
+`Decidability.M2N3.ZigzagOne.decided : MachineDecidedBy M decider`, with
+`decider` the usual simulation until the machine halts or enters the closed
+set. The module holds the closed set (3x2), the exempt marking, the 8-level
+rank, the 60x55 automata and the count, all checked by `decide +kernel`; it
+builds in 12 seconds. Axioms of the theorem and of the decider: `propext`,
+`Quot.sound`. The line for the table is in
+`decidability/data/2x3-proved-zigzag.tsv`.
+
+To make the module again, from `decidability/docket2x3/zigzag/` (about ten
+seconds; the three packed numbers come out the same):
+
+    cc -O2 -o frontier frontier.c && cc -O2 -o shrink shrink.c
+    ./frontier 7 7 L.txt R.txt
+    ./shrink L.txt R.txt Ls.txt Rs.txt 300
+    python3 emit_descent.py Ls.txt Rs.txt
+    utmost rank '---2LB1RB_1LB2RB0RA' --exempt 'B:.*[0]' --lean ZigzagOne
+
+A rank certificate of the usual kind over the same automata would also
+exist (the count as a first level, then the 8 levels lifted, then a level
+that is 0 on the frontier classes), at about 1.6 million units of weight;
+`docket` with the two automata as `--lprod`/`--rprod` gets to 990 of 50,160
+transitions in 17 levels and stops there.
+
+### `1LB0LB---_2LA1RB0RB` and `1LB---0LB_2LA2RB0RB`
+
+Not delivered. What follows is what each does, what was measured, and where
+the routes stop.
+
+**What they do.** Both sweep right in B and walk left alternating A and B.
+The sweep stops at the first 0, writes a 2 there and turns: call B on a 0 a
+*turn*, and write `u ^ v` for the tape at a turn. The walk then reads cells
+in pairs, `x` under A and `y` under B, going left; `y = 0` becomes 2 and the
+walk goes on, any other `y` ends it and the sweep starts back from the cell
+of `x`.
+
+In `1LB0LB---_2LA1RB0RB` A flips `x` (0 and 1; on a 2 it halts), the walk's
+last `y` keeps a 1 and turns a 2 into 0, and the sweep keeps 1s and erases
+2s. From one turn to the next, with `y` not 0 and `ȳ` its new value:
+
+    u y 1 ^ v          →  u ȳ ^ 2 v                  the turn moves one cell left
+    u y 0 ^ v1 0 v2    →  u ȳ 1 0 σ(v1) ^ v2         v1 over {1,2}, σ erases its 2s
+
+and when the walk passes pairs `x_k 0 x_{k-1} 0 … 0 x_0` first, it flips all
+the `x_i` and the sweep comes back to the leftmost of them that was a 1,
+leaving `(1 0)…` on its left and `2 x̄ 2 x̄ … 2` on its right; if none was a 1
+it runs on through `v` as in the second rule. Every 2 left of the turn is a
+cell the head has never been on, because the sweep erases every 2 it passes
+and the walk's 2s end up right of the next turn or erased. So the machine
+halts exactly when a walk meets one of the original 2s under A.
+
+In `1LB---0LB_2LA2RB0RB` the sweep ages what it passes, 1 to 2 and 2 to 0;
+A turns 0 into 1 and 2 into 0 and halts on a 1; the walk's last `y` goes 1
+to 2 or 2 to 0. The two rules become `u y 2 ^ v → u ŷ ^ 2 v` and
+`u y 0 ^ v1 0 v2 → u ŷ 2 0 τ(v1) ^ v2`.
+
+**Measured** (`tmp` probes of this session, all starts of a span, both
+states and every head position; `turns.py` prints a run at its turns).
+
+- A halting run is confined to the cells it started on and two more on the
+  right. On the left, a head on a blank with only blanks further left never
+  comes back (A and B write `…2121` forever). On the right, a halting run
+  takes at most 2 blanks, for both machines and every start up to span 11;
+  every run that takes a third goes on taking one about every five steps
+  (at span 9, each of the 30,800 and 41,032 such runs has more than 780
+  within 4,000 steps): a march to the right, in a loop.
+- Within that window the number of turns grows with the span (12, 18, 27, 31
+  at spans 7, 9, 11, 12 for the first machine, 10, 18, 24, 28 for the
+  second), and so does every kind of turn sorted by the two cells next to
+  it, except the turns that halt at once. The slowest halting runs take 117
+  and 136 steps at spans 12 and 13 for the first machine, 109 and 143 for
+  the second. The family `A: 2221022 1^n [1] 0001` of the first takes
+  `117 + 19 n` steps, so time is linear along it.
+
+**Where the routes stop.**
+
+- *A rank.* With every turn exempted a rank of two levels exists at once
+  (`utmost rank … --exempt 'B:.*[0].*'`), so all the difficulty is in a
+  quantity that falls from one turn to the next under the rules above. With
+  only the turns at the right end exempted, which is what settled
+  `---2LB1RB_1LB2RB0RA`, no rank is found: 144 and 131 class transitions are
+  left over the default closed sets (`utmost rank --exempt 'B:.*[0]'`), and
+  windows of up to two cells on each side or three and one leave more
+  (`docket --exempt`, added for this, at 150,000 conflicts). The right end is visited at most twice, so exempting
+  it removes almost nothing; the count of `Utmost/Descent.lean` needs events
+  that recur a bounded number of times, and here no kind of turn other than
+  those does.
+- *A bound on crossings.* The most crossings of one boundary grow with the
+  span (15, 17, 17, 19, 21 at spans 9 to 13 for the first machine), so the
+  tests of `Window.lean` for a constant bound do not apply.
+- *Confinement.* The two facts of the first bullet above would decide both
+  machines without any potential: a run that stays in a window of `w` cells
+  and has not halted after `2 · w · 3^w` steps has repeated a configuration
+  and never halts. The first fact is a closed set; the second is a count of
+  the kind `frontier.c` computes (at most 2, outside a closed set that holds
+  the march to the right). What is missing in Lean is the step from "the
+  head stays in the window" to "the run is periodic or short", a pigeonhole
+  over configurations with positions; `Crossing.lean` has the pieces for
+  crossing sequences, not for this. This is the route I would take next. It
+  gives a decider that is exponential in the tape, as `FirstVisit.lean` does.
+
+Nothing here suggests a hard halting problem: both machines are
+space-bounded on halting runs by the two measured facts, and those are
+finite-state statements of the kind already checked for the first zigzag.
+What is not understood is the quantity that makes the time linear.

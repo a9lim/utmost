@@ -807,6 +807,55 @@ scarcer direction: 132,296 left of 570,491. Three: 386,226 of 1,947,904.
 The row of section 7, "two arrivals come back and one or two halt", is down
 from 16,638 machines to 1,497.
 
+**In Lean [L]** (2026-12-25). `lean/Utmost/Margin.lean`:
+`Margin.family : Family m n`, for any number of states and symbols, with
+`Margin.machineDecidedBy : test W D K M = true → MachineDecidedBy M (decide K
+D M)`. Axioms: the test `propext`, the decider none, the theorem `propext`,
+`Classical.choice`, `Quot.sound`. No step of the argument above failed. What
+the Lean statement is, where it is not the statement above:
+
+- *A table, not a finite set.* The theorem is about a machine with two lists
+  of words that pass a check (`Closed`, boolean `checkB`): the empty word is
+  in the list, and the visit of each word in each entering state halts
+  within `K` steps, comes back within `K` steps with a word of the list, or
+  has a certificate that it never ends. A machine whose sets are finite but
+  one of whose endless visits has no such certificate is in the family above
+  and not in the Lean one.
+- *One rule for "never".* The certificate is `loopB M a b k`: `a` steps into
+  the visit, keep the `k` cells behind the head, the head and everything
+  beyond; `b ≥ 1` more steps from there do not go behind those `k` cells and
+  end in the same state with the same head, the same cells beyond and the
+  same `k` cells behind. The configuration then holds, from a cell at least
+  as far out, the zipper it held `b` steps before, so the stretch repeats
+  (`never_of_loop`). A repeated configuration is the case "same cell"; the
+  shifted repeat on fresh cells is the case where both moments are on a
+  fresh cell and `k` reaches back to the innermost cell visited between
+  them. The proof needs no shift of the tape: `Rep P c q t`, "`c` holds the
+  zipper `t` from the cell `P` outward", is already relative to `P`.
+- *The bound.* `(K + 1) · (m · h' · n ^ h' + 1)` steps with `h' = h + 2 D`,
+  where `D` bounds the length of the words and not how far out a visit goes:
+  the times with the head on the input are counted, at most `K + 1` steps
+  apart, and at those every cell further than `D` from the input is blank.
+- *The input* is the cells the zipper is given on (head and two lists), fixed
+  at time `0`. It never moves, so a visit always begins on the same cell and
+  "depends only on the state and the word" needs nothing more
+  (`Rep`, `rep_step`).
+- *Words* are compared up to blanks at the end, not cut.
+
+The test first runs the search of `structure.rs`, ported step for step and
+not proved (`find`), and then checks what it found. Compared with the tool on
+each side separately (`examples/margin_flags.rs`,
+`decidability/open4x2/MarginFlags.lean`): the 153,929 orbits of `(3, 2)` and
+130,000 random tables (60,000 of `(4, 2)`, 30,000 of `(3, 3)`, 20,000 of
+`(5, 2)`, 20,000 of `(2, 4)`), no difference **[N]**. Among the random
+tables the tool puts 1,918, 6,102, 805 and 5,538 in the case `Margin`.
+
+Kernel time for `decide +kernel` on the test, `(4, 2)` machines of the case:
+36 ms on average over 60 drawn at random (the tables have 2 to 63 words, 4
+at the median); 0.16 s for a table of 19 words and 1.2 s for one of 63
+(`lean/Decidability/MarginSamples.lean`). At the average, the 2.0 million
+machines of B7 are about 20 hours of one core.
+
 ## 11. `Typed`: margin words of finitely many types **[H]**
 
 Added 2026-12-25. It takes 282,476 of the 518,522 machines section 10 leaves.
@@ -882,6 +931,82 @@ consistent with "every visit returns".
 `w = x·v`, follow the run of check 1, which makes finitely many visits. One
 of finite depth ends. One of infinite depth is made while the rest is no
 longer than `v`, so shorter than `w`, and ends by induction. ∎
+
+**The two lemmas in Lean [L]** (2026-12-25, `lean/Utmost/Typed.lean`).
+`Typed.lemma1` and `Typed.lemma2` are Lemmas 1 and 2, for any
+number of states and symbols, about visits followed on the zipper of
+`Margin` (`vrun`). Neither needed a repair. How they are stated:
+
+- A table (`Typed.Table`) holds `T` (`step`), `Ent`, the answers, and two
+  columns that check 2 needs: `nest`, the depth where it is finite, and
+  `level`. The two are taken as given and checked, not computed: any `nest`
+  under which the visits of a run have smaller nests will do, and any set
+  `level` closed under "the runs make level visits only". The least depth
+  and the largest level set are the best choices, and the proof needs
+  neither.
+- Check 1 is `Consistent M tb F`: `T(0, 0) = 0`, and `comp` (the run on the
+  first cell, `F` instructions, then `never` if it comes round within `F`
+  more) gives the table's answer for every `(x, t)` and entering state.
+  `comp_sound`: an answer of `comp` is the answer of the run however long it
+  is followed.
+- Lemma 1 (`lemma1`, by `tr_of_l`) is by induction on the number of steps,
+  as above. The one device: a visit to the rest is the same visit with one
+  more cell behind the head (`vrun_under_*`).
+- Check 2 is `Grounded M tb F K`: `anchor` (the visits of the empty word
+  that the table says end do end within `K` steps), `depth`, `cond` (the
+  condition) and `level`. The length of a word enters as a bound, `Len w ℓ`:
+  every cell from the `ℓ`th on is blank. So blanks at the end of a word need
+  no care, and "leaves a blank on the cell of the empty word" is the case
+  `ℓ = 0` of `level_len`.
+- Lemma 2 (`lemma2`) is `ends_of_len` at `ℓ` the length of the list, by
+  induction on `ℓ`, with `ends_of_nest` (induction on the nest) for the
+  visits of finite depth. Both follow the run on the first cell by one
+  lemma (`follow`). The base case is every word of blanks, not the empty
+  list alone; it goes through the blank tape, which holds both.
+
+**The family in Lean [L]** (2026-12-25). `Typed.family : Family m n`, for
+any number of states and symbols, and under it
+
+    Typed.decided_of_certs : testC D K cL cR M = true →
+      MachineDecidedBy M (decideC K cL cR M)
+
+where `cL` and `cR` are what is given for the left and the right side, each a
+table of `Margin` or a typing, and `testC` is the check of both. The test
+depends on `propext`, the decider on `propext`, the theorem on `propext`,
+`Quot.sound` and `Classical.choice`.
+
+- The decision below is `decided_of_sides`. A side (`Side`) is a margin with
+  finitely many states and an answer of each state to each entering state
+  that is right. A typing that passes both checks is one (`typedSide`), and
+  so is a table of `Margin` (`marginSide`), so the two kinds of side mix as
+  in the tool. The system (`astep`) has the machine's state, the head, the
+  cells given and a state for each margin, `n^h · h · m · sL · sR` states in
+  all, and is followed for that many steps.
+- One condition is checked that the argument below takes from how the table
+  is built ("entered only in states of `Ent`"): the types a margin has
+  between visits (type 0 and what the answers to entering states lead to)
+  may be entered by every state that enters the side (`Reach`, `reachB`).
+  Without it the system could ask a type for an answer it does not have.
+- The tool's requirement that every type entered be the type of some first
+  cell and rest is not needed: a type that is not has no word.
+- The search (`Typed.find`) is a port of the tool's and is not proved. It
+  gives a table of `Margin` where that search succeeds and a typing
+  otherwise.
+
+Compared with the tool, side by side, right and left apart
+(`examples/typed_flags.rs` against `decidability/open4x2/TypedFlags.lean`):
+the same letter on both sides of all 153,929 orbits of `(3, 2)` and of
+130,000 random tables (60,000 of `(4, 2)`, 30,000 of `(3, 3)`, 20,000 of
+`(5, 2)`, 20,000 of `(2, 4)`; seed 20261225). No difference. The 268 machines
+of case `Typed` in the `(4, 2)` sample all pass; their typings have 1 to 10
+types. The tool walks its table of pairs in the order of a hash map, so the
+numbering of types can differ from run to run; nothing was seen to depend on
+it.
+
+In the kernel (`decide +kernel`), over 40 of those 268: 1.6 s a machine for
+`Typed.test`, which runs the search, and 33 ms a machine for `testC` on a
+table and typing written out (`lean/Decidability/TypedSamples.lean` has both
+forms). A class proof would want the second.
 
 **From a typing to a decision.** The margin words of section 10 are typed
 and entered only in states of `Ent`, because the table is built from the
