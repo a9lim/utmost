@@ -2525,3 +2525,52 @@ maps and blank-tape orbits in `../data/4x2-nocut-visitmaps.tsv` and
 `../data/4x2-rational-orbits.tsv`. Nothing
 was looked up outside the repository; the two citations in Lemma P are
 from memory.
+
+## 24. The hardest machines, one by one
+
+The five special machines 23.7 left, and the three halting free loops of
+23.5, each by the three-part certificate of `lean/Utmost/Exempt.lean`: a
+closed set, an exempt set whose configurations are settled by an argument
+about the machine, and a rank outside both. One module a machine under
+`lean/Decidability/M4N2/Hard/`. Marks as in the rest of this file; **[L]**
+here means the module builds and `#print axioms` on its `decided` and its
+`decider` shows `propext` and `Quot.sound`.
+
+What made the difference from 23.7: there the exempt sets tried were the
+starts of rounds, a thin set, and the rank was left to explain the rest of
+the multiplication. Here the exempt set is **every configuration in which
+the multiplying side is in its simple form** (a block of ones and then
+blanks, say), whatever the state, the head cell and the other half-tape.
+The search then has nothing to do with the multiplication at all: what is
+left for the rank is how a tape that is not of that form comes to be, and
+that is a count that falls. The argument about the machine is longer than a
+block rule, since it has to follow the machine through the whole of the
+other half-tape, but it is an induction on that half-tape with the block
+rule inside it.
+
+### 24.1 #11 `0LB0LA_1RC1LB_1RD0LA_1RB---` **[L]**
+
+`B`, `C`, `D` in turn fill blanks with ones, moving right (a *fill*). At the
+first one the fill meets:
+
+- `D` halts;
+- `C` erases it, `A` erases the whole fill, and `B` starts a new fill two
+  cells further left, which is three cells longer when it gets back and so in
+  `C` again;
+- `B` turns, runs back over the fill and starts a new one from the cell
+  beyond; the old fill is now a block of ones in the way of a fill in `C`,
+  and the case above takes one cell of it a time. `k` ones become a fill of
+  `3k + 1`. This is the multiplication of 23.7.
+
+With a left half-tape `1^k` and then blanks every case leaves a fill at the
+next cell of the right half-tape, so by induction on the right half-tape the
+machine halts or fills blanks for ever.
+
+- Exempt set: `ABCD:1*[.].*`. Closed set: `B`, `C` or `D` on a blank with
+  blanks to the right (3 × 2 side states). Rank: 4 levels, found in 0.01 s.
+- `Hard/M11.lean`: `block` is the multiplication, by induction over the
+  block; `settles_fill` the induction on the right half-tape;
+  `exempt_settles`; `decided`.
+
+The rank is what deals with a left half-tape that is not a block of ones: a
+new fill starts two cells into it each time.
