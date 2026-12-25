@@ -32,7 +32,8 @@ takes, and nothing about whether the case's argument is right.
 | | … it has a single instruction in one direction | 110,997 | 0.2% | **[Lit]** |
 | | … it has bounded margins (section 10) | 922,611 | 1.6% | **[H]** |
 | | … its margins are typed (section 11) | 184,464 | 0.3% | **[H]** |
-| | … it is in the three-state core | 86,758 | 0.2% | **[Lit]** (`(3, 2)`) |
+| | … it passes requests down one margin in boundedly many ways (section 16) | 56,533 | 0.1% | **[H]** |
+| | … it is in the three-state core | 30,225 | 0.1% | **[Lit]** (`(3, 2)`) |
 | B | **Strongly connected** | 9,991,252 | 17.9% | |
 | B1 | `OneSided`: no cycle of states moves the head left on balance, or none right | 3,973,972 | 7.1% | **[H]** |
 | B2 | `Fenced` (with `BlankKept`): the written part of the tape cannot grow | 1,034,001 | 1.8% | **[H]** |
@@ -42,21 +43,23 @@ takes, and nothing about whether the case's argument is right.
 | B6 | `OneTurn`: a single instruction in one direction | 35,107 | 0.1% | **[Lit]** |
 | B7 | `Margin`: the cells beyond the input, on either side, only ever hold one of finitely many words (section 10) | 1,999,873 | 3.6% | **[H]** |
 | B8 | `Typed`: on each side those cells hold finitely many words, or words of finitely many types that fix how the margin answers the head (section 11) | 282,476 | 0.5% | **[H]** |
-| B9 | **Core** | 236,046 | 0.4% | open |
+| B9 | `Carry`: one side as in B7 or B8; on the other, requests are passed down the margin in a bounded number of ways (section 16) | 114,454 | 0.2% | **[H]** |
+| B10 | **Core** | 121,592 | 0.2% | open |
 
 Read downward, each case holds what the cases above it did not take. So:
 
-- settled with nothing taken from the literature: 55,489,645 orbits (99.2%);
+- settled with nothing taken from the literature: 55,660,632 orbits (99.5%);
 - settled if `(3, 2)` and the single-instruction theorem are granted:
-  55,722,507 (99.6%);
-- open: **236,046 strongly connected four-state machines (0.4%)**.
+  55,836,961 (99.8%);
+- open: **121,592 strongly connected four-state machines (0.2%)**.
 
 Until section 10 (2026-12-25) the core was the 2,518,395 machines that B1 to
 B6 leave; sections 4 to 8 were written about that core and keep its numbers.
-Sections 10 onward are about what `Margin` and `Typed` leave.
+Sections 10 onward are about what `Margin`, `Typed` and `Carry` leave.
 
 None of this moves the cell. A1 is the only part in the kernel; the families
-of sections 3, 10 and 11 are hand proofs, and the core is open. B7 and B8
+of sections 3, 10, 11 and 16 are hand proofs, and the core is open. B9 is
+again a property read off the table. B7 and B8
 differ from B1 to B6 in kind: the property is not read off the table at a
 glance. The tool builds a finite table for the machine and checks it, and
 the hand argument is that a table which passes the check decides the machine.
@@ -1116,3 +1119,59 @@ of the 236,046 have a finite side and an open side that passes every
 request on in at most one way. That is less than the 250 in 300 that
 section 12 called counters: in most of the rest a request can be passed on
 in two ways (see below).
+
+**Boundedly many ways.** Lemma C needs less. Call a *way* for `q` a pair
+(symbol left, state gone out in) that the cell can produce while it deals
+with `q`, and a *chain* a way for `q`, then a way for the state that went
+out, and so on.
+
+*Lemma C′.* If the number of chains of length `d` from any state is at most
+`B` for every `d`, every `D_d` has at most `B` times as many states as
+`D_0`.
+
+*Proof.* A state of `D_d` is a state of `D_0` with what cells 1 to `d` left
+and passed on, which is a chain of length `d` from its request. ∎
+
+Chains stay bounded in number exactly if every state that some chain leads
+back to has a single way that can be continued for ever; a state met at
+most once on a chain may have several. That is the test `carry` in
+`examples/structure.rs`, and it is a property of the table: no search, no
+bound, no simulation.
+
+**Counts with Lemma C′** (38 s):
+
+| | before | `Carry` | left |
+|---|---:|---:|---:|
+| four-state core | 236,046 | 114,454 | **121,592** |
+| three-state components of `(4, 2)` in the three-state core (A2) | 86,758 | 56,533 | 30,225 |
+| core of `(3, 2)` | 266 | 173 | 93 |
+
+The tree now uses a decider for 426 orbits of `(3, 2)` (93 in its core, 333
+with a single instruction in one direction).
+
+**The 153 and the 49.** 26 of the 153 are `Carry` (with the 21 of section
+11, 47 are now in hand families and 106 in the core). Of the 49 that the
+certificate search left open, 15 are `Carry`: #9, #19, #22, #24, #25, #29,
+#33, #38 to #41, #43 to #45 and #48. All 15 are in the group of 18 that
+`4x2-open.md` classified by hand as counters; the family was built from one
+machine outside that list, so this is a check of both. The other three
+counters (#18, #47, #49), the 15 integer multipliers, the 13 rational
+multipliers with fuel and the three free loops are in the core, as is the
+fourth free loop.
+
+**Checks [N].** The procedure of Lemma B, written independently of the tool
+(`scratch/levels.py`), against plain simulation: 300 machines with a single
+way and 30 random inputs each (up to 8 cells): 5,178 verdicts "halts", all
+confirmed by a run that halts; 3,702 "never", none halted in 300,000 steps;
+at most 7 levels and drivers of at most 6 states. 200 machines of the wider
+family, 25 inputs each: 2,890 and 2,110, at most 6 levels and 12 states. No
+disagreement, and no input on which the procedure did not stop.
+
+**Outside the family the procedure also stops [N].** On 53 machines of the
+remaining core that have one finite side, 6 small inputs each, it gave a
+verdict within 14 levels every time (155 halt, 163 never, all agreeing with
+simulation). Lemmas A and B hold for them; what is missing is a reason why
+the drivers stay small. In those machines a request can be passed on in two
+ways for ever, so chains are many, but the drivers that occur merge most of
+them. A proof would type the pending cells from the near end, as section 11
+types the far end.
