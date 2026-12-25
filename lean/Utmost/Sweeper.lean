@@ -2449,6 +2449,99 @@ theorem decided_of_table {M : TM m n} (SL : Side M.reflect) {K : Nat} {T : Table
 
 end Bounds
 
+/-! ## The theorem -/
+
+theorem reflect_reflect (M : TM m n) : M.reflect.reflect = M := by
+  cases M with
+  | mk tr =>
+    show TM.mk _ = TM.mk tr
+    congr 1
+    funext q s
+    show (match (match tr q s with
+        | .halt => Action.halt
+        | .step w d q' => Action.step w d.flip q') with
+      | .halt => Action.halt
+      | .step w d q' => Action.step w d.flip q') = tr q s
+    cases tr q s with
+    | halt => rfl
+    | step w d q' => cases d <;> rfl
+
+/-- What is given for a machine: which side sweeps, what is known of the other
+    side (a table of `Margin` or a typing), and the table of the side that
+    sweeps. -/
+structure Cert (m n : Nat) where
+  /-- The side that sweeps is the left one. -/
+  left : Bool
+  fin : Typed.Cert m n
+  tab : Table m n
+
+section Theorem
+
+variable [NeZero n]
+
+/-- The check of what is given: the side that does not sweep passes the check
+    of `Typed`, and the table of the side that sweeps passes. The side that
+    sweeps is read on the right, of the mirror image if it is the left one. -/
+def certB (D K : Nat) (M : TM m n) (c : Cert m n) : Bool :=
+  if c.left then Typed.certB M D K c.fin && checkB M.reflect K c.tab
+  else Typed.certB M.reflect D K c.fin && checkB M K c.tab
+
+/-- The decider: follow the system, on the mirror image if the side that
+    sweeps is the left one. -/
+def decideC (K : Nat) (c : Cert m n) (M : TM m n) (q : Fin m) (t : Tape n) : Bool :=
+  if c.left then
+    sdecide M.reflect (Typed.certAns M K c.fin) (sans M.reflect K c.tab) (Typed.certSize c.fin)
+      c.tab.length (thrOf c.tab) (riseOf c.tab) (jumpOf M.reflect K c.tab) q t.reflect
+  else
+    sdecide M (Typed.certAns M.reflect K c.fin) (sans M K c.tab) (Typed.certSize c.fin)
+      c.tab.length (thrOf c.tab) (riseOf c.tab) (jumpOf M K c.tab) q t
+
+/-- **`Sweep`.** A machine one of whose sides has a closed list of words or a
+    typing, and the other a table of words and blocks that passes, is decided
+    by following the system. -/
+theorem decided_of_cert {D K : Nat} {c : Cert m n} {M : TM m n} (h : certB D K M c = true) :
+    MachineDecidedBy M (decideC K c M) := by
+  unfold certB at h
+  cases hl : c.left with
+  | false =>
+    rw [hl, if_neg (by decide), Bool.and_eq_true] at h
+    obtain ⟨S, hS1, hS2⟩ := Typed.side_of_cert h.1
+    have hd := decided_of_table S h.2
+    rw [hS1, hS2] at hd
+    have e : decideC K c M = sdecide M (Typed.certAns M.reflect K c.fin) (sans M K c.tab)
+        (Typed.certSize c.fin) c.tab.length (thrOf c.tab) (riseOf c.tab) (jumpOf M K c.tab) := by
+      funext q t
+      unfold decideC
+      rw [hl, if_neg (by decide)]
+    rw [e]
+    exact hd
+  | true =>
+    rw [hl, if_pos rfl, Bool.and_eq_true] at h
+    have hrr := reflect_reflect M
+    have h1 : Typed.certB M.reflect.reflect D K c.fin = true := by
+      rw [hrr]
+      exact h.1
+    obtain ⟨S, hS1, hS2⟩ := Typed.side_of_cert h1
+    have hd := machineDecidedBy_reflect (decided_of_table S h.2)
+    rw [hS1, hS2, hrr] at hd
+    have e : decideC K c M = fun q t => sdecide M.reflect (Typed.certAns M K c.fin)
+        (sans M.reflect K c.tab) (Typed.certSize c.fin) c.tab.length (thrOf c.tab)
+        (riseOf c.tab) (jumpOf M.reflect K c.tab) q t.reflect := by
+      funext q t
+      unfold decideC
+      rw [hl, if_pos rfl]
+    rw [e]
+    exact hd
+
+/-- The family, for any way of finding what to give. Nothing is assumed of
+    `find`: what it gives is checked. -/
+def familyWith (find : TM m n → Cert m n) (D K : Nat) : Family m n where
+  test M := certB D K M (find M)
+  decide M := decideC K (find M) M
+  sound _ h := decided_of_cert h
+
+end Theorem
+
 end Sweeper
 
 end Utmost
