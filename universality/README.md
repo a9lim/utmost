@@ -93,4 +93,6 @@ machine on it was designed by hand:
 See [`baselines.md`](baselines.md) for the exact transition tables of the
 current record holders and what each has been checked against, and
 [`notes.md`](notes.md) for the literature check, what the bench found, and
-where the known constructions have slack.
+where the known constructions have slack. [`4x5.md`](4x5.md) has the attempts on
+`(4, 5)` and `(5, 4)`, which found no machine, and the point at which each
+breaks.
