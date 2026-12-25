@@ -40,7 +40,7 @@ takes, and nothing about whether the case's argument is right.
 | B3 | `OneInk`: every instruction writes the same non-blank symbol | 49,728 | 0.1% | **[L]** |
 | B4 | `Pushdown`: every instruction moving one way writes a blank | 810,760 | 1.4% | **[L]** |
 | B5 | `Sustained`: cells the machine has visited cannot carry the head left for ever, or not right | 1,569,289 | 2.8% | **[L]** |
-| B6 | `OneTurn`: a single instruction in one direction | 35,107 | 0.1% | **[Lit]** |
+| B6 | `OneTurn`: a single instruction in one direction | 35,107 | 0.1% | **[L]** for 11,185 (the loop on `1`, section 3.6); **[Lit]** for 23,922 |
 | B7 | `Margin`: the cells beyond the input, on either side, only ever hold one of finitely many words (section 10) | 1,999,873 | 3.6% | **[H]** |
 | B8 | `Typed`: on each side those cells hold finitely many words, or words of finitely many types that fix how the margin answers the head (section 11) | 282,476 | 0.5% | **[H]** |
 | B9 | `Carry`: one side as in B7 or B8; on the other, requests are passed down the margin in a bounded number of ways (section 16) | 121,885 | 0.2% | **[H]** |
@@ -48,7 +48,8 @@ takes, and nothing about whether the case's argument is right.
 
 Read downward, each case holds what the cases above it did not take. So:
 
-- settled with nothing taken from the literature: 55,670,663 orbits (99.5%);
+- settled with nothing taken from the literature: 55,670,663 orbits (99.5%),
+  and 11,185 of B6 since section 3.6 was proved for the loop on `1`;
 - settled if `(3, 2)` and the single-instruction theorem are granted:
   55,844,392 (99.8%);
 - open: **114,161 strongly connected four-state machines (0.2%)**.
@@ -356,13 +357,119 @@ leftmost visited one up to the head holds a symbol some right move writes
 decider's number of steps is as large. At depth 0 the Lean test is not off:
 it passes when no instruction moves left, or none right.
 
-### 3.6 `OneTurn` **[Lit]**
+### 3.6 `OneTurn` **[Lean, but for the loop on `0`: by hand in part, else Lit]**
 
-Two symbols and a single left-moving instruction. If it is not a self-loop,
-3.1 applies. If it is, the claim is Pavlotskaya's theorem that a two-symbol
-machine with one left instruction has a decidable halting problem. I have not
-read the proof and did not reprove it. After the cases above it is needed for
-35,107 four-state and 333 three-state orbits.
+Two symbols and a single left-moving instruction. The tool's test is that and
+nothing more (`lefts == 1`, or one right-moving instruction), tried after the
+cases above. After them it is needed for 35,107 four-state and 333
+three-state orbits. The literature gives the whole case to Pavlotskaya (a
+two-symbol machine with one left instruction has a decidable halting
+problem). I have not read that proof. What follows was worked out here.
+
+**The shapes.** Say the instruction is `δ(q, a) = (b, L, q')`. If `q' ≠ q`
+the machine never moves left twice in a row, so the head is never more than
+one cell left of the rightmost cell visited; that is 3.1 at its simplest. If
+`q' = q` and `b = 0` every left move writes a blank and 3.4 applies. So what
+reaches this case is a loop that writes `1`, and all 35,107 are that (checked
+on the list). Two shapes are left, by the symbol the loop reads.
+
+| shape | four-state orbits | of them in the Lean core | three-state |
+|---|---:|---:|---:|
+| (B) `δ(q, 1) = (1, L, q)` | 11,185 | 4,230 | 103 |
+| (A) `δ(q, 0) = (1, L, q)`, turn writes `1` | 11,961 | 401 | 115 |
+| (A) `δ(q, 0) = (1, L, q)`, turn writes `0` | 11,961 | 955 | 115 |
+| | 35,107 | 5,586 | 333 |
+
+"In the Lean core" is what the first eleven routes of the class theorem
+leave (`margin` and `typed` take the rest of the 35,107; section 22).
+
+Two facts hold in both shapes, with `hi` the rightmost cell visited. Every
+cell right of the head up to `hi` holds `1`: it was last left by the loop.
+And every instruction but the loop moves right or halts.
+
+**Shape (B): proved, and in Lean** (`lean/Utmost/OneTurn.lean`, any number
+of states). The loop runs left over ones without changing them and stops at
+the first `0`, where `δ(q, 0)` halts or is `(c, R, p)`.
+
+1. *Past the tape.* Once `hi` is beyond the stored tape the head is on `hi`,
+   on a blank, and a `0` never sends this machine left. So all moves left
+   happen while `hi` is within the tape.
+2. *The turn keeps the `0`, or halts.* Then that `0` is a wall: the machine
+   comes down to it only in `q`, and leaves it as it was.
+3. *The turn writes `1`.* Then the machine walks right from `p` over the
+   ones it came down. Follow the walk while its instructions read `1`, write
+   `1` and move right.
+   - *The walk reaches `q`*, after `i₀ < m` steps. If the head is ever more
+     than `i₀ + 1` cells left of `hi`, then after the turn the walk is back
+     in `q` on a `1` with ones all the way down to the turn: it runs left
+     again and stops further left, round after round. The machine never
+     halts. So in a halting run the head stays within `i₀ + 1` cells of `hi`.
+   - *The walk does not reach `q`.* Then it ends by writing a `0` (a wall
+     above the turn), by halting, or by stepping onto a new cell. So a run
+     left that starts on a cell already visited ends above the last turn,
+     and only a run left that starts on a new cell, which then held a `1` of
+     the starting tape, can pass the lowest cell reached so far, by one cell
+     at most past the tape's left end. The head never goes more than one cell
+     per `1` on the starting tape left of the tape.
+
+   Either way the head of a halting run is never more than
+   `2·right + left + m + 2` cells left of `hi`, so between two crossings of a
+   boundary to the left it stays on a window of that width, and the crossing
+   lemma with a bound for each tape gives the decider.
+
+The three claims were first checked by simulation: 3,000 of the 11,185, a
+dozen random tapes each from every state, no exception.
+
+*In Lean.* `OneTurn.machineDecidedBy`, for any number of states: a two-symbol
+machine with exactly one instruction moving left is decided from every state
+and tape unless that instruction is the loop `δ(q, 0) = (1, L, q)`; the same
+for one moving right. The test is `oneB M || oneB M.reflect`, the family
+`OneTurn.family`. The decider is `Pushdown`'s when every left move writes a
+blank and a bounded simulation otherwise, the crossing lemma applied to the
+depth bound above (or to depth one when `q' ≠ q`). The same test written
+again in Rust (`examples/oneturn_flags.rs`) agrees with the Lean one
+(`decidability/open4x2/OneTurnFlags.lean`) on all 403,361 orbits of `(3, 2)`,
+on 200,000 random `(4, 2)` tables and on the 35,107. Of the 35,107 it passes
+on exactly the 11,185 of shape (B), 4,230 of them in the Lean core, and of
+the 333 on 103. All 11,185 have the loop moving right, so they pass by the
+mirror image; in 876 of them the walk reaches `q`, and none of those is in
+the Lean core.
+
+**Shape (A): by hand, not in Lean.** The loop runs left turning zeros into
+ones and stops at the first `1`, where `δ(q, 1)` halts or is `(c, R, p)`.
+Since cells between the head and `hi` hold `1`, the loop can start only on a
+cell the head is on for the first time. So a run is a sequence of *rounds*:
+from a new cell `y` holding `0`, left to the nearest `1`, at `x = y - k`;
+the turn writes `c`; the walk from `p` over the `k` ones just written writes
+`w₀ … w_{k-1}` and arrives on the next new cell in its state `p_k`; then
+right over new cells until `q` meets a `0` again. The walk's instructions
+all read `1`, so `p_i` and `w_i` are one fixed sequence, periodic after at
+most `m` terms. Four things follow. The first, the first half of the third,
+and that the loop starts only on new cells were checked on 3,000 of the
+23,922; the rest is argument only.
+
+- A run left that leaves the stored tape never ends, so a halting run stays
+  right of the tape's left end. What has to be bounded is how often a round
+  comes back down past a given boundary.
+- The tape left of `hi` is a stack. A round reads only its top block
+  `1 0^{k-1}` and replaces it by `c w₀ … w_{k-1}` and what the walk over new
+  cells writes.
+- If `c = 1` the head never again goes left of the first turn, and past the
+  stored tape the next `k` is a function of `k` alone. If some `w_i` in the
+  periodic part is `1`, `k` is at most `2m + 1` from the second round on, and
+  the argument of (B) would finish. If the periodic part is all zeros, `k`
+  can grow, by a step that depends on `k` modulo the period: a counter with
+  resets, which halts within a bound or never (the lemma of
+  `lean/Utmost/Threshold.lean` once per stretch between resets).
+- If `c = 0` the turn erases the `1` it stopped at and the next round can
+  reach below it: the block lengths are a stack of counters, read modulo the
+  period, and the machine is a deterministic pushdown system on them. That
+  is decidable, with a bound on the returns past a boundary that does not
+  depend on the tape beyond it; I have not written the bound out.
+
+Of the 1,356 machines of shape (A) in the Lean core, 825 have `c = 0` and a
+walk that writes only zeros, 248 have `c = 1` and such a walk, and 187 a walk
+whose periodic part is all zeros after some ones.
 
 ### 3.7 Counts by case and by size of the hardest component
 
@@ -2639,3 +2746,345 @@ maps and blank-tape orbits in `../data/4x2-nocut-visitmaps.tsv` and
 `../data/4x2-rational-orbits.tsv`. Nothing
 was looked up outside the repository; the two citations in Lemma P are
 from memory.
+
+## 24. The hardest machines, one by one
+
+The five special machines 23.7 left, and the three halting free loops of
+23.5, each by the three-part certificate of `lean/Utmost/Exempt.lean`: a
+closed set, an exempt set whose configurations are settled by an argument
+about the machine, and a rank outside both. One module a machine under
+`lean/Decidability/M4N2/Hard/`. Marks as in the rest of this file; **[L]**
+here means the module builds and `#print axioms` on its `decided` and its
+`decider` shows `propext` and `Quot.sound`.
+
+What made the difference from 23.7: there the exempt sets tried were the
+starts of rounds, a thin set, and the rank was left to explain the rest of
+the multiplication. Here the exempt set is **every configuration in which
+the multiplying side is in its simple form** (a block of ones and then
+blanks, say), whatever the state, the head cell and the other half-tape.
+The search then has nothing to do with the multiplication at all: what is
+left for the rank is how a tape that is not of that form comes to be, and
+that is a count that falls. The argument about the machine is longer than a
+block rule, since it has to follow the machine through the whole of the
+other half-tape, but it is an induction on that half-tape with the block
+rule inside it.
+
+### 24.1 #11 `0LB0LA_1RC1LB_1RD0LA_1RB---` **[L]**
+
+`B`, `C`, `D` in turn fill blanks with ones, moving right (a *fill*). At the
+first one the fill meets:
+
+- `D` halts;
+- `C` erases it, `A` erases the whole fill, and `B` starts a new fill two
+  cells further left, which is three cells longer when it gets back and so in
+  `C` again;
+- `B` turns, runs back over the fill and starts a new one from the cell
+  beyond; the old fill is now a block of ones in the way of a fill in `C`,
+  and the case above takes one cell of it a time. `k` ones become a fill of
+  `3k + 1`. This is the multiplication of 23.7.
+
+With a left half-tape `1^k` and then blanks every case leaves a fill at the
+next cell of the right half-tape, so by induction on the right half-tape the
+machine halts or fills blanks for ever.
+
+- Exempt set: `ABCD:1*[.].*`. Closed set: `B`, `C` or `D` on a blank with
+  blanks to the right (3 × 2 side states). Rank: 4 levels, found in 0.01 s.
+- `Hard/M11.lean`: `block` is the multiplication, by induction over the
+  block; `settles_fill` the induction on the right half-tape;
+  `exempt_settles`; `decided`.
+
+The rank is what deals with a left half-tape that is not a block of ones: a
+new fill starts two cells into it each time.
+
+### 24.2 #32 `---1LB_0RC0RB_0RD1RC_1LD1LA` **[L]**
+
+`D` fills blanks with ones, moving left, until it meets a one. Then `A`
+looks at the next cell and `B` at the one after:
+
+- `0`: `A` halts;
+- `1 1`: `B` erases both, the one `D` met and every one right of it, `C` and
+  `D` step two cells past the end and `D` fills all of it again: three cells
+  of the block on the left are gone, the fill is six longer;
+- `1 0`: `B` turns, `C` runs right over the ones and `D` comes back as a fill
+  of two; the fill of `n` cells is now a block of `n + 2` ones. This is the
+  free round.
+
+With a block of `m` ones left of the head (a blank beyond it) and a fill of
+`n`, with blanks to its right: `(m, n) ↦ (m − 3, n + 6)` down to `m < 3`;
+`m = 1` halts, `m = 0` lets the fill through to what lies beyond the block,
+`m = 3j + 2` restarts as `(n + 6j + 2, 2)`. From `n = 2` that is
+`3(2j + 1) + 1`, which halts. So a restart from a fill of two is never
+followed by another, at most two restarts happen in a row, and the block is
+passed or the machine halts. Induction on the left half-tape gives every
+fill. (23.7 writes the same rule with the head cell counted in `m`.)
+
+- Exempt set: `ABCD:.*[.]1*`, the right half-tape a block of ones. Closed
+  set: `D` on a blank with blanks to its left (2 × 3 side states). Rank: 4
+  levels, found at once.
+- `Hard/M32.lean`: `round`, `restart`, `reduce` (the rounds, by induction
+  over the block), `block` (the residues and the two restarts),
+  `settles_fill`, `exempt_settles`, `decided`.
+
+The three exempt sets of 23.7 were starts of rounds with any left
+half-tape and the right one unconstrained beyond three or four cells; the
+rank then had the multiplication to explain.
+
+### 24.3 #36 `1LB---_1LC1RD_1LA0RC_1RB0RB` **[L]**
+
+`A`, `B`, `C` in turn fill blanks with ones, moving left. At the first one
+the fill meets, with `k` ones behind it and blanks beyond them:
+
+- `A` halts;
+- `C` erases it and the whole fill, turns at the first blank and fills
+  again, two cells longer;
+- `B` turns; `D` and `B` run right over the fill and `D` erases every other
+  one. `k` odd: `B` finds the blank past the end, `C` and `A` step back and
+  `A` is on a one, halt. `k = 2j`: `D` finds it, and the machine comes back
+  as a fill of three in `C` in front of `j` pairs `1 0` and the one `B`
+  turned at; `C` takes a pair and three more cells at a time, and the fill
+  is `3j + 5` cells, in `B`, at the cell beyond that one.
+
+So `k ↦ 3k/2 + 5` for `k` even (23.7's `(3n + 7)/2` with `n = k + 1`), one
+multiplication for each one of the left half-tape that a fill meets in `B`.
+The fuel is the left half-tape itself: every event takes a cell of it, so
+the induction is on its length and needs no valuation.
+
+- Exempt set: `ABCD:.*[.]1*`. Closed set: `A`, `B`, `C` running left over
+  blanks, with or without one single one ahead that `C` will reach (5 × 3
+  side states). Rank: 4 levels, found at once.
+- `Hard/M36.lean`: `zig` (the run of `D` and `B`, by induction over the
+  pairs), `absorb` (the pairs taken back, by induction), `mult`,
+  `halts_odd`, `settles_fill`, `exempt_settles`, `decided`.
+
+### 24.4 #5 `---0LB_1LC0LC_0LD0LA_1RD1RB` **[L]**
+
+`D` fills blanks with ones, moving right. At the first one it meets, `B`
+steps one cell past it and flips that cell, and `C`, `A`, `B` in turn erase
+the one and the whole fill on their way back. With blanks left of the fill
+of `z` cells:
+
+- `z ≡ 0 (mod 3)`: `A` reaches the blanks and halts;
+- `z ≡ 2`: `C` does, and `D` starts a new fill two cells further left, which
+  is `z + 3` cells when it gets back to the cell `B` flipped;
+- `z ≡ 1`: `B` does and writes a one; `D` starts a fill of two behind it,
+  which meets that one with the `z + 1` cells just erased as a gap beyond it.
+  Each blank of a gap is the case `z ≡ 2` once (the one moves a cell right,
+  the fill grows by three), so the fill is `3z + 5` cells at the end of the
+  gap, and one more round puts the flipped cell back. This is 23.7's
+  `z ↦ 3z + c`.
+
+Every case takes a cell of the right half-tape. At its end the machine runs
+right for ever, over blanks or pushing a last one ahead of it.
+
+- Exempt set: `ABCD:1*[.].*`. Closed set: the one the default search finds,
+  127 × 15 side states. The argument needs three facts about it, each a
+  `decide`: it holds `D` on the blank past the end of the tape behind any
+  block of ones, and `D` on a last one behind a block of `3j + 1` or
+  `3j + 2`. The classes of `1^z` in the left automaton are `0, 1, 3, 7, 1,
+  3, 7, …`, and nothing else leads to them (`dL_pre`, 254 cases), which is
+  how a class of the exempt set is turned back into a tape. Rank: 4 levels,
+  39 s to find; the module builds in 40 s.
+- `Hard/M5.lean`: `erase`, `back0`/`back1`/`back2` (the three residues),
+  `gap` (by induction over the gap), `mult`, `settles_fill`,
+  `exempt_settles`, `decided`.
+
+"The other side has many words" (23.7) is the left half-tape, which the
+erasing states rewrite. With the exempt set on that side the many words are
+the rank's business, and the search has no trouble with them.
+
+### 24.5 #18 `---0LB_0RC1LD_1LB1RC_1LC1LA` **[L]**
+
+`C` runs right over ones and fills the first 0. Then a *pass* runs left over
+the ones behind that cell: `B` and `D` keep theirs, `A` erases its own, so
+every third cell is erased. At the first 0 the pass meets, the *wall*, with
+`j` ones between it and the cell that was filled:
+
+- `j ≡ 2 (mod 3)`: `A` is on the wall and halts;
+- `j ≡ 0`: `B` is on the wall and turns. The erased cells are the digits of a
+  binary counter, lowest next to the wall: `C` fills the first 0 digit and
+  the pass erases the digits below it. After about `2^(j/3)` passes every
+  digit is 1 and `C` leaves the block to the right, with `j + 1` ones behind
+  it. This is the doubling of `4x2-open.md` (4,056, 8,148, 16,336, …);
+- `j ≡ 1`: `D` is on the wall and fills it, and `C` looks at the cell beyond.
+  On a 1 it turns back at once: the old wall is now inside the block, the
+  cells the pass erased are digits of a counter that starts three cells
+  left of the old wall, and the next wall is the next 0 of the left
+  half-tape. On a 0 it fills that too and the pass goes on from the cell
+  beyond, as if it had started there. With nothing beyond the wall the block
+  grows by two cells on the left, counts, and `C` leaves it with `j + 3`
+  ones behind.
+
+So the right half-tape is read a cell at a time (a 1 is one more cell of the
+block, a 0 is a pass), with a counter run to its end between two cells; and
+the left half-tape beyond the wall gets shorter every time `D` meets a wall,
+while the right one gets longer by what the pass erased. With the left
+half-tape blank the machine halts exactly when some pass finds `j ≡ 2`, and
+after the right half-tape is used up `j` goes `0, 1, 1, 1, …`: it never
+halts.
+
+- **Tried first, no rank:** the exempt sets of 24.1 to 24.4, `ABCD:.*[.]1*`
+  (33 transitions left over 27 × 8 side states, 17 levels), `ABCD:1*[.].*`
+  (415 left, 31 × 4) and `ABCD:.*[.]` (33 left, 27 × 5), 30 to 40 s each.
+  Neither half-tape has a simple form that the run keeps: the pass writes
+  digits to the right of the head and the walls are 0s anywhere on the
+  left, so a rank outside such a set still has the counter to follow, with
+  a wall that moves.
+- **Exempt set: `C:.*[.].*`,** every configuration in state `C`. The rank
+  search takes 0.4 s: 2 levels, which say only that a run gets to `C`.
+  Closed set: 27 × 4 side states; the right half-tape is blanks and groups
+  `x11` (a digit and its two ones) with at most two more ones next to the
+  head. The argument needs one fact about it: it holds `C` on a blank tape
+  behind a block of `j ≢ 2` ones (`closed_blank`; the classes of `1^j` are
+  `0, 1, 2, 4, 1, 2, 4, …`).
+- `Hard/M18.lean`: `pass`; `count`, the counter run to its end, with `a`
+  digits below the head all 1 and `k` at and above it all 0, by induction on
+  `a + k` and inside it on `k` (the digits below are cleared and counted up
+  again before the head gets one digit further); `halt2`, `countP`, `wall`,
+  `wall_one`, `wall_zero`, `wall_nil` for the cases above;
+  `settles_blank`, the blank left half-tape, by induction on the right
+  half-tape; `settles_C`, the same with a wall, given what happens when `D`
+  meets that wall; `settles_wall`, which gives it by induction on the
+  length of the left half-tape beyond the wall; `exempt_settles`;
+  `decided`.
+
+That is the whole machine done by hand, with the certificate left to carry
+the closed set and the bookkeeping between visits to `C`. It is the far end
+of the trade of this section: the broader the exempt set, the less the rank
+has to explain and the more the argument does. What made the argument short
+here is that every visit to `C` has one of three forms and the measure is
+plain (the left half-tape beyond the wall, then the right half-tape); the
+exponential run of the counter is one lemma and no part of the measure.
+
+An `omega` call with a hypothesis `j % 3 ≠ 2` brought `Classical.choice`
+into `closed_blank`; the hypothesis is now `j % 3 = 0 ∨ j % 3 = 1`.
+
+### 24.6 The free loop `---1LB_0RC0RB_0LD1RC_1LD1LA` **[L]**
+
+#32 with `C0 → 0LD` (23.5). `D` fills blanks with ones, moving left, until
+it meets a one; `A` looks at the next cell and `B` at the one after, as in
+24.2:
+
+- `0`: `A` halts;
+- `1 1`: `B` erases both, the one `D` met and every one right of it, `C`
+  turns at the cell past the end and `D` fills all of it again: three cells
+  of the block on the left are gone, the fill is four longer;
+- `1 0`: `B` turns, `C` runs right over the ones, turns at the end, and `D`
+  starts again on the last of them: the fill of `n` cells is a block of
+  `n + 2` ones met by a fill of none. This is the free round.
+
+A block of `m` ones met by a fill of none: `m = 3j` lets the fill through,
+`m = 3j + 1` halts, `m = 3j + 2` comes back as `4j + 2` met by a fill of
+none. So `u = m − 2` is multiplied by `4/3` while 3 divides it, and the run
+of free rounds ends after `v_3(u)` of them. `u = 0` is a cycle of the
+machine (`D` on the first of `1 1 0`, blanks to the right), the one case
+that never halts with something left on the left; 23.5 had this as "`D`
+runs left for ever", which is what the cycle looks like from the block rule.
+
+- Exempt set: `D:.*[.]1*`, `D` on any cell with a block of ones and then
+  blanks to its right. Rank: 4 levels, 0.5 s. (`ABCD:.*[.]1*` gives a rank
+  too, but `C` on a 0 then hands `D` a right half-tape `0 1^k`, which is not
+  a fill; the smaller set avoids the case and the rank does not mind.)
+  Closed set: 20 × 21 side states. Two facts about it are used: it holds `D`
+  on a blank with blanks to the left, and the cycle. The classes of `1^k` on
+  the right are `0, 1, 3, 7, 12, 12, …` and nothing else leads to them.
+- `Hard/Free7.lean`: `round`, `restart`, `reduce`; `block`, with the
+  valuation inside it (`val`, by induction on a power of 3 that does not
+  divide `u`, from `three_pow_dvd_of_four_mul`); `settles_fill`, by
+  induction on the left half-tape; `exempt_settles`; `decided`.
+
+The modules of the three free loops are `Free5`, `Free6` and `Free7`: they
+are the fifth to seventh halting free loops known (23.5), after #2, #4, the
+fourth of section 6 and #27.
+
+### 24.7 The free loops `---0LB_0RC1LA_1RD1RC_1LB1LD` and `---1LB_0RC0LA_1RD1RC_1LB1LD` **[L]**
+
+The two differ in which of `A` and `B` erases on the way left, and the
+argument is the same. Take `C` on the blank past the right end of a block of
+`n` ones on a tape that is otherwise blank, `Z n`. `C` and `D` write two
+more ones, and `B` and `A` go back over the block two cells at a time, one
+keeping its one and the other erasing.
+
+- `n` even: `A` comes to the blank at the far end and halts.
+- `n` odd: `B` does, with every other cell of the block erased. Then `B`
+  turns on the blank, `C` runs right to the first erased cell and fills it,
+  `D` runs back to the blank and fills that, and `B` is on the next blank:
+  one cell restored and one added on the left, `(n + 1)/2` times. Then `C`
+  runs to the right end: `Z n → Z ((3n + 5)/2)`.
+
+So `n + 5` is multiplied by `3/2`, and the loop halts after `v_2(n + 5)`
+rounds. From `Z 27`: 43, 67, 103, 157, 238, halt at step 34,319, which is
+the run of 23.5 from `A: 1^19`. There the block was measured from inside
+and the invariant had a term that grows with the round (`y = x + 2k + 4`);
+counted whole, from the blank on its left to the right end, the round has
+no such term.
+
+- Exempt set: `C:1*[0]`, the configurations `Z n` and nothing else: the cut
+  of the loop, as in `M4N2Free.lean`. Rank: 10 levels for the first machine
+  and 8 for the second, 0.01 s each. Every broader set tried gives a rank
+  too (`C:1*[.].*`, `C:.*[.]1*`, either half-tape a block of ones in any
+  state, any one state), in 2 to 9 levels.
+- **The closed set is empty: every run of either machine halts**, from
+  every state and every finite tape. `halts_all` says so in the kernel.
+  #42 and #46, their siblings by one instruction, have an empty closed set
+  too (23.7).
+- `Hard/Free5.lean` and `Hard/Free6.lean`: `pass`, `halt_even`, `back_odd`,
+  `restore`, `restores`, `round`; `halts_Z`, by induction on a power of 2
+  that does not divide `n + 5` (`two_pow_dvd_of_three_mul`);
+  `exempt_settles`; `decided`; `halts_all`.
+
+With a block of ones on the left and anything on the right the run reads
+the right half-tape in pieces: a `1` is one more cell of the block, `0 1`
+is three more (`D` fills a blank on the left on its way back), `0 0` is a
+round, and the blanks at the end are the free loop **[H]**; checked by
+simulation for `n ≤ 8` and every continuation of at most four cells
+**[N]**. The modules do not need this: the rank covers it.
+
+### 24.8 The eight together
+
+| Machine | Exempt set | Closed set | Rank | The argument about the machine |
+|---|---|---|---|---|
+| #11 | `ABCD:1*[.].*` | 3 × 2 | 4 levels | induction on the right half-tape; `k ↦ 3k + 1` by induction over a block |
+| #32 | `ABCD:.*[.]1*` | 2 × 3 | 4 | induction on the left half-tape; a restart from a fill of two halts |
+| #36 | `ABCD:.*[.]1*` | 5 × 3 | 4 | induction on the left half-tape, which is the fuel of the `3/2` round |
+| #5 | `ABCD:1*[.].*` | 127 × 15 | 4 | induction on the right half-tape; a gap used up one blank a round |
+| #18 | `C:.*[.].*` | 27 × 4 | 2 | the whole machine: the left half-tape beyond the wall, then the right half-tape; the counter is one lemma |
+| `---1LB_0RC0RB_0LD1RC_1LD1LA` | `D:.*[.]1*` | 20 × 21 | 4 | induction on the left half-tape; `u ↦ 4u/3` ended by `v_3`, a cycle at `u = 0` |
+| `---0LB_0RC1LA_1RD1RC_1LB1LD` | `C:1*[0]` | empty | 10 | `n + 5 ↦ 3(n + 5)/2` ended by `v_2` |
+| `---1LB_0RC0LA_1RD1RC_1LB1LD` | `C:1*[0]` | empty | 8 | the same |
+
+All eight: `decided : MachineDecidedBy machine decider` from every state and
+every finite tape, with `propext` and `Quot.sound` under the theorem and
+under the decider. With these the 34 special machines of 23.7 are all
+decided, and so are the seven halting free loops known.
+
+What the exempt set has to be is not one thing. Three kinds worked:
+
+- **a side in its simple form** (24.1 to 24.4, 24.6): when one half-tape is
+  the machine's working store and the other is read once. The exempt set is
+  the working side as a block of ones, in every state or in the state that
+  works on it, and the argument is an induction on the side that is read;
+- **a state** (24.5): when both half-tapes are read and neither stays
+  simple. The argument is then the whole machine, and it is short only if
+  the visits to that state have few forms and a plain measure;
+- **the cut of a loop** (24.7): when the rank can deal with everything but
+  a round that multiplies, which is the case of `M4N2Free.lean`.
+
+The order to try them in is from the thin end: the cut of the loop if there
+is one, then a side, then a state. Each probe is a rank search of under a
+minute, and a search that leaves transitions says the set is too small more
+often than that the machine is hard. No lemma general enough to state
+apart from the machines fell out. The eight modules share a skeleton (the
+classes of a block of ones in the side automata, the step lemmas, an
+induction on a half-tape with a block rule inside), and Lemma I of 23.6 is
+its shape for integer slopes, but each block rule is the machine's own.
+
+Run for this section, all here on 2026-12-25 and nothing longer than a
+minute: `utmost rank` with an exempt set on the eight machines (about 35
+probes; the longest is #5's at 39 s), `docket` once on #18, traces and
+small simulations of the macro rules before each was proved
+(`C:[0]000000001` for #18; the wall and counter rules for `k ≤ 3` and all
+words of at most three cells; the reading rules of 24.7), `lake build` of
+each module by name (#5 40
+s, the third free loop 11 s, the others about a second), `#print axioms` on
+each `decided`, `decider` and on the two `halts_all`. Nothing under `src/`
+changed.

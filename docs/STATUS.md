@@ -229,10 +229,13 @@ Lean, one machine at a time (`decidability/certificates.md`):
    three-part certificate whose exempt set, the visits to the frontier, is
    settled by a count that never rises and falls at each visit
    (`lean/Utmost/Descent.lean`, `Decidability/M2N3/ZigzagOne.lean`), and
-   `1LB0LB---_2LA1RB0RB` and `1LB---0LB_2LA2RB0RB` by the margin family
-   written for `(4, 2)` the same night, whose test the kernel evaluates on
-   each (`Decidability/M2N3/Confined.lean`; their theorems use
-   `Classical.choice`, their deciders do not). The last two,
+   `1LB0LB---_2LA1RB0RB` and `1LB---0LB_2LA2RB0RB` by their margins, the
+   family written for `(4, 2)` the same night: the test of
+   `lean/Utmost/Typed.lean`, which the kernel evaluates on each, finds a
+   table of margin words for each side (`Decidability/M2N3/Confined.lean`;
+   their theorems use `Classical.choice`, their deciders do not; the decider
+   is `Typed.decide`, which answers at once, and not `Margin.decide`, whose
+   step bound is exponential in the longest word allowed). The last two,
    `1LA2LB0RA_1RA1LA---` and `1LA2LB0RA_1RA2LA---`, which shift the tape a
    cell each round, are three-part certificates as well: the round starts
    are exempt and settled by two inductions on the tape
@@ -288,7 +291,25 @@ Lean, one machine at a time (`decidability/certificates.md`):
    and accept none of the sample and one known machine, so the Lean core is
    at most 207,619 (it was about 1.17 million with twelve tests). Those are
    97,300 of the counting tool's core, 104,734 machines of the hand family
-   `Carry` and 5,586 of `OneTurn`, neither of which is in Lean. One
+   `Carry` and 5,586 of `OneTurn`, neither of which is in Lean. `OneTurn`
+   is in Lean in part since (`lean/Utmost/OneTurn.lean`,
+   `OneTurn.machineDecidedBy`, any number of states, two symbols; not yet a
+   route): a machine with a single left instruction is decided unless that
+   instruction is the loop `δ(q, 0) = (1, L, q)`. The argument was worked
+   out here, not taken from Pavlotskaya. It takes 11,185 of the tool's
+   35,107 one-left orbits and 4,230 of the 5,586 in the Lean core; the
+   other shape, 1,356 in the core, is a counter with resets or a
+   deterministic pushdown system by a hand analysis that is not finished
+   (`decidability/targets/4x2-structure.md`, section 3.6). An
+   observation about the `margin` route (2026-12-25): `Margin.decide` runs
+   the machine for a number of steps exponential in the longest word allowed
+   (32 cells in the route), with no early exit, so it passes the audit and
+   never returns in practice. In `(2, 3)` the two machines of this kind were
+   moved to `Typed.decide`, which follows a finite system and answers at
+   once. By count `typed` accepts every machine `margin` does, which is not
+   proved; before `(4, 2)` is claimed the margin machines should get the
+   same decider, by dropping the route or by proving that a margin table
+   passes the typed check. One
    thing stands between that theorem and a decider that passes the audit:
    the reduction's decider takes the smaller class's theorem as an argument
    (it searches for the exit from a closed set of states, and the theorem is
@@ -328,7 +349,21 @@ Lean, one machine at a time (`decidability/certificates.md`):
    left. Of the 34 machines the surveys found hardest, 29 are decided in the
    kernel, 26 of them by a plain closed set and rank
    (`lean/Decidability/M4N2/Special.lean`, `SpecialLabelled.lean`); #5, #11,
-   #18, #32 and #36 are not, nor are three halting free loops found since.
+   #18, #32 and #36 were not, nor were three halting free loops found since;
+   all eight are decided in the kernel too (2026-12-25,
+   `lean/Decidability/M4N2/Hard/`, theorems and deciders at `propext` and
+   `Quot.sound`), each by a three-part certificate: a rank with a set of
+   configurations exempt (one half-tape a block of ones, or a whole state),
+   and a proof by induction on the other half-tape that an exempt
+   configuration halts or enters the closed set, with the machine's block
+   rule (`k ↦ 3k + 1`, `u ↦ 4u/3`, `n ↦ 3n/2`, a binary counter run to its
+   end) as a lemma. Two of the free loops have an empty closed set: every
+   run halts. Each decider agrees with a plain run of 30,000 steps on every
+   tape of at most eight cells from every state. So every machine on the
+   lists of hardest known `(4, 2)` machines is decided, and no general
+   lemma came of it: the eight proofs share a skeleton and each block rule
+   is the machine's own (`decidability/targets/4x2-structure.md`, section
+   24).
    The conjecture that four states leave no room for a second multiplying
    class is false as stated: `---0LB_1RB1RC_1LA1RD_0LB0LD`, entering `1^n`
    on its left in state `A`, comes back with `1^(5n/3-1)`, `1^((5n+1)/3)` or
@@ -382,4 +417,15 @@ Lean, one machine at a time (`decidability/certificates.md`):
    one cell, so its proof could go through `TwoTag`.
 4. **Knees of the staircase:** `(3, 9) → (3, 8)` (still 2002 2-tag),
    `(9, 3) → (8, 3)`, and breaking the product-24 / 22-instruction floor with
-   `(4, 5)` or `(5, 4)` (product 20).
+   `(4, 5)` or `(5, 4)` (product 20). A third attempt at `(3, 8)` (2026-12-25,
+   `universality/3x8.md`, T1 to T9) found no machine and proved nothing. The
+   `(2, 17)` move does not apply to `(3, 9)`: no symbol there is used only
+   to restore. A new core does the count, both carries and the dispatch in
+   16 entries on six symbols, against 24 in `(3, 9)` (one cycle run on 2,775
+   random programs), but all three states are then spent on passes that
+   write on every marker, and the way back to the data front needs a fourth.
+   A 23-entry table on eight symbols does a whole cycle when one cell is
+   placed by hand each cycle (run on 2,887 random tapes); nothing in the
+   machine can supply that cell, since every entry on the blank moves left.
+   The note ends with the three things any one of which would make it a
+   machine.
