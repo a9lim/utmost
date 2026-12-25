@@ -2634,3 +2634,39 @@ the induction is on its length and needs no valuation.
 - `Hard/M36.lean`: `zig` (the run of `D` and `B`, by induction over the
   pairs), `absorb` (the pairs taken back, by induction), `mult`,
   `halts_odd`, `settles_fill`, `exempt_settles`, `decided`.
+
+### 24.4 #5 `---0LB_1LC0LC_0LD0LA_1RD1RB` **[L]**
+
+`D` fills blanks with ones, moving right. At the first one it meets, `B`
+steps one cell past it and flips that cell, and `C`, `A`, `B` in turn erase
+the one and the whole fill on their way back. With blanks left of the fill
+of `z` cells:
+
+- `z ≡ 0 (mod 3)`: `A` reaches the blanks and halts;
+- `z ≡ 2`: `C` does, and `D` starts a new fill two cells further left, which
+  is `z + 3` cells when it gets back to the cell `B` flipped;
+- `z ≡ 1`: `B` does and writes a one; `D` starts a fill of two behind it,
+  which meets that one with the `z + 1` cells just erased as a gap beyond it.
+  Each blank of a gap is the case `z ≡ 2` once (the one moves a cell right,
+  the fill grows by three), so the fill is `3z + 5` cells at the end of the
+  gap, and one more round puts the flipped cell back. This is 23.7's
+  `z ↦ 3z + c`.
+
+Every case takes a cell of the right half-tape. At its end the machine runs
+right for ever, over blanks or pushing a last one ahead of it.
+
+- Exempt set: `ABCD:1*[.].*`. Closed set: the one the default search finds,
+  127 × 15 side states. The argument needs three facts about it, each a
+  `decide`: it holds `D` on the blank past the end of the tape behind any
+  block of ones, and `D` on a last one behind a block of `3j + 1` or
+  `3j + 2`. The classes of `1^z` in the left automaton are `0, 1, 3, 7, 1,
+  3, 7, …`, and nothing else leads to them (`dL_pre`, 254 cases), which is
+  how a class of the exempt set is turned back into a tape. Rank: 4 levels,
+  39 s to find; the module builds in 40 s.
+- `Hard/M5.lean`: `erase`, `back0`/`back1`/`back2` (the three residues),
+  `gap` (by induction over the gap), `mult`, `settles_fill`,
+  `exempt_settles`, `decided`.
+
+"The other side has many words" (23.7) is the left half-tape, which the
+erasing states rewrite. With the exempt set on that side the many words are
+the rank's business, and the search has no trouble with them.
