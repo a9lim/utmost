@@ -209,6 +209,20 @@ UTM encoders (`StandardUTMWitness` / `UniformUTMWitness`) must be computable
   and `Decidability.M2N3.decidedBy : DecidedBy decide`, over the table
   `Generated.M2N3.Table`. It is not imported by `Decidability.lean` and not
   part of the default build; see "The class (2, 3)" below.
+- `Decidability/M3N2/Families.lean` — `Decidability.M3N2.named`, every
+  structural family stated for `(3, 2)` with its name and the measured cost
+  of its test, and `Decidability.M3N2.family`, the union of the six the
+  table is checked against (the two widest windows cost more than the
+  certificates of their machines and are left out).
+- `Decidability/M3N2.lean` — The class `(3, 2)`: `Decidability.M3N2.decide`,
+  `Decidability.M3N2.decidedBy : DecidedBy decide` over the table
+  `Generated.M3N2.Table`, and `four_of_irreducible`, which hands that theorem
+  to `M4N2.decidedBy_of_three`. Not imported by `Decidability.lean` and not
+  part of the default build; see "The class (3, 2)" below.
+- `Routes.lean` — The executable `routes`: for each machine on standard input
+  it prints the first family of `Decidability.M3N2.named` that accepts it, by
+  running the Lean tests compiled. The emitter reads its output in place of a
+  Rust copy of each test. Not a default target.
 - `Universality.lean` — Root import for proved standard UTM cells (`Universality/M2N17.lean`, `M14N2.lean`, …).
 - `Universality/M3N9.lean` — Kudlek and Rogozhin's machine with 3 states and
   9 symbols is a standard universal Turing machine:
@@ -244,7 +258,7 @@ target of its own, `M2N3`, which is not a default target. From the repository
 root:
 
 ```bash
-rm -rf lean/Generated
+rm -rf lean/Generated/M2N3
 cargo run --release -- rank 2 3 --families frontier,never-left --threads 24 \
     --certs decidability/data/2x3-certs-raised.txt \
     --proved decidability/data/2x3-proved.tsv \
@@ -261,7 +275,7 @@ The first command searches a closed set and a rank for every machine that no
 family decides and that has neither a certificate in a `--certs` file nor a
 theorem in a `--proved` file, and writes `lean/Generated/M2N3/Table.lean` and
 the modules under `lean/Generated/M2N3/Table/` (`.gitignore` leaves
-`lean/Generated/` out). `rm -rf lean/Generated` comes first because the
+`lean/Generated/` out). `rm -rf lean/Generated/M2N3` comes first because the
 emitter refuses to write next to part modules of an earlier layout. The
 certificates found are kept in `target/2x3-certs.txt`; to emit again without
 searching, replace `--certs-out target/2x3-certs.txt` by
@@ -322,3 +336,84 @@ What goes where when the table changes:
   tests ever disagree the proof is not at risk: a machine the Rust test
   accepts and the Lean test does not is a row without a certificate, and its
   chunk fails.
+
+## The class (3, 2)
+
+`Decidability.M3N2.decidedBy` rests on a table of 8,262 certificates, and on
+six structural families for the other 145,667 rows
+([`../decidability/targets/3x2.md`](../decidability/targets/3x2.md) has the
+counts and the measurements). Like the `(2, 3)` table it is emitted and not
+committed, under a Lake target of its own, `M3N2`. From the repository root:
+
+```bash
+# 1. The rows: the least machine of every orbit with a halting transition.
+cargo run --release -- rank 3 2 --no-search --out target/3x2-rows.tsv
+
+# 2. The family that accepts each row, by the Lean tests themselves.
+(cd lean && lake build routes &&
+    .lake/build/bin/routes 3 2 < ../target/3x2-rows.tsv > ../target/3x2-routes.tsv)
+
+# 3. Certificates for the rows no family of the table accepts, and the table.
+R=target/3x2-routes.tsv
+rm -rf lean/Generated/M3N2
+cargo run --release -- rank 3 2 --threads 24 \
+    --families "frontier,reducible@$R,absorb@$R,first-visit@$R,window-cell@$R,window-1@$R" \
+    --certs decidability/data/3x2-certs-raised.txt \
+    --certs decidability/data/3x2-certs-docket.txt \
+    --certs-out target/3x2-certs.txt --out target/3x2-missing.tsv \
+    --lean Generated.M3N2.Table --lean-root lean \
+    --chunk-certs 64 --chunk-rows 371293 --chunk-weight 150000 --row-weight 40 \
+    --split-weight 150000 --file-chunks 1 \
+    --family-term Decidability.M3N2.family \
+    --family-import Decidability.M3N2.Families
+
+# 4. The kernel.
+cd lean && lake build M3N2
+```
+
+Step 1 writes the 153,929 rows, one machine a line. Step 2 runs every family
+of `Decidability.M3N2.named` on each, compiled, and writes for each machine
+some family accepts a line with the machine, the family's name and the cost
+of its test in microseconds (95 seconds here in one process; the input can be
+cut into parts and the outputs concatenated). Step 3 takes the families from
+that file: `NAME@FILE` is the family `NAME` as the lines of `FILE` give it, so
+no test is written twice. The list has to be the families of
+`Decidability.M3N2.family` in its order, with `frontier` from the emitter's
+own copy. The lines of `window-2` and `window-3` in the file are not used:
+those 5,655 machines get certificates, which cost the kernel less than the
+wide windows. The search takes 3 CPU-minutes for the 8,262 machines, 5 of
+them read from the two `--certs` files, and leaves no machine without a
+certificate (`target/3x2-missing.tsv` is empty). To emit again without
+searching, replace `--certs-out target/3x2-certs.txt` by
+`--certs target/3x2-certs.txt --no-search`. Step 4 builds the table and then
+`Decidability/M3N2.lean`, whose last lines print the axioms of the decider
+and of the theorem.
+
+The layout is 401 chunks, each a module of its own, and 28 modules for the 4
+certificates over the split weight, 5.5 MB in all. What differs from `(2, 3)`
+is `--row-weight 40`. This class has few certificates among many rows, and a
+chunk's weight in certificates says little about what the kernel does for it:
+the walk over a chunk's codes costs about 2.5 ms for each table it reaches
+(11 symmetries are tried at every node), each family test costs what its line
+of `named` says, and a row with a certificate first fails all six tests,
+0.1 s measured alone and about twice that inside a chunk. Without a bound on
+that, a chunk of 64 light certificates
+spread over 69,000 codes took 90 CPU-seconds and 24 GB here. So the emitter
+counts all of it in the weight that `--chunk-weight` bounds: 40 for every
+table the walk reaches (it walks the tree as `Cell.sweep` does), and for each
+family read from a file the cost of its test on every row it is tried on,
+twice that where it fails, at one unit for 50 microseconds. The comment of a
+chunk gives both weights. Measured here on ten chunks drawn at random and the
+one with the most certificates, each of weight near 150,000: 10 to 14
+CPU-seconds and 3.0 to 3.5 GB each, whatever the mix of certificates, tests
+and walk. The four split certificates build
+in 67 CPU-seconds together, 4.1 GB at most. The table's total weight is
+5.8 × 10⁷, which at the sample's 84 microseconds a unit is about 80
+CPU-minutes on this machine; that total is a projection, and the whole table
+has not been built here.
+
+A machine that gets a certificate or a theorem later goes where it does for
+`(2, 3)`: a line of `decidability/data/3x2-certs-raised.txt` or of a
+`--proved` file. A family added to `Decidability.M3N2.family` goes into
+`named` with its cost, and its name into `--families` as `NAME@$R` at the
+same place in the list, after running step 2 again.

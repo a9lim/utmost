@@ -37,6 +37,17 @@ pub struct Family {
     pub applies: fn(u8, u8) -> bool,
     pub test: fn(&Table) -> bool,
     pub listed: Option<&'static HashSet<u128>>,
+    /// What the kernel spends on the Lean test where it passes, in
+    /// microseconds, for laying out a table (`cell::Layout`). The families of
+    /// [`FAMILIES`] take well under a millisecond and are not counted; a
+    /// family read from a file costs what the file says.
+    pub cost: u64,
+}
+
+impl std::fmt::Debug for Family {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        write!(f, "Family({})", self.name)
+    }
 }
 
 impl Family {
@@ -57,6 +68,7 @@ pub const FAMILIES: &[Family] = &[
         applies: |_, _| true,
         test: frontier,
         listed: None,
+        cost: 0,
     },
     Family {
         name: "never-left",
@@ -64,6 +76,7 @@ pub const FAMILIES: &[Family] = &[
         applies: |m, _| m == 2,
         test: never_left,
         listed: None,
+        cost: 0,
     },
 ];
 
@@ -75,13 +88,14 @@ pub fn parse_list(text: &str, m: u8, n: u8) -> Result<Vec<&'static Family>, Stri
     for item in text.split(',').map(str::trim).filter(|s| !s.is_empty()) {
         if let Some((name, path)) = item.split_once('@') {
             let text = std::fs::read_to_string(path).map_err(|e| format!("{path}: {e}"))?;
-            let codes = listed(&text, name, m, n).map_err(|e| format!("{path}: {e}"))?;
+            let (codes, cost) = listed(&text, name, m, n).map_err(|e| format!("{path}: {e}"))?;
             let family: &'static Family = Box::leak(Box::new(Family {
                 name: Box::leak(name.to_string().into_boxed_str()),
                 lean: Box::leak(format!("as listed in {path}").into_boxed_str()),
                 applies: |_, _| true,
                 test: |_| false,
                 listed: Some(Box::leak(Box::new(codes))),
+                cost,
             }));
             out.push(family);
             continue;
@@ -102,10 +116,13 @@ pub fn parse_list(text: &str, m: u8, n: u8) -> Result<Vec<&'static Family>, Stri
 /// a machine of the class in standard format, alone or as the first of
 /// several fields separated by tabs. With three fields or more the third
 /// names the line's family, as in the output of `lake exe routes`, and only
-/// the lines of `name` count. Blank lines and lines that start with `#` are
-/// skipped.
-pub fn listed(text: &str, name: &str, m: u8, n: u8) -> Result<HashSet<u128>, String> {
+/// the lines of `name` count. A fourth field is the cost of the family's test
+/// in microseconds ([`Family::cost`]); the largest one found is returned with
+/// the codes, or `0` if no line has one. Blank lines and lines that start
+/// with `#` are skipped.
+pub fn listed(text: &str, name: &str, m: u8, n: u8) -> Result<(HashSet<u128>, u64), String> {
     let mut codes = HashSet::new();
+    let mut cost = 0u64;
     for line in text.lines() {
         if line.trim().is_empty() || line.starts_with('#') {
             continue;
@@ -120,9 +137,13 @@ pub fn listed(text: &str, name: &str, m: u8, n: u8) -> Result<HashSet<u128>, Str
         if (table.m, table.n) != (m, n) {
             return Err(format!("{spec}: not a machine of the class ({m}, {n})"));
         }
+        if let Some(field) = fields.get(3) {
+            let micros: u64 = field.trim().parse().map_err(|_| format!("{spec}: '{field}' is not a cost"))?;
+            cost = cost.max(micros);
+        }
         codes.insert(table.index());
     }
-    Ok(codes)
+    Ok((codes, cost))
 }
 
 /// The first family of `list` that accepts `t`, as its index.
@@ -211,11 +232,13 @@ mod tests {
     fn a_listed_family_accepts_its_lines() {
         let text = "# from routes\n1RB1LB_1LA---_------\t1\treducible\t2500\n\
                     1RB---_1LC0RA_0LA1RC\t4\twindow-cell\t13000\n";
-        let codes = listed(text, "reducible", 3, 2).unwrap();
-        assert_eq!(codes.len(), 1);
+        let (codes, cost) = listed(text, "reducible", 3, 2).unwrap();
+        assert_eq!((codes.len(), cost), (1, 2500));
         assert!(codes.contains(&table("1RB1LB_1LA---_------").index()));
-        // One field a line: every line counts, whatever the name.
-        assert_eq!(listed("1RB1LB_1LA---_------\n\n1RB---_1LC0RA_0LA1RC\n", "any", 3, 2).unwrap().len(), 2);
+        // One field a line: every line counts, whatever the name, at no cost.
+        let (codes, cost) = listed("1RB1LB_1LA---_------\n\n1RB---_1LC0RA_0LA1RC\n", "any", 3, 2).unwrap();
+        assert_eq!((codes.len(), cost), (2, 0));
+        assert!(listed("1RB1LB_1LA---_------\t1\treducible\tcheap\n", "reducible", 3, 2).is_err());
         // A machine of another class, and a line that is no machine.
         assert!(listed("1RB1LB_1LA---\n", "any", 3, 2).is_err());
         assert!(listed("machine\n", "any", 3, 2).is_err());
