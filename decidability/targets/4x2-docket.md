@@ -229,3 +229,158 @@ end of the file is rewritten from them.
   span 16 unresolved (run), and with one cell on each side has a rank
   (rust; kernel: 26 s, 5.3 GB, axioms `[propext, Quot.sound]`). 128
   certified.
+- **Last passes.** The block and stretch-origin labellings as a rung group
+  (`ladder.py --rungs blocks`) on the twelve other open machines: nothing.
+  Audits to span 14 (span 16 or 18 for five of them): every open machine
+  has a closed set that leaves no start unresolved (run). Slowest halts by
+  span, to span 18, correct the earlier reading of two machines:
+  `0LA0RB_1RA0LC_1LD---_1LB0LD` is quadratic (… 179 228 348 348 399 553
+  553), and `---1LB_0LC0LB_1LA0RD_1RC1RD`, on which every start halts,
+  doubles every five cells (34 | 63 … 98 | 187 … 226 | 439 … 472 at spans
+  4 | 5–9 | 10–14 | 15–18): exponential.
+
+## Summary
+
+### Numbers
+
+Of the 141 sample machines with no certificate at 30 s, **128 now have
+one** and 13 do not. All 128 are lines of `../data/4x2-certs-docket.txt`
+and pass `utmost rank 4 2 --from ../data/4x2-core-sample4000-no-certificate.tsv
+--certs ../data/4x2-certs-docket.txt --no-search` (rust). Seven were also
+emitted as Lean and checked by the kernel, axioms `[propext, Quot.sound]`:
+the four built by analysis and three over cycler-built closed sets.
+`../data/4x2-docket-sample.tsv` has the route and the options for each
+machine.
+
+| route | machines |
+| --- | ---: |
+| the same search at 120 s | 25 |
+| one labelling over the search's closed set (menu 59, ladder 26) | 85 |
+| closed set built from the machine's cyclers, then a labelling | 14 |
+| sides or labelling chosen from an analysis of the machine | 4 |
+| no certificate | 13 |
+
+The labellings of the 99 in rows two and three: one cell next to the
+head, on one side or both, 52; two cells 15; three cells 7; the length of
+the run of ones or of blanks next to the head modulo 2, 3 or 4 (the
+tables `q2 q3 q4 z2 z3 z4` of `ladder.py`) 17; parity or presence of ones
+4; none beyond the new closed set 4.
+
+The 109 timeouts were mostly not slow: at 120 s, 25 finish, 75 end with
+"no rank" and 9 time out again. What decides a machine is the labelling
+and the size of the closed set, not the time given to the search.
+
+### What the machines do
+
+By halting time (slowest halt against span, run, span 9 to 18): four
+machines are exponential and all the others linear or quadratic. No
+machine shows the signature of a free loop (`spikes.py`, run, blocks of
+40 to 104 ones), none needs an exempt set, and none shows irregular
+halting times of the Collatz kind: **no machine of the sample looks like
+an open problem.**
+
+Kinds met, with the machine worked in the log:
+
+- **Sweepers and zigzags that one, two or three cells settle** (74 of the
+  99): the search's closed set is right and its classes are too coarse
+  for a rank. `---1LB_1LC1RD_1LA0LC_1RA0RB`, three cells left and one
+  right.
+- **Run-length residues** (17): a pass changes a run by a fixed number of
+  cells and what halts depends on the length modulo 2, 3 or 4.
+  `---0LB_1LB1LC_1RD0LD_0LA0RB` (modulo 3 on both sides, 26 levels,
+  kernel); the exponential `---0LB_0RC1LD_1RC0LD_0LC0LA` (`q3` left, `z3`
+  right).
+- **Travellers the search's survey misses** (no closed set, or one that
+  is incomplete from span 7 to 10): gliders of period 42, 87 and 429 and
+  one-sided travellers. `0LB---_1RC1RB_1LD0RC_1LA1LC` and
+  `0LB---_1RC0RD_1LD0RB_0RC0LA` (kernel). `fixset.py` and `autoset.sh`
+  now do this without a reading of the machine.
+- **Closed sets that are right and far too large**: the search's set for
+  `---0LB_1RC0LA_1RD1LC_1RB0LD` has 52,893 transitions, the one built
+  from its two cyclers 839 (kernel).
+- **A carrier of blocks of every length** (new here):
+  `---1LB_0LC0RB_1RC1RD_0LA1LD`, one glider for each `k`, period
+  `30 + 12k`. No finite list of cyclers completes the closed set; a block
+  automaton does (`block.py`, kernel).
+
+### What is left: 13
+
+Each has a closed set with no start unresolved up to span 14 (run), so
+for each the open part is the rank, or a closed set small enough to
+search over.
+
+- **Zigzags with a small closed set and no rank found** (8; linear or
+  quadratic). `0LA1LB_1RC1LA_1RD0RC_1RA---`: closed set of 2 by 2 states,
+  50 transitions, slowest halt 115 steps at span 14, and no rank under
+  any labelling tried at 2,000,000 conflicts. Read by hand: moving left
+  the head skips blanks and pairs `11` and turns at a single `1`; moving
+  right it erases a run, writes `11` after it, and halts if the cell
+  after the first of them is already `1`. The others:
+  `---1LB_0LC1LD_0RD0LA_1RC0LD`, `0LA0RB_1RA1LC_0LD---_1LB0LD`,
+  `---1LB_1LC0LB_1RD0LA_0RD1RC`, `0LA0RB_1RA0LC_1LD---_1LB0LD`,
+  `---0LB_1LC1RD_1LA1LC_1RB0RB`, `0LB1LC_1LA0RD_1LB---_1RB0RB` (2,644
+  transitions), `---0LB_0LC1RC_1LA0RD_1RD1RC` (1,130). The additive
+  ranks of `lprank.py` stop after one level on the four tried. Guess: a
+  rank exists for each and wants a labelling read off the machine's
+  macro rules, as the modulo-3 sweeper did.
+- **Counters** (3; exponential). `0LA1RB_0RC1RD_1LA0RB_0RB---`: a binary
+  counter on alternate cells to the right of a wall, which halts when a
+  carry meets a `1` in the wrong place; from `A:1[0]` it counts for ever,
+  the right end advancing at steps 8, 22, 52, 114, 240, … (run to 32,739),
+  so its non-halting runs are not cyclers. `0LA1RB_0RC---_1LA0RD_0RB0LD`
+  is the same in three cells a digit. `---1LB_0LC0LB_1LA0RD_1RC1RD`
+  halts from every start, in time that doubles every five cells. These
+  belong with the counters of `4x2-open.md` and were not taken further.
+- **A bouncer among the non-halting runs** (1).
+  `0LB---_1RC0LC_0RD0RA_1LA1RB`: from `B:[0]` the tape grows as
+  `(101110)^k` at both ends, quadratically; the search's closed set (12
+  by 59) is complete and no rank is found over it.
+- **A long glider** (1). `0LB---_0LC0RC_0RD1LA_1RB0RB`: period 429; the
+  complete closed set has 159 by 91 states.
+
+### Recipe
+
+For a machine with no certificate at 30 s, in this order, each search at
+20 to 40 s and 150,000 to 300,000 conflicts (a failing search uses its
+whole budget, so small budgets matter more than the order):
+
+1. `ladder.py --rungs quick`: one cell right, one left, one on both, two
+   right, two left, `q3` both, `q2` both, two on both.
+2. `utmost rank --time-limit 120` on what is left.
+3. `ladder.py --rungs runs,windows` on closed sets under about 1,000
+   transitions: run lengths modulo 3, 2, 4 on either side and mixed,
+   windows up to three cells.
+4. `CYCLER_PMAX=1500 autoset.sh`: the closed set from the cyclers of the
+   starts up to span 6, completed for the starts up to span 9 (12 is
+   better); then steps 1 and 3 over that set.
+5. `docket … --growth 14` on what is left: unresolved starts at larger
+   spans that are cyclers of a growing family mean a block carrier
+   (`block.py`); starts that neither halt nor cycle mean a counter or a
+   bouncer.
+
+On the sample: steps 1 to 3 certify 110 of the 141, step 4 another 14,
+analysis 4. The order of steps 1 and 2 was the reverse here; that step 1
+would also settle most of the 25 of step 2 is a guess.
+
+### Estimate for the class
+
+The docket of the class is about 141/4,000 of 114,161: 4,000 machines
+(3,400 to 4,700). The recipe without any analysis certifies 124 of 141,
+88%; with the block automaton where step 5 calls for it, 125. What it
+leaves is 13 to 16 of 4,000 sampled: 370 to 460 machines of the class by
+the point estimate, 200 to 700 with the sampling error. By kind (guess,
+from 13 machines): 230 zigzags that want a labelling of their own, 90
+counters, and a few tens each of block carriers, bouncers and long
+gliders. The sample is too small to exclude a kind rarer than one
+machine in 1,300 of the core, about 90 machines.
+
+### Tools
+
+Scripts in `../docket4x2/`: `triage.py` (batch rerun), `menu.py` and
+`ladder.py` (labellings; rung groups `quick minquick runs windows pairs
+mixed blocks deep min`), `cycler.py`, `autocycler.py`, `fixset.py`,
+`autoset.sh` (closed sets from cyclers), `block.py` (block automaton),
+`tm.py`, `fates.py`, `slowest.py`, `spikes.py`, `growth.sh` (reading a
+machine), `assemble.py` (the certificate file and the table).
+`examples/docket.rs` was not changed: every labelling is passed as a
+table to `--lprod` and `--rprod`.

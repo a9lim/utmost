@@ -22,6 +22,10 @@ Rungs:
   quick    the labellings that settled most machines of the sample: one or
            two cells on one side, one on both, q3 and q2 on both, two on both
   minquick the quick rungs over the minimized closed set (--minimize)
+  blocks   the automata of `block.py` for `0* (10)^a w` and `0* 1^a w`, and
+           the one that remembers how the alternating stretch next to the
+           head began (at the blank end, after 11, after 00), on either
+           side and on both
   deep     three labellings (one cell both sides, two cells both sides, q3
            both sides) meant for a long search: use with --conflicts 2000000
   runs     qK and zK for K = 2, 3, 4 on both sides, on one, and one of each:
@@ -100,6 +104,13 @@ def rungs(names):
                 out.append(["--rprod", z(k)])
                 out.append(["--lprod", q(k), "--rprod", z(k)])
                 out.append(["--lprod", z(k), "--rprod", q(k)])
+        elif name == "blocks":
+            import block
+            mode = "0,1/2,3/5,1/4,3/5,3/5,6/5,3"
+            labs = [mode, block.table("10", 1), block.table("1", 2), block.table("10", 2)]
+            for a in labs:
+                out += [["--lprod", a], ["--rprod", a], ["--lprod", a, "--rprod", a]]
+            out += [["--lprod", mode, "--rprod", mode] + win(1, 1)]
         elif name == "deep":
             out += [win(1, 1), win(2, 2), ["--lprod", q(3), "--rprod", q(3)]]
         elif name == "min":
