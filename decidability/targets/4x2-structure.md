@@ -1442,3 +1442,20 @@ over machines outside the family was stopped and redone with small bounds);
 the samples of sections 16 to 18; the procedure on the example starts of
 the 34 machines of the 49 that are left. No dynamic probe over the core.
 Nothing was looked up outside the repository.
+
+## 19. The multiplier regime
+
+Added 2026-12-25, by a separate session working only on the machines whose
+visits to the open side go deep (section 17: 42 of a sample of 240), and on
+the 34 machines of `4x2-open.md` left in the core. Marks as in the rest of
+the note; **[count]** is a count by `examples/multipliers.rs`. Written as
+the work went, so later subsections may correct earlier ones.
+
+### 19.0 Plan
+
+1. What a multiplier in four states has to look like: what a round is, where
+   its fuel lives, how it stops. Sources: the 28 round maps of `4x2-open.md`
+   and traces of deep-visit machines sampled from the core.
+2. The second free class without a fence.
+3. One integer multiplier and one fuelled rational multiplier taken to the
+   kernel with the three-part certificate.
