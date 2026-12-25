@@ -8,6 +8,7 @@ import Utmost.Sustained
 import Utmost.Fenced
 import Utmost.Pushdown
 import Utmost.OneInk
+import Utmost.DeadHalt
 import Decidability.M2N2
 
 /-!
@@ -20,9 +21,9 @@ the four-state core are (`decidedBy_of_core`).
 **The routes.** `routes` lists every family that is read off the table and
 proved for any number of states and symbols, each as a test and a decider
 with no proof attached (`Utmost.Route`): the five of section 3 of the note,
-in the order of its tree, then the family of `Utmost/Frontier.lean`, those of
-`Utmost/Absorb.lean` and `Utmost/FirstVisit.lean`, and four windows of
-`Utmost/Window.lean`. `routes_sound` is the list of their theorems.
+in the order of its tree, then `Utmost/DeadHalt.lean` at depth 20, the family
+of `Utmost/Frontier.lean`, those of `Utmost/Absorb.lean` and
+`Utmost/FirstVisit.lean`, and four windows of `Utmost/Window.lean`. `routes_sound` is the list of their theorems.
 
 **The core.** `Core M`: all states of `M` reach each other (`Irreducible`),
 `M` has a halting transition, and no route accepts it. Nothing is proved
@@ -61,6 +62,7 @@ def routes : List (Route m n) := [
   ⟨"pushdown", fun M => Pushdown.popsB M || Pushdown.popsB M.reflect, Pushdown.decide⟩,
   ⟨"sustained-3", fun M => Sustained.sustainB M 3 || Sustained.sustainB M.reflect 3,
     Sustained.decide 3⟩,
+  ⟨"dead-halt-20", DeadHalt.deadB 20, DeadHalt.decide 20⟩,
   ⟨"frontier", fun M => Frontier.noTwoLeftB M || Frontier.noTwoLeftB M.reflect,
     Frontier.decideEither⟩,
   ⟨"absorb", fun M => Absorb.soaksB M && Absorb.soaksB M.reflect, Absorb.decide⟩,
@@ -78,7 +80,7 @@ def routes : List (Route m n) := [
 /-- Every route decides the machines it accepts. -/
 theorem routes_sound : Route.AllSound (routes : List (Route m n)) :=
   ⟨OneSided.machineDecidedBy, Fenced.machineDecidedBy, OneInk.machineDecidedBy,
-    Pushdown.machineDecidedBy, Sustained.machineDecidedBy 3,
+    Pushdown.machineDecidedBy, Sustained.machineDecidedBy 3, DeadHalt.machineDecidedBy 20,
     Frontier.machineDecidedBy_either, Absorb.machineDecidedBy, FirstVisit.machineDecidedBy,
     Window.machineDecidedBy 0 0, Window.machineDecidedBy 1 0, Window.machineDecidedBy 2 1,
     Window.machineDecidedBy 3 2, trivial⟩
@@ -154,14 +156,14 @@ theorem windowed_decided : MachineDecidedBy windowed (Window.decide 3 2 windowed
   Window.machineDecidedBy 3 2 windowed windowed_test
 
 /-- No route before the last accepts it. -/
-theorem windowed_late : Route.accepts (routes.take 11) windowed = false := by
+theorem windowed_late : Route.accepts (routes.take 12) windowed = false := by
   decide +kernel
 
 /-- It is not in the core. -/
 theorem windowed_not_core : ¬ Core windowed := by
   intro h
   have hacc : Route.accepts routes windowed = true :=
-    Route.accepts_of_getElem? routes 11 "window-3"
+    Route.accepts_of_getElem? routes 12 "window-3"
       (fun M => Window.winTest M 3 2 || Window.winTest M.reflect 3 2) (Window.decide 3 2)
       windowed rfl windowed_test
   rw [h.2.2] at hacc
