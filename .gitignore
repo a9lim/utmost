@@ -1,5 +1,7 @@
 /target
 lean/.lake/
+decidability/structure/leantests/.lake/
+decidability/structure/leantests/lake-manifest.json
 *.olean
 *.ilean
 *.c

@@ -10,8 +10,9 @@ read. Each case carries one of four marks:
 - **conjecture**: expected, not shown.
 
 The split is not finished. Seven arguments cover 215,856 of the 230,599
-machines that have a halting instruction, and the first two of them, which
-cover 139,471, are theorems in Lean. The last case is a residue of 14,743
+machines that have a halting instruction, and six of them, which cover
+214,679, are theorems in Lean; the seventh, C6, shows only that a decider
+exists. The last case is a residue of 14,743
 machines for which this note has no argument, listed in
 [`../structure/residue.txt`](../structure/residue.txt). That is far from a
 short list of exceptions, and the section on the residue says what is known
@@ -480,12 +481,25 @@ and an outer edge, so the test is the one above.
 machine for each of the one-cell window, radius 1 and radius 2.
 
 What is not in Lean: the counts, and that the Lean test passes exactly the
-machines `crossing.c` passes. Compiled, it gives the same answer as
-`crossing.c` in each direction on all 230,599 representatives at radius 1, and
-on all 54,253 that reach C7 at radius 2 (38,214 pass, which is 23,963 + 14,251).
-At radius 3 it agrees on the 1,231 machines that pass there and not at radius
-2, and on 6 machines that fail; a machine that fails is slow, because the
-labels climb to the bound before the test gives up. Radius 4 was not compared.
+machines `crossing.c` passes. It cannot pass more, since labels that pass the
+check exist only when no component is bad. It could pass fewer: the search
+gives up when a label would exceed `8·(a + b + 1) + 8` (`Window.labCap`; the
+largest label met at radius 3 was 13). Compiled, it gives the same answer as
+`crossing.c` in each direction
+
+- at radius 1, on all 230,599 representatives;
+- at radius 2, on all 54,253 that reach C7 (38,214 pass, which is
+  23,963 + 14,251);
+- at radius 3, on the 1,231 that pass there and not at radius 2, and on 1,500
+  of the 14,808 that fail;
+- at radius 4, on the 65 that pass and on 40 of the 14,743 that fail.
+
+So no machine is known to be lost. In the kernel, on a machine given by its
+code (`TM.ofCode`), the test takes about 10 ms for the one-cell window, 60 ms
+at radius 1, 1 s at radius 2 and 15 s at radius 3. The decider is
+`Crossing.decide` with `C = 2·labBound + 1`, a bound far too large to run for
+any but the one-cell window; it is a decider in the sense the definition asks
+for and no more.
 
 Larger radii add little: 65 machines at radius 4. Many machines of C8 do have
 boundedly many crossings in every halting computation but no window shows it,
@@ -610,10 +624,13 @@ the list of them was not available to me. And `NeverLeft.decide` mentions
 `Classical.choice` (see C2), which a class decider built from it would
 inherit.
 
-C3, C4 and C5 are also tests on the table, with deciders that just run the
-machine for a computed number of steps, so each would be a `Family` once its
-bound is proved in Lean: 35,698 more rows. C7 is a test on the machine too,
-but an expensive one for the kernel (a graph on up to 104,976 nodes).
+C3, C4, C5 and C7 are families as well: `Window.cell`, `FirstVisit.family`,
+`Absorb.family` and `Window.radius K`, 75,208 more rows. The tests of C3, C4
+and C5 cost the kernel milliseconds a machine. That of C7 costs about 60 ms at
+radius 1, 1 s at radius 2 and 15 s at radius 3, so the 15,547 machines beyond
+radius 1 are hours of kernel time in all. A window test that fails costs more
+than one that passes, so a row does better to name the window it passes by
+than to try them in turn.
 
 ## Three starting guesses, and what became of them
 
@@ -643,6 +660,19 @@ python3 decidability/structure/cases.py all23.txt --crossing ./crossing \
 About two minutes. The script prints the table above and where the seven
 exponential machines fall.
 
+The tests of the Lean families, compiled, for comparison with the script
+(`leantests/Main.lean` says what each column is):
+
+```
+cd decidability/structure/leantests && lake build leantests
+.lake/build/bin/leantests < all23.txt             # C4 and C5, both directions
+.lake/build/bin/leantests 0,0 1,0 < all23.txt     # one cell and radius 1
+./crossing 1 < all23.txt                          # the columns to compare with
+```
+
+One cell and radius 1 take about a minute on all representatives, radius 2
+about 10 ms a machine, radius 3 up to half a second, radius 4 about 10 s.
+
 Also run while writing this, as checks on the hand arguments and not as part
 of them: 4,800 simulated runs for each of C3, C4 and C5 (120 machines, 40
 random starts of span up to 10, 1,500 steps), testing the claim each argument
@@ -654,7 +684,12 @@ first visit to a non-blank cell; no turn after leaving the hull. No violation.
 - The counts of C1 and C2 are from `cases.py`, not from Lean. The Lean
   theorems say that a machine passing the test is decided; how many machines
   pass is counted outside the kernel.
-- C3, C4 and C5 are not formalised. C4 and C5 need no lemma beyond their own
-  paragraph; C3 needs the crossing lemma, which is the largest piece.
+- The counts of C3, C4, C5 and C7 are from `cases.py` and `crossing.c` in the
+  same way. Each section says on which machines the Lean test was compared
+  with the script's.
+- For C4 the Lean decider runs for a time exponential in the tape; the
+  quadratic bound is by hand. For C3 and C7 the decider's bound is too large
+  to run. A window test that the kernel runs faster would need no new proof,
+  only another way to compute the labels that `Window.check` checks.
 - C6 needs its constants computed.
 - C8.
