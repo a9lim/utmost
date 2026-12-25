@@ -29,3 +29,10 @@ name = "M3N2"
 [[lean_exe]]
 name = "routes"
 root = "Routes"
+
+# `lake exe cores 4 2 < machines` prints, for each machine, which routes of
+# `Decidability.M4N2.routes` accept it, by running the Lean tests compiled.
+# Not a default target.
+[[lean_exe]]
+name = "cores"
+root = "Cores"

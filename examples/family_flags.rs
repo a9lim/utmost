@@ -10,10 +10,24 @@
 //! the file (first tab-separated field of each line), five letters `0`/`1`:
 //! `OneSided`, `Fenced` (which contains `BlankKept`), `OneInk`, `Pushdown`,
 //! `Sustained`. The test functions are copies of those in `structure.rs`.
+//!
+//! ```bash
+//! cargo run --release --example family_flags -- --connected 4 2 [--depth 3]
+//! ```
+//!
+//! lists instead the orbit representatives of a class that have a halting
+//! transition and a strongly connected state graph, the machines `structure.rs`
+//! counts as case B, each with the same five letters and a sixth for `OneTurn`
+//! (two symbols and a single instruction in one direction). The lines come in
+//! no fixed order. `lake exe cores 4 2` (`lean/Cores.lean`) reads this list.
 
 use std::env;
 use std::fs;
+use std::io::Write;
+use std::sync::atomic::{AtomicUsize, Ordering};
+use std::thread;
 
+use utmost::enumerate::{Enumerator, Table};
 use utmost::tm::{Action, Dir, Machine};
 
 /// The table as a list of `(state, symbol, write, dir, next)`.
@@ -31,7 +45,6 @@ fn steps(m: &Machine) -> Vec<(usize, usize, usize, Dir, usize)> {
 
 /// Strongly connected components of the state graph, as a component index per
 /// state, numbered so that every edge goes to an equal or larger index.
-#[allow(dead_code)]
 fn components(k: usize, st: &[(usize, usize, usize, Dir, usize)]) -> Vec<usize> {
     let mut reach = vec![vec![false; k]; k];
     for q in 0..k {
@@ -271,43 +284,93 @@ fn sustained_cycle_toward(
 }
 
 
+/// The six letters of a machine: `OneSided`, `Fenced`, `OneInk`, `Pushdown`,
+/// `Sustained`, `OneTurn`.
+fn flags(machine: &Machine, depth: usize) -> String {
+    let k = machine.states as usize;
+    let st = steps(machine);
+    let one_sided =
+        !has_cycle_toward(k, &st, Dir::Left) || !has_cycle_toward(k, &st, Dir::Right);
+    let fenced = fence(k, &st, Dir::Left).is_some() && fence(k, &st, Dir::Right).is_some();
+    let one_ink = match st.first() {
+        Some(&(_, _, w0, _, _)) => w0 != 0 && st.iter().all(|&(_, _, w, _, _)| w == w0),
+        None => false,
+    };
+    let pushdown = st.iter().all(|x| x.3 != Dir::Left || x.2 == 0)
+        || st.iter().all(|x| x.3 != Dir::Right || x.2 == 0);
+    let sustained = depth > 0
+        && (!sustained_cycle_toward(k, &st, Dir::Left, depth)
+            || !sustained_cycle_toward(k, &st, Dir::Right, depth));
+    let lefts = st.iter().filter(|x| x.3 == Dir::Left).count();
+    let one_turn = machine.symbols == 2 && (lefts == 1 || st.len() - lefts == 1);
+    [one_sided, fenced, one_ink, pushdown, sustained, one_turn]
+        .iter()
+        .map(|&x| if x { '1' } else { '0' })
+        .collect()
+}
+
+/// Print every orbit representative of the class with a halting transition
+/// and a strongly connected state graph, with its six letters.
+fn connected(m: u8, n: u8, depth: usize) {
+    let en = Enumerator::new(m, n);
+    let prefixes = en.prefixes(3);
+    let cursor = AtomicUsize::new(0);
+    let threads = thread::available_parallelism().map(|p| p.get()).unwrap_or(1);
+    thread::scope(|scope| {
+        for _ in 0..threads {
+            scope.spawn(|| loop {
+                let i = cursor.fetch_add(1, Ordering::Relaxed);
+                if i >= prefixes.len() {
+                    break;
+                }
+                let mut buf = String::new();
+                en.for_each(&prefixes[i], &mut |t: &Table| {
+                    if t.halt_count() == 0 {
+                        return;
+                    }
+                    let machine = t.to_machine();
+                    let st = steps(&machine);
+                    let comp = components(machine.states as usize, &st);
+                    if comp.iter().any(|&c| c != 0) {
+                        return;
+                    }
+                    buf.push_str(&machine.format_standard());
+                    buf.push('\t');
+                    buf.push_str(&flags(&machine, depth));
+                    buf.push('\n');
+                });
+                std::io::stdout()
+                    .lock()
+                    .write_all(buf.as_bytes())
+                    .expect("write");
+            });
+        }
+    });
+}
+
 fn main() {
     let args: Vec<String> = env::args().skip(1).collect();
-    let path = args.first().expect("usage: family_flags FILE [--depth N]");
     let depth: usize = args
         .iter()
         .position(|a| a == "--depth")
         .and_then(|i| args.get(i + 1))
         .and_then(|s| s.parse().ok())
         .unwrap_or(3);
+    if let Some(i) = args.iter().position(|a| a == "--connected") {
+        let m: u8 = args.get(i + 1).and_then(|s| s.parse().ok()).unwrap_or(4);
+        let n: u8 = args.get(i + 2).and_then(|s| s.parse().ok()).unwrap_or(2);
+        connected(m, n, depth);
+        return;
+    }
+    let path = args
+        .first()
+        .expect("usage: family_flags FILE [--depth N] | --connected M N [--depth N]");
     let text = fs::read_to_string(path).expect("read list");
     for line in text.lines() {
         let spec = line.split('\t').next().unwrap_or("").trim();
         let Ok(machine) = Machine::parse_standard(spec) else {
             continue;
         };
-        let k = machine.states as usize;
-        let st = steps(&machine);
-        let one_sided =
-            !has_cycle_toward(k, &st, Dir::Left) || !has_cycle_toward(k, &st, Dir::Right);
-        let fenced = fence(k, &st, Dir::Left).is_some() && fence(k, &st, Dir::Right).is_some();
-        let one_ink = match st.first() {
-            Some(&(_, _, w0, _, _)) => w0 != 0 && st.iter().all(|&(_, _, w, _, _)| w == w0),
-            None => false,
-        };
-        let pushdown = st.iter().all(|x| x.3 != Dir::Left || x.2 == 0)
-            || st.iter().all(|x| x.3 != Dir::Right || x.2 == 0);
-        let sustained = depth > 0
-            && (!sustained_cycle_toward(k, &st, Dir::Left, depth)
-                || !sustained_cycle_toward(k, &st, Dir::Right, depth));
-        let b = |x: bool| if x { '1' } else { '0' };
-        println!(
-            "{spec}\t{}{}{}{}{}",
-            b(one_sided),
-            b(fenced),
-            b(one_ink),
-            b(pushdown),
-            b(sustained)
-        );
+        println!("{spec}\t{}", &flags(&machine, depth)[..5]);
     }
 }

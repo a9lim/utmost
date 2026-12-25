@@ -62,7 +62,10 @@ Last updated: 2026-12-24.
   encoder and a separate simulator (eight halting ones halt at the halting
   entry after 0.5 to 6.2 million steps; five that cycle do not halt in
   3 × 10⁹ steps). No person has read the proof. `universality/2x17.md` is the
-  design log, including the designs that failed.
+  design log, including the designs that failed. A literature search through
+  Gemini the same day found no two-state standard universal machine below
+  18 symbols (`universality/README.md`, "Literature check"); its pages were
+  not opened here.
 - **Lean-verified in this repo:** `(3, 9)` (2026-12-24). Kudlek and
   Rogozhin's machine
   `8LA8LA7RA4RA3LA4RA2LB1LC0RA_2LB0RB0RB5LC5LB4RB7RB8LB7RB_6LC1RC---8RA5LC3RC1RA1LC5LB`
@@ -227,8 +230,15 @@ Lean, one machine at a time (`decidability/certificates.md`):
    Pushdown,OneInk}.lean`, deciders free of choice); formalising them closed
    a gap in the hand argument for `Pushdown` and corrected the one for
    `OneInk`, and the Lean tests agree with the counting tool on every orbit
-   of `(3, 2)` and on 130,000 random tables. They are not yet joined to the
-   reduction as one statement about `(4, 2)`. Two further hand families, each a
+   of `(3, 2)` and on 130,000 random tables. They are joined to the
+   reduction in one theorem, `Decidability.M4N2.decidedBy_of_core`
+   (`lean/Decidability/M4N2/Core.lean`): `(4, 2)` is decided once `(3, 2)`
+   is and every machine of a Lean-defined core is, the core being the
+   strongly connected machines with a halting transition that twelve tests
+   reject (the five families and the windows up to radius 3; the decider's
+   axioms are `propext` and `Quot.sound`). Counted with the Lean tests
+   compiled, ten of the twelve leave 2,342,552 orbits exactly, and by a
+   sample of one machine in fifty all twelve leave about 1.17 million. Two further hand families, each a
    table built by `examples/structure.rs` with a hand proof that a table
    passing its checks decides the machine, bring that core to **236,046**
    (2026-12-25): `Margin` (the cells beyond the input only ever hold one of

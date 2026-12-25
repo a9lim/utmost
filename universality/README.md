@@ -123,3 +123,26 @@ records its designs and the exact point where each breaks:
 The common obstacle in all three: locating the front of the data after a
 clean return, and carrying the bit "unit or terminator" to the end of the
 tape. Scripts are in [`scripts/`](scripts/).
+
+## Literature check for `(2, 17)` (2026-12-25)
+
+A web search run through Gemini on 2026-12-25 found no standard universal
+machine with 2 states and fewer than 18 symbols, and no other improvement to
+the `(states, symbols)` staircase since 2009. It reported opening the
+Wikipedia and bbchallenge wiki pages on universal Turing machines (revisions
+of 2026-12-15 and 2026-11-20, both still listing `(2, 18)`), Neary and
+Woods's 2011 survey (arXiv:1110.2230), and the contents of three
+repositories of machine-produced mathematics. The pages were not opened
+here, and a negative search cannot rule out work that is not indexed.
+
+Two related lines it reported, also not opened here:
+
+- Lean 4 formalisations of all seven classic machines, `(2, 18)` among them,
+  as simulations of tag or bi-tag systems (T. Yokoyama's
+  `small-machine-zoo` repository, 2026-12-17), with the reduction from
+  Turing machines to those systems left outside Lean.
+- Two unrefereed preprints by M. Schroeder (2026-09 and 2026-10) lowering
+  the number of instructions of a standard universal machine from 22 to 21
+  and 20, at `(5, 5)`, with Lean developments. The `(2, 17)` machine here
+  has 33 instructions, so it does not bear on that count.
+
