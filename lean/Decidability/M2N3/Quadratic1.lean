@@ -410,9 +410,8 @@ theorem pot_round (L : List (Fin 3)) (h : out .A L = .D) : pot (c1 :: walkL .A L
 /-- From the start of a round the machine halts or enters the closed set, by
     induction on the potential of the word left of the head. -/
 theorem settles_S : ∀ (n : Nat) (L : List (Fin 3)), pot L ≤ n → Settles (S L)
-  | 0, L, h => round_settles L fun _ h2 => by
-    have := pot_round L h2
-    omega
+  | 0, L, h => round_settles L fun _ h2 =>
+    False.elim (by have := pot_round L h2; omega)
   | n + 1, L, h => round_settles L fun _ h2 =>
     settles_S n _ (by have := pot_round L h2; omega)
 
