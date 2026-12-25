@@ -438,6 +438,100 @@ theorem blockB (j : Nat) (b : Bool) (Mid : List (Fin 17)) (hMid : Mid.all ok2 = 
   tape_nf [h]
   exact s1.trans s2
 
+/-- A family from one of its cells on, as the copy reads it: the numbers of
+    units to copy, with `b 1` between them. -/
+def seps : List Nat → List (Fin 17)
+  | [] => []
+  | [n] => replicate n I
+  | n :: m :: ns => replicate n I ++ B :: I :: seps (m :: ns)
+
+/-- What the copy appends to the word, still marked. -/
+def appNs : List Nat → List (Fin 17)
+  | [] => []
+  | [n] => replicate n JR
+  | n :: m :: ns => replicate n JR ++ ER :: appNs (m :: ns)
+
+/-- Stage two for a cell and all the cells after it in its family. -/
+theorem prodCopy (ns : List Nat) (hpos : ∀ n ∈ ns, 0 < n) (hne : ns ≠ []) (b : Bool)
+    (Mid : List (Fin 17)) (hMid : Mid.all ok2 = true) (Rest : List (Fin 17)) :
+    Reaches machine (.running q2 (Tape.atL (seps ns ++ B :: far b :: Rest) Mid))
+      (.running q1 (Tape.atR (B :: far (!b) :: Rest)
+        (((seps ns).map mk').reverse ++ Mid.map mk' ++ appNs ns ++ [C2]))) := by
+  induction ns generalizing Mid with
+  | nil => exact absurd rfl hne
+  | cons n ns ih =>
+    obtain ⟨j, rfl⟩ : ∃ j, n = j + 1 :=
+      ⟨n - 1, by have := hpos n List.mem_cons_self; omega⟩
+    cases ns with
+    | nil =>
+      have s1 := blockB j b Mid hMid Rest
+      simp only [seps, appNs] at s1 ⊢
+      tape_nf []
+      exact s1
+    | cons m ns =>
+      have s1 := blockA j Mid hMid (seps (m :: ns) ++ B :: far b :: Rest)
+      have hMid' : (IR :: BR :: replicate (j + 1) I ++ Mid.map plp ++ replicate (j + 1) I ++
+          [C]).all ok2 = true :=
+        all_append_of (all_append_of (all_append_of
+          (all_cons_of (by decide) (all_cons_of (by decide) (all_replicate_of (by decide) _)))
+          (all_map_of hMid (by decide))) (all_replicate_of (by decide) _)) (by decide)
+      have s2 := ih (fun n hn => hpos n (List.mem_cons_of_mem _ hn)) (by simp) _ hMid'
+      have h : (Mid.map plp).map mk' = Mid.map mk' := by
+        rw [List.map_map]
+        exact map_congr_of_all hMid (by decide)
+      simp only [seps, appNs] at s1 s2 ⊢
+      tape_nf [h]
+      exact s1.trans s2
+
+/-! ## Stage three: restoring, and opening the next cycle -/
+
+/-- Stage three. The head goes right restoring the program, the filler and
+    the two addresses read, up to the `c` of the second; takes the marks off
+    the rest of the word; and comes back to that `c`. -/
+theorem finish (U V : List (Fin 17)) (hU : U.all isJD = true) (hV : V.all isJE = true)
+    (L : List (Fin 17)) :
+    Reaches machine (.running q1 (Tape.atR L (U ++ ER :: (V ++ [C2]))))
+      (.running q1 (Tape.atL (U.reverse.map pl ++ L) (C2 :: (V.map pl ++ [C])))) := by
+  have s1 := Reaches.sweepR machine q1 U (all_imp hU (by decide)) L (ER :: (V ++ [C2]))
+  have s2 := Reaches.atR_right machine (q := q1) (a := ER) (w := EL) (q' := q2) rfl
+    (U.reverse.map (machine.write q1) ++ L) (V ++ [C2])
+  have s3 := Reaches.sweepR machine q2 V (all_imp hV (by decide))
+    (EL :: (U.reverse.map (machine.write q1) ++ L)) [C2]
+  have s4 := Reaches.atR_left machine (q := q2) (a := C2) (w := C) (q' := q2) rfl
+    (V.reverse.map (machine.write q2) ++ EL :: (U.reverse.map (machine.write q1) ++ L)) []
+  have hxs : (V.reverse.map (machine.write q2)).all (machine.loops .L q2) = true :=
+    all_map_of (all_reverse_of hV) (by decide)
+  have s5 := Reaches.sweepL machine q2 (V.reverse.map (machine.write q2)) hxs
+    (EL :: (U.reverse.map (machine.write q1) ++ L)) [C]
+  have s6 := Reaches.atL_left machine (q := q2) (a := EL) (w := C2) (q' := q1) rfl
+    (U.reverse.map (machine.write q1) ++ L)
+    ((V.reverse.map (machine.write q2)).reverse.map (machine.write q2) ++ [C])
+  have hU' : U.map (machine.write q1) = U.map pl := map_congr_of_all hU (by decide)
+  have hV' : (V.map (machine.write q2)).map (machine.write q2) = V.map pl := by
+    rw [List.map_map]
+    exact map_congr_of_all hV (by decide)
+  tape_nf [hU', hV']
+  exact s1.trans (s2.trans (s3.trans (s4.trans (s5.trans s6))))
+
+/-- The first count of the next cycle, without the step that starts it: the
+    restored filler and addresses become filler again, and the first `b` of
+    the program is marked. -/
+theorem reopen (n : Nat) (Rest R : List (Fin 17)) :
+    Reaches machine (.running q1 (Tape.atL (replicate n I ++ B :: Rest) (C2 :: R)))
+      (.running q1 (Tape.atR (IL :: (replicate n IL ++ BL :: Rest)) R)) := by
+  have s1 := Reaches.sweepL machine q1 (replicate n I) (all_replicate_of (by decide) n)
+    (B :: Rest) (C2 :: R)
+  have s2 := Reaches.atL_right machine (q := q1) (a := B) (w := BL) (q' := q1) rfl Rest
+    ((replicate n I).reverse.map (machine.write q1) ++ C2 :: R)
+  have hys : ((replicate n I).reverse.map (machine.write q1) ++ [C2]).all
+      (machine.loops .R q1) = true :=
+    all_append_of (all_map_of (all_reverse_of
+      (all_replicate_of (p := fun a => a == I) (by decide) n)) (by decide)) (by decide)
+  have s3 := Reaches.sweepR machine q1 ((replicate n I).reverse.map (machine.write q1) ++ [C2])
+    hys (BL :: Rest) R
+  tape_nf []
+  exact s1.trans (s2.trans s3)
+
 end M2N17
 
 end Utmost
