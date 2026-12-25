@@ -498,3 +498,54 @@ for spans 4 to 14, and the most crossings of one boundary 15, 17, 17, 17,
 constant, if it is bounded at all. The settling time is not a rational
 series: the Hankel matrix of the time over half-tapes of length up to 4, 5,
 6 has rank 23, 43, 71 for B on a blank (run: `zigzag/hank.py`).
+
+#### The frontier, and a count that falls there
+
+A *frontier configuration* is B on a blank with a blank right half-tape
+(`X >` with nothing after the pointer). The machine takes one blank there and
+turns. Two facts split the problem in two.
+
+**Between frontier visits a rank exists.** With the frontier configurations
+exempted, `utmost rank '---2LB1RB_1LB2RB0RA' --exempt 'B:.*[0]'` finds a rank
+of 8 levels, dimensions `[1,2,1,2,1,2,2,2]`, over 3x2 side automata (36
+classes) in 0.01 s. So every run halts, enters the closed set, or reaches the
+frontier; the binary counter of the earlier section only ever gets its fuel
+at the frontier. The same exemption does not help the other two zigzags (144
+and 131 class transitions left).
+
+**The frontier is visited a bounded number of times.** Let `nxt(X)` be the
+left word at the next frontier visit after `X >` (`m1frontier.py`). Over all
+`X` of length at most 12 the longest chain `X, nxt(X), nxt²(X), …` has 10
+members (`100001011`, and `1 0^k 1011` for every `k` tried). The words become
+rigid as the chain goes on: of the 2187 possible last-seven-cell tails, 293
+occur after one visit, 50 after two, 21, 11, 8, 7, 4, 2 and then 1
+(`…010222022`, which halts). From the sixth visit on the excursion between
+two visits stays within 7 cells of the frontier; before that it can reach
+the far end of the tape, but what it digs up there is arbitrary and what it
+brings back is not.
+
+The last seven cells of `X` bound the number of visits still to come: the
+graph on 7-cell tails with an edge `tail(X) → tail(nxt(X))` has no cycle, and
+its longest path has 12 vertices. For 6-cell tails it has cycles.
+
+**This is a finite-state fact, checked on classes.** `frontier.c` takes the
+classes of configurations given by the last `J` cells of the left half-tape
+and, on the right, the whole half-tape when it is a word over `{1,2}` of
+length at most `JR` and otherwise its `JR` far cells and its nearest cell
+(the machine writes only 1 and 2 when moving left, so nothing else occurs
+after a frontier visit). It computes `g(class)`, the largest number of
+frontier classes on any path of class transitions. For `J = 7, JR = 7` this
+is finite, at most 12, for every class (13.4 million classes at `JR = 8`,
+under a second); for `J = 6` or `JR = 6` a frontier class lies on a cycle.
+So `g` is a function of the class that never rises along a step and falls at
+every step from a frontier configuration, and together with the rank above
+it shows that every run halts or enters the closed set.
+
+The smallest side automata on which this `g` is still a function of the
+class have 235 left and 180 right states (254,000 classes). That is too
+large for a rank certificate of the usual kind, which would carry the 8
+levels over all of them. Two things are left to do: make the automata
+smaller (any coarser pair on which the class graph still has no cycle
+through a frontier class will do, and `g` is only the least such function),
+and check `g` in Lean on its own, apart from the rank, which needs a checker
+for "never rises, falls at the exempt classes" next to `Rank.check`.
