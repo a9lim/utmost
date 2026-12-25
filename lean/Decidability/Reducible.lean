@@ -9,11 +9,14 @@ import Decidability.M2N2
 leaves. Here that is applied to the classes with two symbols.
 
 - `Reducible.two`: every machine with two states, from `M2N2.decidedBy`.
-- `Reducible.three`: the three-state machines with a closed set of states.
-  Nothing is assumed: both sides of the cut are two-state machines.
+- `Reducible.three`: the three-state machines with a closed set of states,
+  and those with no halting transition. Nothing is assumed: both sides of the
+  cut are two-state machines.
 - `Reducible.four`: the four-state machines that a closed set cuts into two
-  machines of `Reducible.three`. These are the machines whose state graph has
-  no strongly connected component of more than two states.
+  machines of `Reducible.three`, and those with no halting transition. These
+  include every machine whose state graph has no strongly connected component
+  of more than two states, and every machine whose only larger component is
+  never left and has no halting transition.
 - `M3N2.decidedBy_of_core` and `M4N2.decidedBy_of_cores`: the classes `(3, 2)`
   and `(4, 2)` are decided once their irreducible machines with a halting
   transition are.
@@ -31,18 +34,22 @@ namespace Reducible
 def two : Family 2 2 :=
   Family.ofClass Decidability.M2N2.decide Decidability.M2N2.decidedBy
 
-/-- The three-state, two-symbol machines with a closed set of states. -/
+/-- The three-state, two-symbol machines with a closed set of states, and
+    those with no halting transition. -/
 def three : Family 3 2 :=
-  two.reduce
+  two.reduce.orElse Family.noHalt
 
 /-- The four-state, two-symbol machines that a closed set of states cuts into
-    two machines of `three`. -/
+    two machines of `three`, and those with no halting transition. -/
 def four : Family 4 2 :=
-  three.reduce
+  three.reduce.orElse Family.noHalt
 
 /-- A three-state machine outside `three` is irreducible. -/
-theorem irreducible_of_not_three (M : TM 3 2) (h : three.mem M = false) : Irreducible M :=
-  Family.reduce_complete two (fun _ => rfl) M h
+theorem irreducible_of_not_three (M : TM 3 2) (h : three.mem M = false) : Irreducible M := by
+  have h' : (two.reduce.mem M || Family.noHalt.mem M) = false := by
+    rw [← Family.mem_orElse]
+    exact h
+  exact Family.reduce_complete two (fun _ => rfl) M (Bool.or_eq_false_iff.mp h').1
 
 end Reducible
 
@@ -269,6 +276,27 @@ def fourExample : Utmost.TM 4 2 where
 #guard !four.decide fourExample 1 (Tape.ofList [1])
 -- `utmost run 1RB1LB_1LA1RC_1RD0LC_1RD--- --state B --tape 101`: halts after 3 steps.
 #guard four.decide fourExample 1 (Tape.ofList [1, 0, 1])
+
+/-- Standard-format TM (4, 2): `1RB---_1LC0RD_1RD1LB_0LB1RC` -/
+def sinkExample : Utmost.TM 4 2 where
+  trans q s := match q.val, s.val with
+  | 0, 0 => .step ⟨1, by omega⟩ .R ⟨1, by omega⟩
+  | 0, 1 => .halt
+  | 1, 0 => .step ⟨1, by omega⟩ .L ⟨2, by omega⟩
+  | 1, 1 => .step ⟨0, by omega⟩ .R ⟨3, by omega⟩
+  | 2, 0 => .step ⟨1, by omega⟩ .R ⟨3, by omega⟩
+  | 2, 1 => .step ⟨1, by omega⟩ .L ⟨1, by omega⟩
+  | 3, 0 => .step ⟨0, by omega⟩ .L ⟨1, by omega⟩
+  | 3, 1 => .step ⟨1, by omega⟩ .R ⟨2, by omega⟩
+  | _, _ => .halt
+
+-- `sinkExample`: `A` leads to `{B, C, D}`, which is strongly connected, is
+-- never left and has no halting transition.
+#guard four.mem sinkExample
+-- `utmost run 1RB---_1LC0RD_1RD1LB_0LB1RC`: no halt in 100,000 steps.
+#guard !four.decide sinkExample 0 Tape.blank
+-- `utmost run 1RB---_1LC0RD_1RD1LB_0LB1RC --tape 1`: halts after 1 step.
+#guard four.decide sinkExample 0 (Tape.ofList [1])
 
 end Reducible
 

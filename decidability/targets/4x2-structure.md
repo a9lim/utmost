@@ -1,0 +1,473 @@
+# `(4, 2)`: the case tree
+
+What general arguments take out of the class, in what order, and what is
+left. Companion to [`4x2.md`](4x2.md) (the target) and
+[`4x2-open.md`](4x2-open.md) (the 49 machines a span-10 search left open).
+
+Marks, on every claim:
+
+- **[L]** proved in Lean in this repository (`lake build` clean, axioms in
+  section 8);
+- **[H]** proved by hand in this note;
+- **[Lit]** a theorem of the literature, not reproved here and not read in the
+  original;
+- **[N]** checked numerically, with the range;
+- **[C]** conjecture.
+
+Counts are of orbit representatives with a halting transition (state
+relabelling and reflection), 55,958,553 in all, as `utmost enum 4 2` gives.
+They are exact counts by [`examples/structure.rs`](../../examples/structure.rs),
+which puts each machine in the first case it satisfies; the cases are
+syntactic properties of the table. A count says how many machines a case
+takes, and nothing about whether the case's argument is right.
+
+## 0. The tree
+
+| | Case | Orbits | Share | Mark |
+|---|---|---:|---:|---|
+| A | **State graph not strongly connected** | 45,967,301 | 82.1% | reduction **[L]** |
+| A1 | every component has at most two states, or the only larger one is never left and has no halting transition | 33,503,949 | 59.9% | **[L]**, outright |
+| A2 | a three-state component has to be decided | 12,463,352 | 22.3% | **[L]** given the three-state component |
+| | … that component is in a family of section 3 | 11,158,522 | 19.9% | **[H]** |
+| | … it has a single instruction in one direction | 110,997 | 0.2% | **[Lit]** |
+| | … it is in the three-state core | 1,193,833 | 2.1% | **[Lit]** (`(3, 2)`) |
+| B | **Strongly connected** | 9,991,252 | 17.9% | |
+| B1 | `OneSided`: no cycle of states moves the head left on balance, or none right | 3,973,972 | 7.1% | **[H]** |
+| B2 | `Fenced` (with `BlankKept`): the written part of the tape cannot grow | 1,034,001 | 1.8% | **[H]** |
+| B3 | `OneInk`: every instruction writes the same non-blank symbol | 49,728 | 0.1% | **[H]** |
+| B4 | `Pushdown`: every instruction moving one way writes a blank | 810,760 | 1.4% | **[H]** |
+| B5 | `Sustained`: cells the machine has visited cannot carry the head left for ever, or not right | 1,569,289 | 2.8% | **[H]** |
+| B6 | `OneTurn`: a single instruction in one direction | 35,107 | 0.1% | **[Lit]** |
+| B7 | **Core** | 2,518,395 | 4.5% | open |
+
+Read downward, each case holds what the cases above it did not take. So:
+
+- settled with nothing taken from the literature: 52,100,221 orbits (93.1%);
+- settled if `(3, 2)` and the single-instruction theorem are granted:
+  53,440,158 (95.5%);
+- open: **2,518,395 strongly connected four-state machines (4.5%)**.
+
+None of this moves the cell. A1 is the only part in the kernel; the families
+of section 3 are hand proofs, and the core is open.
+
+## 1. Cutting along a closed set of states **[L]**
+
+A set `S` of states is *closed* if no transition leaves it. Let `T` be the
+other states. Then:
+
+- from a state of `S` the run never sees `T`, so it is a run of the machine
+  restricted to `S`;
+- from a state of `T` the run is a run of the machine restricted to `T`, with
+  every transition into `S` turned into a halt, until that machine halts. If it
+  halted on a real halting transition the run has halted; if on an exit, the
+  run goes on from a known configuration with a state of `S`.
+
+`lean/Utmost/Reduce.lean` proves this for any number of states and symbols.
+The restricted machine is `TM.sub M e` for a `StateMap`, which needs one law
+only (`back q = some i → emb i = q`), so both sides of an `(m + 1)`-state
+machine can be written as `m`-state machines by leaving one state out. Hence
+the class `(m, n)` alone is needed to reduce `(m + 1, n)`:
+
+```lean
+theorem decidedBy_of_irreducible (d : TM m n → Fin m → Tape n → Bool) (h : DecidedBy d)
+    (dCore : TM (m + 1) n → Fin (m + 1) → Tape n → Bool)
+    (hCore : ∀ M : TM (m + 1) n, Irreducible M → hasHaltTransB M = true →
+      MachineDecidedBy M (dCore M)) :
+    DecidedBy (reduceDecide d h dCore)
+```
+
+`Irreducible M` says every closed set of states is empty or everything, which
+for a machine with at least one state is strong connectivity of the state
+graph. The decider runs the `T` side with `Rank.runUntil` up to its halting
+configuration and hands the exit to the `S` side (`decideExit_spec`,
+`Decider.split`).
+
+**The form asked for.** A family is a decidable predicate on the table
+together with a decider and its proof:
+
+```lean
+def Family (m n : Nat) [NeZero n] := (M : TM m n) → Option (Decider M)
+```
+
+with `Family.mem` (the predicate), `Family.decide`, `Family.ofPred` (from a
+boolean predicate and a decider correct on it), `Family.ofClass` (a whole
+decided class), `Family.noHalt`, `Family.orElse`, and `Family.reduce`, which
+takes a family of `(m, n)` to the `(m + 1, n)` machines some closed set cuts
+into two of its members. `Family.reduce_complete`: if the smaller family is a
+whole class, what `reduce` does not take is irreducible. A row check in the
+sense of `Utmost/Cell.lean` can use `F.mem M` as one more way to pass.
+
+**Applied to two symbols** (`lean/Decidability/Reducible.lean`):
+
+- `Reducible.two` is `(2, 2)`, from `M2N2.decidedBy`. `Reducible.three` and
+  `Reducible.four` are two rounds of `reduce`, each with the machines without
+  a halting transition added. Their deciders are correct by construction
+  **[L]**. That `Reducible.four` takes every machine of A1 is argued by hand
+  **[H]**: cut off the last component; the other side, written with three
+  states, has a state all of whose transitions halt or at least two
+  components, so it is cut again. Four machines are checked by `#guard`,
+  against `utmost run`.
+- `M4N2.decidedBy_of_cores`: **`(4, 2)` is decided once the irreducible
+  machines with a halting transition are, those with three states and those
+  with four** **[L]**.
+- `Triangular.decider`: the same reduction with only the one-state theorem
+  underneath, for any `(m, n)`: machines whose transitions never lead to a
+  lower-numbered state **[L]**.
+
+**What the tree uses about three states.** Exactly the hypothesis `h3` of
+`M4N2.decidedBy_of_cores`: a computable `c3` with `MachineDecidedBy M (c3 M)`
+for every strongly connected `M : TM 3 2` with a halting transition. Nothing
+is needed about three-state machines that are not strongly connected. If the
+families of section 3 are taken as proved, the statement is needed for 3,958
+orbits of `(3, 2)` only (3,625 in its core and 333 with a single instruction
+in one direction), which appear as components in 1,304,830 orbits of
+`(4, 2)`.
+
+## 2. The same count for the smaller classes
+
+| Class | Orbits | Not strongly connected | Strongly connected | of which core |
+|---|---:|---:|---:|---:|
+| `(2, 2)` | 625 | 413 | 212 | 0 (3 `OneTurn`) |
+| `(3, 2)` | 153,929 | 119,025 | 34,904 | 3,625 (333 `OneTurn`) |
+| `(4, 2)` | 55,958,553 | 45,967,301 | 9,991,252 | 2,518,395 (35,107 `OneTurn`) |
+
+`(2, 2)` is in the kernel by another route. For `(3, 2)` the survey found
+nothing unresolved at span 10 ([`../survey.md`](../survey.md)) **[N]**, so its
+3,625 core machines all look regular; they are the place to test any new
+family first.
+
+## 3. Families of strongly connected machines
+
+All are stated for the machine with its exits turned into halts, so they
+apply to a component as well as to a whole machine. The first four work for
+any number of states and symbols. "Beyond the input" means past every cell
+that was non-blank or under the head at the start. Each proof ends in a bound
+on how long to simulate; none is in Lean.
+
+### 3.1 `OneSided` **[H]**
+
+*Statement.* Give each moving instruction, as an edge of the state graph,
+weight `+1` if it moves right and `−1` if left. If no cycle has negative
+weight (or none has positive weight), the machine is decided.
+
+*Argument.* Any walk is a simple path with cycles inserted, so its weight is
+at least `−(m − 1)`: the head is never more than `m − 1` cells left of the
+rightmost cell it has reached. Cells further left are never read again. Once
+the rightmost cell reached is beyond the input, each new record finds the
+head on a blank with blanks to its right, and what follows depends only on
+the state and the `m − 1` cells behind. There are `m · n^(m−1)` such windows,
+so either a record repeats one, and the run is periodic and never halts, or
+records stop, and the head stays in `m` cells, where it halts or repeats a
+configuration. This covers every machine with no instruction in one
+direction, and every machine with one such instruction that is not a
+self-loop.
+
+### 3.2 `Fenced`, with `BlankKept` **[H]**
+
+*Statement.* Say the machine is *fenced on the right* if, for every state `q`
+that some right-moving instruction leads to, the following walk never leaves
+a non-blank symbol behind and comes back: start in `q` on a blank with blanks
+to the right, and follow the instructions for a blank. While the walk has
+only moved right it may write anything; once it turns it must have written
+only blanks, and must write only blanks after. A machine fenced on both sides
+is decided. `BlankKept` (every instruction that reads a blank writes one) is
+the special case counted separately in the tool.
+
+*Argument.* When the head steps past the last cell of the input it is in such
+a state `q` on blanks. While it only moves right it reads fresh blanks, so its
+states follow the blank instructions; if they repeat it runs away and never
+halts, whatever it writes. If it turns having written only blanks, it is
+still on blanks, and stays so; its states are again a function of `q`, and
+within `m(m + 3)` steps it has halted, returned, or shown every state it will
+ever be in. So a visit beyond the input halts, never returns, or returns in a
+state `ret(q)` with the tape unchanged, and which of these is read off the
+table. With both sides fenced, the tape outside the input stays blank and the
+run is a walk on finitely many configurations (state, position, contents of
+the input's cells).
+
+### 3.3 `OneInk` **[H]**
+
+*Statement.* If every instruction writes the same non-blank symbol `a`, the
+machine is decided.
+
+*Argument.* Every visited cell holds `a`, so the visited cells are one solid
+block. Inside the block the head reads only `a` and its motion is the
+eventually periodic walk of the `a`-instructions: it stays near where it
+entered, or crosses the block in a state that depends on the block's length
+modulo the period. Each time it leaves the block beyond the input it reads a
+blank, and the block grows by one cell. So the pair (state and side on
+leaving, length modulo `K`) for a suitable `K` determines the next pair, and
+the sequence of pairs is eventually periodic.
+
+### 3.4 `Pushdown` **[H]**
+
+*Statement.* If every left-moving instruction writes a blank (or every
+right-moving one), the machine is decided.
+
+*Argument.* A visited cell to the right of the head was last left by a
+left-moving instruction, so it is blank. Beyond the input the head therefore
+always finds a blank when it moves right, and the machine is a deterministic
+pushdown system: control is the state and the symbol under the head, the
+stack is the tape to the left, a right move pushes, a left move pops. Halting
+of such a system is decidable by the standard summaries (for each control,
+whether the run from there halts, goes on for ever, or pops, and in which
+control); the bottom of the stack is the input followed by blanks, on which
+popping is a function on finitely many controls. The cells of the input to
+the right are read once each and split the run into finitely many such
+phases.
+
+### 3.5 `Sustained` **[H]**
+
+*Statement.* Fix a depth `d` (3 in the counts). A *window* is a sequence of
+`d` instructions that could be consecutive in a run whose left moves all land
+on visited cells: each starts in the state the last one ends in, and reads a
+symbol that is possible, in this sense. If the cell under the head was
+written inside the window, it holds what was written. If not, and the head
+has just moved left, the cell holds a symbol that some right-moving
+instruction writes. Otherwise anything. Windows form a graph (drop the first
+instruction, append a possible next one), with gain `+1` on a left move and
+`−1` on a right move. If no cycle of this graph has positive gain (or none
+for the mirror image), the machine is decided.
+
+*Argument.* The second rule is sound because a visited cell that the head
+enters from the right was last left to the right. So every stretch of a run
+in which all left moves land on visited cells is a walk in the graph, and
+with no positive cycle its net leftward travel is at most some `C` (the
+number of windows plus `d`). Let `a` be the leftmost visited cell.
+
+- If the head is ever more than `C` cells right of `a`, it can never reach
+  `a − 1`: the stretch up to its arrival at `a` would travel too far. So no
+  left move lands on an unvisited cell again, the bound holds from then on
+  between any two moments, and the head stays within `C` cells of its
+  rightmost position. This is the situation of 3.1.
+- Otherwise the head stays within `C` cells of `a` for ever, and the mirror
+  image of 3.1 applies, with the leftmost visited cell as the record.
+
+Either way a bounded simulation decides. Depth 1 already uses which symbols
+each direction writes; `OneSided` is the same statement without the
+restriction to visited cells. At depth 5 the case takes about 61,000 more
+four-state machines (measured before `Fenced` was added to the tool).
+
+### 3.6 `OneTurn` **[Lit]**
+
+Two symbols and a single left-moving instruction. If it is not a self-loop,
+3.1 applies. If it is, the claim is Pavlotskaya's theorem that a two-symbol
+machine with one left instruction has a decidable halting problem. I have not
+read the proof and did not reprove it. After the cases above it is needed for
+35,107 four-state and 333 three-state orbits.
+
+### 3.7 Counts by case and by size of the hardest component
+
+| Case | on 2 states | on 3 states | on 4 states |
+|---|---:|---:|---:|
+| `OneSided` | 12,449,438 | 6,903,096 | 3,973,972 |
+| `BlankKept` | 712,728 | 1,091,922 | 584,820 |
+| `Fenced` | 119,264 | 544,470 | 449,181 |
+| `OneInk` | 238,936 | 181,851 | 49,728 |
+| `Pushdown` | 479,504 | 1,052,778 | 810,760 |
+| `Sustained` | 180,375 | 1,384,405 | 1,569,289 |
+| `OneTurn` | 180,681 | 110,997 | 35,107 |
+| Core | | 1,193,833 | 2,518,395 |
+
+and 19,143,023 machines whose hardest component is a single state. The
+two-state column is in the kernel whatever its case (A1).
+
+## 4. Direction counts
+
+A machine with one halting transition has seven moving instructions, so one
+direction has at most three. For the strongly connected four-state machines,
+by the number of instructions in the scarcer direction:
+
+| Scarcer direction | Machines | Taken by 3.1–3.5 | `OneTurn` | Core |
+|---:|---:|---:|---:|---:|
+| 0 | 173,326 | 173,326 | | |
+| 1 | 1,177,088 | 1,141,981 | 35,107 | |
+| 2 | 3,427,110 | 2,856,619 | | 570,491 |
+| 3 | 5,213,728 | 3,265,824 | | 1,947,904 |
+
+With no instruction in a direction the machine is one-way (3.1). With one, it
+falls by hand unless that instruction is a self-loop. With two or three there
+is no general theorem here: the core begins at two. In `(3, 2)` the core
+machines all have two instructions one way and three the other; the split
+three and four is new at four states and holds 77% of the core, and 37 of the
+49 machines of `4x2-open.md`.
+
+On how `(3, 2)` was done: I did not read Pavlotskaya's 1978 proof, so I cannot
+say which of its steps fails at four states. What this tree shows is narrower.
+A free exchange loop (section 6) uses six or seven moving instructions in the
+four machines known to have one, and a three-state machine with a halting
+transition has five.
+
+## 5. The core
+
+2,518,395 strongly connected four-state machines, each of which
+
+- can be carried arbitrarily far both ways by cycles of the window graph of
+  3.5, so it can sweep in both directions over what it has written;
+- can grow its written tape on at least one side;
+- writes both symbols in at least one direction, and is not confined by any
+  of 3.1–3.4.
+
+By halting transitions: 2,414,709 with one, 103,033 with two, 653 with three.
+In 371,943 of them every instruction moving one way writes `1`, so the
+visited cells on one side of the head are always a solid block of ones: these
+are unary counters by construction, and hold 18 of the 49 (among them the
+`5/3` machine `---1LB_0RC0RB_1LD1RC_1LD1LA`). 1,310,036 are fenced on one
+side (3.2), 1,208,359 on neither.
+
+**What the surveys say about it [N].** They were not rerun. At span 10, 153
+machines of the class had a run unresolved at 4,000 steps
+([`../data/4x2_open_span10.tsv`](../data/4x2_open_span10.tsv)). All 153 are in
+this core: the families take none of them, at depth 3 or 5. So the families
+remove only machines the survey already found easy, and the core is where
+everything hard is; but the survey does not say the other 2.5 million core
+machines are regular, only that their runs from spans up to 10 were resolved.
+A general argument for them is missing, and one certificate each is not a
+route.
+
+**The 153.** A search certified 101. The 49 it left are worked out in
+`4x2-open.md`. The other three it did not reach; single traces here:
+
+- `---0LB_1LC0LA_0LD0LC_1RD1RB`: the nine-fold halter of `../survey.md`.
+- `---0LB_1RB0RC_1LD1RC_1RC0LA`: **a fourth free loop.** From `C` on the
+  blank just right of a block `1^n`, blank elsewhere: for `n` even it comes
+  back to the same shape with `1^(3n/2 + 2)`, for `n` odd it halts. With
+  `y = n + 4`, `y ↦ 3y/2` while `y` is even, so every such start halts, after
+  `v_2(n + 4)` rounds. Checked for `n ≤ 64` with no mismatch, and from
+  `n = 28` (`y = 32`): five rounds, halt at step 200,185 **[N]**. Not derived
+  from the table by hand.
+- `0LB---_0RC0LC_1LA0RD_0RB1RD` from `C:1011111[1]`: no halt in 2·10⁶ steps,
+  span 2,684; the tape is `101 0^(4k) …(1000)^j [·](0011)^i`, with `k` growing
+  by one a cycle. It looks like a bouncer with a quadratic clock **[N]**, one
+  trace.
+
+**Which machines need a valuation argument.** Four are known:
+
+| Machine | Loop | Halts after |
+|---|---|---|
+| `---0LB_1RB1RC_1LA0RD_1LA1RD` (#2) | `y ↦ 3y/2`, `y = n + 3` even | `v_2(n + 3)` rounds |
+| `---0LB_1RB1RC_0LD0RD_1LA1RD` (#4) | the same | the same |
+| `---1LB_0RC0RB_1LD1RC_1LD1LA` (#27) | `u ↦ 5u/3`, `3 ∣ u` | `v_3(u)` rounds, then a paid step or a halt |
+| `---0LB_1RB0RC_1LD1RC_1RC0LA` | `y ↦ 3y/2`, `y = n + 4` even | `v_2(n + 4)` rounds |
+
+The first three are proved by hand in `4x2-open.md`, with the proof that no
+rank of the present kind exists for them; that argument uses only that the
+loop needs no fuel, so it should apply to the fourth as well **[C]**. For the
+other multipliers of the 49 the loop spends an input cell each round, and a
+rank that counts the fuel exists. I know of no other free loop, and have no
+argument that these four are all.
+
+## 6. A second free class
+
+The question, from section 7 of `4x2-open.md`: every multiplier trades `p`
+cells for `q` per round trip and the leftover selects what happens next; a
+Collatz-type problem needs two leftovers that both restart the exchange from
+the tape alone. Is there room for that in four states?
+
+**I did not settle it.** What follows is what the structure gives.
+
+1. **Both-way sweeps are necessary [H].** A machine with an exchange travels
+   arbitrarily far both ways over its own writing, so by 3.5 it is in the
+   core, and so are all four free loops and all 153 **[count]**.
+
+2. **At a fence the leftover is a state [H].** For a core machine fenced on a
+   side (1,310,036 of them), the written tape never grows on that side, and
+   by 3.2 a visit past its end is a function of the arriving state alone:
+   halt, never return, or return in `ret(q)` with the tape as it was. So at a
+   fence the classes of a leftover are the arriving states, and the tool
+   counts them. In #27 the fence is on the left and the arrivals are `B`
+   (returns: the free class), `A` (halts) and `D` (never returns), which is
+   the three-way split of `4x2-open.md`.
+
+   | Arrivals at the fence | Core machines |
+   |---|---:|
+   | none comes back (the fence ends the run) | 770,674 |
+   | one comes back | 446,054 |
+   | two come back, none halts | 66,391 |
+   | two come back, one or two halt | 16,638 |
+   | three come back (none halts) | 10,279 |
+
+   Two free classes and a halting class that are told apart at a fence need
+   the fourth row. Those 16,638 machines are where a fenced counterexample of
+   this kind has to be. In them the blank instructions of the two returning
+   states write blanks, so at most two instructions can turn a blank into a
+   one, and only one if the halting state's blank instruction is the halt.
+   None of the 93,308 machines with two or more returning arrivals is among
+   the 153 **[N]**. In `(3, 2)` the fourth row is empty **[count]**.
+
+   This does not prove that the 16,638 cannot multiply, and it says nothing
+   of leftovers told apart elsewhere.
+
+3. **Without a fence the leftover need not be at an end.** #2, #4 and the
+   fourth free loop are not fenced; they grow at both ends. In #2 the halting
+   leftover is `A` reading a cell the machine itself erased, in the middle of
+   the tape. For the 1,208,359 machines of this kind I have no statement like
+   2.
+
+4. **What the four free loops have in common [H, from the tables].** The
+   exchange itself uses six of the seven moving instructions in #27 and all
+   seven in #2, so the leftovers are served by instructions that also run the
+   loop. In #27, `D` reading a blank is the sweep that refills the right
+   block; at the left end the same instruction runs away, which is why the
+   class `m ≡ 0` cannot restart. One leftover finds a restart (`B` reading a
+   blank is also the turn at the far end), one is the halt, and nothing is
+   left for a third. This is a description of four tables. It is not a proof
+   that no table does better, and I could not turn it into one: a leftover
+   can be recorded in the tape near the end, not in the state, as in #2.
+
+5. **Where a counterexample would be [N].** If it shows itself on some start
+   of span at most 10 by a run longer than 4,000 steps that no closed set
+   explains, it is among the 153, and there it is not: 101 are certified, and
+   the other 52 have at most one free class. With rounds of about `n²` steps
+   and a third of the orbits ending each round, a two-class machine would
+   probably show at that size, but not certainly.
+
+So: **not proved, not refuted.** The sharpest finite question I can state is
+whether any of the 16,638 machines of row four has an exchange at all.
+
+## 7. The route, with what remains
+
+1. **Kernel today:** A1, 59.9% of the class, and the conditional theorem
+   `M4N2.decidedBy_of_cores`.
+2. **The five families in Lean.** Each is a boolean on the table and a
+   bounded simulation, so each fits `Family.ofPred`. `OneSided` first: with
+   the reduction it settles 23.3 million orbits (41.7%) by one argument.
+   Together they bring the kernel's share to 93.1%.
+3. **`(3, 2)`:** 3,958 orbits beyond the families, all regular at span 10
+   **[N]**. Either Pavlotskaya's proof is formalised, or new families are
+   found there first, where the core is 700 times smaller.
+4. **The four-state core, 2,518,395 orbits.** A table of certificates in the
+   style of `Cell.lean` is not a route at this size (the class has `17^8`
+   codes before symmetry), so further families are needed. Half the core is
+   fenced on one side, which makes those machines run on a half-line with a
+   wall whose effect is a finite function; that is the next structure I would
+   try to use.
+5. **Valuation machines:** four known, all with one free class.
+6. **The second free class:** open (section 6).
+
+## 8. What was run, and where
+
+Run in this session:
+
+- `cargo run --release --example structure -- 4 2 [--core FILE]`: every count
+  above (25 s; 2.5 min with `--depth 5`). The same for `2 2` and `3 2`.
+  `--list FILE` names the case of each machine in a file; it gave "Core" for
+  all 153.
+- `cd lean && lake build`: 42 jobs, no warning, no `sorry`. `#print axioms`:
+  `decideExit_spec` and `Decider.split` use `propext`; `Family.reduce`,
+  `Family.reduce_complete`, `decidedBy_of_irreducible`, `Reducible.three`,
+  `Reducible.four`, `M3N2.decidedBy_of_core`, `M4N2.decidedBy_of_cores` and
+  the decider `M4N2.decide` use `propext` and `Quot.sound`.
+  `Triangular.decider` also lists `Classical.choice`, which enters through
+  the proof `OneState.decidedBy` that it carries, not through the function it
+  runs.
+- `python3 ../open4x2/spans.py`: the traces of section 5, and
+  `spans.py --block '---0LB_1RB0RC_1LD1RC_1RC0LA' C 64` for the rule of the
+  fourth free loop.
+
+Not run: `cargo test --release` (nothing under `src/` changed); any survey;
+any search over machines beyond the classification. Nothing was looked up
+outside the repository.
+
+Files: `lean/Utmost/Reduce.lean`, `lean/Decidability/Reducible.lean`,
+`examples/structure.rs`, `decidability/open4x2/spans.py`.
