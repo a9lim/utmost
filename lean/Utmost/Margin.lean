@@ -239,6 +239,240 @@ theorem rep_step {M : TM m n} {P : Int} {c : PConf m n} {q : Fin m} {t : Tape n}
           rw [e]
           exact hright i
 
+theorem rep_halt {M : TM m n} {P : Int} {c : PConf m n} {q : Fin m} {t : Tape n}
+    (h : Rep P c q t) (hv : vstep M q t = .halt) : halting M c := by
+  have hs := rep_step (M := M) h
+  rw [hv] at hs
+  exact hs
+
+theorem rep_more {M : TM m n} {P : Int} {c : PConf m n} {q q' : Fin m} {t t' : Tape n}
+    (h : Rep P c q t) (hv : vstep M q t = .more q' t') :
+    ¬ halting M c ∧ Rep P (next M c) q' t' := by
+  have hs := rep_step (M := M) h
+  rw [hv] at hs
+  exact hs
+
+theorem rep_back {M : TM m n} {P : Int} {c : PConf m n} {q r : Fin m} {t : Tape n}
+    {w : List (Fin n)} (h : Rep P c q t) (hv : vstep M q t = .back r w) :
+    ¬ halting M c ∧ (next M c).q = r ∧ (next M c).p = P - 1 ∧
+      ∀ i : Nat, (next M c).f (P + i) = w.getD i (blank n) := by
+  have hs := rep_step (M := M) h
+  rw [hv] at hs
+  exact hs
+
+theorem vrun_succ_more {M : TM m n} {k : Nat} {q q' : Fin m} {t t' : Tape n}
+    (h : vstep M q t = .more q' t') : vrun M (k + 1) q t = vrun M k q' t' := by
+  simp only [vrun, h]
+
+theorem vrun_succ_halt {M : TM m n} {k : Nat} {q : Fin m} {t : Tape n}
+    (h : vstep M q t = .halt) : vrun M (k + 1) q t = .halt := by
+  simp only [vrun, h]
+
+theorem vrun_succ_back {M : TM m n} {k : Nat} {q r : Fin m} {t : Tape n} {w : List (Fin n)}
+    (h : vstep M q t = .back r w) : vrun M (k + 1) q t = .back r w := by
+  simp only [vrun, h]
+
+/-- A stretch that is still out there: the run has not halted and is where
+    the zipper is. -/
+theorem run_more {M : TM m n} {P : Int} :
+    ∀ (k : Nat) (c : PConf m n) (q : Fin m) (t : Tape n), Rep P c q t →
+      ∀ (q' : Fin m) (t' : Tape n), vrun M k q t = .more q' t' →
+        (∀ i, i < k → ¬ halting M (iter M i c)) ∧ Rep P (iter M k c) q' t'
+  | 0, c, q, t, h, q', t', hr => by
+    have e : Out.more q t = Out.more q' t' := hr
+    injection e with e1 e2
+    subst e1
+    subst e2
+    exact ⟨fun i hi => absurd hi (Nat.not_lt_zero i), h⟩
+  | k + 1, c, q, t, h, q', t', hr => by
+    cases hv : vstep M q t with
+    | halt =>
+      rw [vrun_succ_halt hv] at hr
+      exact nomatch hr
+    | back r w =>
+      rw [vrun_succ_back hv] at hr
+      exact nomatch hr
+    | more q1 t1 =>
+      have hs := rep_more h hv
+      rw [vrun_succ_more hv] at hr
+      obtain ⟨h1, h2⟩ := run_more k (next M c) q1 t1 hs.2 q' t' hr
+      refine ⟨?_, by rw [iter_succ']; exact h2⟩
+      intro i hi
+      cases i with
+      | zero => exact hs.1
+      | succ i =>
+        rw [iter_succ']
+        exact h1 i (by omega)
+
+/-- A stretch that ends on a halting instruction: the run halts within it. -/
+theorem run_halt {M : TM m n} {P : Int} :
+    ∀ (k : Nat) (c : PConf m n) (q : Fin m) (t : Tape n), Rep P c q t →
+      vrun M k q t = .halt → ∃ j, j < k ∧ halting M (iter M j c)
+  | 0, _, _, _, _, hr => nomatch hr
+  | k + 1, c, q, t, h, hr => by
+    cases hv : vstep M q t with
+    | halt => exact ⟨0, Nat.succ_pos k, rep_halt h hv⟩
+    | back r w =>
+      rw [vrun_succ_back hv] at hr
+      exact nomatch hr
+    | more q1 t1 =>
+      have hs := rep_more h hv
+      rw [vrun_succ_more hv] at hr
+      obtain ⟨j, hj, hh⟩ := run_halt k (next M c) q1 t1 hs.2 hr
+      exact ⟨j + 1, by omega, by rw [iter_succ']; exact hh⟩
+
+/-- A stretch that ends with the step back: the run takes that step within
+    it, without halting before; it is then on the cell before `P` in state
+    `r`, the cells from `P` outward hold `w`, and the cells before `P` are as
+    they were. -/
+theorem run_back {M : TM m n} {P : Int} :
+    ∀ (k : Nat) (c : PConf m n) (q : Fin m) (t : Tape n), Rep P c q t →
+      ∀ (r : Fin m) (w : List (Fin n)), vrun M k q t = .back r w →
+        ∃ j, j < k ∧ (∀ i, i ≤ j → ¬ halting M (iter M i c)) ∧ (iter M (j + 1) c).q = r ∧
+          (iter M (j + 1) c).p = P - 1 ∧
+          (∀ i : Nat, (iter M (j + 1) c).f (P + i) = w.getD i (blank n)) ∧
+          ∀ x, x < P → (iter M (j + 1) c).f x = c.f x
+  | 0, _, _, _, _, _, _, hr => nomatch hr
+  | k + 1, c, q, t, h, r, w, hr => by
+    have hp := h.p
+    cases hv : vstep M q t with
+    | halt =>
+      rw [vrun_succ_halt hv] at hr
+      exact nomatch hr
+    | back r1 w1 =>
+      rw [vrun_succ_back hv] at hr
+      injection hr with e1 e2
+      subst e1
+      subst e2
+      obtain ⟨h1, h2, h3, h4⟩ := rep_back h hv
+      refine ⟨0, Nat.succ_pos k, ?_, h2, h3, h4, fun x hx => next_f_of_ne M c (by omega)⟩
+      intro i hi
+      have e : i = 0 := by omega
+      rw [e]
+      exact h1
+    | more q1 t1 =>
+      have hs := rep_more h hv
+      rw [vrun_succ_more hv] at hr
+      obtain ⟨j, hj, h1, h2, h3, h4, h5⟩ := run_back k (next M c) q1 t1 hs.2 r w hr
+      refine ⟨j + 1, by omega, ?_, by rw [iter_succ']; exact h2, by rw [iter_succ']; exact h3,
+        fun i => by rw [iter_succ']; exact h4 i, fun x hx => by
+          rw [iter_succ', h5 x hx]
+          exact next_f_of_ne M c (by omega)⟩
+      intro i hi
+      cases i with
+      | zero => exact hs.1
+      | succ i =>
+        rw [iter_succ']
+        exact h1 i (by omega)
+
+/-! ## Visits that never end
+
+A stretch of a visit that brings the zipper back to what it was, or to the
+same thing further out, is repeated for ever. -/
+
+/-- `t'` is `t` further out: the same symbol under the head, the same cells
+    beyond it, and behind it the cells of `t` first. -/
+def extB (t t' : Tape n) : Bool :=
+  decide (t'.head = t.head) && decide (t'.left.take t.left.length = t.left) &&
+    eqPad t'.right t.right
+
+/-- A configuration that holds a zipper holds every zipper that one is
+    further out than, from a later cell. -/
+theorem rep_ext {P : Int} {c : PConf m n} {q : Fin m} {t t' : Tape n} (h : Rep P c q t')
+    (he : extB t t' = true) :
+    Rep (P + ((t'.left.length - t.left.length : Nat) : Int)) c q t := by
+  unfold extB at he
+  rw [Bool.and_eq_true, Bool.and_eq_true] at he
+  obtain ⟨⟨e1, e2⟩, e3⟩ := he
+  have hhead : t'.head = t.head := of_decide_eq_true e1
+  have htake : t'.left.take t.left.length = t.left := of_decide_eq_true e2
+  have hlen : t.left.length ≤ t'.left.length := by
+    have := congrArg List.length htake
+    rw [List.length_take] at this
+    omega
+  have hp := h.p
+  refine ⟨h.q, by omega, h.head.trans hhead, ?_, ?_⟩
+  · intro i hi
+    rw [h.left i (by omega), ← getD_take (blank n) t'.left t.left.length i hi, htake]
+  · intro i
+    rw [h.right i]
+    exact getD_of_eqPad _ _ e3 i
+
+/-- A configuration that holds a zipper holds its part from any later cell. -/
+theorem rep_trunc {P : Int} {c : PConf m n} {q : Fin m} {t : Tape n} (h : Rep P c q t)
+    (k : Nat) :
+    Rep (P + ((t.left.length - (t.left.take k).length : Nat) : Int)) c q
+      ⟨t.left.take k, t.head, t.right⟩ := by
+  have hlen : (t.left.take k).length = min k t.left.length := List.length_take
+  have hp := h.p
+  refine ⟨h.q, ?_, h.head, ?_, h.right⟩
+  · show c.p = P + ((t.left.length - (t.left.take k).length : Nat) : Int) +
+      ((t.left.take k).length : Nat)
+    omega
+  · intro i hi
+    have hi' : i < (t.left.take k).length := hi
+    show c.f (c.p - 1 - i) = (t.left.take k).getD i (blank n)
+    rw [getD_take (blank n) t.left k i (by omega)]
+    exact h.left i (by omega)
+
+/-- A stretch of at least one step from a zipper to the same zipper further
+    out: the run never halts. -/
+theorem never_of_loop {M : TM m n} {q : Fin m} {t t' : Tape n} {b : Nat} (hb : 0 < b)
+    (hr : vrun M b q t = .more q t') (he : extB t t' = true) :
+    ∀ (j : Nat) (P : Int) (c : PConf m n), Rep P c q t → ¬ halting M (iter M j c) := by
+  intro j
+  induction j using Nat.strongRecOn with
+  | _ j ih =>
+    intro P c h
+    obtain ⟨h1, h2⟩ := run_more b c q t h q t' hr
+    by_cases hj : j < b
+    · exact h1 j hj
+    · have e : j = (j - b) + b := by omega
+      rw [e, iter_add]
+      exact ih (j - b) (by omega) _ _ (rep_ext h2 he)
+
+/-- The certificate that a visit never ends: after `a` steps, the `k` cells
+    behind the head, the head and the cells beyond are, `b` steps later, the
+    same or the same further out, and the head has not gone behind those `k`
+    cells in between. -/
+def loopB (M : TM m n) (a b k : Nat) (q : Fin m) (t : Tape n) : Bool :=
+  match vrun M a q t with
+  | .more q1 t1 =>
+    match vrun M b q1 ⟨t1.left.take k, t1.head, t1.right⟩ with
+    | .more q2 t2 =>
+      decide (0 < b) && decide (q2 = q1) && extB ⟨t1.left.take k, t1.head, t1.right⟩ t2
+    | .halt => false
+    | .back _ _ => false
+  | .halt => false
+  | .back _ _ => false
+
+/-- With the certificate, the run never halts. -/
+theorem never_of_loopB {M : TM m n} {a b k : Nat} {q : Fin m} {t : Tape n} {P : Int}
+    {c : PConf m n} (h : Rep P c q t) (hl : loopB M a b k q t = true) (j : Nat) :
+    ¬ halting M (iter M j c) := by
+  cases ha : vrun M a q t with
+  | halt => simp only [loopB, ha] at hl; exact Bool.noConfusion hl
+  | back r w => simp only [loopB, ha] at hl; exact Bool.noConfusion hl
+  | more q1 t1 =>
+    obtain ⟨h1, h2⟩ := run_more a c q t h q1 t1 ha
+    cases hb : vrun M b q1 ⟨t1.left.take k, t1.head, t1.right⟩ with
+    | halt => simp only [loopB, ha, hb] at hl; exact Bool.noConfusion hl
+    | back r w => simp only [loopB, ha, hb] at hl; exact Bool.noConfusion hl
+    | more q2 t2 =>
+      have hl' : (decide (0 < b) && decide (q2 = q1) &&
+          extB ⟨t1.left.take k, t1.head, t1.right⟩ t2) = true := by
+        simp only [loopB, ha, hb] at hl
+        exact hl
+      rw [Bool.and_eq_true, Bool.and_eq_true] at hl'
+      obtain ⟨⟨e1, e2⟩, e3⟩ := hl'
+      have hq : q2 = q1 := of_decide_eq_true e2
+      rw [hq] at hb
+      by_cases hj : j < a
+      · exact h1 j hj
+      · have e : j = (j - a) + a := by omega
+        rw [e, iter_add]
+        exact never_of_loop (of_decide_eq_true e1) hb e3 (j - a) _ _ (rep_trunc h2 k)
+
 end Margin
 
 end Utmost
