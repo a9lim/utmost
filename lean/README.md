@@ -401,6 +401,22 @@ UTM encoders (`StandardUTMWitness` / `UniformUTMWitness`) must be computable
   each `decided : MachineDecidedBy machine decider` at `propext` and
   `Quot.sound`: #5, #11, #18, #32, #36 of the list of hardest machines and
   three with a free loop.
+- `Utmost/Enumerate.lean` — The enumeration a class theorem with a core
+  needs: a walk over one least normal form for every orbit of irreducible
+  machines with a halting transition, with a proof that it misses none
+  (`Enum.decided_of_covered`, any `m` and `n`). A chunk of the walk carries
+  one hint a table, a route's place or "certificate", and the kernel
+  evaluates that one test. `Decidability/M4N2/CheckRoutes.lean` is the list
+  of routes the hints refer to (the routes of the class theorem and a few
+  cheaper depths of two of them); `Enum.lean` is the executable that plans
+  and emits the chunks (`lake exe enum`).
+- `Decidability/M3N2/ByCore.lean` — The class `(3, 2)` a second time,
+  through the route theorem: `ByCore.decidedBy : DecidedBy
+  (Decidability.M4N2.decide3 c3)`. Not in the default build: `lake build
+  M3N2Core` builds it on emitted chunks (`Generated/M3N2Core`, not in the
+  repository), three minutes on eight threads; the commands that emit them
+  are in section 7 of `decidability/targets/4x2-enumeration.md`. Decider at
+  `propext` and `Quot.sound`, theorem adding `Classical.choice`.
 - `Universality.lean` — Root import for proved standard UTM cells (`Universality/M2N17.lean`, `M14N2.lean`, …).
 - `Universality/M3N9.lean` — Kudlek and Rogozhin's machine with 3 states and
   9 symbols is a standard universal Turing machine:

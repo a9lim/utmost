@@ -343,8 +343,25 @@ Lean, one machine at a time (`decidability/certificates.md`):
    - **What stands between this and the cell.** (a) The 86,821:
      certificates for most, kernel-checked, and for the few hundred the
      recipe leaves a family for each kind or proofs of their own. (b) The enumeration: `Core` is a predicate, so a proof for
-     every core machine has to evaluate the routes over the class in the
-     kernel or argue which machines they reject; neither is started. (c)
+     every core machine has to show that every such machine is covered.
+     That piece exists since 2026-12-25 (`lean/Utmost/Enumerate.lean`,
+     `Enum.decided_of_covered`, any `m` and `n`): the kernel walks one
+     least normal form for every orbit of irreducible machines with a
+     halting transition, skipping the rest by proof, and for each
+     evaluates the one test a hint names, a route or a certificate. It is
+     proved out on `(3, 2)`, which is decided a second time through the
+     route theorem (`Decidability.M3N2.ByCore.decidedBy : DecidedBy
+     (Decidability.M4N2.decide3 c3)`, built by `lake build M3N2Core`: 193
+     jobs, 23 CPU-minutes against 1.95 CPU-hours for the table, 0.6 MB of
+     emitted Lean against 5.6 MB). The walk reaches 34,904 tables of
+     `(3, 2)` and 9,991,252 of `(4, 2)`, the orbit counts found by other
+     means. For `(4, 2)` the measured costs give about 180 to 210
+     CPU-hours of kernel time as it stands and 60 to 90 once a `typed` row
+     carries its typing instead of searching for it; what has to change at
+     that scale (rows that carry typings, chunks in groups, heavy
+     certificates checked in pieces, certificates for the walk's
+     representatives) is listed in
+     `decidability/targets/4x2-enumeration.md`. (c)
      The audit: the reduction's decider takes the smaller class's theorem
      as an argument (it searches for the exit from a closed set of states,
      and the theorem is what says the search ends), so a `(4, 2)` decider
