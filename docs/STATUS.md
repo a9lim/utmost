@@ -4,7 +4,7 @@ Single authority for `utmost`'s live frontier antichains, formal verification
 status, and ordered next targets. `README.md` carries the public table and repo
 map; direction-specific notes live in `decidability/` and `universality/`.
 
-Last updated: 2026-12-24.
+Last updated: 2026-12-25.
 
 ## Frontier summary
 
@@ -135,15 +135,45 @@ Last updated: 2026-12-24.
 
 ## Ordered docket
 
-**Direction for the next session** (a9, 2026-12-25, at the end of a session
-spent mostly on `(4, 2)`): "let's target the universality frontier, so (4,5)
-and (5,4) too." That is the upper staircase: the cells under `(2, 17)`,
-`(3, 9)`, `(4, 6)`, `(5, 5)`, `(6, 4)`, `(9, 3)` and `(15, 2)`, with the two
-product-20 cells `(4, 5)` and `(5, 4)` among the targets. Each has one
-attempt or more behind it that found no machine, with the place it stopped
-written down: `universality/2x16.md`, `3x8.md`, `14x2.md` and `4x5.md`
-(items 2 to 4 under "Standard universality" below). The `(4, 2)` work is
-paused, not dropped; decidability item 3 says where it stopped.
+**Plan going forward** (a9, 2026-12-25; supersedes the earlier note below):
+three coordinated tracks for future sessions, pairing the nearly finished
+`(4, 2)` push with new universality paradigms rather than further surgery on
+existing 2-tag / bi-tag tables (which have nearly no instruction slack left;
+see `universality/2x16.md`, `3x8.md`, `4x5.md`, `14x2.md`):
+
+1. **Close out `(4, 2)` triage (decidable vs. Collatz-like):** formalize
+   `Utmost/Trail.lean` and triage the remaining ≤ 1,250 uncertified core
+   machines together with the 9 open docket machines (6 zigzags,
+   `CounterC.FrontierHalts`, and the glider; decidability item 3 below).
+   Either outcome settles an open frontier question: a Lean proof of `(4, 2)`
+   decidability (first new decidable cell since Pavlotskaya 1978), or a
+   genuine Collatz-like `(4, 2)` machine with a reachable halt.
+2. **Co-design a new intermediate model for `(4, 5)` / `(5, 4)` and
+   `(3, 8)`:** break the product-24 / 22-instruction floor (into product 20,
+   ≤ 19 instructions) or close `(3, 8)` by designing an intermediate model
+   around what tiny tables do cheaply, rather than carrying explicit
+   terminators and restores. Concrete leads already on the bench:
+   - the 16-instruction `(4, 5)` skeleton and the open terminator-free /
+     coprime single-multiplier leads in `universality/4x5.md`;
+   - the 23-entry `(3, 8)` near-miss and the fixed-length "ring of numbers"
+     (2-counter) lead in `universality/3x8.md`;
+   - finite-tape binary tag or cyclic tag simulations (e.g., Halava & Salo,
+     `arXiv:2612.09469`).
+3. **Explore new universality paradigms beyond Rogozhin 2-tag and
+   Neary–Woods bi-tag:** pushing past `(2, 17)` or `(15, 2)` hits structural
+   role walls in those architectures (`2x16.md` §5, `14x2.md`). Look for
+   genuinely different finite-tape architectures — non-restoring sweeps,
+   2-counter / unary-register / FRACTRAN-like modular-affine machines, or
+   finite-tape strongly universal 1D CA / tag hybrids — that avoid paying
+   five symbol forms per letter class at `m = 2`.
+
+Writeup of the `(2, 17)` discovery and `(2, 3)` proof:
+`writeups/frontier.tex` / `writeups/frontier.pdf` (published via
+`papers/utmost` at `a9l.im/blog/small-turing-machine-frontier`).
+
+*(Earlier session-end note, 2026-12-25: "let's target the universality
+frontier, so (4,5) and (5,4) too" — absorbed into track 2 above, with
+`(4, 2)` resumed in track 1.)*
 
 ### Decidability (`decidability/`)
 
