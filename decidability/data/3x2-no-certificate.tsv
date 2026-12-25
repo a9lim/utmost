@@ -1,6 +1,3 @@
 machine	why	left_states	right_states	source	transitions	levels	remaining	conflicts	splits_tried	seconds
----0LB_1LA1RC_0RC1RB	no-rank	1	3	alternate-left-1	24	2	19	161688	3	16.417
----0LB_1RB1RC_1LA0RA	no-rank	1	2	alternate-left-1	18	3	11	65958	3	10.866
----1LB_1RC0LA_1LA1RB	no-rank	1	1	alternate-left-1	10	1	8	52134	1	1.208
----1LB_1RC1LA_0LB1RC	no-rank	1	1	alternate-left-1	10	3	7	98500	1	2.009
-1LB---_1LC0RB_1LA1RB	no-rank	5	1	alternate-left-2	40	2	22	157752	3	11.127
+---0LB_1LA1RC_0RC1RB	no-rank	1	3	alternate-left-1	24	2	19	265688	5	54.027
+---1LB_1RC0LA_1LA1RB	no-rank	1	1	alternate-left-1	10	1	8	156134	1	6.199

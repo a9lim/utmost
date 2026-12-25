@@ -11,14 +11,18 @@ name = "Decidability"
 [[lean_lib]]
 name = "Universality"
 
-# The class (2, 3). Neither library is a default target: `Generated` holds the
-# emitted table of the class, which is not in the repository, and `M2N3`
-# builds `Decidability.M2N3` on top of it. See README.md.
+# The classes (2, 3) and (3, 2). None of these libraries is a default target:
+# `Generated` holds the emitted tables of the classes, which are not in the
+# repository, and `M2N3` and `M3N2` build `Decidability.M2N3` and
+# `Decidability.M3N2` on top of them. See README.md.
 [[lean_lib]]
 name = "Generated"
 
 [[lean_lib]]
 name = "M2N3"
+
+[[lean_lib]]
+name = "M3N2"
 
 # `lake exe routes 3 2 < machines` says which family of a class accepts each
 # machine, by running the Lean tests compiled. Not a default target.
