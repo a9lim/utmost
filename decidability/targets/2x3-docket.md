@@ -473,8 +473,8 @@ start configuration of a span until it halts, reaches family 1, or reaches
 is left over: 224,567 starts of span 9 halt, 67,053 end in family 1 and
 23,308 in family 2.
 
-**The closed set.** Family 2 passes through 55 shapes in its 30 + 25 steps,
-each a word of at most six cells between the blanks and the head and a
+**The closed set.** The cycle of family 2 passes through 30 shapes in its 30
+steps, each a word of at most six cells between the blanks and the head and a
 beginning of the right half-tape:
 
 ```
@@ -513,3 +513,65 @@ L=$(python3 decidability/docket2x3/noset/m1_sides.py | sed -n 1p)
 R=$(python3 decidability/docket2x3/noset/m1_sides.py | sed -n 2p)
 cargo run --release --example docket -- ---1LA1RB_2RB2LB1RA --left "$L" --right "$R" --quiet
 ```
+
+### `1LB0RB---_2LA1LB1RA`
+
+```
+A: 0 -> 1LB   1 -> 0RB   2 halt
+B: 0 -> 2LA   1 -> 1LB   2 -> 1RA
+```
+
+**How it moves (hand).** No transition moves right off a 0, so the head
+turns back at once on a blank to its right, and the support grows there by
+at most a cell a visit. Moving left over 0s the two states alternate, A
+writing 1 and B writing 2; B also walks left over 1s. In macro steps, with
+`x` the cell to the left:
+
+```
+x A:[0]    →  B:[x] 1          x B:[0]  →  A:[x] 2
+x A:[1] 0  →  B:[x] 1 2        x B:[1]  →  B:[x] 1
+x A:[1] 1  →  A:[x] 2 1        B:[2] y  →  1 A:[y]
+A:[1] 2 y  →  0 1 A:[y]        A:[2]       halts
+```
+
+So moving right the head only passes `(12)*`, in state A, and leaves `(01)*`.
+
+Two ways of not halting:
+
+1. **To the left.** On a 0 with a blank left half-tape, in either state, the
+   machine writes `… 2 1 2 1` leftward for ever. That set is closed, with any
+   right half-tape.
+2. **A cycler that travels right.** With blanks to the right and any `L`,
+
+   ```
+   L 1 0 1 0 0 1 0 1 A:[0]   →   L 0 0 1 0 1 0 0 1 0 1 A:[0]      38 steps
+   ```
+
+   and over those steps the head does not go left of the first of the eight
+   cells (hand, by the macro steps: the 0 becomes `1`, B walks back and the
+   walk left turns `0 0 1` and then the four 0s it has made into `2 1`s, A
+   turns at the leading 1, and two passes of `(12)* → (01)*` lay the eight
+   cells down again two places on; `noset/m2_sides.py orbit` prints the 38
+   shapes and checks the period). `L` is never read, so this is one family
+   for every `L`. It is the cycler of `A:201222[1]`, whose `2 0 1` is such
+   an `L`.
+
+**That is all of it, as far as checked (run).** `noset/m2.py` runs every
+start of a span until it halts, reaches family 1, or reaches the first shape
+of family 2. Up to span 10 nothing is left over: of the starts of span 10,
+654,765 halt, 244,858 end in family 1 and 150,137 in family 2.
+
+**The closed set.** This is the mirror image of the first machine. Each of
+the 38 shapes is a suffix of the left half-tape (the cells from the first of
+the eight to the head, at most nine) and the whole right half-tape (at most
+nine cells before blanks). The left automaton holds the longest of those 16
+suffixes the half-tape ends with, with one state for a blank half-tape and
+one for no suffix at all (18 states); the right automaton holds the 16 right
+half-tapes exactly, with one state for every other (17 states, 16 after
+merging the two that no context tells apart). The marked set is the greatest
+closed set over them, 228 of 1,728 classes.
+
+Why the search missed it: the same reason, in the mirror. The set needs up
+to nine cells exactly on one side together with an eight-cell window on the
+other; the side derived from either hand-written one alone has 60 and 219
+states.
