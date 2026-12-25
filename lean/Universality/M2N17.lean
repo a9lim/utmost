@@ -242,12 +242,13 @@ def seg (b : Fin k) : List Nat :=
   | none => [haltAddr S, mu S, haltAddr S]
   | some p => [base S b.val, mu S, base S b.val + 3 * p.length + 2]
 
-/-- The family of symbol `i`: the segments of its production, then `ω μ w t`,
-    with the first cell one less than the address it puts out. -/
+/-- The segments of the production of symbol `i`, then `ω μ`. -/
+def famBody (i : Nat) : List Nat := (prodAt S i).flatMap (seg S) ++ [om S, mu S]
+
+/-- The family of symbol `i`: `famBody`, then `w t`, with the first cell one
+    less than the address it puts out. -/
 def fam (i : Nat) : List Nat :=
-  match (prodAt S i).flatMap (seg S) ++ [om S, mu S] with
-  | [] => []
-  | x :: xs => (x - 1) :: xs ++ [wAddr, tAddr]
+  ((famBody S i).headD 0 - 1) :: ((famBody S i).tail ++ [wAddr, tAddr])
 
 /-- The program of a 2-tag system. -/
 def compile : Prog :=
