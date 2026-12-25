@@ -68,6 +68,26 @@ def ofPacked (m n _kL kR d bits : Nat) (l0 r0 aL aR w : Nat) : Level where
   aR := fun b x i j => field bits aR (((b * n + x) * d + i) * d + j)
   w := fun a q s b i j => field bits w (((((a * m + q) * n + s) * kR + b) * d + i) * d + j)
 
+/-- The same packed tables read in two steps: of `aL` and `w` first the row of
+    the left state `a`, which is `n·d·d` and `m·n·kR·d·d` fields long, and
+    then the field within that row. Where the indices are in range this is the
+    level `ofPacked` reads.
+
+    The kernel keeps what it has reduced until the declaration is checked, and
+    every field `ofPacked` reads leaves behind the whole table shifted down to
+    that field: for a table of `F` fields that is `F` numbers of half its
+    length. Here one shifted table is left behind per left state, and the
+    fields are cut from rows. For the largest certificates that is the
+    difference between tens of gigabytes and tens of megabytes. -/
+def ofPackedRows (m n _kL kR d bits : Nat) (l0 r0 aL aR w : Nat) : Level where
+  d := d
+  l0 := fun i => field bits l0 i
+  r0 := fun j => field bits r0 j
+  aL := fun a x i j => field bits (field (n * d * d * bits) aL a) ((x * d + i) * d + j)
+  aR := fun b x i j => field bits aR (((b * n + x) * d + i) * d + j)
+  w := fun a q s b i j =>
+    field bits (field (m * n * kR * d * d * bits) w a) ((((q * n + s) * kR + b) * d + i) * d + j)
+
 end Level
 
 namespace Rank
@@ -681,6 +701,114 @@ theorem runUntil_spec {m n : Nat} [NeZero n] (M : TM m n) (stop : Config m n →
         exact ⟨hstop, j + 1, hj⟩
   obtain ⟨k, hk⟩ := h
   exact key k c ⟨k, hk⟩ hk
+
+/-! ## The check in pieces
+
+`checkRight` and `checkLeft` are conjunctions over the classes, like the
+checks of the classification, and are cut into pieces the same way
+(`Pieces` in `Utmost/Mitm.lean`): a piece is a range of pairs of a left state
+`a` and a right state `b`, the pair numbered `a * A.kR + b`. -/
+
+/-- `wellFormed` with the states counted up from `0`. -/
+def shapeB (A : Mitm) (n : Nat) (lv : Level) : Bool :=
+  Nat.blt 0 lv.d && Nat.blt 0 (lv.l0 0) && Nat.blt 0 (lv.r0 0)
+    && allFrom (fun a => allFin n (fun x => Nat.blt 0 (lv.aL a x.val 0 0))) 0 A.kL
+    && allFrom (fun b => allFin n (fun x => Nat.blt 0 (lv.aR b x.val 0 0))) 0 A.kR
+    && allFin lv.d (fun j => Nat.beq (rowMul lv.d lv.l0 (lv.aL 0 0) j.val) (lv.l0 j.val))
+    && allFin lv.d (fun i => Nat.beq (mulCol lv.d (lv.aR 0 0) lv.r0 i.val) (lv.r0 i.val))
+
+theorem wellFormed_of_shapeB {A : Mitm} {n : Nat} {lv : Level} (h : shapeB A n lv = true) :
+    wellFormed A n lv = true := by
+  simp only [shapeB, Bool.and_eq_true] at h
+  obtain ⟨⟨⟨⟨⟨⟨h1, h2⟩, h3⟩, h4⟩, h5⟩, h6⟩, h7⟩ := h
+  simp only [wellFormed, Bool.and_eq_true, allFin_eq_true_iff]
+  exact ⟨⟨⟨⟨⟨⟨h1, h2⟩, h3⟩, fun a x => allFin_eq_true_iff.mp (allFrom_zero h4 a.val a.isLt) x⟩,
+    fun b x => allFin_eq_true_iff.mp (allFrom_zero h5 b.val b.isLt) x⟩,
+    allFin_eq_true_iff.mp h6⟩, allFin_eq_true_iff.mp h7⟩
+
+theorem all_wellFormed_of_shapeB {A : Mitm} {n : Nat} :
+    ∀ {levels : List Level}, levels.all (shapeB A n) = true →
+      levels.all (wellFormed A n) = true
+  | [], _ => rfl
+  | lv :: rest, h => by
+    have h' : (shapeB A n lv && rest.all (shapeB A n)) = true := h
+    obtain ⟨h1, h2⟩ := (Bool.and_eq_true _ _).mp h'
+    show (wellFormed A n lv && rest.all (wellFormed A n)) = true
+    rw [wellFormed_of_shapeB h1, all_wellFormed_of_shapeB h2]
+    rfl
+
+/-- The part of `checkRight` for the left state `a` and the right state `b'`. -/
+def rightAt {m n : Nat} (A : Mitm) (levels : List Level) (M : TM m n) (a b' : Nat) : Bool :=
+  allFin m fun q => allFin n fun s => allFin n fun x =>
+    A.nonhalt a q.val s.val (A.dR b' x.val) ||
+      match M.trans q s with
+      | .halt => true
+      | .step w .R q' =>
+        A.nonhalt (A.dL a w.val) q'.val x.val b' ||
+          good
+            (fun lv => mul lv.d (lv.w a q.val s.val (A.dR b' x.val)) (lv.aR b' x.val))
+            (fun lv => mul lv.d (lv.aL a w.val) (lv.w (A.dL a w.val) q'.val x.val b'))
+            levels
+      | .step _ .L _ => true
+
+/-- The part of `checkLeft` for the left state `a'` and the right state `b`. -/
+def leftAt {m n : Nat} (A : Mitm) (levels : List Level) (M : TM m n) (a' b : Nat) : Bool :=
+  allFin n fun x => allFin m fun q => allFin n fun s =>
+    A.nonhalt (A.dL a' x.val) q.val s.val b ||
+      match M.trans q s with
+      | .halt => true
+      | .step w .L q' =>
+        A.nonhalt a' q'.val x.val (A.dR b w.val) ||
+          good
+            (fun lv => mul lv.d (lv.aL a' x.val) (lv.w (A.dL a' x.val) q.val s.val b))
+            (fun lv => mul lv.d (lv.w a' q'.val x.val (A.dR b w.val)) (lv.aR b w.val))
+            levels
+      | .step _ .R _ => true
+
+/-- `rightAt` at the pair numbered `i`. -/
+def rightCell {m n : Nat} (A : Mitm) (levels : List Level) (M : TM m n) (i : Nat) : Bool :=
+  rightAt A levels M (i / A.kR) (i % A.kR)
+
+/-- `leftAt` at the pair numbered `i`. -/
+def leftCell {m n : Nat} (A : Mitm) (levels : List Level) (M : TM m n) (i : Nat) : Bool :=
+  leftAt A levels M (i / A.kR) (i % A.kR)
+
+/-- One piece of `checkRight`: the pairs numbered `lo` up to `hi - 1`. -/
+def rightOn {m n : Nat} (A : Mitm) (levels : List Level) (M : TM m n) (lo hi : Nat) : Bool :=
+  allFrom (rightCell A levels M) lo (hi - lo)
+
+/-- One piece of `checkLeft`: the pairs numbered `lo` up to `hi - 1`. -/
+def leftOn {m n : Nat} (A : Mitm) (levels : List Level) (M : TM m n) (lo hi : Nat) : Bool :=
+  allFrom (leftCell A levels M) lo (hi - lo)
+
+/-- **The check from its pieces.** The levels have the right shape, and
+    pieces of `checkRight` and of `checkLeft` (`rightOn`, `leftOn`) cover
+    every pair of a left state and a right state. -/
+theorem check_of_pieces {m n : Nat} {A : Mitm} {levels : List Level} {M : TM m n}
+    (hwf : levels.all (shapeB A n) = true)
+    (cutsR cutsL : List Nat)
+    (hR : Pieces (rightCell A levels M) 0 cutsR) (hRend : A.kL * A.kR ≤ endOf 0 cutsR)
+    (hL : Pieces (leftCell A levels M) 0 cutsL) (hLend : A.kL * A.kR ≤ endOf 0 cutsL) :
+    check A levels M = true := by
+  have hright : checkRight A levels M = true := by
+    simp only [checkRight, allFin_eq_true_iff]
+    intro a q s b' x
+    obtain ⟨hlt, hdiv, hmod⟩ := pair_spec a.isLt b'.isLt
+    have h := Pieces.spec cutsR 0 hR (a.val * A.kR + b'.val) (Nat.zero_le _)
+      (Nat.lt_of_lt_of_le hlt hRend)
+    simp only [rightCell, hdiv, hmod, rightAt, allFin_eq_true_iff] at h
+    exact h q s x
+  have hleft : checkLeft A levels M = true := by
+    simp only [checkLeft, allFin_eq_true_iff]
+    intro a' x q s b
+    obtain ⟨hlt, hdiv, hmod⟩ := pair_spec a'.isLt b.isLt
+    have h := Pieces.spec cutsL 0 hL (a'.val * A.kR + b.val) (Nat.zero_le _)
+      (Nat.lt_of_lt_of_le hlt hLend)
+    simp only [leftCell, hdiv, hmod, leftAt, allFin_eq_true_iff] at h
+    exact h x q s
+  show (levels.all (wellFormed A n) && checkRight A levels M && checkLeft A levels M) = true
+  rw [all_wellFormed_of_shapeB hwf, hright, hleft]
+  rfl
 
 /-! ## The decider -/
 

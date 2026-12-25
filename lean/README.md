@@ -34,7 +34,12 @@ UTM encoders (`StandardUTMWitness` / `UniformUTMWitness`) must be computable
   `machineDecidedBy_of_rank`: a checked closed set and a checked rank decide
   the machine, by `Rank.decide`, which simulates until the machine halts or
   enters the set. `Level.ofPacked` is the literal form `utmost rank … --lean`
-  emits.
+  emits. For a certificate too heavy for one kernel computation both checks
+  come in pieces: `Mitm.rightOn`/`leftOn` and `Rank.rightOn`/`leftOn` are the
+  checks on a range of pairs of a left state and a right state,
+  `Mitm.check_of_pieces` and `Rank.check_of_pieces` put the pieces of a
+  partition together, and `Mitm.ofPacked` and `Level.ofPackedRows` are
+  literal forms whose reads leave little behind in the kernel's memory.
 - `Utmost/Exempt.lean` — A third part for the same certificate, for machines
   with no rank outside any closed set: a set of classes the rank is excused
   from, with a proof supplied per machine that each of its configurations
@@ -229,7 +234,7 @@ builds the default targets `Utmost`, `Decidability` and `Universality`.
 ## The class (2, 3)
 
 `Decidability.M2N3.decidedBy` rests on a table of about 91,000 certificates:
-63 MB of Lean and several CPU-hours of kernel time
+69 MB of Lean and several CPU-hours of kernel time
 ([`../decidability/targets/2x3.md`](../decidability/targets/2x3.md) has the
 measurements). So the table is emitted and not committed, and it has a Lake
 target of its own, `M2N3`, which is not a default target. From the repository
@@ -242,7 +247,8 @@ cargo run --release -- rank 2 3 --families frontier,never-left --threads 24 \
     --proved decidability/data/2x3-proved.tsv \
     --certs-out target/2x3-certs.txt --out target/2x3-missing.tsv \
     --lean Generated.M2N3.Table --lean-root lean \
-    --chunk-certs 64 --chunk-rows 371293 --file-chunks 4 \
+    --chunk-certs 64 --chunk-rows 371293 --chunk-weight 150000 \
+    --split-weight 150000 --file-chunks 1 \
     --family-term Decidability.M2N3.family \
     --family-import Decidability.M2N3.Families
 cd lean && lake build M2N3
@@ -259,6 +265,22 @@ searching, replace `--certs-out target/2x3-certs.txt` by
 `--certs target/2x3-certs.txt --no-search`. The second command builds the
 table and then `Decidability/M2N3.lean`, whose last two lines print the axioms
 of the decider and of the theorem.
+
+The kernel's memory for one `decide +kernel` grows with the weight of the
+certificates it checks (`Entry::weight` in `src/cell.rs`), so the layout
+bounds it. `--chunk-weight 150000` ends a chunk before its certificates
+weigh more than that together, and `--file-chunks 1` gives every chunk a
+module, hence a Lean process, of its own. `--split-weight 150000` takes each
+certificate heavier than that out of the chunks, 105 of them, into modules of
+its own under `lean/Generated/M2N3/Table/Split<code>/`: `Data` holds the
+machine, the closed set and the levels, `Shape`, `Closed<k>`, `Right<k>` and
+`Left<k>` hold the checks cut into pieces of at most about that weight, one
+theorem a piece and eight pieces a module, and `Split<code>.lean` puts them
+together into `decided : Utmost.MachineDecidedBy machine decider`, which the
+table files in its `proved` list like any machine with a theorem of its own.
+Measured on the two largest certificates (203 by 22 and 256 by 21 states), a
+piece takes 3 to 15 CPU-seconds and 1.1 to 2.7 GB here; the largest certificate
+checked whole was still growing past 23 GB on the build machine.
 
 While some machine has neither a certificate nor a theorem, the first command
 writes the certificates and the list `target/2x3-missing.tsv` and stops
