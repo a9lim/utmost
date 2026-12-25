@@ -17,6 +17,7 @@ pub mod reference;
 pub mod regular;
 pub mod survey;
 pub mod tm;
+pub mod universal;
 
 pub use machine::{CompiledMachine, Outcome, RunResult, RunSummary, Runner};
 pub use tm::{Action, Dir, Machine, ParseError};
