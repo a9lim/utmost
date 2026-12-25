@@ -23,6 +23,11 @@ fields after it:
     ../target/release/examples/carry_flags FILE > rust.flags
     diff lean.flags rust.flags
 
+Run that way it is interpreted and takes about 50 ms a machine. For the long
+lists it was compiled: `lean -c` on a copy of this file under `lean/`, then
+`leanc` with the objects that `lake build cores` leaves in
+`.lake/build/ir`, which gives about 5 ms a machine.
+
 Nothing here is part of a proof.
 -/
 
