@@ -12,7 +12,8 @@
 //! the cases are counted. Each case up to `OneTurn` is a syntactic property
 //! of the table. `Margin` and `Typed` are not: for those the tool builds a
 //! finite table for the machine and checks it (sections 10 and 11 of the
-//! note). The arguments that a case is decidable are in that note and in
+//! note). `Carry` asks for one such side and a property of the table on the
+//! other (section 16). The arguments that a case is decidable are in that note and in
 //! `lean/Utmost/Reduce.lean`, not here. With `--core FILE` the machines no
 //! case takes are written out, one per line. `--depth N` sets how many
 //! instructions of history the `Sustained` case follows (default 3; 0 turns

@@ -1324,3 +1324,14 @@ exchanges; and, for the machines with long words and deep visits (about a
 sixth of the sample), a proof that an exchange is a marker and a growing
 end as in section 13, item 4, after which the classes are the states in
 which the marker can meet the end. I have neither.
+
+**Run on 2026-12-26, all by me.** `cargo run --release --example structure
+-- 4 2 --core FILE` for each version of `carry` (31 to 38 s) and `3 2`;
+`--list` on the 153, the 49 and the four free loops; `cargo test --release`
+(80 tests pass; nothing under `src/` or `lean/` changed).
+Scripts in `scratch/`, not kept: `levels.py`, the procedure of section 16
+against simulation (580 machines in all, under 3 minutes each run; one run
+over machines outside the family was stopped and redone with small bounds);
+the samples of sections 16 to 18; the procedure on the example starts of
+the 34 machines of the 49 that are left. No dynamic probe over the core.
+Nothing was looked up outside the repository.
