@@ -1757,7 +1757,7 @@ of them decided.**
 > `n ≡ 2`: back in `C` with `1^((5n − 1)/3)`.
 
 By hand **[H]**: `A`, `B`, `C` carry a hole left through the block, four
-steps a cell, leaving it as it was; at the left end `B` writes two ones
+steps a cell, leaving it as it was; at the left end `B` turns on the blank
 beyond it and fills right to the first one it meets, `C` passes the next,
 `D` erases the third and everything back to the left end, and `B` starts
 again two cells further left. A trip moves the edge of the erased part
