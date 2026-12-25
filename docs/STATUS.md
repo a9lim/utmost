@@ -162,10 +162,13 @@ Lean, one machine at a time (`decidability/certificates.md`):
    are refined by a small labelling automaton (a window of cells next to
    the head, a parity, or the machine's own round count):
    `decidability/data/2x3-certs-docket.txt`, each checked in the kernel on
-   its own. **11 machines remain**, with what is known of each in
-   `decidability/targets/2x3-docket.md`: four walk-and-sweep counters, two
-   quadratic machines of one family, three linear-time zigzags, and two for
-   which no closed set is known. Until they are settled the emitter stops,
+   its own. The two machines for which no closed set was known have one each now
+   (`decidability/data/2x3-certs-noset.txt`): each non-halting set is an
+   escape over blanks on one side and a single cycler, and the closed set
+   pins one half-tape exactly. **9 machines remain**, with what is known of
+   each in `decidability/targets/2x3-docket.md`: four walk-and-sweep
+   counters, two quadratic machines of one family, and three linear-time
+   zigzags. Until they are settled the emitter stops,
    so nothing is claimed for the cell. Kernel memory grows with the size of
    a certificate (about 3 GB and 10 to 14 GB per million units of the
    emitter's weight), so 8 certificates of weight 1.5 to 16 million need
