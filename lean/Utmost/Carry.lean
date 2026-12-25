@@ -1465,63 +1465,116 @@ def codeR (h sL : Nat) : XRes m n → Nat
   | .next σ => Typed.acode h sL 1 ⟨σ.q, σ.t, σ.a, 0⟩
   | _ => 0
 
-/-- How the run from `σ` ends: follow it for as many steps as the system has
-    states. -/
+/-- The run from `σ`, for at most `f` more steps. `τ` is a state the run was
+    in before; if the run is in it again it never ends. After `left` more
+    steps `τ` is replaced by the state then, for twice as many steps. -/
+def outG (M : TM m n) (ansL : Nat → Fin m → Ans m) :
+    Nat → XState m n → XState m n → Nat → Nat → XOut m n
+  | 0, _, _, _, _ => .loop
+  | f + 1, σ, τ, left, span =>
+    match xstep M ansL σ with
+    | .halted => .halt
+    | .never => .loop
+    | .exit σ1 => .wait σ1
+    | .next σ' =>
+      if σ' = τ then .loop
+      else
+        match left with
+        | 0 => outG M ansL f σ' σ' (2 * span + 1) (2 * span + 1)
+        | l + 1 => outG M ansL f σ' τ l span
+
+/-- How the run from `σ` ends: follow it until it ends, is in a state a
+    second time, or has made as many steps as the system has states. -/
 def outF (M : TM m n) (ansL : Nat → Fin m → Ans m) (sL : Nat) (σ : XState m n) : XOut m n :=
-  match xrun M ansL (cap sL σ) σ with
-  | .halted => .halt
-  | .never => .loop
-  | .exit σ1 => .wait σ1
-  | .next _ => .loop
+  outG M ansL (cap sL σ) σ σ 0 0
+
+/-- A run that has not ended after as many steps as the system has states
+    never ends. -/
+theorem loop_of_cap {M : TM m n} (SL : Side M.reflect) {σ σN : XState m n}
+    (hv : Valid SL σ.a) (hr : xrun M SL.ans (cap SL.size σ) σ = .next σN) :
+    Out M SL.ans σ .loop := by
+  have hex : ∀ k, k ≤ cap SL.size σ → ∃ σ', xrun M SL.ans k σ = .next σ' :=
+    fun k hk => xrun_next_of_le hr hk
+  have hfit : ∀ k σ', xrun M SL.ans k σ = .next σ' →
+      Typed.Fits (tw σ.t) SL.size 1 ⟨σ'.q, σ'.t, σ'.a, 0⟩ := by
+    intro k σ' hσ'
+    obtain ⟨h1, h2⟩ := xrun_next_inv SL k σ σ' hσ'
+    exact ⟨h1, valid_lt SL (h2 hv), Nat.zero_lt_one⟩
+  obtain ⟨i, j, hij, hj, he⟩ := exists_repeat_nat (cap SL.size σ)
+    (fun k => codeR (tw σ.t) SL.size (xrun M SL.ans k σ))
+    (fun k hk => by
+      obtain ⟨σ', hσ'⟩ := hex k hk
+      show codeR (tw σ.t) SL.size (xrun M SL.ans k σ) < _
+      rw [hσ']
+      have := Typed.acode_lt (hfit k σ' hσ')
+      rw [Nat.mul_one] at this
+      exact this)
+  obtain ⟨σi, hσi⟩ := hex i (by omega)
+  obtain ⟨σj, hσj⟩ := hex j hj
+  have he' : codeR (tw σ.t) SL.size (xrun M SL.ans i σ) =
+      codeR (tw σ.t) SL.size (xrun M SL.ans j σ) := he
+  rw [hσi, hσj] at he'
+  have heq0 := Typed.acode_inj (hfit i σi hσi) (hfit j σj hσj) he'
+  have heq : σi = σj :=
+    XState.ext' (congrArg Typed.AState.q heq0) (congrArg Typed.AState.t heq0)
+      (congrArg Typed.AState.aL heq0)
+  rw [← heq] at hσj
+  refine Or.inr ⟨rfl, fun k => ?_⟩
+  obtain ⟨σ', hσ'⟩ := xrun_cycle hσi hσj hij k
+  rw [hσ']
+  rfl
+
+theorem outG_spec {M : TM m n} (SL : Side M.reflect) {σ0 : XState m n} (hv : Valid SL σ0.a) :
+    ∀ (f : Nat) (σ τ : XState m n) (left span i j : Nat),
+      xrun M SL.ans j σ0 = .next σ → xrun M SL.ans i σ0 = .next τ → i ≤ j →
+      j + f = cap SL.size σ0 → Out M SL.ans σ0 (outG M SL.ans f σ τ left span)
+  | 0, σ, τ, left, span, i, j, hj, _, _, hf => by
+    have e : j = cap SL.size σ0 := by omega
+    rw [e] at hj
+    exact loop_of_cap SL hv hj
+  | f + 1, σ, τ, left, span, i, j, hj, hi, hij, hf => by
+    cases hs : xstep M SL.ans σ with
+    | halted =>
+      have e : outG M SL.ans (f + 1) σ τ left span = .halt := by simp only [outG, hs]
+      rw [e]
+      exact Or.inl ⟨j + 1, by rw [xrun_shift hj, xrun_succ_halted hs]; rfl⟩
+    | never =>
+      have e : outG M SL.ans (f + 1) σ τ left span = .loop := by simp only [outG, hs]
+      rw [e]
+      exact Or.inl ⟨j + 1, by rw [xrun_shift hj, xrun_succ_never hs]; rfl⟩
+    | exit σ1 =>
+      have e : outG M SL.ans (f + 1) σ τ left span = .wait σ1 := by simp only [outG, hs]
+      rw [e]
+      exact Or.inl ⟨j + 1, by rw [xrun_shift hj, xrun_succ_exit hs]; rfl⟩
+    | next σ' =>
+      have hj' : xrun M SL.ans (j + 1) σ0 = .next σ' := by
+        rw [xrun_shift hj, xrun_succ_next hs]
+        rfl
+      by_cases he : σ' = τ
+      · have e : outG M SL.ans (f + 1) σ τ left span = .loop := by
+          simp only [outG, hs, if_pos he]
+        rw [e]
+        rw [he] at hj'
+        refine Or.inr ⟨rfl, fun k => ?_⟩
+        obtain ⟨σ'', hσ''⟩ := xrun_cycle hi hj' (by omega) k
+        rw [hσ'']
+        rfl
+      · cases left with
+        | zero =>
+          have e : outG M SL.ans (f + 1) σ τ 0 span =
+              outG M SL.ans f σ' σ' (2 * span + 1) (2 * span + 1) := by
+            simp only [outG, hs, if_neg he]
+          rw [e]
+          exact outG_spec SL hv f σ' σ' _ _ (j + 1) (j + 1) hj' hj' (Nat.le_refl _) (by omega)
+        | succ l =>
+          have e : outG M SL.ans (f + 1) σ τ (l + 1) span = outG M SL.ans f σ' τ l span := by
+            simp only [outG, hs, if_neg he]
+          rw [e]
+          exact outG_spec SL hv f σ' τ l span i (j + 1) hj' hi (by omega) (by omega)
 
 theorem outF_spec {M : TM m n} (SL : Side M.reflect) {σ : XState m n} (hv : Valid SL σ.a) :
-    Out M SL.ans σ (outF M SL.ans SL.size σ) := by
-  cases hr : xrun M SL.ans (cap SL.size σ) σ with
-  | halted =>
-    have e : outF M SL.ans SL.size σ = .halt := by simp only [outF, hr]
-    rw [e]
-    exact Or.inl ⟨_, by rw [hr]; rfl⟩
-  | never =>
-    have e : outF M SL.ans SL.size σ = .loop := by simp only [outF, hr]
-    rw [e]
-    exact Or.inl ⟨_, by rw [hr]; rfl⟩
-  | exit σ1 =>
-    have e : outF M SL.ans SL.size σ = .wait σ1 := by simp only [outF, hr]
-    rw [e]
-    exact Or.inl ⟨_, by rw [hr]; rfl⟩
-  | next σN =>
-    have e : outF M SL.ans SL.size σ = .loop := by simp only [outF, hr]
-    rw [e]
-    have hex : ∀ k, k ≤ cap SL.size σ → ∃ σ', xrun M SL.ans k σ = .next σ' :=
-      fun k hk => xrun_next_of_le hr hk
-    have hfit : ∀ k σ', xrun M SL.ans k σ = .next σ' →
-        Typed.Fits (tw σ.t) SL.size 1 ⟨σ'.q, σ'.t, σ'.a, 0⟩ := by
-      intro k σ' hσ'
-      obtain ⟨h1, h2⟩ := xrun_next_inv SL k σ σ' hσ'
-      exact ⟨h1, valid_lt SL (h2 hv), Nat.zero_lt_one⟩
-    obtain ⟨i, j, hij, hj, he⟩ := exists_repeat_nat (cap SL.size σ)
-      (fun k => codeR (tw σ.t) SL.size (xrun M SL.ans k σ))
-      (fun k hk => by
-        obtain ⟨σ', hσ'⟩ := hex k hk
-        show codeR (tw σ.t) SL.size (xrun M SL.ans k σ) < _
-        rw [hσ']
-        have := Typed.acode_lt (hfit k σ' hσ')
-        rw [Nat.mul_one] at this
-        exact this)
-    obtain ⟨σi, hσi⟩ := hex i (by omega)
-    obtain ⟨σj, hσj⟩ := hex j hj
-    have he' : codeR (tw σ.t) SL.size (xrun M SL.ans i σ) =
-        codeR (tw σ.t) SL.size (xrun M SL.ans j σ) := he
-    rw [hσi, hσj] at he'
-    have heq0 := Typed.acode_inj (hfit i σi hσi) (hfit j σj hσj) he'
-    have heq : σi = σj :=
-      XState.ext' (congrArg Typed.AState.q heq0) (congrArg Typed.AState.t heq0)
-        (congrArg Typed.AState.aL heq0)
-    rw [← heq] at hσj
-    refine Or.inr ⟨rfl, fun k => ?_⟩
-    obtain ⟨σ', hσ'⟩ := xrun_cycle hσi hσj hij k
-    rw [hσ']
-    rfl
+    Out M SL.ans σ (outF M SL.ans SL.size σ) :=
+  outG_spec SL hv _ σ σ 0 0 0 0 rfl rfl (Nat.le_refl 0) (Nat.zero_add _)
 
 /-- What is known of an exit. -/
 theorem exit_props {M : TM m n} (SL : Side M.reflect) {σ σ1 : XState m n}
