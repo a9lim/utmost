@@ -2574,3 +2574,36 @@ machine halts or fills blanks for ever.
 
 The rank is what deals with a left half-tape that is not a block of ones: a
 new fill starts two cells into it each time.
+
+### 24.2 #32 `---1LB_0RC0RB_0RD1RC_1LD1LA` **[L]**
+
+`D` fills blanks with ones, moving left, until it meets a one. Then `A`
+looks at the next cell and `B` at the one after:
+
+- `0`: `A` halts;
+- `1 1`: `B` erases both, the one `D` met and every one right of it, `C` and
+  `D` step two cells past the end and `D` fills all of it again: three cells
+  of the block on the left are gone, the fill is six longer;
+- `1 0`: `B` turns, `C` runs right over the ones and `D` comes back as a fill
+  of two; the fill of `n` cells is now a block of `n + 2` ones. This is the
+  free round.
+
+With a block of `m` ones left of the head (a blank beyond it) and a fill of
+`n`, with blanks to its right: `(m, n) ↦ (m − 3, n + 6)` down to `m < 3`;
+`m = 1` halts, `m = 0` lets the fill through to what lies beyond the block,
+`m = 3j + 2` restarts as `(n + 6j + 2, 2)`. From `n = 2` that is
+`3(2j + 1) + 1`, which halts. So a restart from a fill of two is never
+followed by another, at most two restarts happen in a row, and the block is
+passed or the machine halts. Induction on the left half-tape gives every
+fill. (23.7 writes the same rule with the head cell counted in `m`.)
+
+- Exempt set: `ABCD:.*[.]1*`, the right half-tape a block of ones. Closed
+  set: `D` on a blank with blanks to its left (2 × 3 side states). Rank: 4
+  levels, found at once.
+- `Hard/M32.lean`: `round`, `restart`, `reduce` (the rounds, by induction
+  over the block), `block` (the residues and the two restarts),
+  `settles_fill`, `exempt_settles`, `decided`.
+
+The three exempt sets of 23.7 were starts of rounds with any left
+half-tape and the right one unconstrained beyond three or four cells; the
+rank then had the multiplication to explain.
