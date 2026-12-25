@@ -1813,3 +1813,103 @@ that halts, and a halt that stays reachable; the first is common, and the
 three together were not seen. The finite check that would settle it for
 the recognised multipliers is the table of *moments* of Lemma S2 with the
 rules of 19.2 in place of the block rules: 423 machines.
+
+### 19.6 The shapes, with what decides each
+
+For a machine with a finite set of words on one side, write the run as the
+*moments* of Lemma S2: a configuration `f` of the finite part and the open
+margin, which is a short word or a block `x u^n y`. If every visit to a
+block is given by a rule
+
+> `(q, x u^n y)`, `n ≡ r (mod M)`, `n ≥ n₀` → halt, never, or
+> `(q', x' u'^((a n + b)/p) y')`
+
+then the machine is a finite control with one counter, and its shape is the
+set of slopes `a/p`. A round of a multiplier is one visit; its fuel is
+whatever `f` has to hold for the control to ask for that visit again.
+
+| Shape | Slopes | Decided by | Machines of the core |
+|---|---|---|---:|
+| **S, sweeper** | 1, rules proved by two cuts | Lemma S2 **[H]** | 12,670 **[count]** |
+| **S′, shifter** | 1, but a visit takes about `n²` steps and no two cuts agree | Lemma S2, once its rules are proved | 845 not `DeadHalt` **[N, fitted]** |
+| **I, integer multiplier** | integers `≥ 1` | Lemma I below, once its rules are proved | 819 **[N, fitted]** |
+| **R, rational multiplier** | some `a/p` not an integer | fuel (a rank), or a valuation (an exempt set and an induction), machine by machine | 423 **[N, fitted]**; 36 more with no fit |
+
+*Lemma I (integer slopes) [H, given the rules].* If every rule has `p = 1`
+and `a ≥ 1`, the machine is decided, by the procedure of Lemma S2 with (c)
+read as: two moments with the same `f`, the same block and residue,
+`L₁ ≤ L₂`, and all lengths between them above the thresholds. *Proof.* The
+image of a residue class mod `M` under `n ↦ a n + b` is in one class, so
+`(f, block, residue)` at one moment fixes it at the next while the lengths
+are above the thresholds; and each rule is increasing in `n`, so the
+stretch from `t₁` to `t₂` repeats from `t₂` with lengths at least as large.
+If the run is infinite and no moment repeats, lengths tend to infinity, the
+sequence of `(f, block, residue)` is periodic, and over a period the length
+goes through an increasing affine map that does not send it down. ∎
+
+That is the reason integer multipliers are easy (`4x2-open.md`, section 3),
+as a statement about the whole shape and not about one family of inputs.
+It fails for `p > 1` at one point only: the residue of `(a n + b)/p` mod `M`
+is not fixed by the residue of `n`. A valuation is exactly the information
+that is lost.
+
+*What a rational multiplier needs.* Let a *multiplying moment* be one whose
+visit uses a rule with `p > 1`.
+
+- **Fuel.** If there is a rank on `f` that no moment raises and every
+  multiplying moment lowers, a run has at most as many multiplying moments
+  as the rank of its input, and between them it is a shape-I machine. The
+  12 rational machines of 19.1 are of this kind, and the rank the search
+  finds for each is that statement in the kernel.
+- **One free class.** If a multiplying moment can come round with `f`
+  unchanged, the run from it is the orbit of a map `n ↦ (a n + b)/p` on one
+  residue class, which leaves the class after `v_p` of an affine function
+  of `n` rounds. Seven machines (19.5). The other margin may add a term
+  that grows with the round, as in `---0LB_0RC1LA_1RD1RC_1LB1LD`, where
+  the invariant is `y = x + 2k + 4` in the block `x` and the round `k`.
+- **Two free classes with a live halt:** not seen (19.5).
+
+What a rule costs to prove. For shape S the two cuts are the proof. For the
+other shapes a rule is an induction over the trips of the visit: a marker
+that moves `q` cells a trip while the stretch it has to cross shrinks by
+`p` (section 13, item 4), which is what `Free4.round` is in the kernel. I
+did not build a checker for such rules, so the last three rows are fitted
+tables, not families.
+
+### 19.7 The 34 special machines
+
+| | Machines | Where |
+|---|---|---|
+| free loops, decided before | #2 #4 #27 | `M4N2Free.lean` |
+| closed set and rank, default search | #3 #7 #8 #10 #12 #13 #14 #15 #16 #17 #20 #21 #23 #26 #28 #30 #31 #34 #35 #37 #47 #49 | `M4N2/Special.lean` |
+| closed set and rank over labelled side automata | #1 (`w2` both sides), #6 (`w2` left), #42 (`pe` left), #46 (`w1` left) | `M4N2/SpecialLabelled.lean` |
+| not decided | #5 #11 #32 #36 #18 | below |
+
+**29 of the 34 are decided in the kernel**, 26 of them new here, all with
+axioms `propext` and `Quot.sound`. For #42 and #46 the closed set is empty:
+every run of those two machines halts.
+
+`cargo run --release --example docket -- <machine> --menu` tries a fixed
+list of labelling automata on either side; a label leaves the closed set
+alone and gives the rank classes to tell apart (the tool and the idea are
+the `(2, 3)` docket's). It finds a rank for four of the nine machines the
+default search left, in 40 s to 9 minutes each.
+
+The five that are left, and what was tried on each (all run here):
+
+- **#11** and **#32**: the menu, the greedy combination of menu labels
+  (stopped at 500 s), and on either side a count of cells modulo 3 and 6
+  from the farthest one, a count of ones modulo 3, and the length modulo 3
+  of the run of blanks next to the head: no rank; 13 to 76 transitions
+  left. For #32 also the exempt sets `B:.*[1]111`, `B:.*[1]1111` and
+  `B:.*[1]1*` (#27's, of which #32 is the integer sibling): 9 or 10
+  transitions left. #32 has a free round (`m ↦ 2m + 3`), which a rank has
+  to pass through once.
+- **#36**: the menu, no rank (24 left at best).
+- **#5** and **#18**: closed sets of 127 × 15 and 27 × 4 side states; the
+  menu did not finish in 9 minutes.
+
+By 19.6, #11 and #5 are shape I and #32 too (its visit map is
+`C: 1^n → 1^(2n+2), 1^(2n+1), 1^(2n)` by `n mod 3`), so Lemma I decides
+them once their rules are proved; that is a different certificate from a
+rank, and the one I would build next for these.
