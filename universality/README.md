@@ -127,6 +127,14 @@ records its designs and the exact point where each breaks:
   family-program encoding that works, and what the Lean proof covers.
 - [`2x18.md`](2x18.md) — the stage invariants of Rogozhin's `(2, 18)`, for a
   proof or for a `(2, 17)` attempt.
+- [`paradigms/`](paradigms/README.md) — a reasoning pass over new paradigms
+  that found no machine. The semi-weak machines of Woods and Neary sit below
+  the frontier in every column; the note has why a finite tape bounds them, a
+  hand argument that the two free entries of their `(4, 5)` cannot make it
+  standard, a layout with the program to the right of the data (an accepted
+  appendant is absorbed in place and the program rotates, so nothing is
+  restored) with the point where it breaks, and seven avenues that were
+  assigned and not explored.
 
 The common obstacle in all three: locating the front of the data after a
 clean return, and carrying the bit "unit or terminator" to the end of the

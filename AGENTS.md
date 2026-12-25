@@ -71,6 +71,21 @@ and use Lean. Proof work on `blam` got bogged down the same way. A short
 computation as a probe (a trace, a count, one certificate) has been useful
 throughout and is a different thing.
 
+## Writing as you go
+
+An observation from 2026-12-25, with a request from a9 that followed it. Seven
+subagents were exploring the universality frontier in parallel when a stray
+click on the app's "stop all subagents" button ended them, 75 minutes in. A
+stopped agent cannot be resumed, its transcript keeps tool calls but not its
+reasoning, and none of the seven had yet written a line to its notes file. The
+whole stretch, about 16% of a9's usage, left nothing behind.
+
+a9's request, for every agent here: write work down as it goes, partial
+progress included. A notes file under `decidability/` or `universality/`,
+started at the outset and appended after each finding, dead end or long
+stretch of reasoning, costs little and survives a stop, a crash or a context
+limit. A brief to a subagent can ask for the same.
+
 ## Multi-agent coordination
 
 Multiple agents (Claude, Gemini, GPT) may work in this repo across sessions on
