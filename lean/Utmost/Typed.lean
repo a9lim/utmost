@@ -2290,6 +2290,291 @@ def familyWith (find : TM m n → Cert m n) (D K : Nat) : Family m n where
   decide M := decideC K (find M.reflect) (find M) M
   sound _ h := decided_of_certs h
 
+/-! ## An unverified search for a typing
+
+A port of `typing` in `examples/structure.rs`. Nothing is proved of it: what
+it gives is checked by `certB`. -/
+
+/-- What the search remembers: the visits it has followed, the trees of
+    answers numbered, the type of each tree with a word of the type, and the
+    answers of the types. -/
+structure Mem (m n : Nat) where
+  visits : List (Fin m × List (Fin n) × Found m n)
+  nodes : List (List Nat)
+  sigs : List (List (Fin n) × Nat × Nat)
+  types : List Nat
+  reps : List (List (Fin n))
+  answers : List (Nat × Fin m × Ans m)
+
+def visitM (M : TM m n) (cells fuel : Nat) (q : Fin m) (w : List (Fin n)) (μ : Mem m n) :
+    Found m n × Mem m n :=
+  match μ.visits.find? fun e => e.1 == q && e.2.1 == w with
+  | some e => (e.2.2, μ)
+  | none =>
+    let v := searchFrom M cells fuel q w
+    (v, { μ with visits := (q, w, v) :: μ.visits })
+
+/-- The place of `x` in the list, or its length. -/
+def pos {α : Type} [BEq α] : List α → α → Nat
+  | [], _ => 0
+  | y :: ys, x => if y == x then 0 else pos ys x + 1
+
+/-- What the word does under every sequence of `d` entering states, as the
+    number of a tree. -/
+def sigM (M : TM m n) (cells fuel : Nat) (ents : List (Fin m)) :
+    Nat → List (Fin n) → Mem m n → Nat × Mem m n
+  | 0, _, μ => (0, μ)
+  | d + 1, w, μ =>
+    match μ.sigs.find? fun e => e.1 == w && e.2.1 == d + 1 with
+    | some e => (e.2.2, μ)
+    | none =>
+      let r := ents.foldl (fun (acc : List Nat × Mem m n) q =>
+        let v := visitM M cells fuel q w acc.2
+        match v.1 with
+        | .halts => (acc.1 ++ [1, 0, 0], v.2)
+        | .never _ _ _ => (acc.1 ++ [2, 0, 0], v.2)
+        | .unknown => (acc.1 ++ [3, 0, 0], v.2)
+        | .returns r w2 =>
+          let b := sigM M cells fuel ents d w2 v.2
+          (acc.1 ++ [4, r.val, b.1], b.2)) ([], μ)
+      let i := pos r.2.nodes r.1
+      let nodes := if i < r.2.nodes.length then r.2.nodes else r.2.nodes ++ [r.1]
+      (i + 1, { r.2 with nodes := nodes, sigs := (w, d + 1, i + 1) :: r.2.sigs })
+
+/-- The type of a word: words that do the same to depth `depth` share one. -/
+def classM (M : TM m n) (cells fuel : Nat) (ents : List (Fin m)) (depth maxT : Nat)
+    (w : List (Fin n)) (μ : Mem m n) : Option (Nat × Mem m n) :=
+  let r := sigM M cells fuel ents depth w μ
+  let i := pos r.2.types r.1
+  if i < r.2.types.length then some (i, r.2)
+  else if r.2.types.length = maxT then none
+  else some (i, { r.2 with types := r.2.types ++ [r.1], reps := r.2.reps ++ [w] })
+
+/-- The answer of type `t` to state `q`, read off its first word. -/
+def answerM (M : TM m n) (cells fuel : Nat) (ents : List (Fin m)) (depth maxT : Nat)
+    (t : Nat) (q : Fin m) (μ : Mem m n) : Option (Ans m × Mem m n) :=
+  match μ.answers.find? fun e => e.1 == t && e.2.1 == q with
+  | some e => some (e.2.2, μ)
+  | none =>
+    let v := visitM M cells fuel q (μ.reps.getD t []) μ
+    match v.1 with
+    | .unknown => none
+    | .halts => some (.halts, { v.2 with answers := (t, q, .halts) :: v.2.answers })
+    | .never _ _ _ => some (.never, { v.2 with answers := (t, q, .never) :: v.2.answers })
+    | .returns r w2 =>
+      match classM M cells fuel ents depth maxT w2 v.2 with
+      | none => none
+      | some c =>
+        some (.returns r c.1, { c.2 with answers := (t, q, .returns r c.1) :: c.2.answers })
+
+/-- Change the `i`th number of a list, which is `0` where the list ends. -/
+def setAt : List Nat → Nat → (Nat → Nat) → List Nat
+  | [], 0, f => [f 0]
+  | [], i + 1, f => 0 :: setAt [] i f
+  | a :: l, 0, f => f a :: l
+  | a :: l, i + 1, f => a :: setAt l i f
+
+/-- The types a margin has between visits, from the empty word: `todo` is a
+    stack of types whose answers are still to be followed. -/
+def topM (M : TM m n) (cells fuel : Nat) (ents : List (Fin m)) (depth maxT all : Nat) :
+    Nat → List Nat → List Nat → List Nat → Mem m n → Option (List Nat × List Nat × Mem m n)
+  | 0, _, _, _, _ => none
+  | _ + 1, [], ent, tops, μ => some (ent, tops, μ)
+  | k + 1, t :: todo, ent, tops, μ =>
+    match ents.foldl (fun (acc : Option (List Nat × List Nat × List Nat × Mem m n)) q =>
+        match acc with
+        | none => none
+        | some a =>
+          match answerM M cells fuel ents depth maxT t q a.2.2.2 with
+          | none => none
+          | some (.returns _ t2, μ') =>
+            if a.2.1.getD t2 0 = all then some (a.1, a.2.1, a.2.2.1, μ')
+            else some (t2 :: a.1, setAt a.2.1 t2 fun _ => all, t2 :: a.2.2.1, μ')
+          | some (_, μ') => some (a.1, a.2.1, a.2.2.1, μ')) (some (todo, ent, tops, μ)) with
+    | none => none
+    | some a => topM M cells fuel ents depth maxT all k a.1 a.2.1 a.2.2.1 a.2.2.2
+
+/-- A run on a first cell that the search has followed. -/
+structure Cmp (m n : Nat) where
+  x : Fin n
+  t0 : Nat
+  q : Fin m
+  /-- The type of the whole word. -/
+  tt : Nat
+  ans : Ans m
+  /-- The visits it makes to the rest, as type and state. -/
+  calls : List (Nat × Fin m)
+  /-- What the first cell holds at the end. -/
+  cell : Fin n
+
+/-- The state of the search. -/
+structure Run (m n : Nat) where
+  μ : Mem m n
+  step : List (Fin n × Nat × Nat)
+  ent : List Nat
+  comps : List (Cmp m n)
+
+/-- Follow the run on a first cell: it holds `c`, the machine is in `s`, the
+    rest has type `t`. -/
+def cellM (M : TM m n) (cells fuel : Nat) (ents : List (Fin m)) (depth maxT : Nat) :
+    Nat → Fin n → Fin m → Nat → List (Fin n × Fin m × Nat) → List (Nat × Fin m) → Run m n →
+      Option (Ans m × List (Nat × Fin m) × Fin n × Run m n)
+  | 0, _, _, _, _, _, _ => none
+  | k + 1, c, s, t, seen, calls, R =>
+    if seen.contains (c, s, t) then some (.never, calls, c, R)
+    else
+      match M.trans s c with
+      | .halt => some (.halts, calls, c, R)
+      | .step w d r =>
+        match d with
+        | .L =>
+          match R.step.find? fun e => e.1 == w && e.2.1 == t with
+          | some e => some (.returns r e.2.2, calls, w, R)
+          | none =>
+            let word := w :: R.μ.reps.getD t []
+            let word := if word.all fun y => Decidable.decide (y = blank n) then [] else word
+            match classM M cells fuel ents depth maxT word R.μ with
+            | none => none
+            | some cl =>
+              some (.returns r cl.1, calls, w,
+                { R with μ := cl.2, step := R.step ++ [(w, t, cl.1)] })
+        | .R =>
+          let ent := setAt R.ent t fun a => a ||| (1 <<< r.val)
+          match answerM M cells fuel ents depth maxT t r R.μ with
+          | none => none
+          | some (.returns s2 t2, μ') =>
+            cellM M cells fuel ents depth maxT k w s2 t2 ((c, s, t) :: seen) (calls ++ [(t, r)])
+              { R with μ := μ', ent := ent }
+          | some (a, μ') => some (a, calls ++ [(t, r)], w, { R with μ := μ', ent := ent })
+
+/-- One pass over the pairs of a first cell and a type of the rest known when
+    it starts: follow every run not yet followed, and compare its answer with
+    the table's. The boolean says whether a run was followed. -/
+def roundM (M : TM m n) (cells fuel : Nat) (ents : List (Fin m)) (depth maxT : Nat)
+    (R0 : Run m n) : Option (Bool × Run m n) :=
+  R0.step.foldl (fun (acc : Option (Bool × Run m n)) e =>
+    match acc with
+    | none => none
+    | some a =>
+      let allowed := a.2.ent.getD e.2.2 0
+      (List.finRange m).foldl (fun (acc : Option (Bool × Run m n)) q =>
+        match acc with
+        | none => none
+        | some a =>
+          if allowed.testBit q.val &&
+              !(a.2.comps.any fun c => c.x == e.1 && c.t0 == e.2.1 && c.q == q) then
+            match cellM M cells fuel ents depth maxT (m * n * (maxT + 1) + 1) e.1 q e.2.1 [] []
+                a.2 with
+            | none => none
+            | some (ans, calls, cell, R) =>
+              match answerM M cells fuel ents depth maxT e.2.2 q R.μ with
+              | none => none
+              | some (ans', μ') =>
+                if ans = ans' then
+                  let cmp : Cmp m n := ⟨e.1, e.2.1, q, e.2.2, ans, calls, cell⟩
+                  some (true, { R with μ := μ', comps := cmp :: R.comps })
+                else none
+          else some a) (some a)) (some (false, R0))
+
+def roundsM (M : TM m n) (cells fuel : Nat) (ents : List (Fin m)) (depth maxT : Nat) :
+    Nat → Run m n → Option (Run m n)
+  | 0, _ => none
+  | k + 1, R =>
+    match roundM M cells fuel ents depth maxT R with
+    | none => none
+    | some (false, R') => some R'
+    | some (true, R') => roundsM M cells fuel ents depth maxT k R'
+
+/-- The visits that may leave a longer word: the least set closed under the
+    runs. -/
+def growsM (comps : List (Cmp m n)) : Nat → List (Nat × Fin m) → List (Nat × Fin m)
+  | 0, g => g
+  | k + 1, g =>
+    let g' := comps.foldl (fun (g : List (Nat × Fin m)) c =>
+      if c.ans.isReturns && !g.contains (c.tt, c.q) &&
+          (c.calls.any (fun cl => g.contains cl) ||
+            (Decidable.decide (c.x = blank n) && c.t0 == 0 &&
+              !Decidable.decide (c.cell = blank n))) then
+        (c.tt, c.q) :: g
+      else g) g
+    if g'.length = g.length then g else growsM comps k g'
+
+/-- A nest for every visit that has one, by rounds. -/
+def nestM (comps : List (Cmp m n)) (keys : List (Nat × Fin m)) :
+    Nat → List ((Nat × Fin m) × Nat) → List ((Nat × Fin m) × Nat)
+  | 0, ns => ns
+  | k + 1, ns =>
+    let add := keys.filterMap fun key =>
+      if (ns.lookup key).isSome then none
+      else
+        (comps.foldl (fun (acc : Option Nat) c =>
+          if c.tt == key.1 && c.q == key.2 then
+            match acc with
+            | none => none
+            | some a =>
+              if c.ans.isNever || c.calls.isEmpty then some a
+              else
+                match c.calls.foldl (fun (b : Option Nat) cl =>
+                    match b, ns.lookup cl with
+                    | some b, some d => some (max b d)
+                    | _, _ => none) (some 0) with
+                | none => none
+                | some b => some (max a (b + 1))
+          else acc) (some 0)).map fun d => (key, d)
+    if add.isEmpty then ns else nestM comps keys k (ns ++ add)
+
+/-- The search at one depth. -/
+def typingM (M : TM m n) (cells fuel maxT depth : Nat) : Option (Cert m n) :=
+  let ents := (List.finRange m).filter fun q => entryB M q
+  let all := ents.foldl (fun a q => a ||| (1 <<< q.val)) 0
+  match classM M cells fuel ents depth maxT [] ⟨[], [], [], [], [], []⟩ with
+  | none => none
+  | some c0 =>
+    match topM M cells fuel ents depth maxT all (maxT + 2) [0] [all] [0] c0.2 with
+    | none => none
+    | some (ent, tops, μ) =>
+      match roundsM M cells fuel ents depth maxT 400 ⟨μ, [(blank n, 0, 0)], ent, []⟩ with
+      | none => none
+      | some R =>
+        let nT := R.μ.types.length
+        let keys := (List.range nT).flatMap fun t =>
+          ((List.finRange m).filter fun q => (R.ent.getD t 0).testBit q.val).map fun q => (t, q)
+        if keys.all fun key => R.comps.any fun c => c.tt == key.1 && c.q == key.2 then
+          let g := growsM R.comps (keys.length + 1) []
+          let ns := nestM R.comps keys (keys.length + 1) []
+          let step := (List.range nT).map fun t0 => (List.finRange n).map fun x =>
+            (R.step.find? fun e => e.1 == x && e.2.1 == t0).map fun e => e.2.2
+          let ent := (List.range nT).map fun t => (List.finRange m).map fun q =>
+            (R.ent.getD t 0).testBit q.val
+          let ans := (List.range nT).map fun t => (List.finRange m).map fun q =>
+            match R.μ.answers.find? fun e => e.1 == t && e.2.1 == q with
+            | some e => e.2.2
+            | none => .never
+          let nest := (List.range nT).map fun t => (List.finRange m).map fun q =>
+            ns.lookup (t, q)
+          let level := (List.range nT).map fun t => (List.finRange m).map fun q =>
+            keys.contains (t, q) && !g.contains (t, q)
+          some (.typed ⟨step, ent, ans, nest, level⟩ ((List.range nT).map fun t => tops.contains t))
+        else none
+
+/-- What to give for the right side of `M`: a table of `Margin` if its search
+    finds one, or else a typing, looked for at depths 2, 3 and 4 and checked
+    as the test will check it. -/
+def find (W D K : Nat) (M : TM m n) : Cert m n :=
+  match Margin.find W D K M with
+  | some T => .margin T
+  | none =>
+    match [2, 3, 4].findSome? fun depth =>
+        match typingM M 64 K 64 depth with
+        | some c => if certB M D K c then some c else none
+        | none => none with
+    | some c => c
+    | none => .margin []
+
+/-- The family `Typed`, with the bounds of the tool. -/
+def family : Family m n :=
+  familyWith (find 64 32 4096) 32 4096
+
 end Typed
 
 end Utmost
