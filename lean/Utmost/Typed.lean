@@ -34,6 +34,12 @@ structure Table (m n : Nat) where
   ent : List (List Bool)
   /-- `ans[t][q]`: how a margin of type `t` answers the state `q`. -/
   ans : List (List (Ans m))
+  /-- `nest[t][q]`: a bound, where there is one, on how many cells further
+      out such a visit sends the head. -/
+  nest : List (List (Option Nat))
+  /-- `level[t][q]`: such a visit, when it comes back, leaves a word no longer
+      than it found. -/
+  level : List (List Bool)
 
 def Table.stepAt (tb : Table m n) (t : Nat) (x : Fin n) : Option Nat :=
   (tb.step.getD t []).getD x.val none
@@ -43,6 +49,12 @@ def Table.entAt (tb : Table m n) (t : Nat) (q : Fin m) : Bool :=
 
 def Table.ansAt (tb : Table m n) (t : Nat) (q : Fin m) : Ans m :=
   (tb.ans.getD t []).getD q.val .never
+
+def Table.nestAt (tb : Table m n) (t : Nat) (q : Fin m) : Option Nat :=
+  (tb.nest.getD t []).getD q.val none
+
+def Table.levelAt (tb : Table m n) (t : Nat) (q : Fin m) : Bool :=
+  (tb.level.getD t []).getD q.val false
 
 /-- The type of a word, computed from its far end inward. -/
 def typeOf (tb : Table m n) : List (Fin n) → Option Nat
@@ -236,6 +248,37 @@ theorem cstep_R {M : TM m n} {tb : Table m n} {c w : Fin n} {s r : Fin m} {t : N
         | .returns s2 t2 => .cont w s2 t2
       else .fail := by
   simp only [cstep, h]
+
+/-- Follow the run on the first cell for up to `k` instructions and ask
+    `ok g t r` of every visit to the rest it makes, of type `t` in state `r`,
+    where `g` says whether a visit that is not level was made before.
+    `false` also if the run does not end within `k` instructions, lacks an
+    entry, or makes a visit whose answer is `never`. -/
+def walk (M : TM m n) (tb : Table m n) (ok : Bool → Nat → Fin m → Bool) :
+    Nat → Bool → Fin n → Fin m → Nat → Bool
+  | 0, _, _, _, _ => false
+  | k + 1, g, c, s, t =>
+    match M.trans s c with
+    | .halt => true
+    | .step w d r =>
+      match d with
+      | .L => true
+      | .R =>
+        tb.entAt t r && ok g t r &&
+          match tb.ansAt t r with
+          | .halts => true
+          | .never => false
+          | .returns s2 t2 => walk M tb ok k (g || !tb.levelAt t r) w s2 t2
+
+theorem walk_R {M : TM m n} {tb : Table m n} {ok : Bool → Nat → Fin m → Bool} {k : Nat}
+    {g : Bool} {c w : Fin n} {s r : Fin m} {t : Nat} (h : M.trans s c = .step w .R r) :
+    walk M tb ok (k + 1) g c s t =
+      (tb.entAt t r && ok g t r &&
+        match tb.ansAt t r with
+        | .halts => true
+        | .never => false
+        | .returns s2 t2 => walk M tb ok k (g || !tb.levelAt t r) w s2 t2) := by
+  simp only [walk, h]
 
 variable [NeZero n]
 
@@ -545,6 +588,110 @@ theorem lemma1 {M : TM m n} {tb : Table m n} {F : Nat} (hC : Consistent M tb F) 
           rw [hv] at this
           exact this
         exact key x v t0 hv hst rfl
+
+/-! ## Check 2: visits end
+
+Lemma 1 says nothing of a visit that never ends where the table says it
+does. -/
+
+/-- The visit from the zipper `t` in state `q` ends: it halts or steps back. -/
+def Ends (M : TM m n) (q : Fin m) (t : Tape n) : Prop :=
+  ∃ N, vrun M N q t = .halt ∨ ∃ r w', vrun M N q t = .back r w'
+
+/-- A typed word is a first cell and a typed rest; the empty word is a blank
+    and the empty word. -/
+theorem decomp {tb : Table m n} (h0 : tb.stepAt 0 (blank n) = some 0) {w : List (Fin n)}
+    {t : Nat} (h : typeOf tb w = some t) :
+    ∃ x v t0, typeOf tb v = some t0 ∧ tb.stepAt t0 x = some t ∧ start w = ⟨[], x, v⟩ ∧
+      ∀ i, w.getD i (blank n) = (x :: v).getD i (blank n) := by
+  cases w with
+  | nil =>
+    have e : 0 = t := Option.some.inj h
+    subst e
+    refine ⟨blank n, [], 0, rfl, h0, rfl, fun i => ?_⟩
+    cases i with
+    | zero => rfl
+    | succ i => rfl
+  | cons x v =>
+    cases hv : typeOf tb v with
+    | none =>
+      have : (match typeOf tb v with
+        | none => none
+        | some t => tb.stepAt t x) = some t := h
+      rw [hv] at this
+      exact nomatch this
+    | some t0 =>
+      have hst : tb.stepAt t0 x = some t := by
+        have : (match typeOf tb v with
+          | none => none
+          | some t => tb.stepAt t x) = some t := h
+        rw [hv] at this
+        exact this
+      exact ⟨x, v, t0, hv, hst, rfl, fun _ => rfl⟩
+
+/-- Following the run on the first cell: if every visit to the rest that it
+    makes ends, the run ends. `P g u` is what is known of the rest `u`, `g`
+    saying whether a visit that is not level was made before. -/
+theorem follow {M : TM m n} {tb : Table m n} (hL : ∀ N, L M tb N)
+    (ok : Bool → Nat → Fin m → Bool) (P : Bool → List (Fin n) → Prop)
+    (hcall : ∀ g u t' r, P g u → typeOf tb u = some t' → tb.entAt t' r = true →
+      ok g t' r = true → tb.ansAt t' r ≠ .never → Ends M r (start u))
+    (hpres : ∀ g u t' r N s2 u', P g u → typeOf tb u = some t' → tb.entAt t' r = true →
+      ok g t' r = true → vrun M N r (start u) = .back s2 u' →
+      P (g || !tb.levelAt t' r) u') :
+    ∀ (k : Nat) (g : Bool) (c : Fin n) (s : Fin m) (t0 : Nat) (v : List (Fin n)),
+      walk M tb ok k g c s t0 = true → typeOf tb v = some t0 → P g v →
+      Ends M s ⟨[], c, v⟩
+  | 0, _, _, _, _, _, h, _, _ => nomatch h
+  | k + 1, g, c, s, t0, v, hwalk, hv, hP => by
+    cases hM : M.trans s c with
+    | halt =>
+      have hvs : vstep M s ⟨[], c, v⟩ = .halt := vstep_halt hM
+      exact ⟨1, Or.inl (vrun_succ_halt hvs)⟩
+    | step w d r =>
+      cases d with
+      | L =>
+        have hvs : vstep M s ⟨[], c, v⟩ = .back r (w :: v) := vstep_L_nil hM rfl
+        exact ⟨1, Or.inr ⟨r, w :: v, vrun_succ_back hvs⟩⟩
+      | R =>
+        have hvs : vstep M s ⟨[], c, v⟩ = .more r (under w (start v)) := vstep_R hM
+        rw [walk_R hM, Bool.and_eq_true, Bool.and_eq_true] at hwalk
+        obtain ⟨⟨hent, hok⟩, hrest⟩ := hwalk
+        have hLN := fun N => hL N v t0 r hv hent
+        cases ha : tb.ansAt t0 r with
+        | never =>
+          rw [ha] at hrest
+          exact Bool.noConfusion hrest
+        | halts =>
+          obtain ⟨N1, hN1⟩ := hcall g v t0 r hP hv hent hok (by rw [ha]; exact fun h => nomatch h)
+          rcases hN1 with hh | ⟨r2, v', hb⟩
+          · have hu := vrun_under_halt w N1 r (start v) hh
+            exact ⟨N1 + 1, Or.inl (by rw [vrun_succ_more hvs]; exact hu)⟩
+          · obtain ⟨t', _, ha'⟩ := (hLN N1).2 r2 v' hb
+            rw [ha] at ha'
+            exact nomatch ha'
+        | returns s2 t2 =>
+          rw [ha] at hrest
+          obtain ⟨N1, hN1⟩ := hcall g v t0 r hP hv hent hok (by rw [ha]; exact fun h => nomatch h)
+          rcases hN1 with hh | ⟨r2, v', hb⟩
+          · have := (hLN N1).1 hh
+            rw [ha] at this
+            exact nomatch this
+          · obtain ⟨t', hv', ha'⟩ := (hLN N1).2 r2 v' hb
+            rw [ha] at ha'
+            injection ha' with e1 e2
+            subst e1
+            subst e2
+            have hP' := hpres g v t0 r N1 s2 v' hP hv hent hok hb
+            obtain ⟨N2, hN2⟩ := follow hL ok P hcall hpres k _ w s2 t2 v' hrest hv' hP'
+            obtain ⟨j, _, hu⟩ := vrun_under_back w N1 r (start v) s2 v' hb
+            have e1 : vrun M (((j + 1) + N2) + 1) s ⟨[], c, v⟩ =
+                vrun M ((j + 1) + N2) r (under w (start v)) := vrun_succ_more hvs
+            have e2 : vrun M (((j + 1) + N2) + 1) s ⟨[], c, v⟩ = vrun M N2 s2 ⟨[], w, v'⟩ := by
+              rw [e1, vrun_add_more hu]
+            refine ⟨((j + 1) + N2) + 1, ?_⟩
+            rw [e2]
+            exact hN2
 
 end Typed
 
