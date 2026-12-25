@@ -357,9 +357,32 @@ Lean, one machine at a time (`decidability/certificates.md`):
      prototype finds a table for 1,921 of 2,000 machines drawn from the
      core, for 258 of 320 drawn from the 5,950 without a certificate, for
      83 of the 125 docket machines in the core, and for three of the
-     thirteen (both counters and the bouncer; no zigzag). It is being put
-     in Lean. Wider bounds for `typed`, which the same agent noticed, are
-     the eighteenth route.
+     thirteen (both counters and the bouncer; no zigzag). Wider bounds for
+     `typed`, which the same agent noticed, are the eighteenth route.
+   - **The triage, 2026-12-25.** Of the 5,836 core machines without a
+     certificate from the 5 s search, the trail prototype (120 types, 3 s
+     a side) finds a table for 4,586 and none for 1,250
+     (`decidability/data/4x2-core-uncertified.tsv`: one line a machine, a
+     `-` on both sides for the 1,250). So the machines that neither a
+     quick certificate nor the trail reaches are at most 1,250, before the
+     longer search and the recipes of the docket are tried on them; the
+     six open zigzags, the third counter and the glider are among them,
+     and the bouncer is not.
+   - **Where work stopped, 2026-12-25** (a pause, nothing abandoned). (1)
+     The trail family in Lean (`lean/Utmost/Trail.lean`: a test, a
+     decider, the theorem, a certificate form as `Typed.Cert` has, the
+     bouncer as a sample): briefed, not started. (2) The six open
+     zigzags in three pairs (4 and 2, 5 and 3, 6 and 7), the hypothesis
+     `CounterC.FrontierHalts`, and the glider: briefed, nothing written.
+     (3) The class table: branch `worktree-agent-ad4ea1847316a3097`, three
+     commits past the merged enumeration (rows that carry typings and
+     tables, certificates and theorems usable for any machine of an
+     orbit, groups of chunks, a table with holes) and a last commit that
+     is work in progress and was not built. (4) On jobe, the 30 s
+     certificate search over the 5,950 was still running; its results
+     will be `rank30s.log`, `rank30s.tsv` and `certs30s.txt` beside the
+     5 s ones in `~/utmost-scratch/core42/`, and it removes its own
+     booking when it ends.
    - **The hardest machines known are all decided.** Of the 34 machines
      the surveys found hardest, 26 have a plain closed set and rank
      (`lean/Decidability/M4N2/Special.lean`, `SpecialLabelled.lean`), three

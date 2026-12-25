@@ -398,6 +398,20 @@ machine), `assemble.py` (the certificate file and the table).
 `examples/docket.rs` was not changed: every labelling is passed as a
 table to `--lprod` and `--rprod`.
 
+## The triage of the whole core (2026-12-25)
+
+After the sample: the certificate search at 5 s a machine over the whole
+core left 5,950 machines without a certificate, 5,836 once the wide `typed`
+route had taken its share. The trail prototype of "The zigzags" below
+(`../docket4x2/trail.py --batch`, 120 types, 3 s a side) was run on all
+5,836: a table for 4,586, none for 1,250 (run; the prototype is not proved).
+`../data/4x2-core-uncertified.tsv` has a line for each, with `-` on both
+sides for the 1,250. Of those 1,250, the 5 s search had cut off 1,187, found
+a closed set and no rank for 53, and no closed set for 10. The six open
+zigzags, the third counter and the glider are among the 1,250; the bouncer
+has a table. The longer search and the recipe above have not been run on
+the 1,250.
+
 ## Counters, the bouncer and the glider
 
 Five of the thirteen, taken by hand, 2026-12-25. Each claim below is marked
