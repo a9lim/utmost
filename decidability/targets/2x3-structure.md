@@ -149,20 +149,17 @@ The first is for any number of states: `p` is never left and the instructions
 of `q` lead to `q` or `p`. The second is the case of two states, with
 `neverLeftB` the computable test.
 
-One point about the decider needs a decision by whoever uses it for a cell.
-`#print axioms NeverLeft.decide` lists `Classical.choice`. The search for the
-tape on which the run in `A` ends (`endTape`) has no bound on its length, so
-it is defined by recursion on a proof that the run halts, and that proof cites
-`OneState.decidedBy`, which uses `Classical.choice` in several lemmas. The
-axiom is inside a proof and nothing executed depends on it: the definition is
-not `noncomputable`, and `#eval` runs it (it agrees with simulation on 240
-random starts over four machines of C2). But the term does mention it, and
-`decidability/README.md` asks for a decider whose term does not. Two ways to
-remove it: make the half of `OneState.decidedBy` that says "the decider
-answers `true` only if the machine halts" free of choice, or bound the halting
-time of a one-state machine by a computable function and search with fuel.
-`#print axioms NeverLeft.machineDecidedBy`: `propext`, `Classical.choice`,
-`Quot.sound`.
+One point about the decider. The search for the tape on which the run in `A`
+ends (`endTape`) has no bound on its length, so it is defined by recursion on
+a proof that the run halts, and that proof cites `OneState.decidedBy`. The
+term of `NeverLeft.decide` therefore mentions whatever axioms that theorem
+uses. It used `Classical.choice`, through five calls of `omega` that closed a
+goal which is not arithmetic from a contradictory hypothesis (`omega` argues
+by contradiction classically there); each is now `exact absurd h (by omega)`.
+`#print axioms` on `OneState.decidedBy`, `NeverLeft.decide`,
+`NeverLeft.machineDecidedBy` and `NeverLeft.family`: `propext`, `Quot.sound`.
+The definition is not `noncomputable`, and `#eval` runs it (it agrees with
+simulation on 240 random starts over four machines of C2).
 
 So the guess that such a machine is in effect a one-state machine holds: it
 is two of them in a row.
@@ -440,20 +437,16 @@ and `NeverLeft.family : Family 2 n` is C2, so
 `Frontier.family.or NeverLeft.family` is one test and one decider for 139,471
 of the 230,599 rows of `(2, 3)` that would otherwise need a certificate.
 
-What `Cell` needs in order to use one, which I did not change since the file
-is another line of work: `rowOK` gets a fourth alternative
-`F.test (TM.ofCode m n c)`; `decideFuel`, where no symmetry lowers the code,
-asks `F.test M` before it looks for a certificate and answers `F.decide M q t`;
-and the proof of that branch is `F.sound M`. The tests are a few dozen table
-lookups, so a row that passes by a family costs the kernel almost nothing next
-to a closed set and a rank. The decider of a family is never evaluated by the
-kernel, only its test.
-
-Two things to check before relying on this. Whether the machines for which
-the certificate search finds no closed set lie in C1 or C2 is not known here;
-the list of them was not available to me. And `NeverLeft.decide` mentions
-`Classical.choice` (see C2), which a class decider built from it would
-inherit.
+`Cell` takes a family: a row (`Cell.Row`) also holds when `F.test M` does,
+`Cell.decide` asks `F.test M` before it looks for a symmetry or a certificate
+and answers `F.decide M q t`, and the proof of that branch is `F.sound M`. The
+tests are a few dozen table lookups, so a row that passes by a family costs
+the kernel almost nothing next to a closed set and a rank. The decider of a
+family is never evaluated by the kernel, only its test. The families of the
+`(2, 3)` table are the list `Decidability.M2N3.families`
+(`lean/Decidability/M2N3/Families.lean`), mirrored for the emitter by
+`FAMILIES` in `src/family.rs`; [`2x3.md`](2x3.md) has the counts and the
+build.
 
 C3, C4 and C5 are also tests on the table, with deciders that just run the
 machine for a computed number of steps, so each would be a `Family` once its

@@ -36,11 +36,17 @@ UTM encoders (`StandardUTMWitness` / `UniformUTMWitness`) must be computable
   enters the set. `Level.ofPacked` is the literal form `utmost rank … --lean`
   emits.
 - `Utmost/Cell.lean` — From one machine to a class. Machines are numbered by
-  their tables (`TM.code`, `TM.ofCode`); a row of a class table passes
-  (`Cell.rowOK`) if the machine has no halting transition, or a symmetry
-  lowers its code, or its certificate checks. `Cell.decide` is the decider of
-  the class and `Cell.decidedBy_of_covered` its correctness, from kernel
-  checks of the rows in chunks. This is what every decidable cell reuses.
+  their tables (`TM.code`, `TM.ofCode`); a row of a class table (`Cell.Row`)
+  holds if a symmetry lowers the machine's code, or it has no halting
+  transition, or a structural family accepts it (`Utmost.Family`;
+  `Cell.anyFamily` joins a list of them), or its certificate checks, or a
+  decider with a theorem of its own is filed under its code (`Cell.Proved`).
+  `Cell.decide` is the decider of the class and `Cell.decidedBy_of_covered`
+  its correctness, from kernel checks of the rows in chunks. A chunk is
+  checked by one walk of the tree of tables, digit by digit (`Cell.sweep`),
+  which leaves a subtree as soon as its first digits show that a symmetry
+  lowers every machine in it (`Cell.prunable`). This is what every decidable
+  cell reuses.
 - `Utmost/Universality.lean` — `Type`-level computable universality witnesses
   (`UniformUTMWitness`, `StandardUTMWitness`) reducing arbitrary finite-tape
   binary Turing machine halting to `U`.
@@ -128,6 +134,14 @@ UTM encoders (`StandardUTMWitness` / `UniformUTMWitness`) must be computable
   is emitted by
   `utmost rank 2 2 --lean Decidability.M2N2.Table --lean-root lean --file-chunks 2`
   and is not edited by hand.
+- `Decidability/M2N3/Families.lean` — `Decidability.M2N3.families`, the
+  structural families the `(2, 3)` table is checked against, and their union
+  `Decidability.M2N3.family`. Adding a family is one more entry of that list
+  and one more entry of `FAMILIES` in `src/family.rs`.
+- `Decidability/M2N3.lean` — The class `(2, 3)`: `Decidability.M2N3.decide`
+  and `Decidability.M2N3.decidedBy : DecidedBy decide`, over the table
+  `Generated.M2N3.Table`. It is not imported by `Decidability.lean` and not
+  part of the default build; see "The class (2, 3)" below.
 - `Universality.lean` — Root import for proved standard UTM cells (`Universality/M2N17.lean`, `M14N2.lean`, …).
 - `Universality/M3N9.lean` — Kudlek and Rogozhin's machine with 3 states and
   9 symbols is a standard universal Turing machine:
