@@ -444,6 +444,146 @@ theorem halts_encode (M : TM m 2) (q : Fin m) (t : Tape 2) :
         simp only [step, h]
         exact hrun
 
+/-- The run from the word of a configuration never gets shorter than two
+    symbols: it halts only by reading `H`. -/
+theorem neverShort_encode (M : TM m 2) (q : Fin m) (t : Tape 2) :
+    (system M).NeverShort (encode M q t) := by
+  intro n
+  induction n using Nat.strongRecOn generalizing q t with
+  | _ n ih =>
+    cases h : M.trans q t.head with
+    | halt =>
+      rw [TwoTag.run_of_isHalted _ _ _ ((isHalted_encode M q t).mpr h)]
+      simp [encode, word]
+    | step w d q' =>
+      obtain ⟨k, hk, hrun, hsafe⟩ := steps_encode h
+      by_cases hnk : n < k
+      · exact hsafe n hnk
+      · rw [show n = k + (n - k) from by omega, TwoTag.run_add, hrun]
+        exact ih (n - k) (by omega) q' _
+
+theorem system_prod_eq_none (M : TM m 2) (a : Sym m) : (system M).prod a = none ↔ a = .H := by
+  cases a <;> simp [system]
+
+theorem out_ne_nil (M : TM m 2) {a : Sym m} (h : a ≠ .H) : out M a ≠ [] := by
+  cases a with
+  | H => exact absurd rfl h
+  | x => simp [out]
+  | mk r q s =>
+    cases htr : M.trans q s with
+    | halt => simp [out, htr]
+    | step w d q' => cases d <;> cases r <;> simp [out, htr]
+
+/-! ## The alphabet as `Fin k`
+
+The filler is symbol `0`, the halting symbol is the last one, and the symbol
+of role `r` for state `q` scanning `s` is `1 + (2 q + s) · 22 + r`. -/
+
+/-- The position of a role among the twenty-two. -/
+def Role.idx : Role → Nat
+  | .A => 0 | .al => 1 | .B => 2 | .be => 3
+  | .C => 4 | .c => 5 | .S => 6 | .s => 7
+  | .D1 => 8 | .D0 => 9 | .d1 => 10 | .d0 => 11
+  | .T1 => 12 | .T0 => 13 | .t1 => 14 | .t0 => 15
+  | .z => 16 | .y => 17 | .E1 => 18 | .E0 => 19 | .e1 => 20 | .e0 => 21
+
+def Role.ofIdx : Nat → Role
+  | 0 => .A | 1 => .al | 2 => .B | 3 => .be
+  | 4 => .C | 5 => .c | 6 => .S | 7 => .s
+  | 8 => .D1 | 9 => .D0 | 10 => .d1 | 11 => .d0
+  | 12 => .T1 | 13 => .T0 | 14 => .t1 | 15 => .t0
+  | 16 => .z | 17 => .y | 18 => .E1 | 19 => .E0 | 20 => .e1 | _ => .e0
+
+theorem Role.ofIdx_idx (r : Role) : Role.ofIdx r.idx = r := by
+  cases r <;> rfl
+
+theorem Role.idx_lt (r : Role) : r.idx < 22 := by
+  cases r <;> decide
+
+/-- The number of symbols of the tag system of a machine with `m` states. -/
+def alphabet (m : Nat) : Nat := 2 + 44 * m
+
+def Sym.toFin : Sym m → Fin (alphabet m)
+  | .x => ⟨0, by unfold alphabet; omega⟩
+  | .H => ⟨1 + 44 * m, by unfold alphabet; omega⟩
+  | .mk r q s => ⟨1 + ((2 * q.val + s.val) * 22 + r.idx), by
+      have := r.idx_lt
+      unfold alphabet
+      omega⟩
+
+def Sym.ofFin (i : Fin (alphabet m)) : Sym m :=
+  if h0 : i.val = 0 then .x
+  else if hH : i.val = 1 + 44 * m then .H
+  else .mk (Role.ofIdx ((i.val - 1) % 22))
+    ⟨(i.val - 1) / 22 / 2, by
+      have := i.isLt
+      unfold alphabet at this
+      omega⟩
+    ⟨(i.val - 1) / 22 % 2, by omega⟩
+
+theorem Sym.ofFin_toFin (a : Sym m) : Sym.ofFin a.toFin = a := by
+  cases a with
+  | H => simp [Sym.ofFin, Sym.toFin]
+  | x => simp [Sym.ofFin, Sym.toFin]
+  | mk r q s =>
+    have hr := r.idx_lt
+    have h0 : 1 + ((2 * q.val + s.val) * 22 + r.idx) ≠ 0 := by omega
+    have hH : 1 + ((2 * q.val + s.val) * 22 + r.idx) ≠ 1 + 44 * m := by omega
+    have h1 : (1 + ((2 * q.val + s.val) * 22 + r.idx) - 1) % 22 = r.idx := by omega
+    have h2 : (1 + ((2 * q.val + s.val) * 22 + r.idx) - 1) / 22 / 2 = q.val := by omega
+    have h3 : (1 + ((2 * q.val + s.val) * 22 + r.idx) - 1) / 22 % 2 = s.val := by omega
+    simp only [Sym.ofFin, Sym.toFin, h0, hH, h1, h2, h3, dite_false, Role.ofIdx_idx]
+
+theorem Sym.ofFin_eq_H (i : Fin (alphabet m)) : Sym.ofFin i = .H ↔ i.val + 1 = alphabet m := by
+  unfold Sym.ofFin alphabet
+  split
+  · simp; omega
+  · split
+    · simp; omega
+    · simp; omega
+
+/-! ## The translation -/
+
+/-- The 2-tag system of a binary Turing machine. -/
+def tagSystem (M : TM m 2) : TwoTag (Fin (alphabet m)) :=
+  (system M).relabel Sym.toFin Sym.ofFin
+
+/-- The start word for `M` in state `q` on the tape `t`. -/
+def tagWord (M : TM m 2) (q : Fin m) (t : Tape 2) : List (Fin (alphabet m)) :=
+  (encode M q t).map Sym.toFin
+
+/-- The tag system of `M` halts on the start word of `(q, t)` exactly when `M`
+    halts from state `q` on the tape `t`. -/
+theorem halts_tagSystem_iff (M : TM m 2) (q : Fin m) (t : Tape 2) :
+    (tagSystem M).Halts (tagWord M q t) ↔ HaltsFrom M q t :=
+  (TwoTag.halts_relabel _ _ _ Sym.ofFin_toFin _).trans (halts_encode M q t)
+
+/-- The translation lands in the normal form. -/
+theorem normal_tagSystem (M : TM m 2) (q : Fin m) (t : Tape 2) :
+    (tagSystem M).Normal (tagWord M q t) where
+  halt_iff i := by
+    show ((system M).prod (Sym.ofFin i)).map (List.map Sym.toFin) = none ↔ _
+    rw [Option.map_eq_none_iff, system_prod_eq_none, Sym.ofFin_eq_H]
+  prod_ne_nil i p hp := by
+    have hp' : ((system M).prod (Sym.ofFin i)).map (List.map Sym.toFin) = some p := hp
+    cases ha : Sym.ofFin i with
+    | H => rw [ha] at hp'; exact absurd hp' (by simp [system])
+    | x =>
+      rw [ha] at hp'
+      simp [system, out] at hp'
+      rw [← hp']
+      simp
+    | mk r q' s =>
+      rw [ha] at hp'
+      have hne := out_ne_nil M (a := .mk r q' s) (by simp)
+      simp [system] at hp'
+      rw [← hp']
+      simpa using hne
+  neverShort k := by
+    show 2 ≤ (((system M).relabel Sym.toFin Sym.ofFin).run k ((encode M q t).map Sym.toFin)).length
+    rw [TwoTag.length_run_relabel _ _ _ Sym.ofFin_toFin]
+    exact neverShort_encode M q t k
+
 end CockeMinsky
 
 end Utmost

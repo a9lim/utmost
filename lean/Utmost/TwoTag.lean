@@ -373,11 +373,6 @@ theorem Steps.pass_odd {S : TwoTag α} {a : α} {w : List α} (hlen : w.length %
         rw [step_cons_cons S a b _ ha']
         exact h₂ j (by omega)
 
-/-- No word on the run from `w` is shorter than two symbols, so the run can
-    halt only by reading a halting symbol. -/
-def NeverShort (S : TwoTag α) (w : List α) : Prop :=
-  ∀ k, 2 ≤ (S.run k w).length
-
 /-! ## Renaming the alphabet -/
 
 /-- The system `S` with each symbol `a` renamed to `enc a`. Symbols outside
@@ -426,6 +421,26 @@ theorem halts_relabel (S : TwoTag α) (enc : α → β) (dec : β → α) (h : �
     refine ⟨k, ?_⟩
     rw [run_relabel S enc dec h, isHalted_relabel S enc dec h]
     exact hk
+
+theorem length_run_relabel (S : TwoTag α) (enc : α → β) (dec : β → α)
+    (h : ∀ a, dec (enc a) = a) (k : Nat) (w : List α) :
+    ((S.relabel enc dec).run k (w.map enc)).length = (S.run k w).length := by
+  rw [run_relabel S enc dec h, List.length_map]
+
+/-! ## Normal form -/
+
+/-- No word on the run from `w` is shorter than two symbols, so the run can
+    halt only by reading a halting symbol. -/
+def NeverShort (S : TwoTag α) (w : List α) : Prop :=
+  ∀ k, 2 ≤ (S.run k w).length
+
+/-- The form in which small universal machines take a 2-tag system: the last
+    symbol is the only halting symbol, no production is empty, and the run
+    from the start word halts only by reading the halting symbol. -/
+structure Normal {k : Nat} (S : TwoTag (Fin k)) (w : List (Fin k)) : Prop where
+  halt_iff : ∀ i : Fin k, S.prod i = none ↔ i.val + 1 = k
+  prod_ne_nil : ∀ (i : Fin k) (p : List (Fin k)), S.prod i = some p → p ≠ []
+  neverShort : S.NeverShort w
 
 end TwoTag
 
