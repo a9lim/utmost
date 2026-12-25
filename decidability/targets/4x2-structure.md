@@ -1212,3 +1212,39 @@ and 105 in the core; of the 49, still 15 and 34. The procedure against
 simulation on 80 of the machines that need blocks, 20 inputs each: 796
 "halts" confirmed, 784 "never" with no halt in 300,000 steps, at most 5
 levels **[N]**.
+
+## 17. What is left after `Carry`
+
+Added 2026-12-26. 114,161 strongly connected four-state machines. Among
+them are the four free loops and 34 of the 49 machines of `4x2-open.md`
+(three of the free loops are among the 49), so 35 machines with a hand
+analysis; without them 114,126.
+
+**A sample of 240, by the open margin [N].**
+
+| Kind | of 240 |
+|---|---:|
+| counters: few cells for many visits, visits that stay near the input | 144 |
+| long words, visits that stay near the input | 34 |
+| long words, visits that go to the far end | 42 |
+| short words, visits that go to the far end | 7 |
+| open on both sides | 13 |
+
+- **The counters (60%) are not finished.** In all 144 the chains of section
+  16 are unbounded in number: a request is handed on over a blank and over
+  a one in different ways, so what the cells held when the request went
+  down is part of the state of `D_d`. The halting runs of such a machine do
+  not seem to go deep with many distinct patterns; in the example I read,
+  `0LB1LB_1RC1LA_1RD---_1RB0RD`, the left margin is made of pairs `00` and
+  `11`, and a request reaches depth `2k` only when all `k` pairs are `11`.
+  The least sets of section 16 do not see that. What is needed is the set
+  of patterns that cells 1 to `d` can hold at the moment a request passes
+  cell `d`, as an invariant computed from the table; if it has boundedly
+  many members of each length, Lemma C′ applies with it in place of the
+  chains.
+- **Long words with deep visits (17%)** are the multipliers and sweepers:
+  the 28 multipliers of `4x2-open.md` and the free loops are of this kind.
+  Lemmas A and B hold, but on the example starts of the multipliers the
+  procedure had not stopped after 60 levels, with drivers that grow by a
+  state or two a level: those runs halt far out. Nothing here bounds them.
+- **Open on both sides (5%)**: section 16 needs one finite side.
