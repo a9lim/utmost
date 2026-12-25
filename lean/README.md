@@ -396,6 +396,7 @@ cargo run --release -- rank 2 3 --families frontier,never-left --threads 24 \
     --proved decidability/data/2x3-proved.tsv \
     --proved decidability/data/2x3-proved-docket.tsv \
     --proved decidability/data/2x3-proved-quadratic.tsv \
+    --proved decidability/data/2x3-proved-zigzag.tsv \
     --certs-out target/2x3-certs.txt --out target/2x3-missing.tsv \
     --lean Generated.M2N3.Table --lean-root lean \
     --chunk-certs 64 --chunk-rows 371293 --chunk-weight 150000 \
@@ -410,7 +411,7 @@ family decides and that has neither a certificate in a `--certs` file nor a
 theorem in a `--proved` file, and writes `lean/Generated/M2N3/Table.lean` and
 the modules under `lean/Generated/M2N3/Table/` (`.gitignore` leaves
 `lean/Generated/` out). `rm -rf lean/Generated/M2N3` comes first because the
-emitter refuses to write next to part modules of an earlier layout. Five
+emitter refuses to write next to part modules of an earlier layout. Two
 machines still have neither a certificate nor a theorem, so for now the
 command needs `--allow-missing` to write a table at all (see below).
 
@@ -422,9 +423,13 @@ check again, while a theorem changes only the chunk that holds the machine.
 The five certificates found late (`decidability/data/2x3-certs-counters.txt`
 and `2x3-certs-noset.txt`) are therefore filed as the modules
 `Decidability/M2N3/Docket/*.lean`, each written from its certificate line by
-`cargo run --release --example docket -- SPEC --line FILE --lean NAME`, and
+`cargo run --release --example docket -- SPEC --line FILE --lean NAME`, 
 `Decidability/M2N3/Quadratic1.lean` is a three-part certificate with a proof
-of its own.
+of its own, `Decidability/M2N3/ZigzagOne.lean` a three-part certificate
+whose exempt set is settled by a count that never rises
+(`Utmost/Descent.lean`), and `Decidability/M2N3/Confined.lean` decides two
+machines by the margin family (`Utmost/Margin.lean`), whose test the kernel
+evaluates on each.
 
 The certificates are not in the repository, apart from the few found by hand
 or at a raised effort in the three `--certs` files. The other 91,095 are what
