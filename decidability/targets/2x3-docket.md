@@ -326,14 +326,135 @@ classes number more than 60 at length 12.
 A level need not be the exact count, so this does not show that no rank
 exists (conjecture: one does, with a level of dimension between 6 and 20).
 
-### Two more of the same family (2, not analysed)
+### `1LB1LA---_2LA0RB1RB` in detail (open)
 
-`1LA2LB0RA_1RA1LA---` and `1LA2LB0RA_1RA2LA---`. Here A does both halves:
-it walks left turning 0 into 1, and on a 2 it turns and runs right erasing
-2s; B is the one-cell test after A meets a 1, and halts on a 2. Slowest halts
-at spans 7 to 10: 149, 236, 343, 470 and 139, 184, 233, 290, so quadratic.
-24 of 38 transitions are left, again all in the sink class of a 4x1 closed
-set. No round map was derived.
+A: 0 → 1LB, 1 → 1LA, 2 halts. B: 0 → 2LA, 1 → 0RB, 2 → 1RB.
+
+**A round.** B sweeps right taking one from every cell until a 0, writes 2
+there and turns. The walk left starts in A: A on 1 goes on; A on 0 switches
+to B; B on 0 writes 2 and switches back; B on a nonzero cell takes one from
+it and turns (this is also the first step of the sweep); A on 2 halts. With
+the sweep counted in, a walk does this to a cell, read from the right:
+
+| phase, value | value after the round | phase out |
+|---|---|---|
+| A, 1 | 0 | A |
+| A, 0 | 0 | B |
+| B, 0 | 1 | A |
+| B, 1 or 2 | one less | the walk ends here |
+| A, 2 | | halt |
+
+and the frontier cell (the 2) is 1 after the next sweep. So the walk turns
+at the first nonzero cell from the right with an odd number of 0s to its
+right, and halts at a 2 with an even number. `../docket2x3/rounds.py` holds
+the map and checks it against the machine on all 9,840 words up to length 8.
+
+**Streams.** Information only moves left. Each cell is a transducer on the
+phases that reach it round after round: at 0 it turns A into B until a B
+comes, which it turns into A, becoming 1; at 1 it lets an A through or
+swallows a B (a turn here), and is 0 again. The stream into the last cell of
+a word with a blank right is `(AAB)^ω`, a cell fed a rotation of it settles
+after one period, and the settled tail of the tape is `(001)^m`. Per block
+(cell from 0 back to 0), with `e = 2·#B − #A` of a piece of stream:
+`e_out = −2·e_in + 7·(1 if a B was swallowed)`. Turns are swallowed Bs, and
+those come from `BB`, which a cell makes out of `AA B`.
+
+**Rounds are linear** (run): at most `2(n − 3)` over words in `{0,1}^n`
+(`1^k 000`: two rounds a 1, one turn far and one near), `2(n − 1)` with 2s.
+Turns near the frontier come in runs of no fixed length (5 at length 10, 7
+at 11).
+
+**A potential exists, exactly.** `../docket2x3/walkpot.py`. Give each cell
+the phases in which the next `k` walks reach it (A, B, or D for a walk that
+ends further right); this is an automaton read from the right, started at
+`(A, A, B)`. The potential is the sum over cells, from the leftmost nonzero
+one, of a weight of (lookahead, value). Before and after a round both sums
+run along one path of the `(k+1)`-walk automaton, so "every round lowers it
+by at least 1" is a shortest-path condition, a linear program with no
+sampling. `k = 2`: no solution. `k = 3`: weights 0 to 4 over 58 states,
+least drop 1 on all 35,222 rounds of words up to length 10 (run as a second
+check). So a word of `n` cells has at most `4n` rounds: the machine is
+decidable, by a proof on paper.
+
+**Why that is not a level.** Take a stretch `u` of the left half-tape and a
+run during which the head stays right of it. A level's value is
+`l(u) · v`, with `v` the product of the matrices right of `u`. Each check
+`W[src]·A ≥ A′·W[dst]` is entrywise and everything multiplied on is
+nonnegative, so `v` falls or stays in every coordinate, at every step on
+which the level must be weak. The lookahead of the cells of `u` changes
+every round (a walk ends, the next three are other walks) while the head is
+far away, and the potential then reads `l(u)` in another coordinate: `v`
+moves from one basis vector to another. So no level has left cells weighted
+by anything that changes while the head is away. This also disposes of the
+parity labels of the menu for this machine: which parity class turns
+depends on the total number of 0s, which changes every round.
+Repairs tried, all failing for the same reason:
+
+- the same potential with the walk in progress as a fourth index, and the
+  difference between "walk ended, two known" and "three known" as slack
+  coordinates (nonnegative by the function `h` of the program): the
+  configuration before the turn must name the third walk inside the left
+  recursion, which needs a fifth index, and so on;
+- sums over the unknown walk: pushing a sum through a cell and summing after
+  the push differ in multiplicity (a B that is swallowed and a walk that
+  never comes give the same state), in the wrong direction;
+- a binary value of the tape, which does fall every round when its places
+  are fixed: the only places to fix them to are the frontier, which moves
+  every round, and the start of the settled tail, which moves when a near
+  turn breaks the tail. A linear program over those features
+  (`../docket2x3/featrank.py`, a 2x7 closed set, 119 transitions) makes 33
+  strict, all of them steps into a halting class.
+
+**What is left.** A level's left weights can depend on the left context
+only, with one fixed choice of coordinates. Either such a level exists
+(none found; the windows and run parities of the menu are of this kind), or
+the machine needs a theorem of its own: the potential above, its 58-state
+check by `decide`, the round map for a start in mid-round (right of the head
+a cell holds one more than after the sweep, and a 0 there is where a later
+walk starts: the lookahead reads `1` as 0, `2` as 1, and at a `0` shifts in
+a new walk), and `Crossing.machineDecidedBy_on` with a bound linear in the
+span. That proof was not written.
+
+### Two more of the same family (2, round map found, open)
+
+`1LA2LB0RA_1RA1LA---` and `1LA2LB0RA_1RA2LA---`. A: 0 → 1LA, 1 → 2LB,
+2 → 0RA. B: 0 → 1RA, 2 halts, and on 1 the first writes 1 and the second 2,
+both going on left in A. Slowest halts at spans 7 to 10: 149, 236, 343, 470
+and 139, 184, 233, 290. 24 of 38 transitions are left at the default.
+
+**A round** starts as `w [A0] 1`, the head on a 0 with the frontier 1 on
+its right. Walking left, A turns a 0 into 1; on a 1 it writes 2 and B looks
+at the next cell: a 1 is kept (written 2 by the second machine) and the walk
+goes on, a 0 becomes 1 and the walk ends, a 2 halts. A on a 2 erases it and
+the walk ends. The run back right always has a 0 behind the head: it erases
+a 2, and at a 1 it writes the 1 one cell back (three steps), so what the
+walk left moves one cell left with every 2 erased; at the frontier it
+writes 1 and turns. On words:
+
+    p 01 s  ↦  p 1 s′ 11        p 2 s  ↦  p s′ 11        p 21 s  halts
+
+with `s` a string of `0` and `11`, and `s′` made from it by `0 ↦ 1` and
+`11 ↦ 10` (first machine) or `11 ↦ 00` (second). The word grows by one
+cell. Checked against both machines on all 9,840 words up to length 8
+(`../docket2x3/rounds.py`).
+
+So a walk ends at the left end of the rightmost run of 1s of odd length
+(dropping the 0 before it), or at the rightmost 2 if every run right of it
+is even (dropping the 2), and halts when an odd run stands directly after a
+2. A 2 is never made, so every 2 is passed at most once and a tape without
+a 2 never halts. Between two 2s the word right of the rightmost 2 is over
+`{0,1}` and plays the same game as the machine above: the place of the turn
+depends on the parities of the runs to its right, the string behind the
+turn is rewritten token by token, and turns near the frontier alternate
+with turns far from it.
+
+Not done: no potential was computed. The program of `walkpot.py` needs one
+change here, since a round drops a cell (the walks after it do not see it,
+and whether the cell read in the first half of a pair is dropped is known
+one cell later, so the automaton carries a cell of delay). The argument
+against a level above does not depend on the machine: a potential whose
+left weights follow the phases of the coming walks is not a level here
+either.
 
 ### Zigzags of linear time (3)
 
