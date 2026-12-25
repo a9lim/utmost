@@ -22,16 +22,35 @@ return `false` on them and focus exclusively on machines with at least one
 ## From machines to a class (`lean/Utmost/Cell.lean`)
 
 A cell is proved from a table. `Utmost.Cell` numbers the machines of a class
-by their transition tables and asks the kernel, for every number, that the
-machine has no halting transition, or that a symmetry takes it to a smaller
-number, or that its entry in the table, a closed set and a rank, passes both
-checks. `Cell.decidedBy_of_covered` turns those checks into `DecidedBy` for
-the decider `Cell.decide`. Only the least machine of each symmetry orbit with
-a halting transition needs an entry, which is what `utmost rank M N` searches.
+by their transition tables and asks the kernel, for every number, one of five
+things (`Cell.Row`):
+
+- a symmetry takes the machine to a smaller number;
+- the machine has no halting transition;
+- a structural family accepts it: a `Utmost.Family`, which is a boolean test
+  on the table with a decider that a theorem proves right for every machine
+  passing the test;
+- its entry in the table, a closed set and a rank, passes both checks;
+- a decider is filed under its number with a theorem of its own
+  (`Cell.Proved`), for a machine that needs an argument of another kind.
+
+`Cell.decidedBy_of_covered` turns those checks into `DecidedBy` for the
+decider `Cell.decide`. Only the least machine of each symmetry orbit with a
+halting transition that no family accepts needs an entry or a theorem, and
+those are what `utmost rank M N --families …` searches.
+
+The kernel does not visit the numbers one by one. It walks the tree of
+tables digit by digit (`Cell.sweep`) and leaves a subtree as soon as the
+digits read so far show that one symmetry lowers every machine below
+(`Cell.prunable`), so the cost of a table is close to the cost of its
+certificates.
 
 `utmost rank M N --lean <Module> --lean-root lean --file-chunks J` emits the
 table and its checks as Lean modules; the cell's own module is then a
 definition and one line of proof. `lean/Decidability/M2N2.lean` is the first.
+`--families` names the families (`src/family.rs` mirrors each Lean test),
+`--certs` reads certificates from files in place of searching, and `--proved`
+reads the machines that have theorems of their own.
 
 ## Strategy notes
 

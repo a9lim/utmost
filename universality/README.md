@@ -93,6 +93,27 @@ machine on it was designed by hand:
 See [`baselines.md`](baselines.md) for the exact transition tables of the
 current record holders and what each has been checked against, and
 [`notes.md`](notes.md) for the literature check, what the bench found, and
-where the known constructions have slack. [`4x5.md`](4x5.md) has the attempts on
-`(4, 5)` and `(5, 4)`, which found no machine, and the point at which each
-breaks.
+where the known constructions have slack.
+
+Attempts below the frontier, none of which found a machine (2026-12-25); each
+records its designs and the exact point where each breaks:
+
+- [`3x8.md`](3x8.md) — `(3, 8)`: seven designs. Four right-going passes cross
+  the same cells, and with three states the restore and one carry want the
+  same state.
+- [`4x5.md`](4x5.md) — `(4, 5)` and `(5, 4)`: eleven designs, and a
+  16-instruction `(4, 5)` skeleton that does everything except print a
+  terminator.
+- [`design.md`](design.md) — the question across cells: restricting the class
+  of systems to the image of our own translation frees no entry in any
+  frontier table; a new intermediate system (nested-production queue
+  systems, `src/universal/nested.rs`, universal by a tested reduction that is
+  not proved) removes the per-production stop and the restore, and the
+  saving is spent again on finding the data front; and a queue system has to
+  print terminators (section 3.7).
+- [`2x18.md`](2x18.md) — the stage invariants of Rogozhin's `(2, 18)`, for a
+  proof or for a `(2, 17)` attempt.
+
+The common obstacle in all three: locating the front of the data after a
+clean return, and carrying the bit "unit or terminator" to the end of the
+tape. Scripts are in [`scripts/`](scripts/).

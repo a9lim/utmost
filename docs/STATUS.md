@@ -130,15 +130,48 @@ Lean, one machine at a time (`decidability/certificates.md`):
    230,599 orbits with a halting instruction, two families are theorems in
    Lean and cover 139,471: never two left moves in a row, or never two right
    (`Frontier.machineDecidedBy_either`, any `m` and `n`), and one state that
-   cannot reach the other (`NeverLeft.machineDecidedBy`, two states). Five
-   more arguments, by hand, cover 76,385. The residue is 14,743 orbits with
-   no general argument (`decidability/structure/residue.txt`); the counts are
-   a script's, not the kernel's. `Utmost.Family` is the form in which a
-   family enters a class table. Open before the cell can be assembled:
-   `NeverLeft.decide` mentions `Classical.choice` (it recurses on a halting
-   proof that cites the one-state theorem), which a cell decider may not;
-   `Cell.rowOK` does not yet take a family; the hand arguments are not in
-   Lean; and it is not known how many residue machines get a certificate.
+   cannot reach the other (`NeverLeft.machineDecidedBy`, two states). Four
+   of the five further arguments are now theorems too, for any `m` and `n`,
+   covering 75,208 more: bounded crossings give a time bound
+   (`Crossing.machineDecidedBy`), with the one-cell test and the window test
+   as its instances (`Window.machineDecidedBy`), turns only on first visits
+   (`FirstVisit.machineDecidedBy`), and blank seas that absorb the head
+   (`Absorb.machineDecidedBy`). Their deciders are free of choice; the window
+   deciders simulate with a fuel too large to run out in practice, so they
+   decide only in principle on machines that do not halt. The Lean tests
+   agree with the counting scripts on every machine compared (compiled and
+   run natively; not a theorem). The fifth argument (1,177 orbits) is not
+   formalised. The residue is 14,743 orbits with no general argument
+   (`decidability/structure/residue.txt`): the default search finds a closed
+   set and rank for 12,965 of the 13,000 it was run on and no rank for 35
+   (`decidability/structure/`), and 1,743 are unsearched. `Utmost.Family` is
+   the form in which a family enters a class table.
+
+   The cell is assembled and lacks 33 machines (2026-12-25).
+   `Decidability.M2N3.decidedBy : DecidedBy Decidability.M2N3.decide`
+   (`lean/Decidability/M2N3.lean`) is stated over an emitted table that is
+   not in the repository, as a Lake target of its own (`lake build M2N3`,
+   outside the default build; commands in `lean/README.md`). A row of the
+   table passes if the machine has no halting transition (374,400 of the
+   604,999 least codes), is accepted by a family (139,471, by `Frontier` and
+   `NeverLeft`), has a closed set and rank (91,095: the whole search was
+   run), or has a decider and theorem of its own filed under its code
+   (`Cell.Proved`; none yet). The default and raised searches left 33
+   machines with none of these (`decidability/data/2x3-no-certificate.tsv`).
+   22 of them now have a certificate over a closed set whose side automata
+   are refined by a small labelling automaton (a window of cells next to
+   the head, a parity, or the machine's own round count):
+   `decidability/data/2x3-certs-docket.txt`, each checked in the kernel on
+   its own. **11 machines remain**, with what is known of each in
+   `decidability/targets/2x3-docket.md`: four walk-and-sweep counters, two
+   quadratic machines of one family, three linear-time zigzags, and two for
+   which no closed set is known. Until they are settled the emitter stops,
+   so nothing is claimed for the cell. Kernel memory grows with the size of
+   a certificate (about 3 GB and 10 to 14 GB per million units of the
+   emitter's weight), so 8 certificates of weight 1.5 to 16 million need
+   their check split into pieces before a 61 GB machine can run it. The one-state theorem and
+   `NeverLeft.decide` no longer mention `Classical.choice`. The estimate for
+   the full kernel check is 7 to 8 CPU-hours.
 3. **First new decidable cell, `(4, 2)`:** the lone open cell in the gap with
    no known Collatz-like machine. The 49 machines unexplained at span 10 are
    analysed by hand (`decidability/targets/4x2-open.md`): none is a

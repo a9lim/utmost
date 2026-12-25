@@ -8,7 +8,8 @@ Emitted by `utmost rank 2 2 --lean Decidability.M2N2.Table --lean-root lean --fi
 
 namespace Decidability.M2N2.Table
 
-/-- Codes 3576 to 4439, 64 certificates. -/
+set_option maxRecDepth 100000 in
+/-- Codes 3576 to 4439, 64 certificates of weight 7976. -/
 def chunk10 : Utmost.Cell.Chunk := ⟨4440, [
   (3690, ⟨Utmost.Mitm.ofTables 2 2 2 1 [0, 1, 1, 1] [0, 0] 0x5, [.ofPacked 2 2 2 1 1 2 0x1 0x1 0x55 0x5 0x2100, .ofPacked 2 2 2 1 2 1 0x1 0x1 0x9799 0x19 0x50000]⟩), -- 1LA---_1LA---
   (3691, ⟨Utmost.Mitm.ofTables 2 2 3 1 [0, 1, 2, 2, 2, 2] [0, 0] 0xd, [.ofPacked 2 2 3 1 1 2 0x1 0x1 0x555 0x5 0xf25100, .ofPacked 2 2 3 1 2 1 0x1 0x1 0x979999 0x19 0x500000000]⟩), -- 1LA---_1LA0LA
@@ -76,9 +77,12 @@ def chunk10 : Utmost.Cell.Chunk := ⟨4440, [
   (4439, ⟨Utmost.Mitm.ofTables 2 2 2 3 [0, 1, 0, 1] [0, 1, 2, 1, 0, 1] 0xf47f40, [.ofPacked 2 2 2 3 1 2 0x1 0x1 0x55 0x555 0x400000402a]⟩) -- 1LB---_1RA0LB
 ]⟩
 
-theorem chunk10_check : Utmost.Cell.Chunk.check syms 3576 chunk10 = true := by decide +kernel
+theorem chunk10_check :
+    Utmost.Cell.Chunk.check dsyms (Utmost.Cell.noFamily 2 2) proved 3576 chunk10 = true := by
+  decide +kernel
 
-/-- Codes 4440 to 5463, 6 certificates. -/
+set_option maxRecDepth 100000 in
+/-- Codes 4440 to 5463, 6 certificates of weight 1664. -/
 def chunk11 : Utmost.Cell.Chunk := ⟨5464, [
   (4440, ⟨Utmost.Mitm.ofTables 2 2 1 1 [0, 0] [0, 0] 0x0, [.ofPacked 2 2 1 1 1 1 0x1 0x1 0x3 0x3 0xd, .ofPacked 2 2 1 1 2 1 0x3 0x3 0x33 0x15 0x3305, .ofPacked 2 2 1 1 1 1 0x1 0x1 0x3 0x3 0xc]⟩), -- 1LB---_1RA0RA
   (4441, ⟨Utmost.Mitm.ofTables 2 2 2 4 [0, 1, 0, 1] [0, 1, 2, 1, 1, 3, 3, 3] 0x35033500, [.ofPacked 2 2 2 4 1 2 0x1 0x1 0x55 0x5555 0x60880050504400ff, .ofPacked 2 2 2 4 2 1 0x1 0x1 0x3111 0x9d979d99 0x30000000000077002200303000000000, .ofPacked 2 2 2 4 1 2 0x1 0x1 0x55 0x5555 0x90000000, .ofPacked 2 2 2 4 2 1 0x1 0x1 0x9991 0xd9999999 0x2000000000000000]⟩), -- 1LB---_1RA0RB
@@ -88,6 +92,8 @@ def chunk11 : Utmost.Cell.Chunk := ⟨5464, [
   (4445, ⟨Utmost.Mitm.ofTables 2 2 2 4 [0, 1, 0, 1] [0, 1, 2, 1, 1, 3, 3, 3] 0x35033500, [.ofPacked 2 2 2 4 1 2 0x1 0x1 0x55 0x5555 0x50440050608800ff, .ofPacked 2 2 2 4 2 1 0x1 0x1 0x1939 0x9d979d99 0x22003030000077003000000000000000, .ofPacked 2 2 2 4 1 2 0x1 0x1 0x55 0x5555 0x9000000000000000, .ofPacked 2 2 2 4 2 1 0x1 0x1 0x1999 0xd9999999 0x20000000000000000000000000000000]⟩) -- 1LB---_1RA1RB
 ]⟩
 
-theorem chunk11_check : Utmost.Cell.Chunk.check syms 4440 chunk11 = true := by decide +kernel
+theorem chunk11_check :
+    Utmost.Cell.Chunk.check dsyms (Utmost.Cell.noFamily 2 2) proved 4440 chunk11 = true := by
+  decide +kernel
 
 end Decidability.M2N2.Table

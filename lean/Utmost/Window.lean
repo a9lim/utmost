@@ -32,7 +32,9 @@ inside the window until the head halts, loops or leaves, and reads what
 happens after it leaves from a table for the nodes at which the head comes
 back, which `relax` fills by repeated passes. No statement is proved about
 these functions and none is needed. They decide which machines pass, and the
-check decides whether passing means anything.
+check decides whether passing means anything. Labels exist exactly when no
+cycle of nodes, through steps in the window and returns to it, makes a
+crossing; the search finds them unless one would have to exceed `labCap`.
 
 **The family.** `Window.family a b` is the test for the window or for its
 mirror image, with the decider of `Crossing.decide`. `a = b = 0` is the
@@ -749,7 +751,7 @@ def follow (M : TM m n) (a : Nat) : Nat → Node m n → Nat → Node m n → Na
 
 /-- Entry `idx` of a table packed into one number, `wb` bits an entry. -/
 def tabGet (wb tab idx : Nat) : Nat :=
-  (tab >>> (idx * wb)) % 2 ^ wb
+  (tab >>> (idx * wb)) &&& (2 ^ wb - 1)
 
 /-- The label a node needs on account of where the head can come back: the
     largest label among the nodes of re-entry, and at least `1`. `side` is `0`
@@ -811,14 +813,21 @@ end Labels
 def labBound (m n a b : Nat) : Nat :=
   m * n ^ (a + b + 1) + 1
 
+/-- How far the search for labels goes before it gives up. Labels that pass
+    the check may be as large as `labBound`, but in a window of more than two
+    cells that is far more than any machine was seen to need, and a machine
+    with no labels is only found out by climbing to the limit. -/
+def labCap (m n a b : Nat) : Nat :=
+  Nat.min (labBound m n a b) (8 * (a + b + 1) + 8)
+
 variable [NeZero n]
 
 /-- The window test for crossings from right to left, with `a` cells left of
     the boundary and `b + 1` right of it. -/
 def winTest (M : TM m n) (a b : Nat) : Bool :=
-  match relax (Nat.log2 (labBound m n a b) + 1) (labBound m n a b) (tgt M .L) (tgt M .R)
+  match relax (Nat.log2 (labBound m n a b) + 1) (labCap m n a b) (tgt M .L) (tgt M .R)
       (entries M a b (tgt M .L) (tgt M .R) (4 * (m * (a + b + 1) * n ^ (a + b + 1)) + 8))
-      (n ^ (a + b + 1) * m * 2 + 2) 0 with
+      (4 * labCap m n a b + 16) 0 with
   | none => false
   | some tab =>
     check M a b (tgt M .L) (tgt M .R)
