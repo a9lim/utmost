@@ -155,6 +155,17 @@ UTM encoders (`StandardUTMWitness` / `UniformUTMWitness`) must be computable
   (`Absorb.Soaks M` and the same of the mirror image, test `soaksB`). A
   halting run on a tape of `h` cells takes fewer than `m · h · n ^ h + m`
   steps (`Absorb.time_lt`), and the decider runs the machine that long.
+- `Utmost/OneSided.lean` — `OneSided.family : Family m n`: the machines no
+  cycle of whose state graph moves the head left on balance, and their mirror
+  images (case B1 of `decidability/targets/4x2-structure.md`). The hypothesis
+  is a potential on the states (`OneSided.Drift M h`); with one bounded by
+  `B` the head is never more than `B` cells left of a cell it was on
+  (`never_far`), so every boundary is crossed leftward at most
+  `m · (2B + 1) · n ^ (2B + 1)` times before a halt (`lcross_le`), and
+  `Crossing.machineDecidedBy` gives the decider. The test `noLeftB` computes a
+  candidate potential by relaxation and checks it; only the check is proved
+  to mean anything. `lcross_confined` counts the crossings of a boundary in a
+  stretch of a run during which the head stays on `w` cells.
 - `Decidability.lean` — Root import for proved decidable cells (`Decidability/M2N3.lean`, `M4N2.lean`, …).
 - `Decidability/Samples.lean` — Four emitted non-halting certificates checked
   by `decide +kernel`. They exercise the format; no cell rests on them.

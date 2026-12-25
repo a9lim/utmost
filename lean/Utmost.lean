@@ -20,6 +20,7 @@ import Utmost.Crossing
 import Utmost.Window
 import Utmost.FirstVisit
 import Utmost.Absorb
+import Utmost.OneSided
 import Utmost.TwoTag
 import Utmost.CockeMinsky
 import Utmost.TagUniversality
