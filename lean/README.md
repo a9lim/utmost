@@ -178,6 +178,17 @@ UTM encoders (`StandardUTMWitness` / `UniformUTMWitness`) must be computable
   such times in a halting run, and a visit lasts at most `m (m + 3) + 1`
   steps, which bounds the run (`Fenced.time_lt`); the decider runs the
   machine that long.
+- `Utmost/Pushdown.lean` — `Pushdown.family : Family m n`: the machines every
+  left move of which writes a blank, and their mirror images (case B4 of
+  `decidability/targets/4x2-structure.md`). The tape left of the head is a
+  stack. `ex` follows the machine from a cell until the head moves left of
+  it, with the right side given as a number of blank cells and how much of
+  the input is still beyond them; `ex_sound`, `ex_complete` and `ex_fuel`
+  (fuel `m · n · (a + j + 1)²` is enough) make it a summary of the cell.
+  `down` pops the left half of the tape and `bottom` the blank cells below
+  it, at most `m · (|S0| + 1)` of them (`bottom_bound`). The decider
+  (`Pushdown.decideLeft`) follows the stack; it does not run the machine for
+  a number of steps.
 - `Decidability.lean` — Root import for proved decidable cells (`Decidability/M2N3.lean`, `M4N2.lean`, …).
 - `Decidability/Samples.lean` — Four emitted non-halting certificates checked
   by `decide +kernel`. They exercise the format; no cell rests on them.
