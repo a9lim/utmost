@@ -89,6 +89,18 @@ example : (run machine 632 (.running q1 (encodeTape [[1, 1]] [0, 1]))).isHalted 
     (run machine 633 (.running q1 (encodeTape [[1, 1]] [0, 1]))).isHalted = true := by
   decide +kernel
 
+/-- End to end through the encoder: the system with one symbol, which halts.
+    The machine halts on its tape after exactly 2249 steps. -/
+def sys1 : TwoTag (Fin 1) where
+  prod _ := none
+
+example : compile sys1 = [[1], [12], [12, 4, 2], [13, 13, 4, 2], [12, 13]] ∧
+    encWord sys1 [0, 0] = [16, 13, 16, 16, 13, 16] := by decide
+
+example : (run machine 2248 (.running q1 (tagWitness.encodeTape sys1 [0, 0]))).isHalted = false ∧
+    (run machine 2249 (.running q1 (tagWitness.encodeTape sys1 [0, 0]))).isHalted = true := by
+  decide +kernel
+
 end Example
 
 end M2N17
