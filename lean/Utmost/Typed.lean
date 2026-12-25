@@ -1843,6 +1843,115 @@ theorem decided_of_sides {M : TM m n} (SL : Side M.reflect) (SR : Side M) :
       obtain ⟨j', hj', hno, _⟩ := hsemT
       exact hno T (by omega) hT
 
+/-! ## A typing as a side -/
+
+/-- The types a margin has between visits: the type of the empty word, and
+    with a type those its answers give to the states that enter the side.
+    Each of those states may enter each of those types. -/
+structure Reach (M : TM m n) (tb : Table m n) (top : List Bool) : Prop where
+  zero : top.getD 0 false = true
+  ent : ∀ (t : Nat) (q : Fin m), top.getD t false = true → entryB M q = true →
+    tb.entAt t q = true
+  next : ∀ (t : Nat) (q r : Fin m) (t' : Nat), top.getD t false = true → entryB M q = true →
+    tb.ansAt t q = .returns r t' → top.getD t' false = true
+
+theorem lt_of_getD_true : ∀ (l : List Bool) (i : Nat), l.getD i false = true → i < l.length
+  | [], i, h => by
+    rw [List.getD_nil] at h
+    exact Bool.noConfusion h
+  | _ :: _, 0, _ => Nat.succ_pos _
+  | _ :: l, i + 1, h => by
+    rw [List.getD_cons_succ] at h
+    exact Nat.succ_lt_succ (lt_of_getD_true l i h)
+
+theorem rep_start (c : PConf m n) (w : List (Fin n))
+    (hf : ∀ i : Nat, c.f (c.p + i) = w.getD i (blank n)) : Rep c.p c c.q (start w) := by
+  refine ⟨rfl, ?_, ?_, ?_, ?_⟩
+  · show c.p = c.p + ((0 : Nat) : Int)
+    omega
+  · show c.f c.p = w.headD (blank n)
+    have h0 := hf 0
+    have e : c.p + ((0 : Nat) : Int) = c.p := by omega
+    rw [e] at h0
+    rw [h0, headD_eq_getD]
+  · intro i hi
+    exact absurd hi (Nat.not_lt_zero i)
+  · intro i
+    show c.f (c.p + 1 + i) = w.tail.getD i (blank n)
+    have h1 := hf (i + 1)
+    have e : c.p + ((i + 1 : Nat) : Int) = c.p + 1 + (i : Int) := by omega
+    rw [e] at h1
+    rw [h1, getD_tail]
+
+/-- A typing that passes both checks is a side: the states of the margin are
+    its types. -/
+def typedSide {M : TM m n} {tb : Table m n} {F K : Nat} {top : List Bool}
+    (hC : Consistent M tb F) (hG : Grounded M tb F K) (hR : Reach M tb top) : Side M where
+  size := top.length
+  ans := tb.ansAt
+  Holds a f P := top.getD a false = true ∧
+    ∃ w, typeOf tb w = some a ∧ ∀ i : Nat, f (P + i) = w.getD i (blank n)
+  lt a _ _ h := lt_of_getD_true top a h.1
+  blank f P h := ⟨hR.zero, [], rfl, fun i => by
+    rw [List.getD_nil]
+    exact h _ (by omega)⟩
+  ext a f g P h := fun ⟨h1, w, h2, h3⟩ => ⟨h1, w, h2, fun i => by
+    rw [← h _ (by omega)]
+    exact h3 i⟩
+  sound a c := by
+    rintro ⟨htop, w, hw, hf⟩ hq
+    have hent := hR.ent a c.q htop hq
+    have hrep := rep_start c w hf
+    have hL := lemma1 hC
+    cases ha : tb.ansAt a c.q with
+    | halts =>
+      show ∃ j, halting M (iter M j c)
+      obtain ⟨N, hN⟩ := lemma2 hC hG hw hent (by rw [ha]; exact fun h => nomatch h)
+      cases hN with
+      | inl hN =>
+        obtain ⟨j, _, hj⟩ := run_halt N c c.q _ hrep hN
+        exact ⟨j, hj⟩
+      | inr hN =>
+        obtain ⟨r, w', hN⟩ := hN
+        obtain ⟨t', _, h2⟩ := (hL N w a c.q hw hent).2 r w' hN
+        rw [ha] at h2
+        exact nomatch h2
+    | never =>
+      show ∀ j, ¬ halting M (iter M j c)
+      intro j hj
+      cases hv : vrun M (j + 1) c.q (start w) with
+      | halt =>
+        have h2 := (hL (j + 1) w a c.q hw hent).1 hv
+        rw [ha] at h2
+        exact nomatch h2
+      | back r w' =>
+        obtain ⟨t', _, h2⟩ := (hL (j + 1) w a c.q hw hent).2 r w' hv
+        rw [ha] at h2
+        exact nomatch h2
+      | more q' t' =>
+        exact (run_more (j + 1) c c.q _ hrep q' t' hv).1 j (Nat.lt_succ_self j) hj
+    | returns r a' =>
+      show ∃ j, (∀ i, i ≤ j → ¬ halting M (iter M i c)) ∧
+        (iter M (j + 1) c).q = r ∧ (iter M (j + 1) c).p = c.p - 1 ∧
+        (top.getD a' false = true ∧ ∃ w, typeOf tb w = some a' ∧
+          ∀ i : Nat, (iter M (j + 1) c).f (c.p + i) = w.getD i (blank n)) ∧
+        ∀ x, x < c.p → (iter M (j + 1) c).f x = c.f x
+      obtain ⟨N, hN⟩ := lemma2 hC hG hw hent (by rw [ha]; exact fun h => nomatch h)
+      cases hN with
+      | inl hN =>
+        have h2 := (hL N w a c.q hw hent).1 hN
+        rw [ha] at h2
+        exact nomatch h2
+      | inr hN =>
+        obtain ⟨r0, w', hN⟩ := hN
+        obtain ⟨t', h1, h2⟩ := (hL N w a c.q hw hent).2 r0 w' hN
+        rw [ha] at h2
+        injection h2 with e1 e2
+        subst e1
+        subst e2
+        obtain ⟨j, _, h3, h4, h5, h6, h7⟩ := run_back N c c.q _ hrep r w' hN
+        exact ⟨j, h3, h4, h5, ⟨hR.next a c.q r a' htop hq ha, w', h1, h6⟩, h7⟩
+
 end Typed
 
 end Utmost
