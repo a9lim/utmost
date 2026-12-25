@@ -397,13 +397,20 @@ def anyFamily {m n : Nat} [NeZero n] : List (Family m n) → Family m n
   | F :: rest => F.or (anyFamily rest)
 
 /-- The test of one machine apart from symmetry: it has no halting transition,
-    or the family `F` accepts it, or `cert` passes its checks on it, or it has
-    no certificate and `proof` says a decider is filed for it. -/
-def settledB {m n : Nat} [NeZero n] (F : Family m n) (cert : Option Cert) (proof : Bool)
-    (M : TM m n) : Bool :=
+    or the family `F` accepts it, or the certificate of `entry` passes its
+    checks, or there is no entry and `proof` says a decider is filed for the
+    machine.
+
+    The certificate is checked on the machine of the code it is filed under,
+    `TM.ofCode m n e.1`. When the entry is `M`'s that is `M` again, written
+    with a numeral from the table in place of whatever expression led to `M`,
+    and the checks ask for the machine's transitions thousands of times: the
+    kernel evaluates them more than twice as fast this way. -/
+def settledB {m n : Nat} [NeZero m] [NeZero n] (F : Family m n) (entry : Option (Nat × Cert))
+    (proof : Bool) (M : TM m n) : Bool :=
   !hasHaltTransB M || F.test M ||
-    match cert with
-    | some C => C.check M
+    match entry with
+    | some e => e.2.check (TM.ofCode m n e.1)
     | none => proof
 
 /-- What has to hold of one machine: a symmetry in `syms` takes it to a
@@ -773,6 +780,41 @@ def lookup : List (Nat × Cert) → Nat → Option Cert
   | [], _ => none
   | e :: rest, c => bif Nat.beq e.1 c then some e.2 else lookup rest c
 
+/-- The entry filed under code `c`, code and certificate. -/
+def lookupE : List (Nat × Cert) → Nat → Option (Nat × Cert)
+  | [], _ => none
+  | e :: rest, c => bif Nat.beq e.1 c then some e else lookupE rest c
+
+theorem lookupE_some : ∀ {l : List (Nat × Cert)} {c : Nat} {e : Nat × Cert},
+    lookupE l c = some e → e.1 = c ∧ lookup l c = some e.2
+  | [], _, _, h => nomatch h
+  | x :: rest, c, e, h => by
+    have h' : (bif Nat.beq x.1 c then some x else lookupE rest c) = some e := h
+    show e.1 = c ∧ (bif Nat.beq x.1 c then some x.2 else lookup rest c) = some e.2
+    cases hb : Nat.beq x.1 c with
+    | true =>
+      rw [hb] at h'
+      have hx : x = e := Option.some.inj h'
+      subst hx
+      exact ⟨Nat.eq_of_beq_eq_true hb, rfl⟩
+    | false =>
+      rw [hb] at h'
+      exact lookupE_some h'
+
+theorem lookupE_none : ∀ {l : List (Nat × Cert)} {c : Nat},
+    lookupE l c = none → lookup l c = none
+  | [], _, _ => rfl
+  | x :: rest, c, h => by
+    have h' : (bif Nat.beq x.1 c then some x else lookupE rest c) = none := h
+    show (bif Nat.beq x.1 c then some x.2 else lookup rest c) = none
+    cases hb : Nat.beq x.1 c with
+    | true =>
+      rw [hb] at h'
+      exact nomatch h'
+    | false =>
+      rw [hb] at h'
+      exact lookupE_none h'
+
 /-- One piece of a table: the codes below `hi` that earlier chunks do not
     cover, and the certificates of those among them that need one. -/
 structure Chunk where
@@ -786,7 +828,7 @@ structure Chunk where
 def Chunk.check {m n : Nat} [NeZero m] [NeZero n] (dsyms : List DSym) (F : Family m n)
     (proved : List (Nat × (Fin m → Tape n → Bool))) (lo : Nat) (ch : Chunk) : Bool :=
   sweep dsyms
-    (fun p c => settledB F (lookup ch.entries c) (lookupP proved c).isSome (ofRev m n p))
+    (fun p c => settledB F (lookupE ch.entries c) (lookupP proved c).isSome (ofRev m n p))
     (radix m n) (m * n) lo ch.hi (m * n) [] 0 0
 
 private theorem eq_false_of_not {b : Bool} (h : (!b) = true) : b = false := by
@@ -812,12 +854,17 @@ theorem Chunk.check_sound {m n : Nat} [NeZero m] [NeZero n] {syms : List (Symmet
     · exact Or.inr (Or.inl (eq_false_of_not h1))
     · exact Or.inr (Or.inr (Or.inl h2))
   · refine Or.inr (Or.inr (Or.inr ?_))
-    cases hc : lookup ch.entries M.code with
-    | some C =>
-      rw [hc] at h3
-      exact h3
+    cases he : lookupE ch.entries M.code with
+    | some e =>
+      rw [he] at h3
+      obtain ⟨hcode, hlook⟩ := lookupE_some he
+      have h4 : e.2.check (TM.ofCode m n e.1) = true := h3
+      rw [hcode, TM.ofCode_code] at h4
+      rw [hlook]
+      exact h4
     | none =>
-      rw [hc] at h3
+      rw [he] at h3
+      rw [lookupE_none he]
       cases hd : lookupP proved M.code with
       | none =>
         rw [hd] at h3
