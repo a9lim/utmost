@@ -123,4 +123,96 @@ theorem back_two {g G : List (Fin 3)} (h : Back g G) : Back (Z :: g) (G ++ [O]) 
   rw [List.append_assoc]
   exact s1.trans s2
 
+/-! ## The tail
+
+What the rounds have written right of the word they started from. -/
+
+/-- `c` copies of a block. -/
+def rep (b : List (Fin 3)) : Nat → List (Fin 3)
+  | 0 => []
+  | c + 1 => b ++ rep b c
+
+theorem rep_comm (b : List (Fin 3)) (c : Nat) : rep b c ++ b = b ++ rep b c := by
+  induction c with
+  | zero => simp [rep]
+  | succ c ih =>
+    show (b ++ rep b c) ++ b = b ++ (b ++ rep b c)
+    rw [List.append_assoc, ih]
+
+/-- `(0 1)(1 0 1)^c = (0 1 1)^c (0 1)`. -/
+theorem shift_blocks (c : Nat) : O :: I :: rep [I, O, I] c = rep [O, I, I] c ++ [O, I] := by
+  induction c with
+  | zero => rfl
+  | succ c ih =>
+    show O :: I :: I :: (O :: I :: rep [I, O, I] c) = O :: I :: I :: (rep [O, I, I] c ++ [O, I])
+    rw [ih]
+
+/-- The walk over `(0 1 1)^c` leaves `(1 2 1)^c`. -/
+theorem walk_blocks (c : Nat) (X R : List (Fin 3)) :
+    Reaches machine (.running A (Tape.atL (rep [O, I, I] c ++ X) R))
+      (.running A (Tape.atL X (rep [I, Z, I] c ++ R))) := by
+  induction c generalizing R with
+  | zero => exact Reaches.refl _ _
+  | succ c ih =>
+    have s1 := Reaches.atL_left machine tA0 (I :: I :: (rep [O, I, I] c ++ X)) R
+    have s2 := Reaches.atL_left machine tA1 (I :: (rep [O, I, I] c ++ X)) (I :: R)
+    have s3 := Reaches.atL_left machine tB1 (rep [O, I, I] c ++ X) (Z :: I :: R)
+    have s4 := ih (I :: Z :: I :: R)
+    have e : rep [I, Z, I] c ++ I :: Z :: I :: R = rep [I, Z, I] (c + 1) ++ R := by
+      show rep [I, Z, I] c ++ ([I, Z, I] ++ R) = ([I, Z, I] ++ rep [I, Z, I] c) ++ R
+      rw [← List.append_assoc, rep_comm]
+    rw [e] at s4
+    exact s1.trans (s2.trans (s3.trans s4))
+
+/-- The run back over `(1 2 1)^c` leaves `(1 0 1)^c`. -/
+theorem back_marks {g G : List (Fin 3)} (h : Back g G) (c : Nat) :
+    Back (rep [I, Z, I] c ++ g) (G ++ rep [I, O, I] c) := by
+  induction c with
+  | zero => simpa [rep] using h
+  | succ c ih =>
+    have h3 := back_one (back_two (back_one ih))
+    have e : (((G ++ rep [I, O, I] c) ++ [I]) ++ [O]) ++ [I] = G ++ rep [I, O, I] (c + 1) := by
+      show _ = G ++ ([I, O, I] ++ rep [I, O, I] c)
+      rw [← rep_comm]
+      simp [List.append_assoc]
+    rw [e] at h3
+    exact h3
+
+/-- The forms of the tail at a round start, nearest cell first. In tape order
+    they are `(0 1 1)^c 1 1`, `1 0 (0 1 1)^c 1 1` and `0 (0 1 1)^c 1 1`, and
+    nothing before the first round. -/
+inductive Tail : List (Fin 3) → Prop
+  | nil : Tail []
+  | even (c : Nat) : Tail (I :: I :: rep [O, I, I] c)
+  | odd (c : Nat) : Tail (I :: I :: (rep [O, I, I] c ++ [O, I]))
+  | zero (c : Nat) : Tail (I :: I :: (rep [O, I, I] c ++ [O]))
+
+/-- From a round start the walk passes the frontier and `c` blocks. -/
+theorem walk_tail (c : Nat) (Y : List (Fin 3)) :
+    Reaches machine (RS (I :: I :: (rep [O, I, I] c ++ Y)))
+      (.running A (Tape.atL Y ((rep [I, Z, I] c ++ [I, Z, I]) ++ [I]))) := by
+  have s1 := Reaches.atR_left machine tA0 (I :: I :: (rep [O, I, I] c ++ Y)) [I]
+  have s2 := Reaches.atL_left machine tA1 (I :: (rep [O, I, I] c ++ Y)) [I, I]
+  have s3 := Reaches.atL_left machine tB1 (rep [O, I, I] c ++ Y) [Z, I, I]
+  have s4 := walk_blocks c Y [I, Z, I, I]
+  rw [List.append_assoc]
+  exact s1.trans (s2.trans (s3.trans s4))
+
+/-- The run back over what `walk_tail` leaves. -/
+theorem back_tail (c : Nat) :
+    Back (rep [I, Z, I] c ++ [I, Z, I]) (I :: I :: (rep [O, I, I] c ++ [O, I])) := by
+  have h := back_marks (back_one (back_two (back_one back_nil))) c
+  have e : ((([I] ++ [I]) ++ [O]) ++ [I]) ++ rep [I, O, I] c =
+      I :: I :: (rep [O, I, I] c ++ [O, I]) := by
+    show I :: I :: (O :: I :: rep [I, O, I] c) = _
+    rw [shift_blocks]
+  rw [e] at h
+  exact h
+
+theorem tail_next (c : Nat) :
+    (I :: I :: (rep [O, I, I] c ++ [O, I])) ++ [I] = I :: I :: rep [O, I, I] (c + 1) := by
+  show I :: I :: ((rep [O, I, I] c ++ [O, I]) ++ [I]) = I :: I :: ([O, I, I] ++ rep [O, I, I] c)
+  rw [List.append_assoc, ← rep_comm]
+  rfl
+
 end Decidability.M2N3.Shift1
