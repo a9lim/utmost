@@ -3,7 +3,54 @@ import Utmost
 /-!
 # `1LA2LB0RA_1RA1LA---` is decided
 
-Work in progress: the header is written when the proof is complete.
+One of the machines of `decidability/targets/2x3-docket.md` for which the
+search finds a closed set and no rank. `A`: 0 → 1LA, 1 → 2LB, 2 → 0RA. `B`:
+0 → 1RA, 1 → 1LA, 2 halts.
+
+**Rounds.** A round starts with `A` on a 0, a 1 and blanks to its right
+(`RS`). `A` walks left: it turns a 0 into 1 and goes on; on a 1 it writes 2
+and `B` looks at the next cell, where a 1 is kept and the walk goes on in
+`A`, a 0 ends the walk and a 2 halts the machine; on a 2 it writes 0 and the
+walk ends. The walk ends with `A` on the cell to the right of a 0 and moving
+right. With a 0 behind it `A` moves a 1 one cell back and erases a 2 (`Back`),
+so the 0 travels to the frontier, where `A` writes a 1 beyond it and the next
+round starts.
+
+**The tail.** What the rounds add at the right has three forms
+(`Tail`), which follow each other in a cycle, and every walk passes a tail:
+in `A` from two of the forms and in `B` from the third (`passes_tail`). So
+every walk reaches the word the rounds started from.
+
+**The word.** A cell of the word that holds 0 or 1 lets a walk through unless
+it holds 0 and the walk comes in `B`. Then the walk ends there and the cell
+holds 1 at the next round, so the next walk to reach it goes through. By
+induction on the number of such cells between the tail and a cell further
+left, every stretch of them is passed after finitely many rounds (`passes`;
+the bound that comes out is exponential in the length, the true number of
+rounds is linear by experiment). The walk that passes all of them up to the
+nearest 2 halts, in `B`, or erases the 2, in `A`. With no 2 left of the head
+the configuration is in the closed set (`settles_frame`).
+
+The machine is decided by the three-part certificate of `Utmost/Exempt.lean`:
+
+- `machineClosed`, a closed set of configurations that never halt; it holds
+  every configuration of `A` with no 2 left of the head;
+- `machineExempt`, the round starts with any left half-tape, with the proof
+  above that each of them halts or enters `machineClosed`
+  (`exempt_settles`);
+- `machineRank`, a rank that falls at every step between configurations
+  outside both, which takes a configuration in mid-round, or one that is in
+  no round, to a round start, a halt or the closed set.
+
+`decided` is the result. The definitions from `machine` to
+`machine_decided_of_exempt` are the output of
+
+```bash
+cargo run --release -- rank '1LA2LB0RA_1RA1LA---' --exempt 'A:.*[0]1' --splits 1 --lean machine
+```
+
+unchanged. `Decidability/M2N3/Shift2.lean` is the same proof for
+`1LA2LB0RA_1RA2LA---`.
 -/
 
 namespace Decidability.M2N3.Shift1
@@ -147,7 +194,7 @@ theorem shift_blocks (c : Nat) : O :: I :: rep [I, O, I] c = rep [O, I, I] c ++ 
     show O :: I :: I :: (O :: I :: rep [I, O, I] c) = O :: I :: I :: (rep [O, I, I] c ++ [O, I])
     rw [ih]
 
-/-- The walk over `(0 1 1)^c` leaves `(1 2 1)^c`. -/
+/-- The walk over `c` blocks, `1 1 0` in tape order, leaves `1 2 1` for each. -/
 theorem walk_blocks (c : Nat) (X R : List (Fin 3)) :
     Reaches machine (.running A (Tape.atL (rep [O, I, I] c ++ X) R))
       (.running A (Tape.atL X (rep [I, Z, I] c ++ R))) := by
@@ -164,7 +211,7 @@ theorem walk_blocks (c : Nat) (X R : List (Fin 3)) :
     rw [e] at s4
     exact s1.trans (s2.trans (s3.trans s4))
 
-/-- The run back over `(1 2 1)^c` leaves `(1 0 1)^c`. -/
+/-- The run back over `(1 2 1)^c` leaves `(1 0 1)^c`, in tape order. -/
 theorem back_marks {g G : List (Fin 3)} (h : Back g G) (c : Nat) :
     Back (rep [I, Z, I] c ++ g) (G ++ rep [I, O, I] c) := by
   induction c with
@@ -179,8 +226,9 @@ theorem back_marks {g G : List (Fin 3)} (h : Back g G) (c : Nat) :
     exact h3
 
 /-- The forms of the tail at a round start, nearest cell first. In tape order
-    they are `(0 1 1)^c 1 1`, `1 0 (0 1 1)^c 1 1` and `0 (0 1 1)^c 1 1`, and
-    nothing before the first round. -/
+    they are `(1 1 0)^c 1 1`, `1 0 (1 1 0)^c 1 1` and `0 (1 1 0)^c 1 1`, and
+    nothing before the first round. A walk passes the first and the third in
+    `A` and the second in `B`. -/
 inductive Tail : List (Fin 3) → Prop
   | nil : Tail []
   | even (c : Nat) : Tail (I :: I :: rep [O, I, I] c)
