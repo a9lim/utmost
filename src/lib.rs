@@ -14,9 +14,12 @@
 pub mod emit;
 pub mod enumerate;
 pub mod machine;
+pub mod rank;
+pub mod rank_cmd;
 pub mod reference;
 pub mod decide;
 pub mod regular;
+pub mod sat;
 pub mod search;
 pub mod survey;
 pub mod tm;

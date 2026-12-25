@@ -27,6 +27,7 @@ fn main() {
         "survey" => cmd_survey(&args[1..]),
         "closed" => cmd_closed(&args[1..]),
         "decide" => cmd_decide(&args[1..]),
+        "rank" => utmost::rank_cmd::run(&args[1..]),
         "table" => {
             print_table();
             Ok(())
@@ -57,6 +58,7 @@ USAGE:
                         [--threads <T>] [--top <N>] [--out <FILE>]
   utmost decide <SPEC> | <M> <N> [--max-span <L>] [--max-steps <S>] [--experiments <E>]
                         [--from <FILE>] [--threads <T>] [--out <FILE>]
+  utmost rank   <SPEC> | <M> <N> [--lean <IDENT>] [--sample <K>] [--threads <T>] [--out <FILE>]
   utmost closed <SPEC> [--start <CONFIG>] [--windows <W>] [--side left|right]
                        [--experiments <E> | --depth <D> | --search <K>]
                        [--minimize] [--lean <IDENT>]
