@@ -109,8 +109,19 @@ Lean, one machine at a time (`decidability/certificates.md`):
    it is what is left after the structural arguments.
 2. **Close the asterisk, `(2, 3)`:** a case split by machine structure with
    one general argument per family, and per-machine certificates only for
-   what is left; about 230,000 separate certificates would be the wrong scale
-   — see `decidability/targets/2x3.md`.
+   what is left (`decidability/targets/2x3-structure.md`, 2026-12-25). Of the
+   230,599 orbits with a halting instruction, two families are theorems in
+   Lean and cover 139,471: never two left moves in a row, or never two right
+   (`Frontier.machineDecidedBy_either`, any `m` and `n`), and one state that
+   cannot reach the other (`NeverLeft.machineDecidedBy`, two states). Five
+   more arguments, by hand, cover 76,385. The residue is 14,743 orbits with
+   no general argument (`decidability/structure/residue.txt`); the counts are
+   a script's, not the kernel's. `Utmost.Family` is the form in which a
+   family enters a class table. Open before the cell can be assembled:
+   `NeverLeft.decide` mentions `Classical.choice` (it recurses on a halting
+   proof that cites the one-state theorem), which a cell decider may not;
+   `Cell.rowOK` does not yet take a family; the hand arguments are not in
+   Lean; and it is not known how many residue machines get a certificate.
 3. **First new decidable cell, `(4, 2)`:** the lone open cell in the gap with
    no known Collatz-like machine. The 49 machines unexplained at span 10 are
    analysed by hand (`decidability/targets/4x2-open.md`): none is a
