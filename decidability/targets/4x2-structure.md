@@ -1533,3 +1533,118 @@ a visit, tests its length modulo a small number, and adds or removes a few
 cells. A true multiplier is about one machine in a hundred of the core by
 this sample, of the order of a thousand machines and not twenty thousand.
 The two regimes need different arguments, and the first is easy (19.3).
+
+### 19.3 `Sweep`: a margin that is a counter with bounded steps **[H]**
+
+The sweepers of 19.2 are a family, by a table the tool builds and an
+argument that a machine with such a table is decided. Setting and words as
+in section 10: a *visit* to a margin runs from the head's step onto its
+first cell to its step back onto the input; it is a function of the
+entering state and the margin word.
+
+**Cuts.** A *cut* is the boundary between two neighbouring cells of the
+margin, not the one next to the input. The *crossing sequence* of a visit at
+a cut is the list of its moves across the cut, each with its direction and
+the state after it.
+
+*Lemma P (repeating a stretch).* Let a visit from state `q` to the word
+`a s b` have the same crossing sequence at the cut before `s` and at the cut
+after `s`, with `a` not empty. If the visit comes back in state `q'` leaving
+`a' s' b'` (`a'`, `s'` what the cells of `a`, `s` hold at the end), then for
+every `j ≥ 1` the visit from `q` to `a s^j b` comes back in `q'` leaving
+`a' s'^j b'`. If it halts, so does the visit to `a s^j b`. If it never comes
+back, and from some moment on the head stays on cells that are all beyond
+`s` or all before `s`, the visit to `a s^j b` never comes back.
+
+*Proof.* This is the cut-and-paste lemma for crossing sequences of a
+one-tape machine **[Lit: Hennie 1965; Hopcroft and Ullman 1979, section
+12.2; recalled, not looked up]**. In outline: what the head does inside a
+stretch of cells between entering it and leaving it depends on what the
+stretch holds and on the side and state of entry. Number the crossings of a
+cut in time. By induction on time, in the run on `a s^j b` the `i`-th
+crossing of every one of the `j + 1` cuts around the copies of `s` is the
+`i`-th entry of the common sequence, each copy of `s` is entered and left
+exactly as `s` was, and so ends holding `s'`; `a` and `b` see what they saw.
+A run that never comes back is cut at the moment named: up to it the lemma
+for finite runs applies, and after it the head stays in a part of the tape
+that is as it was. ∎
+
+**The table.** Fix `MC = 12` cells. A *block* is the set of words `x u^n y`
+with `x`, `y` of at most four cells, `u` one of ten units of at most three
+cells, `n·|u| ≥ 36` and `n·|u| ≡ r (mod MC)`. The table of a side is a
+finite set `K` of words and blocks with:
+
+1. the empty word is in `K`;
+2. for every word of `K` and every state that can enter the margin, the
+   visit halts, never comes back (the criterion of section 10, or a
+   configuration that repeats), or comes back leaving a word that is in `K`
+   or in a block of `K`;
+3. for every block of `K` and every such state, one run: the visit to the
+   shortest word of the block's class with at least 24 cells of `u`, with
+   two cuts inside the `u`-part, `MC` cells apart, that satisfy Lemma P;
+   if it comes back, the word it leaves is `x' u'^n' y'` with both cuts
+   inside the `u'`-part;
+4. the block that 3 leads to, for words of at least 36 cells, is in `K`,
+   and where the answer to a word of the block is shorter than 36 cells it
+   is in `K` as a word.
+
+*Lemma S1.* With such a table, whenever the head is not in the margin the
+margin holds a word of `K` or of a block of `K`; and a visit to a word
+`x u^n y` of a block ends as the block's run does, in the same state, with
+`n'·|u'| − n·|u|` the same number `Δ` of cells for the whole block.
+
+*Proof.* The stretch between the two cuts is `MC` cells of a `|u|`-periodic
+word and `|u|` divides `MC`, so repeating it `j` times gives the word of the
+same block with `(j − 1)·MC` more cells; the same for the answer. Lemma P.
+The first claim is the induction of section 10. ∎
+
+*Lemma S2 (decision).* A machine with a finite set of margin words on one
+side (section 10) and a table as above on the other is decided.
+
+*Proof.* Fix an input. Let `F` be everything but the open margin: state,
+head, input cells, the word on the finite side. `F` has finitely many
+configurations. The run is a sequence of *moments* at which the head enters
+the open margin, each given by a configuration `f` of `F` and the margin
+word, which is a word of `K` or a block with a length `L`. From one moment
+the next is computed by the table and a bounded simulation, unless the run
+halts or a visit never comes back. Simulate, and stop when
+
+- (a) the run halts;
+- (b) a visit never comes back, or a moment repeats: no halt;
+- (c) two moments `t₁ < t₂` have the same `f`, the same block and lengths
+  `L₁ ≤ L₂`, and every moment between them has a block of at least
+  `36 + D` cells, `D` the largest `−Δ` of the table: no halt, because the
+  stretch from `t₁` to `t₂` used only the block rules, which do not look
+  at the length, so it repeats from `t₂` with lengths at least as large.
+
+One of these happens. If not, the run is infinite and no moment repeats.
+There are finitely many moments with a word of `K` or a length below any
+given bound, so the lengths tend to infinity. From some moment on all are
+at least `36 + D`, and then `(f, block)` at one moment fixes it at the next,
+so it comes round with a period; over a period the length changes by a
+fixed `δ`, and `δ ≤ 0` contradicts either "no moment repeats" or "tends to
+infinity". So (c) happens. ∎
+
+**Counts** (`cargo run --release --example multipliers -- CORE`, 8 s for the
+114,161): each side of each machine is `Blank` or `Fin` (finitely many
+words, at bounds of 400 words and 72 cells), `Sweep` (a table), or the
+reason no table was built.
+
+| Sides | Machines | |
+|---|---:|---|
+| `Blank` or `Fin`, and `Sweep` | **12,670** | decided by Lemma S2 |
+| `Blank` or `Fin` on both | 1,120 | `Margin` at larger bounds: `structure --list` with `MARGIN_WORDS=400 MARGIN_CELLS=72 MARGIN_STEPS=60000` says `Margin` for all 1,120 |
+| `Sweep` on both | 1,077 | two counters; not argued |
+| a side with no pair of cuts (`NoCut`) | 3,149 | the multipliers, 19.4 |
+| a side of another shape (`BadShape`), none `NoCut` | 4,982 | two blocks, longer affixes or units; not looked at |
+| a visit not resolved in 60,000 steps (`Unknown`), neither of the above | 6,154 | mostly a visit that never comes back and is not a plain runaway |
+| too many words on a side, the other `Blank`, `Fin`, `Sweep` or the same | 85,009 | the counters |
+
+So **the core falls to 100,371** if `Sweep` and the wider `Margin` are
+taken (114,161 − 12,670 − 1,120). The counts are the tool's. As a test of
+the tool and of Lemma P together, with `CHECK=1` every block rule of every
+accepted table is replayed on the words 12, 24 and 60 cells longer: no
+mismatch in any of them **[N]**. Lemma S2's procedure is not implemented.
+
+What `Sweep` is not: `Typed` (section 11) does not take these machines even
+at the larger bounds, although a residue is a type; I did not find out why.
