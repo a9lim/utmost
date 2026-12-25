@@ -52,6 +52,22 @@ Last updated: 2026-12-24.
   simulation. It needs the normal form: the machine does not finish when the
   word shrinks to the halting symbol alone.
 
+  `(5, 5)` (2026-12-25). Neary and Woods's machine
+  `2LA3LA0RB1LA1LA_1LC3RB0RB3RA3RB_2LC4RE2RC1LC1LE_2LC3RD0RD---1LB_---4RC4RA---1LD`
+  is a standard universal machine: `Utmost.M5N5.uniformWitness :
+  UniformUTMWitness M5N5.machine` and `M5N5.witness`
+  (`lean/Universality/M5N5.lean`; axioms `propext`, `Quot.sound`; the encoder
+  is computable). The proof goes through bi-tag systems
+  (`lean/Utmost/TagToBiTag.lean`, `BiTagUniversality.lean`), and
+  `M5N5.halts_iff` is the simulation of a system in `BiTag.Normal`.
+  `lean/Utmost/NearyWoods.lean` holds what the four Neary–Woods machines
+  share (the layout of the encoded system, runs closed by a marker,
+  `halts_iff_of_cycles`). The Lean encoder gives every entry four `δ`; the
+  Rust encoder writes the paper's halting entry whole, one `δ` more, when the
+  halting symbol is the only control symbol, and that is why the bench saw
+  the machine miss the halt there. For two or more control symbols the two
+  encoders agree with the paper.
+
 ### Known Collatz-hard strata inside the gap
 
 - **Collatz-like (general inputs):** minimal antichain `(5, 2)`, `(3, 3)`,
