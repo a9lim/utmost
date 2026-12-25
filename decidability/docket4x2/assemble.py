@@ -62,9 +62,8 @@ def main():
                 continue
             spec = line.split("\t")[0]
             if spec and spec not in found:
-                if route != "built" and "--regrow" in how:
-                    route = "cyclers"
-                found[spec] = (route, how, line)
+                by = "cyclers" if route != "built" and "--regrow" in how else route
+                found[spec] = (by, how, line)
             how = ""
     with open(os.path.join(DATA, "4x2-certs-docket.txt"), "w") as out:
         out.write(

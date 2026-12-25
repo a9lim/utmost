@@ -199,3 +199,33 @@ end of the file is rewritten from them.
   the lengths past the cap. So nothing here looks like a free loop on a
   single block; a loop that needs a more particular tape is not excluded.
 - **Rust check**: 122 certificates, all accepted.
+- **Rungs over the cycler-built sets.** The run-length and window rungs
+  over the 19 cycler-built closed sets give 5 more ranks, and the four
+  incomplete sets left over, rebuilt from scratch by `autoset.sh`, none:
+  127 certified. A last pass of parity and mixed rungs on the seven small
+  open machines, and a search of 2,000,000 conflicts on each over three
+  labellings, find nothing: the solver gives up in 10 to 15 s, so these
+  are not short of search time.
+- **Kernel**: three certificates over cycler-built closed sets
+  (`---0LB_1RC0LA_1RD1LC_1RB0LD`, `---0LB_1RC1LD_1RB0LC_1LB0LA`,
+  `0LB---_1LB1RC_1LD1RD_1LA0RD`) emitted and checked with `lean`: 2 s,
+  1 s and 9 s, 0.9, 0.7 and 2.1 GB, axioms `[propext, Quot.sound]`.
+- **A long glider.** `0LB---_0LC0RC_0RD1LA_1RB0RB` from `C:111001111[0]`
+  is a cycler of period 429 and shift 11 (trail `10001000000` repeated);
+  `cycler.py` looked for periods up to 400 only and now takes
+  `CYCLER_PMAX`. With it the closed set is complete to span 14 (run) at
+  159 by 91 states, too large for the rank search.
+- **A carrier of blocks of every length: a new kind, certified.**
+  `---1LB_0LC0RB_1RC1RD_0LA1LD` has, for every `k ≥ 1`, a glider from
+  `B:101[0](10)^k 11` of period `30 + 12k` and shift −2 (run, `k` up to
+  12): the head shuttles across a block `(10)^k`, moving it two cells left
+  a round and leaving ones behind. A closed set built from cyclers holds
+  the block lengths met so far and is incomplete at the next span (span
+  9, then 10 to 13, then 14). `../docket4x2/block.py 10 2` writes the left
+  automaton for `0* (10)^a` followed by at most two more cells; on the
+  right a seven-state automaton remembers whether the alternating stretch
+  next to the head began at the blank end, after `11` or after `00`.
+  Their product with the cycler sides, regrown, leaves no start up to
+  span 16 unresolved (run), and with one cell on each side has a rank
+  (rust; kernel: 26 s, 5.3 GB, axioms `[propext, Quot.sound]`). 128
+  certified.

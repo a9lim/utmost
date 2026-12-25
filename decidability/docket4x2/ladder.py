@@ -22,6 +22,8 @@ Rungs:
   quick    the labellings that settled most machines of the sample: one or
            two cells on one side, one on both, q3 and q2 on both, two on both
   minquick the quick rungs over the minimized closed set (--minimize)
+  deep     three labellings (one cell both sides, two cells both sides, q3
+           both sides) meant for a long search: use with --conflicts 2000000
   runs     qK and zK for K = 2, 3, 4 on both sides, on one, and one of each:
            qK is the length modulo K of the run of ones next to the head,
            with whether the half-tape is that run alone; zK the length
@@ -98,6 +100,8 @@ def rungs(names):
                 out.append(["--rprod", z(k)])
                 out.append(["--lprod", q(k), "--rprod", z(k)])
                 out.append(["--lprod", z(k), "--rprod", q(k)])
+        elif name == "deep":
+            out += [win(1, 1), win(2, 2), ["--lprod", q(3), "--rprod", q(3)]]
         elif name == "min":
             out += [["--minimize"]] + [["--minimize"] + win(a, b) for a, b in [(1, 0), (0, 1)] + wins]
     return out

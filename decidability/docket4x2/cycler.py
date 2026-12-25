@@ -2,6 +2,7 @@
 """Side automata for a closed set that holds given cyclers.
 
     cycler.py SPEC CONFIG [CONFIG ...] [--warm N] [--show]
+    (periods up to 400 are tried; the environment variable CYCLER_PMAX raises it)
 
 Each CONFIG is a start whose run ends in a cycle up to translation: after
 some steps the machine repeats with period P, the head displaced by s cells.
@@ -24,13 +25,15 @@ probe finds by itself instead of replacing it.
 
 This is `docket2x3/noset/m2_sides.py` for any machine and several cyclers.
 """
+import os
 import sys
 
 sys.path.insert(0, __file__.rsplit('/', 1)[0])
 import tm
 
 
-def find_cycle(T, cfg, warm, pmax=400):
+def find_cycle(T, cfg, warm, pmax=None):
+    pmax = pmax or int(os.environ.get('CYCLER_PMAX', '400'))
     """(steps of two periods as (pos, q, tape), P, s) once the run repeats."""
     q, tape, pos = cfg
     tape = dict(tape)
