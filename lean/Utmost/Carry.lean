@@ -49,8 +49,9 @@ The proof, in the order of the file:
 and `Quot.sound` only. The theorems use `Classical.choice`: `Out` is not
 decidable as stated, and the table of a level in `deep_halt` is chosen.
 
-The fuel of `dec` is a tower in the number of cells given, so the decider is
-of use on short tapes only; it stops long before the fuel wherever it was
+The fuel of `dec` is a tower in the number of cells given and is computed
+before the first level, so the decider is of use on short tapes only (about
+18 cells with two symbols). It stopped long before the fuel wherever it was
 tried.
 -/
 

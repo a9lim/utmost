@@ -1504,7 +1504,10 @@ well.
   procedure would, while the list fits the fuel of the search (4,096 pairs
   in `Carry.decide`); the bound is only what makes it total.
 - **Not done: blocks.** With single cells the family takes 114,454 of the
-  121,885; the 7,431 that keep a digit on two or three cells are left.
+  121,885; the 7,431 that keep a digit on two or three cells are left. Of
+  the 104,734 that the first eleven routes of section 22 leave
+  (`lake exe cores 4 2 11` on the 121,885), it takes 98,416 and leaves
+  6,318: as a route it would bring the 207,620 to 109,204 (a count).
 
 Compared with the tool, side by side (`examples/carry_flags.rs` against
 `decidability/open4x2/CarryFlags.lean`): the two letters of section 11, a
@@ -1525,7 +1528,9 @@ model, 0.4 s for `Carry.test` and 70 ms for
 `testC` on tables written out (`lean/Decidability/CarrySamples.lean` has
 both forms, and three more machines). A class proof would want the second.
 The decider is not for long tapes: its fuel is a tower in the number of
-cells given, and the number is computed before the first level.
+cells given, and the number is computed before the first level. Four
+decisions for `---0LB_1RB0RC_1LD0RB_1LA1LA` take 0.2 s on 14 cells, 0.7 s on
+16 and 5 s on 18.
 
 ## 17. What is left after `Carry`
 
