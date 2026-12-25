@@ -118,9 +118,9 @@ if __name__ == "__main__":
         good[code(s)] = 1
     # Indices: a state is its phases as base-3 digits (A, B, D = 0, 1, 2),
     # walk 1 first; a weight is at 3 * (the three phases) + the value.
-    print("def wtT : List Nat :=", wt)
-    print("def hhT : List Nat :=", hh)
-    print("def goodT : List Nat :=", good)
+    for name, table in (("wtT", wt), ("hhT", hh), ("goodT", good)):
+        rows = [", ".join(map(str, table[i:i + 27])) for i in range(0, 81, 27)]
+        print(f"def {name} : List Nat := [\n  " + ",\n  ".join(rows) + "]")
     rounds, least = 0, None
     for n in range(1, top + 1):
         for w in itertools.product(range(3), repeat=n):

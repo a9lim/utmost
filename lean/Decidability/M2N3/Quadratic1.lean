@@ -159,7 +159,8 @@ theorem classL_lt (l : List (Fin 3)) : machineClosed.classL l < 4 := by
 
 /-- The closed set holds every configuration on a blank with nothing but
     blanks to its left: there the walk goes on for ever. -/
-theorem closed_blank : ∀ (q : Fin 2) (b : Fin 2), machineClosed.nonhalt 0 q.val 0 b.val = true := by
+theorem closed_blank :
+    ∀ (q : Fin 2) (b : Fin 2), machineClosed.nonhalt 0 q.val 0 b.val = true := by
   decide
 
 /-- A walk that has reached the end of the left half-tape is in the closed
@@ -317,9 +318,18 @@ def Ph.code : Ph → Nat
   | .B => 1
   | .D => 2
 
-def wtT : List Nat := [0, 2, 2, 0, 0, 3, 1, 3, 0, 0, 2, 2, 0, 1, 0, 0, 1, 0, 2, 2, 3, 2, 2, 3, 3, 2, 4, 0, 1, 1, 0, 0, 0, 3, 0, 0, 1, 1, 2, 0, 0, 0, 0, 0, 0, 2, 2, 2, 1, 2, 2, 1, 2, 2, 0, 2, 3, 2, 2, 2, 2, 2, 3, 2, 0, 0, 1, 1, 2, 2, 2, 2, 2, 2, 3, 2, 2, 2, 2, 2, 3]
-def hhT : List Nat := [0, 3, 0, 5, 0, 0, 1, 1, 0, 5, 0, 0, 1, 0, 0, 0, 0, 0, 4, 0, 4, 0, 5, 4, 4, 4, 5, 0, 5, 0, 0, 0, 0, 2, 2, 1, 5, 0, 0, 3, 0, 0, 2, 2, 2, 0, 0, 4, 0, 2, 4, 3, 3, 4, 4, 4, 3, 4, 4, 4, 4, 4, 3, 2, 0, 2, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4]
-def goodT : List Nat := [0, 1, 0, 1, 0, 0, 1, 1, 1, 1, 0, 0, 1, 0, 0, 1, 1, 1, 1, 0, 1, 0, 1, 1, 1, 1, 1, 0, 1, 0, 0, 0, 0, 1, 1, 1, 1, 0, 0, 1, 0, 0, 1, 1, 1, 0, 0, 1, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1]
+def wtT : List Nat := [
+  0, 2, 2, 0, 0, 3, 1, 3, 0, 0, 2, 2, 0, 1, 0, 0, 1, 0, 2, 2, 3, 2, 2, 3, 3, 2, 4,
+  0, 1, 1, 0, 0, 0, 3, 0, 0, 1, 1, 2, 0, 0, 0, 0, 0, 0, 2, 2, 2, 1, 2, 2, 1, 2, 2,
+  0, 2, 3, 2, 2, 2, 2, 2, 3, 2, 0, 0, 1, 1, 2, 2, 2, 2, 2, 2, 3, 2, 2, 2, 2, 2, 3]
+def hhT : List Nat := [
+  0, 3, 0, 5, 0, 0, 1, 1, 0, 5, 0, 0, 1, 0, 0, 0, 0, 0, 4, 0, 4, 0, 5, 4, 4, 4, 5,
+  0, 5, 0, 0, 0, 0, 2, 2, 1, 5, 0, 0, 3, 0, 0, 2, 2, 2, 0, 0, 4, 0, 2, 4, 3, 3, 4,
+  4, 4, 3, 4, 4, 4, 4, 4, 3, 2, 0, 2, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4]
+def goodT : List Nat := [
+  0, 1, 0, 1, 0, 0, 1, 1, 1, 1, 0, 0, 1, 0, 0, 1, 1, 1, 1, 0, 1, 0, 1, 1, 1, 1, 1,
+  0, 1, 0, 0, 0, 0, 1, 1, 1, 1, 0, 0, 1, 0, 0, 1, 1, 1, 0, 0, 1, 0, 1, 1, 1, 1, 1,
+  1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1]
 
 /-- The weight of a cell of value `v` that the next three walks reach in
     phases `a`, `b`, `c`. -/
@@ -396,7 +406,8 @@ theorem drop : ∀ (l : List (Fin 3)) (a b c d : Ph), good a b c d = true →
     omega
 
 /-- A round whose walk turns lowers the potential. -/
-theorem pot_round (L : List (Fin 3)) (h : out .A L = .D) : pot (c1 :: walkL .A L) + 1 ≤ pot L := by
+theorem pot_round (L : List (Fin 3)) (h : out .A L = .D) :
+    pot (c1 :: walkL .A L) + 1 ≤ pot L := by
   obtain ⟨b', c', d', hg, hle⟩ := drop L .A .A .B .A good_start
   rw [h] at hg hle
   have ht := turn_ok b' c' d' hg
@@ -421,8 +432,8 @@ theorem exempt_settles (q : Fin 2) (t : Tape 3)
     (h : (machineClosed.mark machineExempt).inN q t = true) : Settles (.running q t) := by
   rw [Mitm.mark_inN] at h
   obtain ⟨hr0, hrlt⟩ := classR_spec t.right
-  obtain ⟨rfl, hs, hb⟩ := machineExempt_spec ⟨machineClosed.classL t.left, classL_lt t.left⟩ q
-    t.head ⟨machineClosed.classR t.right, hrlt⟩ h
+  obtain ⟨rfl, hs, hb⟩ := machineExempt_spec ⟨machineClosed.classL t.left, classL_lt t.left⟩
+    q t.head ⟨machineClosed.classR t.right, hrlt⟩ h
   have same : t.Same (Tape.atR t.left []) := ⟨hs, SameCells.refl _, hr0 hb⟩
   refine (Rank.reaches_settled_congr (Mitm.wellFormed_of_check machineClosed_check) machine
     (c := .running sB t) (c' := S t.left) ⟨rfl, same⟩).mpr ?_

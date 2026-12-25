@@ -501,9 +501,38 @@ simplicial cone, and use the coefficients as coordinates; (5) solve the
 class matrices by linear program. Steps 2 and 4 are searches of seconds to
 minutes; nothing else is searched.
 
-### `1LB1LA---_2LA0RB1RB` in detail (open)
+### `1LB1LA---_2LA0RB1RB` in detail (proved in Lean)
 
 A: 0 → 1LB, 1 → 1LA, 2 halts. B: 0 → 2LA, 1 → 0RB, 2 → 1RB.
+
+**Decided** (2026-12-25), by a three-part certificate
+(`../certificates.md`): `lean/Decidability/M2N3/Quadratic1.lean`, theorem
+`decided : MachineDecidedBy machine decider`, on `propext` and `Quot.sound`
+for the theorem and for the decider; the module builds in under two seconds.
+Its line for the table is in `../data/2x3-proved-quadratic.tsv`. The parts:
+
+- *The exempt set* is `B:.*[0]`: state B on a blank with blanks to its right
+  and any word to its left, which is the start of a round.
+- *The closed set and the rank* are what
+  `utmost rank 1LB1LA---_2LA0RB1RB --exempt 'B:.*[0]' --splits 1` finds at
+  once: sides `4x2`, 48 classes of which 16 are closed and 4 exempt, 68
+  transitions, four levels of dimension 1, 2, 1, 2. The closed set holds
+  every configuration with no 2 at or left of the head (a 2 is never written
+  left of the head, and A halts on nothing else), so a walk that reaches the
+  end of the left half-tape is in it. The rank only has to follow a run to
+  the next start of a round: the rest of a walk, the sweep back, and the
+  rounds that end on a 0 with unswept cells beyond it, each of which uses
+  that 0 up. Starts in mid-round are the rank's and need no round map.
+- *What is proved about the exempt set* (`exempt_settles`): from `B:L[0]` the
+  machine halts or enters the closed set, by induction on the potential of
+  `L` below. `walk_settles` follows one walk on the machine by induction on
+  the word, with the table of the round as a function `cell`; `edge_ok` and
+  `turn_ok` are the conditions of the programme on the 58 states, by
+  `decide`; `drop` sums them along the word and `pot_round` says that a round
+  whose walk turns lowers the potential by at least 1.
+
+The decider runs: on all 729 round starts with a left word of six cells it
+answers as the round map does (562 halt).
 
 **A round.** B sweeps right taking one from every cell until a 0, writes 2
 there and turns. The walk left starts in A: A on 1 goes on; A on 0 switches
@@ -534,8 +563,9 @@ after one period, and the settled tail of the tape is `(001)^m`. Per block
 `e_out = −2·e_in + 7·(1 if a B was swallowed)`. Turns are swallowed Bs, and
 those come from `BB`, which a cell makes out of `AA B`.
 
-**Rounds are linear** (run): at most `2(n − 3)` over words in `{0,1}^n`
-(`1^k 000`: two rounds a 1, one turn far and one near), `2(n − 1)` with 2s.
+**Rounds are linear** (run, to length 9): at most `2(n − 3)` over words in
+`{0,1}^n` from `n = 5` (`1^k 000`: two rounds a 1, one turn far and one
+near; 1, 1, 2 at `n` = 2, 3, 4), and exactly `2(n − 1)` with 2s.
 Turns near the frontier come in runs of no fixed length (5 at length 10, 7
 at 11).
 
@@ -550,6 +580,20 @@ sampling. `k = 2`: no solution. `k = 3`: weights 0 to 4 over 58 states,
 least drop 1 on all 35,222 rounds of words up to length 10 (run as a second
 check). So a word of `n` cells has at most `4n` rounds: the machine is
 decidable, by a proof on paper.
+
+*The form the Lean proof uses* (`../docket2x3/quadpot.py`) differs in three
+ways, each to keep the statement local. The sum runs over every cell of the
+left half-tape as written out, not from the leftmost nonzero one: the weights
+above give a cell of value 0 that no walk reaches the weight 2, so that sum
+changes with the blanks written out, which does no harm (a round changes no
+such cell) but the path of the automaton may now end at any state in which
+walk 1 has turned, and the programme has to be solved again for that. A walk
+that halts counts as one that turned and left the 2 alone, for walk 1 as
+well, so no hypothesis about halting is carried. And `h` is in the naturals.
+The integer programme has a solution over the same 58 states, weights 0 to 4
+and `h` 0 to 5, least drop 1 on all 11,682 rounds of words up to length 9
+(run). It has none over all 81 states of the automaton (run), so the Lean
+proof carries the set of 58 as an invariant.
 
 **Why that is not a level.** Take a stretch `u` of the left half-tape and a
 run during which the head stays right of it. A level's value is
@@ -589,13 +633,11 @@ lowers the sum by 1" is again an exact linear program
 (`../docket2x3/leftpot.py`). It has no solution for windows of 1 to 5
 cells. So a rank, if there is one, has a first level that is weak on some
 rounds and strict on others, over left labels that are not windows, or is
-not additive; none was found. Otherwise
-the machine needs a theorem of its own: the potential above, its 58-state
-check by `decide`, the round map for a start in mid-round (right of the head
-a cell holds one more than after the sweep, and a 0 there is where a later
-walk starts: the lookahead reads `1` as 0, `2` as 1, and at a `0` shifts in
-a new walk), and `Crossing.machineDecidedBy_on` with a bound linear in the
-span. That proof was not written.
+not additive; none was found. The theorem above takes the other way, and
+needs less than was expected here: with the round starts exempted, a start
+in mid-round is followed by the rank, so the proof by hand is about round
+starts only, and it needs no bound on the rounds, only that the potential
+falls.
 
 ### Two more of the same family (2, round map found, open)
 
