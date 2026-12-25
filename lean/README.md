@@ -43,6 +43,11 @@ UTM encoders (`StandardUTMWitness` / `UniformUTMWitness`) must be computable
   relation under which each source step is matched by at least one target
   step and halting is matched eventually. `run_eq_iter` and `halts_iff_iter`
   connect it to `run` and `Halts`.
+- `Utmost/Sweep.lean` — Following a machine across a stretch of tape: the two
+  views `Tape.atR` and `Tape.atL` of the zipper, one lemma per kind of step,
+  `run_sweepR` and `run_sweepL` for a run of steps in one state and direction
+  (`TM.loops`, `TM.write`), and `Reaches` for chaining them. Stated for any
+  `TM m n`.
 - `Utmost/TwoTag.lean` — The intermediate model for universality proofs:
   2-tag systems `TwoTag α` (`prod : α → Option (List α)`, `none` for a halting
   symbol) with `step`, `run`, `isHalted`, `Halts`. Also the pass lemmas
@@ -68,6 +73,13 @@ UTM encoders (`StandardUTMWitness` / `UniformUTMWitness`) must be computable
   is exponential in the input, each with `slowN_decided : MachineDecidedBy …`
   from a closed set and a rank. Not the cell: that needs every machine.
 - `Universality.lean` — Root import for proved standard UTM cells (`Universality/M2N17.lean`, `M14N2.lean`, …).
+- `Universality/M3N9.lean` — Kudlek and Rogozhin's machine with 3 states and
+  9 symbols is a standard universal Turing machine:
+  `M3N9.uniformWitness : UniformUTMWitness M3N9.machine` (and `M3N9.witness`,
+  the same as a `StandardUTMWitness`). The machine simulates 2-tag systems in
+  normal form (`M3N9.halts_iff`), one cycle of three stages per tag step
+  (`M3N9.cycleCore`); the module comment gives the code and the invariant of
+  each stage. Axioms: `propext`, `Quot.sound`.
 
 ## Building
 
