@@ -627,7 +627,9 @@ states and every head position; `turns.py` prints a run at its turns).
   right. On the left, a head on a blank with only blanks further left never
   comes back (A and B write `…2121` forever). On the right, a halting run
   takes at most 2 blanks, for both machines and every start up to span 11;
-  at the third the tape ends in a pattern that marches right forever.
+  every run that takes a third goes on taking one about every five steps
+  (at span 9, each of the 30,800 and 41,032 such runs has more than 780
+  within 4,000 steps): a march to the right, in a loop.
 - Within that window the number of turns grows with the span (12, 18, 27, 31
   at spans 7, 9, 11, 12 for the first machine, 10, 18, 24, 28 for the
   second), and so does every kind of turn sorted by the two cells next to
@@ -642,10 +644,10 @@ states and every head position; `turns.py` prints a run at its turns).
   (`utmost rank … --exempt 'B:.*[0].*'`), so all the difficulty is in a
   quantity that falls from one turn to the next under the rules above. With
   only the turns at the right end exempted, which is what settled
-  `---2LB1RB_1LB2RB0RA`, no rank is found: 144 and 251 class transitions are
-  left over the default closed sets, and windows of up to two cells on each
-  side or three and one leave more (`docket --exempt`, added for this, at
-  150,000 conflicts). The right end is visited at most twice, so exempting
+  `---2LB1RB_1LB2RB0RA`, no rank is found: 144 and 131 class transitions are
+  left over the default closed sets (`utmost rank --exempt 'B:.*[0]'`), and
+  windows of up to two cells on each side or three and one leave more
+  (`docket --exempt`, added for this, at 150,000 conflicts). The right end is visited at most twice, so exempting
   it removes almost nothing; the count of `Utmost/Descent.lean` needs events
   that recur a bounded number of times, and here no kind of turn other than
   those does.
