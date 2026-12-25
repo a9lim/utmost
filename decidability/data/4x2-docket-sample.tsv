@@ -1,11 +1,11 @@
 machine	at_30s	route	how
----0LB_0LA0LC_1RD1LA_1RC0LD	timeout	open	
+---0LB_0LA0LC_1RD1LA_1RC0LD	timeout	ladder	--lprod q4 --rprod z4
 ---0LB_0LA1LC_1RD1LB_0LC1RD	no-rank	menu	--lprod w1
 ---0LB_0LB1LC_1RD1LA_1RC0RD	timeout	search-120s	utmost rank --time-limit 120
 ---0LB_0LC1RC_1LA0RD_1RD1RC	timeout	open	
 ---0LB_0RC0LD_1RC0LA_1LC1RB	timeout	menu	--rprod w1
 ---0LB_0RC1LA_1RD0RD_1LB1RD	no-rank	menu	--rprod r1
----0LB_0RC1LD_1RC0LD_0LC0LA	timeout	built	--lprod q3 --rprod z3
+---0LB_0RC1LD_1RC0LD_0LC0LA	timeout	cyclers	--lprod q3 --rprod z3
 ---0LB_1LA0LC_1RD0RC_1RB0RB	timeout	menu	--lprod w1
 ---0LB_1LA0RC_1LD1RB_1RB0LB	timeout	menu	--rprod w1
 ---0LB_1LA0RC_1LD1RB_1RB0RC	timeout	menu	--rprod w1
@@ -20,7 +20,7 @@ machine	at_30s	route	how
 ---0LB_1LB1LC_1RD0LD_0LA0RB	no-rank	built	--lprod q3 --rprod q3
 ---0LB_1LB1LC_1RD1RA_1LA0RC	timeout	ladder	--lwin 1 --rwin 1
 ---0LB_1LC0LB_1LA0RD_1RC1RD	timeout	menu	--rprod w2
----0LB_1LC0LD_1RC0RB_1LA0LA	timeout	open	
+---0LB_1LC0LD_1RC0RB_1LA0LA	timeout	ladder	--lprod z3 --rprod z3
 ---0LB_1LC0LD_1RD1RA_1LA0RC	timeout	search-120s	utmost rank --time-limit 120
 ---0LB_1LC0RB_1LD0LA_1RC0RD	timeout	search-120s	utmost rank --time-limit 120
 ---0LB_1LC0RC_1RB0LD_1LA0RB	timeout	search-120s	utmost rank --time-limit 120
@@ -29,14 +29,14 @@ machine	at_30s	route	how
 ---0LB_1LC1RD_0RB0LA_1RC1RB	timeout	menu	--rprod w2
 ---0LB_1LC1RD_1LA0LB_0RB1RC	no-rank	menu	--lprod w1
 ---0LB_1LC1RD_1LA1LC_1RB0RB	no-rank	open	
----0LB_1LC1RD_1RB1LA_0RB1RB	timeout	open	
----0LB_1RC0LA_1RD1LC_1RB0LD	timeout	open	
+---0LB_1LC1RD_1RB1LA_0RB1RB	timeout	cyclers	--lprod 0,1/1,1 --rprod 0,3/2,1/2,3/2,4/5,1/2,6/2,4 --lprod 0,1/6,2/3,6/6,4/6,5/6,6/6,6 --regrow
+---0LB_1RC0LA_1RD1LC_1RB0LD	timeout	cyclers	--left 0,1/1,1 --right 0,2/1,2/3,4/5,2/6,7/8,2/9,2/6,7/10,2/8,2/1,2 --lprod 0,1/6,2/6,3/6,4/6,5/6,6/6,6 --rprod 0,1/1,1 --regrow
 ---0LB_1RC0LD_1RD0RB_1LA0LC	timeout	ladder	--lwin 2
 ---0LB_1RC1LA_0RD0LB_1LB1RB	no-rank	menu	--rprod w1
 ---0LB_1RC1LA_1LD0LC_1RB1RD	timeout	menu	--rprod w1
 ---0LB_1RC1LB_0LD0RB_1LA0LD	no-rank	menu	--rprod w1
 ---0LB_1RC1LD_1RA0RC_1LA1LB	no-rank	menu	--rprod w1
----0LB_1RC1LD_1RB0LC_0LD0LA	timeout	open	
+---0LB_1RC1LD_1RB0LC_0LD0LA	timeout	ladder	--lprod z2 --rprod z2
 ---0LB_1RC1LD_1RB0LC_1LB0LA	timeout	open	
 ---0LB_1RC1LD_1RB0RB_0RA0LA	timeout	search-120s	utmost rank --time-limit 120
 ---0LB_1RC1RD_0RB1RA_0LA1LD	timeout	menu	--rprod w1
@@ -51,11 +51,11 @@ machine	at_30s	route	how
 ---1LB_1LC0LB_1RD0LA_0RD1RC	timeout	open	
 ---1LB_1LC0RD_1LD0LB_1RA1RB	timeout	menu	--lprod w1
 ---1LB_1LC1RD_1LA0LC_1RA0RB	no-rank	menu	--lwin 3 --rwin 1
----1LB_1LC1RD_1LD0LD_1LA0RB	timeout	open	
+---1LB_1LC1RD_1LD0LD_1LA0RB	timeout	cyclers	--left 0,2/1,2/3,2/4,5/1,6/7,2/8,2/4,5/4,9/10,2/4,11/7,2 --right 0,1/1,1 --rprod 0,1/11,2/11,3/4,5/11,6/11,7/11,8/11,11/11,9/11,10/11,11/11,11 --regrow --lprod q2 --rprod q2
 ---1LB_1RC0LA_1RD0RB_1LB0LD	timeout	search-120s	utmost rank --time-limit 120
 ---1LB_1RC0LA_1RD0RC_1LB1RB	no-rank	menu	--lprod w2 --rprod w2
 ---1LB_1RC0LB_1RD1RA_1RB0LA	timeout	search-120s	utmost rank --time-limit 120
----1LB_1RC0LC_0LA0RD_1LB1RD	timeout	open	
+---1LB_1RC0LC_0LA0RD_1LB1RD	timeout	cyclers	--left 0,1/2,1/2,1 --right 0,5/2,1/3,4/3,5/6,7/8,9/10,11/2,1/10,11/2,1/3,12/6,7/8,9 --lprod 0,1/2,3/9,4/5,6/9,9/9,9/7,9/9,8/9,9/9,9 --rprod 0,1/2,2/2,2 --regrow --lwin 2
 ---1LB_1RC0LC_0LA0RD_1RB0LC	timeout	menu	--lprod w1
 ---1LB_1RC0LC_0LA0RD_1RB0RA	timeout	menu	--lprod w1
 ---1LB_1RC0LC_0RD0LA_0LB0LD	timeout	search-120s	utmost rank --time-limit 120
@@ -75,9 +75,9 @@ machine	at_30s	route	how
 ---1LB_1RC1LC_1LA1RD_0RB0LA	no-rank	menu	--rprod w1
 ---1LB_1RC1LD_1LA1RB_0LC0RC	no-rank	menu	--lwin 3 --rwin 2
 ---1LB_1RC1RD_1LA0RD_1RB0LA	timeout	menu	--rprod w1
-0LA0LB_1LA0LC_1RC0RD_0RB---	timeout	open	
+0LA0LB_1LA0LC_1RC0RD_0RB---	timeout	cyclers	--left 0,1/1,1 --right 0,5/2,1/3,1/4,5/6,5/7,1/6,5/8,1/9,5/10,5/6,5 --lprod 0,1/10,2/3,4/5,10/10,6/10,10/10,7/8,10/9,10/10,10/10,10 --rprod 0,1/1,1 --regrow --lwin 2
 0LA0LB_1LB0LC_1RD0LA_0RC---	timeout	menu	--rprod w2
-0LA0LB_1RC1LA_0RB0RD_1RB---	timeout	open	
+0LA0LB_1RC1LA_0RB0RD_1RB---	timeout	ladder	--lwin 3 --rwin 1
 0LA0RB_1LC0RD_1LA---_1RB1RA	timeout	menu	--rprod w1
 0LA0RB_1RA0LC_1LB1LD_1LB---	timeout	search-120s	utmost rank --time-limit 120
 0LA0RB_1RA0LC_1LD---_1LB0LD	timeout	open	
@@ -100,42 +100,42 @@ machine	at_30s	route	how
 0LB---_1LC0RB_1LA1RD_1LB1RD	timeout	menu	--lprod w1
 0LB---_1LC0RC_0RD1LA_1RB1RD	no-rank	menu	--rprod w1
 0LB---_1LC0RD_1LA0LA_0RB1RB	timeout	ladder	--lwin 1 --rwin 1
-0LB---_1LC0RD_1LA0RC_1RB1RB	timeout	open	
-0LB---_1LC0RD_1LA0RC_1RD1RB	timeout	open	
+0LB---_1LC0RD_1LA0RC_1RB1RB	timeout	cyclers	--lprod 0,2/1,2/3,2/4,5/6,2/3,2/7,2/1,2 --rprod 0,1/1,1 --rprod 0,1/2,3/7,4/7,7/7,5/6,7/7,7/7,7 --regrow
+0LB---_1LC0RD_1LA0RC_1RD1RB	timeout	cyclers	--lwin 3 --rwin 1
 0LB---_1LC0RD_1RB1LD_1LA0RB	timeout	search-120s	utmost rank --time-limit 120
 0LB---_1LC1LB_1LA0RD_1RC0RC	timeout	menu	--rprod w1
 0LB---_1LC1LB_1LA0RD_1RD0RC	timeout	search-120s	utmost rank --time-limit 120
 0LB---_1LC1LD_1LA0RD_1RC0RC	timeout	menu	--rprod w1
 0LB---_1LC1RD_1LA0RC_1RB0LB	timeout	menu	--lprod w1
 0LB---_1RB1LC_1LD0RC_0LA1LA	timeout	ladder	--lprod q2 --rprod q2
-0LB---_1RC0LB_1LD0RB_1LA0LC	timeout	open	
+0LB---_1RC0LB_1LD0RB_1LA0LC	timeout	cyclers	--left 0,1/1,1 --right 0,1/2,1/2,1 --lprod 0,1/2,2/2,2 --regrow --lprod q2 --rprod q2
 0LB---_1RC0LC_0RD0RA_1LA1RB	timeout	open	
 0LB---_1RC0LD_0RD1LD_1LA0RB	timeout	ladder	--lwin 2 --rwin 2
 0LB---_1RC0RD_1LD0RB_0RC0LA	no-closed-set	built	--left 0,3/2,3/2,3/4,3/5,6/7,3/8,3/9,10/5,11/12,3/4,3/8,3/13,14/15,3/4,3/2,16/4,3 --right 0,1/2,1/2,1 --lprod 0,1/2,2/2,2 --rprod 0,1/2,3/4,5/15,15/15,15/6,15/7,8/15,15/9,15/10,11/15,15/12,13/14,15/15,15/15,15/15,15 --regrow --rwin 2
 0LB---_1RC1LA_0RD1LC_0LA0LB	no-rank	menu	--rprod w1
-0LB---_1RC1LB_1LD0RB_0LA0LC	timeout	open	
+0LB---_1RC1LB_1LD0RB_0LA0LC	timeout	cyclers	--left 0,1/1,1 --right 0,1/2,1/2,1 --lprod 0,1/2,2/2,2 --regrow --lprod q2 --rprod q2
 0LB---_1RC1RB_1LD0RC_1LA1LC	no-closed-set	built	--left 0,1/3,2/3,2/4,7/5,8/6,9/3,10/3,2/3,2/3,2/3,2 --right 0,1/5,2/6,3/7,4/8,1/9,9/9,9/9,9/9,9/9,9 --rwin 3 --regrow
 0LB0LA_0RC1RD_1RB---_1RA1LD	timeout	ladder	--lwin 1 --rwin 1
-0LB0LA_1RC0LB_0RD1LA_1RB---	timeout	open	
+0LB0LA_1RC0LB_0RD1LA_1RB---	timeout	cyclers	--lprod z3 --rprod z3
 0LB0LA_1RC1LA_1RB1RD_1RA---	timeout	search-120s	utmost rank --time-limit 120
 0LB0LA_1RC1LA_1RD1RB_1RB---	timeout	search-120s	utmost rank --time-limit 120
-0LB0LC_1LC---_1LA0RD_0RC1RD	timeout	open	
+0LB0LC_1LC---_1LA0RD_0RC1RD	timeout	cyclers	--lprod z3 --rprod q3
 0LB0LC_1RD0RB_1LC0LA_1RA---	timeout	search-120s	utmost rank --time-limit 120
 0LB0RA_1LC0LD_1RA1LB_1LB---	timeout	ladder	--minimize
 0LB0RC_0LA1LD_1RD---_1RA0LB	timeout	ladder	--lwin 1
 0LB0RC_0RD1LA_1RB1RA_1LC---	timeout	ladder	--rwin 1
 0LB0RC_0RD1LD_0RA1RA_1LA---	timeout	ladder	--lwin 2
 0LB0RC_1LA1LB_1RA0LD_1LC---	timeout	search-120s	utmost rank --time-limit 120
-0LB0RC_1LC0RB_1LD1RA_1LB---	timeout	open	
+0LB0RC_1LC0RB_1LD1RA_1LB---	timeout	cyclers	--lprod z3 --rprod q3
 0LB0RC_1LC0RD_1RA0LA_1RB---	no-rank	menu	--rprod p1
 0LB0RC_1LC1LC_1RA0LD_1LA---	timeout	ladder	--rwin 1
-0LB0RC_1LD0RB_1LA1RB_1LC---	timeout	open	
+0LB0RC_1LD0RB_1LA1RB_1LC---	timeout	cyclers	--left 0,2/1,2/3,2/4,2/5,2/6,2/7,2/1,2 --right 0,1/1,1 --lprod 0,1/1,1 --rprod 0,1/10,2/10,3/4,5/10,6/10,7/10,8/10,9/10,10/10,10/10,10 --regrow --rwin 2
 0LB0RC_1LD0RB_1RA1RB_1LA---	timeout	search-120s	utmost rank --time-limit 120
-0LB0RC_1RA0LD_1RD---_1LB0RB	timeout	open	
+0LB0RC_1RA0LD_1RD---_1LB0RB	timeout	cyclers	--lprod z3 --rprod q3
 0LB1LA_1LA0RC_1RB0LD_1LC---	timeout	search-120s	utmost rank --time-limit 120
 0LB1LC_1LA0RD_1LB---_1RB0RB	timeout	open	
-0LB1LC_1RC0RD_1RA0LA_1RB---	timeout	open	
-0LB1RA_1LC---_1LD1RC_1LA0RD	timeout	open	
+0LB1LC_1RC0RD_1RA0LA_1RB---	timeout	cyclers	--lwin 1 --rwin 2
+0LB1RA_1LC---_1LD1RC_1LA0RD	timeout	cyclers	--lprod z3 --rprod q3
 0LB1RC_1LD0RB_1RA0RC_1LA---	timeout	ladder	--rwin 1
 1LA0RB_1RA0LC_1LB0LD_1RB---	timeout	search-120s	utmost rank --time-limit 120
 1LB---_1RC0LC_1LA1RD_1LB0RD	no-rank	menu	--lprod w2 --rprod w2

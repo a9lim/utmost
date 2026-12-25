@@ -173,3 +173,29 @@ end of the file is rewritten from them.
   one-sided travellers that the span-6 survey does not reach, such as
   `---1LB_0LC0RB_1RC1RD_0LA1LD` from `A:[1]01011001`: a head pattern
   `0101011` that moves left 15 steps a period, leaving ones behind.
+- **Run lengths and windows of three on the 16 small ones the quick rungs
+  left** (`--rungs runs,windows,mixed`): 11 more. `z3` on the left with
+  `q3` on the right 4, `z3` on both 2, `q4` with `z4` 1, `z2` on both 1,
+  three cells on the left with one on the right 2, one with two 1.
+- **Closed sets built from cyclers are far smaller than the search's.**
+  `---0LB_1RC0LA_1RD1LC_1RB0LD` had the largest closed set of the sample,
+  25 by 205 states and 52,893 class transitions, and no rank in 120 s. Its
+  small starts end in two cyclers only (run: `autocycler.py`, span 6): the
+  head running right over blanks, three cells every three steps, and a
+  pattern that moves left three cells every 21 steps. The greatest closed
+  set over the shapes of those two is 7 by 11 states, leaves no start up
+  to span 9 unresolved, and has a rank of 8 levels over 839 transitions,
+  found at once (rust). `autoset.sh` does this for a list: of the 22
+  machines then open (17 with large sets), 19 get a complete closed set
+  this way and 7 of those a rank from the quick rungs; 3 have runs that
+  never halt and never cycle (bouncers: the head shuttles between a wall
+  and an end that moves away), which the construction does not cover.
+- **Free loops.** `spikes.py` runs each open machine on `q: … 1^n …` for
+  `n` from 40 to 104, six placements of the head, every state: in no
+  family is the slowest halt more than 2.4 times the median one, and the
+  starts that do not halt within 40,000 steps come in whole residue classes
+  (16, 22 or 32 of 65) beside halts of a few hundred steps. The known free
+  loop `---0LB_1RB1RC_1LA0RD_1LA1RD` gives a ratio of 4 with a quarter of
+  the lengths past the cap. So nothing here looks like a free loop on a
+  single block; a loop that needs a more particular tape is not excluded.
+- **Rust check**: 122 certificates, all accepted.

@@ -12,7 +12,9 @@ below (a machine keeps the first certificate found for it), and writes
 
 Routes: `search-120s` (the default search with 120 s), `menu` (one labelling
 of the probe's menu), `ladder` (windows of up to three cells, run lengths),
-`built` (sides written from an analysis of the machine), `open`.
+`cyclers` (the closed set built from the machine's cyclers by
+`autocycler.py` or completed by `fixset.py`, then the ladder), `built` (sides
+or a labelling chosen from an analysis of the machine), `open`.
 """
 import os
 import re
@@ -25,6 +27,8 @@ SOURCES = [
     ("menu", "menu/slow.certs"),
     ("ladder", "menu/rest1.certs"),
     ("ladder", "menu/rest2.certs"),
+    ("cyclers", "menu/rest3.certs"),
+    ("cyclers", "menu/rest4.certs"),
     ("built", "built.certs"),
 ]
 NAMES = {
@@ -58,7 +62,8 @@ def main():
                 continue
             spec = line.split("\t")[0]
             if spec and spec not in found:
-                menu_like = route == "menu" or (route == "ladder" and not how)
+                if route != "built" and "--regrow" in how:
+                    route = "cyclers"
                 found[spec] = (route, how, line)
             how = ""
     with open(os.path.join(DATA, "4x2-certs-docket.txt"), "w") as out:
