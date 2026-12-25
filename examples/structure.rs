@@ -792,12 +792,15 @@ fn typing(
     None
 }
 
-/// Whether, on the side `dir`, a cell of the margin passes a request on in
-/// at most one way: for each state `q` that can enter a cell, every move
-/// further out made while the cell deals with `q` (whatever the cell held,
-/// whatever came back from beyond) leaves the same symbol in the cell and
-/// goes out in the same state. What a cell can hold and what can come back
-/// are the least sets closed under the table. Section 16 of the note.
+/// Whether, on the side `dir`, requests are passed down the margin in a
+/// bounded number of ways. For a state `q` that can enter a cell, a *way* is
+/// a move further out the cell can make while it deals with `q` (whatever it
+/// held, whatever came back from beyond): the symbol it leaves and the state
+/// it goes out in. A chain is a way for `q`, then a way for the state that
+/// went out, and so on. The test is that the number of chains of length `d`
+/// from any state stays bounded as `d` grows. What a cell can hold and what
+/// can come back are the least sets closed under the table. Section 16 of
+/// the note.
 fn carry(k: usize, symbols: usize, st: &[(usize, usize, usize, Dir, usize)], dir: Dir) -> bool {
     let tr = lookup(k, symbols, st);
     let enters: Vec<usize> = (0..k)
@@ -805,13 +808,14 @@ fn carry(k: usize, symbols: usize, st: &[(usize, usize, usize, Dir, usize)], dir
         .collect();
     // `held[x]`: a cell can hold `x` when it is entered from the inside.
     // `back[q]`: the states in which a margin entered in `q` can come back.
+    // `ways[q]`: the (symbol left, state gone out in) pairs for `q`.
     let mut held = vec![false; symbols];
     held[0] = true;
     let mut back = vec![0u32; k];
+    let mut ways: Vec<Vec<(usize, usize)>> = vec![Vec::new(); k];
     loop {
         let mut grew = false;
         for &q in &enters {
-            let mut passed: Option<(usize, usize)> = None;
             let mut todo: Vec<(usize, usize)> =
                 (0..symbols).filter(|&x| held[x]).map(|x| (q, x)).collect();
             let mut seen = vec![false; k * symbols];
@@ -830,16 +834,50 @@ fn carry(k: usize, symbols: usize, st: &[(usize, usize, usize, Dir, usize)], dir
                     }
                     continue;
                 }
-                if *passed.get_or_insert((w, r)) != (w, r) {
-                    return false;
+                if !ways[q].contains(&(w, r)) {
+                    ways[q].push((w, r));
+                    grew = true;
                 }
                 todo.extend((0..k).filter(|&b| back[r] & (1 << b) != 0).map(|b| (b, w)));
             }
         }
         if !grew {
-            return true;
+            break;
         }
     }
+    // A state is live if chains of every length start from it, and recurs if
+    // some chain leads from it back to it. A chain meets a state that does not
+    // recur at most once, so chains stay bounded in number exactly if every
+    // state that recurs has a single way to a live state.
+    let mut live = vec![true; k];
+    loop {
+        let mut changed = false;
+        for q in 0..k {
+            if live[q] && !ways[q].iter().any(|&(_, r)| live[r]) {
+                live[q] = false;
+                changed = true;
+            }
+        }
+        if !changed {
+            break;
+        }
+    }
+    let mut reach = vec![vec![false; k]; k];
+    for q in 0..k {
+        for &(_, r) in &ways[q] {
+            reach[q][r] = true;
+        }
+    }
+    for mid in 0..k {
+        for a in 0..k {
+            for b in 0..k {
+                if reach[a][mid] && reach[mid][b] {
+                    reach[a][b] = true;
+                }
+            }
+        }
+    }
+    (0..k).all(|q| !reach[q][q] || ways[q].iter().filter(|&&(_, r)| live[r]).count() == 1)
 }
 
 /// What one irreducible machine (a component with its exits as halts) is.
@@ -871,8 +909,8 @@ enum Case {
     /// On each side the cells beyond the input hold finitely many words, or
     /// words of finitely many types that fix how they answer the head.
     Typed,
-    /// One side as in `Margin` or `Typed`; on the other, a cell passes a
-    /// request on in at most one way.
+    /// One side as in `Margin` or `Typed`; on the other, requests are passed
+    /// down the margin in a bounded number of ways.
     Carry,
     /// None of the above.
     Core,
