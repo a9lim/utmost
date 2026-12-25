@@ -2081,6 +2081,145 @@ def marginSide {M : TM m n} {K D : Nat} {T : Margin.Table n} (hT : checkB M K D 
         rw [e2] at h2
         rw [h6 i, getD_of_eqPad _ _ h2 i]
 
+/-! ## The checks as booleans -/
+
+/-- `f t0 x t q` for every type `t0`, first cell `x` with `T(x, t0) = t`, and
+    state `q` that may enter `t`. -/
+def forAll (tb : Table m n) (f : Nat → Fin n → Nat → Fin m → Bool) : Bool :=
+  (List.range tb.step.length).all fun t0 => (List.finRange n).all fun x =>
+    match tb.stepAt t0 x with
+    | none => true
+    | some t => (List.finRange m).all fun q => !tb.entAt t q || f t0 x t q
+
+omit [NeZero n] in
+theorem stepAt_lt {tb : Table m n} {t0 : Nat} {x : Fin n} {t : Nat}
+    (h : tb.stepAt t0 x = some t) : t0 < tb.step.length := by
+  refine Nat.lt_of_not_le fun hle => ?_
+  have e : tb.stepAt t0 x = none := by
+    show (tb.step.getD t0 []).getD x.val none = none
+    rw [getD_of_length_le _ _ _ hle, List.getD_nil]
+  rw [e] at h
+  exact nomatch h
+
+omit [NeZero n] in
+theorem forAll_spec {tb : Table m n} {f : Nat → Fin n → Nat → Fin m → Bool}
+    (h : forAll tb f = true) {t0 : Nat} {x : Fin n} {t : Nat} {q : Fin m}
+    (hs : tb.stepAt t0 x = some t) (he : tb.entAt t q = true) : f t0 x t q = true := by
+  have h1 := List.all_eq_true.1 h t0 (List.mem_range.2 (stepAt_lt hs))
+  have h2 := List.all_eq_true.1 h1 x (List.mem_finRange x)
+  simp only [hs] at h2
+  have h3 := List.all_eq_true.1 h2 q (List.mem_finRange q)
+  rw [he] at h3
+  exact h3
+
+/-- Check 1 as a boolean. -/
+def consB (M : TM m n) (tb : Table m n) (F : Nat) : Bool :=
+  decide (tb.stepAt 0 (blank n) = some 0) &&
+    forAll tb fun t0 x t q => decide (comp M tb F x q t0 = some (tb.ansAt t q))
+
+theorem consistent_of_consB {M : TM m n} {tb : Table m n} {F : Nat}
+    (h : consB M tb F = true) : Consistent M tb F := by
+  unfold consB at h
+  rw [Bool.and_eq_true] at h
+  exact ⟨of_decide_eq_true h.1, fun t0 x t q hs he => of_decide_eq_true (forAll_spec h.2 hs he)⟩
+
+def Ans.isNever : Ans m → Bool
+  | .never => true
+  | _ => false
+
+def Ans.isReturns : Ans m → Bool
+  | .returns _ _ => true
+  | _ => false
+
+/-- Check 2 as a boolean. -/
+def groundB (M : TM m n) (tb : Table m n) (F K : Nat) : Bool :=
+  ((List.finRange m).all fun q => !tb.entAt 0 q || (tb.ansAt 0 q).isNever ||
+      match vrun M K q (start ([] : List (Fin n))) with
+      | .halt => true
+      | .back _ _ => true
+      | .more _ _ => false) &&
+  (forAll tb fun t0 x t q => (tb.ansAt t q).isNever ||
+      ((match tb.nestAt t q with
+        | none => true
+        | some d => walk M tb (fun _ t' r =>
+            match tb.nestAt t' r with
+            | some d' => decide (d' < d)
+            | none => false) F false x q t0) &&
+        walk M tb (fun g t' r => (tb.nestAt t' r).isSome || !g) F false x q t0)) &&
+  (forAll tb fun t0 x t q => !tb.levelAt t q || !(tb.ansAt t q).isReturns ||
+      lwalk M tb (decide (x = blank n) && decide (t0 = 0)) F x q t0)
+
+theorem grounded_of_groundB {M : TM m n} {tb : Table m n} {F K : Nat}
+    (h : groundB M tb F K = true) : Grounded M tb F K := by
+  unfold groundB at h
+  rw [Bool.and_eq_true, Bool.and_eq_true] at h
+  obtain ⟨⟨hA, hD⟩, hV⟩ := h
+  have hnn : ∀ {a : Ans m}, a ≠ .never → a.isNever = false := by
+    intro a ha
+    cases a with
+    | never => exact absurd rfl ha
+    | halts => rfl
+    | returns r t => rfl
+  refine ⟨?_, ?_, ?_, ?_⟩
+  · intro q he ha
+    have h1 := List.all_eq_true.1 hA q (List.mem_finRange q)
+    rw [he, hnn ha] at h1
+    cases hv : vrun M K q (start ([] : List (Fin n))) with
+    | halt => exact Or.inl rfl
+    | back r w => exact Or.inr ⟨r, w, rfl⟩
+    | more q' t' =>
+      rw [hv] at h1
+      exact Bool.noConfusion h1
+  · intro t0 x t q d hs he ha hn
+    have h1 := forAll_spec hD hs he
+    rw [hnn ha, Bool.false_or, Bool.and_eq_true] at h1
+    have h2 := h1.1
+    rw [hn] at h2
+    exact h2
+  · intro t0 x t q hs he ha
+    have h1 := forAll_spec hD hs he
+    rw [hnn ha, Bool.false_or, Bool.and_eq_true] at h1
+    exact h1.2
+  · intro t0 x t q hs he hl hr
+    have h1 := forAll_spec hV hs he
+    obtain ⟨r, t', hr⟩ := hr
+    rw [hl, hr] at h1
+    exact h1
+
+/-- The condition on the types a margin has between visits, as a boolean. -/
+def reachB (M : TM m n) (tb : Table m n) (top : List Bool) : Bool :=
+  top.getD 0 false &&
+    (List.range top.length).all fun t => !top.getD t false ||
+      (List.finRange m).all fun q => !entryB M q ||
+        (tb.entAt t q &&
+          match tb.ansAt t q with
+          | .returns _ t' => top.getD t' false
+          | _ => true)
+
+omit [NeZero n] in
+theorem reach_of_reachB {M : TM m n} {tb : Table m n} {top : List Bool}
+    (h : reachB M tb top = true) : Reach M tb top := by
+  unfold reachB at h
+  rw [Bool.and_eq_true] at h
+  have hall : ∀ (t : Nat) (q : Fin m), top.getD t false = true → entryB M q = true →
+      (tb.entAt t q &&
+        match tb.ansAt t q with
+        | .returns _ t' => top.getD t' false
+        | _ => true) = true := by
+    intro t q ht hq
+    have h1 := List.all_eq_true.1 h.2 t (List.mem_range.2 (lt_of_getD_true top t ht))
+    rw [ht] at h1
+    have h2 := List.all_eq_true.1 h1 q (List.mem_finRange q)
+    rw [hq] at h2
+    exact h2
+  refine ⟨h.1, fun t q ht hq => ?_, fun t q r t' ht hq ha => ?_⟩
+  · have h1 := hall t q ht hq
+    rw [Bool.and_eq_true] at h1
+    exact h1.1
+  · have h1 := hall t q ht hq
+    rw [Bool.and_eq_true, ha] at h1
+    exact h1.2
+
 end Typed
 
 end Utmost
