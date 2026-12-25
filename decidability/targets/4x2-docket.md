@@ -434,7 +434,7 @@ with no start unresolved up to span 6 (run).
   64 words. `decider` on axioms `propext`, `Quot.sound`; the kernel takes
   3 s for the test.
 - **Machine 1** (lean): `Decidability.M4N2.Docket.Zigzag1.decided`, by
-  hand, 330 lines. `decider` simulates until the machine halts or `A` or
+  hand, 450 lines. `decider` simulates until the machine halts or `A` or
   `B` is on a scan to the left that never turns (`closed`), and depends on
   `propext`, `Quot.sound`. The argument is in the next subsection.
 - **`lean/Utmost/Local.lean`** (lean), which machine 1 uses and which is
@@ -557,8 +557,10 @@ Read from the tables and from traces of a few hundred steps (hand).
   other the words the head leaves have no finite typing that `Typed`
   finds. For machine 8 that was the limit of 64 words and nothing else.
   For the other seven the number of behaviours of the words on the open
-  side grows with their length (run: classes of all words up to 12 cells
-  under visits; only the right side of machine 1 levels off, at 55 to 60).
+  side grows with their length (run, for 1, 3, 4, 5 and 6: classes of all
+  words of up to 10 cells under visits. The right side of machine 1 levels
+  off at 57; the left side of machine 4 has 164, 268, 428 at 8, 9, 10
+  cells).
 - **The runs that do not halt are an escape or a glider**, and the set of
   them looks at one side only or nearly (run, the closed sets above; exact
   for 1 and 4, by one bit of the left half-tape for 5, by one cell for 6).
@@ -598,8 +600,9 @@ of each type. It differs from `Typed` in three ways.
 
 Soundness is argued by hand (the first check of `Typed`, and visits end by
 induction on the trail) and tested (run): for every machine with a table
-among 400 of the sample below, from every state on every tape of 6 cells,
-what the walk says against a run of 3,000 steps, 102,400 starts with the
+among 400 of the sample below, from every state on every tape of 6 cells
+with the head on the cell next to the trail side, what the walk says
+against a run of 3,000 steps, 102,400 starts with the
 trail side blank and 511,440 with each of the 16 words of four cells
 beyond it that the walk does not reach: no mismatch. The same for the 83
 docket machines: 21,248 and 92,864 starts, no mismatch. The prototype
@@ -616,7 +619,7 @@ What it takes (run, at most 120 types and 3 s a side):
 
 So about 88,000 of the core's 91,814 orbits (87,300 to 89,000), if the
 prototype is right and the Lean test finds what it finds (guess, on that
-condition). Of the 1,921 tables 687 have at most 8 types and 1,326 at
+condition). Of the 1,921 tables 689 have at most 8 types and 1,328 at
 most 16. `trail/core2000.tsv` and `trail/docket125.tsv` have the lines.
 
 Machine 1 has a table over the blank trail (50 types) and none over the
@@ -634,7 +637,8 @@ then; it can be the simulation itself, run in step with the walk.
 - Rank searches for machine 1 with labellings from its macro rules (run,
   above).
 - A typing of trails by their behaviour to a fixed depth, depths 1 to 6:
-  inconsistent at every depth for all eight on both sides (run). The
+  inconsistent, or over 200 types, at every depth for all eight on both
+  sides (run). The
   search that works adds a distinguishing experiment only when the check
   finds two trails of one type that the walk treats differently.
 - A trail typing for the six open zigzags: none with 120 types over both
