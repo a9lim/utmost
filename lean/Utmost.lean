@@ -6,6 +6,7 @@ import Utmost.Closed
 import Utmost.Mitm
 import Utmost.Rank
 import Utmost.Frontier
+import Utmost.Cell
 import Utmost.Universality
 import Utmost.Simulation
 import Utmost.Sweep

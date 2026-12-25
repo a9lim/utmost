@@ -14,17 +14,24 @@ Last updated: 2026-12-24.
   (Pavlotskaya 1973; Kudlek 1996), `(3, 2)` (Pavlotskaya 1978).
 - **Literature claimed (unpublished proof):** `(2, 3)` with a halting transition
   (Pavlotskaya 1973).
-- **Lean-verified in this repo:** the two families outside the table,
-  `(1, n)` for every `n` (`Utmost.OneState.decidedBy`) and `(m, 1)` for every
+- **Lean-verified in this repo:** `(2, 2)` (2026-12-25):
+  `Decidability.M2N2.decidedBy : DecidedBy Decidability.M2N2.decide`
+  (`lean/Decidability/M2N2.lean`), axioms `propext` and `Quot.sound`. The
+  proof is a table: the kernel evaluates one row for each of the `9^4 = 6561`
+  machine codes, and a row passes if the machine has no halting transition,
+  or a symmetry takes it to a smaller code, or its closed set and rank check
+  (625 certificates, emitted by `utmost rank 2 2 --lean …`). The assembly,
+  `lean/Utmost/Cell.lean`, is generic in the class. Also the two families
+  outside the table, `(1, n)` for every `n` (`Utmost.OneState.decidedBy`) and `(m, 1)` for every
   `m` (`Utmost.OneSymbol.decidedBy`), each with an axiom-free computable
   decider (2026-12-25; the one-state proof uses `Classical.choice`, in proofs
   only). The one-state argument was worked out here, not taken from Hermann:
   a half-tape answers the head by counting how often it hands it back, and
   the blank half-tape's count is read off a walk over the symbols
   (`decidability/one-state.md`). `OneState.decide_restrict` carries it to any
-  machine from a state that is never left. No cell of the table yet. Single
-  machines: the six slow `(2, 3)` machines, each decided on every state and
-  finite tape (`lean/Decidability/M2N3Slow.lean`).
+  machine from a state that is never left. Single machines: the six slow
+  `(2, 3)` machines, each decided on every state and finite tape
+  (`lean/Decidability/M2N3Slow.lean`).
 
 ### Standard universal antichain (upper staircase — finite input on blank tape)
 
@@ -90,12 +97,16 @@ Lean, one machine at a time (`decidability/certificates.md`):
 - `Utmost.decidedBy_of_representatives`: a class is decided once its symmetry
   orbit representatives are.
 
-What no cell has yet is every machine of its class.
+- `Utmost.Cell.decidedBy_of_covered`: a class is decided once every machine
+  code passes a row check, done by the kernel in chunks. `(2, 2)` is the
+  first class to have every row.
 
-1. **First cell, `(2, 2)`:** every one of its 625 orbit representatives gets a
-   closed set and a rank from `utmost rank 2 2`; what is missing is the Lean
-   assembly of a table of certificates into `DecidedBy` for the class. That
-   assembly is the template for the larger cells.
+1. **First cell, `(2, 2)` (done):** see above. The same table for `(2, 3)` or
+   `(3, 2)` is estimated from samples, not run, at 8 to 9 CPU-hours of kernel
+   time and about 100 MB of emitted Lean (`decidability/README.md`), and in a
+   400-orbit sample of `(2, 3)` one machine in about 600 got no closed set at
+   the default effort. So the table alone is not the route to those cells;
+   it is what is left after the structural arguments.
 2. **Close the asterisk, `(2, 3)`:** a case split by machine structure with
    one general argument per family, and per-machine certificates only for
    what is left; about 230,000 separate certificates would be the wrong scale

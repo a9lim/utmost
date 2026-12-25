@@ -19,6 +19,20 @@ input (`Utmost.not_halts_of_no_halt_trans`), so any decider can immediately
 return `false` on them and focus exclusively on machines with at least one
 `.halt` transition (matching Pavlotskaya's convention).
 
+## From machines to a class (`lean/Utmost/Cell.lean`)
+
+A cell is proved from a table. `Utmost.Cell` numbers the machines of a class
+by their transition tables and asks the kernel, for every number, that the
+machine has no halting transition, or that a symmetry takes it to a smaller
+number, or that its entry in the table, a closed set and a rank, passes both
+checks. `Cell.decidedBy_of_covered` turns those checks into `DecidedBy` for
+the decider `Cell.decide`. Only the least machine of each symmetry orbit with
+a halting transition needs an entry, which is what `utmost rank M N` searches.
+
+`utmost rank M N --lean <Module> --lean-root lean --file-chunks J` emits the
+table and its checks as Lean modules; the cell's own module is then a
+definition and one line of proof. `lean/Decidability/M2N2.lean` is the first.
+
 ## Strategy notes
 
 - **Symmetry reduction first.** Before classifying `TM m n`, quotient by:

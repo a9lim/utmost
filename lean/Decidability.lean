@@ -4,6 +4,7 @@ import Decidability.FrontierSamples
 import Decidability.M2N3Slow
 import Decidability.OneSymbol
 import Decidability.OneState
+import Decidability.M2N2
 
 -- Import completed, zero-sorry decidability proofs here, e.g.:
 -- import Decidability.M2N3
