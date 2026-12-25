@@ -251,10 +251,10 @@ For the last two the closed set itself is missing. None of them looks like
 anything but a counter; the difficulty is in the certificate format, not in
 deciding them.
 
-### Walk-and-sweep counters (4 open; round maps checked for five)
+### Walk-and-sweep counters (3 open; round maps checked for five)
 
-Five machines share one loop; the fourth of the table below now has a
-certificate (above). State B sweeps right over nonzero cells,
+Five machines share one loop; the fourth of the table below has a
+certificate (above), and the first has one built from its count (below). State B sweeps right over nonzero cells,
 rewriting them, to the first 0; there it writes a symbol and turns. The
 machine then walks left through the cells it has swept, in states A and B,
 rewriting them; the walk turns back when B meets a nonzero cell, and B sweeps
@@ -324,7 +324,70 @@ the count, and for `1LB1LA---_2LA0RB1RB` both the prefix and the suffix
 classes number more than 60 at length 12.
 
 A level need not be the exact count, so this does not show that no rank
-exists (conjecture: one does, with a level of dimension between 6 and 20).
+exists. One does for the first machine, with a count level of dimension 5:
+the next paragraphs build it.
+
+**Building the level from the count: `1LA---2LB_1LA2RB0RB` (proved in Lean).**
+The certificate is in `../data/2x3-certs-docket.txt`, made by
+`../docket2x3/counters.py` with no search: the side automata and the side
+matrices of each level are written out by hand, and the class matrices, which
+are then all that is left, come from a linear program
+(`../docket2x3/buildrank.py`: with the side matrices fixed, every condition of
+`Rank.check` is a linear inequality between entries of class matrices). Sides
+`2x5`, 35 unmarked classes, four levels of dimension 2, 2, 5, 3, largest entry
+10, weight 4,515. The Rust checker accepts the line (run), and the module the
+probe writes from it (`docket SPEC --line FILE --lean NAME`) passes the kernel
+with axioms `propext` and `Quot.sound` (run, 0.6 s).
+
+On the tape the letters are: left of the head, 0 for 0, 2 for 1, and 1 for a
+wall; right of the head, where cells wait for the next sweep, 1 for 1 and 2
+for 0, up to the first 0. The four levels, in order:
+
+1. *Walls*: the number of cells holding 1 in the left half-tape. The machine
+   never writes a 1 to the left of the head, so this never rises, and it
+   falls when the walk steps onto a wall.
+2. *Inner zeros*: the number of zeros in the right half-tape with a nonzero
+   cell beyond. It never rises either, and falls when a sweep reaches one.
+   The level also holds one bit, set while a walk runs beside a right
+   half-tape that no walk could have left: the sweep that ends such a walk
+   clears it.
+3. *Rounds*: the exact number of rounds left before the walk reaches the
+   nearest wall, wherever the head is.
+4. *Inside a round*: twice the left moves the walk still has, plus the cells
+   up to the first 0 on the right.
+
+What made the third level hard to find is that `Rank.check` compares matrices
+entry by entry, which asks for more than the values on tapes: if every
+coordinate of the side vectors is positive on some tape, a level that equals
+the count has to satisfy each step as an identity between matrices. So the
+count must not be written in two ways. During a sweep the count is `1 + l(u) ·
+T · y(v)`, with `l` the row vector of the count automaton over the left
+half-tape and `y` its column vector over the waiting cells. During a walk it
+is the count of the word as it stood before the walk, and the cells the walk
+has passed, read as that word, give a second vector `x(v)`. Carrying both
+`x` and `y` fails at the step where the walk turns, where the round's one
+identity `N(P 11 S) = 1 + N(P 00 S̄ 1)` would have to hold between different
+coordinates (the linear program finds no strict step at all). What works is
+to notice that behind a walk the vector `y` is one of three shapes with a
+single number `p` in each,
+
+```
+(p, 1 + p, 0, 1 + p)    (p, 0, 1 + p, 1 + p)    (p, 0, 1 + p, 2 + 2p)
+```
+
+for a right half-tape that starts, from the head, with 1 after an even number
+of 1s, with 1 after an odd number, or with 2. A 1 in front takes the first
+shape to the second with `p ↦ 2p + 1` and the others to the first, a 2 takes
+the first two to the third, and `p` is kept otherwise. The right automaton has
+these three classes, the blank one, and a fifth for every other half-tape
+(for instance one holding `22`); in the three the right vector is `(1, p)`
+and in the fifth it is `(1, y)`. Over them the word before the walk has
+`x = (0, 0, 1 + p, 2 + 2p)` or `(0, 0, 1 + p, 1 + p)`, so both vectors are
+functions of `p` with coefficients in the naturals, and the round's identity
+becomes one between polynomials: with `l(u) = (1, b, c, e)`, a walk in state
+A on a 1 with a 1 to its left is worth `(1 + p)(1 + 2c + 2e)`, and so is the
+sweep that follows. In the fifth class a walk has no value (zero) and the bit
+of the second level pays for the step that ends it.
 
 ### Two more of the same family (2, not analysed)
 

@@ -1,0 +1,120 @@
+"""Certificates for the exponential walk-and-sweep counters of the (2, 3) docket.
+
+    ~/.venv/bin/python decidability/docket2x3/counters.py SPEC
+
+prints the certificate of one machine as a line of a `--certs` file. The side
+automata and the side matrices of every level are written out below, from the
+analysis in `decidability/targets/2x3-docket.md` ("Walk-and-sweep counters");
+`buildrank.py` solves the class matrices. The line is checked when it is read
+(`utmost rank 2 3 --from FILE --certs FILE --no-search`).
+"""
+import sys
+import os
+import numpy as np
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from buildrank import Problem, additive
+
+O = object
+
+
+def zeros(d):
+    return np.zeros((d, d), dtype=O)
+
+
+def unit(d):
+    """Keep coordinate 0 and drop the rest: the vector of a fresh segment."""
+    M = zeros(d)
+    M[0, 0] = 1
+    return M
+
+
+def left_block(T, d):
+    """A matrix on the first coordinates of a left vector, padded to `d`."""
+    M = zeros(d)
+    k = T.shape[0]
+    M[:k, :k] = T
+    return M
+
+
+def right_block(T, d):
+    """Constant coordinate 0, then a matrix on the next coordinates."""
+    M = zeros(d)
+    M[0, 0] = 1
+    k = T.shape[0]
+    M[1:1 + k, 1:1 + k] = T
+    return M
+
+
+def column(v):
+    """The right vector `v` whatever the vector before (a reset)."""
+    M = zeros(len(v))
+    M[:, 0] = v
+    return M
+
+
+def affine(d, rows):
+    """A right matrix on `(1, p)`: output coordinate `i` is `c + k·p` for
+    `rows[i] = (c, k)`, and zero past the rows given."""
+    M = zeros(d)
+    for i, (c, k) in enumerate(rows):
+        M[i, 0], M[i, 1] = c, k
+    return M
+
+
+def m27():
+    """`1LA---2LB_1LA2RB0RB`.
+
+    Left classes: 0 no `1` (a wall) in the half-tape, 1 a wall somewhere.
+    Right classes, by the cells up to the first `0`, read toward the head:
+    0 blank; 1, 2, 3 the three shapes a walk leaves behind it, each with one
+    number `p`; 4 anything else, with the whole count vector.
+    """
+    spec = '1LA---2LB_1LA2RB0RB'
+    dl = [[0, 1, 0], [1, 1, 1]]
+    dr = [[0, 1, 4], [3, 2, 3], [3, 1, 3], [3, 1, 4], [3, 4, 4]]
+    P = Problem(spec, dl, dr)
+    kl, kr, n = 2, 5, 3
+    # Walls in the left half-tape.
+    AL, AR = additive(kl, kr, n, [[0, 1, 0]] * kl, [[0, 0, 0]] * kr)
+    P.level(2, [1, 0], [1, 0], AL, AR, 'walls')
+    # Zeros in the right half-tape with something past them.
+    AL, AR = additive(kl, kr, n, [[0, 0, 0]] * kl, [[0, 0, 0]] + [[1, 0, 0]] * 4)
+    P.level(2, [1, 0], [1, 0], AL, AR, 'inner zeros')
+    # The count of rounds. Left: the row vector (1, b, c, e) of the count
+    # automaton over the cells since the last wall (0 is the letter 0, 2 the
+    # letter 1). Right: (1, p) in classes 1 to 3, (1, a, b, c, e) in class 4.
+    T0 = np.array([[1, 0, 0, 0], [0, 0, 0, 0], [0, 0, 0, 1], [0, 2, 2, 0]], dtype=O)
+    T1 = np.array([[1, 1, 0, 0], [0, 0, 1, 0], [0, 2, 0, 0], [0, 2, 1, 0]], dtype=O)
+    d = 5
+    AL = [[unit(d)] * 3, [left_block(T0, d), unit(d), left_block(T1, d)]]
+    same = affine(d, [(1, 0), (0, 1)])
+    reset = column([1, 0, 0, 0, 0])
+    AR = [
+        [np.eye(d, dtype=O), reset, column([1, 0, 0, 2, 2])],
+        [reset, affine(d, [(1, 0), (1, 2)]), same],
+        [reset, same, same],
+        [reset, same, affine(d, [(1, 0), (0, 1), (0, 0), (2, 2), (2, 2)])],
+        [reset, right_block(T1, d), right_block(T0, d)],
+    ]
+    P.level(d, [1, 0, 0, 0, 0], [1, 0, 0, 0, 0], AL, AR, 'rounds')
+    # Inside a round: twice the left moves the walk still has, plus the
+    # cells up to the first zero on the right.
+    E = unit(3)
+    AL = [[E, E, E], [np.array([[1, 1, 1], [0, 1, 1], [0, 0, 0]], dtype=O), E,
+                      np.array([[1, 1, 0], [0, 0, 0], [0, 1, 0]], dtype=O)]]
+    inc = np.array([[1, 0, 0], [1, 1, 0], [0, 0, 0]], dtype=O)
+    AR = [[np.eye(3, dtype=O), inc, inc]] + [[E, inc, inc]] * 4
+    P.level(3, [1, 0, 0], [1, 0, 0], AL, AR, 'inside a round')
+    return P
+
+
+BUILD = {'1LA---2LB_1LA2RB0RB': m27}
+
+if __name__ == '__main__':
+    P = BUILD[sys.argv[1]]()
+    if P.rest:
+        P.show_rest()
+        sys.exit(f'{len(P.rest)} transitions left')
+    print(f'weight {P.weight()}', file=sys.stderr)
+    print(P.line())
