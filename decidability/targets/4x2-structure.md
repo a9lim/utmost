@@ -1489,8 +1489,7 @@ takes them up.
 
 ### 19.2 What a deep margin holds: one block, so one counter **[N, a sample]**
 
-A sample of 400 machines of the core (seed 1225, `scratch/margin.py`, not
-kept). For each side, the least set of margin words of section 10 was grown
+A sample of 400 machines of the core (seed 1225, `../multipliers/margin.py`). For each side, the least set of margin words of section 10 was grown
 to 120 words, and a side called *deep* or *mid* when its words get long and
 half, or a sixth, of the visits to words of eight cells or more reach the
 far end. 104 of the 400 have such a side (55 deep, 49 mid; 82 of the 104
@@ -1506,7 +1505,7 @@ the question about a machine is what a visit does to `n`.
 **The visit map.** For an entering state `q` and a type `(x, u, y)`, a visit
 to `x u^n y` ends in a halt, never comes back, or comes back in a state `q'`
 leaving `x' u'^n' y'`. Tabulating this for `n ≤ 36` and fitting each residue
-class of `n` (`scratch/vmap.py`, not kept) gives, for every one of the 104
+class of `n` (`../multipliers/vmap.py`) gives, for every one of the 104
 but two, rules of the form
 
 > `(q, x u^n y)`, `n ≡ r (mod M)` → halt, or never, or `(q', x' u'^(an+b) y')`
@@ -1702,7 +1701,7 @@ closed set over windows); the tree had no family for them.
 **The list.** 3,149 machines of the core have a side with no pair of cuts
 (`NoCut`, 19.3). All 28 multipliers and the three free loops of
 `4x2-open.md` are among them, and the fourth free loop. Fitting the visit
-map of that side as in 19.2 (`scratch/vcat.py`, not kept; `n ≤ 36`, a
+map of that side as in 19.2 (`../multipliers/vcat.py`; `n ≤ 36`, a
 minute for the list) **[N]**:
 
 | Visit map of the `NoCut` side | Machines | not `DeadHalt` |
@@ -1722,8 +1721,7 @@ rest of the machine does with the answer.
 
 **The probe [N].** For each of the 518 machines with a slope that is not
 an integer or with no fit, every entering state and every block `1^n`,
-`6 ≤ n ≤ 29`, on an otherwise blank tape, 2·10⁶ steps (`scratch/orbit.c`,
-not kept; 13 s): the length of the margin at each entry, and the number of
+`6 ≤ n ≤ 29`, on an otherwise blank tape, 2·10⁶ steps (`../multipliers/orbit.c`; 13 s): the length of the margin at each entry, and the number of
 entries at which it has grown by a quarter or more.
 
 - 498 machines: at most one multiplication in any run. The division is
@@ -1938,7 +1936,9 @@ nothing over the class but the three counts below.
   (103 s and 5 s), `#print axioms` on the 26 theorems; `cargo test
   --release` (88 pass; nothing under `src/` changed).
 
-Kept: `examples/multipliers.rs` and the two Lean modules. The Python and C
-probes were in `scratch/` and are described where they are used. Nothing
+Kept: `examples/multipliers.rs`, the two Lean modules, the probes in
+[`../multipliers/`](../multipliers/) with the commands, and the fitted visit
+maps and blank-tape orbits in `../data/4x2-nocut-visitmaps.tsv` and
+`../data/4x2-rational-orbits.tsv`. Nothing
 was looked up outside the repository; the two citations in Lemma P are
 from memory.
