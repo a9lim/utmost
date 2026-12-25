@@ -135,6 +135,16 @@ Last updated: 2026-12-24.
 
 ## Ordered docket
 
+**Direction for the next session** (a9, 2026-12-25, at the end of a session
+spent mostly on `(4, 2)`): "let's target the universality frontier, so (4,5)
+and (5,4) too." That is the upper staircase: the cells under `(2, 17)`,
+`(3, 9)`, `(4, 6)`, `(5, 5)`, `(6, 4)`, `(9, 3)` and `(15, 2)`, with the two
+product-20 cells `(4, 5)` and `(5, 4)` among the targets. Each has one
+attempt or more behind it that found no machine, with the place it stopped
+written down: `universality/2x16.md`, `3x8.md`, `14x2.md` and `4x5.md`
+(items 2 to 4 under "Standard universality" below). The `(4, 2)` work is
+paused, not dropped; decidability item 3 says where it stopped.
+
 ### Decidability (`decidability/`)
 
 Measured 2026-12-24 (`decidability/survey.md`): orbits with a halt transition
@@ -374,7 +384,8 @@ Lean, one machine at a time (`decidability/certificates.md`):
      bouncer as a sample): briefed, not started. (2) The six open
      zigzags in three pairs (4 and 2, 5 and 3, 6 and 7), the hypothesis
      `CounterC.FrontierHalts`, and the glider: briefed, nothing written.
-     (3) The class table: branch `worktree-agent-ad4ea1847316a3097`, three
+     (3) The class table: branch `enumeration-4x2-wip` on the remote
+     (`worktree-agent-ad4ea1847316a3097` locally), three
      commits past the merged enumeration (rows that carry typings and
      tables, certificates and theorems usable for any machine of an
      orbit, groups of chunks, a table with holes) and a last commit that
