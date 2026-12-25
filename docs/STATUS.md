@@ -360,7 +360,17 @@ Lean, one machine at a time (`decidability/certificates.md`):
    `(2, 17)` is done (above). Next `(2, 16)`: the `(2, 17)` machine still
    spends entries on the terminator, and the family encoding may free more.
 3. **Binary column — `(m, 2)`:** beat Neary & Woods's `(15, 2)` (2009, bi-tag,
-   product 30) toward `(14, 2)` and below.
+   product 30) toward `(14, 2)` and below. A first attempt (2026-12-25,
+   `universality/14x2.md`) found no `(14, 2)` machine and proved nothing:
+   every one of the 29 instructions is used in an ordinary cycle, and no
+   discipline on the encoded system makes one dead, which is where this
+   differs from `(2, 18) → (2, 17)`. Five merges of states were run and
+   fail; the obstruction is argued by hand (the decode needs four leaves,
+   and the halt is pinned to the one entry no ordinary configuration
+   reaches). The same look at `(9, 3)` and `(5, 5)` found every instruction
+   used there too. A by-product, tested on four patterns and not proved:
+   the `(15, 2)` table simulates 2-tag systems directly when separators are
+   one cell, so its proof could go through `TwoTag`.
 4. **Knees of the staircase:** `(3, 9) → (3, 8)` (still 2002 2-tag),
    `(9, 3) → (8, 3)`, and breaking the product-24 / 22-instruction floor with
    `(4, 5)` or `(5, 4)` (product 20).

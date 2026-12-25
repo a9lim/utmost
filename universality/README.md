@@ -115,6 +115,10 @@ records its designs and the exact point where each breaks:
   not proved) removes the per-production stop and the restore, and the
   saving is spent again on finding the data front; and a queue system has to
   print terminators (section 3.7).
+- [`14x2.md`](14x2.md) — `(14, 2)`: an attempt that found no machine. The job
+  of each of the 29 instructions of `(15, 2)`, five state merges that fail, and
+  a hand argument for why none is spare; the same look at `(9, 3)` and
+  `(5, 5)`.
 - [`2x17.md`](2x17.md) — the `(2, 17)` machine: the designs that failed, the
   family-program encoding that works, and what the Lean proof covers.
 - [`2x18.md`](2x18.md) — the stage invariants of Rogozhin's `(2, 18)`, for a
