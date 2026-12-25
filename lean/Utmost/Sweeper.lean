@@ -913,6 +913,585 @@ theorem pump_before {M : TM m n} {a s b : List (Fin n)} {T bb : Nat} {q1 : Fin m
 
 end Visit
 
+/-! ## The table of a side -/
+
+/-- A word, when `rep` is empty: `pre ++ post`. Otherwise a *block*: the
+    words `pre ++ repᴸ ++ post` for `L ≥ 1`, `L` the *counter*. -/
+structure Entry (n : Nat) where
+  pre : List (Fin n)
+  rep : List (Fin n)
+  post : List (Fin n)
+
+/-- The word of an entry with the counter `L`. -/
+def Entry.word (e : Entry n) (L : Nat) : List (Fin n) :=
+  e.pre ++ pow e.rep L ++ e.post
+
+/-- The counters an entry has: `0` for a word, `1` and up for a block. -/
+def Entry.valid (e : Entry n) (L : Nat) : Bool :=
+  if e.rep.isEmpty then decide (L = 0) else decide (1 ≤ L)
+
+/-- How the run that proves the rule of a block ends: on a halting
+    instruction; back in state `r`, leaving a word of the block `a`, with the
+    counter `c` when the block visited had the least counter the rule is
+    used for; never, by a stretch `loopB _ a b k` of the visit that comes
+    round beyond the repeated stretch; or never, by a configuration after `a`
+    steps that is the same `b` steps later, before it. -/
+inductive End (m : Nat) where
+  | halts
+  | back (r : Fin m) (a : Nat) (c : Nat)
+  | beyond (a b k : Nat)
+  | before (a b : Nat)
+
+/-- What the table has for an entry and an entering state. `small`: how the
+    visit is checked for each counter that is followed directly, the counter
+    `0` of a word or the counters `1, …, small.length` of a block. For a
+    block and the counters above those, the rule: `cut` cells of the word
+    with counter `0` come before the stretch repeated, and `fin` says how the
+    visit to that word ends. -/
+structure Row (m : Nat) where
+  small : List Hint
+  cut : Nat
+  fin : End m
+
+/-- The table of one side: entries, each with a row for every state. -/
+abbrev Table (m n : Nat) := List (Entry n × List (Row m))
+
+def entryAt (T : Table m n) (a : Nat) : Entry n :=
+  (T.getD a (⟨[], [], []⟩, [])).1
+
+def rowAt (T : Table m n) (a : Nat) (q : Fin m) : Row m :=
+  (T.getD a (⟨[], [], []⟩, [])).2.getD q.val ⟨[], 0, .halts⟩
+
+theorem valid_add {e : Entry n} {c : Nat} (h : e.valid c = true) (hc : 1 ≤ c) (j : Nat) :
+    e.valid (c + j) = true := by
+  unfold Entry.valid at h ⊢
+  cases he : e.rep.isEmpty with
+  | true =>
+    rw [he, if_pos rfl] at h
+    have := of_decide_eq_true h
+    omega
+  | false =>
+    rw [if_neg (by decide)]
+    exact decide_eq_true (by omega)
+
+/-- How a margin with the entry `a` and the counter `L` answers a state. -/
+inductive SAns (m : Nat) where
+  | halts
+  | never
+  /-- The head comes back in state `r`; the margin then has the entry `a`
+      with the counter `L`. -/
+  | returns (r : Fin m) (a : Nat) (L : Nat)
+
+section Table
+
+variable [NeZero n]
+
+/-- The only counter with which a word can be a word of the entry. -/
+def Entry.guess (e : Entry n) (w : List (Fin n)) : Nat :=
+  if e.rep.isEmpty then 0
+  else ((strip w).length - e.pre.length - e.post.length) / e.rep.length
+
+/-- The counter with which a word is a word of the entry, if there is one. -/
+def Entry.find (e : Entry n) (w : List (Fin n)) : Option Nat :=
+  if (e.valid (e.guess w) && eqPad (e.word (e.guess w)) w) = true then some (e.guess w)
+  else none
+
+theorem Entry.find_spec {e : Entry n} {w : List (Fin n)} {L : Nat} (h : e.find w = some L) :
+    e.valid L = true ∧ eqPad (e.word L) w = true := by
+  unfold Entry.find at h
+  by_cases hc : (e.valid (e.guess w) && eqPad (e.word (e.guess w)) w) = true
+  · rw [if_pos hc] at h
+    injection h with h
+    rw [← h]
+    exact Bool.and_eq_true_iff.1 hc
+  · rw [if_neg hc] at h
+    exact nomatch h
+
+/-- The first entry of the table a word is a word of, with the counter. -/
+def locate : Table m n → List (Fin n) → Option (Nat × Nat)
+  | [], _ => none
+  | e :: T, w =>
+    match e.1.find w with
+    | some L => some (0, L)
+    | none =>
+      match locate T w with
+      | some x => some (x.1 + 1, x.2)
+      | none => none
+
+theorem locate_spec : ∀ (T : Table m n) (w : List (Fin n)) (a L : Nat),
+    locate T w = some (a, L) →
+      a < T.length ∧ (entryAt T a).valid L = true ∧ eqPad ((entryAt T a).word L) w = true
+  | [], _, _, _, h => nomatch h
+  | e :: T, w, a, L, h => by
+    cases hf : e.1.find w with
+    | some L0 =>
+      have h' : some (0, L0) = some (a, L) := by
+        have : locate (e :: T) w = some (0, L0) := by simp only [locate, hf]
+        rw [this] at h
+        exact h
+      injection h' with h'
+      injection h' with e1 e2
+      subst e1
+      subst e2
+      exact ⟨Nat.succ_pos _, Entry.find_spec hf⟩
+    | none =>
+      cases hl : locate T w with
+      | none =>
+        have : locate (e :: T) w = none := by simp only [locate, hf, hl]
+        rw [this] at h
+        exact nomatch h
+      | some x =>
+        have : locate (e :: T) w = some (x.1 + 1, x.2) := by simp only [locate, hf, hl]
+        rw [this] at h
+        injection h with h
+        injection h with e1 e2
+        subst e1
+        subst e2
+        obtain ⟨h1, h2, h3⟩ := locate_spec T w x.1 x.2 hl
+        exact ⟨Nat.succ_lt_succ h1, h2, h3⟩
+
+/-- The cells from `P` outward hold the word of the entry `a` with the
+    counter `L`. -/
+def SHolds (T : Table m n) (a L : Nat) (f : Int → Fin n) (P : Int) : Prop :=
+  a < T.length ∧ (entryAt T a).valid L = true ∧ Hold f P ((entryAt T a).word L)
+
+theorem SHolds.ext {T : Table m n} {a L : Nat} {f g : Int → Fin n} {P : Int}
+    (h : ∀ x, P ≤ x → f x = g x) (hH : SHolds T a L f P) : SHolds T a L g P :=
+  ⟨hH.1, hH.2.1, fun i => by
+    rw [← h _ (by omega)]
+    exact hH.2.2 i⟩
+
+/-- What an answer says of the run from a configuration that has just stepped
+    onto the margin. -/
+def Says (M : TM m n) (T : Table m n) (c : PConf m n) : SAns m → Prop
+  | .halts => ∃ j, halting M (iter M j c)
+  | .never => ∀ j, ¬ halting M (iter M j c)
+  | .returns r a L => ∃ j, (∀ i, i ≤ j → ¬ halting M (iter M i c)) ∧
+      (iter M (j + 1) c).q = r ∧ (iter M (j + 1) c).p = c.p - 1 ∧
+      SHolds T a L (iter M (j + 1) c).f c.p ∧ ∀ x, x < c.p → (iter M (j + 1) c).f x = c.f x
+
+/-! ### A visit followed directly -/
+
+/-- The answer by following the visit of the word `w`: with a hint, never;
+    without, what `K` steps of the visit give. -/
+def direct (M : TM m n) (K : Nat) (T : Table m n) (h : Hint) (q : Fin m) (w : List (Fin n)) :
+    SAns m :=
+  match h with
+  | some _ => .never
+  | none =>
+    match vrun M K q (start w) with
+    | .halt => .halts
+    | .back r w' =>
+      match locate T w' with
+      | some x => .returns r x.1 x.2
+      | none => .halts
+    | .more _ _ => .never
+
+/-- The check of that answer: the certificate of the hint, or a visit that
+    ends within `K` steps, on a word of the table if it comes back. -/
+def directB (M : TM m n) (K : Nat) (T : Table m n) (h : Hint) (q : Fin m) (w : List (Fin n)) :
+    Bool :=
+  match h with
+  | some (a, b, k) => loopB M a b k q (start w)
+  | none =>
+    match vrun M K q (start w) with
+    | .halt => true
+    | .back _ w' => (locate T w').isSome
+    | .more _ _ => false
+
+theorem direct_sound {M : TM m n} {K : Nat} {T : Table m n} {h : Hint} {c : PConf m n}
+    {w : List (Fin n)} (hB : directB M K T h c.q w = true) (hc : Hold c.f c.p w) :
+    Says M T c (direct M K T h c.q w) := by
+  have hrep := rep_start c w hc
+  cases h with
+  | some x =>
+    obtain ⟨a, b, k⟩ := x
+    show ∀ j, ¬ halting M (iter M j c)
+    exact never_of_loopB hrep hB
+  | none =>
+    cases hv : vrun M K c.q (start w) with
+    | halt =>
+      have e : direct M K T none c.q w = .halts := by simp only [direct, hv]
+      rw [e]
+      obtain ⟨j, _, hj⟩ := run_halt K c c.q _ hrep hv
+      exact ⟨j, hj⟩
+    | more q' t' =>
+      simp only [directB, hv] at hB
+      exact Bool.noConfusion hB
+    | back r w' =>
+      simp only [directB, hv] at hB
+      cases hl : locate T w' with
+      | none =>
+        rw [hl] at hB
+        exact Bool.noConfusion hB
+      | some x =>
+        have e : direct M K T none c.q w = .returns r x.1 x.2 := by simp only [direct, hv, hl]
+        rw [e]
+        obtain ⟨h1, h2, h3⟩ := locate_spec T w' x.1 x.2 hl
+        obtain ⟨j, _, g1, g2, g3, g4, g5⟩ := run_back K c c.q _ hrep r w' hv
+        exact ⟨j, g1, g2, g3, ⟨h1, h2, hold_of_eqPad g4 h3⟩, g5⟩
+
+/-! ### The rule of a block -/
+
+/-- A stretch `loopB M a b k` of a visit that comes round, with the cell from
+    which the run then holds the zipper that comes round. -/
+def loopAt (M : TM m n) (a b k : Nat) (q : Fin m) (t : Tape n) : Option Nat :=
+  match vrun M a q t with
+  | .more q1 t1 =>
+    match vrun M b q1 ⟨t1.left.take k, t1.head, t1.right⟩ with
+    | .more q2 t2 =>
+      if 0 < b ∧ q2 = q1 ∧ extB ⟨t1.left.take k, t1.head, t1.right⟩ t2 = true then
+        some ((t1.left.length - (t1.left.take k).length) +
+          (t2.left.length - (t1.left.take k).length))
+      else none
+    | .halt => none
+    | .back _ _ => none
+  | .halt => none
+  | .back _ _ => none
+
+theorem loopAt_spec {M : TM m n} {a b k I : Nat} {q : Fin m} {t : Tape n}
+    (h : loopAt M a b k q t = some I) :
+    ∃ q1 t1 t2, vrun M a q t = .more q1 t1 ∧
+      vrun M b q1 ⟨t1.left.take k, t1.head, t1.right⟩ = .more q1 t2 ∧ 0 < b ∧
+      extB ⟨t1.left.take k, t1.head, t1.right⟩ t2 = true ∧
+      I = (t1.left.length - (t1.left.take k).length) +
+        (t2.left.length - (t1.left.take k).length) := by
+  cases ha : vrun M a q t with
+  | halt => simp only [loopAt, ha] at h; exact nomatch h
+  | back r w => simp only [loopAt, ha] at h; exact nomatch h
+  | more q1 t1 =>
+    cases hb : vrun M b q1 ⟨t1.left.take k, t1.head, t1.right⟩ with
+    | halt => simp only [loopAt, ha, hb] at h; exact nomatch h
+    | back r w => simp only [loopAt, ha, hb] at h; exact nomatch h
+    | more q2 t2 =>
+      simp only [loopAt, ha, hb] at h
+      split at h
+      · rename_i hc
+        injection h with h
+        obtain ⟨h1, h2, h3⟩ := hc
+        subst h2
+        exact ⟨q2, t1, t2, rfl, hb, h1, h3, h.symm⟩
+      · exact nomatch h
+
+/-- How the row answers a counter above those followed directly. -/
+def ruleAns (row : Row m) (L : Nat) : SAns m :=
+  match row.fin with
+  | .halts => .halts
+  | .back r a c => .returns r a (c + (L - (row.small.length + 1)))
+  | .beyond _ _ _ => .never
+  | .before _ _ => .never
+
+/-- The check of the end of a rule: the visit to the word `W` in the state
+    `q`, with the cuts before its cells `g` and `g + p`. -/
+def endB (M : TM m n) (K : Nat) (T : Table m n) (row : Row m) (q : Fin m) (W : List (Fin n))
+    (g p : Nat) : Bool :=
+  match row.fin with
+  | .halts =>
+    match vtr0 M g (g + p) K q (start W) with
+    | (.halt, c1, c2) => decide (c1 = c2)
+    | (.back _ _, _, _) => false
+    | (.more _ _, _, _) => false
+  | .back r a cc =>
+    match vtr0 M g (g + p) K q (start W) with
+    | (.back r' w', c1, c2) =>
+      decide (c1 = c2) && decide (r' = r) && decide (g + p ≤ w'.length) && decide (1 ≤ cc) &&
+        decide (a < T.length) && (entryAt T a).valid cc &&
+        decide (w'.take g ++ pow ((w'.drop g).take p) (row.small.length + 1) ++
+          (w'.drop g).take p ++ strip ((w'.drop g).drop p) = (entryAt T a).word cc) &&
+        decide (w'.take g ++ pow ((w'.drop g).take p) (row.small.length + 1) ++
+          (w'.drop g).take p ++ (w'.drop g).take p ++ strip ((w'.drop g).drop p) =
+            (entryAt T a).word (cc + 1))
+    | (.halt, _, _) => false
+    | (.more _ _, _, _) => false
+  | .beyond a0 b0 k =>
+    match loopAt M a0 b0 k q (start W) with
+    | some I =>
+      decide (g + p ≤ I) &&
+        match vtr0 M g (g + p) (b0 + a0) q (start W) with
+        | (.more _ _, c1, c2) => decide (c1 = c2)
+        | (.halt, _, _) => false
+        | (.back _ _, _, _) => false
+    | none => false
+  | .before a0 b0 =>
+    match vtr0 M g (g + p) a0 q (start W) with
+    | (.more q1 t1, c1, c2) =>
+      decide (c1 = c2) && decide (t1.left.length < g) && decide (0 < b0) &&
+        match vtr0 M g (g + p) b0 q1 t1 with
+        | (.more q2 t2, d1, _) =>
+          decide (d1 = []) && decide (q2 = q1) && decide (t2.left = t1.left) &&
+            decide (t2.head = t1.head) && eqPad t2.right t1.right
+        | (.halt, _, _) => false
+        | (.back _ _, _, _) => false
+    | (.halt, _, _) => false
+    | (.back _ _, _, _) => false
+
+/-- **Lemma S1 for one rule.** With the check of its end, the rule is right
+    for every counter: the visit to `a sᴸ⁺¹ b` ends as the row says. -/
+theorem end_sound {M : TM m n} {K : Nat} {T : Table m n} {row : Row m} {c : PConf m n}
+    {a s b : List (Fin n)} (ha : 0 < a.length) (hs : 0 < s.length)
+    (hB : endB M K T row c.q (a ++ s ++ b) a.length s.length = true) (L : Nat)
+    (hL : row.small.length < L) (hc : Hold c.f c.p (a ++ pow s (L + 1) ++ b)) :
+    Says M T c (ruleAns row L) := by
+  have hg : a.length ≠ a.length + s.length := by omega
+  cases hfin : row.fin with
+  | halts =>
+    have e : ruleAns row L = .halts := by simp only [ruleAns, hfin]
+    rw [e]
+    simp only [endB, hfin] at hB
+    cases hv : vtr0 M a.length (a.length + s.length) K c.q (start (a ++ s ++ b)) with
+    | mk o cc =>
+      obtain ⟨c1, c2⟩ := cc
+      rw [hv] at hB
+      cases o with
+      | back r w => exact Bool.noConfusion hB
+      | more q t => exact Bool.noConfusion hB
+      | halt =>
+        obtain ⟨hrun, hcs⟩ := vtr0_spec hg hv (of_decide_eq_true hB)
+        exact pump_halt ha hs c hrun hcs L hc
+  | back r a' cc =>
+    have e : ruleAns row L = .returns r a' (cc + (L - (row.small.length + 1))) := by
+      simp only [ruleAns, hfin]
+    rw [e]
+    simp only [endB, hfin] at hB
+    cases hv : vtr0 M a.length (a.length + s.length) K c.q (start (a ++ s ++ b)) with
+    | mk o cs =>
+      obtain ⟨c1, c2⟩ := cs
+      rw [hv] at hB
+      cases o with
+      | halt => exact Bool.noConfusion hB
+      | more q t => exact Bool.noConfusion hB
+      | back r' w' =>
+        have hB' : (decide (c1 = c2) && decide (r' = r) &&
+            decide (a.length + s.length ≤ w'.length) && decide (1 ≤ cc) &&
+            decide (a' < T.length) && (entryAt T a').valid cc &&
+            decide (w'.take a.length ++
+              pow ((w'.drop a.length).take s.length) (row.small.length + 1) ++
+              (w'.drop a.length).take s.length ++ strip ((w'.drop a.length).drop s.length) =
+                (entryAt T a').word cc) &&
+            decide (w'.take a.length ++
+              pow ((w'.drop a.length).take s.length) (row.small.length + 1) ++
+              (w'.drop a.length).take s.length ++ (w'.drop a.length).take s.length ++
+              strip ((w'.drop a.length).drop s.length) = (entryAt T a').word (cc + 1))) = true :=
+          hB
+        rw [Bool.and_eq_true, Bool.and_eq_true, Bool.and_eq_true, Bool.and_eq_true,
+          Bool.and_eq_true, Bool.and_eq_true, Bool.and_eq_true] at hB'
+        obtain ⟨⟨⟨⟨⟨⟨⟨h1, h2⟩, h3⟩, h4⟩, h5⟩, h6⟩, h7⟩, h8⟩ := hB'
+        obtain ⟨hrun, hcs⟩ := vtr0_spec hg hv (of_decide_eq_true h1)
+        rw [of_decide_eq_true h2] at hrun
+        obtain ⟨t, g1, g2, g3, g4, g5⟩ := pump_back ha hs c hrun hcs (of_decide_eq_true h3) L hc
+        refine ⟨t, g1, g2, g3, ⟨of_decide_eq_true h5,
+          valid_add h6 (of_decide_eq_true h4) _, ?_⟩, g5⟩
+        have hw := pump_words (of_decide_eq_true h7) (of_decide_eq_true h8)
+          (L - (row.small.length + 1))
+        have hsplit : w'.take a.length ++ pow ((w'.drop a.length).take s.length) (L + 1) ++
+            strip ((w'.drop a.length).drop s.length) =
+            (entryAt T a').word (cc + (L - (row.small.length + 1))) := by
+          have e1 : L + 1 = (row.small.length + 1) + (L - (row.small.length + 1) + 1) := by omega
+          rw [e1, pow_add, ← List.append_assoc]
+          exact hw
+        rw [← hsplit]
+        exact hold_strip g4
+  | beyond a0 b0 k =>
+    have e : ruleAns row L = .never := by simp only [ruleAns, hfin]
+    rw [e]
+    simp only [endB, hfin] at hB
+    cases hl : loopAt M a0 b0 k c.q (start (a ++ s ++ b)) with
+    | none =>
+      rw [hl] at hB
+      exact Bool.noConfusion hB
+    | some I =>
+      rw [hl] at hB
+      cases hv : vtr0 M a.length (a.length + s.length) (b0 + a0) c.q (start (a ++ s ++ b)) with
+      | mk o cs =>
+        obtain ⟨c1, c2⟩ := cs
+        rw [hv] at hB
+        have hB' : (decide (a.length + s.length ≤ I) &&
+            match (o, c1, c2) with
+            | (.more _ _, c1, c2) => decide (c1 = c2)
+            | (.halt, _, _) => false
+            | (.back _ _, _, _) => false) = true := hB
+        rw [Bool.and_eq_true] at hB'
+        obtain ⟨hI, hB2⟩ := hB'
+        cases o with
+        | halt => exact Bool.noConfusion hB2
+        | back r w => exact Bool.noConfusion hB2
+        | more q3 t3 =>
+          obtain ⟨hrun, hcs⟩ := vtr0_spec hg hv (of_decide_eq_true hB2)
+          obtain ⟨q1, t1, t2, k1, k2, k3, k4, k5⟩ := loopAt_spec hl
+          have hrep0 := rep_base c (a ++ s ++ b)
+          obtain ⟨_, hrep1⟩ := run_more a0 _ _ _ hrep0 q1 t1 k1
+          obtain ⟨_, hrep2⟩ := run_more b0 _ _ _ (rep_trunc hrep1 k) q1 t2 k2
+          have hrep3 := rep_ext hrep2 k4
+          rw [← iter_add] at hrep3
+          have eP : c.p + ((t1.left.length - (t1.left.take k).length : Nat) : Int) +
+              ((t2.left.length - (t1.left.take k).length : Nat) : Int) = c.p + (I : Int) := by
+            rw [k5]
+            omega
+          have hrep4 : Rep (c.p + (I : Int)) (iter M (b0 + a0) (base c (a ++ s ++ b))) q1
+              ⟨t1.left.take k, t1.head, t1.right⟩ := eP ▸ hrep3
+          exact pump_beyond ha hs c hrun hcs hrep4 (of_decide_eq_true hI) k3 k2 k4 L hc
+  | before a0 b0 =>
+    have e : ruleAns row L = .never := by simp only [ruleAns, hfin]
+    rw [e]
+    simp only [endB, hfin] at hB
+    cases hv : vtr0 M a.length (a.length + s.length) a0 c.q (start (a ++ s ++ b)) with
+    | mk o cs =>
+      obtain ⟨c1, c2⟩ := cs
+      rw [hv] at hB
+      cases o with
+      | halt => exact Bool.noConfusion hB
+      | back r w => exact Bool.noConfusion hB
+      | more q1 t1 =>
+        cases hv2 : vtr0 M a.length (a.length + s.length) b0 q1 t1 with
+        | mk o2 ds =>
+          obtain ⟨d1, d2⟩ := ds
+          have hB' : (decide (c1 = c2) && decide (t1.left.length < a.length) && decide (0 < b0) &&
+              match vtr0 M a.length (a.length + s.length) b0 q1 t1 with
+              | (.more q2 t2, d1, _) =>
+                decide (d1 = []) && decide (q2 = q1) && decide (t2.left = t1.left) &&
+                  decide (t2.head = t1.head) && eqPad t2.right t1.right
+              | (.halt, _, _) => false
+              | (.back _ _, _, _) => false) = true := hB
+          rw [hv2, Bool.and_eq_true, Bool.and_eq_true, Bool.and_eq_true] at hB'
+          obtain ⟨⟨⟨h1, h2⟩, h3⟩, hB2⟩ := hB'
+          cases o2 with
+          | halt => exact Bool.noConfusion hB2
+          | back r w => exact Bool.noConfusion hB2
+          | more q2 t2 =>
+            have hB3 : (decide (d1 = []) && decide (q2 = q1) && decide (t2.left = t1.left) &&
+                decide (t2.head = t1.head) && eqPad t2.right t1.right) = true := hB2
+            rw [Bool.and_eq_true, Bool.and_eq_true, Bool.and_eq_true, Bool.and_eq_true] at hB3
+            obtain ⟨⟨⟨⟨k1, k2⟩, k3⟩, k4⟩, k5⟩ := hB3
+            obtain ⟨hrun, hcs⟩ := vtr0_spec hg hv (of_decide_eq_true h1)
+            have hq2 : q2 = q1 := of_decide_eq_true k2
+            subst hq2
+            unfold vtr0 at hv2
+            rw [vtr_eq hg b0 q2 t1 _ [] [] rfl] at hv2
+            injection hv2 with e1 e2
+            injection e2 with e2 _
+            rw [List.append_nil, of_decide_eq_true k1] at e2
+            have hcs0 : vcs M a.length b0 q2 t1 = [] := List.reverse_eq_nil_iff.1 e2
+            exact pump_before hs c hrun hcs (of_decide_eq_true h3) e1 (of_decide_eq_true k3)
+              (of_decide_eq_true k4) k5 (of_decide_eq_true h2) hcs0 L hc
+
+/-- The check of the rule of the block `e` for the state `q`: the stretch
+    after `row.cut` cells of the word with the counter `0` is a period of the
+    block, and the visit to that word ends as the row says. -/
+def ruleB (M : TM m n) (K : Nat) (T : Table m n) (e : Entry n) (row : Row m) (q : Fin m) :
+    Bool :=
+  decide (1 ≤ row.cut) && decide (row.cut + e.rep.length ≤ (e.word 0).length) &&
+    decide ((e.word 0).take row.cut ++ ((e.word 0).drop row.cut).take e.rep.length ++
+      ((e.word 0).drop row.cut).take e.rep.length ++
+      ((e.word 0).drop row.cut).drop e.rep.length = e.word 1) &&
+    endB M K T row q (e.word 0) row.cut e.rep.length
+
+theorem rule_sound {M : TM m n} {K : Nat} {T : Table m n} {e : Entry n} {row : Row m}
+    {c : PConf m n} (hB : ruleB M K T e row c.q = true) (hne : e.rep.isEmpty = false) (L : Nat)
+    (hL : row.small.length < L) (hc : Hold c.f c.p (e.word L)) : Says M T c (ruleAns row L) := by
+  unfold ruleB at hB
+  rw [Bool.and_eq_true, Bool.and_eq_true, Bool.and_eq_true] at hB
+  obtain ⟨⟨⟨h1, h2⟩, h3⟩, h4⟩ := hB
+  have h1 := of_decide_eq_true h1
+  have h2 := of_decide_eq_true h2
+  have h3 := of_decide_eq_true h3
+  have hp : 0 < e.rep.length := by
+    cases hr : e.rep with
+    | nil => rw [hr] at hne; exact Bool.noConfusion hne
+    | cons x xs => exact Nat.succ_pos _
+  have hW : (e.word 0).take row.cut ++ ((e.word 0).drop row.cut).take e.rep.length ++
+      ((e.word 0).drop row.cut).drop e.rep.length = e.word 0 := by
+    rw [List.append_assoc, List.take_append_drop, List.take_append_drop]
+  have hla : ((e.word 0).take row.cut).length = row.cut := by
+    rw [List.length_take]
+    omega
+  have hls : (((e.word 0).drop row.cut).take e.rep.length).length = e.rep.length := by
+    rw [List.length_take, List.length_drop]
+    omega
+  have hword := pump_words (c := 0) (u := e.pre) (r := e.rep) (v := e.post) hW h3 L
+  rw [Nat.zero_add] at hword
+  refine end_sound (K := K) (a := (e.word 0).take row.cut)
+    (s := ((e.word 0).drop row.cut).take e.rep.length)
+    (b := ((e.word 0).drop row.cut).drop e.rep.length) (by omega) (by omega) ?_ L hL
+    (by rw [hword]; exact hc)
+  rw [hW, hla, hls]
+  exact h4
+
+/-! ### The answers of a table and its check -/
+
+/-- How the margin with the entry `a` and the counter `L` answers the state
+    `q`: by following the visit for the counters the row follows, and by the
+    rule above them. -/
+def sans (M : TM m n) (K : Nat) (T : Table m n) (a L : Nat) (q : Fin m) : SAns m :=
+  if a < T.length then
+    if (entryAt T a).rep.isEmpty then
+      if L = 0 then direct M K T ((rowAt T a q).small.getD 0 none) q ((entryAt T a).word 0)
+      else .halts
+    else if L ≤ (rowAt T a q).small.length then
+      direct M K T ((rowAt T a q).small.getD (L - 1) none) q ((entryAt T a).word L)
+    else ruleAns (rowAt T a q) L
+  else .halts
+
+/-- The check of a row. -/
+def rowB (M : TM m n) (K : Nat) (T : Table m n) (e : Entry n) (row : Row m) (q : Fin m) : Bool :=
+  if e.rep.isEmpty then directB M K T (row.small.getD 0 none) q (e.word 0)
+  else
+    ((List.range row.small.length).all fun i =>
+      directB M K T (row.small.getD i none) q (e.word (i + 1))) && ruleB M K T e row q
+
+/-- The first entry is the empty word. -/
+def headB (T : Table m n) : Bool :=
+  match T with
+  | [] => false
+  | e :: _ => e.1.pre.isEmpty && e.1.rep.isEmpty && e.1.post.isEmpty
+
+/-- **The check of the table of a side**: the empty word comes first, and the
+    row of every entry for every entering state passes. -/
+def checkB (M : TM m n) (K : Nat) (T : Table m n) : Bool :=
+  headB T && T.all fun x => (List.finRange m).all fun q =>
+    !entryB M q || rowB M K T x.1 (x.2.getD q.val ⟨[], 0, .halts⟩) q
+
+/-- **Lemma S1.** The answers of a table that passes are right. -/
+theorem sans_sound {M : TM m n} {K : Nat} {T : Table m n} (hT : checkB M K T = true)
+    (a L : Nat) (c : PConf m n) (hH : SHolds T a L c.f c.p) (hq : entryB M c.q = true) :
+    Says M T c (sans M K T a L c.q) := by
+  obtain ⟨ha, hval, hhold⟩ := hH
+  have hrow : rowB M K T (entryAt T a) (rowAt T a c.q) c.q = true := by
+    unfold checkB at hT
+    rw [Bool.and_eq_true] at hT
+    have h3 := List.all_eq_true.1 hT.2 _ (getD_mem T a (⟨[], [], []⟩, []) ha)
+    have h4 := List.all_eq_true.1 h3 c.q (List.mem_finRange c.q)
+    rw [Bool.or_eq_true] at h4
+    rcases h4 with h4 | h4
+    · rw [hq] at h4
+      exact Bool.noConfusion h4
+    · exact h4
+  unfold sans
+  rw [if_pos ha]
+  unfold rowB at hrow
+  unfold Entry.valid at hval
+  cases he : (entryAt T a).rep.isEmpty with
+  | true =>
+    rw [he, if_pos rfl] at hrow hval
+    have hL0 : L = 0 := of_decide_eq_true hval
+    rw [if_pos rfl, if_pos hL0]
+    rw [hL0] at hhold
+    exact direct_sound hrow hhold
+  | false =>
+    rw [he, if_neg (by decide)] at hrow hval
+    have hL1 : 1 ≤ L := of_decide_eq_true hval
+    rw [Bool.and_eq_true] at hrow
+    rw [if_neg (by decide)]
+    by_cases hs : L ≤ (rowAt T a c.q).small.length
+    · rw [if_pos hs]
+      have h5 := List.all_eq_true.1 hrow.1 (L - 1) (List.mem_range.2 (by omega))
+      have e1 : L - 1 + 1 = L := by omega
+      rw [e1] at h5
+      exact direct_sound h5 hhold
+    · rw [if_neg hs]
+      exact rule_sound hrow.2 he L (by omega) hhold
+
+end Table
+
 end Sweeper
 
 end Utmost
