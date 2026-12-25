@@ -130,15 +130,38 @@ Lean, one machine at a time (`decidability/certificates.md`):
    230,599 orbits with a halting instruction, two families are theorems in
    Lean and cover 139,471: never two left moves in a row, or never two right
    (`Frontier.machineDecidedBy_either`, any `m` and `n`), and one state that
-   cannot reach the other (`NeverLeft.machineDecidedBy`, two states). Five
-   more arguments, by hand, cover 76,385. The residue is 14,743 orbits with
-   no general argument (`decidability/structure/residue.txt`); the counts are
-   a script's, not the kernel's. `Utmost.Family` is the form in which a
-   family enters a class table. Open before the cell can be assembled:
-   `NeverLeft.decide` mentions `Classical.choice` (it recurses on a halting
-   proof that cites the one-state theorem), which a cell decider may not;
-   `Cell.rowOK` does not yet take a family; the hand arguments are not in
-   Lean; and it is not known how many residue machines get a certificate.
+   cannot reach the other (`NeverLeft.machineDecidedBy`, two states). Four
+   of the five further arguments are now theorems too, for any `m` and `n`,
+   covering 75,208 more: bounded crossings give a time bound
+   (`Crossing.machineDecidedBy`), with the one-cell test and the window test
+   as its instances (`Window.machineDecidedBy`), turns only on first visits
+   (`FirstVisit.machineDecidedBy`), and blank seas that absorb the head
+   (`Absorb.machineDecidedBy`). Their deciders are free of choice; the window
+   deciders simulate with a fuel too large to run out in practice, so they
+   decide only in principle on machines that do not halt. The Lean tests
+   agree with the counting scripts on every machine compared (compiled and
+   run natively; not a theorem). The fifth argument (1,177 orbits) is not
+   formalised. The residue is 14,743 orbits with no general argument
+   (`decidability/structure/residue.txt`): the default search finds a closed
+   set and rank for 12,965 of the 13,000 it was run on and no rank for 35
+   (`decidability/structure/`), and 1,743 are unsearched. `Utmost.Family` is
+   the form in which a family enters a class table.
+
+   The cell is assembled and lacks 33 machines (2026-12-25).
+   `Decidability.M2N3.decidedBy : DecidedBy Decidability.M2N3.decide`
+   (`lean/Decidability/M2N3.lean`) is stated over an emitted table that is
+   not in the repository, as a Lake target of its own (`lake build M2N3`,
+   outside the default build; commands in `lean/README.md`). A row of the
+   table passes if the machine has no halting transition (374,400 of the
+   604,999 least codes), is accepted by a family (139,471, by `Frontier` and
+   `NeverLeft`), has a closed set and rank (91,095: the whole search was
+   run), or has a decider and theorem of its own filed under its code
+   (`Cell.Proved`; none yet). 33 machines have none of these and are listed
+   in `decidability/data/2x3-no-certificate.tsv`. Until they are settled the
+   emitter stops, and the kernel has checked 22 of the 1,432 chunks, so
+   nothing is claimed for the cell. The one-state theorem and
+   `NeverLeft.decide` no longer mention `Classical.choice`. The estimate for
+   the full kernel check is 7 to 8 CPU-hours.
 3. **First new decidable cell, `(4, 2)`:** the lone open cell in the gap with
    no known Collatz-like machine. The 49 machines unexplained at span 10 are
    analysed by hand (`decidability/targets/4x2-open.md`): none is a
@@ -149,7 +172,22 @@ Lean, one machine at a time (`decidability/certificates.md`):
    enter the closed set (`lean/Utmost/Exempt.lean`), and the three machines
    are decided in Lean (`lean/Decidability/M4N2Free.lean`, 2026-12-25): the
    first `(4, 2)` machines decided here that the automatic certificate
-   cannot reach. The class is too
+   cannot reach. The case tree of the class is
+   `decidability/targets/4x2-structure.md` (2026-12-25). In Lean:
+   `decidedBy_of_irreducible` (`lean/Utmost/Reduce.lean`, any `m` and `n`)
+   reduces a class to the class with one state fewer and its own machines
+   with a strongly connected state graph and a halting transition, and
+   `M4N2.decidedBy_of_cores` (`lean/Decidability/Reducible.lean`) reduces
+   `(4, 2)` to deciders for the strongly connected three-state and
+   four-state binary machines, using the `(2, 2)` proof. By count, 82.1% of
+   the 55,958,553 orbits are not strongly connected. Five families argued by
+   hand take 7.4 million of the 10 million that are, and what is left is a
+   core of 2,518,395 strongly connected machines with no argument, which
+   holds all 153 machines the span-10 survey left open. A fourth machine
+   with a free loop was found among those 153; its certificate is in the
+   kernel and its exempt lemma is not yet (`M4N2FreeMore.lean`). Whether any
+   machine has two residue classes that both restart without input is still
+   open. The class is too
    large for a table alone (56 million certificates), so the route is
    structural families first — see `decidability/targets/4x2.md`.
 

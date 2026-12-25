@@ -73,6 +73,32 @@ UTM encoders (`StandardUTMWitness` / `UniformUTMWitness`) must be computable
   positive step count). Stated for any `TM m n`.
 - `Utmost/Pigeonhole.lean` — `exists_repeat`: among the first `n + 1` values of
   a sequence in `Fin n`, two are equal. No dependencies.
+- `Utmost/Position.lean` — The same machines with the head at an integer
+  position: `PConf` (a state, a position, a function from `Int` to symbols),
+  `PConf.next`, `PConf.iter`, and `HaltsAt M c T` (the run from `c` first
+  reaches a halting instruction after `T` steps). `PConf.ofTape` reads a
+  zipper as such a configuration, and `PConf.halting_of_run` and
+  `PConf.run_of_halting` carry halting between the two models. Also
+  reflection (`PConf.reflect`), translation (`PConf.next_shift`), and
+  `HaltsAt.no_repeat`: a halting run is never in one configuration twice. For
+  arguments about where the head is, which the zipper hides.
+- `Utmost/Crossing.lean` — The crossing lemma, for any `m` and `n`: if every
+  boundary is crossed at most `C` times in every halting run
+  (`Crossing.Bounded M C`), halting is decided by running the machine for a
+  number of steps computed from `C` and the tape (`Crossing.decide`,
+  `Crossing.machineDecidedBy`). `Crossing.bounded_of_lcross` reduces the
+  hypothesis to crossings in one direction, and `Crossing.machineDecidedBy_on`
+  allows a bound that depends on the tape. The proof compares the time the
+  head spends right of two boundaries with the same crossing sequence
+  (`pump`); it does not cut the tape.
+- `Utmost/Window.lean` — A test for the hypothesis of the crossing lemma that
+  the kernel can run on a machine: `Window.winTest M a b`, for a window of `a`
+  cells left of a boundary and `b + 1` right of it, and
+  `Window.family a b : Family m n`, the machines for which it or its mirror
+  image passes. `Window.cell` is the one-cell test and `Window.radius K` the
+  window of `K` cells each side. The test computes a number for every node of
+  the window and then checks them (`Window.check`); only the check is proved
+  to mean anything (`Window.bounded`).
 - `Utmost/TwoTag.lean` — The intermediate model for universality proofs:
   2-tag systems `TwoTag α` (`prod : α → Option (List α)`, `none` for a halting
   symbol) with `step`, `run`, `isHalted`, `Halts`. Also the pass lemmas
@@ -124,9 +150,27 @@ UTM encoders (`StandardUTMWitness` / `UniformUTMWitness`) must be computable
   moves a data symbol to the back, replaces a control symbol and the data
   symbol behind it by their production, and halts on a halting control
   symbol, halts exactly when the system in normal form does.
+- `Utmost/FirstVisit.lean` — `FirstVisit.family : Family m n`: the machines
+  that can turn from right to left only on a non-blank cell the head has not
+  been on before (`FirstVisit.Fresh`, test `freshB`), and their mirror images.
+  On a tape with `k` cells right of the head such a machine crosses every
+  boundary leftward at most `k + 1` times (`FirstVisit.lcross_le`), and
+  `Crossing.machineDecidedBy_on` gives the decider.
+- `Utmost/Absorb.lean` — `Absorb.family : Family m n`: the machines whose
+  head never comes back once it steps off the cells the tape was given on
+  (`Absorb.Soaks M` and the same of the mirror image, test `soaksB`). A
+  halting run on a tape of `h` cells takes fewer than `m · h · n ^ h + m`
+  steps (`Absorb.time_lt`), and the decider runs the machine that long.
 - `Decidability.lean` — Root import for proved decidable cells (`Decidability/M2N3.lean`, `M4N2.lean`, …).
 - `Decidability/Samples.lean` — Four emitted non-halting certificates checked
   by `decide +kernel`. They exercise the format; no cell rests on them.
+- `Decidability/WindowSamples.lean` — The window test run in the kernel on
+  three `(2, 3)` machines: the one-cell window, radius 1 and radius 2. No cell
+  rests on it.
+- `Decidability/StructureSamples.lean` — The tests of `Utmost.FirstVisit` and
+  `Utmost.Absorb` run in the kernel on one `(2, 3)` machine each, and the
+  decider of the second on a start that halts and on the blank tape. No cell
+  rests on it.
 - `Decidability/M2N3Slow.lean` — The six `(2, 3)` machines whose halting time
   is exponential in the input, each with `slowN_decided : MachineDecidedBy …`
   from a closed set and a rank. Not the cell: that needs every machine.

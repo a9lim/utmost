@@ -10,8 +10,9 @@ read. Each case carries one of four marks:
 - **conjecture**: expected, not shown.
 
 The split is not finished. Seven arguments cover 215,856 of the 230,599
-machines that have a halting instruction, and the first two of them, which
-cover 139,471, are theorems in Lean. The last case is a residue of 14,743
+machines that have a halting instruction, and six of them, which cover
+214,679, are theorems in Lean; the seventh, C6, shows only that a decider
+exists. The last case is a residue of 14,743
 machines for which this note has no argument, listed in
 [`../structure/residue.txt`](../structure/residue.txt). That is far from a
 short list of exceptions, and the section on the residue says what is known
@@ -29,11 +30,11 @@ symmetries, so the counts do not depend on the choice of representative.
 | C0 | no halting instruction | 374,400 | it never halts | Lean |
 | C1 | never two left moves in a row, or never two right moves in a row | 74,376 | the head stays within one cell of the furthest cell reached | Lean |
 | C2 | one state cannot reach the other | 65,095 | two one-state machines, one after the other | Lean |
-| C3 | one-cell test | 22,171 | every boundary is crossed a bounded number of times | hand |
-| C4 | turns happen only on first visits | 11,859 | at most `k + 1` turns on a tape with `k` non-blank cells | hand |
-| C5 | both blank seas absorb | 1,668 | the head never comes back from the blank tape | hand |
+| C3 | one-cell test | 22,171 | every boundary is crossed a bounded number of times | Lean |
+| C4 | turns happen only on first visits | 11,859 | at most `k + 1` turns on a tape with `k` non-blank cells | Lean |
+| C5 | both blank seas absorb | 1,668 | the head never comes back from the blank tape | Lean |
 | C6 | the direction of a move decides the next state | 1,177 | each blank sea answers by counting, as for one state | hand, existence only |
-| C7 | window test, radius 1 to 4 | 39,510 | as C3 | hand, on a hypothesis a program checks for each machine |
+| C7 | window test, radius 1 to 4 | 39,510 | as C3 | Lean, with a test the kernel runs for each machine |
 | C8 | none of the above | 14,743 | no argument here | numerical; 6 of them Lean |
 
 C1 to C7 sum to 215,856 and all eight to 230,599. The conditions of C1 to C6
@@ -164,7 +165,7 @@ simulation on 240 random starts over four machines of C2).
 So the guess that such a machine is in effect a one-state machine holds: it
 is two of them in a row.
 
-## The crossing lemma (hand)
+## The crossing lemma (Lean)
 
 **Lemma.** Suppose there is a number `C` such that in every halting
 computation of `M` every boundary is crossed at most `C` times. Let
@@ -205,7 +206,44 @@ The same holds on the left. So the head stays within `h + 2N` cells, which
 have fewer than `h + 2N` boundaries between them and one at each end that is
 never crossed; every step but the last crosses one, each at most `C` times. ∎
 
-## C3. The one-cell test (22,171, hand)
+**Lean.** `lean/Utmost/Crossing.lean`, for every `m` and `n`, on the positioned
+model of `lean/Utmost/Position.lean` (a state, a head position in `Int`, and a
+function from `Int` to symbols; `HaltsAt M c T` says that the run from `c`
+first reaches a halting instruction after `T` steps):
+
+```lean
+def Crossing.Bounded (M : TM m n) (C : Nat) : Prop :=
+  ∀ (c : PConf m n) (T : Nat), HaltsAt M c T → ∀ β : Int, (cross M c β T).length ≤ C
+
+def Crossing.decide (C : Nat) (M : TM m n) (q : Fin m) (t : Tape n) : Bool :=
+  (run M (fuel m C t) (.running q t)).isHalted
+
+theorem Crossing.machineDecidedBy (M : TM m n) (C : Nat) (h : Bounded M C) :
+    MachineDecidedBy M (Crossing.decide C M)
+
+theorem Crossing.bounded_of_lcross (M : TM m n) (B : Nat)
+    (h : ∀ c T, HaltsAt M c T → ∀ β : Int, lcross M c β T ≤ B) : Bounded M (2 * B + 1)
+```
+
+`cross M c β T` is the crossing sequence of the boundary between cells `β` and
+`β + 1` over the first `T` steps and `lcross` counts its leftward crossings.
+`fuel m C t` is `(h + 2·(m + 1)^C)·C + 1` for a tape whose two sides have `h`
+cells in all: the head stays within `(m + 1)^C` cells of the tape as given
+(`range_right`, `range_left`), a cruder count of the sequences than `N` above.
+
+The proof does not cut the tape. Take two boundaries `β < β'` in the right sea
+with the same crossing sequence. Every moment at which the head is right of
+`β` is matched to a moment at which it is right of `β'`, in the same state, at
+the same distance, over the same symbols (`matched_all`, by induction on time,
+using only that the tape right of `β` repeats with period `β' - β`, which a
+blank sea does). So the head spends at least as long right of `β'` as right of
+`β`. But right of `β'` is right of `β`, and a head that visits a cell between
+them is right of `β` and not of `β'` at that moment. The two counts
+contradict each other (`pump`). This needs no second computation and no
+statement about what a cut tape would do. `#print axioms`: the theorems use
+`propext`, `Classical.choice` and `Quot.sound`; `Crossing.decide` uses none.
+
+## C3. The one-cell test (22,171, Lean)
 
 **Condition.** Draw an arrow from instruction `e` to instruction `e'` when
 `e'` reads the symbol `e` writes and the state of `e'` is in `Tgt(d')`, where
@@ -223,7 +261,18 @@ most once per left-moving instruction, so every boundary is crossed leftward
 at most 5 times, in every computation. The crossing lemma applies with
 `C = 11`.
 
-## C4. Turns only on first visits (11,859, hand)
+**Lean.** `Window.cell` in `lean/Utmost/Window.lean`: the window test of C7
+with a window of one cell, the cell right of the boundary. A node is then a
+state and a symbol, which is an instruction, the head always leaves, and the
+nodes it can come back to are the arrows above. See C7 for the statement. The
+bound it proves is `m·n + 1 = 7` leftward crossings, so `C = 15`.
+
+The Lean test and `cell_test` of `cases.py` are different programs. Compiled,
+the Lean test gives the same answer as `cell_test` on all 230,599
+representatives, in each direction. That comparison is a native run and is not
+a theorem; that exactly 22,171 representatives are in C3 is from `cases.py`.
+
+## C4. Turns only on first visits (11,859, Lean)
 
 **Condition.** No instruction (state `q`, symbol `s`) that moves left has both
 `q` in `Tgt(R)` and `s` in `W(L) ∪ {0}`. Or the mirror image.
@@ -247,7 +296,42 @@ of the hull, and each stretch is at most `h + 2m·(2k + 3)` long: the time is
 at most `(2k + 3)·(h + 2m·(2k + 3)) + 1`, quadratic in the length of the tape.
 The decider runs the machine that long.
 
-## C5. Both seas absorb (1,668, hand)
+**Lean.** `lean/Utmost/FirstVisit.lean`, for every `m` and `n`:
+
+```lean
+def FirstVisit.Fresh (M : TM m n) : Prop :=
+  ∀ q s w p, M.trans q s = .step w .L p → leadsR M q = true →
+    s ≠ blank n ∧ writesL M s = false
+
+theorem FirstVisit.lcross_le {M : TM m n} (H : Fresh M) (c : PConf m n) (k : Nat)
+    (hE : ∀ x, c.p + k < x → c.f x = blank n) (β : Int) (t : Nat) :
+    lcross M c β t ≤ k + 1
+
+theorem FirstVisit.machineDecidedBy (M : TM m n)
+    (h : (freshB M || freshB M.reflect) = true) : MachineDecidedBy M (FirstVisit.decide M)
+
+def FirstVisit.family : Family m n
+```
+
+The first paragraph of the argument is proved as stated, in a form that needs
+no notion of a visited cell: cells right of the head and not beyond the
+rightmost cell reached hold a symbol written by a move left (`written`), and
+cells beyond it hold what the tape started with (`untouched`). Both are
+one-step invariants. The second paragraph is not proved. Lean gets the
+decider another way: between two leftward crossings of a boundary there is a
+turn, so on a tape with `k` cells right of the head every boundary is crossed
+leftward at most `k + 1` times (`lcross_le`), and the crossing lemma holds
+with a bound that depends on the tape (`Crossing.machineDecidedBy_on`). The
+decider that comes out runs for a number of steps exponential in the length
+of the tape. That the time is really quadratic is the hand argument above and
+is not in Lean.
+
+`#print axioms`: `freshB` and `FirstVisit.decide` use `propext`; the theorems
+use `propext`, `Classical.choice` and `Quot.sound`. Compiled, `freshB` gives
+the same answer as `first_visit_test` of `cases.py` on all 230,599
+representatives, in each direction.
+
+## C5. Both seas absorb (1,668, Lean)
 
 **Condition.** A state `q` is *absorbed* to the right when, started on blank
 tape moving right, it never turns back: following `q` on blanks, it halts, or
@@ -261,6 +345,33 @@ within `m` steps or runs right for ever. Before that the head is inside the
 hull, where there are `m·h·n^h` configurations, so it has left, halted or
 looped within that many steps. Bounded space: the decider runs the machine for
 `m·h·n^h + m` steps.
+
+**Lean.** `lean/Utmost/Absorb.lean`, for every `m` and `n`, with the argument
+and the bound as above (`h` is `width t`, the head and the two lists of the
+tape as given, which contains the hull):
+
+```lean
+def Absorb.Soaks (M : TM m n) : Prop :=
+  ∀ q s w p, M.trans q s = .step w .R p → soak M m p = true
+
+theorem Absorb.time_lt {M : TM m n} (hR : Soaks M) (hL : Soaks M.reflect) (q : Fin m)
+    (t : Tape n) {T : Nat} (hT : HaltsAt M (PConf.ofTape q 0 t) T) :
+    T < m * width t * n ^ width t + m
+
+theorem Absorb.machineDecidedBy (M : TM m n) (h : (soaksB M && soaksB M.reflect) = true) :
+    MachineDecidedBy M (Absorb.decide M)
+
+def Absorb.family : Family m n
+```
+
+`soak M m p` follows `p` over blanks for `m` steps and fails if it moves left.
+`#print axioms`: `soaksB` uses `propext`, `Absorb.decide` none, the theorems
+`propext`, `Classical.choice` and `Quot.sound`. Compiled, `soaksB M` and
+`soaksB M.reflect` give the same answers as `sea_absorbing` of `cases.py` for
+right and left on all 230,599 representatives.
+`lean/Decidability/StructureSamples.lean` runs this test and the one of C4 in
+the kernel on one machine each, and this decider on a start that halts and on
+the blank tape.
 
 ## C6. The direction of a move decides the next state (1,177, hand, existence only)
 
@@ -296,7 +407,7 @@ that change and did not carry it out.
 
 Machines of C6 can take exponentially long to halt; see the counters below.
 
-## C7. The window test (39,510, hand on a computed hypothesis)
+## C7. The window test (39,510, Lean)
 
 **Condition, for radius `K`.** Take a window of `2K` cells, `K` on each side
 of one boundary. A node is (contents of the window, head position in it,
@@ -328,6 +439,64 @@ property one reads off a table, and nobody has looked at 39,510 graphs. A
 second implementation of the test in `cases.py` agrees with `crossing.c` on
 all 55,430 machines that reached the test at radius 1 before C6 was added, and
 on a sample of 200 at radius 2.
+
+**Lean.** `lean/Utmost/Window.lean`, for every `m` and `n` and a window of `a`
+cells left of the boundary and `b + 1` right of it:
+
+```lean
+def Window.winTest (M : TM m n) (a b : Nat) : Bool
+
+theorem Window.bounded_of_winTest (M : TM m n) (a b : Nat) (h : winTest M a b = true) :
+    Crossing.Bounded M (2 * labBound m n a b + 1)        -- labBound = m·n^(a+b+1) + 1
+
+theorem Window.machineDecidedBy (a b : Nat) (M : TM m n)
+    (h : (winTest M a b || winTest M.reflect a b) = true) :
+    MachineDecidedBy M (Window.decide a b M)
+
+def Window.family (a b : Nat) : Family m n
+def Window.cell : Family m n := family 0 0               -- C3
+def Window.radius (K : Nat) : Family m n := family K (K - 1)
+```
+
+The test does not compute components. What is proved is about *labels*: a
+number for each node, `0` for a node from which the head never leaves the
+window, and otherwise at most `labBound` and never smaller than the label of a
+node one step on (in the window or by coming back), and larger by one if that
+step crossed the boundary leftward. `Window.check` tests this at every node,
+and `Window.bounded` shows that labels passing the check bound the leftward
+crossings of every boundary in every halting run by `labBound`: the label plus
+the crossings made so far never grows. Nothing is assumed about where the
+labels come from. `winTest` computes them (follow each node to where the head
+leaves, and fill a table for the nodes of re-entry by repeated passes) and
+then runs the check; no statement is proved about that computation and none is
+needed. Labels exist exactly when no component has both a leftward crossing
+and an outer edge, so the test is the one above.
+
+`#print axioms`: `winTest` and `Window.decide` use `propext`; the theorems
+use `propext`, `Classical.choice` and `Quot.sound`.
+`lean/Decidability/WindowSamples.lean` runs the test in the kernel on one
+machine for each of the one-cell window, radius 1 and radius 2.
+
+What is not in Lean: the counts, and that the Lean test passes exactly the
+machines `crossing.c` passes. It cannot pass more, since labels that pass the
+check exist only when no component is bad. It could pass fewer: the search
+gives up when a label would exceed `8·(a + b + 1) + 8` (`Window.labCap`; the
+largest label met at radius 3 was 13). Compiled, it gives the same answer as
+`crossing.c` in each direction
+
+- at radius 1, on all 230,599 representatives;
+- at radius 2, on all 54,253 that reach C7 (38,214 pass, which is
+  23,963 + 14,251);
+- at radius 3, on the 1,231 that pass there and not at radius 2, and on 1,500
+  of the 14,808 that fail;
+- at radius 4, on the 65 that pass and on 40 of the 14,743 that fail.
+
+So no machine is known to be lost. In the kernel, on a machine given by its
+code (`TM.ofCode`), the test takes about 10 ms for the one-cell window, 60 ms
+at radius 1, 1 s at radius 2 and 15 s at radius 3. The decider is
+`Crossing.decide` with `C = 2·labBound + 1`, a bound far too large to run for
+any but the one-cell window; it is a decider in the sense the definition asks
+for and no more.
 
 Larger radii add little: 65 machines at radius 4. Many machines of C8 do have
 boundedly many crossings in every halting computation but no window shows it,
@@ -448,10 +617,13 @@ family is never evaluated by the kernel, only its test. The families of the
 `FAMILIES` in `src/family.rs`; [`2x3.md`](2x3.md) has the counts and the
 build.
 
-C3, C4 and C5 are also tests on the table, with deciders that just run the
-machine for a computed number of steps, so each would be a `Family` once its
-bound is proved in Lean: 35,698 more rows. C7 is a test on the machine too,
-but an expensive one for the kernel (a graph on up to 104,976 nodes).
+C3, C4, C5 and C7 are families as well: `Window.cell`, `FirstVisit.family`,
+`Absorb.family` and `Window.radius K`, 75,208 more rows. The tests of C3, C4
+and C5 cost the kernel milliseconds a machine. That of C7 costs about 60 ms at
+radius 1, 1 s at radius 2 and 15 s at radius 3, so the 15,547 machines beyond
+radius 1 are hours of kernel time in all. A window test that fails costs more
+than one that passes, so a row does better to name the window it passes by
+than to try them in turn.
 
 ## Three starting guesses, and what became of them
 
@@ -481,6 +653,19 @@ python3 decidability/structure/cases.py all23.txt --crossing ./crossing \
 About two minutes. The script prints the table above and where the seven
 exponential machines fall.
 
+The tests of the Lean families, compiled, for comparison with the script
+(`leantests/Main.lean` says what each column is):
+
+```
+cd decidability/structure/leantests && lake build leantests
+.lake/build/bin/leantests < all23.txt             # C4 and C5, both directions
+.lake/build/bin/leantests 0,0 1,0 < all23.txt     # one cell and radius 1
+./crossing 1 < all23.txt                          # the columns to compare with
+```
+
+One cell and radius 1 take about a minute on all representatives, radius 2
+about 10 ms a machine, radius 3 up to half a second, radius 4 about 10 s.
+
 Also run while writing this, as checks on the hand arguments and not as part
 of them: 4,800 simulated runs for each of C3, C4 and C5 (120 machines, 40
 random starts of span up to 10, 1,500 steps), testing the claim each argument
@@ -492,7 +677,12 @@ first visit to a non-blank cell; no turn after leaving the hull. No violation.
 - The counts of C1 and C2 are from `cases.py`, not from Lean. The Lean
   theorems say that a machine passing the test is decided; how many machines
   pass is counted outside the kernel.
-- C3, C4 and C5 are not formalised. C4 and C5 need no lemma beyond their own
-  paragraph; C3 needs the crossing lemma, which is the largest piece.
+- The counts of C3, C4, C5 and C7 are from `cases.py` and `crossing.c` in the
+  same way. Each section says on which machines the Lean test was compared
+  with the script's.
+- For C4 the Lean decider runs for a time exponential in the tape; the
+  quadratic bound is by hand. For C3 and C7 the decider's bound is too large
+  to run. A window test that the kernel runs faster would need no new proof,
+  only another way to compute the labels that `Window.check` checks.
 - C6 needs its constants computed.
 - C8.
