@@ -269,6 +269,17 @@ UTM encoders (`StandardUTMWitness` / `UniformUTMWitness`) must be computable
   run are such a sequence, and `machineDecidedBy` that running `k` steps
   decides the machine. The test and the decider depend on no axiom, the
   theorem on `propext` and `Quot.sound`.
+- `Utmost/Paste.lean` — Cut and paste at a crossing sequence, for any
+  machine (Lemma P of section 23.3 of the note, which takes it from the
+  literature). `cs M S t c` is the list of states in which the run from `c`
+  changes side at a cut in its first `t` steps. `paste`: two runs that start
+  on one side of a cut and have the same crossing sequence there paste into
+  a run, the tape of the first on that side and of the second on the other;
+  the paste has, at any cut lying on one side, the crossing sequence of the
+  run that side came from. `pump_run`: a run with the same crossing sequence
+  at two cuts is still a run when the cells between them are repeated any
+  number of times, and `pump_halting`: if it ended on a halting instruction
+  it still does. On `PConf`; no family rests on it yet.
 - `Utmost/Route.lean` — A `Route` is a test on the table and a decider with
   no proof attached, so that a class decider built from routes depends on no
   axiom the proofs of the families use. `Route.first` answers by the first

@@ -400,6 +400,163 @@ theorem paste (M : TM m n) :
               hG, hg]
             rfl
 
+/-! ## Shifting a configuration -/
+
+/-- The configuration moved `d` cells to the right. -/
+def shift (d : Int) (c : PConf m n) : PConf m n :=
+  ⟨c.q, c.p + d, fun x => c.f (x - d)⟩
+
+theorem next_shift' (M : TM m n) (d : Int) (c : PConf m n) :
+    next M (shift d c) = shift d (next M c) := by
+  have hsym : (shift d c).f (shift d c).p = c.f c.p := by
+    show c.f (c.p + d - d) = c.f c.p
+    rw [Int.add_sub_cancel]
+  cases hM : M.trans c.q (c.f c.p) with
+  | halt =>
+    have hG : M.trans (shift d c).q ((shift d c).f (shift d c).p) = .halt := by
+      rw [hsym]
+      exact hM
+    rw [next_of_halt hM, next_of_halt hG]
+  | step w dir q' =>
+    have hG : M.trans (shift d c).q ((shift d c).f (shift d c).p) = .step w dir q' := by
+      rw [hsym]
+      exact hM
+    rw [next_of_step hM, next_of_step hG]
+    refine ext' rfl ?_ fun x => ?_
+    · show c.p + d + dir.delta = c.p + dir.delta + d
+      omega
+    · show (if x = c.p + d then w else c.f (x - d)) = (if x - d = c.p then w else c.f (x - d))
+      by_cases hx : x = c.p + d
+      · rw [if_pos hx, if_pos (by omega)]
+      · rw [if_neg hx, if_neg (by omega)]
+
+theorem iter_shift (M : TM m n) (d : Int) (c : PConf m n) :
+    ∀ t, iter M t (shift d c) = shift d (iter M t c)
+  | 0 => rfl
+  | t + 1 => by
+    show next M (iter M t (shift d c)) = shift d (next M (iter M t c))
+    rw [iter_shift M d c t, next_shift']
+
+theorem cs_shift (M : TM m n) (S : Int → Bool) (d : Int) :
+    ∀ (t : Nat) (c : PConf m n), cs M S t (shift d c) = cs M (fun x => S (x + d)) t c
+  | 0, _ => rfl
+  | t + 1, c => by
+    by_cases h : S ((next M c).p + d) = S (c.p + d)
+    · rw [cs_succ_same (S := S) t (show S (next M (shift d c)).p = S (shift d c).p by
+        rw [next_shift']; exact h), cs_succ_same (S := fun x => S (x + d)) t h, next_shift',
+        cs_shift M S d t]
+    · rw [cs_succ_cross (S := S) t (show ¬ S (next M (shift d c)).p = S (shift d c).p by
+        rw [next_shift']; exact h), cs_succ_cross (S := fun x => S (x + d)) t h, next_shift',
+        cs_shift M S d t]
+      rfl
+
+/-! ## Repeating a stretch -/
+
+/-- `c` with the `l` cells after `γ` written `j + 1` times in place of once:
+    up to `γ + l` it is `c`, and beyond it is the same with one repetition
+    fewer, moved `l` cells to the right. -/
+def pump (c : PConf m n) (γ l : Int) : Nat → PConf m n
+  | 0 => c
+  | j + 1 => glue (upTo (γ + l)) c (shift l (pump c γ l j))
+
+/-- The same made from the configuration `e` a run ends in: its state and
+    head are those of `e`, moved with the cells beyond the stretch if the head
+    of `e` is there. -/
+def pumpEnd (e : PConf m n) (γ l : Int) : Nat → PConf m n
+  | 0 => e
+  | j + 1 => fin (upTo (γ + l)) e (shift l (pumpEnd e γ l j))
+
+theorem pump_p (c : PConf m n) (γ l : Int) : ∀ j, (pump c γ l j).p = c.p
+  | 0 => rfl
+  | _ + 1 => rfl
+
+/-- **Lemma P.** A run whose head starts at or before the cell `γ` and that
+    has the same crossing sequence at the cut after `γ` and at the cut after
+    `γ + l` is still a run when the `l` cells between the cuts are repeated:
+    the repeated configuration runs to the repeated end, and its crossing
+    sequence at the cut after `γ` is the one it was. -/
+theorem pump_run (M : TM m n) (c : PConf m n) (γ l : Int) (hl : 0 < l) (T : Nat) (hc : c.p ≤ γ)
+    (h : cs M (upTo γ) T c = cs M (upTo (γ + l)) T c) :
+    ∀ j, ∃ t, iter M t (pump c γ l j) = pumpEnd (iter M T c) γ l j ∧
+      cs M (upTo γ) t (pump c γ l j) = cs M (upTo γ) T c
+  | 0 => ⟨T, rfl, rfl⟩
+  | j + 1 => by
+    obtain ⟨t, e1, e2⟩ := pump_run M c γ l hl T hc h j
+    have hside : (fun x => upTo (γ + l) (x + l)) = upTo γ := by
+      funext x
+      show decide (x + l ≤ γ + l) = decide (x ≤ γ)
+      by_cases hx : x ≤ γ
+      · rw [decide_eq_true hx, decide_eq_true (by omega)]
+      · rw [decide_eq_false hx, decide_eq_false (by omega)]
+    have hcs : cs M (upTo (γ + l)) T c = cs M (upTo (γ + l)) t (shift l (pump c γ l j)) := by
+      rw [cs_shift, hside, e2, h]
+    obtain ⟨tG, g1, _, g3⟩ := paste M (T + t) T t (Nat.le_refl _) (upTo (γ + l))
+      (isSide_upTo _) c (shift l (pump c γ l j)) (decide_eq_true (by omega))
+      (by
+        show decide ((pump c γ l j).p + l ≤ γ + l) = true
+        rw [pump_p]
+        exact decide_eq_true (by omega)) hcs
+    refine ⟨tG, ?_, ?_⟩
+    · show iter M tG (glue (upTo (γ + l)) c (shift l (pump c γ l j))) =
+        fin (upTo (γ + l)) (iter M T c) (shift l (pumpEnd (iter M T c) γ l j))
+      rw [g1, iter_shift, e1]
+    · refine (g3 (upTo γ)).1 fun x y hx hy => ?_
+      have h1 : ¬ x ≤ γ + l := of_decide_eq_false hx
+      have h2 : ¬ y ≤ γ + l := of_decide_eq_false hy
+      show decide (x ≤ γ) = decide (y ≤ γ)
+      rw [decide_eq_false (by omega), decide_eq_false (by omega)]
+
+/-- Where the head of the repeated end is: where it was, if that is at or
+    before the second cut, and beyond every repetition otherwise. -/
+theorem pumpEnd_p (e : PConf m n) (γ l : Int) (hl : 0 < l) :
+    ∀ j, (e.p ≤ γ + l → (pumpEnd e γ l j).p = e.p) ∧ (γ + l < e.p → γ + l < (pumpEnd e γ l j).p)
+  | 0 => ⟨fun _ => rfl, fun h => h⟩
+  | j + 1 => by
+    constructor
+    · intro h
+      show (fin (upTo (γ + l)) e (shift l (pumpEnd e γ l j))).p = e.p
+      unfold fin
+      rw [if_pos (show upTo (γ + l) e.p = true from decide_eq_true h)]
+      rfl
+    · intro h
+      have ih := (pumpEnd_p e γ l hl j).2 h
+      show γ + l < (fin (upTo (γ + l)) e (shift l (pumpEnd e γ l j))).p
+      unfold fin
+      rw [if_neg (show ¬ upTo (γ + l) e.p = true by
+        rw [show upTo (γ + l) e.p = false from decide_eq_false (by omega)]; decide)]
+      show γ + l < (pumpEnd e γ l j).p + l
+      omega
+
+/-- If the run ends on a halting instruction, so does the repeated one. -/
+theorem pump_halting (M : TM m n) (e : PConf m n) (γ l : Int) (hl : 0 < l) (he : halting M e) :
+    ∀ j, halting M (pumpEnd e γ l j)
+  | 0 => he
+  | j + 1 => by
+    have ih := pump_halting M e γ l hl he j
+    show M.trans (fin (upTo (γ + l)) e (shift l (pumpEnd e γ l j))).q
+      ((fin (upTo (γ + l)) e (shift l (pumpEnd e γ l j))).f
+        (fin (upTo (γ + l)) e (shift l (pumpEnd e γ l j))).p) = .halt
+    by_cases hp : e.p ≤ γ + l
+    · have hS : upTo (γ + l) e.p = true := decide_eq_true hp
+      unfold fin
+      rw [if_pos hS]
+      show M.trans e.q (if upTo (γ + l) e.p then e.f e.p else _) = .halt
+      rw [if_pos hS]
+      exact he
+    · have hS : upTo (γ + l) e.p = false := decide_eq_false hp
+      have hq := (pumpEnd_p e γ l hl j).2 (by omega)
+      have hZ : nt (upTo (γ + l)) ((pumpEnd e γ l j).p + l) = true := by
+        show (!decide ((pumpEnd e γ l j).p + l ≤ γ + l)) = true
+        rw [decide_eq_false (by omega)]
+        rfl
+      unfold fin
+      rw [if_neg (by rw [hS]; decide)]
+      show M.trans (pumpEnd e γ l j).q
+        (if nt (upTo (γ + l)) ((pumpEnd e γ l j).p + l) then
+          (pumpEnd e γ l j).f ((pumpEnd e γ l j).p + l - l) else _) = .halt
+      rw [if_pos hZ, Int.add_sub_cancel]
+      exact ih
+
 end Paste
 
 end Utmost
