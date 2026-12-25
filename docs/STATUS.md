@@ -258,12 +258,12 @@ Lean, one machine at a time (`decidability/certificates.md`):
      (`lean/Decidability/M4N2/Core.lean`): `(4, 2)` is decided once `(3, 2)`
      is, which it now is, and every machine of a Lean-defined core is. The
      core is the machines whose states all reach each other, with a halting
-     transition, that seventeen tests reject. Under it is
+     transition, that eighteen tests reject. Under it is
      `decidedBy_of_irreducible` (`lean/Utmost/Reduce.lean`, any `m` and
      `n`), which reduces a class to the class with one state fewer and its
      own strongly connected machines. The decider's axioms are `propext`
      and `Quot.sound`.
-   - **The seventeen routes**, each a family proved in Lean for any number
+   - **The eighteen routes**, each a family proved in Lean for any number
      of states (`lean/Utmost/`), tests and deciders free of
      `Classical.choice`, in the order of the theorem: one-sided, fenced,
      one-ink, pushdown, sustained-3 (the five of the case tree; formalising
@@ -278,7 +278,9 @@ Lean, one machine at a time (`decidability/certificates.md`):
      the margin answers the head), carry (one side finite and the other a
      row of blocks of one to three cells in which a request is handed on in
      a bounded number of ways), sweep (a block visited with two cuts that
-     carry the same crossing sequence, on one side), and four windows.
+     carry the same crossing sequence, on one side), four windows, and
+     typed again with wider bounds (256 margin words, 64 cells, 16,384
+     steps, where the first has 64, 32 and 4,096).
      `one-turn`, `carry` and `sweep` became Lean theorems and routes on
      2026-12-25; formalising `carry` repaired a gap in its hand argument,
      and `sweep` needed a finite certificate where the hand argument
@@ -290,13 +292,15 @@ Lean, one machine at a time (`decidability/certificates.md`):
    - **The count** (`lake exe cores 4 2`, the Lean tests compiled). 82.1%
      of the orbits are not strongly connected. Of the 10 million that are,
      the five routes of the tree leave 2,553,502; the first eleven leave
-     202,989; `carry` takes 104,734 and `sweep` 11,434; **86,821** are left
-     before the windows, which take none of a sample of 9,182. So the Lean
-     core is **at most 86,821** orbits. It was about 1.17 million with
-     twelve tests and at most 207,619 with fifteen. The three-state core,
-     by the same routes, is exactly 68 (it was 275), and `(3, 2)` is
-     decided in any case.
-   - **What the 86,821 are**: the counting tool's own core of 114,161 less
+     202,989; `carry` takes 104,734 and `sweep` 11,434, which leaves
+     86,821; the windows take none of a sample of 9,182, and the wide
+     `typed` takes 1,012. So the Lean core is **at most 85,809** orbits. It
+     was about 1.17 million with twelve tests and at most 207,619 with
+     fifteen. The three-state core, by the same routes, is exactly 67 (it
+     was 275), and `(3, 2)` is decided in any case.
+   - **What the 85,809 are**: the 86,821 the first seventeen routes leave,
+     less the 1,012 of the wide `typed`. The 86,821 are the counting
+     tool's own core of 114,161 less
      what `dead-halt-20` and `sweep` take of it, which leaves 86,715, and
      106 machines with a single left instruction, the loop on a blank whose
      turn writes a blank; by a hand analysis those are deterministic
@@ -310,9 +314,11 @@ Lean, one machine at a time (`decidability/certificates.md`):
    - **Certificates for the core** (`decidability/targets/4x2-docket.md`).
      The search at 5 s a machine, run over the whole core on 2026-12-25
      (11.6 CPU-hours), gives a closed set and a rank to 80,871 of the
-     86,821, each checked by the Rust checker and none yet by the kernel;
-     5,950 have none (5,407 cut off at 5 s, 522 with a closed set and no
-     rank, 21 with no closed set). The store is 160 MB and is not in the
+     86,821 the first seventeen routes leave, each checked by the Rust
+     checker and none yet by the kernel; 5,950 have none (5,407 cut off at
+     5 s, 522 with a closed set and no rank, 21 with no closed set). Of
+     the 85,809 of the core that is 79,973 with a certificate and 5,836
+     without. The store is 160 MB and is not in the
      repository yet. A longer search takes more: of 4,000 machines drawn
      from the tool's core, 3,859 get a closed set and a rank at 30 s. Of the 141 that do not, 128 now
      have a certificate in the same format
@@ -327,6 +333,33 @@ Lean, one machine at a time (`decidability/certificates.md`):
      certificate, of which the recipe certifies 88% and leaves 200 to 700,
      by kind mostly zigzags and counters. The sample cannot exclude a kind
      rarer than about 90 machines.
+   - **The thirteen, 2026-12-25: four decided, nine open.** Two counters
+     and two zigzags are decided in Lean
+     (`lean/Decidability/M4N2/Docket/CounterA.lean`, `CounterB.lean`,
+     `Zigzag1.lean`, `Zigzag8.lean`; deciders at `propext` and
+     `Quot.sound`, each agreeing with plain runs on every tape of up to
+     seven or eight cells). The counters went by a rank with one whole
+     state exempt and an induction on the half-tape that state's pass reads
+     once; one zigzag was in `typed` all along with 77 margin words where
+     the route allows 64, and the other took a hand proof of 450 lines on
+     a new lemma (`lean/Utmost/Local.lean`: a closed set that does not look
+     at one side lets that side be taken blank). Open: six zigzags, whose
+     trail is a stack of block lengths and not a finite state; the third
+     counter, reduced in Lean to one hypothesis (`CounterC.FrontierHalts`:
+     it halts from `C` on a blank with blanks to the right), with a
+     potential that falls at every visit in 5 million of them and is not
+     well-founded; the bouncer; the glider.
+   - **A family found on the way, not in Lean: the trail.** Follow the
+     machine as a walk over one side and type the tape it leaves behind,
+     as `typed` does, but only for the trails the walk makes, with no
+     closed set and no rank (`decidability/docket4x2/trail.py`, soundness
+     argued by hand, 0 mismatches against runs on 600,000 starts). The
+     prototype finds a table for 1,921 of 2,000 machines drawn from the
+     core, for 258 of 320 drawn from the 5,950 without a certificate, for
+     83 of the 125 docket machines in the core, and for three of the
+     thirteen (both counters and the bouncer; no zigzag). It is being put
+     in Lean. Wider bounds for `typed`, which the same agent noticed, are
+     the eighteenth route.
    - **The hardest machines known are all decided.** Of the 34 machines
      the surveys found hardest, 26 have a plain closed set and rank
      (`lean/Decidability/M4N2/Special.lean`, `SpecialLabelled.lean`), three
@@ -342,7 +375,7 @@ Lean, one machine at a time (`decidability/certificates.md`):
      lemma came of the eight: they share a skeleton and each block rule
      (`k ↦ 3k + 1`, `u ↦ 4u/3`, `n ↦ 3n/2`, a binary counter run to its end)
      is the machine's own (section 24 of the note).
-   - **What stands between this and the cell.** (a) The 86,821:
+   - **What stands between this and the cell.** (a) The 85,809:
      certificates for most, kernel-checked, and for the few hundred the
      recipe leaves a family for each kind or proofs of their own. (b) The enumeration: `Core` is a predicate, so a proof for
      every core machine has to show that every such machine is covered.

@@ -32,6 +32,7 @@ import Utmost.Pushdown
 import Utmost.OneInk
 import Utmost.DeadHalt
 import Utmost.TurnLoop
+import Utmost.Local
 import Utmost.OneTurn
 import Utmost.Paste
 import Utmost.Threshold

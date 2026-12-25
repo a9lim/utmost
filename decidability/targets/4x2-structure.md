@@ -2354,6 +2354,19 @@ For `(3, 2)` with the seventeen, exactly: the five leave 3,958,
 `dead-halt-20` takes 401, `one-turn` 218, `typed` 3,098, `carry` 158,
 `sweep` 15, the windows none, and **68** are left where 275 were.
 
+**An eighteenth route, `typed-wide`** (the same day): `Typed.test 256 64
+16384`, last in the list, where `typed` is `Typed.test 64 32 4096`. One of
+the docket's zigzags (`---0LB_0LC1RC_1LA0RD_1RD1RC`) turned out to be typed
+with 77 margin words, past the 64 allowed, which is what suggested it. The
+Lean test compiled takes 1,012 of the 86,821 (754 of them already at 128
+words, 32 cells and 4,096 steps), so the core is **at most 85,809**; of the
+5,950 machines without a certificate from the 5 s search it takes 114. It
+costs 20 ms on a machine it rejects, about twenty times `typed`, which is
+why it is a second route at the end and not a change to the first. For
+`(3, 2)` it takes one more, and **67** are left. Run: `cores 4 2 19 17` with
+both bounds as trial routes on the 86,821, two minutes on eight processes;
+`cores 3 2` on the 34,904.
+
 **Run for this paragraph:** `cores 4 2 11` on the 271,153 machines of the
 tool's three lists (its core, `Carry`, `OneTurn`), which hold the 207,620;
 `cores 4 2 12 11` on the 203,390 left, `cores 4 2 13 12` on the 104,974
