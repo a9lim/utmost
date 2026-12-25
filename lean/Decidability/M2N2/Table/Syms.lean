@@ -14,4 +14,13 @@ def syms : List (Utmost.Symmetry 2 2) := [
   Utmost.Cell.symmetryOfTables 2 2 [1, 0] [1, 0] [0, 1] [0, 1] false,
   Utmost.Cell.symmetryOfTables 2 2 [1, 0] [1, 0] [0, 1] [0, 1] true]
 
+/-- The same symmetries on digits: where each cell of the image comes from, and
+    what each digit becomes. -/
+def dsyms : List Utmost.Cell.DSym := [
+  ⟨[0, 1, 2, 3], [0, 3, 4, 1, 2, 7, 8, 5, 6]⟩,
+  ⟨[2, 3, 0, 1], [0, 2, 1, 4, 3, 6, 5, 8, 7]⟩,
+  ⟨[2, 3, 0, 1], [0, 4, 3, 2, 1, 8, 7, 6, 5]⟩]
+
+theorem dsyms_ok : Utmost.Cell.dsymsOK syms dsyms = true := by decide +kernel
+
 end Decidability.M2N2.Table

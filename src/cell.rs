@@ -2,18 +2,23 @@
 //! checks.
 //!
 //! The Lean side numbers a machine by reading its table as a number in base
-//! `2·m·n + 1` ([`Table::index`]) and asks of every code of the class that the
-//! machine has no halting transition, or that some symmetry takes it to a
-//! smaller code, or that the table holds a closed set and a rank for it. With
-//! the whole symmetry group the third case is exactly the orbit
+//! `2·m·n + 1` ([`Table::index`]) and asks of every machine of the class that
+//! some symmetry takes it to a smaller code, or that it has no halting
+//! transition, or that a family of the class accepts it
+//! ([`crate::family`]), or that the table holds a closed set and a rank for
+//! it. With the whole symmetry group the last two cases are exactly the orbit
 //! representatives [`crate::enumerate::Enumerator`] lists, so a table is one
-//! [`Entry`] per representative with a halting transition, in code order.
+//! [`Entry`] per representative with a halting transition that no family
+//! accepts, in code order.
 //!
 //! The kernel does the checking by evaluation, one theorem per range of
 //! codes, so the table is cut into [`chunks`] that bound both the rows and the
 //! certificates one theorem has to get through. Lean checks the theorems of
 //! one module one after another and Lake builds modules in parallel, so a
 //! [`Layout`] can also spread the chunks over part modules.
+//!
+//! An [`Entry`] is also one line of a certificate file ([`Entry::to_line`]),
+//! so that a search done in pieces can be kept and a table emitted from it.
 
 use std::fmt::Write;
 use std::ops::Range;
@@ -21,6 +26,7 @@ use std::ops::Range;
 use crate::enumerate::{symmetries, Table};
 use crate::rank::{self, Level};
 use crate::regular::Mitm;
+use crate::Machine;
 
 /// One row of a class table: a machine, and the closed set and rank that
 /// decide it.
@@ -28,6 +34,121 @@ pub struct Entry {
     pub table: Table,
     pub cert: Mitm,
     pub levels: Vec<Level>,
+}
+
+/// A list of booleans as a hexadecimal number, item `i` at bit `i`.
+fn bits_hex(bits: &[bool]) -> String {
+    let fields: Vec<u32> = bits.iter().map(|&b| b as u32).collect();
+    rank::packed_hex(&fields, 1)
+}
+
+/// The first `count` fields of `bits` bits each of a hexadecimal number, the
+/// inverse of [`rank::packed_hex`].
+fn unpack_hex(text: &str, bits: usize, count: usize) -> Result<Vec<u32>, String> {
+    let digits = text.strip_prefix("0x").ok_or_else(|| format!("'{text}' is not hexadecimal"))?;
+    let nibbles: Vec<u32> = digits
+        .chars()
+        .rev()
+        .map(|c| c.to_digit(16).ok_or_else(|| format!("'{text}' is not hexadecimal")))
+        .collect::<Result<_, _>>()?;
+    if bits == 0 || bits > 32 {
+        return Err(format!("fields of {bits} bits"));
+    }
+    let bit = |at: usize| nibbles.get(at / 4).is_some_and(|x| x >> (at % 4) & 1 == 1);
+    if (count * bits..nibbles.len() * 4).any(bit) {
+        return Err(format!("'{text}' has more than {count} fields of {bits} bits"));
+    }
+    Ok((0..count).map(|i| (0..bits).fold(0u32, |v, t| v | (bit(i * bits + t) as u32) << t)).collect())
+}
+
+impl Entry {
+    /// The entry as one line of a certificate file: the machine, the two
+    /// side counts, the two side automata, the marked set, and the levels,
+    /// separated by tabs. A level is `d:bits:l0:r0:aL:aR:w` with every table
+    /// packed as in the Lean literal, and levels are separated by `;`.
+    pub fn to_line(&self) -> String {
+        let list = |v: &[u32]| v.iter().map(|x| x.to_string()).collect::<Vec<_>>().join(",");
+        let levels: Vec<String> = self
+            .levels
+            .iter()
+            .map(|l| {
+                let bits = (32 - l.max_entry().leading_zeros()).max(1) as usize;
+                let hex = |v: &[u32]| rank::packed_hex(v, bits);
+                format!("{}:{bits}:{}:{}:{}:{}:{}", l.d, hex(&l.l0), hex(&l.r0), hex(&l.al), hex(&l.ar), hex(&l.w))
+            })
+            .collect();
+        format!(
+            "{}\t{}\t{}\t{}\t{}\t{}\t{}",
+            self.table.to_machine().format_standard(),
+            self.cert.kl,
+            self.cert.kr,
+            list(&self.cert.dl),
+            list(&self.cert.dr),
+            bits_hex(&self.cert.nonhalt),
+            levels.join(";")
+        )
+    }
+
+    /// Read a line written by [`Entry::to_line`] for a machine of the class
+    /// `(m, n)`. The closed set and the rank are checked, so an entry that
+    /// comes back is as good as one just found.
+    pub fn parse_line(m: u8, n: u8, line: &str) -> Result<Entry, String> {
+        let fields: Vec<&str> = line.split('\t').collect();
+        let [spec, kl, kr, dl, dr, marked, levels] = fields[..] else {
+            return Err(format!("expected 7 fields, found {}", fields.len()));
+        };
+        let machine = Machine::parse_standard(spec).map_err(|e| format!("{spec}: {e}"))?;
+        if (machine.states, machine.symbols) != (m, n) {
+            return Err(format!("{spec} is not a ({m}, {n}) machine"));
+        }
+        let table = Table::from_machine(&machine).ok_or_else(|| format!("{spec}: too large"))?;
+        let count = |s: &str| s.parse::<usize>().map_err(|_| format!("{spec}: bad count '{s}'"));
+        let (kl, kr) = (count(kl)?, count(kr)?);
+        let (m, n) = (m as usize, n as usize);
+        let side = |text: &str, k: usize| -> Result<Vec<u32>, String> {
+            let d: Vec<u32> = text
+                .split(',')
+                .map(|x| x.parse::<u32>().map_err(|_| format!("{spec}: bad state '{x}'")))
+                .collect::<Result<_, _>>()?;
+            if d.len() != k * n || d.iter().any(|&x| x as usize >= k) {
+                return Err(format!("{spec}: a side automaton does not have {k} states"));
+            }
+            Ok(d)
+        };
+        let classes = kl * m * n * kr;
+        let cert = Mitm {
+            m,
+            n,
+            kl,
+            kr,
+            dl: side(dl, kl)?,
+            dr: side(dr, kr)?,
+            nonhalt: unpack_hex(marked, 1, classes)?.iter().map(|&b| b == 1).collect(),
+        };
+        let mut out = Vec::new();
+        for text in levels.split(';').filter(|s| !s.is_empty()) {
+            let parts: Vec<&str> = text.split(':').collect();
+            let [d, bits, l0, r0, al, ar, w] = parts[..] else {
+                return Err(format!("{spec}: a level has {} parts", parts.len()));
+            };
+            let (d, bits) = (count(d)?, count(bits)?);
+            out.push(Level {
+                d,
+                l0: unpack_hex(l0, bits, d)?,
+                r0: unpack_hex(r0, bits, d)?,
+                al: unpack_hex(al, bits, kl * n * d * d)?,
+                ar: unpack_hex(ar, bits, kr * n * d * d)?,
+                w: unpack_hex(w, bits, classes * d * d)?,
+            });
+        }
+        if !cert.check(&table) {
+            return Err(format!("{spec}: the closed set fails its check"));
+        }
+        if !rank::check(&cert, &table, &out) {
+            return Err(format!("{spec}: the rank fails its check"));
+        }
+        Ok(Entry { table, cert, levels: out })
+    }
 }
 
 /// The number of machine codes of a class, `(2·m·n + 1) ^ (m·n)`.
@@ -96,6 +217,58 @@ fn lean_symmetries(m: u8, n: u8) -> String {
     format!("def syms : List (Utmost.Symmetry {m} {n}) := [\n{}]\n", rows.join(",\n"))
 }
 
+/// The same symmetries as they act on the digits of a code, each in the shape
+/// `Utmost.Cell.DSym` holds: for every cell of the image the cell of the
+/// original it comes from, and for every digit the digit it becomes. Read
+/// off [`crate::enumerate::Symmetry::apply`] on tables with one step in them.
+fn lean_digit_symmetries(m: u8, n: u8) -> String {
+    let list = |v: &[u8]| v.iter().map(|x| x.to_string()).collect::<Vec<_>>().join(", ");
+    let cells = m as usize * n as usize;
+    let rows: Vec<String> = symmetries(m, n)
+        .iter()
+        .filter(|g| !g.is_identity())
+        .map(|g| {
+            let mut src = vec![0u8; cells];
+            for from in 0..cells {
+                let mut t = Table::all_halt(m, n);
+                t.cells[from] = 1;
+                let image = g.apply(&t);
+                let to = (0..cells).find(|&i| image.cells[i] != 0).expect("a step stays a step");
+                src[to] = from as u8;
+            }
+            let cmap: Vec<u8> = (0..Table::radix(m, n))
+                .map(|d| {
+                    let mut t = Table::all_halt(m, n);
+                    t.cells[src[0] as usize] = d;
+                    g.apply(&t).cells[0]
+                })
+                .collect();
+            format!("  ⟨[{}], [{}]⟩", list(&src), list(&cmap))
+        })
+        .collect();
+    format!("def dsyms : List Utmost.Cell.DSym := [\n{}]\n", rows.join(",\n"))
+}
+
+/// The family a class table is checked against, as the emitted Lean names
+/// it.
+#[derive(Clone, Debug)]
+pub struct Cover {
+    /// A Lean term of type `Utmost.Family m n`.
+    pub term: String,
+    /// The modules that term needs.
+    pub imports: Vec<String>,
+    /// How many orbit representatives the family accepts, for the header.
+    pub rows: usize,
+}
+
+impl Cover {
+    /// No family: every representative with a halting transition needs a
+    /// certificate.
+    pub fn none(m: u8, n: u8) -> Cover {
+        Cover { term: format!("(Utmost.Cell.noFamily {m} {n})"), imports: Vec::new(), rows: 0 }
+    }
+}
+
 /// How a table is laid out in Lean: at most `max_certs` certificates and
 /// `max_rows` codes per chunk, and `file_chunks` chunks per part module, or
 /// everything in one module if `file_chunks` is `0`.
@@ -113,20 +286,31 @@ pub struct Module {
 }
 
 /// Emit the Lean of the table of the class `(m, n)` and the kernel checks of
-/// its rows: `syms`, one `chunk<i>` and `chunk<i>_check` per chunk, `chunks`,
-/// and the two facts `Utmost.Cell.decidedBy_of_covered` asks for, `covered`
-/// and `upTo_chunks`, all in the namespace `module`.
+/// its rows: `syms`, `dsyms` and `dsyms_ok`, one `chunk<i>` and
+/// `chunk<i>_check` per chunk, `chunks`, and the two facts
+/// `Utmost.Cell.decidedBy_of_covered` asks for, `covered` and `upTo_chunks`,
+/// all in the namespace `module`.
 ///
 /// With `layout.file_chunks == 0` that is the one module `module`. Otherwise
 /// the symmetries go to `<module>.Syms`, the chunks to `<module>.Part<k>`,
 /// and `module` imports the parts and holds the rest; it comes last.
-/// `entries` are the orbit representatives with a halting transition, and
-/// `command` is quoted in the headers as what produced the files.
-pub fn emit_lean(m: u8, n: u8, entries: &[Entry], layout: Layout, module: &str, command: &str) -> Vec<Module> {
+/// `entries` are the orbit representatives with a halting transition that
+/// the family `cover` does not accept, and `command` is quoted in the headers
+/// as what produced the files.
+pub fn emit_lean(
+    m: u8,
+    n: u8,
+    entries: &[Entry],
+    cover: &Cover,
+    layout: Layout,
+    module: &str,
+    command: &str,
+) -> Vec<Module> {
     let mut order: Vec<&Entry> = entries.iter().collect();
     order.sort_by_key(|e| e.table.index());
     let codes: Vec<u128> = order.iter().map(|e| e.table.index()).collect();
     let cut = chunks(&codes, code_count(m, n), layout.max_certs, layout.max_rows);
+    let family = &cover.term;
 
     let header = |imports: &[String], title: &str, body: &str| {
         let imports: String = imports.iter().map(|i| format!("import {i}\n")).collect();
@@ -135,19 +319,35 @@ pub fn emit_lean(m: u8, n: u8, entries: &[Entry], layout: Layout, module: &str, 
         )
     };
     let footer = format!("\nend {module}\n");
+    let covered = if cover.rows == 0 {
+        "the least machine of every symmetry orbit with a halting transition".to_string()
+    } else {
+        format!(
+            "the least machine of every symmetry orbit with a halting transition that\n\
+             the family `{family}` does not accept ({} orbits pass by the family)",
+            cover.rows
+        )
+    };
     let about = format!(
-        "\n`syms` is the symmetry group of the class without the identity. The chunks\n\
-         hold one certificate, a closed set and a rank, for each machine that needs\n\
-         one: the least machine of every symmetry orbit with a halting transition,\n\
+        "\n`syms` is the symmetry group of the class without the identity, and `dsyms`\n\
+         the same symmetries as they act on the digits of a code. The chunks hold\n\
+         one certificate, a closed set and a rank, for each machine that needs one:\n\
+         {covered},\n\
          {} in all, filed under its code (`Utmost.TM.code`). A chunk covers a range\n\
-         of codes, and its `_check` theorem is the kernel evaluating\n\
-         `Utmost.Cell.rowOK` on every code of the range.\n",
+         of codes, and its `_check` theorem is the kernel walking the tables of that\n\
+         range (`Utmost.Cell.Chunk.check`).\n",
         order.len()
     );
     let syms = format!(
-        "\n/-- The symmetries of the class other than the identity. -/\n{}",
-        lean_symmetries(m, n)
+        "\n/-- The symmetries of the class other than the identity. -/\n{}\n\
+         /-- The same symmetries on digits: where each cell of the image comes from, and\n    \
+         what each digit becomes. -/\n{}\n\
+         theorem dsyms_ok : Utmost.Cell.dsymsOK syms dsyms = true := by decide +kernel\n",
+        lean_symmetries(m, n),
+        lean_digit_symmetries(m, n)
     );
+    let mut base = vec!["Utmost.Cell".to_string()];
+    base.extend(cover.imports.iter().cloned());
 
     let mut chunk_texts: Vec<String> = Vec::with_capacity(cut.len());
     let mut lo = 0u128;
@@ -171,7 +371,8 @@ pub fn emit_lean(m: u8, n: u8, entries: &[Entry], layout: Layout, module: &str, 
         let _ = write!(
             text,
             "{}]⟩\n\n\
-             theorem chunk{i}_check : Utmost.Cell.Chunk.check syms {lo} chunk{i} = true := by decide +kernel\n",
+             theorem chunk{i}_check : Utmost.Cell.Chunk.check dsyms {family} {lo} chunk{i} = true := by\n  \
+             decide +kernel\n",
             if range.is_empty() { "" } else { "\n" }
         );
         chunk_texts.push(text);
@@ -188,7 +389,7 @@ pub fn emit_lean(m: u8, n: u8, entries: &[Entry], layout: Layout, module: &str, 
         // The proof below is one application per chunk, nested.
         let _ = writeln!(assembly, "set_option maxRecDepth {} in", 4 * cut.len() + 1000);
     }
-    assembly.push_str("theorem covered : Utmost.Cell.Covered syms 0 chunks :=\n");
+    let _ = writeln!(assembly, "theorem covered : Utmost.Cell.Covered dsyms {family} 0 chunks :=");
     for name in &names {
         let _ = writeln!(assembly, "  .cons {name}_check <|");
     }
@@ -201,19 +402,12 @@ pub fn emit_lean(m: u8, n: u8, entries: &[Entry], layout: Layout, module: &str, 
 
     let title = format!("Certificate table of the class ({m}, {n})");
     if layout.file_chunks == 0 {
-        let text = format!(
-            "{}{syms}{}{assembly}{footer}",
-            header(&["Utmost.Cell".to_string()], &title, &about),
-            chunk_texts.concat()
-        );
+        let text = format!("{}{syms}{}{assembly}{footer}", header(&base, &title, &about), chunk_texts.concat());
         return vec![Module { name: module.to_string(), text }];
     }
     let mut out = vec![Module {
         name: format!("{module}.Syms"),
-        text: format!(
-            "{}{syms}{footer}",
-            header(&["Utmost.Cell".to_string()], &format!("Symmetries of the class ({m}, {n})"), "")
-        ),
+        text: format!("{}{syms}{footer}", header(&base, &format!("Symmetries of the class ({m}, {n})"), "")),
     }];
     for (k, part) in chunk_texts.chunks(layout.file_chunks).enumerate() {
         let first = k * layout.file_chunks;
@@ -271,6 +465,13 @@ mod tests {
     #[test]
     fn symmetries_are_emitted_with_inverses() {
         assert_eq!(lean_symmetries(2, 2).matches("symmetryOfTables").count(), 3);
+        // Reflection keeps every cell where it is and turns the moves round;
+        // swapping the two states swaps the rows and the next states.
+        let d22 = lean_digit_symmetries(2, 2);
+        assert_eq!(d22.matches('⟨').count(), 3);
+        assert!(d22.contains("⟨[0, 1, 2, 3], [0, 3, 4, 1, 2, 7, 8, 5, 6]⟩"));
+        assert!(d22.contains("⟨[2, 3, 0, 1], [0, 2, 1, 4, 3, 6, 5, 8, 7]⟩"));
+        assert_eq!(lean_digit_symmetries(2, 3).matches('⟨').count(), 7);
         assert_eq!(lean_symmetries(2, 3).matches("symmetryOfTables").count(), 7);
         let s32 = lean_symmetries(3, 2);
         assert_eq!(s32.matches("symmetryOfTables").count(), 11);
@@ -328,14 +529,27 @@ mod tests {
         assert_eq!(filed, needed);
 
         let layout = Layout { max_certs: 64, max_rows: 1024, file_chunks: 0 };
-        let one = emit_lean(2, 2, &entries, layout, "Decidability.M2N2.Table", "utmost rank 2 2 --lean X");
+        let none = Cover::none(2, 2);
+        let one = emit_lean(2, 2, &entries, &none, layout, "Decidability.M2N2.Table", "utmost rank 2 2 --lean X");
         assert_eq!(one.len(), 1);
         assert_eq!(one[0].name, "Decidability.M2N2.Table");
         let lean = &one[0].text;
         assert_eq!(lean.matches("Utmost.Mitm.ofTables").count(), 625);
         assert_eq!(lean.matches("Utmost.Cell.symmetryOfTables").count(), 3);
         let cut = chunks(&filed, 6561, 64, 1024);
-        assert_eq!(lean.matches("_check : ").count(), cut.len());
+        assert_eq!(lean.matches("_check : Utmost.Cell.Chunk.check dsyms (Utmost.Cell.noFamily 2 2) ").count(), cut.len());
+
+        // A certificate file line reads back as the same entry, and a line
+        // for another machine is refused by the checks.
+        for e in entries.iter().step_by(37) {
+            let back = Entry::parse_line(2, 2, &e.to_line()).unwrap();
+            assert!(back.table == e.table && back.cert == e.cert && back.levels == e.levels);
+        }
+        let line = entries[400].to_line();
+        let other = entries[20].table.to_machine().format_standard();
+        let (_, rest) = line.split_once('\t').unwrap();
+        assert!(Entry::parse_line(2, 2, &format!("{other}\t{rest}")).is_err());
+        assert!(Entry::parse_line(2, 3, &line).is_err());
         assert_eq!(lean.matches("  .cons chunk").count(), cut.len());
         assert!(lean.contains(&format!("def chunk{} : Utmost.Cell.Chunk := ⟨6561, [", cut.len() - 1)));
         // The champion `1RB1LB_1LA---` is filed under the least machine of
@@ -354,6 +568,7 @@ mod tests {
             2,
             2,
             &entries,
+            &none,
             Layout { file_chunks: 3, ..layout },
             "Decidability.M2N2.Table",
             "utmost rank 2 2 --lean X",
@@ -363,7 +578,7 @@ mod tests {
         assert_eq!(parts[0].name, "Decidability.M2N2.Table.Syms");
         assert_eq!(parts[count + 1].name, "Decidability.M2N2.Table");
         let all: String = parts.iter().map(|p| p.text.as_str()).collect();
-        for needle in ["def syms ", "def chunks ", "theorem covered ", "theorem upTo_chunks "] {
+        for needle in ["def syms ", "def dsyms ", "theorem dsyms_ok ", "def chunks ", "theorem covered ", "theorem upTo_chunks "] {
             assert_eq!(all.matches(needle).count(), 1, "{needle}");
         }
         for i in 0..cut.len() {

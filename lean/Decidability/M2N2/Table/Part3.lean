@@ -76,7 +76,8 @@ def chunk6 : Utmost.Cell.Chunk := ⟨1180, [
   (1179, ⟨Utmost.Mitm.ofTables 2 2 1 2 [0, 0] [0, 1, 0, 1] 0x3f, []⟩) -- 0LA1LA_1LA---
 ]⟩
 
-theorem chunk6_check : Utmost.Cell.Chunk.check syms 773 chunk6 = true := by decide +kernel
+theorem chunk6_check : Utmost.Cell.Chunk.check dsyms (Utmost.Cell.noFamily 2 2) 773 chunk6 = true := by
+  decide +kernel
 
 /-- Codes 1180 to 1527, 64 certificates. -/
 def chunk7 : Utmost.Cell.Chunk := ⟨1528, [
@@ -146,6 +147,7 @@ def chunk7 : Utmost.Cell.Chunk := ⟨1528, [
   (1527, ⟨Utmost.Mitm.ofTables 2 2 1 1 [0, 0] [0, 0] 0x0, [.ofPacked 2 2 1 1 1 1 0x1 0x1 0x3 0x3 0xd, .ofPacked 2 2 1 1 2 1 0x3 0x3 0x13 0x15 0x205, .ofPacked 2 2 1 1 1 2 0x1 0x1 0x5 0x5 0x90, .ofPacked 2 2 1 1 2 1 0x1 0x1 0x79 0x19 0x5000]⟩) -- 0LB---_1RA1LB
 ]⟩
 
-theorem chunk7_check : Utmost.Cell.Chunk.check syms 1180 chunk7 = true := by decide +kernel
+theorem chunk7_check : Utmost.Cell.Chunk.check dsyms (Utmost.Cell.noFamily 2 2) 1180 chunk7 = true := by
+  decide +kernel
 
 end Decidability.M2N2.Table

@@ -11,11 +11,13 @@ namespace Decidability.M2N2.Table
 /-- Codes 5464 to 6487, 0 certificates. -/
 def chunk12 : Utmost.Cell.Chunk := ⟨6488, []⟩
 
-theorem chunk12_check : Utmost.Cell.Chunk.check syms 5464 chunk12 = true := by decide +kernel
+theorem chunk12_check : Utmost.Cell.Chunk.check dsyms (Utmost.Cell.noFamily 2 2) 5464 chunk12 = true := by
+  decide +kernel
 
 /-- Codes 6488 to 6560, 0 certificates. -/
 def chunk13 : Utmost.Cell.Chunk := ⟨6561, []⟩
 
-theorem chunk13_check : Utmost.Cell.Chunk.check syms 6488 chunk13 = true := by decide +kernel
+theorem chunk13_check : Utmost.Cell.Chunk.check dsyms (Utmost.Cell.noFamily 2 2) 6488 chunk13 = true := by
+  decide +kernel
 
 end Decidability.M2N2.Table

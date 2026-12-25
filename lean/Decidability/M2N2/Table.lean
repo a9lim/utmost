@@ -11,12 +11,13 @@ import Decidability.M2N2.Table.Part6
 
 Emitted by `utmost rank 2 2 --lean Decidability.M2N2.Table --lean-root lean --file-chunks 2`. Do not edit by hand.
 
-`syms` is the symmetry group of the class without the identity. The chunks
-hold one certificate, a closed set and a rank, for each machine that needs
-one: the least machine of every symmetry orbit with a halting transition,
+`syms` is the symmetry group of the class without the identity, and `dsyms`
+the same symmetries as they act on the digits of a code. The chunks hold
+one certificate, a closed set and a rank, for each machine that needs one:
+the least machine of every symmetry orbit with a halting transition,
 625 in all, filed under its code (`Utmost.TM.code`). A chunk covers a range
-of codes, and its `_check` theorem is the kernel evaluating
-`Utmost.Cell.rowOK` on every code of the range.
+of codes, and its `_check` theorem is the kernel walking the tables of that
+range (`Utmost.Cell.Chunk.check`).
 -/
 
 namespace Decidability.M2N2.Table
@@ -38,7 +39,7 @@ def chunks : List Utmost.Cell.Chunk := [
   chunk12,
   chunk13]
 
-theorem covered : Utmost.Cell.Covered syms 0 chunks :=
+theorem covered : Utmost.Cell.Covered dsyms (Utmost.Cell.noFamily 2 2) 0 chunks :=
   .cons chunk0_check <|
   .cons chunk1_check <|
   .cons chunk2_check <|
