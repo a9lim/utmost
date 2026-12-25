@@ -803,16 +803,16 @@ fn packed_hex(fields: &[u32], bits: usize) -> String {
     s
 }
 
-/// Emit `def <name>Rank : List Utmost.Level` in the packed layout
+/// The levels as Lean terms of type `Utmost.Level`, in the packed layout
 /// `Utmost.Level.ofPacked m n kL kR d bits l0 r0 aL aR w` reads: every table
 /// one natural number of `bits`-bit fields in the index order of [`Level`].
-pub fn emit_lean(c: &Mitm, levels: &[Level], name: &str) -> String {
-    let rows: Vec<String> = levels
+pub fn lean_levels(c: &Mitm, levels: &[Level]) -> Vec<String> {
+    levels
         .iter()
         .map(|l| {
             let bits = (32 - l.max_entry().leading_zeros()).max(1) as usize;
             format!(
-                "  .ofPacked {} {} {} {} {} {} {} {} {} {} {}",
+                ".ofPacked {} {} {} {} {} {} {} {} {} {} {}",
                 c.m,
                 c.n,
                 c.kl,
@@ -826,7 +826,12 @@ pub fn emit_lean(c: &Mitm, levels: &[Level], name: &str) -> String {
                 packed_hex(&l.w, bits)
             )
         })
-        .collect();
+        .collect()
+}
+
+/// Emit `def <name>Rank : List Utmost.Level`.
+pub fn emit_lean(c: &Mitm, levels: &[Level], name: &str) -> String {
+    let rows: Vec<String> = lean_levels(c, levels).iter().map(|r| format!("  {r}")).collect();
     format!("def {name}Rank : List Utmost.Level := [\n{}]\n", rows.join(",\n"))
 }
 
@@ -842,5 +847,27 @@ pub fn emit_lean_theorem(name: &str) -> String {
          theorem {name}_decided :\n    \
          Utmost.MachineDecidedBy {name} (Utmost.Rank.decide {name}Closed {name}Rank {name}) :=\n  \
          Utmost.machineDecidedBy_of_rank {name}Closed_check {name}Rank_check\n"
+    )
+}
+
+/// As [`emit_lean_theorem`] when a set `<name>Exempt` of configurations is
+/// exempted from the rank: the rank passes its check over the certificate
+/// with those classes marked as well, and the machine is decided given that
+/// every configuration of the set halts or enters the closed set, which is
+/// left to be proved by hand.
+pub fn emit_lean_theorem_exempt(name: &str) -> String {
+    format!(
+        "theorem {name}Rank_check :\n    \
+         Utmost.Rank.check ({name}Closed.exempt {name}Exempt) {name}Rank {name} = true := by decide +kernel\n\n\
+         /-- Halting of `{name}` from every state and finite tape is decided, by running it until it\n    \
+         halts or enters the closed set, given that every configuration of `{name}Exempt` does one\n    \
+         of the two. -/\n\
+         theorem {name}_decided_of_exempt\n    \
+         (hE : ∀ q t, ({name}Closed.mark {name}Exempt).inN q t = true →\n      \
+         Utmost.Rank.Reaches {name} (Utmost.Rank.settled {name}Closed) (.running q t)) :\n    \
+         Utmost.MachineDecidedBy {name}\n      \
+         (Utmost.Rank.decideOfReaches {name}Closed {name}\n        \
+         (Utmost.Rank.reaches_of_check_exempt {name}Closed_check {name}Rank_check hE)) :=\n  \
+         Utmost.machineDecidedBy_of_rank_exempt {name}Closed_check {name}Rank_check hE\n"
     )
 }

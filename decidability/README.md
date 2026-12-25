@@ -19,6 +19,20 @@ input (`Utmost.not_halts_of_no_halt_trans`), so any decider can immediately
 return `false` on them and focus exclusively on machines with at least one
 `.halt` transition (matching Pavlotskaya's convention).
 
+## From machines to a class (`lean/Utmost/Cell.lean`)
+
+A cell is proved from a table. `Utmost.Cell` numbers the machines of a class
+by their transition tables and asks the kernel, for every number, that the
+machine has no halting transition, or that a symmetry takes it to a smaller
+number, or that its entry in the table, a closed set and a rank, passes both
+checks. `Cell.decidedBy_of_covered` turns those checks into `DecidedBy` for
+the decider `Cell.decide`. Only the least machine of each symmetry orbit with
+a halting transition needs an entry, which is what `utmost rank M N` searches.
+
+`utmost rank M N --lean <Module> --lean-root lean --file-chunks J` emits the
+table and its checks as Lean modules; the cell's own module is then a
+definition and one line of proof. `lean/Decidability/M2N2.lean` is the first.
+
 ## Strategy notes
 
 - **Symmetry reduction first.** Before classifying `TM m n`, quotient by:
@@ -40,6 +54,22 @@ return `false` on them and focus exclusively on machines with at least one
   decider for a machine family in Lean, fuzz it across thousands of random and
   adversarial finite input tapes using `utmost` in Rust.
 
+## Class theorems
+
+- [`one-state.md`](one-state.md) — every class `(m, 1)` and every class
+  `(1, n)` is decidable, proved in Lean (`lean/Decidability/OneSymbol.lean`,
+  `lean/Decidability/OneState.lean`). Both lie outside the frontier table. The
+  one-state decider also settles any state of a larger machine that no
+  transition leaves (`OneState.decide_restrict`).
+- [`targets/2x3-structure.md`](targets/2x3-structure.md) — the `(2, 3)` class
+  split by the shape of the transition table, one argument per case. Two of
+  the cases are theorems for every class at once: machines that never move
+  the same way twice in a row (`lean/Utmost/Frontier.lean`), and two-state
+  machines in which one state cannot reach the other
+  (`lean/Decidability/NeverLeft.lean`). `lean/Utmost/Family.lean` is the form
+  in which such a theorem can stand in a class table. The counts come from
+  [`structure/`](structure/).
+
 ## Measurements
 
 - [`survey.md`](survey.md) — orbit counts for `(2, 2)`, `(3, 2)`, `(2, 3)`,
@@ -48,7 +78,8 @@ return `false` on them and focus exclusively on machines with at least one
 - [`certificates.md`](certificates.md) — what a Lean proof for one machine is
   made of: a closed regular set and a lexicographic rank outside it, both
   built and kernel-checked, and the six slow `(2, 3)` machines decided that
-  way.
+  way. Its last part is the exempt set, a third part for machines with no
+  such rank, and the three `(4, 2)` machines decided with it.
 - [`halters/`](halters/README.md) — a hand analysis of those six machines:
   how each computes, which configurations halt, and why four of the halting
   sets are not regular.

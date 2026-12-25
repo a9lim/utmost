@@ -232,3 +232,93 @@ proof can carry it as part of its loop invariant, and it rules out stuck words
 **Not covered.** 2-tag systems with a production of more than four symbols:
 the queue reading would need extra turns of the word and marked symbols. No
 translation in this repository produces one.
+
+## The `(5, 5)` proof, and the three machines after it
+
+Added 2026-12-25. `lean/Universality/M5N5.lean` proves Neary and Woods's
+`U(5,5)` a standard universal machine against the bi-tag bridge (proved;
+axioms `propext` and `Quot.sound`).
+
+**The shape of the proof.** One lemma per stage on bare lists, then one cycle
+on lists (`cycleCore`), then the system's code plugged in.
+
+- Count: the same zigzag as `(3, 9)`, a marked zone that one state undoes on
+  the way left and the other redoes on the way right.
+- Print: the loop invariant is "head on the unread part of the entry in `u3`,
+  everything to its right in `b` and `δ`". Each trip to the right end and
+  back is two sweeps that cancel.
+- Restore: a parity argument, so the lemma carries "every run is even" as a
+  boolean `all`.
+
+**What made it short** (proved, all of it in `lean/Utmost/NearyWoods.lean`).
+
+- One number for an entry. The code of a control symbol has no separator
+  after it, so `e_j a_i` at the front is one run, and its length is the
+  length for a data symbol with `i` replaced by `a + j a + i`. Numbering the
+  entries `r < e a` that way (`entry`, `table_split`) leaves one cycle lemma
+  (`M5N5.cycleAt`) for both kinds of step.
+- An entry described by what it prints. `M5N5.ctlKs` gives, for a production,
+  the lengths of the runs of `b` it prints; the runs of `d` on the tape
+  (`entryRuns`) and the code of the appended word (`print_ctl`) are both read
+  off that, so the four shapes of a production (two or three symbols, halting
+  or not) are four cases of one small function and never reach the machine
+  lemmas.
+- `halts_iff_of_cycles` takes the three facts about a cycle and returns the
+  halting equivalence for a system in `BiTag.Normal`. It carries a state `s`
+  and an invariant for whatever a machine keeps besides the word.
+
+**What `(5, 5)` uses of `BiTag.Normal`** (proved): `halt_iff` and
+`not_stuck`, and that there is a control symbol. `M5N5.cycleData`,
+`cycleCtl` and `halting` are stated without the class, so they hold for
+two-symbol words and for a system whose only control symbol is the halting
+one. The second seems to contradict the bench, which sees all four machines
+fail there; it does not. The Lean code gives every entry four `δ`, and the
+`δ` of the paper's `H = c d δ` is the fourth `δ` of the leftmost `P(e, a)`
+entry. With no such entry, `neary_woods.rs` writes `H` whole and so one `δ`
+more than the halting symbol's run counts (read, from the encoder; for the
+Lean side, proved). So that failure is the encoder's reading of Equation (4)
+outside the case the paper defines, and for `(5, 5)` dropping the `δ` of `H`
+when `h = 1` mends it (run, in a scratch copy of the two codes on nine words
+with one to three data symbols: with the `δ` the machine misses the halt on
+seven, without it it halts on all nine; `neary_woods.rs` was not changed).
+
+**The Rust and Lean sides agree on a run** (run, and proved): `U(5,5)` halts
+after exactly 5118 steps on `e₀ a₀ → a₀ e₁`, word `a₀ e₀ a₀`, in the Lean
+kernel from the Lean encoder (`M5N5.Example`) and in `neary_woods.rs` from its
+own (`u5x5_steps_match_the_lean_example`). The Lean encoder also reproduces
+the paper's formulas on the paper's Example 2.1 (proved, `decide +kernel`).
+The machine halts on that example after 50,600 steps (run in the kernel once,
+about 30 s, so it is not kept in the build).
+
+**For the other three** (read and guess, from the paper's tables; none of it
+checked by running here).
+
+- `(6, 4)` is the nearest. Its counting stage has the same table entries as
+  `(5, 5)` on `g`, `b`, `δ` and `c` (Tables 9 and 13 of the paper agree), with
+  `g` where `(5, 5)` has `d`, so `zigzag` and `stage1` should carry over
+  nearly word for word. New there: eight `δ` to an entry; a `b` that closes
+  the word; and the middle symbol of a three-symbol production, which is
+  printed as an index into a second copy of the data entries inside `H` and
+  costs a cycle of its own. The state `s` of `halts_iff_of_cycles` is where
+  the flags for such symbols go (`mid` in `neary_woods.rs`), and it is not a
+  step of the bi-tag system, so either the cycle lemma absorbs that extra
+  cycle or the simulation relation needs a second kind of machine
+  configuration.
+- `(9, 3)` counts words `δ c⁺`, not cells `δ`, so a `δ` with no `c` after it
+  is skipped; its entries are still four units each. It is the one machine
+  that needs `three_le`.
+- `(15, 2)` works on pairs of cells. `runs` over a pair type and a flattening
+  map may be the way to keep the other lemmas' shape.
+
+**Three things that cost time.**
+
+- `omega` on a goal that is not arithmetic (an `∃`, here) closes it from a
+  contradictory hypothesis by classical reasoning, and `Classical.choice`
+  shows up in the axioms of everything downstream. `exact absurd h …` does
+  not.
+- `Reaches` allows zero steps and the simulation lemma wants at least one.
+  `Reaches.iter_pos_of_ne` gets it from the two configurations being
+  different, which for a cycle is the tape left of the head having grown.
+- A kernel run costs about 0.2 to 0.5 ms a step at these tape lengths, and
+  more as the tape grows. An example system wants to be as small as the class
+  allows.

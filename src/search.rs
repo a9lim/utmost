@@ -587,7 +587,7 @@ pub fn search(table: &Table, state: usize, cells: &[u8], head: usize, limits: &L
 /// `d` that separates states with different `row`s and is respected by the
 /// transitions. Returns each reachable state's class, classes numbered in
 /// breadth-first order from state `0`, and the number of classes.
-fn coarsest<R: std::hash::Hash + Eq>(k: usize, n: usize, d: &[u32], row: impl Fn(usize) -> R) -> (Vec<u32>, usize) {
+pub(crate) fn coarsest<R: std::hash::Hash + Eq>(k: usize, n: usize, d: &[u32], row: impl Fn(usize) -> R) -> (Vec<u32>, usize) {
     let mut reach = vec![0usize];
     let mut seen = vec![false; k];
     seen[0] = true;

@@ -14,8 +14,23 @@ Last updated: 2026-12-24.
   (Pavlotskaya 1973; Kudlek 1996), `(3, 2)` (Pavlotskaya 1978).
 - **Literature claimed (unpublished proof):** `(2, 3)` with a halting transition
   (Pavlotskaya 1973).
-- **Lean-verified in this repo:** no cell yet. Single machines are: the six
-  slow `(2, 3)` machines, each decided on every state and finite tape
+- **Lean-verified in this repo:** `(2, 2)` (2026-12-25):
+  `Decidability.M2N2.decidedBy : DecidedBy Decidability.M2N2.decide`
+  (`lean/Decidability/M2N2.lean`), axioms `propext` and `Quot.sound`. The
+  proof is a table: the kernel evaluates one row for each of the `9^4 = 6561`
+  machine codes, and a row passes if the machine has no halting transition,
+  or a symmetry takes it to a smaller code, or its closed set and rank check
+  (625 certificates, emitted by `utmost rank 2 2 --lean …`). The assembly,
+  `lean/Utmost/Cell.lean`, is generic in the class. Also the two families
+  outside the table, `(1, n)` for every `n` (`Utmost.OneState.decidedBy`) and `(m, 1)` for every
+  `m` (`Utmost.OneSymbol.decidedBy`), each with an axiom-free computable
+  decider (2026-12-25; the one-state proof uses `Classical.choice`, in proofs
+  only). The one-state argument was worked out here, not taken from Hermann:
+  a half-tape answers the head by counting how often it hands it back, and
+  the blank half-tape's count is read off a walk over the symbols
+  (`decidability/one-state.md`). `OneState.decide_restrict` carries it to any
+  machine from a state that is never left. Single machines: the six slow
+  `(2, 3)` machines, each decided on every state and finite tape
   (`lean/Decidability/M2N3Slow.lean`).
 
 ### Standard universal antichain (upper staircase — finite input on blank tape)
@@ -36,6 +51,23 @@ Last updated: 2026-12-24.
   (`lean/Utmost/TagUniversality.lean`), and `M3N9.halts_iff` is that
   simulation. It needs the normal form: the machine does not finish when the
   word shrinks to the halting symbol alone.
+
+  `(5, 5)` (2026-12-25). Neary and Woods's machine
+  `2LA3LA0RB1LA1LA_1LC3RB0RB3RA3RB_2LC4RE2RC1LC1LE_2LC3RD0RD---1LB_---4RC4RA---1LD`
+  is a standard universal machine: `Utmost.M5N5.uniformWitness :
+  UniformUTMWitness M5N5.machine` and `M5N5.witness`
+  (`lean/Universality/M5N5.lean`; axioms `propext`, `Quot.sound`; the encoder
+  is computable). The proof goes through bi-tag systems
+  (`lean/Utmost/TagToBiTag.lean`, `BiTagUniversality.lean`), and
+  `M5N5.halts_iff` is the simulation of a system in `BiTag.Normal`.
+  `lean/Utmost/NearyWoods.lean` holds what the four Neary–Woods machines
+  share (the layout of the encoded system, runs closed by a marker,
+  `halts_iff_of_cycles`). The Lean encoder gives every entry four `δ`; the
+  Rust encoder writes the paper's halting entry whole, one `δ` more, when the
+  halting symbol is the only control symbol, and that is why the bench saw
+  the machine miss the halt there (the difference was checked by running
+  copies of both encoders on nine words; the Lean side is proved). For two or
+  more control symbols the two encoders agree with the paper.
 
 ### Known Collatz-hard strata inside the gap
 
@@ -82,19 +114,59 @@ Lean, one machine at a time (`decidability/certificates.md`):
 - `Utmost.decidedBy_of_representatives`: a class is decided once its symmetry
   orbit representatives are.
 
-What no cell has yet is every machine of its class.
+- `Utmost.Cell.decidedBy_of_covered`: a class is decided once every machine
+  code passes a row check, done by the kernel in chunks. `(2, 2)` is the
+  first class to have every row.
 
-1. **First cell, `(2, 2)`:** every one of its 625 orbit representatives gets a
-   closed set and a rank from `utmost rank 2 2`; what is missing is the Lean
-   assembly of a table of certificates into `DecidedBy` for the class. That
-   assembly is the template for the larger cells.
+1. **First cell, `(2, 2)` (done):** see above. The same table for `(2, 3)` or
+   `(3, 2)` is estimated from samples, not run, at 8 to 9 CPU-hours of kernel
+   time and about 100 MB of emitted Lean (`decidability/README.md`), and in a
+   400-orbit sample of `(2, 3)` one machine in about 600 got no closed set at
+   the default effort. So the table alone is not the route to those cells;
+   it is what is left after the structural arguments.
 2. **Close the asterisk, `(2, 3)`:** a case split by machine structure with
    one general argument per family, and per-machine certificates only for
-   what is left; about 230,000 separate certificates would be the wrong scale
-   — see `decidability/targets/2x3.md`.
+   what is left (`decidability/targets/2x3-structure.md`, 2026-12-25). Of the
+   230,599 orbits with a halting instruction, two families are theorems in
+   Lean and cover 139,471: never two left moves in a row, or never two right
+   (`Frontier.machineDecidedBy_either`, any `m` and `n`), and one state that
+   cannot reach the other (`NeverLeft.machineDecidedBy`, two states). Five
+   more arguments, by hand, cover 76,385. The residue is 14,743 orbits with
+   no general argument (`decidability/structure/residue.txt`); the counts are
+   a script's, not the kernel's. `Utmost.Family` is the form in which a
+   family enters a class table. Open before the cell can be assembled:
+   `NeverLeft.decide` mentions `Classical.choice` (it recurses on a halting
+   proof that cites the one-state theorem), which a cell decider may not;
+   `Cell.rowOK` does not yet take a family; the hand arguments are not in
+   Lean; and it is not known how many residue machines get a certificate.
 3. **First new decidable cell, `(4, 2)`:** the lone open cell in the gap with
-   no known Collatz-like machine. Next is a hand analysis of the 49 machines
-   still unexplained at span 10 — see `decidability/targets/4x2.md`.
+   no known Collatz-like machine. The 49 machines unexplained at span 10 are
+   analysed by hand (`decidability/targets/4x2-open.md`): none is a
+   Collatz-type problem, but three of them always halt after a number of
+   rounds given by a 2-adic or 3-adic valuation, and for those no rank of the
+   present kind exists. The certificate now has a third part for them, a set
+   of configurations whose runs are proved by a separate argument to halt or
+   enter the closed set (`lean/Utmost/Exempt.lean`), and the three machines
+   are decided in Lean (`lean/Decidability/M4N2Free.lean`, 2026-12-25): the
+   first `(4, 2)` machines decided here that the automatic certificate
+   cannot reach. The case tree of the class is
+   `decidability/targets/4x2-structure.md` (2026-12-25). In Lean:
+   `decidedBy_of_irreducible` (`lean/Utmost/Reduce.lean`, any `m` and `n`)
+   reduces a class to the class with one state fewer and its own machines
+   with a strongly connected state graph and a halting transition, and
+   `M4N2.decidedBy_of_cores` (`lean/Decidability/Reducible.lean`) reduces
+   `(4, 2)` to deciders for the strongly connected three-state and
+   four-state binary machines, using the `(2, 2)` proof. By count, 82.1% of
+   the 55,958,553 orbits are not strongly connected. Five families argued by
+   hand take 7.4 million of the 10 million that are, and what is left is a
+   core of 2,518,395 strongly connected machines with no argument, which
+   holds all 153 machines the span-10 survey left open. A fourth machine
+   with a free loop was found among those 153; its certificate is in the
+   kernel and its exempt lemma is not yet (`M4N2FreeMore.lean`). Whether any
+   machine has two residue classes that both restart without input is still
+   open. The class is too
+   large for a table alone (56 million certificates), so the route is
+   structural families first — see `decidability/targets/4x2.md`.
 
 ### Standard universality (`universality/`)
 

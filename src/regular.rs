@@ -654,8 +654,9 @@ impl Mitm {
         s
     }
 
-    /// Emit `def <name> : Utmost.Mitm` in the shape `Utmost.Mitm.ofTables` reads.
-    pub fn emit_lean(&self, name: &str) -> String {
+    /// The certificate as a Lean term of type `Utmost.Mitm`, in the shape
+    /// `Utmost.Mitm.ofTables` reads, with `sep` before each of its three tables.
+    pub fn lean_term(&self, sep: &str) -> String {
         let list = |v: &[u32]| {
             v.iter()
                 .map(|x| x.to_string())
@@ -663,7 +664,7 @@ impl Mitm {
                 .join(", ")
         };
         format!(
-            "def {name} : Utmost.Mitm :=\n  Utmost.Mitm.ofTables {} {} {} {}\n    [{}]\n    [{}]\n    {}\n",
+            "Utmost.Mitm.ofTables {} {} {} {}{sep}[{}]{sep}[{}]{sep}{}",
             self.m,
             self.n,
             self.kl,
@@ -672,6 +673,26 @@ impl Mitm {
             list(&self.dr),
             self.bits_hex()
         )
+    }
+
+    /// Emit `def <name> : Utmost.Mitm`.
+    pub fn emit_lean(&self, name: &str) -> String {
+        format!("def {name} : Utmost.Mitm :=\n  {}\n", self.lean_term("\n    "))
+    }
+
+    /// The marked set alone as a Lean term of type `Nat → Nat → Nat → Nat →
+    /// Bool`, in the shape `Utmost.Mitm.marksOfBits` reads: a second marked
+    /// set over the side automata of another certificate.
+    pub fn lean_marks(&self) -> String {
+        format!("Utmost.Mitm.marksOfBits {} {} {} {}", self.m, self.n, self.kr, self.bits_hex())
+    }
+
+    /// This certificate with the classes of `more` marked as well. Both are
+    /// over the same side automata.
+    pub fn with_marks(&self, more: &Mitm) -> Mitm {
+        assert!(self.dl == more.dl && self.dr == more.dr, "the two marked sets are over different automata");
+        let nonhalt = self.nonhalt.iter().zip(&more.nonhalt).map(|(&x, &y)| x || y).collect();
+        Mitm { nonhalt, ..self.clone() }
     }
 }
 
