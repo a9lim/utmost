@@ -40,8 +40,7 @@ theorem run_running_of_no_halt {m n : Nat} [NeZero n] (M : TM m n)
     rfl
   | succ k ih =>
     intro q t
-    change (run M k (step M (.running q t))).isHalted = false
-    unfold step
+    simp only [run, step]
     cases h : M.trans q t.head with
     | halt => exact absurd h (hno q t.head)
     | step w d q' => exact ih q' _

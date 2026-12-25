@@ -80,8 +80,9 @@ impl Machine {
         })
     }
 
-    #[inline]
+    #[inline(always)]
     pub fn trans(&self, state: u8, sym: u8) -> Action {
+        debug_assert!(state < self.states && sym < self.symbols);
         self.table[state as usize * self.symbols as usize + sym as usize]
     }
 
@@ -110,15 +111,23 @@ impl Machine {
         if trimmed.is_empty() {
             return Err(ParseError("empty machine string".into()));
         }
-        let rows: Vec<&str> = trimmed.split('_').collect();
-        if rows.len() > 25 {
+        let bytes = trimmed.as_bytes();
+        let mut row_count: usize = 1;
+        let mut first_len: usize = bytes.len();
+        for (i, &b) in bytes.iter().enumerate() {
+            if b == b'_' {
+                if row_count == 1 {
+                    first_len = i;
+                }
+                row_count += 1;
+            }
+        }
+        if row_count > 25 {
             return Err(ParseError(format!(
-                "at most 25 states (A..Y) supported in standard format, got {}",
-                rows.len()
+                "at most 25 states (A..Y) supported in standard format, got {row_count}"
             )));
         }
-        let states = rows.len() as u8;
-        let first_len = rows[0].len();
+        let states = row_count as u8;
         if first_len == 0 || first_len % 3 != 0 {
             return Err(ParseError(format!(
                 "row 0 length {first_len} must be a positive multiple of 3"
@@ -132,17 +141,16 @@ impl Machine {
         }
         let symbols = symbols_usize as u8;
 
-        let mut table = Vec::with_capacity(states as usize * symbols as usize);
-        for (q, row) in rows.iter().enumerate() {
+        let mut table = Vec::with_capacity(states as usize * symbols_usize);
+        for (q, row) in bytes.split(|&b| b == b'_').enumerate() {
             if row.len() != first_len {
                 return Err(ParseError(format!(
                     "row {q} length {} does not match row 0 length {first_len}",
                     row.len()
                 )));
             }
-            let bytes = row.as_bytes();
             for s in 0..symbols_usize {
-                let chunk = &bytes[3 * s..3 * s + 3];
+                let chunk = &row[3 * s..3 * s + 3];
                 if chunk == b"---" || chunk == b"???" {
                     table.push(Action::Halt);
                     continue;
@@ -199,25 +207,30 @@ impl Machine {
 
     /// Format back into bbchallenge standard string (`---` for `Action::Halt`).
     pub fn format_standard(&self) -> String {
-        let mut out = String::with_capacity(
-            self.states as usize * (self.symbols as usize * 3 + 1),
-        );
-        for q in 0..self.states {
+        let m = self.states as usize;
+        let n = self.symbols as usize;
+        let mut buf = Vec::with_capacity(m * (n * 3 + 1));
+        for q in 0..m {
             if q > 0 {
-                out.push('_');
+                buf.push(b'_');
             }
-            for s in 0..self.symbols {
-                match self.trans(q, s) {
-                    Action::Halt => out.push_str("---"),
+            let row = &self.table[q * n..(q + 1) * n];
+            for &act in row {
+                match act {
+                    Action::Halt => buf.extend_from_slice(b"---"),
                     Action::Step { write, dir, next } => {
-                        out.push(format_symbol_byte(write));
-                        out.push(dir.as_char());
-                        out.push((b'A' + next) as char);
+                        buf.push(format_symbol_u8(write));
+                        buf.push(match dir {
+                            Dir::Left => b'L',
+                            Dir::Right => b'R',
+                        });
+                        buf.push(b'A' + next);
                     }
                 }
             }
         }
-        out
+        // SAFETY: Every pushed byte is valid ASCII (`0-9`, `a-z`, `A-Z`, `_`, `-`).
+        unsafe { String::from_utf8_unchecked(buf) }
     }
 }
 
@@ -264,10 +277,11 @@ fn parse_symbol_byte(b: u8) -> Option<u8> {
     }
 }
 
-fn format_symbol_byte(sym: u8) -> char {
+#[inline(always)]
+fn format_symbol_u8(sym: u8) -> u8 {
     if sym < 10 {
-        (b'0' + sym) as char
+        b'0' + sym
     } else {
-        (b'a' + (sym - 10)) as char
+        b'a' + (sym - 10)
     }
 }

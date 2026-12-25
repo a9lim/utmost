@@ -83,11 +83,10 @@ fn cmd_run(args: &[String], check_diff: bool) -> Result<(), String> {
                 let s = args
                     .get(i)
                     .ok_or_else(|| "--state requires a value".to_string())?;
-                let b = s
-                    .as_bytes()
-                    .first()
-                    .copied()
-                    .ok_or_else(|| "empty --state".to_string())?;
+                if s.len() != 1 {
+                    return Err(format!("invalid start state '{s}' for {} states", m.states));
+                }
+                let b = s.as_bytes()[0];
                 if !(b'A'..=b'Y').contains(&b) || (b - b'A') >= m.states {
                     return Err(format!("invalid start state '{s}' for {} states", m.states));
                 }

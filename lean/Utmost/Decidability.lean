@@ -33,6 +33,8 @@ theorem anyFin_eq_false_iff {k : Nat} {p : Fin k → Bool} :
       · exact hrest ⟨i.val, h⟩
       · have heq : i = ⟨k, Nat.lt_succ_self k⟩ := by
           apply Fin.ext
+          have := i.isLt
+          dsimp
           omega
         rw [heq]
         exact hlast
@@ -51,6 +53,6 @@ theorem no_halt_trans_of_hasHaltTransB_false {m n : Nat} (M : TM m n)
   rw [anyFin_eq_false_iff] at hq
   have hs := hq s
   rw [hhalt] at hs
-  exact Bool.true_ne_false hs
+  exact Bool.noConfusion hs
 
 end Utmost
