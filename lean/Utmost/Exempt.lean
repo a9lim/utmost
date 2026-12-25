@@ -1,4 +1,6 @@
 import Utmost.Rank
+import Utmost.Sweep
+import Utmost.Blanks
 
 /-!
 # Three-part certificates: a closed set, an exempt set, and a rank outside both
@@ -95,6 +97,65 @@ theorem exempt_inN {m n : Nat} (A : Mitm) (H : Nat → Nat → Nat → Nat → B
   rw [classL_congr (A := A.exempt H) (B := A) rfl, classR_congr (A := A.exempt H) (B := A) rfl]
   rfl
 
+/-- A set that passes its check is well formed. -/
+theorem wellFormed_of_check {m n : Nat} [NeZero n] {A : Mitm} {M : TM m n}
+    (h : A.check M = true) : A.wellFormed n = true := by
+  simp only [Mitm.check, Bool.and_eq_true] at h
+  exact h.1.1
+
+/-- Blanks written out at the far end of a left half-tape do not change its
+    class. -/
+theorem classL_same {n : Nat} [NeZero n] (A : Mitm) (h0 : A.dL 0 0 = 0) :
+    ∀ {l l' : List (Fin n)}, SameCells l l' → A.classL l = A.classL l'
+  | [], [], _ => rfl
+  | [], x :: xs, h => by
+    have hx : blank n = x := h.headD
+    have ih : A.classL ([] : List (Fin n)) = A.classL xs := classL_same A h0 h.tail
+    show 0 = A.dL (A.classL xs) x.val
+    rw [← ih, ← hx]
+    exact h0.symm
+  | x :: xs, [], h => by
+    have hx : x = blank n := h.headD
+    have ih : A.classL xs = A.classL ([] : List (Fin n)) := classL_same A h0 h.tail
+    show A.dL (A.classL xs) x.val = 0
+    rw [ih, hx]
+    exact h0
+  | x :: xs, y :: ys, h => by
+    have hx : x = y := h.headD
+    have ih : A.classL xs = A.classL ys := classL_same A h0 h.tail
+    show A.dL (A.classL xs) x.val = A.dL (A.classL ys) y.val
+    rw [ih, hx]
+
+/-- The same on the right. -/
+theorem classR_same {n : Nat} [NeZero n] (A : Mitm) (h0 : A.dR 0 0 = 0) :
+    ∀ {r r' : List (Fin n)}, SameCells r r' → A.classR r = A.classR r'
+  | [], [], _ => rfl
+  | [], x :: xs, h => by
+    have hx : blank n = x := h.headD
+    have ih : A.classR ([] : List (Fin n)) = A.classR xs := classR_same A h0 h.tail
+    show 0 = A.dR (A.classR xs) x.val
+    rw [← ih, ← hx]
+    exact h0.symm
+  | x :: xs, [], h => by
+    have hx : x = blank n := h.headD
+    have ih : A.classR xs = A.classR ([] : List (Fin n)) := classR_same A h0 h.tail
+    show A.dR (A.classR xs) x.val = 0
+    rw [ih, hx]
+    exact h0
+  | x :: xs, y :: ys, h => by
+    have hx : x = y := h.headD
+    have ih : A.classR xs = A.classR ys := classR_same A h0 h.tail
+    show A.dR (A.classR xs) x.val = A.dR (A.classR ys) y.val
+    rw [ih, hx]
+
+/-- Tapes that hold the same cells lie in the same class. -/
+theorem inN_same {m n : Nat} [NeZero n] {A : Mitm} (hA : A.wellFormed n = true) (q : Fin m)
+    {t t' : Tape n} (h : t.Same t') : A.inN q t = A.inN q t' := by
+  obtain ⟨_, _, _, _, hL0, hR0⟩ := A.wellFormed_spec n hA
+  show A.nonhalt (A.classL t.left) q.val t.head.val (A.classR t.right) =
+    A.nonhalt (A.classL t'.left) q.val t'.head.val (A.classR t'.right)
+  rw [classL_same A hL0 h.2.1, classR_same A hR0 h.2.2, h.1]
+
 end Mitm
 
 namespace Rank
@@ -148,6 +209,35 @@ theorem reaches_settled_of_halts (A : Mitm) (M : TM m n) (c : Config m n) (h : H
   | running q t =>
     rw [hc] at hk
     exact absurd hk Bool.false_ne_true
+
+/-- A run that gets to a configuration that reaches `stop` reaches `stop`. -/
+theorem reaches_of_reaches {M : TM m n} {stop : Config m n → Bool} {c c' : Config m n}
+    (h : Utmost.Reaches M c c') (h' : Reaches M stop c') : Reaches M stop c := by
+  obtain ⟨a, rfl⟩ := h
+  obtain ⟨b, hb⟩ := h'
+  exact ⟨a + b, by rw [run_add]; exact hb⟩
+
+/-- Whether the decider stops does not depend on which blanks are written
+    out. -/
+theorem settled_same {A : Mitm} (hA : A.wellFormed n = true) {c c' : Config m n}
+    (h : Config.Same c c') : settled A c = settled A c' := by
+  cases c <;> cases c'
+  · rfl
+  · exact absurd h id
+  · exact absurd h id
+  · obtain ⟨rfl, ht⟩ := h
+    exact Mitm.inN_same hA _ ht
+
+/-- Configurations the machine cannot tell apart reach the stopping set of
+    the decider together. -/
+theorem reaches_settled_congr {A : Mitm} (hA : A.wellFormed n = true) (M : TM m n)
+    {c c' : Config m n} (h : Config.Same c c') :
+    Reaches M (settled A) c ↔ Reaches M (settled A) c' := by
+  constructor
+  · rintro ⟨k, hk⟩
+    exact ⟨k, by rw [← settled_same hA (run_same M k h)]; exact hk⟩
+  · rintro ⟨k, hk⟩
+    exact ⟨k, by rw [settled_same hA (run_same M k h)]; exact hk⟩
 
 /-- The three-part certificate. `A` is a checked closed set, `E` marks more
     classes over the same side automata, the run from every configuration in a

@@ -70,7 +70,8 @@ definition and one line of proof. `lean/Decidability/M2N2.lean` is the first.
 - [`certificates.md`](certificates.md) — what a Lean proof for one machine is
   made of: a closed regular set and a lexicographic rank outside it, both
   built and kernel-checked, and the six slow `(2, 3)` machines decided that
-  way.
+  way. Its last part is the exempt set, a third part for machines with no
+  such rank, and the three `(4, 2)` machines decided with it.
 - [`halters/`](halters/README.md) — a hand analysis of those six machines:
   how each computes, which configurations halt, and why four of the halting
   sets are not regular.

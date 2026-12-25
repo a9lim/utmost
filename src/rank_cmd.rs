@@ -774,3 +774,66 @@ fn one(
         Err(format!("{spec}: no rank found"))
     }
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn exempting(spec: &str, patterns: &[&str]) -> (Table, Ranked, ExemptAudit) {
+        let split = decide::Effort {
+            rounds: 6,
+            experiments: 3,
+            max_states: MAX_DERIVED_STATES,
+            max_span: 6,
+            max_steps: 100_000,
+        };
+        let table = Table::from_machine(&Machine::parse_standard(spec).unwrap()).unwrap();
+        let patterns: Vec<String> = patterns.iter().map(|p| p.to_string()).collect();
+        let given = pattern::parse_all(table.m as usize, table.n as usize, &patterns).unwrap();
+        let mut surveyor = Surveyor::new(table.n, split.max_steps).with_max_states(40);
+        let r = rank_machine_exempting(&mut surveyor, &table, split, &rank::Effort::default(), 1, given.as_ref())
+            .expect("no closed set");
+        let audit = audit_exempt(&table, &r.cert, r.exempt.as_ref().unwrap(), split.max_span, split.max_steps);
+        (table, r, audit)
+    }
+
+    /// The three machines of cell `(4, 2)` whose loops need no input have no
+    /// rank outside a closed set. Each has one once a cut through its loop is
+    /// exempted, the closed set still passes its check over the product
+    /// automata, and the rank passes its own with the exempt classes marked.
+    #[test]
+    fn exempting_a_loop_that_needs_no_input_leaves_a_rank() {
+        for (spec, cut) in [
+            ("---0LB_1RB1RC_1LA0RD_1LA1RD", "B:1*[0]01+"),
+            ("---0LB_1RB1RC_0LD0RD_1LA1RD", "B:1*[0]01+"),
+            ("---1LB_0RC0RB_1LD1RC_1LD1LA", "B:.*[1]111"),
+        ] {
+            let (table, r, audit) = exempting(spec, &[cut]);
+            let exempt = r.exempt.as_ref().unwrap();
+            assert!(r.found.complete(), "{spec}: no rank");
+            assert!(r.cert.check(&table), "{spec}");
+            assert!(rank::check(&r.cert.with_marks(exempt), &table, &r.found.levels), "{spec}");
+            assert!(!rank::check(&r.cert, &table, &r.found.levels), "{spec}: the rank needs no exemption");
+            assert!(audit.configs > 0 && audit.stray.is_none(), "{spec}");
+            assert_eq!(audit.halted + audit.absorbed, audit.configs, "{spec}");
+            // The first two loops always end. The third holds configurations
+            // of both kinds.
+            assert_eq!(audit.absorbed > 0, cut == "B:.*[1]111", "{spec}");
+        }
+    }
+
+    /// A set with a configuration that neither halts nor enters the closed
+    /// set in the time allowed is reported, with that configuration.
+    #[test]
+    fn a_stray_exempt_configuration_is_reported() {
+        // State `A` of this machine walks right for ever, and the closed set
+        // given here is empty.
+        let table = Table::from_machine(&Machine::parse_standard("1RA1RA_------").unwrap()).unwrap();
+        let empty = Mitm::over(2, 2, Side::window(2, 0), Side::window(2, 0));
+        let all = pattern::parse(2, 2, "A:.*[1].*").unwrap();
+        let (cert, all) = pattern::over_product(&empty, &all);
+        let audit = audit_exempt(&table, &cert, &all, 3, 1_000);
+        assert!(audit.stray.is_some());
+        assert!(audit.halted + audit.absorbed < audit.configs);
+    }
+}
