@@ -2774,3 +2774,94 @@ runs left for ever", which is what the cycle looks like from the block rule.
 The modules of the three free loops are `Free5`, `Free6` and `Free7`: they
 are the fifth to seventh halting free loops known (23.5), after #2, #4, the
 fourth of section 6 and #27.
+
+### 24.7 The free loops `---0LB_0RC1LA_1RD1RC_1LB1LD` and `---1LB_0RC0LA_1RD1RC_1LB1LD` **[L]**
+
+The two differ in which of `A` and `B` erases on the way left, and the
+argument is the same. Take `C` on the blank past the right end of a block of
+`n` ones on a tape that is otherwise blank, `Z n`. `C` and `D` write two
+more ones, and `B` and `A` go back over the block two cells at a time, one
+keeping its one and the other erasing.
+
+- `n` even: `A` comes to the blank at the far end and halts.
+- `n` odd: `B` does, with every other cell of the block erased. Then `B`
+  turns on the blank, `C` runs right to the first erased cell and fills it,
+  `D` runs back to the blank and fills that, and `B` is on the next blank:
+  one cell restored and one added on the left, `(n + 1)/2` times. Then `C`
+  runs to the right end: `Z n → Z ((3n + 5)/2)`.
+
+So `n + 5` is multiplied by `3/2`, and the loop halts after `v_2(n + 5)`
+rounds. From `Z 27`: 43, 67, 103, 157, 238, halt at step 34,319, which is
+the run of 23.5 from `A: 1^19`. There the block was measured from inside
+and the invariant had a term that grows with the round (`y = x + 2k + 4`);
+counted whole, from the blank on its left to the right end, the round has
+no such term.
+
+- Exempt set: `C:1*[0]`, the configurations `Z n` and nothing else: the cut
+  of the loop, as in `M4N2Free.lean`. Rank: 10 levels for the first machine
+  and 8 for the second, 0.01 s each. Every broader set tried gives a rank
+  too (`C:1*[.].*`, `C:.*[.]1*`, either half-tape a block of ones in any
+  state, any one state), in 2 to 9 levels.
+- **The closed set is empty: every run of either machine halts**, from
+  every state and every finite tape. `halts_all` says so in the kernel.
+  These are the third and fourth machines of the cell known to be total
+  with a loop that multiplies (#42 and #46 are the others, 23.7).
+- `Hard/Free5.lean` and `Hard/Free6.lean`: `pass`, `halt_even`, `back_odd`,
+  `restore`, `restores`, `round`; `halts_Z`, by induction on a power of 2
+  that does not divide `n + 5` (`two_pow_dvd_of_three_mul`);
+  `exempt_settles`; `decided`; `halts_all`.
+
+With a block of ones on the left and anything on the right the run reads
+the right half-tape in pieces: a `1` is one more cell of the block, `0 1`
+is three more (`D` fills a blank on the left on its way back), `0 0` is a
+round, and the blanks at the end are the free loop **[H]**. The modules do
+not need this: the rank covers it.
+
+### 24.8 The eight together
+
+| Machine | Exempt set | Closed set | Rank | The argument about the machine |
+|---|---|---|---|---|
+| #11 | `ABCD:1*[.].*` | 3 × 2 | 4 levels | induction on the right half-tape; `k ↦ 3k + 1` by induction over a block |
+| #32 | `ABCD:.*[.]1*` | 2 × 3 | 4 | induction on the left half-tape; a restart from a fill of two halts |
+| #36 | `ABCD:.*[.]1*` | 5 × 3 | 4 | induction on the left half-tape, which is the fuel of the `3/2` round |
+| #5 | `ABCD:1*[.].*` | 127 × 15 | 4 | induction on the right half-tape; a gap used up one blank a round |
+| #18 | `C:.*[.].*` | 27 × 4 | 2 | the whole machine: the left half-tape beyond the wall, then the right half-tape; the counter is one lemma |
+| `---1LB_0RC0RB_0LD1RC_1LD1LA` | `D:.*[.]1*` | 20 × 21 | 4 | induction on the left half-tape; `u ↦ 4u/3` ended by `v_3`, a cycle at `u = 0` |
+| `---0LB_0RC1LA_1RD1RC_1LB1LD` | `C:1*[0]` | empty | 10 | `n + 5 ↦ 3(n + 5)/2` ended by `v_2` |
+| `---1LB_0RC0LA_1RD1RC_1LB1LD` | `C:1*[0]` | empty | 8 | the same |
+
+All eight: `decided : MachineDecidedBy machine decider` from every state and
+every finite tape, with `propext` and `Quot.sound` under the theorem and
+under the decider. With these the 34 special machines of 23.7 are all
+decided, and so are the seven halting free loops known.
+
+What the exempt set has to be is not one thing. Three kinds worked:
+
+- **a side in its simple form** (24.1 to 24.4, 24.6): when one half-tape is
+  the machine's working store and the other is read once. The exempt set is
+  the working side as a block of ones, in every state or in the state that
+  works on it, and the argument is an induction on the side that is read;
+- **a state** (24.5): when both half-tapes are read and neither stays
+  simple. The argument is then the whole machine, and it is short only if
+  the visits to that state have few forms and a plain measure;
+- **the cut of a loop** (24.7): when the rank can deal with everything but
+  a round that multiplies, which is the case of `M4N2Free.lean`.
+
+The order to try them in is from the thin end: the cut of the loop if there
+is one, then a side, then a state. Each probe is a rank search of under a
+minute, and a search that leaves transitions says the set is too small more
+often than that the machine is hard. No lemma general enough to state
+apart from the machines fell out. The eight modules share a skeleton (the
+classes of a block of ones in the side automata, the step lemmas, an
+induction on a half-tape with a block rule inside), and Lemma I of 23.6 is
+its shape for integer slopes, but each block rule is the machine's own.
+
+Run for this section, all here on 2026-12-25 and nothing longer than a
+minute: `utmost rank` with an exempt set on the eight machines (about 30
+probes; the longest is #5's at 39 s), `docket` once on #18, traces and
+small simulations of the macro rules before each was proved
+(`C:[0]000000001` for #18; the wall and counter rules for `k ≤ 3` and all
+words of at most three cells), `lake build` of each module by name (#5 40
+s, the third free loop 11 s, the others about a second), `#print axioms` on
+each `decided`, `decider` and on the two `halts_all`. Nothing under `src/`
+changed.
