@@ -225,6 +225,16 @@ UTM encoders (`StandardUTMWitness` / `UniformUTMWitness`) must be computable
   `m` and congruent modulo `m!`) have similar successors (`hop_sim`), and a
   halting run has fewer than `m + 2 m n (|L| + 1)(|R| + 1) · m!` exits
   (`go_bound`). The decider (`OneInk.decideInk`) follows the exits.
+- `Utmost/DeadHalt.lean` — `DeadHalt.family k : Family m n`: the machines
+  that cannot read a halting entry once they have executed `k` instructions
+  (section 23.4 of `decidability/targets/4x2-structure.md`). `reach` follows
+  every sequence of `k` instructions from any state on a zipper of cells of
+  which only those the sequence wrote are known; `deadB k M` says none ends
+  where a halting entry can be read. `reach_of_run` is the step from a run on
+  a tape to the zipper, `no_late_halt` that the last `k` steps of a longer
+  run are such a sequence, and `machineDecidedBy` that running `k` steps
+  decides the machine. The test and the decider depend on no axiom, the
+  theorem on `propext` and `Quot.sound`.
 - `Utmost/Route.lean` — A `Route` is a test on the table and a decider with
   no proof attached, so that a class decider built from routes depends on no
   axiom the proofs of the families use. `Route.first` answers by the first

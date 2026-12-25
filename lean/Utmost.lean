@@ -27,6 +27,7 @@ import Utmost.Sustained
 import Utmost.Fenced
 import Utmost.Pushdown
 import Utmost.OneInk
+import Utmost.DeadHalt
 import Utmost.TwoTag
 import Utmost.CockeMinsky
 import Utmost.TagUniversality
