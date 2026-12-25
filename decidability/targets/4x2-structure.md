@@ -1486,3 +1486,50 @@ level counts (`4x2-open.md`, section 5). The 12 rational ones show that a
 non-regular halting set (`k > v_2(y)`) is no obstacle. What is left of the
 34 is nine machines: seven integer multipliers, #36 and #18. Subsection 19.5
 takes them up.
+
+### 19.2 What a deep margin holds: one block, so one counter **[N, a sample]**
+
+A sample of 400 machines of the core (seed 1225, `scratch/margin.py`, not
+kept). For each side, the least set of margin words of section 10 was grown
+to 120 words, and a side called *deep* or *mid* when its words get long and
+half, or a sixth, of the visits to words of eight cells or more reach the
+far end. 104 of the 400 have such a side (55 deep, 49 mid; 82 of the 104
+have a finite set of words on the other side). The 28 multipliers and the
+three free loops of `4x2-open.md` all come out deep or mid, and the three
+counters #18, #47, #49 do not.
+
+**In all 104 the long margin words are a single periodic block:** `x u^n y`
+with `u` one of `1`, `01`, `10` (a few of period 3), and `x`, `y` of at most
+four cells, `x` nearest the input. So a deep margin is a unary counter, and
+the question about a machine is what a visit does to `n`.
+
+**The visit map.** For an entering state `q` and a type `(x, u, y)`, a visit
+to `x u^n y` ends in a halt, never comes back, or comes back in a state `q'`
+leaving `x' u'^n' y'`. Tabulating this for `n ≤ 36` and fitting each residue
+class of `n` (`scratch/vmap.py`, not kept) gives, for every one of the 104
+but two, rules of the form
+
+> `(q, x u^n y)`, `n ≡ r (mod M)` → halt, or never, or `(q', x' u'^(an+b) y')`
+
+with `M ≤ 12`. For #26 the left margin reads `B: 1^n → B: 1^(3n/2+2)` for
+`n` even and a halt for `n` odd, and for #32 the right margin reads
+`C: 1^n → D: 1^(2n+2)`, `A: 1^(2n+1)`, `B: 1^(2n)` for `n ≡ 0, 1, 2 (mod 3)`:
+a round of `4x2-open.md` is **one visit**, and the multiplication happens
+inside it.
+
+**Slopes in the sample.** Counting cells, so that `1^n → (01)^(n/2)` has
+slope 1:
+
+| Slopes of the visit map on the deep side | of 104 |
+|---|---:|
+| all 1: every visit changes the length of the block by a bounded amount | 100 |
+| 1 and 2 | 1 |
+| 1 and 3/2 | 1 |
+| no fit at these bounds | 2 |
+
+So the deep-visit machines of the core are, almost all of them, **sweepers
+and not multipliers**: the head crosses the block a bounded number of times
+a visit, tests its length modulo a small number, and adds or removes a few
+cells. A true multiplier is about one machine in a hundred of the core by
+this sample, of the order of a thousand machines and not twenty thousand.
+The two regimes need different arguments, and the first is easy (19.3).
