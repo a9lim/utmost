@@ -6,10 +6,11 @@ import Utmost.TagUniversality
 
 **Not a proof.** This file fixes the machine, the intermediate model, the
 translation and the encoder, and reduces the claim to two statements,
-`MachineSpec` and `TransformSpec`, which are stated here and not proved.
-`witness` builds a `StandardUTMWitness machine` from proofs of the two. Both
-were checked by running (`universality/2x17.md`, sections 2 to 4); neither has
-met the kernel. The module is not imported from `Universality.lean`.
+`MachineSpec` and `TransformSpec`. `witness` builds a `StandardUTMWitness
+machine` from proofs of the two. `TransformSpec` is proved in
+`Universality/M2N17Transform.lean`. `MachineSpec` is open: it was checked by
+running (`universality/2x17.md`, sections 2 to 4) and has not met the kernel.
+The module is not imported from `Universality.lean`.
 
 The machine is Rogozhin's `(2,18)` machine (*Small universal Turing machines*,
 TCS 168, 1996) with the symbol `b3` deleted and the entry `(q1, b2)` changed
@@ -259,9 +260,9 @@ def encWord (w : List (Fin k)) : List Nat := w.flatMap (seg S)
 
 end Compile
 
-/-- **Open.** On the program of a 2-tag system in normal form every step is
-    legal, and the program halts exactly when the system does. Checked by
-    running (`universality/scripts/nest217.py`). -/
+/-- On the program of a 2-tag system in normal form every step is legal, and
+    the program halts exactly when the system does. Proved as `transformSpec`
+    in `Universality/M2N17Transform.lean`. -/
 def TransformSpec : Prop :=
   ∀ {k : Nat} (S : TwoTag (Fin k)) (w : List (Fin k)), S.Normal w →
     (compile S).Legal ((compile S).init (encWord S w)) ∧

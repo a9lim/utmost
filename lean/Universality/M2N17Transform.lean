@@ -1,9 +1,21 @@
 import Universality.M2N17
 
 /-!
-# `TransformSpec` for the `(2,17)` candidate: work in progress
+# `TransformSpec` for the `(2,17)` candidate
 
-Lemmas towards `M2N17.TransformSpec`. Nothing here is imported elsewhere.
+`transformSpec` proves `M2N17.TransformSpec`: on the program `compile S` of a
+2-tag system whose run is never short, every step is legal and the program
+halts exactly when the system does. With it the `(2,17)` claim rests on
+`M2N17.MachineSpec` alone, which is still open (`witnessOfMachineSpec`).
+
+The proof reads the word of the program as a sequence of items: segments
+`[b₀, μ, b₁]` of symbols, pairs `μ μ` and inert blocks `ω μ w t w' t`. A
+segment at the front is read at `b₀` and `b₁`, two cells of one family, and
+puts out the segments of the production and one inert block. The junk up to
+the next segment is then read from its second cell (`μ μ ↦ μ μ`, a block
+`↦ μ μ μ μ`), that segment is read at its `μ` only, and the junk up to the
+segment after it is read from its first cell and reproduces itself. Every
+family below the top is read twice in a row or not at all.
 -/
 
 namespace Utmost
@@ -719,7 +731,123 @@ theorem go_step (a : Fin k) (p : List (Fin k)) (hp : S.prod a = some p) (I : Lis
   rw [hw, e3]
   exact ((s1.trans s2).trans s3).mono (by omega)
 
+/-! ## The simulation -/
+
+/-- The program state stands for the word `sw` of the system: its word is a
+    sequence of items that starts with a segment, the segments spell `sw`,
+    and every family below the top is fresh. -/
+def Rel (sw : List (Fin k)) (s : PState) : Prop :=
+  S.NeverShort sw ∧ ∃ (a : Fin k) (I : List (Item k)) (c : Bool),
+    s = ⟨flat S (.sym a :: I), st (k + 3) c⟩ ∧ syms (.sym a :: I) = sw
+
+theorem st_false (n : Nat) : st n false = replicate (n + 1) false := by
+  simp [st, List.replicate_succ']
+
+theorem rel_init (w : List (Fin k)) (h : S.NeverShort w) :
+    Rel S w ((compile S).init (encWord S w)) := by
+  cases w with
+  | nil => exact absurd (h 0) (by simp [TwoTag.run])
+  | cons a w' =>
+    refine ⟨h, a, w'.map Item.sym, false, ?_, by simp [syms, syms_map_sym]⟩
+    have e : flat S (.sym a :: w'.map Item.sym) = encWord S (a :: w') := by
+      have := flat_map_sym S (a :: w')
+      simpa [encWord] using this
+    rw [e, Prog.init, length_compile, st_false]
+
+theorem rel_halted {sw : List (Fin k)} {s : PState} (hR : Rel S sw s)
+    (hh : S.isHalted sw = true) :
+    (compile S).isHalted s = true ∧ (compile S).legalAt s = true := by
+  obtain ⟨hN, a, I, c, rfl, rfl⟩ := hR
+  have h2 := hN 0
+  cases hI : syms I with
+  | nil => simp [TwoTag.run, syms, hI] at h2
+  | cons a2 rest' =>
+    have hp : S.prod a = none := by
+      simpa [syms, hI, TwoTag.isHalted] using hh
+    have hw : flat S (.sym a :: I) = haltAddr S :: mu S :: haltAddr S :: flat S I := by
+      simp [flat, Item.flat, seg_of_none S a hp]
+    rw [hw]
+    constructor
+    · simp [Prog.isHalted, locate_halt]
+    · have hl : (compile S).length - 1 = k + 3 := by rw [length_compile]; rfl
+      have hs : size (compile S) ≤ haltAddr S + 1 := by rw [size_compile, haltAddr]; omega
+      simp only [Prog.legalAt, locate_halt, hl, take_st c (Nat.le_refl _), decide_eq_true hs,
+        Bool.and_self]
+
+theorem rel_back {sw : List (Fin k)} {s : PState} (hR : Rel S sw s)
+    (hh : (compile S).isHalted s = true) : S.isHalted sw = true := by
+  obtain ⟨hN, a, I, c, rfl, rfl⟩ := hR
+  have h2 := hN 0
+  cases hI : syms I with
+  | nil => simp [TwoTag.run, syms, hI] at h2
+  | cons a2 rest' =>
+    cases hp : S.prod a with
+    | none => simp [syms, hI, TwoTag.isHalted, hp]
+    | some p =>
+      have hw : flat S (.sym a :: I)
+          = base S a.val :: mu S :: (base S a.val + (3 * p.length + 2)) :: flat S I := by
+        simp [flat, Item.flat, seg_of_some S a p hp]
+      have hloc : locate (compile S) (base S a.val) = some (a.val + 3, 0) := by
+        have := locate_sym S a 0 (by rw [length_fam]; omega)
+        rwa [Nat.add_zero] at this
+      rw [hw] at hh
+      simp [Prog.isHalted, hloc] at hh
+
+theorem rel_running {sw : List (Fin k)} {s : PState} (hR : Rel S sw s)
+    (hh : S.isHalted sw = false) :
+    ∃ m s', 0 < m ∧ LSteps (compile S) m s s' ∧ Rel S (S.step sw) s' := by
+  obtain ⟨hN, a, I, c, rfl, rfl⟩ := hR
+  have h2 := hN 0
+  have hN' : S.NeverShort (S.step (syms (.sym a :: I))) := fun j => hN (j + 1)
+  cases hI : syms I with
+  | nil => simp [TwoTag.run, syms, hI] at h2
+  | cons a2 rest' =>
+    cases hp : S.prod a with
+    | none => simp [syms, hI, TwoTag.isHalted, hp] at hh
+    | some p =>
+      have hstep : S.step (syms (.sym a :: I)) = rest' ++ p := by
+        simp [syms, hI, TwoTag.step, hp]
+      rw [hstep] at hN' ⊢
+      obtain ⟨I2, g1, hs2⟩ := go_step S a p hp I a2 rest' hI
+      have h3 := hN' 0
+      cases hrp : rest' ++ p with
+      | nil => rw [hrp] at h3; simp [TwoTag.run] at h3
+      | cons a3 t =>
+        obtain ⟨I3, g2, hs3⟩ := go_norm S I2 a3 t (hs2.trans hrp)
+        obtain ⟨n, c', hn, l⟩ := (g1.trans g2) c
+        exact ⟨n, _, by omega, l, by rw [← hrp]; exact hN', a3, I3, c', rfl, hs3⟩
+
 end Items
+
+/-- On the program of a 2-tag system whose run is never short, every step is
+    legal, and the program halts exactly when the system does. -/
+theorem transformSpec : TransformSpec := by
+  intro k S w hN
+  have h0 := rel_init S w hN.neverShort
+  constructor
+  · refine legal_of_sim (compile S) (fun s => ∃ sw, Rel S sw s) ?_ _ ⟨w, h0⟩
+    rintro s ⟨sw, hR⟩
+    cases hh : S.isHalted sw with
+    | true => exact Or.inl (rel_halted S hR hh)
+    | false =>
+      obtain ⟨m, s', hm, hl, hR'⟩ := rel_running S hR hh
+      exact Or.inr ⟨m, s', hm, hl, _, hR'⟩
+  · have := halts_iff_of_simulation S.step (compile S).step S.isHalted (compile S).isHalted
+      (Rel S)
+      (fun b hb => by rw [step_of_isHalted _ b hb]; exact hb)
+      (fun a b hR ha => ⟨0, (rel_halted S hR ha).1⟩)
+      (fun a b hR hb => ⟨0, rel_back S hR hb⟩)
+      (fun a b hR ha => by
+        obtain ⟨m, s', hm, hl, hR'⟩ := rel_running S hR ha
+        exact ⟨m, hm, by rw [hl.1]; exact hR'⟩)
+      h0
+    unfold Prog.Halts TwoTag.Halts
+    simpa [TwoTag.run_eq_iter] using this
+
+/-- A standard universal Turing machine with 2 states and 17 symbols, if
+    `MachineSpec` holds. -/
+def witnessOfMachineSpec (hM : MachineSpec) : StandardUTMWitness machine :=
+  witness hM transformSpec
 
 end M2N17
 
