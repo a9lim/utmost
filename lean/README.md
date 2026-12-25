@@ -169,6 +169,62 @@ UTM encoders (`StandardUTMWitness` / `UniformUTMWitness`) must be computable
   (`Absorb.Soaks M` and the same of the mirror image, test `soaksB`). A
   halting run on a tape of `h` cells takes fewer than `m · h · n ^ h + m`
   steps (`Absorb.time_lt`), and the decider runs the machine that long.
+- `Utmost/OneSided.lean` — `OneSided.family : Family m n`: the machines no
+  cycle of whose state graph moves the head left on balance, and their mirror
+  images (case B1 of `decidability/targets/4x2-structure.md`). The hypothesis
+  is a potential on the states (`OneSided.Drift M h`); with one bounded by
+  `B` the head is never more than `B` cells left of a cell it was on
+  (`never_far`), so every boundary is crossed leftward at most
+  `m · (2B + 1) · n ^ (2B + 1)` times before a halt (`lcross_le`), and
+  `Crossing.machineDecidedBy` gives the decider. The test `noLeftB` computes a
+  candidate potential by relaxation and checks it; only the check is proved
+  to mean anything. `lcross_confined` counts the crossings of a boundary in a
+  stretch of a run during which the head stays on `w` cells.
+- `Utmost/Sustained.lean` — `Sustained.family d : Family m n`, for any depth
+  `d`: the machines no cycle of which, among those a run can follow over
+  cells it has already visited, moves the head left on balance, and their
+  mirror images (case B5 of `decidability/targets/4x2-structure.md`, which
+  counts depth 3). A window is the last `d` instructions of a run
+  (`windows`, `allowed`, `known`), the hypothesis a potential on windows
+  (`Sustained.Pot`). Over a stretch in which the leftmost visited cell does
+  not change, the head ends at most `B + d` cells left of where it began
+  (`sustain_of_pot`), and from that every boundary is crossed leftward at
+  most `2 · m · w · n ^ w` times, `w = 2 (B + d) + 1` (`lcross_le`). The test
+  `sustainB M d` relaxes a candidate potential and checks it; only the check
+  is proved to mean anything.
+- `Utmost/Fenced.lean` — `Fenced.family : Family m n`: the machines whose
+  visits to the blank tape beyond the cells they were given do not come back
+  or leave that tape blank, on both sides (cases `BlankKept` and `Fenced`, B2
+  of `decidability/targets/4x2-structure.md`; `Utmost/Absorb.lean` is the
+  case in which no visit comes back). The test `fenceB` follows every state a
+  move outward leads to over blank cells (`walk`), and takes a walk that has
+  not ended only with a certificate that it never will (`cert`,
+  `never_of_cert`). At every time the head is on the given cells the rest of
+  the tape is blank (`Good`, `progress`), there are at most `m · h · n ^ h`
+  such times in a halting run, and a visit lasts at most `m (m + 3) + 1`
+  steps, which bounds the run (`Fenced.time_lt`); the decider runs the
+  machine that long.
+- `Utmost/Pushdown.lean` — `Pushdown.family : Family m n`: the machines every
+  left move of which writes a blank, and their mirror images (case B4 of
+  `decidability/targets/4x2-structure.md`). The tape left of the head is a
+  stack. `ex` follows the machine from a cell until the head moves left of
+  it, with the right side given as a number of blank cells and how much of
+  the input is still beyond them; `ex_sound`, `ex_complete` and `ex_fuel`
+  (fuel `m · n · (a + j + 1)²` is enough) make it a summary of the cell.
+  `down` pops the left half of the tape and `bottom` the blank cells below
+  it, at most `m · (|S0| + 1)` of them (`bottom_bound`). The decider
+  (`Pushdown.decideLeft`) follows the stack; it does not run the machine for
+  a number of steps.
+- `Utmost/OneInk.lean` — `OneInk.family : Family m n`: the machines every
+  instruction of which writes the same symbol (case B3 of
+  `decidability/targets/4x2-structure.md`). The visited cells are one block
+  of that symbol. `walk` follows the head inside it and `res_add` is the
+  traversal lemma: with at least `m - 1` cells of ink ahead, `m!` more
+  change nothing. `hop` goes from one step off the ink to the next, similar
+  exits (`ESim`: same state, symbol and input left, ink equal or at least
+  `m` and congruent modulo `m!`) have similar successors (`hop_sim`), and a
+  halting run has fewer than `m + 2 m n (|L| + 1)(|R| + 1) · m!` exits
+  (`go_bound`). The decider (`OneInk.decideInk`) follows the exits.
 - `Decidability.lean` — Root import for proved decidable cells (`Decidability/M2N3.lean`, `M4N2.lean`, …).
 - `Decidability/Samples.lean` — Four emitted non-halting certificates checked
   by `decide +kernel`. They exercise the format; no cell rests on them.
@@ -179,6 +235,10 @@ UTM encoders (`StandardUTMWitness` / `UniformUTMWitness`) must be computable
   `Utmost.Absorb` run in the kernel on one `(2, 3)` machine each, and the
   decider of the second on a start that halts and on the blank tape. No cell
   rests on it.
+- `Decidability/FamilySamples.lean` — The tests of `Utmost.OneSided`,
+  `Utmost.Sustained` (depth 3), `Utmost.Fenced`, `Utmost.Pushdown` and
+  `Utmost.OneInk` run in the kernel on one `(4, 2)` machine each, and the
+  one-ink decider on the blank tape. No cell rests on it.
 - `Decidability/M2N3Slow.lean` — The six `(2, 3)` machines whose halting time
   is exponential in the input, each with `slowN_decided : MachineDecidedBy …`
   from a closed set and a rank. Not the cell: that needs every machine.

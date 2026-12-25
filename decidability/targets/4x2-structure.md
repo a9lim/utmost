@@ -28,17 +28,17 @@ takes, and nothing about whether the case's argument is right.
 | A | **State graph not strongly connected** | 45,967,301 | 82.1% | reduction **[L]** |
 | A1 | every component has at most two states, or the only larger one is never left and has no halting transition | 33,503,949 | 59.9% | **[L]**, outright |
 | A2 | a three-state component has to be decided | 12,463,352 | 22.3% | **[L]** given the three-state component |
-| | … that component is in a family of section 3 | 11,158,522 | 19.9% | **[H]** |
+| | … that component is in a family of section 3 | 11,158,522 | 19.9% | family **[L]**; not yet joined to the reduction |
 | | … it has a single instruction in one direction | 110,997 | 0.2% | **[Lit]** |
 | | … it has bounded margins (section 10) | 922,611 | 1.6% | **[H]** |
 | | … its margins are typed (section 11) | 184,464 | 0.3% | **[H]** |
 | | … it is in the three-state core | 86,758 | 0.2% | **[Lit]** (`(3, 2)`) |
 | B | **Strongly connected** | 9,991,252 | 17.9% | |
-| B1 | `OneSided`: no cycle of states moves the head left on balance, or none right | 3,973,972 | 7.1% | **[H]** |
-| B2 | `Fenced` (with `BlankKept`): the written part of the tape cannot grow | 1,034,001 | 1.8% | **[H]** |
-| B3 | `OneInk`: every instruction writes the same non-blank symbol | 49,728 | 0.1% | **[H]** |
-| B4 | `Pushdown`: every instruction moving one way writes a blank | 810,760 | 1.4% | **[H]** |
-| B5 | `Sustained`: cells the machine has visited cannot carry the head left for ever, or not right | 1,569,289 | 2.8% | **[H]** |
+| B1 | `OneSided`: no cycle of states moves the head left on balance, or none right | 3,973,972 | 7.1% | **[L]** |
+| B2 | `Fenced` (with `BlankKept`): the written part of the tape cannot grow | 1,034,001 | 1.8% | **[L]** |
+| B3 | `OneInk`: every instruction writes the same non-blank symbol | 49,728 | 0.1% | **[L]** |
+| B4 | `Pushdown`: every instruction moving one way writes a blank | 810,760 | 1.4% | **[L]** |
+| B5 | `Sustained`: cells the machine has visited cannot carry the head left for ever, or not right | 1,569,289 | 2.8% | **[L]** |
 | B6 | `OneTurn`: a single instruction in one direction | 35,107 | 0.1% | **[Lit]** |
 | B7 | `Margin`: the cells beyond the input, on either side, only ever hold one of finitely many words (section 10) | 1,999,873 | 3.6% | **[H]** |
 | B8 | `Typed`: on each side those cells hold finitely many words, or words of finitely many types that fix how the margin answers the head (section 11) | 282,476 | 0.5% | **[H]** |
@@ -55,11 +55,19 @@ Until section 10 (2026-12-25) the core was the 2,518,395 machines that B1 to
 B6 leave; sections 4 to 8 were written about that core and keep its numbers.
 Sections 10 onward are about what `Margin` and `Typed` leave.
 
-None of this moves the cell. A1 is the only part in the kernel; the families
-of sections 3, 10 and 11 are hand proofs, and the core is open. B7 and B8
-differ from B1 to B6 in kind: the property is not read off the table at a
-glance. The tool builds a finite table for the machine and checks it, and
-the hand argument is that a table which passes the check decides the machine.
+None of this moves the cell. A1 is in the kernel, and so are the five
+families of section 3 (B1 to B5), each as a `Utmost.Family` for any number of
+states and symbols (2026-12-25; section 3 says where each Lean statement
+differs from the hand argument). The count of machines a family takes is
+still the tool's: the kernel has each theorem, not a table of the class. The
+Lean tests accept the same machines as the tool's on every orbit of `(3, 2)`
+and on 130,000 random tables of four classes (section 9). Not yet done:
+joining the families to the reduction of section 1, so that A2 and B1 to B5
+become one theorem about `(4, 2)`. The families of sections 10 and 11 (B7 and
+B8) are hand proofs and differ from B1 to B6 in kind: the property is not
+read off the table at a glance. The tool builds a finite table for the
+machine and checks it, and the hand argument is that a table which passes
+the check decides the machine. The core is open.
 
 A machine of the core can be settled in one of three ways, and this note is
 about the first: a structural family theorem (sections 1 and 3); a searched
@@ -164,10 +172,13 @@ family first.
 All are stated for the machine with its exits turned into halts, so they
 apply to a component as well as to a whole machine. 3.1 to 3.5 work for any
 number of states and symbols. "Beyond the input" means past every cell
-that was non-blank or under the head at the start. Each proof ends in a bound
-on how long to simulate; none is in Lean.
+that was non-blank or under the head at the start. Each is now a theorem in
+Lean (`lean/Utmost/OneSided.lean`, `Fenced.lean`, `OneInk.lean`,
+`Pushdown.lean`, `Sustained.lean`), packaged as a `Utmost.Family`; the
+paragraph *In Lean* under each says what the kernel has and where the hand
+argument had to be repaired. The hand arguments are kept as written.
 
-### 3.1 `OneSided` **[H]**
+### 3.1 `OneSided` **[L]**
 
 *Statement.* Give each moving instruction, as an edge of the state graph,
 weight `+1` if it moves right and `−1` if left. If no cycle has negative
@@ -186,9 +197,21 @@ direction, and every machine with one such instruction that is not a
 self-loop. The case where the head stays within one cell of the furthest cell
 reached (never two left moves in a row) is case C1 of
 [`2x3-structure.md`](2x3-structure.md) and is in the kernel
-(`Utmost/Frontier.lean`); the general bound `m − 1` is not.
+(`Utmost/Frontier.lean`).
 
-### 3.2 `Fenced`, with `BlankKept` **[H]**
+*In Lean.* `OneSided.machineDecidedBy`, test `noLeftB M || noLeftB M.reflect`.
+The hypothesis is a potential on the states (`Drift M h`: `h` rises by at
+most one along a right move and falls by at least one along a left move),
+which exists exactly when no cycle moves left on balance. The proof does not
+go by records and windows: with a potential bounded by `B` the head is never
+more than `B` cells left of a cell it was on, so between the first and the
+last crossing of a boundary to the left it stays on `2B + 1` cells, a halting
+run repeats no configuration, and the crossing lemma
+(`Crossing.machineDecidedBy`) does the rest. No gap in the hand argument. The
+decider runs the machine for a number of steps computed from the crossing
+bound, which is far too large to run.
+
+### 3.2 `Fenced`, with `BlankKept` **[L]**
 
 *Statement.* Say the machine is *fenced on the right* if, for every state `q`
 that some right-moving instruction leads to, the following walk never leaves
@@ -212,7 +235,21 @@ run is a walk on finitely many configurations (state, position, contents of
 the input's cells). Case C5 of `2x3-structure.md` is the case where no visit
 returns.
 
-### 3.3 `OneInk` **[H]**
+*In Lean.* `Fenced.machineDecidedBy`, test `fenceB M && fenceB M.reflect`;
+one family for both rows of the tool, since `BlankKept` always passes the
+fence test. No error in the hand argument. Two steps are made explicit. That
+a visit which has not ended in `m(m + 3)` steps never comes back is not
+proved; the test asks for a certificate instead (two of the walk's first
+`m + 1` configurations in the same state, the later one no nearer), and that
+this certificate is always there is argued in the module and checked against
+the tool, not proved. And "a walk on finitely many configurations" needs the
+tape outside the input to be blank at every time the head is inside it, which
+holds because a visit that wrote a non-blank never returns (`Good`,
+`progress`). The decider runs the machine for
+`(m(m + 3) + 2) · m · h · n^h + m(m + 3) + 1 + m` steps on a tape given on
+`h` cells.
+
+### 3.3 `OneInk` **[L]**
 
 *Statement.* If every instruction writes the same non-blank symbol `a`, the
 machine is decided.
@@ -226,7 +263,19 @@ blank, and the block grows by one cell. So the pair (state and side on
 leaving, length modulo `K`) for a suitable `K` determines the next pair, and
 the sequence of pairs is eventually periodic.
 
-### 3.4 `Pushdown` **[H]**
+*In Lean.* `OneInk.machineDecidedBy`, with the tool's test. **The hand
+statement is false as written and true with two additions.** The pair (state
+and side on leaving, length modulo `K`) determines the next pair only once
+the block is at least `m` cells long: a walk can cross a short block and yet
+halt or turn back inside a longer one of the same length modulo `K`. And
+until the input is used up, the symbol under the head and what is left of the
+input on each side are part of the state. With both, and `K = m!`, exits that
+agree in this sense have successors that agree (`hop_sim`), and a halting run
+steps off the block fewer than `m + 2mn(|L| + 1)(|R| + 1) · m!` times
+(`go_bound`). The traversal lemma is `res_add`. The decider follows the
+exits. The theorem does not need the symbol to be non-blank.
+
+### 3.4 `Pushdown` **[L]**
 
 *Statement.* If every left-moving instruction writes a blank (or every
 right-moving one), the machine is decided.
@@ -243,7 +292,20 @@ popping is a function on finitely many controls. The cells of the input to
 the right are read once each and split the run into finitely many such
 phases.
 
-### 3.5 `Sustained` **[H]**
+*In Lean.* `Pushdown.machineDecidedBy`, test `popsB M || popsB M.reflect`.
+**A gap in the hand argument, closed.** With cells of the input still to the
+right, "halts, goes on for ever, or pops" does not say whether the run on
+blanks ever climbs as far as the next input cell, where it stops being a run
+on blanks. The summary in Lean (`ex`) carries the headroom: the number `a` of
+blank cells right of the head and the number `j` of input cells beyond them.
+Fuel `m · n · (a + j + 1)²` is enough for it (`ex_fuel`). Two consequences:
+below the input the run can pop `m · (|S0| + 1)` blank cells before it must
+repeat, not `m`; and the repeat argument needs that a pop which returns all
+its input never read any (`ex_shift`). The family is not narrowed. The
+decider follows the stack and does not run the machine for a number of
+steps.
+
+### 3.5 `Sustained` **[L]**
 
 *Statement.* Fix a depth `d` (3 in the counts). A *window* is a sequence of
 `d` instructions that could be consecutive in a run whose left moves all land
@@ -274,6 +336,20 @@ Either way a bounded simulation decides. Depth 1 already uses which symbols
 each direction writes; `OneSided` is the same statement without the
 restriction to visited cells. At depth 5 the case takes about 61,000 more
 four-state machines (measured before `Fenced` was added to the tool).
+
+*In Lean.* `Sustained.machineDecidedBy d`, for every depth `d`, test
+`sustainB M d || sustainB M.reflect d`; depth 3 is the row of the tree. The
+hypothesis is a potential on the windows (`Pot`), which exists exactly when
+the graph has no cycle moving left on balance. No error in the hand
+argument; three points are made explicit. The "plus `d`": a stretch is a
+walk in the graph only from `d` steps in, since before that the history
+reaches back to moves that may have landed on new cells. The two cases of the
+argument are two phases of one run, so the crossings of each are bounded and
+added. And the second rule rests on the invariant that every cell from the
+leftmost visited one up to the head holds a symbol some right move writes
+(`written`). The proof ends in the crossing lemma, as 3.1 does, and the
+decider's number of steps is as large. At depth 0 the Lean test is not off:
+it passes when no instruction moves left, or none right.
 
 ### 3.6 `OneTurn` **[Lit]**
 
@@ -552,10 +628,18 @@ whether any of the 16,638 machines of row four has an exchange at all.
 1. **Kernel today:** A1, 59.9% of the class; the conditional theorem
    `M4N2.decidedBy_of_cores`; and, of the core, the three free loops decided
    on `main`.
-2. **The five families in Lean.** Each is a boolean on the table and a
-   bounded simulation, so each fits `Family.ofPred`. `OneSided` first: with
-   the reduction it settles 23.3 million orbits (41.7%) by one argument.
-   Together they bring the kernel's share to 93.1%.
+2. **The five families in Lean: done** (2026-12-25), each a `Utmost.Family`
+   for any `m` and `n`. What is left of this step is assembly: `Family.or` of
+   the five, then `Family.reduce` and `M4N2.decidedBy_of_cores` with that
+   family on three and on four states, so that the kernel's theorem reads
+   "`(4, 2)` is decided once the cores are". By the tool's count that is
+   93.1% of the class. Each soundness proof uses `Classical.choice`; the
+   tests and deciders do not, so a class decider is better built from
+   `OneSided.decide`, `Fenced.decide` and the like and not from the `decide`
+   field of a `Family` value, which carries the proof. Counted after the
+   other four, `OneInk` takes 5,328 strongly connected four-state orbits (of
+   its 49,728) and 12,333 with a three-state component; `Sustained` takes
+   the rest.
 3. **`(3, 2)`:** 3,958 orbits beyond the families, all regular at span 10
    **[N]**. Either Pavlotskaya's proof is formalised, or new families are
    found there first, where the core is 700 times smaller.
@@ -600,13 +684,35 @@ Run in this session:
 - `cargo test --release` on the merged tree: passes (19 s). Nothing under
   `src/` was changed on this branch.
 
+Run on 2026-12-25, for the Lean families:
+
+- `cargo run --release --example family_flags -- FILE`: the five tests of
+  `structure.rs`, each on its own, for every machine of a file
+  (`examples/family_flags.rs`; the test functions are copies).
+- The five Lean tests (`OneSided.family`, `Fenced.family`, `OneInk.family`,
+  `Pushdown.family`, `Sustained.family 3`), run by the Lean interpreter on
+  the same files (`decidability/open4x2/FamilyFlags.lean`) and compared line
+  by line: no difference on the 153,929
+  orbits of `(3, 2)` (`utmost enum 3 2 --list`), nor on 60,000 random tables
+  of `(4, 2)`, 30,000 of `(3, 3)`, 20,000 of `(5, 2)` and 20,000 of `(2, 4)`
+  **[N]**. That the tests agree on every table is argued in the modules and
+  not proved.
+- `structure.rs` with `OneInk` moved behind `Pushdown` and `Sustained`: the
+  5,328 and 12,333 of section 8.
+- `#print axioms`: every test and decider `propext` at most; every soundness
+  theorem `propext`, `Classical.choice`, `Quot.sound`.
+- `lean/Decidability/FamilySamples.lean`: each test by `decide +kernel` on one
+  `(4, 2)` machine.
+
 Not run: any survey; any search over machines beyond the classification and
 the probe of the 153.
 Nothing was looked up outside the repository.
 
 Files: `lean/Utmost/Reduce.lean`, `lean/Decidability/Reducible.lean`,
 `lean/Decidability/M4N2FreeMore.lean`, `examples/structure.rs`,
-`decidability/open4x2/spans.py`.
+`decidability/open4x2/spans.py`; and for the families
+`lean/Utmost/OneSided.lean`, `Sustained.lean`, `Fenced.lean`,
+`Pushdown.lean`, `OneInk.lean`, `examples/family_flags.rs`.
 
 ## 10. `Margin`: the tape beyond the input holds finitely many words **[H]**
 

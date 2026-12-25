@@ -196,7 +196,13 @@ Lean, one machine at a time (`decidability/certificates.md`):
    the 55,958,553 orbits are not strongly connected. Five families argued by
    hand take 7.4 million of the 10 million that are, and what is left is a
    core of 2,518,395 strongly connected machines, which holds all 153
-   machines the span-10 survey left open. Two further hand families, each a
+   machines the span-10 survey left open. The five families are theorems in Lean for any
+   number of states and symbols (`lean/Utmost/{OneSided,Sustained,Fenced,
+   Pushdown,OneInk}.lean`, deciders free of choice); formalising them closed
+   a gap in the hand argument for `Pushdown` and corrected the one for
+   `OneInk`, and the Lean tests agree with the counting tool on every orbit
+   of `(3, 2)` and on 130,000 random tables. They are not yet joined to the
+   reduction as one statement about `(4, 2)`. Two further hand families, each a
    table built by `examples/structure.rs` with a hand proof that a table
    passing its checks decides the machine, bring that core to **236,046**
    (2026-12-25): `Margin` (the cells beyond the input only ever hold one of
