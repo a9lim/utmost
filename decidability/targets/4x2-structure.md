@@ -1442,3 +1442,114 @@ over machines outside the family was stopped and redone with small bounds);
 the samples of sections 16 to 18; the procedure on the example starts of
 the 34 machines of the 49 that are left. No dynamic probe over the core.
 Nothing was looked up outside the repository.
+
+## 19. `Carry` for whoever formalises it
+
+Added 2026-12-26. Section 16 restated so that each line is a definition or
+a statement to prove. Take the open margin on the left; mirror otherwise.
+`m` states, `n` symbols, as in `Utmost.TM m n`.
+
+**19.1 Half-tape.** A margin content is `x : List (Fin n)`, nearest cell
+first, blank beyond. A *visit* `(q, x)` starts the machine in state `q` on
+the first cell of `x` and runs until the head steps right off that cell.
+`Visit q x res` is a relation with `res` one of `returns r x'`, `halts`,
+`never`. It is a relation and not a function because `never` is not
+computed; only its functionality (at most one `res`, and at least one
+classically) is used.
+
+**19.2 First-cell decomposition** (shared with `Typed`, Lemma 1 of section
+11). For `x = c :: y` (take `c = 0`, `y = []` when `x = []`) the visit
+`(q, x)` is the following loop on a pair (state `s`, symbol `c`), started
+at `(q, c)`:
+
+- `δ(s, c) = halt`: `halts`;
+- `δ(s, c) = step w R r`: `returns r (w :: y)`;
+- `δ(s, c) = step w L q'`: take `Visit q' y res'`. If `res'` is `halts` or
+  `never`, so is the visit; if `returns r' y'`, go on from `(r', w)` with
+  `y := y'`.
+
+Lemma `visit_cons`: `Visit q (c :: y) res` holds iff that loop yields
+`res`, with `never` also when the loop does not end. Proof: unfold the run
+at the times the head is on the first cell.
+
+**19.3 Drivers.** `Outcome S := halt | loop | wait (s : S)`. A driver is
+`S : Type` (finite), `req : S → Fin m`, `next : S → Fin m → Outcome S`,
+`start : Outcome S`. `Halts D o x` is the least predicate with
+
+- `Halts D halt x`;
+- `Visit (req s) x halts → Halts D (wait s) x`;
+- `Visit (req s) x (returns r x') → Halts D (next s r) x' →
+  Halts D (wait s) x`.
+
+Nothing makes `loop` halt. The link to the machine is a separate lemma that
+belongs with `Margin` and `Typed`: for a machine whose right side has a
+finite table and for every start configuration, there is a driver `D_0`
+with `S` the configurations of control, input and right side at the moments
+the head steps into the left margin, such that the machine halts iff
+`Halts D_0 D_0.start []`. `next` runs the finite system until it halts
+(`halt`), repeats a configuration or meets a `never` of the right side
+(`loop`), or steps left again (`wait`).
+
+**19.4 One more cell.** `push D` has `S' := S × Fin n × Fin m` (the state
+waiting, the symbol the cell is left holding, the state passed on). With
+`cell (s, c, t)` the following function, total by a fuel of
+`|S| · n · m + 1` (past the fuel a triple has repeated, so return `loop`):
+
+- `δ(t, c) = halt`: `halt`;
+- `δ(t, c) = step w L q'`: `wait (s, w, q')`;
+- `δ(t, c) = step w R r`: by `next s r`: `halt` and `loop` as they are;
+  `wait s₂` gives `cell (s₂, w, req s₂)`.
+
+Then `(push D).req (s, w, q') = q'`, `(push D).next (s, w, q') r' =
+cell (s, w, r')`, and `(push D).start` is `D.start` if that is `halt` or
+`loop`, and `cell (s, 0, req s)` if it is `wait s`.
+
+Lemma `push_halts` (self-similarity): for all `s`, `c`, `y`,
+`Halts D (wait s) (c :: y) ↔ Halts (push D) (cell (s, c, req s)) y`.
+Proof: each direction by induction on the derivation, using `visit_cons`;
+the loop of 19.2 and the function `cell` take the same steps. Corollary:
+`Halts D D.start [] ↔ Halts (push D) (push D).start []`, because `[]` and
+`[0]` are the same content.
+
+**19.5 Lemma A.** `Halts D D.start [] ↔ ∃ d, (push^[d] D).start = halt`.
+Right to left is the corollary `d` times. Left to right: index `Halts` by
+the number `k` of machine steps its visits take in all; show that if
+`D.start ≠ halt` then `push D` halts with an index smaller than `k` (a
+visit that is passed on spends a step on the first cell); induct on `k`.
+
+**19.6 Lemma B.** Let `≈` be the largest relation on outcomes of two
+drivers with `halt ≈ halt`, `loop ≈ loop`, and `wait s ≈ wait s'` only if
+`req s = req s'` and `next s r ≈ next s' r` for all `r`. Write `D ≈ D'` for
+`D.start ≈ D'.start`. Then (i) `D ≈ D' → push D ≈ push D'`, by showing
+that `cell (s, c, t) ≈ cell (s', c, t)` whenever `wait s ≈ wait s'`
+(induction on the fuel, then coinduction on the relation "same `c`, same
+`q'`, related first components"); (ii) so `push^[i] D ≈ push^[j] D` gives
+`push^[i+k] D ≈ push^[j+k] D`, and `≈` preserves `start = halt`; (iii) with
+Lemma A: if `push^[i] D ≈ push^[j] D`, `i < j`, and no `push^[d] D` with
+`d < j` starts with `halt`, then `¬ Halts D D.start []`.
+
+**19.7 Lemma C′ and the decision.** `ways q` is the finite set of pairs
+`(w, q')` computed by `carry`: the least sets `held ⊆ Fin n`,
+`back q ⊆ Fin m`, `ways q` with `0 ∈ held` and, for `q` a target of a left
+move and the loop of 19.2 started at `(q, c)`, `c ∈ held`, continued after
+a left move `step w L q'` from every `(r', w)` with `r' ∈ back q'`: each
+left move puts `(w, q')` in `ways q`, each right move `step w R r` puts
+`r` in `back q` and `w` in `held`. Soundness lemma: the reachable states
+of `push^[d] D` are of the form `(s, chain)` with `chain` a path of length
+`d` in the graph `q → q'` labelled `w` for `(w, q') ∈ ways q`, starting at
+`req s`; proved with the invariant "every cell ever entered holds a symbol
+of `held`, and every visit `(q, ·)` that returns does so in `back q`".
+If paths of each length from each state number at most `B`, the reachable
+part of every `push^[d] D` has at most `B · |S|` states. Drivers with at
+most `K` reachable states have finitely many classes under `≈` (two of
+them with equal unfoldings to depth `2K` are related: Moore's bound on the
+disjoint union), so some `i < j` as in Lemma B exist unless a start is
+`halt` or `loop` first, and the search for them is the decision procedure.
+
+The case `B = 1` needs none of the last paragraph's machinery: there the
+reachable states of `push D` inject into `S` by forgetting `(w, q')`, so
+every level is a driver on `S` itself, levels can be compared by equality,
+and the pigeonhole is on the finite type of such drivers. 57,955 of the
+121,885 machines of the family are of that kind, so it is the place to
+start. Blocks of `k` cells: replace `Fin n` by `Fin n ^ k` and the loop of
+19.2 by a run on `k` cells; nothing else changes.
