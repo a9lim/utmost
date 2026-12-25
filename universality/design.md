@@ -251,7 +251,8 @@ through Cocke–Minsky is exponential.
 
 Run:
 
-- `cargo test --release` (73 tests pass, three of them new). The table step
+- `cargo test --release` (83 tests pass after merging `main`, three of them
+  new). The table step
   and the token step agree on the whole run of `BB(2)`, queue included;
   `BB(2)`, `BB(3)` and `BB(4)` halt; 60 random machines with two or three
   states, each from the blank tape and from two random tapes with the head
