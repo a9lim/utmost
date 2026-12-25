@@ -473,6 +473,248 @@ theorem never_of_loopB {M : TM m n} {a b k : Nat} {q : Fin m} {t : Tape n} {P : 
         rw [e, iter_add]
         exact never_of_loop (of_decide_eq_true e1) hb e3 (j - a) _ _ (rep_trunc h2 k)
 
+/-! ## The words of a side -/
+
+/-- Some move to the right leads to `p`. -/
+def entryB (M : TM m n) (p : Fin m) : Bool :=
+  (List.finRange m).any fun q => (List.finRange n).any fun s =>
+    match M.trans q s with
+    | .step _ .R p' => decide (p' = p)
+    | _ => false
+
+theorem entry_of_step {M : TM m n} {q : Fin m} {s w : Fin n} {p : Fin m}
+    (h : M.trans q s = .step w .R p) : entryB M p = true := by
+  refine List.any_eq_true.2 ⟨q, List.mem_finRange q,
+    List.any_eq_true.2 ⟨s, List.mem_finRange s, ?_⟩⟩
+  show (match M.trans q s with
+    | .step _ .R p' => decide (p' = p)
+    | _ => false) = true
+  rw [h]
+  exact decide_eq_true rfl
+
+/-- The zipper of a word, with the head on its first cell. -/
+def start (w : List (Fin n)) : Tape n :=
+  ⟨[], w.headD (blank n), w.tail⟩
+
+/-- How a visit is checked: `none` by following it to its end, `some (a, b, k)`
+    by the certificate `loopB M a b k`. -/
+abbrev Hint := Option (Nat × Nat × Nat)
+
+/-- The visit of the word `w` in state `q` halts within `K` steps, comes back
+    within `K` steps with a word of `ws`, or never ends. -/
+def okB (M : TM m n) (K : Nat) (ws : List (List (Fin n))) (h : Hint) (q : Fin m)
+    (w : List (Fin n)) : Bool :=
+  match h with
+  | some (a, b, k) => loopB M a b k q (start w)
+  | none =>
+    match vrun M K q (start w) with
+    | .halt => true
+    | .back _ w' => ws.any fun v => eqPad v w'
+    | .more _ _ => false
+
+/-- The words `ws` have the empty word among them, are at most `D` cells
+    long, and are closed under the visits that come back, all of which end
+    within `K` steps when they end. -/
+structure Closed (M : TM m n) (K D : Nat) (ws : List (List (Fin n))) : Prop where
+  nil : [] ∈ ws
+  len : ∀ w, w ∈ ws → w.length ≤ D
+  ok : ∀ w, w ∈ ws → ∀ q, entryB M q = true → ∃ h, okB M K ws h q w = true
+
+/-- A table for one side: words, each with a hint for every state. -/
+abbrev Table (n : Nat) := List (List (Fin n) × List Hint)
+
+/-- Boolean test that the words of a table are closed, with its hints. -/
+def checkB (M : TM m n) (K D : Nat) (T : Table n) : Bool :=
+  (T.any fun e => e.1.isEmpty) &&
+    T.all fun e => decide (e.1.length ≤ D) &&
+      (List.finRange m).all fun q =>
+        !entryB M q || okB M K (T.map fun e => e.1) (e.2.getD q.val none) q e.1
+
+theorem closed_of_check {M : TM m n} {K D : Nat} {T : Table n} (h : checkB M K D T = true) :
+    Closed M K D (T.map fun e => e.1) := by
+  unfold checkB at h
+  rw [Bool.and_eq_true] at h
+  obtain ⟨h1, h2⟩ := h
+  have hall : ∀ w, w ∈ (T.map fun e => e.1) → w.length ≤ D ∧ ∀ q, entryB M q = true →
+      ∃ h, okB M K (T.map fun e => e.1) h q w = true := by
+    intro w hw
+    obtain ⟨e, he, hew⟩ := List.mem_map.1 hw
+    have h3 := List.all_eq_true.1 h2 e he
+    rw [Bool.and_eq_true] at h3
+    rw [← hew]
+    refine ⟨of_decide_eq_true h3.1, fun q hq => ?_⟩
+    have h4 := List.all_eq_true.1 h3.2 q (List.mem_finRange q)
+    rw [Bool.or_eq_true] at h4
+    rcases h4 with h4 | h4
+    · rw [hq] at h4
+      exact Bool.noConfusion h4
+    · exact ⟨_, h4⟩
+  refine ⟨?_, fun w hw => (hall w hw).1, fun w hw => (hall w hw).2⟩
+  obtain ⟨e, he, hemp⟩ := List.any_eq_true.1 h1
+  exact List.mem_map.2 ⟨e, he, List.isEmpty_iff.1 hemp⟩
+
+/-- A halting run that has just stepped beyond, onto cells that hold a word
+    of a closed set, halts within `K` steps, or within `K` steps is back on
+    the cell it came from, with a word of the set beyond and the tape before
+    as it was. -/
+theorem visit {M : TM m n} {K D : Nat} {ws : List (List (Fin n))} (hC : Closed M K D ws)
+    {c : PConf m n} {T : Nat} (hT : HaltsAt M c T) (hq : entryB M c.q = true)
+    {w : List (Fin n)} (hw : w ∈ ws) (hf : ∀ i : Nat, c.f (c.p + i) = w.getD i (blank n)) :
+    T < K ∨ ∃ r, r ≤ K ∧ r ≤ T ∧ (iter M r c).p = c.p - 1 ∧
+      (∃ w', w' ∈ ws ∧ ∀ i : Nat, (iter M r c).f (c.p + i) = w'.getD i (blank n)) ∧
+      ∀ x, x < c.p → (iter M r c).f x = c.f x := by
+  have hrep : Rep c.p c c.q (start w) := by
+    refine ⟨rfl, ?_, ?_, ?_, ?_⟩
+    · show c.p = c.p + ((0 : Nat) : Int)
+      omega
+    · show c.f c.p = w.headD (blank n)
+      have h0 := hf 0
+      have e : c.p + ((0 : Nat) : Int) = c.p := by omega
+      rw [e] at h0
+      rw [h0, headD_eq_getD]
+    · intro i hi
+      exact absurd hi (Nat.not_lt_zero i)
+    · intro i
+      show c.f (c.p + 1 + i) = w.tail.getD i (blank n)
+      have h1 := hf (i + 1)
+      have e : c.p + ((i + 1 : Nat) : Int) = c.p + 1 + (i : Int) := by omega
+      rw [e] at h1
+      rw [h1, getD_tail]
+  obtain ⟨hint, hok⟩ := hC.ok w hw c.q hq
+  cases hint with
+  | some x =>
+    obtain ⟨a, b, k⟩ := x
+    have hl : loopB M a b k c.q (start w) = true := hok
+    exact absurd hT.halt (never_of_loopB hrep hl T)
+  | none =>
+    cases hv : vrun M K c.q (start w) with
+    | halt =>
+      obtain ⟨j, hj, hh⟩ := run_halt K c c.q (start w) hrep hv
+      have : T ≤ j := Nat.le_of_not_lt fun hlt => hT.before j hlt hh
+      exact Or.inl (by omega)
+    | more q' t' =>
+      simp only [okB, hv] at hok
+      exact Bool.noConfusion hok
+    | back r w' =>
+      have hany : (ws.any fun v => eqPad v w') = true := by
+        simp only [okB, hv] at hok
+        exact hok
+      obtain ⟨v, hv1, hv2⟩ := List.any_eq_true.1 hany
+      obtain ⟨j, hj, h1, _, h3, h4, h5⟩ := run_back K c c.q (start w) hrep r w' hv
+      have hjT : j < T := Nat.lt_of_not_le fun hle => h1 T hle hT.halt
+      refine Or.inr ⟨j + 1, by omega, by omega, h3, ⟨v, hv1, fun i => ?_⟩, h5⟩
+      rw [h4 i]
+      exact (getD_of_eqPad v w' hv2 i).symm
+
+/-- The same on the left, for a set closed in the mirror image. -/
+theorem visit_left {M : TM m n} {K D : Nat} {ws : List (List (Fin n))}
+    (hC : Closed M.reflect K D ws) {c : PConf m n} {T : Nat} (hT : HaltsAt M c T)
+    (hq : entryB M.reflect c.q = true) {w : List (Fin n)} (hw : w ∈ ws)
+    (hf : ∀ i : Nat, c.f (c.p - i) = w.getD i (blank n)) :
+    T < K ∨ ∃ r, r ≤ K ∧ r ≤ T ∧ (iter M r c).p = c.p + 1 ∧
+      (∃ w', w' ∈ ws ∧ ∀ i : Nat, (iter M r c).f (c.p - i) = w'.getD i (blank n)) ∧
+      ∀ x, c.p < x → (iter M r c).f x = c.f x := by
+  have e2 : c.reflect.p = -c.p := rfl
+  have hf' : ∀ i : Nat, c.reflect.f (c.reflect.p + i) = w.getD i (blank n) := by
+    intro i
+    show c.f (-(c.reflect.p + i)) = w.getD i (blank n)
+    have e : -(c.reflect.p + (i : Int)) = c.p - i := by omega
+    rw [e]
+    exact hf i
+  rcases visit hC hT.reflect hq hw hf' with h | ⟨r, h1, h2, h3, ⟨w', h4, h5⟩, h6⟩
+  · exact Or.inl h
+  · rw [iter_reflect] at h3 h5 h6
+    have e1 : (iter M r c).reflect.p = -(iter M r c).p := rfl
+    refine Or.inr ⟨r, h1, h2, by omega, ⟨w', h4, fun i => ?_⟩, fun x hx => ?_⟩
+    · have h7 := h5 i
+      have e : (iter M r c).reflect.f (c.reflect.p + i) = (iter M r c).f (-(c.reflect.p + i)) :=
+        rfl
+      have e' : -(c.reflect.p + (i : Int)) = c.p - i := by omega
+      rw [e, e'] at h7
+      exact h7
+    · have h7 := h6 (-x) (by omega)
+      have e : (iter M r c).reflect.f (-x) = (iter M r c).f (- -x) := rfl
+      have e' : c.reflect.f (-x) = c.f (- -x) := rfl
+      rw [e, e', Int.neg_neg] at h7
+      exact h7
+
+/-! ## Good times -/
+
+/-- At time `s` the head is on the `h` cells from `lo` on, and the cells
+    beyond them hold a word of `wR` on the right and a word of `wL` on the
+    left. -/
+def Good (M : TM m n) (c : PConf m n) (lo : Int) (h : Nat) (wR wL : List (List (Fin n)))
+    (s : Nat) : Prop :=
+  lo ≤ (iter M s c).p ∧ (iter M s c).p < lo + h ∧
+    (∃ w, w ∈ wR ∧ ∀ i : Nat, (iter M s c).f (lo + h + i) = w.getD i (blank n)) ∧
+    (∃ w, w ∈ wL ∧ ∀ i : Nat, (iter M s c).f (lo - 1 - i) = w.getD i (blank n))
+
+/-- From a good time before the last, the run halts soon or has another good
+    time soon. -/
+theorem progress {M : TM m n} {K D : Nat} {wR wL : List (List (Fin n))}
+    (hR : Closed M K D wR) (hL : Closed M.reflect K D wL) {c : PConf m n} {T : Nat}
+    (hT : HaltsAt M c T) (lo : Int) (h : Nat) {s : Nat} (hs : s < T)
+    (hg : Good M c lo h wR wL s) :
+    T < s + 1 + K ∨ ∃ s', s < s' ∧ s' ≤ s + 1 + K ∧ s' ≤ T ∧ Good M c lo h wR wL s' := by
+  obtain ⟨g1, g2, ⟨wr, hwr, g3⟩, ⟨wl, hwl, g4⟩⟩ := hg
+  cases hM : M.trans (iter M s c).q ((iter M s c).f (iter M s c).p) with
+  | halt => exact absurd hM (hT.before s hs)
+  | step w d q' =>
+    have hq : (iter M (s + 1) c).q = q' := next_q_of_step hM
+    have hp : (iter M (s + 1) c).p = (iter M s c).p + d.delta := next_p_of_step hM
+    have hout : ∀ x, (x < lo ∨ lo + h ≤ x) → (iter M (s + 1) c).f x = (iter M s c).f x :=
+      fun x hx => next_f_of_ne M (iter M s c) (by omega)
+    have g3' : ∀ i : Nat, (iter M (s + 1) c).f (lo + h + i) = wr.getD i (blank n) :=
+      fun i => by rw [hout _ (Or.inr (by omega))]; exact g3 i
+    have g4' : ∀ i : Nat, (iter M (s + 1) c).f (lo - 1 - i) = wl.getD i (blank n) :=
+      fun i => by rw [hout _ (Or.inl (by omega))]; exact g4 i
+    have hT' := hT.shift (show s + 1 ≤ T by omega)
+    by_cases hin : lo ≤ (iter M (s + 1) c).p ∧ (iter M (s + 1) c).p < lo + h
+    · exact Or.inr ⟨s + 1, by omega, by omega, by omega, hin.1, hin.2, ⟨wr, hwr, g3'⟩,
+        ⟨wl, hwl, g4'⟩⟩
+    · cases d with
+      | R =>
+        have hd : Dir.R.delta = 1 := rfl
+        have hP : (iter M (s + 1) c).p = lo + h := by omega
+        have hent : entryB M (iter M (s + 1) c).q = true := by
+          rw [hq]
+          exact entry_of_step hM
+        rcases visit hR hT' hent hwr (fun i => by rw [hP]; exact g3' i) with
+          hv | ⟨r, r1, r2, r3, ⟨w', r4, r5⟩, r6⟩
+        · exact Or.inl (by omega)
+        · refine Or.inr ⟨r + (s + 1), by omega, by omega, by omega, ?_⟩
+          show lo ≤ (iter M (r + (s + 1)) c).p ∧ (iter M (r + (s + 1)) c).p < lo + h ∧ _ ∧ _
+          rw [iter_add]
+          refine ⟨by omega, by omega, ⟨w', r4, fun i => ?_⟩, ⟨wl, hwl, fun i => ?_⟩⟩
+          · rw [← hP]
+            exact r5 i
+          · rw [r6 _ (by omega)]
+            exact g4' i
+      | L =>
+        have hd : Dir.L.delta = -1 := rfl
+        have hP : (iter M (s + 1) c).p = lo - 1 := by omega
+        have hM' : M.reflect.trans (iter M s c).q ((iter M s c).f (iter M s c).p) =
+            .step w .R q' := by
+          show (match M.trans (iter M s c).q ((iter M s c).f (iter M s c).p) with
+            | .halt => Action.halt
+            | .step w d q' => Action.step w d.flip q') = _
+          rw [hM]
+          rfl
+        have hent : entryB M.reflect (iter M (s + 1) c).q = true := by
+          rw [hq]
+          exact entry_of_step hM'
+        rcases visit_left hL hT' hent hwl (fun i => by rw [hP]; exact g4' i) with
+          hv | ⟨r, r1, r2, r3, ⟨w', r4, r5⟩, r6⟩
+        · exact Or.inl (by omega)
+        · refine Or.inr ⟨r + (s + 1), by omega, by omega, by omega, ?_⟩
+          show lo ≤ (iter M (r + (s + 1)) c).p ∧ (iter M (r + (s + 1)) c).p < lo + h ∧ _ ∧ _
+          rw [iter_add]
+          refine ⟨by omega, by omega, ⟨wr, hwr, fun i => ?_⟩, ⟨w', r4, fun i => ?_⟩⟩
+          · rw [r6 _ (by omega)]
+            exact g3' i
+          · rw [← hP]
+            exact r5 i
+
 end Margin
 
 end Utmost
