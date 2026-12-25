@@ -393,8 +393,9 @@ rm -rf lean/Generated/M2N3
 cargo run --release -- rank 2 3 --families frontier,never-left --threads 24 \
     --certs decidability/data/2x3-certs-raised.txt \
     --certs decidability/data/2x3-certs-docket.txt \
-    --certs decidability/data/2x3-certs-noset.txt \
     --proved decidability/data/2x3-proved.tsv \
+    --proved decidability/data/2x3-proved-docket.tsv \
+    --proved decidability/data/2x3-proved-quadratic.tsv \
     --certs-out target/2x3-certs.txt --out target/2x3-missing.tsv \
     --lean Generated.M2N3.Table --lean-root lean \
     --chunk-certs 64 --chunk-rows 371293 --chunk-weight 150000 \
@@ -409,9 +410,21 @@ family decides and that has neither a certificate in a `--certs` file nor a
 theorem in a `--proved` file, and writes `lean/Generated/M2N3/Table.lean` and
 the modules under `lean/Generated/M2N3/Table/` (`.gitignore` leaves
 `lean/Generated/` out). `rm -rf lean/Generated/M2N3` comes first because the
-emitter refuses to write next to part modules of an earlier layout. Six
+emitter refuses to write next to part modules of an earlier layout. Five
 machines still have neither a certificate nor a theorem, so for now the
 command needs `--allow-missing` to write a table at all (see below).
+
+A machine decided after the table's chunks were laid out goes in as a
+theorem, through a `--proved` file, even when what decides it is an ordinary
+certificate: a certificate added through `--certs` can move the boundaries
+of every later chunk, and each moved chunk is a module the kernel has to
+check again, while a theorem changes only the chunk that holds the machine.
+The five certificates found late (`decidability/data/2x3-certs-counters.txt`
+and `2x3-certs-noset.txt`) are therefore filed as the modules
+`Decidability/M2N3/Docket/*.lean`, each written from its certificate line by
+`cargo run --release --example docket -- SPEC --line FILE --lean NAME`, and
+`Decidability/M2N3/Quadratic1.lean` is a three-part certificate with a proof
+of its own.
 
 The certificates are not in the repository, apart from the few found by hand
 or at a raised effort in the three `--certs` files. The other 91,095 are what

@@ -1,0 +1,10 @@
+# (2, 3) machines whose certificate was found after the table's chunks were
+# laid out; each passes by the theorem of a module written from its
+# certificate line (`2x3-certs-counters.txt`, `2x3-certs-noset.txt`). Read by
+# `utmost rank 2 3 --proved`; the format is that of `2x3-proved.tsv`:
+# machine, decider, theorem and module, separated by tabs.
+1LA---2LB_1LA2RB0RB	Decidability.M2N3.Docket.Counter1Decider	Decidability.M2N3.Docket.Counter1_filed	Decidability.M2N3.Docket.Counter1
+1LB---2LB_1LA2RB0RB	Decidability.M2N3.Docket.Counter2Decider	Decidability.M2N3.Docket.Counter2_filed	Decidability.M2N3.Docket.Counter2
+1LA2LB---_2LA1RB0RB	Decidability.M2N3.Docket.Counter3Decider	Decidability.M2N3.Docket.Counter3_filed	Decidability.M2N3.Docket.Counter3
+---1LA1RB_2RB2LB1RA	Decidability.M2N3.Docket.Pinned1Decider	Decidability.M2N3.Docket.Pinned1_filed	Decidability.M2N3.Docket.Pinned1
+1LB0RB---_2LA1LB1RA	Decidability.M2N3.Docket.Pinned2Decider	Decidability.M2N3.Docket.Pinned2_filed	Decidability.M2N3.Docket.Pinned2
