@@ -305,4 +305,140 @@ theorem round_settles (L : List (Fin 3))
   settles_of_reaches (Reaches.atR_nil_left machine (q := sB) (w := c2) (q' := sA) rfl L)
     (walk_settles L [c2] sA (all_cons_of loops_c2 rfl) h)
 
+/-! ## The potential
+
+The tables are the output of `python3 decidability/docket2x3/quadpot.py`. A
+state of the automaton of four walks is its phases as digits in base 3 (`A`,
+`B`, `D` are 0, 1, 2), walk 1 first; a weight is at three times the three
+phases, plus the value of the cell. -/
+
+def Ph.code : Ph → Nat
+  | .A => 0
+  | .B => 1
+  | .D => 2
+
+def wtT : List Nat := [0, 2, 2, 0, 0, 3, 1, 3, 0, 0, 2, 2, 0, 1, 0, 0, 1, 0, 2, 2, 3, 2, 2, 3, 3, 2, 4, 0, 1, 1, 0, 0, 0, 3, 0, 0, 1, 1, 2, 0, 0, 0, 0, 0, 0, 2, 2, 2, 1, 2, 2, 1, 2, 2, 0, 2, 3, 2, 2, 2, 2, 2, 3, 2, 0, 0, 1, 1, 2, 2, 2, 2, 2, 2, 3, 2, 2, 2, 2, 2, 3]
+def hhT : List Nat := [0, 3, 0, 5, 0, 0, 1, 1, 0, 5, 0, 0, 1, 0, 0, 0, 0, 0, 4, 0, 4, 0, 5, 4, 4, 4, 5, 0, 5, 0, 0, 0, 0, 2, 2, 1, 5, 0, 0, 3, 0, 0, 2, 2, 2, 0, 0, 4, 0, 2, 4, 3, 3, 4, 4, 4, 3, 4, 4, 4, 4, 4, 3, 2, 0, 2, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4]
+def goodT : List Nat := [0, 1, 0, 1, 0, 0, 1, 1, 1, 1, 0, 0, 1, 0, 0, 1, 1, 1, 1, 0, 1, 0, 1, 1, 1, 1, 1, 0, 1, 0, 0, 0, 0, 1, 1, 1, 1, 0, 0, 1, 0, 0, 1, 1, 1, 0, 0, 1, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1]
+
+/-- The weight of a cell of value `v` that the next three walks reach in
+    phases `a`, `b`, `c`. -/
+def wt (a b c : Ph) (v : Fin 3) : Nat :=
+  wtT.getD (((a.code * 3 + b.code) * 3 + c.code) * 3 + v.val) 0
+
+/-- The function of the programme on the states of the automaton of four
+    walks. -/
+def hh (a b c d : Ph) : Nat :=
+  hhT.getD (((a.code * 3 + b.code) * 3 + c.code) * 3 + d.code) 0
+
+/-- The states of that automaton a word can produce. -/
+def good (a b c d : Ph) : Bool :=
+  goodT.getD (((a.code * 3 + b.code) * 3 + c.code) * 3 + d.code) 0 == 1
+
+/-- The sum of the weights over a word that the next three walks enter in
+    phases `a`, `b`, `c`. -/
+def pot3 : Ph → Ph → Ph → List (Fin 3) → Nat
+  | _, _, _, [] => 0
+  | a, b, c, v :: l =>
+    wt a b c v +
+      pot3 (cell v a).2 (cell (cell v a).1 b).2 (cell (cell (cell v a).1 b).1 c).2 l
+
+/-- The potential of the word left of the head at the start of a round: the
+    next three walks enter it in phases `A`, `A`, `B`. -/
+def pot (l : List (Fin 3)) : Nat := pot3 .A .A .B l
+
+/-- The inequality of the programme on every edge of the automaton of four
+    walks: at a cell of value `v` reached in phases `a`, `b`, `c`, `d`, the
+    weight before the round and `hh` of the state left of the cell cover the
+    weight after the round and `hh` of the state right of it. -/
+theorem edge_ok : ∀ (a b c d : Ph) (v : Fin 3), good a b c d = true →
+    good (cell v a).2 (cell (cell v a).1 b).2 (cell (cell (cell v a).1 b).1 c).2
+        (cell (cell (cell (cell v a).1 b).1 c).1 d).2 = true ∧
+      wt b c d (cell v a).1 + hh a b c d ≤
+        wt a b c v + hh (cell v a).2 (cell (cell v a).1 b).2 (cell (cell (cell v a).1 b).1 c).2
+          (cell (cell (cell (cell v a).1 b).1 c).1 d).2 := by
+  intro a b c d
+  cases a <;> cases b <;> cases c <;> cases d <;> decide
+
+/-- Where walk 1 has turned, `hh` is below its value at the start by 1 and
+    the weight of the cell a round appends. -/
+theorem turn_ok : ∀ (b c d : Ph), good .D b c d = true →
+    hh .D b c d + wt .A .A .B c1 + 1 ≤ hh .A .A .B .A := by
+  intro b c d
+  cases b <;> cases c <;> cases d <;> decide
+
+theorem good_start : good .A .A .B .A = true := by decide
+
+theorem pot3_cons (a b c : Ph) (v : Fin 3) (l : List (Fin 3)) :
+    pot3 a b c (v :: l) =
+      wt a b c v + pot3 (cell v a).2 (cell (cell v a).1 b).2 (cell (cell (cell v a).1 b).1 c).2 l :=
+  rfl
+
+theorem walkL_cons (a : Ph) (v : Fin 3) (l : List (Fin 3)) :
+    walkL a (v :: l) = (cell v a).1 :: walkL (cell v a).2 l :=
+  rfl
+
+theorem out_cons (a : Ph) (v : Fin 3) (l : List (Fin 3)) : out a (v :: l) = out (cell v a).2 l :=
+  rfl
+
+/-- The edge inequalities summed along a word. Walks 1 to 4 enter it in
+    phases `a`, `b`, `c`, `d`; the sum before walk 1 is over walks 1 to 3, the
+    sum after it over walks 2 to 4 and the new values. -/
+theorem drop : ∀ (l : List (Fin 3)) (a b c d : Ph), good a b c d = true →
+    ∃ b' c' d', good (out a l) b' c' d' = true ∧
+      pot3 b c d (walkL a l) + hh a b c d ≤ pot3 a b c l + hh (out a l) b' c' d'
+  | [], _, b, c, d, hg => ⟨b, c, d, hg, Nat.le_refl _⟩
+  | v :: l, a, b, c, d, hg => by
+    obtain ⟨hg', he⟩ := edge_ok a b c d v hg
+    obtain ⟨b', c', d', hgood, hle⟩ := drop l _ _ _ _ hg'
+    refine ⟨b', c', d', hgood, ?_⟩
+    rw [walkL_cons, pot3_cons, pot3_cons, out_cons]
+    omega
+
+/-- A round whose walk turns lowers the potential. -/
+theorem pot_round (L : List (Fin 3)) (h : out .A L = .D) : pot (c1 :: walkL .A L) + 1 ≤ pot L := by
+  obtain ⟨b', c', d', hg, hle⟩ := drop L .A .A .B .A good_start
+  rw [h] at hg hle
+  have ht := turn_ok b' c' d' hg
+  have e : pot (c1 :: walkL .A L) = wt .A .A .B c1 + pot3 .A .B .A (walkL .A L) := rfl
+  have e' : pot L = pot3 .A .A .B L := rfl
+  rw [e, e']
+  omega
+
+/-! ## Every round start halts or enters the closed set -/
+
+/-- From the start of a round the machine halts or enters the closed set, by
+    induction on the potential of the word left of the head. -/
+theorem settles_S : ∀ (n : Nat) (L : List (Fin 3)), pot L ≤ n → Settles (S L)
+  | 0, L, h => round_settles L fun _ h2 => by
+    have := pot_round L h2
+    omega
+  | n + 1, L, h => round_settles L fun _ h2 =>
+    settles_S n _ (by have := pot_round L h2; omega)
+
+/-- Every configuration in a class of `machineExempt` halts or enters the
+    closed set. -/
+theorem exempt_settles (q : Fin 2) (t : Tape 3)
+    (h : (machineClosed.mark machineExempt).inN q t = true) : Settles (.running q t) := by
+  rw [Mitm.mark_inN] at h
+  obtain ⟨hr0, hrlt⟩ := classR_spec t.right
+  obtain ⟨rfl, hs, hb⟩ := machineExempt_spec ⟨machineClosed.classL t.left, classL_lt t.left⟩ q
+    t.head ⟨machineClosed.classR t.right, hrlt⟩ h
+  have same : t.Same (Tape.atR t.left []) := ⟨hs, SameCells.refl _, hr0 hb⟩
+  refine (Rank.reaches_settled_congr (Mitm.wellFormed_of_check machineClosed_check) machine
+    (c := .running sB t) (c' := S t.left) ⟨rfl, same⟩).mpr ?_
+  exact settles_S (pot t.left) t.left (Nat.le_refl _)
+
+/-! ## The result -/
+
+/-- Run the machine until it halts or enters `machineClosed`, and say which. -/
+def decider : Fin 2 → Tape 3 → Bool :=
+  Rank.decideOfReaches machineClosed machine
+    (Rank.reaches_of_check_exempt machineClosed_check machineRank_check exempt_settles)
+
+/-- `1LB1LA---_2LA0RB1RB` halts from a configuration exactly when `decider`
+    says so. -/
+theorem decided : MachineDecidedBy machine decider :=
+  machineDecidedBy_of_rank_exempt machineClosed_check machineRank_check exempt_settles
+
 end Decidability.M2N3.Quadratic1

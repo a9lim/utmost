@@ -9,9 +9,13 @@ Differences from `walkpot.py`, all to make the Lean statement local:
   not from the leftmost nonzero cell, so a path of the automaton may end at
   any state in which walk 1 has turned;
 - the function `h` of the programme is in the naturals;
-- the constraints are asked of every state of the 4-walk automaton that the
+- the constraints are asked of every state of the 4-walk automaton that a
   word can produce, and the set of those states is printed, since the Lean
-  proof carries it as an invariant.
+  proof carries it as an invariant (over all 81 states the programme has no
+  solution);
+- a walk that halts (phase A on a 2) counts as one that has turned and left
+  the cell alone, for walk 1 too, so the Lean statement needs no hypothesis
+  that walk 1 does not halt.
 
 With `w` the weights (of the phases of walks 1 to 3 at a cell, and its
 value), `x'` the value of a cell after walk 1 and `s'` the state left of the
@@ -42,8 +46,6 @@ def states():
     while todo:
         s = todo.pop()
         for x in range(3):
-            if s[0] == A and x == 2:
-                continue  # walk 1 halts: no round
             t = step(s, x)
             if t not in seen:
                 seen.add(t)
@@ -60,8 +62,6 @@ def solve():
     rows, lows = [], []
     for s in sts:
         for x in range(3):
-            if s[0] == A and x == 2:
-                continue
             r = np.zeros(nvar)
             r[wi[(s[:K], x)]] += 1
             r[hi[step(s, x)]] += 1
@@ -116,9 +116,11 @@ if __name__ == "__main__":
     for s in sts:
         hh[code(s)] = h[s]
         good[code(s)] = 1
-    print("wt   :=", wt)
-    print("h    :=", hh)
-    print("good :=", good)
+    # Indices: a state is its phases as base-3 digits (A, B, D = 0, 1, 2),
+    # walk 1 first; a weight is at 3 * (the three phases) + the value.
+    print("def wtT : List Nat :=", wt)
+    print("def hhT : List Nat :=", hh)
+    print("def goodT : List Nat :=", good)
     rounds, least = 0, None
     for n in range(1, top + 1):
         for w in itertools.product(range(3), repeat=n):
