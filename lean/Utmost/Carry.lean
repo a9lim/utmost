@@ -3,7 +3,54 @@ import Utmost.Typed
 /-!
 # Machines one of whose margins passes requests on in boundedly many ways
 
-See the sections below.
+The family `Carry` of section 16 of `decidability/targets/4x2-structure.md`,
+for any number of states and symbols, with single cells (no blocks).
+
+A tape is given on finitely many cells; the cells beyond them on each side
+are a *margin*. Here the left margin is a `Typed.Side` of the mirror image:
+it is in one of finitely many states and answers each visit of the head by
+halting, by never ending, or by sending the head back in a state. The right
+margin need not be like that. What is asked of it is a property of the table:
+a *request* is a state the head enters a cell in from the left, and while a
+cell deals with a request each move right off it is a request to the cells
+beyond. The pairs (symbol left, state gone out in) of those moves are the
+*ways* of the request, and the test is that the chains of ways, a way of a
+request, then a way of the state that went out, and so on, stay bounded in
+number as they get longer.
+
+The proof, in the order of the file:
+
+- `xstep`, `Out`: the system on the cells given, with the left margin as a
+  side and an *exit* on the right, where it stops and can be taken up again
+  by an answer. Level `d` is the system on the cells given and `d` more.
+- `Closed`, `cong`: tables of what a cell can hold, of the answers to each
+  request and of its ways, closed under the instructions; and, with them,
+  that two systems whose exits behave alike under the answers of the tables
+  still do with one more cell each.
+- `xrel_run`, `never_of_sim` (Lemma B): the system follows the run of the
+  machine, and if two levels behave alike and the nearer one ends at its
+  exit, the machine never halts.
+- `ch`, `V`, `ch_le` (Lemma C′): the numbers of chains of each length are a
+  linear recurrence, so once they repeat they are bounded.
+- `Cd`, `nu`, `deep_halt`: the states the exit of a level can be in have
+  names below a bound that does not depend on the level, so among enough
+  levels two have the same table of what the named states do, and they
+  behave alike.
+- `dec`, `decided_of_side`: go up the levels; a level that halts or never
+  ends settles the question, and so does an exit that behaves like an
+  earlier one, which `check` establishes by a list of pairs it searches for
+  and then verifies. The fuel is the number of tables.
+- `testC`, `decided_of_certs`, `findC`, `test`, `family`: the test with the
+  tables given, the unverified search for them, and the family, which tries
+  the machine and its mirror image.
+
+`test`, `decide` and what they call are computable and depend on `propext`
+and `Quot.sound` only. The theorems use `Classical.choice`: `Out` is not
+decidable as stated, and the table of a level in `deep_halt` is chosen.
+
+The fuel of `dec` is a tower in the number of cells given, so the decider is
+of use on short tapes only; it stops long before the fuel wherever it was
+tried.
 -/
 
 namespace Utmost
