@@ -18,6 +18,7 @@
 
 use crate::enumerate::Table;
 use crate::regular::{Mitm, Side};
+use crate::search::{minimize, search, Limits};
 use crate::survey::{Surveyor, MAX_SPAN};
 use crate::tm::{Action, Dir};
 
@@ -298,8 +299,171 @@ pub fn candidates(surveyor: &mut Surveyor, table: &Table, effort: Effort) -> Vec
     out
 }
 
+/// The certificate whose marked set is the union of two: side automata are
+/// the reachable parts of the two products, and a class is marked if either
+/// projection is. A union of closed sets is closed, and each class's
+/// successors project to successors, so the result passes the check when both
+/// arguments do.
+pub fn union(x: &Mitm, y: &Mitm) -> Mitm {
+    assert!(x.m == y.m && x.n == y.n);
+    let (m, n) = (x.m, x.n);
+    // Reachable pairs of one side, numbered from the start pair, with their
+    // transition table.
+    let product = |dx: &[u32], dy: &[u32]| -> (Vec<(u32, u32)>, Vec<u32>) {
+        let mut pairs = vec![(0u32, 0u32)];
+        let mut index = std::collections::HashMap::from([((0u32, 0u32), 0u32)]);
+        let mut d = Vec::new();
+        let mut i = 0;
+        while i < pairs.len() {
+            let (a, b) = pairs[i];
+            for sym in 0..n {
+                let next = (dx[a as usize * n + sym], dy[b as usize * n + sym]);
+                let id = *index.entry(next).or_insert_with(|| {
+                    pairs.push(next);
+                    pairs.len() as u32 - 1
+                });
+                d.push(id);
+            }
+            i += 1;
+        }
+        (pairs, d)
+    };
+    let (lp, dl) = product(&x.dl, &y.dl);
+    let (rp, dr) = product(&x.dr, &y.dr);
+    let (kl, kr) = (lp.len(), rp.len());
+    let mut nonhalt = vec![false; kl * m * n * kr];
+    for (a, &(ax, ay)) in lp.iter().enumerate() {
+        for q in 0..m {
+            for s in 0..n {
+                for (b, &(bx, by)) in rp.iter().enumerate() {
+                    nonhalt[((a * m + q) * n + s) * kr + b] = x.nonhalt
+                        [((ax as usize * m + q) * n + s) * x.kr + bx as usize]
+                        || y.nonhalt[((ay as usize * m + q) * n + s) * y.kr + by as usize];
+                }
+            }
+        }
+    }
+    Mitm {
+        m,
+        n,
+        kl,
+        kr,
+        dl,
+        dr,
+        nonhalt,
+    }
+}
+
+/// The first start configuration up to `max_span` that neither halts nor
+/// enters the marked set of `c` within `max_steps`.
+pub fn first_unresolved(table: &Table, c: &Mitm, max_span: usize, max_steps: u32) -> Option<(usize, Vec<u8>, usize)> {
+    let mut found = None;
+    for_each_start(table.m as usize, table.n as usize, max_span, |state, cells, head| {
+        if found.is_none() && fate(table, c, state, cells, head, max_steps) == Fate::Unresolved {
+            found = Some((state, cells.to_vec(), head));
+        }
+    });
+    found
+}
+
+/// Where a run has got to after `steps` steps: state, the hull of the head
+/// and the non-blank cells, and the head's place in it. `None` if it halts
+/// first.
+fn advance(table: &Table, state: usize, cells: &[u8], head: usize, steps: u32) -> Option<(usize, Vec<u8>, usize)> {
+    let n = table.n as usize;
+    let mut left: Vec<u8> = cells[..head].to_vec();
+    let mut right: Vec<u8> = cells[head + 1..].iter().rev().copied().collect();
+    let (mut q, mut s) = (state, cells[head]);
+    for _ in 0..steps {
+        let Action::Step { write, dir, next } = Table::decode(table.m, table.cells[q * n + s as usize]) else {
+            return None;
+        };
+        match dir {
+            Dir::Right => {
+                left.push(write);
+                s = right.pop().unwrap_or(0);
+            }
+            Dir::Left => {
+                right.push(write);
+                s = left.pop().unwrap_or(0);
+            }
+        }
+        q = next as usize;
+    }
+    let skip = left.iter().take_while(|&&x| x == 0).count();
+    let mut hull: Vec<u8> = left[skip..].to_vec();
+    let at = hull.len();
+    hull.push(s);
+    let keep = right.len() - right.iter().take_while(|&&x| x == 0).count();
+    hull.extend(right[right.len() - keep..].iter().rev());
+    Some((q, hull, at))
+}
+
+/// Most certificates [`patched`] joins.
+const MAX_PATCHES: usize = 24;
+/// Live states of a searched side automaton in [`patched`]: a quick pass and
+/// a deeper one.
+const PATCH_STATES: [usize; 2] = [6, 9];
+/// Widest window of a least closed set in [`patched`].
+const PATCH_WINDOW: usize = 8;
+/// How far a run is followed before [`patched`] looks for a closed set
+/// around where it has got to.
+const PATCH_ADVANCE: u32 = 200;
+
+/// A checked closed set containing one configuration that never halts, from
+/// the cheapest source that has one: a small searched side automaton, the
+/// least closed set over windows (a pattern travelling through blank tape has
+/// one of those and no small side automaton), then a larger searched one.
+fn patch(table: &Table, state: usize, cells: &[u8], head: usize) -> Option<Mitm> {
+    let searched = |states: usize| search(table, state, cells, head, &Limits::new(states)).found.map(|f| f.cert);
+    if let Some(c) = searched(PATCH_STATES[0]) {
+        return Some(c);
+    }
+    for window in 1..=PATCH_WINDOW {
+        if let Some(c) = Mitm::local_closure(table, state, cells, head, window) {
+            return Some(minimize(&c));
+        }
+    }
+    searched(PATCH_STATES[1])
+}
+
+/// Grow a certificate one closed set at a time: while some start
+/// configuration is undecided, find a closed set containing where its run has
+/// got to after a few steps (or the configuration itself), join it on, and
+/// widen the join by deriving each side from the other. `None` when an
+/// undecided configuration has no such set (a run that is merely slow has
+/// none) or the joins outgrow `effort.max_states` a side.
+pub fn patched(table: &Table, base: Mitm, effort: Effort) -> Option<(Mitm, usize)> {
+    let mut cert = base;
+    for patches in 0..=MAX_PATCHES {
+        let Some((state, cells, head)) = first_unresolved(table, &cert, effort.max_span, effort.max_steps) else {
+            return Some((cert, patches));
+        };
+        if patches == MAX_PATCHES {
+            break;
+        }
+        let (q, hull, at) = advance(table, state, &cells, head, PATCH_ADVANCE)?;
+        let found = patch(table, q, &hull, at).or_else(|| patch(table, state, &cells, head))?;
+        cert = minimize(&union(&cert, &found));
+        // Each side of the join, kept fixed, allows a greatest closed set that
+        // contains the join; taking it tends to cover a whole family of runs
+        // where the join covers one member.
+        if let Some(wider) = Mitm::from_left(table, &Side { k: cert.kl, d: cert.dl.clone() }, effort.max_states) {
+            cert = minimize(&wider);
+        }
+        if let Some(wider) = Mitm::from_right(table, &Side { k: cert.kr, d: cert.dr.clone() }, effort.max_states) {
+            cert = minimize(&wider);
+        }
+        if cert.kl > effort.max_states || cert.kr > effort.max_states {
+            break;
+        }
+    }
+    None
+}
+
 /// The smallest candidate certificate that leaves no start configuration up
-/// to `effort.max_span` undecided within `effort.max_steps`.
+/// to `effort.max_span` undecided within `effort.max_steps`; failing all of
+/// them, a certificate patched together from searched closed sets.
 pub fn find_split(surveyor: &mut Surveyor, table: &Table, effort: Effort) -> Option<Split> {
     for (source, cert) in candidates(surveyor, table, effort) {
         if settles(table, &cert, effort.max_span, effort.max_steps) {
@@ -307,7 +471,15 @@ pub fn find_split(surveyor: &mut Surveyor, table: &Table, effort: Effort) -> Opt
             return Some(Split { cert, audit, source });
         }
     }
-    None
+    let n = table.n as usize;
+    let empty = Mitm::over(table.m as usize, n, Side::window(n, 0), Side::window(n, 0));
+    let (cert, patches) = patched(table, empty, effort)?;
+    let audit = audit(table, &cert, effort.max_span, effort.max_steps);
+    Some(Split {
+        cert,
+        audit,
+        source: format!("patched-{patches}"),
+    })
 }
 
 /// One line per candidate of [`find_split`], saying how far it got.
@@ -431,6 +603,36 @@ mod tests {
             assert!(s.cert.check(&t), "{spec}");
             assert!(s.audit.settled() && s.audit.marked > 0, "{spec}: {:?}", s.audit);
         }
+    }
+
+    /// A machine whose runs end in several periodic sweeps, which no single
+    /// derived or learned candidate absorbs, is settled by joining searched
+    /// closed sets, and the join passes the check.
+    #[test]
+    fn patching_settles_periodic_sweeps() {
+        let t = table("1LB2RA1LA_2LA---1RA");
+        let mut surveyor = Surveyor::new(t.n, 4000).with_max_states(40);
+        let s = find_split(&mut surveyor, &t, effort(5, 4000)).expect("split");
+        assert!(s.source.starts_with("patched-"), "{}", s.source);
+        assert!(s.cert.check(&t) && s.audit.settled(), "{:?}", s.audit);
+    }
+
+    /// The union of two certificates passes the check and marks exactly the
+    /// configurations either marks.
+    #[test]
+    fn union_marks_either() {
+        let t = table("0LA---0LB_0RB0LA2RB");
+        let x = Mitm::from_left(&t, &Side::window(3, 0), 256).unwrap();
+        let y = Mitm::from_right(&t, &Side::window(3, 0), 256).unwrap();
+        let u = union(&x, &y);
+        assert!(x.check(&t) && y.check(&t) && u.check(&t));
+        let mut both = 0;
+        for_each_start(2, 3, 5, |state, cells, head| {
+            let want = x.contains(state, cells, head) || y.contains(state, cells, head);
+            assert_eq!(u.contains(state, cells, head), want);
+            both += want as u32;
+        });
+        assert!(both > 0);
     }
 
     /// Along an alternation every certificate passes the check and the marked
