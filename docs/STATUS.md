@@ -229,10 +229,13 @@ Lean, one machine at a time (`decidability/certificates.md`):
    three-part certificate whose exempt set, the visits to the frontier, is
    settled by a count that never rises and falls at each visit
    (`lean/Utmost/Descent.lean`, `Decidability/M2N3/ZigzagOne.lean`), and
-   `1LB0LB---_2LA1RB0RB` and `1LB---0LB_2LA2RB0RB` by the margin family
-   written for `(4, 2)` the same night, whose test the kernel evaluates on
-   each (`Decidability/M2N3/Confined.lean`; their theorems use
-   `Classical.choice`, their deciders do not). The last two,
+   `1LB0LB---_2LA1RB0RB` and `1LB---0LB_2LA2RB0RB` by their margins, the
+   family written for `(4, 2)` the same night: the test of
+   `lean/Utmost/Typed.lean`, which the kernel evaluates on each, finds a
+   table of margin words for each side (`Decidability/M2N3/Confined.lean`;
+   their theorems use `Classical.choice`, their deciders do not; the decider
+   is `Typed.decide`, which answers at once, and not `Margin.decide`, whose
+   step bound is exponential in the longest word allowed). The last two,
    `1LA2LB0RA_1RA1LA---` and `1LA2LB0RA_1RA2LA---`, which shift the tape a
    cell each round, are three-part certificates as well: the round starts
    are exempt and settled by two inductions on the tape

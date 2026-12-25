@@ -454,8 +454,12 @@ time over the 2,610 emitted modules (80 minutes of wall time at nine
 processes; the slowest module, a piece of a split certificate, took 312
 seconds). `Decidability.M2N3.decide` depends on `propext` and `Quot.sound`,
 and `Decidability.M2N3.decidedBy : DecidedBy Decidability.M2N3.decide` on
-those and `Classical.choice`. The decider runs: evaluated on the two-state
-three-symbol busy beaver from the blank tape it answers `true`.
+those and `Classical.choice`. The decider runs: evaluated by Lean's
+interpreter on the two-state three-symbol busy beaver from the blank tape it
+answers `true` and on `1LA2LB0RA_1RA1LA---` from the blank tape `false`,
+each in a few seconds, most of it spent on the table. A decider that
+passes the audit need not be fast: several families decide by running the
+machine up to a bound that is exponential in the width of the input.
 
 A machine decided after the table's chunks were laid out goes in as a
 theorem, through a `--proved` file, even when what decides it is an ordinary
@@ -471,8 +475,12 @@ of its own, `Decidability/M2N3/ZigzagOne.lean` a three-part certificate
 whose exempt set is settled by a count that never rises
 (`Utmost/Descent.lean`), `Decidability/M2N3/Shift1.lean` and `Shift2.lean` three-part certificates
 whose exempt set is settled by induction on the tape, and
-`Decidability/M2N3/Confined.lean` decides two machines by the margin family
-(`Utmost/Margin.lean`), whose test the kernel evaluates on each.
+`Decidability/M2N3/Confined.lean` decides two machines by their margins:
+the test of `Utmost/Typed.lean`, which the kernel evaluates on each, finds
+and checks a table of margin words for each side. Their decider is
+`Typed.decide` and not `Margin.decide`, which is sound too but runs for a
+number of steps exponential in the longest word allowed and never returns
+in practice.
 
 Besides the few certificates found by hand or at a raised effort, which are
 in the two `--certs` files, the search of this command finds 91,095, and

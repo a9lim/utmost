@@ -28,7 +28,7 @@ the class table (`../data/2x3-proved-*.tsv`):
 | `1LB1LA---_2LA0RB1RB` | rank with the round starts exempt; those settled by a potential that falls every round | `Quadratic1.lean` |
 | `1LA2LB0RA_1RA1LA---`, `1LA2LB0RA_1RA2LA---` | rank with the round starts exempt; those settled by two inductions on the word | `Shift1.lean`, `Shift2.lean` |
 | `---2LB1RB_1LB2RB0RA` | rank with the frontier visits exempt; those settled by a count that never rises | `ZigzagOne.lean` |
-| `1LB0LB---_2LA1RB0RB`, `1LB---0LB_2LA2RB0RB` | the margin family (`lean/Utmost/Margin.lean`): beyond the input the tape only ever holds one of finitely many words | `Confined.lean` |
+| `1LB0LB---_2LA1RB0RB`, `1LB---0LB_2LA2RB0RB` | their margins (`lean/Utmost/Margin.lean`, tested and decided through `lean/Utmost/Typed.lean`): beyond the input the tape only ever holds one of finitely many words | `Confined.lean` |
 
 The sections below were written while the machines were open and are kept
 as the record of what each does and of the routes that failed; where a
