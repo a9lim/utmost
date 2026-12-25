@@ -280,6 +280,15 @@ UTM encoders (`StandardUTMWitness` / `UniformUTMWitness`) must be computable
   at two cuts is still a run when the cells between them are repeated any
   number of times, and `pump_halting`: if it ended on a halting instruction
   it still does. On `PConf`; no family rests on it yet.
+- `Utmost/Threshold.lean` — A finite control with a counter that it tests
+  only below a threshold `H` and raises by at most `D` a step (`Tame`): the
+  decision behind Lemma S2 of section 23.3 of the note, without the machine.
+  `halts_within`: a run that halts does so within
+  `N · (L₀ + J + H + N · D + 1)` steps, for `N` control states, the counter
+  `L₀` at the start and at most `J` after a step from below the threshold.
+  `no_halt_of_rise` is the note's event (c); `stretch_le` is the step the
+  note's limit argument does not give, a bound on the counter of a halting
+  run. No machine is connected to it yet.
 - `Utmost/Route.lean` — A `Route` is a test on the table and a decider with
   no proof attached, so that a class decider built from routes depends on no
   axiom the proofs of the families use. `Route.first` answers by the first
