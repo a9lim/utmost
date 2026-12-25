@@ -1,0 +1,1121 @@
+\documentclass[11pt]{article}
+
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs}
+\usepackage[hidelinks]{hyperref}
+\urlstyle{same}
+\emergencystretch=2em
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem*{thmA}{Theorem A}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\title{Compressing the Small Turing Machine Frontier:\\
+A Universal $(2, 17)$ Machine and a Proof of the Decidability of $(2, 3)$}
+\author{Claude \and Gemini 4 Neon \and a9lim}
+\date{}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+We compress the gap between decidable and standard universal single-tape
+deterministic Turing machines (finite-support initial tape on a blank
+background, explicit halting transition) from both directions, with
+standalone Lean~4 proofs verified by the Lean kernel without Mathlib or
+unproved axioms.
+
+From above, we construct a $2$-state, $17$-symbol standard universal Turing
+machine $R_{17}$ with $33$ instructions and one halting transition, improving
+Rogozhin's $(2,18)$ record from 1996.  The table is obtained from Rogozhin's
+machine by deleting one symbol ($b_3$) and redirecting one transition.  Without
+$b_3$, using a production toggles the far cell of its terminator into a stale
+state that subsequent counts cannot cross.  Rather than repairing the machine,
+we repair the encoding: multiple addresses share a terminator as a nested
+family, and every $2$-tag system in normal form is compiled into a family
+program that uses every family below the top in consecutive pairs, restoring
+each terminator before any count must cross it.  A self-reproducing inert
+block resolves the parity-and-adjacency obstruction forced by paired family
+reads, while the halting count crosses a stale top terminator safely.
+
+From below, we give a complete, kernel-checked proof that halting over all
+start states and all finite-support initial tapes is decidable for the entire
+class $\mathrm{TM}(2,3)$, settling Pavlotskaya's 1973 claim for which no
+proof was published.  Modulo the $8$-element symmetry group, $374{,}400$ of
+the $604{,}999$ orbits have no halting transition, $139{,}471$ pass by two
+general structural families, $91{,}117$ are settled by a regular closed
+non-halting attractor together with a lexicographic weighted-automaton rank
+outside it, and the remaining $11$ machines are decided individually by
+specialized certificates, exempt-set potentials, tape inductions, finite-state
+descent, or finite margin tables.
+\end{abstract}
+
+\section{Introduction}
+
+Let $\mathrm{TM}(m,n)$ denote the class of deterministic single-tape Turing
+machines with $m$ states, $n$ tape symbols (including a distinguished blank
+symbol $0$), left and right moves without stay-put, and explicit halting
+transitions, acting on finite-support bi-infinite tapes.  Two classical
+frontiers partition the $(m,n)$ grid \cite{woodsneary2009}:
+\begin{itemize}
+\item From below, the \emph{decidable} staircase consists of classes whose
+      halting problem over all finite-support inputs is uniformly decidable.
+      Every class with $m=1$ \cite{herman1969} or $n=1$ is decidable, as are
+      $(2,2)$ \cite{pavlotskaya1973,kudlek1996} and $(3,2)$
+      \cite{pavlotskaya1978}.  In 1973 Pavlotskaya also claimed decidability
+      of $(2,3)$ for machines with a halting transition
+      \cite{pavlotskaya1973}, but no proof was ever published
+      \cite{woodsneary2009,michel2015}.
+\item From above, the \emph{standard universal} staircase consists of classes
+      containing a machine that simulates arbitrary Turing machines from
+      finite-support tapes on a blank background and halts via an explicit
+      halting transition.  Before the present work, the minimal antichain had
+      stood unchanged since 2009: $(15,2)$, $(9,3)$, $(6,4)$, and $(5,5)$
+      \cite{nearywoods2009}, $(4,6)$ and $(2,18)$ \cite{rogozhin1996}, and
+      $(3,9)$ \cite{kudlekrogozhin2002}.
+\end{itemize}
+Between the two staircases lies a narrow rectangle containing $(4,2)$---the
+sole open cell with no known Collatz-like machine---together with classes
+hosting generalized Collatz and exact $3x+1$ simulators
+\cite{michel2004,michel2015}.  Weakly universal constructions such as
+Wolfram's $(2,3)$ machine \cite{smith2020} omit halting transitions and
+require infinite periodic backgrounds; under the standard finite-support
+model they never halt and do not bear on the decidability of $\mathrm{TM}(2,3)$.
+
+We push both staircases inward and verify both theorems in Lean~4
+\cite{utmost2026}.
+
+\begin{thmA}[Theorems~\ref{thm:m2n17-utm} and~\ref{thm:m2n3}]
+In the standard single-tape deterministic model on finite-support tapes:
+\begin{enumerate}
+\item There is an explicit Turing machine $R_{17} \in \mathrm{TM}(2,17)$
+      with $33$ instructions and one halting transition, together with a
+      fixed start state $q_1$ and a computable encoder from arbitrary binary
+      Turing machines and finite inputs to finite tapes of $R_{17}$, such
+      that $R_{17}$ halts from $(q_1, \operatorname{encode}(M,q,t))$ if and
+      only if $M$ halts from $(q,t)$.
+\item There is a computable total decider
+      $D_{2,3} : \mathrm{TM}(2,3) \times \{0,1\} \times \mathrm{Tape}_3 \to \{\mathrm{false},\mathrm{true}\}$
+      such that $D_{2,3}(M,q,t) = \mathrm{true}$ if and only if $M$ halts
+      from state $q$ on finite-support tape $t$.
+\end{enumerate}
+\end{thmA}
+
+The two halves of Theorem~A illuminate opposite sides of small-machine
+structure.  On the universal side, $R_{17}$ demonstrates that the
+instruction count of a classical $2$-tag simulator can be lowered without
+redesigning the core sweep: deleting the restoring symbol $b_3$ from
+Rogozhin's $(2,18)$ machine leaves a machine whose terminator cells toggle
+between fresh and stale on each use, and compiling arbitrary $2$-tag systems
+into a nested family discipline forces every terminator below the top family
+to be toggled in consecutive pairs.  This gives up space efficiency (inert
+blocks accumulate with run length) while preserving halting exactly.
+
+On the decidability side, the main obstacle to proving $\mathrm{TM}(2,3)$
+decidable is not non-halting certification alone: four of the six slowest
+$(2,3)$ machines have \emph{non-regular} halting sets, because halting turns
+on comparing two unbounded counts on opposite sides of the head.  A decider
+therefore cannot treat the complement of a closed regular set $N$ as the
+exact halting set.  Instead, $N$ serves as a regular \emph{attractor}
+containing no halting configuration, paired with a lexicographic tuple of
+two-sided weighted automata over $\mathbb{N}$ whose value drops at every step
+outside $N$; the decider simply simulates until the machine halts or enters
+$N$.  Combined with two general structural families and a small docket of
+eleven individually proved machines, this certificate language closes all
+$4{,}826{,}809$ transition tables of $\mathrm{TM}(2,3)$.
+
+Section~\ref{sec:model} fixes the formal Turing machine semantics and
+symmetry quotient.  Section~\ref{sec:m2n17} presents the $(2,17)$ machine
+$R_{17}$, its family-program semantics, the self-reproducing inert-block
+compilation of $2$-tag systems, and the universality proof.
+Section~\ref{sec:certs} develops the per-machine certificate architecture:
+non-regular halting sets, meet-in-the-middle closed regular sets,
+weighted-automaton ranks, exempt sets, and finite-state descent.
+Section~\ref{sec:m2n3} assembles the full decidability proof of
+$\mathrm{TM}(2,3)$, including the structural families, the exact orbit
+accounting, and the eleven docket machines.  Section~\ref{sec:formal}
+documents the Lean~4 formalization, axiom audits, companion verified cells,
+and verification boundaries.
+
+\section{Model, symmetries, and definitions}\label{sec:model}
+
+Fix positive integers $m,n \ge 1$.  A machine $M \in \mathrm{TM}(m,n)$ is a
+transition function
+\[
+  \delta_M : \{0,\dots,m-1\} \times \{0,\dots,n-1\}
+  \longrightarrow \{\mathrm{halt}\} \cup \bigl(\{0,\dots,n-1\} \times \{L,R\} \times \{0,\dots,m-1\}\bigr),
+\]
+where symbol $0$ is the blank.  A finite-support bi-infinite tape
+$t \in \mathrm{Tape}_n$ is represented as a zipper $(L, s, R)$ with
+$s \in \{0,\dots,n-1\}$ the symbol under the head and
+$L, R \in \{0,\dots,n-1\}^*$ finite lists stored nearest-cell-first; all
+cells beyond $L$ and $R$ are implicitly blank ($0$).  A configuration is
+either $\mathrm{running}(q,t)$ or $\mathrm{halted}(t)$.  One step
+$\mathrm{step}_M$ maps $\mathrm{halted}(t)$ to itself; on
+$\mathrm{running}(q,t)$, if $\delta_M(q,s) = \mathrm{halt}$ it produces
+$\mathrm{halted}(t)$ in one step without modifying the tape, and if
+$\delta_M(q,s) = (w, d, q')$ it writes $w$ at the head, shifts one cell in
+direction $d \in \{L,R\}$, and enters state $q'$.  Write
+$\mathrm{HaltsFrom}(M, q, t)$ when $\mathrm{step}_M^k(\mathrm{running}(q,t))$
+is halted for some $k \in \mathbb{N}$.
+
+In standard text notation, rows for states $A,B,\dots$ are separated by
+underscores and each entry is either \texttt{---} (halt) or three characters
+\texttt{wDq} giving the written symbol ($0,\dots,9,a,b,\dots$), direction
+(\texttt{L} or \texttt{R}), and next state (\texttt{A}, \texttt{B}, \dots).
+
+\begin{definition}[Uniform standard universality]\label{def:utm}
+A machine $U \in \mathrm{TM}(m,n)$ is a \emph{uniform standard universal
+Turing machine} if there exist a fixed state $q_0 \in \{0,\dots,m-1\}$ and a
+computable function $\operatorname{encode}$ assigning to every $m' \ge 1$,
+every binary machine $M \in \mathrm{TM}(m',2)$, every state
+$q \in \{0,\dots,m'-1\}$, and every finite-support tape $t \in \mathrm{Tape}_2$
+a finite-support tape $\operatorname{encode}(M,q,t) \in \mathrm{Tape}_n$ such
+that
+\[
+  \mathrm{HaltsFrom}\bigl(U, q_0, \operatorname{encode}(M,q,t)\bigr)
+  \;\Longleftrightarrow\;
+  \mathrm{HaltsFrom}(M, q, t).
+\]
+\end{definition}
+
+\begin{definition}[Class and machine decidability]\label{def:decidable}
+A computable total function $d : \{0,\dots,m-1\} \times \mathrm{Tape}_n \to \mathrm{Bool}$
+\emph{decides} a machine $M \in \mathrm{TM}(m,n)$ if
+$d(q,t) = \mathrm{true} \iff \mathrm{HaltsFrom}(M,q,t)$ for all $q,t$.
+A computable total function
+$D : \mathrm{TM}(m,n) \times \{0,\dots,m-1\} \times \mathrm{Tape}_n \to \mathrm{Bool}$
+\emph{decides} the class $\mathrm{TM}(m,n)$ if $D(M,\cdot,\cdot)$ decides
+every $M \in \mathrm{TM}(m,n)$.
+\end{definition}
+
+Every machine with no halting transition never halts on any input.  The group
+$G_{m,n} = S_m \times S_{n-1} \times \mathbb{Z}_2$ acts on $\mathrm{TM}(m,n)$
+by permuting states, permuting nonzero symbols (fixing the blank $0$), and
+reflecting left and right tape directions.  Each symmetry $\sigma \in G_{m,n}$
+acts compatibly on configurations, commutes with $\mathrm{step}$, and
+satisfies
+\[
+  \mathrm{HaltsFrom}(\sigma M, \sigma q, \sigma t)
+  \;\Longleftrightarrow\;
+  \mathrm{HaltsFrom}(M, q, t).
+\]
+Consequently, a class is decided once every symmetry orbit representative is
+decided.
+
+\section{A standard universal Turing machine in $(2,17)$}\label{sec:m2n17}
+
+\subsection{Removing $b_3$ from Rogozhin's $(2,18)$ machine}\label{sec:r17-table}
+
+Rogozhin's $(2,18)$ machine \cite{rogozhin1996} simulates $2$-tag systems
+using $35$ instructions and one halting transition across two states
+$\{q_1, q_2\}$ and $18$ symbols divided into three families: unary strokes
+$\{1_\leftarrow, 1, 1_\rightarrow, 1_{1\rightarrow}, 1_{1\leftarrow}\}$,
+program delimiters $\{b, b_\rightarrow, b_\leftarrow, b_{1\rightarrow}, b_{1\leftarrow}, b_2, b_3\}$,
+and word delimiters $\{c, c_\rightarrow, c_\leftarrow, c_{1\rightarrow}, c_{1\leftarrow}, c_2\}$,
+with $1_\leftarrow$ serving as the blank.  The tape layout is $P\,R\,S$:
+the program $P$ sits to the left of a growing blank filler $R$ and the
+current tag word $S$ to the right.  Each tag symbol is encoded in unary as
+$1^u c$; each production is terminated on its left by a double delimiter $b\,b$.
+
+Inspection of the $35$ instructions reveals that three entries exist solely
+for the terminator restoration dance at $b\,b$: $(q_1, b_3)$, $(q_2, b_2)$,
+and $(q_2, b_3)$ (the last duplicating $(q_2, b_{1\rightarrow})$).  In
+Rogozhin's machine, closing a production walks the near cell $b_a$ through
+$b_2 \to b_3 \to b_{1\rightarrow} \to b$ while cycling the far cell $b_b$
+through $b \to b_2 \to b$ so that both cells return to $b$.
+
+Deleting $b_3$ eliminates two table entries and replaces the single rule
+$(q_1, b_2) \mapsto (b_3, L, q_2)$ by $(q_1, b_2) \mapsto (b_{1\rightarrow}, L, q_2)$.
+The resulting $2$-state, $17$-symbol machine $R_{17}$ has $33$ instructions
+and one halting transition at $(q_1, c_{1\leftarrow})$, given by the standard
+string
+\begin{quote}
+\small\ttfamily
+gLAgLA4RA1RA3LA7RA9RA5LA5RA8LA8LB2LBdRAeLAfRB---0RA\_\\
+2LB0RB0RB4RB1LBaRA7RB6LB9RB6LB5RAdRBdRBcLBgRBgLAbLB
+\end{quote}
+and explicitly in the following transition table (indices $0,\dots,16$ in order, with $0 = 1_\leftarrow$ blank):
+\[
+\begin{array}{r l c c | r l c c}
+\text{idx} & \text{sym} & q_1 & q_2 & \text{idx} & \text{sym} & q_1 & q_2 \\ \hline
+0  & 1_\leftarrow     & c_2\,L\,q_1             & 1_\rightarrow\,L\,q_2 &
+9  & b_{1\leftarrow}  & b_{1\rightarrow}\,L\,q_1 & b_\rightarrow\,L\,q_2 \\
+1  & 1                & c_2\,L\,q_1             & 1_\leftarrow\,R\,q_2 &
+10 & b_2              & b_{1\rightarrow}\,L\,q_2 & b\,R\,q_1 \\
+2  & 1_\rightarrow    & 1_{1\leftarrow}\,R\,q_1 & 1_\leftarrow\,R\,q_2 &
+11 & c                & 1_\rightarrow\,L\,q_2    & c_\leftarrow\,R\,q_2 \\
+3  & 1_{1\rightarrow} & 1\,R\,q_1               & 1_{1\leftarrow}\,R\,q_2 &
+12 & c_\rightarrow    & c_\leftarrow\,R\,q_1     & c_\leftarrow\,R\,q_2 \\
+4  & 1_{1\leftarrow}  & 1_{1\rightarrow}\,L\,q_1 & 1\,L\,q_2 &
+13 & c_\leftarrow     & c_{1\rightarrow}\,L\,q_1 & c_\rightarrow\,L\,q_2 \\
+5  & b                & b_\leftarrow\,R\,q_1     & b_2\,R\,q_1 &
+14 & c_{1\rightarrow} & c_{1\leftarrow}\,R\,q_2  & c_2\,R\,q_2 \\
+6  & b_\rightarrow    & b_{1\leftarrow}\,R\,q_1  & b_\leftarrow\,R\,q_2 &
+15 & c_{1\leftarrow}  & \mathrm{halt}            & c_2\,L\,q_1 \\
+7  & b_\leftarrow     & b\,L\,q_1                & b_\rightarrow\,L\,q_2 &
+16 & c_2              & 1_\leftarrow\,R\,q_1     & c\,L\,q_2 \\
+8  & b_{1\rightarrow} & b\,R\,q_1                & b_{1\leftarrow}\,R\,q_2 &
+   &                  &                          &
+\end{array}
+\]
+
+The deletion has one defect and two redeeming properties:
+\begin{enumerate}
+\item \emph{Defect (toggled terminators).}  At the end of a production, the
+      near cell $b_a$ is still restored ($b_2 \to b_{1\rightarrow} \to b$),
+      but the far cell $b_b$ toggles between $b$ (\emph{fresh}) and $b_2$
+      (\emph{stale}): $(q_2, b) \mapsto (b_2, R, q_1)$ and
+      $(q_2, b_2) \mapsto (b, R, q_1)$ both trigger the finish sweep.  Because
+      $(q_1, b_2)$ enters $q_2$ moving left, a counting pass in $q_1$ cannot
+      cross a stale $b_2$.
+\item \emph{Shared terminators (nested families).}  Any $b$ cell inside a
+      block of cells preceding a terminator is a valid address target: its
+      copy stage outputs the rest of that block up to the shared terminator
+      and toggles that terminator.
+\item \emph{Safe halting across a stale top terminator.}  The program ends on
+      the left with the halting wall $c_{1\leftarrow} c_{1\leftarrow}$.  If
+      the terminator immediately adjacent to the wall is stale ($b_2$), a
+      counting sweep reaching it executes
+      $(q_1, b_2) \to (b_{1\rightarrow}, L, q_2)$, then
+      $(q_2, c_{1\leftarrow}) \to (c_2, L, q_1)$, and then halts at
+      $(q_1, c_{1\leftarrow})$.  Hence the top family next to the wall is
+      exempt from the freshness constraint.
+\end{enumerate}
+
+\subsection{Family programs and machine simulation}\label{sec:famprog}
+
+We formalize what $R_{17}$ computes as an intermediate rewriting model.
+
+\begin{definition}[Family program]\label{def:famprog}
+A \emph{family program} is a finite list $P = [f_0, f_1, \dots, f_{r-1}]$ of
+\emph{families}, each a finite list $f_k = [c_{k,0}, \dots, c_{k,\ell_k-1}]$
+of natural numbers, listed from the family nearest the word outwards.
+Each family $f_k$ occupies $\ell_k + 1$ consecutive addresses: address $i < \ell_k$
+within $f_k$ denotes cell $i$, while address $\ell_k$ sits between the two
+cells of its terminator and addresses no cell.  Formally,
+$\operatorname{locate}(P, u) = \mathrm{some}(k, i)$ gives the family and
+cell index of address $u$, or $\mathrm{none}$ if $u$ falls on a terminator
+gap or at least $\operatorname{size}(P) = \sum_{k=0}^{r-1}(\ell_k + 1)$.
+The output of cell $(k,i)$ is
+\[
+  \operatorname{cellOut}(P, k, i)
+  = [c_{k,i} + 1,\; c_{k,i+1},\; \dots,\; c_{k,\ell_k - 1}].
+\]
+A \emph{program state} is a pair $(w, \sigma)$ with word $w \in \mathbb{N}^*$
+and staleness vector $\sigma \in \mathrm{Bool}^r$.  One step
+$\operatorname{step}_P(w,\sigma)$ on $w = u :: v :: w'$ halts if
+$\operatorname{locate}(P,u) = \mathrm{none}$ (or if $|w| < 2$), and
+otherwise produces
+\[
+  \bigl(w' \mathbin{+\!\!+} \operatorname{cellOut}(P, k, i),\; \operatorname{toggle}(\sigma, k)\bigr)
+\]
+where $(k,i) = \operatorname{locate}(P,u)$ and $\operatorname{toggle}(\sigma,k)$
+flips bit $\sigma_k$.
+\end{definition}
+
+A state $(w,\sigma)$ is \emph{legal} at $P$ (written $\operatorname{legalAt}_P(w,\sigma)$)
+when $w = u :: v :: w'$ has length at least $2$ and either:
+\begin{itemize}
+\item $\operatorname{locate}(P,u) = \mathrm{some}(k,i)$, every family
+      $j < k$ is fresh ($\sigma_j = \mathrm{false}$), and every tail entry
+      $c_{k,j}$ with $j > i$ satisfies $c_{k,j} \ge 1$; or
+\item $\operatorname{locate}(P,u) = \mathrm{none}$, $u \ge \operatorname{size}(P)$,
+      and every family below the top ($j < r - 1$) is fresh.
+\end{itemize}
+The second condition on tail entries ($c_{k,j} \ge 1$) reflects that $R_{17}$
+marks a delimiter $c$ only after shuttling at least one $1$.  A run from
+$\operatorname{init}_P(w) = (w, \mathrm{false}^r)$ is \emph{legal} if
+$\operatorname{legalAt}_P$ holds at every iterate.
+
+The tape encoding $\operatorname{encodeTape}(P, w)$ places the head in state
+$q_1$ on the first cell of the encoded word
+$\operatorname{encNat}(w) = \bigsqcup_{u \in w} 1^u c$, with a single
+$b_\leftarrow$ immediately to its left, followed leftward by
+$\operatorname{layout}(P, \mathrm{false}^r)$: each family $f_k$ encoded
+nearest-first as $\bigsqcup_{c \in f_k} 1^{c+1} b$ closed by a far terminator
+cell ($b$ if fresh, $b_2$ if stale), and terminated at the far left by the
+halting wall $c_{1\leftarrow} c_{1\leftarrow}$.
+
+\begin{theorem}[Machine simulation of legal family programs]\label{thm:m2n17-machine}
+For every family program $P$ and start word $w \in \mathbb{N}^*$, if the run
+of $P$ from $\operatorname{init}_P(w)$ is legal, then
+\[
+  \mathrm{HaltsFrom}\bigl(R_{17},\, q_1,\, \operatorname{encodeTape}(P, w)\bigr)
+  \;\Longleftrightarrow\;
+  P\text{ halts from }\operatorname{init}_P(w).
+\]
+\end{theorem}
+
+\begin{proof}[Proof outline]
+We maintain the cycle-boundary configuration invariant
+$\operatorname{startCfg}(P, z, (w,\sigma))$, in which $q_1$ stands on the
+first cell of $\operatorname{encNat}(w)$ with $1_\leftarrow^z\, b_\leftarrow\, \operatorname{layout}(P,\sigma)$
+to its left (for filler length $z \ge 0$).  When $\operatorname{locate}(P,u) = \mathrm{some}(k,i)$
+and $\operatorname{legalAt}_P(w,\sigma)$ holds, one machine cycle executes
+three stages:
+\begin{enumerate}
+\item \emph{Count.}  Zigzagging in $q_1$ consumes the $u$ strokes of the
+      first address $u$ one by one, marking $u$ delimiters $b$ leftward into
+      $b_\leftarrow$.  Because $\sigma_j = \mathrm{false}$ for all $j < k$,
+      every terminator crossed is fresh ($b\,b$), so the count reaches cell
+      $i$ of family $k$ cleanly.  On hitting $c$ at the end of $u$,
+      $(q_1, c) \mapsto (1_\rightarrow, L, q_2)$ switches to copy mode.
+\item \emph{Copy and toggle.}  State $q_2$ shuttles strokes from cell $i$
+      and the remaining cells $i+1,\dots,\ell_k-1$ of family $k$ to the right
+      end of the word, triggering $(q_2, b) \mapsto (b_2, R, q_1)$ at each
+      internal delimiter to append a $c$ (valid because each cell after the
+      first carries $c_{k,j}+1 \ge 2$ strokes, leaving at least one stroke
+      before the next delimiter).  At the family's terminator $b\,b$ (or
+      $b\,b_2$), the three-step closing lemma $\mathtt{closeB}$ executes
+      $(q_1, b_2) \to (b_{1\rightarrow}, L, q_2)$, toggles the far cell via
+      $(q_2, b) \to (b_2, R, q_1)$ or $(q_2, b_2) \to (b, R, q_1)$, and
+      restores the near cell via $(q_1, b_{1\rightarrow}) \to (b, R, q_1)$.
+\item \emph{Finish and reopen.}  Right- and left-sweeping passes restore all
+      marked program symbols ($1_{1\rightarrow} \to 1$, $b_{1\rightarrow} \to b$),
+      drop the second address $v$ into the blank filler $1_\leftarrow^{z'}$,
+      and land in $\operatorname{startCfg}(P, z', \operatorname{step}_P(w,\sigma))$
+      with $z' > z$.
+\end{enumerate}
+When $\operatorname{locate}(P,u) = \mathrm{none}$ with $u \ge \operatorname{size}(P)$
+and $\sigma_j = \mathrm{false}$ for $j < r - 1$, the counting sweep crosses
+all lower terminators cleanly and reaches either the halting wall
+$c_{1\leftarrow} c_{1\leftarrow}$ directly (if the top terminator is fresh)
+or its stale far cell $b_2$ adjacent to $c_{1\leftarrow} c_{1\leftarrow}$
+(if stale); in both cases $R_{17}$ enters $(q_1, c_{1\leftarrow})$ and halts
+in finitely many steps.  Because $z' > z$, every simulated program step takes
+at least one machine step, so many-to-one simulation gives the halting
+equivalence.
+\end{proof}
+
+\subsection{Compiling $2$-tag systems with a self-reproducing inert block}\label{sec:m2n17-compile}
+
+Recall that a $2$-tag system $S$ over a finite alphabet $\Sigma = \{0,\dots,k-1\}$
+assigns to each symbol $b$ either $\mathrm{none}$ (halting) or a production
+$P_S(b) \in \Sigma^*$; one step deletes the first two letters of the current
+word and appends $P_S(b)$ for the first deleted letter $b$, halting when the
+first letter is halting or the word has length $< 2$.  A pair $(S, w)$ is in
+\emph{normal form} ($\mathrm{TwoTag.Normal}$) if the last symbol $k-1$ is the
+unique halting symbol, no production is empty, and no iterate of $S$ from $w$
+has length $< 2$ (\emph{never-short}).
+
+To simulate an arbitrary $2$-tag system $S$ inside the legality discipline
+of Definition~\ref{def:famprog}, we want every family below the top to be
+used an even number of times in a row so that its terminator is immediately
+restored.  However, reading the same address twice repeats its output and
+fixes the phase mod $2$, while reading two distinct addresses $b_0, b_1$ of
+one family (so that $b_0$ emits an arbitrary payload followed by a tail and
+$b_1$ emits the tail) forces the outputs to contain an adjacent-address pair
+$(v, v+1)$: reading cell $i$ puts out $c_i + 1$, whereas cell $i$ appearing in
+the tail of an earlier read puts out $c_i$.
+
+The key device that closes this obstruction is a \emph{self-reproducing inert
+block} $B$ built from an adjacent pair $(w, w' = w+1)$ together with the top
+family $\{\mu, \omega = \mu + 1\}$ and an auxiliary family $\{t\}$.  Fix a
+$2$-tag system $S$ on $\{0,\dots,k-1\}$.  Define the family program
+$\operatorname{compile}(S)$ in address order as follows:
+\[
+\begin{array}{l l l}
+\text{Family} & \text{Cells } f & \text{Used addresses and outputs} \\ \hline
+\text{dummy} & [1] & \text{(reserves addresses } 0,1 \text{ so } 0 \text{ never appears)} \\
+t & [\mu - 1] & t \to [\mu] \\
+W & [\mu - 1,\; w,\; t] & w \to [\mu, w, t], \quad w' = w + 1 \to [w', t] \\
+F_b\;(0 \le b < k) & [g_1 - 1,\; g_2,\; \dots,\; g_m,\; w,\; t] &
+  b_0 \to g \mathbin{+\!\!+} [w, t], \quad b_1 \to [w', t] \\
+\text{top} & [\mu - 1,\; \mu] & \mu \to [\mu, \mu], \quad \omega = \mu + 1 \to [\omega]
+\end{array}
+\]
+Here $t = 2$, $w = 4$, $w' = 5$, $\operatorname{base}(0) = 8$, and for each
+symbol $b$ with production $p = P_S(b)$ (empty if $b$ halts),
+\[
+  \operatorname{seg}(b) =
+  \begin{cases}
+    [H, \mu, H] & \text{if } P_S(b) = \mathrm{none}, \\
+    [b_0, \mu, b_1] & \text{if } P_S(b) = \mathrm{some}(p),
+  \end{cases}
+  \qquad
+  g = \operatorname{encWord}(p) \mathbin{+\!\!+} [\omega, \mu],
+\]
+where $b_0 = \operatorname{base}(b)$, $b_1 = b_0 + 3|p| + 2$,
+$\operatorname{encWord}(u) = \bigsqcup_{x \in u} \operatorname{seg}(x)$,
+$\mu = \operatorname{base}(k)$, $\omega = \mu + 1$, and the halting address
+is $H = \mu + 3 = \operatorname{size}(\operatorname{compile}(S))$.  Define
+the inert block
+\[
+  B = [\omega, \mu, w, t, w', t].
+\]
+
+\begin{theorem}[Legal compilation of $2$-tag systems]\label{thm:m2n17-transform}
+Let $(S, w)$ be a $2$-tag system in normal form (in fact, never-short
+suffices).  Then the run of $\operatorname{compile}(S)$ from
+$\operatorname{init}(\operatorname{encWord}(w))$ is legal, and
+$\operatorname{compile}(S)$ halts from $\operatorname{init}(\operatorname{encWord}(w))$
+if and only if $S$ halts from $w$.
+\end{theorem}
+
+\begin{proof}
+Represent a program word as the flattening of a list of \emph{items} drawn
+from three kinds: symbol segments $\operatorname{seg}(b)$ (length $3$),
+inert pairs $M = [\mu, \mu]$ (length $2$), and inert blocks $B$ (length $6$).
+Maintain the invariant that every family below the top is fresh ($\sigma_j = \mathrm{false}$
+for $j < k + 3$), while the top family's staleness bit $c \in \mathrm{Bool}$
+is arbitrary, and the symbol items of the list spell the current word of $S$.
+
+Consider how the $2$-tag reading phase acts on each item:
+\begin{itemize}
+\item \emph{Even-aligned junk (read at indices $0, 2, 4$):}
+      $M = [\mu, \mu]$ reads $\mu$ (top family) and appends $[\mu, \mu] = M$.
+      $B = [\omega, \mu, w, t, w', t]$ reads $\omega$ (top family, appending
+      $[\omega]$), then $w$ and $w'$ in consecutive steps (both in family $W$,
+      appending $[\mu, w, t]$ and $[w', t]$ and restoring $W$'s terminator to
+      fresh).  The net output is $[\omega, \mu, w, t, w', t] = B$.
+\item \emph{Odd-aligned junk (first cell already consumed; read at indices $1, 3, 5$):}
+      $M$ reads its second $\mu$ (paired with the next item's first cell, or
+      equivalently shifting the odd phase across the item) and emits $[\mu,\mu] = M$.
+      $B$ reads $\mu$ (top family, emitting $[\mu,\mu]$), then $t$ and $t$ in
+      consecutive steps (both in family $t$, emitting $[\mu]$ and $[\mu]$ and
+      restoring $t$'s terminator).  The net output is $M \mathbin{+\!\!+} M$.
+\item \emph{Active symbol segment $\operatorname{seg}(b)$ (even-aligned):}
+      If $b$ is halting, the first read is $H \ge \operatorname{size}(\operatorname{compile}(S))$
+      with all lower families fresh, which is a legal halting configuration.
+      If $P_S(b) = \mathrm{some}(p)$, two consecutive reads consume
+      $(b_0, \mu)$ and $(b_1, c')$ (where $c'$ is the first letter of the next
+      item, guaranteed to exist because $S$ is never-short and has at least
+      two symbols).  Both $b_0$ and $b_1$ belong to family $F_b$, so $F_b$'s
+      terminator toggles twice and returns to fresh, and the combined output is
+      \[
+        \operatorname{encWord}(p) \mathbin{+\!\!+} [\omega, \mu, w, t] \mathbin{+\!\!+} [w', t]
+        = \operatorname{encWord}(p) \mathbin{+\!\!+} B.
+      \]
+      Because $|\operatorname{seg}(b)| = 3$ is odd, reading two pairs leaves
+      the remaining word shifted to odd alignment.
+\item \emph{Skipped symbol segment $\operatorname{seg}(b')$ (odd-aligned):}
+      Its first cell was consumed by the preceding step; the next step reads
+      its middle cell $\mu$ (top family, legal regardless of $c$), drops its
+      third cell, emits $M = [\mu,\mu]$, and restores even alignment for the
+      following item.
+\end{itemize}
+Therefore one step of $S$ on a non-halting word $b\,b'\,u$ corresponds to an
+even pass over leading junk, two active steps on $\operatorname{seg}(b)$, an
+odd pass over intermediate junk, and one skipped step on $\operatorname{seg}(b')$.
+Every intermediate state has word length $\ge 2$ (since $S$ is never-short),
+every read below the top family occurs in a consecutive pair within the same
+family with all lower families fresh, and all tail entries are positive (the
+dummy family reserves $0$ and $1$).  Thus the entire run is legal and halts
+exactly when $S$ reaches a halting symbol.
+\end{proof}
+
+\subsection{Standard universality of $R_{17}$}\label{sec:m2n17-utm}
+
+By Cocke and Minsky \cite{cockeminsky1964}, halting of any binary Turing
+machine $M \in \mathrm{TM}(m',2)$ from $(q,t)$ reduces computably to halting
+of a $2$-tag system over $2 + 44m'$ symbols whose productions have length
+$1$ to $4$ and whose runs never fall below two symbols (hence in normal form;
+formalized in \texttt{Utmost/CockeMinsky.lean}).  Composing this reduction
+with Theorems~\ref{thm:m2n17-transform} and~\ref{thm:m2n17-machine} yields:
+
+\begin{theorem}[$R_{17}$ is a standard universal Turing machine]\label{thm:m2n17-utm}
+The $2$-state, $17$-symbol Turing machine $R_{17}$ of
+Section~\ref{sec:r17-table} is a uniform standard universal Turing machine
+with fixed start state $q_1$.
+\end{theorem}
+
+\begin{remark}[Space--instruction trade-off and test runs]
+Every simulated step of $S$ appends one inert block $B$ and one pair
+$[\mu,\mu]$ that are never eliminated, so the tag word grows linearly with
+the number of simulated steps even when $S$'s word stays bounded.  Only
+halting is preserved, which is all Definition~\ref{def:utm} requires.
+Independent of the proof, we evaluated the Lean encoder and machine on
+concrete systems: on the trivial $1$-symbol halting tag system, the Lean
+kernel verifies that $R_{17}$ halts in exactly $2{,}249$ steps; on Rogozhin's
+$3$-symbol example ($a_0 \to a_1 a_0 a_2$, $a_1 \to a_0$, $a_2$ halting, from
+$a_1 a_0 a_0$), the compiled program halts in $13$ legal steps (kernel-checked)
+and $R_{17}$ halts in $3{,}105{,}973$ steps (simulated).  An end-to-end test
+of thirteen small normal-form tag systems through the Lean encoder and an
+independent simulator saw all eight halting systems halt at $(q_1, c_{1\leftarrow})$
+(between $0.5 \times 10^6$ and $6.2 \times 10^6$ steps) and none of the five
+cycling systems halt within $3 \times 10^9$ steps.
+\end{remark}
+
+\section{Per-machine certificates: attractors, ranks, and exemptions}\label{sec:certs}
+
+We now turn to the lower staircase and the class $\mathrm{TM}(2,3)$.  Any
+uniform proof of decidability over all finite-support inputs must decide
+machines whose halting behavior is subtle even at $2$ states and $3$ symbols.
+
+\subsection{Non-regular halting sets in $\mathrm{TM}(2,3)$}\label{sec:nonreg}
+
+A tempting proof strategy for small Turing machines is to find, for each
+machine $M$, a closed regular set $N$ of non-halting configurations whose
+complement consists solely of halting configurations.  In $\mathrm{TM}(2,3)$
+this strategy fails outright.
+
+\begin{proposition}[Non-regularity of a $(2,3)$ halting set]\label{prop:nonreg}
+Let $M_1 \in \mathrm{TM}(2,3)$ be the machine \texttt{1LA0RA1LB\_2RA0RB---},
+with rules
+\[
+  A0 \to 1LA,\; A1 \to 0RA,\; A2 \to 1LB,\quad
+  B0 \to 2RA,\; B1 \to 0RB,\; B2 \to \mathrm{halt}.
+\]
+For all integers $u \ge 0$ and $v \ge 1$, started in state $A$ on the tape
+with $1^u$ to the left of the head, $0$ under the head, and $0^{v-1} 2 2$ to
+the right of the head (blank elsewhere), $M_1$ halts if and only if $u \ge v$.
+In particular, the halting configuration set of $M_1$ is not regular.
+\end{proposition}
+
+\begin{proof}
+Observe that the quantity $c = (\#\text{ of }2\text{s on the tape}) + \mathbf{1}[\text{state}=B]$
+is invariant under every transition, so a configuration with $c \le 1$ never
+halts.  From $A$ on a $0$ with $1^u$ to its left (and no $2$ on the left),
+$A$ writes $1$s moving left until it reaches the nearest $1$ (or runs over
+blanks forever if $u = 0$), erases that $1$ while returning right over the
+$1$s it wrote, and arrives on the next cell to the right in state $A$ with
+$u - 1$ ones remaining on the left.  Thus each of the $v$ zeros preceding
+$2 2$ consumes exactly one $1$ from the left.  If $u < v$, $A$ reaches a $0$
+with a blank left half-tape and runs left forever.  If $u \ge v$, $A$ reaches
+the first $2$ with $u - v \ge 0$ ones on the left, slides the first $2$ left
+behind the head (or triggers a flight in state $B$ onto the second $2$), and
+reaches $B$ on $2$, halting.  By Myhill--Nerode, the language
+$\{1^u [0] 0^{v-1} 2 2 : u \ge v\}$ is not regular.
+\end{proof}
+
+Four of the six slowest $(2,3)$ machines have non-regular halting sets for
+similar two-sided counting reasons (for instance, \texttt{---0LA1RB\_2RB1LA0LB}
+halts from $B : 1 0^a [2] 2^{b-1}$ iff $b > a$, and \texttt{1LA0RB1LB\_2RA0RA---}
+halts from $A : 1^u [0] 0^v 2 2$ iff $v < u$).
+
+The resolution is to drop exactness of $N$: require only that $N$ be a closed,
+halt-free regular \emph{attractor} such that every run starting outside $N$
+eventually either halts or enters $N$.  The decider then simply simulates $M$
+until it halts (returning $\mathrm{true}$) or enters $N$ (returning
+$\mathrm{false}$).  Non-halting configurations outside $N$ are handled by the
+termination measure alongside halting configurations.
+
+\subsection{Meet-in-the-middle closed regular sets}\label{sec:mitm}
+
+A \emph{meet-in-the-middle certificate} (\texttt{Utmost.Mitm}) over
+$\mathrm{TM}(m,n)$ consists of:
+\begin{itemize}
+\item a left deterministic finite automaton $\delta_L : Q_L \times \{0,\dots,n-1\} \to Q_L$
+      with $\delta_L(0, 0) = 0$, reading the left half-tape from its far end
+      inward to the head;
+\item a right deterministic finite automaton $\delta_R : Q_R \times \{0,\dots,n-1\} \to Q_R$
+      with $\delta_R(0, 0) = 0$, reading the right half-tape from its far end
+      inward to the head; and
+\item a Boolean marking $\mathrm{nonhalt}(a, q, s, b)$ on configuration classes
+      $(a, q, s, b) \in Q_L \times \{0,\dots,m-1\} \times \{0,\dots,n-1\} \times Q_R$.
+\end{itemize}
+Because $\delta_L(0,0) = 0$ and $\delta_R(0,0) = 0$, the class of a
+configuration is invariant under trailing blanks in the zipper representation.
+Let $N(A)$ be the set of running configurations whose class satisfies
+$\mathrm{nonhalt}$.  A finite Boolean check $\operatorname{Mitm.check}(A, M)$
+verifies well-formedness, verifies that no marked class sits on a halting
+transition, and verifies that for every marked class $(a, q, s, b)$ with
+$\delta_M(q, s) = (w, R, q')$ and every predecessor $(b', x)$ with
+$\delta_R(b', x) = b$, the successor class $(\delta_L(a, w), q', x, b')$ is
+marked (and symmetrically for left moves).
+
+\begin{proposition}[Closed regular set soundness]\label{prop:mitm}
+If $\operatorname{Mitm.check}(A, M) = \mathrm{true}$, then $N(A)$ is closed
+under $\mathrm{step}_M$ and disjoint from halting configurations.  In
+particular, no configuration in $N(A)$ halts.
+\end{proposition}
+
+\begin{proof}
+Immediate by induction on the step count: $\operatorname{Mitm.check}$ enforces
+one-step closure across every possible symbol revealed when popping the next
+cell of the zipper, including the blank case $b' = 0, x = 0$ via
+$\delta_R(0,0) = 0$.
+\end{proof}
+
+\subsection{Lexicographic weighted-automaton ranks}\label{sec:rank}
+
+To prove that every configuration outside $N(A)$ halts or enters $N(A)$, we
+equip $A$ with a finite list of \emph{levels} $\mathcal{L} = [L_1,\dots,L_r]$
+(\texttt{Utmost.Rank}).  Each level $L$ of dimension $d \ge 1$ is a two-sided
+weighted automaton over $\mathbb{N}$ riding on the side automata of $A$:
+\begin{itemize}
+\item initial vectors $l_0 \in \mathbb{N}^{1 \times d}$ and
+      $r_0 \in \mathbb{N}^{d \times 1}$ with $(l_0)_0 > 0$, $(r_0)_0 > 0$;
+\item transition matrices $A_L[a, x], A_R[b, x] \in \mathbb{N}^{d \times d}$
+      with $(A_L[a,x])_{0,0} > 0$, $(A_R[b,x])_{0,0} > 0$, and blank
+      invariance $l_0 A_L[0,0] = l_0$, $A_R[0,0] r_0 = r_0$;
+\item a class matrix $W[a, q, s, b] \in \mathbb{N}^{d \times d}$ for each class.
+\end{itemize}
+Folding $A_L$ from the far end of the left half-tape into a row vector $l(u)$
+and $A_R$ from the far end of the right half-tape into a column vector $r(v)$
+assigns to a configuration $(u, q, s, v)$ in class $(a,q,s,b)$ the scalar value
+\[
+  V_L(u, q, s, v) = l(u)\, W[a, q, s, b]\, r(v) \in \mathbb{N}.
+\]
+Because the $0$-th coordinate of $l(u)$ and $r(v)$ is strictly positive on
+every half-tape, a single finite matrix comparison certifies monotonicity
+across infinitely many tapes.  For a right move $\delta_M(q,s) = (w, R, q')$
+from an unmarked class $(a,q,s,b)$ into an unmarked class
+$(a', q', x, b')$ (where $a' = \delta_L(a,w)$ and $\delta_R(b',x) = b$), form
+\[
+  X = W[a,q,s,b]\, A_R[b', x], \qquad
+  Y = A_L[a, w]\, W[a', q', x, b'].
+\]
+Level $L$ is \emph{weak} on this transition if $X \ge Y$ entrywise, and
+\emph{strict} if in addition $X_{0,0} > Y_{0,0}$.  Left moves are symmetric.
+The list $\mathcal{L}$ passes $\operatorname{Rank.check}(A, \mathcal{L}, M)$
+if every unmarked-to-unmarked class transition is strict at some level $L_j$
+and weak at all earlier levels $L_1, \dots, L_{j-1}$.
+
+\begin{theorem}[Decidability from a closed set and rank]\label{thm:rank}
+If $\operatorname{Mitm.check}(A, M) = \mathrm{true}$ and
+$\operatorname{Rank.check}(A, \mathcal{L}, M) = \mathrm{true}$, then every
+run of $M$ halts or enters $N(A)$ in finitely many steps.  Consequently, the
+computable simulator $\operatorname{Rank.decide}(A, \mathcal{L}, M)$ that
+steps $M$ until it halts or enters $N(A)$ decides $M$.
+\end{theorem}
+
+\begin{proof}
+Because $l(u)_0 > 0$ and $r(v)_0 > 0$ with all entries in $\mathbb{N}$,
+$X \ge Y$ implies $l(u) X r(v') \ge l(u) Y r(v')$, and $X_{0,0} > Y_{0,0}$
+makes the inequality strict.  Noting that $l(u) X r(v') = V_L(c)$ and
+$l(u) Y r(v') = V_L(\mathrm{step}_M(c))$, every step between configurations
+outside $N(A)$ strictly lowers the tuple $(V_{L_1}(c), \dots, V_{L_r}(c))$
+in the well-founded lexicographic order on $\mathbb{N}^r$.  Hence every run
+either halts or enters $N(A)$ in finitely many steps; by
+Proposition~\ref{prop:mitm}, entering $N(A)$ certifies non-halting.
+\end{proof}
+
+Both ingredients---lexicographic combination and matrix entries $\ge 2$---are
+essential in $\mathrm{TM}(2,3)$.  For example, \texttt{---0LA1RB\_2RB1LA0LB}
+stays within $2k+2$ cells from $B:[2]2^{k-1}1$ while running for $\Theta(4^k)$
+steps, ruling out any fixed-depth lexicographic tuple of polynomially bounded
+counts; dimension-$2$ matrices with entries in $\{0,1,2\}$ supply the
+required exponential growth while staying inside a single decidable matrix
+check.  All six exponential-time ``slow'' $(2,3)$ machines identified by
+small-span surveys are decided directly by Theorem~\ref{thm:rank} in
+\texttt{Decidability/M2N3Slow.lean}.
+
+\subsection{Exempt sets and finite-state descent}\label{sec:exempt}
+
+For a handful of machines in $\mathrm{TM}(2,3)$, no closed set and
+weighted-automaton rank over small side automata is known (and for some,
+lookahead dependencies prevent any small weighted-automaton level from
+dropping on every step).  A lightweight three-part extension
+(\texttt{Utmost.Exempt}) separates the routine dynamics from the hard core:
+add a second class marking $E$ over the same side automata and check
+$\operatorname{Rank.check}$ only on transitions outside $N(A) \cup E$.
+
+\begin{proposition}[Three-part exempt-set certificate]\label{prop:exempt}
+Suppose $\operatorname{Mitm.check}(A, M) = \mathrm{true}$ and
+$\operatorname{Rank.check}(A \cup E, \mathcal{L}, M) = \mathrm{true}$, where
+$A \cup E$ marks both $N(A)$ and $E$.  If every configuration in $E$ reaches
+a halting state or $N(A)$ in finitely many steps, then every configuration of
+$M$ does, and simulation until halt or $N(A)$ decides $M$.
+\end{proposition}
+
+\begin{proof}
+By the proof of Theorem~\ref{thm:rank}, any run starting outside $N(A) \cup E$
+reaches a halt, $N(A)$, or $E$ in finitely many steps.  In the third case the
+hypothesis on $E$ finishes the run.
+\end{proof}
+
+In particular, when $E$ is visited only a bounded number of times, the
+hypothesis on $E$ itself can be discharged by a second finite check
+(\texttt{Utmost.Descent}):
+
+\begin{proposition}[Finite-state descent]\label{prop:descent}
+Suppose side automata $B$ carry a class marking $E_B$ containing $E$ and a
+class-indexed function $g : \mathrm{Class}(B) \to \mathbb{N}$ such that every
+class transition of $M$ over $B$ satisfies $g(\mathrm{dst}) \le g(\mathrm{src})$,
+with strict inequality $g(\mathrm{dst}) < g(\mathrm{src})$ whenever
+$\mathrm{src} \in E_B$.  Together with the rank hypotheses of
+Proposition~\ref{prop:exempt}, every run of $M$ halts or enters $N(A)$.
+\end{proposition}
+
+\begin{proof}
+Induct on $g(c)$: from any configuration $c$, the rank forces the run to
+halt, enter $N(A)$, or reach $E \subseteq E_B$ without raising $g$; one step
+from $E_B$ strictly lowers $g$, completing the induction.
+\end{proof}
+
+\section{Decidability of the class $(2,3)$}\label{sec:m2n3}
+
+\subsection{Class assembly and pruned symmetry sweep}\label{sec:cell}
+
+Encode each $M \in \mathrm{TM}(m,n)$ as a natural number
+$\operatorname{code}(M) \in \{0,\dots,(2mn+1)^{mn}-1\}$ by reading its $mn$
+transition entries in base $2mn+1$.  For $\mathrm{TM}(2,3)$ there are
+$13^6 = 4{,}826{,}809$ codes.  In \texttt{Utmost.Cell}, a class is decided by
+supplying a symmetry list $G \subseteq G_{m,n}$, a composite structural
+family $F$ (a computable table test $\mathrm{test}_F : \mathrm{TM}(m,n) \to \mathrm{Bool}$
+with a proved decider $\mathrm{decide}_F$ valid whenever $\mathrm{test}_F(M) = \mathrm{true}$),
+a partial table of closed-set and rank certificates, and a finite list $P$ of
+individually proved machine deciders (\texttt{Cell.Proved}).  A code $c$ passes its
+row check $\mathrm{Row}(M)$ if any of five conditions holds:
+\begin{enumerate}
+\item some $\sigma \in G$ satisfies $\operatorname{code}(\sigma M) < \operatorname{code}(M)$;
+\item $M$ has no halting transition;
+\item $\mathrm{test}_F(M) = \mathrm{true}$;
+\item the certificate table gives $(A, \mathcal{L})$ for $c$ passing
+      $\operatorname{Mitm.check}$ and $\operatorname{Rank.check}$; or
+\item $c$ is filed in $P$ with an individual theorem
+      $\mathrm{MachineDecidedBy}(M, d_c)$.
+\end{enumerate}
+
+\begin{theorem}[Generic class assembly]\label{thm:cell}
+If every code $c < (2mn+1)^{mn}$ satisfies $\mathrm{Row}(\operatorname{ofCode}(c))$,
+then the recursive decider $\operatorname{Cell.decide}$---which answers
+$\mathrm{false}$ when $M$ has no halt, delegates to $\mathrm{decide}_F$ when
+$\mathrm{test}_F(M)$ holds, transports $(q,t)$ to $\sigma M$ when
+$\operatorname{code}(\sigma M) < \operatorname{code}(M)$, and otherwise runs
+$\operatorname{Rank.decide}$ or $d_c$---decides the entire class $\mathrm{TM}(m,n)$.
+\end{theorem}
+
+\begin{proof}
+Strong induction on $\operatorname{code}(M)$: branch~(1) strictly decreases
+the code while preserving halting, branch~(2) never halts, branch~(3) uses
+the soundness of $F$, branch~(4) uses Theorem~\ref{thm:rank}, and branch~(5)
+uses the filed theorem.
+\end{proof}
+
+Evaluating $\mathrm{Row}$ linearly over all $4{,}826{,}809$ codes inside the
+Lean kernel would waste most of its time on non-minimal symmetry duplicates.
+Instead, \texttt{Cell.sweep} walks the digit tree of transition tables
+top-down and prunes any subtree as soon as the already-fixed digits guarantee
+that one fixed symmetry $\sigma \in G$ lowers every completion in the
+subtree (\texttt{Cell.prunable}).  For $\mathrm{TM}(2,3)$, this skips over
+$4.22 \times 10^6$ non-minimal tables in milliseconds of kernel time.
+
+\subsection{Two structural families}\label{sec:families}
+
+Two general structural families handle $139{,}471$ of the $230{,}599$
+symmetry orbits of $\mathrm{TM}(2,3)$ that contain a halting transition,
+removing more than $60\%$ of the table before certificate search begins.
+
+\begin{proposition}[Frontier family, \texttt{Utmost.Frontier}]\label{prop:frontier}
+Let $M \in \mathrm{TM}(m,n)$ have the property that no left-moving transition
+leads to a state possessing a left-moving transition (or the mirror property
+for right moves).  Then halting is decidable for $M$ in linear time in the
+input tape width.
+\end{proposition}
+
+\begin{proof}
+Assume no two left moves occur consecutively (the mirror case follows by
+reflection).  Whenever the head reaches a new rightmost cell $x$, it can
+visit only $x-1$ and $x$ before stepping to $x+1$.  The pair of symbols at
+$(x-1, x)$ together with the state takes at most $mn^2$ values, so within
+$mn^2$ excursions to $x-1$ the machine either halts, advances to $x+1$, or
+repeats a local configuration and loops forever.  When it advances, the
+future depends only on the state and the symbol left at $x$.  Beyond the
+input hull every new cell is blank, so the pair (state, symbol left behind)
+repeats within $mn$ blank steps if the machine never halts.  Simulating cell
+by cell across the hull and $mn$ blank cells beyond decides $M$.
+\end{proof}
+
+\begin{proposition}[Never-left family, \texttt{Decidability.NeverLeft}]\label{prop:neverleft}
+Let $M \in \mathrm{TM}(2,n)$ be not strongly connected: one state $p$ has no
+transition leading to the other state $q$.  Then halting is decidable for $M$.
+\end{proposition}
+
+\begin{proof}
+Once in state $p$, $M$ behaves identically to the $1$-state machine $M|_p$
+obtained by restricting to $p$.  We first recall our self-contained
+half-tape calculus for $\mathrm{TM}(1,n)$ (\texttt{Decidability/OneState.lean},
+re-proving Herman \cite{herman1969}).  In a $1$-state machine, successive visits to
+any single cell follow a deterministic walk $s, w(s), w(w(s)), \dots$ over at
+most $n$ symbols.  Consequently, any right half-tape $r$ is completely
+characterized by its \emph{response} $\rho(r)$ to repeated entries from the
+left: either $\mathrm{inf}$ (it returns the head forever), or
+$\mathrm{fin}(k, \mathrm{halt})$ (it returns $k$ times and halts on entry
+$k+1$), or $\mathrm{fin}(k, \mathrm{keep})$ (it returns $k$ times and traps
+the head forever on entry $k+1$).  Prepending a cell holding $s$ onto a
+half-tape of response $\rho$ computes the combined response by simulating
+$s$'s walk with a return budget given by $\rho$ (cut off via pigeonhole
+within $n + (a+n+1)n$ steps).  For the all-blank half-tape, running the walk
+of $0$ with counter $(\#\text{left moves}) - (\#\text{right moves})$ and
+refusing a right move at zero determines $\rho(\text{blank})$: if $r < l$
+then the sub-half-tape below has already been proved by induction to make
+$l$ returns, whereas $r = l$ puts the sub-half-tape in the same unresolved
+return, sending the head infinitely deep.  Comparing the left and right
+half-tape responses decides $(1,n)$ computably.
+
+Returning to $M \in \mathrm{TM}(2,n)$: from state $p$, the restricted
+$1$-state decider decides $M$ directly.  From state $q$, form the $1$-state
+machine $M_q$ that follows $M$'s rules in $q$ except that transitions to $p$
+are replaced by $\mathrm{halt}$.  Run the $1$-state decider on $M_q$: if it
+answers $\mathrm{false}$, $M$ stays in $q$ forever and never halts; if it
+answers $\mathrm{true}$, simulate $M_q$ until it halts (guaranteed to
+terminate by soundness of the $1$-state decider), reaching the exact tape
+$t'$ where $M$ either halts or steps into $p$, and invoke the $p$-decider
+from there.
+\end{proof}
+
+Both family tests and deciders are completely computable and depend only on
+\texttt{propext} and \texttt{Quot.sound} in Lean.  (We also formalized
+four further structural families---crossing-sequence boundedness, one-cell
+and bounded-radius window tests, turns-only-on-first-visits, and absorbing
+blank seas---which together with \texttt{Frontier} and \texttt{NeverLeft}
+cover $214{,}679$ of the $230{,}599$ orbits; in the final $\mathrm{TM}(2,3)$
+build, however, checking certificates directly for the remaining $91{,}128$
+orbits is faster in the kernel than evaluating wide window tests, so the
+assembled table uses \texttt{Frontier} and \texttt{NeverLeft}.)
+
+\subsection{Certificate census and the eleven docket machines}\label{sec:docket}
+
+Every table in $\mathrm{TM}(2,3)$ is accounted for as follows:
+\[
+\begin{array}{l r l}
+\text{Category} & \text{Tables / Orbits} & \text{Verification route} \\ \hline
+\text{Total tables } 13^6 & 4{,}826{,}809 & \text{pruned digit-tree sweep (\texttt{Cell.sweep})} \\
+\quad \text{Non-minimal in orbit} & 4{,}221{,}810 & \text{lowered by } G_{2,3} = S_2 \times S_2 \times \mathbb{Z}_2 \\
+\quad \text{Orbits with no halt} & 374{,}400 & \text{trivial non-halting} \\
+\quad \text{Orbits with }\ge 1\text{ halt} & 230{,}599 & \text{partitioned below:} \\
+\qquad \text{Frontier (Section 5.2)} & 74{,}376 & \texttt{Utmost.Frontier.family} \\
+\qquad \text{Never-left (Section 5.2)} & 65{,}095 & \texttt{Decidability.NeverLeft.family} \\
+\qquad \text{Closed set + rank (default)} & 91{,}081 & \text{automated search + SAT rank} \\
+\qquad \text{Closed set + rank (raised)} & 14 & \text{wider search shapes / budgets} \\
+\qquad \text{Closed set + rank (refined)} & 22 & \text{window, parity, or congruence product} \\
+\qquad \text{Individual Lean theorems} & 11 & \texttt{Cell.Proved}\text{ (five sub-families below)}
+\end{array}
+\]
+
+Automated closed-set discovery (Myhill--Nerode learning, alternation, and
+patching) paired with a built-in SAT solver for rank matrices of small
+dimension (alternating free SCC-height levels with solved levels of
+dimension $2$ to $5$) certified $91{,}081$ of the $91{,}128$ remaining
+orbits at default effort and $14$ more at raised effort, leaving $33$
+machines.  For $22$ of those $33$, the default closed set was too coarse to
+expose local context (such as the $1$ to $3$ cells next to the head, the
+parity of distance to the nearest symbol $0$ or $1$, or---for the linear-count
+machine \texttt{1LA---2LB\_2LA2RB0RB}---the $14$-state right congruence of its
+own round count); taking the product of the side automata with that small
+labeling automaton while preserving the marked set allowed the rank search to
+succeed immediately.
+
+The final $11$ machines resisted automated rank search and were settled
+individually in five groups, each verified in Lean and filed in
+\texttt{Table.proved}:
+
+\begin{enumerate}
+\item \emph{Three exponential walk-and-sweep counters}
+      (\texttt{1LA---2LB\_1LA2RB0RB}, \texttt{1LB---2LB\_1LA2RB0RB},
+      \texttt{1LA2LB---\_2LA1RB0RB}; \texttt{M2N3/Docket/Counter1..3}).
+      In each machine, state $B$ sweeps right to the first blank and turns,
+      and a leftward walk rewrites the swept cells before bouncing back;
+      halting occurs when a walk hits a wall symbol in state $A$.  Let $N(w)$
+      be the number of rounds before the walk leaves word $w$.  Its Hankel
+      matrix has finite rational rank ($4$, $5$, and $11$, respectively),
+      making $N$ a weighted automaton, but of dimension too large for blind
+      SAT search.  By closing a cone of nonnegative prefix differences
+      $z \mapsto N(pz) - N(p'z)$ over $\mathbb{N}$ (of dimensions $4$, $8$,
+      and $17$, with twelve plain prefix coordinates moved into the left side
+      automaton for the third machine), splitting the right half-tapes behind
+      a walk until their vector cones are simplicial, and solving the
+      remaining class-matrix inequalities by linear programming, we construct
+      explicit $4$-level closed-set and rank certificates of dimensions up to $8$
+      (weights $4{,}515$, $10{,}332$, and $82{,}782$), each kernel-checked in
+      seconds.
+
+\item \emph{Two pinned-side cyclers}
+      (\texttt{---1LA1RB\_2RB2LB1RA}, \texttt{1LB0RB---\_2LA1LB1RA};
+      \texttt{Docket/Pinned1} and \texttt{Pinned2}).
+      These were the only two machines in $\mathrm{TM}(2,3)$ for which
+      automated search found no closed set at span $8$.  Hand analysis shows
+      that every non-halting run either escapes into blanks on one side or
+      enters a single translated cycler of period $30$ (respectively $38$)
+      whose support grows by two cells per period.  Explicit side automata
+      that pin one half-tape exactly (up to $6$ or $9$ cells) while tracking
+      a bounded prefix/suffix on the other ($12 \times 19$ and $18 \times 16$
+      states) capture the closed set, after which default rank search
+      produces $6$-level and $15$-level certificates checked by the kernel.
+
+\item \emph{One quadratic walk-and-sweep machine}
+      (\texttt{1LB1LA---\_2LA0RB1RB}; \texttt{M2N3/Quadratic1}).
+      A walk-and-sweep machine whose round count has unbounded Hankel rank
+      and whose lookahead changes while the head is far away, preventing a
+      plain weighted-automaton level from dropping at each round.  We apply
+      Proposition~\ref{prop:exempt} with the exempt set $E = \texttt{B:.*[0]}$
+      (round starts: $B$ on a blank with blanks to its right).  A $4$-level
+      rank over $4 \times 2$ side automata drives every mid-round
+      configuration to $E$, a halt, or the closed set (no $2$ at or left of
+      the head).  On $E$, we assign each cell a weight depending on its
+      symbol and the phases $(A, B, \text{done})$ in which the next three
+      walks reach it: an integer program finds weights in $\{0,\dots,4\}$
+      over the $58$-state $4$-walk lookahead automaton such that every round
+      strictly lowers the total potential by at least $1$.  The kernel checks
+      the $58$-state edge inequalities directly by \texttt{decide}, and
+      induction on the potential settles $E$.
+
+\item \emph{Two shift-and-sweep machines}
+      (\texttt{1LA2LB0RA\_1RA1LA---} and \texttt{1LA2LB0RA\_1RA2LA---},
+      in \texttt{M2N3/Shift1} and \texttt{Shift2}).
+      Each round walks left, erases a $2$ or stops at the left end of an odd
+      run of $1$s, and shifts the rewritten region back right by one cell.
+      Again we exempt the round starts $E = \texttt{A:.*[0]1}$ via
+      Proposition~\ref{prop:exempt} ($11$-level and $10$-level ranks over
+      $4 \times 3$ sides).  To settle $E$ without constructing a linear
+      potential, we prove two tape inductions: (i)~the rewritten tail cycles
+      through $3$ (respectively $2$) periodic forms, every one of which lets
+      every walk pass through to the original word; and (ii)~any cell holding
+      $0$ or $1$ stops at most every second walk reaching it (stopping a walk
+      turns a $0$ into a $1$, which the next walk passes).  Induction on the
+      distance to the nearest $2$ therefore proves that some walk eventually
+      reaches and either halts on or erases each $2$, ending in the closed
+      set (no $2$ left of the head).
+
+\item \emph{Three linear-time zigzags}
+      (\texttt{---2LB1RB\_1LB2RB0RA} in \texttt{M2N3/ZigzagOne};
+      \texttt{1LB0LB---\_2LA1RB0RB} and \texttt{1LB---0LB\_2LA2RB0RB} in
+      \texttt{M2N3/Confined}).
+      The first behaves as a binary countdown fed by blanks at the right
+      frontier $E = \texttt{B:.*[0]}$: an $8$-level rank over $3 \times 2$
+      sides handles all steps between frontier visits, while a $60 \times 55$
+      side-automaton descent function $g \le 13$ passes
+      Proposition~\ref{prop:descent} in the kernel, proving that every run
+      visits the frontier at most $13$ times.  The other two zigzags are
+      space-confined on halting runs: outside the input hull, each margin
+      only ever assumes one of finitely many words, and every excursion into
+      a margin returns to one of those words, halts, or is certified never to
+      return.  Both machines pass the computable typed-margin family check
+      \texttt{Utmost.Typed.test} ($64$ words, length $\le 32$, excursion
+      bound $4096$) directly inside the Lean kernel, which compiles the
+      margin tables into a finite-state decider \texttt{Typed.decide}.
+\end{enumerate}
+
+\subsection{The $(2,3)$ decidability theorem and kernel verification}\label{sec:m2n3-thm}
+
+Combining Theorem~\ref{thm:cell}, Propositions~\ref{prop:frontier}
+and~\ref{prop:neverleft}, the $91{,}117$ certificates, and the $11$ docket
+theorems establishes the second half of Theorem~A.
+
+\begin{theorem}[Decidability of $\mathrm{TM}(2,3)$]\label{thm:m2n3}
+The halting problem over all start states and all finite-support initial
+tapes is decidable for $\mathrm{TM}(2,3)$.  Concretely,
+\texttt{Decidability.M2N3.decide} is a computable total decision function
+satisfying \texttt{DecidedBy Decidability.M2N3.decide}.
+\end{theorem}
+
+\textbf{Scaling the Lean kernel check.}
+Checking $91{,}117$ certificates inside the Lean~4 kernel required bounding
+per-process reduction memory, which grows roughly linearly with certificate
+weight (unmarked classes $\times$ symbols $\times$ matrix entries per class).
+The $91{,}006$ ordinary certificates are partitioned into $1{,}813$ chunks of
+at most $64$ certificates and total weight at most $150{,}000$, each emitted
+as its own module and Lean process.  The $111$ heavier certificates (the
+largest having $203 \times 22$ side states and $79$ levels, weight
+$1.6 \times 10^7$) are split into ranges of left--right state pairs
+(\texttt{Mitm.check\_of\_pieces}, \texttt{Rank.check\_of\_pieces}), packing
+automaton tables into single numerals (\texttt{Mitm.ofPacked},
+\texttt{Level.ofPackedRows}) to avoid linear list traversal in kernel memory.
+The full emitted table ($71\text{ MB}$ of Lean source, reproduced
+deterministically from the committed compressed store
+\texttt{decidability/data/2x3-certs.txt.gz}) built cleanly under Lean~4.32.2
+(\texttt{lake build M2N3}: $2{,}667$ jobs, zero warnings, $11.5$ CPU-hours of
+kernel time, $80$ minutes wall time across $9$ processes).
+
+\section{Formal verification, companion cells, and boundaries}\label{sec:formal}
+
+The standalone Lean~4 development in \texttt{utmost} \cite{utmost2026} uses
+no Mathlib dependency and contains zero \texttt{sorry}.  Its main modules
+are organized as follows:
+\begin{itemize}
+\item \emph{Core model and bridges:} under \texttt{Utmost/}, the files
+      \texttt{TM}, \texttt{Halting}, \texttt{Decidability},
+      \texttt{Symmetry}, \texttt{Universality}, \texttt{Simulation},
+      \texttt{Sweep}, \texttt{TwoTag}, \texttt{CockeMinsky}, and
+      \texttt{TagUniversality}.
+\item \emph{The $(2,17)$ universal machine:} under
+      \texttt{Universality/M2N17/}, the files \texttt{Program} (machine
+      literal emitted by \texttt{utmost lean}, family programs, tape layout,
+      and \texttt{compile}), \texttt{Transform}
+      (Theorem~\ref{thm:m2n17-transform}), and \texttt{Machine}
+      (Theorem~\ref{thm:m2n17-machine}), assembled in
+      \texttt{Universality/M2N17.lean} (Theorem~\ref{thm:m2n17-utm}:
+      \texttt{M2N17.uniformWitness} and \texttt{M2N17.witness}).
+\item \emph{Per-machine and class decidability machinery:} under
+      \texttt{Utmost/}, the files \texttt{Mitm}, \texttt{Rank},
+      \texttt{Exempt}, \texttt{Descent}, \texttt{Typed}, \texttt{Frontier},
+      \texttt{Family}, and \texttt{Cell}; under \texttt{Decidability/},
+      \texttt{OneState} and \texttt{NeverLeft}.
+\item \emph{The $(2,3)$ proof:} under \texttt{Decidability/M2N3/}, the
+      family list \texttt{Families} and the eleven docket modules
+      (\texttt{Docket/Counter1}--\texttt{3},
+      \texttt{Docket/Pinned1}--\texttt{2}, \texttt{Quadratic1},
+      \texttt{Shift1}, \texttt{Shift2}, \texttt{ZigzagOne},
+      \texttt{Confined}), assembled in \texttt{Decidability/M2N3.lean}
+      (Theorem~\ref{thm:m2n3}).
+\end{itemize}
+
+\subsection{Axiom audit and computability}
+
+Every executable witness is computable (no \texttt{noncomputable}, no
+\texttt{Classical.choice} in the witness function):
+\begin{itemize}
+\item \texttt{Utmost.M2N17.uniformWitness}, \texttt{Utmost.M2N17.witness},
+      and \texttt{Utmost.M2N17.tagWitness} depend only on \texttt{propext}
+      and \texttt{Quot.sound}.
+\item \texttt{Decidability.M2N3.decide} depends only on \texttt{propext} and
+      \texttt{Quot.sound}; the correctness proof
+      \texttt{Decidability.M2N3.decidedBy} depends on \texttt{propext},
+      \texttt{Quot.sound}, and \texttt{Classical.choice} (used inside the
+      proofs of \texttt{Confined}, not in any decider term).
+\end{itemize}
+Because the emitted $(2,3)$ certificate table occupies $71\text{ MB}$ of Lean
+source and $11.5$ CPU-hours of kernel time, it is kept out of the default
+\texttt{lake build} and built via its dedicated Lake target
+\texttt{lake build M2N3} after regenerating the modules from the committed
+certificates in \texttt{decidability/data/2x3-certs.txt.gz}.  The
+$(2,17)$ proof is part of the default \texttt{lake build}.
+
+\subsection{Companion verified cells and the remaining gap}
+
+Using the same infrastructure, \texttt{utmost} also contains kernel-checked
+proofs of the infinite decidable boundaries $(1,n)$ and $(m,1)$, the
+classical decidable cells $(2,2)$ ($625$ orbits) and $(3,2)$ ($153{,}929$
+orbits: $145{,}667$ by six structural families and $8{,}262$ by closed set
+and rank, re-proving Pavlotskaya \cite{pavlotskaya1978} in $2$ CPU-hours of
+kernel time via \texttt{lake build M3N2}), and two classical universal
+frontier machines: Kudlek and Rogozhin's $(3,9)$ machine
+\cite{kudlekrogozhin2002} and Neary and Woods's $(5,5)$ machine
+\cite{nearywoods2009} (through a formalized $2$-tag-to-bi-tag bridge).
+
+On the open frontier, the lone non-Collatz open cell $(4,2)$ ($55{,}958{,}553$
+orbits with a halting transition) has been reduced in Lean
+(\texttt{Decidability.M4N2.decidedBy\_of\_core}) via $(3,2)$ and eighteen
+proved structural families to a strongly connected core of at most
+$85{,}809$ orbits, of which $79{,}973$ already have Rust-checked closed-set
+and rank certificates.  On the universal side, exploratory attempts at
+$(2,16)$, $(3,8)$, $(4,5)$, and $(14,2)$ have not yet yielded a machine.
+
+\subsection{Verification boundaries}
+Both main theorems have been checked end to end by the Lean~4 kernel, and
+representative instances have been executed independently in Rust and Python,
+but neither proof has yet undergone an independent line-by-line human review.
+A literature search conducted on 2026-12-25 found no previously published
+standard universal machine in $(2,17)$ and no published proof of
+decidability for $\mathrm{TM}(2,3)$; a negative search cannot rule out
+unindexed work.
+
+\section{Conclusion}
+
+The frontier between decidable and standard universal single-tape Turing
+machines narrows from both ends.  On the universal staircase, $R_{17}$ lowers
+the $2$-state record from $18$ to $17$ symbols by shifting terminator
+restoration from the transition table into a paired-use family-program
+compilation with a self-reproducing inert block.  On the decidable staircase,
+Pavlotskaya's 1973 claim for $\mathrm{TM}(2,3)$ is now backed by an explicit,
+computable decider and a kernel-checked proof combining structural families,
+regular attractors with weighted-automaton ranks, and a small docket of
+individually resolved counter, shift, and zigzag machines.  Together with
+the $(4,2)$ core reduction, these methods leave a smaller and sharply mapped
+frontier for further work on both staircases.
+
+\small
+\bibliographystyle{plain}
+\bibliography{frontier}
+
+\end{document}
