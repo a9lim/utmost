@@ -456,8 +456,8 @@ structure Inv (M : TM m 2) (q : Fin m) (c : PConf m 2) (E e : Int) (t : Nat) : P
 
 theorem inv {M : TM m 2} {q : Fin m} (H : Loop M q)
     (hG : ∀ p0, M.trans q 0 = .step 1 .R p0 → ∀ i, walk M p0 i ≠ some q) {c : PConf m 2}
-    {E e : Int} (hE : ∀ x, E < x → c.f x = 0) (he : ∀ y, y ≤ e → c.f y = 0) (hep : e < c.p) :
-    ∀ t, Inv M q c E e t
+    {E e : Int} (hE : ∀ x, E < x → c.f x = 0) (he : ∀ y, y ≤ e → c.f y = 0)
+    (hep : e < c.p) : ∀ t, Inv M q c E e t
   | 0 => by
     have eb : base M c E e 0 = e := by
       show e - (ahead c.f E c.p : Nat) + (ahead c.f E c.p : Nat) = e
@@ -573,13 +573,14 @@ theorem inv {M : TM m 2} {q : Fin m} (H : Loop M q)
               rw [hpn, hfn]
               exact h0
             · have hlt := hb3 hnew h1
-              refine Or.inl ⟨base M c E e (t + 1), Int.le_refl _, by omega, ?_, fun h => by omega⟩
+              refine Or.inl ⟨base M c E e (t + 1), Int.le_refl _, by omega, ?_,
+                fun h => by omega⟩
               rw [hfo _ (by omega)]
               exact ih.blank _ hlt
           · have e4 : hi M c (t + 1) = hi M c t := by omega
             have e6 := hb2 e4
-            rcases ih.mode with ⟨z, hz1, hz2, hz3, hz4⟩ | ⟨p0, x, i, hq0, hx, hpx, hwk, hph, hon⟩ |
-              ⟨hF1, _⟩
+            rcases ih.mode with ⟨z, hz1, hz2, hz3, hz4⟩ |
+              ⟨p0, x, i, hq0, hx, hpx, hwk, hph, hon⟩ | ⟨hF1, _⟩
             · by_cases hpz : (iter M t c).p = z
               · -- the turn
                 have hqz := hz4 hpz
