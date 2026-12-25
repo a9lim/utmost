@@ -14,16 +14,15 @@ Status on 2026-12-25:
 | no certificate at the default effort (90 s a machine for the 1,743) | 49 |
 | of which the class table has one anyway (raised effort, or the default with more time) | 16 |
 | of which the table lacks (`../data/2x3-no-certificate.tsv`) | 33 |
-| delivered here, in `../data/2x3-certs-docket.txt` | 19 |
-| open | 14 |
+| delivered here, in `../data/2x3-certs-docket.txt` | 22 |
+| open | 11 |
 
-The 14 open machines, by name:
+The 11 open machines, by name:
 
 ```
 1LA---2LB_1LA2RB0RB   1LB---2LB_1LA2RB0RB   1LA2LB---_2LA1RB0RB
-1LA---2LB_2LA2RB0RB   1LB1LA---_2LA0RB1RB   1LA2LB0RA_1RA1LA---
-1LA2LB0RA_1RA2LA---   ---0LB1RB_2LB2RB1LA   ---2LB1RB_1LB2RB0RA
----0LB1LB_2RB2LA1RB   1LB---0LB_2LA2RB0RB   1LB0LB---_2LA1RB0RB
+1LB1LA---_2LA0RB1RB   1LA2LB0RA_1RA1LA---   1LA2LB0RA_1RA2LA---
+---2LB1RB_1LB2RB0RA   1LB---0LB_2LA2RB0RB   1LB0LB---_2LA1RB0RB
 ---1LA1RB_2RB2LB1RA   1LB0RB---_2LA1LB1RA
 ```
 
@@ -50,17 +49,20 @@ to four states a side for most of the 49. A level then has one matrix per
 tape symbol and no way to tell, say, an even position in a block from an odd
 one, however large its matrices are allowed to be.
 
-The fix that settled 32 of the 49 keeps the marked set and refines the side
+The fix that settled 35 of the 49 keeps the marked set and refines the side
 automata: the product of each side with a small *labelling* automaton, with a
 class marked exactly when its old class was. The default rank search then
-succeeds over the refined certificate, usually in seconds. Three kinds of
+succeeds over the refined certificate, usually in seconds. Four kinds of
 labelling were enough:
 
-- a window: the one or two cells nearest the head (`w1`, `w2`);
+- a window: the one, two or three cells nearest the head;
 - a parity: of the distance to the nearest cell holding a given symbol
   (`p0`, `p1`, `p2`), of the distance to the far end of the support (`pe`), or
   of the number of 1s (`c1`). These serve counters whose digits are pairs of
   cells, where the default rank cannot see which cell of a pair the head is on;
+- for one machine, the classes of its own round count: the automaton that
+  says what a left half-tape will add to the number of rounds still to come
+  (see "Settled by the classes of its round count" below);
 - for two machines, a two- or three-state automaton together with marking the
   *greatest* closed set over the refined sides (`--regrow`), because the
   default closed set left non-halting start configurations of span 7 and more
@@ -87,11 +89,13 @@ searches a machine.
   as a Lean module). Its header says how a side automaton is written.
 - `../docket2x3/tm.py` traces one run; `slowest.py` finds the slowest halting
   start of each span; `triage.py` ran the 1,743; `macro.py` holds the round
-  maps of five open machines and checks them against the machines.
+  maps of five machines and checks them against the machines; `hankel.py`,
+  `linrep.py` and `classes.py` compute the rank, a linear representation and
+  the classes of a round count.
 - `utmost rank --time-limit SECONDS` bounds the time spent on one machine, so
   a list cannot be held up by one of them.
 
-`../data/2x3-certs-docket.txt` holds the 19 delivered certificates, one
+`../data/2x3-certs-docket.txt` holds the 22 delivered certificates, one
 machine a line, each after a comment with the command that produced it. Pass
 it to the class run with `--certs`.
 
@@ -103,10 +107,10 @@ effort given more than the 90 seconds of the triage) or lacks one. `how` is
 the probe's options; the sides are the refined closed set's. Slowest halts are
 over all start configurations of span 9 (run).
 
-### Settled by a window (17)
+### Settled by a window (19)
 
-One or two cells of context next to the head are what the rank lacked. These
-were not analysed further by hand.
+One to three cells of context next to the head are what the rank lacked.
+Apart from the last row these were not analysed further by hand.
 
 | machine | table | how | sides, levels | slowest halt, span 9 | mark |
 |---|---|---|---|---|---|
@@ -122,6 +126,8 @@ were not analysed further by hand.
 | `1LB---0RB_1RA2LB0LA` | lacks | `--rwin 1` | 9x19, 26 | 158 | kernel |
 | `1LB---1RB_1RA2LB0RA` | lacks | `--lwin 1` | 3x1, 15 | 44 | kernel |
 | `1LB2RB---_1RA2LA0RB` | lacks | `--lprod w1` | 28x12, 29 | 214 | kernel |
+| `---0LB1LB_2RB2LA1RB` | lacks | `--rwin 3` | 12x75, 32 | 67 | kernel |
+| `---0LB1RB_2LB2RB1LA` | lacks | `--lwin 3 --rwin 1` | 35x3, 26 | 340 | kernel |
 | `---0LB1LB_2RB0RA2LA` | raised | `--lwin 1 --rwin 1` | 3x4, 12 | 53 | rust |
 | `---1LB2LB_1RB2RB0LA` | raised | `--rwin 1` | 1x5, 10 | 39 | rust |
 
@@ -131,6 +137,49 @@ at span 9 takes 5,069 steps), `1LB0LA---_1RA0RB0RA` (`--rprod w1`, 35x127,
 31 levels) and `1LB0RA0LB_1LA1RB---` (`--rprod w1`, 47x87, 20 levels); the
 last two get a certificate from the default search in the class run, which
 gives them more than the 90 seconds of the triage. Mark: rust.
+
+`---0LB1RB_2LB2RB1LA` is a quadratic sweeper whose closed set is three
+classes, the head running left over blanks. B moving right turns 1s into 2s
+up to the first 0, writes 2 there and steps back onto a 2; from there A and B
+zigzag left a pair of cells at a time (`11 → 12`, `21 → 10`, `01 → 20`),
+bounce off a 2, and halt when A meets a 0. From `B:[1]1^n` each round uses up
+one 2 of a block of 2s on the left while the support grows (hand). Over the
+default closed set the 9 transitions left have no level of any shape up to
+dimension 3 with entries up to 2 or dimension 4 with entries 0 and 1 (run:
+the solver refuted each shape within its budget), and windows up to 2x2, the
+parities, every two-state right labelling and additive levels found by
+linear programming (`../docket2x3/lprank.py`) all fail. Three cells on the
+left, which is one pair of the zigzag and the cell before it, and one on the
+right are enough.
+
+### Settled by the classes of its round count (1)
+
+| machine | table | how | sides, levels | slowest halt, span 9 | mark |
+|---|---|---|---|---|---|
+| `1LA---2LB_2LA2RB0RB` | lacks | `--lprod T --rwin 1`, `T` below | 34x3, 31 | 305 | kernel |
+
+This is one of the walk-and-sweep counters described under the open
+machines, and the one whose count grows linearly. Let `N(w)` be the number of
+rounds before the walk leaves the word `w`. Call two words `u`, `u′`
+equivalent when `N(uv) − N(u) = N(u′v) − N(u′)` for every `v`: appending the
+same cells adds the same number of rounds. That is a right congruence, so its
+classes are the states of an automaton reading a half-tape from its far end,
+which is what a left side automaton is. For this machine there are 14 classes
+(run: words up to length 12, tested against every `v` up to length 6). As a
+side automaton over the tape's symbols, with 0 and 2 read as the word's two
+symbols and a 1 (a wall) sending every state back to the first:
+
+```
+T = 0,0,1/0,0,2/3,0,4/5,0,6/3,0,7/8,0,6/3,0,9/10,0,11/12,0,13/10,0,13/9,0,13/10,0,7/8,0,13/10,0,9
+```
+
+Over the product of the default closed set with `T` on the left and one cell
+on the right the default search finds a rank of 31 levels. (Three cells on
+both sides also work: `--lwin 3 --rwin 3`, 22 levels over 13,851
+transitions, against 885 here; rust.) The
+classes come from the machine and not from a menu, which is why this route is
+worth repeating; it needs a count whose classes are finite, and the
+suffix classes of this same count are not (more than 60).
 
 ### Settled by a parity (13)
 
@@ -195,16 +244,17 @@ of the run of 1s next to the head).
 
 ## The open machines
 
-For twelve of the fourteen the default closed set settles every start
+For nine of the eleven the default closed set settles every start
 configuration up to span 10 (run: `--growth 10`, no start unresolved; to span
-13 for the four of "Zigzags" below), so what is missing is the rank alone.
+13 for the three of "Zigzags" below), so what is missing is the rank alone.
 For the last two the closed set itself is missing. None of them looks like
 anything but a counter; the difficulty is in the certificate format, not in
 deciding them.
 
-### Walk-and-sweep counters (5, round maps checked)
+### Walk-and-sweep counters (4 open; round maps checked for five)
 
-These five share one loop. State B sweeps right over nonzero cells,
+Five machines share one loop; the fourth of the table below now has a
+certificate (above). State B sweeps right over nonzero cells,
 rewriting them, to the first 0; there it writes a symbol and turns. The
 machine then walks left through the cells it has swept, in states A and B,
 rewriting them; the walk turns back when B meets a nonzero cell, and B sweeps
@@ -253,9 +303,9 @@ Then `N(w) = a` (run: all 32,767 words of length up to 14). Here `b = N(1w)
 − N(w)`, `c = N(11w) − N(1w)` and `e = N(110w) − N(w)`: what a 1, a second
 1, and a `110` in front of `w` would add.
 
-**Where the rank fails.** The five closed sets have three or four left
-states and one right state, and the search stops with 11, 28, 11, 10 and 22
-transitions left, of 36, 40, 26, 36 and 40. For the first and third machine
+**Where the rank fails.** The closed sets of the four open machines have
+three or four left states and one right state, and the search stops with 11,
+28, 11 and 22 transitions left, of 36, 40, 26 and 40. For the first and third machine
 all of them lie in one state of the left automaton, its sink (the left
 half-tape holds a wall the walk can still reach). Over that state a level is
 a single unlabelled weighted automaton, and it has to carry the whole count: the
@@ -264,10 +314,14 @@ left and unswept cells on the right. The search's shapes reach dimension 5
 with entries 0 and 1, or 4 with entries up to 2, at the raised effort; the
 count alone has dimension 4 with entries up to 2 for the first machine and
 more for the others, before the head and the walls are added. Windows up to
-two cells, the parities above, the parity of the run next to the head, and
-every pair of parities on the two sides do not bring the count within reach
-(run: `--menu`, `--pairs`, `--greedy` at 30,000 to 40,000 conflicts; the
-raised effort without labels).
+four cells on one side and three on both, the parities above, the parity of
+every run with a window on the right, and every pair of parities on the two
+sides do not bring the count within reach (run: `--menu`, `--pairs`,
+`--greedy` at 30,000 to 40,000 conflicts, the windows at 400,000; the raised
+effort without labels). The classes that settled the fourth machine do not
+exist here: for the three exponential counters appending cells multiplies
+the count, and for `1LB1LA---_2LA0RB1RB` both the prefix and the suffix
+classes number more than 60 at length 12.
 
 A level need not be the exact count, so this does not show that no rank
 exists (conjecture: one does, with a level of dimension between 6 and 20).
@@ -281,33 +335,15 @@ at spans 7 to 10: 149, 236, 343, 470 and 139, 184, 233, 290, so quadratic.
 24 of 38 transitions are left, again all in the sink class of a 4x1 closed
 set. No round map was derived.
 
-### `---0LB1RB_2LB2RB1LA` (1)
-
-A quadratic sweeper (slowest halts at spans 7 to 10: 202, 268, 340, 424).
-Its closed set is three classes: the head running left over blanks. B moving
-right turns 1s into 2s up to the first 0, writes 2 there and steps back onto
-a 2; from there A and B zigzag left a pair of cells at a time (`11 → 12`,
-`21 → 10`, `01 → 20`), bounce off a 2, and halt when A meets a 0. From
-`B:[1]1^n` each round uses up one 2 of a block of 2s on the left while the
-support grows, which gives the quadratic time (hand). 9 of 38 transitions
-are left, in the sink class of a 3x1 closed set, and that core has no level
-of any shape up to dimension 3 with entries up to 2 or dimension 4 with
-entries 0 and 1 (run: the solver answered unsatisfiable within its budget,
-so this one is a proof for those shapes and no labels). Windows up to 2x2,
-the parities, every two-state right labelling, and additive levels found by
-linear programming over windows up to 4 and 3 cells (`../docket2x3/lprank.py`)
-leave between 9 and 26 transitions.
-
-### Zigzags of linear time (4)
+### Zigzags of linear time (3)
 
 | machine | closed set | left at default | slowest halt, spans 10 to 13 |
 |---|---|---|---|
 | `---2LB1RB_1LB2RB0RA` | 3x1, 2 classes marked | 12 of 42 | 190, 204, 229, 249 |
-| `---0LB1LB_2RB2LA1RB` | 12x19 | 91 of 2,245 | 106, 144, 148, 191 |
 | `1LB---0LB_2LA2RB0RB` | 22x6 | 131 of 1,216 | 76, 88, 110, 144 |
 | `1LB0LB---_2LA1RB0RB` | 12x5 | 144 of 527 | 86, 102, 118, 137 |
 
-All four halt or enter their closed set from every start up to span 13, in
+All three halt or enter their closed set from every start up to span 13, in
 time that grows by some tens of steps a cell (run). The last two are of the
 walk-and-sweep family, except that the walk writes 0s, which stop the sweep
 back before it reaches the right end, so a round does not return to one
@@ -316,8 +352,12 @@ moving left fills 0s with 1s until it meets a 1 or a 2, and the trace from
 `A:111[2]` (82 steps, ending on `22 0 1 2 0 1 0 1 0`) turns at nearly every
 cell. A machine of linear
 time should have a short rank, and it is not understood why these do not
-yield to windows or parities; the likeliest reading is that the potential
-counts patterns longer than two cells (conjecture).
+yield to windows or parities (run, at 400,000 conflicts: for the first,
+windows up to four cells on one side and three on both; for the other two,
+three cells on one side with one on the other). A
+fourth machine of this kind, `---0LB1LB_2RB2LA1RB`, did yield to three cells
+on the right, so the likeliest reading is that the potential counts patterns
+a few cells longer than the windows tried (conjecture).
 
 ### No closed set (2)
 
@@ -348,9 +388,11 @@ the non-halting set worked out by hand before any rank.
 
 ## A route for the open ones
 
-The count of the first walk-and-sweep machine is a weighted automaton of the
-kind a level is, with small natural entries, and the search does not find it.
-That suggests building the level instead of searching for it:
+Two things worked beyond the menu and point the same way. A machine's own
+round count gave the labelling for `1LA---2LB_2LA2RB0RB`. And the count of
+the first walk-and-sweep machine is a weighted automaton of the kind a level
+is, with small natural entries, which the search does not find. That suggests
+building the level instead of searching for it:
 
 1. The number of rounds (or of steps) left is a function of the left
    half-tape, the class and the right half-tape. Sample it by running the
