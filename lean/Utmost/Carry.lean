@@ -763,6 +763,512 @@ theorem cong_start (hC : Closed M C) (hB : Bisim M ansL C R) {σ0 σ0' : XState 
 
 end Cong
 
+variable [NeZero n]
+
+/-! ## The system follows the run
+
+The left margin is a `Side` of the mirror image. `XRel SL lo σ c`: the
+configuration `c` holds the zipper of `σ` on the cells from `lo` on, with
+blanks beyond it, and its left margin is in the state of `σ`. -/
+
+/-- The state `a` of the left margin is one some tape is in. -/
+def Valid {M : TM m n} (SL : Side M.reflect) (a : Nat) : Prop :=
+  ∃ f P, SL.Holds a f P
+
+theorem valid_zero {M : TM m n} (SL : Side M.reflect) : Valid SL 0 :=
+  ⟨fun _ => blank n, 0, SL.blank _ _ fun _ _ => rfl⟩
+
+theorem valid_lt {M : TM m n} (SL : Side M.reflect) {a : Nat} (h : Valid SL a) : a < SL.size := by
+  obtain ⟨f, P, h⟩ := h
+  exact SL.lt _ _ _ h
+
+/-- A step keeps the number of cells and a state of the left margin that
+    some tape is in. -/
+theorem xstep_next {M : TM m n} (SL : Side M.reflect) {σ σ' : XState m n}
+    (h : xstep M SL.ans σ = .next σ') :
+    σ'.t.left.length + 1 + σ'.t.right.length = σ.t.left.length + 1 + σ.t.right.length ∧
+      (Valid SL σ.a → Valid SL σ'.a) := by
+  cases hM : M.trans σ.q σ.t.head with
+  | halt =>
+    rw [xstep_halt hM] at h
+    exact nomatch h
+  | step w d q' =>
+    cases d with
+    | R =>
+      cases hr : σ.t.right with
+      | cons x xs =>
+        rw [xstep_R_cons hM hr] at h
+        injection h with e
+        rw [← e]
+        refine ⟨?_, id⟩
+        show (σ.t.left.length + 1) + 1 + xs.length = σ.t.left.length + 1 + (xs.length + 1)
+        omega
+      | nil =>
+        rw [xstep_R_nil hM hr] at h
+        exact nomatch h
+    | L =>
+      cases hl : σ.t.left with
+      | cons x xs =>
+        rw [xstep_L_cons hM hl] at h
+        injection h with e
+        rw [← e]
+        refine ⟨?_, id⟩
+        show xs.length + 1 + (σ.t.right.length + 1) = (xs.length + 1) + 1 + σ.t.right.length
+        omega
+      | nil =>
+        rw [xstep_L_nil hM hl] at h
+        cases ha : SL.ans σ.a q' with
+        | halts => rw [ha] at h; exact nomatch h
+        | never => rw [ha] at h; exact nomatch h
+        | returns r a' =>
+          rw [ha] at h
+          injection h with e
+          rw [← e]
+          refine ⟨rfl, ?_⟩
+          rintro ⟨f, P, hH⟩
+          have hM2 : M.reflect.trans σ.q σ.t.head = .step w .R q' := by
+            show (match M.trans σ.q σ.t.head with
+              | .halt => Action.halt
+              | .step w d q' => Action.step w d.flip q') = _
+            rw [hM]
+            rfl
+          have hs := SL.sound σ.a ⟨q', P, f⟩ hH (entry_of_step hM2)
+          have hs' : match SL.ans σ.a q' with
+              | .halts => ∃ j, halting M.reflect (iter M.reflect j ⟨q', P, f⟩)
+              | .never => ∀ j, ¬ halting M.reflect (iter M.reflect j ⟨q', P, f⟩)
+              | .returns r a' => ∃ j, (∀ i, i ≤ j → ¬ halting M.reflect (iter M.reflect i ⟨q', P, f⟩)) ∧
+                  (iter M.reflect (j + 1) ⟨q', P, f⟩).q = r ∧
+                  (iter M.reflect (j + 1) ⟨q', P, f⟩).p = P - 1 ∧
+                  SL.Holds a' (iter M.reflect (j + 1) ⟨q', P, f⟩).f P ∧
+                  ∀ x, x < P → (iter M.reflect (j + 1) ⟨q', P, f⟩).f x = f x := hs
+          rw [ha] at hs'
+          obtain ⟨j, _, _, _, h4, _⟩ := hs'
+          exact ⟨_, _, h4⟩
+
+theorem xrun_next_inv {M : TM m n} (SL : Side M.reflect) :
+    ∀ (k : Nat) (σ σ' : XState m n), xrun M SL.ans k σ = .next σ' →
+      σ'.t.left.length + 1 + σ'.t.right.length = σ.t.left.length + 1 + σ.t.right.length ∧
+        (Valid SL σ.a → Valid SL σ'.a)
+  | 0, σ, σ', h => by
+    have e : XRes.next σ = XRes.next σ' := h
+    injection e with e
+    rw [e]
+    exact ⟨rfl, id⟩
+  | k + 1, σ, σ', h => by
+    cases hs : xstep M SL.ans σ with
+    | halted => rw [xrun_succ_halted hs] at h; exact nomatch h
+    | never => rw [xrun_succ_never hs] at h; exact nomatch h
+    | exit σ1 => rw [xrun_succ_exit hs] at h; exact nomatch h
+    | next σ1 =>
+      rw [xrun_succ_next hs] at h
+      obtain ⟨h1, h2⟩ := xrun_next_inv SL k σ1 σ' h
+      obtain ⟨h3, h4⟩ := xstep_next SL hs
+      exact ⟨h1.trans h3, fun hv => h2 (h4 hv)⟩
+
+theorem xrun_exit_inv {M : TM m n} (SL : Side M.reflect) :
+    ∀ (k : Nat) (σ σ1 : XState m n), xrun M SL.ans k σ = .exit σ1 →
+      σ1.t.left.length + 1 = σ.t.left.length + 1 + σ.t.right.length ∧
+        (Valid SL σ.a → Valid SL σ1.a)
+  | 0, _, _, h => nomatch h
+  | k + 1, σ, σ1, h => by
+    cases hs : xstep M SL.ans σ with
+    | halted => rw [xrun_succ_halted hs] at h; exact nomatch h
+    | never => rw [xrun_succ_never hs] at h; exact nomatch h
+    | exit σ2 =>
+      rw [xrun_succ_exit hs] at h
+      injection h with e
+      rw [← e]
+      obtain ⟨_, _, h3, h4⟩ := xstep_exit hs
+      exact ⟨h4, fun hv => by rw [h3]; exact hv⟩
+    | next σ2 =>
+      rw [xrun_succ_next hs] at h
+      obtain ⟨h1, h2⟩ := xrun_exit_inv SL k σ2 σ1 h
+      obtain ⟨h3, h4⟩ := xstep_next SL hs
+      exact ⟨h1.trans h3, fun hv => h2 (h4 hv)⟩
+
+/-- The configuration `c` is in the state `σ` of the system. -/
+def XRel {M : TM m n} (SL : Side M.reflect) (lo : Int) (σ : XState m n) (c : PConf m n) : Prop :=
+  Rep lo c σ.q σ.t ∧ SL.Holds σ.a (fun x => c.f (-x)) (-(lo - 1))
+
+/-- What one step of the system says of the run. -/
+theorem xrel_step {M : TM m n} (SL : Side M.reflect) {lo : Int} {σ : XState m n}
+    {c : PConf m n} (h : XRel SL lo σ c) :
+    match xstep M SL.ans σ with
+    | .halted => ∃ j, halting M (iter M j c)
+    | .never => ∀ j, ¬ halting M (iter M j c)
+    | .next σ' => ∃ j, (∀ i, i ≤ j → ¬ halting M (iter M i c)) ∧
+        XRel SL lo σ' (iter M (j + 1) c)
+    | .exit σ1 => ¬ halting M c ∧
+        (next M c).p = lo + ((σ1.t.left.length + 1 : Nat) : Int) := by
+  obtain ⟨hrep, hH⟩ := h
+  have hp := hrep.p
+  cases hM : M.trans σ.q σ.t.head with
+  | halt =>
+    rw [xstep_halt hM]
+    exact ⟨0, rep_halt hrep (vstep_halt hM)⟩
+  | step w d q' =>
+    have hM' : M.trans c.q (c.f c.p) = .step w d q' := by rw [hrep.q, hrep.head]; exact hM
+    have hne : ∀ x, x ≠ c.p → (next M c).f x = c.f x := fun x hx => next_f_of_ne M c hx
+    have hH1 : SL.Holds σ.a (fun x => (next M c).f (-x)) (-(lo - 1)) :=
+      SL.ext _ _ _ _ (fun x hx => (hne (-x) (by omega)).symm) hH
+    cases d with
+    | R =>
+      cases hr : σ.t.right with
+      | cons x xs =>
+        rw [xstep_R_cons hM hr]
+        have hv : vstep M σ.q σ.t = .more q' ⟨w :: σ.t.left, x, xs⟩ := by
+          have h1 := vstep_R (M := M) hM
+          rw [hr] at h1
+          exact h1
+        obtain ⟨hnh, hrep'⟩ := rep_more hrep hv
+        refine ⟨0, fun i hi => ?_, hrep', hH1⟩
+        have e : i = 0 := by omega
+        rw [e]
+        exact hnh
+      | nil =>
+        rw [xstep_R_nil hM hr]
+        have hv : vstep M σ.q σ.t = .more q' ⟨w :: σ.t.left, blank n, []⟩ := by
+          have h1 := vstep_R (M := M) hM
+          rw [hr] at h1
+          exact h1
+        obtain ⟨hnh, hrep'⟩ := rep_more hrep hv
+        exact ⟨hnh, hrep'.p⟩
+    | L =>
+      cases hl : σ.t.left with
+      | cons x xs =>
+        rw [xstep_L_cons hM hl]
+        obtain ⟨hnh, hrep'⟩ := rep_more hrep (vstep_L_cons hM hl)
+        refine ⟨0, fun i hi => ?_, hrep', hH1⟩
+        have e : i = 0 := by omega
+        rw [e]
+        exact hnh
+      | nil =>
+        rw [xstep_L_nil hM hl]
+        obtain ⟨hnh, hq, hpn, hf⟩ := rep_back hrep (vstep_L_nil hM hl)
+        have hH2 : SL.Holds σ.a (fun x => (next M c).f (-x)) (-(next M c).p) := by
+          rw [hpn]
+          exact hH1
+        have hM2 : M.reflect.trans c.q (c.f c.p) = .step w .R q' := by
+          show (match M.trans c.q (c.f c.p) with
+            | .halt => Action.halt
+            | .step w d q' => Action.step w d.flip q') = _
+          rw [hM']
+          rfl
+        have hent : entryB M.reflect (next M c).q = true := by
+          rw [hq]
+          exact entry_of_step hM2
+        have hs := SL.sound_left σ.a (next M c) hH2 hent
+        rw [hq] at hs
+        cases ha : SL.ans σ.a q' with
+        | halts =>
+          rw [ha] at hs
+          obtain ⟨j, hj⟩ := hs
+          exact ⟨j + 1, by rw [iter_succ']; exact hj⟩
+        | never =>
+          rw [ha] at hs
+          intro j
+          cases j with
+          | zero => exact hnh
+          | succ j =>
+            rw [iter_succ']
+            exact hs j
+        | returns r a' =>
+          rw [ha] at hs
+          obtain ⟨j, h1, h2, h3, h4, h5⟩ := hs
+          refine ⟨j + 1, ?_, ?_, ?_⟩
+          · intro i hi
+            cases i with
+            | zero => exact hnh
+            | succ i =>
+              rw [iter_succ']
+              exact h1 i (by omega)
+          · rw [iter_succ']
+            refine ⟨h2, ?_, ?_, ?_, ?_⟩
+            · show (iter M (j + 1) (next M c)).p = lo + ((0 : Nat) : Int)
+              omega
+            · show (iter M (j + 1) (next M c)).f (iter M (j + 1) (next M c)).p = w
+              rw [h3, h5 _ (by omega)]
+              have h6 := hf 0
+              have e : (next M c).p + 1 = lo + ((0 : Nat) : Int) := by omega
+              rw [e, h6]
+              rfl
+            · intro i hi
+              exact absurd hi (Nat.not_lt_zero i)
+            · intro i
+              show (iter M (j + 1) (next M c)).f ((iter M (j + 1) (next M c)).p + 1 + i) =
+                σ.t.right.getD i (blank n)
+              rw [h3, h5 _ (by omega)]
+              have h6 := hf (i + 1)
+              have e : (next M c).p + 1 + 1 + (i : Int) = lo + ((i + 1 : Nat) : Int) := by omega
+              rw [e, h6, List.getD_cons_succ]
+          · rw [iter_succ']
+            show SL.Holds a' (fun x => (iter M (j + 1) (next M c)).f (-x)) (-(lo - 1))
+            have e : -(lo - 1) = -(next M c).p := by omega
+            rw [e]
+            exact h4
+
+/-- What the system's result after `k` steps says of the run from `c`. -/
+def XSem {M : TM m n} (SL : Side M.reflect) (lo : Int) (c : PConf m n) (k : Nat) :
+    XRes m n → Prop
+  | .halted => ∃ j, halting M (iter M j c)
+  | .never => ∀ j, ¬ halting M (iter M j c)
+  | .next σ' => ∃ j, k ≤ j ∧ (∀ i, i < j → ¬ halting M (iter M i c)) ∧
+      XRel SL lo σ' (iter M j c)
+  | .exit σ1 => ∃ j, (∀ i, i ≤ j → ¬ halting M (iter M i c)) ∧
+      (iter M (j + 1) c).p = lo + ((σ1.t.left.length + 1 : Nat) : Int)
+
+/-- The system follows the run, up to the exit. -/
+theorem xrel_run {M : TM m n} (SL : Side M.reflect) (lo : Int) :
+    ∀ (k : Nat) (σ : XState m n) (c : PConf m n), XRel SL lo σ c →
+      XSem SL lo c k (xrun M SL.ans k σ)
+  | 0, σ, c, h => ⟨0, Nat.le_refl 0, fun i hi => absurd hi (Nat.not_lt_zero i), h⟩
+  | k + 1, σ, c, h => by
+    have hs := xrel_step SL h
+    cases ha : xstep M SL.ans σ with
+    | halted =>
+      rw [ha] at hs
+      rw [xrun_succ_halted ha]
+      exact hs
+    | never =>
+      rw [ha] at hs
+      rw [xrun_succ_never ha]
+      exact hs
+    | exit σ1 =>
+      rw [ha] at hs
+      rw [xrun_succ_exit ha]
+      refine ⟨0, fun i hi => ?_, hs.2⟩
+      have e : i = 0 := by omega
+      rw [e]
+      exact hs.1
+    | next σ2 =>
+      rw [ha] at hs
+      obtain ⟨j0, h1, h2⟩ := hs
+      rw [xrun_succ_next ha]
+      have ih := xrel_run SL lo k σ2 _ h2
+      cases hr : xrun M SL.ans k σ2 with
+      | halted =>
+        rw [hr] at ih
+        obtain ⟨j, hj⟩ := ih
+        exact ⟨j + (j0 + 1), by rw [iter_add]; exact hj⟩
+      | never =>
+        rw [hr] at ih
+        intro j
+        by_cases hj : j ≤ j0
+        · exact h1 j hj
+        · have e : j = (j - (j0 + 1)) + (j0 + 1) := by omega
+          rw [e, iter_add]
+          exact ih _
+      | next σ' =>
+        rw [hr] at ih
+        obtain ⟨j, hj, h3, h4⟩ := ih
+        refine ⟨j + (j0 + 1), by omega, fun i hi => ?_, by rw [iter_add]; exact h4⟩
+        by_cases hi0 : i ≤ j0
+        · exact h1 i hi0
+        · have e : i = (i - (j0 + 1)) + (j0 + 1) := by omega
+          rw [e, iter_add]
+          exact h3 _ (by omega)
+      | exit σ1 =>
+        rw [hr] at ih
+        obtain ⟨j, h3, h4⟩ := ih
+        refine ⟨j + (j0 + 1), fun i hi => ?_, ?_⟩
+        · by_cases hi0 : i ≤ j0
+          · exact h1 i hi0
+          · have e : i = (i - (j0 + 1)) + (j0 + 1) := by omega
+            rw [e, iter_add]
+            exact h3 _ (by omega)
+        · have e : j + (j0 + 1) + 1 = (j + 1) + (j0 + 1) := by omega
+          rw [e, iter_add]
+          exact h4
+
+/-! ## The levels
+
+Level `d` is the system on the cells given and `d` more cells to their
+right, blank at the start. `Out (init q t d)` is how the run of the machine
+goes up to the first time the head leaves those cells to the right. -/
+
+/-- The state of the system at the start, with `d` blank cells after the
+    cells given. -/
+def init (q : Fin m) (t : Tape n) (d : Nat) : XState m n :=
+  ⟨q, ⟨t.left, t.head, t.right ++ List.replicate d (blank n)⟩, 0⟩
+
+theorem init_succ (q : Fin m) (t : Tape n) (d : Nat) :
+    init q t (d + 1) = snoc (init q t d) (blank n) := by
+  show XState.mk q ⟨t.left, t.head, t.right ++ List.replicate (d + 1) (blank n)⟩ 0 =
+    XState.mk q ⟨t.left, t.head, (t.right ++ List.replicate d (blank n)) ++ [blank n]⟩ 0
+  rw [List.replicate_succ', List.append_assoc]
+
+theorem getD_replicate_blank : ∀ (d i : Nat),
+    (List.replicate d (blank n)).getD i (blank n) = blank n
+  | 0, _ => List.getD_nil
+  | _ + 1, 0 => rfl
+  | d + 1, i + 1 => by
+    rw [List.replicate_succ, List.getD_cons_succ]
+    exact getD_replicate_blank d i
+
+theorem getD_append_blank (d : Nat) : ∀ (l : List (Fin n)) (i : Nat),
+    (l ++ List.replicate d (blank n)).getD i (blank n) = l.getD i (blank n)
+  | [], i => by
+    rw [List.nil_append, List.getD_nil]
+    exact getD_replicate_blank d i
+  | _ :: _, 0 => rfl
+  | x :: l, i + 1 => by
+    rw [List.cons_append, List.getD_cons_succ, List.getD_cons_succ]
+    exact getD_append_blank d l i
+
+theorem xrel_init {M : TM m n} (SL : Side M.reflect) (q : Fin m) (t : Tape n) (d : Nat) :
+    XRel SL (-(t.left.length : Int)) (init q t d) (PConf.ofTape q 0 t) := by
+  refine ⟨⟨rfl, ?_, ?_, ?_, ?_⟩, ?_⟩
+  · show (0 : Int) = -(t.left.length : Int) + (t.left.length : Nat)
+    omega
+  · show t.cell 0 0 = t.head
+    exact Tape.cell_self t 0
+  · intro i hi
+    show t.cell 0 (0 - 1 - i) = t.left.getD i (blank n)
+    unfold Tape.cell
+    rw [if_neg (by omega), if_pos (by omega)]
+    have e : (0 - (0 - 1 - (i : Int)) - 1).toNat = i := by omega
+    rw [e]
+  · intro i
+    show t.cell 0 (0 + 1 + i) = (t.right ++ List.replicate d (blank n)).getD i (blank n)
+    rw [getD_append_blank]
+    unfold Tape.cell
+    rw [if_neg (by omega), if_neg (by omega)]
+    have e : (0 + 1 + (i : Int) - 0 - 1).toNat = i := by omega
+    rw [e]
+  · refine SL.blank _ _ fun x hx => ?_
+    show t.cell 0 (-x) = blank n
+    exact t.cell_left 0 (-x) (by omega)
+
+omit [NeZero n] in
+/-- The head moves at most one cell a step. -/
+theorem pos_le (M : TM m n) (c : PConf m n) : ∀ t : Nat, (iter M t c).p ≤ c.p + t
+  | 0 => by
+    show c.p ≤ c.p + ((0 : Nat) : Int)
+    omega
+  | t + 1 => by
+    have h1 := pos_le M c t
+    have h2 := next_p M (iter M t c)
+    have e : (iter M (t + 1) c).p = (next M (iter M t c)).p := rfl
+    omega
+
+section Levels
+
+variable {M : TM m n} (SL : Side M.reflect) (q : Fin m) (t : Tape n)
+
+/-- A level that ends on a halting instruction: the machine halts. -/
+theorem halts_of_out_halt {d : Nat} (h : Out M SL.ans (init q t d) .halt) :
+    ∃ j, halting M (iter M j (PConf.ofTape q 0 t)) := by
+  rcases h with ⟨k, hk⟩ | ⟨e, _⟩
+  · have hs := xrel_run SL _ k _ _ (xrel_init SL q t d)
+    cases hr : xrun M SL.ans k (init q t d) with
+    | halted => rw [hr] at hs; exact hs
+    | never => rw [hr] at hk; exact nomatch hk
+    | next σ' => rw [hr] at hk; exact nomatch hk
+    | exit σ' => rw [hr] at hk; exact nomatch hk
+  · exact nomatch e
+
+/-- A level that never ends: the machine never halts. -/
+theorem never_of_out_loop {d : Nat} (h : Out M SL.ans (init q t d) .loop) :
+    ∀ j, ¬ halting M (iter M j (PConf.ofTape q 0 t)) := by
+  rcases h with ⟨k, hk⟩ | ⟨_, hall⟩
+  · have hs := xrel_run SL _ k _ _ (xrel_init SL q t d)
+    cases hr : xrun M SL.ans k (init q t d) with
+    | never => rw [hr] at hs; exact hs
+    | halted => rw [hr] at hk; exact nomatch hk
+    | next σ' => rw [hr] at hk; exact nomatch hk
+    | exit σ' => rw [hr] at hk; exact nomatch hk
+  · intro j
+    have hs := xrel_run SL _ (j + 1) _ _ (xrel_init SL q t d)
+    have hk := hall (j + 1)
+    cases hr : xrun M SL.ans (j + 1) (init q t d) with
+    | next σ' =>
+      rw [hr] at hs
+      obtain ⟨j', hj', hno, _⟩ := hs
+      exact hno j (by omega)
+    | halted => rw [hr] at hk; exact nomatch hk
+    | never => rw [hr] at hk; exact nomatch hk
+    | exit σ' => rw [hr] at hk; exact nomatch hk
+
+/-- A run that halts at time `T` ends every level from `T` on by halting: it
+    has no time to reach the exit. -/
+theorem out_halt_of_halts {T d : Nat} (hT : halting M (iter M T (PConf.ofTape q 0 t)))
+    (hd : T ≤ d) : Out M SL.ans (init q t d) .halt := by
+  obtain ⟨o, ho⟩ := out_total M SL.ans (init q t d)
+  cases o with
+  | halt => exact ho
+  | loop => exact absurd hT (never_of_out_loop SL q t ho T)
+  | wait σ1 =>
+    exfalso
+    obtain ⟨k, hk⟩ := xrun_of_wait ho
+    have hs := xrel_run SL _ k _ _ (xrel_init SL q t d)
+    rw [hk] at hs
+    obtain ⟨j, hno, hp⟩ := hs
+    have hw : σ1.t.left.length + 1 =
+        t.left.length + 1 + (t.right ++ List.replicate d (blank n)).length :=
+      (xrun_exit_inv SL k _ _ hk).1
+    rw [List.length_append, List.length_replicate] at hw
+    have hpos := pos_le M (PConf.ofTape q 0 t) (j + 1)
+    have h0 : (PConf.ofTape q 0 t).p = 0 := rfl
+    rw [h0] at hpos
+    exact hno T (by omega) hT
+
+end Levels
+
+/-! ## Two levels that behave alike -/
+
+section Alike
+
+variable {M : TM m n} (SL : Side M.reflect) (q : Fin m) (t : Tape n) {C : Cert m n}
+
+theorem sim_levels (hC : Closed M C) (hblank : C.heldAt (blank n) = true)
+    {R : XState m n → XState m n → Prop} (hB : Bisim M SL.ans C R) {i j : Nat}
+    (hS : Sim M SL.ans R (init q t i) (init q t j)) :
+    ∀ k, ∃ R', Bisim M SL.ans C R' ∧ Sim M SL.ans R' (init q t (i + k)) (init q t (j + k))
+  | 0 => ⟨R, hB, hS⟩
+  | k + 1 => by
+    obtain ⟨R', hB', hS'⟩ := sim_levels hC hblank hB hS k
+    refine ⟨Plus C R', cong hC hB', ?_⟩
+    have h := cong_start hC hB' hS' hblank
+    show Sim M SL.ans (Plus C R') (init q t (i + k + 1)) (init q t (j + k + 1))
+    rw [init_succ, init_succ]
+    exact h
+
+/-- Lemma B. If two levels behave alike and the nearer one ends at its exit,
+    the machine never halts: every level a multiple of the difference further
+    on ends at its exit too, and a run that halts leaves the late levels no
+    time for that. -/
+theorem never_of_sim (hC : Closed M C) (hblank : C.heldAt (blank n) = true)
+    {R : XState m n → XState m n → Prop} (hB : Bisim M SL.ans C R) {i j : Nat} (hij : i < j)
+    (hS : Sim M SL.ans R (init q t i) (init q t j))
+    (hw : ∃ σ, Out M SL.ans (init q t i) (.wait σ)) :
+    ∀ T, ¬ halting M (iter M T (PConf.ofTape q 0 t)) := by
+  intro T hT
+  have key : ∀ k, ∃ σ, Out M SL.ans (init q t (i + k * (j - i))) (.wait σ) := by
+    intro k
+    induction k with
+    | zero =>
+      rw [Nat.zero_mul, Nat.add_zero]
+      exact hw
+    | succ k ih =>
+      obtain ⟨σ, hσ⟩ := ih
+      obtain ⟨R', _, hS'⟩ := sim_levels SL q t hC hblank hB hS (k * (j - i))
+      obtain ⟨o', ho', hrel⟩ := hS' _ hσ
+      have e : i + (k + 1) * (j - i) = j + k * (j - i) := by
+        rw [Nat.succ_mul]
+        omega
+      rw [e]
+      cases o' with
+      | wait σ' => exact ⟨σ', ho'⟩
+      | halt => exact False.elim hrel
+      | loop => exact False.elim hrel
+  obtain ⟨σ, hσ⟩ := key T
+  have hle : T ≤ i + T * (j - i) := by
+    have := Nat.le_mul_of_pos_right T (show 0 < j - i by omega)
+    omega
+  exact nomatch out_fun (out_halt_of_halts SL q t hT hle) hσ
+
+end Alike
+
 end Carry
 
 end Utmost
