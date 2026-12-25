@@ -1553,3 +1553,58 @@ and the pigeonhole is on the finite type of such drivers. 57,955 of the
 121,885 machines of the family are of that kind, so it is the place to
 start. Blocks of `k` cells: replace `Fin n` by `Fin n ^ k` and the loop of
 19.2 by a run on `k` cells; nothing else changes.
+
+## 20. The pattern invariant for two-way counters: it does not exist as stated
+
+Added 2026-12-26. Section 17 proposed to bound the patterns that cells 1 to
+`d` can hold when a request passes cell `d`, so that Lemma C′ would apply.
+**The patterns are not bounded in number**, so that route is closed; what
+would work instead is at the end.
+
+**Three machines [N, each by listing the patterns over the first 400 margin
+words reachable from blank under every entering state].**
+
+| Machine, side | patterns of length 1, 2, 3, … |
+|---|---|
+| `0LB1LB_1RC1LA_1RD---_1RB0RD`, left | 3, 4, 5, 6, 7, 8, 9, 10, … |
+| `0LB0RC_1RA1LC_1RA0LD_1LA---`, left | 4, 6, 10, 15, 21, 28, 37, 45, … |
+| `---0LB_1LA0RC_1LD1RB_0RB1LD`, right | 3, 5, 8, 12, 17, 24, 33, 45, 61, 82, … |
+
+In the first the patterns of length `d` are `1^d` and the `d` words with a
+single blank: linear growth. In the second the growth is quadratic and in
+the third faster. So in none of them is the number bounded, and no
+invariant on patterns can make it so.
+
+**Why the first is still easy [H, for the instructions; N for the claim on
+inputs].** `A` is handed on as `B` over either symbol and `B` as `A` over a
+one. A pattern with a blank is doomed: when the answer comes back, `D`
+erases the ones on its way in, writes a one at the blank and answers `B`;
+the cell before hands `A` out again, which now meets an erased cell, comes
+back as `C` onto a one, and `C1` is the halt. So the patterns differ, but
+all those with a blank behave alike: they halt. On every input of up to 7
+cells (6,152 of them) the procedure of section 16 stops within 3 levels
+with drivers of at most 3 states after merging.
+
+**The second is not easy.** On inputs of 7 cells it needs up to 10 levels
+and 19 states after merging, and both grow with the input.
+
+**What would work.** The bound that matters is on the *behaviours* of
+pending patterns and not on the patterns. Two things stand in the way of a
+table for it:
+
+1. a pattern's behaviour is decided by the answer travelling back in
+   through the cells, and that trip can hand requests out again into cells
+   it has just changed (as in the first machine), so it is not one pass
+   over the pattern. A summary that stops at the first such request (I
+   tried this on paper) calls every one of these patterns alive and bounds
+   nothing;
+2. between two requests at depth `d` the first `d` cells go through their
+   idle contents, which for a counter are all `2^d` of them. A typing from
+   the near end in the manner of section 11 would have to type those too,
+   and they do not have finitely many behaviours.
+
+So the honest statement is that Lemmas A and B give a correct procedure for
+every machine with a finite side, it stopped on every input I gave it for
+machines of this kind, and I have no proof that it always stops outside
+`Carry`. The kinds left are as in section 17; nothing has changed in the
+counts since section 16.
