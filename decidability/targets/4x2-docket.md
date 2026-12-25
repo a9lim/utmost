@@ -274,12 +274,13 @@ and the size of the closed set, not the time given to the search.
 
 By halting time (slowest halt against span, run): four machines are
 exponential, the one certified below and three of the open ones. The 13
-open machines were followed to span 14 to 18; the other 112 that the
+open machines were followed to span 14 to 18; the other 103 that the
 longer search left were read at span 9 or 10 only and look linear or
 quadratic there, a range at which two of the counters were first misread,
 so a slow counter among the certified ones is not excluded. The 25 of
-the longer search were not profiled. No open machine shows the signature of a free loop (`spikes.py`, run, blocks of
-40 to 104 ones), none needs an exempt set, and none shows irregular
+the longer search were not profiled. No open machine shows the
+signature of a free loop (`spikes.py`, run, blocks of 40 to 104 ones),
+none needs an exempt set, and none shows irregular
 halting times of the Collatz kind: **no machine of the sample looks like
 an open problem** (run evidence over the ranges stated, not a proof for
 the 13).
