@@ -423,9 +423,60 @@ fn classify(spec: &str, show: bool) -> Option<(Side, Side)> {
     Some((l, r))
 }
 
+/// Whether some run of `k` instructions can end in a state and on a symbol
+/// that halt. The run is followed on cells of which only those written
+/// inside the run are known; an instruction must read what its cell is known
+/// to hold, and a cell not written inside the run may hold anything.
+fn halt_after(m: &Machine, k: usize) -> bool {
+    fn go(m: &Machine, q: u8, pos: i32, known: &mut Vec<(i32, u8)>, left: usize) -> bool {
+        let here = known.iter().rev().find(|c| c.0 == pos).map(|c| c.1);
+        if left == 0 {
+            return (0..m.symbols).any(|s| here.is_none_or(|h| h == s) && m.trans(q, s) == Action::Halt);
+        }
+        for s in 0..m.symbols {
+            if here.is_some_and(|h| h != s) {
+                continue;
+            }
+            if let Action::Step { write, dir, next } = m.trans(q, s) {
+                known.push((pos, write));
+                let found = go(m, next, if dir == Dir::Right { pos + 1 } else { pos - 1 }, known, left - 1);
+                known.pop();
+                if found {
+                    return true;
+                }
+            }
+        }
+        false
+    }
+    (0..m.states).any(|q| go(m, q, 0, &mut Vec::new(), k))
+}
+
 fn main() {
     let args: Vec<String> = env::args().skip(1).collect();
     let flag = |name: &str| args.iter().position(|a| a == name).and_then(|i| args.get(i + 1)).cloned();
+    if let Some(depth) = flag("--dead") {
+        // The least k up to the given depth after which no run can halt.
+        let depth: usize = depth.parse().expect("a depth");
+        let text = fs::read_to_string(args.first().expect("a file of machines")).expect("read list");
+        let mut count = vec![0usize; depth + 1];
+        let mut lines = String::new();
+        for line in text.lines() {
+            let spec = line.split('\t').next().unwrap_or("").trim();
+            let Ok(m) = Machine::parse_standard(spec) else { continue };
+            if let Some(k) = (1..=depth).find(|&k| !halt_after(&m, k)) {
+                count[k] += 1;
+                lines.push_str(&format!("{spec}\t{k}\n"));
+            }
+        }
+        for (k, n) in count.iter().enumerate().skip(1) {
+            println!("no halt after {k} instructions, and not fewer: {n}");
+        }
+        println!("in all: {}", count.iter().sum::<usize>());
+        if let Some(out) = flag("--out") {
+            fs::write(&out, lines).expect("write");
+        }
+        return;
+    }
     if let Some(spec) = flag("--show") {
         let (l, r) = classify(&spec, true).expect("a binary machine");
         println!("{spec}\t{l:?}\t{r:?}");

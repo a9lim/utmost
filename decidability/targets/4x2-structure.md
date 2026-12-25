@@ -1648,3 +1648,51 @@ mismatch in any of them **[N]**. Lemma S2's procedure is not implemented.
 
 What `Sweep` is not: `Typed` (section 11) does not take these machines even
 at the larger bounds, although a residue is a type; I did not find out why.
+
+### 19.4 `DeadHalt`: a halt that nothing can reach after a few steps **[H]**
+
+Found by reading the most Collatz-like machine the multiplier probe of 19.5
+turned up, `---0LB_1RB1RC_1LA1RD_0LB0LD`. Its left margin multiplies by 5/3
+in all three residue classes and its runs from a blank tape go round nine
+times and more. It halts within two steps or never: `A0` is the only halt,
+`A` is entered only by `C0 → 1LA`, `C` only by `B1 → 1RC`, so `A` always
+arrives on the cell `B` has just written a one on. Its dynamics are hard and
+its halting problem is trivial. The same holds for a large part of the
+core, and it is a property of the table.
+
+**Definition.** A *`k`-run* is a sequence of `k` instructions, each starting
+in the state the one before ends in, followed on cells of which only those
+written inside the sequence are known: an instruction on a cell written
+earlier in the sequence must read what was last written there, and on any
+other cell it may read anything. The machine is `DeadHalt(k)` if no `k`-run
+ends in a state `h` on a cell that is known to hold `s`, or is not known,
+with `(h, s)` a halting pair.
+
+*Lemma D.* A `DeadHalt(k)` machine halts within `k` steps or never, from
+every state and every tape. So "run `k` steps" decides it.
+
+*Proof.* If a run executes `k` instructions or more and then halts, its last
+`k` instructions are a `k`-run (the tape is what they wrote, where they
+wrote), and it ends in the halting state on the halting symbol. ∎
+
+**Counts** (`multipliers CORE --dead 14`, under a second):
+
+| Least `k` | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11–13 | all |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| Machines of the core | 13,212 | 2,333 | 683 | 404 | 150 | 24 | 24 | 14 | 11 | 3 | **16,858** |
+
+**Check [N].** Every start of span 8 (all states and head positions, 400
+steps) on 661 of the machines with `k = 2` and on 501 with `k = 3` to `8`:
+the latest halt is at step `k` exactly, in every group.
+
+**With 19.3.** 2,270 of the `Sweep` machines and 45 of the wider `Margin`
+ones are also `DeadHalt`. Together the three take 28,333 machines, and
+**the core falls from 114,161 to 85,828**. By the kinds of 19.3, what is
+left: 75,059 counters, 3,776 with an unresolved visit, 4,197 of another
+shape, 673 with two `Sweep` sides, and **2,123 with a `NoCut` side, the
+multipliers**. None of the 34 special machines is `DeadHalt`.
+
+Why earlier families missed these: every family of sections 3 to 16 is
+about what the tape can hold. None asks whether the halt can be reached. The
+surveys saw nothing because these machines are easy for a certificate (a
+closed set over windows); the tree had no family for them.
