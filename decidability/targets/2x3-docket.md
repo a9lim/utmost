@@ -582,6 +582,15 @@ builds in 12 seconds. Axioms of the theorem and of the decider: `propext`,
 `Quot.sound`. The line for the table is in
 `decidability/data/2x3-proved-zigzag.tsv`.
 
+To make the module again, from `decidability/docket2x3/zigzag/` (about ten
+seconds; the three packed numbers come out the same):
+
+    cc -O2 -o frontier frontier.c && cc -O2 -o shrink shrink.c
+    ./frontier 7 7 L.txt R.txt
+    ./shrink L.txt R.txt Ls.txt Rs.txt 300
+    python3 emit_descent.py Ls.txt Rs.txt
+    utmost rank '---2LB1RB_1LB2RB0RA' --exempt 'B:.*[0]' --lean ZigzagOne
+
 A rank certificate of the usual kind over the same automata would also
 exist (the count as a first level, then the 8 levels lifted, then a level
 that is 0 on the frontier classes), at about 1.6 million units of weight;
