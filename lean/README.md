@@ -15,6 +15,12 @@ UTM encoders (`StandardUTMWitness` / `UniformUTMWitness`) must be computable
   lemmas (`run_halted`, `run_add`), and `not_halts_of_no_halt_trans`.
 - `Utmost/Decidability.lean` — `DecidedBy`, `MachineDecidedBy`, and the
   computable `hasHaltTransB` filter for machines with no halting transition.
+- `Utmost/Symmetry.lean` — The symmetries `S_m × S_{n-1} × Z_2` of a class:
+  state relabeling (`TM.permStates`), symbol relabeling that fixes the blank
+  (`TM.permSymbols`), reflection (`TM.reflect`), and their bundle `Symmetry`.
+  Each commutes with `step` and `run`, preserves `HaltsFrom`, and carries a
+  decider to a decider; `decidedBy_of_representatives` reduces a class to
+  orbit representatives.
 - `Utmost/Closed.lean` — The two generic halves of a per-machine decision:
   `not_halts_of_invariant` (a step-closed set with no halted configuration)
   and `halts_of_measure` (a well-founded measure that every step lowers).
