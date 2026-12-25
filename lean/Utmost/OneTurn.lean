@@ -1,24 +1,31 @@
 import Utmost.FirstVisit
 import Utmost.OneSided
+import Utmost.Pushdown
 import Utmost.Pigeonhole
 
 /-!
-# Two symbols and one instruction moving left: the loop on `1`
+# Two symbols and one instruction moving left
 
-A two-symbol machine with a single instruction moving left. If that
-instruction changes state, no cycle of the machine moves left on balance and
-`OneSided` decides it; if it writes a blank, `Pushdown` does. What is left is
-a loop that writes `1`, and it comes in two shapes, by the symbol it reads:
+A two-symbol machine with exactly one instruction moving left,
+`δ(q, a) = (b, L, q')`. This file decides every such machine, for any number
+of states, **unless the instruction is the loop `δ(q, 0) = (1, L, q)`**, and
+every mirror image of one (`machineDecidedBy`, test `oneB M || oneB M.reflect`,
+`family`). The cases:
 
-* `δ(q, 1) = (1, L, q)`: the machine runs left over ones without changing
-  them and stops at the first `0`. **This file decides every such machine**
-  (`Loop M q`, test `loopB`), and every mirror image of one, for any number of
-  states.
+* `q' ≠ q` (`Hop`). After a move left the machine is not in `q`, so it never
+  moves left twice in a row: the head is never more than one cell left of the
+  rightmost cell it has visited (`depth_hop`), and the crossings are bounded
+  as below.
+* `q' = q` and `b = 0`. Every move left writes a blank, and the decider is
+  that of `Pushdown`.
+* `δ(q, 1) = (1, L, q)` (`Loop M q`, test `loopB`): the machine runs left over
+  ones without changing them and stops at the first `0`. This is the case
+  with an argument of its own, and the rest of this header is about it.
 * `δ(q, 0) = (1, L, q)`: the machine runs left turning zeros into ones and
   stops at the first `1`. That shape is not decided here; see
   `decidability/targets/4x2-structure.md`, section 3.6.
 
-## The argument
+## The argument for the loop on `1`
 
 Throughout, `hi` is the rightmost cell the head has been on. Cells beyond it
 hold what the tape started with, and every cell right of the head up to `hi`
@@ -631,6 +638,54 @@ theorem depth_good {M : TM m 2} {q : Fin m} (H : Loop M q)
     unfold base at h1
     omega
 
+/-! ## The one instruction moving left changes state -/
+
+/-- `δ(q, a)` is the only instruction of `M` that moves left, and it leads to
+    another state. -/
+structure Hop (M : TM m 2) (q : Fin m) (a : Fin 2) : Prop where
+  only : ∀ (s : Fin m) (x w : Fin 2) (p : Fin m), M.trans s x = .step w .L p → s = q ∧ x = a
+  off : ∀ (w : Fin 2) (p : Fin m), M.trans q a = .step w .L p → p ≠ q
+
+/-- Such a machine never moves left twice in a row, so its head is never more
+    than one cell left of the rightmost cell visited. -/
+theorem depth_hop {M : TM m 2} {q : Fin m} {a : Fin 2} (H : Hop M q a) (c : PConf m 2) :
+    ∀ t, hi M c t ≤ (iter M t c).p + 1 ∧
+      (hi M c t = (iter M t c).p + 1 → (iter M t c).q ≠ q)
+  | 0 => by
+    refine ⟨?_, fun h => ?_⟩
+    · show c.p ≤ c.p + 1
+      omega
+    · have h' : c.p = c.p + 1 := h
+      omega
+  | t + 1 => by
+    obtain ⟨ih1, ih2⟩ := depth_hop H c t
+    have hs := hi_succ M c t
+    have hp := p_le_hi M c t
+    have e2 : (iter M (t + 1) c).p = (next M (iter M t c)).p := rfl
+    have e5 : (iter M (t + 1) c).q = (next M (iter M t c)).q := rfl
+    cases hM : M.trans (iter M t c).q ((iter M t c).f (iter M t c).p) with
+    | halt =>
+      rw [next_of_halt hM] at e2 e5
+      have e4 : hi M c (t + 1) = hi M c t := by omega
+      rw [e4, e2, e5]
+      exact ⟨ih1, ih2⟩
+    | step w d q' =>
+      have hp' := next_p_of_step hM
+      cases d with
+      | L =>
+        have hd : (Dir.L).delta = -1 := rfl
+        rw [hd] at hp'
+        obtain ⟨hq, ha⟩ := H.only _ _ _ _ hM
+        have hne : hi M c t ≠ (iter M t c).p + 1 := fun h => ih2 h hq
+        refine ⟨by omega, fun _ => ?_⟩
+        rw [e5, next_q_of_step hM]
+        rw [hq, ha] at hM
+        exact H.off w q' hM
+      | R =>
+        have hd : (Dir.R).delta = 1 := rfl
+        rw [hd] at hp'
+        exact ⟨by omega, fun h => by omega⟩
+
 /-! ## The bound -/
 
 /-- How far left of the rightmost visited cell the head of a halting run can
@@ -672,10 +727,13 @@ theorem depth_le {M : TM m 2} {q : Fin m} (H : Loop M q) (s : Fin m) (t : Tape 2
     have h2 := walk_lt H hw
     omega
 
-theorem boundedOn {M : TM m 2} {q : Fin m} (H : Loop M q) : BoundedOn M (bound m) := by
+theorem boundedOn_of_depth {M : TM m 2}
+    (h : ∀ (s : Fin m) (t : Tape 2) (T : Nat), HaltsAt M (PConf.ofTape s 0 t) T → ∀ k, k ≤ T →
+      hi M (PConf.ofTape s 0 t) k ≤ (iter M k (PConf.ofTape s 0 t)).p + depth m t) :
+    BoundedOn M (bound m) := by
   intro s t T hT β
   have h1 := cross_length_le M (PConf.ofTape s 0 t) β T
-  have h2 := lcross_of_depth hT (depth m t) (depth_le H s t hT) β
+  have h2 := lcross_of_depth hT (depth m t) (h s t T hT) β
   unfold bound
   by_cases h3 : β < (iter M T (PConf.ofTape s 0 t)).p
   · rw [if_pos h3] at h1
@@ -683,60 +741,171 @@ theorem boundedOn {M : TM m 2} {q : Fin m} (H : Loop M q) : BoundedOn M (bound m
   · rw [if_neg h3] at h1
     omega
 
+theorem boundedOn {M : TM m 2} {q : Fin m} (H : Loop M q) : BoundedOn M (bound m) :=
+  boundedOn_of_depth fun s t _ hT => depth_le H s t hT
+
+theorem boundedOn_hop {M : TM m 2} {q : Fin m} {a : Fin 2} (H : Hop M q a) :
+    BoundedOn M (bound m) :=
+  boundedOn_of_depth fun s t _ _ k _ => by
+    have := (depth_hop H (PConf.ofTape s 0 t) k).1
+    unfold depth
+    omega
+
 /-! ## The test, the decider and the family -/
+
+/-- `δ(q, a)` is the only instruction of `M` that moves left, if it does. -/
+def onlyB (M : TM m 2) (q : Fin m) (a : Fin 2) : Bool :=
+  (List.finRange m).all fun s => (List.finRange 2).all fun x =>
+    match M.trans s x with
+    | .step _ .L _ => Decidable.decide (s = q ∧ x = a)
+    | _ => true
+
+theorem only_of_check {M : TM m 2} {q : Fin m} {a : Fin 2} (h : onlyB M q a = true) :
+    ∀ (s : Fin m) (x w : Fin 2) (p : Fin m), M.trans s x = .step w .L p → s = q ∧ x = a := by
+  intro s x w p hM
+  have h3 := List.all_eq_true.1 (List.all_eq_true.1 h s (List.mem_finRange s)) x
+    (List.mem_finRange x)
+  rw [hM] at h3
+  exact of_decide_eq_true h3
 
 /-- The test for `Loop M q`. -/
 def loopB (M : TM m 2) (q : Fin m) : Bool :=
-  Decidable.decide (M.trans q 1 = .step 1 .L q) &&
-    (List.finRange m).all fun s => (List.finRange 2).all fun a =>
-      match M.trans s a with
-      | .step _ .L _ => Decidable.decide (s = q ∧ a = 1)
-      | _ => true
+  Decidable.decide (M.trans q 1 = .step 1 .L q) && onlyB M q 1
 
 theorem loop_of_check {M : TM m 2} {q : Fin m} (h : loopB M q = true) : Loop M q := by
   unfold loopB at h
   rw [Bool.and_eq_true] at h
-  obtain ⟨h1, h2⟩ := h
-  refine ⟨of_decide_eq_true h1, ?_⟩
-  intro s a w p hM
-  have h3 := List.all_eq_true.1 (List.all_eq_true.1 h2 s (List.mem_finRange s)) a
-    (List.mem_finRange a)
-  rw [hM] at h3
-  exact of_decide_eq_true h3
+  exact ⟨of_decide_eq_true h.1, only_of_check h.2⟩
 
-/-- The test: some state has the loop on `1` as the machine's only
-    instruction moving left. -/
+/-- The instruction `δ(q, a)` moves left, and it is not the loop that reads
+    `0` and writes `1`. -/
+def kindB (M : TM m 2) (q : Fin m) (a : Fin 2) : Bool :=
+  match M.trans q a with
+  | .step b .L q' =>
+    !(Decidable.decide (q' = q) && Decidable.decide (a = 0) && Decidable.decide (b = 1))
+  | _ => false
+
+/-- The test: exactly one instruction of `M` moves left, and it is not a loop
+    `δ(q, 0) = (1, L, q)`. -/
+def oneB (M : TM m 2) : Bool :=
+  (List.finRange m).any fun q => (List.finRange 2).any fun a => onlyB M q a && kindB M q a
+
+/-- The test restricted to the shape this file adds: the one instruction
+    moving left is a loop `δ(q, 1) = (1, L, q)`. -/
 def leftB (M : TM m 2) : Bool :=
   (List.finRange m).any (loopB M)
+
+/-- The decider for a machine that passes `oneB`: the decider of `Pushdown`
+    if every move left writes a blank, and a bounded simulation if not. -/
+def decideLeft (M : TM m 2) (q : Fin m) (t : Tape 2) : Bool :=
+  if Pushdown.popsB M then Pushdown.decideLeft M q t else decideOn (bound m) M q t
+
+/-- A machine with one instruction moving left that passes the test and does
+    not write a blank with it crosses boundaries a bounded number of times. -/
+theorem boundedOn_of_check {M : TM m 2} (h : oneB M = true) (hP : Pushdown.popsB M = false) :
+    BoundedOn M (bound m) := by
+  obtain ⟨q, _, h1⟩ := List.any_eq_true.1 h
+  obtain ⟨a, _, h2⟩ := List.any_eq_true.1 h1
+  rw [Bool.and_eq_true] at h2
+  obtain ⟨ho, hk⟩ := h2
+  have honly := only_of_check ho
+  unfold kindB at hk
+  cases hM : M.trans q a with
+  | halt =>
+    rw [hM] at hk
+    exact absurd hk Bool.false_ne_true
+  | step b d q' =>
+    rw [hM] at hk
+    cases d with
+    | R => exact absurd hk Bool.false_ne_true
+    | L =>
+      by_cases hq : q' = q
+      · -- a loop: it writes `1`, since not every move left writes a blank
+        have hb : b = 1 := by
+          rcases sym_cases b with hb0 | hb1
+          · have hpops : Pushdown.popsB M = true := by
+              refine List.all_eq_true.2 fun s _ => List.all_eq_true.2 fun x _ => ?_
+              cases hsx : M.trans s x with
+              | halt => rfl
+              | step w d' p =>
+                cases d' with
+                | R => rfl
+                | L =>
+                  obtain ⟨e1, e2⟩ := honly s x w p hsx
+                  rw [e1, e2, hM] at hsx
+                  injection hsx with e3 _ _
+                  simp only [decide_eq_true_eq]
+                  rw [← e3, hb0]
+                  rfl
+            rw [hpops] at hP
+            exact absurd hP (by decide)
+          · exact hb1
+        have ha : a = 1 := by
+          rcases sym_cases a with ha0 | ha1
+          · have hk' : (!(Decidable.decide (q' = q) && Decidable.decide (a = 0) &&
+                Decidable.decide (b = 1))) = true := hk
+            rw [decide_eq_true hq, decide_eq_true ha0, decide_eq_true hb] at hk'
+            exact absurd hk' (by decide)
+          · exact ha1
+        rw [hq, hb, ha] at hM
+        rw [ha] at honly
+        exact boundedOn ⟨hM, honly⟩
+      · refine boundedOn_hop (q := q) (a := a) ⟨honly, fun w p hw => ?_⟩
+        rw [hM] at hw
+        injection hw with _ _ e3
+        rw [← e3]
+        exact hq
+
+theorem machineDecidedBy_left (M : TM m 2) (h : oneB M = true) :
+    MachineDecidedBy M (decideLeft M) := by
+  intro q t
+  unfold decideLeft
+  cases hP : Pushdown.popsB M with
+  | true => exact Pushdown.machineDecidedBy_left M (Pushdown.pops_of_check M hP) q t
+  | false => exact machineDecidedBy_on M (bound m) (boundedOn_of_check h hP) q t
 
 /-- The decider for a machine that passes the test or whose mirror image
     does. -/
 def decide (M : TM m 2) (q : Fin m) (t : Tape 2) : Bool :=
-  if leftB M then decideOn (bound m) M q t else decideOn (bound m) M.reflect q t.reflect
-
-theorem machineDecidedBy_left (M : TM m 2) (h : leftB M = true) :
-    MachineDecidedBy M (decideOn (bound m) M) := by
-  obtain ⟨q, _, hq⟩ := List.any_eq_true.1 h
-  exact machineDecidedBy_on M (bound m) (boundedOn (loop_of_check hq))
+  if oneB M then decideLeft M q t else decideLeft M.reflect q t.reflect
 
 /-- Halting is decidable, from every state and every finite-support tape, for
-    every two-symbol machine whose only instruction moving left is a loop
-    `δ(q, 1) = (1, L, q)`, and for every mirror image of one. -/
-theorem machineDecidedBy (M : TM m 2) (h : (leftB M || leftB M.reflect) = true) :
+    every two-symbol machine with a single instruction moving left, unless
+    that instruction is a loop `δ(q, 0) = (1, L, q)`; and for every mirror
+    image of such a machine. -/
+theorem machineDecidedBy (M : TM m 2) (h : (oneB M || oneB M.reflect) = true) :
     MachineDecidedBy M (decide M) := by
   intro q t
   unfold decide
-  cases hL : leftB M with
+  cases hL : oneB M with
   | true =>
     exact machineDecidedBy_left M hL q t
   | false =>
     rw [hL, Bool.false_or] at h
     exact (machineDecidedBy_left M.reflect h q t.reflect).trans (haltsFrom_reflect M q t)
 
+/-- A loop on `1` that is the only instruction moving left passes the
+    test. -/
+theorem oneB_of_leftB {M : TM m 2} (h : leftB M = true) : oneB M = true := by
+  obtain ⟨q, hq, h1⟩ := List.any_eq_true.1 h
+  unfold loopB at h1
+  rw [Bool.and_eq_true] at h1
+  refine List.any_eq_true.2 ⟨q, hq, List.any_eq_true.2 ⟨1, List.mem_finRange 1, ?_⟩⟩
+  rw [Bool.and_eq_true]
+  refine ⟨h1.2, ?_⟩
+  unfold kindB
+  rw [of_decide_eq_true h1.1]
+  show (!(Decidable.decide (q = q) && Decidable.decide ((1 : Fin 2) = 0) &&
+    Decidable.decide ((1 : Fin 2) = 1))) = true
+  rw [show Decidable.decide ((1 : Fin 2) = 0) = false from by decide, Bool.and_false,
+    Bool.false_and]
+  rfl
+
 /-- The two-symbol machines with a single instruction moving left, or a
-    single one moving right, that is a loop reading and writing `1`. -/
+    single one moving right, that is not a loop reading `0` and writing
+    `1`. -/
 def family : Family m 2 where
-  test M := leftB M || leftB M.reflect
+  test M := oneB M || oneB M.reflect
   decide := decide
   sound := machineDecidedBy
 

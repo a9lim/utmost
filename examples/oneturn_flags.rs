@@ -9,20 +9,25 @@
 //! For every machine of the list (first tab-separated field of each line),
 //! of the class (every orbit representative the enumerator yields, with or
 //! without a halting transition, connected or not), or of a random sample of
-//! tables, this prints three letters.
+//! tables, this prints four letters.
 //!
 //! 1. The test `OneTurn` of `examples/structure.rs` on its own: two symbols
 //!    and a single instruction in one direction.
-//! 2. The test of `Utmost.OneTurn.family`: two symbols, and the single
-//!    instruction in one direction is a loop that reads `1` and writes `1`.
-//! 3. The shape of the single instruction `(q, a) -> (b, d, q')`, for the
+//! 2. The test of `Utmost.OneTurn.family` (`oneB M || oneB M.reflect`): two
+//!    symbols, a single instruction in one direction, and that instruction
+//!    not a loop that reads `0` and writes `1`.
+//! 3. The test `leftB M || leftB M.reflect` of the same file, the shape it
+//!    has an argument of its own for: the single instruction is a loop that
+//!    reads `1` and writes `1`.
+//! 4. The shape of the single instruction `(q, a) -> (b, d, q')`, for the
 //!    direction `d` that has one (left, if both have): `S` if `q' != q`, `P`
-//!    if it writes `0`, `B` if it is a loop reading and writing `1`, `A` if
-//!    it is a loop reading `0` and writing `1`, `-` if the first letter is
-//!    `0`.
+//!    if it is a loop that writes `0`, `B` if it is a loop reading and
+//!    writing `1`, `A` if it is a loop reading `0` and writing `1`, `-` if
+//!    the first letter is `0`.
 //!
-//! `decidability/open4x2/OneTurnFlags.lean` prints the second letter from the
-//! Lean test, so the two can be compared; the recipe is in its header. Half
+//! `decidability/open4x2/OneTurnFlags.lean` prints the second and third
+//! letters from the Lean tests, so the two can be compared; the recipe is in
+//! its header. Half
 //! of a random sample is uniform over tables; in the other half every
 //! instruction moves
 //! one way except with probability `1 / (states * symbols)`, so that tables
@@ -61,10 +66,19 @@ fn single(
     Some(*first)
 }
 
-/// The Lean test on one side: the only instruction moving in direction `dir`
-/// is `(q, 1) -> (1, dir, q)`.
+/// `leftB` on one side: the only instruction moving in direction `dir` is
+/// `(q, 1) -> (1, dir, q)`.
 fn loop_on_one(st: &[(usize, usize, usize, Dir, usize)], dir: Dir) -> bool {
     matches!(single(st, dir), Some((q, 1, 1, _, r)) if q == r)
+}
+
+/// `oneB` on one side: there is exactly one instruction moving in direction
+/// `dir`, and it is not `(q, 0) -> (1, dir, q)`.
+fn one(st: &[(usize, usize, usize, Dir, usize)], dir: Dir) -> bool {
+    match single(st, dir) {
+        Some((q, a, b, _, r)) => !(q == r && a == 0 && b == 1),
+        None => false,
+    }
 }
 
 fn shape(x: (usize, usize, usize, Dir, usize)) -> char {
@@ -86,18 +100,15 @@ fn flags(machine: &Machine) -> String {
     let left = single(&st, Dir::Left);
     let right = single(&st, Dir::Right);
     let tool = two && (left.is_some() || right.is_some());
-    let lean = two && (loop_on_one(&st, Dir::Left) || loop_on_one(&st, Dir::Right));
+    let lean = two && (one(&st, Dir::Left) || one(&st, Dir::Right));
+    let lp = two && (loop_on_one(&st, Dir::Left) || loop_on_one(&st, Dir::Right));
     let sh = if !tool {
         '-'
     } else {
         shape(left.or(right).unwrap())
     };
-    format!(
-        "{}{}{}",
-        if tool { '1' } else { '0' },
-        if lean { '1' } else { '0' },
-        sh
-    )
+    let b = |x: bool| if x { '1' } else { '0' };
+    format!("{}{}{}{}", b(tool), b(lean), b(lp), sh)
 }
 
 /// A small generator, so that the sample needs no dependency.

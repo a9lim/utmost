@@ -40,7 +40,7 @@ takes, and nothing about whether the case's argument is right.
 | B3 | `OneInk`: every instruction writes the same non-blank symbol | 49,728 | 0.1% | **[L]** |
 | B4 | `Pushdown`: every instruction moving one way writes a blank | 810,760 | 1.4% | **[L]** |
 | B5 | `Sustained`: cells the machine has visited cannot carry the head left for ever, or not right | 1,569,289 | 2.8% | **[L]** |
-| B6 | `OneTurn`: a single instruction in one direction | 35,107 | 0.1% | **[Lit]** |
+| B6 | `OneTurn`: a single instruction in one direction | 35,107 | 0.1% | **[L]** for 11,185 (the loop on `1`, section 3.6); **[Lit]** for 23,922 |
 | B7 | `Margin`: the cells beyond the input, on either side, only ever hold one of finitely many words (section 10) | 1,999,873 | 3.6% | **[H]** |
 | B8 | `Typed`: on each side those cells hold finitely many words, or words of finitely many types that fix how the margin answers the head (section 11) | 282,476 | 0.5% | **[H]** |
 | B9 | `Carry`: one side as in B7 or B8; on the other, requests are passed down the margin in a bounded number of ways (section 16) | 121,885 | 0.2% | **[H]** |
@@ -48,7 +48,8 @@ takes, and nothing about whether the case's argument is right.
 
 Read downward, each case holds what the cases above it did not take. So:
 
-- settled with nothing taken from the literature: 55,670,663 orbits (99.5%);
+- settled with nothing taken from the literature: 55,670,663 orbits (99.5%),
+  and 11,185 of B6 since section 3.6 was proved for the loop on `1`;
 - settled if `(3, 2)` and the single-instruction theorem are granted:
   55,844,392 (99.8%);
 - open: **114,161 strongly connected four-state machines (0.2%)**.
@@ -356,7 +357,7 @@ leftmost visited one up to the head holds a symbol some right move writes
 decider's number of steps is as large. At depth 0 the Lean test is not off:
 it passes when no instruction moves left, or none right.
 
-### 3.6 `OneTurn` **[Lean for the loop on `1`; by hand, in part, for the loop on `0`; else Lit]**
+### 3.6 `OneTurn` **[Lean, but for the loop on `0`: by hand in part, else Lit]**
 
 Two symbols and a single left-moving instruction. The tool's test is that and
 nothing more (`lefts == 1`, or one right-moving instruction), tried after the
@@ -365,11 +366,12 @@ three-state orbits. The literature gives the whole case to Pavlotskaya (a
 two-symbol machine with one left instruction has a decidable halting
 problem). I have not read that proof. What follows was worked out here.
 
-**The shapes.** Say the instruction is `δ(q, a) = (b, L, q')`. If `q' ≠ q`,
-no cycle of the state graph moves left on balance and 3.1 applies. If `b = 0`
-every left move writes a blank and 3.4 applies. So what reaches this case is
-a loop that writes `1`, and all 35,107 are that (checked on the list). Two
-shapes are left, by the symbol the loop reads.
+**The shapes.** Say the instruction is `δ(q, a) = (b, L, q')`. If `q' ≠ q`
+the machine never moves left twice in a row, so the head is never more than
+one cell left of the rightmost cell visited; that is 3.1 at its simplest. If
+`q' = q` and `b = 0` every left move writes a blank and 3.4 applies. So what
+reaches this case is a loop that writes `1`, and all 35,107 are that (checked
+on the list). Two shapes are left, by the symbol the loop reads.
 
 | shape | four-state orbits | of them in the Lean core | three-state |
 |---|---:|---:|---:|
@@ -379,7 +381,7 @@ shapes are left, by the symbol the loop reads.
 | | 35,107 | 5,586 | 333 |
 
 "In the Lean core" is what the first eleven routes of the class theorem
-leave (`margin` and `typed` take the rest of the 35,107; section 7).
+leave (`margin` and `typed` take the rest of the 35,107; section 22).
 
 Two facts hold in both shapes, with `hi` the rightmost cell visited. Every
 cell right of the head up to `hi` holds `1`: it was last left by the loop.
@@ -416,15 +418,22 @@ the first `0`, where `δ(q, 0)` halts or is `(c, R, p)`.
    lemma with a bound for each tape gives the decider.
 
 The three claims were first checked by simulation: 3,000 of the 11,185, a
-dozen random tapes each from every state, no exception. In Lean:
-`OneTurn.machineDecidedBy`, test `leftB M || leftB M.reflect`, and
-`OneTurn.family`. The test, written again in Rust
-(`examples/oneturn_flags.rs`), agrees with the Lean one
+dozen random tapes each from every state, no exception.
+
+*In Lean.* `OneTurn.machineDecidedBy`, for any number of states: a two-symbol
+machine with exactly one instruction moving left is decided from every state
+and tape unless that instruction is the loop `δ(q, 0) = (1, L, q)`; the same
+for one moving right. The test is `oneB M || oneB M.reflect`, the family
+`OneTurn.family`. The decider is `Pushdown`'s when every left move writes a
+blank and a bounded simulation otherwise, the crossing lemma applied to the
+depth bound above (or to depth one when `q' ≠ q`). The same test written
+again in Rust (`examples/oneturn_flags.rs`) agrees with the Lean one
 (`decidability/open4x2/OneTurnFlags.lean`) on all 403,361 orbits of `(3, 2)`,
-on 200,000 random `(4, 2)` tables and on the 35,107: it passes on exactly the
-11,185 of shape (B), 4,230 of them in the Lean core, and on 103 of the 333.
-All 11,185 have the loop moving right, so they pass by the mirror image; in
-876 of them the walk reaches `q`, and none of those is in the Lean core.
+on 200,000 random `(4, 2)` tables and on the 35,107. Of the 35,107 it passes
+on exactly the 11,185 of shape (B), 4,230 of them in the Lean core, and of
+the 333 on 103. All 11,185 have the loop moving right, so they pass by the
+mirror image; in 876 of them the walk reaches `q`, and none of those is in
+the Lean core.
 
 **Shape (A): by hand, not in Lean.** The loop runs left turning zeros into
 ones and stops at the first `1`, where `δ(q, 1)` halts or is `(c, R, p)`.

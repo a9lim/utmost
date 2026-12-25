@@ -1,26 +1,35 @@
 import Utmost.OneTurn
 
 /-!
-# The test of `Utmost.OneTurn.family`, from Lean, for a list
+# The tests of `Utmost.OneTurn`, from Lean, for a list
 
 Prints, for each two-symbol machine of a file in standard format (one a line,
-first tab-separated field), one letter `0`/`1`: the test of `OneTurn.family`,
-run by the Lean interpreter. `examples/oneturn_flags.rs` prints the same
-letter second of its three, from a test written again in Rust, so the two can
-be compared. From `lean/`:
+first tab-separated field), two letters `0`/`1`: the test of `OneTurn.family`
+(`oneB M || oneB M.reflect`), and the test of the shape that file has an
+argument of its own for (`leftB M || leftB M.reflect`), run by the Lean
+interpreter. `examples/oneturn_flags.rs` prints the same two letters second
+and third of its four, from tests written again in Rust, so the two can be
+compared. From `lean/`:
 
     ../target/release/examples/oneturn_flags --all 3 2 > all32.txt
     lake env lean --run ../decidability/open4x2/OneTurnFlags.lean 3 all32.txt > lean.txt
-    cut -c1-21,23 all32.txt | diff - lean.txt
+    cut -c1-21,23-24 all32.txt | diff - lean.txt
 
-The `cut` keeps the machine, the tab and the second letter: a `(3, 2)`
-machine is 20 characters long, and a `(4, 2)` machine 27, so there it is
-`cut -c1-28,30`.
+The `cut` keeps the machine, the tab and the two letters: a `(3, 2)` machine
+is 20 characters long, and a `(4, 2)` machine 27, so there it is
+`cut -c1-28,30-31`.
 
-Run on 2026-12-25: no difference on the 403,361 orbits of `(3, 2)`, on a
-random sample of 200,000 `(4, 2)` tables (seed 7), or on the 35,107 orbits of
-`(4, 2)` that the case tree gives to `OneTurn`, of which the test passes on
-11,185.
+Run on 2026-12-25, no difference in either letter:
+
+| list | machines | tool's `OneTurn` | family test | loop on `1` |
+|---|---:|---:|---:|---:|
+| every orbit of `(3, 2)` | 403,361 | 101,050 | 92,588 | 8,477 |
+| random `(4, 2)` tables, seed 7 | 200,000 | 48,002 | 45,036 | 2,949 |
+| the `(4, 2)` orbits the case tree gives to `OneTurn` | 35,107 | 35,107 | 11,185 | 11,185 |
+
+The family test fails on a machine of the tool's `OneTurn` exactly when its
+single instruction in one direction is a loop reading `0` and writing `1`
+(and the other direction does not pass).
 
 Nothing here is part of a proof.
 -/
@@ -58,4 +67,4 @@ def main (args : List String) : IO Unit := do
     let spec := (line.splitOn "\t")[0]!
     if spec.length = 0 then continue
     let M : TM m 2 := freeze (parseTM m 2 spec)
-    out.putStrLn s!"{spec}\t{b (OneTurn.family.test M)}"
+    out.putStrLn s!"{spec}\t{b (OneTurn.family.test M)}{b (OneTurn.leftB M || OneTurn.leftB M.reflect)}"
