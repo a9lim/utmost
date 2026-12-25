@@ -9,25 +9,30 @@
 //! For every machine of the list (first tab-separated field of each line),
 //! of the class (every orbit representative the enumerator yields, with or
 //! without a halting transition, connected or not), or of a random sample of
-//! tables, this prints four letters.
+//! tables, this prints five letters.
 //!
 //! 1. The test `OneTurn` of `examples/structure.rs` on its own: two symbols
 //!    and a single instruction in one direction.
 //! 2. The test of `Utmost.OneTurn.family` (`oneB M || oneB M.reflect`): two
 //!    symbols, a single instruction in one direction, and that instruction
-//!    not a loop that reads `0` and writes `1`.
+//!    not a loop `(q, 0) -> (1, d, q)` with `(q, 1)` writing `0`.
 //! 3. The test `leftB M || leftB M.reflect` of the same file, the shape it
 //!    has an argument of its own for: the single instruction is a loop that
 //!    reads `1` and writes `1`.
-//! 4. The shape of the single instruction `(q, a) -> (b, d, q')`, for the
+//! 4. The test `turnB M || turnB M.reflect`, the shape of
+//!    `lean/Utmost/TurnLoop.lean`: the single instruction is a loop that
+//!    reads `0` and writes `1`, and the same state on a `1` halts or writes
+//!    `1`.
+//! 5. The shape of the single instruction `(q, a) -> (b, d, q')`, for the
 //!    direction `d` that has one (left, if both have): `S` if `q' != q`, `P`
 //!    if it is a loop that writes `0`, `B` if it is a loop reading and
-//!    writing `1`, `A` if it is a loop reading `0` and writing `1`, `-` if
-//!    the first letter is `0`.
+//!    writing `1`; if it is a loop reading `0` and writing `1`, `A` when
+//!    `(q, 1)` halts or writes `1` and `a` when it writes `0`; `-` if the
+//!    first letter is `0`.
 //!
-//! `decidability/open4x2/OneTurnFlags.lean` prints the second and third
-//! letters from the Lean tests, so the two can be compared; the recipe is in
-//! its header. Half
+//! `decidability/open4x2/OneTurnFlags.lean` prints the second, third and
+//! fourth letters from the Lean tests, so the two can be compared; the
+//! recipe is in its header. Half
 //! of a random sample is uniform over tables; in the other half every
 //! instruction moves
 //! one way except with probability `1 / (states * symbols)`, so that tables
@@ -72,16 +77,27 @@ fn loop_on_one(st: &[(usize, usize, usize, Dir, usize)], dir: Dir) -> bool {
     matches!(single(st, dir), Some((q, 1, 1, _, r)) if q == r)
 }
 
+/// The instruction of state `q` on a `1` halts or writes `1`.
+fn turn_keeps(st: &[(usize, usize, usize, Dir, usize)], q: usize) -> bool {
+    st.iter().all(|x| !(x.0 == q && x.1 == 1) || x.2 == 1)
+}
+
+/// `turnB` on one side: the only instruction moving in direction `dir` is
+/// `(q, 0) -> (1, dir, q)`, and `(q, 1)` halts or writes `1`.
+fn loop_on_zero(st: &[(usize, usize, usize, Dir, usize)], dir: Dir) -> bool {
+    matches!(single(st, dir), Some((q, 0, 1, _, r)) if q == r && turn_keeps(st, q))
+}
+
 /// `oneB` on one side: there is exactly one instruction moving in direction
-/// `dir`, and it is not `(q, 0) -> (1, dir, q)`.
+/// `dir`, and it is not `(q, 0) -> (1, dir, q)` with `(q, 1)` writing `0`.
 fn one(st: &[(usize, usize, usize, Dir, usize)], dir: Dir) -> bool {
     match single(st, dir) {
-        Some((q, a, b, _, r)) => !(q == r && a == 0 && b == 1),
+        Some((q, a, b, _, r)) => !(q == r && a == 0 && b == 1) || turn_keeps(st, q),
         None => false,
     }
 }
 
-fn shape(x: (usize, usize, usize, Dir, usize)) -> char {
+fn shape(st: &[(usize, usize, usize, Dir, usize)], x: (usize, usize, usize, Dir, usize)) -> char {
     let (q, a, b, _, r) = x;
     if q != r {
         'S'
@@ -89,8 +105,10 @@ fn shape(x: (usize, usize, usize, Dir, usize)) -> char {
         'P'
     } else if a == 1 {
         'B'
-    } else {
+    } else if turn_keeps(st, q) {
         'A'
+    } else {
+        'a'
     }
 }
 
@@ -102,13 +120,14 @@ fn flags(machine: &Machine) -> String {
     let tool = two && (left.is_some() || right.is_some());
     let lean = two && (one(&st, Dir::Left) || one(&st, Dir::Right));
     let lp = two && (loop_on_one(&st, Dir::Left) || loop_on_one(&st, Dir::Right));
+    let lz = two && (loop_on_zero(&st, Dir::Left) || loop_on_zero(&st, Dir::Right));
     let sh = if !tool {
         '-'
     } else {
-        shape(left.or(right).unwrap())
+        shape(&st, left.or(right).unwrap())
     };
     let b = |x: bool| if x { '1' } else { '0' };
-    format!("{}{}{}{}", b(tool), b(lean), b(lp), sh)
+    format!("{}{}{}{}{}", b(tool), b(lean), b(lp), b(lz), sh)
 }
 
 /// A small generator, so that the sample needs no dependency.
