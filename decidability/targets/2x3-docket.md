@@ -472,3 +472,44 @@ start configuration of a span until it halts, reaches family 1, or reaches
 `(a, 1…)` with `a` odd and at least 3 or `(2, 111…)`. Up to span 9 nothing
 is left over: 224,567 starts of span 9 halt, 67,053 end in family 1 and
 23,308 in family 2.
+
+**The closed set.** Family 2 passes through 55 shapes in its 30 + 25 steps,
+each a word of at most six cells between the blanks and the head and a
+beginning of the right half-tape:
+
+```
+left  (blanks beyond):  nothing, 1, 11, 111, 1111, 2, 21, 211, 2111, 21111, 211111
+right (anything after):  2^i 1^j with i ≤ 5, or a blank half-tape for family 1
+```
+
+So the left automaton holds those eleven words and one state for every other
+half-tape (12 states), and the right one says whether the half-tape is blank
+and otherwise how it begins: the length of the run of 2s at the head up to
+5, and of the run of 1s after it as far as the cycle looks (19 states).
+`noset/m1_sides.py` prints both. The marked set is the greatest closed set
+over them, 244 of 1,368 classes.
+
+Why the search missed it: its side automata are grown to hold one
+configuration or learned from short experiments, and this set needs the left
+word exactly and six cells of the right at once, 12 by 19 states where the
+patched sets had found a few. A parity is not enough either: over the left
+automaton that keeps only the parity of the run of 1s (`2 (11)*`, `2 1 (11)*`
+and so on) 12,450 starts of span 9 are left unresolved, because the cycle
+needs `a ≥ 3` and `k ≥ 3` and not only `a` odd (run).
+
+**Certificate (kernel).** Over those sides the default rank search finds six
+levels, three free and three of dimension 2 with entries 0 and 1, over 3,015
+transitions, in 0.2 s. Every start up to span 9 halts or enters the set (run:
+`--growth 9`, unresolved 0; slowest halt 128 steps, longest run into the set
+111). Weight (1,368 − 244) × 3 × (1 + 3 + 12) = 53,952. The line is in
+`../data/2x3-certs-noset.txt`; `utmost rank 2 3 --from` a list holding the
+machine `--certs` that file `--no-search` reports it read and checked. As a
+Lean module of its own (`docket --lean`) it passes `decide +kernel` in 7 s,
+and `#print axioms` on its `_decided` theorem shows `propext` and
+`Quot.sound`.
+
+```
+L=$(python3 decidability/docket2x3/noset/m1_sides.py | sed -n 1p)
+R=$(python3 decidability/docket2x3/noset/m1_sides.py | sed -n 2p)
+cargo run --release --example docket -- ---1LA1RB_2RB2LB1RA --left "$L" --right "$R" --quiet
+```
