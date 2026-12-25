@@ -1,0 +1,5 @@
+sim
+brute
+__pycache__/
+!sim.c
+!brute.c

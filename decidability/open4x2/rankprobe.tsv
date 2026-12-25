@@ -1,0 +1,50 @@
+machine	result	closed_set	detail	seconds
+0LB0RC_1LA---_1RD0RD_0RA1RB	no rank	side_states=2x1 source=alternate-left-2 classes=16 marked=2	NO RANK: 3 levels, dimensions [1,4,1], 80936 conflicts, 3 closed set(s) tried, 129.12s	129.1
+---0LB_1RB1RC_1LA0RD_1LA1RD	no rank	side_states=1x2 source=alternate-left-1 classes=16 marked=1	NO RANK: 3 levels, dimensions [1,2,1], 71577 conflicts, 3 closed set(s) tried, 85.24s	85.3
+0LB---_0RC0RD_1LA0RC_0RB1RC	rank	side_states=3x1 source=alternate-left-2 classes=24 marked=4	10 levels [1,2,2,1,2,2,2,1,2,1]	0.0
+---0LB_1RB1RC_0LD0RD_1LA1RD	no rank	side_states=1x2 source=alternate-left-1 classes=16 marked=1	NO RANK: 4 levels, dimensions [1,2,2,1], 73424 conflicts, 3 closed set(s) tried, 66.72s	66.8
+---0LB_1LC0LC_0LD0LA_1RD1RB	timeout			150.0
+---0LB_0RC1LC_0LD0LC_1RB0LA	timeout			150.0
+---0LB_0LC1LA_1LD0LD_1RD1RB	rank	side_states=1x2 source=alternate-left-1 classes=16 marked=1	11 levels [1,2,1,2,1,2,1,2,1,2,1]	0.0
+---1LB_0RC0LB_0LD0LC_1RB0LA	rank	side_states=27x11 source=learn-right-1 classes=2376 marked=238	23 levels [1,2,1,2,1,2,1,2,1,2,1,2,1,2,1,2,1,2,1,2,1,2,1]	5.7
+0LB---_1RC0LA_0RB1LD_1RB0LD	rank	side_states=1x3 source=alternate-left-1 classes=24 marked=4	8 levels [1,2,1,2,1,3,1,2]	1.0
+1LA1LB_1LC0RB_1RD---_1LA0RD	rank	side_states=6x1 source=alternate-left-2 classes=48 marked=19	6 levels [1,2,1,2,1,2]	1.4
+0LB0LA_1RC1LB_1RD0LA_1RB---	no rank	side_states=1x2 source=alternate-left-1 classes=16 marked=3	NO RANK: 6 levels, dimensions [1,2,2,1,2,2], 69126 conflicts, 3 closed set(s) tried, 70.92s	71.0
+0LB0LA_1RB1RC_1RD0LC_1LA---	rank	side_states=42x12 source=learn-right-1 classes=4032 marked=472	11 levels [1,2,1,2,1,2,2,1,2,1,2]	12.1
+0LB0LA_1RC1LB_1RD1RC_1RA---	rank	side_states=1x7 source=alternate-left-1 classes=56 marked=20	6 levels [1,2,1,2,1,2]	0.9
+0LB---_1RC1LB_1RD1RC_1RA0LD	rank	side_states=1x8 source=alternate-left-1 classes=64 marked=25	10 levels [1,2,1,2,1,2,1,2,1,2]	1.1
+1LA1LB_1LC---_1RD0RC_1LA0RD	rank	side_states=6x1 source=alternate-left-2 classes=48 marked=19	8 levels [1,2,1,2,1,2,1,2]	0.8
+---0LB_0LC0RD_1LD1LB_1RB0RA	rank	side_states=19x6 source=learn-right-1 classes=912 marked=189	29 levels [1,2,1,2,1,2,1,2,1,2,1,2,1,2,1,2,1,2,1,2,1,2,1,2,2,1,2,1,2]	1.7
+---1LB_0LC1RD_1LD0LB_0RB0RA	rank	side_states=3x4 source=learn-right-1 classes=96 marked=37	14 levels [1,2,1,2,1,2,2,1,2,1,2,1,2,1]	0.6
+---0LB_0RC1LD_1LB1RC_1LC1LA	timeout			150.1
+---0LB_1RC1LB_1RA1RD_0LB0RC	rank	side_states=1x1 source=alternate-left-1 classes=8 marked=0	5 levels [1,2,1,3,2]	0.1
+0LB0LA_1RB1RC_1RD---_1LA0LD	rank	side_states=68x12 source=learn-right-1 classes=6528 marked=705	12 levels [1,2,1,2,1,2,1,2,1,2,1,2]	39.1
+---1LB_0LC0LB_1RD0LD_0RB0LA	rank	side_states=21x6 source=learn-left-1 classes=1008 marked=107	16 levels [1,2,1,2,1,2,1,2,1,2,1,2,2,1,2,1]	1.2
+---1LB_1RC0RA_0RB1LD_1RB0LD	rank	side_states=1x3 source=alternate-left-1 classes=24 marked=4	8 levels [1,2,1,2,1,3,1,2]	1.1
+---0LB_0LC1LA_0LD0RB_1RD1RB	rank	side_states=1x3 source=alternate-left-1 classes=24 marked=8	9 levels [1,2,1,2,1,2,1,2,1]	0.1
+---1LB_1RC0LB_1RD1RA_0RC1LC	rank	side_states=1x3 source=alternate-left-1 classes=24 marked=4	5 levels [1,2,3,1,2]	1.0
+---1LB_1RC0LB_1RD1RA_0RC1LB	rank	side_states=1x3 source=alternate-left-1 classes=24 marked=4	6 levels [1,2,1,3,1,2]	1.1
+---0LB_0LC1LA_0LD0LD_1RD1RB	rank	side_states=1x4 source=alternate-left-1 classes=32 marked=9	7 levels [1,2,1,2,1,2,1]	0.1
+---1LB_0RC0RB_1LD1RC_1LD1LA	no rank	side_states=2x1 source=alternate-left-2 classes=16 marked=2	NO RANK: 4 levels, dimensions [1,2,1,2], 120190 conflicts, 3 closed set(s) tried, 46.85s	46.9
+---0LB_0LC1LA_1RB0LD_1RD1RB	rank	side_states=1x5 source=alternate-left-1 classes=40 marked=13	9 levels [1,2,1,2,1,2,1,2,1]	0.1
+---0LB_1RA1RC_0LD0RB_1RB1LD	rank	side_states=1x1 source=alternate-left-1 classes=8 marked=0	5 levels [1,2,1,3,2]	0.2
+---0LB_0LC1LB_1RD0LC_1RC1RA	rank	side_states=7x4 source=alternate-left-2 classes=224 marked=62	12 levels [1,2,1,2,3,1,2,3,1,2,1,2]	25.5
+0LB0LA_1RB0RC_1RD0LC_1LA---	rank	side_states=27x4 source=learn-right-1 classes=864 marked=182	18 levels [1,2,1,2,1,2,1,2,1,2,1,3,1,2,2,1,2,1]	2.4
+---1LB_0RC0RB_0RD1RC_1LD1LA	no rank	side_states=2x1 source=alternate-left-2 classes=16 marked=1	NO RANK: 5 levels, dimensions [1,2,1,2,2], 122167 conflicts, 3 closed set(s) tried, 31.16s	31.2
+---1LB_0RC0LB_1RD1RC_1LA0LD	rank	side_states=6x19 source=learn-left-1 classes=912 marked=174	18 levels [1,2,1,2,1,2,1,2,1,2,1,2,1,2,1,2,1,2]	32.9
+---1LB_1RB0RC_0LD1LC_0LB0LA	rank	side_states=3x2 source=alternate-left-2 classes=48 marked=11	14 levels [1,2,1,2,1,2,1,2,1,2,1,2,1,2]	6.5
+---0LB_0LC1LA_0LD0LC_1RD1RB	rank	side_states=1x4 source=alternate-left-1 classes=32 marked=9	8 levels [1,2,1,2,1,2,1,2]	0.0
+1LB---_1LC1RD_1LA0RC_1RB0RB	no rank	side_states=5x1 source=alternate-left-2 classes=40 marked=7	NO RANK: 5 levels, dimensions [1,2,1,2,4], 267697 conflicts, 3 closed set(s) tried, 102.24s	102.3
+---1LB_0LC0LA_1RC0RD_0LB1LD	rank	side_states=1x2 source=alternate-left-1 classes=16 marked=1	9 levels [1,2,1,2,1,2,1,2,1]	0.0
+---0LB_1RC1LB_0LB1RD_1RA0RC	rank	side_states=1x1 source=alternate-left-1 classes=8 marked=0	6 levels [1,2,1,3,1,2]	0.7
+---0LB_1RC1LB_0LB1RD_0RA0RC	rank	side_states=1x1 source=alternate-left-1 classes=8 marked=0	6 levels [1,2,1,3,1,2]	0.9
+---0LB_1RC1LB_1LD1RD_1RA0RC	rank	side_states=1x1 source=alternate-left-1 classes=8 marked=0	7 levels [1,2,2,2,3,1,2]	0.3
+---0LB_1RA0RC_0LD1RB_1RC1LD	rank	side_states=1x1 source=alternate-left-1 classes=8 marked=0	6 levels [1,2,1,3,1,2]	0.2
+---0LB_1RC1LA_1RD1RC_1LB1LD	no rank	side_states=1x1 source=alternate-left-1 classes=8 marked=0	NO RANK: 1 levels, dimensions [1], 53401 conflicts, 1 closed set(s) tried, 7.02s	7.0
+---1LB_0RC0RA_1RB1LD_1RC0LD	rank	side_states=1x3 source=alternate-left-1 classes=24 marked=4	6 levels [1,2,1,3,1,2]	1.6
+---1LB_1RC0LB_1RD1LB_0RC0RA	rank	side_states=1x3 source=alternate-left-1 classes=24 marked=4	7 levels [1,2,1,2,3,1,2]	1.8
+---1LB_1RC0LB_1RD1LB_0RC1RA	rank	side_states=1x3 source=alternate-left-1 classes=24 marked=4	7 levels [1,2,1,2,3,1,2]	1.7
+---1LB_1RC0LA_1RD1RC_1LB1LD	no rank	side_states=1x1 source=alternate-left-1 classes=8 marked=0	NO RANK: 2 levels, dimensions [1,2], 53764 conflicts, 1 closed set(s) tried, 6.55s	6.6
+0LB---_1RA1RC_0LD0RB_1RB1LD	rank	side_states=1x4 source=alternate-left-1 classes=32 marked=11	6 levels [1,2,1,3,1,2]	1.4
+---1LB_1LA0RC_0LD1RB_1RC1LD	no rank	side_states=8x3 source=learn-right-1 classes=192 marked=83	NO RANK: 10 levels, dimensions [1,2,1,2,1,2,1,2,1,2], 171381 conflicts, 3 closed set(s) tried, 58.51s	58.5
+0LB1RC_1LA0LD_1LB0RC_1RB---	rank	side_states=4x3 source=alternate-left-5 classes=96 marked=32	10 levels [1,2,1,2,1,2,3,3,1,2]	24.5
