@@ -232,6 +232,15 @@ UTM encoders (`StandardUTMWitness` / `UniformUTMWitness`) must be computable
   irreducible, has a halting transition and is accepted by no route of `L`,
   and `Route.decidedBy_of_core` decides a class from the class one state
   smaller and a decider for that core.
+- `Utmost/CellRoute.lean` — The decider of a class table over routes:
+  `Cell.decideRoutes` is `Cell.decide` with a list of routes where that takes
+  a family, `Route.Matches L fs` says the routes are the families of a list
+  in its order, and `Cell.decide_eq_decideRoutes` and `Cell.decidedBy_routes`
+  carry the decider and the class theorem over. A class names
+  `decideRoutes` as its decider, so that `#print axioms` on it shows none of
+  the families' proofs, and its table is still checked against the family.
+  It is a module of its own because the chunks of a table import
+  `Utmost/Cell.lean`, and Lake checks them again when that changes.
 - `Decidability.lean` — Root import for proved decidable cells (`Decidability/M2N3.lean`, `M4N2.lean`, …).
 - `Decidability/Samples.lean` — Four emitted non-halting certificates checked
   by `decide +kernel`. They exercise the format; no cell rests on them.
@@ -281,11 +290,16 @@ UTM encoders (`StandardUTMWitness` / `UniformUTMWitness`) must be computable
   of its test, and `Decidability.M3N2.family`, the union of the six the
   table is checked against (the two widest windows cost more than the
   certificates of their machines and are left out).
+- `Decidability/M3N2/Routes.lean` — `Decidability.M3N2.routes`, the tests and
+  deciders of the table's six families with no proof attached, and
+  `routes_match`, which says they are those families in their order.
 - `Decidability/M3N2.lean` — The class `(3, 2)`: `Decidability.M3N2.decide`,
-  `Decidability.M3N2.decidedBy : DecidedBy decide` over the table
-  `Generated.M3N2.Table`, and `four_of_irreducible`, which hands that theorem
-  to `M4N2.decidedBy_of_three`. Not imported by `Decidability.lean` and not
-  part of the default build; see "The class (3, 2)" below.
+  stated over `routes` (`Cell.decideRoutes`) so that its axioms are `propext`
+  and `Quot.sound`; `Decidability.M3N2.decidedBy : DecidedBy decide` from the
+  table `Generated.M3N2.Table`, which is checked against `family`
+  (`Cell.decidedBy_routes`); and `four_of_irreducible`, which hands that
+  theorem to `M4N2.decidedBy_of_three`. Not imported by `Decidability.lean`
+  and not part of the default build; see "The class (3, 2)" below.
 - `Routes.lean` — The executable `routes`: for each machine on standard input
   it prints the first family of `Decidability.M3N2.named` that accepts it, by
   running the Lean tests compiled. The emitter reads its output in place of a
@@ -338,6 +352,8 @@ root:
 rm -rf lean/Generated/M2N3
 cargo run --release -- rank 2 3 --families frontier,never-left --threads 24 \
     --certs decidability/data/2x3-certs-raised.txt \
+    --certs decidability/data/2x3-certs-docket.txt \
+    --certs decidability/data/2x3-certs-noset.txt \
     --proved decidability/data/2x3-proved.tsv \
     --certs-out target/2x3-certs.txt --out target/2x3-missing.tsv \
     --lean Generated.M2N3.Table --lean-root lean \
@@ -353,10 +369,19 @@ family decides and that has neither a certificate in a `--certs` file nor a
 theorem in a `--proved` file, and writes `lean/Generated/M2N3/Table.lean` and
 the modules under `lean/Generated/M2N3/Table/` (`.gitignore` leaves
 `lean/Generated/` out). `rm -rf lean/Generated/M2N3` comes first because the
-emitter refuses to write next to part modules of an earlier layout. The
-certificates found are kept in `target/2x3-certs.txt`; to emit again without
-searching, replace `--certs-out target/2x3-certs.txt` by
-`--certs target/2x3-certs.txt --no-search`. The second command builds the
+emitter refuses to write next to part modules of an earlier layout. Six
+machines still have neither a certificate nor a theorem, so for now the
+command needs `--allow-missing` to write a table at all (see below).
+
+The certificates are not in the repository, apart from the few found by hand
+or at a raised effort in the three `--certs` files. The other 91,095 are what
+the search of this command finds, and `--certs-out` stores them in
+`target/2x3-certs.txt` (51 MB): 5,368 CPU-seconds here, about 90 CPU-minutes,
+and ten minutes of wall time at best, because four machines take five to six
+minutes each. To emit again without searching, replace
+`--certs-out target/2x3-certs.txt` by
+`--certs target/2x3-certs.txt --no-search`; that takes seconds, and a table
+emitted from the store is the one the search would emit. The second command builds the
 table and then `Decidability/M2N3.lean`, whose last two lines print the axioms
 of the decider and of the theorem.
 
