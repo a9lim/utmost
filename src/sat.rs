@@ -105,6 +105,10 @@ pub struct Solver {
     pub conflicts: u64,
     pub decisions: u64,
     pub propagations: u64,
+    /// When set, [`Solver::solve`] answers [`Outcome::Unknown`] once this
+    /// moment has passed, as it does when the conflict budget runs out. It
+    /// looks at the clock every few hundred conflicts.
+    pub deadline: Option<std::time::Instant>,
 }
 
 impl Default for Solver {
@@ -157,7 +161,13 @@ impl Solver {
             conflicts: 0,
             decisions: 0,
             propagations: 0,
+            deadline: None,
         }
+    }
+
+    /// Whether the deadline, if any, has passed.
+    fn out_of_time(&self) -> bool {
+        self.deadline.is_some_and(|d| std::time::Instant::now() >= d)
     }
 
     /// A fresh variable, as its positive literal.
@@ -650,6 +660,9 @@ impl Solver {
             self.ok = false;
             return Outcome::Unsat;
         }
+        if self.out_of_time() {
+            return Outcome::Unknown;
+        }
         let limit = self.conflicts.saturating_add(max_conflicts);
         let mut restarts = 0u64;
         let mut until_restart = 100 * luby(0);
@@ -674,7 +687,7 @@ impl Solver {
                 self.var_inc /= 0.95;
                 self.cla_inc /= 0.999;
                 until_restart = until_restart.saturating_sub(1);
-                if self.conflicts >= limit {
+                if self.conflicts >= limit || (self.conflicts % 256 == 0 && self.out_of_time()) {
                     self.cancel_until(0);
                     return Outcome::Unknown;
                 }

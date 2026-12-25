@@ -156,10 +156,20 @@ Lean, one machine at a time (`decidability/certificates.md`):
    604,999 least codes), is accepted by a family (139,471, by `Frontier` and
    `NeverLeft`), has a closed set and rank (91,095: the whole search was
    run), or has a decider and theorem of its own filed under its code
-   (`Cell.Proved`; none yet). 33 machines have none of these and are listed
-   in `decidability/data/2x3-no-certificate.tsv`. Until they are settled the
-   emitter stops, and the kernel has checked 22 of the 1,432 chunks, so
-   nothing is claimed for the cell. The one-state theorem and
+   (`Cell.Proved`; none yet). The default and raised searches left 33
+   machines with none of these (`decidability/data/2x3-no-certificate.tsv`).
+   22 of them now have a certificate over a closed set whose side automata
+   are refined by a small labelling automaton (a window of cells next to
+   the head, a parity, or the machine's own round count):
+   `decidability/data/2x3-certs-docket.txt`, each checked in the kernel on
+   its own. **11 machines remain**, with what is known of each in
+   `decidability/targets/2x3-docket.md`: four walk-and-sweep counters, two
+   quadratic machines of one family, three linear-time zigzags, and two for
+   which no closed set is known. Until they are settled the emitter stops,
+   so nothing is claimed for the cell. Kernel memory grows with the size of
+   a certificate (about 3 GB and 10 to 14 GB per million units of the
+   emitter's weight), so 8 certificates of weight 1.5 to 16 million need
+   their check split into pieces before a 61 GB machine can run it. The one-state theorem and
    `NeverLeft.decide` no longer mention `Classical.choice`. The estimate for
    the full kernel check is 7 to 8 CPU-hours.
 3. **First new decidable cell, `(4, 2)`:** the lone open cell in the gap with
