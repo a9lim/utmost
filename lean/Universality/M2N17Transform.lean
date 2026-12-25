@@ -306,6 +306,86 @@ theorem cellOut_sym1 (b : Fin k) :
   simp only [List.headD_cons, List.tail_cons, List.getD_cons_succ, List.drop_succ_cons,
     getD_append_length, drop_append_length_succ]
 
+theorem famBody_pos (i : Nat) : ∀ x ∈ famBody S i, 1 ≤ x := by
+  have := mu_ge S
+  intro x hx
+  rw [famBody, List.mem_append, List.mem_flatMap] at hx
+  rcases hx with ⟨a, _, hxa⟩ | hx
+  · obtain ⟨x0, y0, hxy, hx0, hy0⟩ := seg_eq S a
+    rw [hxy] at hxa
+    simp at hxa
+    rcases hxa with rfl | rfl | rfl <;> omega
+  · simp [om] at hx
+    rcases hx with rfl | rfl <;> omega
+
+/-! ## Reads -/
+
+/-- Two consecutive reads in one family below the top: both legal, and the
+    stale list is as before. -/
+theorem lsteps_pair {u₁ u₂ v₁ v₂ f i₁ i₂ : Nat} {rest : List Nat} (c : Bool) (hf : f ≤ k + 3)
+    (h₁ : locate (compile S) u₁ = some (f, i₁)) (h₂ : locate (compile S) u₂ = some (f, i₂))
+    (t₁ : ∀ x ∈ (cellOut (compile S) f i₁).tail, 1 ≤ x)
+    (t₂ : ∀ x ∈ (cellOut (compile S) f i₂).tail, 1 ≤ x) :
+    LSteps (compile S) 2 ⟨u₁ :: v₁ :: u₂ :: v₂ :: rest, st (k + 3) c⟩
+      ⟨rest ++ cellOut (compile S) f i₁ ++ cellOut (compile S) f i₂, st (k + 3) c⟩ := by
+  have a := lsteps_read (v := v₁) (rest := u₂ :: v₂ :: rest) h₁ (take_st c hf) t₁
+  have b := lsteps_read (v := v₂) (rest := rest ++ cellOut (compile S) f i₁)
+    (σ := toggle (st (k + 3) c) f) h₂ (by rw [take_toggle]; exact take_st c hf) t₂
+  rw [toggle_toggle] at b
+  exact a.trans b
+
+theorem lsteps_mu (c : Bool) (v : Nat) (rest : List Nat) :
+    LSteps (compile S) 1 ⟨mu S :: v :: rest, st (k + 3) c⟩
+      ⟨rest ++ [mu S, mu S], st (k + 3) (!c)⟩ := by
+  have := mu_ge S
+  have a := lsteps_read (v := v) (rest := rest) (locate_mu S) (take_st c (Nat.le_refl _))
+    (by rw [cellOut_mu]; intro x hx; simp at hx; omega)
+  rwa [cellOut_mu, toggle_st] at a
+
+theorem lsteps_om (c : Bool) (v : Nat) (rest : List Nat) :
+    LSteps (compile S) 1 ⟨om S :: v :: rest, st (k + 3) c⟩
+      ⟨rest ++ [om S], st (k + 3) (!c)⟩ := by
+  have a := lsteps_read (v := v) (rest := rest) (locate_om S) (take_st c (Nat.le_refl _))
+    (by rw [cellOut_om]; intro x hx; simp at hx)
+  rwa [cellOut_om, toggle_st] at a
+
+theorem lsteps_tt (c : Bool) (v₁ v₂ : Nat) (rest : List Nat) :
+    LSteps (compile S) 2 ⟨tAddr :: v₁ :: tAddr :: v₂ :: rest, st (k + 3) c⟩
+      ⟨rest ++ [mu S] ++ [mu S], st (k + 3) c⟩ := by
+  have a := lsteps_pair S (v₁ := v₁) (v₂ := v₂) (rest := rest) c (by omega) (locate_t S) (locate_t S)
+    (by rw [cellOut_t]; intro x hx; simp at hx) (by rw [cellOut_t]; intro x hx; simp at hx)
+  rwa [cellOut_t] at a
+
+theorem lsteps_ww (c : Bool) (v₁ v₂ : Nat) (rest : List Nat) :
+    LSteps (compile S) 2 ⟨wAddr :: v₁ :: (wAddr + 1) :: v₂ :: rest, st (k + 3) c⟩
+      ⟨rest ++ [mu S, wAddr, tAddr] ++ [wAddr + 1, tAddr], st (k + 3) c⟩ := by
+  have a := lsteps_pair S (v₁ := v₁) (v₂ := v₂) (rest := rest) c (by omega) (locate_w S) (locate_w' S)
+    (by rw [cellOut_w]; intro x hx; simp [wAddr, tAddr] at hx; omega)
+    (by rw [cellOut_w']; intro x hx; simp [tAddr] at hx; omega)
+  rwa [cellOut_w, cellOut_w'] at a
+
+/-- The two reads of an active segment. -/
+theorem lsteps_sym (c : Bool) (b : Fin k) (v₁ v₂ : Nat) (rest : List Nat) :
+    LSteps (compile S) 2
+      ⟨base S b.val :: v₁ :: (base S b.val + (3 * (prodAt S b.val).length + 2)) :: v₂ :: rest,
+        st (k + 3) c⟩
+      ⟨rest ++ (famBody S b.val ++ [wAddr, tAddr]) ++ [wAddr + 1, tAddr], st (k + 3) c⟩ := by
+  have hl := length_fam S b.val
+  have h0 : locate (compile S) (base S b.val) = some (b.val + 3, 0) := by
+    have := locate_sym S b 0 (by omega)
+    rwa [Nat.add_zero] at this
+  have a := lsteps_pair S (v₁ := v₁) (v₂ := v₂) (rest := rest) c (by have := b.isLt; omega) h0
+    (locate_sym S b (3 * (prodAt S b.val).length + 2) (by omega))
+    (by
+      rw [cellOut_sym0]; intro x hx
+      have hx' := List.mem_of_mem_tail hx
+      rw [List.mem_append] at hx'
+      rcases hx' with h | h
+      · exact famBody_pos S _ x h
+      · simp [wAddr, tAddr] at h; omega)
+    (by rw [cellOut_sym1]; intro x hx; simp [tAddr] at hx; omega)
+  rwa [cellOut_sym0, cellOut_sym1] at a
+
 end Compile
 
 end M2N17
