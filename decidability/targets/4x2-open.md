@@ -313,6 +313,13 @@ finds a rank (14 levels). It would decide #34 on the background `1^∞`.
 
 ## 6. Loops without fuel: #2, #4, #27, and why no rank exists
 
+*Since decided (2026-12-25).* All three are decided in Lean
+(`lean/Decidability/M4N2Free.lean`) by a certificate with a third part, a
+regular set that cuts the loop and is proved by the macro rules below to
+halt or enter the closed set; the rank falls outside both.
+[`../certificates.md`](../certificates.md) has the construction. What follows
+stands: no rank exists without that third part.
+
 ### #2 `---0LB_1RB1RC_1LA0RD_1LA1RD` and #4 `---0LB_1RB1RC_0LD0RD_1LA1RD`
 
 `S(a; b) = B:1^a[0]0 1^b`, blank elsewhere. For #2 (`A0` halts, `A1→0LB`,
