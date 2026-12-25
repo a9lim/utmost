@@ -677,7 +677,8 @@ Run on 2026-12-25, for the Lean families:
   (`examples/family_flags.rs`; the test functions are copies).
 - The five Lean tests (`OneSided.family`, `Fenced.family`, `OneInk.family`,
   `Pushdown.family`, `Sustained.family 3`), run by the Lean interpreter on
-  the same files and compared line by line: no difference on the 153,929
+  the same files (`decidability/open4x2/FamilyFlags.lean`) and compared line
+  by line: no difference on the 153,929
   orbits of `(3, 2)` (`utmost enum 3 2 --list`), nor on 60,000 random tables
   of `(4, 2)`, 30,000 of `(3, 3)`, 20,000 of `(5, 2)` and 20,000 of `(2, 4)`
   **[N]**. That the tests agree on every table is argued in the modules and
