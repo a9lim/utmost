@@ -11,6 +11,7 @@ import Utmost.OneInk
 import Utmost.DeadHalt
 import Utmost.Margin
 import Utmost.Typed
+import Utmost.Carry
 import Decidability.M2N2
 
 /-!
@@ -22,15 +23,17 @@ the four-state core are (`decidedBy_of_core`).
 
 **The routes.** `routes` lists every family that is a test on the table and
 proved for any number of states and symbols, each as a test and a decider
-with no proof attached (`Utmost.Route`). There are fifteen, in the order that
+with no proof attached (`Utmost.Route`). There are sixteen, in the order that
 costs the kernel least for a machine the first of them to accept decides:
 
 1. the five of section 3 of the note, in the order of its tree, each read off
    the table: `one-sided`, `fenced`, `one-ink`, `pushdown`, `sustained-3`;
 2. `dead-halt-20` (`Utmost/DeadHalt.lean`), then `frontier`, `absorb` and
    `first-visit`, also read off the table;
-3. `margin` and `typed` (`Utmost/Margin.lean`, `Utmost/Typed.lean`, with the
-   bounds of the tool), which search for a table and check it;
+3. `margin`, `typed` and `carry` (`Utmost/Margin.lean`, `Utmost/Typed.lean`,
+   `Utmost/Carry.lean`, with the bounds of the tool), which search for a
+   table and check it; `carry` is the family for single cells, without the
+   blocks of two or three cells of the hand argument;
 4. the four windows of `Utmost/Window.lean`, last: on `(4, 2)` the two narrow
    ones accept nothing `margin` does not, the two wide ones next to nothing,
    and a wide window costs the kernel seconds where it fails.
@@ -83,6 +86,7 @@ def routes : List (Route m n) := [
     FirstVisit.decide⟩,
   ⟨"margin", Margin.test 64 32 4096, Margin.decide 4096 32⟩,
   ⟨"typed", Typed.test 64 32 4096, Typed.decide 64 32 4096⟩,
+  ⟨"carry", Carry.test, Carry.decide⟩,
   ⟨"window-cell", fun M => Window.winTest M 0 0 || Window.winTest M.reflect 0 0,
     Window.decide 0 0⟩,
   ⟨"window-1", fun M => Window.winTest M 1 0 || Window.winTest M.reflect 1 0,
@@ -112,6 +116,7 @@ theorem routes_sound : Route.AllSound (routes : List (Route m n)) :=
     sound_mk _ _ _ FirstVisit.machineDecidedBy,
     sound_mk _ _ _ (Margin.machineDecidedBy 64 32 4096),
     sound_mk _ _ _ (Typed.machineDecidedBy 64 32 4096),
+    sound_mk _ _ _ (fun _ h => Carry.machineDecidedBy h),
     sound_mk _ _ _ (Window.machineDecidedBy 0 0),
     sound_mk _ _ _ (Window.machineDecidedBy 1 0),
     sound_mk _ _ _ (Window.machineDecidedBy 2 1),
@@ -188,15 +193,16 @@ theorem windowed_test :
 theorem windowed_decided : MachineDecidedBy windowed (Window.decide 3 2 windowed) :=
   Window.machineDecidedBy 3 2 windowed windowed_test
 
-/-- No route before the last accepts it. -/
-theorem windowed_late : Route.accepts (routes.take 14) windowed = false := by
+/-- None of the first eleven routes accepts it. `carry`, the twelfth, does,
+    and so does the last window. -/
+theorem windowed_late : Route.accepts (routes.take 11) windowed = false := by
   decide +kernel
 
 /-- It is not in the core. -/
 theorem windowed_not_core : ¬ Core windowed := by
   intro h
   have hacc : Route.accepts routes windowed = true :=
-    Route.accepts_of_getElem? routes 14 "window-3"
+    Route.accepts_of_getElem? routes 15 "window-3"
       (fun M => Window.winTest M 3 2 || Window.winTest M.reflect 3 2) (Window.decide 3 2)
       windowed rfl windowed_test
   rw [h.2.2] at hacc

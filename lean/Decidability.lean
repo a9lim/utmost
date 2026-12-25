@@ -7,6 +7,7 @@ import Decidability.FamilySamples
 import Decidability.MarginSamples
 import Decidability.TypedSamples
 import Decidability.OneTurnSamples
+import Decidability.CarrySamples
 import Decidability.M2N3Slow
 import Decidability.OneSymbol
 import Decidability.OneState

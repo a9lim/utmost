@@ -1551,6 +1551,94 @@ simulation on 80 of the machines that need blocks, 20 inputs each: 796
 "halts" confirmed, 784 "never" with no halt in 300,000 steps, at most 5
 levels **[N]**.
 
+**In Lean [L]** (2026-12-25). `lean/Utmost/Carry.lean`, with single cells
+(no blocks):
+
+    Carry.machineDecidedBy : Carry.test M = true →
+      MachineDecidedBy M (Carry.decide M)
+
+for any number of states and symbols, with `Carry.family`, and under it
+
+    Carry.decided_of_certs : testC D K a p cL C M = true →
+      MachineDecidedBy M (decideC K a p G cL C M)
+
+where `cL` is what `Typed` is given for the left side (a table of `Margin`
+or a typing), `C` holds the tables of the right margin, and `a`, `p` say
+where the numbers of chains repeat. `Carry.test` runs the searches and tries
+the machine and its mirror image, first with a table of `Margin` for the
+other side and then with what `Typed.find` gives. The test and the decider
+depend on `propext` and `Quot.sound`, the theorems on `Classical.choice` as
+well.
+
+- **A gap in the argument above, and its repair.** Lemma B takes "behave
+  alike" under *every* sequence of answers, and Lemmas C and C′ count the
+  states of a driver that are met under the answers that *can* come back.
+  The two do not fit: under an answer that cannot come back a cell makes
+  moves that are not among its ways (in the model, a cell dealing with `A`
+  that was answered `B` would go out again in `A`, and the one way of `A`
+  goes out in `B`), so a driver has
+  behaviours that the count does not bound, and "boundedly many states,
+  hence finitely many behaviours, hence the procedure stops" does not follow
+  as written. In Lean two exits behave alike if they do under the answers of
+  the table `back` (`Bisim`). Then Lemma B needs what the hand proof did not:
+  that a cell only ever gives the cells before it answers of `back`, and
+  only deals with requests in states and on symbols of the tables. That is
+  `cong`, and it is where the closure of the tables (`Closed`) is used. The
+  conclusion of section 16 stands.
+- **The tables are checked, not built.** `Closed` asks that `held`, `back`,
+  `seen` (the states and symbols of a cell dealing with a request) and
+  `ways` be closed under the instructions, not that they be least. The
+  search `findC` gives the least ones and is not proved.
+- **Boundedly many chains.** The tool's test (every state that recurs has a
+  single way to a live state) is replaced by a computation: the numbers of
+  chains of length `d` by last state are a linear recurrence `V`, and the
+  test is `V a = V (a + p)` with `a = 2m + 2` and `p` the least common
+  multiple of `1, …, m` (`boundB`, `ch_le`). The two agreed on every machine
+  tried (below).
+- **Levels and drivers.** There is no type of drivers and no `push`. Level
+  `d` is one system (`xstep`) on the cells given and `d` more, with the left
+  margin as a side and an exit on the right; "one more cell" is `snoc`.
+  Lemma A is `out_halt_of_halts`, Lemma B `never_of_sim`.
+- **Why the procedure stops.** Not by Moore's bound. The states the exit of
+  level `d` can be in (`Cd`) are named by the cells given, the state of the
+  left margin, the place of the chain in the list of chains, and the state:
+  fewer than `K = n^h · sL · B · m` names, whatever `d`. A level has a table
+  of what each name does under each answer; there are at most
+  `(K + 3)^(Km + 1)` tables; two levels with the same table behave alike
+  (`deep_halt`). The decider goes up that many levels at most. It compares
+  each exit with the earlier ones by searching for a closed list of pairs
+  and checking it (`check`, `bisimB`), so it stops no later than the hand
+  procedure would, while the list fits the fuel of the search (4,096 pairs
+  in `Carry.decide`); the bound is only what makes it total.
+- **Not done: blocks.** With single cells the family takes 114,454 of the
+  121,885; the 7,431 that keep a digit on two or three cells are left. Of
+  the 104,734 that the first eleven routes of section 22 leave
+  (`lake exe cores 4 2 11` on the 121,885), it takes 98,416 and leaves
+  6,318: as a route it would bring the 207,620 to 109,204 (a count).
+
+Compared with the tool, side by side (`examples/carry_flags.rs` against
+`decidability/open4x2/CarryFlags.lean`): the two letters of section 11, a
+flag for each side saying that it passes requests on in boundedly many ways
+with single cells, and the test. No difference on all 153,929 orbits of
+`(3, 2)` (153,065 pass), on 60,000 random tables of `(4, 2)` (seed 20261225;
+55,792 pass), or on the tool's 121,885 machines of this case (114,454 pass,
+7,431 need blocks). The decider against simulation, on 40 of the 114,454
+drawn at random and 20 random inputs each (up to 7 cells, any state): 397
+"halts" and 403 "never", all agreeing with a run of 200,000 steps **[N]**.
+
+In the kernel (`decide +kernel`), over those 40: 0.66 s a machine on average
+for `Carry.test`, which runs the searches (median 0.28 s, at most 5.0 s).
+The eleven above 0.9 s are three whose other side needs a typing and eight
+in which both sides pass requests on in boundedly many ways and the search
+for a table of `Margin` first fails on the one that is not finite. For the
+model, 0.4 s for `Carry.test` and 70 ms for
+`testC` on tables written out (`lean/Decidability/CarrySamples.lean` has
+both forms, and three more machines). A class proof would want the second.
+The decider is not for long tapes: its fuel is a tower in the number of
+cells given, and the number is computed before the first level. Four
+decisions for `---0LB_1RB0RC_1LD0RB_1LA1LA` take 0.2 s on 14 cells, 0.7 s on
+16 and 5 s on 18.
+
 ## 17. What is left after `Carry`
 
 Added 2026-12-26. 114,161 strongly connected four-state machines. Among
