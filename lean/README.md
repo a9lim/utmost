@@ -397,6 +397,7 @@ cargo run --release -- rank 2 3 --families frontier,never-left --threads 24 \
     --proved decidability/data/2x3-proved-docket.tsv \
     --proved decidability/data/2x3-proved-quadratic.tsv \
     --proved decidability/data/2x3-proved-zigzag.tsv \
+    --proved decidability/data/2x3-proved-shift.tsv \
     --certs-out target/2x3-certs.txt --out target/2x3-missing.tsv \
     --lean Generated.M2N3.Table --lean-root lean \
     --chunk-certs 64 --chunk-rows 371293 --chunk-weight 150000 \
@@ -411,9 +412,9 @@ family decides and that has neither a certificate in a `--certs` file nor a
 theorem in a `--proved` file, and writes `lean/Generated/M2N3/Table.lean` and
 the modules under `lean/Generated/M2N3/Table/` (`.gitignore` leaves
 `lean/Generated/` out). `rm -rf lean/Generated/M2N3` comes first because the
-emitter refuses to write next to part modules of an earlier layout. Two
-machines still have neither a certificate nor a theorem, so for now the
-command needs `--allow-missing` to write a table at all (see below).
+emitter refuses to write next to part modules of an earlier layout. Every
+machine of the class has one or the other since 2026-12-25, so the command
+writes a table of the whole class.
 
 A machine decided after the table's chunks were laid out goes in as a
 theorem, through a `--proved` file, even when what decides it is an ordinary
@@ -427,9 +428,10 @@ and `2x3-certs-noset.txt`) are therefore filed as the modules
 `Decidability/M2N3/Quadratic1.lean` is a three-part certificate with a proof
 of its own, `Decidability/M2N3/ZigzagOne.lean` a three-part certificate
 whose exempt set is settled by a count that never rises
-(`Utmost/Descent.lean`), and `Decidability/M2N3/Confined.lean` decides two
-machines by the margin family (`Utmost/Margin.lean`), whose test the kernel
-evaluates on each.
+(`Utmost/Descent.lean`), `Decidability/M2N3/Shift1.lean` and `Shift2.lean` three-part certificates
+whose exempt set is settled by induction on the tape, and
+`Decidability/M2N3/Confined.lean` decides two machines by the margin family
+(`Utmost/Margin.lean`), whose test the kernel evaluates on each.
 
 Besides the few certificates found by hand or at a raised effort, which are
 in the two `--certs` files, the search of this command finds 91,095, and

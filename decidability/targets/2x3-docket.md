@@ -15,9 +15,25 @@ Status on 2026-12-25:
 | of which the class table has one anyway (raised effort, or the default with more time) | 16 |
 | of which the table lacks (`../data/2x3-no-certificate.tsv`) | 33 |
 | delivered here, in `../data/2x3-certs-docket.txt` | 22 |
-| open | 11 |
+| open after that first pass | 11 |
+| open now | 0 |
 
-The 11 open machines, by name:
+All eleven have been decided in the kernel since, each by a theorem filed in
+the class table (`../data/2x3-proved-*.tsv`):
+
+| machines | how | module under `lean/Decidability/M2N3/` |
+|---|---|---|
+| `1LA---2LB_1LA2RB0RB`, `1LB---2LB_1LA2RB0RB`, `1LA2LB---_2LA1RB0RB` | closed set and rank, the levels built from the round count | `Docket/Counter1.lean` to `Counter3.lean` |
+| `---1LA1RB_2RB2LB1RA`, `1LB0RB---_2LA1LB1RA` | closed set and rank over side automata written by hand | `Docket/Pinned1.lean`, `Pinned2.lean` |
+| `1LB1LA---_2LA0RB1RB` | rank with the round starts exempt; those settled by a potential that falls every round | `Quadratic1.lean` |
+| `1LA2LB0RA_1RA1LA---`, `1LA2LB0RA_1RA2LA---` | rank with the round starts exempt; those settled by two inductions on the word | `Shift1.lean`, `Shift2.lean` |
+| `---2LB1RB_1LB2RB0RA` | rank with the frontier visits exempt; those settled by a count that never rises | `ZigzagOne.lean` |
+| `1LB0LB---_2LA1RB0RB`, `1LB---0LB_2LA2RB0RB` | the margin family (`lean/Utmost/Margin.lean`): beyond the input the tape only ever holds one of finitely many words | `Confined.lean` |
+
+The sections below were written while the machines were open and are kept
+as the record of what each does and of the routes that failed; where a
+section says a machine is open or not delivered, the table above is what
+holds now. The 11, by name:
 
 ```
 1LA---2LB_1LA2RB0RB   1LB---2LB_1LA2RB0RB   1LA2LB---_2LA1RB0RB
@@ -242,7 +258,7 @@ the default search in the class run, which gives them more than 90 seconds;
 `1LB0LA---_2LA0RB1RB` from the raised effort (a later closed set, 8x2, whose right automaton is the parity
 of the run of 1s next to the head).
 
-## The open machines
+## The eleven machines the first pass left open
 
 For nine of the eleven the default closed set settles every start
 configuration up to span 10 (run: `--growth 10`, no start unresolved; to span
@@ -251,7 +267,7 @@ For the last two the closed set itself is missing. None of them looks like
 anything but a counter; the difficulty is in the certificate format, not in
 deciding them.
 
-### Walk-and-sweep counters (1 open; round maps checked for five)
+### Walk-and-sweep counters (none open; round maps checked for five)
 
 Five machines share one loop; the fourth of the table below has a
 certificate (above), and the first three have one built from the count
@@ -639,12 +655,23 @@ in mid-round is followed by the rank, so the proof by hand is about round
 starts only, and it needs no bound on the rounds, only that the potential
 falls.
 
-### Two more of the same family (2, round map found, open)
+### Two more of the same family (2, decided by a theorem)
 
 `1LA2LB0RA_1RA1LA---` and `1LA2LB0RA_1RA2LA---`. A: 0 → 1LA, 1 → 2LB,
 2 → 0RA. B: 0 → 1RA, 2 halts, and on 1 the first writes 1 and the second 2,
 both going on left in A. Slowest halts at spans 7 to 10: 149, 236, 343, 470
 and 139, 184, 233, 290. 24 of 38 transitions are left at the default.
+
+Both are decided in Lean, on `propext` and `Quot.sound` only, theorem and
+decider: `Decidability.M2N3.Shift1.decided` and
+`Decidability.M2N3.Shift2.decided` (`lean/Decidability/M2N3/Shift1.lean`,
+`Shift2.lean`; `cd lean && lake build Decidability.M2N3.Shift1
+Decidability.M2N3.Shift2`, under a second each). Their lines for the table
+are in `../data/2x3-proved-shift.tsv`, which
+`utmost rank 2 3 --proved ../data/2x3-proved-shift.tsv` reads beside the
+other `--proved` file; the emitter files both machines in
+`Table/Proved.lean` (codes 2149914 and 2149966), and the two lines it writes
+for them there pass the kernel.
 
 **A round** starts as `w [A0] 1`, the head on a 0 with the frontier 1 on
 its right. Walking left, A turns a 0 into 1; on a 1 it writes 2 and B looks
@@ -665,20 +692,81 @@ cell. Checked against both machines on all 9,840 words up to length 8
 So a walk ends at the left end of the rightmost run of 1s of odd length
 (dropping the 0 before it), or at the rightmost 2 if every run right of it
 is even (dropping the 2), and halts when an odd run stands directly after a
-2. A 2 is never made, so every 2 is passed at most once and a tape without
-a 2 never halts. Between two 2s the word right of the rightmost 2 is over
-`{0,1}` and plays the same game as the machine above: the place of the turn
-depends on the parities of the runs to its right, the string behind the
-turn is rewritten token by token, and turns near the frontier alternate
-with turns far from it.
+2. A round never leaves a 2 that was not there, so a configuration of A with
+no 2 left of the head never halts; that is the part of the default closed
+set the proof uses (state 0 of its left automaton is "no 2 so far").
 
-Not done: no potential was computed. The program of `walkpot.py` needs one
-change here, since a round drops a cell (the walks after it do not see it,
-and whether the cell read in the first half of a pair is dropped is known
-one cell later, so the automaton carries a cell of delay). The argument
-against a level above does not depend on the machine: a potential whose
-left weights follow the phases of the coming walks is not a level here
-either.
+**What a round does not do.** It does not use up a cell of `p` every time. A
+round that turns inside the part the earlier rounds rewrote leaves `p` as it
+was, and such rounds come in runs that grow with the word: on random words
+of 15, 30, 60 and 120 cells behind a 2, the first machine makes up to 12,
+33, 61 and 85 rounds in a row right of its leftmost turn so far, the second
+8, 16, 18 and 18 (`../docket2x3/shift.py`). And the rounds need not end:
+from `2000` the first machine goes `11111`, `1101011`, `11111011`,
+`1101011011`, … for ever, taking one blank of the left half-tape every
+second round and never running off to the left; the second does the like
+from `20`, a blank a round. Those runs have no 2 left, so they are in the
+closed set. What is true, and what the
+proof shows, is that behind a 2 the rounds end: some walk reaches the 2.
+By experiment that takes at most `2n − 6` rounds for the first machine
+(`n ≥ 5`) and `n` for the second (`n ≥ 1`), over all words of `n` cells of
+0s and 1s behind one 2, `n ≤ 11` (`shift.py`).
+
+**Why the rounds end behind a 2.** Read a walk cell by cell. It comes to a
+cell in A (at the end of a `0` or of a pair) or in B (after the first 1 of a
+pair), and a cell does one of four things:
+
+| arrives in | cell | cell after the round | the walk |
+|---|---|---|---|
+| A | 0 | 1 | goes on in A |
+| A | 1 | 0 | goes on in B |
+| B | 1 | 1 (second machine: 0) | goes on in A |
+| B | 0 | 1 | ends; the cell on its right is dropped |
+
+(A 2 erases itself for a walk in A and halts one in B. In the last row the
+round map drops the 0 and keeps the 1 on its right; the tape is the same.)
+Two things follow.
+
+- *The tail lets every walk through.* The cells the rounds add at the right
+  are, in tape order, `(110)^c 11`, then `10 (110)^c 11`, then
+  `0 (110)^(c+1) 11`, then `(110)^(c+2) 11`, and so on round the cycle, for
+  the first machine; a walk passes the second form in B and the others in A,
+  and if the walk in B ends on the cell just beyond, the form after it is
+  `(110)^(c+1) 11` at once. For the second machine the forms are
+  `(1100)^c 11` and `00 (1100)^c 11`, both passed in A. So every walk
+  reaches the word the rounds started from. (`shift.py` checks the forms on
+  the machines, 81 rounds.)
+- *A cell of the word stops at most every other walk that reaches it.* It
+  stops a walk only in the last row, and then it holds 1, so the next walk
+  to reach it goes on.
+
+So if every walk gets through the `k` cells nearest the tail after finitely
+many rounds, the same holds for `k + 1`: wait for a walk to get through the
+`k`; if the next cell stops it, wait for the walk after, which it lets
+through. The first walk to reach the 2 halts there or erases it. The bound
+this gives is `2^n` rounds for `n` cells, against the linear count above,
+but it is an induction on the word with no potential in it, and it is the
+whole proof: `passes` in the Lean is this induction, `settles_frame` the induction
+on the cells left of the nearest 2.
+
+**The certificate** is the three-part one of `../certificates.md`:
+
+    cargo run --release -- rank '1LA2LB0RA_1RA1LA---' --exempt 'A:.*[0]1' --splits 1 --lean machine
+
+exempts the round starts with any left half-tape and a blank tape beyond
+the frontier 1, and finds a rank at once: 4 by 3 side states, 72 classes, 99
+transitions, 11 levels (101 and 10 for the second machine), free ones in
+turn with solved ones of dimension 2 and entries 0 and 1. The rank covers what the hand
+proof would have had to take case by case: a configuration in the middle of
+a walk or of a run back, one with anything right of the frontier (the run
+back uses that up to its first 0), one in state B. `exempt_settles` is the
+hypothesis the certificate asks for: every round start halts or enters the
+closed set.
+
+Not looked for: a potential that falls by one a round, which would give the
+linear bound. The argument against a level above does not depend on the
+machine, and the default search finds no rank without the exempt set, so a
+two-part certificate is not expected.
 
 ### Zigzags of linear time (3)
 
@@ -1171,8 +1259,12 @@ transitions in 17 levels and stops there.
 
 ### `1LB0LB---_2LA1RB0RB` and `1LB---0LB_2LA2RB0RB`
 
-Not delivered. What follows is what each does, what was measured, and where
-the routes stop.
+Not delivered by the routes of this section; both are decided by the margin
+family, whose test the kernel evaluates on each
+(`lean/Decidability/M2N3/Confined.lean`). That family is the confinement
+route named at the end of this section, proved in general: a halting run
+stays within a fixed distance of its input. What follows is what each does,
+what was measured, and where the other routes stop.
 
 **What they do.** Both sweep right in B and walk left alternating A and B.
 The sweep stops at the first 0, writes a 2 there and turns: call B on a 0 a
