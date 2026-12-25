@@ -35,6 +35,16 @@ UTM encoders (`StandardUTMWitness` / `UniformUTMWitness`) must be computable
   the machine, by `Rank.decide`, which simulates until the machine halts or
   enters the set. `Level.ofPacked` is the literal form `utmost rank … --lean`
   emits.
+- `Utmost/Exempt.lean` — A third part for the same certificate, for machines
+  with no rank outside any closed set: a set of classes the rank is excused
+  from, with a proof supplied per machine that each of its configurations
+  halts or enters the closed set. `machineDecidedBy_of_rank_exempt` is the
+  assembly and `Rank.decideOfReaches` the decider. `Mitm.marksOfBits` is the
+  literal form `utmost rank … --exempt … --lean` emits.
+- `Utmost/Blanks.lean` — Tapes that hold the same cells and differ in how many
+  blanks their lists spell out (`SameCells`, `Tape.Same`) halt together
+  (`haltsFrom_congr`). This is how a statement about a class of a certificate
+  becomes one about an explicit tape.
 - `Utmost/Cell.lean` — From one machine to a class. Machines are numbered by
   their tables (`TM.code`, `TM.ofCode`); a row of a class table passes
   (`Cell.rowOK`) if the machine has no halting transition, or a symmetry
@@ -52,8 +62,9 @@ UTM encoders (`StandardUTMWitness` / `UniformUTMWitness`) must be computable
 - `Utmost/Sweep.lean` — Following a machine across a stretch of tape: the two
   views `Tape.atR` and `Tape.atL` of the zipper, one lemma per kind of step,
   `run_sweepR` and `run_sweepL` for a run of steps in one state and direction
-  (`TM.loops`, `TM.write`), and `Reaches` for chaining them. Stated for any
-  `TM m n`.
+  (`TM.loops`, `TM.write`), and `Reaches` for chaining them
+  (`Reaches.iter_pos_of_ne` turns a chain that ends somewhere else into a
+  positive step count). Stated for any `TM m n`.
 - `Utmost/Pigeonhole.lean` — `exists_repeat`: among the first `n + 1` values of
   a sequence in `Fin n`, two are equal. No dependencies.
 - `Utmost/TwoTag.lean` — The intermediate model for universality proofs:
@@ -97,12 +108,27 @@ UTM encoders (`StandardUTMWitness` / `UniformUTMWitness`) must be computable
   `BiTagUTMWitness U C` and `BiTagUTMWitness.toStandardOfNormal`, which turns
   a witness for bi-tag systems in normal form into `StandardUTMWitness U`.
   `UniformBiTagUTMWitness` is the fixed-start-state version.
+- `Utmost/NearyWoods.lean` — What a proof for any of Neary and Woods's four
+  machines shares. The tape layout of their Equation (4) as a row of `e * a`
+  entries numbered from the word outwards (`entry`: the production of the
+  data symbol `r` for `r < a`, and `P(e_j, a_i)` for `r = a + j * a + i`;
+  `table`, `table_split`), so that the run of cells at the front of the word
+  names its entry by one number in both cases. `runs`, runs of one symbol
+  each closed by a marker. And `halts_iff_of_cycles`: a machine whose cycle
+  moves a data symbol to the back, replaces a control symbol and the data
+  symbol behind it by their production, and halts on a halting control
+  symbol, halts exactly when the system in normal form does.
 - `Decidability.lean` — Root import for proved decidable cells (`Decidability/M2N3.lean`, `M4N2.lean`, …).
 - `Decidability/Samples.lean` — Four emitted non-halting certificates checked
   by `decide +kernel`. They exercise the format; no cell rests on them.
 - `Decidability/M2N3Slow.lean` — The six `(2, 3)` machines whose halting time
   is exponential in the input, each with `slowN_decided : MachineDecidedBy …`
   from a closed set and a rank. Not the cell: that needs every machine.
+- `Decidability/M4N2Free.lean` — Three `(4, 2)` machines whose loops need no
+  input and that no closed set and rank decide, each with
+  `mK_decided : MachineDecidedBy …` from a closed set, an exempt set and a
+  rank outside both. The halting of the exempt sets is proved from the
+  machines' macro rules. Not the cell.
 - `Decidability/OneSymbol.lean` — `OneSymbol.decidedBy`: every class `(m, 1)` is
   decidable, by following the states for `m` steps.
 - `Decidability/OneState.lean` — `OneState.decidedBy`: every class `(1, n)` is
@@ -125,6 +151,14 @@ UTM encoders (`StandardUTMWitness` / `UniformUTMWitness`) must be computable
   normal form (`M3N9.halts_iff`), one cycle of three stages per tag step
   (`M3N9.cycleCore`); the module comment gives the code and the invariant of
   each stage. Axioms: `propext`, `Quot.sound`.
+- `Universality/M5N5.lean` — Neary and Woods's machine with 5 states and
+  5 symbols is a standard universal Turing machine:
+  `M5N5.uniformWitness : UniformUTMWitness M5N5.machine` (and `M5N5.witness`).
+  The machine simulates bi-tag systems in normal form (`M5N5.halts_iff`), one
+  cycle of three stages per step of the system (`M5N5.cycleCore`: count off
+  the run at the front of the word, print the entry the count reaches,
+  restore); the module comment gives the code and the invariant of each
+  stage. Axioms: `propext`, `Quot.sound`.
 
 ## Building
 

@@ -464,6 +464,19 @@ mod tests {
         }
     }
 
+    /// `lean/Universality/M5N5.lean` checks in the kernel that `U(5,5)` halts
+    /// after exactly this many steps on the same system and word, from the
+    /// tape of its own encoder. Here the count comes from this file's encoder
+    /// and simulator, so the two sides agree on the table, on the code and on
+    /// what a step is, the halting step included.
+    #[test]
+    fn u5x5_steps_match_the_lean_example() {
+        let tiny = BiTag::new(1, 2, vec![Prod::One { k: 0, m: 1 }]).unwrap();
+        let word = [Sym::A(0), Sym::E(0), Sym::A(0)];
+        let t = track(Nw::U5x5, &tiny, &word, 1_000, 50_000_000).unwrap_or_else(|e| panic!("{e}"));
+        assert_eq!((t.halted, t.macro_steps, t.steps), (true, 4, 5_118));
+    }
+
     #[test]
     fn paper_example_on_all_four() {
         let b = example();

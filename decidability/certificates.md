@@ -20,6 +20,10 @@ says that happens after finitely many steps, part 1 says which answer to give.
 `Utmost.machineDecidedBy_of_rank` is this statement with both parts reduced to
 boolean checks.
 
+Three machines of cell `(4, 2)` have no rank of this kind whatever `N` is.
+For them the certificate has a third part, a set the rank is excused from;
+see [A third part](#a-third-part-an-exempt-set-built-kernel-checked) below.
+
 `N` does not have to be the set of all configurations that never halt, and for
 some machines it cannot be. The first plan here was a regular `N` equal to the
 non-halting set, with everything outside it halting. It fails on
@@ -230,6 +234,166 @@ H H H H H H
 
 That is `u ≥ v`, the comparison of two unbounded counts that no regular set
 expresses.
+
+## A third part: an exempt set (built, kernel-checked)
+
+Added 2026-12-25.
+
+### Why
+
+`---0LB_1RB1RC_1LA0RD_1LA1RD` goes from `B:[0]0 1ⁿ` on a blank tape to
+`B:[0]0 1^((3n+3)/2)` when `n` is odd and halts when `n` is even. It always
+halts, after as many rounds as 2 divides `n + 3`, and a round uses up
+nothing: it moves one cell into the blank half-tape. A tuple of
+weighted-automaton values cannot fall along chains like that, so no closed
+set and rank decide the machine
+([`targets/4x2-open.md`](targets/4x2-open.md), section 6, has the argument,
+and the same for `---0LB_1RB1RC_0LD0RD_1LA1RD` and
+`---1LB_0RC0RB_1LD1RC_1LD1LA`). `utmost rank` agrees as far as a search can:
+on the first machine it stops with 16 class transitions that no level makes
+strict.
+
+### The shape
+
+The certificate gets a third part:
+
+3. a set `E` of configurations, each of which is proved, by an argument of
+   its own, to halt or enter `N`.
+
+The rank now has to fall only at steps between configurations outside both
+`N` and `E`. The decider is the same simulation. It ends because outside
+`N ∪ E` the rank falls, so a run halts, enters `N`, or enters `E`, and from
+`E` the separate argument takes over. Nothing asks the run to stay in `E` or
+the rank to behave there.
+
+`E` is a second marking of the classes of the closed set's own side automata,
+so the rank check stays a boolean. What becomes of the configurations of `E`
+is a hypothesis each machine supplies, with a proof by its macro rules.
+
+### In Lean
+
+`lean/Utmost/Exempt.lean`, an additive module. `machineDecidedBy_of_rank` is
+unchanged.
+
+- `Mitm.mark A E` is `A` with the classes of `E` marked in place of its own,
+  and `Mitm.exempt A E` is `A` with both marked.
+- `Rank.reaches_of_exempt` is the general statement: a rank that passes its
+  check over any well-formed `Mitm`, and a proof that every configuration in
+  a marked class reaches a stopping condition, show that every configuration
+  reaches it. The marked set need not be closed.
+- `machineDecidedBy_of_rank_exempt`:
+
+  ```lean
+  theorem machineDecidedBy_of_rank_exempt
+      (hA : A.check M = true) (hR : Rank.check (A.exempt E) levels M = true)
+      (hE : ∀ q t, (A.mark E).inN q t = true →
+        Rank.Reaches M (Rank.settled A) (.running q t)) :
+      MachineDecidedBy M
+        (Rank.decideOfReaches A M (Rank.reaches_of_check_exempt hA hR hE))
+  ```
+
+  `Rank.Reaches M (Rank.settled A) c` says the run from `c` halts or enters
+  `A`. `machineDecidedBy_of_rank_halting` is the case where every
+  configuration of `E` halts.
+- `Rank.decideOfReaches A M h` is the decider: simulation until the machine
+  halts or enters `A`, for any proof `h` that this always happens. It is
+  computable and uses no axioms.
+
+The one change to `Rank.lean`: `step_falls` (a step between unmarked classes
+lowers the rank) is now public and asks for a well-formed certificate, not a
+checked one, since the marked set it is used with here is not closed.
+
+`lean/Utmost/Blanks.lean` is the bridge from a class to a tape. A class fixes
+the cells of a tape, not how many blanks its lists spell out, so
+`haltsFrom_congr` and `Rank.reaches_settled_congr` say that tapes holding the
+same cells halt together and enter the closed set together.
+
+### Finding it
+
+`utmost rank <SPEC> --exempt PATTERN` takes the third part as a pattern
+`Q:LEFT[HEAD]RIGHT`, with regular expressions for the two half-tapes in tape
+order and blanks beyond them (`src/pattern.rs`): `B:1*[0]01+` is state `B` on
+a blank, ones and then blanks to the left, a blank and at least one 1 to the
+right. The command takes the product of the closed set's side automata with
+the pattern's, checks the closed set again over the product, and searches for
+a rank with the pattern's classes exempted. It runs the pattern's start
+configurations up to the survey span and refuses if one neither halts nor
+enters the closed set in the time allowed; that is a test and not a proof.
+`--lean NAME` emits the set as `NAMEExempt` and a theorem
+`NAME_decided_of_exempt` with the hypothesis left to be proved.
+
+### The three machines
+
+`lean/Decidability/M4N2Free.lean`. Each emitted block is the output of
+`utmost rank <machine> --exempt <pattern> --splits 1 --lean mK`.
+
+| Machine | Exempt set | Side states | Classes (closed, exempt) | Class transitions | Levels | Search |
+|---|---|---:|---:|---:|---:|---:|
+| `---0LB_1RB1RC_1LA0RD_1LA1RD` (#2) | `B:1*[0]01+` | 3 × 4 | 96 (3, 2) | 156 | 9 | 0.01 s |
+| `---0LB_1RB1RC_0LD0RD_1LA1RD` (#4) | `B:1*[0]01+` | 3 × 4 | 96 (3, 2) | 156 | 13 | 0.02 s |
+| `---1LB_0RC0RB_1LD1RC_1LD1LA` (#27) | `B:.*[1]111` | 2 × 5 | 80 (10, 2) | 119 | 6 | 0.7 s |
+
+`m2_decided`, `m4_decided` and `m27_decided` are `MachineDecidedBy` for each,
+from every state and every finite tape, on `propext` and `Quot.sound` only.
+The kernel checks the module in a few seconds.
+
+What is proved about each exempt set:
+
+- **#2 and #4.** Every `B:1ᵃ[0]0 1ᵇ` with `b ≥ 1` on a tape that is otherwise
+  blank halts (`Loop.exempt_halts`). The macro rules are a round
+  `B:L[0]0 1^(b+3) → B:111L[0]0 1^(b+1)`, a halt at `b = 2`, and a reset
+  `B:1ᵃ[0]01 → B:[0]0 1^(a+3)`; the induction is on a power of 2 that does not
+  divide `n + 3`. The two machines differ in what `C` does on a blank, to the
+  same effect, so the proof is given once for the transitions they share.
+- **#27.** Every `B:L[1]111`, for every left word `L`, halts or enters the
+  closed set (`M27.exempt_settles`). One pass takes it to `D` on the nearest
+  cell of `L` with a block of ones behind it, and what `D` finds decides the
+  next move: a blank is filled, a single one halts the machine, three ones
+  give another pass, and `0 1 1` starts the loop, in which a block of `m` ones
+  before a blank becomes `(5m + 5)/3` when `m` leaves 2 on division by 3. The
+  loop ends after as many rounds as 3 divides `2m + 5`, by a halt or by
+  filling the blank, and then the left word is shorter. The proof is an
+  induction on the left word around an induction on that power of 3.
+
+The decider runs. For #27 on `B:1ᵐ[1]111` with a blank tape and `m` from 0 to
+20, `Rank.decideOfReaches` evaluated by Lean prints `H` where it answers
+"halts":
+
+```text
+. H H . H H . H . . H . . H H . H . . H .
+```
+
+That is `2ᵏ·u/3ᵏ ≡ 1 (mod 3)` with `u = 2m + 5` and `k` the number of times 3
+divides `u`, the set the hand analysis gives, which is not ultimately
+periodic in `m`.
+
+### How the exempt set has to be chosen
+
+- **It has to meet every chain the rank cannot follow, and no more.** For #2
+  and #4 those chains run only on a tape that is blank outside the loop. With
+  anything else to the left, each reset uses up one blank of the left word,
+  which a level can count. So the exempt set needs blank surroundings only,
+  and any one cut through the loop does: `B:[0]01+`, `B:[0]0111+` and
+  `B:1*[0]01` each leave a rank as well (15, 13 and 22 levels; run, not
+  proved in Lean).
+- **A loop can be free in a context that is not blank.** In #27 the restart
+  turns on the blank before the block and leaves it there, so the chain
+  `m ↦ (5m + 5)/3` runs before any left word. With `B:1*[1]111` exempted
+  (blank left only) the search finds no rank and stops with 35 transitions
+  live; with `B:.*[1]111` it finds one in under a second. A search that fails
+  after an exemption is worth reading for this: the transitions left live say
+  where the loop still runs.
+- **The exempt set need not halt.** On `B:1ᵐ[1]111` with a blank left some
+  configurations halt and the rest run into the closed set, and the halting
+  ones are not a regular set. A third part made of halting configurations
+  could not cut that loop with any automaton. "Halts or enters `N`" is enough
+  for the decider, which only needs the simulation to end, and it is what the
+  induction proves without saying which.
+- **The cost moves into the proof by hand.** The wider the exempt set, the
+  more of the machine the macro rules have to explain. For #27 the proof of
+  `exempt_settles` is an analysis of every configuration `D` can meet on its
+  way left; the rank covers how an arbitrary configuration gets to one of
+  them.
 
 ## What a cell needs beyond one machine
 

@@ -52,6 +52,23 @@ Last updated: 2026-12-24.
   simulation. It needs the normal form: the machine does not finish when the
   word shrinks to the halting symbol alone.
 
+  `(5, 5)` (2026-12-25). Neary and Woods's machine
+  `2LA3LA0RB1LA1LA_1LC3RB0RB3RA3RB_2LC4RE2RC1LC1LE_2LC3RD0RD---1LB_---4RC4RA---1LD`
+  is a standard universal machine: `Utmost.M5N5.uniformWitness :
+  UniformUTMWitness M5N5.machine` and `M5N5.witness`
+  (`lean/Universality/M5N5.lean`; axioms `propext`, `Quot.sound`; the encoder
+  is computable). The proof goes through bi-tag systems
+  (`lean/Utmost/TagToBiTag.lean`, `BiTagUniversality.lean`), and
+  `M5N5.halts_iff` is the simulation of a system in `BiTag.Normal`.
+  `lean/Utmost/NearyWoods.lean` holds what the four Neary–Woods machines
+  share (the layout of the encoded system, runs closed by a marker,
+  `halts_iff_of_cycles`). The Lean encoder gives every entry four `δ`; the
+  Rust encoder writes the paper's halting entry whole, one `δ` more, when the
+  halting symbol is the only control symbol, and that is why the bench saw
+  the machine miss the halt there (the difference was checked by running
+  copies of both encoders on nine words; the Lean side is proved). For two or
+  more control symbols the two encoders agree with the paper.
+
 ### Known Collatz-hard strata inside the gap
 
 - **Collatz-like (general inputs):** minimal antichain `(5, 2)`, `(3, 3)`,
@@ -109,15 +126,30 @@ Lean, one machine at a time (`decidability/certificates.md`):
    it is what is left after the structural arguments.
 2. **Close the asterisk, `(2, 3)`:** a case split by machine structure with
    one general argument per family, and per-machine certificates only for
-   what is left; about 230,000 separate certificates would be the wrong scale
-   — see `decidability/targets/2x3.md`.
+   what is left (`decidability/targets/2x3-structure.md`, 2026-12-25). Of the
+   230,599 orbits with a halting instruction, two families are theorems in
+   Lean and cover 139,471: never two left moves in a row, or never two right
+   (`Frontier.machineDecidedBy_either`, any `m` and `n`), and one state that
+   cannot reach the other (`NeverLeft.machineDecidedBy`, two states). Five
+   more arguments, by hand, cover 76,385. The residue is 14,743 orbits with
+   no general argument (`decidability/structure/residue.txt`); the counts are
+   a script's, not the kernel's. `Utmost.Family` is the form in which a
+   family enters a class table. Open before the cell can be assembled:
+   `NeverLeft.decide` mentions `Classical.choice` (it recurses on a halting
+   proof that cites the one-state theorem), which a cell decider may not;
+   `Cell.rowOK` does not yet take a family; the hand arguments are not in
+   Lean; and it is not known how many residue machines get a certificate.
 3. **First new decidable cell, `(4, 2)`:** the lone open cell in the gap with
    no known Collatz-like machine. The 49 machines unexplained at span 10 are
    analysed by hand (`decidability/targets/4x2-open.md`): none is a
    Collatz-type problem, but three of them always halt after a number of
    rounds given by a 2-adic or 3-adic valuation, and for those no rank of the
-   present kind exists. The certificate needs a third part, a set of
-   configurations proved to halt by a separate argument. The class is too
+   present kind exists. The certificate now has a third part for them, a set
+   of configurations whose runs are proved by a separate argument to halt or
+   enter the closed set (`lean/Utmost/Exempt.lean`), and the three machines
+   are decided in Lean (`lean/Decidability/M4N2Free.lean`, 2026-12-25): the
+   first `(4, 2)` machines decided here that the automatic certificate
+   cannot reach. The class is too
    large for a table alone (56 million certificates), so the route is
    structural families first — see `decidability/targets/4x2.md`.
 

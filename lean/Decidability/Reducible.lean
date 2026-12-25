@@ -31,25 +31,25 @@ namespace Utmost
 namespace Reducible
 
 /-- Every two-state, two-symbol machine. -/
-def two : Family 2 2 :=
-  Family.ofClass Decidability.M2N2.decide Decidability.M2N2.decidedBy
+def two : Choice 2 2 :=
+  Choice.ofClass Decidability.M2N2.decide Decidability.M2N2.decidedBy
 
 /-- The three-state, two-symbol machines with a closed set of states, and
     those with no halting transition. -/
-def three : Family 3 2 :=
-  two.reduce.orElse Family.noHalt
+def three : Choice 3 2 :=
+  two.reduce.orElse Choice.noHalt
 
 /-- The four-state, two-symbol machines that a closed set of states cuts into
     two machines of `three`, and those with no halting transition. -/
-def four : Family 4 2 :=
-  three.reduce.orElse Family.noHalt
+def four : Choice 4 2 :=
+  three.reduce.orElse Choice.noHalt
 
 /-- A three-state machine outside `three` is irreducible. -/
 theorem irreducible_of_not_three (M : TM 3 2) (h : three.mem M = false) : Irreducible M := by
-  have h' : (two.reduce.mem M || Family.noHalt.mem M) = false := by
-    rw [← Family.mem_orElse]
+  have h' : (two.reduce.mem M || Choice.noHalt.mem M) = false := by
+    rw [← Choice.mem_orElse]
     exact h
-  exact Family.reduce_complete two (fun _ => rfl) M (Bool.or_eq_false_iff.mp h').1
+  exact Choice.reduce_complete two (fun _ => rfl) M (Bool.or_eq_false_iff.mp h').1
 
 end Reducible
 
@@ -211,11 +211,11 @@ def decider : (m : Nat) → (M : TM m n) → Triangular M → Decider M
       (decider m (M.sub (later m)) (sub_later_triangular M hM))
 
 /-- The triangular machines as a family. -/
-def family (m : Nat) : Family m n :=
+def family (m : Nat) : Choice m n :=
   fun M => if h : triangularB M = true then some (decider m M ((triangularB_iff M).mp h)) else none
 
 theorem mem_family {m : Nat} (M : TM m n) : (family m).mem M = triangularB M := by
-  unfold Family.mem family
+  unfold Choice.mem family
   by_cases h : triangularB M = true
   · rw [dif_pos h, h]
     rfl

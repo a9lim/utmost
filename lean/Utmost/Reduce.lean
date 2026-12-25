@@ -1,4 +1,5 @@
 import Utmost.Rank
+import Utmost.Family
 
 /-!
 # Reduction along the state graph
@@ -20,13 +21,16 @@ with such a set is decided as soon as two machines with fewer states are.
   `Rank.runUntil` finds the place.
 - `Decider.split` puts the two together.
 
-A `Family m n` is the form in which a class theorem is used: a function that
-gives, for the machines it knows, a decider with its proof. `Family.reduce`
-turns a family of `m`-state machines into the family of `(m + 1)`-state
-machines that have a closed set both of whose sides are in it; a side is
-written with `m` states by leaving one state of the other side out
-(`StateMap.skip`). `Family.reduce_complete` says what is left over when the
-smaller family is a whole class: the machines with no closed set of states but
+A `Choice m n` is a function that gives, for the machines it knows, a decider
+with its proof. It carries the same information as a `Family` of
+`Utmost/Family.lean` (`Choice.ofFamily`, `Choice.toFamily`), in the form in
+which a decider for a machine can be built from deciders for its parts.
+`Choice.reduce` turns a choice for `m`-state machines into the one for the
+`(m + 1)`-state machines that have a closed set both of whose sides are in it;
+a side is written with `m` states by leaving one state of the other side out
+(`StateMap.skip`). `Family.reduce` is the same on families.
+`Choice.reduce_complete` says what is left over when the smaller family is a
+whole class: the machines with no closed set of states but
 the empty one and the full one (`Irreducible`), that is, those whose state
 graph is strongly connected. `decidedBy_of_irreducible` is the class
 statement.
@@ -518,29 +522,29 @@ theorem StateMap.skip_back_none {m : Nat} (q0 : Fin (m + 1)) (p : Fin (m + 1) �
     rw [hj] at h
     nomatch h
 
-/-! ## Families -/
+/-! ## Choices of deciders -/
 
-/-- A family of machines that comes with deciders: `F M` is a decider for `M`,
-    with its proof, when `M` belongs to the family. `F.mem` is the membership
-    test, a boolean on the machine, and `F.decide` the decider. -/
-def Family (m n : Nat) [NeZero n] : Type :=
+/-- Machines that come with deciders: `F M` is a decider for `M`, with its
+    proof, when `F` knows `M`. `F.mem` is the membership test, a boolean on the
+    machine, and `F.decide` the decider. -/
+def Choice (m n : Nat) [NeZero n] : Type :=
   (M : TM m n) → Option (Decider M)
 
-namespace Family
+namespace Choice
 
 variable {m n : Nat} [NeZero n]
 
 /-- Whether the family has a decider for `M`. -/
-def mem (F : Family m n) (M : TM m n) : Bool :=
+def mem (F : Choice m n) (M : TM m n) : Bool :=
   (F M).isSome
 
 /-- The family's decider; `false` on machines outside it. -/
-def decide (F : Family m n) (M : TM m n) (q : Fin m) (t : Tape n) : Bool :=
+def decide (F : Choice m n) (M : TM m n) (q : Fin m) (t : Tape n) : Bool :=
   match F M with
   | some D => D.d q t
   | none => false
 
-theorem machineDecidedBy (F : Family m n) (M : TM m n) (h : F.mem M = true) :
+theorem machineDecidedBy (F : Choice m n) (M : TM m n) (h : F.mem M = true) :
     MachineDecidedBy M (F.decide M) := by
   unfold mem at h
   unfold decide
@@ -551,11 +555,11 @@ theorem machineDecidedBy (F : Family m n) (M : TM m n) (h : F.mem M = true) :
   | some D => exact D.ok
 
 /-- A family that has every machine decides the class. -/
-theorem decidedBy (F : Family m n) (h : ∀ M, F.mem M = true) : DecidedBy F.decide :=
+theorem decidedBy (F : Choice m n) (h : ∀ M, F.mem M = true) : DecidedBy F.decide :=
   fun M => F.machineDecidedBy M (h M)
 
 /-- A decided class as a family. -/
-def ofClass (d : TM m n → Fin m → Tape n → Bool) (h : DecidedBy d) : Family m n :=
+def ofClass (d : TM m n → Fin m → Tape n → Bool) (h : DecidedBy d) : Choice m n :=
   fun M => some ⟨d M, h M⟩
 
 theorem mem_ofClass (d : TM m n → Fin m → Tape n → Bool) (h : DecidedBy d) (M : TM m n) :
@@ -565,7 +569,7 @@ theorem mem_ofClass (d : TM m n → Fin m → Tape n → Bool) (h : DecidedBy d)
 /-- A boolean test on machines with a decider that is right wherever the test
     passes. -/
 def ofPred (pred : TM m n → Bool) (d : TM m n → Fin m → Tape n → Bool)
-    (h : ∀ M, pred M = true → MachineDecidedBy M (d M)) : Family m n :=
+    (h : ∀ M, pred M = true → MachineDecidedBy M (d M)) : Choice m n :=
   fun M => if hp : pred M = true then some ⟨d M, h M hp⟩ else none
 
 theorem mem_ofPred (pred : TM m n → Bool) (d : TM m n → Fin m → Tape n → Bool)
@@ -581,7 +585,7 @@ theorem mem_ofPred (pred : TM m n → Bool) (d : TM m n → Fin m → Tape n →
     | false => rfl
 
 /-- The machines with no halting transition: they never halt. -/
-def noHalt : Family m n :=
+def noHalt : Choice m n :=
   ofPred (fun M => !hasHaltTransB M) (fun _ _ _ => false) fun M hp q t => by
     have hh : hasHaltTransB M = false := by
       cases h : hasHaltTransB M with
@@ -592,18 +596,18 @@ def noHalt : Family m n :=
         (not_halts_of_no_halt_trans M (no_halt_trans_of_hasHaltTransB_false M hh) q t)⟩
 
 /-- The machines of either family, the first one asked first. -/
-def orElse (F G : Family m n) : Family m n :=
+def orElse (F G : Choice m n) : Choice m n :=
   fun M =>
     match F M with
     | some D => some D
     | none => G M
 
-theorem mem_orElse (F G : Family m n) (M : TM m n) :
+theorem mem_orElse (F G : Choice m n) (M : TM m n) :
     (F.orElse G).mem M = (F.mem M || G.mem M) := by
   unfold mem orElse
   cases F M <;> rfl
 
-end Family
+end Choice
 
 /-! ## Every set of states -/
 
@@ -651,7 +655,7 @@ variable {m n : Nat} [NeZero n]
     state in it: a decider for `M` if `p` is closed and the family has both
     sides. The side in `p` is written without `q0`, the other side without
     `q1`. -/
-def splitAt (F : Family m n) (M : TM (m + 1) n) (p : Fin (m + 1) → Bool)
+def splitAt (F : Choice m n) (M : TM (m + 1) n) (p : Fin (m + 1) → Bool)
     (q0 q1 : Fin (m + 1)) : Option (Decider M) :=
   if h : closedB M p = true ∧ p q0 = false ∧ p q1 = true then
     let eS := StateMap.skip q0 p h.2.1
@@ -672,7 +676,7 @@ def splitAt (F : Family m n) (M : TM (m + 1) n) (p : Fin (m + 1) → Bool)
 
 /-- **The machines one state larger that a closed set cuts into two machines
     of the family.** Every set of states and every pair of states is tried. -/
-def Family.reduce (F : Family m n) : Family (m + 1) n :=
+def Choice.reduce (F : Choice m n) : Choice (m + 1) n :=
   fun M =>
     (allPreds (m + 1)).findSome? fun p =>
       (List.finRange (m + 1)).findSome? fun q0 =>
@@ -680,14 +684,14 @@ def Family.reduce (F : Family m n) : Family (m + 1) n :=
 
 /-- **What the reduction leaves.** If the smaller family is a whole class, the
     machines that `F.reduce` does not take are irreducible. -/
-theorem Family.reduce_complete (F : Family m n) (hF : ∀ N, F.mem N = true)
+theorem Choice.reduce_complete (F : Choice m n) (hF : ∀ N, F.mem N = true)
     (M : TM (m + 1) n) (h : F.reduce.mem M = false) : Irreducible M := by
   have hnone : F.reduce M = none := by
-    unfold Family.mem at h
+    unfold Choice.mem at h
     cases hr : F.reduce M with
     | none => rfl
     | some D => rw [hr] at h; exact absurd h (by simp)
-  unfold Family.reduce at hnone
+  unfold Choice.reduce at hnone
   rw [List.findSome?_eq_none_iff] at hnone
   intro p hp
   obtain ⟨p', hmem, hp'⟩ := allPreds_complete (m + 1) p
@@ -708,7 +712,7 @@ theorem Family.reduce_complete (F : Family m n) (hF : ∀ N, F.mem N = true)
     rw [dif_pos ⟨hcl, h0, h1⟩] at hsp
     have hT := hF (M.sub (StateMap.skip q1 (fun q => !p' q) (by rw [h1]; rfl)))
     have hS := hF (M.sub (StateMap.skip q0 p' h0))
-    unfold Family.mem at hT hS
+    unfold Choice.mem at hT hS
     obtain ⟨DT, hDT⟩ := Option.isSome_iff_exists.mp hT
     obtain ⟨DS, hDS⟩ := Option.isSome_iff_exists.mp hS
     simp only [hDT, hDS] at hsp
@@ -729,6 +733,41 @@ theorem Family.reduce_complete (F : Family m n) (hF : ∀ N, F.mem N = true)
     | false => rfl
     | true => exact (key _ q h0 hq).elim
 
+/-! ## The same for the families of `Utmost/Family.lean` -/
+
+/-- A family as a choice: the machines that pass its test. -/
+def Choice.ofFamily (F : Family m n) : Choice m n :=
+  fun M => if h : F.test M = true then some ⟨F.decide M, F.sound M h⟩ else none
+
+theorem Choice.mem_ofFamily (F : Family m n) (M : TM m n) :
+    (Choice.ofFamily F).mem M = F.test M := by
+  unfold Choice.mem Choice.ofFamily
+  by_cases h : F.test M = true
+  · rw [dif_pos h, h]
+    rfl
+  · rw [dif_neg h]
+    cases hq : F.test M with
+    | true => exact absurd hq h
+    | false => rfl
+
+/-- A choice as a family: its test is `Choice.mem`. -/
+def Choice.toFamily (C : Choice m n) : Family m n where
+  test := C.mem
+  decide := C.decide
+  sound := C.machineDecidedBy
+
+/-- **The machines one state larger that a closed set of states cuts into two
+    machines of the family**, as a family. -/
+def Family.reduce (F : Family m n) : Family (m + 1) n :=
+  (Choice.ofFamily F).reduce.toFamily
+
+/-- If the smaller family is a whole class, the machines that `F.reduce` does
+    not take are irreducible. -/
+theorem Family.reduce_complete (F : Family m n) (hF : ∀ N, F.test N = true)
+    (M : TM (m + 1) n) (h : F.reduce.test M = false) : Irreducible M :=
+  Choice.reduce_complete (Choice.ofFamily F)
+    (fun N => by rw [Choice.mem_ofFamily]; exact hF N) M h
+
 /-- The decider of a class from the class one state smaller and a decider for
     the irreducible machines: a machine with no halting transition does not
     halt, a machine with a closed set of states is cut along it, and `dCore`
@@ -739,7 +778,7 @@ def reduceDecide (d : TM m n → Fin m → Tape n → Bool) (h : DecidedBy d)
   match hasHaltTransB M with
   | false => false
   | true =>
-    match (Family.ofClass d h).reduce M with
+    match (Choice.ofClass d h).reduce M with
     | some D => D.d q t
     | none => dCore M q t
 
@@ -758,12 +797,12 @@ theorem decidedBy_of_irreducible (d : TM m n → Fin m → Tape n → Bool) (h :
       fun hhalt => absurd hhalt
         (not_halts_of_no_halt_trans M (no_halt_trans_of_hasHaltTransB_false M hh) q t)⟩
   | true =>
-    cases hr : (Family.ofClass d h).reduce M with
+    cases hr : (Choice.ofClass d h).reduce M with
     | some D => exact D.ok q t
     | none =>
       have hirr : Irreducible M :=
-        Family.reduce_complete (Family.ofClass d h) (Family.mem_ofClass d h) M (by
-          unfold Family.mem
+        Choice.reduce_complete (Choice.ofClass d h) (Choice.mem_ofClass d h) M (by
+          unfold Choice.mem
           rw [hr]
           rfl)
       exact hCore M hirr hh q t

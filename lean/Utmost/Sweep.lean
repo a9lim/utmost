@@ -167,6 +167,14 @@ theorem iter_pos (h₁ : step M c = c₁) (h₂ : Reaches M c₁ c') :
   rw [← run_eq_iter, ← h₁]
   rfl
 
+/-- A chain that ends somewhere else is a positive number of steps. -/
+theorem iter_pos_of_ne (h : Reaches M c c') (hne : c ≠ c') :
+    ∃ k, 0 < k ∧ iter (step M) k c = c' := by
+  obtain ⟨k, rfl⟩ := h
+  cases k with
+  | zero => exact absurd rfl hne
+  | succ k => exact ⟨k + 1, Nat.succ_pos k, (run_eq_iter M (k + 1) c).symm⟩
+
 theorem atR_right (M : TM m n) {q q' : Fin m} {a w : Fin n}
     (h : M.trans q a = .step w .R q') (L R : List (Fin n)) :
     Reaches M (.running q (Tape.atR L (a :: R))) (.running q' (Tape.atR (w :: L) R)) :=

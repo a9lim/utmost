@@ -61,6 +61,14 @@ definition and one line of proof. `lean/Decidability/M2N2.lean` is the first.
   `lean/Decidability/OneState.lean`). Both lie outside the frontier table. The
   one-state decider also settles any state of a larger machine that no
   transition leaves (`OneState.decide_restrict`).
+- [`targets/2x3-structure.md`](targets/2x3-structure.md) — the `(2, 3)` class
+  split by the shape of the transition table, one argument per case. Two of
+  the cases are theorems for every class at once: machines that never move
+  the same way twice in a row (`lean/Utmost/Frontier.lean`), and two-state
+  machines in which one state cannot reach the other
+  (`lean/Decidability/NeverLeft.lean`). `lean/Utmost/Family.lean` is the form
+  in which such a theorem can stand in a class table. The counts come from
+  [`structure/`](structure/).
 
 ## Measurements
 
@@ -70,7 +78,8 @@ definition and one line of proof. `lean/Decidability/M2N2.lean` is the first.
 - [`certificates.md`](certificates.md) — what a Lean proof for one machine is
   made of: a closed regular set and a lexicographic rank outside it, both
   built and kernel-checked, and the six slow `(2, 3)` machines decided that
-  way.
+  way. Its last part is the exempt set, a third part for machines with no
+  such rank, and the three `(4, 2)` machines decided with it.
 - [`halters/`](halters/README.md) — a hand analysis of those six machines:
   how each computes, which configurations halt, and why four of the halting
   sets are not regular.
