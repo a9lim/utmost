@@ -340,7 +340,21 @@ Lean, one machine at a time (`decidability/certificates.md`):
    left. Of the 34 machines the surveys found hardest, 29 are decided in the
    kernel, 26 of them by a plain closed set and rank
    (`lean/Decidability/M4N2/Special.lean`, `SpecialLabelled.lean`); #5, #11,
-   #18, #32 and #36 are not, nor are three halting free loops found since.
+   #18, #32 and #36 were not, nor were three halting free loops found since;
+   all eight are decided in the kernel too (2026-12-25,
+   `lean/Decidability/M4N2/Hard/`, theorems and deciders at `propext` and
+   `Quot.sound`), each by a three-part certificate: a rank with a set of
+   configurations exempt (one half-tape a block of ones, or a whole state),
+   and a proof by induction on the other half-tape that an exempt
+   configuration halts or enters the closed set, with the machine's block
+   rule (`k ↦ 3k + 1`, `u ↦ 4u/3`, `n ↦ 3n/2`, a binary counter run to its
+   end) as a lemma. Two of the free loops have an empty closed set: every
+   run halts. Each decider agrees with a plain run of 30,000 steps on every
+   tape of at most eight cells from every state. So every machine on the
+   lists of hardest known `(4, 2)` machines is decided, and no general
+   lemma came of it: the eight proofs share a skeleton and each block rule
+   is the machine's own (`decidability/targets/4x2-structure.md`, section
+   24).
    The conjecture that four states leave no room for a second multiplying
    class is false as stated: `---0LB_1RB1RC_1LA1RD_0LB0LD`, entering `1^n`
    on its left in state `A`, comes back with `1^(5n/3-1)`, `1^((5n+1)/3)` or
