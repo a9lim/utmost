@@ -76,7 +76,8 @@ def chunk10 : Utmost.Cell.Chunk := ⟨4440, [
   (4439, ⟨Utmost.Mitm.ofTables 2 2 2 3 [0, 1, 0, 1] [0, 1, 2, 1, 0, 1] 0xf47f40, [.ofPacked 2 2 2 3 1 2 0x1 0x1 0x55 0x555 0x400000402a]⟩) -- 1LB---_1RA0LB
 ]⟩
 
-theorem chunk10_check : Utmost.Cell.Chunk.check dsyms (Utmost.Cell.noFamily 2 2) 3576 chunk10 = true := by
+theorem chunk10_check :
+    Utmost.Cell.Chunk.check dsyms (Utmost.Cell.noFamily 2 2) proved 3576 chunk10 = true := by
   decide +kernel
 
 /-- Codes 4440 to 5463, 6 certificates. -/
@@ -89,7 +90,8 @@ def chunk11 : Utmost.Cell.Chunk := ⟨5464, [
   (4445, ⟨Utmost.Mitm.ofTables 2 2 2 4 [0, 1, 0, 1] [0, 1, 2, 1, 1, 3, 3, 3] 0x35033500, [.ofPacked 2 2 2 4 1 2 0x1 0x1 0x55 0x5555 0x50440050608800ff, .ofPacked 2 2 2 4 2 1 0x1 0x1 0x1939 0x9d979d99 0x22003030000077003000000000000000, .ofPacked 2 2 2 4 1 2 0x1 0x1 0x55 0x5555 0x9000000000000000, .ofPacked 2 2 2 4 2 1 0x1 0x1 0x1999 0xd9999999 0x20000000000000000000000000000000]⟩) -- 1LB---_1RA1RB
 ]⟩
 
-theorem chunk11_check : Utmost.Cell.Chunk.check dsyms (Utmost.Cell.noFamily 2 2) 4440 chunk11 = true := by
+theorem chunk11_check :
+    Utmost.Cell.Chunk.check dsyms (Utmost.Cell.noFamily 2 2) proved 4440 chunk11 = true := by
   decide +kernel
 
 end Decidability.M2N2.Table

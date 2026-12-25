@@ -167,7 +167,8 @@ const USAGE: &str = "usage: utmost rank <SPEC> | <M> <N> [--from FILE] [--out FI
                    [--experiments E] [--learn-states K] [--splits K]
                    [--shapes D:B,D:B,...] [--conflicts N] [--lean IDENT]
                    [--chunk-certs K] [--chunk-weight W] [--chunk-rows R] [--lean-root DIR]
-                   [--file-chunks J] [--family-term TERM] [--family-import MODULE]... [--allow-missing]
+                   [--file-chunks J] [--family-term TERM] [--family-import MODULE]...
+                   [--proved FILE]... [--allow-missing]
 
 Find a closed regular set of configurations that never halt (as `utmost
 decide` does) and a rank that falls at every step outside it: a list of
@@ -202,8 +203,12 @@ standard output, or with --lean-root DIR files under the Lake source root DIR;
 there, --file-chunks J spreads the chunks over part modules of J chunks each,
 which Lake builds in parallel. With --families the table is checked against a
 Lean family, named by --family-term and found in the modules --family-import
-gives; it has to accept what the families listed accept. A machine without a
-certificate stops the emission unless --allow-missing is given; then the
+gives; it has to accept what the families listed accept. --proved FILE names
+machines that pass by a Lean theorem of their own and are not searched: a line
+holds the machine, a decider for it, a proof of `Utmost.MachineDecidedBy` of
+the two, and the module they are in, separated by tabs (blank lines and lines
+that start with `#` are skipped). A machine without a certificate or a theorem
+stops the emission unless --allow-missing is given; then the
 chunk it belongs to fails its check and the others can still be built. The
 counts go to standard error.";
 
@@ -246,6 +251,7 @@ pub fn run(args: &[String]) -> Result<(), String> {
     let (mut no_search, mut allow_missing) = (false, false);
     let mut family_term: Option<String> = None;
     let mut family_imports: Vec<String> = Vec::new();
+    let mut proved_files: Vec<String> = Vec::new();
     while i < args.len() {
         let flag = args[i].as_str();
         i += 1;
@@ -294,6 +300,7 @@ pub fn run(args: &[String]) -> Result<(), String> {
             "--certs-out" => certs_out = Some(val.clone()),
             "--family-term" => family_term = Some(val.clone()),
             "--family-import" => family_imports.push(val.clone()),
+            "--proved" => proved_files.push(val.clone()),
             _ => return Err(format!("unknown flag '{flag}'")),
         }
         i += 1;
@@ -336,12 +343,45 @@ pub fn run(args: &[String]) -> Result<(), String> {
         }
     }
 
+    // The machines with a theorem of their own, by code. One that is not a
+    // row of the table (it is not the least machine of its orbit, or it has
+    // no halting transition, or a family or a stored certificate already
+    // settles it) is reported and left out.
+    let mut proved: HashMap<u128, cell::Proved> = HashMap::new();
+    for path in &proved_files {
+        let text = std::fs::read_to_string(path).map_err(|e| format!("{path}: {e}"))?;
+        for (number, line) in text.lines().enumerate() {
+            if line.trim().is_empty() || line.starts_with('#') {
+                continue;
+            }
+            let p = cell::Proved::parse_line(m, n, line).map_err(|e| format!("{path}:{}: {e}", number + 1))?;
+            let spec = p.table.to_machine().format_standard();
+            let why = if p.table.halt_count() == 0 {
+                Some("has no halting transition")
+            } else if !Enumerator::new(m, n).is_canonical(&p.table) {
+                Some("is not the least machine of its orbit")
+            } else if family::first(&families, &p.table).is_some() {
+                Some("is decided by a family")
+            } else if stored.contains_key(&p.table.index()) {
+                Some("has a certificate")
+            } else {
+                None
+            };
+            match why {
+                Some(why) => eprintln!("{path}:{}: {spec} {why}; its theorem is not used", number + 1),
+                None => {
+                    proved.insert(p.table.index(), p);
+                }
+            }
+        }
+    }
+
     let started = Instant::now();
     let init = || {
         (
             Surveyor::new(n, split.max_steps).with_max_states(learn_states),
             Vec::<Row>::new(),
-            vec![0u64; families.len()],
+            vec![0u64; families.len() + 1],
         )
     };
     let visit = |state: &mut (Surveyor, Vec<Row>, Vec<u64>), t: &Table| {
@@ -368,6 +408,10 @@ pub fn run(args: &[String]) -> Result<(), String> {
             entry: None,
             stored: false,
         };
+        if proved.contains_key(&t.index()) {
+            state.2[families.len()] += 1;
+            return;
+        }
         if let Some(e) = stored.get(&t.index()) {
             state.1.push(Row {
                 split: Some((e.cert.kl, e.cert.kr, "file".to_string())),
@@ -401,7 +445,7 @@ pub fn run(args: &[String]) -> Result<(), String> {
             },
         });
     };
-    let mut by_family = vec![0u64; families.len()];
+    let mut by_family = vec![0u64; families.len() + 1];
     let mut merge = |parts: Vec<(Vec<Row>, Vec<u64>)>| -> Vec<Row> {
         let mut rows = Vec::new();
         for (part, counts) in parts {
@@ -531,6 +575,9 @@ pub fn run(args: &[String]) -> Result<(), String> {
     for (f, count) in families.iter().zip(&by_family) {
         say!("decided by the family {} ({}), no certificate needed: {count}", f.name, f.lean);
     }
+    if !proved_files.is_empty() {
+        say!("decided by a theorem of their own, no certificate needed: {}", by_family[families.len()]);
+    }
     say!("closed set and rank, both checked: {ranked}");
     if !cert_files.is_empty() {
         say!("  of which read from a certificate file: {from_file}");
@@ -627,10 +674,12 @@ pub fn run(args: &[String]) -> Result<(), String> {
         if missing > 0 {
             eprintln!("{missing} machines have no certificate: the chunks that hold them will fail their checks");
         }
-        let cover = match family_term {
+        let family_rows = by_family[..families.len()].iter().sum::<u64>() as usize;
+        let mut cover = match family_term {
             None => cell::Cover::none(m, n),
-            Some(term) => cell::Cover { term, imports: family_imports, rows: by_family.iter().sum::<u64>() as usize },
+            Some(term) => cell::Cover { term, imports: family_imports, rows: family_rows, proved: Vec::new() },
         };
+        cover.proved = proved.into_values().collect();
         let entries: Vec<cell::Entry> = rows.into_iter().filter_map(|r| r.entry).collect();
         let command = format!("utmost rank {}", args.join(" "));
         let modules = cell::emit_lean(m, n, &entries, &cover, layout, &namespace, &command);

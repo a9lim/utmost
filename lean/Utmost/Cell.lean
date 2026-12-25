@@ -15,19 +15,27 @@ class; a cell's own module supplies data and one kernel computation.
 `2·m·n + 1`, one digit per cell (`TM.code`, the same number as `Table::index`
 in `src/enumerate.rs`).
 
-**Rows.** `Cell.rowOK syms F cert M` is the test one machine has to pass. It is
-settled in one of four ways:
+**Rows.** `Cell.Row syms F cert pd M` is what has to hold of one machine. It is
+settled in one of five ways:
 
 - some symmetry in `syms` takes it to a machine with a smaller code
   (`Cell.lowers`), which is settled in its own row;
 - it has no halting transition, so it never halts;
 - the family `F` accepts it, and then `F`'s decider is right for it;
-- `cert` is a closed set and a rank that pass their checks on it.
+- `cert` is a closed set and a rank that pass their checks on it;
+- there is no certificate, and `pd` is a decider that a theorem of its own
+  says is right for this machine (`Cell.Proved`).
+
+The first four are boolean tests the kernel evaluates. The fifth is for a
+machine that needs an argument no certificate of this kind expresses: the
+table files a decider under the machine's code, and the theorems come with
+the table as one hypothesis.
 
 **The decider.** `Cell.decide` follows the same cases: answer `false`, or
 answer as the family does, or move to the smaller machine and carry the start
-configuration along, or run `Rank.decide`. `Cell.decidedBy_of_rows` is its
-correctness, by induction on the code. No property of `syms` is used: any list
+configuration along, or run `Rank.decide`, or run the decider filed for the
+machine. `Cell.decidedBy_of_rows` is its correctness, by induction on the
+code. No property of `syms` is used: any list
 of symmetries is sound, and the list only determines which rows need a
 certificate. With the whole group of the class those are the least machine of
 each orbit, the ones the enumerator in `src/enumerate.rs` lists.
@@ -67,6 +75,11 @@ def pack (r : Nat) : Nat → (Nat → Nat) → Nat
   | 0, _ => 0
   | k + 1, f => pack r k f * r + f k
 
+/-- Digit `i` of the `k`-digit number `c` in base `r`, counted from the most
+    significant. -/
+def digit (r k c i : Nat) : Nat :=
+  c / r ^ (k - 1 - i) % r
+
 theorem pack_lt {r : Nat} (hr : 0 < r) :
     ∀ (k : Nat) (f : Nat → Nat), (∀ i, i < k → f i < r) → pack r k f < r ^ k
   | 0, _, _ => Nat.lt_succ_self 0
@@ -85,6 +98,23 @@ private theorem mul_add_div_of_lt {r b : Nat} (a : Nat) (hb : b < r) : (a * r + 
 /-- `(a · r + b) % r = b` for a digit `b`. -/
 private theorem mul_add_mod_of_lt {r b : Nat} (a : Nat) (hb : b < r) : (a * r + b) % r = b := by
   rw [Nat.add_comm, Nat.add_mul_mod_self_right, Nat.mod_eq_of_lt hb]
+
+theorem digit_pack {r : Nat} :
+    ∀ (k : Nat) (f : Nat → Nat), (∀ i, i < k → f i < r) → ∀ i, i < k →
+      digit r k (pack r k f) i = f i
+  | 0, _, _, i, hi => absurd hi (Nat.not_lt_zero i)
+  | k + 1, f, hf, i, hi => by
+    have hk := hf k (Nat.lt_succ_self k)
+    show (pack r k f * r + f k) / r ^ (k + 1 - 1 - i) % r = f i
+    cases Nat.lt_or_eq_of_le (Nat.le_of_lt_succ hi) with
+    | inr heq =>
+      subst heq
+      rw [Nat.add_sub_cancel, Nat.sub_self, Nat.pow_zero, Nat.div_one]
+      exact mul_add_mod_of_lt _ hk
+    | inl hlt =>
+      have he : k + 1 - 1 - i = (k - 1 - i) + 1 := by omega
+      rw [he, Nat.pow_succ', ← Nat.div_div_eq_div_mul, mul_add_div_of_lt _ hk]
+      exact digit_pack k f (fun j hj => hf j (Nat.lt_succ_of_lt hj)) i hlt
 
 /-- The first `j` digits of a number are its quotient by the place value of
     the rest. -/
@@ -257,6 +287,25 @@ theorem Cell.cell_lt {m n : Nat} (q : Fin m) (s : Fin n) : q.val * n + s.val < m
   Nat.lt_of_lt_of_le (Nat.add_lt_add_left s.isLt _)
     (by rw [← Nat.succ_mul]; exact Nat.mul_le_mul_right n q.isLt)
 
+/-- The machine with a given code. -/
+def TM.ofCode (m n : Nat) [NeZero m] [NeZero n] (c : Nat) : TM m n where
+  trans q s := Cell.actionOfCode m n (Cell.digit (Cell.radix m n) (m * n) c (q.val * n + s.val))
+
+/-- Every machine is the machine of its code. -/
+theorem TM.ofCode_code {m n : Nat} [NeZero m] [NeZero n] (M : TM m n) :
+    TM.ofCode m n M.code = M := by
+  obtain ⟨tr⟩ := M
+  refine congrArg TM.mk (funext fun q => funext fun s => ?_)
+  show Cell.actionOfCode m n (Cell.digit (Cell.radix m n) (m * n)
+    (Cell.pack (Cell.radix m n) (m * n) (Cell.cellCode ⟨tr⟩)) (q.val * n + s.val)) = tr q s
+  rw [Cell.digit_pack _ (Cell.cellCode ⟨tr⟩) (fun _ _ => Cell.actionCode_lt _) _ (Cell.cell_lt q s),
+    Cell.cellCode_cell, Cell.actionOfCode_code]
+
+/-- Two machines with the same code are the same machine. -/
+theorem TM.eq_of_code_eq {m n : Nat} [NeZero m] [NeZero n] {M M' : TM m n}
+    (h : M.code = M'.code) : M = M' := by
+  rw [← TM.ofCode_code M, ← TM.ofCode_code M', h]
+
 /-- The codes of the machines that share their first `j` digits are one
     block of `radix ^ r` consecutive numbers, `r` the digits left. -/
 theorem Cell.code_range {m n : Nat} [NeZero m] [NeZero n] (M : TM m n) (j r : Nat)
@@ -348,18 +397,70 @@ def anyFamily {m n : Nat} [NeZero n] : List (Family m n) → Family m n
   | F :: rest => F.or (anyFamily rest)
 
 /-- The test of one machine apart from symmetry: it has no halting transition,
-    or the family `F` accepts it, or `cert` passes its checks on it. -/
-def settledB {m n : Nat} [NeZero n] (F : Family m n) (cert : Option Cert) (M : TM m n) : Bool :=
+    or the family `F` accepts it, or `cert` passes its checks on it, or it has
+    no certificate and `proof` says a decider is filed for it. -/
+def settledB {m n : Nat} [NeZero n] (F : Family m n) (cert : Option Cert) (proof : Bool)
+    (M : TM m n) : Bool :=
   !hasHaltTransB M || F.test M ||
     match cert with
     | some C => C.check M
-    | none => false
+    | none => proof
 
-/-- The test of one machine: a symmetry in `syms` takes it to a smaller code,
-    or it is settled as it stands. -/
-def rowOK {m n : Nat} [NeZero m] [NeZero n] (syms : List (Symmetry m n)) (F : Family m n)
-    (cert : Option Cert) (M : TM m n) : Bool :=
-  syms.any (fun g => lowers g M) || settledB F cert M
+/-- What has to hold of one machine: a symmetry in `syms` takes it to a
+    smaller code, or it has no halting transition, or the family accepts it,
+    or its certificate `cert` checks, or it has none and the decider `pd`
+    filed for it is right. -/
+def Row {m n : Nat} [NeZero m] [NeZero n] (syms : List (Symmetry m n)) (F : Family m n)
+    (cert : Option Cert) (pd : Option (Fin m → Tape n → Bool)) (M : TM m n) : Prop :=
+  syms.any (fun g => lowers g M) = true ∨ hasHaltTransB M = false ∨ F.test M = true ∨
+    match cert, pd with
+    | some C, _ => C.check M = true
+    | none, some d => MachineDecidedBy M d
+    | none, none => False
+
+/-! ## Machines with a theorem of their own -/
+
+/-- The decider filed under code `c` in a list, if any. -/
+def lookupP {m n : Nat} :
+    List (Nat × (Fin m → Tape n → Bool)) → Nat → Option (Fin m → Tape n → Bool)
+  | [], _ => none
+  | e :: rest, c => bif Nat.beq e.1 c then some e.2 else lookupP rest c
+
+/-- Every decider of the list is right for the machine it is filed under. The
+    list is data and this is the proof that goes with it, so that the decider
+    of a class mentions the deciders and not their theorems. -/
+def Proved {m n : Nat} [NeZero m] [NeZero n] : List (Nat × (Fin m → Tape n → Bool)) → Prop
+  | [] => True
+  | e :: rest => (∀ M : TM m n, M.code = e.1 → MachineDecidedBy M e.2) ∧ Proved rest
+
+theorem Proved.nil {m n : Nat} [NeZero m] [NeZero n] :
+    Proved ([] : List (Nat × (Fin m → Tape n → Bool))) :=
+  trivial
+
+/-- One machine with its decider and its theorem. `hc` is the kernel computing
+    the machine's code. This is the shape `utmost rank M N --lean` emits for a
+    line of a `--proved` file. -/
+theorem Proved.cons {m n : Nat} [NeZero m] [NeZero n] {M₀ : TM m n}
+    {d : Fin m → Tape n → Bool} {c : Nat} {rest : List (Nat × (Fin m → Tape n → Bool))}
+    (h : MachineDecidedBy M₀ d) (hc : M₀.code = c) (hrest : Proved rest) :
+    Proved ((c, d) :: rest) :=
+  ⟨fun _ hM => TM.eq_of_code_eq (hM.trans hc.symm) ▸ h, hrest⟩
+
+theorem Proved.lookup {m n : Nat} [NeZero m] [NeZero n] :
+    ∀ {l : List (Nat × (Fin m → Tape n → Bool))}, Proved l →
+      ∀ {c : Nat} {d : Fin m → Tape n → Bool}, lookupP l c = some d →
+        ∀ M : TM m n, M.code = c → MachineDecidedBy M d
+  | [], _, c, d, h, _, _ => nomatch h
+  | e :: rest, hl, c, d, h, M, hM => by
+    have h' : (bif Nat.beq e.1 c then some e.2 else lookupP rest c) = some d := h
+    cases hb : Nat.beq e.1 c with
+    | true =>
+      rw [hb] at h'
+      have hd : e.2 = d := Option.some.inj h'
+      exact hd ▸ hl.1 M (hM.trans (Nat.eq_of_beq_eq_true hb).symm)
+    | false =>
+      rw [hb] at h'
+      exact Proved.lookup hl.2 h' M hM
 
 /-! ## The decider -/
 
@@ -367,9 +468,11 @@ def rowOK {m n : Nat} [NeZero m] [NeZero n] (syms : List (Symmetry m n)) (F : Fa
     machine. A machine with no halting transition does not halt, and one the
     family accepts is decided by the family. Otherwise the first symmetry that
     lowers the code is applied to the machine and to the start configuration;
-    if there is none, the machine's own certificate decides. -/
+    if there is none, the machine's own certificate decides, or failing that
+    the decider filed for it. -/
 def decideFuel {m n : Nat} [NeZero m] [NeZero n] (syms : List (Symmetry m n)) (F : Family m n)
-    (cert : Nat → Option Cert) : Nat → TM m n → Fin m → Tape n → Bool
+    (cert : Nat → Option Cert) (proved : Nat → Option (Fin m → Tape n → Bool)) :
+    Nat → TM m n → Fin m → Tape n → Bool
   | 0, _, _, _ => false
   | fuel + 1, M, q, t =>
     match hasHaltTransB M with
@@ -379,24 +482,30 @@ def decideFuel {m n : Nat} [NeZero m] [NeZero n] (syms : List (Symmetry m n)) (F
       | true => F.decide M q t
       | false =>
         match syms.find? (fun g => lowers g M) with
-        | some g => decideFuel syms F cert fuel (g.onTM M) (g.states.toFun q) (g.onTape t)
+        | some g =>
+          decideFuel syms F cert proved fuel (g.onTM M) (g.states.toFun q) (g.onTape t)
         | none =>
           match cert M.code with
           | some C => Rank.decide C.closed C.rank M q t
-          | none => false
+          | none =>
+            match proved M.code with
+            | some d => d q t
+            | none => false
 
-/-- The decider of a class from its symmetries, its family and its table of
-    certificates. Every move to a smaller machine lowers the code, so
-    `M.code + 1` moves are always enough. -/
+/-- The decider of a class from its symmetries, its family, its table of
+    certificates and its table of deciders. Every move to a smaller machine
+    lowers the code, so `M.code + 1` moves are always enough. -/
 def decide {m n : Nat} [NeZero m] [NeZero n] (syms : List (Symmetry m n)) (F : Family m n)
-    (cert : Nat → Option Cert) (M : TM m n) (q : Fin m) (t : Tape n) : Bool :=
-  decideFuel syms F cert (M.code + 1) M q t
+    (cert : Nat → Option Cert) (proved : Nat → Option (Fin m → Tape n → Bool))
+    (M : TM m n) (q : Fin m) (t : Tape n) : Bool :=
+  decideFuel syms F cert proved (M.code + 1) M q t
 
 private theorem decideFuel_correct {m n : Nat} [NeZero m] [NeZero n]
     (syms : List (Symmetry m n)) (F : Family m n) (cert : Nat → Option Cert)
-    (hrow : ∀ M : TM m n, rowOK syms F (cert M.code) M = true) :
+    (proved : Nat → Option (Fin m → Tape n → Bool))
+    (hrow : ∀ M : TM m n, Row syms F (cert M.code) (proved M.code) M) :
     ∀ (fuel : Nat) (M : TM m n), M.code < fuel →
-      MachineDecidedBy M (decideFuel syms F cert fuel M)
+      MachineDecidedBy M (decideFuel syms F cert proved fuel M)
   | 0, M, h => absurd h (Nat.not_lt_zero _)
   | fuel + 1, M, h => by
     intro q t
@@ -414,32 +523,38 @@ private theorem decideFuel_correct {m n : Nat} [NeZero m] [NeZero n]
           have hlow : (g.onTM M).code < M.code :=
             code_lt_of_lowers (List.find?_some (p := fun g : Symmetry m n => lowers g M) hf)
           exact machineDecidedBy_of_onTM g
-            (decideFuel_correct syms F cert hrow fuel (g.onTM M)
+            (decideFuel_correct syms F cert proved hrow fuel (g.onTM M)
               (Nat.lt_of_lt_of_le hlow (Nat.le_of_lt_succ h))) q t
         | none =>
           have hany : syms.any (fun g => lowers g M) = false := by
             rw [List.any_eq_false]
             exact fun g hg => List.find?_eq_none.mp hf g hg
-          have hr := hrow M
-          unfold rowOK settledB at hr
-          rw [hany, hh, hF] at hr
-          cases hc : cert M.code with
-          | none =>
-            rw [hc] at hr
-            exact absurd hr Bool.false_ne_true
-          | some C =>
-            rw [hc] at hr
-            have hC : C.closed.check M = true ∧ Rank.check C.closed C.rank M = true :=
-              (Bool.and_eq_true _ _).mp hr
-            exact machineDecidedBy_of_rank hC.1 hC.2 q t
+          rcases hrow M with hr | hr | hr | hr
+          · exact absurd (hany.symm.trans hr) Bool.false_ne_true
+          · exact absurd (hr.symm.trans hh) Bool.false_ne_true
+          · exact absurd (hF.symm.trans hr) Bool.false_ne_true
+          · cases hc : cert M.code with
+            | some C =>
+              rw [hc] at hr
+              have hC : C.closed.check M = true ∧ Rank.check C.closed C.rank M = true :=
+                (Bool.and_eq_true _ _).mp hr
+              exact machineDecidedBy_of_rank hC.1 hC.2 q t
+            | none =>
+              cases hp : proved M.code with
+              | some d =>
+                rw [hc, hp] at hr
+                exact hr q t
+              | none =>
+                rw [hc, hp] at hr
+                exact hr.elim
 
-/-- A table of certificates under which every machine passes its row decides
-    the class. -/
+/-- A table under which every machine has its row decides the class. -/
 theorem decidedBy_of_rows {m n : Nat} [NeZero m] [NeZero n]
     (syms : List (Symmetry m n)) (F : Family m n) (cert : Nat → Option Cert)
-    (hrow : ∀ M : TM m n, rowOK syms F (cert M.code) M = true) :
-    DecidedBy (decide syms F cert) :=
-  fun M => decideFuel_correct syms F cert hrow (M.code + 1) M (Nat.lt_succ_self _)
+    (proved : Nat → Option (Fin m → Tape n → Bool))
+    (hrow : ∀ M : TM m n, Row syms F (cert M.code) (proved M.code) M) :
+    DecidedBy (decide syms F cert proved) :=
+  fun M => decideFuel_correct syms F cert proved hrow (M.code + 1) M (Nat.lt_succ_self _)
 
 /-! ## Symmetries on digits
 
@@ -665,24 +780,49 @@ structure Chunk where
   entries : List (Nat × Cert)
 
 /-- Every row of the chunk that starts at code `lo` passes: one sweep of the
-    tree of tables, clipped to the chunk's codes. -/
+    tree of tables, clipped to the chunk's codes. `proved` is the class's list
+    of deciders with theorems of their own; a machine without a certificate
+    passes if one is filed under its code. -/
 def Chunk.check {m n : Nat} [NeZero m] [NeZero n] (dsyms : List DSym) (F : Family m n)
-    (lo : Nat) (ch : Chunk) : Bool :=
-  sweep dsyms (fun p c => settledB F (lookup ch.entries c) (ofRev m n p))
+    (proved : List (Nat × (Fin m → Tape n → Bool))) (lo : Nat) (ch : Chunk) : Bool :=
+  sweep dsyms
+    (fun p c => settledB F (lookup ch.entries c) (lookupP proved c).isSome (ofRev m n p))
     (radix m n) (m * n) lo ch.hi (m * n) [] 0 0
 
+private theorem eq_false_of_not {b : Bool} (h : (!b) = true) : b = false := by
+  cases b
+  · rfl
+  · exact absurd h Bool.false_ne_true
+
 theorem Chunk.check_sound {m n : Nat} [NeZero m] [NeZero n] {syms : List (Symmetry m n)}
-    {dsyms : List DSym} (hok : dsymsOK syms dsyms = true) {F : Family m n} {lo : Nat}
-    {ch : Chunk} (h : ch.check dsyms F lo = true) (M : TM m n) (hlo : lo ≤ M.code)
-    (hhi : M.code < ch.hi) : rowOK syms F (lookup ch.entries M.code) M = true := by
-  refine sweep_sound hok (good := fun M => rowOK syms F (lookup ch.entries M.code) M = true)
-    (fun M hM => ?_) (fun M p hp hlen hl => ?_) (m * n) [] 0 h M trivial (Nat.zero_add _) rfl
-    hlo hhi
-  · show (syms.any (fun g => lowers g M) || settledB F (lookup ch.entries M.code) M) = true
-    rw [hM, Bool.true_or]
-  · show (syms.any (fun g => lowers g M) || settledB F (lookup ch.entries M.code) M) = true
-    rw [ofRev_eq hp hlen] at hl
-    rw [hl, Bool.or_true]
+    {dsyms : List DSym} (hok : dsymsOK syms dsyms = true) {F : Family m n}
+    {proved : List (Nat × (Fin m → Tape n → Bool))} (hproved : Proved proved) {lo : Nat}
+    {ch : Chunk} (h : ch.check dsyms F proved lo = true) (M : TM m n) (hlo : lo ≤ M.code)
+    (hhi : M.code < ch.hi) :
+    Row syms F (lookup ch.entries M.code) (lookupP proved M.code) M := by
+  refine sweep_sound hok
+    (good := fun M => Row syms F (lookup ch.entries M.code) (lookupP proved M.code) M)
+    (fun M hM => Or.inl hM) (fun M p hp hlen hl => ?_) (m * n) [] 0 h M trivial
+    (Nat.zero_add _) rfl hlo hhi
+  show Row syms F (lookup ch.entries M.code) (lookupP proved M.code) M
+  rw [ofRev_eq hp hlen] at hl
+  unfold settledB at hl
+  rcases (Bool.or_eq_true _ _).mp hl with h1 | h3
+  · rcases (Bool.or_eq_true _ _).mp h1 with h1 | h2
+    · exact Or.inr (Or.inl (eq_false_of_not h1))
+    · exact Or.inr (Or.inr (Or.inl h2))
+  · refine Or.inr (Or.inr (Or.inr ?_))
+    cases hc : lookup ch.entries M.code with
+    | some C =>
+      rw [hc] at h3
+      exact h3
+    | none =>
+      rw [hc] at h3
+      cases hd : lookupP proved M.code with
+      | none =>
+        rw [hd] at h3
+        exact absurd h3 Bool.false_ne_true
+      | some d => exact hproved.lookup hd M rfl
 
 /-- The table a list of consecutive chunks stands for. -/
 def certOf : List Chunk → Nat → Option Cert
@@ -690,18 +830,20 @@ def certOf : List Chunk → Nat → Option Cert
   | ch :: rest, c => bif Nat.blt c ch.hi then lookup ch.entries c else certOf rest c
 
 /-- Every chunk of a list that starts at code `lo` passes its check. -/
-def Covered {m n : Nat} [NeZero m] [NeZero n] (dsyms : List DSym) (F : Family m n) :
-    Nat → List Chunk → Prop
+def Covered {m n : Nat} [NeZero m] [NeZero n] (dsyms : List DSym) (F : Family m n)
+    (proved : List (Nat × (Fin m → Tape n → Bool))) : Nat → List Chunk → Prop
   | _, [] => True
-  | lo, ch :: rest => ch.check dsyms F lo = true ∧ Covered dsyms F ch.hi rest
+  | lo, ch :: rest => ch.check dsyms F proved lo = true ∧ Covered dsyms F proved ch.hi rest
 
 theorem Covered.nil {m n : Nat} [NeZero m] [NeZero n] {dsyms : List DSym} {F : Family m n}
-    {lo : Nat} : Covered dsyms F lo [] :=
+    {proved : List (Nat × (Fin m → Tape n → Bool))} {lo : Nat} :
+    Covered dsyms F proved lo [] :=
   trivial
 
 theorem Covered.cons {m n : Nat} [NeZero m] [NeZero n] {dsyms : List DSym} {F : Family m n}
-    {lo : Nat} {ch : Chunk} {rest : List Chunk} (h : ch.check dsyms F lo = true)
-    (hrest : Covered dsyms F ch.hi rest) : Covered dsyms F lo (ch :: rest) :=
+    {proved : List (Nat × (Fin m → Tape n → Bool))} {lo : Nat} {ch : Chunk}
+    {rest : List Chunk} (h : ch.check dsyms F proved lo = true)
+    (hrest : Covered dsyms F proved ch.hi rest) : Covered dsyms F proved lo (ch :: rest) :=
   ⟨h, hrest⟩
 
 /-- Where a list of chunks that starts at code `lo` ends. -/
@@ -710,31 +852,34 @@ def upTo : Nat → List Chunk → Nat
   | _, ch :: rest => upTo ch.hi rest
 
 theorem rows_of_covered {m n : Nat} [NeZero m] [NeZero n] {syms : List (Symmetry m n)}
-    {dsyms : List DSym} (hok : dsymsOK syms dsyms = true) (F : Family m n) :
-    ∀ (chunks : List Chunk) (lo : Nat), Covered dsyms F lo chunks →
+    {dsyms : List DSym} (hok : dsymsOK syms dsyms = true) (F : Family m n)
+    {proved : List (Nat × (Fin m → Tape n → Bool))} (hproved : Proved proved) :
+    ∀ (chunks : List Chunk) (lo : Nat), Covered dsyms F proved lo chunks →
       ∀ M : TM m n, lo ≤ M.code → M.code < upTo lo chunks →
-        rowOK syms F (certOf chunks M.code) M = true
+        Row syms F (certOf chunks M.code) (lookupP proved M.code) M
   | [], lo, _, M, h1, h2 => absurd h2 (Nat.not_lt.mpr h1)
   | ch :: rest, lo, hcov, M, h1, h2 => by
-    show rowOK syms F (bif Nat.blt M.code ch.hi then lookup ch.entries M.code
-      else certOf rest M.code) M = true
+    show Row syms F (bif Nat.blt M.code ch.hi then lookup ch.entries M.code
+      else certOf rest M.code) (lookupP proved M.code) M
     cases hlt : Nat.blt M.code ch.hi with
-    | true => exact Chunk.check_sound hok hcov.1 M h1 (Nat.blt_eq.mp hlt)
+    | true => exact Chunk.check_sound hok hproved hcov.1 M h1 (Nat.blt_eq.mp hlt)
     | false =>
       have hc : ch.hi ≤ M.code := Nat.not_lt.mp fun h => by
         rw [Nat.blt_eq.mpr h] at hlt
         exact Bool.noConfusion hlt
-      exact rows_of_covered hok F rest ch.hi hcov.2 M hc h2
+      exact rows_of_covered hok F hproved rest ch.hi hcov.2 M hc h2
 
 /-- Chunks that pass their checks and reach the last code of the class decide
-    the class. -/
+    the class. `proved` holds the deciders of the machines that have a theorem
+    of their own in place of a certificate, and `hproved` those theorems. -/
 theorem decidedBy_of_covered {m n : Nat} [NeZero m] [NeZero n]
-    (syms : List (Symmetry m n)) (dsyms : List DSym) (F : Family m n) (chunks : List Chunk)
-    (hok : dsymsOK syms dsyms = true) (hcov : Covered dsyms F 0 chunks)
-    (hend : upTo 0 chunks = radix m n ^ (m * n)) :
-    DecidedBy (decide syms F (certOf chunks)) :=
-  decidedBy_of_rows syms F (certOf chunks) fun M =>
-    rows_of_covered hok F chunks 0 hcov M (Nat.zero_le _) (hend ▸ M.code_lt)
+    (syms : List (Symmetry m n)) (dsyms : List DSym) (F : Family m n)
+    (proved : List (Nat × (Fin m → Tape n → Bool))) (chunks : List Chunk)
+    (hok : dsymsOK syms dsyms = true) (hproved : Proved proved)
+    (hcov : Covered dsyms F proved 0 chunks) (hend : upTo 0 chunks = radix m n ^ (m * n)) :
+    DecidedBy (decide syms F (certOf chunks) (lookupP proved)) :=
+  decidedBy_of_rows syms F (certOf chunks) (lookupP proved) fun M =>
+    rows_of_covered hok F hproved chunks 0 hcov M (Nat.zero_le _) (hend ▸ M.code_lt)
 
 end Cell
 

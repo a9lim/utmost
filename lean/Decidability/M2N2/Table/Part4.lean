@@ -55,13 +55,15 @@ def chunk8 : Utmost.Cell.Chunk := ⟨2552, [
   (2178, ⟨Utmost.Mitm.ofTables 2 2 1 3 [0, 0] [0, 1, 2, 2, 2, 2] 0x48, [.ofPacked 2 2 1 3 1 2 0x1 0x1 0x5 0x555 0x24d3d, .ofPacked 2 2 1 3 2 1 0x1 0x1 0x19 0x9d9999 0x200000000]⟩) -- 0LB1RB_1RB---
 ]⟩
 
-theorem chunk8_check : Utmost.Cell.Chunk.check dsyms (Utmost.Cell.noFamily 2 2) 1528 chunk8 = true := by
+theorem chunk8_check :
+    Utmost.Cell.Chunk.check dsyms (Utmost.Cell.noFamily 2 2) proved 1528 chunk8 = true := by
   decide +kernel
 
 /-- Codes 2552 to 3575, 0 certificates. -/
 def chunk9 : Utmost.Cell.Chunk := ⟨3576, []⟩
 
-theorem chunk9_check : Utmost.Cell.Chunk.check dsyms (Utmost.Cell.noFamily 2 2) 2552 chunk9 = true := by
+theorem chunk9_check :
+    Utmost.Cell.Chunk.check dsyms (Utmost.Cell.noFamily 2 2) proved 2552 chunk9 = true := by
   decide +kernel
 
 end Decidability.M2N2.Table

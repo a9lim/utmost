@@ -274,8 +274,42 @@ fn lean_digit_symmetries(m: u8, n: u8) -> String {
     format!("def dsyms : List Utmost.Cell.DSym := [\n{}]\n", rows.join(",\n"))
 }
 
-/// The family a class table is checked against, as the emitted Lean names
-/// it.
+/// A machine whose row passes by a Lean theorem of its own, as one line of a
+/// `--proved` file names it: the machine, a decider for it (a Lean term of
+/// type `Fin m → Utmost.Tape n → Bool`), a proof of
+/// `Utmost.MachineDecidedBy M decider` where `M` is that machine, and the
+/// module both are found in, separated by tabs.
+#[derive(Clone, Debug)]
+pub struct Proved {
+    pub table: Table,
+    pub decider: String,
+    pub theorem: String,
+    pub import: String,
+}
+
+impl Proved {
+    /// Read one line of a `--proved` file.
+    pub fn parse_line(m: u8, n: u8, line: &str) -> Result<Proved, String> {
+        let fields: Vec<&str> = line.split('\t').map(str::trim).collect();
+        let [spec, decider, theorem, import] = fields[..] else {
+            return Err("expected machine, decider, theorem and module, separated by tabs".into());
+        };
+        let machine = Machine::parse_standard(spec).map_err(|e| format!("{spec}: {e}"))?;
+        if (machine.states, machine.symbols) != (m, n) {
+            return Err(format!("{spec} is not a ({m}, {n}) machine"));
+        }
+        let table = Table::from_machine(&machine).ok_or_else(|| format!("{spec}: too large"))?;
+        let ident = |s: &str| !s.is_empty() && s.chars().all(|c| c.is_alphanumeric() || "._'".contains(c));
+        if !ident(decider) || !ident(theorem) || !ident(import) {
+            return Err(format!("{spec}: the decider, the theorem and the module are Lean names"));
+        }
+        Ok(Proved { table, decider: decider.into(), theorem: theorem.into(), import: import.into() })
+    }
+}
+
+/// What a class table is checked against besides its certificates, as the
+/// emitted Lean names it: a family, and the machines with theorems of their
+/// own.
 #[derive(Clone, Debug)]
 pub struct Cover {
     /// A Lean term of type `Utmost.Family m n`.
@@ -284,13 +318,15 @@ pub struct Cover {
     pub imports: Vec<String>,
     /// How many orbit representatives the family accepts, for the header.
     pub rows: usize,
+    /// The machines that pass by a theorem of their own.
+    pub proved: Vec<Proved>,
 }
 
 impl Cover {
-    /// No family: every representative with a halting transition needs a
-    /// certificate.
+    /// No family and no theorems: every representative with a halting
+    /// transition needs a certificate.
     pub fn none(m: u8, n: u8) -> Cover {
-        Cover { term: format!("(Utmost.Cell.noFamily {m} {n})"), imports: Vec::new(), rows: 0 }
+        Cover { term: format!("(Utmost.Cell.noFamily {m} {n})"), imports: Vec::new(), rows: 0, proved: Vec::new() }
     }
 }
 
@@ -347,18 +383,27 @@ pub fn emit_lean(
         )
     };
     let footer = format!("\nend {module}\n");
-    let covered = if cover.rows == 0 {
-        "the least machine of every symmetry orbit with a halting transition".to_string()
-    } else {
-        format!(
-            "the least machine of every symmetry orbit with a halting transition that\n\
-             the family `{family}` does not accept ({} orbits pass by the family)",
+    let mut proved: Vec<&Proved> = cover.proved.iter().collect();
+    proved.sort_by_key(|p| p.table.index());
+    let mut covered = "the least machine of every symmetry orbit with a halting transition".to_string();
+    if cover.rows > 0 {
+        let _ = write!(
+            covered,
+            " that\nthe family `{family}` does not accept ({} orbits pass by the family)",
             cover.rows
-        )
-    };
+        );
+    }
+    if !proved.is_empty() {
+        let _ = write!(
+            covered,
+            " and\nfor which `proved` holds no decider with a theorem of its own ({} do)",
+            proved.len()
+        );
+    }
     let about = format!(
-        "\n`syms` is the symmetry group of the class without the identity, and `dsyms`\n\
-         the same symmetries as they act on the digits of a code. The chunks hold\n\
+        "\n`syms` is the symmetry group of the class without the identity, `dsyms` the\n\
+         same symmetries as they act on the digits of a code, and `proved` the\n\
+         deciders of the machines that have a theorem of their own. The chunks hold\n\
          one certificate, a closed set and a rank, for each machine that needs one:\n\
          {covered},\n\
          {} in all, filed under its code (`Utmost.TM.code`). A chunk covers a range\n\
@@ -366,16 +411,44 @@ pub fn emit_lean(
          range (`Utmost.Cell.Chunk.check`).\n",
         order.len()
     );
-    let syms = format!(
+    let mut syms = format!(
         "\n/-- The symmetries of the class other than the identity. -/\n{}\n\
          /-- The same symmetries on digits: where each cell of the image comes from, and\n    \
          what each digit becomes. -/\n{}\n\
-         theorem dsyms_ok : Utmost.Cell.dsymsOK syms dsyms = true := by decide +kernel\n",
+         theorem dsyms_ok : Utmost.Cell.dsymsOK syms dsyms = true := by decide +kernel\n\n\
+         /-- The machines decided by a theorem of their own in place of a certificate,\n    \
+         each code with its decider. -/\n\
+         def proved : List (Nat × (Fin {m} → Utmost.Tape {n} → Bool)) := [",
         lean_symmetries(m, n),
         lean_digit_symmetries(m, n)
     );
+    for (j, p) in proved.iter().enumerate() {
+        let _ = write!(
+            syms,
+            "\n  ({}, {}){} -- {}",
+            p.table.index(),
+            p.decider,
+            if j + 1 < proved.len() { "," } else { "" },
+            p.table.to_machine().format_standard()
+        );
+    }
+    let _ = write!(
+        syms,
+        "{}]\n\n/-- Each of those deciders is right for its machine. -/\n\
+         theorem proved_ok : Utmost.Cell.Proved proved :=\n",
+        if proved.is_empty() { "" } else { "\n" }
+    );
+    for p in &proved {
+        let _ = writeln!(syms, "  .cons {} (by decide +kernel) <|", p.theorem);
+    }
+    syms.push_str("  .nil\n");
     let mut base = vec!["Utmost.Cell".to_string()];
     base.extend(cover.imports.iter().cloned());
+    for p in &proved {
+        if !base.contains(&p.import) {
+            base.push(p.import.clone());
+        }
+    }
 
     let mut chunk_texts: Vec<String> = Vec::with_capacity(cut.len());
     let mut lo = 0u128;
@@ -399,7 +472,8 @@ pub fn emit_lean(
         let _ = write!(
             text,
             "{}]⟩\n\n\
-             theorem chunk{i}_check : Utmost.Cell.Chunk.check dsyms {family} {lo} chunk{i} = true := by\n  \
+             theorem chunk{i}_check :\n    \
+             Utmost.Cell.Chunk.check dsyms {family} proved {lo} chunk{i} = true := by\n  \
              decide +kernel\n",
             if range.is_empty() { "" } else { "\n" }
         );
@@ -417,7 +491,7 @@ pub fn emit_lean(
         // The proof below is one application per chunk, nested.
         let _ = writeln!(assembly, "set_option maxRecDepth {} in", 4 * cut.len() + 1000);
     }
-    let _ = writeln!(assembly, "theorem covered : Utmost.Cell.Covered dsyms {family} 0 chunks :=");
+    let _ = writeln!(assembly, "theorem covered : Utmost.Cell.Covered dsyms {family} proved 0 chunks :=");
     for name in &names {
         let _ = writeln!(assembly, "  .cons {name}_check <|");
     }
