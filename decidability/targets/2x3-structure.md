@@ -179,8 +179,9 @@ It is enough to bound the crossings in one direction. Crossings of a boundary
 alternate in direction, so at most `C'` leftward crossings means at most
 `2C' + 1` in all.
 
-**Proof.** This is the crossing-sequence argument for one-tape machines
-(Hennie 1965). The *crossing sequence* of a boundary is the list of states the
+**Proof.** This is the crossing-sequence argument for one-tape machines,
+which goes back to Hennie (1965); the attribution is from memory and no paper
+was consulted. The *crossing sequence* of a boundary is the list of states the
 machine is in just after each crossing of it, in order. Take a boundary `β` in
 the right sea. The head starts to its left, so crossings of `β` go right, left,
 right, and so on. What happens to the left of `β` is determined by the start
@@ -466,8 +467,10 @@ but an expensive one for the kernel (a graph on up to 104,976 nodes).
    other, two moves in a row possible each way) there are 18,474 machines with
    exactly one instruction in the rarer direction. C3 to C7 cover 16,243 of
    them and 2,231 are in C8. I did not find one argument for the whole family.
-   The picture of the far side of the tape as a stack is right, but the
-   contents between the head and the stack can act as a counter.
+   Treating the tape on the far side as a stack needs the stretch between the
+   head and the stack to stay uniform, and I could not show that it does. No
+   machine of this family with exponential halting times is known to me
+   either.
 2. *One state cannot reach the other.* C2.
 3. *Two instructions one way and three the other.* This is where the residue
    lives (12,184 of its 14,743 machines) and where all seven exponential
