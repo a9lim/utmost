@@ -14,8 +14,11 @@
 //! certificates of a whole class out as the table `lean/Utmost/Cell.lean` checks.
 //! `pattern` reads a regular set of configurations written as a pattern, which
 //! is how a set whose fate is proved by hand is exempted from a rank.
+//! `certfile` keeps certificates found outside the default search in a file a
+//! class table can read.
 
 pub mod cell;
+pub mod certfile;
 pub mod emit;
 pub mod enumerate;
 pub mod machine;

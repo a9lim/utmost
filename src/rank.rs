@@ -630,6 +630,16 @@ pub struct Effort {
     pub total_conflicts: u64,
     /// Most levels a rank may have.
     pub max_levels: usize,
+    /// When set, the search stops asking for levels once this moment has
+    /// passed and returns what it has, as when a budget runs out.
+    pub deadline: Option<std::time::Instant>,
+}
+
+impl Effort {
+    /// Whether the deadline, if any, has passed.
+    pub fn out_of_time(&self) -> bool {
+        self.deadline.is_some_and(|d| std::time::Instant::now() >= d)
+    }
 }
 
 impl Default for Effort {
@@ -641,6 +651,7 @@ impl Default for Effort {
             grow_conflicts: 2_000,
             total_conflicts: 2_000_000,
             max_levels: 400,
+            deadline: None,
         }
     }
 }
@@ -685,6 +696,7 @@ impl Found {
 /// is none or the budget runs out first.
 fn solved_level(c: &Mitm, live: &[Transition], d: usize, bound: u32, effort: &Effort, spent: &mut u64) -> Option<Level> {
     let mut p = Problem::new(c, d, bound as usize);
+    p.s.deadline = effort.deadline;
     let strict: Vec<Lit> = live.iter().map(|t| p.constrain(t)).collect();
     for &l in &strict {
         p.s.prefer(l);
@@ -744,11 +756,11 @@ pub fn search(c: &Mitm, table: &Table, effort: &Effort) -> Found {
     let mut origins: Vec<Origin> = Vec::new();
     let mut removed: Vec<usize> = Vec::new();
     let mut spent = 0u64;
-    while !live.is_empty() && levels.len() < effort.max_levels {
+    while !live.is_empty() && levels.len() < effort.max_levels && !effort.out_of_time() {
         let mut got = free_level(c, &live).map(|l| (l, Origin::Free));
         if got.is_none() {
             for &(d, bound) in &effort.shapes {
-                if spent >= effort.total_conflicts {
+                if spent >= effort.total_conflicts || effort.out_of_time() {
                     break;
                 }
                 if let Some(l) = solved_level(c, &live, d, bound, effort, &mut spent) {

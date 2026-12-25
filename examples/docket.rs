@@ -17,6 +17,12 @@
 //! over the refined sides. The rank search runs over the result, and what it
 //! leaves is printed transition by transition.
 //!
+//! `--greedy` adds menu automata one at a time, keeping at each round the one
+//! that leaves the fewest transitions. `--menu` tries a fixed list of such automata (see `menu_labels`) on either
+//! side and on both, and `--lprod`/`--rprod` also take their names. `--save
+//! FILE` appends a found certificate to a certificate file
+//! (`src/certfile.rs`), with the command as its `how` line.
+//!
 //! A side automaton `TABLE` is its states separated by `/`, each state the
 //! successors on symbols `0, 1, …` separated by commas, state 0 first:
 //! `0,1,0/0,1,1` has two states.
@@ -48,6 +54,14 @@ fn parse_side(text: &str, n: usize) -> Result<Side, String> {
         }
     }
     Ok(Side { k: rows.len(), d })
+}
+
+/// A side automaton by its name in the menu (`w1`, `p0`, …) or as a table.
+fn named_side(text: &str, n: usize) -> Result<Side, String> {
+    match menu_labels(n).into_iter().find(|(name, _)| name == text) {
+        Some((_, side)) => Ok(side),
+        None => parse_side(text, n),
+    }
 }
 
 /// The product of a side automaton with the window of its `depth` nearest
@@ -91,6 +105,31 @@ fn refine(c: &Mitm, l: &Side, r: &Side) -> Mitm {
     out
 }
 
+/// The labelling automata tried by `--menu`: windows, the parity of the
+/// distance to the nearest cell holding a given symbol, the parity of the
+/// distance to the far end of the support, parities of counts, and whether a
+/// symbol occurs.
+fn menu_labels(n: usize) -> Vec<(String, Side)> {
+    let mut out = vec![("w1".to_string(), Side::window(n, 1)), ("w2".to_string(), Side::window(n, 2))];
+    if n == 3 {
+        for (name, table) in [
+            ("p0", "0,1,1/0,0,0"),
+            ("p1", "0,1,0/2,1,2/1,1,1"),
+            ("p2", "0,0,1/2,2,1/1,1,1"),
+            ("pe", "0,1,1/2,2,2/1,1,1"),
+            ("c1", "0,1,0/1,0,1"),
+            ("c2", "0,0,1/1,1,0"),
+            ("c12", "0,1,1/1,0,0"),
+            ("has0", "0,1,1/2,1,1/2,2,2"),
+            ("has1", "0,1,0/1,1,1"),
+            ("has2", "0,0,1/1,1,1"),
+        ] {
+            out.push((name.to_string(), parse_side(table, n).unwrap()));
+        }
+    }
+    out
+}
+
 /// A shortest half-tape (nearest cell last) reaching each side state.
 fn representatives(n: usize, k: usize, d: &[u32]) -> Vec<String> {
     let mut rep: Vec<Option<String>> = vec![None; k];
@@ -126,8 +165,11 @@ fn run() -> Result<(), String> {
     let (m, n) = (table.m as usize, table.n as usize);
     let mut split = Effort { rounds: 6, experiments: 3, max_states: MAX_DERIVED_STATES, max_span: 6, max_steps: 100_000 };
     let mut effort = rank::Effort::default();
-    let (mut list, mut regrow, mut quiet) = (false, false, false);
+    let (mut list, mut regrow, mut quiet, mut menu) = (false, false, false, false);
     let mut growth = 0usize;
+    let mut dump: Option<String> = None;
+    let mut greedy = false;
+    let mut save: Option<String> = None;
     let (mut cand, mut left, mut right): (Option<String>, Option<Side>, Option<Side>) = (None, None, None);
     let (mut lwin, mut rwin) = (0usize, 0usize);
     let (mut lprod, mut rprod): (Vec<Side>, Vec<Side>) = (Vec::new(), Vec::new());
@@ -139,6 +181,8 @@ fn run() -> Result<(), String> {
             "--list" => list = true,
             "--regrow" => regrow = true,
             "--quiet" => quiet = true,
+            "--menu" => menu = true,
+            "--greedy" => greedy = true,
             _ => {
                 let val = args.get(i).ok_or_else(|| format!("{flag} requires a value"))?;
                 let bad = || format!("invalid value '{val}' for {flag}");
@@ -146,8 +190,10 @@ fn run() -> Result<(), String> {
                     "--cand" => cand = Some(val.clone()),
                     "--left" => left = Some(parse_side(val, n)?),
                     "--right" => right = Some(parse_side(val, n)?),
-                    "--lprod" => lprod.push(parse_side(val, n)?),
-                    "--rprod" => rprod.push(parse_side(val, n)?),
+                    "--lprod" => lprod.push(named_side(val, n)?),
+                    "--rprod" => rprod.push(named_side(val, n)?),
+                    "--save" => save = Some(val.clone()),
+                    "--dump" => dump = Some(val.clone()),
                     "--growth" => growth = val.parse().map_err(|_| bad())?,
                     "--lwin" => lwin = val.parse().map_err(|_| bad())?,
                     "--rwin" => rwin = val.parse().map_err(|_| bad())?,
@@ -193,10 +239,15 @@ fn run() -> Result<(), String> {
             }
             match cand {
                 Some(name) => cands.into_iter().find(|(s, _)| *s == name).ok_or("no such candidate")?,
-                None => cands
-                    .into_iter()
-                    .find(|(_, c)| decide::settles(&table, c, split.max_span, split.max_steps))
-                    .ok_or("no candidate settles")?,
+                None => match cands.into_iter().find(|(_, c)| decide::settles(&table, c, split.max_span, split.max_steps)) {
+                    Some(found) => found,
+                    None => {
+                        // As `utmost rank`: join searched closed sets.
+                        let empty = Mitm::over(m, n, Side::window(n, 0), Side::window(n, 0));
+                        let (c, patches) = decide::patched(&table, empty, split).ok_or("no closed set settles")?;
+                        (format!("patched-{patches}"), c)
+                    }
+                },
             }
         }
     };
@@ -213,6 +264,90 @@ fn run() -> Result<(), String> {
     if regrow {
         cert.mark_greatest_closed(&table);
     }
+    if greedy {
+        // Labellings added one at a time: each round tries every menu
+        // labelling on either side over the ones already chosen and keeps the
+        // one that leaves the fewest transitions.
+        let labels: Vec<(String, Side)> = menu_labels(n).into_iter().filter(|(name, _)| name != "w2").collect();
+        let none = Side::window(n, 0);
+        let mut cur = cert.clone();
+        let mut chosen: Vec<String> = Vec::new();
+        let mut last = rank::search(&cur, &table, &effort).remaining;
+        println!("greedy {spec}: start {}x{}, {} left", cur.kl, cur.kr, last);
+        for round in 1..=4 {
+            let mut best: Option<(usize, usize, String, Mitm)> = None;
+            for (name, side) in &labels {
+                for left in [true, false] {
+                    let c = if left { refine(&cur, side, &none) } else { refine(&cur, &none, side) };
+                    if (c.kl, c.kr) == (cur.kl, cur.kr) || c.kl * c.kr > 1500 {
+                        continue;
+                    }
+                    let found = rank::search(&c, &table, &effort);
+                    let option = format!("{} {name}", if left { "--lprod" } else { "--rprod" });
+                    let key = (found.remaining, c.kl * c.kr);
+                    if best.as_ref().is_none_or(|b| key < (b.0, b.1)) {
+                        best = Some((found.remaining, c.kl * c.kr, option, c));
+                    }
+                    if found.complete() {
+                        break;
+                    }
+                }
+                if best.as_ref().is_some_and(|b| b.0 == 0) {
+                    break;
+                }
+            }
+            let Some((remaining, _, option, c)) = best else { break };
+            chosen.push(option);
+            println!("  round {round}: {} -> sides {}x{}, {} left", chosen.join(" "), c.kl, c.kr, remaining);
+            if remaining == 0 {
+                println!("RANK FOUND with {}", chosen.join(" "));
+                return Ok(());
+            }
+            if remaining >= last && round >= 2 {
+                break;
+            }
+            last = remaining;
+            cur = c;
+        }
+        println!("NO RANK by greedy labelling");
+        return Ok(());
+    }
+    if menu {
+        // Every labelling of the menu on the left, on the right, and the
+        // same one on both: how many transitions the rank search leaves.
+        let labels = menu_labels(n);
+        let mut best: Vec<(usize, usize, String)> = Vec::new();
+        let none = ("-".to_string(), Side::window(n, 0));
+        let mut combos: Vec<(&(String, Side), &(String, Side))> = Vec::new();
+        for l in &labels {
+            combos.push((&none, l));
+            combos.push((l, &none));
+        }
+        for l in &labels {
+            combos.push((l, l));
+        }
+        for (l, r) in combos {
+            let c = refine(&cert, &l.1, &r.1);
+            let found = rank::search(&c, &table, &effort);
+            println!(
+                "  left={} right={}: sides {}x{}, {} of {} left{}",
+                l.0,
+                r.0,
+                c.kl,
+                c.kr,
+                found.remaining,
+                found.transitions,
+                if found.complete() { "  RANK FOUND" } else { "" }
+            );
+            best.push((found.remaining, found.transitions, format!("left={} right={}", l.0, r.0)));
+            if found.complete() {
+                break;
+            }
+        }
+        best.sort();
+        println!("best: {:?}", &best[..best.len().min(4)]);
+        return Ok(());
+    }
     if !cert.check(&table) {
         return Err("certificate fails its check".into());
     }
@@ -228,17 +363,27 @@ fn run() -> Result<(), String> {
         "span<={}: marked={} halted={} (slowest {}) absorbed={} (longest {}) unresolved={}",
         split.max_span, audit.marked, audit.halted, audit.max_halt, audit.absorbed, audit.max_absorb, audit.unresolved
     );
+    if let Some(path) = dump {
+        // The certificate as plain text: sizes, the two side tables, the marking.
+        let join = |v: &[u32]| v.iter().map(|x| x.to_string()).collect::<Vec<_>>().join(" ");
+        let bits: String = cert.nonhalt.iter().map(|&b| if b { '1' } else { '0' }).collect();
+        let text = format!("{spec}\n{m} {n} {} {}\n{}\n{}\n{bits}\n", cert.kl, cert.kr, join(&cert.dl), join(&cert.dr));
+        std::fs::write(&path, text).map_err(|e| format!("{path}: {e}"))?;
+        return Ok(());
+    }
     if growth > 0 {
-        // Slowest halt and longest run into the set, by exact span.
-        let mut prev = decide::Audit::default();
+        // Slowest halt, longest run into the set and unresolved runs, for
+        // start configurations up to each span.
+        let (mut halts, mut absorbs, mut open) = (Vec::new(), Vec::new(), Vec::new());
         for span in 1..=growth {
             let a = decide::audit(&table, &cert, span, split.max_steps);
-            println!(
-                "  span<={span}: configs={} slowest halt={} longest absorb={} unresolved={}",
-                a.configs - prev.configs, a.max_halt, a.max_absorb, a.unresolved
-            );
-            prev = a;
+            halts.push(a.max_halt.to_string());
+            absorbs.push(a.max_absorb.to_string());
+            open.push(a.unresolved.to_string());
         }
+        println!("  slowest halt: {}", halts.join(" "));
+        println!("  longest absorb: {}", absorbs.join(" "));
+        println!("  unresolved: {}", open.join(" "));
         return Ok(());
     }
     let lrep = representatives(n, cert.kl, &cert.dl);
@@ -292,6 +437,18 @@ fn run() -> Result<(), String> {
         live.len(),
         found.conflicts
     );
+    if let Some(path) = save {
+        if !found.complete() {
+            return Err("no rank to save".into());
+        }
+        use std::io::Write;
+        let how = format!("cargo run --release --example docket -- {}", args.iter().filter(|a| *a != "--save" && **a != path).cloned().collect::<Vec<_>>().join(" "));
+        let entry = utmost::cell::Entry { table, cert: cert.clone(), levels: found.levels.clone() };
+        assert!(utmost::certfile::holds(&entry), "the certificate fails its check");
+        let mut file = std::fs::OpenOptions::new().create(true).append(true).open(&path).map_err(|e| format!("{path}: {e}"))?;
+        file.write_all(utmost::certfile::format(&entry, &how).as_bytes()).map_err(|e| format!("{path}: {e}"))?;
+        println!("saved to {path}");
+    }
     if !found.complete() && !quiet {
         println!("transitions left:");
         for t in &live {

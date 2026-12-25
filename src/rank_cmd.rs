@@ -27,7 +27,7 @@ use crate::enumerate::{Enumerator, Table, MAX_CELLS};
 use crate::rank::{self, Found, Origin};
 use crate::regular::{Mitm, Side};
 use crate::survey::{Surveyor, MAX_DERIVED_STATES, MAX_SPAN};
-use crate::{cell, emit, pattern, Machine};
+use crate::{cell, certfile, emit, pattern, Machine};
 
 /// A certificate that settles every small start configuration, and the rank
 /// search over it.
@@ -98,7 +98,7 @@ pub fn rank_machine_exempting(
     let mut first: Option<Ranked> = None;
     let mut tried = 0;
     for (source, cert) in decide::candidates(surveyor, table, split) {
-        if tried >= max_splits.max(1) {
+        if tried >= max_splits.max(1) || effort.out_of_time() {
             break;
         }
         if !decide::settles(table, &cert, split.max_span, split.max_steps) {
@@ -116,7 +116,7 @@ pub fn rank_machine_exempting(
             first = Some(ranked);
         }
     }
-    if tried == 0 {
+    if tried == 0 && !effort.out_of_time() {
         // No single candidate settles the small start configurations: join
         // searched closed sets, as `utmost decide` does.
         let n = table.n as usize;
@@ -139,6 +139,11 @@ pub fn rank_machine_exempting(
     })
 }
 
+/// The moment `seconds` from now, for [`rank::Effort::deadline`].
+fn deadline_in(seconds: Option<f64>) -> Option<Instant> {
+    seconds.map(|s| Instant::now() + std::time::Duration::from_secs_f64(s))
+}
+
 fn origin_name(o: Origin) -> String {
     match o {
         Origin::Free => "free".to_string(),
@@ -157,6 +162,10 @@ struct Row {
     conflicts: u64,
     tried: usize,
     micros: u64,
+    /// The time limit passed before a rank was complete.
+    timed_out: bool,
+    /// The certificate was read from the `--certs` file, not searched for.
+    from_file: bool,
     /// The certificate and rank, kept only when a class table is asked for.
     entry: Option<cell::Entry>,
 }
@@ -210,7 +219,7 @@ const USAGE: &str = "usage: utmost rank <SPEC> | <M> <N> [--from FILE] [--out FI
                    [--experiments E] [--learn-states K] [--splits K]
                    [--shapes D:B,D:B,...] [--conflicts N] [--lean IDENT]
                    [--chunk-certs K] [--chunk-rows R] [--lean-root DIR] [--file-chunks J]
-                   [--exempt PATTERN]...
+                   [--exempt PATTERN]... [--time-limit SECONDS] [--certs FILE]
 
 Find a closed regular set of configurations that never halt (as `utmost
 decide` does) and a rank that falls at every step outside it: a list of
@@ -238,7 +247,18 @@ of the class, in chunks of at most --chunk-certs certificates (default 64) and
 --chunk-rows machine codes (default 1024). That is one module on standard
 output, or with --lean-root DIR files under the Lake source root DIR; there,
 --file-chunks J spreads the chunks over part modules of J chunks each, which
-Lake builds in parallel. The counts go to standard error.";
+Lake builds in parallel. The counts go to standard error.
+
+--certs FILE names a certificate file (see `src/certfile.rs` for the format).
+Every certificate in it is checked on reading, and a machine that has one
+gets it without any search: for one machine it is reported and, with --lean,
+emitted; in a class run it becomes that machine's row of the table.
+
+--time-limit SECONDS bounds the time spent on one machine, so that a slow one
+cannot hold up a list: when it has passed, no further closed set is tried and
+the rank search stops asking for levels. A machine cut off this way is counted
+and listed as `timeout`. The clock is read between closed sets and inside the
+solver, not inside the construction of a closed set.";
 
 /// Run `utmost rank` on its arguments (without the subcommand name).
 pub fn run(args: &[String]) -> Result<(), String> {
@@ -268,6 +288,8 @@ pub fn run(args: &[String]) -> Result<(), String> {
     let mut max_splits = 3usize;
     let mut threads = thread::available_parallelism().map(|p| p.get()).unwrap_or(1).min(8);
     let mut sample = 1u64;
+    let mut time_limit: Option<f64> = None;
+    let mut certs: Vec<cell::Entry> = Vec::new();
     let mut out_path: Option<String> = None;
     let mut lean: Option<String> = None;
     let mut layout = cell::Layout { max_certs: 64, max_rows: 1024, file_chunks: 0 };
@@ -289,6 +311,13 @@ pub fn run(args: &[String]) -> Result<(), String> {
             "--shapes" => effort.shapes = parse_shapes(val).ok_or_else(bad)?,
             "--conflicts" => effort.total_conflicts = val.parse().map_err(|_| bad())?,
             "--threads" => threads = val.parse().map_err(|_| bad())?,
+            "--certs" => {
+                certs = certfile::read(val)?;
+                if let Some(e) = certs.iter().find(|e| (e.table.m, e.table.n) != (m, n)) {
+                    return Err(format!("{val}: {} is not a ({m}, {n}) machine", e.table.to_machine().format_standard()));
+                }
+            }
+            "--time-limit" => time_limit = Some(val.parse::<f64>().ok().filter(|s| *s > 0.0).ok_or_else(bad)?),
             "--sample" => sample = val.parse().map_err(|_| bad())?,
             "--out" => out_path = Some(val.clone()),
             "--lean" => lean = Some(val.clone()),
@@ -316,6 +345,13 @@ pub fn run(args: &[String]) -> Result<(), String> {
     }
     if !class {
         let table = tables.as_ref().and_then(|l| l.first().copied()).unwrap();
+        if let Some(e) = certs.iter().find(|e| e.table == table) {
+            if !exempt.is_empty() {
+                return Err("--exempt does not go with a certificate read from --certs".into());
+            }
+            return one_from_file(e, lean.as_deref());
+        }
+        effort.deadline = deadline_in(time_limit);
         return one(&table, split, &effort, learn_states, max_splits, lean.as_deref(), &exempt);
     }
     if !exempt.is_empty() {
@@ -338,7 +374,26 @@ pub fn run(args: &[String]) -> Result<(), String> {
             return;
         }
         let clock = Instant::now();
+        if let Some(e) = certs.iter().find(|e| e.table == *t) {
+            // Already checked when the file was read.
+            state.1.push(Row {
+                machine: t.to_machine().format_standard(),
+                split: Some((e.cert.kl, e.cert.kr, "file".to_string())),
+                transitions: rank::transitions(&e.cert, t).len(),
+                remaining: 0,
+                origins: Vec::new(),
+                conflicts: 0,
+                tried: 0,
+                micros: clock.elapsed().as_micros() as u64,
+                timed_out: false,
+                from_file: true,
+                entry: keep.then(|| cell::Entry { table: *t, cert: e.cert.clone(), levels: e.levels.clone() }),
+            });
+            return;
+        }
+        let effort = rank::Effort { deadline: deadline_in(time_limit), ..effort.clone() };
         let ranked = rank_machine(&mut state.0, t, split, &effort, max_splits);
+        let timed_out = effort.out_of_time() && !ranked.as_ref().is_some_and(|r| r.found.complete());
         let micros = clock.elapsed().as_micros() as u64;
         let machine = t.to_machine().format_standard();
         state.1.push(match ranked {
@@ -351,6 +406,8 @@ pub fn run(args: &[String]) -> Result<(), String> {
                 conflicts: 0,
                 tried: 0,
                 micros,
+                timed_out,
+                from_file: false,
                 entry: None,
             },
             Some(r) => Row {
@@ -362,6 +419,8 @@ pub fn run(args: &[String]) -> Result<(), String> {
                 conflicts: r.found.conflicts,
                 tried: r.tried,
                 micros,
+                timed_out,
+                from_file: false,
                 entry: (keep && r.found.remaining == 0)
                     .then(|| cell::Entry { table: *t, cert: r.cert, levels: r.found.levels }),
             },
@@ -438,6 +497,9 @@ pub fn run(args: &[String]) -> Result<(), String> {
             continue;
         }
         ranked += 1;
+        if row.from_file {
+            continue;
+        }
         later_split += (row.tried > 1) as u64;
         no_levels += row.origins.is_empty() as u64;
         free_only += row.origins.iter().all(|&o| o == Origin::Free) as u64;
@@ -478,10 +540,18 @@ pub fn run(args: &[String]) -> Result<(), String> {
         effort.total_conflicts
     );
     say!("closed set and rank, both checked: {ranked}");
+    if !certs.is_empty() {
+        let read = rows.iter().filter(|r| r.from_file).count();
+        say!("  of which read from --certs and left out of the lines below: {read}");
+    }
     say!("  of which free levels only (no solver): {free_only}");
     say!("  of which no level at all (nothing steps between unmarked classes): {no_levels}");
     say!("  of which over a later closed set than the smallest: {later_split}");
     say!("closed set but no rank: {stuck}");
+    if time_limit.is_some() {
+        let cut = rows.iter().filter(|r| r.timed_out).count();
+        say!("  cut off by the time limit, counted in the two lines around this one: {cut}");
+    }
     say!("no closed set settles the small start configurations: {no_split}");
     let hist = |map: &BTreeMap<usize, u64>| map.iter().map(|(k, v)| format!("{k}:{v}")).collect::<Vec<_>>().join(" ");
     say!("levels per rank (levels:machines): {}", hist(&by_levels));
@@ -528,12 +598,19 @@ pub fn run(args: &[String]) -> Result<(), String> {
         for row in rows.iter().filter(|r| !r.ranked()) {
             written += 1;
             match &row.split {
-                None => writeln!(w, "{}\tno-closed-set\t\t\t\t\t\t\t\t\t{:.3}", row.machine, row.micros as f64 / 1e6)
-                    .map_err(io)?,
+                None => writeln!(
+                    w,
+                    "{}\t{}\t\t\t\t\t\t\t\t\t{:.3}",
+                    row.machine,
+                    if row.timed_out { "timeout" } else { "no-closed-set" },
+                    row.micros as f64 / 1e6
+                )
+                .map_err(io)?,
                 Some((kl, kr, source)) => writeln!(
                     w,
-                    "{}\tno-rank\t{kl}\t{kr}\t{source}\t{}\t{}\t{}\t{}\t{}\t{:.3}",
+                    "{}\t{}\t{kl}\t{kr}\t{source}\t{}\t{}\t{}\t{}\t{}\t{:.3}",
                     row.machine,
+                    if row.timed_out { "timeout" } else { "no-rank" },
                     row.transitions,
                     row.origins.len(),
                     row.remaining,
@@ -649,6 +726,48 @@ fn audit_exempt(table: &Table, cert: &Mitm, exempt: &Mitm, max_span: usize, max_
     out
 }
 
+/// `utmost rank <SPEC> --certs FILE` for a machine the file has: its
+/// certificate reported or, with `lean`, emitted as [`one`] emits a found one.
+fn one_from_file(entry: &cell::Entry, lean: Option<&str>) -> Result<(), String> {
+    let machine = entry.table.to_machine();
+    let (c, levels) = (&entry.cert, &entry.levels);
+    let dims: Vec<String> = levels.iter().map(|l| l.d.to_string()).collect();
+    let report = [
+        format!(
+            "machine={} side_states={}x{} source=file classes={} marked={} transitions={}",
+            machine.format_standard(),
+            c.kl,
+            c.kr,
+            c.nonhalt.len(),
+            c.marked(),
+            rank::transitions(c, &entry.table).len()
+        ),
+        format!("rank read and checked: {} levels, dimensions [{}]", levels.len(), dims.join(",")),
+    ];
+    match lean {
+        None => {
+            for line in &report {
+                println!("{line}");
+            }
+        }
+        Some(name) => {
+            for line in &report {
+                eprintln!("{line}");
+            }
+            print!("{}", emit::emit_lean(&machine, name));
+            println!();
+            print!("{}", c.emit_lean(&format!("{name}Closed")));
+            println!();
+            println!("theorem {name}Closed_check : {name}Closed.check {name} = true := by decide +kernel");
+            println!();
+            print!("{}", rank::emit_lean(c, levels, name));
+            println!();
+            print!("{}", rank::emit_lean_theorem(name));
+        }
+    }
+    Ok(())
+}
+
 /// `utmost rank <SPEC>`: one machine, with its levels listed or as Lean.
 fn one(
     table: &Table,
@@ -668,6 +787,9 @@ fn one(
     let given = pattern::parse_all(table.m as usize, table.n as usize, exempt)?;
     let mut surveyor = Surveyor::new(table.n, split.max_steps).with_max_states(learn_states);
     let r = rank_machine_exempting(&mut surveyor, table, split, effort, max_splits, given.as_ref()).ok_or_else(|| {
+        if effort.out_of_time() {
+            return format!("{spec}: the time limit passed before a closed set was found");
+        }
         format!(
             "{spec}: no closed set settles every start configuration up to span {} within {} steps",
             split.max_span, split.max_steps
@@ -733,6 +855,9 @@ fn one(
         r.tried
     ));
     if !f.complete() {
+        if effort.out_of_time() {
+            report.push("the time limit passed before the search was done".to_string());
+        }
         report.push(format!("{} class transitions are left with no strict level", f.remaining));
     }
     match lean {
