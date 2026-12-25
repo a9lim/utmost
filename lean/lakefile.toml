@@ -10,3 +10,12 @@ name = "Decidability"
 
 [[lean_lib]]
 name = "Universality"
+
+# The class (2, 3). Neither library is a default target: `Generated` holds the
+# emitted table of the class, which is not in the repository, and `M2N3`
+# builds `Decidability.M2N3` on top of it. See README.md.
+[[lean_lib]]
+name = "Generated"
+
+[[lean_lib]]
+name = "M2N3"

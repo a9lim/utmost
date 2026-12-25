@@ -145,13 +145,23 @@ Lean, one machine at a time (`decidability/certificates.md`):
    (`decidability/structure/residue.txt`): the default search finds a closed
    set and rank for 12,965 of the 13,000 it was run on and no rank for 35
    (`decidability/structure/`), and 1,743 are unsearched. `Utmost.Family` is
-   the form in which a family enters a class table. Open before the cell can
-   be assembled: `NeverLeft.decide` mentions `Classical.choice` (it recurses
-   on a halting proof that cites the one-state theorem), which a cell
-   decider may not; `Cell.rowOK` does not yet take a family; the window test
-   costs the kernel 1 s a machine at radius 2 and 15 s at radius 3, more
-   than a certificate; and the machines without a rank need arguments of
-   their own.
+   the form in which a family enters a class table.
+
+   The cell is assembled and lacks 33 machines (2026-12-25).
+   `Decidability.M2N3.decidedBy : DecidedBy Decidability.M2N3.decide`
+   (`lean/Decidability/M2N3.lean`) is stated over an emitted table that is
+   not in the repository, as a Lake target of its own (`lake build M2N3`,
+   outside the default build; commands in `lean/README.md`). A row of the
+   table passes if the machine has no halting transition (374,400 of the
+   604,999 least codes), is accepted by a family (139,471, by `Frontier` and
+   `NeverLeft`), has a closed set and rank (91,095: the whole search was
+   run), or has a decider and theorem of its own filed under its code
+   (`Cell.Proved`; none yet). 33 machines have none of these and are listed
+   in `decidability/data/2x3-no-certificate.tsv`. Until they are settled the
+   emitter stops, and the kernel has checked 22 of the 1,432 chunks, so
+   nothing is claimed for the cell. The one-state theorem and
+   `NeverLeft.decide` no longer mention `Classical.choice`. The estimate for
+   the full kernel check is 7 to 8 CPU-hours.
 3. **First new decidable cell, `(4, 2)`:** the lone open cell in the gap with
    no known Collatz-like machine. The 49 machines unexplained at span 10 are
    analysed by hand (`decidability/targets/4x2-open.md`): none is a

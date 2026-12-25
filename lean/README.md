@@ -46,11 +46,17 @@ UTM encoders (`StandardUTMWitness` / `UniformUTMWitness`) must be computable
   (`haltsFrom_congr`). This is how a statement about a class of a certificate
   becomes one about an explicit tape.
 - `Utmost/Cell.lean` — From one machine to a class. Machines are numbered by
-  their tables (`TM.code`, `TM.ofCode`); a row of a class table passes
-  (`Cell.rowOK`) if the machine has no halting transition, or a symmetry
-  lowers its code, or its certificate checks. `Cell.decide` is the decider of
-  the class and `Cell.decidedBy_of_covered` its correctness, from kernel
-  checks of the rows in chunks. This is what every decidable cell reuses.
+  their tables (`TM.code`, `TM.ofCode`); a row of a class table (`Cell.Row`)
+  holds if a symmetry lowers the machine's code, or it has no halting
+  transition, or a structural family accepts it (`Utmost.Family`;
+  `Cell.anyFamily` joins a list of them), or its certificate checks, or a
+  decider with a theorem of its own is filed under its code (`Cell.Proved`).
+  `Cell.decide` is the decider of the class and `Cell.decidedBy_of_covered`
+  its correctness, from kernel checks of the rows in chunks. A chunk is
+  checked by one walk of the tree of tables, digit by digit (`Cell.sweep`),
+  which leaves a subtree as soon as its first digits show that a symmetry
+  lowers every machine in it (`Cell.prunable`). This is what every decidable
+  cell reuses.
 - `Utmost/Universality.lean` — `Type`-level computable universality witnesses
   (`UniformUTMWitness`, `StandardUTMWitness`) reducing arbitrary finite-tape
   binary Turing machine halting to `U`.
@@ -187,6 +193,14 @@ UTM encoders (`StandardUTMWitness` / `UniformUTMWitness`) must be computable
   is emitted by
   `utmost rank 2 2 --lean Decidability.M2N2.Table --lean-root lean --file-chunks 2`
   and is not edited by hand.
+- `Decidability/M2N3/Families.lean` — `Decidability.M2N3.families`, the
+  structural families the `(2, 3)` table is checked against, and their union
+  `Decidability.M2N3.family`. Adding a family is one more entry of that list
+  and one more entry of `FAMILIES` in `src/family.rs`.
+- `Decidability/M2N3.lean` — The class `(2, 3)`: `Decidability.M2N3.decide`
+  and `Decidability.M2N3.decidedBy : DecidedBy decide`, over the table
+  `Generated.M2N3.Table`. It is not imported by `Decidability.lean` and not
+  part of the default build; see "The class (2, 3)" below.
 - `Universality.lean` — Root import for proved standard UTM cells (`Universality/M2N17.lean`, `M14N2.lean`, …).
 - `Universality/M3N9.lean` — Kudlek and Rogozhin's machine with 3 states and
   9 symbols is a standard universal Turing machine:
@@ -209,3 +223,64 @@ UTM encoders (`StandardUTMWitness` / `UniformUTMWitness`) must be computable
 ```bash
 cd lean && lake build
 ```
+
+builds the default targets `Utmost`, `Decidability` and `Universality`.
+
+## The class (2, 3)
+
+`Decidability.M2N3.decidedBy` rests on a table of about 91,000 certificates:
+63 MB of Lean and several CPU-hours of kernel time
+([`../decidability/targets/2x3.md`](../decidability/targets/2x3.md) has the
+measurements). So the table is emitted and not committed, and it has a Lake
+target of its own, `M2N3`, which is not a default target. From the repository
+root:
+
+```bash
+rm -rf lean/Generated
+cargo run --release -- rank 2 3 --families frontier,never-left --threads 24 \
+    --certs decidability/data/2x3-certs-raised.txt \
+    --proved decidability/data/2x3-proved.tsv \
+    --certs-out target/2x3-certs.txt --out target/2x3-missing.tsv \
+    --lean Generated.M2N3.Table --lean-root lean \
+    --chunk-certs 64 --chunk-rows 371293 --file-chunks 4 \
+    --family-term Decidability.M2N3.family \
+    --family-import Decidability.M2N3.Families
+cd lean && lake build M2N3
+```
+
+The first command searches a closed set and a rank for every machine that no
+family decides and that has neither a certificate in a `--certs` file nor a
+theorem in a `--proved` file, and writes `lean/Generated/M2N3/Table.lean` and
+the modules under `lean/Generated/M2N3/Table/` (`.gitignore` leaves
+`lean/Generated/` out). `rm -rf lean/Generated` comes first because the
+emitter refuses to write next to part modules of an earlier layout. The
+certificates found are kept in `target/2x3-certs.txt`; to emit again without
+searching, replace `--certs-out target/2x3-certs.txt` by
+`--certs target/2x3-certs.txt --no-search`. The second command builds the
+table and then `Decidability/M2N3.lean`, whose last two lines print the axioms
+of the decider and of the theorem.
+
+While some machine has neither a certificate nor a theorem, the first command
+writes the certificates and the list `target/2x3-missing.tsv` and stops
+without a table. With `--allow-missing` it emits the table all the same: each
+chunk that holds such a machine says so in its comment and fails its check,
+and every other chunk can be built. A machine keeps its place in its chunk
+whether it has a certificate, a theorem or nothing, so supplying one later
+changes one part module and Lake rebuilds only that one.
+
+What goes where when the table changes:
+
+- A certificate found by hand or at a raised effort: one line of
+  `decidability/data/2x3-certs-raised.txt`, in the format `--certs-out`
+  writes.
+- A machine decided by a theorem of its own (any proof of
+  `Utmost.MachineDecidedBy M d`): one line of
+  `decidability/data/2x3-proved.tsv`, which names the machine, the decider,
+  the theorem and its module. The module has to be one Lake can build, under
+  `lean/Decidability/` say, and must not import the table.
+- A new structural family: one more entry of `Decidability.M2N3.families` in
+  `Decidability/M2N3/Families.lean`, one more entry of `FAMILIES` in
+  `src/family.rs` with the same test, and its name in `--families`. If the two
+  tests ever disagree the proof is not at risk: a machine the Rust test
+  accepts and the Lean test does not is a row without a certificate, and its
+  chunk fails.

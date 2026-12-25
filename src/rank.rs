@@ -781,7 +781,7 @@ pub fn search(c: &Mitm, table: &Table, effort: &Effort) -> Found {
 
 /// A natural number made of `bits`-bit fields, field `i` at bit `i * bits`,
 /// in hexadecimal.
-fn packed_hex(fields: &[u32], bits: usize) -> String {
+pub(crate) fn packed_hex(fields: &[u32], bits: usize) -> String {
     let mut nibbles = vec![0u8; (fields.len() * bits).div_ceil(4).max(1)];
     for (i, &v) in fields.iter().enumerate() {
         assert!(bits == 32 || v >> bits == 0, "field does not fit");

@@ -11,10 +11,12 @@ The proof is a table. `Decidability/M2N2/Table.lean` is emitted by
 `utmost rank 2 2 --lean Decidability.M2N2.Table` and holds, for the least
 machine of each of the 625 symmetry orbits with a halting transition, a closed
 regular set of configurations that never halt and a rank that falls at every
-step outside it. The kernel evaluates `Utmost.Cell.rowOK` on all `9 ^ 4 = 6561`
-machine codes there: each machine has no halting transition, or a symmetry
-takes it to a smaller code, or its certificate passes both checks.
-`Utmost.Cell.decidedBy_of_covered` turns that into the theorem.
+step outside it. The kernel walks the `9 ^ 4 = 6561` tables of the class there
+(`Utmost.Cell.Chunk.check`): each machine is taken to a smaller code by a
+symmetry, or has no halting transition, or its certificate passes both
+checks. `Utmost.Cell.decidedBy_of_covered` turns that into the theorem. No
+structural family is used and no machine has a theorem of its own
+(`Table.proved` is empty), so this class rests on certificates alone.
 -/
 
 namespace Decidability.M2N2
@@ -24,12 +26,14 @@ namespace Decidability.M2N2
     start configuration with it, and that machine is run until it halts or
     enters its closed set. -/
 def decide : Utmost.TM 2 2 → Fin 2 → Utmost.Tape 2 → Bool :=
-  Utmost.Cell.decide Table.syms (Utmost.Cell.certOf Table.chunks)
+  Utmost.Cell.decide Table.syms (Utmost.Cell.noFamily 2 2) (Utmost.Cell.certOf Table.chunks)
+    (Utmost.Cell.lookupP Table.proved)
 
 /-- Halting is decidable for the class (2, 2): `decide M q t` is `true` exactly
     when `M` halts from state `q` on the tape `t`. -/
 theorem decidedBy : Utmost.DecidedBy decide :=
-  Utmost.Cell.decidedBy_of_covered Table.syms Table.chunks Table.covered Table.upTo_chunks
+  Utmost.Cell.decidedBy_of_covered Table.syms Table.dsyms _ Table.proved Table.chunks
+    Table.dsyms_ok Table.proved_ok Table.covered Table.upTo_chunks
 
 /-! ## The decider runs
 
