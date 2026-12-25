@@ -1,4 +1,5 @@
 import Decidability.M4N2.Docket.CounterA
+import Decidability.M4N2.Docket.CounterB
 
 /-!
 The deciders of `lean/Decidability/M4N2/Docket/` against a plain run, on
@@ -54,3 +55,7 @@ open Decidability.M4N2.Docket
 #eval test CounterA.machine CounterA.decider 8 3000
 #print axioms CounterA.decided
 #print axioms CounterA.decider
+
+#eval test CounterB.machine CounterB.decider 8 3000
+#print axioms CounterB.decided
+#print axioms CounterB.decider
