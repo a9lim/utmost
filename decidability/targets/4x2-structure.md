@@ -898,3 +898,64 @@ have a free loop (section 6), with the mark of each statement.
    has and few machines have. Statement 4 is a description of four tables;
    a loop built on a counter instead of a marker is not excluded by anything
    above, and section 12 says counters are what the core is made of.
+
+## 14. The second free class, at a fence
+
+Added 2026-12-25. **Still not settled.** What this session adds to section 7.
+
+**The row is smaller.** "Fenced on a side, two arrivals come back, one or
+two halt" held 16,638 machines of the old core. `Margin` leaves 1,497 and
+`Typed` 740, by the tool's test of 3.2. By the wider test "the margin on
+that side stays blank" (section 10 with `W` the empty word alone) the row is
+1,381 machines of the 236,046. Every one has an open margin on the other
+side.
+
+**Probe of the row [N].** `open4x2/unary.py` on all 1,381, blocks up to 32
+cells in the eight shapes, 40,000 steps a run (45 s): no machine has a
+halting run that touches more than five times the cells it started with.
+At the same bounds the probe reports each of the four known free loops. So
+on these shapes no machine of the row has an exchange that goes round even
+once and halts; a two-class machine in the row would have to show only on
+longer blocks or other shapes.
+
+**The wall lemma [H].** Take the fence on the left. Suppose every state that
+a left-moving instruction leads to has, for a blank, a halt or an
+instruction `0R·`. Then:
+
+- a blank cell with the head to its right stays blank, and the head never
+  gets to its left again: a move onto it from the right ends in a halt or
+  writes a blank and steps back;
+- so the nearest blank left of the head only ever moves right, everything
+  left of it is dead, and the cells between it and the head are all ones;
+- a deep trip left is therefore a walk over ones. Its states come round with
+  a period of at most 3, it writes a periodic word, and the state in which
+  it meets the wall is fixed by the length of the run of ones modulo that
+  period. That is where the residue classes of section 7 come from in these
+  machines.
+
+493 of the 1,381 satisfy the hypothesis **[count, by a script over the
+list]**. In all 493 three states are reached by left-moving instructions:
+one halts on a blank, two have `0R·`, and the fourth state holds the only
+instruction that turns a blank into a one and is entered only moving right.
+
+**What the lemma gives, and what it does not.** The machine is then a head
+with a unary counter on its left (the run of ones back to the wall) and a
+stack on its right. Where the walk left has period 3 and writes a blank
+somewhere in its period, the fourth state is stopped by that blank within
+three cells of the wall on its way back, so the head works within a bounded
+distance of the wall and the wall crosses the block once, in linear time:
+no exchange. Where the walk writes only ones, each trip adds one cell and
+the arrival state goes round the three, so the halting arrival comes up
+within three trips. That covers the walks of period 3 as a sketch
+**[H, sketch]**; I did not write out periods 1 and 2, where a state outside
+the walk can turn back toward the growing end, and I did not prove that a
+counter and a stack tied together in this way cannot multiply in general.
+
+**The other 888** have a returning arrival that walks further left on
+blanks before it comes back, so a blank is not a wall for them and the
+lemma says nothing.
+
+So for the fenced case the question is now a list of 1,381 machines, none
+of which shows an exchange on the probe, with an argument sketched for part
+of 493 of them. Without a fence (125,169 machines of the core) section 7,
+item 3 stands as it was.
