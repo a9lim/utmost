@@ -304,4 +304,167 @@ theorem passes : ∀ (n : Nat) (F X : List (Fin 3)), Frame n F → Passes (RS (F
       · exact passes_one (.inl ⟨g2, G2, hr'.trans hr2, hb2, hG2⟩)
       · exact passes_one (.inr ⟨g2, G2, hr'.trans hr2, hb2, hG2, hG2O⟩)
 
+/-! ## The classes of the certificate -/
+
+abbrev Settles (c : Config 2 3) : Prop := Rank.Reaches machine (Rank.settled machineClosed) c
+
+theorem settles_of_reaches {c c' : Config 2 3} (h : Reaches machine c c') (h' : Settles c') :
+    Settles c :=
+  Rank.reaches_of_reaches h h'
+
+theorem settles_of_halts {c : Config 2 3} (h : Halts machine c) : Settles c :=
+  Rank.reaches_settled_of_halts machineClosed machine c h
+
+theorem symbol_cases (x : Fin 3) : x = O ∨ x = I ∨ x = Z := by revert x; decide
+
+/-- State 0 of the left automaton is "no 2 so far": blocks of 0s and 1s keep
+    it. -/
+theorem classL_rep (c : Nat) (Y : List (Fin 3)) (h : machineClosed.classL Y = 0) :
+    machineClosed.classL (rep [O, I, I] c ++ Y) = 0 := by
+  induction c with
+  | zero => exact h
+  | succ c ih =>
+    show machineClosed.dL (machineClosed.dL (machineClosed.dL
+      (machineClosed.classL (rep [O, I, I] c ++ Y)) (I : Fin 3).val) (I : Fin 3).val)
+      (O : Fin 3).val = 0
+    rw [ih]
+    rfl
+
+/-- A frame holds no 2: before a half-tape of class 0 it is of class 0. -/
+theorem frame_classL {n : Nat} {F : List (Fin 3)} (h : Frame n F) :
+    ∀ Y : List (Fin 3), machineClosed.classL Y = 0 → machineClosed.classL (F ++ Y) = 0 := by
+  induction h with
+  | tail t =>
+    intro Y hY
+    cases t with
+    | nil => exact hY
+    | even c =>
+      show machineClosed.dL (machineClosed.dL (machineClosed.classL (rep [O, I, I] c ++ Y))
+        (I : Fin 3).val) (I : Fin 3).val = 0
+      rw [classL_rep c Y hY]
+      rfl
+    | odd c =>
+      have hY' : machineClosed.classL (O :: I :: Y) = 0 := by
+        show machineClosed.dL (machineClosed.dL (machineClosed.classL Y) (I : Fin 3).val)
+          (O : Fin 3).val = 0
+        rw [hY]
+        rfl
+      show machineClosed.dL (machineClosed.dL
+        (machineClosed.classL ((rep [O, I, I] c ++ [O, I]) ++ Y)) (I : Fin 3).val)
+        (I : Fin 3).val = 0
+      rw [List.append_assoc, classL_rep c ([O, I] ++ Y) hY']
+      rfl
+    | zero c =>
+      have hY' : machineClosed.classL (O :: Y) = 0 := by
+        show machineClosed.dL (machineClosed.classL Y) (O : Fin 3).val = 0
+        rw [hY]
+        rfl
+      show machineClosed.dL (machineClosed.dL
+        (machineClosed.classL ((rep [O, I, I] c ++ [O]) ++ Y)) (I : Fin 3).val)
+        (I : Fin 3).val = 0
+      rw [List.append_assoc, classL_rep c ([O] ++ Y) hY']
+      rfl
+  | snocO _ ih =>
+    intro Y hY
+    rw [List.append_assoc]
+    refine ih _ ?_
+    show machineClosed.dL (machineClosed.classL Y) (O : Fin 3).val = 0
+    rw [hY]
+    rfl
+  | snocI _ ih =>
+    intro Y hY
+    rw [List.append_assoc]
+    refine ih _ ?_
+    show machineClosed.dL (machineClosed.classL Y) (I : Fin 3).val = 0
+    rw [hY]
+    rfl
+
+theorem classL_lt (l : List (Fin 3)) : machineClosed.classL l < 4 := by
+  induction l with
+  | nil => decide
+  | cons x xs ih =>
+    have hc : machineClosed.classL xs = 0 ∨ machineClosed.classL xs = 1 ∨
+        machineClosed.classL xs = 2 ∨ machineClosed.classL xs = 3 := by omega
+    show machineClosed.dL (machineClosed.classL xs) x.val < 4
+    rcases hc with hc | hc | hc | hc <;> rcases symbol_cases x with rfl | rfl | rfl <;>
+      rw [hc] <;> decide
+
+/-- The right automaton has three states: `0` blank, `1` a single 1 next to
+    the head and blanks beyond, `2` anything else. -/
+theorem classR_spec (r : List (Fin 3)) :
+    (machineClosed.classR r = 0 → SameCells r []) ∧
+      (machineClosed.classR r = 1 → SameCells r [I]) ∧ machineClosed.classR r < 3 := by
+  induction r with
+  | nil => exact ⟨fun _ => SameCells.refl _, fun h => absurd h (by decide), by decide⟩
+  | cons x xs ih =>
+    obtain ⟨h0, _, hlt⟩ := ih
+    have hc : machineClosed.classR xs = 0 ∨ machineClosed.classR xs = 1 ∨
+        machineClosed.classR xs = 2 := by omega
+    show (machineClosed.dR (machineClosed.classR xs) x.val = 0 → _) ∧
+      (machineClosed.dR (machineClosed.classR xs) x.val = 1 → _) ∧
+      machineClosed.dR (machineClosed.classR xs) x.val < 3
+    rcases hc with hc | hc | hc <;> rcases symbol_cases x with rfl | rfl | rfl <;> rw [hc]
+    · exact ⟨fun _ => (h0 hc).blank_cons, fun h => absurd h (by decide), by decide⟩
+    · exact ⟨fun h => absurd h (by decide), fun _ => (h0 hc).cons I, by decide⟩
+    all_goals exact ⟨fun h => absurd h (by decide), fun h => absurd h (by decide), by decide⟩
+
+/-- The classes `machineExempt` marks: the round starts. -/
+theorem machineExempt_spec : ∀ (a : Fin 4) (q : Fin 2) (s : Fin 3) (b : Fin 3),
+    machineExempt a.val q.val s.val b.val = true → q = A ∧ s = O ∧ b.val = 1 := by
+  decide
+
+/-- The closed set holds the round starts with no 2 left of the head. -/
+theorem closed_start : machineClosed.nonhalt 0 (A : Fin 2).val (O : Fin 3).val 1 = true := by
+  decide
+
+/-! ## Every round start halts or enters the closed set -/
+
+/-- By induction on the word left of a frame. A 0 or a 1 joins the frame. At
+    a 2 the walk that passes the frame halts if it comes in `B`, and erases
+    the 2 if it comes in `A`: the next round starts with a frame before the
+    rest of the word. With no word left there is no 2 left of the head. -/
+theorem settles_frame : ∀ (P : List (Fin 3)) (n : Nat) (F : List (Fin 3)),
+    Frame n F → Settles (RS (F ++ P))
+  | [], _, F, hF => by
+    refine ⟨0, ?_⟩
+    show machineClosed.nonhalt (machineClosed.classL (F ++ [])) (A : Fin 2).val (O : Fin 3).val
+      (machineClosed.classR [I]) = true
+    rw [frame_classL hF [] rfl]
+    exact closed_start
+  | x :: P, n, F, hF => by
+    rcases symbol_cases x with rfl | rfl | rfl
+    · have h := settles_frame P (n + 1) (F ++ [O]) (.snocO hF)
+      rw [List.append_assoc] at h
+      exact h
+    · have h := settles_frame P (n + 1) (F ++ [I]) (.snocI hF)
+      rw [List.append_assoc] at h
+      exact h
+    · rcases passes n F (Z :: P) hF with ⟨g, G, hr, hb, hG⟩ | ⟨g, G, hr, _, _, _⟩
+      · have s1 := Reaches.atL_right machine tA2 P (g ++ [I])
+        exact settles_of_reaches (hr.trans (s1.trans (hb P))) (settles_frame P n G hG)
+      · exact settles_of_reaches hr
+          (settles_of_halts ⟨1, step_atL_halt machine tB2 P (Z :: (g ++ [I]))⟩)
+
+/-- Every configuration in a class of `machineExempt` is a round start. -/
+theorem exempt_settles (q : Fin 2) (t : Tape 3)
+    (h : (machineClosed.mark machineExempt).inN q t = true) : Settles (.running q t) := by
+  rw [Mitm.mark_inN] at h
+  obtain ⟨_, hr1, hrlt⟩ := classR_spec t.right
+  obtain ⟨rfl, hs, hb⟩ := machineExempt_spec ⟨machineClosed.classL t.left, classL_lt t.left⟩ q
+    t.head ⟨machineClosed.classR t.right, hrlt⟩ h
+  have same : t.Same (Tape.atR t.left [O, I]) := ⟨hs, SameCells.refl _, hr1 hb⟩
+  refine (Rank.reaches_settled_congr (Mitm.wellFormed_of_check machineClosed_check) machine
+    (c := .running A t) (c' := RS t.left) ⟨rfl, same⟩).mpr ?_
+  exact settles_frame t.left 0 [] (.tail .nil)
+
+/-- The decider: run the machine until it halts or enters `machineClosed`. -/
+def decider : Fin 2 → Tape 3 → Bool :=
+  Rank.decideOfReaches machineClosed machine
+    (Rank.reaches_of_check_exempt machineClosed_check machineRank_check exempt_settles)
+
+/-- `1LA2LB0RA_1RA1LA---` halts from a configuration exactly when `decider`
+    says so, from every state and every finite tape. -/
+theorem decided : MachineDecidedBy machine decider :=
+  machineDecidedBy_of_rank_exempt machineClosed_check machineRank_check exempt_settles
+
 end Decidability.M2N3.Shift1
