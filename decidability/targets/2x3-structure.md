@@ -475,8 +475,8 @@ then runs the check; no statement is proved about that computation and none is
 needed. Labels exist exactly when no component has both a leftward crossing
 and an outer edge, so the test is the one above.
 
-`#print axioms`: `winTest` and `Window.decide` use none; the theorems use
-`propext`, `Classical.choice` and `Quot.sound`.
+`#print axioms`: `winTest` and `Window.decide` use `propext`; the theorems
+use `propext`, `Classical.choice` and `Quot.sound`.
 `lean/Decidability/WindowSamples.lean` runs the test in the kernel on one
 machine for each of the one-cell window, radius 1 and radius 2.
 
