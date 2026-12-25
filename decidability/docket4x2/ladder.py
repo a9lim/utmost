@@ -15,6 +15,11 @@ Rungs:
   pairs    one of has1, pe, p1, r1, c1 on each side (25 pairs)
   mixed    a parity on one side with a window of one or two cells on the other
   min      the windows again over the minimized closed set (--minimize)
+  runs     qK and zK for K = 2, 3, 4 on both sides, on one, and one of each:
+           qK is the length modulo K of the run of ones next to the head,
+           with whether the half-tape is that run alone; zK the length
+           modulo K of the run of blanks next to the head on a half-tape
+           that is not blank
 """
 import os
 import re
@@ -26,6 +31,28 @@ from concurrent.futures import ThreadPoolExecutor
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 DOCKET = os.path.join(ROOT, "target", "release", "examples", "docket")
 PAR = ["has1", "pe", "p1", "r1", "c1"]
+
+def table(rows):
+    return "/".join(",".join(map(str, r)) for r in rows)
+
+def q(k):
+    """Run of ones at the head end modulo k; states 0 blank, 1..k a pure run
+    (k for a multiple of k), k+1 ends in a blank, k+2..2k+1 a run after one."""
+    rows = [[0, 1]]
+    for i in range(1, k + 1):
+        rows.append([k + 1, i % k + 1])
+    rows.append([k + 1, k + 2])
+    for i in range(1, k + 1):
+        rows.append([k + 1, k + 2 + i % k])
+    return table(rows)
+
+def z(k):
+    """Run of blanks at the head end modulo k on a half-tape that is not
+    blank; states 0 blank, 1 ends in a one, 2..k+1 the run's length."""
+    rows = [[0, 1], [2, 1]]
+    for i in range(1, k + 1):
+        rows.append([2 + i % k, 1])
+    return table(rows)
 
 def rungs(names):
     out = []
@@ -47,6 +74,17 @@ def rungs(names):
                 for k in (1, 2):
                     out.append(["--lprod", p, "--rwin", str(k)])
                     out.append(["--rprod", p, "--lwin", str(k)])
+        elif name == "runs":
+            for k in (3, 2, 4):
+                out.append(["--lprod", q(k), "--rprod", q(k)])
+                out.append(["--lprod", q(k)])
+                out.append(["--rprod", q(k)])
+            for k in (3, 2, 4):
+                out.append(["--lprod", z(k), "--rprod", z(k)])
+                out.append(["--lprod", z(k)])
+                out.append(["--rprod", z(k)])
+                out.append(["--lprod", q(k), "--rprod", z(k)])
+                out.append(["--lprod", z(k), "--rprod", q(k)])
         elif name == "min":
             out += [["--minimize"]] + [["--minimize"] + win(a, b) for a, b in [(1, 0), (0, 1)] + wins]
     return out

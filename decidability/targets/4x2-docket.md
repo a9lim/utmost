@@ -91,3 +91,22 @@ end of the file is rewritten from them.
   start up to span 10 unresolved (slowest halt 91) and the default search
   finds 13 levels over 3,764 transitions. Without the two cells: no rank,
   600 transitions left.
+- **`---0LB_1LB1LC_1RD0LD_0LA0RB`: a sweeper that turns on a length modulo
+  3 (hand, from the table and one trace; certificate rust).** Only `C0` and
+  `D1` move right. A blank inside a block of ones travels right one cell
+  every three steps (`0 B:[1] z → 1 0 B:[z]`) until `B` meets a second
+  blank, fills both and returns. Returning, `B` jumps three ones at a time
+  (`w 1 1 B:[1] → B:[w] 1 1 1`), so what it finds at the left end of the
+  block goes by the block's length modulo 3: it fills the blank there and
+  runs on left, or bounces and starts another round, or `A` tests the cell
+  two places out and halts on a blank. On blank surroundings a round uses
+  nothing up, and the number of rounds in a row is bounded only because the
+  length changes residue. No menu labelling, window up to (3, 3) or pair of
+  parities gives a rank (17 to 33 transitions left). The labelling that
+  does is the mechanism: on each side, the length modulo 3 of the run of
+  ones next to the head, with whether the half-tape is that run alone
+  (`q3`, 8 states; `ladder.py` writes it). On both sides: 26 levels over
+  1,512 transitions. `q3` on one side only leaves 28 or 33.
+  So the menu wants run lengths modulo 3 and 4 as well as parities; the
+  ladder now has `qK` and `zK` (runs of ones, runs of blanks) for
+  `K = 2, 3, 4`.
