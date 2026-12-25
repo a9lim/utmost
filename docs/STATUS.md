@@ -394,4 +394,15 @@ Lean, one machine at a time (`decidability/certificates.md`):
    one cell, so its proof could go through `TwoTag`.
 4. **Knees of the staircase:** `(3, 9) → (3, 8)` (still 2002 2-tag),
    `(9, 3) → (8, 3)`, and breaking the product-24 / 22-instruction floor with
-   `(4, 5)` or `(5, 4)` (product 20).
+   `(4, 5)` or `(5, 4)` (product 20). A third attempt at `(3, 8)` (2026-12-25,
+   `universality/3x8.md`, T1 to T9) found no machine and proved nothing. The
+   `(2, 17)` move does not apply to `(3, 9)`: no symbol there is used only
+   to restore. A new core does the count, both carries and the dispatch in
+   16 entries on six symbols, against 24 in `(3, 9)` (one cycle run on 2,775
+   random programs), but all three states are then spent on passes that
+   write on every marker, and the way back to the data front needs a fourth.
+   A 23-entry table on eight symbols does a whole cycle when one cell is
+   placed by hand each cycle (run on 2,887 random tapes); nothing in the
+   machine can supply that cell, since every entry on the blank moves left.
+   The note ends with the three things any one of which would make it a
+   machine.
