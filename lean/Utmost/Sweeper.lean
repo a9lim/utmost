@@ -20,7 +20,8 @@ and `Utmost.Threshold` decides such a system with an explicit bound.
 **The theorem** (`decided_of_cert`, `machineDecidedBy`). If `certB D K M c`
 holds then `decideC K c M` decides halting of `M` from every state and every
 tape. `test`, `decide` and `family` take `c` from a search that is not
-proved (`find`); `familyWith` takes it from anywhere.
+proved (`pick`: the tool's search, tried with shorter periods first);
+`familyWith` takes it from anywhere.
 
 **The table** (`Table`, `checkB`). An `Entry` is `(pre, rep, post)`; with
 `rep` empty it is the word `pre ++ post`. For each entry and each state that
@@ -2775,8 +2776,9 @@ def scanU (u : List (Fin n)) :
 def split (w : List (Fin n)) : Nat × List (Fin n) × Nat :=
   (units n).foldl (fun best u => scanU u (w.length + 1) 0 w best) (0, (units n).headD [], 0)
 
-/-- What the search files: a word, or a block, the words `x uᵏ y` with
-    `k·|u| ≥ 36` and `k·|u| ≡ r` modulo 12. -/
+/-- What the search files: a word, or a block. With the *period* `p`, a
+    number of cells, the block is the words `x uᵏ y` with `k·|u| ≥ 3p` and
+    `k·|u| ≡ r` modulo `p`. The tool has `p = 12`. -/
 inductive Item (n : Nat) where
   | word (w : List (Fin n))
   | block (x u y : List (Fin n)) (r : Nat)
@@ -2789,10 +2791,10 @@ def Item.same : Item n → Item n → Bool
   | .block _ _ _ _, .word _ => false
 
 /-- The entry of an item: for a block the counter `L` is that of the word
-    with `24 + r + 12·L` cells in its periodic part. -/
-def Item.entry : Item n → Entry n
+    with `2p + r + p·L` cells in its periodic part. -/
+def Item.entry (p : Nat) : Item n → Entry n
   | .word w => ⟨w, [], []⟩
-  | .block x u y r => ⟨x ++ pow u ((24 + r) / u.length), pow u (12 / u.length), y⟩
+  | .block x u y r => ⟨x ++ pow u ((2 * p + r) / u.length), pow u (p / u.length), y⟩
 
 /-- The items found, in the order they were found, and how many of them are
     words and blocks. -/
@@ -2815,13 +2817,16 @@ def Items.insert (s : Items n) (it : Item n) : Items n × Nat :=
     | .block _ _ _ _ => (⟨s.all ++ [it], s.words, s.blocks + 1⟩, place it s.all)
 
 /-- File a word: under its block if it has one, as itself if not. `none`
-    past the bounds of the tool. -/
-def add (w : List (Fin n)) (s : Items n) : Option (Items n) :=
+    past the bounds of the tool, or if the unit of the block does not divide
+    the period (it always divides 12). -/
+def add (p : Nat) (w : List (Fin n)) (s : Items n) : Option (Items n) :=
   let sp := split w
   let cells := sp.2.2 * sp.2.1.length
-  if 36 ≤ cells ∧ sp.1 ≤ 4 ∧ w.length - sp.1 - cells ≤ 4 then
-    let s' := (s.insert (.block (w.take sp.1) sp.2.1 (w.drop (sp.1 + cells)) (cells % 12))).1
-    if s'.blocks ≤ 600 then some s' else none
+  if 3 * p ≤ cells ∧ sp.1 ≤ 4 ∧ w.length - sp.1 - cells ≤ 4 then
+    if p % sp.2.1.length = 0 then
+      let s' := (s.insert (.block (w.take sp.1) sp.2.1 (w.drop (sp.1 + cells)) (cells % p))).1
+      if s'.blocks ≤ 600 then some s' else none
+    else none
   else if 72 < w.length then none
   else
     let s' := (s.insert (.word w)).1
@@ -2829,143 +2834,197 @@ def add (w : List (Fin n)) (s : Items n) : Option (Items n) :=
 
 /-- The visits of one word in the states `qs` in turn: a row for each, and
     the items with what the visits leave. -/
-def scanWord (M : TM m n) (K : Nat) (w : List (Fin n)) :
+def scanWord (M : TM m n) (p K : Nat) (w : List (Fin n)) :
     List (Fin m) → Items n → Option (List (Row m) × Items n)
   | [], s => some ([], s)
   | q :: qs, s =>
     if entryB M q = true then
       match (visitS0 M false K q w).1 with
       | .unknown => none
-      | .halts => (scanWord M K w qs s).map fun z => (⟨[none], 0, .halts⟩ :: z.1, z.2)
+      | .halts => (scanWord M p K w qs s).map fun z => (⟨[none], 0, .halts⟩ :: z.1, z.2)
       | .never a b k _ _ =>
-        (scanWord M K w qs s).map fun z => (⟨[some (a, b, k)], 0, .halts⟩ :: z.1, z.2)
+        (scanWord M p K w qs s).map fun z => (⟨[some (a, b, k)], 0, .halts⟩ :: z.1, z.2)
       | .returns _ out =>
-        match add out s with
+        match add p out s with
         | none => none
-        | some s' => (scanWord M K w qs s').map fun z => (⟨[none], 0, .halts⟩ :: z.1, z.2)
-    else (scanWord M K w qs s).map fun z => (⟨[none], 0, .halts⟩ :: z.1, z.2)
+        | some s' => (scanWord M p K w qs s').map fun z => (⟨[none], 0, .halts⟩ :: z.1, z.2)
+    else (scanWord M p K w qs s).map fun z => (⟨[none], 0, .halts⟩ :: z.1, z.2)
 
-/-- The first of `c` cuts from `b1` on that is crossed as the cut twelve cells
+/-- The first of `c` cuts from `b1` on that is crossed as the cut `p` cells
     further is, and passes `ok`. -/
-def findCut (cuts : List (List (Fin m))) (ok : Nat → Bool) : Nat → Nat → Option Nat
+def findCut (cuts : List (List (Fin m))) (p : Nat) (ok : Nat → Bool) : Nat → Nat → Option Nat
   | 0, _ => none
   | c + 1, b1 =>
-    if cuts.getD b1 [] = cuts.getD (b1 + 12) [] ∧ ok b1 = true then some b1
-    else findCut cuts ok c (b1 + 1)
+    if cuts.getD b1 [] = cuts.getD (b1 + p) [] ∧ ok b1 = true then some b1
+    else findCut cuts p ok c (b1 + 1)
 
 /-- The words of a block whose answer by the rule would be too short for a
     block: each is visited, and what it leaves is filed. Gives a hint for
     each, and the cells of the periodic part of the first answer long
     enough. -/
-def smalls (M : TM m n) (K : Nat) (q : Fin m) (x u y : List (Fin n)) (r cells2 : Nat) :
+def smalls (M : TM m n) (p K : Nat) (q : Fin m) (x u y : List (Fin n)) (r cells2 : Nat) :
     Nat → Nat → Items n → List Hint → Option (List Hint × Nat × Items n)
   | 0, _, _, _ => none
   | f + 1, len, s, hs =>
-    if 36 ≤ len + cells2 - (24 + r) then some (hs, len + cells2 - (24 + r), s)
+    if 3 * p ≤ len + cells2 - (2 * p + r) then some (hs, len + cells2 - (2 * p + r), s)
     else
       match (visitS0 M false K q (x ++ pow u (len / u.length) ++ y)).1 with
       | .returns _ small =>
-        match add small s with
-        | some s' => smalls M K q x u y r cells2 f (len + 12) s' (hs ++ [none])
+        match add p small s with
+        | some s' => smalls M p K q x u y r cells2 f (len + p) s' (hs ++ [none])
         | none => none
       | .halts => none
       | .never _ _ _ _ _ => none
       | .unknown => none
 
 /-- The rules of one block for the states `qs` in turn. -/
-def scanBlock (M : TM m n) (K : Nat) (x u y : List (Fin n)) (r : Nat) :
+def scanBlock (M : TM m n) (p K : Nat) (x u y : List (Fin n)) (r : Nat) :
     List (Fin m) → Items n → Option (List (Row m) × Items n)
   | [], s => some ([], s)
   | q :: qs, s =>
     if entryB M q = true then
-      match visitS0 M true K q (x ++ pow u ((24 + r) / u.length) ++ y) with
+      match visitS0 M true K q (x ++ pow u ((2 * p + r) / u.length) ++ y) with
       | (.unknown, _) => none
       | (.halts, cuts) =>
-        match findCut cuts (fun _ => true) (x.length + r + 13 - max x.length 1)
+        match findCut cuts p (fun _ => true) (x.length + p + r + 1 - max x.length 1)
             (max x.length 1) with
         | none => none
-        | some b1 => (scanBlock M K x u y r qs s).map fun z => (⟨[], b1, .halts⟩ :: z.1, z.2)
+        | some b1 => (scanBlock M p K x u y r qs s).map fun z => (⟨[], b1, .halts⟩ :: z.1, z.2)
       | (.never a b k lo hi, cuts) =>
-        match findCut cuts (fun b1 => decide (b1 + 12 ≤ lo) ||
+        match findCut cuts p (fun b1 => decide (b1 + p ≤ lo) ||
             (match hi with
               | some h => decide (h < b1)
-              | none => false)) (x.length + r + 13 - max x.length 1) (max x.length 1) with
+              | none => false)) (x.length + p + r + 1 - max x.length 1) (max x.length 1) with
         | none => none
         | some b1 =>
-          (scanBlock M K x u y r qs s).map fun z =>
-            (⟨[], b1, if b1 + 12 ≤ lo then .beyond a b k else .before a b⟩ :: z.1, z.2)
+          (scanBlock M p K x u y r qs s).map fun z =>
+            (⟨[], b1, if b1 + p ≤ lo then .beyond a b k else .before a b⟩ :: z.1, z.2)
       | (.returns q2 out, cuts) =>
-        match findCut cuts (fun _ => true) (x.length + r + 13 - max x.length 1)
+        match findCut cuts p (fun _ => true) (x.length + p + r + 1 - max x.length 1)
             (max x.length 1) with
         | none => none
         | some b1 =>
           let sp := split out
           let cells2 := sp.2.2 * sp.2.1.length
-          if 12 % sp.2.1.length ≠ 0 ∨ b1 < sp.1 ∨ sp.1 + cells2 < b1 + 12 ∨ 4 < sp.1 ∨
+          if p % sp.2.1.length ≠ 0 ∨ b1 < sp.1 ∨ sp.1 + cells2 < b1 + p ∨ 4 < sp.1 ∨
               4 < out.length - sp.1 - cells2 then none
           else
-            match smalls M K q x u y r cells2 4 (36 + r) s [] with
+            match smalls M p K q x u y r cells2 4 (3 * p + r) s [] with
             | none => none
             | some (hs, len2, s1) =>
               let ins := s1.insert
-                (.block (out.take sp.1) sp.2.1 (out.drop (sp.1 + cells2)) (len2 % 12))
+                (.block (out.take sp.1) sp.2.1 (out.drop (sp.1 + cells2)) (len2 % p))
               if 600 < ins.1.blocks then none
               else
-                (scanBlock M K x u y r qs ins.1).map fun z =>
-                  (⟨hs, b1, .back q2 ins.2 ((len2 - 24) / 12)⟩ :: z.1, z.2)
-    else (scanBlock M K x u y r qs s).map fun z => (⟨[], 0, .halts⟩ :: z.1, z.2)
+                (scanBlock M p K x u y r qs ins.1).map fun z =>
+                  (⟨hs, b1, .back q2 ins.2 ((len2 - 2 * p) / p)⟩ :: z.1, z.2)
+    else (scanBlock M p K x u y r qs s).map fun z => (⟨[], 0, .halts⟩ :: z.1, z.2)
 
 /-- The items from the `i`th on in turn, until none is left. Gives the table
     and whether it has a block. -/
-def grow (M : TM m n) (K : Nat) : Nat → Items n → Nat → Table m n → Option (Table m n × Bool)
+def grow (M : TM m n) (p K : Nat) :
+    Nat → Items n → Nat → Table m n → Option (Table m n × Bool)
   | 0, _, _, _ => none
   | f + 1, s, i, acc =>
     match s.all.drop i with
     | [] => some (acc.reverse, decide (0 < s.blocks))
     | it :: _ =>
       match (match it with
-          | .word w => scanWord M K w (List.finRange m) s
+          | .word w => scanWord M p K w (List.finRange m) s
           | .block x u y r =>
-            if (24 + r) % u.length = 0 then scanBlock M K x u y r (List.finRange m) s
+            if (2 * p + r) % u.length = 0 then scanBlock M p K x u y r (List.finRange m) s
             else none) with
       | none => none
-      | some z => grow M K f z.2 (i + 1) ((it.entry, z.1) :: acc)
+      | some z => grow M p K f z.2 (i + 1) ((it.entry p, z.1) :: acc)
 
-/-- The table of the right side of `M`, if the search closes within the
-    bounds of the tool, and whether it has a block. -/
-def sideS (K : Nat) (M : TM m n) : Option (Table m n × Bool) :=
-  grow M K 1002 ⟨[.word []], 1, 0⟩ 0 []
+/-- The table of the right side of `M` with the period `p`, if the search
+    closes within the bounds of the tool, and whether it has a block. With
+    `p = 12` it is the tool's. -/
+def sideS (p K : Nat) (M : TM m n) : Option (Table m n × Bool) :=
+  if 0 < p then grow M p K 1002 ⟨[.word []], 1, 0⟩ 0 [] else none
 
 /-- A table without blocks as a table of `Margin`. -/
 def toMargin (T : Table m n) : Margin.Table n :=
   T.map fun x => (x.1.pre, x.2.map fun r => r.small.getD 0 none)
 
-/-- What to give for `M`: one side has a table without blocks and the other a
-    table with one. -/
-def find (K : Nat) (M : TM m n) : Cert m n :=
-  match sideS K M, sideS K M.reflect with
-  | some (TR, true), some (TL, false) => ⟨false, .margin (toMargin TL), TR⟩
-  | some (TR, false), some (TL, true) => ⟨true, .margin (toMargin TR), TL⟩
-  | _, _ => ⟨false, .margin [], []⟩
+/-- What the search gives for `M` with the period `p`: one side has a table
+    without blocks and the other a table with one. -/
+def findAt (p K : Nat) (M : TM m n) : Option (Cert m n) :=
+  match sideS p K M, sideS p K M.reflect with
+  | some (TR, true), some (TL, false) => some ⟨false, .margin (toMargin TL), TR⟩
+  | some (TR, false), some (TL, true) => some ⟨true, .margin (toMargin TR), TL⟩
+  | _, _ => none
 
-/-- The test: the search gives a table of words for one side and a table of
-    words and blocks for the other, and they pass. Words of a table of words
-    have at most `D` cells, and a visit is followed for `K` steps. -/
-def test (D K : Nat) (M : TM m n) : Bool :=
-  certB D K M (find K M)
+/-- What the search gives at the first of the periods `ps` at which it gives
+    something that passes. -/
+def pick (D K : Nat) (M : TM m n) : List Nat → Option (Cert m n)
+  | [] => none
+  | p :: ps =>
+    match findAt p K M with
+    | some c => if certB D K M c = true then some c else pick D K M ps
+    | none => pick D K M ps
+
+theorem pick_sound {D K : Nat} {M : TM m n} {c : Cert m n} :
+    ∀ ps : List Nat, pick D K M ps = some c → certB D K M c = true
+  | [], h => nomatch h
+  | p :: ps, h => by
+    cases hf : findAt p K M with
+    | none =>
+      have e : pick D K M (p :: ps) = pick D K M ps := by simp only [pick, hf]
+      rw [e] at h
+      exact pick_sound ps h
+    | some c' =>
+      by_cases hc : certB D K M c' = true
+      · have e : pick D K M (p :: ps) = some c' := by
+          simp only [pick, hf]
+          exact if_pos hc
+        rw [e] at h
+        injection h with h
+        rw [← h]
+        exact hc
+      · have e : pick D K M (p :: ps) = pick D K M ps := by
+          simp only [pick, hf]
+          exact if_neg hc
+        rw [e] at h
+        exact pick_sound ps h
+
+/-- The test: at one of the periods `ps` the search gives a table of words
+    for one side and a table of words and blocks for the other, and they
+    pass. Words of a table of words have at most `D` cells, and a visit is
+    followed for `K` steps. With `ps = [12]` the search is the tool's. -/
+def test (ps : List Nat) (D K : Nat) (M : TM m n) : Bool :=
+  (pick D K M ps).isSome
 
 /-- The decider: follow the system of what the search gives. -/
-def decide (K : Nat) (M : TM m n) : Fin m → Tape n → Bool :=
-  decideC K (find K M) M
+def decide (ps : List Nat) (D K : Nat) (M : TM m n) : Fin m → Tape n → Bool :=
+  match pick D K M ps with
+  | some c => decideC K c M
+  | none => fun _ _ => false
 
 /-- A machine that passes the test is decided. -/
-theorem machineDecidedBy (D K : Nat) (M : TM m n) (h : test D K M = true) :
-    MachineDecidedBy M (decide K M) :=
-  decided_of_cert h
+theorem machineDecidedBy (ps : List Nat) (D K : Nat) (M : TM m n)
+    (h : test ps D K M = true) : MachineDecidedBy M (decide ps D K M) := by
+  unfold test at h
+  cases hp : pick D K M ps with
+  | none =>
+    rw [hp] at h
+    exact Bool.noConfusion h
+  | some c =>
+    have e : decide ps D K M = decideC K c M := by
+      unfold decide
+      rw [hp]
+    rw [e]
+    exact decided_of_cert (pick_sound ps hp)
+
+/-- The periods tried, the shortest first: the divisors of the tool's 12. A
+    shorter period gives a smaller table. -/
+def periods : List Nat := [1, 2, 3, 4, 6, 12]
 
 /-- The family `Sweep`, with the bounds of the tool. -/
-def family : Family m n :=
-  familyWith (find 60000) 72 60000
+def family : Family m n where
+  test := test periods 72 60000
+  decide := decide periods 72 60000
+  sound M h := machineDecidedBy periods 72 60000 M h
 
 end Search
 
