@@ -2179,6 +2179,66 @@ machines, one file a test. The letters of `dead-halt-20` and of the narrow
 windows are those of the runs above. The comparison with the tool uses the
 lists of `structure 4 2 --list`.
 
+**Seventeen routes: `one-turn`, `carry` and `sweep` in, `margin` out** (added
+2026-12-25, after the paragraph above; it replaces that paragraph's count of
+the core). `routes` is now `one-sided`, `fenced`, `one-ink`, `pushdown`,
+`sustained-3`, `dead-halt-20`, `frontier`, `absorb`, `first-visit`,
+`one-turn`, `typed`, `carry`, `sweep`, `window-cell`, `window-1`,
+`window-2`, `window-3`, and the list is for two symbols, since `one-turn`
+(`Utmost/OneTurn.lean`) is proved for two only. `carry` is
+`Utmost/Carry.lean` for single cells (section 16), `sweep` is
+`Utmost/Sweeper.lean` with a sweeper on one side (section 23.3). The decider
+still depends on `propext` and `Quot.sound` only. `margin` is left out, as
+the paragraph above said it could be: its decider runs the machine for a
+number of steps exponential in the longest margin word allowed (32 cells,
+so more than 2^64 steps on any input) with no early exit and never returns,
+where `typed` follows a finite system; the count below confirms that no
+machine is lost by it.
+
+| | Orbits |
+|---|---:|
+| Left by the five routes of section 3 | 2,553,502 |
+| Left by the first eleven (through `typed`; exact) | 203,390 |
+| of the 207,620 above, `one-turn` takes | 4,230 |
+| `carry` takes | 98,416 |
+| `sweep` takes | 13,160 |
+| **Left by the first thirteen** (exact) | **91,814** |
+| the four windows, on every tenth of those (9,182) | 0 |
+| **`Core`: left by all seventeen** | **at most 91,814** |
+
+- **What the 91,814 are**, by the tool's cases: 86,715 of the 114,161 of its
+  core (B10), 4,729 of the 121,885 of `Carry` (B9; these need the blocks of
+  two or three cells that the Lean family does not have), and 370 of the
+  35,107 `OneTurn` (the loop `δ(q, 0) = (1, L, q)`, section 3.6). `sweep`
+  takes 10,585 of the tool's core, 1,589 of `Carry` and 986 of `OneTurn`.
+- **Dropping `margin` loses nothing**: the first eleven leave 203,390 =
+  207,620 − 4,230, the 4,230 being exactly what `one-turn` adds.
+- **The windows.** `0LA0LB_1LC---_1RC0RD_0RC0RA`, the one machine known to
+  pass `window-3` and nothing before it, passes `carry`, so no machine is
+  known that a window takes from the 91,814; by the sample they take fewer
+  than about 30.
+- **Compiled cost** on a machine the earlier routes reject: 2 ms for
+  `carry`, 23 ms for `sweep`.
+- **What a decider costs to run.** `typed` answers at once. `carry`'s fuel
+  is a tower in the width of the tape (section 16, "In Lean"), `one-turn`'s
+  is too large to run, and `sweep` runs its system for
+  `s · (J + H + s · D + 1)` steps, where `s = n^w · w · m ·` (the two table
+  sizes), `w` is the width of the tape and `J`, `H`, `D` come from the
+  table: 33,664 steps on the blank tape and 33.6 million on four cells for
+  the first sample machine. All pass the audit; none but `typed` is a
+  decider one would run on a long tape.
+
+For `(3, 2)` with the seventeen, exactly: the five leave 3,958,
+`dead-halt-20` takes 401, `one-turn` 103, `typed` 3,208, `carry` 150,
+`sweep` 20, the windows none, and **76** are left where 275 were.
+
+**Run for this paragraph:** `cores 4 2 11` on the 271,153 machines of the
+tool's three lists (its core, `Carry`, `OneTurn`), which hold the 207,620;
+`cores 4 2 12 11` on the 203,390 left, `cores 4 2 13 12` on the 104,974
+left, `cores 4 2 17 13` on every tenth of the 91,814; eight processes, ten
+minutes in all, six of them `sweep`. `cores 3 2` on the 34,904 (one
+minute).
+
 ## 23. The multiplier regime
 
 Added 2026-12-25, by a separate session working only on the machines whose
@@ -2774,9 +2834,9 @@ tables, not families.
 | free loops, decided before | #2 #4 #27 | `M4N2Free.lean` |
 | closed set and rank, default search | #3 #7 #8 #10 #12 #13 #14 #15 #16 #17 #20 #21 #23 #26 #28 #30 #31 #34 #35 #37 #47 #49 | `M4N2/Special.lean` |
 | closed set and rank over labelled side automata | #1 (`w2` both sides), #6 (`w2` left), #42 (`pe` left), #46 (`w1` left) | `M4N2/SpecialLabelled.lean` |
-| not decided | #5 #11 #32 #36 #18 | below |
+| not decided here; decided since by a rank with exempt configurations and an induction (section 24) | #5 #11 #32 #36 #18 | `M4N2/Hard/` |
 
-**29 of the 34 are decided in the kernel**, 26 of them new here, all with
+**29 of the 34 are decided in the kernel** by this section, and the other five by section 24; 26 of them new here, all with
 axioms `propext` and `Quot.sound`. For #42 and #46 the closed set is empty:
 every run of those two machines halts.
 

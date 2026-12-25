@@ -248,136 +248,120 @@ Lean, one machine at a time (`decidability/certificates.md`):
    their check split into pieces before a 61 GB machine can run it. The one-state theorem and
    `NeverLeft.decide` no longer mention `Classical.choice`. The full kernel
    check took 11.5 CPU-hours, against an estimate of 7 to 8.
-3. **First new decidable cell, `(4, 2)`:** the lone open cell in the gap with
-   no known Collatz-like machine. The 49 machines unexplained at span 10 are
-   analysed by hand (`decidability/targets/4x2-open.md`): none is a
-   Collatz-type problem, but three of them always halt after a number of
-   rounds given by a 2-adic or 3-adic valuation, and for those no rank of the
-   present kind exists. The certificate now has a third part for them, a set
-   of configurations whose runs are proved by a separate argument to halt or
-   enter the closed set (`lean/Utmost/Exempt.lean`), and the three machines
-   are decided in Lean (`lean/Decidability/M4N2Free.lean`, 2026-12-25): the
-   first `(4, 2)` machines decided here that the automatic certificate
-   cannot reach. The case tree of the class is
-   `decidability/targets/4x2-structure.md` (2026-12-25). In Lean:
-   `decidedBy_of_irreducible` (`lean/Utmost/Reduce.lean`, any `m` and `n`)
-   reduces a class to the class with one state fewer and its own machines
-   with a strongly connected state graph and a halting transition, and
-   `M4N2.decidedBy_of_cores` (`lean/Decidability/Reducible.lean`) reduces
-   `(4, 2)` to deciders for the strongly connected three-state and
-   four-state binary machines, using the `(2, 2)` proof. By count, 82.1% of
-   the 55,958,553 orbits are not strongly connected. Five families argued by
-   hand take 7.4 million of the 10 million that are, and what is left is a
-   core of 2,518,395 strongly connected machines, which holds all 153
-   machines the span-10 survey left open. The five families are theorems in Lean for any
-   number of states and symbols (`lean/Utmost/{OneSided,Sustained,Fenced,
-   Pushdown,OneInk}.lean`, deciders free of choice); formalising them closed
-   a gap in the hand argument for `Pushdown` and corrected the one for
-   `OneInk`, and the Lean tests agree with the counting tool on every orbit
-   of `(3, 2)` and on 130,000 random tables. They are joined to the
-   reduction in one theorem, `Decidability.M4N2.decidedBy_of_core`
-   (`lean/Decidability/M4N2/Core.lean`): `(4, 2)` is decided once `(3, 2)`
-   is and every machine of a Lean-defined core is, the core being the
-   strongly connected machines with a halting transition that fifteen tests
-   reject (the decider's axioms are `propext` and `Quot.sound`). In order:
-   one-sided, fenced, one-ink, pushdown, sustained-3, dead-halt-20,
-   frontier, absorb, first-visit, margin, typed, window-cell, window-1,
-   window-2, window-3. `DeadHalt` is new in Lean
-   (`lean/Utmost/DeadHalt.lean`, any class, theorem at `propext` and
-   `Quot.sound`): if no sequence of `k` instructions can end on the halting
-   entry, the machine halts within `k` steps or never. Counted with the Lean
-   tests compiled (`lake exe cores 4 2`), the first eleven leave **207,620**
-   orbits exactly; the two wide windows were run on one machine in twenty
-   and accept none of the sample and one known machine, so the Lean core is
-   at most 207,619 (it was about 1.17 million with twelve tests). Those are
-   97,300 of the counting tool's core, 104,734 machines of the hand family
-   `Carry` and 5,586 of `OneTurn`, neither of which is in Lean. `OneTurn`
-   is in Lean in part since (`lean/Utmost/OneTurn.lean`,
-   `OneTurn.machineDecidedBy`, any number of states, two symbols; not yet a
-   route): a machine with a single left instruction is decided unless that
-   instruction is the loop `δ(q, 0) = (1, L, q)`. The argument was worked
-   out here, not taken from Pavlotskaya. It takes 11,185 of the tool's
-   35,107 one-left orbits and 4,230 of the 5,586 in the Lean core; the
-   other shape, 1,356 in the core, is a counter with resets or a
-   deterministic pushdown system by a hand analysis that is not finished
-   (`decidability/targets/4x2-structure.md`, section 3.6). An
-   observation about the `margin` route (2026-12-25): `Margin.decide` runs
-   the machine for a number of steps exponential in the longest word allowed
-   (32 cells in the route), with no early exit, so it passes the audit and
-   never returns in practice. In `(2, 3)` the two machines of this kind were
-   moved to `Typed.decide`, which follows a finite system and answers at
-   once. By count `typed` accepts every machine `margin` does, which is not
-   proved; before `(4, 2)` is claimed the margin machines should get the
-   same decider, by dropping the route or by proving that a margin table
-   passes the typed check. One
-   thing stands between that theorem and a decider that passes the audit:
-   the reduction's decider takes the smaller class's theorem as an argument
-   (it searches for the exit from a closed set of states, and the theorem is
-   what says the search ends), so a `(4, 2)` decider built on the `(3, 2)`
-   table lists that theorem's axioms, `Classical.choice` among them through
-   four families' soundness proofs. Either those proofs lose the axiom or
-   the audit is read as allowing a classical proof that only bounds a
-   search; it does not matter until the core is decided. Two further families, each a
-   table built by `examples/structure.rs` with a proof that a table
-   passing its checks decides the machine, bring that core to **236,046**
-   (2026-12-25). Both began as hand arguments and are Lean theorems since
-   the same day, for any number of states and symbols
-   (`lean/Utmost/Margin.lean`, `Margin.machineDecidedBy`;
-   `lean/Utmost/Typed.lean`, `Typed.decided_of_certs`; tests and deciders at
-   most `propext`). Neither hand argument needed a repair; the Lean tests
-   agree with the tool's on every orbit of `(3, 2)` and on 130,000 random
-   tables of four classes; the kernel takes about 36 ms a machine for a
-   margin table and 33 ms for a typing written out. They are not yet among
-   the routes of `decidedBy_of_core`. The two are `Margin` (the cells beyond the input only ever hold one of
-   finitely many words, so a halting run stays within a fixed distance of
-   the input; 1,999,873) and `Typed` (margin words fall into finitely many
-   types that fix how the margin answers the head; 282,476, among them 21 of
-   the 153). In the same count the three-state core falls to 266. A third hand family,
-   `Carry` (one side finite and the other a row of cells in which a request
-   is handed on in a bounded number of ways, a property read off the table;
-   121,885), brings the four-state core to **114,161** and the three-state
-   one to 85. From a
-   sample of what is left, about 60% are counters whose requests travel
-   differently over a blank and over a one, and about a sixth are
-   multipliers and sweepers with deep visits, the regime of the free loops. A
-   closer look at that sixth (section 23 of the structure note) found that
-   it is mostly sweepers, not multipliers, and added three hand families:
-   `Sweep` (a block visited with two cuts that carry the same crossing
-   sequence; 12,670), `DeadHalt(k)` (no sequence of `k` instructions ends on
-   the halting entry, so the machine halts within `k` steps or never;
-   16,858) and `Margin` at wider bounds (1,120). By that count 85,828 are
-   left. Of the 34 machines the surveys found hardest, 29 are decided in the
-   kernel, 26 of them by a plain closed set and rank
-   (`lean/Decidability/M4N2/Special.lean`, `SpecialLabelled.lean`); #5, #11,
-   #18, #32 and #36 were not, nor were three halting free loops found since;
-   all eight are decided in the kernel too (2026-12-25,
-   `lean/Decidability/M4N2/Hard/`, theorems and deciders at `propext` and
-   `Quot.sound`), each by a three-part certificate: a rank with a set of
-   configurations exempt (one half-tape a block of ones, or a whole state),
-   and a proof by induction on the other half-tape that an exempt
-   configuration halts or enters the closed set, with the machine's block
-   rule (`k ↦ 3k + 1`, `u ↦ 4u/3`, `n ↦ 3n/2`, a binary counter run to its
-   end) as a lemma. Two of the free loops have an empty closed set: every
-   run halts. Each decider agrees with a plain run of 30,000 steps on every
-   tape of at most eight cells from every state. So every machine on the
-   lists of hardest known `(4, 2)` machines is decided, and no general
-   lemma came of it: the eight proofs share a skeleton and each block rule
-   is the machine's own (`decidability/targets/4x2-structure.md`, section
-   24).
-   The conjecture that four states leave no room for a second multiplying
-   class is false as stated: `---0LB_1RB1RC_1LA1RD_0LB0LD`, entering `1^n`
-   on its left in state `A`, comes back with `1^(5n/3-1)`, `1^((5n+1)/3)` or
-   `1^((5n-1)/3)` by `n mod 3` (checked for `n` up to 60). Its halting
-   entry cannot be reached after two steps, so it says nothing about the
-   halting problem of the class; no machine was seen with two multiplying
-   classes and a reachable halt. A fourth machine with a free loop was found among the 153 and
-   is decided in the kernel (`M4N2FreeMore.free4_decided`), so all four
-   known free loops are. No `Margin` machine can have a free loop (by hand).
-   Whether any machine has two residue classes that both restart without
-   input is still open; the fenced candidates are down to 1,381, none of
-   which shows an exchange on a probe. The class is too
-   large for a table alone (56 million certificates), so the route is
-   structural families first — see `decidability/targets/4x2.md`.
+3. **First new decidable cell, `(4, 2)` (open):** the lone open cell in the
+   gap with no known Collatz-like machine. The class is too large for a
+   table alone (55,958,553 orbits), so the route is structural: families
+   first, certificates for what they leave. The case tree is
+   `decidability/targets/4x2-structure.md`; the state on 2026-12-25:
+
+   - **One theorem and a core.** `Decidability.M4N2.decidedBy_of_core`
+     (`lean/Decidability/M4N2/Core.lean`): `(4, 2)` is decided once `(3, 2)`
+     is, which it now is, and every machine of a Lean-defined core is. The
+     core is the machines whose states all reach each other, with a halting
+     transition, that seventeen tests reject. Under it is
+     `decidedBy_of_irreducible` (`lean/Utmost/Reduce.lean`, any `m` and
+     `n`), which reduces a class to the class with one state fewer and its
+     own strongly connected machines. The decider's axioms are `propext`
+     and `Quot.sound`.
+   - **The seventeen routes**, each a family proved in Lean for any number
+     of states (`lean/Utmost/`), tests and deciders free of
+     `Classical.choice`, in the order of the theorem: one-sided, fenced,
+     one-ink, pushdown, sustained-3 (the five of the case tree; formalising
+     them closed a gap in the hand argument for `Pushdown` and corrected
+     the one for `OneInk`), dead-halt-20 (no sequence of 20 instructions
+     ends on the halting entry, so the machine halts within 20 steps or
+     never), frontier, absorb, first-visit, one-turn (a single left
+     instruction that is not the loop `δ(q, 0) = (1, L, q)`; an argument
+     worked out here, not taken from Pavlotskaya), typed (the cells beyond
+     the input fall into finitely many types that fix how the margin
+     answers the head), carry (one side finite and the other a row of
+     cells in which a request is handed on in a bounded number of ways; in
+     Lean for single cells), sweep (a block visited with two cuts that
+     carry the same crossing sequence, on one side), and four windows.
+     `one-turn`, `carry` and `sweep` became Lean theorems and routes on
+     2026-12-25; formalising `carry` repaired a gap in its hand argument,
+     and `sweep` needed a finite certificate where the hand argument
+     assumed an endless run. Each Lean test agrees with the counting tool's
+     on every orbit of `(3, 2)` and on tens of thousands of `(4, 2)`
+     tables. `margin` (`lean/Utmost/Margin.lean`) was a route and is not
+     one now: its theorem stands, but its decider runs for more than 2^64
+     steps on any input, and `typed` takes every machine it took.
+   - **The count** (`lake exe cores 4 2`, the Lean tests compiled). 82.1%
+     of the orbits are not strongly connected. Of the 10 million that are,
+     the five routes of the tree leave 2,553,502; the first eleven leave
+     203,390; `carry` takes 98,416 and `sweep` 13,160; **91,814** are left
+     before the windows, which take none of every tenth. So the Lean core
+     is **at most 91,814** orbits. It was about 1.17 million with twelve
+     tests and at most 207,619 with fifteen. The three-state core, by the
+     same routes, is exactly 76 (it was 275), and `(3, 2)` is decided in
+     any case.
+   - **What the 91,814 are**, by the counting tool's cases: 86,715 of its
+     own core of 114,161; 4,729 machines of `Carry` that need blocks of two
+     or three cells, which the hand argument has and the Lean family does
+     not; and 370 with a single left instruction of the loop shape, by a
+     hand analysis a counter with resets or a deterministic pushdown system
+     (section 3.6 of the note, not finished). From a sample of the tool's
+     core, about 60% are counters whose requests travel differently over a
+     blank and over a one, and about a sixth are sweepers and multipliers
+     with deep visits.
+   - **Certificates for the core** (`decidability/targets/4x2-docket.md`).
+     Of 4,000 machines drawn from the tool's core, 3,859 get a closed set
+     and a rank from the search at 30 s. Of the 141 that do not, 128 now
+     have a certificate in the same format
+     (`decidability/data/4x2-certs-docket.txt.gz`, all read and checked by
+     the Rust checker, seven by the kernel): 25 from a longer search, 99
+     from a labelling of the closed set chosen from a menu (one to three
+     cells next to the head, or run lengths modulo 2, 3 or 4) or a closed
+     set rebuilt from the machine's cyclers, 4 from an analysis. 13 have
+     none: 8 zigzags, 3 counters, a bouncer and a long glider, none of them
+     with a free loop or an irregular halting time as far as they were run.
+     Scaled to the core that is about 4,000 machines without an automatic
+     certificate, of which the recipe certifies 88% and leaves 200 to 700,
+     by kind mostly zigzags and counters. The sample cannot exclude a kind
+     rarer than about 90 machines.
+   - **The hardest machines known are all decided.** Of the 34 machines
+     the surveys found hardest, 26 have a plain closed set and rank
+     (`lean/Decidability/M4N2/Special.lean`, `SpecialLabelled.lean`), three
+     have a rank with exempt configurations (`M4N2Free.lean`: they always
+     halt after a number of rounds given by a 2-adic or 3-adic valuation,
+     and no rank of the plain kind exists), and the last five, #5, #11,
+     #18, #32 and #36, have the same with an induction on a half-tape
+     (`lean/Decidability/M4N2/Hard/`). So do the four machines found since
+     with a free loop (`M4N2FreeMore.free4_decided`, `Hard/Free5..7`); two
+     of them halt from every configuration. Theorems and deciders are at
+     `propext` and `Quot.sound`, and each of the last eight deciders agrees
+     with a plain run on every tape of at most eight cells. No general
+     lemma came of the eight: they share a skeleton and each block rule
+     (`k ↦ 3k + 1`, `u ↦ 4u/3`, `n ↦ 3n/2`, a binary counter run to its end)
+     is the machine's own (section 24 of the note).
+   - **What stands between this and the cell.** (a) The 91,814: a family
+     for the counters, blocks for `carry`, the loop shape of `one-turn`,
+     then certificates for the rest and proofs of their own for a few
+     hundred. (b) The enumeration: `Core` is a predicate, so a proof for
+     every core machine has to evaluate the routes over the class in the
+     kernel or argue which machines they reject; neither is started. (c)
+     The audit: the reduction's decider takes the smaller class's theorem
+     as an argument (it searches for the exit from a closed set of states,
+     and the theorem is what says the search ends), so a `(4, 2)` decider
+     built on the `(3, 2)` table lists that theorem's axioms,
+     `Classical.choice` among them. Either those proofs lose the axiom or
+     the audit is read as allowing a classical proof that only bounds a
+     search. (d) Running time: every decider is computable and only `typed`
+     among the searching routes answers quickly; `carry`, `sweep` and
+     `one-turn` run a system up to a bound that grows fast with the width
+     of the tape (section 22 of the note).
+   - **Observations kept from the survey.** The conjecture that four
+     states leave no room for a second multiplying class is false as
+     stated: `---0LB_1RB1RC_1LA1RD_0LB0LD`, entering `1^n` on its left in
+     state `A`, comes back with `1^(5n/3-1)`, `1^((5n+1)/3)` or
+     `1^((5n-1)/3)` by `n mod 3` (checked for `n` up to 60). Its halting
+     entry cannot be reached after two steps, so it says nothing about the
+     halting problem of the class; no machine was seen with two multiplying
+     classes and a reachable halt. No machine a margin table decides can
+     have a free loop (by hand). Whether any machine has two residue
+     classes that both restart without input is still open; the fenced
+     candidates are down to 1,381, none of which shows an exchange on a
+     probe.
 
 ### Standard universality (`universality/`)
 

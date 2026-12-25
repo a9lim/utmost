@@ -375,17 +375,30 @@ UTM encoders (`StandardUTMWitness` / `UniformUTMWitness`) must be computable
   running the Lean tests compiled. The emitter reads its output in place of a
   Rust copy of each test. Not a default target.
 - `Decidability/M4N2/Core.lean` — The class `(4, 2)` down to its core.
-  `Decidability.M4N2.routes` lists fifteen families that are a test on the
-  table, in the order that costs the kernel least (one-sided, fenced,
-  one-ink, pushdown, sustained at depth 3, dead-halt at depth 20, frontier,
-  absorb, first-visit, margin, typed and four windows),
-  `Decidability.M4N2.Core M` is what they and the reduction leave, and
+  `Decidability.M4N2.routes` lists seventeen families that are a test on the
+  table, for two symbols, in the order that costs the kernel least
+  (one-sided, fenced, one-ink, pushdown, sustained at depth 3, dead-halt at
+  depth 20, frontier, absorb, first-visit, one-turn, typed, carry, sweep and
+  four windows), `Decidability.M4N2.Core M` is what they and the reduction
+  leave, and
   `decidedBy_of_core : DecidedBy d3 → (∀ M, Core M → MachineDecidedBy M (c4 M)) → DecidedBy (decide d3 h3 c4)`.
   `decidedBy_of_cores` assumes the three-state core in place of `(3, 2)`.
   The decider depends on `propext` and `Quot.sound` only. `lake exe cores 4 2`
   (`Cores.lean`) runs the tests of the routes compiled, for counting the
-  core: at most 207,620 orbits of `(4, 2)` and exactly 275 of `(3, 2)`
+  core: at most 91,814 orbits of `(4, 2)` and exactly 76 of `(3, 2)`
   (section 22 of `decidability/targets/4x2-structure.md`).
+- `Utmost/OneTurn.lean`, `Utmost/Carry.lean`, `Utmost/Sweeper.lean` — Three
+  families that are routes of that theorem since 2026-12-25: a single left
+  instruction that is not the loop on a blank writing a 1 (two symbols); a
+  row of cells that hands a request on in boundedly many ways, for single
+  cells; a block swept with two cuts carrying the same crossing sequence.
+  Each has `machineDecidedBy`, a test and a decider free of
+  `Classical.choice`, and samples under `Decidability/`
+  (`OneTurnSamples.lean`, `CarrySamples.lean`, `SweeperSamples.lean`).
+- `Decidability/M4N2/Hard/` — Eight `(4, 2)` machines decided one by one,
+  each `decided : MachineDecidedBy machine decider` at `propext` and
+  `Quot.sound`: #5, #11, #18, #32, #36 of the list of hardest machines and
+  three with a free loop.
 - `Universality.lean` — Root import for proved standard UTM cells (`Universality/M2N17.lean`, `M14N2.lean`, …).
 - `Universality/M3N9.lean` — Kudlek and Rogozhin's machine with 3 states and
   9 symbols is a standard universal Turing machine:
