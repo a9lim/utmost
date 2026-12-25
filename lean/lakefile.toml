@@ -19,3 +19,9 @@ name = "Generated"
 
 [[lean_lib]]
 name = "M2N3"
+
+# `lake exe routes 3 2 < machines` says which family of a class accepts each
+# machine, by running the Lean tests compiled. Not a default target.
+[[lean_exe]]
+name = "routes"
+root = "Routes"
