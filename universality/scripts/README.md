@@ -9,6 +9,8 @@ lemmas of a proof were tested before being written in Lean.
 - `sim218.py` — Rogozhin's `(2, 18)`; the invariants are stated in
   [`../2x18.md`](../2x18.md), not yet in Lean.
 - `sim74.py` — Rogozhin's `(7, 4)`.
+- `sim216.py` — the three probes of [`../2x16.md`](../2x16.md) section 4:
+  the single-cell machine P and the designs H3 and HY, one cycle each.
 
 Run with `python3 <script>`; each takes a few seconds.
 
