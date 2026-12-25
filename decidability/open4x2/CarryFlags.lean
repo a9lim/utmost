@@ -3,22 +3,24 @@ import Utmost.Carry
 /-!
 # The `Carry` test of the `(4, 2)` case tree, from Lean, for a list
 
-Prints, for each machine of a file in standard format (one a line), three
+Prints, for each machine of a file in standard format (one a line), four
 fields after it:
 
 1. a letter for the right side and one for the left, as `TypedFlags.lean`
    does: `m` if `Typed.find 64 32 4096` gives a table of `Margin` that passes
    the check, `t` if it gives a typing that passes, `-` otherwise;
-2. `c` or `-` for the right side and for the left (the right side of the
-   mirror image): the tables `Carry.findC` gives are closed and their chains
-   of ways repeat;
-3. `1` or `0`: `Carry.test`.
+2. six letters, `c` or `-`: `Carry.openB` of the machine with blocks of one,
+   two and three cells, which is that the tables `Carry.findC` gives for
+   its right side are closed and their chains of ways repeat, then of the
+   mirror image with the same, which is the left side;
+3. `1` or `0`: `Carry.test`, with single cells;
+4. `1` or `0`: `Carry.testB`, with blocks of one, two or three cells.
 
-`examples/carry_flags.rs` prints the same three fields, and a fourth, from
-the tests of `examples/structure.rs`. From `lean/`:
+`examples/carry_flags.rs` prints the same four fields from the tests of
+`examples/structure.rs`. From `lean/`:
 
     lake env lean --run ../decidability/open4x2/CarryFlags.lean 4 2 FILE > lean.flags
-    ../target/release/examples/carry_flags FILE | cut -f1-4 > rust.flags
+    ../target/release/examples/carry_flags FILE > rust.flags
     diff lean.flags rust.flags
 
 Nothing here is part of a proof.
@@ -55,10 +57,8 @@ def side {m n : Nat} [NeZero n] (M : TM m n) : Char :=
     | .typed _ _ => 't'
   else '-'
 
-def carrySide {m n : Nat} [NeZero n] (M : TM m n) : Char :=
-  let C := Carry.findC M
-  if Carry.closedB M C && C.heldAt (blank n) && Carry.boundB M C (2 * m + 2) (Carry.lcmUpTo m)
-  then 'c' else '-'
+def carrySide {m n : Nat} [NeZero n] (M : TM m n) : String :=
+  String.ofList ([0, 1, 2].map fun j => if Carry.openB j M then 'c' else '-')
 
 def main (args : List String) : IO Unit := do
   let m := args[0]!.toNat!
@@ -73,4 +73,5 @@ def main (args : List String) : IO Unit := do
     let M : TM m n := freeze (parseTM m n spec)
     let R : TM m n := freeze M.reflect
     let t := if Carry.test M then 1 else 0
-    out.putStrLn s!"{spec}\t{side M}{side R}\t{carrySide M}{carrySide R}\t{t}"
+    let tb := if Carry.testB M then 1 else 0
+    out.putStrLn s!"{spec}\t{side M}{side R}\t{carrySide M}{carrySide R}\t{t}\t{tb}"
