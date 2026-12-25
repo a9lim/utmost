@@ -881,7 +881,7 @@ have a free loop (section 6), with the mark of each statement.
    the tape by `n' − n` and does not run away takes more than
    `(n' − n) / c(k)` trips deeper than `k`, for every `k`. A free loop is
    not a local process at the growing end.
-4. **The shape of the four known loops [H, from the four tables].** Each is
+4. **The shape of the four known loops [H for the fourth, read from the rules for the others].** Each is
    a marker moving through a block. A cycle is one trip of the head from
    the marker to the growing end and back; it moves the marker `q` cells
    toward that end and lengthens the tape by `g = q − p` cells, so the
@@ -890,8 +890,10 @@ have a free loop (section 6), with the mark of each statement.
    decides what happens there: one class finds the configuration of a new
    round, the others halt or need a cell of the input. For the fourth
    machine `q = 3`, `g = 1`: the kernel's `Free4.round` is
-   `L 0 1^(b+2) [C] → L 111 0 1^b [C]`. For #27, `q = 5` and `g = 2`.
-   A cycle costs about `n` steps, a round about `n²`.
+   `L 0 1^(b+2) [C] → L 111 0 1^b [C]`. #2 and #4 have the same ratio
+   and #27 has 5 to 3; for those three I read the ratio off the rules of
+   `4x2-open.md` and did not recount the cells of a cycle. A cycle costs
+   about `n` steps, a round about `n²`.
 5. **Not done.** A property of the table that every machine with a free loop
    has and few machines have. Statement 4 is a description of four tables;
    a loop built on a counter instead of a marker is not excluded by anything
