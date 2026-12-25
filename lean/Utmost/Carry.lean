@@ -3,7 +3,7 @@ import Utmost.Typed
 /-!
 # Machines one of whose margins passes requests on in boundedly many ways
 
-PLACEHOLDER HEADER
+See the sections below.
 -/
 
 namespace Utmost
@@ -1532,9 +1532,61 @@ theorem le_bmax (M : TM m n) (C : Cert m n) :
       exact Nat.le_max_right _ _
     · exact Nat.le_trans (le_bmax M C k d (by omega)) (Nat.le_max_left _ _)
 
+/-! The kernel evaluates lazily and may evaluate a value again at each use,
+so a recurrence written plainly can cost it a time exponential in the number
+of steps. `forceNat`, `forceList` and the like hand a value to what follows
+only once it is worked out. Each is the plain application, as the lemmas
+after them say. -/
+
+def forceNat {α : Type} : Nat → (Nat → α) → α
+  | 0, k => k 0
+  | x + 1, k => k (x + 1)
+
+def forceBool {α : Type} : Bool → (Bool → α) → α
+  | true, k => k true
+  | false, k => k false
+
+def forceList {α β : Type} (fe : β → (β → α) → α) : List β → (List β → α) → α
+  | [], k => k []
+  | x :: xs, k => fe x fun x' => forceList fe xs fun xs' => k (x' :: xs')
+
+theorem forceNat_eq {α : Type} : ∀ (x : Nat) (k : Nat → α), forceNat x k = k x
+  | 0, _ => rfl
+  | _ + 1, _ => rfl
+
+theorem forceList_eq {α β : Type} {fe : β → (β → α) → α} (hfe : ∀ x k, fe x k = k x) :
+    ∀ (l : List β) (k : List β → α), forceList fe l k = k l
+  | [], _ => rfl
+  | x :: xs, k => by
+    show fe x (fun x' => forceList fe xs fun xs' => k (x' :: xs')) = k (x :: xs)
+    rw [hfe, forceList_eq hfe xs]
+
+/-- `k` steps of the recurrence from `v`. -/
+def iterV (C : Cert m n) : Nat → List Nat → List Nat
+  | 0, v => v
+  | k + 1, v => forceList forceNat (stepV C v) (iterV C k)
+
+theorem iterV_eq (M : TM m n) (C : Cert m n) :
+    ∀ (k d : Nat), iterV C k (V M C d) = V M C (d + k)
+  | 0, _ => rfl
+  | k + 1, d => by
+    show forceList forceNat (stepV C (V M C d)) (iterV C k) = V M C (d + (k + 1))
+    rw [forceList_eq forceNat_eq]
+    have h := iterV_eq M C k (d + 1)
+    have e : d + 1 + k = d + (k + 1) := by omega
+    rw [e] at h
+    exact h
+
 /-- The vectors repeat: the one at `a` is the one at `a + p`. -/
 def boundB (M : TM m n) (C : Cert m n) (a p : Nat) : Bool :=
-  decide (0 < p) && decide (V M C a = V M C (a + p))
+  decide (0 < p) &&
+    forceList forceNat (iterV C a (V M C 0)) fun va => decide (va = iterV C p va)
+
+theorem boundB_spec {M : TM m n} {C : Cert m n} {a p : Nat} (hb : boundB M C a p = true) :
+    0 < p ∧ V M C a = V M C (a + p) := by
+  unfold boundB at hb
+  rw [Bool.and_eq_true, forceList_eq forceNat_eq, iterV_eq, iterV_eq, Nat.zero_add] at hb
+  exact ⟨of_decide_eq_true hb.1, of_decide_eq_true hb.2⟩
 
 theorem V_period {M : TM m n} {C : Cert m n} {a p : Nat} (h : V M C a = V M C (a + p)) :
     ∀ k, V M C (a + k) = V M C (a + p + k)
@@ -1563,9 +1615,8 @@ theorem V_small {M : TM m n} {C : Cert m n} {a p : Nat} (hp : 0 < p)
     the largest number seen before the repeat. -/
 theorem ch_le {M : TM m n} {C : Cert m n} {a p : Nat} (hb : boundB M C a p = true) (d : Nat)
     (q : Fin m) : (ch M C d q).length ≤ bmax M C (a + p) := by
-  unfold boundB at hb
-  rw [Bool.and_eq_true] at hb
-  obtain ⟨d', hd', e⟩ := V_small (of_decide_eq_true hb.1) (of_decide_eq_true hb.2) d
+  obtain ⟨hp, hper⟩ := boundB_spec hb
+  obtain ⟨d', hd', e⟩ := V_small hp hper d
   have h1 : (V M C d).getD q.val 0 = (ch M C d q).length := by
     rw [V_eq, getD_map_finRange]
   rw [← h1, e]
@@ -2267,10 +2318,25 @@ def roundC (M : TM m n) (C : Cert m n) : Cert m n where
         | _ => none
       else none)
 
+def forceFin {α : Type} {k : Nat} (x : Fin k) (c : Fin k → α) : α :=
+  match h : x.val with
+  | 0 => c ⟨0, by have := x.isLt; omega⟩
+  | v + 1 => c ⟨v + 1, by have := x.isLt; omega⟩
+
+def forcePair {α : Type} (e : Fin n × Fin m) (c : Fin n × Fin m → α) : α :=
+  forceFin e.1 fun w => forceFin e.2 fun q => c (w, q)
+
+/-- The tables worked out, before what follows. -/
+def forceCert {α : Type} (C : Cert m n) (c : Cert m n → α) : α :=
+  forceList forceBool C.held fun h =>
+  forceList (forceList forceBool) C.back fun b =>
+  forceList (forceList (forceList forceBool)) C.seen fun s =>
+  forceList (forceList forcePair) C.ways fun w => c ⟨h, b, s, w⟩
+
 /-- Rounds until nothing changes. -/
 def iterC (M : TM m n) : Nat → Cert m n → Cert m n
   | 0, C => C
-  | k + 1, C => if roundC M C = C then C else iterC M k (roundC M C)
+  | k + 1, C => forceCert (roundC M C) fun C' => if C' = C then C else iterC M k C'
 
 /-- The tables found for `M`. -/
 def findC (M : TM m n) : Cert m n :=
