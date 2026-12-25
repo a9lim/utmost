@@ -493,14 +493,14 @@ pub fn run(args: &[String]) -> Result<(), String> {
 /// sit there unimported, so finding one is an error.
 fn write_modules(root: &str, module: &str, modules: &[cell::Module]) -> Result<(), String> {
     let path = |name: &str| Path::new(root).join(format!("{}.lean", name.replace('.', "/")));
-    for module in modules {
-        let file = path(&module.name);
+    for emitted in modules {
+        let file = path(&emitted.name);
         let io = |e: std::io::Error| format!("{}: {e}", file.display());
         if let Some(dir) = file.parent() {
             std::fs::create_dir_all(dir).map_err(io)?;
         }
-        std::fs::write(&file, &module.text).map_err(io)?;
-        eprintln!("wrote {} ({} bytes)", file.display(), module.text.len());
+        std::fs::write(&file, &emitted.text).map_err(io)?;
+        eprintln!("wrote {} ({} bytes)", file.display(), emitted.text.len());
     }
     let dir = path(module).with_extension("");
     let mut stale: Vec<String> = Vec::new();

@@ -266,6 +266,19 @@ mod tests {
         assert_eq!(chunks(&[], 9, 5, 4), vec![(4, 0..0), (8, 0..0), (9, 0..0)]);
     }
 
+    /// The emitted symmetries are the group without the identity, each
+    /// permutation followed by its inverse.
+    #[test]
+    fn symmetries_are_emitted_with_inverses() {
+        assert_eq!(lean_symmetries(2, 2).matches("symmetryOfTables").count(), 3);
+        assert_eq!(lean_symmetries(2, 3).matches("symmetryOfTables").count(), 7);
+        let s32 = lean_symmetries(3, 2);
+        assert_eq!(s32.matches("symmetryOfTables").count(), 11);
+        // The 3-cycle `A → B → C → A` and its inverse `A → C → B → A`.
+        assert!(s32.contains("symmetryOfTables 3 2 [1, 2, 0] [2, 0, 1] [0, 1] [0, 1] false"));
+        assert!(s32.contains("symmetryOfTables 3 2 [2, 0, 1] [1, 2, 0] [0, 1] [0, 1] true"));
+    }
+
     /// The table of `(2, 2)`: every orbit representative with a halting
     /// transition gets a certificate that passes both checks, and the emitted
     /// module files each under its code, in order, in chunks that reach the
