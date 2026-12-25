@@ -1,0 +1,4 @@
+# (2, 3) zigzag machines of the docket that pass by a Lean theorem of their own.
+# Same four tab-separated fields as `2x3-proved.tsv`: machine, decider,
+# theorem, module.
+---2LB1RB_1LB2RB0RA	Decidability.M2N3.ZigzagOne.decider	Decidability.M2N3.ZigzagOne.decided	Decidability.M2N3.ZigzagOne

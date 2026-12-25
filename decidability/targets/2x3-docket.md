@@ -549,3 +549,41 @@ smaller (any coarser pair on which the class graph still has no cycle
 through a frontier class will do, and `g` is only the least such function),
 and check `g` in Lean on its own, apart from the rank, which needs a checker
 for "never rises, falls at the exempt classes" next to `Rank.check`.
+
+#### Delivered: `lean/Decidability/M2N3/ZigzagOne.lean`
+
+Both things are done, and the machine is decided by a theorem of its own.
+
+`shrink.c` merges states of the 235 x 180 automata two at a time, closing
+under the transition tables, and keeps a merge when the class graph still has
+no cycle through a frontier class. It stops at 60 left and 55 right states
+(19,800 classes, `g` at most 13) after 8 seconds; no further single merge
+survives. `emit_descent.py` checks the result again, transition by
+transition, and prints it as Lean.
+
+`lean/Utmost/Descent.lean` is the checker, next to `Exempt.lean`. Given side
+automata `B` with some classes marked and a function `g` of the classes,
+`Descent.check` tests that `g` does not rise along any class transition and
+falls along every one from a marked class. `Descent.reaches_of_descent` is
+the consequence: if every run reaches a stopping set or a marked class, every
+run reaches the stopping set (induction on `g`). `reaches_of_rank_descent`
+joins that to a rank with exempt classes, and `Descent.bridge_spec` connects
+the automata of the closed set to those of `B` from a finite check, when
+both are in state 0 exactly on blank half-tapes. Nothing in it is particular
+to this machine: it replaces the hand proof that `Exempt.lean` asks for,
+whenever the exempt configurations recur a bounded number of times and a
+finite-state count shows it.
+
+`Decidability.M2N3.ZigzagOne.decided : MachineDecidedBy M decider`, with
+`decider` the usual simulation until the machine halts or enters the closed
+set. The module holds the closed set (3x2), the exempt marking, the 8-level
+rank, the 60x55 automata and the count, all checked by `decide +kernel`; it
+builds in 12 seconds. Axioms of the theorem and of the decider: `propext`,
+`Quot.sound`. The line for the table is in
+`decidability/data/2x3-proved-zigzag.tsv`.
+
+A rank certificate of the usual kind over the same automata would also
+exist (the count as a first level, then the 8 levels lifted, then a level
+that is 0 on the frontier classes), at about 1.6 million units of weight;
+`docket` with the two automata as `--lprod`/`--rprod` gets to 990 of 50,160
+transitions in 17 levels and stops there.
