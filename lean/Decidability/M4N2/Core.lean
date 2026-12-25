@@ -8,6 +8,9 @@ import Utmost.Sustained
 import Utmost.Fenced
 import Utmost.Pushdown
 import Utmost.OneInk
+import Utmost.DeadHalt
+import Utmost.Margin
+import Utmost.Typed
 import Decidability.M2N2
 
 /-!
@@ -17,12 +20,22 @@ One statement for the case tree of `decidability/targets/4x2-structure.md`:
 the class `(4, 2)` is decided once the class `(3, 2)` is and the machines of
 the four-state core are (`decidedBy_of_core`).
 
-**The routes.** `routes` lists every family that is read off the table and
+**The routes.** `routes` lists every family that is a test on the table and
 proved for any number of states and symbols, each as a test and a decider
-with no proof attached (`Utmost.Route`): the five of section 3 of the note,
-in the order of its tree, then the family of `Utmost/Frontier.lean`, those of
-`Utmost/Absorb.lean` and `Utmost/FirstVisit.lean`, and four windows of
-`Utmost/Window.lean`. `routes_sound` is the list of their theorems.
+with no proof attached (`Utmost.Route`). There are fifteen, in the order that
+costs the kernel least for a machine the first of them to accept decides:
+
+1. the five of section 3 of the note, in the order of its tree, each read off
+   the table: `one-sided`, `fenced`, `one-ink`, `pushdown`, `sustained-3`;
+2. `dead-halt-20` (`Utmost/DeadHalt.lean`), then `frontier`, `absorb` and
+   `first-visit`, also read off the table;
+3. `margin` and `typed` (`Utmost/Margin.lean`, `Utmost/Typed.lean`, with the
+   bounds of the tool), which search for a table and check it;
+4. the four windows of `Utmost/Window.lean`, last: on `(4, 2)` the two narrow
+   ones accept nothing `margin` does not, the two wide ones next to nothing,
+   and a wide window costs the kernel seconds where it fails.
+
+`routes_sound` is the list of their theorems.
 
 **The core.** `Core M`: all states of `M` reach each other (`Irreducible`),
 `M` has a halting transition, and no route accepts it. Nothing is proved
@@ -52,8 +65,9 @@ open Utmost
 
 variable {m n : Nat} [NeZero n]
 
-/-- The families read off the table, for any class: the five of the `(4, 2)`
-    case tree in its order, then the others in Lean. -/
+/-- The routes, for any class, in the order that costs least: the five of the
+    `(4, 2)` case tree in its order, the other tests read off the table, then
+    the two that search for a table, and the windows last. -/
 def routes : List (Route m n) := [
   ⟨"one-sided", fun M => OneSided.noLeftB M || OneSided.noLeftB M.reflect, OneSided.decide⟩,
   ⟨"fenced", fun M => Fenced.fenceB M && Fenced.fenceB M.reflect, Fenced.decide⟩,
@@ -61,11 +75,14 @@ def routes : List (Route m n) := [
   ⟨"pushdown", fun M => Pushdown.popsB M || Pushdown.popsB M.reflect, Pushdown.decide⟩,
   ⟨"sustained-3", fun M => Sustained.sustainB M 3 || Sustained.sustainB M.reflect 3,
     Sustained.decide 3⟩,
+  ⟨"dead-halt-20", DeadHalt.deadB 20, DeadHalt.decide 20⟩,
   ⟨"frontier", fun M => Frontier.noTwoLeftB M || Frontier.noTwoLeftB M.reflect,
     Frontier.decideEither⟩,
   ⟨"absorb", fun M => Absorb.soaksB M && Absorb.soaksB M.reflect, Absorb.decide⟩,
   ⟨"first-visit", fun M => FirstVisit.freshB M || FirstVisit.freshB M.reflect,
     FirstVisit.decide⟩,
+  ⟨"margin", Margin.test 64 32 4096, Margin.decide 4096 32⟩,
+  ⟨"typed", Typed.test 64 32 4096, Typed.decide 64 32 4096⟩,
   ⟨"window-cell", fun M => Window.winTest M 0 0 || Window.winTest M.reflect 0 0,
     Window.decide 0 0⟩,
   ⟨"window-1", fun M => Window.winTest M 1 0 || Window.winTest M.reflect 1 0,
@@ -75,13 +92,31 @@ def routes : List (Route m n) := [
   ⟨"window-3", fun M => Window.winTest M 3 2 || Window.winTest M.reflect 3 2,
     Window.decide 3 2⟩]
 
+/-- A route written out is sound if its decider is right where its test
+    passes. Stating it so keeps the tests folded when the list is checked:
+    the search of `Margin.test` unfolded is thousands of steps deep. -/
+theorem sound_mk (name : String) (test : TM m n → Bool) (dec : TM m n → Fin m → Tape n → Bool)
+    (h : ∀ M, test M = true → MachineDecidedBy M (dec M)) : (Route.mk name test dec).Sound :=
+  h
+
 /-- Every route decides the machines it accepts. -/
 theorem routes_sound : Route.AllSound (routes : List (Route m n)) :=
-  ⟨OneSided.machineDecidedBy, Fenced.machineDecidedBy, OneInk.machineDecidedBy,
-    Pushdown.machineDecidedBy, Sustained.machineDecidedBy 3,
-    Frontier.machineDecidedBy_either, Absorb.machineDecidedBy, FirstVisit.machineDecidedBy,
-    Window.machineDecidedBy 0 0, Window.machineDecidedBy 1 0, Window.machineDecidedBy 2 1,
-    Window.machineDecidedBy 3 2, trivial⟩
+  ⟨sound_mk _ _ _ OneSided.machineDecidedBy,
+    sound_mk _ _ _ Fenced.machineDecidedBy,
+    sound_mk _ _ _ OneInk.machineDecidedBy,
+    sound_mk _ _ _ Pushdown.machineDecidedBy,
+    sound_mk _ _ _ (Sustained.machineDecidedBy 3),
+    sound_mk _ _ _ (DeadHalt.machineDecidedBy 20),
+    sound_mk _ _ _ Frontier.machineDecidedBy_either,
+    sound_mk _ _ _ Absorb.machineDecidedBy,
+    sound_mk _ _ _ FirstVisit.machineDecidedBy,
+    sound_mk _ _ _ (Margin.machineDecidedBy 64 32 4096),
+    sound_mk _ _ _ (Typed.machineDecidedBy 64 32 4096),
+    sound_mk _ _ _ (Window.machineDecidedBy 0 0),
+    sound_mk _ _ _ (Window.machineDecidedBy 1 0),
+    sound_mk _ _ _ (Window.machineDecidedBy 2 1),
+    sound_mk _ _ _ (Window.machineDecidedBy 3 2),
+    trivial⟩
 
 /-- **The four-state core:** the machines with four states and two symbols
     whose states all reach each other, with a halting transition, that no
@@ -154,14 +189,14 @@ theorem windowed_decided : MachineDecidedBy windowed (Window.decide 3 2 windowed
   Window.machineDecidedBy 3 2 windowed windowed_test
 
 /-- No route before the last accepts it. -/
-theorem windowed_late : Route.accepts (routes.take 11) windowed = false := by
+theorem windowed_late : Route.accepts (routes.take 14) windowed = false := by
   decide +kernel
 
 /-- It is not in the core. -/
 theorem windowed_not_core : ¬ Core windowed := by
   intro h
   have hacc : Route.accepts routes windowed = true :=
-    Route.accepts_of_getElem? routes 11 "window-3"
+    Route.accepts_of_getElem? routes 14 "window-3"
       (fun M => Window.winTest M 3 2 || Window.winTest M.reflect 3 2) (Window.decide 3 2)
       windowed rfl windowed_test
   rw [h.2.2] at hacc

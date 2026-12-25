@@ -1,4 +1,5 @@
 import Decidability.M4N2.Core
+import Utmost.DeadHalt
 
 /-!
 # Which route accepts a machine, and what the core is
@@ -11,7 +12,14 @@ five families of section 3 of `decidability/targets/4x2-structure.md`, and
 `examples/family_flags.rs` prints the same five from the tests of
 `examples/structure.rs`. The others are computed only for a machine those
 five reject and are `-` otherwise. `lake exe cores 4 2 K` stops after the first
-`K` routes of the list.
+`K` routes of the list. `lake exe cores 4 2 K F` prints only the letters of
+the routes at places `F` to `K - 1` (counted from 0), each of them run
+whatever the others say; it is for timing a route and for running the costly
+ones on a list the cheap ones have already cut.
+
+`lake exe cores dead 4 K < machines` (and `dead 3 K` for three states) prints
+for each machine the least `k` from 1 to `K` at which the test of
+`Utmost/DeadHalt.lean` passes, or `-`.
 
 The tests are the Lean tests themselves, compiled, so the count of the core
 uses the very booleans `Decidability.M4N2.Core` is stated with. Whether a
@@ -51,6 +59,17 @@ def letters {m n : Nat} [NeZero n] (always upto : Nat) (L : List (Route m n)) (M
   if head.any id then h ++ String.ofList (tail.map fun _ => '-')
   else h ++ String.ofList (tail.map fun R => if R.test M then '1' else '0')
 
+/-- The letters of the routes from place `from` up to `upto`, every one run. -/
+def lettersFrom {m n : Nat} [NeZero n] (frm upto : Nat) (L : List (Route m n)) (M : TM m n) :
+    String :=
+  String.ofList (((L.take upto).drop frm).map fun R => if R.test M then '1' else '0')
+
+/-- The least `k` from 1 to `upto` with `DeadHalt.deadB k M`, or `-`. -/
+def leastDead {m n : Nat} (upto : Nat) (M : TM m n) : String :=
+  match (List.range upto).find? fun k => DeadHalt.deadB (k + 1) M with
+  | some k => toString (k + 1)
+  | none => "-"
+
 partial def loop (h : IO.FS.Stream) (out : IO.FS.Stream) (f : String → String) : IO Unit := do
   let line ← h.getLine
   if line.isEmpty then return
@@ -63,14 +82,25 @@ def main (args : List String) : IO Unit := do
   let stdin ← IO.getStdin
   let stdout ← IO.getStdout
   let upto := match args with
-    | [_, _, k] => k.toNat!
+    | _ :: _ :: k :: _ => k.toNat!
     | _ => 1000
+  let frm := match args with
+    | [_, _, _, f] => some f.toNat!
+    | _ => none
+  let line {m : Nat} (M : TM m 2) : String :=
+    match frm with
+    | some f => lettersFrom f upto Decidability.M4N2.routes M
+    | none => letters 5 upto Decidability.M4N2.routes M
   match args.take 2 with
-  | ["4", "2"] =>
-    loop stdin stdout fun s => letters 5 upto Decidability.M4N2.routes (ofSpec 4 2 s)
-  | ["3", "2"] =>
-    loop stdin stdout fun s => letters 5 upto Decidability.M4N2.routes (ofSpec 3 2 s)
+  | ["4", "2"] => loop stdin stdout fun s => line (ofSpec 4 2 s)
+  | ["3", "2"] => loop stdin stdout fun s => line (ofSpec 3 2 s)
+  | ["dead", "4"] =>
+    loop stdin stdout fun s => leastDead upto (ofSpec 4 2 s)
+  | ["dead", "3"] =>
+    loop stdin stdout fun s => leastDead upto (ofSpec 3 2 s)
   | ["names"] =>
     for R in (Decidability.M4N2.routes : List (Route 4 2)) do
       IO.println R.name
-  | _ => IO.eprintln "usage: cores 4 2 [K] < machines | cores 3 2 [K] < machines | cores names"
+  | _ =>
+    IO.eprintln <| "usage: cores 4 2 [K [F]] < machines | cores 3 2 [K [F]] < machines | " ++
+      "cores dead 4 K < machines | cores names"

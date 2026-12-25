@@ -89,6 +89,27 @@ reads the machines that have theorems of their own.
   in which such a theorem can stand in a class table. The counts come from
   [`structure/`](structure/).
 
+## Literature check for `(2, 3)` (2026-12-25)
+
+A web search run through Gemini on 2026-12-25 found no published or posted
+proof that halting is decidable for every `(2, 3)` machine on every finite
+input, and no machine-checked proof of that for `(2, 2)` or `(3, 2)` either.
+What it found for these classes is restricted to the blank tape (the busy
+beaver values, in Coq and Lean) or to reversible machines (T. Yokoyama,
+arXiv:2611.00153, with a Lean 4 development: halting on finite inputs is
+decidable for reversible machines with at most two states). It reported
+that Kudlek (1996) covers `(2, 2)` and not `(2, 3)` or `(3, 2)`, and warned
+that Kudlek writes `DTM(symbols, states)`, so that the `DTM(2, 3)` of a
+review of that paper is `(3, 2)` here. A negative search cannot rule out
+work that is not indexed, and Pavlotskaya's Russian papers were not
+reached.
+
+Two of its sources were opened here. Woods and Neary's survey (2009) says
+Pavlotskaya "claimed [...], without publishing a proof" the two-state
+three-symbol case, and P. Michel's survey of small machines lists the
+decidability of `TM(2, 3)` as Pavlotskaya's, "(unpublished)". The rest of
+its report was not checked here.
+
 ## Measurements
 
 - [`survey.md`](survey.md) — orbit counts for `(2, 2)`, `(3, 2)`, `(2, 3)`,
@@ -108,7 +129,11 @@ reads the machines that have theorems of their own.
 
 ## Active targets
 
-- [`targets/2x3.md`](targets/2x3.md) — Close Pavlotskaya's (1973) unpublished
-  decidability claim for `(2, 3)`.
+- [`targets/2x3.md`](targets/2x3.md) — Pavlotskaya's (1973) unpublished
+  decidability claim for `(2, 3)`. Done on 2026-12-25:
+  `Decidability.M2N3.decidedBy`, and `Decidability.M3N2.decidedBy` for
+  `(3, 2)`; `../lean/README.md` has the commands, and
+  [`targets/2x3-docket.md`](targets/2x3-docket.md) the machines that took a
+  proof of their own.
 - [`targets/4x2.md`](targets/4x2.md) — Attack `(4, 2)`, the lone cell in the
   entire gap with no known Collatz-like machine.

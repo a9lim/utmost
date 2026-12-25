@@ -30,6 +30,9 @@ import Utmost.Margin
 import Utmost.Typed
 import Utmost.Pushdown
 import Utmost.OneInk
+import Utmost.DeadHalt
+import Utmost.Paste
+import Utmost.Threshold
 import Utmost.TwoTag
 import Utmost.CockeMinsky
 import Utmost.TagUniversality

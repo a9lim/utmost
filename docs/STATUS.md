@@ -275,11 +275,20 @@ Lean, one machine at a time (`decidability/certificates.md`):
    reduction in one theorem, `Decidability.M4N2.decidedBy_of_core`
    (`lean/Decidability/M4N2/Core.lean`): `(4, 2)` is decided once `(3, 2)`
    is and every machine of a Lean-defined core is, the core being the
-   strongly connected machines with a halting transition that twelve tests
-   reject (the five families and the windows up to radius 3; the decider's
-   axioms are `propext` and `Quot.sound`). Counted with the Lean tests
-   compiled, ten of the twelve leave 2,342,552 orbits exactly, and by a
-   sample of one machine in fifty all twelve leave about 1.17 million. One
+   strongly connected machines with a halting transition that fifteen tests
+   reject (the decider's axioms are `propext` and `Quot.sound`). In order:
+   one-sided, fenced, one-ink, pushdown, sustained-3, dead-halt-20,
+   frontier, absorb, first-visit, margin, typed, window-cell, window-1,
+   window-2, window-3. `DeadHalt` is new in Lean
+   (`lean/Utmost/DeadHalt.lean`, any class, theorem at `propext` and
+   `Quot.sound`): if no sequence of `k` instructions can end on the halting
+   entry, the machine halts within `k` steps or never. Counted with the Lean
+   tests compiled (`lake exe cores 4 2`), the first eleven leave **207,620**
+   orbits exactly; the two wide windows were run on one machine in twenty
+   and accept none of the sample and one known machine, so the Lean core is
+   at most 207,619 (it was about 1.17 million with twelve tests). Those are
+   97,300 of the counting tool's core, 104,734 machines of the hand family
+   `Carry` and 5,586 of `OneTurn`, neither of which is in Lean. One
    thing stands between that theorem and a decider that passes the audit:
    the reduction's decider takes the smaller class's theorem as an argument
    (it searches for the exit from a closed set of states, and the theorem is

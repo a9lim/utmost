@@ -259,6 +259,36 @@ UTM encoders (`StandardUTMWitness` / `UniformUTMWitness`) must be computable
   `m` and congruent modulo `m!`) have similar successors (`hop_sim`), and a
   halting run has fewer than `m + 2 m n (|L| + 1)(|R| + 1) · m!` exits
   (`go_bound`). The decider (`OneInk.decideInk`) follows the exits.
+- `Utmost/DeadHalt.lean` — `DeadHalt.family k : Family m n`: the machines
+  that cannot read a halting entry once they have executed `k` instructions
+  (section 23.4 of `decidability/targets/4x2-structure.md`). `reach` follows
+  every sequence of `k` instructions from any state on a zipper of cells of
+  which only those the sequence wrote are known; `deadB k M` says none ends
+  where a halting entry can be read. `reach_of_run` is the step from a run on
+  a tape to the zipper, `no_late_halt` that the last `k` steps of a longer
+  run are such a sequence, and `machineDecidedBy` that running `k` steps
+  decides the machine. The test and the decider depend on no axiom, the
+  theorem on `propext` and `Quot.sound`.
+- `Utmost/Paste.lean` — Cut and paste at a crossing sequence, for any
+  machine (Lemma P of section 23.3 of the note, which takes it from the
+  literature). `cs M S t c` is the list of states in which the run from `c`
+  changes side at a cut in its first `t` steps. `paste`: two runs that start
+  on one side of a cut and have the same crossing sequence there paste into
+  a run, the tape of the first on that side and of the second on the other;
+  the paste has, at any cut lying on one side, the crossing sequence of the
+  run that side came from. `pump_run`: a run with the same crossing sequence
+  at two cuts is still a run when the cells between them are repeated any
+  number of times, and `pump_halting`: if it ended on a halting instruction
+  it still does. On `PConf`; no family rests on it yet.
+- `Utmost/Threshold.lean` — A finite control with a counter that it tests
+  only below a threshold `H` and raises by at most `D` a step (`Tame`): the
+  decision behind Lemma S2 of section 23.3 of the note, without the machine.
+  `halts_within`: a run that halts does so within
+  `N · (L₀ + J + H + N · D + 1)` steps, for `N` control states, the counter
+  `L₀` at the start and at most `J` after a step from below the threshold.
+  `no_halt_of_rise` is the note's event (c); `stretch_le` is the step the
+  note's limit argument does not give, a bound on the counter of a halting
+  run. No machine is connected to it yet.
 - `Utmost/Route.lean` — A `Route` is a test on the table and a decider with
   no proof attached, so that a class decider built from routes depends on no
   axiom the proofs of the families use. `Route.first` answers by the first
@@ -345,15 +375,17 @@ UTM encoders (`StandardUTMWitness` / `UniformUTMWitness`) must be computable
   running the Lean tests compiled. The emitter reads its output in place of a
   Rust copy of each test. Not a default target.
 - `Decidability/M4N2/Core.lean` — The class `(4, 2)` down to its core.
-  `Decidability.M4N2.routes` lists the twelve families read off the table
-  (one-sided, fenced, one-ink, pushdown, sustained at depth 3, frontier,
-  absorb, first-visit and four windows), `Decidability.M4N2.Core M` is what
-  they and the reduction leave, and
+  `Decidability.M4N2.routes` lists fifteen families that are a test on the
+  table, in the order that costs the kernel least (one-sided, fenced,
+  one-ink, pushdown, sustained at depth 3, dead-halt at depth 20, frontier,
+  absorb, first-visit, margin, typed and four windows),
+  `Decidability.M4N2.Core M` is what they and the reduction leave, and
   `decidedBy_of_core : DecidedBy d3 → (∀ M, Core M → MachineDecidedBy M (c4 M)) → DecidedBy (decide d3 h3 c4)`.
   `decidedBy_of_cores` assumes the three-state core in place of `(3, 2)`.
   The decider depends on `propext` and `Quot.sound` only. `lake exe cores 4 2`
   (`Cores.lean`) runs the tests of the routes compiled, for counting the
-  core.
+  core: at most 207,620 orbits of `(4, 2)` and exactly 275 of `(3, 2)`
+  (section 22 of `decidability/targets/4x2-structure.md`).
 - `Universality.lean` — Root import for proved standard UTM cells (`Universality/M2N17.lean`, `M14N2.lean`, …).
 - `Universality/M3N9.lean` — Kudlek and Rogozhin's machine with 3 states and
   9 symbols is a standard universal Turing machine:
