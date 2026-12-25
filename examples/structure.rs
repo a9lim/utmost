@@ -792,6 +792,42 @@ fn typing(
     None
 }
 
+/// Whether, on the side `dir`, a cell of the margin passes a request on in
+/// at most one way: for each state `q` that can enter a cell, every move
+/// further out made while the cell deals with `q` (whatever the cell held,
+/// whatever came back from beyond) leaves the same symbol in the cell and
+/// goes out in the same state. Section 16 of the note.
+fn carry(k: usize, symbols: usize, st: &[(usize, usize, usize, Dir, usize)], dir: Dir) -> bool {
+    let tr = lookup(k, symbols, st);
+    let enters: Vec<usize> = (0..k)
+        .filter(|&q| st.iter().any(|x| x.3 == dir && x.4 == q))
+        .collect();
+    let back: Vec<usize> = (0..k)
+        .filter(|&q| st.iter().any(|x| x.3 != dir && x.4 == q))
+        .collect();
+    for &q in &enters {
+        let mut passed: Option<(usize, usize)> = None;
+        let mut todo: Vec<(usize, usize)> = (0..symbols).map(|x| (q, x)).collect();
+        let mut seen = vec![false; k * symbols];
+        while let Some((s, c)) = todo.pop() {
+            if std::mem::replace(&mut seen[s * symbols + c], true) {
+                continue;
+            }
+            let Some((w, d, r)) = tr[s * symbols + c] else {
+                continue;
+            };
+            if d != dir {
+                continue;
+            }
+            if *passed.get_or_insert((w, r)) != (w, r) {
+                return false;
+            }
+            todo.extend(back.iter().map(|&b| (b, w)));
+        }
+    }
+    true
+}
+
 /// What one irreducible machine (a component with its exits as halts) is.
 #[derive(Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Debug)]
 enum Case {
@@ -821,6 +857,9 @@ enum Case {
     /// On each side the cells beyond the input hold finitely many words, or
     /// words of finitely many types that fix how they answer the head.
     Typed,
+    /// One side as in `Margin` or `Typed`; on the other, a cell passes a
+    /// request on in at most one way.
+    Carry,
     /// None of the above.
     Core,
 }
@@ -876,6 +915,11 @@ fn classify(
         && (right || typing(k, symbols, st, Dir::Right, caps).is_some())
     {
         return Case::Typed;
+    }
+    let left = left || typing(k, symbols, st, Dir::Left, caps).is_some();
+    let right = right || typing(k, symbols, st, Dir::Right, caps).is_some();
+    if (left && carry(k, symbols, st, Dir::Right)) || (right && carry(k, symbols, st, Dir::Left)) {
+        return Case::Carry;
     }
     Case::Core
 }
