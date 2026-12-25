@@ -63,7 +63,7 @@ machine on it was designed by hand:
 
 | Current record | Product `m·n` | Year & method | Priority targets |
 |---|---:|---|---|
-| `(2, 18)` | 36 | Rogozhin 1996 (2-tag) | **`(2, 17)` … `(2, 12)`** (largest slack!) |
+| `(2, 17)` | 34 | this repository, 2026-12-25 (2-tag, through family programs; `2x17.md`); before it `(2, 18)`, Rogozhin 1996 | **`(2, 16)` … `(2, 12)`** (largest slack!) |
 | `(15, 2)` | 30 | Neary & Woods 2009 (bi-tag) | **`(14, 2)` … `(11, 2)`** (binary flagship) |
 | `(3, 9)` | 27 | Kudlek & Rogozhin 2002 (2-tag) | **`(3, 8)`**, **`(3, 7)`** |
 | `(9, 3)` | 27 | Neary & Woods 2009 (bi-tag) | **`(8, 3)`**, **`(7, 3)`** |
@@ -115,6 +115,8 @@ records its designs and the exact point where each breaks:
   not proved) removes the per-production stop and the restore, and the
   saving is spent again on finding the data front; and a queue system has to
   print terminators (section 3.7).
+- [`2x17.md`](2x17.md) — the `(2, 17)` machine: the designs that failed, the
+  family-program encoding that works, and what the Lean proof covers.
 - [`2x18.md`](2x18.md) — the stage invariants of Rogozhin's `(2, 18)`, for a
   proof or for a `(2, 17)` attempt.
 

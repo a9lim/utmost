@@ -38,6 +38,31 @@ Last updated: 2026-12-24.
 - **Literature proven:** `(15, 2)`, `(9, 3)`, `(6, 4)`, `(5, 5)` (Neary & Woods
   2009, bi-tag), `(4, 6)` (Rogozhin 1996, 2-tag, 22 instructions), `(3, 9)`
   (Kudlek & Rogozhin 2002, 2-tag), `(2, 18)` (Rogozhin 1996, 2-tag).
+- **Found and Lean-verified in this repo:** `(2, 17)` (2026-12-25). The machine
+  `gLAgLA4RA1RA3LA7RA9RA5LA5RA8LA8LB2LBdRAeLAfRB---0RA_2LB0RB0RB4RB1LBaRA7RB6LB9RB6LB5RAdRBdRBcLBgRBgLAbLB`
+  is a standard universal machine: `Utmost.M2N17.uniformWitness :
+  UniformUTMWitness M2N17.machine` and `M2N17.witness`
+  (`lean/Universality/M2N17.lean`; axioms `propext`, `Quot.sound`; the encoder
+  is computable). It is Rogozhin's `(2, 18)` machine without the symbol `b3`:
+  33 instructions and one halt. Without `b3` each use of a production leaves
+  its terminator's far cell toggled, and a count cannot cross a toggled
+  terminator. The table is not repaired; the encoding is. Several addresses
+  share one terminator (a family), and every 2-tag system in normal form is
+  compiled (`M2N17.compile`) to a program in which a family below the top one
+  is read twice in a row or not at all, so that its terminator is always
+  restored before a count has to cross it. `transformSpec` proves the
+  compiled program makes only such steps and halts exactly when the tag
+  system does; `machineSpec` proves the machine halts on a program's tape
+  exactly when the program does. The cost is that every tag step leaves a few
+  inert symbols in the word, so the word grows with the length of the run.
+
+  What has checked it: the Lean kernel (a build from scratch in a fresh
+  clone, then again on `main`), and one end-to-end test independent of the
+  proof's author, thirteen small tag systems in normal form through the Lean
+  encoder and a separate simulator (eight halting ones halt at the halting
+  entry after 0.5 to 6.2 million steps; five that cycle do not halt in
+  3 × 10⁹ steps). No person has read the proof. `universality/2x17.md` is the
+  design log, including the designs that failed.
 - **Lean-verified in this repo:** `(3, 9)` (2026-12-24). Kudlek and
   Rogozhin's machine
   `8LA8LA7RA4RA3LA4RA2LB1LC0RA_2LB0RB0RB5LC5LB4RB7RB8LB7RB_6LC1RC---8RA5LC3RC1RA1LC5LB`
@@ -247,7 +272,8 @@ Lean, one machine at a time (`decidability/certificates.md`):
    reuses.
 2. **Highest-slack target — `(2, n)` column:** Rogozhin's `(2, 18)` (1996,
    2-tag) sits at state-symbol product 36 vs. 24 at `(4, 6)` and `(6, 4)`.
-   Target `(2, 17)` and below.
+   `(2, 17)` is done (above). Next `(2, 16)`: the `(2, 17)` machine still
+   spends entries on the terminator, and the family encoding may free more.
 3. **Binary column — `(m, 2)`:** beat Neary & Woods's `(15, 2)` (2009, bi-tag,
    product 30) toward `(14, 2)` and below.
 4. **Knees of the staircase:** `(3, 9) → (3, 8)` (still 2002 2-tag),
