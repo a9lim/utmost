@@ -30,7 +30,7 @@ symmetries, so the counts do not depend on the choice of representative.
 | C1 | never two left moves in a row, or never two right moves in a row | 74,376 | the head stays within one cell of the furthest cell reached | Lean |
 | C2 | one state cannot reach the other | 65,095 | two one-state machines, one after the other | Lean |
 | C3 | one-cell test | 22,171 | every boundary is crossed a bounded number of times | Lean |
-| C4 | turns happen only on first visits | 11,859 | at most `k + 1` turns on a tape with `k` non-blank cells | hand |
+| C4 | turns happen only on first visits | 11,859 | at most `k + 1` turns on a tape with `k` non-blank cells | Lean |
 | C5 | both blank seas absorb | 1,668 | the head never comes back from the blank tape | hand |
 | C6 | the direction of a move decides the next state | 1,177 | each blank sea answers by counting, as for one state | hand, existence only |
 | C7 | window test, radius 1 to 4 | 39,510 | as C3 | Lean, with a test the kernel runs for each machine |
@@ -274,7 +274,7 @@ the Lean test gives the same answer as `cell_test` on all 230,599
 representatives, in each direction. That comparison is a native run and is not
 a theorem; that exactly 22,171 representatives are in C3 is from `cases.py`.
 
-## C4. Turns only on first visits (11,859, hand)
+## C4. Turns only on first visits (11,859, Lean)
 
 **Condition.** No instruction (state `q`, symbol `s`) that moves left has both
 `q` in `Tgt(R)` and `s` in `W(L) ∪ {0}`. Or the mirror image.
@@ -297,6 +297,41 @@ state and never ends. So a halting computation stays within `m·(2k + 3)` cells
 of the hull, and each stretch is at most `h + 2m·(2k + 3)` long: the time is
 at most `(2k + 3)·(h + 2m·(2k + 3)) + 1`, quadratic in the length of the tape.
 The decider runs the machine that long.
+
+**Lean.** `lean/Utmost/FirstVisit.lean`, for every `m` and `n`:
+
+```lean
+def FirstVisit.Fresh (M : TM m n) : Prop :=
+  ∀ q s w p, M.trans q s = .step w .L p → leadsR M q = true →
+    s ≠ blank n ∧ writesL M s = false
+
+theorem FirstVisit.lcross_le {M : TM m n} (H : Fresh M) (c : PConf m n) (k : Nat)
+    (hE : ∀ x, c.p + k < x → c.f x = blank n) (β : Int) (t : Nat) :
+    lcross M c β t ≤ k + 1
+
+theorem FirstVisit.machineDecidedBy (M : TM m n)
+    (h : (freshB M || freshB M.reflect) = true) : MachineDecidedBy M (FirstVisit.decide M)
+
+def FirstVisit.family : Family m n
+```
+
+The first paragraph of the argument is proved as stated, in a form that needs
+no notion of a visited cell: cells right of the head and not beyond the
+rightmost cell reached hold a symbol written by a move left (`written`), and
+cells beyond it hold what the tape started with (`untouched`). Both are
+one-step invariants. The second paragraph is not proved. Lean gets the
+decider another way: between two leftward crossings of a boundary there is a
+turn, so on a tape with `k` cells right of the head every boundary is crossed
+leftward at most `k + 1` times (`lcross_le`), and the crossing lemma holds
+with a bound that depends on the tape (`Crossing.machineDecidedBy_on`). The
+decider that comes out runs for a number of steps exponential in the length
+of the tape. That the time is really quadratic is the hand argument above and
+is not in Lean.
+
+`#print axioms`: `freshB` and `FirstVisit.decide` use `propext`; the theorems
+use `propext`, `Classical.choice` and `Quot.sound`. Compiled, `freshB` gives
+the same answer as `first_visit_test` of `cases.py` on all 230,599
+representatives, in each direction.
 
 ## C5. Both seas absorb (1,668, hand)
 

@@ -69,7 +69,8 @@ UTM encoders (`StandardUTMWitness` / `UniformUTMWitness`) must be computable
   (`Crossing.Bounded M C`), halting is decided by running the machine for a
   number of steps computed from `C` and the tape (`Crossing.decide`,
   `Crossing.machineDecidedBy`). `Crossing.bounded_of_lcross` reduces the
-  hypothesis to crossings in one direction. The proof compares the time the
+  hypothesis to crossings in one direction, and `Crossing.machineDecidedBy_on`
+  allows a bound that depends on the tape. The proof compares the time the
   head spends right of two boundaries with the same crossing sequence
   (`pump`); it does not cut the tape.
 - `Utmost/Window.lean` — A test for the hypothesis of the crossing lemma that
@@ -121,6 +122,12 @@ UTM encoders (`StandardUTMWitness` / `UniformUTMWitness`) must be computable
   `BiTagUTMWitness U C` and `BiTagUTMWitness.toStandardOfNormal`, which turns
   a witness for bi-tag systems in normal form into `StandardUTMWitness U`.
   `UniformBiTagUTMWitness` is the fixed-start-state version.
+- `Utmost/FirstVisit.lean` — `FirstVisit.family : Family m n`: the machines
+  that can turn from right to left only on a non-blank cell the head has not
+  been on before (`FirstVisit.Fresh`, test `freshB`), and their mirror images.
+  On a tape with `k` cells right of the head such a machine crosses every
+  boundary leftward at most `k + 1` times (`FirstVisit.lcross_le`), and
+  `Crossing.machineDecidedBy_on` gives the decider.
 - `Decidability.lean` — Root import for proved decidable cells (`Decidability/M2N3.lean`, `M4N2.lean`, …).
 - `Decidability/Samples.lean` — Four emitted non-halting certificates checked
   by `decide +kernel`. They exercise the format; no cell rests on them.

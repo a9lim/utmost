@@ -30,6 +30,11 @@ The argument is the one that goes back to Hennie's crossing sequences.
 - `time_le`: every step crosses one boundary, so the run is no longer than
   `C` times the number of boundaries in reach.
 
+The bound need not be the same for every tape. `BoundedOn M C` takes a
+function `C` of the tape, `decideOn` runs the machine for the steps that
+bound gives, and `machineDecidedBy_on` is the general statement;
+`Utmost/FirstVisit.lean` uses it with a bound that grows with the tape.
+
 `lcross` counts the crossings from right to left only. They alternate with
 those from left to right, so a bound on them is a bound on all
 (`cross_length_le`), and that is the form in which the tests of
@@ -562,6 +567,46 @@ variable [NeZero n]
 def fuel (m C : Nat) (t : Tape n) : Nat :=
   (t.left.length + t.right.length + 2 * (m + 1) ^ C) * C + 1
 
+/-- Every boundary is crossed at most `C t` times in a halting run that starts
+    on the tape `t`: a bound that may grow with the tape. -/
+def BoundedOn (M : TM m n) (C : Tape n → Nat) : Prop :=
+  ∀ (q : Fin m) (t : Tape n) (T : Nat), HaltsAt M (PConf.ofTape q 0 t) T →
+    ∀ β : Int, (cross M (PConf.ofTape q 0 t) β T).length ≤ C t
+
+/-- Run the machine for `fuel` steps, with the bound for the tape. -/
+def decideOn (C : Tape n → Nat) (M : TM m n) (q : Fin m) (t : Tape n) : Bool :=
+  (run M (fuel m (C t) t) (.running q t)).isHalted
+
+/-- Halting is decidable, from every state and every finite-support tape, for
+    every machine whose crossings of a boundary before it halts are bounded by
+    a computable function of the tape. -/
+theorem machineDecidedBy_on (M : TM m n) (C : Tape n → Nat) (h : BoundedOn M C) :
+    MachineDecidedBy M (decideOn C M) := by
+  intro q t
+  constructor
+  · intro hd
+    exact ⟨_, hd⟩
+  · rintro ⟨k, hk⟩
+    obtain ⟨T, hT1, hT2⟩ := exists_first (PConf.halting_of_run M k q t 0 hk)
+    have hT : HaltsAt M (PConf.ofTape q 0 t) T := ⟨hT1, hT2⟩
+    have hC := h q t T hT
+    have hr := range_right hT hC (b := (t.right.length : Nat)) (s0 := blank n)
+      (show (0 : Int) ≤ _ by omega) (fun x hx => t.cell_right 0 x (by omega))
+    have hl := range_left hT hC (b := (t.left.length : Nat)) (s0 := blank n)
+      (show -((t.left.length : Nat) : Int) ≤ (0 : Int) by omega)
+      (fun x hx => t.cell_left 0 x (by omega))
+    have ht := time_le hT hC (-((t.left.length : Nat) + (((m + 1) ^ C t : Nat) : Int)))
+      (t.left.length + t.right.length + 2 * (m + 1) ^ C t) (fun s hs => by
+        have h1 := hr s hs
+        have h2 := hl s hs
+        constructor
+        · omega
+        · rw [Int.natCast_add, Int.natCast_add, Int.natCast_mul]
+          omega)
+    refine isHalted_run_mono M ?_ (PConf.run_of_halting M T q t 0 hT1)
+    show T + 1 ≤ (t.left.length + t.right.length + 2 * (m + 1) ^ C t) * C t + 1
+    omega
+
 /-- Run the machine for `fuel` steps. -/
 def decide (C : Nat) (M : TM m n) (q : Fin m) (t : Tape n) : Bool :=
   (run M (fuel m C t) (.running q t)).isHalted
@@ -570,31 +615,8 @@ def decide (C : Nat) (M : TM m n) (q : Fin m) (t : Tape n) : Bool :=
     every machine that crosses every boundary a bounded number of times before
     it halts. -/
 theorem machineDecidedBy (M : TM m n) (C : Nat) (h : Bounded M C) :
-    MachineDecidedBy M (decide C M) := by
-  intro q t
-  constructor
-  · intro hd
-    exact ⟨_, hd⟩
-  · rintro ⟨k, hk⟩
-    obtain ⟨T, hT1, hT2⟩ := exists_first (PConf.halting_of_run M k q t 0 hk)
-    have hT : HaltsAt M (PConf.ofTape q 0 t) T := ⟨hT1, hT2⟩
-    have hC := h _ T hT
-    have hr := range_right hT hC (b := (t.right.length : Nat)) (s0 := blank n)
-      (show (0 : Int) ≤ _ by omega) (fun x hx => t.cell_right 0 x (by omega))
-    have hl := range_left hT hC (b := (t.left.length : Nat)) (s0 := blank n)
-      (show -((t.left.length : Nat) : Int) ≤ (0 : Int) by omega)
-      (fun x hx => t.cell_left 0 x (by omega))
-    have ht := time_le hT hC (-((t.left.length : Nat) + (((m + 1) ^ C : Nat) : Int)))
-      (t.left.length + t.right.length + 2 * (m + 1) ^ C) (fun s hs => by
-        have h1 := hr s hs
-        have h2 := hl s hs
-        constructor
-        · omega
-        · rw [Int.natCast_add, Int.natCast_add, Int.natCast_mul]
-          omega)
-    refine isHalted_run_mono M ?_ (PConf.run_of_halting M T q t 0 hT1)
-    show T + 1 ≤ (t.left.length + t.right.length + 2 * (m + 1) ^ C) * C + 1
-    omega
+    MachineDecidedBy M (decide C M) :=
+  machineDecidedBy_on M (fun _ => C) fun _ _ T hT => h _ T hT
 
 end Crossing
 
