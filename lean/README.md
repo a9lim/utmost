@@ -31,6 +31,29 @@ UTM encoders (`StandardUTMWitness` / `UniformUTMWitness`) must be computable
 - `Utmost/Universality.lean` — `Type`-level computable universality witnesses
   (`UniformUTMWitness`, `StandardUTMWitness`) reducing arbitrary finite-tape
   binary Turing machine halting to `U`.
+- `Utmost/Simulation.lean` — Many-steps-to-one simulation between two step
+  functions: `halts_iff_of_simulation` gives halting equivalence from a
+  relation under which each source step is matched by at least one target
+  step and halting is matched eventually. `run_eq_iter` and `halts_iff_iter`
+  connect it to `run` and `Halts`.
+- `Utmost/TwoTag.lean` — The intermediate model for universality proofs:
+  2-tag systems `TwoTag α` (`prod : α → Option (List α)`, `none` for a halting
+  symbol) with `step`, `run`, `isHalted`, `Halts`. Also the pass lemmas
+  (`Steps.pass_even`, `Steps.pass_odd`) for reading a whole word,
+  `TwoTag.relabel` for moving a system to `Fin k`, and the normal form
+  `TwoTag.Normal` (last symbol the only halting symbol, no empty production,
+  no word shorter than two on the run).
+- `Utmost/CockeMinsky.lean` — The computable translation of a binary Turing
+  machine `M : TM m 2`, start state `q` and tape `t` into
+  `tagSystem M : TwoTag (Fin (2 + 44 m))` and `tagWord M q t`, with
+  `halts_tagSystem_iff : (tagSystem M).Halts (tagWord M q t) ↔ HaltsFrom M q t`
+  and `normal_tagSystem`.
+- `Utmost/TagUniversality.lean` — The bridge a universality proof consumes:
+  `TwoTagUTMWitness U C` (a computable encoder under which `U` halts exactly
+  when a 2-tag system of the class `C` does) and
+  `TwoTagUTMWitness.toStandardOfNormal`, which turns a witness for systems in
+  normal form into `StandardUTMWitness U`. `UniformTwoTagUTMWitness` is the
+  fixed-start-state version.
 - `Decidability.lean` — Root import for proved decidable cells (`Decidability/M2N3.lean`, `M4N2.lean`, …).
 - `Decidability/Samples.lean` — Four emitted non-halting certificates checked
   by `decide +kernel`. They exercise the format; no cell rests on them.
