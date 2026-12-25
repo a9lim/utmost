@@ -388,6 +388,126 @@ theorem lsteps_sym (c : Bool) (b : Fin k) (v₁ v₂ : Nat) (rest : List Nat) :
 
 end Compile
 
+/-! ## Halted states and whole runs -/
+
+theorem step_of_isHalted (P : Prog) (s : PState) (h : P.isHalted s = true) : P.step s = s := by
+  obtain ⟨w, σ⟩ := s
+  match w with
+  | [] => rfl
+  | [_] => rfl
+  | u :: v :: rest =>
+    cases hl : locate P u with
+    | none => simp [Prog.step, hl]
+    | some p => simp [Prog.isHalted, hl] at h
+
+theorem iter_of_isHalted (P : Prog) (s : PState) (h : P.isHalted s = true) (n : Nat) :
+    iter P.step n s = s := by
+  induction n with
+  | zero => rfl
+  | succ n ih =>
+    show iter P.step n (P.step s) = s
+    rw [step_of_isHalted P s h, ih]
+
+/-- A run is legal if every state of a class is either halted and legal or
+    leads by legal steps, at least one, to another state of the class. -/
+theorem legal_of_sim (P : Prog) (R : PState → Prop)
+    (h : ∀ s, R s → (P.isHalted s = true ∧ P.legalAt s = true) ∨
+      ∃ m s', 0 < m ∧ LSteps P m s s' ∧ R s') :
+    ∀ s, R s → P.Legal s := by
+  intro s hs n
+  induction n using Nat.strongRecOn generalizing s with
+  | _ n ih =>
+    rcases h s hs with ⟨hh, hl⟩ | ⟨m, s', hm, hst, hR⟩
+    · rw [iter_of_isHalted P s hh]; exact hl
+    · by_cases hnm : n < m
+      · exact hst.2 n hnm
+      · have e : n = m + (n - m) := by omega
+        rw [e, iter_add, hst.1]
+        exact ih (n - m) (by omega) s' hR
+
+/-! ## The size of the compiled program -/
+
+theorem size_cons (f : List Nat) (P : Prog) : size (f :: P) = f.length + 1 + size P := by
+  simp [size]
+
+section Size
+
+variable {k : Nat} (S : TwoTag (Fin k))
+
+theorem size_range (rest : Prog) (n i : Nat) :
+    size ((List.range' i n).map (fam S) ++ rest) + base S i = base S (i + n) + size rest := by
+  induction n generalizing i with
+  | zero => simp [Nat.add_comm]
+  | succ n ih =>
+    rw [List.range'_succ, List.map_cons, List.cons_append, size_cons]
+    have h := ih (i + 1)
+    have hb := base_succ S i
+    have e : i + (n + 1) = i + 1 + n := by omega
+    rw [e]; omega
+
+theorem size_compile : size (compile S) = mu S + 3 := by
+  have h := size_range S [[mu S - 1, mu S]] k 0
+  rw [Nat.zero_add] at h
+  have h0 : base S 0 = 8 := rfl
+  have h1 : size [[mu S - 1, mu S]] = 3 := rfl
+  have h2 : mu S = base S k := rfl
+  rw [compile_eq, size_cons, size_cons, size_cons]
+  simp only [List.length_cons, List.length_nil]
+  omega
+
+theorem length_compile : (compile S).length = k + 4 := by
+  simp [compile]
+
+end Size
+
+/-! ## Legal steps between words -/
+
+/-- At least `m` legal steps lead from the word `w` to the word `w'`, with
+    every family below the top fresh at both ends, whatever the state of the
+    top one. -/
+def Go {k : Nat} (S : TwoTag (Fin k)) (m : Nat) (w w' : List Nat) : Prop :=
+  ∀ c, ∃ n c', m ≤ n ∧ LSteps (compile S) n ⟨w, st (k + 3) c⟩ ⟨w', st (k + 3) c'⟩
+
+section Go
+
+variable {k : Nat} {S : TwoTag (Fin k)}
+
+theorem Go.refl (w : List Nat) : Go S 0 w w := fun c => ⟨0, c, Nat.le_refl _, LSteps.refl _ _⟩
+
+theorem Go.trans {a b : Nat} {w w' w'' : List Nat} (h₁ : Go S a w w') (h₂ : Go S b w' w'') :
+    Go S (a + b) w w'' := by
+  intro c
+  obtain ⟨n₁, c₁, hn₁, l₁⟩ := h₁ c
+  obtain ⟨n₂, c₂, hn₂, l₂⟩ := h₂ c₁
+  exact ⟨n₁ + n₂, c₂, by omega, l₁.trans l₂⟩
+
+theorem go_mu (W : List Nat) (hW : W ≠ []) : Go S 1 (mu S :: W) (W.tail ++ [mu S, mu S]) := by
+  obtain ⟨v, T, rfl⟩ := List.exists_cons_of_ne_nil hW
+  exact fun c => ⟨1, !c, Nat.le_refl _, lsteps_mu S c v T⟩
+
+theorem go_om (W : List Nat) (hW : W ≠ []) : Go S 1 (om S :: W) (W.tail ++ [om S]) := by
+  obtain ⟨v, T, rfl⟩ := List.exists_cons_of_ne_nil hW
+  exact fun c => ⟨1, !c, Nat.le_refl _, lsteps_om S c v T⟩
+
+theorem go_tt (v : Nat) (W : List Nat) (hW : W ≠ []) :
+    Go S 2 (tAddr :: v :: tAddr :: W) (W.tail ++ [mu S] ++ [mu S]) := by
+  obtain ⟨v', T, rfl⟩ := List.exists_cons_of_ne_nil hW
+  exact fun c => ⟨2, c, Nat.le_refl _, lsteps_tt S c v v' T⟩
+
+theorem go_ww (v : Nat) (W : List Nat) (hW : W ≠ []) :
+    Go S 2 (wAddr :: v :: (wAddr + 1) :: W)
+      (W.tail ++ [mu S, wAddr, tAddr] ++ [wAddr + 1, tAddr]) := by
+  obtain ⟨v', T, rfl⟩ := List.exists_cons_of_ne_nil hW
+  exact fun c => ⟨2, c, Nat.le_refl _, lsteps_ww S c v v' T⟩
+
+theorem go_sym (b : Fin k) (v : Nat) (W : List Nat) (hW : W ≠ []) :
+    Go S 2 (base S b.val :: v :: (base S b.val + (3 * (prodAt S b.val).length + 2)) :: W)
+      (W.tail ++ (famBody S b.val ++ [wAddr, tAddr]) ++ [wAddr + 1, tAddr]) := by
+  obtain ⟨v', T, rfl⟩ := List.exists_cons_of_ne_nil hW
+  exact fun c => ⟨2, c, Nat.le_refl _, lsteps_sym S c b v v' T⟩
+
+end Go
+
 end M2N17
 
 end Utmost
