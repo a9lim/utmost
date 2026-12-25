@@ -1175,3 +1175,18 @@ the drivers stay small. In those machines a request can be passed on in two
 ways for ever, so chains are many, but the drivers that occur merge most of
 them. A proof would type the pending cells from the near end, as section 11
 types the far end.
+
+**Three machines that differ in kind [H, from the tables].**
+
+- `---1LB_1RC1LA_1RD0RC_0LB1LA`, the model: two requests, `A` and `B`, each
+  handed on as the other over a one; a single answer, `C`. The control
+  learns nothing from the counter but that it has not halted.
+- `---0LB_1RC1LB_1RA1RD_0LB0RC`, #19 of the 49: one request, `B`, handed on
+  as `B` over a one (`B1 = 1LB`) and turned at the first blank
+  (`B0 = 1RC`). It comes back as `C` or as `D`, so here the counter does
+  tell the control something, and Lemma C does not care: the bound is on
+  the ways out, not on the answers.
+- `---0LB_1RB0RC_1LD0RB_1LA1LA`: `A` has two ways, (blank, `B`) and
+  (one, `D`); `D` hands on as `A`; `B` is never handed on. So chains run
+  `A, D, A, D, …` with at most one turn into `B` at the end: two chains of
+  each length, which is Lemma C′ with `B = 2` and not Lemma C.
