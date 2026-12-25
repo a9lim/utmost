@@ -854,3 +854,45 @@ general form: a table showing that the margin is a counter in some base and
 that its answers are read by a finite automaton from the near end, after
 which a finite control reading an automatic sequence is decided by a
 standard construction **[Lit, not looked up]**.
+
+## 13. Free loops, by argument
+
+Added 2026-12-25. What can be said from the table about which machines can
+have a free loop (section 6), with the mark of each statement.
+
+1. **No `Margin` machine has one [H].** In a `Margin` machine, whenever the
+   head is on the input the margins hold words of the finite sets `W`, of at
+   most `D` cells (section 10). A round of a free loop takes `C(n)` to
+   `C(n')` with `n' − n` unbounded, and goes on to another round or a halt,
+   so from the input of `C(n)` the head comes back to a tape more than `D`
+   cells longer. That cannot happen. So the machines that can have a free
+   loop are among the 518,522 of section 10, by argument and with no probe.
+2. **`Typed` [count, not a proof].** None of the four known loops has a
+   typing that the tool finds. I could not prove that none can: a loop that
+   never reads the word before its block runs inside one visit to a margin,
+   and a typing only constrains how a visit ends. A `Typed` machine is
+   decided either way; what is open is whether one could need an exempt set
+   in the kernel. If none does, the list is within the 236,046.
+3. **A round is many deep trips [H].** Fix `k`. A stay of the head within
+   `k` cells of the far end of the written tape is a run on a known word of
+   `k` cells followed by blanks. There are `m · 2^k` of those; each halts,
+   runs away for ever, or goes further in than `k` after extending the tape
+   by a bounded number of cells, at most `c(k)`. So a round that lengthens
+   the tape by `n' − n` and does not run away takes more than
+   `(n' − n) / c(k)` trips deeper than `k`, for every `k`. A free loop is
+   not a local process at the growing end.
+4. **The shape of the four known loops [H, from the four tables].** Each is
+   a marker moving through a block. A cycle is one trip of the head from
+   the marker to the growing end and back; it moves the marker `q` cells
+   toward that end and lengthens the tape by `g = q − p` cells, so the
+   stretch between marker and end shrinks by `p` a cycle, and when it is
+   used up `n` cells have become `qn / p`. The remainder of `n` by `p`
+   decides what happens there: one class finds the configuration of a new
+   round, the others halt or need a cell of the input. For the fourth
+   machine `q = 3`, `g = 1`: the kernel's `Free4.round` is
+   `L 0 1^(b+2) [C] → L 111 0 1^b [C]`. For #27, `q = 5` and `g = 2`.
+   A cycle costs about `n` steps, a round about `n²`.
+5. **Not done.** A property of the table that every machine with a free loop
+   has and few machines have. Statement 4 is a description of four tables;
+   a loop built on a counter instead of a marker is not excluded by anything
+   above, and section 12 says counters are what the core is made of.
