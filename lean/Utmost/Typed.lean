@@ -1685,6 +1685,164 @@ theorem arun_width {M : TM m n} {ansL ansR : Nat → Fin m → Ans m} :
       rw [arun_succ_next hs] at h
       rw [arun_width k σ1 σ' h, astep_width hs]
 
+/-! ## The decision -/
+
+omit [NeZero n] in
+theorem arun_next_of_le {M : TM m n} {ansL ansR : Nat → Fin m → Ans m} {b : Nat}
+    {σ σ' : AState m n} (h : arun M ansL ansR b σ = .next σ') {a : Nat} (hab : a ≤ b) :
+    ∃ σ'', arun M ansL ansR a σ = .next σ'' := by
+  have e : b = a + (b - a) := by omega
+  rw [e, arun_add] at h
+  cases ha : arun M ansL ansR a σ with
+  | halted => rw [ha] at h; exact nomatch h
+  | never => rw [ha] at h; exact nomatch h
+  | next σ'' => exact ⟨σ'', rfl⟩
+
+omit [NeZero n] in
+theorem arun_cycle_mul {M : TM m n} {ansL ansR : Nat → Fin m → Ans m} {d : Nat}
+    {σ : AState m n} (h : arun M ansL ansR d σ = .next σ) :
+    ∀ r, arun M ansL ansR (r * d) σ = .next σ
+  | 0 => by
+    rw [Nat.zero_mul]
+    rfl
+  | r + 1 => by
+    rw [Nat.succ_mul, arun_add, arun_cycle_mul h r]
+    exact h
+
+omit [NeZero n] in
+/-- A system that is in the same state at two times goes on for ever. -/
+theorem arun_cycle {M : TM m n} {ansL ansR : Nat → Fin m → Ans m} {i j : Nat}
+    {σ0 σ : AState m n} (hi : arun M ansL ansR i σ0 = .next σ)
+    (hj : arun M ansL ansR j σ0 = .next σ) (hij : i < j) (k : Nat) :
+    ∃ σ', arun M ansL ansR k σ0 = .next σ' := by
+  have hd : arun M ansL ansR (j - i) σ = .next σ := by
+    have e : j = i + (j - i) := by omega
+    rw [e, arun_add, hi] at hj
+    exact hj
+  have hK : arun M ansL ansR (i + k * (j - i)) σ0 = .next σ := by
+    rw [arun_add, hi]
+    exact arun_cycle_mul hd k
+  have hle : k ≤ i + k * (j - i) := by
+    have := Nat.le_mul_of_pos_right k (show 0 < j - i by omega)
+    omega
+  exact arun_next_of_le hK hle
+
+/-- The state of the system at the start: the tape given, blank margins. -/
+def init (q : Fin m) (t : Tape n) : AState m n :=
+  ⟨q, t, 0, 0⟩
+
+/-- Follow the system from the tape given for as many steps as it has
+    states. -/
+def adecide (ansL ansR : Nat → Fin m → Ans m) (sL sR : Nat) (M : TM m n) (q : Fin m)
+    (t : Tape n) : Bool :=
+  match arun M ansL ansR (n ^ Absorb.width t * Absorb.width t * m * sL * sR) (init q t) with
+  | .halted => true
+  | .never => false
+  | .next _ => false
+
+theorem rel_init {M : TM m n} (SL : Side M.reflect) (SR : Side M) (q : Fin m) (t : Tape n) :
+    Rel SL SR (init q t) (PConf.ofTape q 0 t) := by
+  refine ⟨rfl, ?_, ?_, ?_, ?_, ?_⟩
+  · show t.cell 0 0 = t.head
+    exact Tape.cell_self t 0
+  · intro i hi
+    show t.cell 0 (0 - 1 - i) = t.left.getD i (blank n)
+    unfold Tape.cell
+    rw [if_neg (by omega), if_pos (by omega)]
+    have e : (0 - (0 - 1 - (i : Int)) - 1).toNat = i := by omega
+    rw [e]
+  · intro i hi
+    show t.cell 0 (0 + 1 + i) = t.right.getD i (blank n)
+    unfold Tape.cell
+    rw [if_neg (by omega), if_neg (by omega)]
+    have e : (0 + 1 + (i : Int) - 0 - 1).toNat = i := by omega
+    rw [e]
+  · exact SR.blank _ _ fun x hx => t.cell_right 0 x (by
+      have hx' : (0 : Int) + 1 + (t.right.length : Int) ≤ x := hx
+      omega)
+  · refine SL.blank _ _ fun x hx => ?_
+    show t.cell 0 (-x) = blank n
+    have hx' : -((0 : Int) - 1 - (t.left.length : Int)) ≤ x := hx
+    exact t.cell_left 0 (-x) (by omega)
+
+/-- With a side known through finitely many states on the left and on the
+    right, the machine is decided by following the system. -/
+theorem decided_of_sides {M : TM m n} (SL : Side M.reflect) (SR : Side M) :
+    MachineDecidedBy M (adecide SL.ans SR.ans SL.size SR.size M) := by
+  intro q t
+  have hrel := rel_init SL SR q t
+  have hfit : ∀ k σ, arun M SL.ans SR.ans k (init q t) = .next σ →
+      Fits (Absorb.width t) SL.size SR.size σ := by
+    intro k σ hσ
+    have hsem := rel_run SL SR k (init q t) _ hrel
+    rw [hσ] at hsem
+    obtain ⟨j, _, _, hr⟩ := hsem
+    exact ⟨arun_width k _ σ hσ, SL.lt _ _ _ hr.hL, SR.lt _ _ _ hr.hR⟩
+  constructor
+  · intro hd
+    have hsem := rel_run SL SR (n ^ Absorb.width t * Absorb.width t * m * SL.size * SR.size)
+      (init q t) _ hrel
+    cases hr : arun M SL.ans SR.ans
+        (n ^ Absorb.width t * Absorb.width t * m * SL.size * SR.size) (init q t) with
+    | halted =>
+      rw [hr] at hsem
+      obtain ⟨j, hj⟩ := hsem
+      exact ⟨j + 1, PConf.run_of_halting M j q t 0 hj⟩
+    | never =>
+      simp only [adecide, hr] at hd
+      exact Bool.noConfusion hd
+    | next σ' =>
+      simp only [adecide, hr] at hd
+      exact Bool.noConfusion hd
+  · rintro ⟨k, hk⟩
+    obtain ⟨T, hT⟩ := PConf.halting_of_run M k q t 0 hk
+    have hsem := rel_run SL SR (n ^ Absorb.width t * Absorb.width t * m * SL.size * SR.size)
+      (init q t) _ hrel
+    cases hr : arun M SL.ans SR.ans
+        (n ^ Absorb.width t * Absorb.width t * m * SL.size * SR.size) (init q t) with
+    | halted => simp only [adecide, hr]
+    | never =>
+      rw [hr] at hsem
+      exact absurd hT (hsem T)
+    | next σN =>
+      exfalso
+      have hex : ∀ k, k ≤ n ^ Absorb.width t * Absorb.width t * m * SL.size * SR.size →
+          ∃ σ, arun M SL.ans SR.ans k (init q t) = .next σ := fun k hk => arun_next_of_le hr hk
+      have hf : ∀ k σ, arun M SL.ans SR.ans k (init q t) = .next σ →
+          (match arun M SL.ans SR.ans k (init q t) with
+            | .next σ => acode (Absorb.width t) SL.size SR.size σ
+            | .halted => 0
+            | .never => 0) = acode (Absorb.width t) SL.size SR.size σ := by
+        intro k σ hσ
+        rw [hσ]
+      obtain ⟨i, j, hij, hj, he⟩ := exists_repeat_nat
+        (n ^ Absorb.width t * Absorb.width t * m * SL.size * SR.size)
+        (fun k => match arun M SL.ans SR.ans k (init q t) with
+          | .next σ => acode (Absorb.width t) SL.size SR.size σ
+          | .halted => 0
+          | .never => 0)
+        (fun k hk => by
+          obtain ⟨σ, hσ⟩ := hex k hk
+          show (match arun M SL.ans SR.ans k (init q t) with
+            | .next σ => acode (Absorb.width t) SL.size SR.size σ
+            | .halted => 0
+            | .never => 0) < _
+          rw [hf k σ hσ]
+          exact acode_lt (hfit k σ hσ))
+      obtain ⟨σi, hσi⟩ := hex i (by omega)
+      obtain ⟨σj, hσj⟩ := hex j hj
+      have he' : acode (Absorb.width t) SL.size SR.size σi =
+          acode (Absorb.width t) SL.size SR.size σj := by
+        rw [← hf i σi hσi, ← hf j σj hσj]
+        exact he
+      have heq : σi = σj := acode_inj (hfit i σi hσi) (hfit j σj hσj) he'
+      rw [← heq] at hσj
+      obtain ⟨σ', hσ'⟩ := arun_cycle hσi hσj hij (T + 1)
+      have hsemT := rel_run SL SR (T + 1) (init q t) _ hrel
+      rw [hσ'] at hsemT
+      obtain ⟨j', hj', hno, _⟩ := hsemT
+      exact hno T (by omega) hT
+
 end Typed
 
 end Utmost
