@@ -5,7 +5,7 @@ use std::process;
 use std::sync::atomic::{AtomicUsize, Ordering};
 use std::thread;
 
-use utmost::decide::{find_split, trace_split, Audit};
+use utmost::decide::{find_split, trace_split, Audit, Effort};
 use utmost::enumerate::{Enumerator, Table};
 use utmost::regular::{Mitm, Side};
 use utmost::survey::{MachineStats, Start, Surveyor, MAX_DERIVED_STATES, MAX_SPAN, MAX_STATES};
@@ -758,20 +758,23 @@ the D cells nearest the head; --start then asks that it contain CONFIG.";
 /// One machine's row in `utmost decide` output.
 struct DecideRow {
     machine: String,
-    /// Side sizes, experiment length, whether the complement is closed, and
-    /// the audit; `None` if no certificate settled every start configuration.
-    found: Option<(usize, usize, usize, bool, Audit)>,
+    /// Side sizes, where the certificate came from, whether the complement
+    /// is closed, and the audit; `None` if no certificate settled every start
+    /// configuration.
+    found: Option<(usize, usize, String, bool, Audit)>,
 }
 
 fn cmd_decide(args: &[String]) -> Result<(), String> {
     let usage = "usage: utmost decide <SPEC> | <M> <N> [--from FILE] [--out FILE] [--threads T]
-                     [--max-span L] [--max-steps S] [--max-states K] [--experiments E]
-                     [--learn-states K]
+                     [--max-span L] [--max-steps S] [--max-states K] [--rounds R]
+                     [--experiments E] [--learn-states K]
 
 Look for a closed regular set of configurations that never halt such that
 every start configuration up to span L either halts or enters the set within
-S steps: learn one side automaton from halting behaviour with experiments of
-length 1..=E, derive the other. With a class, do so for every machine in it
+S steps. Candidates: sets grown from nothing by deriving each side automaton
+from the other in turn (up to R rounds from each side), and sets derived from
+a side learned from halting behaviour with experiments of length 1..=E. The
+smallest that works is reported. With a class, do so for every machine in it
 that has a halting transition.";
     let first = args.first().ok_or_else(|| usage.to_string())?;
     let class = first.parse::<u8>().is_ok();
@@ -788,6 +791,7 @@ that has a halting transition.";
     let mut max_steps = 4000u32;
     let mut max_states = MAX_DERIVED_STATES;
     let mut experiments = 3usize;
+    let mut rounds = 6usize;
     let mut learn_states = 40usize;
     let mut threads = default_threads();
     let mut out_path: Option<String> = None;
@@ -803,6 +807,7 @@ that has a halting transition.";
             "--max-steps" => max_steps = val.parse().map_err(|_| bad())?,
             "--max-states" => max_states = val.parse().map_err(|_| bad())?,
             "--experiments" => experiments = val.parse().map_err(|_| bad())?,
+            "--rounds" => rounds = val.parse().map_err(|_| bad())?,
             "--learn-states" => learn_states = val.parse().map_err(|_| bad())?,
             "--threads" => threads = val.parse().map_err(|_| bad())?,
             "--out" => out_path = Some(val.clone()),
@@ -814,6 +819,13 @@ that has a halting transition.";
     if max_span == 0 || max_span > MAX_SPAN {
         return Err(format!("--max-span must be 1..={MAX_SPAN}"));
     }
+    let effort = Effort {
+        rounds,
+        experiments,
+        max_states,
+        max_span,
+        max_steps,
+    };
     let init = || {
         (
             Surveyor::new(n, max_steps).with_max_states(learn_states),
@@ -822,9 +834,9 @@ that has a halting transition.";
     };
     let visit = |state: &mut (Surveyor, Vec<DecideRow>), t: &Table| {
         if t.halt_count() > 0 {
-            let found = find_split(&mut state.0, t, experiments, max_states, max_span, max_steps).map(|f| {
+            let found = find_split(&mut state.0, t, effort).map(|f| {
                 assert!(f.cert.check(t), "certificate fails its check");
-                (f.cert.kl, f.cert.kr, f.experiments, f.cert.complement_closed(t), f.audit)
+                (f.cert.kl, f.cert.kr, f.source, f.cert.complement_closed(t), f.audit)
             });
             state.1.push(DecideRow {
                 machine: t.to_machine().format_standard(),
@@ -864,7 +876,7 @@ that has a halting transition.";
     };
     rows.sort_by(|a, b| a.machine.cmp(&b.machine));
     let (mut none, mut settled, mut closed, mut all_halt, mut with_absorption) = (0u64, 0u64, 0u64, 0u64, 0u64);
-    let mut by_experiments = [0u64; 16];
+    let mut by_source: std::collections::BTreeMap<String, u64> = Default::default();
     let (mut max_kl, mut max_kr, mut max_halt, mut max_absorb, mut max_classes) = (0usize, 0usize, 0u32, 0u32, 0usize);
     for row in &rows {
         match &row.found {
@@ -874,7 +886,7 @@ that has a halting transition.";
                 closed += *cc as u64;
                 all_halt += (a.marked == 0 && a.absorbed == 0) as u64;
                 with_absorption += (a.absorbed > 0) as u64;
-                by_experiments[(*e).min(15)] += 1;
+                *by_source.entry(e.clone()).or_default() += 1;
                 max_kl = max_kl.max(*kl);
                 max_kr = max_kr.max(*kr);
                 max_classes = max_classes.max(kl * kr * m as usize * n as usize);
@@ -884,7 +896,7 @@ that has a halting transition.";
         }
     }
     println!(
-        "class=({m}, {n}) machines={} max_span={max_span} max_steps={max_steps} experiments<={experiments} learn_states={learn_states}",
+        "class=({m}, {n}) machines={} max_span={max_span} max_steps={max_steps} rounds<={rounds} experiments<={experiments} learn_states={learn_states}",
         rows.len()
     );
     println!("every start configuration halts or enters the set: {settled}");
@@ -892,22 +904,17 @@ that has a halting transition.";
     println!("  of which the complement is closed too: {closed}");
     println!("  of which some run enters the set from outside: {with_absorption}");
     println!("no such set found: {none}");
-    let hist: Vec<String> = by_experiments
-        .iter()
-        .enumerate()
-        .filter(|(_, &c)| c > 0)
-        .map(|(e, c)| format!("{e}:{c}"))
-        .collect();
-    println!("experiment length needed: {}", hist.join(" "));
+    let hist: Vec<String> = by_source.iter().map(|(e, c)| format!("{e}:{c}")).collect();
+    println!("source of the certificate: {}", hist.join(" "));
     println!("largest sides: left {max_kl}, right {max_kr}; most classes: {max_classes}");
     println!("slowest halt from outside: {max_halt}; longest run into the set: {max_absorb}");
     if !class {
         if let Some(t) = tables.as_ref().and_then(|l| l.first()) {
             if let Some((kl, kr, e, cc, a)) = &rows[0].found {
-                println!("{} side_states={kl}x{kr} experiments={e} complement_closed={cc} {a:?}", rows[0].machine);
+                println!("{} side_states={kl}x{kr} source={e} complement_closed={cc} {a:?}", rows[0].machine);
             }
             let mut surveyor = Surveyor::new(n, max_steps).with_max_states(learn_states);
-            for line in trace_split(&mut surveyor, t, experiments, max_states, max_span, max_steps) {
+            for line in trace_split(&mut surveyor, t, effort) {
                 println!("  {line}");
             }
         }
@@ -918,7 +925,7 @@ that has a halting transition.";
         let io = |e: std::io::Error| format!("{path}: {e}");
         writeln!(
             w,
-            "machine\tfound\tleft_states\tright_states\texperiments\tcomplement_closed\tmarked\thalted\tabsorbed\tmax_halt\tmax_absorb"
+            "machine\tfound\tleft_states\tright_states\tsource\tcomplement_closed\tmarked\thalted\tabsorbed\tmax_halt\tmax_absorb"
         )
         .map_err(io)?;
         for row in &rows {
