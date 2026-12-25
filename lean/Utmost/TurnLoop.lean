@@ -38,7 +38,7 @@ right again over ones only, so the states it takes are one fixed sequence
 the symbols it writes are fixed too; `tz i` counts the zeros at the end of
 the first `i` of them. The first is `1`, because the turn writes `1`.
 
-**The frontier system** (`G`, `Mode`, `mode_next`). Take the head on a new
+**The frontier system** (`G`, `Mode`, `inv_next`, `inv_halt`). Take the head on a new
 cell beyond the stored tape, in state `s`, with the nearest `1` below at
 distance `d`. If `s ≠ q` the instruction `δ(s, 0)` halts, or writes `0` and
 leaves `(s', d + 1)` on the next cell, or writes `1` and leaves `(s', 1)`. If
@@ -50,7 +50,7 @@ still there, and nothing below it is read again. So `hi` is where the system
 started plus the number of steps it has made. The system carries `a = u d`
 as a second component of its control.
 
-**A counter with resets** (`dichotomy`, `G0`, `tame`, `agree`). The sequence
+**A counter with resets** (`dichotomy`, `G0`, `tame`, `Resets.Agree`). The sequence
 `u` is periodic after at most `m` terms. If a symbol written in the periodic
 part is `1`, then `tz ≤ 2m` always and every round lands at a distance of at
 most `2m + 1`. If none is, let `k` be the place of the last `1`: from
@@ -59,11 +59,14 @@ what a fixed number of further steps of the walk make of `a`. So from `2m`
 on a step halts, or adds a fixed number, at most `1`, to `d` without reading
 it, or lands at `2m + 1` at most. The last is a *reset*.
 
-**The bound** (`Resets.halts_within`, `system_halts`). `Utmost/Threshold.lean`
-bounds the counter of a halting run of a system with no resets. A system
-with resets is such a system after its last reset, started at the reset's
-landing place, so its counter is bounded as well, and a halting run repeats
-no configuration.
+**The bound** (`Resets.halts_within`, `system_halts`, `reach`).
+`Utmost/Threshold.lean` bounds the counter of a halting run of a system with
+no resets. A system with resets is such a system after its last reset,
+started at the reset's landing place, so its counter is bounded as well, and
+a halting run repeats no configuration. With `m` states, on a tape with
+`left` and `right` stored cells either side of the head, the system makes
+fewer than `m² · (K + 1)` steps, `K = left + right + 6m + 3 + m²`, and the
+head gets no further right than that many cells past the stored tape.
 -/
 
 namespace Utmost
