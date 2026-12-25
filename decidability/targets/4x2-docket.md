@@ -520,7 +520,16 @@ Read from the tables and from traces of a few hundred steps (hand).
   a block had `a = 0` they turn again, inside the stretch they are
   rebuilding. What is missing is an invariant for the left half-tape that
   this preserves and a measure that a turn lowers. The blocks are a stack
-  of counters and not a finite state: see "The trail" below.
+  of counters and not a finite state: see "The trail" below. A lead
+  (hand, not checked): a turn at the front always comes back to the front
+  or halts, with `1 1` restored there, so the unread cells go down by two
+  a turn and the induction on them is sound once the turn is known to end.
+  Inside a turn a descent is recursive: at a block `1ᵃ 0 1 1` it calls the
+  descent of what lies deeper, which comes back with `D` or with `C` on
+  the kept 1; with `D` the block is filled in and the call returns, with
+  `C` the 1 is erased and the machine halts or descends again one cell
+  deeper. `reaches_of_blank_left` (`lean/Utmost/Local.lean`) gives the
+  blank left half-tape to start from.
 - **5**, `A`: 0 → 0LA, 1 → 0RB. `B`: 0 → 1RA, 1 → 0LC. `C`: 0 → 1LD,
   1 halts. `D`: 0 → 1LB, 1 → 0LD. A lone 1 with blanks on its right
   glides right for ever under `A` and `B`, one cell every three steps,
