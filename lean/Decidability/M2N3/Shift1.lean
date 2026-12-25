@@ -215,4 +215,93 @@ theorem tail_next (c : Nat) :
   rw [List.append_assoc, ← rep_comm]
   rfl
 
+/-! ## Frames
+
+A frame is what stands between the head at a round start and some cell
+further left: a tail, and beyond it up to `n` cells of the word that hold 0
+or 1. -/
+
+inductive Frame : Nat → List (Fin 3) → Prop
+  | tail {n : Nat} {F : List (Fin 3)} : Tail F → Frame n F
+  | snocO {n : Nat} {F : List (Fin 3)} : Frame n F → Frame (n + 1) (F ++ [O])
+  | snocI {n : Nat} {F : List (Fin 3)} : Frame n F → Frame (n + 1) (F ++ [I])
+
+theorem Frame.succ {n : Nat} {F : List (Fin 3)} (h : Frame n F) : Frame (n + 1) F := by
+  induction h with
+  | tail t => exact .tail t
+  | snocO _ ih => exact .snocO ih
+  | snocI _ ih => exact .snocI ih
+
+/-- From `c` a walk gets through to `X`, in `A` or in `B`, and what it leaves
+    behind runs back to a frame of at most `n` cells. A walk that arrives in
+    `B` has a cell pending: if the first cell of `X` is a 0 the walk ends
+    there and that cell is dropped, and if it is a 1 the cell stays, as a
+    0. -/
+def Passes (c : Config 2 3) (n : Nat) (X : List (Fin 3)) : Prop :=
+  (∃ g G, Reaches machine c (WE X g) ∧ Back g G ∧ Frame n G) ∨
+  (∃ g G, Reaches machine c (WO X g) ∧ Back g G ∧ Frame n G ∧ Frame n (G ++ [O]))
+
+/-- Every walk passes a tail, and the tail it leaves is the next form. -/
+theorem passes_tail {F : List (Fin 3)} (h : Tail F) (n : Nat) (X : List (Fin 3)) :
+    Passes (RS (F ++ X)) n X := by
+  cases h with
+  | nil =>
+    exact .inl ⟨[I], [I, I], Reaches.atR_left machine tA0 X [I], back_one back_nil,
+      .tail (.even 0)⟩
+  | even c =>
+    exact .inl ⟨_, _, walk_tail c X, back_tail c, .tail (.odd c)⟩
+  | odd c =>
+    have e : (I :: I :: (rep [O, I, I] c ++ [O, I])) ++ X =
+        I :: I :: (rep [O, I, I] c ++ O :: I :: X) := by simp
+    rw [e]
+    have s1 := walk_tail c (O :: I :: X)
+    have s2 := Reaches.atL_left machine tA0 (I :: X) ((rep [I, Z, I] c ++ [I, Z, I]) ++ [I])
+    have s3 := Reaches.atL_left machine tA1 X (I :: ((rep [I, Z, I] c ++ [I, Z, I]) ++ [I]))
+    refine .inr ⟨I :: (rep [I, Z, I] c ++ [I, Z, I]), _, s1.trans (s2.trans s3),
+      back_one (back_tail c), ?_, ?_⟩
+    · rw [tail_next]
+      exact .tail (.even (c + 1))
+    · rw [tail_next]
+      exact .tail (.zero (c + 1))
+  | zero c =>
+    have e : (I :: I :: (rep [O, I, I] c ++ [O])) ++ X =
+        I :: I :: (rep [O, I, I] c ++ O :: X) := by simp
+    rw [e]
+    have s1 := walk_tail c (O :: X)
+    have s2 := Reaches.atL_left machine tA0 X ((rep [I, Z, I] c ++ [I, Z, I]) ++ [I])
+    refine .inl ⟨I :: (rep [I, Z, I] c ++ [I, Z, I]), _, s1.trans s2, back_one (back_tail c), ?_⟩
+    rw [tail_next]
+    exact .tail (.even (c + 1))
+
+/-- A walk that has come to a 1 goes on past it. -/
+theorem passes_one {c : Config 2 3} {n : Nat} {X : List (Fin 3)} (h : Passes c n (I :: X)) :
+    Passes c (n + 1) X := by
+  rcases h with ⟨g, G, hr, hb, hG⟩ | ⟨g, G, hr, hb, _, hGO⟩
+  · exact .inr ⟨g, G, hr.trans (Reaches.atL_left machine tA1 X (g ++ [I])), hb, hG.succ,
+      .snocO hG⟩
+  · exact .inl ⟨I :: Z :: g, _, hr.trans (Reaches.atL_left machine tB1 X (Z :: (g ++ [I]))),
+      back_one (back_two hb), .snocI hGO⟩
+
+/-- Every frame is passed after finitely many rounds. A walk that comes to a
+    0 in `A` goes on. One that comes to it in `B` ends there, and the 0 is a
+    1 at the next round, so the walk that next passes the frame to its right
+    goes on. -/
+theorem passes : ∀ (n : Nat) (F X : List (Fin 3)), Frame n F → Passes (RS (F ++ X)) n X
+  | _, _, X, .tail t => passes_tail t _ X
+  | n + 1, _, X, .snocI (F := F) hF => by
+    rw [List.append_assoc]
+    exact passes_one (passes n F (I :: X) hF)
+  | n + 1, _, X, .snocO (F := F) hF => by
+    rw [List.append_assoc]
+    rcases passes n F (O :: X) hF with ⟨g, G, hr, hb, hG⟩ | ⟨g, G, hr, hb, hG, _⟩
+    · exact .inl ⟨I :: g, _, hr.trans (Reaches.atL_left machine tA0 X (g ++ [I])), back_one hb,
+        .snocI hG⟩
+    · have s1 := Reaches.atL_right machine tB0 X (Z :: (g ++ [I]))
+      have s2 := Reaches.atR_right machine tA2 (I :: X) (g ++ [I])
+      have s3 := hb (I :: X)
+      have hr' := hr.trans (s1.trans (s2.trans s3))
+      rcases passes n G (I :: X) hG with ⟨g2, G2, hr2, hb2, hG2⟩ | ⟨g2, G2, hr2, hb2, hG2, hG2O⟩
+      · exact passes_one (.inl ⟨g2, G2, hr'.trans hr2, hb2, hG2⟩)
+      · exact passes_one (.inr ⟨g2, G2, hr'.trans hr2, hb2, hG2, hG2O⟩)
+
 end Decidability.M2N3.Shift1
