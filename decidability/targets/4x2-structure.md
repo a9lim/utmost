@@ -979,11 +979,11 @@ depends on `propext`, the decider on `propext`, the theorem on `propext`,
   in the tool. The system (`astep`) has the machine's state, the head, the
   cells given and a state for each margin, `n^h · h · m · sL · sR` states in
   all, and is followed for that many steps.
-- One condition is added to the two checks, and the tool has it as the first
-  loop of its search: the types a margin has between visits (type 0 and what
-  the answers to entering states lead to) may be entered by every state that
-  enters the side (`Reach`). Without it the system could ask a type for an
-  answer it does not have.
+- One condition is checked that the argument below takes from how the table
+  is built ("entered only in states of `Ent`"): the types a margin has
+  between visits (type 0 and what the answers to entering states lead to)
+  may be entered by every state that enters the side (`Reach`, `reachB`).
+  Without it the system could ask a type for an answer it does not have.
 - The tool's requirement that every type entered be the type of some first
   cell and rest is not needed: a type that is not has no word.
 - The search (`Typed.find`) is a port of the tool's and is not proved. It
