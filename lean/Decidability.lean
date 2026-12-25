@@ -13,6 +13,16 @@ import Decidability.NeverLeft
 import Decidability.M2N2
 import Decidability.Reducible
 import Decidability.M2N3.Families
+import Decidability.M2N3.Docket.Counter1
+import Decidability.M2N3.Docket.Counter2
+import Decidability.M2N3.Docket.Counter3
+import Decidability.M2N3.Docket.Pinned1
+import Decidability.M2N3.Docket.Pinned2
+import Decidability.M2N3.Quadratic1
+import Decidability.M2N3.Shift1
+import Decidability.M2N3.Shift2
+import Decidability.M2N3.ZigzagOne
+import Decidability.M2N3.Confined
 import Decidability.M3N2.Families
 import Decidability.M3N2.Routes
 import Decidability.M4N2Free
@@ -21,5 +31,7 @@ import Decidability.M4N2.Core
 
 -- Import completed, zero-sorry decidability proofs here, e.g.:
 -- import Decidability.M4N2
--- `Decidability.M2N3` is built by the separate target `M2N3` (see README.md):
--- it rests on an emitted table that is not in the repository.
+-- `Decidability.M2N3` and `Decidability.M3N2` are built by the separate
+-- targets `M2N3` and `M3N2` (see README.md): each rests on an emitted table
+-- that is not in the repository. The modules above under `Decidability.M2N3`
+-- are the eleven `(2, 3)` machines that the table takes as theorems.

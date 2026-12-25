@@ -17,6 +17,17 @@ or `universality/README.md`) before starting work.
   (`propext`, `Quot.sound`, and — only in proofs, never in computable deciders
   or encoders — `Classical.choice`). No Mathlib dependency; keep kernel builds
   fast and self-contained.
+- **Classes proved by an emitted table have a build of their own.** An
+  observation and a call, 2026-12-25. The proofs of `(2, 3)` and `(3, 2)` are
+  tables of certificates, 71 MB and 5.6 MB of emitted Lean and 11.5 and 2
+  CPU-hours of kernel time, so they are neither committed nor part of the
+  default `lake build`: `lean/README.md` gives the command that emits each
+  from the certificates in `decidability/data/`, and `lake build M2N3` and
+  `lake build M3N2` check them and print the axioms. For those two cells that
+  build, at the commit that flips the cell, is what the rule above means by
+  `lake build`. Claude made this call while a9 was away; if a9 wants the
+  tables committed or in the default build, the cells stand either way and
+  only the wiring changes.
 - **Strict standard model — no weak-universality loopholes.** Every machine in
   `Utmost.TM m n` runs on a finite-support bi-infinite tape (`Utmost.Tape n`,
   blank symbol `0` outside finite support) with an explicit halting action.

@@ -13,8 +13,34 @@ Last updated: 2026-12-24.
 - **Literature proven:** `(1, n)` (Hermann 1968), `(m, 1)` (trivial), `(2, 2)`
   (Pavlotskaya 1973; Kudlek 1996), `(3, 2)` (Pavlotskaya 1978).
 - **Literature claimed (unpublished proof):** `(2, 3)` with a halting transition
-  (Pavlotskaya 1973).
-- **Lean-verified in this repo:** `(2, 2)` (2026-12-25):
+  (Pavlotskaya 1973). Proved here on 2026-12-25, below.
+- **Lean-verified in this repo:** `(2, 3)` (2026-12-25):
+  `Decidability.M2N3.decidedBy : DecidedBy Decidability.M2N3.decide`
+  (`lean/Decidability/M2N3.lean`); the decider's axioms are `propext` and
+  `Quot.sound`, the theorem's those and `Classical.choice`. Of the 230,599
+  symmetry orbits with a halting instruction, 139,471 pass by two families
+  (`frontier` 74,376, `never-left` 65,095), 91,117 by a closed set and a rank
+  (91,006 in 1,813 chunks, 111 too heavy for one check and cut into pieces),
+  and 11 by a theorem of their own (`decidability/data/2x3-proved-*.tsv`).
+  The table is 71 MB of emitted Lean in 2,037 files, not committed; the
+  certificates are (`decidability/data/2x3-certs.txt.gz`). Built by
+  `lake build M2N3` on jobe (Lean 4.32.2, x86-64 Linux): 2,667 jobs, no
+  warning, 11.5 CPU-hours of kernel time, 80 minutes of wall time at nine
+  processes. No proof of this cell had been published; this one has been
+  checked by the kernel and read by nobody.
+  `(3, 2)` (2026-12-25):
+  `Decidability.M3N2.decidedBy : DecidedBy Decidability.M3N2.decide`
+  (`lean/Decidability/M3N2.lean`), same axioms. 153,929 orbits: 145,667 by
+  six families (`frontier` 66,705, `reducible` 69,432, `absorb` 592,
+  `first-visit` 1,976, `window-cell` 654, `window-1` 6,308) and 8,262 by a
+  closed set and a rank. 5.6 MB of emitted Lean, certificates in
+  `decidability/data/3x2-certs.txt.gz`; `lake build M3N2`, 471 jobs, no
+  warning, 2 CPU-hours. The result is Pavlotskaya's (1978).
+  Both tables are outside the default `lake build`, as Lake targets of
+  their own, emitted by the commands in `lean/README.md`. That reading of
+  the "`lake build` is the bar" rule was Claude's call on 2026-12-25, made
+  while a9 was away; `AGENTS.md` records it.
+  `(2, 2)` (2026-12-25):
   `Decidability.M2N2.decidedBy : DecidedBy Decidability.M2N2.decide`
   (`lean/Decidability/M2N2.lean`), axioms `propext` and `Quot.sound`. The
   proof is a table: the kernel evaluates one row for each of the `9^4 = 6561`
@@ -147,12 +173,13 @@ Lean, one machine at a time (`decidability/certificates.md`):
   first class to have every row.
 
 1. **First cell, `(2, 2)` (done):** see above. The same table for `(2, 3)` or
-   `(3, 2)` is estimated from samples, not run, at 8 to 9 CPU-hours of kernel
+   `(3, 2)` was estimated from samples at 8 to 9 CPU-hours of kernel
    time and about 100 MB of emitted Lean (`decidability/README.md`), and in a
    400-orbit sample of `(2, 3)` one machine in about 600 got no closed set at
-   the default effort. So the table alone is not the route to those cells;
+   the default effort. So the table alone was not the route to those cells;
    it is what is left after the structural arguments.
-2. **Close the asterisk, `(2, 3)`:** a case split by machine structure with
+2. **Close the asterisk, `(2, 3)` (done 2026-12-25, and `(3, 2)` with it;
+   the summary is above, and what follows is how it went):** a case split by machine structure with
    one general argument per family, and per-machine certificates only for
    what is left (`decidability/targets/2x3-structure.md`, 2026-12-25). Of the
    230,599 orbits with a halting instruction, two families are theorems in
@@ -205,19 +232,19 @@ Lean, one machine at a time (`decidability/certificates.md`):
    `1LB0LB---_2LA1RB0RB` and `1LB---0LB_2LA2RB0RB` by the margin family
    written for `(4, 2)` the same night, whose test the kernel evaluates on
    each (`Decidability/M2N3/Confined.lean`; their theorems use
-   `Classical.choice`, their deciders do not). **2 machines remain**:
+   `Classical.choice`, their deciders do not). The last two,
    `1LA2LB0RA_1RA1LA---` and `1LA2LB0RA_1RA2LA---`, which shift the tape a
-   cell each round; their round map is known
-   (`decidability/targets/2x3-docket.md`). The nine machines decided since
-   the table's chunks were laid out are filed as theorems
-   (`decidability/data/2x3-proved-*.tsv`), so that only the nine chunks
-   holding them differ from what the kernel has already checked. Until they are settled the emitter stops,
-   so nothing is claimed for the cell. Kernel memory grows with the size of
+   cell each round, are three-part certificates as well: the round starts
+   are exempt and settled by two inductions on the tape
+   (`Decidability/M2N3/Shift1.lean`, `Shift2.lean`). The eleven machines
+   decided after the table's chunks were laid out are filed as theorems
+   (`decidability/data/2x3-proved-*.tsv`), so that only the ten chunks
+   holding them had to be checked again. Kernel memory grows with the size of
    a certificate (about 3 GB and 10 to 14 GB per million units of the
    emitter's weight), so 8 certificates of weight 1.5 to 16 million need
    their check split into pieces before a 61 GB machine can run it. The one-state theorem and
-   `NeverLeft.decide` no longer mention `Classical.choice`. The estimate for
-   the full kernel check is 7 to 8 CPU-hours.
+   `NeverLeft.decide` no longer mention `Classical.choice`. The full kernel
+   check took 11.5 CPU-hours, against an estimate of 7 to 8.
 3. **First new decidable cell, `(4, 2)`:** the lone open cell in the gap with
    no known Collatz-like machine. The 49 machines unexplained at span 10 are
    analysed by hand (`decidability/targets/4x2-open.md`): none is a

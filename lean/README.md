@@ -416,6 +416,15 @@ emitter refuses to write next to part modules of an earlier layout. Every
 machine of the class has one or the other since 2026-12-25, so the command
 writes a table of the whole class.
 
+The whole table was built that day on an x86-64 Linux machine with Lean
+4.32.2: `lake build M2N3`, 2,667 jobs, no warning, 11.5 CPU-hours of kernel
+time over the 2,610 emitted modules (80 minutes of wall time at nine
+processes; the slowest module, a piece of a split certificate, took 312
+seconds). `Decidability.M2N3.decide` depends on `propext` and `Quot.sound`,
+and `Decidability.M2N3.decidedBy : DecidedBy Decidability.M2N3.decide` on
+those and `Classical.choice`. The decider runs: evaluated on the two-state
+three-symbol busy beaver from the blank tape it answers `true`.
+
 A machine decided after the table's chunks were laid out goes in as a
 theorem, through a `--proved` file, even when what decides it is an ordinary
 certificate: a certificate added through `--certs` can move the boundaries
@@ -553,9 +562,18 @@ own copy. The lines of `window-2` and `window-3` in the file are not used:
 those 5,655 machines get certificates, which cost the kernel less than the
 wide windows. The search takes 3 CPU-minutes for the 8,262 machines, 5 of
 them read from the two `--certs` files, and leaves no machine without a
-certificate (`target/3x2-missing.tsv` is empty). To emit again without
-searching, replace `--certs-out target/3x2-certs.txt` by
-`--certs target/3x2-certs.txt --no-search`. Step 4 builds the table and then
+certificate (`target/3x2-missing.tsv` is empty). The store of 2026-12-25,
+from which the table the kernel has checked was emitted, is in the repository
+as `decidability/data/3x2-certs.txt.gz`. To emit from it without searching,
+unpack it,
+
+```bash
+mkdir -p target && gunzip -c decidability/data/3x2-certs.txt.gz > target/3x2-certs.txt
+```
+
+and replace `--certs-out target/3x2-certs.txt` in step 3 by
+`--certs target/3x2-certs.txt --no-search`; that writes the same table file
+for file. Step 4 builds the table and then
 `Decidability/M3N2.lean`, whose last lines print the axioms of the decider
 and of the theorem.
 
@@ -579,8 +597,14 @@ CPU-seconds and 3.0 to 3.5 GB each, whatever the mix of certificates, tests
 and walk. The four split certificates build
 in 67 CPU-seconds together, 4.1 GB at most. The table's total weight is
 5.8 × 10⁷, which at the sample's 84 microseconds a unit is about 80
-CPU-minutes on this machine; that total is a projection, and the whole table
-has not been built here.
+CPU-minutes on this machine; that total was a projection.
+
+The whole table was built on 2026-12-25 on an x86-64 Linux machine with
+Lean 4.32.2: `lake build M3N2`, 471 jobs, no warning, 1.95 CPU-hours of
+kernel time over the 413 emitted modules, eight processes at a time.
+`Decidability.M3N2.decide` depends on `propext` and `Quot.sound`, and
+`Decidability.M3N2.decidedBy : DecidedBy Decidability.M3N2.decide` on those
+and `Classical.choice`.
 
 A machine that gets a certificate or a theorem later goes where it does for
 `(2, 3)`: a line of `decidability/data/3x2-certs-raised.txt` or of a

@@ -11,6 +11,7 @@ import Utmost.CellRoute
 import Utmost.Frontier
 import Utmost.Family
 import Utmost.Exempt
+import Utmost.Descent
 import Utmost.Blanks
 import Utmost.Cell
 import Utmost.Universality
