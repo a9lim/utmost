@@ -25,7 +25,7 @@ the four-state core are (`decidedBy_of_core`).
 **The routes.** `routes` lists every family that is a test on the table and
 proved for any number of states, each as a test and a decider with no proof
 attached (`Utmost.Route`). The list is for two symbols, since `one-turn` is
-proved for two only; the others hold for any number. There are seventeen, in
+proved for two only; the others hold for any number. There are eighteen, in
 the order that costs the kernel least for a machine the first of them to
 accept decides:
 
@@ -40,9 +40,13 @@ accept decides:
    `Utmost/Sweeper.lean`, with the bounds of the tool), which search for a
    table and check it; `carry` is the family with blocks of one, two or
    three cells (`Carry.testB`), and `sweep` has a sweeper on one side;
-4. the four windows of `Utmost/Window.lean`, last: on `(4, 2)` the two narrow
+4. the four windows of `Utmost/Window.lean`: on `(4, 2)` the two narrow
    ones accept nothing `typed` does not, the two wide ones next to nothing,
-   and a wide window costs the kernel seconds where it fails.
+   and a wide window costs the kernel seconds where it fails;
+5. `typed-wide`, last: `typed` again with four times the margin words, twice
+   the cells and four times the steps (256, 64, 16,384), which accepts 1,012
+   machines of `(4, 2)` that nothing before it does and costs about twenty
+   times as much where it fails.
 
 `margin` (`Utmost/Margin.lean`) was a route until 2026-12-25 and is not one
 now. Its theorem stands, but its decider runs the machine for a number of
@@ -72,7 +76,7 @@ with three states and with four are.
 `lake exe cores 4 2` (`Cores.lean`) runs the tests of `routes` compiled and
 says which routes accept a machine; the count of the core in the note is made
 with it. `windowed` is a machine that the case tree of the note leaves open
-and the last route decides.
+and the last window decides.
 -/
 
 namespace Decidability.M4N2
@@ -109,7 +113,8 @@ def routes : List (Route m 2) := [
   ⟨"window-2", fun M => Window.winTest M 2 1 || Window.winTest M.reflect 2 1,
     Window.decide 2 1⟩,
   ⟨"window-3", fun M => Window.winTest M 3 2 || Window.winTest M.reflect 3 2,
-    Window.decide 3 2⟩]
+    Window.decide 3 2⟩,
+  ⟨"typed-wide", Typed.test 256 64 16384, Typed.decide 256 64 16384⟩]
 
 /-- A route written out is sound if its decider is right where its test
     passes. Stating it so keeps the tests folded when the list is checked:
@@ -137,6 +142,7 @@ theorem routes_sound : Route.AllSound (routes : List (Route m 2)) :=
     sound_mk _ _ _ (Window.machineDecidedBy 1 0),
     sound_mk _ _ _ (Window.machineDecidedBy 2 1),
     sound_mk _ _ _ (Window.machineDecidedBy 3 2),
+    sound_mk _ _ _ (Typed.machineDecidedBy 256 64 16384),
     trivial⟩
 
 /-- **The four-state core:** the machines with four states and two symbols
