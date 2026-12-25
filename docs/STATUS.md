@@ -38,6 +38,18 @@ Last updated: 2026-12-24.
 
 ### Decidability (`decidability/`)
 
+Measured 2026-12-24 (`decidability/survey.md`): orbits with a halt transition
+under state relabeling, symbol relabeling and reflection, and how many of them
+have a start configuration (span ≤ 10, 8, 6, 8 respectively) that halting,
+state-graph reachability, cycles and translated cycles leave unsettled.
+
+| Class | Orbits with a halt | Open after the simple detectors |
+|---|---:|---:|
+| `(2, 2)` | 625 | 0 |
+| `(3, 2)` | 153,929 | 152 |
+| `(2, 3)` | 230,599 | 1,061 |
+| `(4, 2)` | 55,958,553 | ≈ 120,000 (239 in a 1-in-500 sample) |
+
 1. **Warm-up / kernel validation:** formalize `(2, 2)` and `(3, 2)` in
    `lean/Decidability/` to exercise the computable-decider interface and Rust
    enumeration/certificate pipeline.

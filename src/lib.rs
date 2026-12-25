@@ -4,10 +4,16 @@
 //! paired with a differential-tested fast contiguous-tape simulator (`machine`),
 //! a canonical bbchallenge-compatible parser/formatter (`tm`), and a direct Lean 4
 //! literal emitter (`emit`) targeting `lean/Utmost/TM.lean`.
+//!
+//! For the decidability direction, `enumerate` generates one transition table
+//! per symmetry orbit of a class and `survey` runs each on every small start
+//! configuration.
 
 pub mod emit;
+pub mod enumerate;
 pub mod machine;
 pub mod reference;
+pub mod survey;
 pub mod tm;
 
 pub use machine::{CompiledMachine, Outcome, RunResult, RunSummary, Runner};

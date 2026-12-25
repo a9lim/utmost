@@ -40,6 +40,12 @@ return `false` on them and focus exclusively on machines with at least one
   decider for a machine family in Lean, fuzz it across thousands of random and
   adversarial finite input tapes using `utmost` in Rust.
 
+## Measurements
+
+- [`survey.md`](survey.md) — orbit counts for `(2, 2)`, `(3, 2)`, `(2, 3)`,
+  `(4, 2)` and a first arbitrary-input survey of each: how many machines the
+  simplest detectors leave open, and what the open ones look like.
+
 ## Active targets
 
 - [`targets/2x3.md`](targets/2x3.md) — Close Pavlotskaya's (1973) unpublished

@@ -46,7 +46,7 @@ and `n ≥ 18, m ≥ 2` (Rogozhin 1996) are **standard universal**.
 - [`decidability/`](decidability/README.md) — Bottom-up work expanding the decidable staircase (`(2,3)`, `(4,2)`, …).
 - [`universality/`](universality/README.md) — Top-down work shrinking the standard UTM staircase (`(2,18)`, `(15,2)`, `(3,9)`, `(4,6)`, `(5,5)`, `(6,4)`, `(9,3)`).
 - [`lean/`](lean/README.md) — Standalone Lean 4 kernel formalization (`Utmost`, `Decidability`, `Universality`).
-- [`src/`](src/) — Fast, zero-dependency Rust simulator, bbchallenge-format parser, differential-tested reference spec, and Lean literal emitter (`utmost`).
+- [`src/`](src/) — Fast, zero-dependency Rust simulator, bbchallenge-format parser, differential-tested reference spec, symmetry-reduced class enumerator, arbitrary-input survey, and Lean literal emitter (`utmost`).
 
 ## Quick start
 
@@ -58,6 +58,10 @@ cargo test --release
 cargo run --release -- table
 cargo run --release -- run 1RB1LB_1LA0LC_1RZ1LD_1RD0RA --max-steps 1000
 cargo run --release -- lean 1RB1LB_1LA0LC_1RZ1LD_1RD0RA --name bb4
+
+# Count a class up to symmetry, and survey it on every small start configuration
+cargo run --release -- enum 2 3
+cargo run --release -- survey 2 3 --max-span 6 --max-steps 4000
 
 # Kernel-check the Lean 4 foundation and all proved frontier modules
 cd lean && lake build

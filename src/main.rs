@@ -1,6 +1,12 @@
 use std::env;
+use std::fs::File;
+use std::io::{BufWriter, Write};
 use std::process;
+use std::sync::atomic::{AtomicUsize, Ordering};
+use std::thread;
 
+use utmost::enumerate::{Enumerator, Table};
+use utmost::survey::{MachineStats, Surveyor, MAX_SPAN};
 use utmost::{emit, machine, reference, tm, Machine, Outcome};
 
 fn main() {
@@ -15,6 +21,8 @@ fn main() {
         "run" => cmd_run(&args[1..], false),
         "diff" => cmd_run(&args[1..], true),
         "lean" => cmd_lean(&args[1..]),
+        "enum" => cmd_enum(&args[1..]),
+        "survey" => cmd_survey(&args[1..]),
         "table" => {
             print_table();
             Ok(())
@@ -38,6 +46,9 @@ USAGE:
   utmost run   <SPEC> [--tape <SYMBOLS>] [--state <A..Y>] [--max-steps <N>]
   utmost diff  <SPEC> [--tape <SYMBOLS>] [--state <A..Y>] [--max-steps <N>]
   utmost lean  <SPEC> [--name <IDENT>]
+  utmost enum  <M> <N> [--list] [--threads <T>]
+  utmost survey <M> <N> [--max-span <L>] [--max-steps <S>] [--sample <K>]
+                        [--threads <T>] [--top <N>] [--out <FILE>]
   utmost table"
     );
 }
@@ -201,4 +212,329 @@ fn print_table() {
         }
         println!();
     }
+}
+
+fn parse_class(args: &[String], usage: &str) -> Result<(u8, u8), String> {
+    let m: u8 = args
+        .first()
+        .and_then(|s| s.parse().ok())
+        .ok_or_else(|| usage.to_string())?;
+    let n: u8 = args
+        .get(1)
+        .and_then(|s| s.parse().ok())
+        .ok_or_else(|| usage.to_string())?;
+    if m == 0 || n == 0 || (m as usize) * (n as usize) > utmost::enumerate::MAX_CELLS {
+        return Err(format!("class ({m}, {n}) is outside the enumerator's range"));
+    }
+    Ok((m, n))
+}
+
+fn default_threads() -> usize {
+    thread::available_parallelism().map(|p| p.get()).unwrap_or(1)
+}
+
+/// Visit every orbit representative of the class on `threads` workers, each
+/// with its own state from `init`; returns the workers' final states.
+fn par_canonical<S: Send>(
+    en: &Enumerator,
+    threads: usize,
+    init: impl Fn() -> S + Sync,
+    visit: impl Fn(&mut S, &Table) + Sync,
+) -> Vec<S> {
+    let prefixes = en.prefixes(3);
+    let cursor = AtomicUsize::new(0);
+    thread::scope(|scope| {
+        let handles: Vec<_> = (0..threads.max(1))
+            .map(|_| {
+                scope.spawn(|| {
+                    let mut state = init();
+                    loop {
+                        let i = cursor.fetch_add(1, Ordering::Relaxed);
+                        if i >= prefixes.len() {
+                            break;
+                        }
+                        en.for_each(&prefixes[i], &mut |t: &Table| visit(&mut state, t));
+                    }
+                    state
+                })
+            })
+            .collect();
+        handles.into_iter().map(|h| h.join().unwrap()).collect()
+    })
+}
+
+fn cmd_enum(args: &[String]) -> Result<(), String> {
+    let (m, n) = parse_class(args, "usage: utmost enum <M> <N> [--list] [--threads T]")?;
+    let mut list = false;
+    let mut threads = default_threads();
+    let mut i = 2;
+    while i < args.len() {
+        match args[i].as_str() {
+            "--list" => list = true,
+            "--threads" => {
+                i += 1;
+                threads = args
+                    .get(i)
+                    .and_then(|s| s.parse().ok())
+                    .ok_or_else(|| "--threads requires a number".to_string())?;
+            }
+            flag => return Err(format!("unknown flag '{flag}'")),
+        }
+        i += 1;
+    }
+    let en = Enumerator::new(m, n);
+    let cells = m as usize * n as usize;
+    if list {
+        let rows = par_canonical(&en, threads, Vec::new, |rows: &mut Vec<String>, t| {
+            if t.halt_count() > 0 {
+                rows.push(t.to_machine().format_standard());
+            }
+        });
+        let mut all: Vec<String> = rows.into_iter().flatten().collect();
+        all.sort();
+        let stdout = std::io::stdout();
+        let mut out = BufWriter::new(stdout.lock());
+        for row in all {
+            writeln!(out, "{row}").map_err(|e| e.to_string())?;
+        }
+        return Ok(());
+    }
+    let counts = par_canonical(
+        &en,
+        threads,
+        || vec![0u64; cells + 1],
+        |by_halts: &mut Vec<u64>, t| by_halts[t.halt_count()] += 1,
+    );
+    let mut by_halts = vec![0u64; cells + 1];
+    for c in counts {
+        for (k, v) in c.into_iter().enumerate() {
+            by_halts[k] += v;
+        }
+    }
+    let total: u64 = by_halts.iter().sum();
+    println!("class=({m}, {n}) group_order={}", en.group_order());
+    println!("orbits={total}");
+    println!("orbits_with_halt={}", total - by_halts[0]);
+    for (k, v) in by_halts.iter().enumerate() {
+        println!("  halt_transitions={k} orbits={v}");
+    }
+    Ok(())
+}
+
+struct SurveyRow {
+    table: Table,
+    stats: MachineStats,
+}
+
+struct SurveyWorker {
+    surveyor: Surveyor,
+    machines: u64,
+    configs: u64,
+    halted: u64,
+    no_halt_reachable: u64,
+    cycles: u64,
+    translated: u64,
+    unresolved: u64,
+    fully_resolved: u64,
+    /// Machines with an unresolved start configuration.
+    open: Vec<SurveyRow>,
+    /// Fully resolved machines with the longest halting runs.
+    slow: Vec<SurveyRow>,
+}
+
+fn sample_hash(t: &Table) -> u64 {
+    let idx = t.index();
+    let mut z = (idx as u64) ^ ((idx >> 64) as u64).rotate_left(29);
+    z = z.wrapping_add(0x9E37_79B9_7F4A_7C15);
+    z = (z ^ (z >> 30)).wrapping_mul(0xBF58_476D_1CE4_E5B9);
+    z = (z ^ (z >> 27)).wrapping_mul(0x94D0_49BB_1331_11EB);
+    z ^ (z >> 31)
+}
+
+fn span_list(v: &[u32; MAX_SPAN + 1], max_span: usize) -> String {
+    v[1..=max_span]
+        .iter()
+        .map(|x| x.to_string())
+        .collect::<Vec<_>>()
+        .join(",")
+}
+
+fn cmd_survey(args: &[String]) -> Result<(), String> {
+    let usage = "usage: utmost survey <M> <N> [--max-span L] [--max-steps S] [--sample K] [--threads T] [--top N] [--out FILE]";
+    let (m, n) = parse_class(args, usage)?;
+    let mut max_span = 5usize;
+    let mut max_steps = 1000u32;
+    let mut sample = 1u64;
+    let mut threads = default_threads();
+    let mut top = 15usize;
+    let mut out_path: Option<String> = None;
+    let mut i = 2;
+    while i < args.len() {
+        let flag = args[i].as_str();
+        i += 1;
+        let val = args
+            .get(i)
+            .ok_or_else(|| format!("{flag} requires a value"))?;
+        let bad = || format!("invalid value '{val}' for {flag}");
+        match flag {
+            "--max-span" => max_span = val.parse().map_err(|_| bad())?,
+            "--max-steps" => max_steps = val.parse().map_err(|_| bad())?,
+            "--sample" => sample = val.parse().map_err(|_| bad())?,
+            "--threads" => threads = val.parse().map_err(|_| bad())?,
+            "--top" => top = val.parse().map_err(|_| bad())?,
+            "--out" => out_path = Some(val.clone()),
+            _ => return Err(format!("unknown flag '{flag}'")),
+        }
+        i += 1;
+    }
+    if max_span == 0 || max_span > MAX_SPAN || sample == 0 {
+        return Err(usage.to_string());
+    }
+
+    let en = Enumerator::new(m, n);
+    let workers = par_canonical(
+        &en,
+        threads,
+        || SurveyWorker {
+            surveyor: Surveyor::new(n, max_steps),
+            machines: 0,
+            configs: 0,
+            halted: 0,
+            no_halt_reachable: 0,
+            cycles: 0,
+            translated: 0,
+            unresolved: 0,
+            fully_resolved: 0,
+            open: Vec::new(),
+            slow: Vec::new(),
+        },
+        |w: &mut SurveyWorker, t| {
+            if t.halt_count() == 0 || (sample > 1 && sample_hash(t) % sample != 0) {
+                return;
+            }
+            let stats = w.surveyor.survey(t, max_span);
+            w.machines += 1;
+            w.configs += stats.configs;
+            w.halted += stats.halted;
+            w.no_halt_reachable += stats.no_halt_reachable;
+            w.cycles += stats.cycles;
+            w.translated += stats.translated;
+            w.unresolved += stats.unresolved;
+            if stats.unresolved == 0 {
+                w.fully_resolved += 1;
+                w.slow.push(SurveyRow { table: *t, stats });
+                if w.slow.len() > 4 * top.max(1) {
+                    w.slow.sort_by(|a, b| b.stats.max_halt.cmp(&a.stats.max_halt));
+                    w.slow.truncate(top.max(1));
+                }
+            } else {
+                w.open.push(SurveyRow { table: *t, stats });
+            }
+        },
+    );
+
+    let (mut machines, mut configs, mut halted, mut cycles, mut translated, mut unresolved) =
+        (0u64, 0u64, 0u64, 0u64, 0u64, 0u64);
+    let mut no_halt_reachable = 0u64;
+    let mut fully_resolved = 0u64;
+    let mut open = Vec::new();
+    let mut slow = Vec::new();
+    for w in workers {
+        machines += w.machines;
+        configs += w.configs;
+        halted += w.halted;
+        no_halt_reachable += w.no_halt_reachable;
+        cycles += w.cycles;
+        translated += w.translated;
+        unresolved += w.unresolved;
+        fully_resolved += w.fully_resolved;
+        open.extend(w.open);
+        slow.extend(w.slow);
+    }
+    open.sort_by(|a: &SurveyRow, b: &SurveyRow| {
+        b.stats
+            .unresolved
+            .cmp(&a.stats.unresolved)
+            .then(a.table.cells.cmp(&b.table.cells))
+    });
+    slow.sort_by(|a: &SurveyRow, b: &SurveyRow| {
+        b.stats
+            .max_halt
+            .cmp(&a.stats.max_halt)
+            .then(a.table.cells.cmp(&b.table.cells))
+    });
+    slow.truncate(top);
+
+    println!(
+        "class=({m}, {n}) max_span={max_span} max_steps={max_steps} sample=1/{sample} group_order={}",
+        en.group_order()
+    );
+    println!("machines={machines} start_configs={configs}");
+    println!(
+        "runs: halted={halted} no_halt_reachable={no_halt_reachable} cycle={cycles} translated_cycle={translated} unresolved={unresolved}"
+    );
+    println!(
+        "machines: fully_resolved={fully_resolved} with_unresolved={}",
+        open.len()
+    );
+
+    let row_line = |r: &SurveyRow| {
+        format!(
+            "{}\t{}\t{}\t{}\t{}\t{}\t{}\t{}\t{}\t{}\t{}\t{}",
+            r.table.to_machine().format_standard(),
+            r.table.halt_count(),
+            r.stats.configs,
+            r.stats.halted,
+            r.stats.cycles,
+            r.stats.translated,
+            r.stats.unresolved,
+            r.stats.max_halt,
+            span_list(&r.stats.max_halt_by_span, max_span),
+            span_list(&r.stats.unresolved_by_span, max_span),
+            r.stats.worst_halt.map(|s| s.format()).unwrap_or_default(),
+            r.stats
+                .first_unresolved
+                .map(|s| s.format())
+                .unwrap_or_default(),
+        )
+    };
+    let header = "machine\thalt_transitions\tconfigs\thalted\tcycle\ttranslated\tunresolved\tmax_halt\tmax_halt_by_span\tunresolved_by_span\tworst_halt\tfirst_unresolved";
+
+    println!("\nslowest fully resolved machines (max halting steps):");
+    for r in &slow {
+        println!(
+            "  {}  max_halt={} by_span=[{}] from {}",
+            r.table.to_machine().format_standard(),
+            r.stats.max_halt,
+            span_list(&r.stats.max_halt_by_span, max_span),
+            r.stats.worst_halt.map(|s| s.format()).unwrap_or_default()
+        );
+    }
+    println!("\nmachines with the most unresolved start configurations:");
+    for r in open.iter().take(top) {
+        println!(
+            "  {}  unresolved={}/{} by_span=[{}] max_halt={} e.g. {}",
+            r.table.to_machine().format_standard(),
+            r.stats.unresolved,
+            r.stats.configs,
+            span_list(&r.stats.unresolved_by_span, max_span),
+            r.stats.max_halt,
+            r.stats
+                .first_unresolved
+                .map(|s| s.format())
+                .unwrap_or_default()
+        );
+    }
+
+    if let Some(path) = out_path {
+        let file = File::create(&path).map_err(|e| format!("{path}: {e}"))?;
+        let mut out = BufWriter::new(file);
+        writeln!(out, "{header}").map_err(|e| e.to_string())?;
+        for r in &open {
+            writeln!(out, "{}", row_line(r)).map_err(|e| e.to_string())?;
+        }
+        out.flush().map_err(|e| e.to_string())?;
+        println!("\nwrote {} open machines to {path}", open.len());
+    }
+    Ok(())
 }
