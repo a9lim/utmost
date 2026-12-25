@@ -830,11 +830,17 @@ pub fn emit_lean(c: &Mitm, levels: &[Level], name: &str) -> String {
     format!("def {name}Rank : List Utmost.Level := [\n{}]\n", rows.join(",\n"))
 }
 
-/// The theorem that closes one machine: the machine `name`, its certificate
-/// `<name>Closed` and its rank `<name>Rank` decide its halting problem. This
-/// is the one place that names the Lean side's rank theorem.
+/// The theorems that close one machine: the rank `<name>Rank` passes its
+/// check over the certificate `<name>Closed`, and with the certificate's own
+/// check (`<name>Closed_check`) that decides the machine `name`. This is the
+/// one place that names the Lean side's rank theorem.
 pub fn emit_lean_theorem(name: &str) -> String {
     format!(
-        "theorem {name}_decided :\n    Utmost.MachineDecidedBy {name} (Utmost.Rank.decide {name}Closed {name}Rank {name}) :=\n  Utmost.machineDecidedBy_of_rank {name}Closed {name}Rank {name} (by decide +kernel) (by decide +kernel)\n"
+        "theorem {name}Rank_check : Utmost.Rank.check {name}Closed {name}Rank {name} = true := by decide +kernel\n\n\
+         /-- Halting of `{name}` from every state and finite tape is decided, by running it until it\n    \
+         halts or enters the closed set. -/\n\
+         theorem {name}_decided :\n    \
+         Utmost.MachineDecidedBy {name} (Utmost.Rank.decide {name}Closed {name}Rank {name}) :=\n  \
+         Utmost.machineDecidedBy_of_rank {name}Closed_check {name}Rank_check\n"
     )
 }
