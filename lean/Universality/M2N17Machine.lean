@@ -892,6 +892,83 @@ theorem halting (P : Prog) (z u v : Nat) (rest : List Nat) (σ : List Bool)
     rw [startCfg_split P z (d + 1) v as rest σ _ e]
     exact haltB as z d _
 
+/-! ## The machine follows the program -/
+
+theorem layout_nil (P : Prog) : layout P [] = layout P (replicate P.length false) := by
+  induction P with
+  | nil => rfl
+  | cons f P ih => simp [layout, List.replicate_succ, ih]
+
+theorem startCfg_ne (P : Prog) (z d : Nat) (s s' : PState) :
+    startCfg P z s ≠ startCfg P (z + d + 1) s' := by
+  intro h
+  have h1 : replicate z IL ++ BL :: layout P s.stale
+      = replicate (z + d + 1) IL ++ BL :: layout P s'.stale := by
+    simp only [startCfg, Config.running.injEq, true_and] at h
+    exact congrArg Tape.left h
+  have h2 : (replicate z IL ++ BL :: layout P s.stale)[z]? = some BL := by
+    rw [List.getElem?_append_right (by simp)]
+    simp
+  have h3 : (replicate (z + d + 1) IL ++ BL :: layout P s'.stale)[z]? = some IL := by
+    rw [List.getElem?_append_left (by simp; omega), List.getElem?_replicate, if_pos (by omega)]
+  rw [h1, h3] at h2
+  exact absurd h2 (by decide)
+
+/-- The machine halts on the tape of a program exactly when the program
+    halts, on every run all of whose steps are legal. -/
+theorem machineSpec : MachineSpec := by
+  intro P w hL
+  show Halts machine (.running q1 (encodeTape P w)) ↔ _
+  have h0 : (Config.running q1 (encodeTape P w) : Config 2 17) = startCfg P 0 (P.init w) := by
+    simp [startCfg, encodeTape, Prog.init, layout_nil]
+  rw [h0, halts_iff_iter]
+  unfold Prog.Halts
+  refine halts_iff_of_simulation P.step (step machine) P.isHalted Config.isHalted
+    (fun s c => s.stale.length = P.length ∧ P.Legal s ∧ ∃ z, c = startCfg P z s)
+    (isHalted_step machine) ?_ ?_ ?_ ⟨by simp [Prog.init], hL, 0, rfl⟩
+  · rintro s c ⟨hl, hleg, z, rfl⟩ hs
+    rw [← halts_iff_iter]
+    have h1 : P.legalAt s = true := hleg 0
+    obtain ⟨word, σ⟩ := s
+    cases word with
+    | nil => simp [Prog.legalAt] at h1
+    | cons u t =>
+      cases t with
+      | nil => simp [Prog.legalAt] at h1
+      | cons v rest =>
+        cases hloc : locate P u with
+        | some p => simp [Prog.isHalted, hloc] at hs
+        | none =>
+          simp only [Prog.legalAt, hloc, Bool.and_eq_true, decide_eq_true_eq] at h1
+          exact halting P z u v rest σ hl h1.1 h1.2
+  · rintro s c ⟨_, _, z, rfl⟩ hc
+    exact absurd hc (by simp [startCfg, Config.isHalted])
+  · rintro s c ⟨hl, hleg, z, rfl⟩ hs
+    have h1 : P.legalAt s = true := hleg 0
+    have hleg' : P.Legal (P.step s) := fun n => hleg (n + 1)
+    obtain ⟨word, σ⟩ := s
+    cases word with
+    | nil => simp [Prog.legalAt] at h1
+    | cons u t =>
+      cases t with
+      | nil => simp [Prog.legalAt] at h1
+      | cons v rest =>
+        cases hloc : locate P u with
+        | none => simp [Prog.isHalted, hloc] at hs
+        | some p =>
+          obtain ⟨k, i⟩ := p
+          simp only [Prog.legalAt, hloc, Bool.and_eq_true] at h1
+          have hstep : P.step ⟨u :: v :: rest, σ⟩ = ⟨rest ++ cellOut P k i, toggle σ k⟩ := by
+            simp [Prog.step, hloc]
+          have hc := cycle P z u v rest σ k i hl hloc h1.1 h1.2
+          have hz : z + u + v + 2 = z + (u + v + 1) + 1 := by omega
+          obtain ⟨j, hj, hit⟩ := hc.iter_pos_of_ne (by rw [hz]; exact startCfg_ne P z _ _ _)
+          rw [hstep] at hleg' ⊢
+          exact ⟨j, hj, by simpa [toggle_length] using hl, hleg', z + u + v + 2, hit⟩
+
+/-- A standard universal Turing machine with 2 states and 17 symbols. -/
+def universal : StandardUTMWitness machine := witness machineSpec transformSpec
+
 end M2N17
 
 end Utmost
