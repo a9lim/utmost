@@ -533,7 +533,7 @@ the machine is not decided.
   the trivial sides). With the right half-tape labelled by pairs counted from
   its end (the invariant below; `--rprod 0,3/2,3/1,4/4,1/5,5/4,4`) the search
   gets 9 levels and stops with 55 of 84 transitions left (run, 400,000
-  conflicts, also with one or two window cells on either side).
+  conflicts; adding one or two window cells on either side does no better).
 - A class function that falls only at the frontier (`Utmost/Descent.lean`)
   cannot exist: the number of frontier visits of a run is not bounded. The
   family above makes `n + 1` of them (run, `n ≤ 8`).
@@ -550,12 +550,14 @@ left (the worst case is `k = 0`, a change of `−5 · 2^(−p)` for the head at
 `p`). Run: 5,204,048 consecutive visits over every start of 14 cells, no
 exception. There is also a form that falls at every single step,
 `8 · Σ 2^(−pos) + a_q · 2^(−head)` with `a = (−7, −4, −4, 7)` for `A` to `D`
-(run: 3,597,176 steps over every start of 12 cells). The seven inequalities
-on the coefficients have solutions only for weights that shrink to the right
-by a factor between 7/4 and 4 a cell (hand), so no such potential is bounded
-away from its limit: `U` takes values in multiples of `2^(−e)` for the right
-end `e` of the tape, and `e` grows by two at every frontier visit. A
-strictly falling `U` does not by itself forbid an infinite run.
+(run: 3,597,176 steps over every start of 12 cells). With weights `ρ^pos`
+the seven inequalities on the coefficients have a solution only for
+`2ρ³ + ρ⁴ ≤ 1`, `ρ` below about 0.72 (hand), and with the coefficients above
+the weight must shrink by a factor between 7/4 and 4 at every cell, so the
+weights of the stepwise form cannot be cut off. Such a potential is not
+bounded away from its limit: `U` takes values in multiples of `2^(−e)` for
+the right end `e` of the tape, and `e` grows by two at every frontier visit.
+A strictly falling `U` does not by itself forbid an infinite run.
 
 **What the potential does give** (hand). Cut the weights off at a fixed cell
 `B` (weight `2^(B−pos)` up to `B`, zero beyond). At the level of R1 and R3
@@ -607,9 +609,9 @@ new end at steps 8, 16, 40, 57, 96, 122, 172, 204, 272, … (run).
 
 **What failed.**
 
-- The rank search over the complete closed set (12 by 59): 1,271 of 9,286
-  transitions left at 200,000 conflicts and 39 levels, with or without
-  `--minimize` (run, 36 s).
+- The rank search over the complete closed set (12 by 59, `--minimize`):
+  39 levels, then 1,271 of 9,286 transitions left at 200,000 conflicts (run,
+  36 s).
 - Additive ranks by `lprank.py`: one level, then stuck with 5,427 of 9,286
   left; with windows of one to three cells on either side, 2,927 to 8,372
   left (run, 16 combinations).
@@ -623,8 +625,8 @@ new end at steps 8, 16, 40, 57, 96, 122, 172, 204, 272, … (run).
 
 **Why** (hand and guess). A halting run can be a bouncer inside a stretch of
 raw blanks: from `B:1 0^10 [0]` the head visits the right end 6 times before
-it halts, and the count grows by one for every two cells (run to span 12;
-slowest halts 376, 412, 597 steps at spans 8, 10, 12). A rank has to count
+it halts, and the count grows by one for every two cells (run: 4, 5, 6
+visits at spans 8, 10, 12; slowest halts 376, 412, 597 steps there). A rank has to count
 the raw cells that are left, and falls only as they are used up; but raw
 cells are arbitrary, and nothing a small side automaton sees tells them from
 the pattern the machine writes. The machine has no state that only returns,
@@ -654,8 +656,9 @@ pairs `10` behind, two cells every six steps. When that stride lands on a
 and sweeps over them several times before it comes back for the next cell on
 the left. The left half-tape is eaten a cell or two at a time, and whether a
 `11` on it is met in step (g1) or out of step (g2 lands on its second `1`)
-depends on the phase of all that. From `D:11011001111[1]` the left ones are
-eaten at steps 7, 25, 43, 73, 109, 133, 253, and the run halts at 663 (run).
+depends on the phase of all that. From `D:11011001111[1]` the block `1111`
+is gone by step 73, the two ones of the next block by steps 115 and 253, and
+the run halts at step 663, when the stride meets the last `11` in step (run).
 
 **What was done.**
 
