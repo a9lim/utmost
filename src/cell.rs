@@ -24,6 +24,7 @@ use std::fmt::Write;
 use std::ops::Range;
 
 use crate::enumerate::{symmetries, Table};
+use crate::family::{self, Family};
 use crate::rank::{self, Level};
 use crate::regular::Mitm;
 use crate::tm::{Action, Dir};
@@ -169,12 +170,16 @@ pub fn code_count(m: u8, n: u8) -> u128 {
 
 /// Cut the codes `0 .. total` into consecutive chunks of at most `max_rows`
 /// codes holding at most `max_certs` of the sorted `codes` each, and no more
-/// than `max_weight` of their `weights` unless one certificate alone weighs
-/// more. Returns each chunk's end (one past its last code) and the range of
-/// `codes` it holds.
+/// than `max_weight` of weight unless one item alone weighs more. The weight
+/// of a chunk is that of its certificates (`weights`, one for each of
+/// `codes`) and of its `loads`: rows that hold no certificate and still cost
+/// the kernel something, each a code and a weight, sorted by code. Returns
+/// each chunk's end (one past its last code) and the range of `codes` it
+/// holds.
 pub fn chunks(
     codes: &[u128],
     weights: &[u64],
+    loads: &[(u128, u64)],
     total: u128,
     max_certs: usize,
     max_weight: u64,
@@ -183,24 +188,38 @@ pub fn chunks(
     assert!(max_certs >= 1 && max_rows >= 1 && weights.len() == codes.len());
     assert!(codes.windows(2).all(|w| w[0] < w[1]), "codes are not strictly increasing");
     assert!(codes.last().is_none_or(|&c| c < total), "a code is outside the class");
+    assert!(loads.windows(2).all(|w| w[0].0 < w[1].0), "loads are not strictly increasing");
+    assert!(loads.last().is_none_or(|&(c, _)| c < total), "a load is outside the class");
     let mut out = Vec::new();
-    let (mut lo, mut first, mut weight) = (0u128, 0usize, 0u64);
-    for (i, &code) in codes.iter().enumerate() {
+    // The chunk being filled starts at code `lo` and at certificate `first`,
+    // holds `weight`, and `filled` says whether anything is in it yet.
+    let (mut lo, mut first, mut weight, mut filled) = (0u128, 0usize, 0u64, false);
+    let (mut i, mut l) = (0usize, 0usize);
+    while i < codes.len() || l < loads.len() {
+        // The next item in code order: a certificate or a load.
+        let cert = l == loads.len() || (i < codes.len() && codes[i] <= loads[l].0);
+        let (code, w) = if cert { (codes[i], weights[i]) } else { loads[l] };
         while code - lo >= max_rows {
             lo += max_rows;
             out.push((lo, first..i));
-            (first, weight) = (i, 0);
+            (first, weight, filled) = (i, 0, false);
         }
-        if i > first && weight.saturating_add(weights[i]) > max_weight {
+        if filled && weight.saturating_add(w) > max_weight {
             lo = code;
             out.push((lo, first..i));
             (first, weight) = (i, 0);
         }
-        weight = weight.saturating_add(weights[i]);
-        if i + 1 - first == max_certs {
-            lo = code + 1;
-            out.push((lo, first..i + 1));
-            (first, weight) = (i + 1, 0);
+        weight = weight.saturating_add(w);
+        filled = true;
+        if cert {
+            i += 1;
+            if i - first == max_certs {
+                lo = code + 1;
+                out.push((lo, first..i));
+                (first, weight, filled) = (i, 0, false);
+            }
+        } else {
+            l += 1;
         }
     }
     while total - lo > max_rows {
@@ -212,6 +231,129 @@ pub fn chunks(
         out.push((total, first..codes.len()));
     }
     out
+}
+
+/// The non-identity symmetries of a class on the digits of a table: for
+/// each, the cell of a table that lands on each cell of its image, and what
+/// each digit becomes. These are the lists of `Utmost.Cell.DSym`.
+fn digit_symmetries(m: u8, n: u8) -> Vec<(Vec<u8>, Vec<u8>)> {
+    let cells = m as usize * n as usize;
+    symmetries(m, n)
+        .iter()
+        .filter(|g| !g.is_identity())
+        .map(|g| {
+            let mut src = vec![0u8; cells];
+            for from in 0..cells {
+                let mut t = Table::all_halt(m, n);
+                t.cells[from] = 1;
+                let image = g.apply(&t);
+                let to = (0..cells).find(|&i| image.cells[i] != 0).expect("a step stays a step");
+                src[to] = from as u8;
+            }
+            let cmap: Vec<u8> = (0..Table::radix(m, n))
+                .map(|d| {
+                    let mut t = Table::all_halt(m, n);
+                    t.cells[src[0] as usize] = d;
+                    g.apply(&t).cells[0]
+                })
+                .collect();
+            (src, cmap)
+        })
+        .collect()
+}
+
+/// Whether the first digits `p` of a table show that one of the symmetries
+/// lowers its code, as `Utmost.Cell.prunable` decides it: the table and its
+/// image agree digit by digit until the image has the smaller one, and every
+/// digit looked at is among `p`.
+fn prunable(dsyms: &[(Vec<u8>, Vec<u8>)], p: &[u8]) -> bool {
+    dsyms.iter().any(|(src, cmap)| {
+        for (i, &own) in p.iter().enumerate() {
+            let Some(&from) = p.get(src[i] as usize) else { return false };
+            let image = cmap[from as usize];
+            if image != own {
+                return image < own;
+            }
+        }
+        false
+    })
+}
+
+/// Call `leaf` on every table the walk of `Utmost.Cell.sweep` reaches, in
+/// code order: the tables none of whose shorter prefixes is prunable. The
+/// flag says whether the table is the least of its orbit, which is where the
+/// walk goes on to the tests of the row.
+fn walk(m: u8, n: u8, leaf: &mut impl FnMut(&Table, bool)) {
+    fn below(
+        dsyms: &[(Vec<u8>, Vec<u8>)],
+        radix: u8,
+        t: &mut Table,
+        j: usize,
+        leaf: &mut impl FnMut(&Table, bool),
+    ) {
+        let pruned = prunable(dsyms, &t.cells[..j]);
+        if j == t.len() {
+            leaf(t, !pruned);
+        } else if !pruned {
+            for d in 0..radix {
+                t.cells[j] = d;
+                below(dsyms, radix, t, j + 1, leaf);
+            }
+        }
+    }
+    below(&digit_symmetries(m, n), Table::radix(m, n), &mut Table::all_halt(m, n), 0, leaf);
+}
+
+/// How many microseconds of a family's cost make one unit of weight. A unit
+/// of a certificate's weight is about 100 microseconds of kernel time, and a
+/// family's cost is measured on a machine given by its code; in a chunk the
+/// test runs on the machine as the walk reaches it, read from the walk's
+/// digits, which was found to take about twice as long.
+const MICROS_PER_WEIGHT: u64 = 50;
+
+/// What the rows of a class cost the kernel besides their certificates, as
+/// weights on the scale of [`Entry::weight`], for cutting chunks that are
+/// bounded in weight.
+///
+/// Every table the walk reaches costs `row_weight`. A row of the least
+/// machine of an orbit with a halting transition also costs its family
+/// tests, tried in the order of `families`: a test that passes costs what
+/// its family says ([`Family::cost`]), and one that fails is counted at
+/// twice that, which is about what the windows of `(3, 2)` measure. The
+/// first value holds the rows some family accepts, in code order, and every
+/// other table the walk reaches; the second is the weight of a row no family
+/// accepts, to add to its certificate's. `skip` tells the codes of those
+/// rows, which get no entry of their own. Both are empty and zero when
+/// nothing is charged.
+pub fn loads(
+    m: u8,
+    n: u8,
+    families: &[&Family],
+    row_weight: u64,
+    skip: impl Fn(u128) -> bool,
+) -> (Vec<(u128, u64)>, u64) {
+    let micros = |k: usize| families[..k].iter().map(|f| 2 * f.cost).sum::<u64>();
+    let rejected = row_weight + micros(families.len()).div_ceil(MICROS_PER_WEIGHT);
+    if rejected == 0 {
+        return (Vec::new(), 0);
+    }
+    let accepted: Vec<u64> = (0..families.len())
+        .map(|k| row_weight + (micros(k) + families[k].cost).div_ceil(MICROS_PER_WEIGHT))
+        .collect();
+    let mut out = Vec::new();
+    walk(m, n, &mut |t, least| {
+        let weight = if !least || t.halt_count() == 0 {
+            row_weight
+        } else if skip(t.index()) {
+            return;
+        } else {
+            family::first(families, t).map_or(rejected, |k| accepted[k])
+        };
+        if weight > 0 {
+            out.push((t.index(), weight));
+        }
+    });
+    (out, rejected)
 }
 
 /// The non-identity symmetries of the class as a Lean list, each in the shape
@@ -249,29 +391,8 @@ fn lean_symmetries(m: u8, n: u8) -> String {
 /// off [`crate::enumerate::Symmetry::apply`] on tables with one step in them.
 fn lean_digit_symmetries(m: u8, n: u8) -> String {
     let list = |v: &[u8]| v.iter().map(|x| x.to_string()).collect::<Vec<_>>().join(", ");
-    let cells = m as usize * n as usize;
-    let rows: Vec<String> = symmetries(m, n)
-        .iter()
-        .filter(|g| !g.is_identity())
-        .map(|g| {
-            let mut src = vec![0u8; cells];
-            for from in 0..cells {
-                let mut t = Table::all_halt(m, n);
-                t.cells[from] = 1;
-                let image = g.apply(&t);
-                let to = (0..cells).find(|&i| image.cells[i] != 0).expect("a step stays a step");
-                src[to] = from as u8;
-            }
-            let cmap: Vec<u8> = (0..Table::radix(m, n))
-                .map(|d| {
-                    let mut t = Table::all_halt(m, n);
-                    t.cells[src[0] as usize] = d;
-                    g.apply(&t).cells[0]
-                })
-                .collect();
-            format!("  ⟨[{}], [{}]⟩", list(&src), list(&cmap))
-        })
-        .collect();
+    let rows: Vec<String> =
+        digit_symmetries(m, n).iter().map(|(src, cmap)| format!("  ⟨[{}], [{}]⟩", list(src), list(cmap))).collect();
     format!("def dsyms : List Utmost.Cell.DSym := [\n{}]\n", rows.join(",\n"))
 }
 
@@ -326,6 +447,10 @@ pub struct Cover {
     pub imports: Vec<String>,
     /// How many orbit representatives the family accepts, for the header.
     pub rows: usize,
+    /// The families `term` joins, in its order, as the emitter knows them.
+    /// They say which rows cost a test and how much, for a layout bounded in
+    /// weight ([`loads`]); the Lean does not depend on them otherwise.
+    pub families: Vec<&'static Family>,
     /// The machines that pass by a theorem of their own.
     pub proved: Vec<Proved>,
     /// The machines that need a certificate or a theorem and have neither.
@@ -342,6 +467,7 @@ impl Cover {
             term: format!("(Utmost.Cell.noFamily {m} {n})"),
             imports: Vec::new(),
             rows: 0,
+            families: Vec::new(),
             proved: Vec::new(),
             missing: Vec::new(),
         }
@@ -355,6 +481,12 @@ impl Cover {
 /// `0`. A machine counts whether or not it has its certificate, so without a
 /// bound on the weight the layout depends only on which machines need one.
 ///
+/// The weight of a chunk is what bounds the kernel's time and memory for it,
+/// and certificates are not all of it. Every table the walk reaches counts
+/// `row_weight`, and a family with a cost counts on every row it is tried on
+/// ([`loads`]). With `row_weight` `0` and no such family the layout is that
+/// of the certificates alone.
+///
 /// A certificate that weighs more than `split_weight` is not put in a chunk.
 /// It gets modules of its own ([`split_modules`]) in which its checks are
 /// cut into pieces of about that weight, and its machine passes by the
@@ -367,6 +499,7 @@ pub struct Layout {
     pub max_rows: u128,
     pub file_chunks: usize,
     pub split_weight: u64,
+    pub row_weight: u64,
 }
 
 /// What a chunk's comment says of a machine with neither a certificate nor a
@@ -669,7 +802,13 @@ pub fn emit_lean(
     order.sort_by_key(|(t, _)| t.index());
     let codes: Vec<u128> = order.iter().map(|(t, _)| t.index()).collect();
     let weights: Vec<u64> = order.iter().map(|(_, e)| e.map_or(0, Entry::weight)).collect();
-    let cut = chunks(&codes, &weights, code_count(m, n), layout.max_certs, layout.max_weight, layout.max_rows);
+    // What the rows cost besides their certificates: the walk and the tests
+    // of the families, where the layout counts them.
+    let (loads, rejected) =
+        loads(m, n, &cover.families, layout.row_weight, |code| codes.binary_search(&code).is_ok());
+    let laden: Vec<u64> = weights.iter().map(|w| w.saturating_add(rejected)).collect();
+    let cut =
+        chunks(&codes, &laden, &loads, code_count(m, n), layout.max_certs, layout.max_weight, layout.max_rows);
     let family = &cover.term;
 
     let own = format!("Emitted by `{command}`. Do not edit by hand.");
@@ -779,9 +918,19 @@ pub fn emit_lean(
             .collect();
         // The elaborator's default recursion limit is too low for some of
         // the largest certificates of (2, 3).
+        // Where the layout counts the walk and the family tests, the comment
+        // gives their weight in the chunk too.
+        let rest = if rejected == 0 {
+            String::new()
+        } else {
+            let from = loads.partition_point(|&(c, _)| c < lo);
+            let to = loads.partition_point(|&(c, _)| c < *hi);
+            let rows: u64 = loads[from..to].iter().map(|&(_, w)| w).sum();
+            format!(", walk and family tests of weight {}", rows + rejected * range.len() as u64)
+        };
         let mut text = format!(
             "\nset_option maxRecDepth 100000 in\n\
-             /-- Codes {lo} to {}, {} certificates of weight {}.{} -/\n\
+             /-- Codes {lo} to {}, {} certificates of weight {}{rest}.{} -/\n\
              def chunk{i} : Utmost.Cell.Chunk := ⟨{hi}, [",
             hi - 1,
             certs.len(),
@@ -926,7 +1075,7 @@ mod tests {
         let weights: Vec<u64> = vec![5, 1, 1, 9, 2, 2, 30, 1, 1, 1];
         for (max_certs, max_rows) in [(1usize, 1u128), (3, 10), (4, 1000), (100, 7), (100, 100), (2, 50)] {
             for max_weight in [1u64, 6, 12, u64::MAX] {
-                let cut = chunks(&codes, &weights, 100, max_certs, max_weight, max_rows);
+                let cut = chunks(&codes, &weights, &[], 100, max_certs, max_weight, max_rows);
                 let (mut lo, mut next) = (0u128, 0usize);
                 for (hi, range) in &cut {
                     assert!(*hi > lo && hi - lo <= max_rows, "{max_certs} {max_rows}");
@@ -941,8 +1090,102 @@ mod tests {
                 assert_eq!((lo, next), (100, codes.len()));
             }
         }
-        assert_eq!(chunks(&[], &[], 9, 5, 1, 100), vec![(9, 0..0)]);
-        assert_eq!(chunks(&[], &[], 9, 5, 1, 4), vec![(4, 0..0), (8, 0..0), (9, 0..0)]);
+        assert_eq!(chunks(&[], &[], &[], 9, 5, 1, 100), vec![(9, 0..0)]);
+        assert_eq!(chunks(&[], &[], &[], 9, 5, 1, 4), vec![(4, 0..0), (8, 0..0), (9, 0..0)]);
+    }
+
+    /// Rows without a certificate count in the weight of their chunk: a
+    /// chunk goes over the bound only if it holds a single item.
+    #[test]
+    fn loads_count_in_the_weight() {
+        let codes: Vec<u128> = vec![3, 40, 41, 95];
+        let weights: Vec<u64> = vec![9, 2, 2, 30];
+        let loads: Vec<(u128, u64)> = vec![(0, 4), (1, 4), (2, 4), (10, 7), (42, 1), (60, 50), (61, 3), (99, 5)];
+        for (max_certs, max_rows) in [(1usize, 1000u128), (3, 30), (100, 100)] {
+            for max_weight in [1u64, 8, 12, 40, u64::MAX] {
+                let cut = chunks(&codes, &weights, &loads, 100, max_certs, max_weight, max_rows);
+                let (mut lo, mut next) = (0u128, 0usize);
+                for (hi, range) in &cut {
+                    assert!(*hi > lo && hi - lo <= max_rows);
+                    assert_eq!(range.start, next);
+                    assert!(range.len() <= max_certs);
+                    assert!(codes[range.clone()].iter().all(|&c| lo <= c && c < *hi));
+                    let inside: Vec<u64> =
+                        loads.iter().filter(|&&(c, _)| lo <= c && c < *hi).map(|&(_, w)| w).collect();
+                    let weight = weights[range.clone()].iter().sum::<u64>().saturating_add(inside.iter().sum());
+                    assert!(
+                        weight <= max_weight || range.len() + inside.len() == 1,
+                        "{max_weight}: {lo}..{hi} weighs {weight}"
+                    );
+                    (lo, next) = (*hi, range.end);
+                }
+                assert_eq!((lo, next), (100, codes.len()));
+            }
+        }
+        // Without loads the cut is that of the certificates alone.
+        assert_eq!(chunks(&codes, &weights, &[], 100, 3, 12, 30), chunks(&codes, &weights, &[(50, 0)], 100, 3, 12, 30));
+    }
+
+    /// The walk reaches every least machine of an orbit and says which of
+    /// the tables it reaches are least, as the enumerator does.
+    #[test]
+    fn the_walk_reaches_every_orbit() {
+        for (m, n) in [(2u8, 2u8), (3, 2), (2, 3)] {
+            let en = Enumerator::new(m, n);
+            let (mut reached, mut least, mut last) = (0u64, 0u64, None);
+            walk(m, n, &mut |t, is_least| {
+                assert!(last.is_none_or(|c| c < t.index()), "not in code order");
+                last = Some(t.index());
+                assert_eq!(is_least, en.is_canonical(t), "{}", t.to_machine().format_standard());
+                reached += 1;
+                least += is_least as u64;
+            });
+            let mut orbits = 0u64;
+            en.for_each(&[], &mut |_| orbits += 1);
+            assert_eq!(least, orbits, "({m}, {n})");
+            // Pruning is what the walk is for: most of the class is not reached.
+            assert!(u128::from(reached) * 2 < code_count(m, n), "({m}, {n}) reached {reached}");
+        }
+    }
+
+    /// What rows cost besides certificates: nothing unless asked, the row
+    /// weight for every table reached, and for a family with a cost its test
+    /// where it passes and twice that where it fails before another passes.
+    #[test]
+    fn rows_are_charged_their_tests() {
+        let frontier = family::parse_list("frontier", 2, 2).unwrap();
+        assert_eq!(loads(2, 2, &frontier, 0, |_| false), (Vec::new(), 0));
+        let (rows, rejected) = loads(2, 2, &frontier, 3, |_| false);
+        let mut reached = 0usize;
+        walk(2, 2, &mut |_, _| reached += 1);
+        assert_eq!((rows.len(), rejected), (reached, 3));
+        assert!(rows.iter().all(|&(_, w)| w == 3) && rows.windows(2).all(|w| w[0].0 < w[1].0));
+
+        // Two least machines of their orbits with a halting transition.
+        let mut halting: Vec<Table> = Vec::new();
+        Enumerator::new(2, 2).for_each(&[], &mut |t| {
+            if t.halt_count() > 0 && t.index() > 0 {
+                halting.push(*t);
+            }
+        });
+        let (first, second) = (halting[10], halting[20]);
+        let listed = |t: &Table, cost: u64| -> &'static Family {
+            Box::leak(Box::new(Family {
+                name: "listed",
+                lean: "",
+                applies: |_, _| true,
+                test: |_| false,
+                listed: Some(Box::leak(Box::new(std::iter::once(t.index()).collect()))),
+                cost,
+            }))
+        };
+        let families = [listed(&first, 500), listed(&second, 1000)];
+        let (rows, rejected) = loads(2, 2, &families, 1, |code| code == 0);
+        let weight = |t: &Table| rows.iter().find(|&&(c, _)| c == t.index()).map(|&(_, w)| w);
+        let unit = MICROS_PER_WEIGHT;
+        assert_eq!(weight(&first), Some(1 + 500 / unit));
+        assert_eq!(weight(&second), Some(1 + (2 * 500 + 1000) / unit));
+        assert_eq!(rejected, 1 + (2 * 500 + 2 * 1000) / unit);
     }
 
     /// The emitted symmetries are the group without the identity, each
@@ -1013,7 +1256,7 @@ mod tests {
         filed.sort();
         assert_eq!(filed, needed);
 
-        let layout = Layout { max_certs: 64, max_weight: u64::MAX, max_rows: 1024, file_chunks: 0, split_weight: u64::MAX };
+        let layout = Layout { max_certs: 64, max_weight: u64::MAX, max_rows: 1024, file_chunks: 0, split_weight: u64::MAX, row_weight: 0 };
         let none = Cover::none(2, 2);
         let one = emit_lean(2, 2, &entries, &none, layout, "Decidability.M2N2.Table", "utmost rank 2 2 --lean X");
         assert_eq!(one.len(), 1);
@@ -1021,7 +1264,7 @@ mod tests {
         let lean = &one[0].text;
         assert_eq!(lean.matches("Utmost.Mitm.ofTables").count(), 625);
         assert_eq!(lean.matches("Utmost.Cell.symmetryOfTables").count(), 3);
-        let cut = chunks(&filed, &vec![1; filed.len()], 6561, 64, u64::MAX, 1024);
+        let cut = chunks(&filed, &vec![1; filed.len()], &[], 6561, 64, u64::MAX, 1024);
         assert_eq!(lean.matches("Utmost.Cell.Chunk.check dsyms (Utmost.Cell.noFamily 2 2) ").count(), cut.len());
         // No machine passes by a theorem, so no chunk lists a code.
         assert_eq!(lean.matches("], []⟩\n").count(), cut.len());
