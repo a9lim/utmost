@@ -481,6 +481,11 @@ theorem Go.trans {a b : Nat} {w w' w'' : List Nat} (h₁ : Go S a w w') (h₂ : 
   obtain ⟨n₂, c₂, hn₂, l₂⟩ := h₂ c₁
   exact ⟨n₁ + n₂, c₂, by omega, l₁.trans l₂⟩
 
+theorem Go.mono {a b : Nat} {w w' : List Nat} (h : Go S a w w') (hb : b ≤ a) : Go S b w w' := by
+  intro c
+  obtain ⟨n, c', hn, l⟩ := h c
+  exact ⟨n, c', by omega, l⟩
+
 theorem go_mu (W : List Nat) (hW : W ≠ []) : Go S 1 (mu S :: W) (W.tail ++ [mu S, mu S]) := by
   obtain ⟨v, T, rfl⟩ := List.exists_cons_of_ne_nil hW
   exact fun c => ⟨1, !c, Nat.le_refl _, lsteps_mu S c v T⟩
@@ -507,6 +512,146 @@ theorem go_sym (b : Fin k) (v : Nat) (W : List Nat) (hW : W ≠ []) :
   exact fun c => ⟨2, c, Nat.le_refl _, lsteps_sym S c b v v' T⟩
 
 end Go
+
+/-! ## Items
+
+The word of the program is a sequence of segments of symbols with two kinds
+of junk between them: pairs `μ μ` and the inert block `ω μ w t w' t`. -/
+
+inductive Item (k : Nat) where
+  | sym (b : Fin k)
+  | mm
+  | bb
+
+section Items
+
+variable {k : Nat} (S : TwoTag (Fin k))
+
+def Item.flat : Item k → List Nat
+  | .sym b => seg S b
+  | .mm => [mu S, mu S]
+  | .bb => [om S, mu S, wAddr, tAddr, wAddr + 1, tAddr]
+
+def flat : List (Item k) → List Nat
+  | [] => []
+  | x :: I => Item.flat S x ++ flat I
+
+/-- The symbols among the items. -/
+def syms : List (Item k) → List (Fin k)
+  | [] => []
+  | .sym b :: I => b :: syms I
+  | .mm :: I => syms I
+  | .bb :: I => syms I
+
+/-- What junk becomes when it is read from its second cell on. -/
+def odd : List (Item k) → List (Item k)
+  | [] => []
+  | .sym _ :: I => odd I
+  | .mm :: I => .mm :: odd I
+  | .bb :: I => .mm :: .mm :: odd I
+
+theorem flat_append (I I' : List (Item k)) : flat S (I ++ I') = flat S I ++ flat S I' := by
+  induction I with
+  | nil => rfl
+  | cons x I ih => simp [flat, ih]
+
+theorem syms_append (I I' : List (Item k)) : syms (I ++ I') = syms I ++ syms I' := by
+  induction I with
+  | nil => rfl
+  | cons x I ih => cases x <;> simp [syms, ih]
+
+theorem syms_odd (I : List (Item k)) : syms (odd I) = [] := by
+  induction I with
+  | nil => rfl
+  | cons x I ih => cases x <;> simp [syms, odd, ih]
+
+theorem syms_map_sym (p : List (Fin k)) : syms (p.map Item.sym) = p := by
+  induction p with
+  | nil => rfl
+  | cons a p ih => simp [syms, ih]
+
+theorem flat_map_sym (p : List (Fin k)) : flat S (p.map Item.sym) = p.flatMap (seg S) := by
+  induction p with
+  | nil => rfl
+  | cons a p ih => simp [flat, Item.flat, ih]
+
+theorem tail_append_cons (A : List Nat) (e : Nat) (Y Z : List Nat) :
+    (A ++ e :: Y).tail ++ Z = (A ++ e :: (Y ++ Z)).tail := by
+  cases A <;> simp
+
+/-- Junk read from its first cell reproduces itself. -/
+theorem even_pass (J : List (Item k)) (hJ : syms J = []) :
+    ∀ X : List Nat, Go S 0 (flat S J ++ X) (X ++ flat S J) := by
+  induction J with
+  | nil => intro X; simpa [flat] using Go.refl (S := S) X
+  | cons x J ih =>
+    intro X
+    cases x with
+    | sym b => simp [syms] at hJ
+    | mm =>
+      have a : Go S 1 (mu S :: mu S :: (flat S J ++ X)) (flat S J ++ (X ++ [mu S, mu S])) := by
+        have := go_mu (S := S) (mu S :: (flat S J ++ X)) (by simp)
+        simpa using this
+      have b := ih hJ (X ++ [mu S, mu S])
+      have e : X ++ flat S (.mm :: J) = X ++ [mu S, mu S] ++ flat S J := by
+        simp [flat, Item.flat]
+      rw [e]
+      exact (a.trans b).mono (Nat.zero_le _)
+    | bb =>
+      have a : Go S 1 (om S :: mu S :: wAddr :: tAddr :: (wAddr + 1) :: tAddr :: (flat S J ++ X))
+          (wAddr :: tAddr :: (wAddr + 1) :: tAddr :: (flat S J ++ (X ++ [om S]))) := by
+        have := go_om (S := S)
+          (mu S :: wAddr :: tAddr :: (wAddr + 1) :: tAddr :: (flat S J ++ X)) (by simp)
+        simpa using this
+      have b : Go S 2 (wAddr :: tAddr :: (wAddr + 1) :: tAddr :: (flat S J ++ (X ++ [om S])))
+          (flat S J ++ (X ++ [om S, mu S, wAddr, tAddr, wAddr + 1, tAddr])) := by
+        have := go_ww (S := S) tAddr (tAddr :: (flat S J ++ (X ++ [om S]))) (by simp)
+        simpa using this
+      have c := ih hJ (X ++ [om S, mu S, wAddr, tAddr, wAddr + 1, tAddr])
+      have e : X ++ flat S (.bb :: J)
+          = X ++ [om S, mu S, wAddr, tAddr, wAddr + 1, tAddr] ++ flat S J := by
+        simp [flat, Item.flat]
+      rw [e]
+      exact ((a.trans b).trans c).mono (Nat.zero_le _)
+
+/-- Junk read from its second cell on turns into pairs `μ μ`. -/
+theorem odd_pass (J : List (Item k)) (hJ : syms J = []) :
+    ∀ (e : Nat) (Y : List Nat), Go S 0 ((flat S J ++ e :: Y).tail) (Y ++ flat S (odd J)) := by
+  induction J with
+  | nil => intro e Y; simpa [flat, odd] using Go.refl (S := S) Y
+  | cons x J ih =>
+    intro e Y
+    cases x with
+    | sym b => simp [syms] at hJ
+    | mm =>
+      have a : Go S 1 (mu S :: (flat S J ++ e :: Y))
+          ((flat S J ++ e :: (Y ++ [mu S, mu S])).tail) := by
+        have := go_mu (S := S) (flat S J ++ e :: Y) (by simp)
+        rwa [tail_append_cons] at this
+      have b := ih hJ e (Y ++ [mu S, mu S])
+      have h : Y ++ flat S (odd (.mm :: J)) = Y ++ [mu S, mu S] ++ flat S (odd J) := by
+        simp [flat, odd, Item.flat]
+      rw [h]
+      exact (a.trans b).mono (Nat.zero_le _)
+    | bb =>
+      have a : Go S 1 (mu S :: wAddr :: tAddr :: (wAddr + 1) :: tAddr :: (flat S J ++ e :: Y))
+          (tAddr :: (wAddr + 1) :: tAddr :: (flat S J ++ e :: (Y ++ [mu S, mu S]))) := by
+        have := go_mu (S := S)
+          (wAddr :: tAddr :: (wAddr + 1) :: tAddr :: (flat S J ++ e :: Y)) (by simp)
+        simpa using this
+      have b : Go S 2 (tAddr :: (wAddr + 1) :: tAddr :: (flat S J ++ e :: (Y ++ [mu S, mu S])))
+          ((flat S J ++ e :: (Y ++ [mu S, mu S, mu S, mu S])).tail) := by
+        have := go_tt (S := S) (wAddr + 1) (flat S J ++ e :: (Y ++ [mu S, mu S])) (by simp)
+        rw [List.append_assoc, tail_append_cons] at this
+        simpa using this
+      have c := ih hJ e (Y ++ [mu S, mu S, mu S, mu S])
+      have h : Y ++ flat S (odd (.bb :: J))
+          = Y ++ [mu S, mu S, mu S, mu S] ++ flat S (odd J) := by
+        simp [flat, odd, Item.flat]
+      rw [h]
+      exact ((a.trans b).trans c).mono (Nat.zero_le _)
+
+end Items
 
 end M2N17
 
