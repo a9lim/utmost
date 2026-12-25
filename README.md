@@ -34,7 +34,7 @@ decidable families are kernel-checked here for every `n` and every `m`
 
 - `D` — Decidable halting problem over all finite inputs, by a published proof: `(2,2)` (Pavlotskaya 1973; Kudlek 1996), `(3,2)` (Pavlotskaya 1978), plus `m=1` and `n=1`. Both cells of the rectangle are `D★` now.
 - `D?` — Claimed decidable without published proof: `(2,3)` with a halting transition (Pavlotskaya 1973). No cell carries this mark since 2026-12-25, when `(2,3)` was proved here.
-- `?` — Open, **no known Collatz-like machine**: `(4,2)` (the lone non-Collatz cell in the gap).
+- `?` — Open, **no known Collatz-like machine**: `(4,2)` (the lone non-Collatz cell in the gap). A Lean theorem (`Decidability.M4N2.decidedBy_of_core`) reduces it to a core of at most 91,814 of its 55,958,553 orbits, the machines seventeen proved families leave; most of those have a certificate found automatically, and a few hundred by estimate need proofs of their own ([`docs/STATUS.md`](docs/STATUS.md), decidability item 3).
 - `c` — Open, contains a Collatz-like simulator on general inputs: minimal antichain `(5,2)`, `(3,3)`, `(2,4)` (Michel 1993/2004/2014).
 - `C` — Open, contains a never-halting exact `3x+1` simulator: minimal antichain `(10,2)`, `(5,3)`, `(3,4)`, `(2,8)` (Baiocchi; Margenstern; Michel 2014).
 - `C!` — Open, contains an exact `3x+1` simulator that halts on the `2 ↔ 1` loop: minimal antichain `(13,2)`, `(6,3)`, `(5,4)` strictly inside the gap (Michel 2014).
