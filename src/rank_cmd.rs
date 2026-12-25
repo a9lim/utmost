@@ -8,6 +8,7 @@
 use std::collections::BTreeMap;
 use std::fs::File;
 use std::io::{BufWriter, Write};
+use std::path::Path;
 use std::sync::atomic::{AtomicUsize, Ordering};
 use std::thread;
 use std::time::Instant;
@@ -17,7 +18,7 @@ use crate::enumerate::{Enumerator, Table, MAX_CELLS};
 use crate::rank::{self, Found, Origin};
 use crate::regular::Mitm;
 use crate::survey::{Surveyor, MAX_DERIVED_STATES, MAX_SPAN};
-use crate::{emit, Machine};
+use crate::{cell, emit, Machine};
 
 /// A certificate that settles every small start configuration, and the rank
 /// search over it.
@@ -92,6 +93,8 @@ struct Row {
     conflicts: u64,
     tried: usize,
     micros: u64,
+    /// The certificate and rank, kept only when a class table is asked for.
+    entry: Option<cell::Entry>,
 }
 
 impl Row {
@@ -142,6 +145,7 @@ const USAGE: &str = "usage: utmost rank <SPEC> | <M> <N> [--from FILE] [--out FI
                    [--max-span L] [--max-steps S] [--max-states K] [--rounds R]
                    [--experiments E] [--learn-states K] [--splits K]
                    [--shapes D:B,D:B,...] [--conflicts N] [--lean IDENT]
+                   [--chunk-certs K] [--chunk-rows R] [--lean-root DIR] [--file-chunks J]
 
 Find a closed regular set of configurations that never halt (as `utmost
 decide` does) and a rank that falls at every step outside it: a list of
@@ -155,7 +159,14 @@ set that settles every small start configuration, the next K - 1 are tried.
 For one machine, print the levels found; --lean emits the machine, the closed
 set, the rank and the theorem that they decide the machine. For a class, do
 so for every machine with a halting transition (every K-th with --sample) and
-report the counts; --out lists the machines left without a rank.";
+report the counts; --out lists the machines left without a rank. With --lean
+MODULE a class run emits the Lean of the class instead: the table of all
+certificates and the kernel checks that `Utmost.Cell` assembles into a decider
+of the class, in chunks of at most --chunk-certs certificates (default 64) and
+--chunk-rows machine codes (default 1024). That is one module on standard
+output, or with --lean-root DIR files under the Lake source root DIR; there,
+--file-chunks J spreads the chunks over part modules of J chunks each, which
+Lake builds in parallel. The counts go to standard error.";
 
 /// Run `utmost rank` on its arguments (without the subcommand name).
 pub fn run(args: &[String]) -> Result<(), String> {
@@ -187,6 +198,8 @@ pub fn run(args: &[String]) -> Result<(), String> {
     let mut sample = 1u64;
     let mut out_path: Option<String> = None;
     let mut lean: Option<String> = None;
+    let mut layout = cell::Layout { max_certs: 64, max_rows: 1024, file_chunks: 0 };
+    let mut lean_root: Option<String> = None;
     while i < args.len() {
         let flag = args[i].as_str();
         i += 1;
@@ -206,6 +219,10 @@ pub fn run(args: &[String]) -> Result<(), String> {
             "--sample" => sample = val.parse().map_err(|_| bad())?,
             "--out" => out_path = Some(val.clone()),
             "--lean" => lean = Some(val.clone()),
+            "--chunk-certs" => layout.max_certs = val.parse().map_err(|_| bad())?,
+            "--chunk-rows" => layout.max_rows = val.parse().map_err(|_| bad())?,
+            "--file-chunks" => layout.file_chunks = val.parse().map_err(|_| bad())?,
+            "--lean-root" => lean_root = Some(val.clone()),
             "--from" => tables = Some(read_machine_list(val, m, n)?),
             _ => return Err(format!("unknown flag '{flag}'")),
         }
@@ -214,13 +231,23 @@ pub fn run(args: &[String]) -> Result<(), String> {
     if split.max_span == 0 || split.max_span > MAX_SPAN || sample == 0 || max_splits == 0 {
         return Err(USAGE.to_string());
     }
+    if layout.max_certs == 0 || layout.max_rows == 0 {
+        return Err("--chunk-certs and --chunk-rows must be positive".into());
+    }
+    if lean_root.is_none() && layout.file_chunks > 0 {
+        return Err("--file-chunks writes several modules and needs --lean-root".into());
+    }
+    if lean_root.is_some() && !(class && lean.is_some()) {
+        return Err("--lean-root goes with --lean on a class".into());
+    }
     if !class {
         let table = tables.as_ref().and_then(|l| l.first().copied()).unwrap();
         return one(&table, split, &effort, learn_states, max_splits, lean.as_deref());
     }
-    if lean.is_some() {
-        return Err("--lean is for one machine".into());
+    if lean.is_some() && (tables.is_some() || sample > 1) {
+        return Err("--lean for a class needs every machine of it: drop --from and --sample".into());
     }
+    let keep = lean.is_some();
 
     let started = Instant::now();
     let init = || {
@@ -247,6 +274,7 @@ pub fn run(args: &[String]) -> Result<(), String> {
                 conflicts: 0,
                 tried: 0,
                 micros,
+                entry: None,
             },
             Some(r) => Row {
                 machine,
@@ -257,6 +285,8 @@ pub fn run(args: &[String]) -> Result<(), String> {
                 conflicts: r.found.conflicts,
                 tried: r.tried,
                 micros,
+                entry: (keep && r.found.remaining == 0)
+                    .then(|| cell::Entry { table: *t, cert: r.cert, levels: r.found.levels }),
             },
         });
     };
@@ -348,7 +378,14 @@ pub fn run(args: &[String]) -> Result<(), String> {
             most_classes = Some(row);
         }
     }
-    println!(
+    // With --lean the module goes to standard output and the counts to
+    // standard error.
+    macro_rules! say {
+        ($($t:tt)*) => {
+            if keep { eprintln!($($t)*) } else { println!($($t)*) }
+        };
+    }
+    say!(
         "class=({m}, {n}) machines={}{} max_span={} max_steps={} rounds<={} experiments<={} learn_states={learn_states} splits<={max_splits}",
         rows.len(),
         if sample > 1 { format!(" (sample 1 in {sample})") } else { String::new() },
@@ -358,24 +395,24 @@ pub fn run(args: &[String]) -> Result<(), String> {
         split.experiments
     );
     let shapes: Vec<String> = effort.shapes.iter().map(|&(d, b)| format!("{d}:{b}")).collect();
-    println!(
+    say!(
         "solver shapes (dimension:largest entry): {}; conflicts per machine <= {}",
         shapes.join(","),
         effort.total_conflicts
     );
-    println!("closed set and rank, both checked: {ranked}");
-    println!("  of which free levels only (no solver): {free_only}");
-    println!("  of which no level at all (nothing steps between unmarked classes): {no_levels}");
-    println!("  of which over a later closed set than the smallest: {later_split}");
-    println!("closed set but no rank: {stuck}");
-    println!("no closed set settles the small start configurations: {no_split}");
+    say!("closed set and rank, both checked: {ranked}");
+    say!("  of which free levels only (no solver): {free_only}");
+    say!("  of which no level at all (nothing steps between unmarked classes): {no_levels}");
+    say!("  of which over a later closed set than the smallest: {later_split}");
+    say!("closed set but no rank: {stuck}");
+    say!("no closed set settles the small start configurations: {no_split}");
     let hist = |map: &BTreeMap<usize, u64>| map.iter().map(|(k, v)| format!("{k}:{v}")).collect::<Vec<_>>().join(" ");
-    println!("levels per rank (levels:machines): {}", hist(&by_levels));
+    say!("levels per rank (levels:machines): {}", hist(&by_levels));
     let origins = |map: &BTreeMap<Origin, u64>| {
         map.iter().map(|(&k, v)| format!("{}:{v}", origin_name(k))).collect::<Vec<_>>().join(" ")
     };
-    println!("levels by kind (kind:levels): {}", origins(&by_origin));
-    println!("machines by hardest level (kind:machines): {}", origins(&by_hardest));
+    say!("levels by kind (kind:levels): {}", origins(&by_origin));
+    say!("machines by hardest level (kind:machines): {}", origins(&by_hardest));
     let describe = |r: &Row| {
         let (kl, kr, source) = r.split.as_ref().unwrap();
         format!(
@@ -389,15 +426,15 @@ pub fn run(args: &[String]) -> Result<(), String> {
         )
     };
     if let Some(r) = most_levels {
-        println!("most levels: {}", describe(r));
+        say!("most levels: {}", describe(r));
     }
     if let Some(r) = most_classes {
-        println!("largest certificate: {}", describe(r));
+        say!("largest certificate: {}", describe(r));
     }
     if let Some(r) = slowest {
-        println!("slowest machine: {} {:.3}s", r.machine, r.micros as f64 / 1e6);
+        say!("slowest machine: {} {:.3}s", r.machine, r.micros as f64 / 1e6);
     }
-    println!(
+    say!(
         "solver conflicts: {conflicts}; time: {wall:.1}s wall on {threads} threads, {:.1}s summed over machines",
         cpu as f64 / 1e6
     );
@@ -430,9 +467,60 @@ pub fn run(args: &[String]) -> Result<(), String> {
                 .map_err(io)?,
             }
         }
-        println!("wrote {written} machines without a rank to {path}");
+        say!("wrote {written} machines without a rank to {path}");
+    }
+    if let Some(namespace) = lean {
+        if ranked as usize != rows.len() {
+            return Err(format!(
+                "{} of {} machines have no rank, so the class has no table",
+                rows.len() - ranked as usize,
+                rows.len()
+            ));
+        }
+        let entries: Vec<cell::Entry> = rows.into_iter().filter_map(|r| r.entry).collect();
+        let command = format!("utmost rank {}", args.join(" "));
+        let modules = cell::emit_lean(m, n, &entries, layout, &namespace, &command);
+        match lean_root {
+            None => print!("{}", modules[0].text),
+            Some(root) => write_modules(&root, &namespace, &modules)?,
+        }
     }
     Ok(())
+}
+
+/// Write emitted modules under the Lake source root `root`, each at the path
+/// its name gives. Part modules left over from an earlier, longer layout would
+/// sit there unimported, so finding one is an error.
+fn write_modules(root: &str, module: &str, modules: &[cell::Module]) -> Result<(), String> {
+    let path = |name: &str| Path::new(root).join(format!("{}.lean", name.replace('.', "/")));
+    for module in modules {
+        let file = path(&module.name);
+        let io = |e: std::io::Error| format!("{}: {e}", file.display());
+        if let Some(dir) = file.parent() {
+            std::fs::create_dir_all(dir).map_err(io)?;
+        }
+        std::fs::write(&file, &module.text).map_err(io)?;
+        eprintln!("wrote {} ({} bytes)", file.display(), module.text.len());
+    }
+    let dir = path(module).with_extension("");
+    let mut stale: Vec<String> = Vec::new();
+    if let Ok(listing) = std::fs::read_dir(&dir) {
+        for item in listing.flatten() {
+            let name = item.file_name().to_string_lossy().into_owned();
+            let number = name.strip_prefix("Part").and_then(|r| r.strip_suffix(".lean"));
+            if number.is_some_and(|k| !k.is_empty() && k.bytes().all(|b| b.is_ascii_digit()))
+                && !modules.iter().any(|m| path(&m.name) == item.path())
+            {
+                stale.push(item.path().display().to_string());
+            }
+        }
+    }
+    if stale.is_empty() {
+        Ok(())
+    } else {
+        stale.sort();
+        Err(format!("part modules from an earlier layout are left over, delete them: {}", stale.join(" ")))
+    }
 }
 
 /// `utmost rank <SPEC>`: one machine, with its levels listed or as Lean.

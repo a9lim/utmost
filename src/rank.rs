@@ -803,16 +803,16 @@ fn packed_hex(fields: &[u32], bits: usize) -> String {
     s
 }
 
-/// Emit `def <name>Rank : List Utmost.Level` in the packed layout
+/// The levels as Lean terms of type `Utmost.Level`, in the packed layout
 /// `Utmost.Level.ofPacked m n kL kR d bits l0 r0 aL aR w` reads: every table
 /// one natural number of `bits`-bit fields in the index order of [`Level`].
-pub fn emit_lean(c: &Mitm, levels: &[Level], name: &str) -> String {
-    let rows: Vec<String> = levels
+pub fn lean_levels(c: &Mitm, levels: &[Level]) -> Vec<String> {
+    levels
         .iter()
         .map(|l| {
             let bits = (32 - l.max_entry().leading_zeros()).max(1) as usize;
             format!(
-                "  .ofPacked {} {} {} {} {} {} {} {} {} {} {}",
+                ".ofPacked {} {} {} {} {} {} {} {} {} {} {}",
                 c.m,
                 c.n,
                 c.kl,
@@ -826,7 +826,12 @@ pub fn emit_lean(c: &Mitm, levels: &[Level], name: &str) -> String {
                 packed_hex(&l.w, bits)
             )
         })
-        .collect();
+        .collect()
+}
+
+/// Emit `def <name>Rank : List Utmost.Level`.
+pub fn emit_lean(c: &Mitm, levels: &[Level], name: &str) -> String {
+    let rows: Vec<String> = lean_levels(c, levels).iter().map(|r| format!("  {r}")).collect();
     format!("def {name}Rank : List Utmost.Level := [\n{}]\n", rows.join(",\n"))
 }
 

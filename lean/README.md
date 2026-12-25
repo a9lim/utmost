@@ -28,6 +28,17 @@ UTM encoders (`StandardUTMWitness` / `UniformUTMWitness`) must be computable
   a marked set of classes, the boolean `Mitm.check`, and its soundness
   `Mitm.not_halts_of_check`. `Mitm.ofTables` is the literal form
   `utmost closed … --lean` emits.
+- `Utmost/Rank.lean` — The halting half of a per-machine decision: a list of
+  weighted automata over a `Mitm`'s side automata whose values fall
+  lexicographically at every step outside the closed set (`Rank.check`), the
+  decider that simulates until the machine halts or enters the set
+  (`Rank.decide`), and `machineDecidedBy_of_rank`.
+- `Utmost/Cell.lean` — From one machine to a class. Machines are numbered by
+  their tables (`TM.code`, `TM.ofCode`); a row of a class table passes
+  (`Cell.rowOK`) if the machine has no halting transition, or a symmetry
+  lowers its code, or its certificate checks. `Cell.decide` is the decider of
+  the class and `Cell.decidedBy_of_covered` its correctness, from kernel
+  checks of the rows in chunks. This is what every decidable cell reuses.
 - `Utmost/Universality.lean` — `Type`-level computable universality witnesses
   (`UniformUTMWitness`, `StandardUTMWitness`) reducing arbitrary finite-tape
   binary Turing machine halting to `U`.
@@ -57,6 +68,12 @@ UTM encoders (`StandardUTMWitness` / `UniformUTMWitness`) must be computable
 - `Decidability.lean` — Root import for proved decidable cells (`Decidability/M2N3.lean`, `M4N2.lean`, …).
 - `Decidability/Samples.lean` — Four emitted non-halting certificates checked
   by `decide +kernel`. They exercise the format; no cell rests on them.
+- `Decidability/M2N2.lean` — The class `(2, 2)`: `Decidability.M2N2.decide` and
+  `Decidability.M2N2.decidedBy : DecidedBy decide`. Its table,
+  `Decidability/M2N2/Table.lean` and the modules under `Decidability/M2N2/Table/`,
+  is emitted by
+  `utmost rank 2 2 --lean Decidability.M2N2.Table --lean-root lean --file-chunks 2`
+  and is not edited by hand.
 - `Universality.lean` — Root import for proved standard UTM cells (`Universality/M2N17.lean`, `M14N2.lean`, …).
 
 ## Building

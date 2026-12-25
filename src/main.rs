@@ -59,6 +59,7 @@ USAGE:
   utmost decide <SPEC> | <M> <N> [--max-span <L>] [--max-steps <S>] [--experiments <E>]
                         [--from <FILE>] [--threads <T>] [--out <FILE>]
   utmost rank   <SPEC> | <M> <N> [--lean <IDENT>] [--sample <K>] [--threads <T>] [--out <FILE>]
+                        [--lean-root <DIR>] [--file-chunks <J>]
   utmost closed <SPEC> [--start <CONFIG>] [--windows <W>] [--side left|right]
                        [--experiments <E> | --depth <D> | --search <K>]
                        [--minimize] [--lean <IDENT>]
