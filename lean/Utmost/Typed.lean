@@ -1021,6 +1021,670 @@ theorem lemma2 {M : TM m n} {tb : Table m n} {F K : Nat} (hC : Consistent M tb F
     Ends M q (start w) :=
   ends_of_len hC hG w.length w t q hw hent hans fun _ hi => getD_of_length_le _ _ _ hi
 
+/-! ## A side known through finitely many states, and the system that follows a run
+
+Whatever is known of a side, a finite list of words (`Margin`) or a typing,
+enters the decision in one form: finitely many states of the margin, and for
+each state and entering state an answer that is right. -/
+
+open PConf
+
+/-- A side of `M`, the right one. `Holds a f P`: the cells of the tape `f`
+    from `P` outward are in state `a`. A blank margin is in state `0`, and the
+    answers are right. -/
+structure Side (M : TM m n) where
+  size : Nat
+  ans : Nat → Fin m → Ans m
+  Holds : Nat → (Int → Fin n) → Int → Prop
+  lt : ∀ a f P, Holds a f P → a < size
+  blank : ∀ f P, (∀ x, P ≤ x → f x = blank n) → Holds 0 f P
+  ext : ∀ a f g P, (∀ x, P ≤ x → f x = g x) → Holds a f P → Holds a g P
+  sound : ∀ a (c : PConf m n), Holds a c.f c.p → entryB M c.q = true →
+    match ans a c.q with
+    | .halts => ∃ j, halting M (iter M j c)
+    | .never => ∀ j, ¬ halting M (iter M j c)
+    | .returns r a' => ∃ j, (∀ i, i ≤ j → ¬ halting M (iter M i c)) ∧
+        (iter M (j + 1) c).q = r ∧ (iter M (j + 1) c).p = c.p - 1 ∧
+        Holds a' (iter M (j + 1) c).f c.p ∧ ∀ x, x < c.p → (iter M (j + 1) c).f x = c.f x
+
+/-- The same for a side of the mirror image, read on the left of `M`. -/
+theorem Side.sound_left {M : TM m n} (S : Side M.reflect) (a : Nat) (c : PConf m n)
+    (hH : S.Holds a (fun x => c.f (-x)) (-c.p)) (hq : entryB M.reflect c.q = true) :
+    match S.ans a c.q with
+    | .halts => ∃ j, halting M (iter M j c)
+    | .never => ∀ j, ¬ halting M (iter M j c)
+    | .returns r a' => ∃ j, (∀ i, i ≤ j → ¬ halting M (iter M i c)) ∧
+        (iter M (j + 1) c).q = r ∧ (iter M (j + 1) c).p = c.p + 1 ∧
+        S.Holds a' (fun x => (iter M (j + 1) c).f (-x)) (-c.p) ∧
+        ∀ x, c.p < x → (iter M (j + 1) c).f x = c.f x := by
+  have hs := S.sound a c.reflect hH hq
+  have hq' : c.reflect.q = c.q := rfl
+  rw [hq'] at hs
+  cases ha : S.ans a c.q with
+  | halts =>
+    rw [ha] at hs
+    obtain ⟨j, hj⟩ := hs
+    rw [iter_reflect] at hj
+    exact ⟨j, (halting_reflect M _).1 hj⟩
+  | never =>
+    rw [ha] at hs
+    intro j hj
+    refine hs j ?_
+    rw [iter_reflect]
+    exact (halting_reflect M _).2 hj
+  | returns r a' =>
+    rw [ha] at hs
+    obtain ⟨j, h1, h2, h3, h4, h5⟩ := hs
+    rw [iter_reflect] at h2 h3 h4 h5
+    have e1 : (iter M (j + 1) c).reflect.p = -(iter M (j + 1) c).p := rfl
+    have e2 : c.reflect.p = -c.p := rfl
+    refine ⟨j, fun i hi hh => h1 i hi ?_, h2, by omega, h4, fun x hx => ?_⟩
+    · rw [iter_reflect]
+      exact (halting_reflect M _).2 hh
+    · have h6 := h5 (-x) (by omega)
+      have e3 : (iter M (j + 1) c).reflect.f (-x) = (iter M (j + 1) c).f (- -x) := rfl
+      have e4 : c.reflect.f (-x) = c.f (- -x) := rfl
+      rw [e3, e4, Int.neg_neg] at h6
+      exact h6
+
+/-- A state of the system: the machine's state, the cells given as a zipper,
+    and a state for each margin. -/
+structure AState (m n : Nat) where
+  q : Fin m
+  t : Tape n
+  aL : Nat
+  aR : Nat
+
+/-- What a step of the system gives. -/
+inductive ARes (m n : Nat) where
+  | halted
+  | never
+  | next (σ : AState m n)
+
+/-- One step of the system: an instruction on the cells given, and with it,
+    if the head leaves them, the answer of that margin. -/
+def astep (M : TM m n) (ansL ansR : Nat → Fin m → Ans m) (σ : AState m n) : ARes m n :=
+  match M.trans σ.q σ.t.head with
+  | .halt => .halted
+  | .step w d q' =>
+    match d with
+    | .R =>
+      match σ.t.right with
+      | x :: xs => .next ⟨q', ⟨w :: σ.t.left, x, xs⟩, σ.aL, σ.aR⟩
+      | [] =>
+        match ansR σ.aR q' with
+        | .halts => .halted
+        | .never => .never
+        | .returns r a' => .next ⟨r, ⟨σ.t.left, w, []⟩, σ.aL, a'⟩
+    | .L =>
+      match σ.t.left with
+      | x :: xs => .next ⟨q', ⟨xs, x, w :: σ.t.right⟩, σ.aL, σ.aR⟩
+      | [] =>
+        match ansL σ.aL q' with
+        | .halts => .halted
+        | .never => .never
+        | .returns r a' => .next ⟨r, ⟨[], w, σ.t.right⟩, a', σ.aR⟩
+
+/-- Up to `k` steps of the system. -/
+def arun (M : TM m n) (ansL ansR : Nat → Fin m → Ans m) : Nat → AState m n → ARes m n
+  | 0, σ => .next σ
+  | k + 1, σ =>
+    match astep M ansL ansR σ with
+    | .next σ' => arun M ansL ansR k σ'
+    | .halted => .halted
+    | .never => .never
+
+/-- The configuration `c` is in the state `σ` of the system: the head is on
+    the cells given, they hold the zipper, and each margin is in its state. -/
+structure Rel {M : TM m n} (SL : Side M.reflect) (SR : Side M) (σ : AState m n)
+    (c : PConf m n) : Prop where
+  q : c.q = σ.q
+  head : c.f c.p = σ.t.head
+  left : ∀ i : Nat, i < σ.t.left.length → c.f (c.p - 1 - i) = σ.t.left.getD i (blank n)
+  right : ∀ i : Nat, i < σ.t.right.length → c.f (c.p + 1 + i) = σ.t.right.getD i (blank n)
+  hR : SR.Holds σ.aR c.f (c.p + 1 + σ.t.right.length)
+  hL : SL.Holds σ.aL (fun x => c.f (-x)) (-(c.p - 1 - σ.t.left.length))
+
+omit [NeZero n] in
+theorem astep_halt {M : TM m n} {ansL ansR : Nat → Fin m → Ans m} {σ : AState m n}
+    (h : M.trans σ.q σ.t.head = .halt) : astep M ansL ansR σ = .halted := by
+  simp only [astep, h]
+
+omit [NeZero n] in
+theorem astep_R_cons {M : TM m n} {ansL ansR : Nat → Fin m → Ans m} {σ : AState m n}
+    {w x : Fin n} {xs : List (Fin n)} {q' : Fin m} (h : M.trans σ.q σ.t.head = .step w .R q')
+    (hr : σ.t.right = x :: xs) :
+    astep M ansL ansR σ = .next ⟨q', ⟨w :: σ.t.left, x, xs⟩, σ.aL, σ.aR⟩ := by
+  simp only [astep, h, hr]
+
+omit [NeZero n] in
+theorem astep_R_nil {M : TM m n} {ansL ansR : Nat → Fin m → Ans m} {σ : AState m n}
+    {w : Fin n} {q' : Fin m} (h : M.trans σ.q σ.t.head = .step w .R q') (hr : σ.t.right = []) :
+    astep M ansL ansR σ =
+      match ansR σ.aR q' with
+      | .halts => .halted
+      | .never => .never
+      | .returns r a' => .next ⟨r, ⟨σ.t.left, w, []⟩, σ.aL, a'⟩ := by
+  simp only [astep, h, hr]
+
+omit [NeZero n] in
+theorem astep_L_cons {M : TM m n} {ansL ansR : Nat → Fin m → Ans m} {σ : AState m n}
+    {w x : Fin n} {xs : List (Fin n)} {q' : Fin m} (h : M.trans σ.q σ.t.head = .step w .L q')
+    (hl : σ.t.left = x :: xs) :
+    astep M ansL ansR σ = .next ⟨q', ⟨xs, x, w :: σ.t.right⟩, σ.aL, σ.aR⟩ := by
+  simp only [astep, h, hl]
+
+omit [NeZero n] in
+theorem astep_L_nil {M : TM m n} {ansL ansR : Nat → Fin m → Ans m} {σ : AState m n}
+    {w : Fin n} {q' : Fin m} (h : M.trans σ.q σ.t.head = .step w .L q') (hl : σ.t.left = []) :
+    astep M ansL ansR σ =
+      match ansL σ.aL q' with
+      | .halts => .halted
+      | .never => .never
+      | .returns r a' => .next ⟨r, ⟨[], w, σ.t.right⟩, a', σ.aR⟩ := by
+  simp only [astep, h, hl]
+
+/-- What one step of the system says of the run. -/
+theorem rel_step {M : TM m n} (SL : Side M.reflect) (SR : Side M) {σ : AState m n}
+    {c : PConf m n} (h : Rel SL SR σ c) :
+    match astep M SL.ans SR.ans σ with
+    | .halted => ∃ j, halting M (iter M j c)
+    | .never => ∀ j, ¬ halting M (iter M j c)
+    | .next σ' => ∃ j, (∀ i, i ≤ j → ¬ halting M (iter M i c)) ∧
+        Rel SL SR σ' (iter M (j + 1) c) := by
+  cases hM : M.trans σ.q σ.t.head with
+  | halt =>
+    rw [astep_halt hM]
+    refine ⟨0, ?_⟩
+    show M.trans c.q (c.f c.p) = .halt
+    rw [h.q, h.head]
+    exact hM
+  | step w d q' =>
+    have hM' : M.trans c.q (c.f c.p) = .step w d q' := by rw [h.q, h.head]; exact hM
+    have hnh : ¬ halting M c := fun hh => by
+      have : M.trans c.q (c.f c.p) = .halt := hh
+      rw [hM'] at this
+      exact nomatch this
+    have hpn : (next M c).p = c.p + d.delta := next_p_of_step hM'
+    have hself : (next M c).f c.p = w := next_f_self_of_step hM'
+    have hqn : (next M c).q = q' := next_q_of_step hM'
+    have hne : ∀ x, x ≠ c.p → (next M c).f x = c.f x := fun x hx => next_f_of_ne M c hx
+    have hR1 : SR.Holds σ.aR (next M c).f (c.p + 1 + σ.t.right.length) :=
+      SR.ext _ _ _ _ (fun x hx => (hne x (by omega)).symm) h.hR
+    have hL1 : SL.Holds σ.aL (fun x => (next M c).f (-x)) (-(c.p - 1 - σ.t.left.length)) :=
+      SL.ext _ _ _ _ (fun x hx => (hne (-x) (by omega)).symm) h.hL
+    have h0 : ∀ i, i ≤ 0 → ¬ halting M (iter M i c) := fun i hi => by
+      have e : i = 0 := by omega
+      rw [e]
+      exact hnh
+    have hleft := h.left
+    have hright := h.right
+    cases d with
+    | R =>
+      have hd : Dir.R.delta = 1 := rfl
+      cases hr : σ.t.right with
+      | cons x xs =>
+        rw [astep_R_cons hM hr]
+        rw [hr] at hright hR1
+        rw [List.length_cons] at hright hR1
+        refine ⟨0, h0, hqn, ?_, ?_, ?_, ?_, ?_⟩
+        · show (next M c).f (next M c).p = x
+          have e : (next M c).p = c.p + 1 + ((0 : Nat) : Int) := by omega
+          rw [e, hne _ (by omega), hright 0 (by omega), List.getD_cons_zero]
+        · intro i hi
+          show (next M c).f ((next M c).p - 1 - i) = (w :: σ.t.left).getD i (blank n)
+          cases i with
+          | zero =>
+            have e : (next M c).p - 1 - ((0 : Nat) : Int) = c.p := by omega
+            rw [e, hself, List.getD_cons_zero]
+          | succ i =>
+            have hi' : i + 1 < σ.t.left.length + 1 := hi
+            have e : (next M c).p - 1 - ((i + 1 : Nat) : Int) = c.p - 1 - (i : Int) := by omega
+            rw [e, hne _ (by omega), List.getD_cons_succ]
+            exact hleft i (by omega)
+        · intro i hi
+          have hi' : i < xs.length := hi
+          show (next M c).f ((next M c).p + 1 + i) = xs.getD i (blank n)
+          have e : (next M c).p + 1 + (i : Int) = c.p + 1 + ((i + 1 : Nat) : Int) := by omega
+          rw [e, hne _ (by omega), hright (i + 1) (by omega), List.getD_cons_succ]
+        · show SR.Holds σ.aR (next M c).f ((next M c).p + 1 + (xs.length : Nat))
+          have e : (next M c).p + 1 + (xs.length : Int) = c.p + 1 + ((xs.length + 1 : Nat) : Int) := by
+            omega
+          rw [e]
+          exact hR1
+        · show SL.Holds σ.aL (fun x => (next M c).f (-x))
+            (-((next M c).p - 1 - ((σ.t.left.length + 1 : Nat) : Int)))
+          have e : (next M c).p - 1 - ((σ.t.left.length + 1 : Nat) : Int) =
+              c.p - 1 - (σ.t.left.length : Int) := by omega
+          rw [e]
+          exact hL1
+      | nil =>
+        rw [astep_R_nil hM hr]
+        rw [hr] at hR1
+        have hH : SR.Holds σ.aR (next M c).f (next M c).p := by
+          have e : (next M c).p = c.p + 1 + ((([] : List (Fin n)).length : Nat) : Int) := by
+            show (next M c).p = c.p + 1 + ((0 : Nat) : Int)
+            omega
+          rw [e]
+          exact hR1
+        have hent : entryB M (next M c).q = true := by
+          rw [hqn]
+          exact entry_of_step hM'
+        have hs := SR.sound σ.aR (next M c) hH hent
+        rw [hqn] at hs
+        cases ha : SR.ans σ.aR q' with
+        | halts =>
+          rw [ha] at hs
+          obtain ⟨j, hj⟩ := hs
+          exact ⟨j + 1, by rw [iter_succ']; exact hj⟩
+        | never =>
+          rw [ha] at hs
+          intro j
+          cases j with
+          | zero => exact hnh
+          | succ j =>
+            rw [iter_succ']
+            exact hs j
+        | returns r a' =>
+          rw [ha] at hs
+          obtain ⟨j, h1, h2, h3, h4, h5⟩ := hs
+          refine ⟨j + 1, ?_, ?_⟩
+          · intro i hi
+            cases i with
+            | zero => exact hnh
+            | succ i =>
+              rw [iter_succ']
+              exact h1 i (by omega)
+          · rw [iter_succ']
+            refine ⟨h2, ?_, ?_, ?_, ?_, ?_⟩
+            · show (iter M (j + 1) (next M c)).f (iter M (j + 1) (next M c)).p = w
+              rw [h3, h5 _ (by omega)]
+              have e : (next M c).p - 1 = c.p := by omega
+              rw [e]
+              exact hself
+            · intro i hi
+              show (iter M (j + 1) (next M c)).f ((iter M (j + 1) (next M c)).p - 1 - i) =
+                σ.t.left.getD i (blank n)
+              rw [h3, h5 _ (by omega), hne _ (by omega)]
+              have e : (next M c).p - 1 - 1 - (i : Int) = c.p - 1 - i := by omega
+              rw [e]
+              exact hleft i hi
+            · intro i hi
+              exact absurd hi (Nat.not_lt_zero i)
+            · show SR.Holds a' (iter M (j + 1) (next M c)).f
+                ((iter M (j + 1) (next M c)).p + 1 + ((0 : Nat) : Int))
+              have e : (iter M (j + 1) (next M c)).p + 1 + ((0 : Nat) : Int) = (next M c).p := by
+                omega
+              rw [e]
+              exact h4
+            · show SL.Holds σ.aL (fun x => (iter M (j + 1) (next M c)).f (-x))
+                (-((iter M (j + 1) (next M c)).p - 1 - (σ.t.left.length : Int)))
+              have e : (iter M (j + 1) (next M c)).p - 1 - (σ.t.left.length : Int) =
+                  c.p - 1 - (σ.t.left.length : Int) := by omega
+              rw [e]
+              exact SL.ext _ _ _ _ (fun x hx => (h5 (-x) (by omega)).symm) hL1
+    | L =>
+      have hd : Dir.L.delta = -1 := rfl
+      cases hl : σ.t.left with
+      | cons x xs =>
+        rw [astep_L_cons hM hl]
+        rw [hl] at hleft hL1
+        rw [List.length_cons] at hleft hL1
+        refine ⟨0, h0, hqn, ?_, ?_, ?_, ?_, ?_⟩
+        · show (next M c).f (next M c).p = x
+          have e : (next M c).p = c.p - 1 - ((0 : Nat) : Int) := by omega
+          rw [e, hne _ (by omega), hleft 0 (by omega), List.getD_cons_zero]
+        · intro i hi
+          have hi' : i < xs.length := hi
+          show (next M c).f ((next M c).p - 1 - i) = xs.getD i (blank n)
+          have e : (next M c).p - 1 - (i : Int) = c.p - 1 - ((i + 1 : Nat) : Int) := by omega
+          rw [e, hne _ (by omega), hleft (i + 1) (by omega), List.getD_cons_succ]
+        · intro i hi
+          show (next M c).f ((next M c).p + 1 + i) = (w :: σ.t.right).getD i (blank n)
+          cases i with
+          | zero =>
+            have e : (next M c).p + 1 + ((0 : Nat) : Int) = c.p := by omega
+            rw [e, hself, List.getD_cons_zero]
+          | succ i =>
+            have hi' : i + 1 < σ.t.right.length + 1 := hi
+            have e : (next M c).p + 1 + ((i + 1 : Nat) : Int) = c.p + 1 + (i : Int) := by omega
+            rw [e, hne _ (by omega), List.getD_cons_succ]
+            exact hright i (by omega)
+        · show SR.Holds σ.aR (next M c).f
+            ((next M c).p + 1 + ((σ.t.right.length + 1 : Nat) : Int))
+          have e : (next M c).p + 1 + ((σ.t.right.length + 1 : Nat) : Int) =
+              c.p + 1 + (σ.t.right.length : Int) := by omega
+          rw [e]
+          exact hR1
+        · show SL.Holds σ.aL (fun x => (next M c).f (-x))
+            (-((next M c).p - 1 - (xs.length : Int)))
+          have e : (next M c).p - 1 - (xs.length : Int) =
+              c.p - 1 - ((xs.length + 1 : Nat) : Int) := by omega
+          rw [e]
+          exact hL1
+      | nil =>
+        rw [astep_L_nil hM hl]
+        rw [hl] at hL1
+        have hH : SL.Holds σ.aL (fun x => (next M c).f (-x)) (-(next M c).p) := by
+          have e : -(next M c).p = -(c.p - 1 - ((([] : List (Fin n)).length : Nat) : Int)) := by
+            show -(next M c).p = -(c.p - 1 - ((0 : Nat) : Int))
+            omega
+          rw [e]
+          exact hL1
+        have hM2 : M.reflect.trans c.q (c.f c.p) = .step w .R q' := by
+          show (match M.trans c.q (c.f c.p) with
+            | .halt => Action.halt
+            | .step w d q' => Action.step w d.flip q') = _
+          rw [hM']
+          rfl
+        have hent : entryB M.reflect (next M c).q = true := by
+          rw [hqn]
+          exact entry_of_step hM2
+        have hs := SL.sound_left σ.aL (next M c) hH hent
+        rw [hqn] at hs
+        cases ha : SL.ans σ.aL q' with
+        | halts =>
+          rw [ha] at hs
+          obtain ⟨j, hj⟩ := hs
+          exact ⟨j + 1, by rw [iter_succ']; exact hj⟩
+        | never =>
+          rw [ha] at hs
+          intro j
+          cases j with
+          | zero => exact hnh
+          | succ j =>
+            rw [iter_succ']
+            exact hs j
+        | returns r a' =>
+          rw [ha] at hs
+          obtain ⟨j, h1, h2, h3, h4, h5⟩ := hs
+          refine ⟨j + 1, ?_, ?_⟩
+          · intro i hi
+            cases i with
+            | zero => exact hnh
+            | succ i =>
+              rw [iter_succ']
+              exact h1 i (by omega)
+          · rw [iter_succ']
+            refine ⟨h2, ?_, ?_, ?_, ?_, ?_⟩
+            · show (iter M (j + 1) (next M c)).f (iter M (j + 1) (next M c)).p = w
+              rw [h3, h5 _ (by omega)]
+              have e : (next M c).p + 1 = c.p := by omega
+              rw [e]
+              exact hself
+            · intro i hi
+              exact absurd hi (Nat.not_lt_zero i)
+            · intro i hi
+              show (iter M (j + 1) (next M c)).f ((iter M (j + 1) (next M c)).p + 1 + i) =
+                σ.t.right.getD i (blank n)
+              rw [h3, h5 _ (by omega), hne _ (by omega)]
+              have e : (next M c).p + 1 + 1 + (i : Int) = c.p + 1 + i := by omega
+              rw [e]
+              exact hright i hi
+            · show SR.Holds σ.aR (iter M (j + 1) (next M c)).f
+                ((iter M (j + 1) (next M c)).p + 1 + (σ.t.right.length : Int))
+              have e : (iter M (j + 1) (next M c)).p + 1 + (σ.t.right.length : Int) =
+                  c.p + 1 + (σ.t.right.length : Int) := by omega
+              rw [e]
+              exact SR.ext _ _ _ _ (fun x hx => (h5 x (by omega)).symm) hR1
+            · show SL.Holds a' (fun x => (iter M (j + 1) (next M c)).f (-x))
+                (-((iter M (j + 1) (next M c)).p - 1 - ((0 : Nat) : Int)))
+              have e : -((iter M (j + 1) (next M c)).p - 1 - ((0 : Nat) : Int)) =
+                  -(next M c).p := by omega
+              rw [e]
+              exact h4
+
+omit [NeZero n] in
+theorem arun_succ_next {M : TM m n} {ansL ansR : Nat → Fin m → Ans m} {k : Nat}
+    {σ σ' : AState m n} (h : astep M ansL ansR σ = .next σ') :
+    arun M ansL ansR (k + 1) σ = arun M ansL ansR k σ' := by
+  simp only [arun, h]
+
+omit [NeZero n] in
+theorem arun_succ_halted {M : TM m n} {ansL ansR : Nat → Fin m → Ans m} {k : Nat}
+    {σ : AState m n} (h : astep M ansL ansR σ = .halted) :
+    arun M ansL ansR (k + 1) σ = .halted := by
+  simp only [arun, h]
+
+omit [NeZero n] in
+theorem arun_succ_never {M : TM m n} {ansL ansR : Nat → Fin m → Ans m} {k : Nat}
+    {σ : AState m n} (h : astep M ansL ansR σ = .never) :
+    arun M ansL ansR (k + 1) σ = .never := by
+  simp only [arun, h]
+
+omit [NeZero n] in
+theorem arun_add (M : TM m n) (ansL ansR : Nat → Fin m → Ans m) :
+    ∀ (a b : Nat) (σ : AState m n),
+      arun M ansL ansR (a + b) σ =
+        match arun M ansL ansR a σ with
+        | .next σ' => arun M ansL ansR b σ'
+        | .halted => .halted
+        | .never => .never
+  | 0, b, σ => by
+    rw [Nat.zero_add]
+    rfl
+  | a + 1, b, σ => by
+    rw [Nat.add_right_comm a 1 b]
+    cases hs : astep M ansL ansR σ with
+    | halted => rw [arun_succ_halted hs, arun_succ_halted hs]
+    | never => rw [arun_succ_never hs, arun_succ_never hs]
+    | next σ1 =>
+      rw [arun_succ_next hs, arun_succ_next hs]
+      exact arun_add M ansL ansR a b σ1
+
+/-- What the system's result after `k` steps says of the run from `c`. -/
+def Sem {M : TM m n} (SL : Side M.reflect) (SR : Side M) (c : PConf m n) (k : Nat) :
+    ARes m n → Prop
+  | .halted => ∃ j, halting M (iter M j c)
+  | .never => ∀ j, ¬ halting M (iter M j c)
+  | .next σ' => ∃ j, k ≤ j ∧ (∀ i, i < j → ¬ halting M (iter M i c)) ∧
+      Rel SL SR σ' (iter M j c)
+
+/-- The system follows the run. -/
+theorem rel_run {M : TM m n} (SL : Side M.reflect) (SR : Side M) :
+    ∀ (k : Nat) (σ : AState m n) (c : PConf m n), Rel SL SR σ c →
+      Sem SL SR c k (arun M SL.ans SR.ans k σ)
+  | 0, σ, c, h => ⟨0, Nat.le_refl 0, fun i hi => absurd hi (Nat.not_lt_zero i), h⟩
+  | k + 1, σ, c, h => by
+    have hs := rel_step SL SR h
+    cases ha : astep M SL.ans SR.ans σ with
+    | halted =>
+      rw [ha] at hs
+      rw [arun_succ_halted ha]
+      exact hs
+    | never =>
+      rw [ha] at hs
+      rw [arun_succ_never ha]
+      exact hs
+    | next σ1 =>
+      rw [ha] at hs
+      obtain ⟨j0, h1, h2⟩ := hs
+      rw [arun_succ_next ha]
+      have ih := rel_run SL SR k σ1 _ h2
+      cases hr : arun M SL.ans SR.ans k σ1 with
+      | halted =>
+        rw [hr] at ih
+        obtain ⟨j, hj⟩ := ih
+        exact ⟨j + (j0 + 1), by rw [iter_add]; exact hj⟩
+      | never =>
+        rw [hr] at ih
+        intro j
+        by_cases hj : j ≤ j0
+        · exact h1 j hj
+        · have e : j = (j - (j0 + 1)) + (j0 + 1) := by omega
+          rw [e, iter_add]
+          exact ih _
+      | next σ' =>
+        rw [hr] at ih
+        obtain ⟨j, hj, h3, h4⟩ := ih
+        refine ⟨j + (j0 + 1), by omega, fun i hi => ?_, by rw [iter_add]; exact h4⟩
+        by_cases hi0 : i ≤ j0
+        · exact h1 i hi0
+        · have e : i = (i - (j0 + 1)) + (j0 + 1) := by omega
+          rw [e, iter_add]
+          exact h3 _ (by omega)
+
+/-! ## Counting the states of the system -/
+
+/-- A list of symbols as a number in base `n`. -/
+def encList : List (Fin n) → Nat
+  | [] => 0
+  | x :: xs => x.val + n * encList xs
+
+omit [NeZero n] in
+theorem encList_lt : ∀ l : List (Fin n), encList l < n ^ l.length
+  | [] => Nat.lt_succ_self 0
+  | x :: xs => by
+    show x.val + n * encList xs < n ^ (xs.length + 1)
+    have h1 := x.isLt
+    have h2 : encList xs + 1 ≤ n ^ xs.length := encList_lt xs
+    have h3 : n * (encList xs + 1) ≤ n * n ^ xs.length := Nat.mul_le_mul_left n h2
+    rw [Nat.mul_succ] at h3
+    rw [Nat.pow_succ']
+    omega
+
+theorem mul_add_lt {a A b B : Nat} (ha : a < A) (hb : b < B) : a * B + b < A * B := by
+  have h : (a + 1) * B ≤ A * B := Nat.mul_le_mul_right B ha
+  rw [Nat.succ_mul] at h
+  omega
+
+theorem mul_add_inj {a a' b b' B : Nat} (hb : b < B) (hb' : b' < B)
+    (h : a * B + b = a' * B + b') : a = a' ∧ b = b' := by
+  have hB : 0 < B := by omega
+  have e1 : b = b' := by
+    have := congrArg (· % B) h
+    simp only [Nat.mul_add_mod_self_right] at this
+    rw [Nat.mod_eq_of_lt hb, Nat.mod_eq_of_lt hb'] at this
+    exact this
+  have e2 : a = a' := by
+    rw [e1] at h
+    have h' : a * B = a' * B := by omega
+    exact Nat.eq_of_mul_eq_mul_right hB h'
+  exact ⟨e2, e1⟩
+
+omit [NeZero n] in
+theorem encList_inj : ∀ l l' : List (Fin n), l.length = l'.length → encList l = encList l' →
+    l = l'
+  | [], [], _, _ => rfl
+  | [], _ :: _, h, _ => nomatch h
+  | _ :: _, [], h, _ => nomatch h
+  | x :: xs, y :: ys, hl, he => by
+    have he' : encList xs * n + x.val = encList ys * n + y.val := by
+      have : x.val + n * encList xs = y.val + n * encList ys := he
+      rw [Nat.mul_comm (encList xs), Nat.mul_comm (encList ys)]
+      omega
+    obtain ⟨e1, e2⟩ := mul_add_inj x.isLt y.isLt he'
+    have hl' : xs.length = ys.length := Nat.succ.inj hl
+    rw [Fin.ext e2, encList_inj xs ys hl' e1]
+
+/-- A state of the system as a number. -/
+def acode (h sL sR : Nat) (σ : AState m n) : Nat :=
+  ((((encList (σ.t.left ++ σ.t.head :: σ.t.right)) * h + σ.t.left.length) * m + σ.q.val) * sL
+    + σ.aL) * sR + σ.aR
+
+/-- The state is on `h` cells and its margin states are below `sL` and `sR`. -/
+def Fits (h sL sR : Nat) (σ : AState m n) : Prop :=
+  σ.t.left.length + 1 + σ.t.right.length = h ∧ σ.aL < sL ∧ σ.aR < sR
+
+omit [NeZero n] in
+theorem acode_lt {h sL sR : Nat} {σ : AState m n} (hf : Fits h sL sR σ) :
+    acode h sL sR σ < n ^ h * h * m * sL * sR := by
+  obtain ⟨hw, hl, hr⟩ := hf
+  have h1 : encList (σ.t.left ++ σ.t.head :: σ.t.right) < n ^ h := by
+    have := encList_lt (σ.t.left ++ σ.t.head :: σ.t.right)
+    rw [List.length_append, List.length_cons] at this
+    have e : σ.t.left.length + (σ.t.right.length + 1) = h := by omega
+    rw [e] at this
+    exact this
+  exact mul_add_lt (mul_add_lt (mul_add_lt (mul_add_lt h1 (by omega)) σ.q.isLt) hl) hr
+
+omit [NeZero n] in
+theorem acode_inj {h sL sR : Nat} {σ σ' : AState m n} (hf : Fits h sL sR σ)
+    (hf' : Fits h sL sR σ') (he : acode h sL sR σ = acode h sL sR σ') : σ = σ' := by
+  obtain ⟨hw, hl, hr⟩ := hf
+  obtain ⟨hw', hl', hr'⟩ := hf'
+  obtain ⟨e1, eR⟩ := mul_add_inj hr hr' he
+  obtain ⟨e2, eL⟩ := mul_add_inj hl hl' e1
+  obtain ⟨e3, eq⟩ := mul_add_inj σ.q.isLt σ'.q.isLt e2
+  obtain ⟨e4, ep⟩ := mul_add_inj (show σ.t.left.length < h by omega)
+    (show σ'.t.left.length < h by omega) e3
+  have hlen : (σ.t.left ++ σ.t.head :: σ.t.right).length =
+      (σ'.t.left ++ σ'.t.head :: σ'.t.right).length := by
+    rw [List.length_append, List.length_append, List.length_cons, List.length_cons]
+    omega
+  obtain ⟨el, er⟩ := List.append_inj (encList_inj _ _ hlen e4) ep
+  obtain ⟨eh, er'⟩ := List.cons.inj er
+  obtain ⟨q, ⟨l, hd, r⟩, aL, aR⟩ := σ
+  obtain ⟨q', ⟨l', hd', r'⟩, aL', aR'⟩ := σ'
+  simp only at el eh er' eL eR eq
+  rw [Fin.ext eq, el, eh, er', eL, eR]
+
+omit [NeZero n] in
+/-- A step of the system stays on the same number of cells. -/
+theorem astep_width {M : TM m n} {ansL ansR : Nat → Fin m → Ans m} {σ σ' : AState m n}
+    (h : astep M ansL ansR σ = .next σ') :
+    σ'.t.left.length + 1 + σ'.t.right.length = σ.t.left.length + 1 + σ.t.right.length := by
+  cases hM : M.trans σ.q σ.t.head with
+  | halt =>
+    rw [astep_halt hM] at h
+    exact nomatch h
+  | step w d q' =>
+    cases d with
+    | R =>
+      cases hr : σ.t.right with
+      | cons x xs =>
+        rw [astep_R_cons hM hr] at h
+        injection h with e
+        rw [← e]
+        show (σ.t.left.length + 1) + 1 + xs.length = σ.t.left.length + 1 + (xs.length + 1)
+        omega
+      | nil =>
+        rw [astep_R_nil hM hr] at h
+        cases ha : ansR σ.aR q' with
+        | halts => rw [ha] at h; exact nomatch h
+        | never => rw [ha] at h; exact nomatch h
+        | returns r a' =>
+          rw [ha] at h
+          injection h with e
+          rw [← e]
+    | L =>
+      cases hl : σ.t.left with
+      | cons x xs =>
+        rw [astep_L_cons hM hl] at h
+        injection h with e
+        rw [← e]
+        show xs.length + 1 + (σ.t.right.length + 1) = (xs.length + 1) + 1 + σ.t.right.length
+        omega
+      | nil =>
+        rw [astep_L_nil hM hl] at h
+        cases ha : ansL σ.aL q' with
+        | halts => rw [ha] at h; exact nomatch h
+        | never => rw [ha] at h; exact nomatch h
+        | returns r a' =>
+          rw [ha] at h
+          injection h with e
+          rw [← e]
+
+omit [NeZero n] in
+theorem arun_width {M : TM m n} {ansL ansR : Nat → Fin m → Ans m} :
+    ∀ (k : Nat) (σ σ' : AState m n), arun M ansL ansR k σ = .next σ' →
+      σ'.t.left.length + 1 + σ'.t.right.length = σ.t.left.length + 1 + σ.t.right.length
+  | 0, σ, σ', h => by
+    have e : ARes.next σ = ARes.next σ' := h
+    injection e with e
+    rw [e]
+  | k + 1, σ, σ', h => by
+    cases hs : astep M ansL ansR σ with
+    | halted =>
+      rw [arun_succ_halted hs] at h
+      exact nomatch h
+    | never =>
+      rw [arun_succ_never hs] at h
+      exact nomatch h
+    | next σ1 =>
+      rw [arun_succ_next hs] at h
+      rw [arun_width k σ1 σ' h, astep_width hs]
+
 end Typed
 
 end Utmost
