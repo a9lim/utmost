@@ -2,6 +2,73 @@ import Utmost.Typed
 import Utmost.Paste
 import Utmost.Threshold
 
+/-!
+# `Sweep`: a margin that is a counter moving in bounded steps
+
+The family of section 23.3 of `decidability/targets/4x2-structure.md`, for
+any number of states and symbols. One side of the machine is known through
+finitely many states, as in `Typed` (a closed list of words of `Margin`, or a
+typing). The other side, between visits, holds a word of a *table*: one of
+finitely many words, or a word `pre repᴸ post` of one of finitely many
+*blocks*, `L ≥ 1` its *counter*. A visit to a block either is followed
+directly (finitely many small counters) or goes by the block's *rule*: it
+ends the same way for every larger counter, and if it comes back it leaves a
+word of one block with the counter changed by a fixed amount. The machine is
+then a finite control with one counter that it tests only below a threshold,
+and `Utmost.Threshold` decides such a system with an explicit bound.
+
+**The theorem** (`decided_of_cert`, `machineDecidedBy`). If `certB D K M c`
+holds then `decideC K c M` decides halting of `M` from every state and every
+tape. `test`, `decide` and `family` take `c` from a search that is not
+proved (`find`); `familyWith` takes it from anywhere.
+
+**The table** (`Table`, `checkB`). An `Entry` is `(pre, rep, post)`; with
+`rep` empty it is the word `pre ++ post`. For each entry and each state that
+can enter the margin a `Row` says how the visit is checked.
+
+- A counter followed directly (`directB`): the visit halts or comes back
+  within `K` steps, leaving a word that `locate` finds in the table, or it
+  never ends, by the certificate `Margin.loopB`.
+- The rule of a block (`ruleB`, `endB`). One run, on the word with the
+  counter `0`. The row names a cut; the stretch `s` of `|rep|` cells after it
+  must satisfy `a s s b = word 1`, where `a s b = word 0`, and the visit must
+  have the same crossing sequence before and after `s` (`vtr` follows the
+  visit and the two sequences in one pass). Then, by `End`:
+  `halts`: the visit halts. `back r a' c`: it comes back in `r` leaving
+  `a' s' b'`, and two equalities of lists say that `a' s'ᵗ⁺¹ b'` and
+  `a' s'ᵗ⁺² b'` are the words of the entry `a'` with the counters `c` and
+  `c + 1`, `t` the least counter the rule is used for. `beyond a b k`: a
+  stretch of the visit comes round on a zipper that, when it does, starts
+  beyond `s`. `before a b`: after `a` steps the head is before `s` and `b`
+  steps later the zipper is as it was, with no crossing of the cut before
+  `s` in between.
+
+**The proof.**
+
+- *Words* (`pump_words`). If `a s b = u rᶜ v` and `a s s b = u rᶜ⁺¹ v` then
+  `a sʲ⁺¹ b = u rᶜ⁺ʲ v` for every `j`. So two instances identify a family of
+  words with the words of a block, with no assumption on how `s` sits in
+  `r`.
+- *Lemma P for a visit* (`pump_halt`, `pump_back`, `pump_beyond`,
+  `pump_before`), from `Paste.pump_run`: a visit to `a s b` with equal
+  crossing sequences around `s` ends, on `a sʲ⁺¹ b`, the same way. The
+  crossing sequences of a visit on a zipper are those of the run
+  (`cs_vcs`).
+- *Lemma S1* (`sans_sound`). The answers `sans` of a table that passes are
+  right, for every entry, counter and entering state.
+- *The system* (`sstepR`, `srel_step`, `srel_run`): `Typed`'s system, with an
+  entry and a counter for the open margin. It follows the run. It is tame
+  (`tame_of_table`): from the threshold `thrOf` on its steps do not look at
+  the counter and raise it by at most `riseOf`, and below it they leave at
+  most `jumpOf`. Its control states are told apart by `Typed.acode`.
+- *The decision* (`decided_of_table`): by `Threshold.halts_iff`, the machine
+  halts exactly when the system halts within `N · (cap + 1)` steps, `N` the
+  number of control states. `decided_of_cert` adds the mirror image.
+
+**Where this differs from the note** is in the paragraph *In Lean* of
+section 23.3.
+-/
+
 namespace Utmost
 
 namespace Sweeper
