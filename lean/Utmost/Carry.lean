@@ -2333,10 +2333,13 @@ def forceCert {α : Type} (C : Cert m n) (c : Cert m n → α) : α :=
   forceList (forceList (forceList forceBool)) C.seen fun s =>
   forceList (forceList forcePair) C.ways fun w => c ⟨h, b, s, w⟩
 
-/-- Rounds until nothing changes. -/
+/-- Rounds until nothing changes. The match is there for the kernel, which
+    works the tables of a round out before it goes on to the next. -/
 def iterC (M : TM m n) : Nat → Cert m n → Cert m n
   | 0, C => C
-  | k + 1, C => forceCert (roundC M C) fun C' => if C' = C then C else iterC M k C'
+  | k + 1, C =>
+    match forceCert (roundC M C) id with
+    | ⟨h, b, s, w⟩ => if (⟨h, b, s, w⟩ : Cert m n) = C then C else iterC M k ⟨h, b, s, w⟩
 
 /-- The tables found for `M`. -/
 def findC (M : TM m n) : Cert m n :=
