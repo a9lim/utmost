@@ -11,8 +11,9 @@
 //! the other); the candidate of `utmost decide` named by `--cand`; or the
 //! first candidate that settles every start configuration up to span 6.
 //! `--lwin K` and `--rwin K` then refine a side by the window of its `K`
-//! cells nearest the head, which leaves the marked set alone and gives a rank
-//! more classes to tell apart; `--regrow` re-marks the greatest closed set
+//! cells nearest the head, and `--lprod TABLE`, `--rprod TABLE` by a given
+//! automaton, which leaves the marked set alone and gives a rank more classes
+//! to tell apart; `--regrow` re-marks the greatest closed set
 //! over the refined sides. The rank search runs over the result, and what it
 //! leaves is printed transition by transition.
 //!
@@ -51,8 +52,7 @@ fn parse_side(text: &str, n: usize) -> Result<Side, String> {
 
 /// The product of a side automaton with the window of its `depth` nearest
 /// cells, reachable part only; returns the product and each state's old state.
-fn with_window(n: usize, k: usize, d: &[u32], depth: usize) -> (Side, Vec<u32>) {
-    let win = Side::window(n, depth);
+fn with_side(n: usize, d: &[u32], win: &Side) -> (Side, Vec<u32>) {
     let mut pairs = vec![(0u32, 0u32)];
     let mut index = std::collections::HashMap::from([((0u32, 0u32), 0u32)]);
     let mut out = Vec::new();
@@ -69,13 +69,14 @@ fn with_window(n: usize, k: usize, d: &[u32], depth: usize) -> (Side, Vec<u32>) 
         }
         i += 1;
     }
-    let _ = k;
     (Side { k: pairs.len(), d: out }, pairs.iter().map(|p| p.0).collect())
 }
 
-fn refine(c: &Mitm, lwin: usize, rwin: usize) -> Mitm {
-    let (left, lold) = with_window(c.n, c.kl, &c.dl, lwin);
-    let (right, rold) = with_window(c.n, c.kr, &c.dr, rwin);
+/// `c` over the products of its side automata with `l` and `r`: the same
+/// marked set of configurations, more classes.
+fn refine(c: &Mitm, l: &Side, r: &Side) -> Mitm {
+    let (left, lold) = with_side(c.n, &c.dl, l);
+    let (right, rold) = with_side(c.n, &c.dr, r);
     let mut out = Mitm::over(c.m, c.n, left, right);
     for a in 0..out.kl {
         for q in 0..c.m {
@@ -129,6 +130,7 @@ fn run() -> Result<(), String> {
     let mut growth = 0usize;
     let (mut cand, mut left, mut right): (Option<String>, Option<Side>, Option<Side>) = (None, None, None);
     let (mut lwin, mut rwin) = (0usize, 0usize);
+    let (mut lprod, mut rprod): (Vec<Side>, Vec<Side>) = (Vec::new(), Vec::new());
     let mut i = 1;
     while i < args.len() {
         let flag = args[i].as_str();
@@ -144,6 +146,8 @@ fn run() -> Result<(), String> {
                     "--cand" => cand = Some(val.clone()),
                     "--left" => left = Some(parse_side(val, n)?),
                     "--right" => right = Some(parse_side(val, n)?),
+                    "--lprod" => lprod.push(parse_side(val, n)?),
+                    "--rprod" => rprod.push(parse_side(val, n)?),
                     "--growth" => growth = val.parse().map_err(|_| bad())?,
                     "--lwin" => lwin = val.parse().map_err(|_| bad())?,
                     "--rwin" => rwin = val.parse().map_err(|_| bad())?,
@@ -197,7 +201,14 @@ fn run() -> Result<(), String> {
         }
     };
     if lwin > 0 || rwin > 0 {
-        cert = refine(&cert, lwin, rwin);
+        cert = refine(&cert, &Side::window(n, lwin), &Side::window(n, rwin));
+    }
+    let one = Side::window(n, 0);
+    for l in &lprod {
+        cert = refine(&cert, l, &one);
+    }
+    for r in &rprod {
+        cert = refine(&cert, &one, r);
     }
     if regrow {
         cert.mark_greatest_closed(&table);
