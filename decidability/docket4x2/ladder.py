@@ -2,7 +2,8 @@
 """Try a fixed ladder of labellings on a list of machines, cheapest first.
 
     python3 decidability/docket4x2/ladder.py LIST RESULTS.tsv CERTS.txt
-        [--timeout S] [--conflicts N] [--jobs J] [--rungs windows,pairs,mixed,min]
+        [--timeout S] [--conflicts N] [--first N] [--jobs J]
+        [--rungs quick,minquick,runs,windows,pairs,mixed,min]
 
 Each rung is one call of the probe `examples/docket.rs` with refinements of
 the default closed set; the first that gives a rank is saved to CERTS (the
@@ -17,6 +18,7 @@ Rungs:
   min      the windows again over the minimized closed set (--minimize)
   quick    the labellings that settled most machines of the sample: one or
            two cells on one side, one on both, q3 and q2 on both, two on both
+  minquick the quick rungs over the minimized closed set (--minimize)
   runs     qK and zK for K = 2, 3, 4 on both sides, on one, and one of each:
            qK is the length modulo K of the run of ones next to the head,
            with whether the half-tape is that run alone; zK the length
@@ -80,6 +82,8 @@ def rungs(names):
             out += [win(0, 1), win(1, 0), win(1, 1), win(0, 2), win(2, 0)]
             out += [["--lprod", q(k), "--rprod", q(k)] for k in (3, 2)]
             out += [win(2, 2)]
+        elif name == "minquick":
+            out += [["--minimize"]] + [["--minimize"] + r for r in rungs(["quick"])]
         elif name == "runs":
             for k in (3, 2, 4):
                 out.append(["--lprod", q(k), "--rprod", q(k)])
@@ -95,11 +99,11 @@ def rungs(names):
             out += [["--minimize"]] + [["--minimize"] + win(a, b) for a, b in [(1, 0), (0, 1)] + wins]
     return out
 
-def one(spec, certs, timeout, conflicts, ladder):
+def one(spec, certs, timeout, conflicts, first, ladder):
     t0 = time.time()
     best = (10 ** 9, "")
     for opts in ladder:
-        cmd = [DOCKET, spec] + opts + ["--quiet", "--conflicts", conflicts, "--save", certs]
+        cmd = [DOCKET, spec] + opts + ["--quiet", "--conflicts", conflicts, "--first", first, "--save", certs]
         try:
             r = subprocess.run(cmd, capture_output=True, text=True, timeout=timeout)
         except subprocess.TimeoutExpired:
@@ -119,6 +123,7 @@ def main():
     timeout = float(opts.get("--timeout", "60"))
     conflicts = opts.get("--conflicts", "300000")
     jobs = int(opts.get("--jobs", "1"))
+    first = opts.get("--first", "50000")
     ladder = rungs(opts.get("--rungs", "windows,pairs,mixed").split(","))
     done = set()
     if os.path.exists(results):
@@ -129,7 +134,7 @@ def main():
         if spec and spec != "machine" and not spec.startswith("#") and spec not in done:
             machines.append(spec)
     with ThreadPoolExecutor(jobs) as pool, open(results, "a") as out:
-        for spec, what, how, secs in pool.map(lambda s: one(s, certs, timeout, conflicts, ladder), machines):
+        for spec, what, how, secs in pool.map(lambda s: one(s, certs, timeout, conflicts, first, ladder), machines):
             out.write("%s\t%s\t%s\t%.1f\n" % (spec, what, how, secs))
             out.flush()
 

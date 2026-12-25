@@ -130,3 +130,30 @@ end of the file is rewritten from them.
   the glider's shapes added (`cycler.py --prod`, `--regrow`) no start up to
   span 11 is unresolved, and the rank search then leaves 2,029 of 12,317
   transitions at 400,000 conflicts. Not finished.
+- **Menu on the 84 left by the 120 s rerun** (90 s a machine, 250,000
+  conflicts a search, stopped after 63 machines because a failing search
+  uses its whole budget): 32 get a rank. One cell on the right 18, one on
+  the left 7, one on both 1, two on the right 4, two on the left 1, `p1` on
+  the right 1.
+- **Beyond the menu, four more** (rust): `---1LB_1LC1RD_1LA0LC_1RA0RB`
+  (`--lwin 3 --rwin 1`) and `---1LB_1RC1LD_1LA1RB_0LC0RC` (`--lwin 3 --rwin
+  2`), both linear-time zigzags with an empty closed set, as in `(2, 3)`
+  where three cells were what the zigzags wanted;
+  `---1LB_1RC0LC_1LD1RC_0RA1LA` (`q3` both sides); and the one machine of
+  the sample whose halting time doubles with every cell,
+  `---0LB_0RC1LD_1RC0LD_0LC0LA` (`q3` on the left, `z3` on the right: runs
+  of ones modulo 3 behind the head, runs of blanks modulo 3 ahead).
+- **Additive ranks do not reach the zigzags.** For the four machines the
+  menu and the run lengths left, `docket2x3/lprank.py` (levels that add one
+  weight per cell, by linear programming, weights unbounded) stops after
+  one level over windows of 1, 2 and 3 cells on both sides, with 31 to 337
+  transitions left (run). So what the search lacks there is not the size
+  of the entries.
+- **Closed sets that are incomplete.** `--growth 9` over the 84
+  (`../docket4x2/triage/slow.*.growth.tsv`): six machines have starts of
+  span 7 to 10 that neither halt nor enter the default closed set, which
+  was fitted to span 6
+  (`../docket4x2/menu/incomplete.list`). No rank can exist over such a set.
+  For the other 78 nothing is unresolved up to span 9 or 10. Slowest halts:
+  one machine doubles per cell (above); all the others grow linearly or
+  quadratically, the largest 421 steps at span 9.

@@ -42,3 +42,19 @@
 0LA0LB_1LB0LC_1RD0LA_0RC---	found	--rprod w2 --conflicts 250000	21.8
 0LA0LB_1RC1LA_0RB0RD_1RB---	timeout	left=has1 right=-: sides 7x4, 46 of 206 left	90.0
 0LA0RB_1LC0RD_1LA---_1RB1RA	found	--rprod w1 --conflicts 250000	4.6
+0LA0RB_1RA0LC_1LD---_1LB0LD	timeout	left=- right=w1: sides 2x6, 57 of 125 left	90.0
+0LA0RB_1RA1LC_0LD---_1LB0LD	timeout	left=- right=w1: sides 205x19, 12450 of 41110 left	90.0
+0LA0RB_1RC---_1LD1RA_1RD0LC	timeout	left=w1 right=-: sides 27x40, 66 of 11554 left	90.0
+0LA1LB_1RC0LC_1LA0RD_0RB---	timeout	left=w1 right=-: sides 23x6, 234 of 1350 left	90.0
+0LA1LB_1RC1LA_1RD0RC_1RA---	timeout	left=has1 right=-: sides 4x1, 31 of 45 left	90.0
+0LA1RB_0RC---_1LA0RD_0RB0LD	timeout	left=- right=w1: sides 5x29, 614 of 1644 left	90.0
+0LA1RB_0RC1RD_1LA0RB_0RB---	timeout	left=- right=w1: sides 3x32, 116 of 795 left	90.0
+0LB---_0LC0RC_0RD1LA_1RB0RB	timeout	left=has1 right=-: sides 9x1, 11 of 70 left	90.0
+0LB---_0LC0RD_1RC1LD_1LA0RB	timeout	left=- right=w1: sides 25x9, 413 of 1818 left	90.0
+0LB---_0LC1LA_0RD1LB_1RC0RD	found	--lprod w1 --rprod w1 --conflicts 250000	72.0
+0LB---_0LC1LB_0RD1LA_1RD0RC	found	--rprod w1 --conflicts 250000	0.4
+0LB---_0RC1LB_1RD0LA_0RB1RC	found	--rprod p1 --conflicts 250000	47.0
+0LB---_1LB1RC_1LD1RD_1LA0RD	timeout	left=- right=w1: sides 21x13, 309 of 3397 left	90.0
+0LB---_1LC0RB_1LA1RD_1LB1RD	found	--lprod w1 --conflicts 250000	13.1
+0LB---_1LC0RD_1LA0LA_0RB1RB	timeout	left=has1 right=-: sides 5x1, 39 of 56 left	90.0
+0LB---_1LC0RD_1LA0RC_1RB1RB	timeout	left=w1 right=-: sides 81x37, 36 of 36025 left	90.0
