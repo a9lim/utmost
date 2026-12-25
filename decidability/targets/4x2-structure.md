@@ -2670,3 +2670,69 @@ right for ever, over blanks or pushing a last one ahead of it.
 "The other side has many words" (23.7) is the left half-tape, which the
 erasing states rewrite. With the exempt set on that side the many words are
 the rank's business, and the search has no trouble with them.
+
+### 24.5 #18 `---0LB_0RC1LD_1LB1RC_1LC1LA` **[L]**
+
+`C` runs right over ones and fills the first 0. Then a *pass* runs left over
+the ones behind that cell: `B` and `D` keep theirs, `A` erases its own, so
+every third cell is erased. At the first 0 the pass meets, the *wall*, with
+`j` ones between it and the cell that was filled:
+
+- `j ≡ 2 (mod 3)`: `A` is on the wall and halts;
+- `j ≡ 0`: `B` is on the wall and turns. The erased cells are the digits of a
+  binary counter, lowest next to the wall: `C` fills the first 0 digit and
+  the pass erases the digits below it. After about `2^(j/3)` passes every
+  digit is 1 and `C` leaves the block to the right, with `j + 1` ones behind
+  it. This is the doubling of `4x2-open.md` (4,056, 8,148, 16,336, …);
+- `j ≡ 1`: `D` is on the wall and fills it, and `C` looks at the cell beyond.
+  On a 1 it turns back at once: the old wall is now inside the block, the
+  cells the pass erased are digits of a counter that starts three cells
+  left of the old wall, and the next wall is the next 0 of the left
+  half-tape. On a 0 it fills that too and the pass goes on from the cell
+  beyond, as if it had started there. With nothing beyond the wall the block
+  grows by two cells on the left, counts, and `C` leaves it with `j + 3`
+  ones behind.
+
+So the right half-tape is read a cell at a time (a 1 is one more cell of the
+block, a 0 is a pass), with a counter run to its end between two cells; and
+the left half-tape beyond the wall gets shorter every time `D` meets a wall,
+while the right one gets longer by what the pass erased. With the left
+half-tape blank the machine halts exactly when some pass finds `j ≡ 2`, and
+after the right half-tape is used up `j` goes `0, 1, 1, 1, …`: it never
+halts.
+
+- **Tried first, no rank:** the exempt sets of 24.1 to 24.4, `ABCD:.*[.]1*`
+  (33 transitions left over 27 × 8 side states, 17 levels), `ABCD:1*[.].*`
+  (415 left, 31 × 4) and `ABCD:.*[.]` (33 left, 27 × 5), 30 to 40 s each.
+  Neither half-tape has a simple form that the run keeps: the pass writes
+  digits to the right of the head and the walls are 0s anywhere on the
+  left, so a rank outside such a set still has the counter to follow, with
+  a wall that moves.
+- **Exempt set: `C:.*[.].*`,** every configuration in state `C`. The rank
+  search takes 0.4 s: 2 levels, which say only that a run gets to `C`.
+  Closed set: 27 × 4 side states; the right half-tape is blanks and groups
+  `x11` (a digit and its two ones) with at most two more ones next to the
+  head. The argument needs one fact about it: it holds `C` on a blank tape
+  behind a block of `j ≢ 2` ones (`closed_blank`; the classes of `1^j` are
+  `0, 1, 2, 4, 1, 2, 4, …`).
+- `Hard/M18.lean`: `pass`; `count`, the counter run to its end, with `a`
+  digits below the head all 1 and `k` at and above it all 0, by induction on
+  `a + k` and inside it on `k` (the digits below are cleared and counted up
+  again before the head gets one digit further); `halt2`, `countP`, `wall`,
+  `wall_one`, `wall_zero`, `wall_nil` for the cases above;
+  `settles_blank`, the blank left half-tape, by induction on the right
+  half-tape; `settles_C`, the same with a wall, given what happens when `D`
+  meets that wall; `settles_wall`, which gives it by induction on the
+  length of the left half-tape beyond the wall; `exempt_settles`;
+  `decided`.
+
+That is the whole machine done by hand, with the certificate left to carry
+the closed set and the bookkeeping between visits to `C`. It is the far end
+of the trade of this section: the broader the exempt set, the less the rank
+has to explain and the more the argument does. What made the argument short
+here is that every visit to `C` has one of three forms and the measure is
+plain (the left half-tape beyond the wall, then the right half-tape); the
+exponential run of the counter is one lemma and no part of the measure.
+
+An `omega` call with a hypothesis `j % 3 ≠ 2` brought `Classical.choice`
+into `closed_blank`; the hypothesis is now `j % 3 = 0 ∨ j % 3 = 1`.
