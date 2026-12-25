@@ -30,7 +30,8 @@ takes, and nothing about whether the case's argument is right.
 | A2 | a three-state component has to be decided | 12,463,352 | 22.3% | **[L]** given the three-state component |
 | | … that component is in a family of section 3 | 11,158,522 | 19.9% | **[H]** |
 | | … it has a single instruction in one direction | 110,997 | 0.2% | **[Lit]** |
-| | … it is in the three-state core | 1,193,833 | 2.1% | **[Lit]** (`(3, 2)`) |
+| | … it has bounded margins (section 10) | 922,611 | 1.6% | **[H]** |
+| | … it is in the three-state core | 271,222 | 0.5% | **[Lit]** (`(3, 2)`) |
 | B | **Strongly connected** | 9,991,252 | 17.9% | |
 | B1 | `OneSided`: no cycle of states moves the head left on balance, or none right | 3,973,972 | 7.1% | **[H]** |
 | B2 | `Fenced` (with `BlankKept`): the written part of the tape cannot grow | 1,034,001 | 1.8% | **[H]** |
@@ -38,17 +39,22 @@ takes, and nothing about whether the case's argument is right.
 | B4 | `Pushdown`: every instruction moving one way writes a blank | 810,760 | 1.4% | **[H]** |
 | B5 | `Sustained`: cells the machine has visited cannot carry the head left for ever, or not right | 1,569,289 | 2.8% | **[H]** |
 | B6 | `OneTurn`: a single instruction in one direction | 35,107 | 0.1% | **[Lit]** |
-| B7 | **Core** | 2,518,395 | 4.5% | open |
+| B7 | `Margin`: the cells beyond the input, on either side, only ever hold one of finitely many words (section 10) | 1,999,873 | 3.6% | **[H]** |
+| B8 | **Core** | 518,522 | 0.9% | open |
 
 Read downward, each case holds what the cases above it did not take. So:
 
-- settled with nothing taken from the literature: 52,100,221 orbits (93.1%);
+- settled with nothing taken from the literature: 55,022,705 orbits (98.3%);
 - settled if `(3, 2)` and the single-instruction theorem are granted:
-  53,440,158 (95.5%);
-- open: **2,518,395 strongly connected four-state machines (4.5%)**.
+  55,440,031 (99.1%);
+- open: **518,522 strongly connected four-state machines (0.9%)**.
+
+Until section 10 (2026-12-25) the core was the 2,518,395 machines that B1 to
+B6 leave; sections 4 to 8 were written about that core and keep its numbers.
+Sections 10 onward are about what `Margin` leaves.
 
 None of this moves the cell. A1 is the only part in the kernel; the families
-of section 3 are hand proofs, and the core is open.
+of sections 3 and 10 are hand proofs, and the core is open.
 
 A machine of the core can be settled in one of three ways, and this note is
 about the first: a structural family theorem (sections 1 and 3); a searched
@@ -594,3 +600,93 @@ Nothing was looked up outside the repository.
 Files: `lean/Utmost/Reduce.lean`, `lean/Decidability/Reducible.lean`,
 `lean/Decidability/M4N2FreeMore.lean`, `examples/structure.rs`,
 `decidability/open4x2/spans.py`.
+
+## 10. `Margin`: the tape beyond the input holds finitely many words **[H]**
+
+Added 2026-12-25. One family that takes 79.4% of the core of section 5.
+
+**Setting.** Fix a start configuration. The *input* is the least interval of
+cells that holds the head and every non-blank cell. The cells right of it are
+the *right margin*; its content is a *word*, read from the input outward,
+with the blanks after its last non-blank cell dropped. At the start the word
+is empty. The left margin is the mirror image.
+
+**Visits.** The head enters the right margin only by a right-moving
+instruction, so in a state of `E_R`, the states such instructions lead to.
+What happens from then until it steps back onto the input depends only on
+the state `q` and the word `w` out there, since everything beyond `w` is
+blank. Call that the *visit* `(q, w)`. It ends in one of three ways:
+
+- it *returns*: the head steps back onto the input in a state `r`, and the
+  margin holds a word `w'`;
+- it *halts*;
+- it does *neither, ever*.
+
+**The set of words.** Let `W_R` be the least set of words with the empty word
+in it and, for `w` in it and `q` in `E_R`, the word `w'` of a visit `(q, w)`
+that returns. By induction on the run, the right margin holds a word of `W_R`
+whenever the head is not in it.
+
+*Statement.* If `W_R` and `W_L` are finite, the machine is decided.
+
+*Argument.* Let `D` bound how far out a returning or halting visit from
+`W × E` goes, on either side. A run consists of steps on the input and
+visits. If some visit neither returns nor halts, the run never halts.
+Otherwise every configuration of the run has the head and all non-blank
+cells within `D` cells of the input, so a run on an input of `L` cells that
+halts does so within `m · (L + 2D) · n^(L + 2D)` steps: beyond that a
+configuration has repeated. Simulation to that bound decides. The halting set
+need not be regular: within the input the machine is a linear bounded
+automaton.
+
+**The test.** `margin` in `examples/structure.rs` builds `W` from the empty
+word and follows each visit until it returns, halts, or is *seen* never to do
+either, which is one of:
+
+- a configuration repeats;
+- the head stands on a cell it has not visited before, beyond everything
+  written, in a state `q` in which it stood on such a cell before, and the
+  cells from the innermost cell visited since then up to the head hold what
+  the same stretch held then. Then the run from the earlier moment repeats
+  shifted outward for ever and never reaches further in **[H]**: its next
+  round reads the same symbols in the same states.
+
+The machine passes if on both sides the set closes with at most 64 words of
+at most 32 cells and every visit is resolved within 4,096 steps. A machine
+that fails may still have finite sets; the bounds matter little (below).
+`Fenced` and `BlankKept` are the case `W = {empty}`, and before this section
+the tool recognised a visit that never returns only when it ran straight
+outward on blanks. Most of the 2.0 million machines taken here write a few
+cells past the end of the input and then stay inside, or run away outward in
+a cycle that turns back a cell or two on each round.
+
+**Counts** (`cargo run --release --example structure -- 4 2`, 18 s):
+
+| | before | `Margin` | left |
+|---|---:|---:|---:|
+| four-state core | 2,518,395 | 1,999,873 | **518,522** |
+| three-state components of `(4, 2)` in the three-state core (A2) | 1,193,833 | 922,611 | 271,222 |
+| core of `(3, 2)` | 3,625 | 2,799 | 826 |
+
+With bounds 8 words, 8 cells, 256 steps the four-state count is 1,916,262;
+with 256, 64 and 65,536 it is 2,001,164. So what is left is not left for
+want of search: 517,231 machines have, on one side at least, a margin that
+does grow without bound or a visit not resolved in 65,536 steps.
+
+**What the tree now uses about three states.** A decider for 1,159 orbits of
+`(3, 2)` (826 in its core, 333 with a single instruction in one direction),
+which appear as components in 382,219 orbits of `(4, 2)`.
+
+**Checks [N].** All 153 machines of the span-10 list are still in the core,
+as are the four free-loop machines and #34. On 400 machines drawn from the
+family, 60 random inputs each (up to 12 cells, any head position and state),
+every run of 60,000 steps halted (15,554), repeated a configuration (1,126)
+or went more than 32 cells past the input (7,320); none of the last kind
+halted afterwards, and no halting run used more than 8 cells of margin
+(`scratch` script, not kept).
+
+**By the remaining core's direction counts.** Two instructions in the
+scarcer direction: 132,296 left of 570,491. Three: 386,226 of 1,947,904.
+229,968 are fenced on one side in the sense of 3.2 and 288,554 on neither.
+The row of section 7, "two arrivals come back and one or two halt", is down
+from 16,638 machines to 1,497.
