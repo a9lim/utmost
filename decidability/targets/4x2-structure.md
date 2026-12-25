@@ -1248,3 +1248,79 @@ analysis; without them 114,126.
   procedure had not stopped after 60 levels, with drivers that grow by a
   state or two a level: those runs halt far out. Nothing here bounds them.
 - **Open on both sides (5%)**: section 16 needs one finite side.
+
+## 18. The second free class: the wall lemma for every period
+
+Added 2026-12-26. **Still not settled**, but the walled part of the fenced
+row is now argued for all periods. No machine with two classes that both
+restart free came up in sections 16 and 17.
+
+**The row after `Carry`.** By the wide test of section 14, "one margin stays
+blank, two arrivals come back, one or two halt": 564 machines of the
+114,161 (1,381 before `Carry`). 195 satisfy the wall hypothesis and 369 do
+not. The walk left over ones has period 3 in 41 of the 195, period 2 in 54,
+period 1 in 32, both in 11, and in 57 no walk goes deep at all
+**[count, script]**.
+
+**Setting** (fence on the left; hypothesis of section 14). The blank
+nearest the head on its left is the *wall*; the cells between it and the
+head are ones; the wall only moves right; a blank becomes a one only when
+the head has just moved right onto it.
+
+**Three facts, for any period [H].**
+
+1. *A trip left is shallow or goes to the wall.* Going left the head is in
+   one of at most three states and reads ones. If an instruction for a one
+   turns it right within the first three cells, the trip is shallow. If
+   not, the states come round, and the trip ends at the wall, having
+   written an eventually periodic word over the whole run of ones; it meets
+   the wall in a state fixed by the length of the run modulo the period,
+   and halts there or steps back.
+2. *After a trip to the wall the left part is one periodic word.* Whatever
+   was between wall and head before is overwritten. So at every moment
+   after the head has first reached the far end of the tape, the tape right
+   of the wall is: what the head has written on its way right since the
+   last such trip; then the unread rest of the last periodic word; then
+   blanks.
+3. *The way right is a finite process on a periodic word.* It reads a
+   periodic word, makes shallow turns, sometimes leaves a blank behind
+   (which moves the wall up and forgets everything before it), and
+   sometimes goes back to the wall, which by 1 and 2 puts a fresh periodic
+   word behind it and a state fixed by a residue. So where it stands after
+   `a` cells is fixed by its state at the wall and by `a` modulo a constant
+   `M`.
+
+**Consequence [H, sketch: fact 3 is stated, not proved step by step].** Call
+a *pass* the stretch from one arrival at the far end to the next. At the
+start of a pass the configuration is given by a state, a bounded stretch of
+tape, and the length `L` from wall to far end, of which only `L mod M`
+matters once `L` is large. A pass changes `L` by a bounded amount. So the
+passes are the steps of a finite system: from any configuration the run
+halts within a bounded number of passes, or never, or `L` shrinks to
+nothing and the run goes on at the far end alone, which is a local process.
+An exchange with a restart needs the block it has made to be read again;
+here it lies left of the wall and is dead. So a walled machine has no
+free loop, with one class or two, and is decided. This covers periods 1, 2
+and 3 alike; the case of period 3 in section 14 is a special case, and
+what I was missing there for periods 1 and 2 (a state outside the walk
+that turns back toward the far end) is the shallow turn of fact 1.
+
+The hypothesis is a property of the table, so this would be a family if
+fact 3 is written out: 2,672 of the 114,161 satisfy it on one side
+**[count]**. I have not put it in the tree.
+
+**The other 369 fenced machines of the row.** A returning arrival writes a
+blank and goes on left before it comes back, so a blank does not stop the
+head and the left of the head is not a run of ones. They are fenced, so
+the margin on that side is trivial; all of the difficulty is in the open
+margin, and by section 17 that is a counter in most of them. They need the
+invariant of section 17, not a statement about fences.
+
+**The unfenced machines** (57,792 of the 114,161 by the test of 3.2). The
+classes of a leftover are not told apart at an end, so nothing in sections
+7, 14 or 18 applies. Two things would: the counter invariant of section
+17, which would remove most of them without saying anything about
+exchanges; and, for the machines with long words and deep visits (about a
+sixth of the sample), a proof that an exchange is a marker and a growing
+end as in section 13, item 4, after which the classes are the states in
+which the marker can meet the end. I have neither.
