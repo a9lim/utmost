@@ -58,8 +58,8 @@ learned.
 
 ## Highest-leverage targets
 
-The current standard UTM antichain has not moved since 2009 — and every
-machine on it was designed by hand:
+The standard UTM antichain stood from 2009 until `(2, 17)` was found here on
+2026-12-25; every other machine on it was designed by hand:
 
 | Current record | Product `m·n` | Year & method | Priority targets |
 |---|---:|---|---|
