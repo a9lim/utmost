@@ -590,8 +590,9 @@ What was tried to make it smaller, none of it better (run): the unmerged
 sides (18 by 17, 20 levels, weight 266,616); a window of one to three cells
 or a parity from the menu on either side of the merged sides (17 to 29
 levels over more classes); larger solver budgets for each level (`--grow`,
-`--all`, `--first`: the same levels, and no level of dimension 2 with
-entries up to 2 where the one of dimension 3 stands); larger shapes first
+`--all`, `--first`: the same levels, and within 1.5 million conflicts no
+level of dimension 2 with entries up to 2 where the one of dimension 3
+stands); larger shapes first
 (more levels of dimension 3). The level of dimension 3 serves 31 transitions
 between classes whose left state is a short suffix (`1`, `10`, `101`, `1010`
 or none) and whose right half-tape is one of the cycle's: runs that follow
