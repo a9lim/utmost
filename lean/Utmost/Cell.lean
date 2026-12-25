@@ -816,20 +816,46 @@ theorem lookupE_none : ∀ {l : List (Nat × Cert)} {c : Nat},
       exact lookupE_none h'
 
 /-- One piece of a table: the codes below `hi` that earlier chunks do not
-    cover, and the certificates of those among them that need one. -/
+    cover, the certificates of those among them that have one, and the codes
+    of those that pass by a theorem of their own instead. -/
 structure Chunk where
   hi : Nat
   entries : List (Nat × Cert)
+  proved : List Nat
+
+/-- Whether a code is in a list. -/
+def memB (c : Nat) : List Nat → Bool
+  | [] => false
+  | x :: rest => Nat.beq x c || memB c rest
+
+theorem memB_all {c : Nat} {p : Nat → Bool} :
+    ∀ {l : List Nat}, memB c l = true → l.all p = true → p c = true
+  | [], h, _ => absurd h Bool.false_ne_true
+  | x :: rest, h, hall => by
+    have h' : (Nat.beq x c || memB c rest) = true := h
+    have hall' : (p x && rest.all p) = true := hall
+    obtain ⟨hx, hrest⟩ := (Bool.and_eq_true _ _).mp hall'
+    rcases (Bool.or_eq_true _ _).mp h' with he | hm
+    · exact Nat.eq_of_beq_eq_true he ▸ hx
+    · exact memB_all hm hrest
 
 /-- Every row of the chunk that starts at code `lo` passes: one sweep of the
-    tree of tables, clipped to the chunk's codes. `proved` is the class's list
-    of deciders with theorems of their own; a machine without a certificate
-    passes if one is filed under its code. -/
+    tree of tables, clipped to the chunk's codes. A machine without a
+    certificate passes if the chunk lists its code as one with a theorem of
+    its own. The chunk does not mention the class's list of such theorems, so
+    a theorem that arrives later changes the one chunk that holds its
+    machine; `filedB` ties the codes to the list once for the whole table. -/
 def Chunk.check {m n : Nat} [NeZero m] [NeZero n] (dsyms : List DSym) (F : Family m n)
-    (proved : List (Nat × (Fin m → Tape n → Bool))) (lo : Nat) (ch : Chunk) : Bool :=
+    (lo : Nat) (ch : Chunk) : Bool :=
   sweep dsyms
-    (fun p c => settledB F (lookupE ch.entries c) (lookupP proved c).isSome (ofRev m n p))
+    (fun p c => settledB F (lookupE ch.entries c) (memB c ch.proved) (ofRev m n p))
     (radix m n) (m * n) lo ch.hi (m * n) [] 0 0
+
+/-- Every code a chunk lists as passing by a theorem has a decider filed
+    under it in `proved`. -/
+def filedB {m n : Nat} (proved : List (Nat × (Fin m → Tape n → Bool))) : List Chunk → Bool
+  | [] => true
+  | ch :: rest => ch.proved.all (fun c => (lookupP proved c).isSome) && filedB proved rest
 
 private theorem eq_false_of_not {b : Bool} (h : (!b) = true) : b = false := by
   cases b
@@ -839,8 +865,8 @@ private theorem eq_false_of_not {b : Bool} (h : (!b) = true) : b = false := by
 theorem Chunk.check_sound {m n : Nat} [NeZero m] [NeZero n] {syms : List (Symmetry m n)}
     {dsyms : List DSym} (hok : dsymsOK syms dsyms = true) {F : Family m n}
     {proved : List (Nat × (Fin m → Tape n → Bool))} (hproved : Proved proved) {lo : Nat}
-    {ch : Chunk} (h : ch.check dsyms F proved lo = true) (M : TM m n) (hlo : lo ≤ M.code)
-    (hhi : M.code < ch.hi) :
+    {ch : Chunk} (hfiled : ch.proved.all (fun c => (lookupP proved c).isSome) = true)
+    (h : ch.check dsyms F lo = true) (M : TM m n) (hlo : lo ≤ M.code) (hhi : M.code < ch.hi) :
     Row syms F (lookup ch.entries M.code) (lookupP proved M.code) M := by
   refine sweep_sound hok
     (good := fun M => Row syms F (lookup ch.entries M.code) (lookupP proved M.code) M)
@@ -865,10 +891,11 @@ theorem Chunk.check_sound {m n : Nat} [NeZero m] [NeZero n] {syms : List (Symmet
     | none =>
       rw [he] at h3
       rw [lookupE_none he]
+      have hsome : (lookupP proved M.code).isSome = true := memB_all h3 hfiled
       cases hd : lookupP proved M.code with
       | none =>
-        rw [hd] at h3
-        exact absurd h3 Bool.false_ne_true
+        rw [hd] at hsome
+        exact absurd hsome Bool.false_ne_true
       | some d => exact hproved.lookup hd M rfl
 
 /-- The table a list of consecutive chunks stands for. -/
@@ -877,20 +904,18 @@ def certOf : List Chunk → Nat → Option Cert
   | ch :: rest, c => bif Nat.blt c ch.hi then lookup ch.entries c else certOf rest c
 
 /-- Every chunk of a list that starts at code `lo` passes its check. -/
-def Covered {m n : Nat} [NeZero m] [NeZero n] (dsyms : List DSym) (F : Family m n)
-    (proved : List (Nat × (Fin m → Tape n → Bool))) : Nat → List Chunk → Prop
+def Covered {m n : Nat} [NeZero m] [NeZero n] (dsyms : List DSym) (F : Family m n) :
+    Nat → List Chunk → Prop
   | _, [] => True
-  | lo, ch :: rest => ch.check dsyms F proved lo = true ∧ Covered dsyms F proved ch.hi rest
+  | lo, ch :: rest => ch.check dsyms F lo = true ∧ Covered dsyms F ch.hi rest
 
 theorem Covered.nil {m n : Nat} [NeZero m] [NeZero n] {dsyms : List DSym} {F : Family m n}
-    {proved : List (Nat × (Fin m → Tape n → Bool))} {lo : Nat} :
-    Covered dsyms F proved lo [] :=
+    {lo : Nat} : Covered dsyms F lo [] :=
   trivial
 
 theorem Covered.cons {m n : Nat} [NeZero m] [NeZero n] {dsyms : List DSym} {F : Family m n}
-    {proved : List (Nat × (Fin m → Tape n → Bool))} {lo : Nat} {ch : Chunk}
-    {rest : List Chunk} (h : ch.check dsyms F proved lo = true)
-    (hrest : Covered dsyms F proved ch.hi rest) : Covered dsyms F proved lo (ch :: rest) :=
+    {lo : Nat} {ch : Chunk} {rest : List Chunk} (h : ch.check dsyms F lo = true)
+    (hrest : Covered dsyms F ch.hi rest) : Covered dsyms F lo (ch :: rest) :=
   ⟨h, hrest⟩
 
 /-- Where a list of chunks that starts at code `lo` ends. -/
@@ -901,32 +926,37 @@ def upTo : Nat → List Chunk → Nat
 theorem rows_of_covered {m n : Nat} [NeZero m] [NeZero n] {syms : List (Symmetry m n)}
     {dsyms : List DSym} (hok : dsymsOK syms dsyms = true) (F : Family m n)
     {proved : List (Nat × (Fin m → Tape n → Bool))} (hproved : Proved proved) :
-    ∀ (chunks : List Chunk) (lo : Nat), Covered dsyms F proved lo chunks →
+    ∀ (chunks : List Chunk) (lo : Nat), filedB proved chunks = true → Covered dsyms F lo chunks →
       ∀ M : TM m n, lo ≤ M.code → M.code < upTo lo chunks →
         Row syms F (certOf chunks M.code) (lookupP proved M.code) M
-  | [], lo, _, M, h1, h2 => absurd h2 (Nat.not_lt.mpr h1)
-  | ch :: rest, lo, hcov, M, h1, h2 => by
+  | [], lo, _, _, M, h1, h2 => absurd h2 (Nat.not_lt.mpr h1)
+  | ch :: rest, lo, hfiled, hcov, M, h1, h2 => by
+    have hfiled' : (ch.proved.all (fun c => (lookupP proved c).isSome) &&
+      filedB proved rest) = true := hfiled
+    obtain ⟨hf1, hf2⟩ := (Bool.and_eq_true _ _).mp hfiled'
     show Row syms F (bif Nat.blt M.code ch.hi then lookup ch.entries M.code
       else certOf rest M.code) (lookupP proved M.code) M
     cases hlt : Nat.blt M.code ch.hi with
-    | true => exact Chunk.check_sound hok hproved hcov.1 M h1 (Nat.blt_eq.mp hlt)
+    | true => exact Chunk.check_sound hok hproved hf1 hcov.1 M h1 (Nat.blt_eq.mp hlt)
     | false =>
       have hc : ch.hi ≤ M.code := Nat.not_lt.mp fun h => by
         rw [Nat.blt_eq.mpr h] at hlt
         exact Bool.noConfusion hlt
-      exact rows_of_covered hok F hproved rest ch.hi hcov.2 M hc h2
+      exact rows_of_covered hok F hproved rest ch.hi hf2 hcov.2 M hc h2
 
 /-- Chunks that pass their checks and reach the last code of the class decide
     the class. `proved` holds the deciders of the machines that have a theorem
-    of their own in place of a certificate, and `hproved` those theorems. -/
+    of their own in place of a certificate, `hproved` those theorems, and
+    `hfiled` says that the codes the chunks list are filed there. -/
 theorem decidedBy_of_covered {m n : Nat} [NeZero m] [NeZero n]
     (syms : List (Symmetry m n)) (dsyms : List DSym) (F : Family m n)
     (proved : List (Nat × (Fin m → Tape n → Bool))) (chunks : List Chunk)
     (hok : dsymsOK syms dsyms = true) (hproved : Proved proved)
-    (hcov : Covered dsyms F proved 0 chunks) (hend : upTo 0 chunks = radix m n ^ (m * n)) :
+    (hfiled : filedB proved chunks = true)
+    (hcov : Covered dsyms F 0 chunks) (hend : upTo 0 chunks = radix m n ^ (m * n)) :
     DecidedBy (decide syms F (certOf chunks) (lookupP proved)) :=
   decidedBy_of_rows syms F (certOf chunks) (lookupP proved) fun M =>
-    rows_of_covered hok F hproved chunks 0 hcov M (Nat.zero_le _) (hend ▸ M.code_lt)
+    rows_of_covered hok F hproved chunks 0 hfiled hcov M (Nat.zero_le _) (hend ▸ M.code_lt)
 
 /-! ## A check of the route by theorem
 
@@ -942,15 +972,20 @@ private theorem haltNow_decided : MachineDecidedBy haltNow (fun _ _ => true) :=
   fun _ _ => ⟨fun _ => ⟨1, rfl⟩, fun _ => rfl⟩
 
 example :
-    DecidedBy (decide ([] : List (Symmetry 1 1)) (noFamily 1 1) (certOf [⟨3, []⟩])
+    DecidedBy (decide ([] : List (Symmetry 1 1)) (noFamily 1 1) (certOf [⟨3, [], [0]⟩])
       (lookupP [(0, fun _ _ => true)])) :=
-  decidedBy_of_covered [] [] (noFamily 1 1) [(0, fun _ _ => true)] [⟨3, []⟩] rfl
-    (.cons haltNow_decided (by decide +kernel) .nil) (.cons (by decide +kernel) .nil)
-    (by decide +kernel)
+  decidedBy_of_covered [] [] (noFamily 1 1) [(0, fun _ _ => true)] [⟨3, [], [0]⟩] rfl
+    (.cons haltNow_decided (by decide +kernel) .nil) (by decide +kernel)
+    (.cons (by decide +kernel) .nil) (by decide +kernel)
 
-/-- Without the theorem the same chunk fails: the machine that halts has no
-    row. -/
-example : Chunk.check [] (noFamily 1 1) [] 0 ⟨3, []⟩ = false := by decide +kernel
+/-- A chunk that does not list the machine fails: the machine that halts has
+    no row. -/
+example : Chunk.check [] (noFamily 1 1) 0 ⟨3, [], []⟩ = false := by decide +kernel
+
+/-- And a chunk that lists a code nothing is filed under is caught by
+    `filedB`. -/
+example : filedB ([] : List (Nat × (Fin 1 → Tape 1 → Bool))) [⟨3, [], [0]⟩] = false := by
+  decide +kernel
 
 end Cell
 
