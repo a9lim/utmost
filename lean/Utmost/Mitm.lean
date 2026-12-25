@@ -348,17 +348,22 @@ theorem allFrom_zero {p : Nat → Bool} {k : Nat} (h : allFrom p 0 k = true) (i 
     p i = true :=
   allFrom_spec h i (Nat.zero_le _) ((Nat.zero_add k).symm ▸ hi)
 
-/-- `p` holds on each of the consecutive ranges that start at `lo` and end
-    where the list says. -/
-def Pieces (p : Nat → Bool) : Nat → List Nat → Prop
-  | _, [] => True
-  | lo, hi :: rest => allFrom p lo (hi - lo) = true ∧ Pieces p hi rest
+/-- `p` holds from `lo` up to `hi - 1`. -/
+theorem allFrom_range {p : Nat → Bool} {lo hi : Nat} (h : allFrom p lo (hi - lo) = true)
+    (i : Nat) (h1 : lo ≤ i) (h2 : i < hi) : p i = true :=
+  allFrom_spec h i h1 (by omega)
 
-theorem Pieces.nil {p : Nat → Bool} {lo : Nat} : Pieces p lo [] :=
+/-- The check `q lo hi` passes on each of the consecutive ranges that start
+    at `lo` and end where the list says. -/
+def Pieces (q : Nat → Nat → Bool) : Nat → List Nat → Prop
+  | _, [] => True
+  | lo, hi :: rest => q lo hi = true ∧ Pieces q hi rest
+
+theorem Pieces.nil {q : Nat → Nat → Bool} {lo : Nat} : Pieces q lo [] :=
   trivial
 
-theorem Pieces.cons {p : Nat → Bool} {lo hi : Nat} {rest : List Nat}
-    (h : allFrom p lo (hi - lo) = true) (hrest : Pieces p hi rest) : Pieces p lo (hi :: rest) :=
+theorem Pieces.cons {q : Nat → Nat → Bool} {lo hi : Nat} {rest : List Nat}
+    (h : q lo hi = true) (hrest : Pieces q hi rest) : Pieces q lo (hi :: rest) :=
   ⟨h, hrest⟩
 
 /-- Where a list of consecutive ranges that starts at `lo` ends. -/
@@ -366,14 +371,17 @@ def endOf : Nat → List Nat → Nat
   | lo, [] => lo
   | _, hi :: rest => endOf hi rest
 
-theorem Pieces.spec {p : Nat → Bool} :
-    ∀ (cuts : List Nat) (lo : Nat), Pieces p lo cuts →
+/-- If `q lo hi` says that `p` holds from `lo` up to `hi - 1`, pieces that
+    pass give `p` on everything they cover. -/
+theorem Pieces.spec {q : Nat → Nat → Bool} {p : Nat → Bool}
+    (hq : ∀ lo hi, q lo hi = true → ∀ i, lo ≤ i → i < hi → p i = true) :
+    ∀ (cuts : List Nat) (lo : Nat), Pieces q lo cuts →
       ∀ i, lo ≤ i → i < endOf lo cuts → p i = true
   | [], _, _, _, h1, h2 => absurd h2 (Nat.not_lt.mpr h1)
   | hi :: rest, lo, h, i, h1, h2 => by
     cases Nat.lt_or_ge i hi with
-    | inl hlt => exact allFrom_spec h.1 i h1 (by omega)
-    | inr hge => exact Pieces.spec rest hi h.2 i hge h2
+    | inl hlt => exact hq lo hi h.1 i h1 hlt
+    | inr hge => exact Pieces.spec hq rest hi h.2 i hge h2
 
 /-- A pair of a left state `a` and a right state `b` is numbered
     `a * kR + b`. The number is below the count of pairs, and the pair is
@@ -444,14 +452,14 @@ def leftOn {m n : Nat} (A : Mitm) (M : TM m n) (lo hi : Nat) : Bool :=
     every pair of a left state and a right state. -/
 theorem check_of_pieces {m n : Nat} {A : Mitm} {M : TM m n} (hwf : A.shapeB n = true)
     (cutsR cutsL : List Nat)
-    (hR : Pieces (A.rightCell M) 0 cutsR) (hRend : A.kL * A.kR ≤ endOf 0 cutsR)
-    (hL : Pieces (A.leftCell M) 0 cutsL) (hLend : A.kL * A.kR ≤ endOf 0 cutsL) :
+    (hR : Pieces (A.rightOn M) 0 cutsR) (hRend : A.kL * A.kR ≤ endOf 0 cutsR)
+    (hL : Pieces (A.leftOn M) 0 cutsL) (hLend : A.kL * A.kR ≤ endOf 0 cutsL) :
     A.check M = true := by
   have hright : A.checkRight M = true := by
     simp only [checkRight, allFin_eq_true_iff]
     intro a q s b' x
     obtain ⟨hlt, hdiv, hmod⟩ := pair_spec a.isLt b'.isLt
-    have h := Pieces.spec cutsR 0 hR (a.val * A.kR + b'.val) (Nat.zero_le _)
+    have h := Pieces.spec (p := A.rightCell M) (fun _ _ h => allFrom_range h) cutsR 0 hR (a.val * A.kR + b'.val) (Nat.zero_le _)
       (Nat.lt_of_lt_of_le hlt hRend)
     simp only [rightCell, hdiv, hmod, rightAt, allFin_eq_true_iff] at h
     exact h q s x
@@ -459,7 +467,7 @@ theorem check_of_pieces {m n : Nat} {A : Mitm} {M : TM m n} (hwf : A.shapeB n = 
     simp only [checkLeft, allFin_eq_true_iff]
     intro a' x q s b
     obtain ⟨hlt, hdiv, hmod⟩ := pair_spec a'.isLt b.isLt
-    have h := Pieces.spec cutsL 0 hL (a'.val * A.kR + b.val) (Nat.zero_le _)
+    have h := Pieces.spec (p := A.leftCell M) (fun _ _ h => allFrom_range h) cutsL 0 hL (a'.val * A.kR + b.val) (Nat.zero_le _)
       (Nat.lt_of_lt_of_le hlt hLend)
     simp only [leftCell, hdiv, hmod, leftAt, allFin_eq_true_iff] at h
     exact h x q s

@@ -57,7 +57,10 @@ UTM encoders (`StandardUTMWitness` / `UniformUTMWitness`) must be computable
   `Cell.anyFamily` joins a list of them), or its certificate checks, or a
   decider with a theorem of its own is filed under its code (`Cell.Proved`).
   `Cell.decide` is the decider of the class and `Cell.decidedBy_of_covered`
-  its correctness, from kernel checks of the rows in chunks. A chunk is
+  its correctness, from kernel checks of the rows in chunks. A chunk names
+  the codes of its machines that pass by a theorem and not the theorems, and
+  `Cell.filedB` ties those codes to the list of deciders once for the table,
+  so that a new theorem leaves every other chunk's check as it was. A chunk is
   checked by one walk of the tree of tables, digit by digit (`Cell.sweep`),
   which leaves a subtree as soon as its first digits show that a symmetry
   lowers every machine in it (`Cell.prunable`). This is what every decidable
@@ -286,9 +289,22 @@ While some machine has neither a certificate nor a theorem, the first command
 writes the certificates and the list `target/2x3-missing.tsv` and stops
 without a table. With `--allow-missing` it emits the table all the same: each
 chunk that holds such a machine says so in its comment and fails its check,
-and every other chunk can be built. A machine keeps its place in its chunk
-whether it has a certificate, a theorem or nothing, so supplying one later
-changes one part module and Lake rebuilds only that one.
+and every other chunk can be built.
+
+A machine keeps its place in its chunk whether it has a certificate, a
+theorem or nothing. A chunk lists the codes of its own machines that pass by
+a theorem and does not mention the theorems: those are in
+`Table/Proved.lean`, which only `Table.lean` imports, and `Table.filed`
+checks once that every code a chunk lists has its decider there. Only
+`Table.lean` quotes the command. So after one more line in
+`decidability/data/2x3-proved.tsv` the emitter writes the same text for
+every module but three, the chunk that holds the machine, `Table/Proved.lean`
+and `Table.lean`, and Lake rebuilds those. A certificate added through
+`--certs` also changes only its own chunk as long as the chunk stays within
+`--chunk-weight`; past that the chunks after it are cut differently and are
+checked again. To deliver a certificate without that risk, emit it as a
+theorem (`utmost rank <SPEC> --lean NAME` writes the module) and file it in
+the `--proved` file.
 
 What goes where when the table changes:
 

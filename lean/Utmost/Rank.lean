@@ -787,14 +787,14 @@ def leftOn {m n : Nat} (A : Mitm) (levels : List Level) (M : TM m n) (lo hi : Na
 theorem check_of_pieces {m n : Nat} {A : Mitm} {levels : List Level} {M : TM m n}
     (hwf : levels.all (shapeB A n) = true)
     (cutsR cutsL : List Nat)
-    (hR : Pieces (rightCell A levels M) 0 cutsR) (hRend : A.kL * A.kR ≤ endOf 0 cutsR)
-    (hL : Pieces (leftCell A levels M) 0 cutsL) (hLend : A.kL * A.kR ≤ endOf 0 cutsL) :
+    (hR : Pieces (rightOn A levels M) 0 cutsR) (hRend : A.kL * A.kR ≤ endOf 0 cutsR)
+    (hL : Pieces (leftOn A levels M) 0 cutsL) (hLend : A.kL * A.kR ≤ endOf 0 cutsL) :
     check A levels M = true := by
   have hright : checkRight A levels M = true := by
     simp only [checkRight, allFin_eq_true_iff]
     intro a q s b' x
     obtain ⟨hlt, hdiv, hmod⟩ := pair_spec a.isLt b'.isLt
-    have h := Pieces.spec cutsR 0 hR (a.val * A.kR + b'.val) (Nat.zero_le _)
+    have h := Pieces.spec (p := rightCell A levels M) (fun _ _ h => allFrom_range h) cutsR 0 hR (a.val * A.kR + b'.val) (Nat.zero_le _)
       (Nat.lt_of_lt_of_le hlt hRend)
     simp only [rightCell, hdiv, hmod, rightAt, allFin_eq_true_iff] at h
     exact h q s x
@@ -802,7 +802,7 @@ theorem check_of_pieces {m n : Nat} {A : Mitm} {levels : List Level} {M : TM m n
     simp only [checkLeft, allFin_eq_true_iff]
     intro a' x q s b
     obtain ⟨hlt, hdiv, hmod⟩ := pair_spec a'.isLt b.isLt
-    have h := Pieces.spec cutsL 0 hL (a'.val * A.kR + b.val) (Nat.zero_le _)
+    have h := Pieces.spec (p := leftCell A levels M) (fun _ _ h => allFrom_range h) cutsL 0 hL (a'.val * A.kR + b.val) (Nat.zero_le _)
       (Nat.lt_of_lt_of_le hlt hLend)
     simp only [leftCell, hdiv, hmod, leftAt, allFin_eq_true_iff] at h
     exact h x q s
