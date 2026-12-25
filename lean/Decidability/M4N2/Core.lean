@@ -41,8 +41,9 @@ own core, by the same routes: the class `(4, 2)` is decided once the cores
 with three states and with four are.
 
 `lake exe cores 4 2` (`Cores.lean`) runs the tests of `routes` compiled and
-says which route first accepts a machine; the count of the core in the note
-is made with it.
+says which routes accept a machine; the count of the core in the note is made
+with it. `windowed` is a machine that the case tree of the note leaves open
+and the last route decides.
 -/
 
 namespace Decidability.M4N2
@@ -120,5 +121,50 @@ theorem decidedBy_of_cores (c3 : TM 3 2 → Fin 3 → Tape 2 → Bool)
     (h4 : ∀ M : TM 4 2, Core M → MachineDecidedBy M (c4 M)) :
     DecidedBy (decide (decide3 c3) (decidedBy3_of_core c3 h3) c4) :=
   decidedBy_of_core _ _ c4 h4
+
+/-! ## A machine the tree leaves and a route takes
+
+`examples/structure.rs` puts `0LA0LB_1LC---_1RC0RD_0RC0RA` in its core, the
+236,046 strongly connected machines that none of its cases B1 to B8 takes.
+The window of three cells on each side accepts it, so it is decided, and it
+is not in `Core`. -/
+
+-- utmost lean 0LA0LB_1LC---_1RC0RD_0RC0RA --name windowed
+/-- Standard-format TM (4, 2): `0LA0LB_1LC---_1RC0RD_0RC0RA` -/
+def windowed : Utmost.TM 4 2 where
+  trans q s := match q.val, s.val with
+  | 0, 0 => .step ⟨0, by omega⟩ .L ⟨0, by omega⟩
+  | 0, 1 => .step ⟨0, by omega⟩ .L ⟨1, by omega⟩
+  | 1, 0 => .step ⟨1, by omega⟩ .L ⟨2, by omega⟩
+  | 1, 1 => .halt
+  | 2, 0 => .step ⟨1, by omega⟩ .R ⟨2, by omega⟩
+  | 2, 1 => .step ⟨0, by omega⟩ .R ⟨3, by omega⟩
+  | 3, 0 => .step ⟨0, by omega⟩ .R ⟨2, by omega⟩
+  | 3, 1 => .step ⟨0, by omega⟩ .R ⟨0, by omega⟩
+  | _, _ => .halt
+
+/-- `0LA0LB_1LC---_1RC0RD_0RC0RA` passes the window test of radius 3. -/
+theorem windowed_test :
+    (Window.winTest windowed 3 2 || Window.winTest windowed.reflect 3 2) = true := by
+  decide +kernel
+
+/-- Halting of `0LA0LB_1LC---_1RC0RD_0RC0RA` is decided from every state and
+    every tape. -/
+theorem windowed_decided : MachineDecidedBy windowed (Window.decide 3 2 windowed) :=
+  Window.machineDecidedBy 3 2 windowed windowed_test
+
+/-- No route before the last accepts it. -/
+theorem windowed_late : Route.accepts (routes.take 11) windowed = false := by
+  decide +kernel
+
+/-- It is not in the core. -/
+theorem windowed_not_core : ¬ Core windowed := by
+  intro h
+  have hacc : Route.accepts routes windowed = true :=
+    Route.accepts_of_getElem? routes 11 "window-3"
+      (fun M => Window.winTest M 3 2 || Window.winTest M.reflect 3 2) (Window.decide 3 2)
+      windowed rfl windowed_test
+  rw [h.2.2] at hacc
+  exact Bool.false_ne_true hacc
 
 end Decidability.M4N2

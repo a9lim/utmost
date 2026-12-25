@@ -55,6 +55,30 @@ def first : List (Route m n) → (TM m n → Fin m → Tape n → Bool) →
   | [], rest, M, q, t => rest M q t
   | R :: L, rest, M, q, t => bif R.test M then R.decide M q t else first L rest M q t
 
+/-- A machine that the route at some place of the list accepts is accepted. -/
+theorem accepts_of_route (L : List (Route m n)) (k : Nat) (R : Route m n) (M : TM m n)
+    (hk : L[k]? = some R) (h : R.test M = true) : accepts L M = true := by
+  induction L generalizing k with
+  | nil => simp at hk
+  | cons R' L ih =>
+    show (R'.test M || accepts L M) = true
+    cases k with
+    | zero =>
+      have hR : R' = R := by simpa using hk
+      rw [hR, h]
+      rfl
+    | succ k =>
+      have hk' : L[k]? = some R := by simpa using hk
+      rw [ih k hk']
+      exact Bool.or_true _
+
+/-- The same with the route spelled out, so that the test is stated as it is
+    written in the list. -/
+theorem accepts_of_getElem? (L : List (Route m n)) (k : Nat) (name : String)
+    (test : TM m n → Bool) (dec : TM m n → Fin m → Tape n → Bool) (M : TM m n)
+    (hk : L[k]? = some ⟨name, test, dec⟩) (h : test M = true) : accepts L M = true :=
+  accepts_of_route L k ⟨name, test, dec⟩ M hk h
+
 /-- `first` decides a machine if the routes are sound and `rest` decides it
     when no route accepts it. -/
 theorem first_sound (L : List (Route m n)) (hL : AllSound L)
