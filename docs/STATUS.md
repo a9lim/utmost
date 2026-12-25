@@ -65,8 +65,9 @@ Last updated: 2026-12-24.
   `halts_iff_of_cycles`). The Lean encoder gives every entry four `δ`; the
   Rust encoder writes the paper's halting entry whole, one `δ` more, when the
   halting symbol is the only control symbol, and that is why the bench saw
-  the machine miss the halt there. For two or more control symbols the two
-  encoders agree with the paper.
+  the machine miss the halt there (the difference was checked by running
+  copies of both encoders on nine words; the Lean side is proved). For two or
+  more control symbols the two encoders agree with the paper.
 
 ### Known Collatz-hard strata inside the gap
 
