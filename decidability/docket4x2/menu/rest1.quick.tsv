@@ -1,0 +1,50 @@
+---0LB_0LA0LC_1RD1LA_1RC0LD	none	--minimize: 24 of 46 left	30.9
+---0LB_1LB0LC_1RC0RD_0RA0RC	found	--lprod 0,1/3,2/3,1/3,4/3,5/3,4 --rprod 0,1/3,2/3,1/3,4/3,5/3,4	24.0
+---0LB_1LB1LC_1RD1RA_1LA0RC	found	--lwin 1 --rwin 1	5.9
+---0LB_1LC0LD_1RC0RB_1LA0LA	none	--lwin 1: 29 of 73 left	25.7
+---0LB_1RC0LA_1RD1LC_1RB0LD	none		340.4
+---0LB_1RC0LD_1RD0RB_1LA0LC	found	--lwin 2	62.4
+---0LB_1RC1LD_1RB0LC_0LD0LA	none	--lwin 1: 57 of 984 left	52.3
+---0LB_1RC1LD_1RB0LC_1LB0LA	none	--rwin 1: 186 of 32660 left	322.2
+---1LB_0LC1LD_0RD0LA_1RC0LD	none	--minimize: 650 of 1646 left	152.3
+---1LB_1LC0LB_1RD0LA_0RD1RC	none	--minimize: 27 of 33 left	64.3
+---1LB_1LC1RD_1LD0LD_1LA0RB	none		340.1
+---1LB_1RC0LC_0LA0RD_1LB1RD	none	--minimize: 1171 of 3372 left	147.4
+---1LB_1RC0LD_1RB0RC_1LC0LA	found	--lwin 1 --rwin 1	4.6
+0LA0LB_1LA0LC_1RC0RD_0RB---	none		340.1
+0LA0LB_1RC1LA_0RB0RD_1RB---	none	--minimize: 31 of 86 left	42.6
+0LA0RB_1RA0LC_1LD---_1LB0LD	none	--minimize: 34 of 58 left	57.0
+0LA0RB_1RA1LC_0LD---_1LB0LD	none		340.2
+0LA0RB_1RC---_1LD1RA_1RD0LC	none	--minimize --lwin 1: 62 of 8276 left	94.7
+0LA1LB_1RC0LC_1LA0RD_0RB---	none	--minimize --rwin 2: 267 of 1038 left	125.8
+0LA1LB_1RC1LA_1RD0RC_1RA---	none	--minimize: 27 of 35 left	65.9
+0LA1RB_0RC---_1LA0RD_0RB0LD	none	--minimize: 551 of 1404 left	203.6
+0LA1RB_0RC1RD_1LA0RB_0RB---	none	--minimize: 100 of 566 left	57.2
+0LB---_0LC0RD_1RC1LD_1LA0RB	none	--rwin 1: 413 of 1818 left	90.5
+0LB---_1LB1RC_1LD1RD_1LA0RD	none	--rwin 2: 333 of 4482 left	79.1
+0LB---_1LC0RD_1LA0LA_0RB1RB	found	--lwin 1 --rwin 1	11.1
+0LB---_1LC0RD_1LA0RC_1RD1RB	none	--minimize --rwin 2: 79 of 651 left	54.5
+0LB---_1LC1LB_1LA0RD_1RC0RC	found	--lwin 1 --rwin 1	4.5
+0LB---_1LC1LD_1LA0RD_1RC0RC	found	--rwin 1	1.1
+0LB---_1LC1RD_1LA0RC_1RB0LB	found	--lwin 1	2.8
+0LB---_1RB1LC_1LD0RC_0LA1LA	found	--lprod 0,1/3,2/3,1/3,4/3,5/3,4 --rprod 0,1/3,2/3,1/3,4/3,5/3,4	28.9
+0LB---_1RC0LB_1LD0RB_1LA0LC	none		340.1
+0LB---_1RC0LC_0RD0RA_1LA1RB	none	--minimize --lwin 1 --rwin 1: 1086 of 10970 left	327.1
+0LB---_1RC0LD_0RD1LD_1LA0RB	found	--lwin 2 --rwin 2	107.3
+0LB---_1RC1LB_1LD0RB_0LA0LC	none	--minimize --rwin 2: 583 of 3111 left	169.4
+0LB0LA_0RC1RD_1RB---_1RA1LD	found	--lwin 1 --rwin 1	5.0
+0LB0LA_1RC0LB_0RD1LA_1RB---	none	--minimize --lwin 1: 20 of 110 left	28.6
+0LB0LC_1LC---_1LA0RD_0RC1RD	none	--minimize: 36 of 58 left	51.9
+0LB0RA_1LC0LD_1RA1LB_1LB---	found	--minimize	28.3
+0LB0RC_0LA1LD_1RD---_1RA0LB	found	--lwin 1	3.0
+0LB0RC_0RD1LA_1RB1RA_1LC---	found	--rwin 1	0.5
+0LB0RC_0RD1LD_0RA1RA_1LA---	found	--lwin 2	8.0
+0LB0RC_1LC0RB_1LD1RA_1LB---	none	--minimize: 29 of 54 left	31.6
+0LB0RC_1LC1LC_1RA0LD_1LA---	found	--rwin 1	0.4
+0LB0RC_1LD0RB_1LA1RB_1LC---	none	--rwin 2: 1497 of 12392 left	199.8
+0LB0RC_1RA0LD_1RD---_1LB0RB	none	--minimize: 32 of 100 left	60.3
+0LB1LC_1RC0RD_1RA0LA_1RB---	none	--minimize: 36 of 58 left	53.8
+0LB1RA_1LC---_1LD1RC_1LA0RD	none	--rwin 1: 25 of 142 left	33.6
+0LB1RC_1LD0RB_1RA0RC_1LA---	found	--rwin 1	4.3
+---1LB_0LC0LB_1LA0RD_1RC1RD	none	--minimize: 13 of 14 left	48.8
+---0LB_1LC1RD_1LA1LC_1RB0RB	none	--lprod 0,1/3,2/3,1/3,4/3,5/3,4 --rprod 0,1/3,2/3,1/3,4/3,5/3,4: 62 of 1289 left	39.8

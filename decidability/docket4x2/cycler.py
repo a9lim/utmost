@@ -133,7 +133,7 @@ def exact(words):
 
 
 def main():
-    args = [a for a in sys.argv[1:] if not a.startswith('--')]
+    args = [a for a in sys.argv[1:] if not (a.startswith('--') and a[2:3].isalpha())]
     warm = int(sys.argv[sys.argv.index('--warm') + 1]) if '--warm' in sys.argv else 2000
     if '--warm' in sys.argv:
         args.remove(str(warm))

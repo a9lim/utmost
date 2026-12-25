@@ -8,6 +8,9 @@
 Each rung is one call of the probe `examples/docket.rs` with refinements of
 the default closed set; the first that gives a rank is saved to CERTS (the
 probe checks the line it writes) and recorded in RESULTS with its options.
+A second column of LIST that starts with `--` holds options put before every
+rung's own, for a machine whose closed set is given (`fixset.py`); the first
+rung is then those options alone.
 A machine with no rung that works is recorded as `none`, with the fewest
 transitions any rung left. Machines already in RESULTS are skipped.
 
@@ -99,7 +102,10 @@ def rungs(names):
             out += [["--minimize"]] + [["--minimize"] + win(a, b) for a, b in [(1, 0), (0, 1)] + wins]
     return out
 
-def one(spec, certs, timeout, conflicts, first, ladder):
+def one(item, certs, timeout, conflicts, first, ladder):
+    spec, base = item
+    if base:
+        ladder = [base] + [base + r for r in ladder if "--minimize" not in r]
     t0 = time.time()
     best = (10 ** 9, "")
     for opts in ladder:
@@ -131,8 +137,10 @@ def main():
     machines = []
     for line in open(lst):
         spec = line.split("\t")[0].strip()
+        cols = line.rstrip("\n").split("\t")
+        base = cols[1].split() if len(cols) > 1 and cols[1].startswith("--") else []
         if spec and spec != "machine" and not spec.startswith("#") and spec not in done:
-            machines.append(spec)
+            machines.append((spec, base))
     with ThreadPoolExecutor(jobs) as pool, open(results, "a") as out:
         for spec, what, how, secs in pool.map(lambda s: one(s, certs, timeout, conflicts, first, ladder), machines):
             out.write("%s\t%s\t%s\t%.1f\n" % (spec, what, how, secs))

@@ -157,3 +157,19 @@ end of the file is rewritten from them.
   For the other 78 nothing is unresolved up to span 9 or 10. Slowest halts:
   one machine doubles per cell (above); all the others grow linearly or
   quadratically, the largest 421 steps at span 9.
+- **Quick rungs on the 50 the menu left** (`ladder.py --rungs
+  quick,minquick`, 20 s a search, four jobs, 14 minutes): 17 get a rank
+  (one cell on both sides 5, on the right 4, on the left 2, two on the
+  left 2, two on both 1, `q2` on both 2, and one over the minimized closed
+  set with no labelling), 33 do not.
+- **Rust check of everything so far**: 102 certificates in
+  `../data/4x2-certs-docket.txt`, all read and checked by `utmost rank 4 2
+  --from … --certs … --no-search`.
+- **The six incomplete closed sets are completed by their cyclers.**
+  `../docket4x2/fixset.py` asks the probe for the unresolved starts of span
+  up to 9, follows each into its cycle, adds the cycle's shapes to the side
+  automata and regrows the set, until nothing is unresolved: all six end
+  with no start up to span 9 unresolved (run). The cyclers are gliders and
+  one-sided travellers that the span-6 survey does not reach, such as
+  `---1LB_0LC0RB_1RC1RD_0LA1LD` from `A:[1]01011001`: a head pattern
+  `0101011` that moves left 15 steps a period, leaving ones behind.
