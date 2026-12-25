@@ -300,7 +300,9 @@ Lean, one machine at a time (`decidability/certificates.md`):
      what `dead-halt-20` and `sweep` take of it, which leaves 86,715, and
      106 machines with a single left instruction, the loop on a blank whose
      turn writes a blank; by a hand analysis those are deterministic
-     pushdown systems (section 3.6 of the note, not proved). Every machine
+     pushdown systems (section 3.6 of the note, not proved), and all 106
+     have a certificate from the search below, so the class does not need
+     that case. Every machine
      of the tool's hand family `Carry` is taken. From a sample of the
      tool's core, about 60% are counters whose requests travel differently
      over a blank and over a one, and about a sixth are sweepers and
