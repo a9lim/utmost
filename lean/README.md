@@ -431,15 +431,23 @@ whose exempt set is settled by a count that never rises
 machines by the margin family (`Utmost/Margin.lean`), whose test the kernel
 evaluates on each.
 
-The certificates are not in the repository, apart from the few found by hand
-or at a raised effort in the three `--certs` files. The other 91,095 are what
-the search of this command finds, and `--certs-out` stores them in
-`target/2x3-certs.txt` (51 MB): 5,368 CPU-seconds here, about 90 CPU-minutes,
-and ten minutes of wall time at best, because four machines take five to six
-minutes each. To emit again without searching, replace
-`--certs-out target/2x3-certs.txt` by
-`--certs target/2x3-certs.txt --no-search`; that takes seconds, and a table
-emitted from the store is the one the search would emit. The second command builds the
+Besides the few certificates found by hand or at a raised effort, which are
+in the two `--certs` files, the search of this command finds 91,095, and
+`--certs-out` stores them in `target/2x3-certs.txt` (51 MB): 5,368
+CPU-seconds here, about 90 CPU-minutes, and ten minutes of wall time at best,
+because four machines take five to six minutes each. The store of 2026-12-25,
+from which the table the kernel has checked was emitted, is in the repository
+as `decidability/data/2x3-certs.txt.gz` (7.6 MB). To emit from it without
+searching, unpack it,
+
+```bash
+mkdir -p target && gunzip -c decidability/data/2x3-certs.txt.gz > target/2x3-certs.txt
+```
+
+and replace `--certs-out target/2x3-certs.txt` in the command by
+`--certs target/2x3-certs.txt --no-search`; that takes seconds, and it writes
+the same table file for file (checked on 2026-12-25 against an emission from
+the store alone). The second command builds the
 table and then `Decidability/M2N3.lean`, whose last two lines print the axioms
 of the decider and of the theorem.
 
