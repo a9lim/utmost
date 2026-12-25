@@ -166,6 +166,18 @@ UTM encoders (`StandardUTMWitness` / `UniformUTMWitness`) must be computable
   candidate potential by relaxation and checks it; only the check is proved
   to mean anything. `lcross_confined` counts the crossings of a boundary in a
   stretch of a run during which the head stays on `w` cells.
+- `Utmost/Fenced.lean` — `Fenced.family : Family m n`: the machines whose
+  visits to the blank tape beyond the cells they were given do not come back
+  or leave that tape blank, on both sides (cases `BlankKept` and `Fenced`, B2
+  of `decidability/targets/4x2-structure.md`; `Utmost/Absorb.lean` is the
+  case in which no visit comes back). The test `fenceB` follows every state a
+  move outward leads to over blank cells (`walk`), and takes a walk that has
+  not ended only with a certificate that it never will (`cert`,
+  `never_of_cert`). At every time the head is on the given cells the rest of
+  the tape is blank (`Good`, `progress`), there are at most `m · h · n ^ h`
+  such times in a halting run, and a visit lasts at most `m (m + 3) + 1`
+  steps, which bounds the run (`Fenced.time_lt`); the decider runs the
+  machine that long.
 - `Decidability.lean` — Root import for proved decidable cells (`Decidability/M2N3.lean`, `M4N2.lean`, …).
 - `Decidability/Samples.lean` — Four emitted non-halting certificates checked
   by `decide +kernel`. They exercise the format; no cell rests on them.
