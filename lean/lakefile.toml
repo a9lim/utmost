@@ -36,3 +36,17 @@ root = "Routes"
 [[lean_exe]]
 name = "cores"
 root = "Cores"
+
+# The class (3, 2) a second time, through the routes of `Decidability.M4N2`
+# and the enumeration of `Utmost/Enumerate.lean`. `M3N2Core` builds
+# `Decidability.M3N2.ByCore` on the emitted chunks of `Generated.M3N2Core`,
+# which are not in the repository. Not a default target; see README.md.
+[[lean_lib]]
+name = "M3N2Core"
+
+# `lake exe enum plan 3` lists the tables the walk of `Utmost/Enumerate.lean`
+# reaches, with the route that takes each, and `lake exe enum emit 3 …` writes
+# the chunks. Not a default target.
+[[lean_exe]]
+name = "enum"
+root = "Enum"
