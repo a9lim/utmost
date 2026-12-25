@@ -15,7 +15,7 @@ use std::time::Instant;
 use crate::decide::{self, Audit};
 use crate::enumerate::{Enumerator, Table, MAX_CELLS};
 use crate::rank::{self, Found, Origin};
-use crate::regular::Mitm;
+use crate::regular::{Mitm, Side};
 use crate::survey::{Surveyor, MAX_DERIVED_STATES, MAX_SPAN};
 use crate::{emit, Machine};
 
@@ -67,6 +67,23 @@ pub fn rank_machine(
             }
             first = Some(ranked);
         }
+    }
+    if tried == 0 {
+        // No single candidate settles the small start configurations: join
+        // searched closed sets, as `utmost decide` does.
+        let n = table.n as usize;
+        let empty = Mitm::over(table.m as usize, n, Side::window(n, 0), Side::window(n, 0));
+        let (cert, patches) = decide::patched(table, empty, split)?;
+        assert!(cert.check(table), "certificate fails its check");
+        let found = rank::search(&cert, table, effort);
+        let audit = decide::audit(table, &cert, split.max_span, split.max_steps);
+        return Some(Ranked {
+            cert,
+            source: format!("patched-{patches}"),
+            audit,
+            found,
+            tried: 1,
+        });
     }
     first.map(|mut r| {
         r.tried = tried;

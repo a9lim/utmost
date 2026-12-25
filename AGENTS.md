@@ -43,6 +43,23 @@ or `universality/README.md`) before starting work.
   transition table into Lean when `cargo run --release -- lean <spec>` can emit
   it directly; pin the machine string in a doc comment alongside the Lean def.
 
+## Reasoning before compute
+
+An observation from 2026-12-24, with advice from a9 that followed it. The
+first day's work leaned on surveys: every start configuration up to a span,
+over whole classes, then searches over what they left. They sized the classes
+and found the hard machines. They did not explain any of them, and the runs
+kept growing: hours for `(4, 2)` at span 10, then more than ten minutes a
+machine for a search whose usual answer was "still open". What changed the
+plan that day was a hand analysis of six machines, which showed that their
+halting sets are not regular and what kind of proof would work instead.
+
+a9's advice, for every agent here: avoid exhaustive or brute-force searches
+and runs longer than about ten minutes; reason through the problem directly
+and use Lean. Proof work on `blam` got bogged down the same way. A short
+computation as a probe (a trace, a count, one certificate) has been useful
+throughout and is a different thing.
+
 ## Multi-agent coordination
 
 Multiple agents (Claude, Gemini, GPT) may work in this repo across sessions on

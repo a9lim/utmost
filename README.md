@@ -10,12 +10,14 @@ standalone Lean 4 proof kernel (no Mathlib, no `sorry`).
 
 Everything outside this rectangle is already settled: `m = 1` (Hermann 1968)
 and `n = 1` (trivial) are **decidable**; `m ≥ 15, n ≥ 2` (Neary & Woods 2009)
-and `n ≥ 18, m ≥ 2` (Rogozhin 1996) are **standard universal**.
+and `n ≥ 18, m ≥ 2` (Rogozhin 1996) are **standard universal**. The two
+decidable families are kernel-checked here for every `n` and every `m`
+(`lean/Decidability/OneState.lean`, `lean/Decidability/OneSymbol.lean`).
 
 | m \ n | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 | 13 | 14 | 15 | 16 | 17 |
 |------:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|
 | **2** | D | D? | c | c | c | c | C | C | C | C | C | C | C | C | C | C |
-| **3** | D | c | C | C | C | C | C | U | U | U | U | U | U | U | U | U |
+| **3** | D | c | C | C | C | C | C | U★ | U | U | U | U | U | U | U | U |
 | **4** | ? | c | C | C | U | U | U | U | U | U | U | U | U | U | U | U |
 | **5** | c | C | C! | U | U | U | U | U | U | U | U | U | U | U | U | U |
 | **6** | c | C! | U | U | U | U | U | U | U | U | U | U | U | U | U | U |
@@ -37,7 +39,8 @@ and `n ≥ 18, m ≥ 2` (Rogozhin 1996) are **standard universal**.
 - `C` — Open, contains a never-halting exact `3x+1` simulator: minimal antichain `(10,2)`, `(5,3)`, `(3,4)`, `(2,8)` (Baiocchi; Margenstern; Michel 2014).
 - `C!` — Open, contains an exact `3x+1` simulator that halts on the `2 ↔ 1` loop: minimal antichain `(13,2)`, `(6,3)`, `(5,4)` strictly inside the gap (Michel 2014).
 - `U` — Standard Universal Turing Machine (finite input on blank tape): minimal antichain `(15,2)`, `(9,3)`, `(6,4)`, `(5,5)` (Neary & Woods 2009), `(4,6)` (Rogozhin 1996), `(3,9)` (Kudlek & Rogozhin 2002), `(2,18)` (Rogozhin 1996).
-- `D★` / `U★` — Reserved for new cells settled and kernel-checked in `lean/` in this repository.
+- `U★` — Standard universal, with the proof kernel-checked in `lean/` in this repository: `(3,9)`, Kudlek & Rogozhin's machine (`lean/Universality/M3N9.lean`, `Utmost.M3N9.witness : StandardUTMWitness M3N9.machine`). The mark is on the cell whose machine is proved; it is not propagated.
+- `D★` — Reserved for cells whose decidability is kernel-checked in `lean/` in this repository. None inside the rectangle yet.
 
 ## Repository map
 
@@ -46,7 +49,7 @@ and `n ≥ 18, m ≥ 2` (Rogozhin 1996) are **standard universal**.
 - [`decidability/`](decidability/README.md) — Bottom-up work expanding the decidable staircase (`(2,3)`, `(4,2)`, …).
 - [`universality/`](universality/README.md) — Top-down work shrinking the standard UTM staircase (`(2,18)`, `(15,2)`, `(3,9)`, `(4,6)`, `(5,5)`, `(6,4)`, `(9,3)`).
 - [`lean/`](lean/README.md) — Standalone Lean 4 kernel formalization (`Utmost`, `Decidability`, `Universality`).
-- [`src/`](src/) — Fast, zero-dependency Rust simulator, bbchallenge-format parser, differential-tested reference spec, symmetry-reduced class enumerator, arbitrary-input survey, closed-regular-set certificate search, and Lean literal emitter (`utmost`).
+- [`src/`](src/) — Fast, zero-dependency Rust simulator, bbchallenge-format parser, differential-tested reference spec, symmetry-reduced class enumerator, arbitrary-input survey, closed-regular-set and rank certificate search, and Lean literal emitter (`utmost`).
 
 ## Quick start
 
@@ -65,6 +68,9 @@ cargo run --release -- survey 2 3 --max-span 6 --max-steps 4000
 
 # Find a closed regular set showing a machine never halts, as a Lean certificate
 cargo run --release -- closed 1LB---_1RC0LB_1RB1RA --depth 0 --start "A:[0]" --lean parityBouncer
+
+# Decide one machine on every finite tape: a closed set plus a rank outside it, as a Lean theorem
+cargo run --release -- rank 1LA0RA1LB_2RA0RB--- --lean slow1
 
 # Kernel-check the Lean 4 foundation and all proved frontier modules
 cd lean && lake build

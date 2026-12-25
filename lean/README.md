@@ -28,6 +28,13 @@ UTM encoders (`StandardUTMWitness` / `UniformUTMWitness`) must be computable
   a marked set of classes, the boolean `Mitm.check`, and its soundness
   `Mitm.not_halts_of_check`. `Mitm.ofTables` is the literal form
   `utmost closed … --lean` emits.
+- `Utmost/Rank.lean` — The other half of a per-machine decision: a list of
+  `Level`s (weighted automata over a certificate's side automata, with natural
+  number matrices) compared lexicographically, the boolean `Rank.check`, and
+  `machineDecidedBy_of_rank`: a checked closed set and a checked rank decide
+  the machine, by `Rank.decide`, which simulates until the machine halts or
+  enters the set. `Level.ofPacked` is the literal form `utmost rank … --lean`
+  emits.
 - `Utmost/Universality.lean` — `Type`-level computable universality witnesses
   (`UniformUTMWitness`, `StandardUTMWitness`) reducing arbitrary finite-tape
   binary Turing machine halting to `U`.
@@ -36,6 +43,13 @@ UTM encoders (`StandardUTMWitness` / `UniformUTMWitness`) must be computable
   relation under which each source step is matched by at least one target
   step and halting is matched eventually. `run_eq_iter` and `halts_iff_iter`
   connect it to `run` and `Halts`.
+- `Utmost/Sweep.lean` — Following a machine across a stretch of tape: the two
+  views `Tape.atR` and `Tape.atL` of the zipper, one lemma per kind of step,
+  `run_sweepR` and `run_sweepL` for a run of steps in one state and direction
+  (`TM.loops`, `TM.write`), and `Reaches` for chaining them. Stated for any
+  `TM m n`.
+- `Utmost/Pigeonhole.lean` — `exists_repeat`: among the first `n + 1` values of
+  a sequence in `Fin n`, two are equal. No dependencies.
 - `Utmost/TwoTag.lean` — The intermediate model for universality proofs:
   2-tag systems `TwoTag α` (`prod : α → Option (List α)`, `none` for a halting
   symbol) with `step`, `run`, `isHalted`, `Halts`. Also the pass lemmas
@@ -54,10 +68,51 @@ UTM encoders (`StandardUTMWitness` / `UniformUTMWitness`) must be computable
   `TwoTagUTMWitness.toStandardOfNormal`, which turns a witness for systems in
   normal form into `StandardUTMWitness U`. `UniformTwoTagUTMWitness` is the
   fixed-start-state version.
+- `Utmost/BiTag.lean` — The intermediate model of Neary and Woods's four
+  machines: bi-tag systems `BiTag α ε` over data symbols `α` and control
+  symbols `ε` (`prod : ε → Option (α → BiTag.Prod α ε)`, `none` for a halting
+  control symbol), with `step`, `run`, `isHalted`, `Halts`, following
+  `src/universal/bitag.rs`. A word is halted when a halting control symbol is
+  at its front; a word that is not a configuration is stuck and never halts.
+  Also `Steps.ctl`, the reading of a bi-tag system as a machine with a queue,
+  `BiTag.relabel`, and the normal form `BiTag.Normal` (last control symbol the
+  only halting one and not the only control symbol, the word a configuration
+  of at least three symbols), which every step keeps (`Normal.step`).
+- `Utmost/TagToBiTag.lean` — The computable translation of a 2-tag system
+  `S : TwoTag (Fin k)` into `biTagSystem S : BiTag (Fin (k + 1)) (Fin (k + 2))`
+  and `biTagWord w`, with `halts_biTagSystem_iff` for systems whose
+  productions have at most four symbols on runs that never get short, and
+  `normal_biTagSystem`. Composed with Cocke–Minsky: `machineSystem M`,
+  `machineWord M q t`,
+  `halts_machineSystem_iff : (machineSystem M).Halts (machineWord M q t) ↔ HaltsFrom M q t`
+  and `normal_machineSystem`. This is not Neary and Woods's route through
+  clockwise Turing machines; the file says why.
+- `Utmost/BiTagUniversality.lean` — The same bridge for bi-tag systems:
+  `BiTagUTMWitness U C` and `BiTagUTMWitness.toStandardOfNormal`, which turns
+  a witness for bi-tag systems in normal form into `StandardUTMWitness U`.
+  `UniformBiTagUTMWitness` is the fixed-start-state version.
 - `Decidability.lean` — Root import for proved decidable cells (`Decidability/M2N3.lean`, `M4N2.lean`, …).
 - `Decidability/Samples.lean` — Four emitted non-halting certificates checked
   by `decide +kernel`. They exercise the format; no cell rests on them.
+- `Decidability/M2N3Slow.lean` — The six `(2, 3)` machines whose halting time
+  is exponential in the input, each with `slowN_decided : MachineDecidedBy …`
+  from a closed set and a rank. Not the cell: that needs every machine.
+- `Decidability/OneSymbol.lean` — `OneSymbol.decidedBy`: every class `(m, 1)` is
+  decidable, by following the states for `m` steps.
+- `Decidability/OneState.lean` — `OneState.decidedBy`: every class `(1, n)` is
+  decidable (Hermann 1968). The decider computes how each half of the tape
+  answers being entered again and again and takes the half that keeps the head
+  first; `decidability/one-state.md` has the argument. `OneState.decide_restrict`
+  applies it to a state of any machine that no transition leaves. Neither
+  class is in the frontier table.
 - `Universality.lean` — Root import for proved standard UTM cells (`Universality/M2N17.lean`, `M14N2.lean`, …).
+- `Universality/M3N9.lean` — Kudlek and Rogozhin's machine with 3 states and
+  9 symbols is a standard universal Turing machine:
+  `M3N9.uniformWitness : UniformUTMWitness M3N9.machine` (and `M3N9.witness`,
+  the same as a `StandardUTMWitness`). The machine simulates 2-tag systems in
+  normal form (`M3N9.halts_iff`), one cycle of three stages per tag step
+  (`M3N9.cycleCore`); the module comment gives the code and the invariant of
+  each stage. Axioms: `propext`, `Quot.sound`.
 
 ## Building
 

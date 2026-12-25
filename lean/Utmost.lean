@@ -8,6 +8,11 @@ import Utmost.Rank
 import Utmost.Frontier
 import Utmost.Universality
 import Utmost.Simulation
+import Utmost.Sweep
+import Utmost.Pigeonhole
 import Utmost.TwoTag
 import Utmost.CockeMinsky
 import Utmost.TagUniversality
+import Utmost.BiTag
+import Utmost.TagToBiTag
+import Utmost.BiTagUniversality
