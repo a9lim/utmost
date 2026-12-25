@@ -18,4 +18,5 @@ pub mod neary_woods;
 pub mod bench;
 pub mod tag;
 pub mod rogozhin;
+pub mod nested;
 pub mod cli;

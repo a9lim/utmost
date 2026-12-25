@@ -3,7 +3,10 @@
 Working notes on finding a standard universal machine in `(2,17)`, `(3,8)`,
 `(4,5)`, `(5,4)`, `(8,3)` or `(14,2)`. **No candidate machine exists yet.**
 Each section gives the mechanism an attempt tried to save, the redesign, and
-the exact point where it broke. Tables and encodings of the frontier machines
+the exact point where it broke. Section 3 is the one result that is more than
+a failure: an intermediate system with nested productions, universal by a
+direct reduction from Turing machines that is in `src/universal/nested.rs`
+with tests, which lets a machine stop looking for the end of a production. Tables and encodings of the frontier machines
 are in [`baselines.md`](baselines.md); `M3N9.lean` has the stage invariants of
 `(3,9)`.
 
@@ -110,6 +113,12 @@ Where it breaks, two things with two instructions:
 
 Not run. The 17-entry core has not been simulated.
 
+Section 3 does not rescue it either, for a reason that can be read off the
+table: the nested system needs markers that print nothing, and here the cell
+`A` counts (`X`) is the cell `C` prints. A cell that `A` counts and `C` passes
+would have to be `X` when `A` arrives and `c` when `C` does, and the only
+sweeps between the two (`B`, `D`) treat every `X` alike.
+
 ### 2.3 `(4,5)` (hand)
 
 The same design without `E` has no free state to stand at the data front, and
@@ -136,7 +145,27 @@ three entries all become unreachable.
 This is the part that cuts across cells. It is a change to the intermediate
 system, not to any one table.
 
-### 3.1 The observation
+### 3.1 Restricting the class frees nothing; changing the system does
+
+Running only on the image of the Cocke–Minsky translation does not free an
+entry of any frontier table. The image has productions of one to four
+symbols, an alphabet that grows with the source machine, and a word that
+never gets short; none of the machines has an entry that exists for longer
+productions or for short words, and every entry is used inside one ordinary
+cycle (hand, from the tables and from the stage invariants of `M3N9.lean`).
+`(3,9)` already leans on the class: it fails on one-symbol words, and its
+proof uses `neverShort`. What the image offers a *redesigned* machine is
+slack in the system, not in the table:
+
+- every second symbol of a word is never read, so it can be any symbol the
+  machine finds convenient (this is where Rogozhin's class `T2` for `(4,6)`
+  would come from);
+- unused symbols can be added, so the unary codes can be given any residues
+  (parity comes free);
+- the system need not be a tag system at all. The rest of this section is
+  what that buys.
+
+### 3.2 The observation
 
 Every frontier machine finds the *start* of a production by counting, and
 finds its *end* by a stop pattern in the program (`b 1 b` in `(3,9)`, a `δδ`
@@ -155,19 +184,20 @@ A machine does not need a stop per production if the system it simulates has
   the data-side end of the program, next to the data front, with nothing left
   to restore.
 
-### 3.2 The system (hand)
+### 3.3 The system
 
 A program is a finite row of cells of three kinds: marker `M`, unit token `U`,
 separator token `S`. A state is a queue of numbers and an open tail `z`. One
 step removes the first number `n`, cuts the program at the `n`-th marker, and
-appends the `U`/`S` tokens between the cut and the fixed end, in the order the
-head meets them: `U` adds one to the tail, `S` closes the tail as a new number
-and sets `z := 0`. A number larger than the number of markers halts.
+appends the `U`/`S` tokens between the cut and the data end, in the order a
+head walking back to the data meets them: `U` adds one to the tail, `S` closes
+the tail as a new number and sets `z := 0`. A number larger than the number of
+markers halts. (This is the prefix form; the suffix form is its mirror image.)
 
-Write `t` for the number of `U`s between the fixed end and the first `S`,
-`c_1, c_2, …` for the numbers of `U`s between consecutive `S`s, `j(n)` for the
-number of `S`s on the output side of the cut and `α(n)` for the number of
-`U`s between the cut and the nearest of them. Then (prefix form):
+Write `t` for the number of `U`s below the first `S`, `c_1, c_2, …` for the
+numbers of `U`s between consecutive `S`s, `j(n)` for the number of `S`s below
+the cut and `α(n)` for the number of `U`s between the cut and the nearest of
+them. Then
 
     n with j(n) = j ≥ 1:   append  z + α(n),  c_{j−1}, …, c_1;   then z := t
     n with j(n) = 0:       z := z + α(n)                (a pulse of weight α(n))
@@ -175,55 +205,138 @@ number of `S`s on the output side of the cut and `α(n)` for the number of
 So every number puts out one number of its own choosing, `z + α(n)`, followed
 by constants that all higher classes share. The constants are harmless
 because, as addresses, they can be made to fall where `j = 0`: they are then
-pulses, or nulls of weight 0. What reaches the next number in the queue is the
-total weight `W_j` of the constants below class `j`, which is any
+pulses of weight one, or nulls of weight zero. What reaches the next number in
+the queue is the number of weight-one constants below class `j`, which is any
 nondecreasing function of the class.
 
-### 3.3 Why it is universal (hand; to be run)
-
-Read the queue as a row of cells, each followed by the pulses it put out one
-round earlier. If cell symbols are numbered `t + A(X) + Y`, where `X` is the
-cell's own state, `A(X)` a multiple of `B` and `0 ≤ Y < B` the weight it
-received, then one round is
-
-    X_i' = φ(X_i, Y_i),      Y_i' = μ(X_{i−1} of one round earlier)
-
-for an arbitrary `φ` (through `α`) and an arbitrary `μ` (order the states by
-`μ`; `W` only has to be monotone in that order). That is a one-way cellular
-automaton with an arbitrary local rule, seen in skewed time. A one-way
-automaton whose row drifts one cell to the right every second step simulates a
-Turing machine directly, one machine step per two rounds; the topmost classes
-can carry one real constant, which is how the row grows at its right end. The
-halting number is `α` larger than the marker count.
-
-Tail addition is doing the same job as in Schroeder's queue (his "pulses" and
+Tail addition is doing the job it does in Schroeder's queue (his "pulses" and
 "carriers"); the difference is that his productions are arbitrary and
-addressed absolutely, and here they are nested, which is what the machine
-gets to exploit. Markers that are separate from tokens are essential: if every
-marker is also an `S` token, or every unit is also a marker, the argument
-fails (the constants become real symbols, or `α` is forced to be `n` minus a
-constant), and I could not find another one.
+addressed absolutely, and here they are nested, which is what a machine gets
+to exploit.
 
-### 3.4 What it buys, cell by cell (hand)
+### 3.4 It is universal (run)
 
-- **Three symbols, prefix form.** Index as in `(9,3)` (`u1`, `u2`, `u3`), then
-  an executor: `L` scans left over the marked zone to the first `c`; `T`
-  sweeps fillers `b → c` to the right (this is the whole restore) and on `δ`
-  hands to `T2`, which looks one cell ahead; `Pu` and `Ps` carry a unit or a
-  separator to the right end. Eight states. It is one function short: the
-  patterns `T/b`, `T2/b` (`δ b`) and `T2/δ` (`δδ`) have to supply a no-op
-  marker, print-unit, print-separator *and* the stop at the data front, and
-  the data front itself looks like `δ b`. A third look-ahead state gives nine
-  states and about 23 instructions, which is the frontier's state count again.
-  The consumed symbol's delimiter is the other cost: it must be erased, or the
-  history grows words that the index counts.
+`src/universal/nested.rs` has the model (`Program`, with one step computed
+token by token and again from the class tables), a compiler from a binary
+Turing machine (`compile`) and the encoder of a configuration
+(`Compiled::encode`).
+
+The queue is a row of cells of a one-way cellular automaton, each cell
+followed by the constants it put out a round earlier. With `R` cell states and
+`B = R + 1`, the cell in state `x` (numbered from 1) that has received weight
+`y` is the number `t + B x + y`; its run of the program holds `B x'` units
+below its marker, `x'` being its next state, so it emits `t + B x' +` (the
+weight in front of it), and the weight a cell sends is its own number. One
+round is therefore `x_i' = φ(x_i, x_{i−1})` for an arbitrary `φ`, with the
+neighbour's state two rounds stale, which is an ordinary one-way automaton in
+skewed time (cell `i` runs `2 i` rounds behind). The automaton carries the
+tape: squares drift one cell to the right every second round, so a head that
+steps left stays in its cell and a head that steps right moves two cells, and
+both need only the left neighbour. The top class is a spawner whose junk holds
+one real constant, itself, so the row gains a latent blank cell every round; a
+latent cell wakes when a working cell's weight first reaches it. A halting
+entry makes the head's cell emit a number beyond the last marker. The left end
+needs nothing: the weight that wraps round from the spawner reads as a blank.
+
+One machine step costs two rounds, and a round reads each cell once, so the
+simulation is polynomial in the machine's running time (hand), where the route
+through Cocke–Minsky is exponential.
+
+Run:
+
+- `cargo test --release` (73 tests pass, three of them new). The table step
+  and the token step agree on the whole run of `BB(2)`, queue included;
+  `BB(2)`, `BB(3)` and `BB(4)` halt; 60 random machines with two or three
+  states, each from the blank tape and from two random tapes with the head
+  anywhere near them, halt within the budget when the machine halts within 30
+  steps and never halt when it runs on.
+- The same reduction in a scratch Python script, two seeds, 1,200 cases with
+  a 40-step window: 515 halting, 685 running, no disagreement. The first
+  version of the encoder put the leftmost input square where the boundary's
+  blank is read; the battery found it on a tape with a 1 just left of the
+  head.
+
+Not proved. A Lean proof would need: the model as `Utmost/Nested.lean`; the
+class-table step (routine); the invariant that the queue, read cell by cell,
+is the skewed slice of the automaton's history, with the latent cells and the
+spawner at its end; and the automaton's own invariant against
+`Utmost.TM`. The bridge would then be `NestedUTMWitness.toStandard`, by the
+pattern of the two that exist. No sweep lemma is involved: this half is about
+queues, not tapes.
+
+### 3.5 Variants that I could not make universal (hand)
+
+The three kinds of cell are all needed, as far as I can see:
+
+- **Every marker is also a separator token** (two kinds, the natural reading
+  of the `(5,4)` design above). Each number then emits the *bases* of all
+  higher numbers as real symbols, not as pulses; they reset the tail, and the
+  weight that reaches the next cell is the same for every sender.
+- **Every unit token is also a marker.** Then `α(n) = n − σ_j`, the own number
+  is forced, and a cell can only keep its residue and copy its neighbour's
+  class. With a "common unit" added on every step this may still compute; I
+  did not find out.
+- **Forward order** (emit while indexing, so that the output for `n` is a
+  prefix read away from the data). The own number is then fixed and the
+  variable part goes to the *next* number; the cells become relays that cannot
+  hold a state.
+- **One separator.** `α` is monotone and nothing is sent.
+
+### 3.6 What it buys, cell by cell (hand)
+
+A machine for the nested system still has to: index by markers; print a unit;
+print a separator; pass a marker without printing; and find the data front.
+It no longer has to detect the end of a production, and in the prefix form it
+has no restore sweep. In the designs I could complete, the entries saved were
+spent again on two things: keeping markers apart from tokens, and the data
+front.
+
+- **Three symbols, prefix form.** Index as in `(9,3)` (`u1`, `u2`, `u3`; it
+  must count `δ`-words and not fillers, because the history is made of
+  fillers). Executor: `L` scans left over the marked zone to the first `c`;
+  `T` sweeps fillers `b → c` to the right, which is the whole restore, and on
+  `δ` hands to a look-ahead chain; `Pu` and `Ps` carry a unit or a separator
+  to the right end. The zone holds only `b` and `δ`, so a token kind is a
+  count of `δ`s, one state per count. The data front shows `δ b`, so no
+  program word may; a counted word then starts `δδ b`, and marker, unit and
+  separator need three counts. That is ten or eleven states against the
+  frontier's nine. The look-ahead states have their `c` entries free, and
+  nothing reads `c` there: Neary and Woods's look-ahead works in the unmarked
+  region, where it is the `b` entries that are free, and they hold the
+  restore. The consumed symbol's delimiter is a second cost: it has to be
+  erased, or the history grows words that the index counts, and every `δ`
+  entry is taken.
 - **Four symbols.** The same architecture needs eight states; the frontier is
-  six. Nested productions do not pay for the states that separate index from
-  executor here.
-- **`(5,4)` clean-program design** (2.2) is a suffix-form machine. Section 3
-  removes the objection that its productions are nested, but not the missing
-  stop at the left end or the way back to the data front.
-- **Flip machines** (`(3,9)`, `(2,18)`): a flip shuttle's zone only grows to
-  the left, so the suffix form is the natural one: drop the per-production
-  header and let the copy run to the left wall. Whether that frees a symbol in
-  `(3,9)` has not been worked out.
+  six.
+- **`(5,4)` clean-program design** (2.2): a suffix-form machine with no entry
+  for a pure marker, and still without its stop and its way back.
+- **Flip machines** (`(3,9)`, `(2,18)`). A flip shuttle's zone only grows to
+  the left, so the suffix form is the natural one: one header at the left
+  wall instead of one per production. In `(3,9)` that would make the present
+  halting pattern `1→ b` the trigger of stage 3 and move halting to a count
+  that reaches the wall. It does not obviously free a symbol: a symbol goes
+  only if all three of its entries do. Not worked through; the invariants in
+  `M3N9.lean` are the place to check it.
+- **Two symbols**: not attempted.
+
+## 4. The common obstacle
+
+Every attempt above ended at the same place: **the data front**. A machine
+that appends at the right and reads at the left has to come back, after its
+last append, to a cell in the middle of the tape that nothing distinguishes
+except what the machine left there, and whatever it leaves has to survive
+every sweep that crosses it.
+
+- By letter: the cheapest in instructions, one symbol dearer. `(3,9)`,
+  `(4,6)`, `(2,18)`.
+- By parity: one state dearer, plus even-length program runs. `(5,5)`,
+  `(6,4)`, `(9,3)`, `(15,2)`.
+- By pattern (`δ b`, `δδ`): one look-ahead state per pattern. This is what my
+  three-symbol designs paid, and it was never cheaper than parity.
+- By a single marked cell: every return sweep cleans it (2.2).
+
+The nested system removes the *other* per-cycle searches (the production's
+end, the end of the restore), which is why I expected it to pay. It does not
+remove this one. A design that did not have to find the data front, a queue
+whose front is where the head already is, would be a different architecture
+from all seven tables; I do not have one.
