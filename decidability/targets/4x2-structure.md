@@ -61,9 +61,11 @@ states and symbols (2026-12-25; section 3 says where each Lean statement
 differs from the hand argument). The count of machines a family takes is
 still the tool's: the kernel has each theorem, not a table of the class. The
 Lean tests accept the same machines as the tool's on every orbit of `(3, 2)`
-and on 130,000 random tables of four classes (section 9). Not yet done:
-joining the families to the reduction of section 1, so that A2 and B1 to B5
-become one theorem about `(4, 2)`. The families of sections 10 and 11 (B7 and
+and on 130,000 random tables of four classes (section 9), and on every
+strongly connected orbit of `(4, 2)` (section 16). The families are joined
+to the reduction of section 1 in one theorem,
+`Decidability.M4N2.decidedBy_of_core`, whose core is counted in section 16
+with the Lean tests themselves. The families of sections 10 and 11 (B7 and
 B8) are hand proofs and differ from B1 to B6 in kind: the property is not
 read off the table at a glance. The tool builds a finite table for the
 machine and checks it, and the hand argument is that a table which passes
@@ -629,11 +631,9 @@ whether any of the 16,638 machines of row four has an exchange at all.
    `M4N2.decidedBy_of_cores`; and, of the core, the three free loops decided
    on `main`.
 2. **The five families in Lean: done** (2026-12-25), each a `Utmost.Family`
-   for any `m` and `n`. What is left of this step is assembly: `Family.or` of
-   the five, then `Family.reduce` and `M4N2.decidedBy_of_cores` with that
-   family on three and on four states, so that the kernel's theorem reads
-   "`(4, 2)` is decided once the cores are". By the tool's count that is
-   93.1% of the class. Each soundness proof uses `Classical.choice`; the
+   for any `m` and `n`, and joined to the reduction (section 16): the
+   kernel's theorem reads "`(4, 2)` is decided once `(3, 2)` and the
+   four-state core are". Each soundness proof uses `Classical.choice`; the
    tests and deciders do not, so a class decider is better built from
    `OneSided.decide`, `Fenced.decide` and the like and not from the `decide`
    field of a `Family` value, which carries the proof. Counted after the
@@ -1131,3 +1131,96 @@ commonest shape first.
 
 Not run: any dynamic probe over the core or a family of it, other than the
 row of 1,381. Nothing was looked up outside the repository.
+
+## 16. One theorem, and the core it leaves **[L]**, counted **[C]**
+
+Added 2026-12-25.
+
+**The theorem** (`lean/Decidability/M4N2/Core.lean`). `routes` is a fixed
+list of twelve tests with their deciders: the five of section 3 in the order
+of the tree (`one-sided`, `fenced`, `one-ink`, `pushdown`, `sustained-3`),
+then every other family in Lean that is read off the table and stated for
+any class (`frontier`, `absorb`, `first-visit`, and the windows `window-cell`,
+`window-1`, `window-2`, `window-3` of `Utmost/Window.lean`). `Core M` says
+that all states of `M` reach each other, `M` has a halting transition, and
+no route accepts `M`.
+
+    theorem decidedBy_of_core (d3 : TM 3 2 → Fin 3 → Tape 2 → Bool) (h3 : DecidedBy d3)
+        (c4 : TM 4 2 → Fin 4 → Tape 2 → Bool)
+        (h4 : ∀ M : TM 4 2, Core M → MachineDecidedBy M (c4 M)) :
+        DecidedBy (decide d3 h3 c4)
+
+The decider cuts a machine with a closed set of states, lets the first route
+that accepts a machine answer, and asks `c4` otherwise. It is built from
+routes (`Utmost/Route.lean`), which carry no proof, and depends on `propext`
+and `Quot.sound`; the theorem on those and `Classical.choice`.
+`decidedBy_of_cores` assumes the three-state core, by the same routes, in
+place of `(3, 2)`. The proof of the smaller class is an argument of the
+decider (`reduceDecide` in `Utmost/Reduce.lean` is written so), so a decider
+with a theorem for `(3, 2)` plugged in lists the axioms of that theorem.
+
+**The count.** `family_flags --connected 4 2` lists the 9,991,252 orbit
+representatives with a halting transition and a strongly connected state
+graph, each with the tool's letters for B1 to B6, and reproduces every row
+B1 to B6 of section 0. `lake exe cores 4 2` (`lean/Cores.lean`) runs the
+tests of `routes`, compiled from the Lean definitions, on that list.
+
+| | Orbits |
+|---|---:|
+| Strongly connected, with a halting transition | 9,991,252 |
+| The five routes of section 3 take, in the order of the tree | 3,973,972 + 1,034,001 + 49,728 + 810,760 + 1,569,289 |
+| … and leave | 2,553,502 |
+| `frontier`, `absorb`, `first-visit` take | 0 |
+| `window-cell` takes | 5,474 |
+| `window-1` takes | 205,476 |
+| **Left by the first ten routes** (exact) | **2,342,552** |
+| `window-2` takes (from a sample) | about 834,000 |
+| `window-3` takes (from a sample) | about 342,000 |
+| **`Core`: left by all twelve** (from a sample) | **about 1,167,000**, ± 11,000 |
+
+- **The five tests are the tool's.** On every one of the 9,991,252 machines
+  the five Lean letters equal the tool's five, so B1 to B5 are the same
+  counts. This is the comparison of section 9 made on the whole class
+  instead of on samples.
+- **Why 2,553,502 and not 2,518,395.** The tool takes `OneTurn` (B6, 35,107)
+  before its core, on the literature; there is no such route in Lean.
+  2,518,395 + 35,107 = 2,553,502.
+- **`frontier`, `absorb` and `first-visit` take nothing, for a reason.** A
+  machine that never moves left twice in a row has no cycle that moves left
+  on balance, so it is one-sided. A machine whose sides both soak up the
+  head is fenced (the first way to pass in `Utmost/Fenced.lean`). With two
+  symbols, a machine that turns right only on cells it has not visited
+  either has a right move that writes `1`, and then no state a left move
+  leads to has a right move, so with all states reaching each other it moves
+  one way only; or every right move writes a blank, and it is pushdown.
+- **The windows take what `Margin` and `Typed` take.** Of the 210,950
+  machines `window-cell` and `window-1` take, 5,164 are `OneTurn` and the
+  other 205,786 are all in B7 or B8: none is in the tool's core of 236,046.
+  Of the 2,342,552 left by ten routes, 29,943 are `OneTurn`.
+- **`window-2` and `window-3` are estimated.** They cost the compiled test
+  about 3 ms and 20 ms a machine, which is some two and a half hours for the
+  class on this machine, so they were run on every fiftieth machine of the
+  2,553,502 (51,070 machines): 16,718 first accepted by `window-2`, 6,850 by
+  `window-3`, 23,377 by no route. That is 49.8% of what ten routes leave,
+  with a standard error of 0.23 points. Of the tool's 2,518,395 the sample
+  leaves 45.4%, about 1,144,000, the 236,046 of the tool's core among them;
+  so the windows already decide in Lean about 1,379,000 of the 2,282,349
+  machines of B7 and B8, six in ten.
+- **The tool's core is almost untouched.** On every twentieth machine of the
+  236,046 (11,803 machines) `window-2` accepts none and `window-3` one,
+  `0LA0LB_1LC---_1RC0RD_0RC0RA`. It is decided in the kernel
+  (`Decidability.M4N2.windowed_decided`, `windowed_not_core`). So a few
+  dozen machines of the open core, at a guess, are already decided by a
+  window of radius 3; the exact list is a run of about ten minutes on ten
+  processes, not made.
+
+For `(3, 2)` the same routes, all twelve, exactly: of 34,904 strongly
+connected orbits the five leave 3,958, the windows take 50, 576, 1,206 and
+255, and 1,871 are left. That is the three-state core of
+`decidedBy_of_cores`.
+
+**Run for this section** (2026-12-25): `family_flags --connected 4 2` (12 s);
+`cores 4 2 5` on the whole list in ten processes (7.5 min); `cores 4 2 10`
+on the 2,553,502 (6 min); `cores 4 2 12` on the two samples (3.5 min);
+`structure 4 2 --core` for the tool's core (35 s); `cores 3 2` on the list
+of `(3, 2)` (45 s). The lists are not kept in the repository.
