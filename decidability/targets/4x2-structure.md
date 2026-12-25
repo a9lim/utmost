@@ -388,7 +388,7 @@ times and still halt, which no closed set with a rank follows
 | `---0LB_1RB1RC_1LA0RD_1LA1RD` (#2) | `y ↦ 3y/2`, `y = n + 3` even | `v_2(n + 3)` | `m2_decided` |
 | `---0LB_1RB1RC_0LD0RD_1LA1RD` (#4) | the same | the same | `m4_decided` |
 | `---1LB_0RC0RB_1LD1RC_1LD1LA` (#27) | `u ↦ 5u/3`, `3 ∣ u`, `u = 2m + 5` | `v_3(u)`, then a paid step or a halt | `m27_decided` |
-| `---0LB_1RB0RC_1LD1RC_1RC0LA` | `y ↦ 3y/2`, `y = n + 4` even | `v_2(n + 4)` | `free4_decided_of_exempt`, given its induction |
+| `---0LB_1RB0RC_1LD1RC_1RC0LA` | `y ↦ 3y/2`, `y = n + 4` even | `v_2(n + 4)` | `free4_decided` (since 2026-12-25) |
 
 **The fourth machine.** It is new here, and the third route covers it up to
 one induction. Its table: `A0` halts, `A1→0LB`, `B0→1RB`, `B1→0RC`,
@@ -426,8 +426,10 @@ theorem free4_decided_of_exempt
 decides the machine given `hE`: every `B:[0]00 1^k` on a blank tape halts or
 enters the closed set. By the rules it halts for `k ≥ 1` (`k = 0` runs right
 for ever, inside the closed set) **[H]**; by simulation for `1 ≤ k ≤ 40`
-**[N]**. The Lean proof of `hE` is not done; it is the induction of
-`Loop.exempt_halts` in `M4N2Free.lean` with these three rules. Without the
+**[N]**. *Update, 2026-12-25:* `hE` is now proved in the same file
+(`free4_exempt_settles`, by the induction of `Loop.exempt_halts` in
+`M4N2Free.lean` with these three rules), so `free4_decided` holds outright;
+`lake build` is clean and both theorems use `propext` and `Quot.sound` only. Without the
 exempt set the search finds no rank, and with `C:1*[0]` or `C:1*01*[0]` as
 the exempt set it finds none either.
 
@@ -819,3 +821,36 @@ steps all twelve returned as the table says. No disagreement.
 **The remaining core by the fence of 3.2.** 110,877 fenced on one side,
 125,169 on neither. The row of section 7, "two arrivals come back and one or
 two halt": 740 machines (16,638 before section 10, 1,497 after it).
+
+## 12. What is left of the core, read from a sample
+
+Added 2026-12-25. 300 machines drawn from the 236,046 **[N]**. For each
+side: is the set of margin words finite, and if not, how many states enter
+the margin, how many states come back, and how long the words get after 60
+of them have been found.
+
+- 284 of the 300 have one finite side and one open side; 16 are open on both.
+- On the open side the words are short for their number in about 250: under
+  12 cells after 60 words. These are positional counters. The others grow by
+  a cell or more a visit.
+- The answers depend on the counter. In `---1LB_1RC1LA_1RD0RC_0LB1LA` the
+  left margin is entered in `A` or `B`. With `k` ones at the near end
+  followed by a blank, `B` returns if `k` is even and `A` if `k` is odd, both
+  in `C` leaving `0^k 1`, and each halts in the other case **[H]**. That is
+  adding one in binary, with a test on the parity of the low run of ones.
+  No typing of section 11 exists for it: the type of the word a visit leaves
+  depends on the rest of the word and not only on the type it had.
+
+So the next family is about counters, and section 11 does not reach them
+because its answers must give the new type from the old one. A lead, not
+carried out: when every return is in one state, the input and the finite
+side cannot learn anything from the counter except that it has not halted,
+so their requests come round with a period; the counter's own demands
+(here: `B` exactly when the low run is even) do not, so such a run halts or
+stops visiting. For this machine that is a proof that every run with
+infinitely many left visits halts **[H]**: the parity of the low run of
+ones of `j` is not eventually periodic in `j`. What a family needs is the
+general form: a table showing that the margin is a counter in some base and
+that its answers are read by a finite automaton from the near end, after
+which a finite control reading an automatic sequence is decided by a
+standard construction **[Lit, not looked up]**.
