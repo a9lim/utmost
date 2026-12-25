@@ -12,3 +12,9 @@
 - `residue_unsearched.txt` — the 1,743 residue machines those runs did not
   reach (lines 8,001 to 8,500 and 13,501 to 14,743 of `residue.txt`). At
   least two of them keep the search busy for more than three minutes each.
+- `residue_unsearched_triage.tsv` — those 1,743 machines one at a time
+  (2026-12-25, `utmost rank <SPEC>` at the default effort, cut off after 90
+  seconds on a loaded machine; `../docket2x3/triage.py`): 1,729 got a closed
+  set and a rank, 8 a closed set and no rank, 6 were cut off. Columns:
+  machine, status, seconds, the report line. The 14 without a rank are in
+  [`../targets/2x3-docket.md`](../targets/2x3-docket.md) with the 35 above.

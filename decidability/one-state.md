@@ -128,9 +128,8 @@ otherwise all left moves come among the first `n` visits.
   the blank half-tape after `k` returns and `bst_ret` is the induction.
 - `first_sem`: step 5. `decidedBy`: the theorem.
 
-`#print axioms`: `OneState.decidedBy` uses `propext`, `Classical.choice`,
-`Quot.sound`; `OneSymbol.decidedBy` uses `propext`, `Quot.sound`; neither
-decider uses any axiom.
+`#print axioms`: `OneState.decidedBy` and `OneSymbol.decidedBy` use `propext`
+and `Quot.sound`; neither decider uses any axiom.
 
 ## Three machines
 

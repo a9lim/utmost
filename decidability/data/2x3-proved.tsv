@@ -1,0 +1,9 @@
+# (2, 3) machines that pass by a Lean theorem of their own in place of a
+# certificate; read by `utmost rank 2 3 --proved`. One machine a line, four
+# fields separated by tabs:
+#   machine    the least machine of its orbit, in standard format
+#   decider    a Lean term of type `Fin 2 → Utmost.Tape 3 → Bool`
+#   theorem    a proof of `Utmost.MachineDecidedBy M decider`, M the machine
+#   module     the module to import for both
+# The decider becomes part of `Decidability.M2N3.decide`, so it has to be
+# computable and free of axioms beyond `propext` and `Quot.sound`.

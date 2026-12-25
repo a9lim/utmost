@@ -679,7 +679,7 @@ theorem Unb.nx {M : TM 1 n} {s : Fin n} (h : Unb M s) : Unb M (nx M s) := by
   intro B
   obtain ⟨k, hk⟩ := h (B + 1)
   cases k with
-  | zero => simp only [cntL] at hk; omega
+  | zero => simp only [cntL] at hk; exact absurd hk (by omega)
   | succ k =>
     have := isL_le M s
     simp only [cntL] at hk
@@ -1023,7 +1023,7 @@ theorem next_left_fin {M : TM 1 n} {o : Bool} :
       subst he
       exact ⟨s1, 0, t, excR_of_left hk t, hal1, hT⟩
     · have := Eff.down_app_some he
-      omega
+      exact absurd this (by omega)
   | succ a ih =>
     intro s t hal hT
     obtain ⟨s1, a1, hc, hal1⟩ := hal.step
@@ -1097,7 +1097,7 @@ theorem div_cell_inf {M : TM 1 n} {s : Fin n} {t : List (Fin n)}
     rcases cstep_some hc with ⟨hk, he⟩ | ⟨hk, he⟩
     · have := h0 1
       rw [cntL_succ_left hk] at this
-      omega
+      exact absurd this (by omega)
     · simp only [Eff.app, Option.some.injEq] at he
       subst he
       obtain ⟨t', hx, hT'⟩ := hT.next
@@ -1220,7 +1220,7 @@ theorem bst_ret {M : TM 1 n} {J : Nat} (hJ : crun M .up .down J (blank n) 0 ≠ 
         intro i s a r t hi hc hL _ _
         rw [Nat.add_zero] at hi
         subst hi
-        omega
+        exact absurd hL (by omega)
       | succ d ihd =>
         intro i s a r t hi hc hL har hr
         obtain ⟨s1, a1, hc1⟩ := crun_alive hJ (j := i + 1) (by omega)
@@ -1309,7 +1309,7 @@ theorem bst_walk {M : TM 1 n} {J : Nat} {sJ : Fin n} {aJ : Nat}
     have hmono := cntL_mono M (show i + 1 ≤ J by omega) (blank n)
     rcases cstep_some hstep with ⟨hkd, he⟩ | ⟨hkd, he⟩
     · rw [cntL_last hc, isL_left hkd] at hmono
-      omega
+      exact absurd hmono (by omega)
     · have ha := Eff.down_app_some he
       obtain ⟨t1, hx, hr1⟩ := bst_ret hJ' r (by omega) t hr
       have hL1 : cntL M (i + 1) (blank n) = cntL M J (blank n) := by

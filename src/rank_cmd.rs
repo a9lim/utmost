@@ -14,7 +14,7 @@
 //! so is not checked here beyond running the small ones; the emitted Lean
 //! takes it as a hypothesis.
 
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, HashMap};
 use std::fs::File;
 use std::io::{BufWriter, Write};
 use std::path::Path;
@@ -27,7 +27,7 @@ use crate::enumerate::{Enumerator, Table, MAX_CELLS};
 use crate::rank::{self, Found, Origin};
 use crate::regular::{Mitm, Side};
 use crate::survey::{Surveyor, MAX_DERIVED_STATES, MAX_SPAN};
-use crate::{cell, certfile, emit, pattern, Machine};
+use crate::{cell, emit, family, pattern, Machine};
 
 /// A certificate that settles every small start configuration, and the rank
 /// search over it.
@@ -139,11 +139,6 @@ pub fn rank_machine_exempting(
     })
 }
 
-/// The moment `seconds` from now, for [`rank::Effort::deadline`].
-fn deadline_in(seconds: Option<f64>) -> Option<Instant> {
-    seconds.map(|s| Instant::now() + std::time::Duration::from_secs_f64(s))
-}
-
 fn origin_name(o: Origin) -> String {
     match o {
         Origin::Free => "free".to_string(),
@@ -152,6 +147,11 @@ fn origin_name(o: Origin) -> String {
 }
 
 /// One machine's row in a class run.
+/// The moment `seconds` from now, for [`rank::Effort::deadline`].
+fn deadline_in(seconds: Option<f64>) -> Option<Instant> {
+    seconds.map(|s| Instant::now() + std::time::Duration::from_secs_f64(s))
+}
+
 struct Row {
     machine: String,
     /// Side sizes and source of the certificate, if any settled.
@@ -164,10 +164,11 @@ struct Row {
     micros: u64,
     /// The time limit passed before a rank was complete.
     timed_out: bool,
-    /// The certificate was read from the `--certs` file, not searched for.
-    from_file: bool,
-    /// The certificate and rank, kept only when a class table is asked for.
+    /// The certificate and rank, kept only when a class table or a
+    /// certificate file is asked for.
     entry: Option<cell::Entry>,
+    /// The certificate was read from a file, not searched.
+    stored: bool,
 }
 
 impl Row {
@@ -215,11 +216,14 @@ fn parse_shapes(text: &str) -> Option<Vec<(usize, u32)>> {
 }
 
 const USAGE: &str = "usage: utmost rank <SPEC> | <M> <N> [--from FILE] [--out FILE] [--threads T] [--sample K]
-                   [--max-span L] [--max-steps S] [--max-states K] [--rounds R]
+                   [--slice I/K] [--families NAME,NAME,...] [--certs FILE]... [--certs-out FILE]
+                   [--no-search] [--max-span L] [--max-steps S] [--max-states K] [--rounds R]
                    [--experiments E] [--learn-states K] [--splits K]
                    [--shapes D:B,D:B,...] [--conflicts N] [--lean IDENT]
-                   [--chunk-certs K] [--chunk-rows R] [--lean-root DIR] [--file-chunks J]
-                   [--exempt PATTERN]... [--time-limit SECONDS] [--certs FILE]
+                   [--chunk-certs K] [--chunk-weight W] [--chunk-rows R] [--lean-root DIR]
+                   [--file-chunks J] [--family-term TERM] [--family-import MODULE]...
+                   [--proved FILE]... [--allow-missing] [--exempt PATTERN]...
+                   [--time-limit SECONDS]
 
 Find a closed regular set of configurations that never halt (as `utmost
 decide` does) and a rank that falls at every step outside it: a list of
@@ -239,20 +243,38 @@ as 'B:1*[0]01+'. The rank then has to fall only at steps between
 configurations outside the closed set and outside the patterns, and the
 emitted theorem takes as a hypothesis that every configuration of the patterns
 halts or enters the closed set. For a class, do
-so for every machine with a halting transition (every K-th with --sample) and
-report the counts; --out lists the machines left without a rank. With --lean
-MODULE a class run emits the Lean of the class instead: the table of all
-certificates and the kernel checks that `Utmost.Cell` assembles into a decider
-of the class, in chunks of at most --chunk-certs certificates (default 64) and
---chunk-rows machine codes (default 1024). That is one module on standard
-output, or with --lean-root DIR files under the Lake source root DIR; there,
---file-chunks J spreads the chunks over part modules of J chunks each, which
-Lake builds in parallel. The counts go to standard error.
+so for every machine with a halting transition (every K-th with --sample, the
+I-th of K parts with --slice) and report the counts; --out lists the machines
+left without a rank.
 
---certs FILE names a certificate file (see `src/certfile.rs` for the format).
-Every certificate in it is checked on reading, and a machine that has one
-gets it without any search: for one machine it is reported and, with --lean,
-emitted; in a class run it becomes that machine's row of the table.
+--families leaves out the machines a structural family decides (`frontier`,
+`never-left`; see src/family.rs), which need no certificate. --certs-out
+writes the certificates found to a file, one machine a line, and --certs
+reads such files back (lines that start with `#` are skipped, and every
+certificate is checked again as it is read): a machine found there is not
+searched again, and with --no-search the others are only reported. So a class
+can be searched in pieces and its table emitted from the pieces.
+
+With --lean MODULE a class run emits the Lean of the class instead: the table
+of all certificates and the kernel checks that `Utmost.Cell` assembles into a
+decider of the class, in chunks of at most --chunk-certs machines that need a
+certificate (default 64) and --chunk-rows machine codes (default 1024);
+--chunk-weight also bounds the size of a chunk's certificates together
+(classes times symbols times matrix entries per class), so that a large
+certificate gets a chunk of its own. A machine keeps its place in a chunk
+whether it has a certificate, a theorem or nothing yet, so without
+--chunk-weight supplying one later changes that chunk only. That is one module on standard output, or with --lean-root DIR files
+under the Lake source root DIR; there, --file-chunks J spreads the chunks over
+part modules of J chunks each, which Lake builds in parallel. With --families
+the table is checked against a Lean family, named by --family-term and found
+in the modules --family-import gives; it has to accept what the families
+listed accept. --proved FILE names machines that pass by a Lean theorem of
+their own and are not searched: a line holds the machine, a decider for it, a
+proof of `Utmost.MachineDecidedBy` of the two, and the module they are in,
+separated by tabs (blank lines and lines that start with `#` are skipped). A
+machine without a certificate or a theorem stops the emission unless
+--allow-missing is given; then the chunk it belongs to fails its check and the
+others can still be built. The counts go to standard error.
 
 --time-limit SECONDS bounds the time spent on one machine, so that a slow one
 cannot hold up a list: when it has passed, no further closed set is tried and
@@ -288,16 +310,34 @@ pub fn run(args: &[String]) -> Result<(), String> {
     let mut max_splits = 3usize;
     let mut threads = thread::available_parallelism().map(|p| p.get()).unwrap_or(1).min(8);
     let mut sample = 1u64;
-    let mut time_limit: Option<f64> = None;
-    let mut certs: Vec<cell::Entry> = Vec::new();
     let mut out_path: Option<String> = None;
     let mut lean: Option<String> = None;
-    let mut layout = cell::Layout { max_certs: 64, max_rows: 1024, file_chunks: 0 };
+    let mut layout = cell::Layout { max_certs: 64, max_weight: u64::MAX, max_rows: 1024, file_chunks: 0 };
     let mut lean_root: Option<String> = None;
+    let mut slice = (0u64, 1u64);
+    let mut families: Vec<&'static family::Family> = Vec::new();
+    let mut cert_files: Vec<String> = Vec::new();
+    let mut certs_out: Option<String> = None;
+    let (mut no_search, mut allow_missing) = (false, false);
+    let mut family_term: Option<String> = None;
+    let mut family_imports: Vec<String> = Vec::new();
+    let mut proved_files: Vec<String> = Vec::new();
     let mut exempt: Vec<String> = Vec::new();
+    let mut time_limit: Option<f64> = None;
     while i < args.len() {
         let flag = args[i].as_str();
         i += 1;
+        match flag {
+            "--no-search" => {
+                no_search = true;
+                continue;
+            }
+            "--allow-missing" => {
+                allow_missing = true;
+                continue;
+            }
+            _ => {}
+        }
         let val = args.get(i).ok_or_else(|| format!("{flag} requires a value"))?;
         let bad = || format!("invalid value '{val}' for {flag}");
         match flag {
@@ -311,22 +351,30 @@ pub fn run(args: &[String]) -> Result<(), String> {
             "--shapes" => effort.shapes = parse_shapes(val).ok_or_else(bad)?,
             "--conflicts" => effort.total_conflicts = val.parse().map_err(|_| bad())?,
             "--threads" => threads = val.parse().map_err(|_| bad())?,
-            "--certs" => {
-                certs = certfile::read(val)?;
-                if let Some(e) = certs.iter().find(|e| (e.table.m, e.table.n) != (m, n)) {
-                    return Err(format!("{val}: {} is not a ({m}, {n}) machine", e.table.to_machine().format_standard()));
-                }
-            }
-            "--time-limit" => time_limit = Some(val.parse::<f64>().ok().filter(|s| *s > 0.0).ok_or_else(bad)?),
             "--sample" => sample = val.parse().map_err(|_| bad())?,
             "--out" => out_path = Some(val.clone()),
             "--lean" => lean = Some(val.clone()),
             "--chunk-certs" => layout.max_certs = val.parse().map_err(|_| bad())?,
             "--chunk-rows" => layout.max_rows = val.parse().map_err(|_| bad())?,
+            "--chunk-weight" => layout.max_weight = val.parse().map_err(|_| bad())?,
             "--file-chunks" => layout.file_chunks = val.parse().map_err(|_| bad())?,
             "--lean-root" => lean_root = Some(val.clone()),
             "--exempt" => exempt.push(val.clone()),
+            "--time-limit" => time_limit = Some(val.parse::<f64>().ok().filter(|s| *s > 0.0).ok_or_else(bad)?),
             "--from" => tables = Some(read_machine_list(val, m, n)?),
+            "--slice" => {
+                slice = val
+                    .split_once('/')
+                    .and_then(|(i, k)| Some((i.parse::<u64>().ok()?, k.parse::<u64>().ok()?)))
+                    .filter(|&(i, k)| i < k)
+                    .ok_or_else(bad)?
+            }
+            "--families" => families = family::parse_list(val, m, n)?,
+            "--certs" => cert_files.push(val.clone()),
+            "--certs-out" => certs_out = Some(val.clone()),
+            "--family-term" => family_term = Some(val.clone()),
+            "--family-import" => family_imports.push(val.clone()),
+            "--proved" => proved_files.push(val.clone()),
             _ => return Err(format!("unknown flag '{flag}'")),
         }
         i += 1;
@@ -334,8 +382,8 @@ pub fn run(args: &[String]) -> Result<(), String> {
     if split.max_span == 0 || split.max_span > MAX_SPAN || sample == 0 || max_splits == 0 {
         return Err(USAGE.to_string());
     }
-    if layout.max_certs == 0 || layout.max_rows == 0 {
-        return Err("--chunk-certs and --chunk-rows must be positive".into());
+    if layout.max_certs == 0 || layout.max_rows == 0 || layout.max_weight == 0 {
+        return Err("--chunk-certs, --chunk-rows and --chunk-weight must be positive".into());
     }
     if lean_root.is_none() && layout.file_chunks > 0 {
         return Err("--file-chunks writes several modules and needs --lean-root".into());
@@ -345,71 +393,124 @@ pub fn run(args: &[String]) -> Result<(), String> {
     }
     if !class {
         let table = tables.as_ref().and_then(|l| l.first().copied()).unwrap();
-        if let Some(e) = certs.iter().find(|e| e.table == table) {
-            if !exempt.is_empty() {
-                return Err("--exempt does not go with a certificate read from --certs".into());
-            }
-            return one_from_file(e, lean.as_deref());
-        }
         effort.deadline = deadline_in(time_limit);
         return one(&table, split, &effort, learn_states, max_splits, lean.as_deref(), &exempt);
     }
     if !exempt.is_empty() {
         return Err("--exempt goes with one machine".into());
     }
-    if lean.is_some() && (tables.is_some() || sample > 1) {
-        return Err("--lean for a class needs every machine of it: drop --from and --sample".into());
+    if lean.is_some() && (tables.is_some() || sample > 1 || slice.1 > 1) {
+        return Err("--lean for a class needs every machine of it: drop --from, --sample and --slice".into());
     }
-    let keep = lean.is_some();
+    if lean.is_some() && !families.is_empty() && family_term.is_none() {
+        return Err("--lean with --families needs --family-term, the Lean family the table is checked against".into());
+    }
+    if families.is_empty() && (family_term.is_some() || !family_imports.is_empty()) {
+        return Err("--family-term and --family-import go with --families".into());
+    }
+    let keep = lean.is_some() || certs_out.is_some();
+    let mut stored: HashMap<u128, cell::Entry> = HashMap::new();
+    for path in &cert_files {
+        let text = std::fs::read_to_string(path).map_err(|e| format!("{path}: {e}"))?;
+        for (number, line) in text.lines().enumerate() {
+            if line.trim().is_empty() || line.starts_with('#') {
+                continue;
+            }
+            let entry = cell::Entry::parse_line(m, n, line).map_err(|e| format!("{path}:{}: {e}", number + 1))?;
+            stored.insert(entry.table.index(), entry);
+        }
+    }
+
+    // The machines with a theorem of their own, by code. One that is not a
+    // row of the table (it is not the least machine of its orbit, or it has
+    // no halting transition, or a family or a stored certificate already
+    // settles it) is reported and left out.
+    let mut proved: HashMap<u128, cell::Proved> = HashMap::new();
+    for path in &proved_files {
+        let text = std::fs::read_to_string(path).map_err(|e| format!("{path}: {e}"))?;
+        for (number, line) in text.lines().enumerate() {
+            if line.trim().is_empty() || line.starts_with('#') {
+                continue;
+            }
+            let p = cell::Proved::parse_line(m, n, line).map_err(|e| format!("{path}:{}: {e}", number + 1))?;
+            let spec = p.table.to_machine().format_standard();
+            let why = if p.table.halt_count() == 0 {
+                Some("has no halting transition")
+            } else if !Enumerator::new(m, n).is_canonical(&p.table) {
+                Some("is not the least machine of its orbit")
+            } else if family::first(&families, &p.table).is_some() {
+                Some("is decided by a family")
+            } else if stored.contains_key(&p.table.index()) {
+                Some("has a certificate")
+            } else {
+                None
+            };
+            match why {
+                Some(why) => eprintln!("{path}:{}: {spec} {why}; its theorem is not used", number + 1),
+                None => {
+                    proved.insert(p.table.index(), p);
+                }
+            }
+        }
+    }
 
     let started = Instant::now();
     let init = || {
         (
             Surveyor::new(n, split.max_steps).with_max_states(learn_states),
             Vec::<Row>::new(),
+            vec![0u64; families.len() + 1],
         )
     };
-    let visit = |state: &mut (Surveyor, Vec<Row>), t: &Table| {
-        if t.halt_count() == 0 || (sample > 1 && sample_hash(t) % sample != 0) {
+    let visit = |state: &mut (Surveyor, Vec<Row>, Vec<u64>), t: &Table| {
+        if t.halt_count() == 0
+            || (sample > 1 && sample_hash(t) % sample != 0)
+            || sample_hash(t) / 7 % slice.1 != slice.0
+        {
             return;
         }
-        let clock = Instant::now();
-        if let Some(e) = certs.iter().find(|e| e.table == *t) {
-            // Already checked when the file was read.
+        if let Some(which) = family::first(&families, t) {
+            state.2[which] += 1;
+            return;
+        }
+        let machine = t.to_machine().format_standard();
+        let blank = |machine: String, micros: u64| Row {
+            machine,
+            split: None,
+            transitions: 0,
+            remaining: 0,
+            origins: Vec::new(),
+            conflicts: 0,
+            tried: 0,
+            micros,
+            timed_out: false,
+            entry: None,
+            stored: false,
+        };
+        if proved.contains_key(&t.index()) {
+            state.2[families.len()] += 1;
+            return;
+        }
+        if let Some(e) = stored.get(&t.index()) {
             state.1.push(Row {
-                machine: t.to_machine().format_standard(),
                 split: Some((e.cert.kl, e.cert.kr, "file".to_string())),
-                transitions: rank::transitions(&e.cert, t).len(),
-                remaining: 0,
-                origins: Vec::new(),
-                conflicts: 0,
-                tried: 0,
-                micros: clock.elapsed().as_micros() as u64,
-                timed_out: false,
-                from_file: true,
-                entry: keep.then(|| cell::Entry { table: *t, cert: e.cert.clone(), levels: e.levels.clone() }),
+                entry: keep.then(|| cell::Entry { table: e.table, cert: e.cert.clone(), levels: e.levels.clone() }),
+                stored: true,
+                ..blank(machine, 0)
             });
             return;
         }
+        if no_search {
+            state.1.push(blank(machine, 0));
+            return;
+        }
+        let clock = Instant::now();
         let effort = rank::Effort { deadline: deadline_in(time_limit), ..effort.clone() };
         let ranked = rank_machine(&mut state.0, t, split, &effort, max_splits);
         let timed_out = effort.out_of_time() && !ranked.as_ref().is_some_and(|r| r.found.complete());
         let micros = clock.elapsed().as_micros() as u64;
-        let machine = t.to_machine().format_standard();
         state.1.push(match ranked {
-            None => Row {
-                machine,
-                split: None,
-                transitions: 0,
-                remaining: 0,
-                origins: Vec::new(),
-                conflicts: 0,
-                tried: 0,
-                micros,
-                timed_out,
-                from_file: false,
-                entry: None,
-            },
+            None => Row { timed_out, ..blank(machine, micros) },
             Some(r) => Row {
                 machine,
                 split: Some((r.cert.kl, r.cert.kr, r.source)),
@@ -420,11 +521,22 @@ pub fn run(args: &[String]) -> Result<(), String> {
                 tried: r.tried,
                 micros,
                 timed_out,
-                from_file: false,
                 entry: (keep && r.found.remaining == 0)
                     .then(|| cell::Entry { table: *t, cert: r.cert, levels: r.found.levels }),
+                stored: false,
             },
         });
+    };
+    let mut by_family = vec![0u64; families.len() + 1];
+    let mut merge = |parts: Vec<(Vec<Row>, Vec<u64>)>| -> Vec<Row> {
+        let mut rows = Vec::new();
+        for (part, counts) in parts {
+            rows.extend(part);
+            for (total, count) in by_family.iter_mut().zip(counts) {
+                *total += count;
+            }
+        }
+        rows
     };
     let mut rows: Vec<Row> = match &tables {
         Some(list) => {
@@ -441,11 +553,11 @@ pub fn run(args: &[String]) -> Result<(), String> {
                                 }
                                 visit(&mut state, &list[i]);
                             }
-                            state.1
+                            (state.1, state.2)
                         })
                     })
                     .collect();
-                handles.into_iter().flat_map(|h| h.join().unwrap()).collect()
+                merge(handles.into_iter().map(|h| h.join().unwrap()).collect())
             })
         }
         None => {
@@ -464,11 +576,11 @@ pub fn run(args: &[String]) -> Result<(), String> {
                                 }
                                 en.for_each(&prefixes[i], &mut |t: &Table| visit(&mut state, t));
                             }
-                            state.1
+                            (state.1, state.2)
                         })
                     })
                     .collect();
-                handles.into_iter().flat_map(|h| h.join().unwrap()).collect()
+                merge(handles.into_iter().map(|h| h.join().unwrap()).collect())
             })
         }
     };
@@ -476,6 +588,7 @@ pub fn run(args: &[String]) -> Result<(), String> {
     let wall = started.elapsed().as_secs_f64();
 
     let (mut no_split, mut ranked, mut stuck, mut free_only, mut no_levels, mut later_split) = (0u64, 0u64, 0u64, 0u64, 0u64, 0u64);
+    let mut from_file = 0u64;
     let mut by_levels: BTreeMap<usize, u64> = BTreeMap::new();
     let mut by_origin: BTreeMap<Origin, u64> = BTreeMap::new();
     let mut by_hardest: BTreeMap<Origin, u64> = BTreeMap::new();
@@ -497,7 +610,8 @@ pub fn run(args: &[String]) -> Result<(), String> {
             continue;
         }
         ranked += 1;
-        if row.from_file {
+        if row.stored {
+            from_file += 1;
             continue;
         }
         later_split += (row.tried > 1) as u64;
@@ -525,9 +639,10 @@ pub fn run(args: &[String]) -> Result<(), String> {
         };
     }
     say!(
-        "class=({m}, {n}) machines={}{} max_span={} max_steps={} rounds<={} experiments<={} learn_states={learn_states} splits<={max_splits}",
+        "class=({m}, {n}) machines={}{}{} max_span={} max_steps={} rounds<={} experiments<={} learn_states={learn_states} splits<={max_splits}",
         rows.len(),
         if sample > 1 { format!(" (sample 1 in {sample})") } else { String::new() },
+        if slice.1 > 1 { format!(" (part {} of {})", slice.0, slice.1) } else { String::new() },
         split.max_span,
         split.max_steps,
         split.rounds,
@@ -539,10 +654,15 @@ pub fn run(args: &[String]) -> Result<(), String> {
         shapes.join(","),
         effort.total_conflicts
     );
+    for (f, count) in families.iter().zip(&by_family) {
+        say!("decided by the family {} ({}), no certificate needed: {count}", f.name, f.lean);
+    }
+    if !proved_files.is_empty() {
+        say!("decided by a theorem of their own, no certificate needed: {}", by_family[families.len()]);
+    }
     say!("closed set and rank, both checked: {ranked}");
-    if !certs.is_empty() {
-        let read = rows.iter().filter(|r| r.from_file).count();
-        say!("  of which read from --certs and left out of the lines below: {read}");
+    if !cert_files.is_empty() {
+        say!("  of which read from a certificate file: {from_file}");
     }
     say!("  of which free levels only (no solver): {free_only}");
     say!("  of which no level at all (nothing steps between unmarked classes): {no_levels}");
@@ -552,7 +672,10 @@ pub fn run(args: &[String]) -> Result<(), String> {
         let cut = rows.iter().filter(|r| r.timed_out).count();
         say!("  cut off by the time limit, counted in the two lines around this one: {cut}");
     }
-    say!("no closed set settles the small start configurations: {no_split}");
+    say!(
+        "no closed set settles the small start configurations{}: {no_split}",
+        if no_search { ", or not searched" } else { "" }
+    );
     let hist = |map: &BTreeMap<usize, u64>| map.iter().map(|(k, v)| format!("{k}:{v}")).collect::<Vec<_>>().join(" ");
     say!("levels per rank (levels:machines): {}", hist(&by_levels));
     let origins = |map: &BTreeMap<Origin, u64>| {
@@ -623,17 +746,40 @@ pub fn run(args: &[String]) -> Result<(), String> {
         }
         say!("wrote {written} machines without a rank to {path}");
     }
+    if let Some(path) = &certs_out {
+        let file = File::create(path).map_err(|e| format!("{path}: {e}"))?;
+        let mut w = BufWriter::new(file);
+        let mut written = 0u64;
+        for entry in rows.iter().filter_map(|r| r.entry.as_ref()) {
+            writeln!(w, "{}", entry.to_line()).map_err(|e| format!("{path}: {e}"))?;
+            written += 1;
+        }
+        say!("wrote {written} certificates to {path}");
+    }
     if let Some(namespace) = lean {
-        if ranked as usize != rows.len() {
+        let missing = rows.len() - ranked as usize;
+        if missing > 0 && !allow_missing {
             return Err(format!(
-                "{} of {} machines have no rank, so the class has no table",
-                rows.len() - ranked as usize,
+                "{missing} of {} machines have no rank, so the class has no table",
                 rows.len()
             ));
         }
+        if missing > 0 {
+            eprintln!("{missing} machines have no certificate: the chunks that hold them will fail their checks");
+        }
+        let family_rows = by_family[..families.len()].iter().sum::<u64>() as usize;
+        let mut cover = match family_term {
+            None => cell::Cover::none(m, n),
+            Some(term) => cell::Cover { term, imports: family_imports, rows: family_rows, ..cell::Cover::none(m, n) },
+        };
+        cover.proved = proved.into_values().collect();
+        for row in rows.iter().filter(|r| r.entry.is_none()) {
+            let machine = Machine::parse_standard(&row.machine).map_err(|e| e.to_string())?;
+            cover.missing.push(Table::from_machine(&machine).ok_or("machine too large")?);
+        }
         let entries: Vec<cell::Entry> = rows.into_iter().filter_map(|r| r.entry).collect();
         let command = format!("utmost rank {}", args.join(" "));
-        let modules = cell::emit_lean(m, n, &entries, layout, &namespace, &command);
+        let modules = cell::emit_lean(m, n, &entries, &cover, layout, &namespace, &command);
         match lean_root {
             None => print!("{}", modules[0].text),
             Some(root) => write_modules(&root, &namespace, &modules)?,
@@ -726,48 +872,6 @@ fn audit_exempt(table: &Table, cert: &Mitm, exempt: &Mitm, max_span: usize, max_
     out
 }
 
-/// `utmost rank <SPEC> --certs FILE` for a machine the file has: its
-/// certificate reported or, with `lean`, emitted as [`one`] emits a found one.
-fn one_from_file(entry: &cell::Entry, lean: Option<&str>) -> Result<(), String> {
-    let machine = entry.table.to_machine();
-    let (c, levels) = (&entry.cert, &entry.levels);
-    let dims: Vec<String> = levels.iter().map(|l| l.d.to_string()).collect();
-    let report = [
-        format!(
-            "machine={} side_states={}x{} source=file classes={} marked={} transitions={}",
-            machine.format_standard(),
-            c.kl,
-            c.kr,
-            c.nonhalt.len(),
-            c.marked(),
-            rank::transitions(c, &entry.table).len()
-        ),
-        format!("rank read and checked: {} levels, dimensions [{}]", levels.len(), dims.join(",")),
-    ];
-    match lean {
-        None => {
-            for line in &report {
-                println!("{line}");
-            }
-        }
-        Some(name) => {
-            for line in &report {
-                eprintln!("{line}");
-            }
-            print!("{}", emit::emit_lean(&machine, name));
-            println!();
-            print!("{}", c.emit_lean(&format!("{name}Closed")));
-            println!();
-            println!("theorem {name}Closed_check : {name}Closed.check {name} = true := by decide +kernel");
-            println!();
-            print!("{}", rank::emit_lean(c, levels, name));
-            println!();
-            print!("{}", rank::emit_lean_theorem(name));
-        }
-    }
-    Ok(())
-}
-
 /// `utmost rank <SPEC>`: one machine, with its levels listed or as Lean.
 fn one(
     table: &Table,
@@ -855,10 +959,10 @@ fn one(
         r.tried
     ));
     if !f.complete() {
+        report.push(format!("{} class transitions are left with no strict level", f.remaining));
         if effort.out_of_time() {
             report.push("the time limit passed before the search was done".to_string());
         }
-        report.push(format!("{} class transitions are left with no strict level", f.remaining));
     }
     match lean {
         None => {

@@ -8,7 +8,8 @@ Emitted by `utmost rank 2 2 --lean Decidability.M2N2.Table --lean-root lean --fi
 
 namespace Decidability.M2N2.Table
 
-/-- Codes 1528 to 2551, 43 certificates. -/
+set_option maxRecDepth 100000 in
+/-- Codes 1528 to 2551, 43 certificates of weight 5440. -/
 def chunk8 : Utmost.Cell.Chunk := ⟨2552, [
   (1528, ⟨Utmost.Mitm.ofTables 2 2 1 4 [0, 0] [0, 1, 2, 3, 0, 1, 2, 3] 0x550f, [.ofPacked 2 2 1 4 1 1 0x1 0x1 0x3 0xff 0xaa00]⟩), -- 0LB---_1RA1RA
   (1529, ⟨Utmost.Mitm.ofTables 2 2 1 3 [0, 0] [0, 1, 2, 1, 2, 2] 0x641, [.ofPacked 2 2 1 3 1 2 0x1 0x1 0x5 0x555 0x824028, .ofPacked 2 2 1 3 2 1 0x3 0x1 0x13 0xdf9199 0x200100000750, .ofPacked 2 2 1 3 1 1 0x1 0x1 0x3 0x3f 0x904, .ofPacked 2 2 1 3 2 1 0x1 0x1 0x39 0x9d9999 0x200200000600, .ofPacked 2 2 1 3 1 2 0x1 0x1 0x5 0x555 0x20010]⟩), -- 0LB---_1RA1RB
@@ -55,11 +56,16 @@ def chunk8 : Utmost.Cell.Chunk := ⟨2552, [
   (2178, ⟨Utmost.Mitm.ofTables 2 2 1 3 [0, 0] [0, 1, 2, 2, 2, 2] 0x48, [.ofPacked 2 2 1 3 1 2 0x1 0x1 0x5 0x555 0x24d3d, .ofPacked 2 2 1 3 2 1 0x1 0x1 0x19 0x9d9999 0x200000000]⟩) -- 0LB1RB_1RB---
 ]⟩
 
-theorem chunk8_check : Utmost.Cell.Chunk.check syms 1528 chunk8 = true := by decide +kernel
+theorem chunk8_check :
+    Utmost.Cell.Chunk.check dsyms (Utmost.Cell.noFamily 2 2) proved 1528 chunk8 = true := by
+  decide +kernel
 
-/-- Codes 2552 to 3575, 0 certificates. -/
+set_option maxRecDepth 100000 in
+/-- Codes 2552 to 3575, 0 certificates of weight 0. -/
 def chunk9 : Utmost.Cell.Chunk := ⟨3576, []⟩
 
-theorem chunk9_check : Utmost.Cell.Chunk.check syms 2552 chunk9 = true := by decide +kernel
+theorem chunk9_check :
+    Utmost.Cell.Chunk.check dsyms (Utmost.Cell.noFamily 2 2) proved 2552 chunk9 = true := by
+  decide +kernel
 
 end Decidability.M2N2.Table

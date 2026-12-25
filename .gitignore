@@ -1,5 +1,6 @@
 /target
 lean/.lake/
+lean/Generated/
 *.olean
 *.ilean
 *.c

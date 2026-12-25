@@ -20,8 +20,8 @@
 //! `--greedy` adds menu automata one at a time, keeping at each round the one
 //! that leaves the fewest transitions. `--menu` tries a fixed list of such automata (see `menu_labels`) on either
 //! side and on both, and `--lprod`/`--rprod` also take their names. `--save
-//! FILE` appends a found certificate to a certificate file
-//! (`src/certfile.rs`), with the command as its `how` line.
+//! FILE` appends a found certificate to a certificate file as `utmost rank
+//! --certs` reads it, after a comment line holding the command.
 //!
 //! A side automaton `TABLE` is its states separated by `/`, each state the
 //! successors on symbols `0, 1, …` separated by commas, state 0 first:
@@ -444,9 +444,10 @@ fn run() -> Result<(), String> {
         use std::io::Write;
         let how = format!("cargo run --release --example docket -- {}", args.iter().filter(|a| *a != "--save" && **a != path).cloned().collect::<Vec<_>>().join(" "));
         let entry = utmost::cell::Entry { table, cert: cert.clone(), levels: found.levels.clone() };
-        assert!(utmost::certfile::holds(&entry), "the certificate fails its check");
+        let line = entry.to_line();
+        utmost::cell::Entry::parse_line(table.m, table.n, &line).map_err(|e| format!("the certificate fails its check: {e}"))?;
         let mut file = std::fs::OpenOptions::new().create(true).append(true).open(&path).map_err(|e| format!("{path}: {e}"))?;
-        file.write_all(utmost::certfile::format(&entry, &how).as_bytes()).map_err(|e| format!("{path}: {e}"))?;
+        file.write_all(format!("# {how}\n{line}\n").as_bytes()).map_err(|e| format!("{path}: {e}"))?;
         println!("saved to {path}");
     }
     if !found.complete() && !quiet {
