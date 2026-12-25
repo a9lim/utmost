@@ -6,6 +6,7 @@ import Decidability.OneSymbol
 import Decidability.OneState
 import Decidability.NeverLeft
 import Decidability.M2N2
+import Decidability.M4N2Free
 
 -- Import completed, zero-sorry decidability proofs here, e.g.:
 -- import Decidability.M2N3
