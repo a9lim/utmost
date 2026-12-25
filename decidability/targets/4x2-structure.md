@@ -2736,3 +2736,41 @@ exponential run of the counter is one lemma and no part of the measure.
 
 An `omega` call with a hypothesis `j % 3 ≠ 2` brought `Classical.choice`
 into `closed_blank`; the hypothesis is now `j % 3 = 0 ∨ j % 3 = 1`.
+
+### 24.6 The free loop `---1LB_0RC0RB_0LD1RC_1LD1LA` **[L]**
+
+#32 with `C0 → 0LD` (23.5). `D` fills blanks with ones, moving left, until
+it meets a one; `A` looks at the next cell and `B` at the one after, as in
+24.2:
+
+- `0`: `A` halts;
+- `1 1`: `B` erases both, the one `D` met and every one right of it, `C`
+  turns at the cell past the end and `D` fills all of it again: three cells
+  of the block on the left are gone, the fill is four longer;
+- `1 0`: `B` turns, `C` runs right over the ones, turns at the end, and `D`
+  starts again on the last of them: the fill of `n` cells is a block of
+  `n + 2` ones met by a fill of none. This is the free round.
+
+A block of `m` ones met by a fill of none: `m = 3j` lets the fill through,
+`m = 3j + 1` halts, `m = 3j + 2` comes back as `4j + 2` met by a fill of
+none. So `u = m − 2` is multiplied by `4/3` while 3 divides it, and the run
+of free rounds ends after `v_3(u)` of them. `u = 0` is a cycle of the
+machine (`D` on the first of `1 1 0`, blanks to the right), the one case
+that never halts with something left on the left; 23.5 had this as "`D`
+runs left for ever", which is what the cycle looks like from the block rule.
+
+- Exempt set: `D:.*[.]1*`, `D` on any cell with a block of ones and then
+  blanks to its right. Rank: 4 levels, 0.5 s. (`ABCD:.*[.]1*` gives a rank
+  too, but `C` on a 0 then hands `D` a right half-tape `0 1^k`, which is not
+  a fill; the smaller set avoids the case and the rank does not mind.)
+  Closed set: 20 × 21 side states. Two facts about it are used: it holds `D`
+  on a blank with blanks to the left, and the cycle. The classes of `1^k` on
+  the right are `0, 1, 3, 7, 12, 12, …` and nothing else leads to them.
+- `Hard/Free7.lean`: `round`, `restart`, `reduce`; `block`, with the
+  valuation inside it (`val`, by induction on a power of 3 that does not
+  divide `u`, from `three_pow_dvd_of_four_mul`); `settles_fill`, by
+  induction on the left half-tape; `exempt_settles`; `decided`.
+
+The modules of the three free loops are `Free5`, `Free6` and `Free7`: they
+are the fifth to seventh halting free loops known (23.5), after #2, #4, the
+fourth of section 6 and #27.
