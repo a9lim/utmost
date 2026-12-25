@@ -18,7 +18,8 @@ import tm
 
 
 def squeeze(word):
-    return re.sub(r'((?:0|1))\1{3,}', lambda m: '%s^k' % m.group(1), word)
+    word = re.sub(r'([01]{2,4}?)\1{3,}', lambda m: '(%s)^k' % m.group(1), word)
+    return re.sub(r'([01])\1{3,}', lambda m: '%s^k' % m.group(1), word)
 
 
 def main():

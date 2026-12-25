@@ -65,3 +65,29 @@ end of the file is rewritten from them.
   `j` the fill ends by a halt (`j ≡ 1`) or by `C` erasing leftward into
   `u`. So the set turns on run lengths modulo 4, which no candidate of the
   search follows. Not finished.
+- **`0LB---_1RC1RB_1LD0RC_1LA1LC` has a certificate (rust).** Sides written
+  by hand from the reading above: on the left, whether the half-tape is
+  blank, is exactly `1`, ends in a one, in `1 0^i` or in `1 0^i 1`, with `i`
+  modulo 4 (11 states); on the right, `1^a` or `0 1^a` before blanks with
+  `a` modulo 4, everything else one state (10 states), times a window of
+  three cells (`--rwin 3`), which the cycler on a blank left needs. The
+  greatest closed set over them (`--regrow`) has 234 of 1,760 classes and
+  leaves no start up to span 10 unresolved (run: `--growth 10`; slowest halt
+  106 steps), and the default rank search finds 7 levels over 2,703
+  transitions in 0.2 s. So the halting set depends on run lengths modulo 4
+  through a stack of ones (the traveller pushes a one when `j ≡ 2`, pops
+  when `j ≡ 3, 0`), and the rank still exists: the set only has to hold the
+  two final behaviours, not every tape that never halts.
+- **`0LB---_1RC0RD_1LD0RB_0RC0LA` (no closed set) has a certificate
+  (rust).** Two cyclers (run: `fates.py`, span 6): on a blank left
+  half-tape `A:[0] x → A:[0] 01 x` in four steps for any `x`; and a glider,
+  `D:[0]10101` with blanks to its right, which is the same six cells
+  further right 42 steps later and never reads what it leaves behind.
+  `../docket4x2/cycler.py` turns the two into side automata the way
+  `docket2x3/noset/m2_sides.py` did for one machine: for each step of a
+  period, the exact half-tape on the side the cycler moves into and, on the
+  side it leaves, the cells the rest of the period still visits. Over them
+  and two cells on the right (`--rwin 2`) the greatest closed set leaves no
+  start up to span 10 unresolved (slowest halt 91) and the default search
+  finds 13 levels over 3,764 transitions. Without the two cells: no rank,
+  600 transitions left.
