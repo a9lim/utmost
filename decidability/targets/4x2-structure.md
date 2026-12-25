@@ -2607,3 +2607,30 @@ fill. (23.7 writes the same rule with the head cell counted in `m`.)
 The three exempt sets of 23.7 were starts of rounds with any left
 half-tape and the right one unconstrained beyond three or four cells; the
 rank then had the multiplication to explain.
+
+### 24.3 #36 `1LB---_1LC1RD_1LA0RC_1RB0RB` **[L]**
+
+`A`, `B`, `C` in turn fill blanks with ones, moving left. At the first one
+the fill meets, with `k` ones behind it and blanks beyond them:
+
+- `A` halts;
+- `C` erases it and the whole fill, turns at the first blank and fills
+  again, two cells longer;
+- `B` turns; `D` and `B` run right over the fill and `D` erases every other
+  one. `k` odd: `B` finds the blank past the end, `C` and `A` step back and
+  `A` is on a one, halt. `k = 2j`: `D` finds it, and the machine comes back
+  as a fill of three in `C` in front of `j` pairs `1 0` and the one `B`
+  turned at; `C` takes a pair and three more cells at a time, and the fill
+  is `3j + 5` cells, in `B`, at the cell beyond that one.
+
+So `k ↦ 3k/2 + 5` for `k` even (23.7's `(3n + 7)/2` with `n = k + 1`), one
+multiplication for each one of the left half-tape that a fill meets in `B`.
+The fuel is the left half-tape itself: every event takes a cell of it, so
+the induction is on its length and needs no valuation.
+
+- Exempt set: `ABCD:.*[.]1*`. Closed set: `A`, `B`, `C` running left over
+  blanks, with or without one single one ahead that `C` will reach (5 × 3
+  side states). Rank: 4 levels, found at once.
+- `Hard/M36.lean`: `zig` (the run of `D` and `B`, by induction over the
+  pairs), `absorb` (the pairs taken back, by induction), `mult`,
+  `halts_odd`, `settles_fill`, `exempt_settles`, `decided`.
