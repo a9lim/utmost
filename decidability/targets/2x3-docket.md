@@ -409,3 +409,66 @@ building the level instead of searching for it:
 The other route is the three-part certificate of `../certificates.md`: exempt
 the sink class and prove the round map and the count in Lean. The round maps
 above are the statements such a proof would need.
+
+## The two machines with no closed set, worked by hand
+
+Added 2026-12-25. Scripts: `../docket2x3/noset/`.
+
+### `---1LA1RB_2RB2LB1RA`
+
+```
+A: 0 halt   1 -> 1LA   2 -> 1RB
+B: 0 -> 2RB   1 -> 2LB   2 -> 1RA
+```
+
+**How it moves (hand).** The head moves right only over 0s and 2s and left
+only over 1s. Moving right, B turns a 0 into 2 and stays B; on a 2 either
+state writes 1 and becomes the other. Moving left, A leaves 1s alone and B
+turns them into 2s. It turns from right to left on a 1, keeping its state,
+and from left to right on a 2 (the state changes) or, for B, on a 0 (which
+becomes 2); A on a 0 halts. So a cell that is not 0 never becomes 0 again.
+
+**No run stays in a bounded part of the tape (hand).** A bounded run that
+does not halt is periodic, and the leftmost cell it visits is one where it
+turns from left to right. That cell holds 2 at the turn and 1 after it, and
+only B moving left through it could write 2 again, which would take the head
+further left.
+
+So a run that never halts leaves every bounded region, and there are two
+ways to do that:
+
+1. **To the right.** The head reaches a blank with only blanks to its right.
+   In state A that halts; in state B the machine writes 2s for ever. The set
+   `B:[0]` with a blank right half-tape, any left half-tape, is closed.
+2. **To the left.** A halts on a blank, so the left end of the support is
+   pushed only by B, which walks left over 1s to the blank next to them,
+   writes 2 and turns. Write `(a, W)` for the configuration `B:[0] 2^a W`
+   with a blank left half-tape, `a ≥ 1`. The sweep back right turns `2 2^a`
+   into `2 1^a` and arrives at `W` in state A if `a` is odd, B if `a` is
+   even. From there (hand, each a few steps):
+
+   | from | to |
+   |---|---|
+   | `(a, 0…)`, `a` odd | halts |
+   | `(a, 1 W′)`, `a` odd | `(2, 1^a W′)` |
+   | `(a, 11 W″)`, `a` even | `(a + 3, W″)` |
+
+   and in the other cases (`a` odd before a 2; `a` even before `0`, `2`,
+   `10`, `12`) the head goes on into `W`. The first two rows give a cycle
+   that needs nothing of `W′`:
+
+   ```
+   (2, 1^k W′) → (5, 1^(k−2) W′) → (2, 1^(k+2) W′)      k ≥ 3
+   (a, 1 W′) → (2, 1^a W′)                               a odd, a ≥ 3
+   ```
+
+   30 steps for the first line, the support growing by two cells on the
+   left. The head never goes more than six cells from the left end, so the
+   right half-tape beyond the first few cells is arbitrary. This is the
+   cycler of `B:[0]111101`, and the `0 1` at its right end plays no part.
+
+**That is all of it, as far as checked (run).** `noset/m1.py` runs every
+start configuration of a span until it halts, reaches family 1, or reaches
+`(a, 1…)` with `a` odd and at least 3 or `(2, 111…)`. Up to span 9 nothing
+is left over: 224,567 starts of span 9 halt, 67,053 end in family 1 and
+23,308 in family 2.
