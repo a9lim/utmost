@@ -715,6 +715,139 @@ theorem progress {M : TM m n} {K D : Nat} {wR wL : List (List (Fin n))}
           · rw [← hP]
             exact r5 i
 
+/-! ## The time a halting run takes -/
+
+/-- Counting good times. Time `0` is good; a good time more than `B` steps
+    before `T` is followed by another within `B` steps; good times have codes
+    below `N`, and no two of them up to `T` have the same code. Then
+    `T < B · N + B`. -/
+theorem time_lt_of_progress {T : Nat} (G : Nat → Prop) (B N : Nat) (code : Nat → Nat)
+    (hB : 0 < B) (h0 : G 0)
+    (hprog : ∀ s, s < T → G s → T < s + B ∨ ∃ s', s < s' ∧ s' ≤ s + B ∧ s' ≤ T ∧ G s')
+    (hlt : ∀ s, G s → code s < N)
+    (hne : ∀ i j, i < j → j ≤ T → G i → G j → code i ≠ code j) :
+    T < B * N + B := by
+  refine Classical.byContradiction fun hcon => ?_
+  -- A function that takes a good time to a later one.
+  have hnext : ∀ s, ∃ s', s + B ≤ T → G s → s < s' ∧ s' ≤ s + B ∧ s' ≤ T ∧ G s' := by
+    intro s
+    by_cases hc : s + B ≤ T ∧ G s
+    · rcases hprog s (by omega) hc.2 with h1 | ⟨s', h1⟩
+      · exact absurd h1 (by omega)
+      · exact ⟨s', fun _ _ => h1⟩
+    · exact ⟨0, fun h1 h2 => absurd ⟨h1, h2⟩ hc⟩
+  obtain ⟨nx, hnx⟩ := Classical.axiomOfChoice hnext
+  -- Its first `N + 1` values from `0` are good times, in order.
+  have key : ∀ i, i ≤ N → G (Fenced.chain nx i) ∧ Fenced.chain nx i ≤ B * i ∧
+      Fenced.chain nx i ≤ T ∧ ∀ j, j < i → Fenced.chain nx j < Fenced.chain nx i := by
+    intro i
+    induction i with
+    | zero =>
+      intro _
+      exact ⟨h0, Nat.zero_le _, Nat.zero_le _, fun j hj => absurd hj (Nat.not_lt_zero j)⟩
+    | succ i ih =>
+      intro hi
+      obtain ⟨g, b1, b2, b3⟩ := ih (by omega)
+      have e1 : B * (i + 1) = B * i + B := Nat.mul_succ _ _
+      have e2 : B * (i + 1) ≤ B * N := Nat.mul_le_mul_left _ hi
+      obtain ⟨c1, c2, c3, c4⟩ := hnx (Fenced.chain nx i) (by omega) g
+      refine ⟨c4, ?_, c3, ?_⟩
+      · show nx (Fenced.chain nx i) ≤ _
+        omega
+      · intro j hj
+        show Fenced.chain nx j < nx (Fenced.chain nx i)
+        by_cases hji : j < i
+        · exact Nat.lt_trans (b3 j hji) c1
+        · have e : j = i := by omega
+          rw [e]
+          exact c1
+  -- Two of them have the same code.
+  obtain ⟨i, j, hij, hj, he⟩ := exists_repeat_nat N (fun i => code (Fenced.chain nx i))
+    (fun i hi => hlt _ (key i hi).1)
+  have ki := key i (by omega)
+  have kj := key j hj
+  exact hne _ _ (kj.2.2.2 i hij) kj.2.2.1 ki.1 kj.1 he
+
+/-- At a good time every cell more than `D` cells from the cells given is
+    blank. -/
+theorem good_blank {M : TM m n} {K D : Nat} {wR wL : List (List (Fin n))}
+    (hR : Closed M K D wR) (hL : Closed M.reflect K D wL) {c : PConf m n} {lo : Int} {h s : Nat}
+    (hg : Good M c lo h wR wL s) (x : Int) (hx : x < lo - D ∨ lo + h + D ≤ x) :
+    (iter M s c).f x = blank n := by
+  obtain ⟨_, _, ⟨wr, hwr, g3⟩, ⟨wl, hwl, g4⟩⟩ := hg
+  have lr := hR.len wr hwr
+  have ll := hL.len wl hwl
+  rcases hx with hx | hx
+  · have e : x = lo - 1 - (((lo - 1 - x).toNat : Nat) : Int) := by omega
+    rw [e, g4]
+    exact getD_of_length_le _ _ _ (by omega)
+  · have e : x = lo + h + (((x - (lo + h)).toNat : Nat) : Int) := by omega
+    rw [e, g3]
+    exact getD_of_length_le _ _ _ (by omega)
+
+/-- With closed sets of words on both sides, a run that halts from a good
+    time `0` does so in fewer than `(K + 1) · (m · h' · n ^ h' + 1)` steps,
+    where `h' = h + 2 D`. -/
+theorem time_lt_of_good {M : TM m n} {K D : Nat} {wR wL : List (List (Fin n))}
+    (hR : Closed M K D wR) (hL : Closed M.reflect K D wL) {c : PConf m n} {T : Nat}
+    (hT : HaltsAt M c T) (lo : Int) (h : Nat) (h0 : Good M c lo h wR wL 0) :
+    T < (K + 1) * (m * (h + 2 * D) * n ^ (h + 2 * D)) + (K + 1) := by
+  refine time_lt_of_progress (Good M c lo h wR wL) (K + 1) _
+    (fun s => Absorb.code (lo - D) (h + 2 * D) (iter M s c)) (Nat.succ_pos K) h0 ?_ ?_ ?_
+  · intro s hs hg
+    rcases progress hR hL hT lo h hs hg with h1 | ⟨s', h1, h2, h3, h4⟩
+    · exact Or.inl (by omega)
+    · exact Or.inr ⟨s', h1, by omega, h3, h4⟩
+  · intro s hg
+    exact Absorb.code_lt _ _ _ (by have := hg.1; omega) (by have := hg.2.1; omega)
+  · intro i j hij hj gi gj he
+    obtain ⟨eq, ep, ef⟩ := Absorb.code_inj (lo - D) (h + 2 * D) _ _
+      (by have := gi.1; omega) (by have := gi.2.1; omega)
+      (by have := gj.1; omega) (by have := gj.2.1; omega) he
+    refine hT.no_repeat hij hj (PConf.ext' eq ep fun x => ?_)
+    by_cases hx : x < lo - D ∨ lo + h + D ≤ x
+    · rw [good_blank hR hL gi x hx, good_blank hR hL gj x hx]
+    · have e : x = lo - D + (((x - (lo - D)).toNat : Nat) : Int) := by omega
+      rw [e]
+      exact ef _ (by omega)
+
+/-- Steps the decider runs: more than any halting run takes on the tape `t`
+    when visits end within `K` steps and words are at most `D` cells long. -/
+def steps (m n K D : Nat) (t : Tape n) : Nat :=
+  (K + 1) * (m * (Absorb.width t + 2 * D) * n ^ (Absorb.width t + 2 * D)) + (K + 1)
+
+/-- Run the machine for as long as a halting run can last. -/
+def decide (K D : Nat) (M : TM m n) (q : Fin m) (t : Tape n) : Bool :=
+  (run M (steps m n K D t) (.running q t)).isHalted
+
+/-- A machine with closed sets of words on both sides is decided. -/
+theorem decided_of_closed {M : TM m n} {K D : Nat} {wR wL : List (List (Fin n))}
+    (hR : Closed M K D wR) (hL : Closed M.reflect K D wL) :
+    MachineDecidedBy M (decide K D M) := by
+  intro q t
+  constructor
+  · intro hd
+    exact ⟨_, hd⟩
+  · rintro ⟨k, hk⟩
+    obtain ⟨T, hT1, hT2⟩ := exists_first (PConf.halting_of_run M k q t 0 hk)
+    have hT : HaltsAt M (PConf.ofTape q 0 t) T := ⟨hT1, hT2⟩
+    have hw : (Absorb.width t : Nat) = t.left.length + 1 + t.right.length := rfl
+    have h0 : Good M (PConf.ofTape q 0 t) (-(t.left.length : Int)) (Absorb.width t) wR wL 0 := by
+      refine ⟨?_, ?_, ⟨[], hR.nil, fun i => ?_⟩, ⟨[], hL.nil, fun i => ?_⟩⟩
+      · show -(t.left.length : Int) ≤ 0
+        omega
+      · show (0 : Int) < -(t.left.length : Int) + (Absorb.width t : Nat)
+        omega
+      · show t.cell 0 _ = _
+        rw [List.getD_nil]
+        exact t.cell_right 0 _ (by omega)
+      · show t.cell 0 _ = _
+        rw [List.getD_nil]
+        exact t.cell_left 0 _ (by omega)
+    have hlt := time_lt_of_good hR hL hT _ _ h0
+    exact isHalted_run_mono M (show T + 1 ≤ steps m n K D t by unfold steps; omega)
+      (PConf.run_of_halting M T q t 0 hT1)
+
 end Margin
 
 end Utmost
