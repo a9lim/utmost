@@ -50,7 +50,7 @@ kernel 1.7 s; the three small ones are instant.
 ### Finding the automata
 
 The check is the only thing trusted, so the automata can come from anywhere.
-Three sources are implemented, in increasing strength:
+Four sources are implemented, in increasing strength:
 
 - **Windows on both sides, greatest closed set.** Weak: it cannot certify the
   simplest bouncer from the blank tape, because a window cannot tell the
@@ -73,6 +73,18 @@ Three sources are implemented, in increasing strength:
   `Mitm.check`. `cargo test` checks that
   the derived marking equals the greatest closed set over the two automata.
   A one-state left automaton is often enough.
+- **One side searched, the other derived** (`search::search`,
+  `utmost closed --start C --search K`). The smallest side automaton of up to
+  `K` states whose derived certificate contains `C`, over left automata and
+  right automata. The automaton is grown one transition at a time, and the
+  transition defined next is always one that deciding whether `C` is suspect
+  asks for. Two facts carry the search, both argued in `src/search.rs`:
+  defining a transition only adds rules to the suspect automaton, so a partial
+  automaton under which `C` is already suspect has no extension worth
+  visiting; and once `C` is not suspect and asks for nothing undefined, sending
+  every undefined transition to one absorbing state leaves it not suspect.
+  `cargo test` checks the search against every automaton within its bound,
+  up to three states, on random machines.
 
 The fixed side is a window automaton or one learned from the machine itself:
 two half-tapes get the same state when no experiment (a state, a head symbol
@@ -81,10 +93,19 @@ machine halts. That is the Myhill–Nerode construction with a halting oracle.
 The oracle is a step-capped simulation and can be wrong, which costs states or
 coverage and never soundness.
 
-What this still misses is in `survey.md`: 41 `(4, 2)` bouncers and three
-counters. A search over small side automata in canonical order, with the
-derived side computed for each, is the natural next source, and as far as I
-recall it is the search the bbchallenge decider ran.
+The search is what the 44 `(4, 2)` machines of `survey.md` were waiting for:
+43 fall to automata of 2 to 10 states, each in under half a second. The
+automata it finds are short cycles with an absorbing state, such as "a `1` on
+every other cell, counted from the far end" or "nothing but `1`s back to the
+blanks": a property of the whole half-tape, which a window cannot hold. The
+last machine has no
+left automaton of up to 13 states and no right one of up to 15, and is
+certified by the least closed set at window 11 instead.
+
+`search::minimize` (`utmost closed … --minimize`) rewrites a certificate over
+the smallest side automata that carry the same marked set. It turns that
+window-11 set from 2049 states a side into 63 by 34, which the kernel checks
+in under ten seconds.
 
 ## Half 2: everything outside `N` halts (open)
 

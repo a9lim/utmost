@@ -9,7 +9,7 @@ use utmost::decide::{find_split, trace_split, Audit, Effort};
 use utmost::enumerate::{Enumerator, Table};
 use utmost::regular::{Mitm, Side};
 use utmost::survey::{MachineStats, Start, Surveyor, MAX_DERIVED_STATES, MAX_SPAN, MAX_STATES};
-use utmost::{emit, machine, reference, tm, Machine, Outcome};
+use utmost::{emit, machine, reference, search, tm, Machine, Outcome};
 
 fn main() {
     let args: Vec<String> = env::args().skip(1).collect();
@@ -58,7 +58,8 @@ USAGE:
   utmost decide <SPEC> | <M> <N> [--max-span <L>] [--max-steps <S>] [--experiments <E>]
                         [--from <FILE>] [--threads <T>] [--out <FILE>]
   utmost closed <SPEC> [--start <CONFIG>] [--windows <W>] [--side left|right]
-                       [--experiments <E> | --depth <D>] [--lean <IDENT>]
+                       [--experiments <E> | --depth <D> | --search <K>]
+                       [--minimize] [--lean <IDENT>]
   utmost table"
     );
 }
@@ -629,12 +630,18 @@ fn cmd_survey(args: &[String]) -> Result<(), String> {
 fn cmd_closed(args: &[String]) -> Result<(), String> {
     let usage = "usage: utmost closed <SPEC> [--start CONFIG] [--windows W]
                      [--side left|right] [--experiments E | --depth D]
+                     [--search K] [--max-nodes N] [--minimize]
                      [--max-steps S] [--max-states K] [--lean IDENT]
 
 With only --start: the least closed set grown from CONFIG, at the smallest
 window up to W. Otherwise the greatest closed set over one fixed side
 automaton, learned with experiments up to length E (default) or remembering
-the D cells nearest the head; --start then asks that it contain CONFIG.";
+the D cells nearest the head; --start then asks that it contain CONFIG.
+
+With --search: the smallest side automaton of at most K states whose derived
+certificate contains CONFIG, on either side or the one --side names, visiting
+at most N partial automata per size and side. --minimize rewrites whatever
+was found over the smallest side automata that carry the same set.";
     let spec = args.first().ok_or_else(|| usage.to_string())?;
     let machine = Machine::parse_standard(spec).map_err(|e| e.to_string())?;
     let table = Table::from_machine(&machine).ok_or_else(|| "machine too large".to_string())?;
@@ -647,15 +654,24 @@ the D cells nearest the head; --start then asks that it contain CONFIG.";
     let mut start: Option<Start> = None;
     let mut windows = default_windows(machine.symbols);
     let mut lean: Option<String> = None;
+    let mut search_bound: Option<usize> = None;
+    let mut max_nodes: Option<u64> = None;
+    let mut minimize = false;
     let mut i = 1;
     while i < args.len() {
         let flag = args[i].as_str();
         i += 1;
+        if flag == "--minimize" {
+            minimize = true;
+            continue;
+        }
         let val = args
             .get(i)
             .ok_or_else(|| format!("{flag} requires a value"))?;
         let bad = || format!("invalid value '{val}' for {flag}");
         match flag {
+            "--search" => search_bound = Some(val.parse().map_err(|_| bad())?),
+            "--max-nodes" => max_nodes = Some(val.parse().map_err(|_| bad())?),
             "--experiments" => experiments = Some(val.parse().map_err(|_| bad())?),
             "--depth" => depth = Some(val.parse().map_err(|_| bad())?),
             "--side" => {
@@ -680,7 +696,33 @@ the D cells nearest the head; --start then asks that it contain CONFIG.";
         }
     }
     let fixed_side = experiments.is_some() || depth.is_some() || left.is_some() || start.is_none();
-    let cert = if fixed_side {
+    let cert = if let Some(bound) = search_bound {
+        let st = start.as_ref().ok_or_else(|| "--search needs --start".to_string())?;
+        let mut limits = search::Limits::new(bound);
+        limits.max_derived = MAX_DERIVED_STATES;
+        limits.max_nodes = max_nodes.unwrap_or(limits.max_nodes);
+        if let Some(left) = left {
+            (limits.left, limits.right) = (left, !left);
+        }
+        let cells = &st.cells[..st.span as usize];
+        let report = search::search(&table, st.state as usize, cells, st.head as usize, &limits);
+        let found = report.found.ok_or_else(|| {
+            format!(
+                "no side automaton of up to {bound} states certifies {} ({} partial automata visited; none exists up to {} states; {} set aside for a derived side of more than {MAX_DERIVED_STATES} states)",
+                st.format(),
+                report.nodes,
+                report.exhausted,
+                report.set_aside
+            )
+        })?;
+        eprintln!(
+            "search: {} automaton, bound {}, {} partial automata visited",
+            if found.left { "left" } else { "right" },
+            found.bound,
+            report.nodes
+        );
+        found.cert
+    } else if fixed_side {
         let left = left.unwrap_or(true);
         let side = match depth {
             Some(depth) => Side::window(n, depth),
@@ -708,6 +750,7 @@ the D cells nearest the head; --start then asks that it contain CONFIG.";
             .find_map(|w| Mitm::local_closure(&table, st.state as usize, cells, st.head as usize, w))
             .ok_or_else(|| format!("no closed set up to window {windows}: every one meets a halting class"))?
     };
+    let cert = if minimize { search::minimize(&cert) } else { cert };
     if !cert.check(&table) {
         return Err("internal error: the closed set fails its own check".into());
     }

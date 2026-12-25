@@ -135,6 +135,18 @@ The 41 are open because their closed sets need something the automata tried
 here lack, most likely a count modulo the tape's period held on both sides at
 once. That is a limit of the search, not evidence of difficulty.
 
+**All 44 are settled at span 8 (later the same day).** A search for the fixed
+side automaton (`utmost closed --search`, described in
+[`certificates.md`](certificates.md)) certifies the example start of 43 of
+them with 2 to 10 states, and the 44th, `0LB---_0RC0LC_1LA0RD_0RB1RD`, has a
+least closed set at window 11. With those two sources as a further rung, every
+one of the 44 × 4,608 start configurations of span at most 8 gets a verdict
+within 200,000 steps: 41,805 runs end in a checked closed set, on 1 to 31
+certificates per machine, and none is unresolved. Per-machine sizes are in
+[`data/4x2_open_span8_search.tsv`](data/4x2_open_span8_search.tsv), written by
+`cargo run --release --example search_open`. The rung is not in
+`utmost survey` yet, so the table above still shows 44.
+
 ## What this does not show
 
 - A machine with no open run up to span 8 or 10 can still misbehave on longer
