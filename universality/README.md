@@ -48,6 +48,14 @@ M3N9.machine`. Its proof follows the machine's three stages (count the code of
 the first symbol, copy the production it selects, restore), each as a sweep
 invariant over `lean/Utmost/Sweep.lean`.
 
+The first against the bi-tag bridge is Neary and Woods's `(5, 5)`:
+`lean/Universality/M5N5.lean` gives `M5N5.uniformWitness : UniformUTMWitness
+M5N5.machine`. Its cycle is count, print, restore, over the same sweep
+lemmas. What the other three machines of that paper share with it (the layout
+of the encoded system, the numbering of its entries, and the step from cycles
+to halting) is in `lean/Utmost/NearyWoods.lean`; `notes.md` says what was
+learned.
+
 ## Highest-leverage targets
 
 The current standard UTM antichain has not moved since 2009 — and every
