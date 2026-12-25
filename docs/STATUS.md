@@ -156,10 +156,20 @@ Lean, one machine at a time (`decidability/certificates.md`):
    604,999 least codes), is accepted by a family (139,471, by `Frontier` and
    `NeverLeft`), has a closed set and rank (91,095: the whole search was
    run), or has a decider and theorem of its own filed under its code
-   (`Cell.Proved`; none yet). 33 machines have none of these and are listed
-   in `decidability/data/2x3-no-certificate.tsv`. Until they are settled the
-   emitter stops, and the kernel has checked 22 of the 1,432 chunks, so
-   nothing is claimed for the cell. The one-state theorem and
+   (`Cell.Proved`; none yet). The default and raised searches left 33
+   machines with none of these (`decidability/data/2x3-no-certificate.tsv`).
+   22 of them now have a certificate over a closed set whose side automata
+   are refined by a small labelling automaton (a window of cells next to
+   the head, a parity, or the machine's own round count):
+   `decidability/data/2x3-certs-docket.txt`, each checked in the kernel on
+   its own. **11 machines remain**, with what is known of each in
+   `decidability/targets/2x3-docket.md`: four walk-and-sweep counters, two
+   quadratic machines of one family, three linear-time zigzags, and two for
+   which no closed set is known. Until they are settled the emitter stops,
+   so nothing is claimed for the cell. Kernel memory grows with the size of
+   a certificate (about 3 GB and 10 to 14 GB per million units of the
+   emitter's weight), so 8 certificates of weight 1.5 to 16 million need
+   their check split into pieces before a 61 GB machine can run it. The one-state theorem and
    `NeverLeft.decide` no longer mention `Classical.choice`. The estimate for
    the full kernel check is 7 to 8 CPU-hours.
 3. **First new decidable cell, `(4, 2)`:** the lone open cell in the gap with
@@ -182,12 +192,22 @@ Lean, one machine at a time (`decidability/certificates.md`):
    four-state binary machines, using the `(2, 2)` proof. By count, 82.1% of
    the 55,958,553 orbits are not strongly connected. Five families argued by
    hand take 7.4 million of the 10 million that are, and what is left is a
-   core of 2,518,395 strongly connected machines with no argument, which
-   holds all 153 machines the span-10 survey left open. A fourth machine
-   with a free loop was found among those 153; its certificate is in the
-   kernel and its exempt lemma is not yet (`M4N2FreeMore.lean`). Whether any
-   machine has two residue classes that both restart without input is still
-   open. The class is too
+   core of 2,518,395 strongly connected machines, which holds all 153
+   machines the span-10 survey left open. Two further hand families, each a
+   table built by `examples/structure.rs` with a hand proof that a table
+   passing its checks decides the machine, bring that core to **236,046**
+   (2026-12-25): `Margin` (the cells beyond the input only ever hold one of
+   finitely many words, so a halting run stays within a fixed distance of
+   the input; 1,999,873) and `Typed` (margin words fall into finitely many
+   types that fix how the margin answers the head; 282,476, among them 21 of
+   the 153). In the same count the three-state core falls to 266. From a
+   sample, most of what is left are machines with a positional counter on
+   one margin. A fourth machine with a free loop was found among the 153 and
+   is decided in the kernel (`M4N2FreeMore.free4_decided`), so all four
+   known free loops are. No `Margin` machine can have a free loop (by hand).
+   Whether any machine has two residue classes that both restart without
+   input is still open; the fenced candidates are down to 1,381, none of
+   which shows an exchange on a probe. The class is too
    large for a table alone (56 million certificates), so the route is
    structural families first — see `decidability/targets/4x2.md`.
 

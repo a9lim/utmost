@@ -98,7 +98,7 @@ pub fn rank_machine_exempting(
     let mut first: Option<Ranked> = None;
     let mut tried = 0;
     for (source, cert) in decide::candidates(surveyor, table, split) {
-        if tried >= max_splits.max(1) {
+        if tried >= max_splits.max(1) || effort.out_of_time() {
             break;
         }
         if !decide::settles(table, &cert, split.max_span, split.max_steps) {
@@ -116,7 +116,7 @@ pub fn rank_machine_exempting(
             first = Some(ranked);
         }
     }
-    if tried == 0 {
+    if tried == 0 && !effort.out_of_time() {
         // No single candidate settles the small start configurations: join
         // searched closed sets, as `utmost decide` does.
         let n = table.n as usize;
@@ -147,6 +147,11 @@ fn origin_name(o: Origin) -> String {
 }
 
 /// One machine's row in a class run.
+/// The moment `seconds` from now, for [`rank::Effort::deadline`].
+fn deadline_in(seconds: Option<f64>) -> Option<Instant> {
+    seconds.map(|s| Instant::now() + std::time::Duration::from_secs_f64(s))
+}
+
 struct Row {
     machine: String,
     /// Side sizes and source of the certificate, if any settled.
@@ -157,6 +162,8 @@ struct Row {
     conflicts: u64,
     tried: usize,
     micros: u64,
+    /// The time limit passed before a rank was complete.
+    timed_out: bool,
     /// The certificate and rank, kept only when a class table or a
     /// certificate file is asked for.
     entry: Option<cell::Entry>,
@@ -216,7 +223,7 @@ const USAGE: &str = "usage: utmost rank <SPEC> | <M> <N> [--from FILE] [--out FI
                    [--chunk-certs K] [--chunk-weight W] [--chunk-rows R] [--lean-root DIR]
                    [--file-chunks J] [--split-weight W] [--family-term TERM]
                    [--family-import MODULE]... [--proved FILE]... [--allow-missing]
-                   [--exempt PATTERN]...
+                   [--exempt PATTERN]... [--time-limit SECONDS]
 
 Find a closed regular set of configurations that never halt (as `utmost
 decide` does) and a rank that falls at every step outside it: a list of
@@ -272,7 +279,13 @@ proof of `Utmost.MachineDecidedBy` of the two, and the module they are in,
 separated by tabs (blank lines and lines that start with `#` are skipped). A
 machine without a certificate or a theorem stops the emission unless
 --allow-missing is given; then the chunk it belongs to fails its check and the
-others can still be built. The counts go to standard error.";
+others can still be built. The counts go to standard error.
+
+--time-limit SECONDS bounds the time spent on one machine, so that a slow one
+cannot hold up a list: when it has passed, no further closed set is tried and
+the rank search stops asking for levels. A machine cut off this way is counted
+and listed as `timeout`. The clock is read between closed sets and inside the
+solver, not inside the construction of a closed set.";
 
 /// Run `utmost rank` on its arguments (without the subcommand name).
 pub fn run(args: &[String]) -> Result<(), String> {
@@ -316,6 +329,7 @@ pub fn run(args: &[String]) -> Result<(), String> {
     let mut family_imports: Vec<String> = Vec::new();
     let mut proved_files: Vec<String> = Vec::new();
     let mut exempt: Vec<String> = Vec::new();
+    let mut time_limit: Option<f64> = None;
     while i < args.len() {
         let flag = args[i].as_str();
         i += 1;
@@ -353,6 +367,7 @@ pub fn run(args: &[String]) -> Result<(), String> {
             "--split-weight" => layout.split_weight = val.parse().map_err(|_| bad())?,
             "--lean-root" => lean_root = Some(val.clone()),
             "--exempt" => exempt.push(val.clone()),
+            "--time-limit" => time_limit = Some(val.parse::<f64>().ok().filter(|s| *s > 0.0).ok_or_else(bad)?),
             "--from" => tables = Some(read_machine_list(val, m, n)?),
             "--slice" => {
                 slice = val
@@ -385,6 +400,7 @@ pub fn run(args: &[String]) -> Result<(), String> {
     }
     if !class {
         let table = tables.as_ref().and_then(|l| l.first().copied()).unwrap();
+        effort.deadline = deadline_in(time_limit);
         return one(&table, split, &effort, learn_states, max_splits, lean.as_deref(), &exempt);
     }
     if !exempt.is_empty() {
@@ -474,6 +490,7 @@ pub fn run(args: &[String]) -> Result<(), String> {
             conflicts: 0,
             tried: 0,
             micros,
+            timed_out: false,
             entry: None,
             stored: false,
         };
@@ -495,10 +512,12 @@ pub fn run(args: &[String]) -> Result<(), String> {
             return;
         }
         let clock = Instant::now();
+        let effort = rank::Effort { deadline: deadline_in(time_limit), ..effort.clone() };
         let ranked = rank_machine(&mut state.0, t, split, &effort, max_splits);
+        let timed_out = effort.out_of_time() && !ranked.as_ref().is_some_and(|r| r.found.complete());
         let micros = clock.elapsed().as_micros() as u64;
         state.1.push(match ranked {
-            None => blank(machine, micros),
+            None => Row { timed_out, ..blank(machine, micros) },
             Some(r) => Row {
                 machine,
                 split: Some((r.cert.kl, r.cert.kr, r.source)),
@@ -508,6 +527,7 @@ pub fn run(args: &[String]) -> Result<(), String> {
                 conflicts: r.found.conflicts,
                 tried: r.tried,
                 micros,
+                timed_out,
                 entry: (keep && r.found.remaining == 0)
                     .then(|| cell::Entry { table: *t, cert: r.cert, levels: r.found.levels }),
                 stored: false,
@@ -655,6 +675,10 @@ pub fn run(args: &[String]) -> Result<(), String> {
     say!("  of which no level at all (nothing steps between unmarked classes): {no_levels}");
     say!("  of which over a later closed set than the smallest: {later_split}");
     say!("closed set but no rank: {stuck}");
+    if time_limit.is_some() {
+        let cut = rows.iter().filter(|r| r.timed_out).count();
+        say!("  cut off by the time limit, counted in the two lines around this one: {cut}");
+    }
     say!(
         "no closed set settles the small start configurations{}: {no_split}",
         if no_search { ", or not searched" } else { "" }
@@ -704,12 +728,19 @@ pub fn run(args: &[String]) -> Result<(), String> {
         for row in rows.iter().filter(|r| !r.ranked()) {
             written += 1;
             match &row.split {
-                None => writeln!(w, "{}\tno-closed-set\t\t\t\t\t\t\t\t\t{:.3}", row.machine, row.micros as f64 / 1e6)
-                    .map_err(io)?,
+                None => writeln!(
+                    w,
+                    "{}\t{}\t\t\t\t\t\t\t\t\t{:.3}",
+                    row.machine,
+                    if row.timed_out { "timeout" } else { "no-closed-set" },
+                    row.micros as f64 / 1e6
+                )
+                .map_err(io)?,
                 Some((kl, kr, source)) => writeln!(
                     w,
-                    "{}\tno-rank\t{kl}\t{kr}\t{source}\t{}\t{}\t{}\t{}\t{}\t{:.3}",
+                    "{}\t{}\t{kl}\t{kr}\t{source}\t{}\t{}\t{}\t{}\t{}\t{:.3}",
                     row.machine,
+                    if row.timed_out { "timeout" } else { "no-rank" },
                     row.transitions,
                     row.origins.len(),
                     row.remaining,
@@ -867,6 +898,9 @@ fn one(
     let given = pattern::parse_all(table.m as usize, table.n as usize, exempt)?;
     let mut surveyor = Surveyor::new(table.n, split.max_steps).with_max_states(learn_states);
     let r = rank_machine_exempting(&mut surveyor, table, split, effort, max_splits, given.as_ref()).ok_or_else(|| {
+        if effort.out_of_time() {
+            return format!("{spec}: the time limit passed before a closed set was found");
+        }
         format!(
             "{spec}: no closed set settles every start configuration up to span {} within {} steps",
             split.max_span, split.max_steps
@@ -933,6 +967,9 @@ fn one(
     ));
     if !f.complete() {
         report.push(format!("{} class transitions are left with no strict level", f.remaining));
+        if effort.out_of_time() {
+            report.push("the time limit passed before the search was done".to_string());
+        }
     }
     match lean {
         None => {
