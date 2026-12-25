@@ -4,55 +4,62 @@ import Utmost.Typed
 # Machines one of whose margins passes requests on in boundedly many ways
 
 The family `Carry` of section 16 of `decidability/targets/4x2-structure.md`,
-for any number of states and symbols, with single cells (no blocks).
+for any number of states and symbols, with the margin cut into blocks of any
+number of cells.
 
 A tape is given on finitely many cells; the cells beyond them on each side
 are a *margin*. Here the left margin is a `Typed.Side` of the mirror image:
 it is in one of finitely many states and answers each visit of the head by
 halting, by never ending, or by sending the head back in a state. The right
-margin need not be like that. What is asked of it is a property of the table:
-a *request* is a state the head enters a cell in from the left, and while a
-cell deals with a request each move right off it is a request to the cells
-beyond. The pairs (symbol left, state gone out in) of those moves are the
-*ways* of the request, and the test is that the chains of ways, a way of a
-request, then a way of the state that went out, and so on, stay bounded in
-number as they get longer.
+margin need not be like that. It is cut into *blocks* of the same number of
+cells, and what is asked of it is a property of the table: a *request* is a
+state the head enters a block in from the left, and while a block deals with
+a request each move right off it is a request to the blocks beyond. The pairs
+(block left, state gone out in) of those moves are the *ways* of the request,
+and the test is that the chains of ways, a way of a request, then a way of
+the state that went out, and so on, stay bounded in number as they get
+longer.
 
 The proof, in the order of the file:
 
 - `xstep`, `Out`: the system on the cells given, with the left margin as a
   side and an *exit* on the right, where it stops and can be taken up again
-  by an answer. Level `d` is the system on the cells given and `d` more.
-- `Closed`, `cong`: tables of what a cell can hold, of the answers to each
-  request and of its ways, closed under the instructions; and, with them,
-  that two systems whose exits behave alike under the answers of the tables
-  still do with one more cell each.
+  by an answer. Level `d` is the system on the cells given and `d` more
+  blocks.
+- `Closed`, `cong`: tables of what a block can hold, of the answers to each
+  request, of where the head can be in a block dealing with it and of its
+  ways, closed under the instructions; and, with them, that two systems
+  whose exits behave alike under the answers of the tables still do with one
+  more block each.
 - `xrel_run`, `never_of_sim` (Lemma B): the system follows the run of the
   machine, and if two levels behave alike and the nearer one ends at its
   exit, the machine never halts.
 - `ch`, `V`, `ch_le` (Lemma C′): the numbers of chains of each length are a
   linear recurrence, so once they repeat they are bounded.
-- `Cd`, `nu`, `deep_halt`: the states the exit of a level can be in have
-  names below a bound that does not depend on the level, so among enough
-  levels two have the same table of what the named states do, and they
-  behave alike.
+- `Cd`, `exists_names`, `deep_halt`: the states the exit of a level can be
+  in have names below a bound that does not depend on the level, so among
+  enough levels two have the same table of what the named states do, and
+  they behave alike.
 - `dec`, `decided_of_side`: go up the levels; a level that halts or never
   ends settles the question, and so does an exit that behaves like an
   earlier one, which `check` establishes by a list of pairs it searches for
-  and then verifies. The fuel is the number of tables.
-- `testC`, `decided_of_certs`, `findC`, `test`, `family`: the test with the
-  tables given, the unverified search for them, and the family, which tries
-  the machine and its mirror image, first with a table of `Margin` for the
-  other side and then with a typing.
+  and then verifies. It stops below a power of two above the number of
+  tables.
+- `testC`, `decided_of_certs`, `findC`, `testJ`: the test with the tables
+  given, the unverified search for them, and the test for a list of block
+  sizes, which tries the machine and its mirror image, first with a table of
+  `Margin` for the other side and then with a typing.
+- `test`, `family`: single cells. `testB`, `blocks`: blocks of one, two or
+  three cells.
 
-`test`, `decide` and what they call are computable and depend on `propext`
-and `Quot.sound` only. The theorems use `Classical.choice`: `Out` is not
-decidable as stated, and the table of a level in `deep_halt` is chosen.
+The tests, the deciders and what they call are computable and depend on
+`propext` and `Quot.sound` only. The theorems use `Classical.choice`: `Out`
+is not decidable as stated, and the names and the table of a level in
+`deep_halt` are chosen.
 
-The fuel of `dec` is a tower in the number of cells given and is computed
-before the first level, so the decider is of use on short tapes only (about
-18 cells with two symbols). It stopped long before the fuel wherever it was
-tried.
+The bound on the levels is a tower in the number of cells given. `dec` never
+works it out: it compares the level with it by the number of binary digits.
+It stopped long before the bound wherever it was tried.
 -/
 
 namespace Utmost
@@ -1191,9 +1198,10 @@ theorem xrel_run {M : TM m n} (SL : Side M.reflect) (lo : Int) :
 
 /-! ## The levels
 
-Level `d` is the system on the cells given and `d` more cells to their
+`init q t d` is the system on the cells given and `d` more cells to their
 right, blank at the start. `Out (init q t d)` is how the run of the machine
-goes up to the first time the head leaves those cells to the right. -/
+goes up to the first time the head leaves those cells to the right. Level
+`d` with blocks of `j + 1` cells, `lev j q t d`, is that with `d` blocks. -/
 
 /-- The state of the system at the start, with `d` blank cells after the
     cells given. -/
@@ -1396,8 +1404,11 @@ end Alike
 
 /-! ## The end of a run, computed
 
-A run of the system that has not ended after as many steps as the system has
-states never ends: it has been in one state twice. -/
+A run of the system that is in one state twice never ends, and one that has
+not ended after as many steps as the system has states has been in one state
+twice. `outF` follows the run and compares each state with one kept from
+before, which it replaces after one step, then three, then seven, and so on,
+so that a run that never ends is found out about as soon as it repeats. -/
 
 /-- The number of cells of a tape. -/
 def tw (t : Tape n) : Nat := t.left.length + 1 + t.right.length
@@ -2215,8 +2226,10 @@ Go up the levels. A level that halts or never ends settles the question. A
 level that ends at its exit is compared with the exits of the levels before:
 `check` looks for a list of pairs of states, with the two exits among them,
 that is closed under the answers of `back`, and if it finds one the two
-levels behave alike and the machine never halts. The fuel is the number of
-tables, after which the machine never halts either. -/
+levels behave alike and the machine never halts. Past the number of tables
+the machine never halts either. That number is a tower in the number of
+cells given, so `dec` does not count down from it: it goes on while the
+level has fewer binary digits than a power of two above it. -/
 
 section Decide
 
