@@ -40,7 +40,7 @@ takes, and nothing about whether the case's argument is right.
 | B3 | `OneInk`: every instruction writes the same non-blank symbol | 49,728 | 0.1% | **[L]** |
 | B4 | `Pushdown`: every instruction moving one way writes a blank | 810,760 | 1.4% | **[L]** |
 | B5 | `Sustained`: cells the machine has visited cannot carry the head left for ever, or not right | 1,569,289 | 2.8% | **[L]** |
-| B6 | `OneTurn`: a single instruction in one direction | 35,107 | 0.1% | **[Lit]** |
+| B6 | `OneTurn`: a single instruction in one direction | 35,107 | 0.1% | **[L]** for 11,185 (the loop on `1`, section 3.6); **[Lit]** for 23,922 |
 | B7 | `Margin`: the cells beyond the input, on either side, only ever hold one of finitely many words (section 10) | 1,999,873 | 3.6% | **[H]** |
 | B8 | `Typed`: on each side those cells hold finitely many words, or words of finitely many types that fix how the margin answers the head (section 11) | 282,476 | 0.5% | **[H]** |
 | B9 | `Carry`: one side as in B7 or B8; on the other, requests are passed down the margin in a bounded number of ways (section 16) | 121,885 | 0.2% | **[H]** |
@@ -48,7 +48,8 @@ takes, and nothing about whether the case's argument is right.
 
 Read downward, each case holds what the cases above it did not take. So:
 
-- settled with nothing taken from the literature: 55,670,663 orbits (99.5%);
+- settled with nothing taken from the literature: 55,670,663 orbits (99.5%),
+  and 11,185 of B6 since section 3.6 was proved for the loop on `1`;
 - settled if `(3, 2)` and the single-instruction theorem are granted:
   55,844,392 (99.8%);
 - open: **114,161 strongly connected four-state machines (0.2%)**.
@@ -356,13 +357,119 @@ leftmost visited one up to the head holds a symbol some right move writes
 decider's number of steps is as large. At depth 0 the Lean test is not off:
 it passes when no instruction moves left, or none right.
 
-### 3.6 `OneTurn` **[Lit]**
+### 3.6 `OneTurn` **[Lean, but for the loop on `0`: by hand in part, else Lit]**
 
-Two symbols and a single left-moving instruction. If it is not a self-loop,
-3.1 applies. If it is, the claim is Pavlotskaya's theorem that a two-symbol
-machine with one left instruction has a decidable halting problem. I have not
-read the proof and did not reprove it. After the cases above it is needed for
-35,107 four-state and 333 three-state orbits.
+Two symbols and a single left-moving instruction. The tool's test is that and
+nothing more (`lefts == 1`, or one right-moving instruction), tried after the
+cases above. After them it is needed for 35,107 four-state and 333
+three-state orbits. The literature gives the whole case to Pavlotskaya (a
+two-symbol machine with one left instruction has a decidable halting
+problem). I have not read that proof. What follows was worked out here.
+
+**The shapes.** Say the instruction is `δ(q, a) = (b, L, q')`. If `q' ≠ q`
+the machine never moves left twice in a row, so the head is never more than
+one cell left of the rightmost cell visited; that is 3.1 at its simplest. If
+`q' = q` and `b = 0` every left move writes a blank and 3.4 applies. So what
+reaches this case is a loop that writes `1`, and all 35,107 are that (checked
+on the list). Two shapes are left, by the symbol the loop reads.
+
+| shape | four-state orbits | of them in the Lean core | three-state |
+|---|---:|---:|---:|
+| (B) `δ(q, 1) = (1, L, q)` | 11,185 | 4,230 | 103 |
+| (A) `δ(q, 0) = (1, L, q)`, turn writes `1` | 11,961 | 401 | 115 |
+| (A) `δ(q, 0) = (1, L, q)`, turn writes `0` | 11,961 | 955 | 115 |
+| | 35,107 | 5,586 | 333 |
+
+"In the Lean core" is what the first eleven routes of the class theorem
+leave (`margin` and `typed` take the rest of the 35,107; section 22).
+
+Two facts hold in both shapes, with `hi` the rightmost cell visited. Every
+cell right of the head up to `hi` holds `1`: it was last left by the loop.
+And every instruction but the loop moves right or halts.
+
+**Shape (B): proved, and in Lean** (`lean/Utmost/OneTurn.lean`, any number
+of states). The loop runs left over ones without changing them and stops at
+the first `0`, where `δ(q, 0)` halts or is `(c, R, p)`.
+
+1. *Past the tape.* Once `hi` is beyond the stored tape the head is on `hi`,
+   on a blank, and a `0` never sends this machine left. So all moves left
+   happen while `hi` is within the tape.
+2. *The turn keeps the `0`, or halts.* Then that `0` is a wall: the machine
+   comes down to it only in `q`, and leaves it as it was.
+3. *The turn writes `1`.* Then the machine walks right from `p` over the
+   ones it came down. Follow the walk while its instructions read `1`, write
+   `1` and move right.
+   - *The walk reaches `q`*, after `i₀ < m` steps. If the head is ever more
+     than `i₀ + 1` cells left of `hi`, then after the turn the walk is back
+     in `q` on a `1` with ones all the way down to the turn: it runs left
+     again and stops further left, round after round. The machine never
+     halts. So in a halting run the head stays within `i₀ + 1` cells of `hi`.
+   - *The walk does not reach `q`.* Then it ends by writing a `0` (a wall
+     above the turn), by halting, or by stepping onto a new cell. So a run
+     left that starts on a cell already visited ends above the last turn,
+     and only a run left that starts on a new cell, which then held a `1` of
+     the starting tape, can pass the lowest cell reached so far, by one cell
+     at most past the tape's left end. The head never goes more than one cell
+     per `1` on the starting tape left of the tape.
+
+   Either way the head of a halting run is never more than
+   `2·right + left + m + 2` cells left of `hi`, so between two crossings of a
+   boundary to the left it stays on a window of that width, and the crossing
+   lemma with a bound for each tape gives the decider.
+
+The three claims were first checked by simulation: 3,000 of the 11,185, a
+dozen random tapes each from every state, no exception.
+
+*In Lean.* `OneTurn.machineDecidedBy`, for any number of states: a two-symbol
+machine with exactly one instruction moving left is decided from every state
+and tape unless that instruction is the loop `δ(q, 0) = (1, L, q)`; the same
+for one moving right. The test is `oneB M || oneB M.reflect`, the family
+`OneTurn.family`. The decider is `Pushdown`'s when every left move writes a
+blank and a bounded simulation otherwise, the crossing lemma applied to the
+depth bound above (or to depth one when `q' ≠ q`). The same test written
+again in Rust (`examples/oneturn_flags.rs`) agrees with the Lean one
+(`decidability/open4x2/OneTurnFlags.lean`) on all 403,361 orbits of `(3, 2)`,
+on 200,000 random `(4, 2)` tables and on the 35,107. Of the 35,107 it passes
+on exactly the 11,185 of shape (B), 4,230 of them in the Lean core, and of
+the 333 on 103. All 11,185 have the loop moving right, so they pass by the
+mirror image; in 876 of them the walk reaches `q`, and none of those is in
+the Lean core.
+
+**Shape (A): by hand, not in Lean.** The loop runs left turning zeros into
+ones and stops at the first `1`, where `δ(q, 1)` halts or is `(c, R, p)`.
+Since cells between the head and `hi` hold `1`, the loop can start only on a
+cell the head is on for the first time. So a run is a sequence of *rounds*:
+from a new cell `y` holding `0`, left to the nearest `1`, at `x = y - k`;
+the turn writes `c`; the walk from `p` over the `k` ones just written writes
+`w₀ … w_{k-1}` and arrives on the next new cell in its state `p_k`; then
+right over new cells until `q` meets a `0` again. The walk's instructions
+all read `1`, so `p_i` and `w_i` are one fixed sequence, periodic after at
+most `m` terms. Four things follow. The first, the first half of the third,
+and that the loop starts only on new cells were checked on 3,000 of the
+23,922; the rest is argument only.
+
+- A run left that leaves the stored tape never ends, so a halting run stays
+  right of the tape's left end. What has to be bounded is how often a round
+  comes back down past a given boundary.
+- The tape left of `hi` is a stack. A round reads only its top block
+  `1 0^{k-1}` and replaces it by `c w₀ … w_{k-1}` and what the walk over new
+  cells writes.
+- If `c = 1` the head never again goes left of the first turn, and past the
+  stored tape the next `k` is a function of `k` alone. If some `w_i` in the
+  periodic part is `1`, `k` is at most `2m + 1` from the second round on, and
+  the argument of (B) would finish. If the periodic part is all zeros, `k`
+  can grow, by a step that depends on `k` modulo the period: a counter with
+  resets, which halts within a bound or never (the lemma of
+  `lean/Utmost/Threshold.lean` once per stretch between resets).
+- If `c = 0` the turn erases the `1` it stopped at and the next round can
+  reach below it: the block lengths are a stack of counters, read modulo the
+  period, and the machine is a deterministic pushdown system on them. That
+  is decidable, with a bound on the returns past a boundary that does not
+  depend on the tape beyond it; I have not written the bound out.
+
+Of the 1,356 machines of shape (A) in the Lean core, 825 have `c = 0` and a
+walk that writes only zeros, 248 have `c = 1` and such a walk, and 187 a walk
+whose periodic part is all zeros after some ones.
 
 ### 3.7 Counts by case and by size of the hardest component
 

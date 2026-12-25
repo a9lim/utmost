@@ -291,7 +291,16 @@ Lean, one machine at a time (`decidability/certificates.md`):
    and accept none of the sample and one known machine, so the Lean core is
    at most 207,619 (it was about 1.17 million with twelve tests). Those are
    97,300 of the counting tool's core, 104,734 machines of the hand family
-   `Carry` and 5,586 of `OneTurn`, neither of which is in Lean. An
+   `Carry` and 5,586 of `OneTurn`, neither of which is in Lean. `OneTurn`
+   is in Lean in part since (`lean/Utmost/OneTurn.lean`,
+   `OneTurn.machineDecidedBy`, any number of states, two symbols; not yet a
+   route): a machine with a single left instruction is decided unless that
+   instruction is the loop `δ(q, 0) = (1, L, q)`. The argument was worked
+   out here, not taken from Pavlotskaya. It takes 11,185 of the tool's
+   35,107 one-left orbits and 4,230 of the 5,586 in the Lean core; the
+   other shape, 1,356 in the core, is a counter with resets or a
+   deterministic pushdown system by a hand analysis that is not finished
+   (`decidability/targets/4x2-structure.md`, section 3.6). An
    observation about the `margin` route (2026-12-25): `Margin.decide` runs
    the machine for a number of steps exponential in the longest word allowed
    (32 cells in the route), with no early exit, so it passes the audit and
