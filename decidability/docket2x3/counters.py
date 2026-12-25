@@ -109,7 +109,57 @@ def m27():
     return P
 
 
-BUILD = {'1LA---2LB_1LA2RB0RB': m27}
+def m35():
+    """`1LB---2LB_1LA2RB0RB`.
+
+    Left classes as for `m27`. Right classes: 0 blank; 1 and 2 behind a walk
+    that has only met `1` in state A so far (A next, B next), where the count
+    vectors are constants; 3 and 4 behind any other walk (A next, B next),
+    with one number `p`; 5 anything else. A `0` with something past it starts
+    again in class 2.
+    """
+    spec = '1LB---2LB_1LA2RB0RB'
+    dl = [[0, 1, 0], [1, 1, 1]]
+    dr = [[0, 1, 5], [2, 4, 2], [2, 1, 5], [2, 4, 4], [2, 3, 5], [2, 5, 5]]
+    P = Problem(spec, dl, dr)
+    kl, kr, n = 2, 6, 3
+    AL, AR = additive(kl, kr, n, [[0, 1, 0]] * kl, [[0, 0, 0]] * kr)
+    P.level(2, [1, 0], [1, 0], AL, AR, 'walls')
+    AL, AR = additive(kl, kr, n, [[0, 0, 0]] * kl, [[0, 0, 0]] + [[1, 0, 0]] * 5)
+    P.level(2, [1, 0], [1, 0], AL, AR, 'inner zeros')
+    # The count automaton, eight functions of a word z: N(z), N(1z) - N(z),
+    # N(10z) - N(z), N(11z) - N(1z), (N(101z) - N(1z)) / 2, N(111z) - N(11z),
+    # (N(1011z) - N(11z)) / 2, N(1110z) - N(110z); from (0, 0, 2, 1, 0, 2, 0, 4).
+    T0 = np.array([[1, 0, 0, 0, 0, 0, 0, 0], [0, 0, 1, 0, 0, 0, 0, 0], [0, 2, 0, 0, 0, 0, 0, 0],
+                   [0, 1, 0, 0, 1, 0, 0, 0], [0, 0, 1, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 1],
+                   [0, 0, 0, 0, 2, 0, 0, 0], [0, 4, 0, 0, 0, 0, 0, 0]], dtype=O)
+    T1 = np.array([[1, 1, 0, 0, 0, 0, 0, 0], [0, 0, 0, 1, 0, 0, 0, 0], [0, 0, 0, 0, 2, 0, 0, 0],
+                   [0, 0, 0, 0, 0, 1, 0, 0], [0, 0, 0, 0, 0, 0, 1, 0], [0, 0, 0, 0, 0, 0, 2, 0],
+                   [0, 0, 0, 0, 0, 1, 0, 0], [0, 0, 0, 0, 2, 1, 0, 0]], dtype=O)
+    d = 8
+    AL = [[unit(d)] * 3, [left_block(T0, d), unit(d), left_block(T1, d)]]
+    rest = [0] * (d - 2)
+    reset = column([1, 0] + rest)
+    same = affine(d, [(1, 0), (0, 1)])
+    AR = [
+        [np.eye(d, dtype=O), reset, reset],
+        [reset, column([1, 1] + rest), reset],
+        [reset, reset, reset],
+        [reset, same, same],
+        [reset, affine(d, [(1, 0), (1, 2)]), reset],
+        [reset, reset, reset],
+    ]
+    P.level(d, [1, 0] + rest, [1, 0] + rest, AL, AR, 'rounds')
+    E = unit(3)
+    AL = [[E, E, E], [np.array([[1, 1, 1], [0, 0, 1], [0, 1, 0]], dtype=O), E,
+                      np.array([[1, 1, 0], [0, 0, 0], [0, 1, 0]], dtype=O)]]
+    inc = np.array([[1, 0, 0], [1, 1, 0], [0, 0, 0]], dtype=O)
+    AR = [[np.eye(3, dtype=O), inc, inc]] + [[E, inc, inc]] * 5
+    P.level(3, [1, 0, 0], [1, 0, 0], AL, AR, 'inside a round')
+    return P
+
+
+BUILD = {'1LA---2LB_1LA2RB0RB': m27, '1LB---2LB_1LA2RB0RB': m35}
 
 if __name__ == '__main__':
     P = BUILD[sys.argv[1]]()

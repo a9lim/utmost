@@ -251,10 +251,10 @@ For the last two the closed set itself is missing. None of them looks like
 anything but a counter; the difficulty is in the certificate format, not in
 deciding them.
 
-### Walk-and-sweep counters (3 open; round maps checked for five)
+### Walk-and-sweep counters (2 open; round maps checked for five)
 
 Five machines share one loop; the fourth of the table below has a
-certificate (above), and the first has one built from its count (below). State B sweeps right over nonzero cells,
+certificate (above), and the first two have one built from the count (below). State B sweeps right over nonzero cells,
 rewriting them, to the first 0; there it writes a symbol and turns. The
 machine then walks left through the cells it has swept, in states A and B,
 rewriting them; the walk turns back when B meets a nonzero cell, and B sweeps
@@ -375,8 +375,9 @@ single number `p` in each,
 (p, 1 + p, 0, 1 + p)    (p, 0, 1 + p, 1 + p)    (p, 0, 1 + p, 2 + 2p)
 ```
 
-for a right half-tape that starts, from the head, with 1 after an even number
-of 1s, with 1 after an odd number, or with 2. A 1 in front takes the first
+for a right half-tape whose run of 1s at the head end has odd length, has even
+length, or is empty (it starts with 2, or with a 0 that has something beyond
+it). A 1 in front takes the first
 shape to the second with `p ↦ 2p + 1` and the others to the first, a 2 takes
 the first two to the third, and `p` is kept otherwise. The right automaton has
 these three classes, the blank one, and a fifth for every other half-tape
@@ -388,6 +389,42 @@ becomes one between polynomials: with `l(u) = (1, b, c, e)`, a walk in state
 A on a 1 with a 1 to its left is worth `(1 + p)(1 + 2c + 2e)`, and so is the
 sweep that follows. In the fifth class a walk has no value (zero) and the bit
 of the second level pays for the step that ends it.
+
+**`1LB---2LB_1LA2RB0RB` (proved in Lean).** The same construction, by
+`counters.py`: sides `2x6`, 42 unmarked classes, levels of dimension 2, 2, 8,
+3, weight 10,332; accepted by the Rust checker and by the kernel (run, 1.6 s,
+axioms `propext` and `Quot.sound`). Two things had to be found.
+
+*A count automaton with entries in the naturals.* The count has rank 5, and
+the representation on a Hankel basis has negative and fractional entries.
+`../docket2x3/conerep.py` looks for one in the naturals instead: it takes as
+candidate coordinates the functions `z ↦ N(pz) − N(p′z)` that are nowhere
+negative, for prefixes up to a length, drops any whose value at `0z` or `1z`
+is not a combination of the others with coefficients that are not negative,
+and repeats; what is left, pruned, is a cone closed under putting a letter in
+front. For the first machine this returns the four coordinates found by hand
+(run). For this one, with prefixes up to length 4, it returns eight (run;
+checked against the count on all words up to length 11):
+
+```
+n = N(z)                    a3 = N(11z) − N(1z)        h6 = (N(1011z) − N(11z)) / 2
+a1 = N(1z) − N(z)           h4 = (N(101z) − N(1z)) / 2 a7 = N(1110z) − N(110z)
+a2 = N(10z) − N(z)          a5 = N(111z) − N(11z)
+
+on 0:  (n, a1, a2, a3, h4, a5, h6, a7) ↦ (n,      a2, 2 a1, a1 + h4, a2, a7,   2 h4, 4 a1)
+on 1:  (n, a1, a2, a3, h4, a5, h6, a7) ↦ (n + a1, a3, 2 h4, a5,      h6, 2 h6, a5,   2 h4 + a5)
+```
+
+from `(0, 0, 2, 1, 0, 2, 0, 4)`. Eight coordinates for a count of rank 5 is
+redundant, and that does no harm on the left: what must not be redundant is
+the vector the certificate carries on the right.
+
+*The shapes behind a walk.* Here A and B alternate, so behind a walk every
+second cell is a 1 written by B and the others are free. The count vectors
+are constant until the walk first meets a 0 in state A, and after that depend
+on one number `p`, which goes to `2p + 1` at each step of B and starts at 1.
+That is four classes (A next or B next, before or after), with the blank one
+and one for the rest.
 
 ### Two more of the same family (2, not analysed)
 
