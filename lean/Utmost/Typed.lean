@@ -1952,6 +1952,135 @@ def typedSide {M : TM m n} {tb : Table m n} {F K : Nat} {top : List Bool}
         obtain ⟨j, _, h3, h4, h5, h6, h7⟩ := run_back N c c.q _ hrep r w' hN
         exact ⟨j, h3, h4, h5, ⟨hR.next a c.q r a' htop hq ha, w', h1, h6⟩, h7⟩
 
+/-! ## A closed list of words as a side -/
+
+/-- The place in a list of the first word that is `w` up to blanks at the
+    end. -/
+def idx : List (List (Fin n)) → List (Fin n) → Nat
+  | [], _ => 0
+  | v :: vs, w => if eqPad v w = true then 0 else idx vs w + 1
+
+theorem idx_spec : ∀ (ws : List (List (Fin n))) (w : List (Fin n)),
+    (ws.any fun v => eqPad v w) = true →
+      idx ws w < ws.length ∧ eqPad (ws.getD (idx ws w) []) w = true
+  | [], _, h => Bool.noConfusion h
+  | v :: vs, w, h => by
+    by_cases hv : eqPad v w = true
+    · have e : idx (v :: vs) w = 0 := if_pos hv
+      rw [e]
+      exact ⟨Nat.succ_pos _, hv⟩
+    · have e : idx (v :: vs) w = idx vs w + 1 := if_neg hv
+      rw [e]
+      have h' : (vs.any fun v => eqPad v w) = true := by
+        rw [List.any_cons, Bool.or_eq_true] at h
+        rcases h with h | h
+        · exact absurd h hv
+        · exact h
+      obtain ⟨h1, h2⟩ := idx_spec vs w h'
+      exact ⟨Nat.succ_lt_succ h1, by rw [List.getD_cons_succ]; exact h2⟩
+
+theorem getD_mem {α : Type} : ∀ (l : List α) (i : Nat) (d : α), i < l.length → l.getD i d ∈ l
+  | [], i, _, h => absurd h (Nat.not_lt_zero i)
+  | a :: _, 0, _, _ => List.mem_cons_self
+  | _ :: l, i + 1, d, h => by
+    rw [List.getD_cons_succ]
+    exact List.mem_cons_of_mem _ (getD_mem l i d (Nat.lt_of_succ_lt_succ h))
+
+theorem getD_map {α β : Type} (f : α → β) : ∀ (l : List α) (i : Nat) (d : α),
+    (l.map f).getD i (f d) = f (l.getD i d)
+  | [], i, d => by rw [List.map_nil, List.getD_nil, List.getD_nil]
+  | a :: l, 0, d => rfl
+  | a :: l, i + 1, d => by
+    rw [List.map_cons, List.getD_cons_succ, List.getD_cons_succ]
+    exact getD_map f l i d
+
+/-- How the `a`th word of a table of `Margin` answers the state `q`. -/
+def mans (M : TM m n) (K : Nat) (T : Margin.Table n) (a : Nat) (q : Fin m) : Ans m :=
+  match (T.getD a ([], [])).2.getD q.val none with
+  | some _ => .never
+  | none =>
+    match vrun M K q (start (T.getD a ([], [])).1) with
+    | .halt => .halts
+    | .back r w' => .returns r (idx (T.map fun e => e.1) w')
+    | .more _ _ => .never
+
+/-- The first word of the table is the empty word. -/
+def mheadB (T : Margin.Table n) : Bool :=
+  match T with
+  | [] => false
+  | e :: _ => e.1.isEmpty
+
+/-- A table of `Margin` that passes its check, with the empty word first, is
+    a side: the states of the margin are the places in the table. -/
+def marginSide {M : TM m n} {K D : Nat} {T : Margin.Table n} (hT : checkB M K D T = true)
+    (h0 : mheadB T = true) : Side M where
+  size := T.length
+  ans := mans M K T
+  Holds a f P := a < T.length ∧ ∀ i : Nat, f (P + i) = (T.getD a ([], [])).1.getD i (blank n)
+  lt _ _ _ h := h.1
+  blank f P h := by
+    cases T with
+    | nil => exact Bool.noConfusion h0
+    | cons e T' =>
+      refine ⟨Nat.succ_pos _, fun i => ?_⟩
+      have he : e.1 = [] := List.isEmpty_iff.1 h0
+      show f (P + i) = e.1.getD i (blank n)
+      rw [he, List.getD_nil]
+      exact h _ (by omega)
+  ext a f g P h := fun ⟨h1, h2⟩ => ⟨h1, fun i => by
+    rw [← h _ (by omega)]
+    exact h2 i⟩
+  sound a c := by
+    rintro ⟨ha, hf⟩ hq
+    have hrep := rep_start c _ hf
+    have hmem := getD_mem T a ([], []) ha
+    have hok : okB M K (T.map fun e => e.1) ((T.getD a ([], [])).2.getD c.q.val none) c.q
+        (T.getD a ([], [])).1 = true := by
+      unfold checkB at hT
+      rw [Bool.and_eq_true] at hT
+      have h3 := List.all_eq_true.1 hT.2 _ hmem
+      rw [Bool.and_eq_true] at h3
+      have h4 := List.all_eq_true.1 h3.2 c.q (List.mem_finRange c.q)
+      rw [Bool.or_eq_true] at h4
+      rcases h4 with h4 | h4
+      · rw [hq] at h4
+        exact Bool.noConfusion h4
+      · exact h4
+    cases hh : (T.getD a ([], [])).2.getD c.q.val none with
+    | some abk =>
+      have e : mans M K T a c.q = .never := by simp only [mans, hh]
+      rw [e]
+      show ∀ j, ¬ halting M (iter M j c)
+      rw [hh] at hok
+      obtain ⟨a', b', k'⟩ := abk
+      exact never_of_loopB hrep hok
+    | none =>
+      rw [hh] at hok
+      cases hv : vrun M K c.q (start (T.getD a ([], [])).1) with
+      | halt =>
+        have e : mans M K T a c.q = .halts := by simp only [mans, hh, hv]
+        rw [e]
+        show ∃ j, halting M (iter M j c)
+        obtain ⟨j, _, hj⟩ := run_halt K c c.q _ hrep hv
+        exact ⟨j, hj⟩
+      | more q' t' =>
+        simp only [okB, hv] at hok
+        exact Bool.noConfusion hok
+      | back r w' =>
+        have e : mans M K T a c.q = .returns r (idx (T.map fun e => e.1) w') := by
+          simp only [mans, hh, hv]
+        rw [e]
+        simp only [okB, hv] at hok
+        obtain ⟨h1, h2⟩ := idx_spec _ _ hok
+        rw [List.length_map] at h1
+        obtain ⟨j, _, h3, h4, h5, h6, h7⟩ := run_back K c c.q _ hrep r w' hv
+        refine ⟨j, h3, h4, h5, ⟨h1, fun i => ?_⟩, h7⟩
+        have e2 : (T.map fun e => e.1).getD (idx (T.map fun e => e.1) w') [] =
+            (T.getD (idx (T.map fun e => e.1) w') ([], [])).1 :=
+          getD_map (fun e : List (Fin n) × List Hint => e.1) T _ ([], [])
+        rw [e2] at h2
+        rw [h6 i, getD_of_eqPad _ _ h2 i]
+
 end Typed
 
 end Utmost
