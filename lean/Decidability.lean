@@ -38,6 +38,9 @@ import Decidability.M4N2.Hard.M36
 import Decidability.M4N2.Hard.Free5
 import Decidability.M4N2.Hard.Free6
 import Decidability.M4N2.Hard.Free7
+import Decidability.M4N2.Docket.CounterA
+import Decidability.M4N2.Docket.CounterB
+import Decidability.M4N2.Docket.CounterC
 import Decidability.M4N2.Core
 
 -- Import completed, zero-sorry decidability proofs here, e.g.:

@@ -396,3 +396,310 @@ mixed blocks deep min`), `cycler.py`, `autocycler.py`, `fixset.py`,
 machine), `assemble.py` (the certificate file and the table).
 `examples/docket.rs` was not changed: every labelling is passed as a
 table to `--lprod` and `--rprod`.
+
+## Counters, the bouncer and the glider
+
+Five of the thirteen, taken by hand, 2026-12-25. Each claim below is marked
+**Lean** (kernel-checked, in `lean/Decidability/M4N2/Docket/`), **run** (with
+its range), **hand** (worked on paper, at most checked against a trace) or
+**guess**.
+
+| machine | kind | state |
+|---|---|---|
+| `0LA1RB_0RC1RD_1LA0RB_0RB---` | wall counter, two cells a digit | decided (Lean, `CounterA.decided`) |
+| `0LA1RB_0RC---_1LA0RD_0RB0LD` | wall counter, three cells a digit | decided (Lean, `CounterB.decided`) |
+| `---1LB_0LC0LB_1LA0RD_1RC1RD` | counter that halts from every start | reduced to its frontier (Lean, `CounterC.halts_of_frontier`); the frontier is open |
+| `0LB---_1RC0LC_0RD0RA_1LA1RB` | bouncer | open; no proof shape found |
+| `0LB---_0LC0RC_0RD1LA_1RB0RB` | long glider | open; no proof shape found |
+
+### The two wall counters
+
+In both, `A` is 0 → 0LA, 1 → 1RB: it walks left over blanks, writes
+nothing, and turns at the first `1`, the *wall*. With no `1` to its left it
+walks for ever. The other states make a *pass* to the right from the wall.
+
+`0LA1RB_0RC1RD_1LA0RB_0RB---` (hand, then Lean). The pass moves two cells at
+a time over blanks. At the first pair that is not `00` it reads: `01`, erase
+and go on; `10`, pass, and that `1` is the next wall; `11`, halt; and at `00`
+past the last mark it writes the second cell and hands back to `A`, which
+walks to the wall and starts the pass again. So the tape right of the wall is
+a binary counter on alternate cells, and a run halts when a digit sits at the
+wrong parity. The fate of a configuration depends on the parity of the
+distance from the wall to the head and on the right half-tape, which the pass
+reads once from left to right.
+
+`0LA1RB_0RC---_1LA0RD_0RB0LD` (hand, then Lean). The same with three cells a
+digit. `B`, `C`, `D` over blanks cycle with period three; `B` on a `1` halts;
+`C` on a `1` erases it and goes on as `D`; `D` on a `1` erases it, steps back
+and goes on as `C`; `C` on a blank writes it and hands back to `A`. On a
+blank right half-tape only one of the three alignments counts for ever.
+
+**The proof shape** (Lean, both). The search finds no rank over either closed
+set (run: 116 of 795 transitions left at 20 s for the first, 614 of 1,644 at
+25 s for the second), because every digit costs a walk back to the wall and a
+pass over everything already counted. With state `A` exempt,
+`utmost rank SPEC --exempt 'A:.*[.].*' --lean machine` finds a rank at once
+(run: 2 levels in 0.09 s, 3 levels in 0.28 s; closed sets 3 by 32 and 5 by
+29). What is left is to show that every configuration in state `A` halts or
+enters the closed set, and that is a hand proof of about 250 lines:
+
+- `walk`: `A` over `d` blanks reaches the wall and turns.
+- `count`: the pass over a stretch of blanks, by induction on its length
+  (the distance modulo 2 or 3 is all that survives).
+- `classL_wall`: the left class of `0^d 1 L` in the closed set depends only
+  on `d` modulo 2 or 3.
+- `settles_B` (`settles_S` in the second): from a pass at distance `d` with
+  right half-tape `R`, the run halts, or enters the closed set, by induction
+  on `R`. Every case of the next two or three cells either halts, or leaves a
+  shorter `R` at a known distance, or turns and comes back by `walk` and
+  `count` to the same cell with a shorter `R`. At `R = []` the configuration
+  is in the closed set or halts.
+
+Both deciders are `Rank.decideOfReaches`: run until the machine halts or
+enters the closed set. Against a plain run of 3,000 steps, on every tape of
+one to eight cells with the head on each cell and in each state
+(`../docket4x2/DeciderTest.lean`, run, 22 s for both): first machine 14,344
+configurations, 5,436 halt, longest halting run 35 steps, 0 disagreements;
+second 14,344, 9,117, 170, 0. `decided` and `decider` of both depend on
+`propext` and `Quot.sound` only.
+
+### The kind: a returner and a one-way pass
+
+What made these two easy is not that they count. It is that (1) one state
+only carries the head back to a wall and changes nothing, so exempting it
+removes the quadratic part from the rank, and (2) the rest reads the right
+half-tape once, so "every exempt configuration settles" is an induction on
+that half-tape. The halting set is then regular in the right half-tape and in
+the distance to the wall modulo a period.
+
+**The test this would be** (hand; not built). On the transition table: a
+state `q` with `(q, 0) → 0 d q` and `(q, 1) → 1 d' q'` for the other
+direction `d'`; every other transition moves in direction `d'`, or hands
+back to `q`, or steps back a bounded number of cells over cells it has just
+written (the second machine's `D` on `1`). Then between two visits to the
+wall the machine is a one-way finite transducer of the half-tape with one
+counter used modulo its period over blanks, and halting is decided by a
+finite automaton. As a Lean family this is a general form of the two files
+(walk, count, the induction on `R`), with the transducer extracted from the
+table; my estimate is 1,500 lines or more, by the size of
+`lean/Utmost/Carry.lean`.
+
+**Its reach is small** (run). Of the 141 sample machines with no certificate
+at 30 s, 4 have such a state `q` at all, and only these two were still open:
+about 1 in 2,000 of the core by the sample, some 50 machines of the class
+(guess, from two machines). A family for it is not worth its size next to
+two files of 250 lines. What does carry over is the method: for a machine
+whose rank search fails, try `--exempt 'Q:.*[.].*'` for each state; a rank
+then appears at once for every machine tried here, and the question becomes
+whether the exempt state's configurations settle by an induction on a
+half-tape that is read once. For the bouncer below they do not: every state
+gives a rank (run, under 1.5 s each) and none gives an induction, because
+the pass reads both half-tapes over and over.
+
+### `---1LB_0LC0LB_1LA0RD_1RC1RD`: reduced to the frontier
+
+`A`: 0 halts, 1 → 1LB. `B`: 0 → 0LC, 1 → 0LB. `C`: 0 → 1LA, 1 → 0RD.
+`D`: 0 → 1RC, 1 → 1RD. Between two visits to `C` it applies one of two rules
+(hand; they agree with every trace looked at):
+
+```
+R1   [1] 1^i 0 y      →  0 1^(i+1) [y]         a run of ones moves one cell right
+R3   x 0 1^k 1 [0]    →  [x] 0^(k+1) 1 1       a run collapses to 11 at its right end
+     0 [0]            halts
+```
+
+It halts from every start of up to 14 cells (run, `../docket4x2/counterc.py`:
+917,504 starts). On `(11110)^n 11 [C:0]` it halts after 32, 91, 214, 465,
+972, 1,991, 4,034, 8,125 steps for `n = 1 … 8` (run): each unit `11110`
+doubles the time. The units are counted down as `11110 → 11010`, with a
+reservoir of blanks and the pair `11` at the right end.
+
+**What is proved** (Lean, `CounterC.lean`). A *frontier* configuration is `C`
+on a blank with only blanks to its right, where R3 lengthens the tape. With
+those exempt the search finds a rank over the empty closed set (run: 4
+levels of dimensions 1, 2, 2, 1, in 0.01 s), so:
+
+- `halts_of_frontier`: if the machine halts from every frontier
+  configuration (`FrontierHalts`), it halts from every state and tape.
+- `decided_of_frontier`: under the same hypothesis the run to the halt is a
+  decider.
+
+Both depend on `propext` and `Quot.sound` only. `FrontierHalts` is open, so
+the machine is not decided.
+
+**What failed, and why.**
+
+- No rank at all without the exemption (run: 13 of 14 transitions left over
+  the trivial sides). With the right half-tape labelled by pairs counted from
+  its end (the invariant below; `--rprod 0,3/2,3/1,4/4,1/5,5/4,4`) the search
+  gets 9 levels and stops with 55 of 84 transitions left (run, 400,000
+  conflicts; adding one or two window cells on either side does no better).
+- A class function that falls only at the frontier (`Utmost/Descent.lean`)
+  cannot exist: the number of frontier visits of a run is not bounded. The
+  family above makes `n + 1` of them (run, `n ≤ 8`).
+
+**A potential** (hand, then run). With cell positions growing to the right,
+
+```
+U = 2 · Σ over the ones of 2^(−pos)  −  2^(−head)
+```
+
+is strictly smaller at each visit to `C` than at the one before: R1 moves a
+one to the right, and R3 pays for the one it writes with the head's move
+left (the worst case is `k = 0`, a change of `−5 · 2^(−p)` for the head at
+`p`). Run: 5,204,048 consecutive visits over every start of 14 cells, no
+exception. There is also a form that falls at every single step,
+`8 · Σ 2^(−pos) + a_q · 2^(−head)` with `a = (−7, −4, −4, 7)` for `A` to `D`
+(run: 3,597,176 steps over every start of 12 cells). With weights `ρ^pos`
+the seven inequalities on the coefficients have a solution only for
+`2ρ³ + ρ⁴ ≤ 1`, `ρ` below about 0.72 (hand), and with the coefficients above
+the weight must shrink by a factor between 7/4 and 4 at every cell, so the
+weights of the stepwise form cannot be cut off. Such a potential is not
+bounded away from its limit: `U` takes values in multiples of `2^(−e)` for
+the right end `e` of the tape, and `e` grows by two at every frontier visit.
+A strictly falling `U` does not by itself forbid an infinite run.
+
+**What the potential does give** (hand). Cut the weights off at a fixed cell
+`B` (weight `2^(B−pos)` up to `B`, zero beyond). At the level of R1 and R3
+the cut potential never rises, and it falls at every rule that starts or
+lands at or left of `B`, with one exception that moves the head past `B`.
+So a run has finitely many such rules for each `B`: in an infinite run the
+head would end up to the right of every cell for good.
+
+**What is missing: the machine cannot drift right for ever.** Run, every
+start of up to 14 cells: at every frontier visit the run of ones next to the
+head starts at most two cells past the right end `E0` of the start
+(`counterc.py frontier`: 648,079 visits, largest `b − E0` is 1 for the blank
+`b` before that run). If that holds in general, the cut potential at
+`B = E0 + 1` falls at every frontier visit and the machine halts. Why it
+holds (run to 11 cells, `counterc.py shapes`; hand for the mechanism): what
+the machine builds to the right of `E0` is a string of pairs `00` and `11`
+counted from the right end, a binary counter with doubled digits, least
+significant digit nearest the input. A lone `1` arriving from the left
+increments it (`[1] 0 11 (11)^a 00 → 0 [1] (00)^(a+1) 11`), and `C` stands on
+a `1` in that region only on its first cell.
+
+**The plan for `FrontierHalts`** (guess that it goes through; perhaps 1,000
+lines). (1) R1 and R3 as `Reaches` lemmas, by induction on `i` and `k`.
+(2) The frontier-to-frontier map on the left half-tape `L = 1^(k+1) 0 rest`:
+the next frontier configuration has `k' ≥ k + 2` and a `rest'` no longer than
+`rest`, and smaller as a binary number when the lengths agree; induction on
+(length, value) of `rest`. (3) For (2), the invariant of pairs to the right
+of a fixed cell, with the three or four forms the head takes when it is
+inside that region; the left of that cell is arbitrary, and the cases where
+a run of ones crosses the boundary are where the work is.
+
+**The invariant as a certificate: tried, not found.** Take a copy of the
+machine on four symbols, a bit and a mark that no step changes, with `A` on
+a blank walking left for ever in place of the halt and one halt, `C` on an
+unmarked `1`: `0LA1LB2LA3LB_0LC0LB2LC2LB_1LA---3LA2RD_1RC1RD3RC3RD`
+(symbols 0, 1 unmarked, 2, 3 marked). Mark the start's span and one blank to
+its right. This machine never halts from such a start (run,
+`counterc.py marked`: 40,960 starts of 10 cells), which is the claim "`C`
+never stands on a `1` more than one cell past the start" as a non-halting
+problem; a closed set for it that holds every such start would be the
+invariant, checked by the kernel. `utmost decide` finds closed sets for it
+in 0.6 s (4 by 1 up to 42 by 8 side states), but they only absorb the starts
+later: 6,349 to 10,580 of the 14,344 marked starts of up to 8 cells lie
+inside (run). The greatest closed set over side automata written by hand
+from the pairs (9 by 19 states; with windows of up to three cells, 112 by
+251) holds 1,275 to 3,939 of them (run). So the pairs alone are not the
+invariant. What else it needs, the parity of a run of ones that crosses the
+boundary at least, I did not pin down.
+
+### `0LB---_1RC0LC_0RD0RA_1LA1RB`: the bouncer
+
+`A`: 0 → 0LB, 1 halts. `B`: 0 → 1RC, 1 → 0LC. `C`: 0 → 0RD, 1 → 0RA.
+`D`: 0 → 1LA, 1 → 1RB. Seen from state `B` (hand; b2, b3, b5, b6 checked on
+a trace of 172 steps from `B:[0]`):
+
+```
+b1   w 0 [0] 0 0  →  [w] 0 1 0 1        1 [0] 0 0  →  [0] 0 0 1
+b2   [0] 0 1 z    →  1 0 1 [z]
+b3   [0] 1 0      →  1 [0] 0
+b4   [0] 1 1      halts
+b5   v 0 [1]      →  [v] 0 1
+b6   1 [1]        →  [0] 0
+```
+
+From `B:[0]` the tape grows as `(101110)^k` at both ends; the head reaches a
+new end at steps 8, 16, 40, 57, 96, 122, 172, 204, 272, … (run).
+
+**What failed.**
+
+- The rank search over the complete closed set (12 by 59, `--minimize`):
+  39 levels, then 1,271 of 9,286 transitions left at 200,000 conflicts (run,
+  36 s).
+- Additive ranks by `lprank.py`: one level, then stuck with 5,427 of 9,286
+  left; with windows of one to three cells on either side, 2,927 to 8,372
+  left (run, 16 combinations).
+- Exempting a whole state, or a state on one symbol: a rank in under 1.5 s
+  for each of the eight (run), and no use, since every sweep passes through
+  every state and "the exempt configurations settle" is then the whole
+  problem.
+- Exempting a thin frontier (a state on a symbol at the end of the tape, 16
+  choices, 12 s each): no rank; the fewest left are 638 for `C` or `D` on a
+  blank at the right end (run).
+
+**Why** (hand and guess). A halting run can be a bouncer inside a stretch of
+raw blanks: from `B:1 0^10 [0]` the head visits the right end 6 times before
+it halts, and the count grows by one for every two cells (run: 4, 5, 6
+visits at spans 8, 10, 12; slowest halts 376, 412, 597 steps there). A rank has to count
+the raw cells that are left, and falls only as they are used up; but raw
+cells are arbitrary, and nothing a small side automaton sees tells them from
+the pattern the machine writes. The machine has no state that only returns,
+and no half-tape that is read once. The proof I would try next is a
+potential, as for the counter above: weights per cell and per state with
+some quantity that falls at every step outside the closed set. I did not
+find one.
+
+### `0LB---_0LC0RC_0RD1LA_1RB0RB`: the glider
+
+`A`: 0 → 0LB, 1 halts. `B`: 0 → 0LC, 1 → 0RC. `C`: 0 → 0RD, 1 → 1LA.
+`D`: 0 → 1RB, 1 → 0RB. Every third step is in `B`, and from `B` to `B`
+(hand, checked on two traces of 450 and 660 steps):
+
+```
+g1   1 1 [0]      halts
+g2   x 0 1 [0]    →  [x] 0 1 0          three cells left
+g3   0 [0] y      →  0 1 [y]            one cell right
+g4   x [1] 1      →  [x] 0 1            one cell left
+g5   [1] 0 y z    →  0 0 ¬y [z]         three cells right
+```
+
+So the machine halts exactly when `B` stands on a blank with `11` to its
+left. On a blank left half-tape g3 and g2 alternate and the head leaves
+pairs `10` behind, two cells every six steps. When that stride lands on a
+`1`, g5 turns the head and it rewrites the pairs as `1000`, then as `100`,
+and sweeps over them several times before it comes back for the next cell on
+the left. The left half-tape is eaten a cell or two at a time, and whether a
+`11` on it is met in step (g1) or out of step (g2 lands on its second `1`)
+depends on the phase of all that. From `D:11011001111[1]` the block `1111`
+is gone by step 73, the two ones of the next block by steps 115 and 253, and
+the run halts at step 663, when the stride meets the last `11` in step (run).
+
+**What was done.**
+
+- The complete closed set is rebuilt from the options recorded in
+  `../docket4x2/menu/rest7.sides.tsv` in 0.05 s (run): 159 by 91 states,
+  115,752 classes, 17,080 marked, 174,519 transitions outside.
+  `--minimize` gives 159 by 89, so the set is close to as small as its
+  language allows.
+- Additive ranks by `lprank.py` over it: one level, strict on 135,177
+  transitions, then stuck with 39,342 (run, 5.5 minutes).
+- The rank search over it gave nothing in four minutes at 100,000 conflicts
+  (run; stopped by the time limit).
+- Slowest halts 189, 663, 741 steps at spans 10, 12, 14 (run).
+
+**No proof shape found.** No state only returns, both half-tapes are
+rewritten on every sweep, and a certificate over 98,672 unmarked classes is
+past what the search does in ten minutes. A rank "over a labelling read off
+the glider's structure" would have to know the three phases (`10`, `1000`,
+`100`) and the head's stride through each; I did not get that far.
+
+### What is left of these five
+
+- `FrontierHalts` for `---1LB_0LC0LB_1LA0RD_1RC1RD`, with the plan above.
+- The bouncer and the glider, both without a proof shape. For both the
+  closed set is complete and small enough to check, and what is missing is
+  any quantity that falls on the halting runs.
