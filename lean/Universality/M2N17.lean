@@ -309,6 +309,25 @@ example : (List.range 14).all (fun n => (compile sys).legalAt
     (iter (compile sys).step n ((compile sys).init (encWord sys [1, 0, 0])))) = true := by
   decide +kernel
 
+/-- The machine itself on a program of two families: one cycle, whose count
+    crosses a fresh terminator, then a halting address. The model takes one
+    legal step and halts; the machine halts after exactly 566 steps. -/
+example : Prog.legalAt [[2], [1, 1]] (Prog.init [[2], [1, 1]] [2, 0, 5, 5]) = true ∧
+    Prog.step [[2], [1, 1]] (Prog.init [[2], [1, 1]] [2, 0, 5, 5]) = ⟨[5, 5, 2, 1], [false, true]⟩ ∧
+    Prog.legalAt [[2], [1, 1]] ⟨[5, 5, 2, 1], [false, true]⟩ = true ∧
+    Prog.isHalted [[2], [1, 1]] ⟨[5, 5, 2, 1], [false, true]⟩ = true := by
+  decide
+
+example : (run machine 565 (.running q1 (encodeTape [[2], [1, 1]] [2, 0, 5, 5]))).isHalted = false ∧
+    (run machine 566 (.running q1 (encodeTape [[2], [1, 1]] [2, 0, 5, 5]))).isHalted = true := by
+  decide +kernel
+
+/-- One family, used once and so left stale, then the address inside its
+    terminator: the machine still halts, after exactly 633 steps. -/
+example : (run machine 632 (.running q1 (encodeTape [[1, 1]] [0, 1]))).isHalted = false ∧
+    (run machine 633 (.running q1 (encodeTape [[1, 1]] [0, 1]))).isHalted = true := by
+  decide +kernel
+
 end Example
 
 end M2N17
