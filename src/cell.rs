@@ -278,7 +278,10 @@ fn lean_digit_symmetries(m: u8, n: u8) -> String {
 /// `--proved` file names it: the machine, a decider for it (a Lean term of
 /// type `Fin m → Utmost.Tape n → Bool`), a proof of
 /// `Utmost.MachineDecidedBy M decider` where `M` is that machine, and the
-/// module both are found in, separated by tabs.
+/// module both are found in, separated by tabs. The decider has to be
+/// computable and free of axioms, since it becomes part of the class's
+/// decider; the emitter cannot check that, and `#print axioms` on the class's
+/// decider does.
 #[derive(Clone, Debug)]
 pub struct Proved {
     pub table: Table,
@@ -299,11 +302,15 @@ impl Proved {
             return Err(format!("{spec} is not a ({m}, {n}) machine"));
         }
         let table = Table::from_machine(&machine).ok_or_else(|| format!("{spec}: too large"))?;
-        let ident = |s: &str| !s.is_empty() && s.chars().all(|c| c.is_alphanumeric() || "._'".contains(c));
-        if !ident(decider) || !ident(theorem) || !ident(import) {
-            return Err(format!("{spec}: the decider, the theorem and the module are Lean names"));
+        if decider.is_empty() || theorem.is_empty() {
+            return Err(format!("{spec}: the decider or the theorem is missing"));
         }
-        Ok(Proved { table, decider: decider.into(), theorem: theorem.into(), import: import.into() })
+        if import.is_empty() || !import.chars().all(|c| c.is_alphanumeric() || "._'".contains(c)) {
+            return Err(format!("{spec}: '{import}' is not a module name"));
+        }
+        // A term that is more than a name goes into the Lean in parentheses.
+        let term = |s: &str| if s.contains(char::is_whitespace) { format!("({s})") } else { s.to_string() };
+        Ok(Proved { table, decider: term(decider), theorem: term(theorem), import: import.into() })
     }
 }
 
@@ -645,7 +652,9 @@ mod tests {
         assert_eq!(lean.matches("Utmost.Mitm.ofTables").count(), 625);
         assert_eq!(lean.matches("Utmost.Cell.symmetryOfTables").count(), 3);
         let cut = chunks(&filed, &vec![1; filed.len()], 6561, 64, u64::MAX, 1024);
-        assert_eq!(lean.matches("_check : Utmost.Cell.Chunk.check dsyms (Utmost.Cell.noFamily 2 2) ").count(), cut.len());
+        assert_eq!(lean.matches("Utmost.Cell.Chunk.check dsyms (Utmost.Cell.noFamily 2 2) proved ").count(), cut.len());
+        assert!(lean.contains("def proved : List (Nat × (Fin 2 → Utmost.Tape 2 → Bool)) := []\n"));
+        assert!(lean.contains("theorem proved_ok : Utmost.Cell.Proved proved :=\n  .nil\n"));
 
         // A certificate file line reads back as the same entry, and a line
         // for another machine is refused by the checks.
@@ -686,12 +695,21 @@ mod tests {
         assert_eq!(parts[0].name, "Decidability.M2N2.Table.Syms");
         assert_eq!(parts[count + 1].name, "Decidability.M2N2.Table");
         let all: String = parts.iter().map(|p| p.text.as_str()).collect();
-        for needle in ["def syms ", "def dsyms ", "theorem dsyms_ok ", "def chunks ", "theorem covered ", "theorem upTo_chunks "] {
+        for needle in [
+            "def syms ",
+            "def dsyms ",
+            "theorem dsyms_ok ",
+            "def proved ",
+            "theorem proved_ok ",
+            "def chunks ",
+            "theorem covered ",
+            "theorem upTo_chunks ",
+        ] {
             assert_eq!(all.matches(needle).count(), 1, "{needle}");
         }
         for i in 0..cut.len() {
             assert_eq!(all.matches(&format!("def chunk{i} : ")).count(), 1);
-            assert_eq!(all.matches(&format!("theorem chunk{i}_check : ")).count(), 1);
+            assert_eq!(all.matches(&format!("theorem chunk{i}_check :\n")).count(), 1);
         }
         assert_eq!(all.matches("Utmost.Mitm.ofTables").count(), 625);
         for (k, part) in parts[1..=count].iter().enumerate() {
@@ -699,5 +717,25 @@ mod tests {
             assert!(part.text.starts_with("import Decidability.M2N2.Table.Syms\n"));
             assert!(parts[count + 1].text.contains(&format!("import {}\n", part.name)));
         }
+
+        // A machine with a theorem of its own is filed in `proved` under its
+        // code, with the module of the theorem imported, and takes no
+        // certificate.
+        let own = entries[7].table;
+        let spec = own.to_machine().format_standard();
+        let p = Proved::parse_line(2, 2, &format!("{spec}\tOwn.decide\tOwn.decided\tOwn.Module")).unwrap();
+        assert!(p.table == own);
+        assert!(Proved::parse_line(2, 3, &format!("{spec}\tOwn.decide\tOwn.decided\tOwn.Module")).is_err());
+        assert!(Proved::parse_line(2, 2, &format!("{spec}\tOwn.decide\tOwn.decided")).is_err());
+        assert!(Proved::parse_line(2, 2, &format!("{spec}\tOwn.decide\tOwn.decided\tnot a module")).is_err());
+        let applied = Proved::parse_line(2, 2, &format!("{spec}\tOwn.decide 3\tOwn.decided 3\tOwn.Module")).unwrap();
+        assert_eq!((applied.decider.as_str(), applied.theorem.as_str()), ("(Own.decide 3)", "(Own.decided 3)"));
+        let cover = Cover { proved: vec![p], ..Cover::none(2, 2) };
+        entries.retain(|e| e.table != own);
+        let with = &emit_lean(2, 2, &entries, &cover, layout, "Decidability.M2N2.Table", "utmost rank 2 2 --lean X")[0].text;
+        assert!(with.starts_with("import Utmost.Cell\nimport Own.Module\n"));
+        assert!(with.contains(&format!("\n  ({}, Own.decide) -- {spec}\n]\n", own.index())));
+        assert!(with.contains("theorem proved_ok : Utmost.Cell.Proved proved :=\n  .cons Own.decided (by decide +kernel) <|\n  .nil\n"));
+        assert_eq!(with.matches("Utmost.Mitm.ofTables").count(), 624);
     }
 }

@@ -881,6 +881,30 @@ theorem decidedBy_of_covered {m n : Nat} [NeZero m] [NeZero n]
   decidedBy_of_rows syms F (certOf chunks) (lookupP proved) fun M =>
     rows_of_covered hok F hproved chunks 0 hcov M (Nat.zero_le _) (hend ▸ M.code_lt)
 
+/-! ## A check of the route by theorem
+
+The class `(1, 1)` has three machines. The one that halts at once is filed
+with a decider and a theorem of its own, the other two have no halting
+transition, and so the class is decided by one chunk with no certificate in
+it. -/
+
+private def haltNow : TM 1 1 where
+  trans _ _ := .halt
+
+private theorem haltNow_decided : MachineDecidedBy haltNow (fun _ _ => true) :=
+  fun _ _ => ⟨fun _ => ⟨1, rfl⟩, fun _ => rfl⟩
+
+example :
+    DecidedBy (decide ([] : List (Symmetry 1 1)) (noFamily 1 1) (certOf [⟨3, []⟩])
+      (lookupP [(0, fun _ _ => true)])) :=
+  decidedBy_of_covered [] [] (noFamily 1 1) [(0, fun _ _ => true)] [⟨3, []⟩] rfl
+    (.cons haltNow_decided (by decide +kernel) .nil) (.cons (by decide +kernel) .nil)
+    (by decide +kernel)
+
+/-- Without the theorem the same chunk fails: the machine that halts has no
+    row. -/
+example : Chunk.check [] (noFamily 1 1) [] 0 ⟨3, []⟩ = false := by decide +kernel
+
 end Cell
 
 end Utmost
