@@ -23,11 +23,19 @@ Last updated: 2026-12-24.
 - **Literature proven:** `(15, 2)`, `(9, 3)`, `(6, 4)`, `(5, 5)` (Neary & Woods
   2009, bi-tag), `(4, 6)` (Rogozhin 1996, 2-tag, 22 instructions), `(3, 9)`
   (Kudlek & Rogozhin 2002, 2-tag), `(2, 18)` (Rogozhin 1996, 2-tag).
-- **Lean-verified in this repo:** no machine yet. The reduction every such
-  proof needs is: binary Turing machine halting reduces to 2-tag system
-  halting (`lean/Utmost/CockeMinsky.lean`), and a machine that simulates 2-tag
-  systems in normal form is a standard universal machine
-  (`lean/Utmost/TagUniversality.lean`).
+- **Lean-verified in this repo:** `(3, 9)` (2026-12-24). Kudlek and
+  Rogozhin's machine
+  `8LA8LA7RA4RA3LA4RA2LB1LC0RA_2LB0RB0RB5LC5LB4RB7RB8LB7RB_6LC1RC---8RA5LC3RC1RA1LC5LB`
+  is a standard universal machine: `Utmost.M3N9.witness :
+  StandardUTMWitness M3N9.machine`, and with its one start state also
+  `UniformUTMWitness` (`lean/Universality/M3N9.lean`; axioms `propext`,
+  `Quot.sound`; the encoder is computable). The proof goes through 2-tag
+  systems: binary Turing machine halting reduces to 2-tag system halting
+  (`lean/Utmost/CockeMinsky.lean`), a machine that simulates 2-tag systems in
+  normal form is a standard universal machine
+  (`lean/Utmost/TagUniversality.lean`), and `M3N9.halts_iff` is that
+  simulation. It needs the normal form: the machine does not finish when the
+  word shrinks to the halting symbol alone.
 
 ### Known Collatz-hard strata inside the gap
 
@@ -96,9 +104,11 @@ What no cell has yet is every machine of its class.
    `TwoTagUTMWitness.toStandardOfNormal` turns a machine that simulates such
    systems into a `StandardUTMWitness`. The Neary–Woods machines simulate
    bi-tag systems and would need a second bridge.
-1a. **First kernel-checked universal machine:** prove that one known machine
-   that simulates 2-tag systems directly (Rogozhin's or Kudlek–Rogozhin's, or
-   Minsky's `(7, 4)`) does so, against that bridge.
+1a. **First kernel-checked universal machine (done, `(3, 9)`):** see above.
+   `(2, 18)` is the other frontier machine that takes the same normal form;
+   `(4, 6)` accepts only a restricted class of tag systems whose reduction its
+   paper omits. `lean/Utmost/Sweep.lean` has the sweep lemmas such a proof
+   reuses.
 2. **Highest-slack target — `(2, n)` column:** Rogozhin's `(2, 18)` (1996,
    2-tag) sits at state-symbol product 36 vs. 24 at `(4, 6)` and `(6, 4)`.
    Target `(2, 17)` and below.

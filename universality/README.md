@@ -30,6 +30,12 @@ normal form, through a computable finite encoding" into
 family only has to simulate tag systems. The Neary–Woods machines simulate
 bi-tag systems; they need a second bridge of the same kind, not yet written.
 
+The first machine proved this way is Kudlek and Rogozhin's `(3, 9)`:
+`lean/Universality/M3N9.lean` gives `M3N9.witness : StandardUTMWitness
+M3N9.machine`. Its proof follows the machine's three stages (count the code of
+the first symbol, copy the production it selects, restore), each as a sweep
+invariant over `lean/Utmost/Sweep.lean`.
+
 ## Highest-leverage targets
 
 The current standard UTM antichain has not moved since 2009 — and every
