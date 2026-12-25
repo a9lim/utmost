@@ -291,7 +291,16 @@ Lean, one machine at a time (`decidability/certificates.md`):
    and accept none of the sample and one known machine, so the Lean core is
    at most 207,619 (it was about 1.17 million with twelve tests). Those are
    97,300 of the counting tool's core, 104,734 machines of the hand family
-   `Carry` and 5,586 of `OneTurn`, neither of which is in Lean. One
+   `Carry` and 5,586 of `OneTurn`, neither of which is in Lean. An
+   observation about the `margin` route (2026-12-25): `Margin.decide` runs
+   the machine for a number of steps exponential in the longest word allowed
+   (32 cells in the route), with no early exit, so it passes the audit and
+   never returns in practice. In `(2, 3)` the two machines of this kind were
+   moved to `Typed.decide`, which follows a finite system and answers at
+   once. By count `typed` accepts every machine `margin` does, which is not
+   proved; before `(4, 2)` is claimed the margin machines should get the
+   same decider, by dropping the route or by proving that a margin table
+   passes the typed check. One
    thing stands between that theorem and a decider that passes the audit:
    the reduction's decider takes the smaller class's theorem as an argument
    (it searches for the exit from a closed set of states, and the theorem is
