@@ -587,18 +587,18 @@ cargo run --release --example docket -- 1LB0RB---_2LA1LB1RA --left "$L" --right 
 ```
 
 What was tried to make it smaller, none of it better (run): the unmerged
-sides (18 by 17, 20 levels, weight 266,616); a window of one cell or a
-parity from the menu on either side of the merged sides (17 to 21 levels
-over more classes); larger solver budgets for each level (`--grow`, `--all`:
-the same levels); larger shapes first (more levels of dimension 3). The
-level of dimension 3 serves 31 transitions between classes whose left state
-is a short suffix (`1`, `10`, `101`, `1010` or none) and whose right
-half-tape is one of the cycle's: runs that follow the cycle with the wrong
-cells where the eight should begin. Those classes form a loop that no run
-goes round twice, so the level is paying for the coarseness of the left
-automaton there, and a left automaton that also held the suffixes of such
-near-cyclers would probably need fewer levels over more classes
-(conjecture, not tried).
+sides (18 by 17, 20 levels, weight 266,616); a window of one to three cells
+or a parity from the menu on either side of the merged sides (17 to 29
+levels over more classes); larger solver budgets for each level (`--grow`,
+`--all`, `--first`: the same levels, and no level of dimension 2 with
+entries up to 2 where the one of dimension 3 stands); larger shapes first
+(more levels of dimension 3). The level of dimension 3 serves 31 transitions
+between classes whose left state is a short suffix (`1`, `10`, `101`, `1010`
+or none) and whose right half-tape is one of the cycle's: runs that follow
+the cycle with the wrong cells where the eight should begin. Finer left
+states did not shorten the rank, so the levels seem to belong to those
+near-cyclers and not to the coarseness of the automaton; they were not
+analysed by hand.
 
 #### Both machines: what the search lacked
 
