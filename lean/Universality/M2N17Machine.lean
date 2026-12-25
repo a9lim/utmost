@@ -1,4 +1,4 @@
-import Universality.M2N17
+import Universality.M2N17Transform
 
 /-!
 # `MachineSpec` for the `(2,17)` candidate: work in progress
@@ -531,6 +531,97 @@ theorem reopen (n : Nat) (Rest R : List (Fin 17)) :
     hys (BL :: Rest) R
   tape_nf []
   exact s1.trans (s2.trans s3)
+
+/-! ## The program on the tape -/
+
+theorem far_eq (b : Bool) : (if b = true then B2 else B) = far b := by cases b <;> rfl
+
+theorem famCells_eq (f : List Nat) : famCells f = blocks (f.map (· + 1)) := by
+  induction f with
+  | nil => rfl
+  | cons c f ih => simp only [famCells, blocks] at ih ⊢; simp [ih]
+
+theorem famCells_append (f g : List Nat) : famCells (f ++ g) = famCells f ++ famCells g := by
+  simp [famCells]
+
+theorem seps_succ (d : Nat) (t : List Nat) : seps ((d + 1) :: t) = I :: seps (d :: t) := by
+  cases t <;> simp [seps, List.replicate_succ]
+
+/-- A family from one cell on, with the first unit count one more than the
+    cell: the cells and the near `b` of the terminator. -/
+theorem famCells_cons_eq (c : Nat) (t : List Nat) :
+    famCells (c :: t) = seps ((c + 1) :: t) ++ [B] := by
+  induction t generalizing c with
+  | nil => simp [famCells, seps]
+  | cons d t ih =>
+    have h1 : famCells (c :: d :: t) = replicate (c + 1) I ++ B :: famCells (d :: t) := by
+      simp [famCells]
+    rw [h1, ih d, seps_succ d t]
+    simp [seps]
+
+theorem fam_split (f : List Nat) (i : Nat) (h : i < f.length) :
+    famCells f = blocks ((f.take i).map (· + 1)) ++
+      (seps ((f.getD i 0 + 1) :: f.drop (i + 1)) ++ [B]) := by
+  have h1 : f = f.take i ++ (f[i] :: f.drop (i + 1)) := by
+    rw [← List.drop_eq_getElem_cons h, List.take_append_drop]
+  have h2 : f.getD i 0 = f[i] := by simp [List.getD_eq_getElem?_getD, h]
+  rw [h2]
+  conv => lhs; rw [h1]
+  rw [famCells_append, famCells_eq, famCells_cons_eq]
+
+theorem toggle_length (σ : List Bool) (k : Nat) : (toggle σ k).length = σ.length := by
+  induction σ generalizing k with
+  | nil => rfl
+  | cons b σ ih => cases k <;> simp [toggle, ih]
+
+/-- The tape of a program at a cell that may be read: the blocks the count
+    passes, the cells the copy reads, the terminator, and the rest. Reading
+    the cell changes the state of the far cell of the terminator only. -/
+theorem layout_split (P : Prog) : ∀ (σ : List Bool) (u k i : Nat), σ.length = P.length →
+    locate P u = some (k, i) → (σ.take k).all (· == false) = true →
+    ∃ (as : List Nat) (b : Bool) (Rest : List (Fin 17)), as.length = u ∧
+      layout P σ = blocks as ++ (seps (cellOut P k i) ++ B :: far b :: Rest) ∧
+      layout P (toggle σ k) = blocks as ++ (seps (cellOut P k i) ++ B :: far (!b) :: Rest) := by
+  induction P with
+  | nil => intro σ u k i _ h; simp [locate] at h
+  | cons f P ih =>
+    intro σ u k i hl h hf
+    cases σ with
+    | nil => simp at hl
+    | cons s0 σ =>
+      have hl' : σ.length = P.length := by simpa using hl
+      by_cases h1 : u < f.length
+      · rw [locate_cons_lt f P u h1] at h
+        obtain ⟨rfl, rfl⟩ : 0 = k ∧ u = i := by simpa using h
+        refine ⟨(f.take u).map (· + 1), s0, layout P σ, by simp; omega, ?_, ?_⟩
+        · show famCells f ++ (if s0 = true then B2 else B) :: layout P σ = _
+          rw [fam_split f u h1, far_eq]
+          simp [cellOut]
+        · show famCells f ++ (if (!s0) = true then B2 else B) :: layout P σ = _
+          rw [fam_split f u h1, far_eq]
+          simp [cellOut]
+      · by_cases h2 : u = f.length
+        · simp [locate, h2] at h
+        · obtain ⟨u', rfl⟩ : ∃ u', u = f.length + 1 + u' := ⟨u - f.length - 1, by omega⟩
+          rw [locate_cons_ge] at h
+          cases hloc : locate P u' with
+          | none => simp [hloc] at h
+          | some p =>
+            obtain ⟨k', i'⟩ := p
+            rw [hloc] at h
+            obtain ⟨rfl, rfl⟩ : k' + 1 = k ∧ i' = i := by simpa using h
+            have hf2 : (s0 == false) = true ∧ (σ.take k').all (· == false) = true := by
+              simpa only [List.take_succ_cons, List.all_cons, Bool.and_eq_true] using hf
+            have hs0 : s0 = false := by simpa using hf2.1
+            subst hs0
+            obtain ⟨as, b, Rest, hlen, e1, e2⟩ := ih σ u' k' i' hl' hloc hf2.2
+            refine ⟨f.map (· + 1) ++ 0 :: as, b, Rest, by simp [hlen]; omega, ?_, ?_⟩
+            · show famCells f ++ B :: layout P σ = _
+              rw [e1, famCells_eq, blocks_append, blocks_cons]
+              simp [cellOut]
+            · show famCells f ++ B :: layout P (toggle σ k') = _
+              rw [e2, famCells_eq, blocks_append, blocks_cons]
+              simp [cellOut]
 
 end M2N17
 
