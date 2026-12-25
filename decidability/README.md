@@ -40,6 +40,14 @@ return `false` on them and focus exclusively on machines with at least one
   decider for a machine family in Lean, fuzz it across thousands of random and
   adversarial finite input tapes using `utmost` in Rust.
 
+## Class theorems
+
+- [`one-state.md`](one-state.md) — every class `(m, 1)` and every class
+  `(1, n)` is decidable, proved in Lean (`lean/Decidability/OneSymbol.lean`,
+  `lean/Decidability/OneState.lean`). Both lie outside the frontier table. The
+  one-state decider also settles any state of a larger machine that no
+  transition leaves (`OneState.decide_restrict`).
+
 ## Measurements
 
 - [`survey.md`](survey.md) — orbit counts for `(2, 2)`, `(3, 2)`, `(2, 3)`,

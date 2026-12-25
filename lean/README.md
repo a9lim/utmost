@@ -48,6 +48,8 @@ UTM encoders (`StandardUTMWitness` / `UniformUTMWitness`) must be computable
   `run_sweepR` and `run_sweepL` for a run of steps in one state and direction
   (`TM.loops`, `TM.write`), and `Reaches` for chaining them. Stated for any
   `TM m n`.
+- `Utmost/Pigeonhole.lean` — `exists_repeat`: among the first `n + 1` values of
+  a sequence in `Fin n`, two are equal. No dependencies.
 - `Utmost/TwoTag.lean` — The intermediate model for universality proofs:
   2-tag systems `TwoTag α` (`prod : α → Option (List α)`, `none` for a halting
   symbol) with `step`, `run`, `isHalted`, `Halts`. Also the pass lemmas
@@ -95,6 +97,14 @@ UTM encoders (`StandardUTMWitness` / `UniformUTMWitness`) must be computable
 - `Decidability/M2N3Slow.lean` — The six `(2, 3)` machines whose halting time
   is exponential in the input, each with `slowN_decided : MachineDecidedBy …`
   from a closed set and a rank. Not the cell: that needs every machine.
+- `Decidability/OneSymbol.lean` — `OneSymbol.decidedBy`: every class `(m, 1)` is
+  decidable, by following the states for `m` steps.
+- `Decidability/OneState.lean` — `OneState.decidedBy`: every class `(1, n)` is
+  decidable (Hermann 1968). The decider computes how each half of the tape
+  answers being entered again and again and takes the half that keeps the head
+  first; `decidability/one-state.md` has the argument. `OneState.decide_restrict`
+  applies it to a state of any machine that no transition leaves. Neither
+  class is in the frontier table.
 - `Universality.lean` — Root import for proved standard UTM cells (`Universality/M2N17.lean`, `M14N2.lean`, …).
 - `Universality/M3N9.lean` — Kudlek and Rogozhin's machine with 3 states and
   9 symbols is a standard universal Turing machine:

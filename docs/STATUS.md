@@ -14,9 +14,17 @@ Last updated: 2026-12-24.
   (Pavlotskaya 1973; Kudlek 1996), `(3, 2)` (Pavlotskaya 1978).
 - **Literature claimed (unpublished proof):** `(2, 3)` with a halting transition
   (Pavlotskaya 1973).
-- **Lean-verified in this repo:** no cell yet. Single machines are: the six
-  slow `(2, 3)` machines, each decided on every state and finite tape
-  (`lean/Decidability/M2N3Slow.lean`).
+- **Lean-verified in this repo:** the two families outside the table,
+  `(1, n)` for every `n` (`Utmost.OneState.decidedBy`) and `(m, 1)` for every
+  `m` (`Utmost.OneSymbol.decidedBy`), each with an axiom-free computable
+  decider (2026-12-25; the one-state proof uses `Classical.choice`, in proofs
+  only). The one-state argument was worked out here, not taken from Hermann:
+  a half-tape answers the head by counting how often it hands it back, and
+  the blank half-tape's count is read off a walk over the symbols
+  (`decidability/one-state.md`). `OneState.decide_restrict` carries it to any
+  machine from a state that is never left. No cell of the table yet. Single
+  machines: the six slow `(2, 3)` machines, each decided on every state and
+  finite tape (`lean/Decidability/M2N3Slow.lean`).
 
 ### Standard universal antichain (upper staircase — finite input on blank tape)
 
