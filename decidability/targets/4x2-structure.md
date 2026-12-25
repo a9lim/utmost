@@ -959,3 +959,69 @@ So for the fenced case the question is now a list of 1,381 machines, none
 of which shows an exchange on the probe, with an argument sketched for part
 of 493 of them. Without a fence (125,169 machines of the core) section 7,
 item 3 stands as it was.
+
+## 15. A plan for the counters, and the route as it stands
+
+Added 2026-12-25. Nothing in this section is proved.
+
+**Why a counter should be decidable.** The margin beyond its first cell,
+starting blank, is the margin again. So a margin is one cell, with two
+states (its symbol), in front of a copy of itself, and for a counter the
+cell passes on at most one request in every visit. Write `F` for the finite
+system made of the control, the input and the other side. The first time
+the head reaches depth `d + 1` a counter's first `d` cells are in one fixed
+pattern (all carried), so the whole configuration at that moment is a
+configuration `f_d` of `F` and an entering state. From there to the first
+visit of depth `d + 2` the machine runs `F` against a `d`-cell counter for
+one full period. If that is the same composition at every level, say
+`G_(d+1) = Ψ(G_d)` for maps `G_d` from configurations of `F` to
+configurations, halting or looping, then the `G_d` are eventually periodic
+in `d`, because there are finitely many such maps, and the run halts exactly
+if halting comes up before the period closes. A run that halts reaches
+finitely many depths, so this decides it.
+
+**What a family needs.** A table, checked like the one of section 11, that
+certifies for a machine: each visit passes on at most one request; the
+pattern at the first visit of each depth; and the composition `Ψ`. The
+machine of section 12 is the model: there `Ψ` is "run twice, with one visit
+of the next cell between". I would start from the 250 in 300 of the sample
+that are counters with the other side finite, read twenty of their tables
+with `--typing` and `scratch`-style traces, and write the check for the
+commonest shape first.
+
+**The route now.**
+
+1. Kernel: as in section 8, plus `free4_decided`, so all four known free
+   loops are decided in Lean.
+2. Hand families: B1 to B8. Of 9,991,252 strongly connected four-state
+   orbits, 236,046 are left (2.4%).
+3. `Margin` and `Typed` in Lean are a checker for a finite table and the two
+   lemmas of section 11; both are inductions on a run and on a word, with no
+   arithmetic. The tables are small: at most 64 words or 64 types. A cell
+   moved through them needs one checker and its soundness proof in
+   `Utmost`, then a table for each machine, by the scheme of `Cell.lean`,
+   or a proof that the search of the tool always ends for the class, which
+   I do not have.
+4. The 153: 21 are `Typed`, 132 are in the core, the four free loops among
+   them.
+5. Free loops: section 13. The second free class: section 14.
+
+**Run in this session (2026-12-25), all by me.**
+
+- `cargo run --release --example structure -- 4 2 --core FILE`: the counts
+  of sections 10 and 11 (18 s and 27 s), and with other bounds for the
+  sensitivity figures; the same for `3 2`; `--list` on the 153 and on the
+  four free loops; `--typing` for the checks of section 11.
+- `cd lean && lake build`: clean, 52 jobs, after the proof of
+  `free4_exempt_settles`; `#print axioms free4_decided`: `propext`,
+  `Quot.sound`.
+- Scripts in `scratch/` (not kept in the repository): the check of 400
+  `Margin` machines against simulation, the check of 200 `Typed` tables
+  (6 min), the samples of sections 10 to 12, the list of the fenced row and
+  `open4x2/unary.py` over its 1,381 machines (45 s; a first run with larger
+  bounds was stopped at ten minutes).
+- `cargo test --release` was not rerun: nothing under `src/` changed, only
+  `examples/structure.rs`.
+
+Not run: any dynamic probe over the core or a family of it, other than the
+row of 1,381. Nothing was looked up outside the repository.
