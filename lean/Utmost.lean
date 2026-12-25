@@ -24,6 +24,7 @@ import Utmost.OneSided
 import Utmost.Sustained
 import Utmost.Fenced
 import Utmost.Pushdown
+import Utmost.OneInk
 import Utmost.TwoTag
 import Utmost.CockeMinsky
 import Utmost.TagUniversality
