@@ -1,0 +1,5 @@
+# (2, 3) machines decided by a Lean theorem of their own: the two shift machines
+# of ../targets/2x3-docket.md ("Two more of the same family"). Same four
+# tab-separated fields as 2x3-proved.tsv: machine, decider, theorem, module.
+1LA2LB0RA_1RA1LA---	Decidability.M2N3.Shift1.decider	Decidability.M2N3.Shift1.decided	Decidability.M2N3.Shift1
+1LA2LB0RA_1RA2LA---	Decidability.M2N3.Shift2.decider	Decidability.M2N3.Shift2.decided	Decidability.M2N3.Shift2
