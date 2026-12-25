@@ -19,7 +19,9 @@ steps onto one of those cells. So if the run on the shorter tape halts or
 enters the set, the run on the longer tape does the same, or its head steps
 onto the first of the extra cells with one cell fewer still unread
 (`reaches_append`). By induction on the cells right of the head, what has to
-be proved is the case of a blank right half-tape.
+be proved is the case of a blank right half-tape (`reaches_of_blank_right`).
+`reaches_prepend` and `reaches_of_blank_left` are the mirror images, for a
+set that does not look left of the head.
 -/
 
 namespace Utmost
@@ -158,5 +160,88 @@ theorem reaches_of_blank_right {M : TM m n} {N : Fin m → Tape n → Bool} (hN 
     obtain ⟨k, hk⟩ := h0 q l a
     exact reaches_append hN x g (fun _ _ _ q' _ l' => reaches_of_blank_right hN h0 g q' l' x)
       k q l a [] hk
+
+/-! ## The mirror image -/
+
+/-- `N` does not look at the cells left of the head. -/
+def RightOnly (N : Fin m → Tape n → Bool) : Prop :=
+  ∀ (q : Fin m) (l l' : List (Fin n)) (a : Fin n) (r : List (Fin n)),
+    N q ⟨l, a, r⟩ = N q ⟨l', a, r⟩
+
+/-- More cells beyond the left end of a tape: `reaches_append` with the sides
+    exchanged. Only the states that a move to the left enters come into it. -/
+theorem reaches_prepend {M : TM m n} {N : Fin m → Tape n → Bool} (hN : RightOnly N)
+    (x : Fin n) (g : List (Fin n))
+    (hg : ∀ (q : Fin m) (a w : Fin n) (q' : Fin m), M.trans q a = .step w .L q' →
+      ∀ r, Rank.Reaches M (stopAt N) (.running q' ⟨g, x, r⟩)) :
+    ∀ (k : Nat) (q : Fin m) (l : List (Fin n)) (a : Fin n) (r : List (Fin n)),
+      stopAt N (run M k (.running q ⟨l, a, r⟩)) = true →
+      Rank.Reaches M (stopAt N) (.running q ⟨l ++ x :: g, a, r⟩)
+  | 0, q, l, a, r, h => by
+    refine ⟨0, ?_⟩
+    show N q ⟨l ++ x :: g, a, r⟩ = true
+    rw [hN q _ l a r]
+    exact h
+  | k + 1, q, l, a, r, h => by
+    have hs : run M (k + 1) (.running q ⟨l, a, r⟩) = run M k (step M (.running q ⟨l, a, r⟩)) :=
+      rfl
+    rw [hs] at h
+    cases hT : M.trans q a with
+    | halt =>
+      refine ⟨1, ?_⟩
+      have e : step M (.running q ⟨l ++ x :: g, a, r⟩) = .halted ⟨l ++ x :: g, a, r⟩ := by
+        simp [step, hT]
+      show stopAt N (step M (.running q ⟨l ++ x :: g, a, r⟩)) = true
+      rw [e]
+      rfl
+    | step w d q' =>
+      cases d with
+      | R =>
+        cases r with
+        | nil =>
+          have e1 : step M (.running q ⟨l, a, []⟩) = .running q' ⟨w :: l, blank n, []⟩ := by
+            simp [step, hT, Tape.move, Tape.moveRight]
+          have e2 : step M (.running q ⟨l ++ x :: g, a, []⟩) =
+              .running q' ⟨(w :: l) ++ x :: g, blank n, []⟩ := by
+            simp [step, hT, Tape.move, Tape.moveRight]
+          rw [e1] at h
+          exact Rank.reaches_of_reaches (Reaches.of_step e2)
+            (reaches_prepend hN x g hg k q' (w :: l) (blank n) [] h)
+        | cons b r' =>
+          have e1 : step M (.running q ⟨l, a, b :: r'⟩) = .running q' ⟨w :: l, b, r'⟩ := by
+            simp [step, hT, Tape.move, Tape.moveRight]
+          have e2 : step M (.running q ⟨l ++ x :: g, a, b :: r'⟩) =
+              .running q' ⟨(w :: l) ++ x :: g, b, r'⟩ := by
+            simp [step, hT, Tape.move, Tape.moveRight]
+          rw [e1] at h
+          exact Rank.reaches_of_reaches (Reaches.of_step e2)
+            (reaches_prepend hN x g hg k q' (w :: l) b r' h)
+      | L =>
+        cases l with
+        | nil =>
+          have e2 : step M (.running q ⟨[] ++ x :: g, a, r⟩) = .running q' ⟨g, x, w :: r⟩ := by
+            simp [step, hT, Tape.move, Tape.moveLeft]
+          exact Rank.reaches_of_reaches (Reaches.of_step e2) (hg q a w q' hT (w :: r))
+        | cons b l' =>
+          have e1 : step M (.running q ⟨b :: l', a, r⟩) = .running q' ⟨l', b, w :: r⟩ := by
+            simp [step, hT, Tape.move, Tape.moveLeft]
+          have e2 : step M (.running q ⟨(b :: l') ++ x :: g, a, r⟩) =
+              .running q' ⟨l' ++ x :: g, b, w :: r⟩ := by
+            simp [step, hT, Tape.move, Tape.moveLeft]
+          rw [e1] at h
+          exact Rank.reaches_of_reaches (Reaches.of_step e2)
+            (reaches_prepend hN x g hg k q' l' b (w :: r) h)
+
+/-- The induction on the cells left of the head. -/
+theorem reaches_of_blank_left {M : TM m n} {N : Fin m → Tape n → Bool} (hN : RightOnly N)
+    (h0 : ∀ (q : Fin m) (a : Fin n) (r : List (Fin n)),
+      Rank.Reaches M (stopAt N) (.running q ⟨[], a, r⟩)) :
+    ∀ (l : List (Fin n)) (q : Fin m) (a : Fin n) (r : List (Fin n)),
+      Rank.Reaches M (stopAt N) (.running q ⟨l, a, r⟩)
+  | [], q, a, r => h0 q a r
+  | x :: g, q, a, r => by
+    obtain ⟨k, hk⟩ := h0 q a r
+    exact reaches_prepend hN x g (fun _ _ _ q' _ r' => reaches_of_blank_left hN h0 g q' x r')
+      k q [] a r hk
 
 end Utmost
