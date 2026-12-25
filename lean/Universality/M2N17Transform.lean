@@ -651,6 +651,74 @@ theorem odd_pass (J : List (Item k)) (hJ : syms J = []) :
       rw [h]
       exact ((a.trans b).trans c).mono (Nat.zero_le _)
 
+theorem syms_split (I : List (Item k)) (a : Fin k) (t : List (Fin k)) (h : syms I = a :: t) :
+    ∃ J I', I = J ++ .sym a :: I' ∧ syms J = [] ∧ syms I' = t := by
+  induction I with
+  | nil => simp [syms] at h
+  | cons x I ih =>
+    cases x with
+    | sym b =>
+      simp only [syms, List.cons.injEq] at h
+      obtain ⟨rfl, h⟩ := h
+      exact ⟨[], I, rfl, rfl, h⟩
+    | mm =>
+      obtain ⟨J, I', rfl, hJ, hI⟩ := ih h
+      exact ⟨.mm :: J, I', rfl, hJ, hI⟩
+    | bb =>
+      obtain ⟨J, I', rfl, hJ, hI⟩ := ih h
+      exact ⟨.bb :: J, I', rfl, hJ, hI⟩
+
+theorem prodAt_of_prod (a : Fin k) (p : List (Fin k)) (hp : S.prod a = some p) :
+    prodAt S a.val = p := by
+  simp [prodAt, a.isLt, TwoTag.out, hp]
+
+theorem seg_of_some (a : Fin k) (p : List (Fin k)) (hp : S.prod a = some p) :
+    seg S a = [base S a.val, mu S, base S a.val + (3 * p.length + 2)] := by
+  simp [seg, hp, Nat.add_assoc]
+
+theorem seg_of_none (a : Fin k) (hp : S.prod a = none) :
+    seg S a = [haltAddr S, mu S, haltAddr S] := by
+  simp [seg, hp]
+
+/-- Moving the junk in front of the first symbol to the end. -/
+theorem go_norm (I : List (Item k)) (a : Fin k) (t : List (Fin k)) (h : syms I = a :: t) :
+    ∃ I', Go S 0 (flat S I) (flat S (.sym a :: I')) ∧ syms (.sym a :: I') = a :: t := by
+  obtain ⟨J, I0, rfl, hJ, hI0⟩ := syms_split I a t h
+  refine ⟨I0 ++ J, ?_, by simp [syms, syms_append, hJ, hI0]⟩
+  have := even_pass S J hJ (flat S (.sym a :: I0))
+  have e : flat S (.sym a :: (I0 ++ J)) = flat S (.sym a :: I0) ++ flat S J := by
+    simp [flat, flat_append]
+  rw [flat_append, e]; exact this
+
+/-- One step of the tag system: the segment of `a` is read twice and puts out
+    the segments of its production and an inert block; the junk up to the
+    next segment is read from its second cell; that segment is skipped. -/
+theorem go_step (a : Fin k) (p : List (Fin k)) (hp : S.prod a = some p) (I : List (Item k))
+    (a' : Fin k) (rest : List (Fin k)) (hI : syms I = a' :: rest) :
+    ∃ I'', Go S 1 (flat S (.sym a :: I)) (flat S I'') ∧ syms I'' = rest ++ p := by
+  obtain ⟨J, I', rfl, hJ, hI'⟩ := syms_split I a' rest hI
+  obtain ⟨e, y, hseg, _, _⟩ := seg_eq S a'
+  have hpa := prodAt_of_prod S a p hp
+  refine ⟨I' ++ (p.map Item.sym ++ (.bb :: (odd J ++ [.mm]))), ?_,
+    by simp [syms_append, syms, syms_map_sym, syms_odd, hI']⟩
+  have hw : flat S (.sym a :: (J ++ .sym a' :: I'))
+      = base S a.val :: mu S :: (base S a.val + (3 * (prodAt S a.val).length + 2)) ::
+          (flat S J ++ e :: (mu S :: y :: flat S I')) := by
+    rw [hpa]; simp [flat, Item.flat, flat_append, seg_of_some S a p hp, hseg]
+  have s1 := go_sym (S := S) a (mu S) (flat S J ++ e :: (mu S :: y :: flat S I')) (by simp)
+  rw [List.append_assoc, tail_append_cons] at s1
+  have s2 := odd_pass S J hJ e
+    ((mu S :: y :: flat S I') ++ ((famBody S a.val ++ [wAddr, tAddr]) ++ [wAddr + 1, tAddr]))
+  have s3 := go_mu (S := S)
+    (y :: (flat S I' ++ ((famBody S a.val ++ [wAddr, tAddr]) ++ [wAddr + 1, tAddr])
+      ++ flat S (odd J))) (by simp)
+  have e3 : flat S (I' ++ (p.map Item.sym ++ (.bb :: (odd J ++ [.mm]))))
+      = (y :: (flat S I' ++ ((famBody S a.val ++ [wAddr, tAddr]) ++ [wAddr + 1, tAddr])
+          ++ flat S (odd J))).tail ++ [mu S, mu S] := by
+    simp [flat_append, flat, Item.flat, flat_map_sym, famBody, hpa]
+  rw [hw, e3]
+  exact ((s1.trans s2).trans s3).mono (by omega)
+
 end Items
 
 end M2N17
