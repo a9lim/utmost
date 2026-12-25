@@ -118,7 +118,7 @@ def check {m n : Nat} (A : Mitm) (M : TM m n) : Bool :=
   A.wellFormed n && A.checkRight M && A.checkLeft M
 
 /-- What `wellFormed` says, as propositions. -/
-private theorem wellFormed_spec (A : Mitm) (n : Nat) (h : A.wellFormed n = true) :
+theorem wellFormed_spec (A : Mitm) (n : Nat) (h : A.wellFormed n = true) :
     0 < A.kL ∧ 0 < A.kR ∧
       (∀ a, a < A.kL → ∀ x : Fin n, A.dL a x.val < A.kL) ∧
       (∀ b, b < A.kR → ∀ x : Fin n, A.dR b x.val < A.kR) ∧
@@ -173,7 +173,7 @@ private theorem checkLeft_spec {m n : Nat} (A : Mitm) (M : TM m n)
     exact hc
 
 /-- The left automaton stays inside its state set on every half-tape. -/
-private theorem classL_lt {n : Nat} (A : Mitm) (hk : 0 < A.kL)
+theorem classL_lt {n : Nat} (A : Mitm) (hk : 0 < A.kL)
     (hd : ∀ a, a < A.kL → ∀ x : Fin n, A.dL a x.val < A.kL) (l : List (Fin n)) :
     A.classL l < A.kL := by
   induction l with
@@ -181,7 +181,7 @@ private theorem classL_lt {n : Nat} (A : Mitm) (hk : 0 < A.kL)
   | cons x xs ih => exact hd _ ih x
 
 /-- The right automaton stays inside its state set on every half-tape. -/
-private theorem classR_lt {n : Nat} (A : Mitm) (hk : 0 < A.kR)
+theorem classR_lt {n : Nat} (A : Mitm) (hk : 0 < A.kR)
     (hd : ∀ b, b < A.kR → ∀ x : Fin n, A.dR b x.val < A.kR) (r : List (Fin n)) :
     A.classR r < A.kR := by
   induction r with
