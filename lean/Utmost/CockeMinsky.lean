@@ -58,11 +58,23 @@ unit (`R' = 2R + w`):
       T₁ → A' x    t₁ → α' x    D₁ → B' x    d₁ → β' x
       T₀ → x A' x  t₀ → α' x    E₀ → B' x    e₀ → β' x
 
-## Shape of the result
+The right move follows the textbook presentation (Minsky, *Computation: Finite
+and Infinite Machines*, 1967, §14.6). The left move is arranged here: a pass
+keeps the two blocks in order, so the left number cannot be brought to the end
+of the word and has to be halved where it stands.
 
-The system has one halting symbol, every production is nonempty, and no word
-on a run from an encoded configuration is shorter than two symbols: it halts
-only by reading `H`.
+## Results
+
+- `halts_encode`: over the structured alphabet `Sym m`, the system halts on
+  the word of `(q, t)` exactly when `M` halts from `(q, t)`.
+- `tagSystem`, `tagWord`, `halts_tagSystem_iff`: the same over `Fin (alphabet m)`
+  with `alphabet m = 2 + 44 m`. Both functions are computable; the word is
+  unary in the two tape numbers, so its length is exponential in the tape.
+- `normal_tagSystem`: the last symbol is the only halting symbol, every
+  production is nonempty, and no word on a run from an encoded configuration
+  is shorter than two symbols, so the system halts only by reading `H`.
+
+The slowdown is exponential, which halting equivalence does not see.
 -/
 
 namespace Utmost
@@ -583,6 +595,36 @@ theorem normal_tagSystem (M : TM m 2) (q : Fin m) (t : Tape 2) :
     show 2 ≤ (((system M).relabel Sym.toFin Sym.ofFin).run k ((encode M q t).map Sym.toFin)).length
     rw [TwoTag.length_run_relabel _ _ _ Sym.ofFin_toFin]
     exact neverShort_encode M q t k
+
+/-! ## Example
+
+The two-state busy beaver halts after 6 steps from the blank tape. Its start
+word is `A x B x` for the pair `(A, 0)`, and its tag system halts after exactly
+74 steps. -/
+
+namespace Example
+
+/-- Standard-format TM (2, 2): `1RB1LB_1LA---` -/
+def bb2 : Utmost.TM 2 2 where
+  trans q s := match q.val, s.val with
+  | 0, 0 => .step ⟨1, by omega⟩ .R ⟨1, by omega⟩
+  | 0, 1 => .step ⟨1, by omega⟩ .L ⟨1, by omega⟩
+  | 1, 0 => .step ⟨1, by omega⟩ .L ⟨0, by omega⟩
+  | 1, 1 => .halt
+  | _, _ => .halt
+
+example : (run bb2 5 (.running 0 Tape.blank)).isHalted = false ∧
+    (run bb2 6 (.running 0 Tape.blank)).isHalted = true := by
+  decide +kernel
+
+example : (tagWord bb2 0 Tape.blank).map (·.val) = [1, 0, 3, 0] := by
+  decide +kernel
+
+example : (tagSystem bb2).isHalted ((tagSystem bb2).run 73 (tagWord bb2 0 Tape.blank)) = false ∧
+    (tagSystem bb2).isHalted ((tagSystem bb2).run 74 (tagWord bb2 0 Tape.blank)) = true := by
+  decide +kernel
+
+end Example
 
 end CockeMinsky
 

@@ -5,3 +5,7 @@ import Utmost.Symmetry
 import Utmost.Closed
 import Utmost.Mitm
 import Utmost.Universality
+import Utmost.Simulation
+import Utmost.TwoTag
+import Utmost.CockeMinsky
+import Utmost.TagUniversality
