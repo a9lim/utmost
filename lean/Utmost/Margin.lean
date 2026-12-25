@@ -482,6 +482,7 @@ def entryB (M : TM m n) (p : Fin m) : Bool :=
     | .step _ .R p' => decide (p' = p)
     | _ => false
 
+omit [NeZero n] in
 theorem entry_of_step {M : TM m n} {q : Fin m} {s w : Fin n} {p : Fin m}
     (h : M.trans q s = .step w .R p) : entryB M p = true := by
   refine List.any_eq_true.2 ⟨q, List.mem_finRange q,
@@ -847,6 +848,158 @@ theorem decided_of_closed {M : TM m n} {K D : Nat} {wR wL : List (List (Fin n))}
     have hlt := time_lt_of_good hR hL hT _ _ h0
     exact isHalted_run_mono M (show T + 1 ≤ steps m n K D t by unfold steps; omega)
       (PConf.run_of_halting M T q t 0 hT1)
+
+/-! ## Finding a table
+
+Nothing in this section is proved. It is the search of
+`examples/structure.rs` (`margin_visit` and `margin`), step for step, and what
+it finds is checked by `checkB`. -/
+
+/-- An earlier moment on a cell not visited before: state, place, the cells
+    behind the head, the innermost place since, and the time. -/
+structure Rec (m n : Nat) where
+  q : Fin m
+  p : Nat
+  left : List (Fin n)
+  mn : Nat
+  time : Nat
+
+/-- What the search says of a visit. -/
+inductive Found (n : Nat) where
+  | halts
+  /-- With the certificate `loopB M a b k`. -/
+  | never (a b k : Nat)
+  | returns (w : List (Fin n))
+  | unknown
+
+/-- A word without the blanks at its end. -/
+def trim (w : List (Fin n)) : List (Fin n) :=
+  (w.reverse.dropWhile fun x => Decidable.decide (x = blank n)).reverse
+
+/-- Follow a visit for up to `fuel` steps on at most `cells` cells. `fresh` is
+    the first place not visited, `recs` the earlier moments on such a place,
+    `saved` a configuration with its time and the innermost place since,
+    renewed at times `1, 2, 4, …`. -/
+def search (M : TM m n) (cells : Nat) :
+    Nat → Nat → Fin m → Tape n → Nat → List (Rec m n) → Fin m × Tape n × Nat × Nat → Nat →
+      Found n
+  | 0, _, _, _, _, _, _, _ => .unknown
+  | fuel + 1, time, q, t, fresh, recs, saved, saveAt =>
+    let p := t.left.length
+    if cells < p + 1 + t.right.length then .unknown
+    else
+      let recs1 := recs.map fun r => if p < r.mn then { r with mn := p } else r
+      let hit : Option (Rec m n) :=
+        if fresh ≤ p then
+          recs1.find? fun r =>
+            Decidable.decide (r.q = q) && Decidable.decide (r.left.take (r.p - r.mn) = t.left.take (r.p - r.mn))
+        else none
+      match hit with
+      | some r => .never r.time (time - r.time) (r.p - r.mn)
+      | none =>
+        let recs2 :=
+          if fresh ≤ p ∧ recs1.length < 48 then recs1 ++ [⟨q, p, t.left, p, time⟩] else recs1
+        let fresh2 := if fresh ≤ p then p + 1 else fresh
+        let smn := min saved.2.2.1 p
+        if 0 < time ∧ saved.1 = q ∧ saved.2.1.left = t.left ∧
+            eqPad (saved.2.1.head :: saved.2.1.right) (t.head :: t.right) = true then
+          .never saved.2.2.2 (time - saved.2.2.2) (p - smn)
+        else
+          let saved2 : Fin m × Tape n × Nat × Nat :=
+            if time = saveAt then (q, t, p, time) else (saved.1, saved.2.1, smn, saved.2.2.2)
+          let saveAt2 := if time = saveAt then saveAt * 2 else saveAt
+          match vstep M q t with
+          | .halt => .halts
+          | .back _ w => .returns (trim w)
+          | .more q' t' => search M cells fuel (time + 1) q' t' fresh2 recs2 saved2 saveAt2
+
+/-- The search from the first cell of the word `w`. -/
+def searchFrom (M : TM m n) (cells fuel : Nat) (q : Fin m) (w : List (Fin n)) : Found n :=
+  search M cells fuel 0 q (start w) w.length [] (q, start w, 0, 0) 1
+
+/-- The visits of one word in the states `qs` in turn: a hint for each, and
+    the list of words with the new ones at its end. `none` if a visit is not
+    resolved or there would be more than `words` words. -/
+def scan (M : TM m n) (words cells fuel : Nat) (w : List (Fin n)) :
+    List (Fin m) → List (List (Fin n)) → Option (List Hint × List (List (Fin n)))
+  | [], all => some ([], all)
+  | q :: qs, all =>
+    if entryB M q then
+      match searchFrom M cells fuel q w with
+      | .unknown => none
+      | .halts => (scan M words cells fuel w qs all).map fun r => (none :: r.1, r.2)
+      | .never a b k =>
+        (scan M words cells fuel w qs all).map fun r => (some (a, b, k) :: r.1, r.2)
+      | .returns w' =>
+        if all.contains w' then
+          (scan M words cells fuel w qs all).map fun r => (none :: r.1, r.2)
+        else if all.length = words then none
+        else (scan M words cells fuel w qs (all ++ [w'])).map fun r => (none :: r.1, r.2)
+    else (scan M words cells fuel w qs all).map fun r => (none :: r.1, r.2)
+
+/-- The words from the `i`th on in turn, until none is left. -/
+def grow (M : TM m n) (words cells fuel : Nat) :
+    Nat → List (List (Fin n)) → Nat → Table n → Option (Table n)
+  | 0, _, _, _ => none
+  | k + 1, all, i, acc =>
+    match all.drop i with
+    | [] => some acc.reverse
+    | w :: _ =>
+      match scan M words cells fuel w (List.finRange m) all with
+      | none => none
+      | some r => grow M words cells fuel k r.2 (i + 1) ((w, r.1) :: acc)
+
+/-- The table of the right side, if the search closes within the bounds: at
+    most `W` words of at most `D` cells, every visit resolved in `K` steps. -/
+def find (W D K : Nat) (M : TM m n) : Option (Table n) :=
+  grow M W D K (W + 1) [[]] 0 []
+
+/-! ## The family -/
+
+/-- The search finds a table for the right side and the table passes. -/
+def sideB (W D K : Nat) (M : TM m n) : Bool :=
+  match find W D K M with
+  | none => false
+  | some T => checkB M K D T
+
+/-- The test: on both sides the search of `examples/structure.rs` closes with
+    at most `W` words of at most `D` cells, every visit resolved in `K` steps,
+    and what it found passes `checkB`. -/
+def test (W D K : Nat) (M : TM m n) : Bool :=
+  sideB W D K M && sideB W D K M.reflect
+
+theorem closed_of_side {W D K : Nat} {M : TM m n} (h : sideB W D K M = true) :
+    ∃ ws, Closed M K D ws := by
+  unfold sideB at h
+  cases hf : find W D K M with
+  | none =>
+    rw [hf] at h
+    exact Bool.noConfusion h
+  | some T =>
+    rw [hf] at h
+    exact ⟨_, closed_of_check h⟩
+
+/-- Halting is decidable, from every state and every finite-support tape, for
+    every machine that passes the test. -/
+theorem machineDecidedBy (W D K : Nat) (M : TM m n) (h : test W D K M = true) :
+    MachineDecidedBy M (decide K D M) := by
+  unfold test at h
+  rw [Bool.and_eq_true] at h
+  obtain ⟨wR, hR⟩ := closed_of_side h.1
+  obtain ⟨wL, hL⟩ := closed_of_side h.2
+  exact decided_of_closed hR hL
+
+/-- The machines whose margins hold finitely many words, within the bounds
+    `W` words, `D` cells, `K` steps a visit. -/
+def familyWith (W D K : Nat) : Family m n where
+  test := test W D K
+  decide := decide K D
+  sound := machineDecidedBy W D K
+
+/-- The family with the bounds of `examples/structure.rs`: 64 words, 32
+    cells, 4,096 steps a visit. -/
+def family : Family m n :=
+  familyWith 64 32 4096
 
 end Margin
 
