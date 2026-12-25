@@ -112,8 +112,14 @@ Lean, one machine at a time (`decidability/certificates.md`):
    what is left; about 230,000 separate certificates would be the wrong scale
    — see `decidability/targets/2x3.md`.
 3. **First new decidable cell, `(4, 2)`:** the lone open cell in the gap with
-   no known Collatz-like machine. Next is a hand analysis of the 49 machines
-   still unexplained at span 10 — see `decidability/targets/4x2.md`.
+   no known Collatz-like machine. The 49 machines unexplained at span 10 are
+   analysed by hand (`decidability/targets/4x2-open.md`): none is a
+   Collatz-type problem, but three of them always halt after a number of
+   rounds given by a 2-adic or 3-adic valuation, and for those no rank of the
+   present kind exists. The certificate needs a third part, a set of
+   configurations proved to halt by a separate argument. The class is too
+   large for a table alone (56 million certificates), so the route is
+   structural families first — see `decidability/targets/4x2.md`.
 
 ### Standard universality (`universality/`)
 
