@@ -19,8 +19,8 @@ in `src/enumerate.rs`). `TM.ofCode` reads a machine back, and
 machine with code `c` is settled in one of three ways:
 
 - it has no halting transition, so it never halts;
-- some symmetry in `syms` takes it to a machine with a smaller code, which is
-  settled in its own row;
+- some symmetry in `syms` takes it to a machine with a smaller code
+  (`Cell.lowers`), which is settled in its own row;
 - `cert` is a closed set and a rank that pass their checks on it.
 
 **The decider.** `Cell.decide` follows the same three cases: answer `false`,
@@ -98,12 +98,53 @@ theorem digit_pack {r : Nat} :
       rw [he, Nat.pow_succ', ← Nat.div_div_eq_div_mul, mul_add_div_of_lt _ hk]
       exact digit_pack k f (fun j hj => hf j (Nat.lt_succ_of_lt hj)) i hlt
 
+/-- Compare two rows of `k` digits, first digit first. Nothing after the first
+    difference is looked at, which is what makes this cheaper for the kernel
+    than comparing the two numbers. -/
+def cmpDigits (f g : Nat → Nat) : Nat → Ordering
+  | 0 => .eq
+  | k + 1 =>
+    match cmpDigits f g k with
+    | .lt => .lt
+    | .gt => .gt
+    | .eq => bif Nat.blt (f k) (g k) then .lt else bif Nat.beq (f k) (g k) then .eq else .gt
+
+/-- Rows of digits compare as the numbers they are digits of. -/
+theorem pack_of_cmpDigits {r : Nat} (f g : Nat → Nat) :
+    ∀ k : Nat, (∀ i, i < k → f i < r) →
+      (cmpDigits f g k = .lt → pack r k f < pack r k g) ∧
+        (cmpDigits f g k = .eq → pack r k f = pack r k g)
+  | 0, _ => ⟨nofun, fun _ => rfl⟩
+  | k + 1, hf => by
+    have ih := pack_of_cmpDigits f g k fun i hi => hf i (Nat.lt_succ_of_lt hi)
+    have hk := hf k (Nat.lt_succ_self k)
+    show (cmpDigits f g (k + 1) = .lt → pack r k f * r + f k < pack r k g * r + g k) ∧
+      (cmpDigits f g (k + 1) = .eq → pack r k f * r + f k = pack r k g * r + g k)
+    rw [cmpDigits]
+    cases hc : cmpDigits f g k with
+    | lt =>
+      refine ⟨fun _ => ?_, nofun⟩
+      have h1 : pack r k f * r + r ≤ pack r k g * r := by
+        rw [← Nat.succ_mul]
+        exact Nat.mul_le_mul_right r (ih.1 hc)
+      exact Nat.lt_of_lt_of_le (Nat.add_lt_add_left hk _) (Nat.le_trans h1 (Nat.le_add_right _ _))
+    | gt => exact ⟨nofun, nofun⟩
+    | eq =>
+      rw [ih.2 hc]
+      cases hlt : Nat.blt (f k) (g k) with
+      | true => exact ⟨fun _ => Nat.add_lt_add_left (Nat.blt_eq.mp hlt) _, nofun⟩
+      | false =>
+        cases heq : Nat.beq (f k) (g k) with
+        | true => exact ⟨nofun, fun _ => by rw [Nat.eq_of_beq_eq_true heq]⟩
+        | false => exact ⟨nofun, nofun⟩
+
 /-! ## Codes of actions -/
 
 /-- The number of action codes: halt and the `2·m·n` steps. -/
 def radix (m n : Nat) : Nat :=
   2 * m * n + 1
 
+/-- `0` for left and `1` for right. -/
 def dirCode : Dir → Nat
   | .L => 0
   | .R => 1
@@ -159,11 +200,14 @@ end Cell
 
 /-! ## Codes of machines -/
 
+/-- The code of cell `i` of a machine, cells in row-major order. -/
+def Cell.cellCode {m n : Nat} [NeZero m] [NeZero n] (M : TM m n) (i : Nat) : Nat :=
+  Cell.actionCode (M.trans (Cell.fin m (i / n)) (Cell.fin n (i % n)))
+
 /-- The code of a machine: its cells in row-major order as the digits of a
     number in base `Cell.radix m n`, cell `(0, 0)` the most significant. -/
 def TM.code {m n : Nat} [NeZero m] [NeZero n] (M : TM m n) : Nat :=
-  Cell.pack (Cell.radix m n) (m * n) fun i =>
-    Cell.actionCode (M.trans (Cell.fin m (i / n)) (Cell.fin n (i % n)))
+  Cell.pack (Cell.radix m n) (m * n) (Cell.cellCode M)
 
 /-- The machine with a given code. -/
 def TM.ofCode (m n : Nat) [NeZero m] [NeZero n] (c : Nat) : TM m n where
@@ -187,14 +231,30 @@ theorem TM.ofCode_code {m n : Nat} [NeZero m] [NeZero n] (M : TM m n) :
   have hs : (q.val * n + s.val) % n = s.val := by
     rw [Nat.add_comm, Nat.add_mul_mod_self_right, Nat.mod_eq_of_lt s.isLt]
   show Cell.actionOfCode m n (Cell.digit (Cell.radix m n) (m * n)
-    (Cell.pack (Cell.radix m n) (m * n) fun i =>
-      Cell.actionCode (tr (Cell.fin m (i / n)) (Cell.fin n (i % n)))) (q.val * n + s.val)) = tr q s
-  rw [Cell.digit_pack _ _ (fun _ _ => Cell.actionCode_lt _) _ hlt, Cell.actionOfCode_code, hq, hs,
-    Cell.fin_val, Cell.fin_val]
-
-/-! ## Symmetries as data -/
+    (Cell.pack (Cell.radix m n) (m * n) (Cell.cellCode ⟨tr⟩)) (q.val * n + s.val)) = tr q s
+  rw [Cell.digit_pack _ (Cell.cellCode ⟨tr⟩) (fun _ _ => Cell.actionCode_lt _) _ hlt, Cell.cellCode,
+    Cell.actionOfCode_code, hq, hs, Cell.fin_val, Cell.fin_val]
 
 namespace Cell
+
+/-- Whether the symmetry `g` takes `M` to a machine with a smaller code,
+    decided cell by cell. -/
+def lowers {m n : Nat} [NeZero m] [NeZero n] (g : Symmetry m n) (M : TM m n) : Bool :=
+  match cmpDigits (cellCode (g.onTM M)) (cellCode M) (m * n) with
+  | .lt => true
+  | _ => false
+
+theorem code_lt_of_lowers {m n : Nat} [NeZero m] [NeZero n] {g : Symmetry m n} {M : TM m n}
+    (h : lowers g M = true) : (g.onTM M).code < M.code := by
+  have hp := pack_of_cmpDigits (r := radix m n) (cellCode (g.onTM M)) (cellCode M) (m * n)
+    fun _ _ => actionCode_lt _
+  unfold lowers at h
+  cases hc : cmpDigits (cellCode (g.onTM M)) (cellCode M) (m * n) with
+  | lt => exact hp.1 hc
+  | eq => rw [hc] at h; exact absurd h Bool.false_ne_true
+  | gt => rw [hc] at h; exact absurd h Bool.false_ne_true
+
+/-! ## Symmetries as data -/
 
 /-- The tables `f` and `g` are inverse permutations of `0 .. k - 1`. -/
 def inverse (k : Nat) (f g : List Nat) : Bool :=
@@ -215,9 +275,9 @@ def permOfTables (k : Nat) [NeZero k] (f g : List Nat) (h : inverse k f g = true
 
 /-- The symmetry that sends state `q` to `st[q]` and symbol `s` to `sy[s]`, and
     reflects the tape if `flip` is set; `stInv` and `syInv` are the inverse
-    tables. This is the shape `utmost cell` emits. Tables that are not inverse
-    to each other, or that move the blank, give the identity, which is as
-    sound as any other symmetry and settles no row. -/
+    tables. This is the shape `utmost rank M N --lean` emits. Tables that are
+    not inverse to each other, or that move the blank, give the identity,
+    which is as sound as any other symmetry and settles no row. -/
 def symmetryOfTables (m n : Nat) [NeZero m] [NeZero n] (st stInv sy syInv : List Nat)
     (flip : Bool) : Symmetry m n :=
   if h : inverse m st stInv = true ∧ inverse n sy syInv = true ∧ Nat.beq (sy.getD 0 0 % n) 0 = true
@@ -246,7 +306,7 @@ def Cert.check {m n : Nat} (C : Cert) (M : TM m n) : Bool :=
 def rowOK {m n : Nat} [NeZero m] [NeZero n] (syms : List (Symmetry m n)) (cert : Option Cert)
     (c : Nat) : Bool :=
   !hasHaltTransB (TM.ofCode m n c) ||
-    syms.any (fun g => Nat.blt (g.onTM (TM.ofCode m n c)).code c) ||
+    syms.any (fun g => lowers g (TM.ofCode m n c)) ||
     match cert with
     | some C => C.check (TM.ofCode m n c)
     | none => false
@@ -265,7 +325,7 @@ def decideFuel {m n : Nat} [NeZero m] [NeZero n] (syms : List (Symmetry m n))
     match hasHaltTransB M with
     | false => false
     | true =>
-      match syms.find? (fun g => Nat.blt (g.onTM M).code M.code) with
+      match syms.find? (fun g => lowers g M) with
       | some g => decideFuel syms cert fuel (g.onTM M) (g.states.toFun q) (g.onTape t)
       | none =>
         match cert M.code with
@@ -292,16 +352,15 @@ private theorem decideFuel_correct {m n : Nat} [NeZero m] [NeZero n]
       have hno := not_halts_of_no_halt_trans M (no_halt_trans_of_hasHaltTransB_false M hh) q t
       exact ⟨fun hf => absurd hf Bool.false_ne_true, fun hhalt => absurd hhalt hno⟩
     | true =>
-      cases hf : syms.find? (fun g => Nat.blt (g.onTM M).code M.code) with
+      cases hf : syms.find? (fun g => lowers g M) with
       | some g =>
         have hlow : (g.onTM M).code < M.code :=
-          Nat.blt_eq.mp
-            (List.find?_some (p := fun g : Symmetry m n => Nat.blt (g.onTM M).code M.code) hf)
+          code_lt_of_lowers (List.find?_some (p := fun g : Symmetry m n => lowers g M) hf)
         exact machineDecidedBy_of_onTM g
           (decideFuel_correct syms cert hrow fuel (g.onTM M)
             (Nat.lt_of_lt_of_le hlow (Nat.le_of_lt_succ h))) q t
       | none =>
-        have hany : syms.any (fun g => Nat.blt (g.onTM M).code M.code) = false := by
+        have hany : syms.any (fun g => lowers g M) = false := by
           rw [List.any_eq_false]
           exact fun g hg => List.find?_eq_none.mp hf g hg
         have hr := hrow M.code M.code_lt
