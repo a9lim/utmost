@@ -793,52 +793,82 @@ fn typing(
 }
 
 /// Whether, on the side `dir`, requests are passed down the margin in a
-/// bounded number of ways. For a state `q` that can enter a cell, a *way* is
-/// a move further out the cell can make while it deals with `q` (whatever it
-/// held, whatever came back from beyond): the symbol it leaves and the state
-/// it goes out in. A chain is a way for `q`, then a way for the state that
-/// went out, and so on. The test is that the number of chains of length `d`
-/// from any state stays bounded as `d` grows. What a cell can hold and what
-/// can come back are the least sets closed under the table. Section 16 of
-/// the note.
-fn carry(k: usize, symbols: usize, st: &[(usize, usize, usize, Dir, usize)], dir: Dir) -> bool {
+/// bounded number of ways, the margin being cut into blocks of `block` cells.
+/// For a state `q` that can enter a block, a *way* is a move out of the far
+/// end of the block made while the block deals with `q` (whatever it held,
+/// whatever came back from beyond): what the block is left holding and the
+/// state that goes out. A chain is a way for `q`, then a way for the state
+/// that went out, and so on. The test is that the number of chains of length
+/// `d` from any state stays bounded as `d` grows. What a block can hold and
+/// what can come back are the least sets closed under the table. Section 16
+/// of the note.
+fn carry(
+    k: usize,
+    symbols: usize,
+    st: &[(usize, usize, usize, Dir, usize)],
+    dir: Dir,
+    block: usize,
+) -> bool {
     let tr = lookup(k, symbols, st);
     let enters: Vec<usize> = (0..k)
         .filter(|&q| st.iter().any(|x| x.3 == dir && x.4 == q))
         .collect();
-    // `held[x]`: a cell can hold `x` when it is entered from the inside.
+    // A block's content is a number in base `symbols`, cell 0 the nearest.
+    let contents = symbols.pow(block as u32);
+    let digit = |b: usize, p: usize| b / symbols.pow(p as u32) % symbols;
+    let put = |b: usize, p: usize, x: usize| {
+        let unit = symbols.pow(p as u32);
+        b - digit(b, p) * unit + x * unit
+    };
+    // `held[b]`: a block can hold `b` when it is entered from the inside.
     // `back[q]`: the states in which a margin entered in `q` can come back.
-    // `ways[q]`: the (symbol left, state gone out in) pairs for `q`.
-    let mut held = vec![false; symbols];
+    // `ways[q]`: the (block left, state gone out in) pairs for `q`.
+    let mut held = vec![false; contents];
     held[0] = true;
     let mut back = vec![0u32; k];
     let mut ways: Vec<Vec<(usize, usize)>> = vec![Vec::new(); k];
     loop {
         let mut grew = false;
         for &q in &enters {
-            let mut todo: Vec<(usize, usize)> =
-                (0..symbols).filter(|&x| held[x]).map(|x| (q, x)).collect();
-            let mut seen = vec![false; k * symbols];
-            while let Some((s, c)) = todo.pop() {
-                if std::mem::replace(&mut seen[s * symbols + c], true) {
-                    continue;
-                }
-                let Some((w, d, r)) = tr[s * symbols + c] else {
-                    continue;
-                };
-                if d != dir {
-                    if back[q] & (1 << r) == 0 || !held[w] {
-                        back[q] |= 1 << r;
-                        held[w] = true;
-                        grew = true;
+            let mut todo: Vec<(usize, usize, usize)> =
+                (0..contents).filter(|&b| held[b]).map(|b| (0, q, b)).collect();
+            let mut seen = vec![false; block * k * contents];
+            while let Some((mut p, mut s, mut b)) = todo.pop() {
+                loop {
+                    let at = (p * k + s) * contents + b;
+                    if std::mem::replace(&mut seen[at], true) {
+                        break;
                     }
-                    continue;
+                    let Some((w, d, r)) = tr[s * symbols + digit(b, p)] else {
+                        break;
+                    };
+                    b = put(b, p, w);
+                    s = r;
+                    if d != dir {
+                        if p == 0 {
+                            if back[q] & (1 << s) == 0 || !held[b] {
+                                back[q] |= 1 << s;
+                                held[b] = true;
+                                grew = true;
+                            }
+                            break;
+                        }
+                        p -= 1;
+                    } else if p + 1 == block {
+                        if !ways[q].contains(&(b, s)) {
+                            ways[q].push((b, s));
+                            grew = true;
+                        }
+                        for a in 0..k {
+                            if back[s] & (1 << a) != 0 {
+                                todo.push((p, a, b));
+                            }
+                        }
+                        break;
+                    } else {
+                        p += 1;
+                    }
                 }
-                if !ways[q].contains(&(w, r)) {
-                    ways[q].push((w, r));
-                    grew = true;
-                }
-                todo.extend((0..k).filter(|&b| back[r] & (1 << b) != 0).map(|b| (b, w)));
             }
         }
         if !grew {
@@ -970,8 +1000,12 @@ fn classify(
     }
     let left = left || typing(k, symbols, st, Dir::Left, caps).is_some();
     let right = right || typing(k, symbols, st, Dir::Right, caps).is_some();
-    if (left && carry(k, symbols, st, Dir::Right)) || (right && carry(k, symbols, st, Dir::Left)) {
-        return Case::Carry;
+    for block in 1..=3 {
+        if (left && carry(k, symbols, st, Dir::Right, block))
+            || (right && carry(k, symbols, st, Dir::Left, block))
+        {
+            return Case::Carry;
+        }
     }
     Case::Core
 }
