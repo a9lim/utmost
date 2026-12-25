@@ -96,6 +96,62 @@ theorem locate_fam (rest : Prog) (n i j off : Nat) (hj : i ≤ j) (hjn : j < i +
       congr 2
       omega
 
+/-! ## Lookups in `compile S` -/
+
+theorem compile_eq : compile S = [1] :: [mu S - 1] :: [mu S - 1, wAddr, tAddr] ::
+    ((List.range' 0 k).map (fam S) ++ [[mu S - 1, mu S]]) := by
+  simp [compile, List.range_eq_range']
+
+theorem locate_compile_add (v : Nat) :
+    locate (compile S) (8 + v)
+      = (locate ((List.range' 0 k).map (fam S) ++ [[mu S - 1, mu S]]) v).map
+          fun p => (p.1 + 3, p.2) := by
+  rw [compile_eq]
+  have e : 8 + v = [1].length + 1 + ([mu S - 1].length + 1 +
+      ([mu S - 1, wAddr, tAddr].length + 1 + v)) := by
+    simp only [List.length_cons, List.length_nil]; omega
+  rw [e, locate_cons_ge, locate_cons_ge, locate_cons_ge, Option.map_map, Option.map_map]
+  rfl
+
+theorem mu_ge : 8 ≤ mu S := base_ge S k
+
+theorem locate_t : locate (compile S) tAddr = some (1, 0) := by
+  rw [compile_eq]; simp [locate, tAddr, wAddr]
+
+theorem locate_w : locate (compile S) wAddr = some (2, 0) := by
+  rw [compile_eq]; simp [locate, tAddr, wAddr]
+
+theorem locate_w' : locate (compile S) (wAddr + 1) = some (2, 1) := by
+  rw [compile_eq]; simp [locate, tAddr, wAddr]
+
+/-- Cell `off` of the family of symbol `b`. -/
+theorem locate_sym (b : Fin k) (off : Nat) (h : off < (fam S b.val).length) :
+    locate (compile S) (base S b.val + off) = some (b.val + 3, off) := by
+  have hb := base_ge S b.val
+  have e : base S b.val + off = 8 + (base S b.val - base S 0 + off) := by
+    show _ = 8 + (base S b.val - 8 + off); omega
+  rw [e, locate_compile_add, locate_fam S _ k 0 b.val off (Nat.zero_le _) (by have := b.isLt; omega) h]
+  rfl
+
+theorem locate_top (u : Nat) :
+    locate (compile S) (mu S + u) = (locate [[mu S - 1, mu S]] u).map fun p => (p.1 + (k + 3), p.2) := by
+  have hb := base_ge S k
+  have e : mu S + u = 8 + (base S (0 + k) - base S 0 + u) := by
+    show base S k + u = 8 + (base S (0 + k) - 8 + u)
+    rw [Nat.zero_add]; omega
+  rw [e, locate_compile_add, locate_range, Option.map_map]
+  rfl
+
+theorem locate_mu : locate (compile S) (mu S) = some (k + 3, 0) := by
+  have := locate_top S 0
+  rw [Nat.add_zero] at this; rw [this]; simp [locate]
+
+theorem locate_om : locate (compile S) (om S) = some (k + 3, 1) := by
+  rw [om, locate_top]; simp [locate]
+
+theorem locate_halt : locate (compile S) (haltAddr S) = none := by
+  rw [haltAddr, locate_top]; simp [locate]
+
 end Compile
 
 end M2N17
