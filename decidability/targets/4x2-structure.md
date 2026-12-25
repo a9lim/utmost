@@ -1696,3 +1696,120 @@ Why earlier families missed these: every family of sections 3 to 16 is
 about what the tape can hold. None asks whether the halt can be reached. The
 surveys saw nothing because these machines are easy for a certificate (a
 closed set over windows); the tree had no family for them.
+
+### 19.5 The multipliers, and the second free class
+
+**The list.** 3,149 machines of the core have a side with no pair of cuts
+(`NoCut`, 19.3). All 28 multipliers and the three free loops of
+`4x2-open.md` are among them, and the fourth free loop. Fitting the visit
+map of that side as in 19.2 (`scratch/vcat.py`, not kept; `n ≤ 36`, a
+minute for the list) **[N]**:
+
+| Visit map of the `NoCut` side | Machines | not `DeadHalt` |
+|---|---:|---:|
+| slope 1 only: a visit that takes about `n²` steps and changes the block by a bounded amount (a shift, as the `1 0^a` phase of #26) | 1,357 | 845 |
+| integer slopes (2, 3, 4) | 1,274 | 819 |
+| a slope that is not an integer (3/2, 4/3, 5/3, 5/2, …) | 480 | 423 |
+| no fit | 38 | 36 |
+
+In the 480, a rule often has **two or three residue classes that all come
+back multiplied**: 254 machines have such a rule. For instance
+`---0LB_0LC1LB_1RC1RD_1LD0RA`, state `B` on `1^n` in the left margin:
+`n ≡ 0, 1, 2 (mod 3)` give back `1^(4n/3+2)` in `C`, `1^((4n+5)/3)` in `D`,
+`0 1^((4n+1)/3)` in `A`. So a division with several live remainders is
+common in four states. What decides whether it is a problem is what the
+rest of the machine does with the answer.
+
+**The probe [N].** For each of the 518 machines with a slope that is not
+an integer or with no fit, every entering state and every block `1^n`,
+`6 ≤ n ≤ 29`, on an otherwise blank tape, 2·10⁶ steps (`scratch/orbit.c`,
+not kept; 13 s): the length of the margin at each entry, and the number of
+entries at which it has grown by a quarter or more.
+
+- 498 machines: at most one multiplication in any run. The division is
+  there, and nothing brings the head back for a second one without input.
+- 21 machines show two or more in a row. Eleven are `DeadHalt`. One is a
+  two-sided bouncer whose short blocks grow by a quarter (not a
+  multiplier loop). **Nine have a loop that restarts from the tape alone:**
+
+| Machine | Loop on a blank tape | Ends |
+|---|---|---|
+| #2, #4, the fourth of section 6 | `y ↦ 3y/2` | halt, by a valuation (kernel) |
+| #27 | `u ↦ 5u/3` | halt or the closed set (kernel) |
+| `---1LB_0RC0RB_0LD1RC_1LD1LA` | #27 with `C0 → 0LD`: `C: 1^n → B: 1^((4n−2)/3)` for `n ≡ 2 (mod 3)`, and `B` restarts at the fence; `n ≡ 1` gives `A` (halt), `n ≡ 0` gives `D` (runs left for ever) | halt or runaway; one free class |
+| `---0LB_0RC1LA_1RD1RC_1LB1LD` | `B: 1^n → C: 1^(3n/2)`, `n` even (odd halts); `A: 1^n → D: 1^((3n−1)/2)`, `n` odd (even halts); between rounds the other margin adds `k` cells in round `k`. From `A: 1^19`: 28, 42, 63+1, 96+2, 147+3, 225+4, halt at step 34,319 | halt; one free class a rule. With `y = x + 2k + 4` the round is `y ↦ 3y/2` |
+| `---1LB_0RC0LA_1RD1RC_1LB1LD` | the same with `A` and `B` exchanged | halt; one free class a rule |
+| `---0LB_1LB1LC_0RD0RC_1LA1RD` | `D: 1^n 01 → 1^(3n/2−2) 011` and back, both parities come back, in `C` or `B` | no halt in the loop: the class that does not go round runs away |
+| `0LB0LA_0LC1LB_1RD---_1RD1RA` | `B: 1^n → A: 1^((5n+1)/2)`, `n` odd | no halt in the loop: `n` even runs away |
+
+So **three free loops that halt are new**, none of them in the list of 153:
+the survey could not see them (section 6 said why). Each has one free class
+a rule and ends by a valuation, so each needs an exempt set and an
+induction of the kind in `M4N2FreeMore.lean`. They are siblings of #27, #42
+and #46 by one instruction. **Seven halting free loops are now known, four
+of them decided.**
+
+**A machine with three live classes, and why it does not matter.**
+`---0LB_1RB1RC_1LA1RD_0LB0LD`, with `A` entering the left margin on `1^n`:
+
+> `n ≡ 0 (mod 3)`: back in `D` with `1^(5n/3 − 1)`;
+> `n ≡ 1`: back in `B` with `1^((5n + 1)/3)`;
+> `n ≡ 2`: back in `C` with `1^((5n − 1)/3)`.
+
+By hand **[H]**: `A`, `B`, `C` carry a hole left through the block, four
+steps a cell, leaving it as it was; at the left end `B` writes two ones
+beyond it and fills right to the first one it meets, `C` passes the next,
+`D` erases the third and everything back to the left end, and `B` starts
+again two cells further left. A trip moves the edge of the erased part
+three cells right and the left end two cells left, so `n` cells become
+`5n/3`, and the remainder is the state in which the edge meets the input:
+`B`, `C` or `D`. All three go on: `C` on a blank writes a one and re-enters
+as `A` at once; `D` re-enters as `B`, which comes back as `C`; `B` fills
+right to the next one of the other margin and comes back as `D`. From
+`A: 1^18` on a blank tape the block is 29, 48, 79+2, 134+2, 227+2, 382+2,
+639+4, 1072+4, 1793+4, … with residues 2, 0, 0, 1, 1, 0, 1, 2, and the run
+is still going at 3·10⁶ steps **[N]**; other starts end with `B` running
+right for ever. Whether every orbit ends that way is a question of Mahler's
+kind and I see no way to answer it.
+
+This is the Collatz-like dynamics that `4x2-open.md`, section 7, asked
+about: **four states do leave room for an exchange with three live
+remainders and a restart from the tape alone.** The conjecture there, as
+stated, is false. But the machine is `DeadHalt(2)` (19.4): it halts within
+two steps or never, so its halting problem is trivial and it explains
+nothing about the cell. Building the exchange and its restarts uses seven
+instructions, and the eighth, the halt, is in a place nothing reaches.
+
+**What is proved and what is not.**
+
+- *Proved [H]:* a `DeadHalt` machine is decided whatever its dynamics
+  (Lemma D); a machine with a finite side and a `Sweep` side has no free
+  loop at all, with one class or two (Lemma S1: every visit changes the
+  block by a bounded amount, so no round multiplies).
+- *Proved [H]:* in a multiplying visit some cut of the block is crossed an
+  unbounded number of times as `n` grows. If the crossing sequences at the
+  cuts of the block were bounded, two cuts a multiple of the rule's modulus
+  apart would have the same one for `n` large, and by Lemma P the answer
+  would grow by exactly the stretch repeated, which is slope 1. This is
+  section 13, item 3, in a sharper form: the trips of a round all pass one
+  place.
+- *Not proved:* that an exchange must be a marker and a growing end. It is
+  not true of a head in a periodic block in general: on a block of blanks
+  a machine can run a counter. For these machines it would have to come
+  from a table of the trips, one per machine.
+- *Checked, not proved [N]:* among the 518 machines of the core whose
+  multiplying side the table recognises, no machine has a loop on a blank
+  tape in which two residue classes go round and a third halts. The loops
+  with two or three live classes are in machines whose halt is dead or
+  whose other classes run away.
+- *Not covered:* the 4,197 machines with a side of another shape and the
+  3,776 with an unresolved visit (19.4), where a multiplying side may hide
+  behind an affix of more than four cells or two blocks; and loops that
+  need a context that is not blank, as #27's does.
+
+So the question is now narrower. A Collatz-like halting problem in `(4, 2)`
+needs a rule with two classes that come back multiplied, a third outcome
+that halts, and a halt that stays reachable; the first is common, and the
+three together were not seen. The finite check that would settle it for
+the recognised multipliers is the table of *moments* of Lemma S2 with the
+rules of 19.2 in place of the block rules: 423 machines.
