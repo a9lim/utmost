@@ -335,6 +335,109 @@ theorem copyN (j : Nat) (Mid : List (Fin 17)) (hMid : Mid.all ok2 = true) (Rest 
     tape_nf [h]
     exact s1.trans s2
 
+/-- `1₁`, `b₁` or `c₁` with a right arrow: a marked copy. -/
+def isJDE (a : Fin 17) : Bool := a == JR || a == DR || a == ER
+
+/-- At the `b` that ends a cell: the `b` becomes `b₂`, the head goes to the
+    right end, writes `c₂` there, and comes back marking everything. -/
+theorem mark (X : List (Fin 17)) (hX : X.all isArr = true) (L : List (Fin 17)) :
+    Reaches machine (.running q2 (Tape.atL (B :: L) X))
+      (.running q1 (Tape.atL (B2 :: L) (X.map mk ++ [C2]))) := by
+  have s1 := Reaches.atL_right machine (q := q2) (a := B) (w := B2) (q' := q1) rfl L X
+  have s2 := Reaches.sweepR machine q1 X (all_imp hX (by decide)) (B2 :: L) []
+  have s3 := Reaches.atR_nil_left machine (q := q1) (w := C2) (q' := q1) rfl
+    (X.reverse.map (machine.write q1) ++ B2 :: L)
+  have hxs : (X.reverse.map (machine.write q1)).all (machine.loops .L q1) = true :=
+    all_map_of (all_reverse_of hX) (by decide)
+  have s4 := Reaches.sweepL machine q1 (X.reverse.map (machine.write q1)) hxs (B2 :: L) [C2]
+  have h : (X.map (machine.write q1)).map (machine.write q1) = X.map mk := by
+    rw [List.map_map]
+    exact map_congr_of_all hX (by decide)
+  tape_nf [h]
+  exact s1.trans (s2.trans (s3.trans s4))
+
+/-- The end of a cell that another cell follows: the `c₂` becomes a `c`, the
+    marks come off, and the head is on the second `1` of the next cell. -/
+theorem closeA (X : List (Fin 17)) (hX : X.all isArr = true) (Rest : List (Fin 17)) :
+    Reaches machine (.running q2 (Tape.atL (B :: I :: Rest) X))
+      (.running q2 (Tape.atL Rest (IR :: BR :: X.map plp ++ [C]))) := by
+  have s0 := mark X hX (I :: Rest)
+  have s1 := Reaches.atL_left machine (q := q1) (a := B2) (w := DR) (q' := q2) rfl (I :: Rest)
+    (X.map mk ++ [C2])
+  have s2 := Reaches.atL_right machine (q := q2) (a := I) (w := IL) (q' := q2) rfl Rest
+    (DR :: (X.map mk ++ [C2]))
+  have hY : (DR :: X.map mk).all isJDE = true :=
+    all_cons_of (by decide) (all_map_of hX (by decide))
+  have s3 := Reaches.sweepR machine q2 (DR :: X.map mk) (all_imp hY (by decide)) (IL :: Rest) [C2]
+  have s4 := Reaches.atR_left machine (q := q2) (a := C2) (w := C) (q' := q2) rfl
+    ((DR :: X.map mk).reverse.map (machine.write q2) ++ IL :: Rest) []
+  have hxs : ((DR :: X.map mk).reverse.map (machine.write q2) ++ [IL]).all
+      (machine.loops .L q2) = true :=
+    all_append_of (all_map_of (all_reverse_of hY) (by decide)) (by decide)
+  have s5 := Reaches.sweepL machine q2 ((DR :: X.map mk).reverse.map (machine.write q2) ++ [IL])
+    hxs Rest [C]
+  have h : ((X.map mk).map (machine.write q2)).map (machine.write q2) = X.map plp := by
+    rw [List.map_map, List.map_map]
+    exact map_congr_of_all hX (by decide)
+  tape_nf [h]
+  exact s0.trans (s1.trans (s2.trans (s3.trans (s4.trans s5))))
+
+/-- The far cell of a terminator: `b` when fresh, `b₂` when stale. -/
+def far : Bool → Fin 17
+  | false => B
+  | true => B2
+
+/-- The end of the last cell of a family: the far cell of the terminator
+    changes state, the near one is restored, and the head starts right. -/
+theorem closeB (b : Bool) (X : List (Fin 17)) (hX : X.all isArr = true) (Rest : List (Fin 17)) :
+    Reaches machine (.running q2 (Tape.atL (B :: far b :: Rest) X))
+      (.running q1 (Tape.atR (B :: far (!b) :: Rest) (X.map mk ++ [C2]))) := by
+  have s0 := mark X hX (far b :: Rest)
+  have s1 := Reaches.atL_left machine (q := q1) (a := B2) (w := DR) (q' := q2) rfl
+    (far b :: Rest) (X.map mk ++ [C2])
+  have s2 : Reaches machine (.running q2 (Tape.atL (far b :: Rest) (DR :: (X.map mk ++ [C2]))))
+      (.running q1 (Tape.atR (far (!b) :: Rest) (DR :: (X.map mk ++ [C2])))) := by
+    cases b
+    · exact Reaches.atL_right machine (q := q2) (a := B) (w := B2) (q' := q1) rfl _ _
+    · exact Reaches.atL_right machine (q := q2) (a := B2) (w := B) (q' := q1) rfl _ _
+  have s3 := Reaches.atR_right machine (q := q1) (a := DR) (w := B) (q' := q1) rfl
+    (far (!b) :: Rest) (X.map mk ++ [C2])
+  exact s0.trans (s1.trans (s2.trans s3))
+
+/-- A cell that another cell follows. -/
+theorem blockA (j : Nat) (Mid : List (Fin 17)) (hMid : Mid.all ok2 = true)
+    (Rest : List (Fin 17)) :
+    Reaches machine (.running q2 (Tape.atL (replicate (j + 1) I ++ B :: I :: Rest) Mid))
+      (.running q2 (Tape.atL Rest
+        (IR :: BR :: replicate (j + 1) I ++ Mid.map plp ++ replicate (j + 1) I ++ [C]))) := by
+  have s1 := copyN j Mid hMid (B :: I :: Rest)
+  have hX : (replicate (j + 1) IR ++ Mid.map arr ++ replicate (j + 1) IR).all isArr = true :=
+    all_append_of (all_append_of (all_replicate_of (by decide) _) (all_map_of hMid (by decide)))
+      (all_replicate_of (by decide) _)
+  have s2 := closeA _ hX Rest
+  have h : (Mid.map arr).map plp = Mid.map plp := by
+    rw [List.map_map]
+    exact map_congr_of_all hMid (by decide)
+  tape_nf [h]
+  exact s1.trans s2
+
+/-- The last cell of a family. -/
+theorem blockB (j : Nat) (b : Bool) (Mid : List (Fin 17)) (hMid : Mid.all ok2 = true)
+    (Rest : List (Fin 17)) :
+    Reaches machine (.running q2 (Tape.atL (replicate (j + 1) I ++ B :: far b :: Rest) Mid))
+      (.running q1 (Tape.atR (B :: far (!b) :: Rest)
+        (replicate (j + 1) JR ++ Mid.map mk' ++ replicate (j + 1) JR ++ [C2]))) := by
+  have s1 := copyN j Mid hMid (B :: far b :: Rest)
+  have hX : (replicate (j + 1) IR ++ Mid.map arr ++ replicate (j + 1) IR).all isArr = true :=
+    all_append_of (all_append_of (all_replicate_of (by decide) _) (all_map_of hMid (by decide)))
+      (all_replicate_of (by decide) _)
+  have s2 := closeB b _ hX Rest
+  have h : (Mid.map arr).map mk = Mid.map mk' := by
+    rw [List.map_map]
+    exact map_congr_of_all hMid (by decide)
+  tape_nf [h]
+  exact s1.trans s2
+
 end M2N17
 
 end Utmost
