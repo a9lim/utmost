@@ -106,10 +106,20 @@ frontiers partition the $(m,n)$ grid \cite{woodsneary2009}:
 Between the two staircases lies a narrow gap containing $(4,2)$---the sole
 open cell with no known Collatz-like machine---together with classes hosting
 generalized Collatz and exact $3x+1$ simulators \cite{michel2004,michel2015}.
-Weakly universal constructions such as Wolfram's $(2,3)$ machine
-\cite{smith2020} omit halting transitions and require infinite periodic
-backgrounds; under the standard finite-support model they never halt and do
-not bear on the decidability of $\mathrm{TM}(2,3)$.
+More permissive models achieve smaller machines by relaxing the blank-tape
+and halting requirements.  Following the taxonomy of Woods and Neary
+\cite{woodsneary2009,woodsneary2009semi,nearywoods2009weak},
+\emph{semi-weakly universal} machines allow an infinitely repeated periodic
+word on one side of the input and standard blanks on the other (e.g.\
+cyclic tag simulators in $(3,7)$, $(4,5)$, and $(2,13)$
+\cite{woodsneary2009semi}), while \emph{weakly universal} machines allow
+infinitely repeated periodic words on both sides (e.g.\ Neary and Woods's
+Rule~110 simulators in $(6,2)$, $(3,3)$, and $(2,4)$
+\cite{nearywoods2009weak}).  Even further from the standard model, Wolfram's
+$(2,3)$ machine \cite{smith2020} omits halting transitions and requires an
+infinite \emph{non-periodic} background; under the standard finite-support
+model it never halts and does not bear on the decidability of
+$\mathrm{TM}(2,3)$.
 
 We push and formally verify both staircases in Lean~4 \cite{utmost2026}.
 
@@ -651,22 +661,106 @@ Composing with Theorem~\ref{thm:spaced-bridge} yields a uniform standard
 universal Turing machine witness \texttt{Utmost.M3N8.uniformWitness}.
 \end{theorem}
 
-\begin{proof}[Proof outline]
-Define the two-case relation $\mathrm{Rel}(Q, G, u)$ between a spaced Grill
-Tag word $Q$, the gate bit $G \in \mathrm{Bool}$, and the machine's queue
-$u$: either $G = \mathrm{false}$ (closed) with $u = \mu(Q) \mathbin{+\!\!+} [0]$,
-or $G = \mathrm{true}$ (open) with $Q = 0 :: Q_1$ and $u = \mu(Q_1)$.
-Maintain $\mathrm{Sim}(R, (Q, p), c)$ asserting that $Q$ is spaced,
-$\mathrm{Rel}(Q, G, u)$ holds, and $c$ is at rest in state $L$ on $\_$ with
-the register encoding $\operatorname{cmds}(R_{\mathrm{rot}})$.  By
-Lemma~\ref{lem:pxor} and the command trip lemmas, one run block $1\,0^n$
-matches one step of $\mathrm{GrillTag.step}$ in each of the three cases
-(\texttt{block\_S0}, \texttt{block\_S1}, \texttt{block\_T}), preserving
-$\mathrm{Sim}$ in a positive number of machine steps.  When $Q = []$,
-$G$ must be $\mathrm{false}$ and $u = [0]$; one run consumes that $0$ and
-the leading $1$ of the following run steps onto $W$ in state $L$ and halts
-(\texttt{sim\_halt}).  Because every state in $\mathrm{Sim}$ is running,
-$(R_1, \_)$ is never reached.
+\begin{proof}[Proof via symbolic configuration traces]
+To make the simulation directly verifiable by eye (following the
+configuration-trace style of Neary and Woods
+\cite{nearywoods2009,nearywoods2009weak}), we write configurations as
+$\mathbf{q},\; \dots \underline{x} \dots$ with the current state in bold on
+the left and the tape head underlined, and write $\vdash^k$ for $k$
+transitions.  For any bit string $u \in \{0,1\}^*$, let $u_\ell \in \{s,t\}^*$
+and $u_U \in \{S,T\}^*$ be its lowercase ($0 \mapsto s, 1 \mapsto t$) and
+uppercase ($0 \mapsto S, 1 \mapsto T$) encodings, and let $b_\ell, b_U$
+denote the same for a single bit $b \in \{0,1\}$.
+
+Let $r = \operatorname{enc}_e(a :: s) \in \{0,1\}^{2^e}$ and
+$r' = \operatorname{pxor}(r) = \operatorname{enc}_e(s \mathbin{+\!\!+} [a])$.
+From rest on the left blank $\_$, state $L$ turns into $R_0$, computes
+prefix XOR rightward across $r$ (exiting in state $R_a$ by
+Lemma~\ref{lem:pxor}), and raises the $g \ge 0$ consumed cells $s^g$ to
+$S^g$ in $1 + 2^e + g$ steps (\texttt{ask} followed by sweeping $s^g$):
+\[
+\begin{array}{r l l}
+  & \mathbf{L},   & \underline{\_}\, r\, s^g\, G\, u_\ell\, W \\
+\vdash & \mathbf{R_0}, & \_\, \underline{r_0} r_1 \cdots r_{2^e-1}\, s^g\, G\, u_\ell\, W \\
+\vdash^{2^e + g} & \mathbf{R_a}, & \_\, r'\, S^g\, \underline{G}\, u_\ell\, W.
+\end{array}
+\]
+From this point, each of the five cases of $(a, G, u)$ follows directly
+from the transition table (matching \texttt{trip\_0S}, \texttt{trip\_0T},
+\texttt{trip\_1T}, \texttt{trip\_1S}, and \texttt{trip\_1S\_halt} in
+\texttt{M3N8/Machine.lean}):
+\begin{itemize}
+\item \emph{Command $0$, closed gate $S$ (no-op):} $(R_0, S) \to S L L$
+      turns back into $L$, which lowers $S^g \mapsto s^g$ and crosses $r'$
+      unchanged in $g + 2^e$ steps:
+      \[
+      \begin{array}{r l l}
+        & \mathbf{R_0}, & \_\, r'\, S^g\, \underline{S}\, u_\ell\, W \\
+      \vdash^{1 + g + 2^e} & \mathbf{L}, & \underline{\_}\, r'\, s^g\, S\, u_\ell\, W.
+      \end{array}
+      \]
+\item \emph{Command $0$, open gate $T$ (append $1$):} $(R_0, T) \to t R R_0$
+      lowers the gate temporarily, raises $u_\ell \mapsto u_U$, overwrites
+      $W$ with $T$, writes a new $W$, and returns in $L$ (inverting every
+      word cell's case, which lowers $T, u_U, S^g$ and restores $t \mapsto T$):
+      \[
+      \begin{array}{r l l}
+        & \mathbf{R_0}, & \_\, r'\, S^g\, \underline{T}\, u_\ell\, W \\
+      \vdash^{1 + |u|} & \mathbf{R_0}, & \_\, r'\, S^g\, t\, u_U\, \underline{W} \\
+      \vdash & \mathbf{R_0}, & \_\, r'\, S^g\, t\, u_U\, T\, \underline{\_} \\
+      \vdash & \mathbf{L},   & \_\, r'\, S^g\, t\, u_U\, \underline{T}\, W \\
+      \vdash^{|u| + g + 2^e + 2} & \mathbf{L}, & \underline{\_}\, r'\, s^g\, T\, u_\ell\, t\, W.
+      \end{array}
+      \]
+\item \emph{Command $1$, open gate $T$ (append $0$, close gate):}
+      $(R_1, T) \to s R R_1$ lowers the gate to $s$ instead of $t$,
+      $(R_1, W) \to S R R_0$ writes $S$ and hands to $R_0$ to shift $W$,
+      and the leftward sweep in $L$ restores $s \mapsto S$:
+      \[
+      \begin{array}{r l l}
+        & \mathbf{R_1}, & \_\, r'\, S^g\, \underline{T}\, u_\ell\, W \\
+      \vdash^{1 + |u|} & \mathbf{R_1}, & \_\, r'\, S^g\, s\, u_U\, \underline{W} \\
+      \vdash & \mathbf{R_0}, & \_\, r'\, S^g\, s\, u_U\, S\, \underline{\_} \\
+      \vdash & \mathbf{L},   & \_\, r'\, S^g\, s\, u_U\, \underline{S}\, W \\
+      \vdash^{|u| + g + 2^e + 2} & \mathbf{L}, & \underline{\_}\, r'\, s^g\, S\, u_\ell\, s\, W.
+      \end{array}
+      \]
+\item \emph{Command $1$, closed gate $S$, nonempty queue $b :: u$ (dequeue):}
+      $(R_1, S) \to S R L$ steps onto $b_\ell$ in state $L$, which raises
+      $b_\ell \mapsto b_U$ as the new gate and sweeps left over $S^{g+1}$
+      and $r'$:
+      \[
+      \begin{array}{r l l}
+        & \mathbf{R_1}, & \_\, r'\, S^g\, \underline{S}\, b_\ell\, u_\ell\, W \\
+      \vdash & \mathbf{L},   & \_\, r'\, S^g\, S\, \underline{b_\ell}\, u_\ell\, W \\
+      \vdash & \mathbf{L},   & \_\, r'\, S^g\, \underline{S}\, b_U\, u_\ell\, W \\
+      \vdash^{g + 1 + 2^e} & \mathbf{L}, & \underline{\_}\, r'\, s^{g+1}\, b_U\, u_\ell\, W.
+      \end{array}
+      \]
+\item \emph{Command $1$, closed gate $S$, empty queue (halt):}
+      \[
+      \begin{array}{r l l}
+        & \mathbf{R_1}, & \_\, r'\, S^g\, \underline{S}\, W \\
+      \vdash & \mathbf{L},   & \_\, r'\, S^g\, S\, \underline{W} \\
+      \vdash & \mathbf{halt}. &
+      \end{array}
+      \]
+\end{itemize}
+
+Now define the two-case relation $\mathrm{Rel}(Q, G, u)$ between a spaced
+Grill Tag word $Q$, the gate bit $G \in \{0,1\}$ ($S$ for $0$, $T$ for $1$),
+and the queue $u$: either $G = 0$ with $u = \mu(Q) \mathbin{+\!\!+} [0]$, or
+$G = 1$ with $Q = 0 :: Q_1$ and $u = \mu(Q_1)$.  Maintain
+$\mathrm{Sim}(R, (Q, p), c)$ asserting that $Q$ is spaced,
+$\mathrm{Rel}(Q, G, u)$ holds, and $c$ is at rest in $\mathbf{L}$ on $\_$
+with the register encoding $\operatorname{cmds}(R_{\mathrm{rot}})$.  By
+induction on $n$ over the command block $1\,0^n$, composing the five traces
+above advances one step of $\mathrm{GrillTag.step}$ in each of the three
+cases (\texttt{block\_S0}, \texttt{block\_S1}, \texttt{block\_T}), preserving
+$\mathrm{Sim}$ in a positive number of steps.  When $Q = []$, $G$ must be
+$0$ and $u = [0]$: one run dequeues that $0$, and the leading $1$ of the
+next run executes the halting trace above (\texttt{sim\_halt}).  Every
+configuration in $\mathrm{Sim}$ is running, and $(R_1, \_)$ is never reached.
 \end{proof}
 
 \begin{remark}[Instruction budget and proximity to $(3,7)$]\label{rem:3x7}
@@ -790,19 +884,109 @@ Theorem~\ref{thm:spaced-bridge} yields a uniform standard universal Turing
 machine witness \texttt{Utmost.M8N3.uniformWitness}.
 \end{theorem}
 
-\begin{proof}[Proof outline]
+\begin{proof}[Proof via symbolic configuration traces]
+Using the same bold-state and underlined-head notation as in
+Section~\ref{sec:m3n8}, write $r^{\mathrm{rev}}$ for the reversal of
+$r = \operatorname{enc}_e(a :: s) \in \{0,1\}^{2^e}$, write
+$(r')^{\mathrm{rev}}$ for the reversal of
+$r' = \operatorname{pxor}(r) = \operatorname{enc}_e(s \mathbin{+\!\!+} [a])$,
+and write $\bar{u} \in \{0,1\}^*$ for the bitwise complement of a Grill Tag
+bit string $u$ (tape $0$ for logical $1$, tape $1$ for logical $0$).  Since
+$|r^{\mathrm{rev}}\, 0^g| = 2^e + g \ge 1$, write
+$P = (r')^{\mathrm{rev}}\, 0^g = P'\, p$ where $p \in \{0,1\}$ is the
+rightmost cell left of the separator, and similarly write
+$r^{\mathrm{rev}}\, 0^g = Q'\, q_0$.
+
+From rest in $\mathbf{L_0}$ on $\underline{q_0}$, the leftward sweep crosses
+$0^g$ unchanged in $\mathbf{L_0}$ ($g$ steps) and computes prefix XOR
+right-to-left across $r^{\mathrm{rev}}$ ($2^e$ steps, yielding
+$(r')^{\mathrm{rev}}$ and exit state $\mathbf{L_a}$ by Lemma~\ref{lem:pxor}),
+turns on the left blank via $(L_a, \_) \to \_ R R_a$ ($1$ step), and returns
+rightward over $P = (r')^{\mathrm{rev}}\, 0^g$ unchanged ($2^e + g$ steps),
+for $2(2^e + g) + 1$ steps total (\texttt{ask}):
+\[
+\begin{array}{r l l}
+  & \mathbf{L_0}, & \_\, Q'\, \underline{q_0}\, \_\, \bar{u}\, \_ \\
+\vdash^{g + 2^e} & \mathbf{L_a}, & \underline{\_}\, (r')^{\mathrm{rev}}\, 0^g\, \_\, \bar{u}\, \_ \\
+\vdash^{1 + 2^e + g} & \mathbf{R_a}, & \_\, P'\, p\, \underline{\_}\, \bar{u}\, \_.
+\end{array}
+\]
+From the separator blank in state $\mathbf{R_a}$, the five cases of
+$(a, c, u)$ follow directly from the transition table (matching
+\texttt{trip\_0\_closed}, \texttt{trip\_0\_open}, \texttt{trip\_1\_closed},
+\texttt{trip\_1\_open}, and \texttt{trip\_1\_halt} in
+\texttt{M8N3/Machine.lean}):
+\begin{itemize}
+\item \emph{Command $0$, logical $c = 0$ (tape $1$, no-op; $3$ steps):}
+      \[
+      \begin{array}{r l l}
+        & \mathbf{R_0}, & \_\, P'\, p\, \underline{\_}\, 1\, \bar{u}\, \_ \\
+      \vdash & \mathbf{E_0}, & \_\, P'\, p\, \_\, \underline{1}\, \bar{u}\, \_ \\
+      \vdash & \mathbf{W},   & \_\, P'\, p\, \underline{\_}\, 1\, \bar{u}\, \_ \\
+      \vdash & \mathbf{L_0}, & \_\, P'\, \underline{p}\, \_\, 1\, \bar{u}\, \_.
+      \end{array}
+      \]
+\item \emph{Command $0$, logical $c = 1$ (tape $0$, append pair $10$, i.e.\
+      tape $01$; $2|u| + 6$ steps):}
+      \[
+      \begin{array}{r l l}
+        & \mathbf{R_0}, & \_\, P'\, p\, \underline{\_}\, 0\, \bar{u}\, \_ \\
+      \vdash & \mathbf{E_0}, & \_\, P'\, p\, \_\, \underline{0}\, \bar{u}\, \_ \\
+      \vdash^{1 + |u|} & \mathbf{R_1}, & \_\, P'\, p\, \_\, 0\, \bar{u}\, \underline{\_} \\
+      \vdash & \mathbf{E_1}, & \_\, P'\, p\, \_\, 0\, \bar{u}\, 0\, \underline{\_} \\
+      \vdash & \mathbf{W},   & \_\, P'\, p\, \_\, 0\, \bar{u}\, \underline{0}\, 1\, \_ \\
+      \vdash^{|u| + 2} & \mathbf{W}, & \_\, P'\, p\, \underline{\_}\, 0\, \bar{u}\, 0\, 1\, \_ \\
+      \vdash & \mathbf{L_0}, & \_\, P'\, \underline{p}\, \_\, 0\, \bar{u}\, 0\, 1\, \_.
+      \end{array}
+      \]
+\item \emph{Command $1$, logical $c = 0$ (tape $1$), nonempty tail
+      $\bar{b}\,\bar{u}$ (dequeue; $4$ steps):}
+      \[
+      \begin{array}{r l l}
+        & \mathbf{R_1}, & \_\, P\, \underline{\_}\, 1\, \bar{b}\, \bar{u}\, \_ \\
+      \vdash & \mathbf{E_1}, & \_\, P\, 0\, \underline{1}\, \bar{b}\, \bar{u}\, \_ \\
+      \vdash & \mathbf{W},   & \_\, P\, 0\, \_\, \underline{\bar{b}}\, \bar{u}\, \_ \\
+      \vdash & \mathbf{W},   & \_\, P\, 0\, \underline{\_}\, \bar{b}\, \bar{u}\, \_ \\
+      \vdash & \mathbf{L_0}, & \_\, P\, \underline{0}\, \_\, \bar{b}\, \bar{u}\, \_.
+      \end{array}
+      \]
+\item \emph{Command $1$, logical $c = 1$ (tape $0$, dequeue and append late
+      $0$, i.e.\ tape $1$; $2|u| + 4$ steps):}
+      \[
+      \begin{array}{r l l}
+        & \mathbf{R_1}, & \_\, P\, \underline{\_}\, 0\, \bar{u}\, \_ \\
+      \vdash & \mathbf{E_1}, & \_\, P\, 0\, \underline{0}\, \bar{u}\, \_ \\
+      \vdash^{1 + |u|} & \mathbf{A}, & \_\, P\, 0\, \_\, \bar{u}\, \underline{\_} \\
+      \vdash^{1 + |u|} & \mathbf{W}, & \_\, P\, 0\, \underline{\_}\, \bar{u}\, 1\, \_ \\
+      \vdash & \mathbf{L_0}, & \_\, P\, \underline{0}\, \_\, \bar{u}\, 1\, \_.
+      \end{array}
+      \]
+\item \emph{Command $1$, logical $c = 0$ (tape $1$), empty tail (halt; $6$
+      steps):}
+      \[
+      \begin{array}{r l l}
+        & \mathbf{R_1}, & \_\, P\, \underline{\_}\, 1\, \_ \\
+      \vdash & \mathbf{E_1}, & \_\, P\, 0\, \underline{1}\, \_ \\
+      \vdash & \mathbf{W},   & \_\, P\, 0\, \_\, \underline{\_} \\
+      \vdash & \mathbf{L_0}, & \_\, P\, 0\, \underline{\_}\, \_ \\
+      \vdash & \mathbf{R_0}, & \_\, P\, 0\, \_\, \underline{\_} \\
+      \vdash & \mathbf{E_0}, & \_\, P\, 0\, \_\, \_\, \underline{\_} \\
+      \vdash & \mathbf{halt}. &
+      \end{array}
+      \]
+\end{itemize}
+
 The simulation invariant $\mathrm{Sim}(R, (w,p), c)$ has a single form:
-there exists $g \in \mathbb{N}$ such that $c$ is at rest in state $L_0$
-left of the separator with $g$ consumed zeros, register encoding
-$\operatorname{cmds}(R_{\mathrm{rot}})$, and inverted queue
-$w \mathbin{+\!\!+} [0]$.  By Lemma~\ref{lem:pxor} (used directly via the
-mirrored left half-tape) and the per-command trip lemmas, one run block
-$0^n 1$ advances $w$ by one step of $\mathrm{GrillTag.step}$ and increments
-$g$ by $1$ (\texttt{block\_closed} on $w = 0 :: w'$, \texttt{block\_open} on
-$w = 1 :: w'$).  When $w = []$, \texttt{block\_halt} shows that the run
-drains the single trailing $0$ and reaches the halting entry $(E_0, \_)$.
-Every intermediate configuration in $\mathrm{Sim}$ is running, so $G_{8,3}$
-halts nowhere else.
+there exists $g \in \mathbb{N}$ such that $c$ is at rest in state
+$\mathbf{L_0}$ left of the separator with $g$ consumed zeros, register
+encoding $\operatorname{cmds}(R_{\mathrm{rot}})$, and inverted queue
+$w \mathbin{+\!\!+} [0]$.  By induction on $n$ over the run block $0^n 1$,
+composing the traces above advances $w$ by one step of
+$\mathrm{GrillTag.step}$ and increments $g$ by $1$ (\texttt{block\_closed}
+on $w = 0 :: w'$, \texttt{block\_open} on $w = 1 :: w'$).  When $w = []$,
+the $0$ commands leave the trailing $0$ intact and the final $1$ command
+executes the $6$-step halting trace above (\texttt{block\_halt}).  Every
+configuration in $\mathrm{Sim}$ is running, so $G_{8,3}$ halts nowhere else.
 \end{proof}
 
 Kernel-evaluated checks in \texttt{Universality/M8N3.lean} confirm the
