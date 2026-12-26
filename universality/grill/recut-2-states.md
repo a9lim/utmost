@@ -235,3 +235,40 @@ The jobs that would not share:
   transparent, which is where I stopped.
 - `(1, q) -> p L 0` (a 0-trip that returns in state 1 starts the next sweep
   with no spurious 1) is unused by every design above.
+
+### The `(8, 3)` lane's devices, read against two states [hand, nothing run]
+
+The coordinator pointed at `recut-few-symbols.md` §4, §5, §7 (`INV`). Read
+once; none of the four removes the missing entry.
+
+1. **One tape cell per Grill Tag cell, late 0, current cell as its own gate,
+   run `0^n 1`** (command 0 appends the pair `1 0` on an open cell, command
+   1 moves on and appends one 0 after a 1). It fits the register's quirk
+   well: a 0 and its spurious 1 are two trips, one per cell of the pair,
+   and the weight is `n + 1`. Two things stop it here.
+   - `INV` finds the current cell by position: a state of its own stands on
+     the cell after the separator. With both states carrying the command,
+     the current cell has to differ from the unread cells by its letters,
+     so every move has to **arm the next cell**: read a resting letter. Both
+     states already cross resting letters. That is the arming problem of
+     D6 again (state 0 arms, and then crosses only by zig-zag).
+   - The spurious 1 and a real 1 arrive alike at the current cell. Telling
+     them apart is a temporary mark (two symbols), or cancelling the
+     spurious 1 with `(1, q) -> p L 0`, which needs 0-trips home in state 1
+     and 1-trips in state 0: two returns, marks passed left in both states,
+     both blank entries (`(0, _)` first cell of the pair, `(1, _)` second
+     cell and the late 0, which then want different return states). Count:
+     register 6, `(1, q)`, marks 4, current cell 4, crossings 4, returns 4,
+     blank 2 = 25 of 25 live entries, with no arming and no halt.
+   - Run through D6's three forms instead, a pair takes three 0-commands
+     and ends on the move entry. No assignment found.
+2. **Reversed layout.** The command has to be carried back across the
+   register. The two-state register's right sweep uses the state as the
+   running XOR (and `q` as its zig-zag); nothing is left to carry with.
+3. **Polarity so that an exit entry is also the first cell of a pair.** There
+   is no exit entry here that writes: the marks pass the command through
+   and the far end is the blank's two entries. Not applicable.
+4. **Halt from a move that finds no next cell.** That is D6's first corner:
+   the arming step is state 0 stepping onto the blank, which is the far
+   end's state-0 append (a `0` in D6, the pair's first cell under device 1).
+   Same collision either way.
