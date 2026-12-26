@@ -448,6 +448,14 @@ UTM encoders (`StandardUTMWitness` / `UniformUTMWitness`) must be computable
   `M2N14/Register.lean`. The translation meets both conditions:
   `Utmost/GeneraToGrill/Pad.lean` (`halts_iff_pad`, `spaced_word`), composed
   in `Utmost/GrillTagUniversality.lean` (`SpacedGrillWitness.toUniform`).
+- `Universality/M8N3.lean` — a machine with 8 states and 3 symbols, found
+  here on 2026-12-25: `M8N3.uniformWitness : UniformUTMWitness M8N3.machine`
+  (and `M8N3.witness`). It simulates Grill Tag on every word and on
+  programs whose weight is a power of two (`M8N3.halts_iff`, and through it
+  `M8N3.spacedWitness`); `M8N3/Program.lean` has the command string,
+  `M8N3/Machine.lean` the leftward register pass, the commands and a run.
+  It uses the register lemmas of `M2N14/Register.lean` and the register
+  size of `M3N8/Skip.lean`, and the same bridge as `M3N8`.
 - `Universality/M3N9.lean` — Kudlek and Rogozhin's machine with 3 states and
   9 symbols is a standard universal Turing machine:
   `M3N9.uniformWitness : UniformUTMWitness M3N9.machine` (and `M3N9.witness`,

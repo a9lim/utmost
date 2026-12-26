@@ -107,6 +107,46 @@ Last updated: 2026-12-25.
   possible: for the one-state machine that halts at once the register is
   2²⁷ cells. No person has read the proof.
 
+- **Found and Lean-verified in this repo:** `(8, 3)` (2026-12-25). The
+  machine
+  `0RC1LA2LB_0RD2LB1LA_0RE1RC2RC_1RF1RD2RD_---1RD2LH_2LH0RG0RH_2LH1RG2RG_0LA1LH2LH`
+  (23 instructions and one halt, every entry used) is a standard universal
+  machine: `Utmost.M8N3.uniformWitness : UniformUTMWitness M8N3.machine`
+  and `M8N3.witness` (`lean/Universality/M8N3.lean`; axioms `propext`,
+  `Quot.sound`, no `Classical.choice`; the encoder is computable). It
+  replaces `(9, 3)` (Neary and Woods 2009) on the antichain.
+  `universality/8x3.md` is the account.
+
+  It is the second recut of the day and stands on the first: ais523's
+  register and Grill Tag, programs of power-of-two weight with no padding,
+  and a late 0 in the queue. Its own part is the layout. The register is
+  swept away from the word, so the cells already read are zeros at the end
+  where the sweep starts and cost no entry; the queue is Grill Tag's own,
+  one cell for each cell, with the bits inverted, so that the entry that
+  turns the separator into garbage also writes the first cell of a pair.
+  It is right on every word (`M8N3.halts_iff`), so of the two conditions
+  of `SpacedGrillWitness` it needs only the one on programs.
+
+  How it was found: the lane on few symbols had been stopped by a
+  safeguard in the afternoon with one count (12 states); a9 asked for it
+  again after `(3, 8)`. The second agent recounted under the two changes,
+  ran a nine-state design on the reversed layout of the first
+  four-and-five-state lane, and found the inversion while looking for the
+  one entry it was over: 38 minutes. The proof was another agent, ten
+  minutes, 873 lines, on the pattern of `M3N8`.
+
+  What has checked it: the Lean kernel (the default `lake build`, 138
+  jobs, no warning). Before the proof, the lane's tests, rerun (618
+  systems and 8 long programs; all 8,757 systems of weight up to 8 on
+  words of up to 5 cells; 120 systems on the Rust engine from another
+  start), and a test written separately from the table string and the
+  definition of Grill Tag (4,372 systems, 167,000 moves, every entry
+  reached, the halt only at `(E0, _)`; three tables with one entry changed
+  all fail it). The Lean encoder gives the tapes and step counts of that
+  separate simulator on the five examples the kernel evaluates. A search
+  through Gemini reports nothing earlier in the cell (below). No person
+  has read the proof.
+
 - **Lean-verified in this repo, machine and argument by ais523:** `(2, 14)`
   (2026-12-25). The machine
   `1LA0LB3LA2RA6RA7RA8LA9LA7RA6RAaRBcLAbLAcRB_---7RA2LA2RB2LB2RA4LB5LB7RB6RB---dRAbRB---`
@@ -302,7 +342,8 @@ see `universality/2x16.md`, `3x8-tag.md`, `4x5.md`, `14x2.md`):
    two and three symbols were started the same day; their notes are
    `universality/grill/recut-*.md`. Where they stand:
 
-   - **Three symbols: a candidate at `(8, 3)`, tested, not proved.** `INV`,
+   - **Three symbols: `(8, 3)`, proved the same evening** (the antichain
+     section above). As it stood when found: `INV`,
      `0RC1LA2LB_0RD2LB1LA_0RE1RC2RC_1RF1RD2RD_---1RD2LH_2LH0RG0RH_2LH1RG2RG_0LA1LH2LH`,
      symbols `_ 0 1`, states `L0 L1 R0 R1 E0 E1 A W`; 23 instructions and
      the halt `(E0, _)`, every entry used
@@ -324,8 +365,7 @@ see `universality/2x16.md`, `3x8-tag.md`, `4x5.md`, `14x2.md`):
      written independently by the coordinator from the table string and
      the definition of Grill Tag (4,372 systems, registers of 1 to 64
      cells, 167,000 moves compared, every entry reached, the halt only at
-     `(E0, _)`; three tables with one entry changed all fail it). The table
-     cell stays `C!` until the kernel has it. The lane found no route to
+     `(E0, _)`; three tables with one entry changed all fail it). The lane found no route to
      `(7, 3)` (three entries over) and estimates 16 to 18 states for two
      symbols.
    - **Two states with the two changes: no machine below 14 symbols.**
@@ -774,7 +814,8 @@ Lean, one machine at a time (`decidability/certificates.md`):
 4. **Knees of the staircase:** `(3, 9) → (3, 8)` (done 2026-12-25 on the
    Grill Tag architecture, see the antichain section; what follows on
    `(3, 8)` is the earlier work on 2-tag systems),
-   `(9, 3) → (8, 3)`, and breaking the product-24 / 22-instruction floor with
+   `(9, 3) → (8, 3)` (done the same evening on the same architecture), and
+   breaking the product-24 / 22-instruction floor with
    `(4, 5)` or `(5, 4)` (product 20). A third attempt at `(3, 8)` (2026-12-25,
    `universality/3x8-tag.md`, T1 to T9) found no machine and proved nothing. The
    `(2, 17)` move does not apply to `(3, 9)`: no symbol there is used only

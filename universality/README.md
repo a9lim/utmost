@@ -54,7 +54,8 @@ A fourth asks for less (`lean/Utmost/GrillTagSpaced.lean`): a
 by a `0` and on programs whose weight is a power of two. The translation
 meets both (`GeneraToGrill/Pad.lean`), so `SpacedGrillWitness.toUniform`
 makes such a machine universal too. A machine on this bridge needs neither
-to invert the word nor to pad the program; `(3, 8)` is the first.
+to invert the word nor to pad the program; `(3, 8)` is the first. `(8, 3)`
+is the second, and uses only the condition on programs.
 
 The first machine proved this way is Kudlek and Rogozhin's `(3, 9)`:
 `lean/Universality/M3N9.lean` gives `M3N9.witness : StandardUTMWitness
@@ -79,14 +80,16 @@ Exchange and proved here in Lean on 2026-12-25 ([`2x14.md`](2x14.md)); and
 `(2, 17)`, found here the same day on Rogozhin's design, before we knew of
 the first. And on 2026-12-25 a recut of ais523's machine for three states
 gave `(3, 8)`, found and proved here ([`3x8.md`](3x8.md)): the first move
-of the three-state record since 2002. The antichain now:
+of the three-state record since 2002. A second recut the same evening, for
+three symbols, gave `(8, 3)` ([`8x3.md`](8x3.md)), below Neary and Woods's
+`(9, 3)` of 2009. The antichain now:
 
 | Current record | Product `m·n` | Year & method | Priority targets |
 |---|---:|---|---|
 | `(2, 14)` | 28 | ais523 2023 (Grill Tag; proved here 2026-12-25, `2x14.md`); on 2-tag systems `(2, 17)`, this repository, and `(2, 18)`, Rogozhin 1996 | **`(2, 13)`** |
 | `(15, 2)` | 30 | Neary & Woods 2009 (bi-tag) | **`(14, 2)` … `(11, 2)`** (binary flagship) |
 | `(3, 8)` | 24 | this repository, 2026-12-25 (Grill Tag on spaced words, `3x8.md`); before it `(3, 9)`, Kudlek & Rogozhin 2002 (2-tag) | **`(3, 7)`** (one entry short on this design: the halt) |
-| `(9, 3)` | 27 | Neary & Woods 2009 (bi-tag) | **`(8, 3)`**, **`(7, 3)`** |
+| `(8, 3)` | 24 | this repository, 2026-12-25 (Grill Tag, register swept away from the word, `8x3.md`); before it `(9, 3)`, Neary & Woods 2009 (bi-tag) | **`(7, 3)`** (three entries short on this design) |
 | `(5, 5)` | 25 | Neary & Woods 2009 (bi-tag, 22 instr) | **`(5, 4)`** (product 20) |
 | `(4, 6)` | 24 | Rogozhin 1996 (2-tag, 22 instr) | **`(4, 5)`** (product 20) |
 | `(6, 4)` | 24 | Neary & Woods 2009 (bi-tag) | **`(5, 4)`** (product 20) |
@@ -117,6 +120,7 @@ where the known constructions have slack.
 
 - [`3x8.md`](3x8.md) — the `(3, 8)` machine: the table, how it works, why
   it is universal, what has checked it.
+- [`8x3.md`](8x3.md) — the `(8, 3)` machine, in the same form.
 
 Attempts below the frontier on 2-tag and bi-tag systems, none of which found
 a machine (2026-12-25); each records its designs and the exact point where
