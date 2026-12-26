@@ -45,3 +45,5 @@ import Utmost.TagToBiTag
 import Utmost.BiTagUniversality
 import Utmost.NearyWoods
 import Utmost.Carry
+import Utmost.GrillTag
+import Utmost.GeneraTag
