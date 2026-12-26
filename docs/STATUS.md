@@ -371,6 +371,33 @@ see `universality/2x16.md`, `3x8-tag.md`, `4x5.md`, `14x2.md`):
      `(E0, _)`; three tables with one entry changed all fail it). The lane found no route to
      `(7, 3)` (three entries over) and estimates 16 to 18 states for two
      symbols.
+   - **Where the architecture stands at the end of 2026-12-25.** Two cells
+     moved, `(3, 8)` and `(8, 3)`. The others it was tried on are short by
+     a few entries each, on tested tables: `(3, 7)` by one (the halt),
+     `(2, 13)` by one (the halt again), `(7, 3)` by three, `(4, 5)` and
+     `(5, 4)` by two or more after three lanes. The lanes' accounts agree
+     on why: a grill has odd length, so a machine needs two kinds of
+     append, and the halt needs an entry of its own. Three of them ended on
+     the same lead, none followed: change the system and not the machine.
+     Tables that fill their cell exactly run something close to Grill Tag
+     (appendants `(0 1)^n` with no separator, which is a counter; unary
+     appendants; a read 1 that changes the next cell instead of appending
+     the delimiter), and whether any such system is universal is not
+     known. One thing left that is only a proof: the two `(4, 6)` machines
+     of the first lane need exactly the programs `SpacedGrillWitness`
+     supplies, so `(4, 6)`, which is `U` by Rogozhin and not kernel-checked,
+     could be made `U★` by one machine proof. That checks a known cell and
+     moves none.
+   - **Four and five states with the devices of `(8, 3)`: no machine.**
+     `universality/grill/recut-4-5-inv.md`, the third lane on these cells.
+     `P55` at `(5, 5)`, 23 instructions and a halt, agrees with Grill Tag
+     on 615 systems and three long programs (rerun); it is right on every
+     word, with the queue in its own two symbols and no separator. `D45`
+     is `P55` without its fifth state: all 20 entries of `(4, 5)`, no
+     halt, and a different system (a 1 at run `n` appends `(0 1)^n`). On
+     this layout four states have one crosser where a grill needs two, and
+     `(5, 4)` has one spare symbol for two cell values; both arguments are
+     by hand.
    - **Two states with the two changes: no machine below 14 symbols.**
      `universality/grill/recut-2-states.md`. `D1`, the `(2, 14)` with skip
      tag and no padding, passes 613 systems (rerun) and is still 14
