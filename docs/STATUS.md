@@ -292,6 +292,37 @@ see `universality/2x16.md`, `3x8-tag.md`, `4x5.md`, `14x2.md`):
    two and three symbols were started the same day; their notes are
    `universality/grill/recut-*.md`. Where they stand:
 
+   - **Three symbols: a candidate at `(8, 3)`, tested, not proved.** `INV`,
+     `0RC1LA2LB_0RD2LB1LA_0RE1RC2RC_1RF1RD2RD_---1RD2LH_2LH0RG0RH_2LH1RG2RG_0LA1LH2LH`,
+     symbols `_ 0 1`, states `L0 L1 R0 R1 E0 E1 A W`; 23 instructions and
+     the halt `(E0, _)`, every entry used
+     (`universality/grill/recut-few-symbols.md`, sections 2 to 7; the second
+     attempt at this lane, which a9 asked for). `(9, 3)` (Neary and Woods
+     2009) is the smallest known. The tape is `_ GER 0^k _ c unread _`: the
+     register is swept leftward, and consumed cells become leading zeros of
+     the sweep. It keeps Grill Tag's own queue and one more 0, with the
+     bits inverted, one tape cell per cell; a run `n` is the commands
+     `0^n 1`; command 0 appends a pair `1 0` if the current cell is a 1, and
+     command 1 moves on to the next cell and appends the late 0 if the cell
+     was a 1. So it uses the first of the two changes only (no padding): it
+     is right on every word, and on programs whose command string has
+     length `2^m`, which gives a `SpacedGrillWitness` and with it
+     universality by the bridge already proved. What has been run: the
+     lane's tests (618 systems and 8 long programs; all 8,757 systems of
+     weight up to 8 on words of up to 5 cells; 120 systems on the Rust
+     engine from another start), rerun by the coordinator; and a test
+     written independently by the coordinator from the table string and
+     the definition of Grill Tag (4,372 systems, registers of 1 to 64
+     cells, 167,000 moves compared, every entry reached, the halt only at
+     `(E0, _)`; three tables with one entry changed all fail it). The table
+     cell stays `C!` until the kernel has it. The lane found no route to
+     `(7, 3)` (three entries over) and estimates 16 to 18 states for two
+     symbols.
+   - **Four and five states with the two changes: 22 entries again.**
+     `universality/grill/recut-4-5-skip.md`. `S55` at `(5, 5)`, 22 entries,
+     agrees with Grill Tag on 616 systems (rerun); `T45b` fills all 20
+     entries of `(4, 5)` and lacks the state that appends the 0 ending each
+     grill. `(5, 4)` was argued by hand only.
    - **Four and five states: no machine in `(4, 5)` or `(5, 4)`.** The lane
      built and tested four machines on the architecture, all in cells that
      are universal already: `(4, 7)` with 27 entries and `(5, 6)` with 23,
@@ -318,9 +349,10 @@ see `universality/2x16.md`, `3x8-tag.md`, `4x5.md`, `14x2.md`):
      run 1. A variant of `runs` with run 1 as a free parameter would need
      those lemmas restated and nothing else, and a witness for programs of
      command length `2^m` in place of `GrillTagUTMWitness`.
-   - **Few symbols: ended early, no machine.** The agent was stopped by an
-     API safeguard. Its one number: about 12 states and 34 entries for the
-     natural three-symbol design, against 8 and 24.
+   - **Few symbols, first attempt: ended early, no machine.** The agent was
+     stopped by an API safeguard. Its one number: about 12 states and 34
+     entries for the natural three-symbol design, against 8 and 24. The
+     second attempt is the `(8, 3)` candidate above.
    - **Three states: `(3, 8)`, proved the same evening** (the antichain
      section above). As it stood when found: `G38`,
      `0RB1LA2LA5LA6LA3LA4LA---_7LA1RB2RC5RB6RB5LA4RB6RB_---2RC1RB5RC6RC5RA3RC5RB`,
