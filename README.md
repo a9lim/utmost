@@ -6,29 +6,30 @@ deterministic Turing machines (finite input on a blank tape, explicit halting
 transition), with a fast zero-dependency Rust simulator/emitter and a
 standalone Lean 4 proof kernel (no Mathlib, no `sorry`).
 
-## Frontier table (`m ∈ [2, 14]` states × `n ∈ [2, 17]` symbols)
+## Frontier table (`m ∈ [2, 14]` states × `n ∈ [2, 14]` symbols)
 
-Everything outside this rectangle is already settled: `m = 1` (Hermann 1968)
+Everything outside this square is already settled: `m = 1` (Hermann 1968)
 and `n = 1` (trivial) are **decidable**; `m ≥ 15, n ≥ 2` (Neary & Woods 2009)
-and `n ≥ 18, m ≥ 2` (Rogozhin 1996) are **standard universal**. The two
-decidable families are kernel-checked here for every `n` and every `m`
+and `n ≥ 15, m ≥ 2` (dominated by `(2, 14)`, ais523 2023, proved here; also
+`(2, 17)` proved here and `(2, 18)`, Rogozhin 1996) are **standard universal**.
+The two decidable families are kernel-checked here for every `n` and every `m`
 (`lean/Decidability/OneState.lean`, `lean/Decidability/OneSymbol.lean`).
 
-| m \ n | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 | 13 | 14 | 15 | 16 | 17 |
-|------:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|
-| **2** | D★ | D★ | c | c | c | c | C | C | C | C | C | C | U★ | U | U | U★ |
-| **3** | D★ | c | C | C | C | C | U★ | U★ | U | U | U | U | U | U | U | U |
-| **4** | ? | c | C | C | U | U | U | U | U | U | U | U | U | U | U | U |
-| **5** | c | C | C! | U★ | U | U | U | U | U | U | U | U | U | U | U | U |
-| **6** | c | C! | U | U | U | U | U | U | U | U | U | U | U | U | U | U |
-| **7** | c | C! | U | U | U | U | U | U | U | U | U | U | U | U | U | U |
-| **8** | c | U★ | U | U | U | U | U | U | U | U | U | U | U | U | U | U |
-| **9** | c | U | U | U | U | U | U | U | U | U | U | U | U | U | U | U |
-| **10** | C | U | U | U | U | U | U | U | U | U | U | U | U | U | U | U |
-| **11** | C | U | U | U | U | U | U | U | U | U | U | U | U | U | U | U |
-| **12** | C | U | U | U | U | U | U | U | U | U | U | U | U | U | U | U |
-| **13** | C! | U | U | U | U | U | U | U | U | U | U | U | U | U | U | U |
-| **14** | C! | U | U | U | U | U | U | U | U | U | U | U | U | U | U | U |
+| m \ n | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 | 13 | 14 |
+|------:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|
+| **2** | D★ | D★ | c | c | c | c | C | C | C | C | C | C | U★ |
+| **3** | D★ | c | C | C | C | C | U★ | U★ | U | U | U | U | U |
+| **4** | ? | c | C | C | U | U | U | U | U | U | U | U | U |
+| **5** | c | C | C! | U★ | U | U | U | U | U | U | U | U | U |
+| **6** | c | C! | U | U | U | U | U | U | U | U | U | U | U |
+| **7** | c | C! | U | U | U | U | U | U | U | U | U | U | U |
+| **8** | c | U★ | U | U | U | U | U | U | U | U | U | U | U |
+| **9** | c | U | U | U | U | U | U | U | U | U | U | U | U |
+| **10** | C | U | U | U | U | U | U | U | U | U | U | U | U |
+| **11** | C | U | U | U | U | U | U | U | U | U | U | U | U |
+| **12** | C | U | U | U | U | U | U | U | U | U | U | U | U |
+| **13** | C! | U | U | U | U | U | U | U | U | U | U | U | U |
+| **14** | C! | U | U | U | U | U | U | U | U | U | U | U | U |
 
 **Key** (monotonicity: `U` propagates up-right; `D` propagates down-left):
 
