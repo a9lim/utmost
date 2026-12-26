@@ -841,6 +841,16 @@ Lean, one machine at a time (`decidability/certificates.md`):
    used there too. A by-product, tested on four patterns and not proved:
    the `(15, 2)` table simulates 2-tag systems directly when separators are
    one cell, so its proof could go through `TwoTag`.
+   A second attempt (2026-12-26, `universality/grill/recut-2-symbols.md`),
+   on Grill Tag with the devices of `(8, 3)`: no machine below 15 states.
+   The register needs a marker and a value for every bit (no pair of cells
+   can be kept out of it, `14x2.md` 6.1), so sweep, carry and return each
+   walk in pairs, ten states before the word is touched. A table of 17
+   states and 34 entries, all used, agrees with Grill Tag on 608 systems
+   (`scripts/grill/recut-2sym/c1.py`); it is in a cell that is universal
+   already. A token program in place of the register counts to 15 at
+   best. Left as a guess: a system made for binary cells, in which the
+   front letter is the last cell of a sweep toward the word.
 4. **Knees of the staircase:** `(3, 9) → (3, 8)` (done 2026-12-25 on the
    Grill Tag architecture, see the antichain section; what follows on
    `(3, 8)` is the earlier work on 2-tag systems),

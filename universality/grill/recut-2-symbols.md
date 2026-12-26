@@ -178,3 +178,30 @@ is not in use. One entry short, as there.
   designs is section 3's: one prefix-XOR sweep toward the word that takes
   the front letter as its last cell. It has no carry-back, no dispatch and
   no separator, about ten states by count, and nothing says it computes.
+
+## 7. The table of section 4, run [ran]
+
+`../scripts/grill/recut-2sym/c1.py` is the table of section 4 with the
+seventeenth state `X`: `W` on the separator hands to `X`, which starts the
+sweep on a 0 and halts on a 1. A 1 stands left of the register's left end,
+where nothing else goes; when the last letter is consumed no separator is
+left, and the return walks the whole tape and finds it.
+
+    0LC1LD_1LD0LC_0RE1LA_0RF1LB_0RG1RG_0RH1RH_0RI1RE_1RJ1RF_0LO1RM_0RL0LK_1LO0RF_0LP0LA_1RK1RN_0RM1RM_0LQ1LP_0LO1LO_0LC---
+
+States in order `L0 L1 M0 M1 R'0 R'1 R0 R1 E0 E1 U Z P P' W W' X`; 33
+instructions and the halt, every entry used (`utmost parse` reads it as 17
+states, 2 symbols). It was right the first time it ran: 8 edge cases and
+600 random systems (one to six runs of 0 to 3 with weight a power of two,
+spaced words of up to five letters), 461 halt with the machine's queue
+equal to Grill Tag's word and one more 0 at every consumption, 147 run on
+past 60 dequeues and agree on every queue reached. 2 s.
+
+This is a `(17, 2)` machine in a cell that is universal already. It moves
+nothing; it makes the count of section 4 a fact about one table.
+
+What I tried on it for a state [hand]: `P`/`P'` are `R1`/`R'1` except at the
+end of the queue, where one writes the value of a `B` and the other leaves
+an `A`, and the return passes that cell in a state that skips; `X` on 0 is
+`L0` on 0, and `X` is there for the halt alone; `W'`/`W` are `L0`/`M0` except
+on a `B`. Each pair differs in one entry that is used.
