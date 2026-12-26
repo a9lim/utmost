@@ -318,6 +318,12 @@ see `universality/2x16.md`, `3x8-tag.md`, `4x5.md`, `14x2.md`):
      cell stays `C!` until the kernel has it. The lane found no route to
      `(7, 3)` (three entries over) and estimates 16 to 18 states for two
      symbols.
+   - **Two states with the two changes: no machine below 14 symbols.**
+     `universality/grill/recut-2-states.md`. `D1`, the `(2, 14)` with skip
+     tag and no padding, passes 613 systems (rerun) and is still 14
+     symbols. `D6` at 13 symbols agrees with the queue at every read on 206
+     systems but has no reachable halt: it uses all 25 entries a two-state
+     register leaves live and needs a 26th. Two leads are in the notes.
    - **Four and five states with the two changes: 22 entries again.**
      `universality/grill/recut-4-5-skip.md`. `S55` at `(5, 5)`, 22 entries,
      agrees with Grill Tag on 616 systems (rerun); `T45b` fills all 20
