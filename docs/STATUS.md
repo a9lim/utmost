@@ -228,7 +228,31 @@ see `universality/2x16.md`, `3x8.md`, `4x5.md`, `14x2.md`):
    `GrillTagUTMWitness.toUniform`, so a recut needs a table, an encoder and
    one simulation proof. Attempts at three states, at four and five, and at
    two and three symbols were started the same day; their notes are
-   `universality/grill/recut-*.md`.
+   `universality/grill/recut-*.md`. Where they stand:
+
+   - **Four and five states: no machine in `(4, 5)` or `(5, 4)`.** The lane
+     built and tested four machines on the architecture, all in cells that
+     are universal already: `(4, 7)` with 27 entries and `(5, 6)` with 23,
+     which take every program and word, and two at `(4, 6)` with 23 entries
+     that take programs whose command string has length `2^m`. Each agrees
+     with a Grill Tag reference at every dequeue on 400 random systems
+     (rerun by the coordinator). Its accounting puts a complete machine at
+     22 entries or more; the target cells have 20. Three things it found
+     forced: a second kind of trip (a grill has odd length), padding to a
+     power of two (any such sweep has orbits of length `2^m`), and for the
+     padding a third gate form or a phase cell.
+   - **A route past the padding, not proved.** In a program compiled from
+     Genera Tag many runs are never read on a 1 (a probe on six systems; it
+     is what the wiki's construction says of the odd runs below 17). Such a
+     run can take any length, which pads the command string. So a machine
+     without padding would still be universal through a bridge that proves
+     one run dead: a change to `GeneraToGrill`, not to the machine. It
+     matters most for `(3, 8)`, which has 24 entries where the two `(4, 6)`
+     machines use 23.
+   - **Few symbols: ended early, no machine.** The agent was stopped by an
+     API safeguard. Its one number: about 12 states and 34 entries for the
+     natural three-symbol design, against 8 and 24.
+   - **Three states: a second attempt is running.** The first wrote nothing.
 
 The writeup below says a search found no published standard universal
 machine under 18 symbols and that `(2, 17)` lowers the two-state record. Both
