@@ -206,6 +206,16 @@ Last updated: 2026-12-25.
   concerns instruction counts and not cells; a universal 2-tag system with
   six symbols by wraitii (esolangs `UT6`, November 2026); and a cross-post
   of the `(2, 14)` on cstheory.stackexchange.com (answer 53371).
+
+  A third search the same evening, for the `(8, 3)` candidate, asked for
+  any standard universal machine with three symbols and eight states or
+  fewer, and again for `(14, 2)`, `(5, 4)` and `(4, 5)` and below. It
+  reports none, and that the bbchallenge wiki (edited 2026-11-20) and
+  Wikipedia still list `(9, 3)`. One thing to know: Watanabe (1972)
+  mentions a `(7, 3)` machine with 21 rules whose details Neary and Woods
+  could not find; their survey (arXiv 1110.2230, footnote 3) takes it to be
+  semi-weakly universal, like his `(5, 4)`. The pages were not opened
+  here: a report, not a check.
 - **Lean-verified in this repo:** `(3, 9)` (2026-12-24). Kudlek and
   Rogozhin's machine
   `8LA8LA7RA4RA3LA4RA2LB1LC0RA_2LB0RB0RB5LC5LB4RB7RB8LB7RB_6LC1RC---8RA5LC3RC1RA1LC5LB`
