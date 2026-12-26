@@ -44,12 +44,21 @@ impl TmConfig {
     /// `cells` on an otherwise blank tape, scanning `cells[head]`.
     pub fn new(state: u8, cells: &[u8], head: usize) -> Self {
         assert!(head < cells.len() || (cells.is_empty() && head == 0));
-        let mut left: Vec<u8> = cells[..head.min(cells.len())].iter().rev().copied().collect();
+        let mut left: Vec<u8> = cells[..head.min(cells.len())]
+            .iter()
+            .rev()
+            .copied()
+            .collect();
         let h = cells.get(head).copied().unwrap_or(0);
         let mut right: Vec<u8> = cells.get(head + 1..).unwrap_or(&[]).to_vec();
         trim(&mut left);
         trim(&mut right);
-        TmConfig { state, left, head: h, right }
+        TmConfig {
+            state,
+            left,
+            head: h,
+            right,
+        }
     }
 
     /// The non-blank stretch of the tape, left to right, with the scanned
@@ -80,7 +89,12 @@ impl TmConfig {
                         pop_near(&mut right)
                     }
                 };
-                Some(TmConfig { state: next, left, head, right })
+                Some(TmConfig {
+                    state: next,
+                    left,
+                    head,
+                    right,
+                })
             }
         }
     }
@@ -157,12 +171,54 @@ fn plain_rule(m: &Machine, x: u8, sym: u8) -> Option<(Write, Name)> {
     };
     Some(match (m.trans(x, read), sym) {
         (Action::Halt, s) => (Write::One(s), Name::Halt),
-        (Action::Step { write, dir: Dir::Right, next }, Z | O) => (Write::One(write), Name::Plain(next)),
-        (Action::Step { write, dir: Dir::Right, next }, L) => (Write::Two(L, write), Name::Plain(next)),
-        (Action::Step { write, dir: Dir::Right, next }, _) => (Write::Two(write, R), Name::Round(next)),
-        (Action::Step { write, dir: Dir::Left, next }, Z | O) => (Write::One(M), Name::Carry(next, write)),
-        (Action::Step { write, dir: Dir::Left, next }, L) => (Write::Two(L, M), Name::Carry(next, write)),
-        (Action::Step { write, dir: Dir::Left, next }, _) => (Write::Two(M, write), Name::Carry(next, R)),
+        (
+            Action::Step {
+                write,
+                dir: Dir::Right,
+                next,
+            },
+            Z | O,
+        ) => (Write::One(write), Name::Plain(next)),
+        (
+            Action::Step {
+                write,
+                dir: Dir::Right,
+                next,
+            },
+            L,
+        ) => (Write::Two(L, write), Name::Plain(next)),
+        (
+            Action::Step {
+                write,
+                dir: Dir::Right,
+                next,
+            },
+            _,
+        ) => (Write::Two(write, R), Name::Round(next)),
+        (
+            Action::Step {
+                write,
+                dir: Dir::Left,
+                next,
+            },
+            Z | O,
+        ) => (Write::One(M), Name::Carry(next, write)),
+        (
+            Action::Step {
+                write,
+                dir: Dir::Left,
+                next,
+            },
+            L,
+        ) => (Write::Two(L, M), Name::Carry(next, write)),
+        (
+            Action::Step {
+                write,
+                dir: Dir::Left,
+                next,
+            },
+            _,
+        ) => (Write::Two(M, write), Name::Carry(next, R)),
     })
 }
 
@@ -209,10 +265,16 @@ impl Clockwise {
         let mut rules = Vec::with_capacity(order.len() * SYMBOLS);
         for &name in &order {
             for sym in 0..SYMBOLS as u8 {
-                rules.push(rule_of(m, name, sym).map(|(write, next)| Rule { write, next: index[&next] }));
+                rules.push(rule_of(m, name, sym).map(|(write, next)| Rule {
+                    write,
+                    next: index[&next],
+                }));
             }
         }
-        Clockwise { names: order, rules }
+        Clockwise {
+            names: order,
+            rules,
+        }
     }
 
     pub fn halt(&self) -> usize {
@@ -221,7 +283,11 @@ impl Clockwise {
 
     /// The clockwise configuration standing for a source configuration.
     pub fn encode(&self, c: &TmConfig) -> CwConfig {
-        let state = self.names.iter().position(|&n| n == Name::Plain(c.state)).expect("unreachable start state");
+        let state = self
+            .names
+            .iter()
+            .position(|&n| n == Name::Plain(c.state))
+            .expect("unreachable start state");
         let mut tape = VecDeque::new();
         tape.push_back(c.head);
         tape.extend(c.right.iter().copied());
@@ -274,12 +340,21 @@ impl Clockwise {
         } else if at == ring.len() - 1 {
             (cells.iter().rev().copied().collect(), 0, Vec::new())
         } else {
-            (cells[..at - 1].iter().rev().copied().collect(), cells[at - 1], cells[at..].to_vec())
+            (
+                cells[..at - 1].iter().rev().copied().collect(),
+                cells[at - 1],
+                cells[at..].to_vec(),
+            )
         };
         trim(&mut left);
         trim(&mut right);
         // A halted machine has no state; report the sentinel `u8::MAX`.
-        Some(TmConfig { state: state.unwrap_or(u8::MAX), left, head, right })
+        Some(TmConfig {
+            state: state.unwrap_or(u8::MAX),
+            left,
+            head,
+            right,
+        })
     }
 
     /// The bi-tag system simulating this machine: `A` is the tape alphabet,
@@ -291,10 +366,21 @@ impl Clockwise {
             for i in 0..SYMBOLS as u32 {
                 prods.push(match self.rules[j as usize * SYMBOLS + i as usize] {
                     None => Prod::One { k: i, m: j },
-                    Some(Rule { write: Write::One(k), next }) => Prod::One { k: k as u32, m: next as u32 },
-                    Some(Rule { write: Write::Two(v, k), next }) => {
-                        Prod::Two { v: v as u32, k: k as u32, m: next as u32 }
-                    }
+                    Some(Rule {
+                        write: Write::One(k),
+                        next,
+                    }) => Prod::One {
+                        k: k as u32,
+                        m: next as u32,
+                    },
+                    Some(Rule {
+                        write: Write::Two(v, k),
+                        next,
+                    }) => Prod::Two {
+                        v: v as u32,
+                        k: k as u32,
+                        m: next as u32,
+                    },
                 });
             }
         }
@@ -324,7 +410,11 @@ pub struct ChainReport {
 /// side for at most `max_tm_steps` source steps, checking that each level
 /// passes through exactly the configurations of the level above, in order,
 /// and that all three halt together.
-pub fn check_chain(m: &Machine, start: &TmConfig, max_tm_steps: u64) -> Result<ChainReport, String> {
+pub fn check_chain(
+    m: &Machine,
+    start: &TmConfig,
+    max_tm_steps: u64,
+) -> Result<ChainReport, String> {
     let cw = Clockwise::from_tm(m, start.state);
     let bt = cw.to_bitag();
     let mut tm = start.clone();
@@ -333,8 +423,15 @@ pub fn check_chain(m: &Machine, start: &TmConfig, max_tm_steps: u64) -> Result<C
     if !bt.is_config(w.clone().make_contiguous()) {
         return Err("initial bi-tag word is not a configuration".into());
     }
-    let mut rep = ChainReport { tm_steps: 0, tm_halted: false, cw_steps: 0, bitag_steps: 0 };
-    let decoded = cw.decode(&c).ok_or("initial clockwise configuration does not decode")?;
+    let mut rep = ChainReport {
+        tm_steps: 0,
+        tm_halted: false,
+        cw_steps: 0,
+        bitag_steps: 0,
+    };
+    let decoded = cw
+        .decode(&c)
+        .ok_or("initial clockwise configuration does not decode")?;
     if decoded != tm {
         return Err(format!("initial decode mismatch: {decoded:?} vs {tm:?}"));
     }
@@ -345,7 +442,10 @@ pub fn check_chain(m: &Machine, start: &TmConfig, max_tm_steps: u64) -> Result<C
         let mut inner = 0u64;
         loop {
             if cw.step(&mut c).is_none() {
-                return Err(format!("clockwise machine stuck in {:?}", cw.names[c.state]));
+                return Err(format!(
+                    "clockwise machine stuck in {:?}",
+                    cw.names[c.state]
+                ));
             }
             rep.cw_steps += 1;
             inner += 1;
@@ -355,11 +455,15 @@ pub fn check_chain(m: &Machine, start: &TmConfig, max_tm_steps: u64) -> Result<C
             }
             rep.bitag_steps += 1;
             while !matches!(w.front(), Some(Sym::E(_))) {
-                bt.step(&mut w).ok_or("bi-tag system stuck while rotating")?;
+                bt.step(&mut w)
+                    .ok_or("bi-tag system stuck while rotating")?;
                 rep.bitag_steps += 1;
             }
             if w != bitag_word(&c) {
-                return Err(format!("bi-tag word diverged from clockwise configuration at cw step {}", rep.cw_steps));
+                return Err(format!(
+                    "bi-tag word diverged from clockwise configuration at cw step {}",
+                    rep.cw_steps
+                ));
             }
             if cw.decode(&c).is_some() {
                 break;
@@ -387,7 +491,10 @@ pub fn check_chain(m: &Machine, start: &TmConfig, max_tm_steps: u64) -> Result<C
                     return Err("simulators halted but the source did not".into());
                 }
                 if got != n {
-                    return Err(format!("step {}: decode mismatch: {got:?} vs {n:?}", rep.tm_steps + 1));
+                    return Err(format!(
+                        "step {}: decode mismatch: {got:?} vs {n:?}",
+                        rep.tm_steps + 1
+                    ));
                 }
                 tm = n;
                 rep.tm_steps += 1;
@@ -423,9 +530,19 @@ mod tests {
         let rep = check_chain(&bb5, &TmConfig::new(0, &[], 0), 600).unwrap();
         assert!(!rep.tm_halted);
         assert_eq!(rep.tm_steps, 600);
-        for text in ["1RB0LA_1LA0RB", "1RB1RB_1LA1LA", "0RA0RA", "0LA0LA", "1RB0LB_1LA1RA"] {
+        for text in [
+            "1RB0LA_1LA0RB",
+            "1RB1RB_1LA1LA",
+            "0RA0RA",
+            "0LA0LA",
+            "1RB0LB_1LA1RA",
+        ] {
             let m = Machine::parse_standard(text).unwrap();
-            for (cells, head) in [(&[][..], 0usize), (&[1, 0, 1, 1][..], 2), (&[0, 0, 1][..], 0)] {
+            for (cells, head) in [
+                (&[][..], 0usize),
+                (&[1, 0, 1, 1][..], 2),
+                (&[0, 0, 1][..], 0),
+            ] {
                 let rep = check_chain(&m, &TmConfig::new(0, cells, head), 150).unwrap();
                 assert!(!rep.tm_halted, "{text}");
             }
@@ -452,7 +569,11 @@ mod tests {
                 } else {
                     Action::Step {
                         write: ((r >> 8) & 1) as u8,
-                        dir: if (r >> 16) & 1 == 0 { Dir::Left } else { Dir::Right },
+                        dir: if (r >> 16) & 1 == 0 {
+                            Dir::Left
+                        } else {
+                            Dir::Right
+                        },
                         next: ((r >> 24) % states as u64) as u8,
                     }
                 });
@@ -460,9 +581,14 @@ mod tests {
             let m = Machine::new(states, 2, table).unwrap();
             let len = (next() % 7) as usize;
             let cells: Vec<u8> = (0..len).map(|_| (next() & 1) as u8).collect();
-            let head = if len == 0 { 0 } else { (next() % len as u64) as usize };
+            let head = if len == 0 {
+                0
+            } else {
+                (next() % len as u64) as usize
+            };
             let start = TmConfig::new((next() % states as u64) as u8, &cells, head);
-            let rep = check_chain(&m, &start, 100).unwrap_or_else(|e| panic!("{}: {e}", m.format_standard()));
+            let rep = check_chain(&m, &start, 100)
+                .unwrap_or_else(|e| panic!("{}: {e}", m.format_standard()));
             halted += rep.tm_halted as u32;
         }
         assert!(halted > 50, "only {halted} random machines halted");

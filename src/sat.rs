@@ -190,7 +190,8 @@ impl Solver {
 
     /// Whether the deadline, if any, has passed.
     fn out_of_time(&self) -> bool {
-        self.deadline.is_some_and(|d| std::time::Instant::now() >= d)
+        self.deadline
+            .is_some_and(|d| std::time::Instant::now() >= d)
     }
 
     /// A fresh variable, as its positive literal.
@@ -545,7 +546,10 @@ impl Solver {
                         *arena_ptr.add(base + 1) = l0.0;
                         l0 = l1;
                     }
-                    let keep = Watch { cref: w.cref, blocker: l0 };
+                    let keep = Watch {
+                        cref: w.cref,
+                        blocker: l0,
+                    };
                     let v0 = *val_ptr.add(l0.code());
                     if v0 == 1 {
                         *ws_ptr.add(j) = keep;
@@ -814,7 +818,13 @@ impl Solver {
         let mut order: Vec<(u32, f32, u32)> = self
             .learnts
             .iter()
-            .map(|&c| (self.arena[c as usize + 1] >> 1, f32::from_bits(self.arena[c as usize + 2]), c))
+            .map(|&c| {
+                (
+                    self.arena[c as usize + 1] >> 1,
+                    f32::from_bits(self.arena[c as usize + 2]),
+                    c,
+                )
+            })
             .collect();
         order.sort_unstable_by(|a, b| {
             a.0.cmp(&b.0)
@@ -982,7 +992,8 @@ impl Solver {
             }
             let Some(l) = next else {
                 self.model.clear();
-                self.model.extend((0..self.num_vars()).map(|v| self.val[2 * v] == 1));
+                self.model
+                    .extend((0..self.num_vars()).map(|v| self.val[2 * v] == 1));
                 self.cancel_until(0);
                 return Outcome::Sat;
             };
@@ -1015,7 +1026,10 @@ impl Default for Nat {
 impl Nat {
     #[inline]
     fn zero() -> Self {
-        Nat(NatRepr::Inline { len: 0, buf: [Lit(0); NAT_INLINE] })
+        Nat(NatRepr::Inline {
+            len: 0,
+            buf: [Lit(0); NAT_INLINE],
+        })
     }
 
     #[inline]
@@ -1030,7 +1044,10 @@ impl Nat {
         if s.len() <= NAT_INLINE {
             let mut buf = [Lit(0); NAT_INLINE];
             buf[..s.len()].copy_from_slice(s);
-            Nat(NatRepr::Inline { len: s.len() as u8, buf })
+            Nat(NatRepr::Inline {
+                len: s.len() as u8,
+                buf,
+            })
         } else {
             Nat(NatRepr::Heap(s.to_vec()))
         }
@@ -1103,7 +1120,10 @@ impl Solver {
                 *slot = self.new_var();
             }
             self.chain(&buf[..max]);
-            Nat(NatRepr::Inline { len: max as u8, buf })
+            Nat(NatRepr::Inline {
+                len: max as u8,
+                buf,
+            })
         } else {
             let v: Vec<Lit> = (0..max).map(|_| self.new_var()).collect();
             self.chain(&v);
@@ -1126,7 +1146,10 @@ impl Solver {
     #[inline]
     fn split<'a>(&self, a: &'a Nat) -> (usize, &'a [Lit]) {
         let slice = a.as_slice();
-        let lead = slice.iter().take_while(|&&l| self.fixed(l) == Some(true)).count();
+        let lead = slice
+            .iter()
+            .take_while(|&&l| self.fixed(l) == Some(true))
+            .count();
         let mut end = slice.len();
         while end > lead && self.fixed(slice[end - 1]) == Some(false) {
             end -= 1;
@@ -1153,7 +1176,10 @@ impl Solver {
                     buf[idx] = l;
                     idx += 1;
                 }
-                return Nat(NatRepr::Inline { len: total_len as u8, buf });
+                return Nat(NatRepr::Inline {
+                    len: total_len as u8,
+                    buf,
+                });
             }
             let mut out = Vec::with_capacity(total_len);
             out.resize(ca + cb, t);
@@ -1188,7 +1214,10 @@ impl Solver {
                 let mut buf = [t; NAT_INLINE];
                 buf[ca + cb] = s0;
                 buf[ca + cb + 1] = s1;
-                return Nat(NatRepr::Inline { len: total_len as u8, buf });
+                return Nat(NatRepr::Inline {
+                    len: total_len as u8,
+                    buf,
+                });
             }
             let mut out = Vec::with_capacity(total_len);
             out.resize(ca + cb, t);
@@ -1252,7 +1281,10 @@ impl Solver {
         if total_len <= NAT_INLINE {
             let mut buf = [t; NAT_INLINE];
             buf[ca + cb..total_len].copy_from_slice(&s);
-            Nat(NatRepr::Inline { len: total_len as u8, buf })
+            Nat(NatRepr::Inline {
+                len: total_len as u8,
+                buf,
+            })
         } else {
             let mut out = Vec::with_capacity(total_len);
             out.resize(ca + cb, t);
@@ -1285,7 +1317,10 @@ impl Solver {
                         idx += 1;
                     }
                 }
-                return Nat(NatRepr::Inline { len: len as u8, buf });
+                return Nat(NatRepr::Inline {
+                    len: len as u8,
+                    buf,
+                });
             }
             let mut out = Vec::with_capacity(len);
             for &l in other {
@@ -1419,7 +1454,9 @@ mod tests {
     /// `pigeons` pigeons into `holes` holes, at most one per hole.
     fn pigeonhole(pigeons: usize, holes: usize) -> Solver {
         let mut s = Solver::new();
-        let x: Vec<Vec<Lit>> = (0..pigeons).map(|_| (0..holes).map(|_| s.new_var()).collect()).collect();
+        let x: Vec<Vec<Lit>> = (0..pigeons)
+            .map(|_| (0..holes).map(|_| s.new_var()).collect())
+            .collect();
         for row in &x {
             s.add_clause(row);
         }
@@ -1451,7 +1488,9 @@ mod tests {
         let mut s = Solver::new();
         let v: Vec<Lit> = (0..3).map(|_| s.new_var()).collect();
         for mask in 0..8u32 {
-            let c: Vec<Lit> = (0..3).map(|i| if mask >> i & 1 == 1 { v[i] } else { !v[i] }).collect();
+            let c: Vec<Lit> = (0..3)
+                .map(|i| if mask >> i & 1 == 1 { v[i] } else { !v[i] })
+                .collect();
             s.add_clause(&c);
         }
         assert_eq!(s.solve(&[], 1000), Outcome::Unsat);
@@ -1467,7 +1506,11 @@ mod tests {
         assert_eq!(s.solve(&[], 1000), Outcome::Unsat);
 
         for holes in 1..=6 {
-            assert_eq!(pigeonhole(holes + 1, holes).solve(&[], 1_000_000), Outcome::Unsat, "{holes}");
+            assert_eq!(
+                pigeonhole(holes + 1, holes).solve(&[], 1_000_000),
+                Outcome::Unsat,
+                "{holes}"
+            );
             let mut fits = pigeonhole(holes, holes);
             assert_eq!(fits.solve(&[], 1_000_000), Outcome::Sat, "{holes}");
         }
@@ -1489,7 +1532,9 @@ mod tests {
         (0..1u32 << nvars).any(|mask| {
             let val = |v: usize, neg: bool| (mask >> v & 1 == 1) != neg;
             forced.iter().all(|&(v, neg)| val(v, neg))
-                && clauses.iter().all(|c| c.iter().any(|&(v, neg)| val(v, neg)))
+                && clauses
+                    .iter()
+                    .all(|c| c.iter().any(|&(v, neg)| val(v, neg)))
         })
     }
 
@@ -1516,8 +1561,9 @@ mod tests {
             while clauses.len() < nclauses {
                 // Add clauses in three batches with a solve after each.
                 for _ in 0..nclauses.div_ceil(3) {
-                    let c: Vec<(usize, bool)> =
-                        (0..width).map(|_| ((next() % nvars as u64) as usize, next() % 2 == 0)).collect();
+                    let c: Vec<(usize, bool)> = (0..width)
+                        .map(|_| ((next() % nvars as u64) as usize, next() % 2 == 0))
+                        .collect();
                     s.add_clause(&c.iter().map(lit).collect::<Vec<_>>());
                     clauses.push(c);
                 }
@@ -1531,7 +1577,10 @@ mod tests {
                         assert!(c.iter().any(|x| s.value(lit(x))));
                     }
                     // The same clauses under two assumptions.
-                    let forced = [((next() % nvars as u64) as usize, next() % 2 == 0), (0, next() % 2 == 0)];
+                    let forced = [
+                        ((next() % nvars as u64) as usize, next() % 2 == 0),
+                        (0, next() % 2 == 0),
+                    ];
                     let want = brute(nvars, &clauses, &forced);
                     let got = s.solve(&forced.iter().map(lit).collect::<Vec<_>>(), 1_000_000);
                     assert_eq!(got == Outcome::Sat, want, "round {round} assumptions");
@@ -1550,7 +1599,10 @@ mod tests {
                 unsat += 1;
             }
         }
-        assert!(sat > 100 && unsat > 100 && assumed_unsat > 30, "{sat} {unsat} {assumed_unsat}");
+        assert!(
+            sat > 100 && unsat > 100 && assumed_unsat > 30,
+            "{sat} {unsat} {assumed_unsat}"
+        );
     }
 
     /// Larger random 3-SAT, satisfiable by construction: the solver finds a
@@ -1565,10 +1617,14 @@ mod tests {
             let v: Vec<Lit> = (0..nvars).map(|_| s.new_var()).collect();
             let mut clauses: Vec<Vec<Lit>> = Vec::new();
             while clauses.len() < nvars * 4 {
-                let c: Vec<(usize, bool)> =
-                    (0..3).map(|_| ((next() % nvars as u64) as usize, next() % 2 == 0)).collect();
+                let c: Vec<(usize, bool)> = (0..3)
+                    .map(|_| ((next() % nvars as u64) as usize, next() % 2 == 0))
+                    .collect();
                 if c.iter().any(|&(i, neg)| plant[i] != neg) {
-                    let c: Vec<Lit> = c.iter().map(|&(i, neg)| if neg { !v[i] } else { v[i] }).collect();
+                    let c: Vec<Lit> = c
+                        .iter()
+                        .map(|&(i, neg)| if neg { !v[i] } else { v[i] })
+                        .collect();
                     s.add_clause(&c);
                     clauses.push(c);
                 }
@@ -1585,7 +1641,15 @@ mod tests {
     /// comparison is satisfiable exactly when it holds.
     #[test]
     fn bounded_naturals_compute() {
-        for (ma, mb) in [(1usize, 1usize), (1, 2), (2, 2), (3, 2), (2, 4), (4, 4), (5, 3)] {
+        for (ma, mb) in [
+            (1usize, 1usize),
+            (1, 2),
+            (2, 2),
+            (3, 2),
+            (2, 4),
+            (4, 4),
+            (5, 3),
+        ] {
             for va in 0..=ma {
                 for vb in 0..=mb {
                     let mut s = Solver::new();
@@ -1594,7 +1658,15 @@ mod tests {
                     let prod = s.nat_mul(&a, &b);
                     let both = s.nat_add(&prod, &sum);
                     let pin = |x: &Nat, v: usize| {
-                        (1..=x.max()).map(|k| if k <= v { x.at_least(k) } else { !x.at_least(k) }).collect::<Vec<_>>()
+                        (1..=x.max())
+                            .map(|k| {
+                                if k <= v {
+                                    x.at_least(k)
+                                } else {
+                                    !x.at_least(k)
+                                }
+                            })
+                            .collect::<Vec<_>>()
                     };
                     let mut assume = pin(&a, va);
                     assume.extend(pin(&b, vb));
@@ -1607,8 +1679,16 @@ mod tests {
                     for (out, want) in [(&sum, va + vb), (&prod, va * vb)] {
                         for k in 1..=out.max() {
                             let mut wrong = assume.clone();
-                            wrong.push(if k <= want { !out.at_least(k) } else { out.at_least(k) });
-                            assert_eq!(s.solve(&wrong, 10_000), Outcome::Unsat, "{ma} {mb} {va} {vb} {k}");
+                            wrong.push(if k <= want {
+                                !out.at_least(k)
+                            } else {
+                                out.at_least(k)
+                            });
+                            assert_eq!(
+                                s.solve(&wrong, 10_000),
+                                Outcome::Unsat,
+                                "{ma} {mb} {va} {vb} {k}"
+                            );
                         }
                     }
                 }
@@ -1632,10 +1712,20 @@ mod tests {
                         }
                         let mut assume: Vec<Lit> = vec![cond];
                         for (x, v) in [(&a, va), (&b, vb)] {
-                            assume.extend((1..=x.max()).map(|k| if k <= v { x.at_least(k) } else { !x.at_least(k) }));
+                            assume.extend((1..=x.max()).map(|k| {
+                                if k <= v {
+                                    x.at_least(k)
+                                } else {
+                                    !x.at_least(k)
+                                }
+                            }));
                         }
                         let want = if strict { va > vb } else { va >= vb };
-                        assert_eq!(s.solve(&assume, 10_000) == Outcome::Sat, want, "{va} {vb} {strict}");
+                        assert_eq!(
+                            s.solve(&assume, 10_000) == Outcome::Sat,
+                            want,
+                            "{va} {vb} {strict}"
+                        );
                         // Without the condition a strict comparison asks nothing.
                         if strict {
                             assume[0] = !cond;
@@ -1709,12 +1799,12 @@ mod tests {
                     want = true;
                     break;
                 }
-                for i in 0..nvars {
-                    if v[i] < bound {
-                        v[i] += 1;
+                for x in &mut v[..nvars] {
+                    if *x < bound {
+                        *x += 1;
                         continue 'all;
                     }
-                    v[i] = 0;
+                    *x = 0;
                 }
                 break;
             }

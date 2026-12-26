@@ -60,15 +60,32 @@ fn certify(
 ) -> (Option<(String, Mitm)>, [u64; 3]) {
     let report = search(table, state, cells, head, &opt.limits);
     let found = match report.found {
-        Some(f) => Some((format!("search {} {}", if f.left { "left" } else { "right" }, f.bound), f.cert)),
-        None => (1..=opt.windows)
-            .find_map(|w| Some((format!("closure window {w}"), Mitm::local_closure(table, state, cells, head, w)?))),
+        Some(f) => Some((
+            format!(
+                "search {} {}",
+                if f.left { "left" } else { "right" },
+                f.bound
+            ),
+            f.cert,
+        )),
+        None => (1..=opt.windows).find_map(|w| {
+            Some((
+                format!("closure window {w}"),
+                Mitm::local_closure(table, state, cells, head, w)?,
+            ))
+        }),
     };
     if let Some((_, c)) = &found {
         assert!(c.check(table), "certificate fails its check");
-        assert!(c.contains(state, cells, head), "certificate misses its configuration");
+        assert!(
+            c.contains(state, cells, head),
+            "certificate misses its configuration"
+        );
     }
-    (found, [report.exhausted as u64, report.nodes, report.set_aside])
+    (
+        found,
+        [report.exhausted as u64, report.nodes, report.set_aside],
+    )
 }
 
 #[derive(Default)]
@@ -106,14 +123,17 @@ fn sweep(table: &Table, surveyor: &mut Surveyor, opt: &Options) -> Sweep {
                     if can_halt & (1 << state) == 0 {
                         continue;
                     }
-                    let mut verdict = surveyor.classify_with(table, &closed, state, &cells[..span], head);
+                    let mut verdict =
+                        surveyor.classify_with(table, &closed, state, &cells[..span], head);
                     if verdict == Verdict::Unresolved {
                         let reached = surveyor.reached().clone();
                         // From the start first: its tape is short, and a set
                         // that holds the start holds the rest of the run.
-                        let (mut found, _) = certify(table, state as usize, &cells[..span], head, opt);
+                        let (mut found, _) =
+                            certify(table, state as usize, &cells[..span], head, opt);
                         if found.is_none() {
-                            found = certify(table, reached.state, &reached.cells, reached.head, opt).0;
+                            found =
+                                certify(table, reached.state, &reached.cells, reached.head, opt).0;
                         }
                         if let Some((method, c)) = found {
                             if method.starts_with("search") {
@@ -149,7 +169,8 @@ fn sweep(table: &Table, surveyor: &mut Surveyor, opt: &Options) -> Sweep {
 
 fn main() {
     let args: Vec<String> = env::args().skip(1).collect();
-    let usage = "usage: search_open <FILE> [--search K] [--max-nodes N] [--max-derived K] [--windows W]
+    let usage =
+        "usage: search_open <FILE> [--search K] [--max-nodes N] [--max-derived K] [--windows W]
                    [--max-span L] [--max-steps S] [--threads T] [--out FILE]";
     let Some(path) = args.first() else {
         eprintln!("{usage}");
@@ -161,7 +182,9 @@ fn main() {
         max_span: 0,
         max_steps: 200_000,
     };
-    let mut threads = thread::available_parallelism().map(|p| p.get()).unwrap_or(1);
+    let mut threads = thread::available_parallelism()
+        .map(|p| p.get())
+        .unwrap_or(1);
     let mut out_path: Option<String> = None;
     let mut i = 1;
     while i + 1 < args.len() {
@@ -187,7 +210,12 @@ fn main() {
     let text = fs::read_to_string(path).expect("read input");
     let mut lines = text.lines();
     let header: Vec<&str> = lines.next().expect("header").split('\t').collect();
-    let col = |name: &str| header.iter().position(|h| *h == name).unwrap_or_else(|| panic!("no column {name}"));
+    let col = |name: &str| {
+        header
+            .iter()
+            .position(|h| *h == name)
+            .unwrap_or_else(|| panic!("no column {name}"))
+    };
     let (c_machine, c_start) = (col("machine"), col("example_start"));
     let jobs: Vec<(String, String)> = lines
         .filter(|l| !l.trim().is_empty())

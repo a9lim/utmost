@@ -47,8 +47,8 @@ fn steps(m: &Machine) -> Vec<(usize, usize, usize, Dir, usize)> {
 /// state, numbered so that every edge goes to an equal or larger index.
 fn components(k: usize, st: &[(usize, usize, usize, Dir, usize)]) -> Vec<usize> {
     let mut reach = vec![vec![false; k]; k];
-    for q in 0..k {
-        reach[q][q] = true;
+    for (q, row) in reach.iter_mut().enumerate().take(k) {
+        row[q] = true;
     }
     for &(q, _, _, _, r) in st {
         reach[q][r] = true;
@@ -112,7 +112,6 @@ fn has_cycle_toward(k: usize, st: &[(usize, usize, usize, Dir, usize)], dir: Dir
     }
     false
 }
-
 
 /// What a visit past the written part of the tape does, on the side `dir`,
 /// if that is the same whatever the tape holds elsewhere.
@@ -246,18 +245,21 @@ fn sustained_cycle_toward(
     if n == 0 {
         return false;
     }
-    let index: std::collections::HashMap<&[usize], usize> =
-        windows.iter().enumerate().map(|(i, w)| (w.as_slice(), i)).collect();
+    let index: std::collections::HashMap<&[usize], usize> = windows
+        .iter()
+        .enumerate()
+        .map(|(i, w)| (w.as_slice(), i))
+        .collect();
     let mut edges: Vec<(usize, usize, i32)> = Vec::new();
     for (i, w) in windows.iter().enumerate() {
-        for next in 0..st.len() {
+        for (next, edge) in st.iter().enumerate() {
             if allowed(w, next) {
                 let mut v: Vec<usize> = w[1..].to_vec();
                 v.push(next);
                 // A shorter history allows at least as much, so the shifted
                 // window is always there.
                 let j = *index.get(v.as_slice()).expect("shifted window");
-                let gain = if st[next].3 == dir { 1 } else { -1 };
+                let gain = if edge.3 == dir { 1 } else { -1 };
                 edges.push((i, j, gain));
             }
         }
@@ -283,14 +285,12 @@ fn sustained_cycle_toward(
     true
 }
 
-
 /// The six letters of a machine: `OneSided`, `Fenced`, `OneInk`, `Pushdown`,
 /// `Sustained`, `OneTurn`.
 fn flags(machine: &Machine, depth: usize) -> String {
     let k = machine.states as usize;
     let st = steps(machine);
-    let one_sided =
-        !has_cycle_toward(k, &st, Dir::Left) || !has_cycle_toward(k, &st, Dir::Right);
+    let one_sided = !has_cycle_toward(k, &st, Dir::Left) || !has_cycle_toward(k, &st, Dir::Right);
     let fenced = fence(k, &st, Dir::Left).is_some() && fence(k, &st, Dir::Right).is_some();
     let one_ink = match st.first() {
         Some(&(_, _, w0, _, _)) => w0 != 0 && st.iter().all(|&(_, _, w, _, _)| w == w0),
@@ -315,7 +315,9 @@ fn connected(m: u8, n: u8, depth: usize) {
     let en = Enumerator::new(m, n);
     let prefixes = en.prefixes(3);
     let cursor = AtomicUsize::new(0);
-    let threads = thread::available_parallelism().map(|p| p.get()).unwrap_or(1);
+    let threads = thread::available_parallelism()
+        .map(|p| p.get())
+        .unwrap_or(1);
     thread::scope(|scope| {
         for _ in 0..threads {
             scope.spawn(|| loop {

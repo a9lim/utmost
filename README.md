@@ -1,10 +1,31 @@
 # utmost — small Turing machine decidability & universality frontier
 
+[![CI](https://github.com/a9lim/utmost/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/a9lim/utmost/actions/workflows/ci.yml)
+[![crates.io](https://img.shields.io/crates/v/utmost.svg)](https://crates.io/crates/utmost)
+[![license: AGPL-3.0-or-later](https://img.shields.io/badge/license-AGPL--3.0--or--later-blue.svg)](LICENSE)
+
 Companion to [blam](https://github.com/a9lim/blam). `utmost` maps and compresses
 the gap between **decidable** and **standard universal** single-tape
-deterministic Turing machines (finite input on a blank tape, explicit halting
-transition), with a fast zero-dependency Rust simulator/emitter and a
-standalone Lean 4 proof kernel (no Mathlib, no `sorry`).
+deterministic Turing machines (finite-support initial tape on a blank
+background, explicit halting transition), with a fast zero-dependency Rust
+engine and a standalone Lean 4 proof kernel (no Mathlib, no `sorry`).
+
+Writeup: [**Compressing the Small Turing Machine Frontier**](https://a9l.im/blog/small-turing-machine-frontier) ([PDF](https://a9l.im/small-turing-machine-frontier.pdf), source in [`writeups/`](writeups/frontier.tex)).
+
+## Install
+
+```bash
+cargo install utmost    # the `utmost` CLI (zero external dependencies)
+cargo add utmost        # the library engine
+```
+
+The Lean 4 formalization (`lean/`), compressed certificate stores
+(`decidability/data/`), research logs, and LaTeX writeup ship via the git
+repository:
+
+```bash
+git clone https://github.com/a9lim/utmost
+```
 
 ## Frontier table (`m ∈ [2, 14]` states × `n ∈ [2, 14]` symbols)
 
@@ -57,30 +78,29 @@ The two decidable families are kernel-checked here for every `n` and every `m`
 - [`decidability/`](decidability/README.md) — Bottom-up work expanding the decidable staircase (`(2,3)` and `(3,2)` done; `(4,2)` next).
 - [`universality/`](universality/README.md) — Top-down work shrinking the standard UTM staircase (`(2,14)`, `(15,2)`, `(3,8)`, `(4,6)`, `(5,5)`, `(6,4)`, `(8,3)`).
 - [`lean/`](lean/README.md) — Standalone Lean 4 kernel formalization (`Utmost`, `Decidability`, `Universality`).
+- [`writeups/`](writeups/frontier.tex) — LaTeX paper and compiled PDF summarizing the `(3,8)`, `(8,3)`, `(2,14)`, and `(2,3)` results.
 - [`src/`](src/) — Fast, zero-dependency Rust simulator, bbchallenge-format parser, differential-tested reference spec, symmetry-reduced class enumerator, arbitrary-input survey, closed-regular-set and rank certificate search, and Lean literal emitter (`utmost`).
 
 ## Quick start
 
 ```bash
-# Build and test the Rust engine (reference spec vs fast machine + benchmark TMs)
-cargo test --release
-
 # Print the frontier table or run a standard-format TM on a blank or finite tape
-cargo run --release -- table
-cargo run --release -- run 1RB1LB_1LA0LC_1RZ1LD_1RD0RA --max-steps 1000
-cargo run --release -- lean 1RB1LB_1LA0LC_1RZ1LD_1RD0RA --name bb4
+utmost table
+utmost run 1RB1LB_1LA0LC_1RZ1LD_1RD0RA --max-steps 1000
+utmost lean 1RB1LB_1LA0LC_1RZ1LD_1RD0RA --name bb4
 
 # Count a class up to symmetry, and survey it on every small start configuration
-cargo run --release -- enum 2 3
-cargo run --release -- survey 2 3 --max-span 6 --max-steps 4000
+utmost enum 2 3
+utmost survey 2 3 --max-span 6 --max-steps 4000
 
 # Find a closed regular set showing a machine never halts, as a Lean certificate
-cargo run --release -- closed 1LB---_1RC0LB_1RB1RA --depth 0 --start "A:[0]" --lean parityBouncer
+utmost closed 1LB---_1RC0LB_1RB1RA --depth 0 --start "A:[0]" --lean parityBouncer
 
 # Decide one machine on every finite tape: a closed set plus a rank outside it, as a Lean theorem
-cargo run --release -- rank 1LA0RA1LB_2RA0RB--- --lean slow1
+utmost rank 1LA0RA1LB_2RA0RB--- --lean slow1
 
-# Kernel-check the Lean 4 foundation and all proved frontier modules
+# From a git clone: run the Rust test suite and kernel-check the Lean 4 proofs
+cargo test --release
 cd lean && lake build
 ```
 

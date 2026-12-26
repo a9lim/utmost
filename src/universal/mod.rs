@@ -10,13 +10,13 @@
 //! encoded tape passes through the intermediate system's configurations and
 //! halts exactly when the source machine does.
 
-pub mod bitag;
-pub mod clockwise;
-pub mod tag_to_bitag;
-pub mod sim;
-pub mod neary_woods;
 pub mod bench;
-pub mod tag;
-pub mod rogozhin;
-pub mod nested;
+pub mod bitag;
 pub mod cli;
+pub mod clockwise;
+pub mod neary_woods;
+pub mod nested;
+pub mod rogozhin;
+pub mod sim;
+pub mod tag;
+pub mod tag_to_bitag;

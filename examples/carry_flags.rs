@@ -66,7 +66,10 @@ struct MarginCaps {
 
 fn margin_caps() -> MarginCaps {
     let get = |name: &str, default: usize| {
-        std::env::var(name).ok().and_then(|s| s.parse().ok()).unwrap_or(default)
+        std::env::var(name)
+            .ok()
+            .and_then(|s| s.parse().ok())
+            .unwrap_or(default)
     };
     MarginCaps {
         words: get("MARGIN_WORDS", 64),
@@ -429,7 +432,14 @@ impl<'a> Typer<'a> {
                     if answer != self.answer(tt, q)? {
                         return None;
                     }
-                    comps.insert((x, t0, q), Comp { answer, calls, cell: c });
+                    comps.insert(
+                        (x, t0, q),
+                        Comp {
+                            answer,
+                            calls,
+                            cell: c,
+                        },
+                    );
                     changed = true;
                 }
             }
@@ -445,7 +455,10 @@ impl<'a> Typer<'a> {
             }
         }
         for &(t, q) in &keys {
-            if !comps.iter().any(|(&(x, t0, q2), _)| q2 == q && step[&(x, t0)] == t) {
+            if !comps
+                .iter()
+                .any(|(&(x, t0, q2), _)| q2 == q && step[&(x, t0)] == t)
+            {
                 return None;
             }
         }
@@ -479,7 +492,12 @@ impl<'a> Typer<'a> {
                 let v = if comp.answer == Answer::Never || comp.calls.is_empty() {
                     0
                 } else {
-                    comp.calls.iter().map(|c| nest[c]).max().unwrap().saturating_add(1)
+                    comp.calls
+                        .iter()
+                        .map(|c| nest[c])
+                        .max()
+                        .unwrap()
+                        .saturating_add(1)
                 };
                 let e = cand.entry(key).or_insert(0);
                 *e = (*e).max(v);
@@ -512,7 +530,12 @@ impl<'a> Typer<'a> {
         for &(t, q) in &keys {
             answers.insert((t, q), self.answer(t, q)?);
         }
-        Some(Typing { reps: self.reps.clone(), step, ent, answers })
+        Some(Typing {
+            reps: self.reps.clone(),
+            step,
+            ent,
+            answers,
+        })
     }
 }
 
@@ -581,8 +604,10 @@ fn carry(
     loop {
         let mut grew = false;
         for &q in &enters {
-            let mut todo: Vec<(usize, usize, usize)> =
-                (0..contents).filter(|&b| held[b]).map(|b| (0, q, b)).collect();
+            let mut todo: Vec<(usize, usize, usize)> = (0..contents)
+                .filter(|&b| held[b])
+                .map(|b| (0, q, b))
+                .collect();
             let mut seen = vec![false; block * k * contents];
             while let Some((mut p, mut s, mut b)) = todo.pop() {
                 loop {

@@ -49,8 +49,8 @@ fn steps(m: &Machine) -> Vec<(usize, usize, usize, Dir, usize)> {
 /// state, numbered so that every edge goes to an equal or larger index.
 fn components(k: usize, st: &[(usize, usize, usize, Dir, usize)]) -> Vec<usize> {
     let mut reach = vec![vec![false; k]; k];
-    for q in 0..k {
-        reach[q][q] = true;
+    for (q, row) in reach.iter_mut().enumerate().take(k) {
+        row[q] = true;
     }
     for &(q, _, _, _, r) in st {
         reach[q][r] = true;
@@ -114,7 +114,6 @@ fn has_cycle_toward(k: usize, st: &[(usize, usize, usize, Dir, usize)], dir: Dir
     }
     false
 }
-
 
 /// What a visit past the written part of the tape does, on the side `dir`,
 /// if that is the same whatever the tape holds elsewhere.
@@ -248,18 +247,21 @@ fn sustained_cycle_toward(
     if n == 0 {
         return false;
     }
-    let index: std::collections::HashMap<&[usize], usize> =
-        windows.iter().enumerate().map(|(i, w)| (w.as_slice(), i)).collect();
+    let index: std::collections::HashMap<&[usize], usize> = windows
+        .iter()
+        .enumerate()
+        .map(|(i, w)| (w.as_slice(), i))
+        .collect();
     let mut edges: Vec<(usize, usize, i32)> = Vec::new();
     for (i, w) in windows.iter().enumerate() {
-        for next in 0..st.len() {
+        for (next, edge) in st.iter().enumerate() {
             if allowed(w, next) {
                 let mut v: Vec<usize> = w[1..].to_vec();
                 v.push(next);
                 // A shorter history allows at least as much, so the shifted
                 // window is always there.
                 let j = *index.get(v.as_slice()).expect("shifted window");
-                let gain = if st[next].3 == dir { 1 } else { -1 };
+                let gain = if edge.3 == dir { 1 } else { -1 };
                 edges.push((i, j, gain));
             }
         }
@@ -309,7 +311,10 @@ struct MarginCaps {
 
 fn margin_caps() -> MarginCaps {
     let get = |name: &str, default: usize| {
-        std::env::var(name).ok().and_then(|s| s.parse().ok()).unwrap_or(default)
+        std::env::var(name)
+            .ok()
+            .and_then(|s| s.parse().ok())
+            .unwrap_or(default)
     };
     MarginCaps {
         words: get("MARGIN_WORDS", 64),
@@ -671,7 +676,14 @@ impl<'a> Typer<'a> {
                     if answer != self.answer(tt, q)? {
                         return None;
                     }
-                    comps.insert((x, t0, q), Comp { answer, calls, cell: c });
+                    comps.insert(
+                        (x, t0, q),
+                        Comp {
+                            answer,
+                            calls,
+                            cell: c,
+                        },
+                    );
                     changed = true;
                 }
             }
@@ -687,7 +699,10 @@ impl<'a> Typer<'a> {
             }
         }
         for &(t, q) in &keys {
-            if !comps.iter().any(|(&(x, t0, q2), _)| q2 == q && step[&(x, t0)] == t) {
+            if !comps
+                .iter()
+                .any(|(&(x, t0, q2), _)| q2 == q && step[&(x, t0)] == t)
+            {
                 return None;
             }
         }
@@ -721,7 +736,12 @@ impl<'a> Typer<'a> {
                 let v = if comp.answer == Answer::Never || comp.calls.is_empty() {
                     0
                 } else {
-                    comp.calls.iter().map(|c| nest[c]).max().unwrap().saturating_add(1)
+                    comp.calls
+                        .iter()
+                        .map(|c| nest[c])
+                        .max()
+                        .unwrap()
+                        .saturating_add(1)
                 };
                 let e = cand.entry(key).or_insert(0);
                 *e = (*e).max(v);
@@ -754,7 +774,12 @@ impl<'a> Typer<'a> {
         for &(t, q) in &keys {
             answers.insert((t, q), self.answer(t, q)?);
         }
-        Some(Typing { reps: self.reps.clone(), step, ent, answers })
+        Some(Typing {
+            reps: self.reps.clone(),
+            step,
+            ent,
+            answers,
+        })
     }
 }
 
@@ -831,8 +856,10 @@ fn carry(
     loop {
         let mut grew = false;
         for &q in &enters {
-            let mut todo: Vec<(usize, usize, usize)> =
-                (0..contents).filter(|&b| held[b]).map(|b| (0, q, b)).collect();
+            let mut todo: Vec<(usize, usize, usize)> = (0..contents)
+                .filter(|&b| held[b])
+                .map(|b| (0, q, b))
+                .collect();
             let mut seen = vec![false; block * k * contents];
             while let Some((mut p, mut s, mut b)) = todo.pop() {
                 loop {
@@ -1118,8 +1145,12 @@ fn main() {
             let comp = components(machine.states as usize, &st);
             let whole = comp.iter().all(|&c| c == 0);
             if whole {
-                let case =
-                    classify(machine.states as usize, machine.symbols as usize, &st, depth);
+                let case = classify(
+                    machine.states as usize,
+                    machine.symbols as usize,
+                    &st,
+                    depth,
+                );
                 println!("{spec}\tconnected\t{case:?}");
             } else {
                 println!("{spec}\treducible\t-");
@@ -1170,7 +1201,10 @@ fn main() {
                             Answer::Halts => println!("answer {t} {q} halts"),
                             Answer::Never => println!("answer {t} {q} never"),
                             Answer::Returns(r, t2) => {
-                                println!("answer {t} {q} returns {} {t2}", char::from(b'A' + *r as u8))
+                                println!(
+                                    "answer {t} {q} returns {} {t2}",
+                                    char::from(b'A' + *r as u8)
+                                )
                             }
                         }
                     }
@@ -1184,7 +1218,9 @@ fn main() {
     let en = Enumerator::new(m, n);
     let prefixes = en.prefixes(3);
     let cursor = AtomicUsize::new(0);
-    let threads = thread::available_parallelism().map(|p| p.get()).unwrap_or(1);
+    let threads = thread::available_parallelism()
+        .map(|p| p.get())
+        .unwrap_or(1);
     let keep = core_out.is_some();
     let tallies: Vec<Tally> = thread::scope(|scope| {
         let handles: Vec<_> = (0..threads)

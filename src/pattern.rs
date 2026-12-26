@@ -55,7 +55,11 @@ impl Parser<'_> {
             self.at += 1;
             arms.push(self.cat()?);
         }
-        Ok(if arms.len() == 1 { arms.pop().unwrap() } else { Re::Alt(arms) })
+        Ok(if arms.len() == 1 {
+            arms.pop().unwrap()
+        } else {
+            Re::Alt(arms)
+        })
     }
 
     fn cat(&mut self) -> Result<Re, String> {
@@ -83,7 +87,9 @@ impl Parser<'_> {
     }
 
     fn atom(&mut self) -> Result<Re, String> {
-        let c = self.peek().ok_or("expression ends where a cell was expected")?;
+        let c = self
+            .peek()
+            .ok_or("expression ends where a cell was expected")?;
         self.at += 1;
         match c {
             b'(' => {
@@ -106,7 +112,11 @@ impl Parser<'_> {
 }
 
 fn parse_re(text: &str, n: usize) -> Result<Re, String> {
-    let mut p = Parser { text: text.as_bytes(), at: 0, n };
+    let mut p = Parser {
+        text: text.as_bytes(),
+        at: 0,
+        n,
+    };
     let r = p.alt()?;
     if p.at != text.len() {
         return Err(format!("unexpected '{}'", text.as_bytes()[p.at] as char));
@@ -142,7 +152,11 @@ impl Nfa {
             Re::Cat(parts) => {
                 let s = self.state();
                 let mut at = s;
-                let order: Vec<&Re> = if rev { parts.iter().rev().collect() } else { parts.iter().collect() };
+                let order: Vec<&Re> = if rev {
+                    parts.iter().rev().collect()
+                } else {
+                    parts.iter().collect()
+                };
                 for part in order {
                     let (a, b) = self.add(part, rev);
                     self.eps[at].push(a);
@@ -183,7 +197,12 @@ impl Nfa {
     fn step(&self, set: &BTreeSet<usize>, x: usize) -> BTreeSet<usize> {
         let mut out: BTreeSet<usize> = set
             .iter()
-            .flat_map(|&p| self.on[p].iter().filter(move |&&(y, _)| y == x).map(|&(_, q)| q))
+            .flat_map(|&p| {
+                self.on[p]
+                    .iter()
+                    .filter(move |&&(y, _)| y == x)
+                    .map(|&(_, q)| q)
+            })
             .collect();
         self.close(&mut out);
         out
@@ -254,9 +273,15 @@ fn side(re: &Re, n: usize, rev: bool) -> (Side, Vec<bool>) {
 /// the marked classes of a [`Mitm`].
 pub fn parse(m: usize, n: usize, text: &str) -> Result<Mitm, String> {
     let bad = |why: &str| format!("pattern '{text}': {why}");
-    let (states, tape) = text.split_once(':').ok_or_else(|| bad("expected Q:LEFT[HEAD]RIGHT"))?;
-    let (left, rest) = tape.split_once('[').ok_or_else(|| bad("expected Q:LEFT[HEAD]RIGHT"))?;
-    let (head, right) = rest.split_once(']').ok_or_else(|| bad("expected Q:LEFT[HEAD]RIGHT"))?;
+    let (states, tape) = text
+        .split_once(':')
+        .ok_or_else(|| bad("expected Q:LEFT[HEAD]RIGHT"))?;
+    let (left, rest) = tape
+        .split_once('[')
+        .ok_or_else(|| bad("expected Q:LEFT[HEAD]RIGHT"))?;
+    let (head, right) = rest
+        .split_once(']')
+        .ok_or_else(|| bad("expected Q:LEFT[HEAD]RIGHT"))?;
     let mut in_state = vec![false; m];
     for c in states.bytes() {
         let q = c.wrapping_sub(b'A') as usize;
@@ -310,9 +335,15 @@ pub fn parse_all(m: usize, n: usize, patterns: &[String]) -> Result<Option<Mitm>
 /// the automata of `x` and of `y`, with the marks of `x` in the first and the
 /// marks of `y` in the second.
 pub fn over_product(x: &Mitm, y: &Mitm) -> (Mitm, Mitm) {
-    let clear = |c: &Mitm| Mitm { nonhalt: vec![false; c.nonhalt.len()], ..c.clone() };
+    let clear = |c: &Mitm| Mitm {
+        nonhalt: vec![false; c.nonhalt.len()],
+        ..c.clone()
+    };
     let (first, second) = (decide::union(x, &clear(y)), decide::union(&clear(x), y));
-    assert!(first.dl == second.dl && first.dr == second.dr, "the product is numbered one way");
+    assert!(
+        first.dl == second.dl && first.dr == second.dr,
+        "the product is numbered one way"
+    );
     (first, second)
 }
 
@@ -334,7 +365,8 @@ mod tests {
                 Re::Cat(parts) => {
                     let mut at = vec![from];
                     for p in parts {
-                        let mut next: Vec<usize> = at.iter().flat_map(|&i| ends(p, word, i)).collect();
+                        let mut next: Vec<usize> =
+                            at.iter().flat_map(|&i| ends(p, word, i)).collect();
                         next.sort_unstable();
                         next.dedup();
                         at = next;
@@ -342,7 +374,8 @@ mod tests {
                     at
                 }
                 Re::Alt(arms) => {
-                    let mut out: Vec<usize> = arms.iter().flat_map(|a| ends(a, word, from)).collect();
+                    let mut out: Vec<usize> =
+                        arms.iter().flat_map(|a| ends(a, word, from)).collect();
                     out.sort_unstable();
                     out.dedup();
                     out
@@ -376,7 +409,7 @@ mod tests {
         }
         (0..=6).any(|padding| {
             let mut w = cells.clone();
-            w.extend(std::iter::repeat(0).take(padding));
+            w.extend(std::iter::repeat_n(0, padding));
             if left {
                 w.reverse();
             }
@@ -385,17 +418,25 @@ mod tests {
     }
 
     fn class(side: &Side, n: usize, near: &[u8]) -> usize {
-        near.iter().rev().fold(0usize, |a, &x| side.d[a * n + x as usize] as usize)
+        near.iter()
+            .rev()
+            .fold(0usize, |a, &x| side.d[a * n + x as usize] as usize)
     }
 
     #[test]
     fn side_automata_agree_with_direct_matching() {
         let n = 2;
-        for text in ["", "0", "1", "01+", "1*", "0*", "(10)*1", "1+0?1", "(0|11)*", ".1.", "1*0+1", "111", "00"] {
+        for text in [
+            "", "0", "1", "01+", "1*", "0*", "(10)*1", "1+0?1", "(0|11)*", ".1.", "1*0+1", "111",
+            "00",
+        ] {
             let re = parse_re(text, n).unwrap();
             for left in [false, true] {
                 let (side, accept) = side(&re, n, !left);
-                assert_eq!(side.d[0], 0, "'{text}': the start state must read a blank to itself");
+                assert_eq!(
+                    side.d[0], 0,
+                    "'{text}': the start state must read a blank to itself"
+                );
                 for len in 0..=7usize {
                     for code in 0..1u32 << len {
                         let near: Vec<u8> = (0..len).map(|i| (code >> i & 1) as u8).collect();
@@ -428,7 +469,16 @@ mod tests {
 
     #[test]
     fn bad_patterns_are_refused() {
-        for text in ["B[0]1", "B:1[0", "E:[0]", "B:[2]", "B:(1[0]", "B:1**[0]2", ":[0]", "B:[]"] {
+        for text in [
+            "B[0]1",
+            "B:1[0",
+            "E:[0]",
+            "B:[2]",
+            "B:(1[0]",
+            "B:1**[0]2",
+            ":[0]",
+            "B:[]",
+        ] {
             assert!(parse(4, 2, text).is_err(), "{text}");
         }
     }
@@ -436,7 +486,9 @@ mod tests {
     #[test]
     fn product_keeps_both_marked_sets() {
         let x = parse(4, 2, "B:.*[0]").unwrap();
-        let y = parse_all(4, 2, &["B:1*[0]01+".to_string(), "A:[1]1".to_string()]).unwrap().unwrap();
+        let y = parse_all(4, 2, &["B:1*[0]01+".to_string(), "A:[1]1".to_string()])
+            .unwrap()
+            .unwrap();
         let (first, second) = over_product(&x, &y);
         for len in 1..=6usize {
             for code in 0..1u32 << len {
@@ -444,7 +496,10 @@ mod tests {
                 for head in 0..len {
                     for q in 0..4 {
                         assert_eq!(first.contains(q, &cells, head), x.contains(q, &cells, head));
-                        assert_eq!(second.contains(q, &cells, head), y.contains(q, &cells, head));
+                        assert_eq!(
+                            second.contains(q, &cells, head),
+                            y.contains(q, &cells, head)
+                        );
                     }
                 }
             }

@@ -119,12 +119,16 @@ fn sized(c: &Mitm, table: &Table) -> bool {
 /// and target are both unmarked. Halting entries give none.
 pub fn transitions(c: &Mitm, table: &Table) -> Vec<Transition> {
     let (m, n, kl, kr) = (c.m, c.n, c.kl, c.kr);
-    assert!(sized(c, table), "certificate tables do not match their header");
+    assert!(
+        sized(c, table),
+        "certificate tables do not match their header"
+    );
     let class = |a: usize, q: usize, s: usize, b: usize| ((a * m + q) * n + s) * kr + b;
     let mut out = Vec::new();
     for q in 0..m {
         for s in 0..n {
-            let Action::Step { write, dir, next } = Table::decode(table.m, table.cells[q * n + s]) else {
+            let Action::Step { write, dir, next } = Table::decode(table.m, table.cells[q * n + s])
+            else {
                 continue;
             };
             let (w, q2) = (write as usize, next as usize);
@@ -357,12 +361,23 @@ impl Level {
         if self.l0[0] == 0 || self.r0[0] == 0 {
             return false;
         }
-        if self.al.chunks(d * d).any(|mat| mat[0] == 0) || self.ar.chunks(d * d).any(|mat| mat[0] == 0) {
+        if self.al.chunks(d * d).any(|mat| mat[0] == 0)
+            || self.ar.chunks(d * d).any(|mat| mat[0] == 0)
+        {
             return false;
         }
         let (al, ar) = (&self.al[..d * d], &self.ar[..d * d]);
-        (0..d).all(|j| (0..d).map(|i| self.l0[i] as u128 * al[i * d + j] as u128).sum::<u128>() == self.l0[j] as u128)
-            && (0..d).all(|i| (0..d).map(|j| ar[i * d + j] as u128 * self.r0[j] as u128).sum::<u128>() == self.r0[i] as u128)
+        (0..d).all(|j| {
+            (0..d)
+                .map(|i| self.l0[i] as u128 * al[i * d + j] as u128)
+                .sum::<u128>()
+                == self.l0[j] as u128
+        }) && (0..d).all(|i| {
+            (0..d)
+                .map(|j| ar[i * d + j] as u128 * self.r0[j] as u128)
+                .sum::<u128>()
+                == self.r0[i] as u128
+        })
     }
 
     /// The level's value on the configuration with machine state `state`,
@@ -401,7 +416,9 @@ impl Level {
         let mut total = 0u128;
         for i in 0..d {
             for j in 0..d {
-                let term = l[i].checked_mul(mat[i * d + j] as u128)?.checked_mul(r[j])?;
+                let term = l[i]
+                    .checked_mul(mat[i * d + j] as u128)?
+                    .checked_mul(r[j])?;
                 total = total.checked_add(term)?;
             }
         }
@@ -445,7 +462,8 @@ pub fn check(c: &Mitm, table: &Table, levels: &[Level]) -> bool {
     let dr = &c.dr;
     for q in 0..m {
         for s in 0..n {
-            let Action::Step { write, dir, next } = Table::decode(table.m, table.cells[q * n + s]) else {
+            let Action::Step { write, dir, next } = Table::decode(table.m, table.cells[q * n + s])
+            else {
                 continue;
             };
             let (w, q2) = (write as usize, next as usize);
@@ -598,7 +616,10 @@ pub fn free_level(c: &Mitm, live: &[Transition]) -> Option<Level> {
             }
         }
     }
-    if live.iter().all(|t| comp[t.src as usize] == comp[t.dst as usize]) {
+    if live
+        .iter()
+        .all(|t| comp[t.src as usize] == comp[t.dst as usize])
+    {
         return None;
     }
     let mut height = vec![0u32; comps as usize];
@@ -748,7 +769,9 @@ impl Problem {
             for j in 0..d {
                 let mut acc = self.s.nat_mul(&self.mats[row], &self.mats[q_off + j]);
                 for k in 1..d {
-                    let term = self.s.nat_mul(&self.mats[row + k], &self.mats[q_off + k * d + j]);
+                    let term = self
+                        .s
+                        .nat_mul(&self.mats[row + k], &self.mats[q_off + k * d + j]);
                     acc = self.s.nat_add(&acc, &term);
                 }
                 self.mats.push(acc);
@@ -792,10 +815,12 @@ impl Problem {
             (self.al_w_off(t.far, t.src), self.w_ar_off(t.dst, t.near))
         };
         for idx in 0..self.dd {
-            self.s.nat_ge(&self.mats[x_off + idx], &self.mats[y_off + idx]);
+            self.s
+                .nat_ge(&self.mats[x_off + idx], &self.mats[y_off + idx]);
         }
         let strict = self.s.new_var();
-        self.s.nat_gt_if(strict, &self.mats[x_off], &self.mats[y_off]);
+        self.s
+            .nat_gt_if(strict, &self.mats[x_off], &self.mats[y_off]);
         strict
     }
 
@@ -860,7 +885,8 @@ pub struct Effort {
 impl Effort {
     /// Whether the deadline, if any, has passed.
     pub fn out_of_time(&self) -> bool {
-        self.deadline.is_some_and(|d| std::time::Instant::now() >= d)
+        self.deadline
+            .is_some_and(|d| std::time::Instant::now() >= d)
     }
 }
 
@@ -916,16 +942,30 @@ impl Found {
 /// One solver level of the given shape: weak on every transition of `live`
 /// and strict on as many as the budget finds, at least one. `None` if there
 /// is none or the budget runs out first.
-fn solved_level(c: &Mitm, live: &[Transition], d: usize, bound: u32, effort: &Effort, spent: &mut u64) -> Option<Level> {
+fn solved_level(
+    c: &Mitm,
+    live: &[Transition],
+    d: usize,
+    bound: u32,
+    effort: &Effort,
+    spent: &mut u64,
+) -> Option<Level> {
     let mut p = Problem::new(c, d, bound as usize);
     p.s.deadline = effort.deadline;
     let strict: Vec<Lit> = live.iter().map(|t| p.constrain(t)).collect();
     for &l in &strict {
         p.s.prefer(l);
     }
-    let left = |spent: &u64, p: &Problem| effort.total_conflicts.saturating_sub(*spent + p.s.conflicts);
+    let left = |spent: &u64, p: &Problem| {
+        effort
+            .total_conflicts
+            .saturating_sub(*spent + p.s.conflicts)
+    };
     let mut best: Option<Level> = None;
-    if p.s.solve(&strict, effort.all_conflicts.min(left(spent, &p))) == Outcome::Sat {
+    if p.s
+        .solve(&strict, effort.all_conflicts.min(left(spent, &p)))
+        == Outcome::Sat
+    {
         best = Some(p.read(c));
     } else {
         // At least one, then more: every transition the last model is strict
@@ -1008,7 +1048,10 @@ pub fn search(c: &Mitm, table: &Table, effort: &Effort) -> Found {
         conflicts: spent,
     };
     if found.complete() {
-        assert!(check(c, table, &found.levels), "a complete rank fails its check");
+        assert!(
+            check(c, table, &found.levels),
+            "a complete rank fails its check"
+        );
     }
     found
 }
@@ -1101,8 +1144,14 @@ pub fn lean_levels(c: &Mitm, levels: &[Level]) -> Vec<String> {
 
 /// Emit `def <name>Rank : List Utmost.Level`.
 pub fn emit_lean(c: &Mitm, levels: &[Level], name: &str) -> String {
-    let rows: Vec<String> = lean_levels(c, levels).iter().map(|r| format!("  {r}")).collect();
-    format!("def {name}Rank : List Utmost.Level := [\n{}]\n", rows.join(",\n"))
+    let rows: Vec<String> = lean_levels(c, levels)
+        .iter()
+        .map(|r| format!("  {r}"))
+        .collect();
+    format!(
+        "def {name}Rank : List Utmost.Level := [\n{}]\n",
+        rows.join(",\n")
+    )
 }
 
 /// The theorems that close one machine: the rank `<name>Rank` passes its

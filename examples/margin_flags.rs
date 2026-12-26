@@ -55,7 +55,10 @@ struct MarginCaps {
 
 fn margin_caps() -> MarginCaps {
     let get = |name: &str, default: usize| {
-        std::env::var(name).ok().and_then(|s| s.parse().ok()).unwrap_or(default)
+        std::env::var(name)
+            .ok()
+            .and_then(|s| s.parse().ok())
+            .unwrap_or(default)
     };
     MarginCaps {
         words: get("MARGIN_WORDS", 64),

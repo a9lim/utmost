@@ -86,7 +86,7 @@ fn visit(tr: &Tr, q: u8, word: &[u8], record: bool) -> Run {
     let mut cross: Vec<Vec<(u8, bool)>> = Vec::new();
     let (mut q, mut pos) = (q, 0usize);
     let mut fresh = word.len(); // cells from here on were never visited or written
-    // Per state: the last moment the head stood on a fresh cell in it.
+                                // Per state: the last moment the head stood on a fresh cell in it.
     let mut marks: Vec<Option<(usize, Vec<u8>, usize)>> = vec![None; tr.len() / 2];
     // A configuration kept from an earlier step, to see one come round again,
     // and the cells the head has been on since.
@@ -96,7 +96,11 @@ fn visit(tr: &Tr, q: u8, word: &[u8], record: bool) -> Run {
         if step > 0 && q == kept.0 && pos == kept.1 {
             let n = kept.2.len().min(tape.len());
             if kept.2[..n] == tape[..n] && kept.2[n..].iter().chain(&tape[n..]).all(|&c| c == 0) {
-                return Run { end: End::Never, cross, range: (lo, hi) };
+                return Run {
+                    end: End::Never,
+                    cross,
+                    range: (lo, hi),
+                };
             }
         }
         if step == renew {
@@ -113,7 +117,11 @@ fn visit(tr: &Tr, q: u8, word: &[u8], record: bool) -> Run {
             if let Some((then, old, inner)) = &marks[q as usize] {
                 let d = pos - then;
                 if *inner + d <= pos && tape[inner + d..pos] == old[*inner..*then] {
-                    return Run { end: End::Never, cross, range: (*inner + d, usize::MAX) };
+                    return Run {
+                        end: End::Never,
+                        cross,
+                        range: (*inner + d, usize::MAX),
+                    };
                 }
             }
             marks[q as usize] = Some((pos, tape[..pos].to_vec(), pos));
@@ -125,7 +133,11 @@ fn visit(tr: &Tr, q: u8, word: &[u8], record: bool) -> Run {
             }
         }
         let Some((w, out, next)) = tr[q as usize * 2 + tape[pos] as usize] else {
-            return Run { end: End::Halt, cross, range: (0, 0) };
+            return Run {
+                end: End::Halt,
+                cross,
+                range: (0, 0),
+            };
         };
         tape[pos] = w;
         q = next;
@@ -142,7 +154,11 @@ fn visit(tr: &Tr, q: u8, word: &[u8], record: bool) -> Run {
                 while tape.last() == Some(&0) {
                     tape.pop();
                 }
-                return Run { end: End::Back(q, tape), cross, range: (0, 0) };
+                return Run {
+                    end: End::Back(q, tape),
+                    cross,
+                    range: (0, 0),
+                };
             }
             if record {
                 if cross.len() <= pos {
@@ -153,11 +169,25 @@ fn visit(tr: &Tr, q: u8, word: &[u8], record: bool) -> Run {
             pos -= 1;
         }
     }
-    Run { end: End::Unknown, cross, range: (0, 0) }
+    Run {
+        end: End::Unknown,
+        cross,
+        range: (0, 0),
+    }
 }
 
-const UNITS: [&[u8]; 10] =
-    [&[1], &[0, 1], &[1, 0], &[0, 0, 1], &[0, 1, 0], &[1, 0, 0], &[0, 1, 1], &[1, 0, 1], &[1, 1, 0], &[0]];
+const UNITS: [&[u8]; 10] = [
+    &[1],
+    &[0, 1],
+    &[1, 0],
+    &[0, 0, 1],
+    &[0, 1, 0],
+    &[1, 0, 0],
+    &[0, 1, 1],
+    &[1, 0, 1],
+    &[1, 1, 0],
+    &[0],
+];
 
 /// The longest periodic stretch of `w`: where it starts, its unit, how many
 /// units. Shorter units and earlier starts win ties.
@@ -167,7 +197,9 @@ fn split(w: &[u8]) -> (usize, &'static [u8], usize) {
         let mut i = 0;
         while i + u.len() <= w.len() {
             let mut n = 0;
-            while i + (n + 1) * u.len() <= w.len() && w[i + n * u.len()..i + (n + 1) * u.len()] == *u {
+            while i + (n + 1) * u.len() <= w.len()
+                && w[i + n * u.len()..i + (n + 1) * u.len()] == *u
+            {
                 n += 1;
             }
             if n * u.len() > best.2 * best.1.len() {
@@ -212,9 +244,9 @@ fn side(tr: &Tr, show: bool) -> Side {
     let mut queue: VecDeque<Result<Vec<u8>, Block>> = VecDeque::new();
     // Files a word under its block if it has one, as itself if not.
     let add = |w: Vec<u8>,
-                   words: &mut HashSet<Vec<u8>>,
-                   blocks: &mut HashSet<Block>,
-                   queue: &mut VecDeque<Result<Vec<u8>, Block>>|
+               words: &mut HashSet<Vec<u8>>,
+               blocks: &mut HashSet<Block>,
+               queue: &mut VecDeque<Result<Vec<u8>, Block>>|
      -> bool {
         let (i, u, n) = split(&w);
         let cells = n * u.len();
@@ -253,7 +285,7 @@ fn side(tr: &Tr, show: bool) -> Side {
             Err(b) => {
                 let unit = b.1.len();
                 let mut cells = LV + (b.3 + MC - LV % MC) % MC;
-                if cells % unit != 0 {
+                if !cells.is_multiple_of(unit) {
                     return Side::BadShape;
                 }
                 for &q in &enter {
@@ -268,7 +300,9 @@ fn side(tr: &Tr, show: bool) -> Side {
                     let (lo, hi) = (b.0.len(), b.0.len() + cells);
                     let mut cut = None;
                     for b1 in lo.max(1)..=hi - MC {
-                        if at(b1) == at(b1 + MC) && (run.end != End::Never || b1 + MC <= run.range.0 || b1 > run.range.1) {
+                        if at(b1) == at(b1 + MC)
+                            && (run.end != End::Never || b1 + MC <= run.range.0 || b1 > run.range.1)
+                        {
                             cut = Some(b1);
                             break;
                         }
@@ -299,7 +333,12 @@ fn side(tr: &Tr, show: bool) -> Side {
                             if !same {
                                 MISMATCHES.with(|c| c.set(c.get() + 1));
                                 if show {
-                                    println!("MISMATCH state {} block {:?} +{}", (b'A' + q) as char, b, k * MC);
+                                    println!(
+                                        "MISMATCH state {} block {:?} +{}",
+                                        (b'A' + q) as char,
+                                        b,
+                                        k * MC
+                                    );
                                 }
                             }
                         }
@@ -308,7 +347,7 @@ fn side(tr: &Tr, show: bool) -> Side {
                         let (i, u2, n2) = split(out);
                         let cells2 = n2 * u2.len();
                         let rest = out.len() - i - cells2;
-                        if MC % u2.len() != 0
+                        if !MC.is_multiple_of(u2.len())
                             || i > b1
                             || b1 + MC > i + cells2
                             || i > MAX_AFFIX
@@ -348,7 +387,8 @@ fn side(tr: &Tr, show: bool) -> Side {
                                 }
                                 break;
                             }
-                            let End::Back(_, small) = visit(tr, q, &word_of(&b, len), false).end else {
+                            let End::Back(_, small) = visit(tr, q, &word_of(&b, len), false).end
+                            else {
                                 return Side::BadShape;
                             };
                             if !add(small, &mut words, &mut blocks, &mut queue) {
@@ -431,7 +471,8 @@ fn halt_after(m: &Machine, k: usize) -> bool {
     fn go(m: &Machine, q: u8, pos: i32, known: &mut Vec<(i32, u8)>, left: usize) -> bool {
         let here = known.iter().rev().find(|c| c.0 == pos).map(|c| c.1);
         if left == 0 {
-            return (0..m.symbols).any(|s| here.is_none_or(|h| h == s) && m.trans(q, s) == Action::Halt);
+            return (0..m.symbols)
+                .any(|s| here.is_none_or(|h| h == s) && m.trans(q, s) == Action::Halt);
         }
         for s in 0..m.symbols {
             if here.is_some_and(|h| h != s) {
@@ -439,7 +480,13 @@ fn halt_after(m: &Machine, k: usize) -> bool {
             }
             if let Action::Step { write, dir, next } = m.trans(q, s) {
                 known.push((pos, write));
-                let found = go(m, next, if dir == Dir::Right { pos + 1 } else { pos - 1 }, known, left - 1);
+                let found = go(
+                    m,
+                    next,
+                    if dir == Dir::Right { pos + 1 } else { pos - 1 },
+                    known,
+                    left - 1,
+                );
                 known.pop();
                 if found {
                     return true;
@@ -453,16 +500,24 @@ fn halt_after(m: &Machine, k: usize) -> bool {
 
 fn main() {
     let args: Vec<String> = env::args().skip(1).collect();
-    let flag = |name: &str| args.iter().position(|a| a == name).and_then(|i| args.get(i + 1)).cloned();
+    let flag = |name: &str| {
+        args.iter()
+            .position(|a| a == name)
+            .and_then(|i| args.get(i + 1))
+            .cloned()
+    };
     if let Some(depth) = flag("--dead") {
         // The least k up to the given depth after which no run can halt.
         let depth: usize = depth.parse().expect("a depth");
-        let text = fs::read_to_string(args.first().expect("a file of machines")).expect("read list");
+        let text =
+            fs::read_to_string(args.first().expect("a file of machines")).expect("read list");
         let mut count = vec![0usize; depth + 1];
         let mut lines = String::new();
         for line in text.lines() {
             let spec = line.split('\t').next().unwrap_or("").trim();
-            let Ok(m) = Machine::parse_standard(spec) else { continue };
+            let Ok(m) = Machine::parse_standard(spec) else {
+                continue;
+            };
             if let Some(k) = (1..=depth).find(|&k| !halt_after(&m, k)) {
                 count[k] += 1;
                 lines.push_str(&format!("{spec}\t{k}\n"));
@@ -484,8 +539,14 @@ fn main() {
     }
     let path = args.first().expect("a file of machines");
     let text = fs::read_to_string(path).expect("read list");
-    let specs: Vec<&str> = text.lines().map(|l| l.split('\t').next().unwrap_or("").trim()).collect();
-    let threads = thread::available_parallelism().map(|n| n.get()).unwrap_or(4).min(8);
+    let specs: Vec<&str> = text
+        .lines()
+        .map(|l| l.split('\t').next().unwrap_or("").trim())
+        .collect();
+    let threads = thread::available_parallelism()
+        .map(|n| n.get())
+        .unwrap_or(4)
+        .min(8);
     let chunk = specs.len().div_ceil(threads).max(1);
     let results: Vec<Vec<(String, Side, Side)>> = thread::scope(|scope| {
         let handles: Vec<_> = specs
@@ -505,12 +566,14 @@ fn main() {
     let mut total = 0;
     for (spec, l, r) in results.iter().flatten() {
         let (a, b) = (kind(l), kind(r));
-        *tally.entry(if a <= b { (a, b) } else { (b, a) }).or_default() += 1;
+        *tally
+            .entry(if a <= b { (a, b) } else { (b, a) })
+            .or_default() += 1;
         lines.push_str(&format!("{spec}\t{a}\t{b}\n"));
         total += 1;
     }
     let mut rows: Vec<_> = tally.into_iter().collect();
-    rows.sort_by(|x, y| y.1.cmp(&x.1));
+    rows.sort_by_key(|r| std::cmp::Reverse(r.1));
     println!("{total} machines, by the two sides");
     for ((a, b), n) in rows {
         println!("{n:8}  {a} / {b}");

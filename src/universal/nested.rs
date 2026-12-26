@@ -71,7 +71,13 @@ impl Program {
                 _ => panic!("program cells are M, U or S"),
             }
         }
-        Program { cells, marker_pos, info, consts, tail }
+        Program {
+            cells,
+            marker_pos,
+            info,
+            consts,
+            tail,
+        }
     }
 
     pub fn markers(&self) -> u64 {
@@ -85,7 +91,11 @@ impl Program {
         if n > self.markers() {
             return None;
         }
-        let cut = if n == 0 { 0 } else { self.marker_pos[n as usize] };
+        let cut = if n == 0 {
+            0
+        } else {
+            self.marker_pos[n as usize]
+        };
         for &cell in self.cells[..cut].iter().rev() {
             match cell {
                 U => z += 1,
@@ -177,7 +187,11 @@ fn rule(machine: &Machine, x: usize, y: u64) -> Option<usize> {
     let left = match y as usize {
         0 => None,
         l if l > latent => None,
-        l => Some(((l - 1) / (2 * heads), ((l - 1) / heads) % 2, (l - 1) % heads)),
+        l => Some((
+            (l - 1) / (2 * heads),
+            ((l - 1) / heads) % 2,
+            (l - 1) % heads,
+        )),
     };
     let (phase, symbol, h) = if x == latent {
         match left {
@@ -196,15 +210,24 @@ fn rule(machine: &Machine, x: usize, y: u64) -> Option<usize> {
         if is_head(h) {
             return match machine.trans((h - 1) as u8, symbol as u8) {
                 Action::Halt => None,
-                Action::Step { write, dir: Dir::Left, next } => {
-                    Some(regular(1, write as usize, 1 + m + next as usize))
-                }
-                Action::Step { write, dir: Dir::Right, .. } => Some(regular(1, write as usize, 0)),
+                Action::Step {
+                    write,
+                    dir: Dir::Left,
+                    next,
+                } => Some(regular(1, write as usize, 1 + m + next as usize)),
+                Action::Step {
+                    write,
+                    dir: Dir::Right,
+                    ..
+                } => Some(regular(1, write as usize, 0)),
             };
         }
         if is_head(left_h) {
-            if let Action::Step { dir: Dir::Right, next, .. } =
-                machine.trans((left_h - 1) as u8, left_symbol as u8)
+            if let Action::Step {
+                dir: Dir::Right,
+                next,
+                ..
+            } = machine.trans((left_h - 1) as u8, left_symbol as u8)
             {
                 return Some(regular(1, symbol, 1 + next as usize));
             }
@@ -235,8 +258,8 @@ pub struct Compiled {
 
 /// The program for `machine`.
 ///
-/// With `R` cell states and `B = R + 1`, the cell in state `x` (numbered from
-/// 1) that has received weight `y` is the number `tail + B x + y`. Its run of
+/// With `R` cell states and `B = R + 1`, the cell in state `x` (numbered
+/// from 1) that has received weight `y` is the number `tail + B x + y`. Its run of
 /// the program holds `B x'` units below its marker, `x'` being the next
 /// state, so the number it emits is `tail + B x' + (weight received)`. Below
 /// the runs of each state sits one run whose length, read as an address, is a
@@ -253,7 +276,7 @@ pub fn compile(machine: &Machine) -> Compiled {
     let tail = pulse + 1;
     let addr = |x: usize, y: u64| tail + b * (x as u64 + 1) + y;
     let mut cells: Vec<u8> = Vec::new();
-    let mut put = |cell: u8, count: u64| cells.extend(std::iter::repeat(cell).take(count as usize));
+    let mut put = |cell: u8, count: u64| cells.extend(std::iter::repeat_n(cell, count as usize));
     put(M, null);
     put(U, 1);
     put(M, pulse - null);
@@ -283,7 +306,13 @@ pub fn compile(machine: &Machine) -> Compiled {
     let program = Program::new(cells);
     assert_eq!(program.markers(), addr(spawner, r));
     assert_eq!(program.tail, tail);
-    Compiled { program, heads, base: b, tail, pulse }
+    Compiled {
+        program,
+        heads,
+        base: b,
+        tail,
+        pulse,
+    }
 }
 
 impl Compiled {
@@ -300,14 +329,25 @@ impl Compiled {
     pub fn encode(&self, tape: &[u8], head: i64, state: u8) -> (VecDeque<u64>, u64) {
         let heads = self.heads;
         let spawner = 4 * heads + 1;
-        let regular = |phase: usize, symbol: u8, h: usize| (phase * 2 + symbol as usize) * heads + h;
-        let first = tape.iter().position(|&s| s != 0).map_or(head, |p| (p as i64).min(head));
-        let last = tape.iter().rposition(|&s| s != 0).map_or(head, |p| (p as i64).max(head));
+        let regular =
+            |phase: usize, symbol: u8, h: usize| (phase * 2 + symbol as usize) * heads + h;
+        let first = tape
+            .iter()
+            .position(|&s| s != 0)
+            .map_or(head, |p| (p as i64).min(head));
+        let last = tape
+            .iter()
+            .rposition(|&s| s != 0)
+            .map_or(head, |p| (p as i64).max(head));
         let head_cell = ((head - first + 3) / 2).max(1);
         let cells = head_cell + ((last - head + 1) / 2).max(0) + 1;
         let square = |local: i64| {
             let p = head + local - 2 * head_cell;
-            if p >= 0 && (p as usize) < tape.len() { tape[p as usize] } else { 0 }
+            if p >= 0 && (p as usize) < tape.len() {
+                tape[p as usize]
+            } else {
+                0
+            }
         };
         let edge = spawner as u64 + 1;
         let mut queue = VecDeque::new();
@@ -319,9 +359,13 @@ impl Compiled {
                 (regular(0, s, 0) as u64 + 1, regular(1, s, 0) as u64 + 1)
             };
             if i > 1 {
-                queue.extend(std::iter::repeat(self.pulse).take(next as usize));
+                queue.extend(std::iter::repeat_n(self.pulse, next as usize));
             }
-            let h = if i == head_cell { 1 + state as usize } else { 0 };
+            let h = if i == head_cell {
+                1 + state as usize
+            } else {
+                0
+            };
             queue.push_back(self.addr(regular(0, square(2 * i), h), now));
         }
         queue.push_back(self.addr(spawner, 0));
@@ -335,8 +379,18 @@ mod tests {
     use crate::universal::bench::Rng;
     use std::collections::HashMap;
 
-    fn machine_halts(machine: &Machine, tape: &[u8], mut head: i64, mut state: u8, fuel: u64) -> Option<u64> {
-        let mut cells: HashMap<i64, u8> = tape.iter().enumerate().map(|(i, &s)| (i as i64, s)).collect();
+    fn machine_halts(
+        machine: &Machine,
+        tape: &[u8],
+        mut head: i64,
+        mut state: u8,
+        fuel: u64,
+    ) -> Option<u64> {
+        let mut cells: HashMap<i64, u8> = tape
+            .iter()
+            .enumerate()
+            .map(|(i, &s)| (i as i64, s))
+            .collect();
         for step in 0..fuel {
             match machine.trans(state, *cells.get(&head).unwrap_or(&0)) {
                 Action::Halt => return Some(step),
@@ -376,11 +430,18 @@ mod tests {
 
     #[test]
     fn busy_beavers_halt() {
-        for spec in ["1RB1LB_1LA---", "1RB---_1LB0RC_1LC1LA", "1RB1LB_1LA0LC_---1LD_1RD0RA"] {
+        for spec in [
+            "1RB1LB_1LA---",
+            "1RB---_1LB0RC_1LC1LA",
+            "1RB1LB_1LA0LC_---1LD_1RD0RA",
+        ] {
             let machine = Machine::parse_standard(spec).unwrap();
             let compiled = compile(&machine);
             let (mut queue, z) = compiled.encode(&[], 0, 0);
-            assert!(compiled.program.run(&mut queue, z, 1_000_000).is_some(), "{spec}");
+            assert!(
+                compiled.program.run(&mut queue, z, 1_000_000).is_some(),
+                "{spec}"
+            );
         }
     }
 
@@ -405,7 +466,11 @@ mod tests {
                     } else {
                         Action::Step {
                             write: rng.below(2) as u8,
-                            dir: if rng.below(2) == 0 { Dir::Left } else { Dir::Right },
+                            dir: if rng.below(2) == 0 {
+                                Dir::Left
+                            } else {
+                                Dir::Right
+                            },
                             next: rng.below(states as u64) as u8,
                         }
                     }
@@ -414,7 +479,11 @@ mod tests {
             let machine = Machine::new(states, 2, table).unwrap();
             let compiled = compile(&machine);
             for trial in 0..3 {
-                let tape: Vec<u8> = if trial == 0 { Vec::new() } else { (0..9).map(|_| rng.below(2) as u8).collect() };
+                let tape: Vec<u8> = if trial == 0 {
+                    Vec::new()
+                } else {
+                    (0..9).map(|_| rng.below(2) as u8).collect()
+                };
                 let head = rng.below(11) as i64 - 1;
                 let state = rng.below(states as u64) as u8;
                 let want = machine_halts(&machine, &tape, head, state, 20_000);
@@ -427,12 +496,18 @@ mod tests {
                     }
                     Some(_) => {}
                     None => {
-                        assert!(got.is_none(), "halted on a machine that runs on: {machine:?} {tape:?} {head} {state}");
+                        assert!(
+                            got.is_none(),
+                            "halted on a machine that runs on: {machine:?} {tape:?} {head} {state}"
+                        );
                         running += 1;
                     }
                 }
             }
         }
-        assert!(halted >= 20 && running >= 20, "{halted} halting and {running} running cases");
+        assert!(
+            halted >= 20 && running >= 20,
+            "{halted} halting and {running} running cases"
+        );
     }
 }

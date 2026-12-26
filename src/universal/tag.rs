@@ -58,7 +58,13 @@ impl TwoTag {
         let a = word[0] as usize;
         word.pop_front();
         word.pop_front();
-        word.extend(self.prods[a].as_ref().expect("checked by is_halted").iter().copied());
+        word.extend(
+            self.prods[a]
+                .as_ref()
+                .expect("checked by is_halted")
+                .iter()
+                .copied(),
+        );
         true
     }
 
@@ -80,7 +86,9 @@ impl TwoTag {
         let k = self.prods.len();
         k >= 2
             && self.prods[k - 1].is_none()
-            && self.prods[..k - 1].iter().all(|p| p.as_ref().is_some_and(|w| !w.is_empty()))
+            && self.prods[..k - 1]
+                .iter()
+                .all(|p| p.as_ref().is_some_and(|w| !w.is_empty()))
     }
 }
 
@@ -94,7 +102,7 @@ mod tests {
     #[test]
     fn collatz_system() {
         let t = TwoTag::new(vec![Some(vec![1, 2]), Some(vec![0]), Some(vec![0, 0, 0])]).unwrap();
-        let mut w: VecDeque<u32> = std::iter::repeat(0).take(7).collect();
+        let mut w: VecDeque<u32> = std::iter::repeat_n(0, 7).collect();
         let mut seen = vec![7u64];
         for _ in 0..10_000 {
             if !t.step(&mut w) {

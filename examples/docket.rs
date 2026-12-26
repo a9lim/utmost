@@ -67,7 +67,10 @@ fn parse_side(text: &str, n: usize) -> Result<Side, String> {
             return Err(format!("side state '{row}' needs {n} successors"));
         }
         for c in cells {
-            let v: u32 = c.trim().parse().map_err(|_| format!("bad successor '{c}'"))?;
+            let v: u32 = c
+                .trim()
+                .parse()
+                .map_err(|_| format!("bad successor '{c}'"))?;
             if v as usize >= rows.len() {
                 return Err(format!("successor {v} out of range"));
             }
@@ -104,7 +107,13 @@ fn with_side(n: usize, d: &[u32], win: &Side) -> (Side, Vec<u32>) {
         }
         i += 1;
     }
-    (Side { k: pairs.len(), d: out }, pairs.iter().map(|p| p.0).collect())
+    (
+        Side {
+            k: pairs.len(),
+            d: out,
+        },
+        pairs.iter().map(|p| p.0).collect(),
+    )
 }
 
 /// `c` over the products of its side automata with `l` and `r`: the same
@@ -134,7 +143,10 @@ fn refine(c: &Mitm, l: &Side, r: &Side) -> Mitm {
 /// occurs (`has0`, `has1`, `has2`). With two symbols the list is `has1`
 /// (whether the half-tape is blank), `pe`, `p1`, `r1` and `c1`.
 fn menu_labels(n: usize) -> Vec<(String, Side)> {
-    let mut out = vec![("w1".to_string(), Side::window(n, 1)), ("w2".to_string(), Side::window(n, 2))];
+    let mut out = vec![
+        ("w1".to_string(), Side::window(n, 1)),
+        ("w2".to_string(), Side::window(n, 2)),
+    ];
     if n == 2 {
         // With two symbols the nearest 1 is the end of the run of 0s next to
         // the head, so `p1` is also that run's parity and there is no `r0`.
@@ -187,7 +199,9 @@ fn representatives(n: usize, k: usize, d: &[u32]) -> Vec<String> {
         }
         i += 1;
     }
-    rep.into_iter().map(|r| r.unwrap_or_else(|| "?".into())).collect()
+    rep.into_iter()
+        .map(|r| r.unwrap_or_else(|| "?".into()))
+        .collect()
 }
 
 fn main() {
@@ -203,7 +217,13 @@ fn run() -> Result<(), String> {
     let machine = Machine::parse_standard(spec).map_err(|e| e.to_string())?;
     let table = Table::from_machine(&machine).ok_or("machine too large")?;
     let (m, n) = (table.m as usize, table.n as usize);
-    let mut split = Effort { rounds: 6, experiments: 3, max_states: MAX_DERIVED_STATES, max_span: 6, max_steps: 100_000 };
+    let mut split = Effort {
+        rounds: 6,
+        experiments: 3,
+        max_states: MAX_DERIVED_STATES,
+        max_span: 6,
+        max_steps: 100_000,
+    };
     let mut effort = rank::Effort::default();
     let (mut list, mut regrow, mut quiet, mut menu) = (false, false, false, false);
     let mut minimize = false;
@@ -214,7 +234,8 @@ fn run() -> Result<(), String> {
     let mut save: Option<String> = None;
     let mut lean: Option<String> = None;
     let mut line: Option<String> = None;
-    let (mut cand, mut left, mut right): (Option<String>, Option<Side>, Option<Side>) = (None, None, None);
+    let (mut cand, mut left, mut right): (Option<String>, Option<Side>, Option<Side>) =
+        (None, None, None);
     let (mut lwin, mut rwin) = (0usize, 0usize);
     let (mut lprod, mut rprod): (Vec<Side>, Vec<Side>) = (Vec::new(), Vec::new());
     let mut exempt: Vec<String> = Vec::new();
@@ -231,7 +252,9 @@ fn run() -> Result<(), String> {
             "--pairs" => (menu, pairs) = (true, true),
             "--greedy" => greedy = true,
             _ => {
-                let val = args.get(i).ok_or_else(|| format!("{flag} requires a value"))?;
+                let val = args
+                    .get(i)
+                    .ok_or_else(|| format!("{flag} requires a value"))?;
                 let bad = || format!("invalid value '{val}' for {flag}");
                 match flag {
                     "--cand" => cand = Some(val.clone()),
@@ -313,8 +336,14 @@ fn run() -> Result<(), String> {
             c.mark_greatest_closed(&table);
             ("given sides".to_string(), c)
         }
-        (Some(l), None) => ("given left".to_string(), Mitm::from_left(&table, &l, split.max_states).ok_or("derived side too large")?),
-        (None, Some(r)) => ("given right".to_string(), Mitm::from_right(&table, &r, split.max_states).ok_or("derived side too large")?),
+        (Some(l), None) => (
+            "given left".to_string(),
+            Mitm::from_left(&table, &l, split.max_states).ok_or("derived side too large")?,
+        ),
+        (None, Some(r)) => (
+            "given right".to_string(),
+            Mitm::from_right(&table, &r, split.max_states).ok_or("derived side too large")?,
+        ),
         (None, None) => {
             let cands = decide::candidates(&mut surveyor, &table, split);
             if list {
@@ -327,13 +356,20 @@ fn run() -> Result<(), String> {
                 }
             }
             match cand {
-                Some(name) => cands.into_iter().find(|(s, _)| *s == name).ok_or("no such candidate")?,
-                None => match cands.into_iter().find(|(_, c)| decide::settles(&table, c, split.max_span, split.max_steps)) {
+                Some(name) => cands
+                    .into_iter()
+                    .find(|(s, _)| *s == name)
+                    .ok_or("no such candidate")?,
+                None => match cands
+                    .into_iter()
+                    .find(|(_, c)| decide::settles(&table, c, split.max_span, split.max_steps))
+                {
                     Some(found) => found,
                     None => {
                         // As `utmost rank`: join searched closed sets.
                         let empty = Mitm::over(m, n, Side::window(n, 0), Side::window(n, 0));
-                        let (c, patches) = decide::patched(&table, empty, split).ok_or("no closed set settles")?;
+                        let (c, patches) =
+                            decide::patched(&table, empty, split).ok_or("no closed set settles")?;
                         (format!("patched-{patches}"), c)
                     }
                 },
@@ -360,7 +396,10 @@ fn run() -> Result<(), String> {
         // Labellings added one at a time: each round tries every menu
         // labelling on either side over the ones already chosen and keeps the
         // one that leaves the fewest transitions.
-        let labels: Vec<(String, Side)> = menu_labels(n).into_iter().filter(|(name, _)| name != "w2").collect();
+        let labels: Vec<(String, Side)> = menu_labels(n)
+            .into_iter()
+            .filter(|(name, _)| name != "w2")
+            .collect();
         let none = Side::window(n, 0);
         let mut cur = cert.clone();
         let mut chosen: Vec<String> = Vec::new();
@@ -370,7 +409,11 @@ fn run() -> Result<(), String> {
             let mut best: Option<(usize, usize, String, Mitm)> = None;
             for (name, side) in &labels {
                 for left in [true, false] {
-                    let c = if left { refine(&cur, side, &none) } else { refine(&cur, &none, side) };
+                    let c = if left {
+                        refine(&cur, side, &none)
+                    } else {
+                        refine(&cur, &none, side)
+                    };
                     if (c.kl, c.kr) == (cur.kl, cur.kr) || c.kl * c.kr > 1500 {
                         continue;
                     }
@@ -388,9 +431,17 @@ fn run() -> Result<(), String> {
                     break;
                 }
             }
-            let Some((remaining, _, option, c)) = best else { break };
+            let Some((remaining, _, option, c)) = best else {
+                break;
+            };
             chosen.push(option);
-            println!("  round {round}: {} -> sides {}x{}, {} left", chosen.join(" "), c.kl, c.kr, remaining);
+            println!(
+                "  round {round}: {} -> sides {}x{}, {} left",
+                chosen.join(" "),
+                c.kl,
+                c.kr,
+                remaining
+            );
             if remaining == 0 {
                 println!("RANK FOUND with {}", chosen.join(" "));
                 return Ok(());
@@ -410,7 +461,8 @@ fn run() -> Result<(), String> {
         let labels = menu_labels(n);
         let mut best: Vec<(usize, usize, String)> = Vec::new();
         let none = ("-".to_string(), Side::window(n, 0));
-        let mut combos: Vec<(&(String, Side), &(String, Side))> = Vec::new();
+        type Label = (String, Side);
+        let mut combos: Vec<(&Label, &Label)> = Vec::new();
         for l in &labels {
             combos.push((&none, l));
             combos.push((l, &none));
@@ -440,7 +492,11 @@ fn run() -> Result<(), String> {
                 found.transitions,
                 if found.complete() { "  RANK FOUND" } else { "" }
             );
-            best.push((found.remaining, found.transitions, format!("left={} right={}", l.0, r.0)));
+            best.push((
+                found.remaining,
+                found.transitions,
+                format!("left={} right={}", l.0, r.0),
+            ));
             if found.complete() {
                 break;
             }
@@ -462,13 +518,34 @@ fn run() -> Result<(), String> {
     );
     println!(
         "span<={}: marked={} halted={} (slowest {}) absorbed={} (longest {}) unresolved={}",
-        split.max_span, audit.marked, audit.halted, audit.max_halt, audit.absorbed, audit.max_absorb, audit.unresolved
+        split.max_span,
+        audit.marked,
+        audit.halted,
+        audit.max_halt,
+        audit.absorbed,
+        audit.max_absorb,
+        audit.unresolved
     );
     if let Some(path) = dump {
         // The certificate as plain text: sizes, the two side tables, the marking.
-        let join = |v: &[u32]| v.iter().map(|x| x.to_string()).collect::<Vec<_>>().join(" ");
-        let bits: String = cert.nonhalt.iter().map(|&b| if b { '1' } else { '0' }).collect();
-        let text = format!("{spec}\n{m} {n} {} {}\n{}\n{}\n{bits}\n", cert.kl, cert.kr, join(&cert.dl), join(&cert.dr));
+        let join = |v: &[u32]| {
+            v.iter()
+                .map(|x| x.to_string())
+                .collect::<Vec<_>>()
+                .join(" ")
+        };
+        let bits: String = cert
+            .nonhalt
+            .iter()
+            .map(|&b| if b { '1' } else { '0' })
+            .collect();
+        let text = format!(
+            "{spec}\n{m} {n} {} {}\n{}\n{}\n{bits}\n",
+            cert.kl,
+            cert.kr,
+            join(&cert.dl),
+            join(&cert.dr)
+        );
         std::fs::write(&path, text).map_err(|e| format!("{path}: {e}"))?;
         return Ok(());
     }
@@ -489,7 +566,10 @@ fn run() -> Result<(), String> {
         // the set, to look at by hand.
         let mut shown = 0;
         decide::for_each_start(m, n, growth, |state, cells, head| {
-            if shown < 8 && decide::fate(&table, &cert, state, cells, head, split.max_steps) == decide::Fate::Unresolved {
+            if shown < 8
+                && decide::fate(&table, &cert, state, cells, head, split.max_steps)
+                    == decide::Fate::Unresolved
+            {
                 shown += 1;
                 let text = |c: &[u8]| c.iter().map(|x| x.to_string()).collect::<String>();
                 println!(
@@ -511,7 +591,12 @@ fn run() -> Result<(), String> {
         let s = (c / cert.kr) % n;
         let q = (c / cert.kr / n) % m;
         let a = c / cert.kr / n / m;
-        format!("L{a}<{}> {}{s} R{b}<{}>", lrep[a], (b'A' + q as u8) as char, rrep[b].chars().rev().collect::<String>())
+        format!(
+            "L{a}<{}> {}{s} R{b}<{}>",
+            lrep[a],
+            (b'A' + q as u8) as char,
+            rrep[b].chars().rev().collect::<String>()
+        )
     };
     if !quiet {
         println!("left automaton (state: successors on 0..; shortest word, far end first):");
@@ -520,7 +605,11 @@ fn run() -> Result<(), String> {
         }
         println!("right automaton (shortest word shown head-side first):");
         for b in 0..cert.kr {
-            println!("  R{b}: {:?}  <{}>", &cert.dr[b * n..(b + 1) * n], rrep[b].chars().rev().collect::<String>());
+            println!(
+                "  R{b}: {:?}  <{}>",
+                &cert.dr[b * n..(b + 1) * n],
+                rrep[b].chars().rev().collect::<String>()
+            );
         }
         println!("marked classes:");
         for (c, &on) in cert.nonhalt.iter().enumerate() {
@@ -571,7 +660,11 @@ fn run() -> Result<(), String> {
     }
     println!(
         "{}: {} levels over {total} transitions, {} left, {} conflicts",
-        if found.complete() { "RANK FOUND" } else { "NO RANK" },
+        if found.complete() {
+            "RANK FOUND"
+        } else {
+            "NO RANK"
+        },
         found.levels.len(),
         live.len(),
         found.conflicts
@@ -600,12 +693,29 @@ fn run() -> Result<(), String> {
             return Err("no rank to save".into());
         }
         use std::io::Write;
-        let how = format!("cargo run --release --example docket -- {}", args.iter().filter(|a| *a != "--save" && **a != path).cloned().collect::<Vec<_>>().join(" "));
-        let entry = utmost::cell::Entry { table, cert: cert.clone(), levels: found.levels.clone() };
+        let how = format!(
+            "cargo run --release --example docket -- {}",
+            args.iter()
+                .filter(|a| *a != "--save" && **a != path)
+                .cloned()
+                .collect::<Vec<_>>()
+                .join(" ")
+        );
+        let entry = utmost::cell::Entry {
+            table,
+            cert: cert.clone(),
+            levels: found.levels.clone(),
+        };
         let line = entry.to_line();
-        utmost::cell::Entry::parse_line(table.m, table.n, &line).map_err(|e| format!("the certificate fails its check: {e}"))?;
-        let mut file = std::fs::OpenOptions::new().create(true).append(true).open(&path).map_err(|e| format!("{path}: {e}"))?;
-        file.write_all(format!("# {how}\n{line}\n").as_bytes()).map_err(|e| format!("{path}: {e}"))?;
+        utmost::cell::Entry::parse_line(table.m, table.n, &line)
+            .map_err(|e| format!("the certificate fails its check: {e}"))?;
+        let mut file = std::fs::OpenOptions::new()
+            .create(true)
+            .append(true)
+            .open(&path)
+            .map_err(|e| format!("{path}: {e}"))?;
+        file.write_all(format!("# {how}\n{line}\n").as_bytes())
+            .map_err(|e| format!("{path}: {e}"))?;
         println!("saved to {path}");
     }
     // Classes are named over the automata of the closed set, which are not
@@ -617,7 +727,11 @@ fn run() -> Result<(), String> {
             let (q, s) = ((c / cert.kr / n) % m, (c / cert.kr) % n);
             let act = match Table::decode(table.m, table.cells[q * n + s]) {
                 Action::Step { write, dir, next } => {
-                    format!("{write}{}{}", if dir == Dir::Left { 'L' } else { 'R' }, (b'A' + next) as char)
+                    format!(
+                        "{write}{}{}",
+                        if dir == Dir::Left { 'L' } else { 'R' },
+                        (b'A' + next) as char
+                    )
                 }
                 Action::Halt => "halt".into(),
             };

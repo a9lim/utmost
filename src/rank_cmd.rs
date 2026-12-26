@@ -77,7 +77,10 @@ fn search_exempting(
         return (cert, None, found);
     };
     let (cert, e) = pattern::over_product(&cert, e);
-    assert!(cert.check(table), "certificate fails its check over the product automata");
+    assert!(
+        cert.check(table),
+        "certificate fails its check over the product automata"
+    );
     let found = rank::search(&cert.with_marks(&e), table, effort);
     (cert, Some(e), found)
 }
@@ -101,14 +104,22 @@ pub fn rank_machine_exempting(
         if tried >= max_splits.max(1) || effort.out_of_time() {
             break;
         }
-        let Some(audit) = decide::audit_if_settled(table, &cert, split.max_span, split.max_steps) else {
+        let Some(audit) = decide::audit_if_settled(table, &cert, split.max_span, split.max_steps)
+        else {
             continue;
         };
         tried += 1;
         let (cert, exempt, found) = search_exempting(table, cert, exempt, effort);
         let done = found.complete();
         if done || first.is_none() {
-            let ranked = Ranked { cert, exempt, source, audit, found, tried };
+            let ranked = Ranked {
+                cert,
+                exempt,
+                source,
+                audit,
+                found,
+                tried,
+            };
             if done {
                 return Some(ranked);
             }
@@ -208,7 +219,7 @@ fn parse_shapes(text: &str) -> Option<Vec<(usize, u32)>> {
         .map(|part| {
             let (d, b) = part.split_once(':')?;
             let (d, b) = (d.parse::<usize>().ok()?, b.parse::<u32>().ok()?);
-            (d >= 1 && d <= 8 && b >= 1 && b <= 16).then_some((d, b))
+            ((1..=8).contains(&d) && (1..=16).contains(&b)).then_some((d, b))
         })
         .collect();
     shapes.filter(|s| !s.is_empty())
@@ -295,10 +306,15 @@ pub fn run(args: &[String]) -> Result<(), String> {
     let first = args.first().ok_or_else(|| USAGE.to_string())?;
     let class = first.parse::<u8>().is_ok();
     let (m, n, mut tables, mut i) = if class {
-        let parse = |s: Option<&String>| s.and_then(|s| s.parse::<u8>().ok()).ok_or_else(|| USAGE.to_string());
+        let parse = |s: Option<&String>| {
+            s.and_then(|s| s.parse::<u8>().ok())
+                .ok_or_else(|| USAGE.to_string())
+        };
         let (m, n) = (parse(args.first())?, parse(args.get(1))?);
         if m == 0 || n == 0 || (m as usize) * (n as usize) > MAX_CELLS {
-            return Err(format!("class ({m}, {n}) is outside the enumerator's range"));
+            return Err(format!(
+                "class ({m}, {n}) is outside the enumerator's range"
+            ));
         }
         (m, n, None, 2)
     } else {
@@ -316,12 +332,21 @@ pub fn run(args: &[String]) -> Result<(), String> {
     let mut effort = rank::Effort::default();
     let mut learn_states = 40usize;
     let mut max_splits = 3usize;
-    let mut threads = thread::available_parallelism().map(|p| p.get()).unwrap_or(1).min(8);
+    let mut threads = thread::available_parallelism()
+        .map(|p| p.get())
+        .unwrap_or(1)
+        .min(8);
     let mut sample = 1u64;
     let mut out_path: Option<String> = None;
     let mut lean: Option<String> = None;
-    let mut layout =
-        cell::Layout { max_certs: 64, max_weight: u64::MAX, max_rows: 1024, file_chunks: 0, split_weight: u64::MAX, row_weight: 0 };
+    let mut layout = cell::Layout {
+        max_certs: 64,
+        max_weight: u64::MAX,
+        max_rows: 1024,
+        file_chunks: 0,
+        split_weight: u64::MAX,
+        row_weight: 0,
+    };
     let mut lean_root: Option<String> = None;
     let mut slice = (0u64, 1u64);
     let mut families: Vec<&'static family::Family> = Vec::new();
@@ -347,7 +372,9 @@ pub fn run(args: &[String]) -> Result<(), String> {
             }
             _ => {}
         }
-        let val = args.get(i).ok_or_else(|| format!("{flag} requires a value"))?;
+        let val = args
+            .get(i)
+            .ok_or_else(|| format!("{flag} requires a value"))?;
         let bad = || format!("invalid value '{val}' for {flag}");
         match flag {
             "--max-span" => split.max_span = val.parse().map_err(|_| bad())?,
@@ -371,7 +398,14 @@ pub fn run(args: &[String]) -> Result<(), String> {
             "--row-weight" => layout.row_weight = val.parse().map_err(|_| bad())?,
             "--lean-root" => lean_root = Some(val.clone()),
             "--exempt" => exempt.push(val.clone()),
-            "--time-limit" => time_limit = Some(val.parse::<f64>().ok().filter(|s| *s > 0.0).ok_or_else(bad)?),
+            "--time-limit" => {
+                time_limit = Some(
+                    val.parse::<f64>()
+                        .ok()
+                        .filter(|s| *s > 0.0)
+                        .ok_or_else(bad)?,
+                )
+            }
             "--from" => tables = Some(read_machine_list(val, m, n)?),
             "--slice" => {
                 slice = val
@@ -405,13 +439,24 @@ pub fn run(args: &[String]) -> Result<(), String> {
     if !class {
         let table = tables.as_ref().and_then(|l| l.first().copied()).unwrap();
         effort.deadline = deadline_in(time_limit);
-        return one(&table, split, &effort, learn_states, max_splits, lean.as_deref(), &exempt);
+        return one(
+            &table,
+            split,
+            &effort,
+            learn_states,
+            max_splits,
+            lean.as_deref(),
+            &exempt,
+        );
     }
     if !exempt.is_empty() {
         return Err("--exempt goes with one machine".into());
     }
     if lean.is_some() && (tables.is_some() || sample > 1 || slice.1 > 1) {
-        return Err("--lean for a class needs every machine of it: drop --from, --sample and --slice".into());
+        return Err(
+            "--lean for a class needs every machine of it: drop --from, --sample and --slice"
+                .into(),
+        );
     }
     if lean.is_some() && !families.is_empty() && family_term.is_none() {
         return Err("--lean with --families needs --family-term, the Lean family the table is checked against".into());
@@ -431,8 +476,8 @@ pub fn run(args: &[String]) -> Result<(), String> {
         let workers = threads.max(1).min(lines.len().max(1));
         if workers == 1 || lines.len() < 64 {
             for &(number, line) in &lines {
-                let entry =
-                    cell::Entry::parse_line(m, n, line).map_err(|e| format!("{path}:{}: {e}", number + 1))?;
+                let entry = cell::Entry::parse_line(m, n, line)
+                    .map_err(|e| format!("{path}:{}: {e}", number + 1))?;
                 stored.insert(entry.table.index(), entry);
             }
         } else {
@@ -474,7 +519,8 @@ pub fn run(args: &[String]) -> Result<(), String> {
             if line.trim().is_empty() || line.starts_with('#') {
                 continue;
             }
-            let p = cell::Proved::parse_line(m, n, line).map_err(|e| format!("{path}:{}: {e}", number + 1))?;
+            let p = cell::Proved::parse_line(m, n, line)
+                .map_err(|e| format!("{path}:{}: {e}", number + 1))?;
             let spec = p.table.to_machine().format_standard();
             let why = if p.table.halt_count() == 0 {
                 Some("has no halting transition")
@@ -488,7 +534,10 @@ pub fn run(args: &[String]) -> Result<(), String> {
                 None
             };
             match why {
-                Some(why) => eprintln!("{path}:{}: {spec} {why}; its theorem is not used", number + 1),
+                Some(why) => eprintln!(
+                    "{path}:{}: {spec} {why}; its theorem is not used",
+                    number + 1
+                ),
                 None => {
                     proved.insert(p.table.index(), p);
                 }
@@ -506,7 +555,7 @@ pub fn run(args: &[String]) -> Result<(), String> {
     };
     let visit = |state: &mut (Surveyor, Vec<Row>, Vec<u64>), t: &Table| {
         if t.halt_count() == 0
-            || (sample > 1 && sample_hash(t) % sample != 0)
+            || (sample > 1 && !sample_hash(t).is_multiple_of(sample))
             || sample_hash(t) / 7 % slice.1 != slice.0
         {
             return;
@@ -537,7 +586,11 @@ pub fn run(args: &[String]) -> Result<(), String> {
         if let Some(e) = stored.get(&code) {
             state.1.push(Row {
                 split: Some((e.cert.kl, e.cert.kr, "file".to_string())),
-                entry: keep.then(|| cell::Entry { table: e.table, cert: e.cert.clone(), levels: e.levels.clone() }),
+                entry: keep.then(|| cell::Entry {
+                    table: e.table,
+                    cert: e.cert.clone(),
+                    levels: e.levels.clone(),
+                }),
                 stored: true,
                 ..blank(machine, 0)
             });
@@ -548,12 +601,19 @@ pub fn run(args: &[String]) -> Result<(), String> {
             return;
         }
         let clock = Instant::now();
-        let effort = rank::Effort { deadline: deadline_in(time_limit), ..effort.clone() };
+        let effort = rank::Effort {
+            deadline: deadline_in(time_limit),
+            ..effort.clone()
+        };
         let ranked = rank_machine(&mut state.0, t, split, &effort, max_splits);
-        let timed_out = effort.out_of_time() && !ranked.as_ref().is_some_and(|r| r.found.complete());
+        let timed_out =
+            effort.out_of_time() && !ranked.as_ref().is_some_and(|r| r.found.complete());
         let micros = clock.elapsed().as_micros() as u64;
         state.1.push(match ranked {
-            None => Row { timed_out, ..blank(machine, micros) },
+            None => Row {
+                timed_out,
+                ..blank(machine, micros)
+            },
             Some(r) => Row {
                 machine,
                 split: Some((r.cert.kl, r.cert.kr, r.source)),
@@ -564,8 +624,11 @@ pub fn run(args: &[String]) -> Result<(), String> {
                 tried: r.tried,
                 micros,
                 timed_out,
-                entry: (keep && r.found.remaining == 0)
-                    .then(|| cell::Entry { table: *t, cert: r.cert, levels: r.found.levels }),
+                entry: (keep && r.found.remaining == 0).then_some(cell::Entry {
+                    table: *t,
+                    cert: r.cert,
+                    levels: r.found.levels,
+                }),
                 stored: false,
             },
         });
@@ -630,14 +693,23 @@ pub fn run(args: &[String]) -> Result<(), String> {
     rows.sort_by(|a, b| a.machine.cmp(&b.machine));
     let wall = started.elapsed().as_secs_f64();
 
-    let (mut no_split, mut ranked, mut stuck, mut free_only, mut no_levels, mut later_split) = (0u64, 0u64, 0u64, 0u64, 0u64, 0u64);
+    let (mut no_split, mut ranked, mut stuck, mut free_only, mut no_levels, mut later_split) =
+        (0u64, 0u64, 0u64, 0u64, 0u64, 0u64);
     let mut from_file = 0u64;
     let mut by_levels: BTreeMap<usize, u64> = BTreeMap::new();
     let mut by_origin: BTreeMap<Origin, u64> = BTreeMap::new();
     let mut by_hardest: BTreeMap<Origin, u64> = BTreeMap::new();
-    let (mut most_levels, mut most_classes, mut slowest): (Option<&Row>, Option<&Row>, Option<&Row>) = (None, None, None);
+    let (mut most_levels, mut most_classes, mut slowest): (
+        Option<&Row>,
+        Option<&Row>,
+        Option<&Row>,
+    ) = (None, None, None);
     let (mut conflicts, mut cpu) = (0u64, 0u64);
-    let classes = |r: &Row| r.split.as_ref().map_or(0, |(kl, kr, _)| kl * kr * m as usize * n as usize);
+    let classes = |r: &Row| {
+        r.split
+            .as_ref()
+            .map_or(0, |(kl, kr, _)| kl * kr * m as usize * n as usize)
+    };
     for row in &rows {
         conflicts += row.conflicts;
         cpu += row.micros;
@@ -691,17 +763,28 @@ pub fn run(args: &[String]) -> Result<(), String> {
         split.rounds,
         split.experiments
     );
-    let shapes: Vec<String> = effort.shapes.iter().map(|&(d, b)| format!("{d}:{b}")).collect();
+    let shapes: Vec<String> = effort
+        .shapes
+        .iter()
+        .map(|&(d, b)| format!("{d}:{b}"))
+        .collect();
     say!(
         "solver shapes (dimension:largest entry): {}; conflicts per machine <= {}",
         shapes.join(","),
         effort.total_conflicts
     );
     for (f, count) in families.iter().zip(&by_family) {
-        say!("decided by the family {} ({}), no certificate needed: {count}", f.name, f.lean);
+        say!(
+            "decided by the family {} ({}), no certificate needed: {count}",
+            f.name,
+            f.lean
+        );
     }
     if !proved_files.is_empty() {
-        say!("decided by a theorem of their own, no certificate needed: {}", by_family[families.len()]);
+        say!(
+            "decided by a theorem of their own, no certificate needed: {}",
+            by_family[families.len()]
+        );
     }
     say!("closed set and rank, both checked: {ranked}");
     if !cert_files.is_empty() {
@@ -719,13 +802,24 @@ pub fn run(args: &[String]) -> Result<(), String> {
         "no closed set settles the small start configurations{}: {no_split}",
         if no_search { ", or not searched" } else { "" }
     );
-    let hist = |map: &BTreeMap<usize, u64>| map.iter().map(|(k, v)| format!("{k}:{v}")).collect::<Vec<_>>().join(" ");
+    let hist = |map: &BTreeMap<usize, u64>| {
+        map.iter()
+            .map(|(k, v)| format!("{k}:{v}"))
+            .collect::<Vec<_>>()
+            .join(" ")
+    };
     say!("levels per rank (levels:machines): {}", hist(&by_levels));
     let origins = |map: &BTreeMap<Origin, u64>| {
-        map.iter().map(|(&k, v)| format!("{}:{v}", origin_name(k))).collect::<Vec<_>>().join(" ")
+        map.iter()
+            .map(|(&k, v)| format!("{}:{v}", origin_name(k)))
+            .collect::<Vec<_>>()
+            .join(" ")
     };
     say!("levels by kind (kind:levels): {}", origins(&by_origin));
-    say!("machines by hardest level (kind:machines): {}", origins(&by_hardest));
+    say!(
+        "machines by hardest level (kind:machines): {}",
+        origins(&by_hardest)
+    );
     let describe = |r: &Row| {
         let (kl, kr, source) = r.split.as_ref().unwrap();
         format!(
@@ -745,7 +839,11 @@ pub fn run(args: &[String]) -> Result<(), String> {
         say!("largest certificate: {}", describe(r));
     }
     if let Some(r) = slowest {
-        say!("slowest machine: {} {:.3}s", r.machine, r.micros as f64 / 1e6);
+        say!(
+            "slowest machine: {} {:.3}s",
+            r.machine,
+            r.micros as f64 / 1e6
+        );
     }
     say!(
         "solver conflicts: {conflicts}; time: {wall:.1}s wall on {threads} threads, {:.1}s summed over machines",
@@ -768,7 +866,11 @@ pub fn run(args: &[String]) -> Result<(), String> {
                     w,
                     "{}\t{}\t\t\t\t\t\t\t\t\t{:.3}",
                     row.machine,
-                    if row.timed_out { "timeout" } else { "no-closed-set" },
+                    if row.timed_out {
+                        "timeout"
+                    } else {
+                        "no-closed-set"
+                    },
                     row.micros as f64 / 1e6
                 )
                 .map_err(io)?,
@@ -824,7 +926,9 @@ pub fn run(args: &[String]) -> Result<(), String> {
         cover.proved = proved.into_values().collect();
         for row in rows.iter().filter(|r| r.entry.is_none()) {
             let machine = Machine::parse_standard(&row.machine).map_err(|e| e.to_string())?;
-            cover.missing.push(Table::from_machine(&machine).ok_or("machine too large")?);
+            cover
+                .missing
+                .push(Table::from_machine(&machine).ok_or("machine too large")?);
         }
         let entries: Vec<cell::Entry> = rows.into_iter().filter_map(|r| r.entry).collect();
         let command = format!("utmost rank {}", args.join(" "));
@@ -856,7 +960,9 @@ fn write_modules(root: &str, module: &str, modules: &[cell::Module]) -> Result<(
     if let Ok(listing) = std::fs::read_dir(&dir) {
         for item in listing.flatten() {
             let name = item.file_name().to_string_lossy().into_owned();
-            let number = name.strip_prefix("Part").and_then(|r| r.strip_suffix(".lean"));
+            let number = name
+                .strip_prefix("Part")
+                .and_then(|r| r.strip_suffix(".lean"));
             if number.is_some_and(|k| !k.is_empty() && k.bytes().all(|b| b.is_ascii_digit()))
                 && !modules.iter().any(|m| path(&m.name) == item.path())
             {
@@ -868,7 +974,10 @@ fn write_modules(root: &str, module: &str, modules: &[cell::Module]) -> Result<(
         Ok(())
     } else {
         stale.sort();
-        Err(format!("part modules from an earlier layout are left over, delete them: {}", stale.join(" ")))
+        Err(format!(
+            "part modules from an earlier layout are left over, delete them: {}",
+            stale.join(" ")
+        ))
     }
 }
 
@@ -887,37 +996,54 @@ struct ExemptAudit {
 /// Run every start configuration up to `max_span` that lies in `exempt`, for
 /// at most `max_steps` steps or until it halts or enters the closed set
 /// `cert`.
-fn audit_exempt(table: &Table, cert: &Mitm, exempt: &Mitm, max_span: usize, max_steps: u32) -> ExemptAudit {
-    let mut out =
-        ExemptAudit { configs: 0, halted: 0, slowest_halt: 0, absorbed: 0, longest_absorb: 0, stray: None };
-    decide::for_each_start(table.m as usize, table.n as usize, max_span, |state, cells, head| {
-        if !exempt.contains(state, cells, head) {
-            return;
-        }
-        out.configs += 1;
-        match decide::fate(table, cert, state, cells, head, max_steps) {
-            decide::Fate::Halt(steps) => {
-                out.halted += 1;
-                out.slowest_halt = out.slowest_halt.max(steps);
+fn audit_exempt(
+    table: &Table,
+    cert: &Mitm,
+    exempt: &Mitm,
+    max_span: usize,
+    max_steps: u32,
+) -> ExemptAudit {
+    let mut out = ExemptAudit {
+        configs: 0,
+        halted: 0,
+        slowest_halt: 0,
+        absorbed: 0,
+        longest_absorb: 0,
+        stray: None,
+    };
+    decide::for_each_start(
+        table.m as usize,
+        table.n as usize,
+        max_span,
+        |state, cells, head| {
+            if !exempt.contains(state, cells, head) {
+                return;
             }
-            decide::Fate::Absorbed(steps) => {
-                out.absorbed += 1;
-                out.longest_absorb = out.longest_absorb.max(steps);
-            }
-            decide::Fate::Unresolved => {
-                if out.stray.is_none() {
-                    let digits = |c: &[u8]| c.iter().map(|x| x.to_string()).collect::<String>();
-                    out.stray = Some(format!(
-                        "{}:{}[{}]{}",
-                        (b'A' + state as u8) as char,
-                        digits(&cells[..head]),
-                        cells[head],
-                        digits(&cells[head + 1..])
-                    ));
+            out.configs += 1;
+            match decide::fate(table, cert, state, cells, head, max_steps) {
+                decide::Fate::Halt(steps) => {
+                    out.halted += 1;
+                    out.slowest_halt = out.slowest_halt.max(steps);
+                }
+                decide::Fate::Absorbed(steps) => {
+                    out.absorbed += 1;
+                    out.longest_absorb = out.longest_absorb.max(steps);
+                }
+                decide::Fate::Unresolved => {
+                    if out.stray.is_none() {
+                        let digits = |c: &[u8]| c.iter().map(|x| x.to_string()).collect::<String>();
+                        out.stray = Some(format!(
+                            "{}:{}[{}]{}",
+                            (b'A' + state as u8) as char,
+                            digits(&cells[..head]),
+                            cells[head],
+                            digits(&cells[head + 1..])
+                        ));
+                    }
                 }
             }
-        }
-    });
+        },
+    );
     out
 }
 
@@ -934,12 +1060,22 @@ fn one(
     let machine = table.to_machine();
     let spec = machine.format_standard();
     if table.halt_count() == 0 {
-        return Err(format!("{spec} has no halting transition, so it never halts and needs no rank"));
+        return Err(format!(
+            "{spec} has no halting transition, so it never halts and needs no rank"
+        ));
     }
     let clock = Instant::now();
     let given = pattern::parse_all(table.m as usize, table.n as usize, exempt)?;
     let mut surveyor = Surveyor::new(table.n, split.max_steps).with_max_states(learn_states);
-    let r = rank_machine_exempting(&mut surveyor, table, split, effort, max_splits, given.as_ref()).ok_or_else(|| {
+    let r = rank_machine_exempting(
+        &mut surveyor,
+        table,
+        split,
+        effort,
+        max_splits,
+        given.as_ref(),
+    )
+    .ok_or_else(|| {
         if effort.out_of_time() {
             return format!("{spec}: the time limit passed before a closed set was found");
         }
@@ -985,7 +1121,12 @@ fn one(
         }
     }
     let mut live = f.transitions;
-    for (i, (level, (&origin, &removed))) in f.levels.iter().zip(f.origins.iter().zip(&f.removed)).enumerate() {
+    for (i, (level, (&origin, &removed))) in f
+        .levels
+        .iter()
+        .zip(f.origins.iter().zip(&f.removed))
+        .enumerate()
+    {
         report.push(format!(
             "  level {}: {} d={} largest entry {}, strict on {removed} of {live}",
             i + 1,
@@ -1001,14 +1142,21 @@ fn one(
     let dims: Vec<String> = f.levels.iter().map(|l| l.d.to_string()).collect();
     report.push(format!(
         "{}: {} levels, dimensions [{}], {} conflicts, {} closed set(s) tried, {seconds:.2}s",
-        if f.complete() { "rank found and checked" } else { "NO RANK" },
+        if f.complete() {
+            "rank found and checked"
+        } else {
+            "NO RANK"
+        },
         f.levels.len(),
         dims.join(","),
         f.conflicts,
         r.tried
     ));
     if !f.complete() {
-        report.push(format!("{} class transitions are left with no strict level", f.remaining));
+        report.push(format!(
+            "{} class transitions are left with no strict level",
+            f.remaining
+        ));
         if effort.out_of_time() {
             report.push("the time limit passed before the search was done".to_string());
         }
@@ -1033,8 +1181,14 @@ fn one(
             println!("theorem {name}Closed_check : {name}Closed.check {name} = true := by decide +kernel");
             println!();
             if let Some(e) = &r.exempt {
-                println!("/-- The configurations exempted from the rank: `{}`. -/", exempt.join("`, `"));
-                println!("def {name}Exempt : Nat → Nat → Nat → Nat → Bool :=\n  {}", e.lean_marks());
+                println!(
+                    "/-- The configurations exempted from the rank: `{}`. -/",
+                    exempt.join("`, `")
+                );
+                println!(
+                    "def {name}Exempt : Nat → Nat → Nat → Nat → Bool :=\n  {}",
+                    e.lean_marks()
+                );
                 println!();
             }
             print!("{}", rank::emit_lean(c, &f.levels, name));
@@ -1069,9 +1223,22 @@ mod tests {
         let patterns: Vec<String> = patterns.iter().map(|p| p.to_string()).collect();
         let given = pattern::parse_all(table.m as usize, table.n as usize, &patterns).unwrap();
         let mut surveyor = Surveyor::new(table.n, split.max_steps).with_max_states(40);
-        let r = rank_machine_exempting(&mut surveyor, &table, split, &rank::Effort::default(), 1, given.as_ref())
-            .expect("no closed set");
-        let audit = audit_exempt(&table, &r.cert, r.exempt.as_ref().unwrap(), split.max_span, split.max_steps);
+        let r = rank_machine_exempting(
+            &mut surveyor,
+            &table,
+            split,
+            &rank::Effort::default(),
+            1,
+            given.as_ref(),
+        )
+        .expect("no closed set");
+        let audit = audit_exempt(
+            &table,
+            &r.cert,
+            r.exempt.as_ref().unwrap(),
+            split.max_span,
+            split.max_steps,
+        );
         (table, r, audit)
     }
 
@@ -1090,8 +1257,14 @@ mod tests {
             let exempt = r.exempt.as_ref().unwrap();
             assert!(r.found.complete(), "{spec}: no rank");
             assert!(r.cert.check(&table), "{spec}");
-            assert!(rank::check(&r.cert.with_marks(exempt), &table, &r.found.levels), "{spec}");
-            assert!(!rank::check(&r.cert, &table, &r.found.levels), "{spec}: the rank needs no exemption");
+            assert!(
+                rank::check(&r.cert.with_marks(exempt), &table, &r.found.levels),
+                "{spec}"
+            );
+            assert!(
+                !rank::check(&r.cert, &table, &r.found.levels),
+                "{spec}: the rank needs no exemption"
+            );
             assert!(audit.configs > 0 && audit.stray.is_none(), "{spec}");
             assert_eq!(audit.halted + audit.absorbed, audit.configs, "{spec}");
             // The first two loops always end. The third holds configurations
@@ -1106,7 +1279,8 @@ mod tests {
     fn a_stray_exempt_configuration_is_reported() {
         // State `A` of this machine walks right for ever, and the closed set
         // given here is empty.
-        let table = Table::from_machine(&Machine::parse_standard("1RA1RA_------").unwrap()).unwrap();
+        let table =
+            Table::from_machine(&Machine::parse_standard("1RA1RA_------").unwrap()).unwrap();
         let empty = Mitm::over(2, 2, Side::window(2, 0), Side::window(2, 0));
         let all = pattern::parse(2, 2, "A:.*[1].*").unwrap();
         let (cert, all) = pattern::over_product(&empty, &all);

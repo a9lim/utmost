@@ -85,9 +85,9 @@ fn cmd_parse(args: &[String]) -> Result<(), String> {
 }
 
 fn cmd_run(args: &[String], check_diff: bool) -> Result<(), String> {
-    let spec = args
-        .first()
-        .ok_or_else(|| "usage: utmost run <SPEC> [--tape S] [--state A] [--max-steps N]".to_string())?;
+    let spec = args.first().ok_or_else(|| {
+        "usage: utmost run <SPEC> [--tape S] [--state A] [--max-steps N]".to_string()
+    })?;
     let m = Machine::parse_standard(spec).map_err(|e| e.to_string())?;
 
     let mut tape_str = String::new();
@@ -247,13 +247,17 @@ fn parse_class(args: &[String], usage: &str) -> Result<(u8, u8), String> {
         .and_then(|s| s.parse().ok())
         .ok_or_else(|| usage.to_string())?;
     if m == 0 || n == 0 || (m as usize) * (n as usize) > utmost::enumerate::MAX_CELLS {
-        return Err(format!("class ({m}, {n}) is outside the enumerator's range"));
+        return Err(format!(
+            "class ({m}, {n}) is outside the enumerator's range"
+        ));
     }
     Ok((m, n))
 }
 
 fn default_threads() -> usize {
-    thread::available_parallelism().map(|p| p.get()).unwrap_or(1)
+    thread::available_parallelism()
+        .map(|p| p.get())
+        .unwrap_or(1)
 }
 
 /// Visit every orbit representative of the class on `threads` workers, each
@@ -381,7 +385,7 @@ impl SurveyWorker {
             self.slow.push(SurveyRow { table: *t, stats });
             if self.slow.len() > 4 * top.max(1) {
                 self.slow
-                    .sort_by(|a, b| b.stats.max_halt.cmp(&a.stats.max_halt));
+                    .sort_by_key(|r| std::cmp::Reverse(r.stats.max_halt));
                 self.slow.truncate(top.max(1));
             }
         } else {
@@ -498,7 +502,7 @@ fn cmd_survey(args: &[String]) -> Result<(), String> {
     };
     let workers = match &from_path {
         None => par_canonical(&en, threads, new_worker, |w: &mut SurveyWorker, t| {
-            if t.halt_count() == 0 || (sample > 1 && sample_hash(t) % sample != 0) {
+            if t.halt_count() == 0 || (sample > 1 && !sample_hash(t).is_multiple_of(sample)) {
                 return;
             }
             let stats = w.surveyor.survey(t, max_span);
@@ -703,13 +707,19 @@ was found over the smallest side automata that carry the same set.";
         i += 1;
     }
     if let Some(st) = &start {
-        if st.state as usize >= m || st.cells[..st.span as usize].iter().any(|&c| c as usize >= n) {
+        if st.state as usize >= m
+            || st.cells[..st.span as usize]
+                .iter()
+                .any(|&c| c as usize >= n)
+        {
             return Err("--start names a state or symbol the machine lacks".into());
         }
     }
     let fixed_side = experiments.is_some() || depth.is_some() || left.is_some() || start.is_none();
     let cert = if let Some(bound) = search_bound {
-        let st = start.as_ref().ok_or_else(|| "--search needs --start".to_string())?;
+        let st = start
+            .as_ref()
+            .ok_or_else(|| "--search needs --start".to_string())?;
         let mut limits = search::Limits::new(bound);
         limits.max_derived = MAX_DERIVED_STATES;
         limits.max_nodes = max_nodes.unwrap_or(limits.max_nodes);
@@ -741,7 +751,9 @@ was found over the smallest side automata that carry the same set.";
             None => Surveyor::new(machine.symbols, max_steps)
                 .with_max_states(max_states)
                 .learn_side(&table, left, experiments.unwrap_or(DEFAULT_EXPERIMENTS))
-                .ok_or_else(|| "learning gave up: the side needs more states or longer queries".to_string())?,
+                .ok_or_else(|| {
+                    "learning gave up: the side needs more states or longer queries".to_string()
+                })?,
         };
         let c = if left {
             Mitm::from_left(&table, &side, MAX_DERIVED_STATES)
@@ -750,7 +762,11 @@ was found over the smallest side automata that carry the same set.";
         }
         .ok_or_else(|| format!("the derived side needs more than {MAX_DERIVED_STATES} states"))?;
         if let Some(st) = &start {
-            if !c.contains(st.state as usize, &st.cells[..st.span as usize], st.head as usize) {
+            if !c.contains(
+                st.state as usize,
+                &st.cells[..st.span as usize],
+                st.head as usize,
+            ) {
                 return Err(format!("the closed set does not contain {}", st.format()));
             }
         }
@@ -759,10 +775,18 @@ was found over the smallest side automata that carry the same set.";
         let st = start.unwrap();
         let cells = &st.cells[..st.span as usize];
         (1..=windows)
-            .find_map(|w| Mitm::local_closure(&table, st.state as usize, cells, st.head as usize, w))
-            .ok_or_else(|| format!("no closed set up to window {windows}: every one meets a halting class"))?
+            .find_map(|w| {
+                Mitm::local_closure(&table, st.state as usize, cells, st.head as usize, w)
+            })
+            .ok_or_else(|| {
+                format!("no closed set up to window {windows}: every one meets a halting class")
+            })?
     };
-    let cert = if minimize { search::minimize(&cert) } else { cert };
+    let cert = if minimize {
+        search::minimize(&cert)
+    } else {
+        cert
+    };
     if !cert.check(&table) {
         return Err("internal error: the closed set fails its own check".into());
     }
@@ -792,7 +816,11 @@ was found over the smallest side automata that carry the same set.";
                 let left: Vec<String> = cells[..head].iter().rev().map(fin).collect();
                 let right: Vec<String> = cells[head + 1..].iter().map(fin).collect();
                 println!();
-                println!("/-- `{}` never halts from `{}`. -/", machine.format_standard(), st.format());
+                println!(
+                    "/-- `{}` never halts from `{}`. -/",
+                    machine.format_standard(),
+                    st.format()
+                );
                 println!("theorem {name}_not_halts :");
                 println!("    ¬ Utmost.HaltsFrom {name} ⟨{}, by omega⟩", st.state);
                 println!(
@@ -891,7 +919,13 @@ that has a halting transition.";
         if t.halt_count() > 0 {
             let found = find_split(&mut state.0, t, effort).map(|f| {
                 assert!(f.cert.check(t), "certificate fails its check");
-                (f.cert.kl, f.cert.kr, f.source, f.cert.complement_closed(t), f.audit)
+                (
+                    f.cert.kl,
+                    f.cert.kr,
+                    f.source,
+                    f.cert.complement_closed(t),
+                    f.audit,
+                )
             });
             state.1.push(DecideRow {
                 machine: t.to_machine().format_standard(),
@@ -918,7 +952,10 @@ that has a halting transition.";
                         })
                     })
                     .collect();
-                handles.into_iter().flat_map(|h| h.join().unwrap()).collect()
+                handles
+                    .into_iter()
+                    .flat_map(|h| h.join().unwrap())
+                    .collect()
             })
         }
         None => {
@@ -930,9 +967,11 @@ that has a halting transition.";
         }
     };
     rows.sort_by(|a, b| a.machine.cmp(&b.machine));
-    let (mut none, mut settled, mut closed, mut all_halt, mut with_absorption) = (0u64, 0u64, 0u64, 0u64, 0u64);
+    let (mut none, mut settled, mut closed, mut all_halt, mut with_absorption) =
+        (0u64, 0u64, 0u64, 0u64, 0u64);
     let mut by_source: std::collections::BTreeMap<String, u64> = Default::default();
-    let (mut max_kl, mut max_kr, mut max_halt, mut max_absorb, mut max_classes) = (0usize, 0usize, 0u32, 0u32, 0usize);
+    let (mut max_kl, mut max_kr, mut max_halt, mut max_absorb, mut max_classes) =
+        (0usize, 0usize, 0u32, 0u32, 0usize);
     for row in &rows {
         match &row.found {
             None => none += 1,
@@ -966,7 +1005,10 @@ that has a halting transition.";
     if !class {
         if let Some(t) = tables.as_ref().and_then(|l| l.first()) {
             if let Some((kl, kr, e, cc, a)) = &rows[0].found {
-                println!("{} side_states={kl}x{kr} source={e} complement_closed={cc} {a:?}", rows[0].machine);
+                println!(
+                    "{} side_states={kl}x{kr} source={e} complement_closed={cc} {a:?}",
+                    rows[0].machine
+                );
             }
             let mut surveyor = Surveyor::new(n, max_steps).with_max_states(learn_states);
             for line in trace_split(&mut surveyor, t, effort) {

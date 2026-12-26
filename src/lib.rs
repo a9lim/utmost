@@ -18,6 +18,7 @@
 //! proved by hand is exempted from a rank.
 
 pub mod cell;
+pub mod decide;
 pub mod emit;
 pub mod enumerate;
 pub mod family;
@@ -26,7 +27,6 @@ pub mod pattern;
 pub mod rank;
 pub mod rank_cmd;
 pub mod reference;
-pub mod decide;
 pub mod regular;
 pub mod sat;
 pub mod search;
@@ -159,7 +159,9 @@ mod tests {
         )
         .unwrap();
 
-        let step_limits = [0u64, 1, 2, 10, 106, 107, 108, 1023, 1024, 1025, 4095, 4096, 4097, 12_345, 50_000];
+        let step_limits = [
+            0u64, 1, 2, 10, 106, 107, 108, 1023, 1024, 1025, 4095, 4096, 4097, 12_345, 50_000,
+        ];
         let machines = [
             &looper,
             &bouncer,
@@ -181,28 +183,41 @@ mod tests {
             let compiled = CompiledMachine::new(m);
             let mut runner = Runner::new();
             let short_tape: Vec<u8> = (0..17).map(|i| (i % m.symbols as usize) as u8).collect();
-            let long_tape: Vec<u8> = (0..300).map(|i| ((i * 7 + 3) % m.symbols as usize) as u8).collect();
+            let long_tape: Vec<u8> = (0..300)
+                .map(|i| ((i * 7 + 3) % m.symbols as usize) as u8)
+                .collect();
             for tape in [&[][..], &short_tape[..], &long_tape[..]] {
                 for &limit in &step_limits {
                     let expected = reference::run(m, 0, tape, limit);
                     let got_oneshot = machine::run(m, 0, tape, limit);
                     assert_eq!(
-                        got_oneshot, expected,
+                        got_oneshot,
+                        expected,
                         "oneshot mismatch for ({},{}) len={} limit={}",
-                        m.states, m.symbols, tape.len(), limit
+                        m.states,
+                        m.symbols,
+                        tape.len(),
+                        limit
                     );
                     let got_runner = runner.run(&compiled, 0, tape, limit);
                     assert_eq!(
-                        got_runner, expected,
+                        got_runner,
+                        expected,
                         "runner mismatch for ({},{}) len={} limit={}",
-                        m.states, m.symbols, tape.len(), limit
+                        m.states,
+                        m.symbols,
+                        tape.len(),
+                        limit
                     );
                     let got_summary = runner.run_summary(&compiled, 0, tape, limit);
                     assert_eq!(got_summary.outcome, expected.outcome);
                     assert_eq!(got_summary.final_pos, expected.final_pos);
                     assert_eq!(got_summary.min_pos, expected.min_pos);
                     assert_eq!(got_summary.max_pos, expected.max_pos);
-                    assert_eq!(got_summary.nonzero_count, expected.nonzero_cells.len() as u64);
+                    assert_eq!(
+                        got_summary.nonzero_count,
+                        expected.nonzero_cells.len() as u64
+                    );
                 }
             }
         }
@@ -243,7 +258,11 @@ mod tests {
                         table.push(Action::Halt);
                     } else {
                         let write = ((r >> 8) % symbols as u64) as u8;
-                        let dir = if (r >> 16) & 1 == 0 { Dir::Left } else { Dir::Right };
+                        let dir = if (r >> 16) & 1 == 0 {
+                            Dir::Left
+                        } else {
+                            Dir::Right
+                        };
                         let next = ((r >> 24) % states as u64) as u8;
                         table.push(Action::Step { write, dir, next });
                     }
@@ -308,7 +327,10 @@ mod tests {
         // Verify extreme max_steps on a true in-block internal-loop and pure-blank-glide machine.
         let looper = Machine::parse_standard("1RB1RB_1LA1LA").unwrap();
         // Differential check small steps first:
-        assert_eq!(machine::run(&looper, 0, &[], 5_000), reference::run(&looper, 0, &[], 5_000));
+        assert_eq!(
+            machine::run(&looper, 0, &[], 5_000),
+            reference::run(&looper, 0, &[], 5_000)
+        );
         let sum_loop = machine::run_summary(&looper, 0, &[], 1_000_000_000_000);
         assert_eq!(
             sum_loop.outcome,

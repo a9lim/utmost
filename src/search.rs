@@ -95,12 +95,12 @@ impl Hasher for FxHasher {
     #[inline]
     fn write(&mut self, bytes: &[u8]) {
         let mut h = self.0;
-        let mut chunks = bytes.chunks_exact(8);
-        for chunk in &mut chunks {
-            let w = u64::from_ne_bytes(chunk.try_into().unwrap());
+        let (chunks, rem) = bytes.as_chunks::<8>();
+        for &chunk in chunks {
+            let w = u64::from_ne_bytes(chunk);
             h = (h.rotate_left(5) ^ w).wrapping_mul(0x517cc1b727220a95);
         }
-        for &b in chunks.remainder() {
+        for &b in rem {
             h = (h.rotate_left(5) ^ b as u64).wrapping_mul(0x517cc1b727220a95);
         }
         self.0 = h;
@@ -178,7 +178,11 @@ fn mirrored(table: &Table) -> Table {
     let mut out = *table;
     for i in 0..table.len() {
         if let Action::Step { write, dir, next } = Table::decode(table.m, table.cells[i]) {
-            let dir = if dir == Dir::Left { Dir::Right } else { Dir::Left };
+            let dir = if dir == Dir::Left {
+                Dir::Right
+            } else {
+                Dir::Left
+            };
             out.cells[i] = Table::encode(table.m, Action::Step { write, dir, next });
         }
     }
@@ -380,7 +384,11 @@ impl<'a> Dfs<'a> {
                     if set == 0 {
                         continue;
                     }
-                    let mut sub = if (dirty[y] >> p2) & 1 != 0 { set } else { set & dw };
+                    let mut sub = if (dirty[y] >> p2) & 1 != 0 {
+                        set
+                    } else {
+                        set & dw
+                    };
                     if sub == 0 {
                         continue;
                     }
@@ -535,14 +543,22 @@ impl<'a> Dfs<'a> {
             let (a, q) = (p / m, p % m);
             match self.acts[q * n + x] {
                 Action::Halt => {}
-                Action::Step { write, dir: Dir::Right, .. } => {
+                Action::Step {
+                    write,
+                    dir: Dir::Right,
+                    ..
+                } => {
                     let w = write as usize;
                     if self.d[a * n + w] == UNDEF && (need_seen[w] >> a) & 1 == 0 {
                         need_seen[w] |= 1u128 << a;
                         self.needs_stack.push((a as u8, write));
                     }
                 }
-                Action::Step { write, dir: Dir::Left, next } => {
+                Action::Step {
+                    write,
+                    dir: Dir::Left,
+                    next,
+                } => {
                     let w = write as usize;
                     let q2 = next as usize;
                     for &(a2_u, y_u) in &self.rev_d[a] {
@@ -572,7 +588,10 @@ impl<'a> Dfs<'a> {
         if partial {
             d.extend(std::iter::repeat_n(k as u32, n));
         }
-        Side { k: k + partial as usize, d }
+        Side {
+            k: k + partial as usize,
+            d,
+        }
     }
 
     /// Visit the partial automata below `t[depth]`; `accept` is asked about
@@ -725,9 +744,27 @@ pub fn search(table: &Table, state: usize, cells: &[u8], head: usize, limits: &L
                 }
             };
             let (_, nodes, done) = if left {
-                search_left(table, state, cells[head], &left_far, &right_near, bound, limits.max_nodes, &mut accept)
+                search_left(
+                    table,
+                    state,
+                    cells[head],
+                    &left_far,
+                    &right_near,
+                    bound,
+                    limits.max_nodes,
+                    &mut accept,
+                )
             } else {
-                search_left(&flipped, state, cells[head], &right_far, &left_near, bound, limits.max_nodes, &mut accept)
+                search_left(
+                    &flipped,
+                    state,
+                    cells[head],
+                    &right_far,
+                    &left_near,
+                    bound,
+                    limits.max_nodes,
+                    &mut accept,
+                )
             };
             report.nodes += nodes;
             report.set_aside += set_aside;
@@ -769,7 +806,12 @@ fn reachable_mask(k: usize, n: usize, d: &[u32]) -> Vec<bool> {
 /// `d` that separates states with different `row`s and is respected by the
 /// transitions. Returns each reachable state's class, classes numbered in
 /// breadth-first order from state `0`, and the number of classes.
-pub(crate) fn coarsest<R: std::hash::Hash + Eq>(k: usize, n: usize, d: &[u32], row: impl Fn(usize) -> R) -> (Vec<u32>, usize) {
+pub(crate) fn coarsest<R: std::hash::Hash + Eq>(
+    k: usize,
+    n: usize,
+    d: &[u32],
+    row: impl Fn(usize) -> R,
+) -> (Vec<u32>, usize) {
     let mut reach = Vec::with_capacity(k);
     reach.push(0usize);
     let mut seen = vec![false; k];
@@ -936,13 +978,24 @@ mod tests {
         let mut t = Table::all_halt(m as u8, n as u8);
         let radix = Table::radix(m as u8, n as u8) as u64;
         for cell in t.cells.iter_mut().take(m * n) {
-            *cell = if next() % 6 == 0 { 0 } else { 1 + (next() % (radix - 1)) as u8 };
+            *cell = if next() % 6 == 0 {
+                0
+            } else {
+                1 + (next() % (radix - 1)) as u8
+            };
         }
         t
     }
 
     /// Follow the run for `steps` steps; `false` if it halts or leaves `c`.
-    fn run_stays_inside(t: &Table, c: &Mitm, state: usize, cells: &[u8], head: usize, steps: usize) -> bool {
+    fn run_stays_inside(
+        t: &Table,
+        c: &Mitm,
+        state: usize,
+        cells: &[u8],
+        head: usize,
+        steps: usize,
+    ) -> bool {
         let machine = t.to_machine();
         let mut tape = vec![0u8; 2 * steps + cells.len() + 2];
         tape[steps + 1..steps + 1 + cells.len()].copy_from_slice(cells);
@@ -987,17 +1040,33 @@ mod tests {
             ("0LB---_1RC0LC_0RD0LA_1LA0RC", 1, &[1, 0], 1, 6, true),
             ("---0LB_1RC1LD_1LA0RB_1RC0LC", 1, &[1, 0], 1, 8, true),
             ("0LB---_1LC1LB_1RD1LA_1RB0RD", 1, &[1, 1, 0, 0], 3, 9, false),
-            ("0LA1LB_0RC1RB_1LA0RD_0RB---", 3, &[1, 1, 0, 0, 0, 0, 0, 1], 3, 10, true),
+            (
+                "0LA1LB_0RC1RB_1LA0RD_0RB---",
+                3,
+                &[1, 1, 0, 0, 0, 0, 0, 1],
+                3,
+                10,
+                true,
+            ),
         ];
         for (spec, state, cells, head, bound, left) in cases {
             let t = table(spec);
             let report = search(&t, state, cells, head, &Limits::new(10));
-            let found = report.found.unwrap_or_else(|| panic!("{spec}: no certificate"));
+            let found = report
+                .found
+                .unwrap_or_else(|| panic!("{spec}: no certificate"));
             assert_eq!((found.bound, found.left), (bound, left), "{spec}");
-            assert_eq!((report.exhausted, report.set_aside), (bound - 1, 0), "{spec}");
+            assert_eq!(
+                (report.exhausted, report.set_aside),
+                (bound - 1, 0),
+                "{spec}"
+            );
             assert!(found.cert.check(&t), "{spec}");
             assert!(found.cert.contains(state, cells, head), "{spec}");
-            assert!(run_stays_inside(&t, &found.cert, state, cells, head, 5000), "{spec}");
+            assert!(
+                run_stays_inside(&t, &found.cert, state, cells, head, 5000),
+                "{spec}"
+            );
         }
     }
 
@@ -1014,7 +1083,14 @@ mod tests {
 
     /// Whether some complete left automaton with exactly `k` states and
     /// `δ(0, 0) = 0` has a certificate containing the start.
-    fn brute_force(t: &Table, k: usize, state: usize, cells: &[u8], head: usize, left: bool) -> bool {
+    fn brute_force(
+        t: &Table,
+        k: usize,
+        state: usize,
+        cells: &[u8],
+        head: usize,
+        left: bool,
+    ) -> bool {
         let n = t.n as usize;
         let slots = k * n - 1;
         (0..k.pow(slots as u32)).any(|mut code| {
@@ -1024,7 +1100,11 @@ mod tests {
                 code /= k;
             }
             let side = Side { k, d };
-            let c = if left { Mitm::from_left(t, &side, 4096) } else { Mitm::from_right(t, &side, 4096) };
+            let c = if left {
+                Mitm::from_left(t, &side, 4096)
+            } else {
+                Mitm::from_right(t, &side, 4096)
+            };
             c.is_some_and(|c| c.contains(state, cells, head))
         })
     }
@@ -1068,7 +1148,10 @@ mod tests {
                         None => {
                             refused += 1;
                             assert_eq!(report.exhausted, bound);
-                            assert!(exists[..bound].iter().all(|&e| !e), "{t:?} {cells:?} {left}");
+                            assert!(
+                                exists[..bound].iter().all(|&e| !e),
+                                "{t:?} {cells:?} {left}"
+                            );
                         }
                     }
                 }
@@ -1088,7 +1171,16 @@ mod tests {
             let t = random_table(3, 2, &mut next);
             let given = [(next() % 2) as u8, (next() % 2) as u8];
             let other = [(next() % 2) as u8];
-            let mut dfs = Dfs::new(&t, (next() % 3) as usize, (next() % 2) as usize, &given, &other, 4, 1).unwrap();
+            let mut dfs = Dfs::new(
+                &t,
+                (next() % 3) as usize,
+                (next() % 2) as usize,
+                &given,
+                &other,
+                4,
+                1,
+            )
+            .unwrap();
             let mut was_suspect = false;
             let mut depth = 0;
             loop {
@@ -1098,9 +1190,17 @@ mod tests {
                 }
                 let slot = undefined[(next() % undefined.len() as u64) as usize];
                 let targets = (dfs.k + 1).min(4);
-                dfs.define(depth, slot / 2, slot % 2, (next() % targets as u64) as usize);
+                dfs.define(
+                    depth,
+                    slot / 2,
+                    slot % 2,
+                    (next() % targets as u64) as usize,
+                );
                 depth += 1;
-                assert!(dfs.t[depth - 1].iter().zip(&dfs.t[depth]).all(|(old, new)| old & !new == 0));
+                assert!(dfs.t[depth - 1]
+                    .iter()
+                    .zip(&dfs.t[depth])
+                    .all(|(old, new)| old & !new == 0));
                 let suspect = dfs.eval_is_suspect(depth);
                 assert!(suspect || !was_suspect);
                 turned += (suspect && !was_suspect) as u32;
@@ -1116,9 +1216,15 @@ mod tests {
         let mut next = rng(5);
         let mut shrunk = 0u32;
         let mut certs: Vec<(Table, Mitm)> = Vec::new();
-        for (spec, state) in [("1LB1RB---_2RA0LB1LB", 0usize), ("1LB2RA1LB_2RA---1LA", 0), ("0LB---1RB_1RA2LB1RA", 0)] {
+        for (spec, state) in [
+            ("1LB1RB---_2RA0LB1LB", 0usize),
+            ("1LB2RA1LB_2RA---1LA", 0),
+            ("0LB---1RB_1RA2LB1RA", 0),
+        ] {
             let t = table(spec);
-            let c = (1..=3).find_map(|w| Mitm::local_closure(&t, state, &[0], 0, w)).unwrap();
+            let c = (1..=3)
+                .find_map(|w| Mitm::local_closure(&t, state, &[0], 0, w))
+                .unwrap();
             certs.push((t, c));
         }
         for _ in 0..60 {
@@ -1140,7 +1246,10 @@ mod tests {
                 let cells: Vec<u8> = (0..span).map(|_| (next() % c.n as u64) as u8).collect();
                 let head = (next() % span as u64) as usize;
                 let state = (next() % c.m as u64) as usize;
-                assert_eq!(small.contains(state, &cells, head), c.contains(state, &cells, head));
+                assert_eq!(
+                    small.contains(state, &cells, head),
+                    c.contains(state, &cells, head)
+                );
             }
         }
         assert!(shrunk > 50, "{shrunk}");
@@ -1155,13 +1264,21 @@ mod tests {
         let t = table("0LB---_0RC0LC_1LA0RD_0RB1RD");
         let cells = [1u8, 0, 1, 1, 1, 1, 1, 1];
         for w in 1..=10 {
-            assert!(Mitm::local_closure(&t, 2, &cells, 7, w).is_none(), "window {w}");
+            assert!(
+                Mitm::local_closure(&t, 2, &cells, 7, w).is_none(),
+                "window {w}"
+            );
         }
         let wide = Mitm::local_closure(&t, 2, &cells, 7, 11).unwrap();
         assert_eq!((wide.kl, wide.kr), (2049, 2049));
         let small = minimize(&wide);
         assert!(small.check(&t) && small.contains(2, &cells, 7));
-        assert!(small.kl <= 64 && small.kr <= 64, "{}x{}", small.kl, small.kr);
+        assert!(
+            small.kl <= 64 && small.kr <= 64,
+            "{}x{}",
+            small.kl,
+            small.kr
+        );
         assert!(run_stays_inside(&t, &small, 2, &cells, 7, 20_000));
     }
 }

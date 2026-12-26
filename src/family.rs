@@ -102,10 +102,15 @@ pub fn parse_list(text: &str, m: u8, n: u8) -> Result<Vec<&'static Family>, Stri
         }
         let family = FAMILIES.iter().find(|f| f.name == item).ok_or_else(|| {
             let known: Vec<&str> = FAMILIES.iter().map(|f| f.name).collect();
-            format!("unknown family '{item}' (known: {}, or NAME@FILE)", known.join(", "))
+            format!(
+                "unknown family '{item}' (known: {}, or NAME@FILE)",
+                known.join(", ")
+            )
         })?;
         if !(family.applies)(m, n) {
-            return Err(format!("family '{item}' is not stated for the class ({m}, {n})"));
+            return Err(format!(
+                "family '{item}' is not stated for the class ({m}, {n})"
+            ));
         }
         out.push(family);
     }
@@ -138,7 +143,10 @@ pub fn listed(text: &str, name: &str, m: u8, n: u8) -> Result<(HashSet<u128>, u6
             return Err(format!("{spec}: not a machine of the class ({m}, {n})"));
         }
         if let Some(field) = fields.get(3) {
-            let micros: u64 = field.trim().parse().map_err(|_| format!("{spec}: '{field}' is not a cost"))?;
+            let micros: u64 = field
+                .trim()
+                .parse()
+                .map_err(|_| format!("{spec}: '{field}' is not a cost"))?;
             cost = cost.max(micros);
         }
         codes.insert(table.index());
@@ -236,9 +244,21 @@ mod tests {
         assert_eq!((codes.len(), cost), (1, 2500));
         assert!(codes.contains(&table("1RB1LB_1LA---_------").index()));
         // One field a line: every line counts, whatever the name, at no cost.
-        let (codes, cost) = listed("1RB1LB_1LA---_------\n\n1RB---_1LC0RA_0LA1RC\n", "any", 3, 2).unwrap();
+        let (codes, cost) = listed(
+            "1RB1LB_1LA---_------\n\n1RB---_1LC0RA_0LA1RC\n",
+            "any",
+            3,
+            2,
+        )
+        .unwrap();
         assert_eq!((codes.len(), cost), (2, 0));
-        assert!(listed("1RB1LB_1LA---_------\t1\treducible\tcheap\n", "reducible", 3, 2).is_err());
+        assert!(listed(
+            "1RB1LB_1LA---_------\t1\treducible\tcheap\n",
+            "reducible",
+            3,
+            2
+        )
+        .is_err());
         // A machine of another class, and a line that is no machine.
         assert!(listed("1RB1LB_1LA---\n", "any", 3, 2).is_err());
         assert!(listed("machine\n", "any", 3, 2).is_err());
@@ -250,6 +270,9 @@ mod tests {
         assert!(parse_list("frontier,nothing", 2, 3).is_err());
         assert!(parse_list("never-left", 3, 2).is_err());
         assert_eq!(parse_list("", 2, 3).unwrap().len(), 0);
-        assert_eq!(parse_list("never-left, frontier", 2, 2).unwrap()[0].name, "never-left");
+        assert_eq!(
+            parse_list("never-left, frontier", 2, 2).unwrap()[0].name,
+            "never-left"
+        );
     }
 }

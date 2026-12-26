@@ -5,9 +5,17 @@ edition = "2021"
 description = "Small Turing machine decidability and standard universality frontier engine, parser, and Lean 4 emitter"
 license = "AGPL-3.0-or-later"
 repository = "https://github.com/a9lim/utmost"
+homepage = "https://a9l.im/blog/small-turing-machine-frontier"
 readme = "README.md"
 keywords = ["turing-machine", "busy-beaver", "universality", "decidability", "lean"]
 categories = ["science", "mathematics", "algorithms"]
+# The crate is the zero-dependency Rust engine and CLI; the Lean 4
+# formalization, certificate stores, research scripts, and writeup ship via
+# the git repository rather than the crates.io package.
+include = ["/src", "/Cargo.toml", "/README.md", "/LICENSE"]
+
+[package.metadata.docs.rs]
+rustdoc-args = ["--cfg", "docsrs"]
 
 [dependencies]
 

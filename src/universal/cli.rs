@@ -22,16 +22,35 @@ fn report(name: &str, model: &str, start: u8, m: &Machine, sum: &Summary) {
     );
     let unused: Vec<String> = (0..m.states)
         .flat_map(|q| (0..m.symbols).map(move |s| (q, s)))
-        .filter(|&(q, s)| m.trans(q, s) != Action::Halt && sum.uses[q as usize * m.symbols as usize + s as usize] == 0)
+        .filter(|&(q, s)| {
+            m.trans(q, s) != Action::Halt
+                && sum.uses[q as usize * m.symbols as usize + s as usize] == 0
+        })
         .map(|(q, s)| format!("({},{s})", (b'A' + q) as char))
         .collect();
-    println!("  instructions never used: {}", if unused.is_empty() { "none".to_string() } else { unused.join(" ") });
+    println!(
+        "  instructions never used: {}",
+        if unused.is_empty() {
+            "none".to_string()
+        } else {
+            unused.join(" ")
+        }
+    );
     let halts: Vec<String> = (0..m.states)
         .flat_map(|q| (0..m.symbols).map(move |s| (q, s)))
         .filter(|&(q, s)| m.trans(q, s) == Action::Halt)
-        .map(|(q, s)| format!("({},{s}) x{}", (b'A' + q) as char, sum.uses[q as usize * m.symbols as usize + s as usize]))
+        .map(|(q, s)| {
+            format!(
+                "({},{s}) x{}",
+                (b'A' + q) as char,
+                sum.uses[q as usize * m.symbols as usize + s as usize]
+            )
+        })
         .collect();
-    println!("  halting entries and how often the battery halted there: {}", halts.join(" "));
+    println!(
+        "  halting entries and how often the battery halted there: {}",
+        halts.join(" ")
+    );
 }
 
 pub fn run(args: &[String]) -> Result<(), String> {
@@ -44,16 +63,25 @@ pub fn run(args: &[String]) -> Result<(), String> {
             "--seed" => &mut seed,
             other => return Err(format!("unknown flag '{other}'\n{USAGE}")),
         };
-        *slot = it.next().and_then(|v| v.parse().ok()).ok_or_else(|| format!("{flag} needs a number\n{USAGE}"))?;
+        *slot = it
+            .next()
+            .and_then(|v| v.parse().ok())
+            .ok_or_else(|| format!("{flag} needs a number\n{USAGE}"))?;
     }
     const FUEL: u64 = 200_000_000;
     for nw in NW_ALL {
-        let sum = bitag_battery(nw, seed, cases, productions, FUEL).map_err(|e| format!("{}: {e}", nw.name()))?;
+        let sum = bitag_battery(nw, seed, cases, productions, FUEL)
+            .map_err(|e| format!("{}: {e}", nw.name()))?;
         report(nw.name(), "bi-tag", 0, &nw.machine(), &sum);
     }
     for rz in RZ_ALL {
-        let sum = tag_battery(rz, seed, cases, productions, FUEL).map_err(|e| format!("{}: {e}", rz.name()))?;
-        let model = if rz == Rz::U4x6 { "2-tag (class T2)" } else { "2-tag" };
+        let sum = tag_battery(rz, seed, cases, productions, FUEL)
+            .map_err(|e| format!("{}: {e}", rz.name()))?;
+        let model = if rz == Rz::U4x6 {
+            "2-tag (class T2)"
+        } else {
+            "2-tag"
+        };
         report(rz.name(), model, rz.start_state(), &rz.machine(), &sum);
     }
     Ok(())

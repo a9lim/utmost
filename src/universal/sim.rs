@@ -68,7 +68,16 @@ impl Sim {
         let mut tape = vec![0u8; MARGIN + cells.len() + MARGIN];
         tape[MARGIN..MARGIN + cells.len()].copy_from_slice(cells);
         let uses = vec![0u64; table.len()];
-        Sim { symbols, table, tape, origin: MARGIN, head: MARGIN + head, state, steps: 0, uses }
+        Sim {
+            symbols,
+            table,
+            tape,
+            origin: MARGIN,
+            head: MARGIN + head,
+            state,
+            steps: 0,
+            uses,
+        }
     }
 
     /// Flag the entry `(state, symbol)`: `run` returns right after applying it.
@@ -227,7 +236,11 @@ impl Sim {
     /// include the head; `lo == hi` only if the tape is blank and unvisited.
     pub fn span(&self) -> (usize, usize) {
         let lo = self.tape.iter().position(|&c| c != 0).unwrap_or(self.head);
-        let hi = self.tape.iter().rposition(|&c| c != 0).map_or(self.head, |i| i + 1);
+        let hi = self
+            .tape
+            .iter()
+            .rposition(|&c| c != 0)
+            .map_or(self.head, |i| i + 1);
         (lo.min(self.head), hi.max(self.head + 1))
     }
 }

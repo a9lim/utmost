@@ -43,10 +43,14 @@ pub struct BiTag {
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Outcome {
-    Halted { steps: u64 },
+    Halted {
+        steps: u64,
+    },
     Fuel,
     /// The word is not a configuration (`e` at the front with no `a` behind it).
-    Stuck { steps: u64 },
+    Stuck {
+        steps: u64,
+    },
 }
 
 impl BiTag {
@@ -55,7 +59,11 @@ impl BiTag {
             return Err("both alphabets must be non-empty".into());
         }
         if prods.len() != ((e - 1) * a) as usize {
-            return Err(format!("expected {} productions, got {}", (e - 1) * a, prods.len()));
+            return Err(format!(
+                "expected {} productions, got {}",
+                (e - 1) * a,
+                prods.len()
+            ));
         }
         for p in &prods {
             let ok = match *p {
@@ -99,7 +107,9 @@ impl BiTag {
             }
             Sym::E(j) if j == self.halt() => None,
             Sym::E(j) => {
-                let Some(&Sym::A(i)) = word.get(1) else { return None };
+                let Some(&Sym::A(i)) = word.get(1) else {
+                    return None;
+                };
                 word.pop_front();
                 word.pop_front();
                 match self.prod(j, i) {

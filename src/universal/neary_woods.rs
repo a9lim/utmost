@@ -185,14 +185,30 @@ impl Nw {
             }
             (Nw::U6x4, Prod::One { k, .. }) => {
                 rep(out, &[DL], 4);
-                rep(out, &[G], if halt { 12 * q * (h + 1) + 8 } else { 12 * m * q });
+                rep(
+                    out,
+                    &[G],
+                    if halt {
+                        12 * q * (h + 1) + 8
+                    } else {
+                        12 * m * q
+                    },
+                );
                 out.extend_from_slice(&[DL, DL]);
                 rep(out, &[G], 12 * (k as u64 + 1) - 10);
                 out.push(DL);
             }
             (Nw::U6x4, Prod::Two { v, k, .. }) => {
                 rep(out, &[DL], 2);
-                rep(out, &[G], if halt { 12 * q * (h + 1) + 8 } else { 12 * m * q });
+                rep(
+                    out,
+                    &[G],
+                    if halt {
+                        12 * q * (h + 1) + 8
+                    } else {
+                        12 * m * q
+                    },
+                );
                 out.extend_from_slice(&[DL, DL]);
                 rep(out, &[G], 12 * h * q + 12 * (k as u64 + 1) - 4);
                 out.extend_from_slice(&[DL, DL]);
@@ -308,9 +324,17 @@ impl Nw {
         if self == Nw::U15x2 {
             cells.extend_from_slice(&[B, C]);
         }
-        let head = if self == Nw::U15x2 { cells.len() - 1 } else { cells.len() };
+        let head = if self == Nw::U15x2 {
+            cells.len() - 1
+        } else {
+            cells.len()
+        };
         self.dataword(b, word, &vec![false; word.len()], &mut cells);
-        Encoded { cells, head, program_len }
+        Encoded {
+            cells,
+            head,
+            program_len,
+        }
     }
 }
 
@@ -331,7 +355,13 @@ pub struct Tracked {
 /// must be exactly: the unchanged `⟨B⟩`, garbage cells, then the encoding of
 /// the bi-tag system's next word, with the head on its first cell. The machine
 /// must halt exactly when the halt symbol reaches the front of the word.
-pub fn track(nw: Nw, b: &BiTag, word: &[Sym], max_macro: u64, fuel: u64) -> Result<Tracked, String> {
+pub fn track(
+    nw: Nw,
+    b: &BiTag,
+    word: &[Sym],
+    max_macro: u64,
+    fuel: u64,
+) -> Result<Tracked, String> {
     if !b.is_config(word) {
         return Err("not a bi-tag configuration".into());
     }
@@ -345,7 +375,11 @@ pub fn track(nw: Nw, b: &BiTag, word: &[Sym], max_macro: u64, fuel: u64) -> Resu
     let mut mid: VecDeque<bool> = word.iter().map(|_| false).collect();
     let mut macro_steps = 0u64;
     let fail = |sim: &Sim, what: &str, n: u64| -> String {
-        format!("{}: {what} after {n} bi-tag steps, {} machine steps", nw.name(), sim.steps)
+        format!(
+            "{}: {what} after {n} bi-tag steps, {} machine steps",
+            nw.name(),
+            sim.steps
+        )
     };
     loop {
         let halting = b.is_halted(&w);
@@ -356,27 +390,46 @@ pub fn track(nw: Nw, b: &BiTag, word: &[Sym], max_macro: u64, fuel: u64) -> Resu
         match sim.run(left) {
             Stop::Fuel => {
                 return if left == 0 || sim.steps >= fuel {
-                    Ok(Tracked { macro_steps, steps: sim.steps, halted: false, uses: sim.uses.clone() })
+                    Ok(Tracked {
+                        macro_steps,
+                        steps: sim.steps,
+                        halted: false,
+                        uses: sim.uses.clone(),
+                    })
                 } else {
                     Err(fail(&sim, "stalled", macro_steps))
                 };
             }
             Stop::Halted => {
                 return if halting {
-                    Ok(Tracked { macro_steps, steps: sim.steps, halted: true, uses: sim.uses.clone() })
+                    Ok(Tracked {
+                        macro_steps,
+                        steps: sim.steps,
+                        halted: true,
+                        uses: sim.uses.clone(),
+                    })
                 } else {
-                    Err(fail(&sim, "machine halted but the bi-tag system has not", macro_steps))
+                    Err(fail(
+                        &sim,
+                        "machine halted but the bi-tag system has not",
+                        macro_steps,
+                    ))
                 };
             }
             Stop::Checkpoint => {}
         }
         if halting {
-            return Err(fail(&sim, "machine went on past the halt symbol", macro_steps));
+            return Err(fail(
+                &sim,
+                "machine went on past the halt symbol",
+                macro_steps,
+            ));
         }
         // Advance the bi-tag system by the production just simulated.
         let was_e = matches!(w.front(), Some(Sym::E(_)));
         let before = w.len();
-        b.step(&mut w).ok_or_else(|| fail(&sim, "bi-tag system stuck", macro_steps))?;
+        b.step(&mut w)
+            .ok_or_else(|| fail(&sim, "bi-tag system stuck", macro_steps))?;
         mid.pop_front();
         if was_e {
             mid.pop_front();
@@ -393,18 +446,30 @@ pub fn track(nw: Nw, b: &BiTag, word: &[Sym], max_macro: u64, fuel: u64) -> Resu
         if nw == Nw::U15x2 {
             // The boundary transition leaves two more steps to reach `u1`.
             if sim.run(2) != Stop::Fuel {
-                return Err(fail(&sim, "unexpected stop in the boundary steps", macro_steps));
+                return Err(fail(
+                    &sim,
+                    "unexpected stop in the boundary steps",
+                    macro_steps,
+                ));
             }
         }
         if sim.state != 0 {
-            return Err(fail(&sim, "not in the start state at a boundary", macro_steps));
+            return Err(fail(
+                &sim,
+                "not in the start state at a boundary",
+                macro_steps,
+            ));
         }
         // Compare the tape with the expected configuration.
         let base = sim.origin;
         if sim.tape[base..base + program.len()] != program[..] {
             return Err(fail(&sim, "encoded system not restored", macro_steps));
         }
-        let data_start = if nw == Nw::U15x2 { sim.head + 1 } else { sim.head };
+        let data_start = if nw == Nw::U15x2 {
+            sim.head + 1
+        } else {
+            sim.head
+        };
         let garbage = &sim.tape[base + program.len()..data_start];
         let garbage_ok = match nw {
             Nw::U5x5 => garbage.iter().all(|&c| c == D) && garbage.len() % 2 == 0,
@@ -419,20 +484,37 @@ pub fn track(nw: Nw, b: &BiTag, word: &[Sym], max_macro: u64, fuel: u64) -> Resu
             }
         };
         if !garbage_ok {
-            return Err(fail(&sim, "unexpected cells between the system and the dataword", macro_steps));
+            return Err(fail(
+                &sim,
+                "unexpected cells between the system and the dataword",
+                macro_steps,
+            ));
         }
         let mut want = Vec::new();
         let mid_now: Vec<bool> = mid.iter().copied().collect();
         nw.dataword(b, w.make_contiguous(), &mid_now, &mut want);
         let (_, hi) = sim.span();
         if sim.tape[data_start..hi.max(data_start)] != want[..] {
-            return Err(fail(&sim, "dataword differs from the bi-tag word", macro_steps));
+            return Err(fail(
+                &sim,
+                "dataword differs from the bi-tag word",
+                macro_steps,
+            ));
         }
         if sim.tape[..base].iter().any(|&c| c != 0) {
-            return Err(fail(&sim, "cells written left of the encoded system", macro_steps));
+            return Err(fail(
+                &sim,
+                "cells written left of the encoded system",
+                macro_steps,
+            ));
         }
     }
-    Ok(Tracked { macro_steps, steps: sim.steps, halted: false, uses: sim.uses.clone() })
+    Ok(Tracked {
+        macro_steps,
+        steps: sim.steps,
+        halted: false,
+        uses: sim.uses.clone(),
+    })
 }
 
 #[cfg(test)]
@@ -455,9 +537,12 @@ mod tests {
 
     #[test]
     fn tables_have_the_published_instruction_counts() {
-        for (nw, states, symbols, instructions) in
-            [(Nw::U5x5, 5, 5, 22), (Nw::U6x4, 6, 4, 23), (Nw::U9x3, 9, 3, 26), (Nw::U15x2, 15, 2, 29)]
-        {
+        for (nw, states, symbols, instructions) in [
+            (Nw::U5x5, 5, 5, 22),
+            (Nw::U6x4, 6, 4, 23),
+            (Nw::U9x3, 9, 3, 26),
+            (Nw::U15x2, 15, 2, 29),
+        ] {
             let m = nw.machine();
             assert_eq!((m.states, m.symbols), (states, symbols));
             assert_eq!(m.active_instruction_count(), instructions);

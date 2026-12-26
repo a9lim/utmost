@@ -96,7 +96,9 @@ impl Start {
     /// Parse the format [`Start::format`] writes, e.g. `B:01[2]0`.
     pub fn parse(text: &str) -> Option<Start> {
         let (state, rest) = text.split_once(':')?;
-        let &[state] = state.as_bytes() else { return None };
+        let &[state] = state.as_bytes() else {
+            return None;
+        };
         if !state.is_ascii_uppercase() {
             return None;
         }
@@ -311,7 +313,7 @@ impl Surveyor {
     pub fn new(symbols: u8, max_steps: u32) -> Self {
         let symbols = symbols as usize;
         let width = 2 * max_steps as usize + MAX_SPAN + 8;
-        let mut seed = 0x5EED_0F_A7A9E_u64;
+        let mut seed = 0x05EE_D0FA_7A9E_u64;
         let mut zobrist = vec![0u64; width * symbols];
         for (i, z) in zobrist.iter_mut().enumerate() {
             // The blank symbol contributes nothing, so untouched cells are free.
@@ -378,7 +380,10 @@ impl Surveyor {
         let can_halt = halt_reachable_states(table);
         let (m, n) = (table.m as usize, table.n as usize);
         if can_halt == 0 {
-            return Some(Side { k: 1, d: vec![0; n] });
+            return Some(Side {
+                k: 1,
+                d: vec![0; n],
+            });
         }
         let max_states = self.max_states;
         let mut oracle = |q: usize, cells: &[u8], head: usize| {
@@ -396,7 +401,15 @@ impl Surveyor {
             cache.insert(key, ans);
             ans
         };
-        Side::learn(m, n, left, experiment_len, max_states, MAX_SPAN, &mut oracle)
+        Side::learn(
+            m,
+            n,
+            left,
+            experiment_len,
+            max_states,
+            MAX_SPAN,
+            &mut oracle,
+        )
     }
 
     /// The greatest closed sets over fixed side automata, in both
@@ -654,7 +667,7 @@ impl Surveyor {
 
     /// Survey every start configuration of span `1..=max_span`.
     pub fn survey(&mut self, table: &Table, max_span: usize) -> MachineStats {
-        assert!(max_span >= 1 && max_span <= MAX_SPAN);
+        assert!((1..=MAX_SPAN).contains(&max_span));
         assert_eq!(table.n as usize, self.symbols);
         let packed = Packed::new(table);
         let can_halt = halt_reachable_states(table);
@@ -675,7 +688,13 @@ impl Surveyor {
                             let v = if can_halt & (1 << state) == 0 {
                                 Verdict::NoHaltReachable
                             } else {
-                                let v = self.classify_packed(&packed, &closed, state, &cells[..span], head);
+                                let v = self.classify_packed(
+                                    &packed,
+                                    &closed,
+                                    state,
+                                    &cells[..span],
+                                    head,
+                                );
                                 if v == Verdict::Unresolved
                                     && self.settle(table, &mut closed, &mut fixed_tried)
                                 {
@@ -749,9 +768,9 @@ mod tests {
     fn random_table(m: u8, n: u8, seed: &mut u64) -> Table {
         let mut t = Table::all_halt(m, n);
         let radix = Table::radix(m, n) as u64;
-        for i in 0..t.len() {
+        for cell in &mut t.cells {
             // Halt on roughly one cell in six, so most tables can halt.
-            t.cells[i] = if splitmix64(seed) % 6 == 0 {
+            *cell = if splitmix64(seed) % 6 == 0 {
                 0
             } else {
                 1 + (splitmix64(seed) % (radix - 1)) as u8

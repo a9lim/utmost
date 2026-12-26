@@ -269,7 +269,12 @@ impl Runner {
             )
         } else {
             let mut heap_table = Vec::with_capacity(len);
-            pack_actions_into(&machine.table, machine.states, machine.symbols, &mut heap_table);
+            pack_actions_into(
+                &machine.table,
+                machine.states,
+                machine.symbols,
+                &mut heap_table,
+            );
             self.run_inner(
                 &heap_table,
                 machine.states,
@@ -994,12 +999,7 @@ pub fn run(machine: &Machine, start_state: u8, input: &[u8], max_steps: u64) -> 
 }
 
 /// Run `machine` without allocating `nonzero_cells` (faster for batch search/fuzzing).
-pub fn run_summary(
-    machine: &Machine,
-    start_state: u8,
-    input: &[u8],
-    max_steps: u64,
-) -> RunSummary {
+pub fn run_summary(machine: &Machine, start_state: u8, input: &[u8], max_steps: u64) -> RunSummary {
     with_tls_runner(|r| r.run_machine_summary(machine, start_state, input, max_steps))
 }
 
@@ -1494,7 +1494,11 @@ fn compute_macro_entry(
     }
 
     // Slow path: Brent's cycle detection inside the finite block state space.
-    let mut tortoise = (local as u8, state_off as u16, pack_block(&cells, b, symbols));
+    let mut tortoise = (
+        local as u8,
+        state_off as u16,
+        pack_block(&cells, b, symbols),
+    );
     let mut power: u32 = 1;
     let mut lam: u32 = 0;
 
@@ -1532,7 +1536,11 @@ fn compute_macro_entry(
             max_local = local;
         }
         lam += 1;
-        let cur = (local as u8, state_off as u16, pack_block(&cells, b, symbols));
+        let cur = (
+            local as u8,
+            state_off as u16,
+            pack_block(&cells, b, symbols),
+        );
         if cur == tortoise {
             return encode_macro_entry(1, 0, 0, KIND_INTERNAL_LOOP, 0);
         }
@@ -1578,13 +1586,21 @@ fn resolve_internal_loop(
     let mut cur_cells = init_cells;
     let mut cur_loc = start_local;
     let mut cur_soff = init_soff;
-    let mut tortoise = (cur_loc as u8, cur_soff as u16, pack_block(&cur_cells, b, symbols));
+    let mut tortoise = (
+        cur_loc as u8,
+        cur_soff as u16,
+        pack_block(&cur_cells, b, symbols),
+    );
     let mut power: u64 = 1;
     let mut period: u64 = 0;
     loop {
         step_one(&mut cur_cells, &mut cur_loc, &mut cur_soff);
         period += 1;
-        let cur = (cur_loc as u8, cur_soff as u16, pack_block(&cur_cells, b, symbols));
+        let cur = (
+            cur_loc as u8,
+            cur_soff as u16,
+            pack_block(&cur_cells, b, symbols),
+        );
         if cur == tortoise {
             break;
         }

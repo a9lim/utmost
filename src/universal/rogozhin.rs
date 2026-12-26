@@ -29,7 +29,8 @@ pub enum Rz {
 pub const ALL: [Rz; 3] = [Rz::U2x18, Rz::U3x9, Rz::U4x6];
 
 const NAMES_2X18: [&str; 18] = [
-    "1<", "1", "1>", "11>", "11<", "b", "b>", "b<", "b1>", "b1<", "b2", "b3", "c", "c>", "c<", "c1>", "c1<", "c2",
+    "1<", "1", "1>", "11>", "11<", "b", "b>", "b<", "b1>", "b1<", "b2", "b3", "c", "c>", "c<",
+    "c1>", "c1<", "c2",
 ];
 const NAMES_3X9: [&str; 9] = ["1<", "1", "1>", "b", "b<", "b>", "c", "c<", "c>"];
 const NAMES_4X6: [&str; 6] = ["0", "1", "b", "b<", "b>", "c"];
@@ -78,7 +79,12 @@ const SPEC_4X6: &str = "
 ";
 
 fn build(names: &[&str], states: u8, spec: &str) -> Machine {
-    let sym = |s: &str| names.iter().position(|n| *n == s).unwrap_or_else(|| panic!("unknown symbol {s}")) as u8;
+    let sym = |s: &str| {
+        names
+            .iter()
+            .position(|n| *n == s)
+            .unwrap_or_else(|| panic!("unknown symbol {s}")) as u8
+    };
     let n = names.len();
     let mut table = vec![None; states as usize * n];
     let tok: Vec<&str> = spec.split_whitespace().collect();
@@ -96,10 +102,17 @@ fn build(names: &[&str], states: u8, spec: &str) -> Machine {
                 other => panic!("bad move {other}"),
             };
             let next: u8 = q[4].parse().expect("next state");
-            Action::Step { write: sym(q[2]), dir, next: next - 1 }
+            Action::Step {
+                write: sym(q[2]),
+                dir,
+                next: next - 1,
+            }
         });
     }
-    let table: Vec<Action> = table.into_iter().map(|a| a.expect("entry missing from spec")).collect();
+    let table: Vec<Action> = table
+        .into_iter()
+        .map(|a| a.expect("entry missing from spec"))
+        .collect();
     Machine::new(states, n as u8, table).expect("valid table")
 }
 
@@ -138,7 +151,10 @@ impl Rz {
     }
 
     fn sym(self, name: &str) -> u8 {
-        self.names().iter().position(|n| *n == name).expect("symbol name") as u8
+        self.names()
+            .iter()
+            .position(|n| *n == name)
+            .expect("symbol name") as u8
     }
 
     /// State the machine is started in (0-based).
@@ -176,7 +192,14 @@ impl Rz {
         let an = (n - 1) as u32;
         t.prods[..n].iter().enumerate().all(|(i, p)| {
             let w = p.as_ref().expect("rogozhin_form");
-            w.len() >= 2 && w[0] == an && w[1] == an && if i == n - 1 { w.len() == 2 } else { w.len() > 2 }
+            w.len() >= 2
+                && w[0] == an
+                && w[1] == an
+                && if i == n - 1 {
+                    w.len() == 2
+                } else {
+                    w.len() > 2
+                }
         })
     }
 
@@ -216,7 +239,7 @@ impl Rz {
                         if j > 0 {
                             out.extend([one, b]);
                         }
-                        out.extend(std::iter::repeat(one).take(len[a as usize]));
+                        out.extend(std::iter::repeat_n(one, len[a as usize]));
                     }
                 }
                 Rz::U3x9 => {
@@ -224,19 +247,19 @@ impl Rz {
                     out.extend([b, one, b]);
                     for &a in w.iter().rev() {
                         out.extend([b, b]);
-                        out.extend(std::iter::repeat(one).take(len[a as usize]));
+                        out.extend(std::iter::repeat_n(one, len[a as usize]));
                     }
                 }
                 Rz::U4x6 => {
                     // b1b 1^{N(last)} bb ... 1^{N(third)} bb 1^{N_n} bb 1^{N_n - N_i}
                     out.extend([b, one, b]);
                     for &a in w[2..].iter().rev() {
-                        out.extend(std::iter::repeat(one).take(len[a as usize]));
+                        out.extend(std::iter::repeat_n(one, len[a as usize]));
                         out.extend([b, b]);
                     }
-                    out.extend(std::iter::repeat(one).take(len[n - 1]));
+                    out.extend(std::iter::repeat_n(one, len[n - 1]));
                     out.extend([b, b]);
-                    out.extend(std::iter::repeat(one).take(len[n - 1] - len[i]));
+                    out.extend(std::iter::repeat_n(one, len[n - 1] - len[i]));
                 }
             }
         }
@@ -253,7 +276,7 @@ impl Rz {
         let (one, c) = (self.sym("1"), self.sym("c"));
         let mut out = Vec::new();
         for (i, &a) in word.iter().enumerate() {
-            let ones = std::iter::repeat(one).take(len[a as usize]);
+            let ones = std::iter::repeat_n(one, len[a as usize]);
             match self {
                 Rz::U2x18 => {
                     out.extend(ones);
@@ -286,7 +309,11 @@ impl Rz {
             Rz::U2x18 => program_len - 1,
             Rz::U3x9 | Rz::U4x6 => program_len,
         };
-        Encoded { cells, head, program_len }
+        Encoded {
+            cells,
+            head,
+            program_len,
+        }
     }
 }
 
@@ -325,7 +352,10 @@ fn decode(rz: Rz, t: &TwoTag, enc: &Encoded, sim: &Sim, opened: bool) -> Result<
     }
     let tape = &sim.tape[base..hi];
     if tape.len() < enc.program_len || tape[..enc.program_len] != enc.cells[..enc.program_len] {
-        return Err(format!("production code not restored: {}", show(rz, &tape[..enc.program_len.min(tape.len())])));
+        return Err(format!(
+            "production code not restored: {}",
+            show(rz, &tape[..enc.program_len.min(tape.len())])
+        ));
     }
     let head = sim.head - base;
     let (one, c) = (rz.sym("1"), rz.sym("c"));
@@ -363,8 +393,14 @@ fn decode(rz: Rz, t: &TwoTag, enc: &Encoded, sim: &Sim, opened: bool) -> Result<
         Rz::U2x18 if opened => s_start - 1,
         _ => s_start,
     };
-    if let Some(bad) = tape[enc.program_len..r_end.max(enc.program_len)].iter().find(|x| !filler.contains(x)) {
-        return Err(format!("unexpected {} between the code and the word", rz.names()[*bad as usize]));
+    if let Some(bad) = tape[enc.program_len..r_end.max(enc.program_len)]
+        .iter()
+        .find(|x| !filler.contains(x))
+    {
+        return Err(format!(
+            "unexpected {} between the code and the word",
+            rz.names()[*bad as usize]
+        ));
     }
     // Parse S.
     if rz == Rz::U3x9 {
@@ -376,7 +412,10 @@ fn decode(rz: Rz, t: &TwoTag, enc: &Encoded, sim: &Sim, opened: bool) -> Result<
     let mut word = Vec::new();
     let mut i = 0;
     let lookup = |ones: usize| -> Result<u32, String> {
-        len.iter().position(|&l| l == ones).map(|p| p as u32).ok_or(format!("no symbol has code length {ones}"))
+        len.iter()
+            .position(|&l| l == ones)
+            .map(|p| p as u32)
+            .ok_or(format!("no symbol has code length {ones}"))
     };
     while i < s.len() {
         if rz == Rz::U3x9 {
@@ -423,7 +462,13 @@ fn decode(rz: Rz, t: &TwoTag, enc: &Encoded, sim: &Sim, opened: bool) -> Result<
 /// Stops with `halted: false` after `max_macro` productions, unless the tag
 /// system is halted there, in which case the machine is run on to its halt. `fuel` bounds the
 /// machine steps spent on any one production.
-pub fn track(rz: Rz, t: &TwoTag, word: &[u32], max_macro: u64, fuel: u64) -> Result<Tracked, String> {
+pub fn track(
+    rz: Rz,
+    t: &TwoTag,
+    word: &[u32],
+    max_macro: u64,
+    fuel: u64,
+) -> Result<Tracked, String> {
     let machine = rz.machine();
     let enc = rz.encode(t, word);
     let mut sim = Sim::new(&machine, rz.start_state(), &enc.cells, enc.head);
@@ -435,7 +480,10 @@ pub fn track(rz: Rz, t: &TwoTag, word: &[u32], max_macro: u64, fuel: u64) -> Res
         if seen.iter().eq(w.iter()) {
             Ok(())
         } else {
-            Err(format!("{}: after {k} productions the tape codes {seen:?}, tag system has {w:?}", rz.name()))
+            Err(format!(
+                "{}: after {k} productions the tape codes {seen:?}, tag system has {w:?}",
+                rz.name()
+            ))
         }
     };
     same(decode(rz, t, &enc, &sim, false)?, &w, 0)?;
@@ -445,15 +493,33 @@ pub fn track(rz: Rz, t: &TwoTag, word: &[u32], max_macro: u64, fuel: u64) -> Res
     let mut macro_steps = 0u64;
     loop {
         if macro_steps == max_macro && !restate && w.front() != Some(&halt_symbol) {
-            return Ok(Tracked { macro_steps, steps: sim.steps, halted: false, uses: sim.uses.clone() });
+            return Ok(Tracked {
+                macro_steps,
+                steps: sim.steps,
+                halted: false,
+                uses: sim.uses.clone(),
+            });
         }
         match sim.run(fuel) {
-            Stop::Fuel => return Err(format!("{}: out of fuel in production {macro_steps}", rz.name())),
+            Stop::Fuel => {
+                return Err(format!(
+                    "{}: out of fuel in production {macro_steps}",
+                    rz.name()
+                ))
+            }
             Stop::Halted => {
                 if w.front() != Some(&halt_symbol) {
-                    return Err(format!("{}: halted after {macro_steps} productions, tag system has not", rz.name()));
+                    return Err(format!(
+                        "{}: halted after {macro_steps} productions, tag system has not",
+                        rz.name()
+                    ));
                 }
-                return Ok(Tracked { macro_steps, steps: sim.steps, halted: true, uses: sim.uses.clone() });
+                return Ok(Tracked {
+                    macro_steps,
+                    steps: sim.steps,
+                    halted: true,
+                    uses: sim.uses.clone(),
+                });
             }
             Stop::Checkpoint => {
                 // U(2,18) uses its boundary transition a second time: on the
@@ -466,7 +532,10 @@ pub fn track(rz: Rz, t: &TwoTag, word: &[u32], max_macro: u64, fuel: u64) -> Res
                     restate = false;
                 } else {
                     if w.len() < 2 || w.front() == Some(&halt_symbol) {
-                        return Err(format!("{}: new cycle after {macro_steps} productions, tag system is halted", rz.name()));
+                        return Err(format!(
+                            "{}: new cycle after {macro_steps} productions, tag system is halted",
+                            rz.name()
+                        ));
                     }
                     t.step(&mut w);
                     macro_steps += 1;
@@ -493,7 +562,13 @@ mod tests {
     /// `U(3,9)` for it in full.
     #[test]
     fn kudlek_rogozhin_example() {
-        let t = TwoTag::new(vec![Some(vec![1, 0, 2]), Some(vec![2]), Some(vec![0, 1]), None]).unwrap();
+        let t = TwoTag::new(vec![
+            Some(vec![1, 0, 2]),
+            Some(vec![2]),
+            Some(vec![0, 1]),
+            None,
+        ])
+        .unwrap();
         let word = [2u32, 1, 0, 2, 1];
         assert_eq!(Rz::U3x9.lengths(&t), [1, 9, 13, 19]);
         let enc = Rz::U3x9.encode(&t, &word);
@@ -511,10 +586,18 @@ mod tests {
     #[test]
     fn t2_system_halts_on_all_three() {
         // a1 -> a3 a3 a1 a2, a2 -> a3 a3 a4, a3 -> a3 a3, a4 halts.
-        let t = TwoTag::new(vec![Some(vec![2, 2, 0, 1]), Some(vec![2, 2, 3]), Some(vec![2, 2]), None]).unwrap();
+        let t = TwoTag::new(vec![
+            Some(vec![2, 2, 0, 1]),
+            Some(vec![2, 2, 3]),
+            Some(vec![2, 2]),
+            None,
+        ])
+        .unwrap();
         let word = [0u32, 1, 1, 0];
         let mut w: VecDeque<u32> = word.iter().copied().collect();
-        let crate::universal::tag::Outcome::Halted { steps } = t.run(&mut w, 1000) else { panic!("does not halt") };
+        let crate::universal::tag::Outcome::Halted { steps } = t.run(&mut w, 1000) else {
+            panic!("does not halt")
+        };
         assert_eq!(w.front(), Some(&3));
         for rz in ALL {
             let r = track(rz, &t, &word, 1000, 50_000_000).unwrap();

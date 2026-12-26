@@ -52,7 +52,9 @@ pub fn bitag_system(t: &TwoTag) -> BiTag {
 /// The bi-tag start word of a tag word: the reading control symbol, then the
 /// word.
 pub fn bitag_word(word: &[u32]) -> Vec<Sym> {
-    std::iter::once(Sym::E(0)).chain(word.iter().map(|&x| Sym::A(x))).collect()
+    std::iter::once(Sym::E(0))
+        .chain(word.iter().map(|&x| Sym::A(x)))
+        .collect()
 }
 
 /// The tag word a bi-tag word stands for, when the reading control symbol is
@@ -127,10 +129,18 @@ mod tests {
             while !b.is_halted(&bw) && (fuel > 0 || t.is_halted(&tw)) {
                 fuel = fuel.saturating_sub(1);
                 assert!(b.step(&mut bw).is_some(), "bi-tag system stuck");
-                let Some(d) = decode(t.symbols(), bw.make_contiguous()) else { continue };
+                let Some(d) = decode(t.symbols(), bw.make_contiguous()) else {
+                    continue;
+                };
                 if d.iter().ne(tw.iter()) {
-                    assert!(t.step(&mut tw), "bi-tag system moved past a halted tag word");
-                    assert!(d.iter().eq(tw.iter()), "decoded word is not the next tag word");
+                    assert!(
+                        t.step(&mut tw),
+                        "bi-tag system moved past a halted tag word"
+                    );
+                    assert!(
+                        d.iter().eq(tw.iter()),
+                        "decoded word is not the next tag word"
+                    );
                     productions += 1;
                     if tw.len() < 2 {
                         short = true;

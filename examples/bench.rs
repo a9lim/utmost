@@ -60,13 +60,16 @@ fn main() {
     ).unwrap();
     let utm9_3 = Machine::parse_standard(
         "1RA0LB2RC_0LC0LB2LB_0LC1LD2RA_1LI1LD2LD_0RF---2LH_1LD1RF2RF_2LD1RG2RG_0RG0RI2RH_1LE0RH0RA",
-    ).unwrap();
+    )
+    .unwrap();
     let utm6_4 = Machine::parse_standard(
         "2LA3LA0RB1LA_3RE3RB0RB3RA_2LC1LE2LE1LC_0RE3RD0RD1RB_1LC3RF2RE1LF_---3RE3RA1LD",
-    ).unwrap();
+    )
+    .unwrap();
     let utm5_5 = Machine::parse_standard(
         "2LA3LA0RB1LA1LA_1LC3RB0RB3RA3RB_2LC4RE2RC1LC1LE_2LC3RD0RD---1LB_---4RC4RA---1LD",
-    ).unwrap();
+    )
+    .unwrap();
     let messy_input: Vec<u8> = (0..64).map(|i| ((i * 37 + 13) % 2) as u8).collect();
     let messy_input_3: Vec<u8> = (0..64).map(|i| ((i * 37 + 13) % 3) as u8).collect();
     let messy_input_4: Vec<u8> = (0..64).map(|i| ((i * 37 + 13) % 4) as u8).collect();
@@ -76,22 +79,70 @@ fn main() {
     bench_oneshot("BB(4) short (107)", &bb4, &[], 1_000, 200_000);
     bench_oneshot("BB(2,4) (3.93M)", &bb24, &[], 4_000_000, 100);
     bench_oneshot("BB(5) (47.18M)", &bb5, &[], 50_000_000, 50);
-    bench_oneshot("BB(5) messy input (58)", &bb5, &messy_input, 5_000_000, 200_000);
+    bench_oneshot(
+        "BB(5) messy input (58)",
+        &bb5,
+        &messy_input,
+        5_000_000,
+        200_000,
+    );
     bench_oneshot("BinCounter (5M)", &bin_counter, &[], 5_000_000, 50);
     bench_oneshot("UTM(15,2) blank (5M)", &utm15_2, &[], 5_000_000, 100);
-    bench_oneshot("UTM(15,2) messy (5M)", &utm15_2, &messy_input, 5_000_000, 100);
-    bench_oneshot("UTM(9,3) messy (5M)", &utm9_3, &messy_input_3, 5_000_000, 500);
-    bench_oneshot("UTM(6,4) messy (5M)", &utm6_4, &messy_input_4, 5_000_000, 20);
-    bench_oneshot("UTM(5,5) messy (5M)", &utm5_5, &messy_input_5, 5_000_000, 20);
+    bench_oneshot(
+        "UTM(15,2) messy (5M)",
+        &utm15_2,
+        &messy_input,
+        5_000_000,
+        100,
+    );
+    bench_oneshot(
+        "UTM(9,3) messy (5M)",
+        &utm9_3,
+        &messy_input_3,
+        5_000_000,
+        500,
+    );
+    bench_oneshot(
+        "UTM(6,4) messy (5M)",
+        &utm6_4,
+        &messy_input_4,
+        5_000_000,
+        20,
+    );
+    bench_oneshot(
+        "UTM(5,5) messy (5M)",
+        &utm5_5,
+        &messy_input_5,
+        5_000_000,
+        20,
+    );
 
     println!("\n=== CompiledMachine + Runner::run_summary (zero-alloc search mode) ===");
     bench_summary("BB(4) summary (107)", &bb4, &[], 1_000, 500_000);
     bench_summary("BB(2,4) summary (3.93M)", &bb24, &[], 4_000_000, 1_000);
     bench_summary("BB(5) summary (47.18M)", &bb5, &[], 50_000_000, 500);
     bench_summary("BinCounter summary (5M)", &bin_counter, &[], 5_000_000, 200);
-    bench_summary("UTM(15,2) summary (5M)", &utm15_2, &messy_input, 5_000_000, 1_000);
-    bench_summary("UTM(6,4) summary (5M)", &utm6_4, &messy_input_4, 5_000_000, 5_000);
-    bench_summary("UTM(5,5) summary (5M)", &utm5_5, &messy_input_5, 5_000_000, 5_000);
+    bench_summary(
+        "UTM(15,2) summary (5M)",
+        &utm15_2,
+        &messy_input,
+        5_000_000,
+        1_000,
+    );
+    bench_summary(
+        "UTM(6,4) summary (5M)",
+        &utm6_4,
+        &messy_input_4,
+        5_000_000,
+        5_000,
+    );
+    bench_summary(
+        "UTM(5,5) summary (5M)",
+        &utm5_5,
+        &messy_input_5,
+        5_000_000,
+        5_000,
+    );
 
     println!("\n=== Batch & utility benchmarks ===");
     let tapes: Vec<Vec<u8>> = (0..1000u32)

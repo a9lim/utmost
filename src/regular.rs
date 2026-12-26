@@ -153,7 +153,11 @@ impl Side {
                 if w.len() + 1 + o.len() > max_span {
                     return None;
                 }
-                let (l, rt) = if left { (w, o.as_slice()) } else { (o.as_slice(), w) };
+                let (l, rt) = if left {
+                    (w, o.as_slice())
+                } else {
+                    (o.as_slice(), w)
+                };
                 let head = l.len();
                 cells.clear();
                 cells.extend(l.iter().rev());
@@ -211,7 +215,11 @@ fn mirrored(table: &Table) -> Table {
     let mut out = *table;
     for i in 0..table.len() {
         if let Action::Step { write, dir, next } = Table::decode(table.m, table.cells[i]) {
-            let dir = if dir == Dir::Left { Dir::Right } else { Dir::Left };
+            let dir = if dir == Dir::Left {
+                Dir::Right
+            } else {
+                Dir::Left
+            };
             out.cells[i] = Table::encode(table.m, Action::Step { write, dir, next });
         }
     }
@@ -268,7 +276,12 @@ impl Mitm {
             for s in 0..n {
                 let act = Table::decode(table.m, table.cells[q * n + s]);
                 acts[q * n + s] = act;
-                if let Action::Step { write, dir: Dir::Left, next } = act {
+                if let Action::Step {
+                    write,
+                    dir: Dir::Left,
+                    next,
+                } = act
+                {
                     lefts[nlefts] = (q, s, write as usize, next as usize);
                     nlefts += 1;
                 }
@@ -284,9 +297,11 @@ impl Mitm {
                 for s in 0..n {
                     t[s * np + a * m + q] = match acts[q * n + s] {
                         Action::Halt => halt,
-                        Action::Step { write, dir: Dir::Right, next } => {
-                            1u128 << (left.d[a * n + write as usize] as usize * m + next as usize)
-                        }
+                        Action::Step {
+                            write,
+                            dir: Dir::Right,
+                            next,
+                        } => 1u128 << (left.d[a * n + write as usize] as usize * m + next as usize),
                         Action::Step { .. } => 0,
                     };
                 }
@@ -410,7 +425,15 @@ impl Mitm {
     /// the left automaton is derived.
     pub fn from_right(table: &Table, right: &Side, max_states: usize) -> Option<Self> {
         let c = Mitm::from_left(&mirrored(table), right, max_states)?;
-        let mut out = Mitm::over(c.m, c.n, Side { k: c.kr, d: c.dr.clone() }, right.clone());
+        let mut out = Mitm::over(
+            c.m,
+            c.n,
+            Side {
+                k: c.kr,
+                d: c.dr.clone(),
+            },
+            right.clone(),
+        );
         for a in 0..out.kl {
             for q in 0..out.m {
                 for s in 0..out.n {
@@ -505,8 +528,11 @@ impl Mitm {
                         // can now step into `a2 = a` reading `x = w`.
                         let far_a = (a % top) * n + w;
                         for &(bm_u32, qm_u8, sm_u8) in &by_left[far_a] {
-                            let Action::Step { write: wm, next: qm2, .. } =
-                                acts[qm_u8 as usize * n + sm_u8 as usize]
+                            let Action::Step {
+                                write: wm,
+                                next: qm2,
+                                ..
+                            } = acts[qm_u8 as usize * n + sm_u8 as usize]
                             else {
                                 continue;
                             };
@@ -549,8 +575,11 @@ impl Mitm {
                         // can now step into `b2 = b` reading `x = w`.
                         let far_b = (b % top) * n + w;
                         for &(am_u32, qm_u8, sm_u8) in &by_right[far_b] {
-                            let Action::Step { write: wm, next: qm2, .. } =
-                                acts[qm_u8 as usize * n + sm_u8 as usize]
+                            let Action::Step {
+                                write: wm,
+                                next: qm2,
+                                ..
+                            } = acts[qm_u8 as usize * n + sm_u8 as usize]
                             else {
                                 continue;
                             };
@@ -744,7 +773,8 @@ impl Mitm {
                 match Table::decode(table.m, table.cells[q * n + s]) {
                     Action::Halt => {
                         for a in 0..kl {
-                            let row = &nonhalt[((a * m + q) * n + s) * kr..((a * m + q) * n + s + 1) * kr];
+                            let row = &nonhalt
+                                [((a * m + q) * n + s) * kr..((a * m + q) * n + s + 1) * kr];
                             if in_dl[a] {
                                 if row.iter().any(|&v| v) {
                                     return false;
@@ -758,7 +788,11 @@ impl Mitm {
                             }
                         }
                     }
-                    Action::Step { write, dir: Dir::Right, next } => {
+                    Action::Step {
+                        write,
+                        dir: Dir::Right,
+                        next,
+                    } => {
                         let (w, q2) = (write as usize, next as usize);
                         for a in 0..kl {
                             let src_row = ((a * m + q) * n + s) * kr;
@@ -775,7 +809,11 @@ impl Mitm {
                             }
                         }
                     }
-                    Action::Step { write, dir: Dir::Left, next } => {
+                    Action::Step {
+                        write,
+                        dir: Dir::Left,
+                        next,
+                    } => {
                         let (w, q2) = (write as usize, next as usize);
                         for a2 in 0..kl {
                             let dl_base = a2 * n;
@@ -826,8 +864,14 @@ impl Mitm {
     pub fn lean_term(&self, sep: &str) -> String {
         use std::fmt::Write;
         let hex = self.bits_hex();
-        let mut out = String::with_capacity(64 + (self.dl.len() + self.dr.len()) * 4 + hex.len() + sep.len() * 3);
-        let _ = write!(out, "Utmost.Mitm.ofTables {} {} {} {}{sep}[", self.m, self.n, self.kl, self.kr);
+        let mut out = String::with_capacity(
+            64 + (self.dl.len() + self.dr.len()) * 4 + hex.len() + sep.len() * 3,
+        );
+        let _ = write!(
+            out,
+            "Utmost.Mitm.ofTables {} {} {} {}{sep}[",
+            self.m, self.n, self.kl, self.kr
+        );
         for (i, &x) in self.dl.iter().enumerate() {
             if i > 0 {
                 out.push_str(", ");
@@ -851,22 +895,42 @@ impl Mitm {
 
     /// Emit `def <name> : Utmost.Mitm`.
     pub fn emit_lean(&self, name: &str) -> String {
-        format!("def {name} : Utmost.Mitm :=\n  {}\n", self.lean_term("\n    "))
+        format!(
+            "def {name} : Utmost.Mitm :=\n  {}\n",
+            self.lean_term("\n    ")
+        )
     }
 
     /// The marked set alone as a Lean term of type `Nat → Nat → Nat → Nat →
     /// Bool`, in the shape `Utmost.Mitm.marksOfBits` reads: a second marked
     /// set over the side automata of another certificate.
     pub fn lean_marks(&self) -> String {
-        format!("Utmost.Mitm.marksOfBits {} {} {} {}", self.m, self.n, self.kr, self.bits_hex())
+        format!(
+            "Utmost.Mitm.marksOfBits {} {} {} {}",
+            self.m,
+            self.n,
+            self.kr,
+            self.bits_hex()
+        )
     }
 
     /// This certificate with the classes of `more` marked as well. Both are
     /// over the same side automata.
     pub fn with_marks(&self, more: &Mitm) -> Mitm {
-        assert!(self.dl == more.dl && self.dr == more.dr, "the two marked sets are over different automata");
-        let nonhalt = self.nonhalt.iter().zip(&more.nonhalt).map(|(&x, &y)| x || y).collect();
-        Mitm { nonhalt, ..self.clone() }
+        assert!(
+            self.dl == more.dl && self.dr == more.dr,
+            "the two marked sets are over different automata"
+        );
+        let nonhalt = self
+            .nonhalt
+            .iter()
+            .zip(&more.nonhalt)
+            .map(|(&x, &y)| x || y)
+            .collect();
+        Mitm {
+            nonhalt,
+            ..self.clone()
+        }
     }
 }
 
@@ -884,7 +948,11 @@ mod tests {
     /// adding any unmarked live class breaks it.
     #[test]
     fn greatest_closed_set_passes_check_and_is_maximal() {
-        for spec in ["1LB1RB---_2RA0LB1LB", "---0LA1RB_2RB1LA0LB", "1LA0RA1LB_2RA0RB---"] {
+        for spec in [
+            "1LB1RB---_2RA0LB1LB",
+            "---0LA1RB_2RB1LA0LB",
+            "1LA0RA1LB_2RA0RB---",
+        ] {
             let t = table(spec);
             for depth in 0..=2 {
                 let mut c = Mitm::over(2, 3, Side::window(3, depth), Side::window(3, depth));
@@ -925,8 +993,12 @@ mod tests {
             for _ in 0..300 {
                 let mut t = Table::all_halt(m as u8, n as u8);
                 let radix = Table::radix(m as u8, n as u8) as u64;
-                for i in 0..m * n {
-                    t.cells[i] = if next() % 6 == 0 { 0 } else { 1 + (next() % (radix - 1)) as u8 };
+                for cell in &mut t.cells[..m * n] {
+                    *cell = if next() % 6 == 0 {
+                        0
+                    } else {
+                        1 + (next() % (radix - 1)) as u8
+                    };
                 }
                 let mut c = Mitm::over(m, n, Side::window(n, 2), Side::window(n, 2));
                 c.mark_greatest_closed(&t);
@@ -966,7 +1038,9 @@ mod tests {
         let learned = Mitm::from_left(&t, &left, 64).unwrap();
         assert!(learned.check(&t) && learned.contains(0, &[0], 0));
         // The finer left automaton certifies more.
-        assert!(learned.marked() * trivial.nonhalt.len() > trivial.marked() * learned.nonhalt.len());
+        assert!(
+            learned.marked() * trivial.nonhalt.len() > trivial.marked() * learned.nonhalt.len()
+        );
     }
 
     /// The derived side is the best one: over the same two automata the
@@ -987,12 +1061,19 @@ mod tests {
             for _ in 0..200 {
                 let mut t = Table::all_halt(m as u8, n as u8);
                 let radix = Table::radix(m as u8, n as u8) as u64;
-                for i in 0..m * n {
-                    t.cells[i] = if next() % 6 == 0 { 0 } else { 1 + (next() % (radix - 1)) as u8 };
+                for cell in &mut t.cells[..m * n] {
+                    *cell = if next() % 6 == 0 {
+                        0
+                    } else {
+                        1 + (next() % (radix - 1)) as u8
+                    };
                 }
                 for depth in 0..=2 {
                     let side = Side::window(n, depth);
-                    for c in [Mitm::from_left(&t, &side, 256), Mitm::from_right(&t, &side, 256)] {
+                    for c in [
+                        Mitm::from_left(&t, &side, 256),
+                        Mitm::from_right(&t, &side, 256),
+                    ] {
                         let c = c.unwrap();
                         assert!(c.check(&t));
                         let mut greatest = c.clone();
@@ -1018,10 +1099,13 @@ mod tests {
         }
         let found = (0..=3).any(|depth| {
             let side = Side::window(2, depth);
-            [Mitm::from_left(&t, &side, 256), Mitm::from_right(&t, &side, 256)]
-                .into_iter()
-                .flatten()
-                .any(|c| c.check(&t) && c.contains(0, &[0], 0))
+            [
+                Mitm::from_left(&t, &side, 256),
+                Mitm::from_right(&t, &side, 256),
+            ]
+            .into_iter()
+            .flatten()
+            .any(|c| c.check(&t) && c.contains(0, &[0], 0))
         });
         assert!(found);
     }

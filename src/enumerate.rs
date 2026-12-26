@@ -162,8 +162,16 @@ impl Symmetry {
 
     pub fn is_identity(&self) -> bool {
         !self.flip
-            && self.state_perm.iter().enumerate().all(|(i, &p)| i == p as usize)
-            && self.symbol_perm.iter().enumerate().all(|(i, &p)| i == p as usize)
+            && self
+                .state_perm
+                .iter()
+                .enumerate()
+                .all(|(i, &p)| i == p as usize)
+            && self
+                .symbol_perm
+                .iter()
+                .enumerate()
+                .all(|(i, &p)| i == p as usize)
     }
 
     #[inline]
@@ -238,7 +246,10 @@ impl Enumerator {
         let syms = symmetries(m, n)
             .into_iter()
             .filter(|g| !g.is_identity())
-            .map(|g| FastSym { src: g.src, cmap: g.cmap })
+            .map(|g| FastSym {
+                src: g.src,
+                cmap: g.cmap,
+            })
             .collect();
         Enumerator {
             m,
@@ -312,9 +323,16 @@ impl Enumerator {
         let mut alive_stack: Vec<(u16, u8)> = Vec::with_capacity(self.syms.len() * (depth + 1));
         alive_stack.extend((0..self.syms.len() as u16).map(|g| (g, 0)));
         let end = alive_stack.len();
-        self.dfs(&mut t, 0, &[], depth, &mut alive_stack, 0, end, &mut |t: &Table| {
-            out.push(t.cells[..depth].to_vec())
-        });
+        self.dfs(
+            &mut t,
+            0,
+            &[],
+            depth,
+            &mut alive_stack,
+            0,
+            end,
+            &mut |t: &Table| out.push(t.cells[..depth].to_vec()),
+        );
         out
     }
 
@@ -417,8 +435,7 @@ impl Enumerator {
         let cells = &t.cells;
         let syms = &self.syms;
         if d == stop {
-            for idx in alive_start..alive_end {
-                let (g, j) = alive_stack[idx];
+            for &(g, j) in &alive_stack[alive_start..alive_end] {
                 // SAFETY: `g < syms.len()`.
                 let sym = unsafe { syms.get_unchecked(g as usize) };
                 let mut i = j as usize;
@@ -428,7 +445,8 @@ impl Enumerator {
                         break;
                     }
                     let a = unsafe { *cells.get_unchecked(i) };
-                    let b = unsafe { *sym.cmap.get_unchecked(*cells.get_unchecked(src_i) as usize) };
+                    let b =
+                        unsafe { *sym.cmap.get_unchecked(*cells.get_unchecked(src_i) as usize) };
                     if b < a {
                         return;
                     }

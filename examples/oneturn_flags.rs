@@ -157,7 +157,11 @@ fn random_spec(rng: &mut Rng, m: u64, n: u64, biased: bool) -> String {
                 continue;
             }
             let dir = if biased {
-                if rng.below(m * n) == 0 { other } else { toward }
+                if rng.below(m * n) == 0 {
+                    other
+                } else {
+                    toward
+                }
             } else if rng.below(2) == 0 {
                 'L'
             } else {
