@@ -226,7 +226,7 @@ are still open:
    with modulus 144, 2026-09-28).
 6. Copy-from-distance systems and machines with two letter classes.
 7. The unsettled systems that the existing cheap tables compute (toggle core,
-   units as markers, design 11, table P; `4x5.md`, `3x8.md`, `2x16.md`).
+   units as markers, design 11, table P; `4x5.md`, `3x8-tag.md`, `2x16.md`).
 
 The literature items in 3 and 5 come from a Gemini search and were not opened
 by me; only the Woods–Neary paper was read. The same search found no standard

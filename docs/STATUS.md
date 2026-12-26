@@ -61,6 +61,49 @@ Last updated: 2026-12-25.
 
 ### Standard universal antichain (upper staircase — finite input on blank tape)
 
+- **Found and Lean-verified in this repo:** `(3, 8)` (2026-12-25). The
+  machine
+  `0RB1LA2LA5LA6LA3LA4LA---_7LA1RB2RC5RB6RB5LA4RB6RB_---2RC1RB5RC6RC5RA3RC5RB`
+  (22 instructions, one halt, one entry never read) is a standard universal
+  machine: `Utmost.M3N8.uniformWitness : UniformUTMWitness M3N8.machine`
+  and `M3N8.witness` (`lean/Universality/M3N8.lean`; axioms `propext`,
+  `Quot.sound`, no `Classical.choice`; the encoder is computable). It
+  replaces `(3, 9)` (Kudlek and Rogozhin 2002) on the antichain: the first
+  move of the three-state record since then, and the first cell this
+  repository has moved below everything known. `universality/3x8.md` is the
+  account.
+
+  It is a recut of ais523's `(2, 14)` (next item) for three states: his
+  program register and Grill Tag, with two changes to what the machine is
+  asked to do. A translated word is spaced (every 1 is followed by a 0),
+  so the machine keeps one cell for the pair `1 0` and never inverts; and
+  run 1 of a translated program is never read on a 1, so the translation
+  lengthens it until the program's weight is a power of two and the machine
+  never pads. `Utmost/GrillTagSpaced.lean` states the weaker job
+  (`SpacedGrillWitness`), `Utmost/GeneraToGrill/Pad.lean` proves the two
+  facts (`spaced_word`, `halts_iff_pad`), and
+  `Utmost/GrillTagUniversality.lean` composes them
+  (`SpacedGrillWitness.toUniform`), so a second machine of this kind needs
+  its own simulation proof and nothing else.
+
+  How it was found: a9 asked for recuts of the `(2, 14)` for other cells. A
+  lane on four and five states found no machine but worked out the
+  three-state register, why padding is forced, and that translated programs
+  have unread runs. A lane on three states used those, was told that a
+  machine right on programs of power-of-two size would count, and found the
+  pairing of `1 0` itself. Both were Claude agents; the proof was two more,
+  one for the machine and one for the bridge, twelve and ten minutes.
+
+  What has checked it: the Lean kernel (the default `lake build`, 135 jobs,
+  no warning). Before the proof, the lane's test (615 systems, 800 more
+  once), a test written separately from the table string and the Lean model
+  (1,000 random systems, 126,000 dequeues, every halt at the halting
+  entry), and the two facts on six translated programs. The Lean encoder
+  gives the tapes and step counts of that separate simulator on the four
+  examples the kernel evaluates. No end-to-end run from a Turing machine is
+  possible: for the one-state machine that halts at once the register is
+  2²⁷ cells. No person has read the proof.
+
 - **Lean-verified in this repo, machine and argument by ais523:** `(2, 14)`
   (2026-12-25). The machine
   `1LA0LB3LA2RA6RA7RA8LA9LA7RA6RAaRBcLAbLAcRB_---7RA2LA2RB2LB2RA4LB5LB7RB6RB---dRAbRB---`
@@ -207,7 +250,7 @@ Last updated: 2026-12-25.
 three coordinated tracks for future sessions, pairing the nearly finished
 `(4, 2)` push with new universality paradigms rather than further surgery on
 existing 2-tag / bi-tag tables (which have nearly no instruction slack left;
-see `universality/2x16.md`, `3x8.md`, `4x5.md`, `14x2.md`):
+see `universality/2x16.md`, `3x8-tag.md`, `4x5.md`, `14x2.md`):
 
 1. **Close out `(4, 2)` triage (decidable vs. Collatz-like):** formalize
    `Utmost/Trail.lean` and triage the remaining ≤ 1,250 uncertified core
@@ -217,14 +260,15 @@ see `universality/2x16.md`, `3x8.md`, `4x5.md`, `14x2.md`):
    decidability (first new decidable cell since Pavlotskaya 1978), or a
    genuine Collatz-like `(4, 2)` machine with a reachable halt.
 2. **Co-design a new intermediate model for `(4, 5)` / `(5, 4)` and
-   `(3, 8)`:** break the product-24 / 22-instruction floor (into product 20,
+   `(3, 8)`** (`(3, 8)` was closed on 2026-12-25 by the Grill Tag recut, on
+   exactly this idea: a system chosen for what a tiny table does cheaply)**:** break the product-24 / 22-instruction floor (into product 20,
    ≤ 19 instructions) or close `(3, 8)` by designing an intermediate model
    around what tiny tables do cheaply, rather than carrying explicit
    terminators and restores. Concrete leads already on the bench:
    - the 16-instruction `(4, 5)` skeleton and the open terminator-free /
      coprime single-multiplier leads in `universality/4x5.md`;
    - the 23-entry `(3, 8)` near-miss and the fixed-length "ring of numbers"
-     (2-counter) lead in `universality/3x8.md`;
+     (2-counter) lead in `universality/3x8-tag.md`;
    - finite-tape binary tag or cyclic tag simulations (e.g., Halava & Salo,
      `arXiv:2612.09469`).
 3. **Explore new universality paradigms beyond Rogozhin 2-tag and
@@ -263,7 +307,8 @@ see `universality/2x16.md`, `3x8.md`, `4x5.md`, `14x2.md`):
      without padding would still be universal through a bridge that proves
      one run dead: a change to `GeneraToGrill`, not to the machine. It
      matters most for `(3, 8)`, which has 24 entries where the two `(4, 6)`
-     machines use 23. Scoped in the Lean, not done: the proof of
+     machines use 23. Done the same evening (`GeneraToGrill/Pad.lean`). As
+     scoped: the proof of
      `GeneraToGrill.halts_iff` reads the program through three families of
      lemmas only (`runAt_even`, `runAt_shift`, and `runAt_R`, `runAt_L`,
      `runAt_E` at listed odd offsets from 17 up), and none of them mentions
@@ -273,7 +318,8 @@ see `universality/2x16.md`, `3x8.md`, `4x5.md`, `14x2.md`):
    - **Few symbols: ended early, no machine.** The agent was stopped by an
      API safeguard. Its one number: about 12 states and 34 entries for the
      natural three-symbol design, against 8 and 24.
-   - **Three states: a candidate at `(3, 8)`, tested, not proved.** `G38`,
+   - **Three states: `(3, 8)`, proved the same evening** (the antichain
+     section above). As it stood when found: `G38`,
      `0RB1LA2LA5LA6LA3LA4LA---_7LA1RB2RC5RB6RB5LA4RB6RB_---2RC1RB5RC6RC5RA3RC5RB`,
      symbols `_ 0 1 s t S T W`, start state `A` on the blank left of the
      register; 22 instructions, the halt `(A, W)`, and one entry `(C, _)`
@@ -291,8 +337,7 @@ see `universality/2x16.md`, `3x8.md`, `4x5.md`, `14x2.md`):
      table string and the Lean model (1,000 random systems, 126,000
      dequeues compared, the halt always at `(A, W)`), and a check on six
      compiled programs that the word is spaced and that run 1 lengthened by
-     1, 5 or 1,000 gives the same run to the end. The table cell stays `C`
-     until the kernel has it. Also on record: `G39` at `(3, 9)`, 26 entries,
+     1, 5 or 1,000 gives the same run to the end. Also on record: `G39` at `(3, 9)`, 26 entries,
      every program and word; and `(3, 7)` fails this way by one entry, the
      halt.
 
@@ -675,10 +720,12 @@ Lean, one machine at a time (`decidability/certificates.md`):
    used there too. A by-product, tested on four patterns and not proved:
    the `(15, 2)` table simulates 2-tag systems directly when separators are
    one cell, so its proof could go through `TwoTag`.
-4. **Knees of the staircase:** `(3, 9) → (3, 8)` (still 2002 2-tag),
+4. **Knees of the staircase:** `(3, 9) → (3, 8)` (done 2026-12-25 on the
+   Grill Tag architecture, see the antichain section; what follows on
+   `(3, 8)` is the earlier work on 2-tag systems),
    `(9, 3) → (8, 3)`, and breaking the product-24 / 22-instruction floor with
    `(4, 5)` or `(5, 4)` (product 20). A third attempt at `(3, 8)` (2026-12-25,
-   `universality/3x8.md`, T1 to T9) found no machine and proved nothing. The
+   `universality/3x8-tag.md`, T1 to T9) found no machine and proved nothing. The
    `(2, 17)` move does not apply to `(3, 9)`: no symbol there is used only
    to restore. A new core does the count, both carries and the dispatch in
    16 entries on six symbols, against 24 in `(3, 9)` (one cycle run on 2,775
