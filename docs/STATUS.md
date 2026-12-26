@@ -100,7 +100,8 @@ Last updated: 2026-12-25.
   architecture needs link 4 alone.
 
   What has checked it: the Lean kernel (the default `lake build`, 130 jobs,
-  no warning). Each link was also tested by running it before it was
+  no warning, on the Mac and again from scratch in a fresh clone of commit
+  `1cfa1cc` on jobe, x86-64 Linux, 8 CPU-minutes). Each link was also tested by running it before it was
   proved, with code written from the prose and not from the author's: the
   machine against a Grill Tag reference on 400 random systems, the Genera
   Tag compilation on 170, the tag translation on 1,500 random systems and
