@@ -145,6 +145,21 @@ Last updated: 2026-12-25.
   Gemini the same day found no two-state standard universal machine below
   18 symbols (`universality/README.md`, "Literature check"); its pages were
   not opened here. It was wrong: see `(2, 14)` above.
+
+  A second search through Gemini on the evening of 2026-12-25 was pointed at
+  the places the first one missed (esolangs.org with the backlinks of Grill
+  Tag and Genera Tag, the Stack Exchange question of the `(2, 14)` answer,
+  the bbchallenge wiki and forum, ais523's site, arXiv and Zenodo 2023 to
+  2026). It reports no standard universal machine at or below `(3, 8)`,
+  `(2, 13)`, `(4, 5)` or `(5, 4)`, and no recut of the Grill Tag machine
+  for more states other than a mechanical conversion to `(107, 2)`
+  (Salpynx, esolangs, 2024). Its pages were again not opened here, so this
+  is a report, not a check. Three things it turned up that this repository
+  did not know of and has not read: a `(5, 5)` machine with 20 instructions
+  by Michael Schroeder, checked in Lean 4 (Zenodo, October 2026), which
+  concerns instruction counts and not cells; a universal 2-tag system with
+  six symbols by wraitii (esolangs `UT6`, November 2026); and a cross-post
+  of the `(2, 14)` on cstheory.stackexchange.com (answer 53371).
 - **Lean-verified in this repo:** `(3, 9)` (2026-12-24). Kudlek and
   Rogozhin's machine
   `8LA8LA7RA4RA3LA4RA2LB1LC0RA_2LB0RB0RB5LC5LB4RB7RB8LB7RB_6LC1RC---8RA5LC3RC1RA1LC5LB`
