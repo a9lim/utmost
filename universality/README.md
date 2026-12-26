@@ -40,7 +40,14 @@ is the only halting one and is not the only control symbol, and the word is a
 configuration (exactly one control symbol) of at least three symbols.
 `BiTagUTMWitness.toStandardOfNormal` in `lean/Utmost/BiTagUniversality.lean`
 turns "`U` simulates bi-tag systems in normal form" into
-`StandardUTMWitness U`. No machine has been proved against either bridge yet.
+`StandardUTMWitness U`.
+
+A third bridge is for Grill Tag (`lean/Utmost/GrillTag.lean`,
+`GrillTagUniversality.lean`): a machine with a `GrillTagUTMWitness`, which
+says that from one start state it halts on the tape of a program and word
+exactly when the program empties the word, is a `UniformUTMWitness` by
+`toUniform`. Under it are the translations from 2-tag systems to Genera Tag
+(`TagToGenera.lean`) and from Genera Tag to Grill Tag (`GeneraToGrill.lean`).
 
 The first machine proved this way is Kudlek and Rogozhin's `(3, 9)`:
 `lean/Universality/M3N9.lean` gives `M3N9.witness : StandardUTMWitness
@@ -58,15 +65,16 @@ learned.
 
 ## Highest-leverage targets
 
-The standard UTM antichain stood from 2009 until `(2, 17)` was found here on
-2026-12-25; every other machine on it was designed by hand. One claim sits
-below it: ais523's `(2, 14)` machine of 2023, which simulates a restricted
-cyclic tag system and whose proof is neither refereed nor in Lean
-([`2x14.md`](2x14.md)). The table lists what is proved:
+The refereed antichain has stood since 2009. Two machines sit below
+Rogozhin's `(2, 18)`: ais523's `(2, 14)` of 2023, on a different
+architecture (Grill Tag, a restricted cyclic tag system), posted on Stack
+Exchange and proved here in Lean on 2026-12-25 ([`2x14.md`](2x14.md)); and
+`(2, 17)`, found here the same day on Rogozhin's design, before we knew of
+the first. The antichain now:
 
 | Current record | Product `m·n` | Year & method | Priority targets |
 |---|---:|---|---|
-| `(2, 17)` | 34 | this repository, 2026-12-25 (2-tag, through family programs; `2x17.md`); before it `(2, 18)`, Rogozhin 1996 | **`(2, 16)` … `(2, 12)`** (largest slack!) |
+| `(2, 14)` | 28 | ais523 2023 (Grill Tag; proved here 2026-12-25, `2x14.md`); on 2-tag systems `(2, 17)`, this repository, and `(2, 18)`, Rogozhin 1996 | **`(2, 13)`** |
 | `(15, 2)` | 30 | Neary & Woods 2009 (bi-tag) | **`(14, 2)` … `(11, 2)`** (binary flagship) |
 | `(3, 9)` | 27 | Kudlek & Rogozhin 2002 (2-tag) | **`(3, 8)`**, **`(3, 7)`** |
 | `(9, 3)` | 27 | Neary & Woods 2009 (bi-tag) | **`(8, 3)`**, **`(7, 3)`** |
@@ -127,9 +135,11 @@ records its designs and the exact point where each breaks:
   single-cell outputs and cannot grow its word; the note has the three
   ways a second output cell fails to fit, and what was not tried.
 - [`2x14.md`](2x14.md) — ais523's `(2, 14)` machine (2023), which this
-  repository did not find and its literature search missed: what the claim
-  rests on, the two links that were run here, what a Lean proof needs, and
-  what its architecture offers the other cells.
+  repository did not find and its literature search missed: what it rests
+  on, the links that were run here, the Lean proof, and what its
+  architecture offers the other cells. [`grill/`](grill/) has the notes of
+  the proof's three links and of the attempts to recut the machine for
+  other cells.
 - [`2x17.md`](2x17.md) — the `(2, 17)` machine: the designs that failed, the
   family-program encoding that works, and what the Lean proof covers.
 - [`2x18.md`](2x18.md) — the stage invariants of Rogozhin's `(2, 18)`, for a

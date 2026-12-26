@@ -61,23 +61,58 @@ Last updated: 2026-12-25.
 
 ### Standard universal antichain (upper staircase — finite input on blank tape)
 
-- **Claimed below the antichain, not kernel-checked:** `(2, 14)` (ais523,
-  2023-09-27, <https://codegolf.stackexchange.com/a/265539>; a9 pointed at it
-  on 2026-12-25). A two-state machine with fourteen symbols, 25 instructions
-  and one halt,
-  `1LA0LB3LA2RA6RA7RA8LA9LA7RA6RAaRBcLAbLAcRB_---7RA2LA2RB2LB2RA4LB5LB7RB6RB---dRAbRB---`,
-  that simulates Grill Tag (cyclic tag with appendants `0`, `010`, `01010`,
-  …, halting on the empty word) from a finite tape. It is in the strict model
-  of this repository as it stands. Its universality rests on a proof on the
-  esolangs wiki that Grill Tag simulates 2-tag systems through an
-  intermediate system, Genera Tag. Nothing in the chain is refereed or in
-  Lean. Checked here by running, with encoders written from the prose: the
-  machine against a Grill Tag reference on 400 random systems, and the
-  wiki's Genera Tag compilation on 170 (`universality/2x14.md`). If the
-  claim holds it is three symbols below `(2, 17)` and three years before
-  it; `(2, 17)` is then the smallest two-state machine with a
-  kernel-checked proof, not the smallest known. The search of 2026-12-25
-  that found nothing below 18 symbols missed it.
+- **Lean-verified in this repo, machine and argument by ais523:** `(2, 14)`
+  (2026-12-25). The machine
+  `1LA0LB3LA2RA6RA7RA8LA9LA7RA6RAaRBcLAbLAcRB_---7RA2LA2RB2LB2RA4LB5LB7RB6RB---dRAbRB---`
+  (25 instructions and one halt) is a standard universal machine:
+  `Utmost.M2N14.uniformWitness : UniformUTMWitness M2N14.machine` and
+  `M2N14.witness` (`lean/Universality/M2N14.lean`; axioms `propext`,
+  `Quot.sound`, no `Classical.choice` anywhere; the encoder is computable).
+  It is on the antichain now, three symbols below `(2, 17)`.
+
+  The machine is ais523's, posted 2023-09-27 as an answer on Code Golf Stack
+  Exchange (<https://codegolf.stackexchange.com/a/265539>); a9 pointed at it
+  on 2026-12-25, after the search of that day had missed it. It simulates
+  Grill Tag, cyclic tag with appendants `0`, `010`, `01010`, …, halting on
+  the empty word. The argument that Grill Tag is universal is ais523's too
+  (<https://esolangs.org/wiki/Grill_Tag>), through an intermediate system,
+  Genera Tag. As far as we know none of it had been refereed or formalised.
+  The Lean proof follows it in four links:
+
+  1. binary machines to 2-tag systems (`Utmost/CockeMinsky.lean`, here
+     since 2026-12-24);
+  2. 2-tag systems to Genera Tag with positions modulo 2 and productions of
+     length two (`Utmost/TagToGenera.lean`: `halts_cockeMinsky`,
+     `normal_cockeMinsky`). The wiki has a few sentences for this step; the
+     construction (a binary tree per production, read over `depth`
+     generations) and the invariant that a pass of a Cocke–Minsky word
+     reads at most one halting symbol were worked out here;
+  3. Genera Tag to Grill Tag (`Utmost/GeneraToGrill.lean`: `halts_iff`),
+     with the wiki's numbers. One slip in its prose (`a − 2` for `a − 4`)
+     does not affect the construction;
+  4. Grill Tag to the machine (`Universality/M2N14.lean`: `grillWitness`),
+     with the encoding of the answer.
+
+  `Utmost/GrillTagUniversality.lean` composes 1 to 3
+  (`GrillTag.halts_ofMachine`) and turns any machine that simulates Grill
+  Tag from one start state into a `UniformUTMWitness`
+  (`GrillTagUTMWitness.toUniform`), so a second machine on this
+  architecture needs link 4 alone.
+
+  What has checked it: the Lean kernel (the default `lake build`, 130 jobs,
+  no warning). Each link was also tested by running it before it was
+  proved, with code written from the prose and not from the author's: the
+  machine against a Grill Tag reference on 400 random systems, the Genera
+  Tag compilation on 170, the tag translation on 1,500 random systems and
+  43 Cocke–Minsky ones. The kernel evaluates small cases of links 3 and 4
+  (the wiki's example halts at step 7,959). No run from a Turing machine
+  end to end is possible: for the one-state machine that halts at once the
+  program has 91,336 runs, the word 182,672 bits and the register 2²⁸
+  cells. No person has read the proof. `universality/2x14.md` and
+  `universality/grill/lean-*.md` are the notes.
+
+  `(2, 17)` keeps its proof and its mark and is no longer minimal: it is the
+  smallest two-state machine known on 2-tag systems.
 - **Literature proven:** `(15, 2)`, `(9, 3)`, `(6, 4)`, `(5, 5)` (Neary & Woods
   2009, bi-tag), `(4, 6)` (Rogozhin 1996, 2-tag, 22 instructions), `(3, 9)`
   (Kudlek & Rogozhin 2002, 2-tag), `(2, 18)` (Rogozhin 1996, 2-tag).
@@ -108,7 +143,7 @@ Last updated: 2026-12-25.
   design log, including the designs that failed. A literature search through
   Gemini the same day found no two-state standard universal machine below
   18 symbols (`universality/README.md`, "Literature check"); its pages were
-  not opened here. It was wrong: see the `(2, 14)` claim above.
+  not opened here. It was wrong: see `(2, 14)` above.
 - **Lean-verified in this repo:** `(3, 9)` (2026-12-24). Kudlek and
   Rogozhin's machine
   `8LA8LA7RA4RA3LA4RA2LB1LC0RA_2LB0RB0RB5LC5LB4RB7RB8LB7RB_6LC1RC---8RA5LC3RC1RA1LC5LB`
@@ -184,21 +219,20 @@ see `universality/2x16.md`, `3x8.md`, `4x5.md`, `14x2.md`):
    finite-tape strongly universal 1D CA / tag hybrids — that avoid paying
    five symbol forms per letter class at `m = 2`.
 
-4. **`(2, 14)` and its architecture** (added 2026-12-25, Claude's
-   suggestion, not yet a9's direction). Two things follow from the claim
-   above. A Lean proof of it would move the cell to `U★` by the rule of this
-   repository, with the machine and the argument credited to ais523; what it
-   needs is in `universality/2x14.md`, section 6. And the architecture (a
-   program register under prefix XOR, no pointer, no restore, no
-   terminators, the command carried in the state) is a candidate for tracks
-   2 and 3: the same machine recut for three or four states is an untried
-   attempt at `(3, 8)`, `(4, 5)` and `(5, 4)`, and with one symbol less at
-   `(2, 13)`.
+4. **The Grill Tag architecture in other cells** (added 2026-12-25).
+   `(2, 14)` is proved (above). Its architecture (a program register under
+   prefix XOR, no pointer, no restore, no terminators, the command carried
+   in the state) is a candidate for tracks 2 and 3: a machine that simulates
+   Grill Tag from one start state is universal by
+   `GrillTagUTMWitness.toUniform`, so a recut needs a table, an encoder and
+   one simulation proof. Attempts at three states, at four and five, and at
+   two and three symbols were started the same day; their notes are
+   `universality/grill/recut-*.md`.
 
 The writeup below says a search found no published standard universal
 machine under 18 symbols and that `(2, 17)` lowers the two-state record. Both
-need a9's wording now; neither the `.tex` nor the published page has been
-changed.
+are wrong since `(2, 14)` and need a9's wording; neither the `.tex` nor the
+published page has been changed.
 
 Writeup of the `(2, 17)` discovery and `(2, 3)` proof:
 `writeups/frontier.tex` / `writeups/frontier.pdf` (published via

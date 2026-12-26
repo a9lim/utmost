@@ -1,9 +1,11 @@
 import Universality.M2N14.Machine
+import Utmost.GrillTagUniversality
 
 /-!
-# A Turing machine with 2 states and 14 symbols that simulates Grill Tag
+# A universal Turing machine with 2 states and 14 symbols
 
-`grillWitness : GrillTagUTMWitness machine` for the machine
+`witness : StandardUTMWitness machine`, through
+`grillWitness : GrillTagUTMWitness machine`, for the machine
 
 `1LA0LB3LA2RA6RA7RA8LA9LA7RA6RAaRBcLAbLAcRB_---7RA2LA2RB2LB2RA4LB5LB7RB6RB---dRAbRB---`
 
@@ -19,7 +21,12 @@ this proof.
   register for the string rotated by one.
 - `M2N14/Machine.lean`: the machine and its phases, up to `step0` and
   `step1`, which are one Grill Tag step each.
-- this file: the tape, the simulation relation, and the halting equivalence.
+- this file: the tape, the simulation relation, the halting equivalence,
+  and at the end `uniformWitness` and `witness`, which add the chain from
+  binary Turing machines to Grill Tag (`Utmost/GrillTagUniversality.lean`).
+
+The machine, Grill Tag, and the argument that Grill Tag is universal are
+ais523's. The proof here follows them.
 
 ## The tape
 
@@ -235,6 +242,23 @@ example : (iter (GrillTag.step [1, 0]) 7
   decide +kernel
 
 end Example
+
+/-! ## Universality
+
+Grill Tag simulates binary Turing machines, through 2-tag systems and Genera
+Tag (`Utmost/GrillTagUniversality.lean`), so the machine is a standard
+universal Turing machine. The tape of a binary machine `M` from the state `q`
+on the tape `t` is `encodeTape (GrillTag.ofMachine M) (GrillTag.wordOf M q t)`.
+It is finite and far too long to write out: for the machine of one state
+that halts at once the program has 91,336 runs, the word 182,672 bits and
+the register `2 ^ 28` cells. -/
+
+/-- A standard universal Turing machine with 2 states and 14 symbols, from
+    the one start state `B`. -/
+def uniformWitness : UniformUTMWitness machine := grillWitness.toUniform
+
+/-- A standard universal Turing machine with 2 states and 14 symbols. -/
+def witness : StandardUTMWitness machine := uniformWitness.toStandard
 
 end M2N14
 

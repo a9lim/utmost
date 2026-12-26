@@ -194,11 +194,11 @@ fn cmd_lean(args: &[String]) -> Result<(), String> {
 
 fn print_table() {
     // Proved, on paper or in `lean/`. `README.md` is the authority for the marks.
-    const STD_UTM: &[(u8, u8)] = &[(2, 17), (3, 9), (4, 6), (5, 5), (6, 4), (9, 3), (15, 2)];
+    const STD_UTM: &[(u8, u8)] = &[(2, 14), (3, 9), (4, 6), (5, 5), (6, 4), (9, 3), (15, 2)];
     // Kernel-checked in `lean/`; the mark stays on the cell that is proved.
-    const STD_UTM_LEAN: &[(u8, u8)] = &[(2, 17), (3, 9), (5, 5)];
-    // Claimed and neither refereed nor kernel-checked: ais523's (2, 14), 2023.
-    const STD_UTM_CLAIMED: &[(u8, u8)] = &[(2, 14)];
+    const STD_UTM_LEAN: &[(u8, u8)] = &[(2, 14), (2, 17), (3, 9), (5, 5)];
+    // Claimed and neither refereed nor kernel-checked. None at present.
+    const STD_UTM_CLAIMED: &[(u8, u8)] = &[];
     const DECIDED_LEAN: &[(u8, u8)] = &[(2, 2), (2, 3), (3, 2)];
     const COLLATZ_HALT: &[(u8, u8)] = &[(3, 10), (4, 6), (5, 4), (6, 3), (13, 2)];
     const COLLATZ_INF: &[(u8, u8)] = &[(2, 8), (3, 4), (5, 3), (10, 2)];

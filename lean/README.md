@@ -429,6 +429,15 @@ UTM encoders (`StandardUTMWitness` / `UniformUTMWitness`) must be computable
   are in section 7 of `decidability/targets/4x2-enumeration.md`. Decider at
   `propext` and `Quot.sound`, theorem adding `Classical.choice`.
 - `Universality.lean` — Root import for proved standard UTM cells (`Universality/M2N17.lean`, `M14N2.lean`, …).
+- `Universality/M2N14.lean` — ais523's machine with 2 states and 14 symbols
+  (2023): `M2N14.uniformWitness : UniformUTMWitness M2N14.machine` (and
+  `M2N14.witness`). The machine simulates Grill Tag (`M2N14.grillWitness`;
+  `M2N14/Register.lean` for the program register under prefix XOR,
+  `M2N14/Machine.lean` for the phases), and Grill Tag simulates binary
+  machines through `Utmost/CockeMinsky.lean`, `Utmost/TagToGenera.lean` and
+  `Utmost/GeneraToGrill.lean`, composed in
+  `Utmost/GrillTagUniversality.lean`. `Utmost/GrillTag.lean` and
+  `Utmost/GeneraTag.lean` are the two models.
 - `Universality/M3N9.lean` — Kudlek and Rogozhin's machine with 3 states and
   9 symbols is a standard universal Turing machine:
   `M3N9.uniformWitness : UniformUTMWitness M3N9.machine` (and `M3N9.witness`,
