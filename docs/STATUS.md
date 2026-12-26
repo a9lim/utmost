@@ -248,7 +248,13 @@ see `universality/2x16.md`, `3x8.md`, `4x5.md`, `14x2.md`):
      without padding would still be universal through a bridge that proves
      one run dead: a change to `GeneraToGrill`, not to the machine. It
      matters most for `(3, 8)`, which has 24 entries where the two `(4, 6)`
-     machines use 23.
+     machines use 23. Scoped in the Lean, not done: the proof of
+     `GeneraToGrill.halts_iff` reads the program through three families of
+     lemmas only (`runAt_even`, `runAt_shift`, and `runAt_R`, `runAt_L`,
+     `runAt_E` at listed odd offsets from 17 up), and none of them mentions
+     run 1. A variant of `runs` with run 1 as a free parameter would need
+     those lemmas restated and nothing else, and a witness for programs of
+     command length `2^m` in place of `GrillTagUTMWitness`.
    - **Few symbols: ended early, no machine.** The agent was stopped by an
      API safeguard. Its one number: about 12 states and 34 entries for the
      natural three-symbol design, against 8 and 24.
