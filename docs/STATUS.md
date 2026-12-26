@@ -258,7 +258,28 @@ see `universality/2x16.md`, `3x8.md`, `4x5.md`, `14x2.md`):
    - **Few symbols: ended early, no machine.** The agent was stopped by an
      API safeguard. Its one number: about 12 states and 34 entries for the
      natural three-symbol design, against 8 and 24.
-   - **Three states: a second attempt is running.** The first wrote nothing.
+   - **Three states: a candidate at `(3, 8)`, tested, not proved.** `G38`,
+     `0RB1LA2LA5LA6LA3LA4LA---_7LA1RB2RC5RB6RB5LA4RB6RB_---2RC1RB5RC6RC5RA3RC5RB`,
+     symbols `_ 0 1 s t S T W`, start state `A` on the blank left of the
+     register; 22 instructions, the halt `(A, W)`, and one entry `(C, _)`
+     that is never read (`universality/grill/recut-3-states.md`, second
+     attempt; the first wrote nothing). It has no padding and no inversion.
+     Its language is "skip tag": a `1` on the tape stands for the pair
+     `1 0`, which is sound because in every word Grill Tag appends a `1` is
+     followed by a `0`; a run `n` is the command string `0^n 1`. So it is
+     right on spaced words and on programs whose command string has length
+     `2^m`, which is what `SpacedGrillWitness`
+     (`lean/Utmost/GrillTagSpaced.lean`) states, and it is universal only
+     through the two facts about compiled programs that the structure's
+     comment names. What has been run: the lane's test (615 systems, and 800
+     more once), a test written independently by the coordinator from the
+     table string and the Lean model (1,000 random systems, 126,000
+     dequeues compared, the halt always at `(A, W)`), and a check on six
+     compiled programs that the word is spaced and that run 1 lengthened by
+     1, 5 or 1,000 gives the same run to the end. The table cell stays `C`
+     until the kernel has it. Also on record: `G39` at `(3, 9)`, 26 entries,
+     every program and word; and `(3, 7)` fails this way by one entry, the
+     halt.
 
 The writeup below says a search found no published standard universal
 machine under 18 symbols and that `(2, 17)` lowers the two-state record. Both
