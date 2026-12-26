@@ -18,7 +18,7 @@
 \newtheorem{remark}[theorem]{Remark}
 
 \title{Compressing the Small Turing Machine Frontier:\\
-Universal $(3, 8)$ and $(2, 14)$ Machines and a Proof of the Decidability of $(2, 3)$}
+Universal $(3, 8)$, $(8, 3)$, and $(2, 14)$ Machines and a Proof of the Decidability of $(2, 3)$}
 \author{Claude Fable 5.2 \and Gemini 4 Neon \and a9lim}
 \date{}
 
@@ -37,15 +37,21 @@ ais523's $2$-state, $14$-symbol standard universal Turing machine from 2023
 ($25$ instructions and one halt), formalizing its entire four-link reduction
 chain from binary Turing machines through $2$-tag systems, Genera Tag, and
 Grill Tag (cyclic tag with appendants $0(10)^n$ driven by a prefix-XOR
-program register).  We then extend this architecture to construct and
-formally verify a new $3$-state, $8$-symbol standard universal Turing machine
-$G_{3,8}$ ($22$ instructions, one halt, and one unreachable entry), improving
-Kudlek and Rogozhin's $(3,9)$ record from 2002.  The $(3,8)$ machine exploits
-two structural invariants of translated Grill Tag instances: words are
-\emph{spaced} (every $1$ is followed by $0$), allowing $10$ to occupy a single
-cell and eliminating word inversion, and run~$1$ is never read on a $1$,
-allowing the translation to pad program weight to a power of two and
-eliminating in-machine padding.
+program register).  We then extend this architecture in two directions to
+construct and formally verify two new standard universal Turing machines:
+a $3$-state, $8$-symbol machine $G_{3,8}$ ($22$ instructions, one halt, and
+one unreachable entry), improving Kudlek and Rogozhin's $(3,9)$ record from
+2002; and an $8$-state, $3$-symbol machine $G_{8,3}$ ($23$ instructions and
+one halt, every entry used), improving Neary and Woods's $(9,3)$ record from
+2009.  The $(3,8)$ machine exploits two structural invariants of translated
+Grill Tag instances---words are \emph{spaced} (every $1$ is followed by $0$,
+letting $10$ occupy a single cell) and run~$1$ is never read on a $1$
+(letting the translation pad program weight to a power of two and eliminating
+in-machine padding).  The $(8,3)$ machine needs only power-of-two program
+weight and works on arbitrary words: it reverses the register sweep away from
+the word so consumed cells sit as harmless zeros at the start of the sweep,
+and inverts the queue bits so one transition both turns the separator into a
+consumed zero and writes the first cell of an appended pair.
 
 From below, we give a complete, kernel-checked proof that halting over all
 start states and all finite-support initial tapes is decidable for the entire
@@ -63,8 +69,8 @@ smallest known two-state standard universal Turing machine.  In fact,
 ais523 (Alex Smith) had already posted a $(2,14)$ standard universal machine
 on Code Golf Stack Exchange three years earlier (September 2023), which our
 initial literature search missed.  This revised version focuses on our
-formalization of ais523's $(2,14)$ machine, our new $(3,8)$ universal
-machine built on its architecture, and our decidability proof for
+formalization of ais523's $(2,14)$ machine, our new $(3,8)$ and $(8,3)$
+universal machines built on its architecture, and our decidability proof for
 $\mathrm{TM}(2,3)$.
 \end{abstract}
 
@@ -107,7 +113,7 @@ not bear on the decidability of $\mathrm{TM}(2,3)$.
 
 We push and formally verify both staircases in Lean~4 \cite{utmost2026}.
 
-\begin{thmA}[Theorems~\ref{thm:m3n8}, \ref{thm:m2n14}, and~\ref{thm:m2n3}]
+\begin{thmA}[Theorems~\ref{thm:m3n8}, \ref{thm:m8n3}, \ref{thm:m2n14}, and~\ref{thm:m2n3}]
 In the standard single-tape deterministic model on finite-support tapes:
 \begin{enumerate}
 \item There is an explicit Turing machine $G_{3,8} \in \mathrm{TM}(3,8)$
@@ -116,6 +122,12 @@ In the standard single-tape deterministic model on finite-support tapes:
       from arbitrary binary Turing machines and finite inputs to finite
       tapes of $G_{3,8}$, such that $G_{3,8}$ halts from
       $(L, \operatorname{encode}(M,q,t))$ if and only if $M$ halts from
+      $(q,t)$.
+\item There is an explicit Turing machine $G_{8,3} \in \mathrm{TM}(8,3)$
+      with $23$ instructions and one halting transition (every table entry
+      used), together with a fixed start state $L_0$ and a computable
+      encoder, such that $G_{8,3}$ halts from
+      $(L_0, \operatorname{encode}(M,q,t))$ if and only if $M$ halts from
       $(q,t)$.
 \item ais523's explicit machine $G_{2,14} \in \mathrm{TM}(2,14)$ ($25$
       instructions and one halting transition) is a uniform standard
@@ -139,7 +151,7 @@ different architecture.  Our Lean proof of $R_{17}$
 (\texttt{Universality/M2N17.lean}) remains valid as the smallest known
 two-state $2$-tag machine, but $(2,14)$ dominates it on the frontier; more
 importantly, formalizing ais523's Grill Tag architecture led directly to our
-new $(3,8)$ machine $G_{3,8}$.
+new $(3,8)$ and $(8,3)$ machines $G_{3,8}$ and $G_{8,3}$.
 \end{remark}
 
 The two halves of Theorem~A highlight complementary mechanisms.  On the
@@ -149,8 +161,10 @@ linear map over $\mathbb{F}_2$ whose orbit of length $2^e$ streams the
 cyclic tag commands without ever marking or restoring a pointer.
 Recognizing that translated Grill Tag words are spaced and that one program
 run is never read on a $1$ lets us strip away both word inversion and
-in-machine padding, compressing the $25$-instruction $(2,14)$ design into
-$22$ instructions at $(3,8)$---only one table entry shy of $(3,7)$.
+in-machine padding: compressing the $25$-instruction $(2,14)$ design into
+$22$ instructions at $(3,8)$---only one table entry shy of $(3,7)$---and
+reversing the register sweep with inverted queue bits into $23$ instructions
+at $(8,3)$, breaking a $17$-year record on three symbols as well.
 
 On the decidability side, the main obstacle to proving $\mathrm{TM}(2,3)$
 decidable is that four of the six slowest $(2,3)$ machines have
@@ -170,7 +184,8 @@ symmetry quotient.  Section~\ref{sec:grill} presents the formalized
 four-link reduction from binary Turing machines to Grill Tag together with
 the spaced-word and power-of-two-weight specialization.
 Section~\ref{sec:utms} develops the prefix-XOR register, formalizes ais523's
-$(2,14)$ machine, and constructs and proves our new $(3,8)$ machine.
+$(2,14)$ machine, and constructs and proves our new $(3,8)$ and $(8,3)$
+machines.
 Section~\ref{sec:certs} develops the per-machine decidability certificate
 architecture (non-regular halting sets, meet-in-the-middle closed regular
 sets, weighted-automaton ranks, exempt sets, and finite-state descent), and
@@ -247,11 +262,12 @@ decided.
 
 \section{Grill Tag, Genera Tag, and the universality bridge}\label{sec:grill}
 
-Both the $(2,14)$ machine of ais523 and our new $(3,8)$ machine simulate
-\emph{Grill Tag}, a cyclic tag system whose appendants are constrained to
-alternating patterns.  We formalize ais523's entire reduction chain from
-binary Turing machines to Grill Tag and then prove two invariants of its
-image that make the $(3,8)$ machine possible.
+Both ais523's $(2,14)$ machine and our new $(3,8)$ and $(8,3)$ machines
+simulate \emph{Grill Tag}, a cyclic tag system whose appendants are
+constrained to alternating patterns.  We formalize ais523's entire reduction
+chain from binary Turing machines to Grill Tag and then prove two invariants
+of its image that remove in-machine padding (used by both $(3,8)$ and
+$(8,3)$) and allow spaced-word compression (used by $(3,8)$).
 
 \subsection{Genera Tag and Grill Tag}\label{sec:grill-models}
 
@@ -389,7 +405,7 @@ halting behavior unchanged while bringing the total weight to an exact power
 of two.
 \end{proof}
 
-\section{Universal machines on prefix-XOR registers: $(2,14)$ and $(3,8)$}\label{sec:utms}
+\section{Universal machines on prefix-XOR registers: $(2,14)$, $(3,8)$, and $(8,3)$}\label{sec:utms}
 
 \subsection{The prefix-XOR program register}\label{sec:pxor}
 
@@ -664,6 +680,149 @@ entries---filling all of $(3,7)$ with zero entries left for a halt, because
 a dequeue on an empty queue lands $L$ on the blank $\_$, which is already
 spent on the register's turn.  This architecture therefore stops exactly one
 entry short of $(3,7)$.
+\end{remark}
+
+\subsection{A new standard universal Turing machine in $(8,3)$}\label{sec:m8n3}
+
+The same prefix-XOR architecture also compresses the three-symbol end of the
+frontier, yielding a new $8$-state, $3$-symbol standard universal Turing
+machine $G_{8,3}$ ($23$ instructions and one halting transition at
+$(E_0, \_)$, with every table entry used), improving Neary and Woods's
+$(9,3)$ record from 2009 \cite{nearywoods2009}.  It shares with $G_{3,8}$
+the unpadded power-of-two register and the late trailing $0$, but drops the
+spaced-word requirement and replaces the multi-symbol tape encoding with two
+ideas tailored to three symbols: reversing the register sweep away from the
+word, and inverting the bits of the queue.
+
+In standard format (states $L_0, L_1, R_0, R_1, E_0, E_1, A, W = A,\dots,H$
+and symbols $\_, 0, 1$ indexed $0, 1, 2$ with $0 = \_$ blank), $G_{8,3}$ is
+given by
+\begin{quote}
+\small
+\texttt{0RC1LA2LB\_0RD2LB1LA\_0RE1RC2RC\_1RF1RD2RD\_---1RD2LH\_2LH0RG0RH\_2LH1RG2RG\_0LA1LH2LH}
+\end{quote}
+and explicitly in the transition table:
+\[
+\begin{array}{c | c c c | l}
+    & \_ & 0 & 1 & \text{role} \\ \hline
+L_0 & \_\,R\,R_0 & 0\,L\,L_0 & 1\,L\,L_1 & \text{leftward register sweep, XOR } 0 \\
+L_1 & \_\,R\,R_1 & 1\,L\,L_1 & 0\,L\,L_0 & \text{leftward register sweep, XOR } 1 \\
+R_0 & \_\,R\,E_0 & 0\,R\,R_0 & 1\,R\,R_0 & \text{carry command } 0 \text{ to separator} \\
+R_1 & 0\,R\,E_1  & 0\,R\,R_1 & 1\,R\,R_1 & \text{carry command } 1\text{; cross queue to append pair} \\
+E_0 & \mathrm{halt} & 0\,R\,R_1 & 1\,L\,W & \text{execute command } 0 \text{ at current cell} \\
+E_1 & 1\,L\,W    & \_\,R\,A  & \_\,R\,W  & \text{execute command } 1\text{; second cell of pair} \\
+A   & 1\,L\,W    & 0\,R\,A   & 1\,R\,A   & \text{cross queue and append late } 0 \\
+W   & \_\,L\,L_0 & 0\,L\,W   & 1\,L\,W   & \text{return to separator}
+\end{array}
+\]
+
+\textbf{Reversed register sweep and inverted queue.}
+With only three tape symbols ($\_, 0, 1$), no symbol is spare for marking
+consumed word cells or a separate end-of-queue wall.  $G_{8,3}$ solves both
+constraints through its tape layout and bit polarity:
+\begin{itemize}
+\item \emph{Tape layout.}  At rest the head stands in state $L_0$ on the
+      cell immediately left of the separator blank in
+      \[
+        \_ \;\; \underbrace{b_{2^e-1} \cdots b_0}_{\text{register } (0,1)}
+        \;\; \underbrace{0 \cdots 0}_{\text{consumed } (0^g)}
+        \;\; \_
+        \;\; \underbrace{c}_{\text{current}}
+        \;\; \underbrace{q_1 \cdots q_{k-1}}_{\text{rest of queue } (0,1)}
+        \;\; \_.
+      \]
+\item \emph{Leftward sweep and free garbage.}  From rest, $L_0/L_1$ sweep
+      \emph{leftward}, away from the word, carrying the running XOR.  Each
+      consumed cell between the register and the separator is a tape $0$,
+      which leaves the initial XOR $0$ unchanged and passes straight into
+      the register without needing a dedicated garbage symbol.  At the far
+      left blank $\_$, the state holds the XOR of the entire register (the
+      command bit $a \in \{0,1\}$) and turns into $R_a$, which walks back
+      rightward unchanged to the separator.  Because a zipper's left
+      half-tape is stored nearest-cell-first, this leftward sweep is
+      literally the same list computation as Lemma~\ref{lem:pxor}
+      (\texttt{M2N14.enc\_step}), reused without modification.
+\item \emph{Inverted queue and shared transition.}  The queue stores Grill
+      Tag's own bit string followed by one extra $0$, one tape cell per bit,
+      with bits \emph{inverted}: a Grill Tag $1$ is written as tape $0$
+      (index~$1$), and a Grill Tag $0$ is written as tape $1$ (index~$2$).
+      Encode each Grill Tag run $n$ as the command block $0^n 1$ (length
+      $n+1$, total length $\operatorname{weight}(R) = 2^e$).  The four
+      cases of one command trip are:
+      \[
+      \begin{array}{c c l}
+      \text{cmd} & c\text{ (logical)} & \text{action} \\ \hline
+      0 & 0\text{ (tape }1\text{)} & E_0\text{ turns back to }W\text{; tape unchanged.} \\
+      0 & 1\text{ (tape }0\text{)} & E_0\text{ hands to }R_1\text{, writing }0\text{ on far }\_{}\text{ and }E_1\text{ writing }1\text{ (pair }10\text{).} \\
+      1 & 0\text{ (tape }1\text{)} & R_1\text{ turns sep to }0\text{; }E_1\text{ blanks }c\text{ (new sep); }W\text{ returns.} \\
+      1 & 1\text{ (tape }0\text{)} & \text{Same dequeue, and }A\text{ crosses queue to append tape }1\text{ (logical }0\text{).}
+      \end{array}
+      \]
+      Inverting the queue bits is what keeps the table at eight states:
+      when carrying command $1$, $R_1$ must write tape $0$ on the separator
+      blank to convert it into a consumed zero.  The very same entry
+      $(R_1, \_)$ is encountered at the far right blank when $R_1$ crosses
+      the queue to append a pair $10$, where it must write the first bit of
+      the pair (logical $1$).  With inverted queue bits, logical $1$ is
+      tape $0$, so one entry does both jobs and the command-carrying state
+      $R_1$ doubles as the pair-appending state; with uninverted bits the
+      construction needs a ninth state.
+\item \emph{Late $0$ and halting.}  A run $n$ at a logical $1$ executes
+      $0^n$ (appending $(10)^n$) followed by $1$ (dequeueing $c$ and
+      appending the closing $0$), producing $(10)^n 0$ instead of
+      $0(10)^n$.  Keeping one extra logical $0$ at the right end of the
+      queue from the start ensures that after every run the queue equals
+      $w \mathbin{+\!\!+} [0]$ for the current Grill Tag word $w$---with no
+      spacedness assumption on $w$.  When $w$ becomes empty, only that
+      trailing $0$ remains: the $0$ commands of the active run turn back,
+      and the $1$ command blanks it and steps $W$ onto the right blank $\_$.
+      Then $W$ hands to $L_0$ on the new separator blank, $L_0$ turns
+      immediately into $R_0$, $R_0$ steps across the blank into $E_0$, and
+      $E_0$ reads blank and halts.
+\end{itemize}
+
+\begin{theorem}[$G_{8,3}$ is a standard universal Turing machine]\label{thm:m8n3}
+For every Grill Tag program $R$ with $\operatorname{weight}(R) = 2^e$ and
+every word $w \in \{0,1\}^*$ (not necessarily spaced), starting $G_{8,3}$
+in state $L_0$ on $\operatorname{encodeTape}(R, w)$ halts if and only if
+$R$ empties $w$ (\texttt{M8N3.halts\_iff}).  Composing with
+Theorem~\ref{thm:spaced-bridge} yields a uniform standard universal Turing
+machine witness \texttt{Utmost.M8N3.uniformWitness}.
+\end{theorem}
+
+\begin{proof}[Proof outline]
+The simulation invariant $\mathrm{Sim}(R, (w,p), c)$ has a single form:
+there exists $g \in \mathbb{N}$ such that $c$ is at rest in state $L_0$
+left of the separator with $g$ consumed zeros, register encoding
+$\operatorname{cmds}(R_{\mathrm{rot}})$, and inverted queue
+$w \mathbin{+\!\!+} [0]$.  By Lemma~\ref{lem:pxor} (used directly via the
+mirrored left half-tape) and the per-command trip lemmas, one run block
+$0^n 1$ advances $w$ by one step of $\mathrm{GrillTag.step}$ and increments
+$g$ by $1$ (\texttt{block\_closed} on $w = 0 :: w'$, \texttt{block\_open} on
+$w = 1 :: w'$).  When $w = []$, \texttt{block\_halt} shows that the run
+drains the single trailing $0$ and reaches the halting entry $(E_0, \_)$.
+Every intermediate configuration in $\mathrm{Sim}$ is running, so $G_{8,3}$
+halts nowhere else.
+\end{proof}
+
+Kernel-evaluated checks in \texttt{Universality/M8N3.lean} confirm the
+encoder and simulation on five concrete Grill Tag runs: $R = [0]$ halts on
+the empty word in $9$ steps, on the unspaced word $1$ in $31$ steps, and on
+$10$ in $46$ steps; $[0,2]$ halts on $100$ in $157$ steps; and $[1,0,0]$
+halts on $1000$ in $273$ steps.
+
+\begin{remark}[Instruction budget and $(7,3)$]\label{rem:7x3}
+All $24$ table entries of $G_{8,3}$ are reached: $6$ for the leftward
+register sweep and turn ($L_0, L_1$), $4$ for carrying commands and crossing
+the queue ($R_0, R_1$ on $0,1$), $2$ for separator exits ($(R_1,\_)$ reused
+to start a pair), $4$ for command dispatch at the current cell ($E_0, E_1$
+on $0,1$), $1$ for the second cell of a pair ($(E_1,\_)$), $3$ for appending
+the late $0$ ($A$), $3$ for returning to the separator ($W$), and $1$ for
+halting ($(E_0,\_)$).  No entry is spare.  Reaching $(7,3)$ requires saving
+three entries; eight structural variations explored during the search
+(folding $A$ into $R_0$ or $R_1$, merging $E_0$ and $E_1$, sweeping the
+register toward the word, and adopting $G_{3,8}$'s spaced-word encoding)
+each cost more entries than they save.
 \end{remark}
 
 \section{Per-machine certificates: attractors, ranks, and exemptions}\label{sec:certs}
@@ -1112,7 +1271,7 @@ individually in five groups, each verified in Lean and filed in
 
 Combining Theorem~\ref{thm:cell}, Propositions~\ref{prop:frontier}
 and~\ref{prop:neverleft}, the $91{,}117$ certificates, and the $11$ docket
-theorems establishes part~(3) of Theorem~A.
+theorems establishes part~(4) of Theorem~A.
 
 \begin{theorem}[Decidability of $\mathrm{TM}(2,3)$]\label{thm:m2n3}
 The halting problem over all start states and all finite-support initial
@@ -1152,14 +1311,13 @@ are organized as follows:
       \texttt{GeneraTag}, \texttt{TagToGenera}, \texttt{GrillTag},
       \texttt{GeneraToGrill} (with \texttt{Pad}), \texttt{GrillTagSpaced},
       and \texttt{GrillTagUniversality}.
-\item \emph{The $(2,14)$ and $(3,8)$ universal machines:}
-      under \texttt{Universality/M2N14/}, \texttt{Register}
-      (Lemma~\ref{lem:pxor}) and \texttt{Machine}, assembled in
-      \texttt{Universality/M2N14.lean} (Theorem~\ref{thm:m2n14}:
-      \texttt{M2N14.uniformWitness}); under \texttt{Universality/M3N8/},
-      \texttt{Skip} and \texttt{Machine}, assembled in
-      \texttt{Universality/M3N8.lean} (Theorem~\ref{thm:m3n8}:
-      \texttt{M3N8.uniformWitness}).
+\item \emph{The $(2,14)$, $(3,8)$, and $(8,3)$ universal machines:}
+      \texttt{M2N14/\{Register,Machine\}} and \texttt{M2N14.lean}
+      (Lemma~\ref{lem:pxor}, Theorem~\ref{thm:m2n14});
+      \texttt{M3N8/\{Skip,Machine\}} and \texttt{M3N8.lean}
+      (Theorem~\ref{thm:m3n8}); and \texttt{M8N3/\{Program,Machine\}} and
+      \texttt{M8N3.lean} ($873$ lines; Theorem~\ref{thm:m8n3}), all under
+      \texttt{Universality/}.
 \item \emph{Per-machine and class decidability machinery:} under
       \texttt{Utmost/}, \texttt{Mitm}, \texttt{Rank}, \texttt{Exempt},
       \texttt{Descent}, \texttt{Typed}, \texttt{Frontier}, \texttt{Family},
@@ -1179,12 +1337,12 @@ are organized as follows:
 Every executable witness is computable (no \texttt{noncomputable}, no
 \texttt{Classical.choice} in any witness or decider function):
 \begin{itemize}
-\item \texttt{Utmost.M3N8.uniformWitness}, \texttt{Utmost.M3N8.witness},
-      \texttt{Utmost.M2N14.uniformWitness}, and
-      \texttt{Utmost.M2N14.witness} depend only on \texttt{propext} and
-      \texttt{Quot.sound}.  Both are part of the default \texttt{lake build}
-      and were rebuilt from scratch in fresh clones on x86-64 Linux ($8$
-      CPU-minutes, zero warnings).
+\item For all three universal machines (\texttt{M3N8}, \texttt{M8N3}, and
+      \texttt{M2N14}), the Lean terms \texttt{uniformWitness} and
+      \texttt{witness} depend only on \texttt{propext} and
+      \texttt{Quot.sound}.  All three belong to the default
+      \texttt{lake build} ($138$ jobs, zero warnings) and were rebuilt from
+      scratch in fresh clones on x86-64 Linux ($8$ CPU-minutes).
 \item \texttt{Decidability.M2N3.decide} depends only on \texttt{propext} and
       \texttt{Quot.sound}; the correctness proof
       \texttt{Decidability.M2N3.decidedBy} depends on \texttt{propext},
@@ -1209,10 +1367,10 @@ universal machines: our $(2,17)$ $2$-tag machine $R_{17}$
 \cite{kudlekrogozhin2002}, and Neary and Woods's $(5,5)$ machine
 \cite{nearywoods2009} (through a formalized $2$-tag-to-bi-tag bridge).
 
-Together, $(3,8)$, $(2,14)$, and $(2,3)$ reduce the open gap between the
-decidable and standard universal staircases to $34$ cells.  On the lower
-boundary, the lone non-Collatz open cell $(4,2)$ ($55{,}958{,}553$ orbits
-with a halting transition) has been reduced in Lean
+Together, $(3,8)$, $(8,3)$, $(2,14)$, and $(2,3)$ reduce the open gap
+between the decidable and standard universal staircases to $33$ cells.  On
+the lower boundary, the lone non-Collatz open cell $(4,2)$ ($55{,}958{,}553$
+orbits with a halting transition) has been reduced in Lean
 (\texttt{M4N2.decidedBy\_of\_core}) via $(3,2)$ and eighteen
 proved structural families to a strongly connected core of at most
 $85{,}809$ orbits, of which $79{,}973$ already have Rust-checked closed-set
@@ -1220,35 +1378,42 @@ and rank certificates.
 
 \subsection{Verification boundaries}
 
-All three main theorems have been checked end to end by the Lean~4 kernel,
+All four main theorems have been checked end to end by the Lean~4 kernel,
 and each link of the Grill Tag reductions and machine simulations was tested
 independently on hundreds to thousands of random instances before
-formalization.  For both $G_{2,14}$ and $G_{3,8}$, end-to-end simulation of
-an encoded Turing machine is infeasible in practice (even a trivial
-$1$-state halting machine compiles to $91{,}336$ Grill Tag runs and a
-register of $2^{28}$ or $2^{27}$ cells), so the Lean theorem is the sole
-end-to-end verification of the full chain.  Neither proof has yet undergone
-an independent line-by-line human review.  A second prior-art search on
-2026-12-25 targeting esolangs.org, Code Golf Stack Exchange, bbchallenge,
-arXiv, and Zenodo found no standard universal machine at or below $(3,8)$,
-$(2,13)$, $(4,5)$, or $(5,4)$, and no prior published proof of decidability
-for $\mathrm{TM}(2,3)$; a negative search cannot rule out unindexed work.
+formalization (for $G_{8,3}$, all $8{,}757$ systems of weight $\le 8$ on
+words of $\le 5$ cells, plus an independent simulator run across $4{,}372$
+systems and $167{,}000$ moves confirming every entry is reached and halting
+occurs only at $(E_0,\_)$).  For $G_{2,14}$, $G_{3,8}$, and $G_{8,3}$,
+end-to-end simulation of an encoded Turing machine is infeasible in practice
+(even a trivial $1$-state halting machine compiles to $91{,}336$ Grill Tag
+runs and a register of $2^{28}$ or $2^{27}$ cells), so the Lean theorem is
+the sole end-to-end verification of the full chain.  None of these proofs
+has yet undergone an independent line-by-line human review.  Prior-art
+searches on 2026-12-25 targeting esolangs.org, Code Golf Stack Exchange,
+bbchallenge, Wikipedia, arXiv, and Zenodo found no standard universal
+machine at or below $(3,8)$, $(8,3)$, $(2,13)$, $(4,5)$, or $(5,4)$ (noting
+that Watanabe's 1972 mention of a $21$-rule $(7,3)$ machine is classified by
+Neary and Woods \cite{woodsneary2009} as semi-weakly universal and its
+details were not found), and no prior published proof of decidability for
+$\mathrm{TM}(2,3)$; a negative search cannot rule out unindexed work.
 
 \section{Conclusion}
 
 The frontier between decidable and standard universal single-tape Turing
 machines narrows sharply from both ends.  On the universal staircase,
 formalizing ais523's 2023 $(2,14)$ Grill Tag machine in Lean~4 puts the
-two-state record on a machine-checked foundation, and exploiting spaced
-words and power-of-two program weight within that same prefix-XOR register
-architecture yields a new $3$-state, $8$-symbol standard universal Turing
-machine $G_{3,8}$ ($22$ instructions), advancing the three-state record
-below Kudlek and Rogozhin's $(3,9)$ for the first time since 2002.  On the
-decidable staircase, Pavlotskaya's 1973 claim for $\mathrm{TM}(2,3)$ is now
-backed by an explicit, computable decider and a kernel-checked proof.
-Thirty-four open cells remain between the two staircases, anchored by
-$(4,2)$ from below and by $(3,7)$, $(4,5)$, $(5,4)$, and $(2,13)$ from
-above.
+two-state record on a machine-checked foundation, and recutting that same
+prefix-XOR register architecture yields two new standard universal Turing
+machines: $G_{3,8} \in \mathrm{TM}(3,8)$ ($22$ instructions, advancing the
+three-state record below Kudlek and Rogozhin's $(3,9)$ for the first time
+since 2002) and $G_{8,3} \in \mathrm{TM}(8,3)$ ($23$ instructions, advancing
+the three-symbol record below Neary and Woods's $(9,3)$ for the first time
+since 2009).  On the decidable staircase, Pavlotskaya's 1973 claim for
+$\mathrm{TM}(2,3)$ is now backed by an explicit, computable decider and a
+kernel-checked proof.  Thirty-three open cells remain between the two
+staircases, anchored by $(4,2)$ from below and by $(3,7)$, $(4,5)$,
+$(5,4)$, $(7,3)$, and $(2,13)$ from above.
 
 \small
 \bibliographystyle{plain}
