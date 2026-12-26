@@ -20,6 +20,12 @@ This file has the definitions and what the proof needs of the program:
 multiple of `7 a` is `half` at that offset), `runAt_shift` (`3 a` late,
 every run is 0), the listed runs (`half_R`, `half_L`, `half_E`), and the
 arithmetic of block starts modulo `14 a` (`phase_add`).
+
+Those three facts are all that the rest of the proof reads of the program,
+and none of them is about its index 1. `Fit G rs` says that a program `rs`
+has them; `Symbol.lean` and `GeneraToGrill.lean` are written for any program
+that fits, `fit_runs` says that `runs G` does, and `Fit.of_agree` that so
+does any program that differs from one that fits at index 1 only.
 -/
 
 namespace Utmost.GeneraToGrill
@@ -297,5 +303,50 @@ theorem runAt_shift (G : Genera k) {P : Nat} {pos : Bool}
   rw [runAt_runs, phase_step hP 0 (show ph k pos + 3 * unit k + j = _ + (ph k pos + (3 * unit k + j))
     by omega) (by omega), run_ph G pos (by omega)]
   exact half_late G pos (by omega)
+
+/-! ## What the proof reads of the program -/
+
+/-- The program `rs` has the runs that the simulation of `G` reads. The three
+    fields are all that `Symbol.lean` and `GeneraToGrill.lean` use of a
+    program, and they leave its index 1 free: that index is odd, it is below
+    the offset 2 where `live` starts, and it is not `3 a` late. -/
+structure Fit (G : Genera k) (rs : List Nat) : Prop where
+  /-- A one read at an even pointer appends a single zero. -/
+  even : ∀ {p : Nat}, p % 2 = 0 → runAt rs p = 0
+  /-- The run at the offset `j`, from 2 on, from a block that starts where a
+      half of the program does. -/
+  live : ∀ {P : Nat} {pos : Bool}, P % (14 * unit k) = ph k pos → ∀ {j : Nat}, 2 ≤ j →
+    j < 7 * unit k → runAt rs (P + j) = half G pos j
+  /-- `3 a` late, every run within `4 a` of the start of a block is 0. -/
+  shift : ∀ {P : Nat} {pos : Bool}, P % (14 * unit k) = ph k pos + 3 * unit k →
+    ∀ {j : Nat}, j < 4 * unit k → runAt rs (P + j) = 0
+
+theorem fit_runs (G : Genera k) : Fit G (runs G) :=
+  ⟨runAt_even G, fun hP _ _ hj => runAt_live G hP hj, runAt_shift G⟩
+
+/-- None of the pointers at which `Fit` reads a run is at index 1 of the
+    program, so a program that agrees with a fitting one everywhere else
+    fits. -/
+theorem Fit.of_agree {G : Genera k} {rs rs' : List Nat} (h : Fit G rs)
+    (hag : ∀ q, q % (14 * unit k) ≠ 1 → runAt rs' q = runAt rs q) : Fit G rs' where
+  even {p} hp := by
+    have ha : unit k = 28 * (k + 1) := rfl
+    have h2 : 2 ∣ 14 * unit k := ⟨7 * unit k, by omega⟩
+    have hm : p % (14 * unit k) % 2 = p % 2 := Nat.mod_mod_of_dvd p h2
+    rw [hag p (by omega)]
+    exact h.even hp
+  live {P pos} hP {j} h2 hj := by
+    have hph := ph_le k pos
+    have hm : (P + j) % (14 * unit k) = ph k pos + j :=
+      phase_step hP 0 (Nat.zero_add _).symm (by omega)
+    rw [hag _ (by omega)]
+    exact h.live hP h2 hj
+  shift {P pos} hP {j} hj := by
+    have ha : unit k = 28 * (k + 1) := rfl
+    have hph := ph_le k pos
+    have hm : (P + j) % (14 * unit k) = ph k pos + 3 * unit k + j :=
+      phase_step hP 0 (Nat.zero_add _).symm (by omega)
+    rw [hag _ (by omega)]
+    exact h.shift hP hj
 
 end Utmost.GeneraToGrill

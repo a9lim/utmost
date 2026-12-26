@@ -165,3 +165,166 @@ fault.
   no halt symbol, so the first halting generation has a predecessor),
   `single` at the first halting generation only. The halt symbol's width
   never matters. The one awkwardness is the name clash noted in section 1.
+
+## 7. Padding run 1, and spaced words (2026-12-25, 19:20)
+
+A second piece of work on the same files, for the three-state, eight-symbol
+machine of `recut-3-states.md`. That machine simulates Grill Tag only on
+spaced words (every 1 followed by a 0) and on programs whose weight (a run
+`n` costs `n + 1`) is a power of two; `lean/Utmost/GrillTagSpaced.lean` has
+the definitions. Wanted here, in `Utmost.GeneraToGrill`:
+
+```lean
+def runsPad (G : Genera k) (p : Nat) : List Nat   -- `runs G`, `p` added at index 1
+theorem runsPad_zero (G : Genera k) : runsPad G 0 = runs G
+theorem weight_runsPad (G : Genera k) (p : Nat) :
+    GrillTag.weight (runsPad G p) = GrillTag.weight (runs G) + p
+theorem halts_iff_pad (G : Genera k) (p : Nat) (w : List (Fin k)) (h : G.Normal w) :
+    GrillTag.Halts (runsPad G p) (word G w) ↔ G.Halts w
+theorem spaced_word (G : Genera k) (w : List (Fin k)) : GrillTag.spaced (word G w) = true
+```
+
+`runs`, `word`, `runs_ne_nil`, `halts_iff` keep their statements
+(`GrillTagUniversality.lean` and `Universality/M2N14.lean` use them).
+
+### 7.1 Approach chosen (19:25)
+
+The existing proof reads the program in three ways only, all in
+`Program.lean`: `runAt_even` (a one at an even pointer), `runAt_live` (an
+offset below `7a` from the start of a half; used by `runAt_R/L/E` in
+`Symbol.lean` at offsets `28y + 17 …`, `a + 28y + 13 …`, `2a + 14y + 3 …`,
+all at least 17), and `runAt_shift` (`3a` late). Everything after that takes
+the program as an opaque list in `out`, `Dead` and `GrillTag.step`.
+
+So: a structure `Fit G rs : Prop` with those three families as fields
+(`live` with the side condition `2 ≤ j`, which keeps index 1 out), every
+lemma of `Symbol.lean` and `GeneraToGrill.lean` that mentions `runs G`
+restated for any `rs` with `hrs : Fit G rs`, and the theorem proved once as
+`Fit.halts_iff`. Then `halts_iff` is the instance `fit_runs G` and
+`halts_iff_pad` the instance `fit_runsPad G p`. The mechanical edit is
+`(G : Genera k)` to `{G : Genera k} {rs : List Nat} (hrs : Fit G rs)`,
+`runs G` to `rs`, and `foo G …` to `foo hrs …` at the calls.
+
+Not chosen: a trajectory argument (the padded program and `runs G` take the
+same steps because no 1 is ever read at index 1). It needs the shape of the
+whole run, the dead phase included, as an invariant; the generalization gets
+the same thing from the proof that already exists.
+
+`runsPad G p = bump p (runs G)`, where `bump p (a :: b :: l) = a :: (b + p)
+:: l` on any list. Its length, weight and `getD` away from index 1 are case
+splits, so `runAt (runsPad G p) q = runAt (runs G) q` when
+`q % (14a) ≠ 1`, and a program that agrees with a fitting one away from
+index 1 fits (`Fit.of_agree`).
+
+New file `GeneraToGrill/Pad.lean` (imports `Program.lean` and
+`GrillTagSpaced.lean`): `bump`, `runsPad`, `runsPad_zero`, `weight_runsPad`,
+`fit_runsPad`, the `spaced` lemmas and `spaced_word`. `halts_iff_pad` goes
+in `GeneraToGrill.lean` beside `halts_iff`.
+
+### 7.2 `Fit`, `runsPad`, the weight and `spaced_word` build (19:35)
+
+`lake build Utmost.GeneraToGrill.Pad` → `Build completed successfully (10
+jobs).`, no warning, first try.
+
+- `Program.lean` (added at the end, nothing else changed but the header):
+  `structure Fit G rs : Prop` with fields `even`, `live` (offsets `2 ≤ j <
+  7a`), `shift`; `fit_runs G : Fit G (runs G)` from the three existing
+  lemmas; `Fit.of_agree`: if `runAt rs' q = runAt rs q` whenever
+  `q % (14a) ≠ 1`, then `Fit G rs → Fit G rs'`. The three side conditions
+  are `omega` after `Nat.mod_mod_of_dvd` (even) and `phase_step` (live,
+  shift).
+- `Pad.lean` (new): `bump`, `bump_zero`, `length_bump`, `getD_bump`,
+  `weight_bump` (all `rfl` by cases, or `omega`); `runsPad`, `runsPad_zero`,
+  `runsPad_length`, `weight_runsPad`, `runAt_runsPad`, `fit_runsPad`;
+  `spaced_zeros_append`, `spaced_one_grill`
+  (`spaced (true :: (grill n ++ u)) = spaced u`, the induction that carries
+  the grill lemma), `spaced_grill_append`, `spaced_core_append`,
+  `spaced_word`. `GrillTag.spaced` unfolds by `rfl` on constructor-headed
+  lists, so each step is a `show` and the hypothesis.
+
+Left: restate `Symbol.lean` and `GeneraToGrill.lean` for a fitting program;
+`halts_iff_pad`; axioms; `Check.lean`; full build.
+
+### 7.3 `halts_iff_pad` builds (19:45)
+
+`lake build Utmost.GeneraToGrill` → `Build completed successfully (12
+jobs).`, no warning. The restatement went through without a single proof
+changing shape: in `Symbol.lean` 18 lemmas and in `GeneraToGrill.lean` 9
+take `{G} {rs} (hrs : Fit G rs)` where they took `(G : Genera k)`, say `rs`
+where they said `runs G`, and call each other with `hrs` for `G`. The three
+uses of the program are now `hrs.even (by omega)`, `hrs.shift hP (by omega)`
+and `hrs.live hP (by omega) (by omega)`; the new `2 ≤ j` goal of `live` is
+closed by `omega` at all three places (`runAt_R`, `runAt_L`, `runAt_E`).
+Lemmas that never mention the program (`length_enc*`, `core_tail`,
+`phase_enc*`, `wordLR_append`, `par_gen`, `first_halt`, `split_single`, …)
+are untouched.
+
+```lean
+theorem Fit.halts_iff {G : Genera k} {rs : List Nat} (hrs : Fit G rs) (w : List (Fin k))
+    (h : G.Normal w) : GrillTag.Halts rs (word G w) ↔ G.Halts w
+theorem halts_iff (G : Genera k) (w : List (Fin k)) (h : G.Normal w) :
+    GrillTag.Halts (runs G) (word G w) ↔ G.Halts w := (fit_runs G).halts_iff w h
+theorem halts_iff_pad (G : Genera k) (p : Nat) (w : List (Fin k)) (h : G.Normal w) :
+    GrillTag.Halts (runsPad G p) (word G w) ↔ G.Halts w := (fit_runsPad G p).halts_iff w h
+```
+
+`GeneraToGrill.lean` now imports `GeneraToGrill/Pad.lean`, and through it
+`GrillTagSpaced.lean`, so one import of `Utmost.GeneraToGrill` gives all
+five declarations.
+
+### 7.4 Axioms (19:50)
+
+Scratch file with `lake env lean` (not kept):
+
+```
+'Utmost.GeneraToGrill.halts_iff_pad' depends on axioms: [propext, Quot.sound]
+'Utmost.GeneraToGrill.spaced_word' depends on axioms: [propext]
+'Utmost.GeneraToGrill.weight_runsPad' depends on axioms: [propext, Quot.sound]
+'Utmost.GeneraToGrill.halts_iff' depends on axioms: [propext, Quot.sound]
+'Utmost.GeneraToGrill.runsPad_zero' does not depend on any axioms
+'Utmost.GeneraToGrill.runsPad' does not depend on any axioms
+'Utmost.GeneraToGrill.Fit.halts_iff' depends on axioms: [propext, Quot.sound]
+'Utmost.GeneraToGrill.fit_runsPad' depends on axioms: [propext, Quot.sound]
+'Utmost.GeneraToGrill.runs_ne_nil' depends on axioms: [propext, Quot.sound]
+```
+
+The same file checks each of the five target statements, and the old
+`halts_iff`, verbatim as an `example` closed by the declaration.
+
+Small thing met: `bump` first had two overlapping cases
+(`a :: b :: l` and a catch-all `l`), and then the *definition* `runsPad`
+depended on `propext`, which the match compiler uses for the overlap. With
+three disjoint cases (`[]`, `[a]`, `a :: b :: l`) it depends on nothing,
+like `runs`. `GrillTag.spaced` in `GrillTagSpaced.lean` has overlapping
+cases and does depend on `propext` as a definition (`#print axioms
+Utmost.GrillTag.spaced` → `[propext]`); that file is not mine to edit, and
+`propext` is within the bar, but it is why `spaced_word` shows `propext`.
+
+By `#eval` on the three-symbol system of `Check.lean`: `(runsPad G0 5).take 4
+= [0, 5, 0, 0]`, length 1568, `weight (runs G0) = 11144`,
+`weight (runsPad G0 5) = 11149`, `spaced (word G0 [0, 2, 0]) = true`.
+
+Left: `Check.lean`, the full build.
+
+### 7.5 Final state (19:55)
+
+- `cd lean && lake build Utmost.GeneraToGrill` → `Build completed
+  successfully (12 jobs).`
+- `cd lean && lake build Utmost.GeneraToGrill.Check` → `Build completed
+  successfully (13 jobs).`, 58 s; `Check.lean` is unchanged (it uses the
+  definitions only).
+- `cd lean && lake build` (the default targets) → `Build completed
+  successfully (132 jobs).`, no warning line; `GrillTagUniversality.lean`
+  and `Universality/M2N14.lean` rebuilt on the new `GeneraToGrill` without
+  an edit. Each of the four files of this piece also compiles alone with
+  `lake env lean` and no output. No `sorry`, `admit`, `native_decide` or
+  axiom.
+- Files: `GeneraToGrill/Pad.lean` new; `GeneraToGrill/Program.lean` gained
+  `Fit`, `fit_runs`, `Fit.of_agree` at the end; `GeneraToGrill/Symbol.lean`
+  and `GeneraToGrill.lean` restated for a fitting program. `Queue.lean` and
+  `Check.lean` untouched. Not committed.
+- Not done here, for the assembly: choosing `p`. `weight (runs G) <
+  2 ^ weight (runs G)` (`Nat.lt_two_pow_self`), so
+  `p = 2 ^ weight (runs G) - weight (runs G)` gives a power of two by
+  `weight_runsPad`, and it is a computable term. A smaller exponent would
+  need a computable upper bound on the weight in terms of `k`.
