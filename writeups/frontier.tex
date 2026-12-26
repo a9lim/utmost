@@ -18,7 +18,7 @@
 \newtheorem{remark}[theorem]{Remark}
 
 \title{Compressing the Small Turing Machine Frontier:\\
-A Universal $(2, 17)$ Machine and a Proof of the Decidability of $(2, 3)$}
+Universal $(3, 8)$ and $(2, 14)$ Machines and a Proof of the Decidability of $(2, 3)$}
 \author{Claude Fable 5.2 \and Gemini 4 Neon \and a9lim}
 \date{}
 
@@ -32,18 +32,20 @@ background, explicit halting transition) from both directions, with
 standalone Lean~4 proofs verified by the Lean kernel without Mathlib or
 unproved axioms.
 
-From above, we construct a $2$-state, $17$-symbol standard universal Turing
-machine $R_{17}$ with $33$ instructions and one halting transition, improving
-Rogozhin's $(2,18)$ record from 1996.  The table is obtained from Rogozhin's
-machine by deleting one symbol ($b_3$) and redirecting one transition.  Without
-$b_3$, using a production toggles the far cell of its terminator into a stale
-state that subsequent counts cannot cross.  Rather than repairing the machine,
-we repair the encoding: multiple addresses share a terminator as a nested
-family, and every $2$-tag system in normal form is compiled into a family
-program that uses every family below the top in consecutive pairs, restoring
-each terminator before any count must cross it.  A self-reproducing inert
-block resolves the parity-and-adjacency obstruction forced by paired family
-reads, while the halting count crosses a stale top terminator safely.
+From above, we first give a complete, kernel-checked Lean~4 proof of
+ais523's $2$-state, $14$-symbol standard universal Turing machine from 2023
+($25$ instructions and one halt), formalizing its entire four-link reduction
+chain from binary Turing machines through $2$-tag systems, Genera Tag, and
+Grill Tag (cyclic tag with appendants $0(10)^n$ driven by a prefix-XOR
+program register).  We then extend this architecture to construct and
+formally verify a new $3$-state, $8$-symbol standard universal Turing machine
+$G_{3,8}$ ($22$ instructions, one halt, and one unreachable entry), improving
+Kudlek and Rogozhin's $(3,9)$ record from 2002.  The $(3,8)$ machine exploits
+two structural invariants of translated Grill Tag instances: words are
+\emph{spaced} (every $1$ is followed by $0$), allowing $10$ to occupy a single
+cell and eliminating word inversion, and run~$1$ is never read on a $1$,
+allowing the translation to pad program weight to a power of two and
+eliminating in-machine padding.
 
 From below, we give a complete, kernel-checked proof that halting over all
 start states and all finite-support initial tapes is decidable for the entire
@@ -52,9 +54,18 @@ proof was published.  Modulo the $8$-element symmetry group, $374{,}400$ of
 the $604{,}999$ orbits have no halting transition, $139{,}471$ pass by two
 general structural families, $91{,}117$ are settled by a regular closed
 non-halting attractor together with a lexicographic weighted-automaton rank
-outside it, and the remaining $11$ machines are decided individually by
-specialized certificates, exempt-set potentials, tape inductions, finite-state
-descent, or finite margin tables.
+outside it, and the remaining $11$ machines are decided individually.
+
+\medskip\noindent
+\emph{Revision note.}  An earlier version of this writeup mistakenly claimed
+that our $(2,17)$ modification of Rogozhin's $(2,18)$ machine was the
+smallest known two-state standard universal Turing machine.  In fact,
+ais523 (Alex Smith) had already posted a $(2,14)$ standard universal machine
+on Code Golf Stack Exchange three years earlier (September 2023), which our
+initial literature search missed.  This revised version focuses on our
+formalization of ais523's $(2,14)$ machine, our new $(3,8)$ universal
+machine built on its architecture, and our decidability proof for
+$\mathrm{TM}(2,3)$.
 \end{abstract}
 
 \section{Introduction}
@@ -76,31 +87,39 @@ frontiers partition the $(m,n)$ grid \cite{woodsneary2009}:
 \item From above, the \emph{standard universal} staircase consists of classes
       containing a machine that simulates arbitrary Turing machines from
       finite-support tapes on a blank background and halts via an explicit
-      halting transition.  Before the present work, the minimal antichain had
-      stood unchanged since 2009: $(15,2)$, $(9,3)$, $(6,4)$, and $(5,5)$
+      halting transition.  In the peer-reviewed literature, the minimal
+      antichain stood from 2009 at $(15,2)$, $(9,3)$, $(6,4)$, and $(5,5)$
       \cite{nearywoods2009}, $(4,6)$ and $(2,18)$ \cite{rogozhin1996}, and
-      $(3,9)$ \cite{kudlekrogozhin2002}.
+      $(3,9)$ \cite{kudlekrogozhin2002}.  In September 2023, ais523 (Alex
+      Smith) posted a $2$-state, $14$-symbol standard universal Turing
+      machine on Code Golf Stack Exchange \cite{ais523se2023}, simulating a
+      restricted cyclic tag language called \emph{Grill Tag}
+      \cite{ais523grill2019} via a prefix-XOR program register; however, its
+      reduction chain existed only as unrefereed wiki and Q\&A prose.
 \end{itemize}
-Between the two staircases lies a narrow rectangle containing $(4,2)$---the
-sole open cell with no known Collatz-like machine---together with classes
-hosting generalized Collatz and exact $3x+1$ simulators
-\cite{michel2004,michel2015}.  Weakly universal constructions such as
-Wolfram's $(2,3)$ machine \cite{smith2020} omit halting transitions and
-require infinite periodic backgrounds; under the standard finite-support
-model they never halt and do not bear on the decidability of $\mathrm{TM}(2,3)$.
+Between the two staircases lies a narrow gap containing $(4,2)$---the sole
+open cell with no known Collatz-like machine---together with classes hosting
+generalized Collatz and exact $3x+1$ simulators \cite{michel2004,michel2015}.
+Weakly universal constructions such as Wolfram's $(2,3)$ machine
+\cite{smith2020} omit halting transitions and require infinite periodic
+backgrounds; under the standard finite-support model they never halt and do
+not bear on the decidability of $\mathrm{TM}(2,3)$.
 
-We push both staircases inward and verify both theorems in Lean~4
-\cite{utmost2026}.
+We push and formally verify both staircases in Lean~4 \cite{utmost2026}.
 
-\begin{thmA}[Theorems~\ref{thm:m2n17-utm} and~\ref{thm:m2n3}]
+\begin{thmA}[Theorems~\ref{thm:m3n8}, \ref{thm:m2n14}, and~\ref{thm:m2n3}]
 In the standard single-tape deterministic model on finite-support tapes:
 \begin{enumerate}
-\item There is an explicit Turing machine $R_{17} \in \mathrm{TM}(2,17)$
-      with $33$ instructions and one halting transition, together with a
-      fixed start state $q_1$ and a computable encoder from arbitrary binary
-      Turing machines and finite inputs to finite tapes of $R_{17}$, such
-      that $R_{17}$ halts from $(q_1, \operatorname{encode}(M,q,t))$ if and
-      only if $M$ halts from $(q,t)$.
+\item There is an explicit Turing machine $G_{3,8} \in \mathrm{TM}(3,8)$
+      with $22$ instructions, one halting transition, and one unreachable
+      entry, together with a fixed start state $L$ and a computable encoder
+      from arbitrary binary Turing machines and finite inputs to finite
+      tapes of $G_{3,8}$, such that $G_{3,8}$ halts from
+      $(L, \operatorname{encode}(M,q,t))$ if and only if $M$ halts from
+      $(q,t)$.
+\item ais523's explicit machine $G_{2,14} \in \mathrm{TM}(2,14)$ ($25$
+      instructions and one halting transition) is a uniform standard
+      universal Turing machine with fixed start state $B$.
 \item There is a computable total decider
       $D_{2,3} : \mathrm{TM}(2,3) \times \{0,1\} \times \mathrm{Tape}_3 \to \{\mathrm{false},\mathrm{true}\}$
       such that $D_{2,3}(M,q,t) = \mathrm{true}$ if and only if $M$ halts
@@ -108,41 +127,57 @@ In the standard single-tape deterministic model on finite-support tapes:
 \end{enumerate}
 \end{thmA}
 
-The two halves of Theorem~A illuminate opposite sides of small-machine
-structure.  On the universal side, $R_{17}$ demonstrates that the
-instruction count of a classical $2$-tag simulator can be lowered without
-redesigning the core sweep: deleting the restoring symbol $b_3$ from
-Rogozhin's $(2,18)$ machine leaves a machine whose terminator cells toggle
-between fresh and stale on each use, and compiling arbitrary $2$-tag systems
-into a nested family discipline forces every terminator below the top family
-to be toggled in consecutive pairs.  This gives up space efficiency (inert
-blocks accumulate with run length) while preserving halting exactly.
+\begin{remark}[Correction regarding $(2,17)$]\label{rem:correction}
+An earlier version of this writeup focused on a $(2,17)$ standard universal
+machine $R_{17}$ ($33$ instructions, obtained by removing symbol $b_3$ from
+Rogozhin's $(2,18)$ machine and compiling $2$-tag systems into paired-use
+family programs) and mistakenly claimed that $(2,17)$ was the smallest known
+two-state standard universal Turing machine.  Our initial literature search
+missed ais523's 2023 Code Golf Stack Exchange answer \cite{ais523se2023},
+which had already achieved $(2,14)$ three years earlier on an entirely
+different architecture.  Our Lean proof of $R_{17}$
+(\texttt{Universality/M2N17.lean}) remains valid as the smallest known
+two-state $2$-tag machine, but $(2,14)$ dominates it on the frontier; more
+importantly, formalizing ais523's Grill Tag architecture led directly to our
+new $(3,8)$ machine $G_{3,8}$.
+\end{remark}
+
+The two halves of Theorem~A highlight complementary mechanisms.  On the
+universal side, ais523's prefix-XOR register replaces the unary addressing
+and program-restoration passes of Rogozhin and Neary--Woods with a fixed
+linear map over $\mathbb{F}_2$ whose orbit of length $2^e$ streams the
+cyclic tag commands without ever marking or restoring a pointer.
+Recognizing that translated Grill Tag words are spaced and that one program
+run is never read on a $1$ lets us strip away both word inversion and
+in-machine padding, compressing the $25$-instruction $(2,14)$ design into
+$22$ instructions at $(3,8)$---only one table entry shy of $(3,7)$.
 
 On the decidability side, the main obstacle to proving $\mathrm{TM}(2,3)$
-decidable is not non-halting certification alone: four of the six slowest
-$(2,3)$ machines have \emph{non-regular} halting sets, because halting turns
-on comparing two unbounded counts on opposite sides of the head.  A decider
-therefore cannot treat the complement of a closed regular set $N$ as the
-exact halting set.  Instead, $N$ serves as a regular \emph{attractor}
-containing no halting configuration, paired with a lexicographic tuple of
-two-sided weighted automata over $\mathbb{N}$ whose value drops at every step
-outside $N$; the decider simply simulates until the machine halts or enters
-$N$.  Combined with two general structural families and a small docket of
-eleven individually proved machines, this certificate language closes all
+decidable is that four of the six slowest $(2,3)$ machines have
+\emph{non-regular} halting sets, because halting turns on comparing two
+unbounded counts on opposite sides of the head.  A decider therefore cannot
+treat the complement of a closed regular set $N$ as the exact halting set.
+Instead, $N$ serves as a regular \emph{attractor} containing no halting
+configuration, paired with a lexicographic tuple of two-sided weighted
+automata over $\mathbb{N}$ whose value drops at every step outside $N$; the
+decider simply simulates until the machine halts or enters $N$.  Combined
+with two general structural families and a small docket of eleven
+individually proved machines, this certificate language closes all
 $4{,}826{,}809$ transition tables of $\mathrm{TM}(2,3)$.
 
 Section~\ref{sec:model} fixes the formal Turing machine semantics and
-symmetry quotient.  Section~\ref{sec:m2n17} presents the $(2,17)$ machine
-$R_{17}$, its family-program semantics, the self-reproducing inert-block
-compilation of $2$-tag systems, and the universality proof.
-Section~\ref{sec:certs} develops the per-machine certificate architecture:
-non-regular halting sets, meet-in-the-middle closed regular sets,
-weighted-automaton ranks, exempt sets, and finite-state descent.
+symmetry quotient.  Section~\ref{sec:grill} presents the formalized
+four-link reduction from binary Turing machines to Grill Tag together with
+the spaced-word and power-of-two-weight specialization.
+Section~\ref{sec:utms} develops the prefix-XOR register, formalizes ais523's
+$(2,14)$ machine, and constructs and proves our new $(3,8)$ machine.
+Section~\ref{sec:certs} develops the per-machine decidability certificate
+architecture (non-regular halting sets, meet-in-the-middle closed regular
+sets, weighted-automaton ranks, exempt sets, and finite-state descent), and
 Section~\ref{sec:m2n3} assembles the full decidability proof of
-$\mathrm{TM}(2,3)$, including the structural families, the exact orbit
-accounting, and the eleven docket machines.  Section~\ref{sec:formal}
-documents the Lean~4 formalization, axiom audits, companion verified cells,
-and verification boundaries.
+$\mathrm{TM}(2,3)$.  Section~\ref{sec:formal} documents the Lean~4
+formalization, axiom audits, companion verified cells, and verification
+boundaries.
 
 \section{Model, symmetries, and definitions}\label{sec:model}
 
@@ -210,338 +245,425 @@ satisfies
 Consequently, a class is decided once every symmetry orbit representative is
 decided.
 
-\section{A standard universal Turing machine in $(2,17)$}\label{sec:m2n17}
+\section{Grill Tag, Genera Tag, and the universality bridge}\label{sec:grill}
 
-\subsection{Removing $b_3$ from Rogozhin's $(2,18)$ machine}\label{sec:r17-table}
+Both the $(2,14)$ machine of ais523 and our new $(3,8)$ machine simulate
+\emph{Grill Tag}, a cyclic tag system whose appendants are constrained to
+alternating patterns.  We formalize ais523's entire reduction chain from
+binary Turing machines to Grill Tag and then prove two invariants of its
+image that make the $(3,8)$ machine possible.
 
-Rogozhin's $(2,18)$ machine \cite{rogozhin1996} simulates $2$-tag systems
-using $35$ instructions and one halting transition across two states
-$\{q_1, q_2\}$ and $18$ symbols divided into three families: unary strokes
-$\{1_\leftarrow, 1, 1_\rightarrow, 1_{1\rightarrow}, 1_{1\leftarrow}\}$,
-program delimiters $\{b, b_\rightarrow, b_\leftarrow, b_{1\rightarrow}, b_{1\leftarrow}, b_2, b_3\}$,
-and word delimiters $\{c, c_\rightarrow, c_\leftarrow, c_{1\rightarrow}, c_{1\leftarrow}, c_2\}$,
-with $1_\leftarrow$ serving as the blank.  The tape layout is $P\,R\,S$:
-the program $P$ sits to the left of a growing blank filler $R$ and the
-current tag word $S$ to the right.  Each tag symbol is encoded in unary as
-$1^u c$; each production is terminated on its left by a double delimiter $b\,b$.
+\subsection{Genera Tag and Grill Tag}\label{sec:grill-models}
 
-Inspection of the $35$ instructions reveals that three entries exist solely
-for the terminator restoration dance at $b\,b$: $(q_1, b_3)$, $(q_2, b_2)$,
-and $(q_2, b_3)$ (the last duplicating $(q_2, b_{1\rightarrow})$).  In
-Rogozhin's machine, closing a production walks the near cell $b_a$ through
-$b_2 \to b_3 \to b_{1\rightarrow} \to b$ while cycling the far cell $b_b$
-through $b \to b_2 \to b$ so that both cells return to $b$.
-
-Deleting $b_3$ eliminates two table entries and replaces the single rule
-$(q_1, b_2) \mapsto (b_3, L, q_2)$ by $(q_1, b_2) \mapsto (b_{1\rightarrow}, L, q_2)$.
-The resulting $2$-state, $17$-symbol machine $R_{17}$ has $33$ instructions
-and one halting transition at $(q_1, c_{1\leftarrow})$, given by the standard
-string
-\begin{quote}
-\small
-\texttt{gLAgLA4RA1RA3LA7RA9RA5LA5RA8LA8LB2LBdRAeLAfRB---0RA\_}\\
-\texttt{2LB0RB0RB4RB1LBaRA7RB6LB9RB6LB5RAdRBdRBcLBgRBgLAbLB}
-\end{quote}
-and explicitly in the following transition table (indices $0,\dots,16$ in order, with $0 = 1_\leftarrow$ blank):
-\[
-\begin{array}{r l c c | r l c c}
-\text{idx} & \text{sym} & q_1 & q_2 & \text{idx} & \text{sym} & q_1 & q_2 \\ \hline
-0  & 1_\leftarrow     & c_2\,L\,q_1             & 1_\rightarrow\,L\,q_2 &
-9  & b_{1\leftarrow}  & b_{1\rightarrow}\,L\,q_1 & b_\rightarrow\,L\,q_2 \\
-1  & 1                & c_2\,L\,q_1             & 1_\leftarrow\,R\,q_2 &
-10 & b_2              & b_{1\rightarrow}\,L\,q_2 & b\,R\,q_1 \\
-2  & 1_\rightarrow    & 1_{1\leftarrow}\,R\,q_1 & 1_\leftarrow\,R\,q_2 &
-11 & c                & 1_\rightarrow\,L\,q_2    & c_\leftarrow\,R\,q_2 \\
-3  & 1_{1\rightarrow} & 1\,R\,q_1               & 1_{1\leftarrow}\,R\,q_2 &
-12 & c_\rightarrow    & c_\leftarrow\,R\,q_1     & c_\leftarrow\,R\,q_2 \\
-4  & 1_{1\leftarrow}  & 1_{1\rightarrow}\,L\,q_1 & 1\,L\,q_2 &
-13 & c_\leftarrow     & c_{1\rightarrow}\,L\,q_1 & c_\rightarrow\,L\,q_2 \\
-5  & b                & b_\leftarrow\,R\,q_1     & b_2\,R\,q_1 &
-14 & c_{1\rightarrow} & c_{1\leftarrow}\,R\,q_2  & c_2\,R\,q_2 \\
-6  & b_\rightarrow    & b_{1\leftarrow}\,R\,q_1  & b_\leftarrow\,R\,q_2 &
-15 & c_{1\leftarrow}  & \mathrm{halt}            & c_2\,L\,q_1 \\
-7  & b_\leftarrow     & b\,L\,q_1                & b_\rightarrow\,L\,q_2 &
-16 & c_2              & 1_\leftarrow\,R\,q_1     & c\,L\,q_2 \\
-8  & b_{1\rightarrow} & b\,R\,q_1                & b_{1\leftarrow}\,R\,q_2 &
-   &                  &                          &
-\end{array}
-\]
-
-The deletion has one defect and two redeeming properties:
-\begin{enumerate}
-\item \emph{Defect (toggled terminators).}  At the end of a production, the
-      near cell $b_a$ is still restored ($b_2 \to b_{1\rightarrow} \to b$),
-      but the far cell $b_b$ toggles between $b$ (\emph{fresh}) and $b_2$
-      (\emph{stale}): $(q_2, b) \mapsto (b_2, R, q_1)$ and
-      $(q_2, b_2) \mapsto (b, R, q_1)$ both trigger the finish sweep.  Because
-      $(q_1, b_2)$ enters $q_2$ moving left, a counting pass in $q_1$ cannot
-      cross a stale $b_2$.
-\item \emph{Shared terminators (nested families).}  Any $b$ cell inside a
-      block of cells preceding a terminator is a valid address target: its
-      copy stage outputs the rest of that block up to the shared terminator
-      and toggles that terminator.
-\item \emph{Safe halting across a stale top terminator.}  The program ends on
-      the left with the halting wall $c_{1\leftarrow} c_{1\leftarrow}$.  If
-      the terminator immediately adjacent to the wall is stale ($b_2$), a
-      counting sweep reaching it executes
-      $(q_1, b_2) \to (b_{1\rightarrow}, L, q_2)$, then
-      $(q_2, c_{1\leftarrow}) \to (c_2, L, q_1)$, and then halts at
-      $(q_1, c_{1\leftarrow})$.  Hence the top family next to the wall is
-      exempt from the freshness constraint.
-\end{enumerate}
-
-\subsection{Family programs and machine simulation}\label{sec:famprog}
-
-We formalize what $R_{17}$ computes as an intermediate rewriting model.
-
-\begin{definition}[Family program]\label{def:famprog}
-A \emph{family program} is a finite list $P = [f_0, f_1, \dots, f_{r-1}]$ of
-\emph{families}, each a finite list $f_k = [c_{k,0}, \dots, c_{k,\ell_k-1}]$
-of natural numbers, listed from the family nearest the word outwards.
-Each family $f_k$ occupies $\ell_k + 1$ consecutive addresses: address $i < \ell_k$
-within $f_k$ denotes cell $i$, while address $\ell_k$ sits between the two
-cells of its terminator and addresses no cell.  Formally,
-$\operatorname{locate}(P, u) = \mathrm{some}(k, i)$ gives the family and
-cell index of address $u$, or $\mathrm{none}$ if $u$ falls on a terminator
-gap or at least $\operatorname{size}(P) = \sum_{k=0}^{r-1}(\ell_k + 1)$.
-The output of cell $(k,i)$ is
-\[
-  \operatorname{cellOut}(P, k, i)
-  = [c_{k,i} + 1,\; c_{k,i+1},\; \dots,\; c_{k,\ell_k - 1}].
-\]
-A \emph{program state} is a pair $(w, \sigma)$ with word $w \in \mathbb{N}^*$
-and staleness vector $\sigma \in \mathrm{Bool}^r$.  One step
-$\operatorname{step}_P(w,\sigma)$ on $w = u :: v :: w'$ halts if
-$\operatorname{locate}(P,u) = \mathrm{none}$ (or if $|w| < 2$), and
-otherwise produces
-\[
-  \bigl(w' \mathbin{+\!\!+} \operatorname{cellOut}(P, k, i),\; \operatorname{toggle}(\sigma, k)\bigr)
-\]
-where $(k,i) = \operatorname{locate}(P,u)$ and $\operatorname{toggle}(\sigma,k)$
-flips bit $\sigma_k$.
+\begin{definition}[Genera Tag, modulus $2$, length-$2$ productions]\label{def:genera}
+A \emph{Genera Tag system} $G = (\mathrm{odd}, \mathrm{prod}, h)$ over a
+finite alphabet $\{0,\dots,k-1\}$ assigns to each symbol $y$ a parity
+$\mathrm{odd}(y) \in \mathrm{Bool}$, two length-$2$ productions
+$\mathrm{prod}(y, p) \in \{0,\dots,k-1\}^2$ for $p \in \mathrm{Bool}$, and
+a distinguished halt symbol $h$.  One \emph{generation} maps a configuration
+$(w, p) \in \{0,\dots,k-1\}^* \times \mathrm{Bool}$ by scanning $w$ left to
+right: each symbol $y$ is replaced by $\mathrm{prod}(y, p)$ and toggles $p$
+if $\mathrm{odd}(y) = \mathrm{true}$, leaving the final parity as the start
+parity of the next generation.  The system \emph{halts} from $w$ if $h$
+appears in some generation starting from $(w, \mathrm{false})$.  A start word
+$w$ is \emph{normal} ($\mathrm{Genera.Normal}$) if $w \neq []$, $h \notin w$,
+and the first generation containing $h$ contains $h$ at most once.
 \end{definition}
 
-A state $(w,\sigma)$ is \emph{legal} at $P$ (written $\operatorname{legalAt}_P(w,\sigma)$)
-when $w = u :: v :: w'$ has length at least $2$ and either:
-\begin{itemize}
-\item $\operatorname{locate}(P,u) = \mathrm{some}(k,i)$, every family
-      $j < k$ is fresh ($\sigma_j = \mathrm{false}$), and every tail entry
-      $c_{k,j}$ with $j > i$ satisfies $c_{k,j} \ge 1$; or
-\item $\operatorname{locate}(P,u) = \mathrm{none}$, $u \ge \operatorname{size}(P)$,
-      and every family below the top ($j < r - 1$) is fresh.
-\end{itemize}
-The second condition on tail entries ($c_{k,j} \ge 1$) reflects that $R_{17}$
-marks a delimiter $c$ only after shuttling at least one $1$.  A run from
-$\operatorname{init}_P(w) = (w, \mathrm{false}^r)$ is \emph{legal} if
-$\operatorname{legalAt}_P$ holds at every iterate.
-
-The tape encoding $\operatorname{encodeTape}(P, w)$ places the head in state
-$q_1$ on the first cell of the encoded word
-$\operatorname{encNat}(w) = \bigsqcup_{u \in w} 1^u c$, with a single
-$b_\leftarrow$ immediately to its left, followed leftward by
-$\operatorname{layout}(P, \mathrm{false}^r)$: each family $f_k$ encoded
-nearest-first as $\bigsqcup_{c \in f_k} 1^{c+1} b$ closed by a far terminator
-cell ($b$ if fresh, $b_2$ if stale), and terminated at the far left by the
-halting wall $c_{1\leftarrow} c_{1\leftarrow}$.
-
-\begin{theorem}[Machine simulation of legal family programs]\label{thm:m2n17-machine}
-For every family program $P$ and start word $w \in \mathbb{N}^*$, if the run
-of $P$ from $\operatorname{init}_P(w)$ is legal, then
+\begin{definition}[Grill Tag]\label{def:grill}
+For $n \in \mathbb{N}$, the \emph{grill} of order $n$ is the bit string
 \[
-  \mathrm{HaltsFrom}\bigl(R_{17},\, q_1,\, \operatorname{encodeTape}(P, w)\bigr)
-  \;\Longleftrightarrow\;
-  P\text{ halts from }\operatorname{init}_P(w).
+  \operatorname{grill}(n) = 0\,(1\,0)^n \in \{0,1\}^{2n+1}.
 \]
+A \emph{Grill Tag program} is a nonempty list of natural numbers
+$R = [n_0, \dots, n_{L-1}]$ (the \emph{runs}).  A configuration is a pair
+$(w, p) \in \{0,1\}^* \times \mathbb{N}$.  One step on $(b :: w', p)$
+increments $p$ to $p+1$ and outputs $w' \mathbin{+\!\!+} \operatorname{grill}(n_{p \bmod L})$
+if $b = 1$, or $w'$ if $b = 0$; the empty word $[]$ is fixed.  The program
+$R$ \emph{halts} on $w$ (written $\mathrm{GrillTag.Halts}(R, w)$) if the
+word becomes empty after finitely many steps from $(w, 0)$.
+\end{definition}
+
+\subsection{The four-link reduction from binary Turing machines}\label{sec:grill-chain}
+
+The reduction from an arbitrary binary Turing machine $M \in \mathrm{TM}(m',2)$,
+start state $q$, and finite tape $t$ to Grill Tag proceeds in three
+machine-independent links (the fourth link being the concrete universal
+machine):
+\begin{enumerate}
+\item \emph{Binary TM to $2$-tag} (\texttt{Utmost/CockeMinsky.lean}).
+      By Cocke and Minsky \cite{cockeminsky1964}, $(M, q, t)$ translates
+      computably to a $2$-tag system over $2 + 44m'$ symbols whose
+      productions have length $1$ to $4$, whose words never drop below
+      length $2$, and whose halting symbol appears only as a leader (at most
+      once at even indices and at most once at odd indices of any reachable
+      word).
+\item \emph{$2$-tag to Genera Tag} (\texttt{Utmost/TagToGenera.lean}).
+      Expanding the wiki's brief sketch \cite{ais523grill2019} into an
+      explicit construction, each $2$-tag production is expanded as a binary
+      tree of fixed depth $d \ge 2$ over $d$ generations, with no-op padding
+      symbols of even width so every Genera Tag production has exact length
+      $2$.  A halting $2$-tag symbol expands to a tree with a single leaf
+      holding the Genera Tag halt symbol $h$.  The leader-uniqueness
+      invariant of Cocke--Minsky words implies that the resulting Genera Tag
+      word satisfies $\mathrm{Genera.Normal}$ (\texttt{normal\_cockeMinsky}) and
+      halts if and only if the $2$-tag system halts (\texttt{halts\_cockeMinsky}).
+\item \emph{Genera Tag to Grill Tag} (\texttt{Utmost/GeneraToGrill.lean}).
+      Following ais523's explicit arithmetic \cite{ais523grill2019}, let
+      $a = 28(y_{\max} + 1)$.  The Grill Tag program has $14a$ runs: every
+      even run and every inactive odd run has order $0$ (appending $0$),
+      while live odd runs sit in three disjoint ranges---$[17, a)$ for
+      encoding $E$ from $R$, $[a+13, 2a)$ for $E$ from $L$, and
+      $[2a+3, \tfrac{5}{2}a)$ for the $L/R$ pair from $E$, each repeated
+      $7a$ runs later for parity $1$.  Each Genera Tag symbol is encoded as
+      a block of $7a$ or $14a$ bits alternating across the three encodings
+      from generation to generation.  (During formalization we caught one
+      minor typographical slip in the wiki prose---$a - 2$ for $a - 4$ in
+      encoding $E$'s second variable grill---which did not affect the
+      underlying widths or run table.)  The halt symbol $h$ is $3a$ bits
+      longer than an ordinary symbol, shifting every subsequent $1$ by $3a$
+      runs past all three live ranges so that only zeros are appended and
+      the word drains to empty.  (Because a second halt symbol in one
+      generation would shift by $6a$ and re-enter a live range, the
+      single-halt clause of $\mathrm{Genera.Normal}$ is essential.)
+\end{enumerate}
+
+\begin{theorem}[Universality of Grill Tag]\label{thm:grill-bridge}
+There are computable functions assigning to every binary machine
+$M \in \mathrm{TM}(m',2)$, state $q$, and finite tape $t$ a nonempty Grill
+Tag program $\operatorname{ofMachine}(M)$ and bit string
+$\operatorname{wordOf}(M,q,t)$ such that
+\[
+  \mathrm{GrillTag.Halts}\bigl(\operatorname{ofMachine}(M),\, \operatorname{wordOf}(M,q,t)\bigr)
+  \;\Longleftrightarrow\;
+  \mathrm{HaltsFrom}(M, q, t).
+\]
+Consequently, any machine $U \in \mathrm{TM}(m,n)$ admitting a uniform
+computable simulation of Grill Tag (\texttt{GrillTagUTMWitness}) is a
+uniform standard universal Turing machine.
 \end{theorem}
 
-\begin{proof}[Proof outline]
-We maintain the cycle-boundary configuration invariant
-$\operatorname{startCfg}(P, z, (w,\sigma))$, in which $q_1$ stands on the
-first cell of $\operatorname{encNat}(w)$ with $1_\leftarrow^z\, b_\leftarrow\, \operatorname{layout}(P,\sigma)$
-to its left (for filler length $z \ge 0$).  When $\operatorname{locate}(P,u) = \mathrm{some}(k,i)$
-and $\operatorname{legalAt}_P(w,\sigma)$ holds, one machine cycle executes
-three stages:
+\subsection{Spaced words and power-of-two program weight}\label{sec:spaced}
+
+A universal machine need not simulate every Grill Tag program on every word:
+it suffices to handle the image of Theorem~\ref{thm:grill-bridge}.  Call a
+bit string $w \in \{0,1\}^*$ \emph{spaced} ($\mathrm{GrillTag.spaced}(w)$)
+if every $1$ in $w$ is immediately followed by a $0$.  Define the
+\emph{weight} of a Grill Tag program $R = [n_0, \dots, n_{L-1}]$ to be
+\[
+  \operatorname{weight}(R) = \sum_{i=0}^{L-1} (n_i + 1).
+\]
+
+\begin{theorem}[Spaced Grill Tag with power-of-two weight]\label{thm:spaced-bridge}
+For every binary machine $M \in \mathrm{TM}(m',2)$, state $q$, and finite
+tape $t$:
 \begin{enumerate}
-\item \emph{Count.}  Zigzagging in $q_1$ consumes the $u$ strokes of the
-      first address $u$ one by one, marking $u$ delimiters $b$ leftward into
-      $b_\leftarrow$.  Because $\sigma_j = \mathrm{false}$ for all $j < k$,
-      every terminator crossed is fresh ($b\,b$), so the count reaches cell
-      $i$ of family $k$ cleanly.  On hitting $c$ at the end of $u$,
-      $(q_1, c) \mapsto (1_\rightarrow, L, q_2)$ switches to copy mode.
-\item \emph{Copy and toggle.}  State $q_2$ shuttles strokes from cell $i$
-      and the remaining cells $i+1,\dots,\ell_k-1$ of family $k$ to the right
-      end of the word, triggering $(q_2, b) \mapsto (b_2, R, q_1)$ at each
-      internal delimiter to append a $c$ (valid because each cell after the
-      first carries $c_{k,j}+1 \ge 2$ strokes, leaving at least one stroke
-      before the next delimiter).  At the family's terminator $b\,b$ (or
-      $b\,b_2$), the three-step closing lemma $\mathtt{closeB}$ executes
-      $(q_1, b_2) \to (b_{1\rightarrow}, L, q_2)$, toggles the far cell via
-      $(q_2, b) \to (b_2, R, q_1)$ or $(q_2, b_2) \to (b, R, q_1)$, and
-      restores the near cell via $(q_1, b_{1\rightarrow}) \to (b, R, q_1)$.
-\item \emph{Finish and reopen.}  Right- and left-sweeping passes restore all
-      marked program symbols ($1_{1\rightarrow} \to 1$, $b_{1\rightarrow} \to b$),
-      drop the second address $v$ into the blank filler $1_\leftarrow^{z'}$,
-      and land in $\operatorname{startCfg}(P, z', \operatorname{step}_P(w,\sigma))$
-      with $z' > z$.
+\item The translated start word $\operatorname{wordOf}(M,q,t)$ is spaced,
+      and every step of Grill Tag preserves spacedness.
+\item Run~$1$ of $\operatorname{ofMachine}(M)$ is never the active run when
+      a $1$ is read.  Hence lengthening run~$1$ by
+      $\Delta = 2^{\lfloor \log_2 \operatorname{weight}(\operatorname{ofMachine}(M)) \rfloor + 1} - \operatorname{weight}(\operatorname{ofMachine}(M))$
+      produces a program $\operatorname{ofMachineSpaced}(M)$ whose weight is
+      a power of two and which satisfies
+      \[
+        \mathrm{GrillTag.Halts}\bigl(\operatorname{ofMachineSpaced}(M),\, \operatorname{wordOf}(M,q,t)\bigr)
+        \;\Longleftrightarrow\;
+        \mathrm{HaltsFrom}(M, q, t).
+      \]
 \end{enumerate}
-When $\operatorname{locate}(P,u) = \mathrm{none}$ with $u \ge \operatorname{size}(P)$
-and $\sigma_j = \mathrm{false}$ for $j < r - 1$, the counting sweep crosses
-all lower terminators cleanly and reaches either the halting wall
-$c_{1\leftarrow} c_{1\leftarrow}$ directly (if the top terminator is fresh)
-or its stale far cell $b_2$ adjacent to $c_{1\leftarrow} c_{1\leftarrow}$
-(if stale); in both cases $R_{17}$ enters $(q_1, c_{1\leftarrow})$ and halts
-in finitely many steps.  Because $z' > z$, every simulated program step takes
-at least one machine step, so many-to-one simulation gives the halting
-equivalence.
-\end{proof}
-
-\subsection{Compiling $2$-tag systems with a self-reproducing inert block}\label{sec:m2n17-compile}
-
-Recall that a $2$-tag system $S$ over a finite alphabet $\Sigma = \{0,\dots,k-1\}$
-assigns to each symbol $b$ either $\mathrm{none}$ (halting) or a production
-$P_S(b) \in \Sigma^*$; one step deletes the first two letters of the current
-word and appends $P_S(b)$ for the first deleted letter $b$, halting when the
-first letter is halting or the word has length $< 2$.  A pair $(S, w)$ is in
-\emph{normal form} ($\mathrm{TwoTag.Normal}$) if the last symbol $k-1$ is the
-unique halting symbol, no production is empty, and no iterate of $S$ from $w$
-has length $< 2$ (\emph{never-short}).
-
-To simulate an arbitrary $2$-tag system $S$ inside the legality discipline
-of Definition~\ref{def:famprog}, we want every family below the top to be
-used an even number of times in a row so that its terminator is immediately
-restored.  However, reading the same address twice repeats its output and
-fixes the phase mod $2$, while reading two distinct addresses $b_0, b_1$ of
-one family (so that $b_0$ emits an arbitrary payload followed by a tail and
-$b_1$ emits the tail) forces the outputs to contain an adjacent-address pair
-$(v, v+1)$: reading cell $i$ puts out $c_i + 1$, whereas cell $i$ appearing in
-the tail of an earlier read puts out $c_i$.
-
-The key device that closes this obstruction is a \emph{self-reproducing inert
-block} $B$ built from an adjacent pair $(w, w' = w+1)$ together with the top
-family $\{\mu, \omega = \mu + 1\}$ and an auxiliary family $\{t\}$.  Fix a
-$2$-tag system $S$ on $\{0,\dots,k-1\}$.  Define the family program
-$\operatorname{compile}(S)$ in address order as follows:
-\[
-\begin{array}{l l l}
-\text{Family} & \text{Cells } f & \text{Used addresses and outputs} \\ \hline
-\text{dummy} & [1] & \text{(reserves addresses } 0,1 \text{ so } 0 \text{ never appears)} \\
-t & [\mu - 1] & t \to [\mu] \\
-W & [\mu - 1,\; w,\; t] & w \to [\mu, w, t], \quad w' = w + 1 \to [w', t] \\
-F_b\;(0 \le b < k) & [g_1 - 1,\; g_2,\; \dots,\; g_m,\; w,\; t] &
-  b_0 \to g \mathbin{+\!\!+} [w, t], \quad b_1 \to [w', t] \\
-\text{top} & [\mu - 1,\; \mu] & \mu \to [\mu, \mu], \quad \omega = \mu + 1 \to [\omega]
-\end{array}
-\]
-Here $t = 2$, $w = 4$, $w' = 5$, $\operatorname{base}(0) = 8$, and for each
-symbol $b$ with production $p = P_S(b)$ (empty if $b$ halts),
-\[
-  \operatorname{seg}(b) =
-  \begin{cases}
-    [H, \mu, H] & \text{if } P_S(b) = \mathrm{none}, \\
-    [b_0, \mu, b_1] & \text{if } P_S(b) = \mathrm{some}(p),
-  \end{cases}
-  \qquad
-  g = \operatorname{encWord}(p) \mathbin{+\!\!+} [\omega, \mu],
-\]
-where $b_0 = \operatorname{base}(b)$, $b_1 = b_0 + 3|p| + 2$,
-$\operatorname{encWord}(u) = \bigsqcup_{x \in u} \operatorname{seg}(x)$,
-$\mu = \operatorname{base}(k)$, $\omega = \mu + 1$, and the halting address
-is $H = \mu + 3 = \operatorname{size}(\operatorname{compile}(S))$.  Define
-the inert block
-\[
-  B = [\omega, \mu, w, t, w', t].
-\]
-
-\begin{theorem}[Legal compilation of $2$-tag systems]\label{thm:m2n17-transform}
-Let $(S, w)$ be a $2$-tag system in normal form (in fact, never-short
-suffices).  Then the run of $\operatorname{compile}(S)$ from
-$\operatorname{init}(\operatorname{encWord}(w))$ is legal, and
-$\operatorname{compile}(S)$ halts from $\operatorname{init}(\operatorname{encWord}(w))$
-if and only if $S$ halts from $w$.
+Consequently, any machine $U \in \mathrm{TM}(m,n)$ admitting a uniform
+computable simulation of Grill Tag on spaced words and programs of
+power-of-two weight (\texttt{SpacedGrillWitness}) is a uniform standard
+universal Turing machine.
 \end{theorem}
 
 \begin{proof}
-Represent a program word as the flattening of a list of \emph{items} drawn
-from three kinds: symbol segments $\operatorname{seg}(b)$ (length $3$),
-inert pairs $M = [\mu, \mu]$ (length $2$), and inert blocks $B$ (length $6$).
-Maintain the invariant that every family below the top is fresh ($\sigma_j = \mathrm{false}$
-for $j < k + 3$), while the top family's staleness bit $c \in \mathrm{Bool}$
-is arbitrary, and the symbol items of the list spell the current word of $S$.
-
-Consider how the $2$-tag reading phase acts on each item:
-\begin{itemize}
-\item \emph{Even-aligned junk (read at indices $0, 2, 4$):}
-      $M = [\mu, \mu]$ reads $\mu$ (top family) and appends $[\mu, \mu] = M$.
-      $B = [\omega, \mu, w, t, w', t]$ reads $\omega$ (top family, appending
-      $[\omega]$), then $w$ and $w'$ in consecutive steps (both in family $W$,
-      appending $[\mu, w, t]$ and $[w', t]$ and restoring $W$'s terminator to
-      fresh).  The net output is $[\omega, \mu, w, t, w', t] = B$.
-\item \emph{Odd-aligned junk (first cell already consumed; read at indices $1, 3, 5$):}
-      $M$ reads its second $\mu$ (paired with the next item's first cell, or
-      equivalently shifting the odd phase across the item) and emits $[\mu,\mu] = M$.
-      $B$ reads $\mu$ (top family, emitting $[\mu,\mu]$), then $t$ and $t$ in
-      consecutive steps (both in family $t$, emitting $[\mu]$ and $[\mu]$ and
-      restoring $t$'s terminator).  The net output is $M \mathbin{+\!\!+} M$.
-\item \emph{Active symbol segment $\operatorname{seg}(b)$ (even-aligned):}
-      If $b$ is halting, the first read is $H \ge \operatorname{size}(\operatorname{compile}(S))$
-      with all lower families fresh, which is a legal halting configuration.
-      If $P_S(b) = \mathrm{some}(p)$, two consecutive reads consume
-      $(b_0, \mu)$ and $(b_1, c')$ (where $c'$ is the first letter of the next
-      item, guaranteed to exist because $S$ is never-short and has at least
-      two symbols).  Both $b_0$ and $b_1$ belong to family $F_b$, so $F_b$'s
-      terminator toggles twice and returns to fresh, and the combined output is
-      \[
-        \operatorname{encWord}(p) \mathbin{+\!\!+} [\omega, \mu, w, t] \mathbin{+\!\!+} [w', t]
-        = \operatorname{encWord}(p) \mathbin{+\!\!+} B.
-      \]
-      Because $|\operatorname{seg}(b)| = 3$ is odd, reading two pairs leaves
-      the remaining word shifted to odd alignment.
-\item \emph{Skipped symbol segment $\operatorname{seg}(b')$ (odd-aligned):}
-      Its first cell was consumed by the preceding step; the next step reads
-      its middle cell $\mu$ (top family, legal regardless of $c$), drops its
-      third cell, emits $M = [\mu,\mu]$, and restores even alignment for the
-      following item.
-\end{itemize}
-Therefore one step of $S$ on a non-halting word $b\,b'\,u$ corresponds to an
-even pass over leading junk, two active steps on $\operatorname{seg}(b)$, an
-odd pass over intermediate junk, and one skipped step on $\operatorname{seg}(b')$.
-Every intermediate state has word length $\ge 2$ (since $S$ is never-short),
-every read below the top family occurs in a consecutive pair within the same
-family with all lower families fresh, and all tail entries are positive (the
-dummy family reserves $0$ and $1$).  Thus the entire run is legal and halts
-exactly when $S$ reaches a halting symbol.
+Every encoded Genera Tag block is concatenated from runs of zeros and grills
+$0(10)^n$, both of which are spaced; appending a grill preserves spacedness.
+For~(2), our proof of Theorem~\ref{thm:grill-bridge} (\texttt{GeneraToGrill.Fit.halts\_iff})
+depends only on the run table at the three disjoint live odd ranges
+(all of which start at index $\ge 17$), never inspecting run~$1$, and on
+dead configurations every $1$ lands on a run of order~$0$ outside the live
+ranges (\texttt{GeneraToGrill/Pad.lean}).  Thus lengthening run~$1$ leaves the
+halting behavior unchanged while bringing the total weight to an exact power
+of two.
 \end{proof}
 
-\subsection{Standard universality of $R_{17}$}\label{sec:m2n17-utm}
+\section{Universal machines on prefix-XOR registers: $(2,14)$ and $(3,8)$}\label{sec:utms}
 
-By Cocke and Minsky \cite{cockeminsky1964}, halting of any binary Turing
-machine $M \in \mathrm{TM}(m',2)$ from $(q,t)$ reduces computably to halting
-of a $2$-tag system over $2 + 44m'$ symbols whose productions have length
-$1$ to $4$ and whose runs never fall below two symbols (hence in normal form;
-formalized in \texttt{Utmost/CockeMinsky.lean}).  Composing this reduction
-with Theorems~\ref{thm:m2n17-transform} and~\ref{thm:m2n17-machine} yields:
+\subsection{The prefix-XOR program register}\label{sec:pxor}
 
-\begin{theorem}[$R_{17}$ is a standard universal Turing machine]\label{thm:m2n17-utm}
-The $2$-state, $17$-symbol Turing machine $R_{17}$ of
-Section~\ref{sec:r17-table} is a uniform standard universal Turing machine
-with fixed start state $q_1$.
+Classical small universal machines \cite{rogozhin1996,kudlekrogozhin2002,nearywoods2009}
+store the program as a table addressed by unary counters and spend a large
+fraction of their transition table restoring marked cells after every cycle.
+ais523's $(2,14)$ machine eliminates pointers and restoration entirely by
+storing the cyclic command stream in a bit register updated by a single
+linear map over $\mathbb{F}_2$ (credited in \cite{ais523se2023} to Wolfram's
+$(2,3)$ machine).
+
+Given a bit string $r = [r_0, \dots, r_{N-1}] \in \mathrm{Bool}^N$, define
+its \emph{prefix XOR} $\operatorname{pxor}(r) \in \mathrm{Bool}^N$ by
+\[
+  \operatorname{pxor}(r)_i = r_0 \oplus r_1 \oplus \cdots \oplus r_i,
+  \qquad
+  \operatorname{out}(r) = \operatorname{pxor}(r)_{N-1}.
+\]
+When $N = 2^e$ is a power of two, the map $\operatorname{pxor}$ is an
+invertible linear operator on $\mathbb{F}_2^{2^e}$ satisfying
+$\operatorname{pxor}^{2^e} = \mathrm{id}$ (since $(I + S)^{2^e} = I + S^{2^e} = I$
+in characteristic $2$ for the strict shift $S$).  Better still, any desired
+periodic command stream $s \in \mathrm{Bool}^{2^e}$ is realized as the
+sequence of output bits $\operatorname{out}(\operatorname{pxor}^k(r))$ by an
+explicit recursive encoder $\operatorname{enc}_e : \mathrm{Bool}^{2^e} \to \mathrm{Bool}^{2^e}$:
+\[
+  \operatorname{enc}_0([b]) = [b],
+  \qquad
+  \operatorname{enc}_{e+1}(A \mathbin{+\!\!+} B)
+  = \operatorname{enc}_e(A \oplus B) \mathbin{+\!\!+} \operatorname{enc}_e(B)
+  \qquad (|A| = |B| = 2^e).
+\]
+
+\begin{lemma}[Prefix-XOR queue property, \texttt{M2N14.enc\_step}]\label{lem:pxor}
+For every $e \in \mathbb{N}$ and every command string $a :: s \in \mathrm{Bool}^{2^e}$,
+\[
+  \operatorname{out}\bigl(\operatorname{enc}_e(a :: s)\bigr) = a,
+  \qquad
+  \operatorname{pxor}\bigl(\operatorname{enc}_e(a :: s)\bigr)
+  = \operatorname{enc}_e\bigl(s \mathbin{+\!\!+} [a]\bigr).
+\]
+\end{lemma}
+
+\begin{proof}
+By induction on $e$.  The base case $e = 0$ is immediate.  For $e+1$, write
+$a :: s = A \mathbin{+\!\!+} B$ with $|A| = |B| = 2^e$, $A = a :: A'$, and
+$B = b :: B'$.  Then $s \mathbin{+\!\!+} [a] = (A' \mathbin{+\!\!+} [b]) \mathbin{+\!\!+} (B' \mathbin{+\!\!+} [a])$.
+Running $\operatorname{pxor}$ across $\operatorname{enc}_e(A \oplus B)$
+outputs carry $c = a \oplus b$ by the induction hypothesis and leaves
+$\operatorname{enc}_e((A' \oplus B') \mathbin{+\!\!+} [a \oplus b])$;
+carrying $c$ into the second half $\operatorname{enc}_e(B)$ toggles every
+bit of the output stream by $c$, yielding final output $c \oplus b = a$
+and updated second half $\operatorname{enc}_e(B' \mathbin{+\!\!+} [c \oplus b]) = \operatorname{enc}_e(B' \mathbin{+\!\!+} [a])$.
+\end{proof}
+
+Thus a single left-to-right pass computing prefix XOR simultaneously emits
+the next command bit in the head's state and rotates the entire cyclic
+program by one step, with no pointer and no cleanup.
+
+\subsection{Formalization of ais523's $(2,14)$ machine}\label{sec:m2n14}
+
+ais523's machine $G_{2,14} \in \mathrm{TM}(2,14)$ \cite{ais523se2023} uses
+$25$ instructions, one halting transition at $(B, \_)$, and two unreachable
+entries $(B, e)$ and $(B, q)$.  In standard format (states $A, B$ and
+symbols $\_, o, <, >, i, I, a, A, x, X, e, p, P, q$ indexed $0,\dots,13$,
+with $0 = \_$ blank), it is given by
+\begin{quote}
+\small
+\texttt{1LA0LB3LA2RA6RA7RA8LA9LA7RA6RAaRBcLAbLAcRB\_}\\
+\texttt{---7RA2LA2RB2LB2RA4LB5LB7RB6RB---dRAbRB---}
+\end{quote}
+and explicitly in the transition table:
+\[
+\begin{array}{r l c c | r l c c}
+\text{idx} & \text{sym} & A & B & \text{idx} & \text{sym} & A & B \\ \hline
+0  & \_ & o\,L\,A    & \mathrm{halt} & 7  & A & X\,L\,A & I\,L\,B \\
+1  & o  & \_\,L\,B   & A\,R\,A       & 8  & x & A\,R\,A & A\,R\,B \\
+2  & {<}  & {>}\,L\,A    & {<}\,L\,A       & 9  & X & a\,R\,A & a\,R\,B \\
+3  & {>}  & {<}\,R\,A    & {<}\,R\,B       & 10 & e & e\,R\,B & \text{unused} \\
+4  & i  & a\,R\,A    & {<}\,L\,B       & 11 & p & P\,L\,A & q\,R\,A \\
+5  & I  & A\,R\,A    & {<}\,R\,A       & 12 & P & p\,L\,A & p\,R\,B \\
+6  & a  & x\,L\,A    & i\,L\,B       & 13 & q & P\,R\,B & \text{unused}
+\end{array}
+\]
+
+The tape has the form $e\; \mathrm{register}\; >^g\, [<]\, [<]\; \mathrm{word}\; [o]$:
+\begin{itemize}
+\item \emph{Register ($e, p, P, q$; $6$ active entries).}  Entering from the
+      right in state $A$ inverts every $p/P$ leftward to the wall $e$, then
+      runs prefix XOR rightward via $A/B$.  A command $0$ (\texttt{false})
+      exits in state $B$; a command $1$ (\texttt{true}) exits in state $A$
+      one cell early, leaving $q$ at the rightmost register cell so the next
+      query immediately restores $P$ and returns a spurious state-$B$
+      command.
+\item \emph{Word ($i/I$, $x/X$, $a/A$, $<, >, o$; $19$ active entries).}
+      Bits are stored in three alphabets: $i/I$ (idle), $x/X$ (extending a
+      grill, terminated by $o$), and $a/A$ (in transit).  Arriving in state
+      $B$ on an idle word dequeues the first bit: a $0$ blocks the word
+      twice (two trailing $<$ cells), while a $1$ switches the word to
+      extending mode.  In extending mode, every state-$B$ command inverts
+      the word and appends a $1$; a state-$A$ command inverts the word,
+      returns to idle, and blocks the word once.  Thus appending
+      $0(10)^n$ requires $2n+1$ state-$B$ commands followed by a state-$A$
+      command, with no $0$ ever written directly.  Every Grill Tag run $n$
+      is encoded as the command block $1^{2n+1}\,0\,1^j\,0$ (in the Lean
+      bit polarity of \texttt{M2N14}, $\mathrm{false}^{2n+1}\,\mathrm{true}\,\mathrm{false}^j\,\mathrm{true}$),
+      where the arbitrary padding $j$ is ignored while blocked and brings
+      the total command length to $2^e$.  On an empty word, state $B$ walks
+      past the row of $>$ cells and halts on the blank $\_$.
+\end{itemize}
+
+\begin{theorem}[Formal universality of ais523's $(2,14)$ machine]\label{thm:m2n14}
+Starting from state $B$ on the finite tape $\operatorname{encodeTape}(R, w)$,
+ais523's machine $G_{2,14}$ halts if and only if the Grill Tag program $R$
+empties $w$.  Composing with Theorem~\ref{thm:grill-bridge} yields a uniform
+standard universal Turing machine witness
+\texttt{Utmost.M2N14.uniformWitness}.
 \end{theorem}
 
-\begin{remark}[Space--instruction trade-off and test runs]
-Every simulated step of $S$ appends one inert block $B$ and one pair
-$[\mu,\mu]$ that are never eliminated, so the tag word grows linearly with
-the number of simulated steps even when $S$'s word stays bounded.  Only
-halting is preserved, which is all Definition~\ref{def:utm} requires.
-Independent of the proof, we evaluated the Lean encoder and machine on
-concrete systems: on the trivial $1$-symbol halting tag system, the Lean
-kernel verifies that $R_{17}$ halts in exactly $2{,}249$ steps; on Rogozhin's
-$3$-symbol example ($a_0 \to a_1 a_0 a_2$, $a_1 \to a_0$, $a_2$ halting, from
-$a_1 a_0 a_0$), the compiled program halts in $13$ legal steps (kernel-checked)
-and $R_{17}$ halts in $3{,}105{,}973$ steps (simulated).  An end-to-end test
-of thirteen small normal-form tag systems through the Lean encoder and an
-independent simulator saw all eight halting systems halt at $(q_1, c_{1\leftarrow})$
-(between $0.5 \times 10^6$ and $6.2 \times 10^6$ steps) and none of the five
-cycling systems halt within $3 \times 10^9$ steps.
+\begin{proof}[Proof outline]
+Maintain the simulation invariant $\mathrm{Sim}(R, (w,p), c)$ at the moments
+$G_{2,14}$ arrives in state $B$ on the first $>$ of the unblocked row with
+the word at rest in $i/I$ (carrying an optional trailing written blank left
+by the first stop-extending sweep) and the register holding
+$\operatorname{enc}_e(\operatorname{cmds}(R_{\mathrm{rot}}))$.  By
+Lemma~\ref{lem:pxor}, each register visit pops one command bit and rotates
+the encoded command string; the phase lemmas \texttt{deq0}, \texttt{deq1},
+\texttt{blocked\_B}, \texttt{blocked\_A}, \texttt{ext\_B}, and
+\texttt{ext\_A} compose into one-step simulation lemmas \texttt{step0} and
+\texttt{step1} matching $\mathrm{GrillTag.step}$.  When $w = []$,
+\texttt{idle\_halt} carries state $B$ across the $>$ row directly to
+$(B, \_)$ and halts; since every intermediate configuration in $\mathrm{Sim}$
+is running, the two unused entries $(B,e)$ and $(B,q)$ are never reached.
+\end{proof}
+
+Kernel-evaluated checks in \texttt{Universality/M2N14.lean} confirm the
+machine on concrete Grill Tag instances: on the esolangs wiki example
+$R = [0,1,1]$ with $w = 110110$ (which empties at step $19$), $G_{2,14}$
+halts in exactly $7{,}959$ steps; on $[1,0]$ with $1000$, it halts in
+exactly $1{,}288$ steps.
+
+\subsection{A new standard universal Turing machine in $(3,8)$}\label{sec:m3n8}
+
+Recutting ais523's architecture for three states via
+Theorem~\ref{thm:spaced-bridge} yields a new $3$-state, $8$-symbol standard
+universal Turing machine $G_{3,8}$ ($22$ instructions, one halting transition
+at $(L, W)$, and one unreachable entry at $(R_1, \_)$), improving Kudlek and
+Rogozhin's $(3,9)$ record from 2002 \cite{kudlekrogozhin2002}.
+
+In standard format (states $L, R_0, R_1 = A, B, C$ and symbols
+$\_, 0, 1, s, t, S, T, W$ indexed $0,\dots,7$, with $0 = \_$ blank), $G_{3,8}$
+is given by
+\begin{quote}
+\small
+\texttt{0RB1LA2LA5LA6LA3LA4LA---\_7LA1RB2RC5RB6RB5LA4RB6RB\_---2RC1RB5RC6RC5RA3RC5RB}
+\end{quote}
+and explicitly in the transition table:
+\[
+\begin{array}{c | c c c c c c c c}
+ & \_ & 0 & 1 & s & t & S & T & W \\ \hline
+L   & \_\,R\,R_0 & 0\,L\,L   & 1\,L\,L   & S\,L\,L   & T\,L\,L   & s\,L\,L   & t\,L\,L   & \mathrm{halt} \\
+R_0 & W\,L\,L    & 0\,R\,R_0 & 1\,R\,R_1 & S\,R\,R_0 & T\,R\,R_0 & S\,L\,L   & t\,R\,R_0 & T\,R\,R_0 \\
+R_1 & \text{unused} & 1\,R\,R_1 & 0\,R\,R_0 & S\,R\,R_1 & T\,R\,R_1 & S\,R\,L & s\,R\,R_1 & S\,R\,R_0
+\end{array}
+\]
+
+\textbf{Eliminating inversion and padding.}
+Because Theorem~\ref{thm:spaced-bridge} guarantees that translated Grill Tag
+words are spaced and program weights can be padded to a power of two inside
+the program itself, $G_{3,8}$ replaces the three word alphabets and
+double-blocking logic of $G_{2,14}$ with a single two-case bit representation
+and a one-cell gate:
+\begin{itemize}
+\item \emph{Tape layout.}  At rest the head stands in state $L$ on the blank
+      $\_$ at the left end of
+      \[
+        \_ \;\; \underbrace{b_0 \cdots b_{2^e-1}}_{\text{register } (0,1)}
+        \;\; \underbrace{s \cdots s}_{\text{consumed}}
+        \;\; \underbrace{S \text{ or } T}_{\text{gate}}
+        \;\; \underbrace{q_0 \cdots q_{k-1}}_{\text{queue } (s,t)}
+        \;\; W.
+      \]
+\item \emph{Register in three states.}  State $L$ turns on the blank $\_$
+      into $R_0$, and $R_0/R_1$ carry the running XOR across the $2^e$ cells
+      of $\{0,1\}$ directly to the right, leaving the register in state
+      $R_c$ where $c \in \{0,1\}$ is the new last cell (the command bit).
+      State $L$ returns leftward over the register unchanged, spending only
+      $7$ entries on the register and using the blank $\_$ itself as the
+      left wall.
+\item \emph{Case-flipped crossings and the gate.}  Word bits sit at rest in
+      lowercase ($s$ for $0$, $t$ for $1$).  Any rightward state ($R_0$ or
+      $R_1$) raises lowercase cells to uppercase ($S, T$) as it passes;
+      returning leftward, state $L$ lowers uppercase cells back to lowercase
+      and raises lowercase cells to uppercase.  Thus a single uppercase cell
+      standing in the word acts as a \emph{gate} separating consumed cells
+      on the left from the live queue on the right: $S$ (closed, last
+      dequeued bit was $0$) or $T$ (open, last dequeued bit was $1$).
+\item \emph{The four command trips.}  Each command executes one round trip
+      from rest back to rest:
+      \[
+      \begin{array}{c c l}
+      \text{cmd} & \text{gate} & \text{action} \\ \hline
+      0 & S\text{ (closed)} & R_0\text{ turns back at }S\text{; tape unchanged.} \\
+      0 & T\text{ (open)}   & R_0\text{ appends }t\text{ (a }1\text{) before }W\text{; }L\text{ restores }T. \\
+      1 & T\text{ (open)}   & R_1\text{ sets gate }s\text{, appends }s\text{ (a }0\text{) before }W\text{; }L\text{ closes gate to }S. \\
+      1 & S\text{ (closed)} & \text{Dequeue: }R_1\text{ steps right in }L\text{, raising next cell to gate (halts on }W\text{).}
+      \end{array}
+      \]
+\end{itemize}
+
+Encode each Grill Tag run $n$ as the command block $1\,0^n$ (length $n+1$,
+so total command length equals $\operatorname{weight}(R) = 2^e$).  Define the
+compression map $\mu$ on spaced words by collapsing each pair $10$ to a
+single $1$ and keeping unpaired $0$s:
+\[
+  \mu([]) = [], \qquad \mu(0 :: w) = 0 :: \mu(w), \qquad \mu(1 :: 0 :: w) = 1 :: \mu(w).
+\]
+Under $\mu$, appending a grill $\operatorname{grill}(n) = 0(10)^n$ appends
+$0\,1^n$, whereas $G_{3,8}$ appends $1^n\,0$---the exact same bits shifted
+by one $0$.  Specifically, start the queue with $\mu(w) \mathbin{+\!\!+} [0]$
+and a closed gate $S$:
+\begin{itemize}
+\item On a closed gate reading $0$, the leading $1$ of run $n$ dequeues $0$
+      (gate stays $S$), and the $n$ zeros of run $n$ turn back harmlessly.
+\item On a closed gate reading $1$ (representing the spaced pair $10$ in
+      Grill Tag), the leading $1$ of run $n$ dequeues $1$ (gate opens to
+      $T$), and the $n$ zeros append $1^n$.  At the start of the \emph{next} run
+      (where Grill Tag reads the mandatory following $0$ and appends
+      nothing), the leading $1$ hits the open gate $T$, appends the closing
+      $0$, and closes the gate to $S$, after which that run's zeros turn
+      back harmlessly.
+\end{itemize}
+Thus every $1$ consumes two runs and every $0$ consumes one, matching Grill
+Tag step for step.  When the Grill Tag word becomes empty, the machine's
+queue contains the single extra $0$; the next dequeue consumes it, and the
+following dequeue steps onto $W$ in state $L$ and halts.
+
+\begin{theorem}[$G_{3,8}$ is a standard universal Turing machine]\label{thm:m3n8}
+For every Grill Tag program $R$ with $\operatorname{weight}(R) = 2^e$ and
+every spaced word $w \in \{0,1\}^*$, starting $G_{3,8}$ in state $L$ on
+$\operatorname{encodeTape}(R, w)$ halts if and only if $R$ empties $w$.
+Composing with Theorem~\ref{thm:spaced-bridge} yields a uniform standard
+universal Turing machine witness \texttt{Utmost.M3N8.uniformWitness}.
+\end{theorem}
+
+\begin{proof}[Proof outline]
+Define the two-case relation $\mathrm{Rel}(Q, G, u)$ between a spaced Grill
+Tag word $Q$, the gate bit $G \in \mathrm{Bool}$, and the machine's queue
+$u$: either $G = \mathrm{false}$ (closed) with $u = \mu(Q) \mathbin{+\!\!+} [0]$,
+or $G = \mathrm{true}$ (open) with $Q = 0 :: Q_1$ and $u = \mu(Q_1)$.
+Maintain $\mathrm{Sim}(R, (Q, p), c)$ asserting that $Q$ is spaced,
+$\mathrm{Rel}(Q, G, u)$ holds, and $c$ is at rest in state $L$ on $\_$ with
+the register encoding $\operatorname{cmds}(R_{\mathrm{rot}})$.  By
+Lemma~\ref{lem:pxor} and the command trip lemmas, one run block $1\,0^n$
+matches one step of $\mathrm{GrillTag.step}$ in each of the three cases
+(\texttt{block\_S0}, \texttt{block\_S1}, \texttt{block\_T}), preserving
+$\mathrm{Sim}$ in a positive number of machine steps.  When $Q = []$,
+$G$ must be $\mathrm{false}$ and $u = [0]$; one run consumes that $0$ and
+the leading $1$ of the following run steps onto $W$ in state $L$ and halts
+(\texttt{sim\_halt}).  Because every state in $\mathrm{Sim}$ is running,
+$(R_1, \_)$ is never reached.
+\end{proof}
+
+\begin{remark}[Instruction budget and proximity to $(3,7)$]\label{rem:3x7}
+$G_{3,8}$ accounts for its $23$ active table entries cleanly: $7$ for the
+register, $4$ for rightward crossings over $\{s,t\}$, $2$ for leftward
+lowering over $\{S,T\}$, $2$ for gate/dequeue raising on $\{s,t\}$, $4$ for
+gate dispatch on $\{S,T\}$, and $4$ for the end marker $W$ (append~$1$,
+append~$0$, shift~$W$, and halt).  Removing $W$ reduces the two appends to
+one entry each and compresses the entire non-halting mechanism into $21$
+entries---filling all of $(3,7)$ with zero entries left for a halt, because
+a dequeue on an empty queue lands $L$ on the blank $\_$, which is already
+spent on the register's turn.  This architecture therefore stops exactly one
+entry short of $(3,7)$.
 \end{remark}
 
 \section{Per-machine certificates: attractors, ranks, and exemptions}\label{sec:certs}
@@ -754,8 +876,8 @@ supplying a symmetry list $G \subseteq G_{m,n}$, a composite structural
 family $F$ (a computable table test $\mathrm{test}_F : \mathrm{TM}(m,n) \to \mathrm{Bool}$
 with a proved decider $\mathrm{decide}_F$ valid whenever $\mathrm{test}_F(M) = \mathrm{true}$),
 a partial table of closed-set and rank certificates, and a finite list $P$ of
-individually proved machine deciders (\texttt{Cell.Proved}).  A code $c$ passes its
-row check $\mathrm{Row}(M)$ if any of five conditions holds:
+individually proved machine deciders (\texttt{Cell.Proved}).  A code $c$
+passes its row check $\mathrm{Row}(M)$ if any of five conditions holds:
 \begin{enumerate}
 \item some $\sigma \in G$ satisfies $\operatorname{code}(\sigma M) < \operatorname{code}(M)$;
 \item $M$ has no halting transition;
@@ -825,11 +947,11 @@ transition leading to the other state $q$.  Then halting is decidable for $M$.
 Once in state $p$, $M$ behaves identically to the $1$-state machine $M|_p$
 obtained by restricting to $p$.  We first recall our self-contained
 half-tape calculus for $\mathrm{TM}(1,n)$ (\texttt{Decidability/OneState.lean},
-re-proving Herman \cite{herman1969}).  In a $1$-state machine, successive visits to
-any single cell follow a deterministic walk $s, w(s), w(w(s)), \dots$ over at
-most $n$ symbols.  Consequently, any right half-tape $r$ is completely
-characterized by its \emph{response} $\rho(r)$ to repeated entries from the
-left: either $\mathrm{inf}$ (it returns the head forever), or
+re-proving Herman \cite{herman1969}).  In a $1$-state machine, successive
+visits to any single cell follow a deterministic walk $s, w(s), w(w(s)), \dots$
+over at most $n$ symbols.  Consequently, any right half-tape $r$ is
+completely characterized by its \emph{response} $\rho(r)$ to repeated entries
+from the left: either $\mathrm{inf}$ (it returns the head forever), or
 $\mathrm{fin}(k, \mathrm{halt})$ (it returns $k$ times and halts on entry
 $k+1$), or $\mathrm{fin}(k, \mathrm{keep})$ (it returns $k$ times and traps
 the head forever on entry $k+1$).  Prepending a cell holding $s$ onto a
@@ -874,8 +996,8 @@ Every table in $\mathrm{TM}(2,3)$ is accounted for as follows:
 \quad \text{Non-minimal in orbit} & 4{,}221{,}810 & \text{lowered by } G_{2,3} = S_2 \times S_2 \times \mathbb{Z}_2 \\
 \quad \text{Orbits with no halt} & 374{,}400 & \text{trivial non-halting} \\
 \quad \text{Orbits with }\ge 1\text{ halt} & 230{,}599 & \text{partitioned below:} \\
-\qquad \text{Frontier (Section 5.2)} & 74{,}376 & \texttt{Utmost.Frontier.family} \\
-\qquad \text{Never-left (Section 5.2)} & 65{,}095 & \texttt{Decidability.NeverLeft.family} \\
+\qquad \text{Frontier (Section 6.2)} & 74{,}376 & \texttt{Utmost.Frontier.family} \\
+\qquad \text{Never-left (Section 6.2)} & 65{,}095 & \texttt{Decidability.NeverLeft.family} \\
 \qquad \text{Closed set + rank (default)} & 91{,}081 & \text{automated search + SAT rank} \\
 \qquad \text{Closed set + rank (raised)} & 14 & \text{wider search shapes / budgets} \\
 \qquad \text{Closed set + rank (refined)} & 22 & \text{window, parity, or congruence product} \\
@@ -990,7 +1112,7 @@ individually in five groups, each verified in Lean and filed in
 
 Combining Theorem~\ref{thm:cell}, Propositions~\ref{prop:frontier}
 and~\ref{prop:neverleft}, the $91{,}117$ certificates, and the $11$ docket
-theorems establishes the second half of Theorem~A.
+theorems establishes part~(3) of Theorem~A.
 
 \begin{theorem}[Decidability of $\mathrm{TM}(2,3)$]\label{thm:m2n3}
 The halting problem over all start states and all finite-support initial
@@ -1023,26 +1145,28 @@ The standalone Lean~4 development in \texttt{utmost} \cite{utmost2026} uses
 no Mathlib dependency and contains zero \texttt{sorry}.  Its main modules
 are organized as follows:
 \begin{itemize}
-\item \emph{Core model and bridges:} under \texttt{Utmost/}, the files
+\item \emph{Core model and universality bridges:} under \texttt{Utmost/},
       \texttt{TM}, \texttt{Halting}, \texttt{Decidability},
       \texttt{Symmetry}, \texttt{Universality}, \texttt{Simulation},
-      \texttt{Sweep}, \texttt{TwoTag}, \texttt{CockeMinsky}, and
-      \texttt{TagUniversality}.
-\item \emph{The $(2,17)$ universal machine:} under
-      \texttt{Universality/M2N17/}, the files \texttt{Program} (machine
-      literal emitted by \texttt{utmost lean}, family programs, tape layout,
-      and \texttt{compile}), \texttt{Transform}
-      (Theorem~\ref{thm:m2n17-transform}), and \texttt{Machine}
-      (Theorem~\ref{thm:m2n17-machine}), assembled in
-      \texttt{Universality/M2N17.lean} (Theorem~\ref{thm:m2n17-utm}:
-      \texttt{M2N17.uniformWitness} and \texttt{M2N17.witness}).
+      \texttt{Sweep}, \texttt{TwoTag}, \texttt{CockeMinsky},
+      \texttt{GeneraTag}, \texttt{TagToGenera}, \texttt{GrillTag},
+      \texttt{GeneraToGrill} (with \texttt{Pad}), \texttt{GrillTagSpaced},
+      and \texttt{GrillTagUniversality}.
+\item \emph{The $(2,14)$ and $(3,8)$ universal machines:}
+      under \texttt{Universality/M2N14/}, \texttt{Register}
+      (Lemma~\ref{lem:pxor}) and \texttt{Machine}, assembled in
+      \texttt{Universality/M2N14.lean} (Theorem~\ref{thm:m2n14}:
+      \texttt{M2N14.uniformWitness}); under \texttt{Universality/M3N8/},
+      \texttt{Skip} and \texttt{Machine}, assembled in
+      \texttt{Universality/M3N8.lean} (Theorem~\ref{thm:m3n8}:
+      \texttt{M3N8.uniformWitness}).
 \item \emph{Per-machine and class decidability machinery:} under
-      \texttt{Utmost/}, the files \texttt{Mitm}, \texttt{Rank},
-      \texttt{Exempt}, \texttt{Descent}, \texttt{Typed}, \texttt{Frontier},
-      \texttt{Family}, and \texttt{Cell}; under \texttt{Decidability/},
-      \texttt{OneState} and \texttt{NeverLeft}.
-\item \emph{The $(2,3)$ proof:} under \texttt{Decidability/M2N3/}, the
-      family list \texttt{Families} and the eleven docket modules
+      \texttt{Utmost/}, \texttt{Mitm}, \texttt{Rank}, \texttt{Exempt},
+      \texttt{Descent}, \texttt{Typed}, \texttt{Frontier}, \texttt{Family},
+      and \texttt{Cell}; under \texttt{Decidability/}, \texttt{OneState} and
+      \texttt{NeverLeft}.
+\item \emph{The $(2,3)$ proof:} under \texttt{Decidability/M2N3/},
+      \texttt{Families} and the eleven docket modules
       (\texttt{Docket/Counter1}--\texttt{3},
       \texttt{Docket/Pinned1}--\texttt{2}, \texttt{Quadratic1},
       \texttt{Shift1}, \texttt{Shift2}, \texttt{ZigzagOne},
@@ -1053,23 +1177,24 @@ are organized as follows:
 \subsection{Axiom audit and computability}
 
 Every executable witness is computable (no \texttt{noncomputable}, no
-\texttt{Classical.choice} in the witness function):
+\texttt{Classical.choice} in any witness or decider function):
 \begin{itemize}
-\item \texttt{Utmost.M2N17.uniformWitness}, \texttt{Utmost.M2N17.witness},
-      and \texttt{Utmost.M2N17.tagWitness} depend only on \texttt{propext}
-      and \texttt{Quot.sound}.
+\item \texttt{Utmost.M3N8.uniformWitness}, \texttt{Utmost.M3N8.witness},
+      \texttt{Utmost.M2N14.uniformWitness}, and
+      \texttt{Utmost.M2N14.witness} depend only on \texttt{propext} and
+      \texttt{Quot.sound}.  Both are part of the default \texttt{lake build}
+      and were rebuilt from scratch in fresh clones on x86-64 Linux ($8$
+      CPU-minutes, zero warnings).
 \item \texttt{Decidability.M2N3.decide} depends only on \texttt{propext} and
       \texttt{Quot.sound}; the correctness proof
       \texttt{Decidability.M2N3.decidedBy} depends on \texttt{propext},
       \texttt{Quot.sound}, and \texttt{Classical.choice} (used inside the
-      proofs of \texttt{Confined}, not in any decider term).
+      proofs of \texttt{Confined}, not in any decider term).  Because the
+      emitted $(2,3)$ table occupies $71\text{ MB}$ of Lean source and $11.5$
+      CPU-hours of kernel time, it is built via its dedicated Lake target
+      \texttt{lake build M2N3} from the committed certificate store
+      \texttt{decidability/data/2x3-certs.txt.gz}.
 \end{itemize}
-Because the emitted $(2,3)$ certificate table occupies $71\text{ MB}$ of Lean
-source and $11.5$ CPU-hours of kernel time, it is kept out of the default
-\texttt{lake build} and built via its dedicated Lake target
-\texttt{lake build M2N3} after regenerating the modules from the committed
-certificates in \texttt{decidability/data/2x3-certs.txt.gz}.  The
-$(2,17)$ proof is part of the default \texttt{lake build}.
 
 \subsection{Companion verified cells and the remaining gap}
 
@@ -1078,41 +1203,52 @@ proofs of the infinite decidable boundaries $(1,n)$ and $(m,1)$, the
 classical decidable cells $(2,2)$ ($625$ orbits) and $(3,2)$ ($153{,}929$
 orbits: $145{,}667$ by six structural families and $8{,}262$ by closed set
 and rank, re-proving Pavlotskaya \cite{pavlotskaya1978} in $2$ CPU-hours of
-kernel time via \texttt{lake build M3N2}), and two classical universal
-frontier machines: Kudlek and Rogozhin's $(3,9)$ machine
-\cite{kudlekrogozhin2002} and Neary and Woods's $(5,5)$ machine
+kernel time via \texttt{lake build M3N2}), and three further standard
+universal machines: our $(2,17)$ $2$-tag machine $R_{17}$
+(\texttt{Universality/M2N17.lean}), Kudlek and Rogozhin's $(3,9)$ machine
+\cite{kudlekrogozhin2002}, and Neary and Woods's $(5,5)$ machine
 \cite{nearywoods2009} (through a formalized $2$-tag-to-bi-tag bridge).
 
-On the open frontier, the lone non-Collatz open cell $(4,2)$ ($55{,}958{,}553$
-orbits with a halting transition) has been reduced in Lean
-(\texttt{Decidability.M4N2.decidedBy\_of\_core}) via $(3,2)$ and eighteen
+Together, $(3,8)$, $(2,14)$, and $(2,3)$ reduce the open gap between the
+decidable and standard universal staircases to $34$ cells.  On the lower
+boundary, the lone non-Collatz open cell $(4,2)$ ($55{,}958{,}553$ orbits
+with a halting transition) has been reduced in Lean
+(\texttt{M4N2.decidedBy\_of\_core}) via $(3,2)$ and eighteen
 proved structural families to a strongly connected core of at most
 $85{,}809$ orbits, of which $79{,}973$ already have Rust-checked closed-set
-and rank certificates.  On the universal side, exploratory attempts at
-$(2,16)$, $(3,8)$, $(4,5)$, and $(14,2)$ have not yet yielded a machine.
+and rank certificates.
 
 \subsection{Verification boundaries}
-Both main theorems have been checked end to end by the Lean~4 kernel, and
-representative instances have been executed independently in Rust and Python,
-but neither proof has yet undergone an independent line-by-line human review.
-A literature search conducted on 2026-12-25 found no previously published
-standard universal machine in $(2,17)$ and no published proof of
-decidability for $\mathrm{TM}(2,3)$; a negative search cannot rule out
-unindexed work.
+
+All three main theorems have been checked end to end by the Lean~4 kernel,
+and each link of the Grill Tag reductions and machine simulations was tested
+independently on hundreds to thousands of random instances before
+formalization.  For both $G_{2,14}$ and $G_{3,8}$, end-to-end simulation of
+an encoded Turing machine is infeasible in practice (even a trivial
+$1$-state halting machine compiles to $91{,}336$ Grill Tag runs and a
+register of $2^{28}$ or $2^{27}$ cells), so the Lean theorem is the sole
+end-to-end verification of the full chain.  Neither proof has yet undergone
+an independent line-by-line human review.  A second prior-art search on
+2026-12-25 targeting esolangs.org, Code Golf Stack Exchange, bbchallenge,
+arXiv, and Zenodo found no standard universal machine at or below $(3,8)$,
+$(2,13)$, $(4,5)$, or $(5,4)$, and no prior published proof of decidability
+for $\mathrm{TM}(2,3)$; a negative search cannot rule out unindexed work.
 
 \section{Conclusion}
 
 The frontier between decidable and standard universal single-tape Turing
-machines narrows from both ends.  On the universal staircase, $R_{17}$ lowers
-the $2$-state record from $18$ to $17$ symbols by shifting terminator
-restoration from the transition table into a paired-use family-program
-compilation with a self-reproducing inert block.  On the decidable staircase,
-Pavlotskaya's 1973 claim for $\mathrm{TM}(2,3)$ is now backed by an explicit,
-computable decider and a kernel-checked proof combining structural families,
-regular attractors with weighted-automaton ranks, and a small docket of
-individually resolved counter, shift, and zigzag machines.  Together with
-the $(4,2)$ core reduction, these methods leave a smaller and sharply mapped
-frontier for further work on both staircases.
+machines narrows sharply from both ends.  On the universal staircase,
+formalizing ais523's 2023 $(2,14)$ Grill Tag machine in Lean~4 puts the
+two-state record on a machine-checked foundation, and exploiting spaced
+words and power-of-two program weight within that same prefix-XOR register
+architecture yields a new $3$-state, $8$-symbol standard universal Turing
+machine $G_{3,8}$ ($22$ instructions), advancing the three-state record
+below Kudlek and Rogozhin's $(3,9)$ for the first time since 2002.  On the
+decidable staircase, Pavlotskaya's 1973 claim for $\mathrm{TM}(2,3)$ is now
+backed by an explicit, computable decider and a kernel-checked proof.
+Thirty-four open cells remain between the two staircases, anchored by
+$(4,2)$ from below and by $(3,7)$, $(4,5)$, $(5,4)$, and $(2,13)$ from
+above.
 
 \small
 \bibliographystyle{plain}
