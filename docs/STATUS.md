@@ -95,7 +95,10 @@ Last updated: 2026-12-25.
   one for the machine and one for the bridge, twelve and ten minutes.
 
   What has checked it: the Lean kernel (the default `lake build`, 135 jobs,
-  no warning). Before the proof, the lane's test (615 systems, 800 more
+  no warning, on the Mac and again from scratch in a fresh clone of commit
+  `9b25e2c` on jobe, x86-64 Linux, 8 CPU-minutes, where
+  `#print axioms Utmost.M3N8.witness` gives `propext` and `Quot.sound`).
+  Before the proof, the lane's test (615 systems, 800 more
   once), a test written separately from the table string and the Lean model
   (1,000 random systems, 126,000 dequeues, every halt at the halting
   entry), and the two facts on six translated programs. The Lean encoder
