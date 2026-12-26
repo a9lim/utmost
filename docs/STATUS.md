@@ -136,7 +136,10 @@ Last updated: 2026-12-25.
   minutes, 873 lines, on the pattern of `M3N8`.
 
   What has checked it: the Lean kernel (the default `lake build`, 138
-  jobs, no warning). Before the proof, the lane's tests, rerun (618
+  jobs, no warning, on the Mac and again from scratch in a fresh clone of
+  commit `89f79e3` on jobe, x86-64 Linux, 8 CPU-minutes, where
+  `#print axioms Utmost.M8N3.witness` gives `propext` and `Quot.sound`).
+  Before the proof, the lane's tests, rerun (618
   systems and 8 long programs; all 8,757 systems of weight up to 8 on
   words of up to 5 cells; 120 systems on the Rust engine from another
   start), and a test written separately from the table string and the
