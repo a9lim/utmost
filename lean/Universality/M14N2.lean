@@ -73,10 +73,12 @@ rotated by one command, and the last bit the sweep computes is the command.
   (`next_command`).
 - `M14N2/Queue.lean`: the append, the delete, and the delete that halts
   (`push`, `pop`, `empty_pop`).
-- `M14N2/Runs.lean`: runs, and the machine through a chunk of them
-  (`Chunk.run`).
-- `M14N2/Blocks.lean`: the bits of the word queue as blocks and its sites as
-  runs (`site_chunk`).
+- `Utmost/BitQueue.lean`: the queue of bits, runs and chunks of them, and the
+  bits of the word queue as blocks, without a machine; shared with
+  `Universality/M4N5.lean`.
+- `M14N2/Runs.lean`: the machine through a run and through a chunk of them
+  (`chunk_run`).
+- `M14N2/Blocks.lean`: the sites of the word queue as runs (`site_chunk`).
 - `M14N2/Interpreter.lean`: the simulation (`simulate`), the halting
   equivalence (`halts_iff`) and `wordWitness`.
 - this file: `uniformWitness` and `witness`, which add the chain from binary

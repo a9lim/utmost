@@ -12,7 +12,7 @@ UTM encoders (`UniformUTMWitness`, `StandardUTMWitness`) are computable
 cd lean && lake build
 ```
 
-Builds the default targets `Utmost`, `Decidability`, and `Universality` (~176
+Builds the default targets `Utmost`, `Decidability`, and `Universality` (~184
 jobs, ~8–9 CPU-minutes from scratch on x86-64 Linux).
 
 Large emitted class tables (`M2N3`, `M3N2`, `M3N2Core`) live under
@@ -82,6 +82,9 @@ non-default targets in `lakefile.toml`.
   (`CounterQueue.Table.halts_iff`, `program_cost`). Composed with
   `CockeMinsky` and `TagToGenera` as `WordQueue.halts_ofMachine`;
   `WordQueueWitness.toUniform` gives the `UniformUTMWitness`.
+- `BitQueue.lean` — The queue of bits both of haskallcurry's machines run the
+  word queue on: runs of appends and a delete, chunks of runs, and the bits
+  of the word queue as blocks of pairs, with no machine in it.
 
 ### Decidable classes and Collatz proofs (`Decidability/`)
 
@@ -108,9 +111,14 @@ non-default targets in `lakefile.toml`.
 All imported in `Universality.lean` (default build), each providing
 `uniformWitness` and `witness` at `propext` and `Quot.sound`:
 
-- `M14N2.lean` (`M14N2/{Machine,Reader,Queue,Runs,Blocks,Interpreter}.lean`) —
-  `haskallcurry`'s `(14, 2)` (`U✓`, through `WordQueueWitness`, reusing the
+- `M4N5.lean` (`M4N5/{Machine,Reader,Queue,Runs,Blocks,Interpreter}.lean`) —
+  `haskallcurry`'s `(4, 5)` (`U✓`, through `WordQueueWitness`; the bit queue
+  with the delete first and a gate, on `Utmost/BitQueue.lean` and the
   prefix-XOR lemmas of `M2N14/Register.lean`).
+- `M14N2.lean` (`M14N2/{Machine,Reader,Queue,Runs,Blocks,Interpreter}.lean`) —
+  `haskallcurry`'s `(14, 2)` (`U✓`, through `WordQueueWitness`, on
+  `Utmost/BitQueue.lean` and the prefix-XOR lemmas of
+  `M2N14/Register.lean`).
 - `M2N13.lean` (`M2N13/Machine.lean`) — `haskallcurry`'s `(2, 13)` (`U✓`,
   reusing `M2N14/Register.lean`).
 - `M2N14.lean` (`M2N14/{Register,Machine}.lean`) — ais523's `(2, 14)` (`U✓`).
@@ -118,7 +126,7 @@ All imported in `Universality.lean` (default build), each providing
 - `M8N3.lean` (`M8N3/{Program,Machine}.lean`) — Our `(8, 3)` (`U★`).
 - `M2N17.lean` — Our `(2, 17)` 2-tag machine (`R17`).
 - `M3N9.lean` — Kudlek & Rogozhin's `(3, 9)` (`U✓`).
-- `M5N5.lean` — Neary & Woods's `(5, 5)` (`U✓`).
+- `M5N5.lean` — Neary & Woods's `(5, 5)` (`U✓`, now dominated by `(4, 5)`).
 
 ---
 

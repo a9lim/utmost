@@ -19,6 +19,12 @@ Files, following their split:
 | `Blocks.lean` | `Words.lean` from `pair` on | `pair`, `block`, `data`, `site`, `commands`, their chunks and lengths |
 | `Interpreter.lean` | `Interpreter.lean` | `Represents`, `simulate`, `encodeTape`, `halts_iff`, `wordWitness`, runs |
 
+Later the same day the list-only definitions (`Valid`, `unit`, `cmds`,
+`Chunk`, `pair`, `block`, `data`, `idle`, `sample` and their lemmas) moved to
+`lean/Utmost/BitQueue.lean` for the `(4, 5)` machine to share, and
+`Chunk.run` became `chunk_run`; the names in this file are those of the
+first version.
+
 Dropped: `Watch.lean` (the count of "D reads 0" events, only for their
 output-reading results) and `Grill13/Encoder.lean` (its `encode` is
 `M2N14.enc`, its `scan_encode` is `M2N14.enc_step` with carry `false`).

@@ -1,5 +1,13 @@
 # `(4, 5)`: change the system, not the machine
 
+**2026-12-27: settled from this table.** haskallcurry's `(4, 5)` machine
+([`../4x5-machine.md`](../4x5-machine.md)) is `T45a'` of section 4 with three
+entries changed: `(B, 0)` and `(D, 0)` write each other's digit, the swap of
+section 6.5, and `(A, 0)` turns into `C`. With the swap the table no longer
+runs System Z but the bit queue of the `(14, 2)` machine, which was already
+proved universal; the questions about Z in section 6 are still open and no
+longer needed for the cell. The rest of this file is as it was.
+
 Started 2026-12-26. Fourth lane on `(4, 5)` (20 entries, one the halt), after
 `recut-4-5-states.md`, `recut-4-5-skip.md`, `recut-4-5-inv.md`, which all
 recut the machine for Grill Tag and ended at 22 entries or more. This lane

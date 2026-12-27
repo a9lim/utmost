@@ -10,15 +10,15 @@ Last updated: 2026-12-27.
 
 ## At a glance (`[2, 14] × [2, 14]`)
 
-- **Open gap:** **31 cells** inside `[2, 14]²`.
+- **Open gap:** **30 cells** inside `[2, 14]²`.
   - **1** non-Collatz open cell (`?`): `(4, 2)`.
   - **6** Collatz-like cells (`c`): `(5, 2)`, `(6, 2)`, `(3, 3)`, `(2, 4)`, `(2, 5)`, `(2, 6)`.
   - **4** directly Lean-verified halting `3x+1` cells (`C✓`): `(7, 2)`, `(4, 3)`, `(3, 4)`, `(2, 7)` (Madison's unary machines).
-  - **20** cells dominating `C✓` (`C!`). No cell carries `C` (never-halting `3x+1`) alone anymore.
+  - **19** cells dominating `C✓` (`C!`). No cell carries `C` (never-halting `3x+1`) alone anymore.
 - **Decidable antichain:** `(1, n)`, `(m, 1)`, `(2, 3)` (`D★`), `(3, 2)` (`D✓`), plus `(2, 2)` (`D✓`). All five are Lean-verified here.
-- **Standard universal antichain:** `(14, 2)` (`U✓`), `(8, 3)` (`U★`), `(6, 4)` (`U`), `(5, 5)` (`U✓`), `(4, 6)` (`U`), `(3, 8)` (`U★`), `(2, 13)` (`U✓`).
-  - Inside `[2, 14]²`, **131 of 135** universal cells are either directly Lean-verified (`U★`/`U✓`) or implied by one (`U·`); only **4 cells** remain literature-only `U` (`(4, 6)`, `(4, 7)`, `(6, 4)`, `(7, 4)`).
-- **Default Lean build:** `cd lean && lake build` builds 176 jobs with zero warnings and zero `sorry`. None of the proofs below has yet undergone an independent line-by-line human audit.
+- **Standard universal antichain:** `(14, 2)` (`U✓`), `(8, 3)` (`U★`), `(6, 4)` (`U`), `(4, 5)` (`U✓`), `(3, 8)` (`U★`), `(2, 13)` (`U✓`).
+  - Inside `[2, 14]²`, **134 of 136** universal cells are either directly Lean-verified (`U★`/`U✓`) or implied by one (`U·`); only **2 cells** remain literature-only `U` (`(6, 4)`, `(7, 4)`).
+- **Default Lean build:** `cd lean && lake build` builds 184 jobs with zero warnings and zero `sorry`. None of the proofs below has yet undergone an independent line-by-line human audit.
 
 ## Decidable antichain (arbitrary finite inputs)
 
@@ -41,6 +41,35 @@ in the default `lake build`.
 
 ### Active antichain members proved in Lean here
 
+- **`(4, 5)` — `U✓` (machine by `haskallcurry/UTMs`, 2026-12-27; re-proved here without Mathlib the same day; replaces Rogozhin 1996 `(4, 6)` and Neary & Woods 2009 `(5, 5)`):**
+  `0RC3LA4LA1LA2LA_2LA3RB4RB1RB2RC_---3RD4RD2RC1RB_1LA3RD4RD3RA3LA`
+  (19 instructions, 1 halt, all 20 entries used; started in `A` on the blank
+  left of its word). `Utmost.M4N5.uniformWitness`
+  (`lean/Universality/M4N5.lean`,
+  [`universality/4x5-machine.md`](../universality/4x5-machine.md)). Their
+  table starts from `T45a'` of
+  [`universality/grill/system-4x5.md`](../universality/grill/system-4x5.md),
+  the toggle-layout table of 2026-12-26 whose queue system (System Z) was
+  left there with its universality open, and changes three entries: the two
+  appends write each other's digit (the swap that section 6.5 of that note
+  names and does not examine), and the sweep starts with carry one. With a
+  digit `1` read as the bit `1`, a digit `2` as `0 1`, and an open gate as one
+  more `1` in front, the table then runs the bit queue of the `(14, 2)`
+  machine, delete first and appends after. So the proof here is the machine
+  half of theirs on top of bridge 5 (`WordQueueWitness.toUniform`), with one
+  change to the compile: a site's letters come before its idle pairs, so
+  every append has a delete of its own site after it and data behind the
+  gate when it crosses. Checked pre-proof by a script written from the table
+  and the layout (`universality/scripts/binary14/check45.py`): 3,000 random
+  command strings against a bit-queue reference (594,821 queue comparisons;
+  1,108 halts on the empty queue and 362 at an append with nothing behind an
+  open gate, the second way to halt, each where the reference puts it) and
+  300 random word-queue programs (1,984 comparisons, no early halt; with the
+  `(14, 2)` order of a site, 5 of 300 halt early), all 20 entries reached in
+  each; 6 kernel-evaluated runs (their example at 427 steps, and five tapes
+  through `encodeTape`, the longest 8,205 steps). What is proved is the
+  halting equivalence; their numerical readout of the halted tape is not
+  carried over. Their separate Mathlib project was not built here.
 - **`(14, 2)` — `U✓` (machine by `haskallcurry/UTMs`, 2026-12-27; re-proved here without Mathlib the same day; replaces Neary & Woods 2009 `(15, 2)`):**
   `0RB1RA_0RG1RA_---1LH_1RE1RD_0RC0LC_0RG1RF_1LD1RF_0LI1LH_1LN1LH_0RA1RK_0RJ1RL_0RD1RM_1RL0RJ_0RJ1RE`
   (27 instructions, 1 halt, all 28 entries used; started in `H`, their `L`).
@@ -96,22 +125,14 @@ in the default `lake build`.
   systems (15,755 word comparisons, all 26 entries reached) and 6
   kernel-evaluated runs; rebuilt from scratch on Linux (141 jobs, 8.6 CPU-min
   at commit `1f4d48e`). Their separate Mathlib project was not built here.
-- **`(5, 5)` — `U✓` (Neary & Woods 2009, bi-tag; proved here 2026-12-25):**
-  `2LA3LA0RB1LA1LA_1LC3RB0RB3RA3RB_2LC4RE2RC1LC1LE_2LC3RD0RD---1LB_---4RC4RA---1LD`
-  (22 instructions). `Utmost.M5N5.uniformWitness` (`lean/Universality/M5N5.lean`),
-  via `TagToBiTag` + `BiTagUniversality` + `NearyWoods`.
-
 ### Active antichain members by literature proof only (`U`)
 
 - **`(6, 4)`** (Neary & Woods 2009, bi-tag, 23 instructions).
-- **`(4, 6)`** (Rogozhin 1996, 2-tag, 22 instructions). Note: the first Grill
-  Tag lane also built two tested 23-entry `(4, 6)` machines on
-  `SpacedGrillWitness`, so `(4, 6)` could be made `U✓` via a single Grill Tag
-  proof without formalizing Rogozhin's restricted 2-tag reduction.
 
-`(15, 2)` (Neary & Woods 2009, bi-tag, 29 instructions; outside `[2, 14]²`)
-left the antichain on 2026-12-27: it lies above `(14, 2)`. It is not
-formalized here.
+Two machines left the antichain on 2026-12-27 and are not formalized here:
+`(4, 6)` (Rogozhin 1996, 2-tag, 22 instructions), which lies above `(4, 5)`,
+and `(15, 2)` (Neary & Woods 2009, bi-tag, 29 instructions; outside
+`[2, 14]²`), which lies above `(14, 2)`.
 
 ### Dominated machines still Lean-verified here
 
@@ -122,6 +143,10 @@ formalized here.
   Formalized the full 4-link chain (`CockeMinsky` → `TagToGenera` →
   `GeneraToGrill` → `M2N14`), catching one minor wiki typo (`a − 2` vs `a − 4`).
   Now dominated by `(2, 13)`.
+- **`(5, 5)` — `U✓` (Neary & Woods 2009, bi-tag; proved here 2026-12-25):**
+  `2LA3LA0RB1LA1LA_1LC3RB0RB3RA3RB_2LC4RE2RC1LC1LE_2LC3RD0RD---1LB_---4RC4RA---1LD`
+  (22 instructions). `Utmost.M5N5.uniformWitness` (`lean/Universality/M5N5.lean`),
+  via `TagToBiTag` + `BiTagUniversality` + `NearyWoods`. Now dominated by `(4, 5)`.
 - **`(3, 9)` — `U✓` (Kudlek & Rogozhin 2002, 2-tag; proved here 2026-12-24):**
   `Utmost.M3N9.uniformWitness` (`lean/Universality/M3N9.lean`). Now dominated by `(3, 8)`.
 - **`(2, 17)` — outside `[2, 14]²` (found and proved here 2026-12-25):**
@@ -198,31 +223,51 @@ Tag:
   Grill Tag design built so far comes up one symbol short (all 26 entries of
   `(2, 13)` are used, and combining `haskallcurry`'s blank-as-`q` with
   spaced-word compression still hits symbol conflicts).
-- **`(3, 7)` and `(7, 3)` (`universality/3x8.md`, `8x3.md`, `grill/recut-7x3.md`, `after-2x13.md`):**
-  Both sit **one entry short** (the halt) on Grill Tag variants.
-- **`(4, 5)` and `(5, 4)` (`universality/4x5.md`, `grill/recut-4-5-*.md`, `grill/system-4x5.md`, `system-5x4.md`):**
-  Product-20 wall across five separate lanes: 2-tag, bi-tag, Grill Tag (all
-  stall at 22 entries because a grill has odd length and needs two append
-  trips), and changed systems (`System Z` has a volume law; `PF20` is a
-  counter). Breaking product 20 likely needs a genuinely different model
-  (e.g., unary/modular-affine/FRACTRAN-like or non-tag finite-tape systems).
+- **`(3, 7)` and `(7, 3)` (`universality/after-14x2.md`, `3x8.md`, `8x3.md`, `grill/recut-7x3.md`):**
+  Both sit **one entry short** (the halt) on Grill Tag, and on the bit queue
+  as well: `X37`, the `(3, 7)` table that is to `G37` what the `(4, 5)` is to
+  `T45a'`, runs the bit queue with all 21 entries and no halt. What is new
+  on 2026-12-27 is tables that do have the halt, for changed systems: at
+  `(7, 3)` four with an append that normalizes the first cell (`N1`, `M1`,
+  `N0`, `M0`) and the strict form of `FOLD`, at `(3, 7)` the strict form of
+  `G37`; each has 20 instructions and a halt and agrees with its system on
+  1,500 random command strings (`universality/scripts/after-14x2/strict.py`).
+  **Open: is any of those systems universal?** `N1` is Grill Tag with leaky
+  zeros (a `0` read at a live run puts that run's ones on the last grill, a
+  `1` read at a run of no appends halts); a Genera Tag translation whose
+  zeros fall on empty runs, or one that books the leak, would settle
+  `(7, 3)`. Strict Grill Tag would settle both cells.
+- **`(5, 4)` (`universality/after-14x2.md` section 4, `4x5.md`, `grill/system-5x4.md`):**
+  No table fits, for Grill Tag or for the bit queue. The toggle layout of
+  the `(4, 5)` needs four symbols besides the blank; without it the register
+  takes 8 of the 20 entries and an append with a gate does not fit in what a
+  delete leaves. A fit would need the blank to do a digit's work or a
+  register that is not ais523's.
+- **`(4, 5)`: settled on 2026-12-27** (above). The five lanes here before it
+  (2-tag, bi-tag, Grill Tag, System Z, `PF20`) stopped at 22 entries or at a
+  system that was not universal; the machine came from changing three
+  entries of the System Z table, two of them the swap its note lists and
+  does not examine.
 - **`(13, 2)` and below (`universality/14x2.md`, `grill/recut-2-symbols.md`, `echo2.md`):**
   `(14, 2)` was settled from outside on 2026-12-27 by `haskallcurry`'s
-  machine, which uses all 28 of its entries. The ways of holding a cyclic
+  machine, which uses all 28 of its entries. Its front bit is carried to
+  the end of the queue in the state, by two scanners; the `(4, 5)` keeps it
+  on the tape as a gate. Whether a gate in two symbols saves a state is not
+  probed. The ways of holding a cyclic
   program in two symbols costed here before it all stood higher:
   pair-encoded Grill Tag register (17 states), pointer marks (18), indexed
   entries (15), and 2-Echo Tag (16 states; universality of Echo Tag at
   `n = 2` is itself open). `14x2.md` section 7.3 sets his design against the
   three points where those notes stopped: the sweep runs toward the queue,
   a bit is one cell, and the system is one in which both bits append.
-- **The word queue on other cells (not looked at):** `WordQueueWitness` asks
-  a machine only to simulate a cyclic program of words on a queue of bits,
-  with the price a power of two. Whether a machine with three or more
-  symbols does that in fewer entries than its Grill Tag machine, at `(3, 7)`,
-  `(7, 3)`, `(4, 5)`, `(5, 4)` or `(2, 12)`, is open and untried.
-- **Easy Lean-coverage wins (no frontier move):** Formalizing `(4, 6)` (e.g.,
-  from the already-tested 23-entry Grill Tag `(4, 6)` machine) and `(6, 4)`
-  (via `Utmost/NearyWoods.lean`) would eliminate all 4 remaining literature-only
+- **The word queue on other cells:** `WordQueueWitness` asks a machine only
+  to simulate a cyclic program of words on a queue of bits, with the price a
+  power of two; it is what the `(4, 5)` and the `(14, 2)` are proved
+  through, and `Utmost/BitQueue.lean` holds the part of the compile that
+  does not depend on the machine. `after-14x2.md` goes through the open
+  cells with it; `(2, 12)` is not costed.
+- **Easy Lean-coverage win (no frontier move):** Formalizing `(6, 4)` (via
+  `Utmost/NearyWoods.lean`) would eliminate the 2 remaining literature-only
   `U` cells in `[2, 14]²`.
 
 ### Track 3 — Writeup and package
@@ -231,8 +276,8 @@ Tag:
   <https://a9l.im/blog/small-turing-machine-frontier>. Currently covers
   `(3, 8)`, `(8, 3)`, `(2, 14)`, and `(2, 3)` (including Neary–Woods–style
   symbolic configuration traces for `(3, 8)` and `(8, 3)` and the `(2, 17)`
-  correction note). `(2, 13)`, `(14, 2)` and the new `C✓` Collatz machines
-  post-date the current edition.
+  correction note). `(2, 13)`, `(14, 2)`, `(4, 5)` and the new `C✓` Collatz
+  machines post-date the current edition.
 - **Crate:** `utmost v0.1.0` published on crates.io (zero dependencies,
   Rust-only CI passing on `main`).
 

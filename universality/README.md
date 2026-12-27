@@ -35,7 +35,7 @@ so new machines only need a simulation proof against the intermediate model:
    the compiler, eliminating in-machine padding). `SpacedGrillWitness.toUniform`
    is used by `(3, 8)` (`M3N8.lean`, using both invariants) and `(8, 3)`
    (`M8N3.lean`, using only power-of-two weight on arbitrary words).
-5. **Word queue (`OptStep.lean`, `WordQueue.lean`, `CounterQueue.lean`, `GeneraToCounter.lean`, `CounterToWord.lean`, `WordQueueUniversality.lean`):**
+5. **Word queue (`OptStep.lean`, `WordQueue.lean`, `CounterQueue.lean`, `GeneraToCounter.lean`, `CounterToWord.lean`, `WordQueueUniversality.lean`, `BitQueue.lean`):**
    The chain of `haskallcurry/UTMs` below Genera Tag, carried over from its
    Lean and Mathlib proof: Genera Tag → a queue of packets with a counter of
    eighteen positions → a cyclic program of words run on a queue of bits
@@ -44,18 +44,19 @@ so new machines only need a simulation proof against the intermediate model:
    here to the 2-tag chain of bridge 3 in place of the source's two-stack
    grammar. `WordQueueWitness.toUniform` turns any machine that simulates the
    word queue from one start state into a `UniformUTMWitness`. Used by
-   haskallcurry's `(14, 2)` (`M14N2.lean`).
+   haskallcurry's `(14, 2)` (`M14N2.lean`) and `(4, 5)` (`M4N5.lean`), which
+   both run it as a queue of bits: `BitQueue.lean` has the runs, the chunks
+   of runs and the blocks of that compile, without a machine.
 
 ## Active antichain and next targets
 
 | Record | `m·n` | Status | Origin & model | Immediate next target & current wall |
 |---|---:|---|---|---|
 | `(2, 13)` | 26 | `U✓` | `haskallcurry/UTMs` (2026), Grill Tag (`2x13.md`); dominates ais523 `(2, 14)` (`U✓`), our `(2, 17)`, Rogozhin `(2, 18)` | **`(2, 12)`** — all 26 entries of `(2, 13)` used; Grill Tag recuts come up 1 symbol short (`grill/recut-2x12.md`) |
-| `(3, 8)` | 24 | `U★` | Found & proved here (2026-12-25), spaced Grill Tag (`3x8.md`); dominates Kudlek & Rogozhin `(3, 9)` (`U✓`) | **`(3, 7)`** — 1 entry short on Grill Tag (the halt) |
-| `(4, 6)` | 24 | `U` | Rogozhin (1996), 2-tag (22 instr); also two tested 23-entry Grill Tag `(4, 6)` tables here | **`(4, 5)`** — product-20 wall across 2-tag, bi-tag, Grill Tag, System Z (`4x5.md`, `grill/system-4x5.md`) |
-| `(5, 5)` | 25 | `U✓` | Neary & Woods (2009), bi-tag (22 instr; `M5N5.lean`) | **`(4, 5)` / `(5, 4)`** — product-20 wall |
-| `(6, 4)` | 24 | `U` | Neary & Woods (2009), bi-tag (23 instr) | **`(5, 4)`** — product-20 wall (`4x5.md`, `grill/system-5x4.md`) |
-| `(8, 3)` | 24 | `U★` | Found & proved here (2026-12-25), reversed-register Grill Tag (`8x3.md`); dominates Neary & Woods `(9, 3)` | **`(7, 3)`** — 1 entry short (the halt: `after-2x13.md`, `grill/recut-7x3.md`) |
+| `(3, 8)` | 24 | `U★` | Found & proved here (2026-12-25), spaced Grill Tag (`3x8.md`); dominates Kudlek & Rogozhin `(3, 9)` (`U✓`) | **`(3, 7)`** — 1 entry short (the halt) on Grill Tag and on the bit queue; a table with the halt runs strict Grill Tag, universality open (`after-14x2.md`) |
+| `(4, 5)` | 20 | `U✓` | `haskallcurry/UTMs` (2026-12-27), the bit queue with a gate on this repository's `T45a'` table, three entries changed (`4x5-machine.md`); dominates Rogozhin `(4, 6)` (`U`) and Neary & Woods `(5, 5)` (`U✓`) | **`(3, 5)`, `(4, 4)`** — all 20 entries are used; not looked at |
+| `(6, 4)` | 24 | `U` | Neary & Woods (2009), bi-tag (23 instr) | **`(5, 4)`** — no table fits, for Grill Tag or the bit queue (`after-14x2.md` section 4, `grill/system-5x4.md`) |
+| `(8, 3)` | 24 | `U★` | Found & proved here (2026-12-25), reversed-register Grill Tag (`8x3.md`); dominates Neary & Woods `(9, 3)` | **`(7, 3)`** — 1 entry short (the halt: `grill/recut-7x3.md`); five tables with the halt run changed systems, universality open (`after-14x2.md`) |
 | `(14, 2)` | 28 | `U✓` | `haskallcurry/UTMs` (2026-12-27), a queue of bits under a word queue (`14x2.md` section 7); dominates Neary & Woods `(15, 2)` (`U`, bi-tag, 29 instr) | **`(13, 2)`** — all 28 entries of `(14, 2)` are used. The designs tried here before it stood higher: Grill Tag in two symbols at 17 states, pointer marks at 18, Echo Tag at 16 (`14x2.md`, `grill/recut-2-symbols.md`, `echo2.md`) |
 
 ## What the explorations found
@@ -77,8 +78,15 @@ bottlenecks:
   system (`14x2.md` section 7.3 sets it against the three points where the
   attempts here stopped). The word queue is now a bridge in `lean/Utmost/`
   (bridge 5), so a machine with more symbols that simulates it needs only its
-  own simulation proof. Whether it fits any other open cell is not looked at
-  yet.
+  own simulation proof.
+- **The same system on a table from here** moved `(4, 5)` the same day:
+  haskallcurry took `T45a'`, the toggle-layout table of `grill/system-4x5.md`
+  whose System Z could not be shown universal, swapped the digits its two
+  appends write, and had the bit queue in 19 instructions and a halt
+  (`4x5-machine.md`). The table had been right; the system was one swap
+  away. `after-14x2.md` asks the same of the other cells: the bit queue is
+  again one entry short at `(3, 7)` and `(7, 3)`, and tables that do have
+  the halt exist there for systems whose universality is open.
 - **Other paradigm directions:** changing the intermediate model rather than
   editing tag tables—for example, unary/modular-affine/FRACTRAN-like systems
   (given how compactly Madison's unary `3x+1` machines fit into `(4, 3)`,
@@ -94,6 +102,8 @@ single-control-symbol halting entry difference in Neary & Woods's `(5, 5)`).
 ## Index of notes
 
 **Proved machines & baselines:**
+- [`4x5-machine.md`](4x5-machine.md) — `haskallcurry`'s `(4, 5)` machine, its
+  origin in `T45a'`, how it works, and the proof here.
 - [`14x2.md`](14x2.md) (section 7), [`binary14/`](binary14/) — `haskallcurry`'s
   `(14, 2)` machine, what it runs, and the notes of the three proof lanes.
 - [`2x13.md`](2x13.md) — `haskallcurry`'s `(2, 13)` machine and Lean proof.
@@ -106,6 +116,10 @@ single-control-symbol halting entry difference in Neary & Woods's `(5, 5)`).
   bench findings, and literature notes.
 
 **Attempts below the frontier & paradigm studies:**
+- [`after-14x2.md`](after-14x2.md) — What the bit queue of the `(14, 2)` and
+  the `(4, 5)` offers `(3, 7)`, `(7, 3)`, `(5, 4)`, `(13, 2)`, `(2, 12)`:
+  seven tables with 20 instructions and a halt for systems not yet shown
+  universal.
 - [`after-2x13.md`](after-2x13.md) — Triage of what the `(2, 13)` blank-as-`q`
   trick and `(7, 2)` `3x+1` machine offer other cells.
 - [`grill/`](grill/) — Grill Tag proof notes (`lean-*.md`) and recut logs

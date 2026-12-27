@@ -1,4 +1,5 @@
 import Universality.M14N2.Reader
+import Utmost.BitQueue
 
 /-!
 # The queue sweeps of the (14, 2) machine
@@ -8,8 +9,9 @@ import Universality.M14N2.Reader
 
 Right of the delimiter the tape is a gap of ones, a `0` (the marker), the
 queue of bits, and blanks: `queue g xs`, with one blank written out. A queue
-is `Valid` when it is made of the words `1` and `0 1`: it ends in a `1` and
-has no two zeros in a row, so the first double zero is its end.
+is `Valid` (`Utmost/BitQueue.lean`) when it is made of the words `1` and
+`0 1`: it ends in a `1` and has no two zeros in a row, so the first double
+zero is its end.
 
 - `pop`: `D` crosses the gap and writes a `1` on the marker; the first bit
   of the queue becomes the marker (`F` erases a `1`, keeps a `0`), so the gap
@@ -28,33 +30,7 @@ namespace Utmost
 namespace M14N2
 
 open List (replicate)
-
-/-- A queue made of the words `1` and `0 1`. -/
-inductive Valid : List Bool → Prop
-  | nil : Valid []
-  | one {xs : List Bool} : Valid xs → Valid (true :: xs)
-  | pair {xs : List Bool} : Valid xs → Valid (false :: true :: xs)
-
-theorem Valid.tail {b : Bool} {xs : List Bool} (h : Valid (b :: xs)) : Valid xs := by
-  cases h with
-  | one h => exact h
-  | pair h => exact .one h
-
-theorem Valid.append {xs ys : List Bool} (h : Valid xs) (g : Valid ys) : Valid (xs ++ ys) := by
-  induction h with
-  | nil => exact g
-  | one _ ih => exact .one ih
-  | pair _ ih => exact .pair ih
-
-/-- What an append adds when the first bit of the queue is `b`. -/
-def unit : Bool → List Bool
-  | false => [true]
-  | true => [false, true]
-
-theorem valid_unit (b : Bool) : Valid (unit b) := by
-  cases b
-  · exact .one .nil
-  · exact .pair .nil
+open BitQueue (Valid unit)
 
 /-- The state that crosses the queue when its first bit is `b`. -/
 def scanner : Bool → Fin 14

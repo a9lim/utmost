@@ -43,9 +43,26 @@ layout alone: it runs the machine against a reference queue of bits on 3,000
 random command strings, comparing the queue after every command, and against
 the word queue of `lean/Utmost/WordQueue.lean` on 300 random programs of
 price 2, 4 and 8, comparing at every site boundary (2 minutes).
+`check45.py` is the same for haskallcurry's `(4, 5)` machine
+([`../4x5-machine.md`](../4x5-machine.md)): the example of their guide, 3,000
+random command strings against the bit queue in that table's order (the
+delete first, and the two ways to halt), and 300 random word-queue programs
+with the letters of a site before its idle pairs and, for contrast, after
+them (1 minute).
 `GeneraToCounterCheck.lean` runs the compiled table of
 `lean/Utmost/GeneraToCounter.lean` by `#eval` on two Genera Tag systems of
 three symbols, one that halts and one that does not, and finds the packets
 of each generation in the queue (from `lean/`,
 `lake env lean ../universality/scripts/binary14/GeneraToCounterCheck.lean`,
 7 s).
+
+## `after-14x2/`
+
+The bench behind [`../after-14x2.md`](../after-14x2.md). `strict.py` runs
+eight tables from their strings against the queue systems they are said to
+run, comparing the queue after every command and the halt by command and
+entry: at `(7, 3)` the four tables whose append normalizes the first cell
+(`N1`, `M1`, `N0`, `M0`) and `FOLD` with the bounce as the halt, at `(3, 7)`
+`G37` with command 0 at a closed gate as the halt and `X37`, the bit queue
+with a gate in 21 entries and no halt. It also checks the reading of `N1`'s
+system as a queue of numbers (20 s).

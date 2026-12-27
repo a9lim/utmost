@@ -49,7 +49,7 @@ The formalization is standalone Lean 4 (`lean/lean-toolchain`, currently
 `v4.32.2`), with no Mathlib dependency and zero `sorry`.
 
 - **Default build:** `cd lean && lake build` checks `Utmost`, `Decidability`,
-  and `Universality` (~176 jobs, ~8–9 CPU-minutes from scratch on Linux).
+  and `Universality` (~184 jobs, ~8–9 CPU-minutes from scratch on Linux).
 - **Axioms and computability:** Executable deciders (`DecidedBy`) and UTM
   encoders (`UniformUTMWitness`, `StandardUTMWitness`) are written computably
   (depending only on `propext` and `Quot.sound`); proofs occasionally use
@@ -97,7 +97,7 @@ machine.
 - `lean/Utmost/TM.lean` and `lean/Utmost/Halting.lean` sit underneath every
   downstream proof; editing their core definitions invalidates the whole
   build. Shared intermediate models (`TwoTag`, `BiTag`, `GeneraTag`,
-  `GrillTag`, `GrillTagSpaced`, `NearyWoods`) and decidability families live
+  `GrillTag`, `GrillTagSpaced`, `NearyWoods`, `WordQueue`, `BitQueue`) and decidability families live
   as standalone additive modules under `lean/Utmost/`.
 - Per-cell proofs live in their own modules under `lean/Decidability/` (and
   `lean/Decidability/Collatz/`) or `lean/Universality/`, imported by

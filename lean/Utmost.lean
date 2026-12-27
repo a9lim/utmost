@@ -53,6 +53,7 @@ import Utmost.TagToGenera
 import Utmost.GrillTagUniversality
 import Utmost.OptStep
 import Utmost.WordQueue
+import Utmost.BitQueue
 import Utmost.CounterQueue
 import Utmost.GeneraToCounter
 import Utmost.CounterToWord

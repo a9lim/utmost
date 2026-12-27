@@ -7,9 +7,9 @@ import Universality.M14N2.Blocks
 `Utmost/WordQueue.lean` asks for.
 
 A program of price `2 ^ z` is written with blocks of `half z = 2 ^ (z + 1)`
-pairs, so every site fits in a block with room for the delete that tests for
-an empty queue, and the program is `2 ^ (2 z + 2)` commands: the register has
-`2 ^ depth z` cells (`program_size`).
+pairs (`Utmost/BitQueue.lean`), so every site fits in a block with room for
+the delete that tests for an empty queue, and the program is `2 ^ (2 z + 2)`
+commands: the register has `2 ^ depth z` cells (`program_size`).
 
 `layout z t g p xs` is the machine between two steps of the word queue, in
 `L` on the delimiter: `t` counts the visits to the program so far and `g` the
@@ -26,17 +26,8 @@ namespace Utmost
 namespace M14N2
 
 open WordQueue (Word Program emit price price_cons price_nil price_append price_ne_nil)
-
-/-- The number of pairs in a block, for a program of price `2 ^ z`. -/
-def half (z : Nat) : Nat := 2 ^ (z + 1)
-
-/-- The register for a program of price `2 ^ z` has `2 ^ depth z` cells. -/
-def depth (z : Nat) : Nat := z + (z + 2)
-
-theorem half_gt (z : Nat) : 2 ^ z < half z := by
-  rw [half, Nat.pow_succ]
-  have := Nat.two_pow_pos z
-  omega
+open BitQueue (cmds block data data_append valid_data pair half depth half_gt site_fits
+  log2_two_pow)
 
 theorem program_size {z : Nat} {p : Program} (hp : price p = 2 ^ z) :
     (commands (half z) p).length = 2 ^ depth z := by
@@ -60,12 +51,6 @@ def init (z : Nat) (p : Program) (xs : Word) : Config 14 2 := layout z 0 0 p xs
 def Represents (z : Nat) (c : WordQueue.Cfg) (s : Config 14 2) : Prop :=
   price c.program = 2 ^ z ∧ ∃ t g, s = layout z t g c.program c.data
 
-theorem site_fits {z : Nat} {w : Word} {ps : Program} (hp : price (w :: ps) = 2 ^ z) :
-    w.length < half z := by
-  rw [price_cons] at hp
-  have := half_gt z
-  omega
-
 /-- One step of the word queue: the runs of the site `w` read the block of
     `b` and add the blocks of `emit b w`. -/
 theorem layout_step {z : Nat} {w : Word} {ps : Program} (hp : price (w :: ps) = 2 ^ z)
@@ -79,7 +64,7 @@ theorem layout_step {z : Nat} {w : Word} {ps : Program} (hp : price (w :: ps) = 
     simp only [block, pair, length_copies, List.length_cons, List.length_nil, half] at hl
     have := Nat.two_pow_pos (z + 1)
     omega
-  have h := (site_chunk b w (Nat.le_of_lt (site_fits hp))).run (commands (half z) ps)
+  have h := chunk_run (site_chunk b w (Nat.le_of_lt (site_fits hp))) (commands (half z) ps)
     (data (half z) xs) (program_size hp) (valid_data _ (b :: xs)) t g hb
   have e : commands (half z) (ps ++ [w]) = commands (half z) ps ++ site (half z) w := by
     rw [commands_append, commands_cons]
@@ -144,13 +129,6 @@ theorem init_eq (z : Nat) (p : Program) (w : Word) :
 /-- The tape for a program and data, with the exponent recovered from the
     price. -/
 def encodeTape (p : Program) (w : Word) : Tape 2 := startTape (price p).log2 p w
-
-/-- `Nat.log2_two_pow` of core, without `Classical.choice`. -/
-theorem log2_two_pow (z : Nat) : (2 ^ z).log2 = z := by
-  refine (Nat.log2_eq_iff (Nat.ne_of_gt (Nat.two_pow_pos z))).mpr ⟨Nat.le_refl _, ?_⟩
-  have := Nat.two_pow_pos z
-  rw [Nat.pow_succ]
-  omega
 
 /-- **The (14, 2) machine simulates the word queue.** From state `L`, on the
     tape of a program whose price is a power of two and of the data, it halts
