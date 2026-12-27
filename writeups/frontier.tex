@@ -72,6 +72,20 @@ initial literature search missed.  This revised version focuses on our
 formalization of ais523's $(2,14)$ machine, our new $(3,8)$ and $(8,3)$
 universal machines built on its architecture, and our decidability proof for
 $\mathrm{TM}(2,3)$.
+
+\medskip\noindent
+\emph{Live frontier note (December 2026).}  The small Turing machine frontier
+is moving quickly, and this writeup is a snapshot of the $(3,8)$, $(8,3)$,
+$(2,14)$, and $(2,3)$ results.  Subsequent work has already narrowed the open
+gap from $33$ cells to $29$: haskallcurry constructed and formalized standard
+universal machines at $(2,13)$, $(4,5)$ (at $20$ table entries, breaking the
+product-$24$ barrier), $(14,2)$, and $(13,2)$---all verified in Lean in the
+\texttt{utmost} repository---moving the active standard universal antichain
+to $(13,2)$, $(8,3)$, $(6,4)$, $(4,5)$, $(3,8)$, and $(2,13)$; inside the
+gap, Madison's four unary halting $3x+1$ machines at $(7,2)$, $(4,3)$,
+$(3,4)$, and $(2,7)$ (all Lean-proved in \texttt{utmost}) now form the
+minimal halting $3x+1$ antichain.  For the live $[2,14]^2$ table and proofs,
+see \url{https://github.com/a9lim/utmost}.
 \end{abstract}
 
 \section{Introduction}
@@ -1560,6 +1574,17 @@ proved structural families to a strongly connected core of at most
 $85{,}809$ orbits, of which $79{,}973$ already have Rust-checked closed-set
 and rank certificates.
 
+\emph{Subsequent frontier moves.}  Because the small Turing machine frontier
+is moving rapidly, the repository has already moved past this $33$-cell
+snapshot to $29$ open cells: haskallcurry's $(2,13)$, $(4,5)$, $(14,2)$, and
+$(13,2)$ standard universal machines have all been Lean-verified in
+\texttt{utmost} (placing the active standard universal antichain at
+$(13,2)$, $(8,3)$, $(6,4)$, $(4,5)$, $(3,8)$, and $(2,13)$), and Madison's
+four unary halting $3x+1$ machines at $(7,2)$, $(4,3)$, $(3,4)$, and $(2,7)$
+have been Lean-verified as the active halting $3x+1$ antichain inside the
+gap.  The live $[2,14]^2$ frontier table is maintained at
+\url{https://github.com/a9lim/utmost}.
+
 \subsection{Verification boundaries}
 
 All four main theorems have been checked end to end by the Lean~4 kernel,
@@ -1597,7 +1622,10 @@ since 2009).  On the decidable staircase, Pavlotskaya's 1973 claim for
 $\mathrm{TM}(2,3)$ is now backed by an explicit, computable decider and a
 kernel-checked proof.  Thirty-three open cells remain between the two
 staircases, anchored by $(4,2)$ from below and by $(3,7)$, $(4,5)$,
-$(5,4)$, $(7,3)$, and $(2,13)$ from above.
+$(5,4)$, $(7,3)$, and $(2,13)$ from above.  (As noted in the abstract,
+subsequent Lean-verified machines in the repository have already narrowed
+this open gap further to $29$ cells; see
+\url{https://github.com/a9lim/utmost} for the live table.)
 
 \small
 \bibliographystyle{plain}

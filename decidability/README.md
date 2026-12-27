@@ -42,8 +42,8 @@ Two assembly mechanisms exist in `lean/Utmost/`:
   and `Enumerate` walks least normal forms of strongly connected machines with
   per-table route/certificate hints.
 
-A key lesson from `(2, 3)` ([`halters/README.md`](halters/README.md)): four of
-the six exponential-time `(2, 3)` machines have **non-regular halting sets**
+A key structural fact from `(2, 3)` ([`halters/README.md`](halters/README.md)):
+four of its six exponential-time machines have **non-regular halting sets**
 (halting compares two unbounded counts on opposite sides of the head). Rather
 than requiring a regular set `N` to equal the exact non-halting set, `Utmost`
 treats `N` as a closed, halt-free regular **attractor** paired with a
@@ -77,7 +77,7 @@ exempt sets in `Utmost/Exempt.lean` and finite-state descent in
 `Decidability.M4N2.decidedBy_of_core` (`lean/Decidability/M4N2/Core.lean`)
 reduces it via `(3, 2)` and 18 proved structural routes to a strongly
 connected core of **≤ 85,809** orbits (down from 55,958,553). Of those, 79,973
-already have Rust-checked 5 s closed-set + rank certificates, and a prototype
+have Rust-checked 5 s closed-set + rank certificates, and a prototype
 margin-typing family (`docket4x2/trail.py`) settles 4,586 of the remaining
 5,836, leaving **≤ 1,250** uncertified orbits and 9 open sample docket
 machines (6 zigzags, `CounterC.FrontierHalts`, 1 glider, 1 bouncer). See
@@ -88,27 +88,24 @@ machines (6 zigzags, `CounterC.FrontierHalts`, 1 glider, 1 bouncer). See
 
 ## `3x+1` machines in the gap (`lean/Decidability/Collatz/`)
 
-These are hardness witnesses rather than decidability proofs—each proves
+Each module proves
 `halts_iff_collatz : 1 ≤ n → (HaltsFrom machine qA (startTape n) ↔ ∃ k, iter collatz k n = 1)`
 in the default `lake build`:
 
-- **Minimal halting `3x+1` antichain (`C✓`):** Madison's (`@madis_sins`) four
-  unary machines, all proved here on 2026-12-26: `(7, 2)`
-  ([`collatz-7x2.md`](collatz-7x2.md), `M7N2.lean`), `(4, 3)` (`M4N3.lean`),
-  `(3, 4)` (`M3N4.lean`), and `(2, 7)` (`M2N7.lean`,
-  [`collatz-unary.md`](collatz-unary.md)). Every formerly never-halting `C`
-  cell now sits at or above this antichain.
-- **Dominated halting `3x+1` machines:** Four binary/ternary machines found
-  and proved here earlier on 2026-12-26 at `(5, 3)`, `(4, 4)`, `(3, 7)`, and
-  `(2, 8)` (`M5N3.lean`, `M4N4.lean`, `M3N7.lean`, `M2N8.lean`, sharing
-  `Ternary.lean`; [`collatz-small.md`](collatz-small.md)), storing `n − 1` so
-  reaching `1` empties the digits.
+- **Active minimal halting `3x+1` antichain (`C✓`):** Madison's (`@madis_sins`)
+  four unary machines: `(7, 2)` ([`collatz-7x2.md`](collatz-7x2.md),
+  `M7N2.lean`), `(4, 3)` (`M4N3.lean`), `(3, 4)` (`M3N4.lean`), and `(2, 7)`
+  (`M2N7.lean`, [`collatz-unary.md`](collatz-unary.md)).
+- **Dominated halting `3x+1` machines:** Four binary/ternary machines proved
+  at `(5, 3)`, `(4, 4)`, `(3, 7)`, and `(2, 8)` (`M5N3.lean`, `M4N4.lean`,
+  `M3N7.lean`, `M2N8.lean`, sharing `Ternary.lean`;
+  [`collatz-small.md`](collatz-small.md)).
 
 ## Index of notes and data
 
 - [`one-state.md`](one-state.md) — Half-tape response calculus for `(1, n)`.
-- [`survey.md`](survey.md) — Early small-span surveys and orbit counts for
-  `(2, 2)`, `(3, 2)`, `(2, 3)`, and `(4, 2)`.
+- [`survey.md`](survey.md) — Small-span surveys and orbit counts for `(2, 2)`,
+  `(3, 2)`, `(2, 3)`, and `(4, 2)`.
 - [`certificates.md`](certificates.md) — Closed regular sets, weighted-automaton
   ranks, and exempt sets.
 - [`halters/README.md`](halters/README.md) — Hand analysis of the six
@@ -120,12 +117,10 @@ in the default `lake build`:
   `3x2-certs.txt.gz`, `4x2-certs-docket.txt.gz`), proved-docket TSVs, and
   uncertified `(4, 2)` lists.
 
-## Literature note on `(2, 3)` (2026-12-25)
+## Literature note on `(2, 3)`
 
-A search via Gemini on 2026-12-25 found no published or posted proof of
-arbitrary-input decidability for `TM(2, 3)` (and no machine-checked proof for
-`(2, 2)` or `(3, 2)` either; existing formalizations target blank-tape Busy
-Beavers or reversible TMs such as Yokoyama, `arXiv:2611.00153`). Both Woods &
-Neary's 2009 survey and Michel's 2015 survey list `TM(2, 3)` as claimed by
-Pavlotskaya (1973) without a published proof. Note that Kudlek (1996) uses
-`DTM(symbols, states)` order, so `DTM(2, 3)` there refers to `(3, 2)`.
+Both Woods & Neary's 2009 survey and Michel's 2015 survey list `TM(2, 3)` as
+claimed by Pavlotskaya (1973) without a published proof; no published or
+machine-checked arbitrary-input decidability proof for `(2, 3)` was found in
+the literature. Note that Kudlek (1996) uses `DTM(symbols, states)` order, so
+`DTM(2, 3)` there refers to `(3, 2)`.

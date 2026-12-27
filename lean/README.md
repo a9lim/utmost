@@ -132,7 +132,7 @@ All imported in `Universality.lean` (default build), each providing
 - `M8N3.lean` (`M8N3/{Program,Machine}.lean`) — Our `(8, 3)` (`U★`).
 - `M2N17.lean` — Our `(2, 17)` 2-tag machine (`R17`).
 - `M3N9.lean` — Kudlek & Rogozhin's `(3, 9)` (`U✓`).
-- `M5N5.lean` — Neary & Woods's `(5, 5)` (`U✓`, now dominated by `(4, 5)`).
+- `M5N5.lean` — Neary & Woods's `(5, 5)` (`U✓`).
 
 ---
 
