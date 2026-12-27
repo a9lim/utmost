@@ -1,159 +1,131 @@
 # Decidability Frontier (Lower Staircase)
 
-Goal: push the **decidable** boundary up-right by proving that the halting
-problem over **all finite input tapes** is decidable for new `(m, n)` classes
-of single-tape deterministic Turing machines.
+Work aimed at pushing the **decidable** boundary up-right: proving that the
+halting problem over **all start states and all finite-support initial tapes**
+is decidable for `(m, n)` classes of single-tape deterministic Turing
+machines—plus mapping the `3x+1` machines inside the open gap.
 
-## Formal target (`lean/Utmost/Decidability.lean`)
+## What a decidability proof looks like (`lean/Utmost/Decidability.lean`)
 
-A class `(m, n)` is settled as `D★` when a Lean module under
+A class `(m, n)` has a decidability proof when a Lean module under
 `lean/Decidability/` provides:
 
-1. A **computable** (total, executable, zero `Classical.choice` in the term)
-   decision function `decide : TM m n → Fin m → Tape n → Bool`.
-2. A zero-`sorry` Lean proof `DecidedBy decide`:
+1. A computable total decision function
+   `decide : TM m n → Fin m → Tape n → Bool` (no `noncomputable`, no
+   `Classical.choice` in the executable term).
+2. A zero-`sorry` proof `DecidedBy decide`:
    `∀ M q t, decide M q t = true ↔ Halts M (.running q t)`.
 
-Note that machines with zero `.halt` transitions trivially never halt on any
-input (`Utmost.not_halts_of_no_halt_trans`), so any decider can immediately
-return `false` on them and focus exclusively on machines with at least one
-`.halt` transition (matching Pavlotskaya's convention).
+Machines with zero `.halt` transitions trivially never halt
+(`Utmost.not_halts_of_no_halt_trans`), so class proofs filter them out up
+front and focus on symmetry-orbit representatives with at least one `.halt`
+transition (under `S_m × S_{n-1} × Z_2`: state permutation, non-blank symbol
+permutation, and left/right reflection).
 
-## From machines to a class (`lean/Utmost/Cell.lean`)
+## How classes are assembled
 
-A cell is proved from a table. `Utmost.Cell` numbers the machines of a class
-by their transition tables and asks the kernel, for every number, one of five
-things (`Cell.Row`):
+Two assembly mechanisms exist in `lean/Utmost/`:
 
-- a symmetry takes the machine to a smaller number;
-- the machine has no halting transition;
-- a structural family accepts it: a `Utmost.Family`, which is a boolean test
-  on the table with a decider that a theorem proves right for every machine
-  passing the test;
-- its entry in the table, a closed set and a rank, passes both checks;
-- a decider is filed under its number with a theorem of its own
-  (`Cell.Proved`), for a machine that needs an argument of another kind.
+- **Digit-tree class tables (`Utmost/Cell.lean`):** Used for `(2, 2)`,
+  `(2, 3)`, and `(3, 2)`. Machines are numbered in base `2mn + 1`, and
+  `Cell.sweep` walks the digit tree top-down, pruning subtrees as soon as
+  fixed digits guarantee a symmetry lowers every completion (`Cell.prunable`).
+  Every surviving orbit representative passes by one of: no halt transition,
+  a structural family (`Utmost.Family`), a checked closed regular set +
+  lexicographic weighted-automaton rank (`Utmost.Mitm` + `Utmost.Rank`), or an
+  individually proved decider (`Cell.Proved`). `utmost rank M N --lean …`
+  emits these tables and chunked kernel checks.
+- **Irreducible-core enumeration (`Utmost/Reduce.lean`, `Utmost/Enumerate.lean`):**
+  Built for `(4, 2)` (55,958,553 halting orbits—too large for a flat table)
+  and validated on `(3, 2)` (`Decidability.M3N2.ByCore`, 23 CPU-min vs. 2
+  CPU-h for the flat table). `Reduce` lowers reducible machines to `(m - 1, n)`,
+  and `Enumerate` walks least normal forms of strongly connected machines with
+  per-table route/certificate hints.
 
-`Cell.decidedBy_of_covered` turns those checks into `DecidedBy` for the
-decider `Cell.decide`. Only the least machine of each symmetry orbit with a
-halting transition that no family accepts needs an entry or a theorem, and
-those are what `utmost rank M N --families …` searches.
+A key lesson from `(2, 3)` ([`halters/README.md`](halters/README.md)): four of
+the six exponential-time `(2, 3)` machines have **non-regular halting sets**
+(halting compares two unbounded counts on opposite sides of the head). Rather
+than requiring a regular set `N` to equal the exact non-halting set, `Utmost`
+treats `N` as a closed, halt-free regular **attractor** paired with a
+lexicographic weighted-automaton rank over `ℕ` outside `N` (with optional
+exempt sets in `Utmost/Exempt.lean` and finite-state descent in
+`Utmost/Descent.lean`). The decider simply simulates until halt or entry into
+`N`.
 
-The kernel does not visit the numbers one by one. It walks the tree of
-tables digit by digit (`Cell.sweep`) and leaves a subtree as soon as the
-digits read so far show that one symmetry lowers every machine below
-(`Cell.prunable`), so the cost of a table is close to the cost of its
-certificates.
+## Proved classes
 
-`utmost rank M N --lean <Module> --lean-root lean --file-chunks J` emits the
-table and its checks as Lean modules; the cell's own module is then a
-definition and one line of proof. `lean/Decidability/M2N2.lean` is the first.
-`--families` names the families (`src/family.rs` mirrors each Lean test),
-`--certs` reads certificates from files in place of searching, and `--proved`
-reads the machines that have theorems of their own.
+- **`(1, n)` and `(m, 1)` (`D✓`):** Proved for all `n` and `m` in
+  `lean/Decidability/OneState.lean` (half-tape response calculus,
+  [`one-state.md`](one-state.md)) and `OneSymbol.lean`. `OneState.decide_restrict`
+  also decides any state of a larger machine that is never left.
+- **`(2, 2)` (`D✓`):** `Decidability.M2N2.decidedBy` (default build; 625
+  orbit certificates).
+- **`(2, 3)` (`D★`):** `Decidability.M2N3.decidedBy` (dedicated target
+  `lake build M2N3`, 11.5 CPU-h, 71 MB emitted from
+  `data/2x3-certs.txt.gz`). Settles Pavlotskaya's (1973) unpublished claim
+  across all 230,599 halting orbits: 139,471 by `Frontier` + `NeverLeft`,
+  91,117 by closed set + rank, and 11 by individual Lean theorems
+  ([`targets/2x3.md`](targets/2x3.md), [`targets/2x3-docket.md`](targets/2x3-docket.md)).
+- **`(3, 2)` (`D✓`):** `Decidability.M3N2.decidedBy` (`lake build M3N2`, 2
+  CPU-h, 5.6 MB emitted from `data/3x2-certs.txt.gz`; re-proves Pavlotskaya
+  1978 across 153,929 orbits: 145,667 by 6 families, 8,262 by closed set +
+  rank), plus the core-route re-proof `M3N2.ByCore` (`lake build M3N2Core`).
 
-## Strategy notes
+## Active target: `(4, 2)`
 
-- **Symmetry reduction first.** Before classifying `TM m n`, quotient by:
-  - state permutation (`m!`),
-  - non-blank symbol permutation (`(n-1)!`),
-  - left/right tape reflection (`×2`),
-  - dead/unreachable states and duplicate `.halt` transitions,
-  - trivial early exits (no `.halt` transition, or `.halt` unreachable in the
-    state-transition graph).
-- **Automated decider ladder in Rust, certificate checking in Lean.** Just as
-  `blam` separates untrusted certificate discovery (`src/`) from kernel
-  verification (`lean/`), the cleanest path for `(2, 3)` and `(4, 2)` is to
-  partition normalized machines into structural classes whose halting problem
-  over arbitrary finite inputs is decided by a small number of reusable,
-  kernel-verified decision procedures (e.g., bounded-reversal / crossing-sequence
-  regularity, 1-counter / pushdown reductions, monotone tape-sweep invariants,
-  bounded-space / linear-bounded automata reductions).
-- **Stress-test every candidate lemma.** Before formalizing a structural
-  decider for a machine family in Lean, fuzz it across thousands of random and
-  adversarial finite input tapes using `utmost` in Rust.
+`(4, 2)` is the lone open cell in the gap with no known Collatz-like machine.
+`Decidability.M4N2.decidedBy_of_core` (`lean/Decidability/M4N2/Core.lean`)
+reduces it via `(3, 2)` and 18 proved structural routes to a strongly
+connected core of **≤ 85,809** orbits (down from 55,958,553). Of those, 79,973
+already have Rust-checked 5 s closed-set + rank certificates, and a prototype
+margin-typing family (`docket4x2/trail.py`) settles 4,586 of the remaining
+5,836, leaving **≤ 1,250** uncertified orbits and 9 open sample docket
+machines (6 zigzags, `CounterC.FrontierHalts`, 1 glider, 1 bouncer). See
+[`targets/4x2.md`](targets/4x2.md),
+[`targets/4x2-structure.md`](targets/4x2-structure.md),
+[`targets/4x2-docket.md`](targets/4x2-docket.md), and
+[`targets/4x2-enumeration.md`](targets/4x2-enumeration.md).
 
-## Class theorems
+## `3x+1` machines in the gap (`lean/Decidability/Collatz/`)
 
-- [`one-state.md`](one-state.md) — every class `(m, 1)` and every class
-  `(1, n)` is decidable, proved in Lean (`lean/Decidability/OneSymbol.lean`,
-  `lean/Decidability/OneState.lean`). Both lie outside the frontier table. The
-  one-state decider also settles any state of a larger machine that no
-  transition leaves (`OneState.decide_restrict`).
-- [`targets/2x3-structure.md`](targets/2x3-structure.md) — the `(2, 3)` class
-  split by the shape of the transition table, one argument per case. Two of
-  the cases are theorems for every class at once: machines that never move
-  the same way twice in a row (`lean/Utmost/Frontier.lean`), and two-state
-  machines in which one state cannot reach the other
-  (`lean/Decidability/NeverLeft.lean`). `lean/Utmost/Family.lean` is the form
-  in which such a theorem can stand in a class table. The counts come from
-  [`structure/`](structure/).
+These are hardness witnesses rather than decidability proofs—each proves
+`halts_iff_collatz : 1 ≤ n → (HaltsFrom machine qA (startTape n) ↔ ∃ k, iter collatz k n = 1)`
+in the default `lake build`:
 
-## Literature check for `(2, 3)` (2026-12-25)
+- **Minimal halting `3x+1` antichain (`C✓`):** Madison's (`@madis_sins`) four
+  unary machines, all proved here on 2026-12-26: `(7, 2)`
+  ([`collatz-7x2.md`](collatz-7x2.md), `M7N2.lean`), `(4, 3)` (`M4N3.lean`),
+  `(3, 4)` (`M3N4.lean`), and `(2, 7)` (`M2N7.lean`,
+  [`collatz-unary.md`](collatz-unary.md)). Every formerly never-halting `C`
+  cell now sits at or above this antichain.
+- **Dominated halting `3x+1` machines:** Four binary/ternary machines found
+  and proved here earlier on 2026-12-26 at `(5, 3)`, `(4, 4)`, `(3, 7)`, and
+  `(2, 8)` (`M5N3.lean`, `M4N4.lean`, `M3N7.lean`, `M2N8.lean`, sharing
+  `Ternary.lean`; [`collatz-small.md`](collatz-small.md)), storing `n − 1` so
+  reaching `1` empties the digits.
 
-A web search run through Gemini on 2026-12-25 found no published or posted
-proof that halting is decidable for every `(2, 3)` machine on every finite
-input, and no machine-checked proof of that for `(2, 2)` or `(3, 2)` either.
-What it found for these classes is restricted to the blank tape (the busy
-beaver values, in Coq and Lean) or to reversible machines (T. Yokoyama,
-arXiv:2611.00153, with a Lean 4 development: halting on finite inputs is
-decidable for reversible machines with at most two states). It reported
-that Kudlek (1996) covers `(2, 2)` and not `(2, 3)` or `(3, 2)`, and warned
-that Kudlek writes `DTM(symbols, states)`, so that the `DTM(2, 3)` of a
-review of that paper is `(3, 2)` here. A negative search cannot rule out
-work that is not indexed, and Pavlotskaya's Russian papers were not
-reached.
+## Index of notes and data
 
-Two of its sources were opened here. Woods and Neary's survey (2009) says
-Pavlotskaya "claimed [...], without publishing a proof" the two-state
-three-symbol case, and P. Michel's survey of small machines lists the
-decidability of `TM(2, 3)` as Pavlotskaya's, "(unpublished)". The rest of
-its report was not checked here.
+- [`one-state.md`](one-state.md) — Half-tape response calculus for `(1, n)`.
+- [`survey.md`](survey.md) — Early small-span surveys and orbit counts for
+  `(2, 2)`, `(3, 2)`, `(2, 3)`, and `(4, 2)`.
+- [`certificates.md`](certificates.md) — Closed regular sets, weighted-automaton
+  ranks, and exempt sets.
+- [`halters/README.md`](halters/README.md) — Hand analysis of the six
+  exponential-time `(2, 3)` machines and proof that four halting sets are
+  non-regular.
+- [`targets/2x3-structure.md`](targets/2x3-structure.md) — Structural case
+  split of `(2, 3)` and family counts (from [`structure/`](structure/)).
+- [`data/`](data/) — Compressed certificate stores (`2x3-certs.txt.gz`,
+  `3x2-certs.txt.gz`, `4x2-certs-docket.txt.gz`), proved-docket TSVs, and
+  uncertified `(4, 2)` lists.
 
-## Measurements
+## Literature note on `(2, 3)` (2026-12-25)
 
-- [`survey.md`](survey.md) — orbit counts for `(2, 2)`, `(3, 2)`, `(2, 3)`,
-  `(4, 2)` and an arbitrary-input survey of each at small spans: nothing is
-  left open in the first three, and 44 machines in `(4, 2)`.
-- [`certificates.md`](certificates.md) — what a Lean proof for one machine is
-  made of: a closed regular set and a lexicographic rank outside it, both
-  built and kernel-checked, and the six slow `(2, 3)` machines decided that
-  way. Its last part is the exempt set, a third part for machines with no
-  such rank, and the three `(4, 2)` machines decided with it.
-- [`halters/`](halters/README.md) — a hand analysis of those six machines:
-  how each computes, which configurations halt, and why four of the halting
-  sets are not regular.
-- [`data/`](data/) — the `(4, 2)` machines with unresolved runs at span 8 (44,
-  all since settled) and at span 10 (153), with the results of the
-  side-automaton search on them.
-
-## `3x+1` machines
-
-- [`collatz-7x2.md`](collatz-7x2.md) — not a decidability result: a machine
-  with seven states and two symbols that halts on `1^n` exactly when the
-  `3x+1` orbit of `n` reaches 1 (posted by Madison, 2026-12-17; proved here
-  on 2026-12-26, `lean/Decidability/Collatz/M7N2.lean`). It is why the
-  binary column of the table carries `C!` from `(7, 2)` up.
-- [`collatz-unary.md`](collatz-unary.md) — Madison's machines at `(4, 3)`,
-  `(3, 4)` and `(2, 7)`, sent with no encoding: how each runs, worked out
-  here. All three are unary, from the start of her `(7, 2)`, and all three
-  are proved (`lean/Decidability/Collatz/M4N3.lean`, `M3N4.lean`,
-  `M2N7.lean`). With the `(7, 2)` they are the lowest cells with a halting
-  `3x+1` machine.
-- [`collatz-small.md`](collatz-small.md) — four halting `3x+1` machines
-  found here the same day, at `(5, 3)`, `(4, 4)`, `(3, 7)` and `(2, 8)`,
-  all proved (`lean/Decidability/Collatz/`): they hold `n - 1` in binary or
-  ternary, so that reaching 1 is the number running out of digits. Also
-  the cells where no machine was found, and why. `collatz/` has the test
-  scripts and the notes of the two proof lanes.
-
-## Active targets
-
-- [`targets/2x3.md`](targets/2x3.md) — Pavlotskaya's (1973) unpublished
-  decidability claim for `(2, 3)`. Done on 2026-12-25:
-  `Decidability.M2N3.decidedBy`, and `Decidability.M3N2.decidedBy` for
-  `(3, 2)`; `../lean/README.md` has the commands, and
-  [`targets/2x3-docket.md`](targets/2x3-docket.md) the machines that took a
-  proof of their own.
-- [`targets/4x2.md`](targets/4x2.md) — Attack `(4, 2)`, the lone cell in the
-  entire gap with no known Collatz-like machine.
+A search via Gemini on 2026-12-25 found no published or posted proof of
+arbitrary-input decidability for `TM(2, 3)` (and no machine-checked proof for
+`(2, 2)` or `(3, 2)` either; existing formalizations target blank-tape Busy
+Beavers or reversible TMs such as Yokoyama, `arXiv:2611.00153`). Both Woods &
+Neary's 2009 survey and Michel's 2015 survey list `TM(2, 3)` as claimed by
+Pavlotskaya (1973) without a published proof. Note that Kudlek (1996) uses
+`DTM(symbols, states)` order, so `DTM(2, 3)` there refers to `(3, 2)`.

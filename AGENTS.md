@@ -1,110 +1,128 @@
 # Working in `utmost`
 
-Companion to `blam`, aimed at closing the gap between **decidable** and
-**standard universal** single-tape deterministic Turing machines from both
-directions. `README.md` holds the public map and live frontier table;
-`docs/STATUS.md` is the single authority for moving progress, verified
-antichains, and the open docket.
+Companion to [`blam`](https://github.com/a9lim/blam), exploring the frontier
+between **decidable** and **standard universal** single-tape deterministic
+Turing machines from both directions.
 
-Read `docs/STATUS.md` and the relevant direction README (`decidability/README.md`
-or `universality/README.md`) before starting work.
+- [`README.md`](README.md) holds the public overview and live `[2, 14]²`
+  frontier table.
+- [`docs/STATUS.md`](docs/STATUS.md) tracks the active antichains, verified
+  proofs, provenance, and open docket.
+- [`decidability/README.md`](decidability/README.md),
+  [`universality/README.md`](universality/README.md), and
+  [`lean/README.md`](lean/README.md) describe each side of the project and the
+  Lean formalization.
+- [`writeups/frontier.tex`](writeups/frontier.tex) is the LaTeX writeup
+  (published at <https://a9l.im/blog/small-turing-machine-frontier>).
 
-## Ground rules
+## The Turing machine model
 
-- **Lean kernel is the sole bar for moving a table cell.** A cell in `README.md`
-  only flips to `D★` or `U★` once a zero-`sorry`, standalone Lean 4 proof in
-  `lean/` builds cleanly with `cd lean && lake build` and passes an axiom audit
-  (`propext`, `Quot.sound`, and — only in proofs, never in computable deciders
-  or encoders — `Classical.choice`). No Mathlib dependency; keep kernel builds
-  fast and self-contained.
-- **Classes proved by an emitted table have a build of their own.** An
-  observation and a call, 2026-12-25. The proofs of `(2, 3)` and `(3, 2)` are
-  tables of certificates, 71 MB and 5.6 MB of emitted Lean and 11.5 and 2
-  CPU-hours of kernel time, so they are neither committed nor part of the
-  default `lake build`: `lean/README.md` gives the command that emits each
-  from the certificates in `decidability/data/`, and `lake build M2N3` and
-  `lake build M3N2` check them and print the axioms. For those two cells that
-  build, at the commit that flips the cell, is what the rule above means by
-  `lake build`. Claude made this call while a9 was away; if a9 wants the
-  tables committed or in the default build, the cells stand either way and
-  only the wiring changes.
-- **Strict standard model — no weak-universality loopholes.** Every machine in
-  `Utmost.TM m n` runs on a finite-support bi-infinite tape (`Utmost.Tape n`,
-  blank symbol `0` outside finite support) with an explicit halting action.
-  Weakly or semi-weakly universal constructions (infinite periodic tape
-  backgrounds) are out of scope for flipping `U` cells in `README.md`.
-- **Single authoritative convention across Rust and Lean:**
-  - States are `0 .. m-1` (`A`, `B`, … in standard text format; initial state
-    is `0` = `A` unless a theorem quantifies over all states).
-  - Symbols are `0 .. n-1` (`0` is always the blank symbol).
-  - Moves are `L` (left) and `R` (right); no stay-put move.
-  - A transition is either `.halt` or `.step write dir next`.
-  - Taking `.halt` transitions `.running q t` to `.halted t` in **one step**
-    without modifying the tape. Note: bbchallenge strings like `1RZ` specify a
-    write/move on the halting transition; both `---` and `*Z` parse to
-    `Action::Halt`, matching bbchallenge halting *step counts* (`BB(2)=6`,
-    `BB(3)=21`, `BB(4)=107`, `BB(2,3)=38`, `BB(2,4)=3,932,964`) while leaving
-    the final tape unchanged on the halting step.
-- **Rust verification bar:** any change to `src/` must pass
-  `cargo test --release` (which differential-tests `machine` against
-  `reference` and checks known benchmark TMs). Keep the core crate free of
-  unnecessary dependencies and keep every simulator total (fuel-bounded,
-  typed `Outcome`, never hangs).
-- **Use `utmost lean` to emit machine literals.** Never hand-transcribe a
-  transition table into Lean when `cargo run --release -- lean <spec>` can emit
-  it directly; pin the machine string in a doc comment alongside the Lean def.
+Rust (`src/`) and Lean (`lean/Utmost/TM.lean`, `lean/Utmost/Halting.lean`)
+share one exact definition of a single-tape deterministic machine `TM m n`:
 
-## Reasoning before compute
+- **States:** `0 .. m - 1` (`A`, `B`, … in standard text format; `0` = `A`
+  is the default start state unless a theorem quantifies over all states).
+- **Symbols:** `0 .. n - 1`, where `0` is always the blank symbol.
+- **Tape:** Finite-support bi-infinite zipper (`Utmost.Tape n`), implicitly
+  blank (`0`) outside finite support.
+- **Moves:** `L` (left) and `R` (right); no stay-put move.
+- **Transitions:** Either `.halt` or `.step write dir next`. Taking `.halt`
+  moves `.running q t` to `.halted t` in **one step** without modifying the
+  tape. Standard-format strings parse both `---` and bbchallenge's `*Z`
+  notation to `Action::Halt`, matching bbchallenge halting step counts
+  (`BB(2) = 6`, `BB(3) = 21`, `BB(4) = 107`, `BB(2, 3) = 38`,
+  `BB(2, 4) = 3,932,964`) while leaving the final tape untouched on the
+  halting step.
 
-An observation from 2026-12-24, with advice from a9 that followed it. The
-first day's work leaned on surveys: every start configuration up to a span,
-over whole classes, then searches over what they left. They sized the classes
-and found the hard machines. They did not explain any of them, and the runs
-kept growing: hours for `(4, 2)` at span 10, then more than ten minutes a
-machine for a search whose usual answer was "still open". What changed the
-plan that day was a hand analysis of six machines, which showed that their
-halting sets are not regular and what kind of proof would work instead.
+This is the **standard** model of Woods & Neary: finite-support initial tape
+on an all-blank background with an explicit halting transition. Semi-weakly
+universal machines (one-sided periodic background), weakly universal machines
+(two-sided periodic backgrounds), and non-periodic infinite-background
+machines (such as Wolfram's `(2, 3)`) are distinct models and do not establish
+standard universality in `README.md`.
 
-a9's advice, for every agent here: avoid exhaustive or brute-force searches
-and runs longer than about ten minutes; reason through the problem directly
-and use Lean. Proof work on `blam` got bogged down the same way. A short
-computation as a probe (a trace, a count, one certificate) has been useful
-throughout and is a different thing.
+## Verification, builds, and table marks
 
-## Writing as you go
+### Lean 4 (`lean/`)
 
-An observation from 2026-12-25, with a request from a9 that followed it. Seven
-subagents were exploring the universality frontier in parallel when a stray
-click on the app's "stop all subagents" button ended them, 75 minutes in. A
-stopped agent cannot be resumed, its transcript keeps tool calls but not its
-reasoning, and none of the seven had yet written a line to its notes file. The
-whole stretch, about 16% of a9's usage, left nothing behind.
+The formalization is standalone Lean 4 (`lean/lean-toolchain`, currently
+`v4.32.2`), with no Mathlib dependency and zero `sorry`.
 
-a9's request, for every agent here: write work down as it goes, partial
-progress included. A notes file under `decidability/` or `universality/`,
-started at the outset and appended after each finding, dead end or long
-stretch of reasoning, costs little and survives a stop, a crash or a context
-limit. A brief to a subagent can ask for the same.
+- **Default build:** `cd lean && lake build` checks `Utmost`, `Decidability`,
+  and `Universality` (~149 jobs, ~8–9 CPU-minutes from scratch on Linux).
+- **Axioms and computability:** Executable deciders (`DecidedBy`) and UTM
+  encoders (`UniformUTMWitness`, `StandardUTMWitness`) are written computably
+  (depending only on `propext` and `Quot.sound`); proofs occasionally use
+  `Classical.choice`. `#print axioms` is the standard sanity check.
+- **Emitted class tables (`M2N3`, `M3N2`, `M3N2Core`):** The decidability
+  proofs of `(2, 3)` and `(3, 2)` are large emitted certificate tables (71 MB /
+  11.5 CPU-hours and 5.6 MB / 2 CPU-hours), so they are generated
+  deterministically from `decidability/data/*.txt.gz` rather than committed or
+  included in the default `lake build`. [`lean/README.md`](lean/README.md) has
+  the exact emission and Lake commands (`lake build M2N3`, `lake build M3N2`,
+  `lake build M3N2Core`).
 
-## Multi-agent coordination
+### Rust (`src/`)
 
-Multiple agents (Claude, Gemini, GPT) may work in this repo across sessions on
-both frontiers:
+The Rust crate (`utmost` on crates.io) has zero external dependencies and
+packs only `src/`, `Cargo.toml`, `README.md`, and `LICENSE`.
 
-- Keep exploratory notes, failed attempts, and target-specific proof plans
-  inside `decidability/` or `universality/` (never clutter the repo root).
-- Put each new cell's Lean formalization in its own module under
-  `lean/Decidability/` (e.g. `lean/Decidability/M2N3.lean`, `M4N2.lean`) or
-  `lean/Universality/` (e.g. `lean/Universality/M2N17.lean`, `M14N2.lean`), and
-  import it from `lean/Decidability.lean` or `lean/Universality.lean` only once
-  it builds cleanly with zero `sorry`.
-- Before flipping any cell in `README.md`, check:
-  1. `cd lean && lake build` succeeds with zero warnings/errors and zero `sorry`.
-  2. `#print axioms` on the main theorem shows only standard Lean axioms, and
-     the decider/encoder function itself is computable (no `noncomputable`, no
-     `Classical.choice` in the executable term).
-  3. Update `README.md` (table + key/footnotes) and `docs/STATUS.md` together.
-- Do not edit `lean/Utmost/TM.lean` or `lean/Utmost/Halting.lean` definitions
-  lightly — every downstream proof depends on them. If you need a new shared
-  intermediate model (e.g., `Utmost/TwoTag.lean`, `Utmost/BiTag.lean`,
-  `Utmost/Counter.lean`), add it as a clean additive module under `lean/Utmost/`.
+- `cargo test --release` runs 91 tests including differential testing of the
+  fast simulator (`machine.rs`) against the naive spec (`reference.rs`),
+  symmetry enumeration, certificate search/checkers, and benchmark UTMs.
+- Every simulator in `src/` is fuel-bounded and returns a typed outcome rather
+  than hanging.
+- GitHub Actions CI (`.github/workflows/ci.yml`, Rust-only) checks
+  `cargo fmt --all --check`, `cargo clippy --all-targets -- -D warnings`,
+  `RUSTDOCFLAGS="-D warnings" cargo doc --no-deps`, `cargo package --list`,
+  and `cargo test --release`.
+- `utmost lean <spec>` emits Lean transition-table literals directly from
+  standard-format strings; pinning the standard string in a doc comment beside
+  the Lean `def` makes tables easy to cross-check and avoids transcription
+  typos.
+
+### Frontier table marks (`README.md`)
+
+In the `[2, 14]²` table, `★` marks cells proved for the first time here
+(`D★`, `U★`), `✓` marks previously known machines or claims directly
+Lean-verified here (`D✓`, `C✓`, `U✓`), `U·` marks cells implied by a
+Lean-verified universal cell via monotonicity, `U` marks literature-only
+standard UTMs, and `C!` marks open cells dominating a `C✓` halting `3x+1`
+machine.
+
+## Codebase structure and coupling
+
+- `lean/Utmost/TM.lean` and `lean/Utmost/Halting.lean` sit underneath every
+  downstream proof; editing their core definitions invalidates the whole
+  build. Shared intermediate models (`TwoTag`, `BiTag`, `GeneraTag`,
+  `GrillTag`, `GrillTagSpaced`, `NearyWoods`) and decidability families live
+  as standalone additive modules under `lean/Utmost/`.
+- Per-cell proofs live in their own modules under `lean/Decidability/` (and
+  `lean/Decidability/Collatz/`) or `lean/Universality/`, imported by
+  `lean/Decidability.lean` or `lean/Universality.lean`.
+- Exploratory notes, dead ends, proof plans, and scratch scripts live under
+  `decidability/` and `universality/` (leaving the repo root uncluttered
+  across multi-agent sessions).
+
+## Notes from earlier sessions
+
+- **Reasoning vs. brute-force compute (2026-12-24):** Early work leaned on
+  wide-span surveys and multi-hour searches that sized classes without
+  explaining the hard machines. Hand analysis of six `(2, 3)` machines
+  revealed that four had non-regular halting sets, which unlocked the
+  attractor + weighted-automaton rank architecture that settled `(2, 3)` and
+  `(3, 2)`. Short computational probes (a trace, a count, one certificate, a
+  few seconds to a few minutes) have consistently paid off far more than
+  long exhaustive runs.
+- **Writing partial progress down (2026-12-25):** Seven parallel subagents
+  exploring the universality frontier were ended 75 minutes in by a stray
+  click on "stop all subagents"; none had written to a notes file yet, so all
+  their reasoning was lost. Appending findings and dead ends to a notes file
+  under `decidability/` or `universality/` as work goes survives stops,
+  crashes, and context limits.
+- **Where small-TM prior art actually lives (2026-12-25–26):** Standard
+  academic web searches missed ais523's 2023 `(2, 14)` UTM (Code Golf Stack
+  Exchange / esolangs.org), haskallcurry's 2026 `(2, 13)` UTM (GitHub), and
+  Madison's 2026 unary `3x+1` machines (X). Checking esolangs.org, Code Golf /
+  CSTheory Stack Exchange, bbchallenge wiki/forum, GitHub, and X catches work
+  that never appears on arXiv or in TCS journals.

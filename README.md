@@ -75,7 +75,7 @@ The two decidable families are kernel-checked here for every `n` and every `m`
 
 ## Repository map
 
-- [`AGENTS.md`](AGENTS.md) — Ground rules, canonical TM semantics, verification bar, and multi-agent workflow.
+- [`AGENTS.md`](AGENTS.md) — Repo orientation: canonical TM semantics, verification and build setup, codebase structure, and notes from earlier sessions.
 - [`docs/STATUS.md`](docs/STATUS.md) — Single authority for active antichains, verified proof boundaries, and ordered docket.
 - [`decidability/`](decidability/README.md) — Bottom-up work expanding the decidable staircase (`(2,3)` and `(3,2)` done; `(4,2)` next), and the `3x+1` machines of the gap.
 - [`universality/`](universality/README.md) — Top-down work shrinking the standard UTM staircase (`(2,13)`, `(15,2)`, `(3,8)`, `(4,6)`, `(5,5)`, `(6,4)`, `(8,3)`).
