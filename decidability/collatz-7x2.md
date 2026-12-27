@@ -117,7 +117,8 @@ takes it to a form for `T v`, and `halts_iff_of_simulation` turns that into
 `reaches_one_iff` passes from `T` to the usual map.
 
 The kernel also runs the machine on `1^3`: not halted after 85 steps, halted
-after 86.
+after 86. A fresh clone at commit `1f4d48e` on jobe (x86-64 Linux) builds
+from scratch and prints the same axioms.
 
 One thing the proof cost that the hand argument did not: `omega` closing a
 goal that is not arithmetic (a case that cannot happen) brings in

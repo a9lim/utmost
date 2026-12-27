@@ -180,9 +180,11 @@ Last updated: 2026-12-26.
   word with a Grill Tag reference, 380 halts each at the step the reference
   empties, all 26 entries reached, and the source's example at its stated
   2,488 steps. The kernel evaluates six small runs to their exact halting
-  step. Not done: their project was not built here, so this says nothing
-  about whether their proof checks; and no build from scratch on jobe yet.
-  No person has read the proof.
+  step. A fresh clone at commit `1f4d48e` on jobe (x86-64 Linux, Lean
+  4.32.2) builds from scratch, 141 jobs, no warning, 8.6 CPU-minutes, and
+  prints the same axioms. Not done: their project was not built here, so
+  this says nothing about whether their proof checks. No person has read
+  the proof.
 
 - **Lean-verified in this repo, machine and argument by ais523:** `(2, 14)`
   (2026-12-25). The machine
@@ -355,8 +357,9 @@ Last updated: 2026-12-26.
   So `(7, 2)`, `(8, 2)` and `(9, 2)` go from `c` to `C!` and `(10, 2)`,
   `(11, 2)` and `(12, 2)` from `C` to `C!`. No cell leaves the gap; `(5, 2)`
   and `(6, 2)` keep `c`. Michel's machines write numbers in binary and this
-  one in unary, which the flag does not ask about. No person has read the
-  proof.
+  one in unary, which the flag does not ask about. The build from scratch
+  on jobe at commit `1f4d48e` (under `(2, 13)` above) covers this theorem
+  and prints the same axioms. No person has read the proof.
 
 ## Ordered docket
 
