@@ -134,6 +134,12 @@ its report was not checked here.
   `3x+1` orbit of `n` reaches 1 (posted by Madison, 2026-12-17; proved here
   on 2026-12-26, `lean/Decidability/Collatz/M7N2.lean`). It is why the
   binary column of the table carries `C!` from `(7, 2)` up.
+- [`collatz-small.md`](collatz-small.md) — four halting `3x+1` machines
+  found here the same day, at `(5, 3)`, `(4, 4)`, `(3, 7)` and `(2, 8)`,
+  all proved (`lean/Decidability/Collatz/`): they hold `n - 1` in binary or
+  ternary, so that reaching 1 is the number running out of digits. Also
+  the cells where no machine was found, and why. `collatz/` has the test
+  scripts and the notes of the two proof lanes.
 
 ## Active targets
 

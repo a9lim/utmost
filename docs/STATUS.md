@@ -333,11 +333,57 @@ Last updated: 2026-12-26.
   `(2, 4)` (Michel 1993/2004/2014). Every cell in the gap **except `(4, 2)`**
   dominates one of these three.
 - **Exact `3x+1` never-halting:** minimal antichain `(10, 2)`, `(5, 3)`,
-  `(3, 4)`, `(2, 8)` (Baiocchi; Margenstern; Michel 2014). `(10, 2)` is now
-  under `(7, 2)` below.
-- **Exact `3x+1` halting on `2 ↔ 1`:** minimal antichain `(7, 2)`, `(6, 3)`,
-  `(5, 4)` strictly inside the gap. `(6, 3)` and `(5, 4)` are Michel's
-  (2014), as was `(13, 2)`.
+  `(3, 4)`, `(2, 8)` (Baiocchi; Margenstern; Michel 2014). Three of the four
+  now hold or lie above a halting machine (below), so the cells left with
+  this mark alone are `(3, 4)`, `(3, 5)`, `(3, 6)`.
+- **Exact `3x+1` halting on `2 ↔ 1`:** minimal antichain `(7, 2)`, `(5, 3)`,
+  `(4, 4)`, `(3, 7)`, `(2, 8)`, all five proved here on 2026-12-26. Until
+  that day it was Michel's (2014): `(13, 2)`, `(6, 3)`, `(5, 4)`, with
+  `(4, 6)` and `(3, 10)` outside the gap.
+- **`(5, 3)`, `(4, 4)`, `(3, 7)`, `(2, 8)`, found and proved here
+  (2026-12-26).** Nine cells go from `C` to `C!`: `(5, 3)`, `(4, 4)`,
+  `(4, 5)`, `(3, 7)` and `(2, 8)` to `(2, 12)`. No cell leaves the gap.
+
+  | cell | table | start for `n` | halt |
+  |---|---|---|---|
+  | `(5, 3)` | `---0LC0LA_0RE1LB2LC_2RE2LB1LD_1LC1LC2LD_0LA1RE2RE` | `A` on the last digit of `n - 1` in binary | `(A, blank)` |
+  | `(4, 4)` | `---0RA0RC2RB_2LD1RB1RC2RB_0LD2RC3RB3RC_0RA1LD2LD3LD` | `A` on the first digit of `n - 1` in ternary | `(A, blank)` |
+  | `(3, 7)` | `---1RA2LA1RC5RB3LA4LA_3LA---2RB2RC5RB------_0LA---5RC6RB6RC------` | `A` on a wall, then `n - 1` in ternary | `(A, blank)` |
+  | `(2, 8)` | `3LA1RA5RA5RB6RA2LA3LA4LA_0LB---6RB7RA7RB2LB3LA4LA` | `A` on a marker, then `n - 1` in ternary, one digit at least | `(B, marker)` |
+
+  Each has a theorem `halts_iff_collatz : 1 ≤ n → (HaltsFrom machine qA
+  (startTape n) ↔ ∃ k, iter collatz k n = 1)` in
+  `lean/Decidability/Collatz/M5N3.lean`, `M4N4.lean`, `M3N7.lean`,
+  `M2N8.lean` (the ternary three share `Ternary.lean`), with `startTape`
+  computable; axioms `propext`, `Quot.sound`; in the default build (146
+  jobs, no warning, on the Mac; no build from scratch elsewhere).
+
+  The idea they share: hold `m = n - 1`. Then `m` odd goes to `(m - 1) / 2`
+  and `m` even to `3 (m / 2) + 1`, and `n = 1` is the number with no digit
+  left, which a machine sees without a test of its own. In ternary one
+  sweep to the right halves with the remainder in the state; in binary the
+  work is at the low end, one step for an odd `m` and a tripling sweep with
+  the carry in the state for an even one. Design notes and what did not
+  fit: `decidability/collatz-small.md`.
+
+  How they came about: a design lane (a Claude agent, 42 minutes) asked for
+  halting `3x+1` machines below the antichain, after the `(7, 2)` machine
+  showed that the halt can be cheap. Checked before the proofs by the
+  lane's test (every `n ≤ 3000` and seven large starts) and by one written
+  separately from the table strings (every `n ≤ 1500` and five large
+  starts): the rest configurations of each run are the orbit of `n` in
+  order, and the halt comes right after the last and at the stated entry.
+  Then two proof lanes, 10 and 13 minutes; each machine literal is the
+  emitter's, and the kernel evaluates the step counts for `n = 1 … 9` and
+  27. The `(5, 3)` proof found that one entry, `(B, blank)`, is never read:
+  the theorem holds for any table that agrees elsewhere
+  (`halts_iff_collatz_of_agrees`). `(4, 4)` has one such entry and `(3, 7)`
+  six.
+
+  Not found: `(3, 4)` to `(3, 6)`, `(4, 3)`, `(2, 7)`, `(6, 2)`; the reasons
+  in the notes are by hand. `(3, 6)` stops one entry short. Not done: no
+  search for earlier machines in these cells; the reading of Michel's
+  machines in the notes is from memory. No person has read the proofs.
 - **`(7, 2)`, proved here (2026-12-26).** The machine
   `1LE0RB_1RF1RC_1LD0RC_0LE0RA_1LA1LB_0RZ1RG_1LC0RG`, started in `A` on the
   first cell of a block of `n ≥ 1` ones on a blank tape, halts exactly when

@@ -442,6 +442,21 @@ UTM encoders (`StandardUTMWitness` / `UniformUTMWitness`) must be computable
   (`reaches_one_iff`). Imported by `Decidability.lean` so that the default
   build checks it; it is what the table's `C!` at `(7, 2)` rests on. Axioms:
   `propext`, `Quot.sound`.
+- `Decidability/Collatz/M5N3.lean`, `M4N4.lean`, `M3N7.lean`, `M2N8.lean`
+  — four more machines of the same kind, found here on 2026-12-26, each
+  with `halts_iff_collatz : 1 ≤ n → (HaltsFrom machine qA (startTape n) ↔
+  ∃ k, iter collatz k n = 1)` for a computable `startTape`. They hold
+  `n - 1` in binary (`M5N3`, head on the last digit, a tripling sweep with
+  the carry in the state: `carry_sweep`) or in ternary (the other three, a
+  halving sweep with the remainder in the state). `Collatz/Ternary.lean`
+  has what the ternary three share: digit lists and their value, the
+  halving transducer and its identity, one round as arithmetic
+  (`val_next`), the sweep and the walk back for any machine and symbol
+  coding, and `halts_iff_of_rounds`. `M5N3` also proves its theorem for
+  every table that agrees with the machine outside one entry it never
+  reads (`halts_iff_collatz_of_agrees`). The map `collatz` and the passage
+  from the shortcut map are those of `M7N2`. Axioms: `propext`,
+  `Quot.sound`.
 - `Universality.lean` — Root import for proved standard UTM cells (`Universality/M2N17.lean`, `M14N2.lean`, …).
 - `Universality/M2N14.lean` — ais523's machine with 2 states and 14 symbols
   (2023): `M2N14.uniformWitness : UniformUTMWitness M2N14.machine` (and

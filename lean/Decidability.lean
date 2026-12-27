@@ -45,6 +45,11 @@ import Decidability.M4N2.Docket.Zigzag1
 import Decidability.M4N2.Docket.Zigzag8
 import Decidability.M4N2.Core
 import Decidability.Collatz.M7N2
+import Decidability.Collatz.M5N3
+import Decidability.Collatz.Ternary
+import Decidability.Collatz.M4N4
+import Decidability.Collatz.M3N7
+import Decidability.Collatz.M2N8
 
 -- Import completed, zero-sorry decidability proofs here, e.g.:
 -- import Decidability.M4N2

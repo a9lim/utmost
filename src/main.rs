@@ -200,9 +200,10 @@ fn print_table() {
     // Claimed and neither refereed nor kernel-checked. None at present.
     const STD_UTM_CLAIMED: &[(u8, u8)] = &[];
     const DECIDED_LEAN: &[(u8, u8)] = &[(2, 2), (2, 3), (3, 2)];
-    // `(7, 2)`: `lean/Decidability/Collatz/M7N2.lean`; before it `(13, 2)`, Michel 2014.
-    const COLLATZ_HALT: &[(u8, u8)] = &[(3, 10), (4, 6), (5, 4), (6, 3), (7, 2)];
-    const COLLATZ_INF: &[(u8, u8)] = &[(2, 8), (3, 4), (5, 3), (10, 2)];
+    // All five proved in `lean/Decidability/Collatz/` (2026-12-26). Before them Michel 2014:
+    // `(13, 2)`, `(6, 3)`, `(5, 4)`, `(4, 6)`, `(3, 10)`.
+    const COLLATZ_HALT: &[(u8, u8)] = &[(2, 8), (3, 7), (4, 4), (5, 3), (7, 2)];
+    const COLLATZ_INF: &[(u8, u8)] = &[(3, 4)];
     const COLLATZ_LIKE: &[(u8, u8)] = &[(2, 4), (3, 3), (5, 2)];
 
     let dominates = |m: u8, n: u8, list: &[(u8, u8)]| list.iter().any(|&(a, b)| m >= a && n >= b);
