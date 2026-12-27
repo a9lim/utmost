@@ -122,6 +122,11 @@ no padding) gave `D1` at 14 symbols and `D6` at 13 with no halt
   (`n` pairs and one single). The price is a register symbol standing in
   the word, where its entries are fixed: state 0 passes left and toggles
   it, state 1 passes `P` and bounces on `p`.
+- **Run since** (`grill/recut-2x12.md`): the device fails. The arrival in
+  state 0 leaves a register cell `p` in the word, `(0, p)` turns back every
+  later crossing in state 0, and making that cell a letter costs the entry
+  that crosses every resting cell. The lane's count for every design it
+  built is 26 jobs for 24 entries: one symbol short.
 
 ## 5. T3 and T4 [hand]
 
@@ -147,9 +152,11 @@ no padding) gave `D1` at 14 symbols and `D6` at 13 with no halt
 
 ## 6. Where that leaves the frontier
 
-Three cells are one entry from a table, and the entry is the halt each
-time: `(3, 7)`, `(7, 3)` (by the table of section 3), and `(2, 12)` at one
-or two. `(2, 13)` was in that list on 2026-12-25 and left it by T1. None of
+Two cells are one entry from a table, and the entry is the halt each
+time: `(3, 7)` and `(7, 3)` (by the table of section 3). `(2, 12)` is two
+entries, one symbol, short. The lanes that looked for the missing entry at
+`(7, 3)` and `(2, 12)` the same day found none (`grill/recut-7x3.md`,
+`grill/recut-2x12.md`). `(2, 13)` was in that list on 2026-12-25 and left it by T1. None of
 the other three has the idle symbol that T1 used.
 
 ## 7. What others have posted (through Grok, not opened here)

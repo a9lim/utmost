@@ -89,7 +89,7 @@ same day ([`2x13.md`](2x13.md)). The antichain now:
 
 | Current record | Product `m·n` | Year & method | Priority targets |
 |---|---:|---|---|
-| `(2, 13)` | 26 | haskallcurry 2026 (Grill Tag, ais523's machine with the register's `q` as the blank; proved here 2026-12-26, `2x13.md`); before it `(2, 14)`, ais523 2023 (`2x14.md`); on 2-tag systems `(2, 17)`, this repository, and `(2, 18)`, Rogozhin 1996 | **`(2, 12)`** (all 26 entries of the `(2, 13)` are used) |
+| `(2, 13)` | 26 | haskallcurry 2026 (Grill Tag, ais523's machine with the register's `q` as the blank; proved here 2026-12-26, `2x13.md`); before it `(2, 14)`, ais523 2023 (`2x14.md`); on 2-tag systems `(2, 17)`, this repository, and `(2, 18)`, Rogozhin 1996 | **`(2, 12)`** (all 26 entries of the `(2, 13)` are used; one symbol short, `grill/recut-2x12.md`) |
 | `(15, 2)` | 30 | Neary & Woods 2009 (bi-tag) | **`(14, 2)` … `(11, 2)`** (binary flagship) |
 | `(3, 8)` | 24 | this repository, 2026-12-25 (Grill Tag on spaced words, `3x8.md`); before it `(3, 9)`, Kudlek & Rogozhin 2002 (2-tag) | **`(3, 7)`** (one entry short on this design: the halt) |
 | `(8, 3)` | 24 | this repository, 2026-12-25 (Grill Tag, register swept away from the word, `8x3.md`); before it `(9, 3)`, Neary & Woods 2009 (bi-tag) | **`(7, 3)`** (one entry short, the halt: `after-2x13.md`, `grill/recut-7x3.md`) |

@@ -523,8 +523,26 @@ see `universality/2x16.md`, `3x8-tag.md`, `4x5.md`, `14x2.md`):
      20-instruction table with a halt exists and runs a counter. The
      lane's leads: a register whose appending crosser is not a command
      carrier, or a queue code that `L0` can cross.
-   - **Two states and twelve symbols (2026-12-26): lane running** when this
-     was written; `universality/grill/recut-2x12.md`.
+   - **Two states and twelve symbols (2026-12-26): one symbol short, no
+     machine.** `universality/grill/recut-2x12.md`, a design lane of 140
+     minutes. Every Grill Tag design it could build needs 26 entries, which
+     is the `(2, 13)`, and twelve symbols give 24. By hand: the register
+     takes 5, the letters 12, the marks 4, and the 3 left must hold the far
+     end, the halt and whatever starts a crossing in state 0; both letter
+     schemes of `recut-2-states.md` need 5. The letters cost 12 because
+     the far end has to tell two arrivals apart and the state is all a
+     trip carries. The device proposed in `after-2x13.md` section 4 fails:
+     the arrival in state 0 leaves a register cell in the word, which
+     turns back every later crossing. Run: the bench on the `(2, 13)` (300
+     random systems against Grill Tag, 18,348 dequeues, 26 entries used;
+     rerun by the coordinator, 25 s), and three probes. A by-product, `J`:
+     `2RB2LA1LA4RA3LA4RA5LA4RB6LA7LA---_aLA0RA1RB4RB---5LA9RB8RB------9RB`,
+     11 symbols, 18 instructions and a reachable halt, whose queue is
+     `(0 1)^N`, a length and nothing else; not a candidate. Leads: the
+     register's own symbols as the 1-letter (letters at 6 entries in place
+     of 12; the obstacle is that state 0 never passes a register cell), or
+     a system with one kind of arrival at the far end, where `J`'s
+     skeleton has five entries to spare at twelve symbols.
    - **Four and five states with the devices of `(8, 3)`: no machine.**
      `universality/grill/recut-4-5-inv.md`, the third lane on these cells.
      `P55` at `(5, 5)`, 23 instructions and a halt, agrees with Grill Tag

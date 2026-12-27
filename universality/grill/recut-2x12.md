@@ -5,7 +5,10 @@ symbols (explicit halt, finite support, blank on both sides), or the exact
 entry count where the attempt stops. Code: `../scripts/grill/recut-2x12/`.
 Marks: **[ran]**, **[hand]**, **[open]**.
 
-**Status (kept current):** just started; nothing run yet.
+**Status (kept current, last update late in the session):** no `(2, 12)` table.
+Bench runs on the `(2, 13)`; three probes run (`probes.py`). Every family
+counted lands at 26 jobs for 24 entries, i.e. one symbol short, not one
+entry. See "Where it stops" at the end.
 
 ## Starting point
 
@@ -149,3 +152,133 @@ far end's count.
 - **Any design in which all 24 entries are instructions cannot halt**, even
   after the word is empty, so a table needs 23 working entries. Every family
   above is at 24 or more before the halt.
+
+### A resource not used before: the register branches on the return state [hand]
+
+Every design so far returns to the register in state 0. The five register
+entries also answer a return in state 1, for free. With `L` the register's
+last cell while the head is out: after a 1-exit `L = p`, after a 0-exit
+`L = q`, during the spurious 1-trip `L = P`.
+
+- return in state 0 on `p` or `P`: the normal sweep (next command);
+- return in state 0 on `q`: `P R 1`, the spurious 1-trip;
+- return in state 1 on `p`: `(1, p) = q R 0`, an immediate **0-trip**;
+- return in state 1 on `P`: `(1, P) = p R 1`, an immediate **1-trip**;
+- return in state 1 on `q`: `(1, q)`, the far end's entry, so a 0-trip must
+  come home in state 0.
+
+So `L` cycles `p -> q -> P -> p` with trips `T1@p, T0@q, T1@P, ...` for as
+long as the word answers 1 (at `p`, `P`); a 0 at `p` or `P` leaves the loop.
+Leaving at the place the command did not enter by (1-command leaving at `P`,
+0-command leaving at `p`) toggles `L` against the plan, which complements
+every later command. A conditional 0-trip costs no entries.
+
+Dead ends with it so far (hand): (a) state 1 reads at the head and bounces,
+state 0 crosses and appends: one append per dequeue at most, the queue never
+grows. (b) return state = head bit on every trip needs all four transit
+entries and all four mark entries as passes, leaving nothing on letters for
+the dequeue. (c) design J: `(0, x) = R L 0` (dequeue a 0, leave a reflector
+`R` of its own), `(0, X) = < R 1` (dequeue a 1 and go on as an appending
+crossing), state 1 crosses with a toggle, `(1, q) = X L 0`. Small (about 17
+entries) but the far end sees one kind of arrival, so the grill comes from
+the toggle only, and with every crossing appending the grill is
+`(0 1)^(n+1)` (even crossings) or flips the older cells (odd). Needs one
+crossing per run that does not append.
+
+### Probes [ran] (`../scripts/grill/recut-2x12/probes.py`)
+
+- `python3 probes.py loop`: the register's answers to a return in state 1,
+  with a word side that replies by script. All-1 plan, replies `1000`: trips
+  `1 0 1 0 1 0 ...` (a conditional 0-trip, then the plan complemented).
+  Replies `1010`: `1 0 1 1 1 1 ...` (no complement). Replies `0100`:
+  `1 1 0 1 0 1 0`. A 0-trip answered in state 1 reads `(1, q)`. As derived.
+- `python3 probes.py far`: **a far end in two entries and no symbol.** With
+  plain crossings in both states and `(0, a) = x L 0`, `(0, A) = X L 0`, keep
+  the last cell in transit form `a` as a placeholder: `(1, a) = A R 1`,
+  `(1, q) = a L 0`. A lone 1-command turns the placeholder into `X` and
+  writes a new one; a 0-command arrives in state 0 and runs the *return*
+  entry `(0, a) = x L 0` on it, and its spurious 1 writes the new one. So
+  `I -> X`, `Z -> x`, checked on four command strings. It needs `(1, a)`
+  free: no return in state 1 over `a`, no zig-zag bounce on `a`. Both known
+  letter schemes (`D1`, `D6`) use `(1, a)`, so neither can take it.
+- `python3 probes.py j`: design J with an end mark, 11 symbols, 19 entries
+  (18 instructions and the halt; `utmost parse` agrees), spec
+  `2RB2LA1LA4RA3LA4RA5LA4RB6LA7LA---_aLA0RA1RB4RB---5LA9RB8RB------9RB`
+  (symbols `q p P > < r x X a A e`). Reads by state 0 at the head
+  (`(0, x) = r L 0`, `(0, X) = < R 1`), halts on `(0, e)` exactly when a
+  dequeue finds no cell. 141 random systems against its own reference (a 1
+  toggles the queue and appends one cell per crossing): 38 halt, 103 run on,
+  6,224 dequeues, 19 entries used. **Not a Grill Tag machine**: its queue is
+  `(0 1)^N`, no information but a length. It shows what reading and halting
+  cost when the far end sees one kind of arrival (19), and so what the
+  second kind costs (the rest).
+
+### Why the letters cost twelve entries [hand]
+
+The far end has to tell two arrivals apart (two letters, or an append and a
+close), and the state is the only thing a trip carries. So state 0 has to
+get across the word.
+- If both states cross a resting letter plainly, the four entries on the
+  resting pair are crossings, two on the transit pair are the return, and
+  the two left are state 1 on a transit letter. A cell in transit form
+  exists only behind a head that is on its way out, so nothing can leave
+  the *head* in a form of its own, and no entry can dequeue. (State 1
+  coming back over transit letters meets the last cell first, not the head.)
+- So state 0 on a resting letter is not a plain crossing, and state 0 gets
+  across by a second resting pair with a conversion each way (`D1`, the
+  `(2, 13)`) or by arming and a zig-zag (`D6`). Both use all twelve entries
+  on six symbols.
+- Register symbols as letters are free only as persistent gates: `p`/`P`
+  in the word are never consumed, block state 0, and turn a state-1 visit
+  into a state-0 visit and a state-1 visit. They are one more stage of the
+  register, not a letter.
+
+### Where it stops [hand, with the counts above]
+
+24 entries. Register 5, letters 12, marks 4 (three passes and the block)
+leave **3** for the far end, the halt, and whatever starts the state-0
+crossing.
+- `D1` letters (the `(2, 13)`): four far-end events (open, append, close,
+  halt) on two forms of the end, and the append writes a new end: 5. Short
+  by 2. With the blank as `q` an end form cannot be the bare blank, because
+  one of the two forms is always met in state 0 and `(0, q)` is the
+  register's.
+- `D6` letters: append a filler, append the delimiter, a new placeholder,
+  the reflector that starts the zig-zag, the halt: 5. Short by 2. `(1, q)`
+  cannot be both the reflector and the writer of new cells; `(1, p)` as the
+  reflector (consumed 1 written `p`) works for the zig-zag and leaves a `p`
+  in the mark row, which no later state 0 passes.
+- So the gap at twelve symbols is one symbol (two entries), the same on
+  both letter schemes, and the three things found here do not close it:
+  the transit placeholder (saves a symbol only where `(1, a)` is free), the
+  register's branch on a return in state 1 (its conditional 0-trip needs
+  the mark row to pass state 1 leftwards, which is the block's entry), and
+  reading by state 0 (J: cheap, but then state 0 never reaches the far end).
+
+### Leads not run [hand, speculation marked]
+
+1. **Register symbols as the 1-letter.** `P` at rest, `p` armed, `q`
+   consumed have the shape of `D6`'s 1-letter for free: `(1, P) = p R 1` is
+   the crossing, `(0, p) = P L 0` the return, `(0, P) = p L 0` arms,
+   `(1, p) = q R 0` is `D6`'s read 1 to the letter. With a 0-letter whose
+   arming entry is `(0, x) = i L 1`, a read 1 followed by a 0 is
+   `p x -> W i` where `W` is what `(1, q)` writes: consume and arm the
+   spacer, in no entries. Letters would cost 6, not 12. What stops it: state
+   0 never passes a register cell (it arms or disarms it and turns back), so
+   a state-0 arrival at the far end comes only by hopping through every
+   1-cell of the word, which leaves them armed (the prefix-XOR of item 5);
+   and a new `P` is written only by `(0, q)`, so every appended 1 needs such
+   an arrival and comes out armed. The word's 1-cells then act as a second
+   register. I could not turn that into a queue. Speculation: a design in
+   which that second register is the intended data structure.
+2. **J as a machine for another system.** J (11 symbols, halts) runs
+   "dequeue; on a 1, `c` times: complement the queue and append a 1". With
+   `c` odd, a block appended in one phase is the grill `0 (1 0)^k` after the
+   next complement, but in the complemented phase the machine fires on the
+   logical 0s. Not Grill Tag under any coding I found; whether the system is
+   universal by itself is not known to me.
+3. **A far end that never meets state 0.** The second arrival is what costs
+   the six extra letter entries. A system whose appendant needs one kind of
+   cell, or two kinds that alternate strictly with an even number of
+   crossings and an odd number of cells, would fit J's skeleton with five
+   entries to spare.
