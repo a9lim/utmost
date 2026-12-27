@@ -150,3 +150,145 @@ to subtract too much.
 What it shares with the others: every entry of the program still goes into
 the queue each time the pointer passes it, as it is or cut. The data is the
 set of places where numbers start.
+
+## 5. The gate family at `(3, 7)` is closed **[hand]**
+
+Section 4 lists five tables. This is the argument that there are no others of
+interest on this layout. One of the four gate entries is the halt and one is
+the dequeue. Each of the other two can append `s` or `t` and leave the gate
+closed or open (four actions), or set the gate without appending (two). Going
+through the cases, a system that appends both letters, reaches the dequeue
+again and does not only shrink is one of these, up to the names of the
+letters and commands:
+
+- **halt at closed/0, dequeue at closed/1; open gate: one command appends and
+  stays, the other appends the other letter and closes.** If the letter that
+  stays is the one that opened the gate: `V37b` when its command is the
+  dequeue's, strict Grill Tag (`SG37`) when it is the other. If it is the
+  other letter: `V37a` and its strict form, which conserve the count of `t`.
+- **the closed gate appends and stays or dequeues; the open gate appends and
+  closes or halts**: `D37` when the open gate's command is the append's
+  (both letters emit the same number of cells), `Y37` when it is the
+  dequeue's (the open letter must meet an empty run).
+- the same with the closed gate opening as it appends: one number in, one
+  number out (`t^a s` at a run `j` gives `t^(j-1-a) s`), or cells in pairs of
+  fixed place.
+
+So three systems are left on this layout: `V37b`, strict Grill Tag and `Y37`.
+In `Y37` and strict Grill Tag a letter has to land on an empty run or the
+machine halts; `V37b` has no such rule.
+
+## 6. One family **[hand]**
+
+In every table of this note and of `after-14x2.md` 3.2 a cell of the queue
+takes one entry of the program, and what the entry emits is the same for
+both letters but for one cell:
+
+| system | one letter at `k` | the other at `k` |
+|---|---|---|
+| bit queue | `1^k` | `(0 1)^k` |
+| `N1` | `(0 1)^k` | `1 (0 1)^(k-1)` |
+| `M0` | `1 (0 1)^(k-1)` | `(0 1)^k` |
+| `N0` | `0 1^k` | `1^k` |
+| `M1` | `1^k` | `0 1^k` |
+| `V37b` | `1 0^(q-1)` | `1 0^(q-2)` |
+| `D37` | `T^k` | `S T^(k-1)` |
+
+The bit queue is the only row where the two lengths differ by more than one
+cell, and `D37` the only one where they do not differ. `V37b` is written
+here in its third form, the unary one: a cell is the number `a` of `s` in
+front of a `t`, the program entry is `q = j − 1` for a run of `j` ones, and
+`a` at `q` emits a group of `q − a` cells, a `1` and then zeros (an empty
+group adds one to the next group's first cell). The forms of section 4 are
+the same system read as groups (a number `m` covers `m` entries and emits
+one number an entry) and as cells.
+
+## 7. The size of the queue is not data **[hand]**
+
+Because the lengths differ by one cell, the size of what a stretch of queue
+emits is fixed by the stretch of program it covers, less a count of one
+letter.
+
+- `V37b`, with `W` numbers of sum `S` in the queue and entries of mean `c`:
+  `(W, S) ↦ (S, cS − W)`. Stationary only at `c = 2` with `S = W`, where
+  the growth is linear (`S − W` is kept, and added to `S` each pass). The
+  queue doubles each pass at `c = 5/2` with `S = 2W`.
+- `N1`, with digits `S = 1`, `T = 0 1` in numbers `s, t` and runs of mean
+  `k`: `(s, t) ↦ (t, k(s + 2t) − t)`. Stationary at `k = 2/3` with
+  `s = t` (the other eigenvalue is `−2/3`); doubling at `k = 6/5` with
+  `t = 2s`.
+
+Consequences. (a) Nothing can be chosen by deleting the rest: every entry of
+the program goes into the queue each pass, reduced by one where a number
+starts and whole elsewhere, and the total of the reductions is the count of
+numbers. A lookup that jumps over the entries it does not want emits them.
+(b) What a block of the queue *is*, then, is a stretch of program text with
+a pattern of reductions, and the only thing a symbol can be is the pattern.
+(c) For `V37b` at `c = 2`, in coordinates `x` (place) and `u` (count of
+unreduced entries before it), a cell moves by `(x, u) ↦ (x + u, u + C(x + u))`,
+`C` the running sum of `q − 2`: a shear with a kick from the program. On
+entries all `2` a queue of ones is fixed, a `2` moves right one place a pass,
+a `0` stays, `0 … 2` is a fixed pair and `2 0` a moving one, and two zeros
+side by side halt.
+
+## 8. `N1` as a ruler, and the regime it shares with the bit queue **[hand]**
+
+Digits `S` (one run) and `T` (two runs). A run `k` emits `T^k`, or
+`S T^(k-1)` if a `T` starts on it, and halts if a `T` starts on a run `0`.
+So the queue is a ruler laid along the program, `T` a step of two that marks
+where it starts, `S` a step of one that marks nothing, and the next ruler is
+the program text with an `S` for a `T` at each mark. The marks of a stretch
+of `T` fall on every other run; each `S` moves them to the other parity.
+
+With every run `0` or `1` this is the bit queue as well, on programs where a
+`0` is only read at a run of one append:
+
+    1 at 1 ↦ 0 1      0 at 1 ↦ 1      1 at 0 ↦ nothing      0 at 0 halts
+
+On the program `(1, 1, 0)*` the units `S T` and `T S`, three runs each, turn
+into each other every pass, so any string of them is kept: a tape of bits.
+A triple `(0, 1, 1)` keeps `S T` and halts on `T S`; `(1, 0, 1)` turns `T S`
+into `S T` and halts on `S T`; `(1, 1, 1)` makes five runs' worth of either;
+`(1, 0, 0)` makes one run's worth of `T S` and halts on `S T`. A unit that
+emits more or less than three runs' worth moves every unit after it to
+another place in the triples, which is the only way one unit acts on
+another. Whether this regime is universal is **[open]**.
+
+## 9. The target is Genera Tag **[hand, open]**
+
+- The word queue cannot be the source. A bit `1` at a site `w` emits fewer
+  cells than a bit `0` by the number of zeros in `w`; here the two letters
+  differ by one cell at most, whatever the block that stands for a bit.
+- Genera Tag (`lean/Utmost/GeneraTag.lean`) has the right shape: every
+  symbol is replaced each generation, the length doubles whatever the data,
+  and one bit of position runs along the word. `N1` is in fact a Genera Tag
+  system in ais523's general sense (esolangs.org, "Genera Tag": any modulus,
+  a width for each symbol): modulus the length of the program, two symbols
+  `S` and `T` of widths 1 and 2, productions `S` at `x` to `T^k[x]` and `T`
+  at `x` to `S T^(k[x] + k[x+1] − 1)`. The question for `(7, 3)` is whether
+  two symbols with productions of that form can do what `k` symbols with
+  free productions of length two do.
+- What a translation has to look like, from section 7: a block for each
+  symbol, all blocks the same stretch of program text, a symbol being a
+  pattern of reductions; reading the block of `a` at the phase `p` must lay
+  the patterns of the two symbols of `prod a p` on the two halves of what it
+  covers.
+- Tried by hand, each stopped by the thing named:
+  1. one defect in a sea (`V37b`, queue of twos on entries `3, 2`): a defect
+     at place `i` of a block goes to place `2i + 1` of the pair of blocks.
+     One child gets it and the other gets none, so the number of symbols
+     that mean anything never grows;
+  2. a jump to a window that holds the production: the windows jumped over
+     are emitted too (7a);
+  3. blocks that kill the windows not chosen: a kill of an entry `v` costs
+     `v − 1` zeros in front of the number that lands on it, and the block
+     comes out longer than the text it was read from;
+  4. a symbol as a count of zeros in front of one number: the count becomes
+     a jump, the jump one dip in a row of numbers, and the dip moves every
+     later mark by the same amount. That gives the tests `a ≥ j` and
+     `a < j` on marks and one free lookup at the last mark, not a lookup
+     for each of two children.
+
+Read since: `haskallcurry/UTMs` gained a `(13, 2)` on 2026-12-27. How it
+frees two entries of the `(14, 2)` comes first; see `13x2.md` when it is
+written.
