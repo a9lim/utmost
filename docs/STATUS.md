@@ -851,6 +851,20 @@ Lean, one machine at a time (`decidability/certificates.md`):
    already. A token program in place of the register counts to 15 at
    best. Left as a guess: a system made for binary cells, in which the
    front letter is the last cell of a sweep toward the word.
+   That guess was followed the same day (section 8 there) and gave no
+   system. Taken literally it is a prefix XOR over the whole tape with a
+   rule for when a cell joins, Pascal's triangle mod 2 on a wedge: a
+   consumed letter that stays in the register integrates the command
+   stream, so the program never comes round. The XOR at the front letter
+   that the guess wanted is already what the letter system does, since it
+   is Grill Tag written in differences. A 14-state table does run 1-Echo
+   Tag, whose word cannot grow; Echo Tag at `n = 2` is not proved
+   universal (esolangs.org, read 2026-12-26). Grill Tag on the chassis of
+   `(15, 2)`, with a pointer kept in marks, counts to 18: the walk that
+   keeps the marks and the walk that clears them at the end of the
+   program are two walks. Three ways to hold a cyclic program in two
+   symbols are now costed (register in pairs 17, marks with a pointer 18,
+   indexed entries 15), and `(15, 2)` stands.
 4. **Knees of the staircase:** `(3, 9) → (3, 8)` (done 2026-12-25 on the
    Grill Tag architecture, see the antichain section; what follows on
    `(3, 8)` is the earlier work on 2-tag systems),
