@@ -205,3 +205,179 @@ end of the queue, where one writes the value of a `B` and the other leaves
 an `A`, and the return passes that cell in a state that skips; `X` on 0 is
 `L0` on 0, and `X` is there for the halt alone; `W'`/`W` are `L0`/`M0` except
 on a `B`. Each pair differs in one entry that is used.
+
+## 8. A system made for binary cells (2026-12-26, second pass)
+
+a9 asked for the lead of section 3 to be tried. Two lanes on `(4, 5)` and
+`(5, 4)` run beside this (`system-4x5.md`, `system-5x4.md`).
+
+### 8.1 What the neighbours of Grill Tag are [read]
+
+Read from the wiki source (`esolangs.org`, pages BIX Queue Subset, Echo Tag,
+The Program Is Mostly Ignored, Symmetric Echo Tag; fetched today):
+
+- Grill Tag is one of 45 "Core BIX Queue subsets". The page lists it as the
+  only Core subset known to be Turing-complete. General cyclic tag is the
+  subset `da f t`, with three commands.
+- **Echo Tag** (ais523, 2018): a number `n`, a cyclic list of bits, a queue
+  of bits. A step removes the first bit of the queue, moves on one place in
+  the list, and if the bit was a 1 appends `n` copies of the list's bit.
+  Halts on an empty queue. Two commands, every command consumes, and what
+  is appended is the command.
+- Echo Tag is proved universal on the wiki for large `n` only: an `m`-tag
+  system with `p` symbols compiles into it with `n = pm + q`, `q` the length
+  of a word that has every production as a subsequence. The construction is
+  two encodings and is explicit. `n` grows with the tag system, so a
+  machine with `n` built in needs one fixed universal tag system; the page
+  gives `n = 68` from a 19-symbol one.
+- `n = 2` and `n = 3`: the Echo Tag page says "believed" and "not formally
+  proved"; the route goes through a language (TPIMI) whose own page says
+  its author "has not formally proved this yet". So 2-Echo Tag is open.
+- Cyclic tag with productions `1+0` is suspected universal with no proof;
+  with productions `0*1` it is not universal.
+
+### 8.2 What 14 states run for nothing [hand]
+
+On the layout of section 2 (i) (a separator cell, then letters `(1, d)`),
+with `R_t` writing the separator's marker for both commands:
+
+    R_t on 0: 1 R E_t      E_t on 1: 0 R F_t      E_t on 0: t L W
+    F_t on 0: 0 L L_0      F_t on 1: 0 R R_t      W, W' as before
+
+with the eight states of the register. Fourteen states, 28 entries, all
+used, no halt. It runs **1-Echo Tag**: remove a bit, and if it was a 1
+append the command. The crossers are the carriers, the appended value is
+the carrier's own bit, every command consumes, and nothing has to be put
+back. That is the system these cells are made for, and its queue cannot
+grow.
+
+Growth needs a second cell per step: `n = 2` is two more pairs at the end
+(four writes, and a loop through `R_t` and `E_t` that has no way to stop
+after two), or a letter that stays for two commands (a half-used mark,
+which is the conversion of section 4 again). I count 16 either way, and
+2-Echo Tag is not proved universal in any case.
+
+### 8.3 The candidate of section 3, defined and probed [hand, ran]
+
+Taking the lead literally, there is no place for a separator, so the whole
+tape is one register in pairs `(1, x_j)`. A sweep is a prefix XOR over all
+of it, and what the machine does at the end depends on the value it leaves
+in the last cell. The simplest rule (a new cell `0` joins when that value is
+0) was run from 12 starts (`sigma.py` in the session scratch, not kept):
+the last-cell stream has 1s at density one half in every window of 500 for
+most starts, and the length grows at half a cell a step.
+
+What it is [hand]: with `y_j(t)` the value of cell `j` after sweep `t`,
+`y_j(t) = y_j(t-1) + y_{j-1}(t)`. That is Pascal's rule mod 2 on a wedge,
+and the only nonlinear thing is the time each cell joins. Cell `j` carries
+a polynomial in `t` of degree below `j`, so its period is the next power
+of two above `j` and grows with the tape. Information moves one way, from
+low cells to high. Nothing in it is a queue, a pointer or a program, and I
+see no encoding to start a proof from. **Dead as a route here**: it may or
+may not compute, and nothing found says how to show it.
+
+### 8.4 Why a consumed letter cannot stay in the register [hand]
+
+The lead kept the register and let consumed letters join it. A cell that
+sits after the register's last cell holds the running XOR over time of the
+command stream `c`: it integrates. After `k` consumptions the front letter
+sees `I^k c`. A register of `2^e` cells gives a `c` of period `2^e`
+because `c` is a polynomial of degree below `2^e`; each `I` raises the
+degree by one, so the program does not come round again. Zeros that the
+sweep skips do not integrate, but then the sweep has no way to know the
+front letter from a register cell, and what it costs to tell is the
+separator and the dispatch of section 4. The sweep toward the word saves
+the four carry states and pays six for the walk back to the register's
+far end (queue, zeros and register are three regions, each in two
+phases). Worse than section 4.
+
+### 8.5 What the letter system already is [hand]
+
+Write a Grill word in differences, `d_i = a_i xor a_{i-1}`. A spaced word
+becomes a string over `0` and `11`. Removing the first bit is: take `d_1`,
+XOR it into `d_2`. The appendant `0 (1 0)^n` becomes `0 1^{2n}`. So in
+differences Grill Tag appends unary runs, and "a `B` turns into an `A` in
+place" (section 1) is the XOR of the removed cell into its neighbour. The
+letter system of section 1 is Grill Tag in differences with `11` written
+as one letter. The XOR dispatch the lead hoped for is already what the
+table of section 4 does at `(E1, 1)`. There is no further system hiding
+behind it.
+
+### 8.6 Things found on the way [hand, none run]
+
+- **Two passes make a rotation.** A difference pass to the right
+  (`new_j = old_j xor old_{j-1}`) then a suffix-XOR pass to the left give
+  `x'_j = x_{j-1} xor x_N`: the register turns by one cell, with period
+  `N + 1` for any `N`, and the command is in the state at the near end
+  with no carry. In pairs it is 4 + 4 states, the same eight as sweep and
+  carry.
+- **A sweep that writes the running XOR before each cell** moves the
+  register one pair along and leaves a pair `(1, 0)` behind it, which is
+  an appended `A`. With the append one step late, a run gives
+  `f(1) f(0)^n = A B^n`, the grill itself and no late zero. It needs the
+  register beyond the end of the queue and a second kind of pass for
+  letters that append nothing: 18 by count.
+- **Why one command gets its append for nothing and the other does not.**
+  The blank after the queue is the pair `(0, 0)`, which is a front `A`.
+  Command 1 consumes a front `A` by making it `(1, 0)`, and at the end of
+  the queue the same two entries append an `A`. For command 0 the same
+  identity asks `(E0, _)` to do nothing at the front and to write a `B` at
+  the end. That one entry is why `P`, `P'` exist. A system in which
+  command 0 turns a front `A` into something would not need them, and
+  none of the ones I wrote down (`A` becomes `B`; `A` appends `B`) is
+  Grill Tag under any recoding I can find.
+
+### 8.7 Grill Tag on the chassis of `(15, 2)` [hand, not run]
+
+`14x2.md` section 0 has the table. Its cells are pairs whose first cell is
+`c` at rest; a unit is `cb`, a separator `bb`, a used pair has first cell
+`b`, and every scan looks for a `cc`. Read as a Grill machine:
+
+- A unit at the front is found by the right scan, cleared, and the count
+  sweep `D/E/F` hides tokens up to the next counter. That is letter `A`:
+  consumed, one run skipped.
+- A `bb` at the front hides what follows, so the scan runs to the end and
+  appends its free unit, and the left scan starts printing the run at the
+  pointer. The free unit is the leading `0` of the grill. That is letter
+  `B`, if the tokens print `bb` pairs and the restore then clears the
+  `bb`, after which `E` counts one more run (the `0` of `1 0`).
+- The pointer stays where it is if the restore does not clear marks
+  (`N/b` writes `b`).
+
+Where it breaks:
+
+1. The restore walk stops at the first first cell that is `c`, so a `bb`
+   must be followed by a unit. With `B = bb` alone two `B`s in a row are
+   consumed back to front. `A = cb cb`, `B = cb cb bb` with tokens moved
+   one run along fixes the order and the run count, and then the
+   appendant needs unit prints as well as half separators: all three
+   leaves, so `K` stays. Fifteen states.
+2. A program on tape is used once. Coming round again needs the marks
+   cleared, which is the walk that clears, beside the one that does not:
+   two more states.
+3. An empty queue is found as a `cc` at the front, and the table takes it
+   for a front `B` made of nothing and prints the run. The halt needs a
+   look at one more cell: one more state.
+
+So 18 by count, against 17 for the table of section 4. The pointer in
+marks costs what the register costs.
+
+### 8.8 Where the second pass leaves it
+
+No system came out of this that is both cheaper to run in two symbols and
+universal by anything proved here. The candidate of section 3 is linear
+with a boundary rule and gives nothing to hold (8.3); what was hoped of
+it, the XOR at the front letter, is already in the letter system (8.5).
+The systems a 14-state table does run are 1-Echo Tag, which cannot grow
+(8.2), and Grill Tag over a program read once (8.7). Three ways of
+holding a cyclic program in two symbols are now costed: a register in
+pairs (17, run), marked tokens with a pointer (18, count), and the
+indexed entries of `(15, 2)` itself (15, the published machine). The
+difference between 15 and the rest is that an indexed entry is cleared
+and found again every cycle, so the walk that clears is also the walk
+that finds the front.
+
+[guess] What would move the column is a way to make a program come round
+that is neither a sweep over stored bits nor a walk that clears marks.
+Echo Tag at `n = 2` would be one, if it is ever proved universal: its
+program is a list of bits and its machine needs no dispatch.
