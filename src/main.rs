@@ -192,49 +192,75 @@ fn cmd_lean(args: &[String]) -> Result<(), String> {
     Ok(())
 }
 
-fn print_table() {
-    // Proved, on paper or in `lean/`. `README.md` is the authority for the marks.
-    const STD_UTM: &[(u8, u8)] = &[(2, 13), (3, 8), (4, 6), (5, 5), (6, 4), (8, 3), (15, 2)];
-    // Kernel-checked in `lean/`; the mark stays on the cell that is proved.
-    const STD_UTM_LEAN: &[(u8, u8)] = &[(2, 13), (2, 14), (2, 17), (3, 8), (3, 9), (5, 5), (8, 3)];
-    // Claimed and neither refereed nor kernel-checked. None at present.
-    const STD_UTM_CLAIMED: &[(u8, u8)] = &[];
-    const DECIDED_LEAN: &[(u8, u8)] = &[(2, 2), (2, 3), (3, 2)];
-    // All proved in `lean/Decidability/Collatz/` (2026-12-26). Before them Michel 2014:
-    // `(13, 2)`, `(6, 3)`, `(5, 4)`, `(4, 6)`, `(3, 10)`. The never-halting exact machines
-    // (`(10, 2)`, `(5, 3)`, `(3, 4)`, `(2, 8)`) all lie on or above these.
+/// The states and the symbols of the frontier table: the square `[2, 14]²`.
+const FRONTIER_RANGE: std::ops::RangeInclusive<u8> = 2..=14;
+
+/// The mark of the cell `(m, n)` in the frontier table of `README.md`, which
+/// explains each mark and names the machines. A test holds the two together.
+fn frontier_mark(m: u8, n: u8) -> &'static str {
+    // Decidable, kernel-checked in `lean/`: proved first here, and proved before.
+    const DECIDED_FIRST: &[(u8, u8)] = &[(2, 3)];
+    const DECIDED_KNOWN: &[(u8, u8)] = &[(2, 2), (3, 2)];
+    // Standard universal, kernel-checked in `lean/`: found here, and found elsewhere.
+    const UTM_FIRST: &[(u8, u8)] = &[(3, 8), (8, 3)];
+    const UTM_KNOWN: &[(u8, u8)] = &[(2, 13), (2, 14), (3, 9), (5, 5), (14, 2)];
+    // Standard universal by a published proof only, and above no kernel-checked cell.
+    const UTM_PAPER: &[(u8, u8)] = &[(4, 6), (6, 4)];
+    // Halting exact `3x+1` machines, kernel-checked in `lean/Decidability/Collatz/`.
     const COLLATZ_HALT: &[(u8, u8)] = &[(2, 7), (3, 4), (4, 3), (7, 2)];
+    // Collatz-like machines on general inputs (Michel).
     const COLLATZ_LIKE: &[(u8, u8)] = &[(2, 4), (3, 3), (5, 2)];
 
-    let dominates = |m: u8, n: u8, list: &[(u8, u8)]| list.iter().any(|&(a, b)| m >= a && n >= b);
+    let at = |list: &[(u8, u8)]| list.contains(&(m, n));
+    let above = |list: &[(u8, u8)]| list.iter().any(|&(a, b)| m >= a && n >= b);
 
+    if at(DECIDED_FIRST) {
+        "D★"
+    } else if at(DECIDED_KNOWN) {
+        "D✓"
+    } else if at(UTM_FIRST) {
+        "U★"
+    } else if at(UTM_KNOWN) {
+        "U✓"
+    } else if above(UTM_FIRST) || above(UTM_KNOWN) {
+        "U·"
+    } else if above(UTM_PAPER) {
+        "U"
+    } else if at(COLLATZ_HALT) {
+        "C✓"
+    } else if above(COLLATZ_HALT) {
+        "C!"
+    } else if above(COLLATZ_LIKE) {
+        "c"
+    } else {
+        "?"
+    }
+}
+
+fn print_table() {
     print!("m\\n");
-    for n in 2..=17u8 {
+    for n in FRONTIER_RANGE {
         print!(" {n:>2}");
     }
     println!();
-    for m in 2..=14u8 {
+    for m in FRONTIER_RANGE {
         print!("{m:>3}");
-        for n in 2..=17u8 {
-            let cell = if DECIDED_LEAN.contains(&(m, n)) {
-                "D★"
-            } else if STD_UTM_LEAN.contains(&(m, n)) {
-                "U★"
-            } else if dominates(m, n, STD_UTM) {
-                "U"
-            } else if dominates(m, n, STD_UTM_CLAIMED) {
-                "U?"
-            } else if dominates(m, n, COLLATZ_HALT) {
-                "C!"
-            } else if dominates(m, n, COLLATZ_LIKE) {
-                "c"
-            } else {
-                "?"
-            };
-            print!(" {cell:>2}");
+        for n in FRONTIER_RANGE {
+            print!(" {:>2}", frontier_mark(m, n));
         }
         println!();
     }
+    println!(
+        "
+D★  decidable, first proved here        D✓  decidable, proved before
+U★  universal, found and proved here    U✓  universal, known before
+U·  universal, above a U★ or U✓ cell    U   universal, published proof only
+C✓  halting 3x+1 machine                C!  open, above a C✓ cell
+c   open, Collatz-like machine          ?   open, no Collatz-like machine known
+
+Cells marked ★ or ✓ are kernel-checked in lean/. Every class outside the square
+is settled. README.md names the machines and the sources."
+    );
 }
 
 fn parse_class(args: &[String], usage: &str) -> Result<(u8, u8), String> {
@@ -1038,4 +1064,36 @@ that has a halting transition.";
         }
     }
     Ok(())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::{frontier_mark, FRONTIER_RANGE};
+
+    /// The table `utmost table` prints is the table of `README.md`, cell for cell.
+    #[test]
+    fn table_is_the_readme_table() {
+        let readme = include_str!("../README.md");
+        let mut rows = 0;
+        for line in readme.lines() {
+            // A row of the table reads `| **m** | mark | mark | ... |`.
+            let Some(rest) = line.strip_prefix("| **") else {
+                continue;
+            };
+            let (m, rest) = rest.split_once("** |").expect("row label");
+            let m: u8 = m.parse().expect("row number");
+            let marks: Vec<&str> = rest
+                .trim_end()
+                .trim_end_matches('|')
+                .split('|')
+                .map(str::trim)
+                .collect();
+            assert_eq!(marks.len(), FRONTIER_RANGE.count(), "row {m}");
+            for (n, mark) in FRONTIER_RANGE.zip(marks) {
+                assert_eq!(frontier_mark(m, n), mark, "cell ({m}, {n})");
+            }
+            rows += 1;
+        }
+        assert_eq!(rows, FRONTIER_RANGE.count());
+    }
 }

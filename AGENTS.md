@@ -67,9 +67,11 @@ The formalization is standalone Lean 4 (`lean/lean-toolchain`, currently
 The Rust crate (`utmost` on crates.io) has zero external dependencies and
 packs only `src/`, `Cargo.toml`, `README.md`, and `LICENSE`.
 
-- `cargo test --release` runs 91 tests including differential testing of the
+- `cargo test --release` runs 92 tests including differential testing of the
   fast simulator (`machine.rs`) against the naive spec (`reference.rs`),
-  symmetry enumeration, certificate search/checkers, and benchmark UTMs.
+  symmetry enumeration, certificate search/checkers, and benchmark UTMs. One
+  of them holds `utmost table` to the table of `README.md` cell for cell, so
+  a change of mark goes into both (`frontier_mark` in `src/main.rs`).
 - Every simulator in `src/` is fuel-bounded and returns a typed outcome rather
   than hanging.
 - GitHub Actions CI (`.github/workflows/ci.yml`, Rust-only) checks
