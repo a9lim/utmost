@@ -409,6 +409,19 @@ see `universality/2x16.md`, `3x8-tag.md`, `4x5.md`, `14x2.md`):
      agrees with Grill Tag on 616 systems (rerun); `T45b` fills all 20
      entries of `(4, 5)` and lacks the state that appends the 0 ending each
      grill. `(5, 4)` was argued by hand only.
+   - **Four and five states by a change of system (2026-12-26): no
+     machine.** `universality/grill/system-4x5.md` and `system-5x4.md`,
+     two lanes that asked what the tables that fit the cells run. At
+     `(4, 5)`, `T45a'` (19 instructions and a halt) runs a system of its
+     own, System Z: every symbol of the word, with each 1 followed by a
+     shadow 0, is repeated as many times as the run it meets. It agrees
+     with a reference on 409 systems. Z is not shown universal; what
+     stands in the way is a volume law (what is appended over a stretch
+     of the program does not depend on what was read). At `(5, 4)`, `G74`
+     is Grill Tag on four symbols at `(7, 4)` with 23 instructions (400
+     systems), and the two tables that fit lack both crossers (`Z18`) or
+     run a counter (`PF20`). The account puts Grill Tag on four symbols
+     at 24 entries, the same as on three. All rerun by the coordinator.
    - **Four and five states: no machine in `(4, 5)` or `(5, 4)`.** The lane
      built and tested four machines on the architecture, all in cells that
      are universal already: `(4, 7)` with 27 entries and `(5, 6)` with 23,
@@ -865,6 +878,18 @@ Lean, one machine at a time (`decidability/certificates.md`):
    program are two walks. Three ways to hold a cyclic program in two
    symbols are now costed (register in pairs 17, marks with a pointer 18,
    indexed entries 15), and `(15, 2)` stands.
+   Echo Tag at `n = 2` was then taken as a question of its own
+   (`universality/echo2.md`): no proof and no construction. On the
+   halved queue it is cyclic tag with every production two bits long,
+   and a Genera Tag system at every scale; the case of Genera Tag proved
+   here cannot be embedded with fewer than three generations to a
+   generation, and any table of `k` symbols costs about `log k` more,
+   since a block carrying information less than doubles and a position
+   code moves a bounded distance a generation. Against the program
+   `1001` every queue is static memory, which gives a second route (a
+   one-way cellular automaton, checked cell by cell). By the count of
+   `recut-2-symbols.md` 8.2 a machine for 2-Echo Tag is 16 states, so a
+   proof would not by itself move the column.
 4. **Knees of the staircase:** `(3, 9) → (3, 8)` (done 2026-12-25 on the
    Grill Tag architecture, see the antichain section; what follows on
    `(3, 8)` is the earlier work on 2-tag systems),
