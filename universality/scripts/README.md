@@ -56,6 +56,15 @@ of each generation in the queue (from `lean/`,
 `lake env lean ../universality/scripts/binary14/GeneraToCounterCheck.lean`,
 7 s).
 
+## `binary13/`
+
+The check behind [`../13x2.md`](../13x2.md), haskallcurry's `(13, 2)`
+machine (2026). `check13.py` is written from the table and the tape layout
+alone: the two runs of their guide (68 and 1,168 moves), then the machine
+against a reference parity queue (a pop that halts on the empty queue, a
+push of `101` or `0101` by the parity of the zeros in the queue) on 3,000
+random command strings, comparing the queue after every command.
+
 ## `after-14x2/`
 
 The bench behind [`../after-14x2.md`](../after-14x2.md). `strict.py` runs

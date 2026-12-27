@@ -57,7 +57,7 @@ so new machines only need a simulation proof against the intermediate model:
 | `(4, 5)` | 20 | `U✓` | `haskallcurry/UTMs` (2026-12-27), the bit queue with a gate on this repository's `T45a'` table, three entries changed (`4x5-machine.md`); dominates Rogozhin `(4, 6)` (`U`) and Neary & Woods `(5, 5)` (`U✓`) | **`(3, 5)`, `(4, 4)`** — all 20 entries are used; not looked at |
 | `(6, 4)` | 24 | `U` | Neary & Woods (2009), bi-tag (23 instr) | **`(5, 4)`** — no table fits, for Grill Tag or the bit queue (`after-14x2.md` section 4, `grill/system-5x4.md`) |
 | `(8, 3)` | 24 | `U★` | Found & proved here (2026-12-25), reversed-register Grill Tag (`8x3.md`); dominates Neary & Woods `(9, 3)` | **`(7, 3)`** — 1 entry short (the halt: `grill/recut-7x3.md`); five tables with the halt run changed systems, universality open (`after-14x2.md`) |
-| `(14, 2)` | 28 | `U✓` | `haskallcurry/UTMs` (2026-12-27), a queue of bits under a word queue (`14x2.md` section 7); dominates Neary & Woods `(15, 2)` (`U`, bi-tag, 29 instr) | **`(13, 2)`** — all 28 entries of `(14, 2)` are used. The designs tried here before it stood higher: Grill Tag in two symbols at 17 states, pointer marks at 18, Echo Tag at 16 (`14x2.md`, `grill/recut-2-symbols.md`, `echo2.md`) |
+| `(13, 2)` | 26 | `U` | `haskallcurry/UTMs` (2026-12-27), a queue of bits whose push goes by the parity of its zeros, with a direct simulation of binary machines proved in Lean and Mathlib there and not carried over here (`13x2.md`); dominates his `(14, 2)` (`U✓`, proved here through the word queue) and Neary & Woods `(15, 2)` (`U`, bi-tag, 29 instr) | **`(12, 2)`** — all 26 entries of `(13, 2)` are used; not looked at |
 
 ## What the explorations found
 
@@ -79,6 +79,14 @@ bottlenecks:
   attempts here stopped). The word queue is now a bridge in `lean/Utmost/`
   (bridge 5), so a machine with more symbols that simulates it needs only its
   own simulation proof.
+- **A second changed model** moved `(13, 2)` that evening: the push of
+  haskallcurry's parity queue adds `1 0 1` or `0 1 0 1` by the parity of
+  the zeros in the queue, so the scanner counts on its way and carries
+  nothing from the front, and the halt is the pop on the empty queue
+  (`13x2.md`). Every table with a halt found here at `(7, 3)` and `(3, 7)`
+  runs a system of the same kind, in which the two letters of the data
+  differ by one cell of output (`strict-chase.md` section 6); this is the
+  first such system with a universality proof.
 - **The same system on a table from here** moved `(4, 5)` the same day:
   haskallcurry took `T45a'`, the toggle-layout table of `grill/system-4x5.md`
   whose System Z could not be shown universal, swapped the digits its two
@@ -104,6 +112,9 @@ single-control-symbol halting entry difference in Neary & Woods's `(5, 5)`).
 **Proved machines & baselines:**
 - [`4x5-machine.md`](4x5-machine.md) — `haskallcurry`'s `(4, 5)` machine, its
   origin in `T45a'`, how it works, and the proof here.
+- [`13x2.md`](13x2.md) — `haskallcurry`'s `(13, 2)` machine and its parity
+  queue; where the state went, the size of the proof upstream, and what it
+  offers `(7, 3)` and `(3, 7)`.
 - [`14x2.md`](14x2.md) (section 7), [`binary14/`](binary14/) — `haskallcurry`'s
   `(14, 2)` machine, what it runs, and the notes of the three proof lanes.
 - [`2x13.md`](2x13.md) — `haskallcurry`'s `(2, 13)` machine and Lean proof.

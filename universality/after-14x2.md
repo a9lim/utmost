@@ -217,6 +217,12 @@ is not ais523's.
   bit to the end in the state, with two scanners (`A B` and `I J`). In two
   symbols a gate is a pattern of cells and not a symbol, so this is a
   redesign and not an edit **[open]**.
+
+  *Settled from outside the same evening:* haskallcurry's `(13, 2)`
+  ([`13x2.md`](13x2.md)). Neither a gate nor a carried bit: the push is
+  chosen by the parity of the zeros in the queue, which the scanner counts
+  on its way, and the halt is the pop on the empty queue. The system is a
+  new one again, with its own universality proof.
 - `(2, 12)`: not costed. Two states leave no return state apart from the
   sweep, so the toggle layout does not apply as it is; the open question of
   [`grill/recut-2x12.md`](grill/recut-2x12.md), one symbol short on Grill
@@ -229,7 +235,10 @@ is not ais523's.
    `SG37`). The second reading in 3.3 is the place to start: a Genera Tag
    translation whose zeros fall on runs `0`, or one that books the leak.
 2. A normalizing append on the `(3, 7)` layout, the counterpart of 3.2: not
-   tried. `X37` has the gate where `N1` has the first cell.
+   tried. `X37` has the gate where `N1` has the first cell. *Tried since:*
+   [`strict-chase.md`](strict-chase.md) section 4 has three such tables
+   (`D37`, `V37a`, `V37b`); two run systems too weak to be universal and
+   the third is open.
 3. One more double duty at `(3, 7)`: an entry of `X37` that could also be
    the append after an open gate would free `(R1, _)` for the halt, with the
    turn going into `R1` as in the `(4, 5)`. Not found **[open]**.

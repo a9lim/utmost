@@ -204,8 +204,8 @@ fn frontier_mark(m: u8, n: u8) -> &'static str {
     // Standard universal, kernel-checked in `lean/`: found here, and found elsewhere.
     const UTM_FIRST: &[(u8, u8)] = &[(3, 8), (8, 3)];
     const UTM_KNOWN: &[(u8, u8)] = &[(2, 13), (2, 14), (3, 9), (4, 5), (5, 5), (14, 2)];
-    // Standard universal by a published proof only, and above no kernel-checked cell.
-    const UTM_PAPER: &[(u8, u8)] = &[(6, 4)];
+    // Standard universal by a proof published elsewhere only, and above no kernel-checked cell.
+    const UTM_PAPER: &[(u8, u8)] = &[(6, 4), (13, 2)];
     // Halting exact `3x+1` machines, kernel-checked in `lean/Decidability/Collatz/`.
     const COLLATZ_HALT: &[(u8, u8)] = &[(2, 7), (3, 4), (4, 3), (7, 2)];
     // Collatz-like machines on general inputs (Michel).

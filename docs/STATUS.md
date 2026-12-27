@@ -10,14 +10,14 @@ Last updated: 2026-12-27.
 
 ## At a glance (`[2, 14] × [2, 14]`)
 
-- **Open gap:** **30 cells** inside `[2, 14]²`.
+- **Open gap:** **29 cells** inside `[2, 14]²`.
   - **1** non-Collatz open cell (`?`): `(4, 2)`.
   - **6** Collatz-like cells (`c`): `(5, 2)`, `(6, 2)`, `(3, 3)`, `(2, 4)`, `(2, 5)`, `(2, 6)`.
   - **4** directly Lean-verified halting `3x+1` cells (`C✓`): `(7, 2)`, `(4, 3)`, `(3, 4)`, `(2, 7)` (Madison's unary machines).
-  - **19** cells dominating `C✓` (`C!`). No cell carries `C` (never-halting `3x+1`) alone anymore.
+  - **18** cells dominating `C✓` (`C!`). No cell carries `C` (never-halting `3x+1`) alone anymore.
 - **Decidable antichain:** `(1, n)`, `(m, 1)`, `(2, 3)` (`D★`), `(3, 2)` (`D✓`), plus `(2, 2)` (`D✓`). All five are Lean-verified here.
-- **Standard universal antichain:** `(14, 2)` (`U✓`), `(8, 3)` (`U★`), `(6, 4)` (`U`), `(4, 5)` (`U✓`), `(3, 8)` (`U★`), `(2, 13)` (`U✓`).
-  - Inside `[2, 14]²`, **134 of 136** universal cells are either directly Lean-verified (`U★`/`U✓`) or implied by one (`U·`); only **2 cells** remain literature-only `U` (`(6, 4)`, `(7, 4)`).
+- **Standard universal antichain:** `(13, 2)` (`U`), `(8, 3)` (`U★`), `(6, 4)` (`U`), `(4, 5)` (`U✓`), `(3, 8)` (`U★`), `(2, 13)` (`U✓`).
+  - Inside `[2, 14]²`, **134 of 137** universal cells are either directly Lean-verified (`U★`/`U✓`) or implied by one (`U·`); **3 cells** are `U` by a proof published elsewhere only (`(13, 2)`, `(6, 4)`, `(7, 4)`).
 - **Default Lean build:** `cd lean && lake build` builds 184 jobs with zero warnings and zero `sorry`. None of the proofs below has yet undergone an independent line-by-line human audit.
 
 ## Decidable antichain (arbitrary finite inputs)
@@ -70,7 +70,7 @@ in the default `lake build`.
   through `encodeTape`, the longest 8,205 steps). What is proved is the
   halting equivalence; their numerical readout of the halted tape is not
   carried over. Their separate Mathlib project was not built here.
-- **`(14, 2)` — `U✓` (machine by `haskallcurry/UTMs`, 2026-12-27; re-proved here without Mathlib the same day; replaces Neary & Woods 2009 `(15, 2)`):**
+- **`(14, 2)` — `U✓` (machine by `haskallcurry/UTMs`, 2026-12-27; re-proved here without Mathlib the same day; replaces Neary & Woods 2009 `(15, 2)`; above his `(13, 2)` since the evening of the same day):**
   `0RB1RA_0RG1RA_---1LH_1RE1RD_0RC0LC_0RG1RF_1LD1RF_0LI1LH_1LN1LH_0RA1RK_0RJ1RL_0RD1RM_1RL0RJ_0RJ1RE`
   (27 instructions, 1 halt, all 28 entries used; started in `H`, their `L`).
   `Utmost.M14N2.uniformWitness` (`lean/Universality/M14N2.lean`,
@@ -125,14 +125,25 @@ in the default `lake build`.
   systems (15,755 word comparisons, all 26 entries reached) and 6
   kernel-evaluated runs; rebuilt from scratch on Linux (141 jobs, 8.6 CPU-min
   at commit `1f4d48e`). Their separate Mathlib project was not built here.
-### Active antichain members by literature proof only (`U`)
+### Active antichain members by a proof published elsewhere only (`U`)
 
+- **`(13, 2)`** (`haskallcurry/UTMs`, 2026-12-27, 25 instructions and a halt):
+  `0RB1RA_0RI1RB_1RJ1RD_0RU0LD_1RM1RA_0RP0LL_0LM1LL_1LF1LL_---1LL_0RA1RV_0RU1RW_0RD1RX_1RW0RU`
+  in their state names `A B D F I J L M P U V W X`, started in `L`. A queue
+  of bits with two commands: a pop, which halts on the empty queue, and a
+  push of `1 0 1` or `0 1 0 1` by the parity of the zeros in the queue.
+  Their proof is in Lean and Mathlib and simulates binary machines
+  directly, through packets of tokens and a stack controller; the modules
+  it needs are 181 files and 19,483 lines, none of them carried over here.
+  Its two published runs are reproduced here (68 and 1,168 moves).
+  [`universality/13x2.md`](../universality/13x2.md).
 - **`(6, 4)`** (Neary & Woods 2009, bi-tag, 23 instructions).
 
 Two machines left the antichain on 2026-12-27 and are not formalized here:
 `(4, 6)` (Rogozhin 1996, 2-tag, 22 instructions), which lies above `(4, 5)`,
 and `(15, 2)` (Neary & Woods 2009, bi-tag, 29 instructions; outside
-`[2, 14]²`), which lies above `(14, 2)`.
+`[2, 14]²`), which lies above `(14, 2)`. `(14, 2)` left it the same evening
+and stays `U✓`: it lies above `(13, 2)`.
 
 ### Dominated machines still Lean-verified here
 
@@ -248,12 +259,15 @@ Tag:
   system that was not universal; the machine came from changing three
   entries of the System Z table, two of them the swap its note lists and
   does not examine.
-- **`(13, 2)` and below (`universality/14x2.md`, `grill/recut-2-symbols.md`, `echo2.md`):**
-  `(14, 2)` was settled from outside on 2026-12-27 by `haskallcurry`'s
-  machine, which uses all 28 of its entries. Its front bit is carried to
-  the end of the queue in the state, by two scanners; the `(4, 5)` keeps it
-  on the tape as a gate. Whether a gate in two symbols saves a state is not
-  probed. The ways of holding a cyclic
+- **`(12, 2)` and below (`universality/13x2.md`, `14x2.md`, `grill/recut-2-symbols.md`, `echo2.md`):**
+  `(14, 2)` and then `(13, 2)` were settled from outside on 2026-12-27 by
+  `haskallcurry`'s machines; each uses every entry of its table. The
+  `(14, 2)` carries its front bit to the end of the queue in the state, by
+  two scanners; the `(13, 2)` carries nothing, its push going by the parity
+  of the zeros in the queue. `(12, 2)` is not looked at. Carrying the
+  `(13, 2)` proof over would make the cell `U✓`: 181 modules on Mathlib,
+  about 19,500 lines, of which the two-stack controller is the larger part
+  (`13x2.md` section 4). Not started. The ways of holding a cyclic
   program in two symbols costed here before it all stood higher:
   pair-encoded Grill Tag register (17 states), pointer marks (18), indexed
   entries (15), and 2-Echo Tag (16 states; universality of Echo Tag at
@@ -267,8 +281,8 @@ Tag:
   does not depend on the machine. `after-14x2.md` goes through the open
   cells with it; `(2, 12)` is not costed.
 - **Easy Lean-coverage win (no frontier move):** Formalizing `(6, 4)` (via
-  `Utmost/NearyWoods.lean`) would eliminate the 2 remaining literature-only
-  `U` cells in `[2, 14]²`.
+  `Utmost/NearyWoods.lean`) would eliminate 2 of the 3 remaining `U` cells
+  in `[2, 14]²`; the third is `(13, 2)`.
 
 ### Track 3 — Writeup and package
 
