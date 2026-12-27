@@ -483,7 +483,7 @@ see `universality/2x16.md`, `3x8-tag.md`, `4x5.md`, `14x2.md`):
      a few entries each, on tested tables: `(3, 7)` by one (the halt),
      `(2, 13)` by one (the halt again; the cell has since been reached by
      another's machine, 2026-12-26, in the antichain section), `(7, 3)` by
-     three, `(4, 5)` and
+     three (by one since 2026-12-26, below), `(4, 5)` and
      `(5, 4)` by two or more after three lanes. The lanes' accounts agree
      on why: a grill has odd length, so a machine needs two kinds of
      append, and the halt needs an entry of its own. Three of them ended on
@@ -497,6 +497,34 @@ see `universality/2x16.md`, `3x8-tag.md`, `4x5.md`, `14x2.md`):
      supplies, so `(4, 6)`, which is `U` by Rogozhin and not kernel-checked,
      could be made `U★` by one machine proof. That checks a known cell and
      moves none.
+   - **Seven states and three symbols (2026-12-26): one entry short, no
+     machine.** `universality/after-2x13.md` section 3 and
+     `universality/grill/recut-7x3.md`. A commit in `haskallcurry/UTMs`
+     that its author reverted five minutes later gave a seven-state table
+     adapted from our `(8, 3)`, with no halt and no claim of one (its claim
+     is about entering a cycle):
+     `0RC1LA2LB_0RD2LB1LA_0RE1RC2RC_1RF1RD2RD_0LF1RD2LG_2LG0RC0LA_0LA1LG2LG`.
+     It folds the append state of `INV` into `R0`, which leaves the queue
+     over the far blank as it leaves the register over the separator, and
+     spends the halt entry on the step back. Tested here twice (600 random
+     systems each, by the coordinator and by the lane): the queue is Grill
+     Tag's word and one more 0 after every run, and all 21 entries are used
+     before the word empties. So this layout lacks exactly the halt, where
+     `8x3.md` counted three entries. A design lane then looked for the
+     entry (91 minutes) and found none. What it adds: the halt needs no
+     look, since nothing in normal operation reads the cells left of the
+     register and the head runs out there once the word is empty, so one
+     entry unused before the word empties, anywhere in the table, would
+     do; and a count by hand that no such entry exists on this tape code
+     (register and exits 12, two events at the far end 2, the current cell
+     4, the way back 3). No table within one change of the fold, or two
+     among its 11 free entries, passes (17,220 and 832,095 tables on 14
+     small systems, 6.5 minutes; a check of the count, not a proof). A
+     20-instruction table with a halt exists and runs a counter. The
+     lane's leads: a register whose appending crosser is not a command
+     carrier, or a queue code that `L0` can cross.
+   - **Two states and twelve symbols (2026-12-26): lane running** when this
+     was written; `universality/grill/recut-2x12.md`.
    - **Four and five states with the devices of `(8, 3)`: no machine.**
      `universality/grill/recut-4-5-inv.md`, the third lane on these cells.
      `P55` at `(5, 5)`, 23 instructions and a halt, agrees with Grill Tag

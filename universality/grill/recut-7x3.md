@@ -31,7 +31,8 @@ Inputs:
 - `INV`, the `(8, 3)` of `../8x3.md`.
 - `FOLD`: the 21-entry table with no halt of `../after-2x13.md` section 3,
   which is the fold of haskallcurry/UTMs commit ce066ef (reverted). Theirs,
-  unfinished; used here as an input and not published.
+  unfinished; used here as an input. (These notes were committed at a9's
+  word on 2026-12-26.)
 
       0RC1LA2LB_0RD2LB1LA_0RE1RC2RC_1RF1RD2RD_0LF1RD2LG_2LG0RC0LA_0LA1LG2LG
 
@@ -460,3 +461,31 @@ left, as 3.3 expects. So the front is real and the halt is reached at no
 other time; the system is a counter and the table proves nothing about
 (7, 3).
 
+## 7. What I would try next
+
+1. **A second far-end event that is not a blank entry.** The count falls
+   only if one of the two events costs nothing. The one free write on
+   this tape is `R1`'s exit (`0` on the first blank); everything after it
+   is paid for by the return from the cell beyond. An exit that turns
+   back by itself (`(R1,_) = 0 L W`) would append a single for nothing,
+   but the same entry is the exit at the separator. So: a tape on which
+   the crosser that appends is not a crosser that delivers a command.
+   That is a different register, not a different word code.
+2. **A returner that is not a state.** `W` is three entries that only
+   carry the head back. `L0` passes `0` for nothing; a queue code that
+   `L0` can cross (information in something other than `0` and `1` cells
+   between the far end and the separator) would free them. I found no
+   such code with three symbols.
+3. **2-Echo, if `echo2.md` gets its proof.** Every command consumes, so
+   the register can creep and the crossers go; but the far end here
+   writes `0 x` and `x y`, not `0 0` and `1 1`, so it needs its own
+   count.
+4. **Not worth more time, in my view:** more changes around `FOLD` on
+   this tape code. The probe of 4.3 covers two changes among the free
+   entries; three would be about 10^7 tables and the hand argument says
+   why they fail.
+
+The trap of 3.3 is the part to keep whatever comes next: any table with
+one entry unused before the word empties can halt on it, with a pattern
+left of the register chosen to steer there. It has not been run, because
+no such table exists yet.
