@@ -16,9 +16,9 @@ Last updated: 2026-12-27.
   - **4** directly Lean-verified halting `3x+1` cells (`C✓`): `(7, 2)`, `(4, 3)`, `(3, 4)`, `(2, 7)` (Madison's unary machines).
   - **18** cells dominating `C✓` (`C!`). No cell carries `C` (never-halting `3x+1`) alone anymore.
 - **Decidable antichain:** `(1, n)`, `(m, 1)`, `(2, 3)` (`D★`), `(3, 2)` (`D✓`), plus `(2, 2)` (`D✓`). All five are Lean-verified here.
-- **Standard universal antichain:** `(13, 2)` (`U`), `(8, 3)` (`U★`), `(6, 4)` (`U`), `(4, 5)` (`U✓`), `(3, 8)` (`U★`), `(2, 13)` (`U✓`).
-  - Inside `[2, 14]²`, **134 of 137** universal cells are either directly Lean-verified (`U★`/`U✓`) or implied by one (`U·`); **3 cells** are `U` by a proof published elsewhere only (`(13, 2)`, `(6, 4)`, `(7, 4)`).
-- **Default Lean build:** `cd lean && lake build` builds 184 jobs with zero warnings and zero `sorry`. None of the proofs below has yet undergone an independent line-by-line human audit.
+- **Standard universal antichain:** `(13, 2)` (`U✓`), `(8, 3)` (`U★`), `(6, 4)` (`U`), `(4, 5)` (`U✓`), `(3, 8)` (`U★`), `(2, 13)` (`U✓`).
+  - Inside `[2, 14]²`, **135 of 137** universal cells are either directly Lean-verified (`U★`/`U✓`) or implied by one (`U·`); **2 cells** are `U` by a proof published elsewhere only (`(6, 4)`, `(7, 4)`). One of the 135, `(13, 2)`, is verified by its author's proof built here with Mathlib (`lean-upstream/`), not by a proof in `lean/`.
+- **Default Lean build:** `cd lean && lake build` builds 184 jobs with zero warnings and zero `sorry`. `cd lean-upstream && lake exe cache get && lake build` is a second build, with Mathlib, for the `(13, 2)` (2,686 jobs). None of the proofs below has yet undergone an independent line-by-line human audit.
 
 ## Decidable antichain (arbitrary finite inputs)
 
@@ -35,9 +35,11 @@ The six exponential-time `(2, 3)` machines also have standalone proofs in
 
 ## Standard universal antichain (finite tape, explicit halt)
 
-All Lean-verified witnesses below have computable encoders and pass `#print
-axioms` with only `propext` and `Quot.sound` (no `Classical.choice`). All are
-in the default `lake build`.
+All Lean-verified witnesses below but one have computable encoders and pass
+`#print axioms` with only `propext` and `Quot.sound` (no `Classical.choice`),
+and are in the default `lake build`. The one is `(13, 2)`: it is verified by
+its author's proof, in the package `lean-upstream/` with Mathlib, its witness
+is `noncomputable`, and its axioms include `Classical.choice`.
 
 ### Active antichain members proved in Lean here
 
@@ -115,6 +117,32 @@ in the default `lake build`.
   moves, all entries reached, halt only at `(E0, _)`), and 5 kernel-evaluated
   runs; rebuilt from scratch on Linux (138 jobs, 8 CPU-min at commit
   `89f79e3`).
+- **`(13, 2)` — `U✓` (machine by `haskallcurry/UTMs`, 2026-12-27; verified by their proof, built here with Mathlib; replaces his `(14, 2)` of the same day):**
+  `0RB1RA_0RE1RB_1RF1RC_0RJ0LC_1RH1RA_0RI0LG_0LH1LG_1LD1LG_---1LG_0RA1RK_0RJ1RL_0RC1RM_1RL0RJ`
+  (25 instructions, 1 halt, all 26 entries used), started in `G`; its rows
+  are their states `A B D F I J L M P U V W X`. A queue of bits with two
+  commands: a pop, which halts on the empty queue, and a push of `1 0 1` or
+  `0 1 0 1` by the parity of the zeros in the queue. Their proof simulates
+  binary machines directly, through packets of tokens and a stack
+  controller. It is not carried over. `lean-upstream/` requires their
+  repository at commit `07f5d3c` and builds the 287 of its modules that the
+  theorems need (52 s on an M5 Max, Mathlib from its cache), and
+  `lean-upstream/Upstream/` joins them to `Utmost.TM`: `halts_join` (two
+  machines with the same table halt on the same configurations), `same`
+  (the table of `Upstream.M13N2.machine` is theirs, entry for entry), and
+  `toBinary` (a `Utmost.TM m 2` as one of their binary machines).
+  `Upstream.M13N2.uniformWitness : UniformUTMWitness machine` is
+  `noncomputable`: their layout of a simulated machine is taken by
+  `Classical.choice`, so there is no encoder to run.
+  `Upstream.M13N2.words_complete` puts the computability in the theorem:
+  the words on which the machine halts are recursively enumerable, and
+  every recursively enumerable set reduces to them by a primitive
+  recursive map. Axioms of both: `propext`, `Classical.choice`,
+  `Quot.sound`. Their first published run (68 instructions and the halt) is
+  evaluated by the kernel in this model, and both published runs are
+  reproduced by an independent simulator.
+  [`universality/13x2.md`](../universality/13x2.md),
+  [`lean-upstream/README.md`](../lean-upstream/README.md).
 - **`(2, 13)` — `U✓` (machine by `haskallcurry/UTMs`, Dec 2026; re-proved here without Mathlib, 2026-12-26; replaces `(2, 14)`):**
   `cRBaLB3LA2RA6RA7RA8LA9LA7RA6RA1LAcLAbLA_1LA7RB2LA2RB2LB2RA4LB5LB7RB6RB---0RAbRB`
   (25 instructions, 1 halt, all 26 entries used). `Utmost.M2N13.uniformWitness`
@@ -127,16 +155,6 @@ in the default `lake build`.
   at commit `1f4d48e`). Their separate Mathlib project was not built here.
 ### Active antichain members by a proof published elsewhere only (`U`)
 
-- **`(13, 2)`** (`haskallcurry/UTMs`, 2026-12-27, 25 instructions and a halt):
-  `0RB1RA_0RI1RB_1RJ1RD_0RU0LD_1RM1RA_0RP0LL_0LM1LL_1LF1LL_---1LL_0RA1RV_0RU1RW_0RD1RX_1RW0RU`
-  in their state names `A B D F I J L M P U V W X`, started in `L`. A queue
-  of bits with two commands: a pop, which halts on the empty queue, and a
-  push of `1 0 1` or `0 1 0 1` by the parity of the zeros in the queue.
-  Their proof is in Lean and Mathlib and simulates binary machines
-  directly, through packets of tokens and a stack controller; the modules
-  it needs are 181 files and 19,483 lines, none of them carried over here.
-  Its two published runs are reproduced here (68 and 1,168 moves).
-  [`universality/13x2.md`](../universality/13x2.md).
 - **`(6, 4)`** (Neary & Woods 2009, bi-tag, 23 instructions).
 
 Two machines left the antichain on 2026-12-27 and are not formalized here:
@@ -270,10 +288,12 @@ Tag:
   `haskallcurry`'s machines; each uses every entry of its table. The
   `(14, 2)` carries its front bit to the end of the queue in the state, by
   two scanners; the `(13, 2)` carries nothing, its push going by the parity
-  of the zeros in the queue. `(12, 2)` is not looked at. Carrying the
-  `(13, 2)` proof over would make the cell `U✓`: 181 modules on Mathlib,
-  about 19,500 lines, of which the two-stack controller is the larger part
-  (`13x2.md` section 4). Not started. The ways of holding a cyclic
+  of the zeros in the queue. `(12, 2)` is not looked at. The `(13, 2)`
+  proof is used as published (`lean-upstream/`) and not carried over into
+  `lean/`: that would be 181 modules, about 19,500 lines, of which the
+  two-stack controller is the larger part (`13x2.md` section 4), and would
+  buy a computable encoder if their choice of layout were made a
+  definition. Not started. The ways of holding a cyclic
   program in two symbols costed here before it all stood higher:
   pair-encoded Grill Tag register (17 states), pointer marks (18), indexed
   entries (15), and 2-Echo Tag (16 states; universality of Echo Tag at
@@ -287,8 +307,8 @@ Tag:
   does not depend on the machine. `after-14x2.md` goes through the open
   cells with it; `(2, 12)` is not costed.
 - **Easy Lean-coverage win (no frontier move):** Formalizing `(6, 4)` (via
-  `Utmost/NearyWoods.lean`) would eliminate 2 of the 3 remaining `U` cells
-  in `[2, 14]²`; the third is `(13, 2)`.
+  `Utmost/NearyWoods.lean`) would eliminate the 2 remaining `U` cells in
+  `[2, 14]²`.
 
 ### Track 3 — Writeup and package
 

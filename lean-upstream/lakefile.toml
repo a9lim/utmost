@@ -1,0 +1,21 @@
+name = "utmostUpstream"
+version = "0.1.0"
+defaultTargets = ["Upstream"]
+
+# haskallcurry's proofs as he published them, at one fixed commit. This brings
+# Mathlib with it, which is why this package is apart from `../lean`.
+[[require]]
+name = "utms"
+git = "https://github.com/haskallcurry/UTMs"
+rev = "07f5d3c9b6a13ef50f8909d20ffa34b7a13f5e09"
+
+# The machine model of `../lean`, compiled here from the same three files and
+# into this package's own build directory. `../lean` is not a dependency: a
+# build here leaves its build untouched.
+[[lean_lib]]
+name = "Utmost"
+srcDir = "../lean"
+roots = ["Utmost.TM", "Utmost.Halting", "Utmost.Universality"]
+
+[[lean_lib]]
+name = "Upstream"

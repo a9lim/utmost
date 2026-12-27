@@ -62,6 +62,28 @@ The formalization is standalone Lean 4 (`lean/lean-toolchain`, currently
   the exact emission and Lake commands (`lake build M2N3`, `lake build M3N2`,
   `lake build M3N2Core`).
 
+### Lean 4 with Mathlib (`lean-upstream/`)
+
+A second Lake package (Lean `v4.37.0`, Mathlib `v4.37.0`), added on
+2026-12-27 when a9 suggested using haskallcurry's `(13, 2)` proof as
+published in place of carrying it over. It requires `haskallcurry/UTMs` at
+one commit, builds it, and joins its theorem to `Utmost.TM 13 2`
+(`Upstream/Join.lean`, `Upstream/M13N2.lean`); [`lean-upstream/README.md`](lean-upstream/README.md)
+has the statements and the build.
+
+- **Build:** `cd lean-upstream && lake exe cache get && lake build` (2,686
+  jobs; about a minute on the M5 Max once Mathlib's cache is down; `.lake/`
+  is 7.9 GB).
+- **It is not a Lake dependency of `lean/`, nor `lean/` of it.** The package
+  compiles three files of `lean/Utmost/` itself (`srcDir = "../lean"`). As a
+  path dependency, a build under `v4.37.0` would have rebuilt
+  `lean/.lake/build`, the 11.5 CPU-hour `M2N3` table with it.
+- **The witness there is `noncomputable`**, and its axioms include
+  `Classical.choice`: upstream chooses the layout of a simulated machine
+  from an existence proof. `words_complete` (RE-completeness under primitive
+  recursive reductions, on Mathlib's definitions) is the statement that
+  carries the computability.
+
 ### Rust (`src/`)
 
 The Rust crate (`utmost` on crates.io) has zero external dependencies and
@@ -87,7 +109,8 @@ packs only `src/`, `Cargo.toml`, `README.md`, and `LICENSE`.
 
 In the `[2, 14]²` table, `★` marks cells proved for the first time here
 (`D★`, `U★`), `✓` marks previously known machines or claims directly
-Lean-verified here (`D✓`, `C✓`, `U✓`), `U·` marks cells implied by a
+Lean-verified here (`D✓`, `C✓`, `U✓`; for `(13, 2)` the proof verified is
+its author's, built in `lean-upstream/`), `U·` marks cells implied by a
 Lean-verified universal cell via monotonicity, `U` marks literature-only
 standard UTMs, and `C!` marks open cells dominating a `C✓` halting `3x+1`
 machine.

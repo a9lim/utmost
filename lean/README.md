@@ -15,6 +15,12 @@ cd lean && lake build
 Builds the default targets `Utmost`, `Decidability`, and `Universality` (~184
 jobs, ~8–9 CPU-minutes from scratch on x86-64 Linux).
 
+One cell of the frontier table is not checked here. The `(13, 2)` machine
+is verified by its author's own proof, built with Mathlib in the separate
+package [`../lean-upstream`](../lean-upstream/README.md), which compiles
+`Utmost/TM.lean`, `Halting.lean` and `Universality.lean` a second time under
+its own toolchain and leaves this package's build alone.
+
 Large emitted class tables (`M2N3`, `M3N2`, `M3N2Core`) live under
 `lean/Generated/` (gitignored) and have dedicated Lake targets documented
 below. Auxiliary compiled executables (`routes`, `cores`, `enum`) are also
