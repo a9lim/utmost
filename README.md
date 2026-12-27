@@ -31,24 +31,25 @@ git clone https://github.com/a9lim/utmost
 
 Everything outside this square is already settled: `m = 1` (Hermann 1968)
 and `n = 1` (trivial) are **decidable**; `m ≥ 15, n ≥ 2` (Neary & Woods 2009)
-and `n ≥ 15, m ≥ 2` (dominated by `(2, 14)`, ais523 2023, proved here; also
+and `n ≥ 15, m ≥ 2` (dominated by `(2, 13)`, haskallcurry 2026, and `(2, 14)`,
+ais523 2023, both proved here; also
 `(2, 17)` proved here and `(2, 18)`, Rogozhin 1996) are **standard universal**.
 The two decidable families are kernel-checked here for every `n` and every `m`
 (`lean/Decidability/OneState.lean`, `lean/Decidability/OneSymbol.lean`).
 
 | m \ n | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 | 13 | 14 |
 |------:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|
-| **2** | D✓ | D★ | c | c | c | c | C | C | C | C | C | C | U✓ |
+| **2** | D✓ | D★ | c | c | c | c | C | C | C | C | C | U✓ | U✓ |
 | **3** | D✓ | c | C | C | C | C | U★ | U✓ | U· | U· | U· | U· | U· |
 | **4** | ? | c | C | C | U | U | U· | U· | U· | U· | U· | U· | U· |
 | **5** | c | C | C! | U✓ | U· | U· | U· | U· | U· | U· | U· | U· | U· |
 | **6** | c | C! | U | U· | U· | U· | U· | U· | U· | U· | U· | U· | U· |
-| **7** | c | C! | U | U· | U· | U· | U· | U· | U· | U· | U· | U· | U· |
-| **8** | c | U★ | U· | U· | U· | U· | U· | U· | U· | U· | U· | U· | U· |
-| **9** | c | U· | U· | U· | U· | U· | U· | U· | U· | U· | U· | U· | U· |
-| **10** | C | U· | U· | U· | U· | U· | U· | U· | U· | U· | U· | U· | U· |
-| **11** | C | U· | U· | U· | U· | U· | U· | U· | U· | U· | U· | U· | U· |
-| **12** | C | U· | U· | U· | U· | U· | U· | U· | U· | U· | U· | U· | U· |
+| **7** | C! | C! | U | U· | U· | U· | U· | U· | U· | U· | U· | U· | U· |
+| **8** | C! | U★ | U· | U· | U· | U· | U· | U· | U· | U· | U· | U· | U· |
+| **9** | C! | U· | U· | U· | U· | U· | U· | U· | U· | U· | U· | U· | U· |
+| **10** | C! | U· | U· | U· | U· | U· | U· | U· | U· | U· | U· | U· | U· |
+| **11** | C! | U· | U· | U· | U· | U· | U· | U· | U· | U· | U· | U· | U· |
+| **12** | C! | U· | U· | U· | U· | U· | U· | U· | U· | U· | U· | U· | U· |
 | **13** | C! | U· | U· | U· | U· | U· | U· | U· | U· | U· | U· | U· | U· |
 | **14** | C! | U· | U· | U· | U· | U· | U· | U· | U· | U· | U· | U· | U· |
 
@@ -58,25 +59,26 @@ The two decidable families are kernel-checked here for every `n` and every `m`
 - `D✓` — **Previously proved decidable, directly Lean-verified here**: `(2,2)` (Pavlotskaya 1973; Kudlek 1996; `lean/Decidability/M2N2.lean`, 625 certificates assembled by `lean/Utmost/Cell.lean`) and `(3,2)` (Pavlotskaya 1978; `lean/Decidability/M3N2.lean`, 153,929 orbits: 145,667 by six families and 8,262 by closed set and rank; 5.6 MB emitted, `lake build M3N2`, ~2 CPU-hours), plus the boundary families `(1,n)` (Hermann 1968) and `(m,1)` outside the square.
 - `?` — Open, **no known Collatz-like machine**: `(4,2)` (the lone non-Collatz cell in the gap). A Lean theorem (`Decidability.M4N2.decidedBy_of_core`) reduces it to a core of at most 85,809 of its 55,958,553 orbits, the machines eighteen proved families leave; most of those have a certificate found automatically, and a few hundred by estimate need proofs of their own ([`docs/STATUS.md`](docs/STATUS.md), decidability item 3).
 - `c` — Open, contains a Collatz-like simulator on general inputs: minimal antichain `(5,2)`, `(3,3)`, `(2,4)` (Michel 1993/2004/2014).
-- `C` — Open, contains a never-halting exact `3x+1` simulator: minimal antichain `(10,2)`, `(5,3)`, `(3,4)`, `(2,8)` (Baiocchi; Margenstern; Michel 2014).
-- `C!` — Open, contains an exact `3x+1` simulator that halts on the `2 ↔ 1` loop: minimal antichain `(13,2)`, `(6,3)`, `(5,4)` strictly inside the gap (Michel 2014).
+- `C` — Open, contains a never-halting exact `3x+1` simulator: minimal antichain `(5,3)`, `(3,4)`, `(2,8)` (Baiocchi; Margenstern; Michel 2014). Their binary entry `(10,2)` is now under the `C!` cell `(7,2)`.
+- `C!` — Open, contains an exact `3x+1` simulator that halts on the `2 ↔ 1` loop: minimal antichain `(7,2)`, `(6,3)`, `(5,4)` strictly inside the gap. `(6,3)` and `(5,4)` are Michel's (2014), as was `(13,2)` in the binary column. `(7,2)` is the machine `1LE0RB_1RF1RC_1LD0RC_0LE0RA_1LA1LB_0RZ1RG_1LC0RG`, posted on X by Madison (@madis_sins, 2026-12-17), reported there as found by Gemini with an SMT solver, with no proof. **Proved here**: started on the first cell of a block of `n ≥ 1` ones, it halts exactly when the `3x+1` orbit of `n` reaches 1 (`lean/Decidability/Collatz/M7N2.lean`, `halts_iff_collatz`, 2026-12-26; [`decidability/collatz-7x2.md`](decidability/collatz-7x2.md)). Its numbers are in unary, where Michel's are in binary.
 - `U★` — **Standard universal, found and proved for the first time here** (kernel-checked in `lean/`):
   - `(3,8)` (2026-12-25, first with three states below nine symbols): `lean/Universality/M3N8.lean`, `Utmost.M3N8.uniformWitness : UniformUTMWitness M3N8.machine`. Recuts ais523's prefix-XOR Grill Tag register using spaced words (one cell for `10`) and power-of-two program weight (lengthening an unused run), removing word inversion and in-machine padding ([`universality/3x8.md`](universality/3x8.md)). Checked by the Lean kernel and read by nobody.
   - `(8,3)` (2026-12-25, first with three symbols below nine states): `lean/Universality/M8N3.lean`, `Utmost.M8N3.uniformWitness : UniformUTMWitness M8N3.machine`. Sweeps the prefix-XOR register away from the word so consumed cells sit as harmless zeros at the sweep start, and inverts Grill Tag's queue bits so one transition handles both the separator and the first cell of an appended pair; needs only power-of-two program weight on arbitrary words ([`universality/8x3.md`](universality/8x3.md)). Checked by the Lean kernel and read by nobody.
 - `U✓` — **Previously known standard universal, directly Lean-verified here**:
-  - `(2,14)` (**ais523's machine of 2023**, [Code Golf Stack Exchange](https://codegolf.stackexchange.com/a/265539) and [esolangs wiki](https://esolangs.org/wiki/Grill_Tag), which our initial literature search missed): `lean/Universality/M2N14.lean`, `Utmost.M2N14.uniformWitness` (2026-12-25). Formalizes the full four-link chain to Grill Tag ([`universality/2x14.md`](universality/2x14.md)); as far as we know this is its first refereed or formal proof, checked by the Lean kernel and read by nobody.
+  - `(2,13)` (**the machine of [haskallcurry/UTMs](https://github.com/haskallcurry/UTMs)**, December 2026: ais523's `(2,14)` with one symbol saved, the blank doing the work of a register symbol; published with its own proof in Lean and Mathlib): `lean/Universality/M2N13.lean`, `Utmost.M2N13.uniformWitness` (2026-12-26). Proved here a second time, in this repository's definitions and without Mathlib, by carrying over the `(2,14)` proof ([`universality/2x13.md`](universality/2x13.md)); their project was not built here.
+  - `(2,14)` (**ais523's machine of 2023**, [Code Golf Stack Exchange](https://codegolf.stackexchange.com/a/265539) and [esolangs wiki](https://esolangs.org/wiki/Grill_Tag), which our initial literature search missed): `lean/Universality/M2N14.lean`, `Utmost.M2N14.uniformWitness` (2026-12-25). Formalizes the full four-link chain to Grill Tag ([`universality/2x14.md`](universality/2x14.md)); as far as we know this is its first refereed or formal proof, checked by the Lean kernel and read by nobody. Now dominated by `(2,13)`.
   - `(3,9)` (Kudlek & Rogozhin 2002, now dominated by `(3,8)`): `lean/Universality/M3N9.lean`, `Utmost.M3N9.witness`.
   - `(5,5)` (Neary & Woods 2009): `lean/Universality/M5N5.lean`, `Utmost.M5N5.uniformWitness`.
-  - Outside `[2,14]²`: `(2,17)` (found and Lean-verified here in `lean/Universality/M2N17.lean`, Rogozhin's `(2,18)` minus one symbol; smallest known 2-state 2-tag UTM, now dominated by `(2,14)`).
+  - Outside `[2,14]²`: `(2,17)` (found and Lean-verified here in `lean/Universality/M2N17.lean`, Rogozhin's `(2,18)` minus one symbol; smallest known 2-state 2-tag UTM, now dominated by `(2,13)`).
 - `U·` — **Standard universal, implied by a Lean-verified cell** (`U★` or `U✓` propagated up-right by monotonicity).
-- `U` — **Standard universal by published literature proof only** (not yet Lean-verified or dominated by a Lean-verified cell): `(4,6)` (Rogozhin 1996) and `(6,4)` (Neary & Woods 2009), plus `(4,7)` and `(7,4)` above them, and `(15,2)` (Neary & Woods 2009) outside `[2,14]²`. Active minimal universal antichain: `(15,2)`, `(8,3)`, `(6,4)`, `(5,5)`, `(4,6)`, `(3,8)`, `(2,14)`.
+- `U` — **Standard universal by published literature proof only** (not yet Lean-verified or dominated by a Lean-verified cell): `(4,6)` (Rogozhin 1996) and `(6,4)` (Neary & Woods 2009), plus `(4,7)` and `(7,4)` above them, and `(15,2)` (Neary & Woods 2009) outside `[2,14]²`. Active minimal universal antichain: `(15,2)`, `(8,3)`, `(6,4)`, `(5,5)`, `(4,6)`, `(3,8)`, `(2,13)`.
 
 ## Repository map
 
 - [`AGENTS.md`](AGENTS.md) — Ground rules, canonical TM semantics, verification bar, and multi-agent workflow.
 - [`docs/STATUS.md`](docs/STATUS.md) — Single authority for active antichains, verified proof boundaries, and ordered docket.
-- [`decidability/`](decidability/README.md) — Bottom-up work expanding the decidable staircase (`(2,3)` and `(3,2)` done; `(4,2)` next).
-- [`universality/`](universality/README.md) — Top-down work shrinking the standard UTM staircase (`(2,14)`, `(15,2)`, `(3,8)`, `(4,6)`, `(5,5)`, `(6,4)`, `(8,3)`).
+- [`decidability/`](decidability/README.md) — Bottom-up work expanding the decidable staircase (`(2,3)` and `(3,2)` done; `(4,2)` next), and the `3x+1` machines of the gap.
+- [`universality/`](universality/README.md) — Top-down work shrinking the standard UTM staircase (`(2,13)`, `(15,2)`, `(3,8)`, `(4,6)`, `(5,5)`, `(6,4)`, `(8,3)`).
 - [`lean/`](lean/README.md) — Standalone Lean 4 kernel formalization (`Utmost`, `Decidability`, `Universality`).
 - [`writeups/`](writeups/frontier.tex) — LaTeX paper and compiled PDF summarizing the `(3,8)`, `(8,3)`, `(2,14)`, and `(2,3)` results.
 - [`src/`](src/) — Fast, zero-dependency Rust simulator, bbchallenge-format parser, differential-tested reference spec, symmetry-reduced class enumerator, arbitrary-input survey, closed-regular-set and rank certificate search, and Lean literal emitter (`utmost`).

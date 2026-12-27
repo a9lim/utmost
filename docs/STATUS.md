@@ -4,7 +4,7 @@ Single authority for `utmost`'s live frontier antichains, formal verification
 status, and ordered next targets. `README.md` carries the public table and repo
 map; direction-specific notes live in `decidability/` and `universality/`.
 
-Last updated: 2026-12-25.
+Last updated: 2026-12-26.
 
 ## Frontier summary
 
@@ -150,6 +150,40 @@ Last updated: 2026-12-25.
   through Gemini reports nothing earlier in the cell (below). No person
   has read the proof.
 
+- **Lean-verified in this repo, machine by haskallcurry:** `(2, 13)`
+  (2026-12-26). The machine
+  `cRBaLB3LA2RA6RA7RA8LA9LA7RA6RA1LAcLAbLA_1LA7RB2LA2RB2LB2RA4LB5LB7RB6RB---0RAbRB`
+  (symbols `q o < > i I a A x X e p P`, `q` the blank; 25 instructions and
+  one halt, every entry used) is a standard universal machine:
+  `Utmost.M2N13.uniformWitness : UniformUTMWitness M2N13.machine` and
+  `M2N13.witness` (`lean/Universality/M2N13.lean`; axioms `propext`,
+  `Quot.sound`; the encoder is computable). It is on the antichain in place
+  of `(2, 14)`. `universality/2x13.md` is the account.
+
+  The machine is from the GitHub repository `haskallcurry/UTMs` (commits
+  dated 2026-12-27 +0200), which gives it with a proof in Lean 4 and
+  Mathlib; a9 pointed at it on 2026-12-26. It is ais523's `(2, 14)` with one
+  symbol saved. The blank is the register's `q`, so the entry that pays an
+  owed `P` also turns the head at the left end, which grows by a cell at
+  every visit and needs no mark; that frees `e`, which becomes the mark
+  behind a word at rest and carries the halt; and `(B, q)`, dead before, is
+  the far end of a word being extended. This is the entry `D6` lacked on
+  2026-12-25 (docket item 4): the note of that lane names a register without
+  the dead `(1, e)` as a place to look, and it was not followed.
+
+  What has checked it: the Lean kernel, on a proof that is not theirs (the
+  default `lake build`, 141 jobs, no warning, on the Mac). It is the proof
+  of `M2N14.lean` carried over with one new lemma for the left end
+  (`M2N13.reflect`), written by a Claude agent in nine minutes; the register
+  file is used as it stands. Before the proof, a test written from the
+  table and the tape layout: 600 random systems, 15,755 comparisons of the
+  word with a Grill Tag reference, 380 halts each at the step the reference
+  empties, all 26 entries reached, and the source's example at its stated
+  2,488 steps. The kernel evaluates six small runs to their exact halting
+  step. Not done: their project was not built here, so this says nothing
+  about whether their proof checks; and no build from scratch on jobe yet.
+  No person has read the proof.
+
 - **Lean-verified in this repo, machine and argument by ais523:** `(2, 14)`
   (2026-12-25). The machine
   `1LA0LB3LA2RA6RA7RA8LA9LA7RA6RAaRBcLAbLAcRB_---7RA2LA2RB2LB2RA4LB5LB7RB6RB---dRAbRB---`
@@ -157,7 +191,8 @@ Last updated: 2026-12-25.
   `Utmost.M2N14.uniformWitness : UniformUTMWitness M2N14.machine` and
   `M2N14.witness` (`lean/Universality/M2N14.lean`; axioms `propext`,
   `Quot.sound`, no `Classical.choice` anywhere; the encoder is computable).
-  It is on the antichain now, three symbols below `(2, 17)`.
+  It was on the antichain for a day, three symbols below `(2, 17)`, until
+  `(2, 13)` (above).
 
   The machine is ais523's, posted 2023-09-27 as an answer on Code Golf Stack
   Exchange (<https://codegolf.stackexchange.com/a/265539>); a9 pointed at it
@@ -296,9 +331,32 @@ Last updated: 2026-12-25.
   `(2, 4)` (Michel 1993/2004/2014). Every cell in the gap **except `(4, 2)`**
   dominates one of these three.
 - **Exact `3x+1` never-halting:** minimal antichain `(10, 2)`, `(5, 3)`,
-  `(3, 4)`, `(2, 8)` (Baiocchi; Margenstern; Michel 2014).
-- **Exact `3x+1` halting on `2 ↔ 1`:** minimal antichain `(13, 2)`, `(6, 3)`,
-  `(5, 4)` strictly inside the gap (Michel 2014).
+  `(3, 4)`, `(2, 8)` (Baiocchi; Margenstern; Michel 2014). `(10, 2)` is now
+  under `(7, 2)` below.
+- **Exact `3x+1` halting on `2 ↔ 1`:** minimal antichain `(7, 2)`, `(6, 3)`,
+  `(5, 4)` strictly inside the gap. `(6, 3)` and `(5, 4)` are Michel's
+  (2014), as was `(13, 2)`.
+- **`(7, 2)`, proved here (2026-12-26).** The machine
+  `1LE0RB_1RF1RC_1LD0RC_0LE0RA_1LA1LB_0RZ1RG_1LC0RG`, started in `A` on the
+  first cell of a block of `n ≥ 1` ones on a blank tape, halts exactly when
+  the `3x+1` orbit of `n` reaches 1:
+  `Decidability.Collatz.M7N2.halts_iff_collatz`
+  (`lean/Decidability/Collatz/M7N2.lean`, in the default build; axioms
+  `propext`, `Quot.sound`). It was posted on X by Madison (@madis_sins,
+  2026-12-17) as "collatz is in 7 states", reported there as found by Gemini
+  with an SMT solver, with no encoding, start state or proof; a9 pointed at
+  it on 2026-12-26. The posts were read through Grok and not opened here.
+  The machine holds a value as a left block plus twice a right block, in
+  three forms; an even value is halved two cells at a time, and an odd one
+  trades two cells of the left block for three of the right in a loop that
+  moves one cell left each round (`decidability/collatz-7x2.md`). Before the
+  proof: a plain run from every `n ≤ 400`, 7.2 × 10⁹ steps, each passing
+  through the predicted single blocks and halting at the block of one.
+  So `(7, 2)`, `(8, 2)` and `(9, 2)` go from `c` to `C!` and `(10, 2)`,
+  `(11, 2)` and `(12, 2)` from `C` to `C!`. No cell leaves the gap; `(5, 2)`
+  and `(6, 2)` keep `c`. Michel's machines write numbers in binary and this
+  one in unary, which the flag does not ask about. No person has read the
+  proof.
 
 ## Ordered docket
 
@@ -374,7 +432,9 @@ see `universality/2x16.md`, `3x8-tag.md`, `4x5.md`, `14x2.md`):
    - **Where the architecture stands at the end of 2026-12-25.** Two cells
      moved, `(3, 8)` and `(8, 3)`. The others it was tried on are short by
      a few entries each, on tested tables: `(3, 7)` by one (the halt),
-     `(2, 13)` by one (the halt again), `(7, 3)` by three, `(4, 5)` and
+     `(2, 13)` by one (the halt again; the cell has since been reached by
+     another's machine, 2026-12-26, in the antichain section), `(7, 3)` by
+     three, `(4, 5)` and
      `(5, 4)` by two or more after three lanes. The lanes' accounts agree
      on why: a grill has odd length, so a machine needs two kinds of
      append, and the halt needs an entry of its own. Three of them ended on
@@ -404,6 +464,8 @@ see `universality/2x16.md`, `3x8-tag.md`, `4x5.md`, `14x2.md`):
      symbols. `D6` at 13 symbols agrees with the queue at every read on 206
      systems but has no reachable halt: it uses all 25 entries a two-state
      register leaves live and needs a 26th. Two leads are in the notes.
+     One of them, a register without its dead entry, is how the `(2, 13)`
+     of haskallcurry does it (2026-12-26, `universality/2x13.md`).
    - **Four and five states with the two changes: 22 entries again.**
      `universality/grill/recut-4-5-skip.md`. `S55` at `(5, 5)`, 22 entries,
      agrees with Grill Tag on 616 systems (rerun); `T45b` fills all 20

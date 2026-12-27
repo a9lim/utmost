@@ -428,6 +428,20 @@ UTM encoders (`StandardUTMWitness` / `UniformUTMWitness`) must be computable
   repository), three minutes on eight threads; the commands that emit them
   are in section 7 of `decidability/targets/4x2-enumeration.md`. Decider at
   `propext` and `Quot.sound`, theorem adding `Classical.choice`.
+- `Decidability/Collatz/M7N2.lean` — not a decidability result: a machine
+  with 7 states and 2 symbols whose halting problem on unary inputs is the
+  `3x+1` problem (posted by Madison, 2026-12-17; proved here 2026-12-26).
+  `Decidability.Collatz.M7N2.halts_iff_collatz`: from state `A` on the
+  leftmost cell of `1^n`, `n ≥ 1`, the machine halts if and only if
+  `iter collatz k n = 1` for some `k`, with `collatz v = v / 2` for even `v`
+  and `3 v + 1` for odd `v`. The proof names three forms of configuration
+  (`cS`, `cE`, `cA`), proves the rule that takes each to the next value of
+  the shortcut map `T` (`S_even`, `S_odd`, `A_halve`, `E_odd`, `E_even`) and
+  the halt at `cS 1` (`S_one`), and puts them together with
+  `halts_iff_of_simulation` (`halts_iff`), then passes from `T` to `collatz`
+  (`reaches_one_iff`). Imported by `Decidability.lean` so that the default
+  build checks it; it is what the table's `C!` at `(7, 2)` rests on. Axioms:
+  `propext`, `Quot.sound`.
 - `Universality.lean` — Root import for proved standard UTM cells (`Universality/M2N17.lean`, `M14N2.lean`, …).
 - `Universality/M2N14.lean` — ais523's machine with 2 states and 14 symbols
   (2023): `M2N14.uniformWitness : UniformUTMWitness M2N14.machine` (and
@@ -438,6 +452,17 @@ UTM encoders (`StandardUTMWitness` / `UniformUTMWitness`) must be computable
   `Utmost/GeneraToGrill.lean`, composed in
   `Utmost/GrillTagUniversality.lean`. `Utmost/GrillTag.lean` and
   `Utmost/GeneraTag.lean` are the two models.
+- `Universality/M2N13.lean` — haskallcurry's machine with 2 states and 13
+  symbols (2026): `M2N13.uniformWitness : UniformUTMWitness M2N13.machine`
+  (and `M2N13.witness`). It is ais523's machine with the register's `q` as
+  the blank, and the proof is that of `M2N14` carried over: it simulates
+  Grill Tag (`M2N13.halts_iff`, `M2N13.grillWitness`), with
+  `M2N14/Register.lean` used as it stands and `M2N13/Machine.lean` for the
+  phases. The one new phase is the left end (`reflect`): blank tape past
+  `p^t P P` is read as a `q`, which adds a `p` and turns the head round. The
+  kernel evaluates six small runs to their halting step. Their own proof, in
+  Lean with Mathlib, is a separate project and was not built here. Axioms:
+  `propext`, `Quot.sound`.
 - `Universality/M3N8.lean` — a machine with 3 states and 8 symbols, found
   here on 2026-12-25: `M3N8.uniformWitness : UniformUTMWitness M3N8.machine`
   (and `M3N8.witness`). It simulates Grill Tag on spaced words and on

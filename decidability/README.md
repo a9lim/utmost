@@ -127,6 +127,14 @@ its report was not checked here.
   all since settled) and at span 10 (153), with the results of the
   side-automaton search on them.
 
+## `3x+1` machines
+
+- [`collatz-7x2.md`](collatz-7x2.md) — not a decidability result: a machine
+  with seven states and two symbols that halts on `1^n` exactly when the
+  `3x+1` orbit of `n` reaches 1 (posted by Madison, 2026-12-17; proved here
+  on 2026-12-26, `lean/Decidability/Collatz/M7N2.lean`). It is why the
+  binary column of the table carries `C!` from `(7, 2)` up.
+
 ## Active targets
 
 - [`targets/2x3.md`](targets/2x3.md) — Pavlotskaya's (1973) unpublished
