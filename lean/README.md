@@ -457,6 +457,21 @@ UTM encoders (`StandardUTMWitness` / `UniformUTMWitness`) must be computable
   reads (`halts_iff_collatz_of_agrees`). The map `collatz` and the passage
   from the shortcut map are those of `M7N2`. Axioms: `propext`,
   `Quot.sound`.
+- `Decidability/Collatz/M4N3.lean`, `M3N4.lean`, `M2N7.lean` — Madison's
+  unary machines at `(4, 3)`, `(3, 4)` and `(2, 7)`, with the start and
+  the headline of `M7N2` (`A` on the first cell of `n` ones). `M3N4`: forms `cS` (the
+  block of ones) and `cR` (`m` twos with `C` to their right, value
+  `m + 1`), a `walk` whose arriving state is the parity, and `odd_loop` /
+  `even_loop` for halving and tripling; also proved for every table that
+  agrees with the machine outside `(B, 3)`. `M4N3`: forms `cS` and `cQ`
+  (`z` blank cells between a lone 1 and the head, value `z + 2`), one
+  lemma per rule of `decidability/collatz-unary.md`, and a `Rep` with a
+  case for "the value is 1 and the machine has halted". `M2N7`: one form
+  `cS` (the block of ones, every value of the orbit), a `bounce` lemma,
+  three halving cases, `triple_loop` for the leftward growth, and
+  `halts_stray` for the halt on a stranded 5, for every list left of it;
+  also proved for every table that agrees outside `(A, 6)`. Axioms:
+  `propext`, `Quot.sound`.
 - `Universality.lean` — Root import for proved standard UTM cells (`Universality/M2N17.lean`, `M14N2.lean`, …).
 - `Universality/M2N14.lean` — ais523's machine with 2 states and 14 symbols
   (2023): `M2N14.uniformWitness : UniformUTMWitness M2N14.machine` (and

@@ -134,6 +134,12 @@ its report was not checked here.
   `3x+1` orbit of `n` reaches 1 (posted by Madison, 2026-12-17; proved here
   on 2026-12-26, `lean/Decidability/Collatz/M7N2.lean`). It is why the
   binary column of the table carries `C!` from `(7, 2)` up.
+- [`collatz-unary.md`](collatz-unary.md) — Madison's machines at `(4, 3)`,
+  `(3, 4)` and `(2, 7)`, sent with no encoding: how each runs, worked out
+  here. All three are unary, from the start of her `(7, 2)`, and all three
+  are proved (`lean/Decidability/Collatz/M4N3.lean`, `M3N4.lean`,
+  `M2N7.lean`). With the `(7, 2)` they are the lowest cells with a halting
+  `3x+1` machine.
 - [`collatz-small.md`](collatz-small.md) — four halting `3x+1` machines
   found here the same day, at `(5, 3)`, `(4, 4)`, `(3, 7)` and `(2, 8)`,
   all proved (`lean/Decidability/Collatz/`): they hold `n - 1` in binary or

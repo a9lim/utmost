@@ -50,6 +50,9 @@ import Decidability.Collatz.Ternary
 import Decidability.Collatz.M4N4
 import Decidability.Collatz.M3N7
 import Decidability.Collatz.M2N8
+import Decidability.Collatz.M4N3
+import Decidability.Collatz.M3N4
+import Decidability.Collatz.M2N7
 
 -- Import completed, zero-sorry decidability proofs here, e.g.:
 -- import Decidability.M4N2

@@ -319,3 +319,11 @@ A second test, written from the table strings alone before the proofs:
 every `n ≤ 1500` and five large starts, the rest configurations of each run
 equal to the orbit of `n` in order, the halt right after the last and at the
 stated entry, and the step counts above for `n = 1 … 9` and 27.
+
+## Superseded the same day (coordinator, 2026-12-26)
+
+Madison's machines at `(4, 3)`, `(3, 4)` and `(2, 7)` (`collatz-unary.md`)
+lie below all four of the above. The dead ends recorded here for those
+three cells are reasons about machines that write the number in binary or
+ternary; hers are unary, and the cells are not empty. The four machines and
+their proofs stand; they are no longer the lowest.

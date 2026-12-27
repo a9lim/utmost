@@ -333,15 +333,63 @@ Last updated: 2026-12-26.
   `(2, 4)` (Michel 1993/2004/2014). Every cell in the gap **except `(4, 2)`**
   dominates one of these three.
 - **Exact `3x+1` never-halting:** minimal antichain `(10, 2)`, `(5, 3)`,
-  `(3, 4)`, `(2, 8)` (Baiocchi; Margenstern; Michel 2014). Three of the four
-  now hold or lie above a halting machine (below), so the cells left with
-  this mark alone are `(3, 4)`, `(3, 5)`, `(3, 6)`.
-- **Exact `3x+1` halting on `2 ↔ 1`:** minimal antichain `(7, 2)`, `(5, 3)`,
-  `(4, 4)`, `(3, 7)`, `(2, 8)`, all five proved here on 2026-12-26. Until
-  that day it was Michel's (2014): `(13, 2)`, `(6, 3)`, `(5, 4)`, with
-  `(4, 6)` and `(3, 10)` outside the gap.
+  `(3, 4)`, `(2, 8)` (Baiocchi; Margenstern; Michel 2014). All four now
+  hold or lie above a halting machine (below), and no cell carries this
+  mark alone.
+- **Exact `3x+1` halting on `2 ↔ 1`:** minimal antichain `(7, 2)`, `(4, 3)`,
+  `(3, 4)`, `(2, 7)`, all four Madison's and all proved here on
+  2026-12-26. Until that day it was Michel's (2014): `(13, 2)`, `(6, 3)`,
+  `(5, 4)`, with `(4, 6)` and `(3, 10)` outside the gap. The cells of the
+  gap with no exact `3x+1` machine known are `(5, 2)`, `(6, 2)`, `(3, 3)`,
+  `(2, 4)`, `(2, 5)`, `(2, 6)` and `(4, 2)`.
+- **`(4, 3)`, `(3, 4)`, `(2, 7)`, Madison's, proved here (2026-12-26).**
+  `1LD0RB0RZ_2RC1RC0RB_2LA0RC1LC_1LA1LB1RB`,
+  `0RA0RB1LB1RC_3RC2RC1LA---_1LC2RC0LA0RZ` and
+  `5RB2RB6LA4LB0RA0RZ---_1LA3RB0RA1LB1LA1RB5RB`. Madison (@madis_sins)
+  wrote on X that day that she had machines at `(4, 3)`, `(3, 4)` and
+  `(2, 7)` and had not put them up; a9 relayed the post and the three
+  tables, with no encoding, start or proof. Each is a theorem
+  `halts_iff_collatz : 1 ≤ n → (HaltsFrom machine qA (Tape.ofList
+  (replicate n I)) ↔ ∃ k, iter collatz k n = 1)`, the start of her
+  `(7, 2)`, in `lean/Decidability/Collatz/M4N3.lean`, `M3N4.lean` and
+  `M2N7.lean`; axioms `propext`, `Quot.sound`; in the default build (149
+  jobs, no warning, on the Mac). `(4, 3)` and `(2, 7)` go from `c` to
+  `C!`, and `(3, 4)`, `(3, 5)`, `(3, 6)` from `C` to `C!`.
+
+  How they work was found here, first by running them from blocks of each
+  symbol in each state (only `A` on the first cell of a block of ones
+  gives halting times that rise and fall like stopping times), then by
+  hand from the tables: `decidability/collatz-unary.md`. Both are unary.
+  `(3, 4)` holds `v - 1` as a block of twos; a sweep takes two twos and
+  gives one 1 (halving) or, three sweeps at a time, three (tripling), the
+  parity being which of two alternating states reaches the left end and
+  the count to three a symbol there. `(4, 3)` holds `v - 2` as blank cells
+  between a lone 1 and the head. The halt in both is an entry that also
+  has another job, meeting an empty block. `(2, 7)` holds `v` itself as
+  the block of ones, moves a separator through it one cell a bounce, and
+  halts another way: at `v = 1` a 5 is left stranded against the block,
+  and 86 steps later, when the block next grows leftward, `A` steps onto
+  it. The three proofs went through on the rules as written in that file
+  (8.5, 8 and 11 minutes); two of them also show that the one spare entry
+  is never read (`halts_iff_collatz_of_agrees`: `(B, 3)` at `(3, 4)`,
+  `(A, 6)` at `(2, 7)`), and `(4, 3)` reads all twelve. The kernel
+  evaluates the step counts for `n = 1 … 9` in each. No person has read
+  the proofs.
+
+  The four machines found here that morning (next item) all lie above
+  these. The lane's reasons that `(3, 4)`, `(4, 3)` and `(2, 7)` held
+  nothing were about machines that write the number in binary or ternary,
+  and were wrong for unary ones.
+
+  One probe below them (`decidability/collatz/near27.py`, 8 s): the
+  `(2, 7)` table without its seventh symbol, with `(A, 2)` and up to two
+  more entries free, 622,080 tables; none takes every block `v = 2 … 9` to
+  the block `T(v)`. That covers only six-symbol tables close to hers that
+  show each value as a plain block. How she found the machines is not
+  known here.
 - **`(5, 3)`, `(4, 4)`, `(3, 7)`, `(2, 8)`, found and proved here
-  (2026-12-26).** Nine cells go from `C` to `C!`: `(5, 3)`, `(4, 4)`,
+  (2026-12-26), in the morning, before Madison's three above were known
+  here.** Nine cells went from `C` to `C!`: `(5, 3)`, `(4, 4)`,
   `(4, 5)`, `(3, 7)` and `(2, 8)` to `(2, 12)`. No cell leaves the gap.
 
   | cell | table | start for `n` | halt |
