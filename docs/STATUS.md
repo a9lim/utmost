@@ -247,7 +247,13 @@ Tag:
   zeros (a `0` read at a live run puts that run's ones on the last grill, a
   `1` read at a run of no appends halts); a Genera Tag translation whose
   zeros fall on empty runs, or one that books the leak, would settle
-  `(7, 3)`. Strict Grill Tag would settle both cells.
+  `(7, 3)`. Strict Grill Tag would settle both cells. The parity queue of
+  the `(13, 2)` is one entry short too (`universality/13x2.md` section 6):
+  its push is two half pushes of one sweep each, and `T37PQ` and `FH73` run
+  pop and half push with all 21 entries and no halt. A search of the eleven
+  entries of `(7, 3)` that the sweep leaves free finds no table with a halt
+  on the layout of `FOLD` at the speed of `FH73`
+  (`universality/scripts/binary13/tablesearch.c`).
 - **`(5, 4)` (`universality/after-14x2.md` section 4, `4x5.md`, `grill/system-5x4.md`):**
   No table fits, for Grill Tag or for the bit queue. The toggle layout of
   the `(4, 5)` needs four symbols besides the blank; without it the register

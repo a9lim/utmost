@@ -86,7 +86,10 @@ bottlenecks:
   (`13x2.md`). Every table with a halt found here at `(7, 3)` and `(3, 7)`
   runs a system of the same kind, in which the two letters of the data
   differ by one cell of output (`strict-chase.md` section 6); this is the
-  first such system with a universality proof.
+  first such system with a universality proof. Its push splits into two
+  half pushes of one sweep each, and with that `(3, 7)` and `(7, 3)` run its
+  pop and its push in 21 entries (`T37PQ`, `FH73`); the halt would be the
+  22nd (`13x2.md` section 6).
 - **The same system on a table from here** moved `(4, 5)` the same day:
   haskallcurry took `T45a'`, the toggle-layout table of `grill/system-4x5.md`
   whose System Z could not be shown universal, swapped the digits its two
@@ -113,8 +116,9 @@ single-control-symbol halting entry difference in Neary & Woods's `(5, 5)`).
 - [`4x5-machine.md`](4x5-machine.md) — `haskallcurry`'s `(4, 5)` machine, its
   origin in `T45a'`, how it works, and the proof here.
 - [`13x2.md`](13x2.md) — `haskallcurry`'s `(13, 2)` machine and its parity
-  queue; where the state went, the size of the proof upstream, and what it
-  offers `(7, 3)` and `(3, 7)`.
+  queue; where the state went, the size of the proof upstream, and the
+  parity queue at `(7, 3)` and `(3, 7)`: tables for all of it but the halt,
+  and a search for the halt at `(7, 3)`.
 - [`14x2.md`](14x2.md) (section 7), [`binary14/`](binary14/) — `haskallcurry`'s
   `(14, 2)` machine, what it runs, and the notes of the three proof lanes.
 - [`2x13.md`](2x13.md) — `haskallcurry`'s `(2, 13)` machine and Lean proof.

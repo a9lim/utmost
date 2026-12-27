@@ -65,6 +65,18 @@ against a reference parity queue (a pop that halts on the empty queue, a
 push of `101` or `0101` by the parity of the zeros in the queue) on 3,000
 random command strings, comparing the queue after every command.
 
+`halfpush.py` (7 s) is the parity queue on the layouts of `(3, 7)` and
+`(7, 3)`: the push as two half pushes against the push itself, the tables
+`T37PQ` and `FH73` (21 instructions each, no halt) against pop and half
+push, and `SEP74`, a `(7, 4)` table with a separator symbol and a halt.
+
+`tablesearch.c` with `tablesearch_tests.py` looks for a `(7, 3)` table
+that does have the halt: rows `A` and `B` and the carriers fixed, eleven
+entries free and chosen as tests first read them. Sixteen cases; at the
+speed of `FH73` each runs out in under four minutes and finds none, and
+without the halt the same search finds `FH73`. Usage is at the top of the
+Python file.
+
 ## `after-14x2/`
 
 The bench behind [`../after-14x2.md`](../after-14x2.md). `strict.py` runs

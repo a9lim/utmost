@@ -289,6 +289,7 @@ another. Whether this regime is universal is **[open]**.
      `a < j` on marks and one free lookup at the last mark, not a lookup
      for each of two children.
 
-Read since: `haskallcurry/UTMs` gained a `(13, 2)` on 2026-12-27. How it
-frees two entries of the `(14, 2)` comes first; see `13x2.md` when it is
-written.
+Read since: `haskallcurry/UTMs` gained a `(13, 2)` on 2026-12-27, whose
+parity queue is the first system of the kind of section 6 with a proof.
+[`13x2.md`](13x2.md) section 6 puts it on the two layouts here: pop and push
+fit in 21 entries at both cells, and the halt does not.
