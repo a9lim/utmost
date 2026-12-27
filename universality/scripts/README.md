@@ -34,3 +34,18 @@ of the Stack Exchange answer (100 s for 400 systems). `genera.py` compiles
 Genera Tag with modulus 2 and productions of length two into Grill Tag by the
 numbers of the esolangs page and compares the two word by word (6 s for 200
 systems).
+
+## `binary14/`
+
+The check behind section 7 of [`../14x2.md`](../14x2.md), haskallcurry's
+`(14, 2)` machine (2026). `check.py` is written from the table and the tape
+layout alone: it runs the machine against a reference queue of bits on 3,000
+random command strings, comparing the queue after every command, and against
+the word queue of `lean/Utmost/WordQueue.lean` on 300 random programs of
+price 2, 4 and 8, comparing at every site boundary (2 minutes).
+`GeneraToCounterCheck.lean` runs the compiled table of
+`lean/Utmost/GeneraToCounter.lean` by `#eval` on two Genera Tag systems of
+three symbols, one that halts and one that does not, and finds the packets
+of each generation in the queue (from `lean/`,
+`lake env lean ../universality/scripts/binary14/GeneraToCounterCheck.lean`,
+7 s).

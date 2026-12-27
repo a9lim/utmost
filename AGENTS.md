@@ -49,7 +49,7 @@ The formalization is standalone Lean 4 (`lean/lean-toolchain`, currently
 `v4.32.2`), with no Mathlib dependency and zero `sorry`.
 
 - **Default build:** `cd lean && lake build` checks `Utmost`, `Decidability`,
-  and `Universality` (~149 jobs, ~8–9 CPU-minutes from scratch on Linux).
+  and `Universality` (~176 jobs, ~8–9 CPU-minutes from scratch on Linux).
 - **Axioms and computability:** Executable deciders (`DecidedBy`) and UTM
   encoders (`UniformUTMWitness`, `StandardUTMWitness`) are written computably
   (depending only on `propext` and `Quot.sound`); proofs occasionally use

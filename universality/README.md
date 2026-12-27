@@ -12,7 +12,7 @@ or `StandardUTMWitness`) pairs a concrete machine `U : Utmost.TM m n` with a
 computable finite-tape encoder from arbitrary binary Turing machines `M` and
 finite tapes `t` such that `Halts U (.running q0 (encode M q t)) ↔ Halts M (.running q t)`.
 
-Four machine-independent reduction bridges are already proved in `lean/Utmost/`
+Five machine-independent reduction bridges are already proved in `lean/Utmost/`
 so new machines only need a simulation proof against the intermediate model:
 
 1. **2-tag systems (`CockeMinsky.lean`, `TwoTag.lean`, `TagUniversality.lean`):**
@@ -35,6 +35,16 @@ so new machines only need a simulation proof against the intermediate model:
    the compiler, eliminating in-machine padding). `SpacedGrillWitness.toUniform`
    is used by `(3, 8)` (`M3N8.lean`, using both invariants) and `(8, 3)`
    (`M8N3.lean`, using only power-of-two weight on arbitrary words).
+5. **Word queue (`OptStep.lean`, `WordQueue.lean`, `CounterQueue.lean`, `GeneraToCounter.lean`, `CounterToWord.lean`, `WordQueueUniversality.lean`):**
+   The chain of `haskallcurry/UTMs` below Genera Tag, carried over from its
+   Lean and Mathlib proof: Genera Tag → a queue of packets with a counter of
+   eighteen positions → a cyclic program of words run on a queue of bits
+   (on a `1` the current word is appended with its ones doubled, on a `0` two
+   ones a letter), whose price (sites plus letters) is a power of two. Joined
+   here to the 2-tag chain of bridge 3 in place of the source's two-stack
+   grammar. `WordQueueWitness.toUniform` turns any machine that simulates the
+   word queue from one start state into a `UniformUTMWitness`. Used by
+   haskallcurry's `(14, 2)` (`M14N2.lean`).
 
 ## Active antichain and next targets
 
@@ -46,7 +56,7 @@ so new machines only need a simulation proof against the intermediate model:
 | `(5, 5)` | 25 | `U✓` | Neary & Woods (2009), bi-tag (22 instr; `M5N5.lean`) | **`(4, 5)` / `(5, 4)`** — product-20 wall |
 | `(6, 4)` | 24 | `U` | Neary & Woods (2009), bi-tag (23 instr) | **`(5, 4)`** — product-20 wall (`4x5.md`, `grill/system-5x4.md`) |
 | `(8, 3)` | 24 | `U★` | Found & proved here (2026-12-25), reversed-register Grill Tag (`8x3.md`); dominates Neary & Woods `(9, 3)` | **`(7, 3)`** — 1 entry short (the halt: `after-2x13.md`, `grill/recut-7x3.md`) |
-| `(15, 2)` | 30 | `U` | Neary & Woods (2009), bi-tag (29 instr) | **`(14, 2)` … `(11, 2)`** — blank-as-zero tax stalls Grill Tag at 17, pointer marks at 18, Echo Tag at 16 (`14x2.md`, `grill/recut-2-symbols.md`, `echo2.md`) |
+| `(14, 2)` | 28 | `U✓` | `haskallcurry/UTMs` (2026-12-27), a queue of bits under a word queue (`14x2.md` section 7); dominates Neary & Woods `(15, 2)` (`U`, bi-tag, 29 instr) | **`(13, 2)`** — all 28 entries of `(14, 2)` are used. The designs tried here before it stood higher: Grill Tag in two symbols at 17 states, pointer marks at 18, Echo Tag at 16 (`14x2.md`, `grill/recut-2-symbols.md`, `echo2.md`) |
 
 ## What the explorations found
 
@@ -61,7 +71,15 @@ bottlenecks:
   two kinds of append trip plus a halt entry, stopping 1 entry shy at
   `(3, 7)` and `(7, 3)`, 1 symbol shy at `(2, 12)`, and 2+ entries shy at
   `(4, 5)`/`(5, 4)`.
-- **Next paradigm directions:** changing the intermediate model rather than
+- **A changed intermediate model** is what moved `(14, 2)`: haskallcurry's
+  machine keeps ais523's prefix-XOR register and runs a queue of single-cell
+  bits in which both bits append, with a universality proof written for that
+  system (`14x2.md` section 7.3 sets it against the three points where the
+  attempts here stopped). The word queue is now a bridge in `lean/Utmost/`
+  (bridge 5), so a machine with more symbols that simulates it needs only its
+  own simulation proof. Whether it fits any other open cell is not looked at
+  yet.
+- **Other paradigm directions:** changing the intermediate model rather than
   editing tag tables—for example, unary/modular-affine/FRACTRAN-like systems
   (given how compactly Madison's unary `3x+1` machines fit into `(4, 3)`,
   `(3, 4)`, `(7, 2)`, and `(2, 7)`), binary tag systems (e.g., Halava & Salo
@@ -76,6 +94,8 @@ single-control-symbol halting entry difference in Neary & Woods's `(5, 5)`).
 ## Index of notes
 
 **Proved machines & baselines:**
+- [`14x2.md`](14x2.md) (section 7), [`binary14/`](binary14/) — `haskallcurry`'s
+  `(14, 2)` machine, what it runs, and the notes of the three proof lanes.
 - [`2x13.md`](2x13.md) — `haskallcurry`'s `(2, 13)` machine and Lean proof.
 - [`2x14.md`](2x14.md) — ais523's `(2, 14)` machine and 4-link Grill Tag proof.
 - [`3x8.md`](3x8.md) — Our `(3, 8)` machine (`G38`, spaced Grill Tag).
@@ -90,9 +110,9 @@ single-control-symbol halting entry difference in Neary & Woods's `(5, 5)`).
   trick and `(7, 2)` `3x+1` machine offer other cells.
 - [`grill/`](grill/) — Grill Tag proof notes (`lean-*.md`) and recut logs
   (`recut-*.md`, `system-4x5.md`, `system-5x4.md`, `recut-2x12.md`, `recut-7x3.md`).
-- [`3x8-tag.md`](3x8-tag.md), [`4x5.md`](4x5.md), [`14x2.md`](14x2.md),
-  [`2x16.md`](2x16.md), [`design.md`](design.md) — Pre-Grill-Tag 2-tag,
-  bi-tag, and nested-production queue explorations.
+- [`3x8-tag.md`](3x8-tag.md), [`4x5.md`](4x5.md), [`14x2.md`](14x2.md)
+  (sections 0 to 6), [`2x16.md`](2x16.md), [`design.md`](design.md) —
+  Pre-Grill-Tag 2-tag, bi-tag, and nested-production queue explorations.
 - [`echo2.md`](echo2.md) — Echo Tag at `n = 2` analysis.
 - [`paradigms/README.md`](paradigms/README.md) — Semi-weak vs. standard
   obstructions and unfollowed paradigm leads.

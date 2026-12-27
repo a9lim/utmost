@@ -6,19 +6,19 @@ holds the public `[2, 14]²` table; detailed logs live under
 [`decidability/`](../decidability/README.md) and
 [`universality/`](../universality/README.md).
 
-Last updated: 2026-12-26.
+Last updated: 2026-12-27.
 
 ## At a glance (`[2, 14] × [2, 14]`)
 
-- **Open gap:** **32 cells** inside `[2, 14]²`.
+- **Open gap:** **31 cells** inside `[2, 14]²`.
   - **1** non-Collatz open cell (`?`): `(4, 2)`.
   - **6** Collatz-like cells (`c`): `(5, 2)`, `(6, 2)`, `(3, 3)`, `(2, 4)`, `(2, 5)`, `(2, 6)`.
   - **4** directly Lean-verified halting `3x+1` cells (`C✓`): `(7, 2)`, `(4, 3)`, `(3, 4)`, `(2, 7)` (Madison's unary machines).
-  - **21** cells dominating `C✓` (`C!`). No cell carries `C` (never-halting `3x+1`) alone anymore.
+  - **20** cells dominating `C✓` (`C!`). No cell carries `C` (never-halting `3x+1`) alone anymore.
 - **Decidable antichain:** `(1, n)`, `(m, 1)`, `(2, 3)` (`D★`), `(3, 2)` (`D✓`), plus `(2, 2)` (`D✓`). All five are Lean-verified here.
-- **Standard universal antichain:** `(15, 2)` (`U`), `(8, 3)` (`U★`), `(6, 4)` (`U`), `(5, 5)` (`U✓`), `(4, 6)` (`U`), `(3, 8)` (`U★`), `(2, 13)` (`U✓`).
-  - Inside `[2, 14]²`, **130 of 134** universal cells are either directly Lean-verified (`U★`/`U✓`) or implied by one (`U·`); only **4 cells** remain literature-only `U` (`(4, 6)`, `(4, 7)`, `(6, 4)`, `(7, 4)`).
-- **Default Lean build:** `cd lean && lake build` builds 149 jobs with zero warnings and zero `sorry`. None of the proofs below has yet undergone an independent line-by-line human audit.
+- **Standard universal antichain:** `(14, 2)` (`U✓`), `(8, 3)` (`U★`), `(6, 4)` (`U`), `(5, 5)` (`U✓`), `(4, 6)` (`U`), `(3, 8)` (`U★`), `(2, 13)` (`U✓`).
+  - Inside `[2, 14]²`, **131 of 135** universal cells are either directly Lean-verified (`U★`/`U✓`) or implied by one (`U·`); only **4 cells** remain literature-only `U` (`(4, 6)`, `(4, 7)`, `(6, 4)`, `(7, 4)`).
+- **Default Lean build:** `cd lean && lake build` builds 176 jobs with zero warnings and zero `sorry`. None of the proofs below has yet undergone an independent line-by-line human audit.
 
 ## Decidable antichain (arbitrary finite inputs)
 
@@ -41,6 +41,27 @@ in the default `lake build`.
 
 ### Active antichain members proved in Lean here
 
+- **`(14, 2)` — `U✓` (machine by `haskallcurry/UTMs`, 2026-12-27; re-proved here without Mathlib the same day; replaces Neary & Woods 2009 `(15, 2)`):**
+  `0RB1RA_0RG1RA_---1LH_1RE1RD_0RC0LC_0RG1RF_1LD1RF_0LI1LH_1LN1LH_0RA1RK_0RJ1RL_0RD1RM_1RL0RJ_0RJ1RE`
+  (27 instructions, 1 halt, all 28 entries used; started in `H`, their `L`).
+  `Utmost.M14N2.uniformWitness` (`lean/Universality/M14N2.lean`,
+  [`universality/14x2.md`](../universality/14x2.md) section 7). Not a tag
+  machine: a prefix-XOR register of two commands (append a word that depends
+  on the front bit, or delete the front bit) drives a queue of single-cell
+  bits, and the reduction runs binary TM → 2-tag → Genera Tag → queue of
+  packets with a counter of eighteen positions → word queue → machine. The
+  last three links are carried over from their Lean and Mathlib proof
+  (`Utmost/GeneraToCounter.lean`, `Utmost/CounterToWord.lean`,
+  `Universality/M14N2/`); the first two are the ones already here, in place of
+  their two-stack grammar. `WordQueueWitness.toUniform`
+  (`Utmost/WordQueueUniversality.lean`) is the reusable interface. Checked
+  pre-proof by a script written from the table and the tape layout
+  (`universality/scripts/binary14/check.py`): 3,000 random command strings
+  against a bit-queue reference (743,624 queue comparisons) and 300 random
+  word-queue programs (2,029 comparisons), all 28 entries reached in each;
+  6 kernel-evaluated runs (their two examples at 430 and 641 steps, and four
+  tapes through `encodeTape`, the longest 19,852 steps). Their separate
+  Mathlib project was not built here.
 - **`(3, 8)` — `U★` (found and proved here, 2026-12-25; replaces Kudlek & Rogozhin 2002 `(3, 9)`):**
   `0RB1LA2LA5LA6LA3LA4LA---_7LA1RB2RC5RB6RB5LA4RB6RB_---2RC1RB5RC6RC5RA3RC5RB`
   (22 instructions, 1 halt, 1 unreachable entry). `Utmost.M3N8.uniformWitness`
@@ -82,12 +103,15 @@ in the default `lake build`.
 
 ### Active antichain members by literature proof only (`U`)
 
-- **`(15, 2)`** (Neary & Woods 2009, bi-tag, 29 instructions; outside `[2, 14]²`).
 - **`(6, 4)`** (Neary & Woods 2009, bi-tag, 23 instructions).
 - **`(4, 6)`** (Rogozhin 1996, 2-tag, 22 instructions). Note: the first Grill
   Tag lane also built two tested 23-entry `(4, 6)` machines on
   `SpacedGrillWitness`, so `(4, 6)` could be made `U✓` via a single Grill Tag
   proof without formalizing Rogozhin's restricted 2-tag reduction.
+
+`(15, 2)` (Neary & Woods 2009, bi-tag, 29 instructions; outside `[2, 14]²`)
+left the antichain on 2026-12-27: it lies above `(14, 2)`. It is not
+formalized here.
 
 ### Dominated machines still Lean-verified here
 
@@ -182,11 +206,20 @@ Tag:
   trips), and changed systems (`System Z` has a volume law; `PF20` is a
   counter). Breaking product 20 likely needs a genuinely different model
   (e.g., unary/modular-affine/FRACTRAN-like or non-tag finite-tape systems).
-- **`(14, 2)` and below (`universality/14x2.md`, `grill/recut-2-symbols.md`, `echo2.md`):**
-  Three ways of holding a cyclic program in two symbols are costed:
+- **`(13, 2)` and below (`universality/14x2.md`, `grill/recut-2-symbols.md`, `echo2.md`):**
+  `(14, 2)` was settled from outside on 2026-12-27 by `haskallcurry`'s
+  machine, which uses all 28 of its entries. The ways of holding a cyclic
+  program in two symbols costed here before it all stood higher:
   pair-encoded Grill Tag register (17 states), pointer marks (18), indexed
   entries (15), and 2-Echo Tag (16 states; universality of Echo Tag at
-  `n = 2` is itself open). `(15, 2)` stands.
+  `n = 2` is itself open). `14x2.md` section 7.3 sets his design against the
+  three points where those notes stopped: the sweep runs toward the queue,
+  a bit is one cell, and the system is one in which both bits append.
+- **The word queue on other cells (not looked at):** `WordQueueWitness` asks
+  a machine only to simulate a cyclic program of words on a queue of bits,
+  with the price a power of two. Whether a machine with three or more
+  symbols does that in fewer entries than its Grill Tag machine, at `(3, 7)`,
+  `(7, 3)`, `(4, 5)`, `(5, 4)` or `(2, 12)`, is open and untried.
 - **Easy Lean-coverage wins (no frontier move):** Formalizing `(4, 6)` (e.g.,
   from the already-tested 23-entry Grill Tag `(4, 6)` machine) and `(6, 4)`
   (via `Utmost/NearyWoods.lean`) would eliminate all 4 remaining literature-only
@@ -198,8 +231,8 @@ Tag:
   <https://a9l.im/blog/small-turing-machine-frontier>. Currently covers
   `(3, 8)`, `(8, 3)`, `(2, 14)`, and `(2, 3)` (including Neary–Woods–style
   symbolic configuration traces for `(3, 8)` and `(8, 3)` and the `(2, 17)`
-  correction note). `(2, 13)` and the new `C✓` Collatz machines post-date the
-  current edition.
+  correction note). `(2, 13)`, `(14, 2)` and the new `C✓` Collatz machines
+  post-date the current edition.
 - **Crate:** `utmost v0.1.0` published on crates.io (zero dependencies,
   Rust-only CI passing on `main`).
 
@@ -215,7 +248,8 @@ Tag:
   `(5, 5)` optimizes instruction count rather than cell size), and no
   published proof of decidability for `TM(2, 3)`. Later missed `haskallcurry`'s
   Dec 2026 `(2, 13)` on GitHub and Madison's Dec 2026 `3x+1` machines on X
-  (both relayed by a9).
+  (both relayed by a9). `haskallcurry`'s `(14, 2)` of 2026-12-27 also came by
+  a9, on the day it was published.
 - **Review boundary:** Every Lean theorem above has been checked by the Lean 4
   kernel (most also rebuilt from scratch on x86-64 Linux); none has yet had an
   independent human line-by-line proof review. For Grill Tag machines,

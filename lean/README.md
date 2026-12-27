@@ -12,7 +12,7 @@ UTM encoders (`UniformUTMWitness`, `StandardUTMWitness`) are computable
 cd lean && lake build
 ```
 
-Builds the default targets `Utmost`, `Decidability`, and `Universality` (~149
+Builds the default targets `Utmost`, `Decidability`, and `Universality` (~176
 jobs, ~8–9 CPU-minutes from scratch on x86-64 Linux).
 
 Large emitted class tables (`M2N3`, `M3N2`, `M3N2Core`) live under
@@ -67,6 +67,21 @@ non-default targets in `lakefile.toml`.
   `GrillTagUniversality.lean` — Full 4-link Grill Tag chain and its
   spaced-word / power-of-two-weight specialization (`GrillTagUTMWitness.toUniform`,
   `SpacedGrillWitness.toUniform`).
+- `OptStep.lean` — Step systems with an optional next state (`Opt.Reaches`,
+  `Opt.Reaches₁`, `Opt.Halts`), simulations between them
+  (`Opt.Simulates.halts_iff`, `Opt.Simulates.trans`), and `TM.ostep`, a
+  machine as such a system (`halts_ostep_iff`).
+- `WordQueue.lean`, `CounterQueue.lean`, `GeneraToCounter.lean` (with
+  `GeneraToCounter/{Pass,Expansion,BlockPass,Generation,Drain,Stop}.lean`),
+  `CounterToWord.lean` (with
+  `CounterToWord/{Sites,Sizes,Schedule,Lookup,Tiles,Controls,Output,Packet}.lean`),
+  `WordQueueUniversality.lean` — The word-queue chain of `haskallcurry/UTMs`,
+  carried over from its Lean and Mathlib proof: Genera Tag → a queue of
+  packets with a counter of eighteen positions (`GeneraToCounter.halts_iff`)
+  → a word-queue program whose price is a power of two
+  (`CounterQueue.Table.halts_iff`, `program_cost`). Composed with
+  `CockeMinsky` and `TagToGenera` as `WordQueue.halts_ofMachine`;
+  `WordQueueWitness.toUniform` gives the `UniformUTMWitness`.
 
 ### Decidable classes and Collatz proofs (`Decidability/`)
 
@@ -93,6 +108,9 @@ non-default targets in `lakefile.toml`.
 All imported in `Universality.lean` (default build), each providing
 `uniformWitness` and `witness` at `propext` and `Quot.sound`:
 
+- `M14N2.lean` (`M14N2/{Machine,Reader,Queue,Runs,Blocks,Interpreter}.lean`) —
+  `haskallcurry`'s `(14, 2)` (`U✓`, through `WordQueueWitness`, reusing the
+  prefix-XOR lemmas of `M2N14/Register.lean`).
 - `M2N13.lean` (`M2N13/Machine.lean`) — `haskallcurry`'s `(2, 13)` (`U✓`,
   reusing `M2N14/Register.lean`).
 - `M2N14.lean` (`M2N14/{Register,Machine}.lean`) — ais523's `(2, 14)` (`U✓`).
