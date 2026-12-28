@@ -50,3 +50,27 @@ So of the 628 + 47 with a cycle, 350 pass outright and 262 more reach A,
 the other lane's bucket. The Lean change is the rank: keyed by
 `(q, x, p)` with `p` a full K-prefix, falling along table edges, in place of
 a rank on `(q, x)` falling along every right-entered return state.
+
+#### In Lean [lean]
+
+Done 2026-12-27. The rank is gone from `Walk.Cert`. `Walk.procOK` asks
+that `refs M c (m * n + 1) q x []` hold for every state and symbol: the
+cell process from the empty prefix, read through the table, ends within
+the fuel. `cell_lands` is now by induction on that fuel, carrying a prefix
+`p0` of the word below at which `refs` succeeds; after a sub-visit the
+table gives the outcome's prefix, and `refs` goes on from there with one
+unit less. The empty prefix suffices for all 350: deeper prefixes (a trie
+per state and symbol) were tried in Python and never needed, and the
+deepest cell process has five sub-visits (fuel 9). `walkcert.py` emits the
+keys the cell processes look up from the empty prefix alongside the walk's.
+Decider and theorem still rest on `propext` and `Quot.sound`.
+
+- `lake build WalkBatch` with both pass lists
+  ([`4x2-walk-pass.tsv`](../data/4x2-walk-pass.tsv) and
+  [`4x2-walkref-pass.tsv`](../data/4x2-walkref-pass.tsv)): **all 1,319**
+  pass the kernel, 27 parts, 59 s wall, 11.3 CPU-minutes on an M5 Max (the
+  350 alone: 36 s, 4.3 CPU-minutes).
+- `Decidability.WalkSamples` (default build, 3.9 s) gains `m5` and `m6`,
+  two of the 350 (`m6` mirrored, K = 11, the five-deep cell process). On
+  every tape of up to 6 cells from every state, 2,572 configurations, the
+  deciders of `m0`, `m5`, `m6` agree with 3,000 steps of plain simulation.

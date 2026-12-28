@@ -26,11 +26,12 @@ onto the first cell of `R`, which the visit never reads.
   machine never halts (`esc_not_halts`).
 - **The cell process.** At a cell holding `x`, state `q` moving left and
   writing `w` starts a sub-visit one cell further on; when it comes back in
-  a right-entered `r`, the head is at `(r, w)`. `rankOK` checks that `rank`
-  falls along every such edge, so a visit makes finitely many sub-visits
-  (`cell_lands`, by induction on the rank). Visits on `v` followed by a tail
-  end, leaving `|v|` cells and a tail (`visit`, by induction on `|v|`, with
-  the tails as the base case).
+  `r`, the head is at `(r, w)`. The sub-visit comes back only as the table
+  says, so a cell process is a path of `refs`'s recursion, and `procOK`
+  (every `refs` from the empty prefix succeeds within the fuel) bounds it:
+  a visit makes finitely many sub-visits (`cell_lands`, by induction on the
+  fuel). Visits on `v` followed by a tail end, leaving `|v|` cells and a
+  tail (`visit`, by induction on `|v|`, with the tails as the base case).
 - **The table.** A key is a left-entered state and a prefix of at most `K`
   cells (`pre`, blanks beyond the word). `get` gives its outcomes: `none` for
   a halt, `some (r, p)` for coming back in `r` leaving a word with prefix
@@ -269,8 +270,6 @@ structure Cert (m n : Nat) where
   K : Nat
   /-- States whose moves on blanks go left for ever. -/
   esc : List (Fin m)
-  /-- A rank of each state and symbol, at `q * n + x`. -/
-  rank : List Nat
   /-- The fuel of the simulated visits on tails. -/
   bfuel : Nat
   /-- Words with blanks beyond them: the blank word, and every word a visit
@@ -311,8 +310,6 @@ theorem entL_of {M : TM m n} {q : Fin m} {x w : Fin n} {r : Fin m}
     (h : M.trans q x = .step w .L r) : entL M r = true := by
   simp only [entL, List.any_eq_true]
   exact ⟨q, List.mem_finRange q, x, List.mem_finRange x, by rw [h]; simp⟩
-
-def rk (q : Fin m) (x : Fin n) : Nat := c.rank.getD (q.val * n + x.val) 0
 
 /-- The abstract cell process: how a visit in state `q` onto a cell holding
     `x`, with a word below whose prefix is `p`, comes back, given the
@@ -377,12 +374,12 @@ def escOK : Bool :=
     | .step _ .L q' => decide (q' ∈ c.esc)
     | _ => false
 
-def rankOK : Bool :=
-  (List.finRange m).all fun q => (List.finRange n).all fun x =>
-    decide (rk c q x < m * n + 1) &&
-      match M.trans q x with
-      | .step w .L _ => (List.finRange m).all fun r => !entR M r || decide (rk c r w < rk c q x)
-      | _ => true
+/-- Every cell process, read through the table from the empty prefix, ends
+    within the fuel. A sub-visit comes back only in a way the table holds
+    (partial correctness), so this bounds every real cell process; it is the
+    acyclicity of the visits' and the walk's cell processes in one check. -/
+def procOK : Bool :=
+  (List.finRange m).all fun q => (List.finRange n).all fun x => refs M c (m * n + 1) q x []
 
 /-- The visit from `q` on the tail `t`: it ends, a come-back leaves a tail,
     and the table covers how it ends at every key that is a prefix of `t`. -/
@@ -448,7 +445,7 @@ def startOK : Bool :=
   (List.finRange m).all fun q => !entR M q || inG c q [] || (nodeAt c q []).isSome
 
 def checkL : Bool :=
-  escOK M c && rankOK M c && tailOK M c && tableOK M c && gliderOK M c && nodesOK M c &&
+  escOK M c && procOK M c && tailOK M c && tableOK M c && gliderOK M c && nodesOK M c &&
     startOK M c
 
 /-! ## The closed set -/
@@ -566,33 +563,22 @@ theorem Lands.mono {s : Config m n} {R : List (Fin n)} {k : Nat} {H H' : Prop}
 /-! ## Cells -/
 
 omit [NeZero n] in
-theorem rank_lt (h : rankOK M c = true) (q : Fin m) (x : Fin n) : rk c q x < m * n + 1 := by
-  have h1 := List.all_eq_true.mp (List.all_eq_true.mp h q (List.mem_finRange q)) x
-    (List.mem_finRange x)
-  simp only [Bool.and_eq_true, decide_eq_true_eq] at h1
-  exact h1.1
-
-omit [NeZero n] in
-theorem rank_step (h : rankOK M c = true) {q r q2 : Fin m} {x w : Fin n}
-    (hT : M.trans q x = .step w .L q2) (hr : entR M r = true) : rk c r w < rk c q x := by
-  have h1 := List.all_eq_true.mp (List.all_eq_true.mp h q (List.mem_finRange q)) x
-    (List.mem_finRange x)
-  simp only [Bool.and_eq_true] at h1
-  have h2 := h1.2
-  rw [hT] at h2
-  have h3 := List.all_eq_true.mp h2 r (List.mem_finRange r)
-  simp only [hr, Bool.not_true, Bool.false_or, decide_eq_true_eq] at h3
-  exact h3
+theorem procOK_spec (h : procOK M c = true) (q : Fin m) (x : Fin n) :
+    refs M c (m * n + 1) q x [] = true :=
+  List.all_eq_true.mp (List.all_eq_true.mp h q (List.mem_finRange q)) x (List.mem_finRange x)
 
 /-- A visit onto a cell holding `x`, with `v` and a tail below, ends as the
     cell process says, given that the visits one cell further on do: by
-    induction on the rank. -/
-theorem cell_lands (hrank : rankOK M c = true) {k : Nat} (hV : Visit M c k) :
-    ∀ f q x, rk c q x < f → ∀ v u R, v.length = k → inR c u = true →
+    induction on the fuel of a `refs` that succeeds at a prefix of the word
+    below. After a sub-visit the table holds how it came back, and `refs`
+    goes on from there with one unit less. -/
+theorem cell_lands {k : Nat} (hV : Visit M c k) :
+    ∀ f q x v u R, (∃ p0, pre p0 (v ++ u) = true ∧ refs M c f q x p0 = true) →
+      v.length = k → inR c u = true →
       Lands M c (.running q ⟨v ++ u, x, R⟩) R (k + 1) (PH M c f q x (v ++ u))
         (PB M c f q x (v ++ u))
-  | 0, _, _, h, _, _, _, _, _ => absurd h (Nat.not_lt_zero _)
-  | f + 1, q, x, hf, v, u, R, hv, hu => by
+  | 0, _, _, _, _, _, ⟨_, _, h⟩, _, _ => absurd h (by simp [refs])
+  | f + 1, q, x, v, u, R, ⟨p0, hp0, hr0⟩, hv, hu => by
     cases hT : M.trans q x with
     | halt =>
       refine Or.inr (Or.inl ⟨⟨_, Reaches.of_step (step_halt hT _ _)⟩, fun p _ _ => ?_⟩)
@@ -612,8 +598,9 @@ theorem cell_lands (hrank : rankOK M c = true) {k : Nat} (hV : Visit M c k) :
           simp only [refs, hT, Bool.and_eq_true] at hrefs
           simp only [proc, hT, List.mem_flatMap]
           exact ⟨none, hc p hrefs.1 hp, List.mem_singleton_self _⟩
-        · have ih := cell_lands hrank hV f r w (Nat.lt_of_lt_of_le (rank_step hrank hT hent)
-            (Nat.le_of_lt_succ hf)) w' u' R hlen hu'
+        · simp only [refs, hT, Bool.and_eq_true, List.all_eq_true] at hr0
+          obtain ⟨p1, hm1, hp1⟩ := hc p0 hr0.1 hp0
+          have ih := cell_lands hV f r w w' u' R ⟨p1, hp1, hr0.2 _ hm1⟩ hlen hu'
           refine Lands.pre (s1.trans hr) (Lands.mono ih ?_ ?_)
           · intro hph p hp hrefs
             simp only [refs, hT, Bool.and_eq_true, List.all_eq_true] at hrefs
@@ -747,7 +734,7 @@ theorem tail_lands (h : tailOK M c = true) {q : Fin m} (hq : entL M q = true)
 
 /-! ## Visits -/
 
-theorem checkL_spec (h : checkL M c = true) : escOK M c = true ∧ rankOK M c = true ∧
+theorem checkL_spec (h : checkL M c = true) : escOK M c = true ∧ procOK M c = true ∧
     tailOK M c = true ∧ tableOK M c = true ∧ gliderOK M c = true ∧ nodesOK M c = true ∧
     startOK M c = true := by
   simp only [checkL, Bool.and_eq_true] at h
@@ -772,8 +759,8 @@ theorem visit (h : checkL M c = true) : ∀ k, Visit M c k
       | nil => exact absurd hv (Nat.succ_ne_zero k).symm
       | cons x v' => exact ⟨x, v', rfl⟩
     have hs := checkL_spec h
-    have hc := cell_lands hs.2.1 (visit h k) (m * n + 1) q x (rank_lt hs.2.1 q x) v' u R
-      (Nat.succ.inj hv) hu
+    have hc := cell_lands (visit h k) (m * n + 1) q x v' u R
+      ⟨[], rfl, procOK_spec hs.2.1 q x⟩ (Nat.succ.inj hv) hu
     refine Lands.mono hc (fun hph p hp hpre => ?_) (fun r L' hpb p hp hpre => ?_)
     · obtain ⟨rest, hmem, hrest⟩ := heads_spec hpre
       have hk := key_of_has hs.2.2.2.1 hp
@@ -791,8 +778,8 @@ theorem cellAt (h : checkL M c = true) (q : Fin m) (x : Fin n) (L R : List (Fin 
     Lands M c (.running q ⟨L, x, R⟩) R (L.length + 1) (PH M c (m * n + 1) q x L)
       (PB M c (m * n + 1) q x L) := by
   have hs := checkL_spec h
-  have hc := cell_lands hs.2.1 (visit h L.length) (m * n + 1) q x (rank_lt hs.2.1 q x) L [] R rfl
-    (tailOK_spec hs.2.2.1).1
+  have hc := cell_lands (visit h L.length) (m * n + 1) q x L [] R
+    ⟨[], rfl, procOK_spec hs.2.1 q x⟩ rfl (tailOK_spec hs.2.2.1).1
   simp only [List.append_nil] at hc
   exact hc
 

@@ -92,22 +92,28 @@ simulates until the run halts, escapes, or meets the glider; the decider and
 the theorem rest on `propext` and `Quot.sound`. Certificates come from
 [`walkcert.py`](../docket4x2/walkcert.py), which recomputes what
 `walkabs.py` checks. A `Walk.Cert` holds the side (`mirror`, through
-`TM.reflect`), K, the escape states, a rank of each (state, symbol), the
+`TM.reflect`), K, the escape states, the
 tails with the fuel to simulate visits on them, the table of visit outcomes
-(halts kept and escapes dropped, only the keys the walk looks up, closed
-under the table's own lookups), the glider, and the other walk nodes with
+(halts kept and escapes dropped, only the keys the walk and the cell
+processes from the empty prefix look up, closed under the table's own
+lookups), the glider, and the other walk nodes with
 their depths. Keys, glider, nodes and each key's outcomes sit in search
 trees numbered by `Walk.code`; lookups that go astray find nothing, so the
 trees' order is never proved.
 
 - **V.** `tailOK` simulates every visit on every tail (`bsim`) and checks
   that it halts, escapes or leaves a tail, and that the table covers it.
-  `rankOK` makes the rank fall along every sub-visit edge, which is the
-  acyclicity of both cell processes in one check (every rank in the 969 is
-  at most 2). `tableOK` closes each key under the abstract cell process
-  `proc`. `visit` is the induction on `|w|` for visits on `w u`, carrying
-  `u ∈ R`, with the tails as the base case; `cell_lands` is the step, by
-  induction on the rank.
+  `procOK` asks that the cell process from every (state, symbol), read
+  through the table from the empty prefix (`refs`), end within the fuel
+  `m * n + 1`: a sub-visit comes back only as the table holds, so this is
+  the acyclicity of both cell processes in one check. Until 2026-12-27 it
+  was a rank on (state, symbol) falling along a return in *every*
+  right-entered state; reading the returns through the table adds 350
+  machines ([`4x2-remaining.md`](4x2-remaining.md)). `tableOK` closes each
+  key under the abstract cell process `proc`. `visit` is the induction on
+  `|w|` for visits on `w u`, carrying `u ∈ R`, with the tails as the base
+  case; `cell_lands` is the step, by induction on the fuel of a `refs` that
+  succeeds at a prefix of the word below.
 - **W.** `arrive`: by induction on the cells right of the head, each one
   visited by `cell_lands` at any word (any word is itself followed by the
   blank tail).
