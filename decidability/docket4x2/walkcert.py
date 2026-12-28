@@ -14,7 +14,9 @@ checks and emits what the kernel needs:
 Table, glider, nodes and each key's outcomes go out as balanced search trees (Walk.BT)
 numbered by Walk.code; the kernel's lookups are then logarithmic (with linear lists the
 largest certificates took seconds to minutes and gigabytes each).
-Usage: python3 walkcert.py SPEC SIDE K            (the Lean literal)
+A fifth column W in a pass list (or a fourth argument) takes translated cyclers with W cells
+behind the head as escapes (tcs; walkref.py tc_tail_set).
+Usage: python3 walkcert.py SPEC SIDE K [W]        (the Lean literal)
        python3 walkcert.py --stats FILE [N]       (sizes for the first N rows of a pass list)
        python3 walkcert.py --test 'SPEC SIDE K'.. (a scratch module; or a .txt of such lines)
        python3 walkcert.py --emit FILE[,FILE..] LEANROOT [CHUNK]
@@ -24,29 +26,40 @@ Usage: python3 walkcert.py SPEC SIDE K            (the Lean literal)
 """
 import sys, itertools
 from walkabs import table, mirror, left_forever, tail_set
+from walkref import tc_tail_set
 
-def tail_runs(T, lent, R, steps=5000):
-    """steps the simulation of each visit on each tail needs (as Walk.bsim counts them)"""
+def tail_runs(T, lent, R, tcs=(), steps=5000):
+    """steps the simulation of each visit on each tail needs, as Walk.bsim counts them: it
+    stops at an escape (Walk.escB), a state whose moves on blanks go left for ever or a
+    translated cycler of tcs, on a blank with only blanks deeper"""
     worst = 0
     for u in R:
         for q0 in lent:
             tape = list(u) + [0] * 4; pos = 0; q = q0
             for k in range(steps):
                 if pos >= len(tape): tape += [0] * 16
-                if all(x == 0 for x in tape[pos:]) and left_forever(T, q): break
+                if tape[pos] == 0 and all(x == 0 for x in tape[pos:]):
+                    if left_forever(T, q): break
+                    above = tape[:pos][::-1]
+                    if any(q == tq and len(P) <= len(above) and tuple(above[:len(P)]) == P for tq, P in tcs):
+                        break
                 a = T[(q, tape[pos])]
                 if a is None: break
                 tape[pos] = a[0]; pos += 1 if a[1] == 'L' else -1; q = a[2]
                 if pos < 0: break
+            else:
+                raise AssertionError('a visit on a tail does not end')
             worst = max(worst, k + 1)
     return worst
 
-def cert(spec, side, K):
+def cert(spec, side, K, W=0):
+    """W > 0: translated cyclers with W cells behind the head count as escapes"""
     sp = mirror(spec) if side == 'R' else spec
     T, m = table(sp)
     lent = sorted({a[2] for a in T.values() if a and a[1] == 'L'})
     rent = sorted({a[2] for a in T.values() if a and a[1] == 'R'})
-    R, base = tail_set(T, lent)
+    found = {}
+    R, base = tc_tail_set(T, lent, W=W, found=found) if W else tail_set(T, lent)
     assert R is not None, base
     tr = lambda p: p[:K]
     WORDS = [p for n in range(K + 1) for p in itertools.product((0, 1), repeat=n)]
@@ -128,8 +141,10 @@ def cert(spec, side, K):
     tab = {k: sorted((o for o in S[k] if o != 'E'), key=lambda o: (o is not None, o or (0, ()))) for k in need}
     esc = [q for q in range(m) if left_forever(T, q)]
     nodes = sorted((u for u in depth), key=lambda u: (depth[u], u))
-    return dict(spec=spec, side=side, K=K, m=m, esc=esc, pdepth=pdepth,
-                tails=sorted(R, key=lambda t: (len(t), t)), bfuel=tail_runs(T, lent, R) + 1,
+    tcs = sorted((q, P, f) for (q, P), f in found.items())
+    return dict(spec=spec, side=side, K=K, m=m, esc=esc, pdepth=pdepth, tcs=tcs,
+                tails=sorted(R, key=lambda t: (len(t), t)),
+                bfuel=tail_runs(T, lent, R, [(q, P) for q, P, f in tcs]) + 1,
                 table=tab, glider=sorted(G, key=lambda u: (u[0], len(u[1]), u[1])),
                 nodes=[(u, depth[u]) for u in nodes], walk=len(succ))
 
@@ -185,6 +200,7 @@ def lean_cert(c, name):
              f'  mirror := {"true" if c["side"] == "R" else "false"}',
              f'  K := {c["K"]}',
              f'  esc := {w(c["esc"])}',
+             '  tcs := [' + ', '.join(f'({q}, {w(P)}, {f})' for q, P, f in c['tcs']) + ']',
              f'  bfuel := {c["bfuel"]}',
              '  tails := [' + ', '.join(w(t) for t in c['tails']) + ']']
     for field, items in (('table', tab), ('glider', gl), ('nodes', nd)):
@@ -192,10 +208,10 @@ def lean_cert(c, name):
         lines.append(f'  {field} := ' + t[0]); lines += t[1:]
     return '\n'.join(lines)
 
-def lean_entry(spec, side, K, name):
+def lean_entry(spec, side, K, name, W=0):
     """a machine, its certificate, the kernel's check, and the theorem"""
     return '\n\n'.join([
-        lean_tm(spec, name), lean_cert(cert(spec, side, K), name + '_cert'),
+        lean_tm(spec, name), lean_cert(cert(spec, side, K, W), name + '_cert'),
         f'theorem {name}_check : Walk.check {name} {name}_cert = true := by decide +kernel',
         f'theorem {name}_decided : MachineDecidedBy {name} (Walk.decide {name} {name}_cert {name}_check) :=\n'
         f'  Walk.decided {name}_check']) + '\n'
@@ -204,8 +220,8 @@ def lean_module(ns, rows, doc):
     """rows: (name, spec, side, K)"""
     out = ['import Utmost.Walk', '', '/-!', doc, '-/', '', 'set_option maxRecDepth 100000', 'set_option maxHeartbeats 0', '',
            f'namespace {ns}', '', 'open Utmost', '']
-    for name, spec, side, K in rows:
-        out.append(lean_entry(spec, side, K, name))
+    for name, spec, side, K, *W in rows:
+        out.append(lean_entry(spec, side, K, name, *W))
     out.append(f'end {ns}')
     return '\n'.join(out) + '\n'
 
@@ -213,22 +229,24 @@ def pass_rows(path):
     rows = []
     for line in open(path):
         f = line.rstrip('\n').split('\t')
-        if f[0] != 'machine': rows.append((f[0], f[1], int(f[2]), f[3] == 'new'))
+        if f[0] != 'machine':
+            rows.append((f[0], f[1], int(f[2]), f[3] == 'new', int(f[4]) if len(f) > 4 and f[4] else 0))
     return rows
 
 if __name__ == '__main__':
     if sys.argv[1] == '--stats':
         N = int(sys.argv[3]) if len(sys.argv) > 3 else 10 ** 9
-        for i, (spec, side, K, new) in enumerate(pass_rows(sys.argv[2])):
+        for i, (spec, side, K, new, W) in enumerate(pass_rows(sys.argv[2])):
             if i >= N: break
-            c = cert(spec, side, K)
+            c = cert(spec, side, K, W)
             print(spec, side, K, 'new' if new else '-', 'tails', len(c['tails']), 'bfuel', c['bfuel'],
                   'keys', len(c['table']), 'outs', sum(len(v) for v in c['table'].values()),
-                  'G', len(c['glider']), 'nodes', len(c['nodes']), 'pdepth', c['pdepth'], flush=True)
+                  'G', len(c['glider']), 'nodes', len(c['nodes']), 'pdepth', c['pdepth'], 'tcs', len(c['tcs']), flush=True)
     elif sys.argv[1] == '--test':
         # a scratch module checking machines given as 'SPEC SIDE K', or a .txt file of such lines
         lines = open(sys.argv[2]).read().splitlines() if sys.argv[2].endswith('.txt') else sys.argv[2:]
-        rows = [(f'm{i}', *(lambda f: (f[0], f[1], int(f[2])))(l.split())) for i, l in enumerate(lines)]
+        rows = [(f'm{i}', *(lambda f: (f[0], f[1], int(f[2]), *map(int, f[3:4])))(l.split()))
+                for i, l in enumerate(lines)]
         print(lean_module('WalkTest', rows, 'Scratch checks.'), end='')
     elif sys.argv[1] == '--emit':
         # the whole pass list as Lean modules under LEANROOT/Generated/Walk/, CHUNK machines each
@@ -246,7 +264,8 @@ if __name__ == '__main__':
                    f'{min(j + chunk, len(rows))} of {names}: the walk family\n'
                    'decides each machine, its certificate checked in the kernel.')
             body = lean_module(f'Generated.Walk.{part}',
-                               [(f'w{j + i + 1}', spec, side, K) for i, (spec, side, K, _) in enumerate(rows[j:j + chunk])],
+                               [(f'w{j + i + 1}', spec, side, K, W)
+                                for i, (spec, side, K, _, W) in enumerate(rows[j:j + chunk])],
                                doc)
             open(os.path.join(root, 'Generated', 'Walk', part + '.lean'), 'w').write(body)
         open(os.path.join(root, 'Generated', 'Walk.lean'), 'w').write(
@@ -254,4 +273,4 @@ if __name__ == '__main__':
             f'\n/-! The {len(rows)} machines of {names}, decided by the walk family. -/\n')
         print(f'{len(rows)} machines in {len(parts)} parts', file=sys.stderr)
     else:
-        print(lean_cert(cert(sys.argv[1], sys.argv[2], int(sys.argv[3])), 'cert'))
+        print(lean_cert(cert(sys.argv[1], sys.argv[2], int(sys.argv[3]), *map(int, sys.argv[4:5])), 'cert'))

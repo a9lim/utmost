@@ -12,10 +12,57 @@ among the nodes reachable from full-length prefixes, every cell process is finit
 V and W go through as in walkabs.py.
 
 python3 walkref.py [-K7] [--mirror] SPEC...
-python3 walkref.py --sweep FILE [K] > out.tsv     both sides of every machine
+python3 walkref.py --sweep FILE [K..] [--tc] > out.tsv   both sides of every machine; --tc takes
+                                                         translated cyclers as escapes
 """
 import sys, itertools, functools
-from walkabs import table, mirror, tail_set
+from walkabs import table, mirror, tail_set, left_forever
+
+def tc_tail_set(T, lent, W=8, cap=64, steps=5000, found=None):
+    """tail_set of walkabs.py, with translated cyclers as escapes: a visit on a tail that
+    reaches a fresh blank (everything deeper blank, never visited) in a state with W cells
+    behind it, and later another fresh blank in the same state with the same W cells
+    behind it, the head never more than W cells behind the first in between, runs on for
+    ever in that cycle. found (a dict) collects each cycler as Walk.Cert's tcs wants it:
+    (state, the W cells behind the head nearest first) -> steps of one round."""
+    R = {(): None}; todo = [()]; base = {q: set() for q in lent}
+    def strip(t):
+        t = list(t)
+        while t and t[-1] == 0: t.pop()
+        return tuple(t)
+    while todo:
+        u = todo.pop()
+        for q0 in lent:
+            tape = list(u) + [0] * 4; pos = 0; q = q0; r = None
+            maxpos = len(u) - 1; events = {}; minsince = {}
+            for i in range(steps):
+                if pos >= len(tape): tape += [0] * 16
+                if pos > maxpos:
+                    maxpos = pos
+                    if left_forever(T, q): r = 'E'; break
+                    if pos >= W:
+                        key = (q, tuple(tape[pos - W:pos]))
+                        hit = next((P1 for P1 in events.get(key, []) if minsince[P1][0] >= P1 - W), None)
+                        if hit is not None:
+                            if found is not None:
+                                found[(q, tuple(reversed(key[1])))] = i - minsince[hit][1]
+                            r = 'E'; break
+                        events.setdefault(key, []).append(pos); minsince[pos] = [pos, i]
+                a = T[(q, tape[pos])]
+                if a is None: r = 'H'; break
+                tape[pos] = a[0]; pos += 1 if a[1] == 'L' else -1; q = a[2]
+                for P1 in minsince:
+                    if pos < minsince[P1][0]: minsince[P1][0] = pos
+                if pos < 0: r = 'R'; break
+            if r is None: return None, 'a visit on a tail does not end'
+            if r == 'R':
+                v = strip(tape)
+                if v not in R:
+                    if len(R) >= cap: return None, 'more than %d tails' % cap
+                    R[v] = None; todo.append(v)
+            elif u == ():
+                base[q0].add(None if r == 'H' else 'E')
+    return R, base
 
 def lfp(T, lent, base, K):
     tr = lambda p: p[:K]
@@ -146,13 +193,16 @@ def best(spec, Ks=(7, 11), tails=None):
 if __name__ == '__main__':
     args = sys.argv[1:]
     if args and args[0] == '--sweep':
+        # --sweep FILE [K..] [--tc]: --tc takes translated cyclers (window 8) as escapes
         import time
+        tails = None
+        if '--tc' in args: args.remove('--tc'); tails = tc_tail_set
         Ks = tuple(int(k) for k in args[2:]) or (7, 11)
         for line in open(args[1]):
             spec = line.split()[0]
             if spec == 'machine' or '_' not in spec: continue
             t = time.time()
-            rl, kl = best(spec, Ks); rr, kr = best(mirror(spec), Ks)
+            rl, kl = best(spec, Ks, tails); rr, kr = best(mirror(spec), Ks, tails)
             print('%s\t%s\t%s\t%.2f' % (spec, rl if rl != 'pass' else 'pass K=%d' % kl,
                                         rr if rr != 'pass' else 'pass K=%d' % kr, time.time() - t), flush=True)
         sys.exit()

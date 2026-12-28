@@ -74,3 +74,47 @@ Decider and theorem still rest on `propext` and `Quot.sound`.
   two of the 350 (`m6` mirrored, K = 11, the five-deep cell process). On
   every tape of up to 6 cells from every state, 2,572 configurations, the
   deciders of `m0`, `m5`, `m6` agree with 3,000 steps of plain simulation.
+
+### 2. Translated cyclers as escapes, on top of 1 [ran] [lean]
+
+A visit on a tail that reaches a fresh blank in a state with 8 cells behind
+it, and later another fresh blank in the same state with the same 8 cells
+behind, the head never more than 8 cells behind the first in between, runs
+deeper for ever. With these as escapes in the tail set (`walkref.py`,
+`tc_tail_set`; `--sweep FILE 7 11 --tc`), over the 1,666 that 1 leaves:
+
+| | machines |
+|---|---|
+| pass | **116** (100 at K = 7, 16 at K = 11) |
+| windows of 16, or 20,000 steps in place of 5,000 | nothing more |
+
+Sweep [`4x2-walktc-sweep.tsv`](../data/4x2-walktc-sweep.tsv) (67 s). Before
+1, the same widening took the walk from 969 to 1,100 but only 33 beyond the
+trail; on top of 1 it adds 116, none of which the trail takes.
+
+In Lean (2026-12-27): `Walk.Cert.tcs` lists cyclers as (state, the cells
+right of the head nearest first, steps of one round). `escB` is now
+`esc0B` (the old escape) or `tcB` (on a blank, blanks on the left, a
+cycler's cells on the right, at least as many cells there as the pattern).
+`tcOK` runs each cycler with `tsim` (fails on a halt or a step past the
+pattern) and asks that it arrive at a `tcB` configuration after at least
+one step; `tc_not_halts` is the induction on the halting time, and
+`tsim_spec`/`tcB_ext` carry the simulation to any tape with more cells on
+the right. `escOK` includes `tcOK`, so nothing downstream changed. The 116
+are rows of [`4x2-walkref-pass.tsv`](../data/4x2-walkref-pass.tsv) with a
+fifth column `8` (the window); `walkcert.py` emits `tcs` for them and counts
+the tail simulation's fuel with the cyclers as `bsim` sees them.
+
+- `lake build WalkBatch` on the 466 rows of the lane's list (350 + 116):
+  all pass, 43 s wall, 6 CPU-minutes.
+- `WalkSamples` gains `m7` (four cyclers of 14 steps, window 8). Its
+  decider agrees with plain simulation on the 2,572 configurations; with
+  each cycler's round one step short, or with `tcs` empty, `Walk.check`
+  is false.
+
+### 3. The trail with growth (`trailgrow.py`) on the 2,016 [ran]
+
+Not this lane's family, measured for the overlap: `trailgrow.py`
+([`4x2-trail.md`](4x2-trail.md) section 4) passes 248 of the 2,016; 69 of
+those pass 1 and 7 pass 2, so it adds **172** beyond them. Union of 1, 2
+and the growth trail: 638 of the 2,016. Growth is not in Lean.

@@ -1,7 +1,7 @@
 import Utmost.Walk
 
 /-!
-# The walk family on seven machines
+# The walk family on eight machines
 
 `Utmost.Walk` decides a machine whose visits to one side end, whose run
 walks to the other, and whose walk over blanks a prefix abstraction takes
@@ -23,8 +23,11 @@ checks run in the kernel. No frontier cell rests on this file.
   back in any state a move to the right enters, their cell processes have a
   cycle. `m6` is mirrored, `K = 11`, and its cell processes are the deepest
   of the 350 (five sub-visits).
+- `m7` is among the 116 more that need translated cyclers as escapes
+  (`Walk.Cert.tcs`): visits on some of its tails never come back, and run
+  deeper for ever in a cycle of a few steps with 8 cells behind the head.
 
-`lake build WalkBatch` checks all 1,319 machines of the two pass lists the
+`lake build WalkBatch` checks all 1,435 machines of the two pass lists the
 same way; its modules are emitted, not committed (`WalkBatch.lean`).
 -/
 
@@ -51,6 +54,7 @@ def m0_cert : Walk.Cert 4 2 where
   mirror := false
   K := 7
   esc := []
+  tcs := []
   bfuel := 4
   tails := [[]]
   table := .node
@@ -244,6 +248,7 @@ def m1_cert : Walk.Cert 4 2 where
   mirror := false
   K := 7
   esc := []
+  tcs := []
   bfuel := 24
   tails := [[], [1], [0, 1], [1, 1], [0, 0, 1], [0, 1, 1], [1, 0, 1], [1, 1, 1], [0, 0, 0, 1], [0, 0, 1, 1], [0, 1, 0, 1], [0, 1, 1, 1], [1, 0, 0, 1], [1, 0, 1, 1], [1, 1, 0, 1], [1, 1, 1, 1], [0, 0, 0, 1, 1], [0, 0, 1, 0, 1], [0, 0, 1, 1, 1], [0, 1, 0, 1, 1], [0, 1, 1, 0, 1], [0, 1, 1, 1, 1], [1, 0, 0, 1, 1], [1, 0, 1, 0, 1], [1, 0, 1, 1, 1], [1, 1, 0, 1, 1], [1, 1, 1, 0, 1], [1, 1, 1, 1, 1]]
   table := .node
@@ -323,6 +328,7 @@ def m2_cert : Walk.Cert 4 2 where
   mirror := true
   K := 7
   esc := [2, 3]
+  tcs := []
   bfuel := 2
   tails := [[]]
   table := .node
@@ -498,6 +504,7 @@ def m3_cert : Walk.Cert 4 2 where
   mirror := true
   K := 11
   esc := [2, 3]
+  tcs := []
   bfuel := 2
   tails := [[]]
   table := .node
@@ -799,6 +806,7 @@ def m4_cert : Walk.Cert 4 2 where
   mirror := true
   K := 11
   esc := []
+  tcs := []
   bfuel := 24
   tails := [[], [1], [0, 1], [1, 1], [0, 0, 1], [0, 1, 1], [1, 0, 1], [1, 1, 1], [0, 0, 0, 1], [0, 0, 1, 1], [0, 1, 0, 1], [0, 1, 1, 1], [1, 0, 0, 1], [1, 0, 1, 1], [1, 1, 0, 1], [1, 1, 1, 1], [0, 0, 0, 0, 1], [0, 0, 0, 1, 1], [0, 0, 1, 0, 1], [0, 0, 1, 1, 1], [0, 1, 0, 0, 1], [0, 1, 0, 1, 1], [0, 1, 1, 0, 1], [0, 1, 1, 1, 1], [1, 0, 0, 0, 1], [1, 0, 0, 1, 1], [1, 0, 1, 0, 1], [1, 0, 1, 1, 1], [1, 1, 0, 0, 1], [1, 1, 0, 1, 1], [1, 1, 1, 0, 1], [1, 1, 1, 1, 1], [0, 0, 0, 1, 1, 1], [0, 0, 1, 1, 1, 1], [0, 1, 0, 1, 1, 1], [0, 1, 1, 1, 1, 1], [1, 0, 0, 1, 1, 1], [1, 0, 1, 1, 1, 1], [1, 1, 0, 1, 1, 1], [1, 1, 1, 1, 1, 1], [0, 0, 0, 0, 1, 1, 1], [0, 0, 0, 1, 1, 1, 1], [0, 0, 1, 0, 1, 1, 1], [0, 0, 1, 1, 1, 1, 1], [0, 1, 0, 0, 1, 1, 1], [0, 1, 0, 1, 1, 1, 1], [0, 1, 1, 0, 1, 1, 1], [0, 1, 1, 1, 1, 1, 1], [1, 0, 0, 0, 1, 1, 1], [1, 0, 0, 1, 1, 1, 1], [1, 0, 1, 0, 1, 1, 1], [1, 0, 1, 1, 1, 1, 1], [1, 1, 0, 0, 1, 1, 1], [1, 1, 0, 1, 1, 1, 1], [1, 1, 1, 0, 1, 1, 1], [1, 1, 1, 1, 1, 1, 1]]
   table := .node
@@ -1058,6 +1066,7 @@ def m5_cert : Walk.Cert 4 2 where
   mirror := false
   K := 7
   esc := []
+  tcs := []
   bfuel := 7
   tails := [[], [1]]
   table := .node
@@ -1110,6 +1119,7 @@ def m6_cert : Walk.Cert 4 2 where
   mirror := true
   K := 11
   esc := []
+  tcs := []
   bfuel := 24
   tails := [[], [1], [1, 1], [0, 1, 1], [1, 1, 1], [1, 0, 1, 1], [1, 1, 1, 1]]
   table := .node
@@ -1255,5 +1265,67 @@ theorem m6_check : Walk.check m6 m6_cert = true := by decide +kernel
 
 theorem m6_decided : MachineDecidedBy m6 (Walk.decide m6 m6_cert m6_check) :=
   Walk.decided m6_check
+
+/-- Standard-format TM (4, 2): `0LB---_0LC0LD_1RC0RD_1LA0RD` -/
+def m7 : Utmost.TM 4 2 where
+  trans q s := match q.val, s.val with
+  | 0, 0 => .step ⟨0, by omega⟩ .L ⟨1, by omega⟩
+  | 0, 1 => .halt
+  | 1, 0 => .step ⟨0, by omega⟩ .L ⟨2, by omega⟩
+  | 1, 1 => .step ⟨0, by omega⟩ .L ⟨3, by omega⟩
+  | 2, 0 => .step ⟨1, by omega⟩ .R ⟨2, by omega⟩
+  | 2, 1 => .step ⟨0, by omega⟩ .R ⟨3, by omega⟩
+  | 3, 0 => .step ⟨1, by omega⟩ .L ⟨0, by omega⟩
+  | 3, 1 => .step ⟨0, by omega⟩ .R ⟨3, by omega⟩
+  | _, _ => .halt
+
+def m7_cert : Walk.Cert 4 2 where
+  mirror := false
+  K := 7
+  esc := []
+  tcs := [(0, [1, 0, 0, 1, 0, 1, 0, 1], 14), (1, [0, 1, 0, 0, 1, 0, 1, 0], 14), (2, [0, 0, 1, 0, 0, 1, 0, 1], 14), (3, [0, 0, 1, 0, 1, 0, 1, 0], 14)]
+  bfuel := 25
+  tails := [[], [1], [0, 1], [1, 1], [0, 1, 1], [1, 1, 1], [0, 1, 1, 1], [1, 1, 1, 1]]
+  table := .node
+    (.node
+       (.node
+          (.node .leaf 0 (0, [], (.node (.node .leaf 0 none .leaf) 107 (some (2, [1, 1, 1])) .leaf)) .leaf)
+          1 (1, [], (.node (.node .leaf 0 none .leaf) 35 (some (2, [1, 1])) (.node .leaf 320 (some (3, [0, 1, 1, 1])) .leaf)))
+          .leaf)
+       2 (2, [], (.node (.node .leaf 8 (some (3, [0])) .leaf) 11 (some (2, [1])) .leaf))
+       (.node
+          (.node .leaf 3 (3, [], (.node (.node .leaf 0 none .leaf) 8 (some (3, [0])) (.node .leaf 320 (some (3, [0, 1, 1, 1])) .leaf))) .leaf)
+          4 (0, [0], (.node (.node .leaf 0 none .leaf) 107 (some (2, [1, 1, 1])) .leaf))
+          .leaf))
+    9 (1, [1], (.node (.node .leaf 0 none .leaf) 320 (some (3, [0, 1, 1, 1])) .leaf))
+    (.node
+       (.node
+          (.node .leaf 28 (0, [0, 1], (.node .leaf 0 none .leaf)) .leaf)
+          35 (3, [1, 1], (.node .leaf 32 (some (3, [0, 1])) .leaf))
+          .leaf)
+       105 (1, [1, 1, 1], (.node .leaf 0 none .leaf))
+       (.node .leaf 316 (0, [0, 1, 1, 1], (.node .leaf 0 none .leaf)) .leaf))
+  glider := .node
+    (.node
+       (.node
+          (.node .leaf 2 (2, []) .leaf)
+          10 (2, [1])
+          .leaf)
+       34 (2, [1, 1])
+       (.node .leaf 106 (2, [1, 1, 1]) .leaf))
+    322 (2, [1, 1, 1, 1])
+    (.node
+       (.node .leaf 970 (2, [1, 1, 1, 1, 1]) .leaf)
+       2914 (2, [1, 1, 1, 1, 1, 1])
+       (.node .leaf 8746 (2, [1, 1, 1, 1, 1, 1, 1]) .leaf))
+  nodes := .node
+    (.node .leaf 3 (3, [], 2) .leaf)
+    319 (3, [0, 1, 1, 1], 1)
+    .leaf
+
+theorem m7_check : Walk.check m7 m7_cert = true := by decide +kernel
+
+theorem m7_decided : MachineDecidedBy m7 (Walk.decide m7 m7_cert m7_check) :=
+  Walk.decided m7_check
 
 end Decidability.WalkSamples

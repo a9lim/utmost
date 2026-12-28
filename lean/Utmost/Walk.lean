@@ -23,7 +23,12 @@ onto the first cell of `R`, which the visit never reads.
   comes back leaving a tail, and the table covers how it ends.
 - **Escapes.** `esc` holds states whose moves on blanks go left for ever
   (`escOK`). In one of them, on a blank with only blanks on its left, the
-  machine never halts (`esc_not_halts`).
+  machine never halts (`esc_not_halts`). `tcs` holds translated cyclers: a
+  state, the cells right of the head (nearest first) and a number of steps.
+  On a blank with only blanks on its left and those cells on its right, the
+  run takes that many steps without reading past them and arrives at a
+  blank with only blanks on its left again, in a state and with cells on
+  its right that `tcs` holds (`tsim`, `tcOK`); so it never halts either.
 - **The cell process.** At a cell holding `x`, state `q` moving left and
   writing `w` starts a sub-visit one cell further on; when it comes back in
   `r`, the head is at `(r, w)`. The sub-visit comes back only as the table
@@ -270,6 +275,9 @@ structure Cert (m n : Nat) where
   K : Nat
   /-- States whose moves on blanks go left for ever. -/
   esc : List (Fin m)
+  /-- Translated cyclers: a state, the cells right of the head (nearest
+      first), and the steps until the pattern comes round again. -/
+  tcs : List (Fin m × List (Fin n) × Nat)
   /-- The fuel of the simulated visits on tails. -/
   bfuel : Nat
   /-- Words with blanks beyond them: the blank word, and every word a visit
@@ -336,10 +344,19 @@ def refs : Nat → Fin m → Fin n → List (Fin n) → Bool
         | some (r, u) => refs f r w u
     | _ => true
 
-/-- An escape: a state whose moves on blanks go left for ever, on a blank,
-    with nothing but blanks on its left. -/
-def escB (q : Fin m) (t : Tape n) : Bool :=
+/-- A state whose moves on blanks go left for ever, on a blank, with
+    nothing but blanks on its left. -/
+def esc0B (q : Fin m) (t : Tape n) : Bool :=
   decide (q ∈ c.esc) && decide (t.head = blank n) && ez [] t.left
+
+/-- A translated cycler: on a blank with nothing but blanks on its left, in
+    a state of `tcs` with that entry's cells right of the head. -/
+def tcB (q : Fin m) (t : Tape n) : Bool :=
+  decide (t.head = blank n) && ez [] t.left && c.tcs.any fun e =>
+    decide (e.1 = q) && decide (e.2.1.length ≤ t.right.length) && pre e.2.1 t.right
+
+/-- An escape: either kind. -/
+def escB (q : Fin m) (t : Tape n) : Bool := esc0B c q t || tcB c q t
 
 /-- How a simulated visit ends. -/
 inductive BRes (m n : Nat) where
@@ -368,11 +385,32 @@ def inR (u : List (Fin n)) : Bool := c.tails.any fun t => ez t u
 
 /-! ## The checks -/
 
+/-- `f` steps from `q` on `t`; `none` on a halt or a step right off the end
+    of `t.right`. -/
+def tsim : Nat → Fin m → Tape n → Option (Fin m × Tape n)
+  | 0, q, t => some (q, t)
+  | f + 1, q, t =>
+    match M.trans q t.head with
+    | .halt => none
+    | .step w .L q' => tsim f q' ⟨t.left.tail, t.left.headD (blank n), w :: t.right⟩
+    | .step w .R q' =>
+      match t.right with
+      | [] => none
+      | b :: r => tsim f q' ⟨w :: t.left, b, r⟩
+
+/-- Each translated cycler, run from a blank with blanks on its left and its
+    cells on its right, comes round to one after at least one step. -/
+def tcOK : Bool :=
+  c.tcs.all fun e => decide (0 < e.2.2) &&
+    match tsim M e.2.2 e.1 ⟨[], blank n, e.2.1⟩ with
+    | some (q', t') => tcB c q' t'
+    | none => false
+
 def escOK : Bool :=
-  c.esc.all fun q =>
+  (c.esc.all fun q =>
     match M.trans q (blank n) with
     | .step _ .L q' => decide (q' ∈ c.esc)
-    | _ => false
+    | _ => false) && tcOK M c
 
 /-- Every cell process, read through the table from the empty prefix, ends
     within the fuel. A sub-visit comes back only in a way the table holds
@@ -478,14 +516,15 @@ theorem step_halt {q : Fin m} {x : Fin n} (h : M.trans q x = .halt) (l r : List 
 
 /-! ## Escapes -/
 
-theorem esc_not_halts (hesc : escOK M c = true) (q : Fin m) (t : Tape n)
-    (h : escB c q t = true) : ¬ Halts M (.running q t) := by
-  refine not_halts_of_invariant M (fun s => ∃ q t, s = .running q t ∧ escB c q t = true)
+theorem esc0_not_halts (hesc : escOK M c = true) (q : Fin m) (t : Tape n)
+    (h : esc0B c q t = true) : ¬ Halts M (.running q t) := by
+  simp only [escOK, Bool.and_eq_true] at hesc
+  refine not_halts_of_invariant M (fun s => ∃ q t, s = .running q t ∧ esc0B c q t = true)
     ?_ ?_ _ ⟨q, t, rfl, h⟩
   · rintro _ ⟨q, ⟨l, x, r⟩, rfl, h⟩
-    simp only [escB, Bool.and_eq_true, decide_eq_true_eq] at h
+    simp only [esc0B, Bool.and_eq_true, decide_eq_true_eq] at h
     obtain ⟨⟨hq, rfl⟩, hl⟩ := h
-    have he := List.all_eq_true.mp hesc q hq
+    have he := List.all_eq_true.mp hesc.1 q hq
     cases hT : M.trans q (blank n) with
     | halt => rw [hT] at he; exact absurd he Bool.false_ne_true
     | step w d q' =>
@@ -494,13 +533,127 @@ theorem esc_not_halts (hesc : escOK M c = true) (q : Fin m) (t : Tape n)
       | L =>
         rw [hT] at he
         refine ⟨q', _, step_left hT l r, ?_⟩
-        simp only [escB, Bool.and_eq_true, decide_eq_true_eq] at he ⊢
+        simp only [esc0B, Bool.and_eq_true, decide_eq_true_eq] at he ⊢
         refine ⟨⟨he, ?_⟩, ez_nil_tail hl⟩
         show l.headD (blank n) = blank n
         rw [headD_eq_cell]
         exact ez_nil hl 0
   · rintro _ ⟨q, t, rfl, -⟩
     rfl
+
+theorem pre_append : ∀ (p w R : List (Fin n)), pre p w = true → p.length ≤ w.length →
+    pre p (w ++ R) = true
+  | [], _, _, _, _ => rfl
+  | _ :: _, [], _, _, h => absurd h (by simp)
+  | x :: p, y :: w, R, h, hl => by
+    simp only [pre, Bool.and_eq_true, decide_eq_true_eq, cell_cons_zero, List.tail_cons,
+      List.cons_append] at h ⊢
+    exact ⟨h.1, pre_append p w R h.2 (by simpa using hl)⟩
+
+/-- `tcB` on the right of the head grown by `R`, and the left equal up to
+    blanks at the end. -/
+theorem tcB_ext {q : Fin m} {l l' rs : List (Fin n)} {y : Fin n} (R : List (Fin n))
+    (hl : ez l l' = true) (h : tcB c q ⟨l, y, rs⟩ = true) : tcB c q ⟨l', y, rs ++ R⟩ = true := by
+  simp only [tcB, Bool.and_eq_true, decide_eq_true_eq, List.any_eq_true] at h ⊢
+  obtain ⟨⟨hy, hl0⟩, e, he, ⟨rfl, hlen⟩, hpre⟩ := h
+  refine ⟨⟨hy, ez_trans hl0 hl⟩, e, he, ⟨rfl, ?_⟩, pre_append _ _ _ hpre hlen⟩
+  simp only [List.length_append]
+  omega
+
+/-- What `tsim` finds is the real run, with the right of the head extended
+    by `R` and the left equal up to blanks at the end. -/
+theorem tsim_spec : ∀ (f : Nat) (q : Fin m) (t : Tape n) (q' : Fin m) (t' : Tape n)
+    (l' R : List (Fin n)), tsim M f q t = some (q', t') → ez t.left l' = true →
+    ∃ l2, ez t'.left l2 = true ∧
+      run M f (.running q ⟨l', t.head, t.right ++ R⟩) = .running q' ⟨l2, t'.head, t'.right ++ R⟩
+  | 0, q, t, q', t', l', R, h, hl => by
+    simp only [tsim, Option.some.injEq, Prod.mk.injEq] at h
+    obtain ⟨rfl, rfl⟩ := h
+    exact ⟨l', hl, rfl⟩
+  | f + 1, q, ⟨l, x, rs⟩, q', t', l', R, h, hl => by
+    simp only [tsim] at h
+    cases hT : M.trans q x with
+    | halt => rw [hT] at h; exact absurd h (by simp)
+    | step w d q2 =>
+      rw [hT] at h
+      cases d with
+      | L =>
+        obtain ⟨l2, hl2, hr⟩ := tsim_spec f q2 ⟨l.tail, l.headD (blank n), w :: rs⟩ q' t'
+          l'.tail R h (ez_tail hl)
+        refine ⟨l2, hl2, ?_⟩
+        have hh : l.headD (blank n) = l'.headD (blank n) := by
+          rw [headD_eq_cell, headD_eq_cell, ez_head hl]
+        show run M f (step M _) = _
+        rw [step_left hT l' (rs ++ R)]
+        simp only [Tape.atL, ← hh]
+        exact hr
+      | R =>
+        cases rs with
+        | nil => exact absurd h (by simp)
+        | cons b r =>
+          obtain ⟨l2, hl2, hr⟩ := tsim_spec f q2 ⟨w :: l, b, r⟩ q' t' (w :: l') R h
+            (ez_cons w hl)
+          refine ⟨l2, hl2, ?_⟩
+          show run M f (step M _) = _
+          rw [step_right hT l' (b :: r ++ R)]
+          exact hr
+
+theorem pre_split : ∀ (p w : List (Fin n)), pre p w = true → p.length ≤ w.length →
+    w = p ++ w.drop p.length
+  | [], w, _, _ => by simp
+  | _ :: _, [], _, h => absurd h (by simp)
+  | x :: p, y :: w, h, hl => by
+    simp only [pre, Bool.and_eq_true, decide_eq_true_eq, cell_cons_zero, List.tail_cons] at h
+    obtain ⟨rfl, h2⟩ := h
+    have := pre_split p w h2 (by simpa using hl)
+    simp only [List.length_cons, List.drop_succ_cons, List.cons_append]
+    exact congrArg (x :: ·) this
+
+/-- A translated cycler never halts: by induction on the halting time, as
+    each round takes at least one step and ends at another. -/
+theorem tc_not_halts (hesc : escOK M c = true) :
+    ∀ (k : Nat) (q : Fin m) (t : Tape n), tcB c q t = true →
+      (run M k (.running q t)).isHalted = false := by
+  intro k
+  refine Nat.strongRecOn k ?_
+  intro k ih q t h
+  obtain ⟨l, x, rs⟩ := t
+  have hok' := hesc
+  simp only [escOK, tcOK, Bool.and_eq_true, List.all_eq_true] at hok'
+  have h0 := h
+  simp only [tcB, Bool.and_eq_true, decide_eq_true_eq, List.any_eq_true] at h0
+  obtain ⟨⟨rfl, hl0⟩, e, he, ⟨rfl, hlen⟩, hpre⟩ := h0
+  have hok := hok'.2 e he
+  simp only [decide_eq_true_eq] at hok
+  obtain ⟨hpos, hok⟩ := hok
+  cases hs : tsim M e.2.2 e.1 ⟨[], blank n, e.2.1⟩ with
+  | none => rw [hs] at hok; exact absurd hok Bool.false_ne_true
+  | some r =>
+    obtain ⟨q', ⟨l', x', rs'⟩⟩ := r
+    rw [hs] at hok
+    obtain ⟨l2, hl2, hr⟩ := tsim_spec e.2.2 e.1 ⟨[], blank n, e.2.1⟩ q' ⟨l', x', rs'⟩ l
+      (rs.drop e.2.1.length) hs hl0
+    rw [← pre_split _ _ hpre hlen] at hr
+    have htc := tcB_ext (rs.drop e.2.1.length) hl2 hok
+    by_cases hk : k ≤ e.2.2
+    · cases hh : (run M k (.running e.1 ⟨l, blank n, rs⟩)).isHalted with
+      | false => rfl
+      | true =>
+        have := isHalted_run_mono M hk hh
+        rw [hr] at this
+        exact absurd this Bool.false_ne_true
+    · obtain ⟨i, rfl⟩ : ∃ i, k = e.2.2 + i := ⟨k - e.2.2, by omega⟩
+      rw [run_add, hr]
+      exact ih i (by omega) q' _ htc
+
+theorem esc_not_halts (hesc : escOK M c = true) (q : Fin m) (t : Tape n)
+    (h : escB c q t = true) : ¬ Halts M (.running q t) := by
+  simp only [escB, Bool.or_eq_true] at h
+  rcases h with h | h
+  · exact esc0_not_halts hesc q t h
+  · rintro ⟨k, hk⟩
+    rw [tc_not_halts hesc k q t h] at hk
+    exact Bool.false_ne_true hk
 
 /-! ## How a visit ends -/
 
@@ -646,8 +799,12 @@ theorem bsim_spec : ∀ (f : Nat) (q : Fin m) (t : Tape n) (l' R : List (Fin n))
     by_cases he : escB c q ⟨l, x, rs⟩ = true
     · rw [if_pos he]
       refine ⟨q, _, Reaches.refl _ _, ?_⟩
-      simp only [escB, Bool.and_eq_true, decide_eq_true_eq] at he ⊢
-      exact ⟨he.1, ez_trans he.2 hl⟩
+      simp only [escB, Bool.or_eq_true] at he ⊢
+      rcases he with he | he
+      · left
+        simp only [esc0B, Bool.and_eq_true, decide_eq_true_eq] at he ⊢
+        exact ⟨he.1, ez_trans he.2 hl⟩
+      · exact Or.inr (tcB_ext R hl he)
     · rw [if_neg he]
       cases hT : M.trans q x with
       | halt => exact ⟨_, Reaches.of_step (step_halt hT _ _)⟩
