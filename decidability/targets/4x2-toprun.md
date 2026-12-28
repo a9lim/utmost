@@ -188,3 +188,41 @@ later sub-visits whose word is no shorter and whose top run (of 1s or of
 0s) is no shorter: none on 9 sides, at most 10% on 17 more, 10 to 30% on
 24, and more on 28, the real counters among them (`0LB---_1LC0RD_0LD1LA_0RB1RB` R: 3,800 of
 11,000 grow by 1 to 3 cells).
+
+### 8. Classes that are the tail language itself [ran]
+
+Back on `---1LB_1RC1LD_1RD0RC_1LB0LA` R, the cycle of section 6 at K = 7
+is spurious for a simpler reason: most of the words its keys stand for are
+no tails. The tails, read from the far end, are `1^4k` and then runs of
+`4j + 2` 1s between single 0s, a partial run, and any two cells on top:
+mod-4 run lengths, with no 0 near the bottom. A reverse DFA for exactly
+that language has 8 classes (`taildfa.py` finds the same one: rows of
+membership of `e u` for every `e` of up to `d` cells, on lengths where 2000
+and 4000 sampled tails agree, with the blank word alone and a dead class).
+With it Extent passes at K = 9, sim 9 (cost 12,622, 804 keys), where has0
+and DFA2 fail at every K up to 9. The simulated short words matter: with
+sim 3 the same classes fail at K = 8, 9, 10.
+
+So the earlier class learners asked the wrong question. RPNI labelled by
+how visits come back (section 1, and `extcert.learn_dfa`) refines the tail
+language by behaviour and never converges (section 5); k-testable classes
+coarsen it. The tail language itself is often small: on 54 of the 78
+open sides `taildfa.py` finds a DFA with no disagreement on the sample up
+to length 14 (3 to 24 classes, most 3 to 6). Sweeping Extent and
+ExtentLex over those, K in 5..13 and sim = K first (`tdsweep.py`):
+11 sides pass, 10 machines (`---1LB_0LC1RD_1RC1LD_1LA0RB` on both sides),
+8 of them with Extent at K = 9, sim 9 and no weights, one at K = 7, and
+one (`---1LB_1RC1LD_0LA0RB_0LD0LC` L) only with ExtentLex and the 1s as
+weight. The classes: 4 to 24. Everything else fails on the first
+configurations with "a sub-visit after unbounded growth", mostly on DFAs
+of 3 to 5 classes, read on short lengths (L = 5 to 13 where the samples
+stop agreeing): there the tail language is close to every word, and the
+classes add nothing to DFA2.
+
+In Lean: `tailcert.py` (search, emit, proved) writes the 10 as
+`Generated/ExtentTail/Part0..9` (6.3 MB in all, the largest 1.5 MB), and
+`lake build ExtentTailBatch` checks them on the Mac in 2 min 40 s wall,
+626 CPU-s (the largest part 158 s). `#print axioms` on
+`Generated.ExtentTail.Part<i>.t<i+1>_decided` gives `[propext,
+Quot.sound]` for all ten. Rows: `data/4x2-tail-pass.tsv`,
+`data/4x2-tail-proved.tsv`.
