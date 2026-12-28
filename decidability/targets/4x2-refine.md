@@ -148,3 +148,59 @@ Probes on the misses (scratch: `rankdiag.py`, `emp2.py`, `dnone.py`,
   classes learnt from the words of real walks, labelled by visit outcomes
   (`prodx.py`, 22 sides): the same 1.
 
+  Classes learnt from every word up to 8 or 10 cells, labelled by visit
+  outcomes to depth 1 to 4 (`deep.py`, on the first side above, up to
+  144 classes): unranked, a cycle outside the glider; times the run class,
+  unbounded steps again. More classes of these kinds do not stop the
+  bounds diverging.
+
+### 5. The V' misses: tails that never come back [ran]
+
+36 misses fail mostly at V', all on sides with nonblank tails. With V'
+skipped (extcert's `potential` made a no-op, `nov.py`) the run classes pass
+A on 7 of them:
+
+```
+---0LB_1LC1LD_1LA0RD_1RD1RC L    (0,1)   K2=2 win K=3
+---0LB_1RC1LD_1RD0LC_1LA0RC R    (0,1)   K2=2 win K=3
+---0LB_1RC0LC_1LA0RD_1RB1RC L    (1,0,1) K2=3 win K=3
+---0LB_1LC1RD_1RB0LD_1LA0RB L    (0,1)   K2=2 per K=4
+1LA1RB_1LC0RA_1RA0LD_1LB---  L   (0,1)   K2=2 win K=3
+1LB---_1LC0RC_1RD0LA_0RC0RB  R   (0,1,1) K2=2 win K=3
+1LB---_1LC1RD_0RD0LA_1LC0RB  L   (0,0,1) K2=2 win K=3
+```
+
+- Making the tails exact (run class times a class per tail word, the
+  tails the visits reach from the blank word closed under taking the tail,
+  R those classes; `xtail.py`) does not help: V' still finds a call cycle
+  without descent, and it is real. On `1LB---_1LC1RD_0RD0LA_1LC0RB` L the
+  tails are `[]` and `[1]`; the visit from C on `[1]` reads 1, goes left
+  to A on blanks, comes back in D with `[1]` below, and D on 0 goes left
+  to C on `[1]` again, one cell further left each round: a translated
+  cycler running left, so it never comes back, and no measure descends
+  along it.
+- The walk family's V handles this by simulation (`Walk.bsim`, escapes
+  and translated cyclers); the extent family simulates only the blank word
+  (`blankAt`). What these 7 need is `blankAt` for a finite list of exact
+  tail words: an optional `Cert` field (default `[]`) of words simulated
+  by `bsim`, skipped by `vOK`, accepted by `edgeOK` beside `isBlankA`, and
+  `blank_visit` generalized to them (`bsim_spec` already takes any tape
+  whose left part agrees with the word). I have not built it: all 7
+  machines are also in the tail-wait group (`4x2-tailsfree-pass.tsv`), so
+  the lane on that group may decide them from their other side, or be
+  building the same thing.
+
+### 6. One more side, and overlap with the tail-wait group [ran, kernel]
+
+- `runcert.py` now has the phase-free kinds (`win-free`, `per-free`,
+  `free_chain`: runs of any rotation of the block, counted mod `mod`),
+  tried after the fixed-phase candidates. They add
+  `0LA0LB_0RC1RD_0RD---_1LA1RB` L (block `1`, mod 2, K2 = 2, K = 3, 7
+  classes) as row 36 of `4x2-run-pass.tsv`. The 35 earlier rows still
+  reproduce from their run-class columns.
+- Re-emitted (15 parts, 3.8 MB) and `lake build ExtentRunBatch`: Build
+  completed successfully (35 jobs); `#print axioms` on all 36 `_decided`
+  theorems gives `[propext, Quot.sound]`.
+- Each row decides its whole machine (`MachineDecidedBy`); the 36 are 36
+  distinct machines. 32 of them are among the 157 machines shared with the
+  tail-wait group, so that lane has nothing left to do on those 32.

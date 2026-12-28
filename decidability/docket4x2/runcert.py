@@ -24,10 +24,14 @@ rest. This script supplies the two pieces it lacks:
                 run weighs nothing inside, the word below about one per cell that breaks the
                 period, so eating it lowers the measure, where the 1s, the 0s and the extent
                 rise or stay level.
+  phase-free    kinds 'win-free' and 'per-free' strip copies of any rotation of b, counted
+                mod `mod` (free_chain): the rotation the run starts in is part of the class
+                rather than fixed in advance.
 
 The search per side (search): the blocks of the walk family's failing cycle (the periods of its
 nodes' prefixes, cycle_blocks), each rotation, K2 in 2, 3, both weights, K in 3, 4, 5, every
-class a tail, strata on; the first that passes extcert.py's whole check. Rows of the pass list
+class a tail, strata on, then the phase-free kinds with counts mod 1 and 2; the first that
+passes extcert.py's whole check. Rows of the pass list
 are extcert.py's (machine, side, K, DFA rows, R, weights, -) and then the run class (block,
 K2, mod, kind), so extcert.lean_entry emits them unchanged.
 
@@ -122,6 +126,52 @@ def periodic_window(b, K2, mod=1):
     return states, ('run', 0, ()), fwd, out
 
 
+def free_chain(stages, K2):
+    """Top-down and phase-free: for each stage (b, mod) in turn, if the next |b| cells are a
+    rotation r of b, strip the copies of r (count mod `mod`); then record the next K2 cells.
+    The class is, per stage, the rotation met (or None) and its count, and the window; a word
+    that ends inside a run of blanks gives the stages before it and 'blank'."""
+    def enter(i, cs, cells):
+        s = ('pre', i, cs, ()) if i < len(stages) else ('win', cs, ())
+        for y in cells: s = fwd(s, y)
+        return s
+    def fwd(s, x):
+        if s[0] == 'win':
+            _, cs, w = s
+            return s if len(w) >= K2 else ('win', cs, w + (x,))
+        if s[0] == 'pre':
+            _, i, cs, buf = s
+            b, mod = stages[i]
+            buf = buf + (x,)
+            if len(buf) < len(b): return ('pre', i, cs, buf)
+            if buf in rotations(b): return ('run', i, cs + ((buf, 1 % mod),), buf, ())
+            return enter(i + 1, cs + ((None, 0),), buf)
+        _, i, cs, r, part = s
+        b, mod = stages[i]
+        if x == r[len(part)]:
+            if len(part) + 1 == len(r):
+                rr, jm = cs[-1]
+                return ('run', i, cs[:-1] + ((rr, (jm + 1) % mod),), r, ())
+            return ('run', i, cs, r, part + (x,))
+        return enter(i + 1, cs, part + (x,))
+    def out(s):
+        if s[0] == 'win':
+            _, cs, w = s
+            return (cs, (w + (0,) * K2)[:K2])
+        if s[0] == 'pre': return ('pre', s[1], s[2], s[3])
+        _, i, cs, r, part = s
+        if not any(r): return (cs[:-1], 'blank')
+        return ('run', i, cs, part)
+    start = ('pre', 0, (), ())
+    seen = {start}; todo = [start]
+    while todo:
+        s = todo.pop()
+        for x in (0, 1):
+            t = fwd(s, x)
+            if t not in seen: seen.add(t); todo.append(t)
+    return sorted(seen, key=str), start, fwd, out
+
+
 def topwin(k):
     """Top-down: the first k cells (blanks past the end)."""
     states = [w for L in range(k + 1) for w in itertools.product((0, 1), repeat=L)]
@@ -158,13 +208,16 @@ _cache = {}
 
 
 def run_class(b, K2, mod, kind):
-    """the reverse DFA and weights of a run class: kind 'win', 'per' or 'none' (no weights)"""
+    """the reverse DFA and weights of a run class: kind 'win', 'per' or 'none' (no weights);
+    with '-free' (as in 'win-free') the run is of any rotation of b (`free_chain`)"""
     key = (b, K2, mod, kind)
     if key not in _cache:
         P = len(b)
-        k = max(1, P - 1) if kind == 'win' else P if kind == 'per' else 1
-        dfa, lab = reverse_dfa(*product(periodic_window(b, K2, mod), topwin(k)))
-        wt = win_weights(dfa, lab, b) if kind == 'win' else period_weights(dfa, lab, P) if kind == 'per' else None
+        base = kind[:-5] if kind.endswith('-free') else kind
+        cls = free_chain([(b, mod)], K2) if kind.endswith('-free') else periodic_window(b, K2, mod)
+        k = max(1, P - 1) if base == 'win' else P if base == 'per' else 1
+        dfa, lab = reverse_dfa(*product(cls, topwin(k)))
+        wt = win_weights(dfa, lab, b) if base == 'win' else period_weights(dfa, lab, P) if base == 'per' else None
         _cache[key] = (dfa, wt)
     return _cache[key]
 
@@ -255,11 +308,18 @@ def attempt(spec, side, b, K2, mod, kind, K, limit=8):
 
 
 def candidates(spec, side):
-    for b in cycle_blocks(spec, side):
+    bl = cycle_blocks(spec, side)
+    for b in bl:
         for r in sorted(rotations(b)):
             for K2 in (2, 3):
                 for kind in ('win', 'per'):
                     yield r, K2, 1, kind
+    # then runs of any rotation, counted mod 1 or 2
+    for b in bl:
+        for mod in (1, 2):
+            for K2 in (2, 3):
+                for kind in ('win-free', 'per-free'):
+                    yield b, K2, mod, kind
 
 
 def search(row, Ks=(3, 4, 5)):
