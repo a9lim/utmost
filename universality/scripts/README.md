@@ -109,3 +109,19 @@ entry: at `(7, 3)` the four tables whose append normalizes the first cell
 `G37` with command 0 at a closed gate as the halt and `X37`, the bit queue
 with a gate in 21 entries and no halt. It also checks the reading of `N1`'s
 system as a queue of numbers (20 s).
+
+## `lab44/`
+
+The probes behind [`../4x4-3x5.md`](../4x4-3x5.md), `IPQ44`'s integrating
+parity queue (`(4, 4)`). `sys_ipq.py` is the system as lists and checks its
+base-`(1 + x)` form; `particles.py` and `pascal.py` check the particle and
+closed Pascal-recurrence forms against it (500 and 400 random programs).
+`explore.py`, `survey8.py`, `lens.py`, `attractors.py` and `stability.py`
+are the forward probes (sensitivity, all length-8 programs, settling on
+cycles, perturbing fixed points); `fixedpts.py` finds one-period fixed
+points by GF(2) linear algebra. `backward.py` computes a program's halting
+set as the backward closure of the halts (a push is injective with a local
+inverse), `check_backward.py` checks it against forward runs,
+`survey16.py` runs it on every length-16 program with 6 or 7 pushes (1 s),
+`ray.py` checks a halting family under a program that drifts up, and
+`residuals.py` counts residuals of a halting set. Each runs in seconds.
