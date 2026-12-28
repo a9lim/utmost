@@ -172,24 +172,32 @@ Logs: [`decidability/targets/4x2-structure.md`](../decidability/targets/4x2-stru
   argument as finite checks. Visits to one side end (by induction on length
   over a finite set of tails), the run walks to the other side, and over
   blanks a prefix abstraction of the visits reaches a halt, an escape or a
-  glider. `Walk.decided` takes certificates from `walkcert.py`; the decider
-  rests on `propext`, `Quot.sound`. All **969** machines the Python sweep
-  passes (333 with no passing trail; trail or walk 3,820 of the 5,836) pass
-  in the kernel: `lake build WalkBatch` (emitted modules, not a default
-  target; 7–9 CPU-min), with five samples in the default build
-  (`Decidability.WalkSamples`).
+  glider. A sub-visit returns only in states the least-fixpoint table allows
+  (`Walk.procOK`), and translated cyclers count as escapes (`Cert.tcs`).
+  `Walk.decided` takes certificates from `walkcert.py`; the decider rests on
+  `propext`, `Quot.sound`. **1,435** machines pass in the kernel: the 969 of
+  `4x2-walk-pass.tsv` and 466 of `4x2-walkref-pass.tsv` taken from the 2,016
+  the trail and the first walk left (`lake build WalkBatch`, emitted, 13.8
+  CPU-min), with eight samples in the default build
+  (`Decidability.WalkSamples`). Left after trail and walk: **1,550** core
+  orbits, 20 of them decided by hand proofs
+  (`data/4x2-remaining-after-walkref.tsv`,
+  [`4x2-remaining.md`](../decidability/targets/4x2-remaining.md)); a
+  prototype induction on the word's extent (`gtli.py`) takes 127 more.
 - **Next steps:**
   1. Emit and check trail certificates for the 3,487 (the walk's 969 all
      pass), and give the enumeration a slot for both families (or port the
      searches to Lean as routes).
-  2. Settle the 8 remaining docket machines and triage the ≤ 1,250 uncertified
-     core orbits.
+  2. Settle the 8 remaining docket machines and the 1,530 open core orbits
+     (`data/4x2-remaining-after-walkref.tsv`).
   3. `Classical.choice` in the decider: `decideExit` (`Utmost/Reduce.lean`)
      takes the `(3, 2)` theorem as a termination proof for `Rank.runUntil`, so
      that proof's axioms appear in the `(4, 2)` decider's term (erased when
-     compiled). `Enum.decided_of_covered` is now free of choice; what is left
-     comes from route and family soundness proofs (`checkRoutes_sound`,
-     `kind_sound`; `lean/scripts/choice-entry.sh` lists the entry points).
+     compiled). `Enum.decided_of_covered`, `checkRoutes_sound` and
+     `routes_sound` are now free of choice
+     ([`4x2-choice.md`](../decidability/targets/4x2-choice.md)); the one
+     entry left in `kind_sound` is `Trail.wcomp_sound`
+     (`lean/scripts/choice-entry.sh` lists entry points).
 
 ### Track 2 — Standard universality below the active antichain
 
