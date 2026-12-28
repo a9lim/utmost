@@ -114,3 +114,37 @@ wall, 280 CPU-s, the costliest part 55 s (the 22-class certificate at
 K = 5). `#print axioms` on all 35 `_decided` theorems: `propext` and
 `Quot.sound`.
 
+### 4. What the misses rest on: the bounds, not the measure [ran]
+
+Probes on the misses (scratch: `rankdiag.py`, `emp2.py`, `dnone.py`,
+`exact1.py`, `bptrace.py`):
+
+- **Real steps rank.** `emp2.py` maps sampled real walks (3,000 a side,
+  half with a planted run) to the extent family's full nodes under a run
+  class and takes each edge's largest exact change of the window weight:
+  on `---0LB_0LC1LB_0RD1LA_1RC0LD` R (block `001`, K = 4) and
+  `---0LB_0LC1LC_1RD0LA_1RC0RD` R the real graph has no cycle that fails
+  to lose weight, while the abstract walk fails with an unbounded step.
+- **The table's bounds diverge where the real ones do not.** On the first
+  of these, the key `C:([], 10)` has 20 of its 36 outcomes with no bound;
+  every word of class 10 up to 16 cells, simulated, changes the weight by
+  at most 0. So the failure is in the bound inference, not in the measure
+  or in what the real walk does.
+- **Why.** The bounds follow the cell process, and C on 0 makes two
+  sub-visits, the second on the word the first leaves, which the table
+  knows only by its class. Down a run the recursion runs through the same
+  keys (`C:|10 -> D:|13 -> C:|10`), and the largest gain is taken level by
+  level over outcomes no single word combines. A potential on the classes
+  cannot fix that: it shifts every derivation between the same two classes
+  by the same amount (`wt'[l][x] = wt[l][x] + phi(dfa[l][x]) - phi(l)`
+  telescopes along any path of the cell process), so a positive cycle of
+  derivations stays positive.
+- **Measures tried on top, none takes more.** On 40 misses: a cell weighs
+  1 if it breaks every period up to 2, 3 or 4 (`var2.py`): 0. Grids of
+  `a * win + b * 1s + c * 0s + d * per`, coefficients 0 to 2, on the first
+  side above: 0. Phase-free run classes (any rotation of the block) and
+  chains of two blocks, counts mod 1 or 2 (`var.py`, 19 sides): 1
+  (`0LA0LB_0RC1RD_0RD---_1LA1RB` L, block `1` mod 2). Run classes times
+  classes learnt from the words of real walks, labelled by visit outcomes
+  (`prodx.py`, 22 sides): the same 1.
+
