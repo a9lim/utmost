@@ -174,3 +174,68 @@ The Collatz lane's closed form for `N0` (`collatz-route.md` section 6,
   the obstruction a reversible counter machine compiled into them would
   have to get around: its counters can't be the queue length (section 1's
   sizes are autonomous) and can't be defect positions without widening.
+
+## 7. Prior art, and why the echo here is a length **[read]**
+
+A search through neon (Gemini, 2026-12-28; pages it says it opened are
+listed in its reply, nothing below is re-verified by me except Insercle):
+
+- **No universality result for a reversible tag or cyclic tag system without
+  a finite control**, and none for a cyclic tag system whose two bits both
+  append. Morita's small reversible UTMs simulate cyclic tag systems with a
+  halting condition, which are not reversible; the garbage is left on the
+  tape behind a marker and never goes back into the queue. Kutrib, Malcher
+  and Wendlandt's reversible queue automata are universal, but have a
+  finite control.
+- **Insercle** (ais523, 2026, esolangs.org/wiki/Insercle, which I read): a
+  finite-state transducer on its own queue, where every transition writes a
+  copy of the symbol it read and then one symbol of its choosing. So nothing
+  is forgotten and the queue doubles every pass, which is the shape of the
+  systems here. It is universal even on two symbols: the copies sit at the
+  odd places, and the control, counting places, reads every copy with a
+  transition that does the same thing whichever symbol it is, so the copies
+  are carried and ignored.
+- **Celaya and Ruskey 2012** (arXiv:1203.0586): whether a particular nested
+  recurrence is defined for every `n` is undecidable (from Post 2-tag
+  systems). `V37b`'s halt is the same kind of event, a self-describing
+  sequence that stops being monotone (section 5), so a universality proof
+  there would look like theirs.
+- Nothing on "strict" Grill Tag, on tag systems where a 0 at a live entry
+  writes output, or on undecidability for Kolakoski-like run-length maps.
+
+What Insercle has that `N0`, `N1`, `M0` lack: its copy of a symbol is a
+letter at a place the control can predict. Here the two bits differ by one
+leading cell, so the copy is a *length*, and it moves the phase of
+everything after it (section 6). A transition that does the same thing for
+both bits doesn't exist, and nothing can be ignored.
+
+## 8. Dual rail: copies with a fixed length **[ran, hand]**
+
+Write a bit `x` as the pair `x x̄`. In `N1` the pair, read at runs
+`k1, k2 ≥ 1`, emits
+
+    (x̄ x)^k1  ·  1 (01)^(k2 − 1),
+
+checked for all `k1 ≤ 7`, `1 ≤ k2 ≤ 7` and both `x` (`M0` is the same with
+the input complemented). So a pair writes `k1` copies of itself, negated,
+then a word that does not depend on `x`, of length `2·k2 − 1`; the length
+of the whole is `2(k1 + k2) − 1` either way. At `k1 = 0` the pair asserts
+`x = 1` (`x = 0` halts), at `k2 = 0` it asserts `x = 0`. In `N0` the pair
+puts its one `0` at either end of a block of `k1 + 1` cells, which is a
+pair again only when `k1 = 1`.
+
+Dual rail turns the copy back into a letter, so the layout (which places
+hold pairs and which hold the fixed words) no longer depends on the data:
+this is Insercle's even/odd bookkeeping, and the one part of `N1` with a
+predictable phase. What it gives is copy, negate and assert, and nothing
+else: pairs never meet, so a queue of pairs alone is a tree (section 4), and
+I expect its halting to be decidable. Computation has to come from single
+bits, each of which shifts the phase of what follows by its value, so that
+a pair after a single bit `c` is read at the runs one place on when `c = 1`:
+a lookup by alignment, the mechanism of the `(13, 2)` Device. A gate would
+be a single bit, a stretch of pairs, and a single `c̄` that puts the phase
+back, with the program chosen so the stretch's emission has the same length
+at both phases (with `L_c` the stretch's emission at phase `c` and `k_b`,
+`k'_b` the runs under `c̄`, that is `L1 + 2k'_b = L0 + 2k_b`). I did not build
+it. This is the most concrete route to `(7, 3)` I found: reversible already,
+garbage carried as pairs, and a gate whose shape is known.
