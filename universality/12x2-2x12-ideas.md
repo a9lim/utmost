@@ -148,9 +148,10 @@ any cell.
   blank; with the creep, the neutral pair is read with carry one and
   becomes `1 1`. Nothing is freed. **[dead]**
 - *Halt on a pop that finds a `0` at the front* (`J0` the halt, `P` and its
-  look gone). Twelve states, but the queue is in `(1|01)*` and every cell
-  reaches the front in a run that does not halt, so every run with a pop
-  after the first `0` halts: the halting set is decidable. **[dead]**
+  look gone). Twelve states, but every token holds a word `0 1`, and with a
+  pop in the cyclic program each word reaches the front after finitely many
+  pops (the queue is FIFO), so every run whose program has a push and a pop
+  halts: the halting set is decidable. **[dead]**
 - *The delimiter detour without "every push follows a pop".* In
   [`12x2.md`](12x2.md) item 2 (the exit writes `v_n = 1`), the first
   `n - 1` values run on their own and the command is the complement of
