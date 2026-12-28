@@ -1,7 +1,7 @@
 import Utmost.Extent
 
 /-!
-# The extent family on six machines
+# The extent family on seven machines
 
 `Utmost.Extent` decides a machine whose visits to one side end, by
 induction on the extent of the word on a set of tails given by a finite
@@ -10,7 +10,7 @@ blanks an abstraction of the left word takes to a halt, an escape or a
 glider, possibly round cycles that lose weight past the prefix
 (`decidability/targets/4x2-extent.md`). The certificates are what
 `decidability/docket4x2/extcert.py` emits, and the checks run in the
-kernel. No frontier cell rests on this file. All six are core machines of
+kernel. No frontier cell rests on this file. All seven are core machines of
 `(4, 2)` that the walk family leaves (`decidability/data/4x2-extent-pass.tsv`).
 
 - `m0` has the two classes `$`/`+` (`DFA.two`), every class a tail, one
@@ -29,6 +29,11 @@ kernel. No frontier cell rests on this file. All six are core machines of
   `B: 1^k 0 0 Y` goes to `B: 1^(k+3) Y`, round a cycle of the abstract walk
   at `K = 5`. The weight is the 0s inside the support (`wt` gives a 0 weight
   1 on a nonblank word), which falls by 2 a round.
+- `m6` measures its visits by weight first (`wv`, the weight the 1s). From
+  B on `1 u` the visit goes on to `u` and comes back in A with `u` grown to
+  `u'`, then turns its own 1 into a 0 and visits `u'` from B: on a word
+  longer than its own (`1111011` gives `00101101`), so no measure by extent
+  falls, but with fewer 1s.
 
 `lake build ExtentBatch` checks every machine of the pass list the same
 way; its modules are emitted, not committed (`ExtentBatch.lean`).
@@ -65,6 +70,7 @@ def m0_cert : Extent.Cert 4 2 where
   dfa := ⟨[[0, 1], [1, 1]]⟩
   tl := [1]
   wt := []
+  wv := false
   scale := 0
   table := .node
     (.node
@@ -177,6 +183,7 @@ def m1_cert : Extent.Cert 4 2 where
   dfa := ⟨[[0, 1], [1, 1]]⟩
   tl := [1]
   wt := []
+  wv := false
   scale := 0
   table := .node
     (.node
@@ -313,6 +320,7 @@ def m2_cert : Extent.Cert 4 2 where
   dfa := ⟨[[0, 1], [3, 2], [3, 1], [3, 3]]⟩
   tl := [1, 2]
   wt := []
+  wv := false
   scale := 0
   table := .node
     (.node
@@ -455,6 +463,7 @@ def m3_cert : Extent.Cert 4 2 where
   dfa := ⟨[[0, 1], [4, 2], [4, 3], [4, 1], [4, 4]]⟩
   tl := [1, 2, 3]
   wt := []
+  wv := false
   scale := 0
   table := .node
     (.node
@@ -624,6 +633,7 @@ def m4_cert : Extent.Cert 4 2 where
   dfa := ⟨[[0, 1], [3, 2], [3, 1], [3, 3]]⟩
   tl := [1, 2]
   wt := []
+  wv := false
   scale := 0
   table := .node
     (.node
@@ -742,6 +752,7 @@ def m5_cert : Extent.Cert 4 2 where
   dfa := ⟨[[0, 1], [3, 2], [3, 2], [3, 3]]⟩
   tl := [1, 2]
   wt := [[0, 0], [1, 0], [1, 0], [1, 0]]
+  wv := false
   scale := 5
   table := .node
     (.node
@@ -948,5 +959,124 @@ theorem m5_check : Extent.check m5 m5_cert = true := by decide +kernel
 
 theorem m5_decided : MachineDecidedBy m5 (Extent.decide m5 m5_cert m5_check) :=
   Extent.decided m5_check
+
+/-- Standard-format TM (4, 2): `---0LB_1LC1LB_1RD0RA_1RB0RC` -/
+def m6 : Utmost.TM 4 2 where
+  trans q s := match q.val, s.val with
+  | 0, 0 => .halt
+  | 0, 1 => .step ⟨0, by omega⟩ .L ⟨1, by omega⟩
+  | 1, 0 => .step ⟨1, by omega⟩ .L ⟨2, by omega⟩
+  | 1, 1 => .step ⟨1, by omega⟩ .L ⟨1, by omega⟩
+  | 2, 0 => .step ⟨1, by omega⟩ .R ⟨3, by omega⟩
+  | 2, 1 => .step ⟨0, by omega⟩ .R ⟨0, by omega⟩
+  | 3, 0 => .step ⟨1, by omega⟩ .R ⟨1, by omega⟩
+  | 3, 1 => .step ⟨0, by omega⟩ .R ⟨2, by omega⟩
+  | _, _ => .halt
+
+def m6_cert : Extent.Cert 4 2 where
+  mirror := false
+  K := 3
+  cap := 4
+  fuel := 5
+  esc := []
+  tcs := []
+  bfuel := 4
+  B := 31
+  dfa := ⟨[[0, 1], [1, 1]]⟩
+  tl := [1]
+  wt := [[0, 1], [0, 1]]
+  wv := true
+  scale := 3
+  table := .node
+    (.node
+       (.node
+          (.node
+             (.node .leaf 2 (1, ([], 0), (.node .leaf 303 ((some (2, ([0, 1], 0), 2)), some 0) .leaf)) .leaf)
+             3 (1, ([], 1), (.node (.node (.node (.node .leaf 306 ((some (2, ([0, 1], 1), 0)), some 0) .leaf) 666 ((some (2, ([0, 1, 0], 1), 0)), none) (.node .leaf 668 ((some (2, ([0, 1, 0], 1), 2)), none) .leaf)) 670 ((some (2, ([0, 1, 0], 1), 4)), none) (.node (.node .leaf 696 ((some (1, ([1, 1, 0], 1), 0)), some (-1)) .leaf) 698 ((some (1, ([1, 1, 0], 1), 2)), some (-1)) (.node .leaf 883 ((some (0, ([0, 0, 1], 0), 2)), some (-1)) .leaf))) 886 ((some (0, ([0, 0, 1], 1), 0)), none) (.node (.node (.node .leaf 888 ((some (0, ([0, 0, 1], 1), 2)), none) .leaf) 890 ((some (0, ([0, 0, 1], 1), 4)), none) (.node .leaf 953 ((some (3, ([1, 0, 1], 0), 2)), some (-1)) .leaf)) 956 ((some (3, ([1, 0, 1], 1), 0)), none) (.node (.node .leaf 958 ((some (3, ([1, 0, 1], 1), 2)), none) .leaf) 960 ((some (3, ([1, 0, 1], 1), 4)), none) .leaf))))
+             (.node .leaf 4 (2, ([], 0), (.node .leaf 112 ((some (3, ([1], 0), 1)), some 0) .leaf)) .leaf))
+          5 (2, ([], 1), (.node (.node .leaf 1 ((some (0, ([], 0), 0)), some (-1)) .leaf) 46 ((some (0, ([0], 1), 0)), some (-1)) (.node .leaf 116 ((some (3, ([1], 1), 0)), some 0) .leaf)))
+          (.node
+             (.node .leaf 11 (1, ([0], 1), (.node (.node (.node .leaf 306 ((some (2, ([0, 1], 1), 0)), some 0) .leaf) 696 ((some (1, ([1, 1, 0], 1), 0)), some (-1)) .leaf) 698 ((some (1, ([1, 1, 0], 1), 2)), some (-1)) (.node (.node .leaf 953 ((some (3, ([1, 0, 1], 0), 2)), some (-1)) .leaf) 956 ((some (3, ([1, 0, 1], 1), 0)), some (-1)) .leaf))) .leaf)
+             13 (2, ([0], 1), (.node .leaf 116 ((some (3, ([1], 1), 0)), some 0) .leaf))
+             .leaf))
+       18 (1, ([1], 0), (.node .leaf 883 ((some (0, ([0, 0, 1], 0), 2)), some 0) .leaf))
+       (.node
+          (.node
+             (.node .leaf 19 (1, ([1], 1), (.node (.node (.node (.node .leaf 666 ((some (2, ([0, 1, 0], 1), 0)), none) .leaf) 668 ((some (2, ([0, 1, 0], 1), 2)), none) .leaf) 670 ((some (2, ([0, 1, 0], 1), 4)), none) (.node .leaf 886 ((some (0, ([0, 0, 1], 1), 0)), none) .leaf)) 888 ((some (0, ([0, 0, 1], 1), 2)), none) (.node (.node (.node .leaf 890 ((some (0, ([0, 0, 1], 1), 4)), none) .leaf) 956 ((some (3, ([1, 0, 1], 1), 0)), none) .leaf) 958 ((some (3, ([1, 0, 1], 1), 2)), none) (.node .leaf 960 ((some (3, ([1, 0, 1], 1), 4)), none) .leaf)))) .leaf)
+             20 (2, ([1], 0), (.node .leaf 1 ((some (0, ([], 0), 0)), some 0) .leaf))
+             (.node .leaf 21 (2, ([1], 1), (.node .leaf 46 ((some (0, ([0], 1), 0)), some 0) .leaf)) .leaf))
+          35 (1, ([0, 0], 1), (.node .leaf 306 ((some (2, ([0, 1], 1), 0)), some 0) .leaf))
+          (.node
+             (.node .leaf 37 (2, ([0, 0], 1), (.node .leaf 236 ((some (3, ([1, 0], 1), 0)), some 0) .leaf)) .leaf)
+             43 (1, ([1, 0], 1), (.node (.node (.node (.node .leaf 666 ((some (2, ([0, 1, 0], 1), 0)), none) .leaf) 668 ((some (2, ([0, 1, 0], 1), 2)), none) .leaf) 670 ((some (2, ([0, 1, 0], 1), 4)), none) (.node .leaf 886 ((some (0, ([0, 0, 1], 1), 0)), none) .leaf)) 888 ((some (0, ([0, 0, 1], 1), 2)), none) (.node (.node (.node .leaf 890 ((some (0, ([0, 0, 1], 1), 4)), none) .leaf) 956 ((some (3, ([1, 0, 1], 1), 0)), none) .leaf) 958 ((some (3, ([1, 0, 1], 1), 2)), none) (.node .leaf 960 ((some (3, ([1, 0, 1], 1), 4)), none) .leaf))))
+             .leaf)))
+    45 (2, ([1, 0], 1), (.node .leaf 166 ((some (0, ([0, 0], 1), 0)), some 0) .leaf))
+    (.node
+       (.node
+          (.node
+             (.node .leaf 58 (1, ([0, 1], 0), (.node .leaf 952 ((some (3, ([1, 0, 1], 0), 1)), some 0) .leaf)) .leaf)
+             59 (1, ([0, 1], 1), (.node (.node .leaf 696 ((some (1, ([1, 1, 0], 1), 0)), some 0) .leaf) 698 ((some (1, ([1, 1, 0], 1), 2)), some 0) (.node .leaf 956 ((some (3, ([1, 0, 1], 1), 0)), some 0) .leaf)))
+             (.node .leaf 60 (2, ([0, 1], 0), (.node .leaf 351 ((some (3, ([1, 1], 0), 0)), some 0) .leaf)) .leaf))
+          61 (2, ([0, 1], 1), (.node .leaf 356 ((some (3, ([1, 1], 1), 0)), some 0) .leaf))
+          (.node
+             (.node .leaf 66 (1, ([1, 1], 0), (.node .leaf 958 ((some (3, ([1, 0, 1], 1), 2)), some 1) .leaf)) .leaf)
+             67 (1, ([1, 1], 1), (.node (.node (.node (.node .leaf 666 ((some (2, ([0, 1, 0], 1), 0)), none) .leaf) 668 ((some (2, ([0, 1, 0], 1), 2)), none) .leaf) 670 ((some (2, ([0, 1, 0], 1), 4)), none) (.node .leaf 886 ((some (0, ([0, 0, 1], 1), 0)), none) .leaf)) 888 ((some (0, ([0, 0, 1], 1), 2)), none) (.node (.node (.node .leaf 890 ((some (0, ([0, 0, 1], 1), 4)), none) .leaf) 956 ((some (3, ([1, 0, 1], 1), 0)), none) .leaf) 958 ((some (3, ([1, 0, 1], 1), 2)), none) (.node .leaf 960 ((some (3, ([1, 0, 1], 1), 4)), none) .leaf))))
+             .leaf))
+       68 (2, ([1, 1], 0), (.node .leaf 281 ((some (0, ([0, 1], 0), 0)), some 0) .leaf))
+       (.node
+          (.node
+             (.node .leaf 69 (2, ([1, 1], 1), (.node .leaf 286 ((some (0, ([0, 1], 1), 0)), some 0) .leaf)) .leaf)
+             131 (1, ([0, 1, 0], 1), (.node .leaf 956 ((some (3, ([1, 0, 1], 1), 0)), some 0) .leaf))
+             (.node .leaf 139 (1, ([1, 1, 0], 1), (.node (.node (.node (.node .leaf 666 ((some (2, ([0, 1, 0], 1), 0)), none) .leaf) 668 ((some (2, ([0, 1, 0], 1), 2)), none) .leaf) 670 ((some (2, ([0, 1, 0], 1), 4)), none) (.node .leaf 886 ((some (0, ([0, 0, 1], 1), 0)), none) .leaf)) 888 ((some (0, ([0, 0, 1], 1), 2)), none) (.node (.node (.node .leaf 890 ((some (0, ([0, 0, 1], 1), 4)), none) .leaf) 956 ((some (3, ([1, 0, 1], 1), 0)), none) .leaf) 958 ((some (3, ([1, 0, 1], 1), 2)), none) (.node .leaf 960 ((some (3, ([1, 0, 1], 1), 4)), none) .leaf)))) .leaf))
+          141 (2, ([1, 1, 0], 1), (.node .leaf 646 ((some (0, ([0, 1, 0], 1), 0)), some 0) .leaf))
+          (.node
+             (.node .leaf 178 (1, ([0, 0, 1], 0), (.node .leaf 1021 ((some (2, ([0, 1, 1], 0), 0)), some 0) .leaf)) .leaf)
+             179 (1, ([0, 0, 1], 1), (.node .leaf 1026 ((some (2, ([0, 1, 1], 1), 0)), some 0) .leaf))
+             .leaf)))
+  pot := .node
+    (.node .leaf 187 (1, ([1, 0, 1], 1), 32) .leaf)
+    203 (1, ([0, 1, 1], 1), 32)
+    .leaf
+  rk := .node
+    (.node .leaf 139 (1, ([1, 1, 0], 1), 1) .leaf)
+    187 (1, ([1, 0, 1], 1), 1)
+    (.node .leaf 211 (1, ([1, 1, 1], 1), 1) .leaf)
+  glider := .node
+    (.node
+       (.node
+          (.node
+             (.node .leaf 2 (1, ([], 0)) .leaf)
+             3 (1, ([], 1))
+             .leaf)
+          4 (2, ([], 0))
+          (.node .leaf 5 (2, ([], 1)) .leaf))
+       6 (3, ([], 0))
+       (.node
+          (.node .leaf 7 (3, ([], 1)) .leaf)
+          18 (1, ([1], 0))
+          (.node .leaf 19 (1, ([1], 1)) .leaf)))
+    22 (3, ([1], 0))
+    (.node
+       (.node
+          (.node
+             (.node .leaf 23 (3, ([1], 1)) .leaf)
+             60 (2, ([0, 1], 0))
+             .leaf)
+          61 (2, ([0, 1], 1))
+          (.node .leaf 66 (1, ([1, 1], 0)) .leaf))
+       67 (1, ([1, 1], 1))
+       (.node
+          (.node .leaf 139 (1, ([1, 1, 0], 1)) .leaf)
+          190 (3, ([1, 0, 1], 0))
+          (.node .leaf 191 (3, ([1, 0, 1], 1)) .leaf)))
+  nodes := .node
+    (.node .leaf 0 (0, ([], 0), 1, 0) .leaf)
+    1 (0, ([], 1), 0, 0)
+    .leaf
+
+theorem m6_check : Extent.check m6 m6_cert = true := by decide +kernel
+
+theorem m6_decided : MachineDecidedBy m6 (Extent.decide m6 m6_cert m6_check) :=
+  Extent.decided m6_check
 
 end Decidability.ExtentSamples

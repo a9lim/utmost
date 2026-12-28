@@ -21,8 +21,11 @@ and only if its certificate passes `Extent.check`:
           pot f + G * B < pot k + B (G < cap), or f exact and
           ext f * B + pot f < lo k * B + pot k (lo k: the least extent a word with key k has).
           Strata (strata=True) are the components of the call graph, ranked so that only the
-          edges with no bound need a lower one. Visits on other words end by induction on the
-          cells before the longest tail at the end of the word, which no visit adds to.
+          edges with no bound need a lower one. With weights and vw, the measure weighs the
+          word first (muW): a sub-visit in the same stratum is on a word at least one lighter,
+          or on one no heavier that meets the bounds above. Visits on other words end by
+          induction on the cells before the longest tail at the end of the word, which no
+          visit adds to.
   W, A    the walk over blanks on abstract words (glider, nodes with depths), from ([], l)
           for every class l in every state a move to the right enters.
 
@@ -92,8 +95,11 @@ def dfa_ok(dfa):
 
 
 class Machine:
-    def __init__(self, spec, K, cap=CAP, n=2, dfa=DFA2, R=None, strata=False, wt=None):
+    def __init__(self, spec, K, cap=CAP, n=2, dfa=DFA2, R=None, strata=False, wt=None, vw=False):
         self.spec, self.K, self.cap, self.n, self.strata = spec, K, cap, n, strata
+        # with vw the measure of visits on tails weighs the word first (needs weights)
+        assert not vw or wt is not None
+        self.vw = vw
         # with weights, every outcome carries a bound on the weight past its prefix (self.D) and
         # the walk is ranked: its cycles outside the glider must lose weight every round
         self.ranked = wt is not None
@@ -456,17 +462,20 @@ class Machine:
         fullset = set(self.fullkeys)
         B = len(self.fullkeys) + 1
         edges = {}
+        vw = self.vw
         for k in self.fullkeys:
             q, f = k
             out = {}
-            todo = [(q, x, a0, 0) for x, a0 in self.heads(f)]; done = set()
+            mf = self.mu(f[0], f[1])
+            todo = [(q, x, a0, 0, 0 if f[0] else -self.wt[a0[1]][x]) for x, a0 in self.heads(f)]; done = set()
             while todo:
                 st = todo.pop()
                 if st in done: continue
-                done.add(st); q1, x1, a1, g1 = st
+                done.add(st); q1, x1, a1, g1, D1 = st
                 t = self.T[(q1, x1)]
                 if t is None or t[1] == 'R': continue
                 w, _, q2 = t
+                delta = None if D1 is None else self.mu(a1[0], a1[1]) - mf + D1
                 for f2 in self.refine(a1):
                     if self.isblank(f2): continue
                     cands = []
@@ -475,11 +484,15 @@ class Machine:
                     k2 = (q2, f2)
                     assert k2 in fullset
                     wt = min(cands) if cands else None   # None: only a lower stratum will do
+                    if vw:
+                        if delta is not None and delta < 0: wt = float('-inf')   # the weight falls
+                        elif delta is None or delta > 0: wt = None
                     if k2 not in out: out[k2] = wt
                     elif out[k2] is not None and (wt is None or wt > out[k2]): out[k2] = wt   # every edge must hold
                 for o in self.S[(q2, a1)]:
                     if o is None: continue
-                    todo.append((o[0], w, o[1], self.gadd(g1, o[2])))
+                    todo.append((o[0], w, o[1], self.gadd(g1, o[2]),
+                                 dadd(D1, self.D[((q2, a1), o)]) if vw else 0))
             edges[k] = out
         pot = {k: 0 for k in self.fullkeys}
         # Bellman-Ford on strongly connected components, in topological order (sinks first)
@@ -532,8 +545,8 @@ class Machine:
         self.nedges = sum(len(e) for e in edges.values())
 
 
-def analyze(spec, K, dfa=DFA2, R=None, strata=False, wt=None):
-    M = Machine(spec, K, dfa=dfa, R=R, strata=strata, wt=wt)
+def analyze(spec, K, dfa=DFA2, R=None, strata=False, wt=None, vw=False):
+    M = Machine(spec, K, dfa=dfa, R=R, strata=strata, wt=wt, vw=vw)
     try:
         return M.analyze(), M
     except Fail as e:
@@ -815,6 +828,7 @@ def lean_cert(M, side, name):
              '  dfa := ⟨[' + ', '.join(w(r) for r in M.dfa) + ']⟩',
              f'  tl := {w(sorted(M.R - {0}))}',
              '  wt := [' + (', '.join(w(r) for r in M.wt) if M.ranked else '') + ']',
+             f'  wv := {"true" if M.vw else "false"}',
              f'  scale := {M.scale}']
     for field, items in (('table', tab), ('pot', pot), ('rk', rk), ('glider', gl), ('nodes', nd)):
         t = lean_bt(items, 2)
@@ -822,9 +836,9 @@ def lean_cert(M, side, name):
     return '\n'.join(lines)
 
 
-def lean_entry(spec, side, K, name, dfa=DFA2, R=None, wt=None):
+def lean_entry(spec, side, K, name, dfa=DFA2, R=None, wt=None, vw=False):
     from walkcert import lean_tm
-    r, M = analyze(mirror(spec) if side == 'R' else spec, K, dfa, R, strata=True, wt=wt)
+    r, M = analyze(mirror(spec) if side == 'R' else spec, K, dfa, R, strata=True, wt=wt, vw=vw)
     assert r == 'pass', (spec, side, K, r)
     return '\n\n'.join([
         lean_tm(spec, name), lean_cert(M, side, name + '_cert'),
@@ -836,8 +850,8 @@ def lean_entry(spec, side, K, name, dfa=DFA2, R=None, wt=None):
 def lean_module(ns, rows, doc):
     out = ['import Utmost.Extent', '', '/-!', doc, '-/', '', 'set_option maxRecDepth 100000',
            'set_option maxHeartbeats 0', '', f'namespace {ns}', '', 'open Utmost', '']
-    for name, spec, side, K, dfa, R, wt in rows:
-        out.append(lean_entry(spec, side, K, name, dfa, R, wt))
+    for name, spec, side, K, dfa, R, wt, vw in rows:
+        out.append(lean_entry(spec, side, K, name, dfa, R, wt, vw))
     out.append(f'end {ns}')
     return '\n'.join(out) + '\n'
 
@@ -848,12 +862,14 @@ def parse_wt(f):
 
 
 def parse_row(f):
-    """machine, side, K, and optionally the DFA's rows, R ('all': every class) and the
-    weights of a ranked walk ('-': none)"""
+    """machine, side, K, and optionally the DFA's rows, R ('all': every class), the
+    weights of a ranked walk ('-': none) and whether the measure of visits weighs the
+    word first ('vw')"""
     dfa = eval(f[3]) if len(f) > 3 else DFA2
     R = None if len(f) <= 4 or f[4] == 'all' else frozenset(eval(f[4]))
     wt = parse_wt(f[5]) if len(f) > 5 else None
-    return (f[0], f[1], int(f[2]), dfa, R, wt)
+    vw = len(f) > 6 and f[6] == 'vw'
+    return (f[0], f[1], int(f[2]), dfa, R, wt, vw)
 
 
 def pass_rows(path):
@@ -897,8 +913,8 @@ if __name__ == '__main__':
         os.makedirs(os.path.join(root, 'Generated', 'Extent'), exist_ok=True)
         for f in os.listdir(os.path.join(root, 'Generated', 'Extent')):
             os.remove(os.path.join(root, 'Generated', 'Extent', f))
-        entries = [lean_entry(spec, side, K, f'x{i + 1}', dfa, R, wt)
-                   for i, (spec, side, K, dfa, R, wt) in enumerate(rows)]
+        entries = [lean_entry(spec, side, K, f'x{i + 1}', dfa, R, wt, vw)
+                   for i, (spec, side, K, dfa, R, wt, vw) in enumerate(rows)]
         groups, cur, size = [], [], 0
         for i, e in enumerate(entries):
             if cur and size + len(e) > budget:
