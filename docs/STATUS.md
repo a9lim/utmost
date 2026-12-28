@@ -147,11 +147,11 @@ Logs: [`decidability/targets/4x2-structure.md`](../decidability/targets/4x2-stru
   decides any machine whose trail certificate passes its checks; the blank
   half is a `Typed` table with one extra condition on the walk's own runs,
   the wall half is proved by induction on length. Certificates come from
-  `trailcert.py`; the Python checks predict **3,411** of the 5,836
+  `trailcert.py`; the Python checks predict **3,487** of the 5,836
   uncertified core orbits, and the first 122 so predicted all pass in the
   kernel (~1 s each). `cond` failures (1,102) are the next gain.
 - **Next steps:**
-  1. Emit and check trail certificates for the 3,411, and give the
+  1. Emit and check trail certificates for the 3,487, and give the
      enumeration a slot for them (or port the search to Lean as a route).
   2. Settle the 9 remaining docket machines and triage the ≤ 1,250 uncertified
      core orbits.

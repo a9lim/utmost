@@ -79,7 +79,7 @@ reduces it via `(3, 2)` and 18 proved structural routes to a strongly
 connected core of **≤ 85,809** orbits (down from 55,958,553). Of those, 79,973
 have Rust-checked 5 s closed-set + rank certificates, and the trail family
 (`docket4x2/trail.py`) finds tables for 4,586 of the remaining 5,836. The
-family is in Lean (`lean/Utmost/Trail.lean`, checked per machine): 3,411 of
+family is in Lean (`lean/Utmost/Trail.lean`, checked per machine): 3,487 of
 those pass its checks in Python, and the kernel passes every one tried
 ([`targets/4x2-trail.md`](targets/4x2-trail.md)). That leaves **≤ 1,250**
 orbits with no table and 9 open sample docket
