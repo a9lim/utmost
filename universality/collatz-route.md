@@ -143,14 +143,15 @@ counters bolted on", and the counters are the expensive part.
   each symbol carries its own production, so the slope is decided symbol by
   symbol, and one pass does both jobs.
 - The residue part of the Collatz picture is already in the frontier
-  machines: the register is a counter mod `2^k` whose orbit is the program
-  (Grill Tag's runs), and Genera Tag is a tag system whose symbols advance a
-  position mod `m` by their widths.
+  machines: the register is a clock of period `2^k` whose orbit is the
+  program (Grill Tag's runs), and Genera Tag is a tag system whose symbols
+  advance a position mod `m` by their widths.
 
 The Collatz machines are tiny because the system is hard-wired and tiny: the
-unary `3x + 1` machines run De Mol's three-symbol 2-tag system
-(`a → bc, b → a, c → aaa`) in effect, "take two cells off the left, put one
-or three on the right". What a UTM adds to that is the program, and the
+unary `3x + 1` machines "take two cells off the left, put one or three on the
+right" (`decidability/collatz-unary.md`), a 2-tag scheme with a fixed
+three-way production, the shape of De Mol's 2-tag system for the same map
+(`a → bc, b → a, c → aaa`). What a UTM adds to that is the program, and the
 register is the cheapest program known.
 
 ## 6. The halting systems at `(7, 3)` and `(3, 7)`, seen as counters
