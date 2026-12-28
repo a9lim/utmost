@@ -26,11 +26,15 @@ the kernel has none. The certificates are plain Extent certificates: `Extent.dec
 new Lean.
 
 The candidate classes (search), cheapest first: run classes (runcert.run_class) of the walk
-family's cycle blocks and of 0, 1, 01, 001, 011, each rotation, K2 2 and 3, K 3 to 5; runs of
-one symbol counted mod 2 to 6 (a glider that drags a 1 at a depth fixed mod 3 needs the count);
-phase-free runs of the longer blocks counted mod 1 to 3; then extcert's learnt and k-testable
-classes at K = 3. Rows of the pass list are extcert.py's (machine, side, K, DFA rows, R,
-weights, -) and then the candidate, the tries and the seconds.
+family's cycle blocks and of 0, 1, 01, 001, 011, each rotation, K2 2 and 3, K 3 to 5; run classes
+of the periods of the words real walks are still running on (real_blocks: a glider whose word
+is a periodic run needs its period); runs of one symbol counted mod 2 to 6 (a glider that drags
+a 1 at a depth fixed mod 3 needs the count); phase-free runs of the longer blocks counted mod 1
+to 3; on sides whose tails are finite and not the blank word alone, run classes times the exact
+tails (tail_words, exact_dfa), R the tail classes and their visits simulated (`sim`), so that
+V' asks no more than the walk family's V did; then extcert's learnt and k-testable classes at
+K = 3. Rows of the pass list are extcert.py's (machine, side, K, DFA rows, R, weights, -, sim)
+and then the candidate, the tries and the seconds.
 
 python3 lpcert.py SPEC SIDE                       the search on one side
 python3 lpcert.py --search FILE [PROCS] > out     every side of FILE (machine, side per line)
@@ -43,7 +47,7 @@ import numpy as np
 import extcert
 import runcert
 from extcert import Machine, Fail
-from walkabs import mirror
+from walkabs import mirror, table, left_forever
 
 WMAX = 8
 CLIP = 400   # the bounds Python carries; the kernel has no clip
@@ -87,10 +91,10 @@ def _paths(M, q, x, a, G):
     return out
 
 
-def prepare(spec, side, dfa, K, R=None):
+def prepare(spec, side, dfa, K, R=None, sim=0):
     """the machine with its table, walk graph and glider; or the verdict that stops it first"""
     M = _Probe(mirror(spec) if side == 'R' else spec, K, dfa=dfa, R=R, strata=True,
-               wt=tuple((0, 0) for _ in dfa))
+               wt=tuple((0, 0) for _ in dfa), sim=sim)
     try:
         M.analyze()
     except _Capture:
@@ -188,11 +192,11 @@ def solve(M, der, walk, wmax=WMAX, time_limit=30):
     return tuple(tuple(r) for r in W)
 
 
-def check(spec, side, dfa, K, W, R=None):
+def check(spec, side, dfa, K, W, R=None, sim=0):
     """extcert's whole check with weights W"""
     old = extcert.CLIP; extcert.CLIP = CLIP
     try:
-        M = Machine(mirror(spec) if side == 'R' else spec, K, dfa=dfa, R=R, strata=True, wt=W)
+        M = Machine(mirror(spec) if side == 'R' else spec, K, dfa=dfa, R=R, strata=True, wt=W, sim=sim)
         try: r = M.analyze()
         except Fail as e: r = str(e)
     finally:
@@ -200,14 +204,23 @@ def check(spec, side, dfa, K, W, R=None):
     return r, M
 
 
-def attempt(spec, side, dfa, K, R=None, time_limit=30):
-    """(verdict, weights)"""
-    M, v = prepare(spec, side, dfa, K, R)
+def attempt(spec, side, dfa, K, R=None, time_limit=30, sim=0, limit=None):
+    """(verdict, weights); with `limit`, the Python parts are cut at that many seconds each
+    (an alarm, which is kept away from the solver: HiGHS has its own time limit, and an alarm
+    raised inside its threads can leave them hanging)"""
+    cut = (lambda f: _timed(f, limit)) if limit else (lambda f: f())
+    res = cut(lambda: prepare(spec, side, dfa, K, R, sim))
+    if res == 'timeout': return 'timeout', None
+    M, v = res
     if v is not None: return v, None
-    der, walk = system(M)
+    res = cut(lambda: system(M))
+    if res == 'timeout': return 'timeout', None
+    der, walk = res
     W = solve(M, der, walk, time_limit=time_limit)
     if W is None: return 'no weights', None
-    return check(spec, side, dfa, K, W, R)[0], W
+    res = cut(lambda: check(spec, side, dfa, K, W, R, sim))
+    if res == 'timeout': return 'timeout', None
+    return res[0], W
 
 # ---------------------------------------------------------------- the search
 
@@ -218,8 +231,113 @@ def _canon(b):
     return min(runcert.rotations(b))
 
 
+def _wstep(T, q, L, fuel=20000):
+    """a step of the real walk: head on a blank right of L (nearest cell first)"""
+    tape = {}
+    for i, x in enumerate(L): tape[-(i + 1)] = x
+    pos = 0; lo = -len(L)
+    for _ in range(fuel):
+        if pos < lo:
+            lo = pos
+            if left_forever(T, q): return 'E'
+        a = T[(q, tape.get(pos, 0))]
+        if a is None: return 'H'
+        tape[pos] = a[0]; pos += 1 if a[1] == 'R' else -1; q = a[2]
+        if pos == 1:
+            out = [tape.get(i, 0) for i in range(0, min(min(tape), -len(L)) - 1, -1)]
+            while out and out[-1] == 0: out.pop()
+            return (q, tuple(out))
+    return '?'
+
+
+def real_blocks(spec, side, Pmax=6, n=600, steps=120, seed=3):
+    """the blocks (least rotation, primitive) of the stretches at least 2P + 2 cells long with
+    a period P <= Pmax in the words that real walks are still running on after `steps` steps,
+    from random and from planted periodic words; most cells first. A glider whose word is a
+    periodic run (as `(10110)^k 11` on `---0LB_1LC0RD_1LA0RD_1RD1RC` L) gives its period."""
+    import random
+    T, m = table(mirror(spec) if side == 'R' else spec)
+    rent = sorted({a[2] for a in T.values() if a and a[1] == 'R'})
+    rnd = random.Random(seed)
+    cnt = {}
+    for t in range(n):
+        if t % 2:
+            L = tuple(rnd.randint(0, 1) for _ in range(rnd.randint(0, 24)))
+        else:
+            b = tuple(rnd.randint(0, 1) for _ in range(rnd.randint(1, 6)))
+            L = (tuple(rnd.randint(0, 1) for _ in range(rnd.randint(0, 4))) + b * rnd.randint(2, 6)
+                 + tuple(rnd.randint(0, 1) for _ in range(rnd.randint(0, 5))))
+        q = rnd.choice(rent); r = None
+        for i in range(steps):
+            r = _wstep(T, q, L)
+            if not isinstance(r, tuple) or len(r[1]) > 400: break
+            q, L = r
+        if not isinstance(r, tuple): continue
+        for P in range(1, Pmax + 1):
+            i = 0
+            while i + P < len(L):
+                j = i
+                while j + P < len(L) and L[j] == L[j + P]: j += 1
+                if j - i + P >= 2 * P + 2:
+                    key = _canon(L[i:i + P])
+                    if any(key) and runcert.minper(key * 3) == P:
+                        cnt[key] = cnt.get(key, 0) + (j - i + P) // P
+                i = max(j, i + 1)
+    return sorted(cnt, key=lambda b: (-cnt[b], len(b), b))
+
+
+def _norm(w):
+    w = list(w)
+    while w and w[-1] == 0: w.pop()
+    return tuple(w)
+
+
+def tail_words(spec, side, N=200, maxlen=24):
+    """the words visits reach from the blank word (extcert.run_visit), closed under taking the
+    tail: a finite set, or None past N words or maxlen cells"""
+    T, m = table(mirror(spec) if side == 'R' else spec)
+    lent = sorted({a[2] for a in T.values() if a and a[1] == 'L'})
+    W = {()}; todo = [()]
+    while todo:
+        u = todo.pop()
+        new = [_norm(u[1:])] if u else []
+        for q in lent:
+            r, v = extcert.run_visit(T, u, q)
+            if v is not None: new.append(v)
+        for v in new:
+            if v not in W:
+                if len(W) >= N or len(v) > maxlen: return None
+                W.add(v); todo.append(v)
+    return W
+
+
+def exact_dfa(W):
+    """a reverse DFA with one class for each word of W (closed under tails) and one for the
+    rest (the sink)"""
+    words = sorted(W, key=lambda w: (len(w), w))
+    idx = {w: i for i, w in enumerate(words)}; sink = len(words)
+    rows = [tuple(idx.get(_norm((x,) + w), sink) for x in (0, 1)) for w in words]
+    rows.append((sink, sink))
+    return tuple(rows), sink
+
+
+def dfa_product(A, B):
+    """the product of two reverse DFAs, reachable part, class 0 the pair of blanks; and the
+    pair each class stands for"""
+    idx = {(0, 0): 0}; order = [(0, 0)]; rows = []; i = 0
+    while i < len(order):
+        a, b = order[i]; i += 1
+        row = []
+        for x in (0, 1):
+            st = (A[a][x], B[b][x])
+            if st not in idx: idx[st] = len(order); order.append(st)
+            row.append(idx[st])
+        rows.append(tuple(row))
+    return tuple(rows), order
+
+
 def candidates(spec, side):
-    """(tag, DFA, R, Ks), cheapest first, each DFA once"""
+    """(tag, DFA, R, Ks, sim), cheapest first, each DFA once"""
     seen = set()
     try:
         bl = runcert.cycle_blocks(spec, side)
@@ -236,56 +354,89 @@ def candidates(spec, side):
             for K2 in (2, 3):
                 for kind in ('win', 'per'):
                     dfa, _ = runcert.run_class(r, K2, 1, kind)
-                    if fresh(dfa): yield ('run', ''.join(map(str, r)), K2, 1, kind), dfa, None, (3, 4, 5)
+                    if fresh(dfa): yield ('run', ''.join(map(str, r)), K2, 1, kind), dfa, None, (3, 4, 5), 0
+    try:
+        rb = [b for b in real_blocks(spec, side) if b not in blocks][:6]
+    except Exception:
+        rb = []
+    for b in rb:
+        for r in sorted(runcert.rotations(b)):
+            for K2 in (2, 3):
+                dfa, _ = runcert.run_class(r, K2, 1, 'win')
+                if fresh(dfa): yield ('run', ''.join(map(str, r)), K2, 1, 'win'), dfa, None, (3, 5), 0
+    blocks += rb
     for x in (0, 1):
         for mod in (2, 3, 4, 5, 6):
             for K2 in (1, 2, 3):
                 dfa, _ = runcert.run_class((x,), K2, mod, 'win')
-                if fresh(dfa): yield ('run', str(x), K2, mod, 'win'), dfa, None, (3, 4)
+                if fresh(dfa): yield ('run', str(x), K2, mod, 'win'), dfa, None, (3, 4), 0
     for b in blocks:
         if len(b) < 2: continue
         for mod in (1, 2, 3):
             dfa, _ = runcert.run_class(b, 2, mod, 'win-free')
-            if fresh(dfa): yield ('run', ''.join(map(str, b)), 2, mod, 'win-free'), dfa, None, (3, 4)
+            if fresh(dfa): yield ('run', ''.join(map(str, b)), 2, mod, 'win-free'), dfa, None, (3, 4), 0
+    # the tails exact: with every class a tail, V' has to end the visits on every word; with
+    # the finite tail set as classes of their own (R) and simulated (sim), only on those
+    W = tail_words(spec, side)
+    if W is not None and len(W) > 1:
+        E, sink = exact_dfa(W)
+        sim = max(len(w) for w in W)
+        for b in blocks:
+            for r in sorted(runcert.rotations(b)):
+                d1, _ = runcert.run_class(r, 2, 1, 'win')
+                dfa, order = dfa_product(d1, E)
+                R = frozenset(i for i, (x, y) in enumerate(order) if y != sink)
+                if fresh(dfa): yield ('tails', ''.join(map(str, r)), 2, 1, 'win'), dfa, R, (3, 4), sim
     sp = mirror(spec) if side == 'R' else spec
     for dfa, R, Ks in extcert.candidates(sp):
-        if fresh(dfa): yield ('learnt',), dfa, R, (3,)
+        if fresh(dfa): yield ('learnt',), dfa, R, (3,), 0
 
 
-def search(row, limit=12, cap=45):
-    """the first candidate whose weights pass: a line of the pass list, or of the misses"""
-    spec, side = row
-    t = time.time(); seen = {}; n = 0
+def _timed(fn, limit):
+    """fn() cut at `limit` seconds: its value, or 'timeout'"""
     signal.signal(signal.SIGALRM, _alarm)
-    gen = candidates(spec, side)
-    while time.time() - t < cap:
-        signal.alarm(60)
+    try:
+        signal.alarm(limit)
         try:
-            item = next(gen, None)
-        except TimeoutError:
-            seen['candidate timeout'] = 1; item = None
+            return fn()
         finally:
             signal.alarm(0)
+    except TimeoutError:
+        return 'timeout'
+
+
+def search(row, limit=12, cap=45, only=None):
+    """the first candidate whose weights pass: a line of the pass list, or of the misses.
+    `only`: a predicate on the candidate tags, to try a subset"""
+    spec, side = row
+    t = time.time(); seen = {}; n = 0
+    gen = candidates(spec, side)
+    while time.time() - t < cap:
+        item = _timed(lambda: next(gen, None), 60)
+        if item == 'timeout': seen['candidate timeout'] = 1; break
         if item is None: break
-        tag, dfa, R, Ks = item
+        tag, dfa, R, Ks, sim = item
+        if only is not None and not only(tag): continue
         for K in Ks:
             n += 1
-            signal.alarm(limit)
-            try:
-                r, W = attempt(spec, side, dfa, K, R, time_limit=limit - 3)
-            except TimeoutError:
-                r, W = 'timeout', None
-            finally:
-                signal.alarm(0)
+            r, W = attempt(spec, side, dfa, K, R, time_limit=limit, sim=sim, limit=limit)
             if r == 'pass':
                 return '\t'.join([spec, side, str(K), repr(dfa).replace(' ', ''),
                                   'all' if R is None else repr(sorted(R)).replace(' ', ''),
-                                  repr(W).replace(' ', ''), '-', repr(tag).replace(' ', ''),
+                                  repr(W).replace(' ', ''), '-', str(sim) if sim else '-',
+                                  repr(tag).replace(' ', ''),
                                   str(n), '%.1f' % (time.time() - t)])
             key = r.split(' (')[0]
             seen[key] = seen.get(key, 0) + 1
             if time.time() - t > cap: break
     return '\t'.join([spec, side, 'miss', repr(seen), str(n), '%.1f' % (time.time() - t)])
+
+
+def _search_safe(row):
+    try:
+        return search(row)
+    except Exception as e:
+        return '\t'.join([row[0], row[1], 'miss', repr({'crash': type(e).__name__}), '0', '0'])
 
 # ---------------------------------------------------------------- Lean
 
@@ -295,7 +446,7 @@ def pass_rows(path):
         if line.startswith('#') or line.startswith('machine'): continue
         f = line.rstrip('\n').split('\t')
         if len(f) < 3 or f[2] == 'miss': continue
-        rows.append(extcert.parse_row(f[:7]))
+        rows.append(extcert.parse_row(f[:8]))
     return rows
 
 
@@ -367,7 +518,7 @@ if __name__ == '__main__':
         rows = [tuple(l.split()[:2]) for l in open(args[1])
                 if '_' in l.split()[0] and not l.startswith('#')]
         with Pool(int(args[2]) if len(args) > 2 else 4) as pool:
-            for line in pool.imap_unordered(search, rows, chunksize=1):
+            for line in pool.imap_unordered(_search_safe, rows, chunksize=1):
                 print(line, flush=True)
     elif args and args[0] == '--emit':
         emit(args[1], args[2], int(args[3]) if len(args) > 3 else 400000)

@@ -145,3 +145,34 @@ the decrease is a property of a round of the cycle, and one edge of the
 round has no bound. They need an argument by induction on the run (a shift
 rule, as bouncer deciders use), not a measure.
 
+### 5. Passes 2 and 3: 51 of the 186 [ran]
+
+- Pass 2 (`lpsearch2.py`, scratch, the candidates of §3 without real-walk
+  blocks, 45 s a side) over 176 sides: 20 more before it died at 92 sides
+  (an alarm raised in the `finally` after a try escaped into the pool).
+  Pass 3 (`lpcert.py --search`, now with real-walk blocks) over the 84 left:
+  21 more, and 8 lost: their workers slept for good, an alarm having gone off
+  inside HiGHS's threads. `attempt` now keeps its alarm to the Python parts
+  (prepare, system, check) and leaves the solver to its own time limit; the 8
+  reran in 48 s (all misses).
+- **51 of the 186 pass** so far (5 + 5 + 20 + 21). Their class structures:
+  fixed-phase run classes with `win` DFAs 26, with `per` DFAs 5; one-symbol
+  runs counted mod 3: 14, mod 2: 3, mod 6: 1; phase-free mod 2: 2. So the
+  count of a run mod 3 is the second lever after the weights: a third of the
+  passes need it, which is the hidden-glider shape of §3 (a node holding
+  words that glide for ever and words that end, told apart by the run length
+  mod 3).
+- `---0LB_1LC0RD_1LA0RD_1RD1RC` L: the walk step fixes exactly `11`,
+  `1011011`, `101101011011` up to 14 cells, i.e. `(10110)^k 11`, gliders
+  whose word is as long as you like. With block `10110` (any rotation) it
+  passes at K = 3 to 7; `real_blocks` (periods of the words real walks are
+  still on after 120 steps) finds the block, and `lpcert.py` passes it with
+  `01011`, K2 = 3, at try 115.
+- On sides whose tails are not the blank word alone, every class being a
+  tail makes V' prove that visits end on every word, and some never do
+  (translated cyclers going left). Run class times the exact tails
+  (`tail_words`, `exact_dfa`, `dfa_product`), R the tail classes and
+  `sim` the longest tail: on `---0LB_1RC0LC_1LA0RD_1RB1RD` L (tails `[]`,
+  `[1]`) V' then passes, and the walk fails A instead (no weights). Added
+  to the candidates for pass 4.
+
