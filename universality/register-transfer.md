@@ -9,28 +9,60 @@ count the queue and pop it), move any other open cell: `(7, 3)`, `(3, 7)`,
 Scripts: [`scripts/regtransfer/`](scripts/regtransfer/).
 Marks: **[ran]**, **[hand]**, **[open]**, **[dead]** (with the point where).
 
+## Summary (end of lane)
+
+No cell moves. The register is free in `PQ54` because of one exchange: the
+register's own integrator counts the queue (so `M64`'s count states `P Q`
+go), which forces a differentiating return (so `R` becomes `R E`), and that
+return is what turns ais523's register into a cyclic shift and pops the
+queue. The exchange needs a separator symbol that both passes read the
+same way, and a fifth state for the delete. Each open cell fails one of
+those, by hand:
+
+| cell | what breaks | section |
+|---|---|---|
+| `(4, 4)` | the far end sees one bit and must tell three outcomes apart (delete, token 0, token 1), or the gap must divert the delete into a state of its own: five states. In this family `IPQ44`'s system is forced | 4 |
+| `(7, 3)` | no separator symbol: every blank entry the shared passes would need at the gap is already needed at an end. Without sharing, the register costs ais523's 12 entries on `FOLD`'s layout, and it cannot replace ais523's in `FH73` (popped zeros next to it would be shifted into the program) | 2 |
+| `(3, 7)` | three states: the register needs four symbols and 8 entries, and a design on the shared passes needs four jobs on blank entries (two chains, the turn, the halt) with three blank entries | 3 |
+| `(3, 5)` | 15 entries; the smallest table in this family is `IPQ44`'s 16 | 5 |
+| `(12, 2)` | pairs: 8 states of passes, 2 looks, a pop of 2, all 24 entries before the token writer | 6 |
+| `(2, 12)` | the shared passes cost fewer symbols than ais523's register plus the crossing, but the prep trip that the pop's stop form needs cannot be a round of this register, since every round shifts | 6 |
+
+Run here: the coordinate facts of sections 0 and 1 (`coords.py`). What is
+new and might be of use elsewhere: the parity queue, read through suffix
+XOR, is a front-reading tag system (section 1).
+
 ## 0. What the register costs, and when it is free [hand]
 
 The round trip is a cyclic shift only because the two passes carry a bit
 *in opposite directions*: the integrator's state is the running parity, the
-differentiator's state is the last integrated cell it read. A pass that
-carries nothing is a cell-by-cell map, and a one-way two-state pass followed
-by a cell-by-cell map is a one-way two-state transducer; none of those is a
-cyclic shift (the bit that leaves at one end would have to re-enter at the
-other). So the register needs a bit carried each way:
+differentiator's state is the last integrated cell it read. ais523's
+register carries one bit one way (the integrator; in `PQ54`'s orientation
+the command is the integrator's state at the gap and the return just
+passes, one state). The cyclic register needs the return to carry a bit
+too, so it costs one return state more than ais523's:
 
 - with states to spare, four states: two left-movers, two right-movers;
 - with three states or fewer, at least one state moves both ways, by symbol,
   so the register's bits take four symbols (plain and integrated), and the
-  register alone is 8 entries.
+  register alone is 8 entries (ais523's on the toggle layout of `T37PQ` is
+  6 on two symbols).
 
-What made it free in `PQ54` is that the same four states also do the queue:
-the integrator goes on through the gap and arrives at the far end holding
-the queue's parity (the token choice), and the differentiator coming back
-undoes it with a shift (the pop of `P = A D`). That sharing needs a
-separator that both transducers read *uniformly* (integrator: pass or
-divert; differentiator: reset and go on), distinct from the blank, because
-the blank is where the chains and the turn are. At `(5, 4)` that is `x`.
+What paid for the extra state in `PQ54` is that the same four states also
+do the queue. `M64` at `(6, 4)` had six jobs (sweep 2, token count 2,
+return 1, delete 1). If the sweep goes on through the gap it counts the
+queue's parity itself, but it also integrates the queue, and something has
+to undo that or the system becomes `IPQ44`'s. A differentiating return
+undoes it with a shift, which is the pop of `P = A D`. So the count states
+go (minus 2) and the return doubles (plus 1). That exchange needs:
+
+1. a separator that both passes read *uniformly* (integrator: pass or
+   divert to the delete; differentiator: reset and go on), distinct from the
+   blank, because the blank entries are the chains and the turn. At
+   `(5, 4)` that is `x`;
+2. the queue in the register's symbols, crossed by the same transducers;
+3. a fifth job for the delete, which is the one command that does not run
+   the shift.
 
 Three facts used below **[ran]** (`coords.py`, a second):
 
@@ -70,3 +102,190 @@ the dual shape: one bit read per run, `k` productions per run (`7x3-variants.md`
 section 1). This does not make either cheaper on the tables found so far:
 the length parity is a walk that toggles on every cell, the same cost as
 the walk that toggles on zeros.
+
+## 2. `(7, 3)`: no separator, and ais523's register is the better one there [hand, ran where marked]
+
+### 2.1 `PQ54`'s layout in three symbols
+
+With `x` gone the gap, the end mark and the popped cells have to be blanks
+(or bits, 2.3). Every entry that read `x` then reads `_`, and each such
+entry already had a job on the blank:
+
+| entry | on `x` in `PQ54` | on `_` in `PQ54` |
+|---|---|---|
+| `(A, ·)` | pass the gap | chain, parity 0 |
+| `(B, ·)` | divert to the delete | chain, parity 1 |
+| `(R, ·)` | reset | turn |
+| `(E, ·)` | reset | chain |
+| `(Z, ·)` | cross the gap | halt |
+
+Five collisions. A collision is resolved by a state that is only ever on
+one side of the gap, and the shared passes come in pairs, so splitting the
+queue's integrator from the register's costs two states, and the same for
+the differentiator: `A B A' B' R E R' E' Z`, nine states, which is what
+`FOLD`'s layout costs too (2.2). Seven states pay for one split, not two.
+A gap of two blanks needs a look state at every arrival on a blank, which
+is worse.
+
+### 2.2 `FOLD`'s layout: the same 12 entries as ais523's
+
+Register swept away from the queue (`FOLD`, `FH73`):
+
+| part | ais523's (`FOLD`) | cyclic |
+|---|---|---|
+| sweep away, on `0 1` | `L0 L1`, 4 | integrator, 4 |
+| turn on `_` | 2 (`L_p -> R_p`) | 2 (both turns to one differentiator state: a turn that kept the parity would write `parity xor parity = 0` into the far cell every round) |
+| back toward the separator, on `0 1` | `R0 R1`, 4, cells unchanged | differentiator, 4, cells written |
+| exits at the separator | 2 | 2 (the differentiator arrives holding the dropped cell, which is the next command, section 0) |
+
+So nothing is saved on the register. The queue's half of `PQ54`'s trick
+(integrate toward the far end, differentiate back) would need a right-going
+integrator and a left-going differentiator of its own: the register's
+differentiator goes the right way but is the wrong transducer, and the
+left-going pair is an integrator, which agrees with a differentiator on
+what it writes and differs in the next state. Nine states again.
+
+`FH73` gets more out of ais523's register than the cyclic one could give
+it: its carriers `C D` cross the register without writing, so the same
+four entries also count the queue's zeros. A differentiator writes, and on
+the queue it would difference it.
+
+### 2.3 Popped cells as bits [ran]
+
+`FH73` pops by writing a `0` over the separator, so popped zeros collect
+between the register and the separator. ais523's register does not see
+them: the sweep passes them in parity 0, and the carriers' toggling on them
+is a fixed correction (`13x2.md` 6.3). For the cyclic register they are
+cells of the register like any other. `coords.py`, `check_popped_zeros`:
+with `k` popped zeros next to a register `r`, the commands delivered are
+`0` (`k` times) and then `r`, on 2,000 random registers. So each pop would
+insert a command into the program. The "no power of two" gain, which
+would close the join gap of `13x2.md` 6.1 for the half-push tables, is
+therefore not available on `FH73` as built either.
+
+## 3. `(3, 7)`: four jobs on blank entries, three blank entries [hand]
+
+On three states the cyclic register is direction by symbol: `B C` integrate
+going right on plain `0 1` and differentiate going left on integrated
+`0' 1'`, 8 entries on four symbols, where `T37PQ`'s register is 6 on two.
+The mirror of `PQ54` on it:
+
+- symbols `_ 0 1 0' 1' x x'` (all seven): `(B, x) = x' R B` passes the gap,
+  `(C, x)` diverts to the delete, `(B, x') = (C, x') = x L D0` reset;
+- `A` is the delete (`B C`'s entries on `0 1` are the integrator's, so the
+  pop can only be `A`'s): crosses `x`, pops on `0 1`, halts on `_`;
+- 16 entries so far; left are `(B, _)`, `(C, _)`, `(A, 0')`, `(A, 1')`,
+  `(A, x')`.
+
+Four jobs have to be blank entries: the chain at the far end in parity 0
+and in parity 1 (the integrator meets the first blank in `B` or `C`), the
+halt (`A` meets the blank behind an empty queue), and the turn at the
+register's end (the differentiator meets the blank there in the state
+`D0` that the last reset gave it). `D0 = B` or `C` collides with a chain,
+`D0 = A` (so that `A` is also the zero-differentiator) with the halt.
+A turn on a symbol instead needs an eighth symbol: an end mark in plain `x`
+does turn (`(B, x) = x' R B`), but the sweep it starts leaves it as `x'`,
+so the next round resets on it and goes on to the blank. Three states have
+three blank entries, so this family is one short at `(3, 7)` before any
+token is written, a different shortage from `T37PQ`'s (which has its blank
+entries and lacks a halt entry).
+
+## 4. `(4, 4)`: five jobs, and the four-job tables cannot halt usefully [hand, ran where marked]
+
+### 4.1 Without the delete's state
+
+The integrator and the differentiator are four states, so a `(4, 4)` table
+on the cyclic register has no state for the delete. The far end then sees
+one bit (the integrator's state) and would have to tell three outcomes
+apart (delete, token 0, token 1), so the delete has to be settled at the
+gap, by `(B, x)`, in one of the four states:
+
+- `x L A` or `x L B`: the delete goes on into the queue as a push does, and
+  the far end sees `parity xor command`; every command appends
+  (`5x4-architectures.md` 5);
+- `x R R` (or `x L R`, which reads the front cell and comes back): the
+  delete is a no-op on the queue, and the only pops are `P`'s;
+- `x R E`: the register's far cell gets the complement, the program
+  degenerates;
+- writing `_`, `0` or `1` on the gap merges the regions.
+
+So the queue never shrinks, and the halt cannot be the pop of the empty
+queue. **[ran]** The no-op table
+`1LD1LA2LB3LA_1LA2LB1LA3RC_0LA1RC2RD3RC_1RD2RC1RD3RC` (`PQ54` without `E`,
+`(B, x) = x R C`) reads all 16 of its entries (300 random runs of 40
+commands), so a halt has to replace one of them. Each choice makes the
+system decidable:
+
+- an entry on a register cell (`A0 A1 B0 B1 R0 R1 E0 E1`), the turn, or
+  `(A, x)`: it is read at a time the program alone fixes;
+- a chain entry (`A_`, `B_`, `E_`): from then on only one token kind is
+  appended, so after the initial word the queue is one token repeated, a
+  counter with a finite control;
+- the reset at the gap after a `P` (`R x`, `E x`): a halt on popping one bit
+  value `v`. Every cell appended is eventually popped, so a run that does
+  not halt appends only tokens without `v`; if both tokens contain `v` every
+  run with a `P` halts, and if one does not, the run appends only that one,
+  which is the case before.
+
+The same holds with `(B, x) = x L B` (every entry read, the same three
+reasons). So in this family `(4, 4)` needs the fifth job.
+
+### 4.2 With ais523's register, `IPQ44`'s system is forced
+
+With a plain return the four states are `A B` (integrate), `C` (return),
+`D` (delete), which is `IPQ44`. The queue has to be crossed by `A B`, and
+`(4, 4)` has three non-blank symbols, two for the register and one for the
+gap, so the queue's cells are register symbols and `A B` integrate them; a
+count that leaves them alone would be a different transducer on the same
+symbols. `C` is one state and cannot undo the integration. So `IPQ44`'s
+integrating parity queue (or its mirror, with differences in place of
+prefix XORs) is the system any `(4, 4)` table of this shape runs, and its
+universality is the `(4, 4)` question for the family. **[open]**
+
+What I can add about it **[ran, `coords.py`]**: `T` and a pop commute up to
+a complement by the popped bit, `T(q)[1:] = T(q[1:]) xor q_0`, so between
+pushes the pops act on the integrated queue as pops followed by complements,
+and the complements themselves get integrated by later pushes (into the
+rows of Pascal's triangle mod 2, `T^k(1^n)_i = C(i + k, k) mod 2`). And
+`T^(2^K)` acts on blocks of `2^K` cells as a prefix XOR of the blocks, so
+the integration is self-similar across scales. I did not find a compile
+from upstream's queue; the two facts above say what one would have to
+control.
+
+## 5. `(3, 5)` [hand]
+
+Fifteen entries. On three states the cyclic register alone is 8 entries on
+four symbols, and in this family the smallest table with a halt is
+`IPQ44`'s 16. Not pursued.
+
+## 6. `(12, 2)` and `(2, 12)` [hand]
+
+**`(12, 2)`.** In two symbols the register has to be self-delimiting, so in
+pairs `1 b` (the `(13, 2)`'s `U V W X`, four states). For the sweep to
+count the queue the queue has to be in pairs too (`12x2-2x12-ideas.md`
+section 3 ran into the same pairs and found the parity walk free but the
+token long). Then: integrator 4 states, differentiator over pairs 4
+(previous value times slot), and the exits `U0`, `W0` each serve the gap
+and the far end (a `0` in a marker slot is the only signal two symbols
+have), so a look state each, 2; the differentiator's marker-slot exits
+serve the gap and the register's end, which the reset can merge into one
+look at best. That is 10 states and 20 entries before the pop, and a pop
+in pairs (cross the gap, blank two cells, see the empty queue) takes two
+states more: 24 entries, all of `(12, 2)`, before the token writer, which
+for `P` writes four to six cells. No better than the `(13, 2)`'s 13.
+
+**`(2, 12)`.** Here the cyclic register helps on one line of the count.
+On two states both states move both ways, and with the queue in the
+register's symbols the register and the queue's crossing share `0 1 0' 1'`
+and 8 entries, where `2x12-parity.md` section 5 has the register (3
+symbols, 5 entries) and the letters' cross and transit forms (4 symbols, 8
+entries) separately. But the floor there comes from the pop: a pop needs a
+state that stops at the front, so at pop time every letter is in a stop
+form, and a push needs a prep trip `T0` that converts stop form to cross
+form before the counting trip. A round of the cyclic register cannot be
+that prep trip: whatever it converts on the way out, the differentiator
+coming back shifts, so `T0` would pop. With ais523's register the prep
+trip is the command-0 trip and its spurious `T1`; the cyclic register has
+no spurious trip. So the stop forms, the prep trip and the far end's three
+arrivals stay, and the shortage of section 5 there (two symbols, four
+entries) does not obviously shrink. Not costed to the end **[open]**.

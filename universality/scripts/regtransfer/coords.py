@@ -99,8 +99,40 @@ def check_pop_T(rng, trials=20000):
     return trials
 
 
+def round_trip_away(cells):
+    """One round of the cyclic register in FOLD's orientation, cells listed
+    from the separator outward: integrate going away from the separator
+    (parity 0 at the start), turn into the differentiator with previous
+    value 0, differentiate back. Returns (new cells, state at the separator)."""
+    y, p = [], 0
+    for b in cells:
+        p ^= b
+        y.append(p)
+    out, prev = [0] * len(cells), 0
+    for j in reversed(range(len(cells))):
+        out[j] = y[j] ^ prev
+        prev = y[j]
+    return out, prev
+
+
+def check_popped_zeros(rng, trials=2000):
+    """FH73 keeps popped zeros between the register and the separator.
+    Under the cyclic register they are cells of the register: each one is
+    delivered to the separator as a command 0 before the program resumes."""
+    for _ in range(trials):
+        r = [rng.randint(0, 1) for _ in range(rng.randint(1, 10))]
+        k = rng.randint(1, 5)
+        cells, cmds = [0] * k + r, []
+        for _ in range(k + len(r)):
+            cells, c = round_trip_away(cells)
+            cmds.append(c)
+        assert cmds == [0] * k + r, (r, k, cmds)
+    return trials
+
+
 def main():
     rng = random.Random(28)
+    print('popped zeros become commands 0:', check_popped_zeros(rng), 'registers')
     print('inverting tag form of PQ54:', check_inverting_tag(rng), 'queues')
     print('front-and-length form of the parity queue:', check_front_and_length(rng), 'queues')
     print('dropped cell = next command:', check_dropped_is_next(rng), 'registers x 30 rounds')
