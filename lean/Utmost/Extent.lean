@@ -1,4 +1,4 @@
-import Utmost.Walk
+import Utmost.WalkW
 
 /-!
 # The extent family
@@ -30,6 +30,17 @@ go to the left; with `mirror` set the certificate is for `M.reflect`.
   (`blankOK`, with Walk's `bsim`, escapes and translated cyclers); the
   others are closed under `proc`, the cell process with sub-visits looked up
   in the table, which carries the growth of the word below (`keyOK`).
+- **Weights.** Each outcome also carries a bound `d` (`none`: no bound) on
+  how the *weight* of the part of the word past the prefix changes: the
+  weight past the outcome's prefix in the word left is at most that past
+  the key's prefix in the word found, plus `d` (`WB`). A word weighs what
+  its cells do, each on top of the class of the rest (`muW`, weights `wt`
+  per class and symbol, nothing for a blank on the blank word), so the
+  weight ignores blanks at the end and adds up along the cell process:
+  sub-visits add their bounds, a step right adds what it moves past the
+  prefix (`cutW`), and reading the first cell of an empty prefix takes that
+  cell's weight off (`hw`). With `wt = []` every weight is zero and the
+  bounds say nothing.
 - **Visits on tails end** (`visitR`), by induction on the stratum of the
   full key (`rk`), and within a stratum on `ext L * B + pot (q, full L)`. A
   visit on a nonblank word is the cell process of its first cell, whose
@@ -49,7 +60,12 @@ go to the left; with `mirror` set the certificate is for `M.reflect`.
 - **The walk.** As in Walk: the cell process of any cell ends within the
   fuel (`procOK`), so the run is a walk to the right; over blanks it is a
   walk on abstract left words, with a `glider` that it keeps inside it and
-  no halt, and `nodes` with depths that fall outside it.
+  no halt, and `nodes` outside it, each with a level and a potential. A
+  step from a node goes into the glider, to a lower level, or along its
+  level with a bound `d` and a potential `φ'` with `φ' + scale * d < φ`
+  (`stepOK`, as in `Utmost.WalkW`), so along a level `scale * weight + φ`
+  falls (`walk_blank`). A walk graph without cycles outside the glider
+  needs no weights: levels by depth.
 
 `decided` is the theorem: a machine whose certificate passes `check` is
 decided by `decide`, which simulates until the run halts, escapes or meets
@@ -707,6 +723,157 @@ theorem GB.add {cap g1 g2 x y z : Nat} (h1 : GB cap g1 x y) (h2 : GB cap g2 z x)
   simp only [gadd]
   omega
 
+/-! ## Weights -/
+
+/-- What a cell `x` weighs on top of a word of class `l`, from the rows of
+    `W`: nothing for a blank on the blank word, whatever the rows say. -/
+def wtAt (W : List (List Nat)) (l : Nat) (x : Fin n) : Nat :=
+  if l = 0 ∧ x = blank n then 0 else (W.getD l []).getD x.val 0
+
+variable (D : DFA) (W : List (List Nat))
+
+/-- The weight of a word: each cell weighs what `wtAt` says on top of the
+    class of the rest. -/
+def muW : List (Fin n) → Nat
+  | [] => 0
+  | x :: u => muW u + wtAt W (D.cls u) x
+
+/-- The weight of `v` on top of a word of class `l`. -/
+def muFrom : List (Fin n) → Nat → Nat
+  | [], _ => 0
+  | x :: v, l => muFrom v l + wtAt W (D.clsFrom v l) x
+
+variable {D W}
+
+theorem wtAt_blank (W : List (List Nat)) : wtAt W 0 (blank n) = 0 := by
+  unfold wtAt; exact if_pos ⟨rfl, rfl⟩
+
+theorem muW_append : ∀ v u : List (Fin n), muW D W (v ++ u) = muFrom D W v (D.cls u) + muW D W u
+  | [], u => (Nat.zero_add _).symm
+  | x :: v, u => by
+    simp only [List.cons_append, muW, muFrom, DFA.cls_append, muW_append v u]
+    omega
+
+theorem muW_eq_muFrom (v : List (Fin n)) : muW D W v = muFrom D W v 0 := by
+  have := muW_append (D := D) (W := W) v []
+  rw [List.append_nil] at this
+  exact this
+
+theorem muW_of_ext : ∀ {u : List (Fin n)}, ext u = 0 → muW D W u = 0
+  | [], _ => rfl
+  | x :: u, h => by
+    obtain ⟨h1, h2⟩ := (ext_cons_eq_zero x u).1 h
+    have h3 : D.cls u = 0 := (DFA.cls_eq_zero u).2 h1
+    show muW D W u + wtAt W (D.cls u) x = 0
+    rw [muW_of_ext h1, h3, h2, wtAt_blank]
+
+theorem muW_cells : ∀ {a b : List (Fin n)}, (∀ i, cell a i = cell b i) → muW D W a = muW D W b
+  | [], b, h => by
+    have := ext_eq_of_cells h
+    exact (muW_of_ext this.symm).symm
+  | x :: a, [], h => by
+    have := ext_eq_of_cells h
+    exact muW_of_ext this
+  | x :: a, y :: b, h => by
+    have h0 := h 0
+    rw [cell_cons_zero, cell_cons_zero] at h0
+    have ht : ∀ i, cell a i = cell b i := fun i => by
+      have := h (i + 1); rwa [cell_cons_succ, cell_cons_succ] at this
+    simp only [muW, h0, muW_cells ht, DFA.cls_cells ht]
+
+theorem muW_drop_ez {a b : List (Fin n)} (h : ez a b = true) (k : Nat) :
+    muW D W (a.drop k) = muW D W (b.drop k) :=
+  muW_cells fun i => by rw [cell_drop, cell_drop, (ez_iff a b).1 h]
+
+variable (W)
+
+/-- What reading the first cell `x` of a word `A` describes does to the
+    weight past the prefix, the rest described by `a1`: it moves into the
+    prefix if the prefix is empty. -/
+def hw (A : AW n) (x : Fin n) (a1 : AW n) : Int :=
+  match A.1 with
+  | [] => -(wtAt W a1.2 x : Int)
+  | _ :: _ => 0
+
+variable {W}
+
+theorem headsA_nil {e : Nat} {x : Fin n} {a1 : AW n} (h : (x, a1) ∈ headsA D ([], e)) :
+    a1.1 = [] := by
+  cases e with
+  | zero =>
+    simp only [headsA, List.mem_singleton, Prod.mk.injEq] at h
+    rw [h.2]
+  | succ l =>
+    simp only [headsA, List.mem_flatMap, List.mem_map] at h
+    obtain ⟨y, -, l2, -, he⟩ := h
+    cases he
+    rfl
+
+theorem hw_spec {A a1 : AW n} {L : List (Fin n)} (hm : (cell L 0, a1) ∈ headsA D A)
+    (ha1 : ma D a1 L.tail = true) :
+    (muW D W (L.tail.drop a1.1.length) : Int) = muW D W (L.drop A.1.length) + hw W A (cell L 0) a1 := by
+  obtain ⟨p, e⟩ := A
+  cases p with
+  | cons y p =>
+    have : a1 = (p, e) := by
+      simp only [headsA, List.mem_singleton, Prod.mk.injEq] at hm
+      exact hm.2
+    subst this
+    simp only [hw, List.drop_tail, List.length_cons]
+    omega
+  | nil =>
+    have h1 := headsA_nil hm
+    have hc := cls_ma ha1
+    obtain ⟨p1, l1⟩ := a1
+    simp only at h1
+    subst h1
+    change D.cls L.tail = l1 at hc
+    simp only [List.length_nil, List.drop_zero, hw]
+    cases L with
+    | nil =>
+      have : wtAt W l1 (cell ([] : List (Fin n)) 0) = 0 := by
+        rw [← hc, cell_nil]; exact wtAt_blank W
+      rw [this]; rfl
+    | cons x u =>
+      simp only [List.tail_cons, cell_cons_zero] at hc ⊢
+      show (muW D W u : Int) = ((muW D W u + wtAt W (D.cls u) x : Nat) : Int) + -(wtAt W l1 x : Int)
+      rw [hc]
+      push_cast
+      omega
+
+variable (D W)
+
+/-- What a step right writing `w` over a word `a` describes moves past the
+    prefix of the new key. -/
+def cutW (K : Nat) (w : Fin n) (a : AW n) : Nat :=
+  muFrom D W ((w :: a.1).drop (consA D K w a).1.length) a.2
+
+variable {D W}
+
+theorem cut_spec (K : Nat) (w : Fin n) {a : AW n} {Lb : List (Fin n)} (h : ma D a Lb = true) :
+    muW D W ((w :: Lb).drop (consA D K w a).1.length) = muW D W (Lb.drop a.1.length) + cutW D W K w a := by
+  obtain ⟨p, e⟩ := a
+  cases e with
+  | zero =>
+    simp only [ma] at h
+    have h1 := muW_drop_ez (D := D) (W := W) (ez_cons w h) (consA D K w (p, 0)).1.length
+    have h2 := muW_drop_ez (D := D) (W := W) h p.length
+    rw [List.drop_length] at h2
+    simp only [cutW]
+    rw [← h1, ← muW_eq_muFrom, ← h2, show muW D W ([] : List (Fin n)) = 0 from rfl, Nat.zero_add]
+  | succ l =>
+    have hl := lt_ext_of_ma_succ h
+    obtain ⟨hp, hc⟩ := ma_succ h
+    have hL := ext_le_length Lb
+    have hs : w :: Lb = (w :: p) ++ Lb.drop p.length := by
+      rw [List.cons_append, ← split_of_pre hp (by omega)]
+    have hj : ((w :: p).take K).length ≤ (w :: p).length := by
+      rw [List.length_take]; exact Nat.min_le_right _ _
+    show muW D W ((w :: Lb).drop ((w :: p).take K).length) = muW D W (Lb.drop p.length) +
+      muFrom D W ((w :: p).drop ((w :: p).take K).length) (l + 1)
+    rw [hs, List.drop_append_of_le_length hj, muW_append, hc]
+    omega
+
 /-! ## Certificates -/
 
 /-- How a visit comes back: halted (`none`), or in a state, with what
@@ -722,6 +889,10 @@ def acode (w : Nat) (q : Fin m) (a : AW n) : Nat := code q a.1 * w + a.2
 def ocode (w cap : Nat) : Outcome m n → Nat
   | none => 0
   | some (r, a, g) => acode w r a * (cap + 1) + g + 1
+
+/-- Outcomes with a bound on how the weight past the prefix changes (`none`:
+    no bound), each at its outcome's `ocode`. -/
+abbrev WOuts (m n : Nat) := BT (Outcome m n × Option Int)
 
 /-- A certificate for a machine whose visits go to the left, or with
     `mirror`, for its mirror image. -/
@@ -746,16 +917,22 @@ structure Cert (m n : Nat) where
   /-- The classes of the tails besides the blank word's: closed under taking
       the tail (`rOK`) and under visits (`closedOK`). -/
   tl : List Nat
-  /-- How visits end, by key. -/
-  table : BT (Fin m × AW n × BT (Outcome m n))
+  /-- What a cell weighs on top of a word of each class (`wtAt`). -/
+  wt : List (List Nat)
+  /-- How visits end, by key, each outcome with a bound on the weight past
+      its prefix against the key's. -/
+  table : BT (Fin m × AW n × WOuts m n)
   /-- The potential of each full key of a tail; `0` for a key left out. -/
   pot : BT (Fin m × AW n × Nat)
   /-- The stratum of each full key of a tail; `0` for a key left out. -/
   rk : BT (Fin m × AW n × Nat)
   /-- Arrivals over blanks that the walk never leaves. -/
   glider : BT (Fin m × AW n)
-  /-- The other walk nodes, each with its depth. -/
-  nodes : BT (Fin m × AW n × Nat)
+  /-- The other walk nodes, each with a level and a potential. -/
+  nodes : BT (Fin m × AW n × Nat × Nat)
+  /-- What a unit of weight past a node's prefix counts against its
+      potential. -/
+  scale : Nat
 
 variable (M : TM m n) (c : Cert m n)
 
@@ -772,24 +949,26 @@ def Cert.toWalk : Walk.Cert m n where
   glider := .leaf
   nodes := .leaf
 
-/-- `o` is in `t`, at its code. -/
-def memO (o : Outcome m n) (t : BT (Outcome m n)) : Bool :=
+/-- `o` is in `t`, at its code; unless it is a halt, with a bound at least
+    `d`. -/
+def memW (o : Outcome m n) (d : Option Int) (t : WOuts m n) : Bool :=
   match t.find? (ocode c.dfa.nc c.cap o) with
-  | some o' => decide (o' = o)
+  | some e => decide (e.1 = o) && (o.isNone || WalkW.wle d e.2)
   | none => false
 
 omit [NeZero n] in
-theorem memO_spec {o : Outcome m n} {t : BT (Outcome m n)} (h : memO c o t = true) :
-    o ∈ t.toList := by
-  unfold memO at h
+theorem memW_spec {o : Outcome m n} {d : Option Int} {t : WOuts m n} (h : memW c o d t = true) :
+    ∃ d', (o, d') ∈ t.toList ∧ (o.isNone = true ∨ WalkW.wle d d' = true) := by
+  unfold memW at h
   split at h
-  · rename_i o' ho
-    simp only [decide_eq_true_eq] at h
-    exact h ▸ BT.find?_mem _ _ _ ho
+  · rename_i e he
+    simp only [Bool.and_eq_true, decide_eq_true_eq, Bool.or_eq_true] at h
+    obtain ⟨h1, h2⟩ := h
+    exact ⟨e.2, by rw [← h1]; exact BT.find?_mem _ _ _ he, h2⟩
   · exact absurd h Bool.false_ne_true
 
 /-- The outcomes the table gives at a key's code. -/
-def get (q : Fin m) (a : AW n) : BT (Outcome m n) :=
+def get (q : Fin m) (a : AW n) : WOuts m n :=
   match c.table.find? (acode c.dfa.nc q a) with
   | some e => e.2.2
   | none => .leaf
@@ -823,25 +1002,27 @@ def vlen : List (Fin n) → Nat
 /-- The abstract cell process: how a visit in state `q` onto a cell holding
     `x`, with a word below that `a` describes and that has grown by at most
     `g`, comes back, given the outcomes the table holds for the visits one
-    cell further on. A come-back carries the growth of the word below. -/
-def proc : Nat → Fin m → Fin n → AW n → Nat → List (Outcome m n)
+    cell further on. A come-back carries the growth of the word below, and a
+    bound on how the weight past its prefix changed: the bounds of the
+    sub-visits, and what the step right moves past the prefix (`cutW`). -/
+def proc : Nat → Fin m → Fin n → AW n → Nat → List (Outcome m n × Option Int)
   | 0, _, _, _, _ => []
   | f + 1, q, x, a, g =>
     match M.trans q x with
-    | .halt => [none]
-    | .step w .R q2 => [some (q2, consA c.dfa c.K w a, g)]
-    | .step w .L q2 => (get c q2 a).toList.flatMap fun o =>
-        match o with
-        | none => [none]
-        | some (r, a', g') => proc f r w a' (gadd c.cap g g')
+    | .halt => [(none, none)]
+    | .step w .R q2 => [(some (q2, consA c.dfa c.K w a, g), some (cutW c.dfa c.wt c.K w a))]
+    | .step w .L q2 => (get c q2 a).toList.flatMap fun od =>
+        match od.1 with
+        | none => [(none, none)]
+        | some (r, a', g') => (proc f r w a' (gadd c.cap g g')).map fun e => (e.1, WalkW.wadd od.2 e.2)
 
 /-- The keys `proc` looks up are in the table. -/
 def refs : Nat → Fin m → Fin n → AW n → Bool
   | 0, _, _, _ => false
   | f + 1, q, x, a =>
     match M.trans q x with
-    | .step w .L q2 => has c q2 a && (get c q2 a).toList.all fun o =>
-        match o with
+    | .step w .L q2 => has c q2 a && (get c q2 a).toList.all fun od =>
+        match od.1 with
         | none => true
         | some (r, a', _) => refs f r w a'
     | _ => true
@@ -863,8 +1044,8 @@ def trefs (k v l : Nat) : Nat → Fin m → Fin n → AW n → Nat → Bool
     match M.trans q x with
     | .step w .L q2 => has c q2 a && inR c (clsA c.dfa a) &&
         refine c.dfa c.K (edgeOK c k v l q2 g) a &&
-        (get c q2 a).toList.all fun o =>
-          match o with
+        (get c q2 a).toList.all fun od =>
+          match od.1 with
           | none => true
           | some (r, a', g') => trefs k v l f r w a' (gadd c.cap g g')
     | _ => true
@@ -886,7 +1067,8 @@ def wgrow (A : AW n) (x : Fin n) (a0 : AW n) : Outcome m n → Outcome m n
     compute. -/
 def keyOK (q : Fin m) (A : AW n) : Bool :=
   isBlankA A || (headsA c.dfa A).all fun xa => refs M c c.fuel q xa.1 xa.2 &&
-    (proc M c c.fuel q xa.1 xa.2 0).all fun o => memO c (wgrow c A xa.1 xa.2 o) (get c q A)
+    (proc M c c.fuel q xa.1 xa.2 0).all fun od =>
+      memW c (wgrow c A xa.1 xa.2 od.1) (WalkW.wadd (some (hw c.wt A xa.1 xa.2)) od.2) (get c q A)
 
 def tableOK : Bool := c.table.toList.all fun e => keyOK M c e.1 e.2.1
 
@@ -897,11 +1079,12 @@ def blankAt (q : Fin m) : Bool :=
   | .fail => false
   | .esc => true
   | .halt => c.table.toList.all fun e =>
-      !(decide (e.1 = q) && ma c.dfa e.2.1 []) || memO c none (get c q e.2.1)
+      !(decide (e.1 = q) && ma c.dfa e.2.1 []) || memW c none none (get c q e.2.1)
   | .back r w => c.table.toList.all fun e =>
-      !(decide (e.1 = q) && ma c.dfa e.2.1 []) || (get c q e.2.1).toList.any fun o =>
-        match o with
-        | some (r', a, g) => decide (r' = r) && ma c.dfa a w && (decide (c.cap ≤ g) || decide (ext w ≤ g))
+      !(decide (e.1 = q) && ma c.dfa e.2.1 []) || (get c q e.2.1).toList.any fun od =>
+        match od.1 with
+        | some (r', a, g) => decide (r' = r) && ma c.dfa a w && (decide (c.cap ≤ g) || decide (ext w ≤ g)) &&
+            WalkW.okB (muW c.dfa c.wt (w.drop a.1.length)) 0 od.2
         | none => false
 
 def blankOK : Bool := (List.finRange m).all fun q => !entL M q || blankAt M c q
@@ -922,8 +1105,8 @@ def rOK : Bool := (List.range c.dfa.nc).all fun l => (List.finRange n).all fun x
 
 /-- A visit on a tail leaves a tail. -/
 def closedOK : Bool := c.table.toList.all fun e => !inR c (clsA c.dfa e.2.1) ||
-  e.2.2.toList.all fun o =>
-    match o with
+  e.2.2.toList.all fun od =>
+    match od.1 with
     | none => true
     | some (_, a, _) => inR c (clsA c.dfa a)
 
@@ -940,30 +1123,34 @@ def inG (q : Fin m) (a : AW n) : Bool :=
 /-- From the glider, the walk over blanks neither halts nor leaves it. -/
 def gliderOK : Bool :=
   c.glider.toList.all fun g => refs M c c.fuel g.1 (blank n) g.2 &&
-    (proc M c c.fuel g.1 (blank n) g.2 0).all fun o =>
-      match o with
+    (proc M c c.fuel g.1 (blank n) g.2 0).all fun od =>
+      match od.1 with
       | none => false
       | some (r, a, _) => inG c r a
 
-/-- The depth of a walk node. -/
-def nodeAt (q : Fin m) (a : AW n) : Option Nat :=
+/-- The level and potential of a walk node. -/
+def nodeAt (q : Fin m) (a : AW n) : Option (Nat × Nat) :=
   match c.nodes.find? (acode c.dfa.nc q a) with
   | some e => cond (decide (e.1 = q) && decide (e.2.1 = a)) (some e.2.2) none
   | none => none
 
-/-- In the glider, or a walk node of depth below `d`. -/
-def below (q : Fin m) (a : AW n) (d : Nat) : Bool :=
-  inG c q a || match nodeAt c q a with
-    | some d' => decide (d' < d)
+/-- A step of the walk from a node of level `l` and potential `φ` to `(r, a)`
+    with bound `d`: into the glider, down a level, or along the level with
+    `scale * weight + potential` falling. -/
+def stepOK (l φ : Nat) (r : Fin m) (a : AW n) (d : Option Int) : Bool :=
+  inG c r a || match nodeAt c r a with
+    | some (l', φ') => decide (l' < l) || (decide (l' = l) && match d with
+        | some d => decide ((φ' : Int) + c.scale * d < φ)
+        | none => false)
     | none => false
 
-/-- Each walk node goes to the glider or to nodes of smaller depth. -/
+/-- Each step of the walk from a node is one `stepOK` allows. -/
 def nodesOK : Bool :=
   c.nodes.toList.all fun e => refs M c c.fuel e.1 (blank n) e.2.1 &&
-    (proc M c c.fuel e.1 (blank n) e.2.1 0).all fun o =>
-      match o with
+    (proc M c c.fuel e.1 (blank n) e.2.1 0).all fun od =>
+      match od.1 with
       | none => true
-      | some (r, a, _) => below c r a e.2.2
+      | some (r, a, _) => stepOK c e.2.2.1 e.2.2.2 r a od.2
 
 /-- The walk over blanks starts at a node: an empty prefix of any class, in
     every state a move to the right enters. -/
@@ -1026,13 +1213,18 @@ def LandsC (s : Config m n) (R : List (Fin n)) (H : Prop) (B : Fin m → List (F
 
 /-- The table covers a halt of the visit from `q` on `L`. -/
 def CovH (q : Fin m) (L : List (Fin n)) : Prop :=
-  ∀ A, has c q A = true → ma c.dfa A L = true → none ∈ (get c q A).toList
+  ∀ A, has c q A = true → ma c.dfa A L = true → ∃ d, (none, d) ∈ (get c q A).toList
+
+/-- The weight bound of an outcome on `A'` and `L'` against a key `A` on `L`. -/
+def WB (A : AW n) (L : List (Fin n)) (A' : AW n) (L' : List (Fin n)) (d : Option Int) : Prop :=
+  WalkW.Ok (muW c.dfa c.wt (L'.drop A'.1.length)) (muW c.dfa c.wt (L.drop A.1.length)) d
 
 /-- The table covers the visit from `q` on `L` coming back in `r` and
     leaving `L'`. -/
 def CovB (q : Fin m) (L : List (Fin n)) (r : Fin m) (L' : List (Fin n)) : Prop :=
   ∀ A, has c q A = true → ma c.dfa A L = true →
-    ∃ A' g, some (r, A', g) ∈ (get c q A).toList ∧ ma c.dfa A' L' = true ∧ GB c.cap g (ext L') (ext L)
+    ∃ A' g d, (some (r, A', g), d) ∈ (get c q A).toList ∧ ma c.dfa A' L' = true ∧
+      GB c.cap g (ext L') (ext L) ∧ WB c A L A' L' d
 
 /-- The visit from `q` on `L` ends, as the table says. -/
 def VisitAt (q : Fin m) (L : List (Fin n)) : Prop :=
@@ -1040,15 +1232,15 @@ def VisitAt (q : Fin m) (L : List (Fin n)) : Prop :=
 
 /-- The cell process covers a halt from `q` on `x` with `L` below. -/
 def PH (f : Nat) (q : Fin m) (x : Fin n) (L : List (Fin n)) : Prop :=
-  ∀ a g, ma c.dfa a L = true → refs M c f q x a = true → none ∈ proc M c f q x a g
+  ∀ a g, ma c.dfa a L = true → refs M c f q x a = true → ∃ d, (none, d) ∈ proc M c f q x a g
 
 /-- The cell process covers coming back in `r` and leaving `L'`, with the
     word below grown by no more than its bound. -/
 def PB (f : Nat) (q : Fin m) (x : Fin n) (L : List (Fin n)) (r : Fin m) (L' : List (Fin n)) :
     Prop :=
   ∀ a g b, ma c.dfa a L = true → refs M c f q x a = true → GB c.cap g (ext L) b →
-    ∃ a' g', some (r, a', g') ∈ proc M c f q x a g ∧ ma c.dfa a' L' = true ∧
-      GB c.cap g' (ext L'.tail) b
+    ∃ a' g' d, (some (r, a', g'), d) ∈ proc M c f q x a g ∧ ma c.dfa a' L' = true ∧
+      GB c.cap g' (ext L'.tail) b ∧ WB c a L a' L' d
 
 variable {M c}
 
@@ -1101,7 +1293,7 @@ theorem cell_gen (b0 : Nat) (T : Nat → Fin m → Fin n → AW n → Nat → Bo
     (I : List (Fin n) → Prop)
     (h0 : ∀ q x a g, T 0 q x a g = false)
     (hs : ∀ f q x a g w q2, M.trans q x = .step w .L q2 → T (f + 1) q x a g = true →
-      has c q2 a = true ∧ ∀ r a' g', some (r, a', g') ∈ (get c q2 a).toList →
+      has c q2 a = true ∧ ∀ r a' g' d, (some (r, a', g'), d) ∈ (get c q2 a).toList →
         T f r w a' (gadd c.cap g g') = true)
     (hsub : ∀ f q x a g w q2 Lb, M.trans q x = .step w .L q2 → T (f + 1) q x a g = true →
       ma c.dfa a Lb = true → GB c.cap g (ext Lb) b0 → I Lb → ∀ R,
@@ -1116,13 +1308,18 @@ theorem cell_gen (b0 : Nat) (T : Nat → Fin m → Fin n → AW n → Nat → Bo
   | f + 1, q, x, Lb, R, hI, ⟨a0, g0, hm0, hg0, hT⟩ => by
     cases hT' : M.trans q x with
     | halt =>
-      refine Or.inr (Or.inl ⟨⟨_, Reaches.of_step (step_halt hT' _ _)⟩, fun a g _ _ => ?_⟩)
+      refine Or.inr (Or.inl ⟨⟨_, Reaches.of_step (step_halt hT' _ _)⟩, fun a g _ _ => ⟨none, ?_⟩⟩)
       simp [proc, hT']
     | step w d q2 =>
       cases d with
       | R =>
         refine Or.inr (Or.inr ⟨q2, w :: Lb, 0, step_right hT' _ _, entR_of hT',
-          ⟨fun a g b hm _ hg => ⟨consA c.dfa c.K w a, g, by simp [proc, hT'], ma_consA c.K w hm, hg⟩, hI⟩⟩)
+          ⟨fun a g b hm _ hg => ⟨consA c.dfa c.K w a, g, some (cutW c.dfa c.wt c.K w a),
+            by simp [proc, hT'], ma_consA c.K w hm, hg, ?_⟩, hI⟩⟩)
+        simp only [WB, WalkW.Ok]
+        rw [cut_spec c.K w hm]
+        push_cast
+        omega
       | L =>
         have s1 := Reaches.of_step (step_left (M := M) hT' Lb R)
         obtain ⟨hh0, hrec⟩ := hs f q x a0 g0 w q2 hT' hT
@@ -1131,25 +1328,31 @@ theorem cell_gen (b0 : Nat) (T : Nat → Fin m → Fin n → AW n → Nat → Bo
         · exact Or.inl (Esc.pre s1 he)
         · refine Or.inr (Or.inl ⟨⟨t', s1.trans hh⟩, fun a g hm hrefs => ?_⟩)
           simp only [refs, hT', Bool.and_eq_true] at hrefs
+          obtain ⟨d0, hd0⟩ := hc a hrefs.1 hm
+          refine ⟨none, ?_⟩
           simp only [proc, hT', List.mem_flatMap]
-          exact ⟨none, hc a hrefs.1 hm, List.mem_singleton_self _⟩
-        · obtain ⟨A1, g1, hm1, hA1, hg1⟩ := hc a0 hh0 hm0
+          exact ⟨(none, d0), hd0, List.mem_singleton_self _⟩
+        · obtain ⟨A1, g1, d1, hm1, hA1, hg1, -⟩ := hc a0 hh0 hm0
           have ih := cell_gen b0 T I h0 hs hsub f r w L1 R hI1
-            ⟨A1, gadd c.cap g0 g1, hA1, hg0.add hg1, hrec r A1 g1 hm1⟩
+            ⟨A1, gadd c.cap g0 g1, hA1, hg0.add hg1, hrec r A1 g1 d1 hm1⟩
           refine LandsC.pre (s1.trans hr) (LandsC.mono ih ?_ ?_)
           · intro hph a g hm hrefs
             simp only [refs, hT', Bool.and_eq_true, List.all_eq_true] at hrefs
-            obtain ⟨A', g', hm', hA', _⟩ := hc a hrefs.1 hm
+            obtain ⟨A', g', d', hm', hA', -, -⟩ := hc a hrefs.1 hm
+            obtain ⟨d2, hd2⟩ := hph A' (gadd c.cap g g') hA' (hrefs.2 _ hm')
+            refine ⟨WalkW.wadd d' d2, ?_⟩
             simp only [proc, hT', List.mem_flatMap]
-            exact ⟨some (r, A', g'), hm', hph A' (gadd c.cap g g') hA' (hrefs.2 _ hm')⟩
+            exact ⟨(some (r, A', g'), d'), hm', List.mem_map.mpr ⟨(none, d2), hd2, rfl⟩⟩
           · rintro r' L' ⟨hpb, hI'⟩
             refine ⟨fun a g b hm hrefs hg => ?_, hI'⟩
             simp only [refs, hT', Bool.and_eq_true, List.all_eq_true] at hrefs
-            obtain ⟨A', g', hm', hA', hg'⟩ := hc a hrefs.1 hm
-            obtain ⟨a'', g'', hm'', hA'', hg''⟩ :=
+            obtain ⟨A', g', d', hm', hA', hg', hw'⟩ := hc a hrefs.1 hm
+            obtain ⟨a'', g'', d'', hm'', hA'', hg'', hw''⟩ :=
               hpb A' (gadd c.cap g g') b hA' (hrefs.2 _ hm') (hg.add hg')
             simp only [proc, hT', List.mem_flatMap]
-            exact ⟨a'', g'', ⟨some (r, A', g'), hm', hm''⟩, hA'', hg''⟩
+            exact ⟨a'', g'', WalkW.wadd d' d'', ⟨(some (r, A', g'), d'), hm',
+              List.mem_map.mpr ⟨(some (r', a'', g''), d''), hm'', rfl⟩⟩, hA'', hg'',
+              WalkW.Ok.trans hw' hw''⟩
 
 /-! ## Visits -/
 
@@ -1196,7 +1399,8 @@ theorem blank_visit (h : checkL M c = true) {q : Fin m} (hq : entL M q = true)
     have h1 := List.all_eq_true.mp hb e he
     rw [hma, hm] at h1
     simp only [decide_true, Bool.and_true, Bool.not_true, Bool.false_or] at h1
-    exact memO_spec c h1
+    obtain ⟨d', hd', -⟩ := memW_spec c h1
+    exact ⟨d', hd'⟩
   | back r w =>
     obtain ⟨w', hw, hreach, hent⟩ := hspec
     refine Or.inr (Or.inr ⟨r, w', hreach, hent, fun A hA hm => ?_⟩)
@@ -1205,14 +1409,23 @@ theorem blank_visit (h : checkL M c = true) {q : Fin m} (hq : entL M q = true)
     rw [hma, hm] at h1
     simp only [decide_true, Bool.and_true, Bool.not_true, Bool.false_or,
       List.any_eq_true] at h1
-    obtain ⟨o, ho, h2⟩ := h1
+    obtain ⟨⟨o, d⟩, ho, h2⟩ := h1
+    dsimp only at h2
     match o, ho, h2 with
     | some (r', a, g), ho, h2 =>
       simp only [Bool.and_eq_true, Bool.or_eq_true, decide_eq_true_eq] at h2
-      obtain ⟨⟨rfl, h3⟩, h4⟩ := h2
-      refine ⟨a, g, ho, by rw [← ma_ez hw]; exact h3, fun hg => ?_⟩
-      rw [← ext_ez hw, hL]
-      omega
+      obtain ⟨⟨⟨rfl, h3⟩, h4⟩, h5⟩ := h2
+      refine ⟨a, g, d, ho, by rw [← ma_ez hw]; exact h3, fun hg => ?_, ?_⟩
+      · rw [← ext_ez hw, hL]
+        omega
+      · have h6 := WalkW.ok_of_okB h5
+        have h7 : ext (L.drop e.2.1.1.length) = 0 := by
+          rcases Nat.eq_zero_or_pos (ext (L.drop e.2.1.1.length)) with h | h
+          · exact h
+          · have := ext_drop_pos.1 h; omega
+        unfold WB
+        rw [← muW_drop_ez hw, muW_of_ext h7]
+        exact h6
 
 /-- The growth of a word whose first cell's process comes back with the word
     below grown by at most `g`. -/
@@ -1261,18 +1474,18 @@ theorem trefs_step {k v l f : Nat} {q : Fin m} {x : Fin n} {a : AW n} {g : Nat} 
     {q2 : Fin m} (hT : M.trans q x = .step w .L q2) (h : trefs M c k v l (f + 1) q x a g = true) :
     has c q2 a = true ∧ inR c (clsA c.dfa a) = true ∧
       refine c.dfa c.K (edgeOK c k v l q2 g) a = true ∧
-      ∀ r a' g', some (r, a', g') ∈ (get c q2 a).toList →
+      ∀ r a' g' d, (some (r, a', g'), d) ∈ (get c q2 a).toList →
         trefs M c k v l f r w a' (gadd c.cap g g') = true := by
   simp only [trefs, hT, Bool.and_eq_true, List.all_eq_true] at h
-  exact ⟨h.1.1.1, h.1.1.2, h.1.2, fun r a' g' hm => h.2 _ hm⟩
+  exact ⟨h.1.1.1, h.1.1.2, h.1.2, fun r a' g' d hm => h.2 _ hm⟩
 
 omit [NeZero n] in
 theorem refs_step {f : Nat} {q : Fin m} {x : Fin n} {a : AW n} {w : Fin n}
     {q2 : Fin m} (hT : M.trans q x = .step w .L q2) (h : refs M c (f + 1) q x a = true) :
-    has c q2 a = true ∧ ∀ r a' g', some (r, a', g') ∈ (get c q2 a).toList →
+    has c q2 a = true ∧ ∀ r a' g' d, (some (r, a', g'), d) ∈ (get c q2 a).toList →
         refs M c f r w a' = true := by
   simp only [refs, hT, Bool.and_eq_true, List.all_eq_true] at h
-  exact ⟨h.1, fun r a' g' hm => h.2 _ hm⟩
+  exact ⟨h.1, fun r a' g' d hm => h.2 _ hm⟩
 
 /-- A sub-visit that the check lets through is in a lower stratum, or in the
     same or a lower one with a smaller measure. -/
@@ -1341,8 +1554,8 @@ theorem vlen_of_not_inR {L : List (Fin n)} (h : inR c (c.dfa.cls L) = false) :
 
 /-- The visit on a tail from a key the table has comes back with a tail. -/
 theorem back_inR (h : checkL M c = true) {q : Fin m} {a A' : AW n} {g : Nat} {r : Fin m}
-    (ha : has c q a = true) (hR : inR c (clsA c.dfa a) = true)
-    (ho : some (r, A', g) ∈ (get c q a).toList) : inR c (clsA c.dfa A') = true := by
+    {d : Option Int} (ha : has c q a = true) (hR : inR c (clsA c.dfa a) = true)
+    (ho : (some (r, A', g), d) ∈ (get c q a).toList) : inR c (clsA c.dfa A') = true := by
   obtain ⟨e, he, rfl, rfl, hg⟩ := has_spec c ha
   have hc := List.all_eq_true.mp (checkL_spec h).closed e he
   simp only [hR, Bool.not_true, Bool.false_or, List.all_eq_true] at hc
@@ -1367,17 +1580,24 @@ theorem cover (h : checkL M c = true) {q : Fin m} {L : List (Fin n)} (hL : 0 < e
       Bool.and_eq_true] at hk
     obtain ⟨a1, hmem1, hm1⟩ := headsA_spec hm
     have hk1 := hk _ hmem1
-    have := memO_spec c (hk1.2 _ (hph a1 0 hm1 hk1.1))
-    simpa [wgrow] using this
+    obtain ⟨d, hd⟩ := hph a1 0 hm1 hk1.1
+    obtain ⟨d', hd', -⟩ := memW_spec c (hk1.2 _ hd)
+    exact ⟨d', by simpa [wgrow] using hd'⟩
   · obtain ⟨e, he, rfl, rfl, -⟩ := has_spec c hA
     have hk := List.all_eq_true.mp hs.table e he
     simp only [keyOK, isBlankA_false hm hL, Bool.false_or, List.all_eq_true,
       Bool.and_eq_true] at hk
     obtain ⟨a1, hmem1, hm1⟩ := headsA_spec hm
     have hk1 := hk _ hmem1
-    obtain ⟨a', g', hmp, hma', hg'⟩ := hpb.1 a1 0 (ext L.tail) hm1 hk1.1 GB.zero
-    have := memO_spec c (hk1.2 _ hmp)
-    exact ⟨a', _, this, hma', wgrow_GB hm hm1 hma' hg'⟩
+    obtain ⟨a', g', d, hmp, hma', hg', hw'⟩ := hpb.1 a1 0 (ext L.tail) hm1 hk1.1 GB.zero
+    obtain ⟨d', hd', hle⟩ := memW_spec c (hk1.2 _ hmp)
+    refine ⟨a', _, d', hd', hma', wgrow_GB hm hm1 hma' hg', ?_⟩
+    rcases hle with hn | hle
+    · exact absurd hn (by simp [wgrow])
+    · have hs' := hw_spec (W := c.wt) hmem1 hm1
+      unfold WB at hw' ⊢
+      rw [hs'] at hw'
+      exact (WalkW.Ok.shift _ hw').mono hle
 
 /-- Every visit on a tail of stratum at most `ρ` ends as the table says, given
     that those of lower strata do: by induction on the measure. -/
@@ -1448,7 +1668,7 @@ theorem sub_vlen (h : checkL M c = true) {j : Nat}
   cases hR : inR c (c.dfa.cls Lb)
   · exact ih q2 Lb hq hR hj R
   · refine (visitR h _ q2 Lb hq hR (Nat.lt_succ_self _) R).mono fun r L' hb => ⟨hb, ?_⟩
-    obtain ⟨A', g, ho, hA', -⟩ := hb a ha hm
+    obtain ⟨A', g, d, ho, hA', -, -⟩ := hb a ha hm
     rw [cls_ma hm] at hR
     rw [vlen_of_inR (inR_cls hA' (back_inR h ha hR ho))]
     exact Nat.zero_le _
@@ -1528,16 +1748,6 @@ theorem settles_of_landsC {s : Config m n} {R : List (Fin n)} {H : Prop}
   · exact Rank.reaches_of_reaches ⟨j + 1, h1⟩ (hb r L' h2 h3)
 
 omit [NeZero n] in
-theorem below_mono {q : Fin m} {a : AW n} {d d' : Nat} (h : below c q a d = true)
-    (hd : d ≤ d') : below c q a d' = true := by
-  unfold below at h ⊢
-  cases hn : nodeAt c q a with
-  | none => simpa [hn] using h
-  | some e =>
-    simp only [hn, Bool.or_eq_true, decide_eq_true_eq] at h ⊢
-    exact h.imp_right fun h => Nat.lt_of_lt_of_le h hd
-
-omit [NeZero n] in
 theorem inG_spec {q : Fin m} {a : AW n} (h : inG c q a = true) :
     ∃ g ∈ c.glider.toList, g.1 = q ∧ g.2 = a := by
   unfold inG at h
@@ -1548,7 +1758,7 @@ theorem inG_spec {q : Fin m} {a : AW n} (h : inG c q a = true) :
   · exact absurd h Bool.false_ne_true
 
 omit [NeZero n] in
-theorem nodeAt_spec {q : Fin m} {a : AW n} {d : Nat} (h : nodeAt c q a = some d) :
+theorem nodeAt_spec {q : Fin m} {a : AW n} {d : Nat × Nat} (h : nodeAt c q a = some d) :
     ∃ e ∈ c.nodes.toList, e.1 = q ∧ e.2.1 = a ∧ e.2.2 = d := by
   unfold nodeAt at h
   split at h
@@ -1569,30 +1779,56 @@ theorem glide_settles {q : Fin m} {a : AW n} {L : List (Fin n)} (hg : inG c q a 
     List.any_eq_true, decide_eq_true_eq]
   exact Or.inr ⟨g, hgm, rfl, hm⟩
 
-/-- Over blanks the walk meets the glider, or halts or escapes, within the
-    depth of the node it starts at: by induction on the depth. -/
-theorem walk_blank (h : checkL M c = true) : ∀ (d : Nat) (q : Fin m) (a : AW n) (L : List (Fin n)),
-    below c q a d = true → ma c.dfa a L = true → Settles M c (.running q ⟨L, blank n, []⟩)
-  | d, q, a, L, hb, hm => by
-    unfold below at hb
-    cases hna : nodeAt c q a with
-    | none =>
-      simp only [hna, Bool.or_false] at hb
-      exact glide_settles hb hm
-    | some d0 =>
-    simp only [hna, Bool.or_eq_true, decide_eq_true_eq] at hb
-    rcases hb with hg | hd
-    · exact glide_settles hg hm
-    · obtain ⟨e, he, rfl, rfl, rfl⟩ := nodeAt_spec hna
-      cases d with
-      | zero => exact absurd hd (Nat.not_lt_zero _)
-      | succ d =>
-        have hn := List.all_eq_true.mp (checkL_spec h).nodes e he
-        simp only [Bool.and_eq_true, List.all_eq_true] at hn
-        refine settles_of_landsC (cellAt h e.1 (blank n) L []) fun r L' _ hpb => ?_
-        obtain ⟨a', g', hmp, hma', -⟩ := hpb e.2.1 0 (ext L) hm hn.1 GB.zero
-        have hbl : below c r a' e.2.2 = true := by simpa using hn.2 _ hmp
-        exact walk_blank h d r a' L' (below_mono hbl (Nat.le_of_lt_succ hd)) hma'
+/-- Over blanks the walk meets the glider, or halts or escapes: by induction
+    on the level, and along a level on `scale * weight + φ`, the weight past
+    the node's prefix. -/
+theorem walk_blank (h : checkL M c = true) : ∀ (l μ : Nat) (q : Fin m) (a : AW n) (L : List (Fin n))
+    (l0 φ : Nat), nodeAt c q a = some (l0, φ) → l0 ≤ l →
+    c.scale * muW c.dfa c.wt (L.drop a.1.length) + φ ≤ μ → ma c.dfa a L = true →
+    Settles M c (.running q ⟨L, blank n, []⟩) := by
+  intro l
+  induction l using Nat.strongRecOn with
+  | _ l ihl =>
+  intro μ
+  induction μ using Nat.strongRecOn with
+  | _ μ ihμ =>
+  intro q a L l0 φ hna hl hμ hm
+  obtain ⟨e, he, rfl, rfl, he2⟩ := nodeAt_spec hna
+  have hn := List.all_eq_true.mp (checkL_spec h).nodes e he
+  simp only [Bool.and_eq_true, List.all_eq_true] at hn
+  refine settles_of_landsC (cellAt h e.1 (blank n) L []) fun r L' _ hpb => ?_
+  obtain ⟨a', g', d, hmp, hma', -, hok⟩ := hpb e.2.1 0 (ext L) hm hn.1 GB.zero
+  have hst : stepOK c e.2.2.1 e.2.2.2 r a' d = true := by
+    have := hn.2 _ hmp
+    simpa using this
+  rw [he2] at hst
+  unfold stepOK at hst
+  simp only [Bool.or_eq_true] at hst
+  rcases hst with hg | hst
+  · exact glide_settles hg hma'
+  · cases hnb : nodeAt c r a' with
+    | none => rw [hnb] at hst; exact absurd hst (by simp)
+    | some e' =>
+      obtain ⟨l', φ'⟩ := e'
+      rw [hnb] at hst
+      simp only [Bool.or_eq_true, Bool.and_eq_true, decide_eq_true_eq] at hst
+      rcases hst with hlt | ⟨rfl, hd⟩
+      · exact ihl l' (by omega) _ r a' L' l' φ' hnb (Nat.le_refl _) (Nat.le_refl _) hma'
+      · cases d with
+        | none => exact absurd hd (by simp)
+        | some d =>
+          simp only [decide_eq_true_eq] at hd
+          simp only [WB, WalkW.Ok] at hok
+          have hmul : (c.scale : Int) * muW c.dfa c.wt (L'.drop a'.1.length) ≤
+              c.scale * (muW c.dfa c.wt (L.drop e.2.1.1.length) + d) :=
+            Int.mul_le_mul_of_nonneg_left hok (Int.natCast_nonneg _)
+          rw [Int.mul_add] at hmul
+          have hlt : c.scale * muW c.dfa c.wt (L'.drop a'.1.length) + φ' < μ := by
+            have : ((c.scale * muW c.dfa c.wt (L'.drop a'.1.length) + φ' : Nat) : Int) < μ := by
+              push_cast
+              omega
+            omega
+          exact ihμ _ hlt r a' L' l' φ' hnb hl (Nat.le_refl _) hma'
 
 /-- A head that has just stepped right onto the first cell of `R` halts,
     escapes or meets the glider: by induction on `R`. -/
@@ -1605,12 +1841,11 @@ theorem arrive (h : checkL M c = true) : ∀ (R : List (Fin n)) (q : Fin m) (L :
         Settles M c (.running q (Tape.atR L [])) := by
       intro a hm hs
       rcases hs with hg | hn
-      · exact walk_blank h 0 q a L (by simp [below, hg]) hm
+      · exact glide_settles hg hm
       · cases hna : nodeAt c q a with
         | none => rw [hna] at hn; exact absurd hn (by simp)
-        | some d0 =>
-          refine walk_blank h (d0 + 1) q a L ?_ hm
-          simp [below, hna]
+        | some e =>
+          exact walk_blank h e.1 _ q a L e.1 e.2 hna (Nat.le_refl _) (Nat.le_refl _) hm
     exact key _ (ma_nil_cls L) (hs _ (List.mem_range.mpr (DFA.cls_lt L)))
   | x :: R, q, L, _ =>
     settles_of_landsC (cellAt h q x L R) fun r L' hr _ => arrive h R r L' hr
@@ -1648,9 +1883,10 @@ theorem glider_runs (h : checkL M c = true) : ∀ (T : Nat) (q : Fin m) (L : Lis
         · obtain ⟨i, rfl⟩ : ∃ i, T = j + i := ⟨T - j, by omega⟩
           rw [run_add, hj] at hT
           exact Walk.esc_not_halts hs.esc q' t' he ⟨i, hT⟩
-      · have := hgl.2 _ (hph g.2 0 hm hgl.1)
+      · obtain ⟨d, hd⟩ := hph g.2 0 hm hgl.1
+        have := hgl.2 _ hd
         exact Bool.false_ne_true this
-      · obtain ⟨a', g', hmp, hma', -⟩ := hpb g.2 0 (ext L) hm hgl.1 GB.zero
+      · obtain ⟨a', g', d, hmp, hma', -, -⟩ := hpb g.2 0 (ext L) hm hgl.1 GB.zero
         have hin : inG c r a' = true := by simpa using hgl.2 _ hmp
         obtain ⟨g'', hg'', rfl, rfl⟩ := inG_spec hin
         by_cases hjT : T < j + 1
