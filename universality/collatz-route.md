@@ -184,8 +184,12 @@ question for the 20-instruction-and-halt tables of `after-14x2.md`.
   block `c` consumes `c + 1` runs and writes `c` blocks whose sizes are the
   runs at its 1s, the last one absorbing the run of the next block's 0. That
   is the shape of `N1`'s number form: the data decides counts and
-  alignments, the program supplies every value. It is the dual of the bit
-  queue (`q' = concat q[i]^k[p+i]`: the program decides counts, the data the
-  values). Halting is "every zero run sits on a 0 of the queue". Unlike
-  strict Grill Tag it is injective, so alignments are not forgotten. Left to
-  the `(7, 3)` lane; I did not try a translation into it.
+  alignments, the program supplies every value. Halting is "every zero run
+  sits on a 0 of the queue". At the cell level the bit queue is
+  `1 → (0 1)^k`, `0 → 1^k`, so `N0` differs only in writing one 0 for a 1
+  where the bit queue writes `k`, and the two agree whenever every 1 is read
+  at a run of exactly one (the mirror of `N1`'s condition on 0s,
+  `after-14x2.md` 3.3). Unlike strict Grill Tag, a one-cell shift of a cut
+  is multiplied by the run it crosses, not halved, so `N0` expands
+  differences instead of merging them. Left to the `(7, 3)` lane; I did not
+  try a translation into it.
