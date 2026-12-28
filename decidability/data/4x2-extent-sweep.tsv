@@ -1,0 +1,1551 @@
+machine	left	right	seconds
+---0LB_0LA1LC_1RD0LB_0RC1RD	V' fails: a sub-visit after unbounded growth on a + word	pass K=3 fuel=3 cost=352	0.03
+---0LB_0LA1LC_1RD0LC_0RC1LA	V' fails: visit cell graph has a cycle	A fails at K=7: a cycle outside the glider	0.05
+---0LB_0LA1LC_1RD0LC_1LA0RC	pass K=3 fuel=4 cost=251	V' fails: a sub-visit after unbounded growth on a + word	0.25
+---0LB_0LA1LC_1RD1LB_1RD0RC	V' fails: a sub-visit after unbounded growth on a + word	A fails at K=7: a cycle outside the glider	0.04
+---0LB_0LB1LC_0RD1LA_1RC0LD	V' fails: a sub-visit after unbounded growth on a + word	A fails at K=7: a cycle outside the glider	0.04
+---0LB_0LB1LC_1LA0RD_1RC1LD	pass K=4 fuel=3 cost=564	V' fails: a sub-visit after unbounded growth on a + word	0.03
+---0LB_0LB1LC_1RD0LA_1RC0RC	V' fails: a sub-visit after unbounded growth on a + word	A fails at K=7: a cycle outside the glider	0.05
+---0LB_0LC0LA_1RC0RD_1LB1RD	V' fails: a sub-visit after unbounded growth on a + word	pass K=4 fuel=3 cost=562	0.08
+---0LB_0LC0LA_1RC0RD_1LD0LB	V' fails: a call cycle without net descent	A fails at K=7: a cycle outside the glider	0.04
+---0LB_0LC0LA_1RC1RD_1LA0RC	V' fails: a sub-visit after unbounded growth on a + word	A fails at K=7: a cycle outside the glider	1.15
+---0LB_0LC0LA_1RC1RD_1LB0RD	V' fails: a sub-visit after unbounded growth on a + word	V' fails: a sub-visit after unbounded growth on a + word	0.12
+---0LB_0LC0LB_1RD1LC_1RC1RA	V' fails: visit cell graph has a cycle	A fails at K=7: a cycle outside the glider	0.03
+---0LB_0LC0LC_0RD1LA_1RD0LA	V' fails: a sub-visit after unbounded growth on a + word	W fails: walk cell graph has a cycle	0.02
+---0LB_0LC0LD_1RC1RD_1LB0LA	V' fails: visit cell graph has a cycle	A fails at K=7: a cycle outside the glider	0.05
+---0LB_0LC0RC_1RC1RD_1LD1LA	V' fails: a call cycle without net descent	V' fails: a sub-visit after unbounded growth on a + word	0.04
+---0LB_0LC0RC_1RD1LA_1RB0LB	V' fails: a call cycle without net descent	V' fails: a sub-visit after unbounded growth on a + word	0.04
+---0LB_0LC0RC_1RD1LD_1RB1LA	V' fails: a sub-visit after unbounded growth on a + word	A fails at K=7: a cycle outside the glider	0.03
+---0LB_0LC0RD_1LA1RC_1RB1LD	A fails at K=7: a cycle outside the glider	V' fails: a sub-visit after unbounded growth on a + word	0.06
+---0LB_0LC0RD_1LA1RC_1RB1RD	A fails at K=7: a cycle outside the glider	V' fails: a sub-visit after unbounded growth on a + word	0.05
+---0LB_0LC1LA_1RC0RD_1LB1RD	V' fails: a call cycle without net descent	pass K=4 fuel=3 cost=562	0.02
+---0LB_0LC1LB_0RD1LA_1RC0LD	V' fails: a sub-visit after unbounded growth on a + word	A fails at K=7: a cycle outside the glider	0.05
+---0LB_0LC1LB_1LA0RD_1RC1LD	pass K=3 fuel=3 cost=319	V' fails: a sub-visit after unbounded growth on a + word	0.72
+---0LB_0LC1LB_1LA0RD_1RD1RC	A fails at K=7: a cycle outside the glider	V' fails: a sub-visit after unbounded growth on a + word	0.21
+---0LB_0LC1LB_1LA1RD_0RD1RC	A fails at K=7: a cycle outside the glider	V' fails: visit cell graph has a cycle	0.09
+---0LB_0LC1LB_1RC1RD_1RA0RD	V' fails: a sub-visit after unbounded growth on a + word	A fails at K=7: a cycle outside the glider	0.04
+---0LB_0LC1LB_1RD0LC_1RC1RA	V' fails: a sub-visit after unbounded growth on a + word	A fails at K=7: a cycle outside the glider	0.03
+---0LB_0LC1LC_0RD0LA_1RD0LC	V' fails: a sub-visit after unbounded growth on a + word	W fails: walk cell graph has a cycle	0.02
+---0LB_0LC1LC_0RD1LA_1RC0LD	V' fails: a sub-visit after unbounded growth on a + word	A fails at K=7: a cycle outside the glider	0.03
+---0LB_0LC1LC_1LA0RD_1RC1LD	pass K=3 fuel=3 cost=325	V' fails: a sub-visit after unbounded growth on a + word	0.04
+---0LB_0LC1LC_1LA0RD_1RD1RC	A fails at K=7: a cycle outside the glider	V' fails: a sub-visit after unbounded growth on a + word	0.13
+---0LB_0LC1LC_1RD0LA_1RC0RC	V' fails: a sub-visit after unbounded growth on a + word	A fails at K=7: a cycle outside the glider	0.05
+---0LB_0LC1LC_1RD0LA_1RC0RD	V' fails: a sub-visit after unbounded growth on a + word	A fails at K=7: a cycle outside the glider	0.07
+---0LB_0LC1LD_0RD1LA_1RC0LD	V' fails: a sub-visit after unbounded growth on a + word	A fails at K=7: a cycle outside the glider	0.05
+---0LB_0LC1LD_1LA0RD_1RC0LD	pass K=3 fuel=4 cost=317	V' fails: a sub-visit after unbounded growth on a + word	0.16
+---0LB_0LC1LD_1LA0RD_1RC1LD	pass K=3 fuel=3 cost=346	V' fails: a sub-visit after unbounded growth on a + word	0.08
+---0LB_0LC1LD_1LA1RD_0RD1RC	A fails at K=7: a cycle outside the glider	V' fails: a sub-visit after unbounded growth on a + word	0.06
+---0LB_0LC1LD_1RC0RD_1RD0LA	V' fails: a sub-visit after unbounded growth on a + word	A fails at K=7: a cycle outside the glider	0.05
+---0LB_0LC1LD_1RC1RD_1LA0RC	V' fails: a sub-visit after unbounded growth on a + word	V' fails: a sub-visit after unbounded growth on a + word	0.24
+---0LB_0LC1LD_1RD0LC_1RC0LA	V' fails: a sub-visit after unbounded growth on a + word	A fails at K=7: a cycle outside the glider	0.03
+---0LB_0LC1RC_1LA0RD_1RB1LD	A fails at K=7: a cycle outside the glider	V' fails: a sub-visit after unbounded growth on a + word	0.11
+---0LB_0LC1RC_1LA1RD_0RD1RB	A fails at K=7: a cycle outside the glider	V' fails: a sub-visit after unbounded growth on a + word	0.08
+---0LB_0LC1RC_1LA1RD_0RD1RC	A fails at K=7: a cycle outside the glider	V' fails: a sub-visit after unbounded growth on a + word	0.06
+---0LB_0LC1RC_1RD0RD_1LB1RA	A fails at K=7: a cycle outside the glider	V' fails: a call cycle without net descent	0.03
+---0LB_0LC1RC_1RD1LA_0RB1LC	V' fails: a sub-visit after unbounded growth on a + word	pass K=3 fuel=4 cost=297	0.02
+---0LB_0LC1RC_1RD1LA_0RB1LD	V' fails: a sub-visit after unbounded growth on a + word	pass K=3 fuel=4 cost=315	0.02
+---0LB_0LC1RD_1RB1LC_0RB1RA	V' fails: visit cell graph has a cycle	V' fails: a sub-visit after unbounded growth on a + word	0.02
+---0LB_0RB0LC_1RD0LA_1RC1LD	V' fails: visit cell graph has a cycle	V' fails: visit cell graph has a cycle	0.07
+---0LB_0RB0RC_1LC1LD_1RB1LA	A fails at K=7: a cycle outside the glider	V' fails: visit cell graph has a cycle	0.04
+---0LB_0RB1LC_1LD1RC_0RC1LA	V' fails: a sub-visit after unbounded growth on a + word	V' fails: visit cell graph has a cycle	0.02
+---0LB_0RB1LC_1RD1LA_1LB1RD	V' fails: a sub-visit after unbounded growth on a + word	V' fails: visit cell graph has a cycle	0.02
+---0LB_0RB1RC_1LD0RA_1LC0LC	A fails at K=7: a cycle outside the glider	V' fails: a sub-visit after unbounded growth on a + word	0.05
+---0LB_0RB1RC_1LD1RB_1LA0LC	A fails at K=7: a cycle outside the glider	V' fails: a sub-visit after unbounded growth on a + word	0.05
+---0LB_0RC0LB_1RD1LC_1RC1RA	V' fails: visit cell graph has a cycle	W fails: walk cell graph has a cycle	0.02
+---0LB_0RC0LC_1RD0LA_1RC1LD	V' fails: visit cell graph has a cycle	W fails: walk cell graph has a cycle	0.02
+---0LB_0RC0LD_1RC0LA_0LC1LA	V' fails: a sub-visit after unbounded growth on a + word	W fails: walk cell graph has a cycle	0.02
+---0LB_0RC0LD_1RC0LA_1LC1LA	V' fails: a sub-visit after unbounded growth on a + word	W fails: walk cell graph has a cycle	0.02
+---0LB_0RC0RD_1LC1RD_1RB0LA	A fails at K=7: a cycle outside the glider	V' fails: a call cycle without net descent	0.04
+---0LB_0RC1LA_0RD1RC_1LB1LD	V' fails: a sub-visit after unbounded growth on a + word	V' fails: visit cell graph has a cycle	0.02
+---0LB_0RC1LA_1RD1RC_1LB1LD	V' fails: a sub-visit after unbounded growth on a + word	A fails at K=7: a cycle outside the glider	0.02
+---0LB_0RC1LB_1LC0LD_1RB0LA	pass K=3 fuel=4 cost=390	A fails at K=7: a cycle outside the glider	0.01
+---0LB_0RC1LB_1RD0LC_1RC1RA	V' fails: a sub-visit after unbounded growth on a + word	A fails at K=7: a cycle outside the glider	0.03
+---0LB_0RC1LC_0LD0LC_1RB0LA	V' fails: a sub-visit after unbounded growth on a + word	A fails at K=7: a cycle outside the glider	0.03
+---0LB_0RC1LD_1LB1RC_1LC1LA	V' fails: a sub-visit after unbounded growth on a + word	W fails: walk cell graph has a cycle	0.02
+---0LB_0RC1LD_1RC0LD_0LC0LA	V' fails: a sub-visit after unbounded growth on a + word	W fails: walk cell graph has a cycle	0.02
+---0LB_0RC1LD_1RC0RD_1LA1RD	A fails at K=7: a cycle outside the glider	pass K=4 fuel=4 cost=376	0.02
+---0LB_0RC1LD_1RC1RD_1LA0RC	A fails at K=7: a cycle outside the glider	V' fails: a sub-visit after unbounded growth on a + word	0.03
+---0LB_0RC1LD_1RD0LC_1RC0LA	V' fails: a sub-visit after unbounded growth on a + word	A fails at K=7: a cycle outside the glider	0.03
+---0LB_0RC1LD_1RD1RC_1LB0RA	pass K=3 fuel=3 cost=261	W fails: walk cell graph has a cycle	0.01
+---0LB_0RC1RB_0LD1RA_1RC1LD	W fails: walk cell graph has a cycle	V' fails: a sub-visit after unbounded growth on a + word	0.03
+---0LB_0RC1RB_1LC1LD_0RB0LA	A fails at K=7: a cycle outside the glider	V' fails: visit cell graph has a cycle	0.04
+---0LB_0RC1RD_1LC0RD_1LA1RB	pass K=3 fuel=3 cost=293	V' fails: a sub-visit after unbounded growth on a + word	0.02
+---0LB_0RC1RD_1RC1RB_1LA0LD	V' fails: visit cell graph has a cycle	V' fails: a sub-visit after unbounded growth on a + word	0.37
+---0LB_1LA0LC_0RD1RC_1RB1LD	A fails at K=7: a cycle outside the glider	V' fails: a sub-visit after unbounded growth on a + word	0.05
+---0LB_1LA0LC_1LB0RD_1RC1LD	A fails at K=7: a cycle outside the glider	V' fails: a sub-visit after unbounded growth on a + word	0.12
+---0LB_1LA0LC_1LB0RD_1RC1RD	A fails at K=7: a cycle outside the glider	V' fails: a sub-visit after unbounded growth on a + word	0.08
+---0LB_1LA0LC_1LB1RD_0RD1RC	A fails at K=7: a cycle outside the glider	V' fails: a sub-visit after unbounded growth on a + word	0.07
+---0LB_1LA0LC_1RC0RD_1LB1RC	V' fails: a sub-visit after unbounded growth on a + word	V' fails: a sub-visit after unbounded growth on a + word	0.07
+---0LB_1LA0LC_1RC1RD_1RB0RD	pass K=4 fuel=3 cost=947	V' fails: a sub-visit after unbounded growth on a + word	0.02
+---0LB_1LA0LC_1RD0LB_0RC1RD	V' fails: a sub-visit after unbounded growth on a + word	A fails at K=7: a cycle outside the glider	0.06
+---0LB_1LA0LC_1RD0LC_0RC0LA	V' fails: a sub-visit after unbounded growth on a + word	A fails at K=7: a cycle outside the glider	0.06
+---0LB_1LA0LC_1RD0RD_1RC1RB	pass K=3 fuel=3 cost=277	V' fails: a call cycle without net descent	0.01
+---0LB_1LA0LC_1RD1LB_0RC1RD	V' fails: a sub-visit after unbounded growth on a + word	A fails at K=7: a cycle outside the glider	0.04
+---0LB_1LA0LC_1RD1LC_0RC0LA	pass K=4 fuel=4 cost=535	A fails at K=7: a cycle outside the glider	0.06
+---0LB_1LA0RC_1LD1RB_1RB1LD	pass K=3 fuel=3 cost=230	V' fails: a call cycle without net descent	0.02
+---0LB_1LA0RC_1LD1RB_1RD1LC	pass K=3 fuel=4 cost=319	V' fails: a call cycle without net descent	0.03
+---0LB_1LA0RC_1RD0LC_1RB0RD	A fails at K=7: a cycle outside the glider	V' fails: a sub-visit after unbounded growth on a + word	0.03
+---0LB_1LA0RC_1RD1LC_1RB0RD	A fails at K=7: a cycle outside the glider	V' fails: a sub-visit after unbounded growth on a + word	0.03
+---0LB_1LA0RC_1RD1LD_1RB0RD	A fails at K=7: a cycle outside the glider	V' fails: a sub-visit after unbounded growth on a + word	0.02
+---0LB_1LA0RC_1RD1RB_1RB1LD	pass K=3 fuel=3 cost=215	V' fails: a sub-visit after unbounded growth on a + word	0.02
+---0LB_1LA0RC_1RD1RC_1RB0RD	A fails at K=7: a cycle outside the glider	V' fails: a sub-visit after unbounded growth on a + word	0.02
+---0LB_1LA1LC_0RC1RD_0RD1RB	A fails at K=7: a cycle outside the glider	pass K=3 fuel=4 cost=505	0.02
+---0LB_1LA1LC_1LA0RD_1RB1RD	A fails at K=7: a cycle outside the glider	V' fails: a sub-visit after unbounded growth on a + word	0.04
+---0LB_1LA1LC_1RC1RD_0RC1RB	V' fails: a sub-visit after unbounded growth on a + word	pass K=3 fuel=4 cost=284	0.02
+---0LB_1LA1LC_1RD0LA_1RC0RC	V' fails: a sub-visit after unbounded growth on a + word	A fails at K=7: a cycle outside the glider	0.04
+---0LB_1LA1LC_1RD0LC_0RC0LA	pass K=3 fuel=3 cost=272	A fails at K=7: a cycle outside the glider	0.07
+---0LB_1LA1LC_1RD0LC_1LA0RC	V' fails: a sub-visit after unbounded growth on a + word	V' fails: a sub-visit after unbounded growth on a + word	0.13
+---0LB_1LA1LC_1RD0RA_1RB0RC	V' fails: a sub-visit after unbounded growth on a + word	V' fails: a call cycle without net descent	0.05
+---0LB_1LA1LC_1RD1RA_1LA0RC	V' fails: a sub-visit after unbounded growth on a + word	V' fails: a sub-visit after unbounded growth on a + word	0.05
+---0LB_1LA1RC_1RD1RB_0RC0LD	A fails at K=7: a cycle outside the glider	V' fails: a sub-visit after unbounded growth on a + word	0.04
+---0LB_1LB0LC_0LD0LA_1RD0RB	V' fails: a sub-visit after unbounded growth on a + word	A fails at K=7: a cycle outside the glider	0.02
+---0LB_1LB0LC_1LA0RD_1RC1LD	A fails at K=7: a cycle outside the glider	V' fails: a sub-visit after unbounded growth on a + word	0.47
+---0LB_1LB0LC_1LA0RD_1RC1RD	A fails at K=7: a cycle outside the glider	V' fails: a sub-visit after unbounded growth on a + word	0.10
+---0LB_1LB0LC_1LA0RD_1RD1RC	A fails at K=7: a cycle outside the glider	V' fails: a sub-visit after unbounded growth on a + word	0.35
+---0LB_1LB0LC_1RD0LA_1RC0RB	V' fails: visit cell graph has a cycle	A fails at K=7: a cycle outside the glider	0.12
+---0LB_1LB0LC_1RD1LA_0RD1RC	V' fails: a sub-visit after unbounded growth on a + word	A fails at K=7: a cycle outside the glider	0.13
+---0LB_1LB0RC_1RB0LD_1LC1LA	V' fails: a sub-visit after unbounded growth on a + word	V' fails: visit cell graph has a cycle	0.31
+---0LB_1LB1LC_0RD0RC_1LA1RD	pass K=3 fuel=3 cost=317	V' fails: visit cell graph has a cycle	0.03
+---0LB_1LB1LC_1LA0RD_1RD1RC	A fails at K=7: a cycle outside the glider	V' fails: a sub-visit after unbounded growth on a + word	0.16
+---0LB_1LB1LC_1RD0LC_1RC0RA	V' fails: a sub-visit after unbounded growth on a + word	A fails at K=7: a cycle outside the glider	0.05
+---0LB_1LB1RC_1LA1RD_0RC1RB	A fails at K=7: a cycle outside the glider	V' fails: a call cycle without net descent	0.05
+---0LB_1LC0LA_0LD0LC_1RD1RB	V' fails: visit cell graph has a cycle	A fails at K=7: a cycle outside the glider	0.08
+---0LB_1LC0LA_0RC0LD_1RD1RB	V' fails: visit cell graph has a cycle	V' fails: a sub-visit after unbounded growth on a + word	0.10
+---0LB_1LC0LA_1RC1RD_1LA0RC	A fails at K=7: a cycle outside the glider	V' fails: visit cell graph has a cycle	0.16
+---0LB_1LC0LB_1RD1LA_0RD1RC	V' fails: a sub-visit after unbounded growth on a + word	pass K=3 fuel=3 cost=241	0.11
+---0LB_1LC0LC_0LD0LA_1RD1RB	V' fails: visit cell graph has a cycle	A fails at K=7: a cycle outside the glider	0.04
+---0LB_1LC0LC_1LA0RD_1RD1RC	A fails at K=7: a cycle outside the glider	V' fails: a call cycle without net descent	0.17
+---0LB_1LC0LC_1RD0LA_1RB0RB	V' fails: visit cell graph has a cycle	V' fails: a call cycle without net descent	0.07
+---0LB_1LC0LC_1RD1LA_0RD1RC	V' fails: a sub-visit after unbounded growth on a + word	A fails at K=7: a cycle outside the glider	0.09
+---0LB_1LC0LC_1RD1LA_1RC0LD	V' fails: visit cell graph has a cycle	A fails at K=7: a cycle outside the glider	0.05
+---0LB_1LC0LD_1LA0RD_1RC1RD	A fails at K=7: a cycle outside the glider	V' fails: a sub-visit after unbounded growth on a + word	0.09
+---0LB_1LC0LD_1LA0RD_1RD1RC	V' fails: a sub-visit after unbounded growth on a + word	V' fails: a sub-visit after unbounded growth on a + word	0.40
+---0LB_1LC0LD_1LA1RD_1RC0RD	A fails at K=7: a cycle outside the glider	V' fails: a sub-visit after unbounded growth on a + word	0.09
+---0LB_1LC0RB_1LB1LD_0LA1RD	A fails at K=7: a cycle outside the glider	V' fails: visit cell graph has a cycle	0.08
+---0LB_1LC0RB_1LD1RB_1RC1LA	V' fails: a call cycle without net descent	V' fails: a sub-visit after unbounded growth on a + word	0.06
+---0LB_1LC0RB_1LD1RC_1RC1LA	V' fails: a sub-visit after unbounded growth on a + word	V' fails: a sub-visit after unbounded growth on a + word	0.04
+---0LB_1LC0RB_1RD0LD_1LA0RC	V' fails: visit cell graph has a cycle	V' fails: a sub-visit after unbounded growth on a + word	0.07
+---0LB_1LC0RB_1RD1LA_---1RB	V' fails: a call cycle without net descent	V' fails: a sub-visit after unbounded growth on a + word	0.10
+---0LB_1LC0RB_1RD1LA_0LA1RB	V' fails: a call cycle without net descent	V' fails: a sub-visit after unbounded growth on a + word	0.08
+---0LB_1LC0RB_1RD1LA_0LB1RB	V' fails: a call cycle without net descent	V' fails: a sub-visit after unbounded growth on a + word	0.09
+---0LB_1LC0RB_1RD1LA_0LC1RB	V' fails: a call cycle without net descent	V' fails: a sub-visit after unbounded growth on a + word	0.11
+---0LB_1LC0RB_1RD1LA_0LD1RB	V' fails: a sub-visit after unbounded growth on a + word	V' fails: a sub-visit after unbounded growth on a + word	0.14
+---0LB_1LC0RB_1RD1LA_0RA1RB	V' fails: a call cycle without net descent	V' fails: a sub-visit after unbounded growth on a + word	0.08
+---0LB_1LC0RB_1RD1LA_0RB1RB	V' fails: a call cycle without net descent	V' fails: a sub-visit after unbounded growth on a + word	0.11
+---0LB_1LC0RB_1RD1LA_0RC1RB	V' fails: a call cycle without net descent	V' fails: a sub-visit after unbounded growth on a + word	0.10
+---0LB_1LC0RB_1RD1LA_0RD1RB	V' fails: a call cycle without net descent	V' fails: a sub-visit after unbounded growth on a + word	0.10
+---0LB_1LC0RB_1RD1LA_1LA1RB	V' fails: a call cycle without net descent	V' fails: a sub-visit after unbounded growth on a + word	0.08
+---0LB_1LC0RB_1RD1LA_1LB1RB	V' fails: a call cycle without net descent	V' fails: a sub-visit after unbounded growth on a + word	0.11
+---0LB_1LC0RB_1RD1LA_1LC1RB	V' fails: a call cycle without net descent	V' fails: a sub-visit after unbounded growth on a + word	0.08
+---0LB_1LC0RB_1RD1LA_1LD1RB	V' fails: a call cycle without net descent	V' fails: a sub-visit after unbounded growth on a + word	0.14
+---0LB_1LC0RB_1RD1LA_1RA1RB	V' fails: a call cycle without net descent	V' fails: a sub-visit after unbounded growth on a + word	0.10
+---0LB_1LC0RB_1RD1LA_1RC1RB	V' fails: a call cycle without net descent	V' fails: a sub-visit after unbounded growth on a + word	0.13
+---0LB_1LC0RB_1RD1LA_1RD1RB	V' fails: a call cycle without net descent	V' fails: a sub-visit after unbounded growth on a + word	0.07
+---0LB_1LC0RC_0LD1LD_1RB1LA	V' fails: a sub-visit after unbounded growth on a + word	A fails at K=7: a cycle outside the glider	0.10
+---0LB_1LC0RC_0RA0LD_1RD1RB	V' fails: a sub-visit after unbounded growth on a + word	A fails at K=7: a cycle outside the glider	0.11
+---0LB_1LC0RC_1RB0LD_1LA1RD	V' fails: visit cell graph has a cycle	V' fails: a sub-visit after unbounded growth on a + word	0.10
+---0LB_1LC0RC_1RD0LA_1RB0LD	A fails at K=7: a cycle outside the glider	V' fails: a sub-visit after unbounded growth on a + word	0.07
+---0LB_1LC0RC_1RD0LA_1RB1RC	A fails at K=7: a cycle outside the glider	V' fails: visit cell graph has a cycle	0.08
+---0LB_1LC0RD_0LA0LB_1RB1LD	A fails at K=7: a cycle outside the glider	V' fails: a sub-visit after unbounded growth on a + word	0.18
+---0LB_1LC0RD_1LA0LB_1RB1LD	A fails at K=7: a cycle outside the glider	V' fails: a sub-visit after unbounded growth on a + word	0.14
+---0LB_1LC0RD_1LA0LC_1RB1LD	A fails at K=7: a cycle outside the glider	V' fails: a sub-visit after unbounded growth on a + word	0.24
+---0LB_1LC0RD_1LA0LC_1RB1RD	A fails at K=7: a cycle outside the glider	V' fails: a sub-visit after unbounded growth on a + word	0.14
+---0LB_1LC0RD_1LA0RD_1RC0LD	A fails at K=7: a cycle outside the glider	pass K=3 fuel=4 cost=397	0.04
+---0LB_1LC0RD_1LA0RD_1RD1RC	A fails at K=7: a cycle outside the glider	V' fails: a call cycle without net descent	0.07
+---0LB_1LC0RD_1LA1LC_1RD1RB	A fails at K=7: a cycle outside the glider	V' fails: a sub-visit after unbounded growth on a + word	0.09
+---0LB_1LC0RD_1LB0LB_1RB1RA	A fails at K=7: a cycle outside the glider	pass K=5 fuel=3 cost=863	0.07
+---0LB_1LC0RD_1LB0RC_1RB1RA	A fails at K=7: a cycle outside the glider	V' fails: a sub-visit after unbounded growth on a + word	0.05
+---0LB_1LC0RD_1LC1LA_0RB1RD	A fails at K=7: a cycle outside the glider	V' fails: a sub-visit after unbounded growth on a + word	0.10
+---0LB_1LC0RD_1RB1LA_1LB1LC	V' fails: a sub-visit after unbounded growth on a + word	A fails at K=7: a cycle outside the glider	0.03
+---0LB_1LC0RD_1RB1LA_1LD1LC	V' fails: a sub-visit after unbounded growth on a + word	A fails at K=7: a cycle outside the glider	0.07
+---0LB_1LC1LA_0LD0LC_1RD1RB	V' fails: a sub-visit after unbounded growth on a + word	A fails at K=7: a cycle outside the glider	0.06
+---0LB_1LC1LA_1RD0RA_1LA1RC	V' fails: a sub-visit after unbounded growth on a + word	A fails at K=7: a cycle outside the glider	0.05
+---0LB_1LC1LB_0RD1LA_1RC0LD	pass K=3 fuel=3 cost=298	A fails at K=7: a cycle outside the glider	0.04
+---0LB_1LC1LB_0RD1RD_1LA1RC	V' fails: a call cycle without net descent	V' fails: a sub-visit after unbounded growth on a + word	0.09
+---0LB_1LC1LB_1LA0RD_1RD1RC	A fails at K=7: a cycle outside the glider	V' fails: a sub-visit after unbounded growth on a + word	0.18
+---0LB_1LC1LB_1LA1RD_0RC1RC	A fails at K=7: a cycle outside the glider	V' fails: a sub-visit after unbounded growth on a + word	0.06
+---0LB_1LC1LB_1RD0RA_1LB0RC	V' fails: a sub-visit after unbounded growth on a + word	A fails at K=7: a cycle outside the glider	0.08
+---0LB_1LC1LB_1RD0RA_1RB0RC	V' fails: a sub-visit after unbounded growth on a + word	V' fails: a call cycle without net descent	0.10
+---0LB_1LC1LB_1RD1RC_1LA0RA	V' fails: a sub-visit after unbounded growth on a + word	A fails at K=7: a cycle outside the glider	0.06
+---0LB_1LC1LC_0RD0LA_1RD0LC	V' fails: a sub-visit after unbounded growth on a + word	W fails: walk cell graph has a cycle	0.04
+---0LB_1LC1LC_0RD1LA_1LB1RD	V' fails: a sub-visit after unbounded growth on a + word	W fails: walk cell graph has a cycle	0.03
+---0LB_1LC1LD_1LA0RD_1RC0LD	V' fails: a sub-visit after unbounded growth on a + word	V' fails: a sub-visit after unbounded growth on a + word	0.27
+---0LB_1LC1LD_1LA0RD_1RD1RC	V' fails: a call cycle without net descent	V' fails: a sub-visit after unbounded growth on a + word	0.10
+---0LB_1LC1LD_1RA1RC_1RC1LB	V' fails: a sub-visit after unbounded growth on a + word	A fails at K=7: a cycle outside the glider	0.05
+---0LB_1LC1LD_1RC1RD_1LA0RC	A fails at K=7: a cycle outside the glider	V' fails: a sub-visit after unbounded growth on a + word	0.08
+---0LB_1LC1RB_0LD1LD_1RB1LA	V' fails: a sub-visit after unbounded growth on a + word	A fails at K=7: a cycle outside the glider	0.05
+---0LB_1LC1RB_0LD1RD_1LA0RB	A fails at K=7: a cycle outside the glider	V' fails: a sub-visit after unbounded growth on a + word	0.07
+---0LB_1LC1RB_0RB1LD_0RB1LA	V' fails: a sub-visit after unbounded growth on a + word	W fails: walk cell graph has a cycle	0.05
+---0LB_1LC1RB_0RC1LD_0RB1LA	V' fails: a sub-visit after unbounded growth on a + word	V' fails: visit cell graph has a cycle	0.06
+---0LB_1LC1RB_0RC1LD_1RB1LA	V' fails: a sub-visit after unbounded growth on a + word	V' fails: a sub-visit after unbounded growth on a + word	0.07
+---0LB_1LC1RB_1LA0LD_1RD0RB	V' fails: a sub-visit after unbounded growth on a + word	V' fails: a sub-visit after unbounded growth on a + word	0.10
+---0LB_1LC1RB_1LD1LA_1RB1LD	pass K=3 fuel=3 cost=251	pass K=3 fuel=3 cost=173	0.00
+---0LB_1LC1RB_1RB1LD_1LB1LA	V' fails: a sub-visit after unbounded growth on a + word	A fails at K=7: a cycle outside the glider	0.05
+---0LB_1LC1RB_1RB1LD_1RB1LA	V' fails: a sub-visit after unbounded growth on a + word	A fails at K=7: a cycle outside the glider	0.05
+---0LB_1LC1RB_1RC1LD_1RB1LA	V' fails: a sub-visit after unbounded growth on a + word	A fails at K=7: a cycle outside the glider	0.06
+---0LB_1LC1RB_1RD0LB_1RA0RC	V' fails: visit cell graph has a cycle	A fails at K=7: a cycle outside the glider	0.07
+---0LB_1LC1RB_1RD0LD_1LA0RB	A fails at K=7: a cycle outside the glider	V' fails: a sub-visit after unbounded growth on a + word	0.13
+---0LB_1LC1RB_1RD0LD_1LA0RC	V' fails: visit cell graph has a cycle	V' fails: a sub-visit after unbounded growth on a + word	0.07
+---0LB_1LC1RB_1RD1LA_1RB1LD	pass K=3 fuel=3 cost=232	pass K=3 fuel=3 cost=233	0.00
+---0LB_1LC1RB_1RD1LA_1RC0LD	V' fails: visit cell graph has a cycle	pass K=3 fuel=3 cost=300	0.04
+---0LB_1LC1RC_0RD0LD_1LA1RD	V' fails: a call cycle without net descent	V' fails: a sub-visit after unbounded growth on a + word	0.08
+---0LB_1LC1RC_1LA0RD_0RB1RB	A fails at K=7: a cycle outside the glider	V' fails: a sub-visit after unbounded growth on a + word	0.09
+---0LB_1LC1RC_1LA1RD_0RB0RD	A fails at K=7: a cycle outside the glider	V' fails: a sub-visit after unbounded growth on a + word	0.07
+---0LB_1LC1RD_0LA1LB_1RB0RB	A fails at K=7: a cycle outside the glider	V' fails: a sub-visit after unbounded growth on a + word	0.13
+---0LB_1LC1RD_0RD1RB_1LA0RC	A fails at K=7: a cycle outside the glider	V' fails: a call cycle without net descent	0.06
+---0LB_1LC1RD_1LA0LA_0RB1RB	A fails at K=7: a cycle outside the glider	V' fails: a sub-visit after unbounded growth on a + word	0.10
+---0LB_1LC1RD_1LA0LB_0RB1RB	A fails at K=7: a cycle outside the glider	V' fails: a sub-visit after unbounded growth on a + word	0.05
+---0LB_1LC1RD_1LA0LB_0RB1RC	A fails at K=7: a cycle outside the glider	V' fails: a sub-visit after unbounded growth on a + word	0.07
+---0LB_1LC1RD_1LA0LC_0RB1RA	A fails at K=7: a cycle outside the glider	V' fails: a sub-visit after unbounded growth on a + word	0.06
+---0LB_1LC1RD_1LA0LC_0RB1RB	A fails at K=7: a cycle outside the glider	V' fails: a sub-visit after unbounded growth on a + word	0.22
+---0LB_1LC1RD_1LA0LD_0RB1RB	A fails at K=7: a cycle outside the glider	V' fails: a sub-visit after unbounded growth on a + word	0.18
+---0LB_1LC1RD_1LA0RA_1RB0RB	A fails at K=7: a cycle outside the glider	V' fails: a sub-visit after unbounded growth on a + word	0.09
+---0LB_1LC1RD_1LA0RD_0RB1RC	A fails at K=7: a cycle outside the glider	V' fails: a sub-visit after unbounded growth on a + word	0.09
+---0LB_1LC1RD_1LA0RD_1RB1RC	A fails at K=7: a cycle outside the glider	V' fails: a sub-visit after unbounded growth on a + word	0.09
+---0LB_1LC1RD_1LA0RD_1RD1RC	A fails at K=7: a cycle outside the glider	V' fails: a call cycle without net descent	0.06
+---0LB_1LC1RD_1LA1LC_0RB1RA	A fails at K=7: a cycle outside the glider	V' fails: a sub-visit after unbounded growth on a + word	0.05
+---0LB_1LC1RD_1LA1LC_0RB1RB	A fails at K=7: a cycle outside the glider	V' fails: a sub-visit after unbounded growth on a + word	0.12
+---0LB_1LC1RD_1LA1LD_1RB0RB	A fails at K=7: a cycle outside the glider	V' fails: a sub-visit after unbounded growth on a + word	0.10
+---0LB_1LC1RD_1LD0LA_1RB0RB	pass K=5 fuel=3 cost=1152	V' fails: a call cycle without net descent	0.03
+---0LB_1LC1RD_1LD0LC_1LA0RB	A fails at K=7: a cycle outside the glider	V' fails: a sub-visit after unbounded growth on a + word	0.15
+---0LB_1LC1RD_1LD1LB_1LA0RB	A fails at K=7: a cycle outside the glider	V' fails: a sub-visit after unbounded growth on a + word	0.58
+---0LB_1LC1RD_1LD1LC_1LA0RB	A fails at K=7: a cycle outside the glider	V' fails: a sub-visit after unbounded growth on a + word	0.11
+---0LB_1LC1RD_1RB0LD_1LA0RB	V' fails: a sub-visit after unbounded growth on a + word	V' fails: a sub-visit after unbounded growth on a + word	0.17
+---0LB_1LC1RD_1RB1LD_1LA0RB	V' fails: a call cycle without net descent	V' fails: a sub-visit after unbounded growth on a + word	0.10
+---0LB_1LC1RD_1RC1LD_1LA0RB	V' fails: a call cycle without net descent	V' fails: a sub-visit after unbounded growth on a + word	0.09
+---0LB_1LC1RD_1RD0LA_1RB0RB	V' fails: a sub-visit after unbounded growth on a + word	V' fails: a call cycle without net descent	0.08
+---0LB_1LC1RD_1RD1LD_1LA0RB	V' fails: a sub-visit after unbounded growth on a + word	V' fails: visit cell graph has a cycle	0.14
+---0LB_1RA1LC_1RD1LB_1RA1RD	V' fails: a sub-visit after unbounded growth on a + word	A fails at K=7: a cycle outside the glider	0.04
+---0LB_1RB0LC_1LB0RD_1RC0RA	V' fails: a call cycle without net descent	V' fails: a sub-visit after unbounded growth on a + word	0.06
+---0LB_1RB0RC_0RA0LD_1LC1LD	V' fails: a sub-visit after unbounded growth on a + word	A fails at K=7: a cycle outside the glider	0.11
+---0LB_1RB0RC_0RA0LD_1LD1LC	V' fails: a sub-visit after unbounded growth on a + word	A fails at K=7: a cycle outside the glider	0.10
+---0LB_1RB0RC_0RA1LD_0LC1LC	V' fails: a sub-visit after unbounded growth on a + word	A fails at K=7: a cycle outside the glider	0.09
+---0LB_1RB0RC_0RD1RC_1LD0LA	A fails at K=7: a cycle outside the glider	V' fails: a sub-visit after unbounded growth on a + word	0.04
+---0LB_1RB0RC_1LD0RB_1LC0LA	V' fails: a sub-visit after unbounded growth on a + word	V' fails: visit cell graph has a cycle	0.79
+---0LB_1RB0RC_1LD0RB_1LD0LA	V' fails: a sub-visit after unbounded growth on a + word	V' fails: a sub-visit after unbounded growth on a + word	0.10
+---0LB_1RB0RC_1LD0RC_1LC0LA	V' fails: a sub-visit after unbounded growth on a + word	V' fails: a sub-visit after unbounded growth on a + word	0.08
+---0LB_1RB0RC_1LD0RD_1LA1RD	A fails at K=7: a cycle outside the glider	pass K=3 fuel=4 cost=327	0.03
+---0LB_1RB0RC_1LD1RC_0LB0LA	V' fails: a call cycle without net descent	V' fails: a sub-visit after unbounded growth on a + word	0.06
+---0LB_1RB0RC_1LD1RC_0LB1LA	A fails at K=7: a cycle outside the glider	pass K=3 fuel=3 cost=238	0.04
+---0LB_1RB0RC_1LD1RC_0LC1LA	V' fails: a sub-visit after unbounded growth on a + word	V' fails: a sub-visit after unbounded growth on a + word	0.08
+---0LB_1RB0RC_1LD1RC_1LA0LA	V' fails: a call cycle without net descent	pass K=5 fuel=4 cost=876	0.03
+---0LB_1RB0RC_1LD1RC_1LA1LA	A fails at K=7: a cycle outside the glider	pass K=3 fuel=3 cost=254	0.02
+---0LB_1RB0RC_1LD1RC_1LA1RA	A fails at K=7: a cycle outside the glider	V' fails: a call cycle without net descent	0.04
+---0LB_1RB0RC_1LD1RC_1LD1LA	A fails at K=7: a cycle outside the glider	V' fails: a sub-visit after unbounded growth on a + word	0.05
+---0LB_1RB0RC_1LD1RC_1RC0LA	A fails at K=7: a cycle outside the glider	V' fails: a sub-visit after unbounded growth on a + word	0.06
+---0LB_1RB1LC_0RD0LA_1RD0LC	V' fails: a sub-visit after unbounded growth on a + word	W fails: walk cell graph has a cycle	0.04
+---0LB_1RB1LC_1LD0RC_1LC0LA	V' fails: a sub-visit after unbounded growth on a + word	V' fails: a sub-visit after unbounded growth on a + word	0.08
+---0LB_1RB1LC_1LD1RC_0RC1LA	V' fails: a sub-visit after unbounded growth on a + word	pass K=3 fuel=5 cost=395	0.02
+---0LB_1RB1RC_0LD0RD_1LA1RD	A fails at K=7: a cycle outside the glider	V' fails: a sub-visit after unbounded growth on a + word	0.06
+---0LB_1RB1RC_1LA0LD_0LB0LC	V' fails: visit cell graph has a cycle	A fails at K=7: a cycle outside the glider	0.06
+---0LB_1RB1RC_1LA0LD_1RA0RD	A fails at K=7: a cycle outside the glider	V' fails: a sub-visit after unbounded growth on a + word	0.05
+---0LB_1RB1RC_1LA0LD_1RB0LC	V' fails: visit cell graph has a cycle	A fails at K=7: a cycle outside the glider	0.07
+---0LB_1RB1RC_1LA0RD_0LA1RD	W fails: walk cell graph has a cycle	V' fails: a sub-visit after unbounded growth on a + word	0.03
+---0LB_1RB1RC_1LA0RD_0RB1RA	A fails at K=7: a cycle outside the glider	V' fails: a sub-visit after unbounded growth on a + word	0.07
+---0LB_1RB1RC_1LA0RD_0RC1RA	A fails at K=7: a cycle outside the glider	V' fails: a sub-visit after unbounded growth on a + word	0.04
+---0LB_1RB1RC_1LA0RD_0RD1RA	A fails at K=7: a cycle outside the glider	V' fails: a sub-visit after unbounded growth on a + word	0.04
+---0LB_1RB1RC_1LA0RD_1LA1RD	A fails at K=7: a cycle outside the glider	V' fails: a sub-visit after unbounded growth on a + word	0.03
+---0LB_1RB1RC_1LA0RD_1RB1RA	A fails at K=7: a cycle outside the glider	V' fails: a sub-visit after unbounded growth on a + word	0.07
+---0LB_1RB1RC_1LA0RD_1RC1RA	A fails at K=7: a cycle outside the glider	V' fails: a sub-visit after unbounded growth on a + word	0.03
+---0LB_1RB1RC_1LD0RB_0LA1LC	V' fails: a sub-visit after unbounded growth on a + word	V' fails: a sub-visit after unbounded growth on a + word	0.12
+---0LB_1RC0LA_0LD0RD_1LD1RB	A fails at K=7: a cycle outside the glider	V' fails: a sub-visit after unbounded growth on a + word	0.09
+---0LB_1RC0LA_0RC0RD_1LD1LB	pass K=4 fuel=3 cost=563	V' fails: a sub-visit after unbounded growth on a + word	0.13
+---0LB_1RC0LA_0RD1RB_1LB0LD	V' fails: a sub-visit after unbounded growth on a + word	A fails at K=7: a cycle outside the glider	0.06
+---0LB_1RC0LA_0RD1RB_1LB1LD	V' fails: visit cell graph has a cycle	A fails at K=7: a cycle outside the glider	0.09
+---0LB_1RC0LA_1LD1RB_0RB0LD	V' fails: visit cell graph has a cycle	W fails: walk cell graph has a cycle	0.05
+---0LB_1RC0LA_1RD0LD_1RB1LA	V' fails: visit cell graph has a cycle	A fails at K=7: a cycle outside the glider	0.05
+---0LB_1RC0LA_1RD0LD_1RB1LB	V' fails: visit cell graph has a cycle	A fails at K=7: a cycle outside the glider	0.04
+---0LB_1RC0LA_1RD1LA_1RB0LC	V' fails: visit cell graph has a cycle	A fails at K=7: a cycle outside the glider	0.04
+---0LB_1RC0LA_1RD1LA_1RB1LC	V' fails: visit cell graph has a cycle	A fails at K=7: a cycle outside the glider	0.06
+---0LB_1RC0LA_1RD1LB_1RB1LC	V' fails: visit cell graph has a cycle	A fails at K=7: a cycle outside the glider	0.04
+---0LB_1RC0LA_1RD1LD_1RB1LA	V' fails: visit cell graph has a cycle	A fails at K=7: a cycle outside the glider	0.04
+---0LB_1RC0LA_1RD1LD_1RB1LB	V' fails: visit cell graph has a cycle	A fails at K=7: a cycle outside the glider	0.06
+---0LB_1RC0LB_1LD0RB_1LA0LC	A fails at K=7: a cycle outside the glider	V' fails: a call cycle without net descent	0.09
+---0LB_1RC0LB_1RB0RD_0LD1LA	V' fails: a call cycle without net descent	A fails at K=7: a cycle outside the glider	0.06
+---0LB_1RC0LB_1RB1RD_0RA1LD	V' fails: visit cell graph has a cycle	A fails at K=7: a cycle outside the glider	0.07
+---0LB_1RC0LC_0RD1LA_1LB1RC	V' fails: a sub-visit after unbounded growth on a + word	A fails at K=7: a cycle outside the glider	0.11
+---0LB_1RC0LC_1LA0RD_0RB1RD	V' fails: a call cycle without net descent	V' fails: a sub-visit after unbounded growth on a + word	0.09
+---0LB_1RC0LC_1LA0RD_1LB1RB	V' fails: a sub-visit after unbounded growth on a + word	V' fails: a sub-visit after unbounded growth on a + word	0.17
+---0LB_1RC0LC_1LA0RD_1LB1RD	V' fails: a sub-visit after unbounded growth on a + word	V' fails: visit cell graph has a cycle	0.25
+---0LB_1RC0LC_1LA0RD_1RB0LD	V' fails: a call cycle without net descent	V' fails: a sub-visit after unbounded growth on a + word	0.40
+---0LB_1RC0LC_1LA0RD_1RB1LB	V' fails: a call cycle without net descent	V' fails: a sub-visit after unbounded growth on a + word	0.42
+---0LB_1RC0LC_1LA0RD_1RB1RC	V' fails: a call cycle without net descent	V' fails: a call cycle without net descent	0.08
+---0LB_1RC0LC_1LA0RD_1RB1RD	V' fails: a call cycle without net descent	V' fails: a sub-visit after unbounded growth on a + word	0.06
+---0LB_1RC0LC_1LA1RD_0RD1RB	V' fails: a call cycle without net descent	V' fails: a sub-visit after unbounded growth on a + word	0.09
+---0LB_1RC0LC_1RD1LA_0RB0LA	V' fails: a sub-visit after unbounded growth on a + word	A fails at K=7: a cycle outside the glider	0.08
+---0LB_1RC0LC_1RD1LA_1LA0RB	A fails at K=7: a cycle outside the glider	A fails at K=7: a cycle outside the glider	0.09
+---0LB_1RC0LC_1RD1LA_1LB0RB	V' fails: a sub-visit after unbounded growth on a + word	V' fails: a sub-visit after unbounded growth on a + word	0.12
+---0LB_1RC0LC_1RD1LA_1LC1RB	V' fails: a sub-visit after unbounded growth on a + word	A fails at K=7: a cycle outside the glider	0.04
+---0LB_1RC0LC_1RD1LA_1RC0LD	V' fails: visit cell graph has a cycle	A fails at K=7: a cycle outside the glider	0.05
+---0LB_1RC0LC_1RD1LD_1LA0RB	V' fails: a sub-visit after unbounded growth on a + word	V' fails: a sub-visit after unbounded growth on a + word	0.16
+---0LB_1RC0LD_0RB0LD_0LA1LD	V' fails: a sub-visit after unbounded growth on a + word	A fails at K=7: a cycle outside the glider	0.11
+---0LB_1RC0LD_0RB1LD_0LA1LB	V' fails: a sub-visit after unbounded growth on a + word	A fails at K=7: a cycle outside the glider	0.14
+---0LB_1RC0LD_0RB1LD_0LA1LD	V' fails: a sub-visit after unbounded growth on a + word	A fails at K=7: a cycle outside the glider	0.10
+---0LB_1RC0LD_0RB1RB_0LA1LD	V' fails: a sub-visit after unbounded growth on a + word	A fails at K=7: a cycle outside the glider	0.16
+---0LB_1RC0LD_0RB1RB_1LB0LA	V' fails: a sub-visit after unbounded growth on a + word	A fails at K=7: a cycle outside the glider	0.82
+---0LB_1RC0LD_0RB1RB_1LB1LA	V' fails: a sub-visit after unbounded growth on a + word	A fails at K=7: a cycle outside the glider	1.01
+---0LB_1RC0LD_0RB1RD_0LA1LD	V' fails: a sub-visit after unbounded growth on a + word	A fails at K=7: a cycle outside the glider	0.11
+---0LB_1RC0LD_1LA0RB_1RD0LC	V' fails: a sub-visit after unbounded growth on a + word	V' fails: a sub-visit after unbounded growth on a + word	0.40
+---0LB_1RC0LD_1LB0RB_1RB0LA	V' fails: a sub-visit after unbounded growth on a + word	V' fails: a call cycle without net descent	0.17
+---0LB_1RC0LD_1LC0RB_1LB0LA	V' fails: a sub-visit after unbounded growth on a + word	V' fails: a call cycle without net descent	0.06
+---0LB_1RC0LD_1RB0LC_0LC1LA	V' fails: a sub-visit after unbounded growth on a + word	A fails at K=7: a cycle outside the glider	0.04
+---0LB_1RC0LD_1RB0LC_0RC1LA	V' fails: a sub-visit after unbounded growth on a + word	A fails at K=7: a cycle outside the glider	0.04
+---0LB_1RC0LD_1RB0RB_0LA1LB	V' fails: a sub-visit after unbounded growth on a + word	A fails at K=7: a cycle outside the glider	0.48
+---0LB_1RC0LD_1RB0RB_1LB0LA	V' fails: a sub-visit after unbounded growth on a + word	A fails at K=7: a cycle outside the glider	0.06
+---0LB_1RC0LD_1RB0RC_0LC1LA	V' fails: a sub-visit after unbounded growth on a + word	A fails at K=7: a cycle outside the glider	0.08
+---0LB_1RC0LD_1RB1LC_0RD0LA	V' fails: visit cell graph has a cycle	A fails at K=7: a cycle outside the glider	0.05
+---0LB_1RC0LD_1RB1RD_1LB0LA	V' fails: visit cell graph has a cycle	A fails at K=7: a cycle outside the glider	0.09
+---0LB_1RC0LD_1RC0LA_0RB1LA	V' fails: a sub-visit after unbounded growth on a + word	W fails: walk cell graph has a cycle	0.02
+---0LB_1RC0LD_1RC0LA_0RC1LA	V' fails: a sub-visit after unbounded growth on a + word	W fails: walk cell graph has a cycle	0.02
+---0LB_1RC0LD_1RC1RD_1LB0LA	V' fails: visit cell graph has a cycle	A fails at K=7: a cycle outside the glider	0.05
+---0LB_1RC0RB_1LA0RD_0LA1RB	V' fails: a call cycle without net descent	pass K=3 fuel=3 cost=212	0.01
+---0LB_1RC0RB_1LA0RD_0RA1RB	V' fails: a call cycle without net descent	pass K=3 fuel=3 cost=284	0.01
+---0LB_1RC0RB_1LA0RD_1LA1RB	V' fails: a call cycle without net descent	pass K=3 fuel=3 cost=212	0.01
+---0LB_1RC0RB_1LA0RD_1RA1RB	V' fails: a call cycle without net descent	pass K=3 fuel=4 cost=292	0.01
+---0LB_1RC0RB_1LA1RD_---1RB	V' fails: a call cycle without net descent	pass K=3 fuel=3 cost=201	0.01
+---0LB_1RC0RB_1LA1RD_0RA1RB	V' fails: a call cycle without net descent	pass K=3 fuel=3 cost=262	0.01
+---0LB_1RC0RB_1LA1RD_0RC1RB	V' fails: a call cycle without net descent	pass K=3 fuel=3 cost=209	0.01
+---0LB_1RC0RB_1LD1RA_1LB1LC	A fails at K=7: a cycle outside the glider	V' fails: a sub-visit after unbounded growth on a + word	0.03
+---0LB_1RC0RC_1LD1RC_1LA1RB	A fails at K=7: a cycle outside the glider	V' fails: a call cycle without net descent	0.03
+---0LB_1RC1LA_0LD1RB_---1LB	V' fails: a sub-visit after unbounded growth on a + word	A fails at K=7: a cycle outside the glider	0.02
+---0LB_1RC1LA_0LD1RB_0LA1LB	V' fails: a sub-visit after unbounded growth on a + word	A fails at K=7: a cycle outside the glider	0.02
+---0LB_1RC1LA_0LD1RB_0LB1LB	V' fails: a sub-visit after unbounded growth on a + word	A fails at K=7: a cycle outside the glider	0.03
+---0LB_1RC1LA_0LD1RB_0RA1LB	V' fails: a sub-visit after unbounded growth on a + word	A fails at K=7: a cycle outside the glider	0.03
+---0LB_1RC1LA_0LD1RB_0RB1LB	V' fails: a sub-visit after unbounded growth on a + word	A fails at K=7: a cycle outside the glider	0.02
+---0LB_1RC1LA_0LD1RB_1LA1LB	V' fails: a sub-visit after unbounded growth on a + word	A fails at K=7: a cycle outside the glider	0.03
+---0LB_1RC1LA_0LD1RB_1LB0RC	V' fails: a sub-visit after unbounded growth on a + word	A fails at K=7: a cycle outside the glider	0.03
+---0LB_1RC1LA_0LD1RB_1LB1LB	V' fails: a sub-visit after unbounded growth on a + word	A fails at K=7: a cycle outside the glider	0.02
+---0LB_1RC1LA_0LD1RB_1RA1LB	V' fails: a sub-visit after unbounded growth on a + word	A fails at K=7: a cycle outside the glider	0.03
+---0LB_1RC1LA_0LD1RB_1RB1LB	V' fails: a sub-visit after unbounded growth on a + word	A fails at K=7: a cycle outside the glider	0.02
+---0LB_1RC1LA_0LD1RB_1RC1LB	V' fails: a sub-visit after unbounded growth on a + word	A fails at K=7: a cycle outside the glider	0.02
+---0LB_1RC1LA_0RD1RB_0LD1LB	V' fails: a sub-visit after unbounded growth on a + word	A fails at K=7: a cycle outside the glider	0.04
+---0LB_1RC1LA_0RD1RB_1LD1LB	V' fails: a sub-visit after unbounded growth on a + word	A fails at K=7: a cycle outside the glider	0.04
+---0LB_1RC1LA_0RD1RB_1LD1RB	V' fails: a sub-visit after unbounded growth on a + word	pass K=3 fuel=3 cost=289	0.02
+---0LB_1RC1LA_1LC0RD_1LB1RD	V' fails: a sub-visit after unbounded growth on a + word	V' fails: visit cell graph has a cycle	0.03
+---0LB_1RC1LA_1RD0LC_1RB1LC	V' fails: visit cell graph has a cycle	A fails at K=7: a cycle outside the glider	0.03
+---0LB_1RC1LA_1RD0LC_1RB1RB	V' fails: visit cell graph has a cycle	A fails at K=7: a cycle outside the glider	0.03
+---0LB_1RC1LA_1RD0LD_1RB0LD	V' fails: visit cell graph has a cycle	A fails at K=7: a cycle outside the glider	0.03
+---0LB_1RC1LA_1RD0RB_1RB0LD	V' fails: visit cell graph has a cycle	A fails at K=7: a cycle outside the glider	0.04
+---0LB_1RC1LA_1RD1LC_1LB1RD	pass K=3 fuel=3 cost=194	pass K=3 fuel=2 cost=208	0.00
+---0LB_1RC1LA_1RD1LD_1RB0LD	V' fails: visit cell graph has a cycle	A fails at K=7: a cycle outside the glider	0.03
+---0LB_1RC1LA_1RD1RB_1LB0RB	A fails at K=7: a cycle outside the glider	V' fails: a call cycle without net descent	0.02
+---0LB_1RC1LA_1RD1RC_1LB1LD	V' fails: a sub-visit after unbounded growth on a + word	A fails at K=7: a cycle outside the glider	0.03
+---0LB_1RC1LB_0LA0RD_0LC1RD	V' fails: a call cycle without net descent	A fails at K=7: a cycle outside the glider	0.03
+---0LB_1RC1LB_0RB1RD_0LA0LD	V' fails: a sub-visit after unbounded growth on a + word	A fails at K=7: a cycle outside the glider	0.07
+---0LB_1RC1LB_0RB1RD_1LA0RA	V' fails: a sub-visit after unbounded growth on a + word	V' fails: a sub-visit after unbounded growth on a + word	0.04
+---0LB_1RC1LB_0RD0LA_1RB0RC	V' fails: visit cell graph has a cycle	A fails at K=7: a cycle outside the glider	0.06
+---0LB_1RC1LB_0RD0RA_1LD0LB	pass K=3 fuel=3 cost=255	A fails at K=7: a cycle outside the glider	0.02
+---0LB_1RC1LB_0RD0RA_1LD1RB	pass K=3 fuel=5 cost=390	V' fails: a sub-visit after unbounded growth on a + word	0.02
+---0LB_1RC1LB_0RD1LA_1LC1RD	V' fails: a call cycle without net descent	V' fails: a call cycle without net descent	0.04
+---0LB_1RC1LB_0RD1RD_1LA0RB	V' fails: a sub-visit after unbounded growth on a + word	V' fails: a sub-visit after unbounded growth on a + word	0.06
+---0LB_1RC1LB_0RD1RD_1LA1RC	V' fails: a call cycle without net descent	V' fails: a sub-visit after unbounded growth on a + word	0.05
+---0LB_1RC1LB_1LA0RD_0LC1RD	V' fails: a call cycle without net descent	A fails at K=7: a cycle outside the glider	0.03
+---0LB_1RC1LB_1LA1RD_0RA0RC	V' fails: visit cell graph has a cycle	V' fails: a sub-visit after unbounded growth on a + word	0.03
+---0LB_1RC1LB_1LA1RD_1RA0RB	V' fails: a sub-visit after unbounded growth on a + word	V' fails: a sub-visit after unbounded growth on a + word	0.04
+---0LB_1RC1LB_1LB0RD_0LA1RD	V' fails: a call cycle without net descent	A fails at K=7: a cycle outside the glider	0.02
+---0LB_1RC1LB_1LC0RD_1LA1RD	V' fails: a call cycle without net descent	V' fails: a call cycle without net descent	0.03
+---0LB_1RC1LB_1LD0RB_0LA0LC	A fails at K=7: a cycle outside the glider	V' fails: visit cell graph has a cycle	0.38
+---0LB_1RC1LB_1LD0RB_1LA0LC	A fails at K=7: a cycle outside the glider	V' fails: visit cell graph has a cycle	0.91
+---0LB_1RC1LB_1LD0RB_1LA0LD	V' fails: a sub-visit after unbounded growth on a + word	V' fails: a sub-visit after unbounded growth on a + word	0.17
+---0LB_1RC1LB_1RA0RD_1LA1RD	V' fails: a call cycle without net descent	V' fails: a call cycle without net descent	0.02
+---0LB_1RC1LB_1RA1RD_1LA0RC	V' fails: visit cell graph has a cycle	V' fails: a sub-visit after unbounded growth on a + word	0.03
+---0LB_1RC1LB_1RD0RA_0LB0RB	W fails: walk cell graph has a cycle	V' fails: a sub-visit after unbounded growth on a + word	0.03
+---0LB_1RC1LB_1RD0RA_0LB0RC	W fails: walk cell graph has a cycle	V' fails: a sub-visit after unbounded growth on a + word	0.02
+---0LB_1RC1LB_1RD0RA_0RB0LA	pass K=6 fuel=3 cost=1225	A fails at K=7: a cycle outside the glider	0.03
+---0LB_1RC1LB_1RD0RA_1LA0RB	V' fails: a sub-visit after unbounded growth on a + word	V' fails: a sub-visit after unbounded growth on a + word	0.05
+---0LB_1RC1LB_1RD0RA_1RB0LD	V' fails: visit cell graph has a cycle	A fails at K=7: a cycle outside the glider	0.03
+---0LB_1RC1LB_1RD1LA_1LA0RA	V' fails: a call cycle without net descent	A fails at K=7: a cycle outside the glider	0.02
+---0LB_1RC1LB_1RD1LC_1LA0RA	V' fails: a call cycle without net descent	A fails at K=7: a cycle outside the glider	0.03
+---0LB_1RC1LC_0RC0LD_1RD0LA	V' fails: a sub-visit after unbounded growth on a + word	A fails at K=7: a cycle outside the glider	0.03
+---0LB_1RC1LC_0RD0LD_1LA1RD	V' fails: a sub-visit after unbounded growth on a + word	V' fails: a sub-visit after unbounded growth on a + word	0.09
+---0LB_1RC1LC_1RD0LA_1LA1RB	V' fails: a sub-visit after unbounded growth on a + word	pass K=3 fuel=2 cost=293	0.01
+---0LB_1RC1LC_1RD0LA_1LB1RB	V' fails: a sub-visit after unbounded growth on a + word	A fails at K=7: a cycle outside the glider	0.03
+---0LB_1RC1LC_1RD0LA_1LC0RB	V' fails: a call cycle without net descent	A fails at K=7: a cycle outside the glider	0.04
+---0LB_1RC1LC_1RD1LA_1LB0RD	V' fails: a call cycle without net descent	V' fails: a sub-visit after unbounded growth on a + word	0.05
+---0LB_1RC1LD_0RB0LD_0LA0LD	V' fails: a sub-visit after unbounded growth on a + word	A fails at K=7: a cycle outside the glider	0.06
+---0LB_1RC1LD_0RB0RA_1LB1RA	V' fails: a sub-visit after unbounded growth on a + word	A fails at K=7: a cycle outside the glider	0.04
+---0LB_1RC1LD_0RB0RD_1RD0LA	V' fails: a sub-visit after unbounded growth on a + word	A fails at K=7: a cycle outside the glider	0.05
+---0LB_1RC1LD_0RB1RB_0LA0LD	V' fails: visit cell graph has a cycle	A fails at K=7: a cycle outside the glider	0.04
+---0LB_1RC1LD_0RB1RB_0LA1RA	V' fails: a sub-visit after unbounded growth on a + word	pass K=3 fuel=3 cost=274	0.03
+---0LB_1RC1LD_0RB1RB_0LA1RD	V' fails: a sub-visit after unbounded growth on a + word	pass K=3 fuel=4 cost=332	0.03
+---0LB_1RC1LD_0RB1RD_1RD0LA	V' fails: a sub-visit after unbounded growth on a + word	A fails at K=7: a cycle outside the glider	0.04
+---0LB_1RC1LD_0RC1LB_1RD0LA	V' fails: visit cell graph has a cycle	A fails at K=7: a cycle outside the glider	0.03
+---0LB_1RC1LD_1LA0RB_0LC1RD	V' fails: a call cycle without net descent	V' fails: a sub-visit after unbounded growth on a + word	0.11
+---0LB_1RC1LD_1LA0RB_1RC0LC	V' fails: a call cycle without net descent	V' fails: visit cell graph has a cycle	0.45
+---0LB_1RC1LD_1LA0RB_1RC1LA	V' fails: a call cycle without net descent	V' fails: a sub-visit after unbounded growth on a + word	0.05
+---0LB_1RC1LD_1LA0RB_1RC1LC	V' fails: a call cycle without net descent	V' fails: visit cell graph has a cycle	0.06
+---0LB_1RC1LD_1LA0RD_1RC1RA	V' fails: a sub-visit after unbounded growth on a + word	A fails at K=7: a cycle outside the glider	0.05
+---0LB_1RC1LD_1LB1RC_0RC1LA	V' fails: a sub-visit after unbounded growth on a + word	W fails: walk cell graph has a cycle	0.02
+---0LB_1RC1LD_1RA0RB_0LD1LB	V' fails: a sub-visit after unbounded growth on a + word	A fails at K=7: a cycle outside the glider	0.05
+---0LB_1RC1LD_1RA0RD_0LB1LB	V' fails: a sub-visit after unbounded growth on a + word	A fails at K=7: a cycle outside the glider	0.03
+---0LB_1RC1LD_1RA1RC_0LB1LB	V' fails: a sub-visit after unbounded growth on a + word	A fails at K=7: a cycle outside the glider	0.02
+---0LB_1RC1LD_1RA1RC_0RA1LB	V' fails: a sub-visit after unbounded growth on a + word	A fails at K=7: a cycle outside the glider	0.02
+---0LB_1RC1LD_1RB0LC_0LC0LA	V' fails: visit cell graph has a cycle	A fails at K=7: a cycle outside the glider	0.03
+---0LB_1RC1LD_1RB0LC_0RC0LA	V' fails: visit cell graph has a cycle	A fails at K=7: a cycle outside the glider	0.02
+---0LB_1RC1LD_1RC0LD_0RC0LA	V' fails: a sub-visit after unbounded growth on a + word	W fails: walk cell graph has a cycle	0.02
+---0LB_1RC1LD_1RC0RB_0LA1LB	V' fails: a sub-visit after unbounded growth on a + word	A fails at K=7: a cycle outside the glider	0.04
+---0LB_1RC1LD_1RC0RB_0LA1LC	V' fails: a sub-visit after unbounded growth on a + word	A fails at K=7: a cycle outside the glider	0.03
+---0LB_1RC1LD_1RD0LC_1LA0RC	V' fails: a sub-visit after unbounded growth on a + word	V' fails: a sub-visit after unbounded growth on a + word	0.05
+---0LB_1RC1RB_0RB1LD_1LA0LD	V' fails: a sub-visit after unbounded growth on a + word	pass K=3 fuel=3 cost=213	0.03
+---0LB_1RC1RB_1LD0RB_0LA0LC	A fails at K=7: a cycle outside the glider	V' fails: a sub-visit after unbounded growth on a + word	0.05
+---0LB_1RC1RB_1LD0RB_1LA0LC	A fails at K=7: a cycle outside the glider	V' fails: visit cell graph has a cycle	0.13
+---0LB_1RC1RB_1LD0RB_1LA0LD	A fails at K=7: a cycle outside the glider	V' fails: a sub-visit after unbounded growth on a + word	0.10
+---0LB_1RC1RD_0RC1RB_1LA0LD	V' fails: a sub-visit after unbounded growth on a + word	V' fails: a sub-visit after unbounded growth on a + word	0.17
+---0LB_1RC1RD_1LC1LD_0LA0RB	A fails at K=7: a cycle outside the glider	V' fails: a sub-visit after unbounded growth on a + word	0.04
+---0LB_1RC1RD_1LD0RB_1LA0LC	A fails at K=7: a cycle outside the glider	V' fails: a call cycle without net descent	0.06
+---0LB_1RC1RD_1RC0RB_1LA0LD	V' fails: a sub-visit after unbounded growth on a + word	pass K=3 fuel=4 cost=411	0.11
+---1LB_0LA0LC_1RC1RD_1LA0RC	pass K=5 fuel=3 cost=668	V' fails: a sub-visit after unbounded growth on a + word	0.07
+---1LB_0LA0LC_1RD0RC_1LA1RB	V' fails: visit cell graph has a cycle	pass K=3 fuel=4 cost=331	0.01
+---1LB_0LA0RC_1LC1LD_1RB0LA	V' fails: a sub-visit after unbounded growth on a + word	A fails at K=7: a cycle outside the glider	0.03
+---1LB_0LA0RC_1LC1LD_1RB0RA	V' fails: a sub-visit after unbounded growth on a + word	A fails at K=7: a cycle outside the glider	0.03
+---1LB_0LA0RC_1RB0RD_1LD1LC	A fails at K=7: a cycle outside the glider	V' fails: visit cell graph has a cycle	0.09
+---1LB_0LA0RC_1RB1LD_0LD1LC	V' fails: a sub-visit after unbounded growth on a + word	V' fails: a sub-visit after unbounded growth on a + word	0.39
+---1LB_0LA0RC_1RD1LC_1RB0RD	A fails at K=7: a cycle outside the glider	V' fails: a sub-visit after unbounded growth on a + word	0.04
+---1LB_0LA1LC_0RD1LA_1RC0LD	V' fails: a call cycle without net descent	A fails at K=7: a cycle outside the glider	0.04
+---1LB_0LA1LC_1LA0RD_1RD1RC	A fails at K=7: a cycle outside the glider	V' fails: a sub-visit after unbounded growth on a + word	0.07
+---1LB_0LA1LC_1LB1RD_1RB0RC	A fails at K=7: a cycle outside the glider	V' fails: a sub-visit after unbounded growth on a + word	0.05
+---1LB_0LA1LC_1LB1RD_1RC0RD	A fails at K=7: a cycle outside the glider	V' fails: a sub-visit after unbounded growth on a + word	0.03
+---1LB_0LA1LC_1LB1RD_1RD0RC	A fails at K=7: a cycle outside the glider	V' fails: a sub-visit after unbounded growth on a + word	0.08
+---1LB_0LA1LC_1RC0RD_1LB1RC	pass K=6 fuel=3 cost=1408	V' fails: a call cycle without net descent	0.03
+---1LB_0LA1LC_1RC1RD_1LA0RC	V' fails: a sub-visit after unbounded growth on a + word	V' fails: a sub-visit after unbounded growth on a + word	0.07
+---1LB_0LA1LC_1RD0LB_1LB1RC	V' fails: a sub-visit after unbounded growth on a + word	A fails at K=7: a cycle outside the glider	0.03
+---1LB_0LA1LC_1RD0LB_1RB1RC	V' fails: a sub-visit after unbounded growth on a + word	A fails at K=7: a cycle outside the glider	0.03
+---1LB_0LA1LC_1RD0LC_0RC1LA	V' fails: a call cycle without net descent	A fails at K=7: a cycle outside the glider	0.06
+---1LB_0LA1LC_1RD0RC_1RB0LD	A fails at K=7: a cycle outside the glider	pass K=3 fuel=4 cost=406	0.02
+---1LB_0LA1RC_1LA0RD_1RB0LD	A fails at K=7: a cycle outside the glider	V' fails: a sub-visit after unbounded growth on a + word	0.04
+---1LB_0LA1RC_1LA0RD_1RB1RB	A fails at K=7: a cycle outside the glider	V' fails: a sub-visit after unbounded growth on a + word	0.03
+---1LB_0LA1RC_1LA0RD_1RB1RC	A fails at K=7: a cycle outside the glider	V' fails: a sub-visit after unbounded growth on a + word	0.03
+---1LB_0LA1RC_1LA0RD_1RD1RC	A fails at K=7: a cycle outside the glider	V' fails: a sub-visit after unbounded growth on a + word	0.02
+---1LB_0LA1RC_1LC0RD_1RB0LD	A fails at K=7: a cycle outside the glider	V' fails: a sub-visit after unbounded growth on a + word	0.05
+---1LB_0LA1RC_1RD0LC_0RC0LA	V' fails: a sub-visit after unbounded growth on a + word	A fails at K=7: a cycle outside the glider	0.04
+---1LB_0LA1RC_1RD0LC_0RC1LA	V' fails: a sub-visit after unbounded growth on a + word	A fails at K=7: a cycle outside the glider	0.04
+---1LB_0LB0LC_1LA0RD_1RC1LD	pass K=3 fuel=3 cost=278	V' fails: a sub-visit after unbounded growth on a + word	0.08
+---1LB_0LB0RC_0RD0LA_1LD1RC	A fails at K=7: a cycle outside the glider	V' fails: a sub-visit after unbounded growth on a + word	0.06
+---1LB_0LB0RC_1LC1LD_1RB0LA	V' fails: a sub-visit after unbounded growth on a + word	A fails at K=7: a cycle outside the glider	0.04
+---1LB_0LB1LC_0LA0RD_1RC1LD	V' fails: a sub-visit after unbounded growth on a + word	V' fails: a sub-visit after unbounded growth on a + word	0.11
+---1LB_0LB1LC_0RD1LA_1RC0LD	V' fails: a call cycle without net descent	A fails at K=7: a cycle outside the glider	0.04
+---1LB_0LB1RC_1LA0RD_0RC1RB	A fails at K=7: a cycle outside the glider	V' fails: a call cycle without net descent	0.04
+---1LB_0LC0LB_0RD1LA_1RD0RB	pass K=3 fuel=3 cost=215	A fails at K=7: a cycle outside the glider	0.01
+---1LB_0LC0LB_1LA0RD_1RC1RD	A fails at K=7: a cycle outside the glider	V' fails: a sub-visit after unbounded growth on a + word	0.07
+---1LB_0LC0LB_1RD0LA_1RC0RC	V' fails: a sub-visit after unbounded growth on a + word	A fails at K=7: a cycle outside the glider	0.07
+---1LB_0LC0LB_1RD0LA_1RC0RD	V' fails: a sub-visit after unbounded growth on a + word	pass K=3 fuel=3 cost=353	0.05
+---1LB_0LC0LB_1RD1LA_1RC0RD	V' fails: a sub-visit after unbounded growth on a + word	pass K=3 fuel=3 cost=298	0.05
+---1LB_0LC0LC_0RD0LA_1RD0LB	V' fails: a sub-visit after unbounded growth on a + word	W fails: walk cell graph has a cycle	0.02
+---1LB_0LC0LC_0RD1LA_1LC1RD	V' fails: a sub-visit after unbounded growth on a + word	W fails: walk cell graph has a cycle	0.02
+---1LB_0LC0LC_1LA0RD_1RC1RD	A fails at K=7: a cycle outside the glider	V' fails: a sub-visit after unbounded growth on a + word	0.03
+---1LB_0LC0LD_1LA0RD_1RC1RB	A fails at K=7: a cycle outside the glider	V' fails: a sub-visit after unbounded growth on a + word	0.04
+---1LB_0LC0LD_1RD0LA_1RC0RD	V' fails: a sub-visit after unbounded growth on a + word	A fails at K=7: a cycle outside the glider	0.08
+---1LB_0LC0LD_1RD0LC_1RC0LA	V' fails: a sub-visit after unbounded growth on a + word	A fails at K=7: a cycle outside the glider	0.03
+---1LB_0LC0LD_1RD0RC_1RC0LA	V' fails: a sub-visit after unbounded growth on a + word	A fails at K=7: a cycle outside the glider	0.07
+---1LB_0LC0LD_1RD1RC_1LA0RC	A fails at K=7: a cycle outside the glider	V' fails: visit cell graph has a cycle	0.27
+---1LB_0LC0RA_0RD1LA_1LC1RD	V' fails: a sub-visit after unbounded growth on a + word	W fails: walk cell graph has a cycle	0.02
+---1LB_0LC0RA_1LA0RD_1RC1RD	A fails at K=7: a cycle outside the glider	V' fails: a sub-visit after unbounded growth on a + word	0.03
+---1LB_0LC0RB_1RC1RD_0LA1LD	V' fails: a call cycle without net descent	V' fails: visit cell graph has a cycle	0.04
+---1LB_0LC0RB_1RD0LA_1RC1LD	V' fails: a sub-visit after unbounded growth on a + word	V' fails: visit cell graph has a cycle	0.06
+---1LB_0LC0RB_1RD1LA_1RB0LA	A fails at K=7: a cycle outside the glider	V' fails: a sub-visit after unbounded growth on a + word	0.04
+---1LB_0LC0RB_1RD1LA_1RB0LB	A fails at K=7: a cycle outside the glider	V' fails: a sub-visit after unbounded growth on a + word	0.04
+---1LB_0LC0RB_1RD1LA_1RB0LC	A fails at K=7: a cycle outside the glider	V' fails: a sub-visit after unbounded growth on a + word	0.04
+---1LB_0LC0RB_1RD1LA_1RB0LD	V' fails: a sub-visit after unbounded growth on a + word	V' fails: a sub-visit after unbounded growth on a + word	0.04
+---1LB_0LC0RB_1RD1LA_1RB0RA	A fails at K=7: a cycle outside the glider	V' fails: a sub-visit after unbounded growth on a + word	0.04
+---1LB_0LC0RB_1RD1LA_1RB1RB	A fails at K=7: a cycle outside the glider	V' fails: a sub-visit after unbounded growth on a + word	0.04
+---1LB_0LC0RB_1RD1LA_1RB1RC	A fails at K=7: a cycle outside the glider	V' fails: a sub-visit after unbounded growth on a + word	0.06
+---1LB_0LC0RB_1RD1LA_1RB1RD	A fails at K=7: a cycle outside the glider	V' fails: a sub-visit after unbounded growth on a + word	0.05
+---1LB_0LC0RC_1LC1LD_1RB0LA	V' fails: a sub-visit after unbounded growth on a + word	A fails at K=7: a cycle outside the glider	0.04
+---1LB_0LC0RD_1LA0RD_1RC1RB	A fails at K=7: a cycle outside the glider	V' fails: a sub-visit after unbounded growth on a + word	0.04
+---1LB_0LC0RD_1LA1RC_1RC1RB	A fails at K=7: a cycle outside the glider	V' fails: a sub-visit after unbounded growth on a + word	0.07
+---1LB_0LC0RD_1RB0LA_1LD1LC	V' fails: a sub-visit after unbounded growth on a + word	A fails at K=7: a cycle outside the glider	0.03
+---1LB_0LC0RD_1RC1RD_1LA1RB	A fails at K=7: a cycle outside the glider	V' fails: a sub-visit after unbounded growth on a + word	0.03
+---1LB_0LC1LA_1LD0RD_1RC1RB	A fails at K=7: a cycle outside the glider	V' fails: visit cell graph has a cycle	0.29
+---1LB_0LC1LA_1RD0LC_1RC0LA	V' fails: a sub-visit after unbounded growth on a + word	pass K=3 fuel=2 cost=196	0.02
+---1LB_0LC1LA_1RD0LC_1RC1LA	V' fails: visit cell graph has a cycle	pass K=3 fuel=2 cost=180	0.02
+---1LB_0LC1LA_1RD0LC_1RC1RA	V' fails: visit cell graph has a cycle	A fails at K=7: a cycle outside the glider	0.03
+---1LB_0LC1LA_1RD0RC_1RC0LA	V' fails: a sub-visit after unbounded growth on a + word	pass K=3 fuel=4 cost=330	0.60
+---1LB_0LC1LB_1RD0LB_0RC1RA	V' fails: visit cell graph has a cycle	A fails at K=7: a cycle outside the glider	0.03
+---1LB_0LC1LB_1RD0LC_1RC1RA	V' fails: visit cell graph has a cycle	A fails at K=7: a cycle outside the glider	0.03
+---1LB_0LC1LC_0LA1RD_1RC0RD	A fails at K=7: a cycle outside the glider	V' fails: a sub-visit after unbounded growth on a + word	0.06
+---1LB_0LC1LC_1RD1LA_1LC0RB	V' fails: a sub-visit after unbounded growth on a + word	A fails at K=7: a cycle outside the glider	0.02
+---1LB_0LC1LC_1RD1LA_1LC1RD	V' fails: a sub-visit after unbounded growth on a + word	A fails at K=7: a cycle outside the glider	0.02
+---1LB_0LC1LD_0RD0LA_1RC0LD	V' fails: a sub-visit after unbounded growth on a + word	A fails at K=7: a cycle outside the glider	0.09
+---1LB_0LC1LD_0RD1LA_1RC0LD	V' fails: a call cycle without net descent	A fails at K=7: a cycle outside the glider	0.06
+---1LB_0LC1LD_1RC1RD_0LA0RC	V' fails: a sub-visit after unbounded growth on a + word	pass K=3 fuel=4 cost=251	0.02
+---1LB_0LC1LD_1RD0LC_1RC1LA	V' fails: visit cell graph has a cycle	A fails at K=7: a cycle outside the glider	0.03
+---1LB_0LC1LD_1RD0RC_1RC0LA	V' fails: a sub-visit after unbounded growth on a + word	A fails at K=7: a cycle outside the glider	0.11
+---1LB_0LC1RB_1LA0RD_1RC0RD	A fails at K=7: a cycle outside the glider	V' fails: a sub-visit after unbounded growth on a + word	0.03
+---1LB_0LC1RB_1LA0RD_1RC1RB	A fails at K=7: a cycle outside the glider	V' fails: a sub-visit after unbounded growth on a + word	0.04
+---1LB_0LC1RB_1LD0RC_1LC1LA	A fails at K=7: a cycle outside the glider	V' fails: visit cell graph has a cycle	0.03
+---1LB_0LC1RB_1RC0RD_1LB1RA	A fails at K=7: a cycle outside the glider	pass K=3 fuel=4 cost=363	0.01
+---1LB_0LC1RC_1LA0RD_1LB1RD	A fails at K=7: a cycle outside the glider	V' fails: a sub-visit after unbounded growth on a + word	0.04
+---1LB_0LC1RC_1LA0RD_1RC1RB	A fails at K=7: a cycle outside the glider	V' fails: a sub-visit after unbounded growth on a + word	0.04
+---1LB_0LC1RC_1LD0RC_1RB1LA	A fails at K=7: a cycle outside the glider	V' fails: visit cell graph has a cycle	0.04
+---1LB_0LC1RD_1LA1LC_1RB0RB	A fails at K=7: a cycle outside the glider	V' fails: a sub-visit after unbounded growth on a + word	0.10
+---1LB_0LC1RD_1RC1LD_1LA0RB	V' fails: a sub-visit after unbounded growth on a + word	V' fails: a sub-visit after unbounded growth on a + word	0.10
+---1LB_0RB0LC_1LA1RD_0RD1RC	A fails at K=7: a cycle outside the glider	V' fails: a sub-visit after unbounded growth on a + word	0.05
+---1LB_0RC0LA_1LC1LD_1RD1RB	V' fails: a sub-visit after unbounded growth on a + word	A fails at K=7: a cycle outside the glider	0.04
+---1LB_0RC0LA_1RD0LC_1RB1LD	V' fails: a sub-visit after unbounded growth on a + word	A fails at K=7: a cycle outside the glider	0.03
+---1LB_0RC0LA_1RD1LC_1LA1RB	V' fails: a sub-visit after unbounded growth on a + word	pass K=3 fuel=4 cost=283	0.02
+---1LB_0RC0LA_1RD1RC_1LB1LD	V' fails: a sub-visit after unbounded growth on a + word	A fails at K=7: a cycle outside the glider	0.03
+---1LB_0RC0LC_1LD1RC_1LB1LA	V' fails: a sub-visit after unbounded growth on a + word	W fails: walk cell graph has a cycle	0.02
+---1LB_0RC0LC_1LD1RC_1RC1LA	V' fails: a sub-visit after unbounded growth on a + word	W fails: walk cell graph has a cycle	0.02
+---1LB_0RC0LC_1LD1RC_1RD1LA	V' fails: a sub-visit after unbounded growth on a + word	W fails: walk cell graph has a cycle	0.02
+---1LB_0RC0LC_1RC0LD_0RC0LA	V' fails: a sub-visit after unbounded growth on a + word	W fails: walk cell graph has a cycle	0.02
+---1LB_0RC0LD_1LA1RC_1RB0LC	V' fails: a sub-visit after unbounded growth on a + word	V' fails: a sub-visit after unbounded growth on a + word	0.05
+---1LB_0RC0LD_1LD1RC_1RB1LA	V' fails: a sub-visit after unbounded growth on a + word	V' fails: visit cell graph has a cycle	0.02
+---1LB_0RC0LD_1RC0LB_0LC0LA	V' fails: a sub-visit after unbounded growth on a + word	W fails: walk cell graph has a cycle	0.02
+---1LB_0RC0LD_1RD0LC_1RC0LA	V' fails: a sub-visit after unbounded growth on a + word	A fails at K=7: a cycle outside the glider	0.03
+---1LB_0RC0RB_0LD1RC_1LD1LA	W fails: walk cell graph has a cycle	V' fails: visit cell graph has a cycle	0.02
+---1LB_0RC0RB_0RD1RC_1LD1LA	A fails at K=7: a cycle outside the glider	V' fails: visit cell graph has a cycle	0.02
+---1LB_0RC0RB_1LC0LD_1RB0LA	V' fails: a sub-visit after unbounded growth on a + word	V' fails: a sub-visit after unbounded growth on a + word	0.05
+---1LB_0RC0RB_1LC0LD_1RB1LA	pass K=5 fuel=4 cost=1206	pass K=5 fuel=4 cost=694	0.01
+---1LB_0RC0RB_1LD1RC_1LD1LA	A fails at K=7: a cycle outside the glider	V' fails: visit cell graph has a cycle	0.02
+---1LB_0RC0RB_1RB0LD_0LC1LA	V' fails: a sub-visit after unbounded growth on a + word	A fails at K=7: a cycle outside the glider	0.04
+---1LB_0RC1LA_1RD0LC_1RC0LA	V' fails: a sub-visit after unbounded growth on a + word	pass K=3 fuel=4 cost=250	0.01
+---1LB_0RC1LA_1RD0LC_1RC1LA	V' fails: visit cell graph has a cycle	pass K=3 fuel=4 cost=215	0.01
+---1LB_0RC1LA_1RD0LC_1RC1RA	V' fails: visit cell graph has a cycle	A fails at K=7: a cycle outside the glider	0.02
+---1LB_0RC1LB_1LC0LD_1RB1LA	pass K=3 fuel=3 cost=423	A fails at K=7: a cycle outside the glider	0.01
+---1LB_0RC1LB_1RD0LC_1RC1RA	V' fails: visit cell graph has a cycle	A fails at K=7: a cycle outside the glider	0.02
+---1LB_0RC1LC_0LD0LC_1RB0LA	pass K=6 fuel=4 cost=1969	A fails at K=7: a cycle outside the glider	0.02
+---1LB_0RC1LD_1LA1RC_1RD0LC	V' fails: a sub-visit after unbounded growth on a + word	W fails: walk cell graph has a cycle	0.03
+---1LB_0RC1LD_1RB0LC_0LA0LD	V' fails: a sub-visit after unbounded growth on a + word	A fails at K=7: a cycle outside the glider	0.06
+---1LB_0RC1LD_1RD0LC_1RC1LA	V' fails: visit cell graph has a cycle	A fails at K=7: a cycle outside the glider	0.03
+---1LB_0RC1LD_1RD1RC_0LB1LA	V' fails: a sub-visit after unbounded growth on a + word	W fails: walk cell graph has a cycle	0.02
+---1LB_0RC1RB_1LD0RB_0LC1LA	A fails at K=7: a cycle outside the glider	V' fails: visit cell graph has a cycle	0.04
+---1LB_0RC1RB_1LD0RC_1LC1LA	A fails at K=7: a cycle outside the glider	V' fails: visit cell graph has a cycle	0.03
+---1LB_0RC1RD_1RB0LC_1LA0LD	V' fails: visit cell graph has a cycle	V' fails: a sub-visit after unbounded growth on a + word	0.76
+---1LB_0RC1RD_1RB1RC_1LA0LD	V' fails: visit cell graph has a cycle	V' fails: a sub-visit after unbounded growth on a + word	0.37
+---1LB_1LA0LC_0LA0RD_1RC1RD	A fails at K=7: a cycle outside the glider	V' fails: a sub-visit after unbounded growth on a + word	0.08
+---1LB_1LA0LC_0LB1RD_0RC1RC	V' fails: visit cell graph has a cycle	V' fails: a sub-visit after unbounded growth on a + word	0.02
+---1LB_1LA0LC_0LD0RD_1RD1RB	pass K=3 fuel=4 cost=358	V' fails: a sub-visit after unbounded growth on a + word	0.03
+---1LB_1LA0LC_1LA0RD_1RC1RD	A fails at K=7: a cycle outside the glider	V' fails: a sub-visit after unbounded growth on a + word	0.04
+---1LB_1LA0LC_1LB0RD_1RC1LD	A fails at K=7: a cycle outside the glider	V' fails: a sub-visit after unbounded growth on a + word	0.14
+---1LB_1LA0LC_1LB0RD_1RC1RD	A fails at K=7: a cycle outside the glider	V' fails: a sub-visit after unbounded growth on a + word	0.05
+---1LB_1LA0LC_1LB1RD_0RC1RB	A fails at K=7: a cycle outside the glider	V' fails: a sub-visit after unbounded growth on a + word	0.04
+---1LB_1LA0LC_1LB1RD_0RD1RC	A fails at K=7: a cycle outside the glider	V' fails: a sub-visit after unbounded growth on a + word	0.05
+---1LB_1LA0LC_1RC0RD_1LB1RD	A fails at K=7: a cycle outside the glider	V' fails: a sub-visit after unbounded growth on a + word	0.03
+---1LB_1LA0LC_1RD0LB_0RC1RB	pass K=3 fuel=3 cost=179	pass K=3 fuel=3 cost=389	0.00
+---1LB_1LA0LC_1RD0LC_0RC0LA	V' fails: a sub-visit after unbounded growth on a + word	A fails at K=7: a cycle outside the glider	0.25
+---1LB_1LA0LC_1RD0LC_1RC0RA	V' fails: visit cell graph has a cycle	A fails at K=7: a cycle outside the glider	0.03
+---1LB_1LA0RC_1RB0LD_1RD1LC	V' fails: a sub-visit after unbounded growth on a + word	V' fails: a sub-visit after unbounded growth on a + word	0.04
+---1LB_1LA1LC_1RD0LB_0RC1RD	V' fails: a sub-visit after unbounded growth on a + word	A fails at K=7: a cycle outside the glider	0.09
+---1LB_1LA1LC_1RD0LB_1LB1RC	V' fails: a sub-visit after unbounded growth on a + word	A fails at K=7: a cycle outside the glider	0.02
+---1LB_1LA1LC_1RD0LB_1RB1RC	V' fails: a sub-visit after unbounded growth on a + word	A fails at K=7: a cycle outside the glider	0.03
+---1LB_1LA1LC_1RD0LC_0RC0LA	V' fails: a sub-visit after unbounded growth on a + word	A fails at K=7: a cycle outside the glider	0.41
+---1LB_1LA1RC_1LD0RC_1RB0LD	A fails at K=7: a cycle outside the glider	V' fails: visit cell graph has a cycle	0.04
+---1LB_1LA1RC_1RD0LC_0RC0LA	V' fails: a sub-visit after unbounded growth on a + word	A fails at K=7: a cycle outside the glider	0.28
+---1LB_1LB0LC_0LA0RD_1RC1RD	A fails at K=7: a cycle outside the glider	V' fails: a sub-visit after unbounded growth on a + word	0.09
+---1LB_1LB0LC_1LA0RD_1RC1RD	A fails at K=7: a cycle outside the glider	V' fails: a sub-visit after unbounded growth on a + word	0.05
+---1LB_1LB0LC_1LA0RD_1RD1RC	A fails at K=7: a cycle outside the glider	V' fails: a sub-visit after unbounded growth on a + word	0.05
+---1LB_1LB0LC_1LA1RD_0RC1RC	A fails at K=7: a cycle outside the glider	V' fails: a sub-visit after unbounded growth on a + word	0.04
+---1LB_1LB0RC_1RB0LD_1LC0LA	V' fails: a sub-visit after unbounded growth on a + word	V' fails: a call cycle without net descent	0.05
+---1LB_1LB0RC_1RB0LD_1LC1LA	V' fails: a sub-visit after unbounded growth on a + word	V' fails: a call cycle without net descent	0.04
+---1LB_1LB1LC_1RD0LC_1RC0RA	V' fails: visit cell graph has a cycle	A fails at K=7: a cycle outside the glider	0.03
+---1LB_1LC0LA_1RD0LB_0RC1RD	V' fails: a sub-visit after unbounded growth on a + word	A fails at K=7: a cycle outside the glider	0.03
+---1LB_1LC0LA_1RD0LB_1LD0RC	V' fails: a sub-visit after unbounded growth on a + word	V' fails: a call cycle without net descent	0.05
+---1LB_1LC0LA_1RD1LD_1RB0RD	V' fails: a sub-visit after unbounded growth on a + word	V' fails: visit cell graph has a cycle	0.08
+---1LB_1LC0LA_1RD1RC_0LA1RB	A fails at K=7: a cycle outside the glider	pass K=3 fuel=3 cost=340	0.01
+---1LB_1LC0LA_1RD1RC_0LB1RB	V' fails: visit cell graph has a cycle	pass K=3 fuel=3 cost=316	0.01
+---1LB_1LC0LA_1RD1RC_1LA1RB	A fails at K=7: a cycle outside the glider	pass K=3 fuel=3 cost=344	0.01
+---1LB_1LC0LA_1RD1RC_1LB1RB	V' fails: visit cell graph has a cycle	pass K=3 fuel=3 cost=325	0.01
+---1LB_1LC0LA_1RD1RC_1RB0LD	V' fails: a sub-visit after unbounded growth on a + word	A fails at K=7: a cycle outside the glider	0.05
+---1LB_1LC0LB_0LA1RD_1RC0RD	A fails at K=7: a cycle outside the glider	V' fails: a sub-visit after unbounded growth on a + word	0.07
+---1LB_1LC0LB_1RD0LA_0LA0RB	pass K=3 fuel=3 cost=201	V' fails: a call cycle without net descent	0.01
+---1LB_1LC0LB_1RD0LA_0LC0RB	pass K=3 fuel=3 cost=205	V' fails: a call cycle without net descent	0.01
+---1LB_1LC0LB_1RD0LA_0LD0RB	pass K=3 fuel=3 cost=316	V' fails: a call cycle without net descent	0.01
+---1LB_1LC0LB_1RD0LA_0RA0RB	pass K=3 fuel=3 cost=204	V' fails: a call cycle without net descent	0.01
+---1LB_1LC0LB_1RD0LA_0RB0RB	pass K=3 fuel=3 cost=203	V' fails: a call cycle without net descent	0.01
+---1LB_1LC0LB_1RD0LA_0RD0RB	pass K=3 fuel=3 cost=204	V' fails: a call cycle without net descent	0.01
+---1LB_1LC0LB_1RD0LA_0RD1RC	V' fails: a sub-visit after unbounded growth on a + word	pass K=3 fuel=3 cost=353	0.13
+---1LB_1LC0LB_1RD0LA_1LA0RB	pass K=3 fuel=3 cost=201	V' fails: a call cycle without net descent	0.01
+---1LB_1LC0LB_1RD0LA_1LB0RB	pass K=3 fuel=3 cost=211	V' fails: a call cycle without net descent	0.01
+---1LB_1LC0LB_1RD0LA_1LC0RB	pass K=3 fuel=3 cost=205	V' fails: a call cycle without net descent	0.01
+---1LB_1LC0LB_1RD0LA_1LD0RB	pass K=3 fuel=4 cost=278	V' fails: a call cycle without net descent	0.01
+---1LB_1LC0LB_1RD0LA_1RA0RB	pass K=3 fuel=3 cost=205	V' fails: a call cycle without net descent	0.01
+---1LB_1LC0LB_1RD0LA_1RD0RB	pass K=3 fuel=3 cost=207	V' fails: a call cycle without net descent	0.01
+---1LB_1LC0LB_1RD1LA_0LC0RB	pass K=3 fuel=3 cost=205	V' fails: a call cycle without net descent	0.01
+---1LB_1LC0LB_1RD1LA_0RD0RB	pass K=3 fuel=3 cost=204	V' fails: a call cycle without net descent	0.01
+---1LB_1LC0LB_1RD1LA_1LB0RB	pass K=3 fuel=3 cost=211	V' fails: a call cycle without net descent	0.01
+---1LB_1LC0LB_1RD1LA_1LC0RB	pass K=3 fuel=3 cost=205	V' fails: a call cycle without net descent	0.01
+---1LB_1LC0LB_1RD1LA_1RB0RB	pass K=3 fuel=3 cost=203	V' fails: a call cycle without net descent	0.01
+---1LB_1LC0LB_1RD1LA_1RD0RB	pass K=3 fuel=3 cost=207	V' fails: a call cycle without net descent	0.01
+---1LB_1LC0LC_0RD1LA_0RA1RD	V' fails: a sub-visit after unbounded growth on a + word	W fails: walk cell graph has a cycle	0.02
+---1LB_1LC0LC_0RD1LA_1LC1RD	V' fails: a sub-visit after unbounded growth on a + word	W fails: walk cell graph has a cycle	0.02
+---1LB_1LC0LC_0RD1LB_0RA1RD	V' fails: a sub-visit after unbounded growth on a + word	W fails: walk cell graph has a cycle	0.02
+---1LB_1LC0LC_1LA1RD_0RC1RC	A fails at K=7: a cycle outside the glider	V' fails: a sub-visit after unbounded growth on a + word	0.04
+---1LB_1LC0LC_1RD0LA_1RC0RD	V' fails: a sub-visit after unbounded growth on a + word	A fails at K=7: a cycle outside the glider	0.11
+---1LB_1LC0LD_0RD0LA_1RC1RD	V' fails: a sub-visit after unbounded growth on a + word	A fails at K=7: a cycle outside the glider	0.19
+---1LB_1LC0LD_0RD1LA_1LC1RD	V' fails: a sub-visit after unbounded growth on a + word	A fails at K=7: a cycle outside the glider	0.02
+---1LB_1LC0LD_0RD1RD_1LA1RC	A fails at K=7: a cycle outside the glider	V' fails: a sub-visit after unbounded growth on a + word	0.04
+---1LB_1LC0LD_1RC0RD_1LA1RD	V' fails: a sub-visit after unbounded growth on a + word	V' fails: a sub-visit after unbounded growth on a + word	0.04
+---1LB_1LC0LD_1RD0RC_1LA1RD	V' fails: a sub-visit after unbounded growth on a + word	V' fails: a sub-visit after unbounded growth on a + word	0.05
+---1LB_1LC0RA_0RD0LA_1LA1RD	V' fails: a sub-visit after unbounded growth on a + word	W fails: walk cell graph has a cycle	0.02
+---1LB_1LC0RB_1LB1LD_1LA1RD	A fails at K=7: a cycle outside the glider	V' fails: visit cell graph has a cycle	0.04
+---1LB_1LC0RB_1LD1LA_1LC1RD	A fails at K=7: a cycle outside the glider	V' fails: visit cell graph has a cycle	0.03
+---1LB_1LC0RB_1LD1RC_1LB1LA	A fails at K=7: a cycle outside the glider	V' fails: visit cell graph has a cycle	0.04
+---1LB_1LC0RB_1LD1RC_1RD1LA	A fails at K=7: a cycle outside the glider	V' fails: visit cell graph has a cycle	0.06
+---1LB_1LC0RB_1RD0LB_1RA0RC	V' fails: a sub-visit after unbounded growth on a + word	A fails at K=7: a cycle outside the glider	0.04
+---1LB_1LC0RC_1LB1LD_1RB0LA	V' fails: a sub-visit after unbounded growth on a + word	A fails at K=7: a cycle outside the glider	0.03
+---1LB_1LC0RC_1LC1LD_1RB0LA	V' fails: a sub-visit after unbounded growth on a + word	A fails at K=7: a cycle outside the glider	0.03
+---1LB_1LC0RC_1LD0RD_0LA1RB	A fails at K=7: a cycle outside the glider	V' fails: a sub-visit after unbounded growth on a + word	0.04
+---1LB_1LC0RD_0LA0LB_1RB1LD	A fails at K=7: a cycle outside the glider	V' fails: a sub-visit after unbounded growth on a + word	0.30
+---1LB_1LC0RD_0LB1LA_0RB1RD	A fails at K=7: a cycle outside the glider	V' fails: a sub-visit after unbounded growth on a + word	0.15
+---1LB_1LC0RD_0LC1LA_0RB1RD	A fails at K=7: a cycle outside the glider	V' fails: a sub-visit after unbounded growth on a + word	0.15
+---1LB_1LC0RD_1LA0LB_1RB1LD	A fails at K=7: a cycle outside the glider	V' fails: visit cell graph has a cycle	0.24
+---1LB_1LC0RD_1LA0LB_1RB1RD	A fails at K=7: a cycle outside the glider	V' fails: a sub-visit after unbounded growth on a + word	0.15
+---1LB_1LC0RD_1LA0LC_1RB1LD	V' fails: a sub-visit after unbounded growth on a + word	V' fails: a sub-visit after unbounded growth on a + word	0.08
+---1LB_1LC0RD_1LA0LC_1RD1RB	A fails at K=7: a cycle outside the glider	V' fails: a sub-visit after unbounded growth on a + word	0.31
+---1LB_1LC0RD_1RB0LA_1LD1LC	V' fails: a sub-visit after unbounded growth on a + word	A fails at K=7: a cycle outside the glider	0.03
+---1LB_1LC0RD_1RB0LA_1LD1RC	V' fails: a sub-visit after unbounded growth on a + word	V' fails: visit cell graph has a cycle	0.04
+---1LB_1LC1LA_1LD1RC_0RC0LA	V' fails: a call cycle without net descent	A fails at K=7: a cycle outside the glider	0.02
+---1LB_1LC1LA_1LD1RC_0RC0LB	V' fails: a call cycle without net descent	A fails at K=7: a cycle outside the glider	0.02
+---1LB_1LC1LA_1RD0LA_1LC1RD	V' fails: a call cycle without net descent	A fails at K=7: a cycle outside the glider	0.02
+---1LB_1LC1LA_1RD0LB_1LC1RD	V' fails: a call cycle without net descent	A fails at K=7: a cycle outside the glider	0.02
+---1LB_1LC1LA_1RD0LB_1LD0RC	V' fails: a sub-visit after unbounded growth on a + word	V' fails: a call cycle without net descent	0.04
+---1LB_1LC1LA_1RD0LB_1RB0RD	V' fails: a call cycle without net descent	pass K=3 fuel=3 cost=287	0.02
+---1LB_1LC1LA_1RD0RC_1LA1RD	A fails at K=7: a cycle outside the glider	V' fails: a sub-visit after unbounded growth on a + word	0.03
+---1LB_1LC1LB_1RD0LC_1RC0RA	V' fails: visit cell graph has a cycle	A fails at K=7: a cycle outside the glider	0.03
+---1LB_1LC1LC_0RD0LA_1LA1RD	V' fails: a sub-visit after unbounded growth on a + word	W fails: walk cell graph has a cycle	0.02
+---1LB_1LC1LD_0RD0LB_1LA1RC	pass K=3 fuel=3 cost=214	A fails at K=7: a cycle outside the glider	0.01
+---1LB_1LC1LD_1RD0LB_1RA0RC	V' fails: a sub-visit after unbounded growth on a + word	A fails at K=7: a cycle outside the glider	0.04
+---1LB_1LC1RB_0LD0LA_1RD0RB	pass K=5 fuel=3 cost=988	pass K=4 fuel=3 cost=507	0.01
+---1LB_1LC1RB_1RD0LA_1RC0RD	pass K=3 fuel=4 cost=396	pass K=4 fuel=3 cost=568	0.00
+---1LB_1LC1RB_1RD0LB_1RA0RC	V' fails: visit cell graph has a cycle	A fails at K=7: a cycle outside the glider	0.14
+---1LB_1LC1RC_0RD0LA_1RD1RB	A fails at K=7: a cycle outside the glider	A fails at K=7: a cycle outside the glider	0.05
+---1LB_1LC1RC_1RD0LA_0RD0LB	V' fails: a sub-visit after unbounded growth on a + word	pass K=3 fuel=5 cost=356	0.04
+---1LB_1LC1RC_1RD0LA_0RD1RB	pass K=3 fuel=3 cost=385	V' fails: a sub-visit after unbounded growth on a + word	0.05
+---1LB_1LC1RC_1RD0LA_1LA0RB	V' fails: visit cell graph has a cycle	V' fails: a call cycle without net descent	0.21
+---1LB_1LC1RC_1RD0LA_1LC0RB	V' fails: visit cell graph has a cycle	V' fails: a call cycle without net descent	0.21
+---1LB_1LC1RC_1RD0LA_1RB0RB	V' fails: visit cell graph has a cycle	V' fails: a call cycle without net descent	0.48
+---1LB_1LC1RD_0LA0LA_0RB1RD	A fails at K=7: a cycle outside the glider	V' fails: a sub-visit after unbounded growth on a + word	0.02
+---1LB_1LC1RD_0LA0LB_0RB1RB	A fails at K=7: a cycle outside the glider	V' fails: a sub-visit after unbounded growth on a + word	0.04
+---1LB_1LC1RD_0LA0LC_0RB1RD	A fails at K=7: a cycle outside the glider	V' fails: a sub-visit after unbounded growth on a + word	0.05
+---1LB_1LC1RD_0LA0LD_1LD0RB	A fails at K=7: a cycle outside the glider	V' fails: a sub-visit after unbounded growth on a + word	0.09
+---1LB_1LC1RD_0LA0RD_1RA0RB	A fails at K=7: a cycle outside the glider	V' fails: a sub-visit after unbounded growth on a + word	0.03
+---1LB_1LC1RD_0LA1LD_1LD0RB	A fails at K=7: a cycle outside the glider	V' fails: a sub-visit after unbounded growth on a + word	0.05
+---1LB_1LC1RD_0LA1RA_1LD0RB	A fails at K=7: a cycle outside the glider	V' fails: a sub-visit after unbounded growth on a + word	0.04
+---1LB_1LC1RD_0LA1RD_1LD0RB	A fails at K=7: a cycle outside the glider	V' fails: a sub-visit after unbounded growth on a + word	0.03
+---1LB_1LC1RD_1LA0LB_1RA0RB	A fails at K=7: a cycle outside the glider	V' fails: a sub-visit after unbounded growth on a + word	0.03
+---1LB_1LC1RD_1LA0LB_1RD0RB	A fails at K=7: a cycle outside the glider	V' fails: a sub-visit after unbounded growth on a + word	0.04
+---1LB_1LC1RD_1LA0LC_1RB0RB	A fails at K=7: a cycle outside the glider	V' fails: a sub-visit after unbounded growth on a + word	0.07
+---1LB_1LC1RD_1LD0LA_0RB1RB	V' fails: a sub-visit after unbounded growth on a + word	A fails at K=7: a cycle outside the glider	0.06
+---1LB_1LC1RD_1LD0LB_1LA0RB	A fails at K=7: a cycle outside the glider	V' fails: a sub-visit after unbounded growth on a + word	0.20
+---1LB_1LC1RD_1LD0LD_1LA0RB	A fails at K=7: a cycle outside the glider	V' fails: a sub-visit after unbounded growth on a + word	0.09
+---1LB_1LC1RD_1RA0LA_1RB0RB	A fails at K=7: a cycle outside the glider	V' fails: a sub-visit after unbounded growth on a + word	0.03
+---1LB_1LC1RD_1RA0LD_1LA0RB	V' fails: a sub-visit after unbounded growth on a + word	V' fails: a sub-visit after unbounded growth on a + word	0.07
+---1LB_1LC1RD_1RB1LD_1LA0RB	A fails at K=7: a cycle outside the glider	V' fails: visit cell graph has a cycle	0.08
+---1LB_1LC1RD_1RC1LD_1LA0RB	A fails at K=7: a cycle outside the glider	V' fails: a sub-visit after unbounded growth on a + word	0.05
+---1LB_1LC1RD_1RD0LA_1RB0RB	A fails at K=7: a cycle outside the glider	V' fails: a sub-visit after unbounded growth on a + word	0.03
+---1LB_1LC1RD_1RD0LD_1LA0RB	V' fails: a sub-visit after unbounded growth on a + word	V' fails: a sub-visit after unbounded growth on a + word	0.06
+---1LB_1RA0LC_0RD0LA_1RD0LB	V' fails: a sub-visit after unbounded growth on a + word	W fails: walk cell graph has a cycle	0.02
+---1LB_1RA0LC_0RD1LA_1LC1RD	V' fails: a sub-visit after unbounded growth on a + word	W fails: walk cell graph has a cycle	0.02
+---1LB_1RA0LC_1LA0RD_1RC1RD	A fails at K=7: a cycle outside the glider	V' fails: a sub-visit after unbounded growth on a + word	0.03
+---1LB_1RA1LC_0LA1RD_1RC0RD	A fails at K=7: a cycle outside the glider	pass K=5 fuel=3 cost=822	0.02
+---1LB_1RA1LC_0RD0LA_1LA1RD	V' fails: a sub-visit after unbounded growth on a + word	W fails: walk cell graph has a cycle	0.02
+---1LB_1RA1LC_0RD0LD_1LA1RD	V' fails: a sub-visit after unbounded growth on a + word	W fails: walk cell graph has a cycle	0.02
+---1LB_1RB0LC_1LA1RD_0RC1RC	A fails at K=7: a cycle outside the glider	V' fails: a call cycle without net descent	0.03
+---1LB_1RB0RC_0LD0LC_0LB1LA	V' fails: a sub-visit after unbounded growth on a + word	A fails at K=7: a cycle outside the glider	0.03
+---1LB_1RB0RC_1LD0RB_0LD1LA	V' fails: a sub-visit after unbounded growth on a + word	pass K=3 fuel=3 cost=295	0.05
+---1LB_1RB0RC_1RC0LD_0LA1LA	V' fails: a call cycle without net descent	A fails at K=7: a cycle outside the glider	0.02
+---1LB_1RB1LC_1RD0LD_1LA1RD	V' fails: a sub-visit after unbounded growth on a + word	A fails at K=7: a cycle outside the glider	0.03
+---1LB_1RB1RC_1LD0RB_0LA0LD	A fails at K=7: a cycle outside the glider	V' fails: a sub-visit after unbounded growth on a + word	0.16
+---1LB_1RC0LA_0LD0RC_1RB1LD	A fails at K=7: a cycle outside the glider	V' fails: a sub-visit after unbounded growth on a + word	0.07
+---1LB_1RC0LA_0LD1RB_0RC1LD	W fails: walk cell graph has a cycle	W fails: walk cell graph has a cycle	0.02
+---1LB_1RC0LA_0LD1RB_1RB1LD	W fails: walk cell graph has a cycle	pass K=4 fuel=2 cost=370	0.01
+---1LB_1RC0LA_1LA0RD_1RB1RD	pass K=4 fuel=3 cost=315	pass K=3 fuel=3 cost=243	0.00
+---1LB_1RC0LA_1LA1RD_0RD1RC	A fails at K=7: a cycle outside the glider	V' fails: a sub-visit after unbounded growth on a + word	0.02
+---1LB_1RC0LA_1LD0RD_1RB1LC	V' fails: a sub-visit after unbounded growth on a + word	V' fails: a call cycle without net descent	0.04
+---1LB_1RC0LA_1LD0RD_1RB1LD	A fails at K=7: a cycle outside the glider	V' fails: a sub-visit after unbounded growth on a + word	0.04
+---1LB_1RC0LA_1LD1RB_0RC1LD	V' fails: a sub-visit after unbounded growth on a + word	pass K=4 fuel=5 cost=433	0.02
+---1LB_1RC0LA_1LD1RB_1LC0RD	V' fails: a sub-visit after unbounded growth on a + word	V' fails: a sub-visit after unbounded growth on a + word	0.04
+---1LB_1RC0LA_1LD1RB_1RB1LD	V' fails: a sub-visit after unbounded growth on a + word	pass K=4 fuel=2 cost=352	0.02
+---1LB_1RC0LA_1RB0LD_1LC0LC	V' fails: a sub-visit after unbounded growth on a + word	pass K=3 fuel=2 cost=206	0.02
+---1LB_1RC0LA_1RD0LC_1RB0LC	V' fails: a sub-visit after unbounded growth on a + word	A fails at K=7: a cycle outside the glider	0.03
+---1LB_1RC0LA_1RD0LC_1RB0RC	V' fails: a sub-visit after unbounded growth on a + word	A fails at K=7: a cycle outside the glider	0.10
+---1LB_1RC0LA_1RD0LC_1RB0RD	V' fails: a sub-visit after unbounded growth on a + word	A fails at K=7: a cycle outside the glider	0.07
+---1LB_1RC0LA_1RD0LC_1RB1RB	V' fails: a sub-visit after unbounded growth on a + word	A fails at K=7: a cycle outside the glider	0.03
+---1LB_1RC0LA_1RD0RC_1LB1RB	pass K=5 fuel=2 cost=442	pass K=5 fuel=3 cost=707	0.01
+---1LB_1RC0LA_1RD1LC_1RB0LD	V' fails: visit cell graph has a cycle	A fails at K=7: a cycle outside the glider	0.05
+---1LB_1RC0LA_1RD1LD_1RB0LD	V' fails: visit cell graph has a cycle	A fails at K=7: a cycle outside the glider	0.03
+---1LB_1RC0LA_1RD1RB_1LB0LD	V' fails: a sub-visit after unbounded growth on a + word	A fails at K=7: a cycle outside the glider	0.03
+---1LB_1RC0LA_1RD1RC_1LB1LD	V' fails: a sub-visit after unbounded growth on a + word	A fails at K=7: a cycle outside the glider	0.02
+---1LB_1RC0LA_1RD1RC_1RB0LD	V' fails: a sub-visit after unbounded growth on a + word	A fails at K=7: a cycle outside the glider	0.03
+---1LB_1RC0LB_0RB0LD_1LA0LD	V' fails: a sub-visit after unbounded growth on a + word	A fails at K=7: a cycle outside the glider	0.09
+---1LB_1RC0LB_0RB0LD_1LA1LD	V' fails: a sub-visit after unbounded growth on a + word	A fails at K=7: a cycle outside the glider	0.55
+---1LB_1RC0LB_0RB1LD_0LA0LD	V' fails: a sub-visit after unbounded growth on a + word	A fails at K=7: a cycle outside the glider	0.08
+---1LB_1RC0LB_0RB1LD_1LA0LD	pass K=6 fuel=5 cost=1866	A fails at K=7: a cycle outside the glider	0.06
+---1LB_1RC0LB_0RD1RB_1RD1LA	V' fails: a call cycle without net descent	A fails at K=7: a cycle outside the glider	0.03
+---1LB_1RC0LB_1LA1RD_0RA0RB	V' fails: a sub-visit after unbounded growth on a + word	V' fails: a call cycle without net descent	0.05
+---1LB_1RC0LB_1LA1RD_0RC0RB	V' fails: a sub-visit after unbounded growth on a + word	V' fails: a call cycle without net descent	0.05
+---1LB_1RC0LB_1LA1RD_1RA0RB	V' fails: a sub-visit after unbounded growth on a + word	V' fails: a call cycle without net descent	0.05
+---1LB_1RC0LB_1LD0RB_0LA0LC	V' fails: a sub-visit after unbounded growth on a + word	V' fails: visit cell graph has a cycle	0.89
+---1LB_1RC0LB_1LD0RB_1LA0LC	V' fails: a sub-visit after unbounded growth on a + word	V' fails: a sub-visit after unbounded growth on a + word	0.05
+---1LB_1RC0LB_1RB0RD_1LA0LD	V' fails: a call cycle without net descent	A fails at K=7: a cycle outside the glider	0.05
+---1LB_1RC0LB_1RB0RD_1LA1LD	V' fails: visit cell graph has a cycle	A fails at K=7: a cycle outside the glider	0.06
+---1LB_1RC0LB_1RB1RD_1RA1LD	V' fails: visit cell graph has a cycle	A fails at K=7: a cycle outside the glider	0.05
+---1LB_1RC0LB_1RD0LA_1RB---	V' fails: a call cycle without net descent	A fails at K=7: a cycle outside the glider	0.03
+---1LB_1RC0LB_1RD0LA_1RB0RA	V' fails: a call cycle without net descent	A fails at K=7: a cycle outside the glider	0.04
+---1LB_1RC0LB_1RD0LA_1RB0RC	V' fails: a call cycle without net descent	A fails at K=7: a cycle outside the glider	0.05
+---1LB_1RC0LB_1RD0LA_1RB1RA	V' fails: a call cycle without net descent	A fails at K=7: a cycle outside the glider	0.03
+---1LB_1RC0LB_1RD0RB_1LA0RA	V' fails: a sub-visit after unbounded growth on a + word	V' fails: a call cycle without net descent	0.06
+---1LB_1RC0LB_1RD0RD_1RB0LA	V' fails: a call cycle without net descent	A fails at K=7: a cycle outside the glider	0.04
+---1LB_1RC0LB_1RD0RD_1RB1LA	V' fails: visit cell graph has a cycle	A fails at K=7: a cycle outside the glider	0.04
+---1LB_1RC0LB_1RD1LA_1RB0RC	V' fails: visit cell graph has a cycle	A fails at K=7: a cycle outside the glider	0.04
+---1LB_1RC0LB_1RD1LA_1RB1RA	V' fails: visit cell graph has a cycle	A fails at K=7: a cycle outside the glider	0.04
+---1LB_1RC0LB_1RD1RA_1RB0LA	V' fails: a call cycle without net descent	A fails at K=7: a cycle outside the glider	0.04
+---1LB_1RC0LB_1RD1RA_1RB1LA	V' fails: visit cell graph has a cycle	A fails at K=7: a cycle outside the glider	0.04
+---1LB_1RC0LC_0LA0RD_1RB0LD	V' fails: a sub-visit after unbounded growth on a + word	A fails at K=7: a cycle outside the glider	0.03
+---1LB_1RC0LC_0LD1RD_1LA0RB	pass K=6 fuel=5 cost=3220	V' fails: visit cell graph has a cycle	0.43
+---1LB_1RC0LC_1LA0RD_0LB1RB	A fails at K=7: a cycle outside the glider	V' fails: a sub-visit after unbounded growth on a + word	0.08
+---1LB_1RC0LC_1LA0RD_0RB1RB	A fails at K=7: a cycle outside the glider	V' fails: a sub-visit after unbounded growth on a + word	0.03
+---1LB_1RC0LC_1LA0RD_1RC1RB	A fails at K=7: a cycle outside the glider	V' fails: visit cell graph has a cycle	0.05
+---1LB_1RC0LC_1LA0RD_1RC1RD	A fails at K=7: a cycle outside the glider	V' fails: visit cell graph has a cycle	0.05
+---1LB_1RC0LC_1LA1RD_0RC1RC	A fails at K=7: a cycle outside the glider	V' fails: a sub-visit after unbounded growth on a + word	0.04
+---1LB_1RC0LC_1LA1RD_1LA0RB	V' fails: visit cell graph has a cycle	V' fails: a call cycle without net descent	0.25
+---1LB_1RC0LC_1LA1RD_1LB0RB	V' fails: visit cell graph has a cycle	V' fails: a call cycle without net descent	0.27
+---1LB_1RC0LC_1LA1RD_1LD0RB	V' fails: a sub-visit after unbounded growth on a + word	V' fails: a call cycle without net descent	0.04
+---1LB_1RC0LC_1LD1RC_0LB1LA	V' fails: a sub-visit after unbounded growth on a + word	A fails at K=7: a cycle outside the glider	0.03
+---1LB_1RC0LC_1LD1RC_0RA1LA	V' fails: a sub-visit after unbounded growth on a + word	A fails at K=7: a cycle outside the glider	0.02
+---1LB_1RC0LC_1LD1RC_0RC1LA	V' fails: a sub-visit after unbounded growth on a + word	A fails at K=7: a cycle outside the glider	0.02
+---1LB_1RC0LC_1LD1RC_1RB1LA	V' fails: a sub-visit after unbounded growth on a + word	A fails at K=7: a cycle outside the glider	0.03
+---1LB_1RC0LC_1LD1RC_1RC1LA	V' fails: a sub-visit after unbounded growth on a + word	A fails at K=7: a cycle outside the glider	0.02
+---1LB_1RC0LC_1LD1RC_1RD1LA	V' fails: a sub-visit after unbounded growth on a + word	A fails at K=7: a cycle outside the glider	0.03
+---1LB_1RC0LC_1RD0LA_0RB1RB	V' fails: a sub-visit after unbounded growth on a + word	A fails at K=7: a cycle outside the glider	0.08
+---1LB_1RC0LD_0LA0RB_1LC1LD	V' fails: a sub-visit after unbounded growth on a + word	V' fails: a call cycle without net descent	0.09
+---1LB_1RC0LD_0LD0RB_0LA1LD	V' fails: a sub-visit after unbounded growth on a + word	V' fails: a sub-visit after unbounded growth on a + word	0.15
+---1LB_1RC0LD_0RA0RB_0LA1LD	V' fails: a sub-visit after unbounded growth on a + word	A fails at K=7: a cycle outside the glider	0.07
+---1LB_1RC0LD_0RA0RB_1LB1RD	V' fails: a sub-visit after unbounded growth on a + word	A fails at K=7: a cycle outside the glider	0.08
+---1LB_1RC0LD_0RB0LA_1RC1LC	V' fails: a sub-visit after unbounded growth on a + word	A fails at K=7: a cycle outside the glider	0.06
+---1LB_1RC0LD_0RB0LD_1LA0LB	V' fails: a sub-visit after unbounded growth on a + word	A fails at K=7: a cycle outside the glider	0.09
+---1LB_1RC0LD_0RB1RB_0LB0LA	V' fails: a sub-visit after unbounded growth on a + word	A fails at K=7: a cycle outside the glider	0.05
+---1LB_1RC0LD_0RB1RB_1LA0LB	pass K=7 fuel=3 cost=3262	A fails at K=7: a cycle outside the glider	0.07
+---1LB_1RC0LD_0RB1RC_0LB1LA	V' fails: a sub-visit after unbounded growth on a + word	A fails at K=7: a cycle outside the glider	0.06
+---1LB_1RC0LD_0RB1RC_1LA0LB	V' fails: a sub-visit after unbounded growth on a + word	A fails at K=7: a cycle outside the glider	0.14
+---1LB_1RC0LD_0RB1RC_1RD0LA	V' fails: a sub-visit after unbounded growth on a + word	A fails at K=7: a cycle outside the glider	0.09
+---1LB_1RC0LD_0RB1RD_1LA0LB	pass K=3 fuel=3 cost=286	V' fails: a sub-visit after unbounded growth on a + word	0.29
+---1LB_1RC0LD_0RC1RB_1LD0LA	V' fails: a sub-visit after unbounded growth on a + word	A fails at K=7: a cycle outside the glider	0.06
+---1LB_1RC0LD_0RD1RD_1LA1RC	A fails at K=7: a cycle outside the glider	V' fails: a sub-visit after unbounded growth on a + word	0.04
+---1LB_1RC0LD_1LA0RB_1LB1LC	V' fails: a sub-visit after unbounded growth on a + word	A fails at K=7: a cycle outside the glider	0.03
+---1LB_1RC0LD_1LA0RB_1RB1LC	A fails at K=7: a cycle outside the glider	V' fails: a sub-visit after unbounded growth on a + word	0.07
+---1LB_1RC0LD_1LC0RB_1LB0LA	V' fails: a sub-visit after unbounded growth on a + word	V' fails: a call cycle without net descent	0.05
+---1LB_1RC0LD_1LC0RB_1LB1LA	V' fails: a sub-visit after unbounded growth on a + word	V' fails: a call cycle without net descent	0.05
+---1LB_1RC0LD_1LC0RD_1LA1RD	V' fails: a sub-visit after unbounded growth on a + word	V' fails: a sub-visit after unbounded growth on a + word	0.04
+---1LB_1RC0LD_1LC1RD_1LA0RB	V' fails: a sub-visit after unbounded growth on a + word	V' fails: visit cell graph has a cycle	0.05
+---1LB_1RC0LD_1LD0RB_0LA0LC	V' fails: a sub-visit after unbounded growth on a + word	V' fails: visit cell graph has a cycle	0.45
+---1LB_1RC0LD_1LD0RB_1RB1LA	V' fails: a sub-visit after unbounded growth on a + word	A fails at K=7: a cycle outside the glider	0.03
+---1LB_1RC0LD_1LD1RC_0RB1LA	V' fails: a sub-visit after unbounded growth on a + word	W fails: walk cell graph has a cycle	0.02
+---1LB_1RC0LD_1LD1RC_0RC1LA	V' fails: a sub-visit after unbounded growth on a + word	W fails: walk cell graph has a cycle	0.02
+---1LB_1RC0LD_1RA0RB_0LA1LD	V' fails: a sub-visit after unbounded growth on a + word	A fails at K=7: a cycle outside the glider	0.04
+---1LB_1RC0LD_1RA0RB_1LB0RD	V' fails: a sub-visit after unbounded growth on a + word	A fails at K=7: a cycle outside the glider	0.03
+---1LB_1RC0LD_1RB0LC_1LB0LA	V' fails: a sub-visit after unbounded growth on a + word	A fails at K=7: a cycle outside the glider	0.04
+---1LB_1RC0LD_1RB0LC_1RB0LA	V' fails: a sub-visit after unbounded growth on a + word	A fails at K=7: a cycle outside the glider	0.03
+---1LB_1RC0LD_1RB0RB_1LB0LA	pass K=5 fuel=3 cost=1211	A fails at K=7: a cycle outside the glider	0.03
+---1LB_1RC0LD_1RB0RB_1LB1LA	V' fails: a sub-visit after unbounded growth on a + word	A fails at K=7: a cycle outside the glider	0.04
+---1LB_1RC0LD_1RB0RB_1LD0LA	V' fails: a sub-visit after unbounded growth on a + word	A fails at K=7: a cycle outside the glider	0.05
+---1LB_1RC0LD_1RB0RB_1RD0LA	V' fails: a sub-visit after unbounded growth on a + word	A fails at K=7: a cycle outside the glider	0.06
+---1LB_1RC0LD_1RC0LB_0RB0LA	V' fails: a sub-visit after unbounded growth on a + word	W fails: walk cell graph has a cycle	0.02
+---1LB_1RC0LD_1RC0LB_0RC0LA	V' fails: a sub-visit after unbounded growth on a + word	W fails: walk cell graph has a cycle	0.02
+---1LB_1RC0LD_1RC0RB_0LA1LD	V' fails: a sub-visit after unbounded growth on a + word	A fails at K=7: a cycle outside the glider	0.07
+---1LB_1RC0LD_1RD1LC_1LA1RD	V' fails: a sub-visit after unbounded growth on a + word	A fails at K=7: a cycle outside the glider	0.03
+---1LB_1RC0RB_1RB0LD_1LA0LC	V' fails: a sub-visit after unbounded growth on a + word	V' fails: visit cell graph has a cycle	0.15
+---1LB_1RC0RC_1LC1LD_1RB0LA	V' fails: a sub-visit after unbounded growth on a + word	A fails at K=7: a cycle outside the glider	0.03
+---1LB_1RC0RD_1LA0LC_1RD0RB	A fails at K=7: a cycle outside the glider	pass K=3 fuel=3 cost=294	0.11
+---1LB_1RC0RD_1LD1LA_1RB0LC	V' fails: a sub-visit after unbounded growth on a + word	A fails at K=7: a cycle outside the glider	0.03
+---1LB_1RC0RD_1RB0LA_1LD1LC	V' fails: a sub-visit after unbounded growth on a + word	A fails at K=7: a cycle outside the glider	0.05
+---1LB_1RC1LA_0LA0RD_1RB1RD	A fails at K=7: a cycle outside the glider	V' fails: a call cycle without net descent	0.03
+---1LB_1RC1LA_0LD1RD_1LA0RC	W fails: walk cell graph has a cycle	V' fails: a sub-visit after unbounded growth on a + word	0.02
+---1LB_1RC1LA_0RD0LD_1LD0LB	V' fails: a call cycle without net descent	A fails at K=7: a cycle outside the glider	0.03
+---1LB_1RC1LA_0RD0RC_1LD0LB	pass K=4 fuel=3 cost=578	V' fails: a sub-visit after unbounded growth on a + word	0.06
+---1LB_1RC1LA_0RD0RD_1LD0LB	pass K=3 fuel=3 cost=283	A fails at K=7: a cycle outside the glider	0.01
+---1LB_1RC1LA_0RD1LD_1LB0LB	V' fails: a call cycle without net descent	A fails at K=7: a cycle outside the glider	0.03
+---1LB_1RC1LA_1RD0LC_0RD0LB	V' fails: a sub-visit after unbounded growth on a + word	pass K=3 fuel=3 cost=282	0.02
+---1LB_1RC1LA_1RD1LD_1RB0LD	V' fails: visit cell graph has a cycle	A fails at K=7: a cycle outside the glider	0.04
+---1LB_1RC1LA_1RD1RC_1LB0LD	V' fails: a sub-visit after unbounded growth on a + word	A fails at K=7: a cycle outside the glider	0.02
+---1LB_1RC1LB_0RA0RD_1LD0LB	pass K=4 fuel=4 cost=613	A fails at K=7: a cycle outside the glider	0.02
+---1LB_1RC1LB_1LD0RB_0LA0LC	A fails at K=7: a cycle outside the glider	V' fails: visit cell graph has a cycle	0.24
+---1LB_1RC1LB_1LD0RB_1LA0LC	A fails at K=7: a cycle outside the glider	V' fails: visit cell graph has a cycle	0.15
+---1LB_1RC1LC_0LA0LD_1RB0RD	A fails at K=7: a cycle outside the glider	V' fails: a sub-visit after unbounded growth on a + word	0.07
+---1LB_1RC1LC_0LA0RD_1RB0LB	V' fails: visit cell graph has a cycle	V' fails: a sub-visit after unbounded growth on a + word	0.08
+---1LB_1RC1LC_0LA0RD_1RB0LD	V' fails: a sub-visit after unbounded growth on a + word	V' fails: a sub-visit after unbounded growth on a + word	0.05
+---1LB_1RC1LC_0LA1RD_0RB0LD	pass K=4 fuel=4 cost=637	A fails at K=7: a cycle outside the glider	0.02
+---1LB_1RC1LC_0LA1RD_1RB0RB	A fails at K=7: a cycle outside the glider	V' fails: a sub-visit after unbounded growth on a + word	0.06
+---1LB_1RC1LC_0LA1RD_1RC0RB	A fails at K=7: a cycle outside the glider	V' fails: a sub-visit after unbounded growth on a + word	0.05
+---1LB_1RC1LC_0LD1RD_0RB0LA	V' fails: a call cycle without net descent	A fails at K=7: a cycle outside the glider	0.04
+---1LB_1RC1LC_1RD0LA_0RB0RD	V' fails: a sub-visit after unbounded growth on a + word	A fails at K=7: a cycle outside the glider	0.12
+---1LB_1RC1LD_0LA0RB_0LB0LC	V' fails: a sub-visit after unbounded growth on a + word	V' fails: visit cell graph has a cycle	0.14
+---1LB_1RC1LD_0LA0RB_0LB1LC	V' fails: a sub-visit after unbounded growth on a + word	V' fails: a call cycle without net descent	0.04
+---1LB_1RC1LD_0LA0RB_0LD0LC	V' fails: a sub-visit after unbounded growth on a + word	V' fails: a call cycle without net descent	0.04
+---1LB_1RC1LD_0LA0RB_0LD1LC	V' fails: a sub-visit after unbounded growth on a + word	V' fails: a call cycle without net descent	0.08
+---1LB_1RC1LD_0LA0RB_1RD0LA	V' fails: a sub-visit after unbounded growth on a + word	V' fails: a call cycle without net descent	0.04
+---1LB_1RC1LD_0LA1RB_0LA0LB	V' fails: a sub-visit after unbounded growth on a + word	A fails at K=7: a cycle outside the glider	0.03
+---1LB_1RC1LD_0LA1RB_0LA0RC	A fails at K=7: a cycle outside the glider	pass K=3 fuel=3 cost=246	0.01
+---1LB_1RC1LD_0LA1RB_0LC0LB	V' fails: a sub-visit after unbounded growth on a + word	A fails at K=7: a cycle outside the glider	0.03
+---1LB_1RC1LD_0LA1RB_1LA0LB	V' fails: a sub-visit after unbounded growth on a + word	A fails at K=7: a cycle outside the glider	0.02
+---1LB_1RC1LD_0LA1RB_1LC0LB	V' fails: a sub-visit after unbounded growth on a + word	A fails at K=7: a cycle outside the glider	0.03
+---1LB_1RC1LD_0LA1RB_1LC0RC	A fails at K=7: a cycle outside the glider	V' fails: a sub-visit after unbounded growth on a + word	0.05
+---1LB_1RC1LD_0LD0RB_0LA1LC	V' fails: a sub-visit after unbounded growth on a + word	V' fails: a sub-visit after unbounded growth on a + word	0.17
+---1LB_1RC1LD_0RA0RB_0LB1LB	V' fails: a sub-visit after unbounded growth on a + word	A fails at K=7: a cycle outside the glider	0.03
+---1LB_1RC1LD_0RA0RB_0LB1LC	V' fails: a sub-visit after unbounded growth on a + word	A fails at K=7: a cycle outside the glider	0.03
+---1LB_1RC1LD_0RB1RC_0LD0LA	V' fails: a sub-visit after unbounded growth on a + word	A fails at K=7: a cycle outside the glider	0.03
+---1LB_1RC1LD_0RD0RB_1RD0LA	V' fails: a sub-visit after unbounded growth on a + word	A fails at K=7: a cycle outside the glider	0.03
+---1LB_1RC1LD_1LA0RB_0LA1LB	pass K=6 fuel=3 cost=1889	V' fails: a sub-visit after unbounded growth on a + word	0.04
+---1LB_1RC1LD_1LA1RB_0LC0RC	A fails at K=7: a cycle outside the glider	V' fails: a sub-visit after unbounded growth on a + word	0.03
+---1LB_1RC1LD_1LA1RC_0LB0LC	V' fails: a sub-visit after unbounded growth on a + word	A fails at K=7: a cycle outside the glider	0.03
+---1LB_1RC1LD_1LA1RC_0LB1LA	V' fails: a sub-visit after unbounded growth on a + word	A fails at K=7: a cycle outside the glider	0.02
+---1LB_1RC1LD_1LA1RC_0RC0LA	V' fails: a sub-visit after unbounded growth on a + word	W fails: walk cell graph has a cycle	0.02
+---1LB_1RC1LD_1LA1RC_1RB0LC	V' fails: a sub-visit after unbounded growth on a + word	A fails at K=7: a cycle outside the glider	0.03
+---1LB_1RC1LD_1LB1RC_0LC1LA	V' fails: a sub-visit after unbounded growth on a + word	A fails at K=7: a cycle outside the glider	0.02
+---1LB_1RC1LD_1LC0RB_1RD0LA	V' fails: a sub-visit after unbounded growth on a + word	V' fails: a call cycle without net descent	0.08
+---1LB_1RC1LD_1LD0RB_0LA0LB	V' fails: a call cycle without net descent	V' fails: a sub-visit after unbounded growth on a + word	0.09
+---1LB_1RC1LD_1LD0RB_0LA0LC	A fails at K=7: a cycle outside the glider	V' fails: visit cell graph has a cycle	0.22
+---1LB_1RC1LD_1LD0RB_0LA1LB	pass K=6 fuel=3 cost=1903	V' fails: a sub-visit after unbounded growth on a + word	0.04
+---1LB_1RC1LD_1LD0RB_0LA1LC	A fails at K=7: a cycle outside the glider	V' fails: a sub-visit after unbounded growth on a + word	0.06
+---1LB_1RC1LD_1LD1RC_0LB1LA	V' fails: a sub-visit after unbounded growth on a + word	A fails at K=7: a cycle outside the glider	0.02
+---1LB_1RC1LD_1RA0RB_0LD1LB	V' fails: a sub-visit after unbounded growth on a + word	A fails at K=7: a cycle outside the glider	0.04
+---1LB_1RC1LD_1RB0LC_0LC1LA	V' fails: visit cell graph has a cycle	A fails at K=7: a cycle outside the glider	0.04
+---1LB_1RC1LD_1RB0LC_0RC1LA	V' fails: visit cell graph has a cycle	A fails at K=7: a cycle outside the glider	0.03
+---1LB_1RC1LD_1RB0RB_0LA0LD	V' fails: visit cell graph has a cycle	pass K=4 fuel=3 cost=733	0.02
+---1LB_1RC1LD_1RB0RB_0LB0LA	V' fails: a sub-visit after unbounded growth on a + word	A fails at K=7: a cycle outside the glider	0.03
+---1LB_1RC1LD_1RB0RB_1RD0LA	V' fails: a sub-visit after unbounded growth on a + word	A fails at K=7: a cycle outside the glider	0.04
+---1LB_1RC1LD_1RC0RB_0LA0LD	V' fails: a sub-visit after unbounded growth on a + word	A fails at K=7: a cycle outside the glider	0.06
+---1LB_1RC1LD_1RD0RB_0LA0LB	V' fails: a sub-visit after unbounded growth on a + word	V' fails: a call cycle without net descent	0.07
+---1LB_1RC1LD_1RD0RB_1RD0LA	V' fails: a sub-visit after unbounded growth on a + word	A fails at K=7: a cycle outside the glider	0.10
+---1LB_1RC1LD_1RD0RC_1LB0LA	V' fails: a sub-visit after unbounded growth on a + word	V' fails: a sub-visit after unbounded growth on a + word	0.09
+---1LB_1RC1RB_1LD0RB_1LA0LC	A fails at K=7: a cycle outside the glider	V' fails: visit cell graph has a cycle	0.08
+---1LB_1RC1RB_1LD0RC_1LC0LA	A fails at K=7: a cycle outside the glider	V' fails: visit cell graph has a cycle	0.04
+---1LB_1RC1RD_0LA1LD_1RB0LC	V' fails: a sub-visit after unbounded growth on a + word	A fails at K=7: a cycle outside the glider	0.04
+---1LB_1RC1RD_0RB0LD_1LA0LC	V' fails: visit cell graph has a cycle	pass K=4 fuel=4 cost=557	0.02
+---1LB_1RC1RD_1LA0LC_1RD0RB	V' fails: visit cell graph has a cycle	V' fails: a sub-visit after unbounded growth on a + word	0.11
+---1LB_1RC1RD_1LA0RD_1RB0LA	pass K=5 fuel=5 cost=610	V' fails: a call cycle without net descent	0.02
+---1LB_1RC1RD_1LB0RB_0LA1LD	A fails at K=7: a cycle outside the glider	V' fails: a sub-visit after unbounded growth on a + word	0.07
+---1LB_1RC1RD_1LD0RB_0LA0LC	A fails at K=7: a cycle outside the glider	V' fails: visit cell graph has a cycle	0.18
+---1LB_1RC1RD_1LD0RB_0LA1LD	A fails at K=7: a cycle outside the glider	V' fails: a sub-visit after unbounded growth on a + word	0.07
+---1LB_1RC1RD_1LD0RD_1RB0LA	pass K=5 fuel=5 cost=834	V' fails: a call cycle without net descent	0.03
+---1LB_1RC1RD_1RD0RB_0LA1LD	A fails at K=7: a cycle outside the glider	V' fails: a sub-visit after unbounded growth on a + word	0.08
+0LA0LB_0LC1LA_1RC0RD_0RB---	V' fails: a sub-visit after unbounded growth on a + word	V' fails: visit cell graph has a cycle	0.51
+0LA0LB_0LC1LA_1RC0RD_1RA---	V' fails: a sub-visit after unbounded growth on a + word	A fails at K=7: a cycle outside the glider	0.04
+0LA0LB_0RC0RD_1RB1RC_1LA---	A fails at K=7: a cycle outside the glider	pass K=3 fuel=4 cost=284	0.05
+0LA0LB_0RC1RD_0RD---_1LA1RB	A fails at K=7: a cycle outside the glider	V' fails: a call cycle without net descent	0.06
+0LA0LB_1LA0RC_1RD---_0RB1RC	A fails at K=7: a cycle outside the glider	V' fails: a sub-visit after unbounded growth on a + word	0.04
+0LA0LB_1LA0RC_1RD---_0RB1RD	A fails at K=7: a cycle outside the glider	V' fails: a sub-visit after unbounded growth on a + word	0.08
+0LA0LB_1LA0RC_1RD---_1RB0RB	A fails at K=7: a cycle outside the glider	V' fails: a sub-visit after unbounded growth on a + word	0.07
+0LA0LB_1LA0RC_1RD---_1RB0RD	A fails at K=7: a cycle outside the glider	V' fails: a sub-visit after unbounded growth on a + word	0.13
+0LA0LB_1LA1RC_0RD---_1RD0RB	A fails at K=7: a cycle outside the glider	V' fails: a sub-visit after unbounded growth on a + word	0.13
+0LA0LB_1LB0LC_1RD0RA_0RC---	V' fails: a sub-visit after unbounded growth on a + word	A fails at K=7: a cycle outside the glider	0.05
+0LA0LB_1LC---_0RD1LA_0RC1RC	V' fails: visit cell graph has a cycle	pass K=3 fuel=3 cost=319	0.03
+0LA0LB_1LC---_0RD1LA_0RD1RC	V' fails: a sub-visit after unbounded growth on a + word	pass K=3 fuel=3 cost=337	0.02
+0LA0LB_1RB0RC_0RD---_1LA0RB	V' fails: a sub-visit after unbounded growth on a + word	V' fails: a sub-visit after unbounded growth on a + word	0.20
+0LA0LB_1RB0RC_0RD---_1LA1RA	V' fails: a sub-visit after unbounded growth on a + word	V' fails: a sub-visit after unbounded growth on a + word	0.29
+0LA0LB_1RB0RC_0RD---_1LA1RB	V' fails: a sub-visit after unbounded growth on a + word	V' fails: a sub-visit after unbounded growth on a + word	0.08
+0LA0LB_1RB0RC_0RD---_1LA1RC	V' fails: a sub-visit after unbounded growth on a + word	V' fails: a sub-visit after unbounded growth on a + word	0.05
+0LA0LB_1RC0RD_0RB---_1LD1LA	pass K=5 fuel=4 cost=1028	pass K=5 fuel=4 cost=1210	0.01
+0LA0LB_1RC0RD_0RB1RB_1LA---	V' fails: a sub-visit after unbounded growth on a + word	V' fails: a sub-visit after unbounded growth on a + word	0.06
+0LA0LB_1RC0RD_0RB1RC_1LA---	V' fails: a sub-visit after unbounded growth on a + word	V' fails: a sub-visit after unbounded growth on a + word	0.26
+0LA0LB_1RC0RD_1RB0RB_1LA---	V' fails: a sub-visit after unbounded growth on a + word	V' fails: a sub-visit after unbounded growth on a + word	0.08
+0LA0LB_1RC1LA_0LC1RD_0RB---	V' fails: a sub-visit after unbounded growth on a + word	A fails at K=7: a cycle outside the glider	0.05
+0LA0LB_1RC1LA_0RB0RD_0LB---	V' fails: a sub-visit after unbounded growth on a + word	A fails at K=7: a cycle outside the glider	0.05
+0LA0LB_1RC1LA_0RB0RD_1RB---	V' fails: a sub-visit after unbounded growth on a + word	A fails at K=7: a cycle outside the glider	0.07
+0LA0LB_1RC1LA_0RB1RD_0RB---	V' fails: a sub-visit after unbounded growth on a + word	A fails at K=7: a cycle outside the glider	0.04
+0LA0LB_1RC1LA_0RB1RD_0RC---	V' fails: a sub-visit after unbounded growth on a + word	A fails at K=7: a cycle outside the glider	0.08
+0LA0LB_1RC1LA_0RD---_0RB1RD	V' fails: a sub-visit after unbounded growth on a + word	A fails at K=7: a cycle outside the glider	0.07
+0LA0LB_1RC1LA_0RD---_1LA1RB	V' fails: a sub-visit after unbounded growth on a + word	V' fails: a sub-visit after unbounded growth on a + word	0.06
+0LA0LB_1RC1LA_0RD---_1RA1RB	V' fails: a sub-visit after unbounded growth on a + word	A fails at K=7: a cycle outside the glider	0.12
+0LA0LB_1RC1LA_0RD1RC_0RB---	V' fails: a sub-visit after unbounded growth on a + word	A fails at K=7: a cycle outside the glider	0.03
+0LA0LB_1RC1LA_1RC1RD_0RB---	V' fails: a sub-visit after unbounded growth on a + word	A fails at K=7: a cycle outside the glider	0.05
+0LA0LB_1RC1LA_1RD---_0LB0RC	V' fails: a sub-visit after unbounded growth on a + word	A fails at K=7: a cycle outside the glider	0.02
+0LA0LB_1RC1LA_1RD---_1RB0RC	V' fails: a sub-visit after unbounded growth on a + word	A fails at K=7: a cycle outside the glider	0.04
+0LA0LB_1RC1RD_0RB---_1LD1LA	pass K=3 fuel=4 cost=330	V' fails: a sub-visit after unbounded growth on a + word	0.02
+0LA0LB_1RC1RD_1RB---_1LA0RA	V' fails: visit cell graph has a cycle	A fails at K=7: a cycle outside the glider	0.05
+0LA0RB_0RC0LC_1RB0RD_1LA---	W fails: walk cell graph has a cycle	V' fails: a sub-visit after unbounded growth on a + word	0.02
+0LA0RB_0RC0RD_1RB1LA_1LA---	W fails: walk cell graph has a cycle	V' fails: a sub-visit after unbounded growth on a + word	0.02
+0LA0RB_0RC0RD_1RB1LA_1LB---	W fails: walk cell graph has a cycle	V' fails: a sub-visit after unbounded growth on a + word	0.02
+0LA0RB_0RC1LA_1RB0RD_1LC---	W fails: walk cell graph has a cycle	V' fails: a sub-visit after unbounded growth on a + word	0.02
+0LA0RB_1LB0RC_1RD0RA_1RB---	V' fails: visit cell graph has a cycle	V' fails: a sub-visit after unbounded growth on a + word	0.07
+0LA0RB_1LC---_0LC0RD_1RD0RA	V' fails: visit cell graph has a cycle	V' fails: a sub-visit after unbounded growth on a + word	0.02
+0LA0RB_1LC0RA_0LD---_1RD1LB	V' fails: a sub-visit after unbounded growth on a + word	V' fails: visit cell graph has a cycle	0.36
+0LA0RB_1LC0RA_1LD---_1LB1RD	V' fails: visit cell graph has a cycle	V' fails: visit cell graph has a cycle	0.08
+0LA0RB_1LC0RD_0LB1RA_0RC---	A fails at K=7: a cycle outside the glider	V' fails: a sub-visit after unbounded growth on a + word	0.04
+0LA0RB_1LC0RD_1RD---_1LA0RC	V' fails: a sub-visit after unbounded growth on a + word	V' fails: visit cell graph has a cycle	0.05
+0LA0RB_1LC1LD_1LB---_1RA0RD	V' fails: a sub-visit after unbounded growth on a + word	V' fails: visit cell graph has a cycle	0.06
+0LA0RB_1LC1RD_1LA---_1RB0RA	V' fails: visit cell graph has a cycle	V' fails: a sub-visit after unbounded growth on a + word	0.03
+0LA0RB_1RA0LC_0LD---_1LB1LD	V' fails: a call cycle without net descent	A fails at K=7: a cycle outside the glider	0.07
+0LA0RB_1RA0LC_1LC0LD_1LB---	V' fails: a sub-visit after unbounded growth on a + word	A fails at K=7: a cycle outside the glider	0.05
+0LA0RB_1RA0LC_1LD---_1LB0LD	V' fails: a sub-visit after unbounded growth on a + word	A fails at K=7: a cycle outside the glider	0.12
+0LA0RB_1RA1RC_1LD---_0LB0LC	V' fails: a sub-visit after unbounded growth on a + word	V' fails: a sub-visit after unbounded growth on a + word	0.04
+0LA0RB_1RC---_1LD1RA_1RD0LC	V' fails: a call cycle without net descent	V' fails: a sub-visit after unbounded growth on a + word	0.06
+0LA0RB_1RC---_1RA1LD_0LC0LD	V' fails: a sub-visit after unbounded growth on a + word	A fails at K=7: a cycle outside the glider	0.05
+0LA1LB_0LA1RC_1RB0RD_0RC---	pass K=3 fuel=3 cost=306	V' fails: a sub-visit after unbounded growth on a + word	0.01
+0LA1LB_0LC---_0RD0RC_1LA1RC	A fails at K=7: a cycle outside the glider	V' fails: a sub-visit after unbounded growth on a + word	0.12
+0LA1LB_0LC---_1LA0RD_1RC0RC	A fails at K=7: a cycle outside the glider	V' fails: a sub-visit after unbounded growth on a + word	0.20
+0LA1LB_0LC---_1LA0RD_1RC0RD	A fails at K=7: a cycle outside the glider	V' fails: a sub-visit after unbounded growth on a + word	0.15
+0LA1LB_0LC0RC_1RD0LA_1RB---	V' fails: a sub-visit after unbounded growth on a + word	A fails at K=7: a cycle outside the glider	0.03
+0LA1LB_0LC0RC_1RD0RA_1RB---	V' fails: a sub-visit after unbounded growth on a + word	A fails at K=7: a cycle outside the glider	0.04
+0LA1LB_0LC0RD_1LA---_0RB1RD	A fails at K=7: a cycle outside the glider	V' fails: a sub-visit after unbounded growth on a + word	0.25
+0LA1LB_0RC0LD_0RB1LA_1RC---	V' fails: visit cell graph has a cycle	A fails at K=7: a cycle outside the glider	0.04
+0LA1LB_0RC1RB_0RB0RD_1LA---	A fails at K=7: a cycle outside the glider	V' fails: visit cell graph has a cycle	0.11
+0LA1LB_0RC1RB_1LA0RD_0RB---	A fails at K=7: a cycle outside the glider	V' fails: visit cell graph has a cycle	0.05
+0LA1LB_1LA0LC_1RC0RD_1RB---	pass K=5 fuel=4 cost=1250	pass K=5 fuel=3 cost=1195	0.01
+0LA1LB_1LA0RC_0RD1RC_0RB---	A fails at K=7: a cycle outside the glider	V' fails: a sub-visit after unbounded growth on a + word	0.16
+0LA1LB_1LC---_1LA1RD_0RC0RD	A fails at K=7: a cycle outside the glider	V' fails: a sub-visit after unbounded growth on a + word	0.04
+0LA1LB_1LC---_1RD0LA_0RC0RD	V' fails: a sub-visit after unbounded growth on a + word	A fails at K=7: a cycle outside the glider	0.06
+0LA1LB_1LC---_1RD1LA_0RC0RD	V' fails: visit cell graph has a cycle	A fails at K=7: a cycle outside the glider	0.07
+0LA1LB_1RC---_1RD0RC_1LD1LA	pass K=7 fuel=3 cost=2266	V' fails: a call cycle without net descent	0.03
+0LA1LB_1RC0LA_0LA0RD_1RB---	V' fails: a sub-visit after unbounded growth on a + word	V' fails: a sub-visit after unbounded growth on a + word	0.06
+0LA1LB_1RC0LA_0RA0RD_1RB---	V' fails: a sub-visit after unbounded growth on a + word	V' fails: a sub-visit after unbounded growth on a + word	0.07
+0LA1LB_1RC0LA_0RB0RD_1RB---	V' fails: a sub-visit after unbounded growth on a + word	A fails at K=7: a cycle outside the glider	0.12
+0LA1LB_1RC0LA_0RD1RB_0RA---	V' fails: a sub-visit after unbounded growth on a + word	V' fails: a sub-visit after unbounded growth on a + word	0.06
+0LA1LB_1RC0LA_1LA0RD_1RB---	pass K=3 fuel=3 cost=335	V' fails: a sub-visit after unbounded growth on a + word	0.03
+0LA1LB_1RC0LA_1RA0RD_0RB---	V' fails: visit cell graph has a cycle	V' fails: a sub-visit after unbounded growth on a + word	0.07
+0LA1LB_1RC0LA_1RA0RD_1RB---	V' fails: a sub-visit after unbounded growth on a + word	V' fails: a call cycle without net descent	0.05
+0LA1LB_1RC0LA_1RB0RD_0RB---	V' fails: a sub-visit after unbounded growth on a + word	A fails at K=7: a cycle outside the glider	0.32
+0LA1LB_1RC0LA_1RC0RD_0RB---	V' fails: a sub-visit after unbounded growth on a + word	A fails at K=7: a cycle outside the glider	0.09
+0LA1LB_1RC0LA_1RD0RD_1RB---	V' fails: a sub-visit after unbounded growth on a + word	A fails at K=7: a cycle outside the glider	0.06
+0LA1LB_1RC0LB_0LA1RD_0RB---	V' fails: a sub-visit after unbounded growth on a + word	A fails at K=7: a cycle outside the glider	0.07
+0LA1LB_1RC0LB_1RB0RD_0LA---	V' fails: a call cycle without net descent	A fails at K=7: a cycle outside the glider	0.03
+0LA1LB_1RC0LB_1RB0RD_0RA---	V' fails: a call cycle without net descent	A fails at K=7: a cycle outside the glider	0.04
+0LA1LB_1RC0LB_1RB0RD_1LA---	V' fails: a sub-visit after unbounded growth on a + word	A fails at K=7: a cycle outside the glider	0.04
+0LA1LB_1RC0LB_1RD---_1RB0LA	V' fails: a call cycle without net descent	A fails at K=7: a cycle outside the glider	0.03
+0LA1LB_1RC0LB_1RD---_1RB0RA	V' fails: a call cycle without net descent	A fails at K=7: a cycle outside the glider	0.03
+0LA1LB_1RC0LB_1RD0LA_1RB---	V' fails: a call cycle without net descent	A fails at K=7: a cycle outside the glider	0.03
+0LA1LB_1RC0LB_1RD0RA_1RB---	V' fails: a call cycle without net descent	A fails at K=7: a cycle outside the glider	0.04
+0LA1LB_1RC0LC_0LA0RD_1RB---	V' fails: a sub-visit after unbounded growth on a + word	A fails at K=7: a cycle outside the glider	0.07
+0LA1LB_1RC0LC_0RA0RD_1RB---	V' fails: a sub-visit after unbounded growth on a + word	V' fails: a sub-visit after unbounded growth on a + word	0.06
+0LA1LB_1RC0LC_1LA0RD_1RB---	V' fails: a sub-visit after unbounded growth on a + word	A fails at K=7: a cycle outside the glider	0.07
+0LA1LB_1RC1LA_1RD0LC_0RB---	pass K=3 fuel=3 cost=516	A fails at K=7: a cycle outside the glider	0.02
+0LA1LB_1RC1LA_1RD0RB_0LB---	V' fails: a sub-visit after unbounded growth on a + word	V' fails: a sub-visit after unbounded growth on a + word	0.05
+0LA1LB_1RC1LA_1RD0RB_0RA---	V' fails: a sub-visit after unbounded growth on a + word	V' fails: a sub-visit after unbounded growth on a + word	0.07
+0LA1LB_1RC1LA_1RD0RB_1LB---	V' fails: a sub-visit after unbounded growth on a + word	V' fails: a sub-visit after unbounded growth on a + word	0.05
+0LA1LB_1RC1LA_1RD0RB_1RA---	V' fails: a sub-visit after unbounded growth on a + word	V' fails: a sub-visit after unbounded growth on a + word	0.05
+0LA1LB_1RC1LA_1RD0RB_1RB---	V' fails: a sub-visit after unbounded growth on a + word	A fails at K=7: a cycle outside the glider	0.06
+0LA1LB_1RC1LA_1RD0RB_1RC---	V' fails: a sub-visit after unbounded growth on a + word	A fails at K=7: a cycle outside the glider	0.06
+0LA1LB_1RC1LD_0RB0RC_1LA---	V' fails: a sub-visit after unbounded growth on a + word	A fails at K=7: a cycle outside the glider	0.17
+0LA1RB_0RC---_1RA0LD_1LC0LD	V' fails: a sub-visit after unbounded growth on a + word	A fails at K=7: a cycle outside the glider	0.10
+0LA1RB_1LC0RB_1LD---_1LB0RA	A fails at K=7: a cycle outside the glider	V' fails: a call cycle without net descent	0.03
+0LA1RB_1LC0RC_0RA0LD_1LB---	V' fails: visit cell graph has a cycle	pass K=4 fuel=3 cost=526	0.04
+0LA1RB_1LC1RC_1RD0LC_0RA---	V' fails: a sub-visit after unbounded growth on a + word	V' fails: a call cycle without net descent	0.05
+0LA1RB_1LC1RD_1RD0LC_0RA---	V' fails: a sub-visit after unbounded growth on a + word	V' fails: a call cycle without net descent	0.04
+0LA1RB_1RC0RA_0LD---_1RA1LD	V' fails: visit cell graph has a cycle	V' fails: a sub-visit after unbounded growth on a + word	0.02
+0LB---_0LA0RC_1LC0RD_1LB1RD	A fails at K=7: a cycle outside the glider	V' fails: a sub-visit after unbounded growth on a + word	0.06
+0LB---_0LA1RC_0RB0RD_1LD0RC	V' fails: visit cell graph has a cycle	V' fails: visit cell graph has a cycle	0.04
+0LB---_0LA1RC_1RD0RC_1LD1LB	A fails at K=7: a cycle outside the glider	V' fails: visit cell graph has a cycle	0.02
+0LB---_0LC0LA_1LC0RD_1LA1RC	A fails at K=7: a cycle outside the glider	V' fails: a sub-visit after unbounded growth on a + word	0.48
+0LB---_0LC0LB_1RC1LD_1LA0RD	V' fails: a call cycle without net descent	pass K=4 fuel=5 cost=549	0.02
+0LB---_0LC0LB_1RD1LA_0RC0LD	V' fails: a sub-visit after unbounded growth on a + word	pass K=3 fuel=3 cost=215	0.02
+0LB---_0LC0LB_1RD1LA_0RC0RC	V' fails: a sub-visit after unbounded growth on a + word	pass K=3 fuel=2 cost=195	0.01
+0LB---_0LC0LD_1RD0RA_1LB0RC	pass K=3 fuel=4 cost=304	V' fails: a sub-visit after unbounded growth on a + word	0.07
+0LB---_0LC0RC_0RD1LA_1RB0RB	A fails at K=7: a cycle outside the glider	V' fails: a sub-visit after unbounded growth on a + word	0.06
+0LB---_0LC0RC_0RD1LA_1RB0RD	A fails at K=7: a cycle outside the glider	V' fails: a sub-visit after unbounded growth on a + word	0.06
+0LB---_0LC0RC_0RD1RA_1LA1RB	A fails at K=7: a cycle outside the glider	V' fails: a sub-visit after unbounded growth on a + word	0.04
+0LB---_0LC0RC_1RC0RD_1LD1LA	V' fails: a call cycle without net descent	V' fails: a call cycle without net descent	0.05
+0LB---_0LC0RC_1RD1LA_1LD0RB	V' fails: a sub-visit after unbounded growth on a + word	pass K=3 fuel=6 cost=322	0.02
+0LB---_0LC0RD_1LA0RC_1RB0LD	A fails at K=7: a cycle outside the glider	pass K=4 fuel=4 cost=725	0.03
+0LB---_0LC0RD_1LA0RC_1RB0RB	A fails at K=7: a cycle outside the glider	pass K=4 fuel=3 cost=653	0.02
+0LB---_0LC0RD_1LA0RC_1RB0RD	A fails at K=7: a cycle outside the glider	pass K=4 fuel=3 cost=642	0.02
+0LB---_0LC0RD_1LA0RC_1RB1LD	A fails at K=7: a cycle outside the glider	V' fails: a sub-visit after unbounded growth on a + word	0.04
+0LB---_0LC0RD_1LA0RC_1RB1RD	A fails at K=7: a cycle outside the glider	V' fails: a sub-visit after unbounded growth on a + word	0.04
+0LB---_0LC0RD_1LC1LA_0RB1RB	A fails at K=7: a cycle outside the glider	V' fails: a sub-visit after unbounded growth on a + word	0.09
+0LB---_0LC0RD_1LD1LA_1RB1LC	V' fails: a call cycle without net descent	V' fails: visit cell graph has a cycle	0.03
+0LB---_0LC0RD_1LD1LB_1RB0LA	V' fails: a sub-visit after unbounded growth on a + word	pass K=3 fuel=3 cost=299	0.02
+0LB---_0LC0RD_1LD1LB_1RB1LA	V' fails: a sub-visit after unbounded growth on a + word	V' fails: visit cell graph has a cycle	0.62
+0LB---_0LC0RD_1LD1LC_1RB1LA	A fails at K=7: a cycle outside the glider	V' fails: a sub-visit after unbounded growth on a + word	0.08
+0LB---_0LC0RD_1RC1LD_1LA0RB	V' fails: a sub-visit after unbounded growth on a + word	V' fails: a sub-visit after unbounded growth on a + word	0.11
+0LB---_0LC0RD_1RC1LD_1LA0RD	V' fails: a call cycle without net descent	pass K=4 fuel=5 cost=567	0.02
+0LB---_0LC0RD_1RD1LC_1LA1RB	V' fails: visit cell graph has a cycle	V' fails: a sub-visit after unbounded growth on a + word	0.03
+0LB---_0LC1LA_0RD0LB_1RC0RB	V' fails: a sub-visit after unbounded growth on a + word	pass K=3 fuel=3 cost=294	0.08
+0LB---_0LC1LA_0RD0LB_1RC0RD	V' fails: a sub-visit after unbounded growth on a + word	pass K=3 fuel=3 cost=321	0.07
+0LB---_0LC1LA_0RD1LB_1RC0RD	V' fails: a sub-visit after unbounded growth on a + word	pass K=3 fuel=3 cost=305	0.02
+0LB---_0LC1LA_1LB0RD_0RC1RD	A fails at K=7: a cycle outside the glider	V' fails: a sub-visit after unbounded growth on a + word	0.07
+0LB---_0LC1LA_1RD0LA_0RC0RD	V' fails: a sub-visit after unbounded growth on a + word	A fails at K=7: a cycle outside the glider	0.05
+0LB---_0LC1LA_1RD0LB_0RC0RD	V' fails: a sub-visit after unbounded growth on a + word	A fails at K=7: a cycle outside the glider	0.04
+0LB---_0LC1LB_1RC1LD_0LA0RD	V' fails: a sub-visit after unbounded growth on a + word	A fails at K=7: a cycle outside the glider	0.21
+0LB---_0LC1LB_1RC1LD_1LA0RD	V' fails: a sub-visit after unbounded growth on a + word	pass K=4 fuel=5 cost=549	0.03
+0LB---_0LC1LB_1RD0LB_0RC1RA	V' fails: visit cell graph has a cycle	A fails at K=7: a cycle outside the glider	0.03
+0LB---_0LC1LB_1RD0LC_1RC1RA	W fails: walk cell graph has a cycle	A fails at K=7: a cycle outside the glider	0.03
+0LB---_0LC1LC_1LA0RD_1RD0RC	A fails at K=7: a cycle outside the glider	V' fails: a sub-visit after unbounded growth on a + word	0.06
+0LB---_0LC1LC_1RC1LD_1LA0RD	V' fails: a sub-visit after unbounded growth on a + word	pass K=4 fuel=5 cost=549	0.02
+0LB---_0LC1LD_0RD1RC_1LA0RC	A fails at K=7: a cycle outside the glider	V' fails: a sub-visit after unbounded growth on a + word	0.06
+0LB---_0LC1LD_1LA0RD_1RD0RC	V' fails: a call cycle without net descent	V' fails: a sub-visit after unbounded growth on a + word	0.07
+0LB---_0LC1LD_1RC0RD_1LA0RC	V' fails: a sub-visit after unbounded growth on a + word	V' fails: a sub-visit after unbounded growth on a + word	0.19
+0LB---_0RC0LA_1LC0RD_1LA1RC	A fails at K=7: a cycle outside the glider	V' fails: a sub-visit after unbounded growth on a + word	0.20
+0LB---_0RC0LC_1LA0RD_0RB1RD	A fails at K=7: a cycle outside the glider	V' fails: a sub-visit after unbounded growth on a + word	0.05
+0LB---_0RC0LC_1LA0RD_1LB1RD	A fails at K=7: a cycle outside the glider	V' fails: a sub-visit after unbounded growth on a + word	0.10
+0LB---_0RC0LC_1LA0RD_1RB1RD	A fails at K=7: a cycle outside the glider	V' fails: a sub-visit after unbounded growth on a + word	0.08
+0LB---_0RC0LC_1LA1RD_0RB1RB	A fails at K=7: a cycle outside the glider	V' fails: a sub-visit after unbounded growth on a + word	0.03
+0LB---_0RC0LD_0RD1RC_1LB0LA	V' fails: a sub-visit after unbounded growth on a + word	A fails at K=7: a cycle outside the glider	0.05
+0LB---_0RC0LD_1RB0LA_0LC1LC	V' fails: a sub-visit after unbounded growth on a + word	pass K=3 fuel=3 cost=294	0.03
+0LB---_0RC0LD_1RB0LA_1LB0LC	V' fails: a sub-visit after unbounded growth on a + word	A fails at K=7: a cycle outside the glider	0.08
+0LB---_0RC0LD_1RB0LA_1LC0RA	V' fails: a sub-visit after unbounded growth on a + word	pass K=3 fuel=7 cost=471	0.03
+0LB---_0RC0LD_1RB0LA_1LC0RB	V' fails: a sub-visit after unbounded growth on a + word	pass K=5 fuel=8 cost=1459	0.03
+0LB---_0RC0LD_1RB0LA_1LC0RC	V' fails: a sub-visit after unbounded growth on a + word	pass K=3 fuel=5 cost=401	0.03
+0LB---_0RC0LD_1RB0LA_1LD0LC	V' fails: a sub-visit after unbounded growth on a + word	A fails at K=7: a cycle outside the glider	0.06
+0LB---_0RC0LD_1RB0LC_0LC1LA	V' fails: a sub-visit after unbounded growth on a + word	A fails at K=7: a cycle outside the glider	0.06
+0LB---_0RC0LD_1RB0LC_1LB1LA	V' fails: a sub-visit after unbounded growth on a + word	A fails at K=7: a cycle outside the glider	0.07
+0LB---_0RC0LD_1RB0RC_1LD0LA	V' fails: a sub-visit after unbounded growth on a + word	pass K=3 fuel=3 cost=503	0.03
+0LB---_0RC0LD_1RB1LA_0LB0LC	V' fails: visit cell graph has a cycle	A fails at K=7: a cycle outside the glider	0.04
+0LB---_0RC0RB_0LD1RB_1LC0LA	A fails at K=7: a cycle outside the glider	V' fails: a sub-visit after unbounded growth on a + word	0.08
+0LB---_0RC0RB_1LC1LD_1RB0LA	A fails at K=7: a cycle outside the glider	V' fails: a sub-visit after unbounded growth on a + word	0.26
+0LB---_0RC0RB_1RB0LD_1LD1LA	V' fails: a sub-visit after unbounded growth on a + word	pass K=3 fuel=3 cost=271	1.36
+0LB---_0RC0RD_1LA0RB_1RC0RC	A fails at K=7: a cycle outside the glider	V' fails: a call cycle without net descent	0.03
+0LB---_0RC0RD_1LD0RA_1RB0LC	V' fails: a sub-visit after unbounded growth on a + word	A fails at K=7: a cycle outside the glider	0.10
+0LB---_0RC0RD_1RB0LC_1LD0LA	pass K=5 fuel=4 cost=1032	pass K=4 fuel=4 cost=637	0.01
+0LB---_0RC0RD_1RB0RB_1LD0LA	V' fails: a sub-visit after unbounded growth on a + word	V' fails: a sub-visit after unbounded growth on a + word	0.26
+0LB---_0RC0RD_1RB0RC_1LD0LA	V' fails: visit cell graph has a cycle	V' fails: a sub-visit after unbounded growth on a + word	0.83
+0LB---_0RC1LA_1RD0LA_1LC0RB	V' fails: a sub-visit after unbounded growth on a + word	V' fails: a sub-visit after unbounded growth on a + word	0.03
+0LB---_0RC1LB_1RC0LD_0LA0RB	V' fails: a sub-visit after unbounded growth on a + word	pass K=3 fuel=4 cost=365	0.02
+0LB---_0RC1LB_1RD0LC_1RC1RA	W fails: walk cell graph has a cycle	A fails at K=7: a cycle outside the glider	0.02
+0LB---_0RC1LC_1RD0LA_1LC0RB	V' fails: a call cycle without net descent	V' fails: a sub-visit after unbounded growth on a + word	0.07
+0LB---_0RC1LC_1RD1LA_1LA0RD	V' fails: a call cycle without net descent	V' fails: a sub-visit after unbounded growth on a + word	0.04
+0LB---_0RC1LC_1RD1LA_1LB0RD	V' fails: a call cycle without net descent	V' fails: a sub-visit after unbounded growth on a + word	0.04
+0LB---_0RC1LC_1RD1LD_1LA0RD	V' fails: a call cycle without net descent	V' fails: a sub-visit after unbounded growth on a + word	0.05
+0LB---_0RC1LD_1LA0RB_1RC1LA	pass K=4 fuel=4 cost=786	V' fails: a sub-visit after unbounded growth on a + word	0.04
+0LB---_0RC1LD_1RB0LC_0LB0LA	V' fails: a sub-visit after unbounded growth on a + word	A fails at K=7: a cycle outside the glider	0.03
+0LB---_0RC1LD_1RC0RD_1LA0RC	A fails at K=7: a cycle outside the glider	V' fails: a sub-visit after unbounded growth on a + word	0.04
+0LB---_0RC1RB_1LD0RB_0LC1LA	A fails at K=7: a cycle outside the glider	V' fails: a sub-visit after unbounded growth on a + word	0.05
+0LB---_0RC1RD_1LA0RB_1RC0LC	A fails at K=7: a cycle outside the glider	V' fails: a call cycle without net descent	0.03
+0LB---_0RC1RD_1LC0LA_1LD0RB	V' fails: visit cell graph has a cycle	V' fails: a sub-visit after unbounded growth on a + word	0.21
+0LB---_0RC1RD_1RB0LD_0LC1LA	V' fails: a sub-visit after unbounded growth on a + word	A fails at K=7: a cycle outside the glider	0.03
+0LB---_1LA0LC_1LB0RD_1RC1LD	A fails at K=7: a cycle outside the glider	V' fails: a sub-visit after unbounded growth on a + word	0.03
+0LB---_1LA0LC_1RC1RD_0RB0RD	A fails at K=7: a cycle outside the glider	V' fails: a sub-visit after unbounded growth on a + word	0.05
+0LB---_1LA0LC_1RC1RD_1LB0RD	pass K=6 fuel=3 cost=1593	pass K=4 fuel=3 cost=555	0.01
+0LB---_1LA0RC_0RB1RD_1LB0RB	A fails at K=7: a cycle outside the glider	V' fails: a sub-visit after unbounded growth on a + word	0.03
+0LB---_1LA0RC_1LC0RD_1RB0RB	A fails at K=7: a cycle outside the glider	V' fails: a sub-visit after unbounded growth on a + word	0.05
+0LB---_1LA0RC_1LC0RD_1RC0RB	A fails at K=7: a cycle outside the glider	V' fails: a sub-visit after unbounded growth on a + word	0.07
+0LB---_1LA0RC_1LD0RD_0RB1RD	A fails at K=7: a cycle outside the glider	V' fails: a sub-visit after unbounded growth on a + word	0.03
+0LB---_1LA0RC_1RD0RD_0RB1LB	W fails: walk cell graph has a cycle	V' fails: a sub-visit after unbounded growth on a + word	0.02
+0LB---_1LA0RC_1RD0RD_0RB1LD	A fails at K=7: a cycle outside the glider	V' fails: a sub-visit after unbounded growth on a + word	0.03
+0LB---_1LB0LC_0RA0RD_0RC1RD	pass K=3 fuel=3 cost=315	V' fails: a sub-visit after unbounded growth on a + word	0.03
+0LB---_1LB0LC_0RA1RD_0RC1RB	A fails at K=7: a cycle outside the glider	V' fails: a sub-visit after unbounded growth on a + word	0.03
+0LB---_1LB0LC_1LA0RD_0RC1RD	A fails at K=7: a cycle outside the glider	V' fails: a sub-visit after unbounded growth on a + word	0.17
+0LB---_1LB0LC_1LA0RD_1RD0RC	A fails at K=7: a cycle outside the glider	V' fails: a sub-visit after unbounded growth on a + word	0.39
+0LB---_1LB0LC_1RD0LA_0RC0RB	V' fails: a sub-visit after unbounded growth on a + word	V' fails: a call cycle without net descent	0.15
+0LB---_1LB0RC_1LA1RD_1LC0RD	A fails at K=7: a cycle outside the glider	V' fails: a call cycle without net descent	0.04
+0LB---_1LB0RC_1RB0LD_1LC1LA	V' fails: a sub-visit after unbounded growth on a + word	V' fails: visit cell graph has a cycle	0.13
+0LB---_1LB1LC_1RD0LA_0RB0RC	V' fails: a sub-visit after unbounded growth on a + word	V' fails: a sub-visit after unbounded growth on a + word	0.05
+0LB---_1LB1LC_1RD0LA_0RB0RD	V' fails: a sub-visit after unbounded growth on a + word	V' fails: a sub-visit after unbounded growth on a + word	0.22
+0LB---_1LB1LC_1RD0RD_1LA0RC	V' fails: a call cycle without net descent	V' fails: visit cell graph has a cycle	0.27
+0LB---_1LB1LC_1RD1LA_0RB0RD	A fails at K=7: a cycle outside the glider	V' fails: a sub-visit after unbounded growth on a + word	3.09
+0LB---_1LB1RC_1LD1RD_1LA0RD	A fails at K=7: a cycle outside the glider	V' fails: a call cycle without net descent	0.03
+0LB---_1LC0LA_0RD0LB_1RB1RC	V' fails: visit cell graph has a cycle	A fails at K=7: a cycle outside the glider	0.05
+0LB---_1LC0LA_0RD0LB_1RC0RD	V' fails: a sub-visit after unbounded growth on a + word	pass K=3 fuel=4 cost=371	0.04
+0LB---_1LC0LA_0RD1LB_0RC1RC	V' fails: visit cell graph has a cycle	pass K=3 fuel=3 cost=207	0.01
+0LB---_1LC0LA_1LC0RD_1LA1RC	A fails at K=7: a cycle outside the glider	V' fails: a sub-visit after unbounded growth on a + word	0.26
+0LB---_1LC0LA_1RD0LB_0RB0RC	V' fails: a sub-visit after unbounded growth on a + word	A fails at K=7: a cycle outside the glider	0.05
+0LB---_1LC0LA_1RD1LB_1LA0RD	pass K=3 fuel=3 cost=166	pass K=4 fuel=3 cost=256	0.00
+0LB---_1LC0LB_0RD0LA_0RC1RC	V' fails: a sub-visit after unbounded growth on a + word	A fails at K=7: a cycle outside the glider	0.07
+0LB---_1LC0LB_0RD1LA_0RC1RD	V' fails: a sub-visit after unbounded growth on a + word	A fails at K=7: a cycle outside the glider	0.06
+0LB---_1LC0LB_1RD0LA_0RC0RD	V' fails: a sub-visit after unbounded growth on a + word	A fails at K=7: a cycle outside the glider	0.06
+0LB---_1LC0LD_1LA0RD_0RC1RD	A fails at K=7: a cycle outside the glider	V' fails: a sub-visit after unbounded growth on a + word	0.12
+0LB---_1LC0RA_1LA1RD_0RC0RD	A fails at K=7: a cycle outside the glider	V' fails: a sub-visit after unbounded growth on a + word	0.03
+0LB---_1LC0RB_0LA0LD_1RD1RB	pass K=5 fuel=3 cost=1030	pass K=5 fuel=3 cost=903	0.01
+0LB---_1LC0RB_0RD1LA_0LC1RB	W fails: walk cell graph has a cycle	W fails: walk cell graph has a cycle	0.06
+0LB---_1LC0RB_0RD1LA_0RA1RB	A fails at K=7: a cycle outside the glider	V' fails: a sub-visit after unbounded growth on a + word	0.07
+0LB---_1LC0RB_0RD1LA_0RC1RB	A fails at K=7: a cycle outside the glider	V' fails: a sub-visit after unbounded growth on a + word	0.08
+0LB---_1LC0RB_0RD1LA_1RA1RB	A fails at K=7: a cycle outside the glider	V' fails: a sub-visit after unbounded growth on a + word	0.07
+0LB---_1LC0RB_0RD1LA_1RB0LC	A fails at K=7: a cycle outside the glider	V' fails: a sub-visit after unbounded growth on a + word	0.08
+0LB---_1LC0RB_1LA0LD_1RD1RB	pass K=6 fuel=3 cost=1994	pass K=5 fuel=3 cost=907	0.02
+0LB---_1LC0RB_1LB0RD_1RA1RD	pass K=3 fuel=3 cost=236	V' fails: a sub-visit after unbounded growth on a + word	0.02
+0LB---_1LC0RB_1LB1LD_1RA1RD	A fails at K=7: a cycle outside the glider	V' fails: visit cell graph has a cycle	0.04
+0LB---_1LC0RB_1LB1RD_1RA1RD	pass K=3 fuel=3 cost=215	V' fails: visit cell graph has a cycle	0.02
+0LB---_1LC0RB_1LD1RB_0RC1LA	A fails at K=7: a cycle outside the glider	V' fails: visit cell graph has a cycle	0.04
+0LB---_1LC0RB_1RD0LB_0RA0RC	V' fails: a sub-visit after unbounded growth on a + word	V' fails: a sub-visit after unbounded growth on a + word	0.03
+0LB---_1LC0RB_1RD0LB_1RA0RC	V' fails: a sub-visit after unbounded growth on a + word	A fails at K=7: a cycle outside the glider	0.07
+0LB---_1LC0RC_0RD0LA_1RB0LD	A fails at K=7: a cycle outside the glider	V' fails: a sub-visit after unbounded growth on a + word	0.04
+0LB---_1LC0RC_0RD0LA_1RB1LD	A fails at K=7: a cycle outside the glider	V' fails: visit cell graph has a cycle	0.06
+0LB---_1LC0RC_0RD0LA_1RB1RC	A fails at K=7: a cycle outside the glider	V' fails: visit cell graph has a cycle	0.02
+0LB---_1LC0RC_0RD1LA_1RB1LD	A fails at K=7: a cycle outside the glider	V' fails: visit cell graph has a cycle	0.07
+0LB---_1LC0RC_1LA0RD_0RB1RB	A fails at K=7: a cycle outside the glider	V' fails: a sub-visit after unbounded growth on a + word	0.08
+0LB---_1LC0RC_1LD0RB_1RC1LA	V' fails: a sub-visit after unbounded growth on a + word	V' fails: a sub-visit after unbounded growth on a + word	0.03
+0LB---_1LC0RC_1LD0RD_1RB1LA	V' fails: a sub-visit after unbounded growth on a + word	V' fails: a call cycle without net descent	0.06
+0LB---_1LC0RC_1RB0RD_1LA1LD	V' fails: a sub-visit after unbounded growth on a + word	pass K=5 fuel=5 cost=1099	0.03
+0LB---_1LC0RC_1RD0LD_1LA0RD	V' fails: a call cycle without net descent	V' fails: a call cycle without net descent	0.06
+0LB---_1LC0RC_1RD1LA_1LA0RD	A fails at K=7: a cycle outside the glider	V' fails: a sub-visit after unbounded growth on a + word	0.04
+0LB---_1LC0RD_0LA0LB_1RB1LD	A fails at K=7: a cycle outside the glider	V' fails: a sub-visit after unbounded growth on a + word	0.04
+0LB---_1LC0RD_0LA0LB_1RB1RD	A fails at K=7: a cycle outside the glider	V' fails: a sub-visit after unbounded growth on a + word	0.04
+0LB---_1LC0RD_0LA1LA_1RB0RD	A fails at K=7: a cycle outside the glider	V' fails: a sub-visit after unbounded growth on a + word	0.05
+0LB---_1LC0RD_0LB0LA_0RB1RB	A fails at K=7: a cycle outside the glider	V' fails: a sub-visit after unbounded growth on a + word	0.07
+0LB---_1LC0RD_0LB1LA_0RB1RB	A fails at K=7: a cycle outside the glider	V' fails: a sub-visit after unbounded growth on a + word	0.05
+0LB---_1LC0RD_0LB1LA_1RB0RD	A fails at K=7: a cycle outside the glider	V' fails: a sub-visit after unbounded growth on a + word	0.11
+0LB---_1LC0RD_0LD0RB_1LA1RB	A fails at K=7: a cycle outside the glider	V' fails: a sub-visit after unbounded growth on a + word	0.12
+0LB---_1LC0RD_0LD1LA_0RB1RB	A fails at K=7: a cycle outside the glider	V' fails: a sub-visit after unbounded growth on a + word	0.09
+0LB---_1LC0RD_0LD1LA_1RB0RD	A fails at K=7: a cycle outside the glider	V' fails: a sub-visit after unbounded growth on a + word	0.11
+0LB---_1LC0RD_0RB0LD_1RB1LA	V' fails: a call cycle without net descent	V' fails: a sub-visit after unbounded growth on a + word	0.08
+0LB---_1LC0RD_0RB1LA_1RB0LC	A fails at K=7: a cycle outside the glider	V' fails: a sub-visit after unbounded growth on a + word	0.03
+0LB---_1LC0RD_0RD1LA_0RB1RB	A fails at K=7: a cycle outside the glider	V' fails: a sub-visit after unbounded growth on a + word	0.06
+0LB---_1LC0RD_1LA0LB_1RB0LD	A fails at K=7: a cycle outside the glider	V' fails: a sub-visit after unbounded growth on a + word	0.08
+0LB---_1LC0RD_1LA0LB_1RB0RB	A fails at K=7: a cycle outside the glider	V' fails: a sub-visit after unbounded growth on a + word	0.07
+0LB---_1LC0RD_1LA0LB_1RB1LD	A fails at K=7: a cycle outside the glider	V' fails: a sub-visit after unbounded growth on a + word	0.04
+0LB---_1LC0RD_1LA0LD_1RB0RB	V' fails: a call cycle without net descent	V' fails: a sub-visit after unbounded growth on a + word	0.11
+0LB---_1LC0RD_1LA0RC_1RD0RB	A fails at K=7: a cycle outside the glider	V' fails: a call cycle without net descent	0.04
+0LB---_1LC0RD_1LA1LC_1RB0RB	A fails at K=7: a cycle outside the glider	V' fails: a sub-visit after unbounded growth on a + word	0.08
+0LB---_1LC0RD_1LB0LA_1LC1RB	A fails at K=7: a cycle outside the glider	V' fails: a sub-visit after unbounded growth on a + word	0.45
+0LB---_1LC0RD_1LB0LA_1RC1RB	A fails at K=7: a cycle outside the glider	V' fails: a sub-visit after unbounded growth on a + word	0.25
+0LB---_1LC0RD_1LC1LA_0RB1RB	A fails at K=7: a cycle outside the glider	V' fails: a sub-visit after unbounded growth on a + word	0.06
+0LB---_1LC0RD_1LD0LA_1RB0RC	V' fails: visit cell graph has a cycle	pass K=3 fuel=4 cost=450	0.02
+0LB---_1LC0RD_1LD0LC_1RB0LA	V' fails: a sub-visit after unbounded growth on a + word	V' fails: a sub-visit after unbounded growth on a + word	0.04
+0LB---_1LC0RD_1LD0LD_1RB1LA	V' fails: a call cycle without net descent	V' fails: visit cell graph has a cycle	0.18
+0LB---_1LC0RD_1LD0RB_1LA1RB	A fails at K=7: a cycle outside the glider	V' fails: a sub-visit after unbounded growth on a + word	0.07
+0LB---_1LC0RD_1LD1LA_0RB1RB	A fails at K=7: a cycle outside the glider	V' fails: a sub-visit after unbounded growth on a + word	0.06
+0LB---_1LC0RD_1RB0LA_0RC0LD	V' fails: a sub-visit after unbounded growth on a + word	V' fails: visit cell graph has a cycle	0.06
+0LB---_1LC0RD_1RB0LA_0RC1LD	A fails at K=7: a cycle outside the glider	V' fails: visit cell graph has a cycle	0.06
+0LB---_1LC0RD_1RB0LD_1RB0RA	V' fails: a call cycle without net descent	V' fails: a sub-visit after unbounded growth on a + word	0.07
+0LB---_1LC0RD_1RB0LD_1RB1LA	V' fails: a call cycle without net descent	V' fails: visit cell graph has a cycle	0.25
+0LB---_1LC0RD_1RB1LA_1RB0RC	A fails at K=7: a cycle outside the glider	V' fails: visit cell graph has a cycle	0.05
+0LB---_1LC0RD_1RB1LA_1RB0RD	A fails at K=7: a cycle outside the glider	V' fails: visit cell graph has a cycle	0.05
+0LB---_1LC0RD_1RD0LA_1LA0RB	pass K=5 fuel=3 cost=1047	V' fails: a call cycle without net descent	0.02
+0LB---_1LC0RD_1RD0LD_1LA0RB	V' fails: a sub-visit after unbounded growth on a + word	V' fails: a sub-visit after unbounded growth on a + word	0.24
+0LB---_1LC0RD_1RD1LA_1RB0RD	A fails at K=7: a cycle outside the glider	V' fails: visit cell graph has a cycle	0.05
+0LB---_1LC1LA_1RD0LA_0RC0RD	V' fails: a sub-visit after unbounded growth on a + word	A fails at K=7: a cycle outside the glider	0.04
+0LB---_1LC1LB_1LA1RD_0RC0RD	A fails at K=7: a cycle outside the glider	V' fails: a sub-visit after unbounded growth on a + word	0.03
+0LB---_1LC1LB_1RD0LA_1RB0RD	V' fails: a call cycle without net descent	pass K=6 fuel=3 cost=1903	0.05
+0LB---_1LC1LB_1RD0RD_1LA1RC	A fails at K=7: a cycle outside the glider	V' fails: visit cell graph has a cycle	0.23
+0LB---_1LC1LB_1RD1LA_1RB0RD	V' fails: a call cycle without net descent	V' fails: a sub-visit after unbounded growth on a + word	0.26
+0LB---_1LC1LC_1LA1RD_0RC0RD	A fails at K=7: a cycle outside the glider	V' fails: a sub-visit after unbounded growth on a + word	0.03
+0LB---_1LC1LD_0RB0RD_1RC0LA	V' fails: a sub-visit after unbounded growth on a + word	A fails at K=7: a cycle outside the glider	0.06
+0LB---_1LC1LD_0RD0RC_1LA1RC	A fails at K=7: a cycle outside the glider	V' fails: a sub-visit after unbounded growth on a + word	0.03
+0LB---_1LC1LD_1LB1RC_1LA0RD	A fails at K=7: a cycle outside the glider	V' fails: visit cell graph has a cycle	0.05
+0LB---_1LC1LD_1LC0RD_1RC1LA	A fails at K=7: a cycle outside the glider	V' fails: a sub-visit after unbounded growth on a + word	0.07
+0LB---_1LC1LD_1RC0RD_1LA0RC	A fails at K=7: a cycle outside the glider	V' fails: a sub-visit after unbounded growth on a + word	0.10
+0LB---_1LC1RB_0LA0RD_0RB0RD	A fails at K=7: a cycle outside the glider	V' fails: a sub-visit after unbounded growth on a + word	0.07
+0LB---_1LC1RB_0RD0LD_1LA0RB	V' fails: a call cycle without net descent	V' fails: a sub-visit after unbounded growth on a + word	0.12
+0LB---_1LC1RB_1LA1LD_0RB0RD	A fails at K=7: a cycle outside the glider	V' fails: a sub-visit after unbounded growth on a + word	0.06
+0LB---_1LC1RB_1LB0RD_0RA0RD	pass K=3 fuel=3 cost=202	V' fails: visit cell graph has a cycle	0.01
+0LB---_1LC1RB_1LB1LD_1LA0RD	A fails at K=7: a cycle outside the glider	V' fails: visit cell graph has a cycle	0.05
+0LB---_1LC1RB_1RD0LB_1RA0RC	V' fails: a sub-visit after unbounded growth on a + word	A fails at K=7: a cycle outside the glider	0.04
+0LB---_1LC1RC_1RD0LD_1LA0RD	V' fails: a sub-visit after unbounded growth on a + word	V' fails: a sub-visit after unbounded growth on a + word	0.08
+0LB---_1LC1RD_1LA0RB_1LB0RD	A fails at K=7: a cycle outside the glider	V' fails: visit cell graph has a cycle	0.03
+0LB---_1LC1RD_1LA0RC_0RB0RD	A fails at K=7: a cycle outside the glider	V' fails: a call cycle without net descent	0.04
+0LB---_1LC1RD_1LA0RD_1RB0RC	A fails at K=7: a cycle outside the glider	V' fails: a sub-visit after unbounded growth on a + word	0.07
+0LB---_1LC1RD_1LD0LA_0RB0RC	V' fails: visit cell graph has a cycle	pass K=3 fuel=4 cost=419	0.03
+0LB---_1RA0RC_0LD1RB_1LD0RB	W fails: walk cell graph has a cycle	V' fails: a sub-visit after unbounded growth on a + word	0.02
+0LB---_1RB0LC_0LA0LD_0RB1LC	V' fails: a sub-visit after unbounded growth on a + word	W fails: walk cell graph has a cycle	0.03
+0LB---_1RB0LC_0RB0LD_1LA1LC	V' fails: a sub-visit after unbounded growth on a + word	W fails: walk cell graph has a cycle	0.03
+0LB---_1RB0LC_1LA1RD_1LD0RC	V' fails: a sub-visit after unbounded growth on a + word	V' fails: a call cycle without net descent	0.08
+0LB---_1RB0RC_0LA0RD_1LD0LC	V' fails: a sub-visit after unbounded growth on a + word	pass K=3 fuel=3 cost=316	0.03
+0LB---_1RB0RC_0RA0LD_0LC1LD	V' fails: a sub-visit after unbounded growth on a + word	A fails at K=7: a cycle outside the glider	0.07
+0LB---_1RB0RC_1LA0RD_1RA0LD	V' fails: a sub-visit after unbounded growth on a + word	V' fails: a sub-visit after unbounded growth on a + word	0.06
+0LB---_1RB0RC_1LA1RD_0LB1RC	A fails at K=7: a cycle outside the glider	pass K=4 fuel=4 cost=627	0.01
+0LB---_1RB0RC_1LD0RB_1LC0LA	V' fails: a sub-visit after unbounded growth on a + word	V' fails: visit cell graph has a cycle	0.56
+0LB---_1RB0RC_1LD0RC_1LC0LA	V' fails: a sub-visit after unbounded growth on a + word	V' fails: a sub-visit after unbounded growth on a + word	0.04
+0LB---_1RB1LC_0LD0RC_0LA1LD	V' fails: a sub-visit after unbounded growth on a + word	A fails at K=7: a cycle outside the glider	0.10
+0LB---_1RB1LC_0RD0RC_1LD1LA	A fails at K=7: a cycle outside the glider	V' fails: visit cell graph has a cycle	0.16
+0LB---_1RB1LC_1LD0RC_0LA0LB	V' fails: a sub-visit after unbounded growth on a + word	pass K=4 fuel=5 cost=549	0.03
+0LB---_1RB1LC_1LD0RC_0LA0LD	V' fails: a call cycle without net descent	pass K=4 fuel=5 cost=549	0.02
+0LB---_1RB1LC_1LD0RC_0LA0RB	V' fails: a sub-visit after unbounded growth on a + word	pass K=4 fuel=5 cost=572	0.02
+0LB---_1RB1LC_1LD0RC_0LA1LA	V' fails: a sub-visit after unbounded growth on a + word	pass K=4 fuel=5 cost=549	0.02
+0LB---_1RB1LC_1LD0RC_0LA1LB	V' fails: a sub-visit after unbounded growth on a + word	pass K=4 fuel=5 cost=549	0.02
+0LB---_1RB1LC_1LD0RC_0LA1LD	V' fails: a call cycle without net descent	pass K=4 fuel=5 cost=549	0.02
+0LB---_1RB1LC_1LD0RD_1LA0RC	V' fails: a sub-visit after unbounded growth on a + word	V' fails: a sub-visit after unbounded growth on a + word	0.05
+0LB---_1RB1LC_1LD1RD_1LA0RD	V' fails: a sub-visit after unbounded growth on a + word	V' fails: visit cell graph has a cycle	0.09
+0LB---_1RB1RC_0LD0RC_0LA1LD	V' fails: a sub-visit after unbounded growth on a + word	A fails at K=7: a cycle outside the glider	0.05
+0LB---_1RB1RC_1LD0RB_0LA1LC	V' fails: a sub-visit after unbounded growth on a + word	V' fails: a sub-visit after unbounded growth on a + word	0.04
+0LB---_1RB1RC_1LD0RC_0LA1LD	V' fails: a sub-visit after unbounded growth on a + word	V' fails: a sub-visit after unbounded growth on a + word	0.05
+0LB---_1RC0LA_1LD0RB_1RD0LC	V' fails: visit cell graph has a cycle	V' fails: a sub-visit after unbounded growth on a + word	0.04
+0LB---_1RC0LB_1LD0RB_0LA0LC	A fails at K=7: a cycle outside the glider	V' fails: a sub-visit after unbounded growth on a + word	0.07
+0LB---_1RC0LB_1LD0RB_1LA0LC	A fails at K=7: a cycle outside the glider	V' fails: a sub-visit after unbounded growth on a + word	0.11
+0LB---_1RC0LB_1RB0LD_1LA1LD	V' fails: a sub-visit after unbounded growth on a + word	pass K=3 fuel=2 cost=203	0.03
+0LB---_1RC0LB_1RB1LD_1LA1LD	V' fails: visit cell graph has a cycle	pass K=3 fuel=2 cost=184	0.03
+0LB---_1RC0LC_0RD0LA_1LA0RC	V' fails: visit cell graph has a cycle	V' fails: a sub-visit after unbounded growth on a + word	0.12
+0LB---_1RC0LC_0RD0RA_1LA1RB	V' fails: a sub-visit after unbounded growth on a + word	A fails at K=7: a cycle outside the glider	0.09
+0LB---_1RC0LC_1RD1LC_1LA0RD	V' fails: a call cycle without net descent	V' fails: a sub-visit after unbounded growth on a + word	0.05
+0LB---_1RC0LD_0RB0RA_0LB1LB	V' fails: a sub-visit after unbounded growth on a + word	A fails at K=7: a cycle outside the glider	0.06
+0LB---_1RC0LD_0RB0RA_1LB0LD	V' fails: a sub-visit after unbounded growth on a + word	A fails at K=7: a cycle outside the glider	0.14
+0LB---_1RC0LD_0RB0RA_1LB1LC	V' fails: a sub-visit after unbounded growth on a + word	A fails at K=7: a cycle outside the glider	0.11
+0LB---_1RC0LD_0RB0RA_1LB1RA	V' fails: a sub-visit after unbounded growth on a + word	A fails at K=7: a cycle outside the glider	0.10
+0LB---_1RC0LD_0RB0RD_1LB0RA	V' fails: a sub-visit after unbounded growth on a + word	V' fails: a call cycle without net descent	0.11
+0LB---_1RC0LD_0RD0LC_1LA0RB	V' fails: a sub-visit after unbounded growth on a + word	V' fails: visit cell graph has a cycle	0.04
+0LB---_1RC0LD_0RD1LC_1LA0RB	A fails at K=7: a cycle outside the glider	V' fails: visit cell graph has a cycle	0.05
+0LB---_1RC0LD_1RB0RC_1LB1LA	V' fails: a sub-visit after unbounded growth on a + word	A fails at K=7: a cycle outside the glider	0.03
+0LB---_1RC0LD_1RD1LA_0LC0RC	pass K=7 fuel=3 cost=2873	pass K=6 fuel=3 cost=1003	0.03
+0LB---_1RC0RB_1LD0RC_1LA1LC	A fails at K=7: a cycle outside the glider	V' fails: a sub-visit after unbounded growth on a + word	0.05
+0LB---_1RC0RB_1LD0RC_1LA1LD	A fails at K=7: a cycle outside the glider	V' fails: a sub-visit after unbounded growth on a + word	0.04
+0LB---_1RC0RB_1LD1RB_1LA1LC	A fails at K=7: a cycle outside the glider	V' fails: visit cell graph has a cycle	0.06
+0LB---_1RC0RD_0LD0RB_0RB1LA	A fails at K=7: a cycle outside the glider	V' fails: a sub-visit after unbounded growth on a + word	0.04
+0LB---_1RC0RD_0RD1RD_1LA1RC	A fails at K=7: a cycle outside the glider	V' fails: a call cycle without net descent	0.02
+0LB---_1RC0RD_1LD0RA_1RB0LC	V' fails: visit cell graph has a cycle	A fails at K=7: a cycle outside the glider	0.07
+0LB---_1RC0RD_1RD0LC_1LA1RB	pass K=6 fuel=3 cost=1124	pass K=6 fuel=4 cost=1705	0.02
+0LB---_1RC1LA_1LD0RC_0LA1LB	V' fails: a call cycle without net descent	A fails at K=7: a cycle outside the glider	0.04
+0LB---_1RC1LB_0LA1RD_1RA0RC	V' fails: visit cell graph has a cycle	V' fails: a sub-visit after unbounded growth on a + word	0.03
+0LB---_1RC1LB_0LD1RD_1RA0RC	W fails: walk cell graph has a cycle	V' fails: a sub-visit after unbounded growth on a + word	0.03
+0LB---_1RC1LB_0RB0RD_0RA0LA	V' fails: a sub-visit after unbounded growth on a + word	A fails at K=7: a cycle outside the glider	0.04
+0LB---_1RC1LB_1LD0RB_0LA0LC	A fails at K=7: a cycle outside the glider	V' fails: a sub-visit after unbounded growth on a + word	0.04
+0LB---_1RC1LB_1LD0RB_1LA0LC	A fails at K=7: a cycle outside the glider	V' fails: a sub-visit after unbounded growth on a + word	0.04
+0LB---_1RC1LB_1RA0RD_0RC0LA	pass K=3 fuel=4 cost=192	A fails at K=7: a cycle outside the glider	0.01
+0LB---_1RC1LB_1RB0LD_0LA0LD	V' fails: visit cell graph has a cycle	pass K=3 fuel=2 cost=184	0.01
+0LB---_1RC1LC_1RD0LD_1LA0RD	V' fails: a call cycle without net descent	V' fails: a sub-visit after unbounded growth on a + word	0.08
+0LB---_1RC1LD_1RB0RD_0LA0LD	V' fails: visit cell graph has a cycle	A fails at K=7: a cycle outside the glider	0.02
+0LB---_1RC1RB_1LD0RB_0LA0LC	A fails at K=7: a cycle outside the glider	V' fails: a sub-visit after unbounded growth on a + word	0.03
+0LB---_1RC1RB_1LD0RB_1LA0LC	A fails at K=7: a cycle outside the glider	V' fails: a sub-visit after unbounded growth on a + word	0.03
+0LB---_1RC1RB_1LD0RC_1LA1LC	A fails at K=7: a cycle outside the glider	V' fails: visit cell graph has a cycle	0.06
+0LB0LA_0LC1LA_1RC0RD_1RB---	V' fails: a sub-visit after unbounded growth on a + word	V' fails: visit cell graph has a cycle	0.21
+0LB0LA_0LC1RC_1LA0RD_1RB---	A fails at K=7: a cycle outside the glider	V' fails: a sub-visit after unbounded growth on a + word	0.18
+0LB0LA_0RC0LA_1RB1LD_1LC---	V' fails: visit cell graph has a cycle	pass K=3 fuel=2 cost=198	0.03
+0LB0LA_0RC0LA_1RD---_1RB1LD	V' fails: visit cell graph has a cycle	A fails at K=7: a cycle outside the glider	0.04
+0LB0LA_0RC0LD_1RB---_1RD1LA	V' fails: visit cell graph has a cycle	A fails at K=7: a cycle outside the glider	0.03
+0LB0LA_0RC1LA_1RC0RD_1RB---	V' fails: a sub-visit after unbounded growth on a + word	A fails at K=7: a cycle outside the glider	0.08
+0LB0LA_0RC1LA_1RD---_0RA1RC	V' fails: a sub-visit after unbounded growth on a + word	A fails at K=7: a cycle outside the glider	0.11
+0LB0LA_0RC1LA_1RD---_0RB0LA	V' fails: a sub-visit after unbounded growth on a + word	A fails at K=7: a cycle outside the glider	0.04
+0LB0LA_0RC1LA_1RD---_1RB0LD	V' fails: a sub-visit after unbounded growth on a + word	A fails at K=7: a cycle outside the glider	0.04
+0LB0LA_0RC1LA_1RD0LD_1RB---	V' fails: a sub-visit after unbounded growth on a + word	A fails at K=7: a cycle outside the glider	0.04
+0LB0LA_0RC1LA_1RD0RA_1RB---	V' fails: a sub-visit after unbounded growth on a + word	A fails at K=7: a cycle outside the glider	0.04
+0LB0LA_0RC1LA_1RD0RC_1RB---	V' fails: a sub-visit after unbounded growth on a + word	A fails at K=7: a cycle outside the glider	0.04
+0LB0LA_0RC1LA_1RD1RC_1RB---	V' fails: a sub-visit after unbounded growth on a + word	A fails at K=7: a cycle outside the glider	0.04
+0LB0LA_0RC1LD_1RB---_1RA1LA	V' fails: a call cycle without net descent	A fails at K=7: a cycle outside the glider	0.03
+0LB0LA_0RC1LD_1RB---_1RD0LA	V' fails: visit cell graph has a cycle	A fails at K=7: a cycle outside the glider	0.03
+0LB0LA_0RC1RD_1RB---_1RA1LD	V' fails: a sub-visit after unbounded growth on a + word	A fails at K=7: a cycle outside the glider	0.05
+0LB0LA_0RC1RD_1RB0LC_1LA---	V' fails: a sub-visit after unbounded growth on a + word	A fails at K=7: a cycle outside the glider	0.35
+0LB0LA_0RC1RD_1RB1RC_1LA---	V' fails: a sub-visit after unbounded growth on a + word	A fails at K=7: a cycle outside the glider	6.61
+0LB0LA_1LA0RC_0RB1RD_1RA---	pass K=5 fuel=5 cost=974	V' fails: a sub-visit after unbounded growth on a + word	0.04
+0LB0LA_1LA0RC_0RB1RD_1RC---	A fails at K=7: a cycle outside the glider	V' fails: a sub-visit after unbounded growth on a + word	0.09
+0LB0LA_1LA0RC_0RD1RD_1RB---	A fails at K=7: a cycle outside the glider	V' fails: a sub-visit after unbounded growth on a + word	0.03
+0LB0LA_1LA0RC_1RD---_0RB1RB	A fails at K=7: a cycle outside the glider	V' fails: a sub-visit after unbounded growth on a + word	0.22
+0LB0LA_1LA1RC_1LD---_1RB0RD	A fails at K=7: a cycle outside the glider	V' fails: a sub-visit after unbounded growth on a + word	0.08
+0LB0LA_1LA1RC_1RD---_0RB0RD	A fails at K=7: a cycle outside the glider	V' fails: a sub-visit after unbounded growth on a + word	0.07
+0LB0LA_1LC1RC_1RD---_1LA0RB	V' fails: a sub-visit after unbounded growth on a + word	V' fails: a call cycle without net descent	0.05
+0LB0LA_1RB0RC_1RD---_1LA1RD	pass K=5 fuel=3 cost=528	pass K=4 fuel=3 cost=581	0.01
+0LB0LA_1RB1RC_1LA0RD_1RC---	V' fails: a sub-visit after unbounded growth on a + word	A fails at K=7: a cycle outside the glider	0.10
+0LB0LA_1RB1RC_1RD---_1LA0LD	V' fails: visit cell graph has a cycle	A fails at K=7: a cycle outside the glider	0.07
+0LB0LA_1RB1RC_1RD---_1LA0RB	V' fails: a sub-visit after unbounded growth on a + word	A fails at K=7: a cycle outside the glider	0.43
+0LB0LA_1RB1RC_1RD---_1LA0RD	V' fails: a sub-visit after unbounded growth on a + word	V' fails: a sub-visit after unbounded growth on a + word	0.15
+0LB0LA_1RB1RC_1RD0LC_1LA---	V' fails: visit cell graph has a cycle	A fails at K=7: a cycle outside the glider	0.06
+0LB0LA_1RB1RC_1RD0RB_1LA---	V' fails: a sub-visit after unbounded growth on a + word	A fails at K=7: a cycle outside the glider	0.90
+0LB0LA_1RB1RC_1RD0RC_1LA---	V' fails: a sub-visit after unbounded growth on a + word	V' fails: a sub-visit after unbounded growth on a + word	0.11
+0LB0LA_1RC---_1RD1RA_1RC1LD	V' fails: visit cell graph has a cycle	A fails at K=7: a cycle outside the glider	0.03
+0LB0LA_1RC0LA_1RD---_0RB1LD	V' fails: visit cell graph has a cycle	A fails at K=7: a cycle outside the glider	0.03
+0LB0LA_1RC0RD_1LA0RB_1RB---	A fails at K=7: a cycle outside the glider	V' fails: a sub-visit after unbounded growth on a + word	0.06
+0LB0LA_1RC0RD_1RD---_1LA1RB	V' fails: a sub-visit after unbounded growth on a + word	V' fails: a sub-visit after unbounded growth on a + word	0.23
+0LB0LA_1RC1LB_0RD1RA_1RB---	V' fails: visit cell graph has a cycle	A fails at K=7: a cycle outside the glider	0.05
+0LB0LA_1RC1LB_1RD0LA_1RB---	V' fails: visit cell graph has a cycle	A fails at K=7: a cycle outside the glider	0.04
+0LB0LA_1RC1LD_0RB1LC_1RA---	V' fails: visit cell graph has a cycle	pass K=3 fuel=4 cost=295	0.03
+0LB0LA_1RC1RD_0RB0RA_1LA---	V' fails: a sub-visit after unbounded growth on a + word	A fails at K=7: a cycle outside the glider	0.06
+0LB0LA_1RC1RD_0RB1RB_1LA---	V' fails: a sub-visit after unbounded growth on a + word	A fails at K=7: a cycle outside the glider	0.48
+0LB0LA_1RC1RD_0RB1RC_1LA---	V' fails: a sub-visit after unbounded growth on a + word	A fails at K=7: a cycle outside the glider	0.06
+0LB0LA_1RC1RD_1RB---_1LA0RD	V' fails: a sub-visit after unbounded growth on a + word	V' fails: a sub-visit after unbounded growth on a + word	0.27
+0LB0LA_1RC1RD_1RB0RB_1LA---	V' fails: a sub-visit after unbounded growth on a + word	A fails at K=7: a cycle outside the glider	0.49
+0LB0LA_1RC1RD_1RB0RC_1LA---	V' fails: a sub-visit after unbounded growth on a + word	V' fails: a sub-visit after unbounded growth on a + word	0.99
+0LB0LB_1LA0RC_1RD---_1RB0RD	pass K=3 fuel=2 cost=207	V' fails: a sub-visit after unbounded growth on a + word	0.01
+0LB0LC_0RC0LA_1RB0LD_1LB---	V' fails: a sub-visit after unbounded growth on a + word	A fails at K=7: a cycle outside the glider	0.08
+0LB0LC_0RC0LA_1RB1LD_1LB---	V' fails: a sub-visit after unbounded growth on a + word	A fails at K=7: a cycle outside the glider	0.07
+0LB0LC_0RC0LA_1RB1RD_1LB---	V' fails: a sub-visit after unbounded growth on a + word	V' fails: a sub-visit after unbounded growth on a + word	0.38
+0LB0LC_0RC0RD_1LA---_1RB1RC	A fails at K=7: a cycle outside the glider	V' fails: a sub-visit after unbounded growth on a + word	0.05
+0LB0LC_0RC1LA_1RC0RD_1RA---	pass K=3 fuel=3 cost=311	V' fails: a sub-visit after unbounded growth on a + word	0.02
+0LB0LC_0RC1RB_1LD0RB_1LA---	A fails at K=7: a cycle outside the glider	V' fails: visit cell graph has a cycle	0.06
+0LB0LC_0RD1LA_1LB---_1RD1RB	pass K=3 fuel=3 cost=226	A fails at K=7: a cycle outside the glider	0.01
+0LB0LC_0RD1LA_1RB0LA_1RC---	V' fails: a sub-visit after unbounded growth on a + word	A fails at K=7: a cycle outside the glider	0.04
+0LB0LC_0RD1LA_1RC0LA_1RB---	V' fails: a sub-visit after unbounded growth on a + word	A fails at K=7: a cycle outside the glider	0.05
+0LB0LC_1LA0RD_1LB---_0RB1RB	A fails at K=7: a cycle outside the glider	V' fails: a sub-visit after unbounded growth on a + word	0.06
+0LB0LC_1LA0RD_1LB---_1RB0RA	A fails at K=7: a cycle outside the glider	V' fails: a sub-visit after unbounded growth on a + word	0.10
+0LB0LC_1LA0RD_1RB0LB_1RC---	V' fails: a call cycle without net descent	V' fails: a sub-visit after unbounded growth on a + word	0.05
+0LB0LC_1LA1RD_1RA---_1LB0RD	V' fails: a sub-visit after unbounded growth on a + word	W fails: walk cell graph has a cycle	0.02
+0LB0LC_1LC---_0RD1LA_0RA1RD	A fails at K=7: a cycle outside the glider	V' fails: a sub-visit after unbounded growth on a + word	0.05
+0LB0LC_1LC---_1LA0RD_0RC1RD	A fails at K=7: a cycle outside the glider	V' fails: a sub-visit after unbounded growth on a + word	0.11
+0LB0LC_1LC---_1LA0RD_1RC1LD	A fails at K=7: a cycle outside the glider	V' fails: a sub-visit after unbounded growth on a + word	0.04
+0LB0LC_1LC---_1LA0RD_1RC1RD	A fails at K=7: a cycle outside the glider	V' fails: a sub-visit after unbounded growth on a + word	0.03
+0LB0LC_1LC0RD_1LA---_0RB1RD	A fails at K=7: a cycle outside the glider	V' fails: a sub-visit after unbounded growth on a + word	0.05
+0LB0LC_1LC0RD_1LA---_1RB0RB	A fails at K=7: a cycle outside the glider	V' fails: a sub-visit after unbounded growth on a + word	0.10
+0LB0LC_1LD---_0RD1LA_1LC1RD	V' fails: a sub-visit after unbounded growth on a + word	W fails: walk cell graph has a cycle	0.03
+0LB0LC_1LD---_1LA0RD_1RC0LD	V' fails: a sub-visit after unbounded growth on a + word	V' fails: visit cell graph has a cycle	0.68
+0LB0LC_1LD---_1LA0RD_1RC0RA	V' fails: a sub-visit after unbounded growth on a + word	A fails at K=7: a cycle outside the glider	0.03
+0LB0LC_1LD---_1LA0RD_1RC1LD	A fails at K=7: a cycle outside the glider	V' fails: a sub-visit after unbounded growth on a + word	0.04
+0LB0LC_1LD---_1LA0RD_1RC1RD	A fails at K=7: a cycle outside the glider	V' fails: a sub-visit after unbounded growth on a + word	0.03
+0LB0LC_1LD---_1RC1RD_1LA0RD	V' fails: a call cycle without net descent	pass K=6 fuel=3 cost=1686	0.03
+0LB0LC_1LD0RB_1RC0RB_1LA---	V' fails: a call cycle without net descent	pass K=6 fuel=3 cost=1517	0.04
+0LB0LC_1RA1RD_0LB1LA_1RB---	V' fails: a sub-visit after unbounded growth on a + word	A fails at K=7: a cycle outside the glider	0.03
+0LB0LC_1RA1RD_0RB1LA_1RB---	V' fails: a sub-visit after unbounded growth on a + word	A fails at K=7: a cycle outside the glider	0.03
+0LB0LC_1RA1RD_1LB1LA_1RB---	V' fails: a sub-visit after unbounded growth on a + word	A fails at K=7: a cycle outside the glider	0.03
+0LB0LC_1RB0RC_1LD0RC_1LA---	V' fails: a call cycle without net descent	V' fails: a sub-visit after unbounded growth on a + word	0.06
+0LB0LC_1RB0RD_0LA1LC_1RA---	V' fails: a sub-visit after unbounded growth on a + word	A fails at K=7: a cycle outside the glider	0.09
+0LB0LC_1RB1LA_1RD0LA_1RC---	V' fails: visit cell graph has a cycle	A fails at K=7: a cycle outside the glider	0.04
+0LB0LC_1RB1RC_1LD0RC_1LA---	V' fails: a call cycle without net descent	V' fails: a sub-visit after unbounded growth on a + word	0.04
+0LB0LC_1RB1RC_1RD0LA_1LC---	V' fails: visit cell graph has a cycle	A fails at K=7: a cycle outside the glider	0.04
+0LB0LC_1RB1RD_1LA0LA_1LC---	V' fails: a sub-visit after unbounded growth on a + word	A fails at K=7: a cycle outside the glider	0.02
+0LB0LC_1RB1RD_1LA0LA_1RC---	V' fails: visit cell graph has a cycle	A fails at K=7: a cycle outside the glider	0.03
+0LB0LC_1RB1RD_1LD---_1LA0RB	V' fails: a sub-visit after unbounded growth on a + word	pass K=4 fuel=3 cost=405	0.03
+0LB0LC_1RC---_0RD1LA_1LB0RC	V' fails: a call cycle without net descent	V' fails: a sub-visit after unbounded growth on a + word	0.07
+0LB0LC_1RC---_1LA0RD_1RC0LB	A fails at K=7: a cycle outside the glider	V' fails: a sub-visit after unbounded growth on a + word	0.06
+0LB0LC_1RC---_1LA0RD_1RC0LD	A fails at K=7: a cycle outside the glider	V' fails: a sub-visit after unbounded growth on a + word	0.07
+0LB0LC_1RC---_1LA0RD_1RC0RC	A fails at K=7: a cycle outside the glider	V' fails: a sub-visit after unbounded growth on a + word	0.07
+0LB0LC_1RC---_1LA0RD_1RC1LD	A fails at K=7: a cycle outside the glider	V' fails: a sub-visit after unbounded growth on a + word	0.04
+0LB0LC_1RC---_1LA0RD_1RC1RD	A fails at K=7: a cycle outside the glider	V' fails: a sub-visit after unbounded growth on a + word	0.03
+0LB0LC_1RC0LD_1LA0RB_1RC---	A fails at K=7: a cycle outside the glider	V' fails: a sub-visit after unbounded growth on a + word	0.10
+0LB0LC_1RC0RB_1LA0RD_1RB---	A fails at K=7: a cycle outside the glider	V' fails: a sub-visit after unbounded growth on a + word	0.12
+0LB0LC_1RC0RD_1LA---_1RB0RA	A fails at K=7: a cycle outside the glider	V' fails: a sub-visit after unbounded growth on a + word	0.07
+0LB0LC_1RC1LD_1LA0RB_1RC---	A fails at K=7: a cycle outside the glider	V' fails: visit cell graph has a cycle	0.27
+0LB0LC_1RC1RD_1LA0RB_1RA---	A fails at K=7: a cycle outside the glider	V' fails: a sub-visit after unbounded growth on a + word	0.05
+0LB0LC_1RC1RD_1LA0RB_1RB---	A fails at K=7: a cycle outside the glider	V' fails: a sub-visit after unbounded growth on a + word	0.03
+0LB0LC_1RC1RD_1LA0RB_1RC---	pass K=3 fuel=3 cost=277	V' fails: visit cell graph has a cycle	0.17
+0LB0LC_1RD---_0RB1LD_1LA0RD	pass K=6 fuel=3 cost=2528	V' fails: a sub-visit after unbounded growth on a + word	0.03
+0LB0LC_1RD---_1LA0RB_1RC0RD	A fails at K=7: a cycle outside the glider	V' fails: a sub-visit after unbounded growth on a + word	0.03
+0LB0LC_1RD---_1LA0RD_1RC0LD	V' fails: a sub-visit after unbounded growth on a + word	V' fails: a sub-visit after unbounded growth on a + word	0.03
+0LB0LC_1RD1LA_1LB---_1RD0RB	V' fails: a sub-visit after unbounded growth on a + word	A fails at K=7: a cycle outside the glider	0.03
+0LB0RA_0LC1LB_1RD---_1RA1RD	W fails: walk cell graph has a cycle	V' fails: a sub-visit after unbounded growth on a + word	0.03
+0LB0RA_0LC1LB_1RD0LD_1RA---	V' fails: visit cell graph has a cycle	V' fails: a sub-visit after unbounded growth on a + word	0.02
+0LB0RA_0LC1LB_1RD0RC_1RA---	W fails: walk cell graph has a cycle	V' fails: a sub-visit after unbounded growth on a + word	0.04
+0LB0RA_0LC1LB_1RD1RC_1RA---	W fails: walk cell graph has a cycle	V' fails: a sub-visit after unbounded growth on a + word	0.03
+0LB0RA_0RC1LD_1LB1RA_1LA---	A fails at K=7: a cycle outside the glider	V' fails: visit cell graph has a cycle	0.06
+0LB0RA_0RC1LD_1RA---_0LC1LA	pass K=3 fuel=4 cost=504	V' fails: a sub-visit after unbounded growth on a + word	0.02
+0LB0RA_0RC1LD_1RA0LA_1LA---	A fails at K=7: a cycle outside the glider	V' fails: visit cell graph has a cycle	0.05
+0LB0RA_0RC1LD_1RA0LB_1LA---	A fails at K=7: a cycle outside the glider	V' fails: visit cell graph has a cycle	0.05
+0LB0RA_0RC1LD_1RA0LC_1LA---	V' fails: a sub-visit after unbounded growth on a + word	V' fails: visit cell graph has a cycle	0.05
+0LB0RA_0RC1LD_1RA0LD_1LA---	A fails at K=7: a cycle outside the glider	V' fails: visit cell graph has a cycle	0.05
+0LB0RA_0RC1LD_1RA1RA_1LA---	A fails at K=7: a cycle outside the glider	V' fails: visit cell graph has a cycle	0.05
+0LB0RA_0RC1LD_1RA1RB_1LA---	A fails at K=7: a cycle outside the glider	V' fails: visit cell graph has a cycle	0.07
+0LB0RA_0RC1LD_1RA1RD_1LA---	A fails at K=7: a cycle outside the glider	V' fails: visit cell graph has a cycle	0.06
+0LB0RA_1LA0RC_1RB0RD_1RC---	pass K=3 fuel=3 cost=202	V' fails: a sub-visit after unbounded growth on a + word	0.03
+0LB0RA_1LA0RC_1RB1RD_1RC---	pass K=3 fuel=3 cost=202	V' fails: a sub-visit after unbounded growth on a + word	0.03
+0LB0RA_1LA0RC_1RD---_1RB0RD	pass K=3 fuel=3 cost=227	V' fails: a sub-visit after unbounded growth on a + word	0.03
+0LB0RA_1LC---_1LD1LA_1LC1RD	V' fails: visit cell graph has a cycle	V' fails: visit cell graph has a cycle	0.03
+0LB0RA_1LC0RB_1LD---_1RA1LB	W fails: walk cell graph has a cycle	V' fails: visit cell graph has a cycle	0.05
+0LB0RA_1LC0RB_1RA1LD_1LB---	W fails: walk cell graph has a cycle	V' fails: visit cell graph has a cycle	0.05
+0LB0RA_1RC0LD_0RB0LA_1LC---	V' fails: a sub-visit after unbounded growth on a + word	pass K=3 fuel=4 cost=344	0.02
+0LB0RA_1RC1LD_1RA---_0LC1LA	A fails at K=7: a cycle outside the glider	V' fails: a sub-visit after unbounded growth on a + word	0.06
+0LB0RA_1RC1LD_1RA---_1LB1LA	A fails at K=7: a cycle outside the glider	V' fails: a sub-visit after unbounded growth on a + word	0.05
+0LB0RB_0LC0RC_1RA1LD_1LB---	V' fails: a sub-visit after unbounded growth on a + word	pass K=3 fuel=6 cost=352	0.02
+0LB0RB_0RC0LD_1LB1RA_1LA---	V' fails: a sub-visit after unbounded growth on a + word	pass K=5 fuel=4 cost=1112	0.02
+0LB0RB_0RC0LD_1RA---_1LA---	V' fails: a sub-visit after unbounded growth on a + word	A fails at K=7: a cycle outside the glider	0.03
+0LB0RB_0RC0LD_1RA---_1LA0LB	V' fails: a sub-visit after unbounded growth on a + word	A fails at K=7: a cycle outside the glider	0.04
+0LB0RB_0RC0LD_1RA---_1LA0LC	V' fails: a sub-visit after unbounded growth on a + word	A fails at K=7: a cycle outside the glider	0.04
+0LB0RB_0RC0LD_1RA---_1LA0LD	V' fails: a sub-visit after unbounded growth on a + word	A fails at K=7: a cycle outside the glider	0.04
+0LB0RB_0RC0LD_1RA---_1LA0RB	V' fails: a sub-visit after unbounded growth on a + word	A fails at K=7: a cycle outside the glider	0.07
+0LB0RB_0RC0LD_1RA---_1LA0RD	V' fails: a sub-visit after unbounded growth on a + word	V' fails: a sub-visit after unbounded growth on a + word	0.05
+0LB0RB_0RC0LD_1RA---_1LA1LB	V' fails: a sub-visit after unbounded growth on a + word	A fails at K=7: a cycle outside the glider	0.03
+0LB0RB_0RC0LD_1RA---_1LA1LC	V' fails: a sub-visit after unbounded growth on a + word	A fails at K=7: a cycle outside the glider	0.04
+0LB0RB_0RC0LD_1RA---_1LA1LD	V' fails: a sub-visit after unbounded growth on a + word	A fails at K=7: a cycle outside the glider	0.04
+0LB0RB_0RC0LD_1RA0LA_1LA---	V' fails: a sub-visit after unbounded growth on a + word	pass K=5 fuel=3 cost=923	0.02
+0LB0RB_0RC0LD_1RA0LB_1LA---	V' fails: a sub-visit after unbounded growth on a + word	pass K=5 fuel=3 cost=1063	0.02
+0LB0RB_0RC0LD_1RA0LD_1LA---	V' fails: a sub-visit after unbounded growth on a + word	pass K=5 fuel=3 cost=922	0.02
+0LB0RB_0RC0LD_1RA0RA_1LA---	V' fails: a sub-visit after unbounded growth on a + word	V' fails: a sub-visit after unbounded growth on a + word	0.06
+0LB0RB_0RC0LD_1RA0RB_1LA---	V' fails: a sub-visit after unbounded growth on a + word	V' fails: a sub-visit after unbounded growth on a + word	0.06
+0LB0RB_0RC0LD_1RA0RC_1LA---	V' fails: a sub-visit after unbounded growth on a + word	V' fails: a sub-visit after unbounded growth on a + word	0.05
+0LB0RB_0RC0LD_1RA0RD_1LA---	V' fails: a sub-visit after unbounded growth on a + word	A fails at K=7: a cycle outside the glider	0.04
+0LB0RB_0RC0LD_1RA1LA_1LA---	V' fails: a sub-visit after unbounded growth on a + word	pass K=5 fuel=3 cost=1005	0.02
+0LB0RB_0RC0LD_1RA1LB_1LA---	W fails: walk cell graph has a cycle	V' fails: visit cell graph has a cycle	0.03
+0LB0RB_0RC0LD_1RA1LD_1LA---	V' fails: a sub-visit after unbounded growth on a + word	pass K=5 fuel=3 cost=920	0.02
+0LB0RB_0RC0LD_1RA1RA_1LA---	V' fails: a sub-visit after unbounded growth on a + word	pass K=5 fuel=3 cost=1191	0.02
+0LB0RB_0RC0LD_1RA1RB_1LA---	V' fails: a sub-visit after unbounded growth on a + word	A fails at K=7: a cycle outside the glider	0.04
+0LB0RB_0RC0LD_1RA1RC_1LA---	V' fails: a sub-visit after unbounded growth on a + word	A fails at K=7: a cycle outside the glider	0.04
+0LB0RB_0RC0LD_1RA1RD_1LA---	V' fails: a sub-visit after unbounded growth on a + word	A fails at K=7: a cycle outside the glider	0.04
+0LB0RB_1LC0RD_1LA---_1LA1RD	A fails at K=7: a cycle outside the glider	V' fails: a sub-visit after unbounded growth on a + word	0.05
+0LB0RB_1LC0RD_1LA---_1RB0RB	A fails at K=7: a cycle outside the glider	V' fails: a sub-visit after unbounded growth on a + word	0.04
+0LB0RB_1LC1RB_0LD0RA_1LA---	A fails at K=7: a cycle outside the glider	V' fails: a sub-visit after unbounded growth on a + word	0.06
+0LB0RB_1LC1RB_1LD0RC_1LA---	A fails at K=7: a cycle outside the glider	V' fails: a sub-visit after unbounded growth on a + word	0.06
+0LB0RB_1RC0LD_0RB0LA_1LC---	V' fails: a sub-visit after unbounded growth on a + word	V' fails: visit cell graph has a cycle	0.04
+0LB0RB_1RC0LD_1LA0RA_1LC---	A fails at K=7: a cycle outside the glider	V' fails: a sub-visit after unbounded growth on a + word	0.07
+0LB0RB_1RC0LD_1RA---_0LA1LA	V' fails: a sub-visit after unbounded growth on a + word	V' fails: a sub-visit after unbounded growth on a + word	0.08
+0LB0RB_1RC0LD_1RA---_1LA0RC	V' fails: a sub-visit after unbounded growth on a + word	A fails at K=7: a cycle outside the glider	0.03
+0LB0RB_1RC0LD_1RA---_1LA1LA	V' fails: a sub-visit after unbounded growth on a + word	A fails at K=7: a cycle outside the glider	0.03
+0LB0RB_1RC0LD_1RA---_1LA1LD	V' fails: a sub-visit after unbounded growth on a + word	A fails at K=7: a cycle outside the glider	0.04
+0LB0RB_1RC0LD_1RA---_1RA1LA	V' fails: a sub-visit after unbounded growth on a + word	A fails at K=7: a cycle outside the glider	0.03
+0LB0RB_1RC1LC_1RD0LC_1RA---	V' fails: a sub-visit after unbounded growth on a + word	pass K=5 fuel=3 cost=900	0.02
+0LB0RB_1RC1LD_1RD---_1RA0LD	V' fails: visit cell graph has a cycle	pass K=3 fuel=3 cost=474	0.01
+0LB0RC_0LA0RD_1LA1RB_1RA---	A fails at K=7: a cycle outside the glider	V' fails: a sub-visit after unbounded growth on a + word	0.11
+0LB0RC_0LA0RD_1LB1RB_1RA---	A fails at K=7: a cycle outside the glider	V' fails: a sub-visit after unbounded growth on a + word	0.12
+0LB0RC_0LA1LB_1RA0RD_1RC---	A fails at K=7: a cycle outside the glider	V' fails: a sub-visit after unbounded growth on a + word	0.08
+0LB0RC_0LA1LB_1RD---_1RA0RA	A fails at K=7: a cycle outside the glider	V' fails: a sub-visit after unbounded growth on a + word	0.06
+0LB0RC_0LA1LD_1RD---_1RA0LA	V' fails: a sub-visit after unbounded growth on a + word	V' fails: a sub-visit after unbounded growth on a + word	0.12
+0LB0RC_0LC0RA_1LB0RD_1RB---	A fails at K=7: a cycle outside the glider	V' fails: a sub-visit after unbounded growth on a + word	0.05
+0LB0RC_0LC1LB_0RD0LB_1RA---	V' fails: a sub-visit after unbounded growth on a + word	V' fails: a call cycle without net descent	0.05
+0LB0RC_0LC1LB_1RD0RA_1RA---	V' fails: visit cell graph has a cycle	V' fails: a sub-visit after unbounded growth on a + word	0.13
+0LB0RC_0LD1LB_1RA---_1RC0LA	pass K=7 fuel=3 cost=2431	pass K=6 fuel=3 cost=755	0.03
+0LB0RC_0LD1LD_1RD---_1RA0LA	V' fails: a sub-visit after unbounded growth on a + word	V' fails: a sub-visit after unbounded growth on a + word	0.19
+0LB0RC_0RC1LD_1RD---_1RA0LA	pass K=4 fuel=3 cost=532	V' fails: a sub-visit after unbounded growth on a + word	0.01
+0LB0RC_0RD0LA_1RB---_1LA1RC	A fails at K=7: a cycle outside the glider	V' fails: a sub-visit after unbounded growth on a + word	0.09
+0LB0RC_0RD1LA_1RB1RA_1LC---	pass K=3 fuel=4 cost=329	V' fails: a sub-visit after unbounded growth on a + word	0.02
+0LB0RC_0RD1LD_0RA1RA_1LA---	A fails at K=7: a cycle outside the glider	V' fails: a sub-visit after unbounded growth on a + word	0.04
+0LB0RC_1LA---_1LB0RD_1RA0RC	A fails at K=7: a cycle outside the glider	V' fails: a sub-visit after unbounded growth on a + word	0.02
+0LB0RC_1LA---_1LB0RD_1RD0RC	A fails at K=7: a cycle outside the glider	V' fails: a sub-visit after unbounded growth on a + word	0.02
+0LB0RC_1LA---_1LD0RD_0RA1RD	A fails at K=7: a cycle outside the glider	V' fails: a sub-visit after unbounded growth on a + word	0.04
+0LB0RC_1LA---_1RA0RD_1LD0RA	V' fails: visit cell graph has a cycle	V' fails: a sub-visit after unbounded growth on a + word	0.04
+0LB0RC_1LA---_1RD0RD_0RA1RB	A fails at K=7: a cycle outside the glider	V' fails: a sub-visit after unbounded growth on a + word	0.04
+0LB0RC_1LA---_1RD0RD_1LD0RA	V' fails: visit cell graph has a cycle	V' fails: a sub-visit after unbounded growth on a + word	0.05
+0LB0RC_1LA0RB_0RA1RD_1RA---	A fails at K=7: a cycle outside the glider	V' fails: a call cycle without net descent	0.04
+0LB0RC_1LA0RB_1RB0RD_1RA---	A fails at K=7: a cycle outside the glider	V' fails: a sub-visit after unbounded growth on a + word	0.06
+0LB0RC_1LA0RD_0RB0LA_1RA---	pass K=3 fuel=4 cost=303	V' fails: a sub-visit after unbounded growth on a + word	0.04
+0LB0RC_1LA1LA_1RB0RD_1RA---	pass K=3 fuel=3 cost=254	V' fails: a sub-visit after unbounded growth on a + word	0.02
+0LB0RC_1LA1LB_1RA0LD_1LC---	V' fails: a sub-visit after unbounded growth on a + word	V' fails: a call cycle without net descent	0.03
+0LB0RC_1LA1RD_0RA1LC_1RB---	pass K=3 fuel=3 cost=293	V' fails: visit cell graph has a cycle	0.02
+0LB0RC_1LB0LA_1RD---_0RA1RA	A fails at K=7: a cycle outside the glider	V' fails: a sub-visit after unbounded growth on a + word	0.05
+0LB0RC_1LB0LC_0RA1LD_1RA---	A fails at K=7: a cycle outside the glider	V' fails: a sub-visit after unbounded growth on a + word	0.17
+0LB0RC_1LB0LD_0RA1RA_1LC---	W fails: walk cell graph has a cycle	V' fails: a sub-visit after unbounded growth on a + word	0.03
+0LB0RC_1LB1LC_1LD0RA_1RC---	W fails: walk cell graph has a cycle	A fails at K=7: a cycle outside the glider	0.02
+0LB0RC_1LB1LD_1RA0RA_1LC---	W fails: walk cell graph has a cycle	V' fails: visit cell graph has a cycle	0.03
+0LB0RC_1LB1LD_1RD---_1RA0LA	A fails at K=7: a cycle outside the glider	A fails at K=7: a cycle outside the glider	0.05
+0LB0RC_1LB1LD_1RD---_1RA0LB	pass K=6 fuel=3 cost=1182	V' fails: a sub-visit after unbounded growth on a + word	0.04
+0LB0RC_1LC---_1LA0RD_0RA1RC	A fails at K=7: a cycle outside the glider	V' fails: a sub-visit after unbounded growth on a + word	0.06
+0LB0RC_1LC---_1LD0LB_1RD0RA	V' fails: a sub-visit after unbounded growth on a + word	A fails at K=7: a cycle outside the glider	0.03
+0LB0RC_1LC---_1RA0RD_1LD1LA	V' fails: a sub-visit after unbounded growth on a + word	A fails at K=7: a cycle outside the glider	0.04
+0LB0RC_1LC0RB_1LD1RA_1LB---	A fails at K=7: a cycle outside the glider	V' fails: visit cell graph has a cycle	0.03
+0LB0RC_1LC0RB_1RA0LD_1LA---	V' fails: a sub-visit after unbounded growth on a + word	pass K=3 fuel=7 cost=484	0.02
+0LB0RC_1LD---_0RA1LC_1LA1RD	A fails at K=7: a cycle outside the glider	V' fails: visit cell graph has a cycle	0.04
+0LB0RC_1LD---_0RA1RB_1RC0LD	V' fails: a sub-visit after unbounded growth on a + word	V' fails: a call cycle without net descent	0.05
+0LB0RC_1LD---_0RA1RC_0LA1LA	A fails at K=7: a cycle outside the glider	V' fails: a sub-visit after unbounded growth on a + word	0.12
+0LB0RC_1LD---_0RA1RC_1LD0LA	A fails at K=7: a cycle outside the glider	V' fails: a sub-visit after unbounded growth on a + word	0.16
+0LB0RC_1LD---_0RD1RA_1LA0RA	A fails at K=7: a cycle outside the glider	V' fails: a sub-visit after unbounded growth on a + word	0.04
+0LB0RC_1LD---_0RD1RC_1LA0RD	A fails at K=7: a cycle outside the glider	V' fails: a sub-visit after unbounded growth on a + word	0.04
+0LB0RC_1LD---_1LB0RA_1RA0LA	V' fails: a call cycle without net descent	V' fails: a sub-visit after unbounded growth on a + word	0.37
+0LB0RC_1LD---_1LC0RA_1LA1RD	V' fails: visit cell graph has a cycle	V' fails: visit cell graph has a cycle	0.03
+0LB0RC_1LD---_1LC1LD_1RA0LA	V' fails: a sub-visit after unbounded growth on a + word	pass K=3 fuel=4 cost=232	0.02
+0LB0RC_1LD---_1RA0RD_1LA0RC	A fails at K=7: a cycle outside the glider	V' fails: a sub-visit after unbounded growth on a + word	0.05
+0LB0RC_1LD---_1RC0RA_0LC1LA	V' fails: a sub-visit after unbounded growth on a + word	V' fails: visit cell graph has a cycle	0.03
+0LB0RC_1LD---_1RC0RD_1LA0RC	A fails at K=7: a cycle outside the glider	pass K=6 fuel=3 cost=1178	0.04
+0LB0RC_1LD---_1RD0RD_1LA0RC	A fails at K=7: a cycle outside the glider	V' fails: a sub-visit after unbounded growth on a + word	0.05
+0LB0RC_1LD---_1RD1RC_1LA0RD	A fails at K=7: a cycle outside the glider	V' fails: a sub-visit after unbounded growth on a + word	0.11
+0LB0RC_1LD0RB_0RA1RA_1LA---	A fails at K=7: a cycle outside the glider	V' fails: a sub-visit after unbounded growth on a + word	0.08
+0LB0RC_1LD0RB_0RB1RA_1LA---	A fails at K=7: a cycle outside the glider	V' fails: a sub-visit after unbounded growth on a + word	0.06
+0LB0RC_1LD0RB_1LB1RA_1LC---	A fails at K=7: a cycle outside the glider	V' fails: visit cell graph has a cycle	0.03
+0LB0RC_1LD0RB_1LB1RC_1LA---	A fails at K=7: a cycle outside the glider	V' fails: a sub-visit after unbounded growth on a + word	0.16
+0LB0RC_1LD0RB_1RA0RA_1LA---	A fails at K=7: a cycle outside the glider	V' fails: a sub-visit after unbounded growth on a + word	0.04
+0LB0RC_1LD0RB_1RB1RA_1LA---	A fails at K=7: a cycle outside the glider	pass K=3 fuel=3 cost=392	0.02
+0LB0RC_1LD0RC_0RB1RA_1LA---	A fails at K=7: a cycle outside the glider	V' fails: a sub-visit after unbounded growth on a + word	0.04
+0LB0RC_1RA0LD_1RD---_1RA1LB	V' fails: a sub-visit after unbounded growth on a + word	V' fails: a call cycle without net descent	0.04
+0LB0RC_1RB1RD_1RA---_1LD0LA	A fails at K=7: a cycle outside the glider	V' fails: a sub-visit after unbounded growth on a + word	0.03
+0LB0RC_1RC1LD_1RD---_1RA0LB	V' fails: a sub-visit after unbounded growth on a + word	V' fails: a sub-visit after unbounded growth on a + word	0.04
+0LB0RC_1RD0LD_0RA1RA_1LA---	V' fails: a sub-visit after unbounded growth on a + word	V' fails: a sub-visit after unbounded growth on a + word	0.05
+0LB0RC_1RD0LD_1RD1RA_1LA---	V' fails: a sub-visit after unbounded growth on a + word	A fails at K=7: a cycle outside the glider	0.03
+0LB0RC_1RD1LA_1RB1RA_1LA---	pass K=3 fuel=4 cost=304	V' fails: a sub-visit after unbounded growth on a + word	0.02
+0LB0RC_1RD1LD_1RB---_1RA0LA	V' fails: a sub-visit after unbounded growth on a + word	V' fails: a sub-visit after unbounded growth on a + word	0.09
+0LB0RC_1RD1LD_1RD---_1RA0LA	V' fails: a call cycle without net descent	V' fails: a sub-visit after unbounded growth on a + word	0.04
+0LB1LA_1LA0RC_1RB0LD_1LC---	V' fails: a sub-visit after unbounded growth on a + word	V' fails: a call cycle without net descent	0.03
+0LB1LA_1LA0RC_1RD---_1RB0LB	A fails at K=7: a cycle outside the glider	V' fails: a sub-visit after unbounded growth on a + word	0.06
+0LB1LA_1LC---_1RD0LA_1RC0LD	V' fails: a sub-visit after unbounded growth on a + word	pass K=3 fuel=2 cost=213	0.02
+0LB1LA_1LC---_1RD0RA_1RC0LD	V' fails: a sub-visit after unbounded growth on a + word	A fails at K=7: a cycle outside the glider	0.03
+0LB1LA_1LC1RC_1RD---_1RA0LD	V' fails: visit cell graph has a cycle	pass K=3 fuel=3 cost=232	0.03
+0LB1LA_1RC---_1RD0LA_1RC0LD	V' fails: a sub-visit after unbounded growth on a + word	pass K=3 fuel=2 cost=212	0.01
+0LB1LA_1RC---_1RD1LA_1RC0LD	V' fails: visit cell graph has a cycle	pass K=3 fuel=2 cost=194	0.01
+0LB1LA_1RC---_1RD1RA_1RC0LD	V' fails: visit cell graph has a cycle	A fails at K=7: a cycle outside the glider	0.02
+0LB1LA_1RC0LA_0RB1RD_1LB---	V' fails: visit cell graph has a cycle	A fails at K=7: a cycle outside the glider	0.05
+0LB1LA_1RC0LA_0RB1RD_1RA---	V' fails: visit cell graph has a cycle	A fails at K=7: a cycle outside the glider	0.03
+0LB1LA_1RC0LA_0RB1RD_1RB---	V' fails: a sub-visit after unbounded growth on a + word	A fails at K=7: a cycle outside the glider	0.07
+0LB1LA_1RC0LA_0RB1RD_1RC---	V' fails: a sub-visit after unbounded growth on a + word	A fails at K=7: a cycle outside the glider	0.05
+0LB1LA_1RC0LA_1RD---_1RC0RB	V' fails: a sub-visit after unbounded growth on a + word	A fails at K=7: a cycle outside the glider	0.04
+0LB1LA_1RC0LA_1RD---_1RD0RB	V' fails: a sub-visit after unbounded growth on a + word	A fails at K=7: a cycle outside the glider	0.05
+0LB1LA_1RC0LB_1RD---_1LA0RB	V' fails: a sub-visit after unbounded growth on a + word	A fails at K=7: a cycle outside the glider	0.06
+0LB1LA_1RC0RD_1RB0LA_1RC---	pass K=6 fuel=3 cost=1183	A fails at K=7: a cycle outside the glider	0.04
+0LB1LB_0LA1RC_1LD---_1RB0RD	A fails at K=7: a cycle outside the glider	V' fails: a sub-visit after unbounded growth on a + word	0.06
+0LB1LB_0RC1LA_1RD---_1RB0LD	V' fails: a call cycle without net descent	A fails at K=7: a cycle outside the glider	0.03
+0LB1LB_1LA0LC_1RC0RD_1RB---	V' fails: a sub-visit after unbounded growth on a + word	V' fails: a sub-visit after unbounded growth on a + word	0.04
+0LB1LB_1LC---_1LA0RD_1RC0RC	A fails at K=7: a cycle outside the glider	V' fails: a sub-visit after unbounded growth on a + word	0.05
+0LB1LB_1LC0RB_1LD---_1LA1RD	A fails at K=7: a cycle outside the glider	V' fails: visit cell graph has a cycle	0.05
+0LB1LB_1LC0RD_1LA---_1RB0RB	A fails at K=7: a cycle outside the glider	V' fails: a sub-visit after unbounded growth on a + word	0.06
+0LB1LB_1RC0LA_1LA0RD_1RB---	pass K=3 fuel=4 cost=340	V' fails: a sub-visit after unbounded growth on a + word	0.04
+0LB1LB_1RC0LA_1RD0RB_1RB---	V' fails: a sub-visit after unbounded growth on a + word	A fails at K=7: a cycle outside the glider	0.08
+0LB1LB_1RC0LA_1RD1RB_1LB---	V' fails: a sub-visit after unbounded growth on a + word	A fails at K=7: a cycle outside the glider	0.03
+0LB1LC_1LA0LB_1RD---_1RB0RD	V' fails: a sub-visit after unbounded growth on a + word	V' fails: a call cycle without net descent	0.10
+0LB1LC_1LA0RB_1RD---_1RB0RD	V' fails: a sub-visit after unbounded growth on a + word	V' fails: a sub-visit after unbounded growth on a + word	0.13
+0LB1LC_1LA0RC_0RB1RD_1RC---	A fails at K=7: a cycle outside the glider	V' fails: a sub-visit after unbounded growth on a + word	0.02
+0LB1LC_1LA0RC_1RD---_1LB0RD	V' fails: a sub-visit after unbounded growth on a + word	V' fails: visit cell graph has a cycle	0.02
+0LB1LC_1LA0RD_1LB---_1RB0RB	A fails at K=7: a cycle outside the glider	V' fails: a sub-visit after unbounded growth on a + word	0.17
+0LB1LC_1LA0RD_1LB---_1RB0RD	A fails at K=7: a cycle outside the glider	V' fails: a sub-visit after unbounded growth on a + word	0.20
+0LB1LC_1LD---_1RC0RD_1LA0RC	V' fails: a call cycle without net descent	V' fails: a sub-visit after unbounded growth on a + word	0.08
+0LB1LC_1LD---_1RD0RD_1LA0RC	V' fails: a sub-visit after unbounded growth on a + word	V' fails: a sub-visit after unbounded growth on a + word	0.14
+0LB1LC_1LD0RB_1RB1RC_1LA---	V' fails: a sub-visit after unbounded growth on a + word	pass K=4 fuel=3 cost=437	0.03
+0LB1LC_1LD0RB_1RC0RB_1LA---	pass K=3 fuel=3 cost=274	pass K=6 fuel=3 cost=1742	0.02
+0LB1LC_1LD0RB_1RC1RB_1LA---	pass K=7 fuel=3 cost=3084	pass K=6 fuel=4 cost=1594	0.03
+0LB1LC_1RC0LA_1RD0LC_1RB---	V' fails: a call cycle without net descent	A fails at K=7: a cycle outside the glider	0.04
+0LB1LC_1RC0LB_1RD0LA_1RB---	V' fails: a sub-visit after unbounded growth on a + word	A fails at K=7: a cycle outside the glider	0.04
+0LB1LC_1RC0RD_1RB0LA_1RB---	V' fails: a sub-visit after unbounded growth on a + word	A fails at K=7: a cycle outside the glider	0.24
+0LB1LC_1RC0RD_1RD0LA_1RB---	V' fails: a sub-visit after unbounded growth on a + word	A fails at K=7: a cycle outside the glider	0.07
+0LB1LC_1RC1LD_1LA0RC_1LB---	A fails at K=7: a cycle outside the glider	pass K=3 fuel=4 cost=254	0.02
+0LB1LC_1RD---_1RB0LC_1RC0LA	V' fails: a call cycle without net descent	A fails at K=7: a cycle outside the glider	0.03
+0LB1LC_1RD0LA_0RB1LC_1RC---	V' fails: visit cell graph has a cycle	A fails at K=7: a cycle outside the glider	0.04
+0LB1LC_1RD0LA_1RB0LC_1RC---	V' fails: a call cycle without net descent	A fails at K=7: a cycle outside the glider	0.04
+0LB1LC_1RD0LB_1RB0LA_1RC---	V' fails: a sub-visit after unbounded growth on a + word	A fails at K=7: a cycle outside the glider	0.04
+0LB1LC_1RD0RB_1LA---_1LA0RD	A fails at K=7: a cycle outside the glider	V' fails: a sub-visit after unbounded growth on a + word	0.04
+0LB1LC_1RD0RB_1LD---_1LA0RD	A fails at K=7: a cycle outside the glider	V' fails: a sub-visit after unbounded growth on a + word	0.05
+0LB1LC_1RD0RB_1RB0LA_1RC---	pass K=7 fuel=3 cost=2877	A fails at K=7: a cycle outside the glider	0.05
+0LB1RA_1LC0RB_1LD---_1LA0RB	A fails at K=7: a cycle outside the glider	V' fails: visit cell graph has a cycle	0.04
+0LB1RA_1LC0RB_1LD---_1RA0LA	V' fails: a sub-visit after unbounded growth on a + word	V' fails: a sub-visit after unbounded growth on a + word	0.05
+0LB1RA_1LC0RD_1LA---_0RB1LD	A fails at K=7: a cycle outside the glider	V' fails: visit cell graph has a cycle	0.03
+0LB1RA_1LC0RD_1LA---_1LD0RB	A fails at K=7: a cycle outside the glider	V' fails: a sub-visit after unbounded growth on a + word	0.03
+0LB1RA_1LC1RD_1LA---_1LB0RD	A fails at K=7: a cycle outside the glider	V' fails: visit cell graph has a cycle	0.03
+0LB1RB_0RC1LC_1RD0LC_1RA---	V' fails: visit cell graph has a cycle	A fails at K=7: a cycle outside the glider	0.03
+0LB1RB_1LC0RB_0RA1LD_1LA---	A fails at K=7: a cycle outside the glider	V' fails: visit cell graph has a cycle	0.07
+0LB1RB_1LC0RB_1LA1LD_1RA---	V' fails: a sub-visit after unbounded growth on a + word	pass K=6 fuel=5 cost=1041	0.02
+0LB1RB_1LC0RB_1LD---_1LB0RA	A fails at K=7: a cycle outside the glider	V' fails: a call cycle without net descent	0.03
+0LB1RB_1RC---_0RA1LD_1RD0LC	V' fails: a sub-visit after unbounded growth on a + word	A fails at K=7: a cycle outside the glider	0.06
+0LB1RC_0RD1LA_1RB0LB_1RA---	V' fails: a sub-visit after unbounded growth on a + word	A fails at K=7: a cycle outside the glider	0.05
+0LB1RC_1LA0LD_1LB0RC_1RB---	V' fails: a sub-visit after unbounded growth on a + word	W fails: walk cell graph has a cycle	0.02
+0LB1RC_1LB0RA_1LD0RC_1LA---	A fails at K=7: a cycle outside the glider	V' fails: a call cycle without net descent	0.03
+0LB1RC_1LC---_1LA1RD_1LB0RD	A fails at K=7: a cycle outside the glider	V' fails: visit cell graph has a cycle	0.03
+0LB1RC_1LC---_1LD0RC_1LB1RA	A fails at K=7: a cycle outside the glider	V' fails: visit cell graph has a cycle	0.03
+0LB1RC_1LC0RA_1LD0RC_1LB---	A fails at K=7: a cycle outside the glider	V' fails: a call cycle without net descent	0.03
+0LB1RC_1LC1RA_1LD0RC_1LB---	W fails: walk cell graph has a cycle	V' fails: visit cell graph has a cycle	0.02
+0LB1RC_1LD---_1LA0RC_1RA1LA	pass K=6 fuel=3 cost=1574	V' fails: a sub-visit after unbounded growth on a + word	0.02
+0LB1RC_1LD---_1LB0RC_1LC0RA	A fails at K=7: a cycle outside the glider	V' fails: a call cycle without net descent	0.03
+0LB1RC_1LD0RA_1LB0RC_1LC---	A fails at K=7: a cycle outside the glider	V' fails: a call cycle without net descent	0.03
+0LB1RC_1LD1LB_1RA0RC_1LA---	A fails at K=7: a cycle outside the glider	V' fails: a sub-visit after unbounded growth on a + word	0.09
+0LB1RC_1RA1LB_1RD1RA_1LA---	V' fails: visit cell graph has a cycle	A fails at K=7: a cycle outside the glider	0.03
+1LA0LB_1LC---_1RD0RA_1RC0RC	V' fails: a sub-visit after unbounded growth on a + word	V' fails: a call cycle without net descent	0.04
+1LA0LB_1LC0LD_1RD---_1RA0RC	A fails at K=7: a cycle outside the glider	V' fails: a sub-visit after unbounded growth on a + word	0.04
+1LA0LB_1RC0LB_1RD---_1RB0RA	V' fails: a sub-visit after unbounded growth on a + word	A fails at K=7: a cycle outside the glider	0.03
+1LA0LB_1RC0LB_1RD0RA_1RB---	V' fails: a sub-visit after unbounded growth on a + word	A fails at K=7: a cycle outside the glider	0.03
+1LA0LB_1RC0LD_1RD---_1RA0RC	A fails at K=7: a cycle outside the glider	pass K=7 fuel=6 cost=2267	0.03
+1LA0LB_1RC0RA_1RD---_1RB0LD	V' fails: a sub-visit after unbounded growth on a + word	A fails at K=7: a cycle outside the glider	0.04
+1LA0RB_1LC0RA_1LD1LB_1RA---	pass K=3 fuel=2 cost=273	V' fails: a sub-visit after unbounded growth on a + word	0.01
+1LA0RB_1LC0RC_1RA0LD_1LB---	V' fails: a sub-visit after unbounded growth on a + word	V' fails: a call cycle without net descent	0.08
+1LA0RB_1LC0RD_1LD---_1RA0LB	V' fails: a sub-visit after unbounded growth on a + word	V' fails: visit cell graph has a cycle	0.06
+1LA0RB_1RA0LC_1LB0LD_1RB---	V' fails: a sub-visit after unbounded growth on a + word	V' fails: a call cycle without net descent	0.03
+1LA0RB_1RA0LC_1LB1LD_1LB---	V' fails: a sub-visit after unbounded growth on a + word	V' fails: a call cycle without net descent	0.04
+1LA0RB_1RA0LC_1LB1LD_1LC---	V' fails: a sub-visit after unbounded growth on a + word	V' fails: a call cycle without net descent	0.03
+1LA0RB_1RA0LC_1LD---_1LB0RD	A fails at K=7: a cycle outside the glider	V' fails: visit cell graph has a cycle	0.08
+1LA0RB_1RA0RC_1LB0LD_1LC---	V' fails: a sub-visit after unbounded growth on a + word	A fails at K=7: a cycle outside the glider	0.03
+1LA0RB_1RC0LC_1LD0RA_1LB---	V' fails: a sub-visit after unbounded growth on a + word	V' fails: a call cycle without net descent	0.04
+1LA0RB_1RC0RA_1LC1LD_1RA---	pass K=3 fuel=2 cost=235	V' fails: a sub-visit after unbounded growth on a + word	0.01
+1LA0RB_1RC0RA_1LD---_1RA1LD	pass K=3 fuel=2 cost=236	V' fails: a sub-visit after unbounded growth on a + word	0.01
+1LA0RB_1RC0RA_1RD---_1LA0LD	pass K=3 fuel=3 cost=340	V' fails: a sub-visit after unbounded growth on a + word	0.02
+1LA1LB_1RC0LA_1LA0RD_1RB---	pass K=3 fuel=3 cost=264	V' fails: a sub-visit after unbounded growth on a + word	0.04
+1LA1LB_1RC0LB_1RB0RD_1LA---	V' fails: a sub-visit after unbounded growth on a + word	A fails at K=7: a cycle outside the glider	0.03
+1LA1LB_1RC0LB_1RD---_1RB0LA	V' fails: a sub-visit after unbounded growth on a + word	A fails at K=7: a cycle outside the glider	0.03
+1LA1LB_1RC0LB_1RD---_1RB0RA	V' fails: a sub-visit after unbounded growth on a + word	A fails at K=7: a cycle outside the glider	0.03
+1LA1LB_1RC0LB_1RD---_1RB1RA	V' fails: a sub-visit after unbounded growth on a + word	A fails at K=7: a cycle outside the glider	0.03
+1LA1LB_1RC0LB_1RD0RA_1RB---	V' fails: a sub-visit after unbounded growth on a + word	A fails at K=7: a cycle outside the glider	0.04
+1LA1LB_1RC0LB_1RD1RA_1RB---	V' fails: a sub-visit after unbounded growth on a + word	A fails at K=7: a cycle outside the glider	0.03
+1LA1LB_1RC0RA_1RD0LC_1RB---	V' fails: a sub-visit after unbounded growth on a + word	A fails at K=7: a cycle outside the glider	0.03
+1LA1RB_1LC0RA_1RA0LD_1LB---	V' fails: a sub-visit after unbounded growth on a + word	A fails at K=7: a cycle outside the glider	0.03
+1LA1RB_1LC0RB_1LD---_1LB0RA	A fails at K=7: a cycle outside the glider	V' fails: a call cycle without net descent	0.03
+1LA1RB_1LC0RB_1LD0RA_1LB---	A fails at K=7: a cycle outside the glider	V' fails: a call cycle without net descent	0.03
+1LA1RB_1LC0RC_1RD0LC_1RA---	pass K=4 fuel=3 cost=456	pass K=3 fuel=3 cost=266	0.00
+1LB---_1LC0LA_1RD0LB_1RB0RC	V' fails: a sub-visit after unbounded growth on a + word	A fails at K=7: a cycle outside the glider	0.02
+1LB---_1LC0LB_1RD0LA_1RA0RC	pass K=3 fuel=3 cost=349	A fails at K=7: a cycle outside the glider	0.01
+1LB---_1LC0LB_1RD0LA_1RB0RC	V' fails: a sub-visit after unbounded growth on a + word	A fails at K=7: a cycle outside the glider	0.03
+1LB---_1LC0LB_1RD0RC_1RC1RA	V' fails: a call cycle without net descent	V' fails: a sub-visit after unbounded growth on a + word	0.18
+1LB---_1LC0LB_1RD1LA_1RB0RD	V' fails: a sub-visit after unbounded growth on a + word	V' fails: a sub-visit after unbounded growth on a + word	0.12
+1LB---_1LC0LB_1RD1RC_1RA0RD	pass K=3 fuel=3 cost=385	V' fails: a call cycle without net descent	0.01
+1LB---_1LC0LD_1RD0LB_1RA0RC	V' fails: a sub-visit after unbounded growth on a + word	V' fails: visit cell graph has a cycle	0.07
+1LB---_1LC0RB_1LA1LD_1RB0RD	A fails at K=7: a cycle outside the glider	V' fails: a sub-visit after unbounded growth on a + word	0.05
+1LB---_1LC0RB_1LA1RD_1RA0RC	A fails at K=7: a cycle outside the glider	V' fails: visit cell graph has a cycle	0.05
+1LB---_1LC0RB_1LA1RD_1RB0LC	A fails at K=7: a cycle outside the glider	V' fails: visit cell graph has a cycle	0.04
+1LB---_1LC0RB_1RD0LB_1RA0RC	V' fails: a sub-visit after unbounded growth on a + word	A fails at K=7: a cycle outside the glider	0.06
+1LB---_1LC0RC_1LD0RB_1RC0LA	V' fails: a sub-visit after unbounded growth on a + word	V' fails: a sub-visit after unbounded growth on a + word	0.03
+1LB---_1LC0RC_1LD1RD_1LA0RD	A fails at K=7: a cycle outside the glider	V' fails: visit cell graph has a cycle	0.04
+1LB---_1LC0RD_1LA0LB_1RB1LD	A fails at K=7: a cycle outside the glider	V' fails: a sub-visit after unbounded growth on a + word	0.04
+1LB---_1LC0RD_1LA0LB_1RB1RD	A fails at K=7: a cycle outside the glider	V' fails: a sub-visit after unbounded growth on a + word	0.03
+1LB---_1LC0RD_1LA1LD_1RB0RB	A fails at K=7: a cycle outside the glider	V' fails: visit cell graph has a cycle	0.07
+1LB---_1LC0RD_1LD0LA_1RB1RB	V' fails: a sub-visit after unbounded growth on a + word	pass K=3 fuel=3 cost=385	0.02
+1LB---_1LC0RD_1LD1LA_1RB0LC	V' fails: a sub-visit after unbounded growth on a + word	V' fails: a call cycle without net descent	0.03
+1LB---_1LC0RD_1RD0LA_1LA1RB	V' fails: a sub-visit after unbounded growth on a + word	V' fails: a sub-visit after unbounded growth on a + word	0.05
+1LB---_1LC0RD_1RD0LA_1LC1RB	V' fails: a sub-visit after unbounded growth on a + word	A fails at K=7: a cycle outside the glider	0.04
+1LB---_1LC0RD_1RD0LA_1RB0RB	A fails at K=7: a cycle outside the glider	V' fails: a sub-visit after unbounded growth on a + word	0.04
+1LB---_1LC1RB_1LA1LD_1LC0RD	A fails at K=7: a cycle outside the glider	V' fails: visit cell graph has a cycle	0.03
+1LB---_1LC1RB_1RD0LB_1RA0RC	V' fails: a sub-visit after unbounded growth on a + word	A fails at K=7: a cycle outside the glider	0.04
+1LB---_1LC1RC_1LD0RC_1LA0RB	A fails at K=7: a cycle outside the glider	V' fails: visit cell graph has a cycle	0.04
+1LB---_1LC1RC_1LD0RC_1LA1RB	A fails at K=7: a cycle outside the glider	V' fails: visit cell graph has a cycle	0.03
+1LB---_1LC1RC_1LD1RD_1LA0RD	A fails at K=7: a cycle outside the glider	V' fails: visit cell graph has a cycle	0.04
+1LB---_1LC1RD_1LA0RC_1RB0RB	A fails at K=7: a cycle outside the glider	V' fails: visit cell graph has a cycle	0.04
+1LB---_1RA0RC_1RB0LD_1LC0RD	V' fails: a sub-visit after unbounded growth on a + word	V' fails: a sub-visit after unbounded growth on a + word	0.03
+1LB---_1RC0LA_1LD0RB_1LA0RD	A fails at K=7: a cycle outside the glider	V' fails: a sub-visit after unbounded growth on a + word	0.03
+1LB---_1RC0LA_1LD0RB_1LC0RD	V' fails: a sub-visit after unbounded growth on a + word	V' fails: a sub-visit after unbounded growth on a + word	0.03
+1LB---_1RC0LA_1RD0RC_1LB1LD	V' fails: a call cycle without net descent	pass K=3 fuel=3 cost=266	0.01
+1LB---_1RC0LB_1LD0RB_1LA0LC	V' fails: a sub-visit after unbounded growth on a + word	V' fails: visit cell graph has a cycle	0.08
+1LB---_1RC0LB_1LD0RC_1RB1LA	V' fails: visit cell graph has a cycle	V' fails: a sub-visit after unbounded growth on a + word	0.04
+1LB---_1RC0LB_1RB0RD_1LA0RA	pass K=3 fuel=3 cost=372	V' fails: a sub-visit after unbounded growth on a + word	0.02
+1LB---_1RC0LB_1RD1RA_1RB1LD	V' fails: visit cell graph has a cycle	A fails at K=7: a cycle outside the glider	0.05
+1LB---_1RC0LC_1LD0RD_1LA0RC	V' fails: a sub-visit after unbounded growth on a + word	V' fails: a sub-visit after unbounded growth on a + word	0.03
+1LB---_1RC0LD_1LD0RD_1LA0RC	V' fails: a call cycle without net descent	V' fails: a sub-visit after unbounded growth on a + word	0.04
+1LB---_1RC0LD_1RA0RB_1LB0RD	V' fails: a sub-visit after unbounded growth on a + word	V' fails: a sub-visit after unbounded growth on a + word	0.03
+1LB---_1RC0LD_1RA0RB_1LB1LD	V' fails: a sub-visit after unbounded growth on a + word	A fails at K=7: a cycle outside the glider	0.03
+1LB---_1RC0LD_1RA0RD_1LA0RB	pass K=5 fuel=2 cost=651	V' fails: visit cell graph has a cycle	0.03
+1LB---_1RC0LD_1RD0RB_1LB0RA	V' fails: visit cell graph has a cycle	A fails at K=7: a cycle outside the glider	0.14
+1LB---_1RC0LD_1RD1RC_1LA0RD	pass K=3 fuel=3 cost=403	V' fails: a sub-visit after unbounded growth on a + word	0.03
+1LB---_1RC0RA_1RD1LC_1RB0LD	V' fails: visit cell graph has a cycle	A fails at K=7: a cycle outside the glider	0.04
+1LB---_1RC0RB_1LD1LC_1RB0LA	V' fails: a sub-visit after unbounded growth on a + word	V' fails: visit cell graph has a cycle	0.09
+1LB---_1RC0RB_1RB0LD_1LA0LC	V' fails: a sub-visit after unbounded growth on a + word	V' fails: visit cell graph has a cycle	0.13
+1LB---_1RC0RC_1LD0RB_1LA0LB	V' fails: a call cycle without net descent	V' fails: visit cell graph has a cycle	0.04
+1LB---_1RC1LB_1LD0RB_1LA0LC	A fails at K=7: a cycle outside the glider	V' fails: a sub-visit after unbounded growth on a + word	0.04
+1LB---_1RC1RB_1LD0RB_1LA0LC	A fails at K=7: a cycle outside the glider	V' fails: a sub-visit after unbounded growth on a + word	0.03

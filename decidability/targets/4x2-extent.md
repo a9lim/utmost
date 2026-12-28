@@ -1,0 +1,272 @@
+# The extent family: visits ended by induction on the extent of the word
+
+Started 2026-12-28 (overnight lane on the machines whose visits are not
+shown to end). Starts from `gtli.py` and section 5 of
+[`4x2-remaining.md`](4x2-remaining.md). Marks: **[ran]**, **[hand]**,
+**[lean]**, **[open]**.
+
+## Log
+
+### 0. Plan [hand]
+
+Lean in a file of its own (`lean/Utmost/Extent.lean`), one table with
+end-marked words and growth bounds for V', W and A alike, borrowing Walk's
+escapes and `bsim` (through a `Walk.Cert` holding only `esc`, `tcs`,
+`bfuel`). Certificates from a Python script that computes exactly what the
+kernel checks (`extcert.py`), not from `gtli.py`.
+
+One soundness gap in `gtli.py` to close on the way: a call edge whose growth
+bound is "any" (`CAP`) gets weight 100 there, which a cycle can't get past
+but an acyclic path can; the potential argument then has no bound on the
+extent of the sub-visit's word. Here such an edge passes only if its target
+is an exact word (`$`), whose extent is known: `ext f * B + pot f <
+lo κ * B + pot κ`, with `lo κ` the least extent of a word with key `κ`.
+
+### 1. `extcert.py`: gtli with the kernel's definitions [ran]
+
+[`extcert.py`](../docket4x2/extcert.py) recomputes gtli's argument with the
+definitions planned for Lean: words `(p, e)` (`e` false: exactly `p` up to
+blanks; true: prefix `p` and a nonblank past it), `cons`, `heads`, full keys
+(`ext ≤ K`: the exact word; else the first `K` cells and `+`), refinement of a
+coarse word into the full keys it can be, growth bounds capped at 4. The
+potential is one number per full key (`pot`), with `B` = number of full keys
++ 1 and the kernel's edge condition `pot f + G * B < pot k + B` (or the exact
+route above); found by longest paths on strongly connected components.
+
+On the 625 (`gtli.py`'s sweep list), K = 7, both sides: **137** pass, against
+`gtli.py`'s 127; 117 in common. The 10 that `gtli.py` passes and this does
+not all have a sub-visit after growth "any" on a `+` word, the unsound edge;
+the 20 this passes and `gtli.py` does not are the exact route.
+
+On all 1,550 (`4x2-remaining-after-walkref.tsv`), K = 7, 30 s for the 625
+and 75 s for all:
+
+| bucket (better side, walkref) | pass |
+|---|---|
+| A fails | **137** of 850 |
+| more than 64 tails | **133** of 563 |
+| a tail visit does not end | 4 of 62 |
+| visit cell graph cycle | 6 of 43 |
+| walk cell graph cycle | 0 of 32 |
+| total | **280** of 1,550 |
+
+So the end marker helps the walk's A as well: 137 of the A lane's 850 pass
+here. Sweep [`4x2-extent-sweep.tsv`](../data/4x2-extent-sweep.tsv), pass
+list [`4x2-extent-pass.tsv`](../data/4x2-extent-pass.tsv) (first side that
+passes). Kernel cost estimate (nodes the recursions visit): 2,756 on
+average, 8,289 at most.
+
+A bug found by the kernel on the way: the potential's edge weights took the
+minimum over the growth values an edge is reached with, where every one of
+them has to hold (the maximum). Fixed; the counts above dropped from 280 to
+**262**, and `Extent.check` agrees with `extcert.py` on the samples tried.
+
+### 2. In Lean [lean]
+
+`lean/Utmost/Extent.lean` (about 1,290 lines, beside `Walk.lean`, which is
+unchanged): words and extents, abstract words, `full`, `refine`/`allRef`
+and their specs; the table, `proc`, `refs`, `trefs`; `cell_gen`, one cell
+lemma for both the termination of visits (with `trefs` and the induction
+hypothesis) and the walk (with `refs` and `visit`); `visit_lt`, the
+induction on `ext L * B + pot (q, full L)`; the walk and the decider as in
+Walk. Escapes, translated cyclers and the simulation of the blank word are
+Walk's (`Cert.toWalk`). `Extent.decided` and `Extent.decide` rest on
+`propext` and `Quot.sound`.
+
+Certificates at the least K that passes (3 for 173 machines, 4: 37, 5: 28,
+6: 20, 7: 4) and the potential only where it is not 0 are small: 3.8 MB for
+the 262. `lake build ExtentBatch` (lakefile `lean_lib`, root
+`lean/ExtentBatch.lean`, modules from `extcert.py --emit
+../data/4x2-extent-pass.tsv ../../lean`, 25 machines a part): **all 262
+pass the kernel**, 19.5 s wall, 3.0 CPU-minutes on an M5 Max.
+
+### 3. What a perfect V' would take [ran]
+
+With the potential check skipped (everything else as before: the blank
+word's visits, cell graphs, the walk), K = 3, 5, 7, the machines that fail
+V' on a side only through the potential would pass on that side:
+
+| bucket | pass if V' held |
+|---|---|
+| A fails | 587 |
+| more than 64 tails | 136 |
+| a visit does not end | 9 |
+| visit cell cycle | 32 |
+| walk cell cycle | 27 |
+| total | **791** |
+
+So the termination of visits is the lever for most of the 1,288 left, not
+A: on the side where the potential fails, the end-marked walk passes.
+(An upper bound: some of these visits may not end at all.)
+
+### 4. Why the growth bounds compound, and a way around them [hand]
+
+`extcert.py` now reads the class of the cells past a prefix with a reverse
+DFA (`dfa[class(u)][x]` is the class of `x :: u`; class 0 is the blank
+word, reached only from itself by a blank). The default two-class DFA is
+`$`/`+`; on the 262 it gives the same verdicts.
+
+On the hand example `---0LB_1RC0LC_1RD1LA_1LC1RB` (left), with the DFA whose
+classes are blank, `1^+` and "has a 0" (`((0,1),(2,1),(2,2))`), visits on
+`1^+` words get exact growth 1, but the potential still fails: the growth
+compounds on the words with a 0, whose cell processes make two or three
+sub-visits (B on 1 visits C; if C comes back in D, D visits C again), each
+of which the table lets grow. Those words are not tails: the tails here are
+exactly `1^n`.
+
+The way around: Walk's induction on the cells before the tail, with an
+infinite but regular tail set `R` (a set of classes, closed under tails and
+under visits). Write `v(L)` for the cells before the longest suffix of `L`
+in `R`. A visit on `L` with `v(L)` nonempty makes its sub-visits on words
+with a shorter `v` (the first on `L.tail`, the later ones on what the
+earlier ones left, as visits don't lengthen `v`), so it ends by induction
+on `|v|`, with no growth bounds at all. Only visits on words of `R` need
+the extent and the potential, and on `R` the classes make the growth
+bounds exact. With `R` all classes this is the extent family as it is.
+
+### 5. First probe of the tail languages [ran]
+
+`extcert.py` takes `R` (a set of classes of the DFA, closed under tails,
+holding the blank word): the potential only over full keys of `R`, and the
+check that the visits on `R` leave words of `R`; the other keys need only
+the table and the cell graphs. The candidate `R`: k-testable languages read
+off 200 sampled tails (the words the visits from the blank word reach,
+breadth first), a word allowed when every window of length k of `u$` is a
+window of a sample (scratch `ktest.py`; the DFA's classes are the front k-1
+cells of the far part, plus a dead class).
+
+On 30 random machines from the 791 (oracle passers on a side whose V'
+fails by the potential), k in 2..4, K in 3, 5: **10 pass** (DFAs of 4 to 11
+classes). The rest: call cycles without net descent and unbounded growth on
+`R` words (the visits on tails themselves do not end by the extent), and the
+k-testable `R` not being closed under visits.
+
+Why the induction on `|v|` is free (and needs no growth bound): a visit on
+`L` not in `R` makes its first sub-visit on `L.tail`, whose `v` is one
+shorter; by induction every visit on a word whose `v` has length j comes
+back with a word whose `v` has length at most j (the cell rewritten in
+front adds at most one), so every later sub-visit is also on a shorter `v`.
+For j = 0 that is the closure of `R` under visits, which is checked.
+
+### 6. Strata, and classes learnt from the visits [ran]
+
+**Strata.** The potential now runs over the strongly connected components
+of the call graph of full keys: an edge into a lower component holds
+whatever the growth (the measure is the pair (component, ext * B + pot),
+ordered lexicographically), so only edges inside a component need a weight.
+`extcert.py` takes `strata=True`. On the 1,288 left, K 3..7, the default
+DFA: **+34** (97 s).
+
+**Why k-testable classes fall short.** Two hand examples:
+- `---0LB_0LC1LB_1RD0LC_1RC1RA` (left): the tails are `1^n`; B on `1^n`
+  comes back in C with `1^(2n+2)`, C on `1^n` comes back in C or D by the
+  parity of n. With `$`/`+` the parity is lost, the table lets B come back
+  in A as well, and A then calls B after unbounded growth.
+- `---0LB_1RC0LD_1RC0LA_0RC1LA` (left): the tails are `1^n`; the visits from
+  A, B and D on `1^n` halt or come back by n mod 3.
+k-testable languages cannot count, so they do not see either.
+
+**Classes from behaviour.** `sigdfa.py` (scratch): sample the tails, take
+their suffix closure, label each suffix by the states the visits from each
+left-entered state come back in (H, E, or `?` past 20,000 steps, a
+wildcard), and merge the tree of reversed suffixes RPNI-style (red/blue,
+folding, labels compatible), the blank word kept alone; what is never
+reached goes to a dead class, and `R` is every class but the dead one.
+Both hand examples pass with strata (K = 3; 4 and 5 classes, the parity and
+n mod 3).
+
+### 7. In Lean: classes, tails and strata [lean]
+
+`Utmost/Extent.lean` now carries all three (commit `56f8ceb`, choice-free
+again: `decided` and `decide` on `propext` and `Quot.sound`):
+
+- `DFA` (rows, clamped by `step` so that class 0 is the blank word alone
+  whatever the rows say; `nc` classes, at least two), `cls`, `clsFrom`.
+  `AW n := List (Fin n) × Nat`; `ma (p, 0)` is `ez p`, `ma (p, l + 1)` is
+  `pre p` and the class of the rest. `full`, `consA`, `headsA`, `allRef`,
+  `refine`, `lo` take the DFA; `DFA.two` is `$`/`+`.
+- `Cert` gains `dfa`, `tl` (the classes of the tails besides 0) and `rk`
+  (strata, 0 by default). New checks `rOK` (tails closed under tails) and
+  `closedOK` (table keys of tails have tail outcomes); `trefs` checks that
+  every sub-visit's word is a tail; `edgeOK` lets a lower stratum through
+  whatever the growth.
+- `visitR_in`/`visitR`: induction on the stratum, then on the measure.
+  `visitV`: induction on `vlen` (cells before the longest tail), with
+  `cell_gen` generalized by an invariant of the word below (`vlen` at most
+  that of the rest), and `sub_vlen` for a sub-visit through a table key
+  (on a tail, `closedOK` gives a tail back). `visit` puts them together.
+- Debugging choice: `omega` closing a goal that is not arithmetic (it
+  starts by contradiction, classically), `simp` closing `0 = l + 1` and
+  `omega` proving an `↔` all pulled in `Classical.choice`; `exfalso; omega`,
+  `absurd` and `Nat.pos_iff_ne_zero` do not.
+
+The emitter writes `dfa := ⟨[...]⟩`, `tl`, `rk`, codes `code q p * nc + l`.
+`extcert.py --test` on three of the 262 and three with learnt classes
+(parity, n mod 3, and a 32-class DFA of cost 6,260): all six pass the
+kernel, 6.3 s.
+
+The pass list takes two more columns, the DFA's rows and R (`all` for
+every class); the 262 pass unchanged with strata (no stratum needed: all
+ranks 0).
+
+### 8. The search, and the batch at 559 [ran, kernel]
+
+`extcert.py --search FILE PROCS` (jobe, 6 processes, about 25 minutes): for
+each side, the candidates in order (`$`/`+` at K 3..7, then the DFAs
+learnt at depth 1 and 2, each with the dead class outside R and with every
+class a tail, at K 3 and 5), strata always on, 10 s a try. Output
+`decidability/data/4x2-extent-search.tsv` (machine, then for each side:
+verdict, K, DFA, R, cost; seconds).
+
+Of the 1,288 left: **297 pass** (34 with `$`/`+` and strata alone, 263
+with learnt classes, nearly all with R a proper subset). Classes: 2 (34), 4
+(26), 5 (81), 6 (31), 7 (29), 8 (32), up to 32.
+
+`decidability/data/4x2-extent-pass.tsv` now holds 559 rows (machine,
+side, K, DFA rows, R): the 262 with `$`/`+` and R all, and the 297, at the
+side of least cost. `--emit` groups certificates into parts of at most
+400 KB (a larger one alone): 43 parts, 16 MB.
+
+`lake build ExtentBatch`: **all 559 pass**, 224 s wall, 1,207 CPU-s user
+(about 20 CPU-minutes), peak 33 GB in the part with the largest
+certificate (1.25 MB, `1LA0RB_1RC0LC_1LD0RA_1LB---` left, 7,233 keys);
+the costliest part 162 s.
+
+### 9. By bucket, and what is left [ran]
+
+Against the walkref buckets (better side) of the 1,550:
+
+| bucket | total | extent ($/+) | + strata, learnt classes | + k-testable |
+|---|---|---|---|---|
+| more than 64 tails | 563 | 117 | 194 | 199 |
+| A fails | 850 | 135 | 329 | 369 |
+| a tail visit does not end | 62 | 4 | 7 | 7 |
+| visit cell graph cycle | 43 | 6 | 12 | 12 |
+| walk cell graph cycle | 32 | 0 | 17 | 17 |
+| total | 1,550 | 262 | 559 | 604 |
+
+On gtli's 625 (more than 64 tails, or a tail visit that does not end):
+121, then 201, then 206.
+
+The 991 left, by the last verdict of each side (the last candidate tried):
+766 have a side where V' and W pass and only A fails (260 with the other
+side failing V' by unbounded growth, 186 by a visit cell cycle, 171 by a
+call cycle, 124 A on both sides); 225 fail V' or W on both sides. Hand
+reads of the V' failures suggest three shapes, none of which the measure
+here can see: cell processes that loop a number of times set by the word
+below (cell cycles; a counter's carry), sub-visits on a word of the same
+key and extent (call cycles without descent; termination by the contents
+of the word, e.g. a binary value), and growth inside one stratum.
+
+`ktest_dfa` (k-testable classes, k = 2..5) joins the candidates after the
+learnt DFAs: it takes three of the seed-2 sample that the learnt ones miss.
+
+### 10. k-testable candidates, and the batch at 604 [ran, kernel]
+
+A second `--search` over the 991 left (jobe, 6 processes at nice 10,
+about 25 minutes), with `ktest_dfa` (k = 2..5) after the learnt DFAs:
+**45 more**, all with k-testable classes. They are appended to the pass
+list (after the 559, so that the parts already built stay as they are):
+604 rows, 49 parts. `lake build ExtentBatch` on the 7 new or changed parts:
+20 s wall, 127 CPU-s; **all 604 pass**. From scratch the batch is about
+1,330 CPU-s (22 CPU-minutes), 4 minutes wall on an M5 Max, peak 33 GB.
