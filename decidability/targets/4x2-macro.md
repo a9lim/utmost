@@ -240,3 +240,21 @@ puts among the fast or the linear. A second, with the N lane's current
 `refine.py --search` (its blocks, three patterns a machine, 15 s and 250000
 conflicts each, the binary built from its `src/`): six linear and six
 bounded machines, **0 of 12**.
+
+### 10. The second pass on jobe: nothing more [ran]
+
+`maccert.py --search misses1 8 300 block,chain,win,deep` on jobe (8
+processes, nice 12, 69 minutes on a machine loaded to 30): **0 of 96**.
+Every side ran out its 300 s (36 to 429 tries), all "no weights", a few
+timeouts and one V' failure (`---0LB_1RC0LC_1LA0RD_1LB1RD` L). With the
+first pass the run, block, chain, window and K = 5 classes are exhausted
+on these sides at what one LP a try can do.
+
+The N lane's run of the e20d855 rank search (fixed on main at 9ab8a9f) over
+all 282 holes is the shared one (`jobe:~/scratch/utmost-old/oldrank-certs.txt`,
+`4x2-neither.md` section 6). By 18:05 it had ranked
+`---0LB_1RC1RB_1LD0RB_1LA0LC` (group A, a miss here); the counters of
+section 7 are the machines here it is likeliest to reach, since a rank
+over side automata is not bound by the length of the word as an extent
+walk is. `1LB---_0RC0LB_0RD1RD_1LA1RC` is in both this pass list and the N
+lane's `4x2-refine-proved.tsv`; either theorem does.
