@@ -178,3 +178,130 @@ other 78 are the `no table` and `cond` rows of section 2.
   a cycle (pigeonhole, `exists_repeat_nat`). Otherwise the wall walk; at an
   escape, simulate to the head's right neighbour (fuel from `V`) and start
   again with one cell fewer to the right.
+
+## 5. Kernel batch and growth
+
+Started 2026-12-27 (night lane). Two targets: every machine of the 5,836
+whose trail passes, checked in the kernel (`lake build TrailBatch`, emitted
+like `WalkBatch`), and the growth check of section 4 in Lean.
+
+- `trailcert.py --list FILE` writes the pass list
+  (`data/4x2-trail-pass.tsv`: machine, side, `typed` or `grow`, and `new`
+  where the walk family does not take the machine); `--emit PASS LEANROOT`
+  writes `lean/Generated/Trail/Part<i>.lean`. Typed's check 2 on either side
+  first, then the growth check on either side.
+- Growth in Lean, the design [hand]: growth values only need `0`, `1` and
+  "two or more" (a visit with growth 2 or more makes every later visit
+  without a nest fail, and so does anything that calls it before a return),
+  so `trailgrow.py`'s cap of 6 and a cap of 2 pass the same tables. The
+  measure is lexicographic: the length bound `ℓ`, then a rank of the visit.
+  A visit without a nest made after visits that grew the rest by `S`: `S = 0`
+  is at length `ℓ` (the outer induction), `S = 1` at `ℓ + 1`, the length of
+  the visit itself, with a smaller rank (the inner one). The growth lemma
+  (`Len w ℓ → Len w' (ℓ + g)`) generalizes `Typed.level_len`, by induction
+  on steps; for a blank word (`x` blank, rest of type 0, `ℓ = 0`) the run
+  needs `S + 1 ≤ g`, or `S = 0` with a blank left on the cell. (Superseded
+  below: strata, then a potential in place of the rank, for which growth
+  values up to the cap of 6 matter.)
+- Growth in Lean [lean]: [`lean/Utmost/Grow.lean`](../../lean/Utmost/Grow.lean),
+  zero `sorry`, about 500 lines; nothing in `Typed.lean` changed (editing it
+  would rebuild everything above it, the emitted `(2, 3)` table included).
+  `Grows` keeps Typed's `anchor` and `depth` and replaces `cond` and `level`
+  with `cond` over a count `S` (`cwalk`, `condOK`) and `grow` (`gwalk`,
+  `endOK`); `grow_len` is the growth lemma, `ends_of_len` the double
+  induction, `lemma2g` the conclusion `EndsAll` (every visit to a typed word
+  ends unless the table says `never`). `Trail.lean` now asks of a check 2
+  only `EndsAll`: `blank_ends`, `blank_front` and `blankHalf` take it, and
+  `Trail.Cert` has `grows` (default `false`), `grow` and `rank` (default
+  `[]`), so old certificates are unchanged. `lemma2g` uses
+  `Classical.choice` through `Typed.lemma1`, as `Typed.lemma2` does;
+  `grows_of_growB` only `propext` and `Quot.sound`.
+- First kernel checks of `grow` certificates [ran]: the first 8 `grow` rows
+  of the pass list pass `decide +kernel`, about 4 s each (Typed's take
+  about 1 s).
+- The pass list [ran] (`trailcert.py --list`, 7.7 min on the Mac, most of it
+  the growth check on machines that fail it): 3,778 of the 5,836 pass. Typed's
+  check 2 on either side: 3,487, the same as section 2's count (no machine
+  failing on the first side with a table passes on the other); 2,851 of them
+  are not in `4x2-walk-pass.tsv`. The growth check takes 291 more, as
+  `trailgrow.py` said; 248 of those are not in the walk list, so if the kernel
+  agrees the residue of 2,016 (`4x2-core-remaining.tsv`) drops to 1,768.
+- Kernel cost, and a fix [ran]: emitted as 76 parts of 50, the first part
+  took 84 s and 9 GB; one machine of it (`---0LB_0LA0LC_1RC1RD_1LB0RD`, 92
+  blank types, `btop` of 372 cells) 13.6 s and 5.6 GB alone. Split by check,
+  `bclosB` was all of it, and inside it `allT` with a trivial predicate (12.9
+  s): it walked `List.range top.length` times `m` states and indexed `top`
+  afresh for each pair (`inS`, a `getD`), almost all of them past its end. The
+  cycle test of `Typed.comp` and the fuel were not it (fuel 30 or 721 timed
+  the same). `allT` is now one pass over the list (`allTGo`, the pair of index
+  `i` being `(i % m, i / m)`), with the same `allT_spec`: that machine 1.6 s
+  and 0.8 GB, the first part 9.9 s and 2.4 GB. The batch is then about 15
+  CPU-minutes.
+- All 291 `grow` certificates pass `decide +kernel` [ran] (6 parts, 47 s on
+  the Mac with the one-pass `allT`). No Python/kernel mismatch so far.
+- Strata [hand, ran]: of the residue's 1,016 machines with a trail table, 248
+  pass the growth check and 768 do not (725 a visit without a nest after a
+  growth of 2 or more, 18 a rank cycle). In `---0LB_0LC1LB_1RD0LC_1RC1RA`
+  (trail on the left, two blank types: the trail is a block of `1`s, even or
+  odd), a visit in `C` walks down the block and back adding at most a cell; a
+  visit in `B` walks down the block too, and on the way back makes at each
+  cell a visit in `C` after a visit in `B` that may have added any number of
+  cells. The growth check refuses that call; but the visits in `C` never call
+  a visit in `B`, so they end on words of every length on their own. The
+  general point: induction on the length is needed only inside a group of
+  visits that call one another. Cut the call graph of the visits without a
+  nest into strongly connected components, numbered callee first (the
+  `stratum`): a call to a lower stratum is free (induction on the stratum,
+  outermost), and only a call inside the stratum needs `S = 0`, or `S = 1`
+  with a smaller rank (ranks acyclic inside each stratum). With one stratum
+  this is the growth check, so it takes everything that check takes. A
+  prototype took 263 of the 768; one more induction in `ends_of_len` and a
+  `stratum` column (default `0`) put it in Lean [lean], the first 38 such
+  certificates pass the kernel in 3.6 s, and that machine is `m4` of
+  `TrailSamples.lean`. `trailgrow.py`'s `ground2` is now this check.
+- The pass list with strata [ran] (the 291 `grow` rows and 2,058 failures
+  reclassified, 5.9 min): 4,045 of the 5,836 pass, 3,487 by Typed's check 2
+  and 558 by the stratified growth check (267 more than without strata); 511
+  of the 558 and 2,851 of the 3,487 are not in the walk list. Trail or walk:
+  4,331; the residue would be 1,505. Emitted as 81 parts of 50 (38 s).
+- What strata do not take [hand]: in `---0LB_0LC0LB_1RD1LC_1RC1RA` the visits
+  in `B` and `C` are one component, because type `0` holds `11 11 …` as well
+  as blanks and the run of `(0, B)` on a blank cell before such a rest calls
+  `(0, C)`; the cycle `(0, C)` to `(0, B)` (after a growth of two or more) to
+  `(0, C)` (one cell shorter) has no measure in the length. Whether such a
+  word ever occurs is what the table cannot say.
+- A potential in place of the rank [hand, lean, ran]: inside a stratum, the
+  measure `c * ℓ + p(visit)` (scale `c`, potential `p`) in place of `ℓ` then
+  rank. A call made after a growth `S` (now up to a cap of 6, the cap of
+  `trailgrow.py`'s least fixed point) is lower when `c * S + p(call) < c +
+  p(visit)`, i.e. `p(visit) - p(call) ≥ c * (S - 1) + 1`: difference
+  constraints, solvable with `c` the size of the largest stratum exactly when
+  every cycle of calls inside a stratum shortens the word (sum of `S - 1`
+  negative). With `c` above every potential this is the rank with `S` in
+  `{0, 1}`, so nothing is lost. Probe on 150 of the 505 residue machines the
+  strata leave: 18 more pass; of the rest 79 have a call inside the stratum
+  after an unbounded growth (a recursion that adds cells at every level, so
+  the growth is linear in the length and no measure in the length can work)
+  and 51 a cycle that does not shorten the word. Lean: `condOK` with the cap
+  and scale, `ends_of_len` by strong induction on the measure (the `ℓ`
+  and rank inductions fold into it), certificates with `cap := 6` and
+  `scale`; the 59 certificates of two samples pass the kernel (7.7 s).
+- The pass list with the potential [ran] (5.8 min for the 2,349 non-`typed`
+  machines): 4,119 of the 5,836 pass, 3,487 `typed` and 632 `grow` (341 more
+  than the growth check alone: 267 by strata, 74 by the potential); 578 of the
+  632 are not in the walk list. Trail or walk: 4,398; the residue would be
+  1,438. `decidability/data/4x2-trail-pass.tsv`; emitted as 83 parts.
+- `lake build TrailBatch` [lean, ran]: all 4,119 certificates of
+  `4x2-trail-pass.tsv` pass `decide +kernel` (83 parts, 4,119 `_decided`
+  theorems, no errors), on jobe four parts at a time at nice 10 beside two
+  other runs: 9.3 min wall, the deps of `Utmost.Trail` included (12 s). On
+  the Mac a part of 50 takes about 13 CPU-s, so the batch is about 18
+  CPU-minutes. No machine where Python said pass fails in the kernel.
+
+What is left of the trail family on the 5,836 [ran]: 1,717 machines, of
+which about 1,250 have no trail table within 120 types on either side (a
+probe of 30: all "more than 120 types", often after only 4 to 8
+experiments, so the trail language looks non-regular), and the rest a table
+whose visits need more than a measure in the length: a call inside a
+stratum after unbounded growth (a recursion adding cells at every level), or
+a cycle of calls that does not shorten the word.
