@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Trail and walk certificates as one-line Lean terms, for the enumeration tool.
 
-    enumcerts.py walk FILE [LIMIT]    rows of a walk pass list (machine, side, K)
+    enumcerts.py walk FILE[,FILE] [LIMIT]   rows of walk pass lists (machine, side, K, new, window)
     enumcerts.py trail FILE [LIMIT]   one machine a line, first field the spec
 
 prints one line a machine that has a certificate: the machine in standard
@@ -23,9 +23,9 @@ import sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 
-def walk_term(spec, side, K):
+def walk_term(spec, side, K, W=0):
     import walkcert
-    text = walkcert.lean_cert(walkcert.cert(spec, side, K), 'c')
+    text = walkcert.lean_cert(walkcert.cert(spec, side, K, W), 'c')
     # `def c : Walk.Cert 4 2 where` and then one field a line at two spaces,
     # the search trees going on over deeper lines.
     fields = []
@@ -66,13 +66,20 @@ def main():
     kind, path = sys.argv[1], sys.argv[2]
     limit = int(sys.argv[3]) if len(sys.argv) > 3 else 10 ** 9
     n = 0
+    if kind == 'walk':
+        import walkcert
+        for path1 in path.split(','):
+            for spec, side, K, _, W in walkcert.pass_rows(path1):
+                print(f'{spec}\t{walk_term(spec, side, K, W)}', flush=True)
+                n += 1
+                if n >= limit:
+                    return
+        return
     for line in open(path):
         f = line.rstrip('\n').split('\t')
         if not f[0] or f[0] == 'machine' or f[0].startswith('#'):
             continue
-        if kind == 'walk':
-            term = walk_term(f[0], f[1], int(f[2]))
-        elif kind == 'trail':
+        if kind == 'trail':
             term = trail_term(f[0].split()[0])
         else:
             sys.exit('kind is walk or trail')
