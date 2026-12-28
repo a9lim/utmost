@@ -32,7 +32,7 @@ list of routes it was made with: when the list changes, plan again.
 
     enum emit M PLAN ROOT MODULE [certs=F,F] [proved=F,F] [trail=F,F] [walk=F,F]
         [weight=150000] [group=200] [heavy=60000] [lo=KEY hi=KEY] [costs=FILE]
-        [holes=FILE] [heavy-out=FILE] [threads=8]
+        [holes=FILE] [heavy-out=FILE] [drop=FILE] [cuts=FILE] [cuts-out=FILE] [threads=8]
 
 reads such a list and writes the Lean modules of `MODULE` under the Lake
 source root `ROOT`: `MODULE.Syms`, `MODULE.Proved`, one `MODULE.Part<k>` a
@@ -43,7 +43,9 @@ files `certs` (the format of `utmost rank --certs-out`), a certificate of
 the trail or the walk family in the files `trail` and `walk` (a machine, a
 tab and a Lean term, as `decidability/docket4x2/enumcerts.py` writes them),
 or a theorem named in the files `proved` (the format of
-`utmost rank --proved`). Of what is on file the cheapest by the costs is
+`utmost rank --proved`), which the row carries (`Witness.ofThm`, its chunk
+importing the theorem's module; `MODULE.Proved` is then an empty list). Of
+what is on file the cheapest by the costs is
 taken; when it is for another machine of the orbit, the symmetry is written
 into the row (`via`) and the kernel checks the witness at the image. A table
 with nothing, or with only a certificate of `Cell` of more than `heavy`
@@ -52,10 +54,19 @@ written to `holes`, each with the reason. With `heavy-out=FILE` the heavy
 certificates are written to `FILE` as they were read; `utmost rank M 2
 --certs FILE --split-out PROVED --lean MODULE --lean-root ROOT` cuts each
 into kernel checks of their own and lists their theorems in `PROVED`, and a
-second `emit` with `proved=PROVED` files those tables by theorem. `MODULE.Closed`, which says that nothing is left open, is written
-only if there is no hole and no gap. With `lo` and `hi` the list is a slice,
-and the keys before and after it are gaps. A chunk ends before its tables
-weigh more than `weight` together, at 50 microseconds of kernel time a unit.
+second `emit` with `proved=PROVED` files those tables by theorem. The
+machines listed in the files `drop` (first field) are holes whatever is on
+file for them, for a witness the kernel turned down. `MODULE.Closed`, which
+says that nothing is left open, is written only if there is no hole and no
+gap; `MODULE.Holes`, the codes of the holes with the kernel's word that
+they are all that is open, whenever there is no gap. With `lo` and `hi` the
+list is a slice, and the keys before and after it are gaps. A chunk ends
+before its tables weigh more than `weight` together, at 50 microseconds of
+kernel time a unit. `cuts-out=FILE` writes where each chunk ends, and
+`cuts=FILE` cuts there in place of by weight and ranges: a second emission
+with more witnesses then changes only the chunks whose rows change, and a
+module whose text is the same is not written again, so Lake rebuilds only
+those chunks, their groups and what imports them.
 
     enum calibrate M PLAN DIR [certs=F,F] [trail=F,F] [walk=F,F] [count=24] [heavy=60000]
         [jobs=1]
@@ -907,7 +918,7 @@ def calibrate (m : Nat) [NeZero m] (o : Opts) (plan : Array Row) (dir : String) 
 
 def usage : String :=
   "usage: enum count M | enum plan M [threads= step= lo= hi= costs=] | " ++
-  "enum emit M PLAN ROOT MODULE [certs= proved= trail= walk= weight= group= heavy= lo= hi= costs= holes= heavy-out=] | " ++
+  "enum emit M PLAN ROOT MODULE [certs= proved= trail= walk= drop= weight= group= heavy= lo= hi= costs= holes= heavy-out= cuts= cuts-out= threads=] | " ++
   "enum calibrate M PLAN DIR [certs= trail= walk= count=] | enum costs M | enum key M SPEC... | enum orbit M SPEC..."
 
 def run (m : Nat) [NeZero m] (cmd : String) (o : Opts) : IO UInt32 := do
