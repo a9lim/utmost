@@ -648,3 +648,17 @@ Kept as the work went, newest last.
   threads each, 8 efficiency cores), and a chunk takes 13 to 18 s there
   beside the other lanes against the Mac's 7.4 s by weight; 1.25 GB a
   process, 2.5 GB at the most so far.
+- **Rank at 30 s** [R]: on the 124 lapsed holes and a random 48 of the
+  others, 6 threads, 347 s wall: 118 certificates, 103 of the 124 and **15
+  of the 48**. So the old set of 5,836 "uncertified at 5 s" was never tried
+  longer, and about a third of what is left of it has a certificate at 30 s.
+  The other 1,014 holes are being searched the same way. The walk at K = 13
+  or 15 (25 machines, `4x2-walkK-pass.tsv`, plain walk terms by
+  `enumcerts.py walk`, one of 2.2 MB) and the ranked walk (60 machines,
+  theorems of `Generated.WalkW.Part<p>`, filed by
+  `decidability/data/4x2-walkw-proved.tsv`) take 82 holes more. All of it
+  goes in by a second emission at the cuts of the first, which rewrites
+  only the chunks that hold those tables (`target/run42/stageD.sh`).
+- The build was restarted at 04:18 with 18 Lean processes once memory was
+  seen to be no limit (14 processes held 17 GB); Lake kept the 228 chunks
+  already built.
