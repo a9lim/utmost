@@ -125,3 +125,35 @@ back, which holds the parity `p` after integration):
 Bench (`idq2.py`, full run, queue and register compared at every turn):
 2,000 programs on each of seeds 54, 1, 2, 150 commands: 302 + 307 + 318 halt
 where the reference does, the rest agree; all 20 entries read.
+
+## 3. The join to upstream's parity queue [ran; Lean open]
+
+**What `PQ54` runs.** One command `P` is upstream's `A` followed by a `D`:
+it measures the zero parity of the whole queue, appends `token(!zeros w)`,
+and pops the front of `w ++ token` (which on an empty queue pops the
+token's first bit). Upstream's programs are `code(groups) = D^k1 A D^k2 A
+...` with every `k > 0` (`Binary13/Period.lean`), so after rotating by one
+command every `A` is followed by a `D`, and the fused string
+`D^(k1-1) P D^(k2-1) P ... D^(km-1) P` has `L` commands where upstream has
+`L + m = 2^d`. The first `D` of upstream's run pops the first bit of `w`;
+the compile applies it (the queue on the tape is `w` without its first bit,
+each bit complemented, so the sweep's toggles count upstream's zeros). A
+fused `D` halts exactly where upstream's `D` does; a `P` never halts, nor
+does upstream's `A D`. The register needs even weight (`D` = 1), which
+upstream's `L - m` is (`L = 2rU`, `m = 4(2ru + 64w)`); otherwise the string
+is written twice. No power of two is needed: the register period is
+`N + 1` for `N` cells.
+
+**End to end** (`scripts/lab54arch/e2e.py`, about 70 s for 200 cases):
+random `groups` with `|code| = 2^d`, `d` from 2 to 6, random Good queues of
+1 to 8 words; upstream's `(13, 2)` table on its own tape
+(`pairs(program d 0 cmds) ++ 0 :: queue 2 w`, head in `L`, the encoder
+`Grill13.encode` reimplemented), the abstract system, and `PQ54` on the
+fused tape. Seeds 13 and 7, 200 cases each: 53 and 47 halt in all three, and
+`PQ54` halts on exactly the fused command that covers the abstract halt; the
+other 147 and 153 run past every budget in all three (400 abstract commands,
+3 million steps).
+
+So if the compile is formalized, `(5, 4)` is standard universal by
+upstream's theorem, the way `(13, 2)` is: what is left is a Lean proof that
+`PQ54` simulates the abstract queue, and the join.
