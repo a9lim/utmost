@@ -301,3 +301,7 @@ class run and the film until 13:00 EST), and a lexicographic measure on
 the count of rounds left, which is what the rounds machines actually spend.
 The seven sides of section 3 whose visits never end need something else
 again: a proof that their tails stay outside R.
+
+The whole batch, all 772 rows of `4x2-extent-pass.tsv` (95 parts) under
+the checker with `sim`: `lake build ExtentBatch` passes, 243 s wall, 38
+CPU-minutes on the Mac.
