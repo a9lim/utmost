@@ -147,3 +147,39 @@ writes 82 parts; the new rows are in `Part66` to `Part81`, and
 `lake build Generated.Extent.Part66 … Generated.Extent.Part81` builds them in
 56 s wall, 8.2 CPU-minutes, no warnings. `#print axioms` on `x720_decided`
 and `x738_decided`: `propext`, `Quot.sound`.
+
+### 7. Short words simulated: a translated cycler from `1` [lean, ran, kernel]
+
+On `---0LB_1RC1LD_1LA0RB_1RC1LA L`, which section 5's check passes on every
+word, Extent fails with "a call cycle without net descent", and the cycle
+is one key, `A:1 -> A:1` after growth 1 (`cyc.py`, scratch, prints the
+failing components of the call graph). From A on the word `1` the visit
+writes 0, goes down in B onto a blank, comes back with a 1 below, and goes
+down in A onto that `1`: a translated cycler going down for ever. Through
+the table it is a key calling itself after growth, which no measure takes;
+only the blank word's visits were simulated, so the escape was not seen.
+The same self-loop on a short exact key (`D:1`, `A:1111 <-> B:111`) turns
+up on most of the single-sweep sides.
+
+Lean (`Utmost/Extent.lean`): `Cert.sim : Nat := 0`. A full key of a tail
+that describes one word of extent at most `sim` (`isSimA`) is a base case:
+`vOK` runs `simAt` on it (Walk's `bsim` started on the word, its translated
+cyclers in `tcs`, the table covering the outcome at every key describing
+the word) in place of `keyT`, and `edgeOK` lets a sub-visit onto it through
+without a measure. The keys stay closed under `proc`. `word_visit` is
+`blank_visit` for any word, `sim_case` reads it out of `vOK`, and
+`visitR_in` takes the simulated case before the measure, at the visit and
+at each sub-visit. With `sim = 0` the checks are the old ones (`isSimA` is
+`isBlankA`); `Part0`, `Part30` and `ExtentSamples` rebuild unchanged.
+`#print axioms`: `propext`, `Quot.sound`. A certificate with its `sim`
+line removed fails `decide`.
+
+`extcert.py`: `Machine(..., sim=e)` simulates those visits
+(`word_visit`, `sim_visits`, translated cyclers found past the word added
+to `found`), drops the keys from the call graph, and the pass list takes
+an eighth column (`-` or `e`).
+
+On the 217 with `DFA2` (`extsim2.py`, scratch; seconds on the Mac):
+
+- K = 3, 5, sim 1 to 3: 6 sides (rows 739 to 744, `Part81`, 17 s wall).
+- K = 7, sim 5 or 7: 5 more. K = 9, sim 5 or 9: 7 more sides.
