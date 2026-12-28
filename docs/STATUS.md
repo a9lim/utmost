@@ -244,7 +244,8 @@ Logs: [`decidability/targets/4x2-structure.md`](../decidability/targets/4x2-stru
   class run takes more: its fourth emission leaves **445** holes
   (`data/4x2-holes.tsv`), 439 of them in `4x2-core-open.tsv`, and the five
   `walkV` machines take that to 440 (folded in), and the 36 of `ExtentRun`
-  below to 404 once they are. What the rest need, by the extent lane's
+  and the 53 of extent rows 720–772 below (6 machines in both) to **357**
+  once they are. What the rest need, by the extent lane's
   reads: value-based measures (counter-like visits, call cycles with no
   descent, unbounded growth inside a stratum), and for the walk side the
   extent family's visits joined to the walk's glider.
@@ -284,6 +285,24 @@ Logs: [`decidability/targets/4x2-structure.md`](../decidability/targets/4x2-stru
   per stage of the run. 7 more pass A once V' is skipped, where a real tail
   visit never comes back (a cycler drifting left on `[1]`), and want exact
   tail words simulated as the blank word is.
+- **Short words simulated, and the tail-free sides**
+  ([`4x2-sweeps.md`](../decidability/targets/4x2-sweeps.md)): `Cert.sim` in
+  `Extent.lean` makes a key whose tail is one exact word of extent at most
+  `sim` a base case, its visit simulated as the blank word's is (translated
+  cyclers into `tcs`), so a cycler drifting off a word like `1` needs no
+  measure. Visits on the tail-free sides are mostly not single sweeps:
+  sweepers (one turn), counters (visits read a few cells; the tail grows by
+  carries) and rounds (bouncers whose number of rounds is a count on top of
+  the word, each round turning it into a longer word below). With wider DFA
+  candidates, `sim`, weights first and run classes from the tails' top runs,
+  **53** holes pass (extent rows 720–772, `ExtentBatch` at 772 rows, 95
+  parts, 38 CPU-min; `Extent.decided` on `propext`, `Quot.sound`), one a
+  rounds machine (`---0LB_0LC1LB_0RD1LA_1RC0LD` L, block `011` at K = 3).
+  133 tail-free machines stay open, 104 of their sides failing only on a
+  sub-visit after unbounded growth: the rounds. Open directions: weights
+  from an automaton over the whole tail language, or a measure on the
+  rounds left. 7 sides have visits that never end (real bouncers) and need
+  a proof that their tails stay outside what visits produce.
 - **Next steps:**
   1. The full `(4, 2)` run: certificates for every core table, the plan,
      and the kernel build (in progress on `jobe`), giving `(4, 2)` decided
