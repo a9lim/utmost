@@ -128,13 +128,18 @@ Checked in the kernel:
   four new machines: 28 tails with an empty glider, mirrored with escapes,
   mirrored with K = 11, and mirrored with 56 tails. Against a plain run on
   every tape of up to 6 cells from every state (3,000 steps), the five
-  deciders disagree nowhere.
+  deciders disagree nowhere. Since the later widenings
+  ([`4x2-remaining.md`](4x2-remaining.md)) also `m5`, `m6` (cell processes
+  read through the table) and `m7` (translated cyclers as escapes).
 - `lake build WalkBatch` (not a default target): all **969** machines of
   [`4x2-walk-pass.tsv`](../data/4x2-walk-pass.tsv), emitted by
   `python3 decidability/docket4x2/walkcert.py --emit decidability/data/4x2-walk-pass.tsv lean`
   as 20 modules of 50 under `lean/Generated/Walk/` (gitignored). 38 jobs,
   40 to 55 s wall and 7 to 9 CPU-minutes on an M5 Max, at most 3.7 GB per
-  process.
+  process. With the 466 of
+  [`4x2-walkref-pass.tsv`](../data/4x2-walkref-pass.tsv) after them
+  (`--emit` with both lists, comma-separated): **1,435** machines, 29 parts,
+  82 s wall, 13.8 CPU-minutes.
 
 `Zigzag6.lean` stays as the hand proof the family generalizes.
 

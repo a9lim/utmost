@@ -106,7 +106,9 @@ fifth column `8` (the window); `walkcert.py` emits `tcs` for them and counts
 the tail simulation's fuel with the cyclers as `bsim` sees them.
 
 - `lake build WalkBatch` on the 466 rows of the lane's list (350 + 116):
-  all pass, 43 s wall, 6 CPU-minutes.
+  all pass, 43 s wall, 6 CPU-minutes. With the 969 of the first list as
+  well: all **1,435** pass, 82 s wall, 13.8 CPU-minutes; the default
+  `lake build` passes.
 - `WalkSamples` gains `m7` (four cyclers of 14 steps, window 8). Its
   decider agrees with plain simulation on the 2,572 configurations; with
   each cycler's round one step short, or with `tcs` empty, `Walk.check`
