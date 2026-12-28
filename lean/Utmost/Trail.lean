@@ -229,7 +229,7 @@ theorem wcomp_sound {M : TM m n} {tb : WTable m n} {F : Nat} {c : Fin n} {s : Fi
         | .done _ => false
         | .fail => false) = true := by
       simp only [wcomp, hF] at h
-      exact Classical.byContradiction fun hn => by
+      exact Decidable.byContradiction fun hn => by
         rw [if_neg hn] at h
         exact nomatch h
     obtain ⟨j, _, hj⟩ := List.any_eq_true.1 hany
@@ -609,7 +609,7 @@ theorem wall_visit {M : TM m n} {tb : WTable m n} {F : Nat} (hC : WConsistent M 
     intro c t he hh
     obtain ⟨w, hl, ht, hc⟩ := hh
     cases w with
-    | nil => exact absurd hl (by simp)
+    | nil => exact absurd hl (Nat.succ_ne_zero ℓ).symm
     | cons x v =>
       cases hv : typeOfW tb v with
       | none =>
@@ -630,7 +630,7 @@ theorem wall_visit {M : TM m n} {tb : WTable m n} {F : Nat} (hC : WConsistent M 
           rw [show c.p + ((0 : Nat) : Int) = c.p by omega] at this
           exact this
         have hrest : WHolds tb t0 c.f (c.p + 1) ℓ := by
-          refine ⟨v, by simpa using hl, hv, fun i hi => ?_⟩
+          refine ⟨v, Nat.succ.inj hl, hv, fun i hi => ?_⟩
           have := hc (i + 1) (by omega)
           rw [show c.p + ((i + 1 : Nat) : Int) = c.p + 1 + (i : Int) by omega] at this
           exact this
@@ -1275,7 +1275,7 @@ def wallHalf {M : TM m n} {tb : WTable m n} {F : Nat} {top : List Bool} (hC : WC
       cases j with
       | zero =>
         have : (iter M 0 c).p = c.p := rfl
-        omega
+        exfalso; omega
       | succ j =>
         refine ⟨j, fun i hi => (h1 i (by omega)).2.2, h3, h2, ⟨by omega, ?_⟩, ?_, fun _ => ⟨hj, ?_⟩⟩
         · rw [show c.p - 1 + 1 = c.p by omega, show (-(c.p - 1)).toNat = (-c.p).toNat + 1 by omega]
