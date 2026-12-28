@@ -706,17 +706,19 @@ omit [NeZero n] in
 theorem reach_first {M : TM m n} {c E : PConf m n} {t : Nat} (h : iter M t c = E)
     (hne : E.p ≠ c.p) :
     ∃ t', (∀ i, i ≤ t' → ¬ halting M (iter M i c)) ∧ iter M (t' + 1) c = E := by
-  obtain ⟨k, hk, hmin⟩ := exists_first (P := fun k => iter M k c = E) ⟨t, h⟩
+  -- the first time that halts or is `t`: the run is on `E` from then on
+  obtain ⟨k, hk, hmin⟩ := exists_first (P := fun k => halting M (iter M k c) ∨ k = t)
+    ⟨t, Or.inr rfl⟩
+  have hkt : k ≤ t := Nat.le_of_not_lt fun hlt => hmin t hlt (Or.inr rfl)
+  have hkE : iter M k c = E := by
+    rcases hk with hh | rfl
+    · have e : iter M ((t - k) + k) c = iter M (t - k) (iter M k c) := iter_add M _ _ c
+      rw [show (t - k) + k = t by omega, iter_halting hh, h] at e
+      exact e.symm
+    · exact h
   cases k with
-  | zero =>
-    have e : c = E := hk
-    exact absurd (congrArg PConf.p e).symm hne
-  | succ k =>
-    refine ⟨k, fun i hi hh => ?_, hk⟩
-    have e : iter M ((k + 1 - i) + i) c = iter M (k + 1 - i) (iter M i c) := iter_add M _ _ c
-    have e2 : (k + 1 - i) + i = k + 1 := by omega
-    rw [e2, iter_halting hh] at e
-    exact hmin i (by omega) (e.symm.trans hk)
+  | zero => exact absurd (congrArg PConf.p hkE).symm hne
+  | succ k => exact ⟨k, fun i hi hh => hmin i (by omega) (Or.inl hh), hkE⟩
 
 omit [NeZero n] in
 /-- A run that reaches a configuration from which no run halts does not

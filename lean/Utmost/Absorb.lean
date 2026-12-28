@@ -160,7 +160,7 @@ theorem inside_lt {M : TM m n} {c : PConf m n} {T : Nat} (hT : HaltsAt M c T) (l
     {K : Nat} (hK : K ≤ T)
     (hin : ∀ t, t ≤ K → lo ≤ (iter M t c).p ∧ (iter M t c).p < lo + h) :
     K < m * h * n ^ h := by
-  refine Classical.byContradiction fun hcon => ?_
+  refine Decidable.byContradiction fun hcon => ?_
   have hN : m * h * n ^ h ≤ K := by omega
   obtain ⟨i, j, hij, hj, he⟩ := exists_repeat_nat (m * h * n ^ h)
     (fun t => code lo h (iter M t c))
@@ -346,7 +346,7 @@ theorem halts_soon {M : TM m n} {c : PConf m n} (hs : soak M m c.q = true)
           next_f_of_ne M (iter M k c) (by omega)
         rw [e]
         exact hf x (by omega)
-  refine Classical.byContradiction fun hcon => ?_
+  refine Decidable.byContradiction fun hcon => ?_
   obtain ⟨k', hk', e'⟩ := path_early M c.q T
   obtain ⟨hq, hp, hf⟩ := S T (Nat.le_refl T)
   obtain ⟨hq', hp', hf'⟩ := S k' (by omega)
@@ -395,22 +395,24 @@ theorem time_lt {M : TM m n} (hR : Soaks M) (hL : Soaks M.reflect) (q : Fin m) (
       (PConf.ofTape q 0 t).p < -(t.left.length : Int) + (width t : Nat) := by
     show -(t.left.length : Int) ≤ 0 ∧ (0 : Int) < -(t.left.length : Int) + (width t : Nat)
     unfold width
-    omega
+    constructor <;> omega
   by_cases hall : ∀ s, s ≤ T → -(t.left.length : Int) ≤ (iter M s (PConf.ofTape q 0 t)).p ∧
       (iter M s (PConf.ofTape q 0 t)).p < -(t.left.length : Int) + (width t : Nat)
   · have := inside_lt hT _ (width t) (Nat.le_refl T) hall
     omega
   · have hex : ∃ s, s ≤ T ∧ ¬ (-(t.left.length : Int) ≤ (iter M s (PConf.ofTape q 0 t)).p ∧
         (iter M s (PConf.ofTape q 0 t)).p < -(t.left.length : Int) + (width t : Nat)) :=
-      Classical.byContradiction fun hno => hall fun s hs =>
-        Classical.byContradiction fun hbad => hno ⟨s, hs, hbad⟩
+      Decidable.byContradiction fun hno => hall fun s hs =>
+        Decidable.byContradiction fun hbad => hno ⟨s, hs, hbad⟩
     obtain ⟨e1, ⟨he1, hout⟩, hfirst⟩ := exists_first hex
+    clear hex
     cases e1 with
     | zero => exact absurd hin0 hout
     | succ e =>
+      replace hout := Decidable.not_and_iff_not_or_not.mp hout
       have hbefore : ∀ s, s ≤ e → -(t.left.length : Int) ≤ (iter M s (PConf.ofTape q 0 t)).p ∧
           (iter M s (PConf.ofTape q 0 t)).p < -(t.left.length : Int) + (width t : Nat) :=
-        fun s hs => Classical.byContradiction fun hbad => hfirst s (by omega) ⟨by omega, hbad⟩
+        fun s hs => Decidable.byContradiction fun hbad => hfirst s (by omega) ⟨by omega, hbad⟩
       have hN := inside_lt hT _ (width t) (show e ≤ T by omega) hbefore
       have hpe := hbefore e (Nat.le_refl e)
       have hstep : (iter M (e + 1) (PConf.ofTape q 0 t)).p = (iter M e (PConf.ofTape q 0 t)).p ∨
