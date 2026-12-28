@@ -44,6 +44,17 @@ None Collatz-like so far: every round map seen is monotone, or a counter.
   first mirrored, they differ in `A 1` and `C 0`; visits to depth 1000):
   `(101)^a (1)^2 0 (1)^3 (011)^b ... Y`, `a` up 1 every 4 steps, `b` up 1
   every 16; a counter of the same kind. Counter.
+- `---1LB_1LA0LC_1LA0RD_1RC1RD` L: `(101)^a (1)^7 (011)^b ... Y`, `a` up 2
+  every 8 steps, `b` up 1 every 16: the counter of the two above. Counter.
+- `---0LB_1RC1LA_1RD0LD_1RB0LD` R: a sibling of the clean bouncer: `D` turns
+  `(01)^m` into a 0-run, `B` bounces it back as `(01)^m'` with `m: 10, 16,
+  ...` (about 3/2), eating the `1`-run under it, one cell or two a round.
+  Monotone in the tail, as for the clean bouncer.
+- `---1LB_1RC0LA_1RD1LD_1RB0LD` R: a 0-run eats the 1-run under it one cell
+  every two steps, then bounces. Monotone.
+- `1LB---_1LC1RD_1LA0RC_0LC0RB` L: `C` turns a 1-run into `0^k`, `B` bounces
+  it as `(01)^(k/2)`; halts within a round or two from the words sampled.
+  Monotone.
 - `1LB---_1LC1RB_1LA1LD_1LC0RD` L: a 1-run is turned into a 0-run three
   cells a step (`D`), then refilled (`B: 1^n`); from `B` on `1^n` over blanks
   the walk escapes. Monotone.
