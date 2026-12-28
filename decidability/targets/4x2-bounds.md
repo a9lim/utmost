@@ -176,3 +176,25 @@ rule, as bouncer deciders use), not a measure.
   `[1]`) V' then passes, and the walk fails A instead (no weights). Added
   to the candidates for pass 4.
 
+### 6. Pass 4 and the batch: 58 sides, kernel-checked [ran, kernel]
+
+- Pass 4 (`lpcert.py --search`, every candidate family including real-walk
+  blocks and exact tails with `sim`, 45 s a side, 8 processes, 13 minutes)
+  over the 135 sides left: **7 more**. Blocks `01011` (twice, the
+  `(10110)^k 11` gliders), `0` mod 2 and mod 3 (three), `1` mod 3, and one
+  with the tails exact (`---1LB_1RC1LD_1LD0RB_0LA1LC` R, block `1`, sim 11).
+- `../data/4x2-lp-pass.tsv`: **58 sides, 58 distinct machines, all in the
+  hole list after the fold-in of 83** (the 357 of
+  `scratchpad/holes-left.txt`). `python3 decidability/docket4x2/lpcert.py
+  --emit decidability/data/4x2-lp-pass.tsv lean` writes 22 parts (7.4 MB);
+  `cd lean && lake build ExtentLPBatch`: **Build completed successfully (42
+  jobs)**, 76 s wall, 593 CPU-s on the M5 Max (Utmost.Extent's olean cloned
+  from the main checkout, unchanged). `#print axioms` on all 58 `_decided`
+  theorems: `[propext, Quot.sound]`.
+- `../data/4x2-lp-proved.tsv`: the 58 as theorems in the shape of
+  `4x2-run-proved.tsv` (`lpcert.py --proved`), each theorem checked to be in
+  its module.
+- Of the 128 sides left: 43 of the last 62 misses of pass 4 failed with no
+  weights at every candidate, 12 V' at some or all; the rest a mix with
+  timeouts.
+
