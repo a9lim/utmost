@@ -53,8 +53,9 @@ reads the `n`-th `t` of the stream, `t_n`, with `A(n)` `s` before it.
 **(2) Where `t_n` was written.** Step `n` reads `s^(a_n) t_n` off
 `queue_{n−1}`, so `u_n` is a prefix of `Str(n − 1)`. If `n > X0`, `t_n` is
 not in `w`, so it lies in a unique emission `E_f`, and since the `t` of an
-emission precede its `s`, the `s` before `t_n` are the `S0` of `w` and one
-for each of `E_1 .. E_{f−1}`:
+emission precede its `s`, the `s` before `t_n` are all `S0` of `w` (the
+ones after its last `t` included, since all of `w` comes first) and one for
+each of `E_1 .. E_{f−1}`:
 
     F(n) := f,   1 ≤ f < n,   A(n) = S0 + f − 1,   n ≤ T(f).
 
