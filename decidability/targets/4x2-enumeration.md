@@ -563,3 +563,49 @@ Kept as the work went, newest last.
   `trail`, 1 hole). Not counted: heavy certificates checked in pieces, and
   about 0.2 s a module for some 14,000 chunk modules at weight 150,000
   (0.8 h).
+
+### 2026-12-28: the whole of `(4, 2)` on jobe
+
+- **Theorems carried in the witness** [L]. A table filed with a theorem of
+  its own used to name its code in `kind proved`, a list every chunk's check
+  reads, so one new theorem changed every chunk. `Witness.thm code d h`
+  carries the decider and the proof; its check compares codes, and
+  `Witness.ofThm thm code (by decide +kernel)` makes one from a theorem about
+  a machine. The emitter writes `filed` rows this way, the chunk imports the
+  theorem's module, and the list `proved` is empty. The 43 machines of
+  `4x2-proved.tsv` (the 8 of `Hard/`, 22 of `Special`, 4 of
+  `SpecialLabelled`, 3 of `M4N2Free`, 1 of `M4N2FreeMore`, 5 of `Docket/`)
+  are filed that way; on the slice, Free7, M32 and `M4N2Free.m27` pass as
+  such rows.
+- **The class given deciders for its holes** [L]. `ByCore.OpenDecided` asks
+  that `hd`, which answers `false`, be right on every table left open. A
+  table of the core has a halting transition and halts from some
+  configuration, so with a hole the hypothesis is false and the theorem
+  says nothing. `ByCore.c4With h` takes the decider of the open tables as a
+  parameter, and `decidedBy_of_openBy` is the class theorem for any `h` that
+  decides them. The emitter writes `Generated.M4N2Core.Holes` when there is
+  no gap: `holes`, the codes, with `gapFree` and `holes_eq`
+  (`Enum.holesOf chunks = holes`), both by `decide +kernel`, and
+  `Decidability.M4N2.Holes.decidedBy_of_holes` (target `M4N2Holes`) states
+  the class given only that `h` decides the machines whose codes are in
+  `holes`. Typechecked on the slice against a stand-in for `gapFree`;
+  `holes_eq` passes there in the kernel.
+- **Stable cuts** [R]. `emit … cuts-out=FILE` writes where each chunk ends;
+  `emit … cuts=FILE` cuts there instead of by weight, so a later emission
+  with more witnesses changes only the chunks whose rows change, and the
+  emitter leaves a module unwritten when its text is the same. On the
+  slice, dropping one trail row (`drop=FILE`, machines whose tables become
+  holes) rewrote one chunk, and `lake build M4N2Core` rebuilt that chunk,
+  its group, the root and `ByCore` (2 s).
+- **Choice is gone** [L]. After main's choice lane and trail lane:
+  `kind_sound`, `checkRoutes_sound`, `Enum.decided_of_covered` and, on the
+  slice, `ByCore.c4`, `c4With`, `decidedBy_of_openBy`, `decidedBy_of_open3`
+  and `decidedBy_of_closed` all rest on `propext` and `Quot.sound`; so do
+  `M3N2.ByCore.c3_correct` and `decidedBy` (the new `M3N2Core` on the Mac:
+  248 CPU-s, 35 s wall).
+- **Trail rows are cheaper** [R]: with `allT` reading its list once, 67
+  trail terms of the sample's core (from the new `enumcerts.py trail`, which
+  finds 67 of the 69) take 164 ms a row, 1,120 units a KB, against 580 ms
+  for `rank`. So the run takes trail first for the whole core and searches
+  `rank` certificates only for what trail leaves, at a 5 s limit, leaving
+  out the 5,836 the 5 s search had failed on.
