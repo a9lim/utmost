@@ -49,3 +49,40 @@ and with V' independent of the weights (no `wv`), the table bounds, the walk's
 bounds and its potentials are all linear in the weights. So the next probe is
 an LP: find weights, bounds and potentials at once, on the run-class DFAs.
 
+### 2. Weights by linear programming [ran]
+
+`lpw.py` (scratch; to go into `docket4x2/`): with the table's outcomes fixed
+(they do not depend on the weights), every derivation of an outcome gives
+`D(e) >= hw + cut + sum D(subs)`, the blank keys `D(e) >= mu(word past its
+key)`, and every cell-process path `u -> v` of the walk inside a strongly
+connected part outside the glider `phi(u) >= phi(v) + d + 1`; `hw`, `cut` and
+`mu` are sums of entries `wt[l][x]`. A MILP (scipy's HiGHS) with integer
+weights in 0..8 (`wt[0][0] = 0`), the bounds and potentials continuous, finds
+weights; `extcert.Machine(..., wt=W)` then checks them as it checks any
+(the clip raised to 400, since Lean has none). Only the entries the walk's
+constrained paths depend on enter the LP: a few hundred to a few thousand
+rows, 0.1 to 10 s a try.
+
+- `---0LB_0LC0RC_1RD1LD_1RB1LA` R (block `1001`, a refine-lane pass): passes
+  with 4 nonzero weights of 85.
+- `---0LB_0LC1LB_0RD1LA_1RC0LD` R, the first example: passes at every block
+  rotation (`001`, `010`, `100`, `011`), K2 = 2 and 3, K = 3 and 4, e.g.
+  block `001`, K2 = 2, K = 3 with 7 nonzero weights on 15 classes. So the
+  weight that works there weighs some period breaks 2 to 4 and others 0,
+  where `win` weighs them all 1.
+- `---0LB_0LC1LC_1RD0LA_1RC0RD` R, the second example: infeasible at every
+  candidate (blocks `0`, `1`, `01`, `001`, `0001`; K up to 6). Its walk has a
+  cycle outside the glider that is spurious, not a measure problem: at K = 3
+  with block `0`, `C:100|1` has 16 abstract successors where the words of
+  that key (simulated to 12 cells) have 4 (`E`, `H`, `A:|0`, `A:000|2`,
+  `A:000|4`; A halts on a blank), and the abstract SCC `B:000|2 -> C:000|2
+  -> C:100|x -> B:000|x` stays at K = 4, 5, 6. Its real walks: a `001`
+  glider moving right that leaves 0s behind, or a visit that converts a long
+  0-run to `(100)^m` and then escapes.
+- A sample of 21 of the 186 target sides (every ninth; the 186 are the sides
+  of `4x2-afail-holes.tsv` whose machines are still in the hole list after
+  the fold-in of 83): **5 pass** (blocks `001` twice, `01`, `011`, and `0`
+  phase-free mod 2), 14 infeasible at every candidate (run classes, then
+  extcert's learnt and k-testable classes), 2 did not finish in 9 minutes
+  (the candidate generation, outside the per-try alarm).
+
