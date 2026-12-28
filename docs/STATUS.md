@@ -186,9 +186,16 @@ Logs: [`decidability/targets/4x2-structure.md`](../decidability/targets/4x2-stru
   proved, since `L + 2m` is never a power of two (`13x2.md` §6.1).
 - **`(4, 4)` and `(3, 5)`:** Not yet investigated; all 20 entries of `(4, 5)`
   are used.
-- **`(2, 12)` ([`universality/grill/recut-2x12.md`](../universality/grill/recut-2x12.md), [`after-2x13.md`](../universality/after-2x13.md)):**
+- **`(2, 12)` ([`universality/grill/recut-2x12.md`](../universality/grill/recut-2x12.md), [`after-2x13.md`](../universality/after-2x13.md), [`2x12-parity.md`](../universality/2x12-parity.md)):**
   All 26 entries of `(2, 13)` are used; Grill Tag recuts come up one symbol
-  short. The word-queue / bit-queue bridge has not been costed at `(2, 12)`.
+  short. The parity queue is worse at two states: 13 symbols and 25 entries
+  before a token is written, 14 with the writer. Upstream's power-of-two
+  program length forces pop = one state-1 trip and push = a state-0 trip
+  and its state-1 trip; counting needs both states to cross every cell and
+  popping needs a stop form, so each cell takes three forms (six symbols,
+  twelve entries). The bit queue keeps every one of those costs and adds
+  carrying the front bit. The architecture runs at 15 symbols
+  (`scripts/lab212/skeleton.py`).
 - **Lean-coverage win (no frontier move):** Formalizing Neary & Woods's
   `(6, 4)` via `Utmost/NearyWoods.lean` would eliminate the 2 remaining
   literature-only `U` cells in `[2, 14]²`.

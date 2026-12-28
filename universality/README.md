@@ -47,7 +47,7 @@ machines only need a simulation proof against an intermediate model:
 
 | Record | `m·n` | Mark | Origin & model | Immediate next target & current wall |
 |---|---:|---|---|---|
-| `(2, 13)` | 26 | `U✓` | `haskallcurry/UTMs`, Grill Tag (`2x13.md`) | **`(2, 12)`** — all 26 entries used; Grill Tag recuts come up 1 symbol short (`grill/recut-2x12.md`); word queue not costed |
+| `(2, 13)` | 26 | `U✓` | `haskallcurry/UTMs`, Grill Tag (`2x13.md`) | **`(2, 12)`** — all 26 entries used; Grill Tag recuts come up 1 symbol short (`grill/recut-2x12.md`); parity queue 2 symbols short, bit queue no better (`2x12-parity.md`) |
 | `(3, 8)` | 24 | `U★` | Found & proved here, spaced Grill Tag (`3x8.md`) | **`(3, 7)`** — 1 entry short (the halt) on Grill Tag, bit queue, and parity queue; a 20-instr+halt table runs strict Grill Tag, universality open (`after-14x2.md`) |
 | `(4, 5)` | 20 | `U✓` | `haskallcurry/UTMs`, gated bit queue via `WordQueueWitness` (`4x5-machine.md`) | **`(4, 4)`, `(3, 5)`** — all 20 entries used; not yet investigated |
 | `(6, 4)` | 24 | `U` | Neary & Woods (2009), bi-tag (23 instr; literature only) | **`(5, 4)`** — no table fits for Grill Tag, bit queue or parity queue (`after-14x2.md` §4, `grill/system-5x4.md`, `5x4-parity.md`) |
