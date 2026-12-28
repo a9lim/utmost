@@ -248,6 +248,12 @@ decidability/data/4x2-walk-pass.tsv,decidability/data/4x2-walkref-pass.tsv,decid
 then `lake build WalkBatch` (the new list's rows carry the cap and steps in
 columns 6 and 7; rows without them keep 64 and 5,000).
 
+## Lists
+
+`../data/4x2-tailsfree-pass.tsv` (the 217 sides of section 6),
+`../data/4x2-afail-holes.tsv` (the 248 A-only sides) and
+`../data/4x2-holes445.tsv` (the holes as read here).
+
 ## Scratch
 
 Probes and sweeps in the session scratchpad, `lane-blocks/`: `survey.py`
