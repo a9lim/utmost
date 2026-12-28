@@ -179,7 +179,7 @@ other 78 are the `no table` and `cond` rows of section 2.
   escape, simulate to the head's right neighbour (fuel from `V`) and start
   again with one cell fewer to the right.
 
-## 5. Kernel batch and growth [open]
+## 5. Kernel batch and growth
 
 Started 2026-12-27 (night lane). Two targets: every machine of the 5,836
 whose trail passes, checked in the kernel (`lake build TrailBatch`, emitted
@@ -200,7 +200,9 @@ like `WalkBatch`), and the growth check of section 4 in Lean.
   the visit itself, with a smaller rank (the inner one). The growth lemma
   (`Len w ℓ → Len w' (ℓ + g)`) generalizes `Typed.level_len`, by induction
   on steps; for a blank word (`x` blank, rest of type 0, `ℓ = 0`) the run
-  needs `S + 1 ≤ g`, or `S = 0` with a blank left on the cell.
+  needs `S + 1 ≤ g`, or `S = 0` with a blank left on the cell. (Superseded
+  below: strata, then a potential in place of the rank, for which growth
+  values up to the cap of 6 matter.)
 - Growth in Lean [lean]: [`lean/Utmost/Grow.lean`](../../lean/Utmost/Grow.lean),
   zero `sorry`, about 500 lines; nothing in `Typed.lean` changed (editing it
   would rebuild everything above it, the emitted `(2, 3)` table included).
@@ -289,3 +291,17 @@ like `WalkBatch`), and the growth check of section 4 in Lean.
   than the growth check alone: 267 by strata, 74 by the potential); 578 of the
   632 are not in the walk list. Trail or walk: 4,398; the residue would be
   1,438. `decidability/data/4x2-trail-pass.tsv`; emitted as 83 parts.
+- `lake build TrailBatch` [lean, ran]: all 4,119 certificates of
+  `4x2-trail-pass.tsv` pass `decide +kernel` (83 parts, 4,119 `_decided`
+  theorems, no errors), on jobe four parts at a time at nice 10 beside two
+  other runs: 9.3 min wall, the deps of `Utmost.Trail` included (12 s). On
+  the Mac a part of 50 takes about 13 CPU-s, so the batch is about 18
+  CPU-minutes. No machine where Python said pass fails in the kernel.
+
+What is left of the trail family on the 5,836 [ran]: 1,717 machines, of
+which about 1,250 have no trail table within 120 types on either side (a
+probe of 30: all "more than 120 types", often after only 4 to 8
+experiments, so the trail language looks non-regular), and the rest a table
+whose visits need more than a measure in the length: a call inside a
+stratum after unbounded growth (a recursion adding cells at every level), or
+a cycle of calls that does not shorten the word.
