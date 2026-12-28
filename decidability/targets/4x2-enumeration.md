@@ -619,3 +619,32 @@ Kept as the work went, newest last.
   `dead-halt#4` 58,434, `absorb` 33,100, `S` 11,398, `W` 1,151, and 57 rows
   of the windows. The file is `target/run42/plan4.tsv` on jobe, 628 MB, not
   in the repository; it is deterministic, so a second `plan 4` gives it back.
+- **Witnesses for the core** [R], on jobe, nice 19. `enumcerts.py trail` in
+  16 processes over the 85,809 core tables: **81,337** have a trail term
+  (14.5 minutes wall; the slowest part decides it), 215 MB of terms. The walk
+  terms of both pass lists, 1,435, in 29 s. `utmost rank` at 5 s, 16
+  threads, on the 2,754 core tables that have no trail term and are not
+  among the 5,836 the old 5 s search failed on: 2,630 certificates, 102 s
+  wall, 1,121 CPU-s. Of the 2,630, 15 are heavier than 60 KB with nothing
+  else on file (62 to 625 KB); `utmost rank --split-out` made 15 modules of
+  split checks of them, filed by theorem.
+- **Three stack overflows in the tool** at ten million rows: `Array.filter`
+  of the plan, then `for` over the rows in the cutting loop, both compiled
+  as generic folds (`lean_apply` frames per row) and not loops. `readPlan`
+  now reads a line at a time, and the filter, the cutting and the list of
+  heavy certificates are tail calls (`keepRows`, `cutRange`, `cutAt`,
+  `heavyLines`), which the compiler makes loops. gdb on jobe gave both
+  backtraces. Eight slices of the plan had each emitted fine.
+- **The emission** [R]: 9,991,252 tables in **14,375 chunks** and 144 groups,
+  weight 2,117,132,638 (105,856 CPU-s, 29.4 CPU-hours, by the Mac's costs),
+  1.59 GB of Lean, 51 s wall and 717 CPU-s at 48 tasks, 6.9 GB. **1,186
+  holes**, all with no witness on file. Of the 1,550 orbits of
+  `4x2-remaining-after-walkref.tsv` 1,062 are holes and 488 passed (trail's
+  growth check, the walk, hand proofs); the other 124 holes are tables the
+  5 s search had certified before and missed this time at nice 19 beside
+  other jobs, which a 30 s search is retrying.
+- **The build** started 04:12 jobe time: `lake build M4N2Core M4N2Holes`,
+  14 Lean processes. jobe is an i9-12900K (8 performance cores with two
+  threads each, 8 efficiency cores), and a chunk takes 13 to 18 s there
+  beside the other lanes against the Mac's 7.4 s by weight; 1.25 GB a
+  process, 2.5 GB at the most so far.
