@@ -20,7 +20,7 @@ Last updated: 2026-12-28.
   - Inside `[2, 14]²`, all **138** universal cells are directly Lean-verified (`U★`/`U✓`) or implied by one (`U·`). Neary & Woods's `(6, 4)` and `(7, 4)` above it, the two literature-only cells until now, lie above `(5, 4)`.
 - **Lean builds:**
   - `cd lean && lake build`: 191 jobs, zero `sorry`, no Mathlib.
-  - `cd lean-upstream && lake exe cache get && lake build`: 2,697 jobs with Mathlib, checking `(13, 2)` via its author's proof joined to `Utmost.TM 13 2`, and `(5, 4)` by joining PQ54's simulation (proved in `lean/`) to that proof.
+  - `cd lean-upstream && lake exe cache get && lake build`: 2,699 jobs with Mathlib, checking `(13, 2)` via its author's proof joined to `Utmost.TM 13 2`, and `(5, 4)` by joining PQ54's simulation (proved in `lean/`) to that proof.
 
 ## Decidable antichain (arbitrary finite inputs)
 
@@ -41,8 +41,8 @@ checked in `lean-upstream/` via its author's Mathlib proof, where
 carries the computability statement (RE-completeness via primitive recursive
 reductions). `(5, 4)` is proved to simulate its queue in `lean/` and joined to
 the `(13, 2)` proof in `lean-upstream/`; its `uniformWitness` is
-`noncomputable` for the same reason, and a `words_complete`-style statement
-for it is in progress.
+`noncomputable` for the same reason, and `Upstream.M5N4.words_complete`
+carries the computability statement as for `(13, 2)`.
 
 ### Active antichain
 
@@ -83,6 +83,12 @@ for it is in progress.
     upstream's `realizable` builds one). `halts_input`: PQ54 halts on
     `encode P w` iff upstream's `(13, 2)` halts on `P.input w`, `encode`
     computable. Axioms `propext`, `Classical.choice`, `Quot.sound`.
+  - `Upstream.M5N4.words_complete`: the words on which PQ54 halts (from `C`,
+    head on the blank right of the word) are RE (`Upstream.halting_re`, RE
+    membership of halting for every `Utmost.TM`, `Upstream/Halting.lean`),
+    and every RE set reduces to them by a primitive recursive map, rebuilt
+    from upstream's reduction with the explicit layout `hw`.
+    `fixed_program_complete`: one fixed register, only the queue varies.
   - Checked end to end against upstream's own `(13, 2)` table on its tape
     encoding (`universality/scripts/lab54arch/e2e.py`; 550 random
     program/queue pairs over three seeds, halting on the same command in all
@@ -208,10 +214,19 @@ Logs: [`decidability/targets/4x2-structure.md`](../decidability/targets/4x2-stru
   the trail and the first walk left (`lake build WalkBatch`, emitted, 13.8
   CPU-min), with eight samples in the default build
   (`Decidability.WalkSamples`).
-- **Left after trail and walk:** **1,098** of the 5,836 uncertified core
-  orbits, 13 of them decided by hand proofs, so **1,085 open**
-  (`data/4x2-core-open.tsv`: 645 where the walk's prefix abstraction fails,
-  358 with more than 64 tails, 82 other). Notes:
+- **Ranked walk** (`lean/Utmost/WalkW.lean`,
+  [`4x2-walk-precision.md`](../decidability/targets/4x2-walk-precision.md)):
+  the walk over blanks may cycle outside the glider when every cycle loses
+  1s below the prefix; each table outcome carries a bound on how much its
+  visit changes that count. `WalkW.decided` rests on `propext`, `Quot.sound`.
+  **60** machines (`data/4x2-walkw-pass.tsv`, `lake build WalkWBatch`,
+  emitted, 6.6 CPU-min), and **25** more by the plain walk at K = 13 or 15
+  (`data/4x2-walkK-pass.tsv`, in `WalkBatch`).
+- **Left after trail, walk and ranked walk:** **1,015** of the 5,836
+  uncertified core orbits, 13 of them decided by hand proofs, so **1,002
+  open** (`data/4x2-core-open.tsv`: 562 where the walk's prefix abstraction
+  fails, 358 with more than 64 tails, 82 other). The 30 s rank search of the
+  class run may take more. Notes:
   [`4x2-remaining.md`](../decidability/targets/4x2-remaining.md); a
   prototype induction on the word's extent (`gtli.py`) takes some of the
   rest.
@@ -219,7 +234,7 @@ Logs: [`decidability/targets/4x2-structure.md`](../decidability/targets/4x2-stru
   1. The full `(4, 2)` run: certificates for every core table, the plan,
      and the kernel build (in progress on `jobe`), giving `(4, 2)` decided
      except for the tables left open.
-  2. Settle the 8 remaining docket machines and the 1,085 open core orbits
+  2. Settle the 8 remaining docket machines and the 1,002 open core orbits
      (`data/4x2-core-open.tsv`).
   3. `Classical.choice` in the decider: `decideExit` (`Utmost/Reduce.lean`)
      takes the `(3, 2)` theorem as a termination proof for `Rank.runUntil`, so

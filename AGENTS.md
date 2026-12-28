@@ -73,7 +73,7 @@ our `(5, 4)` machine's simulation of the same parity queue, proved in
 `lean/Universality/M5N4.lean`, to that theorem (`Upstream/M5N4.lean`; see
 [`lean-upstream/README.md`](lean-upstream/README.md)).
 
-- **Build:** `cd lean-upstream && lake exe cache get && lake build` (2,697
+- **Build:** `cd lean-upstream && lake exe cache get && lake build` (2,699
   jobs; about a minute on an M5 Max once Mathlib's cache is downloaded;
   `.lake/` is 7.9 GB).
 - **Decoupled from `lean/`:** `lean-upstream` compiles `Utmost/TM.lean`,
@@ -87,8 +87,9 @@ our `(5, 4)` machine's simulation of the same parity queue, proved in
   layout from an existence proof; `Upstream.M13N2.words_complete` carries the
   computability claim (RE-completeness under Mathlib's primitive recursive
   reductions). `Upstream.M5N4.uniformWitness` is `noncomputable` for the same
-  reason; its `halts_input` has a computable encoder, and an RE-completeness
-  statement for it is not yet proved. Since a module of `lean/` is compiled
+  reason, and `Upstream.M5N4.words_complete` carries its computability;
+  `Upstream/Halting.lean` gives RE membership of halting for any
+  `Utmost.TM`. Since a module of `lean/` is compiled
   under both toolchains, `Universality/M5N4.lean` and the `Utmost` modules
   it imports need to build under `v4.32.2` and `v4.37.0` alike.
 

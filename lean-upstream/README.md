@@ -27,7 +27,7 @@ Lean `v4.37.0` (`lean-toolchain`) and Mathlib `v4.37.0`, both fixed by
 `lake-manifest.json` with the revisions of Mathlib's own dependencies. On an
 M5 Max, with Mathlib from the cache, the 287 modules of the source that the
 `(13, 2)` theorems need (of its 380) take 52 seconds of wall time, and the
-files here a few seconds more: 2,697 jobs in all. The package
+files here a few seconds more: 2,699 jobs in all. The package
 directory `.lake/` comes to 7.9 GB, nearly all of it Mathlib, and is not in
 git.
 
@@ -82,9 +82,22 @@ both, and for their `universal` and `words_complete`.
   every Good queue `w`, PQ54 halts on `encode P w` iff upstream's `(13, 2)`
   halts on `P.input w`; `encode` is computable.
 
+- `Upstream.M5N4.words_complete`: the words on which PQ54 halts, from `C`
+  with the head on the blank right of the word, are recursively enumerable,
+  and every recursively enumerable set reduces to them by a primitive
+  recursive map. Upstream's own `fixed_program_complete` hides its program
+  inside an existential over `hardware`, so the reduction is rebuilt from its
+  pieces (`Binary.Realizable.of_partrec`, `Stack.halts`,
+  `Stack.payload_primrec`, which hold for any layout) with `hw`.
+  `fixed_program_complete` is the form with one register; `halting_complete`
+  is over all configurations.
+- `Upstream/Halting.lean`, for every `Utmost.TM m n`: `halting_re` (halting
+  is RE), `halts_re` for primitive recursive families of tapes, and
+  `halts_cfg`, through `machineOf M`, the same table in upstream's model.
+
 `#print axioms` gives `propext`, `Classical.choice` and `Quot.sound`; the
-witness is `noncomputable` for the reason the `(13, 2)` one is. A statement
-like `words_complete` for PQ54 is not yet proved.
+witness is `noncomputable` for the reason the `(13, 2)` one is, and the
+computability is in `words_complete`.
 
 ## How the model of `../lean` gets here
 
