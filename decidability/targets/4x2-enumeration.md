@@ -444,3 +444,20 @@ Kept as the work went, newest last.
   first run held a 455 KB certificate and reached 29 GB before it was
   stopped; `calibrate` now leaves out what `heavy` leaves out. These costs
   are the defaults for four states now.
+- **Calibration again, one probe at a time** [R]. Probes side by side on
+  this Mac (6 performance and 12 efficiency cores, other lanes building)
+  slowed each other: `T` came to 19 ms a row with sixteen at once and 14 ms
+  alone. `calibrate` now runs `jobs` probes at a time, one by default. With
+  `count=96`: `pushdown` 1.1 ms, `frontier` 1.3, `fenced` 2.5, `one-ink`
+  0.9, `dead-halt` at 2 to 8, 2.9 to 13.7, `T` 14.3 (96 rows), `C` 33 (66),
+  `S` 1.1 to 1.6 s (the same 10 rows in three runs: the noise of this
+  machine). Those are the defaults for four states now (`S` at 1.3 s).
+- **The estimate for `(4, 2)` with these costs** [R on the sample, G for
+  the class]: the sample's rows weigh 2,071,757 units, 104 CPU-s, so the
+  class is about 29 CPU-hours by the weights; with the slice's measured
+  ratio (1.15 to 1.3 of the weights) **33 to 37 CPU-hours**, of which `T`
+  is some 13 (3.1 million rows at 14 to 15 ms), `S` 3.6, the routes 5, and
+  the tables of the core 7 to 8 (47 of the sample's 69 by `rank`, 20 by
+  `trail`, 1 hole). Not counted: heavy certificates checked in pieces, and
+  about 0.2 s a module for some 14,000 chunk modules at weight 150,000
+  (0.8 h).

@@ -58,11 +58,15 @@ and the keys before and after it are gaps. A chunk ends before its tables
 weigh more than `weight` together, at 50 microseconds of kernel time a unit.
 
     enum calibrate M PLAN DIR [certs=F,F] [trail=F,F] [walk=F,F] [count=24] [heavy=60000]
+        [jobs=1]
 
 writes to `DIR` one module for each way the tables of the list pass, with
 the kernel checks of `count` of those tables (four or twenty times as many
-for a cheap route), runs `lake env lean` on each, and prints the costs it
-measures in the format `costs` reads. Run it from the Lake directory.
+for a cheap route), runs `lake env lean` on each, `jobs` at a time, and
+prints the costs it measures in the format `costs` reads; the tables of the
+core are probed apart by the kind of certificate each is filed with, and a
+certificate `emit` would leave as heavy is left out. Run it from the Lake
+directory.
 
     enum costs M
 
@@ -342,9 +346,10 @@ def Costs.witness (c : Costs) (tag : String) : Nat :=
     taken: their witnesses accept the same tables. A route not listed costs
     a thousand units. For four states the routes, witnesses and certificates
     the sample of 2026-12-27 has rows of are from its calibration (section 8
-    of the note): routes 480 rows of a cheap kind, 24 of a witness, 66
+    of the note), one probe at a time: up to 1,920 rows of a cheap route, 96
+    of `T`, 66 of `C`, the 10 of `S` (11 to 16 s in three runs), 66
     certificates of `rank`, 64 of `trail` and 72 of `walk` (from the walk's
-    pass list), each kind in a Lean process of its own for the certificates.
+    pass list).
     `walk/kb` and `trail/kb` include the elaboration of the terms, about half
     of the time of a `walk` row. -/
 def defaultCosts (m : Nat) : Costs :=
@@ -359,16 +364,16 @@ def defaultCosts (m : Nat) : Costs :=
         ("dead-halt#6", 300), ("dead-halt#7", 1500), ("dead-halt#8", 6400),
         ("sustained-1", 370), ("sustained-2", 750)]
     else
-      [("one-sided", 480), ("fenced", 59), ("one-ink", 28), ("pushdown", 27),
-        ("sustained-3", 2400), ("dead-halt-20", 35000), ("frontier", 32), ("absorb", 50),
-        ("first-visit", 50), ("one-turn", 81), ("window-cell", 760), ("window-1", 1240),
-        ("window-2", 10000), ("window-3", 50000), ("dead-halt#0", 70), ("dead-halt#1", 104),
-        ("dead-halt#2", 146), ("dead-halt#3", 202), ("dead-halt#4", 222), ("dead-halt#5", 323),
+      [("one-sided", 480), ("fenced", 50), ("one-ink", 17), ("pushdown", 22),
+        ("sustained-3", 2400), ("dead-halt-20", 35000), ("frontier", 26), ("absorb", 26),
+        ("first-visit", 50), ("one-turn", 61), ("window-cell", 760), ("window-1", 1240),
+        ("window-2", 10000), ("window-3", 50000), ("dead-halt#0", 58), ("dead-halt#1", 80),
+        ("dead-halt#2", 116), ("dead-halt#3", 180), ("dead-halt#4", 202), ("dead-halt#5", 274),
         ("dead-halt#6", 541), ("dead-halt#7", 2000), ("dead-halt#8", 6400),
         ("sustained-1", 567), ("sustained-2", 1180)]
   ⟨(labels m).map fun l => (tbl.lookup l).getD 1000,
     (if m ≤ 3 then [("T", 211), ("W", 400), ("C", 355), ("S", 3010)]
-    else [("T", 383), ("W", 600), ("C", 641), ("S", 23348)]) ++
+    else [("T", 286), ("W", 600), ("C", 663), ("S", 26000)]) ++
       [("walk/kb", 799), ("trail/kb", 5840)],
     if m ≤ 3 then 5590 else 6588, if m ≤ 3 then 14 else 12⟩
 
@@ -782,7 +787,7 @@ def calibrate (m : Nat) [NeZero m] (o : Opts) (plan : Array Row) (dir : String) 
   let ls := labels m
   let base := s!"{dir}/ProbeBase.lean"
   IO.FS.writeFile base (probeText m [])
-  let mut jobs : List (String × Nat × Nat × Task (Except IO.Error Nat)) := []
+  let mut probes : List (String × Nat × Nat × String) := []
   for k in kinds do
     let rows := plan.filter (·.kind == k)
     -- More rows of a cheap kind, so that its time stands out from the base.
@@ -805,11 +810,24 @@ def calibrate (m : Nat) [NeZero m] (o : Opts) (plan : Array Row) (dir : String) 
       let file := s!"{dir}/Probe{if k == "-" then b else k}.lean"
       IO.FS.writeFile file (probeText m ps)
       let size := ps.foldl (fun acc x => acc + (x.2.entry.getD "").length) 0
-      jobs := jobs ++ [(if k == "-" then b else k, ps.length, size, ← IO.asTask (timeLean file))]
+      probes := probes ++ [(if k == "-" then b else k, ps.length, size, file)]
   let b0 ← timeLean base
   IO.eprintln s!"base {b0} ms"
-  for (k, rows, size, t) in jobs do
-    match t.get with
+  -- The probes run `jobs` at a time, one by default: Lean processes side by
+  -- side slow each other down, and the times are wall times.
+  let par := max 1 (o.nat "jobs" 1)
+  let mut results : List (String × Nat × Nat × Except IO.Error Nat) := []
+  let mut todo := probes
+  while !todo.isEmpty do
+    let batch := todo.take par
+    todo := todo.drop par
+    let mut tasks := []
+    for (k, rows, size, file) in batch do
+      tasks := tasks ++ [(k, rows, size, ← IO.asTask (timeLean file))]
+    for (k, rows, size, t) in tasks do
+      results := results ++ [(k, rows, size, t.get)]
+  for (k, rows, size, r) in results do
+    match r with
     | .ok ms =>
       let net := ms - b0
       IO.eprintln s!"{k}: {rows} rows, {size} bytes of witness, {net} ms"
