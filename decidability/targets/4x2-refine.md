@@ -93,3 +93,24 @@ descent; all on sides whose walk-family tails are not just the blank word,
 so that every class being a tail asks V' for more than the walk family's
 finite list did).
 
+### 3. The sweep and the first batch: 35 sides [ran, kernel]
+
+`runcert.py`'s search over all 248 sides (10 processes on the Mac, about
+45 CPU-minutes; two sides, `1LA0RB_1LC1RA_0LD---_?LA0LC` L, were still
+running at the end and are left for later): **35 pass**. Blocks `01` (12),
+`001` (8), `0001` (4), `1` (3), `0`, `10` (2 each), `0011`, `011`,
+`1011`, `1001`; weights `win` 30, `per` 5; K = 3 for 29 of them, 4 and 5
+for three each; 5 to 49 classes. The misses, by the verdict most of their
+tries met: 113 an unbounded step on a ranked cycle, 52 a ranked cycle that
+does not lose weight, 36 V' (24 call cycles without descent, 12 a
+sub-visit after unbounded growth), 3 with no periodic prefix on the
+walk family's cycle to take a block from.
+
+`../data/4x2-run-pass.tsv` holds the 35 rows. `python3
+decidability/docket4x2/runcert.py --emit decidability/data/4x2-run-pass.tsv
+lean` writes 15 parts (4 MB, at most 300 KB of certificates a part), and
+`cd lean && lake build ExtentRunBatch` checks them: **all 35 pass**, 56 s
+wall, 280 CPU-s, the costliest part 55 s (the 22-class certificate at
+K = 5). `#print axioms` on all 35 `_decided` theorems: `propext` and
+`Quot.sound`.
+
