@@ -182,4 +182,17 @@ an eighth column (`-` or `e`).
 On the 217 with `DFA2` (`extsim2.py`, scratch; seconds on the Mac):
 
 - K = 3, 5, sim 1 to 3: 6 sides (rows 739 to 744, `Part81`, 17 s wall).
-- K = 7, sim 5 or 7: 5 more. K = 9, sim 5 or 9: 7 more sides.
+- K = 7, sim 5 or 7: 5 more. K = 9, sim 5 or 9: 7 more. K = 11, sim 5:
+  3 more. By machine, 12 not in the pass list.
+- Kernel [ran]: 8 of the 12 are rows 745 to 752 (`Part82` to `Part87`,
+  15 to 57 s each). The other four were left out: the three at K = 11 have
+  2 MB certificates, and the K = 9 one with sim 9
+  (`---1LB_1RC0LA_1LD0RD_1RB1LC`, 458 KB) was at 47 GB after 9 minutes of
+  `decide` when I stopped it, with the three K = 11 parts beside it at 6
+  to 14 GB. `simAt` scans the whole table for every simulated word (to
+  cover the outcome at each key that describes it), so its cost is the
+  number of words times the table: 512 words times 2,300 keys there. Sim
+  up to 5 (32 words) has been cheap.
+
+So far 33 of the 212 machines: 19 by the wider candidates, 14 by the
+simulated words.
