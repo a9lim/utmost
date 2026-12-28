@@ -142,55 +142,285 @@ impl Side {
         max_span: usize,
         oracle: &mut Oracle,
     ) -> Option<Side> {
-        let others = half_tapes(n, experiment_len);
-        let bits = m * n * others.len();
+        Self::learn_with(
+            m,
+            n,
+            left,
+            experiment_len,
+            max_states,
+            max_span,
+            |q, cells, head| oracle(q, cells, head),
+        )
+    }
+
+    /// Monomorphized version of [`Side::learn`] so internal callers inline the
+    /// oracle and cache lookup without dynamic dispatch.
+    #[allow(clippy::too_many_arguments)]
+    pub(crate) fn learn_with<F: FnMut(usize, &[u8], usize) -> bool>(
+        m: usize,
+        n: usize,
+        left: bool,
+        experiment_len: usize,
+        max_states: usize,
+        max_span: usize,
+        mut oracle: F,
+    ) -> Option<Side> {
+        // Store experiment half-tapes flat (already reversed when `!left` so
+        // building the query tape is a straight slice copy).
+        let others_vecs = half_tapes(n, experiment_len);
+        let mut max_o_len = 0usize;
+        let mut flat_data: Vec<u8> = Vec::with_capacity(others_vecs.len() * experiment_len);
+        let mut flat_ranges: Vec<(u32, u32)> = Vec::with_capacity(others_vecs.len());
+        for o in &others_vecs {
+            max_o_len = max_o_len.max(o.len());
+            let start = flat_data.len() as u32;
+            if left {
+                flat_data.extend_from_slice(o);
+            } else {
+                flat_data.extend(o.iter().rev().copied());
+            }
+            flat_ranges.push((start, flat_data.len() as u32));
+        }
+        let bits = m * n * flat_ranges.len();
         let words = bits.div_ceil(64);
-        let mut cells: Vec<u8> = Vec::with_capacity(max_span);
-        let mut row = |w: &[u8], oracle: &mut Oracle| -> Option<Vec<u64>> {
-            let mut r = vec![0u64; words];
-            let mut bit = 0usize;
-            for o in &others {
-                if w.len() + 1 + o.len() > max_span {
-                    return None;
+        if 1 + max_o_len > max_span {
+            return None;
+        }
+        let mut cells_buf = [0u8; 32];
+        let mut cells_heap: Vec<u8> = if max_span > 32 {
+            vec![0u8; max_span]
+        } else {
+            Vec::new()
+        };
+
+        // Helper to evaluate a row into `out_words[..words]`.
+        let eval_row = |w: &[u8],
+                        cells_buf: &mut [u8; 32],
+                        cells_heap: &mut Vec<u8>,
+                        oracle: &mut F,
+                        out: &mut [u64]|
+         -> bool {
+            let wlen = w.len();
+            if wlen + 1 + max_o_len > max_span {
+                return false;
+            }
+            out.fill(0);
+            let cells: &mut [u8] = if max_span <= 32 {
+                cells_buf
+            } else {
+                cells_heap.as_mut_slice()
+            };
+            if left {
+                for (idx, &b) in w.iter().rev().enumerate() {
+                    cells[idx] = b;
                 }
-                let (l, rt) = if left {
-                    (w, o.as_slice())
+            }
+            let mut bit = 0usize;
+            for &(s_off, e_off) in &flat_ranges {
+                let o = &flat_data[s_off as usize..e_off as usize];
+                let olen = o.len();
+                let total = wlen + 1 + olen;
+                let head = if left {
+                    cells[wlen + 1..total].copy_from_slice(o);
+                    wlen
                 } else {
-                    (o.as_slice(), w)
+                    cells[..olen].copy_from_slice(o);
+                    cells[olen + 1..total].copy_from_slice(w);
+                    olen
                 };
-                let head = l.len();
-                cells.clear();
-                cells.extend(l.iter().rev());
-                cells.push(0);
-                cells.extend_from_slice(rt);
                 for q in 0..m {
                     for s in 0..n {
                         cells[head] = s as u8;
-                        if oracle(q, &cells, head) {
-                            r[bit >> 6] |= 1u64 << (bit & 63);
+                        if oracle(q, &cells[..total], head) {
+                            out[bit >> 6] |= 1u64 << (bit & 63);
                         }
                         bit += 1;
                     }
                 }
             }
-            Some(r)
+            true
         };
-        let mut reps: Vec<Vec<u8>> = vec![Vec::new()];
-        let first_row = row(&[], oracle)?;
+
+        // Representatives: inline `[u8; 24]` when `max_span <= 24`.
+        enum Rep {
+            Inline([u8; 24], u8),
+            Heap(Vec<u8>),
+        }
+        impl Rep {
+            #[inline]
+            fn as_slice(&self) -> &[u8] {
+                match self {
+                    Rep::Inline(buf, len) => &buf[..*len as usize],
+                    Rep::Heap(v) => v.as_slice(),
+                }
+            }
+        }
+        let make_rep = |prev: &[u8], x: u8| -> Rep {
+            let mut trimmed_len = prev.len();
+            while trimmed_len > 0 && prev[trimmed_len - 1] == 0 {
+                trimmed_len -= 1;
+            }
+            if trimmed_len == 0 && x == 0 {
+                return Rep::Inline([0; 24], 0);
+            }
+            let new_len = trimmed_len + 1;
+            if new_len <= 24 {
+                let mut buf = [0u8; 24];
+                buf[0] = x;
+                buf[1..new_len].copy_from_slice(&prev[..trimmed_len]);
+                Rep::Inline(buf, new_len as u8)
+            } else {
+                let mut v = Vec::with_capacity(new_len);
+                v.push(x);
+                v.extend_from_slice(&prev[..trimmed_len]);
+                Rep::Heap(v)
+            }
+        };
+
+        let mut reps: Vec<Rep> = Vec::with_capacity(max_states.min(32));
+        reps.push(Rep::Inline([0; 24], 0));
+        let mut d: Vec<u32> = Vec::with_capacity(max_states.min(32) * n);
+
+        if words <= 1 {
+            let mut r0 = [0u64; 1];
+            if !eval_row(&[], &mut cells_buf, &mut cells_heap, &mut oracle, &mut r0) {
+                return None;
+            }
+            let mut rows: Vec<u64> = Vec::with_capacity(max_states.min(32));
+            rows.push(r0[0]);
+            let mut row_map: Option<FxMap<u64, usize>> = None;
+            let mut i = 0;
+            while i < reps.len() {
+                for x in 0..n {
+                    let w = make_rep(reps[i].as_slice(), x as u8);
+                    let mut r = [0u64; 1];
+                    if !eval_row(
+                        w.as_slice(),
+                        &mut cells_buf,
+                        &mut cells_heap,
+                        &mut oracle,
+                        &mut r,
+                    ) {
+                        return None;
+                    }
+                    let rv = r[0];
+                    let found = if let Some(ref map) = row_map {
+                        map.get(&rv).copied()
+                    } else {
+                        rows.iter().position(|&v| v == rv)
+                    };
+                    let j = match found {
+                        Some(j) => j,
+                        None => {
+                            if reps.len() >= max_states {
+                                return None;
+                            }
+                            let id = reps.len();
+                            reps.push(w);
+                            rows.push(rv);
+                            if let Some(ref mut map) = row_map {
+                                map.insert(rv, id);
+                            } else if rows.len() > 16 {
+                                let mut m_map =
+                                    FxMap::with_capacity_and_hasher(max_states, Default::default());
+                                for (idx, &val) in rows.iter().enumerate() {
+                                    m_map.insert(val, idx);
+                                }
+                                row_map = Some(m_map);
+                            }
+                            id
+                        }
+                    };
+                    d.push(j as u32);
+                }
+                i += 1;
+            }
+            return Some(Side { k: reps.len(), d });
+        }
+
+        if words <= 4 {
+            let mut r0 = [0u64; 4];
+            if !eval_row(
+                &[],
+                &mut cells_buf,
+                &mut cells_heap,
+                &mut oracle,
+                &mut r0[..words],
+            ) {
+                return None;
+            }
+            let mut rows: Vec<[u64; 4]> = Vec::with_capacity(max_states.min(32));
+            rows.push(r0);
+            let mut row_map: Option<FxMap<[u64; 4], usize>> = None;
+            let mut i = 0;
+            while i < reps.len() {
+                for x in 0..n {
+                    let w = make_rep(reps[i].as_slice(), x as u8);
+                    let mut r = [0u64; 4];
+                    if !eval_row(
+                        w.as_slice(),
+                        &mut cells_buf,
+                        &mut cells_heap,
+                        &mut oracle,
+                        &mut r[..words],
+                    ) {
+                        return None;
+                    }
+                    let found = if let Some(ref map) = row_map {
+                        map.get(&r).copied()
+                    } else {
+                        rows.iter().position(|v| *v == r)
+                    };
+                    let j = match found {
+                        Some(j) => j,
+                        None => {
+                            if reps.len() >= max_states {
+                                return None;
+                            }
+                            let id = reps.len();
+                            reps.push(w);
+                            rows.push(r);
+                            if let Some(ref mut map) = row_map {
+                                map.insert(r, id);
+                            } else if rows.len() > 16 {
+                                let mut m_map =
+                                    FxMap::with_capacity_and_hasher(max_states, Default::default());
+                                for (idx, &val) in rows.iter().enumerate() {
+                                    m_map.insert(val, idx);
+                                }
+                                row_map = Some(m_map);
+                            }
+                            id
+                        }
+                    };
+                    d.push(j as u32);
+                }
+                i += 1;
+            }
+            return Some(Side { k: reps.len(), d });
+        }
+
+        let mut r0 = vec![0u64; words];
+        if !eval_row(&[], &mut cells_buf, &mut cells_heap, &mut oracle, &mut r0) {
+            return None;
+        }
         let mut row_map: FxMap<Vec<u64>, usize> = FxMap::default();
-        row_map.insert(first_row, 0);
-        let mut d: Vec<u32> = Vec::with_capacity(max_states * n);
+        row_map.insert(r0, 0);
+        let mut r_buf = vec![0u64; words];
         let mut i = 0;
         while i < reps.len() {
             for x in 0..n {
-                let mut w = Vec::with_capacity(reps[i].len() + 1);
-                w.push(x as u8);
-                w.extend_from_slice(&reps[i]);
-                while w.last() == Some(&0) {
-                    w.pop();
+                let w = make_rep(reps[i].as_slice(), x as u8);
+                if !eval_row(
+                    w.as_slice(),
+                    &mut cells_buf,
+                    &mut cells_heap,
+                    &mut oracle,
+                    &mut r_buf,
+                ) {
+                    return None;
                 }
-                let r = row(&w, oracle)?;
-                let j = match row_map.get(&r) {
+                let j = match row_map.get(&r_buf) {
                     Some(&j) => j,
                     None => {
                         if reps.len() >= max_states {
@@ -198,7 +428,7 @@ impl Side {
                         }
                         let id = reps.len();
                         reps.push(w);
-                        row_map.insert(r, id);
+                        row_map.insert(r_buf.clone(), id);
                         id
                     }
                 };
@@ -267,6 +497,9 @@ impl Mitm {
         let np = sink + 1;
         if np > 128 {
             return None;
+        }
+        if np <= 64 {
+            return Self::from_left_u64(table, left, max_states);
         }
         let halt = 1u128 << sink;
         let mut acts = [Action::Halt; 16];
@@ -381,23 +614,38 @@ impl Mitm {
         }
         let mut sets = Vec::with_capacity(max_states.min(32));
         sets.push(blank);
-        let mut set_map: FxMap<u128, u32> = FxMap::default();
-        set_map.insert(blank, 0);
+        let mut set_map: Option<FxMap<u128, u32>> = None;
         let mut dr: Vec<u32> = Vec::with_capacity(max_states.min(32) * n);
         let mut i = 0;
         while i < sets.len() {
             let cur_set = sets[i];
             for x in 0..n {
                 let set = pre(x, cur_set);
-                let j = match set_map.get(&set) {
-                    Some(&j) => j,
+                let found = if let Some(ref map) = set_map {
+                    map.get(&set).copied()
+                } else {
+                    sets.iter().position(|&s| s == set).map(|p| p as u32)
+                };
+                let j = match found {
+                    Some(j) => j,
                     None => {
                         if sets.len() >= max_states {
                             return None;
                         }
                         let id = sets.len() as u32;
                         sets.push(set);
-                        set_map.insert(set, id);
+                        if let Some(ref mut map) = set_map {
+                            map.insert(set, id);
+                        } else if sets.len() > 16 {
+                            let mut m_map = FxMap::with_capacity_and_hasher(
+                                max_states.min(64),
+                                Default::default(),
+                            );
+                            for (idx, &v) in sets.iter().enumerate() {
+                                m_map.insert(v, idx as u32);
+                            }
+                            set_map = Some(m_map);
+                        }
                         id
                     }
                 };
@@ -412,8 +660,202 @@ impl Mitm {
                 for s in 0..n {
                     let ts = t[s * np + a * m + q];
                     let row_base = ((a * m + q) * n + s) * kr;
-                    for (b, &set) in sets.iter().enumerate() {
-                        out.nonhalt[row_base + b] = ts & set == 0;
+                    if ts == 0 {
+                        out.nonhalt[row_base..row_base + kr].fill(true);
+                    } else if ts & halt == 0 {
+                        for (b, &set) in sets.iter().enumerate() {
+                            out.nonhalt[row_base + b] = ts & set == 0;
+                        }
+                    }
+                }
+            }
+        }
+        Some(out)
+    }
+
+    /// 64-bit fast path of [`Mitm::from_left`] when `kl * m + 1 <= 64`.
+    fn from_left_u64(table: &Table, left: &Side, max_states: usize) -> Option<Self> {
+        let (m, n) = (table.m as usize, table.n as usize);
+        let kl = left.k;
+        let sink = kl * m;
+        let np = sink + 1;
+        let halt = 1u64 << sink;
+        let mut acts = [Action::Halt; 16];
+        let mut lefts: [(usize, usize, usize, usize); 16] = [(0, 0, 0, 0); 16];
+        let mut nlefts = 0usize;
+        for q in 0..m {
+            for s in 0..n {
+                let act = Table::decode(table.m, table.cells[q * n + s]);
+                acts[q * n + s] = act;
+                if let Action::Step {
+                    write,
+                    dir: Dir::Left,
+                    next,
+                } = act
+                {
+                    lefts[nlefts] = (q, s, write as usize, next as usize);
+                    nlefts += 1;
+                }
+            }
+        }
+        let t_len = n * np;
+        let mut t_stack = [0u64; 256];
+        let mut t_heap = Vec::new();
+        let t: &mut [u64] = if t_len <= 256 {
+            &mut t_stack[..t_len]
+        } else {
+            t_heap.resize(t_len, 0u64);
+            &mut t_heap
+        };
+        for x in 0..n {
+            t[x * np + sink] = halt;
+        }
+        for a in 0..kl {
+            for q in 0..m {
+                for s in 0..n {
+                    t[s * np + a * m + q] = match acts[q * n + s] {
+                        Action::Halt => halt,
+                        Action::Step {
+                            write,
+                            dir: Dir::Right,
+                            next,
+                        } => 1u64 << (left.d[a * n + write as usize] as usize * m + next as usize),
+                        Action::Step { .. } => 0,
+                    };
+                }
+            }
+        }
+        let left_moves = &lefts[..nlefts];
+        if !left_moves.is_empty() {
+            let mut dirty = [!0u64; 16];
+            loop {
+                let mut next_dirty = [0u64; 16];
+                let mut changed = false;
+                for &(q, s, w, next) in left_moves {
+                    let dw = dirty[w];
+                    let s_base = s * np;
+                    let w_base = w * np;
+                    for a2 in 0..kl {
+                        let p2 = a2 * m + next;
+                        let p2_bit = 1u64 << p2;
+                        for x in 0..n {
+                            let set = t[x * np + p2];
+                            if set == 0 || ((dirty[x] & p2_bit) == 0 && (set & dw) == 0) {
+                                continue;
+                            }
+                            let a = left.d[a2 * n + x] as usize;
+                            let mut rem = set;
+                            let mut add = 0u64;
+                            while rem != 0 {
+                                add |= t[w_base + rem.trailing_zeros() as usize];
+                                rem &= rem - 1;
+                            }
+                            let dst_p = a * m + q;
+                            let cell = &mut t[s_base + dst_p];
+                            if *cell | add != *cell {
+                                *cell |= add;
+                                next_dirty[s] |= 1u64 << dst_p;
+                                changed = true;
+                            }
+                        }
+                    }
+                }
+                if !changed {
+                    break;
+                }
+                dirty = next_dirty;
+            }
+        }
+        let mut rev_stack = [0u64; 256];
+        let mut rev_heap = Vec::new();
+        let rev: &mut [u64] = if t_len <= 256 {
+            &mut rev_stack[..t_len]
+        } else {
+            rev_heap.resize(t_len, 0u64);
+            &mut rev_heap
+        };
+        for x in 0..n {
+            let base = x * np;
+            for p in 0..np {
+                let mut dst = t[base + p];
+                let p_bit = 1u64 << p;
+                while dst != 0 {
+                    rev[base + dst.trailing_zeros() as usize] |= p_bit;
+                    dst &= dst - 1;
+                }
+            }
+        }
+        let pre = |x: usize, mut set: u64| -> u64 {
+            let base = x * np;
+            let mut out = 0u64;
+            while set != 0 {
+                out |= rev[base + set.trailing_zeros() as usize];
+                set &= set - 1;
+            }
+            out
+        };
+        let mut blank = halt;
+        loop {
+            let next = blank | pre(0, blank);
+            if next == blank {
+                break;
+            }
+            blank = next;
+        }
+        let mut sets = Vec::with_capacity(max_states.min(32));
+        sets.push(blank);
+        let mut set_map: Option<FxMap<u64, u32>> = None;
+        let mut dr: Vec<u32> = Vec::with_capacity(max_states.min(32) * n);
+        let mut i = 0;
+        while i < sets.len() {
+            let cur_set = sets[i];
+            for x in 0..n {
+                let set = pre(x, cur_set);
+                let found = if let Some(ref map) = set_map {
+                    map.get(&set).copied()
+                } else {
+                    sets.iter().position(|&s| s == set).map(|p| p as u32)
+                };
+                let j = match found {
+                    Some(j) => j,
+                    None => {
+                        if sets.len() >= max_states {
+                            return None;
+                        }
+                        let id = sets.len() as u32;
+                        sets.push(set);
+                        if let Some(ref mut map) = set_map {
+                            map.insert(set, id);
+                        } else if sets.len() > 16 {
+                            let mut m_map = FxMap::with_capacity_and_hasher(
+                                max_states.min(64),
+                                Default::default(),
+                            );
+                            for (idx, &v) in sets.iter().enumerate() {
+                                m_map.insert(v, idx as u32);
+                            }
+                            set_map = Some(m_map);
+                        }
+                        id
+                    }
+                };
+                dr.push(j);
+            }
+            i += 1;
+        }
+        let kr = sets.len();
+        let mut out = Mitm::over(m, n, left.clone(), Side { k: kr, d: dr });
+        for a in 0..kl {
+            for q in 0..m {
+                for s in 0..n {
+                    let ts = t[s * np + a * m + q];
+                    let row_base = ((a * m + q) * n + s) * kr;
+                    if ts == 0 {
+                        out.nonhalt[row_base..row_base + kr].fill(true);
+                    } else if ts & halt == 0 {
+                        for (b, &set) in sets.iter().enumerate() {
+                            out.nonhalt[row_base + b] = ts & set == 0;
+                        }
                     }
                 }
             }
@@ -425,26 +867,29 @@ impl Mitm {
     /// the left automaton is derived.
     pub fn from_right(table: &Table, right: &Side, max_states: usize) -> Option<Self> {
         let c = Mitm::from_left(&mirrored(table), right, max_states)?;
-        let mut out = Mitm::over(
-            c.m,
-            c.n,
-            Side {
-                k: c.kr,
-                d: c.dr.clone(),
-            },
-            right.clone(),
-        );
-        for a in 0..out.kl {
-            for q in 0..out.m {
-                for s in 0..out.n {
-                    for b in 0..out.kr {
-                        let i = out.idx(a, q, s, b);
-                        out.nonhalt[i] = c.nonhalt[c.idx(b, q, s, a)];
+        let (m, n, kl, kr) = (c.m, c.n, c.kr, right.k);
+        let mut nonhalt = vec![false; kl * m * n * kr];
+        for a in 0..kl {
+            for q in 0..m {
+                for s in 0..n {
+                    let dst_base = ((a * m + q) * n + s) * kr;
+                    let c_qs = (q * n + s) * kl + a;
+                    let c_stride = m * n * kl;
+                    for b in 0..kr {
+                        nonhalt[dst_base + b] = c.nonhalt[b * c_stride + c_qs];
                     }
                 }
             }
         }
-        Some(out)
+        Some(Mitm {
+            m,
+            n,
+            kl,
+            kr,
+            dl: c.dr,
+            dr: right.d.clone(),
+            nonhalt,
+        })
     }
 
     /// The least closed set containing the configuration `(state, cells, head)`

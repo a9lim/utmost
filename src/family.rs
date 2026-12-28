@@ -26,7 +26,7 @@
 use std::collections::HashSet;
 
 use crate::enumerate::Table;
-use crate::tm::{Action, Dir, Machine};
+use crate::tm::Machine;
 
 /// One family: its name on the command line, the Lean family it copies, the
 /// classes it is stated for, and its test. A family read from a file has in
@@ -159,32 +159,48 @@ pub fn first(list: &[&Family], t: &Table) -> Option<usize> {
     list.iter().position(|f| f.accepts(t))
 }
 
-fn action(t: &Table, q: u8, s: u8) -> Action {
-    Table::decode(t.m, t.cells[q as usize * t.n as usize + s as usize])
-}
-
-/// Whether state `q` has an instruction that moves in direction `d`.
-fn moves(t: &Table, q: u8, d: Dir) -> bool {
-    (0..t.n).any(|s| matches!(action(t, q, s), Action::Step { dir, .. } if dir == d))
-}
-
-/// No instruction that moves in direction `d` leads to a state that has an
-/// instruction moving in direction `d` (`Frontier.noTwoLeftB` for `d` left).
-fn never_twice(t: &Table, d: Dir) -> bool {
-    !(0..t.m).any(|q| {
-        (0..t.n).any(|s| matches!(action(t, q, s), Action::Step { dir, next, .. } if dir == d && moves(t, next, d)))
-    })
-}
-
 /// `Utmost.Frontier.family`: never two left moves in a row, or never two
 /// right moves in a row.
 pub fn frontier(t: &Table) -> bool {
-    never_twice(t, Dir::Left) || never_twice(t, Dir::Right)
+    let (m, n) = (t.m as usize, t.n as usize);
+    let mut has_left = 0u32;
+    let mut has_right = 0u32;
+    let mut left_targets = 0u32;
+    let mut right_targets = 0u32;
+    for q in 0..m {
+        let q_bit = 1u32 << q;
+        let base = q * n;
+        for s in 0..n {
+            let code = t.cells[base + s];
+            if code != 0 {
+                let c = code - 1;
+                let wd = c / t.m;
+                let next_bit = 1u32 << (c % t.m);
+                if wd & 1 == 0 {
+                    has_left |= q_bit;
+                    left_targets |= next_bit;
+                } else {
+                    has_right |= q_bit;
+                    right_targets |= next_bit;
+                }
+            }
+        }
+    }
+    (has_left & left_targets) == 0 || (has_right & right_targets) == 0
 }
 
 /// No instruction of state `p` leads to another state (`NeverLeft.neverLeftB`).
+#[inline]
 fn stays(t: &Table, p: u8) -> bool {
-    (0..t.n).all(|s| !matches!(action(t, p, s), Action::Step { next, .. } if next != p))
+    let n = t.n as usize;
+    let base = p as usize * n;
+    for s in 0..n {
+        let code = t.cells[base + s];
+        if code != 0 && (code - 1) % t.m != p {
+            return false;
+        }
+    }
+    true
 }
 
 /// `Utmost.NeverLeft.family`: of two states, one cannot reach the other.

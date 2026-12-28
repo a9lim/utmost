@@ -200,13 +200,103 @@ enum Eval {
     Closed,
 }
 
+/// Bitset backing for [`Dfs`]: `u64` when `kmax * m + 1 <= 64`, `u128` otherwise.
+trait Bits: Copy + PartialEq + Eq {
+    const ZERO: Self;
+    const MAX_BITS: usize;
+    fn bit(i: usize) -> Self;
+    fn is_zero(self) -> bool;
+    fn or(self, rhs: Self) -> Self;
+    fn and(self, rhs: Self) -> Self;
+    fn and_not(self, rhs: Self) -> Self;
+    fn has_bit(self, i: usize) -> bool;
+    fn tz(self) -> usize;
+    fn clear_lsb(self) -> Self;
+}
+
+impl Bits for u64 {
+    const ZERO: Self = 0;
+    const MAX_BITS: usize = 64;
+    #[inline(always)]
+    fn bit(i: usize) -> Self {
+        1u64 << i
+    }
+    #[inline(always)]
+    fn is_zero(self) -> bool {
+        self == 0
+    }
+    #[inline(always)]
+    fn or(self, rhs: Self) -> Self {
+        self | rhs
+    }
+    #[inline(always)]
+    fn and(self, rhs: Self) -> Self {
+        self & rhs
+    }
+    #[inline(always)]
+    fn and_not(self, rhs: Self) -> Self {
+        self & !rhs
+    }
+    #[inline(always)]
+    fn has_bit(self, i: usize) -> bool {
+        (self >> i) & 1 != 0
+    }
+    #[inline(always)]
+    fn tz(self) -> usize {
+        self.trailing_zeros() as usize
+    }
+    #[inline(always)]
+    fn clear_lsb(self) -> Self {
+        self & (self - 1)
+    }
+}
+
+impl Bits for u128 {
+    const ZERO: Self = 0;
+    const MAX_BITS: usize = 128;
+    #[inline(always)]
+    fn bit(i: usize) -> Self {
+        1u128 << i
+    }
+    #[inline(always)]
+    fn is_zero(self) -> bool {
+        self == 0
+    }
+    #[inline(always)]
+    fn or(self, rhs: Self) -> Self {
+        self | rhs
+    }
+    #[inline(always)]
+    fn and(self, rhs: Self) -> Self {
+        self & rhs
+    }
+    #[inline(always)]
+    fn and_not(self, rhs: Self) -> Self {
+        self & !rhs
+    }
+    #[inline(always)]
+    fn has_bit(self, i: usize) -> bool {
+        (self >> i) & 1 != 0
+    }
+    #[inline(always)]
+    fn tz(self) -> usize {
+        self.trailing_zeros() as usize
+    }
+    #[inline(always)]
+    fn clear_lsb(self) -> Self {
+        self & (self - 1)
+    }
+}
+
 /// Depth-first search over partial left automata for one start configuration.
-struct Dfs<'a> {
+struct Dfs<'a, B: Bits> {
     m: usize,
     n: usize,
     kmax: usize,
     /// States of the suspect automaton: `(a, q)` as `a * m + q`, then the sink.
     np: usize,
+    /// Frame stride `n * np`.
+    stride: usize,
     acts: [Action; 16],
     /// Left moves `(q, s, write, next)`.
     lefts: Vec<(usize, usize, usize, usize)>,
@@ -225,10 +315,10 @@ struct Dfs<'a> {
     /// Reverse transition lists: `rev_d[b]` holds `(a, x)` with `d[a * n + x] == b`.
     rev_d: Vec<Vec<(u8, u8)>>,
     k: usize,
-    /// `t[depth][x * np + p]`: suspect-automaton states reached from `p` on `x`.
-    t: Vec<Vec<u128>>,
+    /// Flat frames: `t[depth * stride + x * np + p]`.
+    t: Vec<B>,
     queue: Vec<(u8, u8)>,
-    demanded: Vec<u128>,
+    demanded: Vec<B>,
     needs_stack: Vec<(u8, u8)>,
     nodes: u64,
     max_nodes: u64,
@@ -237,16 +327,16 @@ struct Dfs<'a> {
 
 /// Mark the entries `(x, p)` for `p` in `set` as demanded, queueing the new ones.
 #[inline]
-fn demand(queue: &mut Vec<(u8, u8)>, demanded: &mut [u128], x: usize, set: u128) {
-    let mut new = set & !demanded[x];
-    demanded[x] |= new;
-    while new != 0 {
-        queue.push((x as u8, new.trailing_zeros() as u8));
-        new &= new - 1;
+fn demand<B: Bits>(queue: &mut Vec<(u8, u8)>, demanded: &mut [B], x: usize, set: B) {
+    let mut new = set.and_not(demanded[x]);
+    demanded[x] = demanded[x].or(new);
+    while !new.is_zero() {
+        queue.push((x as u8, new.tz() as u8));
+        new = new.clear_lsb();
     }
 }
 
-impl<'a> Dfs<'a> {
+impl<'a, B: Bits> Dfs<'a, B> {
     fn new(
         table: &Table,
         state: usize,
@@ -258,7 +348,7 @@ impl<'a> Dfs<'a> {
     ) -> Option<Self> {
         let (m, n) = (table.m as usize, table.n as usize);
         let np = kmax * m + 1;
-        if kmax == 0 || np > 128 {
+        if kmax == 0 || np > B::MAX_BITS {
             return None;
         }
         let mut acts = [Action::Halt; 16];
@@ -279,27 +369,28 @@ impl<'a> Dfs<'a> {
             }
         }
         let sink = np - 1;
-        let mut t0 = vec![0u128; n * np];
+        let stride = n * np;
+        let frames = kmax * n + 2;
+        let mut t = vec![B::ZERO; frames * stride];
+        let sink_bit = B::bit(sink);
         for x in 0..n {
-            t0[x * np + sink] = 1 << sink;
+            t[x * np + sink] = sink_bit;
         }
         for a in 0..kmax {
             for q in 0..m {
                 for s in 0..n {
                     if acts[q * n + s] == Action::Halt {
-                        t0[s * np + a * m + q] = 1 << sink;
+                        t[s * np + a * m + q] = sink_bit;
                     }
                 }
             }
         }
-        // One frame per defined transition, and one more to try the next in.
-        let mut t = vec![vec![0u128; n * np]; kmax * n + 2];
-        t[0] = t0;
         let mut dfs = Dfs {
             m,
             n,
             kmax,
             np,
+            stride,
             acts,
             lefts,
             rights,
@@ -313,7 +404,7 @@ impl<'a> Dfs<'a> {
             k: 1,
             t,
             queue: Vec::with_capacity(128),
-            demanded: vec![0; n],
+            demanded: vec![B::ZERO; n],
             needs_stack: Vec::with_capacity(256),
             nodes: 0,
             max_nodes,
@@ -327,22 +418,29 @@ impl<'a> Dfs<'a> {
         Some(dfs)
     }
 
+    #[inline]
+    fn frame(&self, depth: usize) -> &[B] {
+        let base = depth * self.stride;
+        &self.t[base..base + self.stride]
+    }
+
     /// Add to `t[depth]` the rules of the new transition `δ(a, x) = b`, and
     /// take the least solution again using dirty-bitmask propagation.
     /// `d`, `defined`, `rev_d` and `k` already hold the transition.
     fn add_rules(&mut self, depth: usize, a: usize, x: usize, b: usize) {
-        let (m, np) = (self.m, self.np);
-        let t = &mut self.t[depth];
-        let mut dirty = [0u128; 16];
+        let (m, np, stride) = (self.m, self.np, self.stride);
+        let base = depth * stride;
+        let t = &mut self.t[base..base + stride];
+        let mut dirty = [B::ZERO; 16];
         let mut any_dirty = false;
         for &(q, s, w, next) in &self.rights {
             if w == x {
                 let dst_p = a * m + q;
-                let bit = 1u128 << (b * m + next);
+                let bit = B::bit(b * m + next);
                 let cell = &mut t[s * np + dst_p];
-                if *cell & bit == 0 {
-                    *cell |= bit;
-                    dirty[s] |= 1u128 << dst_p;
+                if cell.and(bit).is_zero() {
+                    *cell = cell.or(bit);
+                    dirty[s] = dirty[s].or(B::bit(dst_p));
                     any_dirty = true;
                 }
             }
@@ -353,25 +451,26 @@ impl<'a> Dfs<'a> {
         // Apply left rules directly for the newly defined transition `δ(a, x) = b`.
         for &(q, s, w, next) in &self.lefts {
             let mut set = t[x * np + a * m + next];
-            if set == 0 {
+            if set.is_zero() {
                 continue;
             }
             let w_base = w * np;
-            let mut add = 0u128;
-            while set != 0 {
-                add |= t[w_base + set.trailing_zeros() as usize];
-                set &= set - 1;
+            let mut add = B::ZERO;
+            while !set.is_zero() {
+                add = add.or(t[w_base + set.tz()]);
+                set = set.clear_lsb();
             }
             let dst_p = b * m + q;
             let cell = &mut t[s * np + dst_p];
-            if *cell | add != *cell {
-                *cell |= add;
-                dirty[s] |= 1u128 << dst_p;
+            let merged = cell.or(add);
+            if merged != *cell {
+                *cell = merged;
+                dirty[s] = dirty[s].or(B::bit(dst_p));
                 any_dirty = true;
             }
         }
         while any_dirty {
-            let mut next_dirty = [0u128; 16];
+            let mut next_dirty = [B::ZERO; 16];
             any_dirty = false;
             for &(q, s, w, next) in &self.lefts {
                 let dw = dirty[w];
@@ -380,28 +479,29 @@ impl<'a> Dfs<'a> {
                 for &(a2_u, y_u, a_dst_u) in &self.defined {
                     let (a2, y, a_dst) = (a2_u as usize, y_u as usize, a_dst_u as usize);
                     let p2 = a2 * m + next;
-                    let set = t[y * np + p2];
-                    if set == 0 {
+                    let set = unsafe { *t.get_unchecked(y * np + p2) };
+                    if set.is_zero() {
                         continue;
                     }
-                    let mut sub = if (dirty[y] >> p2) & 1 != 0 {
+                    let mut sub = if dirty[y].has_bit(p2) {
                         set
                     } else {
-                        set & dw
+                        set.and(dw)
                     };
-                    if sub == 0 {
+                    if sub.is_zero() {
                         continue;
                     }
-                    let mut add = 0u128;
-                    while sub != 0 {
-                        add |= t[w_base + sub.trailing_zeros() as usize];
-                        sub &= sub - 1;
+                    let mut add = B::ZERO;
+                    while !sub.is_zero() {
+                        add = add.or(unsafe { *t.get_unchecked(w_base + sub.tz()) });
+                        sub = sub.clear_lsb();
                     }
                     let dst_p = a_dst * m + q;
-                    let cell = &mut t[s_base + dst_p];
-                    if *cell | add != *cell {
-                        *cell |= add;
-                        next_dirty[s] |= 1u128 << dst_p;
+                    let cell = unsafe { t.get_unchecked_mut(s_base + dst_p) };
+                    let merged = cell.or(add);
+                    if merged != *cell {
+                        *cell = merged;
+                        next_dirty[s] = next_dirty[s].or(B::bit(dst_p));
                         any_dirty = true;
                     }
                 }
@@ -417,8 +517,9 @@ impl<'a> Dfs<'a> {
         self.defined.push((a as u8, x as u8, b as u8));
         self.rev_d[b].push((a as u8, x as u8));
         self.k = self.k.max(b + 1);
-        let (lo, hi) = self.t.split_at_mut(depth + 1);
-        hi[0].copy_from_slice(&lo[depth]);
+        let src = depth * self.stride;
+        let dst = src + self.stride;
+        self.t.copy_within(src..dst, dst);
         self.add_rules(depth + 1, a, x, b);
     }
 
@@ -435,9 +536,8 @@ impl<'a> Dfs<'a> {
     #[inline]
     fn eval_is_suspect(&self, depth: usize) -> bool {
         let (m, n, np) = (self.m, self.n, self.np);
-        let sink = np - 1;
-        let sink_bit = 1u128 << sink;
-        let t = &self.t[depth];
+        let sink_bit = B::bit(np - 1);
+        let t = self.frame(depth);
         let mut a = 0usize;
         for &c in self.given {
             let b = self.d[a * n + c as usize];
@@ -446,28 +546,28 @@ impl<'a> Dfs<'a> {
             }
             a = b as usize;
         }
-        let image = |x: usize, mut set: u128| {
+        let image = |x: usize, mut set: B| {
             let base = x * np;
-            let mut out = 0u128;
-            while set != 0 {
-                out |= t[base + set.trailing_zeros() as usize];
-                set &= set - 1;
+            let mut out = B::ZERO;
+            while !set.is_zero() {
+                out = out.or(unsafe { *t.get_unchecked(base + set.tz()) });
+                set = set.clear_lsb();
             }
             out
         };
-        let mut cur = image(self.head, 1u128 << (a * m + self.state));
-        if cur & sink_bit != 0 {
+        let mut cur = image(self.head, B::bit(a * m + self.state));
+        if !cur.and(sink_bit).is_zero() {
             return true;
         }
         for &c in self.other {
             cur = image(c as usize, cur);
-            if cur & sink_bit != 0 {
+            if !cur.and(sink_bit).is_zero() {
                 return true;
             }
         }
         loop {
-            let next = cur | image(0, cur);
-            if next & sink_bit != 0 {
+            let next = cur.or(image(0, cur));
+            if !next.and(sink_bit).is_zero() {
                 return true;
             }
             if next == cur {
@@ -482,8 +582,9 @@ impl<'a> Dfs<'a> {
     fn eval_demanded(&mut self, depth: usize) -> Eval {
         let (m, n, np) = (self.m, self.n, self.np);
         let sink = np - 1;
-        let sink_bit = 1u128 << sink;
-        let t = &self.t[depth];
+        let sink_bit = B::bit(sink);
+        let base_frame = depth * self.stride;
+        let t = &self.t[base_frame..base_frame + self.stride];
         let mut a = 0usize;
         for &c in self.given {
             let b = self.d[a * n + c as usize];
@@ -494,36 +595,36 @@ impl<'a> Dfs<'a> {
             a = b as usize;
         }
         self.queue.clear();
-        self.demanded.fill(0);
+        self.demanded.fill(B::ZERO);
         let queue = &mut self.queue;
         let demanded = &mut self.demanded;
-        let image = |x: usize, mut set: u128| {
+        let image = |x: usize, mut set: B| {
             let base = x * np;
-            let mut out = 0u128;
-            while set != 0 {
-                out |= t[base + set.trailing_zeros() as usize];
-                set &= set - 1;
+            let mut out = B::ZERO;
+            while !set.is_zero() {
+                out = out.or(unsafe { *t.get_unchecked(base + set.tz()) });
+                set = set.clear_lsb();
             }
             out
         };
-        let mut cur = 1u128 << (a * m + self.state);
+        let mut cur = B::bit(a * m + self.state);
         demand(queue, demanded, self.head, cur);
         cur = image(self.head, cur);
-        if cur & sink_bit != 0 {
+        if !cur.and(sink_bit).is_zero() {
             return Eval::Suspect;
         }
         for &c in self.other {
             let x = c as usize;
             demand(queue, demanded, x, cur);
             cur = image(x, cur);
-            if cur & sink_bit != 0 {
+            if !cur.and(sink_bit).is_zero() {
                 return Eval::Suspect;
             }
         }
         loop {
             demand(queue, demanded, 0, cur);
-            let next = cur | image(0, cur);
-            if next & sink_bit != 0 {
+            let next = cur.or(image(0, cur));
+            if !next.and(sink_bit).is_zero() {
                 return Eval::Suspect;
             }
             if next == cur {
@@ -564,7 +665,7 @@ impl<'a> Dfs<'a> {
                     for &(a2_u, y_u) in &self.rev_d[a] {
                         let (a2, y) = (a2_u as usize, y_u as usize);
                         let p2 = a2 * m + q2;
-                        demand(queue, demanded, y, 1u128 << p2);
+                        demand(queue, demanded, y, B::bit(p2));
                         demand(queue, demanded, w, t[y * np + p2]);
                     }
                 }
@@ -694,11 +795,24 @@ pub fn search_left(
     max_nodes: u64,
     accept: &mut dyn FnMut(&Side) -> bool,
 ) -> (Option<Side>, u64, bool) {
-    let Some(mut dfs) = Dfs::new(table, state, head as usize, given, other, kmax, max_nodes) else {
-        return (None, 0, false);
-    };
-    let found = dfs.run(0, accept);
-    (found, dfs.nodes, !dfs.out_of_budget)
+    let np = kmax * table.m as usize + 1;
+    if np <= 64 {
+        let Some(mut dfs) =
+            Dfs::<u64>::new(table, state, head as usize, given, other, kmax, max_nodes)
+        else {
+            return (None, 0, false);
+        };
+        let found = dfs.run(0, accept);
+        (found, dfs.nodes, !dfs.out_of_budget)
+    } else {
+        let Some(mut dfs) =
+            Dfs::<u128>::new(table, state, head as usize, given, other, kmax, max_nodes)
+        else {
+            return (None, 0, false);
+        };
+        let found = dfs.run(0, accept);
+        (found, dfs.nodes, !dfs.out_of_budget)
+    }
 }
 
 /// The smallest side automaton, up to `limits.max_states` live states, whose
@@ -886,12 +1000,9 @@ pub(crate) fn coarsest<R: std::hash::Hash + Eq>(
 pub fn minimize(c: &Mitm) -> Mitm {
     let (m, n, kl, kr) = (c.m, c.n, c.kl, c.kr);
     let nonhalt = &c.nonhalt;
-    let reach_l = reachable_mask(kl, n, &c.dl);
     let reach_r = reachable_mask(kr, n, &c.dr);
     let live_r: Vec<usize> = (0..kr).filter(|&b| reach_r[b]).collect();
-    let live_l: Vec<usize> = (0..kl).filter(|&a| reach_l[a]).collect();
     let words_l = (m * n * live_r.len()).div_ceil(64);
-    let words_r = (m * n * live_l.len()).div_ceil(64);
     let (cl, nl) = coarsest(kl, n, &c.dl, |a| {
         let mut row = vec![0u64; words_l];
         let mut bit = 0usize;
@@ -900,22 +1011,6 @@ pub fn minimize(c: &Mitm) -> Mitm {
                 let base = ((a * m + q) * n + s) * kr;
                 for &b in &live_r {
                     if nonhalt[base + b] {
-                        row[bit >> 6] |= 1u64 << (bit & 63);
-                    }
-                    bit += 1;
-                }
-            }
-        }
-        row
-    });
-    let (cr, nr) = coarsest(kr, n, &c.dr, |b| {
-        let mut row = vec![0u64; words_r];
-        let mut bit = 0usize;
-        for q in 0..m {
-            for s in 0..n {
-                let qs = (q * n + s) * kr + b;
-                for &a in &live_l {
-                    if nonhalt[(a * m * n) * kr + qs] {
                         row[bit >> 6] |= 1u64 << (bit & 63);
                     }
                     bit += 1;
@@ -938,6 +1033,33 @@ pub fn minimize(c: &Mitm) -> Mitm {
         (rep, Side { k: count, d: out })
     };
     let (rep_l, left) = quotient(kl, &c.dl, &cl, nl);
+
+    // Every reachable left state has the same `nonhalt` row over `live_r` as
+    // its quotient representative in `rep_l`, so minimizing the right side only
+    // needs to inspect `rep_l` (and builds all right-state bitsets in one
+    // sequential scan over `nonhalt`).
+    let words_r = (m * n * rep_l.len()).div_ceil(64);
+    let mut right_rows = vec![0u64; kr * words_r];
+    let mut bit = 0usize;
+    for q in 0..m {
+        for s in 0..n {
+            for &a in &rep_l {
+                let base = ((a * m + q) * n + s) * kr;
+                let row_slice = &nonhalt[base..base + kr];
+                let word = bit >> 6;
+                let mask = 1u64 << (bit & 63);
+                for &b in &live_r {
+                    if row_slice[b] {
+                        right_rows[b * words_r + word] |= mask;
+                    }
+                }
+                bit += 1;
+            }
+        }
+    }
+    let (cr, nr) = coarsest(kr, n, &c.dr, |b| {
+        &right_rows[b * words_r..(b + 1) * words_r]
+    });
     let (rep_r, right) = quotient(kr, &c.dr, &cr, nr);
     let mut out = Mitm::over(m, n, left, right);
     for (a2, &a) in rep_l.iter().enumerate() {
@@ -1171,7 +1293,7 @@ mod tests {
             let t = random_table(3, 2, &mut next);
             let given = [(next() % 2) as u8, (next() % 2) as u8];
             let other = [(next() % 2) as u8];
-            let mut dfs = Dfs::new(
+            let mut dfs = Dfs::<u64>::new(
                 &t,
                 (next() % 3) as usize,
                 (next() % 2) as usize,
@@ -1197,9 +1319,10 @@ mod tests {
                     (next() % targets as u64) as usize,
                 );
                 depth += 1;
-                assert!(dfs.t[depth - 1]
+                assert!(dfs
+                    .frame(depth - 1)
                     .iter()
-                    .zip(&dfs.t[depth])
+                    .zip(dfs.frame(depth))
                     .all(|(old, new)| old & !new == 0));
                 let suspect = dfs.eval_is_suspect(depth);
                 assert!(suspect || !was_suspect);

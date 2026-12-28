@@ -99,8 +99,21 @@ impl Table {
         }
     }
 
+    #[inline]
     pub fn halt_count(&self) -> usize {
-        self.cells[..self.len()].iter().filter(|&&c| c == 0).count()
+        let len = self.len();
+        if len == 8 {
+            // Every cell code is `< 2 * 16 + 1 = 33 < 128`, so setting bit 7
+            // before subtracting 1 prevents cross-byte borrows completely.
+            let w = u64::from_ne_bytes(self.cells[..8].try_into().unwrap());
+            let m = (w | 0x8080_8080_8080_8080).wrapping_sub(0x0101_0101_0101_0101);
+            return (!m & 0x8080_8080_8080_8080).count_ones() as usize;
+        }
+        let mut count = 0usize;
+        for &c in &self.cells[..len] {
+            count += usize::from(c == 0);
+        }
+        count
     }
 
     /// Mixed-radix index of the table among all `radix^(m·n)` tables.
@@ -320,9 +333,11 @@ impl Enumerator {
         let depth = depth.min(self.len);
         let mut out = Vec::new();
         let mut t = Table::all_halt(self.m, self.n);
-        let mut alive_stack: Vec<(u16, u8)> = Vec::with_capacity(self.syms.len() * (depth + 1));
-        alive_stack.extend((0..self.syms.len() as u16).map(|g| (g, 0)));
-        let end = alive_stack.len();
+        let mut alive_stack = vec![(0u16, 0u8); self.syms.len() * (depth + 2)];
+        for (g, slot) in alive_stack.iter_mut().enumerate().take(self.syms.len()) {
+            *slot = (g as u16, 0);
+        }
+        let end = self.syms.len();
         self.dfs(
             &mut t,
             0,
@@ -339,9 +354,11 @@ impl Enumerator {
     /// Call `f` on every orbit representative whose cells start with `prefix`.
     pub fn for_each<F: FnMut(&Table)>(&self, prefix: &[u8], f: &mut F) {
         let mut t = Table::all_halt(self.m, self.n);
-        let mut alive_stack: Vec<(u16, u8)> = Vec::with_capacity(self.syms.len() * (self.len + 1));
-        alive_stack.extend((0..self.syms.len() as u16).map(|g| (g, 0)));
-        let end = alive_stack.len();
+        let mut alive_stack = vec![(0u16, 0u8); self.syms.len() * (self.len + 2)];
+        for (g, slot) in alive_stack.iter_mut().enumerate().take(self.syms.len()) {
+            *slot = (g as u16, 0);
+        }
+        let end = self.syms.len();
         self.dfs(&mut t, 0, prefix, self.len, &mut alive_stack, 0, end, f);
     }
 
@@ -427,7 +444,7 @@ impl Enumerator {
         d: usize,
         prefix: &[u8],
         stop: usize,
-        alive_stack: &mut Vec<(u16, u8)>,
+        alive_stack: &mut [(u16, u8)],
         alive_start: usize,
         alive_end: usize,
         f: &mut F,
@@ -435,7 +452,8 @@ impl Enumerator {
         let cells = &t.cells;
         let syms = &self.syms;
         if d == stop {
-            for &(g, j) in &alive_stack[alive_start..alive_end] {
+            for idx in alive_start..alive_end {
+                let (g, j) = unsafe { *alive_stack.get_unchecked(idx) };
                 // SAFETY: `g < syms.len()`.
                 let sym = unsafe { syms.get_unchecked(g as usize) };
                 let mut i = j as usize;
@@ -461,8 +479,9 @@ impl Enumerator {
         }
 
         let next_start = alive_end;
+        let mut next_end = next_start;
         for idx in alive_start..alive_end {
-            let (g, j) = alive_stack[idx];
+            let (g, j) = unsafe { *alive_stack.get_unchecked(idx) };
             // SAFETY: `g < syms.len()`.
             let sym = unsafe { syms.get_unchecked(g as usize) };
             let mut i = j as usize;
@@ -475,7 +494,6 @@ impl Enumerator {
                 let a = unsafe { *cells.get_unchecked(i) };
                 let b = unsafe { *sym.cmap.get_unchecked(*cells.get_unchecked(src_i) as usize) };
                 if b < a {
-                    alive_stack.truncate(next_start);
                     return;
                 }
                 if b > a {
@@ -485,10 +503,10 @@ impl Enumerator {
                 i += 1;
             }
             if !dead {
-                alive_stack.push((g, i as u8));
+                unsafe { *alive_stack.get_unchecked_mut(next_end) = (g, i as u8) };
+                next_end += 1;
             }
         }
-        let next_end = alive_stack.len();
         if next_start == next_end {
             self.fill_free(t, d, prefix, stop, f);
             return;
@@ -496,6 +514,44 @@ impl Enumerator {
         if d < prefix.len() {
             t.cells[d] = prefix[d];
             self.dfs(t, d + 1, prefix, stop, alive_stack, next_start, next_end, f);
+        } else if d + 1 == stop {
+            // Leaf-parent fast path: check all `radix` values of the final cell
+            // without recursive frame overhead.
+            let radix = self.radix;
+            for v in 0..radix {
+                t.cells[d] = v;
+                let mut ok = true;
+                for idx in next_start..next_end {
+                    let (g, j) = unsafe { *alive_stack.get_unchecked(idx) };
+                    let sym = unsafe { syms.get_unchecked(g as usize) };
+                    let mut i = j as usize;
+                    while i < stop {
+                        let src_i = unsafe { *sym.src.get_unchecked(i) } as usize;
+                        if src_i >= stop {
+                            break;
+                        }
+                        let a = unsafe { *t.cells.get_unchecked(i) };
+                        let b = unsafe {
+                            *sym.cmap
+                                .get_unchecked(*t.cells.get_unchecked(src_i) as usize)
+                        };
+                        if b < a {
+                            ok = false;
+                            break;
+                        }
+                        if b > a {
+                            break;
+                        }
+                        i += 1;
+                    }
+                    if !ok {
+                        break;
+                    }
+                }
+                if ok {
+                    f(t);
+                }
+            }
         } else {
             for v in 0..self.radix {
                 t.cells[d] = v;
@@ -503,7 +559,6 @@ impl Enumerator {
             }
         }
         t.cells[d] = 0;
-        alive_stack.truncate(next_start);
     }
 }
 

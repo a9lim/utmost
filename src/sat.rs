@@ -64,27 +64,134 @@ pub enum Outcome {
 }
 
 const NONE: u32 = u32::MAX;
-/// Words before a clause's literals: length, `lbd << 1 | learnt`, activity.
-const HDR: usize = 3;
+/// High bit of a watch/reason `cref` marks a binary clause (length 2) whose
+/// other literal is stored in `Watch::blocker` / `Solver::reason_lit`.
+const BIN_WATCH: u32 = 1 << 31;
+/// Second-highest bit of a binary watch/reason marks a learnt binary clause,
+/// so `analyze` only touches `arena` for learnt binary clauses.
+const LEARNT_WATCH: u32 = 1 << 30;
+const CREF_MASK: u32 = (1 << 30) - 1;
+
+#[derive(Clone, Copy)]
+enum Conflict {
+    Clause(u32),
+    Binary { cref: u32, first: Lit, second: Lit },
+}
 
 #[derive(Clone, Copy)]
 struct Watch {
+    /// For binary clauses: `cref | BIN_WATCH | (LEARNT_WATCH if learnt)`.
+    /// For length ≥ 3 clauses: `cref` (pointing to `(len << 1) | learnt` in `arena`).
     cref: u32,
-    /// Some other literal of the clause; if it is true the clause is skipped.
+    /// Some other literal of the clause; for binary clauses, always the other literal.
     blocker: Lit,
 }
 
+/// Compact 16-byte watch list (power-of-2 stride for literal indexing; 4 per cache line).
+struct WatchList {
+    ptr: *mut Watch,
+    len: u32,
+    cap: u32,
+}
+
+impl WatchList {
+    #[inline]
+    fn new() -> Self {
+        WatchList {
+            ptr: std::ptr::NonNull::<Watch>::dangling().as_ptr(),
+            len: 0,
+            cap: 0,
+        }
+    }
+
+    #[inline(always)]
+    fn clear(&mut self) {
+        self.len = 0;
+    }
+
+    #[inline(always)]
+    fn push(&mut self, w: Watch) {
+        if self.len < self.cap {
+            // SAFETY: `self.len < self.cap`, `self.ptr` is allocated for `self.cap` elements.
+            unsafe {
+                *self.ptr.add(self.len as usize) = w;
+            }
+            self.len += 1;
+        } else {
+            self.grow_and_push(w);
+        }
+    }
+
+    #[cold]
+    #[inline(never)]
+    fn grow_and_push(&mut self, w: Watch) {
+        let new_cap = if self.cap == 0 {
+            4u32
+        } else {
+            self.cap.checked_mul(2).expect("watch list overflow")
+        };
+        let new_layout =
+            std::alloc::Layout::array::<Watch>(new_cap as usize).expect("watch layout");
+        let new_ptr = if self.cap == 0 {
+            // SAFETY: `new_cap > 0`, non-zero size layout.
+            unsafe { std::alloc::alloc(new_layout) as *mut Watch }
+        } else {
+            let old_layout =
+                std::alloc::Layout::array::<Watch>(self.cap as usize).expect("watch layout");
+            // SAFETY: `self.ptr` was allocated with `old_layout`.
+            unsafe {
+                std::alloc::realloc(self.ptr as *mut u8, old_layout, new_layout.size())
+                    as *mut Watch
+            }
+        };
+        if new_ptr.is_null() {
+            std::alloc::handle_alloc_error(new_layout);
+        }
+        self.ptr = new_ptr;
+        self.cap = new_cap;
+        unsafe {
+            *self.ptr.add(self.len as usize) = w;
+        }
+        self.len += 1;
+    }
+}
+
+impl Drop for WatchList {
+    fn drop(&mut self) {
+        if self.cap != 0 {
+            let layout =
+                std::alloc::Layout::array::<Watch>(self.cap as usize).expect("watch layout");
+            // SAFETY: `self.ptr` was allocated with `layout`.
+            unsafe {
+                std::alloc::dealloc(self.ptr as *mut u8, layout);
+            }
+        }
+    }
+}
+
+// SAFETY: `WatchList` exclusively owns its heap buffer of `Copy` `Watch` values.
+unsafe impl Send for WatchList {}
+unsafe impl Sync for WatchList {}
+
 /// A CDCL solver over clauses added with [`Solver::add_clause`].
 pub struct Solver {
+    /// Flat clause store.
+    /// - Original clause at `c`: `arena[c] = len << 1`, literals at `arena[c + 1 .. c + 1 + len]`.
+    /// - Learnt clause at `c`: `arena[c - 2] = lbd`, `arena[c - 1] = activity.to_bits()`,
+    ///   `arena[c] = (len << 1) | 1`, literals at `arena[c + 1 .. c + 1 + len]`.
     arena: Vec<u32>,
+    arena_tmp: Vec<u32>,
     originals: Vec<u32>,
     learnts: Vec<u32>,
     /// `watches[p]`: clauses watching `¬p`, visited when `p` becomes true.
-    watches: Vec<Vec<Watch>>,
+    watches: Vec<WatchList>,
     /// Per literal: `1` true, `-1` false, `0` unassigned.
     val: Vec<i8>,
     level: Vec<u32>,
     reason: Vec<u32>,
+    /// For variables implied by a binary clause (`reason[v] & BIN_WATCH != 0`),
+    /// the falsified literal that triggered the implication.
+    reason_lit: Vec<Lit>,
     trail: Vec<Lit>,
     trail_lim: Vec<usize>,
     qhead: usize,
@@ -97,6 +204,13 @@ pub struct Solver {
     seen: Vec<bool>,
     stack: Vec<Lit>,
     toclear: Vec<Lit>,
+    learnt: Vec<Lit>,
+    lbd_seen: Vec<u32>,
+    lbd_stamp: u32,
+    add_buf: Vec<Lit>,
+    reduce_order: Vec<(u32, f32, u32)>,
+    reduce_buf: Vec<Lit>,
+    conflict: Conflict,
     ok: bool,
     model: Vec<bool>,
     max_learnts: usize,
@@ -136,12 +250,14 @@ impl Solver {
     pub fn new() -> Self {
         Solver {
             arena: Vec::new(),
+            arena_tmp: Vec::new(),
             originals: Vec::new(),
             learnts: Vec::new(),
             watches: Vec::new(),
             val: Vec::new(),
             level: Vec::new(),
             reason: Vec::new(),
+            reason_lit: Vec::new(),
             trail: Vec::new(),
             trail_lim: Vec::new(),
             qhead: 0,
@@ -154,6 +270,13 @@ impl Solver {
             seen: Vec::new(),
             stack: Vec::new(),
             toclear: Vec::new(),
+            learnt: Vec::new(),
+            lbd_seen: Vec::new(),
+            lbd_stamp: 0,
+            add_buf: Vec::new(),
+            reduce_order: Vec::new(),
+            reduce_buf: Vec::new(),
+            conflict: Conflict::Clause(NONE),
             ok: true,
             model: Vec::new(),
             max_learnts: 4000,
@@ -166,6 +289,7 @@ impl Solver {
     }
 
     /// Whether the deadline, if any, has passed.
+    #[inline]
     fn out_of_time(&self) -> bool {
         self.deadline
             .is_some_and(|d| std::time::Instant::now() >= d)
@@ -174,17 +298,21 @@ impl Solver {
     /// A fresh variable, as its positive literal.
     pub fn new_var(&mut self) -> Lit {
         let v = self.level.len();
-        self.watches.push(Vec::new());
-        self.watches.push(Vec::new());
+        self.watches.push(WatchList::new());
+        self.watches.push(WatchList::new());
         self.val.push(0);
         self.val.push(0);
         self.level.push(0);
         self.reason.push(NONE);
+        self.reason_lit.push(Lit(0));
         self.activity.push(0.0);
-        self.heap_pos.push(NONE);
+        // All existing activities are >= 0.0, so a new variable with activity 0.0
+        // never bubbles above its parent in the max-heap.
+        let pos = self.heap.len() as u32;
+        self.heap.push(v as u32);
+        self.heap_pos.push(pos);
         self.phase.push(false);
         self.seen.push(false);
-        self.heap_insert(v as u32);
         Lit::new(v, false)
     }
 
@@ -203,6 +331,7 @@ impl Solver {
     }
 
     /// The value of `l` if it is settled without any decision.
+    #[inline]
     pub fn fixed(&self, l: Lit) -> Option<bool> {
         match self.val[l.code()] {
             0 => None,
@@ -223,97 +352,138 @@ impl Solver {
     }
 
     /// The value of `l` in the model of the last [`Outcome::Sat`].
+    #[inline]
     pub fn value(&self, l: Lit) -> bool {
         self.model[l.var()] != l.negated()
     }
 
     // ---- activity heap ----
 
-    fn heap_less(&self, a: u32, b: u32) -> bool {
-        self.activity[a as usize] > self.activity[b as usize]
-    }
-
+    #[inline]
     fn heap_up(&mut self, mut i: usize) {
-        let x = self.heap[i];
-        while i > 0 {
-            let parent = (i - 1) / 2;
-            let p = self.heap[parent];
-            if !self.heap_less(x, p) {
-                break;
+        let heap = self.heap.as_mut_ptr();
+        let pos = self.heap_pos.as_mut_ptr();
+        let act = self.activity.as_ptr();
+        // SAFETY: `i < self.heap.len()`, every heap entry `< self.activity.len() == self.heap_pos.len()`.
+        unsafe {
+            let x = *heap.add(i);
+            let ax = *act.add(x as usize);
+            while i > 0 {
+                let parent = (i - 1) >> 1;
+                let p = *heap.add(parent);
+                if ax <= *act.add(p as usize) {
+                    break;
+                }
+                *heap.add(i) = p;
+                *pos.add(p as usize) = i as u32;
+                i = parent;
             }
-            self.heap[i] = p;
-            self.heap_pos[p as usize] = i as u32;
-            i = parent;
+            *heap.add(i) = x;
+            *pos.add(x as usize) = i as u32;
         }
-        self.heap[i] = x;
-        self.heap_pos[x as usize] = i as u32;
     }
 
+    #[inline]
     fn heap_down(&mut self, mut i: usize) {
-        let x = self.heap[i];
         let len = self.heap.len();
-        loop {
-            let mut child = 2 * i + 1;
-            if child >= len {
-                break;
+        let heap = self.heap.as_mut_ptr();
+        let pos = self.heap_pos.as_mut_ptr();
+        let act = self.activity.as_ptr();
+        // SAFETY: `i < len`, every heap entry `< self.activity.len() == self.heap_pos.len()`.
+        unsafe {
+            let x = *heap.add(i);
+            let ax = *act.add(x as usize);
+            loop {
+                let mut child = (i << 1) + 1;
+                if child >= len {
+                    break;
+                }
+                let mut c = *heap.add(child);
+                let mut ac = *act.add(c as usize);
+                if child + 1 < len {
+                    let r = *heap.add(child + 1);
+                    let ar = *act.add(r as usize);
+                    if ar > ac {
+                        child += 1;
+                        c = r;
+                        ac = ar;
+                    }
+                }
+                if ac <= ax {
+                    break;
+                }
+                *heap.add(i) = c;
+                *pos.add(c as usize) = i as u32;
+                i = child;
             }
-            if child + 1 < len && self.heap_less(self.heap[child + 1], self.heap[child]) {
-                child += 1;
-            }
-            let c = self.heap[child];
-            if !self.heap_less(c, x) {
-                break;
-            }
-            self.heap[i] = c;
-            self.heap_pos[c as usize] = i as u32;
-            i = child;
+            *heap.add(i) = x;
+            *pos.add(x as usize) = i as u32;
         }
-        self.heap[i] = x;
-        self.heap_pos[x as usize] = i as u32;
     }
 
+    #[inline]
     fn heap_insert(&mut self, v: u32) {
-        if self.heap_pos[v as usize] != NONE {
-            return;
+        // SAFETY: `v < self.heap_pos.len()`.
+        unsafe {
+            if *self.heap_pos.get_unchecked(v as usize) != NONE {
+                return;
+            }
+            let idx = self.heap.len();
+            self.heap.push(v);
+            *self.heap_pos.get_unchecked_mut(v as usize) = idx as u32;
+            self.heap_up(idx);
         }
-        self.heap.push(v);
-        self.heap_pos[v as usize] = (self.heap.len() - 1) as u32;
-        self.heap_up(self.heap.len() - 1);
     }
 
+    #[inline]
     fn heap_pop(&mut self) -> Option<u32> {
-        let top = *self.heap.first()?;
-        let last = self.heap.pop().unwrap();
-        self.heap_pos[top as usize] = NONE;
-        if !self.heap.is_empty() {
-            self.heap[0] = last;
-            self.heap_pos[last as usize] = 0;
-            self.heap_down(0);
+        let len = self.heap.len();
+        if len == 0 {
+            return None;
         }
-        Some(top)
+        // SAFETY: `len > 0`, every heap entry `< self.heap_pos.len()`.
+        unsafe {
+            let top = *self.heap.get_unchecked(0);
+            let last = *self.heap.get_unchecked(len - 1);
+            self.heap.set_len(len - 1);
+            *self.heap_pos.get_unchecked_mut(top as usize) = NONE;
+            if len > 1 {
+                *self.heap.get_unchecked_mut(0) = last;
+                *self.heap_pos.get_unchecked_mut(last as usize) = 0;
+                self.heap_down(0);
+            }
+            Some(top)
+        }
     }
 
+    #[inline]
     fn bump_var(&mut self, v: usize) {
-        self.activity[v] += self.var_inc;
-        if self.activity[v] > 1e100 {
+        // SAFETY: `v < self.activity.len() == self.heap_pos.len()`.
+        let new_a = unsafe {
+            let a = self.activity.get_unchecked_mut(v);
+            *a += self.var_inc;
+            *a
+        };
+        if new_a > 1e100 {
             for a in self.activity.iter_mut() {
                 *a *= 1e-100;
             }
             self.var_inc *= 1e-100;
         }
-        let pos = self.heap_pos[v];
+        let pos = unsafe { *self.heap_pos.get_unchecked(v) };
         if pos != NONE {
             self.heap_up(pos as usize);
         }
     }
 
+    #[inline]
     fn bump_clause(&mut self, cref: u32) {
-        let i = cref as usize + 2;
+        let i = cref as usize - 1;
         let a = f32::from_bits(self.arena[i]) + self.cla_inc;
         self.arena[i] = a.to_bits();
         if a > 1e20 {
             for &c in &self.learnts {
-                let j = c as usize + 2;
+                let j = c as usize - 1;
                 self.arena[j] = (f32::from_bits(self.arena[j]) * 1e-20).to_bits();
             }
             self.cla_inc *= 1e-20;
@@ -322,20 +492,39 @@ impl Solver {
 
     // ---- clauses ----
 
+    #[inline]
     fn alloc(&mut self, lits: &[Lit], learnt: bool, lbd: u32) -> u32 {
+        if learnt {
+            self.arena.push(lbd);
+            self.arena.push(0f32.to_bits());
+        }
         let cref = self.arena.len() as u32;
-        self.arena.push(lits.len() as u32);
-        self.arena.push(lbd << 1 | learnt as u32);
-        self.arena.push(0f32.to_bits());
+        debug_assert!(cref <= CREF_MASK);
+        self.arena.push(((lits.len() as u32) << 1) | learnt as u32);
         self.arena.extend(lits.iter().map(|l| l.0));
         cref
     }
 
+    #[inline]
     fn attach(&mut self, cref: u32) {
-        let base = cref as usize + HDR;
-        let (a, b) = (Lit(self.arena[base]), Lit(self.arena[base + 1]));
-        self.watches[(!a).code()].push(Watch { cref, blocker: b });
-        self.watches[(!b).code()].push(Watch { cref, blocker: a });
+        let c = cref as usize;
+        let hdr = self.arena[c];
+        let len = hdr >> 1;
+        let a = Lit(self.arena[c + 1]);
+        let b = Lit(self.arena[c + 2]);
+        let tagged = if len == 2 {
+            cref | BIN_WATCH | if (hdr & 1) != 0 { LEARNT_WATCH } else { 0 }
+        } else {
+            cref
+        };
+        self.watches[(!a).code()].push(Watch {
+            cref: tagged,
+            blocker: b,
+        });
+        self.watches[(!b).code()].push(Watch {
+            cref: tagged,
+            blocker: a,
+        });
     }
 
     #[inline]
@@ -343,13 +532,17 @@ impl Solver {
         self.trail_lim.len()
     }
 
-    #[inline]
+    #[inline(always)]
     fn enqueue(&mut self, l: Lit, reason: u32) {
         debug_assert_eq!(self.val[l.code()], 0);
-        self.val[l.code()] = 1;
-        self.val[(!l).code()] = -1;
-        self.level[l.var()] = self.decision_level() as u32;
-        self.reason[l.var()] = reason;
+        let c = l.code();
+        // SAFETY: `c < self.val.len()`, `l.var() < self.level.len()`.
+        unsafe {
+            *self.val.get_unchecked_mut(c) = 1;
+            *self.val.get_unchecked_mut(c ^ 1) = -1;
+            *self.level.get_unchecked_mut(l.var()) = self.trail_lim.len() as u32;
+            *self.reason.get_unchecked_mut(l.var()) = reason;
+        }
         self.trail.push(l);
     }
 
@@ -361,113 +554,373 @@ impl Solver {
         if !self.ok {
             return false;
         }
-        let mut c: Vec<Lit> = lits.to_vec();
+        // Fast stack path for short clauses (preserves exact sorted, deduped literal order).
+        if lits.len() <= 8 {
+            let mut c = [Lit(0); 8];
+            let n = lits.len();
+            c[..n].copy_from_slice(lits);
+            // Insertion sort into ascending `Lit` order (identical to `sort_unstable`).
+            for i in 1..n {
+                let x = c[i];
+                let mut j = i;
+                while j > 0 && c[j - 1] > x {
+                    c[j] = c[j - 1];
+                    j -= 1;
+                }
+                c[j] = x;
+            }
+            let mut out = [Lit(0); 8];
+            let mut out_len = 0usize;
+            let mut prev = Lit(u32::MAX);
+            for &l in &c[..n] {
+                if l == prev {
+                    continue;
+                }
+                if self.val[l.code()] == 1 || (prev != Lit(u32::MAX) && prev == !l) {
+                    return true;
+                }
+                prev = l;
+                if self.val[l.code()] == 0 {
+                    out[out_len] = l;
+                    out_len += 1;
+                }
+            }
+            match out_len {
+                0 => self.ok = false,
+                1 => {
+                    self.enqueue(out[0], NONE);
+                    self.ok = !self.propagate();
+                }
+                _ => {
+                    let cref = self.alloc(&out[..out_len], false, 0);
+                    self.originals.push(cref);
+                    self.attach(cref);
+                }
+            }
+            return self.ok;
+        }
+
+        let mut c = std::mem::take(&mut self.add_buf);
+        c.clear();
+        c.extend_from_slice(lits);
         c.sort_unstable();
         c.dedup();
-        let mut out: Vec<Lit> = Vec::with_capacity(c.len());
-        for (i, &l) in c.iter().enumerate() {
+        let mut out_len = 0usize;
+        let mut taut = false;
+        for i in 0..c.len() {
+            let l = c[i];
             if self.val[l.code()] == 1 || (i > 0 && c[i - 1] == !l) {
-                return true;
+                taut = true;
+                break;
             }
             if self.val[l.code()] == 0 {
-                out.push(l);
+                c[out_len] = l;
+                out_len += 1;
             }
         }
-        match out.len() {
-            0 => self.ok = false,
-            1 => {
-                self.enqueue(out[0], NONE);
-                self.ok = self.propagate().is_none();
-            }
-            _ => {
-                let cref = self.alloc(&out, false, 0);
-                self.originals.push(cref);
-                self.attach(cref);
+        if !taut {
+            match out_len {
+                0 => self.ok = false,
+                1 => {
+                    let u = c[0];
+                    self.add_buf = c;
+                    self.enqueue(u, NONE);
+                    self.ok = !self.propagate();
+                    return self.ok;
+                }
+                _ => {
+                    let cref = self.alloc(&c[..out_len], false, 0);
+                    self.originals.push(cref);
+                    self.attach(cref);
+                }
             }
         }
+        self.add_buf = c;
         self.ok
     }
 
-    fn propagate(&mut self) -> Option<u32> {
-        while self.qhead < self.trail.len() {
-            let p = self.trail[self.qhead];
-            self.qhead += 1;
-            self.propagations += 1;
+    /// Propagate all enqueued literals. Returns `true` on conflict (stored in `self.conflict`).
+    fn propagate(&mut self) -> bool {
+        let nvars = self.level.len();
+        if self.trail.capacity() < nvars {
+            self.trail.reserve(nvars - self.trail.len());
+        }
+        let mut props = 0u64;
+        let val_ptr = self.val.as_mut_ptr();
+        let level_ptr = self.level.as_mut_ptr();
+        let reason_ptr = self.reason.as_mut_ptr();
+        let reason_lit_ptr = self.reason_lit.as_mut_ptr();
+        let arena_ptr = self.arena.as_mut_ptr();
+        let watches_ptr = self.watches.as_mut_ptr();
+        let trail_ptr = self.trail.as_mut_ptr();
+        let mut trail_len = self.trail.len();
+        let mut qhead = self.qhead;
+        let cur_level = self.trail_lim.len() as u32;
+
+        while qhead < trail_len {
+            // SAFETY: `qhead < trail_len <= nvars <= self.trail.capacity()`.
+            let p = unsafe { *trail_ptr.add(qhead) };
+            qhead += 1;
+            props += 1;
+            let p_code = p.code();
+            let ws_vec = unsafe { watches_ptr.add(p_code) };
+            let ws_len = unsafe { (*ws_vec).len as usize };
+            if ws_len == 0 {
+                continue;
+            }
+            let ws_ptr = unsafe { (*ws_vec).ptr };
+            let ws_end = unsafe { ws_ptr.add(ws_len) };
             let false_lit = !p;
-            let mut ws = std::mem::take(&mut self.watches[p.code()]);
-            let (mut i, mut j) = (0, 0);
-            let mut conflict = None;
-            while i < ws.len() {
-                let w = ws[i];
-                i += 1;
-                if self.val[w.blocker.code()] == 1 {
-                    ws[j] = w;
-                    j += 1;
-                    continue;
-                }
-                let c = w.cref as usize;
-                let base = c + HDR;
-                if self.arena[base] == false_lit.0 {
-                    self.arena.swap(base, base + 1);
-                }
-                let first = Lit(self.arena[base]);
-                let keep = Watch {
-                    cref: w.cref,
-                    blocker: first,
-                };
-                if first != w.blocker && self.val[first.code()] == 1 {
-                    ws[j] = keep;
-                    j += 1;
-                    continue;
-                }
-                let len = self.arena[c] as usize;
-                let mut moved = false;
-                for k in 2..len {
-                    let l = Lit(self.arena[base + k]);
-                    if self.val[l.code()] != -1 {
-                        self.arena.swap(base + 1, base + k);
-                        self.watches[(!l).code()].push(keep);
-                        moved = true;
+            let mut cur = ws_ptr;
+
+            // Phase 1: read-only prefix while no watch has been moved out of `ws`.
+            while cur < ws_end {
+                // SAFETY: `cur < ws_end`, all literals/crefs are in bounds.
+                unsafe {
+                    let w = *cur;
+                    let bv = *val_ptr.add(w.blocker.code());
+                    if bv == 1 {
+                        cur = cur.add(1);
+                        continue;
+                    }
+                    if (w.cref & BIN_WATCH) != 0 {
+                        if bv == -1 {
+                            self.conflict = Conflict::Binary {
+                                cref: w.cref,
+                                first: w.blocker,
+                                second: false_lit,
+                            };
+                            self.trail.set_len(trail_len);
+                            self.qhead = trail_len;
+                            self.propagations += props;
+                            return true;
+                        }
+                        let fc = w.blocker.code();
+                        let fv = w.blocker.var();
+                        *val_ptr.add(fc) = 1;
+                        *val_ptr.add(fc ^ 1) = -1;
+                        *level_ptr.add(fv) = cur_level;
+                        *reason_ptr.add(fv) = w.cref;
+                        *reason_lit_ptr.add(fv) = false_lit;
+                        *trail_ptr.add(trail_len) = w.blocker;
+                        trail_len += 1;
+                        cur = cur.add(1);
+                        continue;
+                    }
+                    let c_ptr = arena_ptr.add(w.cref as usize);
+                    let l0 = *c_ptr.add(1);
+                    let first = if l0 == false_lit.0 {
+                        let l1 = *c_ptr.add(2);
+                        *c_ptr.add(1) = l1;
+                        *c_ptr.add(2) = l0;
+                        Lit(l1)
+                    } else {
+                        Lit(l0)
+                    };
+                    let fv = *val_ptr.add(first.code());
+                    if fv == 1 {
+                        if first != w.blocker {
+                            (*cur).blocker = first;
+                        }
+                        cur = cur.add(1);
+                        continue;
+                    }
+                    let len = (*c_ptr >> 1) as usize;
+                    debug_assert!(len >= 3);
+                    let mut l_ptr = c_ptr.add(3);
+                    let l_end = c_ptr.add(1 + len);
+                    let mut moved = false;
+                    loop {
+                        let lk = *l_ptr;
+                        if *val_ptr.add(lk as usize) != -1 {
+                            *c_ptr.add(2) = lk;
+                            *l_ptr = false_lit.0;
+                            // SAFETY: `lk != false_lit`, so `(lk ^ 1) != p_code`.
+                            (*watches_ptr.add((lk ^ 1) as usize)).push(Watch {
+                                cref: w.cref,
+                                blocker: first,
+                            });
+                            moved = true;
+                            break;
+                        }
+                        l_ptr = l_ptr.add(1);
+                        if l_ptr == l_end {
+                            break;
+                        }
+                    }
+                    if moved {
                         break;
                     }
-                }
-                if moved {
-                    continue;
-                }
-                ws[j] = keep;
-                j += 1;
-                if self.val[first.code()] == -1 {
-                    conflict = Some(w.cref);
-                    self.qhead = self.trail.len();
-                    while i < ws.len() {
-                        ws[j] = ws[i];
-                        j += 1;
-                        i += 1;
+                    if first != w.blocker {
+                        (*cur).blocker = first;
                     }
-                } else {
-                    self.enqueue(first, w.cref);
+                    if fv == -1 {
+                        self.conflict = Conflict::Clause(w.cref);
+                        self.trail.set_len(trail_len);
+                        self.qhead = trail_len;
+                        self.propagations += props;
+                        return true;
+                    }
+                    let fc = first.code();
+                    let var = first.var();
+                    *val_ptr.add(fc) = 1;
+                    *val_ptr.add(fc ^ 1) = -1;
+                    *level_ptr.add(var) = cur_level;
+                    *reason_ptr.add(var) = w.cref;
+                    *trail_ptr.add(trail_len) = first;
+                    trail_len += 1;
+                    cur = cur.add(1);
                 }
             }
-            ws.truncate(j);
-            self.watches[p.code()] = ws;
-            if conflict.is_some() {
-                return conflict;
+
+            if cur == ws_end {
+                continue;
+            }
+
+            // Phase 2: compacting loop after the watch at `cur` moved.
+            let mut out = cur;
+            cur = unsafe { cur.add(1) };
+            while cur < ws_end {
+                // SAFETY: `cur < ws_end`, `out < cur`, all literals/crefs are in bounds.
+                unsafe {
+                    let w = *cur;
+                    cur = cur.add(1);
+                    let bv = *val_ptr.add(w.blocker.code());
+                    if bv == 1 {
+                        *out = w;
+                        out = out.add(1);
+                        continue;
+                    }
+                    if (w.cref & BIN_WATCH) != 0 {
+                        *out = w;
+                        out = out.add(1);
+                        if bv == -1 {
+                            self.conflict = Conflict::Binary {
+                                cref: w.cref,
+                                first: w.blocker,
+                                second: false_lit,
+                            };
+                            let rem = ws_end.offset_from(cur) as usize;
+                            if rem > 0 {
+                                std::ptr::copy(cur, out, rem);
+                                out = out.add(rem);
+                            }
+                            (*ws_vec).len = out.offset_from(ws_ptr) as u32;
+                            self.trail.set_len(trail_len);
+                            self.qhead = trail_len;
+                            self.propagations += props;
+                            return true;
+                        }
+                        let fc = w.blocker.code();
+                        let fv = w.blocker.var();
+                        *val_ptr.add(fc) = 1;
+                        *val_ptr.add(fc ^ 1) = -1;
+                        *level_ptr.add(fv) = cur_level;
+                        *reason_ptr.add(fv) = w.cref;
+                        *reason_lit_ptr.add(fv) = false_lit;
+                        *trail_ptr.add(trail_len) = w.blocker;
+                        trail_len += 1;
+                        continue;
+                    }
+                    let c_ptr = arena_ptr.add(w.cref as usize);
+                    let l0 = *c_ptr.add(1);
+                    let first = if l0 == false_lit.0 {
+                        let l1 = *c_ptr.add(2);
+                        *c_ptr.add(1) = l1;
+                        *c_ptr.add(2) = l0;
+                        Lit(l1)
+                    } else {
+                        Lit(l0)
+                    };
+                    let keep = Watch {
+                        cref: w.cref,
+                        blocker: first,
+                    };
+                    let fv = *val_ptr.add(first.code());
+                    if fv == 1 {
+                        *out = keep;
+                        out = out.add(1);
+                        continue;
+                    }
+                    let len = (*c_ptr >> 1) as usize;
+                    debug_assert!(len >= 3);
+                    let mut l_ptr = c_ptr.add(3);
+                    let l_end = c_ptr.add(1 + len);
+                    let mut moved = false;
+                    loop {
+                        let lk = *l_ptr;
+                        if *val_ptr.add(lk as usize) != -1 {
+                            *c_ptr.add(2) = lk;
+                            *l_ptr = false_lit.0;
+                            // SAFETY: `lk != false_lit`, so `(lk ^ 1) != p_code`.
+                            (*watches_ptr.add((lk ^ 1) as usize)).push(keep);
+                            moved = true;
+                            break;
+                        }
+                        l_ptr = l_ptr.add(1);
+                        if l_ptr == l_end {
+                            break;
+                        }
+                    }
+                    if moved {
+                        continue;
+                    }
+                    *out = keep;
+                    out = out.add(1);
+                    if fv == -1 {
+                        self.conflict = Conflict::Clause(w.cref);
+                        let rem = ws_end.offset_from(cur) as usize;
+                        if rem > 0 {
+                            std::ptr::copy(cur, out, rem);
+                            out = out.add(rem);
+                        }
+                        (*ws_vec).len = out.offset_from(ws_ptr) as u32;
+                        self.trail.set_len(trail_len);
+                        self.qhead = trail_len;
+                        self.propagations += props;
+                        return true;
+                    }
+                    let fc = first.code();
+                    let var = first.var();
+                    *val_ptr.add(fc) = 1;
+                    *val_ptr.add(fc ^ 1) = -1;
+                    *level_ptr.add(var) = cur_level;
+                    *reason_ptr.add(var) = w.cref;
+                    *trail_ptr.add(trail_len) = first;
+                    trail_len += 1;
+                }
+            }
+            unsafe {
+                (*ws_vec).len = out.offset_from(ws_ptr) as u32;
             }
         }
-        None
+        unsafe {
+            self.trail.set_len(trail_len);
+        }
+        self.qhead = qhead;
+        self.propagations += props;
+        false
     }
 
     fn cancel_until(&mut self, level: usize) {
-        if self.decision_level() <= level {
+        if self.trail_lim.len() <= level {
             return;
         }
         let keep = self.trail_lim[level];
-        for i in (keep..self.trail.len()).rev() {
-            let l = self.trail[i];
-            self.val[l.code()] = 0;
-            self.val[(!l).code()] = 0;
-            self.phase[l.var()] = !l.negated();
-            self.heap_insert(l.var() as u32);
+        let mut i = self.trail.len();
+        while i > keep {
+            i -= 1;
+            // SAFETY: `i < self.trail.len()`, literal and var indices are valid.
+            let v = unsafe {
+                let l = *self.trail.get_unchecked(i);
+                let c = l.code();
+                let v = l.var();
+                *self.val.get_unchecked_mut(c) = 0;
+                *self.val.get_unchecked_mut(c ^ 1) = 0;
+                *self.phase.get_unchecked_mut(v) = !l.negated();
+                v as u32
+            };
+            self.heap_insert(v);
         }
         self.trail.truncate(keep);
         self.trail_lim.truncate(level);
@@ -481,110 +934,232 @@ impl Solver {
         self.stack.push(p);
         let top = self.toclear.len();
         while let Some(q) = self.stack.pop() {
-            let c = self.reason[q.var()] as usize;
-            let len = self.arena[c] as usize;
-            for k in 1..len {
-                let l = Lit(self.arena[c + HDR + k]);
+            let r = unsafe { *self.reason.get_unchecked(q.var()) };
+            debug_assert_ne!(r, NONE);
+            if (r & BIN_WATCH) != 0 {
+                let l = unsafe { *self.reason_lit.get_unchecked(q.var()) };
                 let v = l.var();
-                if self.seen[v] || self.level[v] == 0 {
-                    continue;
-                }
-                if self.reason[v] != NONE && (1u64 << (self.level[v] & 63)) & levels != 0 {
-                    self.seen[v] = true;
-                    self.stack.push(l);
-                    self.toclear.push(l);
-                } else {
-                    for j in top..self.toclear.len() {
-                        self.seen[self.toclear[j].var()] = false;
+                unsafe {
+                    if *self.seen.get_unchecked(v) || *self.level.get_unchecked(v) == 0 {
+                        continue;
                     }
-                    self.toclear.truncate(top);
-                    return false;
+                    if *self.reason.get_unchecked(v) != NONE
+                        && (1u64 << (*self.level.get_unchecked(v) & 63)) & levels != 0
+                    {
+                        *self.seen.get_unchecked_mut(v) = true;
+                        self.stack.push(l);
+                        self.toclear.push(l);
+                    } else {
+                        for j in top..self.toclear.len() {
+                            *self
+                                .seen
+                                .get_unchecked_mut(self.toclear.get_unchecked(j).var()) = false;
+                        }
+                        self.toclear.truncate(top);
+                        return false;
+                    }
+                }
+                continue;
+            }
+            let c = r as usize;
+            let len = (unsafe { *self.arena.get_unchecked(c) } >> 1) as usize;
+            for k in 1..len {
+                let l = Lit(unsafe { *self.arena.get_unchecked(c + 1 + k) });
+                let v = l.var();
+                unsafe {
+                    if *self.seen.get_unchecked(v) || *self.level.get_unchecked(v) == 0 {
+                        continue;
+                    }
+                    if *self.reason.get_unchecked(v) != NONE
+                        && (1u64 << (*self.level.get_unchecked(v) & 63)) & levels != 0
+                    {
+                        *self.seen.get_unchecked_mut(v) = true;
+                        self.stack.push(l);
+                        self.toclear.push(l);
+                    } else {
+                        for j in top..self.toclear.len() {
+                            *self
+                                .seen
+                                .get_unchecked_mut(self.toclear.get_unchecked(j).var()) = false;
+                        }
+                        self.toclear.truncate(top);
+                        return false;
+                    }
                 }
             }
         }
         true
     }
 
-    /// First-UIP analysis of a conflict: the learnt clause with its asserting
-    /// literal first, the level to return to, and the clause's block distance.
-    fn analyze(&mut self, conflict: u32) -> (Vec<Lit>, usize, u32) {
-        let mut learnt: Vec<Lit> = vec![Lit(0)];
+    /// First-UIP analysis of a conflict: writes the learnt clause into
+    /// `self.learnt` with its asserting literal first, and returns the level
+    /// to return to and the clause's block distance.
+    fn analyze(&mut self, conflict: Conflict) -> (usize, u32) {
+        let mut learnt = std::mem::take(&mut self.learnt);
+        learnt.clear();
+        learnt.push(Lit(0));
         let mut open = 0usize;
         let mut p: Option<Lit> = None;
         let mut index = self.trail.len();
-        let mut confl = conflict;
         let here = self.decision_level() as u32;
-        loop {
-            let c = confl as usize;
-            if self.arena[c + 1] & 1 == 1 {
-                self.bump_clause(confl);
+
+        let mut confl = match conflict {
+            Conflict::Clause(c) => c,
+            Conflict::Binary {
+                cref,
+                first,
+                second,
+            } => {
+                if (cref & LEARNT_WATCH) != 0 {
+                    self.bump_clause(cref & CREF_MASK);
+                }
+                for q in [first, second] {
+                    let v = q.var();
+                    // SAFETY: `v < num_vars`.
+                    let (is_seen, lvl) =
+                        unsafe { (*self.seen.get_unchecked(v), *self.level.get_unchecked(v)) };
+                    if !is_seen && lvl > 0 {
+                        self.bump_var(v);
+                        unsafe { *self.seen.get_unchecked_mut(v) = true };
+                        if lvl >= here {
+                            open += 1;
+                        } else {
+                            learnt.push(q);
+                        }
+                    }
+                }
+                loop {
+                    index -= 1;
+                    let tv = unsafe { self.trail.get_unchecked(index).var() };
+                    if unsafe { *self.seen.get_unchecked(tv) } {
+                        break;
+                    }
+                }
+                let q = unsafe { *self.trail.get_unchecked(index) };
+                p = Some(q);
+                let qv = q.var();
+                let next_confl = unsafe { *self.reason.get_unchecked(qv) };
+                unsafe { *self.seen.get_unchecked_mut(qv) = false };
+                open -= 1;
+                next_confl
             }
-            let len = self.arena[c] as usize;
-            for k in (p.is_some() as usize)..len {
-                let q = Lit(self.arena[c + HDR + k]);
+        };
+
+        while p.is_none() || open > 0 {
+            if let (Some(prev_p), true) = (p, (confl & BIN_WATCH) != 0) {
+                if (confl & LEARNT_WATCH) != 0 {
+                    self.bump_clause(confl & CREF_MASK);
+                }
+                let q = unsafe { *self.reason_lit.get_unchecked(prev_p.var()) };
                 let v = q.var();
-                if !self.seen[v] && self.level[v] > 0 {
+                let (is_seen, lvl) =
+                    unsafe { (*self.seen.get_unchecked(v), *self.level.get_unchecked(v)) };
+                if !is_seen && lvl > 0 {
                     self.bump_var(v);
-                    self.seen[v] = true;
-                    if self.level[v] >= here {
+                    unsafe { *self.seen.get_unchecked_mut(v) = true };
+                    if lvl >= here {
                         open += 1;
                     } else {
                         learnt.push(q);
                     }
                 }
+            } else {
+                let c = confl as usize;
+                let hdr = unsafe { *self.arena.get_unchecked(c) };
+                if (hdr & 1) != 0 {
+                    self.bump_clause(confl);
+                }
+                let len = (hdr >> 1) as usize;
+                for k in (p.is_some() as usize)..len {
+                    let q = Lit(unsafe { *self.arena.get_unchecked(c + 1 + k) });
+                    let v = q.var();
+                    let (is_seen, lvl) =
+                        unsafe { (*self.seen.get_unchecked(v), *self.level.get_unchecked(v)) };
+                    if !is_seen && lvl > 0 {
+                        self.bump_var(v);
+                        unsafe { *self.seen.get_unchecked_mut(v) = true };
+                        if lvl >= here {
+                            open += 1;
+                        } else {
+                            learnt.push(q);
+                        }
+                    }
+                }
             }
             loop {
                 index -= 1;
-                if self.seen[self.trail[index].var()] {
+                let tv = unsafe { self.trail.get_unchecked(index).var() };
+                if unsafe { *self.seen.get_unchecked(tv) } {
                     break;
                 }
             }
-            let q = self.trail[index];
+            let q = unsafe { *self.trail.get_unchecked(index) };
             p = Some(q);
-            confl = self.reason[q.var()];
-            self.seen[q.var()] = false;
+            let qv = q.var();
+            confl = unsafe { *self.reason.get_unchecked(qv) };
+            unsafe { *self.seen.get_unchecked_mut(qv) = false };
             open -= 1;
-            if open == 0 {
-                break;
-            }
         }
         learnt[0] = !p.unwrap();
 
         self.toclear.clear();
         self.toclear.extend_from_slice(&learnt);
-        let levels = learnt[1..]
-            .iter()
-            .fold(0u64, |acc, l| acc | 1u64 << (self.level[l.var()] & 63));
+        let levels = learnt[1..].iter().fold(0u64, |acc, l| {
+            acc | 1u64 << (unsafe { *self.level.get_unchecked(l.var()) } & 63)
+        });
         let mut j = 1;
         for i in 1..learnt.len() {
             let l = learnt[i];
-            if self.reason[l.var()] == NONE || !self.redundant(l, levels) {
+            if unsafe { *self.reason.get_unchecked(l.var()) } == NONE || !self.redundant(l, levels)
+            {
                 learnt[j] = l;
                 j += 1;
             }
         }
         learnt.truncate(j);
         for i in 0..self.toclear.len() {
-            self.seen[self.toclear[i].var()] = false;
+            unsafe {
+                *self
+                    .seen
+                    .get_unchecked_mut(self.toclear.get_unchecked(i).var()) = false
+            };
         }
 
         let mut back = 0usize;
         if learnt.len() > 1 {
             let mut at = 1;
+            let mut best_lvl = self.level[learnt[1].var()];
             for i in 2..learnt.len() {
-                if self.level[learnt[i].var()] > self.level[learnt[at].var()] {
+                let lvl = self.level[learnt[i].var()];
+                if lvl > best_lvl {
+                    best_lvl = lvl;
                     at = i;
                 }
             }
             learnt.swap(1, at);
-            back = self.level[learnt[1].var()] as usize;
+            back = best_lvl as usize;
         }
-        // Block distance: how many decision levels the clause touches.
-        let mut levels: Vec<u32> = learnt.iter().map(|l| self.level[l.var()]).collect();
-        levels.sort_unstable();
-        levels.dedup();
-        let lbd = levels.len() as u32;
-        (learnt, back, lbd)
+        // Block distance: count distinct decision levels with a stamp array.
+        let max_lvl = here as usize + 1;
+        if self.lbd_seen.len() < max_lvl {
+            self.lbd_seen.resize(max_lvl, 0);
+        }
+        self.lbd_stamp = self.lbd_stamp.wrapping_add(1);
+        if self.lbd_stamp == 0 {
+            self.lbd_seen.fill(0);
+            self.lbd_stamp = 1;
+        }
+        let stamp = self.lbd_stamp;
+        let mut lbd = 0u32;
+        for &l in &learnt {
+            let lvl = self.level[l.var()] as usize;
+            if self.lbd_seen[lvl] != stamp {
+                self.lbd_seen[lvl] = stamp;
+                lbd += 1;
+            }
+        }
+        self.learnt = learnt;
+        (back, lbd)
     }
 
     /// Drop the less useful half of the learnt clauses and everything the
@@ -592,73 +1167,92 @@ impl Solver {
     /// clause store. Only at decision level 0 with propagation complete.
     fn reduce(&mut self) {
         debug_assert_eq!(self.decision_level(), 0);
-        let mut order: Vec<(u32, f32, u32)> = self
-            .learnts
-            .iter()
-            .map(|&c| {
-                (
-                    self.arena[c as usize + 1] >> 1,
-                    f32::from_bits(self.arena[c as usize + 2]),
-                    c,
-                )
-            })
-            .collect();
+        let mut order = std::mem::take(&mut self.reduce_order);
+        order.clear();
+        order.extend(self.learnts.iter().map(|&c| {
+            let ci = c as usize;
+            (self.arena[ci - 2], f32::from_bits(self.arena[ci - 1]), c)
+        }));
+        // Stable sort preserves exact tie-breaking order of the clause DB.
         order.sort_by(|a, b| {
             a.0.cmp(&b.0)
                 .then(b.1.partial_cmp(&a.1).unwrap_or(std::cmp::Ordering::Equal))
         });
         let half = order.len() / 2;
-        let kept: Vec<u32> = order
-            .iter()
-            .enumerate()
-            .filter(|(i, (lbd, _, _))| *i < half || *lbd <= 2)
-            .map(|(_, &(_, _, c))| c)
-            .collect();
         for &l in &self.trail {
             self.reason[l.var()] = NONE;
         }
-        let old = std::mem::take(&mut self.arena);
+        let mut old = std::mem::take(&mut self.arena);
+        self.arena = std::mem::take(&mut self.arena_tmp);
+        self.arena.clear();
         for w in self.watches.iter_mut() {
             w.clear();
         }
         let originals = std::mem::take(&mut self.originals);
-        let mut buf: Vec<Lit> = Vec::new();
-        for (list, learnt) in [(originals, false), (kept, true)] {
-            for c in list {
-                let c = c as usize;
-                let len = old[c] as usize;
-                buf.clear();
-                let mut satisfied = false;
-                for k in 0..len {
-                    let l = Lit(old[c + HDR + k]);
-                    match self.val[l.code()] {
-                        1 => {
-                            satisfied = true;
-                            break;
-                        }
-                        0 => buf.push(l),
-                        _ => {}
+        self.learnts.clear();
+        let mut buf = std::mem::take(&mut self.reduce_buf);
+
+        for c in originals {
+            let c = c as usize;
+            let len = (old[c] >> 1) as usize;
+            buf.clear();
+            let mut satisfied = false;
+            for k in 0..len {
+                let l = Lit(old[c + 1 + k]);
+                match self.val[l.code()] {
+                    1 => {
+                        satisfied = true;
+                        break;
                     }
-                }
-                if satisfied || buf.len() < 2 {
-                    continue;
-                }
-                let cref = self.arena.len() as u32;
-                self.arena.push(buf.len() as u32);
-                self.arena.push(old[c + 1]);
-                self.arena.push(old[c + 2]);
-                self.arena.extend(buf.iter().map(|l| l.0));
-                self.attach(cref);
-                if learnt {
-                    self.learnts.push(cref);
-                } else {
-                    self.originals.push(cref);
+                    0 => buf.push(l),
+                    _ => {}
                 }
             }
-            if !learnt {
-                self.learnts.clear();
+            if satisfied || buf.len() < 2 {
+                continue;
             }
+            let cref = self.arena.len() as u32;
+            self.arena.push((buf.len() as u32) << 1);
+            self.arena.extend(buf.iter().map(|l| l.0));
+            self.attach(cref);
+            self.originals.push(cref);
         }
+
+        for (i, &(lbd, _, c)) in order.iter().enumerate() {
+            if i >= half && lbd > 2 {
+                continue;
+            }
+            let c = c as usize;
+            let len = (old[c] >> 1) as usize;
+            buf.clear();
+            let mut satisfied = false;
+            for k in 0..len {
+                let l = Lit(old[c + 1 + k]);
+                match self.val[l.code()] {
+                    1 => {
+                        satisfied = true;
+                        break;
+                    }
+                    0 => buf.push(l),
+                    _ => {}
+                }
+            }
+            if satisfied || buf.len() < 2 {
+                continue;
+            }
+            self.arena.push(old[c - 2]);
+            self.arena.push(old[c - 1]);
+            let cref = self.arena.len() as u32;
+            self.arena.push(((buf.len() as u32) << 1) | 1);
+            self.arena.extend(buf.iter().map(|l| l.0));
+            self.attach(cref);
+            self.learnts.push(cref);
+        }
+
+        old.clear();
+        self.arena_tmp = old;
+        self.reduce_order = order;
+        self.reduce_buf = buf;
     }
 
     /// Search for a model in which every literal of `assumptions` is true,
@@ -669,7 +1263,7 @@ impl Solver {
             return Outcome::Unsat;
         }
         debug_assert_eq!(self.decision_level(), 0);
-        if self.propagate().is_some() {
+        if self.propagate() {
             self.ok = false;
             return Outcome::Unsat;
         }
@@ -680,27 +1274,38 @@ impl Solver {
         let mut restarts = 0u64;
         let mut until_restart = 100 * luby(0);
         loop {
-            if let Some(conflict) = self.propagate() {
+            if self.propagate() {
                 self.conflicts += 1;
                 if self.decision_level() == 0 {
                     self.ok = false;
                     return Outcome::Unsat;
                 }
-                let (learnt, back, lbd) = self.analyze(conflict);
+                let conflict = self.conflict;
+                let (back, lbd) = self.analyze(conflict);
                 self.cancel_until(back);
-                if learnt.len() == 1 {
-                    self.enqueue(learnt[0], NONE);
+                if self.learnt.len() == 1 {
+                    let u = self.learnt[0];
+                    self.enqueue(u, NONE);
                 } else {
+                    let learnt = std::mem::take(&mut self.learnt);
+                    let u = learnt[0];
                     let cref = self.alloc(&learnt, true, lbd);
                     self.learnts.push(cref);
                     self.attach(cref);
                     self.bump_clause(cref);
-                    self.enqueue(learnt[0], cref);
+                    let reason = if learnt.len() == 2 {
+                        self.reason_lit[u.var()] = learnt[1];
+                        cref | BIN_WATCH | LEARNT_WATCH
+                    } else {
+                        cref
+                    };
+                    self.learnt = learnt;
+                    self.enqueue(u, reason);
                 }
                 self.var_inc /= 0.95;
                 self.cla_inc /= 0.999;
                 until_restart = until_restart.saturating_sub(1);
-                if self.conflicts >= limit || (self.conflicts % 256 == 0 && self.out_of_time()) {
+                if self.conflicts >= limit || (self.conflicts & 255 == 0 && self.out_of_time()) {
                     self.cancel_until(0);
                     return Outcome::Unknown;
                 }
@@ -736,9 +1341,10 @@ impl Solver {
             }
             if next.is_none() {
                 while let Some(v) = self.heap_pop() {
-                    let l = Lit::new(v as usize, !self.phase[v as usize]);
-                    if self.val[l.code()] == 0 {
-                        next = Some(l);
+                    let vu = v as usize;
+                    if unsafe { *self.val.get_unchecked(vu << 1) } == 0 {
+                        let neg = !unsafe { *self.phase.get_unchecked(vu) };
+                        next = Some(Lit::new(vu, neg));
                         break;
                     }
                 }
@@ -757,25 +1363,57 @@ impl Solver {
     }
 }
 
+const NAT_INLINE: usize = 5;
+
+#[derive(Clone, Debug)]
+enum NatRepr {
+    Inline { len: u8, buf: [Lit; NAT_INLINE] },
+    Heap(Vec<Lit>),
+}
+
 /// A natural number of bounded size inside a [`Solver`]: literal `k` says the
 /// value is at least `k + 1`, so a value at most `max` takes `max` literals.
-#[derive(Clone, Debug, Default)]
-pub struct Nat(Vec<Lit>);
+#[derive(Clone, Debug)]
+pub struct Nat(NatRepr);
+
+impl Default for Nat {
+    #[inline]
+    fn default() -> Self {
+        Nat(NatRepr::Inline {
+            len: 0,
+            buf: [Lit(0); NAT_INLINE],
+        })
+    }
+}
 
 impl Nat {
+    #[inline]
+    fn as_slice(&self) -> &[Lit] {
+        match &self.0 {
+            NatRepr::Inline { len, buf } => &buf[..*len as usize],
+            NatRepr::Heap(v) => v.as_slice(),
+        }
+    }
+
     /// The largest value the number can take.
+    #[inline]
     pub fn max(&self) -> usize {
-        self.0.len()
+        match &self.0 {
+            NatRepr::Inline { len, .. } => *len as usize,
+            NatRepr::Heap(v) => v.len(),
+        }
     }
 
     /// The literal saying the value is at least `k`, for `1 ≤ k ≤ max`.
+    #[inline]
     pub fn at_least(&self, k: usize) -> Lit {
-        self.0[k - 1]
+        self.as_slice()[k - 1]
     }
 }
 
 impl Solver {
     /// A literal that is true in every model.
+    #[inline]
     pub fn truth(&mut self) -> Lit {
         if let Some(t) = self.truth {
             return t;
@@ -789,14 +1427,35 @@ impl Solver {
     /// The constant `c`.
     pub fn nat_const(&mut self, c: usize) -> Nat {
         let t = self.truth();
-        Nat(vec![t; c])
+        if c <= NAT_INLINE {
+            let buf = if c == 0 {
+                [Lit(0); NAT_INLINE]
+            } else {
+                [t; NAT_INLINE]
+            };
+            Nat(NatRepr::Inline { len: c as u8, buf })
+        } else {
+            Nat(NatRepr::Heap(vec![t; c]))
+        }
     }
 
     /// A fresh number in `0..=max`.
     pub fn nat_var(&mut self, max: usize) -> Nat {
-        let out = Nat((0..max).map(|_| self.new_var()).collect());
-        self.chain(&out.0);
-        out
+        if max <= NAT_INLINE {
+            let mut buf = [Lit(0); NAT_INLINE];
+            for slot in buf.iter_mut().take(max) {
+                *slot = self.new_var();
+            }
+            self.chain(&buf[..max]);
+            Nat(NatRepr::Inline {
+                len: max as u8,
+                buf,
+            })
+        } else {
+            let out: Vec<Lit> = (0..max).map(|_| self.new_var()).collect();
+            self.chain(&out);
+            Nat(NatRepr::Heap(out))
+        }
     }
 
     /// `value ≥ k + 1` implies `value ≥ k`.
@@ -811,16 +1470,18 @@ impl Solver {
     /// `a` as a settled part and a free part: how many leading thresholds are
     /// already true, and the thresholds after them up to the last that is not
     /// already false.
-    fn split(&self, a: &Nat) -> (usize, Vec<Lit>) {
-        let lead =
-            a.0.iter()
-                .take_while(|&&l| self.fixed(l) == Some(true))
-                .count();
-        let mut end = a.0.len();
-        while end > lead && self.fixed(a.0[end - 1]) == Some(false) {
+    #[inline]
+    fn split<'a>(&self, a: &'a Nat) -> (usize, &'a [Lit]) {
+        let slice = a.as_slice();
+        let lead = slice
+            .iter()
+            .take_while(|&&l| self.fixed(l) == Some(true))
+            .count();
+        let mut end = slice.len();
+        while end > lead && self.fixed(slice[end - 1]) == Some(false) {
             end -= 1;
         }
-        (lead, a.0[lead..end].to_vec())
+        (lead, &slice[lead..end])
     }
 
     /// The sum of two numbers.
@@ -828,46 +1489,90 @@ impl Solver {
         let (ca, fa) = self.split(a);
         let (cb, fb) = self.split(b);
         let t = self.truth();
-        let mut out = vec![t; ca + cb];
         let (x, y) = (fa.len(), fb.len());
+        let total = ca + cb + x + y;
         if x == 0 || y == 0 {
-            out.extend(fa);
-            out.extend(fb);
-            return Nat(out);
+            if total <= NAT_INLINE {
+                let mut buf = [t; NAT_INLINE];
+                let mut idx = ca + cb;
+                for &l in fa {
+                    buf[idx] = l;
+                    idx += 1;
+                }
+                for &l in fb {
+                    buf[idx] = l;
+                    idx += 1;
+                }
+                return Nat(NatRepr::Inline {
+                    len: total as u8,
+                    buf,
+                });
+            }
+            let mut out = Vec::with_capacity(total);
+            out.resize(ca + cb, t);
+            out.extend_from_slice(fa);
+            out.extend_from_slice(fb);
+            return Nat(NatRepr::Heap(out));
         }
-        let s: Vec<Lit> = (0..x + y).map(|_| self.new_var()).collect();
-        let mut clause: Vec<Lit> = Vec::with_capacity(3);
+        let s_len = x + y;
+        let mut s_stack = [Lit(0); 16];
+        let s_heap: Vec<Lit>;
+        let s: &[Lit] = if s_len <= 16 {
+            for slot in s_stack.iter_mut().take(s_len) {
+                *slot = self.new_var();
+            }
+            &s_stack[..s_len]
+        } else {
+            s_heap = (0..s_len).map(|_| self.new_var()).collect();
+            &s_heap
+        };
+        let mut clause = [Lit(0); 3];
         for i in 0..=x {
             for j in 0..=y {
                 if i + j >= 1 {
                     // a ≥ i and b ≥ j give sum ≥ i + j.
-                    clause.clear();
+                    let mut n = 0;
                     if i >= 1 {
-                        clause.push(!fa[i - 1]);
+                        clause[n] = !fa[i - 1];
+                        n += 1;
                     }
                     if j >= 1 {
-                        clause.push(!fb[j - 1]);
+                        clause[n] = !fb[j - 1];
+                        n += 1;
                     }
-                    clause.push(s[i + j - 1]);
-                    self.add_clause(&clause);
+                    clause[n] = s[i + j - 1];
+                    self.add_clause(&clause[..=n]);
                 }
                 if i + j < x + y {
                     // a ≤ i and b ≤ j give sum ≤ i + j.
-                    clause.clear();
+                    let mut n = 0;
                     if i < x {
-                        clause.push(fa[i]);
+                        clause[n] = fa[i];
+                        n += 1;
                     }
                     if j < y {
-                        clause.push(fb[j]);
+                        clause[n] = fb[j];
+                        n += 1;
                     }
-                    clause.push(!s[i + j]);
-                    self.add_clause(&clause);
+                    clause[n] = !s[i + j];
+                    self.add_clause(&clause[..=n]);
                 }
             }
         }
-        self.chain(&s);
-        out.extend(s);
-        Nat(out)
+        self.chain(s);
+        if total <= NAT_INLINE {
+            let mut buf = [t; NAT_INLINE];
+            buf[ca + cb..total].copy_from_slice(s);
+            Nat(NatRepr::Inline {
+                len: total as u8,
+                buf,
+            })
+        } else {
+            let mut out = Vec::with_capacity(total);
+            out.resize(ca + cb, t);
+            out.extend_from_slice(s);
+            Nat(NatRepr::Heap(out))
+        }
     }
 
     /// The product of two numbers.
@@ -876,87 +1581,126 @@ impl Solver {
         let (cb, fb) = self.split(b);
         // A constant factor repeats the other factor's thresholds.
         if fa.is_empty() || fb.is_empty() {
-            let (c, other) = if fa.is_empty() { (ca, b) } else { (cb, a) };
-            let mut out = Vec::with_capacity(c * other.0.len());
-            for &l in &other.0 {
+            let (c, other) = if fa.is_empty() {
+                (ca, b.as_slice())
+            } else {
+                (cb, a.as_slice())
+            };
+            let total = c * other.len();
+            if total <= NAT_INLINE {
+                let mut buf = [Lit(0); NAT_INLINE];
+                let mut idx = 0;
+                for &l in other {
+                    for _ in 0..c {
+                        buf[idx] = l;
+                        idx += 1;
+                    }
+                }
+                return Nat(NatRepr::Inline {
+                    len: total as u8,
+                    buf,
+                });
+            }
+            let mut out = Vec::with_capacity(total);
+            for &l in other {
                 for _ in 0..c {
                     out.push(l);
                 }
             }
-            return Nat(out);
+            return Nat(NatRepr::Heap(out));
         }
-        let (x, y) = (a.0.len(), b.0.len());
+        let (aslice, bslice) = (a.as_slice(), b.as_slice());
+        let (x, y) = (aslice.len(), bslice.len());
+        let xy = x * y;
         // One variable per product value that can occur.
-        let mut values: Vec<usize> = (1..=x).flat_map(|i| (1..=y).map(move |j| i * j)).collect();
+        let mut values: Vec<usize> = Vec::with_capacity(xy);
+        for i in 1..=x {
+            for j in 1..=y {
+                values.push(i * j);
+            }
+        }
         values.sort_unstable();
         values.dedup();
         let vars: Vec<Lit> = values.iter().map(|_| self.new_var()).collect();
         // at[k]: the literal for "product ≥ k", the variable of the least
         // occurring value that is at least k.
-        let mut at: Vec<Lit> = Vec::with_capacity(x * y + 1);
+        let mut at: Vec<Lit> = Vec::with_capacity(xy + 1);
         at.push(vars[0]);
         let mut next = 0;
-        for k in 1..=x * y {
+        for k in 1..=xy {
             while values[next] < k {
                 next += 1;
             }
             at.push(vars[next]);
         }
-        let mut clause: Vec<Lit> = Vec::with_capacity(3);
+        let mut clause = [Lit(0); 3];
         for i in 0..=x {
             for j in 0..=y {
                 if i >= 1 && j >= 1 {
-                    self.add_clause(&[!a.0[i - 1], !b.0[j - 1], at[i * j]]);
+                    self.add_clause(&[!aslice[i - 1], !bslice[j - 1], at[i * j]]);
                 }
                 // a ≤ i and b ≤ j give product ≤ i·j. With a zero factor the
                 // other factor does not matter, so one clause covers the row.
-                if i * j < x * y && !(i == 0 && j < y) && !(j == 0 && i < x) {
-                    clause.clear();
+                if i * j < xy && !(i == 0 && j < y) && !(j == 0 && i < x) {
+                    let mut n = 0;
                     if i < x {
-                        clause.push(a.0[i]);
+                        clause[n] = aslice[i];
+                        n += 1;
                     }
                     if j < y {
-                        clause.push(b.0[j]);
+                        clause[n] = bslice[j];
+                        n += 1;
                     }
-                    clause.push(!at[i * j + 1]);
-                    self.add_clause(&clause);
+                    clause[n] = !at[i * j + 1];
+                    self.add_clause(&clause[..=n]);
                 }
             }
         }
         self.chain(&vars);
-        Nat(at[1..].to_vec())
+        if xy <= NAT_INLINE {
+            let mut buf = [Lit(0); NAT_INLINE];
+            buf[..xy].copy_from_slice(&at[1..]);
+            Nat(NatRepr::Inline { len: xy as u8, buf })
+        } else {
+            Nat(NatRepr::Heap(at[1..].to_vec()))
+        }
     }
 
     /// Require `a ≥ b`.
     pub fn nat_ge(&mut self, a: &Nat, b: &Nat) {
-        for k in 1..=b.0.len() {
-            if k <= a.0.len() {
-                self.add_clause(&[!b.0[k - 1], a.0[k - 1]]);
+        let (aslice, bslice) = (a.as_slice(), b.as_slice());
+        for k in 1..=bslice.len() {
+            if k <= aslice.len() {
+                self.add_clause(&[!bslice[k - 1], aslice[k - 1]]);
             } else {
-                self.add_clause(&[!b.0[k - 1]]);
+                self.add_clause(&[!bslice[k - 1]]);
             }
         }
     }
 
     /// Require `a > b` whenever `cond` is true.
     pub fn nat_gt_if(&mut self, cond: Lit, a: &Nat, b: &Nat) {
-        let mut clause: Vec<Lit> = Vec::with_capacity(3);
-        for k in 0..=b.0.len() {
-            clause.clear();
-            clause.push(!cond);
+        let (aslice, bslice) = (a.as_slice(), b.as_slice());
+        let mut clause = [Lit(0); 3];
+        clause[0] = !cond;
+        for k in 0..=bslice.len() {
+            let mut n = 1;
             if k >= 1 {
-                clause.push(!b.0[k - 1]);
+                clause[n] = !bslice[k - 1];
+                n += 1;
             }
-            if k < a.0.len() {
-                clause.push(a.0[k]);
+            if k < aslice.len() {
+                clause[n] = aslice[k];
+                n += 1;
             }
-            self.add_clause(&clause);
+            self.add_clause(&clause[..n]);
         }
     }
 
     /// The number's value in the model of the last [`Outcome::Sat`].
+    #[inline]
     pub fn nat_value(&self, a: &Nat) -> usize {
-        a.0.iter().filter(|&&l| self.value(l)).count()
+        a.as_slice().iter().filter(|&&l| self.value(l)).count()
     }
 }
 

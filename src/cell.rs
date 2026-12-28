@@ -421,23 +421,25 @@ fn walk(m: u8, n: u8, leaf: &mut impl FnMut(&Table, bool)) {
         t: &mut Table,
         j: usize,
         len: usize,
-        alive_stack: &mut Vec<(u16, u8)>,
+        alive_stack: &mut [(u16, u8)],
         alive_start: usize,
         alive_end: usize,
         leaf: &mut impl FnMut(&Table, bool),
     ) {
         let cells = &t.cells;
         if j == len {
-            for &(g, start_i) in &alive_stack[alive_start..alive_end] {
-                let sym = &syms[g as usize];
+            for idx in alive_start..alive_end {
+                let (g, start_i) = unsafe { *alive_stack.get_unchecked(idx) };
+                let sym = unsafe { syms.get_unchecked(g as usize) };
                 let mut i = start_i as usize;
                 while i < j {
-                    let from = sym.src[i] as usize;
+                    let from = unsafe { *sym.src.get_unchecked(i) } as usize;
                     if from >= j {
                         break;
                     }
-                    let own = cells[i];
-                    let img = sym.cmap[cells[from] as usize];
+                    let own = unsafe { *cells.get_unchecked(i) };
+                    let img =
+                        unsafe { *sym.cmap.get_unchecked(*cells.get_unchecked(from) as usize) };
                     if img != own {
                         if img < own {
                             leaf(t, false);
@@ -452,21 +454,21 @@ fn walk(m: u8, n: u8, leaf: &mut impl FnMut(&Table, bool)) {
             return;
         }
         let next_start = alive_end;
+        let mut next_end = next_start;
         for idx in alive_start..alive_end {
-            let (g, start_i) = alive_stack[idx];
-            let sym = &syms[g as usize];
+            let (g, start_i) = unsafe { *alive_stack.get_unchecked(idx) };
+            let sym = unsafe { syms.get_unchecked(g as usize) };
             let mut i = start_i as usize;
             let mut dead = false;
             while i < j {
-                let from = sym.src[i] as usize;
+                let from = unsafe { *sym.src.get_unchecked(i) } as usize;
                 if from >= j {
                     break;
                 }
-                let own = cells[i];
-                let img = sym.cmap[cells[from] as usize];
+                let own = unsafe { *cells.get_unchecked(i) };
+                let img = unsafe { *sym.cmap.get_unchecked(*cells.get_unchecked(from) as usize) };
                 if img != own {
                     if img < own {
-                        alive_stack.truncate(next_start);
                         return;
                     }
                     dead = true;
@@ -475,10 +477,10 @@ fn walk(m: u8, n: u8, leaf: &mut impl FnMut(&Table, bool)) {
                 i += 1;
             }
             if !dead {
-                alive_stack.push((g, i as u8));
+                unsafe { *alive_stack.get_unchecked_mut(next_end) = (g, i as u8) };
+                next_end += 1;
             }
         }
-        let next_end = alive_stack.len();
         if next_start == next_end {
             fill_all_least(radix, t, j, len, leaf);
             return;
@@ -498,7 +500,6 @@ fn walk(m: u8, n: u8, leaf: &mut impl FnMut(&Table, bool)) {
             );
         }
         t.cells[j] = 0;
-        alive_stack.truncate(next_start);
     }
 
     let syms: Vec<WalkSym> = symmetries(m, n)
@@ -513,9 +514,11 @@ fn walk(m: u8, n: u8, leaf: &mut impl FnMut(&Table, bool)) {
         })
         .collect();
     let len = m as usize * n as usize;
-    let mut alive_stack: Vec<(u16, u8)> = Vec::with_capacity(syms.len() * (len + 1));
-    alive_stack.extend((0..syms.len() as u16).map(|g| (g, 0)));
-    let end = alive_stack.len();
+    let mut alive_stack = vec![(0u16, 0u8); syms.len() * (len + 2)];
+    for (g, slot) in alive_stack.iter_mut().enumerate().take(syms.len()) {
+        *slot = (g as u16, 0);
+    }
+    let end = syms.len();
     below(
         &syms,
         Table::radix(m, n),

@@ -53,32 +53,295 @@ impl Hasher for FxHasher {
 
 type FxMap<K, V> = HashMap<K, V, BuildHasherDefault<FxHasher>>;
 
+/// Packed transition table for [`FateBuf`]:
+/// `0` => Halt; non-zero => `(next_row_off << 16) | (dir_tag << 8) | write`
+/// where `dir_tag` is `1` for Left and `2` for Right (so a step is never `0`).
 #[inline]
-fn decode_table(table: &Table) -> [Action; 16] {
-    let mut acts = [Action::Halt; 16];
+fn pack_fate_table(table: &Table) -> [u32; 16] {
+    let n = table.n as u32;
+    let mut acts = [0u32; 16];
     for i in 0..table.len() {
-        acts[i] = Table::decode(table.m, table.cells[i]);
+        let code = table.cells[i];
+        if code != 0 {
+            let c = code - 1;
+            let wd = c / table.m;
+            let write = (wd / 2) as u32;
+            let dir_tag = 1u32 + (wd & 1) as u32;
+            let next_off = ((c % table.m) as u32) * n;
+            acts[i] = (next_off << 16) | (dir_tag << 8) | write;
+        }
     }
     acts
 }
 
+#[inline]
+fn cert_bounds_valid(c: &Mitm) -> bool {
+    c.kl >= 1
+        && c.kr >= 1
+        && c.dl.len() == c.kl * c.n
+        && c.dr.len() == c.kr * c.n
+        && c.nonhalt.len() == c.kl * c.m * c.n * c.kr
+        && c.kl < (1 << 24)
+        && c.kr < (1 << 24)
+        && c.dl.iter().all(|&a| (a as usize) < c.kl)
+        && c.dr.iter().all(|&b| (b as usize) < c.kr)
+}
+
+/// Reusable zipper workspace for [`fate`], [`audit`], [`audit_if_settled`],
+/// [`settles`], and [`first_unresolved`].
+///
+/// Each stack stores packed `u32` entries `(aut_state << 8) | symbol`, with a
+/// permanent `0` sentinel at index `0` so popping requires a single branch.
 struct FateBuf {
-    left: Vec<(u8, u32)>,
-    right: Vec<(u8, u32)>,
+    left: Vec<u32>,
+    right: Vec<u32>,
+    saved_left: Vec<u32>,
+    saved_right: Vec<u32>,
+    r_snap: Vec<u32>,
+    l_snap: Vec<u32>,
 }
 
 impl FateBuf {
     fn new() -> Self {
+        let mut left = Vec::with_capacity(512);
+        let mut right = Vec::with_capacity(512);
+        left.push(0);
+        right.push(0);
         FateBuf {
-            left: Vec::with_capacity(256),
-            right: Vec::with_capacity(256),
+            left,
+            right,
+            saved_left: Vec::new(),
+            saved_right: Vec::new(),
+            r_snap: Vec::new(),
+            l_snap: Vec::new(),
         }
     }
 
+    /// Run starting from precomputed side automaton states `(a0, b0)` for
+    /// `cells[..head]` and `cells[head + 1..]`.
     #[inline]
-    fn run(
+    #[allow(clippy::too_many_arguments)]
+    fn run_pre(
         &mut self,
-        acts: &[Action; 16],
+        acts: &[u32; 16],
+        c: &Mitm,
+        valid: bool,
+        a0: usize,
+        b0: usize,
+        state: usize,
+        cells: &[u8],
+        head: usize,
+        max_steps: u32,
+    ) -> Fate {
+        let (m, n, kr) = (c.m, c.n, c.kr);
+        let mn = m * n;
+        let s0 = cells[head] as usize;
+        let q0_off = state * n;
+        let nonhalt = &c.nonhalt;
+        if nonhalt[(a0 * mn + q0_off + s0) * kr + b0] {
+            return Fate::Absorbed(0);
+        }
+        let first_act = acts[q0_off + s0];
+        if first_act == 0 {
+            return Fate::Halt(1);
+        }
+        if max_steps == 0 {
+            return Fate::Unresolved;
+        }
+        if !valid {
+            return self.run_checked(acts, c, state, cells, head, max_steps);
+        }
+
+        let dl_ptr = c.dl.as_ptr();
+        let dr_ptr = c.dr.as_ptr();
+        let nh_ptr = nonhalt.as_ptr();
+        let blank_l0 = unsafe { *dl_ptr == 0 };
+        let blank_r0 = unsafe { *dr_ptr == 0 };
+        let can_detect = blank_l0 && blank_r0;
+
+        // Populate stacks with far-blank trimming when `dl[0] == 0` / `dr[0] == 0`.
+        self.left.truncate(1);
+        self.right.truncate(1);
+        let mut a = 0usize;
+        for &x in &cells[..head] {
+            if blank_l0 && self.left.len() == 1 && x == 0 {
+                continue;
+            }
+            a = unsafe { *dl_ptr.add(a * n + x as usize) } as usize;
+            self.left.push(((a as u32) << 8) | x as u32);
+        }
+        let mut b = 0usize;
+        for &x in cells[head + 1..].iter().rev() {
+            if blank_r0 && self.right.len() == 1 && x == 0 {
+                continue;
+            }
+            b = unsafe { *dr_ptr.add(b * n + x as usize) } as usize;
+            self.right.push(((b as u32) << 8) | x as u32);
+        }
+
+        let mut entry = first_act;
+
+        // Exact Brent cycle + automaton-aware translated cycle detection
+        // (activated only after 64 steps so short runs pay zero overhead).
+        let mut saved_q_off = usize::MAX;
+        let mut saved_s = 0usize;
+        let mut saved_l_len = 0usize;
+        let mut saved_r_len = 0usize;
+        let mut power = 64u32;
+        let mut lam = 0u32;
+
+        // Translated cycle trackers (right-moving when `right.len() == 1`,
+        // left-moving when `left.len() == 1`).
+        let mut r_set = false;
+        let mut r_q_off = 0usize;
+        let mut r_s = 0usize;
+        let mut r_pos = 0usize;
+        let mut r_turn = 0usize;
+        let mut r_count = 0u32;
+
+        let mut l_set = false;
+        let mut l_q_off = 0usize;
+        let mut l_s = 0usize;
+        let mut l_pos = 0usize;
+        let mut l_turn = 0usize;
+        let mut l_count = 0u32;
+
+        for step in 1..=max_steps {
+            let write = (entry & 0xFF) as usize;
+            let is_right = ((entry >> 8) & 0xFF) == 2;
+            let q_off = (entry >> 16) as usize;
+            let s: usize;
+
+            if is_right {
+                if !blank_l0 || self.left.len() > 1 || write != 0 {
+                    a = unsafe { *dl_ptr.add(a * n + write) } as usize;
+                    self.left.push(((a as u32) << 8) | write as u32);
+                }
+                let r_len = self.right.len();
+                if r_len > 1 {
+                    let top = unsafe { *self.right.get_unchecked(r_len - 1) };
+                    let prev = unsafe { *self.right.get_unchecked(r_len - 2) };
+                    unsafe { self.right.set_len(r_len - 1) };
+                    s = (top & 0xFF) as usize;
+                    b = (prev >> 8) as usize;
+                    if r_len - 1 < l_turn {
+                        l_turn = r_len - 1;
+                    }
+                } else {
+                    s = 0;
+                    b = 0;
+                    l_turn = 0;
+                }
+            } else {
+                if !blank_r0 || self.right.len() > 1 || write != 0 {
+                    b = unsafe { *dr_ptr.add(b * n + write) } as usize;
+                    self.right.push(((b as u32) << 8) | write as u32);
+                }
+                let l_len = self.left.len();
+                if l_len > 1 {
+                    let top = unsafe { *self.left.get_unchecked(l_len - 1) };
+                    let prev = unsafe { *self.left.get_unchecked(l_len - 2) };
+                    unsafe { self.left.set_len(l_len - 1) };
+                    s = (top & 0xFF) as usize;
+                    a = (prev >> 8) as usize;
+                    if l_len - 1 < r_turn {
+                        r_turn = l_len - 1;
+                    }
+                } else {
+                    s = 0;
+                    a = 0;
+                    r_turn = 0;
+                }
+            }
+
+            if unsafe { *nh_ptr.add((a * mn + q_off + s) * kr + b) } {
+                return Fate::Absorbed(step);
+            }
+            entry = unsafe { *acts.get_unchecked(q_off + s) };
+            if entry == 0 {
+                return Fate::Halt(step + 1);
+            }
+
+            if can_detect && step >= 64 {
+                // 1. Exact configuration repeat.
+                if q_off == saved_q_off
+                    && s == saved_s
+                    && self.left.len() == saved_l_len
+                    && self.right.len() == saved_r_len
+                    && self.left[1..] == self.saved_left[..]
+                    && self.right[1..] == self.saved_right[..]
+                {
+                    return Fate::Unresolved;
+                }
+                lam += 1;
+                if lam == power {
+                    saved_q_off = q_off;
+                    saved_s = s;
+                    saved_l_len = self.left.len();
+                    saved_r_len = self.right.len();
+                    self.saved_left.clear();
+                    self.saved_left.extend_from_slice(&self.left[1..]);
+                    self.saved_right.clear();
+                    self.saved_right.extend_from_slice(&self.right[1..]);
+                    power = power.saturating_mul(2);
+                    lam = 0;
+                }
+
+                // 2. Automaton-invariant translated cycle: when the far side
+                // is all-blank (`right.len() == 1` or `left.len() == 1`) and
+                // the active tape window AND entering side-automaton state
+                // repeat shifted, every future `(a, q, s, b)` class is already
+                // in the non-halting, unmarked cycle.
+                if self.right.len() == 1 {
+                    let cur_pos = self.left.len();
+                    if r_set && cur_pos > r_pos && r_turn >= 1 && q_off == r_q_off && s == r_s {
+                        let shift = cur_pos - r_pos;
+                        if (self.left[r_turn - 1 + shift] >> 8) == (self.r_snap[r_turn - 1] >> 8)
+                            && self.left[r_turn + shift..cur_pos] == self.r_snap[r_turn..r_pos]
+                        {
+                            return Fate::Unresolved;
+                        }
+                    }
+                    r_count += 1;
+                    if !r_set || (cur_pos > r_pos && r_count.is_power_of_two()) {
+                        r_set = true;
+                        r_q_off = q_off;
+                        r_s = s;
+                        r_pos = cur_pos;
+                        r_turn = cur_pos;
+                        self.r_snap.clear();
+                        self.r_snap.extend_from_slice(&self.left[..cur_pos]);
+                    }
+                } else if self.left.len() == 1 {
+                    let cur_pos = self.right.len();
+                    if l_set && cur_pos > l_pos && l_turn >= 1 && q_off == l_q_off && s == l_s {
+                        let shift = cur_pos - l_pos;
+                        if (self.right[l_turn - 1 + shift] >> 8) == (self.l_snap[l_turn - 1] >> 8)
+                            && self.right[l_turn + shift..cur_pos] == self.l_snap[l_turn..l_pos]
+                        {
+                            return Fate::Unresolved;
+                        }
+                    }
+                    l_count += 1;
+                    if !l_set || (cur_pos > l_pos && l_count.is_power_of_two()) {
+                        l_set = true;
+                        l_q_off = q_off;
+                        l_s = s;
+                        l_pos = cur_pos;
+                        l_turn = cur_pos;
+                        self.l_snap.clear();
+                        self.l_snap.extend_from_slice(&self.right[..cur_pos]);
+                    }
+                }
+            }
+        }
+        Fate::Unresolved
+    }
+
+    #[cold]
+    fn run_checked(
+        &mut self,
+        acts: &[u32; 16],
         c: &Mitm,
         state: usize,
         cells: &[u8],
@@ -86,69 +349,96 @@ impl FateBuf {
         max_steps: u32,
     ) -> Fate {
         let (m, n, kr) = (c.m, c.n, c.kr);
+        let mn = m * n;
         let dl = &c.dl;
         let dr = &c.dr;
         let nonhalt = &c.nonhalt;
-        self.left.clear();
-        self.right.clear();
+        let mut left: Vec<(u8, u32)> = Vec::with_capacity(cells.len() + 32);
+        let mut right: Vec<(u8, u32)> = Vec::with_capacity(cells.len() + 32);
         let mut a = 0usize;
         for &x in &cells[..head] {
             a = dl[a * n + x as usize] as usize;
-            self.left.push((x, a as u32));
+            left.push((x, a as u32));
         }
         let mut b = 0usize;
         for &x in cells[head + 1..].iter().rev() {
             b = dr[b * n + x as usize] as usize;
-            self.right.push((x, b as u32));
+            right.push((x, b as u32));
         }
-        let (mut q, mut s) = (state, cells[head] as usize);
+        let mut q_off = state * n;
+        let mut s = cells[head] as usize;
         for step in 0..=max_steps {
-            if nonhalt[((a * m + q) * n + s) * kr + b] {
+            if nonhalt[(a * mn + q_off + s) * kr + b] {
                 return Fate::Absorbed(step);
             }
-            let Action::Step { write, dir, next } = acts[q * n + s] else {
+            let entry = acts[q_off + s];
+            if entry == 0 {
                 return Fate::Halt(step + 1);
-            };
+            }
             if step == max_steps {
                 break;
             }
-            match dir {
-                Dir::Right => {
-                    a = dl[a * n + write as usize] as usize;
-                    self.left.push((write, a as u32));
-                    if let Some((x, _)) = self.right.pop() {
-                        s = x as usize;
-                        b = self.right.last().map_or(0, |&(_, st)| st as usize);
-                    } else {
-                        s = 0;
-                        b = 0;
-                    }
+            let write = (entry & 0xFF) as u8;
+            let is_right = ((entry >> 8) & 0xFF) == 2;
+            q_off = (entry >> 16) as usize;
+            if is_right {
+                a = dl[a * n + write as usize] as usize;
+                left.push((write, a as u32));
+                if let Some((x, _)) = right.pop() {
+                    s = x as usize;
+                    b = right.last().map_or(0, |&(_, st)| st as usize);
+                } else {
+                    s = 0;
+                    b = 0;
                 }
-                Dir::Left => {
-                    b = dr[b * n + write as usize] as usize;
-                    self.right.push((write, b as u32));
-                    if let Some((x, _)) = self.left.pop() {
-                        s = x as usize;
-                        a = self.left.last().map_or(0, |&(_, st)| st as usize);
-                    } else {
-                        s = 0;
-                        a = 0;
-                    }
+            } else {
+                b = dr[b * n + write as usize] as usize;
+                right.push((write, b as u32));
+                if let Some((x, _)) = left.pop() {
+                    s = x as usize;
+                    a = left.last().map_or(0, |&(_, st)| st as usize);
+                } else {
+                    s = 0;
+                    a = 0;
                 }
             }
-            q = next as usize;
         }
         Fate::Unresolved
     }
+
+    #[inline]
+    #[allow(clippy::too_many_arguments)]
+    fn run(
+        &mut self,
+        acts: &[u32; 16],
+        c: &Mitm,
+        valid: bool,
+        state: usize,
+        cells: &[u8],
+        head: usize,
+        max_steps: u32,
+    ) -> Fate {
+        let n = c.n;
+        let mut a0 = 0usize;
+        for &x in &cells[..head] {
+            a0 = c.dl[a0 * n + x as usize] as usize;
+        }
+        let mut b0 = 0usize;
+        for &x in cells[head + 1..].iter().rev() {
+            b0 = c.dr[b0 * n + x as usize] as usize;
+        }
+        self.run_pre(acts, c, valid, a0, b0, state, cells, head, max_steps)
+    }
 }
 
-/// Call `f(state, cells, head)` for every start configuration of span
-/// `1..=max_span`, stopping early if `f` returns `ControlFlow::Break`.
-pub(crate) fn try_for_each_start<B>(
-    m: usize,
+/// Call `f(cells, head)` for every `(cells, head)` start tape of span
+/// `1..=max_span` (before looping over `state in 0..m`), stopping early on
+/// `ControlFlow::Break`.
+#[inline]
+fn try_for_each_start_tape<B>(
     n: usize,
     max_span: usize,
-    mut f: impl FnMut(usize, &[u8], usize) -> ControlFlow<B>,
+    mut f: impl FnMut(&[u8], usize) -> ControlFlow<B>,
 ) -> ControlFlow<B> {
     assert!((1..=MAX_SPAN).contains(&max_span));
     let n_u8 = n as u8;
@@ -160,9 +450,7 @@ pub(crate) fn try_for_each_start<B>(
                 let first_head = if cells[span - 1] != 0 { 0 } else { span - 1 };
                 let last_head = if cells[0] != 0 { span - 1 } else { 0 };
                 for head in first_head..=last_head {
-                    for state in 0..m {
-                        f(state, &cells[..span], head)?;
-                    }
+                    f(&cells[..span], head)?;
                 }
             }
             let mut pos = 0;
@@ -180,6 +468,22 @@ pub(crate) fn try_for_each_start<B>(
         }
     }
     ControlFlow::Continue(())
+}
+
+/// Call `f(state, cells, head)` for every start configuration of span
+/// `1..=max_span`, stopping early if `f` returns `ControlFlow::Break`.
+pub(crate) fn try_for_each_start<B>(
+    m: usize,
+    n: usize,
+    max_span: usize,
+    mut f: impl FnMut(usize, &[u8], usize) -> ControlFlow<B>,
+) -> ControlFlow<B> {
+    try_for_each_start_tape(n, max_span, |cells, head| {
+        for state in 0..m {
+            f(state, cells, head)?;
+        }
+        ControlFlow::Continue(())
+    })
 }
 
 impl Mitm {
@@ -259,9 +563,10 @@ pub fn fate(
     head: usize,
     max_steps: u32,
 ) -> Fate {
-    let acts = decode_table(table);
+    let acts = pack_fate_table(table);
+    let valid = cert_bounds_valid(c);
     let mut buf = FateBuf::new();
-    buf.run(&acts, c, state, cells, head, max_steps)
+    buf.run(&acts, c, valid, state, cells, head, max_steps)
 }
 
 /// The fates of every start configuration up to a span.
@@ -301,16 +606,23 @@ pub fn for_each_start(m: usize, n: usize, max_span: usize, mut f: impl FnMut(usi
 
 /// Follow every start configuration of span at most `max_span` to its fate.
 pub fn audit(table: &Table, c: &Mitm, max_span: usize, max_steps: u32) -> Audit {
-    let acts = decode_table(table);
+    let acts = pack_fate_table(table);
+    let valid = cert_bounds_valid(c);
+    let (m, n) = (table.m as usize, table.n as usize);
     let mut buf = FateBuf::new();
     let mut out = Audit::default();
-    for_each_start(
-        table.m as usize,
-        table.n as usize,
-        max_span,
-        |state, cells, head| {
+    let _ = try_for_each_start_tape::<()>(n, max_span, |cells, head| {
+        let mut a0 = 0usize;
+        for &x in &cells[..head] {
+            a0 = c.dl[a0 * n + x as usize] as usize;
+        }
+        let mut b0 = 0usize;
+        for &x in cells[head + 1..].iter().rev() {
+            b0 = c.dr[b0 * n + x as usize] as usize;
+        }
+        for state in 0..m {
             out.configs += 1;
-            match buf.run(&acts, c, state, cells, head, max_steps) {
+            match buf.run_pre(&acts, c, valid, a0, b0, state, cells, head, max_steps) {
                 Fate::Absorbed(0) => out.marked += 1,
                 Fate::Absorbed(steps) => {
                     out.absorbed += 1;
@@ -322,29 +634,49 @@ pub fn audit(table: &Table, c: &Mitm, max_span: usize, max_steps: u32) -> Audit 
                 }
                 Fate::Unresolved => out.unresolved += 1,
             }
-        },
-    );
+        }
+        ControlFlow::Continue(())
+    });
     out
 }
 
 /// Like [`audit`], stopping at the first unresolved start configuration and
-/// returning `None` if any exists.
-pub(crate) fn audit_if_settled(
-    table: &Table,
+/// returning `None` if any exists, reusing `buf`.
+fn audit_if_settled_with(
+    buf: &mut FateBuf,
+    acts: &[u32; 16],
+    m: usize,
+    n: usize,
     c: &Mitm,
     max_span: usize,
     max_steps: u32,
 ) -> Option<Audit> {
-    let acts = decode_table(table);
-    let mut buf = FateBuf::new();
+    let valid = cert_bounds_valid(c);
+    let trivial_l = c.kl == 1;
+    let trivial_r = c.kr == 1;
     let mut out = Audit::default();
-    match try_for_each_start(
-        table.m as usize,
-        table.n as usize,
-        max_span,
-        |state, cells, head| {
+    match try_for_each_start_tape(n, max_span, |cells, head| {
+        let a0 = if trivial_l {
+            0
+        } else {
+            let mut a = 0usize;
+            for &x in &cells[..head] {
+                a = c.dl[a * n + x as usize] as usize;
+            }
+            a
+        };
+        let b0 = if trivial_r {
+            0
+        } else {
+            let mut b = 0usize;
+            for &x in cells[head + 1..].iter().rev() {
+                b = c.dr[b * n + x as usize] as usize;
+            }
+            b
+        };
+        for state in 0..m {
             out.configs += 1;
-            match buf.run(&acts, c, state, cells, head, max_steps) {
+            match buf.run_pre(acts, c, valid, a0, b0, state, cells, head, max_steps) {
                 Fate::Absorbed(0) => out.marked += 1,
                 Fate::Absorbed(steps) => {
                     out.absorbed += 1;
@@ -356,31 +688,60 @@ pub(crate) fn audit_if_settled(
                 }
                 Fate::Unresolved => return ControlFlow::Break(()),
             }
-            ControlFlow::Continue(())
-        },
-    ) {
+        }
+        ControlFlow::Continue(())
+    }) {
         ControlFlow::Continue(()) => Some(out),
         ControlFlow::Break(()) => None,
     }
 }
 
+/// Like [`audit`], stopping at the first unresolved start configuration and
+/// returning `None` if any exists.
+pub(crate) fn audit_if_settled(
+    table: &Table,
+    c: &Mitm,
+    max_span: usize,
+    max_steps: u32,
+) -> Option<Audit> {
+    let acts = pack_fate_table(table);
+    let mut buf = FateBuf::new();
+    audit_if_settled_with(
+        &mut buf,
+        &acts,
+        table.m as usize,
+        table.n as usize,
+        c,
+        max_span,
+        max_steps,
+    )
+}
+
 /// Whether every start configuration of span at most `max_span` halts or
 /// enters the marked set within `max_steps`; stops at the first that does not.
 pub fn settles(table: &Table, c: &Mitm, max_span: usize, max_steps: u32) -> bool {
-    let acts = decode_table(table);
+    let acts = pack_fate_table(table);
+    let valid = cert_bounds_valid(c);
+    let (m, n) = (table.m as usize, table.n as usize);
     let mut buf = FateBuf::new();
-    try_for_each_start(
-        table.m as usize,
-        table.n as usize,
-        max_span,
-        |state, cells, head| {
-            if buf.run(&acts, c, state, cells, head, max_steps) == Fate::Unresolved {
-                ControlFlow::Break(())
-            } else {
-                ControlFlow::Continue(())
+    try_for_each_start_tape(n, max_span, |cells, head| {
+        let mut a0 = 0usize;
+        for &x in &cells[..head] {
+            a0 = c.dl[a0 * n + x as usize] as usize;
+        }
+        let mut b0 = 0usize;
+        for &x in cells[head + 1..].iter().rev() {
+            b0 = c.dr[b0 * n + x as usize] as usize;
+        }
+        for state in 0..m {
+            if buf.run_pre(&acts, c, valid, a0, b0, state, cells, head, max_steps)
+                == Fate::Unresolved
+            {
+                return ControlFlow::Break(());
             }
-        },
-    )
+        }
+        ControlFlow::Continue(())
+    })
     .is_continue()
 }
 
@@ -460,7 +821,8 @@ pub struct Effort {
 /// with the other side derived.
 pub fn candidates(surveyor: &mut Surveyor, table: &Table, effort: Effort) -> Vec<(String, Mitm)> {
     let mut out: Vec<(String, Mitm)> = Vec::new();
-    let mut cache: FxMap<u128, bool> = FxMap::default();
+    surveyor.clear_oracle_cache();
+    let max_learn = surveyor.max_states_limit();
     for left in [true, false] {
         let name = if left { "left" } else { "right" };
         for (i, c) in alternation(table, left, effort.max_states, effort.rounds)
@@ -470,7 +832,7 @@ pub fn candidates(surveyor: &mut Surveyor, table: &Table, effort: Effort) -> Vec
             out.push((format!("alternate-{name}-{}", i + 1), c));
         }
         for e in 1..=effort.experiments {
-            let Some(side) = surveyor.learn_side_cached(table, left, e, &mut cache) else {
+            let Some(side) = surveyor.learn_side_internal(table, left, e, max_learn) else {
                 break;
             };
             let c = if left {
@@ -580,20 +942,28 @@ pub fn first_unresolved(
     max_span: usize,
     max_steps: u32,
 ) -> Option<(usize, Vec<u8>, usize)> {
-    let acts = decode_table(table);
+    let acts = pack_fate_table(table);
+    let valid = cert_bounds_valid(c);
+    let (m, n) = (table.m as usize, table.n as usize);
     let mut buf = FateBuf::new();
-    match try_for_each_start(
-        table.m as usize,
-        table.n as usize,
-        max_span,
-        |state, cells, head| {
-            if buf.run(&acts, c, state, cells, head, max_steps) == Fate::Unresolved {
-                ControlFlow::Break((state, cells.to_vec(), head))
-            } else {
-                ControlFlow::Continue(())
+    match try_for_each_start_tape(n, max_span, |cells, head| {
+        let mut a0 = 0usize;
+        for &x in &cells[..head] {
+            a0 = c.dl[a0 * n + x as usize] as usize;
+        }
+        let mut b0 = 0usize;
+        for &x in cells[head + 1..].iter().rev() {
+            b0 = c.dr[b0 * n + x as usize] as usize;
+        }
+        for state in 0..m {
+            if buf.run_pre(&acts, c, valid, a0, b0, state, cells, head, max_steps)
+                == Fate::Unresolved
+            {
+                return ControlFlow::Break((state, cells.to_vec(), head));
             }
-        },
-    ) {
+        }
+        ControlFlow::Continue(())
+    }) {
         ControlFlow::Break(found) => Some(found),
         ControlFlow::Continue(()) => None,
     }
@@ -725,18 +1095,188 @@ pub fn patched(table: &Table, base: Mitm, effort: Effort) -> Option<(Mitm, usize
 /// The smallest candidate certificate that leaves no start configuration up
 /// to `effort.max_span` undecided within `effort.max_steps`; failing all of
 /// them, a certificate patched together from searched closed sets.
+///
+/// Exact precedence matches [`candidates`] (`alternate-left`, `learn-left`,
+/// `alternate-right`, `learn-right`, stably sorted by `kl * kr`): alternations
+/// are tested first so learned sides that cannot beat the best settling
+/// alternation (in size and stable tie-break order) are skipped or state-capped.
 pub fn find_split(surveyor: &mut Surveyor, table: &Table, effort: Effort) -> Option<Split> {
-    for (source, cert) in candidates(surveyor, table, effort) {
-        if let Some(audit) = audit_if_settled(table, &cert, effort.max_span, effort.max_steps) {
-            return Some(Split {
-                cert,
-                audit,
-                source,
-            });
+    let acts = pack_fate_table(table);
+    let (m, n) = (table.m as usize, table.n as usize);
+    let mut buf = FateBuf::new();
+
+    // Group precedence in `candidates`: 0 = alternate-left, 1 = learn-left,
+    // 2 = alternate-right, 3 = learn-right.
+    let mut alts: Vec<(u8, String, Mitm)> = Vec::new();
+    let alt_left = alternation(table, true, effort.max_states, effort.rounds);
+    let has_alt_left_1 = !alt_left.is_empty();
+    for (i, c) in alt_left.into_iter().enumerate() {
+        alts.push((0, format!("alternate-left-{}", i + 1), c));
+    }
+    let alt_right = alternation(table, false, effort.max_states, effort.rounds);
+    let has_alt_right_1 = !alt_right.is_empty();
+    for (i, c) in alt_right.into_iter().enumerate() {
+        alts.push((2, format!("alternate-right-{}", i + 1), c));
+    }
+    alts.sort_by_key(|(_, _, c)| c.kl * c.kr);
+
+    let mut best: Option<(u8, usize, Split)> = None;
+    let mut prev_cert: Option<Mitm> = None;
+    for (group, source, cert) in alts {
+        if prev_cert
+            .as_ref()
+            .is_some_and(|p| p.dl == cert.dl && p.dr == cert.dr && p.nonhalt == cert.nonhalt)
+        {
+            continue;
+        }
+        if let Some(audit) = audit_if_settled_with(
+            &mut buf,
+            &acts,
+            m,
+            n,
+            &cert,
+            effort.max_span,
+            effort.max_steps,
+        ) {
+            let size = cert.kl * cert.kr;
+            best = Some((
+                group,
+                size,
+                Split {
+                    cert,
+                    audit,
+                    source,
+                },
+            ));
+            break;
+        }
+        prev_cert = Some(cert);
+    }
+
+    // Check whether `learn-left` (group 1) or `learn-right` (group 3) can beat `best`.
+    let mut cache_cleared = false;
+    let max_learn = surveyor.max_states_limit();
+
+    // 1. `learn-left` (group 1): precedes `alternate-right` (2) on ties, follows `alternate-left` (0).
+    let max_prod_left = match best {
+        None => usize::MAX,
+        Some((0, s, _)) => s.saturating_sub(1),
+        Some((_, s, _)) => s,
+    };
+    // Any `learn-left` with `kl == 1` has `side == window(0)`, already in `alternate-left-1`.
+    let need_learn_left =
+        effort.experiments > 0 && (max_prod_left >= 2 || (!has_alt_left_1 && max_prod_left >= 1));
+    if need_learn_left {
+        surveyor.clear_oracle_cache();
+        cache_cleared = true;
+        let cap_k = max_learn.min(max_prod_left);
+        let mut learned: Vec<(String, Mitm)> = Vec::new();
+        for e in 1..=effort.experiments {
+            let Some(side) = surveyor.learn_side_internal(table, true, e, cap_k) else {
+                break;
+            };
+            if side.k == 1 && has_alt_left_1 {
+                continue;
+            }
+            let max_derived = effort.max_states.min(max_prod_left / side.k);
+            if max_derived == 0 {
+                continue;
+            }
+            if let Some(c) = Mitm::from_left(table, &side, max_derived) {
+                if c.kl * c.kr <= max_prod_left {
+                    learned.push((format!("learn-left-{e}"), c));
+                }
+            }
+        }
+        learned.sort_by_key(|(_, c)| c.kl * c.kr);
+        learned.dedup_by(|a, b| a.1.dl == b.1.dl && a.1.dr == b.1.dr && a.1.nonhalt == b.1.nonhalt);
+        for (source, cert) in learned {
+            if let Some(audit) = audit_if_settled_with(
+                &mut buf,
+                &acts,
+                m,
+                n,
+                &cert,
+                effort.max_span,
+                effort.max_steps,
+            ) {
+                let size = cert.kl * cert.kr;
+                best = Some((
+                    1,
+                    size,
+                    Split {
+                        cert,
+                        audit,
+                        source,
+                    },
+                ));
+                break;
+            }
         }
     }
-    let n = table.n as usize;
-    let empty = Mitm::over(table.m as usize, n, Side::window(n, 0), Side::window(n, 0));
+
+    // 2. `learn-right` (group 3): follows groups 0, 1, and 2 on ties, so must be strictly smaller.
+    let max_prod_right = match best {
+        None => usize::MAX,
+        Some((_, s, _)) => s.saturating_sub(1),
+    };
+    let need_learn_right = effort.experiments > 0
+        && (max_prod_right >= 2 || (!has_alt_right_1 && max_prod_right >= 1));
+    if need_learn_right {
+        if !cache_cleared {
+            surveyor.clear_oracle_cache();
+        }
+        let cap_k = max_learn.min(max_prod_right);
+        let mut learned: Vec<(String, Mitm)> = Vec::new();
+        for e in 1..=effort.experiments {
+            let Some(side) = surveyor.learn_side_internal(table, false, e, cap_k) else {
+                break;
+            };
+            if side.k == 1 && has_alt_right_1 {
+                continue;
+            }
+            let max_derived = effort.max_states.min(max_prod_right / side.k);
+            if max_derived == 0 {
+                continue;
+            }
+            if let Some(c) = Mitm::from_right(table, &side, max_derived) {
+                if c.kl * c.kr <= max_prod_right {
+                    learned.push((format!("learn-right-{e}"), c));
+                }
+            }
+        }
+        learned.sort_by_key(|(_, c)| c.kl * c.kr);
+        learned.dedup_by(|a, b| a.1.dl == b.1.dl && a.1.dr == b.1.dr && a.1.nonhalt == b.1.nonhalt);
+        for (source, cert) in learned {
+            if let Some(audit) = audit_if_settled_with(
+                &mut buf,
+                &acts,
+                m,
+                n,
+                &cert,
+                effort.max_span,
+                effort.max_steps,
+            ) {
+                let size = cert.kl * cert.kr;
+                best = Some((
+                    3,
+                    size,
+                    Split {
+                        cert,
+                        audit,
+                        source,
+                    },
+                ));
+                break;
+            }
+        }
+    }
+
+    if let Some((_, _, split)) = best {
+        return Some(split);
+    }
+
+    let empty = Mitm::over(m, n, Side::window(n, 0), Side::window(n, 0));
     let (cert, patches) = patched(table, empty, effort)?;
     let audit = audit(table, &cert, effort.max_span, effort.max_steps);
     Some(Split {

@@ -279,6 +279,117 @@ const MAX_CLOSED_SETS: usize = 12;
 /// Most states the derived side of a fixed-side closed set may have.
 pub const MAX_DERIVED_STATES: usize = 256;
 
+/// Reusable flat open-addressing oracle cache with O(1) generation-stamped clearing.
+struct OracleCache {
+    keys: Vec<u64>,
+    /// `meta[i] == (gen << 1) | ans` when occupied in the current generation.
+    meta: Vec<u32>,
+    gen: u32,
+    used: usize,
+    shift: u32,
+}
+
+impl OracleCache {
+    fn new() -> Self {
+        OracleCache {
+            keys: Vec::new(),
+            meta: Vec::new(),
+            gen: 1,
+            used: 0,
+            shift: 0,
+        }
+    }
+
+    #[inline]
+    fn clear(&mut self) {
+        self.used = 0;
+        self.gen = self.gen.wrapping_add(1);
+        if self.gen == 0 || self.gen >= (1u32 << 31) {
+            self.meta.fill(0);
+            self.gen = 1;
+        }
+    }
+
+    fn ensure_init(&mut self) {
+        if self.keys.is_empty() {
+            let cap = 4096usize;
+            self.keys.resize(cap, 0);
+            self.meta.resize(cap, 0);
+            self.shift = 64 - cap.trailing_zeros();
+        }
+    }
+
+    #[cold]
+    #[inline(never)]
+    fn grow(&mut self) {
+        let new_cap = (self.keys.len() * 2).max(4096);
+        let new_shift = 64 - new_cap.trailing_zeros();
+        let new_mask = new_cap - 1;
+        let mut new_keys = vec![0u64; new_cap];
+        let mut new_meta = vec![0u32; new_cap];
+        let cur_gen = self.gen;
+        for (&k, &m) in self.keys.iter().zip(&self.meta) {
+            if (m >> 1) == cur_gen {
+                let mut idx = (k.wrapping_mul(0x9E37_79B9_7F4A_7C15) >> new_shift) as usize;
+                while (new_meta[idx] >> 1) == cur_gen {
+                    idx = (idx + 1) & new_mask;
+                }
+                new_keys[idx] = k;
+                new_meta[idx] = m;
+            }
+        }
+        self.keys = new_keys;
+        self.meta = new_meta;
+        self.shift = new_shift;
+    }
+
+    #[inline(always)]
+    fn get(&self, key: u64) -> Option<bool> {
+        let mask = self.keys.len() - 1;
+        let cur_gen = self.gen;
+        let mut idx = (key.wrapping_mul(0x9E37_79B9_7F4A_7C15) >> self.shift) as usize;
+        loop {
+            // SAFETY: `idx <= mask == self.keys.len() - 1 == self.meta.len() - 1`.
+            let m = unsafe { *self.meta.get_unchecked(idx) };
+            if (m >> 1) != cur_gen {
+                return None;
+            }
+            if unsafe { *self.keys.get_unchecked(idx) } == key {
+                return Some((m & 1) != 0);
+            }
+            idx = (idx + 1) & mask;
+        }
+    }
+
+    #[inline(always)]
+    fn insert(&mut self, key: u64, ans: bool) {
+        if self.used * 2 >= self.keys.len() {
+            self.grow();
+        }
+        let mask = self.keys.len() - 1;
+        let cur_gen = self.gen;
+        let mut idx = (key.wrapping_mul(0x9E37_79B9_7F4A_7C15) >> self.shift) as usize;
+        loop {
+            let m = unsafe { *self.meta.get_unchecked(idx) };
+            if (m >> 1) != cur_gen {
+                unsafe {
+                    *self.keys.get_unchecked_mut(idx) = key;
+                    *self.meta.get_unchecked_mut(idx) = (cur_gen << 1) | (ans as u32);
+                }
+                self.used += 1;
+                return;
+            }
+            if unsafe { *self.keys.get_unchecked(idx) } == key {
+                unsafe {
+                    *self.meta.get_unchecked_mut(idx) = (cur_gen << 1) | (ans as u32);
+                }
+                return;
+            }
+            idx = (idx + 1) & mask;
+        }
+    }
+}
+
 /// Reusable simulator state for one thread.
 pub struct Surveyor {
     symbols: usize,
@@ -292,9 +403,25 @@ pub struct Surveyor {
     last: Reached,
     origin: usize,
     tape: Vec<u8>,
+    /// For `symbols == 2`: one `u64` per cell (for symbol `1`; blank is `0`).
+    /// For `symbols != 2`: `symbols` `u64`s per cell (`zobrist[pos * symbols + sym]`).
     zobrist: Vec<u64>,
     right: Extreme,
     left: Extreme,
+    oracle_cache: OracleCache,
+    oracle_cache_wide: std::collections::HashMap<u128, bool>,
+}
+
+#[inline(always)]
+pub(crate) fn pack_query_key_u64(q: usize, cells: &[u8], head: usize) -> u64 {
+    debug_assert!(cells.len() <= MAX_SPAN && head < cells.len());
+    let mut k = ((q as u64) << 10) | ((cells.len() as u64) << 5) | (head as u64);
+    let mut shift = 14u32;
+    for &c in cells {
+        k |= (c as u64) << shift;
+        shift += 2;
+    }
+    k
 }
 
 #[inline(always)]
@@ -314,13 +441,21 @@ impl Surveyor {
         let symbols = symbols as usize;
         let width = 2 * max_steps as usize + MAX_SPAN + 8;
         let mut seed = 0x05EE_D0FA_7A9E_u64;
-        let mut zobrist = vec![0u64; width * symbols];
-        for (i, z) in zobrist.iter_mut().enumerate() {
-            // The blank symbol contributes nothing, so untouched cells are free.
-            if i % symbols != 0 {
-                *z = splitmix64(&mut seed);
+        let zobrist = if symbols == 2 {
+            let mut z = Vec::with_capacity(width);
+            for _ in 0..width {
+                z.push(splitmix64(&mut seed));
             }
-        }
+            z
+        } else {
+            let mut z = vec![0u64; width * symbols];
+            for (i, slot) in z.iter_mut().enumerate() {
+                if i % symbols != 0 {
+                    *slot = splitmix64(&mut seed);
+                }
+            }
+            z
+        };
         Surveyor {
             symbols,
             max_steps,
@@ -333,6 +468,8 @@ impl Surveyor {
             zobrist,
             right: Extreme::new(),
             left: Extreme::new(),
+            oracle_cache: OracleCache::new(),
+            oracle_cache_wide: std::collections::HashMap::new(),
         }
     }
 
@@ -361,20 +498,35 @@ impl Surveyor {
         self
     }
 
-    /// A side automaton learned with this surveyor as the halting oracle.
-    pub fn learn_side(&mut self, table: &Table, left: bool, experiment_len: usize) -> Option<Side> {
-        let mut cache = std::collections::HashMap::new();
-        self.learn_side_cached(table, left, experiment_len, &mut cache)
+    /// Clear the internal oracle cache before learning sides for a new `table`.
+    #[inline]
+    pub(crate) fn clear_oracle_cache(&mut self) {
+        self.oracle_cache.clear();
+        if !self.oracle_cache_wide.is_empty() {
+            self.oracle_cache_wide.clear();
+        }
     }
 
-    /// Like [`Surveyor::learn_side`], sharing oracle query answers through `cache`
-    /// across multiple experiment lengths and orientations for the same `table`.
-    pub(crate) fn learn_side_cached<S: std::hash::BuildHasher>(
+    #[inline]
+    pub(crate) fn max_states_limit(&self) -> usize {
+        self.max_states
+    }
+
+    /// A side automaton learned with this surveyor as the halting oracle.
+    pub fn learn_side(&mut self, table: &Table, left: bool, experiment_len: usize) -> Option<Side> {
+        self.clear_oracle_cache();
+        self.learn_side_internal(table, left, experiment_len, self.max_states)
+    }
+
+    /// Learn a side automaton reusing `self`'s internal oracle cache (caller
+    /// must call [`Surveyor::clear_oracle_cache`] when switching `table`),
+    /// capped at `max_states` states.
+    pub(crate) fn learn_side_internal(
         &mut self,
         table: &Table,
         left: bool,
         experiment_len: usize,
-        cache: &mut std::collections::HashMap<u128, bool, S>,
+        max_states: usize,
     ) -> Option<Side> {
         let packed = Packed::new(table);
         let can_halt = halt_reachable_states(table);
@@ -385,31 +537,59 @@ impl Surveyor {
                 d: vec![0; n],
             });
         }
-        let max_states = self.max_states;
-        let mut oracle = |q: usize, cells: &[u8], head: usize| {
-            if can_halt & (1 << q) == 0 {
-                return false;
-            }
-            let key = pack_query_key(q, cells, head);
-            if let Some(&ans) = cache.get(&key) {
-                return ans;
-            }
-            let ans = matches!(
-                self.classify_packed(&packed, &[], q as u8, cells, head),
-                Verdict::Halt(_)
-            );
-            cache.insert(key, ans);
-            ans
-        };
-        Side::learn(
-            m,
-            n,
-            left,
-            experiment_len,
-            max_states,
-            MAX_SPAN,
-            &mut oracle,
-        )
+        let max_states = max_states.min(self.max_states);
+        if n <= 4 {
+            self.oracle_cache.ensure_init();
+            let mut oracle = |q: usize, cells: &[u8], head: usize| {
+                if can_halt & (1 << q) == 0 {
+                    return false;
+                }
+                let key = pack_query_key_u64(q, cells, head);
+                if let Some(ans) = self.oracle_cache.get(key) {
+                    return ans;
+                }
+                let ans = matches!(
+                    self.classify_packed(&packed, &[], q as u8, cells, head),
+                    Verdict::Halt(_)
+                );
+                self.oracle_cache.insert(key, ans);
+                ans
+            };
+            Side::learn_with(
+                m,
+                n,
+                left,
+                experiment_len,
+                max_states,
+                MAX_SPAN,
+                &mut oracle,
+            )
+        } else {
+            let mut oracle = |q: usize, cells: &[u8], head: usize| {
+                if can_halt & (1 << q) == 0 {
+                    return false;
+                }
+                let key = pack_query_key(q, cells, head);
+                if let Some(&ans) = self.oracle_cache_wide.get(&key) {
+                    return ans;
+                }
+                let ans = matches!(
+                    self.classify_packed(&packed, &[], q as u8, cells, head),
+                    Verdict::Halt(_)
+                );
+                self.oracle_cache_wide.insert(key, ans);
+                ans
+            };
+            Side::learn_with(
+                m,
+                n,
+                left,
+                experiment_len,
+                max_states,
+                MAX_SPAN,
+                &mut oracle,
+            )
+        }
     }
 
     /// The greatest closed sets over fixed side automata, in both
@@ -419,13 +599,13 @@ impl Surveyor {
     pub fn fixed_side_sets(&mut self, table: &Table) -> Vec<Mitm> {
         let n = table.n as usize;
         let mut out: Vec<Mitm> = Vec::new();
-        let mut cache = std::collections::HashMap::new();
+        self.clear_oracle_cache();
         for left in [true, false] {
             let mut sides: Vec<Side> = (0..=self.windows)
                 .map(|depth| Side::window(n, depth))
                 .collect();
             for e in 1..=self.experiments {
-                sides.extend(self.learn_side_cached(table, left, e, &mut cache));
+                sides.extend(self.learn_side_internal(table, left, e, self.max_states));
             }
             for side in &sides {
                 let c = if left {
@@ -474,25 +654,54 @@ impl Surveyor {
         cells: &[u8],
         head: usize,
     ) -> Verdict {
+        if tab.n == 2 {
+            self.classify_packed_impl::<true>(tab, closed, state, cells, head)
+        } else {
+            self.classify_packed_impl::<false>(tab, closed, state, cells, head)
+        }
+    }
+
+    fn classify_packed_impl<const BIN: bool>(
+        &mut self,
+        tab: &Packed,
+        closed: &[Mitm],
+        state: u8,
+        cells: &[u8],
+        head: usize,
+    ) -> Verdict {
         debug_assert!(!cells.is_empty() && cells.len() <= MAX_SPAN && head < cells.len());
-        let n = tab.n;
+        let n = if BIN { 2 } else { tab.n };
+        let mut soff = state as usize * n;
+        // Immediate step-1 halt fast path: avoid touching tape, hash, or Extreme.
+        if unsafe { *tab.table.get_unchecked(soff + cells[head] as usize) } == 0 {
+            return Verdict::Halt(1);
+        }
         let o = self.origin;
         let max_steps = self.max_steps;
         let tape_ptr = self.tape.as_mut_ptr();
         let zob_ptr = self.zobrist.as_ptr();
         let mut hash = 0u64;
-        for (i, &c) in cells.iter().enumerate() {
-            // SAFETY: `o + i < o + MAX_SPAN < self.tape.len()`.
-            unsafe {
-                *tape_ptr.add(o + i) = c;
-                hash ^= *zob_ptr.add((o + i) * n + c as usize);
+        if BIN {
+            for (i, &c) in cells.iter().enumerate() {
+                // SAFETY: `o + i < o + MAX_SPAN < self.tape.len() == self.zobrist.len()`.
+                unsafe {
+                    *tape_ptr.add(o + i) = c;
+                    hash ^= (*zob_ptr.add(o + i)) & 0u64.wrapping_sub(c as u64);
+                }
+            }
+        } else {
+            for (i, &c) in cells.iter().enumerate() {
+                // SAFETY: `o + i < o + MAX_SPAN < self.tape.len()`.
+                unsafe {
+                    *tape_ptr.add(o + i) = c;
+                    hash ^= *zob_ptr.add((o + i) * n + c as usize);
+                }
             }
         }
         // Touched bounds: everything outside `[lo, hi]` is blank and unvisited.
         let mut lo = o;
         let mut hi = o + cells.len() - 1;
         let mut pos = o + head;
-        let mut soff = state as usize * n;
         let mut steps = 0u32;
         self.right.reset();
         self.left.reset();
@@ -527,10 +736,17 @@ impl Surveyor {
             }
             let w = (entry & 0xFF) as usize;
             if w != s {
-                let zbase = pos * n;
-                unsafe {
-                    hash ^= *zob_ptr.add(zbase + s) ^ *zob_ptr.add(zbase + w);
-                    *tape_ptr.add(pos) = w as u8;
+                if BIN {
+                    unsafe {
+                        hash ^= *zob_ptr.add(pos);
+                        *tape_ptr.add(pos) = w as u8;
+                    }
+                } else {
+                    let zbase = pos * n;
+                    unsafe {
+                        hash ^= *zob_ptr.add(zbase + s) ^ *zob_ptr.add(zbase + w);
+                        *tape_ptr.add(pos) = w as u8;
+                    }
                 }
             }
             soff = (entry >> 16) as usize;
