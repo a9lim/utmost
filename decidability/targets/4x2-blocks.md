@@ -130,3 +130,61 @@ the trace shows both halves of the problem:
 edges, because a run token cut past the K-token window holds an unknown
 number of 1s; only runs at the top may grow (`-r1`), and it still fails
 (`B:(1)^0 0 1` loops: the cut below a token window again).
+
+With the second fix in (`walkwr.py` as committed: a part-below state that
+is a block, the phases its run may continue from, and a bound on the 1s of
+cells cut back since the run was last lost, paid if the run breaks), the
+prototype still takes none of 32 sampled A-failing sides at K = 6 (24
+unbounded edges, 6 zero cycles, 2 over 25 s). An empirical check says why
+no measure on top of this abstraction will do much: abstracting real walks
+from random words (300 a side, nothing spurious) to K-prefix nodes, with
+each edge's largest exact change of the measure, 32 of 40 sampled sides
+still have a cycle of weight at least 0 outside the glider under every
+measure tried (1s below the prefix, 1s below the top run, cells below the
+top run). One node stands for words whose next steps differ, and the
+worst case over them does not fall.
+
+### 6. The tails are the wall: 212 machines wait only on V [ran]
+
+The table and the walk do not depend on the tails beyond the halts and
+escapes of visits on blanks: the K-prefix least fixpoint covers every visit
+that ends, so tails are there only to show that visits end (Walk's
+induction on the word above a tail). So W and A can be run on the 549
+sides that fail V for want of a finite tail set, with the blank tail's
+halts and escapes alone (`aonly.py` in scratch): 207 pass at K = 7, 8 more
+at K = 9 and 2 by the ranked walk at K = 9; 239 fail A, 89 have a cell
+process cycle, 14 fail W. The 217 sides are on 212 machines, about half of
+the 445 holes (185 of them settle into translated cyclers from random
+starts, 21 always halt, 6 are bouncers). For those machines the walk
+family's whole argument goes through except one claim: that a visit on a
+tail ends.
+
+That claim is equivalent to there being no infinite descent other than
+the escapes: a visit that does not end makes, at each depth, a sub-visit
+that never comes back (the cell processes are finite, so by König an
+endless visit goes endlessly deep), and past the original word each of
+those sub-visits starts on a tail the earlier ones left. Shapes of the
+tail sets (300 tails, 14 sampled sides): mostly many shapes with two or
+more growing runs, `(1)^k 0 (1)^k`, `(1)^k 0 (1)^k 0 (1)^k`,
+`(1)^k 0110 (1)^k 01`, so the left region is a counter that the visits
+increment; only a few are single-run families like `(011)^k`, `(101)^k 1`,
+`0 (011)^k`, `(110)^k 11` (`---1LB_1RC1LC_0LA0LD_1RB0RD R`, 19 shapes).
+Visits on them take time about linear in the tail (179 steps on 27 cells,
+815 on 174), sweeps rather than nested loops.
+
+Two things that do not get around it:
+
+- An induction on the word's length alone breaks on the second sub-visit
+  of a cell (109 of the 217 sides have cell processes with two sub-visits,
+  the rest more; none with one, which would make the induction go through
+  with no tails at all): it runs on what the first left, which can be
+  longer.
+- The other side's walk family would catch an endless descent as its own
+  walk (first arrivals at new depths are its arrivals over blanks), but
+  only if that side passes in full, and then it decides the machine alone.
+
+So what these 212 need is a tail argument that is not a finite list: a
+regular tail language with a proof that visits on it end and stay in it,
+which for counter-shaped tails means symbolic runs with exact counts (shift
+rules through a block, as bouncer deciders use) rather than a
+simulation per tail.

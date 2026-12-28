@@ -18,7 +18,7 @@ import sys
 from walkabs import table, mirror
 from walkref import tc_tail_set
 
-def analyze(spec, K, D=20, out=print, tails=tc_tail_set, ret=False, Rmax=4):
+def analyze(spec, K, D=20, out=print, tails=tc_tail_set, ret=False, Rmax=4, Amax=8):
     T, m = table(spec)
     S_ = 'ABCDEFGH'
     INF = D + 1; LOW = -INF - 1
@@ -37,12 +37,27 @@ def analyze(spec, K, D=20, out=print, tails=tc_tail_set, ret=False, Rmax=4):
         for r in range(1, min(Rmax, K // 2) + 1):
             if all(p[i] == p[i - r] for i in range(r, K)): return p[K - r:]
         return 'P'
+    def start(p):
+        """the state a node with prefix p starts the part below it in"""
+        b = canon(p)
+        if b == 'P': return (None, None, 0)
+        return (b, frozenset([0]), 0 if not any(b) else None)
     def push(s, c):
         """a cell c cut off the bottom of the prefix onto the part below, in state s"""
-        if s == 'P': return 'P', c
-        if c == s[-1]: return (c,) + s[:-1], 0
-        if not any(s): return 'P', c
-        return 'P', INF
+        b, F, a = s
+        if b is None: return s, c
+        r = len(b)
+        if F is None:
+            Fc = frozenset(i for i in range(r) if b[i] == c)
+            if Fc: return (b, Fc, c), 0
+            return s, c
+        F2 = frozenset(i for i in range(r) if b[i] == c and (i + 1) % r in F)
+        if F2:
+            a2 = None if a is None or a + c > Amax else a + c
+            return (b, F2, a2), 0
+        if a is None: return (b, None, 0), INF
+        s2, dd = push((b, None, 0), c)
+        return s2, add(a, dd)
     S = {}; deps = {}; work = []; inwork = set()
     def get(key, reader):
         if key not in S:
@@ -54,9 +69,13 @@ def analyze(spec, K, D=20, out=print, tails=tc_tail_set, ret=False, Rmax=4):
         return S[key]
     def heads(p, s):
         if p: return [(p[0], p[1:], s, 0)]
-        if s == 'P': return [(0, (), 'P', 0), (1, (), 'P', -1)]
-        b = s[0]
-        return [(b, (), s[1:] + (b,), 0), (1 - b, (), 'P', -(1 - b))]
+        b, F, a = s
+        if F is None: return [(0, (), s, 0), (1, (), s, -1)]
+        r = len(b); out = []
+        for x in (0, 1):
+            if all(b[i] == x for i in F): out.append((x, (), (b, frozenset((i + 1) % r for i in F), a), 0))
+            else: out.append((x, (), (b, None, 0), -x))
+        return out
     def proc(q, x, rest, s, d0, reader):
         res = {}; todo = [(q, x, rest, s, d0)]; best = {}
         while todo:
@@ -91,15 +110,18 @@ def analyze(spec, K, D=20, out=print, tails=tc_tail_set, ret=False, Rmax=4):
                     if k not in inwork: work.append(k); inwork.add(k)
     def edge(u, o, d):
         """the bound on the step into node o[:2] from its outcome state o[2]"""
-        c = canon(o[1]); s = o[2]
-        if s == c or s == 'P' or not any(s): return d
+        c = canon(o[1]); b, F, a = o[2]
+        if b is None or F is None: return d
+        r = len(b)
+        if c != 'P' and len(c) == r and any(tuple(b[(i + j) % r] for j in range(r)) == c for i in F): return d
+        if a is not None: return add(d, a)
         return INF
     starts = [(q, ()) for q in rent]
     while True:
         succ = {}; todo = list(starts); seen = set(starts)
         while todo:
             u = todo.pop()
-            outs = proc(u[0], 0, u[1], canon(u[1]), 0, None)
+            outs = proc(u[0], 0, u[1], start(u[1]), 0, None)
             succ[u] = {}
             for o, d in outs.items():
                 if o is None or o == 'E': succ[u][o] = 0; continue
