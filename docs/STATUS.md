@@ -329,10 +329,20 @@ Logs: [`decidability/targets/4x2-structure.md`](../decidability/targets/4x2-stru
   In `N1` a bit carried as the pair `x x̄` is copied and negated by a read,
   and nesting a pair inside a marker bit gives a controlled copy of fixed
   length (the alignment lookup of the `(13, 2)` proof), so `N1` has a gate,
-  reversibly, with garbage riding along as pairs. Missing: a layout that
-  rebuilds itself every few passes. `V37b` is a self-describing staircase;
-  programs of mean below 2 halt or empty on every queue (hand sketch).
-  Nearest prior art: ais523's Insercle. Work in progress.
+  reversibly, with garbage riding along as pairs. Proved in Lean (default
+  build, `propext` + `Quot.sound`):
+  - `Utmost.V37b.cmd_halt_or_empty` ([`v37b-mean.md`](../universality/v37b-mean.md)):
+    `V37b` programs of mean below 2 halt or empty on every queue, with an
+    explicit bound.
+  - `Utmost.BitRuns`: in `N0`/`N1`/`M0`/`M1` a bit read at run `k` writes
+    exactly `k` ones, so one weight of the queue depends on time alone;
+    below mean 2/3 (`N1`), 1/2 (`N0`), 1 (`M0`) every run halts or empties.
+    Above it the queue grows geometrically on a schedule the program fixes.
+  Balanced segment layouts of `N1` (every letter emitting one period) are
+  forced to that threshold and come out affine over GF(2), so a
+  self-rebuilding `N1` layout must compute in a sparse part of a queue that
+  grows on its own schedule, as Insercle does; the missing piece is how the
+  computing part finds its phase again after the filler around it grows.
 - **(12, 2) and (2, 12), 2026-12-28 ([`12x2-2x12-ideas.md`](../universality/12x2-2x12-ideas.md)):**
   Every halt that fits twelve states on the parity-queue layout makes
   halting decidable (equal-length tokens are affine over GF(2); a pop that
