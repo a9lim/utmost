@@ -1,12 +1,12 @@
 import UTMs.Binary13.Complete
-import Upstream.Join
+import Upstream.Halting
 import Universality.M5N4
 
 /-!
 # The universal machine with 5 states and 4 symbols, by the proof upstream
 
-`uniformWitness : Utmost.UniformUTMWitness Utmost.M5N4.machine`, for the
-machine
+`uniformWitness : Utmost.UniformUTMWitness Utmost.M5N4.machine` and
+`words_complete`, for the machine
 
 `1LD1LA2LB3LA_1LA2LB1LA3LE_0LA1RC2RD3RC_1RD2RC1RD3RC_---3RC3RC3LE`
 
@@ -51,55 +51,25 @@ Three facts upstream does not state are needed, and are proved here:
 - the fused program has an even number of deletes, as the register of the
   machine with 5 states needs: `L - m` deletes for `L + m = 2 ^ d` commands,
   `d ≥ 1` (`parity_fused`).
-- the two halting notions agree (`halts_opt`).
+- the two halting notions agree (`halts_opt`, in `Upstream/Halting.lean`).
 
 `uniformWitness` is `noncomputable` for the reason the machine with 13 states
 has: the layout is taken by `Classical.choice`. `encode` itself is a plain
 function of the period and the queue.
+
+`words_complete` says what the machine computes, in the theorem: the words on
+which it halts, from `C` on the blank to their right, are recursively
+enumerable, and every recursively enumerable set reduces to them by a
+primitive recursive map (`UTMs.REComplete`, on Mathlib's `REPred` and
+`Primrec`). The reduction is upstream's, rebuilt with `hw`
+(`fixed_program_complete`); the enumerability holds for every machine here
+(`Upstream.halting_re`, `Upstream/Halting.lean`).
 -/
 
 namespace Upstream.M5N4
 
 open UTMs UTMs.Binary13 List StateTransition
 open Binary14 (Valid)
-
-/-! ## Two notions of halting -/
-
-theorem reaches_opt {α : Type} {f : α → Option α} {a b : α} :
-    Reaches f a b ↔ Utmost.Opt.Reaches f a b := by
-  constructor
-  · intro h
-    induction h using Relation.ReflTransGen.head_induction_on with
-    | refl => exact ⟨0, rfl⟩
-    | head hab _ ih =>
-      obtain ⟨n, hn⟩ := ih
-      refine ⟨n + 1, ?_⟩
-      show (f _).bind (Utmost.Opt.runFor f n) = some _
-      rw [Option.mem_def.mp hab]
-      exact hn
-  · rintro ⟨n, hn⟩
-    induction n generalizing a with
-    | zero =>
-      have hab : a = b := Option.some.inj hn
-      subst hab
-      exact .refl
-    | succ n ih =>
-      have hn' : (f a).bind (Utmost.Opt.runFor f n) = some b := hn
-      cases he : f a with
-      | none => rw [he] at hn'; cases hn'
-      | some c =>
-        rw [he] at hn'
-        exact .head he (ih hn')
-
-/-- Halting upstream and halting in `../lean/Utmost/OptStep.lean`. -/
-theorem halts_opt {α : Type} {f : α → Option α} {a : α} :
-    Halts f a ↔ Utmost.Opt.Halts f a := by
-  rw [UTMs.halts_iff]
-  constructor
-  · rintro ⟨z, hz, hn⟩
-    exact ⟨z, reaches_opt.mp hz, hn⟩
-  · rintro ⟨z, hz, hn⟩
-    exact ⟨z, reaches_opt.mpr hz, hn⟩
 
 /-! ## Upstream's program a group at a time -/
 
@@ -433,5 +403,106 @@ noncomputable def uniformWitness : Utmost.UniformUTMWitness Utmost.M5N4.machine 
   startState := Utmost.M5N4.qR
   encodeTape M q t := encode (hw (toBinary M)).period (Stack.payload (hw (toBinary M)) ⟨q, untape t⟩)
   correct M q t := (universal (toBinary M) ⟨q, untape t⟩).trans (halts_toBinary M q t)
+
+/-! ## What the machine computes
+
+`uniformWitness` takes its tapes from a layout chosen by `Classical.choice`,
+and an encoding alone does not rule out one that writes a halting tape
+exactly when the simulated machine halts. The statements here do, on
+Mathlib's definitions, as `Upstream.M13N2.words_complete` does for the
+machine with 13 states: the words on which the machine with 5 states halts
+form a recursively enumerable set, and every recursively enumerable set
+reduces to it by a primitive recursive map (`UTMs.REComplete`).
+
+The reduction is upstream's (`UTMs.Binary13.fixed_program_complete`), with
+the layout `hw` in place of upstream's `hardware`. Upstream's theorem names
+its program only inside an existential, which says nothing of its groups, so
+it is rebuilt here: `Stack.halts` and `Stack.payload_primrec` hold for any
+layout, `hw`'s groups are positive (`hw_pos`) and its queues are `Good`
+(`Device.good`), which is what `halts_input` asks. The recursive
+enumerability of halting is `Upstream.halts_re`, for every machine here.
+
+- `fixed_program_complete`: one register `reg`, and the queues behind it.
+- `words_complete`: words over the four symbols, read left to right, with
+  the head on the blank to their right, in `C`.
+- `halting_complete`: all states and finite tapes.
+-/
+
+/-- The word `w`, read left to right, and the head on the blank to its
+    right. -/
+def input (w : List (Fin 4)) : Utmost.Tape 4 := ⟨w.reverse, Utmost.blank 4, []⟩
+
+/-- The tape `Utmost.M5N4.tape reg w 1` as a word read left to right: the
+    queue, one mark, the register and the end. -/
+def written (reg w : List Bool) : List (Fin 4) :=
+  ((Utmost.M5N4.Sym.x :: (reg.map Utmost.M5N4.Sym.bit ++ [Utmost.M5N4.Sym.x])).map
+      Utmost.M5N4.sym ++ w.map fun b => Utmost.M5N4.sym (.bit b)).reverse
+
+theorem tape_written (reg w : List Bool) :
+    Utmost.M5N4.tape reg w 1 = input (written reg w) := by
+  simp [Utmost.M5N4.tape, input, written, Utmost.Tape.atR]
+
+/-- The run of `../lean/Universality/M5N4.lean` that ends in 25 steps, on
+    the word `2 1 3 2 3`: the queue `0 1` with its front by the mark, the
+    register `1` and the end. -/
+example : Utmost.HaltsFrom Utmost.M5N4.machine Utmost.M5N4.qR (input [2, 1, 3, 2, 3]) :=
+  ⟨25, by decide⟩
+
+theorem input_primrec : Primrec input :=
+  tape_primrec_mk Primrec.list_reverse (Primrec.const _) (Primrec.const [])
+
+theorem written_primrec (reg : List Bool) : Primrec (written reg) :=
+  Primrec.list_reverse.comp (Primrec.list_append.comp (Primrec.const _)
+    (Primrec.list_map Primrec.id
+      ((Primrec.dom_bool fun b => Utmost.M5N4.sym (.bit b)).comp Primrec.snd).to₂))
+
+theorem words_re :
+    REPred fun w : List (Fin 4) =>
+      Utmost.HaltsFrom Utmost.M5N4.machine Utmost.M5N4.qR (input w) :=
+  halts_re _ _ input_primrec
+
+theorem program_re (reg : List Bool) :
+    REPred fun w : List Bool =>
+      Utmost.HaltsFrom Utmost.M5N4.machine Utmost.M5N4.qR (Utmost.M5N4.tape reg w 1) :=
+  halts_re _ _ ((input_primrec.comp (written_primrec reg)).of_eq fun w => (tape_written reg w).symm)
+
+/-- One register, and the queues behind it: the queues on which the machine
+    halts are a complete recursively enumerable set. -/
+theorem fixed_program_complete :
+    ∃ reg : List Bool, REComplete fun w : List Bool =>
+      Utmost.HaltsFrom Utmost.M5N4.machine Utmost.M5N4.qR (Utmost.M5N4.tape reg w 1) := by
+  obtain ⟨Q, M, q, iw, hiw, h⟩ := Binary.Realizable.of_partrec universalEval_partrec
+  refine ⟨(fused (hw M).period.groups).tail, ?_⟩
+  refine universalEval_complete.transfer (program_re _)
+    (f := fun n => (Stack.payload (hw M) (Binary.input q (iw n))).tail.map not)
+    (Primrec.list_map (Primrec.list_tail.comp ((Stack.payload_primrec (hw M) q).comp hiw))
+      (Primrec.not.comp Primrec.snd).to₂) ?_
+  intro n
+  have hg : Good (Stack.payload (hw M) (Binary.input q (iw n))) := Device.good (hw M) _
+  exact ((h n).symm.trans (Stack.halts (hw M) _).symm).trans (halts_input _ (hw_pos M) hg).symm
+
+/-- The words on which the machine halts, from `C` on the blank to their
+    right, are recursively enumerable, and every recursively enumerable set
+    reduces to them by a primitive recursive map. -/
+theorem words_complete :
+    REComplete fun w : List (Fin 4) =>
+      Utmost.HaltsFrom Utmost.M5N4.machine Utmost.M5N4.qR (input w) := by
+  obtain ⟨reg, h⟩ := fixed_program_complete
+  exact h.transfer words_re (written_primrec reg) fun w => by rw [tape_written]
+
+/-- The halting problem of the machine, over every state and finite tape. -/
+theorem halting_complete :
+    REComplete fun x : Fin 5 × Utmost.Tape 4 => Utmost.HaltsFrom Utmost.M5N4.machine x.1 x.2 :=
+  words_complete.transfer (halting_re _) ((Primrec.const Utmost.M5N4.qR).pair input_primrec)
+    fun _ => Iff.rfl
+
+theorem words_undecidable :
+    ¬ ComputablePred fun w : List (Fin 4) =>
+      Utmost.HaltsFrom Utmost.M5N4.machine Utmost.M5N4.qR (input w) :=
+  words_complete.undecidable
+
+theorem halting_undecidable :
+    ¬ ComputablePred fun x : Fin 5 × Utmost.Tape 4 => Utmost.HaltsFrom Utmost.M5N4.machine x.1 x.2 :=
+  halting_complete.undecidable
 
 end Upstream.M5N4

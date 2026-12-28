@@ -204,6 +204,53 @@ Two files, one per package.
 Table consequences (for the lead): `(5, 4)` goes from `C!` to `U★`, and
 `(6, 4)` and `(7, 4)` from `U` to `U·`; 28 open cells.
 
+### 4.1 What the machine computes: RE-completeness [kernel-checked]
+
+`uniformWitness` has a `noncomputable` encoder, and an encoder alone does not
+rule out a cheat (one writing a halting tape exactly when the source halts
+would make any machine "universal"). `(13, 2)` closes that with
+`REComplete`; `(5, 4)` now has the same statement, and both halves are proved.
+
+- **Hardness (the half that carries the meaning).** Upstream's
+  `fixed_program_complete` is `∃ P, REComplete …` with `P` from `hardware`,
+  chosen by `Classical.choice`, so nothing about its groups can be read off it,
+  and it can't be reused as is. But every piece of its proof is generic in the
+  layout: `Binary.Realizable.of_partrec universalEval_partrec` gives a binary
+  machine `M`, a start `q` and a primitive recursive `iw` with `Halts M.step
+  (Binary.input q (iw n)) ↔ (universalEval n).Dom`; `Stack.halts D` and
+  `Stack.payload_primrec D q` hold for any `D : Stack.Hardware M`. With `D :=
+  hw M`, the groups are positive (`hw_pos`) and the payloads Good
+  (`Device.good`), which is exactly what `halts_input` asks, so the chain
+  `(universalEval n).Dom ↔ Halts M.step … ↔ Halts step (start (word D …)) ↔
+  HaltsFrom PQ54 qR (encode D.period (payload …))` goes through for every
+  `n`. The map `n ↦ (payload D (Binary.input q (iw n))).tail.map not` is
+  primitive recursive (`list_map`, `list_tail`, upstream's
+  `payload_primrec`), and the fixed register is `(fused D.period.groups).tail`.
+- **Membership.** No Mathlib computability of `Utmost.TM` existed; it now does,
+  for every machine, in `lean-upstream/Upstream/Halting.lean`. `machineOf M`
+  is the same table in upstream's model (`UTMs.Machine (Fin n) (Fin m)`, a
+  halt is an instruction with no next state), `step_cfg` says one step here is
+  one step there, `simulates` (upstream's run simulated by `M.ostep`, which
+  takes its halt as one extra step) and `halts_cfg : HaltsFrom M q t ↔
+  Halts (machineOf M).step (cfg q t)`. `Utmost.Tape n` is `Primcodable`
+  through `(left, head, right)`, and upstream's `Machine.halting_re` gives
+  `halting_re M : REPred fun (q, t) => HaltsFrom M q t`; `halts_re M q hf`
+  for a primitive recursive family of tapes. `reaches_opt`/`halts_opt` moved
+  there from `M5N4.lean`, since they are generic.
+- **Statements** (`Upstream.M5N4`):
+  `fixed_program_complete : ∃ reg, REComplete fun w : List Bool =>
+  HaltsFrom machine qR (tape reg w 1)` (one register, queues vary);
+  `words_complete : REComplete fun w : List (Fin 4) => HaltsFrom machine qR
+  (input w)`, with `input w := ⟨w.reverse, 0, []⟩` (the word read left to
+  right, head on the blank to its right, state `C`); `halting_complete` over
+  `Fin 5 × Utmost.Tape 4`; `words_undecidable`, `halting_undecidable`. The
+  word form comes from the fixed-program form by `transfer` along `written
+  reg`, the tape's word read left to right (`tape_written`), and the kernel
+  runs one word (`input [2, 1, 3, 2, 3]` halts in 25 steps).
+- `#print axioms`: `propext`, `Classical.choice`, `Quot.sound` for all of
+  them, as for `Upstream.M13N2.words_complete`. `lake build` in
+  `lean-upstream`: 2,699 jobs, passing.
+
 ## 5. `(4, 4)`: what it would take [account]
 
 `PQ54` uses all 20 slots: five jobs, each a state. `A`/`B` carry the
