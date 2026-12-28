@@ -10,6 +10,16 @@ no route accepts and no Rust certificate settles, with the certificates that
 `decidability/docket4x2/trailcert.py` emits for them. The checks run in the
 kernel. The first has its trail on the left. No frontier cell rests on this
 file.
+
+The fourth, `m3`, fails Typed's check 2 and passes the check with growth and
+rank of `Utmost/Grow.lean` (`grows := true`). With the trail on the left, the
+run of the visit in state `C` to a trail of type `2` (a `1` before a rest of
+type `1`) makes a visit in `A` to type `1`, which may add a cell, and then a
+visit in `A` to type `2`, which has no nest; Typed's `cond` refuses that.
+After a growth of one cell the rest is as long as the word the visit began
+with, and the second visit has rank `0`, below the `1` of the first, so the
+induction on length and then rank covers it. The walk family does not take
+this machine.
 -/
 
 namespace Decidability.TrailSamples
@@ -114,5 +124,41 @@ theorem m2_check : Trail.check m2 m2_cert = true := by
 
 theorem m2_decided : MachineDecidedBy m2 (Trail.decide m2 m2_cert) :=
   Trail.decided m2_check
+
+/-- Standard-format TM (4, 2): `---0LB_0LC0LC_0RD1LA_1RD0LA` -/
+def m3 : Utmost.TM 4 2 where
+  trans q s := match q.val, s.val with
+  | 0, 0 => .halt
+  | 0, 1 => .step ⟨0, by omega⟩ .L ⟨1, by omega⟩
+  | 1, 0 => .step ⟨0, by omega⟩ .L ⟨2, by omega⟩
+  | 1, 1 => .step ⟨0, by omega⟩ .L ⟨2, by omega⟩
+  | 2, 0 => .step ⟨0, by omega⟩ .R ⟨3, by omega⟩
+  | 2, 1 => .step ⟨1, by omega⟩ .L ⟨0, by omega⟩
+  | 3, 0 => .step ⟨1, by omega⟩ .R ⟨3, by omega⟩
+  | 3, 1 => .step ⟨0, by omega⟩ .L ⟨0, by omega⟩
+  | _, _ => .halt
+
+def m3_cert : Trail.Cert 4 2 :=
+  { left := true
+    btb := ⟨[[some 0, some 1], [none, some 2], [none, some 0]],
+      [[true, true, true, false], [true, true, true, false], [true, true, true, false]],
+      [[.halts, .returns 3 1, .returns 3 0, .never], [.returns 3 2, .returns 3 1, .halts, .never], [.returns 3 2, .halts, .returns 3 0, .never]],
+      [[none, none, none, none], [none, none, none, none], [none, none, none, none]],
+      [[true, false, true, false], [false, true, true, false], [true, true, false, false]]⟩
+    btop := [true, true, true, true, false, false, false, true, false, false, false, true]
+    K := 3
+    wtb := ⟨[[some 1, some 0], [none, some 2], [none, some 3], [none, some 1]],
+      [[true, true, true, false], [true, true, true, false], [true, true, true, false], [true, true, true, false]],
+      [[.escapes, .escapes, .escapes, .never], [.halts, .escapes, .returns 3 1, .never], [.escapes, .returns 3 2, .halts, .never], [.returns 3 3, .halts, .escapes, .never]]⟩
+    wtop := [true, true, true, true, false, false, false, true, false, false, false, true, false, false, false, true]
+    grows := true
+    grow := [[0, 1, 0, 2], [1, 0, 0, 2], [0, 0, 1, 2]]
+    rank := [[0, 0, 0, 0], [0, 0, 0, 0], [0, 0, 1, 0]] }
+
+theorem m3_check : Trail.check m3 m3_cert = true := by
+  decide +kernel
+
+theorem m3_decided : MachineDecidedBy m3 (Trail.decide m3 m3_cert) :=
+  Trail.decided m3_check
 
 end Decidability.TrailSamples

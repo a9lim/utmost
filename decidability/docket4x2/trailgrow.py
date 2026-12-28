@@ -21,7 +21,7 @@ from trailground import comps_of, ground
 
 INF = 10 ** 9
 
-def ground2(s, CAP=6):
+def ground2(s, CAP=6, cols=False):
     comps = comps_of(s)
     keys = {(c['t'], c['q']) for c in comps}
     # nest as Typed
@@ -102,6 +102,19 @@ def ground2(s, CAP=6):
             r = s.v(q, (), BLANK)
             if r[0] == 'N':
                 why.add('anchor')
+    if cols:
+        # what trailcert.py emits for lean/Utmost/Grow.lean: the growth capped
+        # at 2 (2: two cells or more, or unbounded; the checks only tell 0, 1
+        # and more apart) and a rank falling along every edge (longest path)
+        rank = {}
+        def rk(u):
+            if u not in rank:
+                rank[u] = 1 + max(rk(v) for v in edges[u]) if edges[u] else 0
+            return rank[u]
+        if 'rank-cycle' not in why:
+            for k in keys:
+                rk(k)
+        return sorted(why), nest, {k: min(v, 2) for k, v in g.items()}, rank
     return sorted(why)
 
 if __name__ == '__main__':

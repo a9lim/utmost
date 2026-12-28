@@ -1,13 +1,21 @@
 #!/usr/bin/env python3
 """A trail table as a certificate of `lean/Utmost/Trail.lean`.
 
-    trailcert.py FILE [LIMIT] > Out.lean     one machine a line, first field the spec
+    trailcert.py FILE [LIMIT] > Out.lean      one machine a line, first field the spec
+    trailcert.py --list FILE > PASS.tsv       which machines pass, on which side, by
+                                              which check 2 (decidability/data/4x2-trail-pass.tsv)
+    trailcert.py --emit PASS.tsv LEANROOT [CHUNK]
+        the pass list as LEANROOT/Generated/Trail/Part<i>.lean, CHUNK machines each,
+        for `lake build TrailBatch`
 
 Notes: ../targets/4x2-trail.md. For each machine, the first side on which
 `trail.py` finds a table and `trailground.py` passes check 2 gives a
 `Utmost.Trail.Cert`: the blank half as a table of `Utmost/Typed.lean` with
 the columns `nest` and `level` computed as `trailground.py` does, the wall
 half as a `WTable`, each with the pairs of the walk, and the anchor bound.
+Where neither side passes Typed's check 2, the first side whose table passes
+the growth check of `trailgrow.py` gives a certificate with `grows := true`
+and the columns `grow` and `rank` of `Utmost/Grow.lean`.
 The file states for each machine that the checks pass, by `decide +kernel`,
 and that the machine is decided. Nothing is proved here; Lean checks.
 """
@@ -17,6 +25,7 @@ import sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from trail import find, BLANK, WALL, parse  # noqa: E402
 from trailground import comps_of, ground  # noqa: E402
+from trailgrow import ground2  # noqa: E402
 
 
 def machine_lean(spec, name):
@@ -63,7 +72,7 @@ def opt(v):
     return 'none' if v is None else 'some %d' % v
 
 
-def cert(s, side):
+def cert(s, side, grows=False):
     m = s.m
     used = sorted({t for (t, _) in s.step} | {t for (_, t) in s.step.items()} |
                   {t for (t, _) in s.ans} | {t for (_, t) in s.good} | {0, 1} |
@@ -150,14 +159,114 @@ def cert(s, side):
             k = anchor_steps(s.T, q)
             K = max(K, k)
     bool_list = lambda bs: lean_list(['true' if b else 'false' for b in bs])
+    extra = ''
+    if grows:
+        why, nest2, g2, rank2 = ground2(s, cols=True)
+        assert not why, why
+        assert nest2 == nest
+        bgrow = [lean_list([str(g2.get((t, q), 2)) for q in range(m)]) for t in blank]
+        brank = [lean_list([str(rank2.get((t, q), 0)) for q in range(m)]) for t in blank]
+        extra = '\n    grows := true\n    grow := %s\n    rank := %s' % (lean_list(bgrow), lean_list(brank))
     return ('{ left := %s\n    btb := ⟨%s,\n      %s,\n      %s,\n      %s,\n      %s⟩\n'
-            '    btop := %s\n    K := %d\n    wtb := ⟨%s,\n      %s,\n      %s⟩\n    wtop := %s }') % (
+            '    btop := %s\n    K := %d\n    wtb := ⟨%s,\n      %s,\n      %s⟩\n    wtop := %s%s }') % (
         'true' if side == 'L' else 'false',
         lean_list(bstep), lean_list(bent), lean_list(bansl), lean_list(bnest), lean_list(blev),
-        bool_list(btop), K, lean_list(wstep), lean_list(went), lean_list(wansl), bool_list(wtop))
+        bool_list(btop), K, lean_list(wstep), lean_list(went), lean_list(wansl), bool_list(wtop), extra)
+
+
+def classify(spec):
+    """(side, check, search): the first side whose trail table passes Typed's
+    check 2 ('typed'), else the first whose passes the growth check ('grow');
+    None if neither side's does."""
+    found = []
+    for side in ('L', 'R'):
+        s, why = find(spec, side, 120)
+        if s is None:
+            continue
+        if not ground(s)[0]:
+            return side, 'typed', s
+        found.append((side, s))
+    for side, s in found:
+        if not ground2(s):
+            return side, 'grow', s
+    return None
+
+
+def entry(spec, side, check, name, s=None):
+    """A machine, its certificate, the kernel's check and the theorem."""
+    if s is None:
+        s, why = find(spec, side, 120)
+        assert s is not None, (spec, side, why)
+    return '\n\n'.join([
+        machine_lean(spec, name),
+        'def %s_cert : Trail.Cert %d 2 :=\n  %s' % (name, s.m, cert(s, side, check == 'grow')),
+        'theorem %s_check : Trail.check %s %s_cert = true := by\n  decide +kernel' % (name, name, name),
+        'theorem %s_decided : MachineDecidedBy %s (Trail.decide %s %s_cert) :=\n'
+        '  Trail.decided %s_check' % (name, name, name, name, name)]) + '\n'
+
+
+def walk_pass(path):
+    here = os.path.dirname(os.path.abspath(__file__))
+    p = os.path.join(here, '..', 'data', '4x2-walk-pass.tsv')
+    return {line.split('\t')[0] for line in open(p)}
+
+
+def list_main(path):
+    walk = walk_pass(path)
+    print('machine\tside\tcheck\tnot in walk')
+    tally = {}
+    for line in open(path):
+        spec = line.split()[0]
+        if spec == 'machine':
+            continue
+        c = classify(spec)
+        key = c[1] if c else 'no'
+        tally[key] = tally.get(key, 0) + 1
+        if c:
+            new = spec not in walk
+            tally[key + (' new' if new else ' walk too')] = tally.get(key + (' new' if new else ' walk too'), 0) + 1
+            print('%s\t%s\t%s\t%s' % (spec, c[0], c[1], 'new' if new else ''), flush=True)
+    print(tally, file=sys.stderr)
+
+
+def pass_rows(path):
+    rows = []
+    for line in open(path):
+        f = line.rstrip('\n').split('\t')
+        if f[0] != 'machine':
+            rows.append((f[0], f[1], f[2]))
+    return rows
+
+
+def emit_main(path, root, chunk):
+    rows = pass_rows(path)
+    os.makedirs(os.path.join(root, 'Generated', 'Trail'), exist_ok=True)
+    parts = []
+    for j in range(0, len(rows), chunk):
+        part = 'Part%d' % (j // chunk)
+        parts.append(part)
+        out = ['import Utmost.Trail', '', '/-!',
+               'Emitted by `decidability/docket4x2/trailcert.py --emit` from rows %d to %d of '
+               '`decidability/data/4x2-trail-pass.tsv`:\nthe trail family decides each machine, '
+               'its certificate checked in the kernel.' % (j + 1, min(j + chunk, len(rows))),
+               '-/', '', 'set_option maxRecDepth 100000', 'set_option maxHeartbeats 0', '',
+               'namespace Generated.Trail.%s' % part, '', 'open Utmost', '']
+        for i, (spec, side, check) in enumerate(rows[j:j + chunk]):
+            out.append(entry(spec, side, check, 't%d' % (j + i + 1)))
+        out.append('end Generated.Trail.%s' % part)
+        open(os.path.join(root, 'Generated', 'Trail', part + '.lean'), 'w').write('\n'.join(out) + '\n')
+    open(os.path.join(root, 'Generated', 'Trail.lean'), 'w').write(
+        ''.join('import Generated.Trail.%s\n' % p for p in parts) +
+        '\n/-! The %d machines of `decidability/data/4x2-trail-pass.tsv`, decided by the trail family. -/\n'
+        % len(rows))
+    print('%d machines in %d parts' % (len(rows), len(parts)), file=sys.stderr)
 
 
 def main():
+    if sys.argv[1] == '--list':
+        return list_main(sys.argv[2])
+    if sys.argv[1] == '--emit':
+        return emit_main(sys.argv[2], sys.argv[3], int(sys.argv[4]) if len(sys.argv) > 4 else 50)
     path = sys.argv[1]
     limit = int(sys.argv[2]) if len(sys.argv) > 2 else 10 ** 9
     out = ['import Utmost.Trail', '', 'namespace TrailCerts', '', 'open Utmost', '']

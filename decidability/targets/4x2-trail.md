@@ -178,3 +178,42 @@ other 78 are the `no table` and `cond` rows of section 2.
   a cycle (pigeonhole, `exists_repeat_nat`). Otherwise the wall walk; at an
   escape, simulate to the head's right neighbour (fuel from `V`) and start
   again with one cell fewer to the right.
+
+## 5. Kernel batch and growth [open]
+
+Started 2026-12-27 (night lane). Two targets: every machine of the 5,836
+whose trail passes, checked in the kernel (`lake build TrailBatch`, emitted
+like `WalkBatch`), and the growth check of section 4 in Lean.
+
+- `trailcert.py --list FILE` writes the pass list
+  (`data/4x2-trail-pass.tsv`: machine, side, `typed` or `grow`, and `new`
+  where the walk family does not take the machine); `--emit PASS LEANROOT`
+  writes `lean/Generated/Trail/Part<i>.lean`. Typed's check 2 on either side
+  first, then the growth check on either side.
+- Growth in Lean, the design [hand]: growth values only need `0`, `1` and
+  "two or more" (a visit with growth 2 or more makes every later visit
+  without a nest fail, and so does anything that calls it before a return),
+  so `trailgrow.py`'s cap of 6 and a cap of 2 pass the same tables. The
+  measure is lexicographic: the length bound `ℓ`, then a rank of the visit.
+  A visit without a nest made after visits that grew the rest by `S`: `S = 0`
+  is at length `ℓ` (the outer induction), `S = 1` at `ℓ + 1`, the length of
+  the visit itself, with a smaller rank (the inner one). The growth lemma
+  (`Len w ℓ → Len w' (ℓ + g)`) generalizes `Typed.level_len`, by induction
+  on steps; for a blank word (`x` blank, rest of type 0, `ℓ = 0`) the run
+  needs `S + 1 ≤ g`, or `S = 0` with a blank left on the cell.
+- Growth in Lean [lean]: [`lean/Utmost/Grow.lean`](../../lean/Utmost/Grow.lean),
+  zero `sorry`, about 500 lines; nothing in `Typed.lean` changed (editing it
+  would rebuild everything above it, the emitted `(2, 3)` table included).
+  `Grows` keeps Typed's `anchor` and `depth` and replaces `cond` and `level`
+  with `cond` over a count `S` (`cwalk`, `condOK`) and `grow` (`gwalk`,
+  `endOK`); `grow_len` is the growth lemma, `ends_of_len` the double
+  induction, `lemma2g` the conclusion `EndsAll` (every visit to a typed word
+  ends unless the table says `never`). `Trail.lean` now asks of a check 2
+  only `EndsAll`: `blank_ends`, `blank_front` and `blankHalf` take it, and
+  `Trail.Cert` has `grows` (default `false`), `grow` and `rank` (default
+  `[]`), so old certificates are unchanged. `lemma2g` uses
+  `Classical.choice` through `Typed.lemma1`, as `Typed.lemma2` does;
+  `grows_of_growB` only `propext` and `Quot.sound`.
+- First kernel checks of `grow` certificates [ran]: the first 8 `grow` rows
+  of the pass list pass `decide +kernel`, about 4 s each (Typed's take
+  about 1 s).
