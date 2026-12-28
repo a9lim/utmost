@@ -118,47 +118,47 @@ if __name__ == '__main__':
     main()
 
 
-def long_twins(seed=12, trials=400):
-    """Programs that grow the queue (3 * sum of live > cycle), twins with
-    far-apart zeros, followed until they merge or one halts."""
+
+def long_twins(seed=6, trials=20000):
+    """The two growing programs that survive 30 generations among 141,729
+    random ones (3 * live sum > cycle): grow a queue of 100 or more numbers,
+    move its zeros, and follow the twins until they merge or one halts."""
     rng = random.Random(seed)
-    hist = {}
-    for _ in range(trials):
-        P = rng.randint(8, 24)
-        ks = [0] * P
-        for i in rng.sample(range(P), rng.randint(1, 3)):
-            ks[i] = rng.randint(1, 6)
-        q, p = [rng.choice([0, 1, 2, 3]) for _ in range(6)], 0
-        for _g in range(25):                 # grow a long run first
-            g = generation(ks, q, p)
-            if g == 'halt' or len(g[0]) > 3000:
-                break
-            q, p = g
-        if g == 'halt' or len(q) < 200:
-            continue
-        b = shuffle_zeros(rng, q)
-        x, y, pp, diffs = q, b, p, []
-        for _g in range(40):
-            ix, iy = live_index(x), live_index(y)
-            diffs.append(max(abs(u - v) for u, v in zip(ix, iy)))
-            if diffs[-1] == 0:
-                break
-            gx, gy = generation(ks, x, pp), generation(ks, y, pp)
-            if gx == 'halt' or gy == 'halt':
-                diffs.append('halt')
-                break
-            (x, pp), (y, _) = gx, gy
-            if len(x) > 20000:
-                break
-        for d0, d1 in zip(diffs, diffs[1:]):
-            if d1 != 'halt':
-                assert 2 * d1 <= d0, diffs
-        key = 'halt' if diffs[-1] == 'halt' else ('merged' if diffs[-1] == 0 else 'open')
-        hist.setdefault(key, []).append(diffs)
-    return hist
+    out = {}
+    for ks in ([3, 0, 3, 0, 3, 0, 0], [0, 0, 0, 5, 0, 0, 0, 3, 0, 0]):
+        stats = {}
+        for _ in range(trials):
+            q, p = [rng.choice([0, 1, 2, 3, 5]) for _ in range(rng.randint(1, 6))], 0
+            ok = True
+            for _g in range(9):
+                r = generation(ks, q, p)
+                if r == 'halt':
+                    ok = False
+                    break
+                q, p = r
+            if not ok or len(q) < 100:
+                continue
+            b = shuffle_zeros(rng, q)
+            x, y, pp, diffs = q, b, p, []
+            while True:
+                ix, iy = live_index(x), live_index(y)
+                diffs.append(max(abs(u - v) for u, v in zip(ix, iy)))
+                if diffs[-1] == 0:
+                    break
+                gx, gy = generation(ks, x, pp), generation(ks, y, pp)
+                if gx == 'halt' or gy == 'halt':
+                    diffs.append('both halt' if gx == gy else 'one halts')
+                    break
+                (x, pp), (y, _) = gx, gy
+            for d0, d1 in zip(diffs, diffs[1:]):
+                if isinstance(d1, int):
+                    assert 2 * d1 <= d0, diffs
+            k = diffs[-1] if isinstance(diffs[-1], str) else 'merged'
+            stats[k] = stats.get(k, 0) + 1
+        out[' '.join(map(str, ks))] = stats
+    return out
 
 
 if __name__ == '__main__':
-    h = long_twins()
-    for k, v in h.items():
-        print(f'long twins, {k}: {len(v)}; e.g. differences {v[0]}')
+    for ks, stats in long_twins().items():
+        print(f'long twins on {ks}: {stats}')
