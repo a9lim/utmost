@@ -183,6 +183,12 @@ periodic words, so a lower bound). On the 96 misses
   input's length), which no family in `lean/Utmost/` has; for the last
   three the growth may be linear with a large constant.
 
-So the lex-weight prototype (`lexlp.py`, section 4) was aimed at the right
-machines but cannot work inside one extent certificate: its stage 2 would
-need weights that grow with the counter, not a second linear bound.
+A dead end this explains: a two-stage lexicographic weight (`lexlp.py`,
+scratch: an LP for weights that fall strictly on some walk edges and never
+rise, those edges dropped, a second LP on the rest) on
+`---0LB_1LC0LC_1RD1LA_1RC0LD` R. With the chain `(0)`, `(010)`, `(011)` as
+classes (139) stage 1 makes 104 of 260 edges strict at K = 3 and 152 of 323
+at K = 4, and stage 2 finds no strict edge (an SCC of 7 nodes:
+`B:010|101`, `C:001|116`, `C:101|116`, `D:000|*`). A fixed number of
+linear weights, lexicographic, bounds a walk by a polynomial in its
+length, so it could not reach the exponential walks anyway.
