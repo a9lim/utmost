@@ -188,3 +188,26 @@ regular tail language with a proof that visits on it end and stay in it,
 which for counter-shaped tails means symbolic runs with exact counts (shift
 rules through a block, as bouncer deciders use) rather than a
 simulation per tail.
+
+Bigger caps do not find a finite set. On the 516 sides still past 1000
+tails, a cap of 20,000 with 20,000-step visits leaves none finite (260 past
+20,000, 256 with a visit that does not end in 20,000 steps). The visits that
+do not end are translated cyclers going left whose back-and-forth is wider
+than the window of 8 cells (`0LA1LB_0RC1RB_1LA0RD_0RB--- R` writes
+`(0)^n 1` at a quarter cell a step), escapes a wider window would catch,
+but that only lets the closure run on. Among the 217 sides, 124 have no
+tail of 20 cells or more among their first 200 (the set grows in kinds, not
+in length: several short runs that vary independently), 31 have one
+growing run, 46 two, 16 three or more.
+
+A two-sided argument (not built) would drop the tails altogether. An
+endless left visit goes endlessly deep, so the head keeps reaching blanks
+with only blanks to its left: those first arrivals are the other side's
+walk over blanks, and each of its steps either comes back down (a visit
+that ends, so the other side's table covers it, tails or not) or goes back
+up past where the endless visit began, which contradicts its being
+endless. So if the other side's walk passes A and W, the endless visit
+meets that side's glider, which the decider can stop on, and neither
+side's tails are needed (nor the other side's visit cell check). It takes
+both sides passing their walks, though: 5 of the 445 holes do with tails
+left free, 4 of them not already among the five above.
