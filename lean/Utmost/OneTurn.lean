@@ -209,7 +209,7 @@ theorem lcross_of_depth {n : Nat} {M : TM m n} {c : PConf m n} {T : Nat} (hT : H
       have e2 := hd2.pos
       have f1 := far t1 s hs1 (by omega)
       have f2 := far s t2 hs2 (by omega)
-      omega)
+      constructor <;> omega)
   have e : lcross M c β 0 = 0 := rfl
   omega
 
@@ -291,7 +291,7 @@ theorem walk_end {M : TM m 2} {q : Fin m} (H : Loop M q) {p : Fin m} {i : Nat}
 /-- If the walk reaches `q`, it does so in fewer than `m` steps. -/
 theorem walk_lt {M : TM m 2} {q : Fin m} (H : Loop M q) {p : Fin m} {i : Nat}
     (h : walk M p i = some q) : i < m := by
-  apply Classical.byContradiction
+  apply Decidable.byContradiction
   intro hi
   obtain ⟨a, b, hab, hb, he⟩ := exists_repeat (fun j => (walk M p j).getD q)
   obtain ⟨sa, hsa⟩ := walk_some_of_le h (show a ≤ i by omega)
@@ -325,7 +325,7 @@ theorem eat_next {M : TM m 2} {q p0 : Fin m} {i0 : Nat} (H : Loop M q)
     rcases sym_cases (c.f c.p) with hz | ho
     · -- the turn
       have hpx : c.p = x - 1 := by
-        apply Classical.byContradiction
+        apply Decidable.byContradiction
         intro hne
         have := hone c.p (by omega) hph
         rw [hz] at this
@@ -412,7 +412,7 @@ theorem depth_eat {M : TM m 2} {q p0 : Fin m} {i0 : Nat} (H : Loop M q)
     have hs := hi_succ M c t
     have hp := p_le_hi M c t
     have e2 : (iter M (t + 1) c).p = (next M (iter M t c)).p := rfl
-    apply Classical.byContradiction
+    apply Decidable.byContradiction
     intro hbad
     cases hM : M.trans (iter M t c).q ((iter M t c).f (iter M t c).p) with
     | halt =>
@@ -486,30 +486,18 @@ theorem inv {M : TM m 2} {q : Fin m} (H : Loop M q)
       · rw [h1]
         have := ahead_succ_le c.f E (hi M c t)
         omega
+    -- (`hb2` and `hb3` are implications, which omega would split classically
+    -- if they were in context; they are proved where they are used)
     have hb2 : hi M c (t + 1) = hi M c t → base M c E e (t + 1) = base M c E e t := by
       intro h1
       unfold base
       rw [h1]
-    have hb3 : hi M c (t + 1) = hi M c t + 1 → c.f (hi M c t + 1) = 1 →
-        base M c E e (t + 1) < base M c E e t := by
-      intro h1 h2
-      unfold base
-      rw [h1]
-      have hlt : hi M c t < E := by
-        apply Classical.byContradiction
-        intro hn
-        have := hE (hi M c t + 1) (by omega)
-        rw [h2] at this
-        exact absurd this (by decide)
-      have := ahead_succ_lt c.f hlt (fun hbl => by
-        rw [h2] at hbl
-        exact absurd hbl (by decide))
-      omega
     cases hM : M.trans (iter M t c).q ((iter M t c).f (iter M t c).p) with
     | halt =>
       rw [next_of_halt hM] at e2 e3 e5
-      have e4 : hi M c (t + 1) = hi M c t := by omega
+      have e4 : hi M c (t + 1) = hi M c t := by clear hb2; omega
       have e6 := hb2 e4
+      clear hb2
       refine ⟨?_, ?_, ?_⟩
       · rw [e6, e3]; exact ih.blank
       · rw [e6, e2]; exact ih.above
@@ -523,8 +511,9 @@ theorem inv {M : TM m 2} {q : Fin m} (H : Loop M q)
         have hd : (Dir.L).delta = -1 := rfl
         rw [hd] at hp'
         obtain ⟨hq, hf1, hw, hqq⟩ := left_step H hM
-        have e4 : hi M c (t + 1) = hi M c t := by omega
+        have e4 : hi M c (t + 1) = hi M c t := by clear hb2; omega
         have e6 := hb2 e4
+        clear hb2
         have hf : ∀ y, (next M (iter M t c)).f y = (iter M t c).f y := by
           intro y
           by_cases hy : y = (iter M t c).p
@@ -556,6 +545,7 @@ theorem inv {M : TM m 2} {q : Fin m} (H : Loop M q)
       | R =>
         have hd : (Dir.R).delta = 1 := rfl
         rw [hd] at hp'
+        clear hb2
         have ha := ih.above
         have hfo : ∀ y, y ≠ (iter M t c).p → (iter M (t + 1) c).f y = (iter M t c).f y := by
           intro y hy
@@ -575,18 +565,33 @@ theorem inv {M : TM m 2} {q : Fin m} (H : Loop M q)
             · refine Or.inr (Or.inr ⟨by omega, ?_⟩)
               rw [hpn, hfn]
               exact h0
-            · have hlt := hb3 hnew h1
+            · have hlt : base M c E e (t + 1) < base M c E e t := by
+                unfold base
+                rw [hnew]
+                have hlt : hi M c t < E := by
+                  apply Decidable.byContradiction
+                  intro hn
+                  have := hE (hi M c t + 1) (by omega)
+                  rw [h1] at this
+                  exact absurd this (by decide)
+                have := ahead_succ_lt c.f hlt (fun hbl => by
+                  rw [h1] at hbl
+                  exact absurd hbl (by decide))
+                omega
               refine Or.inl ⟨base M c E e (t + 1), Int.le_refl _, by omega, ?_,
                 fun h => by omega⟩
               rw [hfo _ (by omega)]
               exact ih.blank _ hlt
           · have e4 : hi M c (t + 1) = hi M c t := by omega
-            have e6 := hb2 e4
+            have e6 : base M c E e (t + 1) = base M c E e t := by
+              unfold base
+              rw [e4]
             rcases ih.mode with ⟨z, hz1, hz2, hz3, hz4⟩ |
               ⟨p0, x, i, hq0, hx, hpx, hwk, hph, hon⟩ | ⟨hF1, _⟩
             · by_cases hpz : (iter M t c).p = z
               · -- the turn
                 have hqz := hz4 hpz
+                clear hz4
                 have hM' : M.trans q 0 = .step w .R q' := by
                   rw [← hqz, ← hz3, ← hpz]
                   exact hM
@@ -604,7 +609,8 @@ theorem inv {M : TM m 2} {q : Fin m} (H : Loop M q)
                       exact hw1
                     · rw [hfo y hy]
                       exact ones H c t y (by omega) (by omega)
-              · refine Or.inl ⟨z, by omega, by omega, ?_, fun h => by omega⟩
+              · clear hz4
+                refine Or.inl ⟨z, by omega, by omega, ?_, fun h => by omega⟩
                 rw [hfo z (fun h => hpz h.symm)]
                 exact hz3
             · -- the walk
@@ -626,7 +632,8 @@ theorem inv {M : TM m 2} {q : Fin m} (H : Loop M q)
                     exact hw1
                   · rw [hfo y hy]
                     exact hon y hy1 (by omega)
-            · omega
+            · exfalso
+              omega
 
 /-- If no walk from a turn reaches `q`, the head is never more than
     `E - e` cells, and one for each non-blank cell ahead at the start, left of
@@ -719,17 +726,14 @@ theorem depth_le {M : TM m 2} {q : Fin m} (H : Loop M q) (s : Fin m) (t : Tape 2
       ((t.right.length : Int) - (PConf.ofTape s 0 t).p).toNat (PConf.ofTape s 0 t).p
     omega
   unfold depth
-  by_cases hG : ∀ p0, M.trans q 0 = .step 1 .R p0 → ∀ i, walk M p0 i ≠ some q
-  · have := depth_good H hG hE he hep k
-    omega
-  · have hex : ∃ p0, M.trans q 0 = .step 1 .R p0 ∧ ∃ i, walk M p0 i = some q := by
-      apply Classical.byContradiction
-      intro hn
-      refine hG fun p0 h0 i hw => hn ⟨p0, h0, i, hw⟩
-    obtain ⟨p0, h0, i0, hw⟩ := hex
-    have h1 := depth_eat H h0 hw hT k hk
-    have h2 := walk_lt H hw
-    omega
+  -- the goal is decidable, so neither the case split on every walk nor the
+  -- walk that reaches `q` in the second case needs excluded middle
+  refine cases_dec (∀ p0, M.trans q 0 = .step 1 .R p0 → ∀ i, walk M p0 i ≠ some q)
+    (fun hG => by have := depth_good H hG hE he hep k; omega)
+    (fun hG => Decidable.byContradiction fun hng => hG fun p0 h0 i0 hw => hng ?_)
+  have h1 := depth_eat H h0 hw hT k hk
+  have h2 := walk_lt H hw
+  omega
 
 theorem boundedOn_of_depth {M : TM m 2}
     (h : ∀ (s : Fin m) (t : Tape 2) (T : Nat), HaltsAt M (PConf.ofTape s 0 t) T → ∀ k, k ≤ T →

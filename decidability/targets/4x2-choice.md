@@ -107,3 +107,17 @@ Fixes: destructure or clear `∃` facts, `constructor <;> omega` on conjunctions
 - `Sustained.lo_succ`, `Sustained.lcross_le`: conjunction goals split, `hex`
   cleared after `exists_first`.
 
+- `OneTurn.inv`: the implications `hb2`, `hb3` (floor unchanged / lowered) and
+  `hz4` sat in the context of many omega calls, which split them classically
+  → proved where used and cleared; final `omega` on a non-arithmetic goal →
+  `exfalso`. `walk_lt`, `eat_next`, `depth_eat`: `Classical.byContradiction` on
+  decidable goals → `Decidable`. `depth_le`: `by_cases` on "no walk from a turn
+  reaches `q`" (unbounded `∀ i`) and the classical `¬∀ → ∃` after it →
+  `cases_dec`, with the walk taken inside `Decidable.byContradiction` on the
+  (decidable) goal. `lcross_of_depth`: conjunction goal.
+- `OneInk.fact_mul`: omega on an `∃` goal → `absurd h2 (by omega)`.
+  `go_complete`: `Decidable.byContradiction`. `hop_sim` (exposed): omega on an
+  `RSim` goal → `exfalso` first.
+- `Typed.comp_sound`: `Classical.byContradiction` on a `Bool` equation →
+  `Decidable` (the only edit in `Typed.lean`).
+
