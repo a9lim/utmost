@@ -340,10 +340,32 @@ Logs: [`decidability/targets/4x2-structure.md`](../decidability/targets/4x2-stru
   about a third are real counters; 3 have visits that never end. Next: a
   top-run component (the run's length as an outer induction, extent
   inside).
+- **Weights by a linear program** (`docket4x2/lpcert.py`,
+  [`4x2-bounds.md`](../decidability/targets/4x2-bounds.md)): on the A-only
+  sides the divergent bounds were real, not the inference's
+  (`---0LB_0LC1LB_0RD1LA_1RC0LD` R from C on `0 (00111)^k 01` changes the
+  window weight by `k − 3`), so the weights were wrong. With the classes
+  fixed, the bound system and the ranked walk's potentials are linear in
+  the weights, and an integer LP finds weights or shows there are none.
+  Candidate classes: run classes, periods from real walks, runs counted mod
+  2–6 (some nodes mix words that glide forever with words that end, as on
+  `---1LB_1RC0LB_1RD0LA_1RB0RC` R from B on `0^k 1`, gliding iff 3 | k),
+  exact tails with `sim`, learnt classes. **59** holes pass as plain extent
+  certificates (`data/4x2-lp-pass.tsv`, `lake build ExtentLPBatch`, 22
+  parts, 619 CPU-s; all 59 `_decided` on `propext`, `Quot.sound`), 9 of
+  them also ExtentLex's; with those 25, **282** once folded in
+  (`data/4x2-lp-proved.tsv`). Left in this group: about 60 bouncers and
+  counters where one walk step converts a whole run and the walk loses
+  only across a round (a shift-rule family, `C: 0^k (01)^j X` to
+  `C: 0^(k+3j) X` as one macro step, looks next; first case
+  `---0LB_1RC1LA_1RD0LC_1RB1LC` R), about 40 with hidden gliders, about 25
+  failing V' on the plain run class.
 - **Next steps:**
-  1. Settle the 357 holes: the rounds bouncers, the A-only sides
-     whose bound inference diverges, the 7 sides with visits that never
-     end, and the 142 holes in neither group.
+  1. Settle the holes (357 in the class theorem, 282 once the 75 machines
+     of ExtentLex and the LP are folded in): the rounds and the bouncers
+     whose walk step converts a whole run (a top-run component, a
+     shift-rule family), hidden gliders, the sides whose visits never end,
+     and the holes in neither group.
   2. `Classical.choice`: done. `Enum.decided_of_covered`,
      `checkRoutes_sound`, `routes_sound`, `kind_sound`, the emitted `(3, 2)`
      proof (`M3N2.ByCore.decidedBy`), every family's `decided` and every
