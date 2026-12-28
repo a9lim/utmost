@@ -11,6 +11,9 @@ Marks as in those notes: **[ran]**, **[hand]**, **[open]**, **[dead]**.
 ## 0. Log
 
 - (start) Read the notes above and the esolangs Genera Tag page.
+- (second round) Tried to build section 8's self-rebuilding `N1` layout as
+  balanced segments (section 10). It can't close, and the reason is a
+  weight of the queue that the data can't move (section 9, proved in Lean).
 
 ## 1. One form for the four normalizing tables **[hand]**
 
@@ -44,7 +47,8 @@ normalizing systems run by runs, in the form of section 1, checked against
 runs, every queue equal. [`scripts/7x3var/v37b.py`](scripts/7x3var/v37b.py):
 `V37b` at the command level (its gate table) and in *group form*, checked
 on 3,000 random programs and queues (498 to the limit, 2,307 halts, all
-equal).
+equal). `systems.py`'s `weight_check` is section 9's bench and
+[`scripts/7x3var/segments.py`](scripts/7x3var/segments.py) section 10's.
 
 ## 3. `V37b` in group form **[ran]**
 
@@ -129,7 +133,12 @@ are new here):
   program with fewer than three ones per run on average decides itself.**
   [hand, a sketch; ran: `v37b.py` `regimes`, 1,500 random sub-critical
   programs and queues, every one halts (1,471) or empties (29), none cycles
-  or runs on; a separate 3,000 gave 2,944 and 56.]
+  or runs on; a separate 3,000 gave 2,944 and 56.] **[Lean]** since: a
+  counting proof with an explicit bound, `2^(P+1)` times a linear function
+  of the program and the initial word's `t`, is
+  [`v37b-mean.md`](v37b-mean.md), and `lean/Utmost/V37b.lean` proves it
+  (`halt_or_empty`, `halts_iff`, and at the command level of the gate
+  `cmd_halt_or_empty`; axioms `propext`, `Quot.sound`).
 - **`μ = 2`: parabolic.** `M` is a shear along `(1, 1)`, so the queue grows
   linearly and the vacuum `α ≡ 1` is the diagonal. Holes and doubles are
   kinks of `Γ` that the shear moves at speeds set by their offset. Random
@@ -254,6 +263,120 @@ which is the gate a reversible circuit needs, and it is a lookup by
 alignment, the mechanism of the `(13, 2)` Device. What is missing is a
 layout that rebuilds itself, so that the nesting of one pass reappears,
 with new contents, two passes later, at a growth the dead entries tolerate.
-I did not build it. It is the most concrete route to `(7, 3)` I found: the
+I did not build it, and its balanced form can't exist (sections 9 and 10). It is the most concrete route to `(7, 3)` I found: the
 system is reversible already, garbage rides along as pairs, and the gate is
 known.
+
+## 9. A weight of the queue that the data can't move **[hand, ran, Lean]**
+
+In all four systems of section 1 the base word at a run `k` has `k` ones
+and the marker adds a `0`, so a bit read at `k` writes exactly `k` ones
+whatever it is. The ones written are the program's, and with them one
+weight of the queue is a function of time alone. With `K(n)` the sum of the
+runs of the first `n` reads, `w` the initial word, `q` the queue after `n`
+reads, `σ` the sum of the program and `P` its length:
+
+| system | weight | after `n` reads | drains when |
+|---|---|---|---|
+| `N1` | `\|q\| + #1(q)` | `\|w\| + #1(w) + 3K(n) − 2n` | `3σ < 2P` |
+| `N0` | `\|q\| + #1(q)` | `\|w\| + #1(w) + 2K(n) − n` | `2σ < P` |
+| `M0` | `#0(q)` | `#0(w) + K(n) − n` | `σ < P` |
+| `M1` | `#0(q)` | `#0(w)` | never |
+
+Any `P` consecutive reads cover the program once, so `K(aP) = aσ` exactly,
+from any pointer. Where the last column holds, the weight falls by at least
+one every `P` reads and can't go below zero, so every run halts or empties
+within `(|w| + #1(w))·P + 1` reads (`N1`, `N0`) or `(#0(w) + 1)·P` (`M0`;
+`runs = [2, 0, 0]`, `w = [1]` shows the `+ 1` is needed). For `N1` that is
+a program mean below 2/3, for `N0` below 1/2, for `M0` below 1.
+
+- **[Lean]** [`lean/Utmost/BitRuns.lean`](../lean/Utmost/BitRuns.lean):
+  `weight` (and `weight_N1` … `weight_M1`), `halt_or_empty` and `halts_iff`
+  under `Drains`, with per-system forms such as
+  `halt_or_empty_N1 (h : 3 * runs.sum < 2 * runs.length)`. Axioms `propext`
+  and `Quot.sound`; its `trace` agrees with `systems.py`'s `Queue` on 300
+  random cases.
+- **[ran]** `systems.py`, `weight_check`: the four identities at every read
+  (4,062,086 checks) and 264 draining runs, each ended by its bound.
+
+At the threshold the weight stays within a constant. `N1` at mean exactly
+2/3 keeps `|q| ≤ |w| + #1(w) + 3D`, `D` the largest `K(n) − 2n/3`, so it has
+finitely many configurations and is decidable; `N0` at 1/2 likewise. `M1`
+keeps its zeros, and below mean 1 a generation of `q` cells leaves at most
+`μq + C` (`C` the spread of `K(n) − μn` plus `#0(w)`), so its queue stays
+under `max(|w|, C/(1 − μ)) + C` and it is decidable as well (**[hand]**;
+`weight_check` checks both bounds on 257 runs). In the machine, `N1`'s and
+`N0`'s thresholds can't be hit exactly: the command string has length
+`P + σ = 2^e`, and mean 2/3 would need `5P = 3·2^e`, mean 1/2 `3P = 2^(e+1)`.
+
+Above the threshold the weight grows by `3μ − 2` a read on average, and as
+`#1(q) ≤ |q|` the queue after `n` reads holds at least
+`((3μ − 2)n − c)/2` cells: each generation is longer than everything read
+before it by a fixed fraction, so the queue grows geometrically at a rate
+the program fixes. This is the exact form of strict-chase section 7's
+`(s, t) ↦ (t, k(s + 2t) − t)`, whose eigenvalue 1 at `k = 2/3` is this
+weight. In `N1` the data chooses which cells are `0`, and moves the length
+of the queue only within a factor of two of a schedule set by the program.
+
+## 10. Balanced layouts can't be the self-rebuilding layout **[hand, ran]**
+
+The natural shape for section 8's layout: cut the stream into segments of
+one period, all read at phases `0 … P − 1`, each with `m` markers, and have
+every letter emit exactly `P` cells. A pass then shifts each emission `δ`
+cells along, and the next letter `j` is the last `δ` cells of letter
+`j − 1`'s emission followed by the first `P − δ` of its own. With letters
+cut as `(A, B)` at `δ`, a pass is a two-part one-way reversible partitioned
+automaton (`B` stays, `A` moves one segment right), the form of Morita's
+universal one-way RPCAs, with section 8's gate inside a letter and the
+garbage kept in the letter as pairs.
+
+It can't work, for reasons that don't depend on a search:
+
+- **Critical letters force mean 2/3.** Every emission has `σ` ones
+  (section 9). The head of each emission is a `B` with `m_B` ones, so the
+  tail has `σ − m_B` and the next letter `σ`: `m = σ`. Emitting `P` cells
+  means `2σ − (P − m) = P`, so `σ = m = 2P/3`, the stationary weight of
+  section 9. The ring of letters is then finite and decidable; it never
+  halts on its own, since its letters have no `0` on a dead run; and it
+  can't grow, since a block `G` with `e(G) = h G t` would raise the weight
+  by `|h| + #1(h) + |t| + #1(t) > 0`. The machine can't run mean 2/3 at all.
+- **Letters that emit `rP`, `r ≥ 2`,** need `σ = rm` and so a mean of
+  `r(r + 1)/(2r + 1)` (6/5 at `r = 2`, strict-chase's doubling point).
+  Each output segment comes from at most two parents (the straddling one
+  and its own), so a letter of any generation depends on at most two
+  letters of the first: no interaction at range, and which letters ever
+  appear is reachability in a finite set of maps.
+- **One segment type can't both keep and double** once it has a dead run.
+  Its emissions range over `[2σ − P + d, 2σ]` with `d` dead runs, a width
+  `P − d < P`. With no dead run the only pair is `0^P ↦ 1^P` and
+  `1^P ↦ (01)^P` at runs all `1`, and `1^P` is what `0^P` becomes.
+
+The search agrees (**[ran]**, [`segments.py`](scripts/7x3var/segments.py)).
+It covers every program with a dead entry up to `P = 12` with runs at most
+2 (up to `P = 6` with runs at most 3), every rotation, cut and split of the
+markers, and closed product sets from every seed. Closed layouts exist only
+at `P = 3, 6, 9, 12` (4,274 at `P = 12`, counted by seed), all with
+`σ = m = 2P/3`, the largest with 16 letters (8 × 2). Every one is affine
+over GF(2) under some labelling. The letters are dual rail at the level of
+tokens (`T S = 011` against `S T = 101`, between fixed tokens), and the map
+moves bits along wires with negations. At `P = 12`, program
+`1 0 1 2 0 1 1 0 0 1 1 0`, cut 8: `A = T {TS, ST} {TS, ST}`,
+`B = S {TS, ST}`, new `b = ¬a₁`, new `a = (¬a₂, ¬b)`, so each bit travels two
+segments every three passes. No layout up to `P = 9` has a growth block of
+up to 4 segments, nor the `P = 12` example one of up to 5, as the weight
+says. At `r = 2` the closed layouts are at `P = 5` (21, `σ = 6`, `m = 3`,
+at most 4 letters). `segments.py check` asserts all of this up to `P = 9`
+in two seconds; `segments.py affine 12 2` takes about four minutes.
+
+**What is left [open].** A self-rebuilding `N1` layout has to grow
+geometrically on a schedule it can't choose (section 9), compute in a
+sparse part of the queue, keep its filler off the dead runs, and let
+computing regions talk through filler that grows between them. Geometric
+growth isn't fatal by itself: Insercle's queue doubles every pass, the
+copies are the filler, and its even/odd bookkeeping keeps the computation
+on the chosen symbols. In `N1` the copy is a length rather than a letter,
+so the analogue would use dual-rail pairs as the filler (a pair writes `k1`
+copies of itself, section 8) and section 8's gate on the chosen part. What
+isn't there yet is the bookkeeping that Insercle does by parity: a way for
+the chosen part to find its phase again after the filler around it has
+grown.
