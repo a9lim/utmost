@@ -120,3 +120,11 @@ name = "ExtentLexBatch"
 # which `decidability/docket4x2/lpcert.py --emit` writes. Not a default target.
 [[lean_lib]]
 name = "ExtentLPBatch"
+
+# The sides of `decidability/data/4x2-grow-pass.tsv`, each with a certificate of
+# the extent family (`Utmost/Extent.lean`) whose classes are learnt from how much
+# visits on tails grow, checked in the kernel. `ExtentGrowBatch.lean` imports
+# `Generated.ExtentGrow`, which `decidability/docket4x2/growcert.py --emit`
+# writes. Not a default target.
+[[lean_lib]]
+name = "ExtentGrowBatch"
