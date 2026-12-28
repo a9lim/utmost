@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Trail and walk certificates as one-line Lean terms, for the enumeration tool.
 
-    enumcerts.py walk FILE[,FILE] [LIMIT]   rows of walk pass lists (machine, side, K, new, window)
+    enumcerts.py walk FILE[,FILE] [LIMIT]   rows of walk pass lists (machine, side, K, new, window, cap, steps)
     enumcerts.py trail FILE [LIMIT]   one machine a line, first field the spec
 
 prints one line a machine that has a certificate: the machine in standard
@@ -24,9 +24,9 @@ import sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 
-def walk_term(spec, side, K, W=0):
+def walk_term(spec, side, K, W=0, cap=64, steps=5000):
     import walkcert
-    text = walkcert.lean_cert(walkcert.cert(spec, side, K, W), 'c')
+    text = walkcert.lean_cert(walkcert.cert(spec, side, K, W, cap, steps), 'c')
     # `def c : Walk.Cert 4 2 where` and then one field a line at two spaces,
     # the search trees going on over deeper lines.
     fields = []
@@ -67,8 +67,8 @@ def main():
     if kind == 'walk':
         import walkcert
         for path1 in path.split(','):
-            for spec, side, K, _, W in walkcert.pass_rows(path1):
-                print(f'{spec}\t{walk_term(spec, side, K, W)}', flush=True)
+            for spec, side, K, _, W, cap, steps in walkcert.pass_rows(path1):
+                print(f'{spec}\t{walk_term(spec, side, K, W, cap, steps)}', flush=True)
                 n += 1
                 if n >= limit:
                     return
