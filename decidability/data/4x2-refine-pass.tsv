@@ -13,11 +13,13 @@ machine	group	source
 ---0LB_1LC1RB_1RD0LD_1LA0RC	N	learnt closed set, refined by A:[0](10)*
 ---0LB_1RB0RC_1LD0RB_1LC0LA	N	learnt closed set, refined by A:[0](1)*
 ---0LB_1RC1LB_1RD0RA_1LA0RB	N	learnt closed set, refined by A:[0](1)*
+---0LB_1RC1RB_1LD0RB_1LA0LC	A	rank of e20d855 (learnt closed set)
 ---1LB_1LA0LC_0LB1RD_0RC1RC	N	rank of e20d855 (learnt closed set)
 ---1LB_1RC0LC_0LA0RD_1RB0LD	N	ctl closed set, refined by A:.*1[0]0*1
 ---1LB_1RC1LB_1LD0RB_0LA0LC	N	learnt closed set, refined by A:[0](10)*
 ---1LB_1RC1LB_1LD0RB_1LA0LC	N	learnt closed set, refined by A:[0](10)*
 ---1LB_1RC1RB_1LD0RB_1LA0LC	N	learnt closed set, refined by A:[0](10)*
+0LA0RB_0RC0RD_1RB1LA_1LB---	T	rank of e20d855 (learnt closed set)
 0LB---_1LC0RB_0RD1LA_0LC1RB	N	rank of e20d855 (learnt closed set)
 0LB---_1LC0RB_1RD0LB_0RA0RC	N	ctl closed set
 0LB---_1RC1LB_0LB1RD_0RA0RC	N	rank of e20d855 (learnt closed set)
@@ -29,6 +31,8 @@ machine	group	source
 1LB---_0RC0LC_0LA0RD_1RB0RA	N	rank of e20d855 (learnt closed set)
 1LB---_0RC0LC_0LA0RD_1RB1RC	N	rank of e20d855 (learnt closed set)
 1LB---_0RC0LC_0LA0RD_1RB1RD	N	rank of e20d855 (learnt closed set)
+1LB---_0RC1LD_0RD1RC_0LA0LB	N	rank of e20d855 (learnt closed set)
+1LB---_1LC0RD_1RD0LA_1RB0RB	T	rank of e20d855 (learnt closed set)
 1LB---_1LC1LB_0RD0LC_0RA1RD	N	rank of e20d855 (learnt closed set)
 1LB---_1LC1RB_0RB1LD_0LA0LC	N	rank of e20d855 (learnt closed set)
 1LB---_1LC1RB_0RB1LD_1LA0LC	N	rank of e20d855 (learnt closed set)

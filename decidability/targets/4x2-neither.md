@@ -202,3 +202,24 @@ format `--certs` reads, which is what the class run's `certs=` takes.
   doubling per digit (`A:[0]0^k 1`: 19, 42, 89, ..., 196,590 at k = 14 for
   `0LB---_1RC1LB_0LB1RD_0RA0RC`). Nothing Collatz-like among the counters
   or the bouncers looked at.
+- The first pass at 120 s (252 machines): 4 certificates, all outside N
+  (`---0LB_1RC1RB_1LD0RB_1LA0LC`, `0LA0RB_0RC0RD_1RB1LA_1LB---`,
+  `1LB---_1LC0RD_1RD0LA_1RB0RB`, `1LB---_0RC1LD_0RD1RC_0LA0LB`), 157 with no
+  rank, 93 cut off. None of the 113 N machines left after 30 s gave a rank
+  at 120 s. The second pass gives the 93 300 s each (`pass2.sh`, in place of
+  the 600 s first planned, since the N machines were not yielding), then
+  writes `DONE`.
+- The batch is 34 machines (30 of N, 4 outside): `lake build RefineBatch`
+  250 jobs, all 34 `decided` on `[propext, Quot.sound]`. Lanes A, AT and T
+  can drop those 5 from their lists (`4x2-refine-pass.tsv`, group column).
+- Main restored the search of before 3f19bf2 at 9ab8a9f (both `sat.rs` and
+  the level search in `rank.rs`); merged here. With it, `--refine`,
+  `--closed` and `ctl.py` run over the old search: `follow.sh` on jobe
+  (`~/scratch/utmost-n/lane`, binary `~/scratch/utmost-n3`) waits for the
+  e20d855 run's `DONE`, then runs `ctlsweep.py` (to `ctl3-all.txt`,
+  certificates in `ctlcerts3/`) and `refine.py --search` (four block patterns,
+  to `refine4-all.txt`, `certs4/`) over the N machines left; `release.sh`
+  deletes the booking in NOW.md when `refine4-all.txt` ends with `DONE`.
+  Landing what they find: `collect.py`-style one line a machine into
+  `4x2-refine-certs.txt`, then `refine.py --emit ...` and `lake build
+  RefineBatch`.
