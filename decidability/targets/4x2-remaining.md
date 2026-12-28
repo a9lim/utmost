@@ -118,3 +118,63 @@ Not this lane's family, measured for the overlap: `trailgrow.py`
 ([`4x2-trail.md`](4x2-trail.md) section 4) passes 248 of the 2,016; 69 of
 those pass 1 and 7 pass 2, so it adds **172** beyond them. Union of 1, 2
 and the growth trail: 638 of the 2,016. Growth is not in Lean.
+
+### 4. The >64-tails bucket: what the tails look like [ran] [hand]
+
+After 1 and 2, 1,550 of the 2,016 remain: A fails on the better side
+(850; the A lane's 387 plus 463 that 1 and 2 brought to A), more than 64
+tails (563), a tail visit that does not end (62), a visit cell graph with a
+cycle (43), a walk cell graph with a cycle (32). List with each side's
+status: [`4x2-remaining-after-walkref.tsv`](../data/4x2-remaining-after-walkref.tsv).
+
+Tail sets explored to 400 words, on 12 machines of the 563 at random: about
+half grow linearly (one or two tails of each length: `1^n`, or a periodic
+word plus one cell, the counter at the far end of the brief), the other
+half exponentially (every word of each length up to 8 or 9, so `R` is
+everything and the length induction's base case is all visits). Hand looks:
+
+- `---0LB_1RC0LC_1RD1LA_1LC1RB` (left): tails are exactly `1^n`; the visit
+  on `1^n` runs to the end, writes a 1 and comes back; every cell process
+  makes one sub-visit. Termination is plain induction on the length of the
+  whole word, which the tail decomposition cannot see.
+- `0LB1LC_1LD0RB_1RB1RC_1LA---` (left): tails are all words. `C` on a blank
+  writes 1 and comes back, so any visit reaching the end grows the word by
+  one; `(A, 0)` makes a `B` sub-visit and then a `D` sub-visit on what it
+  left. Cell processes have at most two sub-visits.
+
+Of the 62 whose tail visit does not end even with cyclers, the stuck visits
+are counters: on `1^n` for n around 25 to 140 (the tail set's own `1^n`
+chain), coming back to within a few cells of the top for 5,000 steps.
+Slower than 5,000 steps, not translated cyclers.
+
+### 5. Induction on the extent of the whole word (`gtli.py`) [ran]
+
+[`gtli.py`](../docket4x2/gtli.py) drops the tails: V' is an induction on
+the extent of the word (one past its last nonblank), with the blank word as
+the base case (its visits simulated, cyclers as escapes). Abstract words
+are a K-prefix plus an end, `$` (blank after it) or `+` (a nonblank
+somewhere after it); every outcome carries a bound on how much the visit
+grew the word (exact for exact words, otherwise the sum of its sub-visits'
+bounds, capped at 4 = any). A sub-visit after growth `g` is on a word of
+extent at most `n - 1 + g`. The call graph on visit keys (state, word at
+full precision), each sub-visit an edge weighted `g - 1`, must have every
+cycle weigh less than 0; then a potential `h` exists and induction on
+(extent + h(key), then an order on ties) ends every visit. With `g` at most
+1 this is "after growth, sub-visits go down an order on keys"; weights let
+growth 2 or more through when the cycle descends elsewhere. Earlier
+variants on the same 625 (the 563 and the 62), K = 7: no sub-visit after
+growth at all, 0 of the examples; growth 1 with an order on states, 39;
+on keys, 81.
+
+| the 625 V-fail machines, K = 7, better side | machines |
+|---|---|
+| pass | **127** |
+| A fails | 334 |
+| a call cycle without net descent | 129 |
+| walk cell graph has a cycle | 35 |
+
+Sweep [`4x2-gtli-sweep.tsv`](../data/4x2-gtli-sweep.tsv), 100 s. Both hand
+examples above fail it: on words with an unknown end the growth bounds
+compound through the least fixpoint to "any" (a visit on `+` words may meet
+another growing visit below), although on the words that occur (`1^n`) each
+visit grows by exactly one. Not in Lean.
