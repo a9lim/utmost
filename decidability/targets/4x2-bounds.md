@@ -239,3 +239,41 @@ glider?
   multiprocessing.spawn` were rerun (pass 3b, all misses) and tried again in
   pass 4 with every candidate; nothing is outstanding from it.
 
+### 9. The other sides [ran]
+
+The other side of the 117 machines left (`lpcert.py --search`, stopped after
+79 of 117 to spare the Mac): 0 pass. Of the 79, 75 fail V' at every
+candidate (cell cycles, call cycles, sub-visits after unbounded growth: the
+sides where the walk family's V failed too), the rest time out. The side of
+`4x2-afail-holes.tsv` is the one to work on.
+
+## Where this leaves the group
+
+**59 of the 186 kernel-checked** (`../data/4x2-lp-pass.tsv`, `lake build
+ExtentLPBatch`, proved list `../data/4x2-lp-proved.tsv`), with no new Lean:
+the certificates are the extent family's, only the weights are new. With the
+rounds lane's 16 that are not among the 59, 75 machines of this group are
+decided; 117 sides are left.
+
+- **The inference was not the obstacle** on the two sides named in the brief:
+  the divergent bounds are real (§1). What the refine lane read as bounds
+  diverging is a fixed weight being wrong, and the LP finds a right one where
+  one exists for the classes.
+- **Classes are the other lever.** A third of the passes needed a run counted
+  mod 2, 3 or 6, or the period of a glider's word (§5): an abstract node that
+  holds both words that glide for ever and words that end ranks under no
+  measure. About 40 of the 117 still show real walks running on outside the
+  glider (§7), so better classes may take more of them; walk-learnt classes
+  as built did not (§8).
+- **About 60 are bouncers and counters** (§4, §7): one walk step converts a
+  whole run (`0^k -> (01)^m`, `0^k -> (100)^m`), every long real walk is in
+  the glider, and the cycle loses only over a round of bounces. A ranked walk
+  with one bound per edge cannot express that for any weight. What they want
+  is an argument by induction on the run (a shift rule: `C: 0^k (01)^j X`
+  reaches `C: 0^(k+3j) X` in j steps, then the bounce as one macro step), and
+  termination of the sequence of run lengths, which looks arithmetic (escape
+  on a residue of the length, e.g. `---0LB_1RC1LA_1RD0LC_1RB1LC` R).
+- **About 25 fail V' on the plain run class** (tails other than the blank
+  word). The exact tails with `sim` move at least one of them to the A wall
+  (§5).
+
