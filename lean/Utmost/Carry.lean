@@ -36,7 +36,7 @@ The proof, in the order of the file:
   exit, the machine never halts.
 - `ch`, `V`, `ch_le` (Lemma C′): the numbers of chains of each length are a
   linear recurrence, so once they repeat they are bounded.
-- `Cd`, `exists_names`, `deep_halt`: the states the exit of a level can be
+- `Cd`, `nm`, `tab`, `deep_halt`: the states the exit of a level can be
   in have names below a bound that does not depend on the level, so among
   enough levels two have the same table of what the named states do, and
   they behave alike.
@@ -52,10 +52,12 @@ The proof, in the order of the file:
 - `test`, `family`: single cells. `testB`, `blocks`: blocks of one, two or
   three cells.
 
-The tests, the deciders and what they call are computable and depend on
-`propext` and `Quot.sound` only. The theorems use `Classical.choice`: `Out`
-is not decidable as stated, and the names and the table of a level in
-`deep_halt` are chosen.
+The tests, the deciders and what they call are computable, and they and the
+theorems depend on `propext` and `Quot.sound` only. `Out` is not decidable
+as stated, so a proof that needs a run to end in some way (`Tot`, which
+`Bisim` carries) takes it from a state the left side can be in, where
+`outF` finds the end; and the names and tables of the levels in
+`deep_halt` are computed, the names read back by `ofName`.
 
 The bound on the levels is a tower in the number of cells given. `dec` never
 works it out: it compares the level with it by the number of binary digits.
@@ -253,17 +255,6 @@ theorem out_fun {σ : XState m n} {o o' : XOut m n} (h : Out M ansL σ o) (h' : 
     · rw [hall k'] at hk'
       exact nomatch hk'
     · rw [e, e']
-
-/-- Every run ends in some way. -/
-theorem out_total (M : TM m n) (ansL : Nat → Fin m → Ans m) (σ : XState m n) :
-    ∃ o, Out M ansL σ o := by
-  by_cases h : ∃ k o, fin (xrun M ansL k σ) = some o
-  · obtain ⟨k, o, hk⟩ := h
-    exact ⟨o, Or.inl ⟨k, hk⟩⟩
-  · refine ⟨.loop, Or.inr ⟨rfl, fun k => ?_⟩⟩
-    cases hf : fin (xrun M ansL k σ) with
-    | none => rfl
-    | some o => exact absurd ⟨k, o, hf⟩ h
 
 /-- A run ends as the run from any state it passes through. -/
 theorem out_shift {j : Nat} {σ σ2 : XState m n} (hj : xrun M ansL j σ = .next σ2)
@@ -653,10 +644,19 @@ def Sim (M : TM m n) (ansL : Nat → Fin m → Ans m) (R : XState m n → XState
     (σ σ' : XState m n) : Prop :=
   ∀ o, Out M ansL σ o → ∃ o', Out M ansL σ' o' ∧ ResRel R o o'
 
-/-- Exits related by `R` behave alike under every answer of `back`. -/
+/-- Every run from a state whose left margin is in state `a` ends in some
+    way. That every run ends in some way is the excluded middle for a run
+    that need not repeat; for the states a side can be in, `outF` finds the
+    end (`tot_of_valid`). -/
+def Tot (M : TM m n) (ansL : Nat → Fin m → Ans m) (a : Nat) : Prop :=
+  ∀ σ : XState m n, σ.a = a → ∃ o, Out M ansL σ o
+
+/-- Exits related by `R` behave alike under every answer of `back`, and the
+    runs from both end. -/
 def Bisim (M : TM m n) (ansL : Nat → Fin m → Ans m) (C : Cert m n)
     (R : XState m n → XState m n → Prop) : Prop :=
   ∀ σ σ', R σ σ' → σ.q = σ'.q ∧ σ.t.right = [] ∧ σ'.t.right = [] ∧
+    Tot M ansL σ.a ∧ Tot M ansL σ'.a ∧
     ∀ r, C.backAt σ.q r = true → Sim M ansL R (resume σ r) (resume σ' r)
 
 /-- The relation on the exits of the systems with one more block. -/
@@ -685,10 +685,10 @@ theorem resRel_mono {R' : XState m n → XState m n → Prop} (hR : ∀ a b, R a
 
 theorem bisim_flip (hB : Bisim M ansL C R) : Bisim M ansL C (fun a b => R b a) := by
   intro σ' σ h
-  obtain ⟨hq, h1, h2, hs⟩ := hB σ σ' h
-  refine ⟨hq.symm, h2, h1, fun r hr o' ho' => ?_⟩
+  obtain ⟨hq, h1, h2, t1, t2, hs⟩ := hB σ σ' h
+  refine ⟨hq.symm, h2, h1, t2, t1, fun r hr o' ho' => ?_⟩
   rw [← hq] at hr
-  obtain ⟨o, ho⟩ := out_total M ansL (resume σ r)
+  obtain ⟨o, ho⟩ := t1 (resume σ r) rfl
   obtain ⟨o'', ho'', hrel⟩ := hs r hr o ho
   have e := out_fun ho'' ho'
   rw [e] at hrel
@@ -697,8 +697,8 @@ theorem bisim_flip (hB : Bisim M ansL C R) : Bisim M ansL C (fun a b => R b a) :
 theorem bisim_congr {R' : XState m n → XState m n → Prop} (hB : Bisim M ansL C R)
     (h1 : ∀ a b, R' a b → R a b) (h2 : ∀ a b, R a b → R' a b) : Bisim M ansL C R' := by
   intro σ σ' h
-  obtain ⟨hq, hr1, hr2, hs⟩ := hB σ σ' (h1 _ _ h)
-  refine ⟨hq, hr1, hr2, fun r hr o ho => ?_⟩
+  obtain ⟨hq, hr1, hr2, t1, t2, hs⟩ := hB σ σ' (h1 _ _ h)
+  refine ⟨hq, hr1, hr2, t1, t2, fun r hr o ho => ?_⟩
   obtain ⟨o', ho', hrel⟩ := hs r hr o ho
   exact ⟨o', ho', resRel_mono h2 hrel⟩
 
@@ -713,7 +713,7 @@ theorem cong_fin (hC : Closed M C) (hB : Bisim M ansL C R) :
   induction k using Nat.strongRecOn with
   | _ k ih =>
     intro σ σ' s bl c br o hR hseen hfin
-    obtain ⟨hq, hr1, hr2, hsim⟩ := hB σ σ' hR
+    obtain ⟨hq, hr1, hr2, ht, _, hsim⟩ := hB σ σ' hR
     cases k with
     | zero => exact nomatch hfin
     | succ k =>
@@ -764,7 +764,7 @@ theorem cong_fin (hC : Closed M C) (hB : Bisim M ansL C R) :
                 .next (snocs (resume σ' r) (w :: br)) := xstep_topB_L_nil hM hr2
             rw [xrun_succ_next h1] at hfin
             have hO : Out M ansL (snocs (resume σ r) (w :: br)) o := Or.inl ⟨k, hfin⟩
-            obtain ⟨o0, ho0⟩ := out_total M ansL (resume σ r)
+            obtain ⟨o0, ho0⟩ := ht (resume σ r) rfl
             obtain ⟨o0', ho0', hrel⟩ := hsim r hback o0 ho0
             cases o0 with
             | halt =>
@@ -794,7 +794,7 @@ theorem cong_fin (hC : Closed M C) (hB : Bisim M ansL C R) :
                 have hseen1 : (σ1.q, [], w, br) ∈ C.seenAt σ1.q :=
                   hC.enter _ _ _ (xrun_exit k1 _ hk1).2 hheld
                 have hjk : j ≤ k := by
-                  refine Classical.byContradiction fun hn => ?_
+                  refine Decidable.byContradiction fun hn => ?_
                   have := fin_le hfin (show k ≤ j by omega)
                   rw [hj] at this
                   exact nomatch this
@@ -814,12 +814,12 @@ theorem cong_top (hC : Closed M C) (hB : Bisim M ansL C R) {σ σ' : XState m n}
   intro o ho
   rcases ho with ⟨k, hk⟩ | ⟨e, hall⟩
   · exact cong_fin hC hB k σ σ' s bl c br o hR hseen hk
-  · obtain ⟨o', ho'⟩ := out_total M ansL (topB σ' s bl c br)
+  · obtain ⟨hq, -, -, -, ht', -⟩ := hB σ σ' hR
+    obtain ⟨o', ho'⟩ := ht' (topB σ' s bl c br) rfl
     refine ⟨o', ho', ?_⟩
     rw [e]
     rcases ho' with ⟨k', hk'⟩ | ⟨e', _⟩
-    · have hq := (hB σ σ' hR).1
-      obtain ⟨o'', ho'', hrel⟩ :=
+    · obtain ⟨o'', ho'', hrel⟩ :=
         cong_fin hC (bisim_flip hB) k' σ' σ s bl c br o' hR (by rw [← hq]; exact hseen) hk'
       have e2 : o'' = .loop := out_fun ho'' (Or.inr ⟨rfl, hall⟩)
       rw [e2] at hrel
@@ -834,16 +834,18 @@ theorem cong_top (hC : Closed M C) (hB : Bisim M ansL C R) {σ σ' : XState m n}
     alike. -/
 theorem cong (hC : Closed M C) (hB : Bisim M ansL C R) : Bisim M ansL C (Plus C R) := by
   rintro τ τ' ⟨σ, σ', w, bl, q', hR, rfl, rfl, hway⟩
-  refine ⟨rfl, rfl, rfl, fun r hr => ?_⟩
+  obtain ⟨-, -, -, t1, t2, -⟩ := hB σ σ' hR
+  refine ⟨rfl, rfl, rfl, t1, t2, fun r hr => ?_⟩
   exact cong_top hC hB hR (hC.way _ _ _ _ _ hway hr)
 
-/-- The same for runs that have not yet been at the exit: the new block
-    holds something of `held`. -/
+/-- The same for runs that have not yet been at the exit, from a state whose
+    runs end: the new block holds something of `held`. -/
 theorem cong_start (hC : Closed M C) (hB : Bisim M ansL C R) {σ0 σ0' : XState m n}
-    (hS : Sim M ansL R σ0 σ0') {x : Fin n} {xs : List (Fin n)} (hx : x :: xs ∈ C.held) :
+    (hS : Sim M ansL R σ0 σ0') (h0 : Tot M ansL σ0.a) {x : Fin n} {xs : List (Fin n)}
+    (hx : x :: xs ∈ C.held) :
     Sim M ansL (Plus C R) (snocs σ0 (x :: xs)) (snocs σ0' (x :: xs)) := by
   intro o ho
-  obtain ⟨o0, ho0⟩ := out_total M ansL σ0
+  obtain ⟨o0, ho0⟩ := h0 σ0 rfl
   obtain ⟨o0', ho0', hrel⟩ := hS o0 ho0
   cases o0 with
   | halt =>
@@ -1319,88 +1321,7 @@ theorem never_of_out_loop {d : Nat} (h : Out M SL.ans (init q t d) .loop) :
     | never => rw [hr] at hk; exact nomatch hk
     | exit σ' => rw [hr] at hk; exact nomatch hk
 
-/-- A run that halts at time `T` ends every level from `T` on by halting: it
-    has no time to reach the exit. -/
-theorem out_halt_of_halts {T d : Nat} (hT : halting M (iter M T (PConf.ofTape q 0 t)))
-    (hd : T ≤ d) : Out M SL.ans (init q t d) .halt := by
-  obtain ⟨o, ho⟩ := out_total M SL.ans (init q t d)
-  cases o with
-  | halt => exact ho
-  | loop => exact absurd hT (never_of_out_loop SL q t ho T)
-  | wait σ1 =>
-    exfalso
-    obtain ⟨k, hk⟩ := xrun_of_wait ho
-    have hs := xrel_run SL _ k _ _ (xrel_init SL q t d)
-    rw [hk] at hs
-    obtain ⟨j, hno, hp⟩ := hs
-    have hw : σ1.t.left.length + 1 =
-        t.left.length + 1 + (t.right ++ List.replicate d (blank n)).length :=
-      (xrun_exit_inv SL k _ _ hk).1
-    rw [List.length_append, List.length_replicate] at hw
-    have hpos := pos_le M (PConf.ofTape q 0 t) (j + 1)
-    have h0 : (PConf.ofTape q 0 t).p = 0 := rfl
-    rw [h0] at hpos
-    exact hno T (by omega) hT
-
 end Levels
-
-/-! ## Two levels that behave alike -/
-
-section Alike
-
-variable {M : TM m n} (SL : Side M.reflect) (q : Fin m) (t : Tape n) {C : Cert m n}
-
-theorem sim_levels {j : Nat} (hC : Closed M C)
-    (hblank : blank n :: List.replicate j (blank n) ∈ C.held)
-    {R : XState m n → XState m n → Prop} (hB : Bisim M SL.ans C R) {i i' : Nat}
-    (hS : Sim M SL.ans R (lev j q t i) (lev j q t i')) :
-    ∀ k, ∃ R', Bisim M SL.ans C R' ∧ Sim M SL.ans R' (lev j q t (i + k)) (lev j q t (i' + k))
-  | 0 => ⟨R, hB, hS⟩
-  | k + 1 => by
-    obtain ⟨R', hB', hS'⟩ := sim_levels hC hblank hB hS k
-    refine ⟨Plus C R', cong hC hB', ?_⟩
-    have h := cong_start hC hB' hS' hblank
-    show Sim M SL.ans (Plus C R') (lev j q t (i + k + 1)) (lev j q t (i' + k + 1))
-    rw [lev_succ, lev_succ]
-    exact h
-
-/-- Lemma B. If two levels behave alike and the nearer one ends at its exit,
-    the machine never halts: every level a multiple of the difference further
-    on ends at its exit too, and a run that halts leaves the late levels no
-    time for that. -/
-theorem never_of_sim {j : Nat} (hC : Closed M C)
-    (hblank : blank n :: List.replicate j (blank n) ∈ C.held)
-    {R : XState m n → XState m n → Prop} (hB : Bisim M SL.ans C R) {i i' : Nat} (hij : i < i')
-    (hS : Sim M SL.ans R (lev j q t i) (lev j q t i'))
-    (hw : ∃ σ, Out M SL.ans (lev j q t i) (.wait σ)) :
-    ∀ T, ¬ halting M (iter M T (PConf.ofTape q 0 t)) := by
-  intro T hT
-  have key : ∀ k, ∃ σ, Out M SL.ans (lev j q t (i + k * (i' - i))) (.wait σ) := by
-    intro k
-    induction k with
-    | zero =>
-      rw [Nat.zero_mul, Nat.add_zero]
-      exact hw
-    | succ k ih =>
-      obtain ⟨σ, hσ⟩ := ih
-      obtain ⟨R', _, hS'⟩ := sim_levels SL q t hC hblank hB hS (k * (i' - i))
-      obtain ⟨o', ho', hrel⟩ := hS' _ hσ
-      have e : i + (k + 1) * (i' - i) = i' + k * (i' - i) := by
-        rw [Nat.succ_mul]
-        omega
-      rw [e]
-      cases o' with
-      | wait σ' => exact ⟨σ', ho'⟩
-      | halt => exact False.elim hrel
-      | loop => exact False.elim hrel
-  obtain ⟨σ, hσ⟩ := key T
-  have hle : T ≤ (i + T * (i' - i)) * (j + 1) := by
-    have h1 := Nat.le_mul_of_pos_right T (show 0 < i' - i by omega)
-    have h2 := Nat.le_mul_of_pos_right (i + T * (i' - i)) (show 0 < j + 1 by omega)
-    omega
-  exact nomatch out_fun (out_halt_of_halts SL q t hT hle) hσ
-
-end Alike
 
 /-! ## The end of a run, computed
 
@@ -1597,6 +1518,91 @@ theorem exit_props {M : TM m n} (SL : Side M.reflect) {σ σ1 : XState m n}
   obtain ⟨h1, h2⟩ := xrun_exit k σ hk
   obtain ⟨h3, h4⟩ := xrun_exit_inv SL k σ σ1 hk
   exact ⟨h1, h2, h3, h4⟩
+
+/-- The runs from the states a side can be in end. -/
+theorem tot_of_valid {M : TM m n} (SL : Side M.reflect) {a : Nat} (hv : Valid SL a) :
+    Tot M SL.ans a := fun σ e => ⟨_, outF_spec SL (by rw [e]; exact hv)⟩
+
+/-! ## Two levels that behave alike -/
+
+section Alike
+
+variable {M : TM m n} (SL : Side M.reflect) (q : Fin m) (t : Tape n) {C : Cert m n}
+
+/-- A run that halts at time `T` ends every level from `T` on by halting: it
+    has no time to reach the exit. -/
+theorem out_halt_of_halts {T d : Nat} (hT : halting M (iter M T (PConf.ofTape q 0 t)))
+    (hd : T ≤ d) : Out M SL.ans (init q t d) .halt := by
+  obtain ⟨o, ho⟩ : ∃ o, Out M SL.ans (init q t d) o := ⟨_, outF_spec SL (valid_zero SL)⟩
+  cases o with
+  | halt => exact ho
+  | loop => exact absurd hT (never_of_out_loop SL q t ho T)
+  | wait σ1 =>
+    exfalso
+    obtain ⟨k, hk⟩ := xrun_of_wait ho
+    have hs := xrel_run SL _ k _ _ (xrel_init SL q t d)
+    rw [hk] at hs
+    obtain ⟨j, hno, hp⟩ := hs
+    have hw : σ1.t.left.length + 1 =
+        t.left.length + 1 + (t.right ++ List.replicate d (blank n)).length :=
+      (xrun_exit_inv SL k _ _ hk).1
+    rw [List.length_append, List.length_replicate] at hw
+    have hpos := pos_le M (PConf.ofTape q 0 t) (j + 1)
+    have h0 : (PConf.ofTape q 0 t).p = 0 := rfl
+    rw [h0] at hpos
+    exact hno T (by omega) hT
+
+theorem sim_levels {j : Nat} (hC : Closed M C)
+    (hblank : blank n :: List.replicate j (blank n) ∈ C.held)
+    {R : XState m n → XState m n → Prop} (hB : Bisim M SL.ans C R) {i i' : Nat}
+    (hS : Sim M SL.ans R (lev j q t i) (lev j q t i')) :
+    ∀ k, ∃ R', Bisim M SL.ans C R' ∧ Sim M SL.ans R' (lev j q t (i + k)) (lev j q t (i' + k))
+  | 0 => ⟨R, hB, hS⟩
+  | k + 1 => by
+    obtain ⟨R', hB', hS'⟩ := sim_levels hC hblank hB hS k
+    refine ⟨Plus C R', cong hC hB', ?_⟩
+    have h := cong_start hC hB' hS' (tot_of_valid SL (valid_zero SL)) hblank
+    show Sim M SL.ans (Plus C R') (lev j q t (i + k + 1)) (lev j q t (i' + k + 1))
+    rw [lev_succ, lev_succ]
+    exact h
+
+/-- Lemma B. If two levels behave alike and the nearer one ends at its exit,
+    the machine never halts: every level a multiple of the difference further
+    on ends at its exit too, and a run that halts leaves the late levels no
+    time for that. -/
+theorem never_of_sim {j : Nat} (hC : Closed M C)
+    (hblank : blank n :: List.replicate j (blank n) ∈ C.held)
+    {R : XState m n → XState m n → Prop} (hB : Bisim M SL.ans C R) {i i' : Nat} (hij : i < i')
+    (hS : Sim M SL.ans R (lev j q t i) (lev j q t i'))
+    (hw : ∃ σ, Out M SL.ans (lev j q t i) (.wait σ)) :
+    ∀ T, ¬ halting M (iter M T (PConf.ofTape q 0 t)) := by
+  intro T hT
+  have key : ∀ k, ∃ σ, Out M SL.ans (lev j q t (i + k * (i' - i))) (.wait σ) := by
+    intro k
+    induction k with
+    | zero =>
+      rw [Nat.zero_mul, Nat.add_zero]
+      exact hw
+    | succ k ih =>
+      obtain ⟨σ, hσ⟩ := ih
+      obtain ⟨R', _, hS'⟩ := sim_levels SL q t hC hblank hB hS (k * (i' - i))
+      obtain ⟨o', ho', hrel⟩ := hS' _ hσ
+      have e : i + (k + 1) * (i' - i) = i' + k * (i' - i) := by
+        rw [Nat.succ_mul]
+        omega
+      rw [e]
+      cases o' with
+      | wait σ' => exact ⟨σ', ho'⟩
+      | halt => exact False.elim hrel
+      | loop => exact False.elim hrel
+  obtain ⟨σ, hσ⟩ := key T
+  have hle : T ≤ (i + T * (i' - i)) * (j + 1) := by
+    have h1 := Nat.le_mul_of_pos_right T (show 0 < i' - i by omega)
+    have h2 := Nat.le_mul_of_pos_right (i + T * (i' - i)) (show 0 < j + 1 by omega)
+    omega
+  exact nomatch out_fun (out_halt_of_halts SL q t hT hle) hσ
+
+end Alike
 
 /-! ## Chains of ways, and how many there are
 
@@ -1810,39 +1816,6 @@ theorem ch_le {M : TM m n} {C : Cert m n} {a p : Nat} (hb : boundB M C a p = tru
   rw [← h1, e]
   exact Nat.le_trans (getD_le_lmax _ _) (le_bmax M C _ _ hd')
 
-/-- The place of the first `x` in a list. -/
-def ix {α : Type} [DecidableEq α] : List α → α → Nat
-  | [], _ => 0
-  | y :: l, x => if x = y then 0 else ix l x + 1
-
-theorem ix_lt {α : Type} [DecidableEq α] : ∀ (l : List α) (x : α), x ∈ l → ix l x < l.length
-  | [], _, h => nomatch h
-  | y :: l, x, h => by
-    show (if x = y then 0 else ix l x + 1) < l.length + 1
-    by_cases e : x = y
-    · rw [if_pos e]
-      omega
-    · rw [if_neg e]
-      have := ix_lt l x ((List.mem_cons.1 h).resolve_left e)
-      omega
-
-theorem ix_inj {α : Type} [DecidableEq α] :
-    ∀ (l : List α) (x y : α), x ∈ l → y ∈ l → ix l x = ix l y → x = y
-  | [], _, _, h, _, _ => nomatch h
-  | z :: l, x, y, hx, hy, he => by
-    have he' : (if x = z then 0 else ix l x + 1) = (if y = z then 0 else ix l y + 1) := he
-    by_cases ex : x = z
-    · by_cases ey : y = z
-      · rw [ex, ey]
-      · rw [if_pos ex, if_neg ey] at he'
-        omega
-    · by_cases ey : y = z
-      · rw [if_neg ex, if_pos ey] at he'
-        omega
-      · rw [if_neg ex, if_neg ey] at he'
-        exact ix_inj l x y ((List.mem_cons.1 hx).resolve_left ex)
-          ((List.mem_cons.1 hy).resolve_left ey) (by omega)
-
 /-- A number for a function on the numbers below `L` with values below `b`. -/
 def encT (b : Nat) (f : Nat → Nat) : Nat → Nat
   | 0 => 0
@@ -1929,7 +1902,8 @@ theorem cd_bisim_zero (h : Nat) : Bisim M SL.ans C (Diag (Cd M SL C h 0)) := by
   rintro σ σ' ⟨rfl, hc⟩
   obtain ⟨hr, hv, hl, _⟩ : σ.t.right = [] ∧ Valid SL σ.a ∧ σ.t.left.length + 1 = h ∧
     entryB M σ.q = true := hc
-  refine ⟨rfl, hr, hr, fun r _ o ho => ⟨o, ho, resRel_diag fun σ1 e => ?_⟩⟩
+  refine ⟨rfl, hr, hr, tot_of_valid SL hv, tot_of_valid SL hv,
+    fun r _ o ho => ⟨o, ho, resRel_diag fun σ1 e => ?_⟩⟩
   rw [e] at ho
   obtain ⟨h1, h2, h3, h4⟩ := exit_props SL ho
   refine ⟨h1, h4 hv, ?_, h2⟩
@@ -1962,7 +1936,8 @@ theorem cd_init {j : Nat} (hC : Closed M C)
       rw [Nat.zero_mul, List.replicate_zero, List.append_nil] at h3'
       exact h3'⟩
   | d + 1 => by
-    have h := cong_start hC (cd_bisim SL hC d) (cd_init hC hblank q t d) hblank
+    have h := cong_start hC (cd_bisim SL hC d) (cd_init hC hblank q t d)
+      (tot_of_valid SL (valid_zero SL)) hblank
     rw [lev_succ]
     exact sim_mono (fun a b => (cd_plus SL a b).1) h
 
@@ -1978,7 +1953,7 @@ theorem cd_exit {j : Nat} (hC : Closed M C)
 theorem cd_closed (hC : Closed M C) {h d : Nat} {σ σ1 : XState m n}
     {r : Fin m} (hc : Cd M SL C h d σ) (hr : C.backAt σ.q r = true)
     (ho : Out M SL.ans (resume σ r) (.wait σ1)) : Cd M SL C h d σ1 := by
-  obtain ⟨_, _, _, hs⟩ := cd_bisim SL hC d σ σ ⟨rfl, hc⟩
+  obtain ⟨_, _, _, _, _, hs⟩ := cd_bisim SL hC d σ σ ⟨rfl, hc⟩
   obtain ⟨o', _, hrel⟩ := hs r hr _ ho
   exact of_resRel_diag hrel
 
@@ -2005,87 +1980,163 @@ theorem cd_chain {h : Nat} : ∀ (d : Nat) (τ : XState m n), Cd M SL C h d τ �
 /-! ## Names for the states of `Cd d`
 
 A state of `Cd d` is the cells given, the state of the left margin, a chain
-of length `d`, and the state it ends in. Numbering the chains by their place
-in `ch d q` gives it a number below a bound that does not depend on `d`. A
-state may be given by more than one chain; one is chosen for each. -/
+of length `d`, and the state it ends in. Its cells, the last first, are the
+blocks of the chain and then the cells given, so the place in `ch d q` of
+the first chain with those blocks gives it a number below a bound that does
+not depend on `d`. The number is computed, and `ofName` reads the state back
+from it. -/
 
-/-- Names for the states of each `Cd d`: below a bound, different for
-    different states of one level, and telling the state of the machine. -/
-theorem exists_names {B : Nat} (hB : ∀ d q, (ch M C d q).length ≤ B) (h : Nat) :
-    ∃ nu : Nat → XState m n → Nat,
-      (∀ d τ, Cd M SL C h d τ → nu d τ < n ^ h * SL.size * B * m) ∧
-      (∀ d τ τ', Cd M SL C h d τ → Cd M SL C h d τ' → nu d τ = nu d τ' → τ = τ') ∧
-      (∀ d e τ τ', Cd M SL C h d τ → Cd M SL C h e τ' → nu d τ = nu e τ' → τ.q = τ'.q) := by
-  have hval : ∀ x : Nat × XState m n, ∃ v : Nat, Cd M SL C h x.1 x.2 →
-      ∃ q0 ws u, entryB M q0 = true ∧ Chain C q0 ws x.2.q ∧ ws.length = x.1 ∧ u.length = h ∧
-        x.2.t.head :: x.2.t.left = ws.flatten ++ u ∧
-        v = ((Typed.encList u * SL.size + x.2.a) * B + ix (ch M C x.1 x.2.q) ws) * m
-          + x.2.q.val := by
-    intro x
-    by_cases hc : Cd M SL C h x.1 x.2
-    · obtain ⟨q0, ws, u, h1, h2, h3, h4, h5⟩ := cd_chain SL _ _ hc
-      exact ⟨_, fun _ => ⟨q0, ws, u, h1, h2, h3, h4, h5, rfl⟩⟩
-    · exact ⟨0, fun hc' => absurd hc' hc⟩
-  obtain ⟨f, hf⟩ := Classical.axiomOfChoice hval
-  have hmem : ∀ {d : Nat} {q0 q : Fin m} {ws : List (List (Fin n))}, entryB M q0 = true →
-      Chain C q0 ws q → ws.length = d → ix (ch M C d q) ws < B := by
-    intro d q0 q ws h1 h2 h3
-    have hm := mem_ch h1 ws q h2
+/-- The cells of a state, the last first. -/
+def cells (τ : XState m n) : List (Fin n) :=
+  τ.t.head :: τ.t.left
+
+/-- The first `h` cells of a state, the last first. -/
+def given (h : Nat) (τ : XState m n) : List (Fin n) :=
+  (cells τ).drop ((cells τ).length - h)
+
+/-- The cells of a state after the first `h`, the last first. -/
+def added (h : Nat) (τ : XState m n) : List (Fin n) :=
+  (cells τ).take ((cells τ).length - h)
+
+/-- The place in `ch d` of the first chain whose blocks are the cells of `τ`
+    after the first `h`. -/
+def place (M : TM m n) (C : Cert m n) (h d : Nat) (τ : XState m n) : Nat :=
+  (ch M C d τ.q).findIdx fun ws => decide (ws.flatten = added h τ)
+
+/-- The name of a state of level `d`, with `h` cells given, `sL` states of
+    the left margin and at most `B` chains to a state. -/
+def nm (M : TM m n) (C : Cert m n) (sL B h d : Nat) (τ : XState m n) : Nat :=
+  ((Typed.encList (given h τ) * sL + τ.a) * B + place M C h d τ) * m + τ.q.val
+
+/-- The symbols of a tape, the last first, as a tape that ends at its last
+    cell. -/
+def tapeOf (L : List (Fin n)) : Tape n :=
+  ⟨L.tail, L.headD (blank n), []⟩
+
+/-- The `k` symbols with number `e` in base `n`, the inverse of `encList`. -/
+def decList (n : Nat) [NeZero n] : Nat → Nat → List (Fin n)
+  | 0, _ => []
+  | k + 1, e => ⟨e % n, Nat.mod_lt _ (Nat.pos_of_ne_zero (NeZero.ne n))⟩ :: decList n k (e / n)
+
+/-- The state of level `d` named `y`, if a state of `Cd d` is. -/
+def ofName (M : TM m n) (C : Cert m n) (sL B h d : Nat) (hm : 0 < m) (y : Nat) : XState m n :=
+  ⟨⟨y % m, Nat.mod_lt _ hm⟩,
+    tapeOf (((ch M C d ⟨y % m, Nat.mod_lt _ hm⟩).getD (y / m % B) []).flatten ++
+      decList n h (y / m / B / sL)),
+    y / m / B % sL⟩
+
+theorem findIdx_getD {α : Type} (p : α → Bool) (x : α) :
+    ∀ l : List α, l.findIdx p < l.length → p (l.getD (l.findIdx p) x) = true
+  | [], h => absurd h (Nat.lt_irrefl 0)
+  | y :: l, h => by
+    rw [List.findIdx_cons] at h ⊢
+    cases hy : p y with
+    | true =>
+      rw [cond_true, List.getD_cons_zero]
+      exact hy
+    | false =>
+      rw [hy, cond_false, List.length_cons] at h
+      rw [cond_false, List.getD_cons_succ]
+      exact findIdx_getD p x l (Nat.lt_of_succ_lt_succ h)
+
+theorem div_mod_of {x r B : Nat} (hr : r < B) : (x * B + r) / B = x ∧ (x * B + r) % B = r := by
+  have hB : 0 < B := Nat.lt_of_le_of_lt (Nat.zero_le r) hr
+  constructor
+  · rw [Nat.add_comm, Nat.add_mul_div_right _ _ hB, Nat.div_eq_of_lt hr, Nat.zero_add]
+  · rw [Nat.add_comm, Nat.add_mul_mod_self_right, Nat.mod_eq_of_lt hr]
+
+theorem decList_encList : ∀ {k : Nat} (l : List (Fin n)), l.length = k →
+    decList n k (Typed.encList l) = l
+  | _, [], rfl => rfl
+  | _, x :: xs, rfl => by
+    have hn : 0 < n := Nat.pos_of_ne_zero (NeZero.ne n)
+    have e1 : (x.val + n * Typed.encList xs) % n = x.val := by
+      rw [Nat.add_mul_mod_self_left, Nat.mod_eq_of_lt x.isLt]
+    have e2 : (x.val + n * Typed.encList xs) / n = Typed.encList xs := by
+      rw [Nat.add_mul_div_left _ _ hn, Nat.div_eq_of_lt x.isLt, Nat.zero_add]
+    show (⟨(x.val + n * Typed.encList xs) % n, _⟩ : Fin n) ::
+      decList n xs.length ((x.val + n * Typed.encList xs) / n) = x :: xs
+    rw [e2, decList_encList xs rfl]
+    exact congrArg (· :: xs) (Fin.ext e1)
+
+/-- The cells of a state of `Cd d` after the first `h` are the blocks of a
+    chain of `ch d`. -/
+theorem cd_parts {h d : Nat} {τ : XState m n} (hc : Cd M SL C h d τ) :
+    (given h τ).length = h ∧ ∃ ws, ws ∈ ch M C d τ.q ∧ ws.flatten = added h τ := by
+  obtain ⟨q0, ws, u, h1, h2, h3, h4, h5⟩ := cd_chain SL d τ hc
+  have hc' : cells τ = ws.flatten ++ u := h5
+  have hk : (cells τ).length - h = ws.flatten.length := by
+    rw [hc', List.length_append, h4]
+    omega
+  refine ⟨?_, ws, ?_, ?_⟩
+  · show ((cells τ).drop ((cells τ).length - h)).length = h
+    rw [hk, hc', List.drop_left, h4]
+  · have hm := mem_ch h1 ws τ.q h2
     rw [h3] at hm
-    exact Nat.lt_of_lt_of_le (ix_lt _ _ hm) (hB d q)
-  refine ⟨fun d τ => f (d, τ), fun d τ hc => ?_, fun d τ τ' hc hc' he => ?_,
-    fun d e τ τ' hc hc' he => ?_⟩
-  · obtain ⟨q0, ws, u, h1, h2, h3, h4, _, hv⟩ := hf (d, τ) hc
-    show f (d, τ) < _
-    rw [hv]
-    have hu : Typed.encList u < n ^ h := by
-      have := Typed.encList_lt u
-      rw [h4] at this
-      exact this
-    exact Typed.mul_add_lt (Typed.mul_add_lt (Typed.mul_add_lt hu (valid_lt SL (cd_valid SL hc)))
-      (hmem h1 h2 h3)) τ.q.isLt
-  · obtain ⟨q0, ws, u, h1, h2, h3, h4, h5, hv⟩ := hf (d, τ) hc
-    obtain ⟨q0', ws', u', h1', h2', h3', h4', h5', hv'⟩ := hf (d, τ') hc'
-    have he' : f (d, τ) = f (d, τ') := he
-    rw [hv, hv'] at he'
-    obtain ⟨e1, eq⟩ := Typed.mul_add_inj τ.q.isLt τ'.q.isLt he'
-    have hq : τ.q = τ'.q := Fin.ext eq
-    have h2'' : Chain C q0' ws' τ.q := by rw [hq]; exact h2'
-    have e1' : (Typed.encList u * SL.size + τ.a) * B + ix (ch M C d τ.q) ws =
-        (Typed.encList u' * SL.size + τ'.a) * B + ix (ch M C d τ.q) ws' := by
-      rw [hq]
-      rw [hq] at e1
-      exact e1
-    obtain ⟨e2, eix⟩ := Typed.mul_add_inj (hmem h1 h2 h3) (hmem h1' h2'' h3') e1'
-    have hm : ws ∈ ch M C d τ.q := by
-      have := mem_ch h1 ws τ.q h2
-      rw [h3] at this
-      exact this
-    have hm' : ws' ∈ ch M C d τ.q := by
-      have := mem_ch h1' ws' τ.q h2''
-      rw [h3'] at this
-      exact this
-    have hws : ws = ws' := ix_inj _ _ _ hm hm' eix
-    obtain ⟨e3, ea⟩ := Typed.mul_add_inj (valid_lt SL (cd_valid SL hc))
-      (valid_lt SL (cd_valid SL hc')) e2
-    have hu : u = u' := Typed.encList_inj _ _ (h4.trans h4'.symm) e3
-    have hall : τ.t.head :: τ.t.left = τ'.t.head :: τ'.t.left := by
-      rw [h5, h5', hws, hu]
-    injection hall with eh el
-    exact XState.ext' hq (tape_ext el eh ((cd_right SL hc).trans (cd_right SL hc').symm)) ea
-  · obtain ⟨_, _, _, _, _, _, _, _, hv⟩ := hf (d, τ) hc
-    obtain ⟨_, _, _, _, _, _, _, _, hv'⟩ := hf (e, τ') hc'
-    have he' : f (d, τ) = f (e, τ') := he
-    rw [hv, hv'] at he'
-    exact Fin.ext (Typed.mul_add_inj τ.q.isLt τ'.q.isLt he').2
+    exact hm
+  · show ws.flatten = (cells τ).take ((cells τ).length - h)
+    rw [hk, hc', List.take_left]
+
+theorem place_lt {h d : Nat} {τ : XState m n} (hc : Cd M SL C h d τ) :
+    place M C h d τ < (ch M C d τ.q).length := by
+  obtain ⟨-, ws, hm, hw⟩ := cd_parts SL hc
+  exact List.findIdx_lt_length_of_exists ⟨ws, hm, decide_eq_true hw⟩
+
+theorem added_eq {h d : Nat} {τ : XState m n} (hc : Cd M SL C h d τ) :
+    ((ch M C d τ.q).getD (place M C h d τ) []).flatten = added h τ :=
+  of_decide_eq_true (findIdx_getD (fun ws : List (List (Fin n)) => decide (ws.flatten = added h τ))
+    [] (ch M C d τ.q) (place_lt SL hc))
+
+/-- The names are below a bound that does not depend on the level. -/
+theorem nm_lt {B h d : Nat} (hB : ∀ d q, (ch M C d q).length ≤ B) {τ : XState m n}
+    (hc : Cd M SL C h d τ) : nm M C SL.size B h d τ < n ^ h * SL.size * B * m := by
+  have hu : Typed.encList (given h τ) < n ^ h := by
+    have := Typed.encList_lt (given h τ)
+    rw [(cd_parts SL hc).1] at this
+    exact this
+  exact Typed.mul_add_lt (Typed.mul_add_lt (Typed.mul_add_lt hu (valid_lt SL (cd_valid SL hc)))
+    (Nat.lt_of_lt_of_le (place_lt SL hc) (hB d τ.q))) τ.q.isLt
+
+omit [NeZero n] in
+/-- The name tells the state of the machine. -/
+theorem nm_q {sL B h d e : Nat} {τ τ' : XState m n}
+    (he : nm M C sL B h d τ = nm M C sL B h e τ') : τ.q = τ'.q :=
+  Fin.ext (Typed.mul_add_inj τ.q.isLt τ'.q.isLt he).2
+
+/-- The name of a state of `Cd d` gives it back. -/
+theorem ofName_nm {B h d : Nat} (hB : ∀ d q, (ch M C d q).length ≤ B) (hm : 0 < m)
+    {τ : XState m n} (hc : Cd M SL C h d τ) :
+    ofName M C SL.size B h d hm (nm M C SL.size B h d τ) = τ := by
+  have hp := Nat.lt_of_lt_of_le (place_lt SL hc) (hB d τ.q)
+  have ha := valid_lt SL (cd_valid SL hc)
+  obtain ⟨d1, m1⟩ := div_mod_of (x := (Typed.encList (given h τ) * SL.size + τ.a) * B +
+    place M C h d τ) τ.q.isLt
+  obtain ⟨d2, m2⟩ := div_mod_of (x := Typed.encList (given h τ) * SL.size + τ.a) hp
+  obtain ⟨d3, m3⟩ := div_mod_of (x := Typed.encList (given h τ)) ha
+  have hq : (⟨nm M C SL.size B h d τ % m, Nat.mod_lt _ hm⟩ : Fin m) = τ.q := Fin.ext m1
+  have e1 : nm M C SL.size B h d τ / m =
+      (Typed.encList (given h τ) * SL.size + τ.a) * B + place M C h d τ := d1
+  refine XState.ext' hq ?_ ?_
+  · show tapeOf (((ch M C d ⟨nm M C SL.size B h d τ % m, Nat.mod_lt _ hm⟩).getD
+      (nm M C SL.size B h d τ / m % B) []).flatten ++
+      decList n h (nm M C SL.size B h d τ / m / B / SL.size)) = τ.t
+    rw [hq, e1, m2, d2, d3, added_eq SL hc, decList_encList _ (cd_parts SL hc).1]
+    show tapeOf ((cells τ).take ((cells τ).length - h) ++
+      (cells τ).drop ((cells τ).length - h)) = τ.t
+    rw [List.take_append_drop]
+    exact tape_ext rfl rfl (cd_right SL hc).symm
+  · show nm M C SL.size B h d τ / m / B % SL.size = τ.a
+    rw [e1, d2, m3]
 
 end Exits
 
 /-! ## Deep enough, two levels behave alike
 
 Give each level the table of what its named states do under each answer, and
-the name of its exit. There are finitely many such tables, so two levels have
-the same one, and the states of the two with the same name behave alike. -/
+the end of the level. There are finitely many such tables, so two levels have
+the same one, and the states of the two with the same name behave alike. The
+table is computed: it reads each name back to its state and follows the run
+with `outF`. -/
 
 section Deep
 
@@ -2098,67 +2149,76 @@ def ocode (nu : XState m n → Nat) : XOut m n → Nat
   | .loop => 2
   | .wait σ => 3 + nu σ
 
-/-- The table of level `d`. -/
-theorem exists_table {j : Nat} (hC : Closed M C)
-    (hblank : blank n :: List.replicate j (blank n) ∈ C.held) (q : Fin m) (t : Tape n)
-    {K : Nat} {nu : Nat → XState m n → Nat}
-    (hlt : ∀ d τ, Cd M SL C (tw t) d τ → nu d τ < K)
-    (hinj : ∀ d τ τ', Cd M SL C (tw t) d τ → Cd M SL C (tw t) d τ' → nu d τ = nu d τ' → τ = τ')
-    (d : Nat) :
-    ∃ f : Nat → Nat,
-      (∀ x, f x < K + 3) ∧
-      (∀ τ r o, Cd M SL C (tw t) d τ → C.backAt τ.q r = true → Out M SL.ans (resume τ r) o →
-        f (nu d τ * m + r.val) = ocode (nu d) o) ∧
-      (∀ σ, Out M SL.ans (lev j q t d) (.wait σ) → f (K * m) = nu d σ) := by
-  have hcode : ∀ τ r o, Cd M SL C (tw t) d τ → C.backAt τ.q r = true →
-      Out M SL.ans (resume τ r) o → ocode (nu d) o < K + 3 := by
-    intro τ r o hc hr ho
-    cases o with
-    | halt => show 1 < _; omega
-    | loop => show 2 < _; omega
-    | wait σ1 =>
-      have := hlt d σ1 (cd_closed SL hC hc hr ho)
-      show 3 + _ < _
-      omega
-  have hval : ∀ x, ∃ v, v < K + 3 ∧
-      (∀ τ r o, Cd M SL C (tw t) d τ → C.backAt τ.q r = true → Out M SL.ans (resume τ r) o →
-        nu d τ * m + r.val = x → v = ocode (nu d) o) ∧
-      (∀ σ, Out M SL.ans (lev j q t d) (.wait σ) → x = K * m → v = nu d σ) := by
-    intro x
-    by_cases hex : ∃ τ r o, Cd M SL C (tw t) d τ ∧ C.backAt τ.q r = true ∧
-        Out M SL.ans (resume τ r) o ∧ nu d τ * m + r.val = x
-    · obtain ⟨τ, r, o, hc, hr, ho, hx⟩ := hex
-      refine ⟨ocode (nu d) o, hcode τ r o hc hr ho, ?_, ?_⟩
-      · intro τ' r' o' hc' hr' ho' hx'
-        obtain ⟨e1, e2⟩ := Typed.mul_add_inj r.isLt r'.isLt (hx.trans hx'.symm)
-        have eτ : τ = τ' := hinj d τ τ' hc hc' e1
-        have er : r = r' := Fin.ext e2
-        subst eτ
-        subst er
-        rw [out_fun ho ho']
-      · intro σ _ hx'
-        have h1 := hlt d τ hc
-        have h2 := Typed.mul_add_lt h1 r.isLt
-        omega
-    · by_cases hw : ∃ σ, Out M SL.ans (lev j q t d) (.wait σ)
-      · obtain ⟨σ, hσ⟩ := hw
-        refine ⟨nu d σ, ?_, ?_, ?_⟩
-        · have := hlt d σ (cd_exit SL hC hblank hσ)
-          omega
-        · intro τ r o hc hr ho hx
-          exact absurd ⟨τ, r, o, hc, hr, ho, hx⟩ hex
-        · intro σ' hσ' _
-          have e : XOut.wait σ = XOut.wait σ' := out_fun hσ hσ'
-          injection e with e
-          rw [e]
-      · refine ⟨0, by omega, ?_, ?_⟩
-        · intro τ r o hc hr ho hx
-          exact absurd ⟨τ, r, o, hc, hr, ho, hx⟩ hex
-        · intro σ hσ _
-          exact absurd ⟨σ, hσ⟩ hw
-  obtain ⟨f, hf⟩ := Classical.axiomOfChoice hval
-  exact ⟨f, fun x => (hf x).1, fun τ r o hc hr ho => (hf _).2.1 τ r o hc hr ho rfl,
-    fun σ hσ => (hf _).2.2 σ hσ rfl⟩
+/-- `v` if it is below `b`, else `0`. -/
+def clip (b v : Nat) : Nat :=
+  if v < b then v else 0
+
+/-- The table of level `d`, with names below `K`: at `x * m + r` the end of
+    the run from the state named `x` under the answer `r`, and at `K * m` the
+    end of the level. -/
+def tab (M : TM m n) (SL : Side M.reflect) (C : Cert m n) (B j : Nat) (q : Fin m) (t : Tape n)
+    (K d x : Nat) : Nat :=
+  clip (K + 3) (ocode (nm M C SL.size B (tw t) d) (outF M SL.ans SL.size
+    (if x = K * m then lev j q t d
+    else resume (ofName M C SL.size B (tw t) d q.pos (x / m)) ⟨x % m, Nat.mod_lt _ q.pos⟩)))
+
+theorem clip_of_lt {b v : Nat} (h : v < b) : clip b v = v :=
+  if_pos h
+
+theorem tab_lt {B j : Nat} {q : Fin m} {t : Tape n} {K d x : Nat} :
+    tab M SL C B j q t K d x < K + 3 := by
+  unfold tab clip
+  by_cases h : ocode (nm M C SL.size B (tw t) d) (outF M SL.ans SL.size
+    (if x = K * m then lev j q t d
+    else resume (ofName M C SL.size B (tw t) d q.pos (x / m)) ⟨x % m, Nat.mod_lt _ q.pos⟩)) < K + 3
+  · rw [if_pos h]
+    exact h
+  · rw [if_neg h]
+    omega
+
+/-- The end of a run from a state of `Cd d` under an answer of `back` has a
+    number below the bound. -/
+theorem ocode_lt (hC : Closed M C) {B h d : Nat} (hB : ∀ d q, (ch M C d q).length ≤ B)
+    {τ : XState m n} {r : Fin m} {o : XOut m n} (hc : Cd M SL C h d τ)
+    (hr : C.backAt τ.q r = true) (ho : Out M SL.ans (resume τ r) o) :
+    ocode (nm M C SL.size B h d) o < n ^ h * SL.size * B * m + 3 := by
+  cases o with
+  | halt => show 1 < _; omega
+  | loop => show 2 < _; omega
+  | wait σ1 =>
+    have := nm_lt SL hB (cd_closed SL hC hc hr ho)
+    show 3 + _ < _
+    omega
+
+/-- The table holds how the runs from the states of the level end. -/
+theorem tab_spec (hC : Closed M C) {B : Nat} (hB : ∀ d q, (ch M C d q).length ≤ B) (j : Nat)
+    (q : Fin m) (t : Tape n) {d : Nat} {τ : XState m n} {r : Fin m} {o : XOut m n}
+    (hc : Cd M SL C (tw t) d τ) (hr : C.backAt τ.q r = true)
+    (ho : Out M SL.ans (resume τ r) o) :
+    tab M SL C B j q t (n ^ tw t * SL.size * B * m) d (nm M C SL.size B (tw t) d τ * m + r.val) =
+      ocode (nm M C SL.size B (tw t) d) o := by
+  have hK := Typed.mul_add_lt (nm_lt SL hB hc) r.isLt
+  have hne : nm M C SL.size B (tw t) d τ * m + r.val ≠ n ^ tw t * SL.size * B * m * m := by
+    omega
+  obtain ⟨d1, m1⟩ := div_mod_of (x := nm M C SL.size B (tw t) d τ) r.isLt
+  have hr' : (⟨(nm M C SL.size B (tw t) d τ * m + r.val) % m, Nat.mod_lt _ q.pos⟩ : Fin m) = r :=
+    Fin.ext m1
+  unfold tab
+  rw [if_neg hne, hr', d1, ofName_nm SL hB q.pos hc,
+    out_fun (outF_spec SL (σ := resume τ r) (cd_valid SL hc : Valid SL τ.a)) ho]
+  exact clip_of_lt (ocode_lt SL hC hB hc hr ho)
+
+/-- The table holds the end of the level. -/
+theorem tab_exit {j : Nat} (hC : Closed M C)
+    (hblank : blank n :: List.replicate j (blank n) ∈ C.held) {B : Nat}
+    (hB : ∀ d q, (ch M C d q).length ≤ B) (q : Fin m) (t : Tape n) {d : Nat} {σ : XState m n}
+    (h : Out M SL.ans (lev j q t d) (.wait σ)) :
+    tab M SL C B j q t (n ^ tw t * SL.size * B * m) d (n ^ tw t * SL.size * B * m * m) =
+      3 + nm M C SL.size B (tw t) d σ := by
+  have hK := nm_lt SL hB (cd_exit SL hC hblank h)
+  unfold tab
+  rw [if_pos rfl, out_fun (outF_spec SL (σ := lev j q t d) (valid_zero SL)) h]
+  exact clip_of_lt (v := 3 + nm M C SL.size B (tw t) d σ) (by omega)
 
 /-- If every level up to the number of tables ends at its exit, the machine
     never halts. -/
@@ -2168,28 +2228,32 @@ theorem deep_halt {j : Nat} (hC : Closed M C)
     (hall : ∀ d, d ≤ (n ^ tw t * SL.size * B * m + 3) ^ (n ^ tw t * SL.size * B * m * m + 1) →
       ∃ σ, Out M SL.ans (lev j q t d) (.wait σ)) :
     ∀ T, ¬ halting M (iter M T (PConf.ofTape q 0 t)) := by
-  obtain ⟨nu, hlt, hinj, hnq⟩ := exists_names SL hB (tw t)
-  obtain ⟨F, hF⟩ := Classical.axiomOfChoice (exists_table SL hC hblank q t hlt hinj)
   obtain ⟨i, i', hij, hj, he⟩ := exists_repeat_nat _
-    (fun d => encT (n ^ tw t * SL.size * B * m + 3) (F d) (n ^ tw t * SL.size * B * m * m + 1))
-    (fun d _ => encT_lt _ fun x _ => (hF d).1 x)
-  have hsame : ∀ x, x < n ^ tw t * SL.size * B * m * m + 1 → F i x = F i' x :=
-    encT_inj _ (fun x _ => (hF i).1 x) (fun x _ => (hF i').1 x) he
+    (fun d => encT (n ^ tw t * SL.size * B * m + 3)
+      (tab M SL C B j q t (n ^ tw t * SL.size * B * m) d) (n ^ tw t * SL.size * B * m * m + 1))
+    (fun d _ => encT_lt _ fun x _ => tab_lt SL)
+  have hsame : ∀ x, x < n ^ tw t * SL.size * B * m * m + 1 →
+      tab M SL C B j q t (n ^ tw t * SL.size * B * m) i x =
+        tab M SL C B j q t (n ^ tw t * SL.size * B * m) i' x :=
+    encT_inj _ (fun x _ => tab_lt SL) (fun x _ => tab_lt SL) he
   obtain ⟨σi, hσi⟩ := hall i (by omega)
   obtain ⟨σj, hσj⟩ := hall i' hj
   have hci := cd_exit SL hC hblank hσi
   have hcj := cd_exit SL hC hblank hσj
   have hBis : Bisim M SL.ans C (fun σ σ' => Cd M SL C (tw t) i σ ∧ Cd M SL C (tw t) i' σ' ∧
-      nu i σ = nu i' σ') := by
+      nm M C SL.size B (tw t) i σ = nm M C SL.size B (tw t) i' σ') := by
     rintro σ σ' ⟨h1, h2, hn⟩
-    have hq : σ.q = σ'.q := hnq i i' σ σ' h1 h2 hn
-    refine ⟨hq, cd_right SL h1, cd_right SL h2, fun r hr o ho => ?_⟩
-    obtain ⟨o', ho'⟩ := out_total M SL.ans (resume σ' r)
+    have hq : σ.q = σ'.q := nm_q hn
+    refine ⟨hq, cd_right SL h1, cd_right SL h2, tot_of_valid SL (cd_valid SL h1),
+      tot_of_valid SL (cd_valid SL h2), fun r hr o ho => ?_⟩
+    have hr' : C.backAt σ'.q r = true := by rw [← hq]; exact hr
+    obtain ⟨o', ho'⟩ : ∃ o', Out M SL.ans (resume σ' r) o' :=
+      ⟨_, outF_spec SL (σ := resume σ' r) (cd_valid SL h2 : Valid SL σ'.a)⟩
     refine ⟨o', ho', ?_⟩
-    have c1 := (hF i).2.1 σ r o h1 hr ho
-    have c2 := (hF i').2.1 σ' r o' h2 (by rw [← hq]; exact hr) ho'
-    have hlt' : nu i σ * m + r.val < n ^ tw t * SL.size * B * m * m + 1 :=
-      Nat.lt_succ_of_lt (Typed.mul_add_lt (hlt i σ h1) r.isLt)
+    have c1 := tab_spec SL hC hB j q t h1 hr ho
+    have c2 := tab_spec SL hC hB j q t h2 hr' ho'
+    have hlt' : nm M C SL.size B (tw t) i σ * m + r.val < n ^ tw t * SL.size * B * m * m + 1 :=
+      Nat.lt_succ_of_lt (Typed.mul_add_lt (nm_lt SL hB h1) r.isLt)
     have hs := hsame _ hlt'
     rw [c1, hn, c2] at hs
     cases o with
@@ -2208,12 +2272,12 @@ theorem deep_halt {j : Nat} (hC : Closed M C)
       | halt => exact absurd hs (by show ¬ (3 + _ = 1); omega)
       | loop => exact absurd hs (by show ¬ (3 + _ = 2); omega)
       | wait σ1' =>
-        have hs' : 3 + nu i σ1 = 3 + nu i' σ1' := hs
-        exact ⟨cd_closed SL hC h1 hr ho,
-          cd_closed SL hC h2 (by rw [← hq]; exact hr) ho', by omega⟩
-  have hn : nu i σi = nu i' σj := by
-    rw [← (hF i).2.2 σi hσi, ← (hF i').2.2 σj hσj]
-    exact hsame _ (Nat.lt_succ_self _)
+        have hs' : 3 + nm M C SL.size B (tw t) i σ1 = 3 + nm M C SL.size B (tw t) i' σ1' := hs
+        exact ⟨cd_closed SL hC h1 hr ho, cd_closed SL hC h2 hr' ho', by omega⟩
+  have hn : nm M C SL.size B (tw t) i σi = nm M C SL.size B (tw t) i' σj := by
+    have hs := hsame _ (Nat.lt_succ_self _)
+    rw [tab_exit SL hC hblank hB q t hσi, tab_exit SL hC hblank hB q t hσj] at hs
+    omega
   refine never_of_sim SL q t hC hblank hBis hij (fun o ho => ?_) ⟨σi, hσi⟩
   rw [out_fun ho hσi]
   exact ⟨.wait σj, hσj, hci, hcj, hn⟩
@@ -2289,7 +2353,7 @@ theorem bisim_of_bisimB {M : TM m n} (SL : Side M.reflect) {C : Cert m n}
   rw [Bool.and_eq_true, Bool.and_eq_true, Bool.and_eq_true] at hp
   obtain ⟨⟨⟨hq, hr⟩, hr'⟩, hall⟩ := hp
   refine ⟨of_decide_eq_true hq, of_decide_eq_true hr, of_decide_eq_true hr',
-    fun r hback o ho => ?_⟩
+    tot_of_valid SL hv, tot_of_valid SL hv', fun r hback o ho => ?_⟩
   have ha := all_finRange hall r
   rw [hback] at ha
   have ha' : alikeB ps (outF M SL.ans SL.size (resume σ r))
@@ -2381,7 +2445,7 @@ theorem dec_spec {M : TM m n} (SL : Side M.reflect) {C : Cert m n} {j : Nat} (hC
           exact Nat.two_pow_pos E
         · exact (Nat.log2_lt h0).1 hg
       cases k with
-      | zero => omega
+      | zero => exfalso; omega
       | succ k =>
         have ho : Out M SL.ans (lev j q t d) (outF M SL.ans SL.size (lev j q t d)) :=
           outF_spec SL (valid_zero SL)

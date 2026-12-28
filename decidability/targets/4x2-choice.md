@@ -121,3 +121,41 @@ Fixes: destructure or clear `∃` facts, `constructor <;> omega` on conjunctions
 - `Typed.comp_sound`: `Classical.byContradiction` on a `Bool` equation →
   `Decidable` (the only edit in `Typed.lean`).
 
+
+## Carry (part 4)
+
+The module doc said it plainly: "`Out` is not decidable as stated, and the
+names and the table of a level in `deep_halt` are chosen." Three causes, none
+inherent once the proof is arranged around what is computable:
+
+- `out_total` (every run ends in some way) is the excluded middle on whether
+  an unbounded run of the system reaches an end: the margin state `a` makes
+  the system infinite-state in general. It was used for states that are all
+  states a side can be in, where `outF_spec` already computes the end. Fix:
+  `Tot M ansL a` (every run from a state with margin `a` ends), carried as two
+  more conjuncts of `Bisim` (`Tot σ.a ∧ Tot σ'.a`); `cong` keeps it for free
+  since `topB`/`resume`/`snocs` don't touch `a`; `cong_start` takes
+  `Tot σ0.a` for its start state. `tot_of_valid : Valid SL a → Tot M SL.ans a`
+  by `outF_spec`; every relation in use (`Diag (Cd …)`, `bisimB`'s pairs,
+  `deep_halt`'s) carries `Valid`. `out_total` is deleted.
+  `out_halt_of_halts` and the `Alike` section moved after `outF_spec`.
+- `exists_names`: `Classical.axiomOfChoice` to pick a chain for each state of
+  `Cd d` (and a `by_cases` on `Cd`, which is not decidable). Replaced by the
+  computed `nm`: the state's cells (last first) are the blocks of a chain then
+  the `h` cells given; `place` is the `findIdx` in `ch d q` of the first chain
+  whose `flatten` is the block part. `nm_lt`, `nm_q`, and `ofName_nm`
+  (`ofName` decodes a name back to the state: mixed radix plus `decList`, the
+  inverse of `encList`). `ix`, `ix_lt`, `ix_inj` were only used here and are
+  gone.
+- `exists_table`: `Classical.axiomOfChoice` for the per-level table, with
+  `by_cases` on "some named state has this index". Replaced by the computed
+  `tab`: at `x * m + r`, `outF` of `resume (ofName (x / m)) r`; at `K * m`,
+  `outF` of the level; clipped below `K + 3`. `tab_spec` and `tab_exit` are
+  what `deep_halt` used of the chosen table (the exit entry is now
+  `3 + nm σ`, the `ocode` of the level's end).
+- `cong_fin`'s `hjk` (`Classical.byContradiction` on `j ≤ k`) → `Decidable`;
+  `dec_spec`'s `| zero => omega` on an `↔` goal → `exfalso; omega`.
+
+After this every one of the 453 `Utmost.Carry` constants and the 26 of
+`Decidability.CarrySamples` rest on `propext` and `Quot.sound` at most, and
+`checkRoutes_sound` and `routes_sound` print `[propext, Quot.sound]`.
