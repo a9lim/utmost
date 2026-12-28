@@ -604,6 +604,7 @@ theorem progress {M : TM m n} (hR : Fence M) (hL : Fence M.reflect) {c : PConf m
     by_cases hin : lo ≤ (iter M (s + 1) c).p ∧ (iter M (s + 1) c).p < lo + h
     · exact Or.inr ⟨s + 1, by omega, by omega, by omega, hin.1, hin.2, hout⟩
     · -- What a visit that comes back gives.
+      replace hin := Decidable.not_and_iff_not_or_not.mp hin
       have back : ∀ r, r ≤ fuel m → r ≤ T - (s + 1) →
           (lo ≤ (iter M r (iter M (s + 1) c)).p ∧ (iter M r (iter M (s + 1) c)).p < lo + h) →
           (∀ x, (iter M r (iter M (s + 1) c)).f x = (iter M (s + 1) c).f x) →
@@ -623,7 +624,7 @@ theorem progress {M : TM m n} (hR : Fence M) (hL : Fence M.reflect) {c : PConf m
         rcases visit hT' hpass (fun x hx => hout x (Or.inr (by omega))) with
           hv | ⟨r, r1, r2, r3, r4⟩
         · exact Or.inl (by omega)
-        · exact Or.inr (back r r1 r2 (by omega) r4)
+        · exact Or.inr (back r r1 r2 ⟨by omega, by omega⟩ r4)
       | L =>
         have hd : Dir.L.delta = -1 := rfl
         have hM' : M.reflect.trans (iter M s c).q ((iter M s c).f (iter M s c).p) =
@@ -639,59 +640,74 @@ theorem progress {M : TM m n} (hR : Fence M) (hL : Fence M.reflect) {c : PConf m
         rcases visit_left hT' hpass (fun x hx => hout x (Or.inl (by omega))) with
           hv | ⟨r, r1, r2, r3, r4⟩
         · exact Or.inl (by omega)
-        · exact Or.inr (back r r1 r2 (by omega) r4)
+        · exact Or.inr (back r r1 r2 ⟨by omega, by omega⟩ r4)
 
 /-! ## The time a halting run takes -/
 
-/-- `f` applied `i` times to `0`. -/
-def chain (f : Nat → Nat) : Nat → Nat
-  | 0 => 0
-  | i + 1 => f (chain f i)
+/-- Times `g 0 < g 1 < … < g N`, at most `B` apart and each at most `B · i`,
+    all at most `T` and with the property `G`, when time `0` has it and every
+    time with it at least `A` before `T` has a later one within `B` steps. The
+    sequence is built by induction, as an existence, without choosing a
+    function from the times to the next ones. -/
+theorem exists_chain {G : Nat → Prop} {A B T N : Nat} (h0 : G 0)
+    (hnext : ∀ s, s + A ≤ T → G s → ∃ s', s < s' ∧ s' ≤ s + B ∧ s' ≤ T ∧ G s')
+    (hN : ∀ k, k < N → B * k + A ≤ T) :
+    ∃ g : Nat → Nat, ∀ i, i ≤ N → G (g i) ∧ g i ≤ B * i ∧ g i ≤ T ∧ ∀ j, j < i → g j < g i := by
+  suffices key : ∀ k, k ≤ N → ∃ g : Nat → Nat, ∀ i, i ≤ k →
+      G (g i) ∧ g i ≤ B * i ∧ g i ≤ T ∧ ∀ j, j < i → g j < g i by
+    exact key N (Nat.le_refl N)
+  intro k
+  induction k with
+  | zero =>
+    intro _
+    refine ⟨fun _ => 0, fun i hi => ?_⟩
+    obtain rfl : i = 0 := by omega
+    exact ⟨h0, Nat.zero_le _, Nat.zero_le _, fun j hj => absurd hj (Nat.not_lt_zero j)⟩
+  | succ k ih =>
+    intro hk
+    obtain ⟨g, hg⟩ := ih (by omega)
+    obtain ⟨gk, b1, b2, b3⟩ := hg k (Nat.le_refl k)
+    have e1 : B * (k + 1) = B * k + B := Nat.mul_succ _ _
+    have hkA := hN k (by omega)
+    obtain ⟨s', c1, c2, c3, c4⟩ := hnext (g k) (by omega) gk
+    refine ⟨fun i => if i ≤ k then g i else s', fun i hi => ?_⟩
+    dsimp only
+    by_cases hik : i ≤ k
+    · obtain ⟨d1, d2, d3, d4⟩ := hg i hik
+      rw [if_pos hik]
+      refine ⟨d1, d2, d3, fun j hj => ?_⟩
+      rw [if_pos (show j ≤ k by omega)]
+      exact d4 j hj
+    · obtain rfl : i = k + 1 := by omega
+      rw [if_neg hik]
+      refine ⟨c4, by omega, c3, fun j hj => ?_⟩
+      rw [if_pos (show j ≤ k by omega)]
+      by_cases hjk : j < k
+      · exact Nat.lt_trans (b3 j hjk) c1
+      · obtain rfl : j = k := by omega
+        exact c1
 
 /-- A machine fenced on both sides halts, if it halts, in fewer than
     `(fuel m + 1) · m · h · n ^ h + fuel m + m` steps from a good time `0`. -/
 theorem time_lt_of_good {M : TM m n} (hR : Fence M) (hL : Fence M.reflect) {c : PConf m n}
     {T : Nat} (hT : HaltsAt M c T) (lo : Int) (h : Nat) (h0 : Good M c lo h 0) :
     T < (fuel m + 1) * (m * h * n ^ h) + (fuel m + m) := by
-  refine Classical.byContradiction fun hcon => ?_
-  -- A function that takes a good time to a later one.
-  have hnext : ∀ s, ∃ s', s + 1 + (fuel m + m) ≤ T → Good M c lo h s →
-      s < s' ∧ s' ≤ s + 1 + fuel m ∧ s' ≤ T ∧ Good M c lo h s' := by
-    intro s
-    by_cases hc : s + 1 + (fuel m + m) ≤ T ∧ Good M c lo h s
-    · rcases progress hR hL hT lo h (show s < T by omega) hc.2 with h1 | ⟨s', h1⟩
+  refine Decidable.byContradiction fun hcon => ?_
+  -- The first `m · h · n ^ h + 1` good times from `0`, in order.
+  obtain ⟨g, key⟩ := exists_chain (G := Good M c lo h) (A := 1 + (fuel m + m)) (B := fuel m + 1)
+    (T := T) (N := m * h * n ^ h) h0
+    (fun s hs hg => by
+      rcases progress hR hL hT lo h (by omega) hg with h1 | ⟨s', a1, a2, a3, a4⟩
       · exact absurd h1 (by omega)
-      · exact ⟨s', fun _ _ => h1⟩
-    · exact ⟨0, fun h1 h2 => absurd ⟨h1, h2⟩ hc⟩
-  obtain ⟨nx, hnx⟩ := Classical.axiomOfChoice hnext
-  -- Its first `m · h · n ^ h + 1` values from `0` are good times, in order.
-  have key : ∀ i, i ≤ m * h * n ^ h → Good M c lo h (chain nx i) ∧
-      chain nx i ≤ (fuel m + 1) * i ∧ chain nx i ≤ T ∧ ∀ j, j < i → chain nx j < chain nx i := by
-    intro i
-    induction i with
-    | zero =>
-      intro _
-      exact ⟨h0, Nat.zero_le _, Nat.zero_le _, fun j hj => absurd hj (Nat.not_lt_zero j)⟩
-    | succ i ih =>
-      intro hi
-      obtain ⟨g, b1, b2, b3⟩ := ih (by omega)
-      have e1 : (fuel m + 1) * (i + 1) = (fuel m + 1) * i + (fuel m + 1) := Nat.mul_succ _ _
-      have e2 : (fuel m + 1) * (i + 1) ≤ (fuel m + 1) * (m * h * n ^ h) :=
-        Nat.mul_le_mul_left _ hi
-      obtain ⟨c1, c2, c3, c4⟩ := hnx (chain nx i) (by omega) g
-      refine ⟨c4, ?_, c3, ?_⟩
-      · show nx (chain nx i) ≤ _
-        omega
-      · intro j hj
-        show chain nx j < nx (chain nx i)
-        by_cases hji : j < i
-        · exact Nat.lt_trans (b3 j hji) c1
-        · have e : j = i := by omega
-          rw [e]
-          exact c1
+      · exact ⟨s', a1, by omega, a3, a4⟩)
+    (fun k hk => by
+      have e1 : (fuel m + 1) * (k + 1) = (fuel m + 1) * k + (fuel m + 1) := Nat.mul_succ _ _
+      have e2 : (fuel m + 1) * (k + 1) ≤ (fuel m + 1) * (m * h * n ^ h) :=
+        Nat.mul_le_mul_left _ hk
+      omega)
   -- Two of them are the same configuration.
   obtain ⟨i, j, hij, hj, he⟩ := exists_repeat_nat (m * h * n ^ h)
-    (fun i => Absorb.code lo h (iter M (chain nx i) c))
+    (fun i => Absorb.code lo h (iter M (g i) c))
     (fun i hi => Absorb.code_lt lo h _ (key i hi).1.1 (key i hi).1.2.1)
   have ki := key i (by omega)
   have kj := key j hj

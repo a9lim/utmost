@@ -174,7 +174,7 @@ theorem lcross_le {M : TM m n} {h : Fin m → Nat} (H : Drift M h) {B : Nat}
       have e2 := hd2.pos
       have f1 := never_far H hB c hs1
       have f2 := never_far H hB c hs2
-      omega)
+      constructor <;> omega)
   have e : lcross M c β 0 = 0 := rfl
   omega
 

@@ -97,7 +97,7 @@ theorem hi_succ (M : TM m n) (c : PConf m n) (t : Nat) :
       (iter M (t + 1) c).p = (iter M t c).p + 1 := next_p M (iter M t c)
   show ((if _ then _ else _) = _ ∧ _) ∨ ((if _ then _ else _) = _ ∧ _)
   by_cases h : hi M c t < (iter M (t + 1) c).p
-  · rw [if_pos h]; exact Or.inr (by omega)
+  · rw [if_pos h]; exact Or.inr ⟨by omega, by omega⟩
   · rw [if_neg h]; exact Or.inl ⟨rfl, by omega⟩
 
 /-- Cells beyond the rightmost visited hold what the tape started with. -/
@@ -294,7 +294,7 @@ theorem lcross_inv {M : TM m n} (H : Fresh M) (c : PConf m n) (E : Int)
           exact next_f_of_ne M (iter M t c) (by omega)
         rw [ef] at hnb hnw
         have hnew : hi M c t < (iter M t c).p + 1 := by
-          refine Classical.byContradiction fun hcon => ?_
+          refine Decidable.byContradiction fun hcon => ?_
           have := written M c t ((iter M t c).p + 1) (by omega) (by omega)
           rw [this] at hnw
           exact Bool.noConfusion hnw
@@ -304,7 +304,7 @@ theorem lcross_inv {M : TM m n} (H : Fresh M) (c : PConf m n) (E : Int)
           exact untouched M c t _ (by omega)
         rw [e0] at hnb
         have hlt : hi M c t < E := by
-          refine Classical.byContradiction fun hcon => ?_
+          refine Decidable.byContradiction fun hcon => ?_
           exact hnb (hE _ (by omega))
         have e1 : hi M c (t + 1) = hi M c t + 1 := by
           rcases hs with ⟨_, h2⟩ | ⟨h1, _⟩

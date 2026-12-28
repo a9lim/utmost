@@ -77,3 +77,33 @@ Fixes: destructure or clear `∃` facts, `constructor <;> omega` on conjunctions
   `Decidable` (`Nat.decidableExistsLE`); `hex` cleared; `hin0` conjunction goal
   split; `hout : ¬(A ∧ B)` rewritten to `¬A ∨ ¬B` before omega.
 
+- `Crossing` (`next_cross`, `matched_all`, `cross_reflect`, `cross_length_step`,
+  `cross_length_le`): `cross` branches on `β < p_t ↔ β < p_{t+1}`, and every
+  `cross_succ_same/diff … (by omega)` had omega prove an `↔` (or its negation),
+  which it splits classically. New `same_side (x ≤ β ∨ β < y) (y ≤ β ∨ β < x)`
+  and `diff_side (β < x ∨ β < y) (x ≤ β ∨ y ≤ β)` take disjunctions of atoms,
+  which omega proves constructively; `iff_of_true` / `iff_of_false` where the
+  sides are hypotheses; `cross_reflect` split into the four sign cases;
+  `cross_length_step`'s helper takes the crossing and the non-crossings
+  separately in place of a nested `↔`. `pump`: `hvisit` destructured first.
+  `total_step`, `time_le`: conjunction goals split, `¬(A ∧ B)` rewritten.
+  `range_right` (not in the chain): `Decidable.byContradiction`.
+- `FirstVisit.hi_succ`: conjunction goal split. `lcross_inv` (exposed):
+  `Classical.byContradiction` on `Int <` goals → `Decidable`.
+- `Window.inv_step`: the hypotheses `hx : ¬(β < p ∧ ¬ β < p')` and
+  `(if β < p ∧ … then 1 else 0) = …` stayed in context and omega split them
+  classically → cleared once used; the implications `hexit`, `hinner`, `hck`
+  (from `checkNode_L/R`) likewise; `if_pos (by omega)` on a conjunction split.
+- `OneSided.lcross_le`: conjunction goal split.
+- `Fenced.progress`: `¬(A ∧ B)` from `by_cases` rewritten; conjunction goals.
+- `Fenced.time_lt_of_good` (exposed): `Classical.axiomOfChoice` to get a
+  next-good-time function `nx` from `∀ s, ∃ s', …` (and a `by_cases` on `Good`,
+  which quantifies over all cells and is not decidable), iterated by `chain`.
+  Replaced by `Fenced.exists_chain`: the first `N + 1` good times built by
+  induction as `∃ g : Nat → Nat, …` (extend `g` by `if i ≤ k then g i else s'`),
+  which needs no choice; the goal is decidable, so `Decidable.byContradiction`.
+  `Margin.time_lt_of_progress` had the same argument and now uses
+  `Fenced.exists_chain`; `Fenced.chain` is gone.
+- `Sustained.lo_succ`, `Sustained.lcross_le`: conjunction goals split, `hex`
+  cleared after `exists_first`.
+
