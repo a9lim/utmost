@@ -305,7 +305,16 @@ Logs: [`decidability/targets/4x2-structure.md`](../decidability/targets/4x2-stru
   (checked on 1,000 runs, `scripts/lab54arch/ipq44.py`). Whether that system
   is universal is open. Any queue design of this kind needs two appends of
   different lengths (equal lengths are affine, one kind is one counter).
-  `(3, 5)` not yet investigated.
+  `(3, 5)` not yet investigated. The register does not transfer below
+  `(5, 4)` ([`register-transfer.md`](../universality/register-transfer.md)):
+  it is free in PQ54 only through one trade (the integrator counts the
+  queue, which removes `M64`'s count states, and a differentiating return
+  pops it), which needs a separator both passes read alike, the queue in the
+  register's symbols, and a fifth state for the delete. Without that state
+  every halt at `(4, 4)` makes the system decidable (`nodelete.py`), so in
+  this family `(4, 4)` comes down to whether IPQ44's system is universal; at
+  `(7, 3)`, `(3, 7)`, `(12, 2)` it costs more than ais523's register, and a
+  cyclic register cannot close `FH73`'s join gap.
 - **`(2, 12)` ([`universality/grill/recut-2x12.md`](../universality/grill/recut-2x12.md), [`after-2x13.md`](../universality/after-2x13.md), [`2x12-parity.md`](../universality/2x12-parity.md)):**
   All 26 entries of `(2, 13)` are used; Grill Tag recuts come up one symbol
   short. The parity queue is worse at two states: 13 symbols and 25 entries
