@@ -13,3 +13,63 @@ Marks: [ran] measured, [hand] by inspection or argument, [lean] in Lean.
 
 ## Log
 
+### 1. What the cycles rest on, by hand [ran, hand]
+
+`probe.py` (walkref's K = 7 abstract walk with translated cyclers, its
+strongly connected parts outside the glider) and `look1.py` (2,000 real
+walks from random words, each abstracted to K-prefix nodes: which abstract
+edges of a cycle some real step takes) on four sides:
+
+- `---0LB_0LC0RC_1RD1LD_1RB1LA` R (mirrored `---0RB_0RC0LC_1LD1RD_1LB1RA`):
+  the cycle is `D:1001100` to itself, and the self-loop is real. From `D`
+  on `(1001)^k (101)^j Z` each step of the walk turns one `101` below the
+  run into another `1001` on it (the visit runs down the run and shifts
+  its phase), `j` steps, then it halts. So the walk is unbounded, and no
+  partition alone (without a ranking) can make A pass.
+- `---0LB_0LC0RD_1LA1RC_1RB1RD` L: `B:1010101 -> D:0101010 -> B:...`, all
+  edges real: `B: (10)^k 11 Z -> D -> B: (10)^(k+2) Z`. The same shape:
+  a top run that grows by eating the word below it a bounded chunk a round.
+- `---0LB_0LC1LB_0RD1LA_1RC0LD` R: `C:0010010` to itself, real: the run
+  `(001)^k` on top grows over what is below.
+- `---0LB_1LC0LC_1LA0RD_1RD1RC` L: `C:1011011` to itself is real with the
+  word unchanged, `C:10110111 -> C:10110111`: a glider on an exact word
+  of 8 cells, which the K-prefix node also holds halting words for. The
+  other cycles there (`C:1010101`, `C:1101010`) no real walk takes.
+
+Real walk lengths (`wlen2.py`: 150 walks a length from random words of 8,
+16, 32 and 64 cells, half of them with a periodic run planted on top):
+117 of the 248 sides look bounded (96 of them with walks that run on, the
+glider), 131 grow with the word (49 roughly linearly). Sampling
+underestimates this: the first machine above samples as bounded at 5 to 9
+steps, yet `(1001)^k (101)^j` takes `j` steps. So the shape the blocks
+lane found in the ranked walk is the common one here too: a periodic run
+on top that grows by eating the word below, and what has to fall is the
+part below the run.
+
+### 2. The first pass: run classes and a window measure [ran]
+
+The extent family already has the carrier: abstract words `(p, l)` with
+`l` the class of the rest under any reverse DFA, and a ranked walk whose
+measure is `sum of wt[class below][cell]` over the rest. Two pieces make
+it fit the shape above:
+
+- **Run classes.** A top-down classifier of the rest: strip the copies of
+  a block `b` from its top, then record the next `K2` cells (`rdfa.py`
+  `periodic_window`). Any top-down classifier turns into a reverse DFA by
+  the function construction (the class of `u` is the map from classifier
+  states `s` to the class `u` ends in from `s`, plus a nonblank flag; then
+  Moore-minimized), since reversal keeps a language regular. The fixpoint
+  of the table then does the work of shift rules: a visit down the run is
+  the recursion through keys `(q, ([], l))` with `l` a run class.
+- **A window measure.** A cell weighs 1 if, with the `|b| - 1` cells below
+  it, it is not a window of `b`'s period, else 0 (a product with
+  `topwin(|b| - 1)` makes the class below know those cells). The run
+  weighs nothing inside, and what lies below it weighs about one per cell
+  that breaks the period, so eating it lowers the measure. The 1s, 0s and
+  extent measures all rise or stay level on the first machine (`101` out,
+  `1001` in).
+
+`---0LB_0LC0RC_1RD1LD_1RB1LA` R passes `extcert.py`'s whole check (V'
+with strata, W, ranked A) at K = 4 with `b = 1001`, `K2 = 3` (43 classes),
+and at K = 5 with `K2 = 2` (22 classes), in 0.2 s.
+
