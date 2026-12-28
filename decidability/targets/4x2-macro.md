@@ -201,3 +201,23 @@ at K = 4, and stage 2 finds no strict edge (an SCC of 7 nodes:
 `B:010|101`, `C:001|116`, `C:101|116`, `D:000|*`). A fixed number of
 linear weights, lexicographic, bounds a walk by a polynomial in its
 length, so it could not reach the exponential walks anyway.
+
+### 8. Larger K, and where the bounded sides lose precision [ran]
+
+- DFA2 and DFA2 times exact tails at K = 6, 8, 10, 12 (`bigk.py`, scratch,
+  80 s a side) on the 47 bounded sides: **0 pass**, every try "no
+  weights" or a timeout at K = 12. A longer prefix does not help them.
+- What the spurious edges look like, on `---0LB_0LC1LC_1RD0LA_1RC0RD` R
+  (walks that end take at most 4 steps): with DFA2 at K = 4 the SCC is
+  `B:0000|+`, `C:0000|+`, `C:1000|+`, `C:1001|+` with 8 abstract edges, of
+  which 3 have real witnesses (400 words a node) and those 3 make no cycle.
+  `C:1001|+` really goes to `A` or halts or escapes, abstractly also to
+  `B:0000`, `C:1000`, `C:1001`; the same shape at K = 6. The visit from
+  `C` goes below the prefix, and the class of the rest (one class for every
+  nonblank word) cannot tell the sub-visits apart, so their outcomes are
+  joined. Of the classes the extent family takes, a reverse DFA reading
+  from the far end, the step down from a class to the class below is a
+  guess among its predecessors, which is where the run and window classes
+  lose it too: a class that a visit can walk down deterministically (a
+  top-down classifier, or a product of both directions) is what these
+  sides seem to need, and the family has no such thing.
