@@ -144,3 +144,66 @@ sim 3, 5 to 6 s a candidate. On the Mac over 39 sides, 4 pass:
 
 The third passes Extent's own check on its table (one second stratum);
 nothing had tried that product before.
+
+**A larger cap does nothing** [ran]: on 12 of the 83 sides whose real
+growth stays at most 3 (`capprobe.py`), DFA3, every pattern weight, K = 3,
+sim 3, cap 4 and cap 8 give the same verdicts. The growth bounds there are
+not sums that run past 4; they are cycles of the abstract cell process with
+positive growth (a cell bouncing on a rest whose class does not change), so
+the bound is none at any cap.
+
+### 7. Why rounds resist a measure of this kind [hand, from 1 to 6]
+
+The extent family ends a visit by a measure that falls at every sub-visit:
+here (stratum, weight, stratum2, `ext * B + pot`). Extent and `pot` pay for
+a sub-visit on the tail when the growth before it is bounded: the tail is a
+cell shorter, and growth up to the cap fits in `pot`'s range `B`. Growth
+with no bound has to be paid above extent. Strata (and stratum2) are
+finitely many, read off the key (state, top window, class), so they pay
+only for an edge that leaves a component; inside one, the weight is the
+only unbounded thing that can pay.
+
+A round is a visit that, at one cell, makes sub-visit after sub-visit, each
+a sweep of the rest that grows it at the far end, the number of rounds a
+count held near the top. The sub-visit that starts the next round comes
+after the growth of the last, on a longer word than its parent's; the visit
+ends because the count falls. So the count has to be the weight, and that
+asks three things, each of which fails on some of the sides:
+
+1. **The count is a sum of cell weights**, each read off a cell and the
+   class of the word below it (an automaton reading from the far end). A
+   count of a local pattern is one (the 0s, the `10` or `01` pairs): all 18
+   passes are of this kind. A run at the top is not: "a 1 with only 1s
+   above it" depends on the cells above, and classes read the word below.
+   `1LA0LB_1LC0RD_0LA---_0RB1RD` R (mirrored) goes from D on
+   `1^6 0101101…` to D on `1^4 0101101…` with the body a block `01101`
+   longer, from `1^8 …` to `1^7 …` with two blocks more: the 1s, the 0s
+   and every pair count rise on some round (`wpath.py`: no pair weight is
+   non-increasing on its real paths), and the top run always falls.
+2. **The table proves nothing raises it.** Every outcome in a component
+   carries a bound on the weight change, composed along the cell process
+   like growth. A sweep rewrites the body, which the table sees only as a
+   class, so the bound on a sweep's outcome is often unknown and the cycle
+   "may rise" (the verdict on most candidates in sections 3, 5 and 6). More
+   classes give bounds back (section 6), at a price in table size that
+   grows fast.
+3. **It falls somewhere on every cycle through the edge**, with one size:
+   the second stratum makes this size-change termination over the graph
+   of edges that keep the weight. A count of rounds of rounds, where the
+   inner count is reset when the outer one falls, needs two weights in
+   lexicographic order; I have not seen one among these sides, so this is
+   a guess at what comes next, not an observed failure.
+
+And on 83 of the 118 sides left, the real growth before a later sub-visit
+is at most 3 on the first 300 tails (section 1): no rounds at all on the
+tails sampled. There the table's growth bounds compound to the cap (a sweep
+bounded by 2 and a short visit after it, also bounded by 2 in the table,
+make 4), and what is missing is precision of growth, not a better measure.
+Of the 18 passes, 14 have real growth of 4 or more: the measure handles
+real counters better than the table handles small growth.
+
+In short: extent and weight are local by construction, sums over cells
+certified by a finite table of top windows and classes, and a round count
+is not local. Its value is spread over a run whose length no cell sees, or
+it changes inside sweeps the table sees only through classes, and it falls
+away from the edge where the growth is.
