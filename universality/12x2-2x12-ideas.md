@@ -147,6 +147,19 @@ any cell.
   without the creeping left end needs a state to step over the first
   blank; with the creep, the neutral pair is read with carry one and
   becomes `1 1`. Nothing is freed. **[dead]**
+- *Halt on a pop that finds a `0` at the front* (`J0` the halt, `P` and its
+  look gone). Twelve states, but the queue is in `(1|01)*` and every cell
+  reaches the front in a run that does not halt, so every run with a pop
+  after the first `0` halts: the halting set is decidable. **[dead]**
+- *The delimiter detour without "every push follows a pop".* In
+  [`12x2.md`](12x2.md) item 2 (the exit writes `v_n = 1`), the first
+  `n - 1` values run on their own and the command is the complement of
+  `v_(n-1)` after the sweep, so at every push `v_(n-1) = 1`, which is what
+  the detour over the delimiter needs. That design drops the program
+  condition "every push follows a pop", not only the delimiter's double
+  zero. It still pays a fourteenth state (`Y`), and the marker's double
+  zero keeps `F`, so it frees nothing at `(12, 2)`; it would matter to a
+  design that wants pushes in a row. **[hand]**
 
 ### 6. A second `(2, 13)` table, and what its coincidence does not buy **[ran]**
 
@@ -184,7 +197,7 @@ crossing's. So the coincidence does not save a symbol. **[dead]**
 
 - `(12, 2)`: every halt-free 12-state table of the parity queue reads every
   entry on long queues (§2), so a halt cannot replace a rare entry. The
-  halt-adding edits that fit twelve states (PQ0, PQH, §4–5) each make the
+  halt-adding edits that fit twelve states (§4, §5) each make the
   system decidable: a one-counter machine, a system that always halts, or
   an affine one. The open shape is a different queue whose push walk needs
   one state fewer than `A B I` (pops are already at the minimum, `D J P`
