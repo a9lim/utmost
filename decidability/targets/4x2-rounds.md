@@ -215,16 +215,45 @@ asks three things, each of which fails on some of the sides:
    lexicographic order; I have not seen one among these sides, so this is
    a guess at what comes next, not an observed failure.
 
-And on 83 of the 118 sides left, the real growth before a later sub-visit
+And on 79 of the 113 sides left, the real growth before a later sub-visit
 is at most 3 on the first 300 tails (section 1): no rounds at all on the
 tails sampled. There the table's growth bounds compound to the cap (a sweep
 bounded by 2 and a short visit after it, also bounded by 2 in the table,
 make 4), and what is missing is precision of growth, not a better measure.
-Of the 18 passes, 14 have real growth of 4 or more: the measure handles
-real counters better than the table handles small growth.
+Of the 23 passes, 15 have real growth of 4 or more (8 of the 87 sides
+with small growth pass, 15 of the 49 with real counters): the measure
+handles real counters better than the table handles small growth.
 
 In short: extent and weight are local by construction, sums over cells
 certified by a finite table of top windows and classes, and a round count
 is not local. Its value is spread over a run whose length no cell sees, or
 it changes inside sweeps the table sees only through classes, and it falls
 away from the edge where the growth is.
+
+### 8. What is left, and what I would try next [hand]
+
+113 sides, 110 machines, 105 of them among the 357 holes (the other 5 are
+decided elsewhere). By section 1, 79 of the sides have small real growth
+and 34 real counters; four of the holes are among the seven sides of
+`4x2-sweeps.md` section 3 whose visits never end, which no measure of this
+kind can decide.
+
+- **More classes.** Products with DFA3 found 9 of the 23; the K = 5 run on
+  jobe is section 9. Learnt classes often fail as not closed ("leaves a
+  word") on 300 tails of length up to 30, so a bigger sample may close
+  them.
+- **A top-run component.** For counters like
+  `1LA0LB_1LC0RD_0LA---_0RB1RD` R, keys whose window is all 1s with the
+  run going on below it, and a measure component, the length of the top
+  run, between the weight and the second stratum, with run bounds in the
+  table like weight bounds. On the sub-visit chain down the run it falls
+  with extent; at the bottom of the run (a key whose window has a 0) it
+  can rise, so those keys go to a lower stratum, which holds when the
+  sweeps of the body never come back up to a run key. That is the real
+  structure of these machines: an outer induction on the run, an inner one
+  on extent for the sweeps.
+- **Two weights in lexicographic order**, for counts of counts, if one
+  turns up.
+- **The 7 sides with a cycle in the cell process** are probably bouncers
+  whose visits do not end on some tails; worth a look with `vt.py` before
+  anything else.
