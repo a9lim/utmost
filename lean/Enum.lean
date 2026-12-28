@@ -348,8 +348,9 @@ def Costs.witness (c : Costs) (tag : String) : Nat :=
     the sample of 2026-12-27 has rows of are from its calibration (section 8
     of the note), one probe at a time: up to 1,920 rows of a cheap route, 96
     of `T`, 66 of `C`, the 10 of `S` (11 to 16 s in three runs), 66
-    certificates of `rank`, 64 of `trail` and 72 of `walk` (from the walk's
-    pass list).
+    certificates of `rank`, 67 of `trail` and 72 of `walk` (from the walk's
+    pass list). `trail` was measured again on 2026-12-28, after `allT` came
+    to read its list once: 164 ms a row in place of 875.
     `walk/kb` and `trail/kb` include the elaboration of the terms, about half
     of the time of a `walk` row. -/
 def defaultCosts (m : Nat) : Costs :=
@@ -374,7 +375,7 @@ def defaultCosts (m : Nat) : Costs :=
   ⟨(labels m).map fun l => (tbl.lookup l).getD 1000,
     (if m ≤ 3 then [("T", 211), ("W", 400), ("C", 355), ("S", 3010)]
     else [("T", 286), ("W", 600), ("C", 663), ("S", 26000)]) ++
-      [("walk/kb", 799), ("trail/kb", 5840)],
+      [("walk/kb", 799), ("trail/kb", 1120)],
     if m ≤ 3 then 5590 else 6588, if m ≤ 3 then 14 else 12⟩
 
 def Costs.lines (m : Nat) (c : Costs) : String :=
@@ -815,8 +816,9 @@ def emit (m : Nat) [NeZero m] (o : Opts) (plan : Array Row) (root module : Strin
   if let some path := o.kv.get? "heavy-out" then
     let lines := (outs.filterMap fun x => x.2.heavy.bind st.certLines.get?).toList.eraseDups
     IO.FS.writeFile path (String.join (lines.map (· ++ "\n")))
-  let wtotal := outs.foldl (fun acc x => acc + x.2.weight) 0
-  IO.eprintln s!"{plan.size} tables in {pieces.size} chunks and {ngroups} groups; {holes.size} holes; weight {wtotal}, about {wtotal / 20000} CPU-seconds; {bytes} bytes of chunks"
+  let wtotal := pieces.foldl (fun acc pc => pc.rows.foldl (fun a x => a + x.2.weight) acc) 0
+  let ntables := pieces.foldl (fun acc pc => acc + pc.rows.size) 0
+  IO.eprintln s!"{ntables} tables in {pieces.size} chunks and {ngroups} groups; {holes.size} holes; weight {wtotal}, about {wtotal / 20000} CPU-seconds; {bytes} bytes of chunks"
   return 0
 
 /-! ## Calibration -/
