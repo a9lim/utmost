@@ -1284,6 +1284,29 @@ mod tests {
         (table, r, audit)
     }
 
+    /// Two `(4, 2)` counters whose ranks need a level of 3 by 3 matrices (and
+    /// one the third closed set of the alternation). The solver and the level
+    /// encoding of 2026-12-25's speed-up missed both within the default
+    /// budgets; this holds the search to finding them.
+    #[test]
+    fn counters_with_a_three_by_three_level_rank() {
+        let split = decide::Effort {
+            rounds: 6,
+            experiments: 3,
+            max_states: MAX_DERIVED_STATES,
+            max_span: 6,
+            max_steps: 100_000,
+        };
+        for spec in ["0LB---_1RC1LB_0LB1RD_0RA0RC", "1LB---_1LC1RB_0RB1LD_1LA0LC"] {
+            let table = Table::from_machine(&Machine::parse_standard(spec).unwrap()).unwrap();
+            let mut surveyor = Surveyor::new(table.n, split.max_steps).with_max_states(40);
+            let r = rank_machine(&mut surveyor, &table, split, &rank::Effort::default(), 3)
+                .expect("no closed set");
+            assert!(r.found.complete(), "{spec}: no rank");
+            assert!(rank::check(&r.cert, &table, &r.found.levels), "{spec}");
+        }
+    }
+
     /// The three machines of cell `(4, 2)` whose loops need no input have no
     /// rank outside a closed set. Each has one once a cut through its loop is
     /// exempted, the closed set still passes its check over the product
