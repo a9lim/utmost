@@ -79,3 +79,10 @@ name = "WalkBatch"
 # `decidability/docket4x2/trailcert.py --emit` writes. Not a default target.
 [[lean_lib]]
 name = "TrailBatch"
+
+# The machines of `decidability/data/4x2-walkw-pass.tsv`, each with a
+# certificate of the ranked walk family (`Utmost/WalkW.lean`) checked in the
+# kernel. `WalkWBatch.lean` imports `Generated.WalkW`, which
+# `decidability/docket4x2/walkwcert.py --emit` writes. Not a default target.
+[[lean_lib]]
+name = "WalkWBatch"

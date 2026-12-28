@@ -120,25 +120,30 @@ def analyze(spec, K, D=3, out=print, tails=tc_tail_set, ret=False):
                         w = st.pop(); onst[w] = False; comp[w] = nc
                         if w == v: break
                     nc += 1
-    bad = None; ncyc = 0
+    bad = None; ncyc = 0; kind = ''
+    def relaxes(members, inner, wt):
+        dist = {v: 0 for v in members}
+        for it in range(len(members) + 1):
+            upd = False
+            for a, b, d in inner:
+                nd = dist[a] + wt(d)
+                if nd > dist[b]: dist[b] = nd; upd = True
+            if not upd: return False
+        return True
     for c in range(nc):
         members = [v for v in range(len(nodes)) if comp[v] == c]
         inner = [(a, b, d) for a, b, d in E if comp[a] == c and comp[b] == c]
         if not inner: continue
         ncyc += 1
-        if any(d >= INF for a, b, d in inner): bad = members; break
-        dist = {v: 0 for v in members}
-        for it in range(len(members) + 1):
-            upd = False
-            for a, b, d in inner:
-                nd = dist[a] + d * N + 1
-                if nd > dist[b]: dist[b] = nd; upd = True
-            if not upd: break
-        if upd: bad = members; break
+        if any(d >= INF for a, b, d in inner): bad = members; kind = 'unbounded edge'; break
+        if relaxes(members, inner, lambda d: d * N + 1):
+            bad = members
+            kind = 'positive cycle' if relaxes(members, inner, lambda d: d) else 'zero cycle'
+            break
     show = lambda u: S_[u[0]] + ':' + ''.join(map(str, u[1]))
     if bad is not None:
         out('  a cycle of weight >= 0 among: ' + ' '.join(show(nodes[v]) for v in bad[:8]))
-        return 'fails at K=%d' % K
+        return 'fails at K=%d (%s)' % (K, kind)
     if ret:
         return dict(T=T, S=S, succ=succ, G=G, nodes=nodes, comp=comp, E=E, N=N, lent=lent, rent=rent, K=K, proc=proc)
     out('  walk graph %d nodes, glider %d, %d strongly connected parts with cycles (all negative)'

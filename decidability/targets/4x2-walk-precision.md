@@ -171,9 +171,21 @@ by at most the edge's bound, the count is never negative, and with
 every step outside the glider. `walkabs.py` is the case where no cycle is
 allowed.
 
-On the 850 at K = 11 (3.5 minutes for all): **24 pass**, every one through
-a real cycle; 7 of them are among the 387. By probe class: 7 growing, 4
-plateau, 13 not yet classified.
+On the 850 at K = 11 with bounds clipped to [-3, 3] (3.5 minutes for all):
+24 pass, every one through a real cycle. The clip costs: a sub-visit that
+takes 5 cells out of the part below and a later cut that puts 4 back come
+to +1 when -5 is held as -3. With [-20, 20]: **68 pass** (8 time out at 60
+s), all through cycles; 61 of them are still open after the trail family
+(`4x2-core-open.tsv` on main, which holds 650 of the 850). K = 9 with
+[-20, 20] takes none of the other 589 open ones.
+
+A check against simulation [ran] (`wsanity.py` in the lane's scratch): for
+each of the 68, 300 random left words (to 40 cells) walked for up to 400
+steps, each real step matched to an abstract edge whose prefix fits and
+whose bound covers the real change in the 1s below. No step failed to
+match. The longest walk was 89 steps (`1LA0RB_1RC0RA_1RD---_1LA0LD`); the
+walks left unresolved are visits the simulator gave up on (20,000 steps),
+mostly translated cyclers it does not recognise.
 
 It cannot take the growing machines whose growing run is of 1s (`B:1^k 0 1^j
 -> B:1^(k+2) 0 1^(j-1)`: the 1s below rise by one a step at any K), and it
@@ -181,3 +193,75 @@ fails on `---0LB_0LA1LC_1RD0LB_0RC1RD` although its steady state
 `C:1 0^k 1^j` loses a 1 below each step: the same abstract edge also stands
 for words where the step erases 1s or reads none, and the largest bound is
 taken (a 2-cycle `C:10000000000 <-> C:10000000001` of weight 0).
+
+### `Utmost/WalkW.lean`: the ranked walk family in the kernel [Lean]
+
+[`WalkW.lean`](../../lean/Utmost/WalkW.lean) is `Walk.lean`'s argument
+with bounds. A certificate (`WalkW.Cert`) holds a `Walk.Cert` for the
+escapes, translated cyclers, tails and glider (its table and nodes unread),
+a table whose outcomes carry an `Option Int` bound, walk nodes with a level
+and a potential, and a scale. What changes:
+
+- `Visit`, `CovB` and `PB` carry `Ok (cnt (L'.drop p'.length))
+  (cnt (L.drop p.length)) d`: the non-blank cells past the outcome's prefix
+  in the word left are at most those past the key's prefix in the word
+  found, plus `d`. `cell_lands` adds bounds along the cell process
+  (`Ok.trans`); a step right that cuts the prefix at `K` adds
+  `cnt ((w :: p).drop K)` (`cnt_drop_pre`: below a known prefix the count
+  splits at any cut inside it); `keyOK` adds `hw p x` for reading the first
+  cell of an empty prefix (`hw_spec`) and asks for a stored bound at least
+  as large (`memW`, `wle`). Tails check the bound by simulation (`okB`; the
+  count ignores blanks at the end, `cnt_ez_drop`).
+- `nodesOK` asks of every step from a node of level `l` and potential `φ`
+  (`stepOK`): into the glider, to a lower level, or to the same level with a
+  bound `d` and potential `φ'` with `φ' + scale * d < φ`. `walk_blank` is
+  induction on the level and, along a level, on `scale * cnt + φ`.
+- Everything after the walk (`arrive`, `settles`, `glider_runs`, the
+  decider) is `Walk.lean`'s with `c.base`; `Lands`, `settles_of_lands`,
+  `glide_settles` and `bsim_spec` are used as they are.
+
+[`walkwcert.py`](../docket4x2/walkwcert.py) emits certificates: levels are
+the strongly connected parts in Tarjan's order (edges between parts go
+down), potentials the longest-path distances with weights `scale * d + 1`
+turned around, `scale` the count of nodes outside the glider plus one. The
+table is restricted to the keys `procOK`, the walk and the keys look up, as
+in `walkcert.py`. `#print axioms` on a decided theorem: `propext`,
+`Quot.sound`. A certificate with `scale := 0` fails its check (the bounds
+are read). `lake build WalkWBatch` checks the pass list
+[`4x2-walkw-pass.tsv`](../data/4x2-walkw-pass.tsv).
+
+### Larger K over the 850 (jobe) [ran]
+
+`walkref.analyze` with translated cyclers at K = 13, then K = 15 where 13
+fails (timeout 300 s each): 18 pass at 13 and 8 more at 15, **26 of the
+850** (16 of the 387); 802 fail A at both, 22 time out. All 26 are still
+open after the trail family. They are plain `Walk.Cert`s: the pass list is
+[`4x2-walkK-pass.tsv`](../data/4x2-walkK-pass.tsv) in `walkcert.py`'s format
+(window 8), for `walkcert.py --emit` beside the other two lists. Kernel
+checks: all 26 by `walkcert.py --test` modules (10 on the Mac in 2 minutes,
+16 on jobe; the largest certificate, `---0LB_1RC0LD_0RB1LD_0LA1LB` at
+K = 15, has 4,313 keys and 91,295 outcomes).
+
+### The 850 by probe class [ran]
+
+The step-count probe over all 850 (the 463 new ones with `tc_tail_set` and
+`walkref.lfp`'s glider, words to 12 cells and 200 random to 30): plateau
+181, growing 276, unresolved 393. The ranked walk's 68 are 31 growing, 28
+plateau and 9 unresolved; the 26 of larger K are 18 plateau, 3 growing, 5
+unresolved (the probe's lengths stop at 12, below K).
+
+### Why the rest fail the ranked walk [ran]
+
+On every fourth of the 589 open ones the ranked walk does not take (147,
+K = 11, bounds to [-20, 20]): 112 have an unbounded edge on a cycle, 23 a
+cycle of weight 0, 10 a cycle of positive weight, 2 time out. An unbounded
+edge comes from a visit that can go arbitrarily deep and leave more 1s than
+it found (turning 0s into 1s on the way back), so the 1s below are the wrong
+measure there. Counting other things below with a tail automaton read from
+the far end (`walkwD.py`: the 0s inside the support, the cells of the
+support, the 1s of the last run) takes 1 of 30 of the unbounded ones at
+K = 11 (the 0s inside the support). The growing machines whose growth is
+of 1s (`B:1^k 0 1^j -> B:1^(k+2) 0 1^(j-1)`) decrease the 1s below the
+topmost 0 of the part below, which no bottom-up count sees: reading that 0
+lowers it by the run under it, and cutting a 0 back raises it by the run
+under that, an unbounded pair that cancels only symbolically.
