@@ -425,7 +425,8 @@ gives back), with the new files added to the options, then build. As
 
     python3 decidability/docket4x2/extcert.py --emit decidability/data/4x2-extent-pass.tsv lean
     python3 decidability/docket4x2/walkwcert.py --emit decidability/data/4x2-walkw-pass.tsv lean
-    (cd lean && LEAN_NUM_THREADS=12 lake build WalkWBatch ExtentBatch)   # peak 32 GB
+    python3 decidability/docket4x2/runcert.py --emit decidability/data/4x2-run-pass.tsv lean
+    (cd lean && LEAN_NUM_THREADS=12 lake build WalkWBatch ExtentRunBatch ExtentBatch)   # Part44 alone: 33 GB
     $E emit 4 $R/plan4.tsv $R/pre Generated.M4N2Core <options> cuts=$R/cuts.tsv \
         heavy-out=$R/heavy2.txt threads=48
     utmost rank 4 2 --certs $R/heavy2.txt --split-out $R/heavy-proved2.tsv \
@@ -436,8 +437,8 @@ gives back), with the new files added to the options, then build. As
 
 with `<options>` the certificate, trail, walk and proved files of the run
 (`certs=…/certs4.txt,…/certs-docket.txt,…/certs30.txt,…/certs30b.txt
-trail=…/trail4.tsv walk=…/walk4.tsv,…/walkK.tsv
-proved=decidability/data/4x2-proved.tsv,decidability/data/4x2-walkw-proved.tsv,decidability/data/4x2-extent-proved.tsv`;
+trail=…/trail4.tsv walk=…/walk4.tsv,…/walkK.tsv,…/walkV.tsv
+proved=decidability/data/4x2-proved.tsv,decidability/data/4x2-walkw-proved.tsv,decidability/data/4x2-extent-proved.tsv,decidability/data/4x2-run-proved.tsv`;
 the rank certificates of the run are `decidability/data/4x2-certs.txt.gz`).
 The emitter writes only the chunks whose rows changed (and the root and
 `Holes`), so Lake rebuilds those chunks, their groups and the theorems, at
@@ -796,3 +797,29 @@ Kept as the work went, newest last.
 - The whole run, stage A at 03:02 to stage E at 14:01, 11 hours on jobe;
   about 124 CPU-hours (the plan 4.5, trail terms 4, rank 7, emissions 5.4,
   family batches 2, the build 101).
+- **The fold-in** [R], from 14:08 on a quiet jobe, after main's sweeps lane
+  (`Cert.sim` in `Utmost/Extent.lean`, extent rows 720 to 772), the run
+  classes (`4x2-run-pass.tsv`, `runcert.py`, theorems in
+  `4x2-run-proved.tsv`) and zigzag 1 without choice. `4x2-extent-proved.tsv`
+  was written again from the 95 parts of 772 rows (rows keep their names);
+  the selection is the orbits of the earlier one and the holes, 537 rows,
+  53 of them new holes; the 36 run-class rows are all holes, 6 of them also
+  extent rows. `rank` at 120 s on an idle jobe found nothing for the six
+  tables the old 5 s search had certified: it stops after 16 s with no
+  rank, so those certificates were of an older search than tonight's.
+  `WalkWBatch ExtentRunBatch` and the extent parts at 12 processes, all
+  pass, 366 s wall, 4,556 CPU-s, 12.8 GB; `Part44` alone, 168 s, 32.9 GB.
+  The emission: **357 holes**, all without a witness on file; 81 chunk
+  files written; the 393 chunks that import an extent part rebuild with
+  them, and the one that files zigzag 1.
+- **Built** [R], 14:51: the chunk build 14:25 to 14:50 rebuilt 466 chunks
+  (1,516 s wall, 17,694 CPU-s at 18 processes, peak 15.8 GB, no chunk
+  ended by the guard), then the root, `ByCore`, `Holes` and `M4N2Holes`;
+  "Build completed successfully (15199 jobs)". **`decidedBy_of_holes` with
+  357 holes**, and `#print axioms` (`classrun/axioms.lean`):
+  `decidedBy_of_holes`, `c4With`, `Decidability.M4N2.decide`,
+  `M3N2.ByCore.decide`, `decidedBy`, `c3_correct`, `kind_sound`,
+  `checkRoutes_sound`, `decided_of_covered`, `Generated.M4N2Core.gapFree`,
+  `holes_eq`, `covered` and `upTo_chunks` all on `[propext, Quot.sound]`;
+  `mem_holesOf_of_open` on `[propext]`. With zigzag 1 by `Bool.or_false`
+  the whole theorem is choice-free.
