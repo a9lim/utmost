@@ -112,7 +112,11 @@ Checked exactly on 389 streams of 200 groups (`v37b.py`,
 
 Write `Q(x) = μx + e(x)`, `μ = σ/P` the mean of the program and `e` periodic
 and bounded. Then `Φ` is the linear map `M = [[μ, −1], [1, 0]]` (determinant
-1, trace `μ`) plus a translation and a bounded error. Three regimes:
+1, trace `μ`) plus a translation and a bounded error. This is strict-chase
+section 7's size map `(W, S) ↦ (S, cS − W)` lifted from the totals to every
+point of the stream, so it says where each group goes, not only how many
+there are. Three regimes (the critical one is strict-chase's; the other two
+are new here):
 
 - **`μ < 2`: elliptic, and every run ends.** `M` is a rotation by
   `arccos(μ/2) ≤ π/2` in a suitable norm. A non-halting run has every
