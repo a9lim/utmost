@@ -15,6 +15,30 @@ Marks: [ran] measured, [hand] by inspection or argument, [lean] in Lean.
 One line per machine whose round map has been looked at: the map, and
 whether it is monotone (decidable) or Collatz-like.
 
+None Collatz-like so far: every round map seen is monotone, or a counter.
+
+- `---0LB_1RC1LA_1RD0LC_1RB1LC` R: from `C: 0^k 1`, `k -> 3k/2 + 2` on
+  `k = 4 mod 6`, an exit on the other residues; applied at most once
+  (section 1). Monotone.
+- `---0LB_1LC0LC_1RD1LA_1RC0LD` R: a 0-run eats `(010)` blocks (+4 zeros a
+  block) and bounces to `(010)^m` at the bottom, where it consumes one
+  `(011)` block of `Y = (011)^i`; `Y` shrinks every round. Monotone in `|Y|`.
+- `---0LB_1LC1RB_0LD1RD_1LA0RB` L: deep visits every 4 walk steps over
+  `(1)^a 0 (1)^b 0 (1)^c ... Y` with `a ~ 2b ~ 4c`: a binary-like counter of
+  1-runs whose low digits sit at the top; regular. Counter.
+- `1LA0LB_1LC0RD_1LA---_0RB1RD` L (and its two siblings
+  `1LA0LB_1LC0RD_0LA---_0RB1RD`, `1LA0LB_0LC0RD_0RA---_0RB1RD`, walks to 1300
+  deep): `(100)^a (1)^5 (001)^b (001|100)^c ... Y`, `a` up 2 every 8 steps,
+  `b` up 1 every 16, `c` slower, `Y` consumed at the bottom: a nested
+  counter over the input. Counter.
+- `---0LB_1RB0RC_0RA0LD_1LC1LD` R and `---1LB_1LB0LC_1LA0RD_1RC1RD` L (the
+  first mirrored, they differ in `A 1` and `C 0`; visits to depth 1000):
+  `(101)^a (1)^2 0 (1)^3 (011)^b ... Y`, `a` up 1 every 4 steps, `b` up 1
+  every 16; a counter of the same kind. Counter.
+- `1LB---_1LC1RB_1LA1LD_1LC0RD` L: a 1-run is turned into a 0-run three
+  cells a step (`D`), then refilled (`B: 1^n`); from `B` on `1^n` over blanks
+  the walk escapes. Monotone.
+
 ## Log
 
 ### 1. The first case by hand [ran, hand]
@@ -99,3 +123,20 @@ certificates are lpcert.py's rows, so `extcert.lean_entry` emits them and
   Utmost.Extent's olean cloned from the main checkout; **all 10 pass**.
   `#print axioms` on the 10 `_decided` theorems: `[propext, Quot.sound]`.
   Proved list `../data/4x2-mac-proved.tsv`.
+
+### 6. All 117 searched once: 21 pass, kernel-checked [ran, kernel]
+
+`maccert.py --search` (as `macsearch.py`, 70 s a side, 5 processes on the
+Mac) over the rest: batch 2 (38 sides) 4 pass, batch 3 (33) 7 pass, two of
+them chains (`0LB---_0RC0LD_1RB0LC_1LB1LA` R with `(001)` then `(01)^2k`,
+`0LB---_1LC1LD_1LB1RC_1LA0RD` L with `0^2k` then `(011)`). In all **21 of
+117**: 13 of group A, 8 of AT. Every certificate is at K = 3 or 4.
+
+- `lake build ExtentMacBatch` with the 21: 5 parts, 83 s wall; `#print
+  axioms` on the 21 `_decided` theorems gives `[propext, Quot.sound]` for
+  each. `../data/4x2-mac-proved.tsv` lists them.
+- The 96 misses all end in "no weights" (the abstract walk has a cycle
+  outside the glider for every class tried within 70 s), one in V' too.
+  Most stopped before the chain stage (50 to 350 tries in 70 s), so a
+  second pass with the block, chain, window and K = 5 stages and 300 s a
+  side runs on jobe (`~/scratch/utmost-mac/st2.out`).

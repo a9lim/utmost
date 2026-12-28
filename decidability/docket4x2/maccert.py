@@ -24,7 +24,9 @@ weights when the walk has no cycle outside the glider), and the certificate is a
 certificate, so `Extent.decided` needs no new Lean. Rows of the pass list are lpcert.py's.
 
 python3 maccert.py SPEC SIDE                      the search on one side
-python3 maccert.py --search FILE [PROCS] > out    every side of FILE (machine, side per line)
+python3 maccert.py --search FILE [PROCS [CAP [STAGES]]] > out
+                                                  every side of FILE (machine, side per line), CAP
+                                                  seconds a side, STAGES some of run,block,chain,win
 python3 maccert.py --emit FILE LEANROOT [BUDGET]  Lean modules Generated/ExtentMac/Part<i>.lean,
                                                   for `lake build ExtentMacBatch`
 python3 maccert.py --proved FILE [BUDGET]         the proved list for `enum emit ... proved=`
@@ -41,8 +43,12 @@ def chain(stages, K2, top=1):
     return runcert.reverse_dfa(*runcert.product(cls, runcert.topwin(top)))[0]
 
 
-def candidates(spec, side, tails):
-    """(tag, DFA, R, Ks, sim), each DFA once; tails = (exact DFA, its sink, sim) or None"""
+STAGES = ('run', 'block', 'chain', 'win')  # and 'deep': the counted runs again with K = 5
+
+
+def candidates(spec, side, tails, stages=STAGES):
+    """(tag, DFA, R, Ks, sim), each DFA once, stage by stage (counted one-cell runs, counted
+    multi-cell runs, chains, windows); tails = (exact DFA, its sink, sim) or None"""
     seen = set()
     def fresh(d):
         if d in seen: return False
@@ -62,18 +68,18 @@ def candidates(spec, side, tails):
             R = frozenset(i for i, (x, y) in enumerate(order) if y != sink)
             if fresh(dfa): yield (tag + ('tails',), dfa, R, Ks, sim)
         if fresh(d1): yield (tag, d1, None, Ks, 0)
-    for x in (0, 1):
+    for x in ((0, 1) if 'run' in stages else ()):
         for mod in (2, 3, 4, 5, 6):
             for K2 in (1, 2):
                 d1, _ = runcert.run_class((x,), K2, mod, 'win')
                 yield from wrap(('run', str(x), K2, mod), d1, (3, 4))
-    for b in blocks:
+    for b in (blocks if 'block' in stages else ()):
         if len(b) < 2: continue
         for r in sorted(runcert.rotations(b)):
             for mod in (1, 2, 3):
                 d1, _ = runcert.run_class(r, 2, mod, 'win')
                 yield from wrap(('run', ''.join(map(str, r)), 2, mod), d1, (3, 4))
-    for b1 in blocks:
+    for b1 in (blocks if 'chain' in stages else ()):
         for b2 in blocks:
             if b1 == b2: continue
             for m1, m2 in ((1, 1), (2, 1), (3, 1), (6, 1), (1, 2), (2, 2), (3, 2), (6, 2), (1, 3), (3, 3)):
@@ -81,15 +87,21 @@ def candidates(spec, side, tails):
                 except Exception: continue
                 if len(d1) > 300: continue
                 yield from wrap(('chain', ''.join(map(str, b1)), m1, ''.join(map(str, b2)), m2), d1, (3, 4))
-    for b in blocks:
+    for b in (blocks if 'win' in stages else ()):
         for r in sorted(runcert.rotations(b)):
             for K2 in (4, 5):
                 d1, _ = runcert.run_class(r, K2, 1, 'win')
                 if len(d1) > 300: continue
                 yield from wrap(('run', ''.join(map(str, r)), K2, 1), d1, (3,))
+    if 'deep' in stages:
+        seen.clear()
+        for x in (0, 1):
+            for mod in (1, 2, 3, 4, 6):
+                d1, _ = runcert.run_class((x,), 1, mod, 'win')
+                yield from wrap(('run', str(x), 1, mod), d1, (5,))
 
 
-def search(row, cap=70, limit=15):
+def search(row, cap=70, limit=15, stages=STAGES):
     """the first candidate whose weights pass: a line of the pass list, or of the misses"""
     spec, side = row[:2]
     t = time.time(); n = 0; seen = {}
@@ -99,7 +111,7 @@ def search(row, cap=70, limit=15):
     if W is not None and len(W) > 1:
         E, sink = lpcert.exact_dfa(W)
         tails = (E, sink, max(len(w) for w in W))
-    gen = candidates(spec, side, tails)
+    gen = candidates(spec, side, tails, stages)
     while time.time() - t < cap:
         item = lpcert._timed(lambda: next(gen, None), 30)
         if item == 'timeout': seen['candidate timeout'] = 1; break
@@ -121,9 +133,10 @@ def search(row, cap=70, limit=15):
     return '\t'.join([spec, side, 'miss', repr(seen), str(n), '%.1f' % (time.time() - t)])
 
 
-def _search_safe(row):
+def _search_safe(arg):
+    row, cap, stages = arg
     try:
-        return search(row)
+        return search(row, cap=cap, stages=stages)
     except Exception as e:
         return '\t'.join([row[0], row[1], 'miss', repr({'crash': type(e).__name__}), '0', '0'])
 
@@ -179,8 +192,10 @@ if __name__ == '__main__':
         from multiprocessing import Pool
         rows = [tuple(l.split()[:2]) for l in open(args[1])
                 if '_' in l.split()[0] and not l.startswith('#')]
+        cap = float(args[3]) if len(args) > 3 else 70
+        stages = tuple(args[4].split(',')) if len(args) > 4 else STAGES
         with Pool(int(args[2]) if len(args) > 2 else 4) as pool:
-            for line in pool.imap_unordered(_search_safe, rows, chunksize=1):
+            for line in pool.imap_unordered(_search_safe, [(r, cap, stages) for r in rows], chunksize=1):
                 print(line, flush=True)
     elif args and args[0] == '--emit':
         emit(args[1], args[2], int(args[3]) if len(args) > 3 else 400000)
