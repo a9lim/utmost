@@ -240,8 +240,8 @@ Of the 445 (529 less the extent lane's 84): 212 pass W and A on one side
 once tails are left free, so V (a tail argument) is all that stands
 between them and the walk family; 248 have a side with a finite tail set
 where only A fails, and there the K-prefix abstraction is the limit (no
-measure tried on top of it ranks even the real walks). The two groups
-overlap: most machines have one side of each kind.
+measure tried on top of it ranks even the real walks). The groups overlap
+in 157 machines, one side of each kind, and together cover 303 of the 445.
 
 Emission: `python3 decidability/docket4x2/walkcert.py --emit
 decidability/data/4x2-walk-pass.tsv,decidability/data/4x2-walkref-pass.tsv,decidability/data/4x2-walkK-pass.tsv,decidability/data/4x2-walkV-pass.tsv lean`,
