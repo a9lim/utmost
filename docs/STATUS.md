@@ -6,21 +6,21 @@ holds the public `[2, 14]²` table; detailed logs live under
 [`decidability/`](../decidability/README.md) and
 [`universality/`](../universality/README.md).
 
-Last updated: 2026-12-27.
+Last updated: 2026-12-28.
 
 ## At a glance (`[2, 14] × [2, 14]`)
 
-- **Open gap:** **29 cells** inside `[2, 14]²`.
+- **Open gap:** **28 cells** inside `[2, 14]²`.
   - **1** non-Collatz open cell (`?`): `(4, 2)`.
   - **6** Collatz-like cells (`c`): `(5, 2)`, `(6, 2)`, `(3, 3)`, `(2, 4)`, `(2, 5)`, `(2, 6)`.
   - **4** directly Lean-verified halting `3x+1` cells (`C✓`): `(7, 2)`, `(4, 3)`, `(3, 4)`, `(2, 7)` (Madison's unary machines).
-  - **18** cells dominating `C✓` (`C!`).
+  - **17** cells dominating `C✓` (`C!`).
 - **Decidable antichain:** `(1, n)`, `(m, 1)`, `(2, 3)` (`D★`), `(3, 2)` (`D✓`), plus `(2, 2)` (`D✓`) — all Lean-verified in `lean/`.
-- **Standard universal antichain:** `(13, 2)` (`U✓`), `(8, 3)` (`U★`), `(6, 4)` (`U`), `(4, 5)` (`U✓`), `(3, 8)` (`U★`), `(2, 13)` (`U✓`).
-  - Inside `[2, 14]²`, **135 of 137** universal cells are directly Lean-verified (`U★`/`U✓`) or implied by one (`U·`); **2 cells** remain literature-only `U` (`(6, 4)`, `(7, 4)`).
+- **Standard universal antichain:** `(13, 2)` (`U✓`), `(8, 3)` (`U★`), `(5, 4)` (`U★`, new 2026-12-28), `(4, 5)` (`U✓`), `(3, 8)` (`U★`), `(2, 13)` (`U✓`).
+  - Inside `[2, 14]²`, all **138** universal cells are directly Lean-verified (`U★`/`U✓`) or implied by one (`U·`). Neary & Woods's `(6, 4)` and `(7, 4)` above it, the two literature-only cells until now, lie above `(5, 4)`.
 - **Lean builds:**
-  - `cd lean && lake build`: 184 jobs, zero warnings, zero `sorry`, no Mathlib.
-  - `cd lean-upstream && lake exe cache get && lake build`: 2,686 jobs with Mathlib, checking `(13, 2)` via its author's proof joined to `Utmost.TM 13 2`.
+  - `cd lean && lake build`: 191 jobs, zero `sorry`, no Mathlib.
+  - `cd lean-upstream && lake exe cache get && lake build`: 2,697 jobs with Mathlib, checking `(13, 2)` via its author's proof joined to `Utmost.TM 13 2`, and `(5, 4)` by joining PQ54's simulation (proved in `lean/`) to that proof.
 
 ## Decidable antichain (arbitrary finite inputs)
 
@@ -39,7 +39,10 @@ with only `propext` and `Quot.sound` (default `lake build`). `(13, 2)` is
 checked in `lean-upstream/` via its author's Mathlib proof, where
 `uniformWitness` is `noncomputable` (`Classical.choice`) and `words_complete`
 carries the computability statement (RE-completeness via primitive recursive
-reductions).
+reductions). `(5, 4)` is proved to simulate its queue in `lean/` and joined to
+the `(13, 2)` proof in `lean-upstream/`; its `uniformWitness` is
+`noncomputable` for the same reason, and a `words_complete`-style statement
+for it is in progress.
 
 ### Active antichain
 
@@ -59,8 +62,33 @@ reductions).
   (`lean/Universality/M8N3.lean`, [`universality/8x3.md`](../universality/8x3.md)).
   Reversed-register Grill Tag with inverted queue bits (`SpacedGrillWitness`,
   needing only power-of-two program weight on arbitrary words).
-- **`(6, 4)` — `U` (Neary & Woods 2009, literature only):**
-  Bi-tag simulator (23 instructions); not yet formalized here.
+- **`(5, 4)` — `U★` (found and proved here, 2026-12-28):**
+  `1LD1LA2LB3LA_1LA2LB1LA3LE_0LA1RC2RD3RC_1RD2RC1RD3RC_---3RC3RC3LE`
+  (PQ54: 19 instructions + halt, all 20 entries used; start state `C` on the
+  blank right of the register). Runs `haskallcurry`'s parity queue with each
+  append fused to the delete after it, on an **integrate-then-difference
+  register**: going left, `A`/`B` write running parities over the register;
+  coming back, `C`/`D` write each cell XOR the one before, which restores it
+  shifted one place. Each round trip rotates the program, the register's
+  parity is the current command, and any cyclic program with an even number
+  of deletes can be stored (no power-of-two length). `E` deletes (halting on
+  an empty queue); the push's tokens are upstream's with every bit flipped.
+  - `Utmost.M5N4.halts_iff` (`lean/Universality/M5N4.lean`, default build,
+    `propext` + `Quot.sound`): from a turn of an even-weight cyclic program,
+    the machine halts exactly when the program deletes from an empty queue.
+  - `Upstream.M5N4.uniformWitness : UniformUTMWitness Utmost.M5N4.machine`
+    (`lean-upstream/Upstream/M5N4.lean`): upstream's `(13, 2)` run group by
+    group (`upstream_groups`) matched to the fused program (`groups_fused`),
+    with an explicit layout whose groups are positive (`hw`, built as
+    upstream's `realizable` builds one). `halts_input`: PQ54 halts on
+    `encode P w` iff upstream's `(13, 2)` halts on `P.input w`, `encode`
+    computable. Axioms `propext`, `Classical.choice`, `Quot.sound`.
+  - Checked end to end against upstream's own `(13, 2)` table on its tape
+    encoding (`universality/scripts/lab54arch/e2e.py`; 550 random
+    program/queue pairs over three seeds, halting on the same command in all
+    138 that halt). Notes: [`universality/5x4-architectures.md`](../universality/5x4-architectures.md).
+  - Dominates Neary & Woods's `(6, 4)` (bi-tag, 23 instructions, 2009; not
+    formalized here).
 - **`(4, 5)` — `U✓` (`haskallcurry/UTMs`, re-proved here in `lean/` without Mathlib):**
   `0RC3LA4LA1LA2LA_2LA3RB4RB1RB2RC_---3RD4RD2RC1RB_1LA3RD4RD3RA3LA`
   (19 instructions + halt, all 20 entries used — smallest table on the
@@ -235,19 +263,24 @@ Logs: [`decidability/targets/4x2-structure.md`](../decidability/targets/4x2-stru
   cannot keep a word in the queue and cannot carry that proof either; `Y37`
   merges the same way ([`13x2.md`](../universality/13x2.md) §7,
   [`strict-device.md`](../universality/strict-device.md)).
-- **`(5, 4)` ([`universality/after-14x2.md`](../universality/after-14x2.md), [`grill/system-5x4.md`](../universality/grill/system-5x4.md), [`5x4-parity.md`](../universality/5x4-parity.md)):**
-  No table fits for Grill Tag or the bit queue: the `(4, 5)` toggle layout
-  needs four non-blank symbols, and without it the prefix-XOR register takes
-  8 of 20 entries, leaving too little room for a gated append + delete.
-  The parity queue is a state short, not entries: on a prefix-XOR register
-  it wants six states for six jobs that read queue cells (two sweep, two
-  carry the token bit, one returns, one deletes), and each way of sharing a
-  state breaks on a named entry. The cheapest table found, `M64` at
-  `(6, 4)` (22 instructions and the halt), runs the parity queue exactly.
-  Side finding: half pushes (`FH73`) cannot join upstream's theorem as
-  proved, since `L + 2m` is never a power of two (`13x2.md` §6.1).
-- **`(4, 4)` and `(3, 5)`:** Not yet investigated; all 20 entries of `(4, 5)`
-  are used.
+- **`(5, 4)` — moved (`U★`, above).** The wall recorded before
+  ([`after-14x2.md`](../universality/after-14x2.md),
+  [`5x4-parity.md`](../universality/5x4-parity.md): six states for six jobs
+  on a prefix-XOR register) belonged to that register; the
+  integrate-then-difference register of PQ54 carries the program in the
+  sweep states themselves.
+- **`(4, 4)` ([`5x4-architectures.md`](../universality/5x4-architectures.md) §5):**
+  PQ54 uses all 20 entries. Merging the delete state into a return state
+  conflicts on every symbol; letting `B` continue through the gap makes both
+  commands delete-and-append, so the queue never shrinks. Dropping the
+  difference step gives **IPQ44**
+  (`1LB1LA2LB3LA_2RC2LB1LA3LD_0LA1RC2RC3RC_---3RC3RC3LD`, 15 instructions +
+  halt): a prefix-XOR register, but each push also replaces the queue by its
+  running parities, `q ← T q ++ tok(parity q)` with tokens `[0,1]`/`[1]`
+  (checked on 1,000 runs, `scripts/lab54arch/ipq44.py`). Whether that system
+  is universal is open. Any queue design of this kind needs two appends of
+  different lengths (equal lengths are affine, one kind is one counter).
+  `(3, 5)` not yet investigated.
 - **`(2, 12)` ([`universality/grill/recut-2x12.md`](../universality/grill/recut-2x12.md), [`after-2x13.md`](../universality/after-2x13.md), [`2x12-parity.md`](../universality/2x12-parity.md)):**
   All 26 entries of `(2, 13)` are used; Grill Tag recuts come up one symbol
   short. The parity queue is worse at two states: 13 symbols and 25 entries
@@ -258,9 +291,27 @@ Logs: [`decidability/targets/4x2-structure.md`](../decidability/targets/4x2-stru
   twelve entries). The bit queue keeps every one of those costs and adds
   carrying the front bit. The architecture runs at 15 symbols
   (`scripts/lab212/skeleton.py`).
-- **Lean-coverage win (no frontier move):** Formalizing Neary & Woods's
-  `(6, 4)` via `Utmost/NearyWoods.lean` would eliminate the 2 remaining
-  literature-only `U` cells in `[2, 14]²`.
+- **(7, 3) and (3, 7), 2026-12-28 ([`7x3-variants.md`](../universality/7x3-variants.md)):**
+  In `N1` a bit carried as the pair `x x̄` is copied and negated by a read,
+  and nesting a pair inside a marker bit gives a controlled copy of fixed
+  length (the alignment lookup of the `(13, 2)` proof), so `N1` has a gate,
+  reversibly, with garbage riding along as pairs. Missing: a layout that
+  rebuilds itself every few passes. `V37b` is a self-describing staircase;
+  programs of mean below 2 halt or empty on every queue (hand sketch).
+  Nearest prior art: ais523's Insercle. Work in progress.
+- **(12, 2) and (2, 12), 2026-12-28 ([`12x2-2x12-ideas.md`](../universality/12x2-2x12-ideas.md)):**
+  Every halt that fits twelve states on the parity-queue layout makes
+  halting decidable (equal-length tokens are affine over GF(2); a pop that
+  keeps the front `1` is one counter), and the 22 halt-free tables read
+  every entry on long queues. At `(2, 12)`, any far end with one kind of
+  arrival is a one-counter machine. Open: a push in fewer than three states,
+  or a register cheaper than four.
+- **Non-tag systems ([`collatz-route.md`](../universality/collatz-route.md)):**
+  No Collatz, FRACTRAN or counter-machine route fits a frontier cell: a
+  built-in universal generalized Collatz function needs ~144 states (the
+  smallest known, Schroeder's, has modulus 144), and one read from the tape
+  needs a division and a multiply pass. A `(15, 11)` machine interpreting
+  such functions from the tape is the by-product (`scripts/collatz/gcfutm.py`).
 
 ### Track 3 — Writeup and Rust crate
 

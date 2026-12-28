@@ -7,11 +7,13 @@ elsewhere in Lean and is not carried over: it requires the other repository
 at one commit, builds it with Mathlib, and proves that the machine it is
 about is the machine `Utmost.TM m n` of this repository.
 
-One cell is checked this way.
+Two cells are checked this way: `(13, 2)` by its author's proof, and
+`(5, 4)` by a simulation proved in `../lean` joined to that proof.
 
 | Cell | Source | Here |
 | --- | --- | --- |
 | `(13, 2)` | [`haskallcurry/UTMs`](https://github.com/haskallcurry/UTMs) at commit `07f5d3c9b6a13ef50f8909d20ffa34b7a13f5e09`, `UTMs/Binary13/` | `Upstream/M13N2.lean` |
+| `(5, 4)` | PQ54, found here; `Utmost.M5N4.halts_iff` in `../lean/Universality/M5N4.lean` | `Upstream/M5N4.lean` |
 
 ## Building
 
@@ -25,7 +27,7 @@ Lean `v4.37.0` (`lean-toolchain`) and Mathlib `v4.37.0`, both fixed by
 `lake-manifest.json` with the revisions of Mathlib's own dependencies. On an
 M5 Max, with Mathlib from the cache, the 287 modules of the source that the
 `(13, 2)` theorems need (of its 380) take 52 seconds of wall time, and the
-three files here a few seconds more: 2,686 jobs in all. The package
+files here a few seconds more: 2,697 jobs in all. The package
 directory `.lake/` comes to 7.9 GB, nearly all of it Mathlib, and is not in
 git.
 
@@ -64,11 +66,33 @@ one library and one executable that is not built here.
 `#print axioms` gives `propext`, `Classical.choice` and `Quot.sound` for
 both, and for their `universal` and `words_complete`.
 
+## What is proved for the `(5, 4)`
+
+- `Upstream.M5N4.uniformWitness : Utmost.UniformUTMWitness Utmost.M5N4.machine`,
+  from state `C`. Upstream's program is cyclic groups of deletes then one
+  append; PQ54 runs it rotated by one command with each append fused to the
+  delete after it. `upstream_groups` runs upstream's machine one group at a
+  time (from their `group` and `shortage` lemmas), `groups_fused` runs the
+  fused program the same way, and `halts_opt` matches the two halting
+  notions. A group with no deletes would put two appends side by side and
+  break the fusing, and upstream's chosen layout (`hardware`) says nothing
+  about its groups, so `hw` builds a layout the way upstream's `realizable`
+  does and `groups_pos` reads off that every group is positive.
+- `Upstream.M5N4.halts_input`: for every period with positive groups and
+  every Good queue `w`, PQ54 halts on `encode P w` iff upstream's `(13, 2)`
+  halts on `P.input w`; `encode` is computable.
+
+`#print axioms` gives `propext`, `Classical.choice` and `Quot.sound`; the
+witness is `noncomputable` for the reason the `(13, 2)` one is. A statement
+like `words_complete` for PQ54 is not yet proved.
+
 ## How the model of `../lean` gets here
 
 `lakefile.toml` declares a library `Utmost` with `srcDir = "../lean"` and
-three roots: `Utmost/TM.lean`, `Halting.lean` and `Universality.lean`. The
-same files are compiled a second time, by this package's Lean and into this
+the roots `Utmost/TM.lean`, `Halting.lean`, `Universality.lean`,
+`Simulation.lean`, `Sweep.lean` and `OptStep.lean`, and a library
+`Universality` with the one root `Universality/M5N4.lean`. The same files
+are compiled a second time, by this package's Lean and into this
 package's `.lake/`. `../lean` is not a Lake dependency of this package: as
 one, a build here would rebuild `../lean/.lake/build` under another
 toolchain, the emitted tables of `(2, 3)` and `(3, 2)` with it.

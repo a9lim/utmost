@@ -34,16 +34,16 @@ Everything outside this square is settled: `m = 1` (Hermann 1968) and `n = 1`
 (trivial) are **decidable** (kernel-checked for all `n` and `m` in
 `lean/Decidability/OneState.lean` and `OneSymbol.lean`); `m ≥ 15, n ≥ 2`
 (dominated by `(13, 2)`) and `n ≥ 15, m ≥ 2` (dominated by `(2, 13)`) are
-**standard universal**. **29 cells** remain open.
+**standard universal**. **28 cells** remain open.
 
 | m \ n | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 | 13 | 14 |
 |------:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|
 | **2** | D✓ | D★ | c | c | c | C✓ | C! | C! | C! | C! | C! | U✓ | U✓ |
 | **3** | D✓ | c | C✓ | C! | C! | C! | U★ | U✓ | U· | U· | U· | U· | U· |
 | **4** | ? | C✓ | C! | U✓ | U· | U· | U· | U· | U· | U· | U· | U· | U· |
-| **5** | c | C! | C! | U✓ | U· | U· | U· | U· | U· | U· | U· | U· | U· |
-| **6** | c | C! | U | U· | U· | U· | U· | U· | U· | U· | U· | U· | U· |
-| **7** | C✓ | C! | U | U· | U· | U· | U· | U· | U· | U· | U· | U· | U· |
+| **5** | c | C! | U★ | U✓ | U· | U· | U· | U· | U· | U· | U· | U· | U· |
+| **6** | c | C! | U· | U· | U· | U· | U· | U· | U· | U· | U· | U· | U· |
+| **7** | C✓ | C! | U· | U· | U· | U· | U· | U· | U· | U· | U· | U· | U· |
 | **8** | C! | U★ | U· | U· | U· | U· | U· | U· | U· | U· | U· | U· | U· |
 | **9** | C! | U· | U· | U· | U· | U· | U· | U· | U· | U· | U· | U· | U· |
 | **10** | C! | U· | U· | U· | U· | U· | U· | U· | U· | U· | U· | U· | U· |
@@ -63,6 +63,7 @@ Everything outside this square is settled: `m = 1` (Hermann 1968) and `n = 1`
 - `U★` — **Standard universal, found and proved for the first time here** (`lean/Universality/`):
   - **`(3, 8)`** (`M3N8.lean`, [`universality/3x8.md`](universality/3x8.md)): 22 instructions + halt; spaced Grill Tag with power-of-two program weight over a prefix-XOR register.
   - **`(8, 3)`** (`M8N3.lean`, [`universality/8x3.md`](universality/8x3.md)): 23 instructions + halt; reversed-register Grill Tag with inverted queue bits.
+  - **`(5, 4)`** (`M5N4.lean` and [`lean-upstream/`](lean-upstream/README.md) `Upstream/M5N4.lean`, [`universality/5x4-architectures.md`](universality/5x4-architectures.md)): 19 instructions + halt; haskallcurry's parity queue, fused (each append with the delete after it), on an integrate-then-difference register: going left the machine writes running parities, coming back it differences them, and each round trip rotates the program by one. `Utmost.M5N4.halts_iff` (in `lean/`, no Mathlib) proves it runs the fused queue; `Upstream.M5N4.uniformWitness` joins it to haskallcurry's `(13, 2)` theorem (noncomputable as `(13, 2)`'s is; `halts_input` with a computable encoder; a `words_complete`-style RE-completeness statement is not yet proved).
 - `U✓` — **Standard universal from elsewhere, directly Lean-verified here**:
   - Active antichain members:
     - **`(13, 2)`** ([haskallcurry/UTMs](https://github.com/haskallcurry/UTMs), 25 instructions + halt): parity-based bit queue, verified by its author's Lean + Mathlib proof built in [`lean-upstream/`](lean-upstream/README.md) (`Upstream.M13N2.uniformWitness` noncomputable; `Upstream.M13N2.words_complete` RE-complete via primitive recursive reductions; [`universality/13x2.md`](universality/13x2.md)).
@@ -70,14 +71,14 @@ Everything outside this square is settled: `m = 1` (Hermann 1968) and `n = 1`
     - **`(2, 13)`** ([haskallcurry/UTMs](https://github.com/haskallcurry/UTMs), 25 instructions + halt): Grill Tag using blank as a register symbol, proved in `lean/Universality/M2N13.lean` without Mathlib ([`universality/2x13.md`](universality/2x13.md)).
   - Dominated cells also directly Lean-verified in `lean/Universality/`: `(14, 2)` (`M14N2.lean`), `(2, 14)` (ais523 2023, `M2N14.lean`), `(3, 9)` (Kudlek & Rogozhin 2002, `M3N9.lean`), `(5, 5)` (Neary & Woods 2009, `M5N5.lean`), and `(2, 17)` (`M2N17.lean`, outside `[2, 14]²`).
 - `U·` — **Standard universal, implied by a Lean-verified cell** (`U★` or `U✓` propagated up-right by monotonicity).
-- `U` — **Standard universal by a proof published elsewhere only**: **`(6, 4)`** (Neary & Woods 2009, bi-tag) and `(7, 4)` above it. Active minimal standard universal antichain: **`(13, 2)`, `(8, 3)`, `(6, 4)`, `(4, 5)`, `(3, 8)`, `(2, 13)`**.
+Active minimal standard universal antichain: **`(13, 2)`, `(8, 3)`, `(5, 4)`, `(4, 5)`, `(3, 8)`, `(2, 13)`**. Every universal cell in the square is now Lean-verified or implied by one; Neary & Woods's `(6, 4)` (2009, bi-tag), until now the one literature-only cell (with `(7, 4)` above it), lies above `(5, 4)`.
 
 ## Repository map
 
 - [`AGENTS.md`](AGENTS.md) — Repo orientation: canonical TM semantics, verification and build setup, codebase structure, and practical notes.
 - [`docs/STATUS.md`](docs/STATUS.md) — Authoritative summary of active antichains, verified proof boundaries, and open docket.
 - [`decidability/`](decidability/README.md) — Bottom-up work expanding the decidable staircase (`(2, 3)` and `(3, 2)` proved; `(4, 2)` active) and the `3x+1` machines of the gap.
-- [`universality/`](universality/README.md) — Top-down work shrinking the standard UTM staircase (`(13, 2)`, `(8, 3)`, `(6, 4)`, `(4, 5)`, `(3, 8)`, `(2, 13)`).
+- [`universality/`](universality/README.md) — Top-down work shrinking the standard UTM staircase (`(13, 2)`, `(8, 3)`, `(5, 4)`, `(4, 5)`, `(3, 8)`, `(2, 13)`).
 - [`lean/`](lean/README.md) — Standalone Lean 4 kernel formalization (`Utmost`, `Decidability`, `Universality`).
 - [`lean-upstream/`](lean-upstream/README.md) — Separate Lean 4 + Mathlib package building `haskallcurry/UTMs` and joining its `(13, 2)` theorem to `Utmost.TM 13 2`.
 - [`writeups/`](writeups/frontier.tex) — LaTeX writeup and compiled PDF covering the `(3, 8)`, `(8, 3)`, `(2, 14)`, and `(2, 3)` results (with a note pointing to the live frontier).

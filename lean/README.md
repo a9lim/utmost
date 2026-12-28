@@ -147,6 +147,11 @@ All imported in `Universality.lean` (default build), each providing
 - `M2N14.lean` (`M2N14/{Register,Machine}.lean`) — ais523's `(2, 14)` (`U✓`).
 - `M3N8.lean` (`M3N8/{Skip,Machine}.lean`) — Our `(3, 8)` (`U★`).
 - `M8N3.lean` (`M8N3/{Program,Machine}.lean`) — Our `(8, 3)` (`U★`).
+- `M5N4.lean` — Our `(5, 4)` (`U★`, PQ54): `halts_iff`, the simulation of the
+  fused parity queue on the integrate-then-difference register. Its
+  `uniformWitness` is in `lean-upstream/` (`Upstream.M5N4`), joined to
+  `haskallcurry`'s `(13, 2)` proof, since the queue's universality is that
+  proof.
 - `M2N17.lean` — Our `(2, 17)` 2-tag machine (`R17`).
 - `M3N9.lean` — Kudlek & Rogozhin's `(3, 9)` (`U✓`).
 - `M5N5.lean` — Neary & Woods's `(5, 5)` (`U✓`).

@@ -50,7 +50,7 @@ Standalone Lean 4 (`lean/lean-toolchain`, `v4.32.2`), with no Mathlib
 dependency and zero `sorry`.
 
 - **Default build:** `cd lean && lake build` checks `Utmost`, `Decidability`,
-  and `Universality` (~184 jobs, ~8–9 CPU-minutes from scratch on Linux).
+  and `Universality` (~191 jobs, ~8–9 CPU-minutes from scratch on Linux).
 - **Axioms and computability:** Executable deciders (`DecidedBy`) and UTM
   encoders (`UniformUTMWitness`, `StandardUTMWitness`) are computable
   (`propext` and `Quot.sound` only); proofs occasionally use
@@ -68,14 +68,17 @@ dependency and zero `sorry`.
 A separate Lake package (Lean `v4.37.0`, Mathlib `v4.37.0`) for upstream
 Lean proofs used as published rather than carried over. Currently it pins
 `haskallcurry/UTMs` at one commit, builds it, and joins its `(13, 2)` theorem
-to `Utmost.TM 13 2` (`Upstream/Join.lean`, `Upstream/M13N2.lean`; see
+to `Utmost.TM 13 2` (`Upstream/Join.lean`, `Upstream/M13N2.lean`), and joins
+our `(5, 4)` machine's simulation of the same parity queue, proved in
+`lean/Universality/M5N4.lean`, to that theorem (`Upstream/M5N4.lean`; see
 [`lean-upstream/README.md`](lean-upstream/README.md)).
 
-- **Build:** `cd lean-upstream && lake exe cache get && lake build` (2,686
+- **Build:** `cd lean-upstream && lake exe cache get && lake build` (2,697
   jobs; about a minute on an M5 Max once Mathlib's cache is downloaded;
   `.lake/` is 7.9 GB).
 - **Decoupled from `lean/`:** `lean-upstream` compiles `Utmost/TM.lean`,
-  `Halting.lean`, and `Universality.lean` directly (`srcDir = "../lean"`)
+  `Halting.lean`, `Universality.lean`, `Simulation.lean`, `Sweep.lean`,
+  `OptStep.lean` and `Universality/M5N4.lean` directly (`srcDir = "../lean"`)
   rather than taking `lean/` as a Lake path dependency; making `lean/` a
   dependency would rebuild `lean/.lake/build` under `v4.37.0` and invalidate
   the 11.5 CPU-hour `M2N3` table.
@@ -83,7 +86,11 @@ to `Utmost.TM 13 2` (`Upstream/Join.lean`, `Upstream/M13N2.lean`; see
   uses `Classical.choice` because upstream chooses the simulated machine's
   layout from an existence proof; `Upstream.M13N2.words_complete` carries the
   computability claim (RE-completeness under Mathlib's primitive recursive
-  reductions).
+  reductions). `Upstream.M5N4.uniformWitness` is `noncomputable` for the same
+  reason; its `halts_input` has a computable encoder, and an RE-completeness
+  statement for it is not yet proved. Since a module of `lean/` is compiled
+  under both toolchains, `Universality/M5N4.lean` and the `Utmost` modules
+  it imports need to build under `v4.32.2` and `v4.37.0` alike.
 
 ### Rust (`src/`)
 
