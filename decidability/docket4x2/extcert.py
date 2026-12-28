@@ -363,16 +363,22 @@ class Machine:
         for v in self.fullkeys:
             if v not in index: strong(v)
         rank = {}
-        for i, comp in enumerate(comps):   # Tarjan emits sinks first
+        for comp in comps:   # Tarjan emits sinks first
             cs = set(comp)
+            r = 0
             for v in comp:
-                rank[v] = i
                 for w2, wt in edges[v].items():
                     if wt is None and (w2 in cs or not self.strata):
                         raise Fail("V' fails: a sub-visit after unbounded growth on a + word")
-            # with strata, an edge to a lower stratum holds whatever the potentials
+                    if w2 not in cs:
+                        r = max(r, rank[w2] + (1 if wt is None else 0))
+            # an edge to a lower stratum holds whatever the potentials; one to the same
+            # stratum carries its weight
             for v in comp:
-                pot[v] = 0 if self.strata else max([pot[w2] + wt for w2, wt in edges[v].items() if w2 not in cs] + [0])
+                rank[v] = r
+            for v in comp:
+                pot[v] = max([pot[w2] + wt for w2, wt in edges[v].items()
+                              if w2 not in cs and rank[w2] == r] + [0])
             for it in range(len(comp) + 1):
                 ch = False
                 for v in comp:
@@ -383,10 +389,8 @@ class Machine:
             if ch: raise Fail("V' fails: a call cycle without net descent")
         for k in self.fullkeys:
             for k2, wt in edges[k].items():
-                assert rank[k2] < rank[k] if self.strata and rank[k2] != rank[k] else pot[k] >= pot[k2] + wt
-        if self.strata:   # the ranks of the strata, compressed: one rank per SCC that has an edge
-            self.rank = rank
-        self.B, self.pot = B, pot
+                assert rank[k2] < rank[k] or (rank[k2] == rank[k] and pot[k] >= pot[k2] + wt)
+        self.B, self.pot, self.rank = B, pot, rank
         self.nedges = sum(len(e) for e in edges.values())
 
 
@@ -587,12 +591,12 @@ def wcode(q, p, m, n=2):
     return sum((x + 1) * (n + 1) ** i for i, x in enumerate(p)) * m + q
 
 
-def acode(q, a, m):
-    return wcode(q, a[0], m) * 2 + (1 if a[1] else 0)
+def acode(q, a, m, nc):
+    return wcode(q, a[0], m) * nc + a[1]
 
 
-def ocode(o, m, cap):
-    return 0 if o is None else (acode(o[0], o[1], m) * (cap + 1) + o[2]) + 1
+def ocode(o, m, cap, nc):
+    return 0 if o is None else (acode(o[0], o[1], m, nc) * (cap + 1) + o[2]) + 1
 
 
 def lean_bt(items, ind):
@@ -612,18 +616,19 @@ def lean_bt(items, ind):
 
 def lean_cert(M, side, name):
     from walkcert import tail_runs
-    m, cap = M.m, M.cap
+    m, cap, nc = M.m, M.cap, max(2, M.d)
     w = lambda p: '[' + ', '.join(map(str, p)) + ']'
-    aw = lambda a: f'({w(a[0])}, {"true" if a[1] else "false"})'
+    aw = lambda a: f'({w(a[0])}, {a[1]})'
     o = lambda x: 'none' if x is None else f'(some ({x[0]}, {aw(x[1])}, {x[2]}))'
     def outs(v):
-        t = lean_bt(sorted((ocode(x, m, cap), o(x)) for x in v), 0)
+        t = lean_bt(sorted((ocode(x, m, cap, nc), o(x)) for x in v), 0)
         return ' '.join(s.strip() for s in t)
     par = lambda t: t if t == '.leaf' else '(' + t + ')'
-    tab = sorted((acode(q, a, m), f'({q}, {aw(a)}, {par(outs(v))})') for (q, a), v in M.S.items())
-    pot = sorted((acode(q, a, m), f'({q}, {aw(a)}, {v})') for (q, a), v in M.pot.items() if v)
-    gl = sorted((acode(q, a, m), f'({q}, {aw(a)})') for q, a in M.glider)
-    nd = sorted((acode(q, a, m), f'({q}, {aw(a)}, {d})') for (q, a), d in M.nodes.items())
+    tab = sorted((acode(q, a, m, nc), f'({q}, {aw(a)}, {par(outs(v))})') for (q, a), v in M.S.items())
+    pot = sorted((acode(q, a, m, nc), f'({q}, {aw(a)}, {v})') for (q, a), v in M.pot.items() if v)
+    rk = sorted((acode(q, a, m, nc), f'({q}, {aw(a)}, {v})') for (q, a), v in M.rank.items() if v)
+    gl = sorted((acode(q, a, m, nc), f'({q}, {aw(a)})') for q, a in M.glider)
+    nd = sorted((acode(q, a, m, nc), f'({q}, {aw(a)}, {d})') for (q, a), d in M.nodes.items())
     tcs = sorted((q, P, f) for (q, P), f in M.found.items())
     esc = [q for q in range(m) if left_forever(M.T, q)]
     bfuel = tail_runs(M.T, M.lent, [()], [(q, P) for q, P, f in tcs]) + 1
@@ -632,16 +637,18 @@ def lean_cert(M, side, name):
              f'  K := {M.K}', f'  cap := {cap}', f'  fuel := {M.fuel}',
              f'  esc := {w(esc)}',
              '  tcs := [' + ', '.join(f'({q}, {w(P)}, {f})' for q, P, f in tcs) + ']',
-             f'  bfuel := {bfuel}', f'  B := {M.B}']
-    for field, items in (('table', tab), ('pot', pot), ('glider', gl), ('nodes', nd)):
+             f'  bfuel := {bfuel}', f'  B := {M.B}',
+             '  dfa := ⟨[' + ', '.join(w(r) for r in M.dfa) + ']⟩',
+             f'  tl := {w(sorted(M.R - {0}))}']
+    for field, items in (('table', tab), ('pot', pot), ('rk', rk), ('glider', gl), ('nodes', nd)):
         t = lean_bt(items, 2)
         lines.append(f'  {field} := ' + t[0]); lines += t[1:]
     return '\n'.join(lines)
 
 
-def lean_entry(spec, side, K, name):
+def lean_entry(spec, side, K, name, dfa=DFA2, R=None):
     from walkcert import lean_tm
-    r, M = analyze(mirror(spec) if side == 'R' else spec, K)
+    r, M = analyze(mirror(spec) if side == 'R' else spec, K, dfa, R, strata=True)
     assert r == 'pass', (spec, side, K, r)
     return '\n\n'.join([
         lean_tm(spec, name), lean_cert(M, side, name + '_cert'),
@@ -653,18 +660,21 @@ def lean_entry(spec, side, K, name):
 def lean_module(ns, rows, doc):
     out = ['import Utmost.Extent', '', '/-!', doc, '-/', '', 'set_option maxRecDepth 100000',
            'set_option maxHeartbeats 0', '', f'namespace {ns}', '', 'open Utmost', '']
-    for name, spec, side, K in rows:
-        out.append(lean_entry(spec, side, K, name))
+    for name, spec, side, K, dfa, R in rows:
+        out.append(lean_entry(spec, side, K, name, dfa, R))
     out.append(f'end {ns}')
     return '\n'.join(out) + '\n'
 
 
 def pass_rows(path):
+    """machine, side, K, and optionally the DFA's rows and R ('all': every class)"""
     rows = []
     for line in open(path):
         f = line.rstrip('\n').split('\t')
-        if f[0] != 'machine':
-            rows.append((f[0], f[1], int(f[2])))
+        if f[0] == 'machine': continue
+        dfa = eval(f[3]) if len(f) > 3 else DFA2
+        R = None if len(f) <= 4 or f[4] == 'all' else frozenset(eval(f[4]))
+        rows.append((f[0], f[1], int(f[2]), dfa, R))
     return rows
 
 
@@ -692,24 +702,38 @@ if __name__ == '__main__':
             print('%s\t%s\t%s\t%.2f' % (spec, res[0], res[1], time.time() - t), flush=True)
     elif args and args[0] == '--test':
         lines = open(args[1]).read().splitlines() if args[1].endswith('.txt') else args[1:]
-        rows = [(f'm{i}', *(lambda f: (f[0], f[1], int(f[2])))(l.split())) for i, l in enumerate(lines)]
+        rows = [(f'm{i}', *(lambda f: (f[0], f[1], int(f[2]), eval(f[3]) if len(f) > 3 else DFA2,
+                                         None if len(f) <= 4 or f[4] == 'all' else frozenset(eval(f[4]))))(l.split()))
+                for i, l in enumerate(lines)]
         print(lean_module('ExtentTest', rows, 'Scratch checks.'), end='')
     elif args and args[0] == '--emit':
+        # parts of at most BUDGET bytes of certificates (a larger certificate alone), so that
+        # the kernel checks of the costly ones run side by side
         import os
         path, root = args[1], args[2]
-        chunk = int(args[3]) if len(args) > 3 else 25
+        budget = int(args[3]) if len(args) > 3 else 400000
         rows = pass_rows(path)
         os.makedirs(os.path.join(root, 'Generated', 'Extent'), exist_ok=True)
+        for f in os.listdir(os.path.join(root, 'Generated', 'Extent')):
+            os.remove(os.path.join(root, 'Generated', 'Extent', f))
+        entries = [lean_entry(spec, side, K, f'x{i + 1}', dfa, R)
+                   for i, (spec, side, K, dfa, R) in enumerate(rows)]
+        groups, cur, size = [], [], 0
+        for i, e in enumerate(entries):
+            if cur and size + len(e) > budget:
+                groups.append(cur); cur, size = [], 0
+            cur.append(i); size += len(e)
+        if cur: groups.append(cur)
         parts = []
-        for j in range(0, len(rows), chunk):
-            part = f'Part{j // chunk}'
+        for j, g in enumerate(groups):
+            part = f'Part{j}'
             parts.append(part)
-            doc = (f'Emitted by `decidability/docket4x2/extcert.py --emit` from rows {j + 1} to '
-                   f'{min(j + chunk, len(rows))} of `decidability/data/{os.path.basename(path)}`:\n'
+            doc = (f'Emitted by `decidability/docket4x2/extcert.py --emit` from rows {g[0] + 1} to '
+                   f'{g[-1] + 1} of `decidability/data/{os.path.basename(path)}`:\n'
                    'the extent family decides each machine, its certificate checked in the kernel.')
-            body = lean_module(f'Generated.Extent.{part}',
-                               [(f'x{j + i + 1}', spec, side, K) for i, (spec, side, K) in enumerate(rows[j:j + chunk])],
-                               doc)
+            body = '\n'.join(['import Utmost.Extent', '', '/-!', doc, '-/', '', 'set_option maxRecDepth 100000',
+                              'set_option maxHeartbeats 0', '', f'namespace Generated.Extent.{part}', '',
+                              'open Utmost', ''] + [entries[i] for i in g] + [f'end Generated.Extent.{part}']) + '\n'
             open(os.path.join(root, 'Generated', 'Extent', part + '.lean'), 'w').write(body)
         open(os.path.join(root, 'Generated', 'Extent.lean'), 'w').write(
             ''.join(f'import Generated.Extent.{p}\n' for p in parts) +

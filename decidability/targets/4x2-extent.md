@@ -174,3 +174,60 @@ folding, labels compatible), the blank word kept alone; what is never
 reached goes to a dead class, and `R` is every class but the dead one.
 Both hand examples pass with strata (K = 3; 4 and 5 classes, the parity and
 n mod 3).
+
+### 7. In Lean: classes, tails and strata [lean]
+
+`Utmost/Extent.lean` now carries all three (commit `56f8ceb`, choice-free
+again: `decided` and `decide` on `propext` and `Quot.sound`):
+
+- `DFA` (rows, clamped by `step` so that class 0 is the blank word alone
+  whatever the rows say; `nc` classes, at least two), `cls`, `clsFrom`.
+  `AW n := List (Fin n) × Nat`; `ma (p, 0)` is `ez p`, `ma (p, l + 1)` is
+  `pre p` and the class of the rest. `full`, `consA`, `headsA`, `allRef`,
+  `refine`, `lo` take the DFA; `DFA.two` is `$`/`+`.
+- `Cert` gains `dfa`, `tl` (the classes of the tails besides 0) and `rk`
+  (strata, 0 by default). New checks `rOK` (tails closed under tails) and
+  `closedOK` (table keys of tails have tail outcomes); `trefs` checks that
+  every sub-visit's word is a tail; `edgeOK` lets a lower stratum through
+  whatever the growth.
+- `visitR_in`/`visitR`: induction on the stratum, then on the measure.
+  `visitV`: induction on `vlen` (cells before the longest tail), with
+  `cell_gen` generalized by an invariant of the word below (`vlen` at most
+  that of the rest), and `sub_vlen` for a sub-visit through a table key
+  (on a tail, `closedOK` gives a tail back). `visit` puts them together.
+- Debugging choice: `omega` closing a goal that is not arithmetic (it
+  starts by contradiction, classically), `simp` closing `0 = l + 1` and
+  `omega` proving an `↔` all pulled in `Classical.choice`; `exfalso; omega`,
+  `absurd` and `Nat.pos_iff_ne_zero` do not.
+
+The emitter writes `dfa := ⟨[...]⟩`, `tl`, `rk`, codes `code q p * nc + l`.
+`extcert.py --test` on three of the 262 and three with learnt classes
+(parity, n mod 3, and a 32-class DFA of cost 6,260): all six pass the
+kernel, 6.3 s.
+
+The pass list takes two more columns, the DFA's rows and R (`all` for
+every class); the 262 pass unchanged with strata (no stratum needed: all
+ranks 0).
+
+### 8. The search, and the batch at 559 [ran, kernel]
+
+`extcert.py --search FILE PROCS` (jobe, 6 processes, about 25 minutes): for
+each side, the candidates in order (`$`/`+` at K 3..7, then the DFAs
+learnt at depth 1 and 2, each with the dead class outside R and with every
+class a tail, at K 3 and 5), strata always on, 10 s a try. Output
+`decidability/data/4x2-extent-search.tsv` (machine, then for each side:
+verdict, K, DFA, R, cost; seconds).
+
+Of the 1,288 left: **297 pass** (34 with `$`/`+` and strata alone, 263
+with learnt classes, nearly all with R a proper subset). Classes: 2 (34), 4
+(26), 5 (81), 6 (31), 7 (29), 8 (32), up to 32.
+
+`decidability/data/4x2-extent-pass.tsv` now holds 559 rows (machine,
+side, K, DFA rows, R): the 262 with `$`/`+` and R all, and the 297, at the
+side of least cost. `--emit` groups certificates into parts of at most
+400 KB (a larger one alone): 43 parts, 16 MB.
+
+`lake build ExtentBatch`: **all 559 pass**, 224 s wall, 1,207 CPU-s user
+(about 20 CPU-minutes), peak 33 GB in the part with the largest
+certificate (1.25 MB, `1LA0RB_1RC0LC_1LD0RA_1LB---` left, 7,233 keys);
+the costliest part 162 s.

@@ -7,15 +7,22 @@ import Utmost.Walk
 `decidability/docket4x2/extcert.py`, which is the prototype `gtli.py` with
 these definitions. The walk family (`Utmost/Walk.lean`) ends visits by
 induction on the cells of a word before a tail from a finite set; this file
-ends them by induction on the *extent* of the whole word, one past its last
-nonblank cell, with the blank word as the only base case. Visits go to the
-left; with `mirror` set the certificate is for `M.reflect`.
+ends visits on tails by induction on the *extent* of the word, one past its
+last nonblank cell, with the blank word as the only base case, and lets the
+set of tails be infinite (any set of classes of a finite automaton). Visits
+go to the left; with `mirror` set the certificate is for `M.reflect`.
 
-- **Words.** An abstract word `(p, e)` (`AW`) describes the words equal to
-  `p` up to blanks (`e = false`), or with prefix `p` and a nonblank cell
-  past it (`e = true`); `ma` says which. A *full* key is what a word looks
-  like at precision `K` (`full`): the word itself if its extent is at most
-  `K`, otherwise its first `K` cells and `true`.
+- **Classes.** A reverse automaton (`DFA`) reads a word from its far end:
+  the class of `x :: u` is `step (class u) x`, the blank word alone in
+  class `0`. The certificate names the classes of the *tails* (`tl`, with
+  `0`), a set closed under taking the tail (`rOK`) and under visits
+  (`closedOK`). With the automaton `DFA.two` (blank or not) and every class
+  a tail, this is the extent family as first written.
+- **Words.** An abstract word `(p, l)` (`AW`) describes the words equal to
+  `p` up to blanks (`l = 0`), or with prefix `p` and the cells past it a
+  word of class `l` (`l ≠ 0`); `ma` says which. A *full* key is what a word
+  looks like at precision `K` (`full`): the word itself if its extent is at
+  most `K`, otherwise its first `K` cells and the class of the rest.
 - **The table.** Keys are a state and an abstract word; outcomes are `none`
   (a halt) or `(r, a', g)`: the visit comes back in `r` leaving a word `a'`
   describes, and if `g < cap` its extent grew by at most `g`. Escapes are
@@ -23,15 +30,22 @@ left; with `mirror` set the certificate is for `M.reflect`.
   (`blankOK`, with Walk's `bsim`, escapes and translated cyclers); the
   others are closed under `proc`, the cell process with sub-visits looked up
   in the table, which carries the growth of the word below (`keyOK`).
-- **Every visit ends** (`visit`), by induction on
-  `ext L * B + pot (q, full L)`. A visit on a nonblank word is the cell
-  process of its first cell, whose sub-visits are on the rest, of extent one
-  less, plus whatever the sub-visits before grew it by. For each full key,
-  `trefs` reads the cell process through the table and asks, at each
-  sub-visit and for each full key the word below can have (`refine`), that
-  the measure falls: `pot f + g * B < pot k + B` with `g < cap` the growth
-  so far, or, for an exact `f`, `ext f * B + pot f < lo k * B + pot k`,
-  `lo k` the least extent of a word with key `k`.
+- **Visits on tails end** (`visitR`), by induction on the stratum of the
+  full key (`rk`), and within a stratum on `ext L * B + pot (q, full L)`. A
+  visit on a nonblank word is the cell process of its first cell, whose
+  sub-visits are on the rest, of extent one less, plus whatever the
+  sub-visits before grew it by. For each full key of a tail, `trefs` reads
+  the cell process through the table and asks, at each sub-visit, that its
+  word is a tail and, for each full key it can have (`refine`), that it is
+  in a lower stratum, or in the same or a lower one with a smaller measure:
+  `pot f + g * B < pot k + B` with `g < cap` the growth so far, or, for an
+  exact `f`, `ext f * B + pot f < lo k * B + pot k`, `lo k` the least extent
+  of a word with key `k`.
+- **Visits on other words end** (`visitV`), by induction on the number of
+  cells before the longest tail at the end of the word (`vlen`): the first
+  sub-visit is on the rest, which has one fewer, and no visit adds to it (a
+  visit on a tail leaves a tail; on another word, the cell it rewrites in
+  front adds at most the one it took), so neither does any later sub-visit.
 - **The walk.** As in Walk: the cell process of any cell ends within the
   fuel (`procOK`), so the run is a walk to the right; over blanks it is a
   walk on abstract left words, with a `glider` that it keeps inside it and
