@@ -56,6 +56,17 @@ go to the left; with `mirror` set the certificate is for `M.reflect`.
   word below, as the table's outcomes add it up, and a sub-visit in the same
   stratum is on a word at least one lighter (`wdl`), or on one no heavier
   with the smaller measure above.
+- **Simulated short words.** With `sim`, a full key of a tail that describes
+  one word up to blanks, of extent at most `sim` (`isSimA`), is a base case
+  as the blank word is: `vOK` simulates the visit on that word (`simAt`,
+  Walk's `bsim` started on the word, its translated cyclers in `tcs`) in
+  place of `keyT`, and `edgeOK` lets a sub-visit onto such a key through
+  with no measure. The keys stay closed under `proc`, so the table still
+  covers them. This is for visits that go down for ever as a translated
+  cycler from a short word, such as `1`: read through the table, such a
+  visit calls its own key after growth, a call cycle no measure takes.
+  With `sim = 0` (the default) `isSimA` is `isBlankA`, and the checks are
+  the old ones.
 - **Visits on other words end** (`visitV`), by induction on the number of
   cells before the longest tail at the end of the word (`vlen`): the first
   sub-visit is on the rest, which has one fewer, and no visit adds to it (a
@@ -968,6 +979,9 @@ structure Cert (m n : Nat) where
   /-- What a unit of weight past a node's prefix counts against its
       potential. -/
   scale : Nat
+  /-- Visits on the words a key of extent at most `sim` describes exactly
+      are simulated, as the blank word's are (`simAt`), and need no measure. -/
+  sim : Nat := 0
 
 variable (M : TM m n) (c : Cert m n)
 
@@ -1062,6 +1076,10 @@ def refs : Nat → Fin m → Fin n → AW n → Bool
         | some (r, a', _) => refs f r w a'
     | _ => true
 
+/-- `a` describes one word up to blanks, of extent at most `sim`: a key whose
+    visits are simulated. With `sim = 0`, the blank word's. -/
+def isSimA (a : AW n) : Bool := decide (a.2 = 0) && decide (ext a.1 ≤ c.sim)
+
 /-- The measure part of `edgeOK`: a smaller `ext * B + pot`. -/
 def muOK (v l : Nat) (q2 : Fin m) (g : Nat) (f : AW n) : Bool :=
   (decide (g < c.cap) && decide (potAt c q2 f + g * c.B < v + c.B)) ||
@@ -1073,7 +1091,7 @@ def muOK (v l : Nat) (q2 : Fin m) (g : Nat) (f : AW n) : Bool :=
     lower stratum, or in the same or a lower one with a smaller measure. With
     `wv` the measure weighs the word first. -/
 def edgeOK (k v l : Nat) (q2 : Fin m) (g : Nat) (dl : Option Int) (f : AW n) : Bool :=
-  isBlankA f || decide (rkAt c q2 f < k) || (decide (rkAt c q2 f ≤ k) &&
+  isSimA c f || decide (rkAt c q2 f < k) || (decide (rkAt c q2 f ≤ k) &&
     ((c.wv && WalkW.wle dl (some (-1))) ||
       ((!c.wv || WalkW.wle dl (some 0)) && muOK c v l q2 g f)))
 
@@ -1139,16 +1157,36 @@ def blankAt (q : Fin m) : Bool :=
 
 def blankOK : Bool := (List.finRange m).all fun q => !entL M q || blankAt M c q
 
+/-- The visit from `q` on the word `p`, simulated: it ends, and the table
+    covers how, at every key that describes `p`. -/
+def simAt (q : Fin m) (p : List (Fin n)) : Bool :=
+  match Walk.bsim M c.toWalk c.bfuel q ⟨p.tail, p.headD (blank n), []⟩ with
+  | .fail => false
+  | .esc => true
+  | .halt => c.table.toList.all fun e =>
+      !(decide (e.1 = q) && ma c.dfa e.2.1 p) || memW c none none (get c q e.2.1)
+  | .back r w => c.table.toList.all fun e =>
+      !(decide (e.1 = q) && ma c.dfa e.2.1 p) || (get c q e.2.1).toList.any fun od =>
+        match od.1 with
+        | some (r', a, g) => decide (r' = r) && ma c.dfa a w &&
+            (decide (c.cap ≤ g) || decide (ext w ≤ ext p + g)) &&
+            WalkW.okB (muW c.dfa c.wt (w.drop a.1.length)) (muW c.dfa c.wt (p.drop e.2.1.1.length)) od.2
+        | none => false
+
 /-- The visit from `q` on a tail with full key `f` ends: the cell processes of
     its first cell make sub-visits on tails that come before it only. -/
 def keyT (q : Fin m) (f : AW n) : Bool :=
   (headsA c.dfa f).all fun xa => trefs M c (rkAt c q f) (potAt c q f) (lo f)
     (muFrom c.dfa c.wt f.1 f.2) c.fuel q xa.1 xa.2 0 (some (hw c.wt f xa.1 xa.2))
 
+/-- The full key of a word of extent at most `sim` is simulated (`simAt`);
+    every other full key of a tail meets `keyT`. -/
+def keyV (q : Fin m) (f : AW n) : Bool := cond (isSimA c f) (simAt M c q f.1) (keyT M c q f)
+
 /-- Every full key of a nonblank tail, in every state a move to the left
     enters. -/
 def vOK : Bool := (List.finRange m).all fun q => !entL M q ||
-  (List.range c.dfa.nc).all fun l => decide (l = 0) || !inR c l || allRef c.dfa (keyT M c q) c.K [] l
+  (List.range c.dfa.nc).all fun l => decide (l = 0) || !inR c l || allRef c.dfa (keyV M c q) c.K [] l
 
 /-- The tails are closed under taking the tail. -/
 def rOK : Bool := (List.range c.dfa.nc).all fun l => (List.finRange n).all fun x =>
@@ -1481,6 +1519,73 @@ theorem blank_visit (h : checkL M c = true) {q : Fin m} (hq : entL M q = true)
         rw [← muW_drop_ez hw, muW_of_ext h7]
         exact h6
 
+/-- Visits on a word `p` describes up to blanks end as the table says, when
+    `simAt` passes on `p`: by the kernel's simulation. -/
+theorem word_visit {q : Fin m} {p L : List (Fin n)} (hez : ez p L = true)
+    (hb : simAt M c q p = true) : VisitAt M c q L := by
+  intro R
+  have hspec := Walk.bsim_spec (M := M) (c := c.toWalk) c.bfuel q ⟨p.tail, p.headD (blank n), []⟩
+    L.tail R (ez_tail hez)
+  have htape : Tape.atL L R = ⟨L.tail, p.headD (blank n), [] ++ R⟩ := by
+    simp only [Tape.atL, List.nil_append, headD_eq_cell, ez_head hez]
+  have hma : ∀ A : AW n, ma c.dfa A p = ma c.dfa A L := fun A => ma_ez hez
+  rw [htape]
+  unfold simAt at hb
+  generalize Walk.bsim M c.toWalk c.bfuel q ⟨p.tail, p.headD (blank n), []⟩ = b at hb hspec
+  cases b with
+  | fail => exact absurd hb Bool.false_ne_true
+  | esc => exact Or.inl hspec
+  | halt =>
+    refine Or.inr (Or.inl ⟨hspec, fun A hA hm => ?_⟩)
+    obtain ⟨e, he, rfl, rfl, -⟩ := has_spec c hA
+    have h1 := List.all_eq_true.mp hb e he
+    rw [hma, hm] at h1
+    simp only [decide_true, Bool.and_true, Bool.not_true, Bool.false_or] at h1
+    obtain ⟨d', hd', -⟩ := memW_spec c h1
+    exact ⟨d', hd'⟩
+  | back r w =>
+    obtain ⟨w', hw, hreach, hent⟩ := hspec
+    refine Or.inr (Or.inr ⟨r, w', hreach, hent, fun A hA hm => ?_⟩)
+    obtain ⟨e, he, rfl, rfl, -⟩ := has_spec c hA
+    have h1 := List.all_eq_true.mp hb e he
+    rw [hma, hm] at h1
+    simp only [decide_true, Bool.and_true, Bool.not_true, Bool.false_or,
+      List.any_eq_true] at h1
+    obtain ⟨⟨o, d⟩, ho, h2⟩ := h1
+    dsimp only at h2
+    match o, ho, h2 with
+    | some (r', a, g), ho, h2 =>
+      simp only [Bool.and_eq_true, Bool.or_eq_true, decide_eq_true_eq] at h2
+      obtain ⟨⟨⟨rfl, h3⟩, h4⟩, h5⟩ := h2
+      refine ⟨a, g, d, ho, by rw [← ma_ez hw]; exact h3, fun hg => ?_, ?_⟩
+      · rw [← ext_ez hw, ← ext_ez hez]
+        omega
+      · have h6 := WalkW.ok_of_okB h5
+        unfold WB
+        rw [← muW_drop_ez hw, ← muW_drop_ez hez]
+        exact h6
+
+/-- A visit on a tail whose full key is simulated ends as the table says. -/
+theorem sim_case (h : checkL M c = true) {q : Fin m} (hq : entL M q = true) {L : List (Fin n)}
+    (hL : 0 < ext L) (hR : inR c (c.dfa.cls L) = true)
+    (hs : isSimA c (full c.dfa c.K L) = true) : VisitAt M c q L := by
+  have hv := List.all_eq_true.mp (checkL_spec h).v q (List.mem_finRange q)
+  simp only [hq, Bool.not_true, Bool.false_or] at hv
+  have hc0 : c.dfa.cls L ≠ 0 := DFA.cls_pos.2 hL
+  have hv2 := List.all_eq_true.mp hv (c.dfa.cls L) (List.mem_range.mpr (DFA.cls_lt L))
+  simp only [hc0, hR, decide_false, Bool.not_true, Bool.false_or] at hv2
+  have hk : keyV M c q (full c.dfa c.K L) = true :=
+    allRef_spec c.K [] L (c.dfa.cls L) (by simp) (by simp [pre]) (by simp) hc0 hv2
+  have hf := ma_full (D := c.dfa) c.K L
+  unfold keyV at hk
+  rw [hs] at hk
+  generalize full c.dfa c.K L = F at hf hs hk
+  obtain ⟨p, e⟩ := F
+  simp only [isSimA, Bool.and_eq_true, decide_eq_true_eq] at hs
+  obtain ⟨he, -⟩ := hs
+  subst he
+  exact word_visit hf hk
+
 /-- The growth of a word whose first cell's process comes back with the word
     below grown by at most `g`. -/
 theorem wgrow_GB {A a0 a' : AW n} {L L' : List (Fin n)} {g : Nat} (hA : ma c.dfa A L = true)
@@ -1563,7 +1668,7 @@ theorem refs_step {f : Nat} {q : Fin m} {x : Fin n} {a : AW n} {w : Fin n}
 /-- A sub-visit that the check lets through is in a lower stratum, or in the
     same or a lower one with a smaller measure. -/
 theorem edge_cases {k v l g : Nat} {q2 : Fin m} {L Lb : List (Fin n)} {a : AW n}
-    {dl : Option Int} (hl : l ≤ ext L) (hL : 0 < ext L) (hLb : 0 < ext Lb)
+    {dl : Option Int} (hl : l ≤ ext L) (hL : 0 < ext L) (hb : isSimA c (full c.dfa c.K Lb) = false)
     (hm : ma c.dfa a Lb = true) (hg : GB c.cap g (ext Lb) (ext L.tail))
     (hd : WalkW.Ok (muW c.dfa c.wt Lb) (muW c.dfa c.wt L) dl)
     (hr : refine c.dfa c.K (edgeOK c k v l q2 g dl) a = true) :
@@ -1571,7 +1676,6 @@ theorem edge_cases {k v l g : Nat} {q2 : Fin m} {L Lb : List (Fin n)} {a : AW n}
       (rkAt c q2 (full c.dfa c.K Lb) ≤ k ∧ wm c Lb < wm c L) ∨
       (rkAt c q2 (full c.dfa c.K Lb) ≤ k ∧ wm c Lb ≤ wm c L ∧ mu c q2 Lb < ext L * c.B + v) := by
   have he := refine_spec hm hr
-  have hb := isBlankA_false (ma_full (D := c.dfa) c.K Lb) hLb
   simp only [edgeOK, muOK, hb, Bool.false_or, Bool.or_eq_true, Bool.and_eq_true,
     decide_eq_true_eq] at he
   rcases he with hlt | ⟨hle, ⟨hv, hw⟩ | ⟨hw, he⟩⟩
@@ -1709,8 +1813,14 @@ theorem visitR_in (h : checkL M c = true) (ρ ω : Nat)
     have hc0 : c.dfa.cls L ≠ 0 := DFA.cls_pos.2 hL
     have hv2 := List.all_eq_true.mp hv (c.dfa.cls L) (List.mem_range.mpr (DFA.cls_lt L))
     simp only [hc0, hR, decide_false, Bool.not_true, Bool.false_or] at hv2
-    have hk : keyT M c q (full c.dfa c.K L) = true :=
+    have hkv : keyV M c q (full c.dfa c.K L) = true :=
       allRef_spec c.K [] L (c.dfa.cls L) (by simp) (by simp [pre]) (by simp) hc0 hv2
+    by_cases hsim : isSimA c (full c.dfa c.K L) = true
+    · exact sim_case h hq hL hR hsim
+    have hk : keyT M c q (full c.dfa c.K L) = true := by
+      unfold keyV at hkv
+      rw [Bool.eq_false_iff.mpr hsim] at hkv
+      exact hkv
     obtain ⟨a0, hmem, hm0⟩ := headsA_spec (ma_full (D := c.dfa) c.K L)
     have ht := List.all_eq_true.mp hk _ hmem
     simp only at ht
@@ -1735,8 +1845,10 @@ theorem visitR_in (h : checkL M c = true) (ρ ω : Nat)
         by_cases hLb : ext Lb = 0
         · exact blank_visit h (entL_of hT) hLb R'
         have hRb := inR_cls hm (trefs_step hT ht).2.1
+        by_cases hsb : isSimA c (full c.dfa c.K Lb) = true
+        · exact sim_case h (entL_of hT) (by omega) hRb hsb R'
         have hd := wdl_spec hm hz hmL
-        rcases edge_cases (lo_le (ma_full (D := c.dfa) c.K L)) hL (by omega) hm hg hd
+        rcases edge_cases (lo_le (ma_full (D := c.dfa) c.K L)) hL (Bool.eq_false_iff.mpr hsb) hm hg hd
             (trefs_step hT ht).2.2.1 with hlt | ⟨hle, hwm⟩ | ⟨hle, hwm, hmu⟩
         · exact ih q2 Lb (entL_of hT) hRb (by omega) R'
         · exact ihw q2 Lb (entL_of hT) hRb (by omega) (by omega) R'

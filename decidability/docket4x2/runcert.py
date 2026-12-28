@@ -354,8 +354,8 @@ def emit(path, root, budget=400000):
     d = os.path.join(root, 'Generated', 'ExtentRun')
     os.makedirs(d, exist_ok=True)
     for f in os.listdir(d): os.remove(os.path.join(d, f))
-    entries = [extcert.lean_entry(spec, side, K, f'r{i + 1}', dfa, R, wt, vw)
-               for i, (spec, side, K, dfa, R, wt, vw) in enumerate(rows)]
+    entries = [extcert.lean_entry(spec, side, K, f'r{i + 1}', dfa, R, wt, vw, sim)
+               for i, (spec, side, K, dfa, R, wt, vw, sim) in enumerate(rows)]
     groups, cur, size = [], [], 0
     for i, e in enumerate(entries):
         if cur and size + len(e) > budget:

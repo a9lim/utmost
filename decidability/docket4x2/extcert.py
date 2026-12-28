@@ -95,8 +95,10 @@ def dfa_ok(dfa):
 
 
 class Machine:
-    def __init__(self, spec, K, cap=CAP, n=2, dfa=DFA2, R=None, strata=False, wt=None, vw=False):
+    def __init__(self, spec, K, cap=CAP, n=2, dfa=DFA2, R=None, strata=False, wt=None, vw=False, sim=0):
         self.spec, self.K, self.cap, self.n, self.strata = spec, K, cap, n, strata
+        # visits on the words of extent at most sim are simulated, like the blank word's
+        self.sim = sim
         # with vw the measure of visits on tails weighs the word first (needs weights)
         assert not vw or wt is not None
         self.vw = vw
@@ -150,6 +152,18 @@ class Machine:
     @staticmethod
     def isblank(a):
         return a[1] == 0 and ext(a[0]) == 0
+
+    def issim(self, a):
+        """a describes one word, of extent at most sim: its visits are simulated (Lean's isSimA)"""
+        return a[1] == 0 and ext(a[0]) <= self.sim
+
+    def describes(self, a, L):
+        """L is a word a describes (Lean's ma)"""
+        p, l = a
+        if l == 0:
+            return ext(p) == ext(L) and tuple(p[:ext(p)]) == tuple(L[:ext(L)])
+        Lp = tuple(L) + (0,) * max(0, len(p) - len(L))
+        return Lp[:len(p)] == tuple(p) and self.clsfrom(Lp[len(p):], 0) == l
 
     def refine(self, a):
         p, l = a
@@ -208,6 +222,57 @@ class Machine:
                 raise Fail("V' fails: a visit on the blank word does not end")
             base[q0] = r
         return base, found
+
+    def word_visit(self, q0, word):
+        """the visit from q0 on word, simulated as blank_visits does, translated cyclers looked
+        for past the word: H, E, (r, word left) or None; the cyclers found go to self.found"""
+        T = self.T
+        tape = list(word) + [0] * 8; pos = 0; q = q0; maxpos = -1; events = {}; minsince = {}
+        n0 = len(word)
+        for i in range(STEPS):
+            if pos >= len(tape): tape += [0] * 16
+            if pos > maxpos:
+                maxpos = pos
+                if pos >= n0:
+                    if left_forever(T, q): return 'E'
+                    if pos >= max(n0, WIN):
+                        key = (q, tuple(tape[pos - WIN:pos]))
+                        hit = next((P1 for P1 in events.get(key, []) if minsince[P1][0] >= P1 - WIN), None)
+                        if hit is not None:
+                            self.found[(q, tuple(reversed(key[1])))] = i - minsince[hit][1]
+                            return 'E'
+                        events.setdefault(key, []).append(pos); minsince[pos] = [pos, i]
+            a = T[(q, tape[pos])]
+            if a is None: return 'H'
+            tape[pos] = a[0]; pos += 1 if a[1] == 'L' else -1; q = a[2]
+            for P1 in minsince:
+                if pos < minsince[P1][0]: minsince[P1][0] = pos
+            if pos < 0: return (q, tuple(tape))
+        return None
+
+    def sim_visits(self):
+        """the visits on the full keys of tails that describe a word of extent 1 to sim,
+        simulated; the table covers each at every key that describes the word (Lean's simAt)"""
+        self.simwords = sorted({f[0] for q, f in self.fullkeys if self.issim(f) and ext(f[0]) > 0})
+        for q, f in self.fullkeys:
+            if not self.issim(f) or ext(f[0]) == 0: continue
+            p = f[0]
+            b = self.word_visit(q, p)
+            if b is None: raise Fail("V' fails: a visit on a short word does not end")
+            if b == 'E': continue
+            for (q1, A), outs in self.S.items():
+                if q1 != q or not self.describes(A, p): continue
+                if b == 'H':
+                    ok = None in outs
+                else:
+                    r, w = b
+                    mp = self.mu(p[len(A[0]):], 0)
+                    ok = any(o is not None and o[0] == r and self.describes(o[1], w) and
+                             (o[2] >= self.cap or ext(w) <= ext(p) + o[2]) and
+                             (not self.ranked or self.D[((q1, A), o)] is None or
+                              self.mu(w[len(o[1][0]):], 0) <= mp + self.D[((q1, A), o)])
+                             for o in outs)
+                if not ok: raise Fail("V' fails: the table misses a simulated visit")
 
     # ---- the table, as a least fixpoint over the keys looked up ----
     def key(self, k):
@@ -362,6 +427,7 @@ class Machine:
         for (q, A), outs in self.S.items():
             if self.rtype(A) and any(o is not None and not self.rtype(o[1]) for o in outs):
                 raise Fail("V' fails: a visit on a tail leaves a word that is not one")
+        self.sim_visits()
         # cell graphs
         self.dep = {}
         tstarts = [(q, x, a0) for (q, A) in self.S if not self.isblank(A) for x, a0 in self.heads(A)]
@@ -463,7 +529,8 @@ class Machine:
         B = len(self.fullkeys) + 1
         edges = {}
         vw = self.vw
-        for k in self.fullkeys:
+        vkeys = [k for k in self.fullkeys if not self.issim(k[1])]
+        for k in vkeys:
             q, f = k
             out = {}
             mf = self.mu(f[0], f[1])
@@ -477,7 +544,7 @@ class Machine:
                 w, _, q2 = t
                 delta = None if D1 is None else self.mu(a1[0], a1[1]) - mf + D1
                 for f2 in self.refine(a1):
-                    if self.isblank(f2): continue
+                    if self.issim(f2): continue
                     cands = []
                     if g1 < cap: cands.append((g1 - 1) * B + 1)
                     if f2[1] == 0: cands.append((ext(f2[0]) - self.lo(f)) * B + 1)
@@ -494,7 +561,7 @@ class Machine:
                     todo.append((o[0], w, o[1], self.gadd(g1, o[2]),
                                  dadd(D1, self.D[((q2, a1), o)]) if vw else 0))
             edges[k] = out
-        pot = {k: 0 for k in self.fullkeys}
+        pot = {k: 0 for k in vkeys}
         # Bellman-Ford on strongly connected components, in topological order (sinks first)
         index = {}; low = {}; onst = set(); st = []; comps = []; cnt = [0]
         sys.setrecursionlimit(100000)
@@ -511,7 +578,7 @@ class Machine:
                     x = st.pop(); onst.discard(x); comp.append(x)
                     if x == v: break
                 comps.append(comp)
-        for v in self.fullkeys:
+        for v in vkeys:
             if v not in index: strong(v)
         rank = {}
         for comp in comps:   # Tarjan emits sinks first
@@ -538,15 +605,15 @@ class Machine:
                             pot[v] = pot[w2] + wt; ch = True
                 if not ch: break
             if ch: raise Fail("V' fails: a call cycle without net descent")
-        for k in self.fullkeys:
+        for k in vkeys:
             for k2, wt in edges[k].items():
                 assert rank[k2] < rank[k] or (rank[k2] == rank[k] and pot[k] >= pot[k2] + wt)
         self.B, self.pot, self.rank = B, pot, rank
         self.nedges = sum(len(e) for e in edges.values())
 
 
-def analyze(spec, K, dfa=DFA2, R=None, strata=False, wt=None, vw=False):
-    M = Machine(spec, K, dfa=dfa, R=R, strata=strata, wt=wt, vw=vw)
+def analyze(spec, K, dfa=DFA2, R=None, strata=False, wt=None, vw=False, sim=0):
+    M = Machine(spec, K, dfa=dfa, R=R, strata=strata, wt=wt, vw=vw, sim=sim)
     try:
         return M.analyze(), M
     except Fail as e:
@@ -818,7 +885,7 @@ def lean_cert(M, side, name):
     nd = sorted((acode(q, a, m, nc), f'({q}, {aw(a)}, {l}, {f})') for (q, a), (l, f) in M.nodes.items())
     tcs = sorted((q, P, f) for (q, P), f in M.found.items())
     esc = [q for q in range(m) if left_forever(M.T, q)]
-    bfuel = tail_runs(M.T, M.lent, [()], [(q, P) for q, P, f in tcs]) + 1
+    bfuel = tail_runs(M.T, M.lent, [()] + list(getattr(M, 'simwords', [])), [(q, P) for q, P, f in tcs]) + 1
     lines = [f'def {name} : Extent.Cert {m} 2 where',
              f'  mirror := {"true" if side == "R" else "false"}',
              f'  K := {M.K}', f'  cap := {cap}', f'  fuel := {M.fuel}',
@@ -829,16 +896,16 @@ def lean_cert(M, side, name):
              f'  tl := {w(sorted(M.R - {0}))}',
              '  wt := [' + (', '.join(w(r) for r in M.wt) if M.ranked else '') + ']',
              f'  wv := {"true" if M.vw else "false"}',
-             f'  scale := {M.scale}']
+             f'  scale := {M.scale}'] + ([f'  sim := {M.sim}'] if M.sim else [])
     for field, items in (('table', tab), ('pot', pot), ('rk', rk), ('glider', gl), ('nodes', nd)):
         t = lean_bt(items, 2)
         lines.append(f'  {field} := ' + t[0]); lines += t[1:]
     return '\n'.join(lines)
 
 
-def lean_entry(spec, side, K, name, dfa=DFA2, R=None, wt=None, vw=False):
+def lean_entry(spec, side, K, name, dfa=DFA2, R=None, wt=None, vw=False, sim=0):
     from walkcert import lean_tm
-    r, M = analyze(mirror(spec) if side == 'R' else spec, K, dfa, R, strata=True, wt=wt, vw=vw)
+    r, M = analyze(mirror(spec) if side == 'R' else spec, K, dfa, R, strata=True, wt=wt, vw=vw, sim=sim)
     assert r == 'pass', (spec, side, K, r)
     return '\n\n'.join([
         lean_tm(spec, name), lean_cert(M, side, name + '_cert'),
@@ -850,8 +917,8 @@ def lean_entry(spec, side, K, name, dfa=DFA2, R=None, wt=None, vw=False):
 def lean_module(ns, rows, doc):
     out = ['import Utmost.Extent', '', '/-!', doc, '-/', '', 'set_option maxRecDepth 100000',
            'set_option maxHeartbeats 0', '', f'namespace {ns}', '', 'open Utmost', '']
-    for name, spec, side, K, dfa, R, wt, vw in rows:
-        out.append(lean_entry(spec, side, K, name, dfa, R, wt, vw))
+    for name, spec, side, K, dfa, R, wt, vw, sim in rows:
+        out.append(lean_entry(spec, side, K, name, dfa, R, wt, vw, sim))
     out.append(f'end {ns}')
     return '\n'.join(out) + '\n'
 
@@ -863,13 +930,14 @@ def parse_wt(f):
 
 def parse_row(f):
     """machine, side, K, and optionally the DFA's rows, R ('all': every class), the
-    weights of a ranked walk ('-': none) and whether the measure of visits weighs the
-    word first ('vw')"""
+    weights of a ranked walk ('-': none), whether the measure of visits weighs the
+    word first ('vw') and the extent up to which visits are simulated ('-': 0)"""
     dfa = eval(f[3]) if len(f) > 3 else DFA2
     R = None if len(f) <= 4 or f[4] == 'all' else frozenset(eval(f[4]))
     wt = parse_wt(f[5]) if len(f) > 5 else None
     vw = len(f) > 6 and f[6] == 'vw'
-    return (f[0], f[1], int(f[2]), dfa, R, wt, vw)
+    sim = int(f[7]) if len(f) > 7 and f[7] != '-' else 0
+    return (f[0], f[1], int(f[2]), dfa, R, wt, vw, sim)
 
 
 def pass_rows(path):
@@ -913,8 +981,8 @@ if __name__ == '__main__':
         os.makedirs(os.path.join(root, 'Generated', 'Extent'), exist_ok=True)
         for f in os.listdir(os.path.join(root, 'Generated', 'Extent')):
             os.remove(os.path.join(root, 'Generated', 'Extent', f))
-        entries = [lean_entry(spec, side, K, f'x{i + 1}', dfa, R, wt, vw)
-                   for i, (spec, side, K, dfa, R, wt, vw) in enumerate(rows)]
+        entries = [lean_entry(spec, side, K, f'x{i + 1}', dfa, R, wt, vw, sim)
+                   for i, (spec, side, K, dfa, R, wt, vw, sim) in enumerate(rows)]
         groups, cur, size = [], [], 0
         for i, e in enumerate(entries):
             if cur and size + len(e) > budget:
