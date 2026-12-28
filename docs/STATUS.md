@@ -164,7 +164,12 @@ Logs: [`decidability/targets/4x2-structure.md`](../decidability/targets/4x2-stru
   normalizing-append variants `N1`/`M1`/`N0`/`M0` and strict `FOLD`) and at
   `(3, 7)` (strict `G37`), tested on 1,500 random command strings
   (`universality/scripts/after-14x2/strict.py`), but universality of those
-  modified systems is open.
+  modified systems is open. Of these and the gate tables `D37`, `V37a`,
+  `V37b`, `Y37` (`strict-chase.md`), every system except strict Grill Tag
+  (`SF`, `SG37`) and `Y37` is injective: the halt took the one entry that
+  could forget a bit. So the `(13, 2)` proof cannot be used on them as it
+  stands, and strict Grill Tag is the one candidate at both cells
+  ([`13x2.md`](../universality/13x2.md) §7).
 - **`(5, 4)` ([`universality/after-14x2.md`](../universality/after-14x2.md), [`grill/system-5x4.md`](../universality/grill/system-5x4.md)):**
   No table fits for Grill Tag or the bit queue: the `(4, 5)` toggle layout
   needs four non-blank symbols, and without it the prefix-XOR register takes
