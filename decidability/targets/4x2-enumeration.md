@@ -740,8 +740,8 @@ Kept as the work went, newest last.
 - **The holes** are `decidability/data/4x2-holes.tsv` (the same codes as
   `Generated.M4N2Core.holes`); `4x2-certs.txt.gz` holds the run's 2,983
   rank certificates (2.0 MB). Of the 445, 21 had a certificate from the old
-  5 s search that none of tonight's searches found again on a loaded jobe,
-  18 of them still open; the rest are in `4x2-core-open.tsv` or came from
-  it.
+  5 s search that none of tonight's searches found again on a loaded jobe;
+  6 of those are still open (3 have a certificate at 180 s, 12 an extent
+  theorem). The other 439 are all in `4x2-core-open.tsv`.
 - The build restarted at 06:16 with 12 Lean processes while luna's film
   job runs (12 cores at nice 10, 16 GB), to go back to 18 after it.
