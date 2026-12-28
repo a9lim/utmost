@@ -196,3 +196,18 @@ On the 217 with `DFA2` (`extsim2.py`, scratch; seconds on the Mac):
 
 So far 33 of the 212 machines: 19 by the wider candidates, 14 by the
 simulated words.
+
+### 8. Weights first, with short words simulated [ran, kernel]
+
+`extw2.py` (scratch): `DFA2`, the weights 1s, 0s and extent with the
+measure weighing the word first (`vw`, section 15 of `4x2-extent.md`), sim
+`min(K, 5)` then 0, K = 3, 5, 7 (13 s on the Mac for the 182 open sides),
+then K = 9 on the rest (100 s): **12 machines**, rows 753 to 764
+(`Part88` to `Part90`, 61 s wall, all pass; axioms `propext`,
+`Quot.sound`). Ten need the simulated words (without them: "a call cycle
+without net descent"); the other two pass without at K = 7 and 9, past the
+old weighted sweep's K = 3, 5. Most are the 1s at K = 3 or 5, with small
+certificates (cost 500 to 11,000).
+
+Running total: **45 of the 212 machines** (19 + 6 + 8 + 12), all in
+`4x2-extent-pass.tsv` rows 720 to 764.
