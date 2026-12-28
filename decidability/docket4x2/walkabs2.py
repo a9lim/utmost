@@ -127,7 +127,7 @@ def analyze(spec, K, c, out=print):
 if __name__ == '__main__':
     args = sys.argv[1:]
     K = 8; c = 3; mir = False
-    while args and args[0].startswith('-'):
+    while args and (args[0].startswith('-K') or args[0].startswith('-c') or args[0] == '--mirror'):
         a = args.pop(0)
         if a.startswith('-K'): K = int(a[2:])
         elif a.startswith('-c'): c = int(a[2:])

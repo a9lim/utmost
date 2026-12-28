@@ -34,17 +34,27 @@ def table(spec):
 def mirror(spec):
     return spec.translate(str.maketrans('LR', 'RL'))
 
+def left_forever(T, q):
+    """from q on a blank with only blanks deeper: every step moves left onto a blank, for ever"""
+    seen = set()
+    while q not in seen:
+        seen.add(q)
+        a = T[(q, 0)]
+        if a is None or a[1] != 'L': return False
+        q = a[2]
+    return True
+
 def blank_visit(T, q, steps=200):
-    """visit to the left from state q on an all-blank half-tape: 'H', 'E' (left for ever), or 'R'/'?'"""
-    tape = {}; pos = 0; seen = set()
+    """visit to the left from state q on an all-blank half-tape: 'H', 'E' (left for ever), or 'R'/'?'.
+    'E' only once the head stands on a fresh blank, everything deeper blank, in a state whose
+    moves on blanks go left for ever."""
+    tape = {}; pos = 0
     for _ in range(steps):
+        if pos >= max(tape, default=-1) + 1 and left_forever(T, q): return 'E'
         a = T[(q, tape.get(pos, 0))]
         if a is None: return 'H'
         tape[pos] = a[0]; pos += 1 if a[1] == 'L' else -1; q = a[2]
         if pos < 0: return 'R'
-        if pos > max(tape):          # a fresh blank, everything deeper blank
-            if q in seen: return 'E'  # same state at a fresh frontier: the run repeats, shifted
-            seen.add(q)
     return '?'
 
 def acyclic(T, entry, back):
@@ -138,7 +148,7 @@ def analyze(spec, K, out=print):
 if __name__ == '__main__':
     args = sys.argv[1:]
     K = 7; mir = False
-    while args and args[0].startswith('-'):
+    while args and (args[0].startswith('-K') or args[0].startswith('-c') or args[0] == '--mirror'):
         a = args.pop(0)
         if a.startswith('-K'): K = int(a[2:])
         elif a == '--mirror': mir = True
