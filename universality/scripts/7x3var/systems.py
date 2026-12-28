@@ -142,6 +142,13 @@ def dual_rail_check(kmax=7):
                         want = [1 - y, y] * k1 + [1] + [0, 1] * (k2 - 1)
                         assert got == want, (name, k1, k2, x, got, want)
                     n += 1
+    # section 8, nesting: (u, 1-u) at runs 1, 2 (shift 0) and 2, 1 (shift 1)
+    # writes cells 3, 4 = 1 0 and 1-u, u: a pair holding u AND shift
+    for u in (0, 1):
+        s0 = emit('N1', u, 1) + emit('N1', 1 - u, 2)
+        s1 = emit('N1', u, 2) + emit('N1', 1 - u, 1)
+        assert s0[:2] == s1[:2] == [1 - u, u] and s0[4:] == s1[4:] == [1]
+        assert s0[2:4] == [1, 0] and s1[2:4] == [1 - u, u]
     return n
 
 

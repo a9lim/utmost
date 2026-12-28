@@ -244,7 +244,7 @@ cells keeps its phase. Read at shift `c`, a pair takes the runs one place
 on, and the program decides what that does. With runs `1, 2, 1`, the pair
 `(u ū)` writes `ū u 1 0 1` at shift 0 and `ū u ū u 1` at shift 1, the same
 length and the same count of markers, so cells 3 and 4 are a pair holding
-`u ∧ c` (run in a shell: `u = 1` gives `01101` and `01011`, `u = 0` gives
+`u ∧ c` (`dual_rail_check`: `u = 1` gives `01101` and `01011`, `u = 0` gives
 `10101` both times). One example of the whole nesting, `c y ȳ c̄` at runs
 `1, 1, 2, 1` and then a fixed program, gives four different words of the
 same length 19 for the four `(c, y)`.
