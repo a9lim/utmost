@@ -442,10 +442,15 @@ structure Row where
   kind : String
   deriving Inhabited
 
+/-- The rows of a plan, read a line at a time: the plan of `(4, 2)` has ten
+    million lines, and reading the file whole and splitting it overflowed
+    the stack. -/
 def readPlan (path : String) : IO (Array Row) := do
-  let text ← IO.FS.readFile path
+  let h ← IO.FS.Handle.mk path .read
   let mut out := #[]
-  for line in text.splitOn "\n" do
+  repeat
+    let line ← h.getLine
+    if line.isEmpty then break
     match line.splitOn "\t" with
     | [k, _, c, s, r] => out := out.push ⟨k.toNat!, c.toNat!, s, strip r⟩
     | _ => pure ()
