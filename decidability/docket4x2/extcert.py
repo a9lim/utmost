@@ -398,6 +398,181 @@ def analyze(spec, K, dfa=DFA2, R=None, strata=False):
         return str(e), M
 
 
+# ---- classes learnt from the visits on sampled tails ----
+def norm(t):
+    t = list(t)
+    while t and t[-1] == 0: t.pop()
+    return tuple(t)
+
+
+def run_visit(T, u, q0, steps=20000):
+    """the visit from q0 on the word u: ('H' | 'E' | '?', None) or (r, word left)"""
+    tape = list(u) + [0] * 4; pos = 0; q = q0
+    for i in range(steps):
+        if pos >= len(tape): tape += [0] * 16
+        if all(x == 0 for x in tape[pos:]) and left_forever(T, q): return 'E', None
+        a = T[(q, tape[pos])]
+        if a is None: return 'H', None
+        tape[pos] = a[0]; pos += 1 if a[1] == 'L' else -1; q = a[2]
+        if pos < 0: return q, norm(tape)
+    return '?', None
+
+
+def sample_tails(T, lent, N=150, maxlen=24):
+    """the words the visits reach from the blank word, breadth first"""
+    from collections import deque
+    R = {(): None}; todo = deque([()])
+    while todo and len(R) < N:
+        u = todo.popleft()
+        for q in lent:
+            r, v = run_visit(T, u, q)
+            if v is not None and len(v) <= maxlen and v not in R:
+                R[v] = None; todo.append(v)
+    return list(R)
+
+
+WILD = ('?', 'x')
+
+
+def compat(a, b):
+    if a in WILD or b in WILD: return True
+    if isinstance(a, tuple) and isinstance(b, tuple):
+        return len(a) == len(b) and all(compat(x, y) for x, y in zip(a, b))
+    return a == b
+
+
+def join(a, b):
+    if a in WILD: return b
+    if b in WILD: return a
+    if isinstance(a, tuple): return tuple(join(x, y) for x, y in zip(a, b))
+    return a
+
+
+def learn_dfa(T, lent, tails, depth=1):
+    """a reverse DFA, and its classes but the dead one as R: the suffixes of the tails, each
+    labelled by the states the visits on it come back in (with depth 2, also the labels of the
+    words they leave), merged as in RPNI (red and blue states, folding, labels compatible), the
+    blank word kept alone; transitions never seen go to a dead class"""
+    S = set()
+    for t in tails:
+        for i in range(len(t) + 1): S.add(norm(t[i:]))
+    S = sorted(S, key=lambda u: (len(u), u))
+    runs = {u: [run_visit(T, u, q) for q in lent] for u in S}
+    sig = {u: tuple(r for r, _ in runs[u]) for u in S}
+    for _ in range(depth - 1):
+        sig = {u: (tuple(r for r, _ in runs[u]),
+                   tuple('-' if v is None else sig.get(v, 'x') for _, v in runs[u])) for u in S}
+    idx = {u: i for i, u in enumerate(S)}
+    lab = {i: sig[u] for u, i in idx.items()}
+    tr = {i: {} for i in range(len(S))}
+    for u in S:
+        for x in (0, 1):
+            v = norm((x,) + u)
+            if v != u and v in idx: tr[idx[u]][x] = idx[v]
+    par = {}
+
+    def find(i):
+        while par.get(i, i) != i: i = par[i]
+        return i
+
+    def try_merge(a, b):
+        p2 = {}; t2 = {}; l2 = {}
+
+        def f(i):
+            i = find(i)
+            while p2.get(i, i) != i: i = p2[i]
+            return i
+        stack = [(a, b)]
+        while stack:
+            x, y = stack.pop()
+            x, y = f(x), f(y)
+            if x == y: continue
+            if x == 0 or y == 0: return None
+            lx, ly = l2.get(x, lab[x]), l2.get(y, lab[y])
+            if not compat(lx, ly): return None
+            l2[x] = join(lx, ly); p2[y] = x
+            tx = t2.get(x, dict(tr[x])); ty = t2.get(y, dict(tr[y]))
+            for s2, t in ty.items():
+                if s2 in tx: stack.append((tx[s2], t))
+                else: tx[s2] = t
+            t2[x] = tx
+        return p2, t2, l2
+    red = [0]
+    while True:
+        blues = sorted({find(t) for r in red for t in tr[r].values()} - set(red))
+        if not blues: break
+        b = blues[0]
+        for r in red:
+            res = try_merge(r, b)
+            if res is None: continue
+            p2, t2, l2 = res
+            par.update(p2); tr.update(t2); lab.update(l2)
+            for x in tr: tr[x] = {s2: find(t) for s2, t in tr[x].items()}
+            break
+        else:
+            red.append(b)
+    cls = {r: i for i, r in enumerate(red)}
+    dead = len(cls)
+    dfa = []
+    for r in red:
+        row = []
+        for x in (0, 1):
+            if r == 0 and x == 0: row.append(0)
+            elif x in tr[r]: row.append(cls[find(tr[r][x])])
+            else: row.append(dead)
+        dfa.append(tuple(row))
+    dfa.append((dead, dead))
+    return tuple(dfa), frozenset(range(dead))
+
+
+def candidates(spec):
+    """the class structures tried, cheapest first: $/+ and every class a tail, then the learnt
+    DFAs with the dead class outside R, and with every class a tail"""
+    yield DFA2, None, (3, 4, 5, 6, 7)
+    T, m = table(spec)
+    lent = sorted({a[2] for a in T.values() if a and a[1] == 'L'})
+    tails = sample_tails(T, lent)
+    seen = set()
+    for dp in (1, 2):
+        dfa, R = learn_dfa(T, lent, tails, dp)
+        if dfa in seen: continue
+        seen.add(dfa)
+        yield dfa, R, (3, 5)
+        yield dfa, None, (3, 5)
+
+
+def search(spec, limit=10):
+    """the first candidate that passes, with strata: (verdict, K, dfa, R, M)"""
+    import signal
+    def alarm(*a): raise TimeoutError
+    signal.signal(signal.SIGALRM, alarm)
+    last = None
+    for dfa, R, Ks in candidates(spec):
+        for K in Ks:
+            signal.alarm(limit)
+            try:
+                r, M = analyze(spec, K, dfa, R, strata=True)
+            except TimeoutError:
+                r, M = 'timeout', None
+            finally:
+                signal.alarm(0)
+            if r == 'pass': return r, K, dfa, R, M
+            if last is None or r != 'timeout': last = r
+    return last, None, None, None, None
+
+
+def search_row(spec):
+    """a line of --search: both sides of a machine"""
+    import time
+    t = time.time(); res = []
+    for side, sp in (('L', spec), ('R', mirror(spec))):
+        r, K, dfa, R, M = search(sp)
+        res.append('\t'.join([side, r, str(K), repr(dfa).replace(' ', ''),
+                               repr(sorted(R)).replace(' ', '') if R is not None else 'all',
+                               str(M.cost) if M else '-']))
+    return '%s\t%s\t%.2f' % (spec, '\t'.join(res), time.time() - t)
+
+
 def best(spec, Ks=(7,)):
     """the first K that passes, or the last verdict"""
     for K in Ks:
@@ -495,7 +670,15 @@ def pass_rows(path):
 
 if __name__ == '__main__':
     args = sys.argv[1:]
-    if args and args[0] == '--sweep':
+    if args and args[0] == '--search':
+        # one machine per line of FILE; the first passing candidate of each side, with strata
+        import time
+        from multiprocessing import Pool
+        specs = [l.split()[0] for l in open(args[1]) if '_' in l.split()[0]]
+        with Pool(int(args[2]) if len(args) > 2 else 4) as pool:
+            for line in pool.imap_unordered(search_row, specs, chunksize=1):
+                print(line, flush=True)
+    elif args and args[0] == '--sweep':
         import time
         Ks = tuple(int(k) for k in args[2:]) or (7,)
         for line in open(args[1]):
