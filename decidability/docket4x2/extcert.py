@@ -5,26 +5,35 @@ Notes: ../targets/4x2-extent.md. This is gtli.py (../targets/4x2-remaining.md se
 recomputed with exactly the definitions the kernel checks, so that a machine passes here if
 and only if its certificate passes `Extent.check`:
 
-  words   an abstract word is (p, e): e False, the word is p up to blanks (`$`); e True, p is
-          a prefix and a nonblank lies past it (`+`). ext is one past the last nonblank.
+  classes a reverse DFA reads a word from its far end: class(x :: u) = dfa[class(u)][x], the
+          blank word alone in class 0. R, a set of classes with 0, closed under tails and
+          visits, holds the tails. DFA2 (blank or not) with R every class is gtli.py's `$`/`+`.
+  words   an abstract word is (p, l): l = 0, the word is p up to blanks; l > 0, p is a prefix
+          and the cells past it a word of class l. ext is one past the last nonblank.
   table   keys (q, a), q entered by a move to the left; outcomes None (halt) or (r, a', g):
           the visit comes back in r leaving a word a' describes, and if g < cap its extent is
           at most the old extent plus g. Escapes are left out. Blank keys hold the simulated
           visits on the blank word; the others are closed under the cell process.
-  V'      every visit ends, by induction on ext(word) * B + pot(q, full word): for every
-          full nonblank key k and every sub-visit (q2, a, G) of its cell process (G the
-          growth so far), every full refinement f of a that is not blank satisfies
-          pot f + G * B < pot k + B (G < cap), or f is exact and
+  V'      visits on tails end, by induction on (stratum, ext(word) * B + pot(q, full word)):
+          for every full key k of a nonblank tail and every sub-visit (q2, a, G) of its cell
+          process (G the growth so far), a describes tails, and every full refinement f of a
+          that is not blank is in a lower stratum, or in the same one with
+          pot f + G * B < pot k + B (G < cap), or f exact and
           ext f * B + pot f < lo k * B + pot k (lo k: the least extent a word with key k has).
-          gtli.py's weight 100 for an edge of growth CAP is not sound for `+` targets and is
-          not used here.
-  W, A    the walk over blanks on end-marked words (glider, nodes with depths), from both
-          ([], $) and ([], +) in every state a move to the right enters.
+          Strata (strata=True) are the components of the call graph, ranked so that only the
+          edges with no bound need a lower one. Visits on other words end by induction on the
+          cells before the longest tail at the end of the word, which no visit adds to.
+  W, A    the walk over blanks on abstract words (glider, nodes with depths), from ([], l)
+          for every class l in every state a move to the right enters.
 
-python3 extcert.py [-K7] [--mirror] SPEC...       verdicts
-python3 extcert.py --sweep FILE [K..] > out.tsv   both sides of every machine in FILE
-python3 extcert.py --emit FILE LEANROOT [CHUNK]   Lean modules Generated/Extent/Part<i>.lean
-python3 extcert.py --test 'SPEC SIDE K'..         a scratch module on stdout
+Classes come from the visits on sampled tails (learn_dfa, RPNI-style) or are k-testable
+(ktest_dfa); `search` tries $/+ first, then those.
+
+python3 extcert.py [-K7] [--mirror] SPEC...       verdicts ($/+, no strata)
+python3 extcert.py --sweep FILE [K..] > out.tsv   both sides of every machine in FILE, $/+
+python3 extcert.py --search FILE [PROCS] > out    both sides, every candidate, with strata
+python3 extcert.py --emit FILE LEANROOT [BUDGET]  Lean modules Generated/Extent/Part<i>.lean
+python3 extcert.py --test FILE|'SPEC SIDE K [DFA R]'..   a scratch module on stdout
 """
 import sys, itertools
 from walkabs import table, mirror, left_forever
@@ -529,6 +538,34 @@ def learn_dfa(T, lent, tails, depth=1):
     return tuple(dfa), frozenset(range(dead))
 
 
+def ktest_dfa(tails, k):
+    """the k-testable language of the tails: a word whose windows of length k (of the word
+    followed by an end mark) are all windows of a tail, and whose short ends are ends of tails;
+    the classes are the front k-1 cells of the far part, and a dead class"""
+    F, Short = set(), set()
+    for t in tails:
+        u = ''.join(map(str, t)) + '$'
+        for i in range(len(u)):
+            if len(u) - i >= k: F.add(u[i:i + k])
+            else: Short.add(u[i:])
+    DEAD = 'X'
+    def nxt(w, y):
+        if w == DEAD: return DEAD
+        if w == '$' and y == 0: return '$'
+        v = str(y) + w
+        if len(v) >= k: return v[:k - 1] if v[:k] in F else DEAD
+        return v if v in Short else DEAD
+    idx = {'$': 0}; order = ['$']; i = 0
+    while i < len(order):
+        w = order[i]; i += 1
+        for y in (0, 1):
+            v = nxt(w, y)
+            if v not in idx: idx[v] = len(idx); order.append(v)
+    if DEAD not in idx: idx[DEAD] = len(idx); order.append(DEAD)
+    dfa = tuple(tuple(idx[nxt(w, y)] for y in (0, 1)) for w in order)
+    return dfa, frozenset(i for w, i in idx.items() if w != DEAD)
+
+
 def candidates(spec):
     """the class structures tried, cheapest first: $/+ and every class a tail, then the learnt
     DFAs with the dead class outside R, and with every class a tail"""
@@ -543,6 +580,11 @@ def candidates(spec):
         seen.add(dfa)
         yield dfa, R, (3, 5)
         yield dfa, None, (3, 5)
+    for k in (2, 3, 4, 5):
+        dfa, R = ktest_dfa(tails, k)
+        if dfa in seen: continue
+        seen.add(dfa)
+        yield dfa, R, (3, 5)
 
 
 def search(spec, limit=10):

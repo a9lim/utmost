@@ -231,3 +231,42 @@ side of least cost. `--emit` groups certificates into parts of at most
 (about 20 CPU-minutes), peak 33 GB in the part with the largest
 certificate (1.25 MB, `1LA0RB_1RC0LC_1LD0RA_1LB---` left, 7,233 keys);
 the costliest part 162 s.
+
+### 9. By bucket, and what is left [ran]
+
+Against the walkref buckets (better side) of the 1,550:
+
+| bucket | total | extent ($/+) | + strata, learnt classes | + k-testable |
+|---|---|---|---|---|
+| more than 64 tails | 563 | 117 | 194 | 199 |
+| A fails | 850 | 135 | 329 | 369 |
+| a tail visit does not end | 62 | 4 | 7 | 7 |
+| visit cell graph cycle | 43 | 6 | 12 | 12 |
+| walk cell graph cycle | 32 | 0 | 17 | 17 |
+| total | 1,550 | 262 | 559 | 604 |
+
+On gtli's 625 (more than 64 tails, or a tail visit that does not end):
+121, then 201, then 206.
+
+The 991 left, by the last verdict of each side (the last candidate tried):
+766 have a side where V' and W pass and only A fails (260 with the other
+side failing V' by unbounded growth, 186 by a visit cell cycle, 171 by a
+call cycle, 124 A on both sides); 225 fail V' or W on both sides. Hand
+reads of the V' failures suggest three shapes, none of which the measure
+here can see: cell processes that loop a number of times set by the word
+below (cell cycles; a counter's carry), sub-visits on a word of the same
+key and extent (call cycles without descent; termination by the contents
+of the word, e.g. a binary value), and growth inside one stratum.
+
+`ktest_dfa` (k-testable classes, k = 2..5) joins the candidates after the
+learnt DFAs: it takes three of the seed-2 sample that the learnt ones miss.
+
+### 10. k-testable candidates, and the batch at 604 [ran, kernel]
+
+A second `--search` over the 991 left (jobe, 6 processes at nice 10,
+about 25 minutes), with `ktest_dfa` (k = 2..5) after the learnt DFAs:
+**45 more**, all with k-testable classes. They are appended to the pass
+list (after the 559, so that the parts already built stay as they are):
+604 rows, 49 parts. `lake build ExtentBatch` on the 7 new or changed parts:
+20 s wall, 127 CPU-s; **all 604 pass**. From scratch the batch is about
+1,330 CPU-s (22 CPU-minutes), 4 minutes wall on an M5 Max, peak 33 GB.
