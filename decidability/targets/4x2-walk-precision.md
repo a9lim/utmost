@@ -110,3 +110,74 @@ number of 1s in the left word by: never up in 4 of them (one never changes
 it at all), and in the other 26 up in 9% to 98% of steps. An additive rank
 is not what the growing class has in common; the shared shape is a run that
 grows on top while the step reads one cell further into the original word.
+
+### The bucket grew: 850 (2026-12-28) [ran]
+
+Main merged `procOK` (the cell-process rank read through the table) and
+translated cyclers as escapes; the A bucket is now the 850 rows of
+[`4x2-remaining-after-walkref.tsv`](../data/4x2-remaining-after-walkref.tsv)
+whose bucket reads "A fails" (one A-failing side each; the 387 are among
+them). Probes from here on use `walkref.py`'s tail set with cyclers.
+
+### Zigzag 7's visit is not finite-state [ran]
+
+Three measurements, all on `σ` (the visit from `A`):
+
+- Top-down residuals of its exit state (prefix classes, told apart by 255
+  test suffixes to 7 cells and 600 random ones to 24): 1, 2, 4, 6, 7, 9, 11,
+  14, 19, 24, 32, 45, 59 classes for prefixes of 0..12 cells, still growing
+  by about a third a cell. The language "σ comes back in `D`" looks
+  non-regular.
+- Crossings: one visit crosses one cell boundary up to 26 times on words to
+  16 cells and 44 times on random words to 80. Visits are not bounded-crossing
+  two-way transducers, so no crossing-sequence automaton describes them.
+- Time: the slowest visit on words of 10, 12, .., 18 cells takes 65, 117,
+  169, 221, 273 steps (`0^k 1 0^5 11`).
+
+So no finite typing of left words captures `σ` (the trail's and the
+`β_k` counts agree), and any finite abstraction of the visit table is wrong
+for some words. What a proof needs is only that the walk settles, which is
+coarser. Over 40,000 random words (10 to 60 cells) the deep reads all come
+in the first five steps (the deepest read at step 0..7: 45, 43, 38, 24, 35,
+9, 5, 5 cells), and a walk has at most three reads of 10 cells or more; the
+last steps are a short script (read depths ending `8, 4, 9, 2, 5`). A
+search over 60,000 words built from runs of `0, 10, 100, 00, 1, 01, 11, 101`
+(up to 173 cells) found nothing slower than 9 steps.
+
+The loss in `walkabs.py`, traced on one spurious outcome (A on
+`00001010000`, K = 11, `deriv.py`-style replay against simulation): ten
+levels down, the key `A:00` combines a real outcome of `B:0` (it leaves
+`000010`) with a real outcome of `A:000010` that reads 11 cells and is cut;
+the parent's next sub-visit then reads past the cut into "anything" where
+the real visit had written. No real word with prefix `00001010000` has `σ`
+come back in `D` (none to 14 cells after it, none among sparse words to 25).
+
+### A ranking in the A check: the 1s below the known prefix (`walkw.py`) [ran]
+
+[`walkw.py`](../docket4x2/walkw.py). Since only cycles of the abstract walk
+stop A, let cycles through if each round provably shrinks something finite.
+A key `(q, p)` stands for `p X`; call `X` the part below. Every outcome
+carries an upper bound `d` on how much the visit changed the number of 1s
+below: a cell read from `X` (heads on an empty prefix) counts -1 if it holds
+a 1 (it moves into the prefix), and a cell cut off the bottom of a word past
+K cells counts +1 if it holds a 1 (it moves back below). A sub-visit's part
+below is the parent's (the sub-key is the rest of the parent's prefix), so
+bounds add along the cell process; the table keeps the largest bound per
+outcome. A walk edge carries the largest bound behind it, and A passes if
+every cycle outside the glider has negative weight (Bellman-Ford on each
+strongly connected part). Soundness [hand]: a real step changes the 1s below
+by at most the edge's bound, the count is never negative, and with
+`dist(v) >= dist(u) + N d + 1` along edges, `N * ones - dist` falls by one
+every step outside the glider. `walkabs.py` is the case where no cycle is
+allowed.
+
+On the 850 at K = 11 (3.5 minutes for all): **24 pass**, every one through
+a real cycle; 7 of them are among the 387. By probe class: 7 growing, 4
+plateau, 13 not yet classified.
+
+It cannot take the growing machines whose growing run is of 1s (`B:1^k 0 1^j
+-> B:1^(k+2) 0 1^(j-1)`: the 1s below rise by one a step at any K), and it
+fails on `---0LB_0LA1LC_1RD0LB_0RC1RD` although its steady state
+`C:1 0^k 1^j` loses a 1 below each step: the same abstract edge also stands
+for words where the step erases 1s or reads none, and the largest bound is
+taken (a 2-cycle `C:10000000000 <-> C:10000000001` of weight 0).
