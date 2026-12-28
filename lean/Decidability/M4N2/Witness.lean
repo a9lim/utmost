@@ -1,5 +1,7 @@
 import Decidability.M4N2.CheckRoutes
 import Utmost.Enumerate
+import Utmost.Trail
+import Utmost.Walk
 
 /-!
 # What a table of the core is filed with
@@ -17,6 +19,13 @@ any number of states:
   the steps of `Typed.testC`, so the typings of `typed` (32 and 4,096), of
   `typed-wide` (64 and 16,384) and of any later search are all this one
   kind.
+- `trail`, `walk`: certificates of the two families that take most of the
+  core no route accepts, `Utmost/Trail.lean` and `Utmost/Walk.lean`. Their
+  certificates come from outside (`trailcert.py`, `walkcert.py` under
+  `decidability/docket4x2/`); `Trail.check` and `Walk.check` are the kernel's
+  checks. `Walk.decide` takes the proof of the check, so the decider of a
+  `walk` witness asks the check again (`if h : … then … else`), which costs
+  the decider one check and the kernel nothing.
 - `filed`: the machine has a theorem of its own, filed under its code in a
   list `proved`.
 - `via`: the witness is for another machine of the orbit, the image of the
@@ -47,6 +56,8 @@ inductive Witness (m : Nat) where
   | typed (D K : Nat) (cL cR : Typed.Cert m 2)
   | carry (mirror : Bool) (j : Nat) (cL : Typed.Cert m 2) (C : Carry.Cert m 2)
   | sweep (c : Sweeper.Cert m 2)
+  | trail (c : Trail.Cert m 2)
+  | walk (c : Walk.Cert m 2)
   | filed (code : Nat)
   | via (st stInv : List Nat) (flip : Bool) (w : Witness m)
 
@@ -66,6 +77,8 @@ def Witness.check (proved : List (Nat × (Fin m → Tape 2 → Bool))) : Witness
   | .carry mirror j cL C, M =>
     Carry.testC j 32 4096 (2 * m + 2) (Carry.lcmUpTo m) cL C (bif mirror then M.reflect else M)
   | .sweep c, M => Sweeper.certB 72 60000 M c
+  | .trail c, M => Trail.check M c
+  | .walk c, M => Walk.check M c
   | .filed code, M => Nat.beq M.code code && (Cell.lookupP proved code).isSome
   | .via st stInv flip w, M =>
     Enum.force ((Witness.sym st stInv flip).onTM M).code fun c =>
@@ -81,6 +94,8 @@ def Witness.decide (proved : List (Nat × (Fin m → Tape 2 → Bool))) :
       Carry.decideC j 4096 (2 * m + 2) (Carry.lcmUpTo m) 4096 cL C M.reflect q t.reflect
     else Carry.decideC j 4096 (2 * m + 2) (Carry.lcmUpTo m) 4096 cL C M q t
   | .sweep c, M => Sweeper.decideC 60000 c M
+  | .trail c, M => Trail.decide M c
+  | .walk c, M => fun q t => if h : Walk.check M c = true then Walk.decide M c h q t else false
   | .filed code, _ =>
     match Cell.lookupP proved code with
     | some d => d
@@ -104,6 +119,12 @@ theorem Witness.sound {proved : List (Nat × (Fin m → Tape 2 → Bool))}
     ((Carry.decided_of_certs (G := 4096) h) q t.reflect).trans (haltsFrom_reflect M q t)
   | .carry false _ _ _, _, h => Carry.decided_of_certs h
   | .sweep _, _, h => Sweeper.decided_of_cert h
+  | .trail _, _, h => Trail.decided h
+  | .walk c, M, h => fun q t => by
+    have h' : Walk.check M c = true := h
+    show (if h' : Walk.check M c = true then Walk.decide M c h' q t else false) = true ↔ _
+    rw [dif_pos h']
+    exact Walk.decided h' q t
   | .filed code, M, h => by
     obtain ⟨h1, h2⟩ := (Bool.and_eq_true _ _).mp
       (show (Nat.beq M.code code && (Cell.lookupP proved code).isSome) = true from h)

@@ -30,26 +30,30 @@ table of the core, which needs a certificate. Of what accepts the table the
 cheapest for the kernel is taken, by the costs of `costs`. A plan is for the
 list of routes it was made with: when the list changes, plan again.
 
-    enum emit M PLAN ROOT MODULE [certs=F,F] [proved=F,F] [weight=150000]
-        [group=200] [heavy=60000] [lo=KEY hi=KEY] [costs=FILE] [holes=FILE]
-        [threads=8]
+    enum emit M PLAN ROOT MODULE [certs=F,F] [proved=F,F] [trail=F,F] [walk=F,F]
+        [weight=150000] [group=200] [heavy=60000] [lo=KEY hi=KEY] [costs=FILE]
+        [holes=FILE] [threads=8]
 
 reads such a list and writes the Lean modules of `MODULE` under the Lake
 source root `ROOT`: `MODULE.Syms`, `MODULE.Proved`, one `MODULE.Part<k>` a
 chunk, one `MODULE.Group<g>` for every `group` chunks, and `MODULE`, which
-joins the groups. A table of the core is filed with a certificate found in
-the files `certs` (the format of `utmost rank --certs-out`) for it or for any
-machine of its orbit, or with a theorem named in the files `proved` (the
-format of `utmost rank --proved`) for a machine of its orbit; the symmetry
-is written into the row and the kernel checks it. A table with neither, or
-with a certificate of more than `heavy` bytes, is a hole: its chunk lists it
-and still passes, and the holes are written to `holes`, each with the
-reason. `MODULE.Closed`, which says that nothing is left open, is written
+joins the groups. A table of the core is filed with what is on file for it
+or for any machine of its orbit: a certificate of `Utmost/Cell.lean` in the
+files `certs` (the format of `utmost rank --certs-out`), a certificate of
+the trail or the walk family in the files `trail` and `walk` (a machine, a
+tab and a Lean term, as `decidability/docket4x2/enumcerts.py` writes them),
+or a theorem named in the files `proved` (the format of
+`utmost rank --proved`). Of what is on file the cheapest by the costs is
+taken; when it is for another machine of the orbit, the symmetry is written
+into the row (`via`) and the kernel checks the witness at the image. A table
+with nothing, or with only a certificate of `Cell` of more than `heavy`
+bytes, is a hole: its chunk lists it and still passes, and the holes are
+written to `holes`, each with the reason. `MODULE.Closed`, which says that nothing is left open, is written
 only if there is no hole and no gap. With `lo` and `hi` the list is a slice,
 and the keys before and after it are gaps. A chunk ends before its tables
 weigh more than `weight` together, at 50 microseconds of kernel time a unit.
 
-    enum calibrate M PLAN DIR [certs=F,F] [count=24]
+    enum calibrate M PLAN DIR [certs=F,F] [trail=F,F] [walk=F,F] [count=24]
 
 writes to `DIR` one module for each way the tables of the list pass, with
 the kernel checks of `count` of those tables (four or twenty times as many
@@ -353,8 +357,9 @@ def defaultCosts (m : Nat) : Costs :=
         ("dead-halt#6", 541), ("dead-halt#7", 2000), ("dead-halt#8", 6400),
         ("sustained-1", 567), ("sustained-2", 1180)]
   ⟨(labels m).map fun l => (tbl.lookup l).getD 1000,
-    if m ≤ 3 then [("T", 211), ("W", 400), ("C", 355), ("S", 3010)]
-    else [("T", 335), ("W", 600), ("C", 601), ("S", 18890)],
+    (if m ≤ 3 then [("T", 211), ("W", 400), ("C", 355), ("S", 3010)]
+    else [("T", 335), ("W", 600), ("C", 601), ("S", 18890)]) ++
+      [("walk/kb", 500), ("trail/kb", 3500)],
     if m ≤ 3 then 5590 else 5726, if m ≤ 3 then 14 else 12⟩
 
 def Costs.lines (m : Nat) (c : Costs) : String :=
@@ -436,10 +441,26 @@ def certTerm (m n : Nat) (fields : List String) : Option String :=
   | _ => none
 
 /-- What is on file: certificates by machine, each with the length of its
-    line, and theorems by machine, each a decider, a proof and a module. -/
+    line, and theorems by machine, each a decider, a proof and a module. The
+    certificates of the trail and walk families are kept apart, each a Lean
+    term with its length. -/
 structure Store where
   certs : Std.HashMap String (String × Nat) := {}
   proved : Array (String × String × String × String) := #[]
+  trail : Std.HashMap String (String × Nat) := {}
+  walk : Std.HashMap String (String × Nat) := {}
+
+/-- Lines of a machine in standard format, a tab and a term, as
+    `decidability/docket4x2/enumcerts.py` writes them. -/
+def readTerms (paths : List String) : IO (Std.HashMap String (String × Nat)) := do
+  let mut out : Std.HashMap String (String × Nat) := {}
+  for path in paths do
+    for line in (← IO.FS.readFile path).splitOn "\n" do
+      if line.startsWith "#" then continue
+      match line.splitOn "\t" with
+      | [s, t] => out := out.insert (strip s) (t, t.length)
+      | _ => pure ()
+  return out
 
 def readStore (m : Nat) (o : Opts) : IO Store := do
   let mut st : Store := {}
@@ -456,7 +477,7 @@ def readStore (m : Nat) (o : Opts) : IO Store := do
       match line.splitOn "\t" with
       | [s, d, t, md] => st := { st with proved := st.proved.push (s, d, t, strip md) }
       | _ => pure ()
-  return st
+  return { st with trail := ← readTerms (o.files "trail"), walk := ← readTerms (o.files "walk") }
 
 /-- A witness for another machine of the orbit, as a `via`. -/
 def viaTerm (g : Option Sym) (w : String) : String :=
@@ -471,36 +492,56 @@ structure Out where
   entry : Option String := none
   weight : Nat
   hole : Option String := none
+  /-- What the row passes by: the label of a route, the letter of a searched
+      witness, or `rank`, `trail`, `walk` or `filed`. -/
+  how : String := ""
 
 def rowOut (m : Nat) [NeZero m] (costs : Costs) (st : Store) (heavy : Nat) (r : Row) : Out :=
   let nroutes := (Decidability.M4N2.checkRoutes : List (Route m 2)).length
   let M := ofCode m 2 r.code
-  let wit (w : Option String) (cost : Nat) : Out :=
+  let wit (how : String) (w : Option String) (cost : Nat) : Out :=
     match w with
-    | some w => { hint := nroutes, entry := some s!"({r.code}, {w})", weight := cost + costs.row }
-    | none => { hint := nroutes + 1, weight := costs.row, hole := some "witness-not-found" }
+    | some w =>
+      { hint := nroutes, entry := some s!"({r.code}, {w})", weight := cost + costs.row, how }
+    | none =>
+      { hint := nroutes + 1, weight := costs.row, hole := some "witness-not-found", how := "hole" }
   match (wkinds m).find? (·.tag == r.kind) with
-  | some k => wit (k.find M) (costs.witness k.tag)
+  | some k => wit k.tag (k.find M) (costs.witness k.tag)
   | none =>
   match r.kind with
   | "-" =>
     -- The machines of the orbit, the table itself first.
     let orbit : List (Option Sym × TM m 2) :=
       (none, M) :: (syms m 2).map fun g => (some g, tabulate ((g.toSymmetry m 2).onTM M))
-    let filed := orbit.findSome? fun (g, M') =>
-      let s := spec M'
-      if (st.proved.any fun p => p.1 == s) then some (viaTerm g s!".filed {M'.code}", 2000)
+    let specs := orbit.map fun (g, M') => (g, M', spec M')
+    let filed := specs.findSome? fun (g, M', s) =>
+      if (st.proved.any fun p => p.1 == s) then some ("filed", viaTerm g s!".filed {M'.code}", 2000)
       else none
-    let cert := orbit.findSome? fun (g, M') =>
-      (st.certs.get? (spec M')).map fun (t, len) => (viaTerm g s!".rank {t}", len)
-    match filed, cert with
-    | some (w, cost), _ => wit (some w) cost
-    | none, some (w, len) =>
-      if len > heavy then
-        { hint := nroutes + 1, weight := costs.row, hole := some s!"heavy-certificate\t{len}" }
-      else wit (some w) (len * costs.rankKB / 1000)
-    | none, none => { hint := nroutes + 1, weight := costs.row, hole := some "no-certificate" }
-  | k => { hint := k.toNat!, weight := costs.route.getD k.toNat! 1000 + costs.row }
+    -- A certificate of each kind on file for a machine of the orbit, with its
+    -- cost; a certificate of `Cell` heavier than `heavy` bytes is not taken.
+    let found (how : String) (tbl : Std.HashMap String (String × Nat)) (ctor : String)
+        (perKB : Nat) (cap : Nat) : Option (String × String × Nat) :=
+      specs.findSome? fun (g, _, s) =>
+        (tbl.get? s).bind fun (t, len) =>
+          if len > cap then none else some (how, viaTerm g s!"{ctor} {t}", len * perKB / 1000)
+    let cands := [filed,
+      found "rank" st.certs ".rank" costs.rankKB heavy,
+      found "walk" st.walk ".walk" (costs.witness "walk/kb") never,
+      found "trail" st.trail ".trail" (costs.witness "trail/kb") never].filterMap id
+    match cands.foldl (fun (best : Option (String × String × Nat)) c =>
+        match best with
+        | some b => if c.2.2 < b.2.2 then some c else some b
+        | none => some c) none with
+    | some (how, w, cost) => wit how (some w) cost
+    | none =>
+      let heavyLen := specs.findSome? fun (_, _, s) => (st.certs.get? s).map (·.2)
+      match heavyLen with
+      | some len =>
+        { hint := nroutes + 1, weight := costs.row, hole := some s!"heavy-certificate\t{len}",
+          how := "hole" }
+      | none => { hint := nroutes + 1, weight := costs.row, hole := some "no-certificate", how := "hole" }
+  | k => { hint := k.toNat!, weight := costs.route.getD k.toNat! 1000 + costs.row,
+           how := (labels m).getD k.toNat! k }
 
 /-! ## Emission -/
 
@@ -534,7 +575,8 @@ def emit (m : Nat) [NeZero m] (o : Opts) (plan : Array Row) (root module : Strin
   let all := total m n
   let ranges := o.ranges all
   let W := s!"Decidability.M4N2.Witness {m}"
-  -- The rows, worked out on several threads.
+  -- The rows of the ranges, worked out on several threads.
+  let plan := plan.filter fun r => ranges.any fun (rlo, rhi) => rlo ≤ r.key && r.key < rhi
   let threads := max 1 (o.nat "threads" 8)
   let per := plan.size / threads + 1
   let tasks := (List.range threads).map fun t =>
@@ -567,8 +609,8 @@ def emit (m : Nat) [NeZero m] (o : Opts) (plan : Array Row) (root module : Strin
     s!"def proved : List (Nat × (Fin {m} → Utmost.Tape {n} → Bool)) := [" ++
     ",".intercalate (st.proved.toList.map fun (s, d, _, _) =>
       s!"\n  /- {s} -/ ({(ofSpec m s).code}, {d})") ++ "]\n\n" ++
-    "/-- Each of those deciders is right for its machine. -/\n" ++
     s!"set_option maxRecDepth {8 * st.proved.size + 1000} in\n" ++
+    "/-- Each of those deciders is right for its machine. -/\n" ++
     "theorem proved_ok : Utmost.Cell.Proved proved :=\n" ++
     String.join (st.proved.toList.map fun (_, _, t, _) => s!"  .cons {t} (by decide +kernel) <|\n") ++
     "  .nil\n"
@@ -726,16 +768,23 @@ def calibrate (m : Nat) [NeZero m] (o : Opts) (plan : Array Row) (dir : String) 
     let cheap := match k.toNat? with
       | some i => costs.route.getD i 1000
       | none => 1000
-    let count := if cheap < 100 then 20 * count else if cheap < 1000 then 4 * count else count
+    let count := if cheap < 100 then 20 * count else if cheap < 1000 then 4 * count
+      else if k == "-" then 3 * count else count
     let step := max 1 (rows.size / max 1 count)
     let picked := ((List.range count).filterMap fun i => rows[i * step]?).map fun r =>
       (r, rowOut m costs st 1000000000 r)
     let picked := picked.filter (·.2.hole.isNone)
-    if picked.isEmpty then continue
-    let file := s!"{dir}/Probe{if k == "-" then "Rank" else k}.lean"
-    IO.FS.writeFile file (probeText m picked)
-    let size := picked.foldl (fun acc x => acc + (x.2.entry.getD "").length) 0
-    jobs := jobs ++ [(k, picked.length, size, ← IO.asTask (timeLean file))]
+    -- The tables of the core, by the kind of certificate each is filed with.
+    let buckets : List (String × List (Row × Out)) :=
+      if k == "-" then
+        (picked.map (·.2.how)).eraseDups.map fun h => (h, picked.filter (·.2.how == h))
+      else [(k, picked)]
+    for (b, ps) in buckets do
+      if ps.isEmpty || b == "filed" then continue
+      let file := s!"{dir}/Probe{if k == "-" then b else k}.lean"
+      IO.FS.writeFile file (probeText m ps)
+      let size := ps.foldl (fun acc x => acc + (x.2.entry.getD "").length) 0
+      jobs := jobs ++ [(if k == "-" then b else k, ps.length, size, ← IO.asTask (timeLean file))]
   let b0 ← timeLean base
   IO.eprintln s!"base {b0} ms"
   for (k, rows, size, t) in jobs do
@@ -743,7 +792,9 @@ def calibrate (m : Nat) [NeZero m] (o : Opts) (plan : Array Row) (dir : String) 
     | .ok ms =>
       let net := ms - b0
       IO.eprintln s!"{k}: {rows} rows, {size} bytes of witness, {net} ms"
-      if k == "-" then IO.println s!"rank/kb\t{net * 20 * 1000 / max 1 size}"
+      if k == "rank" || k == "walk" || k == "trail" then
+        IO.println s!"{k}/kb\t{net * 20 * 1000 / max 1 size}"
+      else if k == "filed" then pure ()
       else IO.println s!"{match k.toNat? with | some i => ls[i]! | none => k}\t{net * 20 / rows}"
     | .error e => IO.eprintln s!"{k}: {e}"
   return 0
@@ -752,8 +803,8 @@ def calibrate (m : Nat) [NeZero m] (o : Opts) (plan : Array Row) (dir : String) 
 
 def usage : String :=
   "usage: enum count M | enum plan M [threads= step= lo= hi= costs=] | " ++
-  "enum emit M PLAN ROOT MODULE [certs= proved= weight= group= heavy= lo= hi= costs= holes=] | " ++
-  "enum calibrate M PLAN DIR [certs= count=] | enum costs M | enum key M SPEC... | enum orbit M SPEC..."
+  "enum emit M PLAN ROOT MODULE [certs= proved= trail= walk= weight= group= heavy= lo= hi= costs= holes=] | " ++
+  "enum calibrate M PLAN DIR [certs= trail= walk= count=] | enum costs M | enum key M SPEC... | enum orbit M SPEC..."
 
 def run (m : Nat) [NeZero m] (cmd : String) (o : Opts) : IO UInt32 := do
   let n := 2

@@ -352,3 +352,31 @@ Kept as the work went, newest last.
   `Enum.lean` or `ByCore.lean` since, so the branch merged with no conflict;
   `Utmost.Enumerate`, `Decidability.M4N2.Witness` and the tool `enum` all
   build as they stand.
+- **Trail and walk as kinds of witness.** `Witness.trail (c : Trail.Cert m 2)`
+  and `Witness.walk (c : Walk.Cert m 2)`, checked by `Trail.check` and
+  `Walk.check`. `Walk.decide` takes the proof of its check, so the decider
+  of a `walk` witness is `if h : Walk.check M c = true then Walk.decide M c h
+  else false`; the kernel never evaluates it. `Witness.decide` and
+  `Witness.check` stay on `propext` and `Quot.sound` (`#print axioms`).
+- **Certificates as terms.** `decidability/docket4x2/enumcerts.py` writes a
+  machine, a tab and a one-line term of `Walk.Cert m 2` (from the side and K
+  of a walk pass list, by `walkcert.py`) or `Trail.Cert m 2` (the first side
+  `trail.py` and `trailground.py` pass, by `trailcert.py`). About 10 ms a
+  machine for walk and 60 ms for trail. The tool reads them with `walk=` and
+  `trail=`, and files a table with whatever is on file for any machine of
+  its orbit (`via` when it is another one), taking the cheapest by cost:
+  `rank` by `rank/kb`, `walk` by `walk/kb`, `trail` by `trail/kb`.
+- **Two bugs in the unbuilt tool**, found on the first emit: the doc comment
+  of `proved_ok` stood before its `set_option … in` (a parse error), and
+  `emit` worked out every row of the plan even when slicing, and counted
+  them in its summary. Both fixed.
+- **A slice of `(3, 2)`** [R]: `enum plan 3` (2 s wall; 6,869 rows now go to
+  `T`, the typings of `typed` written out, since they are the cheapest for
+  the kernel; 67 to `-`, all of which `utmost rank` certifies in 3 s), then
+  `enum emit` over two ranges of keys (501 tables: routes, 106 `typed`,
+  4 `carry`, 3 `sweep`, 5 `rank`) with `weight=20000 group=3`: 7 chunks (3
+  gaps), 3 groups. `lake build Generated.M3N2Slice`: chunks 0.4 to 1.6 s
+  each, 4.9 CPU-s for all 13 modules, against 2 s the weights predicted.
+  `Enum.decided_of_covered` over `Generated.M3N2Slice.chunks` with the
+  open tables as hypothesis typechecks (scratch module), on `propext`,
+  `Classical.choice`, `Quot.sound`.
