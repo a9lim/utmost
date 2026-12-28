@@ -94,3 +94,98 @@ restore). That is the 2-tag UTM's index-copy-restore plus an execute step, so
 it costs at least what Rogozhin's and Kudlek–Rogozhin's 2-tag machines cost:
 the old antichain `(2, 18)` … `(15, 2)`, 24–36 entries. No room for a new
 cell there.
+
+## 4. Why the cheap program forces a queue **[hand]**
+
+The frontier machines get their program from ais523's prefix-XOR register:
+about six entries, no pointer, no restore, and a command stream that is
+periodic and does not depend on the data. Everything below the old 2-tag
+antichain rests on that register, so a non-tag system has to be one that a
+periodic, non-rewindable command stream can drive.
+
+- **What it gives a counter.** Consuming a unary counter `x` while the
+  register runs one command per unit adds to another counter the sum of a
+  window of `x` commands: `(E/P)·x` plus a term bounded by the residues. Every
+  such pass has one slope, fixed by the program's densities. Variable slope
+  then has to come from one of three places:
+  1. **rewinding** (go back to the same block once per unit): a pointer and
+     a restore, the 2-tag index and the GCF copy, which is what the register
+     exists to avoid;
+  2. **engine modes**: the command met at the end of a pass picks one of a
+     few hard-wired multipliers for the next pass. This does give
+     residue-dependent slopes, but the state `p mod P` is advanced by the
+     counter itself, so the simulated machine's state and the counter's
+     residue get mixed; keeping them apart needs the counter in units of a
+     large `S`, a "skip to the next marker" for jumps, and several opcode
+     bits decoded per instruction. I sketched one such system that is
+     universal (three counters, two marker kinds, skip on zero, the
+     standard transit trick for "go to state `t`"); its engine is several
+     carry states per multiplier or per opcode, well over the ~14 entries of
+     the queue engines;
+  3. **typed data**: the data itself remembers which block each unit
+     belongs to, which is a queue, which is a tag system.
+- **Counters cannot hold control.** A tag system's word is ordered, so it
+  stores the future of the control flow: which appendant meets which bit.
+  A tuple of counters stores only sizes, so the control has to live in a
+  pointer (rewinding) or in residues (modes), and both cost entries the
+  queue does not.
+
+So with this register as the program, "non-tag" means "a tag system with
+counters bolted on", and the counters are the expensive part.
+
+## 5. Tag systems are already Conway arithmetic, done locally **[hand]**
+
+- Cocke–Minsky words hold the two halves of a tape in unary, and one pass of
+  the 2-tag system doubles, halves or keeps them: the classical TM-to-tag
+  chain is a generalized Collatz iteration on two counters.
+- In a GCF the slope depends on the residue of the whole number, so the
+  machine must finish a pass before it knows how to copy. In a tag system
+  each symbol carries its own production, so the slope is decided symbol by
+  symbol, and one pass does both jobs.
+- The residue part of the Collatz picture is already in the frontier
+  machines: the register is a counter mod `2^k` whose orbit is the program
+  (Grill Tag's runs), and Genera Tag is a tag system whose symbols advance a
+  position mod `m` by their widths.
+
+The Collatz machines are tiny because the system is hard-wired and tiny: the
+unary `3x + 1` machines run De Mol's three-symbol 2-tag system
+(`a → bc, b → a, c → aaa`) in effect, "take two cells off the left, put one
+or three on the right". What a UTM adds to that is the program, and the
+register is the cheapest program known.
+
+## 6. The halting systems at `(7, 3)` and `(3, 7)`, seen as counters
+
+The one place where the Collatz view says something new is the universality
+question for the 20-instruction-and-halt tables of `after-14x2.md`.
+
+- **Strict Grill Tag** (`SF`, `SG37`). `strict-device.md` shows twins merge
+  and the state that survives is `(p, T, V) → (p + T, 2W + V, W)`, with `W`
+  the live sum over the window: a two-counter map with *one* linear part
+  `[[2K/P, 1], [K/P, 0]]` for every residue, plus bounded corrections and a
+  halting predicate. A universality proof would have to be a universality
+  theorem for a single-matrix GCF. None is known. One-slope maps are the
+  family of Mahler's 3/2 problem and of Michel's Collatz-like machines
+  (section 0), where nobody can decide halting and nobody has encoded a
+  computation either. My guess **[speculation]** is that strict Grill Tag is
+  not universal: a one-slope map reads the initial value's expansion in a
+  rational base, and the non-halting set has measure zero in the m-adic
+  integers, with no mechanism visible that would put a computation into
+  which integers lie on it.
+- **`N0`** has a clean generation form **[ran]**
+  (`scripts/collatz/n0form.py`, 3,221 generations and 2,542 halts on random
+  programs and queues, exact). One pass over a queue `q` of length `L` at
+  pointer `p` writes
+
+      concat over i of  ("0" if q[i] == 1 else "")  +  "1" * k[p + i]
+
+  and halts iff some `q[i] = 1` meets `k[p + i] = 0`. So the 1s of the next
+  queue are the runs unfolded, its 0s mark where the old queue had 1s, and
+  every 0 written is followed by a 1. Read as numbers (`0 1^c` blocks), a
+  block `c` consumes `c + 1` runs and writes `c` blocks whose sizes are the
+  runs at its 1s, the last one absorbing the run of the next block's 0. That
+  is the shape of `N1`'s number form: the data decides counts and
+  alignments, the program supplies every value. It is the dual of the bit
+  queue (`q' = concat q[i]^k[p+i]`: the program decides counts, the data the
+  values). Halting is "every zero run sits on a 0 of the queue". Unlike
+  strict Grill Tag it is injective, so alignments are not forgotten. Left to
+  the `(7, 3)` lane; I did not try a translation into it.
