@@ -178,3 +178,40 @@ examples above fail it: on words with an unknown end the growth bounds
 compound through the least fixpoint to "any" (a visit on `+` words may meet
 another growing visit below), although on the words that occur (`1^n`) each
 visit grows by exactly one. Not in Lean.
+
+At K = 9, on 87 of the machines that fail A or the call cycle at K = 7:
+nothing more (stopped there; K = 9 runs about 4 s a side).
+
+Overlaps over the 2,016 [ran]: 1 and 2 (in Lean) 466; `gtli.py` 127, of
+which 24 the growth trail also takes; the growth trail 248. Union of all
+four: **741**. `gtli.py` adds 103 beyond the rest, the growth trail 148.
+
+#### What a Lean `gtli` would need [hand] [open]
+
+Not started. Downstream of V, `Walk.lean` uses `Lands` only as escape,
+halt, or "comes back in `r` with a word the table covers" (`settles_of_lands`,
+`walk_blank`, `arrive`); `glider_runs` uses the length clause once, to see
+that the come-back took a step, which a longer word shows as well. So W and
+A carry over once `Lands` drops `w.length = k` and `inR u`. New: words with
+an end (`$`/`+`) in the table keys or in a second table used only for
+termination; growth bounds in outcomes with their partial correctness
+(exact for exact words, a sum otherwise); `extent` lemmas
+(`extent (x :: L)` against `extent L`); and the induction on the natural
+measure `(extent L + h κ) * R + rank κ` with `κ` the full-precision key of
+the visit, `h` and `rank` from the certificate, the kernel checking each
+call edge `κ →g κ'` for `h κ' + g < h κ + 1`, or equality with
+`rank κ' < rank κ`. A guess at the size: 500 to 700 lines beside
+`Walk.lean`. For 127 machines.
+
+### 6. The cycles that remain [hand]
+
+43 machines still have a cycle in the visit cell graph, 32 in the walk
+cell graph, at K = 7 and 11. Two looked at: `---0LB_0RB0LC_1RD0LA_1RC1LD`
+mirrored has `(B, 0)` writing 0 and visiting below in `B`, which can come
+back in `B` (through `A` on 1) to the same cell, still 0: the cell process
+repeats while the word below changes, a counter inside a visit, ending (if
+it does) when the word below runs out. `---0LB_0LC0LC_0RD1LA_1RD0LA`
+mirrored cycles through `(C, 0)` with prefixes `0000000`, `0010010`,
+`0000010`, `0010000`. No K sees these end; they want a rank on the word
+below that falls with each sub-visit (a weighted automaton, as `Rank`
+uses for whole configurations), or are visits that really never end.
