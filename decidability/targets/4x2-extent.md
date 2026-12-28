@@ -457,3 +457,17 @@ the tape reflected, 69 of the 100 rows added here are in those orbits: 18
 of the ranked walk's, 51 of the weighted measure's. The other 31 orbits
 were closed meanwhile by other lanes, and none of the first 604 is a hole.
 21 holes are in orbits outside `4x2-core-open.tsv`.
+
+### 16. The holes outside the open list [ran, kernel]
+
+The 21 holes in orbits outside `4x2-core-open.tsv` (the class run's
+earlier families had them; their certificates failed). Both sweeps on
+their 42 sides (jobe, 6 processes, about 8 minutes): **15 pass**, 13 by
+the ranked walk with the 0s or 1s (most at K = 3 with $/+), 2 with `wv`.
+They are rows 705 to 719 of the pass list (Part63 to Part66: 52 CPU-s,
+5.1 GB peak, all pass).
+
+So 84 of the 529 holes have a row in the pass list
+(`decidability/data/4x2-extent-holes.tsv`: row, machine, the hole's
+representative and code): 18 by the ranked walk, 51 by the weighted
+measure, 15 of the new orbits.
