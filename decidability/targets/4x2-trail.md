@@ -268,3 +268,24 @@ like `WalkBatch`), and the growth check of section 4 in Lean.
   `(0, C)`; the cycle `(0, C)` to `(0, B)` (after a growth of two or more) to
   `(0, C)` (one cell shorter) has no measure in the length. Whether such a
   word ever occurs is what the table cannot say.
+- A potential in place of the rank [hand, lean, ran]: inside a stratum, the
+  measure `c * ℓ + p(visit)` (scale `c`, potential `p`) in place of `ℓ` then
+  rank. A call made after a growth `S` (now up to a cap of 6, the cap of
+  `trailgrow.py`'s least fixed point) is lower when `c * S + p(call) < c +
+  p(visit)`, i.e. `p(visit) - p(call) ≥ c * (S - 1) + 1`: difference
+  constraints, solvable with `c` the size of the largest stratum exactly when
+  every cycle of calls inside a stratum shortens the word (sum of `S - 1`
+  negative). With `c` above every potential this is the rank with `S` in
+  `{0, 1}`, so nothing is lost. Probe on 150 of the 505 residue machines the
+  strata leave: 18 more pass; of the rest 79 have a call inside the stratum
+  after an unbounded growth (a recursion that adds cells at every level, so
+  the growth is linear in the length and no measure in the length can work)
+  and 51 a cycle that does not shorten the word. Lean: `condOK` with the cap
+  and scale, `ends_of_len` by strong induction on the measure (the `ℓ`
+  and rank inductions fold into it), certificates with `cap := 6` and
+  `scale`; the 59 certificates of two samples pass the kernel (7.7 s).
+- The pass list with the potential [ran] (5.8 min for the 2,349 non-`typed`
+  machines): 4,119 of the 5,836 pass, 3,487 `typed` and 632 `grow` (341 more
+  than the growth check alone: 267 by strata, 74 by the potential); 578 of the
+  632 are not in the walk list. Trail or walk: 4,398; the residue would be
+  1,438. `decidability/data/4x2-trail-pass.tsv`; emitted as 83 parts.
