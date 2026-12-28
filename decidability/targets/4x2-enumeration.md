@@ -388,36 +388,51 @@ The plan takes 2 s, the search 3 s, the build 233 CPU-s. `emit` writes
 `Generated.M3N2Core.Closed` only if there is no hole; the holes, with the
 reason, go to `holes=`.
 
-**`(4, 2)`, the whole run.** The plan, then what the tables of the core are
-filed with, then the emission and the build:
+**`(4, 2)`, the whole run.** As run on jobe on 2026-12-28, by the scripts of
+`decidability/docket4x2/classrun/` (paths under `~/Work/utmost`, files in
+`target/run42/`): `stageA.sh` (builds, the `(3, 2)` table, the plan),
+`stageB.sh` (trail terms for the whole core in 16 processes, walk terms,
+`rank` at 5 s for what trail leaves, the first emission for the list of
+heavy certificates, their split modules, the emission into `lean/` with
+`cuts-out=`), `stageC.sh` (the build), `stageD.sh` (the second emission,
+at the same cuts, with what was found later). In short:
 
-    $E plan 4 threads=24 > target/4x2-core-plan.tsv
-    awk -F'\t' '$5=="-"{print $4}' target/4x2-core-plan.tsv > target/4x2-core-list.txt
-    target/release/utmost rank 4 2 --from target/4x2-core-list.txt --time-limit 30 \
-        --threads 24 --certs-out target/4x2-core-certs.txt --out target/4x2-core-missing.tsv
-    python3 decidability/docket4x2/enumcerts.py trail target/4x2-core-list.txt \
-        > target/4x2-trail-terms.tsv
-    python3 decidability/docket4x2/enumcerts.py walk decidability/data/4x2-walk-pass.tsv \
-        > target/4x2-walk-terms.tsv
-    $E emit 4 target/4x2-core-plan.tsv lean Generated.M4N2Core \
-        certs=target/4x2-core-certs.txt trail=target/4x2-trail-terms.tsv \
-        walk=target/4x2-walk-terms.tsv proved=decidability/data/4x2-proved.tsv \
-        holes=target/4x2-holes.tsv heavy-out=target/4x2-heavy.txt threads=24
-    target/release/utmost rank 4 2 --certs target/4x2-heavy.txt \
-        --split-out target/4x2-heavy-proved.tsv --lean Generated.M4N2Heavy --lean-root lean
-    rm -rf lean/Generated/M4N2Core lean/Generated/M4N2Core.lean
-    $E emit 4 target/4x2-core-plan.tsv lean Generated.M4N2Core \
-        certs=target/4x2-core-certs.txt trail=target/4x2-trail-terms.tsv \
-        walk=target/4x2-walk-terms.tsv \
-        proved=decidability/data/4x2-proved.tsv,target/4x2-heavy-proved.tsv \
-        holes=target/4x2-holes.tsv threads=24
-    cd lean && LEAN_NUM_THREADS=16 lake build M4N2Core   # the theorem under OpenDecided
-    cd lean && LEAN_NUM_THREADS=16 lake build M4N2Class  # once there is no hole
+    $E plan 4 threads=16 > $R/plan4.tsv                       # 4.5 CPU-h
+    python3 classrun/lists.py core $R/plan4.tsv $R/core4.tsv  # key, spec of the core
+    enumcerts.py trail <parts of the core> > $R/trail4.tsv    # 16 processes, 15 min
+    enumcerts.py walk 4x2-walk-pass.tsv,4x2-walkref-pass.tsv,4x2-walkK-pass.tsv > $R/walk4.tsv
+    utmost rank 4 2 --from <core without trail> --time-limit 30 --certs-out $R/certs4.txt
+    $E emit 4 $R/plan4.tsv $R/pre Generated.M4N2Core certs=… trail=… walk=… \
+        proved=decidability/data/4x2-proved.tsv,decidability/data/4x2-walkw-proved.tsv \
+        heavy-out=$R/heavy.txt threads=48                     # 1 minute
+    utmost rank 4 2 --certs $R/heavy.txt --split-out $R/heavy-proved.tsv \
+        --lean Generated.M4N2Heavy --lean-root lean
+    $E emit 4 $R/plan4.tsv lean Generated.M4N2Core certs=… trail=… walk=… \
+        proved=…,$R/heavy-proved.tsv holes=$R/holes.tsv cuts-out=$R/cuts.tsv threads=48
+    python3 decidability/docket4x2/walkwcert.py --emit decidability/data/4x2-walkw-pass.tsv lean
+    cd lean && LEAN_NUM_THREADS=18 lake build M4N2Core M4N2Holes   # M4N2Class with no hole
 
-Every file option takes a comma-separated list. Theorems of hand proofs (`Hard/`, `Docket/`) go into a
-`--proved` file by machine, decider, theorem and module, for any machine of
-the orbit. `enumcerts.py trail` is one process; splitting the list and
-running parts side by side is the way to make it fast.
+Every file option takes a comma-separated list. Theorems of hand proofs go
+into a `--proved` file by machine, decider, theorem and module, for any
+machine of the orbit, and the row carries the theorem. `threads=48` for
+`emit` keeps each task's share of the rows small.
+
+**After new witnesses.** A new trail or walk term, a `rank` certificate or a
+theorem for a hole: add its file to the options and emit again at the cuts
+of the run (`decidability/data/4x2-cuts.tsv.gz`, unzipped, and the plan,
+which `plan 4` gives back), then build:
+
+    $E emit 4 $R/plan4.tsv lean Generated.M4N2Core <the options as before, plus the new files> \
+        cuts=$R/cuts.tsv holes=$R/holes.tsv threads=48
+    cd lean && LEAN_NUM_THREADS=18 lake build M4N2Core M4N2Holes
+
+The emitter writes only the chunks whose rows changed (and the root and
+`Holes`), so Lake rebuilds those chunks, their groups and the theorems: a
+few seconds a chunk. A witness that needs a new kind in
+`Decidability.M4N2.Witness` changes every chunk; a family whose machines
+each have a theorem (as `WalkWBatch` does) comes in by `proved=` without
+that. A witness the kernel turns down: list its machine in a file for
+`drop=`, and its table is a hole again.
 
 **A sample and the costs.** `step=1000` plans every thousandth table (4 s);
 `calibrate` writes probes for each kind of row and prints a cost file:
