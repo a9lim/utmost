@@ -159,14 +159,14 @@ Logs: [`decidability/targets/4x2-structure.md`](../decidability/targets/4x2-stru
   Still to produce: certificates for the core tables (the 5 s search's
   79,973 were not kept; a 30 s search over the core is ~28 CPU-h), the plan
   (~4 CPU-h), and the open tables below.
-- **Trail family in Lean** (`lean/Utmost/Trail.lean`,
+- **Trail family in Lean** (`lean/Utmost/Trail.lean`, `Utmost/Grow.lean`,
   [`4x2-trail.md`](../decidability/targets/4x2-trail.md)): `Trail.decided`
   decides any machine whose trail certificate passes its checks; the blank
-  half is a `Typed` table with one extra condition on the walk's own runs,
-  the wall half is proved by induction on length. Certificates come from
-  `trailcert.py`; the Python checks predict **3,487** of the 5,836
-  uncertified core orbits, and the first 122 so predicted all pass in the
-  kernel (~1 s each). `cond` failures (1,102) are the next gain.
+  half's visits end by Typed's check 2 or by a growth check (growth bounds,
+  strata of visits that call only lower strata, and a potential inside a
+  stratum), the wall half by induction on length. All **4,119** machines of
+  `data/4x2-trail-pass.tsv` (3,487 by Typed's check, 632 by growth) pass in
+  the kernel: `lake build TrailBatch` (emitted, 83 parts, ~18 CPU-min).
 - **Walk family in Lean** (`lean/Utmost/Walk.lean`,
   [`4x2-walk.md`](../decidability/targets/4x2-walk.md)): zigzag 6's
   argument as finite checks. Visits to one side end (by induction on length
@@ -179,25 +179,28 @@ Logs: [`decidability/targets/4x2-structure.md`](../decidability/targets/4x2-stru
   `4x2-walk-pass.tsv` and 466 of `4x2-walkref-pass.tsv` taken from the 2,016
   the trail and the first walk left (`lake build WalkBatch`, emitted, 13.8
   CPU-min), with eight samples in the default build
-  (`Decidability.WalkSamples`). Left after trail and walk: **1,550** core
-  orbits, 20 of them decided by hand proofs
-  (`data/4x2-remaining-after-walkref.tsv`,
-  [`4x2-remaining.md`](../decidability/targets/4x2-remaining.md)); a
-  prototype induction on the word's extent (`gtli.py`) takes 127 more.
+  (`Decidability.WalkSamples`).
+- **Left after trail and walk:** **1,098** of the 5,836 uncertified core
+  orbits, 13 of them decided by hand proofs, so **1,085 open**
+  (`data/4x2-core-open.tsv`: 645 where the walk's prefix abstraction fails,
+  358 with more than 64 tails, 82 other). Notes:
+  [`4x2-remaining.md`](../decidability/targets/4x2-remaining.md); a
+  prototype induction on the word's extent (`gtli.py`) takes some of the
+  rest.
 - **Next steps:**
-  1. Emit and check trail certificates for the 3,487 (the walk's 969 all
-     pass), and give the enumeration a slot for both families (or port the
-     searches to Lean as routes).
-  2. Settle the 8 remaining docket machines and the 1,530 open core orbits
-     (`data/4x2-remaining-after-walkref.tsv`).
+  1. The full `(4, 2)` run: certificates for every core table, the plan,
+     and the kernel build (in progress on `jobe`), giving `(4, 2)` decided
+     except for the tables left open.
+  2. Settle the 8 remaining docket machines and the 1,085 open core orbits
+     (`data/4x2-core-open.tsv`).
   3. `Classical.choice` in the decider: `decideExit` (`Utmost/Reduce.lean`)
      takes the `(3, 2)` theorem as a termination proof for `Rank.runUntil`, so
-     that proof's axioms appear in the `(4, 2)` decider's term (erased when
-     compiled). `Enum.decided_of_covered`, `checkRoutes_sound` and
-     `routes_sound` are now free of choice
-     ([`4x2-choice.md`](../decidability/targets/4x2-choice.md)); the one
-     entry left in `kind_sound` is `Trail.wcomp_sound`
-     (`lean/scripts/choice-entry.sh` lists entry points).
+     that proof's axioms appear in the `(4, 2)` decider's term.
+     `Enum.decided_of_covered`, `checkRoutes_sound`, `routes_sound` and
+     `kind_sound` now rest on `propext` and `Quot.sound`
+     ([`4x2-choice.md`](../decidability/targets/4x2-choice.md),
+     `lean/scripts/choice-entry.sh`); the emitted `(3, 2)` proof is to be
+     rechecked on them.
 
 ### Track 2 — Standard universality below the active antichain
 
