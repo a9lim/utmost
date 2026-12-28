@@ -222,19 +222,29 @@ Logs: [`decidability/targets/4x2-structure.md`](../decidability/targets/4x2-stru
   **60** machines (`data/4x2-walkw-pass.tsv`, `lake build WalkWBatch`,
   emitted, 6.6 CPU-min), and **25** more by the plain walk at K = 13 or 15
   (`data/4x2-walkK-pass.tsv`, in `WalkBatch`).
-- **Left after trail, walk and ranked walk:** **1,015** of the 5,836
-  uncertified core orbits, 13 of them decided by hand proofs, so **1,002
-  open** (`data/4x2-core-open.tsv`: 562 where the walk's prefix abstraction
-  fails, 358 with more than 64 tails, 82 other). The 30 s rank search of the
-  class run may take more. Notes:
-  [`4x2-remaining.md`](../decidability/targets/4x2-remaining.md); a
-  prototype induction on the word's extent (`gtli.py`) takes some of the
-  rest.
+- **Extent family** (`lean/Utmost/Extent.lean`,
+  [`4x2-extent.md`](../decidability/targets/4x2-extent.md)): visits on
+  tails (classes from a reverse automaton, learnt from sampled visits or
+  k-testable) end by induction on strata and then on extent times a bound
+  plus a potential; visits on other words by the cells before the longest
+  tail suffix, which no visit adds to. `Extent.decided` rests on `propext`,
+  `Quot.sound`. **604** machines (`data/4x2-extent-pass.tsv`,
+  `lake build ExtentBatch`, emitted, 49 parts, ~22 CPU-min and 33 GB peak
+  from scratch), five samples in the default build
+  (`Decidability.ExtentSamples`).
+- **Left after trail, walk, ranked walk and extent:** **629** of the 5,836
+  uncertified core orbits, 11 of them decided by hand proofs, so **618
+  open** (`data/4x2-core-open.tsv`: 325 where the walk's prefix abstraction
+  fails, 225 with more than 64 tails, 68 other). The 30 s rank search of the
+  class run takes more. What the rest need, by the extent lane's reads:
+  value-based measures (counter-like visits, call cycles with no descent,
+  unbounded growth inside a stratum), and for the walk side the extent
+  family's visits joined to the walk's glider.
 - **Next steps:**
   1. The full `(4, 2)` run: certificates for every core table, the plan,
      and the kernel build (in progress on `jobe`), giving `(4, 2)` decided
      except for the tables left open.
-  2. Settle the 8 remaining docket machines and the 1,002 open core orbits
+  2. Settle the 8 remaining docket machines and the 618 open core orbits
      (`data/4x2-core-open.tsv`).
   3. `Classical.choice` in the decider: `decideExit` (`Utmost/Reduce.lean`)
      takes the `(3, 2)` theorem as a termination proof for `Rank.runUntil`, so
