@@ -228,10 +228,13 @@ Logs: [`decidability/targets/4x2-structure.md`](../decidability/targets/4x2-stru
   k-testable) end by induction on strata and then on extent times a bound
   plus a potential; visits on other words by the cells before the longest
   tail suffix, which no visit adds to. `Extent.decided` rests on `propext`,
-  `Quot.sound`. **604** machines (`data/4x2-extent-pass.tsv`,
-  `lake build ExtentBatch`, emitted, 49 parts, ~22 CPU-min and 33 GB peak
-  from scratch), five samples in the default build
-  (`Decidability.ExtentSamples`).
+  `Quot.sound`. A second round added weights: cells counted by symbol and
+  the class of the word beneath, with a ranked walk on that weight (as in
+  `WalkW`) and a visit measure ordered by stratum, then the word's weight,
+  then extent (`Cert.wv`). **719** machines (`data/4x2-extent-pass.tsv`,
+  `lake build ExtentBatch`, emitted, 67 parts, 32 GB peak in one part),
+  84 of them in holes of the class run (`data/4x2-extent-holes.tsv`);
+  samples in the default build (`Decidability.ExtentSamples`).
 - **Left after trail, walk, ranked walk and extent:** **629** of the 5,836
   uncertified core orbits, 11 of them decided by hand proofs, so **618
   open** (`data/4x2-core-open.tsv`: 325 where the walk's prefix abstraction
