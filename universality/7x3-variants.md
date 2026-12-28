@@ -106,9 +106,9 @@ of the program from the start pointer). So
     Γ is carried into itself by   Φ(x, y) = (X0 + Q(x) − y,  S0 + x),
 
 and the run halts exactly when the image would step left (`a > q`).
-Checked exactly on 389 streams of 200 groups
-(`/tmp`-style probe, folded into the notes only): the `(S0 + i)`-th `s` of
-the stream has `X0 + Q(i) − A(i)` `t` before it, every time.
+Checked exactly on 389 streams of 200 groups (`v37b.py`,
+`staircase_check`): the `(S0 + i)`-th `s` of the stream has
+`X0 + Q(i) − A(i)` `t` before it, every time.
 
 Write `Q(x) = μx + e(x)`, `μ = σ/P` the mean of the program and `e` periodic
 and bounded. Then `Φ` is the linear map `M = [[μ, −1], [1, 0]]` (determinant
@@ -123,19 +123,20 @@ and bounded. Then `Φ` is the linear map `M = [[μ, −1], [1, 0]]` (determinant
   accumulated error, while `Φ` keeps it on `Γ`. So `Γ` is finite: the run
   halts or empties. In table terms (`j = q + 1` ones a run), **a `V37b`
   program with fewer than three ones per run on average decides itself.**
-  [hand, a sketch; ran: 3,000 random sub-critical programs and queues, every
-  one halts (2,944) or empties (56), none cycles or runs on.]
+  [hand, a sketch; ran: `v37b.py` `regimes`, 1,500 random sub-critical
+  programs and queues, every one halts (1,471) or empties (29), none cycles
+  or runs on; a separate 3,000 gave 2,944 and 56.]
 - **`μ = 2`: parabolic.** `M` is a shear along `(1, 1)`, so the queue grows
   linearly and the vacuum `α ≡ 1` is the diagonal. Holes and doubles are
   kinks of `Γ` that the shear moves at speeds set by their offset. Random
-  critical programs: 1,406 halt, 45 run on, 28 cycle, 21 empty of 1,500.
+  critical programs: 1,415 halt, 36 run on, 25 cycle, 24 empty of 1,500.
 - **`μ > 2`: hyperbolic.** `Γ` follows the expanding eigenline (slope
   `1/λ`, `λ` the larger root of `λ² − μλ + 1`), and a deviation `δ` at `x`
   reappears as `δ/λ` at `λx`: the shape of `Γ` above a given height is a
   Pisot-like contraction of the shape below, plus the program's bounded
   error. The data survives (the map is injective) only in the rounding, as
-  digits in base `λ` do. Random super-critical programs: 876 halt, 615
-  outgrow the cap, 9 empty of 1,500.
+  digits in base `λ` do. Random super-critical programs: 864 halt, 628
+  outgrow the cap, 8 empty of 1,500.
 
 So `V37b` is a one-slope map too, the family the Collatz lane
 (`collatz-route.md` section 6) put strict Grill Tag in, with one difference:

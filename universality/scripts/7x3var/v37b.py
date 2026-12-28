@@ -97,5 +97,98 @@ def check(trials=3000, seed=37):
     return n, halts
 
 
+def staircase_check(trials=2000, groups=200, seed=1):
+    """Section 5: the (S0 + i)-th s of the stream has X0 + Q(i) - A(i) t before it."""
+    rng = random.Random(seed)
+    ok = 0
+    for _ in range(trials):
+        qs = [rng.randint(0, 4) for _ in range(rng.randint(1, 6))]
+        w = [rng.choice('st') for _ in range(rng.randint(1, 8))]
+        ptr = rng.randrange(len(qs))
+        st, h, A, p = list(w), 0, [], ptr
+        while len(A) < groups:
+            a = 0
+            while h < len(st) and st[h] == 's':
+                a += 1
+                h += 1
+            if h >= len(st):
+                break
+            h += 1
+            q = qs[p % len(qs)]
+            p += 1
+            if a > q:
+                break
+            A.append(a)
+            st += ['t'] * (q - a) + ['s']
+        if len(A) < groups:
+            continue
+        X0, S0 = w.count('t'), w.count('s')
+        B, tc = [], 0
+        for c in st:
+            if c == 't':
+                tc += 1
+            else:
+                B.append(tc)
+        H = Qc = 0
+        for i, a in enumerate(A, 1):
+            H += a
+            Qc += qs[(ptr + i - 1) % len(qs)]
+            assert B[S0 + i - 1] == X0 + Qc - H, (qs, w, ptr, i)
+        ok += 1
+    return ok
+
+
+def regime(qs, groups, ptr, maxsteps=200000, cap=5000):
+    """Run the group form with cycle detection: 'halt', 'empty', 'cycle', 'big' or 'long'."""
+    from collections import deque
+    P = len(qs)
+    dq, pend, seen = deque(groups), 0, set()
+    for step in range(maxsteps):
+        if not dq:
+            return 'empty'
+        a, q = dq.popleft(), qs[ptr % P]
+        ptr += 1
+        if a > q:
+            return HALT
+        if q == a:
+            pend += 1
+        else:
+            dq.append(pend + 1)
+            pend = 0
+            dq.extend([0] * (q - a - 1))
+        if len(dq) > cap:
+            return 'big'
+        if step % 7 == 0:
+            key = (tuple(dq), pend, ptr % P)
+            if key in seen:
+                return 'cycle'
+            seen.add(key)
+    return 'long'
+
+
+def regimes(trials=1500, seed=5):
+    """Section 5: outcomes by the mean of the program (below, at, above 2)."""
+    from collections import Counter
+    rng = random.Random(seed)
+    out = {}
+    for name, cond in (('mean < 2', lambda s, P: s < 2 * P),
+                       ('mean = 2', lambda s, P: s == 2 * P),
+                       ('mean > 2', lambda s, P: s > 2 * P)):
+        c = Counter()
+        for _ in range(trials):
+            P = rng.randint(1, 7)
+            while True:
+                qs = [rng.randint(0, 4) for _ in range(P)]
+                if cond(sum(qs), P):
+                    break
+            gs = [rng.choice((0, 1, 1, 2)) for _ in range(rng.randint(1, 30))]
+            c[regime(qs, gs, rng.randrange(P))] += 1
+        out[name] = dict(c)
+    return out
+
+
 if __name__ == '__main__':
     print('runs compared (agree, halts):', check())
+    print('staircase invariance, streams checked:', staircase_check())
+    for k, v in regimes().items():
+        print(k, v)
