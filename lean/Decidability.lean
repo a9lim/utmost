@@ -9,6 +9,7 @@ import Decidability.TypedSamples
 import Decidability.TrailSamples
 import Decidability.WalkSamples
 import Decidability.ExtentSamples
+import Decidability.ExtentLexSamples
 import Decidability.OneTurnSamples
 import Decidability.CarrySamples
 import Decidability.SweeperSamples

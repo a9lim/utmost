@@ -111,3 +111,36 @@ chunk oleans stay valid. `#print axioms decided`: `propext`, `Quot.sound`.
 counter of section 2) the check with `rk2` empty is false in the kernel,
 and so is `Extent.check` on its base certificate.
 `../data/4x2-lex-proved.tsv` lists the 14 theorems for the next fold-in.
+
+### 5. Run classes under the new measure: nothing [ran]
+
+`tailruns2.py` is `tailruns.py` (run classes: a word as its runs, a run
+long or short) with lexcert's `potential` in place of extcert's, every
+weight on runs that `tailruns.py` tries. On the 122 sides left after
+section 3: 0 pass, and the verdict is "the weight may rise on a cycle" on
+nearly every candidate. Run classes forget where a run sits relative to the
+others, and the weight bounds of the table come out unknown on the
+outcomes after a sweep. A dead end at this size.
+
+### 6. Product classes: a learnt or k-testable DFA times DFA3 [ran]
+
+The DFA3 failures that are not "the weight may rise" are mostly a weight
+bound lost on outcomes after a sweep: on
+`0LB---_0RC0LC_1LA0RD_1RB1RD` R the table at DFA3 has every outcome of D on
+`|1`, `|2`, `0|1` with weight change unknown, so a cycle through them may
+gain weight. Classes that see more of the word give the bounds back:
+`prod.py` (scratch) takes the product of a class automaton from sampled
+tails (`learn_dfa` depth 1, 2; `ktest_dfa` k = 3, 4, 5; 300 tails of length
+up to 30) with DFA3, R from the first factor, DFA3's pattern weights read
+on the second (`prod2.py`: weights of at most two patterns, 15), K = 3,
+sim 3, 5 to 6 s a candidate. On the Mac over 39 sides, 4 pass:
+
+| side | classes | weight | strata, second strata |
+|---|---|---|---|
+| `1LB---_0LC0RC_1LA0RD_1LB1RD` R | learn2 x DFA3, 12 | 10 (a 1 on a word starting with 0) | 2, 2 |
+| `0LB---_0RC0LC_1LA0RD_1RB1RD` R | k5 x DFA3, 24 | 01 | 2, 2 |
+| `---0LB_1RC0LC_1LA0RD_1RB1RD` R | k5 x DFA3, 24 | 01 | 1, 1 |
+| `---0LB_1RC1LD_1RC0RB_0LA1LB` L | k4 x DFA3, 10 | 01 | 1, 2 |
+
+The third passes Extent's own check on its table (one second stratum);
+nothing had tried that product before.
