@@ -271,8 +271,7 @@ kind can decide.
 ### 9. Product classes at K = 5 [ran, lean]
 
 The same search at K = 5 (8 s a candidate) on the 113 sides left, on jobe,
-about 20 minutes: 2 pass, both with one second stratum (so Extent's own
-check would take them too, at these classes and weights).
+about 20 minutes: 2 pass, both with one second stratum.
 
 | side | classes | weight | strata |
 |---|---|---|---|
@@ -286,7 +285,12 @@ unbounded growth" 692, "a call cycle without net descent" 344, "visit cell
 graph has a cycle" 210, timeout 107, not closed 68. Weight bounds are what
 the table runs out of, at K = 5 as at 3.
 
-**25 sides, 25 machines, all holes** (357 to 332).
+**25 sides, 25 machines, all holes** (357 to 332). Extent's own check
+(`extcert`, `vw`, strata) at the same classes, K and weights passes 7 of
+them (the 3 of section 3, `---0LB_1RC0LC_1LA0RD_1RB1RD` R, two of the
+learn1 sides and both of K = 5); the other 18 fail with "a sub-visit after
+unbounded growth", so the second stratum is what decides those, and the
+classes are what decide the 7.
 `lake build ExtentLexBatch`: 6 parts, every one under 25 s and 4.4 GB on
 the Mac; `_decided` of every part checked for axioms (`propext`,
 `Quot.sound`).
