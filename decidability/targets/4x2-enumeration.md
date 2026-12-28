@@ -811,3 +811,14 @@ Kept as the work went, newest last.
   The emission: **357 holes**, all without a witness on file; 81 chunk
   files written; the 393 chunks that import an extent part rebuild with
   them, and the one that files zigzag 1.
+- **Built** [R], 14:51: the chunk build 14:25 to 14:50 rebuilt 466 chunks
+  (1,516 s wall, 17,694 CPU-s at 18 processes, peak 15.8 GB, no chunk
+  ended by the guard), then the root, `ByCore`, `Holes` and `M4N2Holes`;
+  "Build completed successfully (15199 jobs)". **`decidedBy_of_holes` with
+  357 holes**, and `#print axioms` (`classrun/axioms.lean`):
+  `decidedBy_of_holes`, `c4With`, `Decidability.M4N2.decide`,
+  `M3N2.ByCore.decide`, `decidedBy`, `c3_correct`, `kind_sound`,
+  `checkRoutes_sound`, `decided_of_covered`, `Generated.M4N2Core.gapFree`,
+  `holes_eq`, `covered` and `upTo_chunks` all on `[propext, Quot.sound]`;
+  `mem_holesOf_of_open` on `[propext]`. With zigzag 1 by `Bool.or_false`
+  the whole theorem is choice-free.
