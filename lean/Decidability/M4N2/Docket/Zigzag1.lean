@@ -113,12 +113,20 @@ theorem closed_step (q : Fin 4) (t : Tape 2) (h : closed q t = true) :
       | cons b l' => exact ⟨sA, ⟨l', b, O :: r⟩, rfl, h⟩
     · cases l with
       | nil => exact absurd h Bool.false_ne_true
-      | cons b l' => exact ⟨sB, ⟨l', b, I :: r⟩, rfl, by simpa [closed, pairs] using h⟩
+      | cons b l' =>
+        refine ⟨sB, ⟨l', b, I :: r⟩, rfl, ?_⟩
+        have h' : ((b == I && pairs false l') || false) = true := h
+        rw [Bool.or_false] at h'
+        exact h'
   · rcases symbol_cases a with rfl | rfl
     · exact absurd h Bool.false_ne_true
     · cases l with
       | nil => exact ⟨sA, ⟨[], O, I :: r⟩, rfl, rfl⟩
-      | cons b l' => exact ⟨sA, ⟨l', b, I :: r⟩, rfl, by simpa [closed, pairs] using h⟩
+      | cons b l' =>
+        refine ⟨sA, ⟨l', b, I :: r⟩, rfl, ?_⟩
+        show (pairs (b == I) l' || false) = true
+        rw [Bool.or_false]
+        exact h
   · exact absurd h Bool.false_ne_true
   · exact absurd h Bool.false_ne_true
 
