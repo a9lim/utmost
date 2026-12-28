@@ -239,3 +239,29 @@ CPU-minutes).
 `4x2-tailsfree-pass.tsv` now (185 sides, 180 machines). 6 of them are
 also rows here, decided independently. Of the 180, this lane's rows 720 to
 767 decide **42**; 138 machines are left.
+
+### 10. Run classes from the tails' top runs, weights first [ran, kernel]
+
+The refine lane's run classes (`runcert.py`: strip copies of a block from
+the top of the rest, then a window of K2 cells; window weights `win` or
+`per`) are a top-down classifier made into a reverse DFA, which is what
+section 2's rounds want: the count a round consumes is a periodic run at
+the top. `runcert.candidates` takes its blocks from the A walk's failing
+cycle, which these sides do not have, so `runsim2.py` (scratch) takes them
+from the top runs of 300 sampled tails (period up to 4, at least two
+periods), the 4 commonest, the same kinds, K = 3, 4, 5, sim 3 and the
+measure weighing the word first (`vw`), 8 s a candidate. Without `vw` the
+window weights only rank the walk, and none of 24 sides passed.
+
+On the 141 open sides (12 minutes on the Mac in two runs): **5 machines**,
+rows 768 to 772 (`Part92` to `Part94`, 14 to 18 s each; axioms `propext`,
+`Quot.sound`). Three pass without sim, and only with `vw`; one passes
+with neither at K = 5 (`1LB---_1LC0LA_1LA0RD_0RB1RC`, which needed K = 11
+and a 2 MB certificate with `DFA2` in section 7). Among them is
+`---0LB_0LC1LB_0RD1LA_1RC0LD` L, section 2's example of rounds (29 runs
+turning a run of 1s into `100` blocks one round each): block `011`, K2 = 2,
+`win`, K = 3. So the rounds are not out of reach of the extent family when
+the classes see the run on top and the weights count what breaks it.
+
+Running total: rows 720 to 772, **47 of the 180** machines left after the
+refine lane.
