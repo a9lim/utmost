@@ -6,6 +6,7 @@ import Decidability.StructureSamples
 import Decidability.FamilySamples
 import Decidability.MarginSamples
 import Decidability.TypedSamples
+import Decidability.TrailSamples
 import Decidability.OneTurnSamples
 import Decidability.CarrySamples
 import Decidability.SweeperSamples

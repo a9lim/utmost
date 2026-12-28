@@ -28,6 +28,7 @@ import Utmost.Sustained
 import Utmost.Fenced
 import Utmost.Margin
 import Utmost.Typed
+import Utmost.Trail
 import Utmost.Pushdown
 import Utmost.OneInk
 import Utmost.DeadHalt

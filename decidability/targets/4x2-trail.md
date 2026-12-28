@@ -1,0 +1,150 @@
+# The trail family in Lean: design and progress
+
+Started 2026-12-27. Goal: `lean/Utmost/Trail.lean`, the trail family of
+[`4x2-docket.md`](4x2-docket.md) ("The trail: a family this led to") with a
+soundness proof, as a route for the `(4, 2)` core. Probes in
+[`../docket4x2/`](../docket4x2/).
+
+Marks: **[ran]**, **[hand]**, **[lean]** (kernel-checked), **[open]**.
+
+## 1. What the prototype checks, and the one gap in it [hand]
+
+Trail side on the right (the left by mirroring). The walk reads the cells
+left of the head one at a time; a cell it leaves joins the trail. The front
+is the leftmost cell visited so far, so every run is such a walk; what a
+certificate adds is a finite typing of the trail.
+
+Two bases: the trail with blanks beyond (`blank`) and with unknown cells
+beyond (`wall`). Types of the two never mix: a run on a cell asks only for
+answers of types over its own base.
+
+- **The blank half is a table of `Typed.lean` as it stands**, with `ent` the
+  pairs the walk asks for. `Typed.Consistent` asks check 1 only for pairs
+  marked `ent`, and `comp` returning `some` means every visit inside asked
+  for a marked pair, which is the closure the prototype iterates to. So
+  `Typed.lemma1` (partial correctness: a visit that ends, ends as the table
+  says) holds for it with no change.
+- **The gap.** A blank-base table can agree with itself and be wrong: a
+  visit that runs right for ever over the blanks can be given an answer
+  `returns` that check 1 cannot refute, since the answer is a fixed point of
+  its own check. The prototype simulates the visits of the blank word up to
+  a cap; a proof needs Typed's check 2 (`Grounded`: `anchor`, `depth`,
+  `cond`, `level`) and `lemma2`.
+- **The wall half needs no grounding.** A visit to a wall trail cannot go
+  beyond it (that is an escape), so visits keep the length of the word and
+  total correctness follows by induction on the length, with `comp`'s cycle
+  test giving `never`.
+
+What the decider needs from each half:
+
+| verdict of the walk | needs |
+|---|---|
+| does not halt (a visit `never`, or the walk over blanks comes round) | partial correctness (lemma 1) |
+| halts | every visit the table says ends does end (lemma 2, or the wall induction) |
+| escape (wall half) | the configuration when the head reaches the first unknown cell |
+
+The escape is why the decider is the simulation run alongside the walk: at
+an escape the head stands on the old head's right neighbour, the cells
+beyond it unchanged, so the decider simulates to that point and starts over
+with one cell fewer on the right. With none left (`t.right` all blank) the
+blank half answers. The simulation to the escape needs a bound on its
+steps; with the wall induction carrying a step count, a visit to a wall word
+of length `ℓ` takes at most `V ℓ` steps, `V 0 = 0`, `V (ℓ+1) = F (V ℓ + 1)`
+with `F` the fuel of `comp`.
+
+## 2. Does the blank half pass Typed's check 2? [ran]
+
+Script: [`../docket4x2/trailground.py`](../docket4x2/trailground.py).
+Computes `nest` and `level` for the blank half as Typed's search does
+(`growsM`, `nestM`) and runs `anchor`, `depth`, `cond`, `level`.
+
+| set | with a trail table | pass check 2 | fail |
+|---|---|---|---|
+| 2,000 of the core at random | 1,921 | 1,838 (95.7%) | 83, all `cond` |
+| the 5,836 uncertified core machines | 4,586 | 3,487 | 1,099, all `cond` |
+
+One more check is needed. `Grounded` covers runs on a cell inside a visit
+(`step t0 x = t`, `ent t q`); the walk's own runs on the front cell are not
+among them, and their termination comes from `Typed.follow` only if `cond`
+holds for them too (a visit without a nest never follows a visit that may
+lengthen the word). With that check added (`front-cond` in the script):
+
+| set | pass | fail `cond` | fail `front-cond` only | no trail table |
+|---|---|---|---|---|
+| the 5,836 uncertified core machines | 3,411 | 1,102 | 73 | 1,250 |
+
+So with Typed's lemmas for the blank half and a new wall half, a Lean trail
+route would decide about 3,400 of the 5,836 machines that have no
+certificate now. The `cond` failures are a visit that lengthens the word
+followed by a visit whose termination needs induction on the length; they
+need a finer argument than Typed's (section 4).
+
+## 4. The `cond` failures [open]
+
+1,102 of the 5,836 fail `cond`, 537 of them `front-cond` as well. The shape,
+on `---0LB_1RC1LB_1LA1RD_1RB0RC` with the trail on the right: the run on a
+cell (`x = 1`, `t0 = 3`, entered in `D`) makes the visit `(3, C)`, which may
+leave a longer word, and then `(4, C)`, which has no nest because
+`(4, C)` and `(4, D)` call each other. Typed's argument for a visit without
+a nest is induction on the length of the word, and the length is no longer
+bounded once a visit may have grown it, even though here the growth is one
+cell at the far end. A grounding that tracks by how much a visit can grow
+the word, or that uses the length of the whole word visited rather than of
+the trail behind the cell, may recover these. Not tried.
+
+## 3. In Lean [lean]
+
+Done the same day: [`lean/Utmost/Trail.lean`](../../lean/Utmost/Trail.lean),
+zero `sorry`, `Trail.decided : check M c = true → MachineDecidedBy M
+(decide M c)`. Axioms `propext`, `Quot.sound`, and `Classical.choice` from
+`comp_sound`'s case split (Typed's and the wall's), in proofs only. The plan
+below is what was built, with these differences:
+
+- The walk is one function over both halves (`walk`, with a `Half`
+  structure for what each half knows), counting front cells; given the
+  list's length plus the number of pairs, a walk that runs out of front
+  cells has come round (`ret_forever`, pigeonhole on the pair codes
+  `t * m + q`), and `never_of_ret` turns a walk that returns for ever into a
+  run that never halts.
+- The escape bound is added up along the walk (`a + bnd P` per front cell),
+  so the decider gets the bound of the escape it found without a monotone
+  bound lemma. `hit` finds the first time the head is on cell `1`; the new
+  tape is built from that configuration (`mkTape`, cells `0` down to the
+  old tape's left end plus the bound, which is past every cell the head
+  reached).
+- The certificate is checked per machine, not searched for in Lean:
+  [`../docket4x2/trailcert.py`](../docket4x2/trailcert.py) writes a
+  `Trail.Cert` from what `trail.py` finds, with `nest` and `level` as
+  `trailground.py` computes them, and the anchor bound from a run. That is
+  how the core's Rust certificates enter too; a Lean port of the search
+  would make the family a `Route` instead.
+
+Kernel checks [ran]: of the first 200 lines of
+`decidability/data/4x2-core-uncertified.tsv`, `trailcert.py` emits 122
+certificates (the machines where `trail.py` finds a table and
+`trailground.py` passes it, so the Python prediction), and `decide +kernel`
+passes all 122, about one second each (2 CPU-minutes for the file). The
+other 78 are the `no table` and `cond` rows of section 2.
+
+### The plan as it was written [hand]
+
+- **Wall half** (new): answers `halts`, `never`, `escapes`, `returns r t`;
+  `typeOfW` from type 0, the empty word with unknown cells beyond. Check:
+  `ans 0 q = escapes`, and `wcomp x q t0 = ans (step t0 x) q` where marked.
+  Lemma, by induction on the length `ℓ`, on configurations directly: a
+  visit entering at `P` with a typed word on `[P, P+ℓ)` keeps the head in
+  that stretch until it halts, steps back to `P-1` leaving a word of the
+  type said, reaches `P+ℓ`, or runs for ever, as the table says, within
+  `V ℓ` steps.
+- **Blank half**: a `Typed.Table` passing `consB` and `groundB`; the run on
+  the front cell from `Typed.tr_of_l`, `lemma1`, `follow`, `ends_of_nest`,
+  `ends_of_len`, `level_len`, bridged by `Margin.run_halt`/`run_back`/
+  `run_more`.
+- **Walk closure**: the pairs reachable from `(q, root)` for every `q`, per
+  half; each has an answer from `comp` for both cell values, `front-cond`
+  holds where the answer is not `never`, and a `returns` lands in the list.
+- **Decider**: with the cells right of the head all blank, the blank walk
+  over `head :: left` and then blanks, a repeated pair over the blanks being
+  a cycle (pigeonhole, `exists_repeat_nat`). Otherwise the wall walk; at an
+  escape, simulate to the head's right neighbour (fuel from `V`) and start
+  again with one cell fewer to the right.

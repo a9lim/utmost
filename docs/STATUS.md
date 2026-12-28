@@ -142,8 +142,17 @@ Logs: [`decidability/targets/4x2-structure.md`](../decidability/targets/4x2-stru
   (validated on `(3, 2)` via `lake build M3N2Core`: 23 CPU-min, 0.6 MB).
   Branch `enumeration-4x2-wip` holds `(4, 2)`-scale extensions (estimated
   60–90 CPU-h kernel time).
+- **Trail family in Lean** (`lean/Utmost/Trail.lean`,
+  [`4x2-trail.md`](../decidability/targets/4x2-trail.md)): `Trail.decided`
+  decides any machine whose trail certificate passes its checks; the blank
+  half is a `Typed` table with one extra condition on the walk's own runs,
+  the wall half is proved by induction on length. Certificates come from
+  `trailcert.py`; the Python checks predict **3,411** of the 5,836
+  uncertified core orbits, and the first 122 so predicted all pass in the
+  kernel (~1 s each). `cond` failures (1,102) are the next gain.
 - **Next steps:**
-  1. Formalize `Utmost/Trail.lean` (typing trails left by a walk).
+  1. Emit and check trail certificates for the 3,411, and give the
+     enumeration a slot for them (or port the search to Lean as a route).
   2. Settle the 9 remaining docket machines and triage the ≤ 1,250 uncertified
      core orbits.
   3. Wire the full `(4, 2)` enumeration and audit `Classical.choice` through

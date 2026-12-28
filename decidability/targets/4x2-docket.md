@@ -903,8 +903,10 @@ Read from the tables and from traces of a few hundred steps (hand).
 
 ### The trail: a family this led to
 
-Prototype only (`../docket4x2/trail.py`); nothing in this subsection is
-Lean.
+The prototype is `../docket4x2/trail.py`. The family is now in Lean,
+`lean/Utmost/Trail.lean`, with one condition more than the prototype checks
+(`Typed`'s check 2 on the blank half, and the same condition on the walk's
+own runs): [`4x2-trail.md`](4x2-trail.md).
 
 Pick a side for the *trail*. Follow the machine as a walk over the other
 side, one cell at a time: on the cell at the front it halts, or loops, or

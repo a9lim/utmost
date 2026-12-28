@@ -59,6 +59,11 @@ non-default targets in `lakefile.toml`.
   `Pushdown.lean`, `OneInk.lean`, `DeadHalt.lean`, `OneTurn.lean`,
   `TurnLoop.lean`, `Carry.lean`, `Sweeper.lean`, plus building blocks
   `Paste.lean` and `Threshold.lean`.
+- `Trail.lean` — the trail family: a walk over the cells on one side of the
+  head with a typing of the trail it leaves, the blank half a `Typed` table
+  and the wall half proved by induction on length; certificates come from
+  `decidability/docket4x2/trailcert.py` and are checked per machine
+  (`Trail.decided`, samples in `Decidability/TrailSamples.lean`).
 
 ### Universality bridges (`Utmost/`)
 
