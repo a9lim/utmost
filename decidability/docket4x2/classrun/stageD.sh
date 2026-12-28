@@ -6,7 +6,7 @@
 # the holes' orbits (stageD-filter), so that no table that passed already
 # moves to a cheaper witness and rewrites its chunk. The families' own
 # modules are built first, apart from the chunks: one extent part peaks at
-# 33 GB. Then stageC.sh builds what changed.
+# 32 GB, and goes alone after the others. Then stageC.sh builds what changed.
 set -euo pipefail
 cd ~/Work/utmost
 R=target/run42
@@ -14,13 +14,18 @@ T="/usr/bin/time -f %e_s_wall_%U_s_user_%M_KB"
 E=lean/.lake/build/bin/enum
 U=target/release/utmost
 B=${B:-12}
-CERTS=${CERTS:-$R/certs4.txt,$R/certs-docket.txt,$R/certs30.txt}
+CERTS=${CERTS:-$R/certs4.txt,$R/certs-docket.txt,$R/certs30.txt,$R/certs30b.txt,$R/certs180.txt}
 stamp() { echo "== $(date +%H:%M:%S) $*"; }
 stamp tool; (cd lean && $T lake build enum 2>&1 | tail -1)
 stamp families
 python3 decidability/docket4x2/walkwcert.py --emit decidability/data/4x2-walkw-pass.tsv lean
 python3 decidability/docket4x2/extcert.py --emit decidability/data/4x2-extent-pass.tsv lean
-(cd lean && LEAN_NUM_THREADS=$B $T lake build WalkWBatch ExtentBatch 2>&1 | grep -v "^✔" | tail -5)
+# The heaviest extent part (32 GB) alone, after the others.
+heavy=$(ls -S lean/Generated/Extent/Part*.lean | head -1 | xargs basename -s .lean)
+mods=$(ls lean/Generated/Extent/Part*.lean | xargs -n1 basename -s .lean | grep -vx "$heavy" | sed 's/^/+Generated.Extent./')
+(cd lean && LEAN_NUM_THREADS=$B $T lake build WalkWBatch $mods 2>&1 | grep -v "^✔" | tail -5)
+echo "heavy part $heavy"
+(cd lean && LEAN_NUM_THREADS=2 $T lake build ExtentBatch 2>&1 | grep -v "^✔" | tail -5)
 cat $R/walk4.tsv $R/walkK-holes.tsv > $R/walk4b.tsv
 W="certs=$CERTS trail=$R/trail4.tsv walk=$R/walk4b.tsv"
 P="decidability/data/4x2-proved.tsv,$R/walkw-proved-holes.tsv,$R/extent-proved-holes.tsv"
