@@ -120,3 +120,11 @@ name = "ExtentLexBatch"
 # which `decidability/docket4x2/lpcert.py --emit` writes. Not a default target.
 [[lean_lib]]
 name = "ExtentLPBatch"
+
+# The holes of `decidability/data/4x2-refine-certs.txt`, each with a closed set
+# and a rank (`Utmost/Rank.lean`) whose side automata were refined by a pattern
+# (`utmost rank --refine`), checked in pieces in the kernel. `RefineBatch.lean`
+# imports `Generated.M4N2Refine`, which
+# `python3 decidability/docket4x2/refine.py --emit` writes. Not a default target.
+[[lean_lib]]
+name = "RefineBatch"
