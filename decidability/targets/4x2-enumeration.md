@@ -708,3 +708,19 @@ Kept as the work went, newest last.
   without a witness on file, none new; 34 certificates heavier than 60 KB
   split; **489 chunk files written** of 14,375; 193 s wall and 1,492 CPU-s
   (jobe in swap). The build restarted at 05:10.
+- **Rank at 30 s on the rest** [R]: the other 1,014 holes of the first
+  emission, 6 threads, 3,679 s wall, 21,918 CPU-s: 232 certificates (23%),
+  94 of them for tables still open after the second emission.
+- **The third emission** [R], 05:31 to 05:37, the build stopped after 717
+  more chunks: **529 holes**, all without a witness on file; 59 heavy
+  certificates split (the largest 823 KB); **88 chunk files written**; 215 s
+  wall. `decidability/data/4x2-holes.tsv` lists them (the same codes as
+  `Generated.M4N2Core.holes`), `4x2-certs.txt.gz` holds the run's 2,980 rank
+  certificates (2.0 MB), `4x2-cuts.tsv.gz` the cuts.
+- **Memory of a chunk**: most take 1 to 2.5 GB, but `Part1997` (83 typed
+  rows, 8 trail, 11 carry, 2 sweep, 210 KB) took 17 GB and 183 s, and jobe
+  was down to 8 GB free beside the extent lane's probes. The longest rows
+  of the emission are walk and via terms of up to 376 KB (`Part14049`,
+  `Part6200`); `Part1800`, with one of 308 KB, took 103 s. A guard beside
+  the build (`classrun/memguard.sh`) pauses the largest Lean process under
+  5 GB free and resumes it over 25 GB.
