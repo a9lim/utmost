@@ -308,7 +308,18 @@ Logs: [`decidability/targets/4x2-structure.md`](../decidability/targets/4x2-stru
   (checked on 1,000 runs, `scripts/lab54arch/ipq44.py`). Whether that system
   is universal is open. Any queue design of this kind needs two appends of
   different lengths (equal lengths are affine, one kind is one counter).
-  `(3, 5)` not yet investigated. The register does not transfer below
+  IPQ44's system ([`4x4-3x5.md`](../universality/4x4-3x5.md)): as
+  polynomials over GF(2), a delete drops the lowest digit in base `x` and a
+  push drops and reads the lowest digit in base `1+x`; the reads satisfy one
+  closed Pascal-mod-2 recurrence. A push is injective with a local inverse,
+  so a program's halting set is the backward closure of its halts; that
+  closure is finite, deciding halting, for every program of length 8 and
+  for 1,172 of the 1,219 length-16 classes. The open core is the infinite
+  closures at the draining end (deletes near twice the pushes), where long
+  repelling fixed points exist, so no drain weight decides it. A
+  difference-mirror table and a three-symbol recut of the `(4, 5)` toggle
+  both collapse to one counter. `(3, 5)`: first look, nothing known fits
+  (15 entries; it dominates the `(3, 4)` `3x+1` machine). The register does not transfer below
   `(5, 4)` ([`register-transfer.md`](../universality/register-transfer.md)):
   it is free in PQ54 only through one trade (the integrator counts the
   queue, which removes `M64`'s count states, and a differentiating return
