@@ -98,7 +98,7 @@ theorem lo_succ (M : TM m n) (c : PConf m n) (t : Nat) :
       (iter M (t + 1) c).p = (iter M t c).p + 1 := next_p M (iter M t c)
   show ((if _ then _ else _) = _ ∧ _) ∨ ((if _ then _ else _) = _ ∧ _)
   by_cases h : (iter M (t + 1) c).p < lo M c t
-  · rw [if_pos h]; exact Or.inr (by omega)
+  · rw [if_pos h]; exact Or.inr ⟨by omega, by omega⟩
   · rw [if_neg h]; exact Or.inl ⟨rfl, by omega⟩
 
 theorem lo_anti_add (M : TM m n) (c : PConf m n) (s : Nat) : ∀ k, lo M c (s + k) ≤ lo M c s
@@ -525,10 +525,11 @@ theorem lcross_le {M : TM m n} {C : Nat} (H : Sustain M C) {c : PConf m n} {T : 
         have a4 := lo_anti M c hs2
         have a5 := lo_le_p M c t1
         have a6 := lo_le_p M c s
-        omega)
+        constructor <;> omega)
     omega
   by_cases hex : ∃ t, t ≤ T ∧ lo M c t + (C : Int) < (iter M t c).p
   · obtain ⟨T0, ⟨hT0, hfar⟩, hfirst⟩ := exists_first hex
+    clear hex
     have h1 := near T0 hT0 (fun t ht => by
       have := hfirst t ht
       by_cases h : lo M c t + (C : Int) < (iter M t c).p
@@ -560,7 +561,7 @@ theorem lcross_le {M : TM m n} {C : Nat} (H : Sustain M C) {c : PConf m n} {T : 
           ((hfix' t1 h1 (by omega)).trans (hfix' s (by omega) (by omega)).symm)
         have b2 := H c T hT s t2 hs2 (by omega)
           ((hfix' s (by omega) (by omega)).trans (hfix' t2 (by omega) (by omega)).symm)
-        omega)
+        constructor <;> omega)
     omega
   · have h1 := near T (Nat.le_refl T) (fun t ht => by
       by_cases h : lo M c t + (C : Int) < (iter M t c).p

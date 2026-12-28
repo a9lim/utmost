@@ -31,8 +31,11 @@ def Dir.delta : Dir → Int
   | .L => -1
   | .R => 1
 
-/-- Among the times at which something holds there is a first. -/
-theorem exists_first {P : Nat → Prop} (h : ∃ k, P k) : ∃ k, P k ∧ ∀ j, j < k → ¬ P j := by
+/-- Among the times at which something decidable holds there is a first. For a
+    property that is not decidable, `first_elim` gives the first time while
+    proving a decidable statement. -/
+theorem exists_first {P : Nat → Prop} [DecidablePred P] (h : ∃ k, P k) :
+    ∃ k, P k ∧ ∀ j, j < k → ¬ P j := by
   obtain ⟨k, hk⟩ := h
   induction k using Nat.strongRecOn with
   | _ k ih =>
@@ -40,6 +43,25 @@ theorem exists_first {P : Nat → Prop} (h : ∃ k, P k) : ∃ k, P k ∧ ∀ j,
     · obtain ⟨j, hj, hPj⟩ := hex
       exact ih j hj hPj
     · exact ⟨k, hk, fun j hj hPj => hex ⟨j, hj, hPj⟩⟩
+
+/-- Case analysis on any proposition, while proving a decidable one: the two
+    cases give the goal or a contradiction with its negation, without excluded
+    middle for `P`. -/
+theorem cases_dec {G : Prop} [Decidable G] (P : Prop) (hp : P → G) (hn : ¬ P → G) : G :=
+  Decidable.byContradiction fun hg => hg (hn fun h => hg (hp h))
+
+/-- `exists_first` for a property that need not be decidable, while proving a
+    decidable statement: if no first time gave the goal, by strong induction no
+    time would have the property. -/
+theorem first_elim {G : Prop} [Decidable G] {P : Nat → Prop} (h : ∃ k, P k)
+    (hG : ∀ k, P k → (∀ j, j < k → ¬ P j) → G) : G := by
+  refine Decidable.byContradiction fun hg => ?_
+  have hno : ∀ k, ¬ P k := by
+    intro k
+    induction k using Nat.strongRecOn with
+    | _ k ih => exact fun hk => hg (hG k hk ih)
+  obtain ⟨k, hk⟩ := h
+  exact hno k hk
 
 /-- Once halted, a run stays halted. -/
 theorem isHalted_run_mono {m n : Nat} [NeZero n] (M : TM m n) {a b : Nat} (hab : a ≤ b)
@@ -74,6 +96,9 @@ theorem ext' {c c' : PConf m n} (hq : c.q = c'.q) (hp : c.p = c'.p) (hf : ∀ x,
 /-- The configuration is on a halting instruction. -/
 def halting (M : TM m n) (c : PConf m n) : Prop :=
   M.trans c.q (c.f c.p) = .halt
+
+instance (M : TM m n) (c : PConf m n) : Decidable (halting M c) :=
+  inferInstanceAs (Decidable (_ = _))
 
 /-- One step. A configuration on a halting instruction stays as it is. -/
 def next (M : TM m n) (c : PConf m n) : PConf m n :=

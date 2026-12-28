@@ -304,6 +304,7 @@ theorem counter_le {H D J N : Nat} {code : S → Nat} (hT : Tame step H D J) {σ
     ∀ (t : Nat) (σ : S) (L : Nat), run step t (σ₀, L₀) = some (σ, L) →
       L ≤ cap N H D J L₀ := by
   intro t σ L ht
+  obtain ⟨T, hT'⟩ := hhalt
   by_cases hL : L < H
   · unfold cap
     omega
@@ -311,7 +312,8 @@ theorem counter_le {H D J N : Nat} {code : S → Nat} (hT : Tame step H D J) {σ
       ⟨t, Nat.le_refl t, fun u h1 h2 => by
         rw [show u = t by omega]
         exact ⟨σ, L, ht, by omega⟩⟩
-    obtain ⟨s, ⟨hst, hh⟩, hmin⟩ := exists_first hP
+    refine first_elim hP fun s ⟨hst, hh⟩ hmin => ?_
+    clear hP
     obtain ⟨σs, Ls, hs, _⟩ := hh s (Nat.le_refl s) hst
     have hLs : Ls ≤ L₀ + J := by
       cases s with
@@ -334,7 +336,7 @@ theorem counter_le {H D J N : Nat} {code : S → Nat} (hT : Tame step H D J) {σ
           exact hs
         have h3 := hT.jump σp Lp σs Ls hlow hstep
         omega
-    have h4 := stretch_le hT hC hhalt hs t σ L hst ht hh
+    have h4 := stretch_le hT hC ⟨T, hT'⟩ hs t σ L hst ht hh
     unfold cap
     omega
 

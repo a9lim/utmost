@@ -1,4 +1,4 @@
-import Utmost.Typed
+import Utmost.Grow
 
 /-!
 # Trails: a one-way walk with a typed tape behind it
@@ -31,7 +31,8 @@ passes `check` is decided by `decide`.
 
 The certificates come from outside: `decidability/docket4x2/trailcert.py`
 turns a table that `trail.py` finds into a `Cert`. `TrailSamples.lean`
-checks three.
+checks five, the last two with the check of `Utmost/Grow.lean`; the Lake target
+`TrailBatch` checks every machine of `decidability/data/4x2-trail-pass.tsv`.
 
 ## The wall half
 
@@ -45,10 +46,13 @@ the run up to an escape.
 
 ## The blank half
 
-A table of `Utmost/Typed.lean` with its two checks, `Typed.consB` and
-`Typed.groundB`. The walk's own runs on the front cell are not runs inside
-a visit, so `Grounded` says nothing of them, but none is needed: each visit
-such a run makes is to a typed word and ends by `Typed.lemma2`, and
+A table of `Utmost/Typed.lean` with its first check, `Typed.consB`, and a
+second: `Typed.groundB`, or with `grows` the check with growth, potential
+and strata of `Utmost/Grow.lean`, `Grow.growB`. Of the second check only its conclusion
+is used, `Grow.EndsAll`: every visit to a typed word ends unless the table
+says `never`. The walk's own runs on the front cell are not runs inside a
+visit, so the second check says nothing of them, but none is needed: each
+visit such a run makes is to a typed word and ends by `EndsAll`, and
 `blank_front` follows from `Typed.follow`.
 -/
 
@@ -225,7 +229,7 @@ theorem wcomp_sound {M : TM m n} {tb : WTable m n} {F : Nat} {c : Fin n} {s : Fi
         | .done _ => false
         | .fail => false) = true := by
       simp only [wcomp, hF] at h
-      exact Classical.byContradiction fun hn => by
+      exact Decidable.byContradiction fun hn => by
         rw [if_neg hn] at h
         exact nomatch h
     obtain ⟨j, _, hj⟩ := List.any_eq_true.1 hany
@@ -605,7 +609,7 @@ theorem wall_visit {M : TM m n} {tb : WTable m n} {F : Nat} (hC : WConsistent M 
     intro c t he hh
     obtain ⟨w, hl, ht, hc⟩ := hh
     cases w with
-    | nil => exact absurd hl (by simp)
+    | nil => exact absurd hl (Nat.succ_ne_zero ℓ).symm
     | cons x v =>
       cases hv : typeOfW tb v with
       | none =>
@@ -626,7 +630,7 @@ theorem wall_visit {M : TM m n} {tb : WTable m n} {F : Nat} (hC : WConsistent M 
           rw [show c.p + ((0 : Nat) : Int) = c.p by omega] at this
           exact this
         have hrest : WHolds tb t0 c.f (c.p + 1) ℓ := by
-          refine ⟨v, by simpa using hl, hv, fun i hi => ?_⟩
+          refine ⟨v, Nat.succ.inj hl, hv, fun i hi => ?_⟩
           have := hc (i + 1) (by omega)
           rw [show c.p + ((i + 1 : Nat) : Int) = c.p + 1 + (i : Int) by omega] at this
           exact this
@@ -697,18 +701,18 @@ theorem comp_done {M : TM m n} {tb : Typed.Table m n} {F : Nat} {c : Fin n} {s :
     · exact absurd (Option.some.inj h).symm ha
     · exact nomatch h
 
-theorem blank_ends {M : TM m n} {tb : Typed.Table m n} {F K : Nat}
-    (hC : Typed.Consistent M tb F) (hG : Typed.Grounded M tb F K) {x : Fin n} {q : Fin m}
+theorem blank_ends {M : TM m n} {tb : Typed.Table m n} {F : Nat}
+    (hC : Typed.Consistent M tb F) (hE : Grow.EndsAll M tb) {x : Fin n} {q : Fin m}
     {t : Nat} {u : List (Fin n)} (hu : Typed.typeOf tb u = some t)
     (hw : Typed.walk M tb (fun _ _ _ => true) F false x q t = true) :
     Typed.Ends M q ⟨[], x, u⟩ :=
   Typed.follow (Typed.lemma1 hC) _ (fun _ _ => True)
-    (fun _ _ _ _ _ hv hent' _ hans' => Typed.lemma2 hC hG hv hent' hans')
+    (fun _ u t' r _ hv hent' _ hans' => hE u t' r hv hent' hans')
     (fun _ _ _ _ _ _ _ _ _ _ _ _ => trivial) F false x q t u hw hu trivial
 
 /-- The run on the front cell over a blank trail ends as `Typed.comp` says. -/
-theorem blank_front {M : TM m n} {tb : Typed.Table m n} {F K : Nat}
-    (hC : Typed.Consistent M tb F) (hG : Typed.Grounded M tb F K) (c : PConf m n) (t : Nat)
+theorem blank_front {M : TM m n} {tb : Typed.Table m n} {F : Nat}
+    (hC : Typed.Consistent M tb F) (hE : Grow.EndsAll M tb) (c : PConf m n) (t : Nat)
     (u : List (Fin n)) (hu : Typed.typeOf tb u = some t)
     (hf : ∀ i : Nat, c.f (c.p + 1 + i) = u.getD i (blank n)) {a : Typed.Ans m}
     (hcomp : Typed.comp M tb F (c.f c.p) c.q t = some a) :
@@ -748,7 +752,7 @@ theorem blank_front {M : TM m n} {tb : Typed.Table m n} {F K : Nat}
   cases a with
   | halts =>
     have hne : (Typed.Ans.halts : Typed.Ans m) ≠ .never := fun h => nomatch h
-    obtain ⟨N, hN⟩ := blank_ends hC hG hu
+    obtain ⟨N, hN⟩ := blank_ends hC hE hu
       (walk_of_crun hne F false _ _ _ (comp_done hcomp hne))
     rcases hN with hN | ⟨r, w', hN⟩
     · obtain ⟨j, _, hj⟩ := Margin.run_halt N c c.q _ hrep hN
@@ -765,7 +769,7 @@ theorem blank_front {M : TM m n} {tb : Typed.Table m n} {F K : Nat}
     | more q' t' => exact (Margin.run_more (j + 1) c c.q _ hrep q' t' hv).1 j (Nat.lt_succ_self j) hj
   | returns r t' =>
     have hne : (Typed.Ans.returns r t' : Typed.Ans m) ≠ .never := fun h => nomatch h
-    obtain ⟨N, hN⟩ := blank_ends hC hG hu
+    obtain ⟨N, hN⟩ := blank_ends hC hE hu
       (walk_of_crun hne F false _ _ _ (comp_done hcomp hne))
     rcases hN with hN | ⟨r0, w', hN⟩
     · exact nomatch hhalt N hN
@@ -1128,16 +1132,50 @@ theorem lt_of_inS {top : List Bool} {q : Fin m} {t : Nat} (h : inS top q t = tru
   have h2 : t ≤ t * m := Nat.le_mul_of_pos_right t (Nat.lt_of_le_of_lt (Nat.zero_le _) q.isLt)
   omega
 
+/-- `f q t` for the pairs of the list from index `i` on, the pair of index
+    `t * m + q` being `(q, t)`. One pass over the list: indexing it afresh for
+    every pair, as `inS` does, made this check most of the kernel's work on
+    the larger certificates (seconds and gigabytes each). -/
+def allTGo (f : Fin m → Nat → Bool) : Nat → List Bool → Bool
+  | _, [] => true
+  | i, b :: bs =>
+    (!b || (if h : 0 < m then f ⟨i % m, Nat.mod_lt i h⟩ (i / m) else true)) && allTGo f (i + 1) bs
+
+theorem allTGo_spec {f : Fin m → Nat → Bool} :
+    ∀ (i : Nat) (l : List Bool), allTGo f i l = true → ∀ (j : Nat), l.getD j false = true →
+      ∀ (q : Fin m) (t : Nat), q.val = (i + j) % m → t = (i + j) / m → f q t = true
+  | _, [], _, j, hj, _, _, _, _ => by
+    rw [List.getD_nil] at hj
+    exact Bool.noConfusion hj
+  | i, b :: bs, h, j, hj, q, t, hq, ht => by
+    have h' : ((!b || (if h : 0 < m then f ⟨i % m, Nat.mod_lt i h⟩ (i / m) else true)) &&
+        allTGo f (i + 1) bs) = true := h
+    rw [Bool.and_eq_true] at h'
+    cases j with
+    | zero =>
+      have hb : b = true := hj
+      rw [hb] at h'
+      have hm : 0 < m := Nat.lt_of_le_of_lt (Nat.zero_le _) q.isLt
+      have h1 := h'.1
+      rw [Bool.not_true, Bool.false_or, dif_pos hm] at h1
+      have e : q = ⟨i % m, Nat.mod_lt i hm⟩ := Fin.ext (by rw [hq]; rfl)
+      rw [e, ht]
+      exact h1
+    | succ j =>
+      rw [List.getD_cons_succ] at hj
+      exact allTGo_spec (i + 1) bs h'.2 j hj q t (by rw [hq]; congr 1; omega)
+        (by rw [ht]; congr 1; omega)
+
 /-- `f q t` for every pair of `top`. -/
-def allT (top : List Bool) (f : Fin m → Nat → Bool) : Bool :=
-  (List.range top.length).all fun t => (List.finRange m).all fun q => !inS top q t || f q t
+def allT (top : List Bool) (f : Fin m → Nat → Bool) : Bool := allTGo f 0 top
 
 theorem allT_spec {top : List Bool} {f : Fin m → Nat → Bool} (h : allT top f = true) {q : Fin m}
     {t : Nat} (hm : inS top q t = true) : f q t = true := by
-  have h1 := List.all_eq_true.1 h t (List.mem_range.2 (lt_of_inS hm))
-  have h2 := List.all_eq_true.1 h1 q (List.mem_finRange q)
-  rw [hm] at h2
-  exact h2
+  have hpos : 0 < m := Nat.lt_of_le_of_lt (Nat.zero_le _) q.isLt
+  refine allTGo_spec 0 top h (t * m + q.val) hm q t ?_ ?_
+  · rw [Nat.zero_add, Nat.add_comm, Nat.add_mul_mod_self_right, Nat.mod_eq_of_lt q.isLt]
+  · rw [Nat.zero_add, Nat.add_comm, Nat.add_mul_div_right _ _ hpos, Nat.div_eq_of_lt q.isLt,
+      Nat.zero_add]
 
 /-- The step of the wall half. -/
 def wnx (M : TM m n) (tb : WTable m n) (F : Nat) (q : Fin m) (t : Nat) (x : Fin n) : FA m :=
@@ -1237,7 +1275,7 @@ def wallHalf {M : TM m n} {tb : WTable m n} {F : Nat} {top : List Bool} (hC : WC
       cases j with
       | zero =>
         have : (iter M 0 c).p = c.p := rfl
-        omega
+        exfalso; omega
       | succ j =>
         refine ⟨j, fun i hi => (h1 i (by omega)).2.2, h3, h2, ⟨by omega, ?_⟩, ?_, fun _ => ⟨hj, ?_⟩⟩
         · rw [show c.p - 1 + 1 = c.p by omega, show (-(c.p - 1)).toNat = (-c.p).toNat + 1 by omega]
@@ -1299,8 +1337,8 @@ theorem bclos_start {M : TM m n} {tb : Typed.Table m n} {F : Nat} {top : List Bo
 
 /-- The blank half: the trail behind a front at `P` is a typed word from
     `P + 1` on, blanks beyond. -/
-def blankHalf {M : TM m n} {tb : Typed.Table m n} {F K : Nat} {top : List Bool}
-    (hC : Typed.Consistent M tb F) (hG : Typed.Grounded M tb F K)
+def blankHalf {M : TM m n} {tb : Typed.Table m n} {F : Nat} {top : List Bool}
+    (hC : Typed.Consistent M tb F) (hE : Grow.EndsAll M tb)
     (hCl : bclosB M tb F top = true) : Half M where
   nx := bnx M tb F
   top := top
@@ -1322,7 +1360,7 @@ def blankHalf {M : TM m n} {tb : Typed.Table m n} {F K : Nat} {top : List Bool}
   sound c t hm hH := by
     obtain ⟨u, hu, hf⟩ := hH
     obtain ⟨a, ha, _⟩ := bclos_spec hCl hm (c.f c.p)
-    have hF := blank_front hC hG c t u hu hf ha
+    have hF := blank_front hC hE c t u hu hf ha
     show match bnx M tb F c.q t (c.f c.p) with
       | .halts => ∃ j, halting M (iter M j c)
       | .never => ∀ j, ¬ halting M (iter M j c)
@@ -1640,7 +1678,10 @@ theorem wconsistent_of_wconsB {M : TM m n} {tb : WTable m n} {F : Nat}
 
 /-- A trail certificate: the two halves, each with its pairs, and the bound
     of check 2's anchor. The trail is on the right of the front, or with
-    `left`, on its left, which is the right of the mirror image. -/
+    `left`, on its left, which is the right of the mirror image. Check 2 of
+    the blank half is Typed's, or with `grows` the check of
+    `Utmost/Grow.lean` with the columns `grow`, `rank` (the potential) and
+    `stratum`, the cap `cap` on growth bounds and the scale `scale`. -/
 structure Cert (m n : Nat) where
   left : Bool
   btb : Typed.Table m n
@@ -1648,6 +1689,12 @@ structure Cert (m n : Nat) where
   K : Nat
   wtb : WTable m n
   wtop : List Bool
+  grows : Bool := false
+  grow : List (List Nat) := []
+  rank : List (List Nat) := []
+  stratum : List (List Nat) := []
+  cap : Nat := 1
+  scale : Nat := 1
 
 /-- The fuel of the runs on one cell: one more than the triples of cell,
     state and type. -/
@@ -1655,9 +1702,27 @@ def Cert.bF (c : Cert m n) : Nat := Typed.fuelOf c.btb
 
 def Cert.wF (c : Cert m n) : Nat := m * n * c.wtb.step.length + 1
 
+/-- Check 2 of the blank half. -/
+def Cert.groundB (M : TM m n) (c : Cert m n) : Bool :=
+  match c.grows with
+  | false => Typed.groundB M c.btb c.bF c.K
+  | true => Grow.growB M c.btb (Grow.growAt c.grow) (Grow.rankAt c.rank) (Grow.rankAt c.stratum)
+    c.cap c.scale c.bF c.K
+
+theorem Cert.endsAll {M : TM m n} {c : Cert m n} (hC : Typed.Consistent M c.btb c.bF)
+    (h : c.groundB M = true) : Grow.EndsAll M c.btb := by
+  unfold Cert.groundB at h
+  cases hg : c.grows with
+  | false =>
+    rw [hg] at h
+    exact Grow.endsAll_of_grounded hC (Typed.grounded_of_groundB h)
+  | true =>
+    rw [hg] at h
+    exact Grow.lemma2g hC (Grow.grows_of_growB h)
+
 /-- The checks of a certificate with the trail on the right. -/
 def checkR (M : TM m n) (c : Cert m n) : Bool :=
-  Typed.consB M c.btb c.bF && Typed.groundB M c.btb c.bF c.K && bclosB M c.btb c.bF c.btop &&
+  Typed.consB M c.btb c.bF && c.groundB M && bclosB M c.btb c.bF c.btop &&
     wconsB M c.wtb c.wF && wclosB M c.wtb c.wF c.wtop
 
 def decideR (M : TM m n) (c : Cert m n) (q : Fin m) (tp : Tape n) : Bool :=
@@ -1669,7 +1734,8 @@ theorem decidedR {M : TM m n} {c : Cert m n} (h : checkR M c = true) :
   unfold checkR at h
   simp only [Bool.and_eq_true] at h
   obtain ⟨⟨⟨⟨h1, h2⟩, h3⟩, h4⟩, h5⟩ := h
-  let HB := blankHalf (Typed.consistent_of_consB h1) (Typed.grounded_of_groundB h2) h3
+  let HB := blankHalf (Typed.consistent_of_consB h1)
+    (Cert.endsAll (Typed.consistent_of_consB h1) h2) h3
   let HW := wallHalf (wconsistent_of_wconsB h4) h5
   intro q tp
   refine decR_spec HB HW trivial (bnx_ne_escapes M c.btb c.bF) (bclos_start h3) (wclos_start h5)

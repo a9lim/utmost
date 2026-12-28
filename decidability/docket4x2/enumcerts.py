@@ -12,8 +12,9 @@ of any machine of its orbit, as a `via` when that machine is not the table
 itself. Notes: ../targets/4x2-enumeration.md, section 8.
 
 The certificates are those of `walkcert.py` (from the side and the K of the
-pass list) and `trailcert.py` (the first side on which `trail.py` finds a
-table and `trailground.py` passes check 2). Nothing is proved here; the
+pass list) and `trailcert.py` (`trailcert.classify`: the first side whose trail table
+passes Typed's check 2, else the first that passes the growth check of
+`Utmost/Grow.lean`). Nothing is proved here; the
 kernel checks each one where the chunk is built.
 """
 import os
@@ -39,14 +40,11 @@ def walk_term(spec, side, K, W=0):
 
 def trail_term(spec):
     import trailcert
-    from trail import find
-    from trailground import ground
-    for side in ('L', 'R'):
-        s, _ = find(spec, side, 120)
-        if s is None or ground(s)[0]:
-            continue
-        return one_line(trailcert.cert(s, side))
-    return None
+    c = trailcert.classify(spec)
+    if c is None:
+        return None
+    side, check, s = c
+    return one_line(trailcert.cert(s, side, check == 'grow'))
 
 
 def one_line(text):

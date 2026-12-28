@@ -259,7 +259,7 @@ theorem comp_sound {M : TM m n} {tb : Table m n} {F : Nat} {c : Fin n} {s : Fin 
         | .done _ => false
         | .fail => false) = true := by
       simp only [comp, hF] at h
-      exact Classical.byContradiction fun hn => by
+      exact Decidable.byContradiction fun hn => by
         rw [if_neg hn] at h
         exact nomatch h
     obtain ⟨j, _, hj⟩ := List.any_eq_true.1 hany

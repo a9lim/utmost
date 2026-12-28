@@ -71,6 +71,21 @@ theorem cross_succ_diff (M : TM m n) (c : PConf m n) (β : Int) (t : Nat)
   show (if _ then _ else _) = _
   rw [if_neg h]
 
+/-- Two positions on the same side of `β`, from two disjunctions of
+    comparisons (which `omega` proves without excluded middle; an `↔` goal it
+    would split classically). -/
+theorem same_side {β x y : Int} (h1 : x ≤ β ∨ β < y) (h2 : y ≤ β ∨ β < x) :
+    (β < x ↔ β < y) :=
+  ⟨fun hx => h1.elim (fun h => absurd hx (Int.not_lt.mpr h)) id,
+    fun hy => h2.elim (fun h => absurd hy (Int.not_lt.mpr h)) id⟩
+
+/-- Two positions on different sides of `β`. -/
+theorem diff_side {β x y : Int} (h1 : β < x ∨ β < y) (h2 : x ≤ β ∨ y ≤ β) :
+    ¬ (β < x ↔ β < y) := fun h => by
+  have hb : β < x ∧ β < y := h1.elim (fun hx => ⟨hx, h.1 hx⟩) (fun hy => ⟨h.2 hy, hy⟩)
+  clear h h1
+  rcases h2 with h2 | h2 <;> omega
+
 theorem cross_prefix (M : TM m n) (c : PConf m n) (β : Int) {t t' : Nat} (h : t ≤ t') :
     ∃ l, cross M c β t' = cross M c β t ++ l := by
   induction h with
@@ -171,13 +186,14 @@ theorem next_cross (hT : HaltsAt M c T) (β' : Int) :
       fun x hx => next_f_of_ne M (iter M u c) (by omega)
     have hins : ins M c β' (u + 1) = ins M c β' u := ins_succ_out M c β' u (by omega)
     by_cases h1 : (iter M (u + 1) c).p ≤ β'
-    · have hc : cross M c β' (u + 1) = cross M c β' u := cross_succ_same M c β' u (by omega)
+    · have hc : cross M c β' (u + 1) = cross M c β' u :=
+        cross_succ_same M c β' u (same_side (by omega) (by omega))
       obtain ⟨v, hv1, hv2, hv3, hv4, hv5, hv6⟩ := ih (u + 1) (by omega) h1 (by rw [hc]; exact hlen)
       refine ⟨v, by omega, hv2, hv3, fun x hx => (hv4 x hx).trans (hf x hx), ?_, ?_⟩
       · rw [hv5, hc]
       · rw [hv6, hins]
     · exact ⟨u + 1, Nat.lt_succ_self u, by omega, by omega, hf,
-        cross_succ_diff M c β' u (by omega), hins⟩
+        cross_succ_diff M c β' u (diff_side (by omega) (by omega)), hins⟩
 
 /-- Time `u'` right of `β'` looks like time `u` right of `β`: the same tape
     there, as many crossings so far, as many steps spent there, and the head
@@ -230,9 +246,11 @@ theorem matched_all (hT : HaltsAt M c T) {β β' : Int} (hβ : β < β') (hp0 : 
       have hin' : β' < (iter M u' c).p := by omega
       refine ⟨u' + 1, hu'T, fun x hx => hf1 x (hf x hx), ?_, ?_, ?_⟩
       · by_cases hside : β < (iter M (u + 1) c).p
-        · rw [cross_succ_same M c β u (by omega), cross_succ_same M c β' u' (by omega)]
+        · rw [cross_succ_same M c β u (same_side (by omega) (by omega)),
+            cross_succ_same M c β' u' (same_side (by omega) (by omega))]
           exact hlen
-        · rw [cross_succ_diff M c β u (by omega), cross_succ_diff M c β' u' (by omega),
+        · rw [cross_succ_diff M c β u (diff_side (by omega) (by omega)),
+            cross_succ_diff M c β' u' (diff_side (by omega) (by omega)),
             List.length_append, List.length_append, hlen]
           rfl
       · rw [ins_succ_in M c β u hin, ins_succ_in M c β' u' hin', hins]
@@ -246,7 +264,7 @@ theorem matched_all (hT : HaltsAt M c T) {β β' : Int} (hβ : β < β') (hp0 : 
       by_cases hside : β < (iter M (u + 1) c).p
       · -- It enters: find the entry on the other side.
         have hcu : cross M c β (u + 1) = cross M c β u ++ [(iter M (u + 1) c).q] :=
-          cross_succ_diff M c β u (by omega)
+          cross_succ_diff M c β u (diff_side (by omega) (by omega))
         have hlt : (cross M c β' u').length < (cross M c β' T).length := by
           have h1 := cross_length_mono M c β hu
           rw [hcu, List.length_append] at h1
@@ -279,7 +297,7 @@ theorem matched_all (hT : HaltsAt M c T) {β β' : Int} (hβ : β < β') (hp0 : 
         · intro x hx
           rw [hfu x hx]
           exact hf x hx
-        · rw [cross_succ_same M c β u (by omega)]
+        · rw [cross_succ_same M c β u (same_side (by omega) (by omega))]
           exact hlen
         · rw [hinsu, hins]
 
@@ -290,6 +308,7 @@ theorem pump (hT : HaltsAt M c T) {β β' : Int} (hβ : β < β') (hp0 : c.p ≤
     (hf0 : ∀ x, β < x → c.f (x + (β' - β)) = c.f x)
     (hcross : cross M c β T = cross M c β' T)
     (hvisit : ∃ s, s ≤ T ∧ β < (iter M s c).p ∧ (iter M s c).p ≤ β') : False := by
+  obtain ⟨s, hs, h1, h2⟩ := hvisit
   have key : ∀ t, t ≤ T + 1 → ins M c β t ≤ ins M c β' (T + 1) := by
     intro t
     induction t with
@@ -306,7 +325,6 @@ theorem pump (hT : HaltsAt M c T) {β β' : Int} (hβ : β < β') (hp0 : c.p ≤
         · omega
       · rw [ins_succ_out M c β t hin]
         exact ih (by omega)
-  obtain ⟨s, hs, h1, h2⟩ := hvisit
   have h3 := ins_lt M c (Int.le_of_lt hβ) h1 h2 (T - s)
   have e : s + 1 + (T - s) = T + 1 := by omega
   rw [e] at h3
@@ -366,7 +384,7 @@ theorem range_right (hT : HaltsAt M c T) {C : Nat} (hC : ∀ β, (cross M c β T
     {b : Int} (hp0 : c.p ≤ b) {s0 : Fin n} (hf0 : ∀ x, b < x → c.f x = s0) :
     ∀ t, t ≤ T → (iter M t c).p ≤ b + ((m + 1) ^ C : Nat) := by
   intro t ht
-  refine Classical.byContradiction fun hgt => ?_
+  refine Decidable.byContradiction fun hgt => ?_
   have hlt : ∀ i, i ≤ (m + 1) ^ C → code m (cross M c (b + (i : Nat)) T) < (m + 1) ^ C :=
     fun i _ => code_lt m _ C (hC _)
   obtain ⟨i, j, hij, hj, he⟩ :=
@@ -390,9 +408,17 @@ theorem cross_reflect (M : TM m n) (c : PConf m n) (β : Int) :
       rw [iter_reflect]; rfl
     have e3 : (iter M.reflect (t + 1) c.reflect).q = (iter M (t + 1) c).q := by
       rw [iter_reflect]; rfl
-    by_cases h : (-β - 1 < (iter M t c).p ↔ -β - 1 < (iter M (t + 1) c).p)
-    · rw [cross_succ_same M c _ t h, cross_succ_same M.reflect c.reflect β t (by omega), ih]
-    · rw [cross_succ_diff M c _ t h, cross_succ_diff M.reflect c.reflect β t (by omega), ih, e3]
+    by_cases h1 : -β - 1 < (iter M t c).p <;> by_cases h2 : -β - 1 < (iter M (t + 1) c).p
+    · rw [cross_succ_same M c _ t (iff_of_true h1 h2),
+        cross_succ_same M.reflect c.reflect β t (by rw [e1, e2]; exact same_side (by omega) (by omega)), ih]
+    · rw [cross_succ_diff M c _ t (diff_side (by omega) (by omega)),
+        cross_succ_diff M.reflect c.reflect β t (by rw [e1, e2]; exact diff_side (by omega) (by omega)),
+        ih, e3]
+    · rw [cross_succ_diff M c _ t (diff_side (by omega) (by omega)),
+        cross_succ_diff M.reflect c.reflect β t (by rw [e1, e2]; exact diff_side (by omega) (by omega)),
+        ih, e3]
+    · rw [cross_succ_same M c _ t (iff_of_false h1 h2),
+        cross_succ_same M.reflect c.reflect β t (by rw [e1, e2]; exact same_side (by omega) (by omega)), ih]
 
 /-- The same on the left. -/
 theorem range_left (hT : HaltsAt M c T) {C : Nat} (hC : ∀ β, (cross M c β T).length ≤ C)
@@ -438,17 +464,21 @@ theorem cross_length_step (M : TM m n) (c : PConf m n) {t : Nat}
       ∀ β, (cross M c β (t + 1)).length =
         (cross M c β t).length + if β = β0 then 1 else 0 := by
   have hpe : (iter M (t + 1) c).p = (next M (iter M t c)).p := rfl
-  have hlen : ∀ (β0 : Int), (∀ β, (β < (iter M t c).p ↔ β < (iter M (t + 1) c).p) ↔ β ≠ β0) →
+  have hlen : ∀ (β0 : Int), ¬ (β0 < (iter M t c).p ↔ β0 < (iter M (t + 1) c).p) →
+      (∀ β, β ≠ β0 → (β < (iter M t c).p ↔ β < (iter M (t + 1) c).p)) →
       ∀ β, (cross M c β (t + 1)).length = (cross M c β t).length + if β = β0 then 1 else 0 := by
-    intro β0 h β
+    intro β0 hd hs β
     by_cases hβ : β = β0
-    · rw [if_pos hβ, cross_succ_diff M c β t (fun hh => (h β).1 hh hβ), List.length_append]
+    · subst hβ
+      rw [if_pos rfl, cross_succ_diff M c β t hd, List.length_append]
       rfl
-    · rw [if_neg hβ, cross_succ_same M c β t ((h β).2 hβ)]
+    · rw [if_neg hβ, cross_succ_same M c β t (hs β hβ)]
       rfl
   rcases next_p_of_not_halting hnh with h | h
-  · exact ⟨(iter M t c).p - 1, by omega, hlen _ (fun β => by omega)⟩
-  · exact ⟨(iter M t c).p, by omega, hlen _ (fun β => by omega)⟩
+  · exact ⟨(iter M t c).p - 1, Or.inr ⟨by omega, by omega⟩,
+      hlen _ (diff_side (by omega) (by omega)) (fun β _ => same_side (by omega) (by omega))⟩
+  · exact ⟨(iter M t c).p, Or.inl ⟨rfl, by omega⟩,
+      hlen _ (diff_side (by omega) (by omega)) (fun β _ => same_side (by omega) (by omega))⟩
 
 theorem total_step (M : TM m n) (c : PConf m n) (lo : Int) {t : Nat} {β0 : Int}
     (h : ∀ β, (cross M c β (t + 1)).length = (cross M c β t).length + if β = β0 then 1 else 0) :
@@ -463,13 +493,15 @@ theorem total_step (M : TM m n) (c : PConf m n) (lo : Int) {t : Nat} {β0 : Int}
         if lo ≤ β0 ∧ β0 < lo + ((k + 1 : Nat) : Int) then 1 else 0
     rw [total_step M c lo h k, h]
     by_cases h1 : lo + (k : Nat) = β0
-    · rw [if_pos h1, if_neg (by omega), if_pos (by omega)]
+    · rw [if_pos h1, if_neg (by omega), if_pos ⟨by omega, by omega⟩]
       omega
     · rw [if_neg h1]
       by_cases h2 : lo ≤ β0 ∧ β0 < lo + (k : Nat)
-      · rw [if_pos h2, if_pos (by omega)]
+      · rw [if_pos h2, if_pos ⟨by omega, by omega⟩]
         omega
-      · rw [if_neg h2, if_neg (by omega)]
+      · rw [if_neg h2]
+        replace h2 := Decidable.not_and_iff_not_or_not.mp h2
+        rw [if_neg (by omega)]
         omega
 
 /-- A halting run in which the head stays on `k + 1` cells and crosses every
@@ -487,7 +519,7 @@ theorem time_le {M : TM m n} {c : PConf m n} {T : Nat} (hT : HaltsAt M c T) {C :
       obtain ⟨β0, h1, h3⟩ := cross_length_step M c (hT.before t (by omega))
       have r1 := hrange t (by omega)
       have r2 := hrange (t + 1) ht
-      have r3 : lo ≤ β0 ∧ β0 < lo + (k : Nat) := by omega
+      have r3 : lo ≤ β0 ∧ β0 < lo + (k : Nat) := ⟨by omega, by omega⟩
       rw [total_step M c lo h3 k, ih (by omega), if_pos r3]
   have h := total_le M c lo hC k
   rw [key T (Nat.le_refl T)] at h
@@ -525,20 +557,23 @@ theorem cross_length_le (M : TM m n) (c : PConf m n) (β : Int) :
     omega
   | succ t ih =>
     by_cases h1 : β < (iter M t c).p <;> by_cases h2 : β < (iter M (t + 1) c).p
-    · rw [cross_succ_same M c β t (by omega), lcross_succ_neg M c β t (by omega), if_pos h2]
+    · rw [cross_succ_same M c β t (iff_of_true h1 h2), lcross_succ_neg M c β t (by omega), if_pos h2]
       rw [if_pos h1] at ih
       exact ih
-    · rw [cross_succ_diff M c β t (by omega), lcross_succ_pos M c β t ⟨h1, h2⟩, if_neg h2,
+    · rw [cross_succ_diff M c β t (fun h => h2 (h.1 h1)), lcross_succ_pos M c β t ⟨h1, h2⟩,
+        if_neg h2,
         List.length_append]
       rw [if_pos h1] at ih
       show (cross M c β t).length + 1 + _ = _
       omega
-    · rw [cross_succ_diff M c β t (by omega), lcross_succ_neg M c β t (by omega), if_pos h2,
+    · rw [cross_succ_diff M c β t (fun h => h1 (h.2 h2)), lcross_succ_neg M c β t (by omega),
+        if_pos h2,
         List.length_append]
       rw [if_neg h1] at ih
       show (cross M c β t).length + 1 + _ = _
       omega
-    · rw [cross_succ_same M c β t (by omega), lcross_succ_neg M c β t (by omega), if_neg h2]
+    · rw [cross_succ_same M c β t (iff_of_false h1 h2), lcross_succ_neg M c β t (by omega),
+        if_neg h2]
       rw [if_neg h1] at ih
       exact ih
 

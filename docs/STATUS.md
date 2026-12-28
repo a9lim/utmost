@@ -159,37 +159,48 @@ Logs: [`decidability/targets/4x2-structure.md`](../decidability/targets/4x2-stru
   Still to produce: certificates for the core tables (the 5 s search's
   79,973 were not kept; a 30 s search over the core is ~28 CPU-h), the plan
   (~4 CPU-h), and the open tables below.
-- **Trail family in Lean** (`lean/Utmost/Trail.lean`,
+- **Trail family in Lean** (`lean/Utmost/Trail.lean`, `Utmost/Grow.lean`,
   [`4x2-trail.md`](../decidability/targets/4x2-trail.md)): `Trail.decided`
   decides any machine whose trail certificate passes its checks; the blank
-  half is a `Typed` table with one extra condition on the walk's own runs,
-  the wall half is proved by induction on length. Certificates come from
-  `trailcert.py`; the Python checks predict **3,487** of the 5,836
-  uncertified core orbits, and the first 122 so predicted all pass in the
-  kernel (~1 s each). `cond` failures (1,102) are the next gain.
+  half's visits end by Typed's check 2 or by a growth check (growth bounds,
+  strata of visits that call only lower strata, and a potential inside a
+  stratum), the wall half by induction on length. All **4,119** machines of
+  `data/4x2-trail-pass.tsv` (3,487 by Typed's check, 632 by growth) pass in
+  the kernel: `lake build TrailBatch` (emitted, 83 parts, ~18 CPU-min).
 - **Walk family in Lean** (`lean/Utmost/Walk.lean`,
   [`4x2-walk.md`](../decidability/targets/4x2-walk.md)): zigzag 6's
   argument as finite checks. Visits to one side end (by induction on length
   over a finite set of tails), the run walks to the other side, and over
   blanks a prefix abstraction of the visits reaches a halt, an escape or a
-  glider. `Walk.decided` takes certificates from `walkcert.py`; the decider
-  rests on `propext`, `Quot.sound`. All **969** machines the Python sweep
-  passes (333 with no passing trail; trail or walk 3,820 of the 5,836) pass
-  in the kernel: `lake build WalkBatch` (emitted modules, not a default
-  target; 7–9 CPU-min), with five samples in the default build
+  glider. A sub-visit returns only in states the least-fixpoint table allows
+  (`Walk.procOK`), and translated cyclers count as escapes (`Cert.tcs`).
+  `Walk.decided` takes certificates from `walkcert.py`; the decider rests on
+  `propext`, `Quot.sound`. **1,435** machines pass in the kernel: the 969 of
+  `4x2-walk-pass.tsv` and 466 of `4x2-walkref-pass.tsv` taken from the 2,016
+  the trail and the first walk left (`lake build WalkBatch`, emitted, 13.8
+  CPU-min), with eight samples in the default build
   (`Decidability.WalkSamples`).
+- **Left after trail and walk:** **1,098** of the 5,836 uncertified core
+  orbits, 13 of them decided by hand proofs, so **1,085 open**
+  (`data/4x2-core-open.tsv`: 645 where the walk's prefix abstraction fails,
+  358 with more than 64 tails, 82 other). Notes:
+  [`4x2-remaining.md`](../decidability/targets/4x2-remaining.md); a
+  prototype induction on the word's extent (`gtli.py`) takes some of the
+  rest.
 - **Next steps:**
-  1. Emit and check trail certificates for the 3,487 (the walk's 969 all
-     pass), and give the enumeration a slot for both families (or port the
-     searches to Lean as routes).
-  2. Settle the 8 remaining docket machines and triage the ≤ 1,250 uncertified
-     core orbits.
+  1. The full `(4, 2)` run: certificates for every core table, the plan,
+     and the kernel build (in progress on `jobe`), giving `(4, 2)` decided
+     except for the tables left open.
+  2. Settle the 8 remaining docket machines and the 1,085 open core orbits
+     (`data/4x2-core-open.tsv`).
   3. `Classical.choice` in the decider: `decideExit` (`Utmost/Reduce.lean`)
      takes the `(3, 2)` theorem as a termination proof for `Rank.runUntil`, so
-     that proof's axioms appear in the `(4, 2)` decider's term (erased when
-     compiled). `Enum.decided_of_covered` is now free of choice; what is left
-     comes from route and family soundness proofs (`checkRoutes_sound`,
-     `kind_sound`; `lean/scripts/choice-entry.sh` lists the entry points).
+     that proof's axioms appear in the `(4, 2)` decider's term.
+     `Enum.decided_of_covered`, `checkRoutes_sound`, `routes_sound` and
+     `kind_sound` now rest on `propext` and `Quot.sound`
+     ([`4x2-choice.md`](../decidability/targets/4x2-choice.md),
+     `lean/scripts/choice-entry.sh`); the emitted `(3, 2)` proof is to be
+     rechecked on them.
 
 ### Track 2 — Standard universality below the active antichain
 

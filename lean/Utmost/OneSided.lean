@@ -94,8 +94,9 @@ theorem lcross_confined {M : TM m n} {c : PConf m n} {T : Nat} (hT : HaltsAt M c
     (hconf : ∀ t1 t2, a ≤ t1 → t1 ≤ t2 → t2 < b → Down M c β t1 → Down M c β t2 →
       ∀ s, t1 ≤ s → s ≤ t2 → lo ≤ (iter M s c).p ∧ (iter M s c).p < lo + w) :
     lcross M c β b ≤ lcross M c β a + m * w * n ^ w := by
-  by_cases hex : ∃ t, a ≤ t ∧ t < b ∧ Down M c β t
-  · obtain ⟨t1, ⟨h1a, h1b, h1d⟩, hfirst⟩ := exists_first hex
+  refine cases_dec (∃ t, a ≤ t ∧ t < b ∧ Down M c β t) (fun hex => ?_) (fun hex => ?_)
+  · refine first_elim hex fun t1 ⟨h1a, h1b, h1d⟩ hfirst => ?_
+    clear hex
     -- Nothing is counted before the first crossing.
     have e1 : lcross M c β t1 = lcross M c β a := by
       have := lcross_eq_of_none M c β a (t1 - a)
@@ -173,7 +174,7 @@ theorem lcross_le {M : TM m n} {h : Fin m → Nat} (H : Drift M h) {B : Nat}
       have e2 := hd2.pos
       have f1 := never_far H hB c hs1
       have f2 := never_far H hB c hs2
-      omega)
+      constructor <;> omega)
   have e : lcross M c β 0 = 0 := rfl
   omega
 
