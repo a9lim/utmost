@@ -126,7 +126,7 @@ Bench (`idq2.py`, full run, queue and register compared at every turn):
 2,000 programs on each of seeds 54, 1, 2, 150 commands: 302 + 307 + 318 halt
 where the reference does, the rest agree; all 20 entries read.
 
-## 3. The join to upstream's parity queue [ran; Lean open]
+## 3. The join to upstream's parity queue [ran; Lean in §4]
 
 **What `PQ54` runs.** One command `P` is upstream's `A` followed by a `D`:
 it measures the zero parity of the whole queue, appends `token(!zeros w)`,
@@ -157,3 +157,100 @@ other 147 and 153 run past every budget in all three (400 abstract commands,
 So if the compile is formalized, `(5, 4)` is standard universal by
 upstream's theorem, the way `(13, 2)` is: what is left is a Lean proof that
 `PQ54` simulates the abstract queue, and the join.
+
+## 4. Lean: `(5, 4)` is standard universal [kernel-checked]
+
+Two files, one per package.
+
+- `lean/Universality/M5N4.lean` (no Mathlib; `propext` and `Quot.sound`
+  only): the table, one step at a time on lists of symbols (the `M4N5`
+  pattern: `act`, `act_spec` by `decide`, `stepR`/`stepL`), the sweeps
+  (`sweep_left` writes prefix parities, `sweep_right` writes differences),
+  the list identity that makes the round trip a shift (`diff_integ`:
+  integrating from parity `a` and differentiating back from `p` gives
+  `(p ^^ a ^^ parity xs) :: xs.tail.reverse`), and the three commands
+  (`delete`, `delete_empty`, `push`). `simulates : Opt.Simulates next
+  machine.ostep Rel` and `halts_iff`: from `tape cs.tail q j` in `C`, with
+  `parity cs = false`, `cs ≠ []`, `j ≥ 1`, the machine halts exactly when the
+  cyclic program `cs` (`true` = delete, `false` = push-and-delete, tokens
+  `0 1 0` and `1 0 1 0` by the parity of ones) deletes from an empty queue.
+  Two runs are evaluated by the kernel (25 and 56 steps). Builds in under a
+  second.
+- `lean-upstream/Upstream/M5N4.lean` (Mathlib; `propext`,
+  `Classical.choice`, `Quot.sound`, as `M13N2`): `uniformWitness :
+  Utmost.UniformUTMWitness Utmost.M5N4.machine`, noncomputable for the same
+  reason as `(13, 2)` (the layout is chosen). The chain:
+  `upstream_groups` (upstream's machine a group at a time, from upstream's
+  `group` and `shortage`), `groups_fused` (the fused program
+  `code (groups.map (· - 1))` a group at a time on the complemented queue
+  less its first bit), `halts_opt` (the two halting notions),
+  `parity_fused` (`L - m` deletes for `L + m = 2^d`, `d ≥ 1`, so even), and
+  `halts_input`: for every period with positive groups and every Good queue
+  `w`, `PQ54` halts on `encode P w` iff upstream's `(13, 2)` halts on its own
+  input `P.input w`. `encode` is a plain function.
+- The one gap upstream leaves: `UTMs.Binary13.hardware` is
+  `Classical.choice` of a `Nonempty`, so nothing is known about its groups,
+  and a group with no delete would put two appends together, where the
+  fusing fails. The groups of every layout upstream *builds* are positive
+  (they are differences of probes with positive cuts, `Probes.pos`), so
+  `hw` builds the layout the way `realizable` does (`Address.build` on a
+  chosen scale and address) and `hw_pos` reads off its groups
+  (`groups_pos`). `Stack.halts` holds for any layout.
+- `lean-upstream/lakefile.toml` now also compiles `Utmost.Simulation`,
+  `Utmost.Sweep`, `Utmost.OptStep` and `Universality.M5N4` from `../lean`
+  under `v4.37.0`; they compile unchanged. `lake build` there: 2,697 jobs,
+  only the new ones rebuilt.
+
+Table consequences (for the lead): `(5, 4)` goes from `C!` to `U★`, and
+`(6, 4)` and `(7, 4)` from `U` to `U·`; 28 open cells.
+
+## 5. `(4, 4)`: what it would take [account]
+
+`PQ54` uses all 20 slots: five jobs, each a state. `A`/`B` carry the
+parity of the sweep, `C`/`D` carry the previous cell on the way back (the
+difference map), and `E` crosses the gap to delete. A `(4, 4)` machine
+loses four slots and a state, so one of the jobs has to go or be merged.
+What each choice gives:
+
+- **Merge the delete into a return state.** `E` moves left and writes `x`
+  over a bit; `C` and `D` move right and write differences. Their entries
+  on `_`, `x` and bits all conflict, so this doesn't work.
+- **Let `B` go on through the gap** (no `E`). Then a delete enters the queue
+  in `B` and integrates it from parity `1`, and the way back still shifts
+  it. Both commands become pop-and-append (`q ← q.tail ++ [c ^ par q] ++
+  extra`), the queue never shrinks, and nothing reads the left blank, so
+  the machine can't halt. Ruled out.
+- **Drop the difference map** (no `D`): the return is a plain `C` sweep.
+  This is the 15-instruction table
+  `1LB1LA2LB3LA_2RC2LB1LA3LD_0LA1RC2RC3RC_---3RC3RC3LD` (IPQ44: `M64` with
+  its push crossers removed and `A` going on through the gap), which uses
+  all 16 slots. Its register is ais523's prefix-XOR register, so its
+  programs are again power-of-two cycles, written by upstream's `encode`.
+  But a push now integrates the queue too and nothing undoes it:
+
+      command  = parity r;  r ← T r                (T = prefix XOR, front first)
+      push     q ← T q ++ tok (parity q),  tok 0 = [0, 1],  tok 1 = [1]
+      delete   q ← q.tail, halting on []
+
+  `scripts/lab54arch/ipq44.py` checks this against the table: 1,000 random
+  registers and queues, 60 commands each, every turn compared, all agree
+  (263 halts). Whether this system is universal is open, and I don't have
+  a compiler for it. Over `GF(2)[x]`, with `P` the number of pushes so far
+  and `u = (1 + x)^P q`, a push leaves `u` alone except for the token,
+  added smeared as `x^(n+1) (1 + x)^(P + [par q = 0])`, and a delete is
+  `u ← (u + u_0 (1 + x)^P) / x`. By Lucas, `(1 + x)^P` is sparse when `P` has
+  few binary ones, and `T^(2^K)` is the identity on the first `2^K` cells.
+  So a compile would want the pushes between a cell's write and its read
+  to be a multiple of a large power of two, which is hard to arrange when
+  the queue has to grow without bound. That's the specific obstacle, and
+  the place to look for a trick.
+- **The register without a parity pair.** The command is the parity of a
+  sweep, and reading a parity takes two states, so `A`/`B` stay. A
+  different program source, such as a counter or a marker that walks,
+  would need its own states and is further from this design.
+
+Two facts bound the search for any `(4, 4)` queue machine of this shape. If
+both append kinds have the same length, the queue length doesn't depend on
+the data and halting is decidable. If there is only one append kind, it is
+a one-counter system. So the data dependence has to be in the length of
+what is appended, as it is in `PQ54` (3 or 4 cells) and IPQ44 (2 or 1).
