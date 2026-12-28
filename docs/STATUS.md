@@ -243,7 +243,8 @@ Logs: [`decidability/targets/4x2-structure.md`](../decidability/targets/4x2-stru
   fails, 225 with more than 64 tails, 68 other). The 30 s rank search of the
   class run takes more: its fourth emission leaves **445** holes
   (`data/4x2-holes.tsv`), 439 of them in `4x2-core-open.tsv`, and the five
-  `walkV` machines take that to 440. What the rest need, by the extent lane's
+  `walkV` machines take that to 440 (folded in), and the 36 of `ExtentRun`
+  below to 404 once they are. What the rest need, by the extent lane's
   reads: value-based measures (counter-like visits, call cycles with no
   descent, unbounded growth inside a stratum), and for the walk side the
   extent family's visits joined to the walk's glider.
@@ -262,6 +263,27 @@ Logs: [`decidability/targets/4x2-structure.md`](../decidability/targets/4x2-stru
   measure over that abstraction descends, so a finer one (run lengths modulo
   their period, at least) comes first. The holes don't cluster: of 306
   one-entry groups, 232 are single machines.
+- **Run classes** (`docket4x2/runcert.py`,
+  [`4x2-refine.md`](../decidability/targets/4x2-refine.md)): on the
+  A-only sides the cycles are mostly real. A periodic run on top of the
+  left word grows by eating the word below, a bounded chunk a round (on
+  `---0LB_0LC0RC_1RD1LD_1RB1LA` R each step turns one `101` into a `1001`), so
+  no partition alone passes A; a partition and a falling measure do. A run
+  class strips copies of a block off the top and keeps a window of the next
+  2–3 cells, as a reverse DFA for the extent family, and a cell weighs 1 if
+  it breaks the block's period, so the run weighs nothing. **36** holes
+  pass (`data/4x2-run-pass.tsv`, `lake build ExtentRunBatch`, 11 parts, a
+  few CPU-minutes; every `_decided` theorem rests on `propext`,
+  `Quot.sound`), with no new Lean: `Extent.decided` takes the classes as
+  they are. About 165 of the rest fail because the table's weight bounds
+  diverge: down a run the bound inference recurses through the same keys and
+  takes, at each level, the largest gain over outcomes no single word gives
+  together (sampled real steps do rank). Changing the classes cannot fix
+  that (an adjustment by a function of the classes cancels around a cycle);
+  the inference can, with bounds per pair of sub-visit outcomes or a gain
+  per stage of the run. 7 more pass A once V' is skipped, where a real tail
+  visit never comes back (a cycler drifting left on `[1]`), and want exact
+  tail words simulated as the blank word is.
 - **Next steps:**
   1. The full `(4, 2)` run: certificates for every core table, the plan,
      and the kernel build (in progress on `jobe`), giving `(4, 2)` decided
