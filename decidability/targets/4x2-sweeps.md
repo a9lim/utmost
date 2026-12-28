@@ -211,3 +211,31 @@ certificates (cost 500 to 11,000).
 
 Running total: **45 of the 212 machines** (19 + 6 + 8 + 12), all in
 `4x2-extent-pass.tsv` rows 720 to 764.
+
+### 9. The refine lane's seven V' misses, and the 32 it decides [ran, kernel]
+
+The refine lane (merged to main, `4x2-refine.md` section 5) found 7 sides
+where Extent's A passes with run classes once V' is skipped, the obstacle
+a tail word whose visit never comes back (on `1LB---_1LC1RD_0RD0LA_1LC0RB`
+L, C on `[1]` is a translated cycler going down), and proposed simulating
+exact tail words: that is `Cert.sim` (section 7). With their run classes
+and `sim = 1` or 2 at K = 3, **5 of the 7 pass** (`runsim.py`, scratch).
+Two of those machines were already rows here (from their other side); the
+other three are rows 765 to 767 (`Part91`, 14 s; axioms `propext`,
+`Quot.sound`): `---0LB_1RC1LD_1RD0LC_1LA0RC` R, `---0LB_1RC0LC_1LA0RD_1RB1RC`
+L (whose other side is one of section 3's seven whose visits never end) and
+`1LB---_1LC1RD_0RD0LA_1LC0RB` L. The other two,
+`---0LB_1LC1RD_1RB0LD_1LA0RB` L and `1LA1RB_1LC0RA_1RA0LD_1LB---` L, fail
+"a sub-visit after unbounded growth" at K up to 6 (the second is decided
+here from its R side anyway).
+
+`runcert.py` reads `extcert.parse_row`, which now has the sim column; its
+`--emit` takes it (with sim 0 its parts are byte-identical to main's, and
+the first 719 rows of `4x2-extent-pass.tsv` emit byte-identically too).
+`ExtentRunBatch` rebuilds under the new checker (42 s wall, 4.3
+CPU-minutes).
+
+32 of the 212 are in `4x2-run-pass.tsv`; they are out of
+`4x2-tailsfree-pass.tsv` now (185 sides, 180 machines). 6 of them are
+also rows here, decided independently. Of the 180, this lane's rows 720 to
+767 decide **42**; 138 machines are left.
