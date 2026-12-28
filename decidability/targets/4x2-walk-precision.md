@@ -230,6 +230,37 @@ in `walkcert.py`. `#print axioms` on a decided theorem: `propext`,
 are read). `lake build WalkWBatch` checks the pass list
 [`4x2-walkw-pass.tsv`](../data/4x2-walkw-pass.tsv).
 
+The list holds the 60 machines the ranked walk takes at K = 11 that are
+still open; all 60 were checked on jobe (`lake env lean` on the emitted
+parts, 1 to 131 s a part of ten, up to 7 GB; ten single modules for the
+first part, 1 to 42 s each). The 61st, `0LB---_1LB0LC_1LA0RD_1RD0RC`
+(539 keys, 24,126 outcomes, a glider of 208), passed 12 GB before it
+finished and is left out. The whole batch is some 10 CPU-minutes.
+
+At K = 13 (bounds to [-20, 20], timeout 300 s) the ranked walk was run on
+561 of the 589 open ones it does not take at 11: 16 pass, all of them among
+the 26 that the plain walk takes at 13 or 15 (acyclic walks), 12 time out.
+So the ranking's gain is at K = 11; at larger K the passes are the plain
+walk's.
+
+### Counts (against the 850 A fails, the 387 within, and the 650 still open)
+
+| idea | the 850 | the 387 | open (650) | kernel |
+|---|---|---|---|---|
+| ranked walk, K = 11 (`walkw.py`) | 68 | 32 | 61 | 60 (`WalkW`) |
+| plain walk at K = 13 or 15 | 26 | 16 | 26 | 25 (`Walk`) |
+| both, union | 92 | 46 | 85 | 83 |
+| ranked walk, K = 9 / K = 13 | 0 / 16 (in the 26) | | | |
+| run tokens, tail automata, exact prefixes, relational tokens | not swept: none takes zigzag 7 or the growing examples | | | |
+| tail-automaton counts (`walkwD.py`) | 1 of 30 sampled | | | |
+
+Zigzag 7 falls to none of them (the ranked walk at K = 11 and 13 finds a
+cycle of weight at least 0 through `B:1000101000000`, `D:0001000101010`, ..).
+
+Scratch: the sweeps, probes and logs of this lane are in the session
+scratchpad (`lane-precision/`) and on jobe in `~/scratch/utmost-precision/`
+(with a copy of `lean/` used for the checks).
+
 ### Larger K over the 850 (jobe) [ran]
 
 `walkref.analyze` with translated cyclers at K = 13, then K = 15 where 13
@@ -238,9 +269,11 @@ fails (timeout 300 s each): 18 pass at 13 and 8 more at 15, **26 of the
 open after the trail family. They are plain `Walk.Cert`s: the pass list is
 [`4x2-walkK-pass.tsv`](../data/4x2-walkK-pass.tsv) in `walkcert.py`'s format
 (window 8), for `walkcert.py --emit` beside the other two lists. Kernel
-checks: all 26 by `walkcert.py --test` modules (10 on the Mac in 2 minutes,
-16 on jobe; the largest certificate, `---0LB_1RC0LD_0RB1LD_0LA1LB` at
-K = 15, has 4,313 keys and 91,295 outcomes).
+checks, by `walkcert.py --test` modules: 25 of the 26 pass (10 on the Mac
+in 2 minutes, 15 on jobe in 1 to 27 s each, at most 2.5 GB). The 26th,
+`---0LB_1RC0LD_0RB1LD_0LA1LB` at K = 15 (4,313 keys, 91,295 outcomes), was
+still running at 459 s and 12.8 GB when a watchdog stopped it; it is left
+out of the list.
 
 ### The 850 by probe class [ran]
 
