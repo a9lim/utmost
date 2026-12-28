@@ -736,9 +736,9 @@ table or from traces), **guess**.
 | 1 | `0LA1LB_1RC1LA_1RD0RC_1RA---` | 3 by 1 | decided (lean) |
 | 2 | `---1LB_0LC1LD_0RD0LA_1RC0LD` | 23 by 13 | open |
 | 3 | `0LA0RB_1RA1LC_0LD---_1LB0LD` | 205 by 18 | open |
-| 4 | `---1LB_1LC0LB_1RD0LA_0RD1RC` | 1 by 3 | open, macro rules written |
+| 4 | `---1LB_1LC0LB_1RD0LA_0RD1RC` | 1 by 3 | open: reduced to one nested recursion ([`4x2-zigzag4.md`](4x2-zigzag4.md)) |
 | 5 | `0LA0RB_1RA0LC_1LD---_1LB0LD` | 2 by 6 | open |
-| 6 | `---0LB_1LC1RD_1LA1LC_1RB0RB` | 5 by 6 | open |
+| 6 | `---0LB_1LC1RD_1LA1LC_1RB0RB` | 5 by 6 | proof sketch, checked by computer ([`4x2-zigzag6.md`](4x2-zigzag6.md)) |
 | 7 | `0LB1LC_1LA0RD_1LB---_1RB0RB` | 43 by 29 | open |
 | 8 | `---0LB_0LC1RC_1LA0RD_1RD1RC` | (not needed) | decided (lean) |
 
@@ -989,7 +989,10 @@ docket machines in the core that is 2 and 3; of the 13 left open, machine
 
 ### What is left
 
-Six zigzags: 2, 3, 4, 5, 6, 7. For 4, 5 and 6 the closed set is small and
+Six zigzags: 2, 3, 4, 5, 6, 7 (2026-12-27: 6 has a proof sketch, every step
+checked by computer, in [`4x2-zigzag6.md`](4x2-zigzag6.md); 4 is reduced to
+whether one nested recursion is total, [`4x2-zigzag4.md`](4x2-zigzag4.md)).
+For 4, 5 and 6 the closed set is small and
 looks one way or nearly, so the mirror image of `reaches_of_blank_right`
 applies and what is missing is the induction on the other half-tape. For
 2, 3 and 7 nothing beyond the tables above was read.
