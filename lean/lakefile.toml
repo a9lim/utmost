@@ -53,6 +53,12 @@ name = "M3N2Core"
 [[lean_lib]]
 name = "M4N2Core"
 
+# The class (4, 2) with nothing assumed: `Decidability.M4N2.Class` imports
+# `Generated.M4N2Core.Closed`, which `lake exe enum emit 4 …` writes only when
+# no chunk is a gap or lists a hole. Not a default target.
+[[lean_lib]]
+name = "M4N2Class"
+
 # `lake exe enum plan 3` lists the tables the walk of `Utmost/Enumerate.lean`
 # reaches, with the route that takes each, and `lake exe enum emit 3 …` writes
 # the chunks. Not a default target.

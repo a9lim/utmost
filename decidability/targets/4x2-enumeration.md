@@ -405,3 +405,42 @@ Kept as the work went, newest last.
   CPU-s; the factor of 5.7 is the typings and tables written into the rows
   (6,869 `T`, 158 `C`, 15 `S`, 1 `W`). The weights predicted 151 s, so they
   are 35% low here, as they were before.
+- **`Decidability.M4N2.ByCore` over a `(4, 2)` slice** [R]: the slice emitted
+  as `Generated.M4N2Core` (10 chunks at the default weight, 2 holes) and
+  `lake build M4N2Core`: the theorems of the class under `OpenDecided`
+  build on the new `M3N2Core` (15 s wall). `c4` on `propext` and
+  `Quot.sound`. A new module `Decidability.M4N2.Class` (Lake target
+  `M4N2Class`) states `decidedBy` with nothing assumed, from
+  `Generated.M4N2Core.closed`; it typechecks against a stand-in for that
+  module, and does not build until the emitter writes the real one.
+- **Heavy certificates** [R]: `utmost rank M 2 --certs FILE --split-out
+  PROVED --lean MODULE --lean-root ROOT [--split-weight W]` (new) searches
+  nothing and gives every certificate of `FILE` the split modules of
+  `src/cell.rs` (`<MODULE>.Split<code>`, checks cut at `W`, 150,000 if not
+  given) and a line in `PROVED` in the format of `--proved`. `enum emit`
+  writes the certificates it leaves as heavy holes to `heavy-out=FILE`, and
+  a second `emit` with `proved=PROVED` files those tables by theorem
+  (`filed`, `via` if the certificate is for another machine of the orbit).
+  Tried with `heavy=10000` on the slice: 4 heavy, 3 of them (10.6 to 26 KB)
+  split at `--split-weight 20000` into 21 modules, and the three tables
+  pass as `.filed` (23 CPU-s for all 87 modules). The fourth, 312 KB, was
+  left out for the Mac's sake; the split checks are those `M2N3` builds
+  with (pieces of 1.1 to 2.7 GB).
+- **Elaboration counts too.** The first calibration of `walk` rows stopped
+  at `maxHeartbeats` in the elaborator, on the `def` of 72 certificates
+  (862 KB). Emitted chunk `def`s and probes now set `maxHeartbeats 0` as
+  well as their theorems. Elaborating those 72 terms alone takes 17 s of
+  the 34 s their probe takes; for 64 `trail` terms it is 4 s of 56, for 66
+  `rank` terms 0.8 s of 38.
+- **Calibration of `(4, 2)`** [R], on the sample of every thousandth table
+  (`enum plan 4 step=1000`, 9,991 tables, 4 s wall) and its 69 tables of the
+  core (`utmost rank` certifies 67 at 20 s, `enumcerts.py trail` 64; no
+  walk machine falls in the sample, so `walk` was calibrated on 72 of the
+  969 of its pass list, 203 of which are not least normal forms and go in
+  by `via`). Per row, kernel and elaboration together: `T` 19 ms, `C`
+  32 ms, `S` 1.17 s, `pushdown` 1.4 ms, `frontier` 1.6 ms, `dead-halt` at
+  2 to 8, 3.5 to 16 ms; `rank` 580 ms (6,588 units a KB), `trail` 875 ms
+  (5,840 a KB), `walk` 479 ms (799 a KB). The certificate probe of the
+  first run held a 455 KB certificate and reached 29 GB before it was
+  stopped; `calibrate` now leaves out what `heavy` leaves out. These costs
+  are the defaults for four states now.
