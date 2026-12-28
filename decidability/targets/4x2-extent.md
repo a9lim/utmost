@@ -399,3 +399,61 @@ wall, 134 CPU-s, 7.6 GB peak; Part0, 1, 26 and 52 of the old rows in the
 new format pass (48 CPU-s). The whole batch from scratch is some 25
 CPU-minutes, with the 32 GB part (the 1.25 MB certificate of
 `1LA0RB_1RC0LC_1LD0RA_1LB---`) as before.
+
+### 15. Visits measured by weight first [lean, ran, kernel]
+
+Most extent sides that fail V' fail by "a sub-visit after unbounded
+growth" or "a call cycle without net descent": a visit makes a sub-visit
+on a word longer than its own, so no measure by extent falls. Often the
+word has fewer 1s, or fewer of some cell on some class. `ExtentSamples.m6`
+(`---0LB_1LC1LB_1RD0RA_1RB0RC`, left): from B on `1 u` the visit goes on
+to `u`, comes back in A with `u` grown to `u'`, turns its own 1 into a 0
+and visits `u'` from B (`1111011` gives `00101101`, longer with fewer 1s).
+
+Lean (`Utmost/Extent.lean`, commit `0967733`; axioms `propext`,
+`Quot.sound`):
+
+- `Cert.wv`. With it the measure of visits on tails is lexicographic:
+  stratum, then the word's weight `muW` (`wm`), then `ext * B + pot`
+  (`visitR` on the stratum, `visitRW` on the weight, `visitR_in` on the
+  rest).
+- `trefs` carries `z`, a bound on the weight past the prefix of the word
+  below against the visit's word past its key's prefix: `hw` to start, then
+  the table's bounds added (`WalkW.wadd`). `wdl` turns it into a bound on
+  the whole word's weight against the visit's (`muW_ma`: a word weighs its
+  prefix on top of the class of the rest, plus the rest). `edgeOK` takes it:
+  a lower stratum, or with `wv` a word at least one lighter, or a word no
+  heavier (anything, without `wv`) with the old `muOK`.
+- `cell_gen` threads `z` beside the growth `g`, with the invariant
+  `Ok (muW (Lb.drop |a|)) w0 z`; the `refs` users pass `none`.
+- Old certificates: `wv := false`, the old check.
+
+`extcert.py`: `Machine(..., wt=W, vw=True)`; `potential` tracks the bound
+in its states and makes an edge free when the weight falls, the old edge
+when it stays, a lower stratum when it may rise. The pass list's seventh
+column is `vw` or `-`.
+
+Sweep (`vwprobe`, on jobe, 8 processes at nice 10, about 25 minutes in
+all; `decidability/data/4x2-extent-weighted-sweep.tsv`): K = 3, 5, the
+candidate classes of `--search` with up to 8 classes, the weights 0s, 1s,
+extent and every 0/1 weight on up to 4 classes, 40 s a side.
+
+- 386 V'-failing sides of the 204 open machines with no A-failing side:
+  **34 machines**.
+- 379 V'- or W-failing sides of machines whose other side fails the walk:
+  **34 more**.
+- Of the 68, 60 need `wv`. The other 8 pass with ranked weights at a K and
+  class structure the §14 sweep never tried on that side.
+- The weights: the 1s on two classes ($/+, 30), one 0/1 weight on 4
+  classes (25), the 0s (11), others (2).
+
+Kernel [ran]: rows 637 to 704 are in Part58 to Part63, which pass (164
+CPU-s in all, 2.9 GB peak); Part0 and Part30 pass in the new format. A
+certificate with `wv` switched off, or with its weights zeroed, fails.
+
+The class run's holes after its third emission are 529 orbits
+(`4x2-holes.tsv` on the class lane's branch). Under states permuted and
+the tape reflected, 69 of the 100 rows added here are in those orbits: 18
+of the ranked walk's, 51 of the weighted measure's. The other 31 orbits
+were closed meanwhile by other lanes, and none of the first 604 is a hole.
+21 holes are in orbits outside `4x2-core-open.tsv`.
