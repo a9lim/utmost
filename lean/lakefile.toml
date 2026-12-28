@@ -93,3 +93,10 @@ name = "WalkWBatch"
 # `decidability/docket4x2/extcert.py --emit` writes. Not a default target.
 [[lean_lib]]
 name = "ExtentBatch"
+
+# The sides of `decidability/data/4x2-run-pass.tsv`, each with a certificate of
+# the extent family (`Utmost/Extent.lean`) whose classes are run classes,
+# checked in the kernel. `ExtentRunBatch.lean` imports `Generated.ExtentRun`,
+# which `decidability/docket4x2/runcert.py --emit` writes. Not a default target.
+[[lean_lib]]
+name = "ExtentRunBatch"
