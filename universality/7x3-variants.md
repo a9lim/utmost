@@ -93,3 +93,79 @@ halting there is decidable. Interaction needs packets of different widths
 whose displacements close again (a chunk with three zeros next to one with
 one: `9 + 11 = 20` bits, the middle chunk straddling two emissions), the
 "displacement the cell to its left left open" of the `(13, 2)` proof.
+
+## 5. `V37b` as a self-describing staircase **[hand, ran]**
+
+Draw the whole stream (the initial word, then everything appended) as a
+monotone lattice path `Γ`: `t` a step right, `s` a step up. The `i`-th `t`
+ends at the corner `c_i = (i, A(i))`, `A(i)` the `s` before it. Its group
+emits `t^(q − a) s`, so after it the stream has `X0 + Q(i) − A(i)` `t` and
+`S0 + i` `s` (`X0`, `S0` the letters of the initial word, `Q` the prefix sum
+of the program from the start pointer). So
+
+    Γ is carried into itself by   Φ(x, y) = (X0 + Q(x) − y,  S0 + x),
+
+and the run halts exactly when the image would step left (`a > q`).
+Checked exactly on 389 streams of 200 groups
+(`/tmp`-style probe, folded into the notes only): the `(S0 + i)`-th `s` of
+the stream has `X0 + Q(i) − A(i)` `t` before it, every time.
+
+Write `Q(x) = μx + e(x)`, `μ = σ/P` the mean of the program and `e` periodic
+and bounded. Then `Φ` is the linear map `M = [[μ, −1], [1, 0]]` (determinant
+1, trace `μ`) plus a translation and a bounded error. Three regimes:
+
+- **`μ < 2`: elliptic, and every run ends.** `M` is a rotation by
+  `arccos(μ/2) ≤ π/2` in a suitable norm. A non-halting run has every
+  `a ≤ max q`, so `Γ` is a staircase with bounded `s`-runs and the
+  `Φ`-image of a corner is a bounded distance from another corner. Follow a
+  far corner of an infinite `Γ` through `Φ`: within about `π / arccos(μ/2)`
+  steps the rotation carries it out of the quadrant by more than the
+  accumulated error, while `Φ` keeps it on `Γ`. So `Γ` is finite: the run
+  halts or empties. In table terms (`j = q + 1` ones a run), **a `V37b`
+  program with fewer than three ones per run on average decides itself.**
+  [hand, a sketch; ran: 3,000 random sub-critical programs and queues, every
+  one halts (2,944) or empties (56), none cycles or runs on.]
+- **`μ = 2`: parabolic.** `M` is a shear along `(1, 1)`, so the queue grows
+  linearly and the vacuum `α ≡ 1` is the diagonal. Holes and doubles are
+  kinks of `Γ` that the shear moves at speeds set by their offset. Random
+  critical programs: 1,406 halt, 45 run on, 28 cycle, 21 empty of 1,500.
+- **`μ > 2`: hyperbolic.** `Γ` follows the expanding eigenline (slope
+  `1/λ`, `λ` the larger root of `λ² − μλ + 1`), and a deviation `δ` at `x`
+  reappears as `δ/λ` at `λx`: the shape of `Γ` above a given height is a
+  Pisot-like contraction of the shape below, plus the program's bounded
+  error. The data survives (the map is injective) only in the rounding, as
+  digits in base `λ` do. Random super-critical programs: 876 halt, 615
+  outgrow the cap, 9 empty of 1,500.
+
+So `V37b` is a one-slope map too, the family the Collatz lane
+(`collatz-route.md` section 6) put strict Grill Tag in, with one difference:
+strict Grill Tag merges twins and keeps one point, while `V37b` moves a
+whole staircase and forgets nothing. Universality would have to live in the
+super-critical rounding or in the critical shear's particles; I found a
+mechanism for neither.
+
+## 6. Defects in `N0`, `N1`, `M0` under a dead entry **[hand]**
+
+The Collatz lane's closed form for `N0` (`collatz-route.md` section 6,
+`scripts/collatz/n0form.py`) is section 1's form with base `1^k` and marker
+`1`. Two consequences of it, which hold for `N1` and `M0` the same way:
+
+- **A defect is global.** Every bit's emission lands at the prefix sum of
+  the runs plus the number of markers before it (section 1). One missing or
+  extra marker shifts every later bit by one cell, so every later dead entry
+  is met by the wrong bit (a dead entry takes a zero exactly, adjacent dead
+  entries can't both be fed). Information has to sit in neutral pairs, a
+  marker taken out and another put back, so that only the stretch between
+  them is shifted.
+- **Pairs widen.** The stretch between the two ends of a pair is multiplied
+  by the runs it crosses (the "no contraction" of the Collatz lane), so a
+  pair that fits between two dead entries this pass doesn't next pass,
+  unless every run under it is 1. Where every run is 1 the systems are the
+  bit queue (`N0` on 1s, `N1` on 0s), and the dead entries are what makes
+  them halt. So localized information can live only in stretches of runs
+  of exactly one, between dead entries it must never cross, and everything
+  that grows (section 4's survivors) grows as equal-width packets, which is
+  a tree. That is not a proof that these systems are decidable, but it is
+  the obstruction a reversible counter machine compiled into them would
+  have to get around: its counters can't be the queue length (section 1's
+  sizes are autonomous) and can't be defect positions without widening.
