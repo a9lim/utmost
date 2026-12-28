@@ -2,9 +2,10 @@
 
 Started 2026-12-27. The argument that decides zigzag 6
 ([`4x2-zigzag6.md`](4x2-zigzag6.md), Lean: `Decidability.M4N2.Docket.Zigzag6`)
-uses only three facts about that machine, each a finite check. Run over the
-5,836 uncertified core machines it takes 668, 207 of them with no trail
-that passes ([`4x2-trail.md`](4x2-trail.md)). Prototype:
+uses only three facts about that machine, each a finite check. With the
+first one widened to allow a finite set of tails (below), it takes 969 of
+the 5,836 uncertified core machines when run over them, 333 of them with
+no trail that passes ([`4x2-trail.md`](4x2-trail.md)). Prototype:
 [`walkabs.py`](../docket4x2/walkabs.py), sweep
 [`walksweep.py`](../docket4x2/walksweep.py), list
 [`4x2-walk-pass.tsv`](../data/4x2-walk-pass.tsv). Marks: **[lean]**,
@@ -14,13 +15,19 @@ that passes ([`4x2-trail.md`](4x2-trail.md)). Prototype:
 
 Visits go to the left (the mirror image is the same with sides exchanged).
 
-- **V, visits end.** A visit on an all-blank half-tape halts, or it reaches a
-  fresh blank (everything deeper blank) in a state whose moves on blanks all
-  go left, for ever (an *escape*). And the cell process of a visit has no
-  cycle: at a cell, the state the head arrives in, the symbol, and the states
-  sub-visits can come back in allow only finitely many sub-visits. Then by
-  induction on the length of the word below the head, every visit halts,
-  escapes, or comes back without having read past its word.
+- **V, visits end.** Let the *tails* `R` be the least set of words (trailing
+  blanks dropped) that holds the blank word and every word left by a visit on
+  a tail (from a left-entered state, blanks beyond the word). Each such visit
+  has to halt, come back, or reach a fresh blank (everything deeper blank)
+  in a state whose moves on blanks all go left, for ever (an *escape*), and
+  `R` has to be finite. Also, the cell process of a visit has no cycle: at a
+  cell, the state the head arrives in, the symbol, and the states sub-visits
+  can come back in allow only finitely many sub-visits. Then by induction on
+  `|w|`, every visit on `w u` with `u` in `R` halts, escapes, or comes back
+  leaving `w' u'` with `|w'| = |w|` and `u'` in `R`. The base case is the
+  finite check on `R`, and every word is `w` followed by the blank tail. For
+  zigzag 6, `R` holds only the blank word: no visit reads past its word and
+  comes back. For 772 of the 969 that is so. The rest have 2 to 64 tails.
 - **W, the run walks right.** The cell process of a cell reached from the left
   has no cycle either. So every run halts, escapes in a visit, or its head
   reaches the blank part to the right of everything.
@@ -43,22 +50,22 @@ prefixes all start `0 1 1`, and at most 6 steps to it.
 | | machines |
 |---|---|
 | uncertified core | 5,836 |
-| walk, K = 7 | 599 |
-| walk, K = 9 more | 40 |
-| walk, K = 11 more | 29 |
-| walk, in all | 668 (402 to the left, 266 to the right) |
+| walk, K = 7 | 888 |
+| walk, K = 11 more | 81 |
+| walk, in all | 969 (552 to the left, 417 to the right) |
+| of them with one tail (the blank word) | 772 |
 | trail passes (Typed check 2) | 3,487 |
-| both | 461 |
-| trail or walk | 3,694 |
+| trail or walk | 3,820 |
 
-Of the 1,060 with neither a trail table nor a walk, 808 fail V on both sides
-(a visit on blanks comes back, or a cell process has a cycle) and 246 fail A
-on one side at K = 7 (of the 566 machines that fail A, K = 9 takes 40 and
-K = 11 takes 69 in all). Each sweep takes seconds.
+Before tails (`R` = blank only) the walk took 668, 207 beyond the trail.
+Where it fails, counting the two sides of every machine: more than 64 tails
+(5,195), a visit on a tail that does not end in 5,000 steps (2,688), a visit
+cell process with a cycle (2,100), A at K = 7 (754), and a walk cell process
+with a cycle (47). Each sweep takes seconds.
 
 Zigzag 7 fails A at every K tried, up to 16 (see [`4x2-zigzag7.md`](4x2-zigzag7.md)):
-its visits read through 0-runs of any length. Zigzags 4 and 5 fail V,
-because their visits read past the word and come back.
+its visits read through 0-runs of any length. Zigzags 4 and 5 fail V:
+their visits read past the word and come back with ever longer tails.
 
 ## Lean [open]
 

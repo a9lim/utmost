@@ -4,10 +4,13 @@
 Notes: ../targets/4x2-zigzag6.md and 4x2-zigzag7.md. Visits go to the left; pass --mirror
 for a machine whose visits go to the right. The argument this checks:
 
-  V  A visit to the left on the all-blank word halts or escapes (runs left for ever), and
-     the cell process of a visit is acyclic (finitely many sub-visits per cell). Then, by
-     induction on the length of the word below the head, every visit halts, escapes, or
-     comes back without having read past the word.
+  V  The tails R: the least set of words holding the blank word and closed under visits
+     (each visit on a tail, blanks beyond it, halts, escapes -- runs left for ever over
+     blanks -- or comes back, leaving a tail) is finite; and the cell process of a visit is
+     acyclic (finitely many sub-visits per cell). Then, by induction on the length of w,
+     every visit on w u with u in R halts, escapes, or comes back leaving w' u' with
+     |w'| = |w| and u' in R. Every word is w followed by the blank tail. (R = {blank} is
+     the case where no visit reads past its word and comes back.)
   W  The cell process of a cell reached from the left is acyclic, so the run is a walk to
      the right: it halts, a visit escapes, or the head reaches the blank right part.
   A  Over blanks the walk is a map on left words. Its abstraction keeps the first K cells
@@ -57,6 +60,37 @@ def blank_visit(T, q, steps=200):
         if pos < 0: return 'R'
     return '?'
 
+def tail_set(T, lent, cap=64, steps=5000):
+    """The tails: the least set R of words (trailing blanks dropped) holding the blank word and
+    every word a visit on a word of R leaves. Each such visit (from a left-entered state, blanks
+    beyond the word) must halt, escape, or come back. Returns (R, base) or (None, why); base[q]
+    holds the outcomes of the visit from q on the blank word that are not a come-back."""
+    R = {(): None}; todo = [()]; base = {q: set() for q in lent}
+    def strip(t):
+        t = list(t)
+        while t and t[-1] == 0: t.pop()
+        return tuple(t)
+    while todo:
+        u = todo.pop()
+        for q0 in lent:
+            tape = list(u) + [0] * 4; pos = 0; q = q0; r = None
+            for _ in range(steps):
+                if pos >= len(tape): tape += [0] * 16
+                if all(x == 0 for x in tape[pos:]) and left_forever(T, q): r = 'E'; break
+                a = T[(q, tape[pos])]
+                if a is None: r = 'H'; break
+                tape[pos] = a[0]; pos += 1 if a[1] == 'L' else -1; q = a[2]
+                if pos < 0: r = 'R'; break
+            if r is None: return None, 'a visit on a tail does not end'
+            if r == 'R':
+                v = strip(tape)
+                if v not in R:
+                    if len(R) >= cap: return None, 'more than %d tails' % cap
+                    R[v] = None; todo.append(v)
+            elif u == ():
+                base[q0].add(None if r == 'H' else 'E')
+    return R, base
+
 def acyclic(T, entry, back):
     color = {}
     def dfs(u):
@@ -75,17 +109,14 @@ def analyze(spec, K, out=print):
     S_ = 'ABCDEFGH'
     lent = sorted({a[2] for a in T.values() if a and a[1] == 'L'})
     rent = sorted({a[2] for a in T.values() if a and a[1] == 'R'})
-    base = {}
-    for q in lent:
-        b = blank_visit(T, q)
-        if b not in 'HE': return 'V fails: visit from %s on blanks %s' % (S_[q], {'R': 'comes back', '?': 'unclear'}[b])
-        base[q] = None if b == 'H' else 'E'
+    R, base = tail_set(T, lent)
+    if R is None: return 'V fails: ' + base
     if not acyclic(T, lent, rent): return 'V fails: visit cell process has a cycle'
     if not acyclic(T, rent, rent): return 'W fails: walk cell process has a cycle'
     tr = lambda p: p[:K]
     WORDS = [p for n in range(K + 1) for p in itertools.product((0, 1), repeat=n)]
     S = {(q, p): set() for q in lent for p in WORDS}
-    for q in lent: S[(q, ())].add(base[q])
+    for q in lent: S[(q, ())] |= base[q]
     heads = lambda p: [(p[0], p[1:])] if p else [(0, ()), (1, ())]
     def proc(q, x, rest):
         """cell process at a cell holding x, entered in q, with abstract word rest below"""
