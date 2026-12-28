@@ -234,7 +234,7 @@ const USAGE: &str = "usage: utmost rank <SPEC> | <M> <N> [--from FILE] [--out FI
                    [--file-chunks J] [--split-weight W] [--row-weight W]
                    [--family-term TERM]
                    [--family-import MODULE]... [--proved FILE]... [--allow-missing]
-                   [--exempt PATTERN]... [--time-limit SECONDS]
+                   [--exempt PATTERN]... [--time-limit SECONDS] [--split-out FILE]
 
 Find a closed regular set of configurations that never halt (as `utmost
 decide` does) and a rank that falls at every step outside it: a list of
@@ -294,6 +294,13 @@ separated by tabs (blank lines and lines that start with `#` are skipped). A
 machine without a certificate or a theorem stops the emission unless
 --allow-missing is given; then the chunk it belongs to fails its check and the
 others can still be built. The counts go to standard error.
+
+--split-out FILE, with --certs, --lean MODULE and --lean-root DIR, searches
+nothing and emits no table: every certificate read gets the modules of a
+certificate checked in pieces, <MODULE>.Split<code> under DIR, cut at
+--split-weight (150000 if not given), and FILE gets one line a machine in the
+format --proved reads. That is how a certificate too heavy for one kernel
+computation enters a table that `lean/Enum.lean` emits (its `proved=`).
 
 --time-limit SECONDS bounds the time spent on one machine, so that a slow one
 cannot hold up a list: when it has passed, no further closed set is tried and
@@ -358,6 +365,7 @@ pub fn run(args: &[String]) -> Result<(), String> {
     let mut proved_files: Vec<String> = Vec::new();
     let mut exempt: Vec<String> = Vec::new();
     let mut time_limit: Option<f64> = None;
+    let mut split_out: Option<String> = None;
     while i < args.len() {
         let flag = args[i].as_str();
         i += 1;
@@ -420,6 +428,7 @@ pub fn run(args: &[String]) -> Result<(), String> {
             "--family-term" => family_term = Some(val.clone()),
             "--family-import" => family_imports.push(val.clone()),
             "--proved" => proved_files.push(val.clone()),
+            "--split-out" => split_out = Some(val.clone()),
             _ => return Err(format!("unknown flag '{flag}'")),
         }
         i += 1;
@@ -452,7 +461,10 @@ pub fn run(args: &[String]) -> Result<(), String> {
     if !exempt.is_empty() {
         return Err("--exempt goes with one machine".into());
     }
-    if lean.is_some() && (tables.is_some() || sample > 1 || slice.1 > 1) {
+    if split_out.is_some() && (lean.is_none() || lean_root.is_none() || cert_files.is_empty()) {
+        return Err("--split-out needs --certs, --lean and --lean-root".into());
+    }
+    if lean.is_some() && split_out.is_none() && (tables.is_some() || sample > 1 || slice.1 > 1) {
         return Err(
             "--lean for a class needs every machine of it: drop --from, --sample and --slice"
                 .into(),
@@ -505,6 +517,36 @@ pub fn run(args: &[String]) -> Result<(), String> {
                 }
             }
         }
+    }
+
+    if let (Some(path), Some(module), Some(root)) = (&split_out, &lean, &lean_root) {
+        let max = if layout.split_weight == u64::MAX {
+            150_000
+        } else {
+            layout.split_weight
+        };
+        let mut codes: Vec<u128> = stored.keys().copied().collect();
+        codes.sort_unstable();
+        let mut lines = String::new();
+        for code in &codes {
+            let (modules, p) = cell::split_modules(&stored[code], module, max);
+            // Named by the certificate's own module, so that the check for
+            // part modules left over looks only at its own directory.
+            write_modules(root, &p.import, &modules)?;
+            lines.push_str(&format!(
+                "{}\t{}\t{}\t{}\n",
+                p.table.to_machine().format_standard(),
+                p.decider,
+                p.theorem,
+                p.import
+            ));
+        }
+        std::fs::write(path, lines).map_err(|e| format!("{path}: {e}"))?;
+        eprintln!(
+            "split {} certificates into modules under {root}; their theorems are listed in {path}",
+            codes.len()
+        );
+        return Ok(());
     }
 
     // The machines with a theorem of their own, by code. One that is not a

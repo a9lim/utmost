@@ -92,22 +92,28 @@ simulates until the run halts, escapes, or meets the glider; the decider and
 the theorem rest on `propext` and `Quot.sound`. Certificates come from
 [`walkcert.py`](../docket4x2/walkcert.py), which recomputes what
 `walkabs.py` checks. A `Walk.Cert` holds the side (`mirror`, through
-`TM.reflect`), K, the escape states, a rank of each (state, symbol), the
+`TM.reflect`), K, the escape states, the
 tails with the fuel to simulate visits on them, the table of visit outcomes
-(halts kept and escapes dropped, only the keys the walk looks up, closed
-under the table's own lookups), the glider, and the other walk nodes with
+(halts kept and escapes dropped, only the keys the walk and the cell
+processes from the empty prefix look up, closed under the table's own
+lookups), the glider, and the other walk nodes with
 their depths. Keys, glider, nodes and each key's outcomes sit in search
 trees numbered by `Walk.code`; lookups that go astray find nothing, so the
 trees' order is never proved.
 
 - **V.** `tailOK` simulates every visit on every tail (`bsim`) and checks
   that it halts, escapes or leaves a tail, and that the table covers it.
-  `rankOK` makes the rank fall along every sub-visit edge, which is the
-  acyclicity of both cell processes in one check (every rank in the 969 is
-  at most 2). `tableOK` closes each key under the abstract cell process
-  `proc`. `visit` is the induction on `|w|` for visits on `w u`, carrying
-  `u ∈ R`, with the tails as the base case; `cell_lands` is the step, by
-  induction on the rank.
+  `procOK` asks that the cell process from every (state, symbol), read
+  through the table from the empty prefix (`refs`), end within the fuel
+  `m * n + 1`: a sub-visit comes back only as the table holds, so this is
+  the acyclicity of both cell processes in one check. Until 2026-12-27 it
+  was a rank on (state, symbol) falling along a return in *every*
+  right-entered state; reading the returns through the table adds 350
+  machines ([`4x2-remaining.md`](4x2-remaining.md)). `tableOK` closes each
+  key under the abstract cell process `proc`. `visit` is the induction on
+  `|w|` for visits on `w u`, carrying `u ∈ R`, with the tails as the base
+  case; `cell_lands` is the step, by induction on the fuel of a `refs` that
+  succeeds at a prefix of the word below.
 - **W.** `arrive`: by induction on the cells right of the head, each one
   visited by `cell_lands` at any word (any word is itself followed by the
   blank tail).
@@ -122,13 +128,18 @@ Checked in the kernel:
   four new machines: 28 tails with an empty glider, mirrored with escapes,
   mirrored with K = 11, and mirrored with 56 tails. Against a plain run on
   every tape of up to 6 cells from every state (3,000 steps), the five
-  deciders disagree nowhere.
+  deciders disagree nowhere. Since the later widenings
+  ([`4x2-remaining.md`](4x2-remaining.md)) also `m5`, `m6` (cell processes
+  read through the table) and `m7` (translated cyclers as escapes).
 - `lake build WalkBatch` (not a default target): all **969** machines of
   [`4x2-walk-pass.tsv`](../data/4x2-walk-pass.tsv), emitted by
   `python3 decidability/docket4x2/walkcert.py --emit decidability/data/4x2-walk-pass.tsv lean`
   as 20 modules of 50 under `lean/Generated/Walk/` (gitignored). 38 jobs,
   40 to 55 s wall and 7 to 9 CPU-minutes on an M5 Max, at most 3.7 GB per
-  process.
+  process. With the 466 of
+  [`4x2-walkref-pass.tsv`](../data/4x2-walkref-pass.tsv) after them
+  (`--emit` with both lists, comma-separated): **1,435** machines, 29 parts,
+  82 s wall, 13.8 CPU-minutes.
 
 `Zigzag6.lean` stays as the hand proof the family generalizes.
 

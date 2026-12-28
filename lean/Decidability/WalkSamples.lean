@@ -1,7 +1,7 @@
 import Utmost.Walk
 
 /-!
-# The walk family on five machines
+# The walk family on eight machines
 
 `Utmost.Walk` decides a machine whose visits to one side end, whose run
 walks to the other, and whose walk over blanks a prefix abstraction takes
@@ -17,9 +17,18 @@ checks run in the kernel. No frontier cell rests on this file.
   glider: every walk over blanks halts or escapes. `m2` has its visits on
   the right (`mirror`) and two states that escape. `m3` is mirrored, with
   escapes and `K = 11`. `m4` is mirrored with 56 tails and `K = 11`.
+- `m5` and `m6` are among the 350 that need the cell processes read
+  through the table (`Walk.procOK`; `decidability/data/4x2-walkref-pass.tsv`,
+  `decidability/targets/4x2-remaining.md`): with a sub-visit allowed to come
+  back in any state a move to the right enters, their cell processes have a
+  cycle. `m6` is mirrored, `K = 11`, and its cell processes are the deepest
+  of the 350 (five sub-visits).
+- `m7` is among the 116 more that need translated cyclers as escapes
+  (`Walk.Cert.tcs`): visits on some of its tails never come back, and run
+  deeper for ever in a cycle of a few steps with 8 cells behind the head.
 
-`lake build WalkBatch` checks all 969 machines of the pass list the same
-way; its modules are emitted, not committed (`WalkBatch.lean`).
+`lake build WalkBatch` checks all 1,435 machines of the two pass lists the
+same way; its modules are emitted, not committed (`WalkBatch.lean`).
 -/
 
 set_option maxRecDepth 100000
@@ -45,7 +54,7 @@ def m0_cert : Walk.Cert 4 2 where
   mirror := false
   K := 7
   esc := []
-  rank := [0, 2, 1, 0, 1, 1, 0, 0]
+  tcs := []
   bfuel := 4
   tails := [[]]
   table := .node
@@ -239,7 +248,7 @@ def m1_cert : Walk.Cert 4 2 where
   mirror := false
   K := 7
   esc := []
-  rank := [0, 2, 2, 1, 1, 0, 0, 0]
+  tcs := []
   bfuel := 24
   tails := [[], [1], [0, 1], [1, 1], [0, 0, 1], [0, 1, 1], [1, 0, 1], [1, 1, 1], [0, 0, 0, 1], [0, 0, 1, 1], [0, 1, 0, 1], [0, 1, 1, 1], [1, 0, 0, 1], [1, 0, 1, 1], [1, 1, 0, 1], [1, 1, 1, 1], [0, 0, 0, 1, 1], [0, 0, 1, 0, 1], [0, 0, 1, 1, 1], [0, 1, 0, 1, 1], [0, 1, 1, 0, 1], [0, 1, 1, 1, 1], [1, 0, 0, 1, 1], [1, 0, 1, 0, 1], [1, 0, 1, 1, 1], [1, 1, 0, 1, 1], [1, 1, 1, 0, 1], [1, 1, 1, 1, 1]]
   table := .node
@@ -319,7 +328,7 @@ def m2_cert : Walk.Cert 4 2 where
   mirror := true
   K := 7
   esc := [2, 3]
-  rank := [0, 0, 0, 0, 1, 0, 1, 2]
+  tcs := []
   bfuel := 2
   tails := [[]]
   table := .node
@@ -495,7 +504,7 @@ def m3_cert : Walk.Cert 4 2 where
   mirror := true
   K := 11
   esc := [2, 3]
-  rank := [0, 0, 0, 0, 1, 0, 2, 1]
+  tcs := []
   bfuel := 2
   tails := [[]]
   table := .node
@@ -797,7 +806,7 @@ def m4_cert : Walk.Cert 4 2 where
   mirror := true
   K := 11
   esc := []
-  rank := [0, 0, 1, 0, 1, 2, 0, 0]
+  tcs := []
   bfuel := 24
   tails := [[], [1], [0, 1], [1, 1], [0, 0, 1], [0, 1, 1], [1, 0, 1], [1, 1, 1], [0, 0, 0, 1], [0, 0, 1, 1], [0, 1, 0, 1], [0, 1, 1, 1], [1, 0, 0, 1], [1, 0, 1, 1], [1, 1, 0, 1], [1, 1, 1, 1], [0, 0, 0, 0, 1], [0, 0, 0, 1, 1], [0, 0, 1, 0, 1], [0, 0, 1, 1, 1], [0, 1, 0, 0, 1], [0, 1, 0, 1, 1], [0, 1, 1, 0, 1], [0, 1, 1, 1, 1], [1, 0, 0, 0, 1], [1, 0, 0, 1, 1], [1, 0, 1, 0, 1], [1, 0, 1, 1, 1], [1, 1, 0, 0, 1], [1, 1, 0, 1, 1], [1, 1, 1, 0, 1], [1, 1, 1, 1, 1], [0, 0, 0, 1, 1, 1], [0, 0, 1, 1, 1, 1], [0, 1, 0, 1, 1, 1], [0, 1, 1, 1, 1, 1], [1, 0, 0, 1, 1, 1], [1, 0, 1, 1, 1, 1], [1, 1, 0, 1, 1, 1], [1, 1, 1, 1, 1, 1], [0, 0, 0, 0, 1, 1, 1], [0, 0, 0, 1, 1, 1, 1], [0, 0, 1, 0, 1, 1, 1], [0, 0, 1, 1, 1, 1, 1], [0, 1, 0, 0, 1, 1, 1], [0, 1, 0, 1, 1, 1, 1], [0, 1, 1, 0, 1, 1, 1], [0, 1, 1, 1, 1, 1, 1], [1, 0, 0, 0, 1, 1, 1], [1, 0, 0, 1, 1, 1, 1], [1, 0, 1, 0, 1, 1, 1], [1, 0, 1, 1, 1, 1, 1], [1, 1, 0, 0, 1, 1, 1], [1, 1, 0, 1, 1, 1, 1], [1, 1, 1, 0, 1, 1, 1], [1, 1, 1, 1, 1, 1, 1]]
   table := .node
@@ -1039,5 +1048,284 @@ theorem m4_check : Walk.check m4 m4_cert = true := by decide +kernel
 
 theorem m4_decided : MachineDecidedBy m4 (Walk.decide m4 m4_cert m4_check) :=
   Walk.decided m4_check
+
+/-- Standard-format TM (4, 2): `---1LB_1LA0RC_0RC1RD_1RB0LD` -/
+def m5 : Utmost.TM 4 2 where
+  trans q s := match q.val, s.val with
+  | 0, 0 => .halt
+  | 0, 1 => .step ⟨1, by omega⟩ .L ⟨1, by omega⟩
+  | 1, 0 => .step ⟨1, by omega⟩ .L ⟨0, by omega⟩
+  | 1, 1 => .step ⟨0, by omega⟩ .R ⟨2, by omega⟩
+  | 2, 0 => .step ⟨0, by omega⟩ .R ⟨2, by omega⟩
+  | 2, 1 => .step ⟨1, by omega⟩ .R ⟨3, by omega⟩
+  | 3, 0 => .step ⟨1, by omega⟩ .R ⟨1, by omega⟩
+  | 3, 1 => .step ⟨0, by omega⟩ .L ⟨3, by omega⟩
+  | _, _ => .halt
+
+def m5_cert : Walk.Cert 4 2 where
+  mirror := false
+  K := 7
+  esc := []
+  tcs := []
+  bfuel := 7
+  tails := [[], [1]]
+  table := .node
+    (.node
+       (.node .leaf 0 (0, [], (.node (.node .leaf 0 none .leaf) 24 (some (3, [1, 0])) .leaf)) .leaf)
+       1 (1, [], (.node (.node .leaf 0 none .leaf) 7 (some (2, [0])) .leaf))
+       (.node .leaf 3 (3, [], (.node (.node .leaf 0 none .leaf) 10 (some (1, [1])) .leaf)) .leaf))
+    7 (3, [0], (.node .leaf 10 (some (1, [1])) .leaf))
+    (.node
+       (.node .leaf 8 (0, [1], (.node (.node .leaf 0 none .leaf) 24 (some (3, [1, 0])) .leaf)) .leaf)
+       23 (3, [1, 0], (.node .leaf 0 none .leaf))
+       .leaf)
+  glider := .node
+    (.node
+       (.node
+          (.node .leaf 2 (2, []) .leaf)
+          6 (2, [0])
+          .leaf)
+       18 (2, [0, 0])
+       (.node .leaf 54 (2, [0, 0, 0]) .leaf))
+    162 (2, [0, 0, 0, 0])
+    (.node
+       (.node .leaf 486 (2, [0, 0, 0, 0, 0]) .leaf)
+       1458 (2, [0, 0, 0, 0, 0, 0])
+       (.node .leaf 4374 (2, [0, 0, 0, 0, 0, 0, 0]) .leaf))
+  nodes := .node
+    (.node .leaf 1 (1, [], 1) .leaf)
+    3 (3, [], 2)
+    (.node .leaf 9 (1, [1], 1) .leaf)
+
+theorem m5_check : Walk.check m5 m5_cert = true := by decide +kernel
+
+theorem m5_decided : MachineDecidedBy m5 (Walk.decide m5 m5_cert m5_check) :=
+  Walk.decided m5_check
+
+/-- Standard-format TM (4, 2): `0LB0RC_1LC---_1RA1RD_1LD1LA` -/
+def m6 : Utmost.TM 4 2 where
+  trans q s := match q.val, s.val with
+  | 0, 0 => .step ⟨0, by omega⟩ .L ⟨1, by omega⟩
+  | 0, 1 => .step ⟨0, by omega⟩ .R ⟨2, by omega⟩
+  | 1, 0 => .step ⟨1, by omega⟩ .L ⟨2, by omega⟩
+  | 1, 1 => .halt
+  | 2, 0 => .step ⟨1, by omega⟩ .R ⟨0, by omega⟩
+  | 2, 1 => .step ⟨1, by omega⟩ .R ⟨3, by omega⟩
+  | 3, 0 => .step ⟨1, by omega⟩ .L ⟨3, by omega⟩
+  | 3, 1 => .step ⟨1, by omega⟩ .L ⟨0, by omega⟩
+  | _, _ => .halt
+
+def m6_cert : Walk.Cert 4 2 where
+  mirror := true
+  K := 11
+  esc := []
+  tcs := []
+  bfuel := 24
+  tails := [[], [1], [1, 1], [0, 1, 1], [1, 1, 1], [1, 0, 1, 1], [1, 1, 1, 1]]
+  table := .node
+    (.node
+       (.node
+          (.node
+             (.node
+                (.node .leaf 0 (0, [], (.node (.node (.node (.node .leaf 0 none .leaf) 6 (some (1, [0])) .leaf) 102 (some (1, [0, 1, 1])) (.node (.node .leaf 311 (some (2, [1, 0, 1, 1])) .leaf) 2903 (some (2, [1, 0, 1, 1, 1, 1])) .leaf)) 8742 (some (1, [0, 1, 1, 1, 1, 1, 1])) (.node (.node (.node .leaf 26231 (some (2, [1, 0, 1, 1, 1, 1, 1, 1])) .leaf) 236183 (some (2, [1, 0, 1, 1, 1, 1, 1, 1, 1, 1])) .leaf) 708575 (some (2, [1, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1])) (.node .leaf 708582 (some (1, [0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1])) .leaf)))) .leaf)
+                2 (2, [], (.node (.node (.node (.node .leaf 0 none .leaf) 33 (some (0, [1, 1])) .leaf) 102 (some (1, [0, 1, 1])) (.node (.node .leaf 311 (some (2, [1, 0, 1, 1])) .leaf) 966 (some (1, [0, 1, 1, 1, 1])) .leaf)) 8742 (some (1, [0, 1, 1, 1, 1, 1, 1])) (.node (.node (.node .leaf 26231 (some (2, [1, 0, 1, 1, 1, 1, 1, 1])) .leaf) 78726 (some (1, [0, 1, 1, 1, 1, 1, 1, 1, 1])) .leaf) 708575 (some (2, [1, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1])) (.node .leaf 708582 (some (1, [0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1])) .leaf))))
+                (.node .leaf 3 (3, [], (.node (.node .leaf 9 (some (0, [1])) .leaf) 12 (some (3, [1])) .leaf)) .leaf))
+             6 (2, [0], (.node (.node (.node .leaf 0 none .leaf) 966 (some (1, [0, 1, 1, 1, 1])) .leaf) 8742 (some (1, [0, 1, 1, 1, 1, 1, 1])) (.node (.node .leaf 78726 (some (1, [0, 1, 1, 1, 1, 1, 1, 1, 1])) .leaf) 708582 (some (1, [0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1])) .leaf)))
+             (.node
+                (.node .leaf 8 (0, [1], (.node (.node (.node (.node .leaf 0 none .leaf) 102 (some (1, [0, 1, 1])) .leaf) 311 (some (2, [1, 0, 1, 1])) (.node .leaf 2903 (some (2, [1, 0, 1, 1, 1, 1])) .leaf)) 8742 (some (1, [0, 1, 1, 1, 1, 1, 1])) (.node (.node (.node .leaf 26231 (some (2, [1, 0, 1, 1, 1, 1, 1, 1])) .leaf) 236183 (some (2, [1, 0, 1, 1, 1, 1, 1, 1, 1, 1])) .leaf) 708575 (some (2, [1, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1])) (.node .leaf 708582 (some (1, [0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1])) .leaf)))) .leaf)
+                10 (2, [1], (.node (.node (.node (.node .leaf 0 none .leaf) 33 (some (0, [1, 1])) .leaf) 102 (some (1, [0, 1, 1])) (.node .leaf 311 (some (2, [1, 0, 1, 1])) .leaf)) 8742 (some (1, [0, 1, 1, 1, 1, 1, 1])) (.node (.node .leaf 26231 (some (2, [1, 0, 1, 1, 1, 1, 1, 1])) .leaf) 708575 (some (2, [1, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1])) (.node .leaf 708582 (some (1, [0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1])) .leaf))))
+                .leaf))
+          11 (3, [1], (.node .leaf 9 (some (0, [1])) .leaf))
+          (.node
+             (.node
+                (.node .leaf 20 (0, [1, 0], (.node (.node (.node .leaf 0 none .leaf) 2903 (some (2, [1, 0, 1, 1, 1, 1])) .leaf) 26231 (some (2, [1, 0, 1, 1, 1, 1, 1, 1])) (.node (.node .leaf 236183 (some (2, [1, 0, 1, 1, 1, 1, 1, 1, 1, 1])) .leaf) 708575 (some (2, [1, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1])) .leaf))) .leaf)
+                32 (0, [1, 1], (.node (.node (.node .leaf 0 none .leaf) 102 (some (1, [0, 1, 1])) (.node .leaf 311 (some (2, [1, 0, 1, 1])) .leaf)) 8742 (some (1, [0, 1, 1, 1, 1, 1, 1])) (.node (.node .leaf 26231 (some (2, [1, 0, 1, 1, 1, 1, 1, 1])) .leaf) 708575 (some (2, [1, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1])) (.node .leaf 708582 (some (1, [0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1])) .leaf))))
+                .leaf)
+             34 (2, [1, 1], (.node (.node (.node .leaf 0 none .leaf) 102 (some (1, [0, 1, 1])) (.node .leaf 311 (some (2, [1, 0, 1, 1])) .leaf)) 8742 (some (1, [0, 1, 1, 1, 1, 1, 1])) (.node (.node .leaf 26231 (some (2, [1, 0, 1, 1, 1, 1, 1, 1])) .leaf) 708575 (some (2, [1, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1])) (.node .leaf 708582 (some (1, [0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1])) .leaf))))
+             (.node
+                (.node .leaf 35 (3, [1, 1], (.node .leaf 33 (some (0, [1, 1])) .leaf)) .leaf)
+                102 (2, [0, 1, 1], (.node (.node (.node .leaf 0 none .leaf) 966 (some (1, [0, 1, 1, 1, 1])) .leaf) 78726 (some (1, [0, 1, 1, 1, 1, 1, 1, 1, 1])) (.node .leaf 708582 (some (1, [0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1])) .leaf)))
+                .leaf)))
+       103 (3, [0, 1, 1], (.node .leaf 108 (some (3, [1, 1, 1])) .leaf))
+       (.node
+          (.node
+             (.node
+                (.node .leaf 106 (2, [1, 1, 1], (.node (.node (.node .leaf 0 none .leaf) 311 (some (2, [1, 0, 1, 1])) (.node .leaf 8742 (some (1, [0, 1, 1, 1, 1, 1, 1])) .leaf)) 26231 (some (2, [1, 0, 1, 1, 1, 1, 1, 1])) (.node (.node .leaf 708575 (some (2, [1, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1])) .leaf) 708582 (some (1, [0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1])) .leaf))) .leaf)
+                107 (3, [1, 1, 1], (.node .leaf 105 (some (0, [1, 1, 1])) .leaf))
+                (.node .leaf 308 (0, [1, 0, 1, 1], (.node (.node (.node .leaf 0 none .leaf) 2903 (some (2, [1, 0, 1, 1, 1, 1])) .leaf) 236183 (some (2, [1, 0, 1, 1, 1, 1, 1, 1, 1, 1])) (.node .leaf 708575 (some (2, [1, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1])) .leaf))) .leaf))
+             310 (2, [1, 0, 1, 1], (.node .leaf 321 (some (0, [1, 1, 1, 1])) .leaf))
+             (.node
+                (.node .leaf 311 (3, [1, 0, 1, 1], (.node .leaf 309 (some (0, [1, 0, 1, 1])) .leaf)) .leaf)
+                320 (0, [1, 1, 1, 1], (.node (.node (.node .leaf 0 none .leaf) 8742 (some (1, [0, 1, 1, 1, 1, 1, 1])) .leaf) 26231 (some (2, [1, 0, 1, 1, 1, 1, 1, 1])) (.node (.node .leaf 708575 (some (2, [1, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1])) .leaf) 708582 (some (1, [0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1])) .leaf)))
+                .leaf))
+          322 (2, [1, 1, 1, 1], (.node (.node (.node .leaf 0 none .leaf) 8742 (some (1, [0, 1, 1, 1, 1, 1, 1])) .leaf) 26231 (some (2, [1, 0, 1, 1, 1, 1, 1, 1])) (.node (.node .leaf 708575 (some (2, [1, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1])) .leaf) 708582 (some (1, [0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1])) .leaf)))
+          (.node
+             (.node
+                (.node .leaf 323 (3, [1, 1, 1, 1], (.node .leaf 321 (some (0, [1, 1, 1, 1])) .leaf)) .leaf)
+                966 (2, [0, 1, 1, 1, 1], (.node (.node .leaf 0 none .leaf) 78726 (some (1, [0, 1, 1, 1, 1, 1, 1, 1, 1])) (.node .leaf 708582 (some (1, [0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1])) .leaf)))
+                .leaf)
+             967 (3, [0, 1, 1, 1, 1], (.node .leaf 972 (some (3, [1, 1, 1, 1, 1])) .leaf))
+             (.node
+                (.node .leaf 970 (2, [1, 1, 1, 1, 1], (.node (.node .leaf 0 none .leaf) 26231 (some (2, [1, 0, 1, 1, 1, 1, 1, 1])) (.node .leaf 708575 (some (2, [1, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1])) .leaf))) .leaf)
+                971 (3, [1, 1, 1, 1, 1], (.node .leaf 969 (some (0, [1, 1, 1, 1, 1])) .leaf))
+                .leaf))))
+    2900 (0, [1, 0, 1, 1, 1, 1], (.node (.node .leaf 0 none .leaf) 236183 (some (2, [1, 0, 1, 1, 1, 1, 1, 1, 1, 1])) (.node .leaf 708575 (some (2, [1, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1])) .leaf)))
+    (.node
+       (.node
+          (.node
+             (.node
+                (.node .leaf 2902 (2, [1, 0, 1, 1, 1, 1], (.node .leaf 2913 (some (0, [1, 1, 1, 1, 1, 1])) .leaf)) .leaf)
+                2903 (3, [1, 0, 1, 1, 1, 1], (.node .leaf 2901 (some (0, [1, 0, 1, 1, 1, 1])) .leaf))
+                (.node .leaf 2912 (0, [1, 1, 1, 1, 1, 1], (.node .leaf 0 none .leaf)) .leaf))
+             2914 (2, [1, 1, 1, 1, 1, 1], (.node .leaf 0 none .leaf))
+             (.node
+                (.node .leaf 2915 (3, [1, 1, 1, 1, 1, 1], (.node .leaf 2913 (some (0, [1, 1, 1, 1, 1, 1])) .leaf)) .leaf)
+                8742 (2, [0, 1, 1, 1, 1, 1, 1], (.node .leaf 0 none .leaf))
+                .leaf))
+          8743 (3, [0, 1, 1, 1, 1, 1, 1], (.node .leaf 8748 (some (3, [1, 1, 1, 1, 1, 1, 1])) .leaf))
+          (.node
+             (.node
+                (.node .leaf 8746 (2, [1, 1, 1, 1, 1, 1, 1], (.node .leaf 0 none .leaf)) .leaf)
+                8747 (3, [1, 1, 1, 1, 1, 1, 1], (.node .leaf 8745 (some (0, [1, 1, 1, 1, 1, 1, 1])) .leaf))
+                .leaf)
+             26228 (0, [1, 0, 1, 1, 1, 1, 1, 1], (.node .leaf 0 none .leaf))
+             (.node
+                (.node .leaf 26230 (2, [1, 0, 1, 1, 1, 1, 1, 1], (.node .leaf 26241 (some (0, [1, 1, 1, 1, 1, 1, 1, 1])) .leaf)) .leaf)
+                26231 (3, [1, 0, 1, 1, 1, 1, 1, 1], (.node .leaf 26229 (some (0, [1, 0, 1, 1, 1, 1, 1, 1])) .leaf))
+                .leaf)))
+       26240 (0, [1, 1, 1, 1, 1, 1, 1, 1], (.node .leaf 0 none .leaf))
+       (.node
+          (.node
+             (.node
+                (.node .leaf 26242 (2, [1, 1, 1, 1, 1, 1, 1, 1], (.node .leaf 0 none .leaf)) .leaf)
+                78726 (2, [0, 1, 1, 1, 1, 1, 1, 1, 1], (.node .leaf 0 none .leaf))
+                (.node .leaf 78727 (3, [0, 1, 1, 1, 1, 1, 1, 1, 1], (.node .leaf 78732 (some (3, [1, 1, 1, 1, 1, 1, 1, 1, 1])) .leaf)) .leaf))
+             78728 (0, [1, 1, 1, 1, 1, 1, 1, 1, 1], (.node .leaf 0 none .leaf))
+             (.node
+                (.node .leaf 236180 (0, [1, 0, 1, 1, 1, 1, 1, 1, 1, 1], (.node .leaf 0 none .leaf)) .leaf)
+                236182 (2, [1, 0, 1, 1, 1, 1, 1, 1, 1, 1], (.node .leaf 236193 (some (0, [1, 1, 1, 1, 1, 1, 1, 1, 1, 1])) .leaf))
+                .leaf))
+          236183 (3, [1, 0, 1, 1, 1, 1, 1, 1, 1, 1], (.node .leaf 236181 (some (0, [1, 0, 1, 1, 1, 1, 1, 1, 1, 1])) .leaf))
+          (.node
+             (.node
+                (.node .leaf 236190 (2, [0, 1, 1, 1, 1, 1, 1, 1, 1, 1], (.node .leaf 0 none .leaf)) .leaf)
+                236191 (3, [0, 1, 1, 1, 1, 1, 1, 1, 1, 1], (.node .leaf 236196 (some (3, [1, 1, 1, 1, 1, 1, 1, 1, 1, 1])) .leaf))
+                .leaf)
+             708572 (0, [1, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1], (.node .leaf 0 none .leaf))
+             (.node
+                (.node .leaf 708574 (2, [1, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1], (.node .leaf 708585 (some (0, [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1])) .leaf)) .leaf)
+                708575 (3, [1, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1], (.node .leaf 708573 (some (0, [1, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1])) .leaf))
+                .leaf))))
+  glider := .node
+    (.node
+       (.node
+          (.node .leaf 3 (3, []) .leaf)
+          11 (3, [1])
+          (.node .leaf 35 (3, [1, 1]) .leaf))
+       107 (3, [1, 1, 1])
+       (.node
+          (.node .leaf 323 (3, [1, 1, 1, 1]) .leaf)
+          971 (3, [1, 1, 1, 1, 1])
+          .leaf))
+    2915 (3, [1, 1, 1, 1, 1, 1])
+    (.node
+       (.node
+          (.node .leaf 8747 (3, [1, 1, 1, 1, 1, 1, 1]) .leaf)
+          26243 (3, [1, 1, 1, 1, 1, 1, 1, 1])
+          .leaf)
+       78731 (3, [1, 1, 1, 1, 1, 1, 1, 1, 1])
+       (.node
+          (.node .leaf 236195 (3, [1, 1, 1, 1, 1, 1, 1, 1, 1, 1]) .leaf)
+          708587 (3, [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1])
+          .leaf))
+  nodes := .node
+    (.node
+       (.node
+          (.node .leaf 0 (0, [], 5) .leaf)
+          1 (1, [], 6)
+          (.node .leaf 2 (2, [], 5) .leaf))
+       5 (1, [0], 4)
+       (.node
+          (.node .leaf 10 (2, [1], 5) .leaf)
+          22 (2, [1, 0], 3)
+          (.node .leaf 965 (1, [0, 1, 1, 1, 1], 4) .leaf)))
+    2902 (2, [1, 0, 1, 1, 1, 1], 3)
+    (.node
+       (.node
+          (.node .leaf 8741 (1, [0, 1, 1, 1, 1, 1, 1], 2) .leaf)
+          26230 (2, [1, 0, 1, 1, 1, 1, 1, 1], 1)
+          (.node .leaf 78725 (1, [0, 1, 1, 1, 1, 1, 1, 1, 1], 2) .leaf))
+       236182 (2, [1, 0, 1, 1, 1, 1, 1, 1, 1, 1], 1)
+       (.node
+          (.node .leaf 708574 (2, [1, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1], 1) .leaf)
+          708581 (1, [0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1], 2)
+          .leaf))
+
+theorem m6_check : Walk.check m6 m6_cert = true := by decide +kernel
+
+theorem m6_decided : MachineDecidedBy m6 (Walk.decide m6 m6_cert m6_check) :=
+  Walk.decided m6_check
+
+/-- Standard-format TM (4, 2): `0LB---_0LC0LD_1RC0RD_1LA0RD` -/
+def m7 : Utmost.TM 4 2 where
+  trans q s := match q.val, s.val with
+  | 0, 0 => .step ⟨0, by omega⟩ .L ⟨1, by omega⟩
+  | 0, 1 => .halt
+  | 1, 0 => .step ⟨0, by omega⟩ .L ⟨2, by omega⟩
+  | 1, 1 => .step ⟨0, by omega⟩ .L ⟨3, by omega⟩
+  | 2, 0 => .step ⟨1, by omega⟩ .R ⟨2, by omega⟩
+  | 2, 1 => .step ⟨0, by omega⟩ .R ⟨3, by omega⟩
+  | 3, 0 => .step ⟨1, by omega⟩ .L ⟨0, by omega⟩
+  | 3, 1 => .step ⟨0, by omega⟩ .R ⟨3, by omega⟩
+  | _, _ => .halt
+
+def m7_cert : Walk.Cert 4 2 where
+  mirror := false
+  K := 7
+  esc := []
+  tcs := [(0, [1, 0, 0, 1, 0, 1, 0, 1], 14), (1, [0, 1, 0, 0, 1, 0, 1, 0], 14), (2, [0, 0, 1, 0, 0, 1, 0, 1], 14), (3, [0, 0, 1, 0, 1, 0, 1, 0], 14)]
+  bfuel := 25
+  tails := [[], [1], [0, 1], [1, 1], [0, 1, 1], [1, 1, 1], [0, 1, 1, 1], [1, 1, 1, 1]]
+  table := .node
+    (.node
+       (.node
+          (.node .leaf 0 (0, [], (.node (.node .leaf 0 none .leaf) 107 (some (2, [1, 1, 1])) .leaf)) .leaf)
+          1 (1, [], (.node (.node .leaf 0 none .leaf) 35 (some (2, [1, 1])) (.node .leaf 320 (some (3, [0, 1, 1, 1])) .leaf)))
+          .leaf)
+       2 (2, [], (.node (.node .leaf 8 (some (3, [0])) .leaf) 11 (some (2, [1])) .leaf))
+       (.node
+          (.node .leaf 3 (3, [], (.node (.node .leaf 0 none .leaf) 8 (some (3, [0])) (.node .leaf 320 (some (3, [0, 1, 1, 1])) .leaf))) .leaf)
+          4 (0, [0], (.node (.node .leaf 0 none .leaf) 107 (some (2, [1, 1, 1])) .leaf))
+          .leaf))
+    9 (1, [1], (.node (.node .leaf 0 none .leaf) 320 (some (3, [0, 1, 1, 1])) .leaf))
+    (.node
+       (.node
+          (.node .leaf 28 (0, [0, 1], (.node .leaf 0 none .leaf)) .leaf)
+          35 (3, [1, 1], (.node .leaf 32 (some (3, [0, 1])) .leaf))
+          .leaf)
+       105 (1, [1, 1, 1], (.node .leaf 0 none .leaf))
+       (.node .leaf 316 (0, [0, 1, 1, 1], (.node .leaf 0 none .leaf)) .leaf))
+  glider := .node
+    (.node
+       (.node
+          (.node .leaf 2 (2, []) .leaf)
+          10 (2, [1])
+          .leaf)
+       34 (2, [1, 1])
+       (.node .leaf 106 (2, [1, 1, 1]) .leaf))
+    322 (2, [1, 1, 1, 1])
+    (.node
+       (.node .leaf 970 (2, [1, 1, 1, 1, 1]) .leaf)
+       2914 (2, [1, 1, 1, 1, 1, 1])
+       (.node .leaf 8746 (2, [1, 1, 1, 1, 1, 1, 1]) .leaf))
+  nodes := .node
+    (.node .leaf 3 (3, [], 2) .leaf)
+    319 (3, [0, 1, 1, 1], 1)
+    .leaf
+
+theorem m7_check : Walk.check m7 m7_cert = true := by decide +kernel
+
+theorem m7_decided : MachineDecidedBy m7 (Walk.decide m7 m7_cert m7_check) :=
+  Walk.decided m7_check
 
 end Decidability.WalkSamples

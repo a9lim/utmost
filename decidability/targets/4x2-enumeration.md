@@ -15,11 +15,17 @@ Marks, on every claim:
 - **[H]** argued by hand here;
 - **[G]** a guess.
 
-Written 2026-12-25. Files: `lean/Utmost/Enumerate.lean` (the walk and its
+Written 2026-12-25; sections 1, 5 and 7 brought up to date on 2026-12-27,
+when the work of branch `enumeration-4x2-wip` was finished and merged
+(section 8). Files: `lean/Utmost/Enumerate.lean` (the walk and its
 theorems), `lean/Decidability/M4N2/CheckRoutes.lean` (the routes the walk
-tests against), `lean/Decidability/M3N2/ByCore.lean` (the theorem for
-`(3, 2)`), `lean/Enum.lean` (the tool that plans and emits), Lake targets
-`M3N2Core` and `enum` in `lean/lakefile.toml`. None is imported by the
+tests against), `lean/Decidability/M4N2/Witness.lean` (what a table of the
+core is filed with), `lean/Decidability/M3N2/ByCore.lean` (the theorem for
+`(3, 2)`), `lean/Decidability/M4N2/ByCore.lean` and `Class.lean` (the
+theorems for `(4, 2)`), `lean/Enum.lean` (the tool that plans and emits),
+`decidability/docket4x2/enumcerts.py` (trail and walk certificates as
+terms), Lake targets `M3N2Core`, `M4N2Core`, `M4N2Class` and `enum` in
+`lean/lakefile.toml`. None is imported by the
 default build: `Utmost.lean` and `Decidability.lean` are as they were, and
 `Utmost.Enumerate` and `Decidability.M4N2.CheckRoutes` build with no warning
 on their own (`lake build Utmost.Enumerate Decidability.M4N2.CheckRoutes`).
@@ -28,17 +34,24 @@ on their own (`lake build Utmost.Enumerate Decidability.M4N2.CheckRoutes`).
 
     theorem Utmost.Enum.decided_of_covered
         (syms : List (Symmetry m n)) (dsyms : List Cell.DSym)
-        (L : List (Route m n)) (hL : Route.AllSound L)
-        (proved : List (Nat × (Fin m → Tape n → Bool))) (chunks : List Chunk)
-        (hok : Cell.dsymsOK syms dsyms = true) (hproved : Cell.Proved proved)
-        (hfiled : filedB proved chunks = true) (hcov : Covered dsyms L 0 chunks)
+        (L : List (Route m n)) (hL : Route.AllSound L) (K : Kind m n κ) (hK : K.Sound)
+        (hd : TM m n → Fin m → Tape n → Bool) (chunks : List (Chunk κ))
+        (hok : Cell.dsymsOK syms dsyms = true) (hcov : Covered dsyms L K 0 chunks)
         (hend : upTo 0 chunks = (m + 1) ^ (m * n) * Cell.radix m n ^ (m * n))
+        (hopen : ∀ M : TM m n, Irreducible M → hasHaltTransB M = true → Normal M →
+          Open 0 chunks M → MachineDecidedBy M (hd M))
         (M : TM m n) (hirr : Irreducible M) (hh : hasHaltTransB M = true) :
-        MachineDecidedBy M (coreDecide syms L (certOf chunks) (Cell.lookupP proved) M)
+        MachineDecidedBy M (coreDecide syms L (restOf K (witOf chunks) hd) M)
 
 **[L]**, for every `m` and `n` (both nonzero). Chunks that pass their kernel
 checks and reach the last key give a decider that is right on every
-irreducible machine with a halting transition. That is more than
+irreducible machine with a halting transition, given a decider `hd` for the
+tables they leave open (`Open`: a table in a chunk that is a gap, or listed
+as a hole). `K` is what a table no route takes is filed with, with its
+theorem `hK`; for two symbols it is `Decidability.M4N2.kind proved`
+(section 5). `decided_of_closed` is the same with `closedB chunks = true`
+(no gap, no hole) in place of `hopen`. Until 2026-12-25 the statement had
+certificates of `Cell` and a list `proved` where `K` is. That is more than
 `Route.decidedBy_of_core` asks for, since its core also assumes that no
 route accepts the machine. Nothing in the file is specific to a class or to
 two symbols. `CheckRoutes.lean` and the tool are for two symbols, because
@@ -56,7 +69,9 @@ chunks of `(3, 2)`. `lake build M3N2Core`, 195 jobs, no warning. Axioms, as
 | `Decidability.M3N2.ByCore.c3` | `propext`, `Quot.sound` |
 | `Decidability.M3N2.ByCore.decide` (`decide3 c3`) | `propext`, `Quot.sound` |
 | `Decidability.M3N2.ByCore.c3_correct`, `decidedBy` | `propext`, `Classical.choice`, `Quot.sound` |
-| `Utmost.Enum.coreDecide` | `propext`, `Quot.sound` |
+| `Utmost.Enum.coreDecide` | `propext` |
+| `Decidability.M4N2.Witness.check`, `Witness.decide` | `propext`, `Quot.sound` |
+| `Decidability.M4N2.kind_sound` | `propext`, `Classical.choice`, `Quot.sound` |
 | `Utmost.Enum.Chunk.check`, `sweep`, `canonFuel` | `propext` |
 | `Utmost.Enum.decided_of_covered` | `propext`, `Classical.choice`, `Quot.sound` |
 | `Decidability.M4N2.checkRoutes` | `propext`, `Quot.sound` |
@@ -251,37 +266,86 @@ class is 4 to 5 CPU-hours of compiled tests (15.7 CPU-s for 9,991 tables);
 the certificate search is about 28 CPU-hours at a 30 s limit (1.1 s a
 machine) and leaves about 3% to the methods of `4x2-docket.md`.
 
-## 5. What would have to change at that scale
+## 5. What had to change at that scale, and what is done
 
-1. **Rows that carry what a route's search finds.** This is the factor of
-   three in the estimate. `Chunk.entries` holds `Cell.Cert` only; it needs a
-   second kind of entry, a pair of `Typed.Cert`, checked by `Typed.testC`
-   and answered by `Typed.decideC`. The theorem is there
-   (`Typed.decided_of_certs`); what is missing is the case in `Enum.Row`,
-   `restDecide`, `leafB` and `Chunk.check_sound`, and in the tool, which
-   already prints typings for its probe (`enum probe-typed`). Whether
-   `carry` (395 ms) and `sweep` (2.9 s) have a search that could be taken
-   out the same way was not looked at.
-2. **Groups of chunks.** One module cannot import and name 30,000 chunks.
-   `Covered.append`, `upTo_append` and `filedB_append` **[L]** let groups be
-   checked apart and joined; the tool writes one flat list. `certOf` is a
-   list walked chunk by chunk, which the kernel never evaluates but the
-   decider does when it runs.
-3. **Heavy certificates.** A certificate the kernel cannot check whole has
-   to come in through `proved`, a decider with a theorem of its own, built
-   from the split checks the Rust emitter writes for the existing tables.
-   That adapter is not written.
-4. **Certificates for these representatives.** A row is the least normal
-   form of its orbit, which is not the least code the stored certificates
-   are for. Searching again is cheap where the search succeeds. A machine
-   with a hand proof (`M4N2/Special.lean`, `Free`, `Hard/`) is carried over
-   by `machineDecidedBy_of_onTM` and filed in `proved`.
-5. **The weights.** The plan's costs are a table by route, entered by hand
-   from the probes, one for three states and one for four. The chunk
-   weights they give were 20% to 30% under the build's time on `(3, 2)`.
+Section 4 listed five changes the walk needed before `(4, 2)`. As of
+2026-12-27 all five are done **[L]** for the Lean and **[R]** for the
+runs of section 8; what is left before a full run is at the end.
 
-None of this is the obstacle to the theorem. That is the 200 to 700
-machines of the core with no certificate (`docs/STATUS.md`).
+1. **Rows that carry what a route's search finds.** Done. Chunks are
+   generic in a kind of witness, `Enum.Kind` (a check the kernel makes and
+   the decider it gives) with its theorem `Kind.Sound`, and `leafB`,
+   `Chunk.check_sound`, `restOf` and `witOf` take a hint equal to the length
+   of the list of routes to mean "the witness filed under this code". For
+   two symbols the kind is `Decidability.M4N2.kind proved` over
+   `Decidability.M4N2.Witness`:
+   - `typed D K cL cR`: the two typings of `typed` (or of `typed-wide`, or
+     any bounds), checked by `Typed.testC`;
+   - `carry`, `sweep`: the tables the searches of those routes find,
+     checked by `Carry.testC` and `Sweeper.certB` with the routes' bounds;
+   - `rank`: a certificate of `Utmost/Cell.lean`;
+   - `trail`, `walk`: certificates of the two families
+     (`Trail.check`, `Walk.check`), which take most of the core no
+     certificate of `Cell` takes;
+   - `filed`: a theorem of its own, by code, in `proved`;
+   - `via st stInv flip w`: `w` for another machine of the orbit, checked
+     at the image.
+   `kind_sound` is the theorem; the deciders are on `propext` and
+   `Quot.sound`. The tool finds `T`, `W`, `C`, `S` itself (the searches,
+   compiled) and reads `rank`, `trail`, `walk` and theorems from files.
+   With the witnesses written out the whole of `(3, 2)` takes 233 CPU-s in
+   place of 1,333 to 1,497.
+2. **Groups of chunks.** Done. The tool writes `MODULE.Part<k>`, one a
+   chunk, `MODULE.Group<g>` for every `group` chunks (200 by default) with
+   `group<g>_covered` and `group<g>_upTo`, and `MODULE`, which joins the
+   groups by `Covered.join` and `upTo_join`. A chunk can also be a gap
+   (keys not checked), so a slice of the class is a theorem with the gaps
+   as a hypothesis (`Open`).
+3. **Heavy certificates.** Done. `enum emit … heavy-out=FILE` writes the
+   certificates it leaves as holes for weight; `utmost rank M 2 --certs FILE
+   --split-out PROVED --lean MODULE --lean-root lean` cuts each into the
+   split checks of `src/cell.rs` (the ones `M2N3` uses) and lists their
+   theorems; a second `emit … proved=PROVED` files those tables by theorem.
+   Run on three certificates of 10.6 to 26 KB **[R]**, not yet on one of
+   the size that makes it necessary (a sample table has one of 455 KB,
+   which a trail certificate takes instead).
+4. **Certificates for these representatives.** Done, by `via`: the tool
+   looks for a certificate or theorem of every kind under each of the 48
+   machines of a table's orbit (24 relabellings, each reflected or not) and
+   writes the symmetry into the row; the kernel computes the image's code
+   and checks the witness there. Tried on `walk` (203 of the 969 machines
+   of the walk's pass list are not least normal forms) and on `trail` with
+   the reflection.
+5. **The weights.** Done for four states: `enum calibrate` measures each
+   kind on a sample, one Lean process at a time, the certificates of the
+   core apart by kind, and its output is the cost file `costs=` reads. The
+   defaults are those of the sample of 2026-12-27. On the slice the build
+   took 1.15 to 1.3 times what the weights said; on `(3, 2)`, whose costs
+   are older, 1.5 times.
+
+The estimate is now **33 to 37 CPU-hours** of kernel and elaboration for
+the four-state core (section 8), down from 60 to 90, before heavy
+certificates checked in pieces. `T` is 13 of them.
+
+**What a full run still needs**, none of it engineering in Lean:
+
+- Every table of the core filed: a certificate of `Cell` (the 5 s search
+  covered 79,973 of the 85,809 core orbits, but its certificate files are
+  not in the repository or on `jobe`, so they are to be searched again,
+  about 28 CPU-hours at a 30 s limit by section 4's sample), a trail or
+  walk certificate (`enumcerts.py`, 60 ms and 10 ms a machine), or a
+  theorem. Any table with none is a hole and `Generated.M4N2Core.Closed`
+  is not written. That is the 2,016 machines of
+  `decidability/data/4x2-core-remaining.tsv` and the 8 docket machines.
+- The plan of the whole class: `enum plan 4` over 9,991,252 tables, about
+  4 CPU-hours of compiled tests by the sample (13 CPU-s for 9,991 tables),
+  a file of some 700 MB.
+- The build: some 14,000 chunk modules and 70 groups, about 1.2 GB of
+  emitted Lean (the sample's 1.2 MB a thousandth), on `jobe` with
+  `LEAN_NUM_THREADS` set so that the chunks in flight fit in memory (3 GB
+  at the most for a chunk of weight 150,000 on `(3, 2)`).
+- `lake build M4N2Class` once the emitter has written
+  `Generated.M4N2Core.Closed`. It rests on `M3N2Core` (233 CPU-s).
 
 ## 6. What failed, or was changed on the way
 
@@ -305,31 +369,197 @@ machines of the core with no certificate (`docs/STATUS.md`).
 
 ## 7. Commands
 
-From the repository root, with `target/release/utmost` built:
+From the repository root, with `target/release/utmost` built
+(`cargo build --release`) and `E=lean/.lake/build/bin/enum` after
+`cd lean && lake build enum`.
 
-    cd lean && lake build enum && cd ..
-    lean/.lake/build/bin/enum plan 3 8 > target/3x2-core-plan.tsv
+**`(3, 2)`**, about five minutes in all on an 18-core Mac:
+
+    $E plan 3 > target/3x2-core-plan.tsv
     awk -F'\t' '$5=="-"{print $4}' target/3x2-core-plan.tsv > target/3x2-core-list.txt
-    cargo run --release -- rank 3 2 --from target/3x2-core-list.txt \
+    target/release/utmost rank 3 2 --from target/3x2-core-list.txt \
         --certs-out target/3x2-core-certs.txt --out target/3x2-core-missing.tsv
     rm -rf lean/Generated/M3N2Core lean/Generated/M3N2Core.lean
-    lean/.lake/build/bin/enum emit 3 target/3x2-core-plan.tsv \
-        target/3x2-core-certs.txt,decidability/data/3x2-certs-docket.txt \
-        lean Generated.M3N2Core
-    cd lean && LEAN_NUM_THREADS=8 lake build M3N2Core
+    $E emit 3 target/3x2-core-plan.tsv lean Generated.M3N2Core \
+        certs=target/3x2-core-certs.txt holes=target/3x2-holes.tsv
+    cd lean && lake build M3N2Core
 
-The plan takes 4 s, the search 35 s, the build three minutes. The last
-lines of the build print the axioms. `enum emit` stops and lists the
-machines if a table with no route has no certificate.
+The plan takes 2 s, the search 3 s, the build 233 CPU-s. `emit` writes
+`Generated.M3N2Core.Closed` only if there is no hole; the holes, with the
+reason, go to `holes=`.
 
-The sample of `(4, 2)` and the probes:
+**`(4, 2)`, the whole run.** The plan, then what the tables of the core are
+filed with, then the emission and the build:
 
-    lean/.lake/build/bin/enum count 4
-    lean/.lake/build/bin/enum plan 4 8 1000 > target/4x2-core-sample.tsv
-    lean/.lake/build/bin/enum probe 4 target/4x2-core-sample.tsv 10 30 > probe.lean
-    lean/.lake/build/bin/enum probe-typed 4 target/4x2-core-sample.tsv 10 30 > typed.lean
-    cd lean && time lake env lean ../probe.lean
+    $E plan 4 threads=24 > target/4x2-core-plan.tsv
+    awk -F'\t' '$5=="-"{print $4}' target/4x2-core-plan.tsv > target/4x2-core-list.txt
+    target/release/utmost rank 4 2 --from target/4x2-core-list.txt --time-limit 30 \
+        --threads 24 --certs-out target/4x2-core-certs.txt --out target/4x2-core-missing.tsv
+    python3 decidability/docket4x2/enumcerts.py trail target/4x2-core-list.txt \
+        > target/4x2-trail-terms.tsv
+    python3 decidability/docket4x2/enumcerts.py walk decidability/data/4x2-walk-pass.tsv \
+        > target/4x2-walk-terms.tsv
+    $E emit 4 target/4x2-core-plan.tsv lean Generated.M4N2Core \
+        certs=target/4x2-core-certs.txt trail=target/4x2-trail-terms.tsv \
+        walk=target/4x2-walk-terms.tsv proved=decidability/data/4x2-proved.tsv \
+        holes=target/4x2-holes.tsv heavy-out=target/4x2-heavy.txt threads=24
+    target/release/utmost rank 4 2 --certs target/4x2-heavy.txt \
+        --split-out target/4x2-heavy-proved.tsv --lean Generated.M4N2Heavy --lean-root lean
+    rm -rf lean/Generated/M4N2Core lean/Generated/M4N2Core.lean
+    $E emit 4 target/4x2-core-plan.tsv lean Generated.M4N2Core \
+        certs=target/4x2-core-certs.txt trail=target/4x2-trail-terms.tsv \
+        walk=target/4x2-walk-terms.tsv \
+        proved=decidability/data/4x2-proved.tsv,target/4x2-heavy-proved.tsv \
+        holes=target/4x2-holes.tsv threads=24
+    cd lean && LEAN_NUM_THREADS=16 lake build M4N2Core   # the theorem under OpenDecided
+    cd lean && LEAN_NUM_THREADS=16 lake build M4N2Class  # once there is no hole
 
-A probe is a module with one theorem, the tests of some rows; the third
-argument is the place of a route in `checkRoutes`, counted from 0 (`typed`
-is 10).
+Every file option takes a comma-separated list. Theorems of hand proofs (`Hard/`, `Docket/`) go into a
+`--proved` file by machine, decider, theorem and module, for any machine of
+the orbit. `enumcerts.py trail` is one process; splitting the list and
+running parts side by side is the way to make it fast.
+
+**A sample and the costs.** `step=1000` plans every thousandth table (4 s);
+`calibrate` writes probes for each kind of row and prints a cost file:
+
+    $E plan 4 step=1000 > target/4x2-core-sample.tsv
+    cd lean && .lake/build/bin/enum calibrate 4 ../target/4x2-core-sample.tsv /tmp/cal \
+        certs=… trail=… walk=… count=96 > ../target/4x2-costs.tsv
+
+and `costs=target/4x2-costs.tsv` gives them to `plan` and `emit`. `emit`
+over a sample plan writes nonsense chunks (the sample leaves tables out)
+but its last line, the weight of the rows, is the estimate.
+
+**A slice.** `plan` and `emit` take `lo=` and `hi=`, or
+`ranges=LO:HI,LO:HI`; the keys outside are gaps, and `Enum.decided_of_covered`
+over the slice holds with the open tables as hypothesis. `enum key 4 SPEC`
+prints the key of the least normal form of a machine's orbit, and
+`enum orbit 4 SPEC` its 48 machines.
+
+## 8. Notes, 2026-12-27: making the walk ready for `(4, 2)`
+
+Kept as the work went, newest last.
+
+- **What was on `enumeration-4x2-wip`.** Three commits of 2026-12-25 that
+  never reached main: chunks generic in a `Kind` of witness (`Enum.Kind`,
+  `Kind.Sound`, `Chunk κ` with `gap` and `holes`, `restOf`, `witOf`, `Open`,
+  `closedB`, `decided_of_covered` with a hypothesis on what is left open and
+  `decided_of_closed` without, `Covered.join`, `upTo_join`);
+  `Decidability.M4N2.Witness` with the kinds `rank`, `typed D K`, `carry`,
+  `sweep`, `filed` and `via` (a witness for another machine of the orbit,
+  checked at the image); `Decidability.M4N2.ByCore` (the class theorem over
+  the chunks, under `OpenDecided`) and the Lake target `M4N2Core`; and the
+  tool rewritten for all of it (orbit lookup, holes, groups, a cost file,
+  `calibrate`), marked "not built". Main had not touched `Enumerate.lean`,
+  `Enum.lean` or `ByCore.lean` since, so the branch merged with no conflict;
+  `Utmost.Enumerate`, `Decidability.M4N2.Witness` and the tool `enum` all
+  build as they stand.
+- **Trail and walk as kinds of witness.** `Witness.trail (c : Trail.Cert m 2)`
+  and `Witness.walk (c : Walk.Cert m 2)`, checked by `Trail.check` and
+  `Walk.check`. `Walk.decide` takes the proof of its check, so the decider
+  of a `walk` witness is `if h : Walk.check M c = true then Walk.decide M c h
+  else false`; the kernel never evaluates it. `Witness.decide` and
+  `Witness.check` stay on `propext` and `Quot.sound` (`#print axioms`).
+- **Certificates as terms.** `decidability/docket4x2/enumcerts.py` writes a
+  machine, a tab and a one-line term of `Walk.Cert m 2` (from the side and K
+  of a walk pass list, by `walkcert.py`) or `Trail.Cert m 2` (the first side
+  `trail.py` and `trailground.py` pass, by `trailcert.py`). About 10 ms a
+  machine for walk and 60 ms for trail. The tool reads them with `walk=` and
+  `trail=`, and files a table with whatever is on file for any machine of
+  its orbit (`via` when it is another one), taking the cheapest by cost:
+  `rank` by `rank/kb`, `walk` by `walk/kb`, `trail` by `trail/kb`.
+- **Two bugs in the unbuilt tool**, found on the first emit: the doc comment
+  of `proved_ok` stood before its `set_option … in` (a parse error), and
+  `emit` worked out every row of the plan even when slicing, and counted
+  them in its summary. Both fixed.
+- **A slice of `(3, 2)`** [R]: `enum plan 3` (2 s wall; 6,869 rows now go to
+  `T`, the typings of `typed` written out, since they are the cheapest for
+  the kernel; 67 to `-`, all of which `utmost rank` certifies in 3 s), then
+  `enum emit` over two ranges of keys (501 tables: routes, 106 `typed`,
+  4 `carry`, 3 `sweep`, 5 `rank`) with `weight=20000 group=3`: 7 chunks (3
+  gaps), 3 groups. `lake build Generated.M3N2Slice`: chunks 0.4 to 1.6 s
+  each, 4.9 CPU-s for all 13 modules, against 2 s the weights predicted.
+  `Enum.decided_of_covered` over `Generated.M3N2Slice.chunks` with the
+  open tables as hypothesis typechecks (scratch module), on `propext`,
+  `Classical.choice`, `Quot.sound`.
+- **A slice of `(4, 2)`** [R]: `enum plan 4` over four ranges of keys
+  around walk machines (22,528 tables in 16 s wall, 57 CPU-s), narrowed in
+  `emit` to ±300,000 keys around each: 1,344 tables, 48 of the core. For
+  those, `utmost rank 4 2 --time-limit 20` finds 40 certificates (33 s wall),
+  `enumcerts.py trail` 41 trail certificates (2.4 s), and the walk pass list
+  holds 6. `enum emit … weight=60000 group=2`: 15 chunks (5 gaps), 8 groups,
+  2 holes (no certificate of any kind), rows filed as 386 `typed`, 9
+  `carry`, 1 `sweep`, 28 `rank`, 10 `trail`, 6 `walk`, 2 `filed` (Free7
+  and M32 of `4x2-proved.tsv` fall in the slice). `lake build
+  Generated.M4N2Slice`: 34 CPU-s, 8.5 s wall, chunks 0.7 to 7.1 s, largest
+  process 2.6 GB; the weights predicted 21 s.
+- **`via` for trail and walk** [R]: certificates made for another machine of
+  the orbit (a state relabelling with the reflection, side `R` for the walk
+  where the pass list says `L`) of two walk tables and two trail tables;
+  `emit` files them as `.via [2, 1, 0, 3] [2, 1, 0, 3] true (.walk …)` and
+  `(.trail …)`, and the four chunks pass in the kernel (0.5 to 1.6 s).
+- **The whole of `(3, 2)` again, on the new rows** [R]: `enum emit 3` with
+  the 67 certificates, 21 chunks, one group, no hole, so
+  `Generated.M3N2Core.Closed` is written; `lake build M3N2Core` on this Mac:
+  233 CPU-s, 28 s wall, chunks 4 to 13 s, largest process 3.1 GB, and
+  `Decidability.M3N2.ByCore` builds with its `#guard`s, the decider on
+  `propext` and `Quot.sound`. The build of section 3 took 1,333 to 1,497
+  CPU-s; the factor of 5.7 is the typings and tables written into the rows
+  (6,869 `T`, 158 `C`, 15 `S`, 1 `W`). The weights predicted 151 s, so they
+  are 35% low here, as they were before.
+- **`Decidability.M4N2.ByCore` over a `(4, 2)` slice** [R]: the slice emitted
+  as `Generated.M4N2Core` (10 chunks at the default weight, 2 holes) and
+  `lake build M4N2Core`: the theorems of the class under `OpenDecided`
+  build on the new `M3N2Core` (15 s wall). `c4` on `propext` and
+  `Quot.sound`. A new module `Decidability.M4N2.Class` (Lake target
+  `M4N2Class`) states `decidedBy` with nothing assumed, from
+  `Generated.M4N2Core.closed`; it typechecks against a stand-in for that
+  module, and does not build until the emitter writes the real one.
+- **Heavy certificates** [R]: `utmost rank M 2 --certs FILE --split-out
+  PROVED --lean MODULE --lean-root ROOT [--split-weight W]` (new) searches
+  nothing and gives every certificate of `FILE` the split modules of
+  `src/cell.rs` (`<MODULE>.Split<code>`, checks cut at `W`, 150,000 if not
+  given) and a line in `PROVED` in the format of `--proved`. `enum emit`
+  writes the certificates it leaves as heavy holes to `heavy-out=FILE`, and
+  a second `emit` with `proved=PROVED` files those tables by theorem
+  (`filed`, `via` if the certificate is for another machine of the orbit).
+  Tried with `heavy=10000` on the slice: 4 heavy, 3 of them (10.6 to 26 KB)
+  split at `--split-weight 20000` into 21 modules, and the three tables
+  pass as `.filed` (23 CPU-s for all 87 modules). The fourth, 312 KB, was
+  left out for the Mac's sake; the split checks are those `M2N3` builds
+  with (pieces of 1.1 to 2.7 GB).
+- **Elaboration counts too.** The first calibration of `walk` rows stopped
+  at `maxHeartbeats` in the elaborator, on the `def` of 72 certificates
+  (862 KB). Emitted chunk `def`s and probes now set `maxHeartbeats 0` as
+  well as their theorems. Elaborating those 72 terms alone takes 17 s of
+  the 34 s their probe takes; for 64 `trail` terms it is 4 s of 56, for 66
+  `rank` terms 0.8 s of 38.
+- **Calibration of `(4, 2)`** [R], on the sample of every thousandth table
+  (`enum plan 4 step=1000`, 9,991 tables, 4 s wall) and its 69 tables of the
+  core (`utmost rank` certifies 67 at 20 s, `enumcerts.py trail` 64; no
+  walk machine falls in the sample, so `walk` was calibrated on 72 of the
+  969 of its pass list, 203 of which are not least normal forms and go in
+  by `via`). Per row, kernel and elaboration together: `T` 19 ms, `C`
+  32 ms, `S` 1.17 s, `pushdown` 1.4 ms, `frontier` 1.6 ms, `dead-halt` at
+  2 to 8, 3.5 to 16 ms; `rank` 580 ms (6,588 units a KB), `trail` 875 ms
+  (5,840 a KB), `walk` 479 ms (799 a KB). The certificate probe of the
+  first run held a 455 KB certificate and reached 29 GB before it was
+  stopped; `calibrate` now leaves out what `heavy` leaves out. These costs
+  are the defaults for four states now.
+- **Calibration again, one probe at a time** [R]. Probes side by side on
+  this Mac (6 performance and 12 efficiency cores, other lanes building)
+  slowed each other: `T` came to 19 ms a row with sixteen at once and 14 ms
+  alone. `calibrate` now runs `jobs` probes at a time, one by default. With
+  `count=96`: `pushdown` 1.1 ms, `frontier` 1.3, `fenced` 2.5, `one-ink`
+  0.9, `dead-halt` at 2 to 8, 2.9 to 13.7, `T` 14.3 (96 rows), `C` 33 (66),
+  `S` 1.1 to 1.6 s (the same 10 rows in three runs: the noise of this
+  machine). Those are the defaults for four states now (`S` at 1.3 s).
+- **The estimate for `(4, 2)` with these costs** [R on the sample, G for
+  the class]: the sample's rows weigh 2,071,757 units, 104 CPU-s, so the
+  class is about 29 CPU-hours by the weights; with the slice's measured
+  ratio (1.15 to 1.3 of the weights) **33 to 37 CPU-hours**, of which `T`
+  is some 13 (3.1 million rows at 14 to 15 ms), `S` 3.6, the routes 5, and
+  the tables of the core 7 to 8 (47 of the sample's 69 by `rank`, 20 by
+  `trail`, 1 hole). Not counted: heavy certificates checked in pieces, and
+  about 0.2 s a module for some 14,000 chunk modules at weight 150,000
+  (0.8 h).
