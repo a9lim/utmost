@@ -617,6 +617,17 @@ def writeModule (root module text : String) : IO Unit := do
     if (← IO.FS.readFile path) == text then return
   IO.FS.writeFile path text
 
+/-- The rows of the plan in the ranges, by a tail call the compiler makes a
+    loop. -/
+def keepRows (ranges : List (Nat × Nat)) (plan : Array Row) (i : Nat) (acc : Array Row) :
+    Array Row :=
+  if h : i < plan.size then
+    let r := plan[i]
+    keepRows ranges plan (i + 1)
+      (if ranges.any fun (rlo, rhi) => rlo ≤ r.key && r.key < rhi then acc.push r else acc)
+  else acc
+termination_by plan.size - i
+
 /-- One chunk to write: where it ends, whether it is a gap, and its rows. -/
 structure Piece where
   hi : Nat
@@ -635,7 +646,9 @@ def emit (m : Nat) [NeZero m] (o : Opts) (plan : Array Row) (root module : Strin
   let ranges := o.ranges all
   let W := s!"Decidability.M4N2.Witness {m}"
   -- The rows of the ranges, worked out on several threads.
-  let plan := plan.filter fun r => ranges.any fun (rlo, rhi) => rlo ≤ r.key && r.key < rhi
+  -- `Array.filter` over the ten million rows of `(4, 2)` overflowed the
+  -- stack in compiled code; `keepRows` is a loop.
+  let plan := keepRows ranges plan 0 #[]
   let threads := max 1 (o.nat "threads" 8)
   let per := plan.size / threads + 1
   let tasks := (List.range threads).map fun t =>
@@ -773,6 +786,8 @@ def emit (m : Nat) [NeZero m] (o : Opts) (plan : Array Row) (root module : Strin
       header ((List.range (b - a)).map fun i => s!"{module}.Part{a + i}")
         s!"Tables of the core of the class ({m}, {n}), group {g}" other module ++ text ++ footer
   -- Assembly.
+  let nwit := pieces.foldl (fun acc pc => pc.rows.foldl (fun a x =>
+    if x.2.entry.isSome then a + 1 else a) acc) 0
   let gnames := (List.range ngroups).map fun g => s!"group{g}"
   let closed := holes.isEmpty && pieces.all (!·.gap)
   let assembly :=
@@ -795,7 +810,7 @@ def emit (m : Nat) [NeZero m] (o : Opts) (plan : Array Row) (root module : Strin
     s!"Emitted by `lake exe enum emit {m} …`. Do not edit by hand.\n\n" ++
     s!"The walk of `Utmost.Enum.sweep` over the class ({m}, {n}), {ranges.length} range(s) of keys, in\n" ++
     s!"{pieces.size} chunks and {ngroups} groups: {plan.size} tables, " ++
-    s!"{(outs.filter (·.2.entry.isSome)).size} of them with a witness,\n{holes.size} holes." ++
+    s!"{nwit} of them with a witness,\n{holes.size} holes." ++
     (if closed then " Nothing is left open." else " Not closed: there is a gap or a hole.")
   writeModule root module <|
     header ((List.range ngroups).map fun g => s!"{module}.Group{g}")
@@ -830,8 +845,14 @@ def emit (m : Nat) [NeZero m] (o : Opts) (plan : Array Row) (root module : Strin
   | none => for h in holes do IO.println h
   -- The heavy certificates, as they were read, for `utmost rank … --split-out`.
   if let some path := o.kv.get? "heavy-out" then
-    let lines := (outs.filterMap fun x => x.2.heavy.bind st.certLines.get?).toList.eraseDups
-    IO.FS.writeFile path (String.join (lines.map (· ++ "\n")))
+    let mut seen : Std.HashSet String := {}
+    let mut lines : Array String := #[]
+    for h : i in [0:outs.size] do
+      if let some l := (outs[i]'h.2.1).2.heavy.bind st.certLines.get? then
+        if !seen.contains l then
+          seen := seen.insert l
+          lines := lines.push l
+    IO.FS.writeFile path (String.join (lines.toList.map (· ++ "\n")))
   let wtotal := pieces.foldl (fun acc pc => pc.rows.foldl (fun a x => a + x.2.weight) acc) 0
   let ntables := pieces.foldl (fun acc pc => acc + pc.rows.size) 0
   IO.eprintln s!"{ntables} tables in {pieces.size} chunks and {ngroups} groups; {holes.size} holes; weight {wtotal}, about {wtotal / 20000} CPU-seconds; {bytes} bytes of chunks"
