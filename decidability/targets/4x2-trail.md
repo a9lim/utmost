@@ -217,3 +217,43 @@ like `WalkBatch`), and the growth check of section 4 in Lean.
 - First kernel checks of `grow` certificates [ran]: the first 8 `grow` rows
   of the pass list pass `decide +kernel`, about 4 s each (Typed's take
   about 1 s).
+- The pass list [ran] (`trailcert.py --list`, 7.7 min on the Mac, most of it
+  the growth check on machines that fail it): 3,778 of the 5,836 pass. Typed's
+  check 2 on either side: 3,487, the same as section 2's count (no machine
+  failing on the first side with a table passes on the other); 2,851 of them
+  are not in `4x2-walk-pass.tsv`. The growth check takes 291 more, as
+  `trailgrow.py` said; 248 of those are not in the walk list, so if the kernel
+  agrees the residue of 2,016 (`4x2-core-remaining.tsv`) drops to 1,768.
+- Kernel cost, and a fix [ran]: emitted as 76 parts of 50, the first part
+  took 84 s and 9 GB; one machine of it (`---0LB_0LA0LC_1RC1RD_1LB0RD`, 92
+  blank types, `btop` of 372 cells) 13.6 s and 5.6 GB alone. Split by check,
+  `bclosB` was all of it, and inside it `allT` with a trivial predicate (12.9
+  s): it walked `List.range top.length` times `m` states and indexed `top`
+  afresh for each pair (`inS`, a `getD`), almost all of them past its end. The
+  cycle test of `Typed.comp` and the fuel were not it (fuel 30 or 721 timed
+  the same). `allT` is now one pass over the list (`allTGo`, the pair of index
+  `i` being `(i % m, i / m)`), with the same `allT_spec`: that machine 1.6 s
+  and 0.8 GB, the first part 9.9 s and 2.4 GB. The batch is then about 15
+  CPU-minutes.
+- All 291 `grow` certificates pass `decide +kernel` [ran] (6 parts, 47 s on
+  the Mac with the one-pass `allT`). No Python/kernel mismatch so far.
+- Strata [hand, ran]: of the residue's 1,016 machines with a trail table, 248
+  pass the growth check and 768 do not (725 a visit without a nest after a
+  growth of 2 or more, 18 a rank cycle). In `---0LB_0LC1LB_1RD0LC_1RC1RA`
+  (trail on the left, two blank types: the trail is a block of `1`s, even or
+  odd), a visit in `C` walks down the block and back adding at most a cell; a
+  visit in `B` walks down the block too, and on the way back makes at each
+  cell a visit in `C` after a visit in `B` that may have added any number of
+  cells. The growth check refuses that call; but the visits in `C` never call
+  a visit in `B`, so they end on words of every length on their own. The
+  general point: induction on the length is needed only inside a group of
+  visits that call one another. Cut the call graph of the visits without a
+  nest into strongly connected components, numbered callee first (the
+  `stratum`): a call to a lower stratum is free (induction on the stratum,
+  outermost), and only a call inside the stratum needs `S = 0`, or `S = 1`
+  with a smaller rank (ranks acyclic inside each stratum). With one stratum
+  this is the growth check, so it takes everything that check takes. A
+  prototype took 263 of the 768; one more induction in `ends_of_len` and a
+  `stratum` column (default `0`) put it in Lean [lean], the first 38 such
+  certificates pass the kernel in 3.6 s, and that machine is `m4` of
+  `TrailSamples.lean`. `trailgrow.py`'s `ground2` is now this check.

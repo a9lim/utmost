@@ -1,13 +1,16 @@
 #!/usr/bin/env python3
-"""A finer check 2 for the blank half of a trail table: growth and rank.
+"""A finer check 2 for the blank half of a trail table: growth, rank, strata.
 
-Notes: ../targets/4x2-trail.md, section 4. Typed's check 2 allows, in a run
-on a cell, a visit without a nest only before any visit that may lengthen
-the word. Here each visit gets a bound on how many cells it can add to the
-word (the least fixed point, capped at 6), and a visit without a nest may
-also follow visits that added one cell between them, if it is lower in an
-order on visits (no cycle among those constraints): induction on the length,
-then on that order. Prototype only; Lean has Typed's check.
+Notes: ../targets/4x2-trail.md, sections 4 and 5. Typed's check 2 allows, in
+a run on a cell, a visit without a nest only before any visit that may
+lengthen the word. Here each visit gets a bound on how many cells it can add
+to the word (the least fixed point, capped at 6), and the visits without a
+nest are cut into strata, the strongly connected components of the graph of
+calls among them, numbered callee first. A call to a lower stratum is free; a
+call inside the stratum may come after visits that added nothing, or one cell
+if it is lower in an order on visits (no cycle among those constraints inside
+a stratum): induction on the stratum, the length, then that order. Lean:
+`lean/Utmost/Grow.lean`, which `trailcert.py` writes certificates for.
 
     trailgrow.py FILE [LIMIT]     FILE one machine a line, first field the spec
 """
@@ -64,10 +67,9 @@ def ground2(s, CAP=6, cols=False):
             if v > g[k]:
                 g[k] = v
                 changed = True
-    # rank constraints: in a comp of k (ans not N), a call without nest made
-    # at running growth S: S == 0 free; S == 1 needs rank(call) < rank(k); else fail
-    edges = {k: set() for k in keys}
+    # calls without a nest, with the running growth S before each
     why = set()
+    calls = []
     for c in comps:
         if c['ans'][0] == 'N':
             continue
@@ -77,11 +79,48 @@ def ground2(s, CAP=6, cols=False):
         S = 0
         for cl in c['calls']:
             if cl not in nest:
-                if S == 1:
-                    edges[k].add(cl)
-                elif S >= 2:
-                    why.add('grow')
+                calls.append((k, cl, S))
             S = min(INF, S + g[cl])
+    # strata: strongly connected components of the call graph (Tarjan, which
+    # numbers a component after every component it reaches: callee first)
+    adj = {k: set() for k in keys}
+    for k, cl, S in calls:
+        adj[k].add(cl)
+    index, low, onst, stack, stratum = {}, {}, set(), [], {}
+    count = [0, 0]
+    def scc(v):
+        index[v] = low[v] = count[0]
+        count[0] += 1
+        stack.append(v)
+        onst.add(v)
+        for w in adj[v]:
+            if w not in index:
+                scc(w)
+                low[v] = min(low[v], low[w])
+            elif w in onst:
+                low[v] = min(low[v], index[w])
+        if low[v] == index[v]:
+            while True:
+                w = stack.pop()
+                onst.discard(w)
+                stratum[w] = count[1]
+                if w == v:
+                    break
+            count[1] += 1
+    sys.setrecursionlimit(max(sys.getrecursionlimit(), 10 * len(keys) + 1000))
+    for k in sorted(keys):
+        if k not in index:
+            scc(k)
+    # inside a stratum: S == 0 free; S == 1 needs rank(call) < rank(k); else fail
+    edges = {k: set() for k in keys}
+    for k, cl, S in calls:
+        if stratum[cl] < stratum[k]:
+            continue
+        assert stratum[cl] == stratum[k]
+        if S == 1:
+            edges[k].add(cl)
+        elif S >= 2:
+            why.add('grow')
     # acyclic?
     state = {}
     def dfs(u):
@@ -105,7 +144,8 @@ def ground2(s, CAP=6, cols=False):
     if cols:
         # what trailcert.py emits for lean/Utmost/Grow.lean: the growth capped
         # at 2 (2: two cells or more, or unbounded; the checks only tell 0, 1
-        # and more apart) and a rank falling along every edge (longest path)
+        # and more apart), a rank falling along every edge (longest path), and
+        # the strata
         rank = {}
         def rk(u):
             if u not in rank:
@@ -114,7 +154,7 @@ def ground2(s, CAP=6, cols=False):
         if 'rank-cycle' not in why:
             for k in keys:
                 rk(k)
-        return sorted(why), nest, {k: min(v, 2) for k, v in g.items()}, rank
+        return sorted(why), nest, {k: min(v, 2) for k, v in g.items()}, rank, stratum
     return sorted(why)
 
 if __name__ == '__main__':

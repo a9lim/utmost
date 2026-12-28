@@ -1,15 +1,16 @@
 import Utmost.Trail
 
 /-!
-# The trail family on three machines
+# The trail family on five machines
 
 `Utmost.Trail` decides a machine from a typing of the trail its walk leaves
-(`decidability/targets/4x2-trail.md`). These are the first three machines of
-`decidability/data/4x2-core-uncertified.tsv`, core machines of `(4, 2)` that
-no route accepts and no Rust certificate settles, with the certificates that
-`decidability/docket4x2/trailcert.py` emits for them. The checks run in the
-kernel. The first has its trail on the left. No frontier cell rests on this
-file.
+(`decidability/targets/4x2-trail.md`). The first three are the first three
+machines of `decidability/data/4x2-core-uncertified.tsv`, core machines of
+`(4, 2)` that no route accepts and no Rust certificate settles, with the
+certificates that `decidability/docket4x2/trailcert.py` emits for them; the
+other two are from the same file. The checks run in the kernel. The first
+has its trail on the left. No frontier cell rests on this file; the Lake
+target `TrailBatch` checks every machine of the file whose trail passes.
 
 The fourth, `m3`, fails Typed's check 2 and passes the check with growth and
 rank of `Utmost/Grow.lean` (`grows := true`). With the trail on the left, the
@@ -20,6 +21,15 @@ After a growth of one cell the rest is as long as the word the visit began
 with, and the second visit has rank `0`, below the `1` of the first, so the
 induction on length and then rank covers it. The walk family does not take
 this machine.
+
+The fifth, `m4`, needs the strata of that check. Its trail (on the left) is a
+block of `1`s, of type `0` when its length is even and `1` when odd. A visit
+in `C` walks down the block and back and adds at most one cell (stratum
+`0`). A visit in `B` walks down the block too, and on the way back, at each
+cell, makes a visit in `C` after a visit in `B` that may have added any
+number of cells. The visits in `B` are in stratum `1`, so that visit in `C`
+ends whatever the length of the rest, by the induction on the stratum. No
+check without strata takes it, and neither does the walk family.
 -/
 
 namespace Decidability.TrailSamples
@@ -160,5 +170,42 @@ theorem m3_check : Trail.check m3 m3_cert = true := by
 
 theorem m3_decided : MachineDecidedBy m3 (Trail.decide m3 m3_cert) :=
   Trail.decided m3_check
+
+/-- Standard-format TM (4, 2): `---0LB_0LC1LB_1RD0LC_1RC1RA` -/
+def m4 : Utmost.TM 4 2 where
+  trans q s := match q.val, s.val with
+  | 0, 0 => .halt
+  | 0, 1 => .step ⟨0, by omega⟩ .L ⟨1, by omega⟩
+  | 1, 0 => .step ⟨0, by omega⟩ .L ⟨2, by omega⟩
+  | 1, 1 => .step ⟨1, by omega⟩ .L ⟨1, by omega⟩
+  | 2, 0 => .step ⟨1, by omega⟩ .R ⟨3, by omega⟩
+  | 2, 1 => .step ⟨0, by omega⟩ .L ⟨2, by omega⟩
+  | 3, 0 => .step ⟨1, by omega⟩ .R ⟨2, by omega⟩
+  | 3, 1 => .step ⟨1, by omega⟩ .R ⟨0, by omega⟩
+  | _, _ => .halt
+
+def m4_cert : Trail.Cert 4 2 :=
+  { left := true
+    btb := ⟨[[some 0, some 1], [none, some 0]],
+      [[false, true, true, false], [false, true, true, false]],
+      [[.never, .returns 2 0, .returns 3 1, .never], [.never, .returns 2 0, .returns 2 0, .never]],
+      [[none, none, none, none], [none, none, none, none]],
+      [[false, false, false, false], [false, false, false, false]]⟩
+    btop := [true, true, true, true, true, false, true, true]
+    K := 3
+    wtb := ⟨[[none, some 0]],
+      [[false, true, true, false]],
+      [[.never, .escapes, .escapes, .never]]⟩
+    wtop := [true, true, true, true]
+    grows := true
+    grow := [[2, 2, 1, 2], [2, 2, 1, 2]]
+    rank := [[0, 0, 0, 0], [0, 0, 0, 0]]
+    stratum := [[0, 1, 0, 0], [0, 1, 0, 0]] }
+
+theorem m4_check : Trail.check m4 m4_cert = true := by
+  decide +kernel
+
+theorem m4_decided : MachineDecidedBy m4 (Trail.decide m4 m4_cert) :=
+  Trail.decided m4_check
 
 end Decidability.TrailSamples
