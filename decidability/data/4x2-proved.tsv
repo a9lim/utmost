@@ -2,7 +2,9 @@
 # certificate; read by `enum emit 4 … proved=`. One machine a line, four fields
 # separated by tabs, as in `2x3-proved.tsv`: the machine in standard format (any
 # machine of its orbit), a decider for it, a proof of `Utmost.MachineDecidedBy`
-# of the two, and the module they are in.
+# of the two, and the module they are in. The enumeration files each such
+# table with the theorem itself (`Witness.ofThm`), so its decider is the one
+# in the theorem's statement and the second field is for the reader.
 ---0LB_0RC1LA_1RD1RC_1LB1LD	Decidability.M4N2.Hard.Free5.decider	Decidability.M4N2.Hard.Free5.decided	Decidability.M4N2.Hard.Free5
 ---1LB_0RC0LA_1RD1RC_1LB1LD	Decidability.M4N2.Hard.Free6.decider	Decidability.M4N2.Hard.Free6.decided	Decidability.M4N2.Hard.Free6
 ---1LB_0RC0RB_0LD1RC_1LD1LA	Decidability.M4N2.Hard.Free7.decider	Decidability.M4N2.Hard.Free7.decided	Decidability.M4N2.Hard.Free7
@@ -11,3 +13,38 @@
 ---1LB_0RC0RB_0RD1RC_1LD1LA	Decidability.M4N2.Hard.M32.decider	Decidability.M4N2.Hard.M32.decided	Decidability.M4N2.Hard.M32
 1LB---_1LC1RD_1LA0RC_1RB0RB	Decidability.M4N2.Hard.M36.decider	Decidability.M4N2.Hard.M36.decided	Decidability.M4N2.Hard.M36
 ---0LB_1LC0LC_0LD0LA_1RD1RB	Decidability.M4N2.Hard.M5.decider	Decidability.M4N2.Hard.M5.decided	Decidability.M4N2.Hard.M5
+0LB---_0RC0RD_1LA0RC_0RB1RC	Utmost.Rank.decide Decidability.M4N2.Special.m3Closed Decidability.M4N2.Special.m3Rank Decidability.M4N2.Special.m3	Decidability.M4N2.Special.m3_decided	Decidability.M4N2.Special
+---0LB_0LC1LA_1LD0LD_1RD1RB	Utmost.Rank.decide Decidability.M4N2.Special.m7Closed Decidability.M4N2.Special.m7Rank Decidability.M4N2.Special.m7	Decidability.M4N2.Special.m7_decided	Decidability.M4N2.Special
+---1LB_0RC0LB_0LD0LC_1RB0LA	Utmost.Rank.decide Decidability.M4N2.Special.m8Closed Decidability.M4N2.Special.m8Rank Decidability.M4N2.Special.m8	Decidability.M4N2.Special.m8_decided	Decidability.M4N2.Special
+1LA1LB_1LC0RB_1RD---_1LA0RD	Utmost.Rank.decide Decidability.M4N2.Special.m10Closed Decidability.M4N2.Special.m10Rank Decidability.M4N2.Special.m10	Decidability.M4N2.Special.m10_decided	Decidability.M4N2.Special
+0LB0LA_1RB1RC_1RD0LC_1LA---	Utmost.Rank.decide Decidability.M4N2.Special.m12Closed Decidability.M4N2.Special.m12Rank Decidability.M4N2.Special.m12	Decidability.M4N2.Special.m12_decided	Decidability.M4N2.Special
+0LB0LA_1RC1LB_1RD1RC_1RA---	Utmost.Rank.decide Decidability.M4N2.Special.m13Closed Decidability.M4N2.Special.m13Rank Decidability.M4N2.Special.m13	Decidability.M4N2.Special.m13_decided	Decidability.M4N2.Special
+0LB---_1RC1LB_1RD1RC_1RA0LD	Utmost.Rank.decide Decidability.M4N2.Special.m14Closed Decidability.M4N2.Special.m14Rank Decidability.M4N2.Special.m14	Decidability.M4N2.Special.m14_decided	Decidability.M4N2.Special
+1LA1LB_1LC---_1RD0RC_1LA0RD	Utmost.Rank.decide Decidability.M4N2.Special.m15Closed Decidability.M4N2.Special.m15Rank Decidability.M4N2.Special.m15	Decidability.M4N2.Special.m15_decided	Decidability.M4N2.Special
+---0LB_0LC0RD_1LD1LB_1RB0RA	Utmost.Rank.decide Decidability.M4N2.Special.m16Closed Decidability.M4N2.Special.m16Rank Decidability.M4N2.Special.m16	Decidability.M4N2.Special.m16_decided	Decidability.M4N2.Special
+---1LB_0LC1RD_1LD0LB_0RB0RA	Utmost.Rank.decide Decidability.M4N2.Special.m17Closed Decidability.M4N2.Special.m17Rank Decidability.M4N2.Special.m17	Decidability.M4N2.Special.m17_decided	Decidability.M4N2.Special
+0LB0LA_1RB1RC_1RD---_1LA0LD	Utmost.Rank.decide Decidability.M4N2.Special.m20Closed Decidability.M4N2.Special.m20Rank Decidability.M4N2.Special.m20	Decidability.M4N2.Special.m20_decided	Decidability.M4N2.Special
+---1LB_0LC0LB_1RD0LD_0RB0LA	Utmost.Rank.decide Decidability.M4N2.Special.m21Closed Decidability.M4N2.Special.m21Rank Decidability.M4N2.Special.m21	Decidability.M4N2.Special.m21_decided	Decidability.M4N2.Special
+---0LB_0LC1LA_0LD0RB_1RD1RB	Utmost.Rank.decide Decidability.M4N2.Special.m23Closed Decidability.M4N2.Special.m23Rank Decidability.M4N2.Special.m23	Decidability.M4N2.Special.m23_decided	Decidability.M4N2.Special
+---0LB_0LC1LA_0LD0LD_1RD1RB	Utmost.Rank.decide Decidability.M4N2.Special.m26Closed Decidability.M4N2.Special.m26Rank Decidability.M4N2.Special.m26	Decidability.M4N2.Special.m26_decided	Decidability.M4N2.Special
+---0LB_0LC1LA_1RB0LD_1RD1RB	Utmost.Rank.decide Decidability.M4N2.Special.m28Closed Decidability.M4N2.Special.m28Rank Decidability.M4N2.Special.m28	Decidability.M4N2.Special.m28_decided	Decidability.M4N2.Special
+---0LB_0LC1LB_1RD0LC_1RC1RA	Utmost.Rank.decide Decidability.M4N2.Special.m30Closed Decidability.M4N2.Special.m30Rank Decidability.M4N2.Special.m30	Decidability.M4N2.Special.m30_decided	Decidability.M4N2.Special
+0LB0LA_1RB0RC_1RD0LC_1LA---	Utmost.Rank.decide Decidability.M4N2.Special.m31Closed Decidability.M4N2.Special.m31Rank Decidability.M4N2.Special.m31	Decidability.M4N2.Special.m31_decided	Decidability.M4N2.Special
+---1LB_1RB0RC_0LD1LC_0LB0LA	Utmost.Rank.decide Decidability.M4N2.Special.m34Closed Decidability.M4N2.Special.m34Rank Decidability.M4N2.Special.m34	Decidability.M4N2.Special.m34_decided	Decidability.M4N2.Special
+---0LB_0LC1LA_0LD0LC_1RD1RB	Utmost.Rank.decide Decidability.M4N2.Special.m35Closed Decidability.M4N2.Special.m35Rank Decidability.M4N2.Special.m35	Decidability.M4N2.Special.m35_decided	Decidability.M4N2.Special
+---1LB_0LC0LA_1RC0RD_0LB1LD	Utmost.Rank.decide Decidability.M4N2.Special.m37Closed Decidability.M4N2.Special.m37Rank Decidability.M4N2.Special.m37	Decidability.M4N2.Special.m37_decided	Decidability.M4N2.Special
+0LB---_1RA1RC_0LD0RB_1RB1LD	Utmost.Rank.decide Decidability.M4N2.Special.m47Closed Decidability.M4N2.Special.m47Rank Decidability.M4N2.Special.m47	Decidability.M4N2.Special.m47_decided	Decidability.M4N2.Special
+0LB1RC_1LA0LD_1LB0RC_1RB---	Utmost.Rank.decide Decidability.M4N2.Special.m49Closed Decidability.M4N2.Special.m49Rank Decidability.M4N2.Special.m49	Decidability.M4N2.Special.m49_decided	Decidability.M4N2.Special
+0LB0RC_1LA---_1RD0RD_0RA1RB	Utmost.Rank.decide Decidability.M4N2.SpecialLabelled.m1Closed Decidability.M4N2.SpecialLabelled.m1Rank Decidability.M4N2.SpecialLabelled.m1	Decidability.M4N2.SpecialLabelled.m1_decided	Decidability.M4N2.SpecialLabelled
+---0LB_0RC1LC_0LD0LC_1RB0LA	Utmost.Rank.decide Decidability.M4N2.SpecialLabelled.m6Closed Decidability.M4N2.SpecialLabelled.m6Rank Decidability.M4N2.SpecialLabelled.m6	Decidability.M4N2.SpecialLabelled.m6_decided	Decidability.M4N2.SpecialLabelled
+---0LB_1RC1LA_1RD1RC_1LB1LD	Utmost.Rank.decide Decidability.M4N2.SpecialLabelled.m42Closed Decidability.M4N2.SpecialLabelled.m42Rank Decidability.M4N2.SpecialLabelled.m42	Decidability.M4N2.SpecialLabelled.m42_decided	Decidability.M4N2.SpecialLabelled
+---1LB_1RC0LA_1RD1RC_1LB1LD	Utmost.Rank.decide Decidability.M4N2.SpecialLabelled.m46Closed Decidability.M4N2.SpecialLabelled.m46Rank Decidability.M4N2.SpecialLabelled.m46	Decidability.M4N2.SpecialLabelled.m46_decided	Decidability.M4N2.SpecialLabelled
+---0LB_1RB1RC_1LA0RD_1LA1RD	Utmost.Rank.decideOfReaches Decidability.M4N2Free.m2Closed Decidability.M4N2Free.m2 (Utmost.Rank.reaches_of_check_halting Decidability.M4N2Free.m2Closed_check Decidability.M4N2Free.m2Rank_check Decidability.M4N2Free.m2_loop.exempt_halts)	Decidability.M4N2Free.m2_decided	Decidability.M4N2Free
+---0LB_1RB1RC_0LD0RD_1LA1RD	Utmost.Rank.decideOfReaches Decidability.M4N2Free.m4Closed Decidability.M4N2Free.m4 (Utmost.Rank.reaches_of_check_halting Decidability.M4N2Free.m4Closed_check Decidability.M4N2Free.m4Rank_check Decidability.M4N2Free.m4_loop.exempt_halts)	Decidability.M4N2Free.m4_decided	Decidability.M4N2Free
+---1LB_0RC0RB_1LD1RC_1LD1LA	Utmost.Rank.decideOfReaches Decidability.M4N2Free.m27Closed Decidability.M4N2Free.m27 (Utmost.Rank.reaches_of_check_exempt Decidability.M4N2Free.m27Closed_check Decidability.M4N2Free.m27Rank_check Decidability.M4N2Free.M27.exempt_settles)	Decidability.M4N2Free.m27_decided	Decidability.M4N2Free
+---0LB_1RB0RC_1LD1RC_1RC0LA	Utmost.Rank.decideOfReaches Decidability.M4N2FreeMore.free4Closed Decidability.M4N2FreeMore.free4 (Utmost.Rank.reaches_of_check_exempt Decidability.M4N2FreeMore.free4Closed_check Decidability.M4N2FreeMore.free4Rank_check Decidability.M4N2FreeMore.free4_exempt_settles)	Decidability.M4N2FreeMore.free4_decided	Decidability.M4N2FreeMore
+0LA1RB_0RC1RD_1LA0RB_0RB---	Decidability.M4N2.Docket.CounterA.decider	Decidability.M4N2.Docket.CounterA.decided	Decidability.M4N2.Docket.CounterA
+0LA1RB_0RC---_1LA0RD_0RB0LD	Decidability.M4N2.Docket.CounterB.decider	Decidability.M4N2.Docket.CounterB.decided	Decidability.M4N2.Docket.CounterB
+0LA1LB_1RC1LA_1RD0RC_1RA---	Decidability.M4N2.Docket.Zigzag1.decider	Decidability.M4N2.Docket.Zigzag1.decided	Decidability.M4N2.Docket.Zigzag1
+---0LB_1LC1RD_1LA1LC_1RB0RB	Decidability.M4N2.Docket.Zigzag6.decider	Decidability.M4N2.Docket.Zigzag6.decided	Decidability.M4N2.Docket.Zigzag6
+---0LB_0LC1RC_1LA0RD_1RD1RC	Decidability.M4N2.Docket.Zigzag8.decider	Decidability.M4N2.Docket.Zigzag8.decided	Decidability.M4N2.Docket.Zigzag8

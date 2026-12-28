@@ -1424,6 +1424,37 @@ theorem not_open_of_closedB : ∀ {chunks : List (Chunk κ)} {lo : Nat} {M : TM 
       exact absurd (show false = true from hm) Bool.false_ne_true
     · exact not_open_of_closedB hc'.2 h
 
+/-- The codes the chunks list as holes, in key order. -/
+def holesOf : List (Chunk κ) → List Nat
+  | [] => []
+  | ch :: rest => ch.holes ++ holesOf rest
+
+/-- No chunk of the list is a gap. -/
+def gapFreeB : List (Chunk κ) → Bool
+  | [] => true
+  | ch :: rest => !ch.gap && gapFreeB rest
+
+theorem mem_of_memB {c : Nat} : ∀ {l : List Nat}, Cell.memB c l = true → c ∈ l
+  | [], h => absurd h Bool.false_ne_true
+  | x :: rest, h => by
+    have h' : (Nat.beq x c || Cell.memB c rest) = true := h
+    rcases (Bool.or_eq_true _ _).mp h' with he | hm
+    · exact Nat.eq_of_beq_eq_true he ▸ List.mem_cons_self
+    · exact List.mem_cons_of_mem _ (mem_of_memB hm)
+
+/-- With no gap, a table left open is one the chunks list as a hole. -/
+theorem mem_holesOf_of_open : ∀ {chunks : List (Chunk κ)} {lo : Nat} {M : TM m n},
+    gapFreeB chunks = true → Open lo chunks M → M.code ∈ holesOf chunks
+  | [], _, _, _, h => h.elim
+  | ch :: rest, _, M, hg, h => by
+    have hg' : (!ch.gap && gapFreeB rest) = true := hg
+    rw [Bool.and_eq_true] at hg'
+    rcases h with ⟨_, _, hgap | hm⟩ | h
+    · rw [hgap] at hg'
+      exact absurd hg'.1 (by decide)
+    · exact List.mem_append_left _ (mem_of_memB hm)
+    · exact List.mem_append_right _ (mem_holesOf_of_open hg'.2 h)
+
 theorem rows_of_covered {syms : List (Symmetry m n)} {dsyms : List Cell.DSym}
     (hok : Cell.dsymsOK syms dsyms = true) (L : List (Route m n)) {K : Kind m n κ}
     (hK : K.Sound) (hd : TM m n → Fin m → Tape n → Bool) :

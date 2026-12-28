@@ -59,6 +59,12 @@ name = "M4N2Core"
 [[lean_lib]]
 name = "M4N2Class"
 
+# The class (4, 2) given deciders for the tables left open:
+# `Decidability.M4N2.Holes` imports `Generated.M4N2Core.Holes`, which the
+# emitter writes when the walk has no gap. Not a default target.
+[[lean_lib]]
+name = "M4N2Holes"
+
 # `lake exe enum plan 3` lists the tables the walk of `Utmost/Enumerate.lean`
 # reaches, with the route that takes each, and `lake exe enum emit 3 …` writes
 # the chunks. Not a default target.
