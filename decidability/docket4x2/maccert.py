@@ -3,9 +3,9 @@
 
 Notes: ../targets/4x2-macro.md. The sides are those of ../data/4x2-afail-holes.tsv that the
 bounds lane (lpcert.py, ../targets/4x2-bounds.md) left: V passes, and the walk check A fails
-with every class it tried. Half of them are not bouncers: every real walk ends within a few
-steps or runs on (4x2-macro.md section 2), and the abstract walk's cycles are spurious, the
-classes too coarse. Two shapes of class were missing from lpcert.py's candidates:
+with every class it tried. Most are not bouncers: every real walk ends within a few steps or
+runs on (4x2-macro.md sections 2 and 7), and the abstract walk's cycles are spurious, the classes
+too coarse. Two shapes of class were missing from lpcert.py's candidates:
 
   counted runs x exact tails   a run of one symbol counted mod 2 to 6 (runcert.run_class), times
                 the exact tails (lpcert.tail_words, exact_dfa) when the side's tails are finite,
@@ -18,15 +18,16 @@ classes too coarse. Two shapes of class were missing from lpcert.py's candidates
                 a word 0^a (10)^j Y whose fate is (a + 3j) mod 6 has a 0-run that hides the
                 10-run from a one-block class.
 
-and multi-cell runs counted mod 2 and 3 at a fixed phase, and windows of 4 and 5 cells after a
-run. Everything else is lpcert.py's: lpcert.attempt finds weights for the ranked walk (zero
+and multi-cell runs counted mod 2 and 3 at a fixed phase, windows of 4 and 5 cells after a run,
+and (stage 'deep', not in the default) one-cell runs again at K = 5. Everything else is lpcert.py's: lpcert.attempt finds weights for the ranked walk (zero
 weights when the walk has no cycle outside the glider), and the certificate is a plain extent
 certificate, so `Extent.decided` needs no new Lean. Rows of the pass list are lpcert.py's.
 
 python3 maccert.py SPEC SIDE                      the search on one side
 python3 maccert.py --search FILE [PROCS [CAP [STAGES]]] > out
                                                   every side of FILE (machine, side per line), CAP
-                                                  seconds a side, STAGES some of run,block,chain,win
+                                                  seconds a side, STAGES some of run,block,chain,
+                                                  win,deep
 python3 maccert.py --emit FILE LEANROOT [BUDGET]  Lean modules Generated/ExtentMac/Part<i>.lean,
                                                   for `lake build ExtentMacBatch`
 python3 maccert.py --proved FILE [BUDGET]         the proved list for `enum emit ... proved=`
