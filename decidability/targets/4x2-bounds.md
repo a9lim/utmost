@@ -110,3 +110,38 @@ rows, 0.1 to 10 s a try.
   (1.4 MB), 29 s wall, 103 CPU-s; **all 15 pass**; `#print axioms` on the 15
   `_decided` theorems gives `[propext, Quot.sound]`.
 
+### 4. What the LP misses look like [ran, hand]
+
+Pass 2 of the search (`lpcert.py`'s candidates, 45 s a side) over the 176
+sides not passed in §2 and §3: most misses are infeasible at every one of
+about 175 candidates in 5 to 15 s, so they are not cut short; a few fail V'
+at every candidate (call cycles without descent, sub-visits after unbounded
+growth: sides whose walk-family tails are not the blank word alone). Weights
+up to 10^6 (the LP relaxation, `relax.py`) change nothing on the two sides
+tried. Three shapes seen by hand:
+
+- **A glider inside a node that is not in the glider.**
+  `---0LB_1LC0RD_1LA0RD_1RD1RC` L (block `01`, K = 3): real walks from C run
+  for ever on `1011011` (the word unchanged as the head moves), at the node
+  `C:101|4`, whose class also holds words that halt. A real infinite walk
+  outside the glider can lose no measure, so no weight exists until the
+  classes separate it (as the mod-3 count did for `---1LB_1RC0LB_1RD0LA_1RB0RC`).
+- **A bouncer.** `---0LB_1RC1LA_1RD0LC_1RB1LC` R: from C the walk eats
+  `(01)^j` below a growing 0-run (`C: 0^k (01)^j -> C: 0^(k+3) (01)^(j-1)`),
+  and at the bottom one visit turns the whole 0-run back into `(01)^m`
+  (`C: 0^10 1 -> B: (01)^6`), until a run length makes it escape. The bounce
+  is one walk step with a gain proportional to the run under any weight that
+  tells `00` from `01`, and a weight that does not tell them apart sees the
+  eating steps as level; the cycle loses only across a whole round of bounces.
+- **A counter that converts its top run.** `---1LB_1RC0LD_1RB0LC_1RB0LA` R
+  (block `1`): `C: 0^8 1 -> D: 01001001 -> C: 000001001 -> C: 0^9 1 -> E`,
+  `C: 0000010111 -> ... -> C: 0^15 1 -> E`: the abstract SCC
+  `C:000|3 <-> D:010|2` is exactly the real graph (abstract and simulated
+  successors agree), and its edge `C:000|3 -> D:010|2` converts the whole top
+  0-run to `(100)^k`, again unbounded under any weight that sees it.
+
+The second and third are what a ranked walk with a bound per edge cannot do:
+the decrease is a property of a round of the cycle, and one edge of the
+round has no bound. They need an argument by induction on the run (a shift
+rule, as bouncer deciders use), not a measure.
+
