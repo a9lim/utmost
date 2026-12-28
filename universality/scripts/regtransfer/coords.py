@@ -130,8 +130,21 @@ def check_popped_zeros(rng, trials=2000):
     return trials
 
 
+def check_pascal(nmax=40, kmax=70):
+    """T^k of the all-ones word is row k of Pascal's triangle mod 2:
+    T^k(1^n)_i = C(i + k, k) mod 2."""
+    from math import comb
+    for n in range(1, nmax):
+        v = [1] * n
+        for k in range(kmax):
+            assert v == [comb(i + k, k) % 2 for i in range(n)], (n, k)
+            v = T(v)
+    return (nmax - 1) * kmax
+
+
 def main():
     rng = random.Random(28)
+    print('T^k(1^n) = Pascal mod 2:', check_pascal(), 'cases')
     print('popped zeros become commands 0:', check_popped_zeros(rng), 'registers')
     print('inverting tag form of PQ54:', check_inverting_tag(rng), 'queues')
     print('front-and-length form of the parity queue:', check_front_and_length(rng), 'queues')

@@ -205,8 +205,9 @@ gap, by `(B, x)`, in one of the four states:
   (`5x4-architectures.md` 5);
 - `x R R` (or `x L R`, which reads the front cell and comes back): the
   delete is a no-op on the queue, and the only pops are `P`'s;
-- `x R E`: the register's far cell gets the complement, the program
-  degenerates;
+- `x R E`: the register's far cell gets `parity xor 1 = 0` on a delete,
+  and the reset gives it `parity = 0` on a push, so the program drains to
+  zeros;
 - writing `_`, `0` or `1` on the gap merges the regions.
 
 So the queue never shrinks, and the halt cannot be the pop of the empty
@@ -227,8 +228,9 @@ system decidable:
   run with a `P` halts, and if one does not, the run appends only that one,
   which is the case before.
 
-The same holds with `(B, x) = x L B` (every entry read, the same three
-reasons). So in this family `(4, 4)` needs the fifth job.
+The same holds with `(B, x) = x L B`
+(`1LD1LA2LB3LA_1LA2LB1LA3LB_0LA1RC2RD3RC_1RD2RC1RD3RC`, all 16 entries read
+on the same bench; the same three reasons). So in this family `(4, 4)` needs the fifth job.
 
 ### 4.2 With ais523's register, `IPQ44`'s system is forced
 
