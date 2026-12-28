@@ -1,0 +1,1551 @@
+machine	bucket (better side)	left (walkref, with cyclers where V failed)	right
+---0LB_0LA1LC_1RD0LB_0RC1RD	A fails	V fails: more than 64 tails	A fails at K=11: a cycle outside the glider
+---0LB_0LA1LC_1RD0LC_0RC1LA	A fails	V fails: more than 64 tails	A fails at K=11: a cycle outside the glider
+---0LB_0LA1LC_1RD0LC_1LA0RC	V fails: more	V fails: more than 64 tails	V fails: more than 64 tails
+---0LB_0LA1LC_1RD1LB_1RD0RC	A fails	V fails: more than 64 tails	A fails at K=11: a cycle outside the glider
+---0LB_0LB1LC_0RD1LA_1RC0LD	A fails	V fails: more than 64 tails	A fails at K=11: a cycle outside the glider
+---0LB_0LB1LC_1LA0RD_1RC1LD	V fails: more	V fails: more than 64 tails	V fails: more than 64 tails
+---0LB_0LB1LC_1RD0LA_1RC0RC	A fails	V fails: more than 64 tails	A fails at K=11: a cycle outside the glider
+---0LB_0LC0LA_1RC0RD_1LB1RD	V fails: more	V fails: more than 64 tails	V fails: more than 64 tails
+---0LB_0LC0LA_1RC0RD_1LD0LB	V fails: more	V fails: more than 64 tails	V fails: more than 64 tails
+---0LB_0LC0LA_1RC1RD_1LA0RC	V fails: more	V fails: more than 64 tails	V fails: more than 64 tails
+---0LB_0LC0LA_1RC1RD_1LB0RD	V fails: more	V fails: more than 64 tails	V fails: more than 64 tails
+---0LB_0LC0LB_1RD1LC_1RC1RA	A fails	V fails: a visit on a tail does not end	A fails at K=11: a cycle outside the glider
+---0LB_0LC0LC_0RD1LA_1RD0LA	W fails	V fails: a visit on a tail does not end	W fails: walk cell graph has a cycle at K=11
+---0LB_0LC0LD_1RC1RD_1LB0LA	V fails: a visit	V fails: a visit on a tail does not end	V fails: more than 64 tails
+---0LB_0LC0RC_1RC1RD_1LD1LA	V fails: more	V fails: more than 64 tails	V fails: more than 64 tails
+---0LB_0LC0RC_1RD1LA_1RB0LB	A fails	A fails at K=11: a cycle outside the glider	V fails: a visit on a tail does not end
+---0LB_0LC0RC_1RD1LD_1RB1LA	A fails	V fails: more than 64 tails	A fails at K=11: a cycle outside the glider
+---0LB_0LC0RD_1LA1RC_1RB1LD	V fails: more	V fails: more than 64 tails	V fails: more than 64 tails
+---0LB_0LC0RD_1LA1RC_1RB1RD	A fails	A fails at K=11: a cycle outside the glider	V fails: more than 64 tails
+---0LB_0LC1LA_1RC0RD_1LB1RD	V fails: more	V fails: more than 64 tails	V fails: more than 64 tails
+---0LB_0LC1LB_0RD1LA_1RC0LD	A fails	V fails: more than 64 tails	A fails at K=11: a cycle outside the glider
+---0LB_0LC1LB_1LA0RD_1RC1LD	V fails: more	V fails: more than 64 tails	V fails: more than 64 tails
+---0LB_0LC1LB_1LA0RD_1RD1RC	A fails	A fails at K=11: a cycle outside the glider	V fails: more than 64 tails
+---0LB_0LC1LB_1LA1RD_0RD1RC	A fails	A fails at K=11: a cycle outside the glider	V fails: more than 64 tails
+---0LB_0LC1LB_1RC1RD_1RA0RD	A fails	V fails: more than 64 tails	A fails at K=11: a cycle outside the glider
+---0LB_0LC1LB_1RD0LC_1RC1RA	A fails	V fails: a visit on a tail does not end	A fails at K=11: a cycle outside the glider
+---0LB_0LC1LC_0RD0LA_1RD0LC	W fails	V fails: a visit on a tail does not end	W fails: walk cell graph has a cycle at K=11
+---0LB_0LC1LC_0RD1LA_1RC0LD	A fails	V fails: more than 64 tails	A fails at K=11: a cycle outside the glider
+---0LB_0LC1LC_1LA0RD_1RC1LD	V fails: more	V fails: more than 64 tails	V fails: more than 64 tails
+---0LB_0LC1LC_1LA0RD_1RD1RC	A fails	A fails at K=11: a cycle outside the glider	V fails: more than 64 tails
+---0LB_0LC1LC_1RD0LA_1RC0RC	A fails	V fails: more than 64 tails	A fails at K=11: a cycle outside the glider
+---0LB_0LC1LC_1RD0LA_1RC0RD	A fails	V fails: more than 64 tails	A fails at K=11: a cycle outside the glider
+---0LB_0LC1LD_0RD1LA_1RC0LD	A fails	V fails: more than 64 tails	A fails at K=11: a cycle outside the glider
+---0LB_0LC1LD_1LA0RD_1RC0LD	V fails: more	V fails: more than 64 tails	V fails: more than 64 tails
+---0LB_0LC1LD_1LA0RD_1RC1LD	V fails: more	V fails: more than 64 tails	V fails: more than 64 tails
+---0LB_0LC1LD_1LA1RD_0RD1RC	A fails	A fails at K=11: a cycle outside the glider	V fails: more than 64 tails
+---0LB_0LC1LD_1RC0RD_1RD0LA	A fails	V fails: a visit on a tail does not end	A fails at K=11: a cycle outside the glider
+---0LB_0LC1LD_1RC1RD_1LA0RC	V fails: more	V fails: more than 64 tails	V fails: more than 64 tails
+---0LB_0LC1LD_1RD0LC_1RC0LA	A fails	V fails: a visit on a tail does not end	A fails at K=11: a cycle outside the glider
+---0LB_0LC1RC_1LA0RD_1RB1LD	V fails: more	V fails: more than 64 tails	V fails: more than 64 tails
+---0LB_0LC1RC_1LA1RD_0RD1RB	A fails	A fails at K=11: a cycle outside the glider	V fails: more than 64 tails
+---0LB_0LC1RC_1LA1RD_0RD1RC	A fails	A fails at K=11: a cycle outside the glider	V fails: more than 64 tails
+---0LB_0LC1RC_1RD0RD_1LB1RA	V fails: more	V fails: more than 64 tails	V fails: more than 64 tails
+---0LB_0LC1RC_1RD1LA_0RB1LC	A fails	V fails: more than 64 tails	A fails at K=11: a cycle outside the glider
+---0LB_0LC1RC_1RD1LA_0RB1LD	A fails	V fails: more than 64 tails	A fails at K=11: a cycle outside the glider
+---0LB_0LC1RD_1RB1LC_0RB1RA	A fails	V fails: more than 64 tails	A fails at K=11: a cycle outside the glider
+---0LB_0RB0LC_1RD0LA_1RC1LD	V fails: visit cell	V fails: more than 64 tails	V fails: visit cell graph has a cycle at K=11
+---0LB_0RB0RC_1LC1LD_1RB1LA	V fails: a visit	V fails: more than 64 tails	V fails: a visit on a tail does not end
+---0LB_0RB1LC_1LD1RC_0RC1LA	V fails: more	V fails: more than 64 tails	V fails: more than 64 tails
+---0LB_0RB1LC_1RD1LA_1LB1RD	A fails	A fails at K=11: a cycle outside the glider	V fails: more than 64 tails
+---0LB_0RB1RC_1LD0RA_1LC0LC	A fails	A fails at K=11: a cycle outside the glider	V fails: more than 64 tails
+---0LB_0RB1RC_1LD1RB_1LA0LC	A fails	A fails at K=11: a cycle outside the glider	V fails: more than 64 tails
+---0LB_0RC0LB_1RD1LC_1RC1RA	W fails	V fails: more than 64 tails	W fails: walk cell graph has a cycle at K=11
+---0LB_0RC0LC_1RD0LA_1RC1LD	W fails	V fails: more than 64 tails	W fails: walk cell graph has a cycle at K=11
+---0LB_0RC0LD_1RC0LA_0LC1LA	W fails	V fails: a visit on a tail does not end	W fails: walk cell graph has a cycle at K=11
+---0LB_0RC0LD_1RC0LA_1LC1LA	W fails	V fails: a visit on a tail does not end	W fails: walk cell graph has a cycle at K=11
+---0LB_0RC0RD_1LC1RD_1RB0LA	A fails	A fails at K=11: a cycle outside the glider	V fails: a visit on a tail does not end
+---0LB_0RC1LA_0RD1RC_1LB1LD	V fails: visit cell	V fails: a visit on a tail does not end	V fails: visit cell graph has a cycle at K=11
+---0LB_0RC1LA_1RD1RC_1LB1LD	V fails: more	V fails: more than 64 tails	V fails: more than 64 tails
+---0LB_0RC1LB_1LC0LD_1RB0LA	V fails: more	V fails: more than 64 tails	V fails: more than 64 tails
+---0LB_0RC1LB_1RD0LC_1RC1RA	A fails	V fails: a visit on a tail does not end	A fails at K=11: a cycle outside the glider
+---0LB_0RC1LC_0LD0LC_1RB0LA	A fails	V fails: more than 64 tails	A fails at K=11: a cycle outside the glider
+---0LB_0RC1LD_1LB1RC_1LC1LA	V fails: a visit	V fails: a visit on a tail does not end	V fails: more than 64 tails
+---0LB_0RC1LD_1RC0LD_0LC0LA	W fails	V fails: a visit on a tail does not end	W fails: walk cell graph has a cycle at K=11
+---0LB_0RC1LD_1RC0RD_1LA1RD	A fails	A fails at K=11: a cycle outside the glider	V fails: more than 64 tails
+---0LB_0RC1LD_1RC1RD_1LA0RC	A fails	A fails at K=11: a cycle outside the glider	V fails: more than 64 tails
+---0LB_0RC1LD_1RD0LC_1RC0LA	A fails	V fails: a visit on a tail does not end	A fails at K=11: a cycle outside the glider
+---0LB_0RC1LD_1RD1RC_1LB0RA	V fails: more	V fails: more than 64 tails	V fails: more than 64 tails
+---0LB_0RC1RB_0LD1RA_1RC1LD	V fails: a visit	V fails: more than 64 tails	V fails: a visit on a tail does not end
+---0LB_0RC1RB_1LC1LD_0RB0LA	A fails	A fails at K=11: a cycle outside the glider	V fails: more than 64 tails
+---0LB_0RC1RD_1LC0RD_1LA1RB	A fails	A fails at K=11: a cycle outside the glider	V fails: a visit on a tail does not end
+---0LB_0RC1RD_1RC1RB_1LA0LD	V fails: visit cell	V fails: visit cell graph has a cycle at K=11	V fails: more than 64 tails
+---0LB_1LA0LC_0RD1RC_1RB1LD	V fails: more	V fails: more than 64 tails	V fails: more than 64 tails
+---0LB_1LA0LC_1LB0RD_1RC1LD	V fails: more	V fails: more than 64 tails	V fails: more than 64 tails
+---0LB_1LA0LC_1LB0RD_1RC1RD	A fails	A fails at K=11: a cycle outside the glider	V fails: more than 64 tails
+---0LB_1LA0LC_1LB1RD_0RD1RC	A fails	A fails at K=11: a cycle outside the glider	V fails: more than 64 tails
+---0LB_1LA0LC_1RC0RD_1LB1RC	V fails: more	V fails: more than 64 tails	V fails: more than 64 tails
+---0LB_1LA0LC_1RC1RD_1RB0RD	V fails: more	V fails: more than 64 tails	V fails: more than 64 tails
+---0LB_1LA0LC_1RD0LB_0RC1RD	A fails	V fails: more than 64 tails	A fails at K=11: a cycle outside the glider
+---0LB_1LA0LC_1RD0LC_0RC0LA	A fails	V fails: more than 64 tails	A fails at K=11: a cycle outside the glider
+---0LB_1LA0LC_1RD0RD_1RC1RB	V fails: more	V fails: more than 64 tails	V fails: more than 64 tails
+---0LB_1LA0LC_1RD1LB_0RC1RD	A fails	V fails: more than 64 tails	A fails at K=11: a cycle outside the glider
+---0LB_1LA0LC_1RD1LC_0RC0LA	A fails	V fails: more than 64 tails	A fails at K=11: a cycle outside the glider
+---0LB_1LA0RC_1LD1RB_1RB1LD	V fails: more	V fails: more than 64 tails	V fails: more than 64 tails
+---0LB_1LA0RC_1LD1RB_1RD1LC	V fails: more	V fails: more than 64 tails	V fails: more than 64 tails
+---0LB_1LA0RC_1RD0LC_1RB0RD	A fails	A fails at K=11: a cycle outside the glider	V fails: more than 64 tails
+---0LB_1LA0RC_1RD1LC_1RB0RD	V fails: more	V fails: more than 64 tails	V fails: more than 64 tails
+---0LB_1LA0RC_1RD1LD_1RB0RD	A fails	A fails at K=11: a cycle outside the glider	V fails: more than 64 tails
+---0LB_1LA0RC_1RD1RB_1RB1LD	V fails: more	V fails: more than 64 tails	V fails: more than 64 tails
+---0LB_1LA0RC_1RD1RC_1RB0RD	A fails	A fails at K=11: a cycle outside the glider	V fails: more than 64 tails
+---0LB_1LA1LC_0RC1RD_0RD1RB	A fails	A fails at K=11: a cycle outside the glider	V fails: more than 64 tails
+---0LB_1LA1LC_1LA0RD_1RB1RD	A fails	A fails at K=11: a cycle outside the glider	V fails: more than 64 tails
+---0LB_1LA1LC_1RC1RD_0RC1RB	V fails: more	V fails: more than 64 tails	V fails: more than 64 tails
+---0LB_1LA1LC_1RD0LA_1RC0RC	A fails	V fails: more than 64 tails	A fails at K=11: a cycle outside the glider
+---0LB_1LA1LC_1RD0LC_0RC0LA	A fails	V fails: more than 64 tails	A fails at K=11: a cycle outside the glider
+---0LB_1LA1LC_1RD0LC_1LA0RC	V fails: more	V fails: more than 64 tails	V fails: more than 64 tails
+---0LB_1LA1LC_1RD0RA_1RB0RC	A fails	V fails: more than 64 tails	A fails at K=11: a cycle outside the glider
+---0LB_1LA1LC_1RD1RA_1LA0RC	V fails: more	V fails: more than 64 tails	V fails: more than 64 tails
+---0LB_1LA1RC_1RD1RB_0RC0LD	A fails	A fails at K=11: a cycle outside the glider	V fails: more than 64 tails
+---0LB_1LB0LC_0LD0LA_1RD0RB	V fails: more	V fails: more than 64 tails	V fails: more than 64 tails
+---0LB_1LB0LC_1LA0RD_1RC1LD	V fails: more	V fails: more than 64 tails	V fails: more than 64 tails
+---0LB_1LB0LC_1LA0RD_1RC1RD	A fails	A fails at K=11: a cycle outside the glider	V fails: more than 64 tails
+---0LB_1LB0LC_1LA0RD_1RD1RC	A fails	A fails at K=11: a cycle outside the glider	V fails: more than 64 tails
+---0LB_1LB0LC_1RD0LA_1RC0RB	V fails: more	V fails: more than 64 tails	V fails: more than 64 tails
+---0LB_1LB0LC_1RD1LA_0RD1RC	A fails	V fails: more than 64 tails	A fails at K=11: a cycle outside the glider
+---0LB_1LB0RC_1RB0LD_1LC1LA	V fails: visit cell	V fails: more than 64 tails	V fails: visit cell graph has a cycle at K=11
+---0LB_1LB1LC_0RD0RC_1LA1RD	A fails	A fails at K=11: a cycle outside the glider	V fails: a visit on a tail does not end
+---0LB_1LB1LC_1LA0RD_1RD1RC	A fails	A fails at K=11: a cycle outside the glider	V fails: more than 64 tails
+---0LB_1LB1LC_1RD0LC_1RC0RA	A fails	V fails: a visit on a tail does not end	A fails at K=11: a cycle outside the glider
+---0LB_1LB1RC_1LA1RD_0RC1RB	A fails	A fails at K=11: a cycle outside the glider	V fails: a visit on a tail does not end
+---0LB_1LC0LA_0LD0LC_1RD1RB	V fails: a visit	V fails: a visit on a tail does not end	V fails: more than 64 tails
+---0LB_1LC0LA_0RC0LD_1RD1RB	V fails: a visit	V fails: a visit on a tail does not end	V fails: more than 64 tails
+---0LB_1LC0LA_1RC1RD_1LA0RC	A fails	A fails at K=11: a cycle outside the glider	V fails: more than 64 tails
+---0LB_1LC0LB_1RD1LA_0RD1RC	A fails	V fails: more than 64 tails	A fails at K=11: a cycle outside the glider
+---0LB_1LC0LC_0LD0LA_1RD1RB	V fails: a visit	V fails: a visit on a tail does not end	V fails: more than 64 tails
+---0LB_1LC0LC_1LA0RD_1RD1RC	A fails	A fails at K=11: a cycle outside the glider	V fails: more than 64 tails
+---0LB_1LC0LC_1RD0LA_1RB0RB	V fails: a visit	V fails: a visit on a tail does not end	V fails: more than 64 tails
+---0LB_1LC0LC_1RD1LA_0RD1RC	A fails	V fails: more than 64 tails	A fails at K=11: a cycle outside the glider
+---0LB_1LC0LC_1RD1LA_1RC0LD	A fails	V fails: more than 64 tails	A fails at K=11: a cycle outside the glider
+---0LB_1LC0LD_1LA0RD_1RC1RD	A fails	A fails at K=11: a cycle outside the glider	V fails: more than 64 tails
+---0LB_1LC0LD_1LA0RD_1RD1RC	A fails	A fails at K=11: a cycle outside the glider	V fails: more than 64 tails
+---0LB_1LC0LD_1LA1RD_1RC0RD	A fails	A fails at K=11: a cycle outside the glider	V fails: more than 64 tails
+---0LB_1LC0RB_1LB1LD_0LA1RD	A fails	A fails at K=11: a cycle outside the glider	V fails: a visit on a tail does not end
+---0LB_1LC0RB_1LD1RB_1RC1LA	V fails: more	V fails: more than 64 tails	V fails: more than 64 tails
+---0LB_1LC0RB_1LD1RC_1RC1LA	V fails: more	V fails: more than 64 tails	V fails: more than 64 tails
+---0LB_1LC0RB_1RD0LD_1LA0RC	V fails: more	V fails: more than 64 tails	V fails: more than 64 tails
+---0LB_1LC0RB_1RD1LA_---1RB	A fails	A fails at K=11: a cycle outside the glider	V fails: more than 64 tails
+---0LB_1LC0RB_1RD1LA_0LA1RB	A fails	A fails at K=11: a cycle outside the glider	V fails: more than 64 tails
+---0LB_1LC0RB_1RD1LA_0LB1RB	A fails	A fails at K=11: a cycle outside the glider	V fails: more than 64 tails
+---0LB_1LC0RB_1RD1LA_0LC1RB	A fails	A fails at K=11: a cycle outside the glider	V fails: more than 64 tails
+---0LB_1LC0RB_1RD1LA_0LD1RB	A fails	A fails at K=11: a cycle outside the glider	V fails: more than 64 tails
+---0LB_1LC0RB_1RD1LA_0RA1RB	A fails	A fails at K=11: a cycle outside the glider	V fails: more than 64 tails
+---0LB_1LC0RB_1RD1LA_0RB1RB	A fails	A fails at K=11: a cycle outside the glider	V fails: more than 64 tails
+---0LB_1LC0RB_1RD1LA_0RC1RB	A fails	A fails at K=11: a cycle outside the glider	V fails: more than 64 tails
+---0LB_1LC0RB_1RD1LA_0RD1RB	A fails	A fails at K=11: a cycle outside the glider	V fails: more than 64 tails
+---0LB_1LC0RB_1RD1LA_1LA1RB	A fails	A fails at K=11: a cycle outside the glider	V fails: more than 64 tails
+---0LB_1LC0RB_1RD1LA_1LB1RB	A fails	A fails at K=11: a cycle outside the glider	V fails: more than 64 tails
+---0LB_1LC0RB_1RD1LA_1LC1RB	A fails	A fails at K=11: a cycle outside the glider	V fails: more than 64 tails
+---0LB_1LC0RB_1RD1LA_1LD1RB	A fails	A fails at K=11: a cycle outside the glider	V fails: more than 64 tails
+---0LB_1LC0RB_1RD1LA_1RA1RB	A fails	A fails at K=11: a cycle outside the glider	V fails: more than 64 tails
+---0LB_1LC0RB_1RD1LA_1RC1RB	A fails	A fails at K=11: a cycle outside the glider	V fails: more than 64 tails
+---0LB_1LC0RB_1RD1LA_1RD1RB	A fails	A fails at K=11: a cycle outside the glider	V fails: more than 64 tails
+---0LB_1LC0RC_0LD1LD_1RB1LA	V fails: more	V fails: more than 64 tails	V fails: more than 64 tails
+---0LB_1LC0RC_0RA0LD_1RD1RB	V fails: more	V fails: more than 64 tails	V fails: more than 64 tails
+---0LB_1LC0RC_1RB0LD_1LA1RD	V fails: more	V fails: more than 64 tails	V fails: more than 64 tails
+---0LB_1LC0RC_1RD0LA_1RB0LD	A fails	A fails at K=11: a cycle outside the glider	V fails: more than 64 tails
+---0LB_1LC0RC_1RD0LA_1RB1RC	V fails: more	V fails: more than 64 tails	V fails: more than 64 tails
+---0LB_1LC0RD_0LA0LB_1RB1LD	V fails: more	V fails: more than 64 tails	V fails: more than 64 tails
+---0LB_1LC0RD_1LA0LB_1RB1LD	V fails: more	V fails: more than 64 tails	V fails: more than 64 tails
+---0LB_1LC0RD_1LA0LC_1RB1LD	V fails: more	V fails: more than 64 tails	V fails: more than 64 tails
+---0LB_1LC0RD_1LA0LC_1RB1RD	A fails	A fails at K=11: a cycle outside the glider	V fails: more than 64 tails
+---0LB_1LC0RD_1LA0RD_1RC0LD	A fails	A fails at K=11: a cycle outside the glider	V fails: more than 64 tails
+---0LB_1LC0RD_1LA0RD_1RD1RC	A fails	A fails at K=11: a cycle outside the glider	V fails: more than 64 tails
+---0LB_1LC0RD_1LA1LC_1RD1RB	A fails	A fails at K=11: a cycle outside the glider	V fails: more than 64 tails
+---0LB_1LC0RD_1LB0LB_1RB1RA	A fails	A fails at K=11: a cycle outside the glider	V fails: more than 64 tails
+---0LB_1LC0RD_1LB0RC_1RB1RA	A fails	A fails at K=11: a cycle outside the glider	V fails: a visit on a tail does not end
+---0LB_1LC0RD_1LC1LA_0RB1RD	A fails	A fails at K=11: a cycle outside the glider	V fails: more than 64 tails
+---0LB_1LC0RD_1RB1LA_1LB1LC	V fails: more	V fails: more than 64 tails	V fails: more than 64 tails
+---0LB_1LC0RD_1RB1LA_1LD1LC	V fails: more	V fails: more than 64 tails	V fails: more than 64 tails
+---0LB_1LC1LA_0LD0LC_1RD1RB	V fails: more	V fails: more than 64 tails	V fails: more than 64 tails
+---0LB_1LC1LA_1RD0RA_1LA1RC	V fails: a visit	V fails: a visit on a tail does not end	V fails: more than 64 tails
+---0LB_1LC1LB_0RD1LA_1RC0LD	A fails	V fails: more than 64 tails	A fails at K=11: a cycle outside the glider
+---0LB_1LC1LB_0RD1RD_1LA1RC	V fails: a visit	V fails: a visit on a tail does not end	V fails: more than 64 tails
+---0LB_1LC1LB_1LA0RD_1RD1RC	A fails	A fails at K=11: a cycle outside the glider	V fails: more than 64 tails
+---0LB_1LC1LB_1LA1RD_0RC1RC	A fails	A fails at K=11: a cycle outside the glider	V fails: more than 64 tails
+---0LB_1LC1LB_1RD0RA_1LB0RC	V fails: more	V fails: more than 64 tails	V fails: more than 64 tails
+---0LB_1LC1LB_1RD0RA_1RB0RC	A fails	V fails: a visit on a tail does not end	A fails at K=11: a cycle outside the glider
+---0LB_1LC1LB_1RD1RC_1LA0RA	V fails: more	V fails: more than 64 tails	V fails: more than 64 tails
+---0LB_1LC1LC_0RD0LA_1RD0LC	W fails	V fails: a visit on a tail does not end	W fails: walk cell graph has a cycle at K=11
+---0LB_1LC1LC_0RD1LA_1LB1RD	V fails: a visit	V fails: a visit on a tail does not end	V fails: more than 64 tails
+---0LB_1LC1LD_1LA0RD_1RC0LD	V fails: more	V fails: more than 64 tails	V fails: more than 64 tails
+---0LB_1LC1LD_1LA0RD_1RD1RC	A fails	A fails at K=11: a cycle outside the glider	V fails: more than 64 tails
+---0LB_1LC1LD_1RA1RC_1RC1LB	A fails	V fails: a visit on a tail does not end	A fails at K=11: a cycle outside the glider
+---0LB_1LC1LD_1RC1RD_1LA0RC	A fails	A fails at K=11: a cycle outside the glider	V fails: more than 64 tails
+---0LB_1LC1RB_0LD1LD_1RB1LA	V fails: more	V fails: more than 64 tails	V fails: more than 64 tails
+---0LB_1LC1RB_0LD1RD_1LA0RB	A fails	A fails at K=11: a cycle outside the glider	V fails: a visit on a tail does not end
+---0LB_1LC1RB_0RB1LD_0RB1LA	V fails: more	V fails: more than 64 tails	V fails: more than 64 tails
+---0LB_1LC1RB_0RC1LD_0RB1LA	V fails: more	V fails: more than 64 tails	V fails: more than 64 tails
+---0LB_1LC1RB_0RC1LD_1RB1LA	V fails: more	V fails: more than 64 tails	V fails: more than 64 tails
+---0LB_1LC1RB_1LA0LD_1RD0RB	V fails: more	V fails: more than 64 tails	V fails: more than 64 tails
+---0LB_1LC1RB_1LD1LA_1RB1LD	V fails: more	V fails: more than 64 tails	V fails: more than 64 tails
+---0LB_1LC1RB_1RB1LD_1LB1LA	V fails: more	V fails: more than 64 tails	V fails: more than 64 tails
+---0LB_1LC1RB_1RB1LD_1RB1LA	V fails: more	V fails: more than 64 tails	V fails: more than 64 tails
+---0LB_1LC1RB_1RC1LD_1RB1LA	V fails: more	V fails: more than 64 tails	V fails: more than 64 tails
+---0LB_1LC1RB_1RD0LB_1RA0RC	V fails: more	V fails: more than 64 tails	V fails: more than 64 tails
+---0LB_1LC1RB_1RD0LD_1LA0RB	A fails	A fails at K=11: a cycle outside the glider	V fails: more than 64 tails
+---0LB_1LC1RB_1RD0LD_1LA0RC	V fails: more	V fails: more than 64 tails	V fails: more than 64 tails
+---0LB_1LC1RB_1RD1LA_1RB1LD	V fails: more	V fails: more than 64 tails	V fails: more than 64 tails
+---0LB_1LC1RB_1RD1LA_1RC0LD	V fails: a visit	V fails: a visit on a tail does not end	V fails: more than 64 tails
+---0LB_1LC1RC_0RD0LD_1LA1RD	A fails	A fails at K=11: a cycle outside the glider	V fails: more than 64 tails
+---0LB_1LC1RC_1LA0RD_0RB1RB	A fails	A fails at K=11: a cycle outside the glider	V fails: more than 64 tails
+---0LB_1LC1RC_1LA1RD_0RB0RD	A fails	A fails at K=11: a cycle outside the glider	V fails: more than 64 tails
+---0LB_1LC1RD_0LA1LB_1RB0RB	A fails	A fails at K=11: a cycle outside the glider	V fails: more than 64 tails
+---0LB_1LC1RD_0RD1RB_1LA0RC	A fails	A fails at K=11: a cycle outside the glider	V fails: a visit on a tail does not end
+---0LB_1LC1RD_1LA0LA_0RB1RB	A fails	A fails at K=11: a cycle outside the glider	V fails: more than 64 tails
+---0LB_1LC1RD_1LA0LB_0RB1RB	A fails	A fails at K=11: a cycle outside the glider	V fails: more than 64 tails
+---0LB_1LC1RD_1LA0LB_0RB1RC	A fails	A fails at K=11: a cycle outside the glider	V fails: more than 64 tails
+---0LB_1LC1RD_1LA0LC_0RB1RA	A fails	A fails at K=11: a cycle outside the glider	V fails: more than 64 tails
+---0LB_1LC1RD_1LA0LC_0RB1RB	A fails	A fails at K=11: a cycle outside the glider	V fails: more than 64 tails
+---0LB_1LC1RD_1LA0LD_0RB1RB	A fails	A fails at K=11: a cycle outside the glider	V fails: a visit on a tail does not end
+---0LB_1LC1RD_1LA0RA_1RB0RB	A fails	A fails at K=11: a cycle outside the glider	V fails: more than 64 tails
+---0LB_1LC1RD_1LA0RD_0RB1RC	A fails	A fails at K=11: a cycle outside the glider	V fails: more than 64 tails
+---0LB_1LC1RD_1LA0RD_1RB1RC	A fails	A fails at K=11: a cycle outside the glider	V fails: more than 64 tails
+---0LB_1LC1RD_1LA0RD_1RD1RC	A fails	A fails at K=11: a cycle outside the glider	V fails: more than 64 tails
+---0LB_1LC1RD_1LA1LC_0RB1RA	A fails	A fails at K=11: a cycle outside the glider	V fails: more than 64 tails
+---0LB_1LC1RD_1LA1LC_0RB1RB	A fails	A fails at K=11: a cycle outside the glider	V fails: a visit on a tail does not end
+---0LB_1LC1RD_1LA1LD_1RB0RB	V fails: a visit	V fails: more than 64 tails	V fails: a visit on a tail does not end
+---0LB_1LC1RD_1LD0LA_1RB0RB	V fails: more	V fails: more than 64 tails	V fails: more than 64 tails
+---0LB_1LC1RD_1LD0LC_1LA0RB	A fails	A fails at K=11: a cycle outside the glider	V fails: more than 64 tails
+---0LB_1LC1RD_1LD1LB_1LA0RB	A fails	A fails at K=11: a cycle outside the glider	V fails: more than 64 tails
+---0LB_1LC1RD_1LD1LC_1LA0RB	A fails	A fails at K=11: a cycle outside the glider	V fails: more than 64 tails
+---0LB_1LC1RD_1RB0LD_1LA0RB	A fails	A fails at K=11: a cycle outside the glider	V fails: more than 64 tails
+---0LB_1LC1RD_1RB1LD_1LA0RB	A fails	A fails at K=11: a cycle outside the glider	V fails: more than 64 tails
+---0LB_1LC1RD_1RC1LD_1LA0RB	A fails	A fails at K=11: a cycle outside the glider	V fails: more than 64 tails
+---0LB_1LC1RD_1RD0LA_1RB0RB	V fails: more	V fails: more than 64 tails	V fails: more than 64 tails
+---0LB_1LC1RD_1RD1LD_1LA0RB	V fails: more	V fails: more than 64 tails	V fails: more than 64 tails
+---0LB_1RA1LC_1RD1LB_1RA1RD	A fails	V fails: a visit on a tail does not end	A fails at K=11: a cycle outside the glider
+---0LB_1RB0LC_1LB0RD_1RC0RA	A fails	A fails at K=11: a cycle outside the glider	V fails: more than 64 tails
+---0LB_1RB0RC_0RA0LD_1LC1LD	A fails	V fails: a visit on a tail does not end	A fails at K=11: a cycle outside the glider
+---0LB_1RB0RC_0RA0LD_1LD1LC	A fails	V fails: more than 64 tails	A fails at K=11: a cycle outside the glider
+---0LB_1RB0RC_0RA1LD_0LC1LC	A fails	V fails: more than 64 tails	A fails at K=11: a cycle outside the glider
+---0LB_1RB0RC_0RD1RC_1LD0LA	V fails: more	V fails: more than 64 tails	V fails: more than 64 tails
+---0LB_1RB0RC_1LD0RB_1LC0LA	V fails: more	V fails: more than 64 tails	V fails: more than 64 tails
+---0LB_1RB0RC_1LD0RB_1LD0LA	V fails: more	V fails: more than 64 tails	V fails: more than 64 tails
+---0LB_1RB0RC_1LD0RC_1LC0LA	V fails: more	V fails: more than 64 tails	V fails: more than 64 tails
+---0LB_1RB0RC_1LD0RD_1LA1RD	V fails: more	V fails: more than 64 tails	V fails: more than 64 tails
+---0LB_1RB0RC_1LD1RC_0LB0LA	V fails: more	V fails: more than 64 tails	V fails: more than 64 tails
+---0LB_1RB0RC_1LD1RC_0LB1LA	V fails: more	V fails: more than 64 tails	V fails: more than 64 tails
+---0LB_1RB0RC_1LD1RC_0LC1LA	V fails: more	V fails: more than 64 tails	V fails: more than 64 tails
+---0LB_1RB0RC_1LD1RC_1LA0LA	V fails: more	V fails: more than 64 tails	V fails: more than 64 tails
+---0LB_1RB0RC_1LD1RC_1LA1LA	V fails: more	V fails: more than 64 tails	V fails: more than 64 tails
+---0LB_1RB0RC_1LD1RC_1LA1RA	V fails: more	V fails: more than 64 tails	V fails: more than 64 tails
+---0LB_1RB0RC_1LD1RC_1LD1LA	V fails: more	V fails: more than 64 tails	V fails: more than 64 tails
+---0LB_1RB0RC_1LD1RC_1RC0LA	V fails: a visit	V fails: more than 64 tails	V fails: a visit on a tail does not end
+---0LB_1RB1LC_0RD0LA_1RD0LC	W fails	V fails: a visit on a tail does not end	W fails: walk cell graph has a cycle at K=11
+---0LB_1RB1LC_1LD0RC_1LC0LA	V fails: more	V fails: more than 64 tails	V fails: more than 64 tails
+---0LB_1RB1LC_1LD1RC_0RC1LA	V fails: more	V fails: more than 64 tails	V fails: more than 64 tails
+---0LB_1RB1RC_0LD0RD_1LA1RD	V fails: more	V fails: more than 64 tails	V fails: more than 64 tails
+---0LB_1RB1RC_1LA0LD_0LB0LC	V fails: more	V fails: more than 64 tails	V fails: more than 64 tails
+---0LB_1RB1RC_1LA0LD_1RA0RD	V fails: more	V fails: more than 64 tails	V fails: more than 64 tails
+---0LB_1RB1RC_1LA0LD_1RB0LC	V fails: more	V fails: more than 64 tails	V fails: more than 64 tails
+---0LB_1RB1RC_1LA0RD_0LA1RD	V fails: more	V fails: more than 64 tails	V fails: more than 64 tails
+---0LB_1RB1RC_1LA0RD_0RB1RA	V fails: more	V fails: more than 64 tails	V fails: more than 64 tails
+---0LB_1RB1RC_1LA0RD_0RC1RA	V fails: more	V fails: more than 64 tails	V fails: more than 64 tails
+---0LB_1RB1RC_1LA0RD_0RD1RA	V fails: more	V fails: more than 64 tails	V fails: more than 64 tails
+---0LB_1RB1RC_1LA0RD_1LA1RD	V fails: more	V fails: more than 64 tails	V fails: more than 64 tails
+---0LB_1RB1RC_1LA0RD_1RB1RA	V fails: more	V fails: more than 64 tails	V fails: more than 64 tails
+---0LB_1RB1RC_1LA0RD_1RC1RA	V fails: more	V fails: more than 64 tails	V fails: more than 64 tails
+---0LB_1RB1RC_1LD0RB_0LA1LC	V fails: more	V fails: more than 64 tails	V fails: more than 64 tails
+---0LB_1RC0LA_0LD0RD_1LD1RB	V fails: more	V fails: more than 64 tails	V fails: more than 64 tails
+---0LB_1RC0LA_0RC0RD_1LD1LB	V fails: more	V fails: more than 64 tails	V fails: more than 64 tails
+---0LB_1RC0LA_0RD1RB_1LB0LD	A fails	V fails: more than 64 tails	A fails at K=11: a cycle outside the glider
+---0LB_1RC0LA_0RD1RB_1LB1LD	A fails	V fails: a visit on a tail does not end	A fails at K=11: a cycle outside the glider
+---0LB_1RC0LA_1LD1RB_0RB0LD	V fails: a visit	V fails: a visit on a tail does not end	V fails: more than 64 tails
+---0LB_1RC0LA_1RD0LD_1RB1LA	A fails	V fails: a visit on a tail does not end	A fails at K=11: a cycle outside the glider
+---0LB_1RC0LA_1RD0LD_1RB1LB	A fails	V fails: a visit on a tail does not end	A fails at K=11: a cycle outside the glider
+---0LB_1RC0LA_1RD1LA_1RB0LC	A fails	V fails: a visit on a tail does not end	A fails at K=11: a cycle outside the glider
+---0LB_1RC0LA_1RD1LA_1RB1LC	A fails	V fails: a visit on a tail does not end	A fails at K=11: a cycle outside the glider
+---0LB_1RC0LA_1RD1LB_1RB1LC	A fails	V fails: a visit on a tail does not end	A fails at K=11: a cycle outside the glider
+---0LB_1RC0LA_1RD1LD_1RB1LA	A fails	V fails: a visit on a tail does not end	A fails at K=11: a cycle outside the glider
+---0LB_1RC0LA_1RD1LD_1RB1LB	A fails	V fails: a visit on a tail does not end	A fails at K=11: a cycle outside the glider
+---0LB_1RC0LB_1LD0RB_1LA0LC	A fails	A fails at K=11: a cycle outside the glider	V fails: more than 64 tails
+---0LB_1RC0LB_1RB0RD_0LD1LA	A fails	V fails: more than 64 tails	A fails at K=11: a cycle outside the glider
+---0LB_1RC0LB_1RB1RD_0RA1LD	A fails	V fails: a visit on a tail does not end	A fails at K=11: a cycle outside the glider
+---0LB_1RC0LC_0RD1LA_1LB1RC	V fails: more	V fails: more than 64 tails	V fails: more than 64 tails
+---0LB_1RC0LC_1LA0RD_0RB1RD	A fails	A fails at K=11: a cycle outside the glider	V fails: more than 64 tails
+---0LB_1RC0LC_1LA0RD_1LB1RB	A fails	A fails at K=11: a cycle outside the glider	V fails: more than 64 tails
+---0LB_1RC0LC_1LA0RD_1LB1RD	A fails	A fails at K=11: a cycle outside the glider	V fails: a visit on a tail does not end
+---0LB_1RC0LC_1LA0RD_1RB0LD	A fails	A fails at K=11: a cycle outside the glider	V fails: more than 64 tails
+---0LB_1RC0LC_1LA0RD_1RB1LB	A fails	A fails at K=11: a cycle outside the glider	V fails: more than 64 tails
+---0LB_1RC0LC_1LA0RD_1RB1RC	A fails	A fails at K=11: a cycle outside the glider	V fails: more than 64 tails
+---0LB_1RC0LC_1LA0RD_1RB1RD	A fails	A fails at K=11: a cycle outside the glider	V fails: more than 64 tails
+---0LB_1RC0LC_1LA1RD_0RD1RB	A fails	A fails at K=11: a cycle outside the glider	V fails: more than 64 tails
+---0LB_1RC0LC_1RD1LA_0RB0LA	A fails	V fails: more than 64 tails	A fails at K=11: a cycle outside the glider
+---0LB_1RC0LC_1RD1LA_1LA0RB	V fails: more	V fails: more than 64 tails	V fails: more than 64 tails
+---0LB_1RC0LC_1RD1LA_1LB0RB	A fails	V fails: more than 64 tails	A fails at K=11: a cycle outside the glider
+---0LB_1RC0LC_1RD1LA_1LC1RB	V fails: more	V fails: more than 64 tails	V fails: more than 64 tails
+---0LB_1RC0LC_1RD1LA_1RC0LD	A fails	V fails: more than 64 tails	A fails at K=11: a cycle outside the glider
+---0LB_1RC0LC_1RD1LD_1LA0RB	V fails: more	V fails: more than 64 tails	V fails: more than 64 tails
+---0LB_1RC0LD_0RB0LD_0LA1LD	A fails	V fails: more than 64 tails	A fails at K=11: a cycle outside the glider
+---0LB_1RC0LD_0RB1LD_0LA1LB	A fails	V fails: more than 64 tails	A fails at K=11: a cycle outside the glider
+---0LB_1RC0LD_0RB1LD_0LA1LD	A fails	V fails: more than 64 tails	A fails at K=11: a cycle outside the glider
+---0LB_1RC0LD_0RB1RB_0LA1LD	A fails	V fails: a visit on a tail does not end	A fails at K=11: a cycle outside the glider
+---0LB_1RC0LD_0RB1RB_1LB0LA	A fails	V fails: more than 64 tails	A fails at K=11: a cycle outside the glider
+---0LB_1RC0LD_0RB1RB_1LB1LA	A fails	V fails: more than 64 tails	A fails at K=11: a cycle outside the glider
+---0LB_1RC0LD_0RB1RD_0LA1LD	A fails	V fails: more than 64 tails	A fails at K=11: a cycle outside the glider
+---0LB_1RC0LD_1LA0RB_1RD0LC	V fails: more	V fails: more than 64 tails	V fails: more than 64 tails
+---0LB_1RC0LD_1LB0RB_1RB0LA	V fails: more	V fails: more than 64 tails	V fails: more than 64 tails
+---0LB_1RC0LD_1LC0RB_1LB0LA	A fails	V fails: more than 64 tails	A fails at K=11: a cycle outside the glider
+---0LB_1RC0LD_1RB0LC_0LC1LA	A fails	V fails: a visit on a tail does not end	A fails at K=11: a cycle outside the glider
+---0LB_1RC0LD_1RB0LC_0RC1LA	A fails	V fails: a visit on a tail does not end	A fails at K=11: a cycle outside the glider
+---0LB_1RC0LD_1RB0RB_0LA1LB	A fails	V fails: more than 64 tails	A fails at K=11: a cycle outside the glider
+---0LB_1RC0LD_1RB0RB_1LB0LA	A fails	V fails: more than 64 tails	A fails at K=11: a cycle outside the glider
+---0LB_1RC0LD_1RB0RC_0LC1LA	A fails	V fails: more than 64 tails	A fails at K=11: a cycle outside the glider
+---0LB_1RC0LD_1RB1LC_0RD0LA	A fails	V fails: more than 64 tails	A fails at K=11: a cycle outside the glider
+---0LB_1RC0LD_1RB1RD_1LB0LA	V fails: more	V fails: more than 64 tails	V fails: more than 64 tails
+---0LB_1RC0LD_1RC0LA_0RB1LA	W fails	V fails: a visit on a tail does not end	W fails: walk cell graph has a cycle at K=11
+---0LB_1RC0LD_1RC0LA_0RC1LA	W fails	V fails: a visit on a tail does not end	W fails: walk cell graph has a cycle at K=11
+---0LB_1RC0LD_1RC1RD_1LB0LA	V fails: more	V fails: more than 64 tails	V fails: more than 64 tails
+---0LB_1RC0RB_1LA0RD_0LA1RB	A fails	A fails at K=11: a cycle outside the glider	V fails: a visit on a tail does not end
+---0LB_1RC0RB_1LA0RD_0RA1RB	A fails	A fails at K=11: a cycle outside the glider	V fails: a visit on a tail does not end
+---0LB_1RC0RB_1LA0RD_1LA1RB	A fails	A fails at K=11: a cycle outside the glider	V fails: a visit on a tail does not end
+---0LB_1RC0RB_1LA0RD_1RA1RB	A fails	A fails at K=11: a cycle outside the glider	V fails: a visit on a tail does not end
+---0LB_1RC0RB_1LA1RD_---1RB	A fails	A fails at K=11: a cycle outside the glider	V fails: a visit on a tail does not end
+---0LB_1RC0RB_1LA1RD_0RA1RB	A fails	A fails at K=11: a cycle outside the glider	V fails: a visit on a tail does not end
+---0LB_1RC0RB_1LA1RD_0RC1RB	A fails	A fails at K=11: a cycle outside the glider	V fails: a visit on a tail does not end
+---0LB_1RC0RB_1LD1RA_1LB1LC	V fails: a visit	V fails: more than 64 tails	V fails: a visit on a tail does not end
+---0LB_1RC0RC_1LD1RC_1LA1RB	V fails: more	V fails: more than 64 tails	V fails: more than 64 tails
+---0LB_1RC1LA_0LD1RB_---1LB	V fails: more	V fails: more than 64 tails	V fails: more than 64 tails
+---0LB_1RC1LA_0LD1RB_0LA1LB	V fails: more	V fails: more than 64 tails	V fails: more than 64 tails
+---0LB_1RC1LA_0LD1RB_0LB1LB	V fails: more	V fails: more than 64 tails	V fails: more than 64 tails
+---0LB_1RC1LA_0LD1RB_0RA1LB	V fails: more	V fails: more than 64 tails	V fails: more than 64 tails
+---0LB_1RC1LA_0LD1RB_0RB1LB	V fails: more	V fails: more than 64 tails	V fails: more than 64 tails
+---0LB_1RC1LA_0LD1RB_1LA1LB	V fails: more	V fails: more than 64 tails	V fails: more than 64 tails
+---0LB_1RC1LA_0LD1RB_1LB0RC	V fails: more	V fails: more than 64 tails	V fails: more than 64 tails
+---0LB_1RC1LA_0LD1RB_1LB1LB	V fails: more	V fails: more than 64 tails	V fails: more than 64 tails
+---0LB_1RC1LA_0LD1RB_1RA1LB	V fails: more	V fails: more than 64 tails	V fails: more than 64 tails
+---0LB_1RC1LA_0LD1RB_1RB1LB	V fails: more	V fails: more than 64 tails	V fails: more than 64 tails
+---0LB_1RC1LA_0LD1RB_1RC1LB	V fails: more	V fails: more than 64 tails	V fails: more than 64 tails
+---0LB_1RC1LA_0RD1RB_0LD1LB	V fails: more	V fails: more than 64 tails	V fails: more than 64 tails
+---0LB_1RC1LA_0RD1RB_1LD1LB	V fails: more	V fails: more than 64 tails	V fails: more than 64 tails
+---0LB_1RC1LA_0RD1RB_1LD1RB	V fails: more	V fails: more than 64 tails	V fails: more than 64 tails
+---0LB_1RC1LA_1LC0RD_1LB1RD	A fails	A fails at K=11: a cycle outside the glider	V fails: more than 64 tails
+---0LB_1RC1LA_1RD0LC_1RB1LC	A fails	V fails: more than 64 tails	A fails at K=11: a cycle outside the glider
+---0LB_1RC1LA_1RD0LC_1RB1RB	A fails	V fails: more than 64 tails	A fails at K=11: a cycle outside the glider
+---0LB_1RC1LA_1RD0LD_1RB0LD	A fails	V fails: more than 64 tails	A fails at K=11: a cycle outside the glider
+---0LB_1RC1LA_1RD0RB_1RB0LD	A fails	V fails: more than 64 tails	A fails at K=11: a cycle outside the glider
+---0LB_1RC1LA_1RD1LC_1LB1RD	V fails: more	V fails: more than 64 tails	V fails: more than 64 tails
+---0LB_1RC1LA_1RD1LD_1RB0LD	A fails	V fails: more than 64 tails	A fails at K=11: a cycle outside the glider
+---0LB_1RC1LA_1RD1RB_1LB0RB	V fails: more	V fails: more than 64 tails	V fails: more than 64 tails
+---0LB_1RC1LA_1RD1RC_1LB1LD	V fails: more	V fails: more than 64 tails	V fails: more than 64 tails
+---0LB_1RC1LB_0LA0RD_0LC1RD	A fails	V fails: more than 64 tails	A fails at K=11: a cycle outside the glider
+---0LB_1RC1LB_0RB1RD_0LA0LD	A fails	V fails: more than 64 tails	A fails at K=11: a cycle outside the glider
+---0LB_1RC1LB_0RB1RD_1LA0RA	V fails: a visit	V fails: a visit on a tail does not end	V fails: more than 64 tails
+---0LB_1RC1LB_0RD0LA_1RB0RC	A fails	V fails: more than 64 tails	A fails at K=11: a cycle outside the glider
+---0LB_1RC1LB_0RD0RA_1LD0LB	V fails: more	V fails: more than 64 tails	V fails: more than 64 tails
+---0LB_1RC1LB_0RD0RA_1LD1RB	V fails: more	V fails: more than 64 tails	V fails: more than 64 tails
+---0LB_1RC1LB_0RD1LA_1LC1RD	V fails: a visit	V fails: a visit on a tail does not end	V fails: more than 64 tails
+---0LB_1RC1LB_0RD1RD_1LA0RB	V fails: a visit	V fails: a visit on a tail does not end	V fails: more than 64 tails
+---0LB_1RC1LB_0RD1RD_1LA1RC	V fails: a visit	V fails: a visit on a tail does not end	V fails: more than 64 tails
+---0LB_1RC1LB_1LA0RD_0LC1RD	A fails	V fails: more than 64 tails	A fails at K=11: a cycle outside the glider
+---0LB_1RC1LB_1LA1RD_0RA0RC	A fails	V fails: more than 64 tails	A fails at K=11: a cycle outside the glider
+---0LB_1RC1LB_1LA1RD_1RA0RB	V fails: more	V fails: more than 64 tails	V fails: more than 64 tails
+---0LB_1RC1LB_1LB0RD_0LA1RD	A fails	V fails: more than 64 tails	A fails at K=11: a cycle outside the glider
+---0LB_1RC1LB_1LC0RD_1LA1RD	V fails: more	V fails: more than 64 tails	V fails: more than 64 tails
+---0LB_1RC1LB_1LD0RB_0LA0LC	V fails: more	V fails: more than 64 tails	V fails: more than 64 tails
+---0LB_1RC1LB_1LD0RB_1LA0LC	V fails: more	V fails: more than 64 tails	V fails: more than 64 tails
+---0LB_1RC1LB_1LD0RB_1LA0LD	V fails: more	V fails: more than 64 tails	V fails: more than 64 tails
+---0LB_1RC1LB_1RA0RD_1LA1RD	V fails: more	V fails: more than 64 tails	V fails: more than 64 tails
+---0LB_1RC1LB_1RA1RD_1LA0RC	A fails	V fails: a visit on a tail does not end	A fails at K=11: a cycle outside the glider
+---0LB_1RC1LB_1RD0RA_0LB0RB	V fails: more	V fails: more than 64 tails	V fails: more than 64 tails
+---0LB_1RC1LB_1RD0RA_0LB0RC	A fails	V fails: more than 64 tails	A fails at K=11: a cycle outside the glider
+---0LB_1RC1LB_1RD0RA_0RB0LA	A fails	V fails: more than 64 tails	A fails at K=11: a cycle outside the glider
+---0LB_1RC1LB_1RD0RA_1LA0RB	V fails: a visit	V fails: a visit on a tail does not end	V fails: more than 64 tails
+---0LB_1RC1LB_1RD0RA_1RB0LD	A fails	V fails: more than 64 tails	A fails at K=11: a cycle outside the glider
+---0LB_1RC1LB_1RD1LA_1LA0RA	V fails: more	V fails: more than 64 tails	V fails: more than 64 tails
+---0LB_1RC1LB_1RD1LC_1LA0RA	V fails: more	V fails: more than 64 tails	V fails: more than 64 tails
+---0LB_1RC1LC_0RC0LD_1RD0LA	A fails	V fails: more than 64 tails	A fails at K=11: a cycle outside the glider
+---0LB_1RC1LC_0RD0LD_1LA1RD	V fails: more	V fails: more than 64 tails	V fails: more than 64 tails
+---0LB_1RC1LC_1RD0LA_1LA1RB	V fails: more	V fails: more than 64 tails	V fails: more than 64 tails
+---0LB_1RC1LC_1RD0LA_1LB1RB	V fails: more	V fails: more than 64 tails	V fails: more than 64 tails
+---0LB_1RC1LC_1RD0LA_1LC0RB	V fails: more	V fails: more than 64 tails	V fails: more than 64 tails
+---0LB_1RC1LC_1RD1LA_1LB0RD	V fails: more	V fails: more than 64 tails	V fails: more than 64 tails
+---0LB_1RC1LD_0RB0LD_0LA0LD	A fails	V fails: more than 64 tails	A fails at K=11: a cycle outside the glider
+---0LB_1RC1LD_0RB0RA_1LB1RA	A fails	V fails: more than 64 tails	A fails at K=11: a cycle outside the glider
+---0LB_1RC1LD_0RB0RD_1RD0LA	A fails	V fails: more than 64 tails	A fails at K=11: a cycle outside the glider
+---0LB_1RC1LD_0RB1RB_0LA0LD	A fails	V fails: more than 64 tails	A fails at K=11: a cycle outside the glider
+---0LB_1RC1LD_0RB1RB_0LA1RA	A fails	V fails: more than 64 tails	A fails at K=11: a cycle outside the glider
+---0LB_1RC1LD_0RB1RB_0LA1RD	A fails	V fails: more than 64 tails	A fails at K=11: a cycle outside the glider
+---0LB_1RC1LD_0RB1RD_1RD0LA	A fails	V fails: more than 64 tails	A fails at K=11: a cycle outside the glider
+---0LB_1RC1LD_0RC1LB_1RD0LA	A fails	V fails: more than 64 tails	A fails at K=11: a cycle outside the glider
+---0LB_1RC1LD_1LA0RB_0LC1RD	A fails	A fails at K=11: a cycle outside the glider	V fails: more than 64 tails
+---0LB_1RC1LD_1LA0RB_1RC0LC	V fails: more	V fails: more than 64 tails	V fails: more than 64 tails
+---0LB_1RC1LD_1LA0RB_1RC1LA	A fails	V fails: more than 64 tails	A fails at K=11: a cycle outside the glider
+---0LB_1RC1LD_1LA0RB_1RC1LC	V fails: more	V fails: more than 64 tails	V fails: more than 64 tails
+---0LB_1RC1LD_1LA0RD_1RC1RA	V fails: more	V fails: more than 64 tails	V fails: more than 64 tails
+---0LB_1RC1LD_1LB1RC_0RC1LA	V fails: a visit	V fails: a visit on a tail does not end	V fails: more than 64 tails
+---0LB_1RC1LD_1RA0RB_0LD1LB	A fails	V fails: more than 64 tails	A fails at K=11: a cycle outside the glider
+---0LB_1RC1LD_1RA0RD_0LB1LB	A fails	V fails: a visit on a tail does not end	A fails at K=11: a cycle outside the glider
+---0LB_1RC1LD_1RA1RC_0LB1LB	A fails	V fails: a visit on a tail does not end	A fails at K=11: a cycle outside the glider
+---0LB_1RC1LD_1RA1RC_0RA1LB	A fails	V fails: a visit on a tail does not end	A fails at K=11: a cycle outside the glider
+---0LB_1RC1LD_1RB0LC_0LC0LA	A fails	V fails: a visit on a tail does not end	A fails at K=11: a cycle outside the glider
+---0LB_1RC1LD_1RB0LC_0RC0LA	A fails	V fails: a visit on a tail does not end	A fails at K=11: a cycle outside the glider
+---0LB_1RC1LD_1RC0LD_0RC0LA	W fails	V fails: a visit on a tail does not end	W fails: walk cell graph has a cycle at K=11
+---0LB_1RC1LD_1RC0RB_0LA1LB	A fails	V fails: more than 64 tails	A fails at K=11: a cycle outside the glider
+---0LB_1RC1LD_1RC0RB_0LA1LC	A fails	V fails: more than 64 tails	A fails at K=11: a cycle outside the glider
+---0LB_1RC1LD_1RD0LC_1LA0RC	A fails	V fails: more than 64 tails	A fails at K=11: a cycle outside the glider
+---0LB_1RC1RB_0RB1LD_1LA0LD	A fails	V fails: more than 64 tails	A fails at K=11: a cycle outside the glider
+---0LB_1RC1RB_1LD0RB_0LA0LC	A fails	A fails at K=11: a cycle outside the glider	V fails: more than 64 tails
+---0LB_1RC1RB_1LD0RB_1LA0LC	A fails	A fails at K=11: a cycle outside the glider	V fails: more than 64 tails
+---0LB_1RC1RB_1LD0RB_1LA0LD	A fails	A fails at K=11: a cycle outside the glider	V fails: more than 64 tails
+---0LB_1RC1RD_0RC1RB_1LA0LD	V fails: more	V fails: more than 64 tails	V fails: more than 64 tails
+---0LB_1RC1RD_1LC1LD_0LA0RB	A fails	A fails at K=11: a cycle outside the glider	V fails: more than 64 tails
+---0LB_1RC1RD_1LD0RB_1LA0LC	A fails	A fails at K=11: a cycle outside the glider	V fails: more than 64 tails
+---0LB_1RC1RD_1RC0RB_1LA0LD	A fails	V fails: more than 64 tails	A fails at K=11: a cycle outside the glider
+---1LB_0LA0LC_1RC1RD_1LA0RC	V fails: more	V fails: more than 64 tails	V fails: more than 64 tails
+---1LB_0LA0LC_1RD0RC_1LA1RB	V fails: visit cell	V fails: visit cell graph has a cycle at K=11	V fails: more than 64 tails
+---1LB_0LA0RC_1LC1LD_1RB0LA	V fails: more	V fails: more than 64 tails	V fails: more than 64 tails
+---1LB_0LA0RC_1LC1LD_1RB0RA	V fails: more	V fails: more than 64 tails	V fails: more than 64 tails
+---1LB_0LA0RC_1RB0RD_1LD1LC	V fails: more	V fails: more than 64 tails	V fails: more than 64 tails
+---1LB_0LA0RC_1RB1LD_0LD1LC	V fails: more	V fails: more than 64 tails	V fails: more than 64 tails
+---1LB_0LA0RC_1RD1LC_1RB0RD	V fails: more	V fails: more than 64 tails	V fails: more than 64 tails
+---1LB_0LA1LC_0RD1LA_1RC0LD	A fails	V fails: more than 64 tails	A fails at K=11: a cycle outside the glider
+---1LB_0LA1LC_1LA0RD_1RD1RC	A fails	A fails at K=11: a cycle outside the glider	V fails: more than 64 tails
+---1LB_0LA1LC_1LB1RD_1RB0RC	A fails	A fails at K=11: a cycle outside the glider	V fails: more than 64 tails
+---1LB_0LA1LC_1LB1RD_1RC0RD	A fails	A fails at K=11: a cycle outside the glider	V fails: more than 64 tails
+---1LB_0LA1LC_1LB1RD_1RD0RC	A fails	A fails at K=11: a cycle outside the glider	V fails: more than 64 tails
+---1LB_0LA1LC_1RC0RD_1LB1RC	V fails: more	V fails: more than 64 tails	V fails: more than 64 tails
+---1LB_0LA1LC_1RC1RD_1LA0RC	V fails: more	V fails: more than 64 tails	V fails: more than 64 tails
+---1LB_0LA1LC_1RD0LB_1LB1RC	V fails: more	V fails: more than 64 tails	V fails: more than 64 tails
+---1LB_0LA1LC_1RD0LB_1RB1RC	V fails: more	V fails: more than 64 tails	V fails: more than 64 tails
+---1LB_0LA1LC_1RD0LC_0RC1LA	A fails	V fails: more than 64 tails	A fails at K=11: a cycle outside the glider
+---1LB_0LA1LC_1RD0RC_1RB0LD	A fails	A fails at K=11: a cycle outside the glider	V fails: more than 64 tails
+---1LB_0LA1RC_1LA0RD_1RB0LD	A fails	A fails at K=11: a cycle outside the glider	V fails: more than 64 tails
+---1LB_0LA1RC_1LA0RD_1RB1RB	A fails	A fails at K=11: a cycle outside the glider	V fails: more than 64 tails
+---1LB_0LA1RC_1LA0RD_1RB1RC	A fails	A fails at K=11: a cycle outside the glider	V fails: more than 64 tails
+---1LB_0LA1RC_1LA0RD_1RD1RC	A fails	A fails at K=11: a cycle outside the glider	V fails: more than 64 tails
+---1LB_0LA1RC_1LC0RD_1RB0LD	A fails	A fails at K=11: a cycle outside the glider	V fails: more than 64 tails
+---1LB_0LA1RC_1RD0LC_0RC0LA	A fails	V fails: more than 64 tails	A fails at K=11: a cycle outside the glider
+---1LB_0LA1RC_1RD0LC_0RC1LA	A fails	V fails: more than 64 tails	A fails at K=11: a cycle outside the glider
+---1LB_0LB0LC_1LA0RD_1RC1LD	V fails: more	V fails: more than 64 tails	V fails: more than 64 tails
+---1LB_0LB0RC_0RD0LA_1LD1RC	A fails	A fails at K=11: a cycle outside the glider	V fails: more than 64 tails
+---1LB_0LB0RC_1LC1LD_1RB0LA	V fails: more	V fails: more than 64 tails	V fails: more than 64 tails
+---1LB_0LB1LC_0LA0RD_1RC1LD	V fails: more	V fails: more than 64 tails	V fails: more than 64 tails
+---1LB_0LB1LC_0RD1LA_1RC0LD	A fails	V fails: more than 64 tails	A fails at K=11: a cycle outside the glider
+---1LB_0LB1RC_1LA0RD_0RC1RB	A fails	A fails at K=11: a cycle outside the glider	V fails: more than 64 tails
+---1LB_0LC0LB_0RD1LA_1RD0RB	A fails	V fails: more than 64 tails	A fails at K=11: a cycle outside the glider
+---1LB_0LC0LB_1LA0RD_1RC1RD	A fails	A fails at K=11: a cycle outside the glider	V fails: more than 64 tails
+---1LB_0LC0LB_1RD0LA_1RC0RC	A fails	V fails: more than 64 tails	A fails at K=11: a cycle outside the glider
+---1LB_0LC0LB_1RD0LA_1RC0RD	A fails	V fails: more than 64 tails	A fails at K=11: a cycle outside the glider
+---1LB_0LC0LB_1RD1LA_1RC0RD	A fails	V fails: more than 64 tails	A fails at K=11: a cycle outside the glider
+---1LB_0LC0LC_0RD0LA_1RD0LB	W fails	V fails: a visit on a tail does not end	W fails: walk cell graph has a cycle at K=11
+---1LB_0LC0LC_0RD1LA_1LC1RD	V fails: a visit	V fails: a visit on a tail does not end	V fails: more than 64 tails
+---1LB_0LC0LC_1LA0RD_1RC1RD	A fails	A fails at K=11: a cycle outside the glider	V fails: more than 64 tails
+---1LB_0LC0LD_1LA0RD_1RC1RB	A fails	A fails at K=11: a cycle outside the glider	V fails: more than 64 tails
+---1LB_0LC0LD_1RD0LA_1RC0RD	A fails	V fails: more than 64 tails	A fails at K=11: a cycle outside the glider
+---1LB_0LC0LD_1RD0LC_1RC0LA	A fails	V fails: a visit on a tail does not end	A fails at K=11: a cycle outside the glider
+---1LB_0LC0LD_1RD0RC_1RC0LA	A fails	V fails: more than 64 tails	A fails at K=11: a cycle outside the glider
+---1LB_0LC0LD_1RD1RC_1LA0RC	A fails	A fails at K=11: a cycle outside the glider	V fails: more than 64 tails
+---1LB_0LC0RA_0RD1LA_1LC1RD	V fails: a visit	V fails: a visit on a tail does not end	V fails: more than 64 tails
+---1LB_0LC0RA_1LA0RD_1RC1RD	A fails	A fails at K=11: a cycle outside the glider	V fails: more than 64 tails
+---1LB_0LC0RB_1RC1RD_0LA1LD	V fails: visit cell	V fails: a visit on a tail does not end	V fails: visit cell graph has a cycle at K=11
+---1LB_0LC0RB_1RD0LA_1RC1LD	V fails: visit cell	V fails: more than 64 tails	V fails: visit cell graph has a cycle at K=11
+---1LB_0LC0RB_1RD1LA_1RB0LA	V fails: more	V fails: more than 64 tails	V fails: more than 64 tails
+---1LB_0LC0RB_1RD1LA_1RB0LB	V fails: more	V fails: more than 64 tails	V fails: more than 64 tails
+---1LB_0LC0RB_1RD1LA_1RB0LC	V fails: more	V fails: more than 64 tails	V fails: more than 64 tails
+---1LB_0LC0RB_1RD1LA_1RB0LD	V fails: more	V fails: more than 64 tails	V fails: more than 64 tails
+---1LB_0LC0RB_1RD1LA_1RB0RA	V fails: more	V fails: more than 64 tails	V fails: more than 64 tails
+---1LB_0LC0RB_1RD1LA_1RB1RB	V fails: more	V fails: more than 64 tails	V fails: more than 64 tails
+---1LB_0LC0RB_1RD1LA_1RB1RC	V fails: more	V fails: more than 64 tails	V fails: more than 64 tails
+---1LB_0LC0RB_1RD1LA_1RB1RD	V fails: more	V fails: more than 64 tails	V fails: more than 64 tails
+---1LB_0LC0RC_1LC1LD_1RB0LA	V fails: more	V fails: more than 64 tails	V fails: more than 64 tails
+---1LB_0LC0RD_1LA0RD_1RC1RB	A fails	A fails at K=11: a cycle outside the glider	V fails: more than 64 tails
+---1LB_0LC0RD_1LA1RC_1RC1RB	A fails	A fails at K=11: a cycle outside the glider	V fails: more than 64 tails
+---1LB_0LC0RD_1RB0LA_1LD1LC	V fails: more	V fails: more than 64 tails	V fails: more than 64 tails
+---1LB_0LC0RD_1RC1RD_1LA1RB	V fails: more	V fails: more than 64 tails	V fails: more than 64 tails
+---1LB_0LC1LA_1LD0RD_1RC1RB	V fails: more	V fails: more than 64 tails	V fails: more than 64 tails
+---1LB_0LC1LA_1RD0LC_1RC0LA	A fails	V fails: a visit on a tail does not end	A fails at K=11: a cycle outside the glider
+---1LB_0LC1LA_1RD0LC_1RC1LA	A fails	V fails: a visit on a tail does not end	A fails at K=11: a cycle outside the glider
+---1LB_0LC1LA_1RD0LC_1RC1RA	A fails	V fails: a visit on a tail does not end	A fails at K=11: a cycle outside the glider
+---1LB_0LC1LA_1RD0RC_1RC0LA	A fails	V fails: more than 64 tails	A fails at K=11: a cycle outside the glider
+---1LB_0LC1LB_1RD0LB_0RC1RA	A fails	V fails: more than 64 tails	A fails at K=11: a cycle outside the glider
+---1LB_0LC1LB_1RD0LC_1RC1RA	A fails	V fails: a visit on a tail does not end	A fails at K=11: a cycle outside the glider
+---1LB_0LC1LC_0LA1RD_1RC0RD	A fails	A fails at K=11: a cycle outside the glider	V fails: more than 64 tails
+---1LB_0LC1LC_1RD1LA_1LC0RB	V fails: more	V fails: more than 64 tails	V fails: more than 64 tails
+---1LB_0LC1LC_1RD1LA_1LC1RD	V fails: more	V fails: more than 64 tails	V fails: more than 64 tails
+---1LB_0LC1LD_0RD0LA_1RC0LD	A fails	V fails: more than 64 tails	A fails at K=11: a cycle outside the glider
+---1LB_0LC1LD_0RD1LA_1RC0LD	A fails	V fails: more than 64 tails	A fails at K=11: a cycle outside the glider
+---1LB_0LC1LD_1RC1RD_0LA0RC	A fails	V fails: more than 64 tails	A fails at K=11: a cycle outside the glider
+---1LB_0LC1LD_1RD0LC_1RC1LA	A fails	V fails: a visit on a tail does not end	A fails at K=11: a cycle outside the glider
+---1LB_0LC1LD_1RD0RC_1RC0LA	A fails	V fails: more than 64 tails	A fails at K=11: a cycle outside the glider
+---1LB_0LC1RB_1LA0RD_1RC0RD	A fails	A fails at K=11: a cycle outside the glider	V fails: more than 64 tails
+---1LB_0LC1RB_1LA0RD_1RC1RB	A fails	A fails at K=11: a cycle outside the glider	V fails: more than 64 tails
+---1LB_0LC1RB_1LD0RC_1LC1LA	A fails	A fails at K=11: a cycle outside the glider	V fails: a visit on a tail does not end
+---1LB_0LC1RB_1RC0RD_1LB1RA	V fails: more	V fails: more than 64 tails	V fails: more than 64 tails
+---1LB_0LC1RC_1LA0RD_1LB1RD	A fails	A fails at K=11: a cycle outside the glider	V fails: more than 64 tails
+---1LB_0LC1RC_1LA0RD_1RC1RB	A fails	A fails at K=11: a cycle outside the glider	V fails: more than 64 tails
+---1LB_0LC1RC_1LD0RC_1RB1LA	A fails	A fails at K=11: a cycle outside the glider	V fails: more than 64 tails
+---1LB_0LC1RD_1LA1LC_1RB0RB	A fails	A fails at K=11: a cycle outside the glider	V fails: more than 64 tails
+---1LB_0LC1RD_1RC1LD_1LA0RB	V fails: more	V fails: more than 64 tails	V fails: more than 64 tails
+---1LB_0RB0LC_1LA1RD_0RD1RC	A fails	A fails at K=11: a cycle outside the glider	V fails: more than 64 tails
+---1LB_0RC0LA_1LC1LD_1RD1RB	V fails: more	V fails: more than 64 tails	V fails: more than 64 tails
+---1LB_0RC0LA_1RD0LC_1RB1LD	A fails	V fails: more than 64 tails	A fails at K=11: a cycle outside the glider
+---1LB_0RC0LA_1RD1LC_1LA1RB	V fails: more	V fails: more than 64 tails	V fails: more than 64 tails
+---1LB_0RC0LA_1RD1RC_1LB1LD	V fails: more	V fails: more than 64 tails	V fails: more than 64 tails
+---1LB_0RC0LC_1LD1RC_1LB1LA	V fails: more	V fails: more than 64 tails	V fails: more than 64 tails
+---1LB_0RC0LC_1LD1RC_1RC1LA	V fails: more	V fails: more than 64 tails	V fails: more than 64 tails
+---1LB_0RC0LC_1LD1RC_1RD1LA	V fails: more	V fails: more than 64 tails	V fails: more than 64 tails
+---1LB_0RC0LC_1RC0LD_0RC0LA	W fails	V fails: a visit on a tail does not end	W fails: walk cell graph has a cycle at K=11
+---1LB_0RC0LD_1LA1RC_1RB0LC	V fails: more	V fails: more than 64 tails	V fails: more than 64 tails
+---1LB_0RC0LD_1LD1RC_1RB1LA	V fails: a visit	V fails: more than 64 tails	V fails: a visit on a tail does not end
+---1LB_0RC0LD_1RC0LB_0LC0LA	W fails	V fails: a visit on a tail does not end	W fails: walk cell graph has a cycle at K=11
+---1LB_0RC0LD_1RD0LC_1RC0LA	A fails	V fails: a visit on a tail does not end	A fails at K=11: a cycle outside the glider
+---1LB_0RC0RB_0LD1RC_1LD1LA	W fails	W fails: walk cell graph has a cycle at K=11	V fails: a visit on a tail does not end
+---1LB_0RC0RB_0RD1RC_1LD1LA	A fails	A fails at K=11: a cycle outside the glider	V fails: a visit on a tail does not end
+---1LB_0RC0RB_1LC0LD_1RB0LA	V fails: more	V fails: more than 64 tails	V fails: more than 64 tails
+---1LB_0RC0RB_1LC0LD_1RB1LA	V fails: more	V fails: more than 64 tails	V fails: more than 64 tails
+---1LB_0RC0RB_1LD1RC_1LD1LA	A fails	A fails at K=11: a cycle outside the glider	V fails: a visit on a tail does not end
+---1LB_0RC0RB_1RB0LD_0LC1LA	A fails	V fails: more than 64 tails	A fails at K=11: a cycle outside the glider
+---1LB_0RC1LA_1RD0LC_1RC0LA	A fails	V fails: a visit on a tail does not end	A fails at K=11: a cycle outside the glider
+---1LB_0RC1LA_1RD0LC_1RC1LA	A fails	V fails: a visit on a tail does not end	A fails at K=11: a cycle outside the glider
+---1LB_0RC1LA_1RD0LC_1RC1RA	A fails	V fails: a visit on a tail does not end	A fails at K=11: a cycle outside the glider
+---1LB_0RC1LB_1LC0LD_1RB1LA	V fails: more	V fails: more than 64 tails	V fails: more than 64 tails
+---1LB_0RC1LB_1RD0LC_1RC1RA	A fails	V fails: a visit on a tail does not end	A fails at K=11: a cycle outside the glider
+---1LB_0RC1LC_0LD0LC_1RB0LA	A fails	V fails: more than 64 tails	A fails at K=11: a cycle outside the glider
+---1LB_0RC1LD_1LA1RC_1RD0LC	V fails: more	V fails: more than 64 tails	V fails: more than 64 tails
+---1LB_0RC1LD_1RB0LC_0LA0LD	A fails	V fails: more than 64 tails	A fails at K=11: a cycle outside the glider
+---1LB_0RC1LD_1RD0LC_1RC1LA	A fails	V fails: a visit on a tail does not end	A fails at K=11: a cycle outside the glider
+---1LB_0RC1LD_1RD1RC_0LB1LA	V fails: more	V fails: more than 64 tails	V fails: more than 64 tails
+---1LB_0RC1RB_1LD0RB_0LC1LA	A fails	A fails at K=11: a cycle outside the glider	V fails: more than 64 tails
+---1LB_0RC1RB_1LD0RC_1LC1LA	A fails	A fails at K=11: a cycle outside the glider	V fails: a visit on a tail does not end
+---1LB_0RC1RD_1RB0LC_1LA0LD	V fails: more	V fails: more than 64 tails	V fails: more than 64 tails
+---1LB_0RC1RD_1RB1RC_1LA0LD	V fails: visit cell	V fails: visit cell graph has a cycle at K=11	V fails: more than 64 tails
+---1LB_1LA0LC_0LA0RD_1RC1RD	A fails	A fails at K=11: a cycle outside the glider	V fails: more than 64 tails
+---1LB_1LA0LC_0LB1RD_0RC1RC	V fails: visit cell	V fails: visit cell graph has a cycle at K=11	V fails: a visit on a tail does not end
+---1LB_1LA0LC_0LD0RD_1RD1RB	V fails: more	V fails: more than 64 tails	V fails: more than 64 tails
+---1LB_1LA0LC_1LA0RD_1RC1RD	A fails	A fails at K=11: a cycle outside the glider	V fails: a visit on a tail does not end
+---1LB_1LA0LC_1LB0RD_1RC1LD	V fails: more	V fails: more than 64 tails	V fails: more than 64 tails
+---1LB_1LA0LC_1LB0RD_1RC1RD	A fails	A fails at K=11: a cycle outside the glider	V fails: more than 64 tails
+---1LB_1LA0LC_1LB1RD_0RC1RB	A fails	A fails at K=11: a cycle outside the glider	V fails: more than 64 tails
+---1LB_1LA0LC_1LB1RD_0RD1RC	A fails	A fails at K=11: a cycle outside the glider	V fails: more than 64 tails
+---1LB_1LA0LC_1RC0RD_1LB1RD	V fails: more	V fails: more than 64 tails	V fails: more than 64 tails
+---1LB_1LA0LC_1RD0LB_0RC1RB	V fails: more	V fails: more than 64 tails	V fails: more than 64 tails
+---1LB_1LA0LC_1RD0LC_0RC0LA	A fails	V fails: more than 64 tails	A fails at K=11: a cycle outside the glider
+---1LB_1LA0LC_1RD0LC_1RC0RA	A fails	V fails: a visit on a tail does not end	A fails at K=11: a cycle outside the glider
+---1LB_1LA0RC_1RB0LD_1RD1LC	V fails: more	V fails: more than 64 tails	V fails: more than 64 tails
+---1LB_1LA1LC_1RD0LB_0RC1RD	A fails	V fails: a visit on a tail does not end	A fails at K=11: a cycle outside the glider
+---1LB_1LA1LC_1RD0LB_1LB1RC	V fails: more	V fails: more than 64 tails	V fails: more than 64 tails
+---1LB_1LA1LC_1RD0LB_1RB1RC	V fails: more	V fails: more than 64 tails	V fails: more than 64 tails
+---1LB_1LA1LC_1RD0LC_0RC0LA	A fails	V fails: more than 64 tails	A fails at K=11: a cycle outside the glider
+---1LB_1LA1RC_1LD0RC_1RB0LD	A fails	A fails at K=11: a cycle outside the glider	V fails: more than 64 tails
+---1LB_1LA1RC_1RD0LC_0RC0LA	A fails	V fails: more than 64 tails	A fails at K=11: a cycle outside the glider
+---1LB_1LB0LC_0LA0RD_1RC1RD	A fails	A fails at K=11: a cycle outside the glider	V fails: more than 64 tails
+---1LB_1LB0LC_1LA0RD_1RC1RD	A fails	A fails at K=11: a cycle outside the glider	V fails: a visit on a tail does not end
+---1LB_1LB0LC_1LA0RD_1RD1RC	A fails	A fails at K=11: a cycle outside the glider	V fails: more than 64 tails
+---1LB_1LB0LC_1LA1RD_0RC1RC	A fails	A fails at K=11: a cycle outside the glider	V fails: more than 64 tails
+---1LB_1LB0RC_1RB0LD_1LC0LA	A fails	V fails: more than 64 tails	A fails at K=11: a cycle outside the glider
+---1LB_1LB0RC_1RB0LD_1LC1LA	A fails	V fails: more than 64 tails	A fails at K=11: a cycle outside the glider
+---1LB_1LB1LC_1RD0LC_1RC0RA	A fails	V fails: a visit on a tail does not end	A fails at K=11: a cycle outside the glider
+---1LB_1LC0LA_1RD0LB_0RC1RD	A fails	V fails: more than 64 tails	A fails at K=11: a cycle outside the glider
+---1LB_1LC0LA_1RD0LB_1LD0RC	A fails	V fails: more than 64 tails	A fails at K=11: a cycle outside the glider
+---1LB_1LC0LA_1RD1LD_1RB0RD	V fails: more	V fails: more than 64 tails	V fails: more than 64 tails
+---1LB_1LC0LA_1RD1RC_0LA1RB	A fails	A fails at K=11: a cycle outside the glider	V fails: more than 64 tails
+---1LB_1LC0LA_1RD1RC_0LB1RB	V fails: visit cell	V fails: visit cell graph has a cycle at K=11	V fails: more than 64 tails
+---1LB_1LC0LA_1RD1RC_1LA1RB	A fails	A fails at K=11: a cycle outside the glider	V fails: more than 64 tails
+---1LB_1LC0LA_1RD1RC_1LB1RB	V fails: visit cell	V fails: visit cell graph has a cycle at K=11	V fails: more than 64 tails
+---1LB_1LC0LA_1RD1RC_1RB0LD	A fails	V fails: more than 64 tails	A fails at K=11: a cycle outside the glider
+---1LB_1LC0LB_0LA1RD_1RC0RD	A fails	A fails at K=11: a cycle outside the glider	V fails: more than 64 tails
+---1LB_1LC0LB_1RD0LA_0LA0RB	A fails	V fails: a visit on a tail does not end	A fails at K=11: a cycle outside the glider
+---1LB_1LC0LB_1RD0LA_0LC0RB	A fails	V fails: a visit on a tail does not end	A fails at K=11: a cycle outside the glider
+---1LB_1LC0LB_1RD0LA_0LD0RB	A fails	V fails: a visit on a tail does not end	A fails at K=11: a cycle outside the glider
+---1LB_1LC0LB_1RD0LA_0RA0RB	A fails	V fails: a visit on a tail does not end	A fails at K=11: a cycle outside the glider
+---1LB_1LC0LB_1RD0LA_0RB0RB	A fails	V fails: a visit on a tail does not end	A fails at K=11: a cycle outside the glider
+---1LB_1LC0LB_1RD0LA_0RD0RB	A fails	V fails: a visit on a tail does not end	A fails at K=11: a cycle outside the glider
+---1LB_1LC0LB_1RD0LA_0RD1RC	A fails	V fails: more than 64 tails	A fails at K=11: a cycle outside the glider
+---1LB_1LC0LB_1RD0LA_1LA0RB	A fails	V fails: a visit on a tail does not end	A fails at K=11: a cycle outside the glider
+---1LB_1LC0LB_1RD0LA_1LB0RB	A fails	V fails: a visit on a tail does not end	A fails at K=11: a cycle outside the glider
+---1LB_1LC0LB_1RD0LA_1LC0RB	A fails	V fails: a visit on a tail does not end	A fails at K=11: a cycle outside the glider
+---1LB_1LC0LB_1RD0LA_1LD0RB	A fails	V fails: a visit on a tail does not end	A fails at K=11: a cycle outside the glider
+---1LB_1LC0LB_1RD0LA_1RA0RB	A fails	V fails: a visit on a tail does not end	A fails at K=11: a cycle outside the glider
+---1LB_1LC0LB_1RD0LA_1RD0RB	A fails	V fails: a visit on a tail does not end	A fails at K=11: a cycle outside the glider
+---1LB_1LC0LB_1RD1LA_0LC0RB	A fails	V fails: a visit on a tail does not end	A fails at K=11: a cycle outside the glider
+---1LB_1LC0LB_1RD1LA_0RD0RB	A fails	V fails: a visit on a tail does not end	A fails at K=11: a cycle outside the glider
+---1LB_1LC0LB_1RD1LA_1LB0RB	A fails	V fails: a visit on a tail does not end	A fails at K=11: a cycle outside the glider
+---1LB_1LC0LB_1RD1LA_1LC0RB	A fails	V fails: a visit on a tail does not end	A fails at K=11: a cycle outside the glider
+---1LB_1LC0LB_1RD1LA_1RB0RB	A fails	V fails: a visit on a tail does not end	A fails at K=11: a cycle outside the glider
+---1LB_1LC0LB_1RD1LA_1RD0RB	A fails	V fails: a visit on a tail does not end	A fails at K=11: a cycle outside the glider
+---1LB_1LC0LC_0RD1LA_0RA1RD	W fails	V fails: a visit on a tail does not end	W fails: walk cell graph has a cycle at K=11
+---1LB_1LC0LC_0RD1LA_1LC1RD	V fails: a visit	V fails: a visit on a tail does not end	V fails: more than 64 tails
+---1LB_1LC0LC_0RD1LB_0RA1RD	W fails	V fails: a visit on a tail does not end	W fails: walk cell graph has a cycle at K=11
+---1LB_1LC0LC_1LA1RD_0RC1RC	A fails	A fails at K=11: a cycle outside the glider	V fails: more than 64 tails
+---1LB_1LC0LC_1RD0LA_1RC0RD	A fails	V fails: more than 64 tails	A fails at K=11: a cycle outside the glider
+---1LB_1LC0LD_0RD0LA_1RC1RD	A fails	V fails: more than 64 tails	A fails at K=11: a cycle outside the glider
+---1LB_1LC0LD_0RD1LA_1LC1RD	V fails: more	V fails: more than 64 tails	V fails: more than 64 tails
+---1LB_1LC0LD_0RD1RD_1LA1RC	V fails: more	V fails: more than 64 tails	V fails: more than 64 tails
+---1LB_1LC0LD_1RC0RD_1LA1RD	V fails: more	V fails: more than 64 tails	V fails: more than 64 tails
+---1LB_1LC0LD_1RD0RC_1LA1RD	V fails: more	V fails: more than 64 tails	V fails: more than 64 tails
+---1LB_1LC0RA_0RD0LA_1LA1RD	V fails: a visit	V fails: a visit on a tail does not end	V fails: more than 64 tails
+---1LB_1LC0RB_1LB1LD_1LA1RD	A fails	A fails at K=11: a cycle outside the glider	V fails: a visit on a tail does not end
+---1LB_1LC0RB_1LD1LA_1LC1RD	A fails	A fails at K=11: a cycle outside the glider	V fails: a visit on a tail does not end
+---1LB_1LC0RB_1LD1RC_1LB1LA	A fails	A fails at K=11: a cycle outside the glider	V fails: a visit on a tail does not end
+---1LB_1LC0RB_1LD1RC_1RD1LA	A fails	A fails at K=11: a cycle outside the glider	V fails: a visit on a tail does not end
+---1LB_1LC0RB_1RD0LB_1RA0RC	A fails	V fails: more than 64 tails	A fails at K=11: a cycle outside the glider
+---1LB_1LC0RC_1LB1LD_1RB0LA	V fails: more	V fails: more than 64 tails	V fails: more than 64 tails
+---1LB_1LC0RC_1LC1LD_1RB0LA	V fails: more	V fails: more than 64 tails	V fails: more than 64 tails
+---1LB_1LC0RC_1LD0RD_0LA1RB	A fails	A fails at K=11: a cycle outside the glider	V fails: more than 64 tails
+---1LB_1LC0RD_0LA0LB_1RB1LD	V fails: more	V fails: more than 64 tails	V fails: more than 64 tails
+---1LB_1LC0RD_0LB1LA_0RB1RD	A fails	A fails at K=11: a cycle outside the glider	V fails: more than 64 tails
+---1LB_1LC0RD_0LC1LA_0RB1RD	A fails	A fails at K=11: a cycle outside the glider	V fails: more than 64 tails
+---1LB_1LC0RD_1LA0LB_1RB1LD	V fails: more	V fails: more than 64 tails	V fails: more than 64 tails
+---1LB_1LC0RD_1LA0LB_1RB1RD	A fails	A fails at K=11: a cycle outside the glider	V fails: more than 64 tails
+---1LB_1LC0RD_1LA0LC_1RB1LD	V fails: more	V fails: more than 64 tails	V fails: more than 64 tails
+---1LB_1LC0RD_1LA0LC_1RD1RB	A fails	A fails at K=11: a cycle outside the glider	V fails: more than 64 tails
+---1LB_1LC0RD_1RB0LA_1LD1LC	V fails: more	V fails: more than 64 tails	V fails: more than 64 tails
+---1LB_1LC0RD_1RB0LA_1LD1RC	V fails: more	V fails: more than 64 tails	V fails: more than 64 tails
+---1LB_1LC1LA_1LD1RC_0RC0LA	V fails: more	V fails: more than 64 tails	V fails: more than 64 tails
+---1LB_1LC1LA_1LD1RC_0RC0LB	V fails: more	V fails: more than 64 tails	V fails: more than 64 tails
+---1LB_1LC1LA_1RD0LA_1LC1RD	V fails: more	V fails: more than 64 tails	V fails: more than 64 tails
+---1LB_1LC1LA_1RD0LB_1LC1RD	V fails: more	V fails: more than 64 tails	V fails: more than 64 tails
+---1LB_1LC1LA_1RD0LB_1LD0RC	A fails	V fails: more than 64 tails	A fails at K=11: a cycle outside the glider
+---1LB_1LC1LA_1RD0LB_1RB0RD	V fails: more	V fails: more than 64 tails	V fails: more than 64 tails
+---1LB_1LC1LA_1RD0RC_1LA1RD	V fails: more	V fails: more than 64 tails	V fails: more than 64 tails
+---1LB_1LC1LB_1RD0LC_1RC0RA	A fails	V fails: a visit on a tail does not end	A fails at K=11: a cycle outside the glider
+---1LB_1LC1LC_0RD0LA_1LA1RD	V fails: a visit	V fails: a visit on a tail does not end	V fails: more than 64 tails
+---1LB_1LC1LD_0RD0LB_1LA1RC	A fails	V fails: more than 64 tails	A fails at K=11: a cycle outside the glider
+---1LB_1LC1LD_1RD0LB_1RA0RC	A fails	V fails: more than 64 tails	A fails at K=11: a cycle outside the glider
+---1LB_1LC1RB_0LD0LA_1RD0RB	V fails: more	V fails: more than 64 tails	V fails: more than 64 tails
+---1LB_1LC1RB_1RD0LA_1RC0RD	V fails: more	V fails: more than 64 tails	V fails: more than 64 tails
+---1LB_1LC1RB_1RD0LB_1RA0RC	V fails: more	V fails: more than 64 tails	V fails: more than 64 tails
+---1LB_1LC1RC_0RD0LA_1RD1RB	V fails: more	V fails: more than 64 tails	V fails: more than 64 tails
+---1LB_1LC1RC_1RD0LA_0RD0LB	A fails	V fails: more than 64 tails	A fails at K=11: a cycle outside the glider
+---1LB_1LC1RC_1RD0LA_0RD1RB	V fails: more	V fails: more than 64 tails	V fails: more than 64 tails
+---1LB_1LC1RC_1RD0LA_1LA0RB	V fails: visit cell	V fails: visit cell graph has a cycle at K=11	V fails: more than 64 tails
+---1LB_1LC1RC_1RD0LA_1LC0RB	V fails: visit cell	V fails: visit cell graph has a cycle at K=11	V fails: more than 64 tails
+---1LB_1LC1RC_1RD0LA_1RB0RB	V fails: visit cell	V fails: visit cell graph has a cycle at K=11	V fails: more than 64 tails
+---1LB_1LC1RD_0LA0LA_0RB1RD	A fails	A fails at K=11: a cycle outside the glider	V fails: more than 64 tails
+---1LB_1LC1RD_0LA0LB_0RB1RB	A fails	A fails at K=11: a cycle outside the glider	V fails: more than 64 tails
+---1LB_1LC1RD_0LA0LC_0RB1RD	A fails	A fails at K=11: a cycle outside the glider	V fails: more than 64 tails
+---1LB_1LC1RD_0LA0LD_1LD0RB	A fails	A fails at K=11: a cycle outside the glider	V fails: more than 64 tails
+---1LB_1LC1RD_0LA0RD_1RA0RB	A fails	A fails at K=11: a cycle outside the glider	V fails: more than 64 tails
+---1LB_1LC1RD_0LA1LD_1LD0RB	A fails	A fails at K=11: a cycle outside the glider	V fails: more than 64 tails
+---1LB_1LC1RD_0LA1RA_1LD0RB	A fails	A fails at K=11: a cycle outside the glider	V fails: more than 64 tails
+---1LB_1LC1RD_0LA1RD_1LD0RB	A fails	A fails at K=11: a cycle outside the glider	V fails: more than 64 tails
+---1LB_1LC1RD_1LA0LB_1RA0RB	A fails	A fails at K=11: a cycle outside the glider	V fails: more than 64 tails
+---1LB_1LC1RD_1LA0LB_1RD0RB	A fails	A fails at K=11: a cycle outside the glider	V fails: more than 64 tails
+---1LB_1LC1RD_1LA0LC_1RB0RB	A fails	A fails at K=11: a cycle outside the glider	V fails: more than 64 tails
+---1LB_1LC1RD_1LD0LA_0RB1RB	V fails: more	V fails: more than 64 tails	V fails: more than 64 tails
+---1LB_1LC1RD_1LD0LB_1LA0RB	A fails	A fails at K=11: a cycle outside the glider	V fails: more than 64 tails
+---1LB_1LC1RD_1LD0LD_1LA0RB	A fails	A fails at K=11: a cycle outside the glider	V fails: more than 64 tails
+---1LB_1LC1RD_1RA0LA_1RB0RB	A fails	A fails at K=11: a cycle outside the glider	V fails: more than 64 tails
+---1LB_1LC1RD_1RA0LD_1LA0RB	V fails: more	V fails: more than 64 tails	V fails: more than 64 tails
+---1LB_1LC1RD_1RB1LD_1LA0RB	V fails: more	V fails: more than 64 tails	V fails: more than 64 tails
+---1LB_1LC1RD_1RC1LD_1LA0RB	V fails: more	V fails: more than 64 tails	V fails: more than 64 tails
+---1LB_1LC1RD_1RD0LA_1RB0RB	A fails	A fails at K=11: a cycle outside the glider	V fails: more than 64 tails
+---1LB_1LC1RD_1RD0LD_1LA0RB	V fails: more	V fails: more than 64 tails	V fails: more than 64 tails
+---1LB_1RA0LC_0RD0LA_1RD0LB	W fails	V fails: a visit on a tail does not end	W fails: walk cell graph has a cycle at K=11
+---1LB_1RA0LC_0RD1LA_1LC1RD	V fails: a visit	V fails: a visit on a tail does not end	V fails: more than 64 tails
+---1LB_1RA0LC_1LA0RD_1RC1RD	A fails	A fails at K=11: a cycle outside the glider	V fails: more than 64 tails
+---1LB_1RA1LC_0LA1RD_1RC0RD	A fails	A fails at K=11: a cycle outside the glider	V fails: more than 64 tails
+---1LB_1RA1LC_0RD0LA_1LA1RD	V fails: a visit	V fails: a visit on a tail does not end	V fails: more than 64 tails
+---1LB_1RA1LC_0RD0LD_1LA1RD	V fails: more	V fails: more than 64 tails	V fails: more than 64 tails
+---1LB_1RB0LC_1LA1RD_0RC1RC	V fails: a visit	V fails: more than 64 tails	V fails: a visit on a tail does not end
+---1LB_1RB0RC_0LD0LC_0LB1LA	A fails	V fails: more than 64 tails	A fails at K=11: a cycle outside the glider
+---1LB_1RB0RC_1LD0RB_0LD1LA	V fails: more	V fails: more than 64 tails	V fails: more than 64 tails
+---1LB_1RB0RC_1RC0LD_0LA1LA	A fails	V fails: more than 64 tails	A fails at K=11: a cycle outside the glider
+---1LB_1RB1LC_1RD0LD_1LA1RD	V fails: more	V fails: more than 64 tails	V fails: more than 64 tails
+---1LB_1RB1RC_1LD0RB_0LA0LD	A fails	A fails at K=11: a cycle outside the glider	V fails: more than 64 tails
+---1LB_1RC0LA_0LD0RC_1RB1LD	V fails: more	V fails: more than 64 tails	V fails: more than 64 tails
+---1LB_1RC0LA_0LD1RB_0RC1LD	V fails: more	V fails: more than 64 tails	V fails: more than 64 tails
+---1LB_1RC0LA_0LD1RB_1RB1LD	V fails: more	V fails: more than 64 tails	V fails: more than 64 tails
+---1LB_1RC0LA_1LA0RD_1RB1RD	V fails: more	V fails: more than 64 tails	V fails: more than 64 tails
+---1LB_1RC0LA_1LA1RD_0RD1RC	V fails: more	V fails: more than 64 tails	V fails: more than 64 tails
+---1LB_1RC0LA_1LD0RD_1RB1LC	V fails: more	V fails: more than 64 tails	V fails: more than 64 tails
+---1LB_1RC0LA_1LD0RD_1RB1LD	V fails: more	V fails: more than 64 tails	V fails: more than 64 tails
+---1LB_1RC0LA_1LD1RB_0RC1LD	V fails: more	V fails: more than 64 tails	V fails: more than 64 tails
+---1LB_1RC0LA_1LD1RB_1LC0RD	V fails: more	V fails: more than 64 tails	V fails: more than 64 tails
+---1LB_1RC0LA_1LD1RB_1RB1LD	V fails: more	V fails: more than 64 tails	V fails: more than 64 tails
+---1LB_1RC0LA_1RB0LD_1LC0LC	A fails	V fails: a visit on a tail does not end	A fails at K=11: a cycle outside the glider
+---1LB_1RC0LA_1RD0LC_1RB0LC	A fails	V fails: more than 64 tails	A fails at K=11: a cycle outside the glider
+---1LB_1RC0LA_1RD0LC_1RB0RC	A fails	V fails: more than 64 tails	A fails at K=11: a cycle outside the glider
+---1LB_1RC0LA_1RD0LC_1RB0RD	A fails	V fails: more than 64 tails	A fails at K=11: a cycle outside the glider
+---1LB_1RC0LA_1RD0LC_1RB1RB	A fails	V fails: more than 64 tails	A fails at K=11: a cycle outside the glider
+---1LB_1RC0LA_1RD0RC_1LB1RB	V fails: more	V fails: more than 64 tails	V fails: more than 64 tails
+---1LB_1RC0LA_1RD1LC_1RB0LD	A fails	V fails: more than 64 tails	A fails at K=11: a cycle outside the glider
+---1LB_1RC0LA_1RD1LD_1RB0LD	A fails	V fails: more than 64 tails	A fails at K=11: a cycle outside the glider
+---1LB_1RC0LA_1RD1RB_1LB0LD	V fails: a visit	V fails: a visit on a tail does not end	V fails: more than 64 tails
+---1LB_1RC0LA_1RD1RC_1LB1LD	V fails: more	V fails: more than 64 tails	V fails: more than 64 tails
+---1LB_1RC0LA_1RD1RC_1RB0LD	A fails	V fails: more than 64 tails	A fails at K=11: a cycle outside the glider
+---1LB_1RC0LB_0RB0LD_1LA0LD	A fails	V fails: more than 64 tails	A fails at K=11: a cycle outside the glider
+---1LB_1RC0LB_0RB0LD_1LA1LD	A fails	V fails: more than 64 tails	A fails at K=11: a cycle outside the glider
+---1LB_1RC0LB_0RB1LD_0LA0LD	A fails	V fails: more than 64 tails	A fails at K=11: a cycle outside the glider
+---1LB_1RC0LB_0RB1LD_1LA0LD	A fails	V fails: more than 64 tails	A fails at K=11: a cycle outside the glider
+---1LB_1RC0LB_0RD1RB_1RD1LA	A fails	V fails: more than 64 tails	A fails at K=11: a cycle outside the glider
+---1LB_1RC0LB_1LA1RD_0RA0RB	A fails	V fails: more than 64 tails	A fails at K=11: a cycle outside the glider
+---1LB_1RC0LB_1LA1RD_0RC0RB	A fails	V fails: more than 64 tails	A fails at K=11: a cycle outside the glider
+---1LB_1RC0LB_1LA1RD_1RA0RB	A fails	V fails: more than 64 tails	A fails at K=11: a cycle outside the glider
+---1LB_1RC0LB_1LD0RB_0LA0LC	V fails: more	V fails: more than 64 tails	V fails: more than 64 tails
+---1LB_1RC0LB_1LD0RB_1LA0LC	A fails	A fails at K=11: a cycle outside the glider	V fails: more than 64 tails
+---1LB_1RC0LB_1RB0RD_1LA0LD	A fails	V fails: a visit on a tail does not end	A fails at K=11: a cycle outside the glider
+---1LB_1RC0LB_1RB0RD_1LA1LD	A fails	V fails: a visit on a tail does not end	A fails at K=11: a cycle outside the glider
+---1LB_1RC0LB_1RB1RD_1RA1LD	A fails	V fails: a visit on a tail does not end	A fails at K=11: a cycle outside the glider
+---1LB_1RC0LB_1RD0LA_1RB---	A fails	V fails: a visit on a tail does not end	A fails at K=11: a cycle outside the glider
+---1LB_1RC0LB_1RD0LA_1RB0RA	A fails	V fails: a visit on a tail does not end	A fails at K=11: a cycle outside the glider
+---1LB_1RC0LB_1RD0LA_1RB0RC	A fails	V fails: a visit on a tail does not end	A fails at K=11: a cycle outside the glider
+---1LB_1RC0LB_1RD0LA_1RB1RA	A fails	V fails: a visit on a tail does not end	A fails at K=11: a cycle outside the glider
+---1LB_1RC0LB_1RD0RB_1LA0RA	V fails: more	V fails: more than 64 tails	V fails: more than 64 tails
+---1LB_1RC0LB_1RD0RD_1RB0LA	A fails	V fails: a visit on a tail does not end	A fails at K=11: a cycle outside the glider
+---1LB_1RC0LB_1RD0RD_1RB1LA	A fails	V fails: a visit on a tail does not end	A fails at K=11: a cycle outside the glider
+---1LB_1RC0LB_1RD1LA_1RB0RC	A fails	V fails: a visit on a tail does not end	A fails at K=11: a cycle outside the glider
+---1LB_1RC0LB_1RD1LA_1RB1RA	A fails	V fails: a visit on a tail does not end	A fails at K=11: a cycle outside the glider
+---1LB_1RC0LB_1RD1RA_1RB0LA	A fails	V fails: a visit on a tail does not end	A fails at K=11: a cycle outside the glider
+---1LB_1RC0LB_1RD1RA_1RB1LA	A fails	V fails: a visit on a tail does not end	A fails at K=11: a cycle outside the glider
+---1LB_1RC0LC_0LA0RD_1RB0LD	V fails: more	V fails: more than 64 tails	V fails: more than 64 tails
+---1LB_1RC0LC_0LD1RD_1LA0RB	V fails: visit cell	V fails: more than 64 tails	V fails: visit cell graph has a cycle at K=11
+---1LB_1RC0LC_1LA0RD_0LB1RB	V fails: more	V fails: more than 64 tails	V fails: more than 64 tails
+---1LB_1RC0LC_1LA0RD_0RB1RB	V fails: more	V fails: more than 64 tails	V fails: more than 64 tails
+---1LB_1RC0LC_1LA0RD_1RC1RB	V fails: more	V fails: more than 64 tails	V fails: more than 64 tails
+---1LB_1RC0LC_1LA0RD_1RC1RD	V fails: more	V fails: more than 64 tails	V fails: more than 64 tails
+---1LB_1RC0LC_1LA1RD_0RC1RC	V fails: more	V fails: more than 64 tails	V fails: more than 64 tails
+---1LB_1RC0LC_1LA1RD_1LA0RB	V fails: visit cell	V fails: visit cell graph has a cycle at K=11	V fails: more than 64 tails
+---1LB_1RC0LC_1LA1RD_1LB0RB	V fails: visit cell	V fails: visit cell graph has a cycle at K=11	V fails: more than 64 tails
+---1LB_1RC0LC_1LA1RD_1LD0RB	A fails	V fails: more than 64 tails	A fails at K=11: a cycle outside the glider
+---1LB_1RC0LC_1LD1RC_0LB1LA	V fails: more	V fails: more than 64 tails	V fails: more than 64 tails
+---1LB_1RC0LC_1LD1RC_0RA1LA	V fails: more	V fails: more than 64 tails	V fails: more than 64 tails
+---1LB_1RC0LC_1LD1RC_0RC1LA	V fails: more	V fails: more than 64 tails	V fails: more than 64 tails
+---1LB_1RC0LC_1LD1RC_1RB1LA	V fails: more	V fails: more than 64 tails	V fails: more than 64 tails
+---1LB_1RC0LC_1LD1RC_1RC1LA	V fails: more	V fails: more than 64 tails	V fails: more than 64 tails
+---1LB_1RC0LC_1LD1RC_1RD1LA	V fails: more	V fails: more than 64 tails	V fails: more than 64 tails
+---1LB_1RC0LC_1RD0LA_0RB1RB	A fails	V fails: more than 64 tails	A fails at K=11: a cycle outside the glider
+---1LB_1RC0LD_0LA0RB_1LC1LD	A fails	V fails: more than 64 tails	A fails at K=11: a cycle outside the glider
+---1LB_1RC0LD_0LD0RB_0LA1LD	A fails	V fails: more than 64 tails	A fails at K=11: a cycle outside the glider
+---1LB_1RC0LD_0RA0RB_0LA1LD	A fails	V fails: more than 64 tails	A fails at K=11: a cycle outside the glider
+---1LB_1RC0LD_0RA0RB_1LB1RD	V fails: more	V fails: more than 64 tails	V fails: more than 64 tails
+---1LB_1RC0LD_0RB0LA_1RC1LC	A fails	V fails: more than 64 tails	A fails at K=11: a cycle outside the glider
+---1LB_1RC0LD_0RB0LD_1LA0LB	A fails	V fails: more than 64 tails	A fails at K=11: a cycle outside the glider
+---1LB_1RC0LD_0RB1RB_0LB0LA	A fails	V fails: more than 64 tails	A fails at K=11: a cycle outside the glider
+---1LB_1RC0LD_0RB1RB_1LA0LB	A fails	V fails: more than 64 tails	A fails at K=11: a cycle outside the glider
+---1LB_1RC0LD_0RB1RC_0LB1LA	A fails	V fails: more than 64 tails	A fails at K=11: a cycle outside the glider
+---1LB_1RC0LD_0RB1RC_1LA0LB	A fails	V fails: more than 64 tails	A fails at K=11: a cycle outside the glider
+---1LB_1RC0LD_0RB1RC_1RD0LA	A fails	V fails: more than 64 tails	A fails at K=11: a cycle outside the glider
+---1LB_1RC0LD_0RB1RD_1LA0LB	V fails: more	V fails: more than 64 tails	V fails: more than 64 tails
+---1LB_1RC0LD_0RC1RB_1LD0LA	A fails	V fails: more than 64 tails	A fails at K=11: a cycle outside the glider
+---1LB_1RC0LD_0RD1RD_1LA1RC	V fails: more	V fails: more than 64 tails	V fails: more than 64 tails
+---1LB_1RC0LD_1LA0RB_1LB1LC	V fails: more	V fails: more than 64 tails	V fails: more than 64 tails
+---1LB_1RC0LD_1LA0RB_1RB1LC	V fails: more	V fails: more than 64 tails	V fails: more than 64 tails
+---1LB_1RC0LD_1LC0RB_1LB0LA	A fails	V fails: more than 64 tails	A fails at K=11: a cycle outside the glider
+---1LB_1RC0LD_1LC0RB_1LB1LA	A fails	V fails: more than 64 tails	A fails at K=11: a cycle outside the glider
+---1LB_1RC0LD_1LC0RD_1LA1RD	V fails: a visit	V fails: more than 64 tails	V fails: a visit on a tail does not end
+---1LB_1RC0LD_1LC1RD_1LA0RB	V fails: more	V fails: more than 64 tails	V fails: more than 64 tails
+---1LB_1RC0LD_1LD0RB_0LA0LC	V fails: more	V fails: more than 64 tails	V fails: more than 64 tails
+---1LB_1RC0LD_1LD0RB_1RB1LA	V fails: more	V fails: more than 64 tails	V fails: more than 64 tails
+---1LB_1RC0LD_1LD1RC_0RB1LA	V fails: a visit	V fails: a visit on a tail does not end	V fails: more than 64 tails
+---1LB_1RC0LD_1LD1RC_0RC1LA	V fails: a visit	V fails: a visit on a tail does not end	V fails: more than 64 tails
+---1LB_1RC0LD_1RA0RB_0LA1LD	A fails	V fails: more than 64 tails	A fails at K=11: a cycle outside the glider
+---1LB_1RC0LD_1RA0RB_1LB0RD	A fails	V fails: more than 64 tails	A fails at K=11: a cycle outside the glider
+---1LB_1RC0LD_1RB0LC_1LB0LA	A fails	V fails: a visit on a tail does not end	A fails at K=11: a cycle outside the glider
+---1LB_1RC0LD_1RB0LC_1RB0LA	A fails	V fails: a visit on a tail does not end	A fails at K=11: a cycle outside the glider
+---1LB_1RC0LD_1RB0RB_1LB0LA	A fails	V fails: more than 64 tails	A fails at K=11: a cycle outside the glider
+---1LB_1RC0LD_1RB0RB_1LB1LA	A fails	V fails: more than 64 tails	A fails at K=11: a cycle outside the glider
+---1LB_1RC0LD_1RB0RB_1LD0LA	A fails	V fails: more than 64 tails	A fails at K=11: a cycle outside the glider
+---1LB_1RC0LD_1RB0RB_1RD0LA	A fails	V fails: more than 64 tails	A fails at K=11: a cycle outside the glider
+---1LB_1RC0LD_1RC0LB_0RB0LA	W fails	V fails: a visit on a tail does not end	W fails: walk cell graph has a cycle at K=11
+---1LB_1RC0LD_1RC0LB_0RC0LA	W fails	V fails: a visit on a tail does not end	W fails: walk cell graph has a cycle at K=11
+---1LB_1RC0LD_1RC0RB_0LA1LD	A fails	V fails: more than 64 tails	A fails at K=11: a cycle outside the glider
+---1LB_1RC0LD_1RD1LC_1LA1RD	V fails: more	V fails: more than 64 tails	V fails: more than 64 tails
+---1LB_1RC0RB_1RB0LD_1LA0LC	V fails: visit cell	V fails: more than 64 tails	V fails: visit cell graph has a cycle at K=11
+---1LB_1RC0RC_1LC1LD_1RB0LA	V fails: more	V fails: more than 64 tails	V fails: more than 64 tails
+---1LB_1RC0RD_1LA0LC_1RD0RB	A fails	A fails at K=11: a cycle outside the glider	V fails: more than 64 tails
+---1LB_1RC0RD_1LD1LA_1RB0LC	A fails	V fails: more than 64 tails	A fails at K=11: a cycle outside the glider
+---1LB_1RC0RD_1RB0LA_1LD1LC	V fails: more	V fails: more than 64 tails	V fails: more than 64 tails
+---1LB_1RC1LA_0LA0RD_1RB1RD	V fails: more	V fails: more than 64 tails	V fails: more than 64 tails
+---1LB_1RC1LA_0LD1RD_1LA0RC	V fails: a visit	V fails: more than 64 tails	V fails: a visit on a tail does not end
+---1LB_1RC1LA_0RD0LD_1LD0LB	V fails: more	V fails: more than 64 tails	V fails: more than 64 tails
+---1LB_1RC1LA_0RD0RC_1LD0LB	V fails: more	V fails: more than 64 tails	V fails: more than 64 tails
+---1LB_1RC1LA_0RD0RD_1LD0LB	V fails: more	V fails: more than 64 tails	V fails: more than 64 tails
+---1LB_1RC1LA_0RD1LD_1LB0LB	V fails: more	V fails: more than 64 tails	V fails: more than 64 tails
+---1LB_1RC1LA_1RD0LC_0RD0LB	A fails	V fails: more than 64 tails	A fails at K=11: a cycle outside the glider
+---1LB_1RC1LA_1RD1LD_1RB0LD	A fails	V fails: a visit on a tail does not end	A fails at K=11: a cycle outside the glider
+---1LB_1RC1LA_1RD1RC_1LB0LD	V fails: more	V fails: more than 64 tails	V fails: more than 64 tails
+---1LB_1RC1LB_0RA0RD_1LD0LB	V fails: more	V fails: more than 64 tails	V fails: more than 64 tails
+---1LB_1RC1LB_1LD0RB_0LA0LC	V fails: more	V fails: more than 64 tails	V fails: more than 64 tails
+---1LB_1RC1LB_1LD0RB_1LA0LC	V fails: more	V fails: more than 64 tails	V fails: more than 64 tails
+---1LB_1RC1LC_0LA0LD_1RB0RD	V fails: more	V fails: more than 64 tails	V fails: more than 64 tails
+---1LB_1RC1LC_0LA0RD_1RB0LB	V fails: more	V fails: more than 64 tails	V fails: more than 64 tails
+---1LB_1RC1LC_0LA0RD_1RB0LD	V fails: more	V fails: more than 64 tails	V fails: more than 64 tails
+---1LB_1RC1LC_0LA1RD_0RB0LD	A fails	V fails: more than 64 tails	A fails at K=11: a cycle outside the glider
+---1LB_1RC1LC_0LA1RD_1RB0RB	V fails: more	V fails: more than 64 tails	V fails: more than 64 tails
+---1LB_1RC1LC_0LA1RD_1RC0RB	V fails: more	V fails: more than 64 tails	V fails: more than 64 tails
+---1LB_1RC1LC_0LD1RD_0RB0LA	A fails	V fails: a visit on a tail does not end	A fails at K=11: a cycle outside the glider
+---1LB_1RC1LC_1RD0LA_0RB0RD	A fails	V fails: more than 64 tails	A fails at K=11: a cycle outside the glider
+---1LB_1RC1LD_0LA0RB_0LB0LC	V fails: visit cell	V fails: more than 64 tails	V fails: visit cell graph has a cycle at K=11
+---1LB_1RC1LD_0LA0RB_0LB1LC	A fails	V fails: more than 64 tails	A fails at K=11: a cycle outside the glider
+---1LB_1RC1LD_0LA0RB_0LD0LC	A fails	V fails: more than 64 tails	A fails at K=11: a cycle outside the glider
+---1LB_1RC1LD_0LA0RB_0LD1LC	A fails	V fails: more than 64 tails	A fails at K=11: a cycle outside the glider
+---1LB_1RC1LD_0LA0RB_1RD0LA	A fails	V fails: more than 64 tails	A fails at K=11: a cycle outside the glider
+---1LB_1RC1LD_0LA1RB_0LA0LB	V fails: more	V fails: more than 64 tails	V fails: more than 64 tails
+---1LB_1RC1LD_0LA1RB_0LA0RC	V fails: more	V fails: more than 64 tails	V fails: more than 64 tails
+---1LB_1RC1LD_0LA1RB_0LC0LB	V fails: more	V fails: more than 64 tails	V fails: more than 64 tails
+---1LB_1RC1LD_0LA1RB_1LA0LB	V fails: more	V fails: more than 64 tails	V fails: more than 64 tails
+---1LB_1RC1LD_0LA1RB_1LC0LB	V fails: more	V fails: more than 64 tails	V fails: more than 64 tails
+---1LB_1RC1LD_0LA1RB_1LC0RC	V fails: more	V fails: more than 64 tails	V fails: more than 64 tails
+---1LB_1RC1LD_0LD0RB_0LA1LC	V fails: more	V fails: more than 64 tails	V fails: more than 64 tails
+---1LB_1RC1LD_0RA0RB_0LB1LB	A fails	V fails: more than 64 tails	A fails at K=11: a cycle outside the glider
+---1LB_1RC1LD_0RA0RB_0LB1LC	A fails	V fails: more than 64 tails	A fails at K=11: a cycle outside the glider
+---1LB_1RC1LD_0RB1RC_0LD0LA	A fails	V fails: more than 64 tails	A fails at K=11: a cycle outside the glider
+---1LB_1RC1LD_0RD0RB_1RD0LA	A fails	V fails: more than 64 tails	A fails at K=11: a cycle outside the glider
+---1LB_1RC1LD_1LA0RB_0LA1LB	A fails	V fails: more than 64 tails	A fails at K=11: a cycle outside the glider
+---1LB_1RC1LD_1LA1RB_0LC0RC	V fails: more	V fails: more than 64 tails	V fails: more than 64 tails
+---1LB_1RC1LD_1LA1RC_0LB0LC	V fails: more	V fails: more than 64 tails	V fails: more than 64 tails
+---1LB_1RC1LD_1LA1RC_0LB1LA	V fails: more	V fails: more than 64 tails	V fails: more than 64 tails
+---1LB_1RC1LD_1LA1RC_0RC0LA	V fails: a visit	V fails: a visit on a tail does not end	V fails: more than 64 tails
+---1LB_1RC1LD_1LA1RC_1RB0LC	V fails: more	V fails: more than 64 tails	V fails: more than 64 tails
+---1LB_1RC1LD_1LB1RC_0LC1LA	V fails: more	V fails: more than 64 tails	V fails: more than 64 tails
+---1LB_1RC1LD_1LC0RB_1RD0LA	A fails	V fails: more than 64 tails	A fails at K=11: a cycle outside the glider
+---1LB_1RC1LD_1LD0RB_0LA0LB	A fails	V fails: more than 64 tails	A fails at K=11: a cycle outside the glider
+---1LB_1RC1LD_1LD0RB_0LA0LC	V fails: more	V fails: more than 64 tails	V fails: more than 64 tails
+---1LB_1RC1LD_1LD0RB_0LA1LB	A fails	V fails: more than 64 tails	A fails at K=11: a cycle outside the glider
+---1LB_1RC1LD_1LD0RB_0LA1LC	A fails	V fails: more than 64 tails	A fails at K=11: a cycle outside the glider
+---1LB_1RC1LD_1LD1RC_0LB1LA	V fails: more	V fails: more than 64 tails	V fails: more than 64 tails
+---1LB_1RC1LD_1RA0RB_0LD1LB	A fails	V fails: more than 64 tails	A fails at K=11: a cycle outside the glider
+---1LB_1RC1LD_1RB0LC_0LC1LA	A fails	V fails: a visit on a tail does not end	A fails at K=11: a cycle outside the glider
+---1LB_1RC1LD_1RB0LC_0RC1LA	A fails	V fails: a visit on a tail does not end	A fails at K=11: a cycle outside the glider
+---1LB_1RC1LD_1RB0RB_0LA0LD	A fails	V fails: a visit on a tail does not end	A fails at K=11: a cycle outside the glider
+---1LB_1RC1LD_1RB0RB_0LB0LA	A fails	V fails: more than 64 tails	A fails at K=11: a cycle outside the glider
+---1LB_1RC1LD_1RB0RB_1RD0LA	A fails	V fails: more than 64 tails	A fails at K=11: a cycle outside the glider
+---1LB_1RC1LD_1RC0RB_0LA0LD	A fails	V fails: more than 64 tails	A fails at K=11: a cycle outside the glider
+---1LB_1RC1LD_1RD0RB_0LA0LB	A fails	V fails: more than 64 tails	A fails at K=11: a cycle outside the glider
+---1LB_1RC1LD_1RD0RB_1RD0LA	A fails	V fails: more than 64 tails	A fails at K=11: a cycle outside the glider
+---1LB_1RC1LD_1RD0RC_1LB0LA	V fails: more	V fails: more than 64 tails	V fails: more than 64 tails
+---1LB_1RC1RB_1LD0RB_1LA0LC	V fails: more	V fails: more than 64 tails	V fails: more than 64 tails
+---1LB_1RC1RB_1LD0RC_1LC0LA	A fails	A fails at K=11: a cycle outside the glider	V fails: a visit on a tail does not end
+---1LB_1RC1RD_0LA1LD_1RB0LC	V fails: more	V fails: more than 64 tails	V fails: more than 64 tails
+---1LB_1RC1RD_0RB0LD_1LA0LC	V fails: visit cell	V fails: visit cell graph has a cycle at K=11	V fails: more than 64 tails
+---1LB_1RC1RD_1LA0LC_1RD0RB	V fails: visit cell	V fails: visit cell graph has a cycle at K=11	V fails: more than 64 tails
+---1LB_1RC1RD_1LA0RD_1RB0LA	V fails: more	V fails: more than 64 tails	V fails: more than 64 tails
+---1LB_1RC1RD_1LB0RB_0LA1LD	V fails: more	V fails: more than 64 tails	V fails: more than 64 tails
+---1LB_1RC1RD_1LD0RB_0LA0LC	V fails: more	V fails: more than 64 tails	V fails: more than 64 tails
+---1LB_1RC1RD_1LD0RB_0LA1LD	V fails: more	V fails: more than 64 tails	V fails: more than 64 tails
+---1LB_1RC1RD_1LD0RD_1RB0LA	V fails: more	V fails: more than 64 tails	V fails: more than 64 tails
+---1LB_1RC1RD_1RD0RB_0LA1LD	V fails: more	V fails: more than 64 tails	V fails: more than 64 tails
+0LA0LB_0LC1LA_1RC0RD_0RB---	V fails: visit cell	V fails: more than 64 tails	V fails: visit cell graph has a cycle at K=11
+0LA0LB_0LC1LA_1RC0RD_1RA---	A fails	V fails: more than 64 tails	A fails at K=11: a cycle outside the glider
+0LA0LB_0RC0RD_1RB1RC_1LA---	A fails	A fails at K=11: a cycle outside the glider	V fails: more than 64 tails
+0LA0LB_0RC1RD_0RD---_1LA1RB	A fails	A fails at K=11: a cycle outside the glider	V fails: a visit on a tail does not end
+0LA0LB_1LA0RC_1RD---_0RB1RC	A fails	A fails at K=11: a cycle outside the glider	V fails: more than 64 tails
+0LA0LB_1LA0RC_1RD---_0RB1RD	A fails	A fails at K=11: a cycle outside the glider	V fails: more than 64 tails
+0LA0LB_1LA0RC_1RD---_1RB0RB	A fails	A fails at K=11: a cycle outside the glider	V fails: more than 64 tails
+0LA0LB_1LA0RC_1RD---_1RB0RD	A fails	A fails at K=11: a cycle outside the glider	V fails: more than 64 tails
+0LA0LB_1LA1RC_0RD---_1RD0RB	A fails	A fails at K=11: a cycle outside the glider	V fails: more than 64 tails
+0LA0LB_1LB0LC_1RD0RA_0RC---	A fails	V fails: more than 64 tails	A fails at K=11: a cycle outside the glider
+0LA0LB_1LC---_0RD1LA_0RC1RC	A fails	V fails: more than 64 tails	A fails at K=11: a cycle outside the glider
+0LA0LB_1LC---_0RD1LA_0RD1RC	A fails	V fails: more than 64 tails	A fails at K=11: a cycle outside the glider
+0LA0LB_1RB0RC_0RD---_1LA0RB	V fails: more	V fails: more than 64 tails	V fails: more than 64 tails
+0LA0LB_1RB0RC_0RD---_1LA1RA	V fails: more	V fails: more than 64 tails	V fails: more than 64 tails
+0LA0LB_1RB0RC_0RD---_1LA1RB	V fails: more	V fails: more than 64 tails	V fails: more than 64 tails
+0LA0LB_1RB0RC_0RD---_1LA1RC	V fails: more	V fails: more than 64 tails	V fails: more than 64 tails
+0LA0LB_1RC0RD_0RB---_1LD1LA	V fails: more	V fails: more than 64 tails	V fails: more than 64 tails
+0LA0LB_1RC0RD_0RB1RB_1LA---	V fails: more	V fails: more than 64 tails	V fails: more than 64 tails
+0LA0LB_1RC0RD_0RB1RC_1LA---	V fails: more	V fails: more than 64 tails	V fails: more than 64 tails
+0LA0LB_1RC0RD_1RB0RB_1LA---	V fails: more	V fails: more than 64 tails	V fails: more than 64 tails
+0LA0LB_1RC1LA_0LC1RD_0RB---	A fails	V fails: more than 64 tails	A fails at K=11: a cycle outside the glider
+0LA0LB_1RC1LA_0RB0RD_0LB---	A fails	V fails: more than 64 tails	A fails at K=11: a cycle outside the glider
+0LA0LB_1RC1LA_0RB0RD_1RB---	A fails	V fails: more than 64 tails	A fails at K=11: a cycle outside the glider
+0LA0LB_1RC1LA_0RB1RD_0RB---	A fails	V fails: more than 64 tails	A fails at K=11: a cycle outside the glider
+0LA0LB_1RC1LA_0RB1RD_0RC---	A fails	V fails: more than 64 tails	A fails at K=11: a cycle outside the glider
+0LA0LB_1RC1LA_0RD---_0RB1RD	A fails	V fails: more than 64 tails	A fails at K=11: a cycle outside the glider
+0LA0LB_1RC1LA_0RD---_1LA1RB	V fails: more	V fails: more than 64 tails	V fails: more than 64 tails
+0LA0LB_1RC1LA_0RD---_1RA1RB	A fails	V fails: more than 64 tails	A fails at K=11: a cycle outside the glider
+0LA0LB_1RC1LA_0RD1RC_0RB---	A fails	V fails: more than 64 tails	A fails at K=11: a cycle outside the glider
+0LA0LB_1RC1LA_1RC1RD_0RB---	A fails	V fails: more than 64 tails	A fails at K=11: a cycle outside the glider
+0LA0LB_1RC1LA_1RD---_0LB0RC	V fails: more	V fails: more than 64 tails	V fails: more than 64 tails
+0LA0LB_1RC1LA_1RD---_1RB0RC	A fails	V fails: more than 64 tails	A fails at K=11: a cycle outside the glider
+0LA0LB_1RC1RD_0RB---_1LD1LA	V fails: more	V fails: more than 64 tails	V fails: more than 64 tails
+0LA0LB_1RC1RD_1RB---_1LA0RA	V fails: a visit	V fails: a visit on a tail does not end	V fails: more than 64 tails
+0LA0RB_0RC0LC_1RB0RD_1LA---	W fails	W fails: walk cell graph has a cycle at K=11	V fails: more than 64 tails
+0LA0RB_0RC0RD_1RB1LA_1LA---	W fails	W fails: walk cell graph has a cycle at K=11	V fails: more than 64 tails
+0LA0RB_0RC0RD_1RB1LA_1LB---	W fails	W fails: walk cell graph has a cycle at K=11	V fails: more than 64 tails
+0LA0RB_0RC1LA_1RB0RD_1LC---	W fails	W fails: walk cell graph has a cycle at K=11	V fails: more than 64 tails
+0LA0RB_1LB0RC_1RD0RA_1RB---	V fails: visit cell	V fails: visit cell graph has a cycle at K=11	V fails: more than 64 tails
+0LA0RB_1LC---_0LC0RD_1RD0RA	V fails: visit cell	V fails: visit cell graph has a cycle at K=11	V fails: more than 64 tails
+0LA0RB_1LC0RA_0LD---_1RD1LB	V fails: visit cell	V fails: more than 64 tails	V fails: visit cell graph has a cycle at K=11
+0LA0RB_1LC0RA_1LD---_1LB1RD	V fails: visit cell	V fails: visit cell graph has a cycle at K=11	V fails: more than 64 tails
+0LA0RB_1LC0RD_0LB1RA_0RC---	A fails	A fails at K=11: a cycle outside the glider	V fails: more than 64 tails
+0LA0RB_1LC0RD_1RD---_1LA0RC	A fails	A fails at K=11: a cycle outside the glider	V fails: more than 64 tails
+0LA0RB_1LC1LD_1LB---_1RA0RD	V fails: more	V fails: more than 64 tails	V fails: more than 64 tails
+0LA0RB_1LC1RD_1LA---_1RB0RA	V fails: visit cell	V fails: visit cell graph has a cycle at K=11	V fails: more than 64 tails
+0LA0RB_1RA0LC_0LD---_1LB1LD	A fails	V fails: more than 64 tails	A fails at K=11: a cycle outside the glider
+0LA0RB_1RA0LC_1LC0LD_1LB---	A fails	V fails: more than 64 tails	A fails at K=11: a cycle outside the glider
+0LA0RB_1RA0LC_1LD---_1LB0LD	A fails	V fails: more than 64 tails	A fails at K=11: a cycle outside the glider
+0LA0RB_1RA1RC_1LD---_0LB0LC	V fails: more	V fails: more than 64 tails	V fails: more than 64 tails
+0LA0RB_1RC---_1LD1RA_1RD0LC	A fails	A fails at K=11: a cycle outside the glider	V fails: more than 64 tails
+0LA0RB_1RC---_1RA1LD_0LC0LD	A fails	V fails: more than 64 tails	A fails at K=11: a cycle outside the glider
+0LA1LB_0LA1RC_1RB0RD_0RC---	A fails	A fails at K=11: a cycle outside the glider	V fails: more than 64 tails
+0LA1LB_0LC---_0RD0RC_1LA1RC	A fails	A fails at K=11: a cycle outside the glider	V fails: more than 64 tails
+0LA1LB_0LC---_1LA0RD_1RC0RC	A fails	A fails at K=11: a cycle outside the glider	V fails: a visit on a tail does not end
+0LA1LB_0LC---_1LA0RD_1RC0RD	A fails	A fails at K=11: a cycle outside the glider	V fails: more than 64 tails
+0LA1LB_0LC0RC_1RD0LA_1RB---	V fails: more	V fails: more than 64 tails	V fails: more than 64 tails
+0LA1LB_0LC0RC_1RD0RA_1RB---	V fails: more	V fails: more than 64 tails	V fails: more than 64 tails
+0LA1LB_0LC0RD_1LA---_0RB1RD	A fails	A fails at K=11: a cycle outside the glider	V fails: a visit on a tail does not end
+0LA1LB_0RC0LD_0RB1LA_1RC---	A fails	V fails: more than 64 tails	A fails at K=11: a cycle outside the glider
+0LA1LB_0RC1RB_0RB0RD_1LA---	A fails	A fails at K=11: a cycle outside the glider	V fails: more than 64 tails
+0LA1LB_0RC1RB_1LA0RD_0RB---	A fails	A fails at K=11: a cycle outside the glider	V fails: more than 64 tails
+0LA1LB_1LA0LC_1RC0RD_1RB---	V fails: more	V fails: more than 64 tails	V fails: more than 64 tails
+0LA1LB_1LA0RC_0RD1RC_0RB---	A fails	A fails at K=11: a cycle outside the glider	V fails: more than 64 tails
+0LA1LB_1LC---_1LA1RD_0RC0RD	A fails	A fails at K=11: a cycle outside the glider	V fails: more than 64 tails
+0LA1LB_1LC---_1RD0LA_0RC0RD	A fails	V fails: more than 64 tails	A fails at K=11: a cycle outside the glider
+0LA1LB_1LC---_1RD1LA_0RC0RD	A fails	V fails: more than 64 tails	A fails at K=11: a cycle outside the glider
+0LA1LB_1RC---_1RD0RC_1LD1LA	V fails: more	V fails: more than 64 tails	V fails: more than 64 tails
+0LA1LB_1RC0LA_0LA0RD_1RB---	V fails: more	V fails: more than 64 tails	V fails: more than 64 tails
+0LA1LB_1RC0LA_0RA0RD_1RB---	V fails: a visit	V fails: more than 64 tails	V fails: a visit on a tail does not end
+0LA1LB_1RC0LA_0RB0RD_1RB---	A fails	V fails: more than 64 tails	A fails at K=11: a cycle outside the glider
+0LA1LB_1RC0LA_0RD1RB_0RA---	V fails: more	V fails: more than 64 tails	V fails: more than 64 tails
+0LA1LB_1RC0LA_1LA0RD_1RB---	V fails: more	V fails: more than 64 tails	V fails: more than 64 tails
+0LA1LB_1RC0LA_1RA0RD_0RB---	V fails: more	V fails: more than 64 tails	V fails: more than 64 tails
+0LA1LB_1RC0LA_1RA0RD_1RB---	A fails	V fails: more than 64 tails	A fails at K=11: a cycle outside the glider
+0LA1LB_1RC0LA_1RB0RD_0RB---	A fails	V fails: more than 64 tails	A fails at K=11: a cycle outside the glider
+0LA1LB_1RC0LA_1RC0RD_0RB---	A fails	V fails: more than 64 tails	A fails at K=11: a cycle outside the glider
+0LA1LB_1RC0LA_1RD0RD_1RB---	A fails	V fails: more than 64 tails	A fails at K=11: a cycle outside the glider
+0LA1LB_1RC0LB_0LA1RD_0RB---	A fails	V fails: more than 64 tails	A fails at K=11: a cycle outside the glider
+0LA1LB_1RC0LB_1RB0RD_0LA---	A fails	V fails: a visit on a tail does not end	A fails at K=11: a cycle outside the glider
+0LA1LB_1RC0LB_1RB0RD_0RA---	A fails	V fails: a visit on a tail does not end	A fails at K=11: a cycle outside the glider
+0LA1LB_1RC0LB_1RB0RD_1LA---	V fails: a visit	V fails: a visit on a tail does not end	V fails: more than 64 tails
+0LA1LB_1RC0LB_1RD---_1RB0LA	A fails	V fails: a visit on a tail does not end	A fails at K=11: a cycle outside the glider
+0LA1LB_1RC0LB_1RD---_1RB0RA	A fails	V fails: more than 64 tails	A fails at K=11: a cycle outside the glider
+0LA1LB_1RC0LB_1RD0LA_1RB---	A fails	V fails: a visit on a tail does not end	A fails at K=11: a cycle outside the glider
+0LA1LB_1RC0LB_1RD0RA_1RB---	A fails	V fails: a visit on a tail does not end	A fails at K=11: a cycle outside the glider
+0LA1LB_1RC0LC_0LA0RD_1RB---	V fails: more	V fails: more than 64 tails	V fails: more than 64 tails
+0LA1LB_1RC0LC_0RA0RD_1RB---	V fails: a visit	V fails: more than 64 tails	V fails: a visit on a tail does not end
+0LA1LB_1RC0LC_1LA0RD_1RB---	V fails: more	V fails: more than 64 tails	V fails: more than 64 tails
+0LA1LB_1RC1LA_1RD0LC_0RB---	A fails	V fails: more than 64 tails	A fails at K=11: a cycle outside the glider
+0LA1LB_1RC1LA_1RD0RB_0LB---	A fails	V fails: more than 64 tails	A fails at K=11: a cycle outside the glider
+0LA1LB_1RC1LA_1RD0RB_0RA---	A fails	V fails: more than 64 tails	A fails at K=11: a cycle outside the glider
+0LA1LB_1RC1LA_1RD0RB_1LB---	V fails: more	V fails: more than 64 tails	V fails: more than 64 tails
+0LA1LB_1RC1LA_1RD0RB_1RA---	V fails: more	V fails: more than 64 tails	V fails: more than 64 tails
+0LA1LB_1RC1LA_1RD0RB_1RB---	A fails	V fails: more than 64 tails	A fails at K=11: a cycle outside the glider
+0LA1LB_1RC1LA_1RD0RB_1RC---	A fails	V fails: more than 64 tails	A fails at K=11: a cycle outside the glider
+0LA1LB_1RC1LD_0RB0RC_1LA---	A fails	V fails: more than 64 tails	A fails at K=11: a cycle outside the glider
+0LA1RB_0RC---_1RA0LD_1LC0LD	A fails	V fails: more than 64 tails	A fails at K=11: a cycle outside the glider
+0LA1RB_1LC0RB_1LD---_1LB0RA	A fails	A fails at K=11: a cycle outside the glider	V fails: a visit on a tail does not end
+0LA1RB_1LC0RC_0RA0LD_1LB---	V fails: a visit	V fails: a visit on a tail does not end	V fails: more than 64 tails
+0LA1RB_1LC1RC_1RD0LC_0RA---	V fails: more	V fails: more than 64 tails	V fails: more than 64 tails
+0LA1RB_1LC1RD_1RD0LC_0RA---	V fails: more	V fails: more than 64 tails	V fails: more than 64 tails
+0LA1RB_1RC0RA_0LD---_1RA1LD	V fails: a visit	V fails: more than 64 tails	V fails: a visit on a tail does not end
+0LB---_0LA0RC_1LC0RD_1LB1RD	A fails	A fails at K=11: a cycle outside the glider	V fails: more than 64 tails
+0LB---_0LA1RC_0RB0RD_1LD0RC	V fails: visit cell	V fails: visit cell graph has a cycle at K=11	V fails: a visit on a tail does not end
+0LB---_0LA1RC_1RD0RC_1LD1LB	A fails	A fails at K=11: a cycle outside the glider	V fails: a visit on a tail does not end
+0LB---_0LC0LA_1LC0RD_1LA1RC	A fails	A fails at K=11: a cycle outside the glider	V fails: more than 64 tails
+0LB---_0LC0LB_1RC1LD_1LA0RD	V fails: more	V fails: more than 64 tails	V fails: more than 64 tails
+0LB---_0LC0LB_1RD1LA_0RC0LD	A fails	V fails: more than 64 tails	A fails at K=11: a cycle outside the glider
+0LB---_0LC0LB_1RD1LA_0RC0RC	A fails	V fails: more than 64 tails	A fails at K=11: a cycle outside the glider
+0LB---_0LC0LD_1RD0RA_1LB0RC	A fails	A fails at K=11: a cycle outside the glider	V fails: more than 64 tails
+0LB---_0LC0RC_0RD1LA_1RB0RB	A fails	A fails at K=11: a cycle outside the glider	V fails: a visit on a tail does not end
+0LB---_0LC0RC_0RD1LA_1RB0RD	A fails	A fails at K=11: a cycle outside the glider	V fails: a visit on a tail does not end
+0LB---_0LC0RC_0RD1RA_1LA1RB	A fails	A fails at K=11: a cycle outside the glider	V fails: more than 64 tails
+0LB---_0LC0RC_1RC0RD_1LD1LA	V fails: more	V fails: more than 64 tails	V fails: more than 64 tails
+0LB---_0LC0RC_1RD1LA_1LD0RB	A fails	V fails: more than 64 tails	A fails at K=11: a cycle outside the glider
+0LB---_0LC0RD_1LA0RC_1RB0LD	A fails	A fails at K=11: a cycle outside the glider	V fails: more than 64 tails
+0LB---_0LC0RD_1LA0RC_1RB0RB	A fails	A fails at K=11: a cycle outside the glider	V fails: more than 64 tails
+0LB---_0LC0RD_1LA0RC_1RB0RD	A fails	A fails at K=11: a cycle outside the glider	V fails: more than 64 tails
+0LB---_0LC0RD_1LA0RC_1RB1LD	V fails: more	V fails: more than 64 tails	V fails: more than 64 tails
+0LB---_0LC0RD_1LA0RC_1RB1RD	A fails	A fails at K=11: a cycle outside the glider	V fails: more than 64 tails
+0LB---_0LC0RD_1LC1LA_0RB1RB	A fails	A fails at K=11: a cycle outside the glider	V fails: more than 64 tails
+0LB---_0LC0RD_1LD1LA_1RB1LC	V fails: visit cell	V fails: more than 64 tails	V fails: visit cell graph has a cycle at K=11
+0LB---_0LC0RD_1LD1LB_1RB0LA	V fails: more	V fails: more than 64 tails	V fails: more than 64 tails
+0LB---_0LC0RD_1LD1LB_1RB1LA	V fails: more	V fails: more than 64 tails	V fails: more than 64 tails
+0LB---_0LC0RD_1LD1LC_1RB1LA	A fails	A fails at K=11: a cycle outside the glider	V fails: more than 64 tails
+0LB---_0LC0RD_1RC1LD_1LA0RB	V fails: more	V fails: more than 64 tails	V fails: more than 64 tails
+0LB---_0LC0RD_1RC1LD_1LA0RD	V fails: more	V fails: more than 64 tails	V fails: more than 64 tails
+0LB---_0LC0RD_1RD1LC_1LA1RB	V fails: more	V fails: more than 64 tails	V fails: more than 64 tails
+0LB---_0LC1LA_0RD0LB_1RC0RB	A fails	V fails: more than 64 tails	A fails at K=11: a cycle outside the glider
+0LB---_0LC1LA_0RD0LB_1RC0RD	A fails	V fails: more than 64 tails	A fails at K=11: a cycle outside the glider
+0LB---_0LC1LA_0RD1LB_1RC0RD	A fails	V fails: more than 64 tails	A fails at K=11: a cycle outside the glider
+0LB---_0LC1LA_1LB0RD_0RC1RD	A fails	A fails at K=11: a cycle outside the glider	V fails: more than 64 tails
+0LB---_0LC1LA_1RD0LA_0RC0RD	A fails	V fails: more than 64 tails	A fails at K=11: a cycle outside the glider
+0LB---_0LC1LA_1RD0LB_0RC0RD	A fails	V fails: more than 64 tails	A fails at K=11: a cycle outside the glider
+0LB---_0LC1LB_1RC1LD_0LA0RD	A fails	V fails: more than 64 tails	A fails at K=11: a cycle outside the glider
+0LB---_0LC1LB_1RC1LD_1LA0RD	V fails: more	V fails: more than 64 tails	V fails: more than 64 tails
+0LB---_0LC1LB_1RD0LB_0RC1RA	A fails	V fails: more than 64 tails	A fails at K=11: a cycle outside the glider
+0LB---_0LC1LB_1RD0LC_1RC1RA	A fails	V fails: a visit on a tail does not end	A fails at K=11: a cycle outside the glider
+0LB---_0LC1LC_1LA0RD_1RD0RC	A fails	A fails at K=11: a cycle outside the glider	V fails: more than 64 tails
+0LB---_0LC1LC_1RC1LD_1LA0RD	V fails: more	V fails: more than 64 tails	V fails: more than 64 tails
+0LB---_0LC1LD_0RD1RC_1LA0RC	A fails	A fails at K=11: a cycle outside the glider	V fails: more than 64 tails
+0LB---_0LC1LD_1LA0RD_1RD0RC	A fails	A fails at K=11: a cycle outside the glider	V fails: more than 64 tails
+0LB---_0LC1LD_1RC0RD_1LA0RC	V fails: more	V fails: more than 64 tails	V fails: more than 64 tails
+0LB---_0RC0LA_1LC0RD_1LA1RC	A fails	A fails at K=11: a cycle outside the glider	V fails: more than 64 tails
+0LB---_0RC0LC_1LA0RD_0RB1RD	A fails	A fails at K=11: a cycle outside the glider	V fails: a visit on a tail does not end
+0LB---_0RC0LC_1LA0RD_1LB1RD	A fails	A fails at K=11: a cycle outside the glider	V fails: a visit on a tail does not end
+0LB---_0RC0LC_1LA0RD_1RB1RD	A fails	A fails at K=11: a cycle outside the glider	V fails: more than 64 tails
+0LB---_0RC0LC_1LA1RD_0RB1RB	A fails	A fails at K=11: a cycle outside the glider	V fails: more than 64 tails
+0LB---_0RC0LD_0RD1RC_1LB0LA	A fails	V fails: a visit on a tail does not end	A fails at K=11: a cycle outside the glider
+0LB---_0RC0LD_1RB0LA_0LC1LC	A fails	V fails: more than 64 tails	A fails at K=11: a cycle outside the glider
+0LB---_0RC0LD_1RB0LA_1LB0LC	A fails	V fails: more than 64 tails	A fails at K=11: a cycle outside the glider
+0LB---_0RC0LD_1RB0LA_1LC0RA	A fails	V fails: a visit on a tail does not end	A fails at K=11: a cycle outside the glider
+0LB---_0RC0LD_1RB0LA_1LC0RB	A fails	V fails: more than 64 tails	A fails at K=11: a cycle outside the glider
+0LB---_0RC0LD_1RB0LA_1LC0RC	A fails	V fails: a visit on a tail does not end	A fails at K=11: a cycle outside the glider
+0LB---_0RC0LD_1RB0LA_1LD0LC	A fails	V fails: more than 64 tails	A fails at K=11: a cycle outside the glider
+0LB---_0RC0LD_1RB0LC_0LC1LA	A fails	V fails: more than 64 tails	A fails at K=11: a cycle outside the glider
+0LB---_0RC0LD_1RB0LC_1LB1LA	A fails	V fails: more than 64 tails	A fails at K=11: a cycle outside the glider
+0LB---_0RC0LD_1RB0RC_1LD0LA	A fails	V fails: more than 64 tails	A fails at K=11: a cycle outside the glider
+0LB---_0RC0LD_1RB1LA_0LB0LC	A fails	V fails: more than 64 tails	A fails at K=11: a cycle outside the glider
+0LB---_0RC0RB_0LD1RB_1LC0LA	A fails	A fails at K=11: a cycle outside the glider	V fails: more than 64 tails
+0LB---_0RC0RB_1LC1LD_1RB0LA	V fails: more	V fails: more than 64 tails	V fails: more than 64 tails
+0LB---_0RC0RB_1RB0LD_1LD1LA	A fails	V fails: more than 64 tails	A fails at K=11: a cycle outside the glider
+0LB---_0RC0RD_1LA0RB_1RC0RC	A fails	A fails at K=11: a cycle outside the glider	V fails: a visit on a tail does not end
+0LB---_0RC0RD_1LD0RA_1RB0LC	A fails	V fails: more than 64 tails	A fails at K=11: a cycle outside the glider
+0LB---_0RC0RD_1RB0LC_1LD0LA	V fails: more	V fails: more than 64 tails	V fails: more than 64 tails
+0LB---_0RC0RD_1RB0RB_1LD0LA	V fails: more	V fails: more than 64 tails	V fails: more than 64 tails
+0LB---_0RC0RD_1RB0RC_1LD0LA	V fails: more	V fails: more than 64 tails	V fails: more than 64 tails
+0LB---_0RC1LA_1RD0LA_1LC0RB	V fails: more	V fails: more than 64 tails	V fails: more than 64 tails
+0LB---_0RC1LB_1RC0LD_0LA0RB	A fails	V fails: more than 64 tails	A fails at K=11: a cycle outside the glider
+0LB---_0RC1LB_1RD0LC_1RC1RA	A fails	V fails: a visit on a tail does not end	A fails at K=11: a cycle outside the glider
+0LB---_0RC1LC_1RD0LA_1LC0RB	V fails: more	V fails: more than 64 tails	V fails: more than 64 tails
+0LB---_0RC1LC_1RD1LA_1LA0RD	V fails: more	V fails: more than 64 tails	V fails: more than 64 tails
+0LB---_0RC1LC_1RD1LA_1LB0RD	V fails: more	V fails: more than 64 tails	V fails: more than 64 tails
+0LB---_0RC1LC_1RD1LD_1LA0RD	V fails: more	V fails: more than 64 tails	V fails: more than 64 tails
+0LB---_0RC1LD_1LA0RB_1RC1LA	A fails	V fails: more than 64 tails	A fails at K=11: a cycle outside the glider
+0LB---_0RC1LD_1RB0LC_0LB0LA	A fails	V fails: more than 64 tails	A fails at K=11: a cycle outside the glider
+0LB---_0RC1LD_1RC0RD_1LA0RC	V fails: more	V fails: more than 64 tails	V fails: more than 64 tails
+0LB---_0RC1RB_1LD0RB_0LC1LA	A fails	A fails at K=11: a cycle outside the glider	V fails: more than 64 tails
+0LB---_0RC1RD_1LA0RB_1RC0LC	A fails	A fails at K=11: a cycle outside the glider	V fails: a visit on a tail does not end
+0LB---_0RC1RD_1LC0LA_1LD0RB	V fails: visit cell	V fails: visit cell graph has a cycle at K=11	V fails: more than 64 tails
+0LB---_0RC1RD_1RB0LD_0LC1LA	A fails	V fails: more than 64 tails	A fails at K=11: a cycle outside the glider
+0LB---_1LA0LC_1LB0RD_1RC1LD	V fails: more	V fails: more than 64 tails	V fails: more than 64 tails
+0LB---_1LA0LC_1RC1RD_0RB0RD	V fails: more	V fails: more than 64 tails	V fails: more than 64 tails
+0LB---_1LA0LC_1RC1RD_1LB0RD	V fails: more	V fails: more than 64 tails	V fails: more than 64 tails
+0LB---_1LA0RC_0RB1RD_1LB0RB	A fails	A fails at K=11: a cycle outside the glider	V fails: more than 64 tails
+0LB---_1LA0RC_1LC0RD_1RB0RB	A fails	A fails at K=11: a cycle outside the glider	V fails: more than 64 tails
+0LB---_1LA0RC_1LC0RD_1RC0RB	A fails	A fails at K=11: a cycle outside the glider	V fails: more than 64 tails
+0LB---_1LA0RC_1LD0RD_0RB1RD	A fails	A fails at K=11: a cycle outside the glider	V fails: more than 64 tails
+0LB---_1LA0RC_1RD0RD_0RB1LB	W fails	W fails: walk cell graph has a cycle at K=11	V fails: more than 64 tails
+0LB---_1LA0RC_1RD0RD_0RB1LD	A fails	A fails at K=11: a cycle outside the glider	V fails: more than 64 tails
+0LB---_1LB0LC_0RA0RD_0RC1RD	A fails	A fails at K=11: a cycle outside the glider	V fails: a visit on a tail does not end
+0LB---_1LB0LC_0RA1RD_0RC1RB	A fails	A fails at K=11: a cycle outside the glider	V fails: more than 64 tails
+0LB---_1LB0LC_1LA0RD_0RC1RD	A fails	A fails at K=11: a cycle outside the glider	V fails: more than 64 tails
+0LB---_1LB0LC_1LA0RD_1RD0RC	A fails	A fails at K=11: a cycle outside the glider	V fails: more than 64 tails
+0LB---_1LB0LC_1RD0LA_0RC0RB	V fails: more	V fails: more than 64 tails	V fails: more than 64 tails
+0LB---_1LB0RC_1LA1RD_1LC0RD	A fails	A fails at K=11: a cycle outside the glider	V fails: more than 64 tails
+0LB---_1LB0RC_1RB0LD_1LC1LA	V fails: visit cell	V fails: more than 64 tails	V fails: visit cell graph has a cycle at K=11
+0LB---_1LB1LC_1RD0LA_0RB0RC	V fails: more	V fails: more than 64 tails	V fails: more than 64 tails
+0LB---_1LB1LC_1RD0LA_0RB0RD	V fails: more	V fails: more than 64 tails	V fails: more than 64 tails
+0LB---_1LB1LC_1RD0RD_1LA0RC	V fails: more	V fails: more than 64 tails	V fails: more than 64 tails
+0LB---_1LB1LC_1RD1LA_0RB0RD	V fails: more	V fails: more than 64 tails	V fails: more than 64 tails
+0LB---_1LB1RC_1LD1RD_1LA0RD	A fails	A fails at K=11: a cycle outside the glider	V fails: more than 64 tails
+0LB---_1LC0LA_0RD0LB_1RB1RC	V fails: more	V fails: more than 64 tails	V fails: more than 64 tails
+0LB---_1LC0LA_0RD0LB_1RC0RD	A fails	V fails: more than 64 tails	A fails at K=11: a cycle outside the glider
+0LB---_1LC0LA_0RD1LB_0RC1RC	A fails	V fails: a visit on a tail does not end	A fails at K=11: a cycle outside the glider
+0LB---_1LC0LA_1LC0RD_1LA1RC	A fails	A fails at K=11: a cycle outside the glider	V fails: more than 64 tails
+0LB---_1LC0LA_1RD0LB_0RB0RC	A fails	V fails: more than 64 tails	A fails at K=11: a cycle outside the glider
+0LB---_1LC0LA_1RD1LB_1LA0RD	V fails: more	V fails: more than 64 tails	V fails: more than 64 tails
+0LB---_1LC0LB_0RD0LA_0RC1RC	A fails	V fails: more than 64 tails	A fails at K=11: a cycle outside the glider
+0LB---_1LC0LB_0RD1LA_0RC1RD	A fails	V fails: more than 64 tails	A fails at K=11: a cycle outside the glider
+0LB---_1LC0LB_1RD0LA_0RC0RD	A fails	V fails: more than 64 tails	A fails at K=11: a cycle outside the glider
+0LB---_1LC0LD_1LA0RD_0RC1RD	A fails	A fails at K=11: a cycle outside the glider	V fails: more than 64 tails
+0LB---_1LC0RA_1LA1RD_0RC0RD	A fails	A fails at K=11: a cycle outside the glider	V fails: more than 64 tails
+0LB---_1LC0RB_0LA0LD_1RD1RB	V fails: more	V fails: more than 64 tails	V fails: more than 64 tails
+0LB---_1LC0RB_0RD1LA_0LC1RB	W fails	W fails: walk cell graph has a cycle at K=11	V fails: more than 64 tails
+0LB---_1LC0RB_0RD1LA_0RA1RB	A fails	A fails at K=11: a cycle outside the glider	V fails: more than 64 tails
+0LB---_1LC0RB_0RD1LA_0RC1RB	A fails	A fails at K=11: a cycle outside the glider	V fails: more than 64 tails
+0LB---_1LC0RB_0RD1LA_1RA1RB	A fails	A fails at K=11: a cycle outside the glider	V fails: more than 64 tails
+0LB---_1LC0RB_0RD1LA_1RB0LC	A fails	A fails at K=11: a cycle outside the glider	V fails: more than 64 tails
+0LB---_1LC0RB_1LA0LD_1RD1RB	V fails: more	V fails: more than 64 tails	V fails: more than 64 tails
+0LB---_1LC0RB_1LB0RD_1RA1RD	A fails	A fails at K=11: a cycle outside the glider	V fails: a visit on a tail does not end
+0LB---_1LC0RB_1LB1LD_1RA1RD	A fails	A fails at K=11: a cycle outside the glider	V fails: a visit on a tail does not end
+0LB---_1LC0RB_1LB1RD_1RA1RD	A fails	A fails at K=11: a cycle outside the glider	V fails: a visit on a tail does not end
+0LB---_1LC0RB_1LD1RB_0RC1LA	A fails	A fails at K=11: a cycle outside the glider	V fails: more than 64 tails
+0LB---_1LC0RB_1RD0LB_0RA0RC	V fails: more	V fails: more than 64 tails	V fails: more than 64 tails
+0LB---_1LC0RB_1RD0LB_1RA0RC	A fails	V fails: more than 64 tails	A fails at K=11: a cycle outside the glider
+0LB---_1LC0RC_0RD0LA_1RB0LD	A fails	A fails at K=11: a cycle outside the glider	V fails: more than 64 tails
+0LB---_1LC0RC_0RD0LA_1RB1LD	V fails: more	V fails: more than 64 tails	V fails: more than 64 tails
+0LB---_1LC0RC_0RD0LA_1RB1RC	V fails: a visit	V fails: more than 64 tails	V fails: a visit on a tail does not end
+0LB---_1LC0RC_0RD1LA_1RB1LD	V fails: more	V fails: more than 64 tails	V fails: more than 64 tails
+0LB---_1LC0RC_1LA0RD_0RB1RB	A fails	A fails at K=11: a cycle outside the glider	V fails: a visit on a tail does not end
+0LB---_1LC0RC_1LD0RB_1RC1LA	V fails: more	V fails: more than 64 tails	V fails: more than 64 tails
+0LB---_1LC0RC_1LD0RD_1RB1LA	A fails	V fails: more than 64 tails	A fails at K=11: a cycle outside the glider
+0LB---_1LC0RC_1RB0RD_1LA1LD	V fails: more	V fails: more than 64 tails	V fails: more than 64 tails
+0LB---_1LC0RC_1RD0LD_1LA0RD	A fails	A fails at K=11: a cycle outside the glider	V fails: more than 64 tails
+0LB---_1LC0RC_1RD1LA_1LA0RD	V fails: more	V fails: more than 64 tails	V fails: more than 64 tails
+0LB---_1LC0RD_0LA0LB_1RB1LD	V fails: more	V fails: more than 64 tails	V fails: more than 64 tails
+0LB---_1LC0RD_0LA0LB_1RB1RD	A fails	A fails at K=11: a cycle outside the glider	V fails: more than 64 tails
+0LB---_1LC0RD_0LA1LA_1RB0RD	A fails	A fails at K=11: a cycle outside the glider	V fails: more than 64 tails
+0LB---_1LC0RD_0LB0LA_0RB1RB	A fails	A fails at K=11: a cycle outside the glider	V fails: more than 64 tails
+0LB---_1LC0RD_0LB1LA_0RB1RB	A fails	A fails at K=11: a cycle outside the glider	V fails: more than 64 tails
+0LB---_1LC0RD_0LB1LA_1RB0RD	A fails	A fails at K=11: a cycle outside the glider	V fails: more than 64 tails
+0LB---_1LC0RD_0LD0RB_1LA1RB	A fails	A fails at K=11: a cycle outside the glider	V fails: more than 64 tails
+0LB---_1LC0RD_0LD1LA_0RB1RB	A fails	A fails at K=11: a cycle outside the glider	V fails: more than 64 tails
+0LB---_1LC0RD_0LD1LA_1RB0RD	A fails	A fails at K=11: a cycle outside the glider	V fails: more than 64 tails
+0LB---_1LC0RD_0RB0LD_1RB1LA	V fails: more	V fails: more than 64 tails	V fails: more than 64 tails
+0LB---_1LC0RD_0RB1LA_1RB0LC	V fails: more	V fails: more than 64 tails	V fails: more than 64 tails
+0LB---_1LC0RD_0RD1LA_0RB1RB	A fails	A fails at K=11: a cycle outside the glider	V fails: more than 64 tails
+0LB---_1LC0RD_1LA0LB_1RB0LD	A fails	A fails at K=11: a cycle outside the glider	V fails: more than 64 tails
+0LB---_1LC0RD_1LA0LB_1RB0RB	A fails	A fails at K=11: a cycle outside the glider	V fails: more than 64 tails
+0LB---_1LC0RD_1LA0LB_1RB1LD	V fails: more	V fails: more than 64 tails	V fails: more than 64 tails
+0LB---_1LC0RD_1LA0LD_1RB0RB	A fails	A fails at K=11: a cycle outside the glider	V fails: more than 64 tails
+0LB---_1LC0RD_1LA0RC_1RD0RB	A fails	A fails at K=11: a cycle outside the glider	V fails: more than 64 tails
+0LB---_1LC0RD_1LA1LC_1RB0RB	A fails	A fails at K=11: a cycle outside the glider	V fails: more than 64 tails
+0LB---_1LC0RD_1LB0LA_1LC1RB	A fails	A fails at K=11: a cycle outside the glider	V fails: more than 64 tails
+0LB---_1LC0RD_1LB0LA_1RC1RB	A fails	A fails at K=11: a cycle outside the glider	V fails: more than 64 tails
+0LB---_1LC0RD_1LC1LA_0RB1RB	A fails	A fails at K=11: a cycle outside the glider	V fails: more than 64 tails
+0LB---_1LC0RD_1LD0LA_1RB0RC	V fails: more	V fails: more than 64 tails	V fails: more than 64 tails
+0LB---_1LC0RD_1LD0LC_1RB0LA	A fails	V fails: more than 64 tails	A fails at K=11: a cycle outside the glider
+0LB---_1LC0RD_1LD0LD_1RB1LA	V fails: more	V fails: more than 64 tails	V fails: more than 64 tails
+0LB---_1LC0RD_1LD0RB_1LA1RB	A fails	A fails at K=11: a cycle outside the glider	V fails: more than 64 tails
+0LB---_1LC0RD_1LD1LA_0RB1RB	A fails	A fails at K=11: a cycle outside the glider	V fails: more than 64 tails
+0LB---_1LC0RD_1RB0LA_0RC0LD	V fails: more	V fails: more than 64 tails	V fails: more than 64 tails
+0LB---_1LC0RD_1RB0LA_0RC1LD	V fails: more	V fails: more than 64 tails	V fails: more than 64 tails
+0LB---_1LC0RD_1RB0LD_1RB0RA	V fails: more	V fails: more than 64 tails	V fails: more than 64 tails
+0LB---_1LC0RD_1RB0LD_1RB1LA	V fails: more	V fails: more than 64 tails	V fails: more than 64 tails
+0LB---_1LC0RD_1RB1LA_1RB0RC	V fails: more	V fails: more than 64 tails	V fails: more than 64 tails
+0LB---_1LC0RD_1RB1LA_1RB0RD	V fails: more	V fails: more than 64 tails	V fails: more than 64 tails
+0LB---_1LC0RD_1RD0LA_1LA0RB	V fails: more	V fails: more than 64 tails	V fails: more than 64 tails
+0LB---_1LC0RD_1RD0LD_1LA0RB	V fails: more	V fails: more than 64 tails	V fails: more than 64 tails
+0LB---_1LC0RD_1RD1LA_1RB0RD	V fails: more	V fails: more than 64 tails	V fails: more than 64 tails
+0LB---_1LC1LA_1RD0LA_0RC0RD	A fails	V fails: more than 64 tails	A fails at K=11: a cycle outside the glider
+0LB---_1LC1LB_1LA1RD_0RC0RD	A fails	A fails at K=11: a cycle outside the glider	V fails: more than 64 tails
+0LB---_1LC1LB_1RD0LA_1RB0RD	V fails: more	V fails: more than 64 tails	V fails: more than 64 tails
+0LB---_1LC1LB_1RD0RD_1LA1RC	V fails: more	V fails: more than 64 tails	V fails: more than 64 tails
+0LB---_1LC1LB_1RD1LA_1RB0RD	V fails: more	V fails: more than 64 tails	V fails: more than 64 tails
+0LB---_1LC1LC_1LA1RD_0RC0RD	A fails	A fails at K=11: a cycle outside the glider	V fails: more than 64 tails
+0LB---_1LC1LD_0RB0RD_1RC0LA	A fails	V fails: more than 64 tails	A fails at K=11: a cycle outside the glider
+0LB---_1LC1LD_0RD0RC_1LA1RC	V fails: more	V fails: more than 64 tails	V fails: more than 64 tails
+0LB---_1LC1LD_1LB1RC_1LA0RD	A fails	A fails at K=11: a cycle outside the glider	V fails: more than 64 tails
+0LB---_1LC1LD_1LC0RD_1RC1LA	V fails: more	V fails: more than 64 tails	V fails: more than 64 tails
+0LB---_1LC1LD_1RC0RD_1LA0RC	A fails	A fails at K=11: a cycle outside the glider	V fails: more than 64 tails
+0LB---_1LC1RB_0LA0RD_0RB0RD	A fails	A fails at K=11: a cycle outside the glider	V fails: more than 64 tails
+0LB---_1LC1RB_0RD0LD_1LA0RB	A fails	A fails at K=11: a cycle outside the glider	V fails: a visit on a tail does not end
+0LB---_1LC1RB_1LA1LD_0RB0RD	A fails	A fails at K=11: a cycle outside the glider	V fails: more than 64 tails
+0LB---_1LC1RB_1LB0RD_0RA0RD	A fails	A fails at K=11: a cycle outside the glider	V fails: a visit on a tail does not end
+0LB---_1LC1RB_1LB1LD_1LA0RD	A fails	A fails at K=11: a cycle outside the glider	V fails: more than 64 tails
+0LB---_1LC1RB_1RD0LB_1RA0RC	V fails: more	V fails: more than 64 tails	V fails: more than 64 tails
+0LB---_1LC1RC_1RD0LD_1LA0RD	V fails: more	V fails: more than 64 tails	V fails: more than 64 tails
+0LB---_1LC1RD_1LA0RB_1LB0RD	A fails	A fails at K=11: a cycle outside the glider	V fails: a visit on a tail does not end
+0LB---_1LC1RD_1LA0RC_0RB0RD	A fails	A fails at K=11: a cycle outside the glider	V fails: a visit on a tail does not end
+0LB---_1LC1RD_1LA0RD_1RB0RC	A fails	A fails at K=11: a cycle outside the glider	V fails: more than 64 tails
+0LB---_1LC1RD_1LD0LA_0RB0RC	V fails: a visit	V fails: a visit on a tail does not end	V fails: more than 64 tails
+0LB---_1RA0RC_0LD1RB_1LD0RB	W fails	W fails: walk cell graph has a cycle at K=11	V fails: a visit on a tail does not end
+0LB---_1RB0LC_0LA0LD_0RB1LC	W fails	V fails: a visit on a tail does not end	W fails: walk cell graph has a cycle at K=11
+0LB---_1RB0LC_0RB0LD_1LA1LC	W fails	V fails: a visit on a tail does not end	W fails: walk cell graph has a cycle at K=11
+0LB---_1RB0LC_1LA1RD_1LD0RC	V fails: more	V fails: more than 64 tails	V fails: more than 64 tails
+0LB---_1RB0RC_0LA0RD_1LD0LC	V fails: a visit	V fails: a visit on a tail does not end	V fails: more than 64 tails
+0LB---_1RB0RC_0RA0LD_0LC1LD	A fails	V fails: a visit on a tail does not end	A fails at K=11: a cycle outside the glider
+0LB---_1RB0RC_1LA0RD_1RA0LD	V fails: a visit	V fails: a visit on a tail does not end	V fails: more than 64 tails
+0LB---_1RB0RC_1LA1RD_0LB1RC	V fails: more	V fails: more than 64 tails	V fails: more than 64 tails
+0LB---_1RB0RC_1LD0RB_1LC0LA	V fails: more	V fails: more than 64 tails	V fails: more than 64 tails
+0LB---_1RB0RC_1LD0RC_1LC0LA	V fails: more	V fails: more than 64 tails	V fails: more than 64 tails
+0LB---_1RB1LC_0LD0RC_0LA1LD	A fails	V fails: more than 64 tails	A fails at K=11: a cycle outside the glider
+0LB---_1RB1LC_0RD0RC_1LD1LA	V fails: more	V fails: more than 64 tails	V fails: more than 64 tails
+0LB---_1RB1LC_1LD0RC_0LA0LB	V fails: more	V fails: more than 64 tails	V fails: more than 64 tails
+0LB---_1RB1LC_1LD0RC_0LA0LD	V fails: more	V fails: more than 64 tails	V fails: more than 64 tails
+0LB---_1RB1LC_1LD0RC_0LA0RB	V fails: more	V fails: more than 64 tails	V fails: more than 64 tails
+0LB---_1RB1LC_1LD0RC_0LA1LA	V fails: more	V fails: more than 64 tails	V fails: more than 64 tails
+0LB---_1RB1LC_1LD0RC_0LA1LB	V fails: more	V fails: more than 64 tails	V fails: more than 64 tails
+0LB---_1RB1LC_1LD0RC_0LA1LD	V fails: more	V fails: more than 64 tails	V fails: more than 64 tails
+0LB---_1RB1LC_1LD0RD_1LA0RC	V fails: more	V fails: more than 64 tails	V fails: more than 64 tails
+0LB---_1RB1LC_1LD1RD_1LA0RD	V fails: visit cell	V fails: more than 64 tails	V fails: visit cell graph has a cycle at K=11
+0LB---_1RB1RC_0LD0RC_0LA1LD	A fails	V fails: more than 64 tails	A fails at K=11: a cycle outside the glider
+0LB---_1RB1RC_1LD0RB_0LA1LC	V fails: more	V fails: more than 64 tails	V fails: more than 64 tails
+0LB---_1RB1RC_1LD0RC_0LA1LD	V fails: more	V fails: more than 64 tails	V fails: more than 64 tails
+0LB---_1RC0LA_1LD0RB_1RD0LC	V fails: visit cell	V fails: visit cell graph has a cycle at K=11	V fails: more than 64 tails
+0LB---_1RC0LB_1LD0RB_0LA0LC	A fails	A fails at K=11: a cycle outside the glider	V fails: more than 64 tails
+0LB---_1RC0LB_1LD0RB_1LA0LC	A fails	A fails at K=11: a cycle outside the glider	V fails: more than 64 tails
+0LB---_1RC0LB_1RB0LD_1LA1LD	A fails	V fails: a visit on a tail does not end	A fails at K=11: a cycle outside the glider
+0LB---_1RC0LB_1RB1LD_1LA1LD	A fails	V fails: a visit on a tail does not end	A fails at K=11: a cycle outside the glider
+0LB---_1RC0LC_0RD0LA_1LA0RC	A fails	V fails: more than 64 tails	A fails at K=11: a cycle outside the glider
+0LB---_1RC0LC_0RD0RA_1LA1RB	V fails: more	V fails: more than 64 tails	V fails: more than 64 tails
+0LB---_1RC0LC_1RD1LC_1LA0RD	V fails: more	V fails: more than 64 tails	V fails: more than 64 tails
+0LB---_1RC0LD_0RB0RA_0LB1LB	A fails	V fails: more than 64 tails	A fails at K=11: a cycle outside the glider
+0LB---_1RC0LD_0RB0RA_1LB0LD	A fails	V fails: more than 64 tails	A fails at K=11: a cycle outside the glider
+0LB---_1RC0LD_0RB0RA_1LB1LC	A fails	V fails: more than 64 tails	A fails at K=11: a cycle outside the glider
+0LB---_1RC0LD_0RB0RA_1LB1RA	A fails	V fails: more than 64 tails	A fails at K=11: a cycle outside the glider
+0LB---_1RC0LD_0RB0RD_1LB0RA	A fails	V fails: more than 64 tails	A fails at K=11: a cycle outside the glider
+0LB---_1RC0LD_0RD0LC_1LA0RB	V fails: more	V fails: more than 64 tails	V fails: more than 64 tails
+0LB---_1RC0LD_0RD1LC_1LA0RB	V fails: more	V fails: more than 64 tails	V fails: more than 64 tails
+0LB---_1RC0LD_1RB0RC_1LB1LA	A fails	V fails: more than 64 tails	A fails at K=11: a cycle outside the glider
+0LB---_1RC0LD_1RD1LA_0LC0RC	V fails: more	V fails: more than 64 tails	V fails: more than 64 tails
+0LB---_1RC0RB_1LD0RC_1LA1LC	A fails	A fails at K=11: a cycle outside the glider	V fails: more than 64 tails
+0LB---_1RC0RB_1LD0RC_1LA1LD	A fails	A fails at K=11: a cycle outside the glider	V fails: more than 64 tails
+0LB---_1RC0RB_1LD1RB_1LA1LC	A fails	A fails at K=11: a cycle outside the glider	V fails: a visit on a tail does not end
+0LB---_1RC0RD_0LD0RB_0RB1LA	A fails	A fails at K=11: a cycle outside the glider	V fails: a visit on a tail does not end
+0LB---_1RC0RD_0RD1RD_1LA1RC	V fails: more	V fails: more than 64 tails	V fails: more than 64 tails
+0LB---_1RC0RD_1LD0RA_1RB0LC	V fails: more	V fails: more than 64 tails	V fails: more than 64 tails
+0LB---_1RC0RD_1RD0LC_1LA1RB	V fails: more	V fails: more than 64 tails	V fails: more than 64 tails
+0LB---_1RC1LA_1LD0RC_0LA1LB	V fails: more	V fails: more than 64 tails	V fails: more than 64 tails
+0LB---_1RC1LB_0LA1RD_1RA0RC	A fails	V fails: more than 64 tails	A fails at K=11: a cycle outside the glider
+0LB---_1RC1LB_0LD1RD_1RA0RC	V fails: a visit	V fails: more than 64 tails	V fails: a visit on a tail does not end
+0LB---_1RC1LB_0RB0RD_0RA0LA	A fails	V fails: more than 64 tails	A fails at K=11: a cycle outside the glider
+0LB---_1RC1LB_1LD0RB_0LA0LC	V fails: more	V fails: more than 64 tails	V fails: more than 64 tails
+0LB---_1RC1LB_1LD0RB_1LA0LC	V fails: more	V fails: more than 64 tails	V fails: more than 64 tails
+0LB---_1RC1LB_1RA0RD_0RC0LA	A fails	V fails: more than 64 tails	A fails at K=11: a cycle outside the glider
+0LB---_1RC1LB_1RB0LD_0LA0LD	A fails	V fails: a visit on a tail does not end	A fails at K=11: a cycle outside the glider
+0LB---_1RC1LC_1RD0LD_1LA0RD	V fails: more	V fails: more than 64 tails	V fails: more than 64 tails
+0LB---_1RC1LD_1RB0RD_0LA0LD	A fails	V fails: more than 64 tails	A fails at K=11: a cycle outside the glider
+0LB---_1RC1RB_1LD0RB_0LA0LC	A fails	A fails at K=11: a cycle outside the glider	V fails: more than 64 tails
+0LB---_1RC1RB_1LD0RB_1LA0LC	A fails	A fails at K=11: a cycle outside the glider	V fails: more than 64 tails
+0LB---_1RC1RB_1LD0RC_1LA1LC	A fails	A fails at K=11: a cycle outside the glider	V fails: a visit on a tail does not end
+0LB0LA_0LC1LA_1RC0RD_1RB---	V fails: visit cell	V fails: more than 64 tails	V fails: visit cell graph has a cycle at K=11
+0LB0LA_0LC1RC_1LA0RD_1RB---	A fails	A fails at K=11: a cycle outside the glider	V fails: more than 64 tails
+0LB0LA_0RC0LA_1RB1LD_1LC---	A fails	V fails: a visit on a tail does not end	A fails at K=11: a cycle outside the glider
+0LB0LA_0RC0LA_1RD---_1RB1LD	A fails	V fails: more than 64 tails	A fails at K=11: a cycle outside the glider
+0LB0LA_0RC0LD_1RB---_1RD1LA	A fails	V fails: a visit on a tail does not end	A fails at K=11: a cycle outside the glider
+0LB0LA_0RC1LA_1RC0RD_1RB---	A fails	V fails: more than 64 tails	A fails at K=11: a cycle outside the glider
+0LB0LA_0RC1LA_1RD---_0RA1RC	A fails	V fails: more than 64 tails	A fails at K=11: a cycle outside the glider
+0LB0LA_0RC1LA_1RD---_0RB0LA	A fails	V fails: more than 64 tails	A fails at K=11: a cycle outside the glider
+0LB0LA_0RC1LA_1RD---_1RB0LD	A fails	V fails: more than 64 tails	A fails at K=11: a cycle outside the glider
+0LB0LA_0RC1LA_1RD0LD_1RB---	A fails	V fails: more than 64 tails	A fails at K=11: a cycle outside the glider
+0LB0LA_0RC1LA_1RD0RA_1RB---	A fails	V fails: more than 64 tails	A fails at K=11: a cycle outside the glider
+0LB0LA_0RC1LA_1RD0RC_1RB---	A fails	V fails: more than 64 tails	A fails at K=11: a cycle outside the glider
+0LB0LA_0RC1LA_1RD1RC_1RB---	A fails	V fails: more than 64 tails	A fails at K=11: a cycle outside the glider
+0LB0LA_0RC1LD_1RB---_1RA1LA	A fails	V fails: a visit on a tail does not end	A fails at K=11: a cycle outside the glider
+0LB0LA_0RC1LD_1RB---_1RD0LA	A fails	V fails: more than 64 tails	A fails at K=11: a cycle outside the glider
+0LB0LA_0RC1RD_1RB---_1RA1LD	A fails	V fails: more than 64 tails	A fails at K=11: a cycle outside the glider
+0LB0LA_0RC1RD_1RB0LC_1LA---	V fails: more	V fails: more than 64 tails	V fails: more than 64 tails
+0LB0LA_0RC1RD_1RB1RC_1LA---	V fails: more	V fails: more than 64 tails	V fails: more than 64 tails
+0LB0LA_1LA0RC_0RB1RD_1RA---	A fails	A fails at K=11: a cycle outside the glider	V fails: more than 64 tails
+0LB0LA_1LA0RC_0RB1RD_1RC---	A fails	A fails at K=11: a cycle outside the glider	V fails: more than 64 tails
+0LB0LA_1LA0RC_0RD1RD_1RB---	A fails	A fails at K=11: a cycle outside the glider	V fails: more than 64 tails
+0LB0LA_1LA0RC_1RD---_0RB1RB	A fails	A fails at K=11: a cycle outside the glider	V fails: more than 64 tails
+0LB0LA_1LA1RC_1LD---_1RB0RD	A fails	A fails at K=11: a cycle outside the glider	V fails: more than 64 tails
+0LB0LA_1LA1RC_1RD---_0RB0RD	A fails	A fails at K=11: a cycle outside the glider	V fails: more than 64 tails
+0LB0LA_1LC1RC_1RD---_1LA0RB	V fails: more	V fails: more than 64 tails	V fails: more than 64 tails
+0LB0LA_1RB0RC_1RD---_1LA1RD	V fails: more	V fails: more than 64 tails	V fails: more than 64 tails
+0LB0LA_1RB1RC_1LA0RD_1RC---	V fails: more	V fails: more than 64 tails	V fails: more than 64 tails
+0LB0LA_1RB1RC_1RD---_1LA0LD	V fails: a visit	V fails: a visit on a tail does not end	V fails: more than 64 tails
+0LB0LA_1RB1RC_1RD---_1LA0RB	V fails: more	V fails: more than 64 tails	V fails: more than 64 tails
+0LB0LA_1RB1RC_1RD---_1LA0RD	V fails: more	V fails: more than 64 tails	V fails: more than 64 tails
+0LB0LA_1RB1RC_1RD0LC_1LA---	V fails: a visit	V fails: a visit on a tail does not end	V fails: more than 64 tails
+0LB0LA_1RB1RC_1RD0RB_1LA---	V fails: more	V fails: more than 64 tails	V fails: more than 64 tails
+0LB0LA_1RB1RC_1RD0RC_1LA---	V fails: more	V fails: more than 64 tails	V fails: more than 64 tails
+0LB0LA_1RC---_1RD1RA_1RC1LD	A fails	V fails: a visit on a tail does not end	A fails at K=11: a cycle outside the glider
+0LB0LA_1RC0LA_1RD---_0RB1LD	A fails	V fails: more than 64 tails	A fails at K=11: a cycle outside the glider
+0LB0LA_1RC0RD_1LA0RB_1RB---	A fails	A fails at K=11: a cycle outside the glider	V fails: more than 64 tails
+0LB0LA_1RC0RD_1RD---_1LA1RB	V fails: more	V fails: more than 64 tails	V fails: more than 64 tails
+0LB0LA_1RC1LB_0RD1RA_1RB---	A fails	V fails: more than 64 tails	A fails at K=11: a cycle outside the glider
+0LB0LA_1RC1LB_1RD0LA_1RB---	A fails	V fails: a visit on a tail does not end	A fails at K=11: a cycle outside the glider
+0LB0LA_1RC1LD_0RB1LC_1RA---	A fails	V fails: more than 64 tails	A fails at K=11: a cycle outside the glider
+0LB0LA_1RC1RD_0RB0RA_1LA---	V fails: more	V fails: more than 64 tails	V fails: more than 64 tails
+0LB0LA_1RC1RD_0RB1RB_1LA---	V fails: more	V fails: more than 64 tails	V fails: more than 64 tails
+0LB0LA_1RC1RD_0RB1RC_1LA---	V fails: more	V fails: more than 64 tails	V fails: more than 64 tails
+0LB0LA_1RC1RD_1RB---_1LA0RD	V fails: more	V fails: more than 64 tails	V fails: more than 64 tails
+0LB0LA_1RC1RD_1RB0RB_1LA---	V fails: more	V fails: more than 64 tails	V fails: more than 64 tails
+0LB0LA_1RC1RD_1RB0RC_1LA---	V fails: more	V fails: more than 64 tails	V fails: more than 64 tails
+0LB0LB_1LA0RC_1RD---_1RB0RD	A fails	A fails at K=11: a cycle outside the glider	V fails: a visit on a tail does not end
+0LB0LC_0RC0LA_1RB0LD_1LB---	A fails	V fails: more than 64 tails	A fails at K=11: a cycle outside the glider
+0LB0LC_0RC0LA_1RB1LD_1LB---	A fails	V fails: a visit on a tail does not end	A fails at K=11: a cycle outside the glider
+0LB0LC_0RC0LA_1RB1RD_1LB---	V fails: more	V fails: more than 64 tails	V fails: more than 64 tails
+0LB0LC_0RC0RD_1LA---_1RB1RC	A fails	A fails at K=11: a cycle outside the glider	V fails: more than 64 tails
+0LB0LC_0RC1LA_1RC0RD_1RA---	V fails: more	V fails: more than 64 tails	V fails: more than 64 tails
+0LB0LC_0RC1RB_1LD0RB_1LA---	A fails	A fails at K=11: a cycle outside the glider	V fails: more than 64 tails
+0LB0LC_0RD1LA_1LB---_1RD1RB	A fails	V fails: more than 64 tails	A fails at K=11: a cycle outside the glider
+0LB0LC_0RD1LA_1RB0LA_1RC---	A fails	V fails: more than 64 tails	A fails at K=11: a cycle outside the glider
+0LB0LC_0RD1LA_1RC0LA_1RB---	A fails	V fails: more than 64 tails	A fails at K=11: a cycle outside the glider
+0LB0LC_1LA0RD_1LB---_0RB1RB	A fails	A fails at K=11: a cycle outside the glider	V fails: more than 64 tails
+0LB0LC_1LA0RD_1LB---_1RB0RA	A fails	A fails at K=11: a cycle outside the glider	V fails: more than 64 tails
+0LB0LC_1LA0RD_1RB0LB_1RC---	A fails	A fails at K=11: a cycle outside the glider	V fails: more than 64 tails
+0LB0LC_1LA1RD_1RA---_1LB0RD	V fails: more	V fails: more than 64 tails	V fails: more than 64 tails
+0LB0LC_1LC---_0RD1LA_0RA1RD	V fails: more	V fails: more than 64 tails	V fails: more than 64 tails
+0LB0LC_1LC---_1LA0RD_0RC1RD	A fails	A fails at K=11: a cycle outside the glider	V fails: more than 64 tails
+0LB0LC_1LC---_1LA0RD_1RC1LD	V fails: more	V fails: more than 64 tails	V fails: more than 64 tails
+0LB0LC_1LC---_1LA0RD_1RC1RD	A fails	A fails at K=11: a cycle outside the glider	V fails: more than 64 tails
+0LB0LC_1LC0RD_1LA---_0RB1RD	A fails	A fails at K=11: a cycle outside the glider	V fails: more than 64 tails
+0LB0LC_1LC0RD_1LA---_1RB0RB	A fails	A fails at K=11: a cycle outside the glider	V fails: a visit on a tail does not end
+0LB0LC_1LD---_0RD1LA_1LC1RD	V fails: a visit	V fails: a visit on a tail does not end	V fails: more than 64 tails
+0LB0LC_1LD---_1LA0RD_1RC0LD	V fails: more	V fails: more than 64 tails	V fails: more than 64 tails
+0LB0LC_1LD---_1LA0RD_1RC0RA	V fails: more	V fails: more than 64 tails	V fails: more than 64 tails
+0LB0LC_1LD---_1LA0RD_1RC1LD	V fails: more	V fails: more than 64 tails	V fails: more than 64 tails
+0LB0LC_1LD---_1LA0RD_1RC1RD	V fails: more	V fails: more than 64 tails	V fails: more than 64 tails
+0LB0LC_1LD---_1RC1RD_1LA0RD	V fails: more	V fails: more than 64 tails	V fails: more than 64 tails
+0LB0LC_1LD0RB_1RC0RB_1LA---	V fails: more	V fails: more than 64 tails	V fails: more than 64 tails
+0LB0LC_1RA1RD_0LB1LA_1RB---	A fails	V fails: a visit on a tail does not end	A fails at K=11: a cycle outside the glider
+0LB0LC_1RA1RD_0RB1LA_1RB---	A fails	V fails: a visit on a tail does not end	A fails at K=11: a cycle outside the glider
+0LB0LC_1RA1RD_1LB1LA_1RB---	A fails	V fails: a visit on a tail does not end	A fails at K=11: a cycle outside the glider
+0LB0LC_1RB0RC_1LD0RC_1LA---	V fails: more	V fails: more than 64 tails	V fails: more than 64 tails
+0LB0LC_1RB0RD_0LA1LC_1RA---	A fails	V fails: more than 64 tails	A fails at K=11: a cycle outside the glider
+0LB0LC_1RB1LA_1RD0LA_1RC---	A fails	V fails: a visit on a tail does not end	A fails at K=11: a cycle outside the glider
+0LB0LC_1RB1RC_1LD0RC_1LA---	V fails: more	V fails: more than 64 tails	V fails: more than 64 tails
+0LB0LC_1RB1RC_1RD0LA_1LC---	V fails: more	V fails: more than 64 tails	V fails: more than 64 tails
+0LB0LC_1RB1RD_1LA0LA_1LC---	V fails: more	V fails: more than 64 tails	V fails: more than 64 tails
+0LB0LC_1RB1RD_1LA0LA_1RC---	V fails: more	V fails: more than 64 tails	V fails: more than 64 tails
+0LB0LC_1RB1RD_1LD---_1LA0RB	A fails	A fails at K=11: a cycle outside the glider	V fails: more than 64 tails
+0LB0LC_1RC---_0RD1LA_1LB0RC	V fails: more	V fails: more than 64 tails	V fails: more than 64 tails
+0LB0LC_1RC---_1LA0RD_1RC0LB	A fails	A fails at K=11: a cycle outside the glider	V fails: more than 64 tails
+0LB0LC_1RC---_1LA0RD_1RC0LD	A fails	A fails at K=11: a cycle outside the glider	V fails: more than 64 tails
+0LB0LC_1RC---_1LA0RD_1RC0RC	A fails	A fails at K=11: a cycle outside the glider	V fails: more than 64 tails
+0LB0LC_1RC---_1LA0RD_1RC1LD	V fails: more	V fails: more than 64 tails	V fails: more than 64 tails
+0LB0LC_1RC---_1LA0RD_1RC1RD	A fails	A fails at K=11: a cycle outside the glider	V fails: more than 64 tails
+0LB0LC_1RC0LD_1LA0RB_1RC---	A fails	A fails at K=11: a cycle outside the glider	V fails: more than 64 tails
+0LB0LC_1RC0RB_1LA0RD_1RB---	A fails	A fails at K=11: a cycle outside the glider	V fails: more than 64 tails
+0LB0LC_1RC0RD_1LA---_1RB0RA	A fails	A fails at K=11: a cycle outside the glider	V fails: more than 64 tails
+0LB0LC_1RC1LD_1LA0RB_1RC---	V fails: more	V fails: more than 64 tails	V fails: more than 64 tails
+0LB0LC_1RC1RD_1LA0RB_1RA---	A fails	A fails at K=11: a cycle outside the glider	V fails: more than 64 tails
+0LB0LC_1RC1RD_1LA0RB_1RB---	A fails	A fails at K=11: a cycle outside the glider	V fails: more than 64 tails
+0LB0LC_1RC1RD_1LA0RB_1RC---	A fails	A fails at K=11: a cycle outside the glider	V fails: more than 64 tails
+0LB0LC_1RD---_0RB1LD_1LA0RD	A fails	V fails: more than 64 tails	A fails at K=11: a cycle outside the glider
+0LB0LC_1RD---_1LA0RB_1RC0RD	V fails: more	V fails: more than 64 tails	V fails: more than 64 tails
+0LB0LC_1RD---_1LA0RD_1RC0LD	V fails: more	V fails: more than 64 tails	V fails: more than 64 tails
+0LB0LC_1RD1LA_1LB---_1RD0RB	A fails	V fails: more than 64 tails	A fails at K=11: a cycle outside the glider
+0LB0RA_0LC1LB_1RD---_1RA1RD	V fails: a visit	V fails: more than 64 tails	V fails: a visit on a tail does not end
+0LB0RA_0LC1LB_1RD0LD_1RA---	A fails	V fails: more than 64 tails	A fails at K=11: a cycle outside the glider
+0LB0RA_0LC1LB_1RD0RC_1RA---	V fails: a visit	V fails: more than 64 tails	V fails: a visit on a tail does not end
+0LB0RA_0LC1LB_1RD1RC_1RA---	V fails: a visit	V fails: more than 64 tails	V fails: a visit on a tail does not end
+0LB0RA_0RC1LD_1LB1RA_1LA---	V fails: more	V fails: more than 64 tails	V fails: more than 64 tails
+0LB0RA_0RC1LD_1RA---_0LC1LA	A fails	V fails: more than 64 tails	A fails at K=11: a cycle outside the glider
+0LB0RA_0RC1LD_1RA0LA_1LA---	V fails: more	V fails: more than 64 tails	V fails: more than 64 tails
+0LB0RA_0RC1LD_1RA0LB_1LA---	V fails: more	V fails: more than 64 tails	V fails: more than 64 tails
+0LB0RA_0RC1LD_1RA0LC_1LA---	V fails: more	V fails: more than 64 tails	V fails: more than 64 tails
+0LB0RA_0RC1LD_1RA0LD_1LA---	V fails: more	V fails: more than 64 tails	V fails: more than 64 tails
+0LB0RA_0RC1LD_1RA1RA_1LA---	V fails: more	V fails: more than 64 tails	V fails: more than 64 tails
+0LB0RA_0RC1LD_1RA1RB_1LA---	V fails: more	V fails: more than 64 tails	V fails: more than 64 tails
+0LB0RA_0RC1LD_1RA1RD_1LA---	V fails: more	V fails: more than 64 tails	V fails: more than 64 tails
+0LB0RA_1LA0RC_1RB0RD_1RC---	A fails	A fails at K=11: a cycle outside the glider	V fails: a visit on a tail does not end
+0LB0RA_1LA0RC_1RB1RD_1RC---	A fails	A fails at K=11: a cycle outside the glider	V fails: a visit on a tail does not end
+0LB0RA_1LA0RC_1RD---_1RB0RD	A fails	A fails at K=11: a cycle outside the glider	V fails: a visit on a tail does not end
+0LB0RA_1LC---_1LD1LA_1LC1RD	V fails: visit cell	V fails: visit cell graph has a cycle at K=11	V fails: more than 64 tails
+0LB0RA_1LC0RB_1LD---_1RA1LB	V fails: a visit	V fails: more than 64 tails	V fails: a visit on a tail does not end
+0LB0RA_1LC0RB_1RA1LD_1LB---	V fails: a visit	V fails: more than 64 tails	V fails: a visit on a tail does not end
+0LB0RA_1RC0LD_0RB0LA_1LC---	A fails	V fails: more than 64 tails	A fails at K=11: a cycle outside the glider
+0LB0RA_1RC1LD_1RA---_0LC1LA	V fails: more	V fails: more than 64 tails	V fails: more than 64 tails
+0LB0RA_1RC1LD_1RA---_1LB1LA	V fails: more	V fails: more than 64 tails	V fails: more than 64 tails
+0LB0RB_0LC0RC_1RA1LD_1LB---	A fails	V fails: more than 64 tails	A fails at K=11: a cycle outside the glider
+0LB0RB_0RC0LD_1LB1RA_1LA---	V fails: more	V fails: more than 64 tails	V fails: more than 64 tails
+0LB0RB_0RC0LD_1RA---_1LA---	V fails: more	V fails: more than 64 tails	V fails: more than 64 tails
+0LB0RB_0RC0LD_1RA---_1LA0LB	V fails: more	V fails: more than 64 tails	V fails: more than 64 tails
+0LB0RB_0RC0LD_1RA---_1LA0LC	V fails: more	V fails: more than 64 tails	V fails: more than 64 tails
+0LB0RB_0RC0LD_1RA---_1LA0LD	V fails: more	V fails: more than 64 tails	V fails: more than 64 tails
+0LB0RB_0RC0LD_1RA---_1LA0RB	V fails: more	V fails: more than 64 tails	V fails: more than 64 tails
+0LB0RB_0RC0LD_1RA---_1LA0RD	V fails: more	V fails: more than 64 tails	V fails: more than 64 tails
+0LB0RB_0RC0LD_1RA---_1LA1LB	V fails: more	V fails: more than 64 tails	V fails: more than 64 tails
+0LB0RB_0RC0LD_1RA---_1LA1LC	V fails: more	V fails: more than 64 tails	V fails: more than 64 tails
+0LB0RB_0RC0LD_1RA---_1LA1LD	V fails: more	V fails: more than 64 tails	V fails: more than 64 tails
+0LB0RB_0RC0LD_1RA0LA_1LA---	V fails: more	V fails: more than 64 tails	V fails: more than 64 tails
+0LB0RB_0RC0LD_1RA0LB_1LA---	V fails: more	V fails: more than 64 tails	V fails: more than 64 tails
+0LB0RB_0RC0LD_1RA0LD_1LA---	V fails: more	V fails: more than 64 tails	V fails: more than 64 tails
+0LB0RB_0RC0LD_1RA0RA_1LA---	V fails: more	V fails: more than 64 tails	V fails: more than 64 tails
+0LB0RB_0RC0LD_1RA0RB_1LA---	V fails: more	V fails: more than 64 tails	V fails: more than 64 tails
+0LB0RB_0RC0LD_1RA0RC_1LA---	V fails: more	V fails: more than 64 tails	V fails: more than 64 tails
+0LB0RB_0RC0LD_1RA0RD_1LA---	V fails: more	V fails: more than 64 tails	V fails: more than 64 tails
+0LB0RB_0RC0LD_1RA1LA_1LA---	V fails: more	V fails: more than 64 tails	V fails: more than 64 tails
+0LB0RB_0RC0LD_1RA1LB_1LA---	V fails: a visit	V fails: more than 64 tails	V fails: a visit on a tail does not end
+0LB0RB_0RC0LD_1RA1LD_1LA---	V fails: more	V fails: more than 64 tails	V fails: more than 64 tails
+0LB0RB_0RC0LD_1RA1RA_1LA---	V fails: more	V fails: more than 64 tails	V fails: more than 64 tails
+0LB0RB_0RC0LD_1RA1RB_1LA---	V fails: more	V fails: more than 64 tails	V fails: more than 64 tails
+0LB0RB_0RC0LD_1RA1RC_1LA---	V fails: more	V fails: more than 64 tails	V fails: more than 64 tails
+0LB0RB_0RC0LD_1RA1RD_1LA---	V fails: more	V fails: more than 64 tails	V fails: more than 64 tails
+0LB0RB_1LC0RD_1LA---_1LA1RD	A fails	A fails at K=11: a cycle outside the glider	V fails: more than 64 tails
+0LB0RB_1LC0RD_1LA---_1RB0RB	A fails	A fails at K=11: a cycle outside the glider	V fails: more than 64 tails
+0LB0RB_1LC1RB_0LD0RA_1LA---	A fails	A fails at K=11: a cycle outside the glider	V fails: more than 64 tails
+0LB0RB_1LC1RB_1LD0RC_1LA---	A fails	A fails at K=11: a cycle outside the glider	V fails: more than 64 tails
+0LB0RB_1RC0LD_0RB0LA_1LC---	V fails: visit cell	V fails: more than 64 tails	V fails: visit cell graph has a cycle at K=11
+0LB0RB_1RC0LD_1LA0RA_1LC---	A fails	A fails at K=11: a cycle outside the glider	V fails: more than 64 tails
+0LB0RB_1RC0LD_1RA---_0LA1LA	V fails: more	V fails: more than 64 tails	V fails: more than 64 tails
+0LB0RB_1RC0LD_1RA---_1LA0RC	V fails: more	V fails: more than 64 tails	V fails: more than 64 tails
+0LB0RB_1RC0LD_1RA---_1LA1LA	V fails: more	V fails: more than 64 tails	V fails: more than 64 tails
+0LB0RB_1RC0LD_1RA---_1LA1LD	V fails: more	V fails: more than 64 tails	V fails: more than 64 tails
+0LB0RB_1RC0LD_1RA---_1RA1LA	V fails: more	V fails: more than 64 tails	V fails: more than 64 tails
+0LB0RB_1RC1LC_1RD0LC_1RA---	A fails	A fails at K=11: a cycle outside the glider	V fails: more than 64 tails
+0LB0RB_1RC1LD_1RD---_1RA0LD	V fails: visit cell	V fails: visit cell graph has a cycle at K=11	V fails: more than 64 tails
+0LB0RC_0LA0RD_1LA1RB_1RA---	A fails	A fails at K=11: a cycle outside the glider	V fails: more than 64 tails
+0LB0RC_0LA0RD_1LB1RB_1RA---	A fails	A fails at K=11: a cycle outside the glider	V fails: more than 64 tails
+0LB0RC_0LA1LB_1RA0RD_1RC---	A fails	A fails at K=11: a cycle outside the glider	V fails: more than 64 tails
+0LB0RC_0LA1LB_1RD---_1RA0RA	A fails	A fails at K=11: a cycle outside the glider	V fails: more than 64 tails
+0LB0RC_0LA1LD_1RD---_1RA0LA	V fails: a visit	V fails: more than 64 tails	V fails: a visit on a tail does not end
+0LB0RC_0LC0RA_1LB0RD_1RB---	A fails	A fails at K=11: a cycle outside the glider	V fails: more than 64 tails
+0LB0RC_0LC1LB_0RD0LB_1RA---	A fails	V fails: more than 64 tails	A fails at K=11: a cycle outside the glider
+0LB0RC_0LC1LB_1RD0RA_1RA---	V fails: a visit	V fails: a visit on a tail does not end	V fails: a visit on a tail does not end
+0LB0RC_0LD1LB_1RA---_1RC0LA	V fails: more	V fails: more than 64 tails	V fails: more than 64 tails
+0LB0RC_0LD1LD_1RD---_1RA0LA	V fails: more	V fails: more than 64 tails	V fails: more than 64 tails
+0LB0RC_0RC1LD_1RD---_1RA0LA	V fails: more	V fails: more than 64 tails	V fails: more than 64 tails
+0LB0RC_0RD0LA_1RB---_1LA1RC	A fails	A fails at K=11: a cycle outside the glider	V fails: more than 64 tails
+0LB0RC_0RD1LA_1RB1RA_1LC---	V fails: more	V fails: more than 64 tails	V fails: more than 64 tails
+0LB0RC_0RD1LD_0RA1RA_1LA---	A fails	A fails at K=11: a cycle outside the glider	V fails: more than 64 tails
+0LB0RC_1LA---_1LB0RD_1RA0RC	A fails	A fails at K=11: a cycle outside the glider	V fails: more than 64 tails
+0LB0RC_1LA---_1LB0RD_1RD0RC	A fails	A fails at K=11: a cycle outside the glider	V fails: more than 64 tails
+0LB0RC_1LA---_1LD0RD_0RA1RD	A fails	A fails at K=11: a cycle outside the glider	V fails: more than 64 tails
+0LB0RC_1LA---_1RA0RD_1LD0RA	V fails: visit cell	V fails: visit cell graph has a cycle at K=11	V fails: more than 64 tails
+0LB0RC_1LA---_1RD0RD_0RA1RB	A fails	A fails at K=11: a cycle outside the glider	V fails: more than 64 tails
+0LB0RC_1LA---_1RD0RD_1LD0RA	V fails: visit cell	V fails: visit cell graph has a cycle at K=11	V fails: more than 64 tails
+0LB0RC_1LA0RB_0RA1RD_1RA---	A fails	A fails at K=11: a cycle outside the glider	V fails: a visit on a tail does not end
+0LB0RC_1LA0RB_1RB0RD_1RA---	A fails	A fails at K=11: a cycle outside the glider	V fails: more than 64 tails
+0LB0RC_1LA0RD_0RB0LA_1RA---	A fails	A fails at K=11: a cycle outside the glider	V fails: more than 64 tails
+0LB0RC_1LA1LA_1RB0RD_1RA---	A fails	A fails at K=11: a cycle outside the glider	V fails: more than 64 tails
+0LB0RC_1LA1LB_1RA0LD_1LC---	A fails	V fails: more than 64 tails	A fails at K=11: a cycle outside the glider
+0LB0RC_1LA1RD_0RA1LC_1RB---	A fails	A fails at K=11: a cycle outside the glider	V fails: a visit on a tail does not end
+0LB0RC_1LB0LA_1RD---_0RA1RA	A fails	A fails at K=11: a cycle outside the glider	V fails: more than 64 tails
+0LB0RC_1LB0LC_0RA1LD_1RA---	V fails: more	V fails: more than 64 tails	V fails: more than 64 tails
+0LB0RC_1LB0LD_0RA1RA_1LC---	W fails	W fails: walk cell graph has a cycle at K=11	V fails: a visit on a tail does not end
+0LB0RC_1LB1LC_1LD0RA_1RC---	V fails: more	V fails: more than 64 tails	V fails: more than 64 tails
+0LB0RC_1LB1LD_1RA0RA_1LC---	V fails: more	V fails: more than 64 tails	V fails: more than 64 tails
+0LB0RC_1LB1LD_1RD---_1RA0LA	V fails: more	V fails: more than 64 tails	V fails: more than 64 tails
+0LB0RC_1LB1LD_1RD---_1RA0LB	A fails	V fails: more than 64 tails	A fails at K=11: a cycle outside the glider
+0LB0RC_1LC---_1LA0RD_0RA1RC	A fails	A fails at K=11: a cycle outside the glider	V fails: a visit on a tail does not end
+0LB0RC_1LC---_1LD0LB_1RD0RA	V fails: more	V fails: more than 64 tails	V fails: more than 64 tails
+0LB0RC_1LC---_1RA0RD_1LD1LA	A fails	V fails: more than 64 tails	A fails at K=11: a cycle outside the glider
+0LB0RC_1LC0RB_1LD1RA_1LB---	A fails	A fails at K=11: a cycle outside the glider	V fails: a visit on a tail does not end
+0LB0RC_1LC0RB_1RA0LD_1LA---	A fails	V fails: more than 64 tails	A fails at K=11: a cycle outside the glider
+0LB0RC_1LD---_0RA1LC_1LA1RD	A fails	A fails at K=11: a cycle outside the glider	V fails: more than 64 tails
+0LB0RC_1LD---_0RA1RB_1RC0LD	V fails: more	V fails: more than 64 tails	V fails: more than 64 tails
+0LB0RC_1LD---_0RA1RC_0LA1LA	A fails	A fails at K=11: a cycle outside the glider	V fails: a visit on a tail does not end
+0LB0RC_1LD---_0RA1RC_1LD0LA	A fails	A fails at K=11: a cycle outside the glider	V fails: more than 64 tails
+0LB0RC_1LD---_0RD1RA_1LA0RA	A fails	A fails at K=11: a cycle outside the glider	V fails: more than 64 tails
+0LB0RC_1LD---_0RD1RC_1LA0RD	A fails	A fails at K=11: a cycle outside the glider	V fails: more than 64 tails
+0LB0RC_1LD---_1LB0RA_1RA0LA	V fails: more	V fails: more than 64 tails	V fails: more than 64 tails
+0LB0RC_1LD---_1LC0RA_1LA1RD	V fails: visit cell	V fails: visit cell graph has a cycle at K=11	V fails: a visit on a tail does not end
+0LB0RC_1LD---_1LC1LD_1RA0LA	V fails: more	V fails: more than 64 tails	V fails: more than 64 tails
+0LB0RC_1LD---_1RA0RD_1LA0RC	A fails	A fails at K=11: a cycle outside the glider	V fails: more than 64 tails
+0LB0RC_1LD---_1RC0RA_0LC1LA	V fails: visit cell	V fails: more than 64 tails	V fails: visit cell graph has a cycle at K=11
+0LB0RC_1LD---_1RC0RD_1LA0RC	A fails	A fails at K=11: a cycle outside the glider	V fails: more than 64 tails
+0LB0RC_1LD---_1RD0RD_1LA0RC	A fails	A fails at K=11: a cycle outside the glider	V fails: more than 64 tails
+0LB0RC_1LD---_1RD1RC_1LA0RD	A fails	A fails at K=11: a cycle outside the glider	V fails: more than 64 tails
+0LB0RC_1LD0RB_0RA1RA_1LA---	A fails	A fails at K=11: a cycle outside the glider	V fails: a visit on a tail does not end
+0LB0RC_1LD0RB_0RB1RA_1LA---	A fails	A fails at K=11: a cycle outside the glider	V fails: more than 64 tails
+0LB0RC_1LD0RB_1LB1RA_1LC---	A fails	A fails at K=11: a cycle outside the glider	V fails: a visit on a tail does not end
+0LB0RC_1LD0RB_1LB1RC_1LA---	A fails	A fails at K=11: a cycle outside the glider	V fails: more than 64 tails
+0LB0RC_1LD0RB_1RA0RA_1LA---	A fails	A fails at K=11: a cycle outside the glider	V fails: more than 64 tails
+0LB0RC_1LD0RB_1RB1RA_1LA---	A fails	A fails at K=11: a cycle outside the glider	V fails: more than 64 tails
+0LB0RC_1LD0RC_0RB1RA_1LA---	A fails	A fails at K=11: a cycle outside the glider	V fails: more than 64 tails
+0LB0RC_1RA0LD_1RD---_1RA1LB	A fails	V fails: more than 64 tails	A fails at K=11: a cycle outside the glider
+0LB0RC_1RB1RD_1RA---_1LD0LA	A fails	A fails at K=11: a cycle outside the glider	V fails: more than 64 tails
+0LB0RC_1RC1LD_1RD---_1RA0LB	V fails: more	V fails: more than 64 tails	V fails: more than 64 tails
+0LB0RC_1RD0LD_0RA1RA_1LA---	V fails: more	V fails: more than 64 tails	V fails: more than 64 tails
+0LB0RC_1RD0LD_1RD1RA_1LA---	V fails: more	V fails: more than 64 tails	V fails: more than 64 tails
+0LB0RC_1RD1LA_1RB1RA_1LA---	V fails: more	V fails: more than 64 tails	V fails: more than 64 tails
+0LB0RC_1RD1LD_1RB---_1RA0LA	V fails: more	V fails: more than 64 tails	V fails: more than 64 tails
+0LB0RC_1RD1LD_1RD---_1RA0LA	V fails: a visit	V fails: more than 64 tails	V fails: a visit on a tail does not end
+0LB1LA_1LA0RC_1RB0LD_1LC---	A fails	V fails: more than 64 tails	A fails at K=11: a cycle outside the glider
+0LB1LA_1LA0RC_1RD---_1RB0LB	A fails	A fails at K=11: a cycle outside the glider	V fails: more than 64 tails
+0LB1LA_1LC---_1RD0LA_1RC0LD	A fails	V fails: a visit on a tail does not end	A fails at K=11: a cycle outside the glider
+0LB1LA_1LC---_1RD0RA_1RC0LD	A fails	V fails: a visit on a tail does not end	A fails at K=11: a cycle outside the glider
+0LB1LA_1LC1RC_1RD---_1RA0LD	A fails	V fails: a visit on a tail does not end	A fails at K=11: a cycle outside the glider
+0LB1LA_1RC---_1RD0LA_1RC0LD	A fails	V fails: a visit on a tail does not end	A fails at K=11: a cycle outside the glider
+0LB1LA_1RC---_1RD1LA_1RC0LD	A fails	V fails: a visit on a tail does not end	A fails at K=11: a cycle outside the glider
+0LB1LA_1RC---_1RD1RA_1RC0LD	A fails	V fails: a visit on a tail does not end	A fails at K=11: a cycle outside the glider
+0LB1LA_1RC0LA_0RB1RD_1LB---	V fails: more	V fails: more than 64 tails	V fails: more than 64 tails
+0LB1LA_1RC0LA_0RB1RD_1RA---	A fails	V fails: more than 64 tails	A fails at K=11: a cycle outside the glider
+0LB1LA_1RC0LA_0RB1RD_1RB---	A fails	V fails: more than 64 tails	A fails at K=11: a cycle outside the glider
+0LB1LA_1RC0LA_0RB1RD_1RC---	A fails	V fails: more than 64 tails	A fails at K=11: a cycle outside the glider
+0LB1LA_1RC0LA_1RD---_1RC0RB	A fails	V fails: more than 64 tails	A fails at K=11: a cycle outside the glider
+0LB1LA_1RC0LA_1RD---_1RD0RB	A fails	V fails: a visit on a tail does not end	A fails at K=11: a cycle outside the glider
+0LB1LA_1RC0LB_1RD---_1LA0RB	V fails: more	V fails: more than 64 tails	V fails: more than 64 tails
+0LB1LA_1RC0RD_1RB0LA_1RC---	A fails	V fails: more than 64 tails	A fails at K=11: a cycle outside the glider
+0LB1LB_0LA1RC_1LD---_1RB0RD	A fails	A fails at K=11: a cycle outside the glider	V fails: more than 64 tails
+0LB1LB_0RC1LA_1RD---_1RB0LD	A fails	V fails: more than 64 tails	A fails at K=11: a cycle outside the glider
+0LB1LB_1LA0LC_1RC0RD_1RB---	V fails: more	V fails: more than 64 tails	V fails: more than 64 tails
+0LB1LB_1LC---_1LA0RD_1RC0RC	A fails	A fails at K=11: a cycle outside the glider	V fails: more than 64 tails
+0LB1LB_1LC0RB_1LD---_1LA1RD	A fails	A fails at K=11: a cycle outside the glider	V fails: more than 64 tails
+0LB1LB_1LC0RD_1LA---_1RB0RB	A fails	A fails at K=11: a cycle outside the glider	V fails: more than 64 tails
+0LB1LB_1RC0LA_1LA0RD_1RB---	V fails: more	V fails: more than 64 tails	V fails: more than 64 tails
+0LB1LB_1RC0LA_1RD0RB_1RB---	A fails	V fails: more than 64 tails	A fails at K=11: a cycle outside the glider
+0LB1LB_1RC0LA_1RD1RB_1LB---	V fails: more	V fails: more than 64 tails	V fails: more than 64 tails
+0LB1LC_1LA0LB_1RD---_1RB0RD	A fails	V fails: more than 64 tails	A fails at K=11: a cycle outside the glider
+0LB1LC_1LA0RB_1RD---_1RB0RD	V fails: more	V fails: more than 64 tails	V fails: more than 64 tails
+0LB1LC_1LA0RC_0RB1RD_1RC---	A fails	A fails at K=11: a cycle outside the glider	V fails: more than 64 tails
+0LB1LC_1LA0RC_1RD---_1LB0RD	A fails	A fails at K=11: a cycle outside the glider	V fails: more than 64 tails
+0LB1LC_1LA0RD_1LB---_1RB0RB	A fails	A fails at K=11: a cycle outside the glider	V fails: more than 64 tails
+0LB1LC_1LA0RD_1LB---_1RB0RD	A fails	A fails at K=11: a cycle outside the glider	V fails: more than 64 tails
+0LB1LC_1LD---_1RC0RD_1LA0RC	A fails	A fails at K=11: a cycle outside the glider	V fails: more than 64 tails
+0LB1LC_1LD---_1RD0RD_1LA0RC	V fails: more	V fails: more than 64 tails	V fails: more than 64 tails
+0LB1LC_1LD0RB_1RB1RC_1LA---	V fails: more	V fails: more than 64 tails	V fails: more than 64 tails
+0LB1LC_1LD0RB_1RC0RB_1LA---	V fails: more	V fails: more than 64 tails	V fails: more than 64 tails
+0LB1LC_1LD0RB_1RC1RB_1LA---	V fails: more	V fails: more than 64 tails	V fails: more than 64 tails
+0LB1LC_1RC0LA_1RD0LC_1RB---	A fails	V fails: a visit on a tail does not end	A fails at K=11: a cycle outside the glider
+0LB1LC_1RC0LB_1RD0LA_1RB---	A fails	V fails: a visit on a tail does not end	A fails at K=11: a cycle outside the glider
+0LB1LC_1RC0RD_1RB0LA_1RB---	A fails	V fails: more than 64 tails	A fails at K=11: a cycle outside the glider
+0LB1LC_1RC0RD_1RD0LA_1RB---	A fails	V fails: more than 64 tails	A fails at K=11: a cycle outside the glider
+0LB1LC_1RC1LD_1LA0RC_1LB---	V fails: more	V fails: more than 64 tails	V fails: more than 64 tails
+0LB1LC_1RD---_1RB0LC_1RC0LA	A fails	V fails: a visit on a tail does not end	A fails at K=11: a cycle outside the glider
+0LB1LC_1RD0LA_0RB1LC_1RC---	A fails	V fails: more than 64 tails	A fails at K=11: a cycle outside the glider
+0LB1LC_1RD0LA_1RB0LC_1RC---	A fails	V fails: a visit on a tail does not end	A fails at K=11: a cycle outside the glider
+0LB1LC_1RD0LB_1RB0LA_1RC---	A fails	V fails: a visit on a tail does not end	A fails at K=11: a cycle outside the glider
+0LB1LC_1RD0RB_1LA---_1LA0RD	A fails	A fails at K=11: a cycle outside the glider	V fails: a visit on a tail does not end
+0LB1LC_1RD0RB_1LD---_1LA0RD	A fails	A fails at K=11: a cycle outside the glider	V fails: a visit on a tail does not end
+0LB1LC_1RD0RB_1RB0LA_1RC---	A fails	V fails: more than 64 tails	A fails at K=11: a cycle outside the glider
+0LB1RA_1LC0RB_1LD---_1LA0RB	A fails	A fails at K=11: a cycle outside the glider	V fails: more than 64 tails
+0LB1RA_1LC0RB_1LD---_1RA0LA	V fails: a visit	V fails: more than 64 tails	V fails: a visit on a tail does not end
+0LB1RA_1LC0RD_1LA---_0RB1LD	A fails	A fails at K=11: a cycle outside the glider	V fails: more than 64 tails
+0LB1RA_1LC0RD_1LA---_1LD0RB	A fails	A fails at K=11: a cycle outside the glider	V fails: more than 64 tails
+0LB1RA_1LC1RD_1LA---_1LB0RD	A fails	A fails at K=11: a cycle outside the glider	V fails: more than 64 tails
+0LB1RB_0RC1LC_1RD0LC_1RA---	A fails	V fails: more than 64 tails	A fails at K=11: a cycle outside the glider
+0LB1RB_1LC0RB_0RA1LD_1LA---	A fails	A fails at K=11: a cycle outside the glider	V fails: more than 64 tails
+0LB1RB_1LC0RB_1LA1LD_1RA---	V fails: more	V fails: more than 64 tails	V fails: more than 64 tails
+0LB1RB_1LC0RB_1LD---_1LB0RA	A fails	A fails at K=11: a cycle outside the glider	V fails: a visit on a tail does not end
+0LB1RB_1RC---_0RA1LD_1RD0LC	A fails	V fails: more than 64 tails	A fails at K=11: a cycle outside the glider
+0LB1RC_0RD1LA_1RB0LB_1RA---	V fails: more	V fails: more than 64 tails	V fails: more than 64 tails
+0LB1RC_1LA0LD_1LB0RC_1RB---	V fails: more	V fails: more than 64 tails	V fails: more than 64 tails
+0LB1RC_1LB0RA_1LD0RC_1LA---	A fails	A fails at K=11: a cycle outside the glider	V fails: more than 64 tails
+0LB1RC_1LC---_1LA1RD_1LB0RD	A fails	A fails at K=11: a cycle outside the glider	V fails: a visit on a tail does not end
+0LB1RC_1LC---_1LD0RC_1LB1RA	A fails	A fails at K=11: a cycle outside the glider	V fails: a visit on a tail does not end
+0LB1RC_1LC0RA_1LD0RC_1LB---	A fails	A fails at K=11: a cycle outside the glider	V fails: a visit on a tail does not end
+0LB1RC_1LC1RA_1LD0RC_1LB---	W fails	W fails: walk cell graph has a cycle at K=11	V fails: a visit on a tail does not end
+0LB1RC_1LD---_1LA0RC_1RA1LA	A fails	V fails: more than 64 tails	A fails at K=11: a cycle outside the glider
+0LB1RC_1LD---_1LB0RC_1LC0RA	A fails	A fails at K=11: a cycle outside the glider	V fails: a visit on a tail does not end
+0LB1RC_1LD0RA_1LB0RC_1LC---	A fails	A fails at K=11: a cycle outside the glider	V fails: a visit on a tail does not end
+0LB1RC_1LD1LB_1RA0RC_1LA---	A fails	A fails at K=11: a cycle outside the glider	V fails: more than 64 tails
+0LB1RC_1RA1LB_1RD1RA_1LA---	V fails: more	V fails: more than 64 tails	V fails: more than 64 tails
+1LA0LB_1LC---_1RD0RA_1RC0RC	V fails: more	V fails: more than 64 tails	V fails: more than 64 tails
+1LA0LB_1LC0LD_1RD---_1RA0RC	V fails: more	V fails: more than 64 tails	V fails: more than 64 tails
+1LA0LB_1RC0LB_1RD---_1RB0RA	V fails: more	V fails: more than 64 tails	V fails: more than 64 tails
+1LA0LB_1RC0LB_1RD0RA_1RB---	V fails: more	V fails: more than 64 tails	V fails: more than 64 tails
+1LA0LB_1RC0LD_1RD---_1RA0RC	V fails: more	V fails: more than 64 tails	V fails: more than 64 tails
+1LA0LB_1RC0RA_1RD---_1RB0LD	V fails: more	V fails: more than 64 tails	V fails: more than 64 tails
+1LA0RB_1LC0RA_1LD1LB_1RA---	V fails: more	V fails: more than 64 tails	V fails: more than 64 tails
+1LA0RB_1LC0RC_1RA0LD_1LB---	A fails	V fails: more than 64 tails	A fails at K=11: a cycle outside the glider
+1LA0RB_1LC0RD_1LD---_1RA0LB	V fails: more	V fails: more than 64 tails	V fails: more than 64 tails
+1LA0RB_1RA0LC_1LB0LD_1RB---	A fails	V fails: more than 64 tails	A fails at K=11: a cycle outside the glider
+1LA0RB_1RA0LC_1LB1LD_1LB---	A fails	V fails: more than 64 tails	A fails at K=11: a cycle outside the glider
+1LA0RB_1RA0LC_1LB1LD_1LC---	A fails	V fails: a visit on a tail does not end	A fails at K=11: a cycle outside the glider
+1LA0RB_1RA0LC_1LD---_1LB0RD	V fails: more	V fails: more than 64 tails	V fails: more than 64 tails
+1LA0RB_1RA0RC_1LB0LD_1LC---	A fails	V fails: more than 64 tails	A fails at K=11: a cycle outside the glider
+1LA0RB_1RC0LC_1LD0RA_1LB---	A fails	V fails: more than 64 tails	A fails at K=11: a cycle outside the glider
+1LA0RB_1RC0RA_1LC1LD_1RA---	V fails: more	V fails: more than 64 tails	V fails: more than 64 tails
+1LA0RB_1RC0RA_1LD---_1RA1LD	V fails: more	V fails: more than 64 tails	V fails: more than 64 tails
+1LA0RB_1RC0RA_1RD---_1LA0LD	A fails	A fails at K=11: a cycle outside the glider	V fails: more than 64 tails
+1LA1LB_1RC0LA_1LA0RD_1RB---	A fails	V fails: more than 64 tails	A fails at K=11: a cycle outside the glider
+1LA1LB_1RC0LB_1RB0RD_1LA---	V fails: more	V fails: more than 64 tails	V fails: more than 64 tails
+1LA1LB_1RC0LB_1RD---_1RB0LA	A fails	V fails: a visit on a tail does not end	A fails at K=11: a cycle outside the glider
+1LA1LB_1RC0LB_1RD---_1RB0RA	V fails: more	V fails: more than 64 tails	V fails: more than 64 tails
+1LA1LB_1RC0LB_1RD---_1RB1RA	V fails: more	V fails: more than 64 tails	V fails: more than 64 tails
+1LA1LB_1RC0LB_1RD0RA_1RB---	V fails: more	V fails: more than 64 tails	V fails: more than 64 tails
+1LA1LB_1RC0LB_1RD1RA_1RB---	V fails: more	V fails: more than 64 tails	V fails: more than 64 tails
+1LA1LB_1RC0RA_1RD0LC_1RB---	V fails: more	V fails: more than 64 tails	V fails: more than 64 tails
+1LA1RB_1LC0RA_1RA0LD_1LB---	A fails	A fails at K=11: a cycle outside the glider	V fails: more than 64 tails
+1LA1RB_1LC0RB_1LD---_1LB0RA	A fails	A fails at K=11: a cycle outside the glider	V fails: a visit on a tail does not end
+1LA1RB_1LC0RB_1LD0RA_1LB---	A fails	A fails at K=11: a cycle outside the glider	V fails: a visit on a tail does not end
+1LA1RB_1LC0RC_1RD0LC_1RA---	V fails: more	V fails: more than 64 tails	V fails: more than 64 tails
+1LB---_1LC0LA_1RD0LB_1RB0RC	V fails: more	V fails: more than 64 tails	V fails: more than 64 tails
+1LB---_1LC0LB_1RD0LA_1RA0RC	V fails: more	V fails: more than 64 tails	V fails: more than 64 tails
+1LB---_1LC0LB_1RD0LA_1RB0RC	A fails	V fails: more than 64 tails	A fails at K=11: a cycle outside the glider
+1LB---_1LC0LB_1RD0RC_1RC1RA	A fails	A fails at K=11: a cycle outside the glider	V fails: more than 64 tails
+1LB---_1LC0LB_1RD1LA_1RB0RD	A fails	V fails: more than 64 tails	A fails at K=11: a cycle outside the glider
+1LB---_1LC0LB_1RD1RC_1RA0RD	V fails: more	V fails: more than 64 tails	V fails: more than 64 tails
+1LB---_1LC0LD_1RD0LB_1RA0RC	V fails: visit cell	V fails: more than 64 tails	V fails: visit cell graph has a cycle at K=11
+1LB---_1LC0RB_1LA1LD_1RB0RD	V fails: more	V fails: more than 64 tails	V fails: more than 64 tails
+1LB---_1LC0RB_1LA1RD_1RA0RC	A fails	A fails at K=11: a cycle outside the glider	V fails: a visit on a tail does not end
+1LB---_1LC0RB_1LA1RD_1RB0LC	A fails	A fails at K=11: a cycle outside the glider	V fails: more than 64 tails
+1LB---_1LC0RB_1RD0LB_1RA0RC	A fails	V fails: more than 64 tails	A fails at K=11: a cycle outside the glider
+1LB---_1LC0RC_1LD0RB_1RC0LA	V fails: more	V fails: more than 64 tails	V fails: more than 64 tails
+1LB---_1LC0RC_1LD1RD_1LA0RD	A fails	A fails at K=11: a cycle outside the glider	V fails: a visit on a tail does not end
+1LB---_1LC0RD_1LA0LB_1RB1LD	V fails: more	V fails: more than 64 tails	V fails: more than 64 tails
+1LB---_1LC0RD_1LA0LB_1RB1RD	A fails	A fails at K=11: a cycle outside the glider	V fails: more than 64 tails
+1LB---_1LC0RD_1LA1LD_1RB0RB	V fails: more	V fails: more than 64 tails	V fails: more than 64 tails
+1LB---_1LC0RD_1LD0LA_1RB1RB	V fails: more	V fails: more than 64 tails	V fails: more than 64 tails
+1LB---_1LC0RD_1LD1LA_1RB0LC	V fails: more	V fails: more than 64 tails	V fails: more than 64 tails
+1LB---_1LC0RD_1RD0LA_1LA1RB	V fails: more	V fails: more than 64 tails	V fails: more than 64 tails
+1LB---_1LC0RD_1RD0LA_1LC1RB	V fails: a visit	V fails: a visit on a tail does not end	V fails: more than 64 tails
+1LB---_1LC0RD_1RD0LA_1RB0RB	V fails: more	V fails: more than 64 tails	V fails: more than 64 tails
+1LB---_1LC1RB_1LA1LD_1LC0RD	A fails	A fails at K=11: a cycle outside the glider	V fails: more than 64 tails
+1LB---_1LC1RB_1RD0LB_1RA0RC	V fails: more	V fails: more than 64 tails	V fails: more than 64 tails
+1LB---_1LC1RC_1LD0RC_1LA0RB	A fails	A fails at K=11: a cycle outside the glider	V fails: a visit on a tail does not end
+1LB---_1LC1RC_1LD0RC_1LA1RB	A fails	A fails at K=11: a cycle outside the glider	V fails: a visit on a tail does not end
+1LB---_1LC1RC_1LD1RD_1LA0RD	A fails	A fails at K=11: a cycle outside the glider	V fails: a visit on a tail does not end
+1LB---_1LC1RD_1LA0RC_1RB0RB	A fails	A fails at K=11: a cycle outside the glider	V fails: a visit on a tail does not end
+1LB---_1RA0RC_1RB0LD_1LC0RD	V fails: more	V fails: more than 64 tails	V fails: more than 64 tails
+1LB---_1RC0LA_1LD0RB_1LA0RD	V fails: more	V fails: more than 64 tails	V fails: more than 64 tails
+1LB---_1RC0LA_1LD0RB_1LC0RD	V fails: more	V fails: more than 64 tails	V fails: more than 64 tails
+1LB---_1RC0LA_1RD0RC_1LB1LD	V fails: more	V fails: more than 64 tails	V fails: more than 64 tails
+1LB---_1RC0LB_1LD0RB_1LA0LC	V fails: more	V fails: more than 64 tails	V fails: more than 64 tails
+1LB---_1RC0LB_1LD0RC_1RB1LA	A fails	V fails: more than 64 tails	A fails at K=11: a cycle outside the glider
+1LB---_1RC0LB_1RB0RD_1LA0RA	V fails: more	V fails: more than 64 tails	V fails: more than 64 tails
+1LB---_1RC0LB_1RD1RA_1RB1LD	V fails: more	V fails: more than 64 tails	V fails: more than 64 tails
+1LB---_1RC0LC_1LD0RD_1LA0RC	V fails: more	V fails: more than 64 tails	V fails: more than 64 tails
+1LB---_1RC0LD_1LD0RD_1LA0RC	V fails: more	V fails: more than 64 tails	V fails: more than 64 tails
+1LB---_1RC0LD_1RA0RB_1LB0RD	V fails: more	V fails: more than 64 tails	V fails: more than 64 tails
+1LB---_1RC0LD_1RA0RB_1LB1LD	V fails: more	V fails: more than 64 tails	V fails: more than 64 tails
+1LB---_1RC0LD_1RA0RD_1LA0RB	V fails: more	V fails: more than 64 tails	V fails: more than 64 tails
+1LB---_1RC0LD_1RD0RB_1LB0RA	V fails: more	V fails: more than 64 tails	V fails: more than 64 tails
+1LB---_1RC0LD_1RD1RC_1LA0RD	A fails	V fails: more than 64 tails	A fails at K=11: a cycle outside the glider
+1LB---_1RC0RA_1RD1LC_1RB0LD	V fails: more	V fails: more than 64 tails	V fails: more than 64 tails
+1LB---_1RC0RB_1LD1LC_1RB0LA	V fails: more	V fails: more than 64 tails	V fails: more than 64 tails
+1LB---_1RC0RB_1RB0LD_1LA0LC	V fails: visit cell	V fails: more than 64 tails	V fails: visit cell graph has a cycle at K=11
+1LB---_1RC0RC_1LD0RB_1LA0LB	V fails: more	V fails: more than 64 tails	V fails: more than 64 tails
+1LB---_1RC1LB_1LD0RB_1LA0LC	V fails: more	V fails: more than 64 tails	V fails: more than 64 tails
+1LB---_1RC1RB_1LD0RB_1LA0LC	V fails: more	V fails: more than 64 tails	V fails: more than 64 tails
