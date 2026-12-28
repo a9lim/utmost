@@ -460,8 +460,8 @@ were closed meanwhile by other lanes, and none of the first 604 is a hole.
 
 ### 16. The holes outside the open list [ran, kernel]
 
-The 21 holes in orbits outside `4x2-core-open.tsv` (the class run's
-earlier families had them; their certificates failed). Both sweeps on
+The 21 holes in orbits outside `4x2-core-open.tsv` (why the open list
+left them out I did not look into). Both sweeps on
 their 42 sides (jobe, 6 processes, about 8 minutes): **15 pass**, 13 by
 the ranked walk with the 0s or 1s (most at K = 3 with $/+), 2 with `wv`.
 They are rows 705 to 719 of the pass list (Part63 to Part66: 52 CPU-s,
