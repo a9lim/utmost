@@ -278,8 +278,9 @@ category:
 - **b, 2 sides: bouncers on short tails**: `0LB---_0RC0LD_1RB0LC_1LB1LA`
   L (`D` on `10101`) and `1LB---_1LC0RD_1RD0LA_1RB0RB` R (`D` on `1101`,
   `1101101`, ...) run to depth about 2,450 in 3,000,000 steps, the square
-  root of time, filling with 1s. Not cyclers; a bouncer escape would be
-  new.
+  root of time (the second leaves 1s behind it). Not cyclers; a bouncer
+  escape would be new. Their other visits that run long are translated
+  cyclers (depth 600,000 to 1,000,000 in the same time).
 - **c, 17 sides: no regular tail language found** (Nerode rows up to d =
   14 on 8,000/16,000 tails; on two of them d = 9 and 10 give 36 classes
   that agree with the sample, and Extent finds them not closed). Some
