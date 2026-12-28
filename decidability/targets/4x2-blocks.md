@@ -211,3 +211,48 @@ meets that side's glider, which the decider can stop on, and neither
 side's tails are needed (nor the other side's visit cell check). It takes
 both sides passing their walks, though: 5 of the 445 holes do with tails
 left free, 4 of them not already among the five above.
+
+Two more things about that argument and those tails:
+
+- Its proof as written is classical (König: an endless visit has an endless
+  chain of sub-visits). A constructive one, as the families here are (the
+  theorems rest on `propext` and `Quot.sound`), would induct on the visit,
+  and meets the same second sub-visit that breaks the plain length
+  induction. So it is not a small change to `Walk.lean` even for its five.
+- The tail sets are not a few run patterns. Writing every run of three or
+  more copies of a block as `^k`, the first 1,000 tails of 16 sides have
+  109 to 722 shapes and the first 3,000 have 295 to 1,952. The left region
+  keeps a record whose number of segments grows, so shift rules through one
+  run per pattern would not close them; a tail language for these is a
+  finite automaton, with a check that visits map it into itself and end.
+
+## Where this leaves the holes
+
+| idea | holes taken | in Lean |
+|---|---|---|
+| larger tail sets (walk family, cap 1000) | 5 | kernel-checked (scratch module, 110 s); `4x2-walkV-pass.tsv` |
+| a run left out of the ranked walk's count (`walkwr.py`) | 0 of 32 sampled | no |
+| ranked walk on run tokens (`walkw3.py`) | fails both test machines | no |
+| prefixes refined where the walk fails (adaptive K, scratch) | fails all 3 tried | no |
+| two-sided walk, tails dropped | 5 candidates (4 new), not built | no |
+
+Of the 445 (529 less the extent lane's 84): 212 pass W and A on one side
+once tails are left free, so V (a tail argument) is all that stands
+between them and the walk family; 248 have a side with a finite tail set
+where only A fails, and there the K-prefix abstraction is the limit (no
+measure tried on top of it ranks even the real walks). The two groups
+overlap: most machines have one side of each kind.
+
+Emission: `python3 decidability/docket4x2/walkcert.py --emit
+decidability/data/4x2-walk-pass.tsv,decidability/data/4x2-walkref-pass.tsv,decidability/data/4x2-walkK-pass.tsv,decidability/data/4x2-walkV-pass.tsv lean`,
+then `lake build WalkBatch` (the new list's rows carry the cap and steps in
+columns 6 and 7; rows without them keep 64 and 5,000).
+
+## Scratch
+
+Probes and sweeps in the session scratchpad, `lane-blocks/`: `survey.py`
+(walkref on both sides), `behave.py` (random starts), `aonly.py` and
+`aonly2.py` (W and A with tails free), `tailcap.py` (bigger caps),
+`tailshape.py`, `tailclass.py` and `shapes.py` (what the tails look like),
+`emp.py` (rankability of real walks), `pdep.py` (sub-visits per cell
+process), `wrsweep.py` (`walkwr.py` on a sample).
