@@ -760,3 +760,39 @@ Kept as the work went, newest last.
   under 4 GB free: Lake records that chunk as failed and goes on, and a
   later `lake build` at a smaller width builds it. Its list is
   `target/run42/memguard-ended.txt`.
+- **Built** [R], 14:01 on jobe: `lake build M4N2Core M4N2Holes`, "Build
+  completed successfully (15160 jobs)". The chunk build ran 04:12 to 13:54
+  in nine starts (five for emissions, the rest for width and the memory
+  incident), at 12 to 18 processes and nice 19 beside the film and the
+  other lanes; then stage E (`classrun/stageE.sh`) built at 8 processes the
+  seven chunks the guard had ended, their groups, the root (48 s), `ByCore`
+  and `Holes` (10 s each, 13 GB each), 390 s in all. `Part6982` (148 typed
+  rows, 13 carry, 8 trail, 3 walk, one of them the 62 KB term of the walk at
+  cap 1000) took **35 GB and 306 s**; the next largest were 15 GB and less.
+  14,500 chunk builds in all (125 rebuilt after an emission), 426,706
+  process-seconds, about 101 CPU-hours by the last run's ratio of user time
+  to process time (0.85), against 29.4 by the Mac's costs. The oleans of
+  `Generated/M4N2Core` take 75 GB, `lean/.lake` 106 GB in all.
+- **The theorem**: `Decidability.M4N2.ByCore.decidedBy_of_holes`, with 440
+  holes (`decidability/data/4x2-holes.tsv`). `#print axioms`
+  (`classrun/axioms.lean`): `decidedBy_of_holes`, `c4With`,
+  `Generated.M4N2Core.covered`, `upTo_chunks`, `gapFree`, `holes_eq` on
+  `[propext, Classical.choice, Quot.sound]`; `Decidability.M4N2.decide`,
+  `M3N2.ByCore.decide`, `decidedBy`, `c3_correct`, `kind_sound`,
+  `checkRoutes_sound`, `decided_of_covered` on `[propext, Quot.sound]`,
+  `mem_holesOf_of_open` on `[propext]`. The choice comes from one theorem a
+  row files, `Decidability.M4N2.Docket.Zigzag1.decided`: every other hand
+  proof of `4x2-proved.tsv` (42), the 59 split certificates, and samples of
+  the extent and ranked-walk theorems rest on `propext` and `Quot.sound`.
+  It sits in a proof field of `Witness.thm`, so the decider stays
+  computable; a choice-free proof of zigzag 1, or its row dropped (441
+  holes), makes the whole theorem choice-free.
+- **For the next emission**: 393 chunks import an extent part (all 67
+  parts); a change to `Utmost/Extent.lean` rebuilds all of them, the extent
+  parts and the root's dependents. The oleans of the run are on jobe only,
+  so the next emission is a jobe job: about 15 minutes for the extent parts
+  (one alone at 33 GB), 400 to 500 chunks at some 40 a minute, then the
+  root, `ByCore` and `Holes` (about 2 minutes).
+- The whole run, stage A at 03:02 to stage E at 14:01, 11 hours on jobe;
+  about 124 CPU-hours (the plan 4.5, trail terms 4, rank 7, emissions 5.4,
+  family batches 2, the build 101).
