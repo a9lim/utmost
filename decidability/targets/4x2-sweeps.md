@@ -265,3 +265,39 @@ the classes see the run on top and the weights count what breaks it.
 
 Running total: rows 720 to 772, **47 of the 180** machines left after the
 refine lane.
+
+`tailruns.py` (in `docket4x2/`) is that search; on two of the five it gives
+back their rows byte for byte.
+
+### 11. Where the 133 stand [ran]
+
+`4x2-tailsfree-pass.tsv` now holds only the open sides: 136 sides, 133
+machines (less the refine lane's 32 and this lane's 47).
+
+Two more searches on all 136 came back empty (Mac, 10 minutes each):
+`tailruns.py` with the six commonest blocks and their rotations at K = 3,
+and mixed run classes (`free_chain` with two stages, the top run and the
+run below it, read greedily off the sampled tails; window weights of either
+block; K2 1 or 2; K 3, 4; vw; sim 3). Their failures, by side:
+
+| what V' meets | sides |
+|---|---|
+| only "a sub-visit after unbounded growth" | 104 |
+| that and "a call cycle without net descent" | 13 |
+| that and timeouts (8 s) | 11 |
+| "the visit cell graph has a cycle" with others | 8 |
+
+So on nearly all of them a cell process makes a sub-visit after the word
+has grown past every bound the classes can see, at a level where the
+stratum does not go down: the rounds of section 2, where each round turns
+the count at the top into a longer word below and the next round runs over
+it. The measure the extent family offers (stratum, then a weighted sum over
+the word, then extent and potential) has to drop across that sub-visit,
+and with weights read off one or two blocks at the top it does not. Two
+directions that seem open, neither built: weights from a learnt automaton
+over the whole tail language (the `extj.py` search, K to 9, staged for
+jobe in `~/sweeps-lane` with `run.sh`, not run: jobe was full with the
+class run and the film until 13:00 EST), and a lexicographic measure on
+the count of rounds left, which is what the rounds machines actually spend.
+The seven sides of section 3 whose visits never end need something else
+again: a proof that their tails stay outside R.
