@@ -1,0 +1,17 @@
+# The machines of `4x2-lex-pass.tsv` as theorems for `enum emit … proved=`: the modules
+# are those `lexcert.py --emit decidability/data/4x2-lex-pass.tsv lean` writes, the theorems
+# `Generated.ExtentLex.Part<p>.l<i>_decided` (`Utmost/ExtentLex.lean`).
+---0LB_1LB0LC_1LA0RD_1RC1RD	Utmost.ExtentLex.decide Generated.ExtentLex.Part0.l1 Generated.ExtentLex.Part0.l1_cert Generated.ExtentLex.Part0.l1_check	Generated.ExtentLex.Part0.l1_decided	Generated.ExtentLex.Part0
+---0LB_1LC0LD_1LA0RD_1RC1RD	Utmost.ExtentLex.decide Generated.ExtentLex.Part0.l2 Generated.ExtentLex.Part0.l2_cert Generated.ExtentLex.Part0.l2_check	Generated.ExtentLex.Part0.l2_decided	Generated.ExtentLex.Part0
+---0LB_1LC0RD_1LA0LC_1RB1RD	Utmost.ExtentLex.decide Generated.ExtentLex.Part0.l3 Generated.ExtentLex.Part0.l3_cert Generated.ExtentLex.Part0.l3_check	Generated.ExtentLex.Part0.l3_decided	Generated.ExtentLex.Part0
+---0LB_1LC1RB_1RD0LD_1LA0RB	Utmost.ExtentLex.decide Generated.ExtentLex.Part0.l4 Generated.ExtentLex.Part0.l4_cert Generated.ExtentLex.Part0.l4_check	Generated.ExtentLex.Part0.l4_decided	Generated.ExtentLex.Part0
+---1LB_0LC0LD_1RD0RC_1RC0LA	Utmost.ExtentLex.decide Generated.ExtentLex.Part0.l5 Generated.ExtentLex.Part0.l5_cert Generated.ExtentLex.Part0.l5_check	Generated.ExtentLex.Part0.l5_decided	Generated.ExtentLex.Part0
+---1LB_0LC1RC_1LA0RD_1LB1RD	Utmost.ExtentLex.decide Generated.ExtentLex.Part0.l6 Generated.ExtentLex.Part0.l6_cert Generated.ExtentLex.Part0.l6_check	Generated.ExtentLex.Part0.l6_decided	Generated.ExtentLex.Part0
+---1LB_1LC0LA_1RD0LB_1LD0RC	Utmost.ExtentLex.decide Generated.ExtentLex.Part0.l7 Generated.ExtentLex.Part0.l7_cert Generated.ExtentLex.Part0.l7_check	Generated.ExtentLex.Part0.l7_decided	Generated.ExtentLex.Part0
+---1LB_1RC0LD_0LD0RB_0LA1LD	Utmost.ExtentLex.decide Generated.ExtentLex.Part0.l8 Generated.ExtentLex.Part0.l8_cert Generated.ExtentLex.Part0.l8_check	Generated.ExtentLex.Part0.l8_decided	Generated.ExtentLex.Part0
+0LA1RB_1LC1RD_1RD0LC_0RA---	Utmost.ExtentLex.decide Generated.ExtentLex.Part0.l9 Generated.ExtentLex.Part0.l9_cert Generated.ExtentLex.Part0.l9_check	Generated.ExtentLex.Part0.l9_decided	Generated.ExtentLex.Part0
+0LB---_0RC1LC_1RD1LA_1LA0RD	Utmost.ExtentLex.decide Generated.ExtentLex.Part0.l10 Generated.ExtentLex.Part0.l10_cert Generated.ExtentLex.Part0.l10_check	Generated.ExtentLex.Part0.l10_decided	Generated.ExtentLex.Part0
+0LB---_0RC1LC_1RD1LA_1LB0RD	Utmost.ExtentLex.decide Generated.ExtentLex.Part0.l11 Generated.ExtentLex.Part0.l11_cert Generated.ExtentLex.Part0.l11_check	Generated.ExtentLex.Part0.l11_decided	Generated.ExtentLex.Part0
+1LA0RB_1RA0LC_1LB1LD_1LB---	Utmost.ExtentLex.decide Generated.ExtentLex.Part0.l12 Generated.ExtentLex.Part0.l12_cert Generated.ExtentLex.Part0.l12_check	Generated.ExtentLex.Part0.l12_decided	Generated.ExtentLex.Part0
+1LB---_1LC0LB_1RD1LA_1RB0RD	Utmost.ExtentLex.decide Generated.ExtentLex.Part0.l13 Generated.ExtentLex.Part0.l13_cert Generated.ExtentLex.Part0.l13_check	Generated.ExtentLex.Part0.l13_decided	Generated.ExtentLex.Part0
+1LB---_1LC1RC_1LD0RD_0RB0LA	Utmost.ExtentLex.decide Generated.ExtentLex.Part0.l14 Generated.ExtentLex.Part0.l14_cert Generated.ExtentLex.Part0.l14_check	Generated.ExtentLex.Part0.l14_decided	Generated.ExtentLex.Part0

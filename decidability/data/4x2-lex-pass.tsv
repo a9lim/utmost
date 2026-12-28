@@ -1,0 +1,17 @@
+# Sides of 4x2-tailsfree-pass.tsv decided by the extent family with a second stratification (docket4x2/lexcert.py, lean/Utmost/ExtentLex.lean, ../targets/4x2-rounds.md).
+# Columns as in 4x2-extent-pass.tsv: machine, side, K, DFA rows, R, weights, vw, sim. DFA3: the blank word, a word starting with 0, one starting with 1.
+machine	side	K	dfa	R	wt	vw	sim
+---0LB_1LB0LC_1LA0RD_1RC1RD	R	3	((0,2),(1,2),(1,2))	all	((0,0),(1,0),(0,1))	vw	3
+---0LB_1LC0LD_1LA0RD_1RC1RD	R	3	((0,2),(1,2),(1,2))	all	((0,0),(1,0),(0,0))	vw	3
+---0LB_1LC0RD_1LA0LC_1RB1RD	R	3	((0,2),(1,2),(1,2))	all	((0,0),(1,0),(0,1))	vw	3
+---0LB_1LC1RB_1RD0LD_1LA0RB	R	3	((0,2),(1,2),(1,2))	all	((0,0),(0,0),(1,1))	vw	3
+---1LB_0LC0LD_1RD0RC_1RC0LA	L	5	((0,2),(1,2),(1,2))	all	((0,0),(1,0),(0,0))	vw	3
+---1LB_0LC1RC_1LA0RD_1LB1RD	R	3	((0,2),(1,2),(1,2))	all	((0,0),(0,0),(1,0))	vw	3
+---1LB_1LC0LA_1RD0LB_1LD0RC	L	3	((0,2),(1,2),(1,2))	all	((0,0),(1,0),(0,1))	vw	3
+---1LB_1RC0LD_0LD0RB_0LA1LD	L	3	((0,2),(1,2),(1,2))	all	((0,0),(0,0),(1,1))	vw	3
+0LA1RB_1LC1RD_1RD0LC_0RA---	L	3	((0,2),(1,2),(1,2))	all	((0,0),(1,1),(0,0))	vw	3
+0LB---_0RC1LC_1RD1LA_1LA0RD	R	3	((0,2),(1,2),(1,2))	all	((0,0),(1,1),(0,0))	vw	3
+0LB---_0RC1LC_1RD1LA_1LB0RD	R	3	((0,2),(1,2),(1,2))	all	((0,0),(1,1),(0,0))	vw	3
+1LA0RB_1RA0LC_1LB1LD_1LB---	L	3	((0,2),(1,2),(1,2))	all	((0,0),(1,0),(0,1))	vw	3
+1LB---_1LC0LB_1RD1LA_1RB0RD	L	5	((0,2),(1,2),(1,2))	all	((0,0),(0,0),(1,1))	vw	3
+1LB---_1LC1RC_1LD0RD_0RB0LA	R	5	((0,2),(1,2),(1,2))	all	((0,0),(1,0),(1,1))	vw	3
