@@ -270,3 +270,58 @@ list (after the 559, so that the parts already built stay as they are):
 604 rows, 49 parts. `lake build ExtentBatch` on the 7 new or changed parts:
 20 s wall, 127 CPU-s; **all 604 pass**. From scratch the batch is about
 1,330 CPU-s (22 CPU-minutes), 4 minutes wall on an M5 Max, peak 33 GB.
+
+## Second lane: extent visits with a ranked walk (2026-12-28, after the merge)
+
+### 11. Where the combination can help [ran]
+
+Against `4x2-core-open.tsv` on main (629 rows, 617 without a hand proof),
+by side, the walk family's verdict (walkref) against the extent family's
+(the last candidate of `--search`):
+
+| walk \ extent | V' fails | A fails | W fails |
+|---|---|---|---|
+| V fails (more than 64 tails) | 589 | 171 | 14 |
+| V fails (a visit does not end) | 122 | 3 | |
+| A fails | 55 | 269 | |
+| W fails | | | 11 |
+
+So 422 of the open machines have a side where the extent family proves the
+visits end and only its walk abstraction fails (202 left, 183 right, 37
+both): 443 sides. On 174 of them (143 machines) the walk family cannot
+prove the visits end, so the extent visits are new there; on the other 269
+both families have the visits and both walks fail (the ranked walk of
+`WalkW` among them).
+
+Plain extent at larger K is not the way: K = 7, 9, 11 with every candidate
+(30 s a try) took 1 of the first 31 of the 174 (at K = 11, 9 classes, cost
+95,130).
+
+### 12. The ranked walk on extent words, with a weighted measure [ran, hand]
+
+`WalkW`'s idea on the extent family's words: every outcome of the table
+carries an upper bound `d` on the change of a measure of the part below the
+prefix, and a cycle of the walk outside the glider is allowed if every
+round has a negative sum. Prototype: `extw.py` (scratch; to go into
+`extcert.py`).
+
+The measure need not be the 1s. Since the extent family reads the part
+below with a reverse automaton anyway, any weight per cell and class of
+what lies beneath it composes: `μ(x :: V) = μ(V) + wt[cls V][x]` with
+`wt[0][0] = 0`, so `μ` ignores trailing blanks and is never negative.
+Reading the first cell of an empty prefix moves `wt[l2][x]` into the
+prefix (the heads of `([], l)` are `(x, ([], l2))`, so `l2` is known), a
+cut at `K` moves `μ` of the cut cells over the class below, and the blank
+word's outcome carries `μ` of what lies past its full key. Weights tried:
+the 1s (`WalkW`'s), the 0s inside the support (`wt[l][0] = 1` for `l ≠ 0`),
+the extent (both), and 1s + 2 * 0s.
+
+By hand on `---0LB_1LC1LA_0LD0LC_1RD1RB` (left): from B over blanks the
+visit from C turns the top run of 1s into 0s, D turns them back and absorbs
+what is below: `B: 1^k 0 0 Y -> B: 1^(k+3) Y`. The 1s below the prefix
+rise by 3 a round; the 0s inside the support fall by 2. With the 0s it
+passes at K = 5 (4 classes learnt from the visits, one ranked cycle).
+
+On the first 8 of the 174: 4 pass, all with the 0s, at K = 3 or 5 (none
+with the 1s). A sweep over all 443 sides is running on jobe (K = 3, 5, 7,
+every candidate class structure, the four weights, 20 s a try).
