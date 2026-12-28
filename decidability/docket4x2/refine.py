@@ -10,10 +10,14 @@ rank. This script picks the patterns and lands the results
 (`decidability/targets/4x2-neither.md`, section 3).
 
     refine.py --blocks SPEC              periodic blocks seen in sweeps
-    refine.py --search SPEC TLIMIT MAXC CERTS
-                                         try patterns until a rank is found;
-                                         one line out, the certificate
-                                         appended to CERTS
+    refine.py --search SPEC TLIMIT MAXC CERTS [CONFLICTS]
+                                         try the first MAXC patterns until a
+                                         rank is found, each within TLIMIT
+                                         seconds and CONFLICTS solver
+                                         conflicts (so that a loaded machine
+                                         finds what an idle one does); one
+                                         line out, the certificate appended
+                                         to CERTS
     refine.py --emit CERTS PROVED ROOT   split modules of every certificate
                                          under ROOT/Generated/M4N2Refine, the
                                          theorems listed in PROVED, and
@@ -103,10 +107,15 @@ def rots(u):
 
 
 def candidates(spec, bl=None):
+    """The patterns to try, likeliest first: each of the commonest blocks as
+    it was seen, on the right and on the left; then their other rotations;
+    then a standard list; then both sides at once."""
     bl = blocks(spec) if bl is None else bl
     out = []
     for u in bl[:3]:
-        for v in rots(u):
+        out += ['A:[0](%s)*' % u, 'A:(%s)*[0]' % u]
+    for u in bl[:3]:
+        for v in rots(u)[1:]:
             out += ['A:[0](%s)*' % v, 'A:(%s)*[0]' % v]
     for u in ['1', '10', '100', '110']:
         for v in rots(u):
@@ -125,13 +134,14 @@ def candidates(spec, bl=None):
     return seen
 
 
-def search(spec, tlimit, maxc, certs):
+def search(spec, tlimit, maxc, certs, conflicts=None):
     bl = blocks(spec)
     cands = candidates(spec, bl)[:maxc]
+    extra = ['--conflicts', str(conflicts)] if conflicts else []
     for i, c in enumerate(cands):
         t0 = time.time()
         r = subprocess.run([UTMOST, 'rank', spec, '--refine', c, '--time-limit', str(tlimit),
-                            '--certs-out', certs], capture_output=True, text=True)
+                            '--certs-out', certs] + extra, capture_output=True, text=True)
         txt = r.stdout + r.stderr
         if 'rank found and checked' in txt:
             line = [l for l in txt.splitlines() if 'rank found' in l][0]
@@ -162,7 +172,7 @@ if __name__ == '__main__':
     if a[1] == '--blocks':
         print(' '.join(blocks(a[2])))
     elif a[1] == '--search':
-        print(search(a[2], a[3], int(a[4]), a[5]), flush=True)
+        print(search(a[2], a[3], int(a[4]), a[5], a[6] if len(a) > 6 else None), flush=True)
     elif a[1] == '--emit':
         emit(a[2], a[3], a[4])
     else:

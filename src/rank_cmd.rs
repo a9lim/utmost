@@ -59,7 +59,7 @@ pub fn rank_machine(
     effort: &rank::Effort,
     max_splits: usize,
 ) -> Option<Ranked> {
-    rank_machine_exempting(surveyor, table, split, effort, max_splits, None, None)
+    rank_machine_exempting(surveyor, table, split, effort, max_splits, Given::default())
 }
 
 /// The rank search over `cert`, with the classes of `exempt` excused if it
@@ -99,6 +99,16 @@ fn search_exempting(
     (cert, Some(e), found)
 }
 
+/// What a rank search over one machine is given besides the machine: a set
+/// exempted from the rank, a pattern to refine the side automata by, and a
+/// closed set to use in place of the searched ones.
+#[derive(Clone, Copy, Default)]
+pub struct Given<'a> {
+    pub exempt: Option<&'a Mitm>,
+    pub refine: Option<&'a Mitm>,
+    pub closed: Option<&'a Mitm>,
+}
+
 /// As [`rank_machine`], with the rank asked to fall only at steps between
 /// configurations outside both the closed set and `exempt`, a set of
 /// configurations known to halt or enter the closed set. The certificate
@@ -110,9 +120,31 @@ pub fn rank_machine_exempting(
     split: decide::Effort,
     effort: &rank::Effort,
     max_splits: usize,
-    exempt: Option<&Mitm>,
-    refine: Option<&Mitm>,
+    given: Given,
 ) -> Option<Ranked> {
+    let Given {
+        exempt,
+        refine,
+        closed,
+    } = given;
+    if let Some(c) = closed {
+        // A closed set given as patterns: the only candidate, used even if
+        // some small start configuration neither halts nor enters it (the
+        // rank search then fails on that configuration's transitions).
+        if !c.check(table) {
+            return None;
+        }
+        let audit = decide::audit(table, c, split.max_span, split.max_steps);
+        let (cert, exempt, found) = search_exempting(table, c.clone(), exempt, refine, effort);
+        return Some(Ranked {
+            cert,
+            exempt,
+            source: "given".to_string(),
+            audit,
+            found,
+            tried: 1,
+        });
+    }
     let mut first: Option<Ranked> = None;
     let mut tried = 0;
     for (source, cert) in decide::candidates(surveyor, table, split) {
@@ -249,8 +281,8 @@ const USAGE: &str = "usage: utmost rank <SPEC> | <M> <N> [--from FILE] [--out FI
                    [--file-chunks J] [--split-weight W] [--row-weight W]
                    [--family-term TERM]
                    [--family-import MODULE]... [--proved FILE]... [--allow-missing]
-                   [--exempt PATTERN]... [--refine PATTERN]... [--time-limit SECONDS]
-                   [--split-out FILE]
+                   [--exempt PATTERN]... [--refine PATTERN]... [--closed PATTERN]...
+                   [--time-limit SECONDS] [--split-out FILE]
 
 Find a closed regular set of configurations that never halt (as `utmost
 decide` does) and a rank that falls at every step outside it: a list of
@@ -272,7 +304,9 @@ emitted theorem takes as a hypothesis that every configuration of the patterns
 halts or enters the closed set. --refine (one machine only, may be repeated)
 takes the closed set over the product of its side automata and those of the
 pattern, with nothing more marked: the rank reads the tape through both, and
-the certificate is an ordinary one. With one machine, --certs-out appends its
+the certificate is an ordinary one. --closed (one machine only, may be
+repeated) gives the closed set itself, the union of the patterns, in place of
+the searched ones; it has to pass its check. With one machine, --certs-out appends its
 certificate, if a rank is found, in the format --certs reads. For a class, do
 so for every machine with a halting transition (every K-th with --sample, the
 I-th of K parts with --slice) and report the counts; --out lists the machines
@@ -385,6 +419,7 @@ pub fn run(args: &[String]) -> Result<(), String> {
     let mut proved_files: Vec<String> = Vec::new();
     let mut exempt: Vec<String> = Vec::new();
     let mut refine: Vec<String> = Vec::new();
+    let mut closed: Vec<String> = Vec::new();
     let mut time_limit: Option<f64> = None;
     let mut split_out: Option<String> = None;
     while i < args.len() {
@@ -428,6 +463,7 @@ pub fn run(args: &[String]) -> Result<(), String> {
             "--lean-root" => lean_root = Some(val.clone()),
             "--exempt" => exempt.push(val.clone()),
             "--refine" => refine.push(val.clone()),
+            "--closed" => closed.push(val.clone()),
             "--time-limit" => {
                 time_limit = Some(
                     val.parse::<f64>()
@@ -480,11 +516,12 @@ pub fn run(args: &[String]) -> Result<(), String> {
                 lean: lean.as_deref(),
                 exempt: &exempt,
                 refine: &refine,
+                closed: &closed,
                 certs_out: certs_out.as_deref(),
             },
         );
     }
-    if !exempt.is_empty() || !refine.is_empty() {
+    if !exempt.is_empty() || !refine.is_empty() || !closed.is_empty() {
         return Err("--exempt goes with one machine".into());
     }
     if split_out.is_some() && (lean.is_none() || lean_root.is_none() || cert_files.is_empty()) {
@@ -1123,6 +1160,7 @@ struct OneOutput<'a> {
     lean: Option<&'a str>,
     exempt: &'a [String],
     refine: &'a [String],
+    closed: &'a [String],
     certs_out: Option<&'a str>,
 }
 
@@ -1138,6 +1176,7 @@ fn one(
         lean,
         exempt,
         refine,
+        closed,
         certs_out,
     } = out;
     let machine = table.to_machine();
@@ -1150,6 +1189,14 @@ fn one(
     let clock = Instant::now();
     let given = pattern::parse_all(table.m as usize, table.n as usize, exempt)?;
     let refined = pattern::parse_all(table.m as usize, table.n as usize, refine)?;
+    let closed_given = pattern::parse_all(table.m as usize, table.n as usize, closed)?;
+    if let Some(c) = &closed_given {
+        if !c.check(table) {
+            return Err(format!(
+                "{spec}: the closed set given by --closed fails its check (it is not closed, or holds a halting class)"
+            ));
+        }
+    }
     let mut surveyor = Surveyor::new(table.n, split.max_steps).with_max_states(learn_states);
     let r = rank_machine_exempting(
         &mut surveyor,
@@ -1157,8 +1204,11 @@ fn one(
         split,
         effort,
         max_splits,
-        given.as_ref(),
-        refined.as_ref(),
+        Given {
+            exempt: given.as_ref(),
+            refine: refined.as_ref(),
+            closed: closed_given.as_ref(),
+        },
     )
     .ok_or_else(|| {
         if effort.out_of_time() {
@@ -1329,8 +1379,10 @@ mod tests {
             split,
             &rank::Effort::default(),
             1,
-            given.as_ref(),
-            None,
+            Given {
+                exempt: given.as_ref(),
+                ..Given::default()
+            },
         )
         .expect("no closed set");
         let audit = audit_exempt(
@@ -1400,8 +1452,10 @@ mod tests {
             split,
             &rank::Effort::default(),
             1,
-            None,
-            refine.as_ref(),
+            Given {
+                refine: refine.as_ref(),
+                ..Given::default()
+            },
         )
         .expect("no closed set");
         assert!(r.found.complete(), "no rank over the refined automata");

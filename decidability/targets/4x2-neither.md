@@ -73,3 +73,34 @@ format `--certs` reads, which is what the class run's `certs=` takes.
 - Patterns that do not help it: `A:.*[.](10)*`, `A:(01)*[.]` (no rank).
   `A:1*(01)*[0](10)*` and `A:(1|01)*[0](1|10)*` also give ranks.
 
+### 4. The pipeline, and a sweep over the 142 [ran, kernel]
+
+- `decidability/docket4x2/refine.py`: `--blocks` (periodic blocks of period
+  1 to 4 seen at the turns of long sweeps, commonest first), `--search`
+  (patterns likeliest first: each common block as seen, on the right
+  `A:[0](u)*` and on the left `A:(u)*[0]`, then other rotations, a standard
+  list, both sides at once), `--emit` (`utmost rank 4 2 --certs FILE
+  --split-out PROVED --lean Generated.M4N2Refine --lean-root lean`, then
+  `lean/RefineBatch.lean` importing every split module). Lake target
+  `RefineBatch`.
+- The first three certificates through it: `lake build RefineBatch` (33
+  jobs, 7 s wall), and `#print axioms` on the three `decided` theorems
+  gives `[propext, Quot.sound]`.
+- A time limit makes the search depend on the load: on a loaded jobe (load
+  24 on 24 cores) with 15 s a pattern, two machines that passed on the Mac
+  at 20 s (`---0LB_1LC1LB_0RD1RD_1LA1RC` with `A:(1)*[0]`,
+  `---0LB_1LC0RC_1RB0LD_1LA1RD` with `A:(110)*[0]`) failed. The sweep now
+  bounds each try by solver conflicts (`--conflicts 250000`, time limit
+  900 s), so what it finds does not depend on the machine it runs on.
+- Successes so far all come at the first or second pattern, the commonest
+  block as seen (`10`, `1`, `01`, `110`).
+- `utmost rank --closed PATTERN...` (new): the closed set given as a union
+  of patterns in place of the searched ones, for machines whose learnt
+  closed set is much larger than the behaviour needs. On the two-sided
+  bouncer `---0LB_1LC0RB_1RD0LD_1LA0RC` (`(10)^k` growing at both ends) the
+  learnt set has 45 x 16 side states and 5,760 classes, and the rank search
+  stops with 931 transitions left whatever `--max-span` is. Its bouncer
+  needs parity: from `A:(10)^a[1]...` the next `A` is at `(10)^(a-2)`, and
+  `B:1[0](01)^k` (a = 1) halts, so a closed set written with `(10)*` alone
+  is not closed (`closecheck.py`, scratch, finds the leak).
+
