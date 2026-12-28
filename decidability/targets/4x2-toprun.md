@@ -83,6 +83,13 @@ here the rank would have to count the work left in a counter (a carry that
 runs through a word the length of the counter), which a small weighted
 automaton found by search does not. Not pursued further on the Mac.
 
+The `utmost` binary used here was built from the N lane's `rank_cmd.rs`
+on top of the search of 3f19bf2 (12-25), which loses ranks that the
+search of e20d855 finds (counters that need a 3 x 3 level, ranks on a
+later closed set); main restored the old search at 9ab8a9f. So the 0 of
+12 is a result about the regressed search. The N lane's run of the old
+search over all 282 holes on jobe covers the T and AT machines too.
+
 ### 4. In Lean: the four of section 1 [lean, kernel]
 
 `docket4x2/growcert.py` is the generator (`learn`, the growth-labelled
@@ -254,3 +261,48 @@ Quot.sound]` on every `_decided`. Superseded by section 9's batch.
   `data/4x2-tail-proved.tsv`.
 - **The N lane.** None of the 30 machines of its `4x2-refine-proved.tsv`
   is a T or AT machine, so nothing here is proved twice.
+
+### 10. What the 64 left lack [ran, hand]
+
+`data/4x2-toprun-open.tsv` lists them, one side each (52 AT, 12 T), by
+category:
+
+- **a, 4 sides: visits that push a word of unbounded length** ahead of
+  them (section 6): `---0LB_1LC0LC_1LA0RD_1RD1RC` R,
+  `---0LB_1LC1LB_1LA0RD_1RD1RC` R, `0LA0LB_1LA0RC_1RD---_1RB0RB` R,
+  `1LB---_0RC0LD_1RB0LA_0LB0LC` L. Those visits never end, and V as the
+  walk family states it is false; they need a decider that recognizes a
+  nested repeat (a visit from `(q, W)` inside a visit from `(q, W)`, W
+  the whole word below, which is sound by determinism and finite to test
+  at run time), and a V' that can certify it on an abstract key.
+- **b, 2 sides: bouncers on short tails**: `0LB---_0RC0LD_1RB0LC_1LB1LA`
+  L (`D` on `10101`) and `1LB---_1LC0RD_1RD0LA_1RB0RB` R (`D` on `1101`,
+  `1101101`, ...) run to depth about 2,450 in 3,000,000 steps, the square
+  root of time, filling with 1s. Not cyclers; a bouncer escape would be
+  new.
+- **c, 17 sides: no regular tail language found** (Nerode rows up to d =
+  14 on 8,000/16,000 tails; on two of them d = 9 and 10 give 36 classes
+  that agree with the sample, and Extent finds them not closed). Some
+  are sparse: on `0LB---_1LC0RD_0LD1LA_0RB1RB` R and
+  `1LA1LB_0LC---_1LA0RD_0RC1RC` R there are 2 to 11 tails of each length,
+  read from the far end `11 (0111)^a` with blocks turned to `1111` and a
+  short top. There a visit on `1^k` writes the k 1s back with a 0 after
+  every third (`B` on `1^11` gives `110111011110110`), a spreading
+  transduction; iterated, the lengths of the parts are tied, which no
+  DFA counts.
+- **d, 41 sides: a tail DFA (3 to 33 classes, most 3 to 5), and Extent
+  and ExtentLex fail with it**: "a sub-visit after unbounded growth" on
+  24, the weight rising on a cycle on 4, a timeout at K = 9 and 11 on
+  11, not closed on 2. On the small DFAs the tail language is nearly
+  every word (L = 5 to 13 where the samples agree), so the classes add
+  little and these are the real counters: a cell visits `X`, which
+  grows by a count, then visits what that left. Section 7's survey has
+  the measure such a side needs (ext then the top run, or the word's
+  value read from the far end) on about 25 of them; neither is in any
+  Lean family yet.
+
+Collatz-like: none seen. The probes that would show one (the tail
+languages, the visit functions on the first tails of the sparse sides,
+the pushed words, the long visits) show counters, spreading transductions,
+translated cyclers and bouncers; nothing that iterates an affine map on
+residue classes, expanding on some and contracting on others.

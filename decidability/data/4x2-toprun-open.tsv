@@ -1,0 +1,71 @@
+# The 64 machines of groups T and AT (4x2-holes-groups.tsv) that 4x2-grow-pass.tsv and 4x2-tail-pass.tsv leave open, one
+# side each, by what they lack (../targets/4x2-toprun.md section 10): a, visits on tails that push a word of unbounded
+# length ahead of them (they never end, and no finite list of cyclers covers them); b, visits on short tails that
+# bounce (depth growing as the square root of time); c, no regular tail language found (Nerode rows up to d = 14 on
+# 16,000 tails); d, a tail DFA with which Extent and ExtentLex still fail. Columns: machine, side, group, category,
+# classes of the tail DFA (none: not found), the longest word a visit was seen to push (300 tails), the commonest verdict.
+machine	side	group	cat	classes	pushW	verdict
+---0LB_1LC0LC_1LA0RD_1RD1RC	R	AT	a	5	13	V' fails: the weight may rise on a cycle
+---0LB_1LC1LB_1LA0RD_1RD1RC	R	AT	a	9	19	V' fails: a call cycle without net descent
+0LA0LB_1LA0RC_1RD---_1RB0RB	R	AT	a	none	12	no DFA to d=14
+1LB---_0RC0LD_1RB0LA_0LB0LC	L	AT	a	4	18	V' fails: a sub-visit after unbounded growth o
+0LB---_0RC0LD_1RB0LC_1LB1LA	L	AT	b	4	1	V' fails: a visit on a short word does not end
+1LB---_1LC0RD_1RD0LA_1RB0RB	R	T	b	6	1	V' fails: a visit on a short word does not end
+---0LB_0LC1LB_1LA0RD_1RD1RC	R	AT	c	none	1	no DFA to d=14
+---0LB_0LC1LC_1RD0LA_1RC0RC	L	AT	c	none	4	no DFA to d=14
+---0LB_1LC0LD_1LA0RD_1RD1RC	R	AT	c	none	1	no DFA to d=14
+---0LB_1RC0LD_1RB0RC_0LC1LA	L	AT	c	none	2	no DFA to d=14
+---1LB_1LC1RD_1LD0LB_1LA0RB	R	AT	c	none	2	no DFA to d=14
+0LA0LB_1LA0RC_1RD---_1RB0RD	R	AT	c	none	11	no DFA to d=14
+0LA0RB_1RA0LC_1LD---_1LB0LD	L	AT	c	none	1	trivial DFA (L=5), unbounded growth
+0LB---_1LC0LB_1RD0LA_0RC0RD	L	AT	c	none	0	no DFA to d=14
+0LB---_1LC0RD_0LD1LA_0RB1RB	R	AT	c	none	0	DFA at large d, not closed
+0LB---_1LC0RD_1LB0LA_1LC1RB	R	AT	c	none	6	no DFA to d=14
+0LB---_1LC0RD_1RD0LD_1LA0RB	R	T	c	none	1	no DFA to d=14
+1LA0LB_0LC---_0RD0RA_1RC0RC	L	T	c	none	1	no DFA to d=14
+1LA0LB_1LC0RD_0LA---_0RB1RD	R	AT	c	none	0	no DFA to d=14
+1LA1LB_0LC---_1LA0RD_0RC1RC	R	AT	c	none	0	DFA at large d, not closed
+1LB---_0LC1LC_1RD0LA_0RC0RD	L	AT	c	none	0	no DFA to d=14
+1LB---_1LC0RC_0RD0LA_0RB1RB	R	T	c	none	0	no DFA to d=14
+1LB---_1RC0RB_1LD1RA_0LC0LD	R	AT	c	none	0	no DFA to d=14
+---0LB_1RC1RD_0RC1RB_1LA0LD	L	T	d	14	0	V' fails: a visit on a tail leaves a word that
+0LB---_0LC1LA_1RD0LA_0RC0RD	L	AT	d	19	0	V' fails: a visit on a tail leaves a word that
+---0LB_1RC0LD_0RB1RB_1LB0LA	L	AT	d	4	0	timeout
+---0LB_1RC0LD_1RB0RB_0LA1LB	L	AT	d	4	0	timeout
+---1LB_1LA0LC_1RD0LC_0RC0LA	L	AT	d	4	0	timeout
+---1LB_1LA1LC_1RD0LC_0RC0LA	L	AT	d	4	0	timeout
+---1LB_1LA1RC_1RD0LC_0RC0LA	L	AT	d	4	0	timeout
+---1LB_1RC0LB_0RB0LD_1LA1LD	L	AT	d	4	0	timeout
+0LA1LB_1RC0LA_1RB0RD_0RB---	L	AT	d	5	5	timeout
+1LA0LB_0LC0RD_1LA---_0RB1RD	R	AT	d	33	0	timeout
+1LA0RB_1LC1RA_0LD---_0LA0LC	R	AT	d	3	8	timeout
+1LB---_1LC0LA_1LB0RD_0RB1RC	R	AT	d	7	6	timeout
+1LB---_1LC0RD_0LB1LA_1RB0RB	R	AT	d	4	7	timeout
+---0LB_0LC1LC_1RD0LA_1RC0RD	L	AT	d	5	4	V' fails: a sub-visit after unbounded growth o
+---0LB_1LB0LC_1LA0RD_1RD1RC	R	AT	d	5	3	V' fails: a sub-visit after unbounded growth o
+---0LB_1LC1RD_1RB0LD_1LA0RB	R	AT	d	4	6	V' fails: a sub-visit after unbounded growth o
+---0LB_1LC1RD_1RB1LD_1LA0RB	R	AT	d	6	6	V' fails: a sub-visit after unbounded growth o
+---1LB_0LA1RC_1RD0LC_0RC1LA	L	AT	d	4	0	V' fails: a sub-visit after unbounded growth o
+---1LB_0LC0LB_1LA0RD_1RC1RD	R	AT	d	4	0	V' fails: a sub-visit after unbounded growth o
+---1LB_0RC1RD_1RB0LC_1LA0LD	R	T	d	3	1	V' fails: a sub-visit after unbounded growth o
+---1LB_0RC1RD_1RB1RC_1LA0LD	R	T	d	3	1	V' fails: a sub-visit after unbounded growth o
+---1LB_1LC0RD_0LC1LA_0RB1RD	R	AT	d	3	0	V' fails: a sub-visit after unbounded growth o
+---1LB_1LC0RD_1LA0LC_1RD1RB	R	AT	d	3	1	V' fails: a sub-visit after unbounded growth o
+---1LB_1RC0LB_0RB0LD_1LA0LD	L	AT	d	4	0	V' fails: a sub-visit after unbounded growth o
+---1LB_1RC0LB_0RB1LD_0LA0LD	L	AT	d	4	0	V' fails: a sub-visit after unbounded growth o
+---1LB_1RC1LD_1RD0RB_0LA0LB	L	AT	d	4	2	V' fails: a sub-visit after unbounded growth o
+0LA0LB_1RB0RC_0RD---_1LA0RB	R	T	d	3	1	V' fails: a sub-visit after unbounded growth o
+0LA0LB_1RB0RC_0RD---_1LA1RA	R	T	d	3	1	V' fails: a sub-visit after unbounded growth o
+0LA1LB_1LA0RC_0RD1RC_0RB---	R	AT	d	3	0	V' fails: a sub-visit after unbounded growth o
+0LA1LB_1RC0LA_1RA0RD_1RB---	L	AT	d	5	1	V' fails: a sub-visit after unbounded growth o
+0LB---_0RC0LD_1RB0LA_1LB0LC	L	AT	d	4	0	V' fails: a sub-visit after unbounded growth o
+0LB---_1LC1RD_1LA0RD_1RB0RC	R	AT	d	5	0	V' fails: a sub-visit after unbounded growth o
+1LA0LB_0LC---_0RA1RD_0RD0RC	R	T	d	3	1	V' fails: a sub-visit after unbounded growth o
+1LA0LB_0LC---_0RA1RD_1LD0RC	R	T	d	3	5	V' fails: a sub-visit after unbounded growth o
+1LA0LB_0LC---_1LA0RD_0RD1RC	R	AT	d	5	1	V' fails: a sub-visit after unbounded growth o
+1LA0LB_1RC0LA_0RD1RA_1RB---	L	AT	d	5	1	V' fails: a sub-visit after unbounded growth o
+1LB---_0RC0LD_1RB0LA_0LC0RC	L	T	d	3	1	V' fails: a sub-visit after unbounded growth o
+---1LB_1RC0LD_0RB0LD_1LA0LB	L	AT	d	4	8	V' fails: the weight may rise on a cycle
+---1LB_1RC0LD_0RB1RC_1LA0LB	L	AT	d	4	9	V' fails: the weight may rise on a cycle
+1LA0RB_1LC1RA_0LD---_0RA0LC	R	AT	d	3	6	V' fails: the weight may rise on a cycle
+1LA0RB_1LC1RA_0LD---_1LA0LC	R	AT	d	3	7	V' fails: the weight may rise on a cycle
