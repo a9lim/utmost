@@ -219,10 +219,36 @@ of 3 to 5 classes, read on short lengths (L = 5 to 13 where the samples
 stop agreeing): there the tail language is close to every word, and the
 classes add nothing to DFA2.
 
-In Lean: `tailcert.py` (search, emit, proved) writes the 10 as
-`Generated/ExtentTail/Part0..9` (6.3 MB in all, the largest 1.5 MB), and
-`lake build ExtentTailBatch` checks them on the Mac in 2 min 40 s wall,
-626 CPU-s (the largest part 158 s). `#print axioms` on
-`Generated.ExtentTail.Part<i>.t<i+1>_decided` gives `[propext,
-Quot.sound]` for all ten. Rows: `data/4x2-tail-pass.tsv`,
-`data/4x2-tail-proved.tsv`.
+In Lean: first 10 machines, `Generated/ExtentTail/Part0..9`, 6.3 MB,
+`lake build ExtentTailBatch` 2 min 40 s wall, 626 CPU-s, `[propext,
+Quot.sound]` on every `_decided`. Superseded by section 9's batch.
+
+### 9. A wider learner, the cycler window, smaller certificates [ran, lean, kernel]
+
+- **Learner.** A word outside the sample's suffix closure has the dead row
+  (the closure is closed under taking the tail), so the Nerode rows are
+  needed only for sampled words: with that, 4000/8000 tails, L up to 22 and
+  d up to 10 cost seconds. On the 67 sides left after section 8 this
+  finds 3 more (`---0LB_1LC1RD_1LA0RD_1RB1RC` R, 9 classes;
+  `0LA0RB_1LC0RA_0LD---_1RD1LB` L, 7; `1LB---_1LC0RD_1RD0LA_1LA1RB` L,
+  14 classes at d = 7, where every d up to 6 gives rows that are no DFA:
+  the top cells of its tails are free for longer). 18 sides still have no
+  DFA that matches the sample up to d = 10; 49 have one and fail.
+- **Window.** extcert's cycler window (WIN) was 20 for all of section 8.
+  With the default 8 every pass but one still passes; the one,
+  `1LB---_1LC0LB_1RD0LC_0RC1RA` L, has a visit that pushes a 9-cell word
+  (section 6) and needs 20. The window is now a column of the pass list.
+- **Kernel cost.** `0LA0RB_1LC0RA_0LD---_1RD1LB` L at K = 9, sim 9 (0.9
+  MB, four translated cyclers of period 68) went past 55 GB of memory in
+  6 minutes, with window 20 and again with 8 (killed at 31 GB). So the
+  search now takes, after a pass, the smallest (K, sim) of
+  (5, 3) ... (9, 7) that also passes, by cost: most sides pass at K = 5,
+  sim 3 once the classes are the tail language, and that side at K = 5,
+  sim 5 (cost 4,089 against 23,004). The 13 certificates come to 3.2 MB.
+- **In Lean.** `lake build ExtentTailBatch` on the Mac: 1 min 44 s wall,
+  383 CPU-s, at most 12 GB for one part, the slowest part 103 s.
+  `#print axioms` on all 13 `Generated.ExtentTail.Part<p>.t<i>_decided`
+  gives `[propext, Quot.sound]`. Rows: `data/4x2-tail-pass.tsv` (13),
+  `data/4x2-tail-proved.tsv`.
+- **The N lane.** None of the 30 machines of its `4x2-refine-proved.tsv`
+  is a T or AT machine, so nothing here is proved twice.

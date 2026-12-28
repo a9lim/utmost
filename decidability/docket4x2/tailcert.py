@@ -22,16 +22,21 @@ python3 tailcert.py --emit FILE LEANROOT [BUDGET]  Lean modules Generated/Extent
 python3 tailcert.py --proved FILE [BUDGET]         the proved list for `enum emit ... proved=`
 
 Rows of the pass list are extcert.py's (machine, side, K, DFA rows, R, weights, vw, sim), then the
-family (`extent`: Utmost.Extent, `lex`: Utmost.ExtentLex), the number of classes, the length the
-DFA was read on, d, and the seconds the search took. The certificates are plain Extent and
-ExtentLex certificates: no new Lean.
+family (`extent`: Utmost.Extent, `lex`: Utmost.ExtentLex), the cycler window, the number of
+classes, the length the DFA was read on, d, and the seconds the search took. The certificates are
+plain Extent and ExtentLex certificates: no new Lean.
 
-The analysis runs with a cycler window of 20 cells over 20,000 steps (extcert's WIN and STEPS);
-the escapes it finds are part of the certificate, so --emit sets the same.
+The cycler window is extcert's WIN (with STEPS at 20,000): the translated cyclers the analysis
+finds as escapes are part of the certificate, so --emit sets each row's. The search tries the
+default 8 first and 20 after: a visit on a short word that pushes a word of 9 cells ahead of it is
+an escape only with the wider window, and a wide window can cost the kernel much more (one
+certificate of 0.9 MB with 20-cell cyclers took over 55 GB and 6 minutes unfinished; with 8 it
+needs none).
 """
 import sys, os, time, signal, itertools, collections
 import extcert as E
-E.WIN, E.STEPS = 20, 20000
+E.STEPS = 20000
+WINS = (8, 20)
 import lexcert as LX
 from walkabs import mirror, table
 
@@ -45,7 +50,7 @@ def lang(T, lent, N, maxlen=40):
     return S
 
 
-def stable_len(S1, S2, cap=18):
+def stable_len(S1, S2, cap=22):
     """the longest L such that both samples hold the same number of words of each length up to L"""
     c1 = collections.Counter(len(u) for u in S1); c2 = collections.Counter(len(u) for u in S2)
     L = 0
@@ -58,8 +63,8 @@ def nerode(S, L, d, n=2):
     of e u, for every word e of up to d cells; blank alone, a dead class; None if the rows do not
     make a DFA (two words of one class reach different classes by one cell)"""
     Es = [e for k in range(d + 1) for e in itertools.product(range(n), repeat=k)]
-    U = [()] + [u for k in range(1, L - d + 1) for u in itertools.product(range(n), repeat=k)
-                if u[-1] != 0]
+    # S is closed under taking the tail, so a word outside it has the dead row
+    U = sorted((u for u in S if len(u) <= L - d), key=lambda u: (len(u), u))
     ids = {('blank',): 0}; cls = {}
     for u in U:
         key = ('blank',) if u == () else tuple(E.norm(e + u) in S for e in Es)
@@ -69,7 +74,9 @@ def nerode(S, L, d, n=2):
     for u in U:
         for x in range(n):
             v = E.norm((x,) + u)
-            if v not in cls: continue
+            if v not in cls:
+                if len(v) <= L - d and tr.setdefault((cls[u], x), dead) != dead: return None
+                continue
             if tr.setdefault((cls[u], x), cls[v]) != cls[v]: return None
     dfa = tuple(tuple(0 if (a == 0 and x == 0) else dead if a == dead else tr.get((a, x), dead)
                       for x in range(n)) for a in range(len(ids)))
@@ -88,8 +95,8 @@ def disagree(dfa, R, S, L):
                if w[-1] != 0 and (cls_of(dfa, w) in R) != (w in S))
 
 
-def tail_dfa(spec, side, N=2000, dmax=6):
-    """the first d whose DFA agrees with the sample on every word of up to min(L, 14) cells:
+def tail_dfa(spec, side, N=4000, dmax=10):
+    """the first d whose DFA agrees with the sample on every word of up to min(L, 15) cells:
     (dfa, R, L, d), or None"""
     T, _ = table(mirror(spec) if side == 'R' else spec)
     lent = sorted({a[2] for a in T.values() if a and a[1] == 'L'})
@@ -99,7 +106,7 @@ def tail_dfa(spec, side, N=2000, dmax=6):
         if L - d < 4: break
         r = nerode(S2, L, d)
         if r is None: continue
-        if disagree(r[0], r[1], S2, min(L, 14)) == 0: return r[0], r[1], L, d
+        if disagree(r[0], r[1], S2, min(L, 15)) == 0: return r[0], r[1], L, d
     return None
 
 # ---------------------------------------------------------------- search
@@ -111,6 +118,9 @@ CFG = [(9, 9, None, 'extent'), (7, 7, None, 'extent'), (11, 11, None, 'extent'),
        (9, 9, 'zeros', 'lex'), (9, 9, 'ones', 'lex'), (7, 7, 'zeros', 'lex'), (7, 7, 'ones', 'lex'),
        (9, 9, 'zeros', 'extent'), (9, 9, 'ones', 'extent'), (13, 13, None, 'extent'),
        (5, 5, 'zeros', 'lex'), (5, 5, 'ones', 'lex')]
+
+
+SHRINK = [(5, 3), (5, 5), (7, 5), (7, 7), (9, 5), (9, 7)]
 
 
 def _alarm(*a): raise TimeoutError
@@ -132,20 +142,33 @@ def search(spec, side, limit=20, budget=150):
     dfa, R, L, d = got
     signal.signal(signal.SIGALRM, _alarm)
     seen = []
-    for K, sim, wt, fam in CFG:
-        if time.time() - t0 > budget: seen.append('budget'); break
-        signal.alarm(limit); t1 = time.time()
-        try:
-            r, M = run(spec, side, K, dfa, R, wt, fam, sim)
-        except E.Fail as e: r = str(e)
-        except TimeoutError: r = 'timeout'
-        finally: signal.alarm(0)
-        if r == 'pass':
-            return '\t'.join(['PASS', spec, side, str(K), repr(dfa).replace(' ', ''),
-                              repr(sorted(R)).replace(' ', ''), wt or '-',
-                              'vw' if wt and fam == 'extent' else '-', str(sim), fam,
-                              str(len(dfa)), str(L), str(d), '%.1f' % (time.time() - t1)])
-        seen.append('%d/%d/%s/%s: %s' % (K, sim, wt or '-', fam, r[:60]))
+    for win in WINS:
+        E.WIN = win
+        for K, sim, wt, fam in CFG:
+            if time.time() - t0 > budget: seen.append('budget'); break
+            signal.alarm(limit); t1 = time.time()
+            try:
+                r, M = run(spec, side, K, dfa, R, wt, fam, sim)
+            except E.Fail as e: r = str(e)
+            except TimeoutError: r = 'timeout'
+            finally: signal.alarm(0)
+            if r == 'pass':
+                # the kernel's cost grows with the certificate: a smaller K or sim that also passes
+                # is taken (one side's K = 9, sim 9 certificate ran past 30 GB; its K = 5 one is
+                # a sixth the size)
+                for K2, sim2 in SHRINK:
+                    if (K2, sim2) >= (K, sim): continue
+                    signal.alarm(limit)
+                    try:
+                        r2, M2 = run(spec, side, K2, dfa, R, wt, fam, sim2)
+                    except (E.Fail, TimeoutError): r2 = 'fail'
+                    finally: signal.alarm(0)
+                    if r2 == 'pass' and M2.cost < M.cost: K, sim, M = K2, sim2, M2
+                return '\t'.join(['PASS', spec, side, str(K), repr(dfa).replace(' ', ''),
+                                  repr(sorted(R)).replace(' ', ''), wt or '-',
+                                  'vw' if wt and fam == 'extent' else '-', str(sim), fam, str(win),
+                                  str(len(dfa)), str(L), str(d), '%.1f' % (time.time() - t1)])
+            seen.append('w%d/%d/%d/%s/%s: %s' % (win, K, sim, wt or '-', fam, r[:60]))
     return 'FAIL\t%s\t%s\t%d\t%s' % (spec, side, len(dfa), ' | '.join(seen))
 
 
@@ -159,12 +182,13 @@ def pass_rows(path):
     for line in open(path):
         if line.startswith('#') or line.startswith('machine') or not line.strip(): continue
         f = line.rstrip('\n').split('\t')
-        rows.append(E.parse_row(f[:8]) + (f[8],))
+        rows.append(E.parse_row(f[:8]) + (f[8], int(f[9])))
     return rows
 
 
 def entry(row, name):
-    spec, side, K, dfa, R, wt, vw, sim, fam = row
+    spec, side, K, dfa, R, wt, vw, sim, fam, win = row
+    E.WIN = win
     if fam == 'extent': return E.lean_entry(spec, side, K, name, dfa, R, wt, vw, sim)
     return LX.lean_entry(spec, side, K, name, dfa, R, wt, sim)
 
