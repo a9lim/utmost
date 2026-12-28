@@ -362,3 +362,40 @@ unranked, three ranked with the 0s) pass in 2.6 s; a ranked certificate
 with `scale := 0`, or with one bound lowered by one, fails its check. The
 604 still pass in Python with the new code. `ExtentSamples` has a sixth
 machine with a ranked walk (`---0LB_1LC1LA_0LD0LC_1RD1RB`, left, K = 5).
+
+### 14. The ranked sweep and the batch at 636 [ran, kernel]
+
+`wprobe` (scratch, on jobe, 8 processes at nice 10, about 50 minutes) over
+the 443 sides of §11: for each candidate class structure of `--search`,
+K = 3, 5, 7, the weights 0s, 1s, extent, 1s + 2 * 0s, 20 s a try. Output
+in `decidability/data/4x2-extent-ranked-sweep.tsv` (machine, side, verdict,
+the first pass or the verdicts seen, seconds).
+
+- **34 sides pass, 32 machines**, all with the 0s inside the support:
+  29 of the 174 sides where the walk family cannot prove the visits end, 5
+  of the 269 where both families have the visits. Three of the 32 need no
+  ranked cycle at all, only K = 7 with learnt classes, which `--search` did
+  not try.
+- The other 409: 323 fail every weight both ways (a cycle of weight at
+  least 0 for one, an unbounded step for another), 79 only by cycles that
+  do not lose weight, 7 only by unbounded steps.
+- By hand, `0LB0RA_0RC1LD_1RA0LA_1LA---` (left, one of a family of seven
+  near-identical machines): from A the walk writes `(100)^j` on top and
+  eats the word below a cell or two a round, `A: (100)^j Y -> A:
+  (100)^(j+1) Y'` with `Y'` shorter. Every weight read from the far end
+  either counts the `100`s it pushes below the prefix or misses what `Y`
+  loses; what falls is the cells below the top periodic run, which only a
+  measure read from the near end of the part below sees. Every 0/1 weight
+  on the learnt DFAs of up to 6 classes, K = 3 and 5, fails it. This is
+  the walk-precision lane's `1^k 0 1^j` shape again: the measure has to
+  know what lies above a cell, and a step right changes that for cells
+  arbitrarily deep.
+
+The 32 are appended to `4x2-extent-pass.tsv` (now 636 rows, with a sixth
+column for the weights). `extcert.py --emit` writes 59 parts (the 604 in
+the new format, `none` bounds and depth levels: 20 MB, up from 16).
+Kernel [ran]: the seven parts holding the 32 (Part52 to Part58) pass, 35 s
+wall, 134 CPU-s, 7.6 GB peak; Part0, 1, 26 and 52 of the old rows in the
+new format pass (48 CPU-s). The whole batch from scratch is some 25
+CPU-minutes, with the 32 GB part (the 1.25 MB certificate of
+`1LA0RB_1RC0LC_1LD0RA_1LB---`) as before.
