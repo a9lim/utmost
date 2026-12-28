@@ -152,6 +152,95 @@ def dual_rail_check(kmax=7):
     return n
 
 
+def weights(runs, p0=0):
+    """K(n) - mu n over one period, as fractions: (mu, max, min)."""
+    from fractions import Fraction
+    P = len(runs)
+    mu = Fraction(sum(runs), P)
+    K, dev = 0, []
+    for n in range(P):
+        dev.append(K - mu * n)
+        K += runs[(p0 + n) % P]
+    return mu, max(dev), min(dev)
+
+
+def weight_check(trials=4000, seed=11, reads=3000):
+    """Section 9 of 7x3-variants.md.  Every emission has k ones, whatever the
+    bit, so a weight of the queue is a function of time alone:
+
+        N1   |q| + #1(q) = |w| + #1(w) + 3 K(n) - 2 n
+        N0   |q| + #1(q) = |w| + #1(w) + 2 K(n) - n
+        M0   #0(q)       = #0(w) + K(n) - n
+        M1   #0(q)       = #0(w)
+
+    with K(n) the runs of the first n reads.  Checked at every read, and the
+    consequences: below mean 2/3 (N1), 1/2 (N0) or 1 (M0) every run ends by
+    an explicit read count; N1 at mean 2/3 keeps its queue under
+    |w| + #1(w) + 3D; M1 below mean 1 keeps it under max(|w|, C/(1-mu)) + C.
+    """
+    import math
+    rng = random.Random(seed)
+    n_id = n_end = n_bound = 0
+    for t in range(trials):
+        name = rng.choice(('N1', 'N0', 'M0', 'M1'))
+        P = rng.randint(1, 8)
+        mode = rng.random()
+        runs = [rng.randint(0, 3) for _ in range(P)]
+        if name == 'N1' and mode < 0.3 and P % 3 == 0:
+            # mean exactly 2/3: runs summing to 2P/3
+            runs = [0] * P
+            for _ in range(2 * P // 3):
+                runs[rng.randrange(P)] += 1
+        p0 = rng.randrange(P)
+        w = [rng.randint(0, 1) for _ in range(rng.randint(1, 12))]
+        mu, D, Dmin = weights(runs, p0)
+        Q = Queue(name, runs, w, p0)
+        ones = sum(w)
+        K = n = 0
+        omega, Z0 = len(w) + sum(w), w.count(0)
+        qmax, end = len(w), None
+        while n < reads and len(Q) < 50000:
+            zeros = len(Q) - ones
+            if name == 'N1':
+                assert len(Q) + ones == omega + 3 * K - 2 * n
+            elif name == 'N0':
+                assert len(Q) + ones == omega + 2 * K - n
+            elif name == 'M0':
+                assert zeros == Z0 + K - n
+            else:
+                assert zeros == Z0
+            n_id += 1
+            b = Q.bits()[0] if len(Q) else None
+            k = runs[(p0 + n) % P]
+            r = Q.step()
+            if r:
+                end = n
+                break
+            e = emit(name, b, k)
+            ones += sum(e) - b
+            K += k
+            n += 1
+            qmax = max(qmax, len(Q))
+        thr = {'N1': (3, 2), 'N0': (2, 1), 'M0': (1, 1)}
+        if name in thr:
+            c, d = thr[name]
+            base = omega if name != 'M0' else Z0
+            if c * mu < d:
+                bound = math.floor((base + c * D) / (d - c * mu)) + 1
+                assert end is not None and end <= bound, (name, runs, w, end, bound)
+                n_end += 1
+        if name == 'N1' and mu * 3 == 2:
+            assert qmax <= omega + 3 * D, (runs, w, qmax)
+            n_bound += 1
+        if name == 'M1' and mu < 1:
+            C = (D - Dmin) + Z0
+            assert qmax <= max(len(w), C / (1 - mu)) + C, (runs, w, qmax)
+            n_bound += 1
+    return n_id, n_end, n_bound
+
+
 if __name__ == '__main__':
     print('runs compared with strict.Norm:', check_against_strict())
     print('dual-rail cases checked:', dual_rail_check())
+    print('weight identities, runs that end by the bound, bounded queues:',
+          weight_check())
