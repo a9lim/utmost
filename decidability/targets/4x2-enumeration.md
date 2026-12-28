@@ -425,7 +425,8 @@ gives back), with the new files added to the options, then build. As
 
     python3 decidability/docket4x2/extcert.py --emit decidability/data/4x2-extent-pass.tsv lean
     python3 decidability/docket4x2/walkwcert.py --emit decidability/data/4x2-walkw-pass.tsv lean
-    (cd lean && LEAN_NUM_THREADS=12 lake build WalkWBatch ExtentBatch)   # peak 32 GB
+    python3 decidability/docket4x2/runcert.py --emit decidability/data/4x2-run-pass.tsv lean
+    (cd lean && LEAN_NUM_THREADS=12 lake build WalkWBatch ExtentRunBatch ExtentBatch)   # Part44 alone: 33 GB
     $E emit 4 $R/plan4.tsv $R/pre Generated.M4N2Core <options> cuts=$R/cuts.tsv \
         heavy-out=$R/heavy2.txt threads=48
     utmost rank 4 2 --certs $R/heavy2.txt --split-out $R/heavy-proved2.tsv \
@@ -436,8 +437,8 @@ gives back), with the new files added to the options, then build. As
 
 with `<options>` the certificate, trail, walk and proved files of the run
 (`certs=…/certs4.txt,…/certs-docket.txt,…/certs30.txt,…/certs30b.txt
-trail=…/trail4.tsv walk=…/walk4.tsv,…/walkK.tsv
-proved=decidability/data/4x2-proved.tsv,decidability/data/4x2-walkw-proved.tsv,decidability/data/4x2-extent-proved.tsv`;
+trail=…/trail4.tsv walk=…/walk4.tsv,…/walkK.tsv,…/walkV.tsv
+proved=decidability/data/4x2-proved.tsv,decidability/data/4x2-walkw-proved.tsv,decidability/data/4x2-extent-proved.tsv,decidability/data/4x2-run-proved.tsv`;
 the rank certificates of the run are `decidability/data/4x2-certs.txt.gz`).
 The emitter writes only the chunks whose rows changed (and the root and
 `Holes`), so Lake rebuilds those chunks, their groups and the theorems, at
