@@ -1,0 +1,149 @@
+# (4, 2): the 217 sides that wait only on V (2026-12-28)
+
+The 217 sides of `../data/4x2-tailsfree-pass.tsv` (212 holes) pass the walk
+family's W and A once tails are left free; what they lack is a proof that a
+visit on a tail ends. This lane starts from the sweep hypothesis of
+`4x2-blocks.md` section 6 (a visit is one left sweep with bounded zigzags, a
+turnaround and one right sweep back) and checks it by trace first. Scratch
+is in the session scratchpad, `sweeps/` (`tr2.py` the visit simulator with
+translated-cycler escapes, `survey2.py`, `survey3.py`, `st.py`, `st2.py`).
+
+Marks: [ran] measured, [hand] by inspection or argument, [lean] in Lean.
+
+## Log
+
+### 1. What has to be shown [hand]
+
+Let R be the least set of tails holding the blank word and closed under
+visits (a visit on `t ∈ R`, blanks beyond, that comes back leaves a word of
+R). Two facts fix the target:
+
+- **R is closed under taking the tail** (dropping the first cell): the
+  content at depth 1 after `J` visits at depth 0 is what the sub-visits at
+  depth 1 left, applied in order to the blank word, and each of those came
+  back. So `t ∈ R` implies `t.tail ∈ R`.
+- **Only visits on R matter.** A visit that never ends goes endlessly deep
+  (the cell processes are bounded by `procOK`, through the table, which
+  covers every visit that ends, by induction on its time). Past the end of
+  its word, each visit of that endless chain is on a word of R (the cells
+  there start blank and are changed only by earlier visits at that depth,
+  which came back). Constructively this is Walk's induction on `|v|` for
+  `v ++ u`, with R as the tails.
+
+So the claim is exactly: visits on words of R end. The random-word
+behaviour of a visit is irrelevant; a survey of random words (many turns,
+some visits that do not end) says nothing about the claim.
+
+### 2. Visits on tails are not single sweeps [ran]
+
+`survey3.py`: the first 300 tails of each side, every left-entered state,
+the visit's trajectory cut into down and up runs, ignoring reversals of at
+most `w` cells. Sides by the most runs any visit has (0 = no turn at the
+bottom, 1 = one sweep down and back, 3 = two rounds, ...):
+
+| tolerance w | 0 | 1 | 2 | 3 | 4 | 5 | 6+ |
+|---|---|---|---|---|---|---|---|
+| 2 | 0 | 17 | 2 | 27 | 6 | 25 | 140 |
+| 4 | 0 | 30 | 5 | 58 | 9 | 33 | 82 |
+| 6 | 0 | 52 | 6 | 64 | 9 | 31 | 55 |
+| 10 | 10 | 88 | 11 | 58 | 3 | 17 | 30 |
+
+The first 300 tails are short on many sides (length 20 or so), so the
+larger tolerances flatter them. The single-sweep shape holds on a minority.
+Three shapes recur:
+
+- **Sweepers.** `---1LB_1RC1LC_0LA0LD_1RB0RD R`: on `(011)^59` the visit
+  from B goes to the end with zigzags of 2, past it by one cell, and back
+  straight (829 steps, back `(101)^59 1`). One turn.
+- **Counters.** `---0LB_0LC0RD_1LA1RC_1RB1RD R` (tails like
+  `01010 (01)^7`): most visits read a few cells and come back; the tails
+  grow at the far end by carries.
+- **Rounds.** The same machine from D on `111 010110101`: a bouncer inside
+  the visit. Each round sweeps down to the end of the word (zigzag 1 going
+  down, `C.`/`A1`/`B.` zigzag going up), adds `1.` at the end and climbs
+  back to a marker at the top, the run of 1s there, which it shortens by
+  one; when the run is gone the climb goes out of the visit (157 steps, 3
+  rounds, back `0 (01)^4 0 (01)^5`). `---0LB_0LC1LB_0RD1LA_1RC0LD L` on
+  `111111111011` does 29 runs the same way, converting the 1s to `100`
+  blocks one round each.
+
+So a visit is generally a bounded-zigzag bouncer whose number of rounds is
+a count held at the top of the word.
+
+### 3. Seven sides have visits on tails that never end [ran]
+
+`nonend.py`: the first 1,500 tails of each side, every left-entered state,
+100,000 steps, translated cyclers looked for with windows of 8 and 32.
+Seven sides have visits that do not end, and they look like real bouncers
+going down (each round one cell deeper, `1.11.11.1` growing), not escapes:
+
+    0LB---_0RC0LD_1RB0LC_1LB1LA L     41 visits, e.g. D on 10101101
+    1LB---_1LC0RD_1RD0LA_1RB0RB R    747  D on 1101101
+    0LB---_1LC0RD_1LA1LC_1RB0RB R     69
+    0LB---_0LC1LA_1RD0LA_0RC0RD L    326
+    ---0LB_1RC0LC_1LA0RD_1RB1RC R     75
+    0LB---_1LC0RD_1LA0LB_1RB0RB R    100
+    1LB---_1RC0LD_0RA0RB_1LB0LB L    138
+
+No argument that visits on tails end can take these: the walk family's
+decider would simulate them for ever. They need a stop condition of their
+own (a bouncer on the visit side). That leaves 210 sides.
+
+### 4. A frontier walk bounded by the top fails on a clean sweeper [ran]
+
+`topwalk.py` tried the two-sided version of Walk's argument: a wall
+induction over the word as written, then a walk over the fresh blanks past
+it, with the up-sweep's sub-visits mirrored and bounded by the top of the
+visit (keys `(q, (p, '$'|'+'))`, outcomes halt, top or return). It fails at
+K = 2, 4, 6 on three sides, among them the sweeper
+`---1LB_1RC1LC_0LA0LD_1RB0RD R`: the key `C:1101+` reaches itself, since
+where an up-sweep stops depends on the content above the frontier beyond K
+cells (`(110)*` there). It would need a regular description of that content,
+which is what Extent's classes are, so this was dropped.
+
+### 5. A single-sweep check passes 7 sides on all words, ~40 on tails [ran]
+
+`sweepchk.py`: down contexts `(q, W)` with `W` the `w` cells above the
+frontier (`T` above the top), each read of the frontier cell simulated in
+the window (an advance, a turn, a halt or a loop); after a turn, up
+contexts `(r, U)` reading the down outputs back in reverse, which have to
+advance up to the top. On every word, with `w ≤ 8`, 7 sides pass:
+
+    ---0LB_1RC1LD_1LA0RB_1RC1LA L   w1     1LA0RB_1LC1RA_0LD---_1RD0LB L   w7
+    ---1LB_1LC1RC_1RD0LA_1LA0RB R   w1     1LA1RB_1LC0RA_1RA0LD_1LB--- R   w2
+    ---1LB_1LC1RC_1RD0LA_1RB0RB R   w1     1LB---_0LC0LB_0RD1RA_1RC0LD R   w1
+    ---1LB_1RC0LA_1LD0RD_1RB1LC L   w7
+
+With the input of the down sweep limited to the 7-testable language of
+1,500 sampled tails (`sweepk.py`; an estimate from above, since closure of
+the language is not checked there), 40 sides pass at k = 7 (12 at k = 3, 22
+at k = 5); on 36 of the 40, visits on random words of the language leave
+words of it (`kclose.py`, 300 words each). Single sweeps are a minority
+shape (section 2), and Extent's classes already describe the tails, so the
+next step was Extent with more candidates rather than a new family.
+
+### 6. Extent with a wider candidate set passes 19 more [ran, lean]
+
+The `--search` that made `4x2-extent-pass.tsv` tried the learnt DFAs at
+K = 3, 5 and the k-testable ones for k ≤ 5, on 150 sampled tails of length
+≤ 24. `extw.py` (scratch) samples 400 tails of length ≤ 40 and tries
+`DFA2`, the learnt DFAs at depth 1 and 2 and the k-testable ones for
+k = 3..8, each at K = 5 and 7 with strata, 20 s per candidate. On the 40
+sides of section 5 it passes 18, and 2 of the first 29 of the 217 (one in
+both): **19 sides, 19 machines**, among them the clean sweeper
+`---1LB_1RC1LC_0LA0LD_1RB0RD R` (learnt, depth 1, K = 7). Of the 19, 11
+use a k-testable DFA with k ≥ 5 and 8 a learnt one; the certificates are
+large (cost 4,207 to 47,126 by `extcert`'s count).
+
+The 19 rows are appended to `../data/4x2-extent-pass.tsv` (rows 720 to 738),
+so the parts emitted before stay as they were except the last, `Part66`.
+
+The rest of the 217 was not searched on the Mac: the candidates that fail
+take up to 20 s each, about 400 CPU-minutes for the lot, so the full search
+waits for jobe.
+
+Kernel-checked on the Mac: `extcert.py --emit decidability/data/4x2-extent-pass.tsv lean`
+writes 82 parts; the new rows are in `Part66` to `Part81`, and
+`lake build Generated.Extent.Part66 … Generated.Extent.Part81` builds them in
+56 s wall, 8.2 CPU-minutes, no warnings. `#print axioms` on `x720_decided`
+and `x738_decided`: `propext`, `Quot.sound`.
