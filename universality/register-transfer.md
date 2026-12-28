@@ -211,7 +211,10 @@ gap, by `(B, x)`, in one of the four states:
 - writing `_`, `0` or `1` on the gap merges the regions.
 
 So the queue never shrinks, and the halt cannot be the pop of the empty
-queue. **[ran]** The no-op table
+queue. **[ran]** `scripts/regtransfer/nodelete.py` tries all 32
+values of `(B, x)` (write, move, next state) in `PQ54` without `E`: on 200
+random programs and queues of up to 30 commands each, none ever lowers the
+number of bit cells (`3RA` runs away on most). **[ran]** The no-op table
 `1LD1LA2LB3LA_1LA2LB1LA3RC_0LA1RC2RD3RC_1RD2RC1RD3RC` (`PQ54` without `E`,
 `(B, x) = x R C`) reads all 16 of its entries (300 random runs of 40
 commands), so a halt has to replace one of them. Each choice makes the
