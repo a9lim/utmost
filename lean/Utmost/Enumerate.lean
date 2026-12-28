@@ -49,15 +49,21 @@ once for all the tables that share it. For a skeleton that is kept,
 fix the skeleton acting on the digits as in `Cell.sweep`. A table that is
 reached is tested by `leaf`, which is given the state the walk threads: in a
 chunk that state is a list of hints, one for each table in the order of the
-walk, naming the route that accepts it or saying that it has a certificate
-(`hintLeaf`). A tool that runs the same walk with another `leaf` collects the
-tables in the same order.
+walk (`hintLeaf`). A tool that runs the same walk with another `leaf`
+collects the tables in the same order.
 
-**Chunks.** A chunk is a range of keys with the hints and certificates of its
-tables, and `Chunk.check` is one walk clipped to the range.
-`decided_of_covered` assembles chunks that reach the last key, and
-`Covered.append` lets a class with more chunks than one module can name be
-assembled from groups of them.
+**Chunks.** A chunk is a range of keys with the hints of its tables, and
+`Chunk.check` is one walk clipped to the range. A hint names the route that
+accepts the table, or says that the table passes by the witness filed under
+its code, or that it is a hole. What a witness is and how it is checked is a
+parameter, a `Kind`: a certificate of `Utmost/Cell.lean`, or the tables a
+route's search would find, so that the kernel checks them and does not
+search. A chunk can also be a gap, which checks nothing.
+`decided_of_covered` assembles chunks that reach the last key into a decider
+that is right wherever the chunks leave nothing open (`Open`: a table in a
+gap or listed as a hole); `decided_of_closed` is the case with no gap and no
+hole. `Covered.join` lets a class with more chunks than one module can name
+be assembled from groups of them.
 
 Nothing here is specific to a class. The kernel never evaluates the decider:
 it evaluates `Chunk.check`.
@@ -576,49 +582,31 @@ def lowersK [NeZero m] [NeZero n] (g : Symmetry m n) (M : TM m n) : Bool :=
   Nat.blt (key (g.onTM M)) (key M) && normalB (g.onTM M)
 
 /-- What has to hold of one normal table: a symmetry of `syms` takes it to a
-    normal table with a smaller key, or a route accepts it, or its
-    certificate `cert` checks, or it has none and the decider `pd` filed for
-    it is right. -/
+    normal table with a smaller key, or a route accepts it, or the decider
+    `rest` is right for it. -/
 def Row [NeZero m] [NeZero n] (syms : List (Symmetry m n)) (L : List (Route m n))
-    (cert : Option Cell.Cert) (pd : Option (Fin m → Tape n → Bool)) (M : TM m n) : Prop :=
+    (rest : TM m n → Fin m → Tape n → Bool) (M : TM m n) : Prop :=
   syms.any (fun g => lowersK g M) = true ∨ Route.accepts L M = true ∨
-    match cert, pd with
-    | some C, _ => C.check M = true
-    | none, some d => MachineDecidedBy M d
-    | none, none => False
-
-/-- The decider for a table that no symmetry lowers and no route accepts:
-    its certificate, or failing that the decider filed for it. -/
-def restDecide [NeZero m] [NeZero n] (cert : Nat → Nat → Option Cell.Cert)
-    (proved : Nat → Option (Fin m → Tape n → Bool)) (M : TM m n) (q : Fin m) (t : Tape n) :
-    Bool :=
-  match cert (key M) M.code with
-  | some C => Rank.decide C.closed C.rank M q t
-  | none =>
-    match proved M.code with
-    | some d => d q t
-    | none => false
+    MachineDecidedBy M (rest M)
 
 /-- Move to a normal table with a smaller key while a symmetry of `syms`
     gives one, at most `fuel` times, carrying the start configuration along;
-    then the first route that accepts the table answers, and `restDecide`
-    if none does. -/
+    then the first route that accepts the table answers, and `rest` if none
+    does. -/
 def descend [NeZero m] [NeZero n] (syms : List (Symmetry m n)) (L : List (Route m n))
-    (cert : Nat → Nat → Option Cell.Cert) (proved : Nat → Option (Fin m → Tape n → Bool)) :
-    Nat → TM m n → Fin m → Tape n → Bool
+    (rest : TM m n → Fin m → Tape n → Bool) : Nat → TM m n → Fin m → Tape n → Bool
   | 0, _, _, _ => false
   | fuel + 1, M, q, t =>
     match syms.find? (fun g => lowersK g M) with
-    | some g => descend syms L cert proved fuel (g.onTM M) (g.states.toFun q) (g.onTape t)
-    | none => Route.first L (restDecide cert proved) M q t
+    | some g => descend syms L rest fuel (g.onTM M) (g.states.toFun q) (g.onTape t)
+    | none => Route.first L rest M q t
 
 theorem descend_correct [NeZero m] [NeZero n] (syms : List (Symmetry m n))
-    (L : List (Route m n)) (hL : Route.AllSound L) (cert : Nat → Nat → Option Cell.Cert)
-    (proved : Nat → Option (Fin m → Tape n → Bool))
+    (L : List (Route m n)) (hL : Route.AllSound L) (rest : TM m n → Fin m → Tape n → Bool)
     (hrow : ∀ M : TM m n, Irreducible M → hasHaltTransB M = true → Normal M →
-      Row syms L (cert (key M) M.code) (proved M.code) M) :
+      Row syms L rest M) :
     ∀ (fuel : Nat) (M : TM m n), key M < fuel → Irreducible M → hasHaltTransB M = true →
-      Normal M → MachineDecidedBy M (descend syms L cert proved fuel M)
+      Normal M → MachineDecidedBy M (descend syms L rest fuel M)
   | 0, M, h, _, _, _ => absurd h (Nat.not_lt_zero _)
   | fuel + 1, M, h, hirr, hh, hn => by
     intro q t
@@ -629,55 +617,37 @@ theorem descend_correct [NeZero m] [NeZero n] (syms : List (Symmetry m n))
         List.find?_some (p := fun g : Symmetry m n => lowersK g M) hf
       obtain ⟨hk, hnb⟩ := (Bool.and_eq_true _ _).mp hl
       exact machineDecidedBy_of_onTM g
-        (descend_correct syms L hL cert proved hrow fuel (g.onTM M)
+        (descend_correct syms L hL rest hrow fuel (g.onTM M)
           (Nat.lt_of_lt_of_le (Nat.blt_eq.mp hk) (Nat.le_of_lt_succ h))
           (irreducible_onTM g hirr) (hasHaltTransB_onTM g hh) (normal_of_normalB hnb)) q t
     | none =>
       have hany : syms.any (fun g => lowersK g M) = false := by
         rw [List.any_eq_false]
         exact fun g hg => List.find?_eq_none.mp hf g hg
-      refine Route.first_sound L hL (restDecide cert proved) M (fun hacc => ?_) q t
+      refine Route.first_sound L hL rest M (fun hacc => ?_) q t
       rcases hrow M hirr hh hn with hr | hr | hr
       · exact absurd (hany.symm.trans hr) Bool.false_ne_true
       · exact absurd (hacc.symm.trans hr) Bool.false_ne_true
-      · intro q t
-        unfold restDecide
-        cases hc : cert (key M) M.code with
-        | some C =>
-          rw [hc] at hr
-          have hC : C.closed.check M = true ∧ Rank.check C.closed C.rank M = true :=
-            (Bool.and_eq_true _ _).mp hr
-          exact machineDecidedBy_of_rank hC.1 hC.2 q t
-        | none =>
-          cases hp : proved M.code with
-          | some d =>
-            rw [hc, hp] at hr
-            exact hr q t
-          | none =>
-            rw [hc, hp] at hr
-            exact hr.elim
+      · exact hr
 
 /-- **The decider for the core of a class:** put the machine in normal form,
     go down to a table no symmetry of `syms` lowers, and let the first route
-    that accepts it answer, or its certificate, or the decider filed for
-    it. -/
+    that accepts it answer, or `rest` if none does. -/
 def coreDecide [NeZero m] [NeZero n] (syms : List (Symmetry m n)) (L : List (Route m n))
-    (cert : Nat → Nat → Option Cell.Cert) (proved : Nat → Option (Fin m → Tape n → Bool)) :
-    TM m n → Fin m → Tape n → Bool :=
-  canonFuel (fun M => descend syms L cert proved (key M + 1) M) (m * n)
+    (rest : TM m n → Fin m → Tape n → Bool) : TM m n → Fin m → Tape n → Bool :=
+  canonFuel (fun M => descend syms L rest (key M + 1) M) (m * n)
 
 /-- A row for every normal irreducible table with a halting transition
     decides every irreducible machine with a halting transition. -/
 theorem coreDecide_correct [NeZero m] [NeZero n] (syms : List (Symmetry m n))
-    (L : List (Route m n)) (hL : Route.AllSound L) (cert : Nat → Nat → Option Cell.Cert)
-    (proved : Nat → Option (Fin m → Tape n → Bool))
+    (L : List (Route m n)) (hL : Route.AllSound L) (rest : TM m n → Fin m → Tape n → Bool)
     (hrow : ∀ M : TM m n, Irreducible M → hasHaltTransB M = true → Normal M →
-      Row syms L (cert (key M) M.code) (proved M.code) M)
+      Row syms L rest M)
     (M : TM m n) (hirr : Irreducible M) (hh : hasHaltTransB M = true) :
-    MachineDecidedBy M (coreDecide syms L cert proved M) :=
+    MachineDecidedBy M (coreDecide syms L rest M) :=
   canonFuel_correct _
     (fun M hirr hh hn =>
-      descend_correct syms L hL cert proved hrow (key M + 1) M (Nat.lt_succ_self _) hirr hh hn)
+      descend_correct syms L hL rest hrow (key M + 1) M (Nat.lt_succ_self _) hirr hh hn)
     (m * n) M hirr hh (Nat.le_add_right _ _)
 
 /-! ## Tools of the walk
@@ -1250,58 +1220,84 @@ end Walk
 
 /-! ## Chunks -/
 
+/-- A kind of witness: what a table that no route accepts is filed with, the
+    check the kernel makes of it, and the decider it gives. A certificate of
+    `Utmost/Cell.lean` is one kind; the tables a route's own search would
+    find, written out so that the kernel checks them and does not search,
+    are others. -/
+structure Kind (m n : Nat) (κ : Type) where
+  check : κ → TM m n → Bool
+  decide : κ → TM m n → Fin m → Tape n → Bool
+
+/-- A witness that passes its check decides its machine. -/
+def Kind.Sound [NeZero n] {κ : Type} (K : Kind m n κ) : Prop :=
+  ∀ (w : κ) (M : TM m n), K.check w M = true → MachineDecidedBy M (K.decide w M)
+
 /-- One piece of the walk: the keys below `hi` that earlier chunks do not
     cover, one hint for each table the walk reaches there, in its order, the
-    certificates of those among them that have one, each filed under the code
-    of its table, and the codes of those that pass by a theorem of their own.
-    A hint is the place of a route in the list of routes; a number that is no
-    such place says that the table passes by its certificate or theorem. -/
-structure Chunk where
+    witnesses of those among them that have one, each filed under the code
+    of its table, and the codes of those left open. A hint is the place of a
+    route in the list of routes; the length of that list says that the table
+    passes by its witness, and a larger number that it is a hole, a table
+    with nothing to pass by yet. A chunk that is a `gap` checks nothing and
+    leaves every table of its keys open. -/
+structure Chunk (κ : Type) where
   hi : Nat
+  gap : Bool
   hints : List Nat
-  entries : List (Nat × Cell.Cert)
-  proved : List Nat
+  entries : List (Nat × κ)
+  holes : List Nat
+
+/-- What is filed under the code `c`. -/
+def find {κ : Type} : List (Nat × κ) → Nat → Option κ
+  | [], _ => none
+  | e :: rest, c => bif Nat.beq e.1 c then some e.2 else find rest c
 
 section Chunks
 
-variable [NeZero m] [NeZero n]
+variable [NeZero m] [NeZero n] {κ : Type}
 
 /-- The test of one table of code `c` under the hint `h`: the route at place
-    `h` accepts it, or there is no such route and the certificate filed under
-    `c` passes its checks, or there is neither and `c` is listed as passing
-    by a theorem. The table is `TM.ofCode m n c`, the machine of the
-    numeral. -/
-def leafB (L : List (Route m n)) (entries : List (Nat × Cell.Cert)) (proved : List Nat)
+    `h` accepts it; or `h` is the length of the list and the witness filed
+    under `c` passes its check; or `h` is larger, nothing is filed under `c`,
+    and `c` is listed as a hole. The table is `TM.ofCode m n c`, the machine
+    of the numeral. -/
+def leafB (L : List (Route m n)) (K : Kind m n κ) (entries : List (Nat × κ)) (holes : List Nat)
     (h c : Nat) : Bool :=
   match L[h]? with
   | some R => R.test (TM.ofCode m n c)
   | none =>
-    match Cell.lookupE entries c with
-    | some e => e.2.check (TM.ofCode m n e.1)
-    | none => Cell.memB c proved
+    match find entries c with
+    | some w => Nat.beq h L.length && K.check w (TM.ofCode m n c)
+    | none => Nat.blt L.length h && Cell.memB c holes
 
 /-- `leafB` on the next hint of a list, which it uses up. -/
-def hintLeaf (L : List (Route m n)) (entries : List (Nat × Cell.Cert)) (proved : List Nat)
-    (_ c : Nat) : List Nat → Option (List Nat)
+def hintLeaf (L : List (Route m n)) (K : Kind m n κ) (entries : List (Nat × κ))
+    (holes : List Nat) (_ c : Nat) : List Nat → Option (List Nat)
   | [] => none
-  | h :: hs => bif leafB L entries proved h c then some hs else none
+  | h :: hs => bif leafB L K entries holes h c then some hs else none
 
 /-- Every table of the chunk that starts at key `lo` passes: one walk,
-    clipped to the chunk's keys, that uses up exactly the chunk's hints. -/
-def Chunk.check (dsyms : List Cell.DSym) (L : List (Route m n)) (lo : Nat) (ch : Chunk) : Bool :=
-  match sweep dsyms (hintLeaf L ch.entries ch.proved) m n lo ch.hi ch.hints with
-  | some [] => true
-  | _ => false
+    clipped to the chunk's keys, that uses up exactly the chunk's hints. A
+    gap passes with no walk. -/
+def Chunk.check (dsyms : List Cell.DSym) (L : List (Route m n)) (K : Kind m n κ) (lo : Nat)
+    (ch : Chunk κ) : Bool :=
+  ch.gap ||
+    match sweep dsyms (hintLeaf L K ch.entries ch.holes) m n lo ch.hi ch.hints with
+    | some [] => true
+    | _ => false
 
 theorem Chunk.check_sound {syms : List (Symmetry m n)} {dsyms : List Cell.DSym}
-    (hok : Cell.dsymsOK syms dsyms = true) {L : List (Route m n)}
-    {proved : List (Nat × (Fin m → Tape n → Bool))} (hproved : Cell.Proved proved) {lo : Nat}
-    {ch : Chunk} (hfiled : ch.proved.all (fun c => (Cell.lookupP proved c).isSome) = true)
-    (h : ch.check dsyms L lo = true) (M : TM m n) (hirr : Irreducible M)
-    (hh : hasHaltTransB M = true) (hn : Normal M) (hlo : lo ≤ key M) (hhi : key M < ch.hi) :
-    Row syms L (Cell.lookup ch.entries M.code) (Cell.lookupP proved M.code) M := by
+    (hok : Cell.dsymsOK syms dsyms = true) {L : List (Route m n)} {K : Kind m n κ} {lo : Nat}
+    {ch : Chunk κ} (hgap : ch.gap = false) (h : ch.check dsyms L K lo = true) (M : TM m n)
+    (hirr : Irreducible M) (hh : hasHaltTransB M = true) (hn : Normal M) (hlo : lo ≤ key M)
+    (hhi : key M < ch.hi) :
+    syms.any (fun g => lowersK g M) = true ∨ Route.accepts L M = true ∨
+      (∃ w, find ch.entries M.code = some w ∧ K.check w M = true) ∨
+      (find ch.entries M.code = none ∧ Cell.memB M.code ch.holes = true) := by
   unfold Chunk.check at h
-  cases hs : sweep dsyms (hintLeaf L ch.entries ch.proved) m n lo ch.hi ch.hints with
+  rw [hgap, Bool.false_or] at h
+  cases hs : sweep dsyms (hintLeaf L K ch.entries ch.holes) m n lo ch.hi ch.hints with
   | none => rw [hs] at h; exact absurd h Bool.false_ne_true
   | some rest =>
     rcases sweep_sound hok hs M hirr hh hn hlo hhi with hlow | ⟨s1, s2, hleaf⟩
@@ -1310,8 +1306,8 @@ theorem Chunk.check_sound {syms : List (Symmetry m n)} {dsyms : List Cell.DSym}
       cases s1 with
       | nil => exact nomatch hleaf
       | cons hint hs1 =>
-        have hl : leafB L ch.entries ch.proved hint M.code = true := by
-          have hleaf' : (bif leafB L ch.entries ch.proved hint M.code then some hs1 else none) =
+        have hl : leafB L K ch.entries ch.holes hint M.code = true := by
+          have hleaf' : (bif leafB L K ch.entries ch.holes hint M.code then some hs1 else none) =
               some s2 := hleaf
           rcases cond_some hleaf' with ⟨hb, _⟩ | ⟨_, hnone⟩
           · exact hb
@@ -1326,125 +1322,216 @@ theorem Chunk.check_sound {syms : List (Symmetry m n)} {dsyms : List Cell.DSym}
         | none =>
           rw [hR] at hl
           refine Or.inr ?_
-          cases he : Cell.lookupE ch.entries M.code with
-          | some e =>
+          cases he : find ch.entries M.code with
+          | some w =>
             rw [he] at hl
-            obtain ⟨hcode, hlook⟩ := Cell.lookupE_some he
-            have h4 : e.2.check (TM.ofCode m n e.1) = true := hl
-            rw [hcode, TM.ofCode_code] at h4
-            rw [hlook]
-            exact h4
+            have h4 : (Nat.beq hint L.length && K.check w (TM.ofCode m n M.code)) = true := hl
+            rw [TM.ofCode_code] at h4
+            exact Or.inl ⟨w, rfl, ((Bool.and_eq_true _ _).mp h4).2⟩
           | none =>
             rw [he] at hl
-            rw [Cell.lookupE_none he]
-            have hsome : (Cell.lookupP proved M.code).isSome = true := Cell.memB_all hl hfiled
-            cases hd : Cell.lookupP proved M.code with
-            | none =>
-              rw [hd] at hsome
-              exact absurd hsome Bool.false_ne_true
-            | some d => exact hproved.lookup hd M rfl
+            have h4 : (Nat.blt L.length hint && Cell.memB M.code ch.holes) = true := hl
+            exact Or.inr ⟨rfl, ((Bool.and_eq_true _ _).mp h4).2⟩
 
-/-- The table a list of consecutive chunks stands for: the certificate of
-    the table with key `k` and code `c`. -/
-def certOf : List Chunk → Nat → Nat → Option Cell.Cert
+/-- The table a list of consecutive chunks stands for: the witness of the
+    table with key `k` and code `c`. -/
+def witOf : List (Chunk κ) → Nat → Nat → Option κ
   | [], _, _ => none
-  | ch :: rest, k, c => bif Nat.blt k ch.hi then Cell.lookup ch.entries c else certOf rest k c
+  | ch :: rest, k, c =>
+    bif Nat.blt k ch.hi then (bif ch.gap then none else find ch.entries c) else witOf rest k c
+
+/-- The decider for a table that no symmetry lowers and no route accepts:
+    its witness, or failing that the decider `hd` for the tables left
+    open. -/
+def restOf (K : Kind m n κ) (wit : Nat → Nat → Option κ) (hd : TM m n → Fin m → Tape n → Bool)
+    (M : TM m n) : Fin m → Tape n → Bool :=
+  match wit (key M) M.code with
+  | some w => K.decide w M
+  | none => hd M
 
 /-- Every chunk of a list that starts at key `lo` passes its check. -/
-def Covered (dsyms : List Cell.DSym) (L : List (Route m n)) : Nat → List Chunk → Prop
+def Covered (dsyms : List Cell.DSym) (L : List (Route m n)) (K : Kind m n κ) :
+    Nat → List (Chunk κ) → Prop
   | _, [] => True
-  | lo, ch :: rest => ch.check dsyms L lo = true ∧ Covered dsyms L ch.hi rest
+  | lo, ch :: rest => ch.check dsyms L K lo = true ∧ Covered dsyms L K ch.hi rest
 
-theorem Covered.nil {dsyms : List Cell.DSym} {L : List (Route m n)} {lo : Nat} :
-    Covered dsyms L lo [] :=
+theorem Covered.nil {dsyms : List Cell.DSym} {L : List (Route m n)} {K : Kind m n κ} {lo : Nat} :
+    Covered dsyms L K lo [] :=
   trivial
 
-theorem Covered.cons {dsyms : List Cell.DSym} {L : List (Route m n)} {lo : Nat} {ch : Chunk}
-    {rest : List Chunk} (h : ch.check dsyms L lo = true) (hrest : Covered dsyms L ch.hi rest) :
-    Covered dsyms L lo (ch :: rest) :=
+theorem Covered.cons {dsyms : List Cell.DSym} {L : List (Route m n)} {K : Kind m n κ} {lo : Nat}
+    {ch : Chunk κ} {rest : List (Chunk κ)} (h : ch.check dsyms L K lo = true)
+    (hrest : Covered dsyms L K ch.hi rest) : Covered dsyms L K lo (ch :: rest) :=
   ⟨h, hrest⟩
 
 /-- Where a list of chunks that starts at key `lo` ends. -/
-def upTo : Nat → List Chunk → Nat
+def upTo : Nat → List (Chunk κ) → Nat
   | lo, [] => lo
   | _, ch :: rest => upTo ch.hi rest
 
 /-- Lists of chunks checked apart go together: a class too large for one
     module to name all its chunks is assembled from groups of them. -/
-theorem upTo_append : ∀ (a b : List Chunk) (lo : Nat), upTo lo (a ++ b) = upTo (upTo lo a) b
+theorem upTo_append : ∀ (a b : List (Chunk κ)) (lo : Nat),
+    upTo lo (a ++ b) = upTo (upTo lo a) b
   | [], _, _ => rfl
   | ch :: rest, b, _ => upTo_append rest b ch.hi
 
-theorem Covered.append {dsyms : List Cell.DSym} {L : List (Route m n)} :
-    ∀ {a b : List Chunk} {lo : Nat}, Covered dsyms L lo a → Covered dsyms L (upTo lo a) b →
-      Covered dsyms L lo (a ++ b)
+theorem Covered.append {dsyms : List Cell.DSym} {L : List (Route m n)} {K : Kind m n κ} :
+    ∀ {a b : List (Chunk κ)} {lo : Nat}, Covered dsyms L K lo a →
+      Covered dsyms L K (upTo lo a) b → Covered dsyms L K lo (a ++ b)
   | [], _, _, _, hb => hb
   | _ :: _, _, _, ha, hb => ⟨ha.1, Covered.append ha.2 hb⟩
 
-/-- Every code a chunk lists as passing by a theorem has a decider filed
-    under it in `proved`. -/
-def filedB (proved : List (Nat × (Fin m → Tape n → Bool))) : List Chunk → Bool
-  | [] => true
-  | ch :: rest => ch.proved.all (fun c => (Cell.lookupP proved c).isSome) && filedB proved rest
+/-- Two lists of chunks checked apart, the second starting where the first
+    ends. -/
+theorem Covered.join {dsyms : List Cell.DSym} {L : List (Route m n)} {K : Kind m n κ}
+    {a b : List (Chunk κ)} {lo mid : Nat} (ha : Covered dsyms L K lo a) (hmid : upTo lo a = mid)
+    (hb : Covered dsyms L K mid b) : Covered dsyms L K lo (a ++ b) := by
+  subst hmid
+  exact Covered.append ha hb
 
-omit [NeZero m] [NeZero n] in
-theorem filedB_append (proved : List (Nat × (Fin m → Tape n → Bool))) :
-    ∀ {a b : List Chunk}, filedB proved a = true → filedB proved b = true →
-      filedB proved (a ++ b) = true
-  | [], _, _, hb => hb
-  | ch :: rest, b, ha, hb => by
-    have ha' : (ch.proved.all (fun c => (Cell.lookupP proved c).isSome) &&
-      filedB proved rest) = true := ha
-    obtain ⟨h1, h2⟩ := (Bool.and_eq_true _ _).mp ha'
-    show (ch.proved.all (fun c => (Cell.lookupP proved c).isSome) &&
-      filedB proved (rest ++ b)) = true
-    rw [h1, filedB_append proved h2 hb]
-    rfl
+theorem upTo_join {a b : List (Chunk κ)} {lo mid hi : Nat} (hmid : upTo lo a = mid)
+    (hb : upTo mid b = hi) : upTo lo (a ++ b) = hi := by
+  subst hmid
+  rw [upTo_append]
+  exact hb
+
+/-- The table `M` is left open by a list of chunks that starts at key `lo`:
+    its key is in a gap, or its code is listed as a hole of the chunk its key
+    is in. -/
+def Open : Nat → List (Chunk κ) → TM m n → Prop
+  | _, [], _ => False
+  | lo, ch :: rest, M =>
+    (lo ≤ key M ∧ key M < ch.hi ∧ (ch.gap = true ∨ Cell.memB M.code ch.holes = true)) ∨
+      Open ch.hi rest M
+
+/-- No chunk of the list is a gap or lists a hole. -/
+def closedB : List (Chunk κ) → Bool
+  | [] => true
+  | ch :: rest => !ch.gap && ch.holes.isEmpty && closedB rest
+
+theorem not_open_of_closedB : ∀ {chunks : List (Chunk κ)} {lo : Nat} {M : TM m n},
+    closedB chunks = true → ¬ Open lo chunks M
+  | [], _, _, _, h => h
+  | ch :: rest, _, M, hc, h => by
+    have hc' : (!ch.gap && ch.holes.isEmpty && closedB rest) = true := hc
+    rw [Bool.and_eq_true, Bool.and_eq_true] at hc'
+    rcases h with ⟨_, _, hg | hm⟩ | h
+    · rw [hg] at hc'
+      exact absurd hc'.1.1 (by decide)
+    · have he : ch.holes = [] := List.isEmpty_iff.mp hc'.1.2
+      rw [he] at hm
+      exact absurd (show false = true from hm) Bool.false_ne_true
+    · exact not_open_of_closedB hc'.2 h
 
 theorem rows_of_covered {syms : List (Symmetry m n)} {dsyms : List Cell.DSym}
-    (hok : Cell.dsymsOK syms dsyms = true) (L : List (Route m n))
-    {proved : List (Nat × (Fin m → Tape n → Bool))} (hproved : Cell.Proved proved) :
-    ∀ (chunks : List Chunk) (lo : Nat), filedB proved chunks = true → Covered dsyms L lo chunks →
+    (hok : Cell.dsymsOK syms dsyms = true) (L : List (Route m n)) {K : Kind m n κ}
+    (hK : K.Sound) (hd : TM m n → Fin m → Tape n → Bool) :
+    ∀ (chunks : List (Chunk κ)) (lo : Nat), Covered dsyms L K lo chunks →
+      (∀ M : TM m n, Irreducible M → hasHaltTransB M = true → Normal M → Open lo chunks M →
+        MachineDecidedBy M (hd M)) →
       ∀ M : TM m n, Irreducible M → hasHaltTransB M = true → Normal M → lo ≤ key M →
-        key M < upTo lo chunks →
-        Row syms L (certOf chunks (key M) M.code) (Cell.lookupP proved M.code) M
+        key M < upTo lo chunks → Row syms L (restOf K (witOf chunks) hd) M
   | [], lo, _, _, M, _, _, _, h1, h2 => absurd h2 (Nat.not_lt.mpr h1)
-  | ch :: rest, lo, hfiled, hcov, M, hirr, hh, hn, h1, h2 => by
-    have hfiled' : (ch.proved.all (fun c => (Cell.lookupP proved c).isSome) &&
-      filedB proved rest) = true := hfiled
-    obtain ⟨hf1, hf2⟩ := (Bool.and_eq_true _ _).mp hfiled'
-    show Row syms L (bif Nat.blt (key M) ch.hi then Cell.lookup ch.entries M.code
-      else certOf rest (key M) M.code) (Cell.lookupP proved M.code) M
+  | ch :: rest, lo, hcov, hopen, M, hirr, hh, hn, h1, h2 => by
     cases hlt : Nat.blt (key M) ch.hi with
-    | true => exact Chunk.check_sound hok hproved hf1 hcov.1 M hirr hh hn h1 (Nat.blt_eq.mp hlt)
+    | true =>
+      have hhi : key M < ch.hi := Nat.blt_eq.mp hlt
+      have hwit : witOf (ch :: rest) (key M) M.code =
+          (bif ch.gap then none else find ch.entries M.code) := by
+        show (bif Nat.blt (key M) ch.hi then (bif ch.gap then none else find ch.entries M.code)
+          else witOf rest (key M) M.code) = _
+        rw [hlt]
+        rfl
+      cases hg : ch.gap with
+      | true =>
+        refine Or.inr (Or.inr ?_)
+        have hrest : restOf K (witOf (ch :: rest)) hd M = hd M := by
+          unfold restOf
+          rw [hwit, hg]
+          rfl
+        rw [hrest]
+        exact hopen M hirr hh hn (Or.inl ⟨h1, hhi, Or.inl hg⟩)
+      | false =>
+        rcases Chunk.check_sound hok hg hcov.1 M hirr hh hn h1 hhi with
+          hr | hr | ⟨w, hw, hc⟩ | ⟨hnone, hm⟩
+        · exact Or.inl hr
+        · exact Or.inr (Or.inl hr)
+        · refine Or.inr (Or.inr ?_)
+          have hrest : restOf K (witOf (ch :: rest)) hd M = K.decide w M := by
+            unfold restOf
+            rw [hwit, hg]
+            show (match find ch.entries M.code with
+              | some w => K.decide w M
+              | none => hd M) = _
+            rw [hw]
+          rw [hrest]
+          exact hK w M hc
+        · refine Or.inr (Or.inr ?_)
+          have hrest : restOf K (witOf (ch :: rest)) hd M = hd M := by
+            unfold restOf
+            rw [hwit, hg]
+            show (match find ch.entries M.code with
+              | some w => K.decide w M
+              | none => hd M) = _
+            rw [hnone]
+          rw [hrest]
+          exact hopen M hirr hh hn (Or.inl ⟨h1, hhi, Or.inr hm⟩)
     | false =>
       have hc : ch.hi ≤ key M := Nat.not_lt.mp fun h => by
         rw [Nat.blt_eq.mpr h] at hlt
         exact Bool.noConfusion hlt
-      exact rows_of_covered hok L hproved rest ch.hi hf2 hcov.2 M hirr hh hn hc h2
+      have hrest : restOf K (witOf (ch :: rest)) hd M = restOf K (witOf rest) hd M := by
+        unfold restOf
+        show (match (bif Nat.blt (key M) ch.hi then
+            (bif ch.gap then none else find ch.entries M.code)
+            else witOf rest (key M) M.code) with
+          | some w => K.decide w M
+          | none => hd M) = _
+        rw [hlt]
+        rfl
+      have := rows_of_covered hok L hK hd rest ch.hi hcov.2
+        (fun M' hi' hh' hn' ho => hopen M' hi' hh' hn' (Or.inr ho)) M hirr hh hn hc h2
+      rcases this with hr | hr | hr
+      · exact Or.inl hr
+      · exact Or.inr (Or.inl hr)
+      · exact Or.inr (Or.inr (hrest ▸ hr))
 
 /-- **Chunks that pass their checks and reach the last key decide every
-    irreducible machine of the class with a halting transition.** `L` is the
-    list of routes with `hL` their theorems, `proved` holds the deciders of
-    the machines that have a theorem of their own in place of a certificate,
-    `hproved` those theorems, and `hfiled` says that the codes the chunks
-    list are filed there. This is the hypothesis of
+    irreducible machine of the class with a halting transition, given a
+    decider for the tables they leave open.** `L` is the list of routes with
+    `hL` their theorems, `K` the kind of witness with `hK` its theorem, and
+    `hd` what answers for a table in a gap or listed as a hole, with `hopen`
+    saying that it is right there. This is the hypothesis of
     `Route.decidedBy_of_core`, for more machines than it asks: its core is
     the irreducible machines with a halting transition that no route
     accepts. -/
 theorem decided_of_covered (syms : List (Symmetry m n)) (dsyms : List Cell.DSym)
-    (L : List (Route m n)) (hL : Route.AllSound L)
-    (proved : List (Nat × (Fin m → Tape n → Bool))) (chunks : List Chunk)
-    (hok : Cell.dsymsOK syms dsyms = true) (hproved : Cell.Proved proved)
-    (hfiled : filedB proved chunks = true) (hcov : Covered dsyms L 0 chunks)
+    (L : List (Route m n)) (hL : Route.AllSound L) (K : Kind m n κ) (hK : K.Sound)
+    (hd : TM m n → Fin m → Tape n → Bool) (chunks : List (Chunk κ))
+    (hok : Cell.dsymsOK syms dsyms = true) (hcov : Covered dsyms L K 0 chunks)
     (hend : upTo 0 chunks = (m + 1) ^ (m * n) * Cell.radix m n ^ (m * n))
+    (hopen : ∀ M : TM m n, Irreducible M → hasHaltTransB M = true → Normal M →
+      Open 0 chunks M → MachineDecidedBy M (hd M))
     (M : TM m n) (hirr : Irreducible M) (hh : hasHaltTransB M = true) :
-    MachineDecidedBy M (coreDecide syms L (certOf chunks) (Cell.lookupP proved) M) :=
-  coreDecide_correct syms L hL (certOf chunks) (Cell.lookupP proved)
+    MachineDecidedBy M (coreDecide syms L (restOf K (witOf chunks) hd) M) :=
+  coreDecide_correct syms L hL (restOf K (witOf chunks) hd)
     (fun M hirr hh hn =>
-      rows_of_covered hok L hproved chunks 0 hfiled hcov M hirr hh hn (Nat.zero_le _)
+      rows_of_covered hok L hK hd chunks 0 hcov hopen M hirr hh hn (Nat.zero_le _)
         (hend ▸ key_lt M))
     M hirr hh
+
+/-- The same with nothing left open: no gap and no hole. -/
+theorem decided_of_closed (syms : List (Symmetry m n)) (dsyms : List Cell.DSym)
+    (L : List (Route m n)) (hL : Route.AllSound L) (K : Kind m n κ) (hK : K.Sound)
+    (hd : TM m n → Fin m → Tape n → Bool) (chunks : List (Chunk κ))
+    (hok : Cell.dsymsOK syms dsyms = true) (hcov : Covered dsyms L K 0 chunks)
+    (hend : upTo 0 chunks = (m + 1) ^ (m * n) * Cell.radix m n ^ (m * n))
+    (hclosed : closedB chunks = true)
+    (M : TM m n) (hirr : Irreducible M) (hh : hasHaltTransB M = true) :
+    MachineDecidedBy M (coreDecide syms L (restOf K (witOf chunks) hd) M) :=
+  decided_of_covered syms dsyms L hL K hK hd chunks hok hcov hend
+    (fun _ _ _ _ ho => absurd ho (not_open_of_closedB hclosed)) M hirr hh
 
 end Chunks
 

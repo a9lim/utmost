@@ -333,3 +333,22 @@ The sample of `(4, 2)` and the probes:
 A probe is a module with one theorem, the tests of some rows; the third
 argument is the place of a route in `checkRoutes`, counted from 0 (`typed`
 is 10).
+
+## 8. Notes, 2026-12-27: making the walk ready for `(4, 2)`
+
+Kept as the work went, newest last.
+
+- **What was on `enumeration-4x2-wip`.** Three commits of 2026-12-25 that
+  never reached main: chunks generic in a `Kind` of witness (`Enum.Kind`,
+  `Kind.Sound`, `Chunk κ` with `gap` and `holes`, `restOf`, `witOf`, `Open`,
+  `closedB`, `decided_of_covered` with a hypothesis on what is left open and
+  `decided_of_closed` without, `Covered.join`, `upTo_join`);
+  `Decidability.M4N2.Witness` with the kinds `rank`, `typed D K`, `carry`,
+  `sweep`, `filed` and `via` (a witness for another machine of the orbit,
+  checked at the image); `Decidability.M4N2.ByCore` (the class theorem over
+  the chunks, under `OpenDecided`) and the Lake target `M4N2Core`; and the
+  tool rewritten for all of it (orbit lookup, holes, groups, a cost file,
+  `calibrate`), marked "not built". Main had not touched `Enumerate.lean`,
+  `Enum.lean` or `ByCore.lean` since, so the branch merged with no conflict;
+  `Utmost.Enumerate`, `Decidability.M4N2.Witness` and the tool `enum` all
+  build as they stand.
