@@ -126,8 +126,7 @@ Logs: [`decidability/targets/4x2-structure.md`](../decidability/targets/4x2-stru
   `sustained-3`, `dead-halt-20`, `frontier`, `absorb`, `first-visit`,
   `one-turn`, `typed`, `carry`, `sweep`, 4 windows, wide `typed`).
 - **Automated certificates + trail triage:** A 5 s Rust certificate search
-  covers **79,973** of the 85,809 core orbits (leaving 5,836; a 30 s pass is
-  staged on `jobe` at `~/utmost-scratch/core42/`). The prototype `trail.py`
+  covers **79,973** of the 85,809 core orbits (leaving 5,836). The prototype `trail.py`
   margin-typing family settles 4,586 of those 5,836 (0 mismatches over
   600,000 starts), leaving **≤ 1,250** uncertified machines.
 - **Hardest known machines:** All 34 hardest survey machines plus 4 free-loop
@@ -143,11 +142,23 @@ Logs: [`decidability/targets/4x2-structure.md`](../decidability/targets/4x2-stru
   over blanks a kernel-checked 7-cell prefix abstraction of the visits (60
   keys) bounds the walk by four visits to a halt or the glider; `decider` on
   `propext`, `Quot.sound`.
-- **Enumeration infrastructure:** `lean/Utmost/Enumerate.lean`
-  (`Enum.decided_of_covered`) walks all 9,991,252 irreducible `(4, 2)` orbits
-  (validated on `(3, 2)` via `lake build M3N2Core`: 23 CPU-min, 0.6 MB).
-  Branch `enumeration-4x2-wip` holds `(4, 2)`-scale extensions (estimated
-  60–90 CPU-h kernel time).
+- **Enumeration, ready for `(4, 2)`:** `lean/Utmost/Enumerate.lean`
+  (`Enum.decided_of_covered`, on `propext` and `Quot.sound`) walks all
+  9,991,252 irreducible `(4, 2)` orbits. Rows carry witnesses
+  (`Decidability/M4N2/Witness.lean`: typed pairs, carry, sweep, rank, trail,
+  walk, a theorem by code, or a certificate for another machine of the orbit
+  checked at its image); the tool `lean/Enum.lean` files each core table with
+  the cheapest certificate found over its 48-machine orbit, writes groups of
+  chunks, and cuts heavy certificates into split modules (`utmost rank
+  --split-out`). `(3, 2)` on these rows: `lake build M3N2Core` in 233 CPU-s
+  (was 23 CPU-min). A `(4, 2)` slice of 1,344 tables with trail, walk, rank,
+  filed and via rows checks in the kernel. `M4N2Class` states the class
+  theorem from the emitted `Closed` module, which the tool writes only when no
+  table is open. Calibrated estimate for the class build: **33–37 CPU-h**
+  ([`4x2-enumeration.md`](../decidability/targets/4x2-enumeration.md) §5, §7).
+  Still to produce: certificates for the core tables (the 5 s search's
+  79,973 were not kept; a 30 s search over the core is ~28 CPU-h), the plan
+  (~4 CPU-h), and the open tables below.
 - **Trail family in Lean** (`lean/Utmost/Trail.lean`,
   [`4x2-trail.md`](../decidability/targets/4x2-trail.md)): `Trail.decided`
   decides any machine whose trail certificate passes its checks; the blank
@@ -173,8 +184,12 @@ Logs: [`decidability/targets/4x2-structure.md`](../decidability/targets/4x2-stru
      searches to Lean as routes).
   2. Settle the 8 remaining docket machines and triage the ≤ 1,250 uncertified
      core orbits.
-  3. Wire the full `(4, 2)` enumeration and audit `Classical.choice` through
-     `decideExit` in `Utmost/Reduce.lean`.
+  3. `Classical.choice` in the decider: `decideExit` (`Utmost/Reduce.lean`)
+     takes the `(3, 2)` theorem as a termination proof for `Rank.runUntil`, so
+     that proof's axioms appear in the `(4, 2)` decider's term (erased when
+     compiled). `Enum.decided_of_covered` is now free of choice; what is left
+     comes from route and family soundness proofs (`checkRoutes_sound`,
+     `kind_sound`; `lean/scripts/choice-entry.sh` lists the entry points).
 
 ### Track 2 — Standard universality below the active antichain
 
