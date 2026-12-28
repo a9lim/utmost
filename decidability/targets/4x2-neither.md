@@ -154,3 +154,51 @@ format `--certs` reads, which is what the class run's `certs=` takes.
   kernel-checked: `lake build RefineBatch` (103 jobs, 63 s wall on the M5
   Max), and `#print axioms` on all 13 `decided` theorems gives
   `[propext, Quot.sound]`.
+### 6. The rank search of e20d855 finds what today's misses [ran, kernel]
+
+- The side job's six tables (4x2-enumeration.md §8: certified by the old
+  5 s core search, not by today's at 120 s), found by orbit key (all 24
+  state renamings and the mirror) against `4x2-core-open.tsv`:
+  `0LB---_1RC1LB_0LB1RD_0RA0RC`, `0LB---_1RC1LB_0LB1RD_1RA0RC`,
+  `1LB---_1LC1RB_0RB1LD_1LA0LC` (three N counters),
+  `1LB---_0RC0LB_0RD1RD_1LA1RC` (group A), `1LB---_1LC1RD_0LA0RB_1LA0RD`
+  and `0LB---_1LC1RD_1LA1RB_1LB0RD` (no longer holes).
+- `git archive e20d855 Cargo.toml Cargo.lock src | tar -x -C DIR`, then
+  `cargo build --release` (17 s): the old binary ranks the four holes in
+  0.3 to 4.3 s. On `0LB---_1RC1LB_0LB1RD_0RA0RC` both versions take the same
+  first closed set (1 x 4 side states, `alternate-left-1`, 32 classes, 11
+  marked, 38 transitions, default shapes); the old one finds 7 levels
+  `[1,2,1,2,3,1,2]` in 43,600 conflicts and 1.45 s, today's stops at 4
+  levels `[1,2,1,2]` with 19 transitions left (119,140 conflicts, 3 closed
+  sets, 9.3 s). The search itself regressed, not the closed set; `src/sat.rs`
+  and `src/rank.rs` changed most since (main is bisecting).
+- Today's `utmost rank 4 2 --certs` re-checks each line it reads and takes
+  the old certificates unchanged, and `--split-out` emits them.
+- The old binary at 30 s over the 128 N machines then open (6 threads, 468 s
+  wall): 15 certificates, 7 of the 11 counters, 6 bouncers, one machine
+  that halts from everywhere, and `0LB---_1LC0RB_0RD1LA_0LC1RB`; 76 of the
+  128 cut off by the limit.
+- The batch is now 30 machines, 29 of N and the group-A table above
+  (`4x2-refine-pass.tsv` says where each came from): `lake build
+  RefineBatch` 222 jobs, 13.6 s wall; `#print axioms` on all 30 `decided`
+  theorems gives `[propext, Quot.sound]`.
+- **The longer run, for every lane:** on jobe the e20d855 binary goes over
+  all 282 holes but these 30 (139 not of N first, then the 113 N), 120 s a
+  machine and then 600 s for those cut off, 8 processes at nice 12.
+  Certificates land in `jobe:~/scratch/utmost-old/oldrank-certs.txt` as they
+  are found (`--certs` format, one a line, appended under `flock`), a line
+  per try in `oldrank-log.tsv` (machine, OK/NO/timeout, limit, seconds),
+  which ends with `DONE`.
+- `UTMOST_RANK_DUMP=1` (`src/rank.rs`) prints the transitions no level is
+  strict on, each with its classes and a configuration of its source class
+  built from the shortest side words: a diagnostic. On
+  `---1LB_1RC1RD_1LB0RB_0LA1LD` over its generalized set the 131 left are
+  nearly all classes whose left half holds `11`, configurations off the
+  bouncer that halt in a few steps but whose class lumps every left half
+  past the first `11` together. Suffix-tracking refinements
+  (`A:.*1.[0].1.*`, 11 x 8) leave 80; nothing tried leaves none.
+- Counters, for the Collatz watch: all 11 are binary counters (two-cell
+  digits for some) that halt when they run into a wall, with halting time
+  doubling per digit (`A:[0]0^k 1`: 19, 42, 89, ..., 196,590 at k = 14 for
+  `0LB---_1RC1LB_0LB1RD_0RA0RC`). Nothing Collatz-like among the counters
+  or the bouncers looked at.

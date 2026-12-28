@@ -1053,7 +1053,73 @@ pub fn search(c: &Mitm, table: &Table, effort: &Effort) -> Found {
             "a complete rank fails its check"
         );
     }
+    if std::env::var_os("UTMOST_RANK_DUMP").is_some() {
+        dump(c, &live);
+    }
     found
+}
+
+/// The shortest word, in reading order (far end first), that takes a side
+/// automaton from its start state to each state, by breadth-first search.
+fn shortest_words(k: usize, n: usize, d: &[u32]) -> Vec<Option<Vec<u8>>> {
+    let mut out: Vec<Option<Vec<u8>>> = vec![None; k];
+    out[0] = Some(Vec::new());
+    let mut queue = std::collections::VecDeque::from([0usize]);
+    while let Some(a) = queue.pop_front() {
+        for x in 0..n {
+            let b = d[a * n + x] as usize;
+            if out[b].is_none() {
+                let mut w = out[a].clone().unwrap();
+                w.push(x as u8);
+                out[b] = Some(w);
+                queue.push_back(b);
+            }
+        }
+    }
+    out
+}
+
+/// Print the transitions no level is strict on, each with its classes and a
+/// configuration of its source class built from the shortest side words (for
+/// `UTMOST_RANK_DUMP`; a diagnostic, not part of any check).
+fn dump(c: &Mitm, live: &[Transition]) {
+    let (m, n, kr) = (c.m, c.n, c.kr);
+    let lw = shortest_words(c.kl, n, &c.dl);
+    let rw = shortest_words(c.kr, n, &c.dr);
+    let word = |w: &Option<Vec<u8>>, rev: bool| -> String {
+        match w {
+            None => "?".to_string(),
+            Some(w) => {
+                let mut v: Vec<String> = w.iter().map(|x| x.to_string()).collect();
+                if rev {
+                    v.reverse();
+                }
+                v.concat()
+            }
+        }
+    };
+    let decode = |cl: u32| {
+        let cl = cl as usize;
+        let b = cl % kr;
+        let s = (cl / kr) % n;
+        let q = (cl / kr / n) % m;
+        let a = cl / kr / n / m;
+        (a, q, s, b)
+    };
+    eprintln!("{} transitions left:", live.len());
+    for t in live {
+        let (a, q, s, b) = decode(t.src);
+        let (a2, q2, s2, b2) = decode(t.dst);
+        eprintln!(
+            "  {} ({a},{},{s},{b}) -> ({a2},{},{s2},{b2})  e.g. {}:{}[{s}]{}",
+            if t.right { "R" } else { "L" },
+            (b'A' + q as u8) as char,
+            (b'A' + q2 as u8) as char,
+            (b'A' + q as u8) as char,
+            word(&lw[a], false),
+            word(&rw[b], true),
+        );
+    }
 }
 
 /// A natural number made of `bits`-bit fields, field `i` at bit `i * bits`,

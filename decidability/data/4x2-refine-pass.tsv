@@ -1,0 +1,35 @@
+# The (4, 2) holes this lane decides by a closed set and a rank (4x2-refine-certs.txt, theorems in
+# 4x2-refine-proved.tsv, Lake target RefineBatch): machine, its walk group (4x2-holes-groups.tsv), and where
+# the certificate came from. 'ctl closed set' is a union of patterns generalized from runs (docket4x2/ctl.py);
+# 'rank of e20d855' is the rank search as it was at commit e20d855, whose certificates today's checker accepts.
+machine	group	source
+---0LB_0RB1LC_1LD1RC_0RC1LA	N	rank of e20d855 (learnt closed set)
+---0LB_0RC1RB_0LD1RA_1RC1LD	N	learnt closed set, refined by A:(1)*[0]
+---0LB_1LC0LA_0RC0LD_1RD1RB	N	learnt closed set, refined by A:[0](1)*
+---0LB_1LC0RB_1RD0LD_1LA0RC	N	ctl closed set
+---0LB_1LC0RC_1RB0LD_1LA1RD	N	ctl closed set
+---0LB_1LC1LB_0RD1RD_1LA1RC	N	ctl closed set
+---0LB_1LC1RB_1RD0LB_1RA0RC	N	learnt closed set, refined by A:[0](01)*
+---0LB_1LC1RB_1RD0LD_1LA0RC	N	learnt closed set, refined by A:[0](10)*
+---0LB_1RB0RC_1LD0RB_1LC0LA	N	learnt closed set, refined by A:[0](1)*
+---0LB_1RC1LB_1RD0RA_1LA0RB	N	learnt closed set, refined by A:[0](1)*
+---1LB_1LA0LC_0LB1RD_0RC1RC	N	rank of e20d855 (learnt closed set)
+---1LB_1RC0LC_0LA0RD_1RB0LD	N	ctl closed set, refined by A:.*1[0]0*1
+---1LB_1RC1LB_1LD0RB_0LA0LC	N	learnt closed set, refined by A:[0](10)*
+---1LB_1RC1LB_1LD0RB_1LA0LC	N	learnt closed set, refined by A:[0](10)*
+---1LB_1RC1RB_1LD0RB_1LA0LC	N	learnt closed set, refined by A:[0](10)*
+0LB---_1LC0RB_0RD1LA_0LC1RB	N	rank of e20d855 (learnt closed set)
+0LB---_1LC0RB_1RD0LB_0RA0RC	N	ctl closed set
+0LB---_1RC1LB_0LB1RD_0RA0RC	N	rank of e20d855 (learnt closed set)
+0LB---_1RC1LB_0LB1RD_1RA0RC	N	rank of e20d855 (learnt closed set)
+1LB---_0RC0LB_0RD1RC_1LA0LD	N	rank of e20d855 (learnt closed set)
+1LB---_0RC0LB_0RD1RC_1LA1LD	N	rank of e20d855 (learnt closed set)
+1LB---_0RC0LB_0RD1RD_1LA1RC	A	rank of e20d855 (learnt closed set)
+1LB---_0RC0LC_0LA0RD_1RB---	N	rank of e20d855 (learnt closed set)
+1LB---_0RC0LC_0LA0RD_1RB0RA	N	rank of e20d855 (learnt closed set)
+1LB---_0RC0LC_0LA0RD_1RB1RC	N	rank of e20d855 (learnt closed set)
+1LB---_0RC0LC_0LA0RD_1RB1RD	N	rank of e20d855 (learnt closed set)
+1LB---_1LC1LB_0RD0LC_0RA1RD	N	rank of e20d855 (learnt closed set)
+1LB---_1LC1RB_0RB1LD_0LA0LC	N	rank of e20d855 (learnt closed set)
+1LB---_1LC1RB_0RB1LD_1LA0LC	N	rank of e20d855 (learnt closed set)
+1LB---_1RA0RC_1RB0LD_1LC0RD	N	rank of e20d855 (learnt closed set)

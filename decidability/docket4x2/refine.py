@@ -160,7 +160,9 @@ def emit(certs, proved, root):
             f.write('import %s\n' % m)
         f.write('\n/-!\nRoot of the Lake target `RefineBatch`: the holes of\n'
                 '`decidability/data/4x2-refine-certs.txt`, each decided by a closed set and a rank\n'
-                '(`Utmost/Rank.lean`) over side automata refined by a pattern, checked in pieces.\n'
+                '(`Utmost/Rank.lean`), checked in pieces. `decidability/data/4x2-refine-pass.tsv`\n'
+                'says where each certificate came from: side automata refined by a pattern, a\n'
+                'closed set generalized from runs (`ctl.py`), or the rank search of e20d855.\n'
                 'The modules under `Generated/M4N2Refine/` are not in the repository; write them with\n'
                 '`python3 decidability/docket4x2/refine.py --emit decidability/data/4x2-refine-certs.txt '
                 'decidability/data/4x2-refine-proved.tsv lean`.\n-/\n')
