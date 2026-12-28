@@ -120,3 +120,11 @@ name = "ExtentLexBatch"
 # which `decidability/docket4x2/lpcert.py --emit` writes. Not a default target.
 [[lean_lib]]
 name = "ExtentLPBatch"
+
+# The sides of `decidability/data/4x2-mac-pass.tsv`, each with a certificate of
+# the extent family (`Utmost/Extent.lean`) whose classes are counted runs times
+# exact tails, chains of runs or longer windows, checked in the kernel.
+# `ExtentMacBatch.lean` imports `Generated.ExtentMac`, which
+# `decidability/docket4x2/maccert.py --emit` writes. Not a default target.
+[[lean_lib]]
+name = "ExtentMacBatch"
