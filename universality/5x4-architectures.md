@@ -218,8 +218,8 @@ What each choice gives:
 - **Let `B` go on through the gap** (no `E`). Then a delete enters the queue
   in `B` and integrates it from parity `1`, and the way back still shifts
   it. Both commands become pop-and-append (`q ← q.tail ++ [c ^ par q] ++
-  extra`), the queue never shrinks, and nothing reads the left blank, so
-  the machine can't halt. Ruled out.
+  extra`), the queue never shrinks, and every command reaches the left
+  blank the same way, so no event is left for a halt to mark. Ruled out.
 - **Drop the difference map** (no `D`): the return is a plain `C` sweep.
   This is the 15-instruction table
   `1LB1LA2LB3LA_2RC2LB1LA3LD_0LA1RC2RC3RC_---3RC3RC3LD` (IPQ44: `M64` with
@@ -238,7 +238,8 @@ What each choice gives:
   a compiler for it. Over `GF(2)[x]`, with `P` the number of pushes so far
   and `u = (1 + x)^P q`, a push leaves `u` alone except for the token,
   added smeared as `x^(n+1) (1 + x)^(P + [par q = 0])`, and a delete is
-  `u ← (u + u_0 (1 + x)^P) / x`. By Lucas, `(1 + x)^P` is sparse when `P` has
+  `u ← (u + u_0 (1 + x)^P) / x` (checked numerically on 300 random runs of
+  30 commands). By Lucas, `(1 + x)^P` is sparse when `P` has
   few binary ones, and `T^(2^K)` is the identity on the first `2^K` cells.
   So a compile would want the pushes between a cell's write and its read
   to be a multiple of a large power of two, which is hard to arrange when
