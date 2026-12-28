@@ -158,14 +158,16 @@ open ancestor visit (nested, so by determinism it repeats for ever). On 50
 sides the only such words are the blank one or `1` (the escapes the walk
 family knows: a state that runs off over blanks, or a short translated
 cycler). On **28 sides** the pushed word is longer: 2 to 8 cells on 21, 9
-to 19 on 7, and on those 7 it grows with the tails sampled
-(`1LB---_0RC0LD_1RB0LA_0LB0LC` L pushes `(01)^k` for every k;
-`---0LB_1LC1LB_1LA0RD_1RD1RC` R pushes `1101`, `110110111`,
-`11011011110111`, ...). A pushed word of length `w` is a translated cycler
+to 19 on 7. On 4 of those 7 the longest pushed word grows with the
+tails sampled (100, 300, 1000 tails: `---0LB_1LC0LC_1LA0RD_1RD1RC` R 8,
+13, 18; `---0LB_1LC1LB_1LA0RD_1RD1RC` R 14, 19, 24, pushing `1101`,
+`110110111`, `11011011110111`, ...; `0LA0LB_1LA0RC_1RD---_1RB0RB` R 8,
+12, 16; `1LB---_0RC0LD_1RB0LA_0LB0LC` L 12, 18, 22, pushing `(01)^k`);
+on the other 3 it stays at 9, 11 and 9 cells. A pushed word of length `w` is a translated cycler
 whose window is `w` plus its shift, so extcert's window of 8 misses the
 longer ones (with `WIN = 20` and `sim = 8` the two of
 `---1LB_1RC1LD_1RD0RC_1LB0LA` R are found, and what is left there is
-section 7), and on the 7 sides whose pushed words have no bound the walk
+section 7), and on the 4 sides whose pushed words have no bound the walk
 family's decider, which knows escapes only as a finite list of cyclers
 over blanks, simulates for ever: on those sides V is false as the family
 states it. They need either their other side or a decider that recognizes
