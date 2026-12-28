@@ -140,3 +140,49 @@ them chains (`0LB---_0RC0LD_1RB0LC_1LB1LA` R with `(001)` then `(01)^2k`,
   Most stopped before the chain stage (50 to 350 tries in 70 s), so a
   second pass with the block, chain, window and K = 5 stages and 300 s a
   side runs on jobe (`~/scratch/utmost-mac/st2.out`).
+
+### 7. How long the real walks get, and what that rules out [ran]
+
+A certificate of the extent family bounds a walk outside its glider by a
+constant times the word's length: along a level `scale * weight + φ` falls
+by at least one a step, the weight is at most `max wt` times the length, a
+step changes it by at most `d`, and the levels are finite, so a walk from a
+word of length n leaves the glider's complement within `C^levels * n`
+steps. A side with real walks that end only after exponentially many steps
+is out of the family's reach, whatever the classes.
+
+`docket4x2/walkgrowth.py` measures that: for n = 4 to 16, the longest real
+walk that halts or escapes from a word of length n (random and planted
+periodic words, so a lower bound). On the 96 misses
+(`../data/4x2-mac-growth.tsv`):
+
+- **47 bounded** (at most 10 steps for every n; 10 of them at most 2):
+  every walk that ends does so at once, the rest are gliders. What fails is
+  the classes, not the measure: the abstract walk has cycles the real one
+  lacks. `---0LB_1LC1LB_1LA0RD_1RD1RC` L (no walk that ends takes a step):
+  its gliders are `D` on anything (`1RD` on a blank) and `C: 101101101 0^k
+  Y` with visits nine deep that put one more 0 under the block each step,
+  plus families under `(10)^j` whose visits read the bottom; with DFA2 at
+  K = 10 the cycle left is `C: (10)^5 | +` and two real self-loops on
+  nodes that also halt (`spur.py`, scratch: real witnesses for abstract
+  edges). RPNI classes learnt from the words real walks meet (`learnw.py`,
+  scratch) fail on four such sides too.
+- **37 linear** (11 to 60 steps at n = 16): in reach in principle.
+- **12 fast**, superlinear to exponential: `1LA0LB_0LC0RD_0RA---_0RB1RD` L
+  (10, 42, 170, 682, 2770 at n = 4 to 12: about `2^n`),
+  `1LA0LB_1LC0RD_1LA---_0RB1RD` L (1365 at n = 16),
+  `1LA0LB_1LC0RD_0LA---_0RB1RD` L, `---0LB_1RB0RC_0RA0LD_1LC1LD` R,
+  `---1LB_1LB0LC_1LA0RD_1RC1RD` L (the counters of the Collatz watch),
+  `---0LB_1LC1RB_0LD1RD_1LA0RB` L and `---1LB_1LA0LC_1LA0RD_1RC1RD` L
+  (`2^(n/2)`: 15, 31, 63), `---0LB_1RC1LA_1RD0LC_1RB1LC` R (the clean
+  bouncer: 222 at 16), `---1LB_1RC0LA_1RD1LD_1RB0LD` R,
+  `---0LB_1RC1LA_1RD0LD_1RB0LD` R, `1LB---_1LC1RD_1LA0RC_0LC0RB` L,
+  `---0LB_1LC0LC_1RD1LA_1RC0LD` R (90, the `(010)/(011)` bouncer). The
+  first nine at least need a counter argument (a measure that is
+  lexicographic over the levels of the counter, or an induction on the
+  input's length), which no family in `lean/Utmost/` has; for the last
+  three the growth may be linear with a large constant.
+
+So the lex-weight prototype (`lexlp.py`, section 4) was aimed at the right
+machines but cannot work inside one extent certificate: its stage 2 would
+need weights that grow with the counter, not a second linear bound.
