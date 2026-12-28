@@ -26,7 +26,7 @@ mods=$(ls lean/Generated/Extent/Part*.lean | xargs -n1 basename -s .lean | grep 
 (cd lean && LEAN_NUM_THREADS=$B $T lake build WalkWBatch $mods 2>&1 | grep -v "^✔" | tail -5)
 echo "heavy part $heavy"
 (cd lean && LEAN_NUM_THREADS=2 $T lake build ExtentBatch 2>&1 | grep -v "^✔" | tail -5)
-cat $R/walk4.tsv $R/walkK-holes.tsv > $R/walk4b.tsv
+cat $R/walk4.tsv $R/walkK-holes.tsv $R/walkV.tsv > $R/walk4b.tsv
 W="certs=$CERTS trail=$R/trail4.tsv walk=$R/walk4b.tsv"
 P="decidability/data/4x2-proved.tsv,$R/walkw-proved-holes.tsv,$R/extent-proved-holes.tsv"
 O="weight=150000 group=100 threads=48 cuts=$R/cuts.tsv"
