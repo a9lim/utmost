@@ -145,6 +145,27 @@ sim 3, 5 to 6 s a candidate. On the Mac over 39 sides, 4 pass:
 The third passes Extent's own check on its table (one second stratum);
 nothing had tried that product before.
 
+The other 83 on jobe (nice 19, 6 processes, about 25 minutes; a candidate
+whose verdict does not depend on the weight, a timeout or "a visit on a
+tail leaves a word", skips the other weights of its classes): 5 more pass.
+
+| side | classes | weight | strata, second strata |
+|---|---|---|---|
+| `---1LB_1RC0LD_0RB1RC_1RD0LA` L | learn1 x DFA3, 22 | 01 | 1, 1 |
+| `---1LB_1RC1LC_1RD0LA_0RB0RD` L | learn1 x DFA3, 21 | 01 | 1, 2 |
+| `1LA0LB_1LC---_0LA1RD_0RC0RD` R | k4 x DFA3, 13 | 01 | 1, 2 |
+| `1LA0LB_1RC0LB_1RD---_0RA0RB` L | k4 x DFA3, 9 | 01 | 2, 2 |
+| `1LB---_0RC1LC_1RD0LA_0RB0RD` L | k5 x DFA3, 26 | 01 | 2, 2 |
+
+So 23 sides in all, 23 machines, every one a hole; 113 sides left. On the
+failures the verdicts are the same three as before, mixed: "the weight may
+rise on a cycle" on nearly every candidate, "a sub-visit after unbounded
+growth" on a few weights, "a visit on a tail leaves a word" (the sampled
+classes are not closed) or a timeout on the learnt ones; on 7 sides the
+cell process itself has a cycle ("visit cell graph has a cycle").
+`lake build ExtentLexBatch`: 5 parts, 21 s wall, 3.9 GB; every
+`_decided`: `propext`, `Quot.sound`.
+
 **A larger cap does nothing** [ran]: on 12 of the 83 sides whose real
 growth stays at most 3 (`capprobe.py`), DFA3, every pattern weight, K = 3,
 sim 3, cap 4 and cap 8 give the same verdicts. The growth bounds there are
