@@ -21,8 +21,11 @@ and only if its certificate passes `Extent.check`:
           pot f + G * B < pot k + B (G < cap), or f exact and
           ext f * B + pot f < lo k * B + pot k (lo k: the least extent a word with key k has).
           Strata (strata=True) are the components of the call graph, ranked so that only the
-          edges with no bound need a lower one. Visits on other words end by induction on the
-          cells before the longest tail at the end of the word, which no visit adds to.
+          edges with no bound need a lower one. With weights and vw, the measure weighs the
+          word first (muW): a sub-visit in the same stratum is on a word at least one lighter,
+          or on one no heavier that meets the bounds above. Visits on other words end by
+          induction on the cells before the longest tail at the end of the word, which no
+          visit adds to.
   W, A    the walk over blanks on abstract words (glider, nodes with depths), from ([], l)
           for every class l in every state a move to the right enters.
 
@@ -60,14 +63,47 @@ def ext(p):
 DFA2 = ((0, 1), (1, 1))
 
 
+CLIP = 20   # weight bounds above this are no bound; below its negative, raised to it
+
+
+def dadd(a, b):
+    if a is None or b is None: return None
+    s = a + b
+    return None if s > CLIP else max(s, -CLIP)
+
+
+def dmax(a, b):
+    return None if a is None or b is None else max(a, b)
+
+
+def weights(kind, dfa):
+    """wt[l][x]: what a cell x weighs on top of a word of class l (nothing for a blank on the
+    blank word): the 1s, the 0s inside the support, the extent, or a * 1s + b * 0s"""
+    d = len(dfa)
+    if kind == 'ones': kind = (1, 0)
+    elif kind == 'zeros': kind = (0, 1)
+    elif kind == 'ext': kind = (1, 1)
+    if isinstance(kind, tuple) and len(kind) == 2 and all(isinstance(v, int) for v in kind):
+        a, b = kind
+        return tuple((0 if l == 0 else b, a) for l in range(d))
+    return tuple(tuple(r) for r in kind)
+
+
 def dfa_ok(dfa):
     """class 0 is reached exactly from class 0 by a blank"""
     return all((dfa[l][x] == 0) == (l == 0 and x == 0) for l in range(len(dfa)) for x in range(len(dfa[0])))
 
 
 class Machine:
-    def __init__(self, spec, K, cap=CAP, n=2, dfa=DFA2, R=None, strata=False):
+    def __init__(self, spec, K, cap=CAP, n=2, dfa=DFA2, R=None, strata=False, wt=None, vw=False):
         self.spec, self.K, self.cap, self.n, self.strata = spec, K, cap, n, strata
+        # with vw the measure of visits on tails weighs the word first (needs weights)
+        assert not vw or wt is not None
+        self.vw = vw
+        # with weights, every outcome carries a bound on the weight past its prefix (self.D) and
+        # the walk is ranked: its cycles outside the glider must lose weight every round
+        self.ranked = wt is not None
+        self.wt = weights(wt if wt is not None else (0, 0), dfa)
         assert dfa_ok(dfa), dfa
         self.dfa, self.d = dfa, len(dfa)
         # the tails: classes closed under taking the tail, holding the blank word
@@ -79,6 +115,7 @@ class Machine:
         self.lent = sorted({a[2] for a in T.values() if a and a[1] == 'L'})
         self.rent = sorted({a[2] for a in T.values() if a and a[1] == 'R'})
         self.S = {}       # key -> set of outcomes
+        self.D = {}       # (key, outcome) -> the most the weight past the prefix grows (None: no bound)
         self.deps = {}    # key -> keys whose evaluation read it
         self.work = []
 
@@ -178,26 +215,51 @@ class Machine:
             self.S[k] = set(); self.deps[k] = set(); self.work.append(k)
         return self.S[k]
 
-    def proc(self, q, x, a, G, reader=None):
+    # ---- weights ----
+    def mu(self, v, l):
+        """the weight of v on top of a word of class l"""
+        s = 0
+        for x in reversed(v):
+            s += self.wt[l][x]; l = self.dfa[l][x]
+        return s
+
+    def cut(self, w, a):
+        """what a step right writing w over a moves past the new prefix (Lean's cutW)"""
+        q = (w,) + a[0]
+        return self.mu(q[len(self.cons(w, a)[0]):], a[1])
+
+    def procd(self, q, x, a, G, reader=None, memo=None, stack=None):
         """the outcomes of the abstract cell process from (q, x) over a, G the growth so
-        far: None, or (r, word left, growth of the rest)"""
-        T = self.T
-        res = set(); todo = [(q, x, a, G)]; done = set()
-        while todo:
-            st = todo.pop()
-            if st in done: continue
-            done.add(st); q1, x1, a1, g1 = st
-            t = T[(q1, x1)]
-            if t is None: res.add(None); continue
-            w, d, q2 = t
-            if d == 'R': res.add((q2, self.cons(w, a1), g1)); continue
-            k2 = (q2, a1)
-            outs = self.key(k2)
-            if reader is not None: self.deps[k2].add(reader)
-            for o in outs:
-                if o is None: res.add(None); continue
-                todo.append((o[0], w, o[1], self.gadd(g1, o[2])))
+        far: None, or (r, word left, growth of the rest); each with the most the weight past
+        the prefix grows"""
+        if memo is None: memo = {}; stack = set()
+        st = (q, x, a, G)
+        if st in memo: return memo[st]
+        if st in stack: raise Fail("V' fails: visit cell graph has a cycle")
+        stack.add(st)
+        t = self.T[(q, x)]
+        res = {}
+        if t is None: res[None] = None
+        else:
+            w, dr, q2 = t
+            if dr == 'R':
+                res[(q2, self.cons(w, a), G)] = self.cut(w, a)
+            else:
+                k2 = (q2, a)
+                outs = self.key(k2)
+                if reader is not None: self.deps[k2].add(reader)
+                for o in list(outs):
+                    if o is None: res[None] = None; continue
+                    d0 = self.D[(k2, o)]
+                    for oo, dd in self.procd(o[0], w, o[1], self.gadd(G, o[2]), reader, memo, stack).items():
+                        v = None if oo is None else dadd(d0, dd)
+                        res[oo] = v if oo not in res else dmax(res[oo], v)
+        stack.discard(st)
+        memo[st] = res
         return res
+
+    def proc(self, q, x, a, G, reader=None):
+        return set(self.procd(q, x, a, G, reader))
 
     def wgrow(self, A, x, a0, o):
         """the growth bound of the word for a cell-process outcome o = (r, A', G)"""
@@ -207,25 +269,36 @@ class Machine:
         return min(self.cap, G + (1 if x == 0 and self.isblank(a0) else 0))
 
     def evaluate(self, k):
+        """the outcomes of a key, each with its weight bound"""
         q, A = k
         if self.isblank(A):
             b = self.base[q]
-            if b == 'H': return {None}
-            if b == 'E': return set()
+            if b == 'H': return {None: None}
+            if b == 'E': return {}
             r, word = b
-            return {(r, self.full(word), min(self.cap, ext(word)))}
-        new = set()
+            f = self.full(word)
+            return {(r, f, min(self.cap, ext(word))): self.mu(word[len(f[0]):], 0)}
+        new = {}
         for x, a0 in self.heads(A):
-            for o in self.proc(q, x, a0, 0, reader=k):
-                new.add(None if o is None else (o[0], o[1], self.wgrow(A, x, a0, o)))
+            hw = 0 if A[0] else -self.wt[a0[1]][x]
+            for o, d in self.procd(q, x, a0, 0, reader=k).items():
+                if o is None: new[None] = None; continue
+                oo = (o[0], o[1], self.wgrow(A, x, a0, o))
+                v = dadd(d, hw)
+                new[oo] = v if oo not in new else dmax(new[oo], v)
         return new
 
     def fixpoint(self):
         while self.work:
             k = self.work.pop()
-            new = self.evaluate(k)
-            if not new <= self.S[k]:
-                self.S[k] |= new
+            ch = False
+            for o, d in self.evaluate(k).items():
+                if o not in self.S[k]:
+                    self.S[k].add(o); self.D[(k, o)] = d; ch = True
+                elif o is not None:
+                    nd = dmax(self.D[(k, o)], d)
+                    if nd != self.D[(k, o)]: self.D[(k, o)] = nd; ch = True
+            if ch:
                 for k2 in self.deps[k]:
                     self.work.append(k2)
 
@@ -307,19 +380,81 @@ class Machine:
             for u in list(G):
                 if any(v is None or v not in G for v in succw[u]):
                     G.discard(u); changed = True
-        depth = {}
-        sys.setrecursionlimit(100000)
-        def dp(u, stack=()):
-            if u in G: return 0
-            if u not in depth:
-                if u in stack: raise Fail('A fails at K=%d: a cycle outside the glider' % K)
-                depth[u] = 1 + max([dp(v, stack + (u,)) for v in succw[u] if v is not None] + [0])
-            return depth[u]
-        for s in starts: dp(s)
-        self.glider = G; self.nodes = depth; self.walk = len(succw)
+        if self.ranked:
+            self.ranked_walk(succw, G)
+        else:
+            depth = {}
+            sys.setrecursionlimit(100000)
+            def dp(u, stack=()):
+                if u in G: return 0
+                if u not in depth:
+                    if u in stack: raise Fail('A fails at K=%d: a cycle outside the glider' % K)
+                    depth[u] = 1 + max([dp(v, stack + (u,)) for v in succw[u] if v is not None] + [0])
+                return depth[u]
+            for s in starts: dp(s)
+            self.nodes = {u: (d, 0) for u, d in depth.items()}; self.scale = 0
+        self.glider = G; self.walk = len(succw)
         self.pathc = {}
         self.cost = sum(self.paths(u) for u in vstarts + tstarts + wstarts + gstarts)
         return 'pass'
+
+    def ranked_walk(self, succw, G):
+        """A with cycles outside the glider, each round losing weight past the prefix: levels
+        are the strongly connected parts (sinks first), potentials longest paths"""
+        succ = {}
+        for u in succw:
+            e = {}
+            for o, d in self.procd(u[0], 0, u[1], 0).items():
+                v = None if o is None else (o[0], o[1])
+                if v is None: continue
+                e[v] = d if v not in e else dmax(e[v], d)
+            succ[u] = e
+        nodes = [u for u in succw if u not in G]
+        index = {}; low = {}; onst = set(); stk = []; comps = []; c = 0
+        for s0 in nodes:
+            if s0 in index: continue
+            index[s0] = low[s0] = c; c += 1; stk.append(s0); onst.add(s0)
+            work = [(s0, iter([v for v in succ[s0] if v not in G]))]
+            while work:
+                u, it = work[-1]
+                v = next(it, None)
+                if v is not None:
+                    if v not in index:
+                        index[v] = low[v] = c; c += 1; stk.append(v); onst.add(v)
+                        work.append((v, iter([y for y in succ[v] if y not in G])))
+                    elif v in onst: low[u] = min(low[u], index[v])
+                    continue
+                work.pop()
+                if work: low[work[-1][0]] = min(low[work[-1][0]], low[u])
+                if low[u] == index[u]:
+                    comp = []
+                    while True:
+                        y = stk.pop(); onst.discard(y); comp.append(y)
+                        if y == u: break
+                    comps.append(comp)
+        scale = len(nodes) + 1
+        level, phi = {}, {}
+        self.ncyc = 0
+        for li, comp in enumerate(comps):
+            cs = set(comp)
+            for u in comp: level[u] = li; phi[u] = 0
+            inner = [(u, v, d) for u in comp for v, d in succ[u].items() if v in cs]
+            if not inner: continue
+            self.ncyc += 1
+            if any(d is None for _, _, d in inner):
+                raise Fail('A fails at K=%d: an unbounded step on a ranked cycle' % self.K)
+            for it in range(len(comp) + 1):
+                chg = False
+                for u, v, d in inner:
+                    if phi[v] + scale * d + 1 > phi[u]:
+                        phi[u] = phi[v] + scale * d + 1; chg = True
+                if not chg: break
+            if chg: raise Fail('A fails at K=%d: a ranked cycle that does not lose weight' % self.K)
+        for u in nodes:
+            for v, d in succ[u].items():
+                assert v in G or level[v] < level[u] or (level[v] == level[u] and d is not None
+                                                         and phi[v] + scale * d < phi[u])
+        self.nodes = {u: (level[u], phi[u]) for u in nodes}; self.scale = scale
 
     def potential(self):
         """edges k -> (q2, f) with a weight w: pot k >= pot f + w; longest paths"""
@@ -327,17 +462,20 @@ class Machine:
         fullset = set(self.fullkeys)
         B = len(self.fullkeys) + 1
         edges = {}
+        vw = self.vw
         for k in self.fullkeys:
             q, f = k
             out = {}
-            todo = [(q, x, a0, 0) for x, a0 in self.heads(f)]; done = set()
+            mf = self.mu(f[0], f[1])
+            todo = [(q, x, a0, 0, 0 if f[0] else -self.wt[a0[1]][x]) for x, a0 in self.heads(f)]; done = set()
             while todo:
                 st = todo.pop()
                 if st in done: continue
-                done.add(st); q1, x1, a1, g1 = st
+                done.add(st); q1, x1, a1, g1, D1 = st
                 t = self.T[(q1, x1)]
                 if t is None or t[1] == 'R': continue
                 w, _, q2 = t
+                delta = None if D1 is None else self.mu(a1[0], a1[1]) - mf + D1
                 for f2 in self.refine(a1):
                     if self.isblank(f2): continue
                     cands = []
@@ -346,11 +484,15 @@ class Machine:
                     k2 = (q2, f2)
                     assert k2 in fullset
                     wt = min(cands) if cands else None   # None: only a lower stratum will do
+                    if vw:
+                        if delta is not None and delta < 0: wt = float('-inf')   # the weight falls
+                        elif delta is None or delta > 0: wt = None
                     if k2 not in out: out[k2] = wt
                     elif out[k2] is not None and (wt is None or wt > out[k2]): out[k2] = wt   # every edge must hold
                 for o in self.S[(q2, a1)]:
                     if o is None: continue
-                    todo.append((o[0], w, o[1], self.gadd(g1, o[2])))
+                    todo.append((o[0], w, o[1], self.gadd(g1, o[2]),
+                                 dadd(D1, self.D[((q2, a1), o)]) if vw else 0))
             edges[k] = out
         pot = {k: 0 for k in self.fullkeys}
         # Bellman-Ford on strongly connected components, in topological order (sinks first)
@@ -403,8 +545,8 @@ class Machine:
         self.nedges = sum(len(e) for e in edges.values())
 
 
-def analyze(spec, K, dfa=DFA2, R=None, strata=False):
-    M = Machine(spec, K, dfa=dfa, R=R, strata=strata)
+def analyze(spec, K, dfa=DFA2, R=None, strata=False, wt=None, vw=False):
+    M = Machine(spec, K, dfa=dfa, R=R, strata=strata, wt=wt, vw=vw)
     try:
         return M.analyze(), M
     except Fail as e:
@@ -662,15 +804,18 @@ def lean_cert(M, side, name):
     w = lambda p: '[' + ', '.join(map(str, p)) + ']'
     aw = lambda a: f'({w(a[0])}, {a[1]})'
     o = lambda x: 'none' if x is None else f'(some ({x[0]}, {aw(x[1])}, {x[2]}))'
-    def outs(v):
-        t = lean_bt(sorted((ocode(x, m, cap, nc), o(x)) for x in v), 0)
+    def dv(k, x):
+        d = M.D.get((k, x)) if M.ranked and x is not None else None
+        return 'none' if d is None else (f'some {d}' if d >= 0 else f'some ({d})')
+    def outs(k, v):
+        t = lean_bt(sorted((ocode(x, m, cap, nc), f'({o(x)}, {dv(k, x)})') for x in v), 0)
         return ' '.join(s.strip() for s in t)
     par = lambda t: t if t == '.leaf' else '(' + t + ')'
-    tab = sorted((acode(q, a, m, nc), f'({q}, {aw(a)}, {par(outs(v))})') for (q, a), v in M.S.items())
+    tab = sorted((acode(q, a, m, nc), f'({q}, {aw(a)}, {par(outs((q, a), v))})') for (q, a), v in M.S.items())
     pot = sorted((acode(q, a, m, nc), f'({q}, {aw(a)}, {v})') for (q, a), v in M.pot.items() if v)
     rk = sorted((acode(q, a, m, nc), f'({q}, {aw(a)}, {v})') for (q, a), v in M.rank.items() if v)
     gl = sorted((acode(q, a, m, nc), f'({q}, {aw(a)})') for q, a in M.glider)
-    nd = sorted((acode(q, a, m, nc), f'({q}, {aw(a)}, {d})') for (q, a), d in M.nodes.items())
+    nd = sorted((acode(q, a, m, nc), f'({q}, {aw(a)}, {l}, {f})') for (q, a), (l, f) in M.nodes.items())
     tcs = sorted((q, P, f) for (q, P), f in M.found.items())
     esc = [q for q in range(m) if left_forever(M.T, q)]
     bfuel = tail_runs(M.T, M.lent, [()], [(q, P) for q, P, f in tcs]) + 1
@@ -681,16 +826,19 @@ def lean_cert(M, side, name):
              '  tcs := [' + ', '.join(f'({q}, {w(P)}, {f})' for q, P, f in tcs) + ']',
              f'  bfuel := {bfuel}', f'  B := {M.B}',
              '  dfa := ⟨[' + ', '.join(w(r) for r in M.dfa) + ']⟩',
-             f'  tl := {w(sorted(M.R - {0}))}']
+             f'  tl := {w(sorted(M.R - {0}))}',
+             '  wt := [' + (', '.join(w(r) for r in M.wt) if M.ranked else '') + ']',
+             f'  wv := {"true" if M.vw else "false"}',
+             f'  scale := {M.scale}']
     for field, items in (('table', tab), ('pot', pot), ('rk', rk), ('glider', gl), ('nodes', nd)):
         t = lean_bt(items, 2)
         lines.append(f'  {field} := ' + t[0]); lines += t[1:]
     return '\n'.join(lines)
 
 
-def lean_entry(spec, side, K, name, dfa=DFA2, R=None):
+def lean_entry(spec, side, K, name, dfa=DFA2, R=None, wt=None, vw=False):
     from walkcert import lean_tm
-    r, M = analyze(mirror(spec) if side == 'R' else spec, K, dfa, R, strata=True)
+    r, M = analyze(mirror(spec) if side == 'R' else spec, K, dfa, R, strata=True, wt=wt, vw=vw)
     assert r == 'pass', (spec, side, K, r)
     return '\n\n'.join([
         lean_tm(spec, name), lean_cert(M, side, name + '_cert'),
@@ -702,22 +850,31 @@ def lean_entry(spec, side, K, name, dfa=DFA2, R=None):
 def lean_module(ns, rows, doc):
     out = ['import Utmost.Extent', '', '/-!', doc, '-/', '', 'set_option maxRecDepth 100000',
            'set_option maxHeartbeats 0', '', f'namespace {ns}', '', 'open Utmost', '']
-    for name, spec, side, K, dfa, R in rows:
-        out.append(lean_entry(spec, side, K, name, dfa, R))
+    for name, spec, side, K, dfa, R, wt, vw in rows:
+        out.append(lean_entry(spec, side, K, name, dfa, R, wt, vw))
     out.append(f'end {ns}')
     return '\n'.join(out) + '\n'
 
 
+def parse_wt(f):
+    if f in ('-', 'none'): return None
+    return f if f in ('ones', 'zeros', 'ext') else eval(f)
+
+
+def parse_row(f):
+    """machine, side, K, and optionally the DFA's rows, R ('all': every class), the
+    weights of a ranked walk ('-': none) and whether the measure of visits weighs the
+    word first ('vw')"""
+    dfa = eval(f[3]) if len(f) > 3 else DFA2
+    R = None if len(f) <= 4 or f[4] == 'all' else frozenset(eval(f[4]))
+    wt = parse_wt(f[5]) if len(f) > 5 else None
+    vw = len(f) > 6 and f[6] == 'vw'
+    return (f[0], f[1], int(f[2]), dfa, R, wt, vw)
+
+
 def pass_rows(path):
-    """machine, side, K, and optionally the DFA's rows and R ('all': every class)"""
-    rows = []
-    for line in open(path):
-        f = line.rstrip('\n').split('\t')
-        if f[0] == 'machine': continue
-        dfa = eval(f[3]) if len(f) > 3 else DFA2
-        R = None if len(f) <= 4 or f[4] == 'all' else frozenset(eval(f[4]))
-        rows.append((f[0], f[1], int(f[2]), dfa, R))
-    return rows
+    return [parse_row(line.rstrip('\n').split('\t')) for line in open(path)
+            if not line.startswith('machine')]
 
 
 if __name__ == '__main__':
@@ -744,9 +901,7 @@ if __name__ == '__main__':
             print('%s\t%s\t%s\t%.2f' % (spec, res[0], res[1], time.time() - t), flush=True)
     elif args and args[0] == '--test':
         lines = open(args[1]).read().splitlines() if args[1].endswith('.txt') else args[1:]
-        rows = [(f'm{i}', *(lambda f: (f[0], f[1], int(f[2]), eval(f[3]) if len(f) > 3 else DFA2,
-                                         None if len(f) <= 4 or f[4] == 'all' else frozenset(eval(f[4]))))(l.split()))
-                for i, l in enumerate(lines)]
+        rows = [(f'm{i}', *parse_row(l.split())) for i, l in enumerate(lines)]
         print(lean_module('ExtentTest', rows, 'Scratch checks.'), end='')
     elif args and args[0] == '--emit':
         # parts of at most BUDGET bytes of certificates (a larger certificate alone), so that
@@ -758,8 +913,8 @@ if __name__ == '__main__':
         os.makedirs(os.path.join(root, 'Generated', 'Extent'), exist_ok=True)
         for f in os.listdir(os.path.join(root, 'Generated', 'Extent')):
             os.remove(os.path.join(root, 'Generated', 'Extent', f))
-        entries = [lean_entry(spec, side, K, f'x{i + 1}', dfa, R)
-                   for i, (spec, side, K, dfa, R) in enumerate(rows)]
+        entries = [lean_entry(spec, side, K, f'x{i + 1}', dfa, R, wt, vw)
+                   for i, (spec, side, K, dfa, R, wt, vw) in enumerate(rows)]
         groups, cur, size = [], [], 0
         for i, e in enumerate(entries):
             if cur and size + len(e) > budget:

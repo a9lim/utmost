@@ -270,3 +270,204 @@ list (after the 559, so that the parts already built stay as they are):
 604 rows, 49 parts. `lake build ExtentBatch` on the 7 new or changed parts:
 20 s wall, 127 CPU-s; **all 604 pass**. From scratch the batch is about
 1,330 CPU-s (22 CPU-minutes), 4 minutes wall on an M5 Max, peak 33 GB.
+
+## Second lane: extent visits with a ranked walk (2026-12-28, after the merge)
+
+### 11. Where the combination can help [ran]
+
+Against `4x2-core-open.tsv` on main (629 rows, 617 without a hand proof),
+by side, the walk family's verdict (walkref) against the extent family's
+(the last candidate of `--search`):
+
+| walk \ extent | V' fails | A fails | W fails |
+|---|---|---|---|
+| V fails (more than 64 tails) | 589 | 171 | 14 |
+| V fails (a visit does not end) | 122 | 3 | |
+| A fails | 55 | 269 | |
+| W fails | | | 11 |
+
+So 422 of the open machines have a side where the extent family proves the
+visits end and only its walk abstraction fails (202 left, 183 right, 37
+both): 443 sides. On 174 of them (143 machines) the walk family cannot
+prove the visits end, so the extent visits are new there; on the other 269
+both families have the visits and both walks fail (the ranked walk of
+`WalkW` among them).
+
+Plain extent at larger K is not the way: K = 7, 9, 11 with every candidate
+(30 s a try) took 1 of the first 31 of the 174 (at K = 11, 9 classes, cost
+95,130).
+
+### 12. The ranked walk on extent words, with a weighted measure [ran, hand]
+
+`WalkW`'s idea on the extent family's words: every outcome of the table
+carries an upper bound `d` on the change of a measure of the part below the
+prefix, and a cycle of the walk outside the glider is allowed if every
+round has a negative sum. Prototype: `extw.py` (scratch; to go into
+`extcert.py`).
+
+The measure need not be the 1s. Since the extent family reads the part
+below with a reverse automaton anyway, any weight per cell and class of
+what lies beneath it composes: `μ(x :: V) = μ(V) + wt[cls V][x]` with
+`wt[0][0] = 0`, so `μ` ignores trailing blanks and is never negative.
+Reading the first cell of an empty prefix moves `wt[l2][x]` into the
+prefix (the heads of `([], l)` are `(x, ([], l2))`, so `l2` is known), a
+cut at `K` moves `μ` of the cut cells over the class below, and the blank
+word's outcome carries `μ` of what lies past its full key. Weights tried:
+the 1s (`WalkW`'s), the 0s inside the support (`wt[l][0] = 1` for `l ≠ 0`),
+the extent (both), and 1s + 2 * 0s.
+
+By hand on `---0LB_1LC1LA_0LD0LC_1RD1RB` (left): from B over blanks the
+visit from C turns the top run of 1s into 0s, D turns them back and absorbs
+what is below: `B: 1^k 0 0 Y -> B: 1^(k+3) Y`. The 1s below the prefix
+rise by 3 a round; the 0s inside the support fall by 2. With the 0s it
+passes at K = 5 (4 classes learnt from the visits, one ranked cycle).
+
+On the first 8 of the 174: 4 pass, all with the 0s, at K = 3 or 5 (none
+with the 1s). A sweep over all 443 sides is running on jobe (K = 3, 5, 7,
+every candidate class structure, the four weights, 20 s a try).
+
+### 13. Weights and the ranked walk in Lean [lean]
+
+`Utmost/Extent.lean` (commit `abfe9a4`; `decided` on `propext` and
+`Quot.sound`):
+
+- `wtAt W l x` (0 for a blank on class 0, whatever the rows), `muW`,
+  `muFrom`, with `muW_append`, `muW_cells` / `muW_drop_ez` (the weight
+  ignores blanks at the end), `hw` / `hw_spec` (the first cell of an empty
+  prefix moves into it), `cutW` / `cut_spec` (a step right moves the cut
+  cells past the new prefix; for an exact word through `ez`, for a class
+  word through `split_of_pre`).
+- Outcomes are `(Outcome, Option Int)` (`WOuts`, at the outcome's code);
+  `memW` asks for a stored bound at least the computed one (none for a
+  halt), as in `WalkW`. `CovB` and `PB` carry `WB` (`WalkW.Ok` on the
+  weights past the two prefixes); `cell_gen` adds the bounds along the
+  cell process (`Ok.trans`), `cover` shifts by `hw` (`Ok.shift`) and raises
+  to the stored bound (`Ok.mono`), `blankAt` checks the bound of the blank
+  word's simulated outcome (`okB`).
+- `nodes` carry a level and a potential, `scale` weighs the weight against
+  it, `stepOK` and `walk_blank` are `WalkW`'s (induction on the level, then
+  on `scale * muW (L.drop |p|) + φ`).
+- An unranked certificate has `wt := []`, every bound `none`, levels by
+  depth and `scale := 0`: the old checks, with a little more to carry.
+
+`extcert.py`: `Machine(..., wt=...)` tracks the bounds (`procd`, clipped
+to [-20, 20] as `walkw.py` does: above is no bound, below is raised) and
+ranks the walk (Tarjan's order for levels, Bellman-Ford for potentials,
+scale the number of nodes plus one); without `wt` the bounds are all
+`none`. The pass list takes a sixth column, the weights (`zeros`, `ones`,
+`ext`, a pair `(a, b)` for a * 1s + b * 0s, or `-`).
+
+Kernel checks [ran]: the five samples and four test certificates (two
+unranked, three ranked with the 0s) pass in 2.6 s; a ranked certificate
+with `scale := 0`, or with one bound lowered by one, fails its check. The
+604 still pass in Python with the new code. `ExtentSamples` has a sixth
+machine with a ranked walk (`---0LB_1LC1LA_0LD0LC_1RD1RB`, left, K = 5).
+
+### 14. The ranked sweep and the batch at 636 [ran, kernel]
+
+`wprobe` (scratch, on jobe, 8 processes at nice 10, about 50 minutes) over
+the 443 sides of §11: for each candidate class structure of `--search`,
+K = 3, 5, 7, the weights 0s, 1s, extent, 1s + 2 * 0s, 20 s a try. Output
+in `decidability/data/4x2-extent-ranked-sweep.tsv` (machine, side, verdict,
+the first pass or the verdicts seen, seconds).
+
+- **34 sides pass, 32 machines**, all with the 0s inside the support:
+  29 of the 174 sides where the walk family cannot prove the visits end, 5
+  of the 269 where both families have the visits. Three of the 32 need no
+  ranked cycle at all, only K = 7 with learnt classes, which `--search` did
+  not try.
+- The other 409: 323 fail every weight both ways (a cycle of weight at
+  least 0 for one, an unbounded step for another), 79 only by cycles that
+  do not lose weight, 7 only by unbounded steps.
+- By hand, `0LB0RA_0RC1LD_1RA0LA_1LA---` (left, one of a family of seven
+  near-identical machines): from A the walk writes `(100)^j` on top and
+  eats the word below a cell or two a round, `A: (100)^j Y -> A:
+  (100)^(j+1) Y'` with `Y'` shorter. Every weight read from the far end
+  either counts the `100`s it pushes below the prefix or misses what `Y`
+  loses; what falls is the cells below the top periodic run, which only a
+  measure read from the near end of the part below sees. Every 0/1 weight
+  on the learnt DFAs of up to 6 classes, K = 3 and 5, fails it. This is
+  the walk-precision lane's `1^k 0 1^j` shape again: the measure has to
+  know what lies above a cell, and a step right changes that for cells
+  arbitrarily deep.
+
+The 32 are appended to `4x2-extent-pass.tsv` (now 636 rows, with a sixth
+column for the weights). `extcert.py --emit` writes 59 parts (the 604 in
+the new format, `none` bounds and depth levels: 20 MB, up from 16).
+Kernel [ran]: the seven parts holding the 32 (Part52 to Part58) pass, 35 s
+wall, 134 CPU-s, 7.6 GB peak; Part0, 1, 26 and 52 of the old rows in the
+new format pass (48 CPU-s). The whole batch from scratch is some 25
+CPU-minutes, with the 32 GB part (the 1.25 MB certificate of
+`1LA0RB_1RC0LC_1LD0RA_1LB---`) as before.
+
+### 15. Visits measured by weight first [lean, ran, kernel]
+
+Most extent sides that fail V' fail by "a sub-visit after unbounded
+growth" or "a call cycle without net descent": a visit makes a sub-visit
+on a word longer than its own, so no measure by extent falls. Often the
+word has fewer 1s, or fewer of some cell on some class. `ExtentSamples.m6`
+(`---0LB_1LC1LB_1RD0RA_1RB0RC`, left): from B on `1 u` the visit goes on
+to `u`, comes back in A with `u` grown to `u'`, turns its own 1 into a 0
+and visits `u'` from B (`1111011` gives `00101101`, longer with fewer 1s).
+
+Lean (`Utmost/Extent.lean`, commit `0967733`; axioms `propext`,
+`Quot.sound`):
+
+- `Cert.wv`. With it the measure of visits on tails is lexicographic:
+  stratum, then the word's weight `muW` (`wm`), then `ext * B + pot`
+  (`visitR` on the stratum, `visitRW` on the weight, `visitR_in` on the
+  rest).
+- `trefs` carries `z`, a bound on the weight past the prefix of the word
+  below against the visit's word past its key's prefix: `hw` to start, then
+  the table's bounds added (`WalkW.wadd`). `wdl` turns it into a bound on
+  the whole word's weight against the visit's (`muW_ma`: a word weighs its
+  prefix on top of the class of the rest, plus the rest). `edgeOK` takes it:
+  a lower stratum, or with `wv` a word at least one lighter, or a word no
+  heavier (anything, without `wv`) with the old `muOK`.
+- `cell_gen` threads `z` beside the growth `g`, with the invariant
+  `Ok (muW (Lb.drop |a|)) w0 z`; the `refs` users pass `none`.
+- Old certificates: `wv := false`, the old check.
+
+`extcert.py`: `Machine(..., wt=W, vw=True)`; `potential` tracks the bound
+in its states and makes an edge free when the weight falls, the old edge
+when it stays, a lower stratum when it may rise. The pass list's seventh
+column is `vw` or `-`.
+
+Sweep (`vwprobe`, on jobe, 8 processes at nice 10, about 25 minutes in
+all; `decidability/data/4x2-extent-weighted-sweep.tsv`): K = 3, 5, the
+candidate classes of `--search` with up to 8 classes, the weights 0s, 1s,
+extent and every 0/1 weight on up to 4 classes, 40 s a side.
+
+- 386 V'-failing sides of the 204 open machines with no A-failing side:
+  **34 machines**.
+- 379 V'- or W-failing sides of machines whose other side fails the walk:
+  **34 more**.
+- Of the 68, 60 need `wv`. The other 8 pass with ranked weights at a K and
+  class structure the §14 sweep never tried on that side.
+- The weights: the 1s on two classes ($/+, 30), one 0/1 weight on 4
+  classes (25), the 0s (11), others (2).
+
+Kernel [ran]: rows 637 to 704 are in Part58 to Part63, which pass (164
+CPU-s in all, 2.9 GB peak); Part0 and Part30 pass in the new format. A
+certificate with `wv` switched off, or with its weights zeroed, fails.
+
+The class run's holes after its third emission are 529 orbits
+(`4x2-holes.tsv` on the class lane's branch). Under states permuted and
+the tape reflected, 69 of the 100 rows added here are in those orbits: 18
+of the ranked walk's, 51 of the weighted measure's. The other 31 orbits
+were closed meanwhile by other lanes, and none of the first 604 is a hole.
+21 holes are in orbits outside `4x2-core-open.tsv`.
+
+### 16. The holes outside the open list [ran, kernel]
+
+The 21 holes in orbits outside `4x2-core-open.tsv` (why the open list
+left them out I did not look into). Both sweeps on
+their 42 sides (jobe, 6 processes, about 8 minutes): **15 pass**, 13 by
+the ranked walk with the 0s or 1s (most at K = 3 with $/+), 2 with `wv`.
+They are rows 705 to 719 of the pass list (Part63 to Part66: 52 CPU-s,
+5.1 GB peak, all pass).
+
+So 84 of the 529 holes have a row in the pass list
+(`decidability/data/4x2-extent-holes.tsv`: row, machine, the hole's
+representative and code): 18 by the ranked walk, 51 by the weighted
+measure, 15 of the new orbits.

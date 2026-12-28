@@ -228,10 +228,13 @@ Logs: [`decidability/targets/4x2-structure.md`](../decidability/targets/4x2-stru
   k-testable) end by induction on strata and then on extent times a bound
   plus a potential; visits on other words by the cells before the longest
   tail suffix, which no visit adds to. `Extent.decided` rests on `propext`,
-  `Quot.sound`. **604** machines (`data/4x2-extent-pass.tsv`,
-  `lake build ExtentBatch`, emitted, 49 parts, ~22 CPU-min and 33 GB peak
-  from scratch), five samples in the default build
-  (`Decidability.ExtentSamples`).
+  `Quot.sound`. A second round added weights: cells counted by symbol and
+  the class of the word beneath, with a ranked walk on that weight (as in
+  `WalkW`) and a visit measure ordered by stratum, then the word's weight,
+  then extent (`Cert.wv`). **719** machines (`data/4x2-extent-pass.tsv`,
+  `lake build ExtentBatch`, emitted, 67 parts, 32 GB peak in one part),
+  84 of them in holes of the class run (`data/4x2-extent-holes.tsv`);
+  samples in the default build (`Decidability.ExtentSamples`).
 - **Left after trail, walk, ranked walk and extent:** **629** of the 5,836
   uncertified core orbits, 11 of them decided by hand proofs, so **618
   open** (`data/4x2-core-open.tsv`: 325 where the walk's prefix abstraction
@@ -305,7 +308,27 @@ Logs: [`decidability/targets/4x2-structure.md`](../decidability/targets/4x2-stru
   (checked on 1,000 runs, `scripts/lab54arch/ipq44.py`). Whether that system
   is universal is open. Any queue design of this kind needs two appends of
   different lengths (equal lengths are affine, one kind is one counter).
-  `(3, 5)` not yet investigated.
+  IPQ44's system ([`4x4-3x5.md`](../universality/4x4-3x5.md)): as
+  polynomials over GF(2), a delete drops the lowest digit in base `x` and a
+  push drops and reads the lowest digit in base `1+x`; the reads satisfy one
+  closed Pascal-mod-2 recurrence. A push is injective with a local inverse,
+  so a program's halting set is the backward closure of its halts; that
+  closure is finite, deciding halting, for every program of length 8 and
+  for 1,172 of the 1,219 length-16 classes. The open core is the infinite
+  closures at the draining end (deletes near twice the pushes), where long
+  repelling fixed points exist, so no drain weight decides it. A
+  difference-mirror table and a three-symbol recut of the `(4, 5)` toggle
+  both collapse to one counter. `(3, 5)`: first look, nothing known fits
+  (15 entries; it dominates the `(3, 4)` `3x+1` machine). The register does not transfer below
+  `(5, 4)` ([`register-transfer.md`](../universality/register-transfer.md)):
+  it is free in PQ54 only through one trade (the integrator counts the
+  queue, which removes `M64`'s count states, and a differentiating return
+  pops it), which needs a separator both passes read alike, the queue in the
+  register's symbols, and a fifth state for the delete. Without that state
+  every halt at `(4, 4)` makes the system decidable (`nodelete.py`), so in
+  this family `(4, 4)` comes down to whether IPQ44's system is universal; at
+  `(7, 3)`, `(3, 7)`, `(12, 2)` it costs more than ais523's register, and a
+  cyclic register cannot close `FH73`'s join gap.
 - **`(2, 12)` ([`universality/grill/recut-2x12.md`](../universality/grill/recut-2x12.md), [`after-2x13.md`](../universality/after-2x13.md), [`2x12-parity.md`](../universality/2x12-parity.md)):**
   All 26 entries of `(2, 13)` are used; Grill Tag recuts come up one symbol
   short. The parity queue is worse at two states: 13 symbols and 25 entries
@@ -320,10 +343,20 @@ Logs: [`decidability/targets/4x2-structure.md`](../decidability/targets/4x2-stru
   In `N1` a bit carried as the pair `x x̄` is copied and negated by a read,
   and nesting a pair inside a marker bit gives a controlled copy of fixed
   length (the alignment lookup of the `(13, 2)` proof), so `N1` has a gate,
-  reversibly, with garbage riding along as pairs. Missing: a layout that
-  rebuilds itself every few passes. `V37b` is a self-describing staircase;
-  programs of mean below 2 halt or empty on every queue (hand sketch).
-  Nearest prior art: ais523's Insercle. Work in progress.
+  reversibly, with garbage riding along as pairs. Proved in Lean (default
+  build, `propext` + `Quot.sound`):
+  - `Utmost.V37b.cmd_halt_or_empty` ([`v37b-mean.md`](../universality/v37b-mean.md)):
+    `V37b` programs of mean below 2 halt or empty on every queue, with an
+    explicit bound.
+  - `Utmost.BitRuns`: in `N0`/`N1`/`M0`/`M1` a bit read at run `k` writes
+    exactly `k` ones, so one weight of the queue depends on time alone;
+    below mean 2/3 (`N1`), 1/2 (`N0`), 1 (`M0`) every run halts or empties.
+    Above it the queue grows geometrically on a schedule the program fixes.
+  Balanced segment layouts of `N1` (every letter emitting one period) are
+  forced to that threshold and come out affine over GF(2), so a
+  self-rebuilding `N1` layout must compute in a sparse part of a queue that
+  grows on its own schedule, as Insercle does; the missing piece is how the
+  computing part finds its phase again after the filler around it grows.
 - **(12, 2) and (2, 12), 2026-12-28 ([`12x2-2x12-ideas.md`](../universality/12x2-2x12-ideas.md)):**
   Every halt that fits twelve states on the parity-queue layout makes
   halting decidable (equal-length tokens are affine over GF(2); a pop that

@@ -1,0 +1,765 @@
+---0LB_0RB0LC_1RD0LA_1RC1LD	R	fail	{"V' fails: visit cell graph has a cycle": 60}	0.3
+---0LB_0LC0RC_1RC1RD_1LD1LA	R	fail	{"V' fails: visit cell graph has a cycle": 298}	0.4
+---0LB_0RC1LA_0RD1RC_1LB1LD	L	PASS	(((0, 1), (1, 1)), None, 3, 'ones')	0.2
+---0LB_0LC0RD_1LA1RC_1RB1LD	R	PASS	(((0, 1), (2, 1), (2, 1), (3, 3)), frozenset({0, 1, 2}), 3, ((0, 0), (0, 1), (0, 0), (0, 0)))	0.6
+---0LB_0RC1RD_1RC1RB_1LA0LD	L	fail	{"V' fails: visit cell graph has a cycle": 60}	0.2
+---0LB_0RC1LA_0RD1RC_1LB1LD	R	fail	{"V' fails: visit cell graph has a cycle": 156}	0.6
+---0LB_0LC1RD_1RB1LC_0RB1RA	L	fail	{"V' fails: visit cell graph has a cycle": 298}	1.8
+---0LB_0RC1RD_1RC1RB_1LA0LD	R	PASS	(((0, 1), (2, 1), (2, 1), (3, 3)), frozenset({0, 1, 2}), 5, ((0, 0), (0, 0), (0, 1), (0, 0)))	1.4
+---0LB_0LC1RD_1RB1LC_0RB1RA	R	fail	{"V' fails: a sub-visit after unbounded growth ": 212, 'A fails at K=3: a ranked cycle that does not ': 39, 'A fails at K=3: an unbounded step on a ranked': 1, 'A fails at K=5: a ranked cycle that does not ': 39, 'A fails at K=5: an unbounded step on a ranked': 1}	2.4
+---0LB_0RB0LC_1RD0LA_1RC1LD	L	fail	{"V' fails: visit cell graph has a cycle": 372}	2.7
+---0LB_1LA1LC_1RD0RA_1RB0RC	L	PASS	(((0, 1), (1, 1)), None, 3, 'ones')	0.0
+---0LB_0RC1RB_0LD1RA_1RC1LD	R	fail	{"V' fails: a sub-visit after unbounded growth ": 224, 'A fails at K=3: a ranked cycle that does not ': 40, 'A fails at K=5: a ranked cycle that does not ': 40}	2.7
+---0LB_1LB0RC_1RB0LD_1LC1LA	L	PASS	(((0, 1), (2, 1), (2, 1), (3, 3)), frozenset({0, 1, 2}), 3, ((0, 0), (0, 0), (1, 0), (0, 0)))	0.3
+---0LB_0LC0RD_1LA1RC_1RB1LD	L	fail	{'A fails at K=3: a ranked cycle that does not ': 103, "V' fails: a sub-visit after unbounded growth ": 80, 'A fails at K=5: a ranked cycle that does not ': 103}	4.9
+---0LB_1LC0LC_1RD0LA_1RB0RB	L	fail	{"V' fails: visit cell graph has a cycle": 316}	0.4
+---0LB_1LB0RC_1RB0LD_1LC1LA	R	fail	{"V' fails: visit cell graph has a cycle": 156}	2.3
+---0LB_1LC0RB_1RD0LD_1LA0RC	L	fail	{"V' fails: visit cell graph has a cycle": 286}	0.4
+---0LB_0LC0RC_1RC1RD_1LD1LA	L	fail	{"V' fails: a sub-visit after unbounded growth ": 152, "V' fails: a call cycle without net descent": 134}	6.8
+---0LB_1LA1LC_1RD0RA_1RB0RC	R	fail	{"V' fails: a sub-visit after unbounded growth ": 228, "V' fails: a call cycle without net descent": 64, "V' fails: a visit on a tail leaves a word tha": 12}	4.2
+---0LB_1LA0LC_1RC0RD_1LB1RC	L	fail	{"V' fails: a sub-visit after unbounded growth ": 286}	6.4
+---0LB_1LC0RC_1RB0LD_1LA1RD	L	fail	{"V' fails: visit cell graph has a cycle": 286}	0.6
+---0LB_1LC0LC_1RD0LA_1RB0RB	R	fail	{"V' fails: a call cycle without net descent": 310}	3.6
+---0LB_1LC0RB_1RD0LD_1LA0RC	R	fail	{'A fails at K=3: a ranked cycle that does not ': 143, 'A fails at K=5: a ranked cycle that does not ': 143}	3.7
+---0LB_1LA1LC_1RD1RA_1LA0RC	L	fail	{"V' fails: a sub-visit after unbounded growth ": 180, 'A fails at K=3: a ranked cycle that does not ': 53, 'A fails at K=5: a ranked cycle that does not ': 53}	9.4
+---0LB_1LC0RB_1RD1LA_0RA1RB	R	fail	{"V' fails: visit cell graph has a cycle": 149, "V' fails: a sub-visit after unbounded growth ": 149}	5.2
+---0LB_1LC0RB_1RD1LA_0RA1RB	L	fail	{"V' fails: a call cycle without net descent": 140, "V' fails: a sub-visit after unbounded growth ": 152, "V' fails: a visit on a tail leaves a word tha": 260}	7.6
+---0LB_1LC1LD_1RC1RD_1LA0RC	L	fail	{"V' fails: a sub-visit after unbounded growth ": 16, 'A fails at K=3: a ranked cycle that does not ': 7, 'A fails at K=3: an unbounded step on a ranked': 1, "V' fails: a visit on a tail leaves a word tha": 260, 'A fails at K=5: a ranked cycle that does not ': 7, 'A fails at K=5: an unbounded step on a ranked': 1}	2.5
+---0LB_1LC1LD_1RC1RD_1LA0RC	R	fail	{"V' fails: visit cell graph has a cycle": 298}	0.7
+---0LB_1LC1LB_1RD0RA_1RB0RC	L	PASS	(((0, 1), (1, 1)), None, 3, 'ones')	0.1
+---0LB_1LA1LC_1RD1RA_1LA0RC	R	fail	{"V' fails: a sub-visit after unbounded growth ": 270, 'A fails at K=3: a ranked cycle that does not ': 4, 'A fails at K=3: an unbounded step on a ranked': 4, 'A fails at K=5: a ranked cycle that does not ': 4, 'A fails at K=5: an unbounded step on a ranked': 4}	15.8
+---0LB_1LC1RB_1RD0LB_1RA0RC	L	fail	{"V' fails: visit cell graph has a cycle": 304}	1.1
+---0LB_1LC0RC_1RB0LD_1LA1RD	R	fail	{'A fails at K=3: a ranked cycle that does not ': 143, 'A fails at K=5: a ranked cycle that does not ': 143}	11.3
+---0LB_1LA0LC_1RC0RD_1LB1RC	R	fail	{"V' fails: a sub-visit after unbounded growth ": 286}	18.1
+---0LB_1LC1RC_0RD0LD_1LA1RD	R	PASS	(((0, 1), (1, 1)), None, 3, 'ones')	0.0
+---0LB_1LC1LB_1RD0RA_1RB0RC	R	fail	{"V' fails: a call cycle without net descent": 156}	2.3
+---0LB_1LC1RB_1RD0LD_1LA0RC	L	fail	{"V' fails: visit cell graph has a cycle": 286}	0.4
+---0LB_1LC1RC_0RD0LD_1LA1RD	L	fail	{"V' fails: a call cycle without net descent": 156}	1.8
+---0LB_1LC1LD_1LA0RD_1RD1RC	R	fail	{"V' fails: visit cell graph has a cycle": 286}	0.7
+---0LB_1LC1RB_1RD0LB_1RA0RC	R	fail	{'A fails at K=3: a ranked cycle that does not ': 149, 'A fails at K=5: a ranked cycle that does not ': 149}	3.6
+---0LB_1LC1LB_0RD1RD_1LA1RC	R	fail	{"V' fails: a sub-visit after unbounded growth ": 288, 'A fails at K=3: a ranked cycle that does not ': 4, 'A fails at K=3: an unbounded step on a ranked': 1, 'A fails at K=5: a ranked cycle that does not ': 4, 'A fails at K=5: an unbounded step on a ranked': 1}	11.4
+---0LB_1LC1LD_1LA0RD_1RD1RC	L	fail	{"V' fails: a call cycle without net descent": 32, "V' fails: a visit on a tail leaves a word tha": 260}	4.3
+---0LB_1RB0LC_1LB0RD_1RC0RA	R	PASS	(((0, 1), (2, 1), (2, 1), (3, 3)), frozenset({0, 1, 2}), 3, ((0, 0), (0, 1), (1, 0), (0, 0)))	0.3
+---0LB_1RB0LC_1LB0RD_1RC0RA	L	fail	{"V' fails: a call cycle without net descent": 156}	1.7
+---0LB_1LC1RB_1RD0LD_1LA0RC	R	fail	{'A fails at K=3: a ranked cycle that does not ': 143, 'A fails at K=5: a ranked cycle that does not ': 143}	6.3
+---0LB_1LC0LD_1LA0RD_1RD1RC	R	fail	{"V' fails: a sub-visit after unbounded growth ": 286}	18.8
+---0LB_1RB0RC_1LD1RC_0LC1LA	R	PASS	(((0, 1), (2, 3), (7, 7), (4, 5), (7, 1), (4, 6), (2, 3), (7, 7)), frozenset({0, 1, 2, 3, 4, 5, 6}), 5, 'zeros')	3.6
+---0LB_1RB0RC_1LD1RC_0LC1LA	L	fail	{"V' fails: a sub-visit after unbounded growth ": 286}	7.0
+---0LB_1RB0RC_1LD0RB_1LC0LA	R	fail	{"V' fails: visit cell graph has a cycle": 880}	8.6
+---0LB_1RC0LC_1LA0RD_1LB1RB	L	fail	{"V' fails: a call cycle without net descent": 156}	5.9
+---0LB_1RC0LC_1LA0RD_1LB1RD	R	fail	{"V' fails: visit cell graph has a cycle": 286}	0.9
+---0LB_1RB0RC_1LD0RB_1LC0LA	L	fail	{"V' fails: a sub-visit after unbounded growth ": 196, 'A fails at K=3: a ranked cycle that does not ': 35, 'A fails at K=3: an unbounded step on a ranked': 10, 'A fails at K=5: a ranked cycle that does not ': 35, 'A fails at K=5: an unbounded step on a ranked': 10}	14.6
+---0LB_1RC0LC_1LA0RD_1RB1RC	L	fail	{"V' fails: a call cycle without net descent": 156}	2.4
+---0LB_1RC0LC_1LA0RD_1RB1RD	L	fail	{"V' fails: a call cycle without net descent": 156}	1.0
+---0LB_1RC0LC_1LA0RD_1LB1RD	L	fail	{"V' fails: a call cycle without net descent": 156}	8.9
+---0LB_1RC0LC_1LA0RD_1LB1RB	R	fail	{"V' fails: visit cell graph has a cycle": 143, "V' fails: a call cycle without net descent": 143}	12.7
+---0LB_1LC1RD_1RB1LD_1LA0RB	L	fail	{"V' fails: a call cycle without net descent": 12, "V' fails: a sub-visit after unbounded growth ": 20, "V' fails: a visit on a tail leaves a word tha": 260}	4.7
+---0LB_1RC0LC_1LA0RD_1RB1RC	R	fail	{"V' fails: a sub-visit after unbounded growth ": 112, "V' fails: a call cycle without net descent": 174}	8.8
+---0LB_1RC0LC_1LA0RD_1RB1LB	L	fail	{"V' fails: a call cycle without net descent": 156}	1.1
+---0LB_1LC0LD_1LA0RD_1RD1RC	L	fail	{"V' fails: a sub-visit after unbounded growth ": 140, "V' fails: a call cycle without net descent": 68}	40.3
+---0LB_1RC0LC_1LA0RD_1RB1RD	R	fail	{"V' fails: a sub-visit after unbounded growth ": 286}	6.9
+---0LB_1LC1LB_0RD1RD_1LA1RC	L	fail	{"V' fails: a call cycle without net descent": 156, "V' fails: a visit on a tail leaves a word tha": 319}	40.1
+---0LB_1LC1RD_1RB0LD_1LA0RB	R	fail	{"V' fails: a sub-visit after unbounded growth ": 297, "V' fails: a call cycle without net descent": 1}	30.2
+---0LB_1RC0LC_1LA0RD_1RB0LD	L	fail	{"V' fails: a call cycle without net descent": 32, "V' fails: a visit on a tail leaves a word tha": 260}	5.1
+---0LB_1LC1RD_1RB0LD_1LA0RB	L	fail	{"V' fails: a call cycle without net descent": 140, "V' fails: a sub-visit after unbounded growth ": 152}	32.7
+---0LB_1RC1LA_1LC0RD_1LB1RD	L	fail	{"V' fails: a sub-visit after unbounded growth ": 40, 'A fails at K=3: a ranked cycle that does not ': 58, 'A fails at K=5: a ranked cycle that does not ': 58}	1.0
+---0LB_1LC1RD_1RD1LD_1LA0RB	R	fail	{"V' fails: visit cell graph has a cycle": 286}	4.9
+---0LB_1RC1LA_1LC0RD_1LB1RD	R	fail	{"V' fails: visit cell graph has a cycle": 310}	0.9
+---0LB_1LC1RD_1RD1LD_1LA0RB	L	fail	{"V' fails: a sub-visit after unbounded growth ": 286}	12.6
+---0LB_1RC0LD_1LB0RB_1RB0LA	R	fail	{"V' fails: a sub-visit after unbounded growth ": 148, "V' fails: a call cycle without net descent": 138}	8.8
+---0LB_1LC1RD_1RB1LD_1LA0RB	R	fail	{"V' fails: a sub-visit after unbounded growth ": 285, "V' fails: a call cycle without net descent": 1}	16.5
+---0LB_1RC0LC_1RD1LD_1LA0RB	L	fail	{"V' fails: a sub-visit after unbounded growth ": 286}	11.9
+---0LB_1RC1LB_0RB1RD_1LA0RA	R	fail	{"V' fails: a sub-visit after unbounded growth ": 286}	7.4
+---0LB_1RC0LC_1RD1LD_1LA0RB	R	fail	{"V' fails: a sub-visit after unbounded growth ": 286}	24.8
+---0LB_1RC1LB_0RD1RD_1LA0RB	L	fail	{"V' fails: a call cycle without net descent": 304, "V' fails: a visit on a tail leaves a word tha": 12}	21.1
+---0LB_1RC1LB_1LA1RD_0RA0RC	L	fail	{"V' fails: visit cell graph has a cycle": 310}	0.8
+---0LB_1RC1LB_0RB1RD_1LA0RA	L	fail	{"V' fails: a call cycle without net descent": 292, "V' fails: a visit on a tail leaves a word tha": 12}	23.0
+---0LB_1RC1LB_1LA1RD_0RA0RC	R	fail	{"V' fails: a sub-visit after unbounded growth ": 40, 'A fails at K=3: a ranked cycle that does not ': 58, 'A fails at K=5: a ranked cycle that does not ': 58}	1.0
+---0LB_1RC1LB_0RD1RD_1LA0RB	R	fail	{"V' fails: a sub-visit after unbounded growth ": 288, 'A fails at K=3: a ranked cycle that does not ': 4, 'A fails at K=3: an unbounded step on a ranked': 1, 'A fails at K=5: a ranked cycle that does not ': 4, 'A fails at K=5: an unbounded step on a ranked': 1}	17.8
+---0LB_1RC0LC_1LA0RD_1RB1LB	R	fail	{"V' fails: a sub-visit after unbounded growth ": 266}	40.2
+---0LB_1RC1LB_1LC0RD_1LA1RD	L	fail	{"V' fails: a sub-visit after unbounded growth ": 110, 'A fails at K=3: a ranked cycle that does not ': 55, "V' fails: a call cycle without net descent": 78, 'A fails at K=5: a ranked cycle that does not ': 55}	4.0
+---0LB_1RC1LB_1LC0RD_1LA1RD	R	fail	{"V' fails: a sub-visit after unbounded growth ": 135, "V' fails: a call cycle without net descent": 423}	3.4
+---0LB_1RC0LC_1LA0RD_1RB0LD	R	fail	{"V' fails: a sub-visit after unbounded growth ": 275}	40.1
+---0LB_1RC1LB_1RA1RD_1LA0RC	L	fail	{"V' fails: visit cell graph has a cycle": 298}	1.0
+---0LB_1RC1LB_1RA0RD_1LA1RD	L	fail	{"V' fails: a sub-visit after unbounded growth ": 73, "V' fails: a call cycle without net descent": 237}	2.1
+---0LB_1RC1LB_1RA0RD_1LA1RD	R	fail	{"V' fails: a sub-visit after unbounded growth ": 110, 'A fails at K=3: a ranked cycle that does not ': 55, "V' fails: a call cycle without net descent": 78, 'A fails at K=5: a ranked cycle that does not ': 55}	3.1
+---0LB_1RC1LB_1RD0RA_0LB0RC	R	fail	{"V' fails: a sub-visit after unbounded growth ": 64, 'A fails at K=3: a ranked cycle that does not ': 37, 'A fails at K=3: an unbounded step on a ranked': 9, 'A fails at K=5: a ranked cycle that does not ': 37, 'A fails at K=5: an unbounded step on a ranked': 9}	1.3
+---0LB_1RC1LB_1RA1RD_1LA0RC	R	fail	{"V' fails: a sub-visit after unbounded growth ": 10, 'A fails at K=3: a ranked cycle that does not ': 11, "V' fails: a visit on a tail leaves a word tha": 260, 'A fails at K=5: a ranked cycle that does not ': 11}	2.4
+---0LB_1RC1LB_0RD1RD_1LA1RC	R	fail	{"V' fails: a sub-visit after unbounded growth ": 288, 'A fails at K=3: a ranked cycle that does not ': 4, 'A fails at K=3: an unbounded step on a ranked': 1, 'A fails at K=5: a ranked cycle that does not ': 4, 'A fails at K=5: an unbounded step on a ranked': 1}	11.7
+---0LB_1RC0LD_1LB0RB_1RB0LA	L	fail	{'A fails at K=3: a ranked cycle that does not ': 52, "V' fails: a sub-visit after unbounded growth ": 156, "V' fails: a visit on a tail leaves a word tha": 6, 'A fails at K=5: a ranked cycle that does not ': 36}	40.3
+---0LB_1RC1LB_1LA1RD_1RA0RB	R	fail	{"V' fails: a sub-visit after unbounded growth ": 217, "V' fails: a call cycle without net descent": 69}	5.9
+---0LB_1RC1LD_1LA0RB_1RC1LC	R	fail	{"V' fails: visit cell graph has a cycle": 298}	1.2
+---0LB_1RC1LB_1LA1RD_1RA0RB	L	fail	{"V' fails: a call cycle without net descent": 316}	9.5
+---0LB_1RC1LB_1RD0RA_1LA0RB	R	fail	{"V' fails: a sub-visit after unbounded growth ": 286}	4.7
+---0LB_1RC1LD_1LA0RB_1RC1LC	L	fail	{"V' fails: a call cycle without net descent": 286}	8.9
+---0LB_1RC1LD_1RD0LC_1LA0RC	L	fail	{"V' fails: a sub-visit after unbounded growth ": 286}	8.9
+---0LB_1RC1LD_1LA0RB_1RC0LC	R	fail	{"V' fails: visit cell graph has a cycle": 298}	2.8
+---0LB_1RC1LC_1RD1LA_1LB0RD	L	fail	{"V' fails: a call cycle without net descent": 286}	13.5
+---1LB_0LC0RA_0RD1LA_1LC1RD	L	fail	{"V' fails: a sub-visit after unbounded growth ": 300, 'A fails at K=3: a ranked cycle that does not ': 2, 'A fails at K=5: a ranked cycle that does not ': 2}	2.3
+---0LB_1RC1LD_1LA0RB_1RC0LC	L	fail	{"V' fails: a call cycle without net descent": 286}	12.5
+---1LB_0LC0RB_1RC1RD_0LA1LD	R	fail	{"V' fails: visit cell graph has a cycle": 60}	0.5
+---0LB_1RC1LB_0RD1RD_1LA1RC	L	fail	{"V' fails: a call cycle without net descent": 156, "V' fails: a visit on a tail leaves a word tha": 355}	40.1
+---1LB_0LC0RB_1RD0LA_1RC1LD	R	fail	{"V' fails: visit cell graph has a cycle": 60}	0.4
+---0LB_1RC1LC_1RD1LA_1LB0RD	R	fail	{"V' fails: a sub-visit after unbounded growth ": 286}	18.8
+---1LB_0LC1LA_1LD0RD_1RC1RB	R	fail	{"V' fails: visit cell graph has a cycle": 304}	1.1
+---1LB_0LC0RB_1RC1RD_0LA1LD	L	fail	{"V' fails: a call cycle without net descent": 138, "V' fails: a sub-visit after unbounded growth ": 172}	5.0
+---1LB_0LC1LA_1LD0RD_1RC1RB	L	fail	{'A fails at K=3: an unbounded step on a ranked': 37, 'A fails at K=3: a ranked cycle that does not ': 106, 'A fails at K=5: an unbounded step on a ranked': 37, 'A fails at K=5: a ranked cycle that does not ': 106}	5.8
+---1LB_0LC0RB_1RD0LA_1RC1LD	L	fail	{"V' fails: a call cycle without net descent": 138, "V' fails: a sub-visit after unbounded growth ": 148}	9.2
+---1LB_0LA1LC_1RC1RD_1LA0RC	R	fail	{"V' fails: a sub-visit after unbounded growth ": 286}	16.8
+---0LB_1RC1LB_1RD0RA_1LA0RB	L	fail	{"V' fails: a call cycle without net descent": 298, "V' fails: a visit on a tail leaves a word tha": 18}	34.8
+---1LB_0RC0LD_1LD1RC_1RB1LA	L	fail	{"V' fails: a sub-visit after unbounded growth ": 180, 'A fails at K=3: a ranked cycle that does not ': 59, 'A fails at K=5: a ranked cycle that does not ': 59}	5.4
+---1LB_0RC0LD_1LD1RC_1RB1LA	R	fail	{"V' fails: visit cell graph has a cycle": 298}	1.1
+---0LB_1RC1LD_1RD0LC_1LA0RC	R	fail	{"V' fails: a sub-visit after unbounded growth ": 152, "V' fails: a call cycle without net descent": 140, "V' fails: a visit on a tail leaves a word tha": 520}	34.3
+---1LB_0RC0RB_1LC0LD_1RB0LA	L	fail	{"V' fails: a sub-visit after unbounded growth ": 208, "V' fails: a call cycle without net descent": 78}	6.7
+---1LB_0LA1LC_1RC1RD_1LA0RC	L	fail	{"V' fails: a sub-visit after unbounded growth ": 286}	34.7
+---1LB_0RC1RD_1RB1RC_1LA0LD	L	fail	{"V' fails: visit cell graph has a cycle": 60}	0.5
+---1LB_0RC0RB_1LC0LD_1RB0LA	R	fail	{'A fails at K=3: a ranked cycle that does not ': 143, 'A fails at K=5: a ranked cycle that does not ': 143}	8.0
+---1LB_1LA0LC_0LB1RD_0RC1RC	L	fail	{"V' fails: visit cell graph has a cycle": 60}	0.1
+---0LB_1RC1RD_0RC1RB_1LA0LD	R	fail	{"V' fails: a call cycle without net descent": 286}	28.3
+---0LB_1RC1LC_0RD0LD_1LA1RD	R	fail	{"V' fails: a call cycle without net descent": 286}	34.4
+---1LB_0LC1RD_1RC1LD_1LA0RB	R	fail	{"V' fails: visit cell graph has a cycle": 292}	0.6
+---1LB_0RC1RD_1RB1RC_1LA0LD	R	fail	{"V' fails: a sub-visit after unbounded growth ": 286}	9.5
+---0LB_1RC1RD_0RC1RB_1LA0LD	L	fail	{"V' fails: a sub-visit after unbounded growth ": 286}	33.8
+---1LB_1LB0RC_1RB0LD_1LC1LA	L	PASS	(((0, 1), (2, 1), (2, 1), (3, 3)), frozenset({0, 1, 2}), 3, ((0, 0), (0, 1), (1, 0), (0, 0)))	0.4
+---1LB_1LC0LA_1RD0LB_1LD0RC	R	fail	{"V' fails: a call cycle without net descent": 156}	1.6
+---1LB_1LC0LC_0RD1LA_0RA1RD	L	PASS	(((0, 1), (5, 2), (5, 3), (4, 1), (5, 5), (5, 5)), frozenset({0, 1, 2, 3, 4}), 3, 'ones')	0.1
+---1LB_1LB0RC_1RB0LD_1LC1LA	R	fail	{"V' fails: a call cycle without net descent": 156}	1.6
+---1LB_0LC1RD_1RC1LD_1LA0RB	L	fail	{"V' fails: a sub-visit after unbounded growth ": 217, "V' fails: a call cycle without net descent": 69}	5.0
+---0LB_1RC1LC_0RD0LD_1LA1RD	L	fail	{"V' fails: a sub-visit after unbounded growth ": 225}	40.1
+---1LB_1LA0LC_0LB1RD_0RC1RC	R	fail	{"V' fails: a sub-visit after unbounded growth ": 558}	8.8
+---1LB_1LC0LD_1RC0RD_1LA1RD	R	PASS	(((0, 1), (5, 2), (3, 4), (5, 1), (5, 2), (5, 5)), frozenset({0, 1, 2, 3, 4}), 5, 'zeros')	2.1
+---1LB_1LC0RA_0RD0LA_1LA1RD	L	fail	{"V' fails: a sub-visit after unbounded growth ": 298, 'A fails at K=3: an unbounded step on a ranked': 1, 'A fails at K=3: a ranked cycle that does not ': 2, 'A fails at K=5: an unbounded step on a ranked': 1, 'A fails at K=5: a ranked cycle that does not ': 2}	2.2
+---1LB_0RC1RD_1RB0LC_1LA0LD	L	fail	{"V' fails: visit cell graph has a cycle": 286}	3.1
+---1LB_1LC1RB_1RD0LB_1RA0RC	L	fail	{"V' fails: visit cell graph has a cycle": 304}	2.4
+---1LB_1LC0LD_1RC0RD_1LA1RD	L	fail	{"V' fails: a sub-visit after unbounded growth ": 216, "V' fails: a call cycle without net descent": 70}	5.8
+---0LB_1RC0LD_1LA0RB_1RD0LC	L	fail	{"V' fails: a call cycle without net descent": 286}	30.8
+---1LB_1LC0LA_1RD0LB_1LD0RC	L	fail	{"V' fails: a sub-visit after unbounded growth ": 286}	9.9
+---1LB_1LC1RC_1RD0LA_1LC0RB	L	fail	{"V' fails: visit cell graph has a cycle": 304}	0.7
+---1LB_1LC0LC_0RD1LB_0RA1RD	L	fail	{"V' fails: a sub-visit after unbounded growth ": 558}	8.1
+---0LB_1RC0LD_1LA0RB_1RD0LC	R	fail	{"V' fails: a sub-visit after unbounded growth ": 216, "V' fails: a call cycle without net descent": 70}	31.3
+---1LB_1LC1RC_1RD0LA_1LA0RB	L	fail	{"V' fails: visit cell graph has a cycle": 304}	1.7
+---1LB_1RB1RC_1LD0RB_0LA0LD	R	PASS	(((0, 1), (1, 1)), None, 3, 'ones')	0.0
+---1LB_1LC1RB_1RD0LB_1RA0RC	R	fail	{'A fails at K=3: a ranked cycle that does not ': 149, 'A fails at K=5: a ranked cycle that does not ': 149}	4.5
+---1LB_1LC1RC_1RD0LA_1RB0RB	L	fail	{"V' fails: visit cell graph has a cycle": 304}	3.1
+---1LB_1LC1RC_1RD0LA_1LC0RB	R	fail	{"V' fails: a call cycle without net descent": 286}	8.2
+---1LB_1LC1RC_1RD0LA_1LA0RB	R	fail	{"V' fails: a call cycle without net descent": 298}	9.7
+---1LB_1LC1RD_1RD0LD_1LA0RB	L	fail	{"V' fails: a sub-visit after unbounded growth ": 286}	11.5
+---1LB_1RC0LA_1LD1RB_1LC0RD	R	PASS	(((0, 1), (1, 1)), None, 3, 'zeros')	0.0
+---1LB_1RB1RC_1LD0RB_0LA0LD	L	fail	{'A fails at K=3: a ranked cycle that does not ': 11, "V' fails: a sub-visit after unbounded growth ": 8, 'A fails at K=3: an unbounded step on a ranked': 1, "V' fails: a visit on a tail leaves a word tha": 260, 'A fails at K=5: a ranked cycle that does not ': 11, 'A fails at K=5: an unbounded step on a ranked': 1}	12.6
+---1LB_1RC0LA_1LD1RB_1LC0RD	L	fail	{'A fails at K=3: a ranked cycle that does not ': 149, 'A fails at K=5: a ranked cycle that does not ': 149}	5.4
+---1LB_1RC0LA_1LD0RD_1RB1LC	R	fail	{"V' fails: a sub-visit after unbounded growth ": 286}	7.1
+---1LB_1RC0LA_1LD0RD_1RB1LC	L	fail	{"V' fails: a sub-visit after unbounded growth ": 140, "V' fails: a call cycle without net descent": 146}	15.5
+---1LB_1RC0LD_0LA0RB_1LC1LD	L	PASS	(((0, 1), (2, 1), (2, 1), (3, 3)), frozenset({0, 1, 2}), 3, ((0, 0), (0, 1), (1, 1), (0, 0)))	0.7
+---1LB_0RC1RD_1RB0LC_1LA0LD	R	fail	{"V' fails: a sub-visit after unbounded growth ": 286}	23.9
+---1LB_1LC1RC_1RD0LA_1RB0RB	R	fail	{"V' fails: a call cycle without net descent": 298}	19.6
+---1LB_1RC0LB_1RD0RB_1LA0RA	R	fail	{"V' fails: a sub-visit after unbounded growth ": 222, "V' fails: a call cycle without net descent": 64}	6.8
+---1LB_1RC0LB_1LD0RB_0LA0LC	R	fail	{"V' fails: visit cell graph has a cycle": 310}	2.0
+---1LB_1LC1RD_1RA0LD_1LA0RB	L	fail	{"V' fails: a sub-visit after unbounded growth ": 286}	12.6
+---1LB_1RC0LD_1LC0RB_1LB1LA	L	PASS	(((0, 1), (1, 1)), None, 3, 'ones')	0.0
+---1LB_1RC0LD_0LA0RB_1LC1LD	R	fail	{"V' fails: a call cycle without net descent": 156}	6.3
+---1LB_1LC1RD_1RD0LD_1LA0RB	R	fail	{"V' fails: a call cycle without net descent": 292}	23.2
+---1LB_1RC0LB_1RD0RB_1LA0RA	L	PASS	(((0, 1), (2, 3), (7, 7), (4, 5), (7, 7), (6, 1), (7, 1), (7, 7)), frozenset({0, 1, 2, 3, 4, 5, 6}), 5, 'zeros')	12.1
+---1LB_1RC0LD_1LC0RB_1LB1LA	R	fail	{"V' fails: a call cycle without net descent": 156}	1.3
+---1LB_1RC0RB_1RB0LD_1LA0LC	L	PASS	(((0, 1), (1, 1)), None, 3, 'zeros')	0.0
+---1LB_1RC0RB_1RB0LD_1LA0LC	R	fail	{"V' fails: visit cell graph has a cycle": 60}	0.2
+---1LB_1RC0LB_1LD0RB_0LA0LC	L	fail	{"V' fails: a sub-visit after unbounded growth ": 222, 'A fails at K=3: a ranked cycle that does not ': 24, 'A fails at K=3: an unbounded step on a ranked': 8, 'A fails at K=5: a ranked cycle that does not ': 24, 'A fails at K=5: an unbounded step on a ranked': 8}	8.0
+---1LB_1RC0LD_0LD0RB_0LA1LD	L	fail	{"V' fails: a sub-visit after unbounded growth ": 286}	7.0
+---1LB_1RC1LB_1LD0RB_1LA0LC	R	fail	{"V' fails: visit cell graph has a cycle": 304}	1.8
+---1LB_1RC1LB_1LD0RB_1LA0LC	L	fail	{'A fails at K=3: a ranked cycle that does not ': 149, 'A fails at K=5: a ranked cycle that does not ': 149}	4.4
+---1LB_1RC0LD_1LC0RD_1LA1RD	L	fail	{"V' fails: a sub-visit after unbounded growth ": 294, 'A fails at K=3: a ranked cycle that does not ': 2, 'A fails at K=5: a ranked cycle that does not ': 2}	6.3
+---1LB_1RC1LB_1LD0RB_0LA0LC	R	fail	{"V' fails: visit cell graph has a cycle": 304}	3.1
+---1LB_1RC1LB_1LD0RB_0LA0LC	L	fail	{'A fails at K=3: a ranked cycle that does not ': 149, 'A fails at K=5: a ranked cycle that does not ': 149}	3.9
+---1LB_1RC1LC_0LA0RD_1RB0LB	L	fail	{"V' fails: visit cell graph has a cycle": 286}	0.8
+---1LB_1RC1LA_0LD1RD_1LA0RC	R	fail	{"V' fails: a sub-visit after unbounded growth ": 428}	7.2
+---1LB_1RC1LD_0LA0RB_0LB1LC	L	PASS	(((0, 1), (2, 1), (2, 1), (3, 3)), frozenset({0, 1, 2}), 3, ((0, 0), (0, 1), (1, 0), (0, 0)))	0.4
+---1LB_1LC1RD_1RA0LD_1LA0RB	R	fail	{"V' fails: a call cycle without net descent": 292}	22.2
+---1LB_1RC1LD_0LA0RB_0LB1LC	R	fail	{"V' fails: a call cycle without net descent": 156}	1.7
+---1LB_1RC1LD_0LA0RB_0LB0LC	L	PASS	(((0, 1), (2, 1), (2, 1), (3, 3)), frozenset({0, 1, 2}), 3, ((0, 0), (0, 1), (1, 0), (0, 0)))	0.4
+---1LB_1RC0LD_1LD0RB_0LA0LC	R	fail	{"V' fails: visit cell graph has a cycle": 298}	5.1
+---1LB_1RC1LD_0LA0RB_1RD0LA	L	PASS	(((0, 1), (1, 1)), None, 3, 'ones')	0.0
+---1LB_1RC0LD_1LD0RB_0LA0LC	L	fail	{"V' fails: a sub-visit after unbounded growth ": 270, 'A fails at K=3: a ranked cycle that does not ': 4, 'A fails at K=3: an unbounded step on a ranked': 4, 'A fails at K=5: a ranked cycle that does not ': 6, 'A fails at K=5: an unbounded step on a ranked': 2}	6.4
+---1LB_1RC1LD_0LA0RB_0LD0LC	R	fail	{"V' fails: visit cell graph has a cycle": 78, "V' fails: a call cycle without net descent": 78}	2.3
+---1LB_1RC1LD_0LA0RB_0LD1LC	L	PASS	(((0, 1), (2, 1), (2, 1), (3, 3)), frozenset({0, 1, 2}), 3, ((0, 0), (0, 1), (1, 0), (0, 0)))	0.4
+---1LB_1RC1LD_0LA0RB_0LB0LC	R	fail	{"V' fails: visit cell graph has a cycle": 156}	2.1
+---1LB_1RC1LD_0LA0RB_1RD0LA	R	fail	{"V' fails: a call cycle without net descent": 156}	1.6
+---1LB_1RC1LD_0LA0RB_0LD0LC	L	fail	{"V' fails: a sub-visit after unbounded growth ": 286}	6.9
+---1LB_1RC1LD_0LA0RB_0LD1LC	R	fail	{"V' fails: a call cycle without net descent": 156}	3.6
+0LA0LB_0LC1LA_1RC0RD_0RB---	R	fail	{"V' fails: visit cell graph has a cycle": 60}	0.9
+---1LB_1RC0LD_1LC0RD_1LA1RD	R	fail	{"V' fails: a call cycle without net descent": 292, "V' fails: a visit on a tail leaves a word tha": 12}	16.0
+---1LB_1RC1RD_1LA0LC_1RD0RB	L	fail	{"V' fails: visit cell graph has a cycle": 156}	0.6
+---1LB_1RC1RD_1LA0LC_1RD0RB	R	PASS	(((0, 1), (2, 1), (2, 1), (3, 3)), frozenset({0, 1, 2}), 3, ((0, 0), (1, 1), (0, 0), (0, 0)))	0.7
+0LA0LB_0LC1LA_1RC0RD_0RB---	L	fail	{"V' fails: a sub-visit after unbounded growth ": 286}	8.8
+---1LB_1RC1LD_1RD0RB_0LA0LB	L	fail	{"V' fails: visit cell graph has a cycle": 143, "V' fails: a call cycle without net descent": 143}	10.9
+0LA0LB_1RB0RC_0RD---_1LA1RB	R	fail	{"V' fails: a sub-visit after unbounded growth ": 286}	7.4
+---1LB_1RC1LC_0LA0RD_1RB0LB	R	PASS	(((0, 1), (2, 3), (4, 5), (2, 6), (4, 5), (2, 3), (6, 6)), frozenset({0, 1, 2, 3, 4, 5}), 5, 'zeros')	17.3
+---1LB_1RC1LD_1RD0RC_1LB0LA	L	fail	{"V' fails: a sub-visit after unbounded growth ": 286}	8.7
+0LA0RB_0RC0LC_1RB0RD_1LA---	R	fail	{"V' fails: a sub-visit after unbounded growth ": 298}	3.1
+0LA0RB_1LC---_0LC0RD_1RD0RA	L	fail	{"V' fails: visit cell graph has a cycle": 60}	0.1
+0LA0RB_0RC0RD_1RB1LA_1LA---	R	fail	{"V' fails: a sub-visit after unbounded growth ": 298}	3.0
+0LA0RB_1LC0RA_1LD---_1LB1RD	L	fail	{"V' fails: visit cell graph has a cycle": 60}	0.2
+0LA0RB_0RC0RD_1RB1LA_1LB---	R	fail	{"V' fails: a sub-visit after unbounded growth ": 298}	3.1
+0LA0RB_1LC0RA_1LD---_1LB1RD	R	fail	{"V' fails: visit cell graph has a cycle": 372}	1.6
+0LA0RB_0RC1LA_1RB0RD_1LC---	R	fail	{"V' fails: a sub-visit after unbounded growth ": 298}	3.3
+0LA0RB_1LC---_0LC0RD_1RD0RA	R	fail	{"V' fails: a sub-visit after unbounded growth ": 292, "V' fails: a visit on a tail leaves a word tha": 6}	5.8
+0LA0RB_1LC0RD_1RD---_1LA0RC	R	fail	{"V' fails: visit cell graph has a cycle": 286}	1.2
+---1LB_1RC1LD_1RD0RB_0LA0LB	R	fail	{"V' fails: a sub-visit after unbounded growth ": 220, "V' fails: a visit on a tail leaves a word tha": 6, "V' fails: a call cycle without net descent": 72}	21.7
+0LA0RB_1LC0RD_1RD---_1LA0RC	L	fail	{'A fails at K=3: a ranked cycle that does not ': 49, "V' fails: a sub-visit after unbounded growth ": 40, 'A fails at K=3: an unbounded step on a ranked': 9, 'A fails at K=5: a ranked cycle that does not ': 49, 'A fails at K=5: an unbounded step on a ranked': 9}	5.6
+0LA0RB_1LC0RA_0LD---_1RD1LB	L	fail	{"V' fails: a sub-visit after unbounded growth ": 286}	8.6
+0LA0RB_1RC---_1LD1RA_1RD0LC	L	fail	{"V' fails: a call cycle without net descent": 156}	1.8
+---1LB_1RC0LD_0LD0RB_0LA1LD	R	fail	{"V' fails: a call cycle without net descent": 211, 'timeout': 1}	40.2
+0LA0RB_1RC---_1LD1RA_1RD0LC	R	PASS	(((0, 1), (2, 1), (2, 1), (3, 3)), frozenset({0, 1, 2}), 3, ((0, 0), (0, 1), (1, 0), (0, 0)))	0.9
+0LA0RB_1LC0RA_0LD---_1RD1LB	R	fail	{"V' fails: visit cell graph has a cycle": 812}	9.6
+0LA0LB_1RB0RC_0RD---_1LA1RB	L	fail	{"V' fails: a sub-visit after unbounded growth ": 286}	25.3
+0LA0LB_1RB0RC_0RD---_1LA0RB	R	fail	{"V' fails: a sub-visit after unbounded growth ": 286}	7.6
+0LA0LB_1RB0RC_0RD---_1LA1RA	R	fail	{"V' fails: a sub-visit after unbounded growth ": 286}	8.9
+0LA1LB_1RC0LA_1RA0RD_1RB---	R	fail	{"V' fails: a sub-visit after unbounded growth ": 240, "V' fails: a call cycle without net descent": 64, "V' fails: a visit on a tail leaves a word tha": 6}	7.9
+0LA1LB_1RC0LC_0RA0RD_1RB---	L	PASS	(((0, 1), (2, 1), (2, 1), (3, 3)), frozenset({0, 1, 2}), 3, ((0, 0), (0, 1), (1, 0), (0, 0)))	0.6
+0LA1LB_1RC0LA_1RA0RD_1RB---	L	fail	{"V' fails: a sub-visit after unbounded growth ": 286}	9.5
+---1LB_1RC1LD_1RD0RC_1LB0LA	R	fail	{"V' fails: a call cycle without net descent": 138, "V' fails: a sub-visit after unbounded growth ": 148}	29.7
+0LA1LB_1RC0LA_0LA0RD_1RB---	L	fail	{"V' fails: a sub-visit after unbounded growth ": 286}	12.2
+0LA1LB_1RC0LA_0LA0RD_1RB---	R	fail	{"V' fails: a sub-visit after unbounded growth ": 298}	14.3
+0LA1LB_1RC0LC_1LA0RD_1RB---	R	fail	{'A fails at K=3: an unbounded step on a ranked': 66, 'A fails at K=3: a ranked cycle that does not ': 61, "V' fails: a sub-visit after unbounded growth ": 32, 'A fails at K=5: an unbounded step on a ranked': 66, 'A fails at K=5: a ranked cycle that does not ': 61}	13.9
+0LA1LB_1RC0LC_0RA0RD_1RB---	R	fail	{"V' fails: a sub-visit after unbounded growth ": 252, "V' fails: a call cycle without net descent": 64}	17.0
+0LA1RB_1RC0RA_0LD---_1RA1LD	L	fail	{"V' fails: visit cell graph has a cycle": 310}	1.4
+0LA1LB_1RC0LC_1LA0RD_1RB---	L	fail	{"V' fails: a sub-visit after unbounded growth ": 254, 'A fails at K=3: a ranked cycle that does not ': 8, 'A fails at K=3: an unbounded step on a ranked': 8, 'A fails at K=5: a ranked cycle that does not ': 8, 'A fails at K=5: an unbounded step on a ranked': 8}	19.7
+0LA1RB_1RC0RA_0LD---_1RA1LD	R	fail	{"V' fails: a sub-visit after unbounded growth ": 880}	4.8
+0LA1RB_1LC1RC_1RD0LC_0RA---	L	fail	{"V' fails: a sub-visit after unbounded growth ": 310}	18.6
+0LA1RB_1LC1RD_1RD0LC_0RA---	L	fail	{"V' fails: a sub-visit after unbounded growth ": 310}	15.2
+0LB---_0LC0RC_1RC0RD_1LD1LA	L	fail	{"V' fails: a sub-visit after unbounded growth ": 278, "V' fails: a call cycle without net descent": 8}	6.5
+0LA0LB_1RB0RC_0RD---_1LA0RB	L	fail	{"V' fails: a sub-visit after unbounded growth ": 194}	40.1
+0LB---_0LC0RC_1RC0RD_1LD1LA	R	fail	{"V' fails: visit cell graph has a cycle": 143, "V' fails: a sub-visit after unbounded growth ": 118, "V' fails: a call cycle without net descent": 25}	4.4
+0LA1RB_1LC1RD_1RD0LC_0RA---	R	fail	{"V' fails: a call cycle without net descent": 286}	14.5
+0LA1RB_1LC1RC_1RD0LC_0RA---	R	fail	{"V' fails: a call cycle without net descent": 286}	22.0
+0LA0LB_1RB0RC_0RD---_1LA1RA	L	fail	{"V' fails: a sub-visit after unbounded growth ": 209}	40.1
+0LB---_0LC0RD_1RD1LC_1LA1RB	L	fail	{"V' fails: visit cell graph has a cycle": 310}	0.7
+0LB---_0LC0RD_1LD1LA_1RB1LC	R	fail	{"V' fails: visit cell graph has a cycle": 540}	3.2
+0LB---_0LC0RD_1LD1LB_1RB1LA	L	fail	{"V' fails: a sub-visit after unbounded growth ": 270, 'A fails at K=3: a ranked cycle that does not ': 4, 'A fails at K=3: an unbounded step on a ranked': 4, 'A fails at K=5: a ranked cycle that does not ': 4, 'A fails at K=5: an unbounded step on a ranked': 4}	5.7
+0LB---_0LC0RD_1LD1LA_1RB1LC	L	fail	{"V' fails: a sub-visit after unbounded growth ": 156, "V' fails: a call cycle without net descent": 142}	6.9
+0LB---_0LC0RD_1RD1LC_1LA1RB	R	fail	{"V' fails: a sub-visit after unbounded growth ": 172, 'A fails at K=3: a ranked cycle that does not ': 49, 'A fails at K=3: an unbounded step on a ranked': 14, 'A fails at K=5: a ranked cycle that does not ': 49, 'A fails at K=5: an unbounded step on a ranked': 14}	5.3
+0LB---_0LC1LD_1RC0RD_1LA0RC	R	PASS	(((0, 1), (2, 3), (4, 5), (2, 3), (6, 6), (2, 3), (6, 6)), frozenset({0, 1, 2, 3, 4, 5}), 3, 'ones')	5.2
+0LB---_0RC1LC_1RD1LA_1LA0RD	R	fail	{"V' fails: a sub-visit after unbounded growth ": 310}	9.4
+0LB---_0LC0RD_1LD1LB_1RB1LA	R	fail	{"V' fails: visit cell graph has a cycle": 558}	14.3
+0LB---_0RC1LC_1RD1LA_1LB0RD	R	fail	{"V' fails: a sub-visit after unbounded growth ": 310}	9.3
+0LB---_0RC1RD_1LC0LA_1LD0RB	L	fail	{"V' fails: visit cell graph has a cycle": 60}	0.5
+0LB---_0RC1LC_1RD1LA_1LA0RD	L	fail	{"V' fails: a call cycle without net descent": 292, "V' fails: a visit on a tail leaves a word tha": 6}	13.1
+0LA0LB_1RC0RD_0RB1RC_1LA---	R	fail	{"V' fails: a sub-visit after unbounded growth ": 26, "V' fails: a call cycle without net descent": 260}	21.2
+0LB---_1LB0RC_1RB0LD_1LC1LA	L	PASS	(((0, 1), (2, 1), (2, 1), (3, 3)), frozenset({0, 1, 2}), 3, ((0, 0), (0, 0), (1, 0), (0, 0)))	0.2
+0LB---_1LB0RC_1RB0LD_1LC1LA	R	fail	{"V' fails: visit cell graph has a cycle": 156}	0.9
+0LB---_1LB1LC_1RD0RD_1LA0RC	R	fail	{"V' fails: visit cell graph has a cycle": 298}	0.3
+0LB---_0RC1LC_1RD1LA_1LB0RD	L	fail	{"V' fails: a call cycle without net descent": 292, "V' fails: a visit on a tail leaves a word tha": 6}	16.3
+0LB---_1LB0LC_1RD0LA_0RC0RB	L	fail	{"V' fails: visit cell graph has a cycle": 286}	4.9
+0LB---_1LC0LA_0RD0LB_1RB1RC	L	fail	{"V' fails: visit cell graph has a cycle": 310}	1.5
+0LB---_1LB1LC_1RD0RD_1LA0RC	L	fail	{"V' fails: a sub-visit after unbounded growth ": 6, "V' fails: a call cycle without net descent": 280}	8.1
+0LB---_0RC1LC_1RD1LD_1LA0RD	R	fail	{"V' fails: a sub-visit after unbounded growth ": 310}	12.8
+0LB---_1LC0LA_0RD0LB_1RB1RC	R	fail	{'A fails at K=3: an unbounded step on a ranked': 37, 'A fails at K=3: a ranked cycle that does not ': 106, 'A fails at K=5: an unbounded step on a ranked': 37, 'A fails at K=5: a ranked cycle that does not ': 106}	2.5
+0LB---_1LC0RC_0RD1LA_1RB1LD	R	fail	{"V' fails: visit cell graph has a cycle": 310}	1.1
+0LB---_1LC0RC_0RD0LA_1RB1LD	R	fail	{"V' fails: visit cell graph has a cycle": 286}	0.7
+0LB---_1LB0LC_1RD0LA_0RC0RB	R	fail	{"V' fails: a sub-visit after unbounded growth ": 215, "V' fails: a call cycle without net descent": 71}	6.4
+0LB---_0RC1LC_1RD1LD_1LA0RD	L	fail	{"V' fails: a call cycle without net descent": 286}	16.0
+0LB---_1LC0RC_0RD1LA_1RB1LD	L	fail	{'A fails at K=3: a ranked cycle that does not ': 149, 'A fails at K=5: a ranked cycle that does not ': 149}	4.5
+0LB---_1LC0RC_0RD0LA_1RB1LD	L	fail	{'A fails at K=3: a ranked cycle that does not ': 149, 'A fails at K=5: a ranked cycle that does not ': 149}	3.6
+0LB---_1LC0RC_1RD0LD_1LA0RD	R	fail	{"V' fails: visit cell graph has a cycle": 143, "V' fails: a call cycle without net descent": 143}	5.0
+0LA0LB_1RC0RD_0RB1RC_1LA---	L	fail	{"V' fails: a sub-visit after unbounded growth ": 175, 'A fails at K=3: a ranked cycle that does not ': 13, 'A fails at K=3: an unbounded step on a ranked': 12, 'A fails at K=5: a ranked cycle that does not ': 4, 'A fails at K=5: an unbounded step on a ranked': 4}	40.2
+0LB---_1LC0RD_0RB0LD_1RB1LA	R	fail	{"V' fails: visit cell graph has a cycle": 298}	0.6
+0LB---_0RC0RD_1RB0RC_1LD0LA	R	PASS	(((0, 1), (2, 1), (2, 1), (3, 3)), frozenset({0, 1, 2}), 3, ((0, 0), (0, 0), (1, 1), (0, 0)))	0.4
+0LB---_1LC0RD_0RB0LD_1RB1LA	L	fail	{"V' fails: a call cycle without net descent": 298}	5.1
+0LB---_1LC0RC_1LD0RD_1RB1LA	R	fail	{"V' fails: a call cycle without net descent": 292, "V' fails: a visit on a tail leaves a word tha": 6}	7.1
+0LB---_0RC0RD_1RB0RC_1LD0LA	L	fail	{"V' fails: visit cell graph has a cycle": 286}	2.6
+0LB---_1LC0RD_1RB0LA_0RC0LD	R	fail	{"V' fails: visit cell graph has a cycle": 286}	0.6
+0LB---_1LC0RD_1LD0LD_1RB1LA	R	fail	{"V' fails: visit cell graph has a cycle": 298}	3.6
+0LB---_1LC0RD_1RB0LA_0RC1LD	R	fail	{"V' fails: visit cell graph has a cycle": 286}	0.6
+0LB---_1LC0RD_1RB0LA_0RC0LD	L	fail	{'A fails at K=3: a ranked cycle that does not ': 143, 'A fails at K=5: a ranked cycle that does not ': 143}	4.8
+0LB---_0LC1LD_1RC0RD_1LA0RC	L	fail	{"V' fails: a sub-visit after unbounded growth ": 253, "V' fails: a call cycle without net descent": 32}	40.1
+0LB---_1LC0RD_1LD0LD_1RB1LA	L	fail	{"V' fails: a call cycle without net descent": 298}	5.6
+0LB---_1LC0RD_1RB1LA_1RB0RD	L	fail	{'A fails at K=3: a ranked cycle that does not ': 149, 'A fails at K=5: a ranked cycle that does not ': 149}	2.1
+0LB---_1LC0RC_1LD0RD_1RB1LA	L	fail	{"V' fails: a sub-visit after unbounded growth ": 286}	13.6
+0LB---_1LC0RD_1RB0LA_0RC1LD	L	fail	{'A fails at K=3: a ranked cycle that does not ': 143, 'A fails at K=5: a ranked cycle that does not ': 143}	4.4
+0LB---_1LC0RD_1RB1LA_1RB0RD	R	fail	{"V' fails: visit cell graph has a cycle": 304}	2.0
+0LB---_1LC0RD_1RD1LA_1RB0RD	R	fail	{"V' fails: visit cell graph has a cycle": 304}	1.8
+0LB---_1LC0RD_1RD1LA_1RB0RD	L	fail	{'A fails at K=3: a ranked cycle that does not ': 149, 'A fails at K=5: a ranked cycle that does not ': 149}	2.0
+0LB---_0RC0RD_1RB0RB_1LD0LA	L	fail	{"V' fails: visit cell graph has a cycle": 286}	1.7
+0LB---_1LC0RD_1RB0LD_1RB1LA	R	fail	{"V' fails: visit cell graph has a cycle": 298}	3.1
+0LB---_1LC0RC_1RD0LD_1LA0RD	L	fail	{"V' fails: a sub-visit after unbounded growth ": 216, "V' fails: a call cycle without net descent": 76, "V' fails: a visit on a tail leaves a word tha": 6}	16.5
+0LB---_1LC0RD_1RB0LD_1RB1LA	L	fail	{"V' fails: a call cycle without net descent": 286}	4.4
+0LB---_1RA0RC_0LD1RB_1LD0RB	R	fail	{"V' fails: a sub-visit after unbounded growth ": 428}	2.4
+0LB---_1LC1RB_0RD0LD_1LA0RB	L	fail	{"V' fails: a call cycle without net descent": 156}	5.5
+0LB---_1RB0LC_0LA0LD_0RB1LC	L	fail	{"V' fails: a sub-visit after unbounded growth ": 428}	6.1
+0LB---_1RB0LC_0RB0LD_1LA1LC	L	fail	{"V' fails: a sub-visit after unbounded growth ": 428}	5.9
+0LB---_1RC0LC_0RD0LA_1LA0RC	L	fail	{"V' fails: visit cell graph has a cycle": 286}	1.4
+0LB---_1RB1LC_0RD0RC_1LD1LA	L	fail	{'A fails at K=3: a ranked cycle that does not ': 149, 'A fails at K=5: a ranked cycle that does not ': 149}	4.7
+0LB---_1RB0RC_1LD0RB_1LC0LA	R	fail	{"V' fails: visit cell graph has a cycle": 880}	7.4
+0LB---_1RB0RC_1LD0RB_1LC0LA	L	fail	{"V' fails: a sub-visit after unbounded growth ": 222, 'A fails at K=3: a ranked cycle that does not ': 24, 'A fails at K=3: an unbounded step on a ranked': 8, 'A fails at K=5: a ranked cycle that does not ': 24, 'A fails at K=5: an unbounded step on a ranked': 8}	8.1
+0LB---_1RC0LD_0RB0RD_1LB0RA	R	fail	{"V' fails: a call cycle without net descent": 156}	1.7
+0LB---_0RC1RD_1LC0LA_1LD0RB	R	fail	{"V' fails: a call cycle without net descent": 261}	40.3
+0LB0LA_0LC1LA_1RC0RD_1RB---	R	fail	{"V' fails: visit cell graph has a cycle": 60}	0.4
+0LB0LA_0LC1LA_1RC0RD_1RB---	L	PASS	(((0, 1), (2, 1), (2, 1), (3, 3)), frozenset({0, 1, 2}), 5, ((0, 0), (0, 0), (0, 1), (0, 0)))	1.2
+0LB---_1RC1LB_0LD1RD_1RA0RC	R	fail	{"V' fails: a sub-visit after unbounded growth ": 428}	2.7
+0LB---_1RB1LC_0RD0RC_1LD1LA	R	fail	{"V' fails: visit cell graph has a cycle": 428}	6.6
+0LB---_1LC1RB_0RD0LD_1LA0RB	R	fail	{"V' fails: visit cell graph has a cycle": 149, "V' fails: a sub-visit after unbounded growth ": 149}	15.3
+0LB---_0RC0RD_1RB0RB_1LD0LA	R	fail	{"V' fails: a sub-visit after unbounded growth ": 286}	17.4
+0LB---_1LC1LB_1RD0RD_1LA1RC	R	fail	{"V' fails: visit cell graph has a cycle": 286}	0.9
+0LB0LC_1LA0RD_1RB0LB_1RC---	L	fail	{"V' fails: a call cycle without net descent": 156}	1.8
+0LB---_1RC1LC_1RD0LD_1LA0RD	R	fail	{"V' fails: a sub-visit after unbounded growth ": 286}	10.6
+0LB---_1LC1LB_1RD0RD_1LA1RC	L	fail	{"V' fails: a sub-visit after unbounded growth ": 238, "V' fails: a call cycle without net descent": 1, 'A fails at K=3: an unbounded step on a ranked': 12, 'A fails at K=3: a ranked cycle that does not ': 11, 'A fails at K=5: a ranked cycle that does not ': 12, 'A fails at K=5: an unbounded step on a ranked': 12}	10.6
+0LB0LC_1LA1RD_1RA---_1LB0RD	L	fail	{"V' fails: a sub-visit after unbounded growth ": 298}	3.1
+0LB0LC_1LA0RD_1RB0LB_1RC---	R	fail	{"V' fails: a sub-visit after unbounded growth ": 286}	12.1
+0LB0LA_0RC1RD_1RB0LC_1LA---	R	fail	{'A fails at K=3: an unbounded step on a ranked': 66, 'A fails at K=3: a ranked cycle that does not ': 61, "V' fails: a sub-visit after unbounded growth ": 32, 'A fails at K=5: an unbounded step on a ranked': 66, 'A fails at K=5: a ranked cycle that does not ': 61}	18.9
+0LB---_1RC0LD_0RB0RD_1LB0RA	L	fail	{"V' fails: a sub-visit after unbounded growth ": 286}	24.9
+0LB0LC_1LD---_1LA0RD_1RC0LD	R	fail	{"V' fails: visit cell graph has a cycle": 310}	1.3
+0LB0LC_1LD---_0RD1LA_1LC1RD	L	fail	{"V' fails: a sub-visit after unbounded growth ": 428}	6.4
+0LB---_1RC1LC_1RD0LD_1LA0RD	L	fail	{"V' fails: a call cycle without net descent": 286}	25.0
+0LB0LC_1LD---_1LA0RD_1RC0LD	L	fail	{"V' fails: a sub-visit after unbounded growth ": 254, 'A fails at K=3: a ranked cycle that does not ': 8, 'A fails at K=3: an unbounded step on a ranked': 8, 'A fails at K=5: a ranked cycle that does not ': 8, 'A fails at K=5: an unbounded step on a ranked': 8}	6.6
+0LB0LC_1RB0RC_1LD0RC_1LA---	L	fail	{"V' fails: a sub-visit after unbounded growth ": 270, "V' fails: a call cycle without net descent": 16}	7.1
+0LB0LC_1RB1RC_1LD0RC_1LA---	L	fail	{"V' fails: a sub-visit after unbounded growth ": 254, "V' fails: a call cycle without net descent": 32}	5.3
+0LB---_1RC0LC_0RD0LA_1LA0RC	R	fail	{"V' fails: a sub-visit after unbounded growth ": 84, "V' fails: a call cycle without net descent": 83, "V' fails: a visit on a tail leaves a word tha": 390}	40.0
+0LB0RA_0LC1LB_1RD0LD_1RA---	L	fail	{"V' fails: visit cell graph has a cycle": 298}	0.4
+0LB0RA_0LC1LB_1RD0LD_1RA---	R	fail	{"V' fails: a sub-visit after unbounded growth ": 40, 'A fails at K=3: a ranked cycle that does not ': 58, 'A fails at K=5: a ranked cycle that does not ': 58}	1.6
+0LB0LC_1RB1RC_1LD0RC_1LA---	R	PASS	(((0, 1), (7, 2), (3, 4), (7, 7), (7, 5), (6, 1), (7, 1), (7, 7)), frozenset({0, 1, 2, 3, 4, 5, 6}), 5, 'zeros')	4.8
+0LB0LA_0RC1RD_1RB0LC_1LA---	L	fail	{"V' fails: a sub-visit after unbounded growth ": 174, 'timeout': 1}	40.3
+0LB0RA_0LC1LB_1RD0RC_1RA---	R	fail	{"V' fails: a sub-visit after unbounded growth ": 146, 'A fails at K=3: a ranked cycle that does not ': 82, 'A fails at K=5: a ranked cycle that does not ': 82}	2.6
+0LB0RA_1LC---_1LD1LA_1LC1RD	L	fail	{"V' fails: visit cell graph has a cycle": 60}	0.1
+0LB0RA_1LC---_1LD1LA_1LC1RD	R	fail	{"V' fails: visit cell graph has a cycle": 880}	0.6
+0LB0RB_0RC0LD_1RA1LB_1LA---	R	fail	{"V' fails: visit cell graph has a cycle": 564}	0.5
+0LB0LA_1RC0RD_1RD---_1LA1RB	R	fail	{"V' fails: a sub-visit after unbounded growth ": 286}	15.5
+0LB0RA_0LC1LB_1RD1RC_1RA---	R	fail	{"V' fails: a sub-visit after unbounded growth ": 146, 'A fails at K=3: a ranked cycle that does not ': 82, 'A fails at K=5: a ranked cycle that does not ': 82}	2.4
+0LB0RB_1RC0LD_0RB0LA_1LC---	R	fail	{"V' fails: visit cell graph has a cycle": 60}	0.2
+0LB0RC_0LC1LB_1RD0RA_1RA---	L	fail	{"V' fails: visit cell graph has a cycle": 310}	2.1
+0LB0RA_0LC1LB_1RD---_1RA1RD	R	fail	{"V' fails: a sub-visit after unbounded growth ": 430, 'A fails at K=3: a ranked cycle that does not ': 194, 'A fails at K=5: a ranked cycle that does not ': 194}	5.3
+0LB0RB_1RC0LD_0RB0LA_1LC---	L	fail	{"V' fails: a sub-visit after unbounded growth ": 286}	6.3
+0LB---_1LC0RD_1RD0LD_1LA0RB	L	fail	{"V' fails: a sub-visit after unbounded growth ": 270, "V' fails: a call cycle without net descent": 16}	38.1
+0LB0RC_1LB0LD_0RA1RA_1LC---	R	fail	{"V' fails: a sub-visit after unbounded growth ": 304}	2.7
+0LB---_1LC0RD_1RD0LD_1LA0RB	R	fail	{"V' fails: a call cycle without net descent": 245}	40.0
+0LB0LC_1RB0RC_1LD0RC_1LA---	R	fail	{"V' fails: a sub-visit after unbounded growth ": 298, 'A fails at K=3: an unbounded step on a ranked': 3, 'A fails at K=5: a ranked cycle that does not ': 1, 'A fails at K=5: an unbounded step on a ranked': 2}	31.5
+0LB0RC_1LD---_0RA1RB_1RC0LD	R	fail	{"V' fails: a sub-visit after unbounded growth ": 181, "V' fails: a visit on a tail leaves a word tha": 6, "V' fails: a call cycle without net descent": 111}	1.6
+0LB0RC_1LD---_1LC0RA_1LA1RD	L	fail	{"V' fails: visit cell graph has a cycle": 60}	0.1
+0LB0RC_1LD---_1LC0RA_1LA1RD	R	fail	{"V' fails: visit cell graph has a cycle": 292}	1.7
+0LB0RC_1LD---_0RA1RB_1RC0LD	L	fail	{"V' fails: a sub-visit after unbounded growth ": 228, 'A fails at K=3: a ranked cycle that does not ': 23, 'A fails at K=3: an unbounded step on a ranked': 6, 'A fails at K=5: a ranked cycle that does not ': 23, 'A fails at K=5: an unbounded step on a ranked': 6}	7.9
+0LB0RC_1LD---_1RC0RA_0LC1LA	R	fail	{"V' fails: visit cell graph has a cycle": 60}	0.1
+0LB0RC_0LA1LD_1RD---_1RA0LA	L	fail	{"V' fails: a sub-visit after unbounded growth ": 286}	11.8
+0LB0RC_1RA0LD_1RD---_1RA1LB	R	fail	{"V' fails: a call cycle without net descent": 156}	0.7
+0LB0RC_0LA1LD_1RD---_1RA0LA	R	fail	{"V' fails: visit cell graph has a cycle": 149, "V' fails: a sub-visit after unbounded growth ": 80, "V' fails: a call cycle without net descent": 69}	12.0
+0LB0RC_1LD---_1RC0RA_0LC1LA	L	fail	{"V' fails: a sub-visit after unbounded growth ": 286}	3.8
+0LB1LC_1LA0LB_1RD---_1RB0RD	L	PASS	(((0, 1), (2, 1), (2, 1), (3, 3)), frozenset({0, 1, 2}), 3, ((0, 0), (0, 1), (1, 0), (0, 0)))	0.4
+0LB0LA_1RC0RD_1RD---_1LA1RB	L	fail	{"V' fails: a call cycle without net descent": 138, "V' fails: a sub-visit after unbounded growth ": 147, 'timeout': 1}	40.6
+0LB0RC_1RA0LD_1RD---_1RA1LB	L	fail	{"V' fails: a call cycle without net descent": 310}	5.4
+0LB0RC_0LC1LB_1RD0RA_1RA---	R	fail	{"V' fails: a sub-visit after unbounded growth ": 28, 'A fails at K=3: an unbounded step on a ranked': 2, "V' fails: a visit on a tail leaves a word tha": 278, 'A fails at K=5: an unbounded step on a ranked': 2}	25.2
+0LB0RC_1RD1LD_1RB---_1RA0LA	L	fail	{"V' fails: a call cycle without net descent": 138, "V' fails: a sub-visit after unbounded growth ": 148}	5.2
+0LB0RC_1LD---_1LB0RA_1RA0LA	L	fail	{"V' fails: a sub-visit after unbounded growth ": 269, 'A fails at K=5: a ranked cycle that does not ': 8, "V' fails: a call cycle without net descent": 7, 'A fails at K=5: an unbounded step on a ranked': 2}	3.1
+1LA0RB_1RA0LC_1LB1LD_1LB---	L	fail	{"V' fails: a sub-visit after unbounded growth ": 286}	4.5
+0LB0LC_0RC0LA_1RB1RD_1LB---	R	fail	{"V' fails: a sub-visit after unbounded growth ": 228, 'A fails at K=3: a ranked cycle that does not ': 23, 'A fails at K=3: an unbounded step on a ranked': 6, 'A fails at K=5: a ranked cycle that does not ': 23, 'A fails at K=5: an unbounded step on a ranked': 6}	28.3
+1LA0RB_1RA0LC_1LB1LD_1LB---	R	fail	{"V' fails: a call cycle without net descent": 156}	1.3
+1LB---_1LC0LB_1RD0RC_1RC1RA	R	PASS	(((0, 1), (2, 1), (2, 1), (3, 3)), frozenset({0, 1, 2}), 3, ((0, 0), (1, 1), (0, 0), (0, 0)))	0.9
+1LB---_1LC0LD_1RD0LB_1RA0RC	L	fail	{"V' fails: a call cycle without net descent": 286}	2.4
+0LB1LC_1LA0LB_1RD---_1RB0RD	R	fail	{"V' fails: a call cycle without net descent": 140, "V' fails: a sub-visit after unbounded growth ": 152, "V' fails: a visit on a tail leaves a word tha": 260}	15.7
+1LB---_1LC0LD_1RD0LB_1RA0RC	R	fail	{"V' fails: visit cell graph has a cycle": 552}	1.6
+1LB---_1LC0LB_1RD1LA_1RB0RD	L	fail	{"V' fails: a sub-visit after unbounded growth ": 286}	3.4
+0LB0LC_0RC0LA_1RB1RD_1LB---	L	fail	{"V' fails: a sub-visit after unbounded growth ": 214, 'A fails at K=3: a ranked cycle that does not ': 16, 'A fails at K=5: a ranked cycle that does not ': 12}	40.1
+0LB1LC_1LD---_1RD0RD_1LA0RC	R	fail	{"V' fails: visit cell graph has a cycle": 286}	0.6
+0LB0RC_1RD1LD_1RB---_1RA0LA	R	fail	{"V' fails: a sub-visit after unbounded growth ": 286}	23.6
+1LB---_1LC0RD_1LA1LD_1RB0RB	L	fail	{'A fails at K=3: a ranked cycle that does not ': 149, 'A fails at K=5: a ranked cycle that does not ': 149}	1.7
+1LB---_1LC0RD_1LA1LD_1RB0RB	R	fail	{"V' fails: visit cell graph has a cycle": 372}	0.7
+0LB1LC_1LD---_1RC0RD_1LA0RC	R	fail	{"V' fails: visit cell graph has a cycle": 143, "V' fails: a sub-visit after unbounded growth ": 143}	6.1
+0LB1LC_1LA0RB_1RD---_1RB0RD	L	fail	{"V' fails: a sub-visit after unbounded growth ": 286}	28.3
+1LB---_1LC0RD_1RD0LA_1RB0RB	L	fail	{'A fails at K=3: a ranked cycle that does not ': 143, 'A fails at K=5: a ranked cycle that does not ': 143}	3.1
+0LB1LC_1LD---_1RD0RD_1LA0RC	L	fail	{"V' fails: a sub-visit after unbounded growth ": 286}	16.6
+0LB1LC_1LD---_1RC0RD_1LA0RC	L	fail	{"V' fails: a sub-visit after unbounded growth ": 26, "V' fails: a call cycle without net descent": 260}	12.9
+1LB---_1RC0LB_1LD0RC_1RB1LA	L	fail	{"V' fails: visit cell graph has a cycle": 286}	1.3
+1LB---_1LC0RD_1LD1LA_1RB0LC	L	fail	{"V' fails: a sub-visit after unbounded growth ": 286}	5.4
+1LB---_1LC0RD_1RD0LA_1RB0RB	R	fail	{"V' fails: visit cell graph has a cycle": 155, "V' fails: a call cycle without net descent": 155}	6.2
+1LB---_1RC0LA_1LD0RB_1LC0RD	L	fail	{'A fails at K=3: a ranked cycle that does not ': 103, 'A fails at K=3: an unbounded step on a ranked': 40, 'A fails at K=5: a ranked cycle that does not ': 103, 'A fails at K=5: an unbounded step on a ranked': 40}	4.0
+1LB---_1LC0RD_1LD1LA_1RB0LC	R	fail	{"V' fails: a sub-visit after unbounded growth ": 298}	6.7
+1LB---_1RC0LA_1LD0RB_1LC0RD	R	fail	{'A fails at K=3: a ranked cycle that does not ': 102, "V' fails: a sub-visit after unbounded growth ": 7, 'A fails at K=3: an unbounded step on a ranked': 34, 'A fails at K=5: a ranked cycle that does not ': 103, 'A fails at K=5: an unbounded step on a ranked': 40}	4.4
+0LB0RC_1LD---_1LB0RA_1RA0LA	R	fail	{"V' fails: a sub-visit after unbounded growth ": 275}	40.1
+1LB---_1RC0RC_1LD0RB_1LA0LB	R	fail	{"V' fails: visit cell graph has a cycle": 304}	0.3
+0LB1LC_1LA0RB_1RD---_1RB0RD	R	fail	{"V' fails: a call cycle without net descent": 121, "V' fails: a sub-visit after unbounded growth ": 114}	40.1
+1LB---_1RC0RC_1LD0RB_1LA0LB	L	fail	{"V' fails: a call cycle without net descent": 286}	1.8
+1LB---_1RC0RB_1RB0LD_1LA0LC	L	PASS	(((0, 1), (1, 1)), None, 3, 'zeros')	0.0
+1LB---_1RC0RB_1RB0LD_1LA0LC	R	fail	{"V' fails: visit cell graph has a cycle": 60}	0.5
+1LB---_1RC0LB_1LD0RC_1RB1LA	R	fail	{"V' fails: a sub-visit after unbounded growth ": 10, 'A fails at K=3: a ranked cycle that does not ': 10, 'A fails at K=3: an unbounded step on a ranked': 1, "V' fails: a visit on a tail leaves a word tha": 260, 'A fails at K=5: a ranked cycle that does not ': 10, 'A fails at K=5: an unbounded step on a ranked': 1}	8.6
+1LB---_1RC0RB_1LD1LC_1RB0LA	R	fail	{"V' fails: visit cell graph has a cycle": 310}	3.1
+1LB---_1RC0LD_1LD0RD_1LA0RC	L	fail	{"V' fails: a sub-visit after unbounded growth ": 212, "V' fails: a call cycle without net descent": 74}	5.4
+1LB---_1RC0RB_1LD1LC_1RB0LA	L	fail	{'A fails at K=3: an unbounded step on a ranked': 27, "V' fails: a sub-visit after unbounded growth ": 90, 'A fails at K=3: a ranked cycle that does not ': 71, 'A fails at K=5: an unbounded step on a ranked': 27, 'A fails at K=5: a ranked cycle that does not ': 71}	5.3
+1LB---_1LC0RD_1RD0LA_1LA1RB	L	fail	{"V' fails: a sub-visit after unbounded growth ": 286}	5.4
+1LB---_1LC0LB_1RD0RC_1RC1RA	L	fail	{"V' fails: a call cycle without net descent": 74, "V' fails: a sub-visit after unbounded growth ": 82, "V' fails: a visit on a tail leaves a word tha": 235}	40.0
+1LB---_1LC0LB_1RD1LA_1RB0RD	R	fail	{"V' fails: a sub-visit after unbounded growth ": 226, "V' fails: a call cycle without net descent": 72}	35.7
+1LB---_1RC0LD_1LD0RD_1LA0RC	R	fail	{'A fails at K=3: a ranked cycle that does not ': 53, "V' fails: a sub-visit after unbounded growth ": 180, "V' fails: a visit on a tail leaves a word tha": 6, 'A fails at K=5: a ranked cycle that does not ': 53}	18.3
+1LB---_1LC0RD_1RD0LA_1LA1RB	R	fail	{"V' fails: a call cycle without net descent": 286}	27.0
+---0LB_0LB1LC_0RD1LA_1RC0LD	L	PASS	(((0, 1), (2, 1), (3, 1), (3, 3)), frozenset({0, 1, 2}), 3, 'ones')	0.2
+---0LB_0LC1LD_1LA1RD_0RD1RC	R	PASS	(((0, 1), (1, 1)), None, 3, 'ones')	0.0
+---0LB_0LC1LB_1LA1RD_0RD1RC	R	fail	{"V' fails: visit cell graph has a cycle": 286}	0.3
+---0LB_0LA1LC_1RD0LC_0RC1LA	L	fail	{"V' fails: visit cell graph has a cycle": 298}	1.0
+---0LB_0LC0RC_1RD1LD_1RB1LA	L	fail	{"V' fails: a sub-visit after unbounded growth ": 286}	2.8
+---0LB_0LC1RC_1LA1RD_0RD1RB	R	PASS	(((0, 1), (1, 1)), None, 3, 'ones')	0.0
+---0LB_0LC1RC_1LA1RD_0RD1RC	R	PASS	(((0, 1), (1, 1)), None, 3, 'ones')	0.0
+---0LB_0RB1LC_1LD1RC_0RC1LA	R	fail	{"V' fails: visit cell graph has a cycle": 304}	0.2
+---0LB_0LC0LB_1RD1LC_1RC1RA	L	fail	{"V' fails: visit cell graph has a cycle": 880}	3.0
+---0LB_0LC1LC_1LA0RD_1RD1RC	R	PASS	(((0, 1), (2, 3), (4, 5), (2, 3), (6, 5), (2, 3), (6, 6)), frozenset({0, 1, 2, 3, 4, 5}), 3, 'ones')	3.5
+---0LB_0RB1LC_1RD1LA_1LB1RD	R	fail	{"V' fails: visit cell graph has a cycle": 304}	0.7
+---0LB_0RC1RB_0LD1RA_1RC1LD	L	fail	{"V' fails: visit cell graph has a cycle": 310}	1.6
+---0LB_0RC1RB_1LC1LD_0RB0LA	R	fail	{"V' fails: visit cell graph has a cycle": 298}	0.3
+---0LB_0RC1LD_1RD0LC_1RC0LA	L	fail	{"V' fails: a sub-visit after unbounded growth ": 280, "V' fails: a call cycle without net descent": 92}	3.8
+---0LB_1LA0LC_1RD0LC_0RC0LA	L	PASS	(((0, 1), (2, 1), (3, 1), (3, 3)), frozenset({0, 1, 2}), 3, ((0, 0), (0, 1), (0, 0), (0, 0)))	0.2
+---0LB_0LC1LD_1RD0LC_1RC0LA	L	fail	{"V' fails: a sub-visit after unbounded growth ": 280, "V' fails: a call cycle without net descent": 92}	7.0
+---0LB_1LA1LC_1RD0LA_1RC0RC	L	PASS	(((0, 1), (1, 1)), None, 3, 'ones')	0.0
+---0LB_0RC0RD_1LC1RD_1RB0LA	R	fail	{"V' fails: a sub-visit after unbounded growth ": 216, "V' fails: a call cycle without net descent": 76, "V' fails: a visit on a tail leaves a word tha": 6}	5.5
+---0LB_0LC0RD_1LA1RC_1RB1RD	R	fail	{"V' fails: a sub-visit after unbounded growth ": 310}	10.0
+---0LB_0LB1LC_1RD0LA_1RC0RC	L	PASS	(((0, 1), (2, 1), (3, 1), (3, 3)), frozenset({0, 1, 2}), 3, 'ones')	0.3
+---0LB_0LC1LB_0RD1LA_1RC0LD	L	fail	{"V' fails: a sub-visit after unbounded growth ": 286}	10.9
+---0LB_0LC1LD_0RD1LA_1RC0LD	L	fail	{"V' fails: a sub-visit after unbounded growth ": 286}	10.8
+---0LB_1LC0LA_1RC1RD_1LA0RC	R	fail	{"V' fails: visit cell graph has a cycle": 286}	0.1
+---0LB_0RB1RC_1LD0RA_1LC0LC	R	PASS	(((0, 1), (2, 3), (4, 5), (2, 3), (6, 6), (2, 3), (6, 6)), frozenset({0, 1, 2, 3, 4, 5}), 3, 'ones')	1.6
+---0LB_1LC0LC_1RD1LA_1RC0LD	L	fail	{"V' fails: visit cell graph has a cycle": 360}	0.4
+---0LB_0LC1LC_1RD0LA_1RC0RD	L	fail	{"V' fails: a sub-visit after unbounded growth ": 216, "V' fails: a call cycle without net descent": 70}	12.0
+---0LB_1LA1LC_1RD0LC_1LA0RC	L	fail	{"V' fails: a sub-visit after unbounded growth ": 212, 'A fails at K=3: a ranked cycle that does not ': 37, 'A fails at K=5: a ranked cycle that does not ': 37}	6.4
+---0LB_1LC0LA_0RC0LD_1RD1RB	L	fail	{"V' fails: visit cell graph has a cycle": 880}	2.7
+---0LB_1LC0RB_1LB1LD_0LA1RD	R	fail	{"V' fails: visit cell graph has a cycle": 892}	0.9
+---0LB_1LA0LC_1RD0LB_0RC1RD	L	fail	{"V' fails: a sub-visit after unbounded growth ": 286}	11.1
+---0LB_1LC0LD_1LA0RD_1RC1RD	R	fail	{"V' fails: a call cycle without net descent": 146, "V' fails: a sub-visit after unbounded growth ": 164}	7.8
+---0LB_1LC0LD_1LA1RD_1RC0RD	R	fail	{"V' fails: visit cell graph has a cycle": 143, "V' fails: a sub-visit after unbounded growth ": 143}	5.7
+---0LB_1LC0LC_1LA0RD_1RD1RC	R	fail	{"V' fails: a call cycle without net descent": 286}	9.1
+---0LB_0LC1LC_1RD0LA_1RC0RC	L	fail	{"V' fails: a sub-visit after unbounded growth ": 216, "V' fails: a call cycle without net descent": 70}	15.4
+---0LB_1LB0LC_1LA0RD_1RC1RD	R	fail	{"V' fails: a sub-visit after unbounded growth ": 286}	10.8
+---0LB_1LC0LC_1RD1LA_0RD1RC	L	fail	{"V' fails: a sub-visit after unbounded growth ": 286}	6.4
+---0LB_1LB1LC_1LA0RD_1RD1RC	R	PASS	(((0, 1), (2, 1), (3, 1), (3, 3)), frozenset({0, 1, 2}), 3, ((0, 0), (0, 1), (0, 0), (0, 0)))	0.7
+---0LB_1LC0RD_1LB0RC_1RB1RA	R	fail	{"V' fails: a sub-visit after unbounded growth ": 260, "V' fails: a call cycle without net descent": 32}	3.0
+---0LB_1LC0RD_1LA0RD_1RD1RC	R	fail	{"V' fails: a call cycle without net descent": 286}	4.4
+---0LB_1LC1RB_0RC1LD_0RB1LA	R	fail	{"V' fails: visit cell graph has a cycle": 310}	0.2
+---0LB_1LC1LD_1LA0RD_1RC0LD	L	fail	{"V' fails: a sub-visit after unbounded growth ": 252, 'A fails at K=3: a ranked cycle that does not ': 9, 'A fails at K=3: an unbounded step on a ranked': 8, 'A fails at K=5: a ranked cycle that does not ': 9, 'A fails at K=5: an unbounded step on a ranked': 8}	5.9
+---0LB_1LC0RD_1LA0LC_1RB1RD	R	fail	{"V' fails: a sub-visit after unbounded growth ": 286}	8.7
+---0LB_1LC1LB_1RD0RA_1LB0RC	L	fail	{"V' fails: a sub-visit after unbounded growth ": 286}	7.9
+---0LB_1LC1RD_1LA0LC_0RB1RA	R	PASS	(((0, 1), (1, 1)), None, 3, 'ones')	0.0
+---0LB_1LC1RB_0LD1RD_1LA0RB	R	fail	{"V' fails: a sub-visit after unbounded growth ": 298}	6.8
+---0LB_1LC1RB_1RD0LD_1LA0RB	R	fail	{"V' fails: a sub-visit after unbounded growth ": 286}	9.7
+---0LB_1LC1RD_0LA1LB_1RB0RB	R	fail	{"V' fails: a call cycle without net descent": 142, "V' fails: a sub-visit after unbounded growth ": 156}	6.6
+---0LB_1LC1RC_1LA0RD_0RB1RB	R	fail	{"V' fails: a call cycle without net descent": 286}	10.4
+---0LB_1LC1RD_1LA0RD_1RB1RC	R	fail	{"V' fails: a sub-visit after unbounded growth ": 298}	10.9
+---0LB_1LC1RD_1LA0LA_0RB1RB	R	fail	{"V' fails: a sub-visit after unbounded growth ": 286}	10.3
+---0LB_1LC1RD_1LA0RD_1RD1RC	R	fail	{"V' fails: a call cycle without net descent": 286}	5.6
+---0LB_0LC1LD_1RC1RD_1LA0RC	L	fail	{"V' fails: a sub-visit after unbounded growth ": 270, "V' fails: a call cycle without net descent": 16}	33.4
+---0LB_1LC1RD_1LA0LC_0RB1RB	R	fail	{"V' fails: a sub-visit after unbounded growth ": 286}	13.0
+---0LB_1LB0LC_1LA0RD_1RD1RC	R	fail	{"V' fails: a call cycle without net descent": 286}	30.2
+---0LB_1LC1RD_1RD0LA_1RB0RB	R	fail	{"V' fails: a call cycle without net descent": 286}	11.0
+---0LB_1RC0LC_1RD1LA_1RC0LD	L	fail	{"V' fails: visit cell graph has a cycle": 360}	0.5
+---0LB_1RB0RC_0RA0LD_1LD1LC	L	fail	{"V' fails: a sub-visit after unbounded growth ": 132, "V' fails: a call cycle without net descent": 154}	11.2
+---0LB_1RB0RC_0RA0LD_1LC1LD	L	fail	{"V' fails: a sub-visit after unbounded growth ": 286}	17.9
+---0LB_1RC0LD_0RB1LD_0LA1LD	L	fail	{"V' fails: a call cycle without net descent": 286}	8.3
+---0LB_1RC0LD_0RB1LD_0LA1LB	L	fail	{"V' fails: a call cycle without net descent": 286}	9.5
+---0LB_0LC1LB_1LA0RD_1RD1RC	R	fail	{"V' fails: a sub-visit after unbounded growth ": 286}	39.4
+---0LB_1RB0RC_1LD1RC_0LB0LA	L	fail	{"V' fails: a sub-visit after unbounded growth ": 106, 'A fails at K=3: a ranked cycle that does not ': 53, "V' fails: a call cycle without net descent": 74, 'A fails at K=5: a ranked cycle that does not ': 53}	3.4
+---0LB_1RC0LD_0RB1RD_0LA1LD	L	fail	{"V' fails: a sub-visit after unbounded growth ": 140, "V' fails: a call cycle without net descent": 146}	8.5
+---0LB_1RC1LA_1RD0LC_1RB1LC	L	fail	{"V' fails: visit cell graph has a cycle": 360}	0.4
+---0LB_1RC0LD_1RB0LC_0LC1LA	L	fail	{"V' fails: a call cycle without net descent": 372}	8.3
+---0LB_1RC1LA_1RD0LC_1RB1RB	L	fail	{"V' fails: visit cell graph has a cycle": 360}	0.6
+---0LB_1RC1LA_1RD0LD_1RB0LD	L	fail	{"V' fails: visit cell graph has a cycle": 360}	0.5
+---0LB_1RC1LA_1RD1LD_1RB0LD	L	fail	{"V' fails: visit cell graph has a cycle": 360}	0.4
+---0LB_1RC0LD_1RB0LC_0RC1LA	L	fail	{"V' fails: a call cycle without net descent": 372}	8.2
+---0LB_1RC1LA_1RD0RB_1RB0LD	L	fail	{"V' fails: visit cell graph has a cycle": 286}	1.2
+---0LB_1RC1LB_0RD0LA_1RB0RC	L	fail	{"V' fails: visit cell graph has a cycle": 286}	1.4
+---0LB_1LC1RD_1LD1LC_1LA0RB	R	fail	{"V' fails: a call cycle without net descent": 286}	33.4
+---0LB_1RC1LB_1RD0RA_1RB0LD	L	fail	{"V' fails: visit cell graph has a cycle": 298}	0.7
+---0LB_1RC1LB_1LD0RB_0LA0LC	R	fail	{"V' fails: visit cell graph has a cycle": 304}	3.0
+---0LB_1RC1LB_1RD0RA_0LB0RC	L	fail	{"V' fails: visit cell graph has a cycle": 298}	2.9
+---0LB_1RC1LB_1LD0RB_1LA0LC	R	fail	{"V' fails: visit cell graph has a cycle": 304}	4.0
+---0LB_1RC0LD_0RB1RB_0LA1LD	L	fail	{"V' fails: a sub-visit after unbounded growth ": 140, "V' fails: a call cycle without net descent": 146}	18.0
+---0LB_1RC1LD_0RB1RB_0LA0LD	L	fail	{"V' fails: visit cell graph has a cycle": 286}	0.2
+---0LB_1RC1LD_0RC1LB_1RD0LA	L	fail	{"V' fails: visit cell graph has a cycle": 286}	0.6
+---0LB_1LC1RD_1LD1LB_1LA0RB	R	fail	{"V' fails: a call cycle without net descent": 117, 'timeout': 1}	41.0
+---0LB_1RC1LC_1RD0LA_1LC0RB	L	fail	{"V' fails: a call cycle without net descent": 286}	10.5
+---0LB_1RC1LD_1RB0LC_0RC0LA	L	fail	{"V' fails: visit cell graph has a cycle": 360}	0.5
+---0LB_1RC1LD_1RB0LC_0LC0LA	L	fail	{"V' fails: visit cell graph has a cycle": 360}	0.5
+---0LB_1LC1LB_1LA0RD_1RD1RC	R	fail	{"V' fails: a sub-visit after unbounded growth ": 140, "V' fails: a call cycle without net descent": 93}	40.2
+---0LB_1RC1LD_1RC0RB_0LA1LC	L	PASS	(((0, 1), (1, 1)), None, 3, 'ones')	0.0
+---0LB_1LC1RD_1LA1LD_1RB0RB	R	fail	{"V' fails: a call cycle without net descent": 277}	40.1
+---0LB_1RC1RB_1LD0RB_1LA0LC	R	fail	{"V' fails: visit cell graph has a cycle": 304}	1.4
+---0LB_1RC0LD_1RB0RC_0LC1LA	L	fail	{"V' fails: a call cycle without net descent": 286}	16.9
+---1LB_0LA1LC_0RD1LA_1RC0LD	L	fail	{"V' fails: a call cycle without net descent": 270, "V' fails: a sub-visit after unbounded growth ": 16}	2.7
+---0LB_1RC1LD_1LA0RB_1RC1LA	L	fail	{"V' fails: a call cycle without net descent": 286}	13.5
+---0LB_1RC1LD_1RC0RB_0LA1LB	L	fail	{"V' fails: a sub-visit after unbounded growth ": 310}	6.2
+---0LB_1RC1RB_1LD0RB_1LA0LD	R	fail	{"V' fails: visit cell graph has a cycle": 149, "V' fails: a sub-visit after unbounded growth ": 149}	5.2
+---1LB_0LA1LC_1RD0LC_0RC1LA	L	fail	{"V' fails: a sub-visit after unbounded growth ": 106, "V' fails: a call cycle without net descent": 180}	3.9
+---0LB_1RC1LD_1LA0RD_1RC1RA	L	fail	{"V' fails: a call cycle without net descent": 286}	18.2
+---1LB_0LB1LC_0RD1LA_1RC0LD	L	fail	{"V' fails: a call cycle without net descent": 286}	6.4
+---1LB_0LA1LC_1LB1RD_1RB0RC	R	fail	{"V' fails: a sub-visit after unbounded growth ": 310}	11.2
+---1LB_0LA1RC_1RD0LC_0RC1LA	L	fail	{"V' fails: a sub-visit after unbounded growth ": 286}	9.1
+---1LB_0LC0LD_1RD1RC_1LA0RC	R	fail	{"V' fails: visit cell graph has a cycle": 304}	1.2
+---1LB_0LC0RA_0RD1LA_1LC1RD	R	fail	{"V' fails: visit cell graph has a cycle": 304}	3.0
+---1LB_0LB1RC_1LA0RD_0RC1RB	R	fail	{"V' fails: a sub-visit after unbounded growth ": 245, "V' fails: a call cycle without net descent": 41}	8.1
+---1LB_0LA1RC_1LA0RD_1RB1RC	R	fail	{"V' fails: a sub-visit after unbounded growth ": 546}	16.9
+---1LB_0LC0LD_1RD0LC_1RC0LA	L	fail	{"V' fails: a call cycle without net descent": 372}	7.7
+---1LB_0LA1LC_1LB1RD_1RD0RC	R	fail	{"V' fails: a sub-visit after unbounded growth ": 286}	18.5
+---1LB_0LC1RC_1LD0RC_1RB1LA	R	fail	{"V' fails: visit cell graph has a cycle": 304}	1.6
+---1LB_0LC1RB_1LD0RC_1LC1LA	R	fail	{"V' fails: visit cell graph has a cycle": 880}	2.4
+---1LB_0RB0LC_1LA1RD_0RD1RC	R	PASS	(((0, 1), (1, 1)), None, 3, 'ones')	0.0
+---1LB_0LC1LD_0RD1LA_1RC0LD	L	fail	{"V' fails: a call cycle without net descent": 286}	8.0
+---0LB_1RC0LD_0RB1RB_1LB0LA	L	fail	{"V' fails: a sub-visit after unbounded growth ": 168, 'timeout': 1}	40.5
+---0LB_1RC0LD_1RB0RB_0LA1LB	L	fail	{"V' fails: a sub-visit after unbounded growth ": 187}	40.5
+---1LB_0RC0LD_1RD0LC_1RC0LA	L	fail	{"V' fails: a call cycle without net descent": 372}	7.1
+---1LB_1LA0LC_1LB1RD_0RC1RB	R	PASS	(((0, 1), (2, 3), (7, 7), (4, 5), (2, 3), (4, 6), (4, 6), (7, 7)), frozenset({0, 1, 2, 3, 4, 5, 6}), 3, 'ones')	0.2
+---1LB_0LC1RC_1LA0RD_1LB1RD	R	fail	{"V' fails: a sub-visit after unbounded growth ": 298}	9.6
+---1LB_0LC0LD_1RD0RC_1RC0LA	L	fail	{"V' fails: a call cycle without net descent": 286}	16.4
+---1LB_0RC1LD_1RB0LC_0LA0LD	L	fail	{"V' fails: a sub-visit after unbounded growth ": 286}	6.3
+---1LB_1LA0LC_0LA0RD_1RC1RD	R	fail	{"V' fails: a sub-visit after unbounded growth ": 292, "V' fails: a visit on a tail leaves a word tha": 6}	15.8
+---1LB_1LA0LC_1LA0RD_1RC1RD	R	fail	{"V' fails: a sub-visit after unbounded growth ": 298, "V' fails: a visit on a tail leaves a word tha": 6}	15.8
+---1LB_1LC0LC_0RD1LA_0RA1RD	R	fail	{"V' fails: visit cell graph has a cycle": 60}	0.1
+---1LB_1LC0LC_0RD1LB_0RA1RD	R	fail	{"V' fails: visit cell graph has a cycle": 60}	0.1
+---1LB_1LC0LD_0RD1RD_1LA1RC	R	PASS	(((0, 1), (6, 2), (3, 1), (6, 4), (6, 5), (3, 4), (6, 6)), frozenset({0, 1, 2, 3, 4, 5}), 5, 'zeros')	0.4
+---1LB_1LC0RA_0RD0LA_1LA1RD	R	fail	{"V' fails: visit cell graph has a cycle": 304}	3.3
+---1LB_1LC0RB_1LD1LA_1LC1RD	R	fail	{"V' fails: visit cell graph has a cycle": 372}	0.7
+---1LB_0LC1LD_0RD0LA_1RC0LD	L	fail	{"V' fails: a call cycle without net descent": 286}	30.2
+---1LB_0LC1RD_1LA1LC_1RB0RB	R	fail	{"V' fails: a sub-visit after unbounded growth ": 292}	25.2
+---1LB_1LC0RB_1LD1RC_1LB1LA	R	fail	{"V' fails: visit cell graph has a cycle": 360}	0.5
+---1LB_1LC0RB_1LD1RC_1RD1LA	R	fail	{"V' fails: visit cell graph has a cycle": 360}	0.6
+---1LB_1LB0LC_1LA0RD_1RC1RD	R	fail	{"V' fails: a sub-visit after unbounded growth ": 292}	18.5
+---1LB_1LB0LC_1LA0RD_1RD1RC	R	fail	{"V' fails: a sub-visit after unbounded growth ": 75, "V' fails: a call cycle without net descent": 217}	8.0
+---1LB_1LC0RD_1LA0LB_1RB1LD	R	fail	{"V' fails: visit cell graph has a cycle": 304}	2.7
+---1LB_1LC0RD_1LA0LC_1RB1LD	R	fail	{"V' fails: visit cell graph has a cycle": 298}	1.3
+---1LB_1LC0RC_1LD0RD_0LA1RB	R	fail	{"V' fails: visit cell graph has a cycle": 143, "V' fails: a call cycle without net descent": 143}	6.5
+---1LB_0LC1LD_1RD0RC_1RC0LA	L	fail	{"V' fails: a sub-visit after unbounded growth ": 286}	24.0
+---1LB_1LC1LD_1RD0LB_1RA0RC	L	fail	{"V' fails: a call cycle without net descent": 298}	7.5
+---1LB_0LC0LD_1RD0LA_1RC0RD	L	fail	{"V' fails: a sub-visit after unbounded growth ": 286}	28.8
+---1LB_1LC1RD_0LA0LC_0RB1RD	R	fail	{"V' fails: visit cell graph has a cycle": 149, "V' fails: a sub-visit after unbounded growth ": 149}	14.1
+---1LB_1LA1LC_1RD0LB_0RC1RD	L	fail	{"V' fails: a sub-visit after unbounded growth ": 123}	40.1
+---1LB_1LC1RD_0LA1RA_1LD0RB	R	fail	{"V' fails: a call cycle without net descent": 298}	11.7
+---1LB_1LC1RD_0LA0LB_0RB1RB	R	fail	{"V' fails: a sub-visit after unbounded growth ": 558}	22.1
+---1LB_1LC0RD_1LA0LC_1RD1RB	R	fail	{"V' fails: a sub-visit after unbounded growth ": 286}	19.9
+---1LB_1LC1RD_0LA1RD_1LD0RB	R	fail	{"V' fails: a call cycle without net descent": 298}	10.6
+---1LB_1RC0LA_1RD1LD_1RB0LD	L	fail	{"V' fails: visit cell graph has a cycle": 372}	0.5
+---1LB_1RB0LC_1LA1RD_0RC1RC	R	fail	{"V' fails: a sub-visit after unbounded growth ": 94, "V' fails: a call cycle without net descent": 192}	4.1
+---1LB_1RC0LA_1RD1LC_1RB0LD	L	fail	{"V' fails: visit cell graph has a cycle": 372}	1.6
+---1LB_1LC0RD_0LC1LA_0RB1RD	R	fail	{"V' fails: a sub-visit after unbounded growth ": 286}	29.8
+---1LB_1RC0LB_0RB1LD_0LA0LD	L	fail	{"V' fails: a sub-visit after unbounded growth ": 286}	11.6
+---1LB_1RC0LB_1RD0RD_1RB1LA	L	fail	{"V' fails: visit cell graph has a cycle": 310}	0.6
+---1LB_1RC0LB_1RD1LA_1RB0RC	L	fail	{"V' fails: visit cell graph has a cycle": 310}	0.9
+---1LB_1LC1RD_0LA1LD_1LD0RB	R	fail	{"V' fails: a call cycle without net descent": 286}	20.1
+---1LB_1LA0LC_1RD0LC_0RC0LA	L	fail	{"V' fails: a sub-visit after unbounded growth ": 184}	40.7
+---1LB_1RC0LC_1LA1RD_0RC1RC	R	PASS	(((0, 1), (6, 2), (3, 1), (6, 4), (6, 5), (3, 4), (6, 6)), frozenset({0, 1, 2, 3, 4, 5}), 5, 'zeros')	0.3
+---1LB_1LA1RC_1RD0LC_0RC0LA	L	fail	{"V' fails: a sub-visit after unbounded growth ": 183, 'timeout': 2}	40.6
+---1LB_1RC0LD_0RD1RD_1LA1RC	R	PASS	(((0, 1), (6, 2), (3, 1), (6, 4), (6, 5), (3, 4), (6, 6)), frozenset({0, 1, 2, 3, 4, 5}), 5, 'zeros')	0.4
+---1LB_1RC0LC_1LA0RD_1RC1RD	R	fail	{"V' fails: visit cell graph has a cycle": 812}	4.1
+---1LB_1RC0LB_1RD0RD_1RB0LA	L	fail	{"V' fails: a call cycle without net descent": 32, "V' fails: a visit on a tail leaves a word tha": 278}	27.1
+---1LB_1RC0LD_1RA0RB_0LA1LD	L	fail	{"V' fails: a sub-visit after unbounded growth ": 286}	3.1
+---1LB_1RC0LD_1LA0RB_1RB1LC	R	fail	{"V' fails: a sub-visit after unbounded growth ": 260, 'A fails at K=3: a ranked cycle that does not ': 15, 'A fails at K=3: an unbounded step on a ranked': 4, 'A fails at K=5: a ranked cycle that does not ': 15, 'A fails at K=5: an unbounded step on a ranked': 4}	10.9
+---1LB_1RC0LB_0RB0LD_1LA0LD	L	fail	{"V' fails: a sub-visit after unbounded growth ": 286}	18.8
+---1LB_1RC0LD_1LD0RB_1RB1LA	L	fail	{"V' fails: a sub-visit after unbounded growth ": 232, 'A fails at K=3: a ranked cycle that does not ': 1, 'A fails at K=5: a ranked cycle that does not ': 53}	11.2
+---1LB_1RC0LD_1RC0RB_0LA1LD	L	PASS	(((0, 1), (1, 1)), None, 3, 'ones')	0.0
+---1LB_1LC1RD_1LD0LB_1LA0RB	R	fail	{"V' fails: a call cycle without net descent": 190}	40.1
+---1LB_1LA1LC_1RD0LC_0RC0LA	L	fail	{"V' fails: a sub-visit after unbounded growth ": 170}	40.5
+---1LB_1RC1LA_0LD1RD_1LA0RC	L	fail	{"V' fails: visit cell graph has a cycle": 310}	1.1
+---1LB_1RC1LC_0LA0LD_1RB0RD	R	fail	{"V' fails: visit cell graph has a cycle": 286}	0.2
+---1LB_1RC0LD_1RB0LC_1RB0LA	L	fail	{"V' fails: a sub-visit after unbounded growth ": 280, "V' fails: a call cycle without net descent": 92}	3.8
+---1LB_1RC0LD_1RB0LC_1LB0LA	L	fail	{"V' fails: a sub-visit after unbounded growth ": 280, "V' fails: a call cycle without net descent": 92}	5.0
+---1LB_1RC0RD_1LD1LA_1RB0LC	L	fail	{"V' fails: a call cycle without net descent": 286}	3.9
+---1LB_1RC1LD_0RB1RC_0LD0LA	L	PASS	(((0, 1), (2, 1), (3, 1), (3, 3)), frozenset({0, 1, 2}), 3, 'ones')	0.0
+---1LB_1RC1LD_1LD0RB_0LA0LC	R	fail	{"V' fails: visit cell graph has a cycle": 304}	0.5
+---1LB_1RC1LD_1RB0RB_0LB0LA	L	PASS	(((0, 1), (2, 1), (3, 1), (3, 3)), frozenset({0, 1, 2}), 3, ((0, 0), (0, 1), (0, 0), (0, 0)))	0.1
+---1LB_1RC1LD_1RB0RB_1RD0LA	L	PASS	(((0, 1), (1, 1)), None, 3, 'ones')	0.0
+---1LB_1RC1LD_1RC0RB_0LA0LD	L	PASS	(((0, 1), (1, 1)), None, 3, 'ones')	0.0
+---1LB_1RC1LC_0LD1RD_0RB0LA	L	fail	{"V' fails: a call cycle without net descent": 316}	3.4
+---1LB_1RC1RB_1LD0RB_1LA0LC	R	fail	{"V' fails: visit cell graph has a cycle": 304}	0.8
+---1LB_1RC0LB_1RD0LA_1RB0RC	L	fail	{"V' fails: a call cycle without net descent": 32, "V' fails: a visit on a tail leaves a word tha": 191}	40.2
+0LA0LB_0RC1RD_0RD---_1LA1RB	R	fail	{"V' fails: a call cycle without net descent": 286}	4.4
+---1LB_1RC0LD_0RB1RC_1RD0LA	L	fail	{"V' fails: a call cycle without net descent": 286}	26.4
+---1LB_1RC0LD_1RB0RB_1RD0LA	L	fail	{"V' fails: a call cycle without net descent": 286}	15.6
+0LA0LB_1LA0RC_1RD---_1RB0RB	R	fail	{"V' fails: a sub-visit after unbounded growth ": 286}	8.8
+---1LB_1RC1LC_1RD0LA_0RB0RD	L	fail	{"V' fails: a call cycle without net descent": 286}	19.4
+---1LB_1RC1LD_1LD0RB_0LA1LC	R	fail	{"V' fails: a sub-visit after unbounded growth ": 286}	17.1
+---1LB_1RC1RD_1LD0RB_0LA0LC	R	fail	{"V' fails: visit cell graph has a cycle": 286}	0.6
+---1LB_1RC1LC_0LA1RD_1RB0RB	R	fail	{"V' fails: a sub-visit after unbounded growth ": 298}	24.1
+0LA0LB_1RC1LA_0RB0RD_0LB---	L	PASS	(((0, 1), (2, 3), (6, 5), (4, 1), (6, 1), (2, 1), (6, 6)), frozenset({0, 1, 2, 3, 4, 5}), 3, 'ones')	0.1
+0LA0LB_1RC1LA_0RB0RD_1RB---	L	PASS	(((0, 1), (2, 1), (3, 1), (3, 3)), frozenset({0, 1, 2}), 3, 'ones')	0.1
+---1LB_1RC0LD_0RB0LD_1LA0LB	L	fail	{"V' fails: a sub-visit after unbounded growth ": 286}	11.5
+0LA0LB_1RB0RC_0RD---_1LA1RC	R	fail	{"V' fails: a sub-visit after unbounded growth ": 286}	4.3
+0LA0LB_1RC1LA_1RC1RD_0RB---	L	PASS	(((0, 1), (2, 3), (2, 2), (4, 3), (2, 5), (2, 3)), frozenset({0, 1, 3, 4, 5}), 3, 'ones')	2.8
+0LA0RB_0RC0LC_1RB0RD_1LA---	L	fail	{"V' fails: visit cell graph has a cycle": 156}	0.3
+0LA0RB_0RC0RD_1RB1LA_1LA---	L	fail	{"V' fails: visit cell graph has a cycle": 60}	0.1
+0LA0RB_0RC0RD_1RB1LA_1LB---	L	fail	{"V' fails: visit cell graph has a cycle": 60}	0.1
+0LA0LB_1RC1LA_0RB1RD_0RC---	L	fail	{"V' fails: a sub-visit after unbounded growth ": 286}	7.6
+0LA0RB_0RC1LA_1RB0RD_1LC---	L	fail	{"V' fails: visit cell graph has a cycle": 156}	0.3
+0LA0LB_1RC0RD_0RB1RB_1LA---	R	fail	{"V' fails: a sub-visit after unbounded growth ": 42, "V' fails: a call cycle without net descent": 244}	12.1
+0LA0LB_1RC1LA_0RD---_1LA1RB	L	fail	{"V' fails: a call cycle without net descent": 286}	10.0
+0LA0RB_1RA0LC_1LC0LD_1LB---	L	PASS	(((0, 1), (2, 1), (2, 1), (3, 3)), frozenset({0, 1, 2}), 3, ((0, 0), (0, 1), (1, 0), (0, 0)))	0.4
+0LA0RB_1RA1RC_1LD---_0LB0LC	L	PASS	(((0, 1), (2, 1), (2, 1), (3, 3)), frozenset({0, 1, 2}), 3, ((0, 0), (0, 0), (1, 0), (1, 0)))	0.3
+---1LB_1LC1RD_0LA0LD_1LD0RB	R	fail	{"V' fails: a call cycle without net descent": 210}	40.1
+0LA0RB_1RA0LC_0LD---_1LB1LD	L	fail	{"V' fails: a sub-visit after unbounded growth ": 156, "V' fails: a call cycle without net descent": 142}	7.1
+0LA1LB_0LC0RC_1RD0RA_1RB---	L	fail	{"V' fails: a sub-visit after unbounded growth ": 286}	3.6
+0LA0RB_1LC1LD_1LB---_1RA0RD	R	fail	{"V' fails: visit cell graph has a cycle": 880}	11.7
+0LA1LB_0RC0LD_0RB1LA_1RC---	L	fail	{"V' fails: visit cell graph has a cycle": 286}	0.6
+0LA0RB_1RC---_1RA1LD_0LC0LD	L	fail	{"V' fails: a sub-visit after unbounded growth ": 298}	9.6
+0LA0LB_1LA0RC_1RD---_1RB0RD	R	fail	{"V' fails: a sub-visit after unbounded growth ": 280, "V' fails: a visit on a tail leaves a word tha": 6}	26.6
+0LA1LB_0RC1RB_0RB0RD_1LA---	R	fail	{"V' fails: visit cell graph has a cycle": 286}	0.2
+---1LB_1RC0LD_0RB1RC_1LA0LB	L	fail	{"V' fails: a sub-visit after unbounded growth ": 243}	40.5
+0LA1LB_0RC1RB_1LA0RD_0RB---	R	fail	{"V' fails: visit cell graph has a cycle": 286}	1.9
+0LA1LB_1LC---_1RD1LA_0RC0RD	L	fail	{"V' fails: visit cell graph has a cycle": 286}	1.1
+0LA1LB_1RC0LA_0RB0RD_1RB---	L	PASS	(((0, 1), (2, 1), (3, 1), (3, 3)), frozenset({0, 1, 2}), 3, 'ones')	0.5
+---1LB_1RC0LB_0RB0LD_1LA1LD	L	fail	{"V' fails: a sub-visit after unbounded growth ": 168, 'timeout': 2}	40.2
+0LA0RB_1RA0LC_1LD---_1LB0LD	L	fail	{"V' fails: a sub-visit after unbounded growth ": 286}	10.7
+0LA1LB_1LC---_1LA1RD_0RC0RD	R	fail	{"V' fails: a sub-visit after unbounded growth ": 310}	12.0
+0LA1LB_1RC0LB_1RB0RD_0RA---	L	fail	{"V' fails: a call cycle without net descent": 304, "V' fails: a visit on a tail leaves a word tha": 6}	11.8
+0LB---_0LA1RC_1RD0RC_1LD1LB	R	fail	{"V' fails: visit cell graph has a cycle": 310}	2.0
+0LA1LB_0LC---_0RD0RC_1LA1RC	R	fail	{"V' fails: a sub-visit after unbounded growth ": 226, "V' fails: a call cycle without net descent": 72}	21.5
+0LA0LB_1RC1LA_0RD---_1RA1RB	L	fail	{"V' fails: a call cycle without net descent": 225}	40.3
+0LB---_0LC0RD_1LA0RC_1RB1LD	R	PASS	(((0, 1), (2, 1), (2, 1), (3, 3)), frozenset({0, 1, 2}), 3, ((0, 0), (0, 1), (0, 0), (0, 0)))	0.4
+0LA1LB_1RC0LA_1RC0RD_0RB---	L	fail	{"V' fails: a sub-visit after unbounded growth ": 286}	19.4
+0LB---_0LC1LA_1RD0LA_0RC0RD	L	fail	{"V' fails: a sub-visit after unbounded growth ": 286}	8.3
+0LA1LB_1LA0RC_0RD1RC_0RB---	R	fail	{"V' fails: a sub-visit after unbounded growth ": 286}	33.6
+0LB---_0LA0RC_1LC0RD_1LB1RD	R	fail	{"V' fails: a sub-visit after unbounded growth ": 298}	24.1
+0LA1LB_1RC1LD_0RB0RC_1LA---	L	fail	{"V' fails: a call cycle without net descent": 286}	19.6
+0LA1LB_0LC0RD_1LA---_0RB1RD	R	fail	{"V' fails: a call cycle without net descent": 172}	40.5
+0LB---_0LC1LB_1RC1LD_0LA0RD	L	fail	{"V' fails: a sub-visit after unbounded growth ": 254, "V' fails: a call cycle without net descent": 32}	10.2
+0LA1LB_1RC0LC_0LA0RD_1RB---	L	fail	{"V' fails: a sub-visit after unbounded growth ": 286}	27.6
+0LA1LB_0LC---_1LA0RD_1RC0RC	R	fail	{"V' fails: a sub-visit after unbounded growth ": 285}	40.4
+0LB---_0RC0LC_1LA0RD_0RB1RD	R	fail	{"V' fails: a sub-visit after unbounded growth ": 286}	12.2
+0LB---_0LC0RC_0RD1LA_1RB0RB	R	fail	{"V' fails: a sub-visit after unbounded growth ": 292}	30.5
+0LB---_0LC0RD_1LC1LA_0RB1RB	R	fail	{"V' fails: a sub-visit after unbounded growth ": 298}	26.6
+0LB---_0RC0LD_1RB1LA_0LB0LC	L	fail	{"V' fails: visit cell graph has a cycle": 286}	0.5
+0LB---_0RC0LC_1LA0RD_1RB1RD	R	fail	{"V' fails: a sub-visit after unbounded growth ": 286}	16.6
+0LB---_0LC0RC_0RD1LA_1RB0RD	R	fail	{"V' fails: a sub-visit after unbounded growth ": 292}	31.3
+0LB---_0RC0LD_1RB0LA_1LB0LC	L	fail	{"V' fails: a sub-visit after unbounded growth ": 286}	24.5
+0LB---_0RC1LD_1RB0LC_0LB0LA	L	fail	{"V' fails: a sub-visit after unbounded growth ": 298}	5.8
+0LB---_0RC0LD_1RB0LC_0LC1LA	L	fail	{"V' fails: a call cycle without net descent": 286}	17.2
+0LB---_0RC0LD_1RB0LC_1LB1LA	L	fail	{"V' fails: a call cycle without net descent": 286}	25.3
+0LB---_0RC1LC_1RD0LA_1LC0RB	L	fail	{"V' fails: a call cycle without net descent": 286}	12.9
+0LB---_0RC0LA_1LC0RD_1LA1RC	R	fail	{"V' fails: a call cycle without net descent": 230}	40.2
+0LB---_0RC0LC_1LA0RD_1LB1RD	R	fail	{"V' fails: a call cycle without net descent": 723}	40.1
+0LB---_1LC0RB_0RD1LA_0LC1RB	L	fail	{"V' fails: visit cell graph has a cycle": 156}	0.7
+0LB---_1LB1LC_1RD0LA_0RB0RD	L	fail	{"V' fails: a sub-visit after unbounded growth ": 180, 'A fails at K=3: a ranked cycle that does not ': 41, 'A fails at K=3: an unbounded step on a ranked': 12, 'A fails at K=5: a ranked cycle that does not ': 41, 'A fails at K=5: an unbounded step on a ranked': 12}	5.5
+0LB---_0LC0LA_1LC0RD_1LA1RC	R	fail	{"V' fails: a call cycle without net descent": 175}	40.5
+0LB---_1LC0RB_1LD1RB_0RC1LA	R	fail	{"V' fails: visit cell graph has a cycle": 316}	0.5
+0LB---_1LA0RC_1LC0RD_1RC0RB	R	fail	{"V' fails: a sub-visit after unbounded growth ": 286}	12.3
+0LB---_0RC0RB_0LD1RB_1LC0LA	R	fail	{"V' fails: a sub-visit after unbounded growth ": 304, "V' fails: a visit on a tail leaves a word tha": 6}	31.9
+0LB---_1LC0RC_0RD0LA_1RB0LD	R	fail	{"V' fails: a sub-visit after unbounded growth ": 286}	7.7
+0LB---_1LC0RC_1RD1LA_1LA0RD	R	fail	{"V' fails: visit cell graph has a cycle": 143, "V' fails: a call cycle without net descent": 143}	5.3
+0LB---_1LC0RB_0RD1LA_0LC1RB	R	fail	{"V' fails: visit cell graph has a cycle": 304}	17.3
+0LB---_1LC0LB_1RD0LA_0RC0RD	L	fail	{"V' fails: a sub-visit after unbounded growth ": 286}	28.0
+0LB---_1LC0RC_1LA0RD_0RB1RB	R	fail	{"V' fails: a call cycle without net descent": 286}	23.2
+0LB---_1LB0LC_1LA0RD_0RC1RD	R	fail	{"V' fails: a sub-visit after unbounded growth ": 683}	40.0
+0LA1LB_1RC0LA_1RB0RD_0RB---	L	fail	{"V' fails: a sub-visit after unbounded growth ": 143, "V' fails: a call cycle without net descent": 60}	40.1
+0LB---_1LB0RC_1LA1RD_1LC0RD	R	fail	{"V' fails: a sub-visit after unbounded growth ": 68, "V' fails: a call cycle without net descent": 224}	23.1
+0LB---_1LC0LA_1LC0RD_1LA1RC	R	fail	{"V' fails: a call cycle without net descent": 253}	40.2
+0LB---_1LC0RD_1RB0LD_1RB0RA	L	fail	{"V' fails: a call cycle without net descent": 298}	4.3
+0LB---_1LC1LD_1LB1RC_1LA0RD	R	fail	{"V' fails: visit cell graph has a cycle": 286}	2.9
+0LB---_1LC1LB_1RD1LA_1RB0RD	L	fail	{"V' fails: a sub-visit after unbounded growth ": 222, "V' fails: a call cycle without net descent": 64}	4.9
+0LB---_1LC0RD_1LA0LB_1RB0RB	R	fail	{"V' fails: a call cycle without net descent": 286}	37.7
+0LB---_1LC1RB_1LB1LD_1LA0RD	R	fail	{"V' fails: visit cell graph has a cycle": 298}	3.0
+0LB---_1LC1RD_1LA0RB_1LB0RD	R	fail	{"V' fails: visit cell graph has a cycle": 304}	2.5
+0LB---_1LC1RC_1RD0LD_1LA0RD	R	fail	{"V' fails: visit cell graph has a cycle": 149, "V' fails: a call cycle without net descent": 149}	6.2
+0LB---_1RA0RC_0LD1RB_1LD0RB	L	fail	{"V' fails: visit cell graph has a cycle": 156}	0.5
+0LB---_1RB0LC_0LA0LD_0RB1LC	R	fail	{"V' fails: visit cell graph has a cycle": 60}	0.2
+0LB---_1RB0LC_0RB0LD_1LA1LC	R	fail	{"V' fails: visit cell graph has a cycle": 60}	0.2
+0LB---_1LC0RD_0LD1LA_0RB1RB	R	fail	{"V' fails: a sub-visit after unbounded growth ": 218}	40.2
+0LB---_1LC1RD_1LA0RC_0RB0RD	R	fail	{"V' fails: a sub-visit after unbounded growth ": 148, "V' fails: a call cycle without net descent": 138}	8.8
+0LB---_1LC0LD_1LA0RD_0RC1RD	R	fail	{"V' fails: a sub-visit after unbounded growth ": 286}	31.0
+0LB---_1LC0RD_1LD0RB_1LA1RB	R	fail	{"V' fails: visit cell graph has a cycle": 143, "V' fails: a sub-visit after unbounded growth ": 143}	30.0
+0LB---_1RB1LC_1LD0RD_1LA0RC	R	fail	{"V' fails: visit cell graph has a cycle": 298}	0.6
+0LB---_1RB0LC_1LA1RD_1LD0RC	R	fail	{"V' fails: visit cell graph has a cycle": 143, "V' fails: a call cycle without net descent": 143}	6.0
+0LB---_1RB1LC_0LD0RC_0LA1LD	L	fail	{"V' fails: a sub-visit after unbounded growth ": 254, "V' fails: a call cycle without net descent": 32}	5.6
+0LB---_1LC1RD_1LA0RD_1RB0RC	R	fail	{"V' fails: a sub-visit after unbounded growth ": 286}	14.3
+0LB---_1RC0LD_0RD0LC_1LA0RB	R	fail	{"V' fails: visit cell graph has a cycle": 286}	0.5
+0LB---_1RC1LB_0LA1RD_1RA0RC	L	fail	{"V' fails: visit cell graph has a cycle": 298}	0.9
+0LB---_1LC0RD_1LA1LC_1RB0RB	R	fail	{"V' fails: a call cycle without net descent": 286}	40.0
+0LB---_1RC1LB_0LD1RD_1RA0RC	L	fail	{"V' fails: visit cell graph has a cycle": 310}	2.4
+0LB0LA_0RC0LD_1RB---_1RD1LA	L	fail	{"V' fails: visit cell graph has a cycle": 298}	2.9
+0LB---_1RC1LA_1LD0RC_0LA1LB	L	fail	{"V' fails: a sub-visit after unbounded growth ": 270, "V' fails: a call cycle without net descent": 16}	4.2
+0LB---_1RB0RC_0RA0LD_0LC1LD	L	fail	{"V' fails: a sub-visit after unbounded growth ": 298}	15.8
+0LB---_1LC0RD_1LC1LA_0RB1RB	R	fail	{"V' fails: a sub-visit after unbounded growth ": 262}	40.1
+0LB0LA_1LA0RC_0RD1RD_1RB---	R	PASS	(((0, 1), (1, 1)), None, 3, 'ones')	0.0
+0LB---_1LC0RD_1LB0LA_1RC1RB	R	fail	{"V' fails: a sub-visit after unbounded growth ": 227}	40.3
+0LB0LA_1LA0RC_0RB1RD_1RC---	R	fail	{"V' fails: a sub-visit after unbounded growth ": 286}	13.0
+0LB0LA_0RC1LA_1RD0LD_1RB---	L	fail	{"V' fails: a sub-visit after unbounded growth ": 316}	17.3
+0LB0LA_1RC0LA_1RD---_0RB1LD	L	fail	{"V' fails: visit cell graph has a cycle": 304}	1.4
+0LB0LA_1LA1RC_1LD---_1RB0RD	R	fail	{"V' fails: a sub-visit after unbounded growth ": 286}	15.8
+0LB0LA_1RC1LB_0RD1RA_1RB---	L	fail	{"V' fails: visit cell graph has a cycle": 286}	2.1
+0LB0LA_0RC1LA_1RC0RD_1RB---	L	fail	{"V' fails: a sub-visit after unbounded growth ": 298}	24.3
+0LB---_1RC0LC_0RD0RA_1LA1RB	L	fail	{"V' fails: a sub-visit after unbounded growth ": 286}	31.5
+0LB0LA_1RC1RD_1RB0RB_1LA---	R	fail	{'A fails at K=3: a ranked cycle that does not ': 143, 'A fails at K=5: a ranked cycle that does not ': 143}	3.1
+0LB---_1LC1LD_1RC0RD_1LA0RC	R	fail	{"V' fails: a sub-visit after unbounded growth ": 286}	25.1
+0LB0LA_1RC1RD_1RB0RC_1LA---	R	fail	{"V' fails: a sub-visit after unbounded growth ": 180, 'A fails at K=3: a ranked cycle that does not ': 41, 'A fails at K=3: an unbounded step on a ranked': 12, 'A fails at K=5: a ranked cycle that does not ': 41, 'A fails at K=5: an unbounded step on a ranked': 12}	7.3
+0LB0LA_1RC0RD_1LA0RB_1RB---	R	fail	{"V' fails: a sub-visit after unbounded growth ": 148, "V' fails: a call cycle without net descent": 138}	14.4
+0LB0LC_0RC1RB_1LD0RB_1LA---	R	fail	{"V' fails: visit cell graph has a cycle": 304}	3.0
+0LB0LA_1RC1RD_0RB1RC_1LA---	R	fail	{'A fails at K=3: an unbounded step on a ranked': 74, 'A fails at K=3: a ranked cycle that does not ': 69, 'A fails at K=5: an unbounded step on a ranked': 74, 'A fails at K=5: a ranked cycle that does not ': 69}	13.6
+0LB---_1LC0RD_1LB0LA_1LC1RB	R	fail	{"V' fails: a call cycle without net descent": 231}	40.1
+0LB0LC_1LA0RD_1LB---_1RB0RA	R	PASS	(((0, 1), (2, 1), (2, 1), (3, 3)), frozenset({0, 1, 2}), 3, ((0, 0), (0, 1), (1, 0), (0, 0)))	1.0
+0LB0LC_1LA1RD_1RA---_1LB0RD	R	fail	{"V' fails: visit cell graph has a cycle": 310}	2.6
+0LB0LA_0LC1RC_1LA0RD_1RB---	R	fail	{"V' fails: a sub-visit after unbounded growth ": 285}	40.2
+0LB0LC_1LD---_1LA0RD_1RC1LD	L	fail	{'A fails at K=3: a ranked cycle that does not ': 146, "V' fails: a visit on a tail leaves a word tha": 6, 'A fails at K=5: a ranked cycle that does not ': 146}	4.0
+0LB0LC_1RC1LD_1LA0RB_1RC---	R	fail	{"V' fails: visit cell graph has a cycle": 304}	1.4
+0LB0RA_0RC1LD_1LB1RA_1LA---	R	fail	{"V' fails: visit cell graph has a cycle": 304}	0.4
+0LB0LC_1LD---_0RD1LA_1LC1RD	R	fail	{"V' fails: visit cell graph has a cycle": 818}	6.3
+0LB0RA_0RC1LD_1RA0LA_1LA---	R	fail	{"V' fails: visit cell graph has a cycle": 310}	0.3
+0LB0RA_0RC1LD_1RA0LB_1LA---	R	fail	{"V' fails: visit cell graph has a cycle": 298}	0.3
+0LB0RA_0LC1LB_1RD0RC_1RA---	L	fail	{"V' fails: visit cell graph has a cycle": 298}	2.1
+0LB0RA_0RC1LD_1RA0LD_1LA---	R	fail	{"V' fails: visit cell graph has a cycle": 310}	0.4
+0LB0RA_0LC1LB_1RD1RC_1RA---	L	fail	{"V' fails: visit cell graph has a cycle": 298}	2.1
+0LB0RA_0RC1LD_1RA1RA_1LA---	R	fail	{"V' fails: visit cell graph has a cycle": 310}	0.3
+0LB0RA_0RC1LD_1RA0LC_1LA---	R	fail	{"V' fails: visit cell graph has a cycle": 298}	0.3
+0LB0RA_0RC1LD_1RA1RB_1LA---	R	fail	{"V' fails: visit cell graph has a cycle": 310}	0.5
+0LB0RA_0LC1LB_1RD---_1RA1RD	L	fail	{"V' fails: visit cell graph has a cycle": 298}	1.7
+0LB0LA_1LA1RC_1RD---_0RB0RD	R	fail	{"V' fails: a sub-visit after unbounded growth ": 286}	14.0
+0LB0RB_0RC0LD_1RA---_1LA0LB	L	PASS	(((0, 1), (2, 3), (2, 1), (3, 3)), frozenset({0, 1, 2}), 3, ((0, 0), (1, 0), (0, 0), (0, 0)))	1.3
+0LB0LC_0RD1LA_1RC0LA_1RB---	L	fail	{"V' fails: a sub-visit after unbounded growth ": 286}	10.7
+0LB0RB_0RC0LD_1RA---_1LA0LD	L	PASS	(((0, 1), (2, 3), (2, 1), (3, 3)), frozenset({0, 1, 2}), 3, ((0, 0), (1, 0), (0, 0), (0, 0)))	1.3
+0LB0RB_0RC0LD_1RA---_1LA0RB	L	PASS	(((0, 1), (2, 3), (2, 1), (3, 3)), frozenset({0, 1, 2}), 3, ((0, 0), (1, 0), (0, 0), (0, 0)))	1.1
+0LB0RB_0RC0LD_1RA---_1LA---	L	fail	{"V' fails: a sub-visit after unbounded growth ": 246, 'A fails at K=3: a ranked cycle that does not ': 32, 'A fails at K=5: a ranked cycle that does not ': 32}	7.1
+0LB0RB_0RC0LD_1RA---_1LA0LC	L	fail	{"V' fails: a sub-visit after unbounded growth ": 310}	7.6
+0LB0LA_1LA0RC_1RD---_0RB1RB	R	fail	{"V' fails: a sub-visit after unbounded growth ": 265}	40.2
+0LB0RB_0RC0LD_1RA---_1LA1LB	L	fail	{"V' fails: a sub-visit after unbounded growth ": 246, 'A fails at K=3: a ranked cycle that does not ': 24, 'A fails at K=3: an unbounded step on a ranked': 8, 'A fails at K=5: a ranked cycle that does not ': 24, 'A fails at K=5: an unbounded step on a ranked': 8}	8.6
+0LB0LC_0RC0LA_1RB1LD_1LB---	L	fail	{"V' fails: a call cycle without net descent": 286}	32.6
+0LB0RB_0RC0LD_1RA---_1LA0RD	L	fail	{"V' fails: a sub-visit after unbounded growth ": 246, 'A fails at K=3: a ranked cycle that does not ': 32, 'A fails at K=5: a ranked cycle that does not ': 32}	11.4
+0LB0RB_0RC0LD_1RA---_1LA1LC	L	fail	{"V' fails: a sub-visit after unbounded growth ": 270, 'A fails at K=3: a ranked cycle that does not ': 6, 'A fails at K=3: an unbounded step on a ranked': 2, 'A fails at K=5: a ranked cycle that does not ': 6, 'A fails at K=5: an unbounded step on a ranked': 2}	7.9
+0LB0RB_0RC0LD_1RA1RC_1LA---	L	fail	{"V' fails: a sub-visit after unbounded growth ": 246, 'A fails at K=3: a ranked cycle that does not ': 32, 'A fails at K=5: a ranked cycle that does not ': 32}	6.6
+0LB0RB_0RC0LD_1RA1RB_1LA---	L	fail	{"V' fails: a sub-visit after unbounded growth ": 246, 'A fails at K=3: a ranked cycle that does not ': 32, 'A fails at K=5: a ranked cycle that does not ': 32}	7.2
+0LB0LC_0RC0LA_1RB0LD_1LB---	L	fail	{"V' fails: a call cycle without net descent": 270}	40.0
+0LB0RB_0RC0LD_1RA0RD_1LA---	L	fail	{"V' fails: a sub-visit after unbounded growth ": 246, 'A fails at K=3: a ranked cycle that does not ': 32, 'A fails at K=5: a ranked cycle that does not ': 32}	7.2
+0LB0RB_0RC0LD_1RA1LB_1LA---	L	fail	{"V' fails: visit cell graph has a cycle": 310}	6.5
+0LB0RB_0RC0LD_1RA1RD_1LA---	L	fail	{"V' fails: a sub-visit after unbounded growth ": 246, 'A fails at K=3: a ranked cycle that does not ': 32, 'A fails at K=5: a ranked cycle that does not ': 32}	7.2
+0LB0RB_0RC0LD_1RA---_1LA1LD	L	fail	{"V' fails: a sub-visit after unbounded growth ": 246, 'A fails at K=3: a ranked cycle that does not ': 16, 'A fails at K=3: an unbounded step on a ranked': 16, 'A fails at K=5: a ranked cycle that does not ': 16, 'A fails at K=5: an unbounded step on a ranked': 16}	14.8
+0LB0RB_1RC0LD_1RA---_0LA1LA	L	fail	{"V' fails: a sub-visit after unbounded growth ": 298}	4.9
+0LB0RB_1RC0LD_1RA---_1LA0RC	L	fail	{"V' fails: a sub-visit after unbounded growth ": 298}	7.1
+0LB0RC_1LB0LD_0RA1RA_1LC---	L	fail	{"V' fails: visit cell graph has a cycle": 60}	0.2
+0LB0RC_1LC0RB_1LD1RA_1LB---	R	fail	{"V' fails: visit cell graph has a cycle": 360}	0.9
+0LB0RC_1LA0RB_0RA1RD_1RA---	R	fail	{"V' fails: a sub-visit after unbounded growth ": 184, "V' fails: a call cycle without net descent": 102}	7.9
+0LB0RB_1LC0RD_1LA---_1LA1RD	R	fail	{"V' fails: a sub-visit after unbounded growth ": 286}	16.4
+0LB0LC_1RC---_1LA0RD_1RC0RC	R	fail	{"V' fails: a call cycle without net descent": 279}	40.3
+0LB0RC_1LD0RB_1LB1RA_1LC---	R	fail	{"V' fails: visit cell graph has a cycle": 360}	0.9
+0LB0RC_1LB1LD_1RD---_1RA0LA	R	fail	{'A fails at K=3: a ranked cycle that does not ': 127, "V' fails: a sub-visit after unbounded growth ": 32, 'A fails at K=5: a ranked cycle that does not ': 127}	11.7
+0LB0RB_1RC0LD_1LA0RA_1LC---	R	fail	{"V' fails: a sub-visit after unbounded growth ": 286}	19.4
+0LB0RC_0LD1LD_1RD---_1RA0LA	L	fail	{"V' fails: a sub-visit after unbounded growth ": 286}	17.3
+0LB0RC_1RD0LD_1RD1RA_1LA---	L	fail	{"V' fails: a sub-visit after unbounded growth ": 294, 'A fails at K=3: a ranked cycle that does not ': 8, 'A fails at K=5: a ranked cycle that does not ': 8}	3.9
+0LB0RC_0LA1LB_1RA0RD_1RC---	R	fail	{"V' fails: a call cycle without net descent": 286, "V' fails: a visit on a tail leaves a word tha": 12}	21.6
+0LB1LA_1LA0RC_1RD---_1RB0LB	R	fail	{"V' fails: a sub-visit after unbounded growth ": 286}	15.2
+0LB0RC_1LD0RB_0RA1RA_1LA---	R	fail	{"V' fails: a call cycle without net descent": 304}	25.1
+0LB0RC_1LD---_0RA1RC_0LA1LA	R	fail	{"V' fails: a call cycle without net descent": 286}	29.4
+0LB1LB_0RC1LA_1RD---_1RB0LD	L	fail	{"V' fails: a call cycle without net descent": 137, "V' fails: a sub-visit after unbounded growth ": 149}	4.2
+0LB1LC_1LA0RC_1RD---_1LB0RD	R	fail	{"V' fails: visit cell graph has a cycle": 298}	0.8
+0LB1LC_1RD0LA_0RB1LC_1RC---	L	fail	{"V' fails: visit cell graph has a cycle": 304}	2.2
+0LB0RC_1LD---_0RA1RC_1LD0LA	R	fail	{"V' fails: a sub-visit after unbounded growth ": 622}	40.1
+0LB1RA_1LC0RD_1LA---_0RB1LD	R	fail	{"V' fails: visit cell graph has a cycle": 304}	2.5
+0LB1RA_1LC1RD_1LA---_1LB0RD	R	fail	{"V' fails: visit cell graph has a cycle": 304}	1.0
+0LB1RB_0RC1LC_1RD0LC_1RA---	L	fail	{"V' fails: visit cell graph has a cycle": 304}	0.4
+0LB1RB_1LC0RB_0RA1LD_1LA---	R	fail	{"V' fails: visit cell graph has a cycle": 304}	1.4
+0LB1RC_0RD1LA_1RB0LB_1RA---	L	fail	{"V' fails: visit cell graph has a cycle": 304}	0.5
+0LB0RC_1LD0RB_0RB1RA_1LA---	R	fail	{"V' fails: a sub-visit after unbounded growth ": 70, "V' fails: a call cycle without net descent": 220}	40.2
+0LB1LC_1RC0RD_1RD0LA_1RB---	L	fail	{"V' fails: a sub-visit after unbounded growth ": 286}	13.5
+0LB0LC_1LC0RD_1LA---_1RB0RB	R	fail	{"V' fails: a call cycle without net descent": 182, 'timeout': 2}	40.8
+0LB1RC_1LC---_1LA1RD_1LB0RD	R	fail	{"V' fails: visit cell graph has a cycle": 304}	2.5
+1LA0RB_1RA0LC_1LD---_1LB0RD	R	fail	{"V' fails: visit cell graph has a cycle": 286}	0.3
+1LA0LB_1LC0LD_1RD---_1RA0RC	L	fail	{"V' fails: a sub-visit after unbounded growth ": 35, 'A fails at K=3: a ranked cycle that does not ': 124, 'A fails at K=5: a ranked cycle that does not ': 127}	3.3
+1LB---_1LC0RB_1LA1RD_1RA0RC	R	fail	{"V' fails: visit cell graph has a cycle": 360}	1.1
+1LB---_1LC0RC_1LD0RB_1RC0LA	R	fail	{"V' fails: visit cell graph has a cycle": 304}	0.5
+0LB1LA_1RC0LB_1RD---_1LA0RB	L	fail	{"V' fails: a sub-visit after unbounded growth ": 298, "V' fails: a visit on a tail leaves a word tha": 6}	38.9
+1LB---_1LC1RB_1LA1LD_1LC0RD	R	fail	{"V' fails: visit cell graph has a cycle": 372}	1.2
+0LB1LA_1RC0LA_1RD---_1RD0RB	L	fail	{"V' fails: a sub-visit after unbounded growth ": 778, "V' fails: a visit on a tail leaves a word tha": 6}	40.1
+1LB---_1RC0LC_1LD0RD_1LA0RC	R	fail	{"V' fails: visit cell graph has a cycle": 304}	0.4
+0LB1LB_1RC0LA_1RD0RB_1RB---	L	fail	{"V' fails: a sub-visit after unbounded growth ": 286}	26.0
+1LA1RB_1LC0RA_1RA0LD_1LB---	L	fail	{"V' fails: a sub-visit after unbounded growth ": 286}	5.9
+1LB---_1RC0LD_1RD0RB_1LB0RA	L	fail	{"V' fails: visit cell graph has a cycle": 310}	0.6
+1LB---_1RC0LB_1LD0RB_1LA0LC	R	fail	{"V' fails: visit cell graph has a cycle": 310}	1.9
+1LB---_1LC1RB_1RD0LB_1RA0RC	R	fail	{'A fails at K=3: a ranked cycle that does not ': 146, "V' fails: a visit on a tail leaves a word tha": 6, 'A fails at K=5: a ranked cycle that does not ': 146}	4.4
+1LB---_1RC1RB_1LD0RB_1LA0LC	L	fail	{'A fails at K=3: a ranked cycle that does not ': 149, 'A fails at K=5: a ranked cycle that does not ': 149}	3.0
+1LB---_1RC1LB_1LD0RB_1LA0LC	L	fail	{'A fails at K=3: a ranked cycle that does not ': 146, "V' fails: a visit on a tail leaves a word tha": 6, 'A fails at K=5: a ranked cycle that does not ': 146}	4.7
+0LB1RA_1LC0RB_1LD---_1LA0RB	R	fail	{"V' fails: visit cell graph has a cycle": 292}	2.8
+1LB---_1LC0RD_1RD0LA_1LC1RB	L	fail	{"V' fails: a sub-visit after unbounded growth ": 286}	11.8
+0LB1RB_1RC---_0RA1LD_1RD0LC	L	fail	{"V' fails: a call cycle without net descent": 298}	20.6
+0LB1RC_1LB0RA_1LD0RC_1LA---	R	fail	{"V' fails: a sub-visit after unbounded growth ": 69, "V' fails: a call cycle without net descent": 223}	13.8
+0LB1LC_1LA0RD_1LB---_1RB0RB	R	fail	{"V' fails: a sub-visit after unbounded growth ": 156}	40.0
+0LB1LC_1RC0RD_1RB0LA_1RB---	L	fail	{"V' fails: a sub-visit after unbounded growth ": 256}	40.2

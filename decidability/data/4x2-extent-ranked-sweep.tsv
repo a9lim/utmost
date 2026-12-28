@@ -1,0 +1,443 @@
+---0LB_1LC1LA_0LD0LC_1RD1RB	L	PASS	(((0, 1), (3, 2), (3, 2), (3, 3)), frozenset({0, 1, 2}), 5, 'zeros', 'pass (ranked, 1 cycles)', None)	0.1
+---0LB_1LC0RB_1LD1RC_1RC1LA	L	PASS	(((0, 1), (2, 3), (6, 6), (4, 5), (6, 6), (4, 1), (6, 6)), frozenset({0, 1, 2, 3, 4, 5}), 3, 'zeros', 'pass (ranked, 1 cycles)', None)	0.1
+---0LB_1LC1LA_1RD0RA_1LA1RC	L	PASS	(((0, 1), (2, 3), (5, 5), (4, 1), (5, 5), (5, 5)), frozenset({0, 1, 2, 3, 4}), 3, 'zeros', 'pass (ranked, 1 cycles)', None)	0.1
+---0LB_1LC0RB_1LD1RC_1RC1LA	R	PASS	(((0, 1), (14, 2), (3, 4), (14, 8), (14, 5), (14, 6), (3, 7), (14, 9), (14, 10), (3, 11), (14, 14), (3, 12), (14, 13), (14, 11), (14, 14)), None, 3, 'zeros', 'pass (ranked, 1 cycles)', None)	0.7
+---0LB_0LC0LA_1RC1RD_1LB0RD	L	PASS	(((0, 1), (3, 2), (3, 1), (3, 3)), frozenset({0, 1, 2}), 3, 'zeros', 'pass (ranked, 1 cycles)', None)	1.9
+---0LB_0RB1LC_1LD1RC_0RC1LA	L	fail	['AW fails: a cycle that does not lose measure', 'AW fails: an unbounded step on a cycle', "V' fails: a sub-visit after unbounded growth"]	2.1
+---0LB_1LC1RB_0RC1LD_1RB1LA	L	PASS	(((0, 1), (4, 2), (4, 3), (4, 1), (4, 4)), frozenset({0, 1, 2, 3}), 3, 'zeros', 'pass (ranked, 1 cycles)', None)	0.1
+---0LB_1LC1RB_0RC1LD_1RB1LA	R	PASS	(((0, 1), (5, 2), (5, 3), (4, 1), (5, 5), (5, 5)), frozenset({0, 1, 2, 3, 4}), 3, 'zeros', 'pass (ranked, 1 cycles)', None)	0.4
+---0LB_1LC1RB_0RC1LD_0RB1LA	L	fail	['AW fails: a cycle that does not lose measure', 'AW fails: an unbounded step on a cycle', "V' fails: a sub-visit after unbounded growth"]	1.3
+---0LB_1LC1LA_0LD0LC_1RD1RB	R	fail	['AW fails: a cycle that does not lose measure', 'AW fails: an unbounded step on a cycle']	3.2
+---0LB_1LC1RB_1LA0LD_1RD0RB	R	PASS	(((0, 1), (2, 3), (11, 11), (4, 5), (11, 11), (6, 7), (11, 9), (8, 10), (11, 11), (2, 10), (2, 5), (11, 11)), frozenset({0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10}), 3, 'zeros', 'pass (ranked, 1 cycles)', None)	1.4
+---0LB_1RB0RC_1LD0RC_1LC0LA	R	PASS	(((0, 1), (3, 2), (3, 1), (3, 3)), frozenset({0, 1, 2}), 3, 'zeros', 'pass (ranked, 1 cycles)', None)	0.3
+---0LB_1LC1RD_1RD0LA_1RB0RB	L	fail	['AW fails: an unbounded step on a cycle', "V' fails: a sub-visit after unbounded growth", "V' fails: a visit on a tail leaves a word th"]	7.7
+---0LB_1RB1LC_1LD0RC_1LC0LA	R	PASS	(((0, 1), (3, 2), (3, 1), (3, 3)), frozenset({0, 1, 2}), 3, 'zeros', 'pass (ranked, 1 cycles)', None)	0.2
+---0LB_1RB1RC_1LA0RD_0LA1RD	R	PASS	(((0, 1), (2, 3), (7, 7), (4, 5), (7, 7), (6, 1), (7, 7), (7, 7)), frozenset({0, 1, 2, 3, 4, 5, 6}), 3, 'zeros', 'pass (ranked, 1 cycles)', None)	0.5
+---0LB_1RC0LA_0LD0RD_1LD1RB	L	PASS	(((0, 1), (3, 2), (3, 1), (3, 3)), frozenset({0, 1, 2}), 3, 'zeros', 'pass (ranked, 1 cycles)', None)	0.3
+---0LB_1LC1RD_1LA1LD_1RB0RB	L	fail	['AW fails: a cycle that does not lose measure', 'AW fails: an unbounded step on a cycle', "V' fails: a sub-visit after unbounded growth", "V' fails: a visit on a tail leaves a word th"]	32.4
+---0LB_1RC0LC_1RD1LA_1LA0RB	R	fail	['AW fails: a cycle that does not lose measure', 'AW fails: an unbounded step on a cycle', "V' fails: a sub-visit after unbounded growth", "V' fails: a visit on a tail leaves a word th"]	10.6
+---0LB_1RC0RB_1LD1RA_1LB1LC	R	PASS	(((0, 1), (2, 3), (9, 9), (4, 5), (9, 9), (2, 6), (4, 7), (2, 8), (4, 1), (9, 9)), frozenset({0, 1, 2, 3, 4, 5, 6, 7, 8}), 3, 'zeros', 'pass (ranked, 1 cycles)', None)	0.3
+---0LB_1LC1LB_1RD0RA_1LB0RC	R	fail	['AW fails: a cycle that does not lose measure', 'AW fails: an unbounded step on a cycle', "V' fails: a visit on a tail leaves a word th"]	47.3
+---0LB_1LA1LC_1RD0LC_1LA0RC	R	fail	['AW fails: an unbounded step on a cycle', "V' fails: a sub-visit after unbounded growth", "V' fails: a visit on a tail leaves a word th"]	72.8
+---0LB_1RC1LB_1LD0RB_1LA0LC	L	fail	['AW fails: a cycle that does not lose measure', 'AW fails: an unbounded step on a cycle', "V' fails: a visit on a tail leaves a word th"]	29.7
+---0LB_1RC1LB_1LD0RB_1LA0LD	L	fail	['AW fails: a cycle that does not lose measure', 'AW fails: an unbounded step on a cycle', "V' fails: a sub-visit after unbounded growth"]	15.0
+---0LB_1RC1LB_1LD0RB_0LA0LC	L	fail	['AW fails: a cycle that does not lose measure', 'AW fails: an unbounded step on a cycle', "V' fails: a visit on a tail leaves a word th"]	41.4
+---0LB_1RC1LC_1RD0LA_1LC0RB	R	fail	['AW fails: a cycle that does not lose measure', 'AW fails: an unbounded step on a cycle', "V' fails: a sub-visit after unbounded growth", "V' fails: a visit on a tail leaves a word th"]	34.3
+---0LB_1RC0LC_1RD1LA_1LA0RB	L	fail	['AW fails: a cycle that does not lose measure', 'AW fails: an unbounded step on a cycle']	110.8
+---0LB_1LC0LA_0RC0LD_1RD1RB	R	fail	['AW fails: a cycle that does not lose measure', 'AW fails: an unbounded step on a cycle', "V' fails: a visit on a tail leaves a word th", 'timeout']	129.7
+---1LB_1LA0RC_1RB0LD_1RD1LC	L	fail	['AW fails: a cycle that does not lose measure', 'AW fails: an unbounded step on a cycle']	13.9
+---0LB_1LC1LD_1LA0RD_1RC0LD	R	fail	['AW fails: an unbounded step on a cycle', "V' fails: a sub-visit after unbounded growth", "V' fails: a visit on a tail leaves a word th"]	150.0
+---0LB_1RC1LD_1LA0RD_1RC1RA	R	fail	['AW fails: a cycle that does not lose measure', 'AW fails: an unbounded step on a cycle', "V' fails: a visit on a tail leaves a word th"]	67.6
+---1LB_1LC0LD_1RD0RC_1LA1RD	R	PASS	(((0, 1), (7, 2), (3, 4), (7, 1), (7, 5), (3, 6), (7, 5), (7, 7)), frozenset({0, 1, 2, 3, 4, 5, 6}), 3, 'zeros', 'pass (ranked, 1 cycles)', None)	0.5
+---1LB_1LC0RD_1LA0LB_1RB1LD	L	fail	['AW fails: a cycle that does not lose measure', 'AW fails: an unbounded step on a cycle']	15.7
+---0LB_0LC1LD_1RC1RD_1LA0RC	R	fail	['AW fails: a cycle that does not lose measure', 'AW fails: an unbounded step on a cycle', "V' fails: a sub-visit after unbounded growth"]	174.7
+---1LB_1LC0RD_1LA0LC_1RB1LD	L	fail	['AW fails: a cycle that does not lose measure', 'AW fails: an unbounded step on a cycle', "V' fails: a sub-visit after unbounded growth"]	8.8
+---1LB_1LC1RC_0RD0LA_1RD1RB	L	fail	['AW fails: a cycle that does not lose measure']	7.7
+---1LB_1LC1RD_1LD0LA_0RB1RB	L	PASS	(((0, 1), (5, 2), (5, 3), (4, 2), (5, 1), (5, 5)), frozenset({0, 1, 2, 3, 4}), 3, 'zeros', 'pass (ranked, 1 cycles)', None)	0.3
+---1LB_1LC0LD_0RD1RD_1LA1RC	L	fail	['AW fails: a cycle that does not lose measure', 'AW fails: an unbounded step on a cycle', "V' fails: a visit on a tail leaves a word th"]	32.1
+---1LB_1RB0LC_1LA1RD_0RC1RC	L	fail	['AW fails: a cycle that does not lose measure', 'AW fails: an unbounded step on a cycle']	7.3
+---1LB_1RC0LA_1RD1RB_1LB0LD	L	PASS	(((0, 1), (7, 2), (7, 3), (7, 4), (7, 5), (7, 6), (7, 1), (7, 7)), frozenset({0, 1, 2, 3, 4, 5, 6}), 3, 'zeros', 'pass (ranked, 1 cycles)', None)	0.5
+---1LB_1LA0RC_1RB0LD_1RD1LC	R	fail	['AW fails: a cycle that does not lose measure', "V' fails: a sub-visit after unbounded growth", "V' fails: a visit on a tail leaves a word th"]	47.1
+---1LB_1LC1RD_1LD0LA_0RB1RB	R	fail	['AW fails: a cycle that does not lose measure', 'AW fails: an unbounded step on a cycle']	10.6
+---1LB_1RC0LC_0LA0RD_1RB0LD	R	fail	['AW fails: a cycle that does not lose measure', "V' fails: a visit on a tail leaves a word th"]	4.1
+---1LB_1RC0LC_0LA0RD_1RB0LD	L	fail	['AW fails: a cycle that does not lose measure', 'AW fails: an unbounded step on a cycle', "V' fails: a sub-visit after unbounded growth", "V' fails: a visit on a tail leaves a word th"]	10.2
+---1LB_1RC0LC_1LA0RD_1RC1RD	L	fail	['AW fails: a cycle that does not lose measure']	4.0
+---0LB_1RB0RC_1LD1RC_0LB0LA	R	fail	['AW fails: a cycle that does not lose measure', 'AW fails: an unbounded step on a cycle', 'timeout']	205.0
+---1LB_1RC0LC_1LA1RD_0RC1RC	L	fail	['AW fails: a cycle that does not lose measure']	5.2
+---1LB_1LC1RC_0RD0LA_1RD1RB	R	fail	['AW fails: a cycle that does not lose measure', "V' fails: a visit on a tail leaves a word th"]	32.6
+---1LB_1RC0LC_1LA0RD_0LB1RB	L	fail	['AW fails: a cycle that does not lose measure', "V' fails: a visit on a tail leaves a word th"]	21.5
+---1LB_1RC0LD_1LA0RB_1LB1LC	R	fail	['AW fails: a cycle that does not lose measure', "V' fails: a visit on a tail leaves a word th"]	2.2
+---1LB_1RC0LD_1LA0RB_1LB1LC	L	fail	['AW fails: a cycle that does not lose measure', "V' fails: a sub-visit after unbounded growth", "V' fails: a visit on a tail leaves a word th"]	5.3
+---1LB_1RC0LD_1LA0RB_1RB1LC	L	fail	['AW fails: a cycle that does not lose measure']	7.2
+---1LB_1RC1LC_0LA0LD_1RB0RD	L	fail	['AW fails: a cycle that does not lose measure']	7.1
+---1LB_1RC1LC_0LA1RD_1RC0RB	L	fail	['AW fails: a cycle that does not lose measure']	2.2
+---1LB_1RC0LD_0RD1RD_1LA1RC	L	fail	['AW fails: a cycle that does not lose measure', 'AW fails: an unbounded step on a cycle', "V' fails: a visit on a tail leaves a word th"]	18.1
+---1LB_1RC1LC_0LA1RD_1RC0RB	R	fail	['AW fails: a cycle that does not lose measure', "V' fails: a sub-visit after unbounded growth"]	6.5
+---1LB_1RC0LC_1LA0RD_0LB1RB	R	fail	['AW fails: a cycle that does not lose measure', 'AW fails: an unbounded step on a cycle', "V' fails: a sub-visit after unbounded growth"]	52.2
+---0LB_1RC1LB_1LD0RB_1LA0LD	R	fail	['AW fails: an unbounded step on a cycle', "V' fails: a sub-visit after unbounded growth", "V' fails: a visit on a tail leaves a word th", 'timeout']	172.0
+---1LB_0LA0RC_1RB1LD_0LD1LC	L	fail	['AW fails: a cycle that does not lose measure', 'AW fails: an unbounded step on a cycle', "V' fails: a sub-visit after unbounded growth", "V' fails: a visit on a tail leaves a word th", 'timeout']	153.5
+---1LB_1RC1LD_1LD0RB_0LA0LC	L	fail	['AW fails: a cycle that does not lose measure', "V' fails: a visit on a tail leaves a word th"]	32.4
+---1LB_1RC1RB_1LD0RB_1LA0LC	L	fail	['AW fails: a cycle that does not lose measure']	9.9
+---1LB_1RC1RD_1LB0RB_0LA1LD	L	fail	['AW fails: a cycle that does not lose measure', "V' fails: a sub-visit after unbounded growth"]	9.4
+---1LB_1RC1LD_0LD0RB_0LA1LC	L	fail	['AW fails: a cycle that does not lose measure', 'AW fails: an unbounded step on a cycle', "V' fails: a sub-visit after unbounded growth", "V' fails: a visit on a tail leaves a word th"]	69.6
+---1LB_1RC1RD_1LD0RB_0LA1LD	L	fail	['AW fails: a cycle that does not lose measure', "V' fails: a sub-visit after unbounded growth"]	8.0
+---1LB_1RC0LD_1LD0RB_1RB1LA	R	fail	['AW fails: a cycle that does not lose measure', 'AW fails: an unbounded step on a cycle', "V' fails: a sub-visit after unbounded growth", "V' fails: a visit on a tail leaves a word th", 'timeout']	99.3
+---1LB_1RC1RD_1LD0RB_0LA0LC	L	fail	['AW fails: a cycle that does not lose measure', "V' fails: a visit on a tail leaves a word th"]	33.3
+---1LB_1RC1RD_1RD0RB_0LA1LD	L	fail	['AW fails: a cycle that does not lose measure', "V' fails: a sub-visit after unbounded growth"]	8.0
+---1LB_0LA0RC_1RB1LD_0LD1LC	R	fail	['AW fails: a cycle that does not lose measure', 'AW fails: an unbounded step on a cycle', "V' fails: a sub-visit after unbounded growth"]	205.2
+---1LB_1RC1RD_1LB0RB_0LA1LD	R	fail	['AW fails: a cycle that does not lose measure', 'AW fails: an unbounded step on a cycle', "V' fails: a sub-visit after unbounded growth"]	46.9
+---1LB_1RC1LC_0LA1RD_1RB0RB	L	fail	['AW fails: a cycle that does not lose measure', 'AW fails: an unbounded step on a cycle', "V' fails: a sub-visit after unbounded growth", "V' fails: a visit on a tail leaves a word th", 'timeout']	113.4
+0LA0LB_1RC1LA_0RD---_1LA1RB	R	fail	['AW fails: an unbounded step on a cycle', "V' fails: a sub-visit after unbounded growth", "V' fails: a visit on a tail leaves a word th"]	12.3
+---1LB_1RC1RD_1LD0RB_0LA1LD	R	fail	['AW fails: a cycle that does not lose measure', 'AW fails: an unbounded step on a cycle', "V' fails: a sub-visit after unbounded growth"]	44.5
+---1LB_1RC1LD_0LD0RB_0LA1LC	R	fail	['AW fails: a cycle that does not lose measure', 'AW fails: an unbounded step on a cycle', "V' fails: a sub-visit after unbounded growth"]	123.1
+0LA1LB_0LC0RC_1RD0RA_1RB---	R	fail	['AW fails: a cycle that does not lose measure', 'AW fails: an unbounded step on a cycle']	5.5
+0LA1LB_1RC0LA_0RD1RB_0RA---	L	PASS	(((0, 1), (3, 2), (3, 1), (3, 3)), frozenset({0, 1, 2}), 3, 'zeros', 'pass (ranked, 1 cycles)', None)	0.2
+0LA0LB_1RC0RD_0RB1RB_1LA---	L	fail	['AW fails: a cycle that does not lose measure', 'AW fails: an unbounded step on a cycle', "V' fails: a sub-visit after unbounded growth", "V' fails: a visit on a tail leaves a word th"]	40.0
+0LA1LB_1RC0LC_0LA0RD_1RB---	R	fail	['AW fails: a cycle that does not lose measure', 'AW fails: an unbounded step on a cycle']	5.0
+0LA1LB_1RC1LA_1RD0RB_0LB---	L	PASS	(((0, 1), (2, 3), (6, 5), (4, 1), (6, 1), (2, 1), (6, 6)), frozenset({0, 1, 2, 3, 4, 5}), 7, 'zeros', 'pass', 7916)	0.6
+0LA1LB_1RC1LA_1RD0RB_0RA---	L	PASS	(((0, 1), (2, 3), (6, 5), (4, 1), (6, 1), (2, 1), (6, 6)), frozenset({0, 1, 2, 3, 4, 5}), 7, 'zeros', 'pass', 10605)	1.3
+0LA1LB_1RC0LA_0RD1RB_0RA---	R	fail	['AW fails: a cycle that does not lose measure', 'AW fails: an unbounded step on a cycle', "V' fails: a sub-visit after unbounded growth"]	15.3
+0LA0LB_1RB0RC_0RD---_1LA1RC	L	fail	['AW fails: a cycle that does not lose measure', 'AW fails: an unbounded step on a cycle', "V' fails: a sub-visit after unbounded growth", "V' fails: a visit on a tail leaves a word th"]	53.3
+0LA0RB_1RA1RC_1LD---_0LB0LC	R	fail	['AW fails: a cycle that does not lose measure', "V' fails: a sub-visit after unbounded growth", "V' fails: a visit on a tail leaves a word th"]	32.1
+0LA1LB_1RC1LA_1RD0RB_1LB---	R	fail	['AW fails: a cycle that does not lose measure', 'AW fails: an unbounded step on a cycle', "V' fails: a sub-visit after unbounded growth", "V' fails: a visit on a tail leaves a word th"]	19.8
+0LA1LB_1RC1LA_1RD0RB_1RA---	L	fail	['AW fails: a cycle that does not lose measure', 'AW fails: an unbounded step on a cycle', "V' fails: a sub-visit after unbounded growth"]	22.7
+0LA1LB_1RC1LA_1RD0RB_1LB---	L	fail	['AW fails: a cycle that does not lose measure', 'AW fails: an unbounded step on a cycle', "V' fails: a sub-visit after unbounded growth"]	23.9
+0LA1LB_1RC1LA_1RD0RB_1RA---	R	fail	['AW fails: a cycle that does not lose measure', 'AW fails: an unbounded step on a cycle', "V' fails: a sub-visit after unbounded growth", "V' fails: a visit on a tail leaves a word th"]	19.5
+0LB---_0RC1LD_1RC0RD_1LA0RC	L	fail	['AW fails: a cycle that does not lose measure', "V' fails: a visit on a tail leaves a word th"]	2.7
+---1LB_1RC1RD_1RD0RB_0LA1LD	R	fail	['AW fails: a cycle that does not lose measure', 'AW fails: an unbounded step on a cycle', "V' fails: a sub-visit after unbounded growth"]	82.0
+0LB---_0RC1LD_1RC0RD_1LA0RC	R	fail	['AW fails: a cycle that does not lose measure', "V' fails: a sub-visit after unbounded growth"]	4.4
+---1LB_1RC1LD_1LD0RB_0LA1LC	L	fail	['AW fails: a cycle that does not lose measure', 'AW fails: an unbounded step on a cycle', "V' fails: a visit on a tail leaves a word th", 'timeout']	157.0
+0LB---_1LC0RB_1RD0LB_0RA0RC	L	fail	['AW fails: a cycle that does not lose measure', "V' fails: a sub-visit after unbounded growth", "V' fails: a visit on a tail leaves a word th"]	5.1
+0LB---_1LC0RB_1RD0LB_0RA0RC	R	fail	['AW fails: a cycle that does not lose measure']	9.6
+0LA0RB_1LC1LD_1LB---_1RA0RD	L	fail	['AW fails: a cycle that does not lose measure', 'AW fails: an unbounded step on a cycle', "V' fails: a visit on a tail leaves a word th", 'timeout']	75.7
+0LB---_1LC0RC_1RD1LA_1LA0RD	L	fail	['AW fails: a cycle that does not lose measure', 'AW fails: an unbounded step on a cycle', "V' fails: a visit on a tail leaves a word th"]	19.0
+0LB---_0LC0RD_1LA0RC_1RB1LD	L	fail	['AW fails: a cycle that does not lose measure', 'AW fails: an unbounded step on a cycle', "V' fails: a visit on a tail leaves a word th"]	41.9
+0LA0LB_1RC0RD_1RB0RB_1LA---	R	PASS	(((0, 1), (2, 3), (4, 5), (6, 7), (8, 9), (10, 11), (4, 5), (6, 7), (12, 12), (10, 11), (4, 5), (6, 7), (12, 12)), frozenset({0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11}), 7, 'zeros', 'pass (ranked, 1 cycles)', None)	107.7
+0LB---_1LC1RB_1RD0LB_1RA0RC	L	PASS	(((0, 1), (2, 3), (4, 1), (4, 4), (4, 4)), frozenset({0, 1, 2, 3}), 3, 'zeros', 'pass (ranked, 1 cycles)', None)	0.1
+0LB---_1LC1LD_1LC0RD_1RC1LA	R	PASS	(((0, 1), (2, 3), (4, 1), (4, 4), (4, 4)), frozenset({0, 1, 2, 3}), 7, 'zeros', 'pass (ranked, 1 cycles)', None)	4.2
+0LB---_0RC1LC_1RD0LA_1LC0RB	R	fail	['AW fails: a cycle that does not lose measure', 'AW fails: an unbounded step on a cycle', "V' fails: a sub-visit after unbounded growth", "V' fails: a visit on a tail leaves a word th"]	49.2
+0LB---_1RB0RC_1LD0RC_1LC0LA	R	PASS	(((0, 1), (3, 2), (3, 1), (3, 3)), frozenset({0, 1, 2}), 3, 'zeros', 'pass (ranked, 1 cycles)', None)	0.3
+0LB---_1LC0RD_1LD0LC_1RB0LA	L	PASS	(((0, 1), (2, 3), (4, 5), (6, 7), (8, 9), (10, 11), (4, 5), (6, 7), (12, 12), (12, 12), (4, 5), (6, 7), (12, 12)), frozenset({0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11}), 7, 'zeros', 'pass', 10614)	41.1
+0LB---_1RB1RC_1LD0RB_0LA1LC	R	PASS	(((0, 1), (3, 2), (3, 1), (3, 3)), frozenset({0, 1, 2}), 3, 'zeros', 'pass (ranked, 1 cycles)', None)	0.1
+0LB---_1RB1LC_1LD0RD_1LA0RC	L	fail	['AW fails: a cycle that does not lose measure', 'AW fails: an unbounded step on a cycle', "V' fails: a visit on a tail leaves a word th"]	21.9
+0LB---_1LB1LC_1RD0LA_0RB0RD	R	fail	['AW fails: a cycle that does not lose measure', 'AW fails: an unbounded step on a cycle', "V' fails: a sub-visit after unbounded growth"]	76.9
+0LB---_1RB1RC_1LD0RC_0LA1LD	R	fail	['AW fails: a cycle that does not lose measure', 'AW fails: an unbounded step on a cycle', "V' fails: a sub-visit after unbounded growth", "V' fails: a visit on a tail leaves a word th"]	27.9
+0LB---_1LC0RD_1RB0LD_1RB0RA	R	fail	['AW fails: an unbounded step on a cycle', "V' fails: a sub-visit after unbounded growth"]	88.8
+0LB---_1RC0LD_0RD0LC_1LA0RB	L	fail	['AW fails: a cycle that does not lose measure', "V' fails: a visit on a tail leaves a word th"]	15.1
+0LB---_1RC1LA_1LD0RC_0LA1LB	R	fail	['AW fails: a cycle that does not lose measure', 'AW fails: an unbounded step on a cycle', "V' fails: a sub-visit after unbounded growth"]	26.0
+0LB---_1RB1RC_1LD0RC_0LA1LD	L	fail	['AW fails: a cycle that does not lose measure', 'AW fails: an unbounded step on a cycle', "V' fails: a sub-visit after unbounded growth"]	81.7
+0LB---_1RB0LC_1LA1RD_1LD0RC	L	fail	['AW fails: a cycle that does not lose measure', 'AW fails: an unbounded step on a cycle', "V' fails: a sub-visit after unbounded growth", "V' fails: a visit on a tail leaves a word th", 'timeout']	95.0
+0LB0LA_1RB1RC_1LA0RD_1RC---	L	fail	['AW fails: a cycle that does not lose measure', 'AW fails: an unbounded step on a cycle', "V' fails: a sub-visit after unbounded growth"]	11.9
+0LB0LA_1RB1RC_1RD---_1LA0RD	L	PASS	(((0, 1), (2, 1), (2, 2)), frozenset({0, 1}), 3, 'zeros', 'pass (ranked, 1 cycles)', None)	0.8
+0LB0LA_1RB1RC_1LA0RD_1RC---	R	fail	['AW fails: a cycle that does not lose measure', "V' fails: a visit on a tail leaves a word th"]	9.7
+0LB0LA_1RB1RC_1RD0RC_1LA---	L	PASS	(((0, 1), (2, 1), (2, 2)), frozenset({0, 1}), 3, 'zeros', 'pass (ranked, 1 cycles)', None)	1.3
+0LB---_1LC1LD_1LC0RD_1RC1LA	L	fail	['AW fails: a cycle that does not lose measure', 'AW fails: an unbounded step on a cycle', "V' fails: a visit on a tail leaves a word th", 'timeout']	124.0
+0LB0LA_1RC1RD_0RB1RC_1LA---	L	fail	['AW fails: a cycle that does not lose measure', 'AW fails: an unbounded step on a cycle', "V' fails: a sub-visit after unbounded growth", "V' fails: a visit on a tail leaves a word th"]	13.7
+0LB0LA_1RC1RD_1RB---_1LA0RD	L	PASS	(((0, 1), (3, 2), (3, 1), (3, 3)), frozenset({0, 1, 2}), 3, 'zeros', 'pass (ranked, 1 cycles)', None)	3.6
+0LB---_1LC1RC_1RD0LD_1LA0RD	L	fail	['AW fails: a cycle that does not lose measure', 'AW fails: an unbounded step on a cycle', "V' fails: a sub-visit after unbounded growth"]	142.0
+0LB---_1RC0LC_0RD0RA_1LA1RB	R	fail	['AW fails: a cycle that does not lose measure', 'AW fails: an unbounded step on a cycle', "V' fails: a visit on a tail leaves a word th", 'timeout']	136.1
+0LB0LA_1RC1RD_0RB1RB_1LA---	R	fail	['AW fails: a cycle that does not lose measure', 'AW fails: an unbounded step on a cycle', "V' fails: a visit on a tail leaves a word th"]	83.4
+0LB0LC_1LC---_0RD1LA_0RA1RD	L	fail	['AW fails: a cycle that does not lose measure', 'AW fails: an unbounded step on a cycle', "V' fails: a visit on a tail leaves a word th"]	18.4
+0LB0LC_1LD---_1LA0RD_1RC1LD	R	fail	['AW fails: a cycle that does not lose measure', "V' fails: a sub-visit after unbounded growth"]	4.3
+0LB0LA_0RC1RD_1RB1RC_1LA---	R	fail	['AW fails: a cycle that does not lose measure', 'AW fails: an unbounded step on a cycle', "V' fails: a visit on a tail leaves a word th", 'timeout']	112.0
+0LB0LC_1LC---_0RD1LA_0RA1RD	R	fail	['AW fails: a cycle that does not lose measure', "V' fails: a sub-visit after unbounded growth"]	12.7
+0LB0LC_1RD---_1LA0RD_1RC0LD	R	PASS	(((0, 1), (2, 3), (4, 1), (5, 6), (7, 7), (7, 7), (7, 7), (7, 7)), frozenset({0, 1, 2, 3, 4, 5, 6}), 3, 'zeros', 'pass (ranked, 1 cycles)', None)	0.9
+0LB0RA_0RC1LD_1RA0LA_1LA---	L	fail	['AW fails: a cycle that does not lose measure']	2.1
+0LB0RA_0RC1LD_1LB1RA_1LA---	L	fail	['AW fails: a cycle that does not lose measure']	2.7
+0LB0RA_0RC1LD_1RA0LB_1LA---	L	fail	['AW fails: a cycle that does not lose measure']	1.9
+0LB0RA_0RC1LD_1RA0LD_1LA---	L	fail	['AW fails: a cycle that does not lose measure']	2.0
+0LB0RA_0RC1LD_1RA1RA_1LA---	L	fail	['AW fails: a cycle that does not lose measure']	1.9
+0LB0RA_0RC1LD_1RA0LC_1LA---	L	fail	['AW fails: a cycle that does not lose measure']	8.0
+0LB0RA_0RC1LD_1RA1RB_1LA---	L	fail	['AW fails: a cycle that does not lose measure']	2.3
+0LB0RB_0RC0LD_1RA---_1LA0LB	R	fail	['AW fails: a cycle that does not lose measure', 'AW fails: an unbounded step on a cycle', "V' fails: a sub-visit after unbounded growth"]	2.6
+0LB0RB_0RC0LD_1RA---_1LA---	R	fail	['AW fails: a cycle that does not lose measure', 'AW fails: an unbounded step on a cycle', "V' fails: a sub-visit after unbounded growth"]	3.1
+0LB0RB_0RC0LD_1RA---_1LA0LC	R	fail	['AW fails: a cycle that does not lose measure', 'AW fails: an unbounded step on a cycle', "V' fails: a sub-visit after unbounded growth"]	3.1
+0LB0RB_0RC0LD_1RA---_1LA0LD	R	fail	['AW fails: a cycle that does not lose measure', 'AW fails: an unbounded step on a cycle', "V' fails: a sub-visit after unbounded growth"]	3.0
+0LB0RB_0RC0LD_1RA---_1LA0RB	R	fail	['AW fails: a cycle that does not lose measure', 'AW fails: an unbounded step on a cycle', "V' fails: a sub-visit after unbounded growth"]	2.9
+0LB0LC_1RC1LD_1LA0RB_1RC---	L	fail	['AW fails: a cycle that does not lose measure', 'AW fails: an unbounded step on a cycle', "V' fails: a visit on a tail leaves a word th"]	25.5
+0LB0RB_0RC0LD_1RA---_1LA1LB	R	fail	['AW fails: a cycle that does not lose measure', 'AW fails: an unbounded step on a cycle', "V' fails: a sub-visit after unbounded growth"]	2.9
+0LB0RB_0RC0LD_1RA---_1LA1LC	R	fail	['AW fails: a cycle that does not lose measure', 'AW fails: an unbounded step on a cycle', "V' fails: a sub-visit after unbounded growth"]	3.3
+0LB0RB_0RC0LD_1RA---_1LA1LD	R	fail	['AW fails: a cycle that does not lose measure', 'AW fails: an unbounded step on a cycle', "V' fails: a sub-visit after unbounded growth"]	2.8
+0LB0RB_0RC0LD_1RA1RB_1LA---	R	fail	['AW fails: a cycle that does not lose measure', 'AW fails: an unbounded step on a cycle', "V' fails: a sub-visit after unbounded growth"]	8.8
+0LB0RB_0RC0LD_1RA0RD_1LA---	R	fail	['AW fails: a cycle that does not lose measure', 'AW fails: an unbounded step on a cycle', "V' fails: a sub-visit after unbounded growth", "V' fails: a visit on a tail leaves a word th"]	14.2
+0LB0RB_0RC0LD_1RA---_1LA0RD	R	fail	['AW fails: a cycle that does not lose measure', 'AW fails: an unbounded step on a cycle', "V' fails: a sub-visit after unbounded growth", "V' fails: a visit on a tail leaves a word th"]	23.2
+0LB0RB_0RC0LD_1RA1RC_1LA---	R	fail	['AW fails: a cycle that does not lose measure', 'AW fails: an unbounded step on a cycle', "V' fails: a sub-visit after unbounded growth"]	6.4
+0LB0RB_1RC0LD_1RA---_1LA0RC	R	fail	['AW fails: a cycle that does not lose measure']	1.8
+0LB0RB_0RC0LD_1RA1RD_1LA---	R	fail	['AW fails: a cycle that does not lose measure', 'AW fails: an unbounded step on a cycle', "V' fails: a sub-visit after unbounded growth"]	13.1
+0LB0LA_1RC1RD_0RB1RB_1LA---	L	fail	['AW fails: a cycle that does not lose measure', 'AW fails: an unbounded step on a cycle', "V' fails: a sub-visit after unbounded growth", "V' fails: a visit on a tail leaves a word th", 'timeout']	157.0
+0LB---_1LC1LB_1RD1LA_1RB0RD	R	fail	['AW fails: a cycle that does not lose measure', 'AW fails: an unbounded step on a cycle', "V' fails: a sub-visit after unbounded growth", "V' fails: a visit on a tail leaves a word th", 'timeout']	286.9
+0LB0RC_1RD0LD_1RD1RA_1LA---	R	fail	['AW fails: a cycle that does not lose measure', 'AW fails: an unbounded step on a cycle', "V' fails: a sub-visit after unbounded growth"]	7.6
+0LB0RB_1RC0LD_1RA---_0LA1LA	R	fail	['AW fails: a cycle that does not lose measure', 'AW fails: an unbounded step on a cycle', "V' fails: a sub-visit after unbounded growth"]	32.4
+0LB0RC_1LB1LD_1RD---_1RA0LA	L	fail	['AW fails: a cycle that does not lose measure', 'AW fails: an unbounded step on a cycle', "V' fails: a sub-visit after unbounded growth", "V' fails: a visit on a tail leaves a word th"]	22.5
+0LB1RC_0RD1LA_1RB0LB_1RA---	R	fail	['AW fails: a cycle that does not lose measure', "V' fails: a visit on a tail leaves a word th"]	8.2
+0LB0LA_1RC1RD_1RB0RB_1LA---	L	fail	['AW fails: a cycle that does not lose measure', 'AW fails: an unbounded step on a cycle', "V' fails: a sub-visit after unbounded growth", 'timeout']	154.6
+1LA0RB_1RA0LC_1LD---_1LB0RD	L	fail	['AW fails: a cycle that does not lose measure', "V' fails: a visit on a tail leaves a word th"]	14.7
+1LA0LB_1LC0LD_1RD---_1RA0RC	R	fail	['AW fails: a cycle that does not lose measure', 'AW fails: an unbounded step on a cycle', "V' fails: a sub-visit after unbounded growth", "V' fails: a visit on a tail leaves a word th", "V' fails: visit cell graph has a cycle"]	16.0
+1LB---_1LC0RC_1LD0RB_1RC0LA	L	fail	['AW fails: a cycle that does not lose measure', "V' fails: a visit on a tail leaves a word th"]	12.8
+1LB---_1LC1RB_1RD0LB_1RA0RC	L	fail	['AW fails: a cycle that does not lose measure', "V' fails: a sub-visit after unbounded growth"]	4.1
+1LB---_1RA0RC_1RB0LD_1LC0RD	L	fail	['AW fails: a cycle that does not lose measure', "V' fails: a sub-visit after unbounded growth", "V' fails: a visit on a tail leaves a word th"]	6.1
+1LB---_1RC0LA_1LD0RB_1LA0RD	L	fail	['AW fails: a cycle that does not lose measure']	2.7
+1LB---_1RA0RC_1RB0LD_1LC0RD	R	fail	['AW fails: a cycle that does not lose measure']	14.0
+1LA1RB_1LC0RA_1RA0LD_1LB---	R	fail	['AW fails: a cycle that does not lose measure', 'AW fails: an unbounded step on a cycle']	31.5
+1LB---_1RC0LA_1LD0RB_1LA0RD	R	fail	['AW fails: a cycle that does not lose measure', 'AW fails: an unbounded step on a cycle', "V' fails: a sub-visit after unbounded growth", "V' fails: a visit on a tail leaves a word th"]	9.6
+0LB1LA_1RC0LB_1RD---_1LA0RB	R	fail	['AW fails: a cycle that does not lose measure', 'AW fails: an unbounded step on a cycle', "V' fails: a visit on a tail leaves a word th"]	45.7
+1LB---_1RC0LD_1RA0RB_1LB0RD	L	fail	['AW fails: a cycle that does not lose measure', "V' fails: a sub-visit after unbounded growth", "V' fails: a visit on a tail leaves a word th"]	7.1
+1LB---_1RC0LD_1RD0RB_1LB0RA	R	fail	['AW fails: a cycle that does not lose measure', "V' fails: a visit on a tail leaves a word th"]	10.4
+1LB---_1RC0LC_1LD0RD_1LA0RC	L	fail	['AW fails: a cycle that does not lose measure', 'AW fails: an unbounded step on a cycle', "V' fails: a visit on a tail leaves a word th"]	21.4
+1LB---_1RC0LD_1RA0RB_1LB0RD	R	fail	['AW fails: a cycle that does not lose measure']	18.2
+1LB---_1RC1LB_1LD0RB_1LA0LC	R	fail	['AW fails: a cycle that does not lose measure', "V' fails: a sub-visit after unbounded growth"]	4.5
+1LB---_1RC1RB_1LD0RB_1LA0LC	R	fail	['AW fails: a cycle that does not lose measure', "V' fails: a sub-visit after unbounded growth"]	3.0
+---0LB_0LB1LC_1RD0LA_1RC0RC	R	fail	['AW fails: a cycle that does not lose measure', 'AW fails: an unbounded step on a cycle']	0.5
+---0LB_0LC0LB_1RD1LC_1RC1RA	R	fail	['AW fails: a cycle that does not lose measure', 'AW fails: an unbounded step on a cycle']	0.4
+---0LB_0LB1LC_0RD1LA_1RC0LD	R	fail	['AW fails: a cycle that does not lose measure', 'AW fails: an unbounded step on a cycle']	1.8
+---0LB_0LC0RC_1RD1LD_1RB1LA	R	fail	['AW fails: a cycle that does not lose measure', 'AW fails: an unbounded step on a cycle']	1.5
+---0LB_0LC0RD_1LA1RC_1RB1RD	L	fail	['AW fails: a cycle that does not lose measure']	0.9
+---0LB_0LC1LB_0RD1LA_1RC0LD	R	fail	['AW fails: a cycle that does not lose measure']	0.6
+---0LB_0LA1LC_1RD0LC_0RC1LA	R	fail	['AW fails: a cycle that does not lose measure', 'AW fails: an unbounded step on a cycle']	3.8
+---0LB_0LC1LC_1LA0RD_1RD1RC	L	fail	['AW fails: a cycle that does not lose measure', 'AW fails: an unbounded step on a cycle']	2.1
+---0LB_0LC1LB_1LA1RD_0RD1RC	L	fail	['AW fails: a cycle that does not lose measure']	3.0
+---0LB_0LC1LC_1RD0LA_1RC0RC	R	fail	['AW fails: a cycle that does not lose measure', 'AW fails: an unbounded step on a cycle']	0.8
+---0LB_0LC1LB_1LA0RD_1RD1RC	L	fail	['AW fails: a cycle that does not lose measure', 'AW fails: an unbounded step on a cycle']	4.1
+---0LB_0LC1LD_1LA1RD_0RD1RC	L	fail	['AW fails: a cycle that does not lose measure']	1.5
+---0LB_0LC1LD_1RD0LC_1RC0LA	R	fail	['AW fails: a cycle that does not lose measure', 'AW fails: an unbounded step on a cycle']	0.3
+---0LB_0LC1LD_0RD1LA_1RC0LD	R	fail	['AW fails: a cycle that does not lose measure', 'AW fails: an unbounded step on a cycle']	2.4
+0LB0LA_1RC1RD_1RB0RC_1LA---	L	fail	['AW fails: a cycle that does not lose measure', 'AW fails: an unbounded step on a cycle', "V' fails: a sub-visit after unbounded growth", 'timeout']	201.4
+---0LB_0LC1LC_1RD0LA_1RC0RD	R	fail	['AW fails: a cycle that does not lose measure', 'AW fails: an unbounded step on a cycle']	3.0
+---0LB_0RB1LC_1RD1LA_1LB1RD	L	fail	['AW fails: a cycle that does not lose measure', 'AW fails: an unbounded step on a cycle', "V' fails: a sub-visit after unbounded growth"]	0.4
+---0LB_0LC1RC_1LA1RD_0RD1RB	L	fail	['AW fails: a cycle that does not lose measure']	1.2
+---0LB_0RB1RC_1LD0RA_1LC0LC	L	fail	['AW fails: a cycle that does not lose measure', 'AW fails: an unbounded step on a cycle']	0.7
+---0LB_0RC1LD_1RD0LC_1RC0LA	R	fail	['AW fails: a cycle that does not lose measure', 'AW fails: an unbounded step on a cycle']	0.3
+---0LB_0LC1RC_1LA1RD_0RD1RC	L	fail	['AW fails: a cycle that does not lose measure']	1.7
+---0LB_0RC0RD_1LC1RD_1RB0LA	L	fail	['AW fails: a cycle that does not lose measure']	0.8
+---0LB_0RC1RB_1LC1LD_0RB0LA	L	fail	['AW fails: a cycle that does not lose measure', 'AW fails: an unbounded step on a cycle']	0.7
+---0LB_1LA1LC_1RD0LA_1RC0RC	R	fail	['AW fails: a cycle that does not lose measure', 'AW fails: an unbounded step on a cycle']	1.0
+---0LB_1LA0LC_1RD0LB_0RC1RD	R	fail	['AW fails: a cycle that does not lose measure', 'AW fails: an unbounded step on a cycle']	2.0
+---0LB_1LA0LC_1RD0LC_0RC0LA	R	fail	['AW fails: a cycle that does not lose measure', 'AW fails: an unbounded step on a cycle']	3.6
+---0LB_1LB1LC_1LA0RD_1RD1RC	L	fail	['AW fails: a cycle that does not lose measure', 'AW fails: an unbounded step on a cycle']	2.0
+---0LB_1LB0LC_1LA0RD_1RC1RD	L	fail	['AW fails: a cycle that does not lose measure', 'AW fails: an unbounded step on a cycle']	4.4
+---0LB_1LC0LC_1RD1LA_0RD1RC	R	fail	['AW fails: a cycle that does not lose measure', 'AW fails: an unbounded step on a cycle']	0.9
+---0LB_1LC0LC_1RD1LA_1RC0LD	R	fail	['AW fails: a cycle that does not lose measure', 'AW fails: an unbounded step on a cycle']	0.3
+---0LB_1LC0LD_1LA0RD_1RC1RD	L	fail	['AW fails: a cycle that does not lose measure', 'AW fails: an unbounded step on a cycle']	1.7
+---0LB_1LC0LC_1LA0RD_1RD1RC	L	fail	['AW fails: a cycle that does not lose measure', 'AW fails: an unbounded step on a cycle']	4.0
+---0LB_1LC0RB_1LB1LD_0LA1RD	L	fail	['AW fails: a cycle that does not lose measure', 'AW fails: an unbounded step on a cycle']	0.8
+---0LB_1LC0LA_1RC1RD_1LA0RC	L	fail	['AW fails: a cycle that does not lose measure', 'AW fails: an unbounded step on a cycle']	5.1
+---0LB_1LC0RD_1LA0LC_1RB1RD	L	fail	['AW fails: a cycle that does not lose measure', 'AW fails: an unbounded step on a cycle']	0.7
+---0LB_1LC0RD_1LA0RD_1RD1RC	L	fail	['AW fails: a cycle that does not lose measure', 'AW fails: an unbounded step on a cycle']	0.8
+---0LB_1LC0LD_1LA1RD_1RC0RD	L	fail	['AW fails: a cycle that does not lose measure', 'AW fails: an unbounded step on a cycle']	1.9
+---0LB_1LC0RD_1LB0RC_1RB1RA	L	fail	['AW fails: a cycle that does not lose measure', 'AW fails: an unbounded step on a cycle']	0.4
+---0LB_1LC1RB_0LD1RD_1LA0RB	L	fail	['AW fails: a cycle that does not lose measure', 'AW fails: an unbounded step on a cycle']	1.0
+---0LB_1LC1LB_1LA0RD_1RD1RC	L	fail	['AW fails: a cycle that does not lose measure', 'AW fails: an unbounded step on a cycle']	1.2
+---0LB_1LC1RC_1LA0RD_0RB1RB	L	fail	['AW fails: a cycle that does not lose measure', 'AW fails: an unbounded step on a cycle']	1.7
+---0LB_1LC1RD_0LA1LB_1RB0RB	L	fail	['AW fails: a cycle that does not lose measure', 'AW fails: an unbounded step on a cycle']	2.1
+---0LB_1LC1RD_1LA0LA_0RB1RB	L	fail	['AW fails: a cycle that does not lose measure', 'AW fails: an unbounded step on a cycle']	1.0
+---0LB_1LC1RD_1LA0LC_0RB1RA	L	fail	['AW fails: a cycle that does not lose measure', 'AW fails: an unbounded step on a cycle']	0.5
+---0LB_1LC1RD_1LA0RA_1RB0RB	L	PASS	(((0, 1), (1, 1)), None, 3, 'zeros', 'pass (ranked, 1 cycles)', None)	0.0
+---0LB_1LB0LC_1LA0RD_1RD1RC	L	fail	['AW fails: a cycle that does not lose measure', 'AW fails: an unbounded step on a cycle']	12.4
+---0LB_1LC1RD_1LA0RD_1RD1RC	L	fail	['AW fails: a cycle that does not lose measure', 'AW fails: an unbounded step on a cycle']	0.8
+---0LB_1LC1RD_1LA0RD_1RB1RC	L	fail	['AW fails: a cycle that does not lose measure', 'AW fails: an unbounded step on a cycle']	1.2
+---0LB_1LC1RD_1LD1LC_1LA0RB	L	fail	['AW fails: a cycle that does not lose measure', 'AW fails: an unbounded step on a cycle']	1.1
+---0LB_1LC1RD_1LD1LB_1LA0RB	L	fail	['AW fails: a cycle that does not lose measure', 'AW fails: an unbounded step on a cycle']	1.7
+---0LB_1RB0RC_0RA0LD_1LC1LD	R	fail	['AW fails: a cycle that does not lose measure', 'AW fails: an unbounded step on a cycle']	0.7
+---0LB_1RC0LC_1RD1LA_1RC0LD	R	fail	['AW fails: a cycle that does not lose measure', 'AW fails: an unbounded step on a cycle']	0.3
+---0LB_1RB0RC_0RA0LD_1LD1LC	R	fail	['AW fails: a cycle that does not lose measure', 'AW fails: an unbounded step on a cycle']	1.1
+---0LB_1LC1RD_1LA0LC_0RB1RB	L	fail	['AW fails: a cycle that does not lose measure', 'AW fails: an unbounded step on a cycle']	4.9
+---0LB_1RC0LD_0RB1LD_0LA1LB	R	fail	['AW fails: a cycle that does not lose measure', 'AW fails: an unbounded step on a cycle']	3.4
+---0LB_1RC0LD_0RB1LD_0LA1LD	R	fail	['AW fails: a cycle that does not lose measure', 'AW fails: an unbounded step on a cycle']	2.9
+---0LB_1RC0LD_0RB1RB_1LB0LA	R	fail	['AW fails: a cycle that does not lose measure', 'AW fails: an unbounded step on a cycle']	0.6
+---0LB_1RC0LD_1RB0LC_0LC1LA	R	fail	['AW fails: a cycle that does not lose measure', 'AW fails: an unbounded step on a cycle']	0.3
+---0LB_1RC0LD_1RB0LC_0RC1LA	R	fail	['AW fails: a cycle that does not lose measure', 'AW fails: an unbounded step on a cycle']	0.3
+---0LB_1RC0LD_0RB1RB_0LA1LD	R	fail	['AW fails: a cycle that does not lose measure', 'AW fails: an unbounded step on a cycle']	3.9
+---0LB_1RC0LD_1RB0RC_0LC1LA	R	fail	['AW fails: a cycle that does not lose measure', 'AW fails: an unbounded step on a cycle', "V' fails: visit cell graph has a cycle"]	1.0
+---0LB_1RC0LD_0RB1RD_0LA1LD	R	fail	['AW fails: a cycle that does not lose measure', 'AW fails: an unbounded step on a cycle']	2.9
+---0LB_1RC1LA_1RD0LC_1RB1LC	R	fail	['AW fails: a cycle that does not lose measure', 'AW fails: an unbounded step on a cycle']	0.4
+---0LB_1RC1LA_1RD0LC_1RB1RB	R	fail	['AW fails: a cycle that does not lose measure', 'AW fails: an unbounded step on a cycle']	0.4
+---0LB_1RC0LD_1RB0RB_0LA1LB	R	fail	['AW fails: a cycle that does not lose measure', 'AW fails: an unbounded step on a cycle']	2.3
+---0LB_1RC1LA_1RD0LD_1RB0LD	R	fail	['AW fails: a cycle that does not lose measure', 'AW fails: an unbounded step on a cycle']	0.4
+---0LB_1RC1LA_1RD1LD_1RB0LD	R	fail	['AW fails: a cycle that does not lose measure', 'AW fails: an unbounded step on a cycle']	0.4
+---0LB_1RC1LA_1RD0RB_1RB0LD	R	fail	['AW fails: a cycle that does not lose measure', 'AW fails: an unbounded step on a cycle']	0.7
+---0LB_1RC1LB_0RD0LA_1RB0RC	R	fail	['AW fails: a cycle that does not lose measure', 'AW fails: an unbounded step on a cycle']	0.7
+---0LB_1RC1LB_1RD0RA_1RB0LD	R	fail	['AW fails: a cycle that does not lose measure', 'AW fails: an unbounded step on a cycle']	0.5
+1LB---_1LC0RD_1RD0LA_1LC1RB	R	fail	['AW fails: a cycle that does not lose measure', 'AW fails: an unbounded step on a cycle']	79.7
+---0LB_1RC1LD_0RC1LB_1RD0LA	R	fail	['AW fails: a cycle that does not lose measure', 'AW fails: an unbounded step on a cycle']	1.1
+---0LB_1RC1LD_1RB0LC_0LC0LA	R	fail	['AW fails: a cycle that does not lose measure', 'AW fails: an unbounded step on a cycle']	0.3
+---0LB_1RC1LD_1RB0LC_0RC0LA	R	fail	['AW fails: a cycle that does not lose measure', 'AW fails: an unbounded step on a cycle']	0.3
+---0LB_1RC1LD_0RB1RB_0LA0LD	R	fail	['AW fails: a cycle that does not lose measure', 'AW fails: an unbounded step on a cycle']	1.6
+---0LB_1RC1LD_1RC0RB_0LA1LB	R	fail	['AW fails: a cycle that does not lose measure', 'AW fails: an unbounded step on a cycle']	0.9
+---0LB_1RC1RB_1LD0RB_1LA0LC	L	fail	['AW fails: a cycle that does not lose measure', 'AW fails: an unbounded step on a cycle']	0.9
+---0LB_1RC1LD_1RC0RB_0LA1LC	R	fail	['AW fails: a cycle that does not lose measure', 'AW fails: an unbounded step on a cycle']	1.1
+---1LB_0LA1LC_0RD1LA_1RC0LD	R	fail	['AW fails: a cycle that does not lose measure', 'AW fails: an unbounded step on a cycle']	0.8
+1LB---_1RC0LB_1LD0RB_1LA0LC	L	fail	['AW fails: a cycle that does not lose measure', "V' fails: a sub-visit after unbounded growth", "V' fails: a visit on a tail leaves a word th", 'timeout']	64.1
+---1LB_0LA1LC_1LB1RD_1RB0RC	L	fail	['AW fails: a cycle that does not lose measure', 'AW fails: an unbounded step on a cycle']	1.6
+---1LB_0LA1LC_1LB1RD_1RD0RC	L	fail	['AW fails: a cycle that does not lose measure', 'AW fails: an unbounded step on a cycle']	1.1
+---1LB_0LA1RC_1LA0RD_1RB1RC	L	fail	['AW fails: a cycle that does not lose measure']	0.3
+---1LB_0LB1LC_0RD1LA_1RC0LD	R	fail	['AW fails: a cycle that does not lose measure', 'AW fails: an unbounded step on a cycle']	0.8
+---1LB_0LA1RC_1RD0LC_0RC1LA	R	fail	['AW fails: a cycle that does not lose measure', 'AW fails: an unbounded step on a cycle']	1.1
+---0LB_1LC1RB_1RD0LD_1LA0RB	L	fail	['AW fails: a cycle that does not lose measure', 'AW fails: an unbounded step on a cycle', "V' fails: a visit on a tail leaves a word th"]	20.0
+---1LB_0LC0LD_1RD0LC_1RC0LA	R	fail	['AW fails: a cycle that does not lose measure', 'AW fails: an unbounded step on a cycle']	0.4
+---1LB_0LB1RC_1LA0RD_0RC1RB	L	fail	['AW fails: a cycle that does not lose measure', 'AW fails: an unbounded step on a cycle']	0.6
+---1LB_0LC0LD_1RD0LA_1RC0RD	R	fail	['AW fails: a cycle that does not lose measure', 'AW fails: an unbounded step on a cycle']	1.2
+---1LB_0LC0LD_1RD1RC_1LA0RC	L	fail	['AW fails: a cycle that does not lose measure', 'AW fails: an unbounded step on a cycle']	1.0
+---1LB_0LA1LC_1RD0LC_0RC1LA	R	fail	['AW fails: a cycle that does not lose measure', 'AW fails: an unbounded step on a cycle']	3.1
+---1LB_0LC0LD_1RD0RC_1RC0LA	R	fail	['AW fails: a cycle that does not lose measure', 'AW fails: an unbounded step on a cycle']	1.7
+---1LB_0LC1LD_1RD0RC_1RC0LA	R	fail	['AW fails: a cycle that does not lose measure', 'AW fails: an unbounded step on a cycle']	0.9
+---1LB_0LC1RB_1LD0RC_1LC1LA	L	fail	['AW fails: a cycle that does not lose measure', 'AW fails: an unbounded step on a cycle']	0.7
+---1LB_0LC1RC_1LA0RD_1LB1RD	L	fail	['AW fails: a cycle that does not lose measure', 'AW fails: an unbounded step on a cycle']	0.9
+---1LB_0LC1LD_0RD0LA_1RC0LD	R	fail	['AW fails: a cycle that does not lose measure', 'AW fails: an unbounded step on a cycle']	2.8
+---1LB_0LC1RD_1LA1LC_1RB0RB	L	fail	['AW fails: a cycle that does not lose measure', 'AW fails: an unbounded step on a cycle']	0.8
+---1LB_0RC0LD_1RD0LC_1RC0LA	R	fail	['AW fails: a cycle that does not lose measure', 'AW fails: an unbounded step on a cycle']	0.4
+---1LB_0RB0LC_1LA1RD_0RD1RC	L	fail	['AW fails: a cycle that does not lose measure']	0.5
+---1LB_0LC1RC_1LD0RC_1RB1LA	L	fail	['AW fails: a cycle that does not lose measure', "V' fails: a visit on a tail leaves a word th"]	2.0
+---0LB_1RC1LD_1LA0RB_1RC1LA	R	fail	['AW fails: a cycle that does not lose measure', 'AW fails: an unbounded step on a cycle', "V' fails: a sub-visit after unbounded growth"]	10.3
+---1LB_1LA0LC_1LA0RD_1RC1RD	L	fail	['AW fails: a cycle that does not lose measure', 'AW fails: an unbounded step on a cycle']	0.5
+---1LB_0LC1LD_0RD1LA_1RC0LD	R	fail	['AW fails: a cycle that does not lose measure', 'AW fails: an unbounded step on a cycle']	3.9
+---1LB_1LA0LC_0LA0RD_1RC1RD	L	fail	['AW fails: a cycle that does not lose measure', 'AW fails: an unbounded step on a cycle']	1.4
+---1LB_1LA0LC_1LB1RD_0RC1RB	L	fail	['AW fails: a cycle that does not lose measure', 'AW fails: an unbounded step on a cycle']	0.8
+---1LB_1LA1LC_1RD0LB_0RC1RD	R	fail	['AW fails: a cycle that does not lose measure', 'AW fails: an unbounded step on a cycle']	1.6
+---1LB_0RC1LD_1RB0LC_0LA0LD	R	fail	['AW fails: a cycle that does not lose measure', 'AW fails: an unbounded step on a cycle']	2.6
+---1LB_1LA0LC_1RD0LC_0RC0LA	R	fail	['AW fails: a cycle that does not lose measure', 'AW fails: an unbounded step on a cycle']	1.9
+---1LB_1LB0LC_1LA0RD_1RC1RD	L	fail	['AW fails: a cycle that does not lose measure', 'AW fails: an unbounded step on a cycle']	0.8
+---1LB_1LA1RC_1RD0LC_0RC0LA	R	fail	['AW fails: a cycle that does not lose measure', 'AW fails: an unbounded step on a cycle']	1.8
+---1LB_1LC0RB_1LD1LA_1LC1RD	L	fail	['AW fails: a cycle that does not lose measure', 'AW fails: an unbounded step on a cycle']	0.6
+---1LB_1LC0RB_1LD1RC_1LB1LA	L	fail	['AW fails: a cycle that does not lose measure', 'AW fails: an unbounded step on a cycle']	0.5
+---1LB_1LC0RC_1LD0RD_0LA1RB	L	fail	['AW fails: a cycle that does not lose measure', 'AW fails: an unbounded step on a cycle']	0.6
+---1LB_1LB0LC_1LA0RD_1RD1RC	L	fail	['AW fails: a cycle that does not lose measure', 'AW fails: an unbounded step on a cycle']	1.6
+---1LB_1LC0RB_1LD1RC_1RD1LA	L	fail	['AW fails: a cycle that does not lose measure', 'AW fails: an unbounded step on a cycle']	1.0
+---1LB_1LA1LC_1RD0LC_0RC0LA	R	fail	['AW fails: a cycle that does not lose measure', 'AW fails: an unbounded step on a cycle']	3.6
+---1LB_1LC1RD_0LA0LB_0RB1RB	L	fail	['AW fails: a cycle that does not lose measure', 'AW fails: an unbounded step on a cycle']	0.7
+---0LB_1RC1RB_1LD0RB_1LA0LD	L	fail	['AW fails: a cycle that does not lose measure', 'AW fails: an unbounded step on a cycle']	12.5
+---1LB_1LC1LD_1RD0LB_1RA0RC	R	fail	['AW fails: a cycle that does not lose measure', 'AW fails: an unbounded step on a cycle']	1.2
+---1LB_1LC1RD_0LA0LC_0RB1RD	L	fail	['AW fails: a cycle that does not lose measure', 'AW fails: an unbounded step on a cycle']	0.7
+---1LB_1LC1RD_0LA1RA_1LD0RB	L	fail	['AW fails: a cycle that does not lose measure', 'AW fails: an unbounded step on a cycle']	0.9
+---1LB_1LC1RD_0LA1LD_1LD0RB	L	fail	['AW fails: a cycle that does not lose measure', 'AW fails: an unbounded step on a cycle']	1.1
+---1LB_1LC1RD_0LA0LD_1LD0RB	L	fail	['AW fails: a cycle that does not lose measure', 'AW fails: an unbounded step on a cycle']	1.4
+---1LB_1LC1RD_0LA1RD_1LD0RB	L	fail	['AW fails: a cycle that does not lose measure', 'AW fails: an unbounded step on a cycle']	0.8
+---1LB_1RC0LA_1RD1LC_1RB0LD	R	fail	['AW fails: a cycle that does not lose measure', 'AW fails: an unbounded step on a cycle']	0.5
+---1LB_1RC0LA_1RD1LD_1RB0LD	R	fail	['AW fails: a cycle that does not lose measure', 'AW fails: an unbounded step on a cycle']	0.6
+---1LB_1LC0RD_0LC1LA_0RB1RD	L	fail	['AW fails: a cycle that does not lose measure', 'AW fails: an unbounded step on a cycle']	3.4
+---1LB_1RC0LB_0RD1RB_1RD1LA	R	PASS	(((0, 1), (1, 1)), None, 7, 'zeros', 'pass (ranked, 1 cycles)', None)	0.1
+---1LB_1LC1RD_1LD0LB_1LA0RB	L	fail	['AW fails: a cycle that does not lose measure', 'AW fails: an unbounded step on a cycle']	1.4
+---1LB_1RC0LB_1RD0LA_1RB0RC	R	fail	['AW fails: a cycle that does not lose measure', 'AW fails: an unbounded step on a cycle']	0.5
+---1LB_1RC0LB_1RD0RD_1RB0LA	R	fail	['AW fails: a cycle that does not lose measure', 'AW fails: an unbounded step on a cycle']	0.5
+---1LB_1RC0LB_1RD0RD_1RB1LA	R	fail	['AW fails: a cycle that does not lose measure', 'AW fails: an unbounded step on a cycle']	0.6
+---1LB_1RC0LB_1RD1LA_1RB0RC	R	fail	['AW fails: a cycle that does not lose measure', 'AW fails: an unbounded step on a cycle']	0.6
+---1LB_1RC0LB_0RB0LD_1LA0LD	R	fail	['AW fails: a cycle that does not lose measure', 'AW fails: an unbounded step on a cycle']	3.0
+---1LB_1RC0LD_0RB1RC_1RD0LA	R	fail	['AW fails: a cycle that does not lose measure', 'AW fails: an unbounded step on a cycle']	0.8
+---1LB_1RC0LD_0RB1RC_1LA0LB	R	fail	['AW fails: a cycle that does not lose measure', 'AW fails: an unbounded step on a cycle']	2.2
+---1LB_1RC0LB_0RB0LD_1LA1LD	R	fail	['AW fails: a cycle that does not lose measure', 'AW fails: an unbounded step on a cycle']	4.3
+---1LB_1RC0LD_0RB0LD_1LA0LB	R	fail	['AW fails: a cycle that does not lose measure', 'AW fails: an unbounded step on a cycle']	2.7
+---1LB_1RC0LD_1RB0LC_1LB0LA	R	fail	['AW fails: a cycle that does not lose measure', 'AW fails: an unbounded step on a cycle']	0.3
+---1LB_1RC0LD_1RB0LC_1RB0LA	R	fail	['AW fails: a cycle that does not lose measure', 'AW fails: an unbounded step on a cycle']	0.3
+---1LB_1RC0LB_0RB1LD_0LA0LD	R	fail	['AW fails: a cycle that does not lose measure', 'AW fails: an unbounded step on a cycle']	4.7
+---1LB_1RC0LD_1RB0RB_1RD0LA	R	fail	['AW fails: a cycle that does not lose measure', 'AW fails: an unbounded step on a cycle']	0.8
+---1LB_1RC1LC_0LD1RD_0RB0LA	R	fail	['AW fails: a cycle that does not lose measure']	0.5
+---1LB_1RC0LD_1RA0RB_0LA1LD	R	fail	['AW fails: a cycle that does not lose measure', 'AW fails: an unbounded step on a cycle']	2.3
+---1LB_1RC1LD_1RB0RB_0LB0LA	R	fail	['AW fails: a cycle that does not lose measure', 'AW fails: an unbounded step on a cycle']	0.4
+---1LB_1RC1LC_1RD0LA_0RB0RD	R	fail	['AW fails: a cycle that does not lose measure', 'AW fails: an unbounded step on a cycle']	1.4
+---1LB_1RC1LD_0RB1RC_0LD0LA	R	fail	['AW fails: a cycle that does not lose measure', 'AW fails: an unbounded step on a cycle']	1.2
+---1LB_1RC1LD_1RB0RB_1RD0LA	R	fail	['AW fails: a cycle that does not lose measure', 'AW fails: an unbounded step on a cycle']	0.7
+---1LB_1RC0RD_1LD1LA_1RB0LC	R	fail	['AW fails: a cycle that does not lose measure', "V' fails: a visit on a tail leaves a word th"]	3.1
+---1LB_1RC0LD_1RC0RB_0LA1LD	R	fail	['AW fails: a cycle that does not lose measure', 'AW fails: an unbounded step on a cycle']	3.4
+0LA0LB_1RC1LA_0RB0RD_0LB---	R	fail	['AW fails: a cycle that does not lose measure', 'AW fails: an unbounded step on a cycle']	0.5
+0LA0LB_0RC1RD_0RD---_1LA1RB	L	fail	['AW fails: a cycle that does not lose measure']	1.8
+0LA0LB_1RC1LA_0RB0RD_1RB---	R	fail	['AW fails: a cycle that does not lose measure', 'AW fails: an unbounded step on a cycle']	0.7
+0LA0LB_1LA0RC_1RD---_1RB0RB	L	fail	['AW fails: a cycle that does not lose measure', 'AW fails: an unbounded step on a cycle']	2.4
+0LA0LB_1LA0RC_1RD---_1RB0RD	L	fail	['AW fails: a cycle that does not lose measure', 'AW fails: an unbounded step on a cycle']	2.0
+0LA0LB_1RC1LA_1RC1RD_0RB---	R	fail	['AW fails: a cycle that does not lose measure', 'AW fails: an unbounded step on a cycle']	0.5
+0LA0LB_1RC1LA_0RB1RD_0RC---	R	fail	['AW fails: a cycle that does not lose measure', 'AW fails: an unbounded step on a cycle']	1.7
+---1LB_1RC1LD_1RC0RB_0LA0LD	R	fail	['AW fails: a cycle that does not lose measure', 'AW fails: an unbounded step on a cycle']	3.7
+0LA0RB_1RC---_1RA1LD_0LC0LD	R	fail	['AW fails: a cycle that does not lose measure', 'AW fails: an unbounded step on a cycle']	0.5
+0LA0LB_1RC1LA_0RD---_1RA1RB	R	fail	['AW fails: a cycle that does not lose measure', 'AW fails: an unbounded step on a cycle']	1.9
+0LB0LA_0RC1RD_1RB1RC_1LA---	L	fail	['AW fails: an unbounded step on a cycle', "V' fails: a sub-visit after unbounded growth", 'timeout']	324.8
+0LA0RB_1RA0LC_0LD---_1LB1LD	R	fail	['AW fails: a cycle that does not lose measure']	2.8
+0LA1LB_0RC0LD_0RB1LA_1RC---	R	fail	['AW fails: a cycle that does not lose measure']	0.5
+0LA1LB_0LC0RD_1LA---_0RB1RD	L	fail	['AW fails: a cycle that does not lose measure', 'AW fails: an unbounded step on a cycle']	0.9
+0LA0RB_1RA0LC_1LC0LD_1LB---	R	fail	['AW fails: a cycle that does not lose measure', 'AW fails: an unbounded step on a cycle']	4.9
+---1LB_1LC0RD_1LA0LC_1RD1RB	L	fail	['AW fails: a cycle that does not lose measure', 'AW fails: an unbounded step on a cycle']	18.0
+0LA1LB_1LC---_1LA1RD_0RC0RD	L	fail	['AW fails: a cycle that does not lose measure', 'AW fails: an unbounded step on a cycle']	0.4
+0LA1LB_0LC---_1LA0RD_1RC0RC	L	fail	['AW fails: a cycle that does not lose measure', 'AW fails: an unbounded step on a cycle']	4.8
+0LA1LB_0RC1RB_1LA0RD_0RB---	L	fail	['AW fails: a cycle that does not lose measure', 'AW fails: an unbounded step on a cycle']	3.2
+0LA0RB_1RA0LC_1LD---_1LB0LD	R	fail	['AW fails: a cycle that does not lose measure', 'AW fails: an unbounded step on a cycle']	6.1
+0LA1LB_1RC0LA_0RB0RD_1RB---	R	fail	['AW fails: a cycle that does not lose measure', 'AW fails: an unbounded step on a cycle']	1.4
+0LA1LB_0LC---_0RD0RC_1LA1RC	L	fail	['AW fails: a cycle that does not lose measure', 'AW fails: an unbounded step on a cycle']	7.0
+0LA1LB_1RC0LB_1RB0RD_0RA---	R	fail	['AW fails: a cycle that does not lose measure', 'AW fails: an unbounded step on a cycle']	0.6
+0LA1LB_1RC0LA_1RB0RD_0RB---	R	fail	['AW fails: a cycle that does not lose measure', 'AW fails: an unbounded step on a cycle']	1.8
+0LA1LB_1LA0RC_0RD1RC_0RB---	L	fail	['AW fails: a cycle that does not lose measure', 'AW fails: an unbounded step on a cycle']	3.4
+0LA1LB_1RC0LA_1RC0RD_0RB---	R	fail	['AW fails: a cycle that does not lose measure', 'AW fails: an unbounded step on a cycle']	2.0
+0LB---_0LA1RC_1RD0RC_1LD1LB	L	fail	['AW fails: a cycle that does not lose measure']	0.4
+0LB---_0LA0RC_1LC0RD_1LB1RD	L	fail	['AW fails: a cycle that does not lose measure', 'AW fails: an unbounded step on a cycle']	0.7
+0LA1LB_1LC---_1RD1LA_0RC0RD	R	fail	['AW fails: a cycle that does not lose measure', 'AW fails: an unbounded step on a cycle']	3.0
+0LB---_0LC0RC_0RD1LA_1RB0RB	L	fail	['AW fails: a cycle that does not lose measure', 'AW fails: an unbounded step on a cycle']	0.9
+0LB---_0LC0RC_0RD1LA_1RB0RD	L	fail	['AW fails: a cycle that does not lose measure', 'AW fails: an unbounded step on a cycle']	0.9
+0LA1LB_0RC1RB_0RB0RD_1LA---	L	fail	['AW fails: a cycle that does not lose measure']	6.5
+0LB---_0LC0RD_1LC1LA_0RB1RB	L	fail	['AW fails: a cycle that does not lose measure', 'AW fails: an unbounded step on a cycle']	1.2
+0LB---_0LC1LA_1RD0LA_0RC0RD	R	fail	['AW fails: a cycle that does not lose measure', 'AW fails: an unbounded step on a cycle']	1.1
+0LB---_0RC0LC_1LA0RD_0RB1RD	L	fail	['AW fails: a cycle that does not lose measure', 'AW fails: an unbounded step on a cycle']	1.0
+0LB---_0RC0LC_1LA0RD_1RB1RD	L	fail	['AW fails: a cycle that does not lose measure', 'AW fails: an unbounded step on a cycle']	0.8
+0LB---_0RC0LD_1RB0LC_0LC1LA	R	fail	['AW fails: a cycle that does not lose measure', 'AW fails: an unbounded step on a cycle']	0.9
+0LB---_0RC0LD_1RB0LC_1LB1LA	R	fail	['AW fails: a cycle that does not lose measure', 'AW fails: an unbounded step on a cycle']	0.5
+0LB---_0RC0LC_1LA0RD_1LB1RD	L	fail	['AW fails: a cycle that does not lose measure', 'AW fails: an unbounded step on a cycle']	2.5
+0LB---_0RC0LD_1RB0LA_1LB0LC	R	fail	['AW fails: a cycle that does not lose measure', 'AW fails: an unbounded step on a cycle']	2.0
+0LB---_0RC1LD_1RB0LC_0LB0LA	R	fail	['AW fails: a cycle that does not lose measure', 'AW fails: an unbounded step on a cycle']	0.4
+0LB---_0RC0LD_1RB1LA_0LB0LC	R	fail	['AW fails: a cycle that does not lose measure', 'AW fails: an unbounded step on a cycle']	1.1
+0LB---_0RC0LA_1LC0RD_1LA1RC	L	fail	['AW fails: a cycle that does not lose measure', 'AW fails: an unbounded step on a cycle']	4.1
+0LB---_1LB0LC_1LA0RD_1RD0RC	L	PASS	(((0, 1), (1, 1)), None, 3, 'ones', 'pass (ranked, 1 cycles)', None)	0.0
+0LB---_0RC0RB_0LD1RB_1LC0LA	L	fail	['AW fails: a cycle that does not lose measure', 'AW fails: an unbounded step on a cycle']	1.2
+0LB---_1LB1RC_1LD1RD_1LA0RD	L	PASS	(((0, 1), (1, 1)), None, 7, 'zeros', 'pass (ranked, 1 cycles)', None)	0.1
+0LB---_1LB0RC_1LA1RD_1LC0RD	L	fail	['AW fails: a cycle that does not lose measure', 'AW fails: an unbounded step on a cycle']	0.6
+0LA1LB_1RC1LD_0RB0RC_1LA---	R	fail	['AW fails: a cycle that does not lose measure', 'AW fails: an unbounded step on a cycle']	6.4
+0LB---_1LC0LB_1RD0LA_0RC0RD	R	fail	['AW fails: a cycle that does not lose measure', 'AW fails: an unbounded step on a cycle']	0.9
+0LB---_1LA0RC_1LC0RD_1RC0RB	L	fail	['AW fails: a cycle that does not lose measure', 'AW fails: an unbounded step on a cycle']	2.0
+0LB---_1LC0LD_1LA0RD_0RC1RD	L	fail	['AW fails: a cycle that does not lose measure', 'AW fails: an unbounded step on a cycle']	1.4
+0LB---_1LC0RC_0RD0LA_1RB0LD	L	fail	['AW fails: a cycle that does not lose measure', 'AW fails: an unbounded step on a cycle']	0.9
+0LB---_1LC0RB_1LD1RB_0RC1LA	L	fail	['AW fails: a cycle that does not lose measure', 'AW fails: an unbounded step on a cycle']	1.4
+0LB---_1LC0RC_1LA0RD_0RB1RB	L	fail	['AW fails: a cycle that does not lose measure', 'AW fails: an unbounded step on a cycle']	1.0
+0LB---_1LC0RD_1LA0LB_1RB0RB	L	fail	['AW fails: a cycle that does not lose measure']	0.7
+0LB---_1LC0RD_1LA1LC_1RB0RB	L	fail	['AW fails: a cycle that does not lose measure', 'AW fails: an unbounded step on a cycle']	0.6
+0LB---_1LC0RD_0LD1LA_0RB1RB	L	fail	['AW fails: a cycle that does not lose measure', 'AW fails: an unbounded step on a cycle']	1.8
+0LB---_1LC0RD_1LB0LA_1RC1RB	L	fail	['AW fails: a cycle that does not lose measure', 'AW fails: an unbounded step on a cycle']	0.5
+0LB---_0LC0LA_1LC0RD_1LA1RC	L	fail	['AW fails: a cycle that does not lose measure', 'AW fails: an unbounded step on a cycle']	10.2
+0LB---_1LC0RD_1LC1LA_0RB1RB	L	fail	['AW fails: a cycle that does not lose measure', 'AW fails: an unbounded step on a cycle']	1.0
+0LB---_1LC0RD_1LB0LA_1LC1RB	L	fail	['AW fails: a cycle that does not lose measure', 'AW fails: an unbounded step on a cycle']	1.7
+0LB---_1LC0RD_1LD0RB_1LA1RB	L	fail	['AW fails: a cycle that does not lose measure', 'AW fails: an unbounded step on a cycle']	1.1
+0LB---_1LC1RD_1LA0RB_1LB0RD	L	fail	['AW fails: a cycle that does not lose measure']	0.3
+0LB---_1LC1LD_1LB1RC_1LA0RD	L	fail	['AW fails: a cycle that does not lose measure', 'AW fails: an unbounded step on a cycle']	1.0
+0LB---_1LC1RB_1LB1LD_1LA0RD	L	fail	['AW fails: a cycle that does not lose measure', 'AW fails: an unbounded step on a cycle']	1.0
+0LB---_1LC0LA_1LC0RD_1LA1RC	L	fail	['AW fails: a cycle that does not lose measure', 'AW fails: an unbounded step on a cycle']	6.5
+0LB---_1LB0LC_1LA0RD_0RC1RD	L	fail	['AW fails: a cycle that does not lose measure', 'AW fails: an unbounded step on a cycle']	6.9
+0LB---_1LC1RD_1LA0RC_0RB0RD	L	fail	['AW fails: a cycle that does not lose measure', 'AW fails: an unbounded step on a cycle']	1.1
+0LB---_1RC1LB_0LA1RD_1RA0RC	R	fail	['AW fails: a cycle that does not lose measure', "V' fails: a sub-visit after unbounded growth"]	0.5
+0LB---_1RB0RC_0RA0LD_0LC1LD	R	fail	['AW fails: a cycle that does not lose measure', 'AW fails: an unbounded step on a cycle']	0.9
+0LB0LA_0RC0LD_1RB---_1RD1LA	R	fail	['AW fails: a cycle that does not lose measure']	0.4
+0LB---_1LC1RD_1LA0RD_1RB0RC	L	fail	['AW fails: a cycle that does not lose measure', 'AW fails: an unbounded step on a cycle']	1.7
+0LB0LA_0RC1LA_1RC0RD_1RB---	R	fail	['AW fails: a cycle that does not lose measure', 'AW fails: an unbounded step on a cycle']	0.8
+0LB0LA_1LA0RC_0RD1RD_1RB---	L	fail	['AW fails: a cycle that does not lose measure', 'AW fails: an unbounded step on a cycle']	0.5
+0LB---_0LC1LB_1RC1LD_0LA0RD	R	fail	['AW fails: a cycle that does not lose measure', 'AW fails: an unbounded step on a cycle']	13.1
+0LB0LA_0RC1LA_1RD0LD_1RB---	R	fail	['AW fails: a cycle that does not lose measure', 'AW fails: an unbounded step on a cycle']	1.4
+0LB---_1LC1LD_1RC0RD_1LA0RC	L	fail	['AW fails: a cycle that does not lose measure', 'AW fails: an unbounded step on a cycle', "V' fails: a visit on a tail leaves a word th"]	4.2
+0LB0LA_1LA0RC_0RB1RD_1RC---	L	fail	['AW fails: a cycle that does not lose measure', 'AW fails: an unbounded step on a cycle']	2.0
+0LB0LA_0LC1RC_1LA0RD_1RB---	L	fail	['AW fails: a cycle that does not lose measure', 'AW fails: an unbounded step on a cycle']	2.9
+0LB0LA_1RC0LA_1RD---_0RB1LD	R	fail	['AW fails: a cycle that does not lose measure']	0.3
+0LB0LA_1LA1RC_1LD---_1RB0RD	L	fail	['AW fails: a cycle that does not lose measure', 'AW fails: an unbounded step on a cycle']	1.0
+0LB0LA_1LA0RC_1RD---_0RB1RB	L	fail	['AW fails: a cycle that does not lose measure', 'AW fails: an unbounded step on a cycle']	1.5
+0LB0LA_1RC1LB_0RD1RA_1RB---	R	fail	['AW fails: a cycle that does not lose measure']	0.4
+0LB0LC_0RD1LA_1RC0LA_1RB---	R	fail	['AW fails: a cycle that does not lose measure', 'AW fails: an unbounded step on a cycle']	0.6
+0LB0LC_0RC1RB_1LD0RB_1LA---	L	fail	['AW fails: a cycle that does not lose measure', 'AW fails: an unbounded step on a cycle']	0.9
+0LB0LA_1LA1RC_1RD---_0RB0RD	L	fail	['AW fails: a cycle that does not lose measure', 'AW fails: an unbounded step on a cycle']	2.0
+0LB0LC_1LA0RD_1LB---_1RB0RA	L	fail	['AW fails: a cycle that does not lose measure', 'AW fails: an unbounded step on a cycle']	0.4
+0LB0LC_1RC0RD_1LA---_1RB0RA	L	PASS	(((0, 1), (1, 1)), None, 3, 'zeros', 'pass (ranked, 1 cycles)', None)	0.0
+0LB---_1RB1LC_0LD0RC_0LA1LD	R	fail	['AW fails: a cycle that does not lose measure', 'AW fails: an unbounded step on a cycle']	4.6
+0LB0LC_1LC0RD_1LA---_1RB0RB	L	fail	['AW fails: a cycle that does not lose measure']	0.5
+0LB0LC_0RC0LA_1RB1LD_1LB---	R	fail	['AW fails: a cycle that does not lose measure', 'AW fails: an unbounded step on a cycle']	1.5
+0LB0LC_0RC0LA_1RB0LD_1LB---	R	fail	['AW fails: a cycle that does not lose measure', 'AW fails: an unbounded step on a cycle']	1.8
+0LB0LA_1RC0RD_1LA0RB_1RB---	L	fail	['AW fails: a cycle that does not lose measure', 'AW fails: an unbounded step on a cycle']	2.2
+0LB0LC_1RC---_1LA0RD_1RC0RC	L	fail	['AW fails: a cycle that does not lose measure']	0.9
+0LB0RC_1LC0RB_1LD1RA_1LB---	L	fail	['AW fails: a cycle that does not lose measure', 'AW fails: an unbounded step on a cycle']	0.5
+0LB0RC_0LA1LB_1RA0RD_1RC---	L	fail	['AW fails: a cycle that does not lose measure']	0.6
+0LB0RB_1LC0RD_1LA---_1LA1RD	L	fail	['AW fails: a cycle that does not lose measure', 'AW fails: an unbounded step on a cycle']	1.0
+0LB0RC_1LA0RB_0RA1RD_1RA---	L	fail	['AW fails: a cycle that does not lose measure', 'AW fails: an unbounded step on a cycle']	0.8
+0LB0RC_1LD---_0RA1RC_0LA1LA	L	fail	['AW fails: a cycle that does not lose measure', 'AW fails: an unbounded step on a cycle']	0.8
+0LB0RC_1LD0RB_1LB1RA_1LC---	L	fail	['AW fails: a cycle that does not lose measure', 'AW fails: an unbounded step on a cycle']	0.4
+0LB0RC_1LD0RB_0RB1RA_1LA---	L	fail	['AW fails: a cycle that does not lose measure', 'AW fails: an unbounded step on a cycle']	0.6
+0LB0RC_1LD0RB_0RA1RA_1LA---	L	fail	['AW fails: a cycle that does not lose measure', 'AW fails: an unbounded step on a cycle']	0.6
+0LB0RB_1RC0LD_1LA0RA_1LC---	L	fail	['AW fails: a cycle that does not lose measure', 'AW fails: an unbounded step on a cycle']	1.5
+0LB1LA_1LA0RC_1RD---_1RB0LB	L	fail	['AW fails: a cycle that does not lose measure', 'AW fails: an unbounded step on a cycle']	0.7
+0LB1LB_0RC1LA_1RD---_1RB0LD	R	fail	['AW fails: a cycle that does not lose measure', 'AW fails: an unbounded step on a cycle']	0.5
+0LB1LA_1RC0LA_1RD---_1RD0RB	R	fail	['AW fails: a cycle that does not lose measure', 'AW fails: an unbounded step on a cycle']	0.8
+0LB1LC_1RC0RD_1RD0LA_1RB---	R	fail	['AW fails: a cycle that does not lose measure', 'AW fails: an unbounded step on a cycle']	0.5
+0LB1LC_1RD0LA_0RB1LC_1RC---	R	fail	['AW fails: a cycle that does not lose measure']	0.4
+0LB1LC_1RC0RD_1RB0LA_1RB---	R	fail	['AW fails: a cycle that does not lose measure', 'AW fails: an unbounded step on a cycle']	1.0
+0LB1RA_1LC0RB_1LD---_1LA0RB	L	fail	['AW fails: a cycle that does not lose measure', 'AW fails: an unbounded step on a cycle']	0.7
+0LB1RA_1LC0RD_1LA---_0RB1LD	L	fail	['AW fails: a cycle that does not lose measure']	0.6
+0LB1RA_1LC1RD_1LA---_1LB0RD	L	fail	['AW fails: a cycle that does not lose measure', 'AW fails: an unbounded step on a cycle']	0.4
+0LB1LC_1LA0RC_1RD---_1LB0RD	L	fail	['AW fails: a cycle that does not lose measure', "V' fails: a sub-visit after unbounded growth", "V' fails: a visit on a tail leaves a word th"]	1.8
+0LB1RC_1LB0RA_1LD0RC_1LA---	L	fail	['AW fails: a cycle that does not lose measure', 'AW fails: an unbounded step on a cycle']	0.5
+0LB0RC_1LD---_0RA1RC_1LD0LA	L	fail	['AW fails: a cycle that does not lose measure', 'AW fails: an unbounded step on a cycle']	3.1
+0LB1RB_1LC0RB_0RA1LD_1LA---	L	fail	['AW fails: a cycle that does not lose measure']	0.9
+0LB1LB_1RC0LA_1RD0RB_1RB---	R	fail	['AW fails: a cycle that does not lose measure', 'AW fails: an unbounded step on a cycle']	2.7
+0LB1RB_1RC---_0RA1LD_1RD0LC	R	fail	['AW fails: a cycle that does not lose measure', 'AW fails: an unbounded step on a cycle']	0.9
+0LB1RC_1LC---_1LA1RD_1LB0RD	L	fail	['AW fails: a cycle that does not lose measure', 'AW fails: an unbounded step on a cycle']	0.4
+1LB---_1LC0RB_1LA1RD_1RA0RC	L	fail	['AW fails: a cycle that does not lose measure', 'AW fails: an unbounded step on a cycle']	0.4
+1LB---_1LC1RB_1LA1LD_1LC0RD	L	fail	['AW fails: a cycle that does not lose measure', 'AW fails: an unbounded step on a cycle']	0.6
+0LB1LC_1LA0RD_1LB---_1RB0RB	L	fail	['AW fails: a cycle that does not lose measure', 'AW fails: an unbounded step on a cycle']	3.1
+0LB1RB_0RC1LC_1RD0LC_1RA---	R	fail	['AW fails: a cycle that does not lose measure', 'AW fails: an unbounded step on a cycle']	1.5
+0LB0RC_0LD1LD_1RD---_1RA0LA	R	fail	['AW fails: a cycle that does not lose measure', 'AW fails: an unbounded step on a cycle', "V' fails: a sub-visit after unbounded growth", "V' fails: a visit on a tail leaves a word th", "V' fails: visit cell graph has a cycle", 'timeout']	189.6
