@@ -7,8 +7,10 @@ mean below 2 halts or empties on every queue, with a bound on the number of
 steps, replacing the rotation sketch of `7x3-variants.md` section 5 by a
 counting argument.
 
-Status: **[hand]** proof below; **[ran]** its bookkeeping checked on 4,000
-random runs (`scripts/7x3var/mean_probe.py`); Lean: in progress.
+Status: **[Lean]** `lean/Utmost/V37b.lean` (`halt_or_empty`, `halts_iff`,
+and `cmd_halt_or_empty` at the command level), axioms `propext` and
+`Quot.sound` only; **[ran]** the proof's bookkeeping on 4,000 random runs
+(`scripts/7x3var/mean_probe.py`) and the Lean model against `v37b.py`.
 
 ## The system
 
@@ -28,7 +30,8 @@ halts or empties within `N` steps, where, with `X0` the `t` of `w`,
 
     N = 2^(P+1) (L + B).
 
-The bound does not depend on the `s` of `w`.
+The bound does not depend on the `s` of `w`. So halting is decided by
+running `N` steps: below mean 2, `V37b` decides itself.
 
 ## Proof
 
@@ -105,6 +108,39 @@ the mean bounded from below.
 
 So no run makes `N` group steps without halting; one of the first `N`
 steps halts or finds no `t`, and that step halts or empties. ∎
+
+## Lean
+
+`lean/Utmost/V37b.lean`, imported from `lean/Utmost.lean`, no Mathlib. It
+follows the proof above in four layers:
+
+- **the program** (`entry`, `psum_window`, `mean_bound`): every `P`
+  consecutive entries from any pointer sum to `σ`, hence (★) with
+  `D = Pσ`;
+- **the chain** (`chain`): the arithmetic of (4) and (5) for abstract
+  `T`, `A`, `Q`, `F` satisfying (1), (2) and (★), with `N = chainBound`;
+- **the stream** (`stream`, `emit_prefix`, `stream_prefix`): a prefix of
+  `Str(k)` followed by a `t` past the initial word ends inside an emission
+  `E_{j+1}`, `j < k`, with the `s` count and `t` bound of (2);
+- **the run** (`lead`, `step`, `trace`, `invariant`, `written`): after `k`
+  steps `Str(k) = u_k · queue_k` with the counts of (1), and step `k + 1`
+  reads a `t` of `Str(k)`.
+
+`not_run` puts them together: `trace q (.run w p) (bound q w)` is never a
+running state. `halt_or_empty` restates it, and `halts_iff` gives the
+decision: a run halts at some point iff it has halted at `bound q w`. The
+command level (`Cmd`, `cmd`, `cmds`, `cmdTrace`) is the gate of
+`v37b.py`'s `cmd_run`; `cmds_run` shows that a run `1^(e+1) 0` from a closed
+gate is one group step, for any program, so `cmd_halt_or_empty` carries the
+theorem to it. The `(3, 7)` machine itself is not modelled.
+
+Checked: `lake build Utmost.V37b` and `lake build Utmost` (from the cloned
+cache); `#print axioms` on `halt_or_empty`, `halts_iff`, `chain` and
+`cmd_halt_or_empty` gives `propext` and `Quot.sound`. `#eval` of the Lean
+model against `v37b.py`: `trace … (bound q w)` agrees with `group_run` on 60
+random sub-critical runs (44 halt, 16 empty), and `cmdTrace` with `cmd_run`
+on 200 random runs of any mean (92 halt, 39 empty, 69 compared queue by
+queue).
 
 ## What changed from the brief's sketch
 

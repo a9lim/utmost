@@ -20,10 +20,16 @@ The proof is `universality/v37b-mean.md`. Number the `t` of the *stream*, the
 initial word followed by every emission (`stream`); step `n` reads the `n`-th.
 If `n` is past the initial word, its `t` was written by step `F n < n`, and
 the `s` before it are those of the word and one per earlier emission
-(`stream_prefix`). With the program's mean below 2, `n`, `F n` and
-`F (F n)` satisfy a recurrence whose gaps grow (`recur`), and a chain
-`N, F N, F (F N), …` started high would have to fall below zero within
-`P + 2` steps (`chain`).
+(`stream_prefix`, `written`). With the program's mean below 2 (`mean_bound`),
+`n`, `F n` and `F (F n)` satisfy a recurrence whose gaps grow, while `F` at
+most halves; so the chain `N, F N, F (F N), …` from `N = bound q w` stays
+high for `P + 1` steps and its gaps outgrow it (`chain`, which is the
+arithmetic alone).
+
+The last section is the command level of the gate, which is what the table
+runs: a run `1^(e + 1) 0` from a closed gate is one step of the group form
+(`cmds_run`), so the theorem holds there too (`cmd_halt_or_empty`). The
+machine itself is not modelled here.
 -/
 
 namespace Utmost
@@ -573,6 +579,155 @@ theorem halts_iff (q : List Nat) (hq : q.sum < 2 * q.length) (w : List Bool) (p 
       rw [h1] at h2
       exact absurd h2 (by simp)
   · exact fun h => ⟨_, h⟩
+
+/-! ## The command level
+
+The gate of `strict-chase.md` section 4, which is what the table runs: a
+closed gate halts on a `0` and dequeues on a `1`, opening if it took a `t`; an
+open gate appends `s` and closes on a `0`, and appends `t` on a `1`. The
+program is the cyclic string of runs `1^(e + 1) 0`, one per entry. A run from
+a closed gate is one step of the group form (`cmds_run`), so the command
+level halts or empties within `bound q w` runs too (`cmd_halt_or_empty`). -/
+
+/-- A state of the command level: the queue and whether the gate is open. -/
+inductive Cmd
+  | run (w : List Bool) (g : Bool)
+  | halt
+  | empty
+  deriving DecidableEq
+
+/-- One command. -/
+def cmd : Bool → Cmd → Cmd
+  | _, .halt => .halt
+  | _, .empty => .empty
+  | false, .run _ false => .halt
+  | true, .run [] false => .empty
+  | true, .run (x :: w) false => .run w x
+  | false, .run w true => .run (w ++ [false]) false
+  | true, .run w true => .run (w ++ [true]) true
+
+/-- A string of commands. -/
+def cmds : List Bool → Cmd → Cmd
+  | [], s => s
+  | c :: cs, s => cmds cs (cmd c s)
+
+/-- The run of an entry `e`: `1^(e + 1) 0`. -/
+def runOf (e : Nat) : List Bool := replicate (e + 1) true ++ [false]
+
+theorem cmds_append (cs ds : List Bool) (s : Cmd) : cmds (cs ++ ds) s = cmds ds (cmds cs s) := by
+  induction cs generalizing s with
+  | nil => rfl
+  | cons c cs ih => exact ih _
+
+theorem cmds_halt : ∀ cs, cmds cs .halt = .halt
+  | [] => rfl
+  | c :: cs => by cases c <;> exact cmds_halt cs
+
+theorem cmds_empty : ∀ cs, cmds cs .empty = .empty
+  | [] => rfl
+  | c :: cs => by cases c <;> exact cmds_empty cs
+
+/-- An open gate appends a `t` per `1`. -/
+theorem cmds_open (w : List Bool) : ∀ k,
+    cmds (replicate k true) (.run w true) = .run (w ++ replicate k true) true
+  | 0 => by simp [cmds]
+  | k + 1 => by
+    rw [List.replicate_succ, cmds, cmd, cmds_open (w ++ [true]) k]
+    simp
+
+/-- A closed gate dequeues an `s` per `1` and stays closed. -/
+theorem cmds_closed (w : List Bool) : ∀ k,
+    cmds (replicate k true) (.run (replicate k false ++ w) false) = .run w false
+  | 0 => rfl
+  | k + 1 => by
+    rw [List.replicate_succ, List.replicate_succ, List.cons_append, cmds, cmd, cmds_closed w k]
+
+theorem cmds_closed_le (w : List Bool) (k a : Nat) (h : k ≤ a) :
+    cmds (replicate k true) (.run (replicate a false ++ w) false)
+      = .run (replicate (a - k) false ++ w) false := by
+  obtain ⟨d, rfl⟩ : ∃ d, a = k + d := ⟨a - k, by omega⟩
+  rw [← List.replicate_append_replicate, List.append_assoc, cmds_closed, Nat.add_sub_cancel_left]
+
+theorem lead_none : ∀ {w : List Bool}, lead w = none → w = replicate w.length false
+  | [], _ => rfl
+  | true :: _, h => by simp [lead] at h
+  | false :: w, h => by
+    simp only [lead] at h
+    split at h
+    · simp at h
+    · rename_i h'
+      rw [List.length_cons, List.replicate_succ, ← lead_none h']
+
+/-- The state of the command level at a run boundary. -/
+def toCmd : St → Cmd
+  | .run w _ => .run w false
+  | .halt => .halt
+  | .empty => .empty
+
+/-- **A run from a closed gate is one step of the group form.** -/
+theorem cmds_run (q : List Nat) (w : List Bool) (p : Nat) :
+    cmds (runOf (entry q p)) (.run w false) = toCmd (step q (.run w p)) := by
+  unfold runOf
+  simp only [step]
+  split
+  · rename_i a r hl
+    rw [lead_some hl]
+    split
+    · rename_i ha
+      rw [show entry q p + 1 = a + (1 + (entry q p - a)) by omega, ← List.replicate_append_replicate,
+        ← List.replicate_append_replicate, List.append_assoc, List.append_assoc, cmds_append, cmds_closed,
+        cmds_append, show replicate 1 true = [true] from rfl, cmds, cmd, cmds, cmds_append,
+        cmds_open, cmds, cmd, cmds]
+      simp [toCmd, emit]
+    · rename_i ha
+      rw [cmds_append, cmds_closed_le _ _ _ (by omega)]
+      rfl
+  · rename_i hl
+    have hw := lead_none hl
+    split
+    · rename_i hk
+      rw [hw, show entry q p + 1 = w.length + (1 + (entry q p - w.length)) by omega,
+        ← List.replicate_append_replicate, List.append_assoc, cmds_append,
+        show replicate w.length false = replicate w.length false ++ [] by simp, cmds_closed,
+        ← List.replicate_append_replicate, List.append_assoc, cmds_append, show replicate 1 true = [true] from rfl,
+        cmds, cmd, cmds, cmds_empty]
+      rfl
+    · rename_i hk
+      rw [hw, show replicate w.length false = replicate w.length false ++ [] by simp,
+        cmds_append, cmds_closed_le _ _ _ (by omega)]
+      rfl
+
+/-- The command level after `k` runs of the program from the pointer `p`. -/
+def cmdTrace (q : List Nat) (w : List Bool) (p : Nat) : Nat → Cmd
+  | 0 => .run w false
+  | k + 1 => cmds (runOf (entry q (p + k))) (cmdTrace q w p k)
+
+theorem cmdTrace_eq (q : List Nat) (w : List Bool) (p : Nat) : ∀ k,
+    cmdTrace q w p k = toCmd (trace q (.run w p) k) ∧
+      ∀ w' p', trace q (.run w p) k = .run w' p' → p' = p + k
+  | 0 => ⟨rfl, fun _ _ h => by simp only [trace, St.run.injEq] at h; omega⟩
+  | k + 1 => by
+    obtain ⟨h1, h2⟩ := cmdTrace_eq q w p k
+    refine ⟨?_, fun w'' p'' h => ?_⟩
+    · rw [cmdTrace, h1, trace]
+      cases ht : trace q (.run w p) k with
+      | run w' p' =>
+        rw [h2 w' p' ht]
+        exact cmds_run q w' (p + k)
+      | halt => exact cmds_halt _
+      | empty => exact cmds_empty _
+    · obtain ⟨w', p', h3, -, -, -, -, -, rfl⟩ := step_run h
+      rw [h2 w' p' h3]
+      rfl
+
+/-- **The command level halts or empties** within `bound q w` runs, for a
+program of mean below 2. -/
+theorem cmd_halt_or_empty (q : List Nat) (hq : q.sum < 2 * q.length) (w : List Bool) (p : Nat) :
+    cmdTrace q w p (bound q w) = .halt ∨ cmdTrace q w p (bound q w) = .empty := by
+  rw [(cmdTrace_eq q w p _).1]
+  rcases halt_or_empty q hq w p with h | h <;> rw [h]
+  · exact .inl rfl
+  · exact .inr rfl
 
 end V37b
 
