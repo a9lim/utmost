@@ -193,3 +193,75 @@ question for the 20-instruction-and-halt tables of `after-14x2.md`.
   is multiplied by the run it crosses, not halved, so `N0` expands
   differences instead of merging them. Left to the `(7, 3)` lane; I did not
   try a translation into it.
+
+## 7. The GCF interpreter, built **[ran]**
+
+Script: [`scripts/collatz/gcfutm.py`](scripts/collatz/gcfutm.py) (about a
+minute). The design of section 2, made exact:
+
+- **Tape:** blank, rows `0 … m−1`, `]`, then `n` in unary. A working row is
+  `| u^A ; u^B`, a halt row `| h`. Symbols `_ | ! ; ? ] u x 1 k h`: `!` is
+  the pointer on a row's bar, `?` the pointer on its `;`, `x` a consumed or
+  marked cell, `1` a unit of `n`, `k` a unit of the quotient. Start: state
+  `WrapR` on row 0's bar.
+- **Phase 1 (divmod), 35 entries:** consume the first `1` (`GoN`, 9), back
+  to the pointer (`Back`, 7), advance one row (`Adv`, 5); at `]` append a
+  `k` at the right end (`GoEnd`, 4), walk to the left end (`Wrap`, 9), put
+  the pointer on row 0 (`WrapR`, 1). Appending the `k` at the wrap itself,
+  not marking the next unit, is what makes the quotient exactly
+  `⌊n/m⌋` with the reset sharing the wrap's states.
+- **Phase 2 (multiply), 56 entries:** back to the pointer (`ToB`, 8), over
+  the `A` block to `;`, which becomes `?` (`ToSemi`, 3, one of them the
+  halt on `h`); copy the `B` block once (`Find` 5, `Carry` 9, `Ret2` 10,
+  `RestA` 3); move the pointer back to the bar (`ToBar`, 2); for each `k`
+  (`FindKR`, 9) copy the `A` block; with no `k` left, reset through `Wrap`
+  (`BackSw`, 7).
+- **Count:** 15 states, 11 symbols, **90 instructions and a halt**, every
+  one read in the tests. 65 of the 91 are pure crossings (write what is
+  read, keep the state, keep moving): the cost is the trips, as section 2
+  said, not the arithmetic.
+
+```
+---2RB---------------------------_0LG1RB---3RB---5RB6RB7RB7LC9RBaRB_---1LC1RD3LC---5LC6LC7LC------aLC_---2RB---3RD---5RE6RD---------aRD_9LF------------------7RE8RE9RE---_0RA1LF---3LF---5LF6LF7LF8LF9LFaLF_---1LG1RH3LG---5LG6LG7LG---9LGaLG_---------4RI------6RH------------_---1LL---3LL---5LL7RJ7RI---------_8LK1RJ---3RJ---5RJ6RJ7RJ8RJ9RJaRJ_---1LK2RI3LK4RI5LK6LK7LK8LK9LKaLK_------2RN---3LM------6LL---------_---2RN------------6LM------------_0LO1RN---3RN---5RN6RN7RN8LO7LKaRN_---1LO1LF3LO---5LO6LO7LO------aLO
+```
+
+(states `A … O` = `WrapR GoN Back Adv GoEnd Wrap ToB ToSemi Find Carry Ret2
+RestA ToBar FindKR BackSw`; symbols `0 … a` = `_ | ! ; ? ] u x 1 k h`.)
+
+**Checks.** 1,000 random GCFs (modulus 1–5, `A ≤ 2m + 1`, `B ≤ 4`, a
+quarter of the rows halt rows, `n ≤ 25`): the value of `n` at every reset
+agrees with the reference iteration, and the machine halts exactly when the
+reference reaches a halt row (481 halts, 519 runs past six steps). Three
+FRACTRAN programs compiled to normal form (`[3/2]`, `[9/2]`,
+`[5/6, 1/2, 1/3]`) halt with the right value on every input tried.
+
+**Universality.** Schroeder's table (Appendix A of the manuscript, parsed
+from the converted PDF; not committed) reproduces the paper's example
+`158 → 119 → 251 → 139` (halt), and every one of its 140 continuing rows
+`(a n + b)/c` has nonnegative integer normal-form coefficients
+`A_r = 144a/c`, `B_r = (a r + b)/c` (largest 12,754,584; the table is about
+67 million cells in unary). So the encoder "machine → three-counter program
+→ Schroeder's `c(e, x)` → this tape" makes the 15 × 11 machine a standard
+universal machine whose halt is the GCF's halt row. It is `(15, 11)`, about
+4.3 times the 21 entries of `(7, 3)`. A Lean bridge would be a new
+`GCFWitness` beside the tag bridges: the simulation lemma for one phase-1
+round and one copy pass, an induction for each phase, and Schroeder's
+theorem (Lean 4 + Mathlib, so on the `lean-upstream/` side, as the `(13, 2)`
+is) for the GCF's universality. Not worth writing for this machine.
+
+## 8. Where this leaves the lane
+
+- **No cell moves.** Every non-tag system I could cost needs either a
+  pointer with a restore (GCF, FRACTRAN, Minsky machines: at least the
+  2-tag antichain's 24–36 entries, the built GCF interpreter 91) or engine
+  modes on top of the register (several states per mode). The register is
+  the only program cheap enough for the open cells, and it needs ordered
+  data, which is a queue.
+- **What would change that** **[open]**: a universality theorem for a
+  one-slope GCF, or for GCFs of a fixed small modulus with the coefficients
+  free. Either would put universal machines next to the Collatz-like ones
+  at `(5, 2)`, `(3, 3)`, `(2, 4)`; neither is known, and both look as hard
+  as the Collatz-type problems they sit beside.
+- **Handed on:** `N0`'s generation form (section 6) and the observation
+  that `N0` is the bit queue whenever every 1 meets a run of one, for the
+  `(7, 3)` lane.
