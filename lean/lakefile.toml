@@ -45,6 +45,20 @@ root = "Cores"
 [[lean_lib]]
 name = "M3N2Core"
 
+# The class (4, 2) through its core, as far as the emitted chunks of
+# `Generated.M4N2Core` go: `M4N2Core` builds `Decidability.M4N2.ByCore`, whose
+# theorem assumes the tables the chunks leave open. It rests on `M3N2Core`.
+# Not a default target; the commands are in
+# `decidability/targets/4x2-enumeration.md`.
+[[lean_lib]]
+name = "M4N2Core"
+
+# The class (4, 2) with nothing assumed: `Decidability.M4N2.Class` imports
+# `Generated.M4N2Core.Closed`, which `lake exe enum emit 4 …` writes only when
+# no chunk is a gap or lists a hole. Not a default target.
+[[lean_lib]]
+name = "M4N2Class"
+
 # `lake exe enum plan 3` lists the tables the walk of `Utmost/Enumerate.lean`
 # reaches, with the route that takes each, and `lake exe enum emit 3 …` writes
 # the chunks. Not a default target.

@@ -1,0 +1,13 @@
+# (4, 2) machines that pass by a Lean theorem of their own in place of a
+# certificate; read by `enum emit 4 … proved=`. One machine a line, four fields
+# separated by tabs, as in `2x3-proved.tsv`: the machine in standard format (any
+# machine of its orbit), a decider for it, a proof of `Utmost.MachineDecidedBy`
+# of the two, and the module they are in.
+---0LB_0RC1LA_1RD1RC_1LB1LD	Decidability.M4N2.Hard.Free5.decider	Decidability.M4N2.Hard.Free5.decided	Decidability.M4N2.Hard.Free5
+---1LB_0RC0LA_1RD1RC_1LB1LD	Decidability.M4N2.Hard.Free6.decider	Decidability.M4N2.Hard.Free6.decided	Decidability.M4N2.Hard.Free6
+---1LB_0RC0RB_0LD1RC_1LD1LA	Decidability.M4N2.Hard.Free7.decider	Decidability.M4N2.Hard.Free7.decided	Decidability.M4N2.Hard.Free7
+0LB0LA_1RC1LB_1RD0LA_1RB---	Decidability.M4N2.Hard.M11.decider	Decidability.M4N2.Hard.M11.decided	Decidability.M4N2.Hard.M11
+---0LB_0RC1LD_1LB1RC_1LC1LA	Decidability.M4N2.Hard.M18.decider	Decidability.M4N2.Hard.M18.decided	Decidability.M4N2.Hard.M18
+---1LB_0RC0RB_0RD1RC_1LD1LA	Decidability.M4N2.Hard.M32.decider	Decidability.M4N2.Hard.M32.decided	Decidability.M4N2.Hard.M32
+1LB---_1LC1RD_1LA0RC_1RB0RB	Decidability.M4N2.Hard.M36.decider	Decidability.M4N2.Hard.M36.decided	Decidability.M4N2.Hard.M36
+---0LB_1LC0LC_0LD0LA_1RD1RB	Decidability.M4N2.Hard.M5.decider	Decidability.M4N2.Hard.M5.decided	Decidability.M4N2.Hard.M5
