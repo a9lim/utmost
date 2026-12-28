@@ -221,3 +221,11 @@ length, so it could not reach the exponential walks anyway.
   lose it too: a class that a visit can walk down deterministically (a
   top-down classifier, or a product of both directions) is what these
   sides seem to need, and the family has no such thing.
+
+### 9. The N lane's `--refine` on bounded and linear sides [ran]
+
+The first rank-refine try (section 4) was on six sides that section 7
+puts among the fast or the linear. A second, with the N lane's current
+`refine.py --search` (its blocks, three patterns a machine, 15 s and 250000
+conflicts each, the binary built from its `src/`): six linear and six
+bounded machines, **0 of 12**.
