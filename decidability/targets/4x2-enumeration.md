@@ -418,21 +418,37 @@ machine of the orbit, and the row carries the theorem. `threads=48` for
 `emit` keeps each task's share of the rows small.
 
 **After new witnesses.** A new trail or walk term, a `rank` certificate or a
-theorem for a hole: add its file to the options and emit again at the cuts
-of the run (`decidability/data/4x2-cuts.tsv.gz`, unzipped, and the plan,
-which `plan 4` gives back), then build:
+theorem for a hole: emit again at the cuts of the run
+(`decidability/data/4x2-cuts.tsv.gz`, unzipped; the plan is what `plan 4`
+gives back), with the new files added to the options, then build. As
+`classrun/stageD.sh` does it:
 
-    $E emit 4 $R/plan4.tsv lean Generated.M4N2Core <the options as before, plus the new files> \
-        cuts=$R/cuts.tsv holes=$R/holes.tsv threads=48
-    cd lean && LEAN_NUM_THREADS=18 lake build M4N2Core M4N2Holes
+    python3 decidability/docket4x2/extcert.py --emit decidability/data/4x2-extent-pass.tsv lean
+    python3 decidability/docket4x2/walkwcert.py --emit decidability/data/4x2-walkw-pass.tsv lean
+    (cd lean && LEAN_NUM_THREADS=12 lake build WalkWBatch ExtentBatch)   # peak 32 GB
+    $E emit 4 $R/plan4.tsv $R/pre Generated.M4N2Core <options> cuts=$R/cuts.tsv \
+        heavy-out=$R/heavy2.txt threads=48
+    utmost rank 4 2 --certs $R/heavy2.txt --split-out $R/heavy-proved2.tsv \
+        --lean Generated.M4N2Heavy --lean-root lean
+    $E emit 4 $R/plan4.tsv lean Generated.M4N2Core <options>,$R/heavy-proved2.tsv \
+        cuts=$R/cuts.tsv holes=$R/holes2.tsv threads=48
+    cd lean && LEAN_NUM_THREADS=18 lake build M4N2Core M4N2Holes   # M4N2Class with no hole
 
+with `<options>` the certificate, trail, walk and proved files of the run
+(`certs=…/certs4.txt,…/certs-docket.txt,…/certs30.txt,…/certs30b.txt
+trail=…/trail4.tsv walk=…/walk4.tsv,…/walkK.tsv
+proved=decidability/data/4x2-proved.tsv,decidability/data/4x2-walkw-proved.tsv,decidability/data/4x2-extent-proved.tsv`;
+the rank certificates of the run are `decidability/data/4x2-certs.txt.gz`).
 The emitter writes only the chunks whose rows changed (and the root and
-`Holes`), so Lake rebuilds those chunks, their groups and the theorems: a
-few seconds a chunk. A witness that needs a new kind in
-`Decidability.M4N2.Witness` changes every chunk; a family whose machines
-each have a theorem (as `WalkWBatch` does) comes in by `proved=` without
-that. A witness the kernel turns down: list its machine in a file for
-`drop=`, and its table is a hole again.
+`Holes`), so Lake rebuilds those chunks, their groups and the theorems, at
+some 40 s a chunk on jobe. Each row takes its cheapest witness, so a new
+file that also covers tables already passing moves those to it and
+rewrites their chunks too; cutting a new file down to the holes' orbits
+(by `enum key`) keeps the rewrite to the holes. A witness that needs a new
+kind in `Decidability.M4N2.Witness` changes every chunk; a family whose
+machines each have a theorem (as `WalkWBatch` and `ExtentBatch` do) comes
+in by `proved=` without that. A witness the kernel turns down: list its
+machine in a file for `drop=`, and its table is a hole again.
 
 **A sample and the costs.** `step=1000` plans every thousandth table (4 s);
 `calibrate` writes probes for each kind of row and prints a cost file:
