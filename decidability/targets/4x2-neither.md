@@ -220,6 +220,6 @@ format `--certs` reads, which is what the class run's `certs=` takes.
   certificates in `ctlcerts3/`) and `refine.py --search` (four block patterns,
   to `refine4-all.txt`, `certs4/`) over the N machines left; `release.sh`
   deletes the booking in NOW.md when `refine4-all.txt` ends with `DONE`.
-  Landing what they find: `collect.py`-style one line a machine into
+  Landing what they find: `decidability/docket4x2/collect.py OUT DIRS...` (one line a machine) into
   `4x2-refine-certs.txt`, then `refine.py --emit ...` and `lake build
   RefineBatch`.
