@@ -151,7 +151,16 @@ Logs: [`decidability/targets/4x2-structure.md`](../decidability/targets/4x2-stru
 
 ### Track 2 — Standard universality below the active antichain
 
-- **`(12, 2)`:** Not yet investigated. All 26 entries of `(13, 2)` are used.
+- **`(12, 2)` ([`universality/12x2.md`](../universality/12x2.md)):** All 26
+  entries of `(13, 2)` are used. On its layout twelve states run the parity
+  queue in every way but the halt: a search on whole cycles with the halt
+  tests dropped finds 22 tables of 24 instructions each, and with the halt
+  tests on it exhausts the same space with none. Each of 13 jobs needs a
+  state of its own, and the halt needs `P1` plus the halt itself, so 24 +
+  2 = 26. The double-zero state `F` stays because ais523's pair reader
+  exits leaving a `0 0` beside the delimiter, and a front `0` beside the
+  marker is another. Same shape as `(7, 3)` and `(3, 7)`: a halt-free
+  table, one entry short.
   (Separately, porting `haskallcurry/UTMs`'s `(13, 2)` proof from
   `lean-upstream/` into standalone `lean/` would take ~181 modules / ~19,500
   lines and gain a computable encoder if its layout choice were made

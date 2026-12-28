@@ -1,0 +1,2 @@
+12 states, 864 tests, top named 7
+stopped at the time limit: 25400705245 nodes, 0 tables, 500.0 s

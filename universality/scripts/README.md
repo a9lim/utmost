@@ -77,6 +77,17 @@ speed of `FH73` each runs out in under four minutes and finds none, and
 without the halt the same search finds `FH73`. Usage is at the top of the
 Python file.
 
+## `lab122/`
+
+The parity queue at `(12, 2)` ([`../12x2.md`](../12x2.md)).
+`cyclesearch.c` is a lazy table search whose tests are whole cycles on the
+`(13, 2)`'s layout, judged by the system (register as its prefix XOR, queue
+exact, a pop of the empty queue halting before the next turn); 864 tests.
+Usage at the top of the file; the control in the notes finds the `(13, 2)`
+and four relatives in about 12 s. `flessend.py` tries every `I0` in a table
+without `F` (none ends a push). `out/` holds the run logs, among them the 22
+halt-free twelve-state tables.
+
 ## `lab54pq/`
 
 The parity queue at `(5, 4)` ([`../5x4-parity.md`](../5x4-parity.md)).
