@@ -173,10 +173,17 @@ Logs: [`decidability/targets/4x2-structure.md`](../decidability/targets/4x2-stru
   cannot keep a word in the queue and cannot carry that proof either; `Y37`
   merges the same way ([`13x2.md`](../universality/13x2.md) §7,
   [`strict-device.md`](../universality/strict-device.md)).
-- **`(5, 4)` ([`universality/after-14x2.md`](../universality/after-14x2.md), [`grill/system-5x4.md`](../universality/grill/system-5x4.md)):**
+- **`(5, 4)` ([`universality/after-14x2.md`](../universality/after-14x2.md), [`grill/system-5x4.md`](../universality/grill/system-5x4.md), [`5x4-parity.md`](../universality/5x4-parity.md)):**
   No table fits for Grill Tag or the bit queue: the `(4, 5)` toggle layout
   needs four non-blank symbols, and without it the prefix-XOR register takes
   8 of 20 entries, leaving too little room for a gated append + delete.
+  The parity queue is a state short, not entries: on a prefix-XOR register
+  it wants six states for six jobs that read queue cells (two sweep, two
+  carry the token bit, one returns, one deletes), and each way of sharing a
+  state breaks on a named entry. The cheapest table found, `M64` at
+  `(6, 4)` (22 instructions and the halt), runs the parity queue exactly.
+  Side finding: half pushes (`FH73`) cannot join upstream's theorem as
+  proved, since `L + 2m` is never a power of two (`13x2.md` §6.1).
 - **`(4, 4)` and `(3, 5)`:** Not yet investigated; all 20 entries of `(4, 5)`
   are used.
 - **`(2, 12)` ([`universality/grill/recut-2x12.md`](../universality/grill/recut-2x12.md), [`after-2x13.md`](../universality/after-2x13.md)):**

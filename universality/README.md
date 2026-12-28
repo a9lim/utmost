@@ -50,7 +50,7 @@ machines only need a simulation proof against an intermediate model:
 | `(2, 13)` | 26 | `U✓` | `haskallcurry/UTMs`, Grill Tag (`2x13.md`) | **`(2, 12)`** — all 26 entries used; Grill Tag recuts come up 1 symbol short (`grill/recut-2x12.md`); word queue not costed |
 | `(3, 8)` | 24 | `U★` | Found & proved here, spaced Grill Tag (`3x8.md`) | **`(3, 7)`** — 1 entry short (the halt) on Grill Tag, bit queue, and parity queue; a 20-instr+halt table runs strict Grill Tag, universality open (`after-14x2.md`) |
 | `(4, 5)` | 20 | `U✓` | `haskallcurry/UTMs`, gated bit queue via `WordQueueWitness` (`4x5-machine.md`) | **`(4, 4)`, `(3, 5)`** — all 20 entries used; not yet investigated |
-| `(6, 4)` | 24 | `U` | Neary & Woods (2009), bi-tag (23 instr; literature only) | **`(5, 4)`** — no table fits for Grill Tag or bit queue (`after-14x2.md` §4, `grill/system-5x4.md`) |
+| `(6, 4)` | 24 | `U` | Neary & Woods (2009), bi-tag (23 instr; literature only) | **`(5, 4)`** — no table fits for Grill Tag, bit queue or parity queue (`after-14x2.md` §4, `grill/system-5x4.md`, `5x4-parity.md`) |
 | `(8, 3)` | 24 | `U★` | Found & proved here, reversed-register Grill Tag (`8x3.md`) | **`(7, 3)`** — 1 entry short (the halt) on Grill Tag, bit queue, and parity queue (`grill/recut-7x3.md`, `13x2.md` §6); five 20-instr+halt tables run modified systems, universality open (`after-14x2.md`) |
 | `(13, 2)` | 26 | `U✓` | `haskallcurry/UTMs`, parity-based bit queue, verified via upstream Lean + Mathlib in `lean-upstream/` (`13x2.md`) | **`(12, 2)`** — all 26 entries used; not yet investigated |
 

@@ -77,6 +77,17 @@ speed of `FH73` each runs out in under four minutes and finds none, and
 without the halt the same search finds `FH73`. Usage is at the top of the
 Python file.
 
+## `lab54pq/`
+
+The parity queue at `(5, 4)` ([`../5x4-parity.md`](../5x4-parity.md)).
+`bench.py` (4 s) runs a table on layout M (queue left of a separator `x`,
+register right of it, swept toward the queue) against the reference parity
+queue on 2,000 random cyclic programs, comparing the queue at every turn and
+the halt by command; it holds `M64`, the six-state table (22 instructions and
+the halt). `searchm.c` with `searchm_tests.py` is a lazy search on the same
+layout in the manner of `binary13/tablesearch.c`; usage at the top of the C
+file. Fixed entries are passed as `s,k,w,d,n` arguments (in zsh, `${=FIX}`).
+
 ## `after-14x2/`
 
 The bench behind [`../after-14x2.md`](../after-14x2.md). `strict.py` runs
