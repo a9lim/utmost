@@ -47,8 +47,8 @@ the run up to an escape.
 ## The blank half
 
 A table of `Utmost/Typed.lean` with its first check, `Typed.consB`, and a
-second: `Typed.groundB`, or with `grows` the check with growth, rank and
-strata of `Utmost/Grow.lean`, `Grow.growB`. Of the second check only its conclusion
+second: `Typed.groundB`, or with `grows` the check with growth, potential
+and strata of `Utmost/Grow.lean`, `Grow.growB`. Of the second check only its conclusion
 is used, `Grow.EndsAll`: every visit to a typed word ends unless the table
 says `never`. The walk's own runs on the front cell are not runs inside a
 visit, so the second check says nothing of them, but none is needed: each
@@ -1680,7 +1680,8 @@ theorem wconsistent_of_wconsB {M : TM m n} {tb : WTable m n} {F : Nat}
     of check 2's anchor. The trail is on the right of the front, or with
     `left`, on its left, which is the right of the mirror image. Check 2 of
     the blank half is Typed's, or with `grows` the check of
-    `Utmost/Grow.lean` with the columns `grow`, `rank` and `stratum`. -/
+    `Utmost/Grow.lean` with the columns `grow`, `rank` (the potential) and
+    `stratum`, the cap `cap` on growth bounds and the scale `scale`. -/
 structure Cert (m n : Nat) where
   left : Bool
   btb : Typed.Table m n
@@ -1692,6 +1693,8 @@ structure Cert (m n : Nat) where
   grow : List (List Nat) := []
   rank : List (List Nat) := []
   stratum : List (List Nat) := []
+  cap : Nat := 1
+  scale : Nat := 1
 
 /-- The fuel of the runs on one cell: one more than the triples of cell,
     state and type. -/
@@ -1704,7 +1707,7 @@ def Cert.groundB (M : TM m n) (c : Cert m n) : Bool :=
   match c.grows with
   | false => Typed.groundB M c.btb c.bF c.K
   | true => Grow.growB M c.btb (Grow.growAt c.grow) (Grow.rankAt c.rank) (Grow.rankAt c.stratum)
-    c.bF c.K
+    c.cap c.scale c.bF c.K
 
 theorem Cert.endsAll {M : TM m n} {c : Cert m n} (hC : Typed.Consistent M c.btb c.bF)
     (h : c.groundB M = true) : Grow.EndsAll M c.btb := by

@@ -15,7 +15,8 @@ the columns `nest` and `level` computed as `trailground.py` does, the wall
 half as a `WTable`, each with the pairs of the walk, and the anchor bound.
 Where neither side passes Typed's check 2, the first side whose table passes
 the growth check of `trailgrow.py` gives a certificate with `grows := true`
-and the columns `grow`, `rank` and `stratum` of `Utmost/Grow.lean`.
+and the columns `grow`, `rank` (a potential) and `stratum`, the cap and the
+scale of `Utmost/Grow.lean`.
 The file states for each machine that the checks pass, by `decide +kernel`,
 and that the machine is decided. Nothing is proved here; Lean checks.
 """
@@ -161,15 +162,17 @@ def cert(s, side, grows=False):
     bool_list = lambda bs: lean_list(['true' if b else 'false' for b in bs])
     extra = ''
     if grows:
-        why, nest2, g2, rank2, strat2 = ground2(s, cols=True)
+        why, nest2, g2, pot2, strat2, scale = ground2(s, cols=True)
         assert not why, why
         assert nest2 == nest
-        bgrow = [lean_list([str(g2.get((t, q), 2)) for q in range(m)]) for t in blank]
-        brank = [lean_list([str(rank2.get((t, q), 0)) for q in range(m)]) for t in blank]
+        cap = 6
+        bgrow = [lean_list([str(g2.get((t, q), cap + 1)) for q in range(m)]) for t in blank]
+        brank = [lean_list([str(pot2.get((t, q), 0)) for q in range(m)]) for t in blank]
         bstrat = [lean_list([str(strat2.get((t, q), 0)) for q in range(m)]) for t in blank]
         extra = '\n    grows := true\n    grow := %s\n    rank := %s' % (lean_list(bgrow), lean_list(brank))
         if any(v for v in strat2.values()):
             extra += '\n    stratum := %s' % lean_list(bstrat)
+        extra += '\n    cap := %d\n    scale := %d' % (cap, scale)
     return ('{ left := %s\n    btb := ⟨%s,\n      %s,\n      %s,\n      %s,\n      %s⟩\n'
             '    btop := %s\n    K := %d\n    wtb := ⟨%s,\n      %s,\n      %s⟩\n    wtop := %s%s }') % (
         'true' if side == 'L' else 'false',

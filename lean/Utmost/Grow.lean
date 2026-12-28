@@ -1,45 +1,48 @@
 import Utmost.Typed
 
 /-!
-# Check 2 with growth, rank and strata
+# Check 2 with growth, potential and strata
 
 `decidability/targets/4x2-trail.md`, sections 4 and 5; the prototype is
 `decidability/docket4x2/trailgrow.py`. A second form of the second check of
 `Utmost/Typed.lean`, for the same tables and the same first check, with three
-more columns.
+more columns and two numbers.
 
 Typed's `cond` lets a visit without a nest come only before every visit that
 is not level, since its argument for such a visit is induction on the length
 of the word, and a visit that is not level may lengthen it. Here each visit
-has a bound on how many cells it adds (`grow`: `0`, `1`, or `2` for two or
-more, or no bound), a `rank` and a `stratum`. A visit without a nest made in
+has a bound on how many cells it adds (`grow`, up to a cap `C`; above it, no
+bound), a potential (`rank`) and a `stratum`. A visit without a nest made in
 a run may be in a lower stratum, after any growth: the visits of a lower
-stratum end on words of every length, by induction on the stratum first. In
-the same stratum it may come when the visits before it grew the rest by `0`
-cells (induction on the length), or by `1` with a smaller rank: after a
-growth of one cell the rest is as long as the word the visit began with, so
-the induction is on the length, then on the rank. Strata are what let a
-group of visits that recurse down the word call, on the way back, visits
-that end by themselves, whatever the growth before. With every stratum `0`
-the check is the one with growth and rank alone.
+stratum end on words of every length, by induction on the stratum first.
+Inside a stratum the measure of a visit to a word of at most `L` cells is
+`c * L` plus its potential, `c` the scale. The run of a visit to `ℓ + 1`
+cells makes its visits to the rest, of `ℓ` cells, grown by what the visits
+before added, `S`; such a visit, of potential `p`, is lower in the measure
+when `c * S + p < c + R`, `R` the potential of the visit whose run makes it.
+With `c` above every potential that is `S = 0` with any potential, or
+`S = 1` with a smaller one: induction on the length, then on a rank. A
+smaller `c` also admits `S ≥ 2` where every cycle of visits inside the
+stratum shortens the word; `trailgrow.py` solves for the potential. Strata
+are what let a group of visits that recurse down the word call, on the way
+back, visits that end by themselves, whatever the growth before.
 
 ## The check, `Grows` (boolean `growB`)
 
 `anchor` and `depth` are Typed's. `cond`: in a run the table says ends, a
 visit without a nest is in a lower stratum, or in the same one after a
-growth of `0`, or of `1` with a smaller rank (`condOK`). `grow`: the runs of
-a visit with growth `g ≤ 1` that comes back make visits with growth at most
-`1`, adding up to at most `g`, or for a blank word (a blank cell before a
+growth `S ≤ C` that lowers the measure (`condOK`). `grow`: the runs of a
+visit with growth `g ≤ C` that comes back make visits with growth at most
+`C`, adding up to at most `g`, or for a blank word (a blank cell before a
 rest of type `0`) to at most `g - 1`, unless they add nothing and leave a
 blank on the cell.
 
-`grow_len`: a visit with growth `g ≤ 1` to a word of at most `ℓ` cells that
+`grow_len`: a visit with growth `g ≤ C` to a word of at most `ℓ` cells that
 comes back leaves one of at most `ℓ + g`, by induction on the steps.
 `ends_of_len`: a visit ends where the table says it does, by induction on
-the stratum, the length and the rank. `lemma2g`: with both checks a visit to
-a typed word ends unless the table says `never`, as `Typed.lemma2`.
-`EndsAll` is that conclusion, which is all `Utmost/Trail.lean` needs of a
-check 2.
+the stratum, then on the measure. `lemma2g`: with both checks a visit to a
+typed word ends unless the table says `never`, as `Typed.lemma2`. `EndsAll`
+is that conclusion, which is all `Utmost/Trail.lean` needs of a check 2.
 
 Nothing in `Typed.lean` changes; `ends_of_nest` and the case of the empty
 word are restated here for `Grows`.
@@ -97,9 +100,9 @@ def endOK (G : Nat) (z : Bool) (S : Nat) (w : Fin n) : Bool :=
   | false => decide (S ≤ G)
 
 /-- Follow the run on the first cell for up to `k` instructions: every visit
-    to the rest has growth at most `1`, and where the run comes back,
-    `endOK G z` holds of it. -/
-def gwalk (M : TM m n) (tb : Table m n) (gr : Nat → Fin m → Nat) (G : Nat) (z : Bool) :
+    to the rest has a growth bound (at most the cap `C`), and where the run
+    comes back, `endOK G z` holds of it. -/
+def gwalk (M : TM m n) (tb : Table m n) (gr : Nat → Fin m → Nat) (C G : Nat) (z : Bool) :
     Nat → Nat → Fin n → Fin m → Nat → Bool
   | 0, _, _, _, _ => false
   | k + 1, S, c, s, t =>
@@ -109,38 +112,42 @@ def gwalk (M : TM m n) (tb : Table m n) (gr : Nat → Fin m → Nat) (G : Nat) (
       match d with
       | .L => endOK G z S w
       | .R =>
-        tb.entAt t r && decide (gr t r ≤ 1) &&
+        tb.entAt t r && decide (gr t r ≤ C) &&
           match tb.ansAt t r with
           | .halts => true
           | .never => true
-          | .returns s2 t2 => gwalk M tb gr G z k (S + gr t r) w s2 t2
+          | .returns s2 t2 => gwalk M tb gr C G z k (S + gr t r) w s2 t2
 
-theorem gwalk_L {M : TM m n} {tb : Table m n} {gr : Nat → Fin m → Nat} {G : Nat} {z : Bool}
+theorem gwalk_L {M : TM m n} {tb : Table m n} {gr : Nat → Fin m → Nat} {C G : Nat} {z : Bool}
     {k S : Nat} {c w : Fin n} {s r : Fin m} {t : Nat} (h : M.trans s c = .step w .L r) :
-    gwalk M tb gr G z (k + 1) S c s t = endOK G z S w := by
+    gwalk M tb gr C G z (k + 1) S c s t = endOK G z S w := by
   simp only [gwalk, h]
 
-theorem gwalk_R {M : TM m n} {tb : Table m n} {gr : Nat → Fin m → Nat} {G : Nat} {z : Bool}
+theorem gwalk_R {M : TM m n} {tb : Table m n} {gr : Nat → Fin m → Nat} {C G : Nat} {z : Bool}
     {k S : Nat} {c w : Fin n} {s r : Fin m} {t : Nat} (h : M.trans s c = .step w .R r) :
-    gwalk M tb gr G z (k + 1) S c s t =
-      (tb.entAt t r && decide (gr t r ≤ 1) &&
+    gwalk M tb gr C G z (k + 1) S c s t =
+      (tb.entAt t r && decide (gr t r ≤ C) &&
         match tb.ansAt t r with
         | .halts => true
         | .never => true
-        | .returns s2 t2 => gwalk M tb gr G z k (S + gr t r) w s2 t2) := by
+        | .returns s2 t2 => gwalk M tb gr C G z k (S + gr t r) w s2 t2) := by
   simp only [gwalk, h]
 
-/-- The condition on the visits of a run of a visit of rank `R` in stratum
-    `σ`: a visit without a nest is in a lower stratum, or in the same one
-    after a growth of `0`, or of `1` with a smaller rank. -/
-def condOK (tb : Table m n) (rk st : Nat → Fin m → Nat) (R σ : Nat) (S : Nat) (t : Nat)
+/-- The condition on the visits of a run of a visit of potential `R` in
+    stratum `σ`, with the cap `C` and the scale `c`: a visit without a nest
+    is in a lower stratum, or in the same one after a growth `S ≤ C` with
+    `c * S` plus its potential below `c` plus `R`. The measure of a visit to
+    a word of at most `ℓ` cells is `c * ℓ` plus its potential: the run of a
+    visit to `ℓ + 1` cells makes visits to the rest, of `ℓ` cells, grown by
+    `S`, so this is the measure falling. -/
+def condOK (tb : Table m n) (rk st : Nat → Fin m → Nat) (C c R σ : Nat) (S : Nat) (t : Nat)
     (r : Fin m) : Bool :=
   (tb.nestAt t r).isSome || decide (st t r < σ) ||
-    (decide (st t r = σ) && (decide (S = 0) || (decide (S = 1) && decide (rk t r < R))))
+    (decide (st t r = σ) && decide (S ≤ C) && decide (c * S + rk t r < c + R))
 
-/-- Check 2 with growth, rank and stratum. `anchor` and `depth` are those
-    of `Typed.Grounded`. -/
-structure Grows (M : TM m n) (tb : Table m n) (gr rk st : Nat → Fin m → Nat) (F K : Nat) :
+/-- Check 2 with growth, potential and stratum, under the cap `C` and the
+    scale `c`. `anchor` and `depth` are those of `Typed.Grounded`. -/
+structure Grows (M : TM m n) (tb : Table m n) (gr rk st : Nat → Fin m → Nat) (C c F K : Nat) :
     Prop where
   anchor : ∀ q, tb.entAt 0 q = true → tb.ansAt 0 q ≠ .never →
     (vrun M K q (start ([] : List (Fin n))) = .halt ∨
@@ -153,10 +160,10 @@ structure Grows (M : TM m n) (tb : Table m n) (gr rk st : Nat → Fin m → Nat)
       | none => false) F false x q t0 = true
   cond : ∀ (t0 : Nat) (x : Fin n) (t : Nat) (q : Fin m), tb.stepAt t0 x = some t →
     tb.entAt t q = true → tb.ansAt t q ≠ .never →
-    cwalk M tb gr (condOK tb rk st (rk t q) (st t q)) F 0 x q t0 = true
+    cwalk M tb gr (condOK tb rk st C c (rk t q) (st t q)) F 0 x q t0 = true
   grow : ∀ (t0 : Nat) (x : Fin n) (t : Nat) (q : Fin m), tb.stepAt t0 x = some t →
-    tb.entAt t q = true → gr t q ≤ 1 → (∃ r t', tb.ansAt t q = .returns r t') →
-    gwalk M tb gr (gr t q) (decide (x = blank n) && decide (t0 = 0)) F 0 x q t0 = true
+    tb.entAt t q = true → gr t q ≤ C → (∃ r t', tb.ansAt t q = .returns r t') →
+    gwalk M tb gr C (gr t q) (decide (x = blank n) && decide (t0 = 0)) F 0 x q t0 = true
 
 /-! ## Following a run with a count of cells added -/
 
@@ -244,12 +251,12 @@ theorem cfollow {M : TM m n} {tb : Table m n} (hL : ∀ N, L M tb N) (gr : Nat �
 /-- Following a run on the first cell that comes back, when its visits have
     growth at most `1`: the rest grows by what they add. -/
 theorem grow_track {M : TM m n} {tb : Table m n} (hL : ∀ N, L M tb N) (gr : Nat → Fin m → Nat)
-    (G : Nat) (z : Bool) (ℓ : Nat) :
+    (C G : Nat) (z : Bool) (ℓ : Nat) :
     ∀ N, (∀ N', N' < N → ∀ (u : List (Fin n)) (t' : Nat) (r r2 : Fin m) (u' : List (Fin n))
-        (ℓ' : Nat), typeOf tb u = some t' → tb.entAt t' r = true → gr t' r ≤ 1 →
+        (ℓ' : Nat), typeOf tb u = some t' → tb.entAt t' r = true → gr t' r ≤ C →
         vrun M N' r (start u) = .back r2 u' → Len u ℓ' → Len u' (ℓ' + gr t' r)) →
       ∀ (k S : Nat) (c : Fin n) (s : Fin m) (t0 : Nat) (v : List (Fin n)) (r : Fin m)
-        (w' : List (Fin n)), gwalk M tb gr G z k S c s t0 = true → typeOf tb v = some t0 →
+        (w' : List (Fin n)), gwalk M tb gr C G z k S c s t0 = true → typeOf tb v = some t0 →
         Len v (ℓ + S) → vrun M N s ⟨[], c, v⟩ = .back r w' →
         ∃ cf vf S', w' = cf :: vf ∧ Len vf (ℓ + S') ∧ endOK G z S' cf = true := by
   intro N
@@ -302,12 +309,12 @@ theorem grow_track {M : TM m n} {tb : Table m n} (hL : ∀ N, L M tb N) (gr : Na
               exact ih (N1 - (j + 1)) (by omega) (fun N' hN' => hgr N' (by omega))
                 k1 _ w r2 t2 v' r w' hrest hv2 hlen' hrun
 
-/-- A visit with growth `g ≤ 1` that comes back adds at most `g` cells to the
+/-- A visit with growth `g ≤ C` that comes back adds at most `g` cells to the
     word: one of at most `ℓ` cells becomes one of at most `ℓ + g`. -/
-theorem grow_len {M : TM m n} {tb : Table m n} {gr rk st : Nat → Fin m → Nat} {F K : Nat}
-    (hC : Consistent M tb F) (hG : Grows M tb gr rk st F K) :
+theorem grow_len {M : TM m n} {tb : Table m n} {gr rk st : Nat → Fin m → Nat} {C c F K : Nat}
+    (hC : Consistent M tb F) (hG : Grows M tb gr rk st C c F K) :
     ∀ (N : Nat) (w : List (Fin n)) (t : Nat) (q r : Fin m) (w' : List (Fin n)) (ℓ : Nat),
-      typeOf tb w = some t → tb.entAt t q = true → gr t q ≤ 1 →
+      typeOf tb w = some t → tb.entAt t q = true → gr t q ≤ C →
       vrun M N q (start w) = .back r w' → Len w ℓ → Len w' (ℓ + gr t q) := by
   intro N
   induction N using Nat.strongRecOn with
@@ -324,7 +331,7 @@ theorem grow_len {M : TM m n} {tb : Table m n} {gr rk st : Nat → Fin m → Nat
       exact hlen i hi
     have hih : ∀ N', N' < N → ∀ (u : List (Fin n)) (t' : Nat) (r r2 : Fin m)
         (u' : List (Fin n)) (ℓ' : Nat), typeOf tb u = some t' → tb.entAt t' r = true →
-        gr t' r ≤ 1 → vrun M N' r (start u) = .back r2 u' → Len u ℓ' → Len u' (ℓ' + gr t' r) :=
+        gr t' r ≤ C → vrun M N' r (start u) = .back r2 u' → Len u ℓ' → Len u' (ℓ' + gr t' r) :=
       fun N' hN' u t' r r2 u' ℓ' => ih N' hN' u t' r r2 u' ℓ'
     cases ℓ with
     | zero =>
@@ -335,7 +342,7 @@ theorem grow_len {M : TM m n} {tb : Table m n} {gr rk st : Nat → Fin m → Nat
         rw [Bool.and_eq_true]
         exact ⟨decide_eq_true hx, decide_eq_true ht0⟩
       rw [hz] at hgw
-      obtain ⟨cf, vf, S', e, hvf, hend⟩ := grow_track (lemma1 hC) gr (gr t q) true 0 N hih
+      obtain ⟨cf, vf, S', e, hvf, hend⟩ := grow_track (lemma1 hC) gr C (gr t q) true 0 N hih
         F 0 x q t0 v r w' hgw hv hv0 hrun
       rw [e]
       have hend' : ((decide (S' = 0) && decide (cf = blank n)) || decide (S' + 1 ≤ gr t q)) =
@@ -349,7 +356,7 @@ theorem grow_len {M : TM m n} {tb : Table m n} {gr rk st : Nat → Fin m → Nat
         exact len_mono (len_cons_succ hvf) (by omega)
     | succ ℓ1 =>
       have hv1 : Len v (ℓ1 + 0) := fun i hi => hlen' (i + 1) (by omega)
-      obtain ⟨cf, vf, S', e, hvf, hend⟩ := grow_track (lemma1 hC) gr (gr t q) _ ℓ1 N hih
+      obtain ⟨cf, vf, S', e, hvf, hend⟩ := grow_track (lemma1 hC) gr C (gr t q) _ ℓ1 N hih
         F 0 x q t0 v r w' hgw hv hv1 hrun
       rw [e]
       have := endOK_le hend
@@ -359,8 +366,8 @@ theorem grow_len {M : TM m n} {tb : Table m n} {gr rk st : Nat → Fin m → Nat
 
 /-- `Typed.ends_of_nest` for `Grows`: a visit with a nest ends, where the
     table says it does. -/
-theorem ends_of_nest {M : TM m n} {tb : Table m n} {gr rk st : Nat → Fin m → Nat} {F K : Nat}
-    (hC : Consistent M tb F) (hG : Grows M tb gr rk st F K) :
+theorem ends_of_nest {M : TM m n} {tb : Table m n} {gr rk st : Nat → Fin m → Nat} {C c F K : Nat}
+    (hC : Consistent M tb F) (hG : Grows M tb gr rk st C c F K) :
     ∀ (d : Nat) (w : List (Fin n)) (t : Nat) (q : Fin m), typeOf tb w = some t →
       tb.entAt t q = true → tb.ansAt t q ≠ .never → tb.nestAt t q = some d →
       Ends M q (start w) := by
@@ -388,8 +395,8 @@ theorem ends_of_nest {M : TM m n} {tb : Table m n} {gr rk st : Nat → Fin m →
 
 /-- The visits of the empty word (and so of any blank word) that the table
     says end do end: the anchor, as in `Typed.ends_of_len`. -/
-theorem ends_of_blank {M : TM m n} {tb : Table m n} {gr rk st : Nat → Fin m → Nat} {F K : Nat}
-    (hC : Consistent M tb F) (hG : Grows M tb gr rk st F K) (w : List (Fin n)) (t : Nat) (q : Fin m)
+theorem ends_of_blank {M : TM m n} {tb : Table m n} {gr rk st : Nat → Fin m → Nat} {C c F K : Nat}
+    (hC : Consistent M tb F) (hG : Grows M tb gr rk st C c F K) (w : List (Fin n)) (t : Nat) (q : Fin m)
     (hw : typeOf tb w = some t) (hent : tb.entAt t q = true) (hans : tb.ansAt t q ≠ .never)
     (hlen : Len w 0) : Ends M q (start w) := by
   have ht : t = 0 := type_of_blank hC.zero w t hlen hw
@@ -442,60 +449,55 @@ theorem ends_of_blank {M : TM m n} {tb : Table m n} {gr rk st : Nat → Fin m �
         rw [e, hvw] at h1
         exact nomatch h1
 
-/-- A visit in stratum `σ` to a typed word of at most `ℓ` cells ends, where
-    the table says it does. By induction on `σ`, then on `ℓ`, and for `ℓ + 1`
-    on the rank. -/
-theorem ends_of_len {M : TM m n} {tb : Table m n} {gr rk st : Nat → Fin m → Nat} {F K : Nat}
-    (hC : Consistent M tb F) (hG : Grows M tb gr rk st F K) :
-    ∀ (σ ℓ : Nat) (w : List (Fin n)) (t : Nat) (q : Fin m), st t q = σ → typeOf tb w = some t →
-      tb.entAt t q = true → tb.ansAt t q ≠ .never → Len w ℓ → Ends M q (start w) := by
+/-- A visit in stratum `σ` to a typed word of at most `L` cells ends, where
+    the table says it does. By induction on `σ`, then on `c * L` plus the
+    potential of the visit. -/
+theorem ends_of_len {M : TM m n} {tb : Table m n} {gr rk st : Nat → Fin m → Nat} {C c F K : Nat}
+    (hC : Consistent M tb F) (hG : Grows M tb gr rk st C c F K) :
+    ∀ (σ N L : Nat) (w : List (Fin n)) (t : Nat) (q : Fin m), st t q = σ → c * L + rk t q = N →
+      typeOf tb w = some t → tb.entAt t q = true → tb.ansAt t q ≠ .never → Len w L →
+      Ends M q (start w) := by
   intro σ
   induction σ using Nat.strongRecOn with
   | _ σ ihσ =>
-  intro ℓ
-  induction ℓ with
-  | zero => exact fun w t q _ hw hent hans hlen => ends_of_blank hC hG w t q hw hent hans hlen
-  | succ ℓ ih =>
-    suffices h : ∀ (R : Nat) (w : List (Fin n)) (t : Nat) (q : Fin m), rk t q = R → st t q = σ →
-        typeOf tb w = some t → tb.entAt t q = true → tb.ansAt t q ≠ .never →
-        Len w (ℓ + 1) → Ends M q (start w) from
-      fun w t q hσ hw hent hans hlen => h _ w t q rfl hσ hw hent hans hlen
-    intro R
-    induction R using Nat.strongRecOn with
-    | _ R ihR =>
-      intro w t q hR hσ hw hent hans hlen
-      obtain ⟨x, v, t0, hv, hst, hsw, hget⟩ := decomp hC.zero hw
-      have hv1 : Len v ℓ := fun i hi => by
-        have h1 := hlen (i + 1) (by omega)
-        rw [hget (i + 1)] at h1
-        exact h1
-      rw [hsw]
-      refine cfollow (lemma1 hC) gr _ (fun S u => S ≤ 1 → Len u (ℓ + S)) ?_ ?_ F 0 x q t0 v
-        (hG.cond t0 x t q hst hent hans) hv (fun _ => hv1)
-      · intro S u t' r hP hu hent' hok hans'
-        have hok' : ((tb.nestAt t' r).isSome || decide (st t' r < st t q) ||
-            (decide (st t' r = st t q) &&
-              (decide (S = 0) || (decide (S = 1) && decide (rk t' r < rk t q))))) = true := hok
-        cases hn : tb.nestAt t' r with
-        | some d => exact ends_of_nest hC hG d u t' r hu hent' hans' hn
-        | none =>
-          rw [hn] at hok'
-          simp only [Option.isSome_none, Bool.false_or, Bool.or_eq_true, Bool.and_eq_true,
-            decide_eq_true_eq] at hok'
-          rw [hσ, hR] at hok'
-          rcases hok' with hlt | ⟨heq, h0 | ⟨h1, hlt⟩⟩
-          · exact ihσ _ hlt u.length u t' r rfl hu hent' hans'
-              fun _ hi => getD_of_length_le _ _ _ hi
-          · subst h0
-            exact ih u t' r heq hu hent' hans' (hP (Nat.zero_le _))
-          · subst h1
-            exact ihR (rk t' r) hlt u t' r rfl heq hu hent' hans' (hP (Nat.le_refl _))
-      · intro S u t' r N s2 u' hP hu hent' _ hb hS
-        have h1 : S ≤ 1 := by omega
-        have h2 : gr t' r ≤ 1 := by omega
-        have := grow_len hC hG N u t' r s2 u' (ℓ + S) hu hent' h2 hb (hP h1)
-        rw [Nat.add_assoc] at this
-        exact this
+  intro N
+  induction N using Nat.strongRecOn with
+  | _ N ihN =>
+  intro L w t q hσ hN hw hent hans hlen
+  cases L with
+  | zero => exact ends_of_blank hC hG w t q hw hent hans hlen
+  | succ ℓ =>
+    obtain ⟨x, v, t0, hv, hst, hsw, hget⟩ := decomp hC.zero hw
+    have hv1 : Len v ℓ := fun i hi => by
+      have h1 := hlen (i + 1) (by omega)
+      rw [hget (i + 1)] at h1
+      exact h1
+    rw [hsw]
+    refine cfollow (lemma1 hC) gr _ (fun S u => S ≤ C → Len u (ℓ + S)) ?_ ?_ F 0 x q t0 v
+      (hG.cond t0 x t q hst hent hans) hv (fun _ => hv1)
+    · intro S u t' r hP hu hent' hok hans'
+      have hok' : ((tb.nestAt t' r).isSome || decide (st t' r < st t q) ||
+          (decide (st t' r = st t q) && decide (S ≤ C) &&
+            decide (c * S + rk t' r < c + rk t q))) = true := hok
+      cases hn : tb.nestAt t' r with
+      | some d => exact ends_of_nest hC hG d u t' r hu hent' hans' hn
+      | none =>
+        rw [hn] at hok'
+        simp only [Option.isSome_none, Bool.false_or, Bool.or_eq_true, Bool.and_eq_true,
+          decide_eq_true_eq] at hok'
+        rw [hσ] at hok'
+        rcases hok' with hlt | ⟨⟨heq, hSC⟩, hμ⟩
+        · exact ihσ _ hlt _ u.length u t' r rfl rfl hu hent' hans'
+            fun _ hi => getD_of_length_le _ _ _ hi
+        · refine ihN (c * (ℓ + S) + rk t' r) ?_ (ℓ + S) u t' r heq rfl hu hent' hans' (hP hSC)
+          rw [← hN, Nat.mul_add, Nat.mul_add, Nat.mul_one]
+          omega
+    · intro S u t' r N' s2 u' hP hu hent' _ hb hS
+      have h1 : S ≤ C := by omega
+      have h2 : gr t' r ≤ C := by omega
+      have := grow_len hC hG N' u t' r s2 u' (ℓ + S) hu hent' h2 hb (hP h1)
+      rw [Nat.add_assoc] at this
+      exact this
 
 /-- Every visit to a typed word, in a state that may enter its type, ends
     unless the table says `never`: what `Typed.lemma2` and `lemma2g` say. -/
@@ -503,11 +505,11 @@ def EndsAll (M : TM m n) (tb : Table m n) : Prop :=
   ∀ (w : List (Fin n)) (t : Nat) (q : Fin m), typeOf tb w = some t → tb.entAt t q = true →
     tb.ansAt t q ≠ .never → Ends M q (start w)
 
-/-- Lemma 2 with growth, rank and strata. -/
-theorem lemma2g {M : TM m n} {tb : Table m n} {gr rk st : Nat → Fin m → Nat} {F K : Nat}
-    (hC : Consistent M tb F) (hG : Grows M tb gr rk st F K) : EndsAll M tb :=
+/-- Lemma 2 with growth, potential and strata. -/
+theorem lemma2g {M : TM m n} {tb : Table m n} {gr rk st : Nat → Fin m → Nat} {C c F K : Nat}
+    (hC : Consistent M tb F) (hG : Grows M tb gr rk st C c F K) : EndsAll M tb :=
   fun w t q hw hent hans =>
-    ends_of_len hC hG (st t q) w.length w t q rfl hw hent hans fun _ hi =>
+    ends_of_len hC hG (st t q) _ w.length w t q rfl rfl hw hent hans fun _ hi =>
       getD_of_length_le _ _ _ hi
 
 theorem endsAll_of_grounded {M : TM m n} {tb : Table m n} {F K : Nat}
@@ -517,13 +519,14 @@ theorem endsAll_of_grounded {M : TM m n} {tb : Table m n} {F K : Nat}
 /-! ## The check as a boolean -/
 
 /-- The columns as lists indexed by type, as a certificate gives them: a
-    missing growth is `2` (no bound), a missing rank or stratum `0`. -/
+    missing growth is `2` (no bound under the cap `1`), a missing potential
+    or stratum `0`. -/
 def growAt (gr : List (List Nat)) (t : Nat) (q : Fin m) : Nat := (gr.getD t []).getD q.val 2
 
 def rankAt (rk : List (List Nat)) (t : Nat) (q : Fin m) : Nat := (rk.getD t []).getD q.val 0
 
-/-- Check 2 with growth, rank and strata, as a boolean. -/
-def growB (M : TM m n) (tb : Table m n) (gr rk st : Nat → Fin m → Nat) (F K : Nat) : Bool :=
+/-- Check 2 with growth, potential and strata, as a boolean. -/
+def growB (M : TM m n) (tb : Table m n) (gr rk st : Nat → Fin m → Nat) (C c F K : Nat) : Bool :=
   ((List.finRange m).all fun q => !tb.entAt 0 q || (tb.ansAt 0 q).isNever ||
       match vrun M K q (start ([] : List (Fin n))) with
       | .halt => true
@@ -536,12 +539,12 @@ def growB (M : TM m n) (tb : Table m n) (gr rk st : Nat → Fin m → Nat) (F K 
             match tb.nestAt t' r with
             | some d' => decide (d' < d)
             | none => false) F false x q t0) &&
-        cwalk M tb gr (condOK tb rk st (rk t q) (st t q)) F 0 x q t0)) &&
-  (forAll tb fun t0 x t q => !decide (gr t q ≤ 1) || !(tb.ansAt t q).isReturns ||
-      gwalk M tb gr (gr t q) (decide (x = blank n) && decide (t0 = 0)) F 0 x q t0)
+        cwalk M tb gr (condOK tb rk st C c (rk t q) (st t q)) F 0 x q t0)) &&
+  (forAll tb fun t0 x t q => !decide (gr t q ≤ C) || !(tb.ansAt t q).isReturns ||
+      gwalk M tb gr C (gr t q) (decide (x = blank n) && decide (t0 = 0)) F 0 x q t0)
 
-theorem grows_of_growB {M : TM m n} {tb : Table m n} {gr rk st : Nat → Fin m → Nat} {F K : Nat}
-    (h : growB M tb gr rk st F K = true) : Grows M tb gr rk st F K := by
+theorem grows_of_growB {M : TM m n} {tb : Table m n} {gr rk st : Nat → Fin m → Nat} {C c F K : Nat}
+    (h : growB M tb gr rk st C c F K = true) : Grows M tb gr rk st C c F K := by
   unfold growB at h
   rw [Bool.and_eq_true, Bool.and_eq_true] at h
   obtain ⟨⟨hA, hD⟩, hV⟩ := h

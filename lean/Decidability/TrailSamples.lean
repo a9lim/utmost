@@ -163,7 +163,8 @@ def m3_cert : Trail.Cert 4 2 :=
     wtop := [true, true, true, true, false, false, false, true, false, false, false, true, false, false, false, true]
     grows := true
     grow := [[0, 1, 0, 2], [1, 0, 0, 2], [0, 0, 1, 2]]
-    rank := [[0, 0, 0, 0], [0, 0, 0, 0], [0, 0, 1, 0]] }
+    rank := [[0, 0, 0, 0], [0, 0, 0, 0], [0, 0, 1, 0]]
+    scale := 2 }
 
 theorem m3_check : Trail.check m3 m3_cert = true := by
   decide +kernel

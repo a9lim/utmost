@@ -7,10 +7,12 @@ lengthen the word. Here each visit gets a bound on how many cells it can add
 to the word (the least fixed point, capped at 6), and the visits without a
 nest are cut into strata, the strongly connected components of the graph of
 calls among them, numbered callee first. A call to a lower stratum is free; a
-call inside the stratum may come after visits that added nothing, or one cell
-if it is lower in an order on visits (no cycle among those constraints inside
-a stratum): induction on the stratum, the length, then that order. Lean:
-`lean/Utmost/Grow.lean`, which `trailcert.py` writes certificates for.
+call inside the stratum after visits that added S cells (S at most the cap)
+needs the measure c * (length) + potential to fall: pot(k) - pot(call) >=
+c * (S - 1) + 1, solvable (c the size of the largest stratum) exactly when
+every cycle of calls inside a stratum shortens the word. Induction on the
+stratum, then on that measure. Lean: `lean/Utmost/Grow.lean`, which
+`trailcert.py` writes certificates for.
 
     trailgrow.py FILE [LIMIT]     FILE one machine a line, first field the spec
 """
@@ -111,50 +113,41 @@ def ground2(s, CAP=6, cols=False):
     for k in sorted(keys):
         if k not in index:
             scc(k)
-    # inside a stratum: S == 0 free; S == 1 needs rank(call) < rank(k); else fail
-    edges = {k: set() for k in keys}
+    # inside a stratum: a call after a growth S <= CAP needs
+    # pot(k) - pot(call) >= c * (S - 1) + 1; longest paths (Bellman-Ford)
+    sizes = {}
+    for k in keys:
+        sizes[stratum[k]] = sizes.get(stratum[k], 0) + 1
+    c = max(sizes.values()) if sizes else 1
+    cons = []
     for k, cl, S in calls:
         if stratum[cl] < stratum[k]:
             continue
         assert stratum[cl] == stratum[k]
-        if S == 1:
-            edges[k].add(cl)
-        elif S >= 2:
+        if S > CAP:
             why.add('grow')
-    # acyclic?
-    state = {}
-    def dfs(u):
-        state[u] = 1
-        for v in edges[u]:
-            if state.get(v) == 1:
-                return False
-            if v not in state and not dfs(v):
-                return False
-        state[u] = 2
-        return True
-    for k in keys:
-        if k not in state and not dfs(k):
-            why.add('rank-cycle')
+        else:
+            cons.append((k, cl, c * (S - 1) + 1))
+    pot = {k: 0 for k in keys}
+    for _ in range(len(keys) + 1):
+        changed = False
+        for k, cl, w in cons:
+            if pot[cl] + w > pot[k]:
+                pot[k] = pot[cl] + w
+                changed = True
+        if not changed:
             break
+    if changed:
+        why.add('cycle')
     for q in range(s.m):
         if (0, q) in s.ans and s.ans[(0, q)][0] != 'N':
             r = s.v(q, (), BLANK)
             if r[0] == 'N':
                 why.add('anchor')
     if cols:
-        # what trailcert.py emits for lean/Utmost/Grow.lean: the growth capped
-        # at 2 (2: two cells or more, or unbounded; the checks only tell 0, 1
-        # and more apart), a rank falling along every edge (longest path), and
-        # the strata
-        rank = {}
-        def rk(u):
-            if u not in rank:
-                rank[u] = 1 + max(rk(v) for v in edges[u]) if edges[u] else 0
-            return rank[u]
-        if 'rank-cycle' not in why:
-            for k in keys:
-                rk(k)
-        return sorted(why), nest, {k: min(v, 2) for k, v in g.items()}, rank, stratum
+        # what trailcert.py emits for lean/Utmost/Grow.lean: the growth (CAP + 1
+        # for none within the cap), the potential, the strata and the scale c
+        return sorted(why), nest, {k: min(v, CAP + 1) for k, v in g.items()}, pot, stratum, c
     return sorted(why)
 
 if __name__ == '__main__':

@@ -257,3 +257,14 @@ like `WalkBatch`), and the growth check of section 4 in Lean.
   `stratum` column (default `0`) put it in Lean [lean], the first 38 such
   certificates pass the kernel in 3.6 s, and that machine is `m4` of
   `TrailSamples.lean`. `trailgrow.py`'s `ground2` is now this check.
+- The pass list with strata [ran] (the 291 `grow` rows and 2,058 failures
+  reclassified, 5.9 min): 4,045 of the 5,836 pass, 3,487 by Typed's check 2
+  and 558 by the stratified growth check (267 more than without strata); 511
+  of the 558 and 2,851 of the 3,487 are not in the walk list. Trail or walk:
+  4,331; the residue would be 1,505. Emitted as 81 parts of 50 (38 s).
+- What strata do not take [hand]: in `---0LB_0LC0LB_1RD1LC_1RC1RA` the visits
+  in `B` and `C` are one component, because type `0` holds `11 11 …` as well
+  as blanks and the run of `(0, B)` on a blank cell before such a rest calls
+  `(0, C)`; the cycle `(0, C)` to `(0, B)` (after a growth of two or more) to
+  `(0, C)` (one cell shorter) has no measure in the length. Whether such a
+  word ever occurs is what the table cannot say.
