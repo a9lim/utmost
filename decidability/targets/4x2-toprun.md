@@ -94,3 +94,97 @@ certificates are plain Extent certificates (`Generated.ExtentGrow.Part<p>`,
 chunk invalidated. `lake build ExtentGrowBatch`: 2 parts, 10 s and 18 s on
 the Mac. `#print axioms` on `g1_decided` to `g4_decided`: `propext`,
 `Quot.sound`.
+
+### 5. Why learnt classes do not scale here: the growth congruence is not finite [ran]
+
+`conv.py`, `conv2.py` (scratch): the growth-labelled RPNI on 100, 300,
+1,000 and 3,000 sampled tails (length up to 60). On
+`---1LB_1RC1LD_1RD0RC_1LB0LA` R: 23, 35, 60, 75 classes; on
+`---0LB_0LC1LB_1LA0RD_1RD1RC` R: 40, 85, 144, 269. Labels of growth alone
+(no return states, growth capped at 1 or 2) do no better (20, 36, 56, 76
+and 20, 39, 61, 154). The class counts do not settle as the sample grows,
+so "does the visit from q on this suffix grow" is not a regular property of
+the suffix on these sides, or not one RPNI finds: classes precise enough
+for the table's growth bounds do not exist at a size the table can carry.
+The four of section 1 are the sides where they happened to.
+
+Far-end classes (the last j cells exactly, j up to 4, times "a 0 has been
+read" or the top cell; `fardfa.py`, `fartry.py`) on the first 16 open
+sides, K 3 and 5, weights none, 1s, 0s: nothing; nearly every candidate
+"a sub-visit after unbounded growth".
+
+**What the second sub-visit really does** (`over.py`, scratch), on
+`---1LB_1RC1LD_1RD0RC_1LB0LA` R (mirrored: `C` on `1 X` writes 0 and visits
+`C` on `X`; back in `B` it visits `C` again on what that left; `D` is one
+step). The overshoot of a sub-visit is the deepest cell it reaches less the
+extent of its word. Over pairs of consecutive sub-visits of one cell on 300
+tails: when the first stops short of the end (overshoot -16 to -2, growth
+0) the second runs to the end and grows by 1; when the first reaches the
+end and grows by 1, the second stops 8 to 11 cells short. The growth before
+the second is at most 1, and the total of the two at most 1, but which of
+the two grows depends on where the first stopped, a position the classes
+would have to carry relative to the far end. That is the relation the
+table loses: it composes the two bounds as if both could grow.
+
+**Which order the second sub-visit descends in** (`orders.py`): over every
+sub-visit that is not the first of its cell, on 200 tails of each of the 78
+open sides, the word below against the parent's word. Shortlex from the far
+end (extent, then cells from the deepest, 1 above 0: the word as a binary
+number, deeper cells worth more) falls on every such sub-visit on 13 sides
+and on more than 90% of them on 20 more; on the real counters it never
+does (they count up). Shortlex from the top falls on every one on 9 sides.
+So on many sides the visits are, in value, decrements of a binary number
+written deepest-digit-last, which is a measure that no growth bound is
+needed for; but it compares the second sub-visit's word with the parent's
+shifted by a cell, which no finite table of top windows certifies.
+
+### 6. Visits on tails that never end: words pushed ahead [ran, hand]
+
+On `---1LB_1RC1LD_1RD0RC_1LB0LA` R (mirrored: `D` is one step, `D 0 Y = B 1 Y`
+and `D 1 Y = A 0 Y`; `C 0 X` is `D X` then a cell rule; `C 1 X` writes 0
+and visits `C` on `X`, and back in `B` visits `C` again on what that left),
+`C 1101111 = B 11101111`. So `C` on `11101111`, which is a tail, writes 0
+on its first cell and visits `C` on `1101111`, which comes back in `B`
+leaving `11101111` below: the visit then makes a sub-visit from `C` on the
+very word it started on, one cell further on, and so on for ever. The same
+happens from `C` on `1^k` (it reaches `C` on `111` and then `C` on `111`
+two cells on). These visits never end and never halt; Extent's table puts
+the edge `C:1110111|1 -> C:1110111|1` (K = 7) in a cycle that no measure
+crosses, because for one of its words it is a real infinite recursion.
+
+`survey2.py` looks for this on 300 tails of each of the 78 open sides: a
+visit that opens a sub-visit in the same state on the same word below as an
+open ancestor visit (nested, so by determinism it repeats for ever). On 50
+sides the only such words are the blank one or `1` (the escapes the walk
+family knows: a state that runs off over blanks, or a short translated
+cycler). On **28 sides** the pushed word is longer: 2 to 8 cells on 21, 9
+to 19 on 7, and on those 7 it grows with the tails sampled
+(`1LB---_0RC0LD_1RB0LA_0LB0LC` L pushes `(01)^k` for every k;
+`---0LB_1LC1LB_1LA0RD_1RD1RC` R pushes `1101`, `110110111`,
+`11011011110111`, ...). A pushed word of length `w` is a translated cycler
+whose window is `w` plus its shift, so extcert's window of 8 misses the
+longer ones (with `WIN = 20` and `sim = 8` the two of
+`---1LB_1RC1LD_1RD0RC_1LB0LA` R are found, and what is left there is
+section 7), and on the 7 sides whose pushed words have no bound the walk
+family's decider, which knows escapes only as a finite list of cyclers
+over blanks, simulates for ever: on those sides V is false as the family
+states it. They need either their other side or a decider that recognizes
+a nested repeat (a visit from `(q, W)` inside a visit from `(q, W)`), which
+is a finite test at run time but a new decider, and a V' that can certify
+it on an abstract key, which needs the table to know that the sub-visit's
+word equals its parent's.
+
+### 7. What the later sub-visits descend in, once escapes are set aside [ran]
+
+Same survey: for every sub-visit that is not the first of its cell, on
+visits that come back, the word below against the parent's word. On
+`---1LB_1RC1LD_1RD0RC_1LB0LA` R every one is shorter (462) or, with growth
+1, the same length with a shorter top run of 1s (5): (ext, top run) in
+lexicographic order is a measure for every real edge on 600 tails; the
+table's failure at K = 8, sim 8 with "has a 0" classes is exactly there,
+keys `C:11111111|2` calling `C:1111111x|2` after growth. That is the
+top-run component of `4x2-rounds.md` section 8. Over the 78 sides, the
+later sub-visits whose word is no shorter and whose top run (of 1s or of
+0s) is no shorter: none on 9 sides, at most 10% on 17 more, 10 to 30% on
+24, and more on 28, the real counters among them (`0LB---_1LC0RD_0LD1LA_0RB1RB` R: 3,800 of
+11,000 grow by 1 to 3 cells).
