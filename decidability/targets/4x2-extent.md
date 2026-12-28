@@ -325,3 +325,40 @@ passes at K = 5 (4 classes learnt from the visits, one ranked cycle).
 On the first 8 of the 174: 4 pass, all with the 0s, at K = 3 or 5 (none
 with the 1s). A sweep over all 443 sides is running on jobe (K = 3, 5, 7,
 every candidate class structure, the four weights, 20 s a try).
+
+### 13. Weights and the ranked walk in Lean [lean]
+
+`Utmost/Extent.lean` (commit `abfe9a4`; `decided` on `propext` and
+`Quot.sound`):
+
+- `wtAt W l x` (0 for a blank on class 0, whatever the rows), `muW`,
+  `muFrom`, with `muW_append`, `muW_cells` / `muW_drop_ez` (the weight
+  ignores blanks at the end), `hw` / `hw_spec` (the first cell of an empty
+  prefix moves into it), `cutW` / `cut_spec` (a step right moves the cut
+  cells past the new prefix; for an exact word through `ez`, for a class
+  word through `split_of_pre`).
+- Outcomes are `(Outcome, Option Int)` (`WOuts`, at the outcome's code);
+  `memW` asks for a stored bound at least the computed one (none for a
+  halt), as in `WalkW`. `CovB` and `PB` carry `WB` (`WalkW.Ok` on the
+  weights past the two prefixes); `cell_gen` adds the bounds along the
+  cell process (`Ok.trans`), `cover` shifts by `hw` (`Ok.shift`) and raises
+  to the stored bound (`Ok.mono`), `blankAt` checks the bound of the blank
+  word's simulated outcome (`okB`).
+- `nodes` carry a level and a potential, `scale` weighs the weight against
+  it, `stepOK` and `walk_blank` are `WalkW`'s (induction on the level, then
+  on `scale * muW (L.drop |p|) + φ`).
+- An unranked certificate has `wt := []`, every bound `none`, levels by
+  depth and `scale := 0`: the old checks, with a little more to carry.
+
+`extcert.py`: `Machine(..., wt=...)` tracks the bounds (`procd`, clipped
+to [-20, 20] as `walkw.py` does: above is no bound, below is raised) and
+ranks the walk (Tarjan's order for levels, Bellman-Ford for potentials,
+scale the number of nodes plus one); without `wt` the bounds are all
+`none`. The pass list takes a sixth column, the weights (`zeros`, `ones`,
+`ext`, a pair `(a, b)` for a * 1s + b * 0s, or `-`).
+
+Kernel checks [ran]: the five samples and four test certificates (two
+unranked, three ranked with the 0s) pass in 2.6 s; a ranked certificate
+with `scale := 0`, or with one bound lowered by one, fails its check. The
+604 still pass in Python with the new code. `ExtentSamples` has a sixth
+machine with a ranked walk (`---0LB_1LC1LA_0LD0LC_1RD1RB`, left, K = 5).
