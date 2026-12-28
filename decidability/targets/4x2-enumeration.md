@@ -750,3 +750,13 @@ Kept as the work went, newest last.
   holes; `enumcerts.py walk` now passes a pass list's cap and steps
   through). **440 holes**; 6 files written (the five chunks and `Holes`).
   The build restarted at 07:51, 12 processes beside the film.
+- **Memory ran out on jobe at 08:27 and 08:31.** The film job had 13 pages
+  up and a tmpfs held 12 GB, and the chunks of keys near `Part6500` take 2
+  to 6 GB each. The guard as it was paused the largest Lean process each
+  time free memory fell under 5 GB, and kept on until all twelve were
+  paused: 44 GB held, none able to finish and free any. luna's agent saw it
+  and left a note on the board. The build was ended at 08:51, 964 more
+  chunks in. The guard now ends the largest chunk process (`SIGTERM`)
+  under 4 GB free: Lake records that chunk as failed and goes on, and a
+  later `lake build` at a smaller width builds it. Its list is
+  `target/run42/memguard-ended.txt`.
