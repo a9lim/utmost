@@ -221,7 +221,9 @@ Logs: [`decidability/targets/4x2-structure.md`](../decidability/targets/4x2-stru
   visit changes that count. `WalkW.decided` rests on `propext`, `Quot.sound`.
   **60** machines (`data/4x2-walkw-pass.tsv`, `lake build WalkWBatch`,
   emitted, 6.6 CPU-min), and **25** more by the plain walk at K = 13 or 15
-  (`data/4x2-walkK-pass.tsv`, in `WalkBatch`).
+  (`data/4x2-walkK-pass.tsv`, in `WalkBatch`), and **5** by the plain walk
+  with up to 1,000 tails (`data/4x2-walkV-pass.tsv`, `walkcert.py` columns
+  6–7).
 - **Extent family** (`lean/Utmost/Extent.lean`,
   [`4x2-extent.md`](../decidability/targets/4x2-extent.md)): visits on
   tails (classes from a reverse automaton, learnt from sampled visits or
@@ -239,10 +241,27 @@ Logs: [`decidability/targets/4x2-structure.md`](../decidability/targets/4x2-stru
   uncertified core orbits, 11 of them decided by hand proofs, so **618
   open** (`data/4x2-core-open.tsv`: 325 where the walk's prefix abstraction
   fails, 225 with more than 64 tails, 68 other). The 30 s rank search of the
-  class run takes more. What the rest need, by the extent lane's reads:
-  value-based measures (counter-like visits, call cycles with no descent,
-  unbounded growth inside a stratum), and for the walk side the extent
-  family's visits joined to the walk's glider.
+  class run takes more: its fourth emission leaves **445** holes
+  (`data/4x2-holes.tsv`), 439 of them in `4x2-core-open.tsv`, and the five
+  `walkV` machines take that to 440. What the rest need, by the extent lane's
+  reads: value-based measures (counter-like visits, call cycles with no
+  descent, unbounded growth inside a stratum), and for the walk side the
+  extent family's visits joined to the walk's glider.
+- **Where the holes stand** ([`4x2-blocks.md`](../decidability/targets/4x2-blocks.md)):
+  the walk's tails exist only to prove that visits on the blank tail end,
+  and with them left free **212** holes pass the walk and its check A (217
+  sides: 207 at K = 7, 8 at K = 9, 2 by the ranked walk). For those the one
+  missing claim is that a visit on a tail ends. No finite tail list gets
+  there: 260 sides pass 20,000 tails, and tails written with `^k` runs still
+  take 109–722 shapes in the first 1,000. The cell processes have two or
+  more sub-visits each, so induction on length alone fails; what's wanted is
+  a tail language given by an automaton that visits map into itself, with a
+  constructive proof that they end. 248 holes have a side where only A fails,
+  157 in both groups, 303 of the 445 between them; there the K-cell prefix
+  merges words that behave differently (on run parity, for one), and no
+  measure over that abstraction descends, so a finer one (run lengths modulo
+  their period, at least) comes first. The holes don't cluster: of 306
+  one-entry groups, 232 are single machines.
 - **Next steps:**
   1. The full `(4, 2)` run: certificates for every core table, the plan,
      and the kernel build (in progress on `jobe`), giving `(4, 2)` decided
@@ -255,8 +274,8 @@ Logs: [`decidability/targets/4x2-structure.md`](../decidability/targets/4x2-stru
      `Enum.decided_of_covered`, `checkRoutes_sound`, `routes_sound` and
      `kind_sound` now rest on `propext` and `Quot.sound`
      ([`4x2-choice.md`](../decidability/targets/4x2-choice.md),
-     `lean/scripts/choice-entry.sh`); the emitted `(3, 2)` proof is to be
-     rechecked on them.
+     `lean/scripts/choice-entry.sh`), and so does the emitted `(3, 2)` proof
+     (`M3N2.ByCore.decidedBy`, rechecked by the class run's build).
 
 ### Track 2 — Standard universality below the active antichain
 
