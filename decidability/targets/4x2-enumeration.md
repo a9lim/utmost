@@ -796,3 +796,18 @@ Kept as the work went, newest last.
 - The whole run, stage A at 03:02 to stage E at 14:01, 11 hours on jobe;
   about 124 CPU-hours (the plan 4.5, trail terms 4, rank 7, emissions 5.4,
   family batches 2, the build 101).
+- **The fold-in** [R], from 14:08 on a quiet jobe, after main's sweeps lane
+  (`Cert.sim` in `Utmost/Extent.lean`, extent rows 720 to 772), the run
+  classes (`4x2-run-pass.tsv`, `runcert.py`, theorems in
+  `4x2-run-proved.tsv`) and zigzag 1 without choice. `4x2-extent-proved.tsv`
+  was written again from the 95 parts of 772 rows (rows keep their names);
+  the selection is the orbits of the earlier one and the holes, 537 rows,
+  53 of them new holes; the 36 run-class rows are all holes, 6 of them also
+  extent rows. `rank` at 120 s on an idle jobe found nothing for the six
+  tables the old 5 s search had certified: it stops after 16 s with no
+  rank, so those certificates were of an older search than tonight's.
+  `WalkWBatch ExtentRunBatch` and the extent parts at 12 processes, all
+  pass, 366 s wall, 4,556 CPU-s, 12.8 GB; `Part44` alone, 168 s, 32.9 GB.
+  The emission: **357 holes**, all without a witness on file; 81 chunk
+  files written; the 393 chunks that import an extent part rebuild with
+  them, and the one that files zigzag 1.
