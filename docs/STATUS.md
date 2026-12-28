@@ -155,18 +155,19 @@ Logs: [`decidability/targets/4x2-structure.md`](../decidability/targets/4x2-stru
 
 - **Decided in Lean except for listed holes**
   (`lean/Decidability/M4N2/Holes.lean`, `lake build M4N2Core M4N2Holes`,
-  15,199 jobs, on `jobe`): `Decidability.M4N2.ByCore.decidedBy_of_holes`
+  15,225 jobs, on `jobe`): `Decidability.M4N2.ByCore.decidedBy_of_holes`
   takes any decider that is right on the tables of
   `Generated.M4N2Core.holes` and gives one that is right for every `(4, 2)`
   machine, from every state and every finite tape. The emitted plan covers
   all 9,991,252 irreducible tables in 14,375 chunks (`gapFree`: no chunk is
-  a gap; `holes_eq`: the listed holes are all there are), leaving **357**
+  a gap; `holes_eq`: the listed holes are all there are), leaving **282**
   holes (`data/4x2-holes.tsv`). The
   build took about 101 CPU-hours on a shared `jobe` (the whole run about
   124 CPU-hours over 11 hours, one chunk at 35 GB), and its 75 GB of chunk
   oleans exist only there; a fold-in of new witnesses rebuilds the chunks
   they touch (the 83 of the run classes and short words: 466 chunks, about
-  45 minutes). The theorem, the decider and the generated root theorems rest
+  45 minutes, since `Extent.lean` had changed; the 75 of ExtentLex and the
+  LP: 73 chunks, 13 minutes). The theorem, the decider and the generated root theorems rest
   on `propext` and `Quot.sound`. Notes and the rebuild recipe: §7–§8 of
   [`4x2-enumeration.md`](../decidability/targets/4x2-enumeration.md).
   `M4N2Class`, the class theorem, waits on no holes.
@@ -330,8 +331,8 @@ Logs: [`decidability/targets/4x2-structure.md`](../decidability/targets/4x2-stru
   k-testable one, and 0/1 weights on cell pairs, **25** holes pass
   (`data/4x2-lex-pass.tsv`, `lake build ExtentLexBatch`, 6 parts, 105
   CPU-s; every `_decided` theorem and `ExtentLex.decided` on `propext`,
-  `Quot.sound`), 18 of which need the second stratum; **332** once folded
-  in (`data/4x2-lex-proved.tsv`). Why rounds resist: a round count is not a
+  `Quot.sound`), 18 of which need the second stratum (folded in,
+  `data/4x2-lex-proved.tsv`). Why rounds resist: a round count is not a
   sum of per-cell weights (a top run of 1s depends on the cells above), a
   sweep rewrites a body the table knows only by class, and the count must
   fall on every cycle through the growth edge. On most of the other 111
@@ -353,16 +354,15 @@ Logs: [`decidability/targets/4x2-structure.md`](../decidability/targets/4x2-stru
   exact tails with `sim`, learnt classes. **59** holes pass as plain extent
   certificates (`data/4x2-lp-pass.tsv`, `lake build ExtentLPBatch`, 22
   parts, 619 CPU-s; all 59 `_decided` on `propext`, `Quot.sound`), 9 of
-  them also ExtentLex's; with those 25, **282** once folded in
-  (`data/4x2-lp-proved.tsv`). Left in this group: about 60 bouncers and
+  them also ExtentLex's; with those 25, **282** holes (folded in,
+  `data/4x2-lp-proved.tsv`). Left in this group: about 60 bouncers and
   counters where one walk step converts a whole run and the walk loses
   only across a round (a shift-rule family, `C: 0^k (01)^j X` to
   `C: 0^(k+3j) X` as one macro step, looks next; first case
   `---0LB_1RC1LA_1RD0LC_1RB1LC` R), about 40 with hidden gliders, about 25
   failing V' on the plain run class.
 - **Next steps:**
-  1. Settle the holes (357 in the class theorem, 282 once the 75 machines
-     of ExtentLex and the LP are folded in): the rounds and the bouncers
+  1. Settle the 282 holes: the rounds and the bouncers
      whose walk step converts a whole run (a top-run component, a
      shift-rule family), hidden gliders, the sides whose visits never end,
      and the holes in neither group.
