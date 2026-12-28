@@ -37,6 +37,16 @@ them), so a small number here is not a bound.
 
 The other 49 have real rounds or counters, growth in proportion to a count.
 
+The survey counts only visits that come back within 100,000 steps. On 72
+of the 113 sides left after section 6 some visits on the first 300 tails
+run longer (`longc.py`: up to 12 of them a side run on to 2^21 steps): on
+69 sides every one is an escape, the deepest cell four times as far at
+2^21 steps as at 2^19 (a run off to the left, which the extent family takes
+as an escape), and on 3 (`0LB---_0RC0LD_1RB0LC_1LB1LA` L,
+`0LB---_0LC1LA_1RD0LA_0RC0RD` L, `1LB---_1LC0RD_1RD0LA_1RB0RB` R, all in
+`4x2-sweeps.md` section 3) some are bouncers, the deepest cell twice as far,
+visits that do not end. So the counts above are not hiding long counters.
+
 ### 2. A nested counter: the weight falls around the cycle, not on the edge [ran, hand]
 
 `---1LB_0LC1RC_1LA0RD_1LB1RD` R (mirrored: A `---1RB`, B `0RC1LC`, C
