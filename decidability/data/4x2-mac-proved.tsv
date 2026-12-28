@@ -1,0 +1,24 @@
+# The machines of `4x2-mac-pass.tsv` as theorems for `enum emit … proved=`: the modules
+# are those `maccert.py --emit decidability/data/4x2-mac-pass.tsv lean` writes, the theorems
+# `Generated.ExtentMac.Part<p>.w<i>_decided`.
+---0LB_0LC1RD_1RB1LC_0RB1RA	Utmost.Extent.decide Generated.ExtentMac.Part0.w1 Generated.ExtentMac.Part0.w1_cert Generated.ExtentMac.Part0.w1_check	Generated.ExtentMac.Part0.w1_decided	Generated.ExtentMac.Part0
+---0LB_0RB1LC_1RD1LA_1LB1RD	Utmost.Extent.decide Generated.ExtentMac.Part0.w2 Generated.ExtentMac.Part0.w2_cert Generated.ExtentMac.Part0.w2_check	Generated.ExtentMac.Part0.w2_decided	Generated.ExtentMac.Part0
+---0LB_1LC0LD_1LA0RD_1RD1RC	Utmost.Extent.decide Generated.ExtentMac.Part0.w3 Generated.ExtentMac.Part0.w3_cert Generated.ExtentMac.Part0.w3_check	Generated.ExtentMac.Part0.w3_decided	Generated.ExtentMac.Part0
+---0LB_1LC1RD_1RB0LD_1LA0RB	Utmost.Extent.decide Generated.ExtentMac.Part1.w4 Generated.ExtentMac.Part1.w4_cert Generated.ExtentMac.Part1.w4_check	Generated.ExtentMac.Part1.w4_decided	Generated.ExtentMac.Part1
+---0LB_1LC1RD_1RB1LD_1LA0RB	Utmost.Extent.decide Generated.ExtentMac.Part1.w5 Generated.ExtentMac.Part1.w5_cert Generated.ExtentMac.Part1.w5_check	Generated.ExtentMac.Part1.w5_decided	Generated.ExtentMac.Part1
+---0LB_1RC0LD_0RB1RB_0LA1LD	Utmost.Extent.decide Generated.ExtentMac.Part1.w6 Generated.ExtentMac.Part1.w6_cert Generated.ExtentMac.Part1.w6_check	Generated.ExtentMac.Part1.w6_decided	Generated.ExtentMac.Part1
+---0LB_1RC1LA_1LC0RD_1LB1RD	Utmost.Extent.decide Generated.ExtentMac.Part1.w7 Generated.ExtentMac.Part1.w7_cert Generated.ExtentMac.Part1.w7_check	Generated.ExtentMac.Part1.w7_decided	Generated.ExtentMac.Part1
+---0LB_1RC1LB_1LA1RD_0RA0RC	Utmost.Extent.decide Generated.ExtentMac.Part1.w8 Generated.ExtentMac.Part1.w8_cert Generated.ExtentMac.Part1.w8_check	Generated.ExtentMac.Part1.w8_decided	Generated.ExtentMac.Part1
+---0LB_1RC1LB_1RA1RD_1LA0RC	Utmost.Extent.decide Generated.ExtentMac.Part1.w9 Generated.ExtentMac.Part1.w9_cert Generated.ExtentMac.Part1.w9_check	Generated.ExtentMac.Part1.w9_decided	Generated.ExtentMac.Part1
+---0LB_1RC1LB_1RD0RA_0LB0RC	Utmost.Extent.decide Generated.ExtentMac.Part1.w10 Generated.ExtentMac.Part1.w10_cert Generated.ExtentMac.Part1.w10_check	Generated.ExtentMac.Part1.w10_decided	Generated.ExtentMac.Part1
+---1LB_1RC0LB_0RB1LD_0LA0LD	Utmost.Extent.decide Generated.ExtentMac.Part1.w11 Generated.ExtentMac.Part1.w11_cert Generated.ExtentMac.Part1.w11_check	Generated.ExtentMac.Part1.w11_decided	Generated.ExtentMac.Part1
+---1LB_1RC1LD_0LA0RB_0LD0LC	Utmost.Extent.decide Generated.ExtentMac.Part1.w12 Generated.ExtentMac.Part1.w12_cert Generated.ExtentMac.Part1.w12_check	Generated.ExtentMac.Part1.w12_decided	Generated.ExtentMac.Part1
+0LA1LB_0RC1RB_0RB0RD_1LA---	Utmost.Extent.decide Generated.ExtentMac.Part1.w13 Generated.ExtentMac.Part1.w13_cert Generated.ExtentMac.Part1.w13_check	Generated.ExtentMac.Part1.w13_decided	Generated.ExtentMac.Part1
+0LA1LB_1RC0LA_1RA0RD_1RB---	Utmost.Extent.decide Generated.ExtentMac.Part1.w14 Generated.ExtentMac.Part1.w14_cert Generated.ExtentMac.Part1.w14_check	Generated.ExtentMac.Part1.w14_decided	Generated.ExtentMac.Part1
+0LB---_0RC0LD_1RB0LC_1LB1LA	Utmost.Extent.decide Generated.ExtentMac.Part2.w15 Generated.ExtentMac.Part2.w15_cert Generated.ExtentMac.Part2.w15_check	Generated.ExtentMac.Part2.w15_decided	Generated.ExtentMac.Part2
+0LB---_1LC1LD_1LB1RC_1LA0RD	Utmost.Extent.decide Generated.ExtentMac.Part3.w16 Generated.ExtentMac.Part3.w16_cert Generated.ExtentMac.Part3.w16_check	Generated.ExtentMac.Part3.w16_decided	Generated.ExtentMac.Part3
+0LB---_1RC1LB_0LA1RD_1RA0RC	Utmost.Extent.decide Generated.ExtentMac.Part4.w17 Generated.ExtentMac.Part4.w17_cert Generated.ExtentMac.Part4.w17_check	Generated.ExtentMac.Part4.w17_decided	Generated.ExtentMac.Part4
+1LB---_0RC0LB_0RD1RD_1LA1RC	Utmost.Extent.decide Generated.ExtentMac.Part4.w18 Generated.ExtentMac.Part4.w18_cert Generated.ExtentMac.Part4.w18_check	Generated.ExtentMac.Part4.w18_decided	Generated.ExtentMac.Part4
+1LB---_0RC0LD_1RB0LA_0LB0LC	Utmost.Extent.decide Generated.ExtentMac.Part4.w19 Generated.ExtentMac.Part4.w19_cert Generated.ExtentMac.Part4.w19_check	Generated.ExtentMac.Part4.w19_decided	Generated.ExtentMac.Part4
+1LB---_1RC0LB_1LD0RC_1RB1LA	Utmost.Extent.decide Generated.ExtentMac.Part4.w20 Generated.ExtentMac.Part4.w20_cert Generated.ExtentMac.Part4.w20_check	Generated.ExtentMac.Part4.w20_decided	Generated.ExtentMac.Part4
+1LB---_1RC0LB_1RD0LA_0RC1RA	Utmost.Extent.decide Generated.ExtentMac.Part4.w21 Generated.ExtentMac.Part4.w21_cert Generated.ExtentMac.Part4.w21_check	Generated.ExtentMac.Part4.w21_decided	Generated.ExtentMac.Part4
