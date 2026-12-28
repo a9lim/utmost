@@ -745,3 +745,8 @@ Kept as the work went, newest last.
   theorem). The other 439 are all in `4x2-core-open.tsv`.
 - The build restarted at 06:16 with 12 Lean processes while luna's film
   job runs (12 cores at nice 10, 16 GB), to go back to 18 after it.
+- **The fifth emission** [R], 07:44 to 07:51, the build stopped after 2,517
+  more chunks: the walk with a tail cap of 1000 (`4x2-walkV-pass.tsv`, five
+  holes; `enumcerts.py walk` now passes a pass list's cap and steps
+  through). **440 holes**; 6 files written (the five chunks and `Holes`).
+  The build restarted at 07:51, 12 processes beside the film.
