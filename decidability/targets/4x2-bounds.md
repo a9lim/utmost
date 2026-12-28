@@ -217,3 +217,25 @@ glider?
   outside it are cycles of walks that end, and what fails is the measure
   (the bouncer and counter shapes of §4).
 
+### 8. Larger K, walk-learnt classes, and the rounds lane's overlap [ran, kernel]
+
+- The 41 hidden-glider sides at K = 6 and 7 (every run-class and counted-run
+  candidate of up to 40 classes; `bigk.py`, scratch): **1 more**,
+  `0LB---_1LC1RB_1LB1LD_1LA0RD` L (block `0` mod 2, K = 6). Appended as row
+  59 of `4x2-lp-pass.tsv`, so only `Part21` rebuilt (8 s); its `_decided`
+  theorem rests on `[propext, Quot.sound]`. Proved list regenerated (59).
+- Classes learnt from the walk (`wlearn.py`, scratch: suffixes of sampled
+  words labelled by the fate, halt / escape / still running after 60 steps,
+  of the walk from each right-entered state over each prefix of up to 2
+  cells, merged as `learn_dfa` merges visit labels): on 6 hidden-glider
+  sides, 4 do not merge below 60 classes (the fate depends on counts the
+  merge cannot fold), the other 2 give 12 to 60 classes and no weights. A
+  dead end as built.
+- The rounds lane (`Utmost/ExtentLex.lean`, `4x2-lex-proved.tsv` on its
+  branch, 25 machines) overlaps: 9 of its 25 are among these 59, 10 among the
+  128 misses. So the two lists together decide 75 distinct machines, and
+  this group has 117 sides left that neither decides.
+- The 8 rows of pass 3 lost to the rounds lane's `pkill -f
+  multiprocessing.spawn` were rerun (pass 3b, all misses) and tried again in
+  pass 4 with every candidate; nothing is outstanding from it.
+
