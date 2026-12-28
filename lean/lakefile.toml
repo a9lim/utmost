@@ -106,3 +106,10 @@ name = "ExtentBatch"
 # which `decidability/docket4x2/runcert.py --emit` writes. Not a default target.
 [[lean_lib]]
 name = "ExtentRunBatch"
+
+# The sides of `decidability/data/4x2-lp-pass.tsv`, each with a certificate of
+# the extent family (`Utmost/Extent.lean`) whose weights a linear program found,
+# checked in the kernel. `ExtentLPBatch.lean` imports `Generated.ExtentLP`,
+# which `decidability/docket4x2/lpcert.py --emit` writes. Not a default target.
+[[lean_lib]]
+name = "ExtentLPBatch"

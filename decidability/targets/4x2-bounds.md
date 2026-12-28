@@ -86,3 +86,27 @@ rows, 0.1 to 10 s a try.
   extcert's learnt and k-testable classes), 2 did not finish in 9 minutes
   (the candidate generation, outside the per-try alarm).
 
+### 3. Counting runs mod 3, the generator, the first kernel batch [ran, kernel]
+
+- `---1LB_1RC0LB_1RD0LA_1RB0RC` R (infeasible on every run class tried in §2):
+  from B over `0^k 1` the walk glides for ever carrying the 1 when
+  `k = 0 mod 3`, escapes when `k = 1`, erases and escapes when `k = 2`. So
+  the abstract self-loop `B:000|3` (block `1`) is real and holds words that
+  glide for ever; no measure ranks it, and only a class that counts the 0-run
+  mod 3 separates them. With block `0` counted mod 3 (`run_class((0,), K2,
+  3, 'win')`, 5 to 21 classes) the LP passes at once. So the candidates now
+  include runs of one symbol counted mod 2 to 6.
+- `docket4x2/lpcert.py`: the LP (`prepare`, `system`, `solve`, `check`), the
+  candidates (run classes of the cycle blocks and of `0, 1, 01, 001, 011`;
+  one-symbol runs mod 2..6; phase-free runs mod 1..3; extcert's learnt and
+  k-testable classes at K = 3), `--search`, `--emit` to
+  `lean/Generated/ExtentLP/`, `--proved`. Pass-list rows are extcert's first
+  seven columns, so `extcert.lean_entry` emits them (with the clip raised to
+  400; the kernel has none) and `Extent.decided` needs no new Lean. Lake
+  target `ExtentLPBatch` (root `lean/ExtentLPBatch.lean`).
+- With block `1` first among the cycle blocks, the first example passes at
+  the first try: K = 3, 5 classes, weights `((0,0),(0,2),(0,1),(0,0),(0,2))`.
+- First batch, the 15 passes so far: `lake build ExtentLPBatch`, 4 parts
+  (1.4 MB), 29 s wall, 103 CPU-s; **all 15 pass**; `#print axioms` on the 15
+  `_decided` theorems gives `[propext, Quot.sound]`.
+
