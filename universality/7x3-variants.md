@@ -129,7 +129,12 @@ are new here):
   program with fewer than three ones per run on average decides itself.**
   [hand, a sketch; ran: `v37b.py` `regimes`, 1,500 random sub-critical
   programs and queues, every one halts (1,471) or empties (29), none cycles
-  or runs on; a separate 3,000 gave 2,944 and 56.]
+  or runs on; a separate 3,000 gave 2,944 and 56.] **[Lean]** since: a
+  counting proof with an explicit bound, `2^(P+1)` times a linear function
+  of the program and the initial word's `t`, is
+  [`v37b-mean.md`](v37b-mean.md), and `lean/Utmost/V37b.lean` proves it
+  (`halt_or_empty`, `halts_iff`, and at the command level of the gate
+  `cmd_halt_or_empty`; axioms `propext`, `Quot.sound`).
 - **`μ = 2`: parabolic.** `M` is a shear along `(1, 1)`, so the queue grows
   linearly and the vacuum `α ≡ 1` is the diagonal. Holes and doubles are
   kinks of `Γ` that the shear moves at speeds set by their offset. Random
