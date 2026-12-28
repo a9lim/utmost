@@ -2,6 +2,7 @@ import Utmost
 import Universality.M2N17
 import Universality.M3N9
 import Universality.M5N5
+import Universality.M5N4
 
 -- Import completed, zero-sorry standard UTM proofs here.
 import Universality.M14N2

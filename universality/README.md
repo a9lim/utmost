@@ -49,8 +49,8 @@ machines only need a simulation proof against an intermediate model:
 |---|---:|---|---|---|
 | `(2, 13)` | 26 | `U✓` | `haskallcurry/UTMs`, Grill Tag (`2x13.md`) | **`(2, 12)`** — all 26 entries used; Grill Tag recuts come up 1 symbol short (`grill/recut-2x12.md`); parity queue 2 symbols short, bit queue no better (`2x12-parity.md`) |
 | `(3, 8)` | 24 | `U★` | Found & proved here, spaced Grill Tag (`3x8.md`) | **`(3, 7)`** — 1 entry short (the halt) on Grill Tag, bit queue, and parity queue; a 20-instr+halt table runs strict Grill Tag, universality open (`after-14x2.md`) |
-| `(4, 5)` | 20 | `U✓` | `haskallcurry/UTMs`, gated bit queue via `WordQueueWitness` (`4x5-machine.md`) | **`(4, 4)`, `(3, 5)`** — all 20 entries used; not yet investigated |
-| `(6, 4)` | 24 | `U` | Neary & Woods (2009), bi-tag (23 instr; literature only) | **`(5, 4)`** — no table fits for Grill Tag, bit queue or parity queue (`after-14x2.md` §4, `grill/system-5x4.md`, `5x4-parity.md`) |
+| `(4, 5)` | 20 | `U✓` | `haskallcurry/UTMs`, gated bit queue via `WordQueueWitness` (`4x5-machine.md`) | **`(4, 4)`, `(3, 5)`** — all 20 entries used; `(4, 4)` see `(5, 4)`'s row, `(3, 5)` not yet investigated |
+| `(5, 4)` | 20 | `U★` | Found & proved here, `haskallcurry`'s parity queue fused on an integrate-then-difference register (`5x4-architectures.md`); joined to the `(13, 2)` proof in `lean-upstream/` | **`(4, 4)`** — all 20 entries used; `IPQ44` (15 instr + halt) runs a modified parity queue whose universality is open (`5x4-architectures.md` §5) |
 | `(8, 3)` | 24 | `U★` | Found & proved here, reversed-register Grill Tag (`8x3.md`) | **`(7, 3)`** — 1 entry short (the halt) on Grill Tag, bit queue, and parity queue (`grill/recut-7x3.md`, `13x2.md` §6); five 20-instr+halt tables run modified systems, universality open (`after-14x2.md`) |
 | `(13, 2)` | 26 | `U✓` | `haskallcurry/UTMs`, parity-based bit queue, verified via upstream Lean + Mathlib in `lean-upstream/` (`13x2.md`) | **`(12, 2)`** — all 26 entries used; 22 halt-free 24-instr tables run the parity queue, the halt needs 2 more entries (`12x2.md`) |
 
@@ -84,6 +84,9 @@ catches encoding edge cases early.
 ## Index of notes
 
 **Proved machines & baselines:**
+- [`5x4-architectures.md`](5x4-architectures.md) — Our `(5, 4)` machine
+  (`PQ54`, the integrate-then-difference register), its Lean proof and join,
+  and the `(4, 4)` account (`IPQ44`).
 - [`13x2.md`](13x2.md) — `haskallcurry`'s `(13, 2)` parity-queue machine,
   upstream proof size, and parity-queue tests at `(7, 3)` and `(3, 7)`.
 - [`8x3.md`](8x3.md) — Our `(8, 3)` machine (`INV`, reversed register + inverted queue).
@@ -100,6 +103,15 @@ catches encoding edge cases early.
   bench findings, and literature notes.
 
 **Open-frontier analyses & paradigm studies:**
+- [`7x3-variants.md`](7x3-variants.md) — The `(7, 3)`/`(3, 7)` halting
+  variants as systems: `V37b`'s staircase, dual rail and a nesting gate in
+  `N1`, prior art.
+- [`12x2-2x12-ideas.md`](12x2-2x12-ideas.md) — Why every twelve-state halt
+  on the parity queue is decidable, single-arrival far ends at `(2, 12)`, a
+  second `(2, 13)` table.
+- [`collatz-route.md`](collatz-route.md) — Collatz, FRACTRAN and counter
+  machines against the frontier, and a `(15, 11)` machine for generalized
+  Collatz functions.
 - [`after-14x2.md`](after-14x2.md) — Bit-queue and modified-system tables at
   `(3, 7)`, `(7, 3)`, `(5, 4)`, `(13, 2)`, and `(2, 12)`.
 - [`after-2x13.md`](after-2x13.md) — Triage of the `(2, 13)` blank-as-`q`

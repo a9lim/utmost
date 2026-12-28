@@ -9,13 +9,22 @@ name = "utms"
 git = "https://github.com/haskallcurry/UTMs"
 rev = "07f5d3c9b6a13ef50f8909d20ffa34b7a13f5e09"
 
-# The machine model of `../lean`, compiled here from the same three files and
-# into this package's own build directory. `../lean` is not a dependency: a
+# The machine model of `../lean` and the modules of it that the joins use,
+# compiled here from the same files and into this package's own build
+# directory. `../lean` is not a dependency: a
 # build here leaves its build untouched.
 [[lean_lib]]
 name = "Utmost"
 srcDir = "../lean"
-roots = ["Utmost.TM", "Utmost.Halting", "Utmost.Universality"]
+roots = ["Utmost.TM", "Utmost.Halting", "Utmost.Universality", "Utmost.Simulation",
+  "Utmost.Sweep", "Utmost.OptStep"]
+
+# The machine with 5 states and 4 symbols, whose simulation of the parity
+# queue is proved in `../lean` and joined to upstream in `Upstream/M5N4.lean`.
+[[lean_lib]]
+name = "Universality"
+srcDir = "../lean"
+roots = ["Universality.M5N4"]
 
 [[lean_lib]]
 name = "Upstream"
