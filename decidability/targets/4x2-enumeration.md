@@ -609,3 +609,13 @@ Kept as the work went, newest last.
   for `rank`. So the run takes trail first for the whole core and searches
   `rank` certificates only for what trail leaves, at a 5 s limit, leaving
   out the 5,836 the 5 s search had failed on.
+- **The plan of the whole class** [R], on jobe at 16 threads, nice 19 beside
+  luna's film encoding for part of the time: 9,991,252 tables, 1,741 s wall,
+  16,298 CPU-s (4.5 CPU-hours), 4.6 GB. By kind: `T` 3,908,979, `pushdown`
+  2,674,228, `frontier` 1,699,886, `fenced` 578,952, `dead-halt#0` 301,144,
+  `dead-halt#1` 142,160, `C` 104,657, `dead-halt#2` 97,927, `one-ink`
+  86,702, the core (`-`) **85,809**, the count `structure 4 2 --core` gave,
+  `one-turn` 74,348, `dead-halt#5` 70,290, `dead-halt#3` 62,030,
+  `dead-halt#4` 58,434, `absorb` 33,100, `S` 11,398, `W` 1,151, and 57 rows
+  of the windows. The file is `target/run42/plan4.tsv` on jobe, 628 MB, not
+  in the repository; it is deterministic, so a second `plan 4` gives it back.
