@@ -320,6 +320,26 @@ Logs: [`decidability/targets/4x2-structure.md`](../decidability/targets/4x2-stru
   from an automaton over the whole tail language, or a measure on the
   rounds left. 7 sides have visits that never end (real bouncers) and need
   a proof that their tails stay outside what visits produce.
+- **A second stratum for the rounds** (`lean/Utmost/ExtentLex.lean`,
+  `docket4x2/lexcert.py`, [`4x2-rounds.md`](../decidability/targets/4x2-rounds.md)):
+  the extent measure with a second stratification after the weight. A
+  sub-visit that keeps the weight may go to a lower second stratum (the
+  strongly connected parts of the weight-keeping edges), and an edge with
+  unbounded growth has to leave its part. With classes from a 3-class
+  automaton (blank, next cell 0, next cell 1), alone or times a learnt or
+  k-testable one, and 0/1 weights on cell pairs, **25** holes pass
+  (`data/4x2-lex-pass.tsv`, `lake build ExtentLexBatch`, 6 parts, 105
+  CPU-s; every `_decided` theorem and `ExtentLex.decided` on `propext`,
+  `Quot.sound`), 18 of which need the second stratum; **332** once folded
+  in (`data/4x2-lex-proved.tsv`). Why rounds resist: a round count is not a
+  sum of per-cell weights (a top run of 1s depends on the cells above), a
+  sweep rewrites a body the table knows only by class, and the count must
+  fall on every cycle through the growth edge. On most of the other 111
+  tail-free sides the real growth before a later sub-visit is at most 3 on
+  300 tails, so the table's precision, not the measure, is what's short;
+  about a third are real counters; 3 have visits that never end. Next: a
+  top-run component (the run's length as an outer induction, extent
+  inside).
 - **Next steps:**
   1. Settle the 357 holes: the rounds bouncers, the A-only sides
      whose bound inference diverges, the 7 sides with visits that never
