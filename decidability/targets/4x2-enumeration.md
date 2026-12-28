@@ -714,9 +714,7 @@ Kept as the work went, newest last.
 - **The third emission** [R], 05:31 to 05:37, the build stopped after 717
   more chunks: **529 holes**, all without a witness on file; 59 heavy
   certificates split (the largest 823 KB); **88 chunk files written**; 215 s
-  wall. `decidability/data/4x2-holes.tsv` lists them (the same codes as
-  `Generated.M4N2Core.holes`), `4x2-certs.txt.gz` holds the run's 2,980 rank
-  certificates (2.0 MB), `4x2-cuts.tsv.gz` the cuts.
+  wall. `4x2-cuts.tsv.gz` holds the cuts.
 - **Memory of a chunk**: most take 1 to 2.5 GB, but `Part1997` (83 typed
   rows, 8 trail, 11 carry, 2 sweep, 210 KB) took 17 GB and 183 s, and jobe
   was down to 8 GB free beside the extent lane's probes. The longest rows
@@ -724,3 +722,26 @@ Kept as the work went, newest last.
   `Part6200`); `Part1800`, with one of 308 KB, took 103 s. A guard beside
   the build (`classrun/memguard.sh`) pauses the largest Lean process under
   5 GB free and resumes it over 25 GB.
+- **Rank at 180 s** [R] on the 21 tables the old 5 s search had certified
+  and the run's 5 s and 30 s searches had not: 3 certificates, 289 s wall
+  at 4 threads.
+- **The fourth emission** [R], 06:01 to 06:14, the build stopped after 1,185
+  more chunks: the extent lane's second round changed `Utmost/Extent.lean`
+  (new certificate fields) and the parts, 719 rows in 67 parts, so
+  `4x2-extent-proved.tsv` was written again from the new modules (theorem
+  names by row are the same, parts are not) and cut down to the orbits the
+  first selection had (400) and the holes of the third emission (84 more).
+  `ExtentBatch` on jobe, **all pass**: 66 parts at 12 processes, 227 s wall,
+  2,656 CPU-s, peak 12.8 GB; then `Part44` alone, 165 s, 32.9 GB. The
+  emission: **445 holes**, all without a witness on file; **331 chunk
+  files written**; 186 s wall. The merge also touched `Utmost.lean`, which
+  `Decidability.M4N2.Special` imports whole, so the 19 chunks that file a
+  `Special` theorem are rebuilt with it.
+- **The holes** are `decidability/data/4x2-holes.tsv` (the same codes as
+  `Generated.M4N2Core.holes`); `4x2-certs.txt.gz` holds the run's 2,983
+  rank certificates (2.0 MB). Of the 445, 21 had a certificate from the old
+  5 s search that none of tonight's searches found again on a loaded jobe,
+  18 of them still open; the rest are in `4x2-core-open.tsv` or came from
+  it.
+- The build restarted at 06:16 with 12 Lean processes while luna's film
+  job runs (12 cores at nice 10, 16 GB), to go back to 18 after it.
