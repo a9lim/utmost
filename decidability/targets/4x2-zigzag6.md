@@ -11,7 +11,8 @@ Probes: [`zigzag6.py`](../docket4x2/zigzag6.py),
 
 The claim: every run halts or becomes the glider (`B` arriving on a blank
 right of everything, with `0 1 1` the three cells behind it, nearest
-first). A proof in three steps, each checked by computer, none in Lean yet.
+first). A proof in three steps, each checked by computer, and all of it in
+Lean: `Decidability.M4N2.Docket.Zigzag6.decided` (section 4).
 
 ## 1. Visits to the left end, by induction on length [hand, ran]
 
@@ -69,19 +70,58 @@ So the machine is decided by simulation until it halts or meets the glider.
 All starts to span 12 do so [ran]: 174,240 halt within 100 steps and
 22,368 reach the glider within 116.
 
-## 4. For Lean [open]
+## 4. In Lean [lean]
 
-- A decider: simulate until halt or the glider configuration.
-- Section 1 as a function on words with `termination_by` the length, and a
-  lemma that it computes the machine's visit (as `Zigzag1.lean` does by
-  hand).
-- Section 3 as a checked table: the abstract fixpoint for K = 7, about
-  1,200 outcomes, verified by `decide`, with a soundness lemma (each real
-  outcome lies in the table), then the four-step bound.
-- Section 2 joining them, in the manner of `reaches_of_blank_right` but
-  for the walk.
+`lean/Decidability/M4N2/Docket/Zigzag6.lean`, 704 lines, of which the
+table is 109: `theorem decided : MachineDecidedBy machine decider`. The
+decider simulates until the machine halts or meets the glider
+(`decideByStop machine glider settles`). `#print axioms` gives `propext`
+and `Quot.sound` for both `decider` and `decided`; no `Classical.choice`.
+The module elaborates in about a second, the two kernel checks included.
+
+- **Section 1** is `visit`, a predicate proved by induction on the length
+  of the word rather than a function: from `A`, `B` or `C` on
+  `Tape.atL w R` the run halts, or reaches `Tape.atR w' R` in `B` or `D`
+  with `|w'| = |w|`. The same induction proves that the table covers the
+  outcome, so sections 1 and 3 share one induction. `visit_nil` is the
+  blank end; `visitA1` is the nested call.
+- **Section 3** is the table (`table`, emitted by
+  [`zigzag6lean.py`](../docket4x2/zigzag6lean.py)): the abstraction of
+  `zigzag6abs.py` for K = 7 with halting outcomes dropped, since a halt
+  needs no covering, and restricted to the 60 keys (210 outcomes) that
+  four `Phi` steps from the empty prefix look up. The full fixpoint without
+  halts has 740 outcomes over 765 keys. `table_check` (kernel) says each
+  key's outcomes contain what the equations compute from the keys they
+  look up, and that those keys are present; `table_ok` (kernel) is the
+  four-step bound `ok table 4 []`; `phi_sound` turns them into "over
+  blanks every run halts or meets the glider".
+- **Section 2** is `arrive`, by induction on the cells right of a head that
+  has just stepped right in `B` or `D`. Only the empty right half needs the
+  blank phase, since an arrival on a cell moves on after at most one visit.
+  Starts in `A` and `C` are one visit from an arrival (`settles`). The
+  two-sided closed set needed no form of `reaches_of_blank_right`.
+- **The glider** (`glider`, `closed_not_halts`): seven steps from `B` on a
+  blank with `0 1 1` behind it and blanks ahead to the same with `0 1 1 1`
+  (`glider_return`), so no run from it halts.
+
+Against `Utmost.run` (the harness of `DeciderTest.lean`, copied): on every
+tape of exactly 8 cells with the head on each cell, from every state,
+8,192 configurations, 7,502 halting within 2,000 steps and within 20,000
+(longest 57), no disagreement; on 6 cells 1,536 and 1,435, none.
 
 The abstraction in section 3 is general: it is Typed's idea with sets of
 outcomes instead of one, and a prefix instead of a type, sound wherever
 visits are known to end. It may take other machines whose visits cannot
-grow the word.
+grow the word. In the Lean module the table machinery (`get`, `has`,
+`keyOK`, `check`, `Pre`, `table_at`) is not about this machine; the
+visit equations (`stepAt`, `refsAt`), their real counterparts (`visit`,
+`visitA1`), the walk and the glider are. Moving the first group to
+`Utmost/` would make the next such machine a matter of its equations.
+
+## Lean progress
+
+Done 2026-12-27, in the order planned: the table and its two kernel checks
+(both under a second), the visit induction, the glider, `phi_sound`, the
+walk, `settles`. No dead ends. One wrong turn worth recording: the blank
+phase's visit is on `Tape.atL w [I]` (the 1 that `B` wrote is on its
+right), not on `Tape.atL w []`.

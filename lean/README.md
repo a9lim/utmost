@@ -111,6 +111,11 @@ non-default targets in `lakefile.toml`.
 - `M4N2/{Core,CheckRoutes,Special,SpecialLabelled,Hard/*,Docket/*}`, `M4N2Free.lean`, `M4N2FreeMore.lean` —
   `(4, 2)` reduction to ≤ 85,809 core orbits (`decidedBy_of_core`) plus
   individual proofs for the hardest survey and sample docket machines.
+- `M4N2/Docket/Zigzag6.lean` — zigzag 6 of the `(4, 2)` docket: visits to
+  the left by induction on length, the walk to the right, and a
+  kernel-checked prefix abstraction of the visits (60 keys, emitted by
+  `decidability/docket4x2/zigzag6lean.py`) for the walk over blanks
+  (default build, `propext` + `Quot.sound`).
 - `Collatz/{M7N2,M4N3,M3N4,M2N7}.lean` — Madison's four unary halting `3x+1`
   machines (`C✓`, default build, `propext` + `Quot.sound`).
 - `Collatz/{Ternary,M5N3,M4N4,M3N7,M2N8}.lean` — Our four binary/ternary

@@ -82,8 +82,8 @@ have Rust-checked 5 s closed-set + rank certificates, and the trail family
 family is in Lean (`lean/Utmost/Trail.lean`, checked per machine): 3,487 of
 those pass its checks in Python, and the kernel passes every one tried
 ([`targets/4x2-trail.md`](targets/4x2-trail.md)). That leaves **≤ 1,250**
-orbits with no table and 9 open sample docket
-machines (6 zigzags, `CounterC.FrontierHalts`, 1 glider, 1 bouncer). See
+orbits with no table and 8 open sample docket
+machines (5 zigzags, `CounterC.FrontierHalts`, 1 glider, 1 bouncer). See
 [`targets/4x2.md`](targets/4x2.md),
 [`targets/4x2-structure.md`](targets/4x2-structure.md),
 [`targets/4x2-docket.md`](targets/4x2-docket.md), and

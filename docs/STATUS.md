@@ -133,10 +133,16 @@ Logs: [`decidability/targets/4x2-structure.md`](../decidability/targets/4x2-stru
 - **Hardest known machines:** All 34 hardest survey machines plus 4 free-loop
   machines are decided in Lean (`M4N2/Special.lean`, `SpecialLabelled.lean`,
   `M4N2Free.lean`, `M4N2FreeMore.lean`, `M4N2/Hard/`). Of 13 sample docket
-  machines without plain certificates, 4 are decided in Lean
-  (`M4N2/Docket/{CounterA,CounterB,Zigzag1,Zigzag8}`), leaving **9 open** (6
-  stack-like zigzags, `CounterC.FrontierHalts`, 1 glider, 1 bouncer covered
-  by `trail.py`).
+  machines without plain certificates, 5 are decided in Lean
+  (`M4N2/Docket/{CounterA,CounterB,Zigzag1,Zigzag6,Zigzag8}`), leaving
+  **8 open** (5 stack-like zigzags, `CounterC.FrontierHalts`, 1 glider, 1
+  bouncer covered by `trail.py`).
+- **Zigzag 6 in Lean** (`M4N2/Docket/Zigzag6.lean`,
+  [`4x2-zigzag6.md`](../decidability/targets/4x2-zigzag6.md)): visits to the
+  left halt or come back by induction on length, the run walks right, and
+  over blanks a kernel-checked 7-cell prefix abstraction of the visits (60
+  keys) bounds the walk by four visits to a halt or the glider; `decider` on
+  `propext`, `Quot.sound`.
 - **Enumeration infrastructure:** `lean/Utmost/Enumerate.lean`
   (`Enum.decided_of_covered`) walks all 9,991,252 irreducible `(4, 2)` orbits
   (validated on `(3, 2)` via `lake build M3N2Core`: 23 CPU-min, 0.6 MB).
@@ -153,7 +159,7 @@ Logs: [`decidability/targets/4x2-structure.md`](../decidability/targets/4x2-stru
 - **Next steps:**
   1. Emit and check trail certificates for the 3,487, and give the
      enumeration a slot for them (or port the search to Lean as a route).
-  2. Settle the 9 remaining docket machines and triage the ≤ 1,250 uncertified
+  2. Settle the 8 remaining docket machines and triage the ≤ 1,250 uncertified
      core orbits.
   3. Wire the full `(4, 2)` enumeration and audit `Classical.choice` through
      `decideExit` in `Utmost/Reduce.lean`.
