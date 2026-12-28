@@ -204,3 +204,21 @@ A on 7 of them:
 - Each row decides its whole machine (`MachineDecidedBy`); the 36 are 36
   distinct machines. 32 of them are among the 157 machines shared with the
   tail-wait group, so that lane has nothing left to do on those 32.
+- The two sides left running in section 3, with the phase-free kinds
+  added (216 tries each, 2 processes, cut at 15 minutes):
+  `1LA0RB_1LC1RA_0LD---_1LA0LC` L misses (151 unbounded steps on a ranked
+  cycle, 65 timeouts at 8 s); `1LA0RB_1LC1RA_0LD---_0LA0LC` L had not
+  finished. Both machines are in the tail-wait group too.
+
+### Where this leaves the 248
+
+36 kernel-checked (`4x2-run-pass.tsv`, `lake build ExtentRunBatch`).
+Of the other 212: about 165 fail the ranked walk because the table's
+weight bounds diverge (section 4), and that is the place to work next. A
+finer abstraction of the same kind (more classes) has not stopped it; what
+might is bounds that are not per-outcome maxima, for example bounds carried
+per pair of outcomes of the two sub-visits of a cell process, or a gain
+counted per stage of the run rather than per level of the recursion. 36 fail
+V', and at least 7 of those are tails that never come back (section 5),
+which wants `bsim` on exact tail words in the extent family. 3 have no
+block to try.
