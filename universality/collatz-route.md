@@ -95,8 +95,8 @@ it costs at least what Rogozhin's and Kudlek–Rogozhin's 2-tag machines cost:
 the old antichain `(2, 18)` … `(15, 2)`, 24–36 entries. No room for a new
 cell there.
 
-Post's canonical and normal systems (`g w → w h`) contain tag systems as the
-case `|g| = 2`; matching a longer prefix `g` against the program only adds
+Post's canonical and normal systems (`g w → w h`) contain tag systems (delete
+a prefix of fixed length, append by its first letter); matching a longer prefix `g` against the program only adds
 comparison trips. Their halt (no production applies) is the same kind of
 event as a tag halt.
 
