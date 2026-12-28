@@ -268,7 +268,7 @@ theorem scanLen_lt_of_swap {f g : Nat → Nat} {n a b : Nat}
         rw [hlf]
         exact ⟨by omega, by omega, ⟨i, by omega⟩, hlg⟩
       · rw [if_neg h2] at h
-        obtain ⟨ih1, ih2, ih3, ih4⟩ := scanLen_lt_of_swap hg r (i + 1) (max mx (f i - 1))
+        obtain ⟨ih1, ih2, ⟨j3, hj3⟩, ih4⟩ := scanLen_lt_of_swap hg r (i + 1) (max mx (f i - 1))
           (fun h0 => by rw [succ_div_of_mod h0]; omega) h
         have hgi : g i = f i := by
           rw [hg i (by omega), relS, if_neg (by omega), if_neg (by omega)]
@@ -277,7 +277,7 @@ theorem scanLen_lt_of_swap {f g : Nat → Nat} {n a b : Nat}
         have hlg : scanLen g n (r + 1) i mx = scanLen g n r (i + 1) (max mx (f i - 1)) + 1 := by
           rw [scanLen, if_neg h1, hgi, if_neg h2]
         rw [hlf, hlg]
-        exact ⟨by omega, ih2, ih3, by omega⟩
+        exact ⟨by omega, ih2, ⟨j3, hj3⟩, by omega⟩
 
 /-- Reading gets stuck only on a machine with a closed set of states: the
     states mentioned so far, when every row of theirs has been read and the
@@ -525,7 +525,7 @@ theorem canonFuel_correct [NeZero m] [NeZero n] (leaf : TM m n → Fin m → Tap
       have hb : b < m := by
         have := skelDigit_le M j
         omega
-      obtain ⟨_, _, _, hlt⟩ := hsw (skelDigit ((swapSym m n a b).onTM M))
+      obtain ⟨_, _, -, hlt⟩ := hsw (skelDigit ((swapSym m n a b).onTM M))
         (fun j hj => skelDigit_swap M hab hb j hj)
       exact machineDecidedBy_of_onTM (swapSym m n a b)
         (canonFuel_correct leaf hleaf fuel _ (irreducible_onTM _ hirr) (hasHaltTransB_onTM _ hh)
@@ -1157,11 +1157,11 @@ theorem skelSweep_sound {σ : Type} {leafS : List Nat → Nat → σ → Option 
       · have h1 := Nat.le_of_ble_eq_true hb
         have h2 := key_lt_succ M
         rw [hsc] at h1
-        omega
+        exfalso; omega
       · have h1 := Nat.le_of_ble_eq_true hb
         have h2 : skelPack M * Cell.radix m n ^ (m * n) ≤ key M := Nat.le_add_right _ _
         rw [hsc] at h1
-        omega
+        exfalso; omega
     · exact hleaf p s s' hp hlen' (hsc ▸ hl)
   | r + 1, p, sc, mx, s, s', h, hp, hlen, hc, hscan => by
     have hrange := pack_range (Nat.succ_pos m) (skelDigit M) p.length (r + 1)
@@ -1177,11 +1177,11 @@ theorem skelSweep_sound {σ : Type} {leafS : List Nat → Nat → σ → Option 
         · have h1 := Nat.le_of_ble_eq_true hb
           have h2 := key_lt_succ M
           have h3 := Nat.mul_le_mul_right (Cell.radix m n ^ (m * n)) hr2
-          omega
+          exfalso; omega
         · have h1 := Nat.le_of_ble_eq_true hb
           have h2 : skelPack M * Cell.radix m n ^ (m * n) ≤ key M := Nat.le_add_right _ _
           have h3 := Nat.mul_le_mul_right (Cell.radix m n ^ (m * n)) hr1
-          omega
+          exfalso; omega
       · obtain ⟨h1, h2⟩ := (Bool.and_eq_true _ _).mp hb
         rw [if_pos ⟨Nat.eq_of_beq_eq_true h1, Nat.blt_eq.mp h2⟩] at hscan
         exact nomatch hscan
