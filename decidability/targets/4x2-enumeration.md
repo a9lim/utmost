@@ -380,3 +380,28 @@ Kept as the work went, newest last.
   `Enum.decided_of_covered` over `Generated.M3N2Slice.chunks` with the
   open tables as hypothesis typechecks (scratch module), on `propext`,
   `Classical.choice`, `Quot.sound`.
+- **A slice of `(4, 2)`** [R]: `enum plan 4` over four ranges of keys
+  around walk machines (22,528 tables in 16 s wall, 57 CPU-s), narrowed in
+  `emit` to ±300,000 keys around each: 1,344 tables, 48 of the core. For
+  those, `utmost rank 4 2 --time-limit 20` finds 40 certificates (33 s wall),
+  `enumcerts.py trail` 41 trail certificates (2.4 s), and the walk pass list
+  holds 6. `enum emit … weight=60000 group=2`: 15 chunks (5 gaps), 8 groups,
+  2 holes (no certificate of any kind), rows filed as 386 `typed`, 9
+  `carry`, 1 `sweep`, 28 `rank`, 10 `trail`, 6 `walk`, 2 `filed` (Free7
+  and M32 of `4x2-proved.tsv` fall in the slice). `lake build
+  Generated.M4N2Slice`: 34 CPU-s, 8.5 s wall, chunks 0.7 to 7.1 s, largest
+  process 2.6 GB; the weights predicted 21 s.
+- **`via` for trail and walk** [R]: certificates made for another machine of
+  the orbit (a state relabelling with the reflection, side `R` for the walk
+  where the pass list says `L`) of two walk tables and two trail tables;
+  `emit` files them as `.via [2, 1, 0, 3] [2, 1, 0, 3] true (.walk …)` and
+  `(.trail …)`, and the four chunks pass in the kernel (0.5 to 1.6 s).
+- **The whole of `(3, 2)` again, on the new rows** [R]: `enum emit 3` with
+  the 67 certificates, 21 chunks, one group, no hole, so
+  `Generated.M3N2Core.Closed` is written; `lake build M3N2Core` on this Mac:
+  233 CPU-s, 28 s wall, chunks 4 to 13 s, largest process 3.1 GB, and
+  `Decidability.M3N2.ByCore` builds with its `#guard`s, the decider on
+  `propext` and `Quot.sound`. The build of section 3 took 1,333 to 1,497
+  CPU-s; the factor of 5.7 is the typings and tables written into the rows
+  (6,869 `T`, 158 `C`, 15 `S`, 1 `W`). The weights predicted 151 s, so they
+  are 35% low here, as they were before.
