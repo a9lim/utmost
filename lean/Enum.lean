@@ -634,6 +634,45 @@ structure Piece where
   gap : Bool
   rows : Array (Row × Out)
 
+/-- The chunks of the rows of keys in `[rlo, rhi)`, each ending before its
+    rows weigh more than `maxWeight`, after `pieces`. -/
+def cutRange (outs : Array (Row × Out)) (rlo rhi maxWeight : Nat) (i : Nat)
+    (cur : Array (Row × Out)) (w : Nat) (pieces : Array Piece) : Array Piece :=
+  if h : i < outs.size then
+    let x := outs[i]
+    if x.1.key < rlo || rhi ≤ x.1.key then cutRange outs rlo rhi maxWeight (i + 1) cur w pieces
+    else if !cur.isEmpty && w + x.2.weight > maxWeight then
+      cutRange outs rlo rhi maxWeight (i + 1) #[x] x.2.weight (pieces.push ⟨x.1.key, false, cur⟩)
+    else cutRange outs rlo rhi maxWeight (i + 1) (cur.push x) (w + x.2.weight) pieces
+  else pieces.push ⟨rhi, false, cur⟩
+termination_by outs.size - i
+
+/-- The chunks that end where `cs` says (the rows of a gap are left out),
+    from cut `c` and row `i` on. -/
+def cutAt (outs : Array (Row × Out)) (cs : Array (Nat × Bool)) (c i : Nat)
+    (cur : Array (Row × Out)) (pieces : Array Piece) : Array Piece :=
+  if hc : c < cs.size then
+    let (chi, cgap) := cs[c]
+    if h : i < outs.size then
+      if outs[i].1.key < chi then
+        cutAt outs cs c (i + 1) (if cgap then cur else cur.push outs[i]) pieces
+      else cutAt outs cs (c + 1) i #[] (pieces.push ⟨chi, cgap, cur⟩)
+    else cutAt outs cs (c + 1) i #[] (pieces.push ⟨chi, cgap, cur⟩)
+  else pieces
+termination_by (cs.size - c, outs.size - i)
+
+/-- The heavy certificates the rows ask for, each once, in row order. -/
+def heavyLines (outs : Array (Row × Out)) (lines : Std.HashMap String String) (i : Nat)
+    (seen : Std.HashSet String) (acc : Array String) : Array String :=
+  if h : i < outs.size then
+    match outs[i].2.heavy.bind lines.get? with
+    | some l =>
+      if seen.contains l then heavyLines outs lines (i + 1) seen acc
+      else heavyLines outs lines (i + 1) (seen.insert l) (acc.push l)
+    | none => heavyLines outs lines (i + 1) seen acc
+  else acc
+termination_by outs.size - i
+
 def emit (m : Nat) [NeZero m] (o : Opts) (plan : Array Row) (root module : String) :
     IO UInt32 := do
   let n := 2
@@ -669,30 +708,14 @@ def emit (m : Nat) [NeZero m] (o : Opts) (plan : Array Row) (root module : Strin
     | none => pure none
   let mut pieces : Array Piece := #[]
   let mut done := 0
+  -- The loops over the rows are tail calls (`cutAt`, `cutRange`): `for` over
+  -- the ten million rows of `(4, 2)` overflowed the stack in compiled code.
   if let some cs := cuts then
-    let mut i := 0
-    for (chi, cgap) in cs do
-      let mut cur : Array (Row × Out) := #[]
-      while h : i < outs.size do
-        if outs[i].1.key < chi then
-          if !cgap then cur := cur.push outs[i]
-          i := i + 1
-        else break
-      pieces := pieces.push ⟨chi, cgap, cur⟩
+    pieces := cutAt outs cs 0 0 #[] #[]
     done := all
   for (rlo, rhi) in (if cuts.isSome then [] else ranges) do
     if done < rlo then pieces := pieces.push ⟨rlo, true, #[]⟩
-    let mut cur : Array (Row × Out) := #[]
-    let mut w := 0
-    for x in outs do
-      if x.1.key < rlo || rhi ≤ x.1.key then continue
-      if !cur.isEmpty && w + x.2.weight > maxWeight then
-        pieces := pieces.push ⟨x.1.key, false, cur⟩
-        cur := #[]
-        w := 0
-      cur := cur.push x
-      w := w + x.2.weight
-    pieces := pieces.push ⟨rhi, false, cur⟩
+    pieces := cutRange outs rlo rhi maxWeight 0 #[] 0 pieces
     done := rhi
   if done < all then pieces := pieces.push ⟨all, true, #[]⟩
   let other := s!"Emitted with `{module}`, which gives the command. Do not edit by hand."
@@ -845,13 +868,7 @@ def emit (m : Nat) [NeZero m] (o : Opts) (plan : Array Row) (root module : Strin
   | none => for h in holes do IO.println h
   -- The heavy certificates, as they were read, for `utmost rank … --split-out`.
   if let some path := o.kv.get? "heavy-out" then
-    let mut seen : Std.HashSet String := {}
-    let mut lines : Array String := #[]
-    for h : i in [0:outs.size] do
-      if let some l := (outs[i]'h.2.1).2.heavy.bind st.certLines.get? then
-        if !seen.contains l then
-          seen := seen.insert l
-          lines := lines.push l
+    let lines := heavyLines outs st.certLines 0 {} #[]
     IO.FS.writeFile path (String.join (lines.toList.map (· ++ "\n")))
   let wtotal := pieces.foldl (fun acc pc => pc.rows.foldl (fun a x => a + x.2.weight) acc) 0
   let ntables := pieces.foldl (fun acc pc => acc + pc.rows.size) 0
