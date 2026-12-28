@@ -63,7 +63,8 @@ Computes `nest` and `level` for the blank half as Typed's search does
 | 2,000 of the core at random | 1,921 | 1,838 (95.7%) | 83, all `cond` |
 | the 5,836 uncertified core machines | 4,586 | 3,487 | 1,099, all `cond` |
 
-One more check is needed. `Grounded` covers runs on a cell inside a visit
+One more check seemed needed, and is not (see the end of this section).
+`Grounded` covers runs on a cell inside a visit
 (`step t0 x = t`, `ent t q`); the walk's own runs on the front cell are not
 among them, and their termination comes from `Typed.follow` only if `cond`
 holds for them too (a visit without a nest never follows a visit that may
@@ -73,9 +74,14 @@ lengthen the word). With that check added (`front-cond` in the script):
 |---|---|---|---|---|
 | the 5,836 uncertified core machines | 3,411 | 1,102 | 73 | 1,250 |
 
+It is not needed: a run on the front cell happens outside any induction, so
+each visit it makes is to a typed word and ends by `Typed.lemma2`, at any
+length. `Trail.lean` asks nothing of the front runs, and the 73 come back:
+3,487 pass, 1,099 fail `cond`, 1,250 have no table ([ran], 39 s).
+
 So with Typed's lemmas for the blank half and a new wall half, a Lean trail
-route would decide about 3,400 of the 5,836 machines that have no
-certificate now. The `cond` failures are a visit that lengthens the word
+route decides about 3,500 of the 5,836 machines that have no certificate
+now. The `cond` failures are a visit that lengthens the word
 followed by a visit whose termination needs induction on the length; they
 need a finer argument than Typed's (section 4).
 
@@ -90,7 +96,31 @@ a nest is induction on the length of the word, and the length is no longer
 bounded once a visit may have grown it, even though here the growth is one
 cell at the far end. A grounding that tracks by how much a visit can grow
 the word, or that uses the length of the whole word visited rather than of
-the trail behind the cell, may recover these. Not tried.
+the trail behind the cell, may recover these.
+
+Tried [ran], [`../docket4x2/trailgrow.py`](../docket4x2/trailgrow.py): each
+visit gets a bound on how many cells it adds (least fixed point, capped at
+6), and a visit without a nest may follow visits that added one cell
+between them if it is lower in an order on visits (induction on the length,
+then on the order). On the 5,836, 404 s:
+
+| | machines |
+|---|---|
+| pass as before | 3,401 (plus 86 counted below, passing on the other side) |
+| `cond` before, pass now | 377 |
+| still fail: a visit without a nest after growth of 2 or more | 766 |
+| still fail: the order has a cycle | 42 |
+| no table | 1,250 |
+
+So 3,778 in all, 291 more than Typed's check. The bouncer
+`0LB---_1RC0LC_0RD0RA_1LA1RB` (trail on the left) is among the 766: the
+run on a blank cell in `A` with rest of type 39 visits `(39, B)`, which adds
+up to two cells, and then `(27, A)`, the visit it is part of, on the longer
+word. No induction on length covers a visit that calls itself on a longer
+word, and a table with such a visit answered `halts` can pass check 1 and be
+wrong, so these need another measure or are not to be trusted. Not in
+Lean; formalizing the growth check is about 300 lines on top of
+`Typed.level_len` and `ends_of_len` for the 291.
 
 ## 3. In Lean [lean]
 

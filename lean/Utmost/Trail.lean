@@ -46,10 +46,10 @@ the run up to an escape.
 ## The blank half
 
 A table of `Utmost/Typed.lean` with its two checks, `Typed.consB` and
-`Typed.groundB`, plus one more: the walk's own runs on the front cell are
-not runs inside a visit, so `Grounded` says nothing of them, and `bclosB`
-asks of each the condition that `Grounded.cond` asks of those (`okc`). With
-it, `blank_front` follows from `Typed.follow` as `Typed.ends_of_len` does.
+`Typed.groundB`. The walk's own runs on the front cell are not runs inside
+a visit, so `Grounded` says nothing of them, but none is needed: each visit
+such a run makes is to a typed word and ends by `Typed.lemma2`, and
+`blank_front` follows from `Typed.follow`.
 -/
 
 namespace Utmost
@@ -638,51 +638,80 @@ theorem wall_visit {M : TM m n} {tb : WTable m n} {F : Nat} (hC : WConsistent M 
 
 The blank half is a table of `Utmost/Typed.lean`. A run on the front cell,
 with a blank trail of type `t` behind it, is a visit to the word the front
-cell begins: Lemma 1 says how it ends if it ends, and it ends where `walk`
-with the condition of `Typed.Grounded.cond` holds of it, as in
-`Typed.ends_of_len`. -/
+cell begins: Lemma 1 says how it ends if it ends. It ends unless `comp`
+says `never`: the run on the cell is then over within `F` instructions,
+every visit it makes to the trail is to a typed word, and `Typed.lemma2`
+says each of those ends. No condition like `Grounded.cond` is needed here,
+since no induction is under way: `lemma2` holds of a word of any length. -/
 
-/-- The condition of `Typed.Grounded.cond`. -/
-def okc (tb : Typed.Table m n) (g : Bool) (t : Nat) (r : Fin m) : Bool :=
-  (tb.nestAt t r).isSome || !g
+omit [NeZero n] in
+/-- A run on the cell that the table says is over, and not by a visit that
+    never ends: `Typed.walk` holds of it with no condition on the visits. -/
+theorem walk_of_crun {M : TM m n} {tb : Typed.Table m n} {a : Typed.Ans m} (ha : a ≠ .never) :
+    ∀ (k : Nat) (g : Bool) (c : Fin n) (s : Fin m) (t : Nat), Typed.crun M tb k c s t = .done a →
+      Typed.walk M tb (fun _ _ _ => true) k g c s t = true
+  | 0, _, _, _, _, h => nomatch h
+  | k + 1, g, c, s, t, h => by
+    cases hM : M.trans s c with
+    | halt => simp only [Typed.walk, hM]
+    | step w d r =>
+      cases d with
+      | L => simp only [Typed.walk, hM]
+      | R =>
+        rw [Typed.walk_R hM]
+        have hs := Typed.cstep_R (tb := tb) (t := t) hM
+        by_cases he : tb.entAt t r = true
+        · rw [if_pos he] at hs
+          rw [he, Bool.true_and, Bool.true_and]
+          cases hans : tb.ansAt t r with
+          | halts => rfl
+          | never =>
+            rw [hans] at hs
+            rw [Typed.crun_succ_done hs] at h
+            injection h with e
+            exact absurd e.symm ha
+          | returns s2 t2 =>
+            rw [hans] at hs
+            rw [Typed.crun_succ_cont hs] at h
+            exact walk_of_crun ha k _ w s2 t2 h
+        · rw [if_neg he] at hs
+          rw [Typed.crun_succ_fail hs] at h
+          exact nomatch h
+
+omit [NeZero n] in
+/-- `comp` answers other than `never` only from a run that is over within
+    `F` instructions. -/
+theorem comp_done {M : TM m n} {tb : Typed.Table m n} {F : Nat} {c : Fin n} {s : Fin m}
+    {t : Nat} {a : Typed.Ans m} (h : Typed.comp M tb F c s t = some a) (ha : a ≠ .never) :
+    Typed.crun M tb F c s t = .done a := by
+  cases hF : Typed.crun M tb F c s t with
+  | done a0 =>
+    simp only [Typed.comp, hF] at h
+    rw [Option.some.inj h]
+  | fail =>
+    simp only [Typed.comp, hF] at h
+    exact nomatch h
+  | cont c1 s1 t1 =>
+    simp only [Typed.comp, hF] at h
+    split at h
+    · exact absurd (Option.some.inj h).symm ha
+    · exact nomatch h
 
 theorem blank_ends {M : TM m n} {tb : Typed.Table m n} {F K : Nat}
     (hC : Typed.Consistent M tb F) (hG : Typed.Grounded M tb F K) {x : Fin n} {q : Fin m}
     {t : Nat} {u : List (Fin n)} (hu : Typed.typeOf tb u = some t)
-    (hw : Typed.walk M tb (okc tb) F false x q t = true) : Typed.Ends M q ⟨[], x, u⟩ := by
-  have hlen : Typed.Len u u.length := fun _ hi => getD_of_length_le _ _ _ hi
-  refine Typed.follow (Typed.lemma1 hC) _ (fun g v => g = true ∨ Typed.Len v u.length) ?_ ?_ F
-    false x q t u hw hu (Or.inr hlen)
-  · intro g v t' r hP hv hent' hok hans'
-    have hok' : ((tb.nestAt t' r).isSome || !g) = true := hok
-    cases hn : tb.nestAt t' r with
-    | some d => exact Typed.ends_of_nest hC hG d v t' r hv hent' hans' hn
-    | none =>
-      rw [hn] at hok'
-      cases g with
-      | true => exact Bool.noConfusion hok'
-      | false =>
-        rcases hP with hP | hP
-        · exact Bool.noConfusion hP
-        · exact Typed.ends_of_len hC hG u.length v t' r hv hent' hans' hP
-  · intro g v t' r N s2 v' hP hv hent' _ hb
-    cases g with
-    | true => exact Or.inl rfl
-    | false =>
-      cases hl : tb.levelAt t' r with
-      | false => exact Or.inl rfl
-      | true =>
-        rcases hP with hP | hP
-        · exact Bool.noConfusion hP
-        · exact Or.inr (Typed.level_len hC hG N v t' r s2 v' u.length hv hent' hl hb hP)
+    (hw : Typed.walk M tb (fun _ _ _ => true) F false x q t = true) :
+    Typed.Ends M q ⟨[], x, u⟩ :=
+  Typed.follow (Typed.lemma1 hC) _ (fun _ _ => True)
+    (fun _ _ _ _ _ hv hent' _ hans' => Typed.lemma2 hC hG hv hent' hans')
+    (fun _ _ _ _ _ _ _ _ _ _ _ _ => trivial) F false x q t u hw hu trivial
 
 /-- The run on the front cell over a blank trail ends as `Typed.comp` says. -/
 theorem blank_front {M : TM m n} {tb : Typed.Table m n} {F K : Nat}
     (hC : Typed.Consistent M tb F) (hG : Typed.Grounded M tb F K) (c : PConf m n) (t : Nat)
     (u : List (Fin n)) (hu : Typed.typeOf tb u = some t)
     (hf : ∀ i : Nat, c.f (c.p + 1 + i) = u.getD i (blank n)) {a : Typed.Ans m}
-    (hcomp : Typed.comp M tb F (c.f c.p) c.q t = some a)
-    (hwalk : a ≠ .never → Typed.walk M tb (okc tb) F false (c.f c.p) c.q t = true) :
+    (hcomp : Typed.comp M tb F (c.f c.p) c.q t = some a) :
     match a with
     | .halts => ∃ j, halting M (iter M j c)
     | .never => ∀ j, ¬ halting M (iter M j c)
@@ -718,7 +747,9 @@ theorem blank_front {M : TM m n} {tb : Typed.Table m n} {F K : Nat}
     · exact ⟨t', ht', ((hS k).2 _ hk).symm⟩
   cases a with
   | halts =>
-    obtain ⟨N, hN⟩ := blank_ends hC hG hu (hwalk fun h => nomatch h)
+    have hne : (Typed.Ans.halts : Typed.Ans m) ≠ .never := fun h => nomatch h
+    obtain ⟨N, hN⟩ := blank_ends hC hG hu
+      (walk_of_crun hne F false _ _ _ (comp_done hcomp hne))
     rcases hN with hN | ⟨r, w', hN⟩
     · obtain ⟨j, _, hj⟩ := Margin.run_halt N c c.q _ hrep hN
       exact ⟨j, hj⟩
@@ -733,7 +764,9 @@ theorem blank_front {M : TM m n} {tb : Typed.Table m n} {F K : Nat}
       exact nomatch e
     | more q' t' => exact (Margin.run_more (j + 1) c c.q _ hrep q' t' hv).1 j (Nat.lt_succ_self j) hj
   | returns r t' =>
-    obtain ⟨N, hN⟩ := blank_ends hC hG hu (hwalk fun h => nomatch h)
+    have hne : (Typed.Ans.returns r t' : Typed.Ans m) ≠ .never := fun h => nomatch h
+    obtain ⟨N, hN⟩ := blank_ends hC hG hu
+      (walk_of_crun hne F false _ _ _ (comp_done hcomp hne))
     rcases hN with hN | ⟨r0, w', hN⟩
     · exact nomatch hhalt N hN
     · obtain ⟨t2, ht2, e⟩ := hback N r0 w' hN
@@ -1234,40 +1267,28 @@ theorem bnx_ne_escapes (M : TM m n) (tb : Typed.Table m n) (F : Nat) (q : Fin m)
   | some a => cases a <;> exact fun h => nomatch h
 
 /-- The pairs of the blank half: every start, and for each pair and front
-    cell a run that `Typed.comp` answers and that ends where it says it
-    does, landing on a pair of the list. -/
+    cell a run that `Typed.comp` answers, landing on a pair of the list. -/
 def bclosB (M : TM m n) (tb : Typed.Table m n) (F : Nat) (top : List Bool) : Bool :=
   (List.finRange m).all (fun q => inS top q 0) &&
     allT top fun q t => (List.finRange n).all fun x =>
       match Typed.comp M tb F x q t with
       | none => false
-      | some .never => true
-      | some .halts => Typed.walk M tb (okc tb) F false x q t
-      | some (.returns r t') => Typed.walk M tb (okc tb) F false x q t && inS top r t'
+      | some (.returns r t') => inS top r t'
+      | some _ => true
 
 omit [NeZero n] in
 theorem bclos_spec {M : TM m n} {tb : Typed.Table m n} {F : Nat} {top : List Bool}
     (h : bclosB M tb F top = true) {q : Fin m} {t : Nat} (hm : inS top q t = true) (x : Fin n) :
-    ∃ a, Typed.comp M tb F x q t = some a ∧
-      (a ≠ .never → Typed.walk M tb (okc tb) F false x q t = true) ∧
-      ∀ r t', a = .returns r t' → inS top r t' = true := by
+    ∃ a, Typed.comp M tb F x q t = some a ∧ ∀ r t', a = .returns r t' → inS top r t' = true := by
   unfold bclosB at h
   rw [Bool.and_eq_true] at h
   have h1 := List.all_eq_true.1 (allT_spec h.2 hm) x (List.mem_finRange x)
   cases hc : Typed.comp M tb F x q t with
   | none => rw [hc] at h1; exact Bool.noConfusion h1
   | some a =>
-    rw [hc] at h1
-    cases a with
-    | never => exact ⟨.never, rfl, fun h => absurd rfl h, fun _ _ e => nomatch e⟩
-    | halts => exact ⟨.halts, rfl, fun _ => h1, fun _ _ e => nomatch e⟩
-    | returns r t' =>
-      rw [Bool.and_eq_true] at h1
-      refine ⟨.returns r t', rfl, fun _ => h1.1, fun r0 t0 e => ?_⟩
-      injection e with e1 e2
-      subst e1
-      subst e2
-      exact h1.2
+    refine ⟨a, rfl, fun r t' e => ?_⟩
+    rw [hc, e] at h1
+    exact h1
 
 omit [NeZero n] in
 theorem bclos_start {M : TM m n} {tb : Typed.Table m n} {F : Nat} {top : List Bool}
@@ -1287,7 +1308,7 @@ def blankHalf {M : TM m n} {tb : Typed.Table m n} {F K : Nat} {top : List Bool}
   Bounded := False
   Holds t f P := ∃ u, Typed.typeOf tb u = some t ∧ ∀ i : Nat, f (P + 1 + i) = u.getD i (blank n)
   closed q t x r t' hm hn := by
-    obtain ⟨a, ha, _, hr⟩ := bclos_spec hCl hm x
+    obtain ⟨a, ha, hr⟩ := bclos_spec hCl hm x
     unfold bnx at hn
     rw [ha] at hn
     cases a with
@@ -1300,8 +1321,8 @@ def blankHalf {M : TM m n} {tb : Typed.Table m n} {F K : Nat} {top : List Bool}
     | never => exact nomatch hn
   sound c t hm hH := by
     obtain ⟨u, hu, hf⟩ := hH
-    obtain ⟨a, ha, hw, _⟩ := bclos_spec hCl hm (c.f c.p)
-    have hF := blank_front hC hG c t u hu hf ha hw
+    obtain ⟨a, ha, _⟩ := bclos_spec hCl hm (c.f c.p)
+    have hF := blank_front hC hG c t u hu hf ha
     show match bnx M tb F c.q t (c.f c.p) with
       | .halts => ∃ j, halting M (iter M j c)
       | .never => ∀ j, ¬ halting M (iter M j c)

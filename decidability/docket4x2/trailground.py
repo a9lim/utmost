@@ -104,36 +104,8 @@ def ground(s, K=20000):
                 why.append('level-calls')
             if c['x'] == 0 and c['t0'] == 0 and c['cell'] != 0:
                 why.append('level-blank')
-    # the walk's own runs on the front cell, over the blank base
-    for (q, t) in s.good:
-        if s.reps[t][0] != BLANK:
-            continue
-        for x in range(2):
-            calls, c, st, ty, seen, res = [], x, q, t, set(), None
-            while True:
-                if (c, st, ty) in seen:
-                    res = 'N'
-                    break
-                seen.add((c, st, ty))
-                a = s.T[(st, c)]
-                if a is None or a[1] < 0:
-                    break
-                w, d, r = a
-                calls.append((ty, r))
-                v = s.ans[(ty, r)]
-                c = w
-                if v[0] != 'R':
-                    res = v[0]
-                    break
-                st, ty = v[1], v[2]
-            if res == 'N':
-                continue
-            gflag = False
-            for cl in calls:
-                if cl not in nest and gflag:
-                    why.append('front-cond')
-                    break
-                gflag = gflag or cl not in level
+    # The walk's own runs on the front cell need nothing here: no induction
+    # is under way, and every visit they make ends by Typed.lemma2.
     for q in range(s.m):
         if (0, q) in s.ans and s.ans[(0, q)][0] != 'N':
             r = s.v(q, (), BLANK)
