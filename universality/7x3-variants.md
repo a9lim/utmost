@@ -216,8 +216,9 @@ Write a bit `x` as the pair `x x̄`. In `N1` the pair, read at runs
 
     (x̄ x)^k1  ·  1 (01)^(k2 − 1),
 
-checked for all `k1 ≤ 7`, `1 ≤ k2 ≤ 7` and both `x` (`M0` is the same with
-the input complemented). So a pair writes `k1` copies of itself, negated,
+checked for all `1 ≤ k1, k2 ≤ 7` and both `x` (`systems.py`,
+`dual_rail_check`; in `M0`, which is `N1` on the complemented input, the
+copies are `(x x̄)^k1`, not negated, and the assertions below swap). So a pair writes `k1` copies of itself, negated,
 then a word that does not depend on `x`, of length `2·k2 − 1`; the length
 of the whole is `2(k1 + k2) − 1` either way. At `k1 = 0` the pair asserts
 `x = 1` (`x = 0` halts), at `k2 = 0` it asserts `x = 0`. In `N0` the pair

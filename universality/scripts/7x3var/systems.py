@@ -123,5 +123,28 @@ def check_against_strict(trials=3000, seed=7):
     return n_ok
 
 
+def dual_rail_check(kmax=7):
+    """Section 8 of 7x3-variants.md: in N1 the pair x, 1-x at runs k1, k2 >= 1
+    writes (1-x, x)^k1 then 1 (01)^(k2-1); at k1 = 0 it asserts x = 1, at
+    k2 = 0 it asserts x = 0.  M0 is N1 on the complemented input, so there
+    the copies are (x, 1-x), not negated, and the assertions swap."""
+    n = 0
+    for name, flip in (('N1', 0), ('M0', 1)):
+        for k1 in range(kmax + 1):
+            for k2 in range(kmax + 1):
+                for x in (0, 1):
+                    a, b = emit(name, x, k1), emit(name, 1 - x, k2)
+                    got = HALT if HALT in (a, b) else a + b
+                    y = x ^ flip
+                    halts = (k1 == 0 and y == 0) or (k2 == 0 and y == 1)
+                    assert (got == HALT) == halts, (name, k1, k2, x, got)
+                    if k1 and k2:
+                        want = [1 - y, y] * k1 + [1] + [0, 1] * (k2 - 1)
+                        assert got == want, (name, k1, k2, x, got, want)
+                    n += 1
+    return n
+
+
 if __name__ == '__main__':
     print('runs compared with strict.Norm:', check_against_strict())
+    print('dual-rail cases checked:', dual_rail_check())
