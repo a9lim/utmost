@@ -77,15 +77,20 @@ $\mathrm{TM}(2,3)$.
 \emph{Live frontier note (December 2026).}  The small Turing machine frontier
 is moving quickly, and this writeup is a snapshot of the $(3,8)$, $(8,3)$,
 $(2,14)$, and $(2,3)$ results.  Subsequent work has already narrowed the open
-gap from $33$ cells to $29$: haskallcurry constructed and formalized standard
+gap from $33$ cells to $28$: haskallcurry constructed and formalized standard
 universal machines at $(2,13)$, $(4,5)$ (at $20$ table entries, breaking the
-product-$24$ barrier), $(14,2)$, and $(13,2)$---all verified in Lean in the
-\texttt{utmost} repository---moving the active standard universal antichain
-to $(13,2)$, $(8,3)$, $(6,4)$, $(4,5)$, $(3,8)$, and $(2,13)$; inside the
-gap, Madison's four unary halting $3x+1$ machines at $(7,2)$, $(4,3)$,
-$(3,4)$, and $(2,7)$ (all Lean-proved in \texttt{utmost}) now form the
-minimal halting $3x+1$ antichain.  For the live $[2,14]^2$ table and proofs,
-see \url{https://github.com/a9lim/utmost}.
+product-$24$ barrier), $(14,2)$, and $(13,2)$, and we constructed and
+Lean-verified a $(5,4)$ machine ($19$ instructions and a halt, tying $(4,5)$
+at $20$ entries and dominating Neary and Woods's $(6,4)$).  All are verified
+in Lean in the \texttt{utmost} repository, moving the active standard
+universal antichain to the symmetric set $(13,2)$, $(8,3)$, $(5,4)$, $(4,5)$,
+$(3,8)$, and $(2,13)$ (leaving every universal cell in $[2,14]^2$
+Lean-verified or implied by one).  Inside the gap, Madison's four unary
+halting $3x+1$ machines at $(7,2)$, $(4,3)$, $(3,4)$, and $(2,7)$ form the
+minimal halting $3x+1$ antichain (all Lean-proved in \texttt{utmost}), and
+$\mathrm{TM}(4,2)$ has been decided in Lean up to $440$ listed tables.  For
+the live $[2,14]^2$ table and proofs, see
+\url{https://github.com/a9lim/utmost}.
 \end{abstract}
 
 \section{Introduction}
@@ -1576,13 +1581,16 @@ and rank certificates.
 
 \emph{Subsequent frontier moves.}  Because the small Turing machine frontier
 is moving rapidly, the repository has already moved past this $33$-cell
-snapshot to $29$ open cells: haskallcurry's $(2,13)$, $(4,5)$, $(14,2)$, and
-$(13,2)$ standard universal machines have all been Lean-verified in
-\texttt{utmost} (placing the active standard universal antichain at
-$(13,2)$, $(8,3)$, $(6,4)$, $(4,5)$, $(3,8)$, and $(2,13)$), and Madison's
-four unary halting $3x+1$ machines at $(7,2)$, $(4,3)$, $(3,4)$, and $(2,7)$
-have been Lean-verified as the active halting $3x+1$ antichain inside the
-gap.  The live $[2,14]^2$ frontier table is maintained at
+snapshot to $28$ open cells: haskallcurry's $(2,13)$, $(4,5)$, $(14,2)$, and
+$(13,2)$ machines together with our new $(5,4)$ machine ($19$ instructions
+and a halt, dominating Neary and Woods's $(6,4)$) have all been
+Lean-verified in \texttt{utmost}, placing the active standard universal
+antichain at the symmetric set $(13,2)$, $(8,3)$, $(5,4)$, $(4,5)$, $(3,8)$,
+and $(2,13)$ with all $138$ universal cells in $[2,14]^2$ Lean-verified or
+implied.  Inside the gap, Madison's four unary halting $3x+1$ machines at
+$(7,2)$, $(4,3)$, $(3,4)$, and $(2,7)$ have been Lean-verified as the active
+halting $3x+1$ antichain, and $(4,2)$ is decided in Lean up to $440$ listed
+tables.  The live $[2,14]^2$ frontier table is maintained at
 \url{https://github.com/a9lim/utmost}.
 
 \subsection{Verification boundaries}
@@ -1624,7 +1632,7 @@ kernel-checked proof.  Thirty-three open cells remain between the two
 staircases, anchored by $(4,2)$ from below and by $(3,7)$, $(4,5)$,
 $(5,4)$, $(7,3)$, and $(2,13)$ from above.  (As noted in the abstract,
 subsequent Lean-verified machines in the repository have already narrowed
-this open gap further to $29$ cells; see
+this open gap further to $28$ cells; see
 \url{https://github.com/a9lim/utmost} for the live table.)
 
 \small
