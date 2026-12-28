@@ -361,8 +361,41 @@ Logs: [`decidability/targets/4x2-structure.md`](../decidability/targets/4x2-stru
   `C: 0^(k+3j) X` as one macro step, looks next; first case
   `---0LB_1RC1LA_1RD0LC_1RB1LC` R), about 40 with hidden gliders, about 25
   failing V' on the plain run class.
+- **The rank search restored, and refined closed sets**
+  ([`4x2-neither.md`](../decidability/targets/4x2-neither.md)): the speed-up
+  of 2026-12-25 (3f19bf2) had weakened `utmost rank`. Its SAT solver needed
+  about 5 times the conflicts on a 3x3 level, and its level search lost a
+  rank on a later closed set, so the class run's searches missed ranks the
+  earlier search finds. `src/sat.rs` and the level search of `src/rank.rs`
+  are back as before it (9ab8a9f), matching that search conflict for
+  conflict, with a test on two such counters. `utmost rank --refine PATTERN`
+  refines a closed set's side automata by a pattern's (so a closed set with
+  1x1 sides can rank a bouncer), `--closed PATTERN` gives the closed set
+  directly, and `docket4x2/ctl.py` builds closed sets from a machine's runs,
+  with exponents grouped by residue. **34** holes pass, 30 of them in group
+  N (`data/4x2-refine-certs.txt`, `4x2-refine-proved.tsv`, `lake build
+  RefineBatch`; all 34 on `propext`, `Quot.sound`): 20 from the restored
+  search, 9 from refined learnt closed sets, 5 from closed sets built from
+  runs. Of the 112 N machines left, the bouncers stop for want of a level
+  (no budget helps), the machines that halt from everywhere want side
+  states that count between two markers, and the translated cyclers want
+  closed sets with free far ends. Every counter seen is a binary counter.
+- **Counted runs times exact tails** ([`4x2-macro.md`](../decidability/targets/4x2-macro.md)):
+  **21** holes of groups A and AT pass as extent certificates whose classes
+  count a run mod 2 to 6, alone, times exact tails, or in chains
+  (`data/4x2-mac-pass.tsv`, `lake build ExtentMacBatch`; all 21 on
+  `propext`, `Quot.sound`), one also in the refine batch, so with those 34,
+  **228** once folded in. Walk lengths by word length
+  (`docket4x2/walkgrowth.py`, `data/4x2-mac-growth.tsv`): 12 of the other
+  96 grow superlinearly, up to about `2^n`, which no extent certificate can
+  bound (its walks are linear in the word); the 84 bounded or linear sides
+  lose precision where a visit goes below the prefix. Closest to a Hydra:
+  `---0LB_1RC1LA_1RD0LC_1RB1LC` R, whose round map is `k -> 3k/2 + 2` on
+  `k = 4 mod 6` with exits on the other residues, applied at most once from
+  blank, so with input under the run the rounds are bounded by the input.
 - **Next steps:**
-  1. Settle the 282 holes: the rounds and the bouncers
+  1. Settle the holes (282 in the class theorem, 228 once the 54 of the
+     refine and counted-run batches are folded in): the rounds and the bouncers
      whose walk step converts a whole run (a top-run component, a
      shift-rule family), hidden gliders, the sides whose visits never end,
      and the holes in neither group.
