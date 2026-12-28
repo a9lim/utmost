@@ -20,6 +20,15 @@ None Collatz-like so far: every round map seen is monotone, or a counter.
 - `---0LB_1RC1LA_1RD0LC_1RB1LC` R: from `C: 0^k 1`, `k -> 3k/2 + 2` on
   `k = 4 mod 6`, an exit on the other residues; applied at most once
   (section 1). Monotone.
+- The same machine with a tail `Y` under the run: rounds start at
+  `C: 0^2 1 (01)^m Y`, the 0-run eats the `(01)` blocks three zeros each,
+  and the bounce writes about `3m/2` new ones, so `m -> ~3m/2` with the
+  residue of the run mod 6 deciding whether the round goes on, halts,
+  escapes or eats into `Y`. That is the shape of a 3/2 map, the closest
+  thing to a Hydra seen here, but `|Y|` falls within every two rounds
+  (`cleanmac2.py`, scratch: 400 walks, tails of 4 to 20 cells, at most 7
+  rounds, no exception), so the orbit is cut off by `|Y|`. Monotone in
+  `|Y|`; it is why the walks grow exponentially (section 7).
 - `---0LB_1LC0LC_1RD1LA_1RC0LD` R: a 0-run eats `(010)` blocks (+4 zeros a
   block) and bounces to `(010)^m` at the bottom, where it consumes one
   `(011)` block of `Y = (011)^i`; `Y` shrinks every round. Monotone in `|Y|`.
