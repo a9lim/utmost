@@ -153,6 +153,22 @@ Logs: [`decidability/targets/4x2-structure.md`](../decidability/targets/4x2-stru
 [`4x2-docket.md`](../decidability/targets/4x2-docket.md),
 [`4x2-enumeration.md`](../decidability/targets/4x2-enumeration.md).
 
+- **Decided in Lean except for listed holes**
+  (`lean/Decidability/M4N2/Holes.lean`, `lake build M4N2Core M4N2Holes`,
+  15,160 jobs, on `jobe`): `Decidability.M4N2.ByCore.decidedBy_of_holes`
+  takes any decider that is right on the tables of
+  `Generated.M4N2Core.holes` and gives one that is right for every `(4, 2)`
+  machine, from every state and every finite tape. The emitted plan covers
+  all 9,991,252 irreducible tables in 14,375 chunks (`gapFree`: no chunk is
+  a gap; `holes_eq`: the listed holes are all there are), leaving **440**
+  holes (`data/4x2-holes.tsv`, 434 of them in `4x2-core-open.tsv`). The
+  build took about 101 CPU-hours on a shared `jobe` (the whole run about
+  124 CPU-hours over 11 hours, one chunk at 35 GB), and its 75 GB of chunk
+  oleans exist only there; the run's notes are §7–§8 of
+  [`4x2-enumeration.md`](../decidability/targets/4x2-enumeration.md). The
+  run's axiom check found `Classical.choice` in the root theorems from one
+  source, zigzag 1's hand proof, which now rests on `propext`,
+  `Quot.sound`. `M4N2Class`, the class theorem, waits on no holes.
 - **Reduced in Lean to ≤ 85,809 core orbits:**
   `Decidability.M4N2.decidedBy_of_core` (`lean/Decidability/M4N2/Core.lean`)
   reduces `(4, 2)` to `(3, 2)` plus strongly connected machines missed by 18
@@ -304,19 +320,18 @@ Logs: [`decidability/targets/4x2-structure.md`](../decidability/targets/4x2-stru
   rounds left. 7 sides have visits that never end (real bouncers) and need
   a proof that their tails stay outside what visits produce.
 - **Next steps:**
-  1. The full `(4, 2)` run: certificates for every core table, the plan,
-     and the kernel build (in progress on `jobe`), giving `(4, 2)` decided
-     except for the tables left open.
-  2. Settle the 8 remaining docket machines and the 618 open core orbits
-     (`data/4x2-core-open.tsv`).
-  3. `Classical.choice` in the decider: `decideExit` (`Utmost/Reduce.lean`)
-     takes the `(3, 2)` theorem as a termination proof for `Rank.runUntil`, so
-     that proof's axioms appear in the `(4, 2)` decider's term.
-     `Enum.decided_of_covered`, `checkRoutes_sound`, `routes_sound` and
-     `kind_sound` now rest on `propext` and `Quot.sound`
+  1. Fold the 36 run-class and 53 short-word certificates into the class
+     theorem (about 357 holes), rebuilding on `jobe` the chunks that cite
+     an extent part.
+  2. Settle the remaining holes: the rounds bouncers, the A-only sides
+     whose bound inference diverges, the 7 sides with visits that never
+     end, and the 142 holes in neither group.
+  3. `Classical.choice`: done. `Enum.decided_of_covered`,
+     `checkRoutes_sound`, `routes_sound`, `kind_sound`, the emitted `(3, 2)`
+     proof (`M3N2.ByCore.decidedBy`), every family's `decided` and every
+     hand proof rest on `propext` and `Quot.sound`
      ([`4x2-choice.md`](../decidability/targets/4x2-choice.md),
-     `lean/scripts/choice-entry.sh`), and so does the emitted `(3, 2)` proof
-     (`M3N2.ByCore.decidedBy`, rechecked by the class run's build).
+     `lean/scripts/choice-entry.sh`).
 
 ### Track 2 — Standard universality below the active antichain
 
