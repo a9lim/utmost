@@ -198,3 +198,22 @@ rule, as bouncer deciders use), not a measure.
   weights at every candidate, 12 V' at some or all; the rest a mix with
   timeouts.
 
+### 7. The 128 left, sorted [ran]
+
+`diag.py` (scratch): under each miss's first run class (cycle block, K2 = 2)
+at K = 3 and 5, 500 real walks (random and planted periodic words, 200
+steps): do walks still running at the end sit in nodes outside the abstract
+glider?
+
+- 26 fail V' under the plain run class (the tails are not the blank word
+  alone; with the exact tails and `sim` V' passes on the one tried, and A
+  then fails).
+- 41 have real walks still running outside the glider (31 at K = 5 too):
+  the classes hide a glider, or a walk that is merely long. Some are long
+  1-runs growing (`---0LB_1LC1RB_0LD1RD_1LA0RB` L at `B:11111|4`), some
+  fixed patterns (`---0LB_1RB0RC_0RA0LD_1LC1LD` R at `C:11011|x`,
+  `D:10110|x`).
+- 61 have no such walk: every long real walk is in the glider, so the cycles
+  outside it are cycles of walks that end, and what fails is the measure
+  (the bouncer and counter shapes of §4).
+
