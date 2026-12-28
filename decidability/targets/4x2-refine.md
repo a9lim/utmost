@@ -73,3 +73,23 @@ it fit the shape above:
 with strata, W, ranked A) at K = 4 with `b = 1001`, `K2 = 3` (43 classes),
 and at K = 5 with `K2 = 2` (22 classes), in 0.2 s.
 
+`docket4x2/runcert.py` carries this: the reverse-DFA construction, run
+classes, the two weights, the candidate blocks (the periods of the
+prefixes on the walk family's failing cycle, `cycle_blocks`), the search
+(each rotation of each block, `K2` 2 and 3, both weights, K 3 to 5, every
+class a tail, strata on) and an emitter to `Generated/ExtentRun/`. Rows of
+its pass list are extcert.py's, so `extcert.lean_entry` writes them as they
+are, and `Extent.decided` needs no new Lean. [lean] The first two sides
+(`---0LB_0LC0RC_1RD1LD_1RB1LA` R at K = 5, 22 classes;
+`---0LB_0LC0RD_1LA1RC_1RB1RD` L at K = 3, 9 classes) pass `lake env lean`
+on a scratch module in 45 s, and `#print axioms` of both `_decided`
+theorems gives `propext` and `Quot.sound`.
+
+On a sample of 42 of the 248 (every sixth), the search takes 8: blocks
+`01`, `0011`, `001`, `0001`, `10` and `1`. What the misses look like:
+27 of the 34 fail A (the walk has a ranked cycle that does not lose
+weight, or a step on one with no bound), 7 fail V' (a call cycle without
+descent; all on sides whose walk-family tails are not just the blank word,
+so that every class being a tail asks V' for more than the walk family's
+finite list did).
+
