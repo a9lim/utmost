@@ -104,3 +104,53 @@ format `--certs` reads, which is what the class run's `certs=` takes.
   `B:1[0](01)^k` (a = 1) halts, so a closed set written with `(10)*` alone
   is not closed (`closecheck.py`, scratch, finds the leak).
 
+### 5. Closed sets from generalized runs, and gap patterns [ran, kernel]
+
+- `ctl.py` (now `decidability/docket4x2/ctl.py`) writes a closed set as a
+  union of patterns from the machine's own runs. Each half-tape of a
+  configuration is cut as `pre u^k suf`, `u` the primitive block of period
+  1 to 4 repeated most; configurations are grouped by state, head symbol,
+  the two shapes and the exponents modulo `M`, and the exponents of a group
+  become `u^m (u^M)*`. The union is tested for closure on every instance
+  with half-tapes of at most 8 cells, trying `M` = 1, 2, 3, 4, 6, 12 in turn.
+  Seeds are chosen greedily: the first start of at most 5 cells that after
+  3000 steps neither halts nor sits in the set so far.
+- The residue split is what makes it close. On the `(10)^k` two-sided
+  bouncer `---0LB_1LC0RB_1RD0LD_1LA0RC` the union at `M = 1` leaks
+  (`C:[1]1(01)^k` goes to `D:[0]01(01)^k`, outside it); at `M = 2` it closes
+  with 36 patterns over 6 x 6 side states, one seed (`C:[0]`), and the rank
+  search finds a rank at once (25 levels, 0.3 s). The learnt closed set of
+  the same machine has 45 x 16 side states, and over it the search stops
+  with about 930 transitions left at any `--max-span`.
+- Random starts (14 cells, 100 to 400 of them) enter these sets or halt, for
+  the three machines checked, so where no rank is found the set is not
+  missing configurations; the rank family over those side automata is what
+  falls short.
+- Gap patterns: `---1LB_1RC0LC_0LA0RD_1RB0LD` is a bouncer that eats a run of
+  zeros on its left once a sweep (`1 0^k [bouncer]`, halting when it
+  reaches the `1`). Over its generalized closed set (63 patterns, 5 x 5) no
+  rank, and none with `A:10*[0]` or `A:10*1.*[0]`; with `A:.*1[0]0*1` a rank
+  (34 levels). The sweep's pattern list now carries such gap patterns
+  (`A:10*[0]`, `A:[0]0*1`, `A:.*1[0]0*1`, `A:10*[0]0*1`, `A:10*1.*[0]`,
+  `A:[0].*10*1`, `A:.*11.*[0]`, `A:[0].*11.*`) after none and before the
+  `K1`-style block patterns (`ctlsweep.py`).
+- Larger solver shapes do not help where the search stops early:
+  `---1LB_1RC1RD_1LB0RB_0LA1LD` over its generalized set and `A:.*1[0]0*1`
+  stops at 24 levels with 131 transitions left whether the shapes are the
+  default or reach `5:1`, `3:3`, `2:4`, and with 3M conflicts allowed it
+  uses 0.26M. The search ends because no level of those shapes is strict on
+  any of the 131, not for lack of budget.
+- Refining an all-halting machine by the patterns of its slowest run
+  (generalized, 228 patterns) gives 123 x 78 side states and nothing in 90 s;
+  marker patterns (`A:.*11.*[0]` and the like) give 3 x 2 to 9 x 2 and no
+  rank. For `---0LB_1LA1LC_1RD0LC_1LA0RC` (halts from everywhere, slowest 352
+  steps at span 12) the run is `10111 (01)^a [turn] (01)^b` with `a` falling
+  by one a cycle; a rank needs to count the cells between two markers, which
+  these side automata do not separate.
+- The cluster `---.LB_1RC..._1LD0RB_.LA0L.` (12 left after the sweeps) with
+  `A:[0](10)*` and `A:[0](01)*` over the learnt set: two ranks
+  (`---1LB_1RC1LB_1LD0RB_0LA0LC`, `---1LB_1RC1RB_1LD0RB_1LA0LC`).
+- 13 certificates so far (`decidability/data/4x2-refine-certs.txt`), all
+  kernel-checked: `lake build RefineBatch` (103 jobs, 63 s wall on the M5
+  Max), and `#print axioms` on all 13 `decided` theorems gives
+  `[propext, Quot.sound]`.
