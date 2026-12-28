@@ -1,0 +1,508 @@
+#!/usr/bin/env python3
+"""The extent family (lean/Utmost/Extent.lean): analysis and certificates.
+
+Notes: ../targets/4x2-extent.md. This is gtli.py (../targets/4x2-remaining.md section 5)
+recomputed with exactly the definitions the kernel checks, so that a machine passes here if
+and only if its certificate passes `Extent.check`:
+
+  words   an abstract word is (p, e): e False, the word is p up to blanks (`$`); e True, p is
+          a prefix and a nonblank lies past it (`+`). ext is one past the last nonblank.
+  table   keys (q, a), q entered by a move to the left; outcomes None (halt) or (r, a', g):
+          the visit comes back in r leaving a word a' describes, and if g < cap its extent is
+          at most the old extent plus g. Escapes are left out. Blank keys hold the simulated
+          visits on the blank word; the others are closed under the cell process.
+  V'      every visit ends, by induction on ext(word) * B + pot(q, full word): for every
+          full nonblank key k and every sub-visit (q2, a, G) of its cell process (G the
+          growth so far), every full refinement f of a that is not blank satisfies
+          pot f + G * B < pot k + B (G < cap), or f is exact and
+          ext f * B + pot f < lo k * B + pot k (lo k: the least extent a word with key k has).
+          gtli.py's weight 100 for an edge of growth CAP is not sound for `+` targets and is
+          not used here.
+  W, A    the walk over blanks on end-marked words (glider, nodes with depths), from both
+          ([], $) and ([], +) in every state a move to the right enters.
+
+python3 extcert.py [-K7] [--mirror] SPEC...       verdicts
+python3 extcert.py --sweep FILE [K..] > out.tsv   both sides of every machine in FILE
+python3 extcert.py --emit FILE LEANROOT [CHUNK]   Lean modules Generated/Extent/Part<i>.lean
+python3 extcert.py --test 'SPEC SIDE K'..         a scratch module on stdout
+"""
+import sys, itertools
+from walkabs import table, mirror, left_forever
+
+CAP = 4
+STEPS = 5000
+WIN = 8
+
+
+class Fail(Exception):
+    pass
+
+
+def ext(p):
+    k = len(p)
+    while k and p[k - 1] == 0:
+        k -= 1
+    return k
+
+
+class Machine:
+    def __init__(self, spec, K, cap=CAP, n=2):
+        self.spec, self.K, self.cap, self.n = spec, K, cap, n
+        self.T, self.m = table(spec)
+        T = self.T
+        self.lent = sorted({a[2] for a in T.values() if a and a[1] == 'L'})
+        self.rent = sorted({a[2] for a in T.values() if a and a[1] == 'R'})
+        self.S = {}       # key -> set of outcomes
+        self.deps = {}    # key -> keys whose evaluation read it
+        self.work = []
+
+    # ---- words ----
+    def full(self, L):
+        k = ext(L)
+        return (tuple(L[:k]), False) if k <= self.K else (tuple(L[:self.K]), True)
+
+    def cons(self, w, a):
+        p, e = a
+        if e:
+            return (((w,) + p)[:self.K], True)
+        return self.full((w,) + p)
+
+    def heads(self, a):
+        p, e = a
+        if p:
+            return [(p[0], (p[1:], e))]
+        if not e:
+            return [(0, ((), False))]
+        return [(x, ((), True)) for x in range(self.n)] + [(x, ((), False)) for x in range(1, self.n)]
+
+    @staticmethod
+    def isblank(a):
+        return not a[1] and ext(a[0]) == 0
+
+    def refine(self, a):
+        p, e = a
+        if not e:
+            return [self.full(p)]
+        if len(p) >= self.K:
+            return [(p[:self.K], True)]
+        return self.allref(self.K - len(p), p)
+
+    def allref(self, d, p):
+        if d == 0:
+            return [(p, True)]
+        out = []
+        for y in range(self.n):
+            if y != 0:
+                out.append((p + (y,), False))
+            out += self.allref(d - 1, p + (y,))
+        return out
+
+    @staticmethod
+    def lo(a):
+        return len(a[0]) + 1 if a[1] else ext(a[0])
+
+    def gadd(self, a, b):
+        return min(self.cap, a + b)
+
+    # ---- the blank word ----
+    def blank_visits(self):
+        """the visit from each left-entered q on the blank word, simulated with translated
+        cyclers (window WIN) as escapes: H, E, or (r, word); and the cyclers found"""
+        T = self.T
+        base, found = {}, {}
+        for q0 in self.lent:
+            tape = [0] * 8; pos = 0; q = q0; r = None; maxpos = -1; events = {}; minsince = {}
+            for i in range(STEPS):
+                if pos >= len(tape): tape += [0] * 16
+                if pos > maxpos:
+                    maxpos = pos
+                    if left_forever(T, q): r = 'E'; break
+                    if pos >= WIN:
+                        key = (q, tuple(tape[pos - WIN:pos]))
+                        hit = next((P1 for P1 in events.get(key, []) if minsince[P1][0] >= P1 - WIN), None)
+                        if hit is not None:
+                            found[(q, tuple(reversed(key[1])))] = i - minsince[hit][1]
+                            r = 'E'; break
+                        events.setdefault(key, []).append(pos); minsince[pos] = [pos, i]
+                a = T[(q, tape[pos])]
+                if a is None: r = 'H'; break
+                tape[pos] = a[0]; pos += 1 if a[1] == 'L' else -1; q = a[2]
+                for P1 in minsince:
+                    if pos < minsince[P1][0]: minsince[P1][0] = pos
+                if pos < 0: r = (q, tuple(tape)); break
+            if r is None:
+                raise Fail("V' fails: a visit on the blank word does not end")
+            base[q0] = r
+        return base, found
+
+    # ---- the table, as a least fixpoint over the keys looked up ----
+    def key(self, k):
+        if k not in self.S:
+            self.S[k] = set(); self.deps[k] = set(); self.work.append(k)
+        return self.S[k]
+
+    def proc(self, q, x, a, G, reader=None):
+        """the outcomes of the abstract cell process from (q, x) over a, G the growth so
+        far: None, or (r, word left, growth of the rest)"""
+        T = self.T
+        res = set(); todo = [(q, x, a, G)]; done = set()
+        while todo:
+            st = todo.pop()
+            if st in done: continue
+            done.add(st); q1, x1, a1, g1 = st
+            t = T[(q1, x1)]
+            if t is None: res.add(None); continue
+            w, d, q2 = t
+            if d == 'R': res.add((q2, self.cons(w, a1), g1)); continue
+            k2 = (q2, a1)
+            outs = self.key(k2)
+            if reader is not None: self.deps[k2].add(reader)
+            for o in outs:
+                if o is None: res.add(None); continue
+                todo.append((o[0], w, o[1], self.gadd(g1, o[2])))
+        return res
+
+    def wgrow(self, A, x, a0, o):
+        """the growth bound of the word for a cell-process outcome o = (r, A', G)"""
+        r, A2, G = o
+        if not A[1] and not A2[1]:
+            return min(self.cap, max(0, ext(A2[0]) - ext(A[0])))
+        return min(self.cap, G + (1 if x == 0 and self.isblank(a0) else 0))
+
+    def evaluate(self, k):
+        q, A = k
+        if self.isblank(A):
+            b = self.base[q]
+            if b == 'H': return {None}
+            if b == 'E': return set()
+            r, word = b
+            return {(r, self.full(word), min(self.cap, ext(word)))}
+        new = set()
+        for x, a0 in self.heads(A):
+            for o in self.proc(q, x, a0, 0, reader=k):
+                new.add(None if o is None else (o[0], o[1], self.wgrow(A, x, a0, o)))
+        return new
+
+    def fixpoint(self):
+        while self.work:
+            k = self.work.pop()
+            new = self.evaluate(k)
+            if not new <= self.S[k]:
+                self.S[k] |= new
+                for k2 in self.deps[k]:
+                    self.work.append(k2)
+
+    # ---- cell graphs ----
+    def succ(self, u):
+        q, x, a = u
+        t = self.T[(q, x)]
+        if t is None or t[1] == 'R': return []
+        w, _, q2 = t
+        return [(o[0], w, o[1]) for o in self.S[(q2, a)] if o is not None]
+
+    def depth(self, starts):
+        """the most sub-visits on a path of the cell graph from starts (None on a cycle)"""
+        dep = self.dep
+        for u0 in starts:
+            if u0 in dep: continue
+            stack = [(u0, iter(self.succ(u0)))]; onstack = {u0}
+            while stack:
+                u, it = stack[-1]
+                v = next(it, None)
+                if v is None:
+                    stack.pop(); onstack.discard(u)
+                    t = self.T[(u[0], u[1])]
+                    dep[u] = 0 if t is None or t[1] == 'R' else 1 + max([dep[s] for s in self.succ(u)] + [0])
+                    continue
+                if v in onstack: return None
+                if v not in dep:
+                    stack.append((v, iter(self.succ(v)))); onstack.add(v)
+        return max([dep[u] for u in starts] + [0])
+
+    def paths(self, u):
+        """the nodes a recursion over every path from u visits (the kernel's cost)"""
+        if u not in self.pathc:
+            self.pathc[u] = 1 + sum(self.paths(v) for v in self.succ(u))
+        return self.pathc[u]
+
+    # ---- everything ----
+    def analyze(self):
+        K, T = self.K, self.T
+        self.base, self.found = self.blank_visits()
+        self.fullkeys = [(q, f) for q in self.lent for f in self.allref(K, ())]
+        # V' explores the cell process of every full nonblank key; W the cell process from
+        # every state and symbol over ([], $) and ([], +); A the walk over blanks
+        wstarts = [(q, x, ((), e)) for q in range(self.m) for x in range(self.n) for e in (False, True)]
+        vstarts = [(q, x, a0) for q, f in self.fullkeys for x, a0 in self.heads(f)]
+        starts = [(q, ((), e)) for q in self.rent for e in (False, True)]
+        while True:
+            self.fixpoint()
+            n0 = len(self.S)
+            for q, x, a in vstarts + wstarts:
+                self.proc(q, x, a, 0)
+            succw = {}; todo = list(starts); seen = set(starts)
+            while todo:
+                u = todo.pop()
+                succw[u] = {None if o is None else (o[0], o[1]) for o in self.proc(u[0], 0, u[1], 0)}
+                for v in succw[u]:
+                    if v is None or v in seen: continue
+                    seen.add(v); todo.append(v)
+            if len(self.S) == n0: break
+        # the table is closed now; cell graphs
+        self.dep = {}
+        tstarts = [(q, x, a0) for (q, A) in self.S if not self.isblank(A) for x, a0 in self.heads(A)]
+        gstarts = [(q, 0, a) for q, a in succw]
+        d1 = self.depth(vstarts + tstarts)
+        if d1 is None: raise Fail("V' fails: visit cell graph has a cycle")
+        d2 = self.depth(wstarts + gstarts)
+        if d2 is None: raise Fail('W fails: walk cell graph has a cycle')
+        self.fuel = max(d1, d2) + 1
+        # V': call edges and the potential
+        self.potential()
+        # A: glider and nodes
+        G = set(succw); changed = True
+        while changed:
+            changed = False
+            for u in list(G):
+                if any(v is None or v not in G for v in succw[u]):
+                    G.discard(u); changed = True
+        depth = {}
+        sys.setrecursionlimit(100000)
+        def dp(u, stack=()):
+            if u in G: return 0
+            if u not in depth:
+                if u in stack: raise Fail('A fails at K=%d: a cycle outside the glider' % K)
+                depth[u] = 1 + max([dp(v, stack + (u,)) for v in succw[u] if v is not None] + [0])
+            return depth[u]
+        for s in starts: dp(s)
+        self.glider = G; self.nodes = depth; self.walk = len(succw)
+        self.pathc = {}
+        self.cost = sum(self.paths(u) for u in vstarts + tstarts + wstarts + gstarts)
+        return 'pass'
+
+    def potential(self):
+        """edges k -> (q2, f) with a weight w: pot k >= pot f + w; longest paths"""
+        K, cap = self.K, self.cap
+        fullset = set(self.fullkeys)
+        B = len(self.fullkeys) + 1
+        edges = {}
+        for k in self.fullkeys:
+            q, f = k
+            out = {}
+            todo = [(q, x, a0, 0) for x, a0 in self.heads(f)]; done = set()
+            while todo:
+                st = todo.pop()
+                if st in done: continue
+                done.add(st); q1, x1, a1, g1 = st
+                t = self.T[(q1, x1)]
+                if t is None or t[1] == 'R': continue
+                w, _, q2 = t
+                for f2 in self.refine(a1):
+                    if self.isblank(f2): continue
+                    cands = []
+                    if g1 < cap: cands.append((g1 - 1) * B + 1)
+                    if not f2[1]: cands.append((ext(f2[0]) - self.lo(f)) * B + 1)
+                    if not cands:
+                        raise Fail("V' fails: a sub-visit after unbounded growth on a + word")
+                    k2 = (q2, f2)
+                    assert k2 in fullset
+                    wt = min(cands)
+                    if k2 not in out or wt > out[k2]: out[k2] = wt   # every edge must hold
+                for o in self.S[(q2, a1)]:
+                    if o is None: continue
+                    todo.append((o[0], w, o[1], self.gadd(g1, o[2])))
+            edges[k] = out
+        pot = {k: 0 for k in self.fullkeys}
+        # Bellman-Ford on strongly connected components, in topological order (sinks first)
+        index = {}; low = {}; onst = set(); st = []; comps = []; cnt = [0]
+        sys.setrecursionlimit(100000)
+        def strong(v):
+            index[v] = low[v] = cnt[0]; cnt[0] += 1; st.append(v); onst.add(v)
+            for w2 in edges[v]:
+                if w2 not in index:
+                    strong(w2); low[v] = min(low[v], low[w2])
+                elif w2 in onst:
+                    low[v] = min(low[v], index[w2])
+            if low[v] == index[v]:
+                comp = []
+                while True:
+                    x = st.pop(); onst.discard(x); comp.append(x)
+                    if x == v: break
+                comps.append(comp)
+        for v in self.fullkeys:
+            if v not in index: strong(v)
+        for comp in comps:   # Tarjan emits sinks first
+            cs = set(comp)
+            for v in comp:
+                pot[v] = max([pot[w2] + wt for w2, wt in edges[v].items() if w2 not in cs] + [0])
+            for it in range(len(comp) + 1):
+                ch = False
+                for v in comp:
+                    for w2, wt in edges[v].items():
+                        if w2 in cs and pot[w2] + wt > pot[v]:
+                            pot[v] = pot[w2] + wt; ch = True
+                if not ch: break
+            if ch: raise Fail("V' fails: a call cycle without net descent")
+        for k in self.fullkeys:
+            for k2, wt in edges[k].items():
+                assert pot[k] >= pot[k2] + wt
+        self.B, self.pot = B, pot
+        self.nedges = sum(len(e) for e in edges.values())
+
+
+def analyze(spec, K):
+    M = Machine(spec, K)
+    try:
+        return M.analyze(), M
+    except Fail as e:
+        return str(e), M
+
+
+def best(spec, Ks=(7,)):
+    """the first K that passes, or the last verdict"""
+    for K in Ks:
+        r, M = analyze(spec, K)
+        if r == 'pass': return r, K, M
+    return r, K, M
+
+
+# ---------------------------------------------------------------- Lean
+
+def wcode(q, p, m, n=2):
+    return sum((x + 1) * (n + 1) ** i for i, x in enumerate(p)) * m + q
+
+
+def acode(q, a, m):
+    return wcode(q, a[0], m) * 2 + (1 if a[1] else 0)
+
+
+def ocode(o, m, cap):
+    return 0 if o is None else (acode(o[0], o[1], m) * (cap + 1) + o[2]) + 1
+
+
+def lean_bt(items, ind):
+    if not items: return ['.leaf']
+    i = len(items) // 2
+    k, e = items[i]
+    if len(items) == 1: return [f'.node .leaf {k} {e} .leaf']
+    pad = ' ' * (ind + 2)
+    out = ['.node']
+    for part in (items[:i], None, items[i + 1:]):
+        if part is None: out.append(pad + f'{k} {e}'); continue
+        t = lean_bt(part, ind + 3)
+        if t == ['.leaf']: out.append(pad + '.leaf'); continue
+        out.append(pad + '(' + t[0]); out += t[1:]; out[-1] += ')'
+    return out
+
+
+def lean_cert(M, side, name):
+    from walkcert import tail_runs
+    m, cap = M.m, M.cap
+    w = lambda p: '[' + ', '.join(map(str, p)) + ']'
+    aw = lambda a: f'({w(a[0])}, {"true" if a[1] else "false"})'
+    o = lambda x: 'none' if x is None else f'(some ({x[0]}, {aw(x[1])}, {x[2]}))'
+    def outs(v):
+        t = lean_bt(sorted((ocode(x, m, cap), o(x)) for x in v), 0)
+        return ' '.join(s.strip() for s in t)
+    par = lambda t: t if t == '.leaf' else '(' + t + ')'
+    tab = sorted((acode(q, a, m), f'({q}, {aw(a)}, {par(outs(v))})') for (q, a), v in M.S.items())
+    pot = sorted((acode(q, a, m), f'({q}, {aw(a)}, {v})') for (q, a), v in M.pot.items() if v)
+    gl = sorted((acode(q, a, m), f'({q}, {aw(a)})') for q, a in M.glider)
+    nd = sorted((acode(q, a, m), f'({q}, {aw(a)}, {d})') for (q, a), d in M.nodes.items())
+    tcs = sorted((q, P, f) for (q, P), f in M.found.items())
+    esc = [q for q in range(m) if left_forever(M.T, q)]
+    bfuel = tail_runs(M.T, M.lent, [()], [(q, P) for q, P, f in tcs]) + 1
+    lines = [f'def {name} : Extent.Cert {m} 2 where',
+             f'  mirror := {"true" if side == "R" else "false"}',
+             f'  K := {M.K}', f'  cap := {cap}', f'  fuel := {M.fuel}',
+             f'  esc := {w(esc)}',
+             '  tcs := [' + ', '.join(f'({q}, {w(P)}, {f})' for q, P, f in tcs) + ']',
+             f'  bfuel := {bfuel}', f'  B := {M.B}']
+    for field, items in (('table', tab), ('pot', pot), ('glider', gl), ('nodes', nd)):
+        t = lean_bt(items, 2)
+        lines.append(f'  {field} := ' + t[0]); lines += t[1:]
+    return '\n'.join(lines)
+
+
+def lean_entry(spec, side, K, name):
+    from walkcert import lean_tm
+    r, M = analyze(mirror(spec) if side == 'R' else spec, K)
+    assert r == 'pass', (spec, side, K, r)
+    return '\n\n'.join([
+        lean_tm(spec, name), lean_cert(M, side, name + '_cert'),
+        f'theorem {name}_check : Extent.check {name} {name}_cert = true := by decide +kernel',
+        f'theorem {name}_decided : MachineDecidedBy {name} (Extent.decide {name} {name}_cert {name}_check) :=\n'
+        f'  Extent.decided {name}_check']) + '\n'
+
+
+def lean_module(ns, rows, doc):
+    out = ['import Utmost.Extent', '', '/-!', doc, '-/', '', 'set_option maxRecDepth 100000',
+           'set_option maxHeartbeats 0', '', f'namespace {ns}', '', 'open Utmost', '']
+    for name, spec, side, K in rows:
+        out.append(lean_entry(spec, side, K, name))
+    out.append(f'end {ns}')
+    return '\n'.join(out) + '\n'
+
+
+def pass_rows(path):
+    rows = []
+    for line in open(path):
+        f = line.rstrip('\n').split('\t')
+        if f[0] != 'machine':
+            rows.append((f[0], f[1], int(f[2])))
+    return rows
+
+
+if __name__ == '__main__':
+    args = sys.argv[1:]
+    if args and args[0] == '--sweep':
+        import time
+        Ks = tuple(int(k) for k in args[2:]) or (7,)
+        for line in open(args[1]):
+            spec = line.split()[0]
+            if spec == 'machine' or '_' not in spec: continue
+            t = time.time()
+            res = []
+            for sp in (spec, mirror(spec)):
+                r, K, M = best(sp, Ks)
+                res.append('pass K=%d fuel=%d cost=%d' % (K, M.fuel, M.cost) if r == 'pass' else r)
+            print('%s\t%s\t%s\t%.2f' % (spec, res[0], res[1], time.time() - t), flush=True)
+    elif args and args[0] == '--test':
+        lines = open(args[1]).read().splitlines() if args[1].endswith('.txt') else args[1:]
+        rows = [(f'm{i}', *(lambda f: (f[0], f[1], int(f[2])))(l.split())) for i, l in enumerate(lines)]
+        print(lean_module('ExtentTest', rows, 'Scratch checks.'), end='')
+    elif args and args[0] == '--emit':
+        import os
+        path, root = args[1], args[2]
+        chunk = int(args[3]) if len(args) > 3 else 25
+        rows = pass_rows(path)
+        os.makedirs(os.path.join(root, 'Generated', 'Extent'), exist_ok=True)
+        parts = []
+        for j in range(0, len(rows), chunk):
+            part = f'Part{j // chunk}'
+            parts.append(part)
+            doc = (f'Emitted by `decidability/docket4x2/extcert.py --emit` from rows {j + 1} to '
+                   f'{min(j + chunk, len(rows))} of `decidability/data/{os.path.basename(path)}`:\n'
+                   'the extent family decides each machine, its certificate checked in the kernel.')
+            body = lean_module(f'Generated.Extent.{part}',
+                               [(f'x{j + i + 1}', spec, side, K) for i, (spec, side, K) in enumerate(rows[j:j + chunk])],
+                               doc)
+            open(os.path.join(root, 'Generated', 'Extent', part + '.lean'), 'w').write(body)
+        open(os.path.join(root, 'Generated', 'Extent.lean'), 'w').write(
+            ''.join(f'import Generated.Extent.{p}\n' for p in parts) +
+            f'\n/-! The {len(rows)} machines of `decidability/data/{os.path.basename(path)}`, decided by the extent family. -/\n')
+        print(f'{len(rows)} machines in {len(parts)} parts', file=sys.stderr)
+    else:
+        K = 7; mir = False
+        while args and (args[0].startswith('-K') or args[0] == '--mirror'):
+            a = args.pop(0)
+            if a.startswith('-K'): K = int(a[2:])
+            else: mir = True
+        for spec in args:
+            r, M = analyze(mirror(spec) if mir else spec, K)
+            extra = ''
+            if r == 'pass':
+                extra = ' (keys %d, outs %d, fuel %d, B %d, edges %d, walk %d, glider %d, cost %d)' % (
+                    len(M.S), sum(len(v) for v in M.S.values()), M.fuel, M.B, M.nedges, M.walk,
+                    len(M.glider), M.cost)
+            print(spec, '(mirrored)' if mir else '', r + extra)
