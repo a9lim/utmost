@@ -72,3 +72,10 @@ root = "Enum"
 # `decidability/docket4x2/walkcert.py --emit` writes. Not a default target.
 [[lean_lib]]
 name = "WalkBatch"
+
+# The machines of `decidability/data/4x2-extent-pass.tsv`, each with a
+# certificate of the extent family (`Utmost/Extent.lean`) checked in the kernel.
+# `ExtentBatch.lean` imports `Generated.Extent`, which
+# `decidability/docket4x2/extcert.py --emit` writes. Not a default target.
+[[lean_lib]]
+name = "ExtentBatch"

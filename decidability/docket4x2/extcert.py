@@ -45,9 +45,26 @@ def ext(p):
     return k
 
 
+# The class of the cells past a prefix is read by a reverse DFA: class 0 is the blank word,
+# class(x :: u) = dfa[class(u)][x]. The default has two classes, blank and nonblank: the
+# `$` and `+` of gtli.py.
+DFA2 = ((0, 1), (1, 1))
+
+
+def dfa_ok(dfa):
+    """class 0 is reached exactly from class 0 by a blank"""
+    return all((dfa[l][x] == 0) == (l == 0 and x == 0) for l in range(len(dfa)) for x in range(len(dfa[0])))
+
+
 class Machine:
-    def __init__(self, spec, K, cap=CAP, n=2):
-        self.spec, self.K, self.cap, self.n = spec, K, cap, n
+    def __init__(self, spec, K, cap=CAP, n=2, dfa=DFA2, R=None, strata=False):
+        self.spec, self.K, self.cap, self.n, self.strata = spec, K, cap, n, strata
+        assert dfa_ok(dfa), dfa
+        self.dfa, self.d = dfa, len(dfa)
+        # the tails: classes closed under taking the tail, holding the blank word
+        self.R = set(range(self.d)) if R is None else set(R)
+        assert 0 in self.R and all(l in self.R for l in range(self.d) for y in range(n)
+                                   if dfa[l][y] in self.R), (dfa, R)
         self.T, self.m = table(spec)
         T = self.T
         self.lent = sorted({a[2] for a in T.values() if a and a[1] == 'L'})
@@ -57,44 +74,55 @@ class Machine:
         self.work = []
 
     # ---- words ----
+    def clsfrom(self, v, l):
+        """the class of v followed by a word of class l"""
+        for x in reversed(v):
+            l = self.dfa[l][x]
+        return l
+
     def full(self, L):
         k = ext(L)
-        return (tuple(L[:k]), False) if k <= self.K else (tuple(L[:self.K]), True)
+        return (tuple(L[:k]), 0) if k <= self.K else (tuple(L[:self.K]), self.clsfrom(L[self.K:], 0))
 
     def cons(self, w, a):
-        p, e = a
-        if e:
-            return (((w,) + p)[:self.K], True)
-        return self.full((w,) + p)
+        p, l = a
+        if l == 0:
+            return self.full((w,) + p)
+        q = (w,) + p
+        return (q[:self.K], self.clsfrom(q[self.K:], l))
 
     def heads(self, a):
-        p, e = a
+        p, l = a
         if p:
-            return [(p[0], (p[1:], e))]
-        if not e:
-            return [(0, ((), False))]
-        return [(x, ((), True)) for x in range(self.n)] + [(x, ((), False)) for x in range(1, self.n)]
+            return [(p[0], (p[1:], l))]
+        return [(x, ((), l2)) for l2 in range(self.d) for x in range(self.n) if self.dfa[l2][x] == l]
+
+    def rtype(self, a):
+        """the words a describes are tails"""
+        return self.clsfrom(a[0], a[1]) in self.R
 
     @staticmethod
     def isblank(a):
-        return not a[1] and ext(a[0]) == 0
+        return a[1] == 0 and ext(a[0]) == 0
 
     def refine(self, a):
-        p, e = a
-        if not e:
+        p, l = a
+        if l == 0:
             return [self.full(p)]
         if len(p) >= self.K:
-            return [(p[:self.K], True)]
-        return self.allref(self.K - len(p), p)
+            return [(p[:self.K], self.clsfrom(p[self.K:], l))]
+        return self.allref(self.K - len(p), p, l)
 
-    def allref(self, d, p):
+    def allref(self, d, p, l):
+        """the full keys of the words p u, u of class l, d cells short of K"""
         if d == 0:
-            return [(p, True)]
+            return [(p, l)]
         out = []
         for y in range(self.n):
-            if y != 0:
-                out.append((p + (y,), False))
-            out += self.allref(d - 1, p + (y,))
+            for l2 in range(self.d):
+                if self.dfa[l2][y] == l:
+                    if l2 == 0: out.append((p + (y,), 0))
+                    else: out += self.allref(d - 1, p + (y,), l2)
         return out
 
     @staticmethod
@@ -165,7 +193,7 @@ class Machine:
     def wgrow(self, A, x, a0, o):
         """the growth bound of the word for a cell-process outcome o = (r, A', G)"""
         r, A2, G = o
-        if not A[1] and not A2[1]:
+        if A[1] == 0 and A2[1] == 0:
             return min(self.cap, max(0, ext(A2[0]) - ext(A[0])))
         return min(self.cap, G + (1 if x == 0 and self.isblank(a0) else 0))
 
@@ -229,12 +257,12 @@ class Machine:
     def analyze(self):
         K, T = self.K, self.T
         self.base, self.found = self.blank_visits()
-        self.fullkeys = [(q, f) for q in self.lent for f in self.allref(K, ())]
+        self.fullkeys = [(q, f) for q in self.lent for l in sorted(self.R - {0}) for f in self.allref(K, (), l)]
         # V' explores the cell process of every full nonblank key; W the cell process from
         # every state and symbol over ([], $) and ([], +); A the walk over blanks
-        wstarts = [(q, x, ((), e)) for q in range(self.m) for x in range(self.n) for e in (False, True)]
+        wstarts = [(q, x, ((), l)) for q in range(self.m) for x in range(self.n) for l in range(self.d)]
         vstarts = [(q, x, a0) for q, f in self.fullkeys for x, a0 in self.heads(f)]
-        starts = [(q, ((), e)) for q in self.rent for e in (False, True)]
+        starts = [(q, ((), l)) for q in self.rent for l in range(self.d)]
         while True:
             self.fixpoint()
             n0 = len(self.S)
@@ -248,7 +276,11 @@ class Machine:
                     if v is None or v in seen: continue
                     seen.add(v); todo.append(v)
             if len(self.S) == n0: break
-        # the table is closed now; cell graphs
+        # the table is closed now; visits on tails leave tails
+        for (q, A), outs in self.S.items():
+            if self.rtype(A) and any(o is not None and not self.rtype(o[1]) for o in outs):
+                raise Fail("V' fails: a visit on a tail leaves a word that is not one")
+        # cell graphs
         self.dep = {}
         tstarts = [(q, x, a0) for (q, A) in self.S if not self.isblank(A) for x, a0 in self.heads(A)]
         gstarts = [(q, 0, a) for q, a in succw]
@@ -301,13 +333,12 @@ class Machine:
                     if self.isblank(f2): continue
                     cands = []
                     if g1 < cap: cands.append((g1 - 1) * B + 1)
-                    if not f2[1]: cands.append((ext(f2[0]) - self.lo(f)) * B + 1)
-                    if not cands:
-                        raise Fail("V' fails: a sub-visit after unbounded growth on a + word")
+                    if f2[1] == 0: cands.append((ext(f2[0]) - self.lo(f)) * B + 1)
                     k2 = (q2, f2)
                     assert k2 in fullset
-                    wt = min(cands)
-                    if k2 not in out or wt > out[k2]: out[k2] = wt   # every edge must hold
+                    wt = min(cands) if cands else None   # None: only a lower stratum will do
+                    if k2 not in out: out[k2] = wt
+                    elif out[k2] is not None and (wt is None or wt > out[k2]): out[k2] = wt   # every edge must hold
                 for o in self.S[(q2, a1)]:
                     if o is None: continue
                     todo.append((o[0], w, o[1], self.gadd(g1, o[2])))
@@ -331,10 +362,17 @@ class Machine:
                 comps.append(comp)
         for v in self.fullkeys:
             if v not in index: strong(v)
-        for comp in comps:   # Tarjan emits sinks first
+        rank = {}
+        for i, comp in enumerate(comps):   # Tarjan emits sinks first
             cs = set(comp)
             for v in comp:
-                pot[v] = max([pot[w2] + wt for w2, wt in edges[v].items() if w2 not in cs] + [0])
+                rank[v] = i
+                for w2, wt in edges[v].items():
+                    if wt is None and (w2 in cs or not self.strata):
+                        raise Fail("V' fails: a sub-visit after unbounded growth on a + word")
+            # with strata, an edge to a lower stratum holds whatever the potentials
+            for v in comp:
+                pot[v] = 0 if self.strata else max([pot[w2] + wt for w2, wt in edges[v].items() if w2 not in cs] + [0])
             for it in range(len(comp) + 1):
                 ch = False
                 for v in comp:
@@ -345,13 +383,15 @@ class Machine:
             if ch: raise Fail("V' fails: a call cycle without net descent")
         for k in self.fullkeys:
             for k2, wt in edges[k].items():
-                assert pot[k] >= pot[k2] + wt
+                assert rank[k2] < rank[k] if self.strata and rank[k2] != rank[k] else pot[k] >= pot[k2] + wt
+        if self.strata:   # the ranks of the strata, compressed: one rank per SCC that has an edge
+            self.rank = rank
         self.B, self.pot = B, pot
         self.nedges = sum(len(e) for e in edges.values())
 
 
-def analyze(spec, K):
-    M = Machine(spec, K)
+def analyze(spec, K, dfa=DFA2, R=None, strata=False):
+    M = Machine(spec, K, dfa=dfa, R=R, strata=strata)
     try:
         return M.analyze(), M
     except Fail as e:
