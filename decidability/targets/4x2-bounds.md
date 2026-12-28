@@ -242,9 +242,9 @@ glider?
 ### 9. The other sides [ran]
 
 The other side of the 117 machines left (`lpcert.py --search`, stopped after
-79 of 117 to spare the Mac): 0 pass. Of the 79, 75 fail V' at every
+81 of 117 to spare the Mac): 0 pass. Of the 81, 67 fail V' at every
 candidate (cell cycles, call cycles, sub-visits after unbounded growth: the
-sides where the walk family's V failed too), the rest time out. The side of
+sides where the walk family's V failed too), and 14 fail V' or time out. The side of
 `4x2-afail-holes.tsv` is the one to work on.
 
 ## Where this leaves the group
