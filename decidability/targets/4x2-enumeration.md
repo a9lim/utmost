@@ -426,7 +426,9 @@ gives back), with the new files added to the options, then build. As
     python3 decidability/docket4x2/extcert.py --emit decidability/data/4x2-extent-pass.tsv lean
     python3 decidability/docket4x2/walkwcert.py --emit decidability/data/4x2-walkw-pass.tsv lean
     python3 decidability/docket4x2/runcert.py --emit decidability/data/4x2-run-pass.tsv lean
-    (cd lean && LEAN_NUM_THREADS=12 lake build WalkWBatch ExtentRunBatch ExtentBatch)   # Part44 alone: 33 GB
+    python3 decidability/docket4x2/lexcert.py --emit decidability/data/4x2-lex-pass.tsv lean
+    python3 decidability/docket4x2/lpcert.py --emit decidability/data/4x2-lp-pass.tsv lean
+    (cd lean && LEAN_NUM_THREADS=12 lake build WalkWBatch ExtentRunBatch ExtentLexBatch ExtentLPBatch ExtentBatch)   # Part44 alone: 33 GB
     $E emit 4 $R/plan4.tsv $R/pre Generated.M4N2Core <options> cuts=$R/cuts.tsv \
         heavy-out=$R/heavy2.txt threads=48
     utmost rank 4 2 --certs $R/heavy2.txt --split-out $R/heavy-proved2.tsv \
@@ -438,7 +440,7 @@ gives back), with the new files added to the options, then build. As
 with `<options>` the certificate, trail, walk and proved files of the run
 (`certs=…/certs4.txt,…/certs-docket.txt,…/certs30.txt,…/certs30b.txt
 trail=…/trail4.tsv walk=…/walk4.tsv,…/walkK.tsv,…/walkV.tsv
-proved=decidability/data/4x2-proved.tsv,decidability/data/4x2-walkw-proved.tsv,decidability/data/4x2-extent-proved.tsv,decidability/data/4x2-run-proved.tsv`;
+proved=decidability/data/4x2-proved.tsv,decidability/data/4x2-walkw-proved.tsv,decidability/data/4x2-extent-proved.tsv,decidability/data/4x2-run-proved.tsv,decidability/data/4x2-lex-proved.tsv,decidability/data/4x2-lp-proved.tsv`;
 the rank certificates of the run are `decidability/data/4x2-certs.txt.gz`).
 The emitter writes only the chunks whose rows changed (and the root and
 `Holes`), so Lake rebuilds those chunks, their groups and the theorems, at
@@ -823,3 +825,16 @@ Kept as the work went, newest last.
   `holes_eq`, `covered` and `upTo_chunks` all on `[propext, Quot.sound]`;
   `mem_holesOf_of_open` on `[propext]`. With zigzag 1 by `Bool.or_false`
   the whole theorem is choice-free.
+- **The second fold-in** [R], 15:34 to 15:47 on a quiet jobe: ExtentLex
+  (25 machines, `Utmost/ExtentLex.lean`, `4x2-lex-proved.tsv`) and the
+  extent family with weights by a linear program (59, `4x2-lp-proved.tsv`),
+  all 84 rows on holes, 75 holes in all. The family batches (WalkW,
+  ExtentRun, ExtentLex, ExtentLP and the extent parts, 166 jobs) pass, 124 s
+  wall, 1,169 CPU-s, 14 GB; `Part44` was up to date. The emission: **282
+  holes**, all without a witness on file; 74 chunk files written, 73 chunks
+  rebuilt in 194 s wall and 1,871 CPU-s; "Build completed successfully
+  (15225 jobs)". `#print axioms` gives the same as at 357:
+  `decidedBy_of_holes`, `c4With`, `Decidability.M4N2.decide`, the `(3, 2)`
+  pieces, `kind_sound`, `checkRoutes_sound`, `decided_of_covered`,
+  `gapFree`, `holes_eq`, `covered` and `upTo_chunks` on `[propext,
+  Quot.sound]`, `mem_holesOf_of_open` on `[propext]`.
