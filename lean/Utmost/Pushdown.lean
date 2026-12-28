@@ -96,6 +96,7 @@ inductive Res (m : Nat) where
   | out
   /-- The head moves left of the cell: new state and new right side. -/
   | pop (q : Fin m) (a j : Nat)
+  deriving DecidableEq
 
 /-- The symbol on the cell right of the head, when `a` blank cells and then
     the last `j` cells of `S0` are right of it. -/
@@ -164,12 +165,14 @@ theorem inner_total {a j a1 j1 : Nat} (i1 : j1 ≤ rj a j) (i2 : j1 = 0 → a1 =
   unfold rj at i1 i3
   by_cases ha : 0 < a
   · rw [if_pos ha] at i1 i3
-    omega
+    constructor <;> omega
   · rw [if_neg ha] at i1 i3
     by_cases hj : j1 = 0
     · have := i2 hj
-      omega
-    · omega
+      clear i2
+      constructor <;> omega
+    · clear i2
+      constructor <;> omega
 
 /-- A pop gives back no more input than there was, a right side at most one
     cell longer, and no blank cells in front of an input that is used up. -/
@@ -294,8 +297,8 @@ theorem ex_shift (M : TM m n) (S0 : List (Fin n)) :
           cases h
         | pop q2 a1 j1 =>
           rw [ex_right_pop hM hin] at h
-          obtain ⟨i1, _, _⟩ := ex_pop_inv M S0 _ _ _ _ _ _ _ _ hin
-          obtain ⟨c1, _, _⟩ := ex_pop_inv M S0 _ _ _ _ _ _ _ _ h
+          obtain ⟨i1, -, -⟩ := ex_pop_inv M S0 _ _ _ _ _ _ _ _ hin
+          obtain ⟨c1, -, -⟩ := ex_pop_inv M S0 _ _ _ _ _ _ _ _ h
           have hr : rj a j ≤ j := by unfold rj; split <;> omega
           have ej : j1 = j := by omega
           have ha : 0 < a := by
@@ -443,7 +446,7 @@ theorem ex_fuel (M : TM m n) (S0 : List (Fin n)) {q : Fin m} {s : Fin n} {a j : 
   | zero => exact absurd (ex_zero M S0 q s a j) hk
   | succ k =>
     have h0 : ex M S0 k q s a j = .out :=
-      Classical.byContradiction fun hne => hfirst k (Nat.lt_succ_self k) hne
+      Decidable.byContradiction fun hne => hfirst k (Nat.lt_succ_self k) hne
     obtain ⟨l, hlen, hnd, hmem⟩ := chain M S0 (a + j) k (q, s, a, j) (Nat.le_refl _) hk h0
     have hle := Orbit.length_le_of_nodup l (univ m n (a + j)) hnd (fun y hy =>
       mem_univ y (by have := (hmem y hy).1; omega) (by have := (hmem y hy).1; omega))

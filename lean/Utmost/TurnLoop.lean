@@ -122,11 +122,13 @@ theorem counter_le {H D J N : Nat} {code : S → Nat} (hT : Threshold.Tame step�
     ∀ (t : Nat) (σ : S) (L : Nat), Threshold.run step t (σ₀, L₀) = some (σ, L) →
       L ≤ Threshold.cap N H D J (L₀ + J) := by
   intro t σ L ht
+  obtain ⟨T, hT'⟩ := hhalt
   -- the stretch since the last reset
   have hP : ∃ r, r ≤ t ∧ ∀ i, r ≤ i → i < t → ∀ x,
       Threshold.run step i (σ₀, L₀) = some x → step₀ x = step x :=
-    ⟨t, Nat.le_refl t, fun i h1 h2 => by omega⟩
-  obtain ⟨r, ⟨hrt, hclean⟩, hmin⟩ := exists_first hP
+    ⟨t, Nat.le_refl t, fun i h1 h2 => absurd h2 (by omega)⟩
+  refine first_elim hP fun r ⟨hrt, hclean⟩ hmin => ?_
+  clear hP
   obtain ⟨σr, Lr, hr⟩ := Threshold.run_some_before ht r hrt
   have hLr : Lr ≤ L₀ + J := by
     cases r with
@@ -167,7 +169,6 @@ theorem counter_le {H D J N : Nat} {code : S → Nat} (hT : Threshold.Tame step�
     rw [hfol (t - r) (by omega), show r + (t - r) = t by omega]
     exact ht
   have hh0 : ∃ T', Threshold.run step₀ T' (σr, Lr) = none := by
-    obtain ⟨T, hT'⟩ := hhalt
     have hTt : t < T := by
       apply Nat.lt_of_not_le
       intro hle
@@ -335,7 +336,7 @@ theorem u_periods {M : TM m 2} {q : Fin m} {i l : Nat} (h : u M q (i + l) = u M 
     rw [Nat.succ_mul, ← Nat.add_assoc, u_period' h (n + j * l) (by omega)]
     exact u_periods h j n hn
 
-theorem last_one (P : Nat → Prop) (h0 : P 0) :
+theorem last_one (P : Nat → Prop) [DecidablePred P] (h0 : P 0) :
     ∀ B, (∀ r, B ≤ r → ¬ P r) → ∃ k, k < B ∧ P k ∧ ∀ r, k < r → ¬ P r
   | 0, h => absurd h0 (h 0 (Nat.le_refl 0))
   | B + 1, h => by
@@ -359,13 +360,13 @@ theorem dichotomy (M : TM m 2) (q : Fin m) (hq : wr M q = 1) :
   obtain ⟨l, hl⟩ : ∃ l, j = i + (l + 1) := ⟨j - i - 1, by omega⟩
   subst hl
   have hper : u M q (i + (l + 1)) = u M q i := he.symm
-  by_cases hone : ∃ r, i ≤ r ∧ r < i + (l + 1) ∧ wr M (u M q r) = 1
-  · refine ⟨0, id, by omega, Or.inl ?_⟩
-    obtain ⟨r0, h1, h2, h3⟩ := hone
+  by_cases hone : ∃ r, r < l + 1 ∧ wr M (u M q (i + r)) = 1
+  · obtain ⟨r1, h2, h3⟩ := hone
+    refine ⟨0, id, by omega, Or.inl ?_⟩
     have hP : ∀ k, ∃ r, i + k ≤ r ∧ r < i + k + (l + 1) ∧ wr M (u M q r) = 1 := by
       intro k
       induction k with
-      | zero => exact ⟨r0, by omega, by omega, h3⟩
+      | zero => exact ⟨i + r1, by omega, by omega, h3⟩
       | succ k ih =>
         obtain ⟨r, hr1, hr2, hr3⟩ := ih
         by_cases hr : r = i + k
@@ -383,7 +384,9 @@ theorem dichotomy (M : TM m 2) (q : Fin m) (hq : wr M q = 1) :
       have hQ : ∀ k r, i + k ≤ r → r < i + k + (l + 1) → wr M (u M q r) ≠ 1 := by
         intro k
         induction k with
-        | zero => intro r h1 h2 h3; exact hone ⟨r, by omega, by omega, h3⟩
+        | zero =>
+          intro r h1 h2 h3
+          exact hone ⟨r - i, by omega, by rw [show i + (r - i) = r by omega]; exact h3⟩
         | succ k ih =>
           intro r h1 h2
           by_cases hr : r < i + k + (l + 1)
@@ -1184,11 +1187,11 @@ theorem reach (H : Loop M q) (hq1 : wr M q = 1) {c : PConf m 2} {E Lf : Nat} (hp
     (hT : HaltsAt M c T) :
     ∀ k, k ≤ T → (iter M k c).p ≤ (E : Int) + 1 + (steps m (Lf + E + 1) : Nat) := by
   intro k hk
-  by_cases hex : ∃ j, (E : Int) < (iter M j c).p
-  case neg =>
+  refine cases_dec (∃ j, (E : Int) < (iter M j c).p) (fun hex => ?_) (fun hex => by
     have h1 : ¬ (E : Int) < (iter M k c).p := fun h => hex ⟨k, h⟩
-    omega
+    omega)
   obtain ⟨t₀, ht₀, hmin⟩ := exists_first hex
+  clear hex
   have hbefore : ∀ j, j < t₀ → (iter M j c).p ≤ E := fun j hj => by
     have := hmin j hj
     omega
@@ -1212,35 +1215,36 @@ theorem reach (H : Loop M q) (hq1 : wr M q = 1) {c : PConf m 2} {E Lf : Nat} (hp
     exact hE y hy
   have hsafe : Safe (-(Lf : Int) - 1) (iter M t₀ c) :=
     safe_iter H hT ⟨by omega, hL⟩ t₀ (by omega)
-  -- the system's start
-  have hstart : ∃ d₀, d₀ ≤ Lf + E + 1 ∧
-      Inv M q ((E : Int) + 1) (((iter M t₀ c).q, u M q d₀), d₀) (iter M t₀ c) := by
-    by_cases hall : ∀ y, (iter M t₀ c).f y = 0
-    · exact ⟨1, by omega, 0, _, _, _, rfl, .blank (by omega) rfl hall⟩
-    · have hex1 : ∃ j : Nat, (iter M t₀ c).f ((E : Int) - j) = 1 := by
-        apply Classical.byContradiction
-        intro hn
-        apply hall
-        intro y
-        by_cases hy : (E : Int) < y
-        · exact hzr y hy
-        · rcases sym_cases ((iter M t₀ c).f y) with h0 | h1
-          · exact h0
-          · exact absurd ⟨((E : Int) - y).toNat, at_eq h1 (by omega)⟩ hn
-      obtain ⟨j, hj1, hjmin⟩ := exists_first hex1
-      refine ⟨j + 1, ?_, 0, _, _, _, rfl,
-        .front (by omega) rfl (by omega) (at_eq hj1 (by omega)) (fun y hy => ?_)⟩
-      · apply Nat.le_of_not_lt
-        intro hlt
-        have h1 := hsafe.2 ((E : Int) - j) (by omega)
-        rw [h1] at hj1
-        exact absurd hj1 (by decide)
-      · by_cases hy' : (E : Int) < y
-        · exact hzr y hy'
-        · rcases sym_cases ((iter M t₀ c).f y) with h0 | h1
-          · exact h0
-          · exact absurd (at_eq h1 (by omega)) (hjmin ((E : Int) - y).toNat (by omega))
-  obtain ⟨d₀, hd₀, hinv₀⟩ := hstart
+  -- the system's start: a blank tape, or a first `1` at or left of `E`; the
+  -- goal is decidable, so the case split on the whole tape needs no
+  -- excluded middle
+  suffices hstart : ∀ d₀, d₀ ≤ Lf + E + 1 →
+      Inv M q ((E : Int) + 1) (((iter M t₀ c).q, u M q d₀), d₀) (iter M t₀ c) →
+      (iter M k c).p ≤ (E : Int) + 1 + (steps m (Lf + E + 1) : Nat) by
+    refine cases_dec (∀ y, (iter M t₀ c).f y = 0)
+      (fun hall => hstart 1 (by omega) ⟨0, _, _, _, rfl, .blank (by omega) rfl hall⟩)
+      (fun hall => Decidable.byContradiction fun hng => hall fun y => ?_)
+    by_cases hy : (E : Int) < y
+    · exact hzr y hy
+    rcases sym_cases ((iter M t₀ c).f y) with h0 | h1
+    · exact h0
+    refine absurd ?_ hng
+    obtain ⟨j, hj1, hjmin⟩ := exists_first
+      (P := fun j : Nat => (iter M t₀ c).f ((E : Int) - j) = 1)
+      ⟨((E : Int) - y).toNat, at_eq h1 (by omega)⟩
+    refine hstart (j + 1) ?_ ⟨0, _, _, _, rfl,
+      .front (by omega) rfl (by omega) (at_eq hj1 (by omega)) (fun y hy => ?_)⟩
+    · apply Nat.le_of_not_lt
+      intro hlt
+      have h1 := hsafe.2 ((E : Int) - j) (by omega)
+      rw [h1] at hj1
+      exact absurd hj1 (by decide)
+    · by_cases hy' : (E : Int) < y
+      · exact hzr y hy'
+      · rcases sym_cases ((iter M t₀ c).f y) with h0 | h1
+        · exact h0
+        · exact absurd (at_eq h1 (by omega)) (hjmin ((E : Int) - y).toNat (by omega))
+  intro d₀ hd₀ hinv₀
   have hinv : ∀ i, t₀ + i ≤ T →
       Inv M q ((E : Int) + 1) (((iter M t₀ c).q, u M q d₀), d₀) (iter M (t₀ + i) c) := by
     intro i

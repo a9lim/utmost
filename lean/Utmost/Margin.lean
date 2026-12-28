@@ -807,42 +807,19 @@ theorem time_lt_of_progress {T : Nat} (G : Nat → Prop) (B N : Nat) (code : Nat
     (hlt : ∀ s, G s → code s < N)
     (hne : ∀ i j, i < j → j ≤ T → G i → G j → code i ≠ code j) :
     T < B * N + B := by
-  refine Classical.byContradiction fun hcon => ?_
-  -- A function that takes a good time to a later one.
-  have hnext : ∀ s, ∃ s', s + B ≤ T → G s → s < s' ∧ s' ≤ s + B ∧ s' ≤ T ∧ G s' := by
-    intro s
-    by_cases hc : s + B ≤ T ∧ G s
-    · rcases hprog s (by omega) hc.2 with h1 | ⟨s', h1⟩
+  refine Decidable.byContradiction fun hcon => ?_
+  -- The first `N + 1` good times from `0`, in order.
+  obtain ⟨g, key⟩ := Fenced.exists_chain (G := G) (A := B) (B := B) (T := T) (N := N) h0
+    (fun s hs hg => by
+      rcases hprog s (by omega) hg with h1 | h1
       · exact absurd h1 (by omega)
-      · exact ⟨s', fun _ _ => h1⟩
-    · exact ⟨0, fun h1 h2 => absurd ⟨h1, h2⟩ hc⟩
-  obtain ⟨nx, hnx⟩ := Classical.axiomOfChoice hnext
-  -- Its first `N + 1` values from `0` are good times, in order.
-  have key : ∀ i, i ≤ N → G (Fenced.chain nx i) ∧ Fenced.chain nx i ≤ B * i ∧
-      Fenced.chain nx i ≤ T ∧ ∀ j, j < i → Fenced.chain nx j < Fenced.chain nx i := by
-    intro i
-    induction i with
-    | zero =>
-      intro _
-      exact ⟨h0, Nat.zero_le _, Nat.zero_le _, fun j hj => absurd hj (Nat.not_lt_zero j)⟩
-    | succ i ih =>
-      intro hi
-      obtain ⟨g, b1, b2, b3⟩ := ih (by omega)
-      have e1 : B * (i + 1) = B * i + B := Nat.mul_succ _ _
-      have e2 : B * (i + 1) ≤ B * N := Nat.mul_le_mul_left _ hi
-      obtain ⟨c1, c2, c3, c4⟩ := hnx (Fenced.chain nx i) (by omega) g
-      refine ⟨c4, ?_, c3, ?_⟩
-      · show nx (Fenced.chain nx i) ≤ _
-        omega
-      · intro j hj
-        show Fenced.chain nx j < nx (Fenced.chain nx i)
-        by_cases hji : j < i
-        · exact Nat.lt_trans (b3 j hji) c1
-        · have e : j = i := by omega
-          rw [e]
-          exact c1
+      · exact h1)
+    (fun k hk => by
+      have e1 : B * (k + 1) = B * k + B := Nat.mul_succ _ _
+      have e2 : B * (k + 1) ≤ B * N := Nat.mul_le_mul_left _ hk
+      omega)
   -- Two of them have the same code.
-  obtain ⟨i, j, hij, hj, he⟩ := exists_repeat_nat N (fun i => code (Fenced.chain nx i))
+  obtain ⟨i, j, hij, hj, he⟩ := exists_repeat_nat N (fun i => code (g i))
     (fun i hi => hlt _ (key i hi).1)
   have ki := key i (by omega)
   have kj := key j hj

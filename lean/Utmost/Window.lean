@@ -500,6 +500,7 @@ theorem inv_step (hcheck : check M a b tgL tgR lab B = true)
     · -- The head is left of the window.
       have hx : ¬ (β < c.p ∧ ¬ β < (next M c).p) := by omega
       rw [if_neg hx, Nat.add_zero]
+      clear hx
       have hcong : ∀ r' : Fin m, nodeAt (next M c).f r' (β - a + 1) 0 (a + b) =
           nodeAt c.f r' (β - a + 1) 0 (a + b) :=
         fun r' => nodeAt_congr r' _ 0 (a + b) fun x h1 _ => hfn x (by omega)
@@ -532,6 +533,7 @@ theorem inv_step (hcheck : check M a b tgL tgR lab B = true)
       · -- The head is right of the window.
         have hx : ¬ (β < c.p ∧ ¬ β < (next M c).p) := by omega
         rw [if_neg hx, Nat.add_zero]
+        clear hx
         have hcong : ∀ r' : Fin m, nodeAt (next M c).f r' (β + 1 + b) (a + b) 0 =
             nodeAt c.f r' (β + 1 + b) (a + b) 0 :=
           fun r' => nodeAt_congr r' _ (a + b) 0 fun x _ h2 => hfn x (by omega)
@@ -580,9 +582,10 @@ theorem inv_step (hcheck : check M a b tgL tgR lab B = true)
           have hx : (if β < c.p ∧ ¬ β < (next M c).p then 1 else 0) =
               (if i = a then 1 else 0) := by
             by_cases hia : i = a
-            · rw [if_pos hia, if_pos (by omega)]
+            · rw [if_pos hia, if_pos ⟨by omega, by omega⟩]
             · rw [if_neg hia, if_neg (by omega)]
           rw [hx]
+          clear hx
           have hx1 : (if i = a then 1 else 0) ≤ 1 := by
             by_cases hia : i = a
             · rw [if_pos hia]; exact Nat.le_refl 1
@@ -590,6 +593,7 @@ theorem inv_step (hcheck : check M a b tgL tgR lab B = true)
           by_cases hi0 : i = 0
           · -- It leaves on the left.
             have hex := hexit hi0
+            clear hexit hinner hck
             refine ⟨by omega, ?_, ?_, ?_⟩
             · intro i2 j2 hp2 _
               omega
@@ -610,6 +614,7 @@ theorem inv_step (hcheck : check M a b tgL tgR lab B = true)
             have hl' := hlive' i' (j + 1) (by omega) (by omega)
             rw [e] at hl'
             have hv := (hinner hi0).resolve_left hl'
+            clear hexit hinner hck
             refine ⟨by omega, ?_, ?_, ?_⟩
             · intro i2 j2 hp2 hp2'
               have h1 : i2 = i' := by omega
@@ -632,9 +637,11 @@ theorem inv_step (hcheck : check M a b tgL tgR lab B = true)
                 lab (nodeAt c.f c.q c.p i j) := hck.2
           have hx : ¬ (β < c.p ∧ ¬ β < (next M c).p) := by omega
           rw [if_neg hx, Nat.add_zero]
+          clear hx
           by_cases hj0 : j = 0
           · -- It leaves on the right.
             have hex := hexit hj0
+            clear hexit hinner hck
             refine ⟨hB, ?_, ?_, ?_⟩
             · intro i2 j2 _ hp2'
               omega
@@ -655,6 +662,7 @@ theorem inv_step (hcheck : check M a b tgL tgR lab B = true)
             have hl' := hlive' (i + 1) j' (by omega) (by omega)
             rw [e] at hl'
             have hv := (hinner hj0).resolve_left hl'
+            clear hexit hinner hck
             refine ⟨hB, ?_, ?_, ?_⟩
             · intro i2 j2 hp2 hp2'
               have h1 : i2 = i + 1 := by omega

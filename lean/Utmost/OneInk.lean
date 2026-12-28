@@ -731,7 +731,7 @@ theorem fact_pos : ∀ n, 0 < fact n
   | n + 1 => Nat.mul_pos (Nat.succ_pos n) (fact_pos n)
 
 theorem fact_mul : ∀ (n d : Nat), 0 < d → d ≤ n → ∃ c, fact n = c * d
-  | 0, d, h1, h2 => by omega
+  | 0, d, h1, h2 => absurd h2 (by omega)
   | n + 1, d, h1, h2 => by
     by_cases h : d = n + 1
     · exact ⟨fact n, by rw [h]; exact Nat.mul_comm _ _⟩
@@ -1142,7 +1142,7 @@ theorem go_complete {M : TM m n} {a : Fin n} (hI : Ink M a) :
     | next F =>
       obtain ⟨t, ht⟩ := hop_next hI hm
       have hlt : t + 1 < T := by
-        apply Classical.byContradiction
+        apply Decidable.byContradiction
         intro hge
         have := isHalted_run_mono M (show T ≤ t + 1 by omega) hT
         rw [ht] at this
@@ -1341,13 +1341,13 @@ theorem hop_sim (M : TM m n) (a : Fin n) {E E' : Exit m n} (hS : ESim E E') :
         | succ k' =>
           cases hk with
           | inl e => exact nomatch e
-          | inr e => have := e.1; omega
+          | inr e => exfalso; have := e.1; omega
       | succ k =>
         cases k' with
         | zero =>
           cases hk with
           | inl e => exact nomatch e
-          | inr e => have := e.2.1; omega
+          | inr e => exfalso; have := e.2.1; omega
         | succ k' =>
           simp only [hop, hM]
           refine enter_sim M a q1 U V hi.succ.wsim hk.pred ?_
@@ -1366,13 +1366,13 @@ theorem hop_sim (M : TM m n) (a : Fin n) {E E' : Exit m n} (hS : ESim E E') :
         | succ i' =>
           cases hi with
           | inl e => exact nomatch e
-          | inr e => have := e.1; omega
+          | inr e => exfalso; have := e.1; omega
       | succ i =>
         cases i' with
         | zero =>
           cases hi with
           | inl e => exact nomatch e
-          | inr e => have := e.2.1; omega
+          | inr e => exfalso; have := e.2.1; omega
         | succ i' =>
           simp only [hop, hM]
           refine enter_sim M a q1 U V hi.pred hk.succ.wsim ?_
