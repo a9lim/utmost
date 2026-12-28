@@ -139,3 +139,22 @@ named.
   that stays within bounded depth ends, by the chain argument), but it
   grows. On families like `([0][2])^k` and `([0]^k [2]^k)` it stops at 11
   to 15 cells for every k tried up to 16.
+
+## 7. The visit as a walk the other way [ran]
+
+Seen from the other side, a visit to the left is a walk to the left inside a
+region whose right end is an exit: the visit ends when the head steps off its
+entry cell. Visits to the right inside the region end by length induction
+(the exit plays the part of the blank end, and their cell process has no
+cycle), and so does the walk over the cells of the word. So a visit to the
+left ends if the walk over fresh cells (a map on region words, nearest cell
+first, with the exit somewhere beyond) can't go on for ever. With the
+prefix abstraction of [`4x2-walk.md`](4x2-walk.md) and the exit seeded at
+the unknown tail, [`regionterm.py`](../docket4x2/regionterm.py) finds a
+cycle at every K tried (4 to 12): `B:0000`, `C:101010`, `B:000000001010`.
+
+This could not have worked. A visit ends when a visit back into the region
+reaches its far end, so the number of walk steps grows with the region (the
+overshoot of section 6 grows), and a finite acyclic graph bounds it. Any
+proof that visits end has to carry a growing quantity. Zigzag 5 fails
+earlier: inside the region, the cell process of a visit has a cycle.

@@ -67,6 +67,22 @@ Zigzag 7 fails A at every K tried, up to 16 (see [`4x2-zigzag7.md`](4x2-zigzag7.
 its visits read through 0-runs of any length. Zigzags 4 and 5 fail V:
 their visits read past the word and come back with ever longer tails.
 
+## Two widenings that add little [ran]
+
+- **Translated cyclers as escapes.** A visit on a tail can also run left for
+  ever as a translated cycler: at two fresh frontiers, the same state and the
+  same 8 cells behind it, with the head never more than 8 cells behind the
+  first in between. Seeding an escape at every prefix of such a tail takes
+  the walk from 969 to 1,100, but 98 of the gained machines pass the trail
+  already, so trail or walk goes from 3,820 to 3,853.
+- **Runs of 0 kept by parity** ([`walkabs2.py`](../docket4x2/walkabs2.py),
+  K = 8, c = 3, 5 s a machine): of the 387 machines that only A stops, it
+  takes 7.
+
+Of the 2,016 machines in neither family, the best side fails at: a visit
+cell process with a cycle (628), a visit on a tail that does not end (512),
+more than 64 tails (442), A (387), a walk cell process with a cycle (47).
+
 ## Lean [open]
 
 `Zigzag6.lean` proves the three steps for one machine, with a kernel-checked
@@ -74,3 +90,25 @@ table of visit outcomes (60 keys, 210 outcomes once halts are dropped and
 only keys the walk looks up are kept). The table machinery in it is not
 specific to the machine. A family module would take the machine's table,
 the cell-process checks and the glider as data.
+
+## Lean progress
+
+Started 2026-12-27 (generalizing `Zigzag6.lean` to `lean/Utmost/Walk.lean`).
+Design, as planned:
+
+- **Visits with tails.** `Visit q v`: for every tail `u` (equal up to
+  trailing blanks to a word of the certificate's tail list), from `q` on
+  `Tape.atL (v ++ u) R` the run escapes, halts (and the table covers the
+  halt), or comes back on `Tape.atR (w' ++ u') R` in a right-entered state
+  with `|w'| = |v|` and `u'` a tail (and the table covers how). Induction on
+  `|v|`; the base case is a kernel simulation of each visit on each tail,
+  with the tail's halts and come-backs checked against the table directly.
+- **Cell processes** by induction on a rank of (state, symbol) that the
+  certificate supplies and the kernel checks to fall along every sub-visit
+  edge (this is the acyclicity of V and W in one check).
+- **Halts are kept in the table** (escapes dropped): the glider's
+  non-halting needs to know that no visit from it halts.
+- **The walk bound** as a flat list of non-glider walk nodes with depths
+  (each successor in the glider or of smaller depth), not a recursive `ok`,
+  so the kernel evaluates each node once.
+- **Mirror** through `TM.reflect` and `haltsFrom_reflect`, as in `Trail`.

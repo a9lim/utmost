@@ -10,7 +10,7 @@ and leaves Z_(1-p) below it (or c-1 explicit 0s, when c = p mod 2). The least fi
 is computed on demand, from the walk's start.
 """
 import sys, functools
-from walkabs import table, mirror, blank_visit, acyclic
+from walkabs import table, mirror, tail_set, acyclic
 
 Z0, Z1 = 2, 3
 
@@ -43,18 +43,15 @@ def analyze(spec, K, c, out=print):
     S_ = 'ABCDEFGH'
     lent = sorted({a[2] for a in T.values() if a and a[1] == 'L'})
     rent = sorted({a[2] for a in T.values() if a and a[1] == 'R'})
-    base = {}
-    for q in lent:
-        b = blank_visit(T, q)
-        if b not in 'HE': return 'V fails: visit from %s on blanks %s' % (S_[q], b)
-        base[q] = None if b == 'H' else 'E'
+    R, base = tail_set(T, lent)
+    if R is None: return 'V fails: ' + base
     if not acyclic(T, lent, rent): return 'V fails: visit cell process has a cycle'
     if not acyclic(T, rent, rent): return 'W fails: walk cell process has a cycle'
     norm, heads = make(K, c)
     S = {}; deps = {}; work = []
     def get(key, reader):
         if key not in S:
-            S[key] = {base[key[0]]} if key[1] == () else set()
+            S[key] = set(base[key[0]]) if key[1] == () else set()
             deps[key] = set(); work.append(key)
         if reader is not None: deps[key].add(reader)
         return S[key]
