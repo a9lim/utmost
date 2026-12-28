@@ -229,14 +229,31 @@ Dual rail turns the copy back into a letter, so the layout (which places
 hold pairs and which hold the fixed words) no longer depends on the data:
 this is Insercle's even/odd bookkeeping, and the one part of `N1` with a
 predictable phase. What it gives is copy, negate and assert, and nothing
-else: pairs never meet, so a queue of pairs alone is a tree (section 4), and
-I expect its halting to be decidable. Computation has to come from single
-bits, each of which shifts the phase of what follows by its value, so that
-a pair after a single bit `c` is read at the runs one place on when `c = 1`:
-a lookup by alignment, the mechanism of the `(13, 2)` Device. A gate would
-be a single bit, a stretch of pairs, and a single `c̄` that puts the phase
-back, with the program chosen so the stretch's emission has the same length
-at both phases (with `L_c` the stretch's emission at phase `c` and `k_b`,
-`k'_b` the runs under `c̄`, that is `L1 + 2k'_b = L0 + 2k_b`). I did not build
-it. This is the most concrete route to `(7, 3)` I found: reversible already,
-garbage carried as pairs, and a gate whose shape is known.
+else. A pair's output is a fixed-length word of pairs and fixed words that
+depends on its own bit alone, so a queue of pairs and fixed words stays one
+forever, its pairs never meet, and it is a tree (section 4); I expect its
+halting to be decidable.
+
+**Interaction comes from nesting.** A marker emits the non-marker's word
+with one `0` in front, so a single bit `c` shifts everything after its
+emission by `c` cells, and the next pass reads that stretch one run later.
+Enclose a pair in another, `c (y ȳ) c̄`: after one pass the emission of
+`(y ȳ)` sits between a `0` present iff `c` and a `0` present iff `c̄`, so
+the second pass reads it at shift `c` while everything outside the four
+cells keeps its phase. Read at shift `c`, a pair takes the runs one place
+on, and the program decides what that does. With runs `1, 2, 1`, the pair
+`(u ū)` writes `ū u 1 0 1` at shift 0 and `ū u ū u 1` at shift 1, the same
+length and the same count of markers, so cells 3 and 4 are a pair holding
+`u ∧ c` (run in a shell: `u = 1` gives `01101` and `01011`, `u = 0` gives
+`10101` both times). One example of the whole nesting, `c y ȳ c̄` at runs
+`1, 1, 2, 1` and then a fixed program, gives four different words of the
+same length 19 for the four `(c, y)`.
+
+So `N1` has a controlled copy whose length doesn't depend on the data,
+which is the gate a reversible circuit needs, and it is a lookup by
+alignment, the mechanism of the `(13, 2)` Device. What is missing is a
+layout that rebuilds itself, so that the nesting of one pass reappears,
+with new contents, two passes later, at a growth the dead entries tolerate.
+I did not build it. It is the most concrete route to `(7, 3)` I found: the
+system is reversible already, garbage rides along as pairs, and the gate is
+known.
