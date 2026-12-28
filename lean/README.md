@@ -21,9 +21,9 @@ package [`../lean-upstream`](../lean-upstream/README.md), which compiles
 `Utmost/TM.lean`, `Halting.lean` and `Universality.lean` a second time under
 its own toolchain and leaves this package's build alone.
 
-Large emitted class tables (`M2N3`, `M3N2`, `M3N2Core`) live under
-`lean/Generated/` (gitignored) and have dedicated Lake targets documented
-below. Auxiliary compiled executables (`routes`, `cores`, `enum`) are also
+Large emitted class tables (`M2N3`, `M3N2`, `M3N2Core`) and the walk
+family's batch (`WalkBatch`) live under `lean/Generated/` (gitignored) and
+have dedicated Lake targets documented below. Auxiliary compiled executables (`routes`, `cores`, `enum`) are also
 non-default targets in `lakefile.toml`.
 
 ## Module map
@@ -64,6 +64,13 @@ non-default targets in `lakefile.toml`.
   and the wall half proved by induction on length; certificates come from
   `decidability/docket4x2/trailcert.py` and are checked per machine
   (`Trail.decided`, samples in `Decidability/TrailSamples.lean`).
+- `Walk.lean` — the walk family, zigzag 6's argument for any machine: visits
+  to one side end by induction on length over a finite set of tails, the
+  run walks to the other side, and over blanks a prefix abstraction of the
+  visits meets a halt, an escape or a glider. Certificates come from
+  `decidability/docket4x2/walkcert.py` (`Walk.decided`, samples in
+  `Decidability/WalkSamples.lean`, all 969 machines of
+  `decidability/data/4x2-walk-pass.tsv` in the target `WalkBatch`).
 
 ### Universality bridges (`Utmost/`)
 
@@ -234,3 +241,17 @@ cd lean && lake build M3N2
 (`Decidability.M3N2.ByCore`, `lake build M3N2Core`: 193 jobs, 23 CPU-min,
 0.6 MB emitted); commands are in section 7 of
 [`../decidability/targets/4x2-enumeration.md`](../decidability/targets/4x2-enumeration.md).
+
+### The walk family's batch (`lake build WalkBatch`)
+
+The 969 core machines of `(4, 2)` that the walk family's Python sweep passes,
+each with a `Walk.Cert` checked in the kernel
+([`../decidability/targets/4x2-walk.md`](../decidability/targets/4x2-walk.md)):
+
+```bash
+python3 decidability/docket4x2/walkcert.py --emit decidability/data/4x2-walk-pass.tsv lean
+cd lean && lake build WalkBatch
+```
+
+20 modules of 50 machines (`Generated/Walk/Part<i>.lean`), 38 jobs, 40 to
+55 s wall and 7 to 9 CPU-minutes on an M5 Max, at most 3.7 GB per process.

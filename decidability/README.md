@@ -81,7 +81,11 @@ have Rust-checked 5 s closed-set + rank certificates, and the trail family
 (`docket4x2/trail.py`) finds tables for 4,586 of the remaining 5,836. The
 family is in Lean (`lean/Utmost/Trail.lean`, checked per machine): 3,487 of
 those pass its checks in Python, and the kernel passes every one tried
-([`targets/4x2-trail.md`](targets/4x2-trail.md)). That leaves **≤ 1,250**
+([`targets/4x2-trail.md`](targets/4x2-trail.md)). The walk family
+(`docket4x2/walkabs.py`, zigzag 6's argument for any machine) passes 969 of
+the 5,836, 333 of them beyond the trail, and all 969 are decided in Lean
+with kernel-checked certificates (`lean/Utmost/Walk.lean`, `lake build
+WalkBatch`; [`targets/4x2-walk.md`](targets/4x2-walk.md)). That leaves **≤ 1,250**
 orbits with no table and 8 open sample docket
 machines (5 zigzags, `CounterC.FrontierHalts`, 1 glider, 1 bouncer). See
 [`targets/4x2.md`](targets/4x2.md),

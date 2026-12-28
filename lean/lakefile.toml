@@ -51,3 +51,10 @@ name = "M3N2Core"
 [[lean_exe]]
 name = "enum"
 root = "Enum"
+
+# The machines of `decidability/data/4x2-walk-pass.tsv`, each with a
+# certificate of the walk family (`Utmost/Walk.lean`) checked in the kernel.
+# `WalkBatch.lean` imports `Generated.Walk`, which
+# `decidability/docket4x2/walkcert.py --emit` writes. Not a default target.
+[[lean_lib]]
+name = "WalkBatch"

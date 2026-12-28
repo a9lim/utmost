@@ -5,7 +5,8 @@ Started 2026-12-27. The argument that decides zigzag 6
 uses only three facts about that machine, each a finite check. With the
 first one widened to allow a finite set of tails (below), it takes 969 of
 the 5,836 uncertified core machines when run over them, 333 of them with
-no trail that passes ([`4x2-trail.md`](4x2-trail.md)). Prototype:
+no trail that passes ([`4x2-trail.md`](4x2-trail.md)). All 969 are
+decided in Lean, with certificates checked in the kernel (below). Prototype:
 [`walkabs.py`](../docket4x2/walkabs.py), sweep
 [`walksweep.py`](../docket4x2/walksweep.py), list
 [`4x2-walk-pass.tsv`](../data/4x2-walk-pass.tsv). Marks: **[lean]**,
@@ -83,15 +84,57 @@ Of the 2,016 machines in neither family, the best side fails at: a visit
 cell process with a cycle (628), a visit on a tail that does not end (512),
 more than 64 tails (442), A (387), a walk cell process with a cycle (47).
 
-## Lean [open]
+## Lean [lean]
 
-`Zigzag6.lean` proves the three steps for one machine, with a kernel-checked
-table of visit outcomes (60 keys, 210 outcomes once halts are dropped and
-only keys the walk looks up are kept). The table machinery in it is not
-specific to the machine. A family module would take the machine's table,
-the cell-process checks and the glider as data.
+`lean/Utmost/Walk.lean` is the family. `Walk.decided` says that a machine
+whose certificate passes `Walk.check` is decided by `Walk.decide`, which
+simulates until the run halts, escapes, or meets the glider; the decider and
+the theorem rest on `propext` and `Quot.sound`. Certificates come from
+[`walkcert.py`](../docket4x2/walkcert.py), which recomputes what
+`walkabs.py` checks. A `Walk.Cert` holds the side (`mirror`, through
+`TM.reflect`), K, the escape states, a rank of each (state, symbol), the
+tails with the fuel to simulate visits on them, the table of visit outcomes
+(halts kept and escapes dropped, only the keys the walk looks up, closed
+under the table's own lookups), the glider, and the other walk nodes with
+their depths. Keys, glider, nodes and each key's outcomes sit in search
+trees numbered by `Walk.code`; lookups that go astray find nothing, so the
+trees' order is never proved.
+
+- **V.** `tailOK` simulates every visit on every tail (`bsim`) and checks
+  that it halts, escapes or leaves a tail, and that the table covers it.
+  `rankOK` makes the rank fall along every sub-visit edge, which is the
+  acyclicity of both cell processes in one check (every rank in the 969 is
+  at most 2). `tableOK` closes each key under the abstract cell process
+  `proc`. `visit` is the induction on `|w|` for visits on `w u`, carrying
+  `u ∈ R`, with the tails as the base case; `cell_lands` is the step, by
+  induction on the rank.
+- **W.** `arrive`: by induction on the cells right of the head, each one
+  visited by `cell_lands` at any word (any word is itself followed by the
+  blank tail).
+- **A.** `gliderOK` (the step keeps the glider inside it and never halts),
+  `nodesOK` (depths fall outside the glider), `startOK` (every
+  right-entered state starts at a node). The glider never halts by
+  induction on the halting time; an escape never halts by an invariant.
+
+Checked in the kernel:
+
+- `Decidability.WalkSamples` (default build, 4.8 s): zigzag 6 itself, and
+  four new machines: 28 tails with an empty glider, mirrored with escapes,
+  mirrored with K = 11, and mirrored with 56 tails. Against a plain run on
+  every tape of up to 6 cells from every state (3,000 steps), the five
+  deciders disagree nowhere.
+- `lake build WalkBatch` (not a default target): all **969** machines of
+  [`4x2-walk-pass.tsv`](../data/4x2-walk-pass.tsv), emitted by
+  `python3 decidability/docket4x2/walkcert.py --emit decidability/data/4x2-walk-pass.tsv lean`
+  as 20 modules of 50 under `lean/Generated/Walk/` (gitignored). 38 jobs,
+  40 to 55 s wall and 7 to 9 CPU-minutes on an M5 Max, at most 3.7 GB per
+  process.
+
+`Zigzag6.lean` stays as the hand proof the family generalizes.
 
 ## Lean progress
+
+Done 2026-12-27; the summary is in the Lean section above. The log:
 
 Started 2026-12-27 (generalizing `Zigzag6.lean` to `lean/Utmost/Walk.lean`).
 Design, as planned:
@@ -112,3 +155,32 @@ Design, as planned:
   (each successor in the glider or of smaller depth), not a recursive `ok`,
   so the kernel evaluates each node once.
 - **Mirror** through `TM.reflect` and `haltsFrom_reflect`, as in `Trail`.
+
+2026-12-27, later: `lean/Utmost/Walk.lean` compiles with every proof in
+place (`Walk.check`, `Walk.decide`, `Walk.decided`; the decider's proof
+term, through `cellAt`, rests on `propext` and `Quot.sound`). The emitter
+is `decidability/docket4x2/walkcert.py` (`--stats FILE` for sizes,
+`--test FILE.txt` for a scratch module). First kernel checks: three
+machines (one mirrored, one with 28 tails) in 0.7 s; 40 new machines in
+6.6 s; broken certificates (a dropped outcome, a dropped halt, too little
+simulation fuel) fail. A 650-outcome certificate takes 0.5 s to elaborate
+and 1.7 s to check; the largest (4,778 outcomes, 594 keys) times out the
+default heartbeats while elaborating its literal.
+
+Sizes over the 969 (median / 95th percentile / max): tails 1 / 14 / 64,
+simulation fuel 2 / 22 / 60, table keys 25 / 122 / 594, outcomes
+48 / 379 / 4,778, glider nodes 7 / 34 / 299, other walk nodes 8 / 28 / 315.
+Every rank is at most 2.
+
+2026-12-27, later still: **all 969 pass the kernel.** Linear lookups made
+the large certificates slow (the 333 new ones took 3 CPU-minutes and 10 GB
+in one file; one with 2,110 outcomes took 12 s and 3.9 GB, most of it in
+`o ∈ get q p` membership, 157k comparisons). Keys, glider and walk nodes
+now sit in search trees (`Walk.BT`, numbered by `Walk.code`; a lookup that
+goes astray finds nothing, so the trees' order is never proved), and so do
+each key's outcomes (by `Walk.ocode`). That certificate now takes 4.8 s and
+1.5 GB. `walkcert.py --emit` writes the whole pass list as 20 modules of
+50 under `lean/Generated/Walk/` (gitignored), and the non-default target
+`lake build WalkBatch` checks them: 38 jobs, 55 s wall, 9.3 CPU-minutes on
+an M5 Max, at most 3.7 GB per process (the slowest part, with the 4,778
+outcome certificate, 54 s). The family also takes zigzag 6 itself (0.6 s).

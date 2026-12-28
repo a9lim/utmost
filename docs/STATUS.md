@@ -156,9 +156,21 @@ Logs: [`decidability/targets/4x2-structure.md`](../decidability/targets/4x2-stru
   `trailcert.py`; the Python checks predict **3,487** of the 5,836
   uncertified core orbits, and the first 122 so predicted all pass in the
   kernel (~1 s each). `cond` failures (1,102) are the next gain.
+- **Walk family in Lean** (`lean/Utmost/Walk.lean`,
+  [`4x2-walk.md`](../decidability/targets/4x2-walk.md)): zigzag 6's
+  argument as finite checks. Visits to one side end (by induction on length
+  over a finite set of tails), the run walks to the other side, and over
+  blanks a prefix abstraction of the visits reaches a halt, an escape or a
+  glider. `Walk.decided` takes certificates from `walkcert.py`; the decider
+  rests on `propext`, `Quot.sound`. All **969** machines the Python sweep
+  passes (333 with no passing trail; trail or walk 3,820 of the 5,836) pass
+  in the kernel: `lake build WalkBatch` (emitted modules, not a default
+  target; 7–9 CPU-min), with five samples in the default build
+  (`Decidability.WalkSamples`).
 - **Next steps:**
-  1. Emit and check trail certificates for the 3,487, and give the
-     enumeration a slot for them (or port the search to Lean as a route).
+  1. Emit and check trail certificates for the 3,487 (the walk's 969 all
+     pass), and give the enumeration a slot for both families (or port the
+     searches to Lean as routes).
   2. Settle the 8 remaining docket machines and triage the ≤ 1,250 uncertified
      core orbits.
   3. Wire the full `(4, 2)` enumeration and audit `Classical.choice` through
