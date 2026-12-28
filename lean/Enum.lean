@@ -32,7 +32,7 @@ list of routes it was made with: when the list changes, plan again.
 
     enum emit M PLAN ROOT MODULE [certs=F,F] [proved=F,F] [trail=F,F] [walk=F,F]
         [weight=150000] [group=200] [heavy=60000] [lo=KEY hi=KEY] [costs=FILE]
-        [holes=FILE] [heavy-out=FILE] [threads=8]
+        [holes=FILE] [heavy-out=FILE] [drop=FILE] [cuts=FILE] [cuts-out=FILE] [threads=8]
 
 reads such a list and writes the Lean modules of `MODULE` under the Lake
 source root `ROOT`: `MODULE.Syms`, `MODULE.Proved`, one `MODULE.Part<k>` a
@@ -43,7 +43,9 @@ files `certs` (the format of `utmost rank --certs-out`), a certificate of
 the trail or the walk family in the files `trail` and `walk` (a machine, a
 tab and a Lean term, as `decidability/docket4x2/enumcerts.py` writes them),
 or a theorem named in the files `proved` (the format of
-`utmost rank --proved`). Of what is on file the cheapest by the costs is
+`utmost rank --proved`), which the row carries (`Witness.ofThm`, its chunk
+importing the theorem's module; `MODULE.Proved` is then an empty list). Of
+what is on file the cheapest by the costs is
 taken; when it is for another machine of the orbit, the symmetry is written
 into the row (`via`) and the kernel checks the witness at the image. A table
 with nothing, or with only a certificate of `Cell` of more than `heavy`
@@ -52,10 +54,19 @@ written to `holes`, each with the reason. With `heavy-out=FILE` the heavy
 certificates are written to `FILE` as they were read; `utmost rank M 2
 --certs FILE --split-out PROVED --lean MODULE --lean-root ROOT` cuts each
 into kernel checks of their own and lists their theorems in `PROVED`, and a
-second `emit` with `proved=PROVED` files those tables by theorem. `MODULE.Closed`, which says that nothing is left open, is written
-only if there is no hole and no gap. With `lo` and `hi` the list is a slice,
-and the keys before and after it are gaps. A chunk ends before its tables
-weigh more than `weight` together, at 50 microseconds of kernel time a unit.
+second `emit` with `proved=PROVED` files those tables by theorem. The
+machines listed in the files `drop` (first field) are holes whatever is on
+file for them, for a witness the kernel turned down. `MODULE.Closed`, which
+says that nothing is left open, is written only if there is no hole and no
+gap; `MODULE.Holes`, the codes of the holes with the kernel's word that
+they are all that is open, whenever there is no gap. With `lo` and `hi` the
+list is a slice, and the keys before and after it are gaps. A chunk ends
+before its tables weigh more than `weight` together, at 50 microseconds of
+kernel time a unit. `cuts-out=FILE` writes where each chunk ends, and
+`cuts=FILE` cuts there in place of by weight and ranges: a second emission
+with more witnesses then changes only the chunks whose rows change, and a
+module whose text is the same is not written again, so Lake rebuilds only
+those chunks, their groups and what imports them.
 
     enum calibrate M PLAN DIR [certs=F,F] [trail=F,F] [walk=F,F] [count=24] [heavy=60000]
         [jobs=1]
@@ -348,8 +359,9 @@ def Costs.witness (c : Costs) (tag : String) : Nat :=
     the sample of 2026-12-27 has rows of are from its calibration (section 8
     of the note), one probe at a time: up to 1,920 rows of a cheap route, 96
     of `T`, 66 of `C`, the 10 of `S` (11 to 16 s in three runs), 66
-    certificates of `rank`, 64 of `trail` and 72 of `walk` (from the walk's
-    pass list).
+    certificates of `rank`, 67 of `trail` and 72 of `walk` (from the walk's
+    pass list). `trail` was measured again on 2026-12-28, after `allT` came
+    to read its list once: 164 ms a row in place of 875.
     `walk/kb` and `trail/kb` include the elaboration of the terms, about half
     of the time of a `walk` row. -/
 def defaultCosts (m : Nat) : Costs :=
@@ -374,7 +386,7 @@ def defaultCosts (m : Nat) : Costs :=
   ⟨(labels m).map fun l => (tbl.lookup l).getD 1000,
     (if m ≤ 3 then [("T", 211), ("W", 400), ("C", 355), ("S", 3010)]
     else [("T", 286), ("W", 600), ("C", 663), ("S", 26000)]) ++
-      [("walk/kb", 799), ("trail/kb", 5840)],
+      [("walk/kb", 799), ("trail/kb", 1120)],
     if m ≤ 3 then 5590 else 6588, if m ≤ 3 then 14 else 12⟩
 
 def Costs.lines (m : Nat) (c : Costs) : String :=
@@ -430,10 +442,15 @@ structure Row where
   kind : String
   deriving Inhabited
 
+/-- The rows of a plan, read a line at a time: the plan of `(4, 2)` has ten
+    million lines, and reading the file whole and splitting it overflowed
+    the stack. -/
 def readPlan (path : String) : IO (Array Row) := do
-  let text ← IO.FS.readFile path
+  let h ← IO.FS.Handle.mk path .read
   let mut out := #[]
-  for line in text.splitOn "\n" do
+  repeat
+    let line ← h.getLine
+    if line.isEmpty then break
     match line.splitOn "\t" with
     | [k, _, c, s, r] => out := out.push ⟨k.toNat!, c.toNat!, s, strip r⟩
     | _ => pure ()
@@ -466,6 +483,9 @@ structure Store where
   walk : Std.HashMap String (String × Nat) := {}
   /-- The lines of the certificate files, by machine, as they were read. -/
   certLines : Std.HashMap String String := {}
+  /-- Machines whose witnesses are not to be used (`drop=`): their tables
+      become holes. -/
+  drop : Std.HashSet String := {}
 
 /-- Lines of a machine in standard format, a tab and a term, as
     `decidability/docket4x2/enumcerts.py` writes them. -/
@@ -496,6 +516,12 @@ def readStore (m : Nat) (o : Opts) : IO Store := do
       match line.splitOn "\t" with
       | [s, d, t, md] => st := { st with proved := st.proved.push (s, d, t, strip md) }
       | _ => pure ()
+  for path in o.files "drop" do
+    for line in (← IO.FS.readFile path).splitOn "\n" do
+      if line.startsWith "#" then continue
+      match line.splitOn "\t" with
+      | s :: _ => if strip s ≠ "" then st := { st with drop := st.drop.insert (strip s) }
+      | [] => pure ()
   return { st with trail := ← readTerms (o.files "trail"), walk := ← readTerms (o.files "walk") }
 
 /-- A witness for another machine of the orbit, as a `via`. -/
@@ -517,6 +543,8 @@ structure Out where
   /-- For a hole whose only certificate is too heavy, the machine of the
       orbit that certificate is for. -/
   heavy : Option String := none
+  /-- Modules the chunk has to import for this row: a theorem's. -/
+  imports : List String := []
 
 def rowOut (m : Nat) [NeZero m] (costs : Costs) (st : Store) (heavy : Nat) (r : Row) : Out :=
   let nroutes := (Decidability.M4N2.checkRoutes : List (Route m 2)).length
@@ -527,6 +555,9 @@ def rowOut (m : Nat) [NeZero m] (costs : Costs) (st : Store) (heavy : Nat) (r : 
       { hint := nroutes, entry := some s!"({r.code}, {w})", weight := cost + costs.row, how }
     | none =>
       { hint := nroutes + 1, weight := costs.row, hole := some "witness-not-found", how := "hole" }
+  if st.drop.contains r.spec then
+    { hint := nroutes + 1, weight := costs.row, hole := some "dropped", how := "hole" }
+  else
   match (wkinds m).find? (·.tag == r.kind) with
   | some k => wit k.tag (k.find M) (costs.witness k.tag)
   | none =>
@@ -536,25 +567,27 @@ def rowOut (m : Nat) [NeZero m] (costs : Costs) (st : Store) (heavy : Nat) (r : 
     let orbit : List (Option Sym × TM m 2) :=
       (none, M) :: (syms m 2).map fun g => (some g, tabulate ((g.toSymmetry m 2).onTM M))
     let specs := orbit.map fun (g, M') => (g, M', spec M')
+    -- A theorem, carried in the witness (`Witness.thm`), with its module.
     let filed := specs.findSome? fun (g, M', s) =>
-      if (st.proved.any fun p => p.1 == s) then some ("filed", viaTerm g s!".filed {M'.code}", 2000)
-      else none
+      (st.proved.find? fun p => p.1 == s).map fun (_, _, t, md) =>
+        ("filed", viaTerm g s!"Decidability.M4N2.Witness.ofThm {t} {M'.code} (by decide +kernel)",
+          2000, [md])
     -- A certificate of each kind on file for a machine of the orbit, with its
     -- cost; a certificate of `Cell` heavier than `heavy` bytes is not taken.
     let found (how : String) (tbl : Std.HashMap String (String × Nat)) (ctor : String)
-        (perKB : Nat) (cap : Nat) : Option (String × String × Nat) :=
+        (perKB : Nat) (cap : Nat) : Option (String × String × Nat × List String) :=
       specs.findSome? fun (g, _, s) =>
         (tbl.get? s).bind fun (t, len) =>
-          if len > cap then none else some (how, viaTerm g s!"{ctor} {t}", len * perKB / 1000)
+          if len > cap then none else some (how, viaTerm g s!"{ctor} {t}", len * perKB / 1000, [])
     let cands := [filed,
       found "rank" st.certs ".rank" costs.rankKB heavy,
       found "walk" st.walk ".walk" (costs.witness "walk/kb") never,
       found "trail" st.trail ".trail" (costs.witness "trail/kb") never].filterMap id
-    match cands.foldl (fun (best : Option (String × String × Nat)) c =>
+    match cands.foldl (fun (best : Option (String × String × Nat × List String)) c =>
         match best with
-        | some b => if c.2.2 < b.2.2 then some c else some b
+        | some b => if c.2.2.1 < b.2.2.1 then some c else some b
         | none => some c) none with
-    | some (how, w, cost) => wit how (some w) cost
+    | some (how, w, cost, imps) => { wit how (some w) cost with imports := imps }
     | none =>
       let heavyLen := specs.findSome? fun (_, _, s) => (st.certs.get? s).map fun c => (s, c.2)
       match heavyLen with
@@ -575,16 +608,70 @@ def modulePath (root module : String) : System.FilePath :=
   ((module.splitOn ".").foldl (fun (p : System.FilePath) (part : String) => p / part)
     (System.FilePath.mk root)).withExtension "lean"
 
+/-- Write a module, unless the file already holds the same text: Lake then
+    has nothing to rebuild for it. -/
 def writeModule (root module text : String) : IO Unit := do
   let path := modulePath root module
   if let some dir := path.parent then IO.FS.createDirAll dir
+  if ← path.pathExists then
+    if (← IO.FS.readFile path) == text then return
   IO.FS.writeFile path text
+
+/-- The rows of the plan in the ranges, by a tail call the compiler makes a
+    loop. -/
+def keepRows (ranges : List (Nat × Nat)) (plan : Array Row) (i : Nat) (acc : Array Row) :
+    Array Row :=
+  if h : i < plan.size then
+    let r := plan[i]
+    keepRows ranges plan (i + 1)
+      (if ranges.any fun (rlo, rhi) => rlo ≤ r.key && r.key < rhi then acc.push r else acc)
+  else acc
+termination_by plan.size - i
 
 /-- One chunk to write: where it ends, whether it is a gap, and its rows. -/
 structure Piece where
   hi : Nat
   gap : Bool
   rows : Array (Row × Out)
+
+/-- The chunks of the rows of keys in `[rlo, rhi)`, each ending before its
+    rows weigh more than `maxWeight`, after `pieces`. -/
+def cutRange (outs : Array (Row × Out)) (rlo rhi maxWeight : Nat) (i : Nat)
+    (cur : Array (Row × Out)) (w : Nat) (pieces : Array Piece) : Array Piece :=
+  if h : i < outs.size then
+    let x := outs[i]
+    if x.1.key < rlo || rhi ≤ x.1.key then cutRange outs rlo rhi maxWeight (i + 1) cur w pieces
+    else if !cur.isEmpty && w + x.2.weight > maxWeight then
+      cutRange outs rlo rhi maxWeight (i + 1) #[x] x.2.weight (pieces.push ⟨x.1.key, false, cur⟩)
+    else cutRange outs rlo rhi maxWeight (i + 1) (cur.push x) (w + x.2.weight) pieces
+  else pieces.push ⟨rhi, false, cur⟩
+termination_by outs.size - i
+
+/-- The chunks that end where `cs` says (the rows of a gap are left out),
+    from cut `c` and row `i` on. -/
+def cutAt (outs : Array (Row × Out)) (cs : Array (Nat × Bool)) (c i : Nat)
+    (cur : Array (Row × Out)) (pieces : Array Piece) : Array Piece :=
+  if hc : c < cs.size then
+    let (chi, cgap) := cs[c]
+    if h : i < outs.size then
+      if outs[i].1.key < chi then
+        cutAt outs cs c (i + 1) (if cgap then cur else cur.push outs[i]) pieces
+      else cutAt outs cs (c + 1) i #[] (pieces.push ⟨chi, cgap, cur⟩)
+    else cutAt outs cs (c + 1) i #[] (pieces.push ⟨chi, cgap, cur⟩)
+  else pieces
+termination_by (cs.size - c, outs.size - i)
+
+/-- The heavy certificates the rows ask for, each once, in row order. -/
+def heavyLines (outs : Array (Row × Out)) (lines : Std.HashMap String String) (i : Nat)
+    (seen : Std.HashSet String) (acc : Array String) : Array String :=
+  if h : i < outs.size then
+    match outs[i].2.heavy.bind lines.get? with
+    | some l =>
+      if seen.contains l then heavyLines outs lines (i + 1) seen acc
+      else heavyLines outs lines (i + 1) (seen.insert l) (acc.push l)
+    | none => heavyLines outs lines (i + 1) seen acc
+  else acc
+termination_by outs.size - i
 
 def emit (m : Nat) [NeZero m] (o : Opts) (plan : Array Row) (root module : String) :
     IO UInt32 := do
@@ -598,34 +685,44 @@ def emit (m : Nat) [NeZero m] (o : Opts) (plan : Array Row) (root module : Strin
   let ranges := o.ranges all
   let W := s!"Decidability.M4N2.Witness {m}"
   -- The rows of the ranges, worked out on several threads.
-  let plan := plan.filter fun r => ranges.any fun (rlo, rhi) => rlo ≤ r.key && r.key < rhi
+  -- `Array.filter` over the ten million rows of `(4, 2)` overflowed the
+  -- stack in compiled code; `keepRows` is a loop.
+  let plan := keepRows ranges plan 0 #[]
   let threads := max 1 (o.nat "threads" 8)
   let per := plan.size / threads + 1
   let tasks := (List.range threads).map fun t =>
     Task.spawn fun _ => (plan.extract (t * per) ((t + 1) * per)).map fun r =>
       (r, rowOut m costs st heavy r)
   let outs : Array (Row × Out) := tasks.foldl (fun acc t => acc ++ t.get) #[]
-  -- Cut into chunks, range by range, with gaps between the ranges.
+  -- Cut into chunks, range by range, with gaps between the ranges; or where
+  -- the file of `cuts=` says, so that a second emission with more witnesses
+  -- changes only the chunks whose rows change.
+  let cuts : Option (Array (Nat × Bool)) ← match o.kv.get? "cuts" with
+    | some path => do
+      let mut cs := #[]
+      for line in (← IO.FS.readFile path).splitOn "\n" do
+        match line.splitOn "\t" with
+        | [h, g] => cs := cs.push (h.toNat!, strip g == "gap")
+        | _ => pure ()
+      pure (some cs)
+    | none => pure none
   let mut pieces : Array Piece := #[]
   let mut done := 0
-  for (rlo, rhi) in ranges do
+  -- The loops over the rows are tail calls (`cutAt`, `cutRange`): `for` over
+  -- the ten million rows of `(4, 2)` overflowed the stack in compiled code.
+  if let some cs := cuts then
+    pieces := cutAt outs cs 0 0 #[] #[]
+    done := all
+  for (rlo, rhi) in (if cuts.isSome then [] else ranges) do
     if done < rlo then pieces := pieces.push ⟨rlo, true, #[]⟩
-    let mut cur : Array (Row × Out) := #[]
-    let mut w := 0
-    for x in outs do
-      if x.1.key < rlo || rhi ≤ x.1.key then continue
-      if !cur.isEmpty && w + x.2.weight > maxWeight then
-        pieces := pieces.push ⟨x.1.key, false, cur⟩
-        cur := #[]
-        w := 0
-      cur := cur.push x
-      w := w + x.2.weight
-    pieces := pieces.push ⟨rhi, false, cur⟩
+    pieces := cutRange outs rlo rhi maxWeight 0 #[] 0 pieces
     done := rhi
   if done < all then pieces := pieces.push ⟨all, true, #[]⟩
   let other := s!"Emitted with `{module}`, which gives the command. Do not edit by hand."
   let footer := s!"\nend {module}\n"
-  -- Theorems filed.
+  -- Theorems filed. Rows with a theorem carry it (`Witness.thm`), so the list
+  -- `proved` of the kind `filed` is empty and the chunks do not depend on it.
+  let st := { st with proved := #[] }
   let provedText :=
     "\n/-- The machines decided by a theorem of their own, each code with its decider. -/\n" ++
     s!"def proved : List (Nat × (Fin {m} → Utmost.Tape {n} → Bool)) := [" ++
@@ -684,7 +781,8 @@ def emit (m : Nat) [NeZero m] (o : Opts) (plan : Array Row) (root module : Strin
       "set_option maxHeartbeats 0 in\n" ++
       s!"theorem chunk{k}_check :\n    Utmost.Enum.Chunk.check dsyms routes kind {lo} chunk{k} = true := by\n" ++
       "  decide +kernel\n"
-    let full := header [s!"{module}.Syms"]
+    let imps := (pc.rows.toList.flatMap (·.2.imports)).eraseDups
+    let full := header (s!"{module}.Syms" :: imps)
       s!"Tables of the core of the class ({m}, {n}), chunk {k}" other module ++ text ++ footer
     bytes := bytes + full.length
     writeModule root s!"{module}.Part{k}" full
@@ -711,6 +809,8 @@ def emit (m : Nat) [NeZero m] (o : Opts) (plan : Array Row) (root module : Strin
       header ((List.range (b - a)).map fun i => s!"{module}.Part{a + i}")
         s!"Tables of the core of the class ({m}, {n}), group {g}" other module ++ text ++ footer
   -- Assembly.
+  let nwit := pieces.foldl (fun acc pc => pc.rows.foldl (fun a x =>
+    if x.2.entry.isSome then a + 1 else a) acc) 0
   let gnames := (List.range ngroups).map fun g => s!"group{g}"
   let closed := holes.isEmpty && pieces.all (!·.gap)
   let assembly :=
@@ -733,7 +833,7 @@ def emit (m : Nat) [NeZero m] (o : Opts) (plan : Array Row) (root module : Strin
     s!"Emitted by `lake exe enum emit {m} …`. Do not edit by hand.\n\n" ++
     s!"The walk of `Utmost.Enum.sweep` over the class ({m}, {n}), {ranges.length} range(s) of keys, in\n" ++
     s!"{pieces.size} chunks and {ngroups} groups: {plan.size} tables, " ++
-    s!"{(outs.filter (·.2.entry.isSome)).size} of them with a witness,\n{holes.size} holes." ++
+    s!"{nwit} of them with a witness,\n{holes.size} holes." ++
     (if closed then " Nothing is left open." else " Not closed: there is a gap or a hole.")
   writeModule root module <|
     header ((List.range ngroups).map fun g => s!"{module}.Group{g}")
@@ -745,15 +845,34 @@ def emit (m : Nat) [NeZero m] (o : Opts) (plan : Array Row) (root module : Strin
       "\n/-- No chunk is a gap or lists a hole. -/\n" ++
       "theorem closed : Utmost.Enum.closedB chunks = true := by decide +kernel\n" ++ footer
   else if ← closedPath.pathExists then IO.FS.removeFile closedPath
+  -- With no gap, the codes of the holes and the kernel's word that they are
+  -- all that is open: the hypothesis of `Decidability.M4N2.Holes`.
+  let holesPath := modulePath root s!"{module}.Holes"
+  let holeCodes := pieces.toList.flatMap fun pc =>
+    (pc.rows.toList.filter (·.2.hole.isSome)).map (·.1.code)
+  if pieces.all (!·.gap) then
+    writeModule root s!"{module}.Holes" <|
+      header [module] s!"The tables the walk of the class ({m}, {n}) leaves open" other module ++
+      s!"\n/-- The codes of the {holeCodes.length} tables the chunks list as holes, in key order. -/\n" ++
+      "def holes : List Nat := " ++ natList holeCodes ++ "\n\n" ++
+      "/-- No chunk is a gap. -/\n" ++
+      "theorem gapFree : Utmost.Enum.gapFreeB chunks = true := by decide +kernel\n\n" ++
+      "/-- Those are the holes of the chunks. -/\n" ++
+      "theorem holes_eq : Utmost.Enum.holesOf chunks = holes := by decide +kernel\n" ++ footer
+  else if ← holesPath.pathExists then IO.FS.removeFile holesPath
+  if let some path := o.kv.get? "cuts-out" then
+    IO.FS.writeFile path (String.join (pieces.toList.map fun pc =>
+      s!"{pc.hi}\t{if pc.gap then "gap" else "rows"}\n"))
   match o.kv.get? "holes" with
   | some path => IO.FS.writeFile path (String.join (holes.toList.map (· ++ "\n")))
   | none => for h in holes do IO.println h
   -- The heavy certificates, as they were read, for `utmost rank … --split-out`.
   if let some path := o.kv.get? "heavy-out" then
-    let lines := (outs.filterMap fun x => x.2.heavy.bind st.certLines.get?).toList.eraseDups
-    IO.FS.writeFile path (String.join (lines.map (· ++ "\n")))
-  let wtotal := outs.foldl (fun acc x => acc + x.2.weight) 0
-  IO.eprintln s!"{plan.size} tables in {pieces.size} chunks and {ngroups} groups; {holes.size} holes; weight {wtotal}, about {wtotal / 20000} CPU-seconds; {bytes} bytes of chunks"
+    let lines := heavyLines outs st.certLines 0 {} #[]
+    IO.FS.writeFile path (String.join (lines.toList.map (· ++ "\n")))
+  let wtotal := pieces.foldl (fun acc pc => pc.rows.foldl (fun a x => a + x.2.weight) acc) 0
+  let ntables := pieces.foldl (fun acc pc => acc + pc.rows.size) 0
+  IO.eprintln s!"{ntables} tables in {pieces.size} chunks and {ngroups} groups; {holes.size} holes; weight {wtotal}, about {wtotal / 20000} CPU-seconds; {bytes} bytes of chunks"
   return 0
 
 /-! ## Calibration -/
@@ -842,7 +961,7 @@ def calibrate (m : Nat) [NeZero m] (o : Opts) (plan : Array Row) (dir : String) 
 
 def usage : String :=
   "usage: enum count M | enum plan M [threads= step= lo= hi= costs=] | " ++
-  "enum emit M PLAN ROOT MODULE [certs= proved= trail= walk= weight= group= heavy= lo= hi= costs= holes= heavy-out=] | " ++
+  "enum emit M PLAN ROOT MODULE [certs= proved= trail= walk= drop= weight= group= heavy= lo= hi= costs= holes= heavy-out= cuts= cuts-out= threads=] | " ++
   "enum calibrate M PLAN DIR [certs= trail= walk= count=] | enum costs M | enum key M SPEC... | enum orbit M SPEC..."
 
 def run (m : Nat) [NeZero m] (cmd : String) (o : Opts) : IO UInt32 := do

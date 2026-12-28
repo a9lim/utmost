@@ -39,34 +39,57 @@ open Utmost
 def hd : TM 4 2 → Fin 4 → Tape 2 → Bool :=
   fun _ _ _ => false
 
-/-- The decider of the core of `(4, 2)`: take the machine to its least
-    normal form and answer there by the first route that accepts it or by
-    its witness. -/
-def c4 : TM 4 2 → Fin 4 → Tape 2 → Bool :=
+/-- The decider of the core of `(4, 2)` with `h` answering for the tables
+    left open: take the machine to its least normal form and answer there by
+    the first route that accepts it, by its witness, or by `h`. -/
+def c4With (h : TM 4 2 → Fin 4 → Tape 2 → Bool) : TM 4 2 → Fin 4 → Tape 2 → Bool :=
   Enum.coreDecide Generated.M4N2Core.syms Decidability.M4N2.checkRoutes
-    (Enum.restOf Generated.M4N2Core.kind (Enum.witOf Generated.M4N2Core.chunks) hd)
+    (Enum.restOf Generated.M4N2Core.kind (Enum.witOf Generated.M4N2Core.chunks) h)
 
-/-- The tables the chunks leave open are decided by `hd`: what is assumed
-    while the table has a gap or a hole, and nothing once it has none. -/
-def OpenDecided : Prop :=
+/-- The decider of the core of `(4, 2)`, with `hd` for the tables left open. -/
+def c4 : TM 4 2 → Fin 4 → Tape 2 → Bool := c4With hd
+
+/-- The tables the chunks leave open are decided by `h`. -/
+def OpenDecidedBy (h : TM 4 2 → Fin 4 → Tape 2 → Bool) : Prop :=
   ∀ M : TM 4 2, Irreducible M → hasHaltTransB M = true → Enum.Normal M →
-    Enum.Open 0 Generated.M4N2Core.chunks M → MachineDecidedBy M (hd M)
+    Enum.Open 0 Generated.M4N2Core.chunks M → MachineDecidedBy M (h M)
 
-/-- `c4` decides every machine of the class whose states all reach each
-    other and that has a halting transition, given the tables left open. -/
-theorem c4_correct (hopen : OpenDecided) (M : TM 4 2) (hirr : Irreducible M)
-    (hh : hasHaltTransB M = true) : MachineDecidedBy M (c4 M) :=
+/-- The tables the chunks leave open are decided by `hd`: true once the table
+    has no gap and no hole. While it has one, `OpenDecidedBy` with a decider
+    for those tables is the hypothesis to use (`decidedBy_of_openBy`), since a
+    table with a halting transition halts from some configuration and `hd`
+    says it never does. -/
+def OpenDecided : Prop := OpenDecidedBy hd
+
+/-- `c4With h` decides every machine of the class whose states all reach each
+    other and that has a halting transition, given that `h` decides the
+    tables left open. -/
+theorem c4With_correct (h : TM 4 2 → Fin 4 → Tape 2 → Bool) (hopen : OpenDecidedBy h)
+    (M : TM 4 2) (hirr : Irreducible M) (hh : hasHaltTransB M = true) :
+    MachineDecidedBy M (c4With h M) :=
   Enum.decided_of_covered Generated.M4N2Core.syms Generated.M4N2Core.dsyms
     Decidability.M4N2.checkRoutes Decidability.M4N2.checkRoutes_sound Generated.M4N2Core.kind
-    (Decidability.M4N2.kind_sound Generated.M4N2Core.proved_ok) hd Generated.M4N2Core.chunks
+    (Decidability.M4N2.kind_sound Generated.M4N2Core.proved_ok) h Generated.M4N2Core.chunks
     Generated.M4N2Core.dsyms_ok Generated.M4N2Core.covered Generated.M4N2Core.upTo_chunks hopen
     M hirr hh
+
+theorem c4_correct (hopen : OpenDecided) (M : TM 4 2) (hirr : Irreducible M)
+    (hh : hasHaltTransB M = true) : MachineDecidedBy M (c4 M) :=
+  c4With_correct hd hopen M hirr hh
+
+/-- **Halting is decidable for the class (4, 2), given a decider `h` for the
+    tables the chunks leave open,** over any decider of `(3, 2)`. -/
+theorem decidedBy_of_openBy (d3 : TM 3 2 → Fin 3 → Tape 2 → Bool) (h3 : DecidedBy d3)
+    (h : TM 4 2 → Fin 4 → Tape 2 → Bool) (hopen : OpenDecidedBy h) :
+    DecidedBy (Decidability.M4N2.decide d3 h3 (c4With h)) :=
+  Decidability.M4N2.decidedBy_of_core d3 h3 (c4With h) fun M hM =>
+    c4With_correct h hopen M hM.1 hM.2.1
 
 /-- **Halting is decidable for the class (4, 2), given the tables the chunks
     leave open,** over any decider of `(3, 2)`. -/
 theorem decidedBy_of_open (d3 : TM 3 2 → Fin 3 → Tape 2 → Bool) (h3 : DecidedBy d3)
     (hopen : OpenDecided) : DecidedBy (Decidability.M4N2.decide d3 h3 c4) :=
-  Decidability.M4N2.decidedBy_of_core d3 h3 c4 fun M h => c4_correct hopen M h.1 h.2.1
+  decidedBy_of_openBy d3 h3 hd hopen
 
 /-- The same over the proof of `(3, 2)` through its core. -/
 theorem decidedBy_of_open3 (hopen : OpenDecided) :
@@ -89,6 +112,8 @@ theorem decidedBy_of_closed (hclosed : Enum.closedB Generated.M4N2Core.chunks = 
 end Decidability.M4N2.ByCore
 
 #print axioms Decidability.M4N2.ByCore.c4
+#print axioms Decidability.M4N2.ByCore.c4With
+#print axioms Decidability.M4N2.ByCore.decidedBy_of_openBy
 #print axioms Decidability.M4N2.ByCore.decidedBy_of_open
 #print axioms Decidability.M4N2.ByCore.decidedBy_of_open3
 #print axioms Decidability.M4N2.ByCore.decidedBy_of_closed

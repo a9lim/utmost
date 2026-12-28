@@ -1,0 +1,39 @@
+# The machines of `4x2-run-pass.tsv` as theorems for `enum emit … proved=`: the modules
+# are those `runcert.py --emit decidability/data/4x2-run-pass.tsv lean` writes, the theorems
+# `Generated.ExtentRun.Part<p>.r<i>_decided`.
+---0LB_0LC0RC_1RD1LD_1RB1LA	Utmost.Extent.decide Generated.ExtentRun.Part0.r1 Generated.ExtentRun.Part0.r1_cert Generated.ExtentRun.Part0.r1_check	Generated.ExtentRun.Part0.r1_decided	Generated.ExtentRun.Part0
+---0LB_0LC0RD_1LA1RC_1RB1RD	Utmost.Extent.decide Generated.ExtentRun.Part1.r2 Generated.ExtentRun.Part1.r2_cert Generated.ExtentRun.Part1.r2_check	Generated.ExtentRun.Part1.r2_decided	Generated.ExtentRun.Part1
+---0LB_0LC1LD_0RD1LA_1RC0LD	Utmost.Extent.decide Generated.ExtentRun.Part1.r3 Generated.ExtentRun.Part1.r3_cert Generated.ExtentRun.Part1.r3_check	Generated.ExtentRun.Part1.r3_decided	Generated.ExtentRun.Part1
+---0LB_0RC0RD_1LC1RD_1RB0LA	Utmost.Extent.decide Generated.ExtentRun.Part1.r4 Generated.ExtentRun.Part1.r4_cert Generated.ExtentRun.Part1.r4_check	Generated.ExtentRun.Part1.r4_decided	Generated.ExtentRun.Part1
+---0LB_1LC1RD_0LA1LB_1RB0RB	Utmost.Extent.decide Generated.ExtentRun.Part1.r5 Generated.ExtentRun.Part1.r5_cert Generated.ExtentRun.Part1.r5_check	Generated.ExtentRun.Part1.r5_decided	Generated.ExtentRun.Part1
+---0LB_1LC1RD_1LA0LA_0RB1RB	Utmost.Extent.decide Generated.ExtentRun.Part1.r6 Generated.ExtentRun.Part1.r6_cert Generated.ExtentRun.Part1.r6_check	Generated.ExtentRun.Part1.r6_decided	Generated.ExtentRun.Part1
+---0LB_1LC1RD_1LA0LC_0RB1RB	Utmost.Extent.decide Generated.ExtentRun.Part2.r7 Generated.ExtentRun.Part2.r7_cert Generated.ExtentRun.Part2.r7_check	Generated.ExtentRun.Part2.r7_decided	Generated.ExtentRun.Part2
+---0LB_1RC0LD_0RB1LD_0LA1LD	Utmost.Extent.decide Generated.ExtentRun.Part2.r8 Generated.ExtentRun.Part2.r8_cert Generated.ExtentRun.Part2.r8_check	Generated.ExtentRun.Part2.r8_decided	Generated.ExtentRun.Part2
+---0LB_1RC0LD_0RB1RD_0LA1LD	Utmost.Extent.decide Generated.ExtentRun.Part3.r9 Generated.ExtentRun.Part3.r9_cert Generated.ExtentRun.Part3.r9_check	Generated.ExtentRun.Part3.r9_decided	Generated.ExtentRun.Part3
+---0LB_1RC1LD_1LA0RB_1RC1LA	Utmost.Extent.decide Generated.ExtentRun.Part3.r10 Generated.ExtentRun.Part3.r10_cert Generated.ExtentRun.Part3.r10_check	Generated.ExtentRun.Part3.r10_decided	Generated.ExtentRun.Part3
+---1LB_0LA1LC_1LB1RD_1RB0RC	Utmost.Extent.decide Generated.ExtentRun.Part4.r11 Generated.ExtentRun.Part4.r11_cert Generated.ExtentRun.Part4.r11_check	Generated.ExtentRun.Part4.r11_decided	Generated.ExtentRun.Part4
+---1LB_0LA1LC_1LB1RD_1RD0RC	Utmost.Extent.decide Generated.ExtentRun.Part4.r12 Generated.ExtentRun.Part4.r12_cert Generated.ExtentRun.Part4.r12_check	Generated.ExtentRun.Part4.r12_decided	Generated.ExtentRun.Part4
+---1LB_0LA1RC_1LA0RD_1RB1RC	Utmost.Extent.decide Generated.ExtentRun.Part4.r13 Generated.ExtentRun.Part4.r13_cert Generated.ExtentRun.Part4.r13_check	Generated.ExtentRun.Part4.r13_decided	Generated.ExtentRun.Part4
+---1LB_1LA1LC_1RD0LB_0RC1RD	Utmost.Extent.decide Generated.ExtentRun.Part4.r14 Generated.ExtentRun.Part4.r14_cert Generated.ExtentRun.Part4.r14_check	Generated.ExtentRun.Part4.r14_decided	Generated.ExtentRun.Part4
+---1LB_1LC0RC_1LD0RD_0LA1RB	Utmost.Extent.decide Generated.ExtentRun.Part4.r15 Generated.ExtentRun.Part4.r15_cert Generated.ExtentRun.Part4.r15_check	Generated.ExtentRun.Part4.r15_decided	Generated.ExtentRun.Part4
+---1LB_1LC1LD_1RD0LB_1RA0RC	Utmost.Extent.decide Generated.ExtentRun.Part4.r16 Generated.ExtentRun.Part4.r16_cert Generated.ExtentRun.Part4.r16_check	Generated.ExtentRun.Part4.r16_decided	Generated.ExtentRun.Part4
+---1LB_1LC1RD_0LA0LB_0RB1RB	Utmost.Extent.decide Generated.ExtentRun.Part5.r17 Generated.ExtentRun.Part5.r17_cert Generated.ExtentRun.Part5.r17_check	Generated.ExtentRun.Part5.r17_decided	Generated.ExtentRun.Part5
+---1LB_1LC1RD_0LA0LD_1LD0RB	Utmost.Extent.decide Generated.ExtentRun.Part5.r18 Generated.ExtentRun.Part5.r18_cert Generated.ExtentRun.Part5.r18_check	Generated.ExtentRun.Part5.r18_decided	Generated.ExtentRun.Part5
+---1LB_1LC1RD_0LA1LD_1LD0RB	Utmost.Extent.decide Generated.ExtentRun.Part6.r19 Generated.ExtentRun.Part6.r19_cert Generated.ExtentRun.Part6.r19_check	Generated.ExtentRun.Part6.r19_decided	Generated.ExtentRun.Part6
+---1LB_1LC1RD_0LA1RA_1LD0RB	Utmost.Extent.decide Generated.ExtentRun.Part6.r20 Generated.ExtentRun.Part6.r20_cert Generated.ExtentRun.Part6.r20_check	Generated.ExtentRun.Part6.r20_decided	Generated.ExtentRun.Part6
+---1LB_1LC1RD_0LA1RD_1LD0RB	Utmost.Extent.decide Generated.ExtentRun.Part7.r21 Generated.ExtentRun.Part7.r21_cert Generated.ExtentRun.Part7.r21_check	Generated.ExtentRun.Part7.r21_decided	Generated.ExtentRun.Part7
+---1LB_1RC0LD_1RA0RB_0LA1LD	Utmost.Extent.decide Generated.ExtentRun.Part7.r22 Generated.ExtentRun.Part7.r22_cert Generated.ExtentRun.Part7.r22_check	Generated.ExtentRun.Part7.r22_decided	Generated.ExtentRun.Part7
+---1LB_1RC0RD_1LD1LA_1RB0LC	Utmost.Extent.decide Generated.ExtentRun.Part7.r23 Generated.ExtentRun.Part7.r23_cert Generated.ExtentRun.Part7.r23_check	Generated.ExtentRun.Part7.r23_decided	Generated.ExtentRun.Part7
+0LA0LB_1RC1LA_0RB1RD_0RC---	Utmost.Extent.decide Generated.ExtentRun.Part7.r24 Generated.ExtentRun.Part7.r24_cert Generated.ExtentRun.Part7.r24_check	Generated.ExtentRun.Part7.r24_decided	Generated.ExtentRun.Part7
+0LA0RB_1RA0LC_0LD---_1LB1LD	Utmost.Extent.decide Generated.ExtentRun.Part7.r25 Generated.ExtentRun.Part7.r25_cert Generated.ExtentRun.Part7.r25_check	Generated.ExtentRun.Part7.r25_decided	Generated.ExtentRun.Part7
+0LA1LB_1LC---_1LA1RD_0RC0RD	Utmost.Extent.decide Generated.ExtentRun.Part8.r26 Generated.ExtentRun.Part8.r26_cert Generated.ExtentRun.Part8.r26_check	Generated.ExtentRun.Part8.r26_decided	Generated.ExtentRun.Part8
+0LA1LB_1RC1LD_0RB0RC_1LA---	Utmost.Extent.decide Generated.ExtentRun.Part8.r27 Generated.ExtentRun.Part8.r27_cert Generated.ExtentRun.Part8.r27_check	Generated.ExtentRun.Part8.r27_decided	Generated.ExtentRun.Part8
+0LB---_0RC0RB_0LD1RB_1LC0LA	Utmost.Extent.decide Generated.ExtentRun.Part8.r28 Generated.ExtentRun.Part8.r28_cert Generated.ExtentRun.Part8.r28_check	Generated.ExtentRun.Part8.r28_decided	Generated.ExtentRun.Part8
+0LB---_0RC1LD_1RB0LC_0LB0LA	Utmost.Extent.decide Generated.ExtentRun.Part8.r29 Generated.ExtentRun.Part8.r29_cert Generated.ExtentRun.Part8.r29_check	Generated.ExtentRun.Part8.r29_decided	Generated.ExtentRun.Part8
+0LB---_1LC0RD_1LA0LB_1RB0RB	Utmost.Extent.decide Generated.ExtentRun.Part9.r30 Generated.ExtentRun.Part9.r30_cert Generated.ExtentRun.Part9.r30_check	Generated.ExtentRun.Part9.r30_decided	Generated.ExtentRun.Part9
+1LA1RB_0RC0LB_0RD---_0RA1RD	Utmost.Extent.decide Generated.ExtentRun.Part9.r31 Generated.ExtentRun.Part9.r31_cert Generated.ExtentRun.Part9.r31_check	Generated.ExtentRun.Part9.r31_decided	Generated.ExtentRun.Part9
+1LA1RB_0RC0LB_0RD1RC_0RA---	Utmost.Extent.decide Generated.ExtentRun.Part9.r32 Generated.ExtentRun.Part9.r32_cert Generated.ExtentRun.Part9.r32_check	Generated.ExtentRun.Part9.r32_decided	Generated.ExtentRun.Part9
+1LB---_0LC1RD_1LA0RA_0RB0RD	Utmost.Extent.decide Generated.ExtentRun.Part9.r33 Generated.ExtentRun.Part9.r33_cert Generated.ExtentRun.Part9.r33_check	Generated.ExtentRun.Part9.r33_decided	Generated.ExtentRun.Part9
+1LB---_1LC0LA_0RD0LB_0RC1RD	Utmost.Extent.decide Generated.ExtentRun.Part10.r34 Generated.ExtentRun.Part10.r34_cert Generated.ExtentRun.Part10.r34_check	Generated.ExtentRun.Part10.r34_decided	Generated.ExtentRun.Part10
+1LB---_1RC0LD_0RA0RB_1LB0LB	Utmost.Extent.decide Generated.ExtentRun.Part10.r35 Generated.ExtentRun.Part10.r35_cert Generated.ExtentRun.Part10.r35_check	Generated.ExtentRun.Part10.r35_decided	Generated.ExtentRun.Part10
+0LA0LB_0RC1RD_0RD---_1LA1RB	Utmost.Extent.decide Generated.ExtentRun.Part10.r36 Generated.ExtentRun.Part10.r36_cert Generated.ExtentRun.Part10.r36_check	Generated.ExtentRun.Part10.r36_decided	Generated.ExtentRun.Part10

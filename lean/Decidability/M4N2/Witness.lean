@@ -28,6 +28,12 @@ any number of states:
   the decider one check and the kernel nothing.
 - `filed`: the machine has a theorem of its own, filed under its code in a
   list `proved`.
+- `thm`: the machine has a theorem of its own, carried in the witness: its
+  code, a decider and the proof that the decider is right for the machine of
+  that code (`Witness.ofThm` makes one from a theorem about a machine). The
+  check only compares codes. Unlike `filed`, nothing about the theorem is in
+  `kind`, so a theorem that arrives later changes the one chunk whose table
+  it is for, and the chunk imports the theorem's module itself.
 - `via`: the witness is for another machine of the orbit, the image of the
   table under the relabelling of states `st` (with inverse `stInv`) and, with
   `flip`, the reflection. The kernel computes the image's code and checks
@@ -59,6 +65,8 @@ inductive Witness (m : Nat) where
   | trail (c : Trail.Cert m 2)
   | walk (c : Walk.Cert m 2)
   | filed (code : Nat)
+  | thm (code : Nat) (d : Fin m → Tape 2 → Bool)
+      (h : ∀ [NeZero m] (M : TM m 2), M.code = code → MachineDecidedBy M d)
   | via (st stInv : List Nat) (flip : Bool) (w : Witness m)
 
 section
@@ -80,6 +88,7 @@ def Witness.check (proved : List (Nat × (Fin m → Tape 2 → Bool))) : Witness
   | .trail c, M => Trail.check M c
   | .walk c, M => Walk.check M c
   | .filed code, M => Nat.beq M.code code && (Cell.lookupP proved code).isSome
+  | .thm code _ _, M => Nat.beq M.code code
   | .via st stInv flip w, M =>
     Enum.force ((Witness.sym st stInv flip).onTM M).code fun c =>
       Witness.check proved w (TM.ofCode m 2 c)
@@ -100,6 +109,7 @@ def Witness.decide (proved : List (Nat × (Fin m → Tape 2 → Bool))) :
     match Cell.lookupP proved code with
     | some d => d
     | none => fun _ _ => false
+  | .thm _ d _, _ => d
   | .via st stInv flip w, M => fun q t =>
     Witness.decide proved w ((Witness.sym st stInv flip).onTM M)
       ((Witness.sym (m := m) st stInv flip).states.toFun q)
@@ -137,6 +147,7 @@ theorem Witness.sound {proved : List (Nat × (Fin m → Tape 2 → Bool))}
       rw [hd] at h2
       exact absurd h2 Bool.false_ne_true
     | some d => exact hproved.lookup hd M (Nat.eq_of_beq_eq_true h1)
+  | .thm _ _ hd, M, h => hd M (Nat.eq_of_beq_eq_true h)
   | .via st stInv flip w, M, h => by
     have h' : Witness.check proved w
         (TM.ofCode m 2 ((Witness.sym st stInv flip).onTM M).code) = true := by
@@ -146,6 +157,12 @@ theorem Witness.sound {proved : List (Nat × (Fin m → Tape 2 → Bool))}
       exact h0
     rw [TM.ofCode_code] at h'
     exact machineDecidedBy_of_onTM _ (Witness.sound hproved w _ h')
+
+/-- The witness `thm` for the machine of code `c`, from a theorem about a
+    machine of that code. -/
+def Witness.ofThm {M₀ : TM m 2} {d : Fin m → Tape 2 → Bool} (h : MachineDecidedBy M₀ d)
+    (c : Nat) (hc : M₀.code = c) : Witness m :=
+  .thm c d fun _ hM => TM.eq_of_code_eq (hM.trans hc.symm) ▸ h
 
 /-- The witnesses as a kind for the chunks of `Utmost/Enumerate.lean`, with
     `proved` the theorems filed. -/

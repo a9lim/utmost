@@ -388,36 +388,67 @@ The plan takes 2 s, the search 3 s, the build 233 CPU-s. `emit` writes
 `Generated.M3N2Core.Closed` only if there is no hole; the holes, with the
 reason, go to `holes=`.
 
-**`(4, 2)`, the whole run.** The plan, then what the tables of the core are
-filed with, then the emission and the build:
+**`(4, 2)`, the whole run.** As run on jobe on 2026-12-28, by the scripts of
+`decidability/docket4x2/classrun/` (paths under `~/Work/utmost`, files in
+`target/run42/`): `stageA.sh` (builds, the `(3, 2)` table, the plan),
+`stageB.sh` (trail terms for the whole core in 16 processes, walk terms,
+`rank` at 5 s for what trail leaves, the first emission for the list of
+heavy certificates, their split modules, the emission into `lean/` with
+`cuts-out=`), `stageC.sh` (the build), `stageD.sh` (the second emission,
+at the same cuts, with what was found later). In short:
 
-    $E plan 4 threads=24 > target/4x2-core-plan.tsv
-    awk -F'\t' '$5=="-"{print $4}' target/4x2-core-plan.tsv > target/4x2-core-list.txt
-    target/release/utmost rank 4 2 --from target/4x2-core-list.txt --time-limit 30 \
-        --threads 24 --certs-out target/4x2-core-certs.txt --out target/4x2-core-missing.tsv
-    python3 decidability/docket4x2/enumcerts.py trail target/4x2-core-list.txt \
-        > target/4x2-trail-terms.tsv
-    python3 decidability/docket4x2/enumcerts.py walk decidability/data/4x2-walk-pass.tsv \
-        > target/4x2-walk-terms.tsv
-    $E emit 4 target/4x2-core-plan.tsv lean Generated.M4N2Core \
-        certs=target/4x2-core-certs.txt trail=target/4x2-trail-terms.tsv \
-        walk=target/4x2-walk-terms.tsv proved=decidability/data/4x2-proved.tsv \
-        holes=target/4x2-holes.tsv heavy-out=target/4x2-heavy.txt threads=24
-    target/release/utmost rank 4 2 --certs target/4x2-heavy.txt \
-        --split-out target/4x2-heavy-proved.tsv --lean Generated.M4N2Heavy --lean-root lean
-    rm -rf lean/Generated/M4N2Core lean/Generated/M4N2Core.lean
-    $E emit 4 target/4x2-core-plan.tsv lean Generated.M4N2Core \
-        certs=target/4x2-core-certs.txt trail=target/4x2-trail-terms.tsv \
-        walk=target/4x2-walk-terms.tsv \
-        proved=decidability/data/4x2-proved.tsv,target/4x2-heavy-proved.tsv \
-        holes=target/4x2-holes.tsv threads=24
-    cd lean && LEAN_NUM_THREADS=16 lake build M4N2Core   # the theorem under OpenDecided
-    cd lean && LEAN_NUM_THREADS=16 lake build M4N2Class  # once there is no hole
+    $E plan 4 threads=16 > $R/plan4.tsv                       # 4.5 CPU-h
+    python3 classrun/lists.py core $R/plan4.tsv $R/core4.tsv  # key, spec of the core
+    enumcerts.py trail <parts of the core> > $R/trail4.tsv    # 16 processes, 15 min
+    enumcerts.py walk 4x2-walk-pass.tsv,4x2-walkref-pass.tsv,4x2-walkK-pass.tsv > $R/walk4.tsv
+    utmost rank 4 2 --from <core without trail> --time-limit 30 --certs-out $R/certs4.txt
+    $E emit 4 $R/plan4.tsv $R/pre Generated.M4N2Core certs=… trail=… walk=… \
+        proved=decidability/data/4x2-proved.tsv,decidability/data/4x2-walkw-proved.tsv \
+        heavy-out=$R/heavy.txt threads=48                     # 1 minute
+    utmost rank 4 2 --certs $R/heavy.txt --split-out $R/heavy-proved.tsv \
+        --lean Generated.M4N2Heavy --lean-root lean
+    $E emit 4 $R/plan4.tsv lean Generated.M4N2Core certs=… trail=… walk=… \
+        proved=…,$R/heavy-proved.tsv holes=$R/holes.tsv cuts-out=$R/cuts.tsv threads=48
+    python3 decidability/docket4x2/walkwcert.py --emit decidability/data/4x2-walkw-pass.tsv lean
+    cd lean && LEAN_NUM_THREADS=18 lake build M4N2Core M4N2Holes   # M4N2Class with no hole
 
-Every file option takes a comma-separated list. Theorems of hand proofs (`Hard/`, `Docket/`) go into a
-`--proved` file by machine, decider, theorem and module, for any machine of
-the orbit. `enumcerts.py trail` is one process; splitting the list and
-running parts side by side is the way to make it fast.
+Every file option takes a comma-separated list. Theorems of hand proofs go
+into a `--proved` file by machine, decider, theorem and module, for any
+machine of the orbit, and the row carries the theorem. `threads=48` for
+`emit` keeps each task's share of the rows small.
+
+**After new witnesses.** A new trail or walk term, a `rank` certificate or a
+theorem for a hole: emit again at the cuts of the run
+(`decidability/data/4x2-cuts.tsv.gz`, unzipped; the plan is what `plan 4`
+gives back), with the new files added to the options, then build. As
+`classrun/stageD.sh` does it:
+
+    python3 decidability/docket4x2/extcert.py --emit decidability/data/4x2-extent-pass.tsv lean
+    python3 decidability/docket4x2/walkwcert.py --emit decidability/data/4x2-walkw-pass.tsv lean
+    (cd lean && LEAN_NUM_THREADS=12 lake build WalkWBatch ExtentBatch)   # peak 32 GB
+    $E emit 4 $R/plan4.tsv $R/pre Generated.M4N2Core <options> cuts=$R/cuts.tsv \
+        heavy-out=$R/heavy2.txt threads=48
+    utmost rank 4 2 --certs $R/heavy2.txt --split-out $R/heavy-proved2.tsv \
+        --lean Generated.M4N2Heavy --lean-root lean
+    $E emit 4 $R/plan4.tsv lean Generated.M4N2Core <options>,$R/heavy-proved2.tsv \
+        cuts=$R/cuts.tsv holes=$R/holes2.tsv threads=48
+    cd lean && LEAN_NUM_THREADS=18 lake build M4N2Core M4N2Holes   # M4N2Class with no hole
+
+with `<options>` the certificate, trail, walk and proved files of the run
+(`certs=…/certs4.txt,…/certs-docket.txt,…/certs30.txt,…/certs30b.txt
+trail=…/trail4.tsv walk=…/walk4.tsv,…/walkK.tsv
+proved=decidability/data/4x2-proved.tsv,decidability/data/4x2-walkw-proved.tsv,decidability/data/4x2-extent-proved.tsv`;
+the rank certificates of the run are `decidability/data/4x2-certs.txt.gz`).
+The emitter writes only the chunks whose rows changed (and the root and
+`Holes`), so Lake rebuilds those chunks, their groups and the theorems, at
+some 40 s a chunk on jobe. Each row takes its cheapest witness, so a new
+file that also covers tables already passing moves those to it and
+rewrites their chunks too; cutting a new file down to the holes' orbits
+(by `enum key`) keeps the rewrite to the holes. A witness that needs a new
+kind in `Decidability.M4N2.Witness` changes every chunk; a family whose
+machines each have a theorem (as `WalkWBatch` and `ExtentBatch` do) comes
+in by `proved=` without that. A witness the kernel turns down: list its
+machine in a file for `drop=`, and its table is a hole again.
 
 **A sample and the costs.** `step=1000` plans every thousandth table (4 s);
 `calibrate` writes probes for each kind of row and prints a cost file:
@@ -563,3 +594,205 @@ Kept as the work went, newest last.
   `trail`, 1 hole). Not counted: heavy certificates checked in pieces, and
   about 0.2 s a module for some 14,000 chunk modules at weight 150,000
   (0.8 h).
+
+### 2026-12-28: the whole of `(4, 2)` on jobe
+
+- **Theorems carried in the witness** [L]. A table filed with a theorem of
+  its own used to name its code in `kind proved`, a list every chunk's check
+  reads, so one new theorem changed every chunk. `Witness.thm code d h`
+  carries the decider and the proof; its check compares codes, and
+  `Witness.ofThm thm code (by decide +kernel)` makes one from a theorem about
+  a machine. The emitter writes `filed` rows this way, the chunk imports the
+  theorem's module, and the list `proved` is empty. The 43 machines of
+  `4x2-proved.tsv` (the 8 of `Hard/`, 22 of `Special`, 4 of
+  `SpecialLabelled`, 3 of `M4N2Free`, 1 of `M4N2FreeMore`, 5 of `Docket/`)
+  are filed that way; on the slice, Free7, M32 and `M4N2Free.m27` pass as
+  such rows.
+- **The class given deciders for its holes** [L]. `ByCore.OpenDecided` asks
+  that `hd`, which answers `false`, be right on every table left open. A
+  table of the core has a halting transition and halts from some
+  configuration, so with a hole the hypothesis is false and the theorem
+  says nothing. `ByCore.c4With h` takes the decider of the open tables as a
+  parameter, and `decidedBy_of_openBy` is the class theorem for any `h` that
+  decides them. The emitter writes `Generated.M4N2Core.Holes` when there is
+  no gap: `holes`, the codes, with `gapFree` and `holes_eq`
+  (`Enum.holesOf chunks = holes`), both by `decide +kernel`, and
+  `Decidability.M4N2.Holes.decidedBy_of_holes` (target `M4N2Holes`) states
+  the class given only that `h` decides the machines whose codes are in
+  `holes`. Typechecked on the slice against a stand-in for `gapFree`;
+  `holes_eq` passes there in the kernel.
+- **Stable cuts** [R]. `emit … cuts-out=FILE` writes where each chunk ends;
+  `emit … cuts=FILE` cuts there instead of by weight, so a later emission
+  with more witnesses changes only the chunks whose rows change, and the
+  emitter leaves a module unwritten when its text is the same. On the
+  slice, dropping one trail row (`drop=FILE`, machines whose tables become
+  holes) rewrote one chunk, and `lake build M4N2Core` rebuilt that chunk,
+  its group, the root and `ByCore` (2 s).
+- **Choice is gone** [L]. After main's choice lane and trail lane:
+  `kind_sound`, `checkRoutes_sound`, `Enum.decided_of_covered` and, on the
+  slice, `ByCore.c4`, `c4With`, `decidedBy_of_openBy`, `decidedBy_of_open3`
+  and `decidedBy_of_closed` all rest on `propext` and `Quot.sound`; so do
+  `M3N2.ByCore.c3_correct` and `decidedBy` (the new `M3N2Core` on the Mac:
+  248 CPU-s, 35 s wall).
+- **Trail rows are cheaper** [R]: with `allT` reading its list once, 67
+  trail terms of the sample's core (from the new `enumcerts.py trail`, which
+  finds 67 of the 69) take 164 ms a row, 1,120 units a KB, against 580 ms
+  for `rank`. So the run takes trail first for the whole core and searches
+  `rank` certificates only for what trail leaves, at a 5 s limit, leaving
+  out the 5,836 the 5 s search had failed on.
+- **The plan of the whole class** [R], on jobe at 16 threads, nice 19 beside
+  luna's film encoding for part of the time: 9,991,252 tables, 1,741 s wall,
+  16,298 CPU-s (4.5 CPU-hours), 4.6 GB. By kind: `T` 3,908,979, `pushdown`
+  2,674,228, `frontier` 1,699,886, `fenced` 578,952, `dead-halt#0` 301,144,
+  `dead-halt#1` 142,160, `C` 104,657, `dead-halt#2` 97,927, `one-ink`
+  86,702, the core (`-`) **85,809**, the count `structure 4 2 --core` gave,
+  `one-turn` 74,348, `dead-halt#5` 70,290, `dead-halt#3` 62,030,
+  `dead-halt#4` 58,434, `absorb` 33,100, `S` 11,398, `W` 1,151, and 57 rows
+  of the windows. The file is `target/run42/plan4.tsv` on jobe, 628 MB, not
+  in the repository; it is deterministic, so a second `plan 4` gives it back.
+- **Witnesses for the core** [R], on jobe, nice 19. `enumcerts.py trail` in
+  16 processes over the 85,809 core tables: **81,337** have a trail term
+  (14.5 minutes wall; the slowest part decides it), 215 MB of terms. The walk
+  terms of both pass lists, 1,435, in 29 s. `utmost rank` at 5 s, 16
+  threads, on the 2,754 core tables that have no trail term and are not
+  among the 5,836 the old 5 s search failed on: 2,630 certificates, 102 s
+  wall, 1,121 CPU-s. Of the 2,630, 15 are heavier than 60 KB with nothing
+  else on file (62 to 625 KB); `utmost rank --split-out` made 15 modules of
+  split checks of them, filed by theorem.
+- **Three stack overflows in the tool** at ten million rows: `Array.filter`
+  of the plan, then `for` over the rows in the cutting loop, both compiled
+  as generic folds (`lean_apply` frames per row) and not loops. `readPlan`
+  now reads a line at a time, and the filter, the cutting and the list of
+  heavy certificates are tail calls (`keepRows`, `cutRange`, `cutAt`,
+  `heavyLines`), which the compiler makes loops. gdb on jobe gave both
+  backtraces. Eight slices of the plan had each emitted fine.
+- **The emission** [R]: 9,991,252 tables in **14,375 chunks** and 144 groups,
+  weight 2,117,132,638 (105,856 CPU-s, 29.4 CPU-hours, by the Mac's costs),
+  1.59 GB of Lean, 51 s wall and 717 CPU-s at 48 tasks, 6.9 GB. **1,186
+  holes**, all with no witness on file. Of the 1,550 orbits of
+  `4x2-remaining-after-walkref.tsv` 1,062 are holes and 488 passed (trail's
+  growth check, the walk, hand proofs); the other 124 holes are tables the
+  5 s search had certified before and missed this time at nice 19 beside
+  other jobs, which a 30 s search is retrying.
+- **The build** started 04:12 jobe time: `lake build M4N2Core M4N2Holes`,
+  14 Lean processes. jobe is an i9-12900K (8 performance cores with two
+  threads each, 8 efficiency cores), and a chunk takes 13 to 18 s there
+  beside the other lanes against the Mac's 7.4 s by weight; 1.25 GB a
+  process, 2.5 GB at the most so far.
+- **Rank at 30 s** [R]: on the 124 lapsed holes and a random 48 of the
+  others, 6 threads, 347 s wall: 118 certificates, 103 of the 124 and **15
+  of the 48**. So the old set of 5,836 "uncertified at 5 s" was never tried
+  longer, and about a third of what is left of it has a certificate at 30 s.
+  The other 1,014 holes are being searched the same way. The walk at K = 13
+  or 15 (25 machines, `4x2-walkK-pass.tsv`, plain walk terms by
+  `enumcerts.py walk`, one of 2.2 MB) and the ranked walk (60 machines,
+  theorems of `Generated.WalkW.Part<p>`, filed by
+  `decidability/data/4x2-walkw-proved.tsv`) take 82 holes more. All of it
+  goes in by a second emission at the cuts of the first, which rewrites
+  only the chunks that hold those tables (`target/run42/stageD.sh`).
+- The build was restarted at 04:18 with 18 Lean processes once memory was
+  seen to be no limit (14 processes held 17 GB); Lake kept the 228 chunks
+  already built.
+- **The second emission** [R], 04:54 to 05:10, with the build stopped at
+  1,373 chunks. First the families' own modules: `walkwcert.py --emit` and
+  `extcert.py --emit`, then `lake build WalkWBatch ExtentBatch` at 12
+  processes, **all pass**, 577 s wall, 4,577 CPU-s, peak 32 GB (the one
+  extent part of `1LA0RB_1RC0LC_1LD0RA_1LB---` alone; it pushed jobe into
+  swap beside the WalkW parts at 15 GB, and was paused with `SIGSTOP` until
+  they were done; `pkill -STOP -f PATTERN` sent through `ssh` stops the
+  remote shell too, whose own command line holds the pattern, so a pid or a
+  process group is the safer handle). Then the emission at the cuts of the
+  first, with the new files cut down to the holes' orbits (58 of the 60
+  WalkW machines, 400 of the 604 extent machines, 24 of the 25 walk terms
+  at larger K, and the 118 certificates at 30 s): **623 holes**, all
+  without a witness on file, none new; 34 certificates heavier than 60 KB
+  split; **489 chunk files written** of 14,375; 193 s wall and 1,492 CPU-s
+  (jobe in swap). The build restarted at 05:10.
+- **Rank at 30 s on the rest** [R]: the other 1,014 holes of the first
+  emission, 6 threads, 3,679 s wall, 21,918 CPU-s: 232 certificates (23%),
+  94 of them for tables still open after the second emission.
+- **The third emission** [R], 05:31 to 05:37, the build stopped after 717
+  more chunks: **529 holes**, all without a witness on file; 59 heavy
+  certificates split (the largest 823 KB); **88 chunk files written**; 215 s
+  wall. `4x2-cuts.tsv.gz` holds the cuts.
+- **Memory of a chunk**: most take 1 to 2.5 GB, but `Part1997` (83 typed
+  rows, 8 trail, 11 carry, 2 sweep, 210 KB) took 17 GB and 183 s, and jobe
+  was down to 8 GB free beside the extent lane's probes. The longest rows
+  of the emission are walk and via terms of up to 376 KB (`Part14049`,
+  `Part6200`); `Part1800`, with one of 308 KB, took 103 s. A guard beside
+  the build (`classrun/memguard.sh`) pauses the largest Lean process under
+  5 GB free and resumes it over 25 GB.
+- **Rank at 180 s** [R] on the 21 tables the old 5 s search had certified
+  and the run's 5 s and 30 s searches had not: 3 certificates, 289 s wall
+  at 4 threads.
+- **The fourth emission** [R], 06:01 to 06:14, the build stopped after 1,185
+  more chunks: the extent lane's second round changed `Utmost/Extent.lean`
+  (new certificate fields) and the parts, 719 rows in 67 parts, so
+  `4x2-extent-proved.tsv` was written again from the new modules (theorem
+  names by row are the same, parts are not) and cut down to the orbits the
+  first selection had (400) and the holes of the third emission (84 more).
+  `ExtentBatch` on jobe, **all pass**: 66 parts at 12 processes, 227 s wall,
+  2,656 CPU-s, peak 12.8 GB; then `Part44` alone, 165 s, 32.9 GB. The
+  emission: **445 holes**, all without a witness on file; **331 chunk
+  files written**; 186 s wall. The merge also touched `Utmost.lean`, which
+  `Decidability.M4N2.Special` imports whole, so the 19 chunks that file a
+  `Special` theorem are rebuilt with it.
+- **The holes** are `decidability/data/4x2-holes.tsv` (the same codes as
+  `Generated.M4N2Core.holes`); `4x2-certs.txt.gz` holds the run's 2,983
+  rank certificates (2.0 MB). Of the 445, 21 had a certificate from the old
+  5 s search that none of tonight's searches found again on a loaded jobe;
+  6 of those are still open (3 have a certificate at 180 s, 12 an extent
+  theorem). The other 439 are all in `4x2-core-open.tsv`.
+- The build restarted at 06:16 with 12 Lean processes while luna's film
+  job runs (12 cores at nice 10, 16 GB), to go back to 18 after it.
+- **The fifth emission** [R], 07:44 to 07:51, the build stopped after 2,517
+  more chunks: the walk with a tail cap of 1000 (`4x2-walkV-pass.tsv`, five
+  holes; `enumcerts.py walk` now passes a pass list's cap and steps
+  through). **440 holes**; 6 files written (the five chunks and `Holes`).
+  The build restarted at 07:51, 12 processes beside the film.
+- **Memory ran out on jobe at 08:27 and 08:31.** The film job had 13 pages
+  up and a tmpfs held 12 GB, and the chunks of keys near `Part6500` take 2
+  to 6 GB each. The guard as it was paused the largest Lean process each
+  time free memory fell under 5 GB, and kept on until all twelve were
+  paused: 44 GB held, none able to finish and free any. luna's agent saw it
+  and left a note on the board. The build was ended at 08:51, 964 more
+  chunks in. The guard now ends the largest chunk process (`SIGTERM`)
+  under 4 GB free: Lake records that chunk as failed and goes on, and a
+  later `lake build` at a smaller width builds it. Its list is
+  `target/run42/memguard-ended.txt`.
+- **Built** [R], 14:01 on jobe: `lake build M4N2Core M4N2Holes`, "Build
+  completed successfully (15160 jobs)". The chunk build ran 04:12 to 13:54
+  in nine starts (five for emissions, the rest for width and the memory
+  incident), at 12 to 18 processes and nice 19 beside the film and the
+  other lanes; then stage E (`classrun/stageE.sh`) built at 8 processes the
+  six chunks the guard had ended, their four groups, the root (48 s), `ByCore`
+  and `Holes` (10 s each, 13 GB each), 390 s in all. `Part6982` (148 typed
+  rows, 13 carry, 8 trail, 3 walk, one of them the 62 KB term of the walk at
+  cap 1000) took **35 GB and 306 s**; the next largest were 15 GB and less.
+  14,500 chunk builds in all (125 rebuilt after an emission), 426,706
+  process-seconds, about 101 CPU-hours by the last run's ratio of user time
+  to process time (0.85), against 29.4 by the Mac's costs. The oleans of
+  `Generated/M4N2Core` take 75 GB, `lean/.lake` 106 GB in all.
+- **The theorem**: `Decidability.M4N2.ByCore.decidedBy_of_holes`, with 440
+  holes (`decidability/data/4x2-holes.tsv`). `#print axioms`
+  (`classrun/axioms.lean`): `decidedBy_of_holes`, `c4With`,
+  `Generated.M4N2Core.covered`, `upTo_chunks`, `gapFree`, `holes_eq` on
+  `[propext, Classical.choice, Quot.sound]`; `Decidability.M4N2.decide`,
+  `M3N2.ByCore.decide`, `decidedBy`, `c3_correct`, `kind_sound`,
+  `checkRoutes_sound`, `decided_of_covered` on `[propext, Quot.sound]`,
+  `mem_holesOf_of_open` on `[propext]`. The choice comes from one theorem a
+  row files, `Decidability.M4N2.Docket.Zigzag1.decided`: every other hand
+  proof of `4x2-proved.tsv` (42), the 59 split certificates, and samples of
+  the extent and ranked-walk theorems rest on `propext` and `Quot.sound`.
+  It sits in a proof field of `Witness.thm`, so the decider stays
+  computable; a choice-free proof of zigzag 1, or its row dropped (441
+  holes), makes the whole theorem choice-free.
+- **For the next emission**: 393 chunks import an extent part (all 67
+  parts); a change to `Utmost/Extent.lean` rebuilds all of them, the extent
+  parts and the root's dependents. The oleans of the run are on jobe only,
+  so the next emission is a jobe job: about 15 minutes for the extent parts
+  (one alone at 33 GB), 400 to 500 chunks at some 40 a minute, then the
+  root, `ByCore` and `Holes` (about 2 minutes).
+- The whole run, stage A at 03:02 to stage E at 14:01, 11 hours on jobe;
+  about 124 CPU-hours (the plan 4.5, trail terms 4, rank 7, emissions 5.4,
+  family batches 2, the build 101).
