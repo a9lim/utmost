@@ -677,3 +677,18 @@ Kept as the work went, newest last.
 - The build was restarted at 04:18 with 18 Lean processes once memory was
   seen to be no limit (14 processes held 17 GB); Lake kept the 228 chunks
   already built.
+- **The second emission** [R], 04:54 to 05:10, with the build stopped at
+  1,373 chunks. First the families' own modules: `walkwcert.py --emit` and
+  `extcert.py --emit`, then `lake build WalkWBatch ExtentBatch` at 12
+  processes, **all pass**, 577 s wall, 4,577 CPU-s, peak 32 GB (the one
+  extent part of `1LA0RB_1RC0LC_1LD0RA_1LB---` alone; it pushed jobe into
+  swap beside the WalkW parts at 15 GB, and was paused with `SIGSTOP` until
+  they were done; `pkill -STOP -f PATTERN` sent through `ssh` stops the
+  remote shell too, whose own command line holds the pattern, so a pid or a
+  process group is the safer handle). Then the emission at the cuts of the
+  first, with the new files cut down to the holes' orbits (58 of the 60
+  WalkW machines, 400 of the 604 extent machines, 24 of the 25 walk terms
+  at larger K, and the 118 certificates at 30 s): **623 holes**, all
+  without a witness on file, none new; 34 certificates heavier than 60 KB
+  split; **489 chunk files written** of 14,375; 193 s wall and 1,492 CPU-s
+  (jobe in swap). The build restarted at 05:10.
