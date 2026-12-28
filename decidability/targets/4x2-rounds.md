@@ -242,14 +242,14 @@ away from the edge where the growth is.
 
 ### 8. What is left, and what I would try next [hand]
 
-113 sides, 110 machines, 105 of them among the 357 holes (the other 5 are
-decided elsewhere). By section 1, 79 of the sides have small real growth
-and 34 real counters; four of the holes are among the seven sides of
+111 sides after section 9, 108 machines, 103 of them among the 357 holes
+(the other 5 are decided elsewhere). By section 1, most have small real
+growth (at most 3) and about a third real counters; four of the holes are among the seven sides of
 `4x2-sweeps.md` section 3 whose visits never end, which no measure of this
 kind can decide.
 
-- **More classes.** Products with DFA3 found 9 of the 23; the K = 5 run on
-  jobe is section 9. Learnt classes often fail as not closed ("leaves a
+- **More classes.** Products with DFA3 found 11 of the 25 (K = 5 in
+  section 9). Learnt classes often fail as not closed ("leaves a
   word") on 300 tails of length up to 30, so a bigger sample may close
   them.
 - **A top-run component.** For counters like
@@ -267,3 +267,26 @@ kind can decide.
 - **The 7 sides with a cycle in the cell process** are probably bouncers
   whose visits do not end on some tails; worth a look with `vt.py` before
   anything else.
+
+### 9. Product classes at K = 5 [ran, lean]
+
+The same search at K = 5 (8 s a candidate) on the 113 sides left, on jobe,
+about 20 minutes: 2 pass, both with one second stratum (so Extent's own
+check would take them too, at these classes and weights).
+
+| side | classes | weight | strata |
+|---|---|---|---|
+| `0LB---_1LC0RC_1LD0RD_1RB1LA` L | k4 x DFA3, 14 | 01 | 2 |
+| `1LA0LB_1RB1RC_0RD---_0RA0LA` L | learn1 x DFA3, 11 | 01 | 2 |
+
+The second had "a cycle in the cell process" at K = 3: the window was too
+small to see that a cell stops bouncing. Over the 111 failures, candidate
+verdicts: "the weight may rise on a cycle" 4446, "a sub-visit after
+unbounded growth" 692, "a call cycle without net descent" 344, "visit cell
+graph has a cycle" 210, timeout 107, not closed 68. Weight bounds are what
+the table runs out of, at K = 5 as at 3.
+
+**25 sides, 25 machines, all holes** (357 to 332).
+`lake build ExtentLexBatch`: 6 parts, every one under 25 s and 4.4 GB on
+the Mac; `_decided` of every part checked for axioms (`propext`,
+`Quot.sound`).
