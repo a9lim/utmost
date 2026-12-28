@@ -765,7 +765,7 @@ Kept as the work went, newest last.
   in nine starts (five for emissions, the rest for width and the memory
   incident), at 12 to 18 processes and nice 19 beside the film and the
   other lanes; then stage E (`classrun/stageE.sh`) built at 8 processes the
-  seven chunks the guard had ended, their groups, the root (48 s), `ByCore`
+  six chunks the guard had ended, their four groups, the root (48 s), `ByCore`
   and `Holes` (10 s each, 13 GB each), 390 s in all. `Part6982` (148 typed
   rows, 13 carry, 8 trail, 3 walk, one of them the 62 KB term of the walk at
   cap 1000) took **35 GB and 306 s**; the next largest were 15 GB and less.
