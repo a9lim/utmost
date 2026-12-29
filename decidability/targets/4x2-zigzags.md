@@ -15,8 +15,8 @@ Probe scripts: `../docket4x2/zigzags/` (cited below as `zz/`).
 
 T23 and T22 are proved in Lean (`ZigzagsBatch`, `lean/Decidability/M4N2/Zigzags/T23.lean` §9,
 `T22.lean` §12). T22 needed no length bound: after its first growth the measure is the cells a
-round has yet to read (§11). T13 has the same kind of lexicographic measure, still without a
-length bound (§7).
+round has yet to read (§11). For T13 the stopping set (the clean bouncer) is closed and halts
+nowhere, in Lean (§13, scratch `T13N.lean`); every run reaching it is open (§7, §14).
 
 ## Collatz watch
 
@@ -408,3 +408,68 @@ is T23's without the escape disjunct. The proof follows §11:
 - **The rest.** `right_any` is shorter than T23's: `B` on blanks writes a 1 and turns on it within
   six steps (`br_nil`), so every right-moving state reaches `A` on a slot or a halt.
 
+
+## 13. T13: the stopping set is the clean bouncer itself (zigzags3 lane) [hand, ran]
+
+Scripts `../docket4x2/zigzags3/t13.py` (simulator, `inN`), `t13n.py`.
+
+T13 (`A0 0LB, A1 halt; B0 0LC, B1 0RD; C0 1LD, C1 1LB; D0 1RB, D1 1LA`) has no `Q`-like local
+invariant (`D0` after a left turn writes a 1 beside whatever is there), but its clean bouncer is
+a closed set with a short description. With `p l` for `l ∈ (01)* 0*` and `q l` for
+`l ∈ (1 (01)* | ε) 0*` (half-tapes nearest first, trailing blanks free):
+
+| state | head | left | right |
+| --- | --- | --- | --- |
+| `A` | never | | |
+| `B` | 1 | `1 :: l'`, `p l'` | `p` |
+| `B` | 0 | `q` | `q` |
+| `C` | 1 | `p` | `p` |
+| `C` | 0 | all blank | `0 :: r'`, `q r'` |
+| `D` | 0 | `p` | `q` |
+
+Closed by hand, case by case (each of the six rows' one transition lands in a row), and it holds
+neither `A` nor `D` on a 1, so nothing in it halts. Random starts (`t13n.py 1 3000 20 200000`):
+899 halt, 2,101 enter it, none do neither within 200,000 steps, the latest entry at step 1,161,
+and no run leaves it in the 30 steps checked after entry.
+
+## 14. T13: what is proved, and a lead for the reach half (zigzags3 lane) [lean, ran, open]
+
+**Proved.** `../docket4x2/zigzags3/T13N.lean` (scratch, checked with `lake env lean` from `lean/`,
+in no Lake target): `machine`, `code_eq : machine.code = 825667178` (line 275 of
+`../data/4x2-holes.tsv`), section 13's `N` with `p` and `q`, `N_step` (closed) and `nonhalt`, all
+on `[propext, Quot.sound]`. What a `decided` theorem still needs is `reaches_all`: every run halts
+or enters `N`. With it, the module is T22's last twenty lines.
+
+**Why T22's argument doesn't carry over.** T22's rounds were local: a round never read past its
+own first turn. In T13 both sweeps pass through garbage. The right sweep tunnels through odd
+domains (bounce §3, R2), and the left sweep's LB1 and LC1 move a wall one cell left and go on.
+So a sweep can touch walls anywhere in the hull, and a token transducer that reads only up to the
+first `0 0` has no analogue.
+
+**A monotone quantity** [ran]. Take the walls (two equal neighbours) strictly inside the hull,
+sampled at left-sweep steps (`B` on 0 or `C` on 1, when no riding wall exists). Their rightmost
+one, `R`, never moves right after start-up (`zz3/t13walls2.py 2 1000 30`):
+
+- 1,000 runs, 51,451 samples. 12 rises, all within the first 6 steps, before the second right
+  turn; none after.
+- 2,173 drops, with at most 19 right turns (R1) between consecutive drops.
+
+So after the first right sweep, everything right of `R` is one clean domain up to the right end.
+This matches bounce §3's "static walls only move left", now with LB0's new walls included: they
+never appear right of `R`. On paper this should follow from the event table: every event moves
+walls left or annihilates them, and LB0 creates walls within two cells left of the wall it sits
+at. Not yet proved.
+
+**What doesn't fall per bounce** [ran, dead]. `zz3/t13race.py 3 600 30`, 1,109 pairs of
+consecutive R1 turns. None of these is monotone:
+
+- `R − hull_left` (from −22 to +4)
+- `L − hull_left`, with `L` the leftmost interior wall
+- the garbage span `R − L` (+1 in 137, +2 in 46, +4 in 35)
+- the wall count `W` (+1 in 161)
+
+The hull's left end recedes about two cells a bounce, as fast as the walls drift. So `R` alone
+is no measure: it is not bounded below in absolute terms. What's needed is a frame in which `R`
+is bounded below, or section 7's lexicographic rise read from `R` (not from the hull's right
+end) with a bound on how far the left end can recede before the garbage is gone. Both come down
+to the bounce map (bounce §7's "bounce as a step"), which is still not started.
