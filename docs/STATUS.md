@@ -296,7 +296,17 @@ By group (`4x2-holes-groups.tsv`) they are N 14, AT 35, A 11 and T 9.
     potential (`8·Σ f(i)·2^i + κ(q)·2^p`) that reduces it to every pass
     reaching a fixed cell; that holds on all words to 22 free cells, and
     the pass is a cascade of launches leftward whose chain bound has no
-    paper proof yet. #1 and #5 return at most 4 times at 20–80 cells.
+    paper proof yet. Since only finitely many passes reach a fixed cell,
+    #11 follows from one claim: at most `K` returning passes that don't
+    set a new rightmost reach come in a row (observed `K = 2` on every
+    word to 18 free cells and 200,000 random ones); each such pass is one
+    of about a dozen clean rewrites of the prefix up to the first odd gap.
+    On #12 the rightmost 1 never decreases after the first step (by hand),
+    so every visit word starts `(1, k ≥ 1, …)`, and `X 1 0^(2j) 1 0 1`
+    becomes `X 0 (1 0)^j 0 1 0 1` in `15 + 4j` steps without reading `X`,
+    so even `k` reaches the glider next visit. Both chain bounds, like
+    T20's streak and T22's nested rounds, need a description of what the
+    previous pass leaves behind. #1 and #5 return at most 4 times at 20–80 cells.
   - Of #8, #13–#16 none is closed ([`4x2-few2.md`](../decidability/targets/4x2-few2.md)).
     #15 `---0LB_0LC1LC_1RD0LA_1RC0RD` is reduced in Lean (`Few2Batch`,
     `decided_of_frontier`) to one map: run-length sides rank it with only
