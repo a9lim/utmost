@@ -1,0 +1,6 @@
+# The machines of `4x2-tailc-pass.tsv` as theorems for `enum emit … proved=`: the modules
+# are those `tailccert.py --emit decidability/data/4x2-tailc-pass.tsv lean` writes, the theorems
+# `Generated.ExtentTailC.Part<p>.t<i>_decided`.
+0LB---_1LC0LB_1RD0LA_0RC0RD	Utmost.Extent.decide Generated.ExtentTailC.Part0.t1 Generated.ExtentTailC.Part0.t1_cert Generated.ExtentTailC.Part0.t1_check	Generated.ExtentTailC.Part0.t1_decided	Generated.ExtentTailC.Part0
+1LB---_1RC0RB_1LD1RA_0LC0LD	Utmost.Extent.decide Generated.ExtentTailC.Part1.t2 Generated.ExtentTailC.Part1.t2_cert Generated.ExtentTailC.Part1.t2_check	Generated.ExtentTailC.Part1.t2_decided	Generated.ExtentTailC.Part1
+---0LB_0LC1LC_1RD0LA_1RC0RC	Utmost.Extent.decide Generated.ExtentTailC.Part2.t3 Generated.ExtentTailC.Part2.t3_cert Generated.ExtentTailC.Part2.t3_check	Generated.ExtentTailC.Part2.t3_decided	Generated.ExtentTailC.Part2

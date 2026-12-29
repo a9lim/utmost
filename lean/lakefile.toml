@@ -190,3 +190,11 @@ name = "ExtentTailBatch"
 # `decidability/docket4x2/esccert.py --emit` writes. Not a default target.
 [[lean_lib]]
 name = "ExtentEscBatch"
+
+# The sides of `decidability/data/4x2-tailc-pass.tsv`, each with a certificate of
+# the extent family (`Utmost/Extent.lean` or `Utmost/ExtentLex.lean`) whose classes
+# are those of the tail language read off every tail up to a length, checked in
+# the kernel. `ExtentTailCBatch.lean` imports `Generated.ExtentTailC`, which
+# `decidability/docket4x2/tailccert.py --emit` writes. Not a default target.
+[[lean_lib]]
+name = "ExtentTailCBatch"
