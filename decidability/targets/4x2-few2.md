@@ -315,3 +315,37 @@ in the summary of §11), and the wall at the same time. It would be a three-roun
 (arbitrary `r`, then the block words of the first return, then `(100)^{≥8}`) with the
 walk, its exits and the block walk as lemmas, larger than N2 by a good margin. Not started
 in Lean.
+
+### 15. #16 in Lean: the reduction to its two frontiers [lean], and the visits [ran, dead]
+
+`lean/Decidability/M4N2/Few2/F16.lean`, in `Few2Batch`. evtc's closed set (`A:[0].*`,
+`B:.*[0]`, 3 × 2 side states) and `utmost rank --sweep --exempt 'C:.*0[0]' --exempt
+'B:[0].*'` (8 levels, 0.2 s), both as emitted; the four exempt classes are exactly the two
+frontiers (`machineExempt_spec`, `decide +kernel`), so the theorem is
+
+```lean
+def RightSettles : Prop := ∀ l, Settles (.running sC ⟨O :: l, O, []⟩)
+def LeftSettles : Prop := ∀ r, Settles (.running sB ⟨[], O, r⟩)
+theorem decided_of_frontiers (hR : RightSettles) (hL : LeftSettles) : MachineDecidedBy machine (...)
+```
+
+`code_eq : machine.code = 479115926`. `lake build Few2Batch` under the heavy-build lock:
+F16 0.4 s, axioms `[propext, Quot.sound]`.
+
+**Visits [ran].** `few2b/vis16.c`, every word of 14 cells: from the right frontier
+`0:4432 1:5175 2:5873 3:774 4:120 5:10`, from the left `0:11967 1:3824 2:384 3:159 4:49
+5:1` (visits after the start). Every run with four or more ends moving off to one side (the
+closed set). After one visit the words are the regular ones of §8 (`R:0111 0111 …`,
+`L:0001 (01)^i …`).
+
+**A pushdown abstraction has the cycle the machine doesn't [ran, dead].** Mirrored, with
+the original right half-tape exact (the processed side; post* as in §14) and the original
+left cut to a window: with a plain window (8 cells) a right-frontier word `0^8 …` reaches
+itself, since a long 0-run pushes everything past the window. With a window of up to 4
+runs, lengths 1, 2, ≥3, the last a lower bound (`few2b/pdsr.py`, `r16g.py`), the
+right-frontier windows reachable from an arbitrary word are exactly 8, all `0 1^{≥3} …` or
+`0^{≥3} 1^{≥3} …`, the real shapes; but from each of the 8 the same 7 or 8 are reachable
+again. So, as on #15, the bound on visits is not carried by a window on the unprocessed
+side: it is the processed region's length against the counter that the passes increment
+(growth-induction §3 reads this side as a binary counter, visits adding small constants,
+a frontier visit a carry off the far end).
