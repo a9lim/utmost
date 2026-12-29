@@ -148,3 +148,18 @@ form with the exact one-region model, `v37b_sample.py` samples programs at
 large `P`, and `v37b_packets.py`, `v37b_census.py`, `v37b_rows.py`,
 `v37b_wire.py`, `v37b_zeros.py` are the packet probes of section 6, the
 rows and the wire at the letter level. All run in seconds to a few minutes on the Mac.
+
+## `12x2-reader/`
+
+The search behind [`../12x2-reader.md`](../12x2-reader.md): is there a
+register reader of four states and two symbols whose exit leaves no `0 0`,
+so that the `(13, 2)`'s `F` could go? `readers.c` is a lazy search that
+imposes no layout on the register: probes are all strings up to a length,
+a probe that breaks the cycle's rules is dropped, and a branch is cut when
+the command words already produced plus the undecided probes cannot reach
+all `2^N` of period `N`. Its header lists the arguments (walk mode, left
+moves, exits, a split of the tree for several cores); the controls of mode
+1 finish in 15 s, the main runs in 10 s to 5 minutes. `evalreader.py`
+scores one table of any size under the same rules (the controls of section
+2.3, under a second). `out/` holds the run lines and the 40 control
+tables.
