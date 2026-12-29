@@ -544,3 +544,53 @@ never ends in `1 0 1^k` or `1 0 0 0 1^k`, and `G(w)` never ends in `1 0` (the im
 0-ending proof; their inductions read right to me). Random words past the visit cap (four, of
 37–76 cells, all 0-ending) were followed in the stem view (`s ↦ strip(F(s))`): their stems reach
 `E` or `H` in 65–118 steps, the long visit counts being the tails' slowdown.
+
+**AT2 proved on paper (neon, fifth consult): every frontier orbit stops** [neon: hand + ran;
+reviewed and re-checked here; not yet in Lean]. `docket4x2/nested2/consult-neon-at2e.md`,
+`docket4x2/at2/neon/prove_o1.py` (1.8 s against `at2/fg.py`, passes) and `o1_notes.md`. O1 needs
+no loop argument after all: the loop's output has a specific shape that closes outright.
+- *Stage 0.* The image lemmas (`G(w) ∈ Σ*(000|100|001|11)`, `F` of a 0-ending word ends in `00`,
+  Lemmas 1–2, `G^2`, `G^3` images, length bounds) make the suffix abstraction `abs_F`/`abs_G`
+  sound for every word; six identities with an arbitrary prefix `X` (e.g.
+  `F^3(V 0^6 100111 001001) = F^2(G^2(F(H^3(V)))) 11 s5`, `F(X 00111) = F(X) 00001`).
+- *Stage 1.* Eight funnels close by `abs_F` from `Σ* CORE` with no splitting; `0^7 1` and
+  `0 0 1^4` via the `G^3` image.
+- *Stage 2 (Theorem A).* For every `X`, `F^2(G^2(F(X))) 11 s5` closes within 37 visits: split `X`
+  by its ending into `0`, `11`, `101`, `0001`, `01001`, `11001` (a partition), push each through
+  `abs` of `F`, `G`, `G`, `F`, `F` (16 to 94 abstract suffixes per case), close each.
+- *Stages 3–5.* Hence `0^6 100111 001001` closes (the identity above), then `s5` closes by
+  `abs_F` directly, then `0011 0011`, `0000 100111 001001`, `0^4 100111`, `0011`, `00111` (by
+  the identities), and every 1-ending word reaches `0011`, `00111`, `001111` or `1^5` within
+  three visits (the five-line Link 6). Every 1-ending word reaches `E`, `H` or `Σ* CORE` within
+  68 visits.
+
+What I checked: read `abs_F`/`abs_G` and the closure loop line by line against the recursion (the
+base sets follow from the image lemmas; the `1 0 1^k`/`1 0 0 0 1^k` filter is sound by Lemmas
+1–2; truncating a nested result and pruning to minimal suffixes only coarsen); the closure
+order is acyclic (Theorem A uses Stage 1 only, `s5` comes after the loop shape); Link 6 and
+Identity 1 by hand; the identities numerically on 9,691 words (above). For O2 I re-ran the
+script, checked the image lemmas, ran `bigstep0` on 3,500 random 0-ending words of 16–150 cells
+(height gain at most 2, bound 4; all terminate within 30 bigsteps), and compared its outcome
+(followed by the 1-ending stem's `F`-orbit) with the machine itself on 400 random 0-ending
+words of 14–24 cells: 400 agree. The O2 excursion subcases (2a–2c, certificates C1–C4) I have
+read but not re-derived.
+
+**Plan for the Lean proof of `∀ w, Stops w`** [plan]. All of it is about `fg` alone, in a new
+module beside `NestedAT2.lean` (or two, O1 and O2):
+1. A total `F w := fg (w.length + 1) true w` (and `G`), with fuel monotonicity
+   (`fg n b w = .word c → fg (n + k) b w = .word c`, same for `.stop`) so identities can be
+   stated without fuel. `fg` works on nearest-first lists, so "ends in `s`" is `s.reverse` a
+   prefix; worth fixing one convention for the whole module.
+2. The image lemmas by induction on fuel, in the style of `fg_len`.
+3. `absF`/`absG` as computable functions on `List (List Bool)` with a soundness theorem (well-founded
+   on the suffix length; the nested case uses `fg_len`), and a computable closure checker with a
+   soundness theorem ("every word ending in an `S`-suffix stops, given the `C`-suffixes do").
+   The certificates (Stage 1, Theorem A's six cases, Stages 4–5) are then single
+   `decide +kernel` calls; neon's runs say they are small (at most 600 abstract suffixes wide).
+4. The six identities and the `H` rules, each by unfolding `fg` on a concrete suffix with the
+   prefix abstract and casing on the inner results (as `fg_tB`, `fg_g5` do).
+5. O2: the mod-6 collapse of `X 00 1^r 00` (induction on `r` in steps of 6, using the `g_k`
+   rules), the lexicographic-decrease lemma, the height bound (excursion theorem with
+   certificates C1–C4 as `decide +kernel` over an abstract `T`), and termination by the binary
+   value of the padded `U` under a fixed length bound. This is the larger half.
+6. `decided : MachineDecidedBy (TM.ofCode 4 2 3757614821) (decider stops_all)` and the TSV row.

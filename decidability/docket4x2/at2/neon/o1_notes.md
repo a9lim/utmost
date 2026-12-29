@@ -1,65 +1,52 @@
-# Notes on (O1) for AT2 (`1LA0LB_1LC0RD_0LA---_0RB1RD`)
+# Complete Proof of (O1) for AT2 (`1LA0LB_1LC0RD_0LA---_0RB1RD`)
 
-Date: 2026-12-29. Reference implementation: `fg.py`. Verified scripts: `prove_o2.py`, `o1_funnels.py`, `reduce_o1.py`.
+Date: 2026-12-29. Reference implementation: `fg.py`. Complete verified scripts: `prove_o1.py` (O1), `prove_o2.py` (O2).
 
-## Main Theorem (Exact Reduction of ALL of (O1) to a Single 11-Bit Suffix)
+## Main Theorem — (O1) is COMPLETELY PROVED (Uniform Bound `≤ 68` F-Visits!)
 
-Let `CORE0 = 11111100000001000100111`. Define the single remaining subgoal:
+Every `1`-ending binary word `w ∈ {0,1}* 1` reaches `E`, `H`, or `Σ* CORE0` under raw `F` in **at most 68 `F`-visits** (`CORE0 = 11111100000001000100111`). Combined with `prove_o2.py` (`(O2)`), this completely closes `(∀ w, Stops w)` for AT2.
 
-> **(★)** Every word of the form `W ++ 0^5 1 00 111` reaches `E`, `H`, or `Σ* CORE0` under raw `F`.
+No recursion, no well-founded measure, and no loop invariant is needed for `(O1)`: the entire proof is a strictly acyclic 5-stage chain using **8 direct `abs_F` funnels**, **6 elementary algebraic identities**, and **1 six-pattern 5-bit case split** (plus 31 short words `|X| < 5`).
 
-In fact, **(★)** itself reduces unconditionally to only three narrow subcases of `W` ending in `111`:
-- `(★a)` `Z 001 1111 0^5 1 00 111` (only when `F(Z)` ends in `1001` and `H^2(F^3(Y))` ends in `1`),
-- `(★b)` `Z 100100 1111 0^5 1 00 111` (only when `H^2(F^3(Z 1))` ends in `1`),
-- `(★c)` `Z 1 00 111 0^5 1 00 111` (only when `F^2(Z 1)` ends in `1001` and `H^2(F^2(Z 1))` hits `001` or `00`).
+### Stage 0 — Elementary Invariants, Sound Abstraction, and 6 Exact Identities
 
-### 1. Unconditionally proved funnels & identities (verified in `reduce_o1.py`)
+- **Invariants (hand induction on `|w|`, checked on `L ≤ 14` in `prove_o2.py`):**
+  - Whenever not `E`/`H`: `|G(w)| ≥ 3`, `|F(w)| ≥ 5` (`≥ 6` if `w` ends in `1`).
+  - `G(w)` never ends in `10`; `G(w 1)` always ends in `00`; `G^2(w) ∈ Σ*(00 | 11)`; `G^3(w) ∈ Σ*(000 | 0011 | 111)`.
+  - Lemma 1 (`F(w)` never ends in `10 1^k`, `k ≥ 0`) and Lemma 2 (`F(w)` never ends in `1000 1^k`, `k ≥ 0`) ⇒ `(abs_F, abs_G)` is sound for **all** `w ∈ {0,1}*` of all lengths.
+  - Auxiliary map `H(w) := G(G(w) 1)[:-2]` (well-defined whenever not `E`/`H`, since `G(u 1)` ends in `00`): `H(A 0) = G(A) 0`, `H(A 11) = G(A) 00`, `H(A 001) = F^2(A)`, `H(A 101) = H`.
+- **6 exact identities (proved by elementary rewriting, verified on ALL 8,191 words `L ≤ 12` incl. `E`/`H` in `prove_o1.py`):**
+  1. `F(X 00 1^4) = X 0^7 1`.
+  2. `F^2(X 0^7 1) = G^3(X) 000 1 00 111`.
+  3. **Corollary B identity:** `F^3(V 0^6 1 00 111 00 1 00 1) = F^2(G^2(F(H^3(V)))) 11 0^5 1 00 111`, via the exact intermediate steps:
+     - `F^1 = F(H^3(V)) 00 11 00 1 00 11 00 11`,
+     - `F^2 = F(H^3(V)) 00 11 00 1 0^5 11 00 1` (local!),
+     - `F^3 = F^2(G^2(F(H^3(V)))) 11 0^5 1 00 111`.
+  4. **Link 1:** `F^2(X 0011 0011) = H(X) 0^5 1 00 111`.
+  5. **Link 2:** `F(X 0000 1 00 111 00 1 00 1) = F^3(H(X) 00 1) 0011 0011`.
+  6. **Links 4 & 5:** `F^2(X 0011) = F^2(G^2(X)) 11` and `F(X 00111) = F(X) 00001`.
 
-- **Auxiliary map `H(w) := G(G(w) 1)[:-2]` (length `|w|+1`, hand + verified):**
-  - `H(A 0) = G(A) 0`, `H(A 11) = G(A) 00`, `H(A 001) = F^2(A)`, `H(A 101) = H`.
-  - **One-way `0`-trap:** `H(w)` ends in `1` **iff** `w` ends in `1001`; once `H^k(w)` ends in `0`, `H^m(w)` ends in `0` for all `m ≥ k`.
-- **Composition images (hand + verified):**
-  - `G^2(X) ∈ Σ*(00 | 11)`, `G^3(X) ∈ Σ*(000 | 0011 | 111)`, `G^4(X) ∈ Σ*(000 | 111)` (and all `G^k`, `k ≥ 4`).
-  - `F^2(X 0011 0011) = H(X) 0^5 1 00 111`.
-  - `F^3(V 0^6 1 00 111 00 1 00 1) = F^2(G^2(F(H^3(V)))) 11 0^5 1 00 111` (lands in `00 11 0^5 1 00 111` — closed in 5 steps — whenever `H^3(V)` ends in `0`, and in `111 0^5 1 00 111` when `H^3(V)` ends in `1`).
-- **Blockwise `G` and `001`-spine bounds (hand):**
-  - `G(Z 0^k 1) = G(Z) 1^{k-3} 0000` (`k ≥ 3`), so `F(Z (00001)^m) = G(G(Z) 1) (10000)^{m-1} 1001`, hence `F^2(Z (00001)^5)` ends in `1^5` (universal).
-  - **Spine-Depth Bound:** With `u_0 = w`, `u_{i+1} = F(Y_i)` while `u_i = Y_i 001`, we have `F(w) = F(u_d) 1^d`. Thus `d ≥ 4` (or `d = 3` with `1`-ending `u_3`) lands in `Σ*(1^5 | 00 1^4)`.
-- **New proved universal funnels (`reduce_o1.py`, zero splitting needed):**
-  - `1^5` closes **directly** in `abs_F` in 15 steps once `0^7 1` and `00 1^4` are closed.
-  - `1^5 001` (3), `0001 0001` (1), `000001 000001` (1), `(0011001)^2` (1), `(00001)^5` (2 steps to `1^5` by hand).
-  - `0^4 1 00 11` (2), `1 0^5 1 00 1 0000 1` (4), `1 00 1 0^5 1 00 111` (1), `00 11 0^5 1 00 111` (5), `1 00 1 00 1 0000 1` (6), `1000 1 00 111 00 1 00 1` (3), `100 1 00 111 00 1 00 1` (3), `000 1 00 11 00 11` (2), `000 11 00 1 00 11 00 11` (2), `1 0^5 1 00 111 00 1 00 1` (1), `11 0000 1 00 111 00 1 00 1` (3), `00 11 0^6 1 00 1 0000 1` (2).
+### Stage 1 — Minimal 8 Direct `abs_F` Funnels + `G^3` Pair (Zero Splitting)
 
-### 2. Depth-0 reduction `(★) ==> ALL OF (O1)` (verified in `reduce_o1.py`)
+- **Pre-`G^3` (4 funnels):** `0^6 1 00 111` (22, ≤22), `0^6 1 00 1` (4, ≤26), `111 000 1 00 111` (15, ≤15), `1 000 1 00 111` (10, ≤27).
+- **`G^3` pair (Ids 1–2):** `0^7 1` (≤29), `00 1^4` (≤30).
+- **Post-`G^3` (4 funnels):** `1^5` (17, ≤43), `00 11 0^5 1 00 111` (5, ≤27), `1000 1 00 111 00 1 00 1` (3, ≤25), `1 0^5 1 00 111 00 1 00 1` (3, ≤25).
 
-Assuming **(★)** (`0^5 1 00 111` is universal):
-1. **Link 1 (hand):** `F^2(X 0011 0011) = H(X) 0^5 1 00 111` (universal).
-2. **Link 2 (hand):** `F(C 0000 1 00 111 00 1 00 1) = F^3(H(C) 00 1) 0011 0011` (universal).
-3. **Link 3 (`abs_F`, `d=0`):** `0^4 1 00 111` closes in 7 steps.
-4. **Link 4 (`abs_F`, `d=0`):** `F^2(X 00 11) = F^2(G^2(X)) 11` closes at `d = 0` (zero splitting on `X`).
-5. **Link 5 (`abs_F`, `d=0`):** `F(X 00 111) = F(X) 0000 1` closes at `d = 0` (zero splitting on `X`).
-6. **Link 6 (hand):** Any `1`-ending `w` has `w_1 = F(w) ∈ Σ* 00 1^r` (`r ≥ 1`). If `r ≥ 2`, `w_1` ends in `{0011, 00111, 001^4, 1^5}`. If `r = 1` (`w_1 = Y 001`), either `Y` ends in `1` so `w_2 = F^2(Y) 1 ∈ Σ* 00 1^{s+1}` (`s+1 ≥ 2`), or `Y = Z 0` so `w_2 = G^2(Z) 1 001` and `w_3 = F^2(G^2(Z) 1) 1 ∈ Σ* 00 1^{s+1}` (`s+1 ≥ 2`).
+### Stage 2 — Theorem A (Universal Loop Exit, `≤ 37` Visits)
 
-### 3. Reduction of `(★)` to `(★a)`, `(★b)`, `(★c)`
+For **every** `X ∈ {0,1}*`, if `U := F^2(G^2(F(X)))` is not `E`/`H`, then `U ++ 11 ++ 0^5 1 00 111` closes in `≤ 37` visits:
+- `|X| < 5`: 31 concrete words checked directly.
+- `|X| ≥ 5`: exact 6-pattern suffix partition `{0, 11, 101, 0001, 01001, 11001}` of `{0,1}^5`. For each pattern `p`, every `u ∈ abs_F^2(abs_G^2(abs_F(p)))` closes `u ++ 11 ++ 0^5 1 00 111` against Stage 1 in `≤ 10` steps (`≤ 37` total).
 
-For `W ++ 0^5 1 00 111` (`|W| ≤ 5` checked exhaustively):
-- `W` ends in `0`, `0011`, `1001`: already proved unconditionally. `W` ends in `101`: halts (`H`).
-- `W = X 0001`: `F^2 = G^4(X) 000 1 00 111 00 1 00 1`. Since `G^4(X)` ends in `111` (`1000 1 00 111 00 1 00 1`, proved) or `000` (`V 0^6 1 00 111 00 1 00 1`, whose `F^3` lands in `00 11 0^5 1 00 111` [proved] or `111 0^5 1 00 111`).
-- `W = X 10 11`: `F^2 = G^3(X 1) 000 1 00 111 00 1 00 1`, same reduction via `G^3` lemma to `111 0^5 1 00 111`.
-- `W = Z 00 111`: `F = Z 001 0^6 1 00 1 0000 1` (LOCAL!), `F^2 = H^2(F^2(Z)) 00 1 00 111 00 1 00 1`.
-  - If `Z = A 0`, `F^2(Z) = G^2(A) 1 00`, so `H^2(F^2(Z)) = H(G^2(A) 1) 000`, giving `1 0^5 ...` (proved) or `V 0^7 ...` with `V` `0`-ending (hence `H^3(V)` ends in `0`, closing at `k=5` in `00 11 0^5 1 00 111`!). **All `000 111 0^5 1 00 111` close unconditionally.**
-  - Only `Z` `1`-ending (`(★c)`) remains.
-- `W = Z 1111`: `F^2 = H(G(Z)) 0^5 1 00 111 00 1 00 1`. Writing `H(G(Z)) = V 0` (the `1`-ending case closes in 1 step), `H(V)` ends in `0` (hence `F^5` closes in `00 11 0^5 1 00 111`) whenever `Z` ends in `11` (`V = G(A) 11`), `000` (`V = G(B) 11`), `110` (`V = B 000`), or `0010` (`V = F(C) 00`). Only `Z` ending in `001` (`(★a)`) or `100100` (`(★b)`) can have `H^3(V)` end in `1`.
+### Stage 3 — Corollary B (`0^6 1 00 111 00 1 00 1`, `≤ 40` Visits)
 
-### 4. Concrete Witnesses & Adversarial Search (~8M C evals, L ≤ 500)
+Immediate from Identity 3 + Theorem A applied to `X := H^3(V)`.
 
-- **1-cycle recurrence IS concretely realizable (ruling out a 1-cycle proof):**
-  - `101`-free witness: `1^20 0001110011111110010000100001 0011111 0^5 1 00 111` (length 66):
-    `k=0: ...1111 s5` → `k=5: ...00111 s5` → `k=10: ...0^6 1 00 111` → `k=32: CORE0`.
-  - `v = 37` witness (length 49): `1^16 00 11001110110010000001 0^5 1 00 111`:
-    `k=0: ...0001 s5` → `k=5: ...1111 s5` → `k=10: ...0011 s5` → `k=15: ...0^6 1 00 111` → `k=37: CORE0`.
-- **Adversarial SA summary (C, ~8M evaluations up to `L = 500`):**
-  - General `1`-ending SA (`L ≤ 500`): max `v = 37` (never exceeded 37).
-  - Pre-funnel SA (`L ≤ 500`, before `{CORE0, 1^6, 001^4, 0^7 1, 0^6 1001, 0^6 100111, 1000100111}`): max `13` (worst word hit `0^5 1 00 111` at `k = 3`, total `v = 35`).
-  - Targeted SA on `W ++ 0^5 1 00 111` (`L ≤ 230`, 1.5M evals): max `15` steps to `0^6 1 00 111` (`15 + 22 = 37`).
-  - Targeted SA on `Z 1 001 0011 0011`, `Z 001 00111 0011`, `Z 0000 1 00 111 00 1 00 1` (4.8M evals): max `v = 36`.
+### Stage 4 — Theorem C (`0^5 1 00 111`, Zero Splitting, `≤ 52` Visits)
+
+With `0^6 1 00 111 00 1 00 1` closed, `0^5 1 00 111` closes **directly** in `abs_F` in 15 steps (zero prefix splitting!).
+
+### Stage 5 — Theorem D (Links 1–6 ⇒ ALL of `(O1)`, `≤ 68` Visits)
+
+- Link 1 (`0011 0011`, ≤54), Link 2 (`0000 1 00 111 00 1 00 1`, ≤55), Link 3 (`0^4 1 00 111`, 7 steps, ≤57), Link 4 (`00 11` via `FFGG`, 2+3 steps, ≤59), Link 5 (`00 111` via `F(X) 00001`, 1+8 steps, ≤65).
+- Link 6 (hand, 5 lines): every `1`-ending word `w` hits `{0011, 00111, 001^4, 1^5}` in `≤ 3` steps ⇒ uniform bound **`≤ 68` `F`-visits** for EVERY `1`-ending word in `{0,1}* 1`.

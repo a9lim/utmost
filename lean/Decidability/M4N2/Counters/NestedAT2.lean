@@ -41,11 +41,12 @@ configuration reaches the frontier, halts or enters the closed set (`reaches_all
 **What is open.** `Stops w`: iterating the frontier map from `w` reaches `.stop` (a halt, or the
 head leaving the word on the left, which in the blank world enters the closed set) or a word of
 the cycler family. It holds for every word of at most 22 cells (exhaustive, `1 0 1`s and leading
-zeros included, by direct simulation: `decidability/docket4x2/at2/stops.c`), for every word of
-17–24 cells ending in `1`, within 35 visits, and for Gemini's random words to 200 cells
-(`decidability/docket4x2/nested2/consult-neon-at2b.md`). The notes have what is proved by hand
-so far: the last cell is invariant, the tails `T` and `g_k` reduce the question to their
-prefix, and on 0-ending words a length falls at every step but one.
+zeros included, by direct simulation: `decidability/docket4x2/at2/stops.c`). There is a complete
+proof on paper, about `fg` alone (Gemini's, checked by scripts in
+`decidability/docket4x2/at2/neon/`): 1-ending words reach `Σ* CORE`, `E` or `H` within 68 visits
+by a sound suffix abstraction of the two recursions, and 0-ending words lose their stem's length
+up to a bounded excursion while falling in lexicographic order. The notes
+(`decidability/targets/4x2-nested-counter.md`, "AT2 lane") have it and a plan for its Lean proof.
 -/
 
 namespace Decidability.M4N2.Counters.NestedAT2
