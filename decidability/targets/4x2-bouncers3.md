@@ -335,13 +335,14 @@ bounce rule on `T`, with the same gap and wall regimes. A first guess at the who
 that subtracts 2 from the first gap ≥ 3, fails exactly on `T = 1 1 1 2 2 1 x`, where a third
 level of nesting runs the wall rule again.
 
-Three routes look open:
+Two routes look open, and one that does not:
 
 - A recursive bounce function, verified as M3's `f3` was and proved with cell lemmas (slip,
   keep/zero pairs, the nested turn). It is likely a few times B1.lean's size.
-- Exempting only the gap-regime and halting-wall frontiers, so that the rank has to carry
-  the wall regime's p across bounces. Not tried. The rank would need a level that counts the
-  leading `001`s, and the plain rank already uses 35 levels within a bounce.
 - A factorisation lemma (the run on `2^p 1 T` is the run on `2 1 T` behind `p - 1` blocks
   `100`). It reduces the wall regime to `p = 1` but still needs the run on `2 1 T` to exit
   left in `A`.
+- Not open: exempting only the gap-regime and halting-wall frontiers and leaving the wall
+  regime to the rank. A hand proof from an exempt configuration cannot pass through a
+  non-exempt one. The rank says that such a run reaches the closed set or *some* exempt
+  configuration, but not which one, so the measure cannot be compared.
