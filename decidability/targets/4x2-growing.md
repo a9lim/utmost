@@ -369,3 +369,102 @@ simulation on families (`rules2.py`):
   at most 8 and 10 at 30 cells. #28 is #34's twin (§14).
 - **Collatz watch:** none of the four shows a Collatz-like map. #34's and #28's visit map is a
   run transducer with a Z/2 phase (§13), and #29 is a plain bouncer.
+
+## growing3 lane (2026-12-29): #34's second coordinate
+
+Targets: #34 `---1LB_1LC1RD_1RD0LD_1LA0RB`, then its twin #28 `---1LB_1LC1RD_1RA0LD_1LA0RB`.
+Scripts in `../docket4x2/growing/g3/`, run from that directory: `vis.py` (fast left-end visit
+simulator, `nextvisit`, `chain`), `cand.py`/`cand2.py` (the measure below), `tr.py` (a tracer),
+`dfront2.py` (runs from the `D` frontier).
+
+### 16. The second coordinate: `2|Y| + c(first run of Y)` [ran]
+
+Write a left-end visit `B:[0]w` with `w = [2, 6^k] ++ Y` in runs (the inert prefix is the 2 and
+every 6 right after it; `Y` starts at the first run after them that is not a 6), and let `|Y|`
+be its length in cells. Then
+
+    mu2(w) = 2|Y| + c(y1),   c(1) = 14, c(2) = 9, c(3) = 5, c(anything else or Y empty) = 0,
+
+with `y1` the first run of `Y`, falls at every left-end visit that keeps the count of `00`:
+0 failures in 44,925 such pairs (every word `110x`, `|x| <= 16`, plus 20,000 random long ones,
+whole chains) and 13,007 more from words with runs drawn from 0..15. With the count of `00` first
+(never rose in 20,435 visits from random words of 13–63 cells, and every visit kept the `110`
+start), `(c00, mu2)` falls lexicographically at every left-end visit seen.
+
+Why it works, roughly. A visit adds 2 cells (3 when it writes past the right end), so `|Y|`
+rises by 2 unless the prefix gains a 6 (−7 each). The prefix gains none only when `Y` starts
+with a 3 (`[3, a] → [a + 6]`), a 1 (`m = 1`, which leaves a 3 in front) or a 2 (`I(2)` merges
+into the next image); the credit `c` pays for those, and after a 3 the next front is always
+7 or more (no credit), after a 1 it is a 3. In the other visits the prefix gains a 6 and `|Y|`
+falls by 3 to 5, more than the credit of a 3 in front (5 against 2·3 = 6).
+How much `mu2` can rise at a visit that loses a `00` is not bounded by anything seen
+(15 per lost `00` at most in the sample), so the pair stays lexicographic.
+
+### 17. One linear measure, and a narrower exemption [ran]
+
+- **`V = 2|Y| + c(y1) + 16·c00` falls at every left-end visit** (0 failures in 67,023 visits,
+  every `110x` with `|x| <= 15` plus 30,000 random words, whole chains). A visit that loses `00`s
+  raised `mu2` by at most 15 per `00` lost (17 for five) in the sample, so `K = 16` is just
+  enough there and the lexicographic pair isn't needed. A visit adds 2 to 6 cells (each extra one
+  is a write past the right end).
+- **Narrower exemptions rank once the right side sees 1-run parity.** With the sides
+  `--L 0=2.1,1=3.6 --R 0=2.1,1=2.2` (and several other pairs with `1=2.2` on the right), a
+  rank goes through with only the clean visits exempt:
+  `B:[0]110((11)(11)*0)*111(11)*(|0.*)` (zone of even runs, single separators, first odd run
+  at least 3) and `D:10110((10)*110)*(10)(10)*1[0]` (the right frontier reached that way),
+  10–19 levels in under a second. So the rank crosses every visit with an empty run in its
+  zone and every `m = 1` visit by itself. With the old pair `--R 0=3.3,1=1.1` the same
+  narrowing leaves 15 to 47.
+- That narrowing does not shrink `hE` as much as it looks: a clean visit can be followed by a
+  non-clean one (the next zone reaches into the untouched rest, which can hold `00` or a 1-run),
+  and the induction on `V` needs the next exempt visit explicitly, so the `00` and `m = 1` visits
+  still have to be simulated by hand.
+
+### 18. Only the left-end visits exempt; #28 from #34 in Lean; the way back as tokens [ran, lean, open]
+
+- **A rank with only the left-end visits exempt.** With parity on both sides the `D` frontier
+  needs no exemption: `--L 0=2.1,1=2.2 --R 0=2.1,1=2.2 --exempt 'B:[0]110.*'` ranks #34 in 12
+  levels (0.1 s), and so do `B:[0].*` and five other side pairs (10–22 levels). #28 ranks the
+  same way (13 levels). [ran]
+- **#34 reduced in Lean** (`Decidability.M4N2.Narrow.N34`, target `Growing34`): the emitted
+  closed set, exemption and rank of the line above, `machine_decided_of_exempt` and `code_eq`
+  (258,410,376), axioms `[propext, Quot.sound]`. What is left is `hE`: every left-end visit
+  `B:[0]110x` halts or reaches the closed set. [lean]
+- **#28 is decided by any decider of #34** (`Decidability.M4N2.Narrow.N28.decided_of`,
+  `code_eq` 258,395,637, axioms `[propext, Quot.sound]`). The tables differ only at `C` on 0.
+  Only `B` on 0 (`1LC`) leads to `C`, and it leaves a 1 on the head's right, so after one step
+  `C` on a 0 always has a 1 on its right, and there #28's `1RA`, `A 1LB`, `B 1RD` reach in three
+  steps the configuration #34's `1RD` reaches in one. The one configuration class outside that
+  (`C` on 0 with 0 on its right) halts in #28 in two steps. So one `hE` closes both. The visit
+  maps agreed on 5,000 random words before this was seen (an inline check). [lean]
+- **The way back, token by token** (`lptok.py`, `lptab2.py`, `lptab3.py` in `g3/`). At the turn
+  the cells from the left end are the right pass's tokens `1^j 0` (the visit's own `1 0` first,
+  then `1^(e/2-1)` tokens of 1 and one of 2 for each even run `e`, `(m-1)/2` tokens of 1 for the
+  odd run `m`). Going left, the head reaches each token's 0 in `B` or `D`. Write `R` for the runs
+  right of that 0 (the way back's output so far, then the untouched rest). Over 8,000 random
+  visits, with `x`, `y` the first runs of `R`:
+  - `D`, `j = 1`: `[0, x, …] → [2, x, …]`, then `B` (5,723 of 5,723).
+  - `B`, `j = 1`: `[x, …] → [0, x + 1, …]`, then `D` (7,788 of 7,788).
+  - `D`, `j = 2`: `[0, x, …] → [0, x + 3, …]`, stays `D` (all 3,802).
+  - `B`, `j = 2`, `x` even: `x = 4k + 2` gives `[2, 3^k, y + 3, …]` and stays `B`;
+    `x = 4k` gives `[0, 3^k, y + 3, …]` and goes to `D`.
+  - The first arrival after the turn is `B` with `R = [a + 2, …]`, `a` the run after `m`.
+  
+  In `D` the run on the right always starts with 0 and in `B` with 2 except at that first
+  arrival, so `x` is something other than 2 only there, when `m = 1`. A clean visit uses only the
+  first four rules (`B`, `j = 2`, `x = 2` included), and §13's images follow from them: tokens
+  `1, 1` take `D` back to `D` and put a 3 in front, so a run `4i + 2` keeps the phase and a run
+  `4i` flips it. Reaching the visit's own token in `D` gives the next visit `[2, …]` (which is
+  why every visit word starts `110`); in `B` it halts.
+- **What makes the rest hard.** Tokens with `j >= 3` (from `00` in the zone) and `B, j = 2` with
+  odd `x` (`m = 1`, `a` odd) start excursions that are visits of their own on `R`: every move
+  right is the right-pass mode (`B 1RD`, `C 1RD`, `D 0RB` all lead into it), so an excursion
+  crosses `R`'s even runs, turns at its first odd one and comes back with excursions of its own.
+  They change up to 9 runs of `R` (`lptab3.py`). So the visit map is a recursion, visits inside
+  visits, not a finite transducer over a bounded window. A Lean
+  `hE` needs a lemma for the right pass (easy: tokens `11 → 10`, `0` lengthens the last run),
+  the four bounded token lemmas above, the `B, j = 2` family with induction on `k`, and then the
+  nested excursions in closed form, with the induction on `V` (§17) outside. [open]
+- **The stepwise route is closed off for now.** `lplevels.py` over the partial rank with
+  nothing exempt (12 transitions left: `B` on 1 in the right pass and `C` on 0 at the turn)
+  finds no level with features `ones`, `pairs`, `states`, `part` or `marks`. [ran]
