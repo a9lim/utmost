@@ -332,6 +332,49 @@ past the last 1, so the trimmed length can grow by 5 in one bounce (`11 ->
   (1010)^m 1`), so a lexicographic (raw, zone) measure needs a description
   of zones closed under the bounce. Not found.
 
+### 5.3 The bounce in zero counts, and a measure [hand, ran]
+
+Write the tape left of the frontier by its zero counts: `D = z_0, z_1, …` is the
+tape `0^(z_0 - 2) 1 0^(z_1) 1 …` (the first count includes the head cell and the
+blank right of it, so `z_0 >= 2`). The left sweep reads, after each 1 that closes
+a unit, a count `z`: `0` halts (`A` reads 1), `1` is the turn `TB`, `2` starts the
+next unit `(2, k)` (`C` reads its 1, `D` its `k` zeros and the closing 1), `>= 3` is
+the turn `TC`, and the end of the list is `TC` on blanks. In the same order of cases
+the new tape is `2 :: bnc D` with (`m5z.py`, 20,000 random `D` against simulation,
+0 mismatches)
+
+```
+bnc []             = [1]               bnc (2 :: k :: X) = 1 :: (k + 1) :: bnc X
+bnc (0 :: _)       = halt              bnc [2]           = run off (closed set)
+bnc [1]            = []                bnc (z + 3 :: X)  = 1 :: z :: X
+bnc (1 :: c :: X)  = (c + 1) :: X
+```
+
+So units `(2, k)` become `(1, k + 1)`, and the units `(2, 1)` are the prefix that
+rides through: `bnc (2 :: 1 :: X) = 1 :: 2 :: bnc X`, so `2 :: bnc ((2, 1)^n ++ X) =
+(2, 1)^n ++ 2 :: bnc X`. With `strip` taking off leading `(2, 1)`s, `sg X` the sum of
+`z + 1` over `X` (the cells), and `X = strip D` nonempty,
+
+`psi X = 6 sg X + a0 + a1`, `a0` = 44, 18, 22 for a first count 1, 2, 3 (else 31),
+`a1` = 30, 0, 9 for a second count 0, 1, 2 (else 18),
+
+falls by at least 4 every bounce. An LP over local features found it (`m5glp.py`,
+stable from sum 12 to 16); by hand: `sg (bnc X)` is `sg X + 2` (end), `- 1` (`TC`,
+`TB`) or `- 2` (`TB` at the end), and in the first two cases `bnc X` starts with
+`1`; after the `(2, 1)` of the output is stripped, a first unit `(2, k)` (`k != 1`)
+leaves `(k + 1) :: bnc X'` and `6 (δ - 2) + a0(k + 1) - a1(k) - 18 + a1' <= -4`; the
+other first counts (`1 :: c`, `z + 3`, `[1]`) are a few lines each. The base
+`strip D = []`, `D = (2, 1)^n`, is the steady family `101 (00101)^(n-1)`, marked for
+`B` (left classes `{0, 5, 48}` under `1 0 1 0 0`). The run off is `D` on blanks with
+`0 :: imgs` to its right, marked (right classes `{1, 5, 16}` closed under the image
+`1 0 1 0 1^k`, through `{1, 3, 5, …, 19}` for the `1^k`).
+
+The sweep back is cleaner in cells than in counts: the left sweep turns a unit
+`1 0^k 1 0 0` into the image `1^k 0 1 0 1` in place, and the sweep back passes an
+image in `B` (leaving `B` if `k = 0`, else `D`) or in `D`; entering in `D` is the
+same as in `B` except that the two cells behind it, `0 1`, become `1 0`. So every
+image ends as `fin k = 1 0^(k+1) 1 0` once the next one (or the frontier) is entered.
+
 ## 6. M6 and M3: first looks [ran]
 
 M6 (`N6 = 0RB---_1RC0LD_1RD0RD_1LB1RA`, M5 with `C0 -> 1RD` in the
