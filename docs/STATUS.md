@@ -192,7 +192,7 @@ finite tape. It rests on `propext` and `Quot.sound`.
     [`4x2-enumeration.md`](../decidability/targets/4x2-enumeration.md)).
   - `M4N2Class` states the class theorem outright once no hole is left.
 
-### Holes closed since the last fold-in: 212 of 282
+### Holes closed since the last fold-in: 213 of 282
 
 Each batch is an emitted library, gitignored under `lean/Generated/`, and
 checked on the Mac by `lake build <Batch>`. Every `_decided` theorem in it
@@ -219,7 +219,7 @@ rests on `propext` and `Quot.sound`. Its machines are listed in
 | `MoversBatch` | 3 | The three period-2 defect movers, by ordinary ranks over side automata that remember the last few tokens of each half-tape (runs and gaps by length class, older ones by parity) | [`4x2-movers2.md`](../decidability/targets/4x2-movers2.md) |
 | `FrontierBatch` | 1 | H5: a rank one of whose levels is the binary counter the machine runs, read by side automata that parse its digits | [`4x2-frontier.md`](../decidability/targets/4x2-frontier.md) |
 | `NarrowBatch` | 3 | Two by ordinary ranks over side automata that parse run lengths by class; one by hand in three rounds | [`4x2-easy.md`](../decidability/targets/4x2-easy.md) |
-| `NestedBatch` | 2 | Nested binary counters: an exempt rank, then the `D` visits as a shift rule on run-length lists that terminates by a lexicographic recursion | [`4x2-nested-counter.md`](../decidability/targets/4x2-nested-counter.md) |
+| `NestedBatch` | 3 | Nested binary counters: an exempt rank, then the frontier visits as a shift rule or a word recursion that terminates (AT2 by sound abstractions of word endings checked in the kernel) | [`4x2-nested-counter.md`](../decidability/targets/4x2-nested-counter.md) |
 | `Counters3Batch` | 1 | A binary counter that pairs its digits: an ordinary rank over a hand closed set and run-length sides | [`4x2-counters4.md`](../decidability/targets/4x2-counters4.md) |
 | `Few2Batch` | 0 | #15 and #16 reduced to their frontiers' maps (`decided_of_frontier`, `decided_of_frontiers`) | [`4x2-few2.md`](../decidability/targets/4x2-few2.md) |
 | `GlidersBatch` | 0 | T20 and T19 reduced to lemmas on bit lists (`MacroE0`, `MacroE1`; `MacroE`) | [`4x2-gliders2.md`](../decidability/targets/4x2-gliders2.md) |
@@ -234,19 +234,19 @@ rests on `propext` and `Quot.sound`. Its machines are listed in
 | `BinCounterBatch` | 1 | The N binary counter: a rank with blanks exempt, then by hand a glider cycle and an abstract machine on five parts whose lex measure falls each step | [`4x2-bincounter.md`](../decidability/targets/4x2-bincounter.md) |
 | jobe | 3 | The restored search; certificates in `~/scratch/utmost-old/oldrank-certs.txt` | [`4x2-neither.md`](../decidability/targets/4x2-neither.md) |
 
-The batches overlap: the 236 rows of the batch TSVs cover 209 distinct
-holes, and the three from jobe make 212. The fold-in on jobe waits for the
+The batches overlap: the 237 rows of the batch TSVs cover 210 distinct
+holes, and the three from jobe make 213. The fold-in on jobe waits for the
 next free stretch there.
 
-### The 70 left (`data/4x2-holes-left.tsv`)
+### The 69 left (`data/4x2-holes-left.tsv`)
 
-By group (`4x2-holes-groups.tsv`) they are N 14, AT 36, A 11 and T 9.
+By group (`4x2-holes-groups.tsv`) they are N 14, AT 35, A 11 and T 9.
 
 - **Only the frontier** ([`4x2-aside2.md`](../decidability/targets/4x2-aside2.md),
   [`4x2-flat.md`](../decidability/targets/4x2-flat.md)).
-  - On 49 holes, a rank goes through over a closed set once the
+  - On 48 holes, a rank goes through over a closed set once the
     configurations at one or both ends of the tape are exempt
-    (`machineDecidedBy_of_rank_exempt`). That is 35 of the 47 A and AT
+    (`machineDecidedBy_of_rank_exempt`). That is 34 of the 46 A and AT
     holes and 14 of the 23 N and T holes. Per machine: `4x2-aside-exempt.tsv`,
     `4x2-nt-exempt.tsv` and
     `4x2-noclosed-exempt.tsv`, with four changes from the triage, glider and
@@ -539,9 +539,14 @@ By group (`4x2-holes-groups.tsv`) they are N 14, AT 36, A 11 and T 9.
     proof, checked by scripts and in part by hand here: words ending in 0
     by a mod-6 collapse, a height bound and a lexicographic descent; words
     ending in 1 by sound abstractions of word endings and a finite chain
-    of certificates (within 68 visits). Its Lean proof is open, with a
-    six-step plan in
-    [`4x2-nested-counter.md`](../decidability/targets/4x2-nested-counter.md).
+    of certificates (within 68 visits). It is now closed in
+    `NestedBatch` (`NestedAT2Decided`, about 190 CPU-seconds of kernel):
+    `F` and `G` made total, neon's abstraction of word endings proved
+    sound with a closure checker run in the kernel (closure patterns cut
+    to 23 cells, which made it affordable and let most identities close
+    directly), and the 0-ending half by layers of abstract states with
+    the induction on `|U|`, needing no lexicographic tie-break once every
+    excursion is required to end strictly shorter.
 - **Tooling toward `hE`**
   ([`4x2-termination.md`](../decidability/targets/4x2-termination.md),
   [`4x2-macro.md`](../decidability/targets/4x2-macro.md)). Hand proofs
