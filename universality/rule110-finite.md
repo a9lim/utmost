@@ -67,6 +67,15 @@ with an integer ratio and matching types. On the way, the far-field
 enumeration found the first port: far `Ebar`s switch the lit front's
 converter between `E3` and the `(5)` emitter ("Q1 past T2" below).
 
+**The switch [ran; hand].** A `G1` is the one catalog object that `E3`'s
+stream turns into a writing `Ebar`, and one `G1` in a finite row switches
+`E3` to `(5)`, after which its own `C1` eater switches it back. Everything
+in either stream reaches the converter or vanishes, and arrivals use it
+up, so a row writes the register finitely often: Q3 holds in a weaker form
+(ports are worked finitely often), and Q stands. A loop that never ends
+needs a persistent left-sender receding no faster than its converter; none
+was seen ("The switch" below).
+
 ## Log (appended as work proceeds)
 
 - Read `rule110-map.md` (whole), `rule110-wall.md` (whole),
