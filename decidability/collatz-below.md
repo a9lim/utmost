@@ -191,3 +191,7 @@ left to the holes lanes. Scripts in `decidability/collatz-below/`. Marks:
   are long). Positive control for the checker.
 - Running on jobe: HALTK = 8 cores (half done), six-state halving cores
   with exactly 10 entries (MAXDEF = 10, four shares).
+- HALTK = 8 [ran, jobe]: 1,996 five-state cores, 128 with an unread
+  entry; extended to six states: nothing. All 128 die at n = 13, the
+  first odd start the slack does not excuse, without reading a free
+  entry: their odd behaviour is already fixed by the core, and wrong.
