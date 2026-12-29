@@ -95,3 +95,23 @@ Marks: **[ran]**, **[hand]**, **[read]**, **[lean]**, **[open]**, **[dead]**.
   So a finite row can carry a payload of `E`-family material that moves
   with a perpetual engine for ever and is crossed by one engine `A` every 77
   steps: a program store that neither drifts nor leaves.
+- **Lock points [ran]** (`program/locks.py 30000 100 1500 7 0`, 51 s,
+  `out_locks_j0.txt`). One `Ebar` at phase 0, starting gaps 100–1,500 in
+  steps of 7: every run locks. Blocks of 14 starting gaps (one ether
+  period) go to the same lock, and the locks are a discrete set repeating
+  every about 139 cells: 218, 251, 273, 310, 335, 353, 390, 414, 447, 475,
+  490, 530, 556, 583, 612, 630, ... (five per period). Between locks an
+  `Ebar` drifts, in either direction, to a nearby lock within about 10^4
+  steps (gap 104 goes out to 332). Two escorts coexist when they end at
+  least about 50 cells apart; at starting separations 14 and 28 they often
+  annihilate (`gunarr.py 40000 10000 0:300 j:g`).
+- **The gun frame freezes [ran]** (`program/lockcycle.py`). After settling,
+  the window holding the gun and its payload repeats exactly every 2 gun
+  periods (154 steps, shift −40) for one escort at six different locks, for
+  three escorts and for five. So the `A`s that leave the payload form a
+  period-2 stream whatever the payload holds: each `A` crosses every escort
+  and carries one function of the whole content. Mixed junk payloads
+  (`C2 F Ebar C1`, `E2 D1 G1`, `C3 E1 Ebar Ebar`) collapse to a single
+  locked `Ebar` within 30,000 steps: the stream turns `C`, `F`, `D` into
+  `Ebar`s (`A + C2 -> C1 -> F -> Ebar`, `A + D -> C2`), and they lock or
+  annihilate.
