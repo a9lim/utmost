@@ -394,7 +394,8 @@ a halt would need one more entry.
 [`rule110-detectors.md`](../universality/rule110-detectors.md),
 [`rule110-ends.md`](../universality/rule110-ends.md),
 [`rule110-eventd.md`](../universality/rule110-eventd.md),
-[`rule110-cook.md`](../universality/rule110-cook.md))
+[`rule110-cook.md`](../universality/rule110-cook.md),
+[`rule110-program.md`](../universality/rule110-program.md))
 
 `Universality/R110.lean` proves that `R110F`, a `(4, 3)` table, runs Rule
 110 exactly on finite rows.
@@ -423,6 +424,22 @@ a halt would need one more entry.
     source, and the one gun known walks at −20/77. A trailing gun lights the
     wall in a pattern no `C` plugs.
   - The cheapest open piece is a single-`A` source, or a converter to one.
+  - **Cook's gun can carry a finite program for ever, but only as a
+    period-2 stream**
+    ([`rule110-program.md`](../universality/rule110-program.md)).
+    - An `Ebar` behind the gun locks into its frame at one of a discrete set
+      of distances (about five per 139 cells) and holds there for 200,000
+      steps, as do several, 50 or more cells apart.
+    - Junk in the gun's stream turns into `Ebar`s that lock.
+    - But gun plus payload settles to period 2 in the gun's frame (154
+      steps) for every payload tried, 1,200 random composites included. So
+      escorts are stateless filters.
+    - Stored `C`s are pushed toward the wall by every crossing, and moving
+      programs die at the front or the wall.
+    - What is missing is a programmable periodic source: a payload of
+      period above 2, a glider that delays one emission without killing the
+      gun, or a cavity between two guns with an output port. A Gemini
+      literature search found no construction and no impossibility result.
 - **`ends101` is false.** The older hypothesis `Universal ends101`, for the
   `R110H6` and `R110H4` tables, fails: a period-3 wall cannot stay period-3
   for ever ([`rule110-engine.md`](../universality/rule110-engine.md) §1).
