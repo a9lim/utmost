@@ -253,3 +253,40 @@ falls at every bounce: `mu (strip01 (tr J)) < mu J` unless the result is blank (
 319,055 J-words to 19 cells checked; by hand from the growth lemma (the `m` odd case is the
 tight one: `13 + 12n + 3 A x` against `14 + 12n + 3 A x`). The closed set holds 98 of the 768
 J-words to 10 cells (for every `k`), but the measure needs only `J = []` as its base.
+
+## 9. T25 closed: `Decidability.M4N2.Blocks.T25` in `BlocksBatch` [lean]
+
+`lake build BlocksBatch` (from `lean/`, under the heavy-build lock): T25's module builds in 28 s,
+peak RSS 4.8 GB; `decided` depends on `[propext, Quot.sound]`; `code_eq : machine.code =
+4124912473` (`4x2-holes.tsv`, row 214). Row added to `decidability/data/4x2-blocks-proved.tsv`.
+The exemption is `B:.*[0]0.*` (2 levels, closed set `ofTables 4 2 93 17`); its marks are
+exactly `q = B`, `s = 0`, right class in an 11-class set `zero` that no class after a 1 is in,
+so an exempt configuration is `B` on a 0 before a 0 or the blank, a right turn.
+
+Layout, following T26's:
+
+- Views `Al Bl Cl Dl` / `Br Cr`, step lemmas by `cases l <;> rfl`; macro steps `cross`, `turn`,
+  `turn0`, `bturn`, `pass01`, `halt001`, `c000`, `erase` (B erasing `1^m`), `tail111` (the three
+  short turns that eat `1 1 1`, then two crossings), `enter` (`0 0 0 1 1^m` up to the nested
+  bouncer's first right turn).
+- `TT b n l o`, one indexed inductive for both the pass and its nested iterations (no mutual
+  inductive): `TT false 0 l o` is section 7's `tr l = o` (`none` = halts), `TT true n x o` is
+  `n` iterations of `tr` from `x`. Constructors `one`, `pass`, `halt`, `four`, `blank` (`l` one of
+  `[] [0] [0,0] [0,0,0]`), `odd`/`oddh`/`even`/`evenh` (the nested cases, `Zx z x` for "`z` is
+  `0 :: x` or both blank"), `izero`, `istep`, `istop`.
+- `lp`: `TT` is sound for the machine, in continuation form (`Q l R` from `Br t R` for the
+  output `t`; for iterations, `Q x (0^(2n) ++ W)` from `Q y W`). `out01`: outputs start
+  `0 1 0`. `tot`: every `l` has a `TT` derivation, by strong induction on `ones` with the bound
+  `ones t <= ones l + 2` carried along.
+- `gr`: the growth lemma `F t <= F l + 4`, `F = A + e`, by induction on `TT` (iterations:
+  `F y <= F x + 4n`). `dec`: `mu t < mu l` when `A (strip01 l) != 0`, from `gr` on the
+  sub-derivations. Every case is a handful of `A` facts (`A_01`, `A_1`, `A_11`, `A_0le`,
+  `A_z1`, `A_pre6`, `A_nest`) closed by `omega`.
+- `front`: strong induction on `mu`; base `A (strip01 L) = 0` means `L` has the cells of
+  `(0 1)^k`, whose left classes lie in `{0, 2, 10, 25, 55}` (closed under reading `0 1`, all
+  marked with `C` before `0 1`, by `decide +kernel`). `rp`/`rpass`/`rp_len` and `qall` are
+  T26's, with this machine's tokens.
+
+One pitfall: `omega` closing a non-decidable goal (`SameCells ...`) from contradictory
+hypotheses goes through `Classical.byContradiction`, so the axioms showed `Classical.choice`
+until that case was written as `absurd h (by omega)`.
