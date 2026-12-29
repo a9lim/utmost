@@ -85,3 +85,91 @@ of the new front digit costs no entry (it is `A`'s toggle).
 
 So neither table loses its four entries by a recut. The next subsection
 turns this into a statement about a family.
+
+## 2. The families at `(4, 4)`, and what forces each [hand]
+
+A register read by a parity pair costs two states on two symbols, and the
+pair's final state is the command. What is left at `(4, 4)` is two states
+and one non-blank symbol `x`. Three ways to spend them have been tried; this
+section says why each is closed or forced, in one place.
+
+### 2.1 The shift family (`PQ54` without `Z`): no delete exists
+
+Tables whose eight entries on `0 1` are `PQ54`'s (`A B` the leftward prefix
+XOR, `R E` the rightward difference), the other eight free.
+
+- **Bit cells are permanent.** Every entry on `0` or `1` writes `0` or `1`,
+  so a cell that holds a bit holds one for ever, and the number of bit
+  cells never falls. A delete has to turn a bit into `x` or `_`, so no table
+  in the family deletes. The shift pops the front every round, but the
+  difference pass writes a bit on the old back cell every round too, so the
+  queue's length changes by the number of chain cells, which is `>= 0`. The
+  halt on an empty queue is impossible, whatever the eight free entries are.
+- **A pattern halt has one entry and it fires on ordinary pushes.** With a
+  trailing `x` (`Rx = Ex`), the free entries are spent as `Ax`, `Bx`,
+  `Rx`, `Ex`, `A_`, `B_`, `R_` and leave `E_`. `E` reaches a blank only at the
+  register end, where the trailing `x` sends it to `R`, or at the far end
+  through a chain that moves left into `E`, which is read on every push
+  whose parity selects that chain. A halt there forces the other parity on
+  every non-halting push, so only one token is ever appended, the queue's
+  tail is one token repeated, and halting is decided by a finite search.
+  Without a trailing `x`, `R_` and `E_` are both turns and nothing is free.
+- **What the free entries can make.** I went through the gap's options by
+  hand. `Bx` (command 1 at the gap) can pass (`xLB`: every command pushes,
+  with the far end seeing `c xor parity`), turn (`xRR`: a no-op delete;
+  `xRE`: the register's new cell becomes `0` on every command and the
+  program drains), write a bit (merges the gap into the register), or write
+  `_` (cuts the queue off). With both commands passing, the difference pass
+  reaches the gap holding `c xor front`, a gate for free: `Ex = b R R` keeps
+  the front (as `b`) when the command and the front differ and pops it when
+  they agree,
+
+      Q' = ([b] if c != Q[0]) ++ Q[1:] ++ T(c xor parity Q)
+
+  a pleasant system that uses all sixteen entries (the trailing `x` is lost,
+  since `Ex` writes) and still cannot shrink. So the family has systems, no
+  halt. `register-transfer.md` 4.1 ran every `Bx` with a halt in each other
+  entry and found every choice decidable; the permanence of bit cells is the
+  reason.
+
+### 2.2 The integrator family (`IPQ44`): the integrating queue is forced
+
+`A B` integrate, `C` returns, `D` deletes (`register-transfer.md` 4.2). Only
+`A B` move toward the far end on bits, so they are the only states that can
+carry a data-dependent bit to the chains, and on bits they integrate. The
+queue's symbols cannot avoid `0 1` (the gap symbol has to be one `D` can
+cross to find the front, so it is not a data symbol, and one data symbol is
+a counter). So every table here runs `IPQ44`'s system with some choice of
+chains, possibly with `x` in the tokens.
+
+- **The fifth job is the delete, and it is already in.** `D` is `Dx`
+  (cross the popped cells), `D0 D1` (pop), `D_` (halt): with `A B C` on
+  twelve entries, `IPQ44` has no slack, and its system is the price.
+- **Moving the delete into `C` or the chains fails:** the far end sees one
+  bit and must tell three outcomes apart (delete, token 0, token 1); with
+  `c xor parity` there, `T(0)` would have to be both empty (a delete with odd
+  queue) and token 0, so both tokens would be empty.
+- **A blank gap** (popped cells written `_`) needs an `x` at the far end, so
+  the chains would write on blanks, which are then the gap's entries. Dead.
+
+### 2.3 The toggle family (the `(4, 5)`): needs five symbols
+
+Covered in 1.3 and `4x4-3x5.md` section 7: two digits in two phases.
+
+### 2.4 A walking register
+
+The register can also be the moving LFSR of `R110S` (`no-shuttle.md` 7):
+pop the inner cell, carry the parity outward *without writing* (two states
+that leave the cells alone), append it at the outer blank. Its attraction
+here is that the same carriers can cross the queue without scrambling it, so
+the far end of the queue sees a clean parity. The cost comes back
+elsewhere. The command is the register's inner cell (or its parity), the
+queue's parity is known after crossing the queue, and the two meet only at
+the gap; a state there that knows both is one of four cases (`pi`, `c`),
+which is two more states on two symbols, and the return is a fifth. Folding
+the act into the carriers' entries on `x` gives them only `pi`. Five states,
+the same as `PQ54`.
+
+So in every register family I can write down, `(4, 4)` is either short a
+job or runs `IPQ44`'s integrating queue. The `(4, 4)` question for register
+machines is IPQ44's system and its relatives with walls (section 3).
