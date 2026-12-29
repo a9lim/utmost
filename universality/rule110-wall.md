@@ -97,3 +97,41 @@ still close together).
 
 `C1 + F -> Ē + C2` turns the slow `F` that `W` makes out of a `D` into the
 table glider, at the price of turning the `C1` into a `C2`.
+
+## 3. The full two-glider catalog and what it rules out [ran]
+
+`catalog.py` (every relative placement; `catalog_1200.txt`,
+`catalog_movers_C.txt` hold the raw output, 2 s each). The lines that bear
+on a gadget at the wall:
+
+- **Right-movers against tape data.** `A + C1 -> F`, `A + C2 -> C1`,
+  `A + C3 -> C2` (one collision each, Cook's cross-product count `1`), and
+  every `D + C` is a single destructive collision (`B?, A's`). Since `A`
+  `(1,0)` and `D` `(2,1)` each have exactly one collision with `C2` `(1,1)`
+  and both destroy it, **nothing that moves right can cross Cook's tape**.
+  So the table stream cannot be made on the left (from the left front's
+  free `A` gun) and sent across; it has to be generated on the right, by a
+  finite autonomous structure between the tape and the wall. **[ran + hand]**
+- **Crossings that exist:** `Ē/C2`, `Ē/C1` (Cook's), `F/C1`, `F/C2`,
+  `A/Ē` (`A + Ē -> Ē A` in 12 of 18 placements, the other 6 give `E2`).
+- **No crossing between `D` and `F`.** `D1 + F` and `D2 + F` give `C?w12`,
+  `A2`, `B B A2 A2`, `G4`, ..., never `F D`. So a cavity between `W` (which
+  turns `D` into `F`) and a left mirror cannot hold more than one signal at
+  a time: two would have to cross.
+- **Converters into the table glider:** `C1 + F -> Ē C2`, `A + F -> Ē`
+  (15 of 18), `A + E3 -> Ē A`, `C2 + B̄ -> Ē`, `D2 + B -> Ē A`,
+  `C3 + E3 -> Ē D1`.
+- **Ratchet:** `A` turns `C3 -> C2 -> C1 -> F`, so `A`s pump a parked `C`
+  until it leaves as an `F`.
+- **The fast left-movers:** `C2 + B -> D1`, `C1 + B -> C2`, `C3 + B -> E1`,
+  `D1 + B -> E1`, `D2 + B -> Ē A`.
+
+**Parity [hand].** `W` is the odd class and stays odd only by absorbing even
+total width, so a cycle `R -> W -> L` has `R - L` even. A stationary gadget
+that is periodic (same cells, same place, up to a time shift) must emit an
+even total width per period, since the ether next to it on the left is
+shifted by what it has emitted, and a time shift moves the phase at a fixed
+cell by 4, an even amount. Every `E`-family glider has odd width (`Ē` 7,
+`E^n` `5 13 7 1 9`), so a gun emits an even number of them per period. For
+the cavity this means a mirror that turns `L` back into `R` and leaks one
+`Ē` per round trip is impossible; it has to leak two (or an even number).

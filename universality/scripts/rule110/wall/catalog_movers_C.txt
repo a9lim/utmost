@@ -1,0 +1,9 @@
+A + C1: F x18
+A + C2: C1 x18
+A + C3: C2 x18
+D1 + C1: B?w10 A4 x60
+D1 + C2: B?w2 A A x60
+D1 + C3: B?w2 A x60
+D2 + C1: B?w2 A A x60
+D2 + C2: B?w2 A x60
+D2 + C3: B?w10 A x60

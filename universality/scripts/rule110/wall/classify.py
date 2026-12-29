@@ -36,6 +36,8 @@ def width_of(s):
     """Cook width of the stuff in word s (ether at both ends)."""
     pl = phase_of(s[:14])
     pr = phase_of(s[-14:])
+    if pl is None or pr is None:
+        return None
     return ((pl + len(s) - 14) - pr) % 14
 
 
@@ -53,6 +55,8 @@ NAMED = {('C', 9): 'C1', ('C', 3): 'C2', ('C', 11): 'C3', ('D', 11): 'D1',
 
 def classify_word(s):
     w = width_of(s)
+    if w is None:
+        return ['??']
     for fam, p, d in FAMILIES:
         if len(s) < 120 and is_periodic(s, p, d):
             if fam == 'A':
