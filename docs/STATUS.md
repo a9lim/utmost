@@ -874,6 +874,22 @@ a halt would need one more entry.
 `Universality/R110.lean` proves that `R110F`, a `(4, 3)` table, runs Rule
 110 exactly on finite rows.
 
+**Where it stands (2026-12-29).** Every route tried today closed, and the
+closures share one reason, stated as conjecture Q in
+[`rule110-map.md`](../universality/rule110-map.md) §4 (now current-only).
+Q says every finite row becomes a feed-forward chain of periodic engines
+with only their own streams between them; if it holds, `eventD` is
+decidable on `R110F` rows and `Universal eventD` can't come this way. Of
+its four pieces, free gliders settling is proved for the 33-type clean
+model, objects in streams settle over the clean model, no known engine
+can be steered from outside (a far-field lemma: a signal crossing a
+stream reaches the engine in one of finitely many states, whatever the
+distance), and no breeders were found. Q is firm for known objects and an
+even bet at best for Rule 110 as a whole, since searches for new objects
+stop at widths 27–31 and periods 36–41. The strongest route left is a
+slow or stationary gun emitting left-movers, which would reopen Cook's
+layout; it is the least-searched object.
+
 - **The halting event.** The event is `eventD`: a `D` glider reaching the
   ether's period-7 wall, seen as a row ending `0 1 1` whose next row's
   final run of `1`s has `0 0` in front. `A` gliders never make it.
