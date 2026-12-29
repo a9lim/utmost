@@ -137,23 +137,35 @@ fn search_exempting(
                     let span: usize = span.to_string_lossy().parse().unwrap_or(10);
                     let (mut inside, mut reach, mut stray) = (0u64, 0u64, 0u64);
                     let mut shown = 0;
-                    decide::for_each_start(table.m as usize, table.n as usize, span, |q, cells, h| {
-                        if !closure.contains(q, cells, h) || cert.contains(q, cells, h) {
-                            return;
-                        }
-                        inside += 1;
-                        match decide::fate(table, &cert, q, cells, h, 100_000) {
-                            decide::Fate::Absorbed(_) => reach += 1,
-                            f => {
-                                stray += 1;
-                                if shown < 20 {
-                                    shown += 1;
-                                    let w: String = cells.iter().map(|c| char::from(b'0' + c)).collect();
-                                    eprintln!("  stray {} {} head {} {:?}", (b'A' + q as u8) as char, w, h, f);
+                    decide::for_each_start(
+                        table.m as usize,
+                        table.n as usize,
+                        span,
+                        |q, cells, h| {
+                            if !closure.contains(q, cells, h) || cert.contains(q, cells, h) {
+                                return;
+                            }
+                            inside += 1;
+                            match decide::fate(table, &cert, q, cells, h, 100_000) {
+                                decide::Fate::Absorbed(_) => reach += 1,
+                                f => {
+                                    stray += 1;
+                                    if shown < 20 {
+                                        shown += 1;
+                                        let w: String =
+                                            cells.iter().map(|c| char::from(b'0' + c)).collect();
+                                        eprintln!(
+                                            "  stray {} {} head {} {:?}",
+                                            (b'A' + q as u8) as char,
+                                            w,
+                                            h,
+                                            f
+                                        );
+                                    }
                                 }
                             }
-                        }
-                    });
+                        },
+                    );
                     eprintln!("within audit to span {span}: {inside} in the set, {reach} reach the closed set, {stray} do not");
                 }
                 Mitm {
@@ -199,7 +211,11 @@ fn search_exempting(
                         .map(|((&x, &v), &a)| x && v && !a)
                         .collect();
                     let nreach = reached.iter().filter(|&&x| x).count();
-                    let again = reached.iter().zip(&starts).filter(|&(&x, &y)| x && y).count();
+                    let again = reached
+                        .iter()
+                        .zip(&starts)
+                        .filter(|&(&x, &y)| x && y)
+                        .count();
                     eprintln!(
                         "chain round {round}: {} start classes, {} classes reached, {nreach} exempt classes reached outside the closed set, {again} of them start classes",
                         starts.iter().filter(|&&x| x).count(),
@@ -1392,6 +1408,14 @@ fn one(
         return Err(format!(
             "{spec} has no halting transition, so it never halts and needs no rank"
         ));
+    }
+    if lean.is_some()
+        && (std::env::var_os("UTMOST_RANK_WITHIN").is_some()
+            || std::env::var_os("UTMOST_RANK_CHAIN").is_some())
+    {
+        // The emitted theorem would take the exempted classes (here the
+        // complement of a closure) as configurations that settle.
+        return Err("UTMOST_RANK_WITHIN and UTMOST_RANK_CHAIN have no Lean emission".into());
     }
     let clock = Instant::now();
     let given = pattern::parse_all(table.m as usize, table.n as usize, exempt)?;

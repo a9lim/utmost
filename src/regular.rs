@@ -1695,6 +1695,34 @@ mod tests {
         }
     }
 
+    /// The forward closure of a closed set's own classes is the set, and the
+    /// closure of the blank start class lies inside any closed set holding it.
+    #[test]
+    fn forward_closure_of_a_closed_set_is_itself() {
+        for spec in ["1LB1RB---_2RA0LB1LB", "---0LA1RB_2RB1LA0LB"] {
+            let t = table(spec);
+            let mut c = Mitm::over(2, 3, Side::window(3, 2), Side::window(3, 2));
+            c.mark_greatest_closed(&t);
+            let empty = Mitm {
+                nonhalt: vec![false; c.nonhalt.len()],
+                ..c.clone()
+            };
+            assert_eq!(
+                c.forward_closure(&t, &empty).unwrap().nonhalt,
+                c.nonhalt,
+                "{spec}"
+            );
+            let i = c.idx(0, 0, 0, 0);
+            if c.nonhalt[i] {
+                let mut start = empty.clone();
+                start.nonhalt[i] = true;
+                let cl = start.forward_closure(&t, &empty).unwrap();
+                assert!(cl.check(&t), "{spec}");
+                assert!(cl.nonhalt.iter().zip(&c.nonhalt).all(|(&x, &y)| !x || y));
+            }
+        }
+    }
+
     /// A configuration that halts has no closure at any window.
     #[test]
     fn local_closure_refuses_halting_runs() {
