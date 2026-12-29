@@ -468,10 +468,27 @@ Logs: [`decidability/targets/4x2-structure.md`](../decidability/targets/4x2-stru
   every sampled run stays within 4 cells left and 2 right of its input, so
   a potential that never rises and bounds the tape (Yokoyama's shape),
   then a finite simulation, is the proof to try.
+- **Bigger tail languages** ([`4x2-tails.md`](../decidability/targets/4x2-tails.md)):
+  on three category-c sides the tail language is regular but has 42
+  Nerode classes, past the 14 the T lane's learner reached; computed
+  exactly (a C closure to 34–50 cells) and used as `Extent`'s classes it
+  passes (`docket4x2/tailccert.py`, `data/4x2-tailc-proved.tsv`, `lake
+  build ExtentTailCBatch`, 10 GB; `propext`, `Quot.sound`), 2 new:
+  **134** once folded in (N 50, AT 42, A 32, T 10). Of category c, 2 sides
+  have regular, visit-closed tails that `Extent`'s table still can't keep
+  closed (it checks a second sub-visit on every word of the abstract key,
+  not the words the first leaves), and 7 show no regular language to 46
+  cells (budget-type: the top length bounded by a count of blocks deeper
+  down), which fits a one-counter language. Asking calls only not to raise
+  the measure, with a stop at a nested repeat of (state, word), passes
+  `---0LB_1LC0LC_1LA0RD_1RD1RC` R and `1LB---_0LC0LA_1LA0RD_1RC0RC` R (sound
+  by hand: an infinite chain of non-rising calls repeats a (state, word));
+  not yet a Lean family. On category d the tail languages are tiny (3 to 5
+  classes) and 35 of 37 fail on a sub-visit after unbounded growth.
 - **Next steps:**
-  1. Settle the holes (282 in the class theorem, 136 once the 146 of the
-     refine, counted-run, tail, growth, escape, everywhere, sweep and
-     counter batches and the three restored-search ranks are folded in): the rounds and the bouncers
+  1. Settle the holes (282 in the class theorem, 134 once the 148 of the
+     refine, counted-run, tail, growth, escape, everywhere, sweep, counter
+     and tail-c batches and the three restored-search ranks are folded in): the rounds and the bouncers
      whose walk step converts a whole run (a top-run component, a
      shift-rule family), hidden gliders, the sides whose visits never end,
      and the holes in neither group.
