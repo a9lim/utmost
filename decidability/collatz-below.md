@@ -183,3 +183,11 @@ left to the holes lanes. Scripts in `decidability/collatz-below/`. Marks:
 - `segcheck.c` [ran]: M1, M2, M3 checked segment by segment for every
   n = 2 … 3000 (S(n) reaches an allowed S form; 5.6–9.0 × 10^9 steps):
   no failure.
+- HALTK = 4 [ran, jobe]: 1,899 five-state cores (they now have to halt
+  from S(4), so the halt sits in the core), 146 with an unread entry;
+  extended to six states: nothing.
+- Madison's `(7, 2)` through `segcheck` for n = 2 … 3000: no failure
+  (1.5 × 10^11 steps; her S forms come only after halvings, so segments
+  are long). Positive control for the checker.
+- Running on jobe: HALTK = 8 cores (half done), six-state halving cores
+  with exactly 10 entries (MAXDEF = 10, four shares).
