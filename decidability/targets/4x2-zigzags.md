@@ -319,3 +319,55 @@ extent (20,000 phases of span up to 30; 2.43 times over 4,000 of span up to 60),
 What is left is a proof of a linear bound like this, or a measure on rounds that sees the
 nesting. With it, T22 would follow as T23 does: the lexicographic rise of §6 below that bound.
 
+
+## 11. T22: after the first growth a round never reads past its own turn (zigzags3 lane) [hand, ran]
+
+Scripts `../docket4x2/zigzags3/` (cited as `zz3/`): `t22.py` (helpers), `roundmodel.py` (the
+round map below, checked against the machine), `roundcheck.py`.
+
+**No length bound is needed.** Call a configuration *clean* when `A` is on a slot with only `0 1`
+then blanks to its right, and `L = x ++ 1 1 ++ L'` (`x` between the slot and the barrier). The
+left sweep parses `x = tokL ts ++ 0 0 ++ x₂` (or reaches the barrier, or halts). Claim: the run
+from `clean(x)` reaches `clean(tokL ts₂ ++ x₂)` for an explicit `ts₂`, never reading `x₂` on the
+way. So after the first growth a phase is a sequence of *rounds*, each consuming the part of `x`
+up to its first `0 0` and leaving fresh tokens in its place, and the outer measure is `|x₂|`,
+which falls by at least 2 a round, as in T23's `main` with the barrier. The extent grows a few
+cells a round; nothing bounds it in advance and nothing has to.
+
+The round, by the shape of `ts` (`forms`, eats isolated):
+
+- (a) `ts = blk^k`: the clean growth, `x₂' = tokL blk^(k+1)` (one cycle).
+- (b) `ts = eat blk^k`: one cycle to `0 0 0 0 (010)^(k+1) x₂` (the right sweep reads `0 0 1` then
+  four blanks, `tb`), then two clean growths: `ts₂ = blk^(k+3)`.
+- (c) `ts = pre ++ [blk, eat] ++ blk^m` (case (i)): the break leaves `L = 0 0 ++ Y`,
+  `Y = (010)^(m+1) x₂`, `R = 0 ψ(pre) 0 1`. The wall is then read from the end of `pre`
+  (nearest the break) by a two-mode transducer, `L = 0 0 Y` (normal) or `1 0 0 Y` (eat mode),
+  each step prepending tokens to `Y`:
+
+  | mode | wall reads | cycles | prepends | mode after |
+  | --- | --- | --- | --- | --- |
+  | normal | `blk` | 1 (`001→000`, `t1`) | `blk` | normal |
+  | normal | `eat` then `blk` | 1 (`0001→0010`, `t1`) | `blk` | eat |
+  | eat | `blk` | 1 (eat, turn, `0001→0010`, `t1`) | `blk` | eat |
+  | eat | `eat` then `blk` | 2 (`tb`, then `011→010`, `t1`) | `eat blk` | eat |
+
+  and it ends, with `R = 0 1`, in `E1 = 0 0 0 0 0 1 0` (normal, wall empty), `E2 = 0 0 1 0 0 0 1 0`
+  (normal with a last `eat`, or eat mode with the wall empty) or `E3 = 0 0 1 0 0 1 0 1 0` (eat
+  mode, a last `eat`). These resolve in a few rounds of their own to `blk^3`, `blk^5` and
+  `blk^4 eat blk` before `Y`. So `ts₂ = res ++ out ++ blk^(m+1)`.
+
+Checked: the round map against the machine on 20,000 random clean states (6,297 (a), 5,972 (b),
+4,477 (c), every target clean state reached; `zz3/roundmodel.py`), and iterated to the end of
+the phase on 5,000 more, outcomes identical and at most `|x| / 2` rounds (`zz3/roundcheck.py`).
+
+The "nested rounds" of §10 are the endpieces: `E2` and `E3` hold a `blk eat` that breaks again,
+one or two rounds right of the round's own break, and then resolve. The 741 shapes are the many
+token lists `out` a wall can leave; every one is a token list, so the next round's left sweep
+reads straight through it into `x₂`.
+
+**Before the first growth** nothing changes from §10: T23's `pre` measure (`2^K − val K w`, the
+extent `≤ K`) carries over once the right sweep has the three new tokens, and the cycles of a wall
+in this stage are just more `pre` cycles. A `tb` past the last 1 is a growth like a `t0` there,
+and both leave `R = 0 1`, a clean configuration. So the Lean proof is T23's with `clean` and
+`glider` replaced by the round induction on `|x₂|`, an inner induction on the wall, and the
+three endpieces.
