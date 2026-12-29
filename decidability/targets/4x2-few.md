@@ -525,8 +525,9 @@ earlier reach, and write `M_k` for the running maximum.
   The windows after a record all have tail `| 1` (the reach cell is 0, the cell left of it 1).
   Their first gap is `2, 6, 10, 14` or `18` (`imgs.py`; `(4j + 2, …)` and `(2, 3, …)`, as the
   tower predicts). Non-records come only from windows whose first odd gap closes a prefix
-  `(4j + 2, odd)` or `(6, 2^i, 3, …)`. From `(2, 3, 2, …)` every pass halts (above), and from
-  `(10, 2, …)` and `(6, 2, 2, 3, …)` the cascade has to launch, and the launch goes past `M`.
+  `(4j + 2, odd)` or `(6, 2^i, 3, …)`. From `(2, 3, 2, …)` every pass halts (above). From `(10, 2, …)` and
+  `(6, 2, 2, 3, …)` the next pass ended or was a record in every run seen, the one exception
+  being `(6, 2, 2, 3, 2, 2 | 2)` [ran, not proved].
 - **What is open [open].** A paper proof of the streak bound needs the set of windows a record
   can leave, which is a statement about the cascade over an arbitrary `U`. The table above is
   the target. No proof of it yet, and no Lean.
