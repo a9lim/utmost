@@ -103,3 +103,25 @@ sweep by induction on the word, with `erase` for a token's 1s), `visit`, `strip`
 classes (left class 0 blank, right class 2 the half-tapes `0 1 0 ...`). `lake build GrowingBatch`
 17 jobs, 1.4 s wall; `decided` on `[propext, Quot.sound]`; `code_eq : machine.code = 4107856675`
 by `decide +kernel`, the hole's code in `4x2-holes.tsv`. **#39 closed.**
+
+## 3. Do the sampled fits exist at all on every word? An exhaustive LP [ran]
+
+The weights vsurvey prints are the 12 largest, at 3 significant figures, so §1's failures on
+#24 (rises of 0.1) could be truncation. `tier/lpcheck.py RANK N` asks the question exactly: one
+LP over every distinct stripped visit pair from every exempt word of up to `N` cells, in
+vmeasure's own family (len, ones, bigrams, trigrams at weight >= 0, one-hots of the first 1-4
+cells free), with the fit's strip.
+
+| rank | strip | N = 12 | 14 | 15 | 16 |
+|---|---|---|---|---|---|
+| #22 | `(0100)*` | level found | level found | **none** (17,192 pairs) | none (34,415) |
+| #24 | `(00010)*` | found | found | found | **none** (38,249) |
+| #39 | `(001)*` | | | | found: `2 len + 4 pre1 + 4 pre011 + 4 pre0000 - 5 pre000` |
+
+So for #22 and #24 no single level of that family falls on every visit, from 15 and 16 cells
+on; the 600 sampled runs (8, 16 and 32 random cells) missed the words that break it, which have
+long blank runs. The levels the LP finds at 12 and 14 cells differ from each other and from the
+sampled fit, a sign of a family fitting a finite set rather than a measure. For the tooling: a
+sampled one-level fit was right on one of three here; an exhaustive check to ~16 cells (seconds
+to a minute each) separates them. term2's §9 (on main) adds the reason for #22: no measure
+additive over gap values falls even on its clean visits, so a measure has to see positions.
