@@ -255,10 +255,15 @@ Quot.sound]`.
 `0LA1LB_1RC0LC_1LA0RD_1RB---` is the translated-cycler example that the
 bouncers lane's §10 says no split or window enlarges. The frame patterns do,
 because the side automata come to know the alignment of the zeros.
-`utmost rank 4 2 --certs` without `--no-search` runs a rank search on every
-machine that has no certificate, all 56 million of them. `dfsweep.py
---emit` passes `--no-search`. (`bsweep.py --emit` does not; I have not
-checked whether that costs it anything with `--split-out`.)
+`utmost rank 4 2 --certs F` without `--split-out` or `--no-search` is the
+class-run form, and it runs a rank search on every machine with no
+certificate (all 56 million). The emit form, `--certs F --split-out P --lean
+M --lean-root R`, used by `bsweep.py`, `evsweep.py` and the rest, doesn't
+search (main's correction). `dfsweep.py --emit` passes `--no-search` as
+well, which is harmless.
+
+Against main: `0LB---_0LC0RD_1RD1LC_1LA1RB` is also in
+`4x2-counter-proved.tsv` (CounterBatch), so 5 of the 6 are new.
 
 The answer to the format question, then. The format carries these ranks as
 it stands. Lexicographic levels already let lower levels reset when a
