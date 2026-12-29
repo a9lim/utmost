@@ -171,3 +171,14 @@ whose learnt sets are large (100+ states a side) leave thousands to 122,121.
   `D:1101[0] -> C`. That is the counter's increment loop, which wants a counter
   level (digit values, as H5's `4x2-frontier.md` §4-5) rather than token
   parities; token sides plus that LP is the likely route, for the h6 lane.
+
+**Pass 2** (the 28 at 300 or fewer, less M6 and M7, whose `evtc` sets lack
+their gliders; variants `3.1.0 / 3.1.1`, `3.1.1 / 3.1.0`, `4.1.0 / 3.1.0`,
+`3.1.0 / 4.1.0`, 150 s each; stopped after 31 tries on 9 machines): none
+ranks, and the leftovers move only a little between variants (H6 15-17;
+`0LA1LB_1RC0LC_0LA0RD_1RB---` 18-24; `0LB---_0LC1LA_1RD0LA_0RC0RD` 24-37;
+`1LA1LB_0LC---_1LA0RD_0RC1RC` 30-51; `0LA1LB_1RC0LA_0LA0RD_1RB---` 46-118).
+The search stops early on these, out of level shapes rather than time, so
+the memory is not what they lack. The 18 of `0LA1LB_1RC0LC_0LA0RD_1RB---`
+are one loop: `B` turning at `B:...101[0]011101`, `C` and `D` steps of the
+same sweep, `A:[1]011101`. Its leftover classes mix halting and long runs.
