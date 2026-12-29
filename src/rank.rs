@@ -1150,6 +1150,75 @@ pub fn search(c: &Mitm, table: &Table, effort: &Effort) -> Found {
     found
 }
 
+/// The level that makes a sweep rank a rank: on every transition
+/// [`sweep_ok`] allows it is strict, so appended to the levels of a sweep
+/// rank it gives a list that [`check`] passes. Dimension 3. A half-tape is
+/// read, from its far end, into `(1, seen, ext)`: whether a nonblank cell has
+/// been read, and the extent (cells up to the last nonblank). A class that
+/// moves right is worth `ext` of its head cell and right half-tape, one that
+/// moves left the same on the left; a step that keeps its direction off the
+/// frontier lowers that by one. Where the half-tape beyond has a side state
+/// other than 0 it is not blank, so `seen` is `1` there and the matrices use
+/// the constant coordinate in its place, which is what makes the step strict
+/// at entry `(0, 0)`.
+pub fn frontier_level(c: &Mitm, table: &Table) -> Level {
+    let (m, n, kl, kr) = (c.m, c.n, c.kl, c.kr);
+    let d = 3usize;
+    // Rows are the new coordinates (one, seen, ext) as sums of the old.
+    let m1: [u32; 9] = [1, 0, 0, 1, 0, 0, 1, 0, 1];
+    let m0: [u32; 9] = [1, 0, 0, 0, 1, 0, 0, 1, 1];
+    let tr = |a: &[u32; 9]| {
+        let mut t = [0u32; 9];
+        for i in 0..3 {
+            for j in 0..3 {
+                t[i * 3 + j] = a[j * 3 + i];
+            }
+        }
+        t
+    };
+    let mut lv = Level::blank(c, d);
+    for b in 0..kr {
+        for x in 0..n {
+            let mat = if x == 0 && b == 0 { &m0 } else { &m1 };
+            let off = (b * n + x) * 9;
+            lv.ar[off..off + 9].copy_from_slice(mat);
+        }
+    }
+    for a in 0..kl {
+        for x in 0..n {
+            let mat = if x == 0 && a == 0 { tr(&m0) } else { tr(&m1) };
+            let off = (a * n + x) * 9;
+            lv.al[off..off + 9].copy_from_slice(&mat);
+        }
+    }
+    for a in 0..kl {
+        for q in 0..m {
+            for s in 0..n {
+                let Action::Step { dir, .. } = Table::decode(table.m, table.cells[q * n + s]) else {
+                    continue;
+                };
+                for b in 0..kr {
+                    let off = ((((a * m + q) * n + s) * kr) + b) * 9;
+                    let w = &mut lv.w[off..off + 9];
+                    match dir {
+                        Dir::Right => {
+                            let row = if s == 0 && b == 0 { [0, 1, 1] } else { [1, 0, 1] };
+                            w[0..3].copy_from_slice(&row);
+                        }
+                        Dir::Left => {
+                            let col = if s == 0 && a == 0 { [0, 1, 1] } else { [1, 0, 1] };
+                            for i in 0..3 {
+                                w[i * 3] = col[i];
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+    lv
+}
+
 /// [`search`] for a sweep rank: the levels have to be weak on every live
 /// transition, as before, but only the transitions [`sweep_ok`] does not
 /// allow have to become strict. The search ends when none of those is left.
@@ -1205,6 +1274,16 @@ pub fn search_sweep(c: &Mitm, table: &Table, effort: &Effort) -> Found {
         }
     }
     let remaining = required(&live);
+    if remaining == 0 {
+        // The sweeps fall at the frontier level, which makes this a rank.
+        let f = frontier_level(c, table);
+        let before = live.len();
+        live.retain(|t| f.fall(t) != Fall::Strict);
+        assert!(live.is_empty(), "the frontier level leaves a sweep transition");
+        levels.push(f);
+        origins.push(Origin::Free);
+        removed.push(before);
+    }
     let found = Found {
         levels,
         origins,
@@ -1215,8 +1294,8 @@ pub fn search_sweep(c: &Mitm, table: &Table, effort: &Effort) -> Found {
     };
     if found.complete() {
         assert!(
-            check_sweep(c, table, &found.levels),
-            "a complete sweep rank fails its check"
+            check(c, table, &found.levels),
+            "a sweep rank with its frontier level fails the rank check"
         );
     }
     if std::env::var_os("UTMOST_RANK_DUMP").is_some() {
