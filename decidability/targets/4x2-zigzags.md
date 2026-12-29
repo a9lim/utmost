@@ -591,10 +591,11 @@ left of it and `−` otherwise).
 
 So the passed units of A and B move into `U` (the unit walls right of `x'`), the right sweep crosses
 `11` blocks only in C and D, and those blocks keep their shape (`ω` of a `11` block in `U` equals `ω`
-of the `00` block it becomes in `P`). That is where a hand proof can split: per-unit terms (each `≤ 0`:
-an LB1 unit goes from `ω = 4` to `2` or is deleted, an LC1 unit's result keeps `ω = 4`, a skipped
-`00` block loses its `P` bonus), the turn's local change, R1, and the two boundary terms (`c` and the
-first-wall indicator).
+of the `00` block it becomes in `P`). That is where a hand proof would split [hand, not yet checked case by case]:
+per-unit terms (an isolated LB1 unit goes from `ω = 4` to `2` in `U`, or is deleted; an LC1 unit's
+result keeps `ω = 4`; a skipped `00` block loses its `P` bonus; merges, when a unit's result lands
+beside the next block, are the cases to watch), the turn's local change, R1, and the two boundary
+terms (`c` and the first-wall indicator).
 
 **What is open.** (1) A hand proof of the one-cycle claim: a case split on the left sweep's units
 (LB1 singletons, LC1 pairs with their skip), the turn, and the right sweep's crossed `11` blocks, with
