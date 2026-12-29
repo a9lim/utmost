@@ -24,7 +24,7 @@ Last updated: 2026-12-28.
   `U★`, `(4, 5)` `U✓`, `(3, 8)` `U★`, `(2, 13)` `U✓`. All 138 universal
   cells of the square are Lean-verified or implied by one.
 - **Builds:**
-  - `cd lean && lake build`: 204 jobs, no Mathlib, no `sorry`.
+  - `cd lean && lake build`: 205 jobs, no Mathlib, no `sorry`.
   - `cd lean-upstream && lake exe cache get && lake build`: 2,699 jobs with
     Mathlib. This checks `(13, 2)` by its author's proof and joins `(5, 4)`
     to that proof.
@@ -330,7 +330,20 @@ By group (`4x2-holes-groups.tsv`) they are N 12, AT 35, A 10 and T 7.
     mirror image); it holds on 30 of the 69 holes then open, #11, #12 and
     T20 among them, and on each the tape read from its far end falls
     lexicographically at every visit, so a chain of visits is finite once
-    passes keep returning below a fixed cell. #1 and #5 return at most 4 times at 20–80 cells. #1 ranks (59
+    passes keep returning below a fixed cell. That general part is now in
+    Lean, in the default build (`lean/Utmost/LowCell.lean`: `lowest`,
+    `isolated`, `window_falls`, `descent` and their mirrors, all
+    `[propext, Quot.sound]`); `descent` takes a visit predicate and a
+    settling predicate and gives that every visit settles once each
+    either settles or makes a pass whose lowest cell is below a fixed `z`.
+    For #12 the lowcell lane (`4x2-few.md`) found an exact potential
+    `Ψ = Σ f(i) 2^-i − κ(q) 2^-p` that falls at every step, so a run that
+    never halts or reaches `z` drifts right for good and leaves a blank-left
+    configuration in `D:[1]1.*`. So #12 reduces to *Claim N*: every such
+    configuration halts or enters evtc's 26 patterns (true on all 262,144
+    to span 20, slowest 418 steps; the right part's length never rises
+    between left-end configurations). Claim N would decide #12 by
+    `machineDecidedBy_of_reaches` with no rank at all. #1 and #5 return at most 4 times at 20–80 cells. #1 ranks (59
     levels, 4.9 s) with only five visit classes exempt,
     `B:[0]011(01101010|01101101|1010101|10110101|10110110).*`; two enter
     the closed set at once, one maps to another in 74 steps without
