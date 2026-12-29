@@ -203,3 +203,50 @@ over 20,000 random starts of 1-40 cells, and `gl3/mac.py` agrees with the lane's
 - The glider `(1, 4, G, ...)` eats a top entry `r >= 1` of `R` one cell a step (`G += 1`); at `(0, r2)`
   it leaves `(1, r2+1, 4, G+1, ...)`. If `r2` was a push (even), the next two O steps put `r2`
   back and push a `2`: `(1^(r2/2), 5, ...)`, then `(1, 1, ...)` with `R = (r2, 2, ...)`.
+
+### 9. Excursions, read prefixes and wakes [hand] [ran]
+
+An *excursion* is the run from one E event (`R = ()` or `(0)` at a turn) to the next. Each is
+finite: the width is fixed inside it (the wall moves only at its end) and every step lowers the
+tape lexicographically (§4). So `MacroE0`/`MacroE1` say exactly that there are finitely many
+excursions.
+
+An excursion from `(L, R)` reads entries of `L` as `k` down to some depth; call the entries down
+to the deepest one read its *read prefix* `P`. The entry after `P` is at most bumped (`g+1`) or
+merged (`2m+2+g`), never read, so the excursion and its result depend on `P` alone, and its
+result is `Q ++ (bumped next entry) ++ (rest of L untouched)`. Call `Q` the excursion's *wake*.
+Since `L` is processed cells above junk, an excursion that reads into the junk has the whole
+processed region inside `P`, so after it the processed region is exactly its wake.
+
+**Streak claim** [ran]. After any excursion that returns (reads exactly `P`, wake `Q`), at most
+two further excursions stay inside `Q`, and when there are two, the run is on its way to the
+wall cycler (`(1, 2m+2, ...)` then `(1, 4, ...)`). Checked:
+
+- exhaustively over every read prefix up to 20 cells, both E forms, a sentinel entry after `P`
+  marking the boundary (`gl3/streak.py`): streaks 0, 1 or 2; every streak of 2 ends in `cyc`;
+- on 20,000 random runs of 40-200 cells (`gl3/junk3.py`, `gl3/ponly.py`): the processed-only
+  continuation from every E visit makes at most 2 wall moves, at most 1 if it reaches the
+  boundary.
+
+If the claim holds for every `P`, both lemmas follow: each excursion that leaves its predecessor's
+wake reads at least one more input entry, so there are at most `3 (n + 1)` excursions from an
+input of `n` gaps, and each is finite. This replaces "junk is eaten every other visit" (§4) by a
+statement about one excursion's wake and the next two, with no history in it.
+
+What the wakes look like (§9 data, `gl3/outs2.py`, `gl3/retmap.py`): their tops are few —
+`(1, S+c)` (the next excursion reads the boundary at once), `(1, e, 1^j)` and `(1, 1, e, 1^j)`
+(even `e >= 4`: case (a), on to the cycler), `(1, 2, 4, 2, ...)` (case (b), then (a)),
+`(1, 2j+1, 4, ...)`, `(1, 1, 2j+1, 4, ...)` and a few more — but the tails below the top are
+varied (the number of wake shapes grows about 1.5x per cell), and some streak excursions read 15
+entries deep. The one non-trivial streak step seen is
+
+```
+(1, 2j+1, 4, 2c+1, t1, ...)  ->  (1, 3, 4, 2j, t1+2, ...)          c = 1
+                              ->  (1, 3, 4, 2j, 2, 1^(c-2), t1+1, ...)   c >= 2
+```
+
+and from `(1, 3, 4, 2j, W)` the next excursion goes `(1,5,2j,W) [2]`, `(1,1,2j+1,W) [2,2]`,
+`(1^j, W1+1, ...) [4,2,2]` into `W`. There a glider round eats the `4`, pops `(0, 2)`, decrements
+the entry below, and two O steps rebuild `(2, 2)` on top: `R = header (4, 2) ++ base`, the base
+acting as a counter (`(2)`, `(2,1)`, `(2,1,1)`, ...) that the turn has to outrun to the boundary.
+Why it always does is the open part; that race is where a proof of the claim has to live.
