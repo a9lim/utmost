@@ -237,3 +237,40 @@ decidability/data/4x2-walka-proved.tsv lean`, then `lake build WalkABatch`):
 peak RSS. `#print axioms` on all four `decided` theorems gives `[propext,
 Quot.sound]`. Each is `MachineDecidedBy machine decider` by
 `machineDecidedBy_of_rank`. [lean]
+
+### 8. What the residue patterns leave [ran, hand, open]
+
+Pass 1 (`b90`) left 63 of the 75. Pass 2 (scratch `pass2.py`: the two
+generic winners, blocks mod 3, a pattern plus the one-cell window, the
+shape on both halves, the third shape, two shapes at once; 120 to 150 s a
+try on jobe) finished 5 of them with no rank before I stopped it. The
+nearest was `---0LB_1LC1RB_0LD1RD_1LA0RB` L, at 12 transitions left. The
+defects lane's frame sets had already run over all of these. [dead]
+
+The rest are not run-residue walks:
+
+- **Counters under a prefix.** `---1LB_1LA0LC_1LA0RD_1RC1RD` L, from
+  `D: (01)^7 0111`: the walk writes `(101)^k` next to the head, one block
+  per two steps, and below it a region that counts (`1111`, `10101`,
+  `0111`, ... between walls). Visit lengths grow with it (7 to 121 steps by
+  walk step 60). `---1LB_1LB0LC_1LA0RD_1RC1RD` L grows faster (walks of
+  3,205 at 28 cells), as do `1LA0LB_0LC0RD_0RA---_0RB1RD` and
+  `1LA0LB_1LC0RD_{0,1}LA---_0RB1RD` (3,700 or more, and some glide).
+  These look like the counters lane's material.
+- **Glider-dominated AT sides.** For example `---0LB_1LB0LC_1LA0RD_1RD1RC` L and
+  `---0LB_1LC0LC_1LA0RD_1RD1RC` L. Of 3,000 random words, about 1,750
+  glide, and the longest walk that ends has 1 or 2 steps
+  (`growth2.c`, scratch). What the A check lacks there is the glider's
+  boundary (section 1: the minimal glider prefixes `(10110)^j 111` are not
+  a class the reverse DFA can carry with a bounded prefix). It is not about
+  walk length.
+- **Bounded walks without glides.** `---0LB_1RC0LD_1RB0RB_0LA1LB` R (at
+  most 5 steps at every length) and `0LB---_1LC1RD_1LA0RD_1RB0RC` L (21).
+  Walks are bounded, but the set of words with at least one step has
+  residuals growing about like `2^n` (section 2), so no finite class
+  abstraction of the walk family is exact on them.
+
+Collatz watch, final: no round map with mixed expansion and contraction on
+any side I looked at. The bouncers' `k -> 3k/2 + 2` is applied at most once
+(the macro lane's section 1), and every rank found is a lexicographic
+measure.
