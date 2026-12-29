@@ -53,36 +53,53 @@ the next symbol of the sequence at each bounce. Details in the log.
 
 **Why the gun-borne program is not yet a table.** The gun frame freezes:
 gun plus payload repeats exactly every two gun periods (154 steps) once
-settled, for every payload tried, so every `A` leaving it carries the same
-summary of the whole content, period 2. Inside the stream nothing moves
-relative to the gun (every single glider locks, is turned into `Ebar`s
-that lock, or dies; `Ebar` pairs lock or annihilate). The payload can only
-be reached through its ends: the gun's `A`s from the inside, which cross
-every escort; left-movers from the outside, which lock at the outer end or
-annihilate with an `A`. Escort `i` cannot be reached by itself. So a
-gun-borne program can be written to but not read one entry at a time.
-**[ran + hand]**
+settled, for every payload tried (single escorts at six locks, three and
+five escorts, 1,200 random two- and three-object composites from eleven
+glider types, `cycscan.py`), so the `A`s leaving it form a period-2
+stream whatever the payload holds. Inside the stream nothing moves
+relative to the gun: every single glider locks, becomes `Ebar`s that
+lock, or dies; `Ebar` pairs lock or annihilate; a `C` downstream of
+escorts becomes one too (2,268 of 2,268, `plugscan.py`). **[ran]**
 
-**What is missing, stated exactly.** Every layout examined needs the
-same object, the far-side reflector: a structure that persists in a lit
-region (fed by the stream, or by what the computation sends) and turns
-what arrives into left-moving material, being restored each time. In the
-gun frame it is the cursor that would serialize the payload. In Cook's
-layout it is the table gun on the unpowered right. In the swapped layout
-it is the blank-maker at the tape's end; the tape locks onto any gun to
-its left and joins the frozen payload. In a table loop it is the
-turnaround at the back. The near side is cheap **[hand]**: a left-mover
-reaching the power stream absorbs `A`s, and the hole runs right at `2/3`. Every
-persistent driven structure found emits nothing leftward: the eaters `E3`,
-`E5`, `E8`, `F4`, the `C2`-loop plugs (no right-mover either when hit from
-the right, `reflect_survey.py`), locked escorts. A passive stationary
-mirror was not found either (wall lane: two-`C` mirrors, random cavities,
-SAT for stationary `E` emitters to width 40 at `T = 210`). The widths
-constrain it: `6k ≡ w (mod 14)` for `k` `A`s in and outgoing width `w`,
-so a reusable `A -> Ebar` converter takes `k ≡ 0 (mod 7)` per even number
-of `Ebar`s. **[hand, from the runs here and the catalog]** A single-glider
-search cannot settle it; what's left untested is composite reflectors
-and composite movers in the gun frame.
+What this does and doesn't show (sharpened by the adversarial read in the
+log). In general, a finite payload with no input is a finite-state
+system in the gun's frame, so its output is ultimately periodic; that
+part is a theorem but harmless, because a cyclic tag system reads its
+appendants in a fixed cyclic order and Cook's table *is* a periodic
+stream. The obstruction is that the period is 2: escorts behave as
+stateless filters. A payload that divided the gun's clock (period `p >
+2`, content chosen) would be a **programmable gun**, the table source the
+swap layout asks for on its left, and none of the composites tried is
+one. **[ran, for the objects tried; open in general]**
+
+**What is missing, stated exactly.** A programmable periodic source: a
+finite structure whose emitted stream has a long period with chosen
+content, in either direction. Three ways to get one, each needing one
+object the catalog lacks:
+
+- *A frequency divider in the gun's stream:* a payload with gun-frame
+  period above 2. Not among 1,200 small random composites. **[open]**
+- *A modulated gun:* a glider that delays or skips one of Cook's gun's
+  emissions and leaves it running. The dressings tried kill it (`E1`
+  ahead, a `C` ahead) or leave it unmodulated (`G1` ahead); wall lane.
+  **[open]**
+- *A cavity loop* (Durand-Lose's template): a signal bouncing between two
+  restored reflectors, emitting at each bounce. Two guns at one speed
+  give a restored hole-to-`B` mirror at fixed distance (see the log), but
+  the cavity has no output port, since nothing inside modulates either
+  gun. The other mirrors examined emit nothing leftward: the eaters `E3`,
+  `E5`, `E8`, `F4`, the `C2`-loop plugs hit from the right
+  (`reflect_survey.py`), locked escorts; and no passive stationary mirror
+  was found (wall lane: two-`C` mirrors, random cavities, SAT for
+  stationary `E` emitters to width 40 at `T = 210`). Width mod 14 makes a
+  reusable `A -> Ebar` converter take `7k` `A`s per even number of
+  `Ebar`s; even-width outputs (`B`, `8`) aren't constrained that way.
+  **[ran + hand]**
+
+A fourth route, computing "outward" in the gun frame like a one-way CA,
+needs a persistent object in the gun's stream with lab speed strictly
+between `-20/77` and `0`, and none is known (`C`s become escorts; the
+front's eaters live in the `A^5` stream). **[open]**
 
 **Two side results for other lanes.**
 
@@ -90,21 +107,20 @@ and composite movers in the gun frame.
   structure to its right: single `A`s (class `k = 2`, one per 107 steps at
   a fixed cell) instead of `A^5` objects, and `Ebar`s sent left (Cook's
   invisibles) lock onto it instead of meeting a raw stream. The cost: no
-  `C` survives in its stream: six `C2`s 101 cells apart, 400 behind the
-  gun, are three locked escorts by step 6,000 and stay so to 60,000
-  (`gunarr.py 60000 6000 0:400:C2 0:42:C2 ...`) **[ran]**, so a `C` tape
-  there is eaten and carried off, and the region can't be plugged by a
+  `C` survives in its stream, not even downstream of escorts (six `C2`s
+  101 cells apart become three escorts by step 6,000; 2,268 of 2,268 lit
+  in `plugscan.py`) **[ran]**, so a `C` tape there is eaten and carried
+  off, and neither the raw stream nor an escorted one can be plugged by a
   single `C` (eventD lane: 882 of 882 lit). The invisibles locking is
   **[hand]** from the escort runs (every `Ebar` placed behind the gun
-  locked). A
-  gun-powered halt channel needs a plug for the gun's stream, which no
-  single `C` gives.
+  locked).
 - *The obstruction-shaped statement that holds*: a finite row's program
-  either lives on a gun or is read finitely often (items 1–3), and a
-  gun-borne program is read only as a whole. So a finite-row construction
-  needs a reflector-like object that Rule 110's known catalog (single
-  gliders, pairs, Cook's gun and its dressings) does not contain. That is
-  not a proof of non-universality; composites are open.
+  either lives on a gun or is read finitely often (items 1–3), and with
+  the parts known today a gun-borne program emits only a period-2 stream.
+  So a finite-row construction needs one of the objects listed above,
+  none of which is in Rule 110's known catalog (single gliders, pairs,
+  Cook's gun, its dressings, small composites in its stream). That is not
+  a proof of non-universality; larger composites are open.
 
 ## Log (appended as work proceeds)
 
@@ -267,4 +283,4 @@ and composite movers in the gun frame.
     becomes an escort (2,268 of 2,268 above).
   Points not taken: Gemini's suggestion that `D + B -> Ebar + A` gives a
   left-side counter for the gun's `B` stream needs restoration that `B`s
-  don't give (`C + B` destroys every `C`, wall lane §5).
+  don't give (`C + B` destroys every `C`, wall notes, "Why only `E`s leftward").
