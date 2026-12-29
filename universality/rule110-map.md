@@ -75,10 +75,15 @@ Where a mark cites a lane, the status is that lane's.
     classes, otherwise through the receiver loop that creeps back as `E8`
     (306 of 306 dead by 160,000 steps).
   - There is no breeder among 3,000 junk-made converters.
-  - The compound model's 45 type-level loops (seeds up to length 3) all run
-    through one core collision. Rule 110 runs that core for at most about
-    one and a half turns, with its free glider (an `F`) at every phase and
-    0–600 cells away.
+  - The compound model's type-level loops (59 from seeds up to length 3;
+    an earlier count of 45, all through one core collision, missed pure
+    cycles). Followed under exact phases at every placement, all but one
+    die within a turn. The survivor, a `C3` cavity, is real in Rule 110,
+    is born from three free gliders, and lives `6 + v_3(z)` bounces, `z`
+    its width over 2,916 cells: it settles at every placement but bounds
+    no event count by `n` (`rule110-finite.md`, "Q1 beyond T1").
+  - Q1 holds with an exact certificate for T2, T1 plus the compounds
+    `A_w12n21` and `A_w4n12` (about `147 n²` events).
   - The rom lane's two by-products are one-shot: each use moves one of
     its chars.
 - **The strongest remaining route (§5)** is a slow or stationary gun
@@ -89,9 +94,9 @@ Where a mark cites a lane, the status is that lane's.
     ruled out only for `A`/`B`-family streams at `P ≤ 36`, and slow guns
     haven't been searched at all.
   - Finding one is a de Bruijn job sized for jobe, not reasoning.
-  - The reasoning-sized piece is the impossibility side: piece Q1 beyond
-    T1, where the type-level system's only loops now come down to one core
-    that geometry breaks.
+  - The reasoning-sized piece is the impossibility side: Q1 past T2, where
+    the one surviving loop, the `C3` cavity, settles but takes a
+    certificate that reads distances (its measure is a 3-adic valuation).
 - **How sure.**
   - Firm that no construction exists from the known objects (the front and
     its converters, Cook's gun, the catalog gliders and clean collisions).
@@ -276,16 +281,24 @@ that grows.
   and `W`. If every event stays an isolated catalogued collision with
   products in T1, a two-body potential, checked in exact arithmetic, drops
   by 1 at each event. So such a row has at most about `65 n²` events.
+- *T2.* The same for T1 plus the compounds `A_w12n21` and `A_w4n12` (35
+  types, 1,000 rules), at most about `147 n²` events **[ran, exact
+  certificate]** (`rule110-finite.md`, "Q1 beyond T1").
 - *Beyond T1.* 45% of classes give compound products. With compounds or
   `G5` there is no additive potential of order 2 or 3. In the dilute model
   no potential of any order exists, since `Ebar + B` cascades
   exponentially.
 - *Type-level loops.* The string rewriting system has loops in the dilute
   and compound models. The shortest dilute loop isn't realised in Rule 110
-  at any phase **[dead, finite]**. In the compound model, all 45 loops from
-  seeds of length up to 3 fire the same core collision (§6). Realised in
-  the CA, that core deposits at most three `C`s and goes quiet **[ran,
-  this lane]**.
+  at any phase **[dead, finite]**. In the compound model, 45 of the 59
+  loops from seeds of length up to 3 fire the same core collision (§6).
+  Realised in the CA, that core deposits at most three `C`s and goes quiet
+  **[ran, this lane]**, and under exact phases no placement runs any of
+  the 45 **[ran, exact]**. One loop survives phases, the `C3` cavity: real,
+  finite at every placement, with `6 + v_3(z)` bounces at width about
+  `2,916 |z|`, so in the compound model the event count of three gliders
+  is unbounded, and no abstraction with finitely many letters per glider
+  terminates there **[ran + hand, Q1 lane]**.
 
 ## 3. Routes
 
@@ -361,7 +374,7 @@ Supply (S) and architecture (A). "Clean" means the clean model.
 | A4 | **Route (d)**: the 32 escort choices as information | 32 of 38 starts end in the same escort cycle (basins, not states). A settled payload is transparent: zero bits per period. Its content leaves only when the gun dies, once | supply, program | **[hand]** |
 | A5 | ROM: a `B`-read `Ebar` tape | a clean pass reads at most 2 chars (a three-packet chain); nothing restores; data cancel `B`s unit for unit; the only `B` source is the gun, which an `Ebar` ahead kills | rom | **[ran]** |
 | A6 | ROM by-products: the `(245, 49)` `B → A` reflector and the `(273, 21)` catalyst | Each use changes its pair's spacing (the reflector's right char moves 32 cells), so each is one-shot. Fed by a gun's `B`s, their `A` output cancels against the next `B`s, and the gun pushes every `Ebar` pair ahead of it into its core. Fed by a reader's `B`-family exhaust, they could return `A`s to the leaders once. Their types don't pair with the compound reflectors either (`Bw10 → Aw12 A A` against `A_w10n11 + F → Bbar_w10n19 F`) | rom, finite, this lane | **[ran + hand]** |
-| A7 | Free-glider ping-pong (Durand-Lose's bouncing reflector) | T1 is finite. Same-speed cavities from the compound reflectors don't close. The one matching growing pair (`G1`, `F`) breaks at the return. Type-level loops aren't realised: the dilute one at no phase, the compound core for at most about 1.5 turns | finite, this lane | **[ran]**; open beyond T1 (Q1) |
+| A7 | Free-glider ping-pong (Durand-Lose's bouncing reflector) | T1 is finite. Same-speed cavities from the compound reflectors don't close. The one matching growing pair (`G1`, `F`) breaks at the return. Type-level loops aren't realised: the dilute one at no phase, the compound core for at most about 1.5 turns, and under exact phases 57 of 59 compound loops at no placement past one turn (the other two are the `C3` cavity's two rotations). The `C3` cavity is realised and bounces `6 + v_3(z)` times, finite | finite, this lane, Q1 lane | **[ran]**; open beyond T2 (Q1) |
 | A8 | Deliberate three-body events | the near field is one spacing wide in the `X` world, and its one non-isolated pair is the datum tripler, which needs a 35 no blank writes. Tight `Ebar` pairs transit catalytically but change spacing. 3-char clusters only sampled | spacing, rom | **[ran, sampled]**; open |
 | A9 | Recursive tag (one system's output feeding another) | data go left and tables come from the right, so a system feeds only systems to its left, and the regress never closes | map | **[dead, hand]** |
 | A10 | Halt by opening the valve (Cook's layout) | needs the lit regime, where row 11's exhaust kills the converters, and a table source that no route supplies | map | **[open, speculation]** |
@@ -392,7 +405,10 @@ many steps of Rule 110.
 1. **Q1, free gliders settle.** Finitely many gliders on ether, away from
    any stream, have finitely many events.
    - *Holds:* proved for clean-T1 rows (§2.8) **[ran, exact certificate]**.
-     Beyond T1, the type-level loops tested so far aren't realised.
+     Also for clean-T2 rows. In the compound model every three-glider seed
+     settles at every placement (in the any-order isolated-event model),
+     through the `C3` cavity in 56 of them, apart from 26 left unfinished
+     at the node cap **[ran, exact]**.
    - *Refuted by:* a clean ping-pong (A7) or a three-body engine (A8).
 2. **Q2, streams sterilise.** Finitely many objects inside a perpetual
    stream end, after finitely many events, as engines (eaters, escorts) or
@@ -467,7 +483,7 @@ The gaps, named:
    **[ran, catalog]**. So the region right of a valve runs on its own
    **[hand]**.
 2. Clean-T1 rows with a null front and no gun have at most about `65 n²`
-   events, so `eventD` is decidable on them **[ran, exact certificate,
+   events (clean-T2 rows about `147 n²`), so `eventD` is decidable on them **[ran, exact certificate,
    finite]**. Any reduction to `Universal eventD` has to produce rows that
    leave clean-T1: a three-body event, a compound product, or a type such
    as `G3`, `G5`, `E17`.
@@ -509,14 +525,16 @@ The gaps, named:
      so this reopens a route rather than completing one.
    - a9 has the de Bruijn lane's long runs on hold. Whether to run these is
      their call.
-2. **Q1 beyond T1, by reasoning (A7).**
-   - The type-level system's only loops (seeds up to length 3) now come
-     down to one core, `Ebar + Bbar_w8n25 (3, 9) → B_w2n8 G1 C2` with an
-     `F` to its right, which Rule 110 runs for at most about 1.5 turns.
-   - A phase-level argument for why that core breaks, plus a termination
-     order (matrix interpretations or RPO on `finite/srs.py`'s output) for
-     the loop-free remainder, would extend the decidability theorem from
-     T1 to the compound model.
+2. **Q1 past T2, by reasoning (A7).**
+   - Done in the Q1 lane: T2's certificate; the core loops excluded at
+     every placement; the `C3` cavity found and shown finite at every
+     placement; every three-glider seed swept (`rule110-finite.md`).
+   - Left: the compound model contains the cavity, so its type-level SRS
+     doesn't terminate and no finite-letter refinement can. A ranking that
+     reads gaps (a finite automaton on gaps in base 3 or 6 fits the
+     cavity's odometer) is the shape a proof would take **[open]**. The 26
+     capped three-seeds and the 95-rule core of base plus `B_w2n8` (no
+     loop, no small matrix) are the concrete loose ends.
    - It is the cheapest impossibility-shaped piece and needs no long run.
      The termination tools (TTT2, AProVE, Matchbox) aren't installed.
 3. **Ports at the unchecked converters (Q3).** The far-field check at `P4`
@@ -584,8 +602,9 @@ map.
   - No count grows in any flag. Outputs: `out_breed{3,4}_2blob.txt`.
 - **The compound loop core (`synth/pump.py`, `synth/pumptrace.py`) [ran].**
   - *The loops.* `finite/loops.py` on the compound SRS (base plus the ten
-    compounds, 714 rules) finds 45 loops from 8 seeds of length up to 3.
-    All fire `Ebar + Bbar_w8n25 (3, 9) → B_w2n8 G1 C2` with an `F` to the
+    compounds, 714 rules) finds 45 loops from 8 seeds of length up to 3
+    (59 once pure cycles are reported; the other 14 are in
+    `rule110-finite.md`). All 45 fire `Ebar + Bbar_w8n25 (3, 9) → B_w2n8 G1 C2` with an `F` to the
     right. The cycle then runs:
     1. `C2 + F → Bbar_w8n25 F C1`
     2. `G1 + Bbar_w8n25 (4, 8) → F D2 A A`
