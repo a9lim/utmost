@@ -36,3 +36,34 @@ Marks: **[ran]**, **[hand]**, **[read]**, **[open]**, **[dead]**.
   collision for `A` against a given wall type (`|1·1 - 0·1|`) and one for
   `D` (`|2·1 - 1·1|`). So for each wall type the whole wall-collision table
   is one outcome per right-moving glider, no phases to choose.
+
+## 1. The wall next to ether [ran]
+
+`scripts/rule110/wall/r110.py` (bit-parallel stepper on Python big ints,
+bit `b` = cell `-b`, zero comes in from the right), `wall_ether.py`,
+`wall_types.py`, `hit2.py`, `lib.py` (glider words found by a periodicity
+search, `gliders.py`), `classify.py`. Everything here runs in under a
+second.
+
+- **There is one wall.** Ether cut so that its rightmost 1 is at a cell of
+  ether phase `q` (`q` in `3 6 7 9 10 11 12 13`, the phases where the
+  ether is 1). The five odd cuts `q = 3 7 9 11 13` are periodic with
+  period 7 from the first step, with the ether intact up to the wall cell,
+  and they are all the same boundary at different times: its 7-cycle runs
+  through wall phases `13 3 7 11 1 5 9`, and at five of the seven the row
+  is exactly ether cut at that phase (at `1` and `5`, where the ether is 0,
+  the wall cell is a 1 anyway). Call it `W`. Under the ether lattice
+  (`(t, x) -> (t + 1, x - 4)`) only the parity of the cut phase is an
+  invariant, and Rule 110 conserves glider width mod 2, so `W` is the odd
+  class.
+- **The even cuts are one-shot emitters.** `q = 10` and `q = 6` each emit one
+  `Ē` (width 7) and become `W` (quiet after about 240 steps); `q = 12`
+  emits one `F` (width 1) and becomes `W` (about 530 steps). So the wall
+  *can* make the table glider, once, when it is put in the even class.
+- **Gliders that hit `W`.** By the cross-product count there is one
+  collision per glider. `A` is absorbed with no output (the wall is back to
+  quiet within about 10 steps of contact; `A, A` and `A, A, A` 30 cells
+  apart, the same); `D1` and `D2` are each reflected as one `F` (left, speed
+  `1/9`), `W` restored. Checked at all five odd cut phases with identical
+  results. So `W` is a perfect `A` absorber and a `D -> F` mirror, and
+  nothing that `W` does by itself is periodic.
