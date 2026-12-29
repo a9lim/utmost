@@ -697,3 +697,70 @@ other than eventually periodic. Scripts in
   pulse (with the eater dividing `(5)`'s output by 5 or 8 on the way in),
   and 1 a short one. `python3 -I switch/rowtrace.py G1 2646 1
   2000,…,120000` with `STPH=G1` reproduces it.
+- **Everything in either stream reaches the converter or vanishes [ran,
+  sampled].** `(5)`'s stream (`switch/refl.py` on
+  `zoo:2:6:30:0:80:100002`, `NOBJ=8`, two gaps past 900 cells, every
+  40th placement, 63 runs of 7 types to 90,000 steps;
+  `out_refl_P5.txt`): `C1`, `C2`, `E`, `D2`, `F` and most `G1`/`Bbar`
+  placements give `psi = 24`, 38 or 52 `Ebar`s that reach `(5)` and switch
+  it to `E3`. (The script's "dead" there is the regrown `E3` 200–2,400
+  cells right of `(5)`'s place, `160`-gaps behind the raw edge, as in the
+  trace above.) The rest were followed to 250,000 steps (`switch/look.py`):
+  a `Bbar` and a `G1` that annihilate with one `A` and leave `(5)` clean,
+  and two `D2`s that become the divide-by-8 eater, creep in from 2,651 and
+  2,191 cells and switch `(5)` to `E3` near 95,000. In `E3`'s stream the
+  same holds (above, and the previous lane's `E8` creep: 438 of 438 dead
+  by 160,000). No object in either stream stayed put or receded from the
+  converter.
+- **Why loops through these streams close [hand].** The cavity formula
+  `lam = (a - vL)(vR - b) / ((a - vR)(vL - b))` with `a = 2/3`, the
+  converter at `vL` (`-6/71` for `E3`, `-14/139` for `(5)`), the crossed
+  `Ebar` at `b` (`-14/59` in `E3`'s stream from `PS - 12A`, `-154/569` in
+  `(5)`'s from `2 PS - 84 A`) and the reflecting element at `vR`. The
+  eaters these streams make have `lam < 1`: `91/96` for `E8` in `E3`'s
+  stream (`vR = -154/1689`) and `19/24` for the eater in `(5)`'s (`vR =
+  -14/107`). Each round trip shortens the gap, as the `C3` cavity's `2/3`
+  does, and the element reaches the converter and is used up. A stationary
+  element would give `lam = 7/4` against `E3` and `11/6` against `(5)` (a
+  full cycle `77/24`), and any element receding slower than the converter
+  gives `lam > 1`. None turned up in these two streams. (`T3`'s stream has
+  one, eaters receding at `0.06` against `T3`'s `0.109`, but `T3` showed no
+  port.)
+- **The register is written finitely often [hand, from the ran facts
+  above].** Each arrival consumes its object and leaves `E3`, `(5)` or the
+  raw stream, with only right-moving `A`-family debris downstream (the
+  traces). Every object in the converter's stream arrives, vanishes or
+  leaves right. Right-movers never meet the converter again. So the number
+  of writes is at most the number of objects that ever sit in the
+  converter's stream, which is finite if free gliders and stream objects
+  settle (Q1, Q2). After the last write the converter is one engine fed
+  one stream, and the map's feed-forward induction resumes from there.
+  This is the weaker Q3: an engine can have a port, but in a row it is
+  worked finitely often.
+- **Q1 answered: yes, and only once per reflector [ran].** A downstream
+  gadget does return `Ebar`s at the writing residues, and from inside a
+  finite row: a `G1` placed so that its product lands at `mu ≡ 17/21` or
+  `38/21`, two placements in twelve along `A`. Its phase is its placement.
+  A row of `G1`s at chosen places is a program the front's converter plays
+  back as a sequence of `E3` and `(5)` segments, one pulse per `G1`, with
+  lengths set by distance. It is a finite program written into the row,
+  no more than the row's own data. A program that doesn't run out needs
+  `G1`s or crossing `Ebar`s arriving from the right for ever. That is an
+  `E`/`G`-family source on the right (map S1/S7), the supply problem the
+  switch was hoped to bypass, so the switch moves it and does not solve it.
+- **Q2 answered: no loop through `E3`/`(5)` runs for ever [hand, from
+  sampled ran facts]; a loop elsewhere would be a residue-orbit question
+  [speculation].** A loop needs an element that sends left-movers more
+  than once and outlives the converter's pull. In these two streams
+  nothing outlives it. If such an element existed somewhere, there would be
+  two cases. If it were locked to the converter, the loop would be finite
+  state and eventually periodic. If not, each turn would multiply the
+  round trip by `lam` (`7/4`, `11/6` for a stationary one). Which residue
+  the next write lands in would then depend on the converter's lifetimes
+  modulo small numbers (`PS5` has order 3 in `Z²/⟨PS3, A⟩`, `PS3` order
+  10 in `Z²/⟨PS5, A⟩`), and only 2 of `E3`'s 12 crossing residues write.
+  Survival would be the question of whether an orbit of `n -> lam n + c_r`
+  avoids a residue set for ever, the shape of Mahler's `3/2` problem and of
+  Conway's generalized Collatz maps. No finite check settles that in
+  general. The `C3` cavity is the exact one-branch case (it dies by the
+  valuation); a tolerant register would be many-branch.

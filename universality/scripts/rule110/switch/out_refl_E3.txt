@@ -1,0 +1,73 @@
+== F
+Traceback (most recent call last):
+  File "/private/tmp/claude-501/s/108434598446/scratchpad/sw/refl.py", line 84, in <module>
+    main()
+    ~~~~^^
+  File "/private/tmp/claude-501/s/108434598446/scratchpad/sw/refl.py", line 67, in main
+    cs = AR.candidates(E, X, D, NG)
+  File "/Users/a9lim/Work/utmost/.claude/worktrees/agent-af6a9710f04553132/universality/scripts/rule110/q3/arrive.py", line 173, in candidates
+    refs = ref_world_lines(X)
+  File "/Users/a9lim/Work/utmost/.claude/worktrees/agent-af6a9710f04553132/universality/scripts/rule110/q3/arrive.py", line 162, in ref_world_lines
+    assert len(ids) == 1 and ids[0][1] is not None, (X, k, ids)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: ('F', 0, [('?w1', None, (440, 448))])
+== E
+engine [416, 432], m=1, 36 placements of E
+(66, 'mixed') 36
+== C2
+engine [416, 432], m=1, 36 placements of C2
+(66, 'mixed') 36
+== C3
+engine [416, 432], m=1, 36 placements of C3
+(66, 'mixed') 36
+== D1
+Traceback (most recent call last):
+  File "/private/tmp/claude-501/s/108434598446/scratchpad/sw/refl.py", line 84, in <module>
+    main()
+    ~~~~^^
+  File "/private/tmp/claude-501/s/108434598446/scratchpad/sw/refl.py", line 67, in main
+    cs = AR.candidates(E, X, D, NG)
+  File "/Users/a9lim/Work/utmost/.claude/worktrees/agent-af6a9710f04553132/universality/scripts/rule110/q3/arrive.py", line 173, in candidates
+    refs = ref_world_lines(X)
+  File "/Users/a9lim/Work/utmost/.claude/worktrees/agent-af6a9710f04553132/universality/scripts/rule110/q3/arrive.py", line 162, in ref_world_lines
+    assert len(ids) == 1 and ids[0][1] is not None, (X, k, ids)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: ('D1', 0, [('?w11', None, (440, 457))])
+== D2
+engine [416, 432], m=1, 36 placements of D2
+(66, 'mixed') 36
+== B
+engine [416, 432], m=1, 36 placements of B
+(None, 'E3') 36
+== Bbar
+engine [416, 432], m=1, 36 placements of Bbar
+(66, 'E3') 11
+(66, 'none') 1
+(None, 'E3') 24
+== F
+Traceback (most recent call last):
+  File "/private/tmp/claude-501/s/108434598446/scratchpad/sw/refl.py", line 21, in <module>
+    import stphased
+ModuleNotFoundError: No module named 'stphased'
+== D1
+Traceback (most recent call last):
+  File "/private/tmp/claude-501/s/108434598446/scratchpad/sw/refl.py", line 21, in <module>
+    import stphased
+ModuleNotFoundError: No module named 'stphased'
+== G1
+Traceback (most recent call last):
+  File "/private/tmp/claude-501/s/108434598446/scratchpad/sw/refl.py", line 21, in <module>
+    import stphased
+ModuleNotFoundError: No module named 'stphased'
+== F
+engine [416, 432], m=1, 12 placements of F
+(52, 'mixed') 6
+(66, 'mixed') 6
+== D1
+engine [416, 432], m=1, 27 placements of D1
+(66, 'mixed') 27
+== G1
+engine [416, 432], m=1, 27 placements of G1
+(66, 'mixed') 6
+(80, 'E3') 9
+(None, 'E3') 12

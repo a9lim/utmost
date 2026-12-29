@@ -1,0 +1,99 @@
+== C1
+T0 30000 engine [-2100, -2045], m=1, 342 placements of C1
+C1 T0 30000 k 0 xkey (0, 10, Fraction(10502, 1)) dist 1316 | Ebar (0, 24, Fraction(73200, 7)) at 820 | psi,mu%12 (24, Fraction(36, 7)) | fate dead 1073 [160, 160, 160, 160]
+C1 T0 30000 k 4 xkey (0, 10, Fraction(10545, 1)) dist 1400 | Ebar (0, 24, Fraction(73501, 7)) at 960 | psi,mu%12 (24, Fraction(1, 7)) | fate dead 700 [160, 160, 160, 160]
+C1 T0 30000 k 2 xkey (0, 10, Fraction(10590, 1)) dist 1498 | Ebar (0, 24, Fraction(73816, 7)) at 1100 | psi,mu%12 (24, Fraction(64, 7)) | fate dead 860 [160, 160, 160, 160]
+C1 T0 30000 k 0 xkey (0, 10, Fraction(10642, 1)) dist 1596 | Ebar (0, 24, Fraction(74180, 7)) at 1240 | psi,mu%12 (24, Fraction(8, 7)) | fate dead 593 [160, 160, 160, 160]
+C1 T0 30000 k 4 xkey (0, 10, Fraction(10685, 1)) dist 1680 | Ebar (0, 24, Fraction(74481, 7)) at 1380 | psi,mu%12 (24, Fraction(57, 7)) | fate dead 2245 [160, 160, 160, 160]
+C1 T0 30000 k 2 xkey (0, 10, Fraction(10761, 1)) dist 1910 | Ebar (0, 24, Fraction(75013, 7)) at 900 | psi,mu%12 (24, Fraction(1, 7)) | fate dead 645 [160, 160, 160, 160]
+C1 T0 30000 k 0 xkey (0, 10, Fraction(10813, 1)) dist 2008 | Ebar (0, 24, Fraction(75377, 7)) at 1060 | psi,mu%12 (24, Fraction(29, 7)) | fate dead 645 [160, 160, 160, 160]
+C1 T0 30000 k 4 xkey (0, 10, Fraction(10856, 1)) dist 2092 | Ebar (0, 24, Fraction(75678, 7)) at 1200 | psi,mu%12 (24, Fraction(78, 7)) | fate dead 273 [160, 160, 160, 160]
+C1 T0 30000 k 2 xkey (0, 10, Fraction(10901, 1)) dist 2190 | Ebar (0, 24, Fraction(75993, 7)) at 1320 | psi,mu%12 (24, Fraction(57, 7)) | fate dead 433 [160, 160, 160, 160]
+(24, 'dead') 9
+== C2
+T0 30000 engine [-2100, -2045], m=1, 348 placements of C2
+C2 T0 30000 k 0 xkey (0, 10, Fraction(10501, 1)) dist 1316 | Ebar (0, 24, Fraction(73424, 7)) at 1620 | psi,mu%12 (24, Fraction(8, 7)) | fate dead 700 [160, 160, 160, 160]
+C2 T0 30000 k 4 xkey (0, 10, Fraction(10544, 1)) dist 1400 | Ebar (0, 24, Fraction(73725, 7)) at 1740 | psi,mu%12 (24, Fraction(57, 7)) | fate dead 645 [160, 160, 160, 160]
+C2 T0 30000 k 2 xkey (0, 10, Fraction(10589, 1)) dist 1498 | Ebar (0, 24, Fraction(74040, 7)) at 1880 | psi,mu%12 (24, Fraction(36, 7)) | fate dead 2353 [160, 160, 160, 160]
+C2 T0 30000 k 0 xkey (0, 10, Fraction(10641, 1)) dist 1596 | Ebar (0, 24, Fraction(74404, 7)) at 2040 | psi,mu%12 (24, Fraction(64, 7)) | fate dead 860 [160, 160, 160, 160]
+C2 T0 30000 k 4 xkey (0, 10, Fraction(10684, 1)) dist 1680 | Ebar (0, 24, Fraction(74705, 7)) at 2160 | psi,mu%12 (24, Fraction(29, 7)) | fate dead 433 [160, 160, 160, 160]
+C2 T0 30000 k 2 xkey (0, 10, Fraction(10760, 1)) dist 1910 | Ebar (0, 24, Fraction(75237, 7)) at 1700 | psi,mu%12 (24, Fraction(57, 7)) | fate dead 325 [160, 160, 160, 160]
+C2 T0 30000 k 0 xkey (0, 10, Fraction(10812, 1)) dist 2008 | Ebar (0, 24, Fraction(75601, 7)) at 1860 | psi,mu%12 (24, Fraction(1, 7)) | fate dead 220 [160, 160, 160, 160]
+C2 T0 30000 k 4 xkey (0, 10, Fraction(10855, 1)) dist 2092 | Ebar (0, 24, Fraction(75902, 7)) at 1980 | psi,mu%12 (24, Fraction(50, 7)) | fate dead 433 [160, 160, 160, 160]
+C2 T0 30000 k 2 xkey (0, 10, Fraction(10900, 1)) dist 2190 | Ebar (0, 24, Fraction(76217, 7)) at 2120 | psi,mu%12 (24, Fraction(29, 7)) | fate E3 165 [160, 160, 160, 160]
+(24, 'E3') 1
+(24, 'dead') 8
+== E
+T0 30000 engine [-2100, -2045], m=1, 348 placements of E
+E T0 30000 k 0 xkey (0, 24, Fraction(73431, 7)) dist 1316 | Ebar (0, 24, Fraction(74607, 7)) at 3520 | psi,mu%12 (24, Fraction(15, 7)) | fate dead 433 [160, 160, 160, 160]
+E T0 30000 k 4 xkey (0, 10, Fraction(220930, 21)) dist 1400 | Ebar (0, 24, Fraction(74831, 7)) at 3620 | psi,mu%12 (24, Fraction(71, 7)) | fate dead 380 [160, 160, 160, 160]
+E T0 30000 k 2 xkey (0, 38, Fraction(221609, 21)) dist 1498 | Ebar (0, 24, Fraction(74285, 7)) at 3380 | psi,mu%12 (24, Fraction(29, 7)) | fate dead 1285 [160, 160, 160, 160]
+E T0 30000 k 0 xkey (0, 24, Fraction(74131, 7)) dist 1596 | Ebar (0, 24, Fraction(75307, 7)) at 3820 | psi,mu%12 (24, Fraction(43, 7)) | fate dead 325 [160, 160, 160, 160]
+E T0 30000 k 4 xkey (0, 10, Fraction(223030, 21)) dist 1680 | Ebar (0, 24, Fraction(75531, 7)) at 3920 | psi,mu%12 (24, Fraction(15, 7)) | fate dead 220 [160, 160, 160, 160]
+E T0 30000 k 2 xkey (0, 24, Fraction(75188, 7)) dist 1910 | Ebar (0, 24, Fraction(76364, 7)) at 3580 | psi,mu%12 (24, Fraction(8, 7)) | fate dead 273 [160, 160, 160, 160]
+E T0 30000 k 0 xkey (0, 10, Fraction(226348, 21)) dist 2008 | Ebar (0, 24, Fraction(76637, 7)) at 3680 | psi,mu%12 (24, Fraction(29, 7)) | fate E3 60 [160, 160, 160, 160]
+E T0 30000 k 4 xkey (0, 38, Fraction(226985, 21)) dist 2092 | Ebar (0, 24, Fraction(76077, 7)) at 3440 | psi,mu%12 (24, Fraction(57, 7)) | fate E3 165 [160, 160, 160, 160]
+E T0 30000 k 2 xkey (0, 24, Fraction(75888, 7)) dist 2190 | Ebar (0, 24, Fraction(77064, 7)) at 3880 | psi,mu%12 (24, Fraction(36, 7)) | fate none -47 []
+(24, 'E3') 2
+(24, 'dead') 6
+(24, 'none') 1
+== D2
+T0 30000 engine [-2100, -2045], m=1, 348 placements of D2
+D2 T0 30000 k 0 xkey (0, 10, Fraction(73607, 7)) dist 1316 | Ebar (0, 24, Fraction(74831, 7)) at 3620 | psi,mu%12 (24, Fraction(71, 7)) | fate dead 380 [160, 160, 160, 160]
+D2 T0 30000 k 4 xkey (0, 10, Fraction(74041, 7)) dist 1400 | Ebar (0, 24, Fraction(75265, 7)) at 3800 | psi,mu%12 (24, Fraction(1, 7)) | fate dead 273 [160, 160, 160, 160]
+D2 T0 30000 k 2 xkey (0, 10, Fraction(74489, 7)) dist 1498 | Ebar (0, 24, Fraction(75713, 7)) at 3980 | psi,mu%12 (24, Fraction(29, 7)) | fate dead 220 [160, 160, 160, 160]
+D2 T0 30000 k 0 xkey (0, 10, Fraction(75007, 7)) dist 1596 | Ebar (0, 24, Fraction(76231, 7)) at 4220 | psi,mu%12 (24, Fraction(43, 7)) | fate none -207 []
+D2 T0 30000 k 4 xkey (0, 10, Fraction(75441, 7)) dist 1680 | Ebar (0, 24, Fraction(76665, 7)) at 4400 | psi,mu%12 (24, Fraction(57, 7)) | fate E3 5 [160, 160, 160, 160]
+D2 T0 30000 k 2 xkey (0, 10, Fraction(75504, 7)) dist 1910 | Ebar (0, 24, Fraction(76728, 7)) at 3720 | psi,mu%12 (24, Fraction(36, 7)) | fate mixed 60 [1580, 348, 48, 776]
+D2 T0 30000 k 0 xkey (0, 10, Fraction(76022, 7)) dist 2008 | Ebar (0, 24, Fraction(77246, 7)) at 3960 | psi,mu%12 (24, Fraction(50, 7)) | fate none -47 []
+D2 T0 30000 k 4 xkey (0, 10, Fraction(76456, 7)) dist 2092 | Ebar (0, 24, Fraction(77680, 7)) at 4140 | psi,mu%12 (24, Fraction(64, 7)) | fate mixed -47 [3726]
+D2 T0 30000 k 2 xkey (0, 10, Fraction(76904, 7)) dist 2190 | Ebar (0, 24, Fraction(78128, 7)) at 4640 | psi,mu%12 (24, Fraction(8, 7)) | fate mixed -47 [3726]
+(24, 'E3') 1
+(24, 'dead') 3
+(24, 'mixed') 3
+(24, 'none') 2
+== Bbar
+T0 30000 engine [-2100, -2045], m=1, 348 placements of Bbar
+Bbar T0 30000 k 0 xkey (0, 10, Fraction(73386, 7)) dist 1316 | Ebar (0, 24, Fraction(73774, 7)) at 3160 | psi,mu%12 (24, Fraction(22, 7)) | fate dead 700 [160, 160, 1419, 1280]
+Bbar T0 30000 k 4 xkey (0, 38, Fraction(73554, 7)) dist 1400 | Ebar None at None | psi,mu%12 None | fate (5) -47 [533, 532, 535, 533]
+Bbar T0 30000 k 2 xkey (0, 24, Fraction(73736, 7)) dist 1498 | Ebar (0, 52, Fraction(219271, 21)) at 3560 | psi,mu%12 (52, Fraction(31, 21)) | fate dead 5925 []
+Bbar T0 30000 k 0 xkey (0, 10, Fraction(73946, 7)) dist 1596 | Ebar (0, 24, Fraction(74334, 7)) at 3400 | psi,mu%12 (24, Fraction(78, 7)) | fate dead 645 [160, 160, 160, 299]
+Bbar T0 30000 k 4 xkey (0, 38, Fraction(74114, 7)) dist 1680 | Ebar None at None | psi,mu%12 None | fate (5) -47 [533, 532, 535, 533]
+Bbar T0 30000 k 2 xkey (0, 10, Fraction(75115, 7)) dist 1910 | Ebar (0, 24, Fraction(75503, 7)) at 3200 | psi,mu%12 (24, Fraction(71, 7)) | fate none -47 []
+Bbar T0 30000 k 0 xkey (0, 38, Fraction(75325, 7)) dist 2008 | Ebar None at None | psi,mu%12 None | fate (5) -47 [533, 532, 535, 533]
+Bbar T0 30000 k 4 xkey (0, 24, Fraction(75493, 7)) dist 2092 | Ebar (0, 52, Fraction(224542, 21)) at 3620 | psi,mu%12 (52, Fraction(10, 21)) | fate dead 5925 []
+Bbar T0 30000 k 2 xkey (0, 10, Fraction(75675, 7)) dist 2190 | Ebar (0, 24, Fraction(76063, 7)) at 3440 | psi,mu%12 (24, Fraction(43, 7)) | fate none -47 []
+(24, 'dead') 2
+(24, 'none') 2
+(52, 'dead') 2
+(None, '(5)') 3
+== F
+T0 30000 engine [-2100, -2045], m=1, 332 placements of F
+F T0 30000 k 0 xkey (0, 80, Fraction(220498, 21)) dist 1316 | Ebar (0, 24, Fraction(73207, 7)) at 140 | psi,mu%12 (24, Fraction(43, 7)) | fate dead 753 [160, 160, 160, 160]
+F T0 30000 k 4 xkey (0, 24, Fraction(73714, 7)) dist 1400 | Ebar (0, 38, Fraction(220265, 21)) at 240 | psi,mu%12 (38, Fraction(17, 21)) | fate dead 2300 [160, 160, 160, 160]
+F T0 30000 k 2 xkey (0, 52, Fraction(222080, 21)) dist 1498 | Ebar (0, 52, Fraction(221140, 21)) at 360 | psi,mu%12 (52, Fraction(136, 21)) | fate dead 645 [160, 160, 160, 160]
+F T0 30000 k 0 xkey (0, 80, Fraction(223018, 21)) dist 1596 | Ebar (0, 24, Fraction(74047, 7)) at 500 | psi,mu%12 (24, Fraction(43, 7)) | fate dead 593 [160, 160, 160, 160]
+F T0 30000 k 4 xkey (0, 24, Fraction(74554, 7)) dist 1680 | Ebar (0, 38, Fraction(222785, 21)) at 600 | psi,mu%12 (38, Fraction(17, 21)) | fate dead 380 [160, 160, 160, 160]
+F T0 30000 k 4 xkey (0, 52, Fraction(225923, 21)) dist 1924 | Ebar (0, 52, Fraction(224983, 21)) at 200 | psi,mu%12 (52, Fraction(199, 21)) | fate dead 433 [160, 160, 160, 160]
+F T0 30000 k 2 xkey (0, 80, Fraction(226861, 21)) dist 2022 | Ebar (0, 24, Fraction(75328, 7)) at 340 | psi,mu%12 (24, Fraction(64, 7)) | fate dead 700 [160, 160, 160, 160]
+F T0 30000 k 0 xkey (0, 24, Fraction(75933, 7)) dist 2120 | Ebar (0, 38, Fraction(226922, 21)) at 480 | psi,mu%12 (38, Fraction(122, 21)) | fate dead 380 [160, 160, 160, 160]
+F T0 30000 k 4 xkey (0, 52, Fraction(228443, 21)) dist 2204 | Ebar (0, 52, Fraction(227503, 21)) at 560 | psi,mu%12 (52, Fraction(199, 21)) | fate E3 165 [160, 160, 160, 160]
+(24, 'dead') 3
+(38, 'dead') 3
+(52, 'E3') 1
+(52, 'dead') 2
+== G1
+T0 30000 engine [-2100, -2045], m=1, 336 placements of G1
+G1 T0 30000 k 0 xkey (0, 38, Fraction(94384, 9)) dist 1316 | Ebar None at None | psi,mu%12 None | fate (5) -47 [533, 532, 535, 533]
+G1 T0 30000 k 4 xkey (0, 24, Fraction(31546, 3)) dist 1400 | Ebar None at None | psi,mu%12 None | fate (5) -47 [533, 532, 535, 533]
+G1 T0 30000 k 2 xkey (0, 94, Fraction(94952, 9)) dist 1498 | Ebar (0, 52, Fraction(220636, 21)) at 340 | psi,mu%12 (52, Fraction(136, 21)) | fate (5) -47 [533, 532, 535, 533]
+G1 T0 30000 k 0 xkey (0, 80, Fraction(95224, 9)) dist 1596 | Ebar (0, 24, Fraction(74082, 7)) at 3980 | psi,mu%12 (24, Fraction(78, 7)) | fate dead 805 [160, 160, 160, 160]
+G1 T0 30000 k 4 xkey (0, 66, Fraction(31826, 3)) dist 1680 | Ebar (0, 24, Fraction(74642, 7)) at 3520 | psi,mu%12 (24, Fraction(50, 7)) | fate dead 5925 []
+G1 T0 30000 k 5 xkey (0, 80, Fraction(96664, 9)) dist 1910 | Ebar (0, 24, Fraction(75202, 7)) at 3760 | psi,mu%12 (24, Fraction(22, 7)) | fate dead 5925 []
+G1 T0 30000 k 3 xkey (0, 66, Fraction(32312, 3)) dist 2008 | Ebar (0, 24, Fraction(75776, 7)) at 3320 | psi,mu%12 (24, Fraction(8, 7)) | fate dead 220 [160, 160, 779, 1280]
+G1 T0 30000 k 1 xkey (0, 10, Fraction(97250, 9)) dist 2106 | Ebar (0, 24, Fraction(75972, 7)) at 3400 | psi,mu%12 (24, Fraction(36, 7)) | fate dead 273 [619, 1280, 1280]
+G1 T0 30000 k 5 xkey (0, 122, Fraction(97504, 9)) dist 2190 | Ebar None at None | psi,mu%12 None | fate (5) -47 [533, 532, 535, 533]
+(24, 'dead') 5
+(52, '(5)') 1
+(None, '(5)') 3
+DONE

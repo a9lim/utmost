@@ -3,6 +3,7 @@ several times after T0.  Prints each non-A object and summarises runs of As.
 python3 -I look.py STATE JUNK PT PX T0 X D NG KEY DIST T1,T2,... [W]"""
 import os, sys, time
 from fractions import Fraction
+Q3 = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'q3')
 sys.path.insert(0, Q3)
 import arrive as AR
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
