@@ -556,3 +556,21 @@ its reports, not checked here:
   A run is crossed in one step by a state- and direction-preserving transition, our `iterR`
   with a one-cell context. The general rule-proving ("CTRs") is from Marxen's later pages, not
   the 1990 paper.
+
+---
+
+# Run-length nodes (rl lane, 2026-12-29)
+
+The fix §6 names: node quantities that are block exponents, so the cells an exit pushes stay
+exact as long as they form runs. Scratch in the session scratchpad, `rl/`.
+
+### 8. The pump on T26 is a reversed junction [ran]
+
+`lasso.py` on `data/macro/t26.ltg` pumps `N0(0,0,1,1)` by `e3 e59`. The two rules:
+- e3: `$ C 0 1 0 1 …  ⟹  $ 1 0 C 0 1 1 …`
+- e59: `$ 0 1 C 0 1 …  ⟹  $ C 0 1 1 0 1 1 …`
+
+e3 leaves `1 0` (tape order) on a closed left side. N0 is `… C 0 1 …`, so those two cells go into
+the left tail as counts `(1, 1)`, and e59 reads them back as `0 1`, the other order. A node
+that held what e3 wrote would make the read exact; the question for run-length nodes is
+whether "what was written" stays bounded once runs are blocks.
