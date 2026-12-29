@@ -50,3 +50,21 @@ Marks: **[ran]**, **[hand]**, **[read]**, **[lean]**, **[open]**, **[dead]**.
   not complete the receiver chain near the wall. A stray `C` near a wall
   that the raw stream reaches is not a hazard, and "stop plugging the
   stream" is not by itself a halt signal for a parked `C`.
+- **Plugs in the stream [ran]** (`plug.py`, `bursts.py`, `look.py`; a few
+  minutes). Random junk of `J` cells dropped 200 cells past the front's
+  state-3 pattern, a probe column 150 cells right of it, 8,000 steps
+  (`out_plug3.txt`). Calibration: no junk, a gap of at most 51 steps
+  between passages; any single `C`, `Ebar`, `D1` gives an eater, gaps of
+  233; `F` a 1,360-step transient, then the same; `B`, `G` are destroyed.
+  Of 2,000 seeds each, the probe was dark from step 1,200 to 8,000 for 3
+  (`J = 20`), 12 (`J = 40`) and 31 (`J = 80`). Three `J = 20` ones run to
+  60,000 steps with the wall 48,500 cells away: one is a 24-to-1 divider (a
+  passage every 1,920 steps at the probe, steps 13,516–44,236) that then
+  collapses to the raw stream; the other two converge to one structure, a
+  first eater (moving left at about 0.11) whose output is triples of `A`s
+  every 1,840 steps, and a second stage that absorbs every triple with
+  nothing passing to its right for about 48,000 steps, then breaks at step
+  49,699 (both seeds, the same step), after which the triples flow. So a
+  dark stretch of `10^4` steps is cheap (two eaters from 20 random cells),
+  and none of these is permanent: every chain here ends as the left lane's
+  chains did, a later stage destroyed and an earlier one's output flowing.
