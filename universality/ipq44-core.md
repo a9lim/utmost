@@ -164,3 +164,12 @@ periodic windows of section 4, whose futures are finite-state.
   same lengths (600 windows: runs of 12 or more in 7 determined, 4 random).
   So nothing like "no long run of 0 reads" is there to bound growth.
 
+- **The flat residuals of `4x4-3x5.md` 6 are the invisible cells.** Under
+  `DDDDDDDPDPDPDPPP` at phase 0 a queue of length 13 has 3 visible cells
+  (the pushes at commands 7, 9, 11; 5 at length 15), so membership in the
+  halting set depends on 3 to 5 bits and the length, whatever the other
+  cells hold, which is why it "does not depend on the first six cells" and
+  why the residual counts stayed flat. It is not evidence of a regular
+  halting set; in window coordinates the fat sets look like preimages of a
+  hash.
+
