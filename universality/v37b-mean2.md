@@ -148,3 +148,51 @@ What it says.
   `v37b-medium.md` section 3) in its exact form. At a Collatz-like map the
   linear part changes with the residue; here it never does, so each orbit
   carries no information beyond its cycle and its start.
+
+## 4. Domains at period 8, by a search that doesn't enumerate words **[ran]**
+
+`v37b-medium.md` section 5 looked for domains with `domains.py`, which
+tests one lag only (the first child of some group read at that group's own
+phase, `r ≡ 0`), and found none of 8 groups on 12 random period-8
+programs. A domain can sit in place at any lag: `(u, p)` is in place at
+every lag `≡ r (mod P)` when its cyclic emission is `u` rotated by `r`
+(rotating the reference group to `u_i` changes `r` to
+`r + D(i − 1) − i`). `scripts/v37b/domsearch.py` finds all of them by a
+recurrence: output `E_j` fixes input `u_{(j + r) mod B}`, so with `u_0`
+chosen to emit a `t` and the wrap of `s` onto `E_0` guessed, only about
+`|r|` entries are free, and `r` runs over `(−B/2, B/2]`. It matches brute
+force on every word at `B = 8` (`1 1 3 3`: 72 solutions, `0 0 4 4`: 30,
+two period-8 programs: 0), and every solution it returns is checked to be a
+rotation fixed point (1,313 on 34 programs). `B = 16` takes under a
+second, `B = 24` 10 to 60 seconds.
+
+On `1 1 3 3` it finds 6 placed domains of 4 groups and 14 of 8, against
+`domains.py`'s 3 and 9; the new ones (`0112`, `0211`, …) sit at the other
+lags.
+
+**Period 8.** Of 300 random period-8 programs of mean 2 (entries `≤ 6`,
+not of period 4), 17 have any domain of 8 or 16 groups and 283 have none
+(`scripts/v37b/domsurvey8.py`); every one with a domain of 16 has one of 8.
+On 12 random programs with entries `≤ 4`, 11 have no domain at 8, 16 or
+24 groups (`scripts/v37b/dom8.py`), and on those 11, 2,000 random words
+each halt or empty within 10 generations, while on the twelfth
+(`0 2 1 1 3 4 2 3`, 6, 8 and 26 domains) 3 runs live, as cycles of 2 to
+4 groups (`scripts/v37b/survive8.py`). So at period 8 the medium mostly
+doesn't exist: a random program kills everything at once.
+
+Where domains exist, so do moving units (`scripts/v37b/cyclic.py`, which
+runs a cyclic word at any lag: `c' = E` rotated back by `r`). Speeds
+relative to the domain, from 40 copies over `30B` generations:
+
+| program | domain (`p`, `r`) | moving units |
+|---|---|---|
+| `0 2 1 1 3 4 2 3` | `22110110` (4, 2) | `−` at 8/3 |
+| | `12120101` (4, 3) | `+` at 16/3 |
+| | `12010112` (6, −3) | `+` at −8/3 (leftward) |
+| `0 2 1 0 4 5 1 3` | `32100200` (4, 1) | `+` at 8/3 |
+| | `13030010` (4, 3) | `−` at 16/3 |
+| `1 1 2 3 1 4 2 2` | `12120101` (2, 1) | `+` at 2 |
+| `0 1 2 3 2 3 0 5` | all 16 | two static placements each |
+
+So period 8 does carry signals, in the few programs that have a medium at
+all; section 2 says what they can do, which is pass or halt.
