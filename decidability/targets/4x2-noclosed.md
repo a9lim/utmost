@@ -70,3 +70,25 @@ So 3 join the `hE` group at once. The small leftovers (16 to 59) on five
 more stop before the time limit: the search ran out of level shapes, as the
 bounce lane saw on the same machines with its stretch sides (`4x2-bounce.md`
 §6, 22 to 130 left).
+
+### 2. The bounce lane's stretch sides on top: three more [ran]
+
+`--learn-states 20` and `80` give the same learnt sets and the same counts.
+The bounce lane's side automata (`../docket4x2/bdom.py sides VARIANT`,
+given through `UTMOST_RANK_SIDES`, so the closed set is the learnt one over
+the product), 30 s each (scratch `nc/vsweep.py`, list `nc/v1.txt`):
+
+| machine | variant | none | right | left | both |
+|---|---|---|---|---|---|
+| `0LB---_1LC0RD_1RB0LD_1RB0RA` | `b1.1.3.f` | 80 | OK 1.2 s | 80 | OK |
+| `0LB---_1LC0RD_1RB0LD_1RB1LA` | `b1.1.3.f` | 1232 | OK 8 s | 1040 | OK |
+| `1LB---_0RC0LD_1RB1RA_0LB0LC` | `b1.1.3.f` | 405 | 333 | 186 | OK 1.1 s |
+| `0LA1LB_1RC0LA_0LA0RD_1RB---` | `1.3.f` | 22 | 22 | 21 | 21 |
+| | `b001.1.3.f` | 30 | 30 | 26 | 26 |
+| `0LB---_1LC0RD_1LD0LD_1RB1LA` | `b1.1.3.f` | 104 | 99 | 104 | 99 |
+| `1LB---_1LC0RC_0RD0LA_0RC1RB` | `b1.1.3.f` | 92 | 102 | 92 | 102 |
+| `0LB---_1LC1LB_1RD1LA_1RB0RD` | `b1.1.3.f` | 4574 | 4430 | 3473 | 1848 |
+| `---1LB_1RC1LC_0LA1RD_1RB0RB` | `b1.1.3.f` | 22564 | 21868 | 21457 | 20694 |
+| `1LB---_0RC0LD_1RB1RA_0LB0LC` | `1.3.f` | 893 | 796 | 472 | 800 |
+
+So 6 of the 11 rank with a frontier exempt; none ranks with no exemption.
