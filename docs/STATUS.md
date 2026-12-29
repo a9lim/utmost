@@ -771,6 +771,19 @@ Logs: [`decidability/targets/4x2-structure.md`](../decidability/targets/4x2-stru
     of the open Collatz kind. Gemini leans 85/15 against universality (a
     linear core clocked by its own output, as in self-shrinking LFSRs). So
     the register route at `(4, 4)` looks dead for a `U`.
+  - *A cheaper queue* ([`cheap-queue.md`](../universality/cheap-queue.md)):
+    `T12a = 0RA1RV_0RU1RW_0RD1RX_1RW0RU_0LM1LL_1LF1LL_0RU1LL_0RB1RA_0RI1RB_1LL1RA_1RJ1RD_---0RL`
+    has 12 states, 23 instructions and a halt, and runs ais523's register with
+    a new queue system CQ (41,649 commands against its reference). It is the
+    `(13, 2)` without `P`: the return walk's double-zero repair also finishes
+    the pop, and with the queue in `(1 | 1 0)*` the front cell is `1` unless
+    the queue is empty, so `J0` is the halt. CQ's read is the parity of every
+    token end consumed so far, an integrating read like `IPQ44`'s, and it
+    pushes like a fair coin (298 of 300 programs within 0.02 of one half), so
+    it is very probably not universal. On this shape every sound one- or
+    two-entry variant is integrating or affine, because both parity paths end
+    through `I0` and in `(1 | 1 0)*` one extra cell changes the length or the
+    parity, never both: a parity queue needs a thirteenth state.
   - *The ends by job* ([`12x2-2x12-design.md`](../universality/12x2-2x12-design.md)):
     `sep12 = 0LZ1RV_0RU1RW_0RD1RX_1RW0RU_1RB0RK_0LM1LL_0RV1LL_0RB1RA_0RI1RB_1LD1RA_1RZ1RD_1LL1LL`
     runs upstream's parity queue in 12 states and all 24 entries (60,000

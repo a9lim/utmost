@@ -126,6 +126,13 @@ catches encoding edge cases early.
 - [`near-miss.md`](near-miss.md) — One- and two-edit neighbourhoods of the
   near-miss tables at `(12, 2)`, `(7, 3)`, `(4, 4)` and `(3, 7)` against Grill
   Tag, the bit queue and the parity queue, on restricted inputs too: no hit.
+- [`cheap-queue.md`](cheap-queue.md) — `T12a`, a 12-state table with a halt
+  (23 instructions) that runs ais523's register and a new queue system, CQ:
+  the `(13, 2)` without state `P`, the return walk's double-zero repair also
+  finishing the pop, the queue in `(1 | 1 0)*` so that the front is `1`
+  unless the queue is empty. CQ integrates its reads over all consumed token
+  ends, pushes like a fair coin and is very probably not universal; on this
+  two-symbol shape a parity-queue-like system needs a thirteenth state.
 - [`12x2-2x12-design.md`](12x2-2x12-design.md) — The `(13, 2)`'s and the
   `(2, 13)`'s entries by job; `sep12`, a 12-state parity-queue table with all
   24 entries and no halt (a separator `0 1` and an exit fix take out state
