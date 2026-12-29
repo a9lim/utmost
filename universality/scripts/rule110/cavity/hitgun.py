@@ -93,6 +93,8 @@ def main():
     global FRONT
     FRONT = int(sys.argv[5]) if len(sys.argv) > 5 else 0
     from lib import SPEC
+    if X not in SPEC:
+        cav.register_st(X)
     per = SPEC[X][0]
     hist = Counter()
     for tau in range(t0, t1):

@@ -101,3 +101,49 @@ The cavity's one way out is to kill a gun, which happens once.
   2`, ...). An `A` coming from the cavity passes `d = 17..29` before it can
   reach `d <= 16`, and all of those placements, at every phase, are cancelled
   by a `B` with the gun unchanged.
+- **What gets through an `A` [ran]** (`leftcat.py`, swap catalog with the
+  cavity's `B`-family products registered). `A + B` annihilate (1 class);
+  `A + Bbar -> B~w10` (3 of 3), `A + B~w10 -> B~w2` (1 of 1): a `B`-family
+  glider of width `8n mod 14` loses one `B` per `A` it meets, so a `Bbar`
+  coming through gun 1's stream ends as a single `B` and then cancels one
+  more `A`. `A + E2 -> E1`, `A + E3 -> E2 | Ebar A`, `A + E1` makes
+  right-movers; `Ebar` locks (program lane); `G1` passes in one class of
+  nine and ends as escorts in the gun's stream (program lane). So of
+  everything that moves left in the gun frame, only single `B`s arrive in
+  gun 1's near field from the cavity, and a single `B` is cancelled at every
+  phase (above).
+- **Other gliders in a gun's near field [ran]** (`hitgun.py`, exact place
+  and phase, 2,000 steps). Behind (`d = 0..39` after the core):
+  `Bbar` 20,126 same / 10,438 dead (dead only at `d <= 30`, falling from 691
+  at `d = 7` to 1 at `d = 30`), `G1` 106,878 / 96 (dead at `d <= 8`), `Ebar`
+  76,410 / 0, `E1` 38,205 / 0. Ahead (`d = 0..23` before the glider word's
+  28-cell margin): `F` 66,528 dead of 66,528, `Ebar` 55,440 of 55,440, `D1`
+  18,480 of 18,480, `A^3` and `A^4` all dead, `A^2` 6,059 dead / 871 same,
+  `G1` 77,616 same of 77,616. No single glider, at any phase and
+  distance, leaves a live gun displaced.
+- **An escort is a threshold, read by killing gun 2 [ran]** (`thresh.py
+  1200 300 30000 n ...`). Gun 1, an `Ebar` locked about 500 cells behind
+  it, gun 2 about 1,200 away started `n` periods early. For `n <= 22` the
+  meeting point is right of the escort (577 at `n = 20`, 547 at `n = 22`)
+  and the cavity stays at gun-frame period 2 with both guns alive. For
+  every `n` from 24 to 45 the meeting point would lie left of the escort,
+  so gun 2's `B`s reach it before gun 1's `A`s. The two meet in a composite
+  that absorbs both streams (`?w11`, `E~w5`, `?w9`, `?w7` in turn), drifts
+  right at about 0.036 cells per step in the gun frame, and kills gun 2
+  (dead by step 30,000 in all nine runs). Gun 1 is untouched and its `A`s
+  then run out through the cavity. So the counter can be compared with a
+  stored position, but the comparison comes out once, as a gun's death.
+- **Junk next to a gun can displace it, from ahead only [ran]**
+  (`junkgun.py`, random bits of width 6–30 at `d = 0..40`, random gun
+  phase, 3,000 steps, exact place and phase). Behind: 16,535 same, 3,465
+  dead of 20,000, no displacement. Ahead: 3,077 same, 16,912 dead, and 11
+  live guns displaced, at five offsets (`(dt, dx)` mod `(77, -20)`:
+  `(28, -50)` four times, `(16, -44)` three, and `(5, -70)`, `(60, -20)`,
+  `(61, -62)`, `(64, -68)` once each; seeds 1396, 4136, 4522, 5314, 7428,
+  10636, 15490, 16302, 17540, 18492, 19966). The junk merges with the gun
+  at once; the gun runs a transient of about 400 steps (an odd `B`-family
+  glider ahead, an `E2` and an `A~w2` behind) and comes back whole, 40–60
+  cells forward. So a modulated gun exists as a one-shot event (the supply
+  lane's route 2, "multi-glider dressings"), but only from junk already in
+  the front near field. Nothing reaches that from the far side except `F`,
+  `Ebar` and single `A`s, and those kill or cancel at every phase.

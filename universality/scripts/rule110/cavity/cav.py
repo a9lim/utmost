@@ -196,3 +196,15 @@ def find_gun(s, lo, hi):
         out.append(i)
         i = s.find(core, i + 1)
     return out
+
+
+def register_st(name):
+    """Make a swap-lane glider (st.LIB, e.g. 'A2s', 'A4') available to the
+    wall lane's compose / glider_word, trimmed to 28-cell ether margins."""
+    import lib
+    if name in lib.WORDS:
+        return name
+    g = st.LIB[name]
+    lib.WORDS[name] = lib.trim(g.word)
+    lib.SPEC[name] = (g.p, g.d, g.width, g.core)
+    return name
