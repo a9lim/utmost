@@ -1,0 +1,5 @@
+# The machines of `4x2-rep-pass.tsv` as theorems for `enum emit … proved=`: the modules
+# are those `repcert.py --emit decidability/data/4x2-rep-pass.tsv lean` writes, the theorems
+# `Generated.ExtentRep.Part<p>.t<i>_decided`.
+---0LB_1LC0LC_1LA0RD_1RD1RC	Utmost.ExtentRep.decide Generated.ExtentRep.Part0.t1 Generated.ExtentRep.Part0.t1_cert Generated.ExtentRep.Part0.t1_check	Generated.ExtentRep.Part0.t1_decided	Generated.ExtentRep.Part0
+1LB---_0LC0LA_1LA0RD_1RC0RC	Utmost.ExtentRep.decide Generated.ExtentRep.Part0.t2 Generated.ExtentRep.Part0.t2_cert Generated.ExtentRep.Part0.t2_check	Generated.ExtentRep.Part0.t2_decided	Generated.ExtentRep.Part0

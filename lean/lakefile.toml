@@ -198,3 +198,11 @@ name = "ExtentEscBatch"
 # `decidability/docket4x2/tailccert.py --emit` writes. Not a default target.
 [[lean_lib]]
 name = "ExtentTailCBatch"
+
+# The sides of `decidability/data/4x2-rep-pass.tsv`, each with a certificate of
+# the extent family whose calls need only not raise the measure, with a stop at a
+# nested repeat (`Utmost/ExtentRep.lean`), checked in the kernel.
+# `ExtentRepBatch.lean` imports `Generated.ExtentRep`, which
+# `decidability/docket4x2/repcert.py --emit` writes. Not a default target.
+[[lean_lib]]
+name = "ExtentRepBatch"
