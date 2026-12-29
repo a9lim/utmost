@@ -453,10 +453,25 @@ Logs: [`decidability/targets/4x2-structure.md`](../decidability/targets/4x2-stru
   count of defects with an out-of-phase run counted once, which wants an
   automaton that guesses where the clean run ends (Yokoyama's 20 hardest
   reversible cases needed nondeterministic automata for the same move).
+- **Counters by their digits** ([`4x2-counters.md`](../decidability/targets/4x2-counters.md)):
+  a rank whose side automata are refined by a pattern that spells a binary
+  counter's digits (`utmost rank --refine 'A:(.1)*[.].*'`,
+  `'A:(11|0)*[.].*'`) closes the N counters `0LA1RB_1RC0RA_0LD---_1RA1LD`
+  and `0LB---_0LC0RD_1RD1LC_1LA1RB` (`docket4x2/cntrank.py`,
+  `data/4x2-counter-proved.tsv`, `lake build CounterBatch`; `propext`,
+  `Quot.sound`): **136** once folded in (N 50, AT 43, A 32, T 11). The 37
+  category-d T/AT sides left are not counters (visit times are linear on
+  every side; what blocks them is how closely the classes track growth),
+  and the 12 fast A/AT walks are nested counters over arbitrary input. The
+  two N counters left, `---1LB_0LC0RA_0RD1LA_1LC1RD` and
+  `---1LB_1LC0RA_0RD0LA_1LA1RD`, resist about 150 digit patterns, but
+  every sampled run stays within 4 cells left and 2 right of its input, so
+  a potential that never rises and bounds the tape (Yokoyama's shape),
+  then a finite simulation, is the proof to try.
 - **Next steps:**
-  1. Settle the holes (282 in the class theorem, 138 once the 144 of the
-     refine, counted-run, tail, growth, escape, everywhere and sweep batches
-     and the three restored-search ranks are folded in): the rounds and the bouncers
+  1. Settle the holes (282 in the class theorem, 136 once the 146 of the
+     refine, counted-run, tail, growth, escape, everywhere, sweep and
+     counter batches and the three restored-search ranks are folded in): the rounds and the bouncers
      whose walk step converts a whole run (a top-run component, a
      shift-rule family), hidden gliders, the sides whose visits never end,
      and the holes in neither group.
