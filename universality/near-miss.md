@@ -153,7 +153,8 @@ it. So the 255 and 562 legit groups of `FH73` and `T37PQ` were run again on
 (`k ≥ 1` pops, then the two half pushes of a push), from queues of words
 `1` and `0 1` with an odd number of zeros. None keeps the parity queue on
 every command and halts only on a queue of at most two cells; both parents
-themselves pass (control).
+themselves pass (control). The swaps of both (253 and 71 legit groups):
+the same, none.
 
 `G37` and `X37`, the same 18,102 each: 1,401 and 1,373 groups, 460 and 448
 legit, **no hit**. In particular the `(4, 5)` move on `X37`, the turn into
@@ -292,3 +293,18 @@ queue in both command polarities. None runs it with halts only near the
 empty queue. The control is `N1` with `(E, 1) = 1RC`, which agrees with
 the bit queue on all 1,650 Valid records and fails only on its halts (up
 to 77 cells).
+
+**Result [ran] [dead]:** 514,889 neighbours, 10,687 groups (counted per
+shard), 3,694 legit, **no hit**. The legit groups nearest the parity queue
+(no differing key, 3 to 5 keys where they halt and it runs) put the halt
+on `(I, 1)` of `12x2.md`'s names (the parity walk's look after a zero),
+with a second edit on the push's exit or the pop, and they halt on the
+first push of a seven-cell queue in every instance that gets there:
+ordinary use. The 257 legit groups whose halts all came at two cells or
+fewer were rerun against the parity queue record by record: 254 never
+halt, 3 halt only on the empty queue, and all 257 differ from the parity
+queue on more than 5% of their records (the 3 are tables that only
+delete). So at `(12, 2)`, on this layout, the halt plus any one other
+change does not give the parity queue with a halt where it belongs, which
+is what `12x2.md` section 1's count says (the empty test needs two
+entries, `P0` and `P1`, and the 24 are all jobs).

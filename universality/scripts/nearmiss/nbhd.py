@@ -191,6 +191,7 @@ def main():
     ap.add_argument('--swaps', action='store_true')
     ap.add_argument('--union', help='comma-separated parents on the same layout; neighbours of all, deduplicated')
     ap.add_argument('--spaced', help='a,b: spaced words only (every cell a followed by b), for Grill Tag')
+    ap.add_argument('--discipline', action='store_true', help="parity queue: programs in upstream's discipline only (discipline.py)")
     ap.add_argument('--shard', default='0/1', help='i/n: only every n-th neighbour from the i-th')
     ap.add_argument('--out')
     ap.add_argument('--n', type=int, default=300)
@@ -200,6 +201,13 @@ def main():
     syms, names = SYMS[L.name], NAMES[L.name]
     screen = LY.instances(L, 7, 40, maxlog=3, wmax=6)
     full = LY.instances(L, 11, args.n)
+    if args.discipline:
+        import random
+        import discipline as DS
+        rng = random.Random(17)
+        progs = DS.programs(L, spec, rng, want=170)
+        screen = [(c, DS.words(L, rng, rng.randint(2, 6))) for c in progs[:40]]
+        full = [(c, DS.words(L, rng, rng.randint(3, 14))) for c in (progs * 3)[:args.n]]
     if args.spaced:
         import random
         from spaced import spaced_word
