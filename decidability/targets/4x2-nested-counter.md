@@ -644,3 +644,32 @@ tries without neon's truncation blows up: the nested call `F(F(·))` makes the w
 - The chain is 18 patterns (`NestedAT2O1Data.lean`); the checks sit in four modules
   (`NestedAT2O1Ca` … `Cd`) so Lake runs them in parallel: 108 CPU-s, 73 s wall on the M5 Max, the
   largest `0^5 1 00 111` at 73 s. The interpreter (`#eval`) runs all of them in under a second.
+
+**The 0-ending half, and AT2 decided** [ran, 2026-12-29]. `NestedAT2.stops_all : ∀ w, Stops w`
+(`NestedAT2O2.lean`) and `NestedAT2Decided.decided : MachineDecidedBy (TM.ofCode 4 2 3757614821)
+NestedAT2Decided.decider`, axioms `[propext, Quot.sound]`; row in
+`decidability/data/4x2-nested-proved.tsv`. `lake build NestedBatch` from scratch for the AT2
+modules: 190 CPU-s, 76 s wall. The proof of the 0-ending half differs from neon's in two places,
+both simplifications:
+
+- **No lexicographic order.** neon's termination is `|U|` with ties broken by lexicographic
+  order, after an excursion of height at most 4. Requiring instead that every excursion end
+  strictly shorter (`|U'| < |U|`) still closes, with more splitting of `U`'s pattern: 83 patterns
+  for class `(t - 3) mod 6 = 1` and 48 for `= 3` (3 for every other class), patterns of at most 20
+  cells (`scratchpad/at2lean/o2strict.py`). So the induction is on `|U|` alone, and the lemmas
+  "`F` and `G` lower" are not needed. Every short word where the split stops (82 and 47 of them)
+  halts at once: its class's word is `.stop`.
+- **Excursions are followed in the kernel**, not case by case. `NestedAT2Big.lean` proves the
+  big step for any `X` by evaluating the rules (`F(U 0^t) = X 00 1^(t-1) 00`; `00 1^r 00 → Z(r-2)
+  T`; five visits take `Z(m+6)` to `Z(m) G_0 T`; the six bases), so the orbit of `U 0^t` stops if
+  the class's word (`X 0^k` or `F(X) 0^k`) does (`stops_big`). `NestedAT2Exc.lean` follows sets
+  of abstract states (class, height above the start, patterns of `U`) layer by layer with the
+  suffix abstraction (`exc`), and `exc_sound` turns a `true` into "every word of the states stops,
+  given every shorter `U` does". The two heavy classes take 40 s and 35 s in the kernel; the
+  other six, the splits and the short words take 2 s together. neon's hand subcases (2a/2b/2c)
+  and certificates C1-C4 are subsumed.
+
+No gap in the paper proof showed up; the Lean proof uses its architecture (suffix abstraction,
+truncation of nested results, the mod-6 collapse, the bounded excursion) and replaces the
+pieces that were hard to formalize (Theorem A's identities, the map `H`, the lex order) by
+kernel checks that turned out cheap once the closure's own patterns are truncated.
