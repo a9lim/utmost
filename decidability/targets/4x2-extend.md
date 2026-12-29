@@ -197,9 +197,14 @@ Open: `FrontierSettles`. Nothing here is decided, so no `4x2-extend-proved.tsv`.
   `Phi(X)`, this one stands at `(Phi(X), 0, 01001)`. So extension counts obey
   a recursion `count(T . X) = f(buffer, the run from X)`, and if the buffers
   that occur form a finite set, the bound is a finite-state fact (H1's shape:
-  a measure over a finite product, checked by `decide`). Checking that the
-  buffers are finite, and what the run does once a right phase eats into one,
-  is the next step.
+  a measure over a finite product, checked by `decide`). First check
+  (`buffers.py`, 231 level-2 tops, rest `111...`): epoch 2's first event is a
+  halt (69), a glide (63), the extension (39) or a crossing (60), and the 60
+  crossings have 60 different buffers (`0011`, `001001`, `0011001`,
+  `001001011`, ... up to 24 cells, words over `001`, `0011`, `01`). So the
+  buffers are not a finite set; the recursion would have to run over a regular
+  language of buffers, a transducer rather than a finite product. Weaker than
+  hoped, still the most concrete handle I have.
 - The relative `0LB---_1LC1RD_1LA0RD_1RB0RC` is a different walker (`B1 -> 1RD`,
   `D0 -> 1RB`); nothing here transfers as is.
 
