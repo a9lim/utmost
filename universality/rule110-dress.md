@@ -50,3 +50,20 @@ and the source lane's `srclib.py`). Marks: **[ran]**, **[hand]**, **[read]**,
     emitted); `A^2`–`A^4`, `C`, `D`, `F`, `E^n`, `Ebar` kill in every
     placement; `G1` leaves the gun at `(0, 0)` with its growing `G^n`
     (394 of 395); `B`, `Bbar` never meet it.
+- **The `B`-family ladder [ran].** `A + Bbar -> B~w10`, `A + B~w10 ->
+  B~w2`, `A + B~w2 -> B`, `A + B -> nothing`, one class each: a `Bbar`
+  from behind eats exactly the next four `A`s and is gone, whatever its
+  distance. `B~w10` (`Bw10`) and `B~w2` (`Bw2`) reaching the core
+  (`out_corehit_behind_bfam.txt`, 362 and 359 placements): dead or the gun
+  at `(0, 0)`, never shifted.
+- **A frontal `A` that doesn't kill deletes the `B` being formed [ran].**
+  Traced (`j = 59, 67`): the `A` merges into the core, the next `B` never
+  appears, the one after it is on time, the gun is at `(0, 0)`.
+- **Two objects at the core within two gun periods of each other [ran]**
+  (`pairhit.py`, `out_pairhit.txt`, about 12,000 runs, 4 minutes on four
+  cores): ahead `A A2 D1 D2 C1 C2 C3 F E1 Ebar` with behind `B Bw10 Bw2
+  Bbar G1`; every ordered pair of the behind five; ahead pairs from `A A2
+  D1 D2 C2` with `A A2 D1 D2 C2 G1`. Random times in `0..153`, phases,
+  distances 0–28. **No shifted gun, no second gun, no live gun-frame
+  period above 2.** Outcomes are dead, or the gun at `(0, 0)` with
+  period 1, 2 or a growing `G^n` (period undefined).

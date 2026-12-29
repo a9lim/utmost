@@ -1,0 +1,105 @@
+== ahead A + behind B {('pristine', 1): 98, ('dead', None): 31, ('dead', 7): 21}
+== ahead A + behind Bw10 {('dead', None): 68, ('pristine', 1): 59, ('dead', 7): 23}
+== ahead A + behind Bw2 {('dead', None): 46, ('pristine', 1): 93, ('dead', 7): 11}
+== ahead A + behind Bbar {('dead', None): 73, ('dead', 7): 64, ('pristine', 1): 13}
+== ahead A + behind G1 {('pristine', 1): 27, ('pristine', 2): 58, ('dead', 7): 13, ('dead', None): 52}
+== ahead A2s + behind B {('dead', None): 60, ('pristine', 1): 42, ('dead', 7): 48}
+== ahead A2s + behind Bw10 {('dead', 7): 31, ('dead', None): 96, ('pristine', 1): 23}
+== ahead A2s + behind Bw2 {('dead', None): 77, ('dead', 7): 38, ('pristine', 1): 35}
+== ahead A2s + behind Bbar {('dead', None): 107, ('dead', 7): 40, ('pristine', 1): 3}
+== ahead A2s + behind G1 {('pristine', 2): 29, ('dead', 7): 35, ('dead', None): 72, ('pristine', 1): 14}
+== ahead D1 + behind B {('dead', None): 102, ('dead', 7): 48}
+== ahead D1 + behind Bw10 {('dead', 7): 39, ('dead', None): 111}
+== ahead D1 + behind Bw2 {('dead', None): 102, ('dead', 7): 48}
+== ahead D1 + behind Bbar {('dead', None): 110, ('dead', 7): 40}
+== ahead D1 + behind G1 {('dead', 7): 40, ('dead', None): 110}
+== ahead D2 + behind B {('dead', None): 72, ('dead', 7): 78}
+== ahead D2 + behind Bw10 {('dead', None): 92, ('dead', 7): 58}
+== ahead D2 + behind Bw2 {('dead', 7): 73, ('dead', None): 77}
+== ahead D2 + behind Bbar {('dead', None): 82, ('dead', 7): 68}
+== ahead D2 + behind G1 {('dead', 7): 50, ('dead', None): 100}
+== ahead C1 + behind B {('dead', 7): 70, ('dead', None): 30}
+== ahead C1 + behind Bw10 {('dead', 7): 61, ('dead', None): 39}
+== ahead C1 + behind Bw2 {('dead', 7): 66, ('dead', None): 34}
+== ahead C1 + behind Bbar {('dead', 7): 67, ('dead', None): 33}
+== ahead C1 + behind G1 {('dead', None): 51, ('dead', 7): 49}
+== ahead C2 + behind B {('dead', None): 48, ('dead', 7): 52}
+== ahead C2 + behind Bw10 {('dead', 7): 37, ('dead', None): 63}
+== ahead C2 + behind Bw2 {('dead', None): 54, ('dead', 7): 46}
+== ahead C2 + behind Bbar {('dead', 7): 46, ('dead', None): 54}
+== ahead C2 + behind G1 {('dead', None): 67, ('dead', 7): 33}
+== ahead C3 + behind B {('dead', None): 84, ('dead', 7): 16}
+== ahead C3 + behind Bw10 {('dead', None): 86, ('dead', 7): 14}
+== ahead C3 + behind Bw2 {('dead', None): 88, ('dead', 7): 12}
+== ahead C3 + behind Bbar {('dead', None): 88, ('dead', 7): 12}
+== ahead C3 + behind G1 {('dead', None): 89, ('dead', 7): 11}
+== ahead F + behind B {('dead', 7): 29, ('dead', None): 71}
+== ahead F + behind Bw10 {('dead', None): 70, ('dead', 7): 30}
+== ahead F + behind Bw2 {('dead', None): 67, ('dead', 7): 33}
+== ahead F + behind Bbar {('dead', None): 71, ('dead', 7): 29}
+== ahead F + behind G1 {('dead', None): 75, ('dead', 7): 25}
+== ahead E1 + behind B {('dead', None): 100}
+== ahead E1 + behind Bw10 {('dead', None): 100}
+== ahead E1 + behind Bw2 {('dead', None): 100}
+== ahead E1 + behind Bbar {('dead', None): 100}
+== ahead E1 + behind G1 {('dead', None): 100}
+== ahead Ebar + behind B {('dead', None): 58, ('dead', 7): 42}
+== ahead Ebar + behind Bw10 {('dead', None): 54, ('dead', 7): 46}
+== ahead Ebar + behind Bw2 {('dead', None): 56, ('dead', 7): 44}
+== ahead Ebar + behind Bbar {('dead', 7): 30, ('dead', None): 70}
+== ahead Ebar + behind G1 {('dead', None): 78, ('dead', 7): 22}
+== behind B + behind B {('pristine', 1): 120}
+== behind B + behind Bw10 {('dead', None): 57, ('pristine', 1): 43, ('dead', 7): 20}
+== behind B + behind Bw2 {('pristine', 1): 99, ('dead', None): 20, ('dead', 7): 1}
+== behind B + behind Bbar {('dead', None): 53, ('dead', 7): 43, ('pristine', 1): 24}
+== behind B + behind G1 {('pristine', 2): 61, ('pristine', 1): 52, ('dead', None): 6, ('dead', 7): 1}
+== behind Bw10 + behind B {('pristine', 1): 49, ('dead', None): 53, ('dead', 7): 18}
+== behind Bw10 + behind Bw10 {('dead', 7): 79, ('dead', None): 32, ('pristine', 1): 9}
+== behind Bw10 + behind Bw2 {('dead', None): 69, ('dead', 7): 35, ('pristine', 1): 16}
+== behind Bw10 + behind Bbar {('dead', 7): 86, ('pristine', 1): 8, ('dead', None): 26}
+== behind Bw10 + behind G1 {('pristine', 2): 41, ('pristine', 1): 22, ('dead', 7): 19, ('dead', None): 38}
+== behind Bw2 + behind B {('pristine', 1): 95, ('dead', None): 23, ('dead', 7): 2}
+== behind Bw2 + behind Bw10 {('dead', None): 58, ('dead', 7): 42, ('pristine', 1): 20}
+== behind Bw2 + behind Bw2 {('pristine', 1): 56, ('dead', None): 53, ('dead', 7): 11}
+== behind Bw2 + behind Bbar {('dead', 7): 66, ('dead', None): 46, ('pristine', 1): 8}
+== behind Bw2 + behind G1 {('pristine', 1): 44, ('dead', 7): 4, ('dead', None): 23, ('pristine', 2): 49}
+== behind Bbar + behind B {('dead', 7): 51, ('dead', None): 54, ('pristine', 1): 15}
+== behind Bbar + behind Bw10 {('dead', None): 37, ('dead', 7): 81, ('pristine', 1): 2}
+== behind Bbar + behind Bw2 {('dead', None): 47, ('dead', 7): 58, ('pristine', 1): 15}
+== behind Bbar + behind Bbar {('dead', 7): 84, ('dead', None): 36}
+== behind Bbar + behind G1 {('pristine', 2): 26, ('dead', None): 46, ('dead', 7): 40, ('pristine', 1): 8}
+== behind G1 + behind B {('pristine', 2): 55, ('pristine', 1): 54, ('dead', None): 9, ('dead', 7): 2}
+== behind G1 + behind Bw10 {('dead', None): 36, ('pristine', 2): 45, ('pristine', 1): 12, ('dead', 7): 27}
+== behind G1 + behind Bw2 {('dead', 7): 5, ('pristine', 1): 42, ('pristine', 2): 40, ('dead', None): 33}
+== behind G1 + behind Bbar {('dead', 7): 41, ('pristine', 2): 31, ('pristine', 1): 15, ('dead', None): 33}
+== behind G1 + behind G1 {('dead', None): 21, ('pristine', 2): 70, ('pristine', 1): 27, ('dead', 7): 2}
+== ahead A + ahead A {('dead', None): 50, ('dead', 7): 37, ('pristine', 1): 33}
+== ahead A + ahead A2s {('dead', None): 69, ('dead', 7): 48, ('pristine', 1): 3}
+== ahead A + ahead D1 {('dead', None): 57, ('pristine', 1): 5, ('dead', 7): 58}
+== ahead A + ahead D2 {('dead', None): 49, ('pristine', 1): 6, ('dead', 7): 65}
+== ahead A + ahead C2 {('dead', 7): 63, ('pristine', 1): 14, ('dead', None): 43}
+== ahead A + ahead G1 {('pristine', 1): 45, ('pristine', None): 31, ('dead', None): 38, ('dead', 7): 6}
+== ahead A2s + ahead A {('dead', None): 60, ('dead', 7): 57, ('pristine', 1): 3}
+== ahead A2s + ahead A2s {('dead', 7): 64, ('dead', None): 54, ('pristine', 1): 2}
+== ahead A2s + ahead D1 {('dead', 7): 70, ('dead', None): 50}
+== ahead A2s + ahead D2 {('dead', None): 50, ('dead', 7): 69, ('pristine', 1): 1}
+== ahead A2s + ahead C2 {('dead', None): 50, ('dead', 7): 70}
+== ahead A2s + ahead G1 {('dead', None): 84, ('dead', 7): 14, ('pristine', 1): 13, ('pristine', None): 9}
+== ahead D1 + ahead A {('dead', None): 49, ('dead', 7): 71}
+== ahead D1 + ahead A2s {('dead', 7): 73, ('dead', None): 47}
+== ahead D1 + ahead D1 {('dead', None): 61, ('dead', 7): 49, ('pristine', None): 6, ('pristine', 1): 4}
+== ahead D1 + ahead D2 {('dead', 7): 64, ('dead', None): 53, ('pristine', 1): 3}
+== ahead D1 + ahead C2 {('dead', 7): 52, ('dead', None): 61, ('pristine', 1): 6, ('pristine', None): 1}
+== ahead D1 + ahead G1 {('dead', None): 90, ('dead', 7): 24, ('pristine', None): 6}
+== ahead D2 + ahead A {('dead', 7): 62, ('dead', None): 54, ('pristine', 1): 4}
+== ahead D2 + ahead A2s {('dead', None): 53, ('dead', 7): 67}
+== ahead D2 + ahead D1 {('dead', 7): 63, ('dead', None): 57}
+== ahead D2 + ahead D2 {('dead', None): 53, ('dead', 7): 65, ('pristine', 1): 2}
+== ahead D2 + ahead C2 {('dead', None): 68, ('pristine', 1): 2, ('dead', 7): 50}
+== ahead D2 + ahead G1 {('dead', None): 95, ('dead', 7): 16, ('pristine', None): 9}
+== ahead C2 + ahead A {('dead', 7): 69, ('dead', None): 44, ('pristine', 1): 7}
+== ahead C2 + ahead A2s {('dead', 7): 61, ('dead', None): 59}
+== ahead C2 + ahead D1 {('dead', 7): 40, ('dead', None): 74, ('pristine', 1): 6}
+== ahead C2 + ahead D2 {('dead', None): 69, ('dead', 7): 48, ('pristine', 1): 3}
+== ahead C2 + ahead C2 {('dead', 7): 72, ('dead', None): 46, ('pristine', 1): 2}
+== ahead C2 + ahead G1 {('dead', 7): 21, ('dead', None): 89, ('pristine', None): 10}

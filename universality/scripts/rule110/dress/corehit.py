@@ -21,6 +21,20 @@ import sys
 from collections import Counter, defaultdict
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import dlib                                   # noqa: E402
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'swap'))
+
+
+def register_bfam():
+    """Register the B-family objects a Bbar becomes as it eats A's
+    (A + Bbar -> B~w10, A + B~w10 -> B~w2, A + B~w2 -> B) under the names
+    Bw10, Bw2."""
+    import catalog
+    for a, b, new in (('A', 'Bbar', 'Bw10'), ('A', 'Bw10', 'Bw2')):
+        seen = catalog.classes(a, b)
+        (n, v), = list(seen.values())[0][2]
+        g = dlib.LIB[n]
+        dlib.LIB[new] = g
+        g.name = new
 
 
 BASE = {}
@@ -56,6 +70,8 @@ def run(side, X, jx, d, j, settle=3000, K=24, left=300, right=400):
 if __name__ == '__main__':
     side = sys.argv[1]
     Xs = sys.argv[2].split(',')
+    if any(X.startswith('Bw') for X in Xs):
+        register_bfam()
     ds = [int(z) for z in sys.argv[3].split(',')]
     settle = int(sys.argv[4]) if len(sys.argv) > 4 else 3000
     K = int(sys.argv[5]) if len(sys.argv) > 5 else 24
