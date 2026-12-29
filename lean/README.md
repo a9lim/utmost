@@ -179,6 +179,11 @@ All imported in `Universality.lean` (default build), each providing
   `UniformUTMWitness`, but that structure has no inhabitant (every valid
   row eventually ends `1 0 1`; `universality/rule110-engine.md` §1, by hand
   with exhaustive checks), so they are vacuous.
+- `R110D63.lean` — `R110D63` at `(6, 3)`: `R110F`'s pass and walk with a
+  right end that halts when the row ends `0 1 1` and the run of `1`s ending
+  the next row has `0 0` in front (`eventD`, what a `D` glider makes at the
+  ether's wall and `A` gliders never do). `halts_iff`, and a `witness` from
+  `R110.Universal eventD`, which is open; `propext`, `Quot.sound` only.
 - `M3N9.lean` — Kudlek & Rogozhin's `(3, 9)` (`U`).
 - `M5N5.lean` — Neary & Woods's `(5, 5)` (`U`).
 

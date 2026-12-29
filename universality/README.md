@@ -184,5 +184,9 @@ catches encoding edge cases early.
   [`rule110-swap.md`](rule110-swap.md): an `Ebar` tape read by `A` leaders
   from the left (clean reads and appends exist; still needs an engine and
   the `(8, 3)` detector).
+- [`rule110-engine.md`](rule110-engine.md) — Engines and the halting event:
+  the wall cannot stay period 3 (so `ends101` is always reached), the
+  detector searches, and `R110D63` at `(6, 3)`, which halts when a `D`
+  reaches the ether's wall (`lean/Universality/R110D63.lean`).
 - [`scripts/README.md`](scripts/README.md) — Python invariant checks and
   scratch interpreters.
