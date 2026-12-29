@@ -28,7 +28,7 @@ sub-visits in which the measure never falls, the measure is constant, so the
 extent of the words is bounded and some pair (state, word up to blanks)
 comes back, a nested repeat. The induction is Extent's on the stratum, the
 weight and `ext * B + pot`, with one more level inside: the list `C` of the
-pairs of the open visits above at the same measure (`visitR_in`). A
+pairs of the open visits above at the same measure (`visitR_cnt`). A
 sub-visit at the same measure on the visit's own pair is a nested repeat of
 the visit; on a pair of `C`, the visit is bad at once; otherwise it is proved
 with `C` grown by the visit's pair, and since every pair at measure `μ` has
@@ -37,8 +37,11 @@ extent at most `μ` (`0 < B`), the number of such pairs not in `C` falls
 of `C`; at the top `C` is empty.
 
 **The decider** simulates until the run halts, escapes, meets the glider, or
-some configuration it has passed is found to be a nested repeat within as
-many steps (`hit`).
+reaches a configuration that `nrvB` shows to be a nested repeat within as
+many visit steps as there are cells on its right (`stopR`). A nested repeat
+found in `k` steps goes one cell deeper every `k` steps, each time to a
+nested repeat found in `k` steps again, so after `k * k` steps it has at
+least `k` cells on its right and the test sees it (`nrv_settles`).
 -/
 
 namespace Utmost
@@ -750,6 +753,7 @@ theorem filter_lt {α : Type} [BEq α] [LawfulBEq α] {e : α} {C : List α} (hC
           List.length_cons]
         omega
 
+omit [NeZero n] in
 theorem cnt_lt {μ : Nat} {e : Fin m × List (Fin n)} {C : List (Fin m × List (Fin n))}
     (hU : e ∈ U m μ) (hC : e ∉ C) : cnt μ (e :: C) < cnt μ C := by
   unfold cnt; exact filter_lt hC _ hU
