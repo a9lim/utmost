@@ -290,10 +290,63 @@ D-type: three landings from the far `1101` and one from the `111.1.1` group).
 On chains (`m2chrnd.py 2 200 20000`) one random word of 142 cells has a chain
 step with `G = 6` (`h = 4`), so `|u_1| = |u_0| + 2`:
 
-    y = 0^10 1 0 111 000 1111 0^7 1 0^12 1111 0^13 11 0^6 11 0^6 11 0^5 1111 00 11111 0 1111 00 111 0 11 0000 11111 0^7 11 0 1 0^6 11 0000 1 00 1
+    y = ..........1.111...1111.......1............1111.............11......11......11.....1111..11111.1111..111.11....11111.......11.1......11....1..1
 
 The chain ends there (`u_1 = 00x'` with `F(x')` D-type), so the visit ends,
 but `F(y)` then needs `F(x')` with `|x'| = |y|`: strong induction on length,
 with or without the pair condition, doesn't cover it. So no bound on `h`
 makes the chain argument close; the measure has to see more than length.
 [dead: section 5's condition as the route]
+
+### 7.4 What the rounds look like in run lengths [ran, hand]
+
+Writing the tape right of each bounce as zero-run lengths (single 1s
+between unless marked), `0^41 1101` runs (`partr.py`-style trace):
+
+    6 2 2 2 2 2 1 2 2 1 2 2      first run even: the sweep turns at once
+    3 1 2 2 2 2 1 2 2 1 2 2      stops at the odd run 1
+    4 3 2 2 1 2 2 2 1 2 2 1 2 2  bounce has moved left into the counter
+    3 2 2 2 1 2 2 2 1 2 2 1 2 2
+    6 2 2 2 2 2 1 2 2 1 2 2 1 2 2
+
+- **Duality** [hand]: a round turns the `k`-values of its swept blocks (the
+  1-runs between paired zeros) into zero runs. Right of the new bounce the
+  region is zero runs `2 + k_{j+1}, 1 + k_{j+2}, ..., 1 + k_m, 2` separated
+  by single 1s, where `j` is the last block with `k = 0`. On single-1 input
+  every `k` is 0 or 1, so a long round leaves `000 (100)*`: the **sea**.
+- **The sea is a conveyor**: `F(0 (100)^n T) = (100)^n F(0T)`, no nests;
+  a parse entering it in the passing phase crosses it, one entering in the
+  other phase stops at its first 1 and plants a defect (`F((100)^n T) =
+  (100)(10)(100)^{n-1} T`).
+- **Defects shield the far end**: a parse stops at the first odd interior
+  zero run. On `0^k t` families every 3-4 rounds (4 cells of the near
+  counter) plant a new defect a few runs left of the last, so after the
+  first few pulses nothing reaches the far end again; that is why growth
+  saturates (`G(0^k 1101) = 5` for every large odd `k`).
+- **After a landing no call may reach the far end** until a leaf at the
+  second-to-last 1 makes the last zero run odd again: a landing leaves last
+  run 2, and a parse that reaches an even last run escapes.
+
+### 7.5 Measures tried on the recursion of 7.2 [ran, dead]
+
+For a termination proof of `F` by well-founded induction the measure has to
+fall on the three call edges (`00x -> x`, `0 1^k 0 x -> x`, and the nest
+`00x -> u`). All of these fail on random words of 100-1500 cells:
+
+- linear window counts (LP over observed edges, `K = 2..5`): feasible on
+  every bounded data set (`#00 + 2 #1`, i.e. `|w| + #11`, to 18 cells), each
+  failing a few sizes up; the minimal failure for `5|w| + 7 #11 + #(isolated
+  0)` is `x = 0^18 1001`, whose nest makes a final `11` from `101`;
+- run-length and far-end one-hot features, same story;
+- lexicographic pairs `(#1-runs, |w|)`, `(#1, |w|)`, `(#0, |w|)`,
+  `(#11 + #isolated 0, |w|)`, `(#0-runs, |w|)`;
+- a conserved fuel: landings `L(x) = G(x) - 2` obey `L <= 1 + #1-runs(x)` and
+  `L <= 1 + #11 + #isolated-0` on every word tested (exhaustive to 18,
+  4,500 random to 300), but `L + fuel(F(x)) - fuel(x)` reaches 3 (fuel is
+  made at the far end, e.g. `0^12 1001`).
+
+**What an infinite computation needs** [hand]: along an infinite call path
+the depth rises by at least 2 per step while the far end moves only by the
+landings of the left siblings, so those siblings would have to land at
+least twice per nest step on average, for ever. That is the target any
+proof has to refute.
