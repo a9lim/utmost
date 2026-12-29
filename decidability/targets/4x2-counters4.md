@@ -319,3 +319,171 @@ levels, 2,568 needed left) the same.
   fragile 1 is absorbed (their number), each read in the alignment the head is in. That is
   three counter-like quantities with resets at the lowest fragile 1, more than the parse
   features hold.
+
+## counters6 lane (2026-12-29): T10 by a closed form of the climb
+
+Scripts in `../docket4x2/counters6/`.
+
+### 1. T10 in units, and what one zone does [hand, ran]
+
+- **Walls.** A `11` is never cleared except by halting: `C` clears a cell only after `B` read a
+  0 just left of it, and clearing the first 1 of a `11` puts `D` on the second. `A` stops at the
+  first 1 it meets, so once the head is right of a `11` nothing left of its first cell is read
+  again. Call the rightmost such run the wall.
+- **Units.** From the wall, `B`'s sweep parses the tape (totally) into units `z 0 d e`: `z` a
+  maximal run of 1s (empty, a lone 1 = a *zone*, or two or more = a wall to be), a separator 0,
+  a digit `d`, a check `e`. A sweep clears digits 1 (a check 1 under one halts) and sets the first
+  digit 0; zones are skipped.
+- **One increment from the wall** carries through digits 1 and sets the first digit 0, at unit
+  `u_k`. The walk back eats every zone of `u_2 .. u_{k-1}`: a zone at `p` is cleared and `p + 3`
+  set, which is the next unit's zone cell, so the zone moves up one unit and every digit keeps its
+  cell. A zone moved onto a unit that already had one makes a wall to be.
+- **Zone value.** Read each zone's unit as the low digit of a binary number made of the digits
+  from that unit up (`U_z`). A carry that reaches a zone halves it, `U -> (U + 1) / 2` for odd
+  `U`; `U = 1` is fixed (the sentinel `101` at the top).
+- **The shift and the climber.** When the carry reaches a zone sitting on a digit 0 (`j = k`)
+  the parse shifts by one cell, and the shifted sweep reads zones and separators as digits.
+  Repeated, it becomes the climber `K(x)`: `A` at `x`, `x - 1 = x + 1 = 1`, `x - 2 = 0`; one
+  8-step round (`A0 A1 B0 C1 D0 B1 B0 C0`) clears `x - 1`, sets `x + 3` and leaves `K(x + 2)`.
+  It never walks back to the wall. Into blank it is the evctr2 cycler; meeting a 1 at `x + 2` it
+  makes a wall, at `x + 3` it carries into it (a merge) and the walk returns to the counter.
+
+### 2. Macro potentials at wall moments [ran]
+
+`B` on the wall's first cell, same wall: a potential must drop from one such moment to the next.
+Tested on 3,000 structured starts (counters with zones, separators and checks perturbed) and
+5,000 random ones behind a wall.
+
+| key (lexicographic) | structured failures | random |
+|---|---|---|
+| (zones, Σ U, Σ (top − j_z), complement below lowest zone) | 1 | - |
+| (Σ U, D, C1) | 3 | 2 |
+| (zones, Σ U + D, C1) | 1 | 0 |
+| full counter complement | 11 of 85 | - |
+| zones + bombs on top | fails: bombs are made | - |
+
+Every failure is a climber or a shifted sweep meeting a misaligned 1 (a zone or a check bit).
+Wall changes (543 of the 5,000 runs) need a level above all of these; the number of 1s right of
+the wall fell at all 33 inspected, but is not monotone between them.
+
+### 3. An LP over wall-parse features [ran, fails]
+
+`f6.py` gives side automata that run the wall parse: the left one tracks the phase (`BL U Z W DG
+C0 C1 E`, 28 states at window 3) with `Pt` (2^digits since the wall, minus 1), `Q`, `Nz`, `P1t`;
+the right one (seen flag and window, 9 states) carries per-phase features `V` (Horner value of
+the digits), `S` (Σ U over zones), `N` (zones), `CV` (complement of the digits up to the last 1,
+cut at the first zone or wall) and `PZt`. Both are checked against direct evaluation (0
+mismatches on 3,000 random tapes). `t10run.py` runs the sweep over their product with the
+evctr2 closed set (32 levels, 630 needed left at windows 3/3), then a masked LP (each class only
+sees the phases its left state allows) over the real transitions of sample runs.
+
+- 100 structured runs: 125 of 727 live transitions needed, the LP makes 14 strict, then none.
+  Zone-only starts: 134 needed, 8 strict.
+- Even `B:[1]1000000001` (a 3-digit counter under a bomb, halts at step 76) does not rank.
+  A hand level `2 (Pt + 1) CV_h` (+ walk terms) is right as a number but fails the entrywise
+  check: setting a digit 0 under a check 1 compares `CV_C0` with `CV_C1` of the same suffix
+  (true, `CV_C0 >= CV_C1`, but different features). Entrywise checks need a feature basis in
+  which every such comparison is coefficientwise, here `CV_C1` and `CV_C0 - CV_C1` (=
+  `[check = 1] CV_E`). Each write changes how the rest of the tape parses, so each write gives
+  comparisons like this one between phases.
+
+### 4. The tape as one binary number: a rank but for the right frontier [hand, ran]
+
+**Lexicographic increase.** Take an excursion of the head and its rightmost cell `R`. The head
+enters `R` from the left, in `B`, `C` or `D` (nothing moves right into `A`), and has to leave
+it to the left; `B1`, `B0`, `C1`, `D0` all move right and `D1` halts, so the only way out is
+`C0 -> 1LA`, writing 1 on a 0. A second visit would find the 1, where `B` and `C` move right
+and `D` halts, so there is none. So between two moments with the head below an excursion the
+highest cell that changed went 0 -> 1, and the tape right of the wall, read as a binary number
+with every cell a digit (weight `2^i` at cell `i`), grows. Checked between consecutive wall
+moments on 198,743 pairs from 2,000 random walls: never a 1 -> 0 on top. This is the analogue
+of the binary counter's lexicographic increase in `4x2-bincounter.md` section 1, and it does
+not care about units, zones or climbers.
+
+**The level.** Its complement up to the last 1, seen from the head: with `P` the head cell's
+weight (1 for the first cell after the wall `11`, or after the first 1 when there is none),
+`T` the complement of the whole tape and `CV_h` that of the head cell and the cells right of
+it, the value is `2T + 1` in `A` and `2 P CV_h` in `B`, `C`, `D` (a sweep counts the cells
+left of the head as 1s). `B1`, `C1` keep it, `B0`, `D0` lower it, `C0 -> 1LA` lowers it
+because the cells below `R` are worth at most `P(R) - 1`, and `A1 -> 1LB` lowers it by the
+`+1`; on a wall cell the value is taken relative to that wall, so that crossing one changes
+nothing. For the entrywise check the left features are the complement `Lc` and the value
+`Mc` of the cells since the wall (`Lc + Mc = P - 1`, so `Lc <= P - 1` is coefficientwise);
+the right ones are `CV` and the same with one or two cells skipped.
+
+**The run** (`lexc.py`): the sweep over (seen, last 2 cells) × (seen, nearest 3 cells) times
+the evctr2 sides gives 12 levels and leaves 271 needed transitions. The LP over these features
+makes none strict as long as the right frontier steps must be weak, and all 268 others strict
+in one level once they need not be. The three left are
+
+    R (6,B,0,0) -> (6,C,0,0)    R (4,D,0,0) -> (6,B,0,0)    R (6,D,0,0) -> (6,B,0,0)
+
+`B0` and `D0` on the right blank with `0 0` behind: the sweep passing the last 1, where the
+number gets a new top digit and its complement jumps. So T10 is a rank with the right frontier
+exempt; what is left is `hE`, the frontier.
+
+**The frontier on runs.** From 20,000 random starts (span 3 to 26) a run visits `B` on the
+right blank from outside the closed set at most twice: 18,326 never, 1,658 once, 16 twice.
+Twice looks like `B:11000110001000101000[0]` then `B:11000110000000010001000[0]`: a wall,
+zones, the blank; then the zones gone but one, the blank. A sweep that reaches the blank
+crossed only `1`s it skips and `0 1 0`s it clears, so it leaves the 1-runs and a fresh top.
+
+### 5. What pays for the frontier: zones by height [ran]
+
+The frontier needs a level above the number that never rises and falls at each sweep that
+reaches the blank from outside the closed set. Counts of zones, bombs and walls fail (an
+overflow moves every zone up a unit and changes no count; a climber carries a deep zone up to
+the top). What works, at wall moments, is
+
+    F = sum over zones z, but the sentinel, of (units above z's unit + z's digit),
+
+the sentinel being a zone on the top unit with digit 1 and check 0 (`101` at the top). An
+overflow from the wall keeps every zone's height (zones and top move up a unit together) and
+turns every zone's digit from 1 to 0; a climber that merges near the top replaces a deep zone
+by one a few units from the top. On 66,000 pairs of consecutive wall moments from 6,500 starts
+(`ftest2.py`, wall changes included): `F` never rises, and it falls at all 218 sweeps that
+passed the last 1. Weights on bombs and walls to be are not needed (0 works; 1 also works).
+
+So the rank to build is: the sweep's levels, then `F`, then the number. `F` is a wall-parse
+quantity, so it needs the unit-parse features of `f6.py` (zones, units above them, the zone
+digits), but only as a weak level, strict at the three frontier transitions.
+
+### 6. F step by step, and why the frontier is still open [ran]
+
+`front.py` puts `F` between the sweep's levels and the number, over one pair of automata
+(the unit parse from the last `11` with a zone flag and a 3-cell window; seen and a 3-cell
+window on the right; 19 × 9 before the evctr2 product) with per-phase right features `U`, `Z`,
+`D` (unit starts with a 1 at or after them, zones weighted by them, zone digits; checked against
+direct evaluation, 0 mismatches). On the real runs of 150 structured starts the LP cannot make
+the three frontier steps strict, and without `F` the number cannot be weak there.
+
+`fstep.py` shows why. Step by step `F` rises 305 times in 63,000 steps, all of three kinds:
+
+- **`C0` on the blank** (most of them): the new top makes a unit above every zone, so every
+  zone gains one unit of height, `+Nz` at once. At wall moments this is paid by the overflow
+  turning each zone's digit from 1 to 0 and the walk back moving each zone up, but the first
+  is before the frontier and the second after it, and neither is at the frontier steps
+  (`B0`, `D0` on the blank), which change no cell.
+- **`C0` setting a zone's digit** (left `0 1 0`): the `j = k` event, `+1`, undone a few steps
+  later when the walk back eats the zone. Local; a class can price it ahead.
+- **`A` stepping onto a wall's top cell**: the wall the parse starts from moves back. Local;
+  handled as the number's level handles it (relative to the wall the head is on).
+
+The first is the real obstruction. A level that is strict at `B0` and `D0` on the blank and
+weak everywhere has to carry the `+Nz` of the coming new unit (and the two strict steps) from
+earlier in the run. By hand: within a sweep that will reach the blank the right side says so (a sweep
+reaches the blank iff the cells right of it are a word of `1`s and `0 1 0`s, an 8-state
+automaton read from the far end), and every zone that sweep passed had digit 1, so a sweep from
+the wall has `2 × zones` of slack once the zone digits it cleared are counted. But a sweep that
+starts at a lone 1 above the wall (the other way to reach the blank: the walk back stopped two
+or three cells under the last write) leaves the zones below its start with no slack at all, and
+their heights still grow. So the frontier needs one of:
+
+1. a frontier potential whose increase at the new top is paid within the steps a class can see
+   (by hand, not run: height counted from below instead rises at every eat, since an eat moves
+   a zone up);
+2. a variant of `Utmost/Descent.lean` with a weighted level for `g` in place of a class
+   function: `g` weak at every step, the run between two exempt visits containing a strict
+   step. At wall moments `F` is exactly that (section 5); what `F` lacks is weakness at the
+   three kinds of step above, and only the first is not local;
+3. exempting the frontier and proving `hE` by hand, which means the whole of section 5 in Lean.
