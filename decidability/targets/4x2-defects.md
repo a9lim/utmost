@@ -272,3 +272,58 @@ dimension 2 that the solver finds unprompted. What the defect and counter
 machines lacked was side information: automata that know the phase of the
 structure next to the head relative to the last break in it. A regular
 pattern passed to `--refine` gives that. No Rust or Lean change was needed.
+
+### 7. The same sets over the other holes [ran] [lean]
+
+The three sets that paid on the slice (`B3+Z3L`, `O3+Z3`, `B2+Z2`) were
+run over the 110 holes outside it (main's `4x2-holes-left.tsv` after the
+sweep batch), with `--sweep`, 20 s a try and 8 at once: about 19 minutes on
+the Mac. They give 14 ranks: 12 in group A and 2 in N. Every one is still a
+hole in main's current list (132).
+
+| machine | group | set |
+|---|---|---|
+| `---0LB_1RC0LC_1RD1LA_1LA0RB` | N | `O3+Z3` |
+| `---0LB_1RC1LA_1RD0LC_1RB1LC` | A | `B3+Z3L` |
+| `---0LB_1RC1LA_1RD0LC_1RB1RB` | A | `B3+Z3L` |
+| `---0LB_1RC1LA_1RD0LD_1RB0LD` | A | `B3+Z3L` |
+| `---0LB_1RC1LA_1RD0RB_1RB0LD` | A | `O3+Z3` |
+| `---0LB_1RC1LA_1RD1LD_1RB0LD` | A | `B3+Z3L` |
+| `---0LB_1RC1LB_1RD0RA_1RB0LD` | A | `B3+Z3L` |
+| `---1LB_1LC0RB_1LD1RC_1LB1LA` | A | `O3+Z3` |
+| `---1LB_1LC0RB_1LD1RC_1RD1LA` | A | `O3+Z3` |
+| `---1LB_1RC0LA_1RD1LD_1RB0LD` | A | `O3+Z3` |
+| `1LB---_0RC1LD_0LA1RB_1LC0RC` | N | `O3+Z3` |
+| `1LB---_1LC0RB_1LA1RD_1RA0RC` | A | `O3+Z3` |
+| `1LB---_1LC1RB_1LA1LD_1LC0RD` | A | `O3+Z3` |
+| `1LB---_1LC1RD_1LA0RC_0LC0RB` | A | `O3+Z3` |
+
+`---1LB_1LC0RB_1LD1RC_1LB1LA` and `---1LB_1LC0RB_1LD1RC_1RD1LA` are two of
+the holes four entries from the BBB(4) Collatz machine (the bouncers lane's
+§9). Each has a rank, so neither is a Collatz-like round map.
+
+**DefectBatch now holds 20 machines**: the 6 of §6 and these 14, in
+`4x2-defect-certs.txt` and `4x2-defect-proved.tsv`. `lake build
+DefectBatch` runs 156 jobs in 80 s wall on the Mac, from Utmost's oleans,
+with 2.9 GB peak RSS. `#print axioms` gives `[propext, Quot.sound]` for
+all 20 `decided` theorems. Each theorem is `MachineDecidedBy machine
+decider`, by `machineDecidedBy_of_rank`.
+
+Overlap with main as it stands: the two counters are also in
+`4x2-span-proved.tsv` (the span lane), and `0LB---_0LC0RD_1RD1LC_1LA1RB` is
+in `4x2-counter-proved.tsv`. That makes 17 of the 20 new, and 132 holes
+become 115.
+
+The class-run form (`utmost rank 4 2 --certs ... --no-search`) counts 18 of
+the 20 as "both checked". The split form emits and checks all 20 one by
+one. My guess is that two of the 20 fall outside the class run's
+enumeration, but I haven't looked into it.
+
+What is open in the slice: 22 machines. The nearest to a rank are machine 2
+(`---1LB_1RC0LD_1LD0RB_0LA0LC`, 146 transitions left), machine 1
+(`---0LB_1LC1LB_1RD0RA_1LB0RC`, 194), `---0LB_1RC1LD_1LA0RB_1RC1LC` (140),
+and the two `0LA1LB_1RC1LA_1RD0RB_1?B---` (103). These are the
+period-2 defect movers. For them the analogues of `Z3` I tried (`Z2`,
+`WP` for the parity of the stretch since the last wall, `Z2W` for the
+last two walls at even distance) don't give ranks. The structure they need
+is still unknown; for machine 2, §1's glider is a lead.
