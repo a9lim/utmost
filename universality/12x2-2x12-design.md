@@ -19,6 +19,21 @@ Scripts: [`scripts/ends/`](scripts/ends/).
 Marks: **[ran]**, **[hand]**, **[read]**, **[lean]**, **[open]**, **[dead]**
 (with the point where it broke).
 
+**Status (end of the lane's first session).** No table at either cell.
+
+- `(12, 2)`: a 12-state table for upstream's parity queue in all 24
+  entries, with no halt (`sep12.py`, 60,000 commands checked, pushes in a
+  row allowed). It uses a new layout with no double zero inside, so the
+  `(13, 2)`'s state `F` goes away. Its push end is the same operation as
+  an empty pop, which is why no halt fits (section 4). The entry accounting
+  for the family comes to 26 (section 4), so 13 states is the price of
+  this topology. The table says which line a 12-state design has to break.
+- `(2, 12)`: the `(2, 13)`'s 26 entries by job (section 5). Lead 1 is
+  priced (section 6): the word's 1-cells are exactly a prefix-XOR register,
+  and the far end sees the program through a Lucas filter set by the
+  number of 1-cells. It is dead for a queue machine unless a system is
+  built for that filter.
+
 ## Log
 
 ### 1. The `(13, 2)` entry by entry **[ran]**
@@ -283,7 +298,9 @@ once a mark pays the zig.
 
 where `k` is the number of 1-cells in the word and `m` is the number of
 1-commands between `s` and `t` (hockey stick, then Lucas). So the far end
-sees the program through a filter set by the binary digits of `k`. The
+sees the program through a filter set by the binary digits of `k`
+(checked against the model on 2,000 random streams with `k` up to 12, no
+disagreement). The
 probe prints a run `1^3 0 0` from seven words. With `k = 1` the filter is
 flat: the arrival is the parity of the 0-commands so far, which is item
 6's single tail flag. With `k = 3` or `4` it scrambles.
