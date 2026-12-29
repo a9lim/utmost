@@ -232,6 +232,113 @@ theorem map_case {f : List Bool → List Bool} {r : Res} {P : List Bool → Prop
   | stop => exact ⟨fun c' h => by simp [Res.map] at h, fun _ => hs rfl⟩
   | fuel => exact ⟨fun c' h => by simp [Res.map] at h, fun h => by simp [Res.map] at h⟩
 
+/-! ### `fg` is total
+
+`F` adds two cells and `G` one (`fg_len`), so the nested call `F(F(Y))` of `F(Y 0 0 1)` is on a
+word shorter than `Y 0 0 1`, and fuel one more than the length is enough (`fg_total`). -/
+
+theorem map_word {f : List Bool → List Bool} {r : Res} {c : List Bool} (h : r.map f = .word c) :
+    ∃ c', r = .word c' ∧ c = f c' := by
+  cases r with
+  | word c' => simp only [Res.map, Res.word.injEq] at h; exact ⟨c', rfl, h.symm⟩
+  | stop => simp [Res.map] at h
+  | fuel => simp [Res.map] at h
+
+theorem map_ne_fuel {f : List Bool → List Bool} {r : Res} (h : r ≠ .fuel) : r.map f ≠ .fuel := by
+  cases r with
+  | word c => simp [Res.map]
+  | stop => simp [Res.map]
+  | fuel => exact absurd rfl h
+
+/-- How many cells `F` (`true`) and `G` (`false`) add. -/
+def gain : Bool → Nat
+  | true => 2
+  | false => 1
+
+/-- `F` adds two cells, `G` one. -/
+theorem fg_len : ∀ (n : Nat) (b : Bool) (w c : List Bool), fg n b w = .word c →
+    c.length = w.length + gain b
+  | 0, _, _, _, h => by simp [fg] at h
+  | n + 1, true, false :: w, c, h => by
+    obtain ⟨c', h', rfl⟩ := map_word h
+    have := fg_len n false w c' h'
+    simp only [List.length_cons, gain] at this ⊢
+    omega
+  | n + 1, true, true :: true :: w, c, h => by
+    obtain ⟨c', h', rfl⟩ := map_word h
+    have := fg_len n false w c' h'
+    simp only [List.length_cons, gain] at this ⊢
+    omega
+  | n + 1, true, true :: false :: false :: w, c, h => by
+    have e : fg (n + 1) true (true :: false :: false :: w) =
+        (match fg n true w with
+         | .word c => (fg n true c).map (true :: ·)
+         | .stop => .stop
+         | .fuel => .fuel) := rfl
+    rw [e] at h
+    cases h1 : fg n true w with
+    | word c₁ =>
+      rw [h1] at h
+      obtain ⟨c', h', rfl⟩ := map_word h
+      have l1 := fg_len n true w c₁ h1
+      have l2 := fg_len n true c₁ c' h'
+      simp only [List.length_cons, gain] at l1 l2 ⊢
+      omega
+    | stop => rw [h1] at h; simp at h
+    | fuel => rw [h1] at h; simp at h
+  | n + 1, false, false :: w, c, h => by
+    obtain ⟨c', h', rfl⟩ := map_word h
+    have := fg_len n false w c' h'
+    simp only [List.length_cons, gain] at this ⊢
+    omega
+  | n + 1, false, true :: true :: w, c, h => by
+    simp only [fg, Res.word.injEq] at h
+    subst h
+    simp only [List.length_cons, gain]
+  | n + 1, false, true :: false :: false :: w, c, h => by
+    obtain ⟨c', h', rfl⟩ := map_word h
+    have := fg_len n true w c' h'
+    simp only [List.length_cons, gain] at this ⊢
+    omega
+  | n + 1, true, true :: false :: true :: w, c, h => by simp [fg] at h
+  | n + 1, false, true :: false :: true :: w, c, h => by simp [fg] at h
+  | n + 1, _, [], c, h => by cases ‹Bool› <;> simp [fg] at h
+  | n + 1, _, [true], c, h => by cases ‹Bool› <;> simp [fg] at h
+  | n + 1, _, [true, false], c, h => by cases ‹Bool› <;> simp [fg] at h
+
+/-- Fuel one more than the length is enough. -/
+theorem fg_total : ∀ (n : Nat) (b : Bool) (w : List Bool), w.length < n → fg n b w ≠ .fuel
+  | 0, _, _, h => absurd h (Nat.not_lt_zero _)
+  | n + 1, true, false :: w, h =>
+    map_ne_fuel (fg_total n false w (by simp only [List.length_cons] at h; omega))
+  | n + 1, true, true :: true :: w, h =>
+    map_ne_fuel (fg_total n false w (by simp only [List.length_cons] at h; omega))
+  | n + 1, true, true :: false :: false :: w, h => by
+    have e : fg (n + 1) true (true :: false :: false :: w) =
+        (match fg n true w with
+         | .word c => (fg n true c).map (true :: ·)
+         | .stop => .stop
+         | .fuel => .fuel) := rfl
+    rw [e]
+    have hl : w.length + 3 < n + 1 := by simp only [List.length_cons] at h; omega
+    cases h1 : fg n true w with
+    | word c =>
+      have l1 := fg_len n true w c h1
+      simp only [gain] at l1
+      exact map_ne_fuel (fg_total n true c (by omega))
+    | stop => simp
+    | fuel => exact absurd h1 (fg_total n true w (by omega))
+  | n + 1, false, false :: w, h =>
+    map_ne_fuel (fg_total n false w (by simp only [List.length_cons] at h; omega))
+  | n + 1, false, true :: true :: w, _ => by simp [fg]
+  | n + 1, false, true :: false :: false :: w, h =>
+    map_ne_fuel (fg_total n true w (by simp only [List.length_cons] at h; omega))
+  | n + 1, true, true :: false :: true :: w, _ => by simp [fg]
+  | n + 1, false, true :: false :: true :: w, _ => by simp [fg]
+  | n + 1, b, [], _ => by cases b <;> simp [fg]
+  | n + 1, b, [true], _ => by cases b <;> simp [fg]
+  | n + 1, b, [true, false], _ => by cases b <;> simp [fg]
+
 /-! ## The cycler family
 
 `CORE = 1^6 0^7 1 0^3 1 0^2 1^3` is a translated cycler: from the frontier visit on `u CORE` the
@@ -665,32 +772,14 @@ theorem stopR_of_stops {w : List Bool} (h : Stops w) :
   | next hn _ ih =>
     exact fun j => stop_of_rch ((bridge _ true _ (zeros j)).1 _ hn) (stop_of_rch (front _ j) (ih _))
 
-/-- A stopping orbit's first step has enough fuel. -/
-theorem Stops.total {w : List Bool} (h : Stops w) : ∃ n, fg n true w ≠ .fuel := by
-  cases h with
-  | halt hn => exact ⟨_, by rw [hn]; simp⟩
-  | cycle hn _ => exact ⟨_, by rw [hn]; simp⟩
-  | next hn _ => exact ⟨_, by rw [hn]; simp⟩
-
-/-- `G(w)` is the first part of `F(w 0)`, so it has enough fuel when `F(w 0)` does. -/
-theorem g_total {w : List Bool} (h : Stops (false :: w)) : ∃ n, fg n false w ≠ .fuel := by
-  obtain ⟨n, hn⟩ := h.total
-  match n, hn with
-  | 0, hn => exact absurd rfl hn
-  | n + 1, hn =>
-    refine ⟨n, fun h' => hn ?_⟩
-    show (fg n false w).map _ = _
-    rw [h']
-    rfl
-
 /-- The walk entering `w 0` from the right, with blanks beyond, stops. -/
 theorem stop_g (hS : ∀ w, Stops w) (w : List Bool) (R : List (Fin 2))
     (hR : ∀ c, Rch (Dc (tp c) R) (Ar (tp c) (O :: I :: zeros (R.length - 2))) ∨
       StopR (Dc (tp c) R)) :
     StopR (Ar (O :: tp w) R) := by
-  obtain ⟨n, hn⟩ := g_total (hS (false :: w))
-  have hb := bridge n false w R
-  cases h : fg n false w with
+  have hn := fg_total (w.length + 1) false w (Nat.lt_succ_self _)
+  have hb := bridge (w.length + 1) false w R
+  cases h : fg (w.length + 1) false w with
   | word c =>
     refine stop_of_rch (hb.1 c h) ?_
     rcases hR c with hr | hr

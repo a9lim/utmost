@@ -451,8 +451,9 @@ axioms `[propext, Quot.sound]`, `code_eq` by `decide +kernel`. The pieces:
   `stopAt N`); `machineDecidedBy_of_stop` gives the decider.
 
 The hypothesis is `Stops w` for every `w`: iterating `fg _ true` from `w` reaches `.stop` or a
-word with `pf`. Nothing about the machine is left in it. Only `fg`'s totality on `G` is borrowed
-from it (`g_total`, through `F(w 0) = G(w) 00`).
+word with `pf`. Nothing about the machine is left in it. `fg` is total with fuel `|w| + 1`
+(`fg_total`, from `fg_len`: `F` adds two cells and `G` one, so the inner call of `F(F(Y))` is on
+a shorter word than `Y 0 0 1`).
 
 **`Stops` checked exhaustively** [ran, `docket4x2/at2/stops.c`, a direct simulation that tests
 `pf` at every frontier visit]: every word of 1–21 cells (all `2^L`, `1 0 1`s and leading zeros
