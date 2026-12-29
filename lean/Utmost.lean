@@ -27,7 +27,6 @@ import Utmost.OneSided
 import Utmost.Sustained
 import Utmost.Fenced
 import Utmost.Margin
-import Utmost.Span
 import Utmost.Typed
 import Utmost.Grow
 import Utmost.Trail
