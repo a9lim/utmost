@@ -256,3 +256,26 @@ two cells, whatever their system:
 
 So nothing at distance more than zero hides a universal system with a
 rare halt either.
+
+### 10. Spaced Grill Tag **[ran]**
+
+Grill Tag universality here needs only spaced words (every `1` followed by
+a `0`, `lean/Utmost/GrillTagSpaced.lean`), and random words are mostly not
+spaced. So a neighbour that runs Grill Tag on spaced words and does
+something else (or loses the layout) on the rest would be missed twice:
+by the screen, and by the comparison. Three checks, with both polarities
+of the cells (every `a` followed by `b`, `(a, b)` = raw `(1, 2)`, `(2, 1)`
+at `(7, 3)` and `(s, t)`, `(t, s)` at `(3, 7)`):
+
+- **Rare entries on spaced runs:** for `FOLD` and `G37`, over 2,000 spaced
+  instances, all 21 entries are read on queues longer than four cells.
+  Spacedness does not make any entry rare.
+- **The legit groups, again on spaced runs** (`spaced.py`): `FOLD`'s
+  one-edit, two-edit and swap groups and `SF`'s (13 + 267 + 117 + 109 + 15)
+  against `FOLD`'s own system on 200 spaced instances, and `G37`'s and
+  `SG37`'s (460 + 275 + 121 + 13) against `G37`'s: none agrees on every
+  record with its halts near the empty queue (both parents pass, as the
+  control).
+- **The neighbourhoods rerun with spaced instances only**
+  (`nbhd.py P --spaced a,b`, screen and full run alike): one edit, `FOLD`
+  160 groups / 8 legit, `G37` 117 / 12, no hit.
