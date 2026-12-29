@@ -20,7 +20,10 @@ Marks: [ran] measured, [hand] by inspection or argument, [lean] in Lean,
 ## Summary
 
 No two-segment table, and no Extent or ExtentRep certificate from any class
-family tried, closes any of the ten; there is no batch. A two-segment word
+family tried, closes any of the ten. A sweep of all 108 holes with the new
+class families took one machine, `1LA1LB_1RC0RC_1LD0RB_0LA---` (N), on its
+right side, with seven run classes. It is kernel-checked as
+`ExtentSegBatch` (§7). A two-segment word
 is a DFA class (§1), so a two-segment certificate would be an Extent one
 with a generated DFA and needs no new Lean family. What blocks it is the
 same pumping every lane saw, and on both clean sides the growth congruence
@@ -234,7 +237,7 @@ bounded-crossing description, and sessions cannot take it.
   (12 at J = 4, 17 at J = 6; `t9.py`), so it is not obviously regular.
 - **Induction on content rather than extent.** On catd §2's side what falls
   along the bad cycle is the word read from the top as a number, not its
-  extent. Both clean sides here are counters (side 1: D is `+1` except on
+  extent. Both clean sides here are counters (side 1, roughly: D is `+1` except on
   `1 mod 4`, C is `+2` on evens, B is `+3` on `1 mod 4`), so a
   lexicographic or numeric measure of the touched region, in place of
   `ext * B + pot`, is the untried idea that fits what the machines do.
@@ -243,8 +246,53 @@ Probe sources: `decidability/docket4x2/twoseg/`. `seg.py` is the two-segment
 table; `subset.py` builds `X(T, D)`; `prod.py` takes products of DFAs;
 `tryx.py`, `tryrep.py`, `sweep.py` and `rep2.py` run extcert and repcert;
 `beh.py` and `behw.py` compute crossing behaviours; `cs2.py` measures
-crossings. `t5.py`, `t8.py` and `t9.py` cover sub-visit pairs and fresh
+crossings. `holes.py` and `holes2.py` are the two hole sweeps. `t5.py`, `t8.py` and `t9.py` cover sub-visit pairs and fresh
 outputs, `wf2.py` derives the pumps, `learn.py` is the RPNI learner,
 `zsw.py`, `altc.py` and `runs.py` are the candidate families, and
 `ner4.c` and `ner5.c` count Nerode rows. They import from `..` and read
 `../catd/dfas.tsv`.
+
+### 7. The 108 holes: one machine, by the parity of the top run [ran] [lean]
+
+`twoseg/holes.py` ran both sides of the 108 machines of `4x2-holes-left.tsv`.
+Each side was tried with its tail DFA times `X(win1)` and times runs (0,2,3),
+under Extent and ExtentRep at K = 3 with 5 s a run: 864 runs, about 8 minutes.
+One passed: `1LA1LB_1RC0RC_1LD0RB_0LA---` R, under both. `segcert.py
+--search` then tried the smaller run families (0,1,1), (0,1,2) and (0,2,2),
+alone and times the tail DFA, at K = 2 and 3, sim 0 and K. That is 3913 runs,
+about 16 minutes in one process at nice 12, a little over the 10 I meant
+to spend. It found the same single pass and no other. The failures were
+1711 unbounded growth, 1199 a cycle outside the glider (the walk, after V'
+passed), 472 call cycles without descent, 422 cycles in the visit cell
+graph, 94 visits leaving a non-tail and 14 timeouts.
+
+The smallest certificate uses `runs_dfa2(0, 1, 1)`, at K = 2, sim 0, with 42
+keys and 12 KB. Its seven classes are the blank word, or the symbol of the
+run nearest the head, the parity of its length, and whether it is the only
+run. Parity is the point. The same family capped (m = 1) or mod 3, and the
+blank-or-not DFA at K = 3, 5, 7, all fail on a cycle in the visit cell
+graph. The machine shows why [hand]. On the right side, `B` writes and
+goes deeper in `C` whatever it reads (`B0 1RC`, `B1 0RC`), and `C` goes
+deeper in `B` on a 1 (`C1 0RB`) and turns up in `D` on a 0 (`C0 1LD`). So a
+visit alternates `C` and `B` cell by cell, and only every other cell is
+read. Which cells those are, and so where it turns and what `D` finds on
+the way up (`D0 0LA`, `D1` halts), is a matter of parity.
+
+This is plain Extent with a generated DFA, as §1 says a two-segment
+certificate would be, so the batch is `Utmost/Extent.lean`'s checker on
+emitted modules:
+
+- `decidability/docket4x2/segcert.py` holds the search, `--emit` and
+  `--proved`. Its pass list is `decidability/data/4x2-seg-pass.tsv` and its
+  proved list `decidability/data/4x2-seg-proved.tsv` (one machine).
+- The root is `lean/ExtentSegBatch.lean`, with a `lean_lib` in
+  `lean/lakefile.toml`. The modules go under `lean/Generated/ExtentSeg/`
+  (gitignored).
+- `lockf -k ... lake build ExtentSegBatch` took 0.9 s for the part, 1.4 s
+  wall, with a peak resident set of 573 MB.
+- `#print axioms Generated.ExtentSeg.Part0.t1_decided` gives
+  `[propext, Quot.sound]`.
+
+The run classes may be worth adding to the candidate lists of the other
+Extent generators, since the plain tail DFA and the K-prefix cannot see a
+parity.

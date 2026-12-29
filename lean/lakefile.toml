@@ -232,3 +232,11 @@ name = "ExtentTailCBatch"
 # `decidability/docket4x2/repcert.py --emit` writes. Not a default target.
 [[lean_lib]]
 name = "ExtentRepBatch"
+
+# The sides of `decidability/data/4x2-seg-pass.tsv`, each with a certificate of
+# the extent family (`Utmost/Extent.lean`) whose classes are run classes of the
+# word, from the two-segment lane (`decidability/targets/4x2-twoseg.md`), checked
+# in the kernel. `ExtentSegBatch.lean` imports `Generated.ExtentSeg`, which
+# `decidability/docket4x2/segcert.py --emit` writes. Not a default target.
+[[lean_lib]]
+name = "ExtentSegBatch"
