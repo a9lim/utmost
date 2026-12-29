@@ -305,3 +305,85 @@ The other cellular automata do worse: the smallest known ones that are
 universal from a quiescent background (Lindgren and Nordahl's 9 and 13
 states at radius 1) simulate a fixed universal machine, so a sweep through
 them costs more than that machine. **[dead]** for every open cell.
+
+## 7. Where the CA route's cost really sits: two benches and a gun [ran]
+
+The tables of §6 charge the machine for making backgrounds. Two benches
+measure the machine side directly, with the background question left to
+the automaton.
+
+**`R110F`: Rule 110 on finite configurations is 12 instructions at
+`(4, 3)`.** `scripts/noshuttle/r110fin.py` (a second):
+
+    R110F = 1LD1RA2RB_2LD2RA2RC_2LD2RA1RC_0RA1LD2LD
+
+Symbols `0` blank (CA 0 outside the word), `1` CA 0 inside, `2` CA 1;
+states `A` (old `x_i = 0`), `B` (old `x_{i-1} x_i = 0 1`), `C` (`1 1`), `D`
+(return). It is Cook's weakly universal `(4, 3)` with the background
+replaced by the blank: one rightward pass applies the rule with the output
+one cell to the right (the state holds the two old cells to the left, and
+`F` needs `x_{i-1}` only when `x_i = 1`), the right blank is the virtual 0
+(write the last new cell and turn), `D` walks back. The output shift keeps
+the left end fixed on the tape while the CA grows left at speed 1, so the
+left blank costs one entry. 300 random seeds, 80 rounds each: the word
+after every round is Rule 110's on `Z` with zeros, exactly. All 12 entries
+used, no halt. So **if Rule 110 is universal on finite configurations,
+with a halting event a few entries can see, a standard machine near
+`(4, 3)`–`(4, 4)` is universal**, and `(2, 4)`–`(3, 3)`-sized cores
+(Neary–Woods) would put it lower still. That is the whole of the CA route
+when the automaton makes its own backgrounds. It is an open question about
+Rule 110 (Gemini found no result either way, and Cotler, Hongler and
+Hudcová, arXiv:2510.08342, list stronger forms of Rule 110's universality as
+open), not about tables.
+
+**`R110S`: a register-fed right side is 23 instructions at `(6, 5)`.**
+`scripts/noshuttle/r110std.py` (a second):
+
+    R110S = ---1RA2RB1RD2RE_---2RA2RC2RD2RE_---2RA1RC2RD1RE_3LF------3RD4RE_4LF------3RE4RD_0RA1LF2LF3LF4LF
+
+Symbols `0` blank, `1 2` CA 0 and 1, `3 4` register 0 and 1; states `A B C`
+the update, `D E` the register's integrator (parity 0, 1), `F` the return.
+The left side is the CA's own growth as in `R110F`; on the right, the
+update reaches the first register cell, reads it as the old value of the
+virtual cell past the boundary, writes the new boundary cell there (the
+register pops into the region, which the output shift needs anyway),
+integrates the rest of the register and appends its parity at the blank:
+an LFSR queue, `s_(k+N) = s_k ^ ... ^ s_(k+N-1)`, any column of period
+`N + 1` and even weight. This is the cheap way out of §2's delivery
+problem: in the shifted frame the right boundary moves right one cell per
+round, and so does a queue register, so the pop lands exactly where the
+update writes. 300 random regions and registers, 80 rounds: region and
+register both equal the reference (Rule 110 with the column past the
+boundary driven by the register's output). The roles are update 3,
+integrator 2, return 1, and I found no packing into `3 × 7` or `2 × 12`:
+the cell the update pops and the cells the integrator crosses are the same
+kind of cell a round apart, so either the integrator has states of its own
+or the first register cell carries a letter of its own that someone has to
+re-mark every round. With a halt it is `(6, 5)`-sized, 24 instructions:
+no open cell, even with the left side free.
+
+**The free left side is a glider gun.** `scripts/noshuttle/interface110.py`,
+`track110.py`, `gun110.py` (seconds). Ether cut against an all-zero left
+background, at any of the 14 phases or behind a random 20-cell seed: the
+disturbance front moves right at `2/3`, the `A` speed. Behind it the ether
+is intact except for a regular stream of defects about 53 cells apart, each
+repeating after 3 steps two cells to the right (an `A`-family glider),
+one emitted every 32 steps or so (spacing over relative speed `5/3`). So
+the edge that §1 found making a period-32 pattern on its own, when it
+borders ether, emits a steady stream of right-moving `A` gliders into it.
+Cook's ossifiers are made of `A` gliders (four `A4` per ossifier), so the
+left edge supplies the right raw material at the wrong spacing: far too
+dense (Cook needs gaps `A4 (6k+5) A4` with `k` large) and not grouped. A
+fixed Rule 110 gadget that thins and groups the stream would make Cook's
+left side from nothing. Probably the stream itself is known (the
+single-cell evolution of Rule 110 shows it); I did not look for a thinning
+gadget. **[open]**
+
+**What that leaves.** With the left side made by the edge, the program side
+is still a periodic stream from the right, where Rule 110's zero background
+is a wall that never moves (§1); a finite configuration would need a
+program gun inside the region, which is a much bigger object than a
+thinner. So the honest order is: `R110S` is what the machine pays if it
+feeds the program (no open cell); `R110F` is what it pays if Rule 110
+feeds itself (an open cell or two), and that needs Rule 110 universal on
+finite configurations, which nobody has.
