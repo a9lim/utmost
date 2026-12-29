@@ -369,3 +369,11 @@ name = "Few2Batch"
 # `decidability/data/4x2-few-proved.tsv`. Not a default target.
 [[lean_lib]]
 name = "FewBatch"
+
+# Holes of (4, 2) from the block bouncers, family 7 of `docs/STATUS.md`
+# (`decidability/targets/4x2-block-bouncers.md`): ranks with one transition of the bounce
+# exempt, and hand proofs that the exempt configurations settle. `BlocksBatch.lean` imports the
+# modules under `Decidability/M4N2/Blocks/`, which are in the repository; their theorems are
+# listed in `decidability/data/4x2-blocks-proved.tsv`. Not a default target.
+[[lean_lib]]
+name = "BlocksBatch"
