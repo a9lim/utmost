@@ -192,7 +192,7 @@ finite tape. It rests on `propext` and `Quot.sound`.
     [`4x2-enumeration.md`](../decidability/targets/4x2-enumeration.md)).
   - `M4N2Class` states the class theorem outright once no hole is left.
 
-### Holes closed since the last fold-in: 218 of 282
+### Holes closed since the last fold-in: 219 of 282
 
 Each batch is an emitted library, gitignored under `lean/Generated/`, and
 checked on the Mac by `lake build <Batch>`. Every `_decided` theorem in it
@@ -227,7 +227,7 @@ rests on `propext` and `Quot.sound`. Its machines are listed in
 | `GlidersBatch` | 0 | T20 and T19 reduced to lemmas on bit lists (`MacroE0`, `MacroE1`; `MacroE`) | [`4x2-gliders2.md`](../decidability/targets/4x2-gliders2.md) |
 | `BlocksBatch` | 4 | T26, T25, T16 and T3, by exact bounce maps on gaps and measures that fall per bounce (T3 by nested structural inductions over its run model) | [`4x2-block-bouncers.md`](../decidability/targets/4x2-block-bouncers.md) |
 | `GrowingBatch` | 1 | #39 of the growing tier, over a 12-level exempt rank, by its visit map in closed form and `2·len + bonus(first token)` | [`4x2-growing-tier.md`](../decidability/targets/4x2-growing-tier.md) |
-| `ZigzagsBatch` | 2 | T23 and T22, over a stopping set given as a predicate, by a falling measure per stage of each phase | [`4x2-zigzags.md`](../decidability/targets/4x2-zigzags.md) |
+| `ZigzagsBatch` | 3 | T23, T22 and T13, over a stopping set given as a predicate, by a falling measure per stage of each phase (T13 by a lexicographic `(Φ, σ)` per cycle of its wall model) | [`4x2-zigzags.md`](../decidability/targets/4x2-zigzags.md) |
 | `Bouncers2Batch` | 1 | The sibling: a bounce as a two-outcome recursion, and a measure from two lemmas on it | [`4x2-bouncers4.md`](../decidability/targets/4x2-bouncers4.md) |
 | `FewBatch` | 2 | #9, a binary number that falls (a potential that drops at every step, with the frontier exempt); #4, one 1 cleared per visit | [`4x2-few.md`](../decidability/targets/4x2-few.md) |
 | `Narrow2Batch` | 1 | #37: an exempt rank over run-length sides, and by hand the two-run visits as base-3 arithmetic | [`4x2-growing.md`](../decidability/targets/4x2-growing.md) |
@@ -237,20 +237,20 @@ rests on `propext` and `Quot.sound`. Its machines are listed in
 | `BinCounterBatch` | 1 | The N binary counter: a rank with blanks exempt, then by hand a glider cycle and an abstract machine on five parts whose lex measure falls each step | [`4x2-bincounter.md`](../decidability/targets/4x2-bincounter.md) |
 | jobe | 3 | The restored search; certificates in `~/scratch/utmost-old/oldrank-certs.txt` | [`4x2-neither.md`](../decidability/targets/4x2-neither.md) |
 
-The batches overlap: the 242 rows of the batch TSVs cover 215 distinct
-holes, and the three from jobe make 218. The fold-in on jobe waits for the
+The batches overlap: the 243 rows of the batch TSVs cover 216 distinct
+holes, and the three from jobe make 219. The fold-in on jobe waits for the
 next free stretch there.
 
-### The 64 left (`data/4x2-holes-left.tsv`)
+### The 63 left (`data/4x2-holes-left.tsv`)
 
-By group (`4x2-holes-groups.tsv`) they are N 12, AT 35, A 10 and T 7.
+By group (`4x2-holes-groups.tsv`) they are N 11, AT 35, A 10 and T 7.
 
 - **Only the frontier** ([`4x2-aside2.md`](../decidability/targets/4x2-aside2.md),
   [`4x2-flat.md`](../decidability/targets/4x2-flat.md)).
   - On 47 holes, a rank goes through over a closed set once the
     configurations at one or both ends of the tape are exempt
     (`machineDecidedBy_of_rank_exempt`). That is 34 of the 45 A and AT
-    holes and 13 of the 19 N and T holes. Per machine: `4x2-aside-exempt.tsv`,
+    holes and 13 of the 18 N and T holes. Per machine: `4x2-aside-exempt.tsv`,
     `4x2-nt-exempt.tsv` and
     `4x2-noclosed-exempt.tsv`, with four changes from the triage, glider and
     nested lanes: M3 joins with its `00` walls exempt, M6 and M7 leave (their
@@ -690,7 +690,7 @@ By group (`4x2-holes-groups.tsv`) they are N 12, AT 35, A 10 and T 7.
   cells pushed onto a tail into plain counts have pumping cycles, so no
   measure of any shape exists on them; the macro lane is keeping that
   context.
-- **The 17 outside that group, by family**
+- **The 16 outside that group, by family**
   ([`4x2-triage.md`](../decidability/targets/4x2-triage.md), read by hand,
   most promising first). Every one is a translated cycler, glider, bouncer
   or binary counter as far as the traces reach.
@@ -824,10 +824,8 @@ By group (`4x2-holes-groups.tsv`) they are N 12, AT 35, A 10 and T 7.
      bound: its right sweep has three more tokens, and after the first
      growth a round never reads past its own first turn, so the induction
      is on the cells not yet read. T13 `0LB---_0LC0RD_1LD1LB_1RB1LA`
-     has its stopping set, the exact clean bouncer (six rows), proved
-     closed and non-halting in a scratch module
-     (`docket4x2/zigzags3/T13N.lean`); what's left is that every run halts
-     or reaches it. Both its sweeps pass through garbage, so T22's
+     is closed there too (`Zigzags/T13.lean`, §18), over its stopping set,
+     the exact clean bouncer (six rows). Both its sweeps pass through garbage, so T22's
      locality doesn't carry, and the proof takes the whole cycle as one
      step ([`4x2-zigzags.md`](../decidability/targets/4x2-zigzags.md)
      §15–16). With walls (adjacent equal cells, typed `00` or `11`) one
@@ -838,8 +836,11 @@ By group (`4x2-holes-groups.tsv`) they are N 12, AT 35, A 10 and T 7.
      with a correction on the last block, and `σ = Σ 2^(p − L)` over
      interior walls. It holds on all 7.0 million cycles from states up
      to span 20 and on 300,000 random ones to span 60, and every term is
-     needed. It is not yet proved by hand; the four cycle types in §16
-     are where a proof would divide.
+     needed. The Lean proof splits the one-cycle claim per event of the
+     wall model, with `Φ` on left-sweep states and a second measure `Ψ`
+     on right-sweep states, sweeps by induction on the block lists, and
+     a lexicographic induction on `(Φ, σ)` over cycles; a start-up
+     argument brings any configuration to a cycle start.
   7. Block bouncers (T3, T16, T25, T26)
      ([`4x2-block-bouncers.md`](../decidability/targets/4x2-block-bouncers.md)).
      Exempting any one non-halting transition gives a rank on all four, so
