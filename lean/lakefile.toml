@@ -358,6 +358,14 @@ name = "NarrowBatch"
 [[lean_lib]]
 name = "Counters3Batch"
 
+# The binary counter T15 of (4, 2) (`decidability/targets/4x2-counters4.md`, counters5 lane):
+# a hand closed set and an ordinary rank whose counter levels come from an LP over hand-made
+# features, checked in pieces in the kernel. `Counters4Batch.lean` imports
+# `Generated.M4N2Counters4`, which `utmost rank 4 2 --certs ... --split-out ... --lean
+# Generated.M4N2Counters4 --lean-root lean` writes. Not a default target.
+[[lean_lib]]
+name = "Counters4Batch"
+
 # The few2 lane's holes of (4, 2), the narrow survey's "few visits" tier
 # (`decidability/targets/4x2-few2.md`). `Few2Batch.lean` imports the modules under
 # `Decidability/M4N2/Few2/`, which are in the repository. Not a default target.

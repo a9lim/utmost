@@ -245,3 +245,44 @@ does not allow a frontier finish, and `rank::frontier_level` ported to end the l
   certificate: a combination of real transitions of many runs through the same few classes).
   `pump.py` finds no single run that returns to a class with all its features grown, so the
   obstruction is the merging of classes, not a run the features cannot pay for.
+
+### 4. T15 decided [ran, lean]
+
+**The fix was a three-cell window on the left.** What merged the junk counters with transients
+(`culprits.py`: one random configuration whose real transitions, added to the junk counters',
+leave no rank) was a dance run on a tape that is no counter, `D:010001101000101110[1]0010100101`:
+the clean dance on the right junk `110100101`, then a carry into `0 1 1 1` that halts 18 steps
+in. With run-length sides its classes are the counters' (the left's run in progress does not
+see that the cells next to the engine are wrong), and the Farkas certificate (`why.py`) is a
+class cycle through its dance and a junk counter's carry. The last three cells of the left
+half separate it.
+
+**The certificate** (`counters5/t15rank.py`, which rebuilds
+`../data/4x2-counters4-certs.txt` bit for bit in about two minutes on one thread):
+
+- the closed set is the hand set `counters4/sets/t15.ctr` (145 patterns);
+- side automata: left, the run in progress (`0=1.2,1=1.2`) times the last three cells; right,
+  the run in progress (`0=3.2,1=0.1`) times the trail parse (`psides.trail_auto`: whether every
+  1 since the last run of two or more 0s is on one parity); 28 x 40 states after the product
+  with the closed set's own;
+- `utmost rank --sweep` (one thread) finds 19 levels in 17 s and leaves 257 needed
+  transitions;
+- the LP over the counter features of §3 (`swaplp.py`, no delayed copies) makes one level of
+  dimension 7 (left `1, cc, co, fc, fo, Sc, So`; right `1, A2, E2c, E2o, A3, E3c, E3o`;
+  entries up to 168) strict on 251 of them, a second of dimension 3 the last 6, and the
+  sweep's frontier level ends the list: 22 levels, `lplevels.check` and the Rust check
+  (`utmost rank 4 2 --certs ... --no-search`: "closed set and rank, both checked: 1") pass.
+
+A window of four cells also ranks (58 levels, 1.6 MB); three is smaller (1.1 MB).
+
+**In Lean [lean].** Lake target `Counters4Batch` (`lean/Counters4Batch.lean`), its modules
+`Generated.M4N2Counters4.Split842265517*` written by `utmost rank 4 2 --certs
+../data/4x2-counters4-certs.txt --split-out ../data/4x2-counters4-proved.tsv --lean
+Generated.M4N2Counters4 --lean-root lean` (the command is in the root's docstring). The
+certificate's `machine` is `TM.ofCode 4 2 842265517`, the code `4x2-holes.tsv` gives T15, and
+the root checks it against the table itself (`t15_code : t15.code = 842265517` by
+`decide +kernel`, and `t15_decided` for the literal table). `lake build Counters4Batch` from an
+empty `.lake` on the Mac, under `lockf -k .git/heavy-build.lock`: 19 jobs, 528 s wall (480 s
+of it elaborating `Data.lean`, the 1.1 MB certificate; the two rank pieces 36 s and 38 s in
+the kernel), 3.0 GB resident at most. `#print axioms` on both theorems: `[propext,
+Quot.sound]`.
