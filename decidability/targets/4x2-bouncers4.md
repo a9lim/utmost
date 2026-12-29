@@ -174,3 +174,42 @@ at most 3, and the orbit is at most `|V| − 4` bounces long (`ext.py`). An LP o
 which falls at every bounce on all wall words to 18 cells and 120,000 random words of 10-60
 cells, 138,163 bounces, 0 failures (`lexval.py`). The `[ends in 01]` credit is what pays for
 an extension: a pass turns on the blank only after a single `1` at the far end.
+
+## 6. S3 closed in Lean [lean]
+
+`lean/Decidability/M4N2/Seas/S3.lean`, in `SeasBatch` (row in `4x2-seas-proved.tsv`).
+
+**Certificate.** The hand closed set alone (`--sweep`, or without it) has no rank. With the
+stretch sides it does. By variant: `b1.1.2.f` is 41 × 21, 253 KB; `b1.1.3.f` 41 × 23, 267 KB;
+`1.2.f` 40 × 26, 490 KB; `1.3.f` 43 × 28, 426 KB; `b011.1.2.f` 53 × 33, 1.1 MB; and
+`b011.1.3.f` has no rank. `b1.1.2.f` is the one used (`emit.py` HOLES `S3`). On its own, its
+two `decide +kernel` checks take 56 s and peak at 12.7 GB RSS. The only exempt left classes
+are `1 1 1 0 1 …` (nearest first; `ex5` by `decide +kernel` over 41 × 2^5), with `B`, a blank
+head and a blank right.
+
+**The recursion as a relation.** `FR L s out` has six constructors: `t3`, `t2B`/`t2D`, `t1B`,
+and `t1DB`/`t1DD`, the last two carrying the inner return and the rescan. `lp` is the cell
+lemma, `A` on `L` in continuation form `(∀ out, FR L true out → KB out R) → (∀ out, FR L false
+out → KD out R) → G 0 …`, by induction on a fuel bound on `|L|`. The one subtle case is the
+`T1` met in `D`. When the inner call turned at once (`r = 1 0 r1`), the rescan reads
+`1 1 1 r1` and the induction covers it. When the inner call met a `T2` or `T1` first, its
+return starts `1 1 0` (`fr_D11`), and the rescan is a `T2` followed by the turn, which no
+induction is needed for (it lies outside the bound, since `1 :: M` can be longer than `L`).
+`cases` on `FR` with literal list indices works directly. The remaining impossible case
+(`t3` against a `1` head) needs `absurd (show (1 : Sym) = 0 from h)`.
+
+**The measure.** Here `e01` is 1 when a list ends `0 1`. `fr_Q`, by induction on `FR`, is
+`|out| + e01 out ≤ |L| + e01 L + 1`. In the rescan cases it splits as in `lp`: turned at once
+uses ih2 and `e01` bookkeeping; a `T2` first goes to `no_D_after` (`t1DB`) or to
+`fr_1110B` plus ih1 (`t1DD`). The measure is `mu v = 2 (|v| + 3 + e01 (111v)) + hd v`.
+`wall_step` gives `mu` a strict drop on every bounce of a wall word with nonempty `v`:
+`v = 0 v1` gives `v' = v1`; `v = 1 v1` gives `v' = 0 N'` and uses `fr_Q`. The body is
+transparent (`body`), so `wall` holds for every `k` at once, by strong induction on `mu`.
+`fr11` splits `X = (110)^k V` (`split110`). In the non-wall cases `V = 1 0 …` takes one bounce
+into `wall`, and the rest halt (`body_none`, `fr_11`) or close.
+
+**Build.** `lockf -k .git/heavy-build.lock lake build SeasBatch`: 20 jobs, with S1, S2 and S4
+replayed and S3 built in 67 s (67.6 s wall), peak RSS 12.7 GB, nearly all of it the two
+certificate checks. `#print axioms … S3.decided` gives `[propext, Quot.sound]`. The hand part,
+about 600 lines, type-checks in about 3 s with the rank checks stubbed. The module is 289 KB,
+of which 253 KB is the certificate.
