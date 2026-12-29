@@ -407,9 +407,26 @@ Logs: [`decidability/targets/4x2-structure.md`](../decidability/targets/4x2-stru
   bounce on short tails, 17 have no regular tail language up to 14 states,
   and 41 have one and are real counters, wanting extent then the top run's
   length, or the word's value from the far end, as a measure.
+- **Visits that never come back** ([`4x2-precision.md`](../decidability/targets/4x2-precision.md)):
+  `Utmost/ExtentEsc.lean` lets an extent certificate list table keys with
+  no outcomes. The table covers every visit that halts or comes back, by
+  induction on its length, so a word with a listed key never halts or
+  comes back, and the decider stops at the start of its visit as at an
+  escape (the T lane's nested repeat, in general form). **17** holes pass
+  (`docket4x2/esccert.py`, `data/4x2-escape-pass.tsv`, `lake build
+  ExtentEscBatch`; all 17 on `propext`, `Quot.sound`), 10 of them A
+  machines on their other side and 4 N machines needing no listed key at
+  K = 3, which `tailcert` never tries. With three more ranked by the
+  restored search on jobe (certificates to land at the next fold-in),
+  **193** once folded in (`data/4x2-holes-left.tsv`: N 104, AT 44, A 34,
+  T 11). Every side of those tried on jobe fails, most often on a walk over
+  blanks (157 sides), a sub-visit after unbounded growth (86), a cycle in
+  the visit cell graph (74), or a visit on a tail that leaves a word not
+  in it (55).
 - **Next steps:**
-  1. Settle the holes (282 in the class theorem, 213 once the 69 of the
-     refine, counted-run, tail and growth batches are folded in): the rounds and the bouncers
+  1. Settle the holes (282 in the class theorem, 193 once the 89 of the
+     refine, counted-run, tail, growth and escape batches and the three
+     restored-search ranks are folded in): the rounds and the bouncers
      whose walk step converts a whole run (a top-run component, a
      shift-rule family), hidden gliders, the sides whose visits never end,
      and the holes in neither group.
