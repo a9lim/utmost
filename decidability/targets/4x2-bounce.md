@@ -84,12 +84,18 @@ length 1. The clean bouncer is one domain between two blank seas. Scratch
   turn, right sweep), **LC1** (`C0 D1 A0`, next domain longer: the wall
   moves one left, the sweep skips two cells and goes on), and the **halt**
   (`C0 D1 A1`, next domain of length exactly 2).
-- Consequences [ran, 4×10^5 steps]: the number of walls in a fixed window
-  never rises from one event to the next (per step it moves by `-2, 0, +2`,
-  the `+2` transient inside zigzags). Static walls only move left; the one
-  that moves right is the riding wall, which dies at the next R1. So
-  `W - L` (walls inside the support's hull minus the hull's length) never
-  rises, but it is unbounded below, so it is not a rank level.
+- Walls in a fixed window, counted between sweep steps (`totw3.py`, 300
+  random starts) [ran]: R1 takes 2; R2, LB1 and LC1 move one and keep the
+  count (R2 takes 2 when the wall lands on another); LC0 takes 2 or moves
+  one. LB0 is the exception: the cell it rewrites behind the wall becomes a
+  new wall, and the right sweep it starts carries another, `+2` in 148 of
+  ~13,000 events, all as `C0 D1 A0 B1` (an LC1 whose skip lands the sweep on
+  a 1 next to a 0). So the window count is not monotone, and neither is
+  `W - L` (walls inside the hull minus its length), which it equals up to a
+  constant. (An earlier version of this note said they never rise; the
+  per-step check behind that saw the `+2` steps and took them for transients
+  inside zigzags.) Static walls only move left; the one that moves right is
+  the riding wall, which dies at the next R1.
 - What the garbage does: a far-off garbage block is crossed by an R2 tunnel
   when its domains are odd, which can leave a *new* small bouncer between
   the block and the far blank; that one eats the block from the far side
@@ -149,6 +155,11 @@ whether a wall lies beyond it), 45 s, two threads:
   41×143) and `0LB---_0RC1LC_1RD0LA_1LC0RB` (35 s, 75×37). Seven more stop
   early with few transitions left (22 to 216): the search ran out of level
   shapes, not time.
+- `BounceBatch` with the three [kernel]: `lake build BounceBatch` 48 jobs
+  (Utmost's oleans cloned from the main checkout), the two new machines
+  180 s wall, 1,310 s CPU, about 10 Lean processes of 2 to 4.9 GB at once;
+  all three `decided` on `[propext, Quot.sound]`.
+  `../data/4x2-bounce-certs.txt` (5.0 MB), `../data/4x2-bounce-proved.tsv`.
 - The other six of the list do not: `0LB---_0LC0RD_1LD1LB_1RB1LA` 2,562
   left at 90 s; `---0LB_1RC0LC_1RD1LD_1LA0RB` 259 (search done at 59 s);
   the BCU 836 at 150 s; the block machines `0LB---_1RC0LC_0RD0RA_1LA1RB`
