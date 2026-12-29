@@ -1224,6 +1224,308 @@ theorem cellV (h : checkL M c = true) (q : Fin m) (x : Fin n) (L : List (Fin n))
   · exact hf.elim
   · exact hc.mono (fun _ _ h => h) id fun r L' h => h.1
 
+
+/-! ## Nested repeats are reached -/
+
+/-- `nrvB` at the witness's own step count. -/
+theorem nrvB_of {q : Fin m} {W l : List (Fin n)} {x : Fin n} {X : List (Fin n)} {k : Nat}
+    (hk : vrun M k (vis q W) = .run q ⟨l, x, X⟩) (hX : X ≠ []) (hez : ez W (x :: l) = true) :
+    nrvB M q W k = true := by
+  unfold nrvB
+  rw [hk]
+  simp only [decide_true, Bool.true_and, Bool.and_eq_true, Bool.not_eq_true',
+    List.isEmpty_eq_false_iff]
+  exact ⟨hX, hez⟩
+
+/-- A nested repeat replays on any word equal to it up to blanks. -/
+theorem nrv_replay {q : Fin m} {W l : List (Fin n)} {x : Fin n} {X : List (Fin n)} {k : Nat}
+    (hk : vrun M k (vis q W) = .run q ⟨l, x, X⟩) (hez : ez W (x :: l) = true)
+    {l' : List (Fin n)} {x' : Fin n} (h' : ez W (x' :: l') = true) :
+    ∃ a', ez (x' :: l') (x :: a') = true ∧ vrun M k (.run q ⟨l', x', []⟩) = .run q ⟨a', x, X⟩ := by
+  have hx : W.headD (blank n) = x' := by
+    rw [headD_eq_cell]; exact ez_head h'
+  have hl : ez W.tail l' = true := ez_tail h'
+  obtain ⟨a', ha', h1⟩ := (frameEz (M := M) k q W.tail l' (W.headD (blank n)) [] hl).1 q l x X hk
+  rw [hx] at h1
+  exact ⟨a', ez_trans (ez_trans (ez_symm h') hez) (ez_cons x ha'), h1⟩
+
+/-- From a nested repeat the run goes one cell deeper every `k` steps. -/
+theorem nrv_deep {q : Fin m} {W l : List (Fin n)} {x : Fin n} {X : List (Fin n)} {k : Nat}
+    (hk : vrun M k (vis q W) = .run q ⟨l, x, X⟩) (hX : X ≠ []) (hez : ez W (x :: l) = true)
+    (R : List (Fin n)) : ∀ j, ∃ l' x' Y, run M (j * k) (.running q ⟨W.tail, W.headD (blank n), R⟩) =
+      .running q ⟨l', x', Y ++ R⟩ ∧ j ≤ Y.length ∧ ez W (x' :: l') = true
+  | 0 => ⟨W.tail, W.headD (blank n), [], by simp [run], Nat.le_refl _, ez_headD_tail W⟩
+  | j + 1 => by
+    obtain ⟨l', x', Y, h1, h2, h3⟩ := nrv_deep hk hX hez R j
+    obtain ⟨a', ha', h4⟩ := nrv_replay hk hez h3
+    have h5 := (frameR (M := M) (Y ++ R) k q l' x' []).1 q a' x X h4
+    rw [List.nil_append] at h5
+    refine ⟨a', x, X ++ Y, ?_, ?_, ez_trans h3 ha'⟩
+    · rw [Nat.succ_mul, run_add, h1, h5, List.append_assoc]
+    · have : X.length ≠ 0 := fun h0 => hX (List.eq_nil_of_length_eq_zero h0)
+      rw [List.length_append]; omega
+
+variable (M c) in
+/-- Where the decider stops: an escape or the glider, or a nested repeat
+    found within as many steps as there are cells on the right. -/
+def stopR (q : Fin m) (t : Tape n) : Bool :=
+  stopB c q t || (List.range (t.right.length + 1)).any (nrvB M q (t.head :: t.left))
+
+variable (M c) in
+/-- The run from `s` halts, escapes, meets the glider or finds a nested
+    repeat. -/
+abbrev Settles (s : Config m n) : Prop := Rank.Reaches M (stopAt (stopR M c)) s
+
+/-- A run from a nested repeat finds it: after `k * k` steps it is `k`
+    cells deeper. -/
+theorem nrv_settles {q : Fin m} {W : List (Fin n)} (h : NRV M q W) (R : List (Fin n)) :
+    Settles M c (.running q ⟨W.tail, W.headD (blank n), R⟩) := by
+  obtain ⟨k, l, x, X, hk, hX, hez⟩ := h
+  obtain ⟨l', x', Y, h1, h2, h3⟩ := nrv_deep hk hX hez R k
+  obtain ⟨a', ha', h4⟩ := nrv_replay hk hez h3
+  refine ⟨k * k, ?_⟩
+  rw [h1]
+  show stopR M c q _ = true
+  simp only [stopR, Bool.or_eq_true, List.any_eq_true, List.mem_range]
+  refine Or.inr ⟨k, ?_, nrvB_of h4 hX ha'⟩
+  rw [List.length_append]; omega
+
+variable (M c) in
+/-- The run escapes or reaches a nested repeat. -/
+def Doom (s : Config m n) : Prop :=
+  ∃ k q' t', run M k s = .running q' t' ∧
+    (Walk.escB c.toWalk q' t' = true ∨ NRV M q' (t'.head :: t'.left))
+
+theorem doom_settles {s : Config m n} (h : Doom M c s) : Settles M c s := by
+  obtain ⟨k, q', ⟨a, y, Y⟩, h1, h2 | h2⟩ := h
+  · exact ⟨k, by rw [h1]; simp [stopAt, stopR, stopB, h2]⟩
+  · exact Rank.reaches_of_reaches ⟨k, h1⟩ (nrv_settles h2 Y)
+
+theorem doom_not_halts (h : checkL M c = true) {s : Config m n} (hd : Doom M c s) : ¬ Halts M s := by
+  obtain ⟨k, q', ⟨a, y, Y⟩, h1, h2⟩ := hd
+  intro hh
+  have h3 := halts_of_halts_run M k s hh
+  rw [h1] at h3
+  rcases h2 with h2 | h2
+  · exact Walk.esc_not_halts (checkL_spec h).esc q' _ h2 h3
+  · exact nrv_not_halts h2 Y h3
+
+variable (M c) in
+/-- How a run onto a cell, with `R` on its right, ends: it escapes or reaches
+    a nested repeat; or it halts, and `H` holds; or it comes back onto `R`
+    after at least one step, in a state a move to the right enters, leaving a
+    word of which `B` holds. -/
+def LandsR (s : Config m n) (R : List (Fin n)) (H : Prop) (B : Fin m → List (Fin n) → Prop) :
+    Prop :=
+  Doom M c s ∨ (Halts M s ∧ H) ∨
+    (∃ r L' j, run M (j + 1) s = .running r (Tape.atR L' R) ∧ entR M r = true ∧ B r L')
+
+/-- A visit run with `R` put on its right is the machine's run. -/
+theorem landsR_of {q : Fin m} {L : List (Fin n)} {x : Fin n} {H : Prop}
+    {B : Fin m → List (Fin n) → Prop} (h : LandsV M c (Pc M []) (.run q ⟨L, x, []⟩) H B)
+    (R : List (Fin n)) : LandsR M c (.running q ⟨L, x, R⟩) R H B := by
+  have fr := frameR (M := M) R
+  rcases h with ⟨k, q', ⟨a, y, Y⟩, h1, h2⟩ | ⟨k, q', ⟨a, y, Y⟩, h1, h2⟩ | ⟨⟨k, h1⟩, h2⟩ |
+      ⟨r, L', k, h1, h2, h3⟩
+  · have h4 := (fr k q L x []).1 q' a y Y h1
+    rw [List.nil_append] at h4
+    exact Or.inl ⟨k, q', _, h4, Or.inl (escB_mono R (ez_refl a) h2)⟩
+  · have h4 := (fr k q L x []).1 q' a y Y h1
+    rw [List.nil_append] at h4
+    rcases h2 with h2 | h2
+    · exact Or.inl ⟨k, q', _, h4, Or.inr h2⟩
+    · exact absurd h2 (List.not_mem_nil)
+  · have h4 := (fr k q L x []).2.1 h1
+    rw [List.nil_append] at h4
+    exact Or.inr (Or.inl ⟨⟨k, h4⟩, h2⟩)
+  · obtain ⟨j, -, h4⟩ := (fr k q L x []).2.2 r L' h1
+    rw [List.nil_append] at h4
+    exact Or.inr (Or.inr ⟨r, L', j, h4, h2, h3⟩)
+
+theorem cellAt (h : checkL M c = true) (q : Fin m) (x : Fin n) (L R : List (Fin n)) :
+    LandsR M c (.running q ⟨L, x, R⟩) R (PH M c c.fuel q x L) (PB M c c.fuel q x L) :=
+  landsR_of (cellV h q x L) R
+
+/-! ## The walk -/
+
+theorem settles_of_landsR {s : Config m n} {R : List (Fin n)} {H : Prop}
+    {B : Fin m → List (Fin n) → Prop} (h : LandsR M c s R H B)
+    (hb : ∀ r L', entR M r = true → B r L' → Settles M c (.running r (Tape.atR L' R))) :
+    Settles M c s := by
+  rcases h with hd | ⟨hh, -⟩ | ⟨r, L', j, h1, h2, h3⟩
+  · exact doom_settles hd
+  · exact reaches_stop_of_halts _ M s hh
+  · exact Rank.reaches_of_reaches ⟨j + 1, h1⟩ (hb r L' h2 h3)
+
+theorem glide_settles {q : Fin m} {a : AW n} {L : List (Fin n)} (hg : inG c q a = true)
+    (hm : ma c.dfa a L = true) : Settles M c (.running q ⟨L, blank n, []⟩) := by
+  refine ⟨0, ?_⟩
+  obtain ⟨g, hgm, rfl, rfl⟩ := inG_spec hg
+  show stopR M c g.1 ⟨L, blank n, []⟩ = true
+  simp only [stopR, stopB, glideB, Bool.or_eq_true, Bool.and_eq_true, decide_true, true_and,
+    List.any_eq_true, decide_eq_true_eq]
+  exact Or.inl (Or.inr ⟨g, hgm, rfl, hm⟩)
+
+theorem walk_blank (h : checkL M c = true) : ∀ (l μ : Nat) (q : Fin m) (a : AW n) (L : List (Fin n))
+    (l0 φ : Nat), nodeAt c q a = some (l0, φ) → l0 ≤ l →
+    c.scale * muW c.dfa c.wt (L.drop a.1.length) + φ ≤ μ → ma c.dfa a L = true →
+    Settles M c (.running q ⟨L, blank n, []⟩) := by
+  intro l
+  induction l using Nat.strongRecOn with
+  | _ l ihl =>
+  intro μ
+  induction μ using Nat.strongRecOn with
+  | _ μ ihμ =>
+  intro q a L l0 φ hna hl hμ hm
+  obtain ⟨e, he, rfl, rfl, he2⟩ := nodeAt_spec hna
+  have hn := List.all_eq_true.mp (checkL_spec h).nodes e he
+  simp only [Bool.and_eq_true, List.all_eq_true] at hn
+  refine settles_of_landsR (cellAt h e.1 (blank n) L []) fun r L' _ hpb => ?_
+  obtain ⟨a', g', d, hmp, hma', -, hok⟩ := hpb e.2.1 0 (ext L) hm hn.1 GB.zero
+  have hst : stepOK c e.2.2.1 e.2.2.2 r a' d = true := by
+    have := hn.2 _ hmp
+    simpa using this
+  rw [he2] at hst
+  unfold stepOK at hst
+  simp only [Bool.or_eq_true] at hst
+  rcases hst with hg | hst
+  · exact glide_settles hg hma'
+  · cases hnb : nodeAt c r a' with
+    | none => rw [hnb] at hst; exact absurd hst (by simp)
+    | some e' =>
+      obtain ⟨l', φ'⟩ := e'
+      rw [hnb] at hst
+      simp only [Bool.or_eq_true, Bool.and_eq_true, decide_eq_true_eq] at hst
+      rcases hst with hlt | ⟨rfl, hd⟩
+      · exact ihl l' (by omega) _ r a' L' l' φ' hnb (Nat.le_refl _) (Nat.le_refl _) hma'
+      · cases d with
+        | none => exact absurd hd (by simp)
+        | some d =>
+          simp only [decide_eq_true_eq] at hd
+          simp only [WB, WalkW.Ok] at hok
+          have hmul : (c.scale : Int) * muW c.dfa c.wt (L'.drop a'.1.length) ≤
+              c.scale * (muW c.dfa c.wt (L.drop e.2.1.1.length) + d) :=
+            Int.mul_le_mul_of_nonneg_left hok (Int.natCast_nonneg _)
+          rw [Int.mul_add] at hmul
+          have hlt : c.scale * muW c.dfa c.wt (L'.drop a'.1.length) + φ' < μ := by
+            have : ((c.scale * muW c.dfa c.wt (L'.drop a'.1.length) + φ' : Nat) : Int) < μ := by
+              push_cast
+              omega
+            omega
+          exact ihμ _ hlt r a' L' l' φ' hnb hl (Nat.le_refl _) hma'
+
+theorem arrive (h : checkL M c = true) : ∀ (R : List (Fin n)) (q : Fin m) (L : List (Fin n)),
+    entR M q = true → Settles M c (.running q (Tape.atR L R))
+  | [], q, L, hq => by
+    have hs := List.all_eq_true.mp (checkL_spec h).start q (List.mem_finRange q)
+    simp only [hq, Bool.not_true, Bool.false_or, List.all_eq_true, Bool.or_eq_true] at hs
+    have key : ∀ a : AW n, ma c.dfa a L = true → (inG c q a = true ∨ (nodeAt c q a).isSome = true) →
+        Settles M c (.running q (Tape.atR L [])) := by
+      intro a hm hs
+      rcases hs with hg | hn
+      · exact glide_settles hg hm
+      · cases hna : nodeAt c q a with
+        | none => rw [hna] at hn; exact absurd hn (by simp)
+        | some e =>
+          exact walk_blank h e.1 _ q a L e.1 e.2 hna (Nat.le_refl _) (Nat.le_refl _) hm
+    exact key _ (ma_nil_cls L) (hs _ (List.mem_range.mpr (DFA.cls_lt L)))
+  | x :: R, q, L, _ =>
+    settles_of_landsR (cellAt h q x L R) fun r L' hr _ => arrive h R r L' hr
+
+theorem settles (h : checkL M c = true) : ∀ s : Config m n, Settles M c s
+  | .halted _ => ⟨0, rfl⟩
+  | .running q ⟨L, x, R⟩ =>
+    settles_of_landsR (cellAt h q x L R) fun r L' hr _ => arrive h R r L' hr
+
+/-! ## Nothing where the decider stops halts -/
+
+theorem glider_runs (h : checkL M c = true) : ∀ (T : Nat) (q : Fin m) (L : List (Fin n)),
+    (c.glider.toList.any fun g => decide (g.1 = q) && ma c.dfa g.2 L) = true →
+    (run M T (.running q ⟨L, blank n, []⟩)).isHalted = false := by
+  intro T
+  induction T using Nat.strongRecOn with
+  | _ T ih =>
+    intro q L hg
+    simp only [List.any_eq_true, Bool.and_eq_true, decide_eq_true_eq] at hg
+    obtain ⟨g, hgm, rfl, hm⟩ := hg
+    have hs := checkL_spec h
+    have hgl := List.all_eq_true.mp hs.glider g hgm
+    simp only [Bool.and_eq_true, List.all_eq_true] at hgl
+    cases hT : (run M T (.running g.1 ⟨L, blank n, []⟩)).isHalted with
+    | false => rfl
+    | true =>
+      exfalso
+      rcases cellAt h g.1 (blank n) L [] with hd | ⟨-, hph⟩ | ⟨r, L', j, hj, -, hpb⟩
+      · exact doom_not_halts h hd ⟨T, hT⟩
+      · obtain ⟨d, hd⟩ := hph g.2 0 hm hgl.1
+        have := hgl.2 _ hd
+        exact Bool.false_ne_true this
+      · obtain ⟨a', g', d, hmp, hma', -, -⟩ := hpb g.2 0 (ext L) hm hgl.1 GB.zero
+        have hin : inG c r a' = true := by simpa using hgl.2 _ hmp
+        obtain ⟨g'', hg'', rfl, rfl⟩ := inG_spec hin
+        by_cases hjT : T < j + 1
+        · have := isHalted_run_mono M (Nat.le_of_lt hjT) hT
+          rw [hj] at this
+          exact Bool.false_ne_true this
+        · obtain ⟨i, rfl⟩ : ∃ i, T = j + 1 + i := ⟨T - (j + 1), by omega⟩
+          rw [run_add, hj] at hT
+          have := ih i (by omega) g''.1 L'
+            (List.any_eq_true.mpr ⟨g'', hg'', by simp [hma']⟩)
+          rw [show Tape.atR L' [] = ⟨L', blank n, []⟩ from rfl, this] at hT
+          exact Bool.false_ne_true hT
+
+theorem stop_not_halts (h : checkL M c = true) (q : Fin m) (t : Tape n)
+    (hs : stopR M c q t = true) : ¬ HaltsFrom M q t := by
+  simp only [stopR, stopB, Bool.or_eq_true, List.any_eq_true] at hs
+  rcases hs with (he | hg) | ⟨k, -, hk⟩
+  · exact Walk.esc_not_halts (checkL_spec h).esc q t he
+  · obtain ⟨L, x, R⟩ := t
+    simp only [glideB, Bool.and_eq_true, decide_eq_true_eq] at hg
+    obtain ⟨⟨rfl, rfl⟩, hg⟩ := hg
+    rintro ⟨k, hk⟩
+    rw [glider_runs h k q L hg] at hk
+    exact Bool.false_ne_true hk
+  · obtain ⟨L, x, R⟩ := t
+    exact nrv_not_halts (nrv_of_nrvB hk) R
+
+/-! ## The decider -/
+
+variable (M c)
+
+/-- With the checks passed, simulate until the machine halts, escapes, meets
+    the glider or finds a nested repeat. -/
+def decideL (h : checkL M c = true) : Fin m → Tape n → Bool :=
+  decideByStop M (stopR M c) (settles h)
+
+variable {M c}
+
+theorem decidedL (h : checkL M c = true) : MachineDecidedBy M (decideL M c h) :=
+  machineDecidedBy_of_stop (stop_not_halts h) (settles h)
+
+variable (M c)
+
+/-- The checks, on the machine or on its mirror image. -/
+def check : Bool := if c.mirror then checkL M.reflect c else checkL M c
+
+/-- The decider of a certificate that passes its checks. -/
+def decide (h : check M c = true) : Fin m → Tape n → Bool :=
+  if hm : c.mirror = true then
+    fun q t => decideL M.reflect c (by rw [check, if_pos hm] at h; exact h) q t.reflect
+  else decideL M c (by rw [check, if_neg hm] at h; exact h)
+
+variable {M c}
+
+/-- A machine with a certificate that passes the non-strict checks is
+    decided. -/
+theorem decided (h : check M c = true) : MachineDecidedBy M (decide M c h) := by
+  intro q t
+  unfold decide
+  by_cases hm : c.mirror = true
+  · rw [dif_pos hm]
+    exact (decidedL _ q t.reflect).trans (haltsFrom_reflect M q t)
+  · rw [dif_neg hm]
+    exact decidedL _ q t
+
 end ExtentRep
 
 end Utmost
