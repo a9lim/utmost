@@ -140,3 +140,51 @@ left scan (`D1 1LC`, `C0 1LA`, `A1 0LB`, `B1 1LD`) passes over `(1101)*` turning
 `(1011)*`, a shift of the regular pattern by one cell, so the regular region is
 transparent to it. The fuel is the left part's deficit from `(1110)*`, spread over
 the whole tape, not a window at the frontier.
+
+### 5. What the exemption leaves to prove, for the two `0LA1LB_...` [ran] [open]
+
+For `0LA1LB_1RC1LA_1RD0RB_1LB---` and `..._1RA---` the exempt set is `B` on a blank
+beyond the support, either side. Visits to it per run, over every start of L
+cells (`c/ev.c` in the scratch, cap 4000):
+
+| L | 8 | 10 | 12 | 13 |
+|---|---|---|---|---|
+| `_1LB---`, halting runs (right + left) | 3+3 | 3+5 | 4+5 | 4+5 |
+| `_1LB---`, runs past the cap, total | 9 | 10 | 11 | 11 |
+| `_1RA---`, halting runs (right + left) | 3+3 | 3+4 | 4+4 | 4+5 |
+| `_1RA---`, runs past the cap, total | 8 | 9 | 10 | 10 |
+
+The last visit in a run past the cap comes by step 418, so those runs stop
+visiting before they settle in the closed set. The counts creep up with the
+number of isolated 1s in the start (worst right starts `B:10001001000[0]`), so they
+are probably not uniformly bounded. A count bounded in advance (`Descent.lean`)
+would then not do, and what is needed is a potential that never rises and falls
+at each visit.
+
+The mechanism, from `atfr.py` on `B:10001001000[0]` (168 steps):
+- **Left scan:** `A0 0LA`, `A1 1LB`, `B1 1LA`. It passes through 0s and through even 1-runs.
+- **Turn:** at the first odd 1-run it meets (`B0 1RC`), it makes the run even and turns.
+- **Regular part:** the tape becomes `(011)*` from the right. All its 1-runs have length 2, so the scan passes through it.
+- **Each right-frontier visit:** `B:.*[0]` writes `111` (B, C and D each write a 1), so the tape grows by 3, and one isolated 1 of the left part is absorbed.
+- **Counts at the four visits:** the `00` pairs between the outer 1s are 5, 3, 2, 1, and then the run halts at the left end.
+
+The plain rank's stuck transitions (`UTMOST_RANK_DUMP`) are just these:
+- the right-frontier steps `B:.*[0] -> C -> D`;
+- the left turns `A:..[1] -> B:[0]`;
+- `C:..[1] -> B`.
+
+So the class graph closes that loop, while the concrete runs go round it at most once for each isolated 1.
+
+Potentials I tried, by simulation, that fail:
+- **The number of `00` pairs between the outer 1s:** rises within sweeps by up to 6, and mostly stays level across a visit.
+- **The number of odd 1-runs:** rises by 1 in single steps, changes by ±1 at visits and by -1 to +2 between them.
+
+So the fuel is not a plain count of local patterns. What looks right is the defect's own count: an odd run moving right through `(011)*`, absorbed at the right end. Stating it needs to know where the regular part begins.
+
+LP search (`mvlp.py`, which now takes `--closed`; `closed_line.py` makes the line from the
+`--lean` closed set, needed because the Rust search writes no line without a rank):
+stuck after 1-2 levels on all three with `nb,n1` / `nb,n2` (29-140 needing).
+
+Status of the three:
+- **Reduced:** each is decided given that its exempt set halts or enters the closed set. The `--lean` output of `utmost rank SPEC --sweep --exempt ...` proves this conditional form (`machine_decided_of_exempt`). [ran, not built]
+- **Open:** that hypothesis, i.e. finitely many frontier visits, by a potential not bounded in advance. [open]

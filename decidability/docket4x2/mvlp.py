@@ -2,7 +2,7 @@
 """mvlp: `dflp.py`'s linear-programming rank search, for sweep ranks.
 
     mvlp.py MACHINE [--dfa COMP,...] [--events E,...] [--cross] [--plain]
-            [--out CERTS] [--max-levels K] [-v]
+            [--closed LINE] [--out CERTS] [--max-levels K] [-v]
 
 `evlp.py` fixes the side vectors (feature automata) and finds each level's
 `W` per class by linear programming; `dflp.py` adds position features (the
@@ -16,6 +16,11 @@ transition and strict on as many as it can; a level is useful when it is
 strict on a transition that needs it, and the search ends when none needs
 one. The certificate line, frontier level included, is the one
 `utmost rank 4 2 --certs FILE` reads and checks again in Rust.
+
+`--closed LINE` is evlp's: the first six fields of a certificate line give the
+closed set, whose side automata join the components. `closed_line.py` makes
+such a line from the closed set `utmost rank SPEC --lean X` prints, for a
+machine whose rank the Rust search does not find (and so writes no line).
 
 Components beyond evlp's and dflp's: `n4`..`n6` (dflp), and here `z2` (the
 nearest two cells are equal, i.e. the last cell read ended a wall, and the
@@ -216,7 +221,7 @@ def main():
     if not a:
         sys.exit(__doc__)
     spec = a[0]
-    comps, cross, out, maxl, verbose, sweep = ['nb', 'n1'], False, None, 200, False, True
+    comps, cross, out, maxl, verbose, sweep, closed = ['nb', 'n1'], False, None, 200, False, True, None
     i = 1
     while i < len(a):
         if a[i] == '--dfa':
@@ -229,6 +234,8 @@ def main():
             dflp.WITH_COUNTS = True; i += 1
         elif a[i] == '--cross':
             cross = True; i += 1
+        elif a[i] == '--closed':
+            closed = a[i + 1]; i += 2
         elif a[i] == '--plain':
             sweep = False; i += 1
         elif a[i] == '--out':
@@ -240,7 +247,7 @@ def main():
         else:
             sys.exit('unknown ' + a[i])
     dflp.COMPS_NOW[:] = comps
-    P = evlp.Problem(spec, comps, cross, None, None)
+    P = evlp.Problem(spec, comps, cross, closed, None)
     if verbose:
         print('%s: sides %dx%d, d=%d, %d classes, %d transitions' % (
             spec, P.kL, P.kR, P.d, P.classes, len(P.trans)), file=sys.stderr)
