@@ -356,6 +356,14 @@ By group (`4x2-holes-groups.tsv`) they are N 30, AT 39, A 13 and T 11.
         the larger sets the exempt rank search fails.
       - On all four, what is left is "every left visit that doesn't become
         a glider ends", which needs a growth bound, as on M1 and M5.
+      - On M4 ([`4x2-m4.md`](../decidability/targets/4x2-m4.md);
+        `M4Batch` holds the emitted exempt rank, with `hE` open), a call is
+        a march of frames that only move deeper, and every returning call
+        leaves `1^k 0 0 1 R`. Growth happens only in a far frame that sees
+        `1 1 0^a 1` at the last 1: `a = 0` gives 2, odd `a` gives 1, even
+        `a ≥ 2` is the glider. Every word to 33 cells grows by at most 6,
+        and every visit seen has one train of at most three far frames.
+        That train bound would give `hE`.
     - M1 and M5: no visit that fails to end turned up, on random words to
       400 cells. M5's chain inequality is false (running growth +3 at 27
       cells), so M2's route doesn't carry over. As a map on Zeckendorf

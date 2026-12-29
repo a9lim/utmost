@@ -138,8 +138,9 @@ The notes in [`targets/`](targets/), in the order the work went:
     [`4x2-h6.md`](targets/4x2-h6.md),
     [`4x2-growth.md`](targets/4x2-growth.md),
     [`4x2-bincounter.md`](targets/4x2-bincounter.md),
-    [`4x2-triage.md`](targets/4x2-triage.md) and
-    [`4x2-seas.md`](targets/4x2-seas.md).
+    [`4x2-triage.md`](targets/4x2-triage.md),
+    [`4x2-seas.md`](targets/4x2-seas.md) and
+    [`4x2-m4.md`](targets/4x2-m4.md).
 
 ## `3x+1` machines in the gap (`lean/Decidability/Collatz/`)
 
