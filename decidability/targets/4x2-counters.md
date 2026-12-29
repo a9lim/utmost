@@ -32,7 +32,7 @@ overflow) or a sweep whose growth is bounded.
 - `0LB---_0LC0RD_1RD1LC_1LA1RB`: binary, two-cell digits `10`/`11`, high
   digit far from the head, the low digits worked next to a `1^k 001` tail.
   Counter.
-- `1LA0LB_0LC0RD_0RA---_0RB1RD` R (the 41, by hand): `D:1^k -> D:1^(k-1)`
+- `1LA0LB_0LC0RD_1LA---_0RB1RD` R (the 41, by hand): `D:1^k -> D:1^(k-1)`
   then `D` on `0 R(k-2)`; the call graph on (state, word) is a DAG and the
   visit time is quadratic. Monotone.
 - `---1LB_0RC1RD_1RB1RC_1LA0LD` R (the 41): a carry over a run, growth at
