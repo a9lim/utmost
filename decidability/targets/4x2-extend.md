@@ -85,3 +85,39 @@ move (`B1 -> 0LC`); `C1` reached from `D1` continues right. An extension is
   glides; the 414 misses are near-part turns that flip the parity of the deep
   run. Not a proof.
 
+### 3. The C-walker: kind 2 as two stacks [hand, checked against the machine]
+
+Every step of the machine but the halt belongs to a jump of `C` (`jumps.py`):
+
+- `C` on 1 at `x` (**right jump**): `D` walks right over the zeros `0^a` after
+  `x` writing 1s and passes the 1 that ends them; `C` lands one cell further.
+  `[1] 0^a 1 y -> 0 1^a 1 [y]`. With no 1 to the right: the `D` glider (N).
+- `C` on 0 at `x` (**left jump**): `A` needs a 1 at `x-1` (else halt), `B`
+  walks left over `0^a` writing 1s and zeroes the 1 that ends them; `C` lands
+  one cell further. `y 1 0^a 1 [0] -> [y] 0 1^a 0 1`. With no 1 to the left:
+  the `B` glider (N).
+
+Write the half-tapes outward from `C`, `l` leftward and `r` rightward, and `c`
+for `C`'s cell. Then
+
+- RJ: `c = 1`, `r = 0^a 1 d r'`  =>  `l := 1^(a+1) 0 l`, `c := d`, `r := r'`;
+- LJ: `c = 0`, `l = 1 0^a 1 e l'` =>  `r := 0 1^a 0 1 r`, `c := e`, `l := l'`;
+
+so the run is two stacks with a bouncing head: right-jump phases pop `r` (and
+stop at `d = 0`), left-jump phases pop `l` (and stop at `e = 1`), each pushing
+onto the other side. An **extension is a left jump with `r` empty**; it
+follows an RJ phase that parsed all of `r` as `(0* 1 1)* 0* 1`, and the cycler
+is the case `l = 1 1 1 ...`. A right jump onto the last 1 of the tape with gap
+`a >= 2` always lands in the cycler, so extensions come in two types: gap 1
+(tail `[1] 0 1 -> [0] 0 0 1`, frontier +1) and gap 0 (tail `1 0^b [1] 1 ->
+[y] 0 1^(b+1) 0 1`).
+
+The point for a proof: **after the first extension `r` holds only what the
+machine pushed**, since it was empty. Everything old is in `l`, below what the
+RJ phases pushed on top of it. In epoch 2 of every three-extension run seen so
+far a `111` glider (`0111[0]`, LJ gap 0 then RJ gap 2, one cell a period: the
+cycler, moving through material instead of blanks) forms and sweeps right
+through `r`; at the end it either becomes the cycler (N), or the third
+extension (`111 [1] 0 1` at the end, tail `111011`), after which it meets the
+last 1 and becomes the `D` glider.
+
