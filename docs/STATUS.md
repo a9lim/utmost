@@ -192,7 +192,7 @@ finite tape. It rests on `propext` and `Quot.sound`.
     [`4x2-enumeration.md`](../decidability/targets/4x2-enumeration.md)).
   - `M4N2Class` states the class theorem outright once no hole is left.
 
-### Holes closed since the last fold-in: 217 of 282
+### Holes closed since the last fold-in: 218 of 282
 
 Each batch is an emitted library, gitignored under `lean/Generated/`, and
 checked on the Mac by `lake build <Batch>`. Every `_decided` theorem in it
@@ -220,6 +220,7 @@ rests on `propext` and `Quot.sound`. Its machines are listed in
 | `FrontierBatch` | 1 | H5: a rank one of whose levels is the binary counter the machine runs, read by side automata that parse its digits | [`4x2-frontier.md`](../decidability/targets/4x2-frontier.md) |
 | `NarrowBatch` | 3 | Two by ordinary ranks over side automata that parse run lengths by class; one by hand in three rounds | [`4x2-easy.md`](../decidability/targets/4x2-easy.md) |
 | `NestedBatch` | 3 | Nested binary counters: an exempt rank, then the frontier visits as a shift rule or a word recursion that terminates (AT2 by sound abstractions of word endings checked in the kernel) | [`4x2-nested-counter.md`](../decidability/targets/4x2-nested-counter.md) |
+| `CrawlersBatch` | 1 | T18, a crawler, by a bound on how far halting runs reach (`Utmost/SpanBound.lean`, `len t + 3` cells): run-length pass rules and a potential that never rises over a round | [`4x2-t18.md`](../decidability/targets/4x2-t18.md) |
 | `Counters4Batch` | 1 | T15, a binary counter, by an ordinary 22-level rank over a hand closed set with nothing exempt; a three-cell left window and LP counter features | [`4x2-counters4.md`](../decidability/targets/4x2-counters4.md) |
 | `Counters3Batch` | 1 | A binary counter that pairs its digits: an ordinary rank over a hand closed set and run-length sides | [`4x2-counters4.md`](../decidability/targets/4x2-counters4.md) |
 | `Few2Batch` | 0 | #15 and #16 reduced to their frontiers' maps (`decided_of_frontier`, `decided_of_frontiers`) | [`4x2-few2.md`](../decidability/targets/4x2-few2.md) |
@@ -236,20 +237,20 @@ rests on `propext` and `Quot.sound`. Its machines are listed in
 | `BinCounterBatch` | 1 | The N binary counter: a rank with blanks exempt, then by hand a glider cycle and an abstract machine on five parts whose lex measure falls each step | [`4x2-bincounter.md`](../decidability/targets/4x2-bincounter.md) |
 | jobe | 3 | The restored search; certificates in `~/scratch/utmost-old/oldrank-certs.txt` | [`4x2-neither.md`](../decidability/targets/4x2-neither.md) |
 
-The batches overlap: the 241 rows of the batch TSVs cover 214 distinct
-holes, and the three from jobe make 217. The fold-in on jobe waits for the
+The batches overlap: the 242 rows of the batch TSVs cover 215 distinct
+holes, and the three from jobe make 218. The fold-in on jobe waits for the
 next free stretch there.
 
-### The 65 left (`data/4x2-holes-left.tsv`)
+### The 64 left (`data/4x2-holes-left.tsv`)
 
-By group (`4x2-holes-groups.tsv`) they are N 12, AT 35, A 10 and T 8.
+By group (`4x2-holes-groups.tsv`) they are N 12, AT 35, A 10 and T 7.
 
 - **Only the frontier** ([`4x2-aside2.md`](../decidability/targets/4x2-aside2.md),
   [`4x2-flat.md`](../decidability/targets/4x2-flat.md)).
   - On 47 holes, a rank goes through over a closed set once the
     configurations at one or both ends of the tape are exempt
     (`machineDecidedBy_of_rank_exempt`). That is 34 of the 45 A and AT
-    holes and 13 of the 20 N and T holes. Per machine: `4x2-aside-exempt.tsv`,
+    holes and 13 of the 19 N and T holes. Per machine: `4x2-aside-exempt.tsv`,
     `4x2-nt-exempt.tsv` and
     `4x2-noclosed-exempt.tsv`, with four changes from the triage, glider and
     nested lanes: M3 joins with its `00` walls exempt, M6 and M7 leave (their
@@ -635,7 +636,7 @@ By group (`4x2-holes-groups.tsv`) they are N 12, AT 35, A 10 and T 8.
   cells pushed onto a tail into plain counts have pumping cycles, so no
   measure of any shape exists on them; the macro lane is keeping that
   context.
-- **The 18 outside that group, by family**
+- **The 17 outside that group, by family**
   ([`4x2-triage.md`](../decidability/targets/4x2-triage.md), read by hand,
   most promising first). Every one is a translated cycler, glider, bouncer
   or binary counter as far as the traces reach.
@@ -719,8 +720,20 @@ By group (`4x2-holes-groups.tsv`) they are N 12, AT 35, A 10 and T 8.
      chain so that at most G2 then G1 follow the first growth. A halting
      run therefore stays within 4 cells of where it started on the right
      and never steps left of its word, so it halts within about
-     `4·W·2^W` steps. T17's C pass reads runs mod 2, and its macro steps
-     are written down (§10). Of the other open
+     `4·W·2^W` steps. T18 `1LA0LB_0LC---_0RD0RA_1RC0RC` is now closed in
+     `CrawlersBatch` on that route (§12). A generic lemma,
+     `Utmost/SpanBound.lean`, decides any machine whose halting runs from
+     `(q, t)` stay within `W q t` cells by running `Span.fuel` steps; for
+     T18, `W = len t + 3`, proved by the run-length pass rules and one
+     potential (`lenC` plus 2 for an odd last run, 1 for a last run of 2)
+     that never rises over a round, in place of the paper's growth chain,
+     with two cases the potential can't absorb proved non-halting
+     directly. T17 maps onto the same structure (§13): its right pass
+     pairs `1 1 → 1 0`, its left pass has T18's tokens with the patterns
+     swapped, and only a last run of length 2 can halt, growing by 2
+     cells; on 20,000 random starts its halting runs never step left of
+     their span and at most twice right, so `W = len + 2` is the target.
+     Why a growth at length 2 is the last one is the open step. Of the other open
      holes, 45 never grow on one side in a halting run, none on both.
   6. Garbage-eating bouncers (T13, T22, T23)
      ([`4x2-zigzags.md`](../decidability/targets/4x2-zigzags.md)). On T23
