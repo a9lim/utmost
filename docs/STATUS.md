@@ -527,9 +527,13 @@ Logs: [`decidability/targets/4x2-structure.md`](../decidability/targets/4x2-stru
   lacked was side information. The period-3 counters are exact binary
   counters on a period-3 frame. Two of the 20 are the holes four entries
   from the BBB(4) Collatz machine, so neither is a Collatz-like round map.
-  The class-run form (`--certs F --no-search`) counts 18 of the 20 (it
-  skips `1LB---_0RC1LD_0LA1RB_1LC0RC` and `1LB---_1LC1RD_1LA0RC_0LC0RB`,
-  cause unknown); the split form checks all 20. Open closest to a rank:
+  The class-run form (`--certs F --no-search`) counts 18 of the 20: it
+  visits only the lexicographically least table of each orbit, and
+  `1LB---_0RC1LD_0LA1RB_1LC0RC` and `1LB---_1LC1RD_1LA0RC_0LC0RB` (the Lean
+  walk's representatives, as `4x2-holes.tsv` lists them) are not the least
+  (`0LB1RC_0RD1LA_1RB0LB_1RA---`, `0LB0RC_1LD0RB_1LB1RA_1LC---`), so their
+  certificates are never looked up. `enum emit` files a certificate for any
+  machine of the orbit, so the Lean fold-in sees all 20 ([`4x2-movers.md`](../decidability/targets/4x2-movers.md) §3). Open closest to a rank:
   the period-2 defect movers, among them `---1LB_1RC0LD_1LD0RB_0LA0LC`, a run
   sweeper in coordinates XORed with position parity whose 15-step glider
   defeats every monotone count of run boundaries.
@@ -600,6 +604,16 @@ Logs: [`decidability/targets/4x2-structure.md`](../decidability/targets/4x2-stru
   frontier visits look bounded by 10 a side but escape every fixed window
   of the ends up to 5/5 cells; each needs a hand argument about what the run
   does between frontier visits. No input of any shape ran forever.
+- **Defect movers** ([`4x2-movers.md`](../decidability/targets/4x2-movers.md)):
+  no closures. The frontier exemption lets a rank through on the three
+  movers left (`---0LB_1RC1LD_1LA0RB_1RC1LC`, `0LA1LB_1RC1LA_1RD0RB_1LB---`,
+  `0LA1LB_1RC1LA_1RD0RB_1RA---`), but their exempt configurations neither
+  halt soon nor are visited boundedly (visits grow with the start, about one
+  per isolated 1), so each is decided only given that its frontier is
+  visited finitely often. What looks right is a count of defects moving
+  right through the regular part `(1110)*110` or `(011)*` and absorbed at
+  the right end. With the halters lane's five, that makes eight holes whose
+  rank is blocked only at the frontier.
 - **Next steps:**
   1. Settle the holes (282 in the class theorem, 108 once the 174 of the
      refine, counted-run, tail, growth, escape, everywhere, sweep, counter,
