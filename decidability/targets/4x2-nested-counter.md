@@ -519,3 +519,28 @@ window of last cells would be a finite-state system whose cycles can be enumerat
   fixed block per extra `B` in 773 of 774 cases tried), and on random words the peak stays at
   22–28 for 20–320 cells. But hill-climbing finds 98 crossings at 60 cells and 76 at 120, in a
   triangular profile (a zigzag of growing amplitude), so there is no uniform bound.
+
+**O1 reduced to one loop (neon, fourth consult)** [neon: hand + ran; identities re-checked here].
+`docket4x2/nested2/consult-neon-at2d.md`, `docket4x2/at2/neon/reduce_o1.py` (0.5 s, passes) and
+neon's running notes `docket4x2/at2/neon/o1_notes.md`. With `s5 = 0^5 1 0 0 1 1 1`:
+- New tools: `H(w) = G(G(w) 1)` minus its last two cells, with `H(A 0) = G(A) 0`,
+  `H(A 11) = G(A) 00`, `H(A 001) = F^2(A)`; `H(w)` ends in `1` iff `w` ends in `1001`.
+  `G^2(X) ∈ Σ*(00|11)`, `G^4(X) ∈ Σ*(000|111)`. The spine: while `u_i = Y_i 001`, put
+  `u_{i+1} = F(Y_i)`; then `F(w) = F(u_d) 1^d`.
+- Many more universal funnels by `abs_F` with no splitting (`1^5`, `0^4 1 0 0 1 1`, …), and a chain
+  of links (`F^2(X 0011 0011) = H(X) s5`, `F(X 00111) = F(X) 00001`, and a five-line case split
+  on the first visit's `0 0 1^r` ending) by which **all of O1 follows from (★): every `W s5`
+  reaches `E`, `H` or `Σ* CORE`**.
+- (★) in turn reduces, through `F^3(V 0^6 100111 001001) = F^2(G^2(F(H^3(V)))) 11 s5` and the
+  `G^3`/`G^4` images, to three narrow cases of `W` ending in `111`, each requiring `V`, `H(V)`,
+  `H^2(V)` all to end in `1001`. What is left is that this five-visit loop through `111 s5`
+  can't repeat forever. Witnesses re-enter it once (a 66-cell word) and twice (a 49-cell word,
+  the 37-visit maximum); simulated annealing to 500 cells (8M evaluations) never exceeds 37 visits.
+
+Re-checked here with my own code on 9,691 words (every word to 12 cells, 1,500 random to 60): the
+`H` rules and its `1001` criterion, the `G^2`/`G^4` images, the links above, the `F^3` identity and
+the spine, with `E`/`H` agreement, 0 mismatches. Also re-checked by exhaustion to 16 cells: `F(w)`
+never ends in `1 0 1^k` or `1 0 0 0 1^k`, and `G(w)` never ends in `1 0` (the image lemmas of the
+0-ending proof; their inductions read right to me). Random words past the visit cap (four, of
+37–76 cells, all 0-ending) were followed in the stem view (`s ↦ strip(F(s))`): their stems reach
+`E` or `H` in 65–118 steps, the long visit counts being the tails' slowdown.
