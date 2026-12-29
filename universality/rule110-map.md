@@ -98,3 +98,19 @@ Where a mark cites a sibling note, the status is that note's.
      gliders with no engine. Whether finitely many gliders in ether can
      interact forever is open, and every search for a restored mirror
      (wall lane) says no so far.
+- **No single catalog glider is a powered reflector, in the clean model
+  [ran, exhaustive over the model]** (`map/emitters.py`, built on the supply
+  lane's `cascade.py`; 21 s). The object every layout below ends up needing
+  is a *restored catalyst fed by `A`s from the left that sheds left-movers
+  for ever* (it would be Cook's table regenerator, the swap layout's blank
+  maker, Durand-Lose's bouncing reflector and a halt relay at once). In the
+  cascade model a shed left-mover that escapes is an object that crosses
+  every later `A`, so such a catalyst shows as an object list that grows
+  without bound. Over every single-object start (12 glider types, every
+  class; 38 starts) on every ether-consistent periodic `A` word of 1, 2, 3
+  or 4 increments mod 252 (18, 153, 1,938, 26,163 words; 994,194 runs):
+  cycles 837,211, nothing left 182,044, pure absorbers 55,081... and
+  **no run grows**. (Counts by `n`: 411/114/159, 3,821/978/1,015,
+  54,457/12,438/6,749, 778,522/168,514/47,158.) So the reflector, if it
+  exists, is a bound state, an object outside the catalog, or fed by
+  something other than single `A`s (the front's `A^5`, `E5`'s `A^2` pairs).
