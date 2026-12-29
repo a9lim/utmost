@@ -36,13 +36,16 @@ Where a mark cites a sibling note, the status is that note's.
     4 increments (pairs: up to 2), in the clean model.
   - `Ebar`s lock only onto an engine within `η_max / (15 P_t)` of `E`
     speed, and of the known engines only Cook's gun is that close.
-  - Uniform `E4` blanks write two symbols, but no tape that mixes them can
-    be crossed.
+  - Uniform `E4` blanks write two symbols, and the mixed tape *is* crossed
+    in the CA, but its characters close up and break, so `E4` fails
+    anyway. *Corrected by the tag lane* ([`rule110-tag.md`](rule110-tag.md)): the argument
+    below measured from the blank and assumed crossings keep phases.
 - **The four routes (§3).**
-  - (a) A uniform-input model is alive only on paper: a hard-wired tag
-    system in the swap, fed by uniform leaders (which exist) and uniform
-    `F` blanks (which don't). It would leave the swap needing one engine
-    instead of two.
+  - (a) A uniform-input model, a hard-wired tag system in the swap fed by
+    uniform leaders and uniform blanks, is dead in the clean model:
+    measured from the writer, `F` writes give only one lasting symbol, so
+    the tag system is unary, and no read from the left deletes a
+    character. *Corrected by the tag lane* ([`rule110-tag.md`](rule110-tag.md)).
   - (b) Regeneration is a powered reflector, and that is closed as above.
   - (c) The front gives a choice of three outputs. Its gadgets are
     receding finite-state transducers: dividers (`8^k`; 4,096-to-1 seen)
@@ -148,8 +151,13 @@ right and freezes what it carries at period 2.
     so the tape's relative spacing survives it.
   - With `E4` blanks the write has two symbols, but no mixed tape can be
     crossed (log, `S ∩ (S + 18) = ∅`) [ran + hand], so `E4` doesn't work.
+    *Corrected* ([`rule110-tag.md`](rule110-tag.md)): the mixed tape is
+    crossed, but in the Y world its characters close up and break.
   - With `F` blanks there are four phases whose differences keep crossing
-    classes, so `F` isn't ruled out [ran, catalog; open].
+    classes, so `F` isn't ruled out [ran, catalog; open]. *Dead*
+    ([`rule110-tag.md`](rule110-tag.md)): the next `A` sees the new
+    character against its writer, not the blank, which leaves three
+    phases, of which only one survives in the one world whose tapes last.
 - *Status:* alive on paper. It would trade the swap's programmable left
   table for read chemistry, leaving one engine, an autonomous uniform `F`
   source on the right, instead of two. Nothing supplies `F`s: `W`'s `D → F`
@@ -239,8 +247,9 @@ than power.**
 4. Left-movers that reach `E3` kill it. `Ebar`s can't reach `E5`
    **[ran, these classes]**.
 5. Guns in the raw stream of a lit front die **[ran, 24 placements]**.
-6. A tape mixing the two symbols that `E4` blanks write can't be crossed
-   by single `A`s **[ran + hand]**.
+6. ~~A tape mixing the two symbols that `E4` blanks write can't be crossed
+   by single `A`s~~: it is crossed, but closes up and breaks
+   ([`rule110-tag.md`](rule110-tag.md)).
 
 **A conditional theorem [hand], and its exact gap.** The *clean
 finite-interaction lemma* says that finitely many catalog gliders on

@@ -239,6 +239,9 @@ catches encoding edge cases early.
 - [`rule110-dress.md`](rule110-dress.md) — Dressings of Cook's gun: its
   core is rigid, a `B` from behind deletes one `A`, and the two streams
   decouple, so a modulated gun is a payload divider and nothing more.
+- [`rule110-tag.md`](rule110-tag.md) — The swap layout's hard-wired tag
+  route: crossing is a two-state transducer, `F` writes give one lasting
+  symbol (unary), and no read from the left deletes a character.
 - [`rule110-cavity.md`](rule110-cavity.md) — The two-gun cavity is a
   frozen counter, not a delay line, and each gun's own streams shield it,
   so it has no port; junk ahead can move a live gun once.

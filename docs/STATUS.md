@@ -887,10 +887,17 @@ a halt would need one more entry.
     pair (652,992) is a powered reflector on any periodic `A` word of up
     to 4 increments (pairs 2). Escorts carry zero bits per period: the 32
     are basins of one cycle.
-  - Alive on paper only: a tag system hard-wired into the swap layout's
-    read reactions, fed by uniform leaders (which exist) and uniform `F`
-    blanks (which don't). Uniform `E4` blanks can't work, since no tape
-    mixing their two symbols can be crossed.
+  - A tag system hard-wired into the swap layout's read reactions, fed by
+    uniform leaders and uniform blanks, is dead in the clean model
+    ([`rule110-tag.md`](../universality/rule110-tag.md)). Crossing is a
+    two-state transducer, and only the X world (classes 10, 80) keeps
+    tapes in shape; measured from the writer, `F` blanks write one lasting
+    symbol there, so the tag system is unary, and no other blank or datum
+    writes a second. `E4` tapes are crossed but close up and break. And
+    no read from the left deletes a character: the receiver loop is closed
+    under every `A`-family packet, so every read leaves a remnant. What's
+    left is spacing: X crossings keep it exactly and `F` writes record
+    timing in it, but reading it needs composite chemistry.
   - No full impossibility: the clean glider model is a signal machine, and
     those are universal from finite configurations. Conditional: if clean
     gliders on ether with a null front and no gun collide only finitely
