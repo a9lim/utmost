@@ -67,3 +67,28 @@ at the carry form `1^j 0 [0] 1^r`, count the pair as `1^(j+r-1)` and a lone
 1; at an S-hole `1^j [0] 1 0 1^s`, as `1^(j+s)` and a lone 1. This needs the
 parity of the run on the head's left and of the two runs on its right, which
 side automata can carry; the deep runs are counted by a weighted feature.
+
+### 2. M4' ranks outright over token side automata [ran]
+
+Side automata that remember the last few *tokens* (a run of 1s by length class
+1, 2, odd `>= 3`, even `>= 4`; a gap by 1, 2, `>= 3`), the nearest one exactly
+and the older ones by run parity and gap 1 / `>= 2` only, the left one times the
+closed set's own 4-state run-parity automaton (`tok.py`, `mksides.py` in the
+scratch). The weighted count of odd runs pushed out of the memory is the
+`deep` feature on each side.
+
+- **The abstract class graph** (every class transition the automata allow, with
+  weight the change in `deep_L + deep_R`) has a positive cycle for memories of
+  2 or 3 tokens on the left: the carry pushes the lone 1 and the run behind it
+  out of the left memory, and the scan back reveals an even run in their place
+  (`t2.py`, `t3.py`). With 4 tokens on the left and 3 on the right there is
+  none, even with only the nearest token exact (107 x 39 states): a level
+  `deep_L + deep_R + f(class)` weak on every transition exists.
+- **The plain sweep then needs no exemption and no LP**: `utmost rank
+  0LA1LB_1RC1LA_1RD0RB_1LB--- --sweep` with `UTMOST_RANK_SIDES` = those
+  automata (107 x 39 after the product with the closed set) finds and checks a
+  complete rank, 102 levels (dimensions 1-3), 24 s, one closed set (the
+  searched `0x4209` one). Certificate line 3.4 MB.
+
+So M4' is an ordinary `machineDecidedBy_of_rank`, no `hE`. What the side
+automata had to see was the parity of the runs the carry hands across the head.
