@@ -487,3 +487,60 @@ their heights still grow. So the frontier needs one of:
    step. At wall moments `F` is exactly that (section 5); what `F` lacks is weakness at the
    three kinds of step above, and only the first is not local;
 3. exempting the frontier and proving `hE` by hand, which means the whole of section 5 in Lean.
+
+## counters7 lane (2026-12-29): T10's frontier
+
+Scripts in `../docket4x2/counters7/` (`frontev.py` runs with frontier events, `ccross.py` the
+exempt events with the wall parse, `adv.py` all-ones counters with zones, `fatE.py`/`onesE.py`
+candidate measures at the exempt events).
+
+### 1. T10 as a walk and a grammar [hand]
+
+T10 is `A0 -> 0LA`, `A1 -> 1LB`, `B0 -> 0RC`, `B1 -> 1RB`, `C0 -> 1LA`, `C1 -> 0RD`,
+`D0 -> 0RB`, `D1` halts. Read in macro steps it is two things:
+
+- **The walk.** `A` moves left over 0s to the nearest 1 at `p` and puts `B` on `p - 1`
+  (`A1 -> 1LB`). On a blank half-tape it walks for ever (`A:[0].*` in the closed set).
+- **The grammar.** `B` at `i` reads tokens: `1` (skip, `B` at `i + 1`); `0 1 0` (the 1 is
+  cleared, `B` at `i + 3`); `0 0` (the second cell is set to 1 and `A` is put on `i`, which ends
+  the macro step); `0 1 1` (halt). `C` and `D` only occur inside these tokens.
+
+So a macro step is: walk to the nearest 1, parse from the cell before it, clear the middle of
+every `010` passed, set the second cell of the first `00`. Everything in the earlier sections
+is this: the wall `11` is where the parse skips, units `0 d e` are `010`/`00` tokens, a zone is
+a `1` token, the walk back eats a zone (`0 [1] 0 0 0 -> 0 0 0 0 1`: a `010` token cleared and
+`00` set three cells up), and the climber is an eat whose `00` is replaced by `1 0 0` again.
+Section 4's "highest cell 0 -> 1" is the statement that the first `00` past everything read is
+the only place a macro step writes a 1 above what it cleared.
+
+### 2. The frontier is the top crossing, and only one kind of it is exempt [hand, ran]
+
+A run passes its current top 1 at `x` only inside the grammar, in one of two ways:
+
+- **B-crossing:** `x` is a `1` token. `B` skips it, the `00` is on the blank and sets `x + 2`:
+  the top becomes `1 0 1`. If `x - 1 = 0` this is the climber into blank, `A:.*01[0]1`, in the
+  closed set at once. If `x - 1 = 1` (a wall at the top) the walk returns to `x - 1`, the parse
+  skips the wall and C-crosses `x + 2` within 13 steps, and the counter left is
+  `11 000 [0] 1 0`, in the closed set.
+- **C-crossing:** `x` is the middle of a `010` token. `C1` clears it, `D0` and `B0` run on the
+  blank, `C0` sets `x + 3`. The `D` and `B` here are exactly the three transitions left open in
+  section 4, `R (4,D,0,0) -> (6,B,0,0)`, `R (6,D,0,0) -> (6,B,0,0)`, `R (6,B,0,0) ->
+  (6,C,0,0)`: on the blank with `0 0` behind.
+
+So `hE` is a statement about C-crossings only: a run C-crosses its top outside the closed set
+finitely often.
+
+**How often [ran].** 20,000 random starts (span 3-26, `ccross.py 20000 5`): 18,176 never
+C-cross outside the closed set, 1,804 once, 20 twice, none three times; the second crossing
+in every case comes from a parse that started above the wall (a climber or an eat that ran on)
+with junk below it (a digit 1 the parse did not pass, a bomb or a zone). All-ones counters with
+one to four zones in every gap pattern up to four units (`adv.py`, 3,900 starts): at most one
+C-crossing outside the closed set, then the closed set or a halt. Structured random counters
+(`maxfront.py`-style, 3,000): at most two.
+
+**What the exempt configurations hold [ran].** At the C-crossing itself `F` of section 5 is
+almost always 0 (1,705 of 1,844 events, `fatE.py`): the parse that crosses has already cleared
+every zone's digit and every unit it passed, so the zones' heights count no unit with a 1 above
+them. The number of 1s right of the wall at the crossing is not a measure either (`onesE.py`:
+equal at consecutive crossings in 10 of 27 pairs). `F` only works at wall moments because the
+walk back after a crossing, which moves every zone up, is where it pays.
