@@ -20,9 +20,7 @@ Questions: what numeration each side counts in; a whole-machine rank with that
 system's digit pattern (`utmost rank --refine`); failing that, what a content
 measure in the side form would need.
 
-Scratch: the session scratchpad, `content/` (`sim.py`, `turns.py` traces,
-`sweep.py` a parallel `utmost rank --refine` driver, `tmat.c` remaining time
-over all small configurations, `vtime.py` visit times and their Hankel ranks).
+Probes: `../docket4x2/content/` (listed at the end).
 
 Marks: [ran] measured, [hand] by inspection or argument, [lean] in Lean,
 [open], [dead].
@@ -277,7 +275,7 @@ Nothing Collatz-like: every map here is a counter's successor composed with
 itself; no branch on a residue with a rate other than one a round, and no
 expanding-and-contracting round map turned up.
 
-Probe sources, scratch `content/` (session scratchpad): `sim.py`,
+Probe sources, in `../docket4x2/content/` (they read visits with `../ind/vis.py`; `sweep.py` runs this checkout's `target/release/utmost`, `$UTMOST` overrides; `res0.tsv` to `res3.tsv` are section 3's sweeps; `maxt.c`, `tmat.c` build with `cc -O2`): `sim.py`,
 `turns.py`, `ntr.py` (traces), `maxt.c` (slowest halts), `tmat.c`,
 `hrank.py` (remaining time and its Hankel ranks), `sweep.py` (the rank
 sweeps; `res1.tsv` to `res3.tsv`), `rec.py` (the recursions), `numer.py`,
