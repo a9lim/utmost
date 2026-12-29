@@ -242,6 +242,9 @@ catches encoding edge cases early.
 - [`rule110-tag.md`](rule110-tag.md) — The swap layout's hard-wired tag
   route: crossing is a two-state transducer, `F` writes give one lasting
   symbol (unary), and no read from the left deletes a character.
+- [`rule110-conv.md`](rule110-conv.md) — Converters of the front's
+  stream: the cheapest stage is a modulator clean collisions can't make;
+  SAT rules out the cheap slots to width 20–24.
 - [`rule110-blank.md`](rule110-blank.md) — No blank source ahead of a
   trailing gun: `F`s drift into the gun, and an `E`-family source must
   divide its `B`s by about 30.

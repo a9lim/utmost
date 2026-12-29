@@ -818,6 +818,18 @@ a halt would need one more entry.
       any transparent payload of period 3 to 6.
     - A `C1 + E → C2 D` source works only inside a stream that is already
       pluggable (8–12% of arrival times fire), so it adds nothing yet.
+    - No converter of the front's stream into a pluggable one
+      ([`rule110-conv.md`](../universality/rule110-conv.md)). The cheapest
+      stage that reaches a pluggable word is always a modulator, never a
+      divider (`E3`'s `(1)` to `(4,4)` by shifting every other `A` by
+      `phi = 42`), and clean collisions can't make one: `A`s cross only
+      `Ebar` and `G1`, odd-class trains have no reclassing, the shift
+      `E3` needs only happens on `k = 0` input, and crossed `Ebar`s run
+      back into the thinner. Composing clean stages on every front-made
+      word reaches only `(1)`, `(5)`, `(3)`, `(1,3)`, and about 9,000
+      seeded runs find only the known gadgets. SAT rules out every cheap
+      slot at width 20–22 and the `E3` modulator at 20–24; `T3` is 94 cells
+      wide, so wide bound states stay open (sized for jobe in the notes).
   - **Cook's gun can carry a finite program for ever, but only as a
     period-2 stream**
     ([`rule110-program.md`](../universality/rule110-program.md)).
