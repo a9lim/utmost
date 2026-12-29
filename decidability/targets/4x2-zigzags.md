@@ -473,3 +473,44 @@ is no measure: it is not bounded below in absolute terms. What's needed is a fra
 is bounded below, or section 7's lexicographic rise read from `R` (not from the hull's right
 end) with a bound on how far the left end can recede before the garbage is gone. Both come down
 to the bounce map (bounce §7's "bounce as a step"), which is still not started.
+
+## 15. T13 in walls: a model of one turn-to-turn cycle, exact (zigzags4 lane, 2026-12-29) [hand, ran]
+
+Scripts `../docket4x2/zigzags4/` (cited as `zz4/`). A *wall* at `i` is a pair of equal neighbours
+`c_i = c_(i+1)`; its type is that common value (`00` or `11`). The blank sea is a `00` wall at every
+position. The machine reduces to rules on the wall set, with the head only ever starting a sweep.
+
+**Right sweep** from `D` on a 0 at `s`: toggles the wall at `s − 1`; every `11` wall right of `s`, up
+to the first `00` wall, moves two cells left and becomes `00` (R2); that first `00` wall is removed
+(R1), and the left sweep starts with `B` on the cell right of it. In cells: the sweep reads the
+alternation `0 1 0 1 …` from `s`, a `11` wall is `D` reading 1, a `00` wall is `B` reading 0.
+
+**Left sweep** from `B` on a 0 at `x`: it reads `0 1 0 1 …` leftwards and stops at the first wall
+`y < x`. A `11` wall is always met by `B` (B reads 1), a `00` wall by `C` (C reads 0). With `f` the
+distance from `y` to the next wall left of it (the length of the domain beyond):
+
+| wall | `f` | event | effect | then |
+| --- | --- | --- | --- | --- |
+| `11` | ≥ 2 | LB1 | `11@y → 00@(y−1)` | continue from `x = y − 1` |
+| `11` | 1 | LB0 | remove `11@y`, `11@(y−1)`; toggle `y − 2` (as `00`) | right sweep from `y + 2`, no toggle |
+| `00` | 1 | LC0 | remove `00@y`, `00@(y−1)`; toggle `y − 2` (as `11`) | right sweep from `y + 1`, no toggle |
+| `00` | 2 | halt | `C0 D1 A1` on `1 1 0 0` | |
+| `00` | 3 | LC1 | `00@y → 11@(y−1)` | continue from `x = y − 3` (the next wall, `00`, is jumped unchanged) |
+| `00` | ≥ 4 | LC1* | `00@y → 00@(y−3)`; toggle `y − 4` (as `00`) | right sweep from `y − 1`, no toggle |
+
+LC1* is LC1 followed by an LB0 out of phase and an R2 (`C0 D1 A0 B1 D0 B1 D1 A0 B1 D0 B1 D0`); the
+toggle at `y − 4` creates a `00` wall when `f ≥ 5` (the only event that adds a wall) and removes a
+`11` wall when `f = 4`. "No toggle" means the turn's own temporary wall at `s − 1` is the one the
+sweep's start removes.
+
+Checked: `zz4/wallmodel.py` runs one cycle (left sweep, its turn, the right sweep to its R1) in the
+model and on the machine from random tapes (span up to 80, `B` on a 0 anywhere): 60,000 cycles, every
+one agrees on the wall set and the R1 cell or both halt [ran].
+
+Consequences, read off the table [hand]:
+- Walls only move left. A wall is created only at `y − 4` beside the wall just moved to `y − 3`, so
+  the rightmost interior wall `R` never moves right (§14's lead, now with its reason).
+- Read from the right (rightmost first), the list of wall positions falls lexicographically at every
+  event: a removal or a left move lowers an entry, and a creation sits left of an entry that just fell.
+  Not a measure by itself, since positions are not bounded below (the left end recedes).
+- The right sweep never escapes: the right sea is a `00` wall.
