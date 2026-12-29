@@ -264,4 +264,311 @@ theorem run_total_aux (K : Nat) :
 theorem run_total (w : List Bool) : ∃ o, Run 0 w o :=
   run_total_aux w.length (vN w.length w + 1) 0 w (by simp) (by simp)
 
+/-! ## The potential
+
+neon's `M = Σ* 1 0 0 1 (0 0 1 1 | 0 0 0 0 0 1)*` and `Φ(L) = |L| + φ₀(L) + b(L)`, read from the
+near end. -/
+
+/-- Membership in `M`. -/
+def inM : List Bool → Bool
+  | true :: false :: false :: true :: _ => true
+  | true :: true :: false :: false :: x => inM x
+  | true :: false :: false :: false :: false :: false :: x => inM x
+  | _ => false
+
+/-- `Q X`: `X 0 0 1 ∈ M`, i.e. `X` ends in `1` or `X ∈ M 0 0 0`. -/
+abbrev Q (w : List Bool) : Bool := inM (true :: false :: false :: w)
+
+/-- Sub-lemma 3 (neon): an image of a word that does not end in `1 0` is not in `M`. -/
+theorem Run.notM {k : Nat} {w w' : List Bool} (h : Run k w (some w')) :
+    (∀ x, zs k ++ w ≠ false :: true :: x) → inM w' = false := by
+  generalize ho : some w' = o at h
+  induction h generalizing w' with
+  | zero _ ih => intro hw; exact ih ho (by rwa [zs_succ])
+  | turn k v =>
+    cases ho; intro hw
+    match k, hw with
+    | 0, _ => rfl
+    | 1, hw => exact absurd rfl (hw (true :: v))
+    | 2, _ => rfl
+    | k + 3, _ =>
+      show inM (true :: true :: true :: (os k ++ _)) = false
+      simp [inM]
+  | @tok k y y₁ y₂ h₁ _ _ ih₂ =>
+    cases ho; intro hw
+    match k, hw with
+    | 0, _ => rfl
+    | 1, hw => exact absurd rfl (hw _)
+    | 2, _ =>
+      show inM (true :: true :: false :: false :: y₂) = false
+      simp only [inM]
+      obtain ⟨j, p, rfl⟩ := h₁.shape
+      exact ih₂ rfl (fun x hx => not_ten hx)
+    | k + 3, _ =>
+      show inM (true :: true :: true :: (os k ++ _)) = false
+      simp [inM]
+  | _ => cases ho
+
+/-- `Q` of an image followed by `0 0` fails. -/
+theorem Q_img {j : Nat} {p : List Bool} :
+    Q (false :: false :: (os j ++ false :: false :: p)) = false := by
+  cases j <;> simp [List.replicate_succ, inM]
+
+/-- The Unified Pop Lemma (neon), in this form: `Q (F (F Y)) → Q Y`. -/
+theorem Run.pop {k : Nat} {w w' : List Bool} (h : Run k w (some w')) :
+    ∀ w'', Run 0 w' (some w'') → Q w'' = true → Q (zs k ++ w) = true := by
+  generalize ho : some w' = o at h
+  induction h generalizing w' with
+  | zero _ ih => intro w'' h' hq; rw [← zs_succ]; exact ih ho w'' h' hq
+  | turn k v =>
+    cases ho
+    intro w'' h' hq
+    match k, h' with
+    | 0, _ => simp [inM]
+    | 1, h' =>
+      change Run 0 (true :: false :: false :: false :: v) (some w'') at h'
+      cases h' with
+      | tok _ h₂ =>
+        obtain ⟨j, p, rfl⟩ := h₂.shape
+        have hq' : Q (false :: false :: (os j ++ false :: false :: p)) = true := hq
+        rw [Q_img] at hq'; cases hq'
+    | 2, h' =>
+      change Run 0 (true :: true :: false :: false :: false :: v) (some w'') at h'
+      cases h'; simp [Q, os, inM] at hq
+    | 3, h' =>
+      change Run 0 (true :: true :: true :: false :: false :: false :: v) (some w'') at h'
+      cases h'
+      simp only [Q, zs, os, List.replicate, List.nil_append, List.cons_append, inM] at hq ⊢
+      rcases v with _ | ⟨_ | _, _ | ⟨_ | _, v⟩⟩ <;> simp [inM] at hq ⊢ <;> exact hq
+    | k + 4, h' =>
+      change Run 0 (true :: true :: (os (k + 2) ++ false :: false :: false :: v)) (some w'') at h'
+      cases h'
+      cases k <;> simp [Q, os, List.replicate_succ, inM] at hq
+  | @tok k y y₁ y₂ h₁ h₂ ih₁ _ =>
+    cases ho
+    intro w'' h' hq
+    match k, h' with
+    | 0, _ => simp [inM]
+    | 1, h' =>
+      change Run 0 (true :: false :: false :: y₂) (some w'') at h'
+      cases h' with
+      | tok _ h₂' =>
+        obtain ⟨j, p, rfl⟩ := h₂'.shape
+        have hq' : Q (false :: false :: (os j ++ false :: false :: p)) = true := hq
+        rw [Q_img] at hq'; cases hq'
+    | 2, h' =>
+      change Run 0 (true :: true :: false :: false :: y₂) (some w'') at h'
+      cases h'; simp [Q, os, inM] at hq
+    | 3, h' =>
+      change Run 0 (true :: true :: true :: false :: false :: y₂) (some w'') at h'
+      cases h'
+      simp only [Q, zs, os, List.replicate, List.nil_append, List.cons_append, inM] at hq ⊢
+      exact ih₁ rfl y₂ h₂ hq
+    | 4, h' =>
+      change Run 0 (true :: true :: true :: true :: false :: false :: y₂) (some w'') at h'
+      cases h'
+      simp only [Q, os, List.replicate, List.nil_append, inM] at hq
+      obtain ⟨j, p, rfl⟩ := h₁.shape
+      rw [h₂.notM (fun x hx => not_ten hx)] at hq; cases hq
+    | k + 5, h' =>
+      change Run 0 (true :: true :: (os (k + 3) ++ false :: false :: y₂)) (some w'') at h'
+      cases h'
+      simp [Q, os, List.replicate_succ, inM] at hq
+  | _ => cases ho
+
+theorem run_some_inv {k : Nat} {w y : List Bool} (h : Run k w (some y)) :
+    (∃ j v, zs k ++ w = zs j ++ true :: true :: v ∧ y = os j ++ false :: false :: false :: v) ∨
+    (∃ j u u₁ u₂, zs k ++ w = zs j ++ true :: false :: false :: u ∧ Run 0 u (some u₁) ∧
+      Run 0 u₁ (some u₂) ∧ y = os j ++ false :: false :: u₂) := by
+  generalize ho : some y = o at h
+  induction h generalizing y with
+  | zero _ ih => rw [← zs_succ]; exact ih ho
+  | turn k v => cases ho; exact .inl ⟨k, v, rfl, rfl⟩
+  | tok h₁ h₂ => cases ho; exact .inr ⟨_, _, _, _, rfl, h₁, h₂, rfl⟩
+  | _ => cases ho
+
+/-- The last cells: `0` for `0 0 0` (or fewer cells, all blank), `1` for a `1`, `2` for `1 0`
+    or `1 0 0`. -/
+def φ₀ : List Bool → Nat
+  | true :: _ => 1
+  | false :: true :: _ => 2
+  | false :: false :: true :: _ => 2
+  | _ => 0
+
+def inM0 : List Bool → Bool
+  | false :: x => inM x
+  | _ => false
+
+def inM5 : List Bool → Bool
+  | false :: false :: false :: false :: false :: x => inM x
+  | _ => false
+
+/-- `b(L)`: `2` on `M ∪ M 0 ∪ M 0 0 0 0 0`. -/
+def bb (w : List Bool) : Nat := 2 * (inM w || inM0 w || inM5 w).toNat
+
+/-- neon's potential. -/
+def Φ (w : List Bool) : Nat := w.length + φ₀ w + bb w
+
+theorem Φ_le (w : List Bool) : w.length ≤ Φ w ∧ Φ w ≤ w.length + 4 := by
+  have h1 : φ₀ w ≤ 2 := by unfold φ₀; split <;> omega
+  have h2 : bb w ≤ 2 := by unfold bb; cases (inM w || inM0 w || inM5 w) <;> simp
+  unfold Φ; omega
+
+/-! ## The four rewrites
+
+At the far end (here the near end) of a frontier word, `0 0 1 0 0 0 → ε`, `0 0 1 1 1 → ε`,
+`1 1 0 0 0 → 0` and `1 1 1 1 → 0` keep the outcome. -/
+
+/-- No rewrite applies. -/
+def isRed : List Bool → Bool
+  | false :: false :: false :: true :: false :: false :: _ => false
+  | true :: true :: true :: false :: false :: _ => false
+  | false :: false :: false :: true :: true :: _ => false
+  | true :: true :: true :: true :: _ => false
+  | _ => true
+
+/-- Apply the rewrites until none applies. -/
+def reduce : List Bool → List Bool
+  | false :: false :: false :: true :: false :: false :: x => reduce x
+  | true :: true :: true :: false :: false :: x => reduce x
+  | false :: false :: false :: true :: true :: x => reduce (false :: x)
+  | true :: true :: true :: true :: x => reduce (false :: x)
+  | x => x
+termination_by x => x.length
+
+theorem reduce_isRed (x : List Bool) : isRed (reduce x) = true := by
+  induction x using reduce.induct with
+  | case1 x ih => simpa [reduce] using ih
+  | case2 x ih => simpa [reduce] using ih
+  | case3 x ih => simpa [reduce] using ih
+  | case4 x ih => simpa [reduce] using ih
+  | case5 x h1 h2 h3 h4 =>
+    rw [reduce]
+    · unfold isRed; split <;> simp_all
+    all_goals simp_all
+
+theorem reduce_length (x : List Bool) : (reduce x).length ≤ x.length := by
+  induction x using reduce.induct with
+  | case1 x ih => simp [reduce]; omega
+  | case2 x ih => simp [reduce]; omega
+  | case3 x ih => simp [reduce]; simp at ih; omega
+  | case4 x ih => simp [reduce]; simp at ih; omega
+  | case5 x h1 h2 h3 h4 => rw [reduce]; all_goals simp_all
+
+theorem vN_le_append {K : Nat} (p x : List Bool) (h : p.length + x.length ≤ K) :
+    vN K x ≤ vN K (p ++ x) := by
+  rw [vN_append K p x h]; omega
+
+theorem vN_false {K : Nat} (x : List Bool) (h : x.length + 1 ≤ K) :
+    vN K (false :: x) = vN K x := by
+  rw [show false :: x = [false] ++ x from rfl, vN_append K [false] x (by simp; omega)]
+  simp [le]
+
+theorem vN_reduce {K : Nat} (x : List Bool) (h : x.length ≤ K) : vN K (reduce x) ≤ vN K x := by
+  induction x using reduce.induct with
+  | case1 x ih =>
+    simp only [reduce]; simp at h
+    have := vN_le_append [false, false, false, true, false, false] x (K := K) (by simp; omega)
+    have := ih (by omega); exact Nat.le_trans this ‹_›
+  | case2 x ih =>
+    simp only [reduce]; simp at h
+    have := vN_le_append [true, true, true, false, false] x (K := K) (by simp; omega)
+    have := ih (by omega); exact Nat.le_trans this ‹_›
+  | case3 x ih =>
+    simp only [reduce]; simp at h
+    have := vN_le_append [false, false, false, true, true] x (K := K) (by simp; omega)
+    have := ih (by simp; omega)
+    rw [vN_false x (by omega)] at this; exact Nat.le_trans this ‹_›
+  | case4 x ih =>
+    simp only [reduce]; simp at h
+    have := vN_le_append [true, true, true, true] x (K := K) (by simp; omega)
+    have := ih (by simp; omega)
+    rw [vN_false x (by omega)] at this; exact Nat.le_trans this ‹_›
+  | case5 x h1 h2 h3 h4 => rw [reduce]; all_goals simp_all
+
+theorem toNat_le_of_imp {a b : Bool} (h : a = true → b = true) : a.toNat ≤ b.toNat := by
+  cases a <;> cases b <;> simp_all
+
+/-- Theorem 1 (neon): on a reduced word that has a next one, the potential of the reduced next
+    word is no larger. -/
+theorem phi_le {W y : List Bool} (hr : isRed W = true) (h : Run 0 W (some y)) :
+    Φ (reduce y) ≤ Φ W := by
+  rcases run_some_inv h with ⟨k, v, hW, rfl⟩ | ⟨k, u, u₁, u₂, hW, h₁, h₂, rfl⟩
+  · change W = _ at hW
+    subst hW
+    match k, hr with
+    | 0, hr =>
+      rcases v with _ | ⟨_ | _, _ | ⟨_ | _, _ | ⟨_ | _, v⟩⟩⟩ <;>
+        simp [zs, List.replicate, isRed] at hr <;> simp [os, zs, List.replicate, reduce, Φ, φ₀, bb, inM, inM0, inM5] <;> omega
+    | 1, _ =>
+      rcases v with _ | ⟨_ | _, _ | ⟨_ | _, v⟩⟩ <;>
+        simp [os, zs, List.replicate, reduce, Φ, φ₀, bb, inM, inM0, inM5] <;> omega
+    | 2, _ => simp [os, zs, List.replicate, reduce, Φ, φ₀, bb, inM, inM0, inM5] <;> omega
+    | 3, hr => simp [zs, List.replicate, isRed] at hr
+    | 4, _ =>
+      rcases v with _ | ⟨_ | _, v⟩ <;> simp [os, zs, List.replicate, reduce, Φ, φ₀, bb, inM, inM0, inM5] <;>
+        have := Bool.toNat_le (inM v) <;> omega
+    | 5, _ =>
+      rcases v with _ | ⟨_ | _, _ | ⟨_ | _, v⟩⟩ <;>
+        simp [os, zs, List.replicate, reduce, Φ, φ₀, bb, inM, inM0, inM5] <;> omega
+    | 6, _ => simp [os, zs, List.replicate, reduce, Φ, φ₀, bb, inM, inM0, inM5] <;> omega
+    | k + 7, _ =>
+      show Φ (reduce (true :: true :: true :: true :: true :: true :: true ::
+        (os k ++ false :: false :: false :: v))) ≤
+        Φ (false :: false :: false :: false :: false :: false :: false ::
+        (zs k ++ true :: true :: v))
+      simp [os, zs, List.replicate, reduce, Φ, φ₀, bb, inM, inM0, inM5] <;> omega
+  · change W = _ at hW
+    subst hW
+    have l₁ := h₁.length
+    have l₂ := h₂.length
+    simp only [Nat.zero_add] at l₁ l₂
+    have hpop : (inM (true :: false :: false :: u₂)).toNat ≤
+        (inM (true :: false :: false :: u)).toNat := toNat_le_of_imp (h₁.pop u₂ h₂)
+    have hM : inM u₂ = false := by
+      obtain ⟨j, p, rfl⟩ := h₁.shape
+      exact h₂.notM (fun x hx => not_ten hx)
+    match k, hr with
+    | 0, _ =>
+      obtain ⟨j, p, rfl⟩ := h₂.shape
+      rcases j with _ | j
+      · rcases p with _ | ⟨_ | _, p⟩ <;>
+          simp only [inM, os, List.replicate, List.nil_append, Bool.toNat_false] at hpop <;>
+          simp [os, zs, List.replicate, reduce, Φ, φ₀, bb, inM, inM0, inM5] at l₂ ⊢ <;> omega
+      · simp only [inM, os, List.replicate, List.cons_append, Bool.toNat_true] at hpop
+        simp [os, zs, List.replicate, reduce, Φ, φ₀, bb, inM, inM0, inM5] at l₂ ⊢; omega
+    | 1, _ => simp [os, zs, List.replicate, reduce, Φ, φ₀, bb, inM, inM0, inM5] <;> omega
+    | 2, _ => simp [os, zs, List.replicate, reduce, Φ, φ₀, bb, inM, inM0, inM5, hM] <;> omega
+    | 3, hr => simp [zs, List.replicate, isRed] at hr
+    | 4, _ =>
+      obtain ⟨j, p, rfl⟩ := h₂.shape
+      rcases j with _ | _ | j
+      · rcases p with _ | ⟨_ | _, p⟩ <;> simp [os, zs, List.replicate, reduce, Φ, φ₀, bb, inM, inM0, inM5] at l₂ ⊢ <;>
+          have := Bool.toNat_le (inM p) <;> have := Bool.toNat_le (inM (true :: p)) <;> omega
+      · have e : reduce (os 4 ++ false :: false :: (os 1 ++ false :: false :: p)) = reduce p := by
+          simp [os, List.replicate, reduce]
+        rw [e]
+        have hb := (Φ_le (reduce p)).2
+        have hl := reduce_length p
+        have hW : Φ (zs 4 ++ true :: false :: false :: u) = u.length + 7 := by
+          simp [zs, List.replicate, Φ, φ₀, bb, inM, inM0, inM5]
+        simp at l₂; omega
+      · have e : reduce (os 4 ++ false :: false :: (os (j + 2) ++ false :: false :: p)) =
+            reduce (false :: (os j ++ false :: false :: p)) := by
+          simp [os, List.replicate, reduce]
+        rw [e]
+        have hb := (Φ_le (reduce (false :: (os j ++ false :: false :: p)))).2
+        have hl := reduce_length (false :: (os j ++ false :: false :: p))
+        have hW : Φ (zs 4 ++ true :: false :: false :: u) = u.length + 7 := by
+          simp [zs, List.replicate, Φ, φ₀, bb, inM, inM0, inM5]
+        simp at l₂ hl; omega
+    | 5, _ => simp [os, zs, List.replicate, reduce, Φ, φ₀, bb, inM, inM0, inM5] <;> omega
+    | 6, _ => simp [os, zs, List.replicate, reduce, Φ, φ₀, bb, inM, inM0, inM5, hM] <;> omega
+    | k + 7, _ =>
+      show Φ (reduce (true :: true :: true :: true :: true :: true :: true ::
+        (os k ++ false :: false :: u₂))) ≤
+        Φ (false :: false :: false :: false :: false :: false :: false ::
+        (zs k ++ true :: false :: false :: u))
+      simp [os, zs, List.replicate, reduce, Φ, φ₀, bb, inM, inM0, inM5] <;> omega
+
 end Decidability.M4N2.Counters.NestedAT1
