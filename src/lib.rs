@@ -23,6 +23,8 @@ pub mod emit;
 pub mod enumerate;
 pub mod family;
 pub mod machine;
+pub mod macrograph;
+pub mod macrorule;
 pub mod pattern;
 pub mod rank;
 pub mod rank_cmd;
