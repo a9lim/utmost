@@ -313,3 +313,25 @@ orbits, which no translated-cycler rule covers), then a rank or a proof over it.
   with `ABCD:.*[0]` exempt (`--max-span 18 --max-steps 400000`). All 524,288 exempt starts halt
   (397,105, slowest 764 steps) or enter the set (127,183, longest 1,058 steps). The times are
   small and grow slowly, unlike AT2's.
+
+## 10. AT1: a termination proof (neon), to formalize
+
+The AT1 consult (`nested2/consult-neon-at1.md`, about 70 minutes) returned a complete proof that
+every frontier configuration of AT1 halts or closes [read]. It is simpler than the A member's.
+
+- **Turnaround to turnaround.** Each D turnaround writes `1 0` and puts A to its left, at the
+  frontier and mid-sweep alike. The configuration is `(L, R)`: a word `L` and a stack `R` of
+  run-length segments to the right of the marker.
+- **A bisimulation.** Four pair types show that trailing `[3]` segments and four trailing word
+  rewrites preserve the outcome: `001000 → ε`, `00111 → ε`, `11000 → 0`, `1111 → 0`. I checked
+  the rewrites against the machine: the same outcome on 4,000 random words [ran].
+- **The inner loop** (`R ≠ []`) conserves a size and decreases a fixed-length binary value.
+- **The outer loop** on reduced words has a potential `Φ(L) = |L| + φ₀(L) + b(L)`, with
+  `b` read off a regular set `Σ* 1001 (0011 | 000001)*`. `Φ` never increases, and the
+  zero-padded word falls lexicographically at every step, so a value below `2^Φ` falls.
+- **What neon ran.** It checked each claim exhaustively to 16–17 cells and on 200k random
+  trajectories. Its §5 sketches a Lean formalization that needs only `Nat` descent, with no
+  nested recursion.
+
+Not yet checked here beyond the rewrites; the Lean is the real check. With AT1's existing
+exempt rank (evtc's closed set, `ABCD:.*[0]`), this proof is `hE` for AT1.
