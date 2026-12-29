@@ -69,7 +69,7 @@ as it consumes chars, so the hard-wired queue can't grow.
     exactly at the `1`s.
 - **Every read leaves a remnant: false [ran].** False in the clean model
   (the gadget above) and also for close-packed chars (the tripler;
-  `A2s + (21, 273)` at class 34 gives two `A`s and nothing else; tight
+  `A2s + (21, 273)` at class 34 gives one `A~w12` going right and nothing else; tight
   non-pairs decay to `B + 2A`).
 - **What's left [hand + open].**
   - Every good route seen (`g ≡ 18`, both opening classes, all bands)
