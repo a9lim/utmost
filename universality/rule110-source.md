@@ -198,3 +198,33 @@ the swap lane's `st.py`; `srclib.py` holds the train builder and the class
   The solver is touchy: `E3` takes 1.2 s free, but requiring the converter
   to touch the window's left edge (no loss of generality) makes it unknown
   at 300,000 conflicts.
+- **Bigger budgets don't settle `n = 2` [ran]:** `a = 16` and `a = 24`
+  at `W = 40`, nonzero output, 1.5 million conflicts (about 4 minutes
+  each on the Mac): still unknown.
+
+## Where it stands (2026-12-28)
+
+No pluggable source yet. What the lane leaves:
+
+- **Exact constraints.** A parked `C2` plugs a uniform train only for
+  `k = 0, 4`; a turn of its loop succeeds by the pair `(gap1, gap2)` alone
+  (table above). Every converter fed by the front's stream obeys
+  `10 m + 14 K = 8 n (mod 84)`, so one `A` per period always has odd `k`
+  (never pluggable), and the good necklaces sit at `n = 2, 23` for
+  `(0, 0, 5)`, `n = 6` for `(4, 4)`, `n = 9` for `(0, 4, 5)`, `n = 13` for
+  `(0, 0)` and `(1, 5)`.
+- **Everything random junk makes is in the wrong slot:** `E3` (`n = 3`),
+  `(5)` (`n = 10`), `P4` (`n = 20`), `T3` (`n = 23`, same slot as
+  `(0, 0, 5)` but necklace `(4, 4, 3)`). A `C2` maps these streams among
+  themselves and to escaping `Ebar`s, never to `k = 0, 4`; `Ebar`
+  modulators don't help (`ebaralg.py`); junk plugs are tandems that leak.
+- **The cheapest open slot is `n = 2`**, a converter eating two five-`A`
+  objects per period of 97–157 steps (`11 <= a <= 31`) and emitting three
+  `A`s. Two of its three gap patterns plug at their own tight spacing.
+  SAT (`satconv.py`, `census.py`) rules out `a <= 10` at width 50 and
+  leaves the rest unknown at 1.5 million conflicts. Settling it either way
+  is a well-posed job for a quiet jobe: 21 instances, a stronger solver
+  or 10–100x the budget, possibly with the window narrowed to 30.
+- **Next after that:** `n = 6`, `a >= 24`, for `(4, 4)` (comfortable
+  spacings, plugs at every phase), and variants of `T3` (junk added beside
+  a running `T3`), since `T3` already eats the right number of objects.
