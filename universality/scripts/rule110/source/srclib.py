@@ -144,3 +144,19 @@ loop absorbs its seven A's (turns.py table, the same at S = 70, 100, 170)."""
 def good_cyclic(p):
     m = len(p)
     return all((p[i], p[(i + 1) % m]) in G_PAIRS for i in range(m))
+
+
+def probe_times(f, probe_x, T):
+    """Run field f for T steps; the times at which three cells at absolute
+    x = probe_x deviate from period 7."""
+    p = probe_x - f.x_lo
+    hist = []
+    out = []
+    for t in range(T):
+        hist.append((f.x >> p) & 7)
+        if t >= 7 and hist[t] != hist[t - 7]:
+            out.append(t)
+        f.x = step(f.x, f.mask)
+        f.t += 1
+        f.trust += 1
+    return out

@@ -92,3 +92,55 @@ the swap lane's `st.py`; `srclib.py` holds the train builder and the class
   lane's 48,000 dark steps came from a two-loop tandem (a `C1` parked
   behind the first loop catching its leaks), which broke when the first
   loop reached the eater.
+- **The converter zoo from random junk [ran]** (`search.py`, 15,000 seeds:
+  states 3 and 4, junk of 12–70 cells, 25,000 steps, 5 min on 6 cores;
+  output in the scratchpad, summary here). The newest run of single `A`s
+  right of the last stream object, by necklace (gap classes in arrival
+  order):
+
+  | necklace | m | where | spacings | seeds |
+  |---|---|---|---|---|
+  | `(1)` | 1 | state 3: `E3` | 160 | 6,289 |
+  | `(5)` | 1 | states 3 and 4 | ~533 | 965 |
+  | `(4, 4, 3)` | 3 | state 3 ("T3") | 902, 286, 38 | 139 |
+  | `(1, 3)` | 2 | state 4 ("P4") | 524, 542 | 16 |
+  | no single-`A` run | | mostly state 4 (`E5`'s `A^2` pairs) | | 7,591 |
+
+  Every `m = 1` output is odd, as the parity argument says. Neither
+  multi-`A` necklace is absorbed: `(4, 3)` is not in the table, and
+  `(1, 3)`, `(3, 1)` are not either.
+- **A C2 as a map on streams [ran]** (`smap.py`, `eat.py`): `(1) -> (1)`
+  (8 in, 1 out, the left lane's `E8`), `(5) -> (3)` (8 in, 1 out),
+  `(4, 4, 3) -> (5)` (15 in, 1 out), and on `(2)`, `(3)`, `(1, 3)` the `C2`
+  turns into an `Ebar` that runs left through the stream and lets every
+  `A` through (`(2)` comes out as `(1, 3)`, the others unchanged). By hand
+  from the swap lane's `A + Ebar` catalog: an `Ebar` crossing a uniform
+  train moves its class by `psi -> psi + phi(dEbar) + phi(w)`; for `k = 1`
+  and `k = 3` that has crossing fixed points (constant displacement, the
+  train unchanged), for `k = 2`, `5` a crossing 2-cycle (out comes
+  `(1, 3)`), for `k = 0` a 2-cycle that gives `(3)`, for `k = 4` it ends in
+  an `E2`. So chains of `C2` loops go `(4, 4, 3) -> (5) -> (3) -> escape`,
+  `(1) -> (1) -> ...`, and never reach `k = 0, 4`; a tandem of loops is dark
+  only until its last stage's leaks arrive, which is what the eventD
+  lane's 48,000 dark steps were (`replay.py`: `C2 + C1` behind the `T3`
+  stream leaks after 20,000–40,000 steps at every separation tried).
+- **Junk plugs are tandems [ran]** (`junkplug.py`). Random junk (15–50
+  cells) dropped in front of a replayed stream, dark from a third of the
+  train on: `k = 1` (`E3`'s stream) 7 of 200 at 40 `A`s, 0 of 7 at 300;
+  `T3`'s stream 147 of 600 at 16 periods, 1 at 60, 0 of 2 at 200; `k = 2`
+  and `k = 3` 0 of 800 (every junk becomes an escaping `Ebar`, so a gun
+  stream can't be plugged by anything small); `k = 5` 34 of 800 at 60 `A`s
+  (not followed up; `(5)` maps to `(3)`, which escapes). The dark ones
+  leak periodically once their stages separate (seed 124 on `E3`'s stream:
+  dark to step 12,578, then one passage per 1,920 steps, `E8`'s rate).
+- **A-speed groups don't signal at the wall [ran]** (`agroup.py`,
+  `wallsig.py`, `parkwall.py`). An idea for a halt channel that needs no
+  plug: send the halt as an `A`-speed object, which a stream can never
+  overtake, and let the wall tell it apart. `A^2 .. A^5` (Martinez's
+  staircases) and the compact `A^4` never fire `eventD` at a `W` wall
+  (900 placements each, 1,400 cells of clean ether on the left; with 140
+  cells a left-end transient `D` fires at about step 2,000, an artifact
+  worth knowing about), nor does a stream behind them (27 each, `k = 1`
+  and `k = 4`). A `C` parked 0–119 cells from the wall and a sparse stream:
+  `k = 1` never fires (189 of 189 quiet); `k = 4` fires only for a `C2`
+  within 47 cells, after about 3,600 steps.
