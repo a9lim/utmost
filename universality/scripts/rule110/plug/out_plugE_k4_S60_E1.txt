@@ -1,0 +1,39 @@
+control fire: None
+  fire je=2 gapE=128 arrival t=563 at ?w3, fire t=1893
+  fire je=3 gapE=86 arrival t=471 at D1(4, 9), fire t=1487
+  fire je=4 gapE=142 arrival t=607 at ?w9, fire t=1879
+  fire je=5 gapE=44 arrival t=116 at ?w1, fire t=2378
+  fire je=5 gapE=128 arrival t=578 at ?w3, fire t=1844
+  fire je=6 gapE=128 arrival t=564 at ?w3, fire t=1809
+  fire je=6 gapE=198 arrival t=1059 at D1(4, 9), fire t=2852
+  fire je=7 gapE=100 arrival t=493 at D1(3, 13), fire t=1685
+  fire je=7 gapE=114 arrival t=523 at ?w3, fire t=1887
+  fire je=8 gapE=58 arrival t=209 at ?w7, fire t=1522
+  fire je=8 gapE=156 arrival t=704 at ?w1, fire t=3743
+  fire je=9 gapE=128 arrival t=570 at ?w3, fire t=1893
+  fire je=10 gapE=212 arrival t=1081 at D1(3, 13), fire t=3050
+  fire je=11 gapE=128 arrival t=554 at ?w3, fire t=1914
+  fire je=11 gapE=184 arrival t=797 at ?w7, fire t=2887
+  fire je=13 gapE=128 arrival t=571 at ?w3, fire t=1809
+  fire je=14 gapE=128 arrival t=560 at ?w3, fire t=1774
+k=4 S=60 E1: 210 placements: {'kept': 65, 'leak': 128, 'fire': 17}
+   arriving at ?w1          {'leak': 6, 'kept': 4, 'fire': 2}
+   arriving at ?w3          {'kept': 12, 'leak': 27, 'fire': 8}
+   arriving at ?w7          {'leak': 10, 'kept': 2, 'fire': 2}
+   arriving at ?w9          {'kept': 11, 'fire': 1}
+   arriving at C1(0, 23)    {'kept': 11, 'leak': 9}
+   arriving at C1(0, 9)     {'kept': 6, 'leak': 14}
+   arriving at C2(0, 17)    {'kept': 1, 'leak': 1}
+   arriving at C2(0, 3)     {'leak': 1}
+   arriving at D1(0, 11)    {'leak': 8}
+   arriving at D1(1, 7)     {'leak': 6, 'kept': 2}
+   arriving at D1(2, 3)     {'leak': 8}
+   arriving at D1(3, 13)    {'leak': 4, 'kept': 2, 'fire': 2}
+   arriving at D1(4, 9)     {'kept': 6, 'fire': 2}
+   arriving at Ebar         {'leak': 14, 'kept': 4}
+   arriving at F(0, 1)      {'leak': 4}
+   arriving at F(0, 15)     {'leak': 2, 'kept': 2}
+   arriving at F(1, 11)     {'leak': 4}
+   arriving at F(1, 25)     {'leak': 2, 'kept': 2}
+   arriving at F(2, 21)     {'leak': 4}
+   arriving at F(2, 7)      {'leak': 4}
