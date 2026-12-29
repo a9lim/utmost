@@ -616,3 +616,58 @@ The head ends one cell right of where it started, and `X` is never read (the wal
 the 1 right of it). `j = 1` is the glider (19 steps a cell). The run takes 6 opening steps, `2j`
 filling the zeros, a bounce, `2j + 2` sweeping back, and 6 turning at the end. Simulation
 checked `j = 1..8` with 50 random `X` each.
+
+## few8 lane (2026-12-29): what a pass leaves behind, #12 first
+
+Scratch in `/private/tmp/claude-501/s/108434598446/scratchpad/few8/` (copied to
+`decidability/docket4x2/few8/` as they settle).
+
+### #12: the left walk is a two-phase transducer on gaps [hand, ran]
+
+Write the visit word nearest first as gaps `(g1, g2, …)`. The left walk (`B`, `C`, `A` moving
+left) has two phases, by where `B` stands when it enters a gap:
+
+- *α* (`B` on the gap's second zero: `A` consumed the first). `g = 1`: a bounce (`B` reads the
+  separator, `D` refills the zero, `C` the separator), then *β* in the next gap. `g` odd `≥ 3`:
+  a real turn at the separator after `(g−1)/2` pairs. `g` even: pairs, then `010 → 100`, *α* in
+  the next gap, or a halt if that gap is 0.
+- *β* (`B` on the gap's first zero, right neighbour 1). `g` even, `0` included: a real turn at
+  the separator. `g` odd: *α* in the next gap, or a halt if it is 0.
+
+The visit itself is *α* at `g1`; `(1, k, …)` is the bounce then *β* at `k`. What the walk
+writes, in tape order: an *α*-even gap becomes `0 1^(g−1) 0` (with its left separator), an
+*α* bounce `1 1`, a *β*-odd gap `0 1^g`; the turn gap `1^(g−1) 0` (*α*) or `1^g` (*β*). This is
+few7's "passes even gaps, turns at the first odd one" with the bounce made explicit.
+
+### #12: the cascade after a turn goes back out into unread cells [ran]
+
+`casc.py`/`casc2.py` run the cascade from a turn over every realizable block list (gaps to 7,
+two blocks deep). Only a turn at the first block returns straight to the frontier (`Ta g`:
+`(3, b) → (1, b+3)`, `(2j+1, b) → (1, 3, 1^(j−2), b+1)`; `Tb g` after a bounce: the even
+rewrite). With any passed block before the turn, the cascade leaves the region on the far side
+of the turn separator in `B` or `C`, into cells never read, and a new left walk starts there.
+So a pass is a run of leftward *rounds* (walk, turn, local cascade, exit one gap further), then
+a rightward sweep back through everything written (it leaves isolated 1s: every touched region
+at a later visit has no `11`), and at the frontier sometimes a long back-excursion (up to 32
+cells on random words, `sweep.py`) before the visit.
+
+### #12: the end of the chain [ran]
+
+- **T0 = `(1, 1, 2, 1, 2, …)` enters the glider.** From `B` on the blank right of
+  `X 1 0 0 1 0 1 0 0 1 0 1 0 1` the run reaches the glider visit `(1, 2, …)` in 75 steps and
+  reads nothing of `X` (3,000 random `X`). With few7's even rewrite `(1, 2j, …)` → glider,
+  these are the two fixed endings.
+- **Third visits.** Every non-glider third visit seen (`v2.py`, 400,000 random words of up to
+  12 gaps) is T0. But second-pass endings are not only T0 and the glider: `(7, 2, 2, 11, 0, …)
+  → (1, 3, 1, 3, 2, 11, …) → (1, 1, 1, 1, 1, 2, 1, 2, 2, 2, 2, …)`, which then leaves.
+- **"Bad" words exist, so the bound needs the image.** `(1, 1, 5, odd, …)`, `(1, 1, 3, 0, 6, …)`,
+  `(1, 1, 1, 8, 3, …)` return to a visit that is neither T0 nor the glider (`badr.py`: 65 of
+  100,000 random `(1, 1, …)` words of up to 25 gaps); for `k ≥ 3` it is rarer (`(1, 3, 1, 3, 2,
+  …)`, 1 of 200,000). None of these is a second visit in any run seen. So the visit bound is a
+  statement about the image of a pass, as the brief said, and the near prefix of a visit word
+  does not decide its level.
+- **Window abstractions fail.** A leveled closure (`lev.py`: least set of (class, level)
+  closed under Mitm's abstract steps, a step into a visit class costing a level, glider and
+  left-blank walkers cut) fails for window sides of 4, 6, 8 cells; over the meta tape
+  `?^∞ [read cells] _^∞` (`meta.py`, unread cells `?`, never-visited `_`) a 6-cell window fails
+  and 10 cells blow past 5M abstract states.
