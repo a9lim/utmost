@@ -815,6 +815,19 @@ Logs: [`decidability/targets/4x2-structure.md`](../decidability/targets/4x2-stru
     thirteenth, the same one-entry shortfall as the universality designs.
     `(5, 2)` has no exact simulator in these families; open are six-state
     cores of 11 entries, other conventions and non-unary encodings.
+  - *Halting 3x+1 with more symbols* ([`collatz-symbols.md`](../decidability/collatz-symbols.md)):
+    none at `(2, 6)`, `(2, 5)`, `(3, 3)` or `(2, 4)`. `(2, 5)` has an exact
+    simulator in nine entries, `4RB2RB0RA0LB---_1LA3RB0RA1LB1RB` (one step a
+    round for every `w = v + 1` from 2 to 300, `check25.py`), Madison's
+    `(2, 7)` bounce with a blank gap for her separator, which never halts: at
+    `w = v + 1` no value has a degenerate block, and the bounce's one-entry
+    parts reach no other encoding (`x = v` needs Madison's 6-trick, a symbol;
+    `x = v − 1` needs a floor that a right wall gives at the cost of a unit
+    in the tripling, `forms.py`). Empty: full merge-family enumerations at
+    `(2, 4)` and `(3, 3)` (to 2.8G nodes), and every seeded `(2, 5)`/`(2, 6)`
+    design family tried, including `(2, 7)` with two symbols merged. Open:
+    full `(2, 5)` (3 to 4.5 CPU-hours a start), a few `(3, 3)` conventions,
+    non-unary encodings.
   - *IPQ44's core* ([`ipq44-core.md`](../universality/ipq44-core.md)): not
     settled, and universality now looks very unlikely. A queue of length `n`
     and its next `n` reads determine each other (every read word is realised
