@@ -594,3 +594,23 @@ module beside `NestedAT2.lean` (or two, O1 and O2):
    certificates C1–C4 as `decide +kernel` over an abstract `T`), and termination by the binary
    value of the padded `U` under a fixed length bound. This is the larger half.
 6. `decided : MachineDecidedBy (TM.ofCode 4 2 3757614821) (decider stops_all)` and the TSV row.
+
+## AT2 in Lean (2026-12-29, second lane)
+
+Notes from the formalization lane, appended as it goes.
+
+**The kernel is the constraint** [ran]. `decide +kernel` evaluates at roughly 60k simple function
+calls per second here (a plain `Nat` loop of 200k iterations: 3.2 s). neon's suffix abstraction,
+ported to nearest-first lists (`scratchpad/at2lean/absnf.py`, identical to `prove_o2.abs_F`/`abs_G`
+on 20,000 random patterns), makes 203k nested `abs_F(… 0 0 1)` calls over the whole O1 proof
+without a memo and 36k distinct ones with a global memo; its first Stage 1 funnel alone
+(`0^6 100111`, 22 steps, at most 109 patterns wide) has 4,545. In the kernel that funnel took
+49 s with sets as lists of `Nat`-coded patterns and 28 s with sets as binary tries (prefix-closed
+sets, so pruning is free), so the whole O1 proof by neon's closures would be ~20-40 CPU-minutes.
+Two things cut it: closing each stage's patterns as one union instead of one closure per pattern
+(Theorem A: 319 closures and 141k nested calls become one closure and 19k, 8.8k with a memo), and
+a memo threaded through the computation (`fib` with a threaded association list evaluates in
+linear time in the kernel, so the kernel does share). `Nat.log2` is not accelerated in the
+kernel (a loop calling it ran for minutes), so codes avoid it. A set-at-a-time abstraction on
+tries without neon's truncation blows up: the nested call `F(F(·))` makes the work grow like
+`1.47^depth`.
