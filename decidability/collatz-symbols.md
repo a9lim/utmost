@@ -145,3 +145,10 @@ all empty [ran]:
   head on the first cell of `1^n`, empty (44.4M nodes, 79 s); the gap core
   at `(2, 5)` (4.7k–9.5k nodes) and `(2, 6)` (0.64M–1.35M) empty for all
   six starts [ran].
+- `(2, 4)` merge family under `HALTK = 8`, the other five starts: empty
+  (`1^(n+1)`: 77.5M and 64.0M nodes; `1^n`, blank left: 40.0M; `1^(n−1)`:
+  16.9M and 15.1M) [ran]. So `(2, 4)` is empty in the merge family for
+  all six starts, strict and with the slack. What's left at `(2, 4)` is
+  outside the family: designs whose tape never returns to a configuration
+  of a fresh start (junk that accumulates), non-unary encodings, or rounds
+  slower than `4 V²`.
