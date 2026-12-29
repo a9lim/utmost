@@ -121,6 +121,7 @@ left to the holes lanes. Scripts in `decidability/collatz-below/`. Marks:
   - `M3 = 0RA0RB_1LF1RC_1LD0RB_0LF0LE_0LA1LD_1LE1LB`
   Both read all twelve entries for n ≥ 2. So three twelve-entry exact
   simulators, and every one is a halt short. The case left in the family:
-  six-state cores of exactly 10 entries (one free for the odd inputs, one
-  for the halt; 11 leaves no room, since an odd input that reached the
-  halt entry would halt).
+  six-state cores of 10 or 11 entries. Ten leaves one entry where the
+  odd inputs diverge and one for the halt; eleven works only if S(2)
+  itself halts inside the core (the even tests allow it), leaving the one
+  free entry to the odd inputs.
