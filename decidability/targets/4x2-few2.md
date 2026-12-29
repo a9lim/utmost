@@ -37,3 +37,32 @@ Side specs `0=K.P,1=K.P` (runs of each symbol exact up to K, then mod P, nearest
 - #15: 16 to 37 left; best `L 0=3.2,1=0.1, R 0=1.1,1=3.2`, 16.
 - #16: 49 to 142 left; best `L 0=1.1,1=3.2, R 0=1.1,1=3.2`, 49.
 
+### 2. Bigger side automata, LP finish: no help [ran, dead]
+
+- Side automata that remember the last R runs (each by its own K.P class) times a window of
+  W cells, or an alternating-stretch length (`rs2.py` in the lane's scratchpad), on #13 and #8:
+  every larger automaton left *more* transitions (#13: 14 to 19 against 6; #8: 60 to 304
+  against 16). The sweep's level search is greedy, and larger side automata make it worse,
+  not better.
+- `lplevels.py` over #13's 6-left partial with features `ones`, `ones,moments`,
+  `ones,pairs`, `ones,marks`: 8 left each time.
+
+### 3. Visits over every word (C, `vis.c` in the scratchpad) [ran]
+
+Returns to the narrow pattern from it, over all free words of L cells after the context:
+
+| # | pattern | L = 12 | 16 | 20 | 22 |
+|---|---|---|---|---|---|
+| 8 | `B:.*1[0]` | 3 | 5 | 7 | 7 |
+| 13 | `D:.*10101[0]` | 3 | 5 | 5 | |
+| 14 | `B:.*010[0]` (cyclers aside) | 2 | 3 | 4 | |
+| 16 | `C:.*0[0]` and `B:[0].*` from `C:.*0[0]` | 5 | 5 | 5 | |
+| 16 | the same from `B:[0].*` (mirrored) | 5 | 5 | 5 | 5 |
+
+#8's visits grow about one per two cells (they come in pairs: `1^a 0 1 1 u -> 1^(a+1) 0 1 0 u`
+is a visit 9 + 2a steps later that reads nothing new), so #8 needs a measure. #16's total stays
+at 5 (halting runs at most 3 from the right, 4 from the left at 22 cells), which makes it the
+N2-shaped target: a fixed number of rounds. #15's right visit map is only the trivial pass
+`B:.*1[0]`: `1 1 0 u -> u` in 3 steps (B keeps a cell, C and A erase two 1s); every other
+case settles without coming back to `B:.*1[0]`.
+
