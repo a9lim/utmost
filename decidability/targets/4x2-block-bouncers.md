@@ -188,3 +188,124 @@ Not examined past §1 and the exemption survey (T3: `C0` 5 levels, `D1` 4; T16: 
 larger than T26's; the T26 skeleton (left pass as a function in continuation form, right pass
 `rp`, induction on the cells past the last right turn, frontier map on blocks with a measure)
 is the obvious place to start.
+
+## 7. T25: the left pass in closed form (t25 lane, 2026-12-29) [hand, ran]
+
+T25 `1LB---_1RC0LB_1LD0RB_1LA0LC`. **Exemption: the right turn `B:.*[0]0.*`** (B on a 0 with a 0
+or blank to its right): rank of 2 levels, 0 conflicts, 0.33 s. `B[l|0|0 r]` goes in three steps
+(B0 C0 D1) to `Q l r := Cl l (0 :: 1 :: r)`, so `hE` is exactly "every right turn settles", as in
+T26's `qall`. (Other cuts also rank: `C:.*[1].*` 4 levels, `B:.*[0]1.*` 5, `C:.*[0]01.*` 10.)
+
+**Macro steps** [hand], with `Br l w` = B on the first cell of `w`, `Cl l r` = C on the first cell
+of `l`, lists nearest first:
+
+- `Br l (0 :: 1 :: w) <- Br (0 :: 1 :: l) w` (B0 C1: a token `0 1` crossed, `1 0` left behind);
+- `Br l (0 :: 0 :: w) <- Q l w` (the right turn), and blank alike;
+- `Br (0 :: l) (1 :: w) <- Q l w` (B1 then the turn: a 1 just right of B, which in a right pass
+  always has a 0 behind it, is a turn one cell back);
+- `Cl (0 :: 1 :: l) r <- Cl l (0 :: 1 :: r)` (C0 D1: the left pass passes a token);
+- `Cl (1 :: l) r <- Br (0 :: l) r` (C1: C on a 1 turns right at once);
+- `Cl (0 :: 0 :: 1 :: l) r` halts (C0 D0 A1);
+- `Cl (0 :: 0 :: 0 :: l) r <- Bl l (1 :: 1 :: 1 :: r)` (C0 D0 A0: three 1s, B on the next cell).
+
+**The left pass is a function `tr` on the left list** (`t25tr.py`): from `Q L Y` the run stays
+left of `Y` until B stands on `Y`'s first cell, with `tr L` behind it, whatever `Y` is.
+
+```
+tr (1 :: x)               = 0 1 0 :: x
+tr (0 :: 1 :: x)          = 0 1 :: tr x
+tr (0 :: 0 :: 1 :: _)     = halt
+tr (0 :: 0 :: 0 :: 0 :: x) = 0 1 0 1 0 0 :: x          (blank: tr [] = 0 1 0 1)
+tr (0 0 0 1 1^m 0 :: x)   = 0 1 0 1 0 0 ++ tr^((m+1)/2) x            (m odd)
+                          = 0 1 0 1 0 0 0 ++ drop 2 (tr^(m/2+1) x)   (m even)
+```
+
+The last case is a nested bouncer: C0 D0 A0 writes `1 1 1`, B erases the `1^(m+1)` leftwards and
+turns on the 0 before them, leaving `0 1 0^m 1 1 1`; the bouncer at the left then eats `0^m` two
+cells a bounce (each bounce a left pass `tr` on what lies behind it), and three short turns
+eat `1 1 1`. Checked against the machine on every left word up to 19 cells (524,288), no
+mismatch. So `J ↦ strip01 (tr J)` is section 5's map, now exact.
+
+## 8. T25: termination of `tr` and the frontier measure [hand, ran]
+
+**Termination.** `ones (tr l) <= ones l + 2` (ones = number of 1s), by induction: the nested case
+iterates `tr` `n` times on `x` with `ones (0 0 0 1 1^m 0 x) = 1 + m + ones x`, and every iterate
+`tr^i x` with `i < n` has `ones <= ones x + 2i < 1 + m + ones x`. So `tr` is total (or halts), by
+strong induction on `ones`, although the nested calls are on lists longer than the input.
+
+**Growth lemma.** With `A l` = cells up to the last 1 plus adjacent `1 1` pairs (in gaps:
+`(g0 + 1) + sum_{i>=1} max (g_i + 1, 2)`) and `e l = [strip01 l starts 0 0 0 1]`:
+
+    A (tr l) + e (tr l) <= A l + e l + 4
+
+(`t25mu.py`: all 425,612 non-halting words to 19 cells, no violation). `A` alone grows by 5 on
+`(01 | 00010)^* 0001 (11)^*` (the nested bouncer reaching the blank end grows the left end by 3
+cells, not 2); `e` pays for it, and by hand every case closes: `1 :: x` and `0000 x` grow `A` by
+at most 2, `[]` by 4, `0 1 :: x` inherits, and in the nested cases the iterated lemma gives
+`A (tr^n x) <= A x + 4n + e x - e (tr^n x)`, so `m` odd grows `A` by at most 4 and `m` even by
+at most 5 with `e (tr l) = 0` (its output stripped starts `0 0 0 0`) and `e l = 1`.
+
+**The frontier measure.** For `J = strip01 L` not blank,
+
+    mu J = 3 A J + bonus J,   bonus: 1.. 6;  0 0 0 1 1.. 5;  0 0 0 1 then 0 or blank 4;  else 0
+
+falls at every bounce: `mu (strip01 (tr J)) < mu J` unless the result is blank (clean). All
+319,055 J-words to 19 cells checked; by hand from the growth lemma (the `m` odd case is the
+tight one: `13 + 12n + 3 A x` against `14 + 12n + 3 A x`). The closed set holds 98 of the 768
+J-words to 10 cells (for every `k`), but the measure needs only `J = []` as its base.
+
+## 9. T25 closed: `Decidability.M4N2.Blocks.T25` in `BlocksBatch` [lean]
+
+`lake build BlocksBatch` (from `lean/`, under the heavy-build lock): T25's module builds in 28 s,
+peak RSS 4.8 GB; `decided` depends on `[propext, Quot.sound]`; `code_eq : machine.code =
+4124912473` (`4x2-holes.tsv`, row 214). Row added to `decidability/data/4x2-blocks-proved.tsv`.
+The exemption is `B:.*[0]0.*` (2 levels, closed set `ofTables 4 2 93 17`); its marks are
+exactly `q = B`, `s = 0`, right class in an 11-class set `zero` that no class after a 1 is in,
+so an exempt configuration is `B` on a 0 before a 0 or the blank, a right turn.
+
+Layout, following T26's:
+
+- Views `Al Bl Cl Dl` / `Br Cr`, step lemmas by `cases l <;> rfl`; macro steps `cross`, `turn`,
+  `turn0`, `bturn`, `pass01`, `halt001`, `c000`, `erase` (B erasing `1^m`), `tail111` (the three
+  short turns that eat `1 1 1`, then two crossings), `enter` (`0 0 0 1 1^m` up to the nested
+  bouncer's first right turn).
+- `TT b n l o`, one indexed inductive for both the pass and its nested iterations (no mutual
+  inductive): `TT false 0 l o` is section 7's `tr l = o` (`none` = halts), `TT true n x o` is
+  `n` iterations of `tr` from `x`. Constructors `one`, `pass`, `halt`, `four`, `blank` (`l` one of
+  `[] [0] [0,0] [0,0,0]`), `odd`/`oddh`/`even`/`evenh` (the nested cases, `Zx z x` for "`z` is
+  `0 :: x` or both blank"), `izero`, `istep`, `istop`.
+- `lp`: `TT` is sound for the machine, in continuation form (`Q l R` from `Br t R` for the
+  output `t`; for iterations, `Q x (0^(2n) ++ W)` from `Q y W`). `out01`: outputs start
+  `0 1 0`. `tot`: every `l` has a `TT` derivation, by strong induction on `ones` with the bound
+  `ones t <= ones l + 2` carried along.
+- `gr`: the growth lemma `F t <= F l + 4`, `F = A + e`, by induction on `TT` (iterations:
+  `F y <= F x + 4n`). `dec`: `mu t < mu l` when `A (strip01 l) != 0`, from `gr` on the
+  sub-derivations. Every case is a handful of `A` facts (`A_01`, `A_1`, `A_11`, `A_0le`,
+  `A_z1`, `A_pre6`, `A_nest`) closed by `omega`.
+- `front`: strong induction on `mu`; base `A (strip01 L) = 0` means `L` has the cells of
+  `(0 1)^k`, whose left classes lie in `{0, 2, 10, 25, 55}` (closed under reading `0 1`, all
+  marked with `C` before `0 1`, by `decide +kernel`). `rp`/`rpass`/`rp_len` and `qall` are
+  T26's, with this machine's tokens.
+
+One pitfall: `omega` closing a non-decidable goal (`SameCells ...`) from contradictory
+hypotheses goes through `Classical.byContradiction`, so the axioms showed `Classical.choice`
+until that case was written as `absurd h (by omega)`.
+
+## 10. T16: which transitions each sweep uses (t25 lane, first look) [ran]
+
+T16 `0LB---_1RC0LC_0RD0RA_1LA1RB` from the blank tape keeps one body, `(101110)^n` read left to
+right, at both frontiers (`B:[0]0101 (011101)^n` at the left, `(101110)^n 110[0]` or
+`... 10[0]` at the right); a sweep rewrites it on the fly and restores it behind the head, two
+steps forward and one back. `sweeps.py` (a step belongs to the sweep heading away from the
+frontier the head last extended), 200,000 steps from blank:
+
+- leftward sweeps: `A0 B0 B1 C0 C1 D0`, never `D1`;
+- rightward sweeps: `A0 B0 B1 C0 C1 D1`, and `D0` only 132 times, once a pass: the right
+  turn, `D` on the blank past the right end (`D:...10[0]`, then `D0 1LA`).
+
+So `D1` marks the rightward sweep and the right turn is a `D0`, but `D0` is also the leftward
+sweep's commonest move, so no one-transition exemption is "the turn" here as `B0`-before-0
+was for T25. Exemption survey (20 s each): `D:.*0[0]0.*` ranks, 11 levels, 0.57 s; `D:.*[1].*`
+ranks, 12 levels, 0.55 s; `D:.*[0]0.*` ranks, 28 levels; `D:.*[0]00.*` and `D:.*1[0]0.*` don't
+within 20 s; `A:.*[0].*` (section 2) ranks with 3 levels. A T25-style proof would start `hE`
+from `D:.*[1].*` (mid right sweep) or `D:.*0[0]0.*` and needs the two sweep grammars first.
