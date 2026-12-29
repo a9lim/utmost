@@ -457,9 +457,11 @@ How much `mu2` can rise at a visit that loses a `00` is not bounded by anything 
   `4i` flips it. Reaching the visit's own token in `D` gives the next visit `[2, …]` (which is
   why every visit word starts `110`); in `B` it halts.
 - **What makes the rest hard.** Tokens with `j >= 3` (from `00` in the zone) and `B, j = 2` with
-  odd `x` (`m = 1`, `a` odd) start excursions that are visits of their own on `R`: they change
-  up to 9 runs of it (`lptab3.py`), crossing even runs and stopping at odd ones. So the visit map
-  is a recursion, visits inside visits, not a finite transducer over a bounded window. A Lean
+  odd `x` (`m = 1`, `a` odd) start excursions that are visits of their own on `R`: every move
+  right is the right-pass mode (`B 1RD`, `C 1RD`, `D 0RB` all lead into it), so an excursion
+  crosses `R`'s even runs, turns at its first odd one and comes back with excursions of its own.
+  They change up to 9 runs of `R` (`lptab3.py`). So the visit map is a recursion, visits inside
+  visits, not a finite transducer over a bounded window. A Lean
   `hE` needs a lemma for the right pass (easy: tokens `11 → 10`, `0` lengthens the last run),
   the four bounded token lemmas above, the `B, j = 2` family with induction on `k`, and then the
   nested excursions in closed form, with the induction on `V` (§17) outside. [open]
