@@ -1,0 +1,30 @@
+# The same, with the frontier hits counted (section 17's theorem: at most 5 before a halt or
+# the clean bouncer; the escape regex is what proves it).
+node F0 l
+node F1 l
+node F2 l
+node F3 l
+node F4 l
+node F5 l
+node R1 n l
+node R2 n l
+node R3 n l
+node R4 n l
+node R5 n l
+f0: F0(l) -> R1(l, l+1)
+f1: F1(l) -> R2(l, l+1)
+f2: F2(l) -> R3(l, l+1)
+f3: F3(l) -> R4(l, l+1)
+f4: F4(l) -> R5(l, l+1)
+f5: F5(l) -> Halt
+c0: F0(l) -> Clean
+r1: R1(n+1, l) -> R1(n, l+6)
+r2: R2(n+1, l) -> R2(n, l+6)
+r3: R3(n+1, l) -> R3(n, l+6)
+r4: R4(n+1, l) -> R4(n, l+6)
+r5: R5(n+1, l) -> R5(n, l+6)
+e1: R1(0, l) -> F1(l)
+e2: R2(0, l) -> F2(l)
+e3: R3(0, l) -> F3(l)
+e4: R4(0, l) -> F4(l)
+e5: R5(0, l) -> F5(l)

@@ -1,6 +1,7 @@
 import Decidability.M4N2.Blocks.T16
 import Decidability.M4N2.Blocks.T25
 import Decidability.M4N2.Blocks.T26
+import Decidability.M4N2.Blocks.T3
 
 /-!
 Root of the Lake target `BlocksBatch`: holes of `(4, 2)` from the block bouncers, family 7 of
@@ -22,6 +23,11 @@ exempt configurations to the closed set.
   the first two 0s of a left turn shrinks until it is blank, and there a bounce is a map on
   the word past the clean blocks, whose cells, plus 3 when it starts with a 0, fall at every
   bounce that does not halt within two (section 12).
+- T3, `---0LB_1RC0LC_1RD1LD_1LA0RB` (`A` on a 1 exempt): the left pass is a counter mod 3 over
+  the runs of 1s and the right pass reads the gaps between them; what lies past the first `0 0`
+  on the left and the first gap of 3 on the right shrinks when a pass reaches it, and with that
+  junk fixed a bounce is a map on runs and gaps (`T3Model`), every orbit of which halts or
+  reaches the clean bouncer (sections 14 to 18).
 The modules are in the repository, under `Decidability/M4N2/Blocks/`; their theorems are listed
 in `decidability/data/4x2-blocks-proved.tsv`.
 -/

@@ -517,3 +517,270 @@ Lean side, once there is one, is T16's shape:
 - the run/gap abstraction as a relation;
 - the junk inductions;
 - the interior measure, with the clean bouncer's classes closed by `decide`.
+
+## 16. T3: the bounce as one pass on a virtual word (t3 lane, 2026-12-29) [hand, ran]
+
+Scripts: `decidability/docket4x2/blocks/t3/` (`rg.py` is §15's `(rho, gam)` map on its own,
+`vmodel.py` the one-pass form below, `cps.py`/`sweeps.py`/`tab.py` orbit displays).
+
+**The virtual word.** Write the left runs back in gap form: a run `2 + 2n` (and the first run
+`rho_1` together with the `1 1` behind `D`, i.e. `rho_1 + 2`) is the segment `2 1^n`, the
+right pass's own reading. Then a left turn is one word `V` over `{0, 1, 2}` (0 = wall) with a
+head index `h`: `V[:h]` is the left part (no walls, starts with `2`), `V[h:]` is `gam`. The
+right pass changes nothing in `V`; it only moves the head to the first wall at or after `h`.
+The whole bounce is then one right-to-left pass (`vmodel.vbounce`, checked against §15's map
+on 20,000 random states with even runs, no mismatch):
+
+- take the first wall `w >= h` (or the end); delete it (no wall: append `1`, the right frontier);
+- parse `V[:w]` into segments `2 1^n` and process them right to left with a carry (0 at the
+  start): `c = 2 + 2n - carry`, `(q, s) = divmod(c, 3)`;
+  - `s = 1`: write `1 2^q`, carry 0; on the leftmost segment, write a fresh `2` in front
+    (the left frontier grows);
+  - `s = 2`: write `0 2^(q+1)` (a wall), carry 1; on the leftmost segment, **halt**;
+  - `s = 0`: the turn. Write `2^q`; the segment to its left gains one `1` (the separator
+    becomes part of the `1 1` behind `D`); the head goes there. On the leftmost segment the
+    left neighbour is the blank, which becomes a `2`.
+
+As an automaton on `n mod 3`: in carry 0, `n = 1` (the clean block `2 1`) keeps carry 0,
+`n = 0` (a lone `2`) switches to carry 1, `n = 2` turns; in carry 1, `n = 2` keeps carry 1,
+`n = 0` switches back, `n = 1` turns. So a carry-0 pass crosses clean blocks; a carry-1 pass
+turns at the first clean block and damages its left neighbour to `2 1 1`. The left end halts on
+(carry 0, `n = 0`) and (carry 1, `n = 2`), grows on (0, 1) and (1, 0), turns on the others.
+
+**The clean suffix is inert.** With `V = (2 1)^a X (2 1)^b`, the number of bounces to halt does
+not depend on `b` (`tab.py`, `X` in `2, 22, 211`, `a, b <= 6`). For a lone `2`
+(`X = 2`) it is `a / 2` for even `a` (the damage eats two prefix blocks a bounce) and
+`(a + 11) / 2` for odd `a` (the damage reaches the left end in carry 0, which leaves junk that
+the left-frontier bounces rebuild into `(2 1)^2 2 ...`, a lone `2` at even distance).
+
+**The macro-cycle** (`cps.py`): (i) a sweep, the right pass reaching the right end; the left
+pass turns early and leaves most of `V` as left runs; (ii) the rho phase, the particle
+`1 | 2 0` moving left through lone `2`s one letter a bounce (§15's "left runs eaten one per
+bounce"); (iii) the left-frontier phase, `h = 1`, walls eaten near the head while the prefix
+grows. Halts come from the left end, after damage reaches it.
+
+**No linear measure in local features** [ran, dead]. LPs over sampled pairs (consecutive
+left turns from 300 random states, 1,512-1,744 pairs; scratch `lexlp*.py`, `vlp*.py`) with
+non-negative weights on counts and free weights on one-hots: letter, bigram and trigram counts
+of `V`, split at the head and at the first wall, of `V` minus its clean suffix, and of the middle
+between the clean prefix and suffix, with the prefix length, its parity, and the head's
+neighbours. Every version lowers 90-241 pairs at stage 0 and nothing at stage 1. The dual
+certificate of the stuck LP is a pumping combination in feature space: three kinds of step
+whose contexts close a cycle while counts rise, e.g. `(2 1) 0 (2 1)^3 -> (2 1) 2 (2 1)^3`
+(left-frontier: a wall becomes a lone 2), `(2 1) 2 (2 1) -> 2 2 0 (2 1)^2` (a sweep destroys
+the prefix block) and `2 | 2 0 2 1 2 2 2 2 -> 2 1 0 2 2 1 2 2 2 2` (the prefix comes back). So
+any measure has to see something global, e.g. the distance of a defect from the left end
+with its parity, not just counts.
+
+## 17. T3: every interior orbit settles (t3 lane, 2026-12-29) [hand, ran]
+
+The proof below came out of a consult with Gemini (neon), given §16's model; the checks are
+ours. Scripts: `decidability/docket4x2/blocks/t3/` (`res.py`, `runmodel.py`, `chkneon.py`).
+
+**The head does not matter.** `V[:h]` never contains a wall, so "the first wall at or after
+`h`" is the first wall of `V`. The bounce is a rewrite of the maximal wall-free prefix: for
+`V = X 0 R` it is `F(X) R`, and for wall-free `V` it is `F(V) 1`, where `F` is §16's carry pass
+(or a halt). `R` is not read. `chkneon.py` confirms the classification below does not depend on
+`h` at all.
+
+**The run model**, the form for Lean (`runmodel.py`; equal to §15's map on 23,459 random
+non-halting states, odd runs included). A left turn is `(L, R)`: `L` the left runs nearest
+first, the head run carrying the `1 1` behind `D` (`rho_1 + 2`), `R` the gaps as `w o t`
+(0, 1, 2).
+
+- right pass `rp`: `o` adds 2 to the head run, `t` pushes a run 2, `w` (or the end) stops;
+- left pass `lp c L acc`, from carry 0 and `acc` = the gaps past the wall (`[o]` if there was
+  none): a run `r` gives `v = r - c`, `(q, s) = divmod(v, 3)`; `s = 0` stops with
+  `(bump L, t^q ++ acc)`, `s = 1` continues with carry 0 and `o t^q ++ acc`, `s = 2` with carry 1
+  and `w t^(q+1) ++ acc`; at the end of `L`, carry 0 gives `([2], acc)` and carry 1 halts.
+  `bump [] = [2]`, `bump (r :: L) = (r + 2) :: L`.
+
+Every run the passes make is even, so odd runs come only from the start, and a pass that
+reaches one consumes it. §16's `V` is the even-run case (run `2 + 2n` is the segment `2 1^n`).
+
+**Theorem** [ran]. A state reaches the clean bouncer exactly when `V` is in `21 (21 | 01)*`;
+every other state halts, and its orbit reaches the right frontier at most 5 times (tight:
+`211 (21)^b`). Checked on all 261,625 states `(V, h)` with `|V| <= 11` and 20,000 random ones
+to length 80 (`chkneon.py`), and in the run model with odd runs on 1.16 M small states and 40,000
+random ones (`runmodel.py`): no exceptions.
+
+**The proof**, in tokens `.` = `2 1`, `T` = `2`, `D` = `2 1 1`, `|` a wall, `S` an arbitrary
+tail that is never read. Every statement is for all `S`.
+
+1. *Shape of a pass* (Lemma 0). The output of a pass has no `1 1`, ends in `2`, and each wall in
+   it is followed by a `2`. In tokens a pass is: `.` in carry 0 stays `.`; `T` flips the carry,
+   emitting a wall when it starts in carry 0; `.` in carry 1 is a turn, which bumps its left
+   neighbour (`.` becomes `D`, `T` becomes `.`). So a pass turns at the first `.` (from the right)
+   whose right-hand `T`-run is odd, and at the left end it halts if the leftmost `T`-run is odd.
+   If a pass turns at `j > 0` and emits a wall, the stretch from the new head to that wall is a
+   `{., T}` word whose first `T`-run is odd and the others even; so the next pass enters the old
+   prefix in carry 1, and the turn point moves strictly left until a halt or the left end.
+2. *Damage eats the clean prefix* (H1, H2, H4): `.^k D T | S` becomes `.^(k-2) D T | T T | T S`
+   in one bounce and halts at `k <= 1`; `.^c T .^b | S` (`c >= 2`) and `.^k | T T | S` (`k >= 2`)
+   reduce to it.
+3. *One wall at the left end* (Theorems 1 to 3, with H3, H3' and a sweep lemma, each a strong
+   induction on the prefix left of the damage). For `B` in `{., T}+`, `B | S` either halts
+   without reading `S` or becomes `P S` with `P` in `{., T}+`, starting with `.` and ending in
+   `T`. The escaping `B` are the regular set `.+ | ..+TT.* | .T.* | .TT.* | .T.*TT.* | TT.* |
+   TT.*TT.* | T+.T.* | T.T.*TT.* | T.T*.T.*` (checked against the model on all 32,766 words of
+   1 to 14 tokens, images included).
+4. *One wall anywhere* (Theorem 4): for wall-free `X`, `X | S` halts without reading `S`, or
+   becomes `X* S` with `X*` wall-free: by 1 the turn point descends to the left end, where every
+   block is in `{., T}+`, and 3 removes the walls one at a time.
+5. *All walls, then the frontier* (Theorem 5): 4 removes the walls of `V` one by one; on a
+   wall-free word the frontier bounce `P -> F(P) 1` either makes it clean (`P = .^m`) or, by the
+   escape shapes of 3, halts within five frontier hits.
+
+**Why no measure turned up.** The recursion in 4 is not on length: resolving one wall calls
+resolutions of prefixes up to 5 letters longer than the original, and the result can be 6
+longer (`res.py`, all `X` to 18 letters). No `n`-gram weighted length (`n <= 3`) is even
+non-increasing on the wall-consuming bounces (LP infeasible on 1,359 pairs). One order does fall
+at every such bounce: compare words from the right, with the wall as the largest letter; the
+consumed wall becomes the `2` that ends the pass's output and everything to its right is
+untouched. But it is well-founded only with a bound on the length, which is the content of 4.
+
+**The junk** (§15) needs no measure on the interior either. Fix the junk `J`; let `P_J (L, R)`
+say the configuration with interior `(L, R)` and junk `J` settles. A bounce that touches the
+junk is a frontier bounce of the interior, and there the junk shrinks, so by induction on the
+junk `P_J` holds outright at every state whose next bounce is a frontier one; at the other states
+the machine does exactly what the interior map says. So `P_J` is closed backward under the
+interior map, holds at its halts and at the clean states, and the theorem above, stated for
+any such predicate, gives `P_J` everywhere.
+
+**Lean plan.** Two modules: the run model with the theorem above for an abstract predicate
+(proof by the five steps, each a structural induction on nearest-first lists), and the machine
+side in T16's shape (§14's pass rules as view lemmas, the abstraction to `(L, R)`, the junk
+induction), joined in `hE`.
+
+## 18. T3: the machine side (t3 machine lane, 2026-12-29) [lean]
+
+`lean/Decidability/M4N2/Blocks/T3.lean` in `BlocksBatch` (the module checks in about 4 s), with a
+row in `decidability/data/4x2-blocks-proved.tsv`. It uses `T3Model.settles` as a black box, so
+`#print axioms T3.decided` is `[propext, sorryAx, Quot.sound]` until `settles` is proved, and
+`[propext, Quot.sound]` after (no `Classical.choice`: an `omega` on a goal with `∧` of
+implications, and well-founded recursion in place of structural, each brought it in and were
+rewritten).
+
+- **Rank.** `utmost rank ... --exempt 'A:.*[1].*' --lean machine` emits 17.7 KB, found in 0.06 s
+  (6 levels, dimensions `[1,2,1,2,1,3]`); `machineExempt_spec` says the exempt classes are
+  exactly `A` on a 1.
+- **Section 14 holds on the machine.** Every rule is a chain of step lemmas: `turn`, `lp1`,
+  `lp3`, `lp2`, `lp2h` (left pass), `rw0`, `rw1`, `rw2`, `rw3` (right pass). Nothing in sections
+  14 and 15 needed changing.
+- **Encoding.** `Zc L R Xl Xr = Dr (cL L (0 :: Xl)) (wpre R (1 :: 0 :: 0 :: 0 :: Xr))`: left of
+  `D` the runs, each followed by one 0, then a second 0 and the left junk; `D` on the first 1 of
+  the gap blocks (`1`, `1 0`, `1 0 0`), then the last 1, a gap of at least 3 and the right junk.
+  The head run counts the `1 1` behind `D`, as in `T3Model`. The junk measure is
+  `cells Xl + cells Xr` (cells up to the last 1, so blank junk counts 0).
+- **The passes are the model's.** `rpm`: the right pass on `Zc` is `rp` and hands the left pass
+  `acc0`'s gaps (past the wall, or `[o]` and the junk past `0 0 0` at the frontier). `lpm`: the
+  left pass is `lpX`, which is `lp` with the turn's left list in place of the runs; `lpX_some`
+  says they agree except where the pass reaches the left junk (turn at the last run, or past it),
+  and there the runs are `[2]` and the left list is the junk with one 0 or none in front.
+- **One bounce** (`zbounce`): a left turn's bounce goes to `next`'s left turn with the same junk,
+  unless a pass reaches junk that is not blank; then the left turn it reaches, read again
+  (`pL`, `pR`: any left list and right word parse into runs or gaps and junk), has junk with
+  strictly fewer cells. `L ≠ []` matters: the right pass's `bump []` would read the left junk,
+  so `P L R := Pos L → L ≠ [] → Zc L R Xl Xr` (and `lp` never returns `[]`, `lp_ne`).
+- **Clean bouncer.** With blank junk, `D` on the first 1 of `(1 0 1 0 0)^k 1 0 1` with `1 1`
+  behind is in the closed set for every `k`: the right class is the fixed point 2 of reading
+  `1 0 1 0 0` from the far end, the left class of `1 1` is 3 (`clean_base`). With junk that is
+  not blank, the clean bounce reaches both ends, so the induction covers it (`tL_clean`,
+  `tR_clean`).
+- **Joined** (`zc_all`): strong induction on the junk's cells; for fixed junk `settles` gives
+  every `(L, R)`. Then `main_Z` (every `D` on a 1 with `1 1` behind), `z0` (`D` on a 0 or blank:
+  `D0` starts a left pass whose output starts with a 1), and `a_all` (every `A` on a 1, by the
+  left pass from any left list).
+- **What it takes from `T3Model`:** `Gp`, `bump`, `rp`, `lp`, `acc0`, `next` (unfolded:
+  `next L R = lp 0 (rp L R).1 (acc0 (rp L R).2)`), `cleanR` (its two equations), `Pos`,
+  `pos_rp`, `pos_lp`, `pos_next`, and `settles` with its current statement.
+
+## 19. T3 closed: `T3Model.settles` (t3 lane, 2026-12-29) [lean]
+
+`lean/Decidability/M4N2/Blocks/T3Model.lean` proves `settles` with the statement §18 uses, with
+no `sorry` (the module checks in about 1.5 s). `lake build BlocksBatch` builds (21 jobs), and
+`#print axioms T3.decided` is `[propext, Quot.sound]`. `code_eq` is 69905791, row 86 of
+`4x2-holes.tsv`, and the T3 row of `4x2-blocks-proved.tsv` stands.
+
+The formal proof follows §17 with five changes.
+
+1. **The predicate carries the head irrelevance.** `E P L R := ∀ L0 R0, rp L0 R0 = rp L R →
+   P L0 R0`. A bounce depends only on `rp L R`, so `E` is invariant under the right pass for free
+   (`e_t`, `e_o`, `e_rp`). Every lemma is stated at a wall, `E P L (w :: S)`, or just past one,
+   `E' P L S` (the left pass from carry 0 over `L` with tail `S`), for all `S`; `e_w` and `e_nil`
+   connect the two.
+2. **No `T`-start words.** §17's Theorem 3 covers `B | S` for every `B`, but the proof only needs
+   `B` whose far end is `.`:
+   - every escape image of T1/T2 has a `.` at its far end (`EscD`, four families);
+   - the merge only meets such words;
+   - the frontier's turn at the last run is a descent with `Y = [2]`.
+   So Theorem 3 and its sweep are never used for `T`-start words.
+3. **Dot-ended words**, in tokens (`List Bool`): H1 to H4, H3', T1, T2, `t12`, and `wf`.
+   - `t12` gives `E' P (enc (u ++ [true])) Tail` from `E` at every `EscD` image.
+   - `wf` is the frontier for dot-ended words, within five hits.
+4. **General even runs.** `glob : ∀ R L, EvenPos L → E P L R`, by structural induction on `R`.
+   - A bounce from `L (w :: S)` never reads `S`, and the lemmas below handle everything the passes
+     do left of that wall until it is consumed. So the outer measure is the suffix past the first
+     wall.
+   - The pieces:
+     - `gd`, the good gap streams (a regular set);
+     - `Inv0`: a carry-0 stretch parses as items, a `.` and `T`s;
+     - the merge `ml`: a dot-ended word before a good stream, structural on the stream, with
+       `t12` at each wall;
+     - the descent `dl`: both carries, any good stream, any `Inv0` stretch, by strong induction on
+       the runs left of the turn;
+     - the first pass `p1`, structural on the runs, with turn and end escapes as hypotheses;
+     - `wallstep` and `front`.
+5. **Odd runs by a proxy.** Replace the runs from the first odd one on by one stand-in run `2`.
+   The proxy is even, and the real state bounces as the proxy does until a pass reaches the
+   stand-in.
+   - There the real pass consumes the odd run (`lp_suffix`: the result is
+     `bump (drop (j + 1) L)`), so `oddc` falls.
+   - The claim at a proxy, `Qp k Lp R := EvenPos Lp → ∀ Lr, Rel k Lp Lr → P Lr R`, is closed
+     under bounces (`sim`).
+   - It holds at halts and on the clean bouncer, whose bounce reaches the stand-in (`rp_cleanR`,
+     `lp_dots`).
+   - So `glob` for `Qp` and induction on `oddc` give `settles`.
+
+**Lean notes.**
+- `apply` on a lemma whose `P` no argument fixes unfolds `E` and unifies `?P := E P`;
+  `refine` with the lists given explicitly works.
+- `omega` on a goal `2 ≤ r ∧ r % 2 = 0` brought `Classical.choice` into `T3.decided`; two
+  `omega`s, one for each conjunct, don't.
+- `split_ifs` on `lp`'s nested `if`s left goals that `by_cases` with `if_pos`/`if_neg` handles
+  cleanly.
+
+**Tool feedback** for `4x2-termination.md`. Graphs: `decidability/docket4x2/blocks/t3/t3coarse.ltg`
+and `t3hits.ltg`.
+
+- **Counts lose what the proof uses.** The bounce map doesn't fit an LTG on counts. Where a pass
+  turns is a regular property of the word (the first `.` whose right `T`-run is odd, §17
+  step 1), and the shape of the result decides the next bounce.
+- **The coarse graph diverges.** `t3coarse.ltg` is §17's five steps on counts: the frontier writes
+  at most `l` walls, each is resolved with growth up to 6, then back to the frontier. It has the
+  run `Fr(l) → Fr(7l + 1)`, and `utmost ltg` leaves its 3 edges unranked.
+- **Indexing by frontier hits ranks it.** `t3hits.ltg` does that, and `utmost ltg` ranks it at
+  once (weights powers of 7). But the bound of five hits is the theorem's content, which the
+  escape regex proves.
+- **`lasso.py` misses that divergence.** It reports no pumpable cycle in `t3coarse.ltg` (bound 4,
+  depth 12), although runs diverge. The inner loop runs `l` times, then `7l + 1`, so no fixed edge
+  sequence repeats. A pumped fixed path only catches divergence with a fixed period; nested growth
+  like this needs another certificate, such as a family of runs whose edge counts are affine in a
+  parameter.
+- **What T3 needed instead** (synthesis):
+  - nodes that are word shapes with an unread tail (`.^k D T | S`, `X | S` for `X` in a regular
+    set);
+  - edges that are rewrites or calls to proved summaries ("`X | S` halts without reading `S` or
+    becomes `X* S` with `X*` in a regular set");
+  - termination by size change over the call graph, under the suffix order on tails and the
+    length of the part read.
+
+  Every induction in `T3Model` has that form:
+  - structural on a tail: `glob` on `R`, `ml` on the stream, `p1` on the runs;
+  - or on a length: `dl`.
+
+  Whether a tool on (shape, tail) nodes with summary edges would have found this skeleton
+  unaided is speculation; linear ranks on counts can't express it.
+
+Scripts: `runmodel.py` here is fixed. It applied `o` to an empty `L` and accepted `[]` as clean;
+it is now `bump [] = [2]` and requires `L` nonempty.
