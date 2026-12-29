@@ -307,3 +307,11 @@ languages, the visit functions on the first tails of the sparse sides,
 the pushed words, the long visits) show counters, spreading transductions,
 translated cyclers and bouncers; nothing that iterates an affine map on
 residue classes, expanding on some and contracting on others.
+
+The 17 of category d that timed out, rose in weight or were not closed
+got a longer try on jobe (`longrun.py`: K = 9 to 13, sim up to K, the
+tail DFA, with and without the 1s or the 0s as weights, windows 8 and 20,
+300 s a configuration, 1,200 s a side, 8 processes): none passes. At
+K = 9 and up the analysis of a 4-class DFA takes over 300 s on 6 sides;
+where it finishes the verdict is the same as at K = 7 (unbounded growth
+before a later sub-visit, the weight rising on a cycle, not closed).
