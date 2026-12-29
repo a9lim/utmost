@@ -12,6 +12,46 @@ Scripts: [`scripts/noshuttle/`](scripts/noshuttle/).
 Marks: **[ran]**, **[hand]**, **[read]** (from a source opened here),
 **[open]**, **[dead]** (with the point where it broke).
 
+## Summary (end of lane)
+
+No cell moves. What the lane found:
+
+1. **The non-shuttle architectures collapse into two kinds.** In-place
+   sweeps that change the word's length are queue machines doing a bounded
+   number of steps per round (§3b), and those shuttle because the head is
+   at once the cheapest writer at the back of the queue (§3a) and the
+   cheapest courier (§3c). Length-preserving sweeps are cellular automata,
+   which have no head and so need both a program stream at the front and a
+   writer stream at the back, one from each side (§2). `PQ54` is already
+   an in-place sweep (prefix XOR out, difference back, over the whole
+   word); its one internal turn is the delete, which is the cheapest
+   delete (§3).
+2. **The CA route, measured on the machine side.** If Rule 110 makes its
+   own backgrounds, the machine is `R110F`, 12 instructions at `(4, 3)`
+   (11 read), exact on finite configurations (§7). If the machine feeds the
+   program side with a register, it is `R110S`, 23 instructions at
+   `(6, 5)`, exact against Rule 110 with a driven boundary (§7); with the
+   ossifier side fed too and the tape's leftward drift, about 35 (§2, §6).
+   So the CA route reaches an open cell only through a theorem that Rule
+   110 (or some small CA) is universal on finite configurations, which is
+   open.
+3. **Rule 110 makes some background for free.** Its left edge on zeros is
+   a triangular autonomous system that settles to period 32 or 64 (§1);
+   against ether it is a gun of `A`-family gliders, about one every 32
+   steps (§7). Ossifiers are made of `A`s, so a thinning-and-grouping
+   gadget would make Cook's left side from nothing. Not looked for.
+4. **The rest of the brief's list.** Iterated transducers: nothing known
+   at this size scale; length-preserving sweeps are LBAs, and growth is
+   bounded per round (§0 log, §3b). Clockwise machines are the queue made
+   explicit; the conveyor that would avoid the carry costs 16 entries
+   before any work (§4). Semi-weak machines plus a lazy background: every
+   known one repeats the program, and laziness is cheap only for a
+   background that encodes nothing (§5). Copy-from-distance is a tag
+   system by another name (the queue length is the distance).
+
+Open: the thinning gadget (§7), Rule 110 on finite configurations, and
+Watanabe's `(7, 3)` background (§5).
+
 ## Log (appended as work proceeds)
 
 - Read AGENTS.md, `README.md` (universality), `paradigms/README.md`,
@@ -326,8 +366,11 @@ one cell to the right (the state holds the two old cells to the left, and
 (write the last new cell and turn), `D` walks back. The output shift keeps
 the left end fixed on the tape while the CA grows left at speed 1, so the
 left blank costs one entry. 300 random seeds, 80 rounds each: the word
-after every round is Rule 110's on `Z` with zeros, exactly. All 12 entries
-used, no halt. So **if Rule 110 is universal on finite configurations,
+after every round is Rule 110's on `Z` with zeros, exactly. Eleven entries
+are read; `(A, _)` never is, because the rightmost 1 of Rule 110 on zeros
+never changes (`F(·, 1, 0) = 1`), so the update always reaches the right
+blank in `B` or `C`. No halt: a spare entry is no use unless some event of
+the automaton sends the machine to it. So **if Rule 110 is universal on finite configurations,
 with a halting event a few entries can see, a standard machine near
 `(4, 3)`–`(4, 4)` is universal**, and `(2, 4)`–`(3, 3)`-sized cores
 (Neary–Woods) would put it lower still. That is the whole of the CA route
