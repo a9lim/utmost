@@ -447,3 +447,43 @@ passed the last 1. Weights on bombs and walls to be are not needed (0 works; 1 a
 So the rank to build is: the sweep's levels, then `F`, then the number. `F` is a wall-parse
 quantity, so it needs the unit-parse features of `f6.py` (zones, units above them, the zone
 digits), but only as a weak level, strict at the three frontier transitions.
+
+### 6. F step by step, and why the frontier is still open [ran]
+
+`front.py` puts `F` between the sweep's levels and the number, over one pair of automata
+(the unit parse from the last `11` with a zone flag and a 3-cell window; seen and a 3-cell
+window on the right; 19 × 9 before the evctr2 product) with per-phase right features `U`, `Z`,
+`D` (unit starts with a 1 at or after them, zones weighted by them, zone digits; checked against
+direct evaluation, 0 mismatches). On the real runs of 150 structured starts the LP cannot make
+the three frontier steps strict, and without `F` the number cannot be weak there.
+
+`fstep.py` shows why. Step by step `F` rises 305 times in 63,000 steps, all of three kinds:
+
+- **`C0` on the blank** (most of them): the new top makes a unit above every zone, so every
+  zone gains one unit of height, `+Nz` at once. At wall moments this is paid by the overflow
+  turning each zone's digit from 1 to 0 and the walk back moving each zone up, but the first
+  is before the frontier and the second after it, and neither is at the frontier steps
+  (`B0`, `D0` on the blank), which change no cell.
+- **`C0` setting a zone's digit** (left `0 1 0`): the `j = k` event, `+1`, undone a few steps
+  later when the walk back eats the zone. Local; a class can price it ahead.
+- **`A` stepping onto a wall's top cell**: the wall the parse starts from moves back. Local;
+  handled as the number's level handles it (relative to the wall the head is on).
+
+The first is the real obstruction. A level that is strict at `B0` and `D0` on the blank and
+weak everywhere has to carry the `+Nz` of the coming new unit (and the two strict steps) from
+earlier in the run. Within a sweep that will reach the blank the right side says so (a sweep
+reaches the blank iff the cells right of it are a word of `1`s and `0 1 0`s, an 8-state
+automaton read from the far end), and every zone that sweep passed had digit 1, so a sweep from
+the wall has `2 × zones` of slack once the zone digits it cleared are counted. But a sweep that
+starts at a lone 1 above the wall (the other way to reach the blank: the walk back stopped two
+or three cells under the last write) leaves the zones below its start with no slack at all, and
+their heights still grow. So the frontier needs one of:
+
+1. a frontier potential whose increase at the new top is paid within the steps a class can see
+   (`F` with height counted from below rather than from the top fails differently: it rises at
+   every eat);
+2. a variant of `Utmost/Descent.lean` with a weighted level for `g` in place of a class
+   function: `g` weak at every step, the run between two exempt visits containing a strict
+   step. At wall moments `F` is exactly that (section 5); what `F` lacks is weakness at the
+   three kinds of step above, and only the first is not local;
+3. exempting the frontier and proving `hE` by hand, which means the whole of section 5 in Lean.
