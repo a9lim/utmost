@@ -93,20 +93,25 @@ with `eventD` detection). Marks: **[ran]**, **[hand]**, **[read]**,
   number of objects eaten, at the smallest `m`; a converter eating `n`
   objects per period spaces its `m` `A`s about `53 n / m` cells apart):
   from the front, `m = 3` at `n = 2` (`005`, the source lane's target,
-  36 cells), `m = 4` at `n = 5` (`0015`, `0051`, `0105`, `0345`, 67 cells),
+  36 cells), `m = 2` at `n = 6` (`44`, a `k = 4` train with two `A`s per
+  period, 160 cells; repeated words count, since the source's period can
+  be a multiple of the word's), `m = 4` at `n = 5` (`0015`, `0051`,
+  `0105`, `0345`, 67 cells),
   `m = 6` at `n = 4` (11 necklaces, 36 cells); `m = 5` at `n = 1` has five
   necklaces but 11 cells per `A`, a packet rather than a stream. From the
   gun, transparent payloads of every period `p = 3 .. 6` have pluggable
   necklaces (the supply lane's four at `p = 3`; `0035`, `0251` at `p = 4`).
-- *Nothing known produces one [ran + read].* The free streams' known
-  one-collision products are the gun's `(2)` and escorted `(1, 3)` (supply
-  lane, every catalog object) and the front's `(1)`, `(5)`, `(4, 4, 3)`,
+- *Nothing known produces one [ran + read].* The gun's `(70, 71, 73)`
+  is the fixed-time face of one world-line increment, so the word is `(2)`.
+  The free streams' known one-collision products are the gun's `(2)` and
+  escorted `(1, 3)` (supply lane, every catalog object) and the front's `(1)`, `(5)`, `(4, 4, 3)`,
   `(1, 3)` (source lane's zoo); none is a closed walk. Merging into a gun's
   stream from behind is closed: an `A` train left of the gun is annihilated
   by its `B`s one for one and the gun's stream stays pristine `k = 2` (28 of
-  28 placements with any ether gap, `merge.py`), so a merge would need a
-  source that `A`s cross, and among catalog gliders only `Ebar` and `G1`
-  are crossed.
+  28 placements with any ether gap, `merge.py`), and a gun inside the
+  front's stream dies once the `A^5` objects reach it (`merge2.py`). So a
+  merge would need a source that `A`s cross, and among catalog gliders only
+  `Ebar` and `G1` are crossed.
 - *A target in the gun's own increments [ran].* Displace every seventh
   gun `A` by `u` with `phi(u) = 28` (two gaps become classes 4 and 0) or
   `phi(u) = 42` (both 5, `u` a 14-cell ether shift): the locked words
@@ -231,3 +236,17 @@ with `eventD` detection). Marks: **[ran]**, **[hand]**, **[read]**,
   (`2222255`, `r = 3`) shows the turn's sixth state is `C3`, as
   `turnstate.py` says for `(gap 3, gap 4) = (5, 2)` under gap pair
   `(2, 5)`.
+- **A gun inside the front's stream [ran]** (`merge2.py 8000`). Cook's gun
+  with 100–1,000 cells of ether lead, so the front's `A^5` objects catch
+  it from behind: at lead 100 it is gone by step 2,000; at 300, 600, 1,000
+  its stream is pristine `k = 2` until the objects arrive and then turns
+  into `A^2`-like debris (`A~w2`) with no gun behind it (steps 4,000, 6,000,
+  8,000 respectively).
+- **The sixth-state table predicts the halt in a non-uniform stream [ran]**
+  (`haltD.py word 15 100 D1 21`, 2 s). The pluggable word `(1, 5)` has
+  period 2, so its turns alternate: gaps `1515151` (gap pair `(5, 1)`,
+  `(g3, g4) = (5, 1)`, a `D1` turn by `turnstate.py`) and `5151515`
+  (`(1, 5)`, `(1, 5)`, a `C3` turn). Predicted fires at `n = 5, 19` and
+  not at `12`; observed 5 of 5, 5 of 5, 0 of 5 (plus 4 of 5 at `n = 3`, an
+  `E` leftover reaching the new plug's `C1` phase while the plugs are
+  close), nothing else.

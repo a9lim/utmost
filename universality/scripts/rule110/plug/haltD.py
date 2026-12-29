@@ -22,6 +22,42 @@ import plib
 from plib import st, place_right, uniform_stream, finite_row, Run, wvec
 
 
+def word_vecs(word, S, start, count):
+    """Gap vectors of the periodic class word, from position start."""
+    return [wvec(word[(start + i) % len(word)], S) for i in range(count)]
+
+
+def run_word(word, S, D, n, jd, K, wall_gap=60):
+    """As run_one, for a periodic word of gap classes listed from the plug
+    outwards (gap i between A_i and A_{i+1})."""
+    down_v = word_vecs(word, S, 0, n)
+    vs = [(0, 0)]
+    for w in down_v:
+        vs.append((vs[-1][0] - w[0], vs[-1][1] - w[1]))
+    vAn = vs[-1]
+    w = wvec(word[n % len(word)], S)
+    vA1 = (vAn[0] - w[0], vAn[1] - w[1])
+    up_v = word_vecs(word, S, n + 1, K - n - 2)
+    us = [vA1]
+    for w in up_v:
+        us.append((us[-1][0] - w[0], us[-1][1] - w[1]))
+    up = [('A', v) for v in us[::-1]]
+    t0 = 12
+    vD = place_right('A', vA1, D, jd, int(0.4 * S), t0=t0)
+    vR = place_right(D, vD, 'A', 0, int(0.3 * S), t0=t0)
+    sh = (vR[0] - vAn[0], vR[1] - vAn[1])
+    down = [('A', (v[0] + sh[0], v[1] + sh[1])) for v in vs[::-1]]
+    vC = place_right('A', down[-1][1], 'C2', 0, 30, t0=t0)
+    seq = up + [(D, vD)] + down + [('C2', vC)]
+    t0 = max(t0, max(v[0] for g, v in seq))
+    row, xc = finite_row(seq, t0, lead=300, wall_gap=wall_gap)
+    r = Run(row, xc, t0)
+    T = int(1.5 * (K - 3) * S)
+    while r.t - t0 < T and r.fire is None:
+        r.step(50)
+    return r.fire - t0 if r.fire is not None else -1
+
+
 def run_one(k, S, D, n, jd, frac, K, wall_gap=60, Tmax=None, ja=0):
     """Upstream train (K - n - 1 A's, ending with A_{n+1}), the D about
     frac of the way across the gap, then A_n .. A_0 (a uniform train of
@@ -51,7 +87,24 @@ def run_one(k, S, D, n, jd, frac, K, wall_gap=60, Tmax=None, ja=0):
     return r.fire - t0 if r.fire is not None else -1
 
 
-if __name__ == '__main__':
+if __name__ == '__main__' and sys.argv[1] == 'word':
+    # python3 -I haltD.py word 15 S D nmax
+    word = [int(c) for c in sys.argv[2]]
+    S, D = int(sys.argv[3]), sys.argv[4]
+    nmax = int(sys.argv[5]) if len(sys.argv) > 5 else 21
+    for n in range(nmax):
+        fires = runs = 0
+        for jd in range(0, 10, 2):
+            try:
+                f = run_word(word, S, D, n, jd, nmax + 60)
+            except ValueError:
+                continue
+            runs += 1
+            fires += f >= 0
+        print('word %s S=%d %s n=%2d (n mod 7 = %d): fire %d of %d'
+              % (sys.argv[2], S, D, n, n % 7, fires, runs))
+        sys.stdout.flush()
+elif __name__ == '__main__':
     k, S, D = int(sys.argv[1]), int(sys.argv[2]), sys.argv[3]
     nmax = int(sys.argv[4]) if len(sys.argv) > 4 else 14
     K = nmax + 60
