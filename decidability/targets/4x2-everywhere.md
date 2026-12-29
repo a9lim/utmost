@@ -136,3 +136,31 @@ usual (tested on a toy machine). On `---0LB_1LA1LC_1RD0LC_1LA0RC` it is
 stuck after 1 to 4 levels whatever the automata, where SAT finds 8: linear
 features with coordinate 0 held at 1 cannot express the doubling levels.
 Not pursued further for now.
+
+Lookahead features (`--look`: counts of cells by their own context and by a
+small automaton run over the cells nearer the head: walls seen, a 1 seen, a 0
+seen, distance capped at 3, so the counts partition the cells), with or
+without cross terms: still stuck after 1 to 2 levels on
+`---0LB_1LA1LC_1RD0LC_1LA0RC`. By hand the rank it wants is (defect position
+x 2 + phase, then distance to the turn in the direction of motion), where the
+defect is the one `11` in the alternating stretch, moving left about one cell
+a round; at the turn the defect is consumed and re-made a step later, and
+there no linear form over these features stays weakly monotone entry by
+entry. Parked: what the SAT's d = 3 levels do there (coordinates folded into
+coordinate 0) is the thing to copy, not more features.
+
+### 6. More budget and bigger shapes do not help [ran]
+
+`utmost rank --first-conflicts F` (new; the budget per shape for a level
+strict on at least one live transition, 50,000 before) on
+`---1LB_1RC0LD_1LD0RB_1RB1LA` with `near2`: F = 3,000,000 and 40M in all
+gives 9 levels and 53 transitions left in 240 s, against 8 and 54 at the
+default; shapes up to `5:1`, `3:4`, `2:4` give 8 levels and 54 left. On the
+cluster's last machine `---1LB_1RC0LD_1LD0RB_0LA0LC` eight more refinement
+combinations (near3, near2 times nonblank, 11/00 seen-markers, `(01)*`,
+`1*`, `(1|10)*`) all stop with 50 to 90 transitions left; the left-over
+transitions are the bouncer's own passes and turns.
+
+`tcnear2` (evtc closed set, two nearest cells) takes
+`---0LB_0LC1LD_1RC1RD_1LA0RC` (12 levels); `tcmark11`, `tcmark00` nothing
+more on the Mac (30 s each).

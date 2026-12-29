@@ -73,6 +73,25 @@ COMPONENTS = {
 }
 
 
+# Lookahead automata: run from a counted cell over the cells nearer the head
+# (read after it). name: (states, start, delta(state, x)).
+LOOKS = {
+    'one': (1, 0, lambda b, x: 0),
+    'mark1': (2, 0, lambda b, x: 1 if (b or x == 1) else 0),
+    'mark0': (2, 0, lambda b, x: 1 if (b or x == 0) else 0),
+    # distance to the head, capped: 0, 1, 2, 3+
+    'dist': (4, 0, lambda b, x: min(b + 1, 3)),
+    # a wall (two equal neighbours) since: 0 none yet & last was the cell's own
+    # value 0, 1 none & last 1, 2 seen. The start depends on the cell, see look_start.
+    'wall': (3, None, lambda b, x: 2 if b == 2 or b == x else x),
+}
+
+
+def look_start(name, x):
+    st = LOOKS[name][1]
+    return x if st is None else st
+
+
 def product(comps, base=None):
     """The reachable product automaton: states as tuples, delta table, start 0.
 
@@ -134,6 +153,20 @@ def features(k, delta, states, nearest):
     return out
 
 
+def look_features(k, looks):
+    """One coordinate per (look automaton, cell context (a, x), look state)."""
+    out = []
+    for name in looks:
+        nb = LOOKS[name][0]
+        for a in range(k):
+            for x in range(N_SYMS):
+                if (a, x) == (0, 0):
+                    continue
+                for b in range(nb):
+                    out.append(('look', name, (a, x), b))
+    return out
+
+
 def side_matrix(feat, offset, d, a, x, left):
     """The d x d matrix for reading (a, x), as a dict {(i, j): value}.
 
@@ -141,8 +174,17 @@ def side_matrix(feat, offset, d, a, x, left):
     times column vector, r'_i = sum_j A[i][j] r_j. Coordinates of the other
     side are left as they are."""
     A = {(i, i): 1 for i in range(d)}
+    pos = {ft: offset + f for f, ft in enumerate(feat) if ft[0] == 'look'}
     for f, ft in enumerate(feat):
         c = offset + f
+        if ft[0] == 'look':
+            _, name, ax, b = ft
+            b2 = LOOKS[name][2](b, x)
+            del A[(c, c)]
+            j = pos[('look', name, ax, b2)]
+            key = (c, j) if left else (j, c)
+            A[key] = A.get(key, 0) + 1
+            continue
         if ft[0] == 'count':
             if (a, x) in ft[1]:
                 A[(0, c) if left else (c, 0)] = 1
@@ -152,6 +194,10 @@ def side_matrix(feat, offset, d, a, x, left):
                 del A[(c, c)]
             elif (a, x) in counted:
                 A[(0, c) if left else (c, 0)] = 1
+    if (a, x) != (0, 0):
+        for name in {ft[1] for ft in feat if ft[0] == 'look'}:
+            j = pos[('look', name, (a, x), look_start(name, x))]
+            A[(0, j) if left else (j, 0)] = 1
     return A
 
 
@@ -214,7 +260,7 @@ def matmul_expr(P, Q):
 
 
 class Problem:
-    def __init__(self, spec, comps, cross=False, closed=None):
+    def __init__(self, spec, comps, cross=False, closed=None, looks=None):
         self.spec = spec
         self.T = parse(spec)
         if closed is not None:
@@ -239,8 +285,12 @@ class Problem:
             sR, self.dR, nearR = product(comps)
             self.kL, self.kR = len(sL), len(sR)
             self.marked = [False] * (self.kL * M_STATES * N_SYMS * self.kR)
-        self.fL = features(self.kL, self.dL, sL, nearL)
-        self.fR = features(self.kR, self.dR, sR, nearR)
+        if looks:
+            self.fL = look_features(self.kL, looks)
+            self.fR = look_features(self.kR, looks)
+        else:
+            self.fL = features(self.kL, self.dL, sL, nearL)
+            self.fR = features(self.kR, self.dR, sR, nearR)
         self.d = 1 + len(self.fL) + len(self.fR)
         self.offL, self.offR = 1, 1 + len(self.fL)
         self.aL = {(a, x): side_matrix(self.fL, self.offL, self.d, a, x, True)
@@ -460,11 +510,13 @@ def main():
     if not a:
         sys.exit(__doc__)
     spec = a[0]
-    comps, cross, closed, out, maxl, verbose = ['nb', 'n1'], False, None, None, 60, False
+    comps, cross, closed, out, maxl, verbose, looks = ['nb', 'n1'], False, None, None, 60, False, None
     i = 1
     while i < len(a):
         if a[i] == '--dfa':
             comps = a[i + 1].split(','); i += 2
+        elif a[i] == '--look':
+            looks = a[i + 1].split(','); i += 2
         elif a[i] == '--cross':
             cross = True; i += 1
         elif a[i] == '--closed':
@@ -477,7 +529,7 @@ def main():
             verbose = True; i += 1
         else:
             sys.exit('unknown ' + a[i])
-    P = Problem(spec, comps, cross, closed)
+    P = Problem(spec, comps, cross, closed, looks)
     if verbose:
         print('%s: sides %dx%d, d=%d, %d classes, %d transitions' % (
             spec, P.kL, P.kR, P.d, P.classes, len(P.trans)), file=sys.stderr)
