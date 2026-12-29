@@ -27,12 +27,22 @@ besides halting runs, bouncers (B) and translated cyclers (T). evtc collects
 only the T part, which is why its set does not close: the bouncers' runs leave
 it.
 
+**Result.** 10 of the 11 rank with a frontier exempt once they have a
+closed set that holds their bouncers, so they join the `hE` group:
+`../data/4x2-noclosed-exempt.tsv` (which frontier, per machine),
+`../data/4x2-noclosed-closed.tsv` (the sets). Eight use `utmost rank`'s
+own learnt set (five with the bounce lane's stretch sides on top, one with a
+plain rank); two needed a pattern closed set, one by hand (section 5) and
+one from the machine's own orbits (section 6, tools in
+`../docket4x2/noclosed/`). None ranks without an exemption, so there is no
+batch. `1LB---_1LC0RC_0RD0LA_0RC1RB` is left with no rank (section 7).
+
 Marks: [ran] measured, [hand] by inspection or argument, [read], [lean],
 [open], [dead]. Scratch: `/private/tmp/claude-501/s/108434598446/scratchpad/nc/`.
 
 ## Collatz watch
 
-(none met yet)
+None met: every non-halting run seen is a translated cycler or a bouncer with a fixed block.
 
 ## Log
 
@@ -234,3 +244,53 @@ which eats the run of `1`s one cell every three steps, two turns a cycle.
 three steps, but it rises on a right sweep over the `110` blocks the left
 sweep writes (`D1 -> 1RB`, `B1 -> 0RC`), so it cannot sit above the sweep
 levels; what the rank lacks is a garbage measure that the sweeps leave alone.
+
+### 8. The tools (`../docket4x2/noclosed/`)
+
+- `vsweep.py LIST OUTDIR TAG PROCS LIMIT`: `utmost rank` over lines
+  `machine variant` in the four exempt modes; `CLOSEDDIR` gives `--closed`
+  pattern files, a variant other than `learnt` names a `bdom.py sides`
+  file in `SIDESDIR`, `PLAIN=1` drops `--sweep`, `EXTRA` adds flags.
+- `bpat.py SPEC SEED SKIP STEPS K P BLOCK...`: generalized orbit patterns
+  (section 6).
+- `bclosed.py SPEC OUT K P SKIP STEPS BLOCK...`: evtc's patterns plus the
+  orbits of the unresolved span-6 starts, then of each stray the exempt
+  audit names, until `utmost` accepts the union.
+- `pcheck.py SPEC FILE`: sampled closure check (stars 0 to 2 times, `.*` a
+  few words); it agrees with `utmost`'s exact check on the sets here and
+  names the pattern and instance that leave.
+- `complete.py SPEC FILE K P BLOCK...`: adds the generalized successor of
+  each instance `pcheck` finds leaving, until none does. It made the M8
+  sets close; on sets with many `.*` patterns it is slow (stopped after
+  five minutes on `0LA1LB_1RC0LC_0LA0RD_1RB---` with 160 KB of patterns).
+- `---1LB_1RC1LC_0LA1RD_1RB0RB.txt` (by hand, section 5) and
+  `0LB---_1LC1LB_1RD1LA_1RB0RD.txt` (`bclosed.py ... 6 6 0 40000 0 1`,
+  section 6): the two pattern closed sets the TSV uses.
+
+When the orbit route pays: on `0LB---_1LC1LB_1RD1LA_1RB0RD` the orbit set
+was far smaller than the learnt one (14x21 against 80x24 patched), on
+`---1LB_1RC1LC_0LA1RD_1RB0RB` the hand set likewise (32x17 against 73x89
+patched-5). Both learnt sets were `patched`, joins of several candidates;
+where the learnt set is a single small candidate (M8's 16x5) the orbit sets
+came out larger and worse. So a `patched` source in `utmost rank`'s report
+is the sign that a pattern closed set is worth building.
+
+### Where the slice stands
+
+- 14 `noclosed` N holes: 3 in `BounceBatch` already; **10 of the other 11
+  rank with a frontier exempt** and join the `hE` group (right frontier: 7,
+  left: 3 of them with left alone, `1LB---_0RC0LD_1RB1RA_0LB0LC` only with
+  both); `1LB---_1LC0RC_0RD0LA_0RC1RB` ranks with none (section 7).
+- No rank without an exemption, so no `NoclosedBatch`: on every machine
+  here the obstacle is the frontier steps of a bouncer eating garbage, and
+  the frontier visits grow with the input on the exempt side (section 4's
+  table), so `hE` is a garbage measure per bounce (`4x2-bounce.md` §7).
+- Data: `../data/4x2-noclosed-exempt.tsv` (per machine: closed set, sides,
+  search, leftovers per mode, the `hE` frontier, visits) and
+  `../data/4x2-noclosed-closed.tsv` (the closed sets as certificate
+  fields). A rank row reproduces as, for example,
+  `UTMOST_RANK_SIDES=<(python3 docket4x2/bdom.py sides b1.1.3.f) utmost rank
+  0LB---_1LC0RD_1RB0LD_1RB0RA --sweep --exempt 'ABCD:.*[0]'`, plus `--lean
+  M` for `M_decided_of_exempt`.
+- No Collatz-like behaviour: every non-halting run seen is a translated
+  cycler or a bouncer with a fixed block.
