@@ -215,3 +215,137 @@ about the walk over every `r`.
 `1^a 0 1 0` blocks with one or more turns. #13 (`D:.*10101[0]`): `10101 1 -> 10101 0 0`
 (21 steps, 128 of 189), and the rest collapse to `(10)^k 100…` shapes after 29 to 65
 steps. Both grow by one visit per one or two cells read, as §3 found.
+
+## Second lane (few2b, 2026-12-29): #15's frontier, then #16
+
+Tools in `../docket4x2/few2b/` (`walk.py` the C-walk of §4, `wout.py` the walk on a word
+with exits, `e15k.c`/`e15m.c` runs from `C:[0](100)^K x`, `absreach.py` abstract reachability
+over side automata).
+
+### 11. #15 as a walk with exits [hand, ran]
+
+Write `Walk(w)` for the C-walk with the head on the first cell of `w` and nothing assumed
+to its left, run until the head first leaves `w` to the left. It ends in one of five ways:
+it halts or settles inside (`D:.*[0]`, the cycler to the right), or it exits
+
+- `E1`: an L move from cell 2 lands on cell -1 (cells 1, 2 erased, cell 0 kept);
+- `E2`: an L move from cell 1 lands on cell -2 (cells 0, 1 erased, cell -1 untouched);
+- `E3`: an L move from cell 0, which reads cell -1 (halts there if it is blank).
+
+Then the whole run from the left end is `LeftEnd(u)` = `Walk(u)` with blanks to the left:
+`E3` halts; `E2` gives `LeftEnd(0000 u'[2:])`; `E1` gives `LeftEnd(0000 u'[3:])` if
+`u'[0] = 0` and the frontier `C:[0]100 u'[3:]` if `u'[0] = 1`. The frontier itself is
+`LeftEnd(0100 r)`. Over every `w = 0 v`, `v` up to 14 cells, an `E1` exit always has
+`u'[0] = 1` [ran], so at the left end every `E1` is a return and every `E2` a new
+`LeftEnd` on `0000 …` (the left-end bouncer `C:[0]0001.*` is that loop).
+
+**What an exit leaves [ran].** Over the same words, the part of `w` the walk read is
+rewritten into 3-cell blocks `z00` (`z` = 0 or 1), aligned at the cell after the landing,
+then at most two blanks, then the untouched rest: an exit is one long L-sweep (each L move
+erases two cells and keeps the third), and it sweeps the whole read region.
+
+**The left end in the first round [hand].** After `R_1` the tape is `1 0 1 [0] r`. With
+`1^j 0 1` at the left end and the head after it, a sub-walk exiting `E1` halts, `E2` makes
+it `1^(j+1) 0 1`, and `E3` sweeps `1^j` in steps of 3: `j ≡ 0 (mod 3)` returns to the
+frontier, `j ≡ 1` halts, `j ≡ 2` lands two cells left (an `E2` of the whole walk). So the
+frontier's own walk exits `E1` exactly when `j` reaches a multiple of 3.
+
+### 12. #15: from `C:[0](100)^K x` with K ≥ 3 there is no return [ran]
+
+`e15k.c`, all `x` of 16 cells, 200,000 steps: from `C:[0](100)^K x` (the walk makes it
+`(101)^K [0] x` in K moves) the number of runs that return is 201 for K = 1 (this is the
+frontier itself), 62 for K = 2, and **0 for K = 3, 4, 5, 6**, and the halting and settling
+counts are the same for every K ≥ 3. `e15m.c`: the head goes at most 8 cells left of where
+the blocks end, except in the sweep that crosses every block and halts on the first. In the
+frontier's terms: each time a sub-walk exits `E3` with the run before it of length ≡ 0 mod
+3, one block's `0` is overwritten (the block is "consumed"), and over these words at most
+two are. The returns themselves (all 888 of `r` up to 18 cells, §7) land on
+`C:[0](100)^k u` with `k ≥ 5`, or on `C:[0]100 000 …`; from every one of them the next walk
+ends in a halt, the cycler or `E3` without a second `LeftEnd` [ran, 15 cells].
+
+### 13. Invariants by abstract reachability: spurious [ran, dead]
+
+The plan was an invariant for the second round: a regular set of configurations closed
+under the step (halting allowed), containing `(101)^K [0] x` for every `x` and missing the
+frontier class, which with the rank gives "settles". `absreach.py` computes the forward
+closure over side automata (exact first 9-12 cells from the far left end × run-length
+classes; right: run-length × a 3-cell window). Every choice reaches the frontier class,
+along paths that do not concretize: the automaton cannot tell how many cells lie between
+its exact prefix and the head, so a pop can drop the head straight into the prefix. The
+walk depends on exact run lengths everywhere (§6), and a generic far-end tracker loses
+them.
+
+### 14. #15: return chains are two deep, and why the second round's no-return is not local [ran, hand, dead]
+
+**Return chains [ran].** `few2b/pbfs.c`, `pbfs.py`: from `C:[0]100 P x` over every `x` of
+16 cells, collect the part of the first return word the walk has read, then repeat from
+each such prefix. From arbitrary `r` the read prefixes are 10 words, all 3-cell blocks over
+`100`/`000` of 12 to 18 cells (`(100)^4`, `(100)^4 000`, `000 (100)^4`, `0^15`, ...). From
+those, 20 prefixes, all `(100)^8 …` or longer. From those, nothing: no third return. Of the
+first ten only `0^15` (and `0^18`, `0^21`, in longer runs) return again, always on to
+`(100)^{≥8}` (`chainret.c`). Random `x` up to 80 cells after `(100)^3` never return
+(`rndk.c`, 900,000 runs). Most returns seen in any run: 2.
+
+**The wall calculus [hand].** In the second round the blocks the walk has passed form a
+wall `(101)^k` and everything to its right is junk the walk is processing. The head can
+first come below the wall's boundary `β` only by an L move from `β`, `β+1` or `β+2`
+(E3, E2, E1 relative to the wall), with the wall untouched until then. Against `(101)^k`:
+E1 halts, E3 sweeps the whole wall and halts on its first cell, E2 turns the last block into
+`1101` (`(101)^(k-1) 1^j 0 1` with `j = 1`) and goes back into the junk. Against
+`(101)^(k-1) 1^j 0 1`: E1 halts, E2 makes `j+1`, E3 sweeps `1^j` by threes: `j ≡ 0`
+halts on the block's last `1`, `j ≡ 1` sweeps the rest of the wall and halts, `j ≡ 2`
+consumes a block, `(101)^(k-2) 110 (110)^((j-2)/3) 11111`, and the tails multiply from
+there.
+
+**The junk decides, not the wall [ran, dead].** `few2b/pds15.py`: a pushdown abstraction
+with the left half-tape exact (post* by saturation, Schwoon's algorithm, left stack read
+from the head out, blanks as the bottom) and the right half-tape cut to a window of `W`
+cells, farther cells adversarial. From the successor of `C:[0]100 (100)^3 …` it reaches
+the frontier class for every `W` tried (4 to 16; 12.7M transitions at 16, 20 s), with right
+sides that are all `2^(W/3)` block words `(100|000)^(W/3)`. The real machine never returns
+from there, so the no-return fact depends on what the junk holds after each sweep (`z00`
+blocks whose `z`s are kept cells of the junk, §11), not only on the wall: an adversary who
+may choose the junk's exits E1/E2/E3 freely does consume the wall to the left end. A
+regular invariant that is exact on one side and windowed on the other is too coarse, and
+the same goes for any proof that treats the junk's exits as free.
+
+So a proof of `FrontierSettles` has to follow the junk: what the walk on `x` leaves (§11's
+`z00` blocks), what the walk does on those blocks when it comes back (`Walk(0000 B rest)`
+in the summary of §11), and the wall at the same time. It would be a three-round hand proof
+(arbitrary `r`, then the block words of the first return, then `(100)^{≥8}`) with the
+walk, its exits and the block walk as lemmas, larger than N2 by a good margin. Not started
+in Lean.
+
+### 15. #16 in Lean: the reduction to its two frontiers [lean], and the visits [ran, dead]
+
+`lean/Decidability/M4N2/Few2/F16.lean`, in `Few2Batch`. evtc's closed set (`A:[0].*`,
+`B:.*[0]`, 3 × 2 side states) and `utmost rank --sweep --exempt 'C:.*0[0]' --exempt
+'B:[0].*'` (8 levels, 0.2 s), both as emitted; the four exempt classes are exactly the two
+frontiers (`machineExempt_spec`, `decide +kernel`), so the theorem is
+
+```lean
+def RightSettles : Prop := ∀ l, Settles (.running sC ⟨O :: l, O, []⟩)
+def LeftSettles : Prop := ∀ r, Settles (.running sB ⟨[], O, r⟩)
+theorem decided_of_frontiers (hR : RightSettles) (hL : LeftSettles) : MachineDecidedBy machine (...)
+```
+
+`code_eq : machine.code = 479115926`. `lake build Few2Batch` under the heavy-build lock:
+F16 0.4 s, axioms `[propext, Quot.sound]`.
+
+**Visits [ran].** `few2b/vis16.c`, every word of 14 cells: from the right frontier
+`0:4432 1:5175 2:5873 3:774 4:120 5:10`, from the left `0:11967 1:3824 2:384 3:159 4:49
+5:1` (visits after the start). Every run with four or more ends moving off to one side (the
+closed set). After one visit the words are the regular ones of §8 (`R:0111 0111 …`,
+`L:0001 (01)^i …`).
+
+**A pushdown abstraction has the cycle the machine doesn't [ran, dead].** Mirrored, with
+the original right half-tape exact (the processed side; post* as in §14) and the original
+left cut to a window: with a plain window (8 cells) a right-frontier word `0^8 …` reaches
+itself, since a long 0-run pushes everything past the window. With a window of up to 4
+runs, lengths 1, 2, ≥3, the last a lower bound (`few2b/pdsr.py`, `r16g.py`), the
+right-frontier windows reachable from an arbitrary word are exactly 8, all `0 1^{≥3} …` or
+`0^{≥3} 1^{≥3} …`, the real shapes; but from each of the 8 the same 7 or 8 are reachable
+again. So, as on #15, the bound on visits is not carried by a window on the unprocessed
+side: it is the processed region's length against the counter that the passes increment
+(growth-induction §3 reads this side as a binary counter, visits adding small constants,
+a frontier visit a carry off the far end).
