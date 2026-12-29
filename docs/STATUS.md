@@ -291,6 +291,16 @@ By group (`4x2-holes-groups.tsv`) they are N 35, AT 39, A 14 and T 11.
       cells), so M2's route doesn't carry over. As a map on Zeckendorf
       ranks its recursion is a constant shift outside a thin set, where all
       the nesting sits.
+- **Counters found among the frontier holes**
+  ([`4x2-counters2.md`](../decidability/targets/4x2-counters2.md)).
+  - `---0LB_1RC1LC_1RD1LA_1LB0RD` (N) is a clean binary counter. Its digits
+    are `11.11` and `111111`, with isolated cells on the far left as fuel
+    for each overflow.
+  - `docket4x2/segcounter.py` cuts the tape at runs and lets the LP choose
+    which pieces are digits, with no hand-written parse. On this machine it
+    finds a first counter level. The next level's LP doesn't round to
+    integers, and the MILP fallback ran out of memory.
+  - The four holes `1LA0LB_?LC0RD_?LA---_0RB1RD` run nested counters.
 - **Bouncers and defect movers.**
   - The clean bouncer `0LB---_0LC0RD_1LD1LB_1RB1LA` reads as domains of
     `1010…`. A walls measure has to tolerate the two walls that each
@@ -301,8 +311,18 @@ By group (`4x2-holes-groups.tsv`) they are N 35, AT 39, A 14 and T 11.
 - **One halter left: H6**
   ([`4x2-halters.md`](../decidability/targets/4x2-halters.md),
   [`4x2-counters2.md`](../decidability/targets/4x2-counters2.md)).
-  - H6 halts from every start sampled. It looks like H5 with other tokens:
-    pairs of two-cell digits on the left, `011` blocks on the right.
+  - H6, `---1LB_1LA0LC_1LA0RD_1RC1RD`, halts from every start sampled. It
+    is a lossy run counter, with an exact macro rule on runs of 1s at its
+    D-visits (checked on 25,000 starts). A run of 1 merges into the carry
+    `k`, a run of 2 becomes `2k + 2`, a run `c ≥ 3` becomes `c − 3, 1,
+    2k + 2`, and an empty run halts.
+    - Its visit count is rational (Hankel rank 15) but has no nonnegative
+      form that was found, so no rank level is known.
+    - The run lengths read lexicographically fall, but that order has
+      unbounded depth, which a fixed list of levels cannot express; a hand
+      proof can.
+    - Its sibling `---1LB_1LB0LC_1LA0RD_1RC1RD` is the same kind of
+      counter, with a unary tail.
   - Its five siblings are closed by hand: H1, H2, H3 and H4 in
     `HaltersBatch`, H5 in `FrontierBatch`.
     - H1 ([`4x2-h1.md`](../decidability/targets/4x2-h1.md)): each pass is
