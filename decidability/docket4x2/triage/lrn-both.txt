@@ -1,0 +1,15 @@
+---0LB_1RC0LC_1LA0RD_1LB1RD lrnB: rank found and checked: 24 levels, dimensions [1,2,1,2,1,2,1,2,1,2,2,2,1,2,1,2,2,1,2,2,1,2,3,3], 203231 conflicts, 1 closed set(s) tried, 5.52s 
+---0LB_1LC1RD_1LA1LD_1RB0RB lrnB: NO RANK: 8 levels, dimensions [1,2,1,2,1,2,2,2], 270318 conflicts, 1 closed set(s) tried, 11.45s error: ---0LB_1LC1RD_1LA1LD_1RB0RB: no rank found 
+---0LB_1RC1RD_0RC1RB_1LA0LD lrnB: NO RANK: 19 levels, dimensions [1,2,2,1,2,2,1,2,1,2,1,2,1,2,2,2,2,1,3], 266340 conflicts, 1 closed set(s) tried, 30.14s error: ---0LB_1RC1RD_0RC1RB_1LA0LD: no rank found 
+---0LB_1RC0LD_1LA0RB_1RD0LC lrnB: NO RANK: 65 levels, dimensions [1,2,1,2,1,2,1,2,1,2,2,1,2,1,2,1,2,2,1,2,2,1,2,2,1,2,1,2,1,2,2,2,1,2,2,1,2,2,1,2,2,2,1,2,2,1,2,1,2,2,2,1,2,1,2,1,2,1,2,2,2,2,1,2,1], 395568 conflicts, 1 closed set(s) tried, 30.20s error: ---0LB_1RC0LD_1LA0RB_1RD0LC: no rank found 
+0LA1LB_0LC---_1LA0RD_1RC0RC lrnB: rank found and checked: 4 levels, dimensions [1,2,2,3], 1716 conflicts, 1 closed set(s) tried, 0.02s 
+---1LB_1RC1LD_1RD0RB_0LA0LB lrnB: NO RANK: 11 levels, dimensions [1,2,1,2,1,2,2,2,2,2,1], 305186 conflicts, 1 closed set(s) tried, 12.91s error: ---1LB_1RC1LD_1RD0RB_0LA0LB: no rank found 
+0LB---_0LC0RC_0RD1LA_1RB0RD lrnB: rank found and checked: 5 levels, dimensions [1,2,2,1,3], 45725 conflicts, 1 closed set(s) tried, 0.74s 
+0LB---_0LC0RC_0RD1LA_1RB0RB lrnB: NO RANK: 3 levels, dimensions [1,2,2], 207148 conflicts, 3 closed set(s) tried, 11.56s error: 0LB---_0LC0RC_0RD1LA_1RB0RB: no rank found 
+1LA0LB_0LC---_0RA1RD_1LD0RC lrnB: NO RANK: 13 levels, dimensions [1,2,1,2,1,2,1,2,1,2,2,1,2], 290476 conflicts, 1 closed set(s) tried, 10.52s error: 1LA0LB_0LC---_0RA1RD_1LD0RC: no rank found 
+1LA0LB_0LC---_0RD0RA_1RC0RC lrnB: NO RANK: 23 levels, dimensions [1,2,1,2,2,1,2,1,2,1,2,1,2,1,2,1,2,1,2,1,2,2,2], 239904 conflicts, 3 closed set(s) tried, 30.04s error: 1LA0LB_0LC---_0RD0RA_1RC0RC: no rank found 
+1LA0RB_1LC1RA_0LD---_1LA0LC lrnB: rank found and checked: 12 levels, dimensions [1,2,2,1,2,2,1,2,1,2,2,3], 66162 conflicts, 1 closed set(s) tried, 1.16s 
+1LA0RB_1LC1RA_0LD---_0RA0LC lrnB: rank found and checked: 17 levels, dimensions [1,2,2,2,2,1,2,1,2,1,2,1,2,1,2,1,3], 175852 conflicts, 1 closed set(s) tried, 3.29s 
+1LB---_1LC0RD_0LB1LA_1RB0RB lrnB: rank found and checked: 26 levels, dimensions [1,2,1,2,1,2,1,2,2,2,2,2,1,2,2,2,1,2,2,2,1,2,2,1,2,3], 266140 conflicts, 1 closed set(s) tried, 13.50s 
+1LB---_1RC1LD_0RD0RC_1LA0LB lrnB: NO RANK: 17 levels, dimensions [1,2,1,2,1,2,1,2,1,2,1,2,1,2,1,2,1], 289441 conflicts, 1 closed set(s) tried, 15.72s error: 1LB---_1RC1LD_0RD0RC_1LA0LB: no rank found 
+DONE
