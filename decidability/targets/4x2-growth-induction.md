@@ -169,9 +169,14 @@ exists on the real calls and every key's real growth is at most 2:
 - K = 5, N = 14: 10 of 221 keys at 4 (`B` and `D` keys).
 - K = 7, N = 15: 16 of 899 keys at 4.
 
-Also `---0LB_0LC1LC_1RD0LA_1RC0RD` L (K = 3, 5: `B:|1`, `B:1|1`, `B:11|4`,
-... at 4 against a real 2) and `---1LB_1RC1LD_1RD0RB_0LA0LB` L (K = 3: 6 of
-44 keys at 2 against a real 1). So the pumping is not a long cycle that a
+The same on every one of the 6 sides whose whole-visit growth stays
+bounded in §1 (K = 3, N = 12 to 14): `---1LB_1RC1LD_1RD0RB_0LA0LB` L (6 of 44
+keys at 2 against a real 1), `---0LB_1LB0LC_1LA0RD_1RD1RC` R (9 of 47, `C:11|1`
+at 2 against 1), `1LA0RB_1LC1RA_0LD---_0LA0LC` R and
+`1LA0RB_1LC1RA_0LD---_1LA0LC` R (4 keys each, `B:111|1` at 4 against 2),
+`1LA0LB_0LC---_0RA1RD_1LD0RC` R (4 of 42, `D:10|1` at 1 against 0), and on
+`---0LB_0LC1LC_1RD0LA_1RC0RD` L (K = 3, 5: `B:|1`, `B:1|1`, `B:11|4`, ... at
+4 against a real 2). So the pumping is not a long cycle that a
 finer key might break: one step of the cell process, with the true per-key
 bounds, already adds two growths that never happen together.
 
