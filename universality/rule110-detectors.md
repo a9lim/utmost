@@ -175,3 +175,26 @@ is wide on the very first quiet row, not deep in the battery.
   restricted run it reproduces 26,288,846 nodes, 22,030 survivors (14,289
   with every entry used), 0 candidates, in 215 s on 2 threads.
 
+- **`D1 = 1LD`, `D0 ≠ 0RA`, all else free [ran]** (`SKIP=D0=0RA`, a
+  `detsearch2` option that drops a searched branch): 4,385,246,957 nodes,
+  3,264 surviving machines (2,246 using every entry), **0 candidates**
+  (376 s, 4 threads). These are real alternatives, not junk: `D0 = 1LA`,
+  `A0 = 0RA` turns by growing a pad of `0` cells on the left every round.
+  With the `D0 = 0RA` run: **every machine with `D1 = 1LD` is closed**,
+  4.6G nodes, 29,357 survivors, 0 candidates.
+- **`D1 = 0LD` [open].** It blanks every `0` cell on the first walk (the
+  first visit to a `0` cell after the pass is `D` moving left). After
+  that, the pass of the next round stops at the first blank for good: a
+  free entry can never drop `A`, `B` or `C` back onto a cell symbol away
+  from the left end, and `D` cannot change a `1`/`2` cell's value. So
+  such a machine has to run Rule 110 for the rest of the round on blanks
+  and `3`s through `A0 B0 C0 A3 B3 C3`, with `B0` and `C0` also turning at
+  the true right end, padding with `1`s to the right to look past runs of
+  blanks. I could not rule that out by hand. The estimator puts this
+  subtree at about `2 × 10^10` nodes (it read 2× low on `D1 = 1LD`: 2.3e9
+  against 4.6e9), so about 4–8 × 10^10, 1–2 CPU-hours at the 1.2e7
+  nodes/s of 4 threads here. Every estimator probe in it dies in round 1
+  of the first quiet row. That is more than the Mac's share tonight, and
+  jobe was at load 58 on 24 cores at 01:10. Command:
+  `detsearch2 battery_44_0011.txt 8 "............_............_............_...0LD......"`.
+

@@ -120,8 +120,15 @@ impl S {
             return out;
         }
         let top = std::cmp::min(self.m, maxq + 2);
+        // SKIP="D0=0RA,..." drops options already searched as their own subtree
+        static SKIP: std::sync::OnceLock<String> = std::sync::OnceLock::new();
+        let skip = SKIP.get_or_init(|| std::env::var("SKIP").unwrap_or_default());
         for q2 in 0..top { for w in 0..self.n { for d in 0..2 {
             if s != 0 && (d == 0 || q >= 3) && self.val[w] != self.val[s as usize] { continue; }
+            if !skip.is_empty() {
+                let tag = format!("{}{}={}{}{}", b"ABCDEFGH"[q] as char, s, w, if d == 1 { 'R' } else { 'L' }, b"ABCDEFGH"[q2] as char);
+                if skip.split(',').any(|x| x == tag) { continue; }
+            }
             out.push(((w as i32) | ((d as i32) << 4) | ((q2 as i32) << 5), std::cmp::max(maxq, q2)));
         }}}
         out
