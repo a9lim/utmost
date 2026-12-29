@@ -152,3 +152,9 @@ all empty [ran]:
   outside the family: designs whose tape never returns to a configuration
   of a fresh start (junk that accumulates), non-unary encodings, or rounds
   slower than `4 V²`.
+- Prior-art check (Grok, X and web, 2026-12-28) [read, not verified]: no
+  halting exact `3x+1` machine posted at `(2, 6)`, `(2, 5)`, `(3, 3)`,
+  `(6, 2)` or `(5, 2)`. Madison (`@bnuuybrained`) posted her `(4, 3)`,
+  `(3, 4)`, `(2, 7)` on 2026-12-27 and wrote that `(6, 2)` "feels"
+  possible; no machine. bbchallenge forum hits are Collatz-like cryptids,
+  not exact simulators.
