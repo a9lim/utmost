@@ -52,14 +52,14 @@ every tape.
    the spacing lane's reader leaves on the wrong side: its `A` leaders
    would have to cross the ROM.
 
-**What's left [open].** Packets of three or more members that the
-closure doesn't reach. Near-field clusters beyond pairs (3-char scans
-sampled only). A `B` source that recedes from the tape fast enough, which
-none known does. Two by-products may matter elsewhere. A tight pair
-`(245, 49)` turns a `Bw10` into `Aw12 A A`, sends nothing left and leaves
-its left char exactly in place (the right one moves 448/14): a `B → A`
-reflector, the opposite direction to the map lane's reflector search. A pair `(273, 21)` passes a `Bw10` unchanged and emits
-7 `A` units.
+**What's left [open].** Packets of three or more members that the closure
+doesn't reach. Near-field clusters beyond pairs (3-char scans sampled
+only). A `B` source that recedes from the tape fast enough, which none
+known does. Two by-products may matter elsewhere. A tight pair `(245, 49)`
+turns a `Bw10` into `Aw12 A A`, sends nothing left and leaves its left
+char exactly in place (the right one moves 448/14): a `B → A` reflector,
+the opposite direction to the map lane's reflector search. A pair `(273,
+21)` passes a `Bw10` unchanged and emits 7 `A` units.
 
 ## Log (appended as work proceeds)
 
