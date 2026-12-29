@@ -614,6 +614,35 @@ Logs: [`decidability/targets/4x2-structure.md`](../decidability/targets/4x2-stru
   right through the regular part `(1110)*110` or `(011)*` and absorbed at
   the right end. With the halters lane's five, that makes eight holes whose
   rank is blocked only at the frontier.
+- **A sides, round two** ([`4x2-aside2.md`](../decidability/targets/4x2-aside2.md)):
+  no closures, but the obstacle is located. Over each machine's evtc closed
+  set, with a frontier exempt (`--exempt 'ABCD:.*[0]'`, `'ABCD:[0].*'` or
+  both, `--sweep`, 20 s), 43 of the 55 A/AT holes rank: 25 with the right
+  frontier, 17 more with the left, and one only with both. So on 43
+  machines tiny automata rank everything between two frontier visits
+  (`---0LB_1LB0LC_1LA0RD_1RD1RC`: 5 levels over 5 × 5 side states, 0.7 s),
+  and what is missing is the hypothesis `hE` of
+  `machineDecidedBy_of_rank_exempt` alone, that the frontier is visited
+  finitely often (per machine: `4x2-aside-exempt.tsv`). On most of them
+  visits grow with the start, as a counter's; on six they stay small (2 to 8
+  up to 64 cells). A Descent count over the closed set times end windows
+  has bad cycles on every machine up to 9.4M classes (a window state stands
+  for two tapes, and stepping back out of it writes a 1 the machine never
+  wrote), and learned visit counts never close. On kind 2 (gliders) the
+  round map is exact and the open step is a regular set of processed words
+  that extension rounds land in (§5).
+- **Content measures** ([`4x2-content.md`](../decidability/targets/4x2-content.md)):
+  no closures on the seven T-side counters. Each counts in a numeration
+  (six in binary with no `00`, one in two-cell digits), and its other
+  visits are compositions of the successor with the visits themselves; on
+  M1 `---1LB_1RC0LB_0RB0LD_1LA0LD` the recursion nests, `D(φ(D(D v)))`
+  in the shape of McCarthy's 91, with outputs up to about 4.26v. No digit
+  pattern gives a rank (219 tries). D's value with its near-end run of 1s
+  stripped falls on all 13,070 call edges up to 16 cells and misses 22 at
+  23. The outcomes of the non-successor visits are not regular, and their
+  visit times are not weighted-automaton functions (Hankel ranks grow), so
+  what is left is a hand proof of the recursion per machine, as for
+  `CounterC`. Nothing Collatz-like: no residue branching.
 - **Next steps:**
   1. Settle the holes (282 in the class theorem, 108 once the 174 of the
      refine, counted-run, tail, growth, escape, everywhere, sweep, counter,
