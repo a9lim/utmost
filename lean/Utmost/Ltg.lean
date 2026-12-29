@@ -242,6 +242,16 @@ theorem step_at {G : List Edge} (k : Nat) (hk : k < G.length) (y : List Nat) {s 
     (ht : (G[k].dst, G[k].dargs.map (·.eval (fun i => y.getD i 0))) = t) : Step G s t :=
   ⟨G[k], List.getElem_mem hk, _, hs.symm, ht.symm⟩
 
+/-- `ltg_edge k y [G, l₁, …]` proves a goal `Step G s t` by edge `k` of `G` at the values `y`
+    (`step_at`), closing both state equations by `simp +arith` with `Aff.eval`, `dotL` and
+    the given lemmas, which name the graph's definition and the abstraction's equations. One
+    such line per case is the usual shape of an abstraction lemma's step. -/
+syntax "ltg_edge " num ppSpace term:max " [" Lean.Parser.Tactic.simpLemma,* "]" : tactic
+
+macro_rules
+  | `(tactic| ltg_edge $k $y [$ls,*]) =>
+    `(tactic| (refine Utmost.Ltg.step_at $k (by decide) $y ?_ ?_ <;> simp +arith [Utmost.Ltg.Aff.eval, Utmost.Ltg.dotL, $ls,*]))
+
 /-- Induction along a graph with no infinite path. Objects of any type are abstracted by
     `α`; if each object's property follows from the property of every object whose
     abstraction is one step on from its own, every object has the property. With objects the

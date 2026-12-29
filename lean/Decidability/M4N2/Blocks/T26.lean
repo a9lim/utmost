@@ -543,8 +543,9 @@ def Fr.P : Fr → Prop
   | .fs p a g => ∀ y, Fc p a g = some y → R (strip3 y)
   | .fd x w p a g => ∀ y, Fc p a g = some y → R ((x + 4) :: (w ++ y))
 
-/-- Edge `k` of the graph, at the values `y` of its variables. -/
-local macro "edge " k:num y:term : tactic => `(tactic| (refine Ltg.step_at $k (by decide) $y ?_ ?_ <;> simp +arith [Term.T26Visit.graph, Ltg.Aff.eval, Ltg.dotL, Fr.abs, cells, cells_append]))
+/-- Edge `k` of the graph, at the values `y` of its variables (`Ltg.ltg_edge`). -/
+local macro "edge " k:num y:term : tactic =>
+  `(tactic| ltg_edge $k $y [Term.T26Visit.graph, Fr.abs, cells, cells_append])
 
 /-- The abstraction lemma: every step of a frame is an edge (numbered as in `t26.ltg`). -/
 theorem fr_step : ∀ x : Fr, (∀ x' : Fr, Ltg.Step Term.T26Visit.graph x.abs x'.abs → x'.P) → x.P
