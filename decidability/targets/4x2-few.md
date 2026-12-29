@@ -486,3 +486,47 @@ windows such as `(6, 2, 2, 3, 2, …)` that return without crossing 9. (2) A fre
 part at every pass (`wlemma.py`, `wclosure.py`) also lets the frontier drift (windows to −15 and
 beyond), though every pass after the first still crossed 9 in that test. What keeps real chains
 short is that the right part is used up: a model of the right part has to remember it.
+
+### #11: a chain is finite if non-record passes don't come in threes [hand, ran]
+
+Call the reach `t_k` of the pass from visit `k` (its rightmost cell, which is also its highest
+changed cell: every R-sweep ends by erasing the 1 it turns on) a **record** if it exceeds every
+earlier reach, and write `M_k` for the running maximum.
+
+- **Records are finite in number [hand].** By few5's step potential (above), for a fixed cell
+  `P` the integer `Ψ_P` never rises and falls at every step at a cell `≥ P`, and it is bounded
+  below while the run is unsettled, so only finitely many passes reach `P`. Every record after
+  the first reaches past `P = t_0`. So a chain has finitely many records, and an infinite chain
+  has `t_k → −∞`.
+- **So a bound on consecutive non-records finishes #11.** If at most `K` returning passes in a
+  row stay at or below the running maximum, a chain with infinitely many returns has
+  infinitely many records, a contradiction. In Lean this is a lexicographic measure:
+  (`Ψ_{t_0}`, non-records left in the current streak).
+- **`K = 2` in every run seen [ran].** `runs.py`: 200,000 random 24-cell words, longest streak
+  2 (5 words, all of the family `0 1^{11} 0^5 …`); 20,000 of 40 cells and 6,000 of 80, at most 1
+  (`nonmax.py`); exhaustively to 18 free cells, one streak of 2 (`011111111111000001`, reaches
+  `8, 9, 24, 23, 19`).
+- **A non-record pass is a cascade of `B`/`D` signals with no launch [ran, hand].** The visit
+  windows `[f_k + 5, M_k]` (the gap list, then `|` and `M − (last 1)`) that lead to one, and the
+  window after it, over all the runs above. Each is a clean rewrite of the prefix up to the first
+  odd gap, with the rest kept:
+
+  | before | after | next pass |
+  |---|---|---|
+  | `(6, 5 \| 1)` | `(2, 3, 2, 3 \| 2)`, at `f − 2` | halts |
+  | `(10, 5 \| 1)` | `(6, 2, 2, 3 \| 2)` | ends or record |
+  | `(6, 3, 2, x \| 1)`, `x = 2..5` | `(10, 2, x + 1 \| 1)` | ends |
+  | `(6, 5, 2, x \| 1)`, `x = 2, 3` | `(2, 3, 2, 3, 3, x \| 1)` | halts |
+  | `(10, 5, 2, x \| 1)`, `x = 2, 3` | `(6, 2, 2, 3, 3, x \| 1)` | ends |
+  | `(6, 2, 2, 3, 2, x \| 1)`, `x = 2, 3` | `(2, 3, 2, 3, 2, 3, x + 1 \| 1)` | halts |
+  | `(6, 11 \| 1)` | `(2, 3, 2, 3, 2, 2 \| 2)` | halts |
+  | `(10, 11 \| 1)` | `(6, 2, 2, 3, 2, 2 \| 2)` | non-record, to `(2, 3, 2, 3, 2, 3, 3 \| 2)`, halts |
+
+  The windows after a record all have tail `| 1` (the reach cell is 0, the cell left of it 1).
+  Their first gap is `2, 6, 10, 14` or `18` (`imgs.py`; `(4j + 2, …)` and `(2, 3, …)`, as the
+  tower predicts). Non-records come only from windows whose first odd gap closes a prefix
+  `(4j + 2, odd)` or `(6, 2^i, 3, …)`. From `(2, 3, 2, …)` every pass halts (above), and from
+  `(10, 2, …)` and `(6, 2, 2, 3, …)` the cascade has to launch, and the launch goes past `M`.
+- **What is open [open].** A paper proof of the streak bound needs the set of windows a record
+  can leave, which is a statement about the cascade over an arbitrary `U`. The table above is
+  the target. No proof of it yet, and no Lean.
