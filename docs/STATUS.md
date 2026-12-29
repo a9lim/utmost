@@ -545,6 +545,20 @@ Logs: [`decidability/targets/4x2-structure.md`](../decidability/targets/4x2-stru
   under a prefix (`---1LB_1LA0LC_1LA0RD_1RC1RD` L writes `(101)^k` over a
   region that counts), AT sides dominated by gliders, and bounded walks
   whose set of words that take a step isn't regular.
+- **Bouncers and guesses** ([`4x2-guess.md`](../decidability/targets/4x2-guess.md)):
+  no closures. The rank format already carries a nondeterministic guess
+  (an ℕ-weighted side automaton is a sum over runs, and a rank against a
+  cone of guesses is an ordinary level of higher dimension in another
+  basis), so what limits it is the search and classes that lump different
+  tapes. On the clean bouncer `0LB---_0LC0RD_1LD1LB_1RB1LA` the count of
+  walls (adjacent equal cells) plus a local potential never rises, which
+  the LP finds as a first level strict on 1,432 of 3,166 transitions; a
+  second level for how far each wall still has to travel is missing. The
+  near misses (14 to 42 transitions left) fail on lumped classes, not on
+  missing levels. New diagnostics: `UTMOST_RANK_PARTIAL=FILE` writes the
+  closed set and the levels found when there is no full rank, and
+  `UTMOST_RANK_SIDES=FILE` refines the closed set by given side automata
+  (`docket4x2/gsides.py`; `docket4x2/lplevels.py` is the LP level finder).
 - **Next steps:**
   1. Settle the holes (282 in the class theorem, 111 once the 171 of the
      refine, counted-run, tail, growth, escape, everywhere, sweep, counter,
