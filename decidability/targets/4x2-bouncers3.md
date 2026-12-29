@@ -10,12 +10,17 @@ frontier class halts or enters the closed set):
 0LA1LB_1RC0LA_0LA0RD_1RB---   M1's sibling, a second (01) regime (bouncers2 §2)
 ```
 
+Where they stand: M6 is proved (`Bouncers/B6.lean`, §1.4) and M3 is proved
+(`Bouncers/B3.lean`, §2.5), both in `BouncersBatch` and `4x2-bouncers-proved.tsv`. The
+sibling is open: it has a measure (§3.3), but its wall-regime bounce is not in Lean (§3.4).
+Scratch for the sibling: `.../scratchpad/sib/`.
+
 Marks: [ran] measured, [hand] by inspection or argument, [read], [lean], [open], [dead].
 Scratch: `/private/tmp/claude-501/s/108434598446/scratchpad/b3/`.
 
 ## Collatz watch
 
-None seen so far.
+None seen. All three are bouncers with a lexicographic measure.
 
 ## 1. M6 `0LB---_1LC0RD_1LD0LD_1RB1LA`
 
