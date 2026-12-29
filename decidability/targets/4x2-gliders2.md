@@ -160,3 +160,157 @@ left. Not pursued further here.
 - **Ordinal.** The descent is a lexicographic one on words that grow at the right; any
   termination measure has to see the E1 count, which grows with the input, so no rank over a
   bounded set of tape features does (§2's dead ends are consistent with that).
+
+## gliders3 lane (2026-12-29): MacroE0, MacroE1, MacroE
+
+The second lane on T20 `1LA0RB_1LC1RA_0LD---_1LA0LC` and T19 `1LA0RB_1LC1RA_0LD---_0RA0LC`.
+Scripts in `decidability/docket4x2/gliders3/` (`t20cells.py`, `t20stk.py`, `t19cells.py`,
+`t19stk.py`, `dfs.py`, `streak.py`; each says how to run it). Probes marked *scratch* below were
+one-off scripts that weren't kept.
+
+### 8. Mc as two stacks of gaps [hand] [ran]
+
+Write a turn `Tn l R` as two lists of naturals: `L` the gaps (zeros) between consecutive 1s left
+of the turn cell, nearest first, and `R` the same to its right (`R = ()` nothing right of the
+turn; `R = (0)` the wall 1 adjacent, E0). `L = (1^m, k, g, ...)`: `m` pairs `10`, then the gap
+`k` to the far 1, then the gap `g` beyond it. `Mc`'s rules become:
+
+```
+H   (1^m, 0, ...)                -> halt
+Lc  (1^m)  (blank beyond)        -> left cycler
+O   (1^m, 2b+3, g, ...), R       -> (1^(b+1), g+1, ...), (2m) ++ R
+E   (1^m, 2a+2, g, ...), R       -> Z(R) with base B = (2m+2, 1^(a-1), g+1, ...)   (a >= 1)
+                                                     B = (2m+2+g, ...)              (a = 0)
+    Z: pop pairs (0, r) off R into C = (r+1, ...) (last popped nearest), then
+       R = ()        -> (1) ++ C ++ B, ()        a turn on the blank: the wall moves (E1)
+       R = (r>=1,..) -> (1) ++ C ++ B, (r-1, ..)
+       R = (0)       -> right glider
+Cyc (1, 4, ...), ()              -> wall cycler
+```
+
+(a missing `g` is blank: `g+1` and `2m+2+g` are then blank too). `gliders3/t20stk.py` runs this
+and agrees with a cell-level run of the same macro steps (`gliders3/t20cells.py`) on fate and
+number of steps over 20,000 random starts of 1-40 cells, and `t20cells.py` agrees with
+gliders2's `t20mc.py` on 3,000 [ran]. Observations in this form [hand]:
+
+- Every push from a turn other than the very first is `2m` with `m >= 1`, because each turn after
+  an O or E step has `L = (1, ...)` or `(1^(b+1), ...)`. So the zeros of `R` come only from the
+  start (`R = (0)` at E0) or from decrements.
+- Processed entries of `L` are all `>= 1` (`1`, `g+1`, `2m+2`, `r+1`); only junk has `0`s.
+- The wall moves only when a Z pass empties `R`. At E1, `L = (1^m, k, g, ...)` with `m >= 1`, and
+  - `k = 2a+2, a >= 1`: E1 with `(1, 2m+2, ...)`, then E1 with `(1, 4, ...)`: the wall cycler;
+  - `k = 2`: E1 with `(1, 2m+2+g, ...)` at once;
+  - `k` odd: an excursion with `R = (2m)` at the bottom, which returns to E1 only through a Z pass
+    that pops `(0, 2m)` last, so the next E1 has `L = (1, 2m+1, ...)`.
+- The glider `(1, 4, G, ...)` eats a top entry `r >= 1` of `R` one cell a step (`G += 1`); at `(0, r2)`
+  it leaves `(1, r2+1, 4, G+1, ...)`. If `r2` was a push (even), the next two O steps put `r2`
+  back and push a `2`: `(1^(r2/2), 5, ...)`, then `(1, 1, ...)` with `R = (r2, 2, ...)`.
+
+### 9. Excursions, read prefixes and wakes [hand] [ran]
+
+An *excursion* is the run from one E event (`R = ()` or `(0)` at a turn) to the next. Each is
+finite: the width is fixed inside it (the wall moves only at its end) and every step lowers the
+tape lexicographically (§4). So `MacroE0`/`MacroE1` say exactly that there are finitely many
+excursions.
+
+An excursion from `(L, R)` reads entries of `L` as `k` down to some depth; call the entries down
+to the deepest one read its *read prefix* `P`. The entry after `P` is at most bumped (`g+1`) or
+merged (`2m+2+g`), never read, so the excursion and its result depend on `P` alone, and its
+result is `Q ++ (bumped next entry) ++ (rest of L untouched)`. Call `Q` the excursion's *wake*.
+Since `L` is processed cells above junk, an excursion that reads into the junk has the whole
+processed region inside `P`, so after it the processed region is exactly its wake.
+
+**Streaks** [ran]. After an excursion that returns (reads exactly `P`, wake `Q`), call the number
+of further excursions that return inside `Q` its *streak*; the excursion after them reads new
+input (past `Q`) or ends the run. Over every read prefix, both E forms, with a sentinel entry
+after `P` marking the boundary (`gliders3/streak.py t20 W`):
+
+- to 20 cells, streaks are 0, 1 or 2, and every streak of 2 ends in `cyc`;
+- at 24 cells, `(0,S) 6588, (0,cyc) 626, (0,glider) 3899, (1,S) 586, (1,cyc) 482,
+  (1,glider) 315, (2,S) 6, (2,cyc) 4350`: six streaks of 2 now end by reading new input, e.g.
+  from `P = (1, 1, 1, 1, 3, 2, 9)` and from `(1, 3, 0, 1, 1, 1, 3, 7)`, the second through
+  `(1, 3, 4, 11, 1)`, `(1, 3, 4, 2, 2, 1, 1, 1, 2)`, `(1, 3, 4, 2, 3, 3, 1) [0]`;
+- at 27 cells, `(0,S) 23920, (0,cyc) 2186, (0,glider) 13788, (1,S) 3055, (1,cyc) 1709,
+  (1,glider) 1784, (2,S) 79, (2,cyc) 14963`: still at most 2 (5m50s);
+- on 20,000 random runs of 40-200 cells (scratch), the processed-only continuation from every E
+  visit made at most 2 wall moves.
+
+A constant bound `B` on streaks would prove both lemmas: each excursion that leaves its
+predecessor's wake reads at least one more input entry, so a run from `n` input gaps has at most
+`(B + 1)(n + 1)` excursions, each finite. For T20, `B = 2` holds over every read prefix to 27
+cells, so it is still the live target; but its clean form (2 only on the way to the cycler) fails
+from 24 cells, the cases that realise it change with the width, and T19's longest streak went
+from 2 to 3 between 18 and 24 cells (§10). A proof of `B = 2` has to work for wakes of every
+shape. If it doesn't hold, what's needed instead is a quantity on wakes that each returning
+excursion lowers and only reading input raises.
+
+What the wakes look like (scratch probes over random runs and read prefixes): their tops are few —
+`(1, S+c)` (the next excursion reads the boundary at once), `(1, e, 1^j)` and `(1, 1, e, 1^j)`
+(even `e >= 4`: case (a), on to the cycler), `(1, 2, 4, 2, ...)` (case (b), then (a)),
+`(1, 2j+1, 4, ...)`, `(1, 1, 2j+1, 4, ...)` and a few more — but the tails below the top are
+varied (the number of wake shapes grows about 1.5x per cell), and some streak excursions read 15
+entries deep. The one non-trivial streak step seen is
+
+```
+(1, 2j+1, 4, 2c+1, t1, ...)  ->  (1, 3, 4, 2j, t1+2, ...)          c = 1
+                              ->  (1, 3, 4, 2j, 2, 1^(c-2), t1+1, ...)   c >= 2
+```
+
+and from `(1, 3, 4, 2j, W)` the next excursion goes `(1,5,2j,W) [2]`, `(1,1,2j+1,W) [2,2]`,
+`(1^j, W1+1, ...) [4,2,2]` into `W`. There a glider round eats the `4`, pops `(0, 2)`, decrements
+the entry below, and two O steps rebuild `(2, 2)` on top: `R = header (4, 2) ++ base`, the base
+acting as a counter (`(2)`, `(2,1)`, `(2,1,1)`, ...) that the turn has to outrun to the boundary.
+Why it always does is the open part; that race is where a proof of the claim has to live.
+
+### 10. T19 as two stacks; both machines to 28 cells [hand] [ran]
+
+T19's `Mc` on gap stacks (`L`, `R` nearest first, the turn's 1 between them; a list ends where
+the tape goes blank). Every turn of a `MacroE` run has `L = (1^m, k, g, X)` with `m >= 1`:
+
+```
+k = 0                     halt              L = 1^m   left
+(1^m, 2c+2, g, X), R   -> (1^(c+1), g+1, X),  (2m-1) ++ R                        [Ev]
+(1^m, 2c+3, g, X), R   -> Z(x = 2m; R) over the base B = (1^c, g+1, X)          [Od]
+  Z(x; ())         -> (1, x+1) ++ B, ()                                          [E: wall moves]
+  Z(x; (r>=1, R')) -> (1, x+1) ++ B, (r-1, R')
+  Z(x; (0))        -> glider
+  Z(x; (0, y, R')) -> Z(y; R') over the base (x+1) ++ B
+cyc: R = () and L = (1, 3, ...)
+```
+
+(`gliders3/t19stk.py`; it agrees with the cell-level macro `gliders3/t19cells.py` on every turn
+of 5,000 random runs, and `t19cells.py` with gliders2's `t19mc.py` on the fates of 3,000.) The `Z` of T19 pops pairs `(r, 0)`; T20's
+pops `(0, r)` because its Z starts one cell further on.
+
+What falls out by hand:
+
+- **Odd `k` at the wall goes to the cycler in at most two steps.** At `R = ()`, Od gives
+  `(1, 2m+1, 1^c, g+1, X), ()`, again odd at the wall, and then `(1, 3, ...)`. So only even
+  `k` at the wall starts a real excursion: `(1^m, 2c+2, g, X), () -> (1^(c+1), g+1, X), (2m-1)`.
+- **Conveyors.** `(1^n, 2n, 2n-1, 2n-1, ..., 2n-1, g, ...)` moves each `2n-1` from `L` to `R`
+  (one Ev step each, the head `(1^n, 2n)` unchanged), and Z moves pairs `(r, 0)` of `R` back to
+  `L` as `r+1`. So stuff travels across the turn and back; "consumption" is murkier than in T20.
+- **Counter.** `(1, 3, x, X), (r, R')` runs `r` Od steps to `(1, 3, x+r, X), (0, R')`, then pops.
+
+Data:
+
+- **Exhaustive to 28 cells, both machines** (`gliders3/dfs.py t20|t19 n`: every input word of
+  at most `n` cells from the exempt starts, as a tree sharing prefixes; the unread rest is a
+  sentinel, expanded only when a step reads or bumps it). Every run ends. Most E visits in one
+  run: T20 5, 5, 5, 7, 7 at `n` = 12, 16, 20, 24, 28; T19 3, 4, 4, 6, 6, 6 at `n` = 10, 14, 18,
+  22, 26, 28. Longest runs at 28 cells: 96 (T20) and 148 (T19) turns. Random T19 runs at 60 and
+  200 cells (scratch) also make at most 6 E visits. So the wall moves only a few times, the
+  count growing slowly with the input, in both machines.
+- **T19's streaks grow.** Over every read prefix (`gliders3/streak.py t19 W`), at 18 cells the
+  longest streak is 2 (on the way to the cycler); at 24, `(0,S) 3456, (0,cyc) 740,
+  (0,glider) 1665, (1,S) 531, (1,cyc) 354, (1,glider) 80, (2,cyc) 1533, (2,glider) 24,
+  (3,glider) 6`; at 27, `(0,S) 8088, (0,cyc) 3171, (0,glider) 5781, (1,S) 3276, (1,cyc) 1888,
+  (1,glider) 1548, (2,S) 2, (2,cyc) 6267, (2,glider) 123, (3,glider) 30`. Three excursions in a
+  wake (of 9 entries, at 24 cells) happen on the way to a glider, and from 27 cells two in a
+  wake are followed by new input.
+
+So T19's streak bound, if it has one, is at least 3 (T20's stays 2 to 27 cells, §9). The data
+support that every run ends, that the wall moves few times, and that the excursions inside one
+wake are few. Either a constant streak bound or a quantity on wakes that returning excursions
+lower would do; the T19 form is the simpler place to look for one: one rule on each side, the
+conveyors and the counter above, and odd `k` at the wall already disposed of.
