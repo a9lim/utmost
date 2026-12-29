@@ -173,3 +173,59 @@ the same as `PQ54`.
 So in every register family I can write down, `(4, 4)` is either short a
 job or runs `IPQ44`'s integrating queue. The `(4, 4)` question for register
 machines is IPQ44's system and its relatives with walls (section 3).
+
+## 3. Where a delete can go, and `IPQ44`'s walls [hand]
+
+Section 2's families all put the delete at the queue's front, next to the
+register. Stated without the families, the choice is narrower than it looks:
+
+- **A sweep can't contract the middle of the word.** A one-sweep round
+  rewrites cells in place, grows at the far end by its chain, and can erase
+  cells only at an end (writing `_`, as the `(4, 4)` `3x+1` machine
+  `Decidability/Collatz/M4N4.lean` erases at the start of its sweep). A
+  delete in the middle either shifts everything beyond it by a cell, which
+  is the integrate-then-difference pair (`PQ54`'s eight bit entries and two
+  turns), or leaves a neutral cell that every later crossing reads, which
+  is `x` (`IPQ44`'s growing gap).
+- **An end is the wrong place for a queue's front.** The far end is the
+  queue's back (the chains write there), so erasing there is a stack, and
+  a periodic program on a stack is a pushdown system with a decidable
+  halt. The start end is where the register is read. Putting the queue's
+  front at the start and the register at the far end means the command
+  is known only at the far end, so the return has to carry it (two return
+  states, eight entries) and the erase has to be done by a state the next
+  sweep starts in: five states. I tried the arrangements with the gap
+  feeding pushes as well (`_ r x q _`, back at the gap); the gap's `x`s are
+  then consumed by pushes and nothing makes new ones. **[dead]**
+- **So at `(4, 4)` the delete is `x`, and the count closes.** Register read
+  `A0 A1 B0 B1` (4), gap `Ax Bx` (2), delete `Dx D0 D1 D_` (4), return
+  `C0 C1 Cx C_` (4): fourteen entries forced, two left for the chains, and
+  only `A B` cross the queue toward its back on bits. That is
+  `register-transfer.md` 4.2's conclusion, reached from the other side.
+
+**Walls.** What the two chain entries can still do is write `x` into a
+token. `4x4-3x5.md` section 7 describes the result (a push integrates
+segments from the front until one is odd, then `D` deletes the front of the
+next segment; even segments alternate, so runs of them count in binary).
+Two observations on top of that one:
+
+- A segment survives integration unchanged exactly when it is `0^k b`
+  (front first): `T w = w` forces every proper prefix to have parity `0`. An
+  all-zero segment is passed by `A` and carries nothing; with only those
+  segments every push reads `π = 0` and the queue is one counter (pushes
+  add a fixed number of cells, deletes take the first bit past the gap),
+  decidable. A segment `0^k 1` stops every push at the wall behind it, so
+  the first odd segment is a barrier that turns pushes into deletes from
+  the segment behind it until that one empties.
+- The data read is then "where is the first odd segment", a position in a
+  run of counters, not a parity of the queue. A periodic program on
+  counters read only by zero tests and that position is a piecewise
+  translation, and the walls give it no residue tests. I didn't find a way
+  to make it compute and didn't run it further. **[open, not promising]**
+
+A variant that seemed worth a look and isn't: let the delete continue the
+sweep (`D0 = x L A`, `D1 = x L B`) so the queue is integrated on every round
+and a delete also pushes. Then no round shrinks the queue unless a token is
+empty (`A_ = _ R C`), and with an empty token the deletes are pushes of
+`tok(π')`, a data-dependent append, not a delete. Neither is upstream's
+`A`/`D` pair. **[dead, hand]**
