@@ -175,3 +175,39 @@ The union, 68 patterns (`../docket4x2/noclosed/---1LB_1RC1LC_0LA1RD_1RB0RB.txt`)
 passes `--closed`'s check: 32x17 side states. Over it, sweep, 30 s: 304
 transitions left with no exemption, 90 with both frontiers exempt, the
 search done in 14 s (where the learnt set left 20,000 at the time limit).
+
+Over the hand set with the stretch sides on top (sweep, 30 s): a rank with
+the right frontier exempt over `b1.1.3.f` (4.3 s, 37x23), `1.3.f` (12 s) and
+`b011.1.2.f` (17 s); with both over those and `b011.1.3.f`. The left alone
+leaves 120 to 1,053. So `---1LB_1RC1LC_0LA1RD_1RB0RB` joins `hE` on its right
+frontier.
+
+### 6. Closed sets from a machine's own orbits: `0LB---_1LC1LB_1RD1LA_1RB0RD` [ran]
+
+Its learnt set is `patched-2` (80x24, 22,727 transitions; 286 left at best
+with both exempt after 106 s). The non-halting runs: evtc's left-moving
+translated cycler (`C:[0]101 1^a ...`, 9 patterns), and a bouncer whose
+left sweep is itself a slow cycler (`C:W 0^a [0]1011 1^b` <->
+`B:W 0^a 101[1] 1^b`, three cells left every nine steps, turning `0`s into
+`1`s), whose right sweep turns the `1`s back into `0`s one a step
+(`D1 -> 0RD`), with a left wall that alternates `1001` and `111` from bounce
+to bounce. Only `b ≡ 2 (mod 3)` gives a clean bouncer (`C:[0]11110 1^b`
+halts within a few hundred steps for `b ≡ 0, 1`); `C:[0]1111011` is the
+smallest.
+
+Writing that out by hand would be long, so two scratch tools do it (now in
+`../docket4x2/noclosed/`, section 8): `bpat.py` runs a seed and writes one
+pattern per configuration, each half-tape cut into maximal runs of given
+blocks and a run of `r >= K` copies written `U^(K + (r-K) mod P)(U^P)*`;
+`bclosed.py` takes evtc's patterns plus the orbits of every span-6 start
+evtc leaves unresolved, then adds the orbit of every stray the exempt audit
+names until `utmost rank --closed` accepts the union. A seed must be small:
+an orbit that starts big never shows the short runs that a pattern's
+smallest instance steps into (`pcheck.py`, a sampled closure check, names
+those).
+
+For this machine, K = 6, P = 6, blocks `0` `1`, the orbits from step 0 for
+40,000 steps: 502 patterns, accepted at once, **14x21 side states**. Over it
+(sweep, 60 s): a rank with both frontiers exempt in 0.3 s, with the right
+alone in 13 s; the left alone leaves 29, none 272. So it joins `hE` on its
+right frontier.
