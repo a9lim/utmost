@@ -192,7 +192,7 @@ finite tape. It rests on `propext` and `Quot.sound`.
     [`4x2-enumeration.md`](../decidability/targets/4x2-enumeration.md)).
   - `M4N2Class` states the class theorem outright once no hole is left.
 
-### Holes closed since the last fold-in: 204 of 282
+### Holes closed since the last fold-in: 205 of 282
 
 Each batch is an emitted library, gitignored under `lean/Generated/`, and
 checked on the Mac by `lake build <Batch>`. Every `_decided` theorem in it
@@ -223,25 +223,26 @@ rests on `propext` and `Quot.sound`. Its machines are listed in
 | `Counters3Batch` | 1 | A binary counter that pairs its digits: an ordinary rank over a hand closed set and run-length sides | [`4x2-counters4.md`](../decidability/targets/4x2-counters4.md) |
 | `Few2Batch` | 0 | #15 reduced to its left frontier's map (`decided_of_frontier`) | [`4x2-few2.md`](../decidability/targets/4x2-few2.md) |
 | `Bouncers2Batch` | 1 | The sibling: a bounce as a two-outcome recursion, and a measure from two lemmas on it | [`4x2-bouncers4.md`](../decidability/targets/4x2-bouncers4.md) |
+| `FewBatch` | 1 | #9, a binary number that falls: a potential that drops at every step, with the frontier exempt | [`4x2-few.md`](../decidability/targets/4x2-few.md) |
 | `BouncersBatch` | 5 | Bouncers that eat garbage: an exempt rank, then by hand the bounce map in zero counts and a measure with the inert units stripped | [`4x2-bouncers2.md`](../decidability/targets/4x2-bouncers2.md), [`4x2-bouncers3.md`](../decidability/targets/4x2-bouncers3.md) |
 | `H6sBatch` | 1 | H6's sibling: an exempt rank, then by hand an inert prefix and a finite table of callee classes | [`4x2-h6s.md`](../decidability/targets/4x2-h6s.md) |
 | `SeasBatch` | 4 | S1, S2, S3 and S4, marks in a sea of one symbol: a rank with a frontier exempt, and by hand the bounce map with an induction (on the marks left for S1, on the length to the last 1 for S4, on junk and defects for S2, on the wall word for S3) | [`4x2-seas.md`](../decidability/targets/4x2-seas.md) |
 | `BinCounterBatch` | 1 | The N binary counter: a rank with blanks exempt, then by hand a glider cycle and an abstract machine on five parts whose lex measure falls each step | [`4x2-bincounter.md`](../decidability/targets/4x2-bincounter.md) |
 | jobe | 3 | The restored search; certificates in `~/scratch/utmost-old/oldrank-certs.txt` | [`4x2-neither.md`](../decidability/targets/4x2-neither.md) |
 
-The batches overlap: the 228 rows of the batch TSVs cover 201 distinct
-holes, and the three from jobe make 204. The fold-in on jobe waits for the
+The batches overlap: the 229 rows of the batch TSVs cover 202 distinct
+holes, and the three from jobe make 205. The fold-in on jobe waits for the
 next free stretch there.
 
-### The 78 left (`data/4x2-holes-left.tsv`)
+### The 77 left (`data/4x2-holes-left.tsv`)
 
-By group (`4x2-holes-groups.tsv`) they are N 19, AT 39, A 11 and T 9.
+By group (`4x2-holes-groups.tsv`) they are N 19, AT 38, A 11 and T 9.
 
 - **Only the frontier** ([`4x2-aside2.md`](../decidability/targets/4x2-aside2.md),
   [`4x2-flat.md`](../decidability/targets/4x2-flat.md)).
-  - On 53 holes, a rank goes through over a closed set once the
+  - On 52 holes, a rank goes through over a closed set once the
     configurations at one or both ends of the tape are exempt
-    (`machineDecidedBy_of_rank_exempt`). That is 38 of the 50 A and AT
+    (`machineDecidedBy_of_rank_exempt`). That is 37 of the 49 A and AT
     holes and 15 of the 28 N and T holes. Per machine: `4x2-aside-exempt.tsv`,
     `4x2-nt-exempt.tsv` and
     `4x2-noclosed-exempt.tsv`, with four changes from the triage, glider and
@@ -272,11 +273,17 @@ By group (`4x2-holes-groups.tsv`) they are N 19, AT 39, A 11 and T 9.
     none is closed ([`4x2-few.md`](../decidability/targets/4x2-few.md));
     653 run-length side tries rank none, the nearest leaving 18. #9
     `---1LB_1LC0RD_0LC1LA_0RB1RD` has a 4-level exempt rank, and three
-    invariants checked to 15 cells (every turn left of the start, 1s only
-    at even offsets right of it, the tape falling lexicographically at each
-    turn) make the cells left of the start a falling number. #5
+    invariants checked to 15 cells make the cells left of the start a
+    falling number; it is now closed in `FewBatch` by that potential
+    (`4·val − κ(q)·2^k`, lower by at least `2^k` at every move, with the
+    head `k` cells left of the start), the left word's length fixed until
+    the run settles, and one parity invariant on the counter to the right.
+    #5
     `1LA0LB_1RC0LA_0RD1RA_1RB---` has a pass map on gap lists and a
-    count of 1s that falls at 4,654 of 4,656 visits. #12's chains are at
+    count of 1s that falls at 4,654 of 4,656 visits; read with its far end
+    most significant, the highest changed cell goes 1 → 0 at all 9,012
+    visit pairs tested, and each return is exactly one cell further left.
+    No step potential exists for it (its visits are unbounded). #12's chains are at
     most three passes, but its first pass reads arbitrarily deep.
   - Of #8, #13–#16 none is closed ([`4x2-few2.md`](../decidability/targets/4x2-few2.md)).
     #15 `---0LB_0LC1LC_1RD0LA_1RC0RD` is reduced in Lean (`Few2Batch`,
