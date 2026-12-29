@@ -104,7 +104,7 @@ if __name__ == '__main__':
         u = tuple(head.split(' => ')[0].split())
         pure = words[-1] == list(u)
         key = (u, tuple(map(tuple, words)))
-        if key in seen:
+        if key in seen or 'W' in u:     # W is the right edge of the row, not a glider
             continue
         seen.add(key)
         steps = steps_of(words)

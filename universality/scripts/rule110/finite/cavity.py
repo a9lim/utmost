@@ -16,9 +16,12 @@ python3 -I cavity.py BASE.pkl COMP.pkl ca z
 
 The coset's width parameter is z2 (the first meeting's distance from the
 C3, printed, is linear in z2); z1, z3, z4 move nothing that matters (the
-period of A, and joint shifts that keep every class).  Found: 6 +
-v_3(z2) bounces of the C3 (each moves it 50 cells left), the cavity
-shrinking by about 3 a bounce; z2 = 0 repeats for ever but is acausal.
+period of A, and joint shifts that keep every class).  Found: the first
+meeting is 2,916 |z2| + 11 cells right of the C3; a turn takes z2 to
+2 z2 / 3 (the cavity shrinks to 2/3), which stays on the coset exactly
+when 3 | z2, so the C3 bounces 6 + v_3(z2) times (each moves it 50 cells
+left) before the classes drift and it ends in B E1 C1 or E1 C2.  z2 >= 0
+is acausal (z2 = 0 repeats for ever in the any-order model).
 """
 import os
 import sys
@@ -78,9 +81,21 @@ if __name__ == '__main__':
                 cur = cur[:i] + p + cur[i + 2:]
             tm = cycles.meet(m, 'A_w4n12', word[1][1], 'Ebar', word[2][1])
             xw = float(word[1][1][1] + (tm - word[1][1][0]) * m.vel('A_w4n12'))
+            # the cavity's width at every turn: distance of each A_w4n12 + Ebar meeting from the C3
+            widths, cur = [], [(nm, v) for nm, v in word]
+            for _ in range(n):
+                cand = [(cycles.meet(m, cur[i][0], cur[i][1], cur[i + 1][0], cur[i + 1][1]), i)
+                        for i in range(len(cur) - 1) if m.approaching(cur[i][0], cur[i + 1][0])]
+                tm, i = min(cand)
+                c3 = [o for o in cur if o[0] == 'C3']
+                if (cur[i][0], cur[i + 1][0]) == ('A_w4n12', 'Ebar') and c3:
+                    widths.append(int((cur[i][1][1] + (tm - cur[i][1][0]) * m.vel('A_w4n12'))
+                                      - (c3[0][1][1] + (tm - c3[0][1][0]) * m.vel('C3'))))
+                cur = cur[:i] + m.fire(cur[i][0], cur[i][1], cur[i + 1][0], cur[i + 1][1]) + cur[i + 2:]
             print('z2 = %d: first meeting %.0f cells right of the C3; %d events, %d C3 bounces, %s, %s' % (
                 int(zs), xw, n, bounces, end, 'causal' if ac is None else 'ACAUSAL at event %d' % ac),
                 flush=True)
+            print('    widths per turn:', widths, flush=True)
         else:
             vA, vE = word[1][1], word[2][1]
             tA0 = int(vA[0] + (0 - vA[1]) * Fr(3, 2))      # A leaves the C3

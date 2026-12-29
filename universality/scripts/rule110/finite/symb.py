@@ -158,18 +158,27 @@ class Symb:
         return [Obj(nm, (v[0] + t0[0], v[1] + t0[1]), At) for nm, (n, v) in zip(names, out)]
 
 
-def explore(sy, word, cap=10 ** 6, mark=None):
+def explore(sy, word, cap=10 ** 6, mark=None, maxd=None):
     """Every derivation of `word` (list of Obj, shared parameter) in every
     order, over every parameter value.  Returns stats: nodes, longest
     derivation, most `mark` firings on one derivation, exits by pair,
-    end type-words, capped."""
+    end type-words, capped.  With `maxd`, a branch that reaches depth maxd
+    is cut there and counted in `deep` (the first one kept in `deep_path`,
+    its type-words), and the search goes on with the others."""
     m = sy.m
-    stats = dict(nodes=0, depth=0, marks=0, exits=Counter(), ends=Counter(), capped=False)
+    stats = dict(nodes=0, depth=0, marks=0, exits=Counter(), ends=Counter(), capped=False,
+                 deep=0, deep_path=None)
+    path = []
 
     def go(w, d, marks):
         stats['nodes'] += 1
         if stats['nodes'] > cap:
             stats['capped'] = True
+            return
+        path[d:] = [' '.join(o.n for o in w)]
+        if maxd is not None and d >= maxd:
+            stats['deep'] += 1
+            stats['deep_path'] = stats['deep_path'] or list(path)
             return
         stats['depth'] = max(stats['depth'], d)
         stats['marks'] = max(stats['marks'], marks)

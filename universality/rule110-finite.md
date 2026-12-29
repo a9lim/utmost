@@ -296,42 +296,119 @@ as the lanes above made them (`fullcat.py`, `compounds.py`, `families.py`).
   `F`: `C2 Ebar F`, `Ebar C2 F`, `C3 Ebar F`, `F C2 F`, `F A_w12n13 F`,
   `F B_w10n7 C2`, `G1 C2 F`. So the map's "all loops run through one core"
   was an artifact of the search.
-- **The `C3` cavity is real, shrinks by 3 per bounce, and lives
-  `7 + v_3(z)` bounces [ran, CA + phase-exact].** On the cosets where the
-  3-cycle repeats, one free parameter `z` sets the cavity's width (about
-  `2,916 |z|` cells); the other three are symmetries. Followed in time
-  order with exact world lines (`cavgeo.py` in the lane's scratch, a
-  one-redex chain, so order is forced), every event is causal for `z ≠ 0`
-  and the number of bounces is exactly `7 + v_3(z)`, the 3-adic valuation:
-  `z = -3^k` gives `7 + k` bounces for `k = 0..11`, ending in `B E1 C1` or
-  `E1 C2`. In Rule 110 itself (`st.Field`, the whole row) `z = -1, -2, -3,
-  -9` bounce with the `C3` stepping 50 cells left each time and end in the
-  predicted products, `z = -9` two bounces longer than `z = -1`. Each
-  bounce the cavity shrinks by a factor of about 3 and the phase condition
-  for the next bounce is one more factor of 3 in `z`: a 3-adic odometer.
-  `z = 0`, the 3-adic limit, repeats for ever in the any-order model, with
-  `(240, -50)` as the common translation per turn, but it is acausal (the
-  `A_w4n12` would meet the `Ebar` 12 cells from the `C3`, before the
-  `Bbar_w10n19` that makes them exists).
 - **The `G1` cavity, which would grow, dies [ran, exact].** With `G1` as
   the left mirror (moving left at `1/3`, faster than the `F`/`Ebar`
   mirror) the cavity would widen each turn, the Durand-Lose shape. 8
   cosets complete one turn, none completes two, over every placement.
-- **The 59 loops under phases [ran, exact]** (`finite/cycles.py`, 1 s).
-  Each loop's path is a constraint (every step's class must give that
-  step's products); following it with every relative placement of its seed
-  free leaves the cosets of placements on which it runs. 55 of the 59 have
-  no placement at all for one turn. `C2 Ebar F`, `F A_w12n13 F` and the
-  `G1` cavity run one turn on 1, 2 and 8 cosets and none runs two. Only
-  the `C3` cavity (two rotations of one 3-cycle) survives: 2 cosets at
-  every turn tried, which is the 3-adic odometer below.
-- **The `C3` cavity in full [ran, CA + phase-exact]** (`finite/cavity.py`).
-  On its coset the first `A_w4n12 + Ebar` meeting is `2,916 |z2| + 11`
-  cells right of the `C3` for the width parameter `z2`; `z2 > 0` and
-  `z2 = 0` are acausal (the meeting is left of the `C3`, or 11 cells from
-  it, before the `Bbar_w10n19` exists). For `z2 < 0`, in time order: `6 +
-  v_3(z2)` bounces of the `C3` (each moves it 50 cells left), then `B E1
-  C1` or `E1 C2`. Checked for `z2 = -1, -2, -3, -6, -9, -27, -81, -3^8,
-  -3^11` in the phase-exact model, and for `z2 = -1, -2, -3, -6, -9` in
-  Rule 110 itself, which bounces the same number of times and ends in the
-  same products. A width of `2,916 · 3^k` gives `6 + k` bounces.
+- **Loops under phases [ran, exact]** (`finite/cycles.py`, 1–8 s). Each
+  loop's path is a constraint (every step's class must give that step's
+  products); following it with every relative placement of its seed free
+  leaves the cosets of placements on which it runs. Of the 59 loops from
+  seeds ≤ 3, 55 have no placement for even one turn; `C2 Ebar F`, `F
+  A_w12n13 F` and the `G1` cavity run one turn on 1, 2 and 8 cosets and
+  none runs two. From seeds ≤ 4 (words ≤ 7, depth 10; `loops.py`, 94 s)
+  there are 983 loops; 955 of them avoid the row's edge `W`, and of those
+  579 have no placement, 250 run one turn and no more, and the 116 that
+  run four turns are all the `C3` cavity below with a spectator glider
+  that the cycle never touches. So under phases one type-level loop
+  survives, at every turn tried.
+- **The `C3` cavity: a 3-adic odometer [ran, CA + phase-exact; hand]**
+  (`finite/cavity.py`). The cycle is
+  `C3 A_w4n12 Ebar -> C3 Bbar_w10n19 F -> C3 A_w4n12 A F -> C3 A_w4n12
+  Ebar`: the `A_w4n12` hits the `Ebar` and leaves an `F` and a
+  `Bbar_w10n19`, which goes back to the `C3`; the `C3` absorbs it, steps
+  50 cells left and sends out an `A_w4n12` and an `A` side by side; the `A`
+  turns the `F` back into an `Ebar`, which the `A_w4n12` then hits again.
+  The classes repeat on 2 cosets (`symb.py`, every turn tried); on them
+  one parameter `z` sets the width, the first meeting being `2,916 |z| +
+  11` cells right of the `C3`.
+  - `z ≥ 0` is acausal: the first meeting would be left of the `C3`, or
+    11 cells from it before the `Bbar_w10n19` that makes the pair exists.
+    `z = 0` repeats for ever in the any-order model, translating by
+    `(240, -50)` a turn.
+  - For `z < 0`, in time order with exact world lines (the chain has one
+    approaching pair at a time, so the order is forced and every event is
+    causal): the widths go `2926, 1955, 1307, 875, …` at `z = -1`, and
+    `8758, 5843, 3899, …` at `z = -3`, which after one turn is exactly the
+    run of `z = -2`. A turn takes `z` to `2z/3`, which is on the coset
+    exactly when `3 | z`. Otherwise the classes drift (the `C3 +
+    Bbar_w10n19` class walks from `(0, 25)` to `(0, 39)`), the cavity
+    still a few hundred cells wide, and it ends after a fixed number of
+    further bounces. Count: `6 + v_3(z)` bounces of the `C3`, then `B E1
+    C1` or `E1 C2`, for every `z` in `[-40, -1]`, `z = -3^k` (`k ≤ 11`)
+    and `z = -2 · 3^k` (`k ≤ 7`).
+  - In Rule 110 itself (`st.Field`, whole row, `cavity.py ca`): `z = -1,
+    -2, -3, -6, -9` bounce 6, 6, 7, 7, 8 times, the `C3` stepping 50
+    cells left each time, and end in the predicted products.
+  - So the event count of three gliders is unbounded [hand, from the
+    runs]. For `3^k | z` each of the first `k` turns is the same three
+    local events up to translation, at widths of at least 2,900 cells,
+    where they are isolated. The one close pair, the `A_w4n12` riding
+    behind the `A` into the `F`, is the same pair at the same class every
+    turn, and Rule 110 confirms it at `z = -3, -9`. Induction on `k` gives
+    at least `k` bounces from width `2,916 · 3^k`.
+- **The `G1` cavity dies [ran, exact]**, already above: the left mirror
+  that would make the cavity grow (Durand-Lose's shape) runs one turn and
+  no more, at every placement.
+- **T2: Q1 for a model strictly larger than T1 [ran, exact]** (`lp3.py 2
+  compound base.pkl fam.pkl comp1.pkl compfam.pkl --allow=…`). T2 is T1's
+  33 types plus the compounds `A_w12n21` and `A_w4n12`, 35 types, every
+  approaching pair catalogued: `finite/compfam.py` adds the compounds
+  against the `E^n` and `G^n` families (34 pairs; 1–3 unsettled classes
+  each with `E15` and `G2`–`G7`, which are exits). Order-2 potential
+  over the 1,000 rules (1,295 variables, 69,635 rows): every own term
+  `≤ -1` and every spectator term `≤ 0`, checked in exact rationals, the
+  largest weight `1487504/5061 ≈ 294`. So a clean evolution from `n`
+  objects of T2 makes at most about `147 n²` events. `lp3.verify` now
+  tries several roundings (a denominator limit of `10^4`, the grids 14,
+  84, 420, 2520, then `10^6`), each checked exactly; the first try missed
+  T2 by `3e-8` on one row.
+- **Why Q1 resists past T2 [hand, from the runs].** `T2 ∪
+  {Bbar_w10n19}` contains the cavity. Its type-level SRS has the pure
+  cycle above, so it has no termination proof of any kind. More: any
+  abstraction with finitely many letters (types refined by any finite
+  phase data, any order of events) that over-approximates Rule 110's
+  clean runs is non-terminating, because three-object seeds have
+  finitely many abstract words and unboundedly long real runs (König).
+  The termination measure for the cavity is `v_3` of a distance, so a
+  certificate for a model that contains it has to read distances. Two
+  observations point the same way: phase-exact labellings don't close up
+  (a product's label needs `π_Y(Λ_X) ⊆ Λ_Z`, finer around every
+  production cycle, and the only period-killing linear functionals
+  factor through `Z²/L ≅ Z/14`, the ether phase, which carries no class);
+  and the matrix interpretations stall at 475 core rules (compound model
+  minus the core rule, `d ≤ 4`, 2 bits) and at 95 (base plus `B_w2n8`).
+  A ranking read by a finite automaton from the gaps in base 3 or 6 would
+  fit the odometer **[open, speculation]**.
+- **What the cavity does to Q [hand].** Nothing fatal: every causal
+  placement ends, so it is not a ping-pong engine, and the one perpetual
+  placement is acausal. It does refute a uniform event bound in `n` for
+  any model with these six types (`C3`, `A_w4n12`, `Ebar`,
+  `Bbar_w10n19`, `F`, `A`). The compound model has all six; T2 lacks
+  `Bbar_w10n19`, so in T2 the cavity leaves the model at its first event.
+- **Every three-glider seed of the compound model [ran, exact]**
+  (`finite/sweep3.py 3 100000 60`, 254 s for the last 7,780). All 15,838
+  words of three of its 28 types with an approaching pair, every relative
+  placement, every order of events:
+  - 15,756 complete trees, the longest derivation 29 events (`H G1 E1`).
+  - 56 reach the `C3` cavity, and only there is the tree infinite, along
+    the one nested chain of cosets whose limit is the acausal `z = 0`.
+    Nothing else in them goes past 60 events. The cavity is born from free
+    gliders: `E2 + Bbar_w8n25` gives `C3 A_w4n12 A`, and with an `F` to the
+    right that is the cavity, its width set by the initial distances. For
+    example `C2 Bhat C2 -> E2 C2 A_w12n13 C2 -> E2 C2 F -> E2 Bbar_w8n25 F
+    C1 -> C3 A_w4n12 A F C1`. Rule 110 agrees on one such placement (`C2`
+    at `(0, 0)`, `Bhat` at `(5, -31)`, `C2` at `(4, 222)`): the `C3` is
+    born about 1,250 cells left, bounces twice, and the run ends as
+    predicted (`bornca.py` in the lane's scratch).
+  - 26 pass the cap of 10^5 nodes, every one of them a seed with `H`,
+    `Bhat`, `Bbar` or an `E` family glider whose orders of events multiply
+    (depth at most 50 within the cap, no branch past 60). These are
+    unfinished, not loops.
+  So, within the any-order isolated-event model, three free gliders of the
+  compound model always settle except through the cavity, and the cavity
+  settles at every causal placement.
+- **Left [open].** Q1 for the compound model needs a distance-reading
+  certificate (above). The 26 capped three-seeds need a time-ordered or
+  memoised search. The far-field checks at `P4` and `F4`, and `E3`'s
+  absorbing arrivals enumerated, were not reached.
