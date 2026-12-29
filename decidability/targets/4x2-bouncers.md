@@ -197,3 +197,30 @@ A rank for these would need a level with weights 2^i, a binary value read
 by a weighted automaton (dimension 2: `(1, value)`, `value <- 2 value + bit`),
 which the default shapes can hold, but over garbage on the far side as well.
 Not tried here.
+
+### 7. What does the work: the window, more than the sweep [ran]
+
+`utmost rank --sweep` is now a flag (it was `UTMOST_RANK_SWEEP`), and the
+sweep search's report counts all transitions.
+
+Pass 1 on jobe (all 210 holes, sweep, `A:.*1[0]1.*`, 30 s): 17 ranks.
+Pass 2 (the 193 misses, sweep, the two-cell window `A:.*(01|10)[0](01|10).*`
+then the three-cell window `A:.*(001|010|100|111)[0](001|010|100|111).*`,
+30 s each): 24 more by the time of this check. Of those 41, the same
+search without `--sweep` and with the same pattern (30 s, Mac) finds an
+ordinary rank for 36. Only 5 need the sweep relaxation:
+
+```
+---0LB_1RC1LB_1LD0RB_1LA0LD    33 left without --sweep
+---0LB_1RC1LB_1LD0RB_0LA0LC    72
+---1LB_0LC1LA_1LD0RD_1RC1RB   462
+---1LB_1RC1RD_1LD0RB_0LA1LD   182
+---1LB_1RC1RD_1RD0RB_0LA1LD   186
+```
+
+So the lever on these holes is side automata that know the one, two or
+three cells next to the head on each side, which `utmost rank --refine`
+already had; the sweep rank adds a little. Pass 3 runs the ordinary search
+with the two windows over what passes 1 and 2 leave (`BSWEEP=plain`), since
+the two searches are greedy in different ways and either can find what
+the other misses.
