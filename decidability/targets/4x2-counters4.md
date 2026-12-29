@@ -187,3 +187,32 @@ old counter frozen right of `E'` (`B:110001000[0]011`: break at 0, new engine at
 So the engine only moves left, once per break, and between breaks the counter counts `2^k`
 times with `k` the digits between the break and the engine: what a rank has to pay with a
 level that reads the complement of those digits, reset at the last gap 1.
+
+### 2. T15: parse sides and an LP counter level, first tries [ran]
+
+`counters5/t15lp.py`: side automata of my own, given to the sweep through `UTMOST_RANK_SIDES`
+over `counters4/sets/t15.ctr`, then levels by an LP over weighted features on them
+(`counters5/lpneed.py`: `lplevels.build_level` asking strictness only where `rank::sweep_ok`
+does not allow a frontier finish, and `rank::frontier_level` ported to end the list).
+
+- **Left:** a window of the last `wl` cells, the parity of the next cell to leave it counted
+  from the first 1, and over the cells that have left it, per parity `p`, `c_p` (complement
+  of the `p`-cells as binary digits since the last 1 of the other parity, the break) and
+  `f_p = 2^(their number) - 1`. The window delays the reset: the dance puts a 1 on the gap
+  cell `E-2` for three steps, and an undelayed reset there would lose the digits.
+- **Right:** a window and a parse of the rest: junk, or the alternating run after the last
+  `0 0` (`E-1, E-2`), with `e = 2^j - 1` for its 1s after the first two (the scratch cells
+  `E-3`, `E-5`), so `j` is the trail's digits during a carry or a sweep. The level meant is
+  `comp(v)·K + δ` with, mid-carry, `comp(v) = (2c + 1 - s)(e + 1)` and mid-sweep
+  `c(e + 1) + e` (carried digits read as already cleared), all nonnegative forms.
+- **Alone the parse sides are worse for the sweep** (`wl = wr = 2`: 42 levels, 1,087 needed
+  left, against 125 over run-length sides) and the LP over the features found a level strict
+  on 9 of them.
+- **On real runs** (`counters5/diag15.py`, `realtr.py`: the live class transitions that
+  junk-counter starts take): one junk counter alone ranks (68 of 68, 76 of 76 strict over a
+  long run); a junk counter with the clean engine together with one with the `k = 1` engine
+  `[0]01001` gets 0 of 140 at `wl = 2` and 182 of 182 at `wl = 4` (the `k = 1` engine's
+  scratch cells differ, and a 2-cell window merges its dance with the clean one's). Over 300
+  random junk starts at `wl = 4` only 141 of 1,028: the break events, where the counter
+  restarts on the new grid, raise the complement, so on real runs the counter level needs a
+  level above it that falls at a break.
