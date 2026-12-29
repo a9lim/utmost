@@ -108,3 +108,61 @@ of three implications over `Fin 13 × Fin 2` that it proves one at a time (`dLz`
 implications and the strong-induction hypothesis pulled in `Classical.choice`; the same
 arithmetic as separate lemmas (`mod3_zero`, `fit`, `entry_arith`, `not_two`, `div3_lt`, ...)
 is on `[propext, Quot.sound]`. Bisecting by `#print axioms` on truncated copies found it.
+
+### 3. Run-parse grid over the other seven [ran]
+
+`../data/4x2-growing-grid.tsv`: the 16 pairs of four specs a side (1-runs mod 3, 0-runs mod 3,
+0-runs mod 2, 1-runs mod 2, each with exact small lengths), evtc's closed set, nothing exempt,
+15 s a try, 112 tries, 917 CPU-s. No rank. The fewest transitions left: #34 9 (eight
+configs), #22 11, #29 11, #27 31, #25 26, #30 31, #23 59. #6's pair (`--L 0=3.2,1=0.1
+--R 0=1.1,1=3.2`) at 60 s leaves 41 on #22, its near-sibling.
+
+On #34 the 9 left (`UTMOST_RANK_DUMP`) are a loop through `B:10[0]11`, `C:1[1]11`,
+`D:1[1]01`; runs from there enter the closed right-end cycler (`B:.*0[0]` etc.) after a few
+hundred steps, so nothing is missing from the closed set. Exempting `B:[0].*` alone or
+`D:.*[0]` alone with that pair leaves 8; on #23 62.
+
+### 4. #27 `0LB---_1LC1RD_1LA0RD_1RB0RC`: block building [read, ran]
+
+`A`: 0 → 0LB, 1 halts. `B`: 0 → 1LC, 1 → 1RD. `C`: 0 → 1LA, 1 → 0RD. `D`: 0 → 1RB,
+1 → 0RC. Frontier `C:.*0[0]`. From the frontier `C`, `A`, `B` walk left over the 0-run next to
+the head writing `1 0 1` with period 3, so the state at the first 1 is fixed by the run's
+length `z` mod 3. Visit steps, words as runs from the head (`../docket4x2/growing/rl2.py`):
+
+- `z ≡ 0`: `A` meets the 1 and halts.
+- `z ≡ 1`: the 1-run `b` behind grows and the zeros become blocks, the rest unread:
+  `[0^1, 1^b, R] -> [0^2, 1^(b+2), R]`, `[0^4, 1^b, R] -> [0^1, 1^(b+4), R]`,
+  `[0^7, 1^b, R] -> [0^2, 1^2, 0^2, 1^(b+4), R]`, and from there one `1^4 0^2` block per 6
+  more zeros (`z = 10, 13, 16, 19` checked).
+- `z ≡ 2`: `C` erases the first 1 and the walk right merges `1^b 0^c` into a 0-run; `c = 1`
+  and `c = 4` halt, `c = 3` closes, `c = 2` gives `[…, 0^4, 1^(d+4)]` for `b = 2`, with
+  `b = 1` halting and `b = 3` closing for `z ≥ 5`.
+
+So a visit either reads one run pair or turns a 0-run into `1^4 0^2` blocks, which later visits
+read as `z = 2` and `z = 1`. Mod-3 run classes on both symbols leave 51 to 130 transitions
+(five pairs, 60 s). A closed form over block words is the next step; not reached.
+
+### 5. #29 `---0LB_1RC0LD_0RB1RB_1LB0LA`: a family that counts by threes [read, ran]
+
+`A`: 0 halts, 1 → 0LB. `B`: 0 → 1RC, 1 → 0LD. `C`: passes a cell (0RB, 1RB). `D`:
+0 → 1LB, 1 → 0LA. Frontier `B:[0].*`. Going right, `B` reads every other cell and fills 0s;
+at a 1 the head turns and `D`/`B` walk back, filling odd cells and clearing even ones. On the
+family `(10)^a 1^b` (`../docket4x2/growing/vmap.py`, `CLOSED=BR,CR`):
+
+- `a ≡ 0 (mod 3)`: `(10)^a 1^b -> 0^(2a+3) 1^(b-2)` (`b ≥ 3`), and
+  `0^z 1^c -> (10)^((z+3)/2) 1^(c-1)` (`c ≥ 2`), so `a` climbs 0, 3, 6, … while `b` falls by 3
+  every two visits;
+- `a ≡ 1`: halts for `b ≥ 2`; `a ≡ 2`: `(10)^a 1^b -> 1 0^(4a-1) 1^(b-2)` for `a = 2, 5`.
+
+General words are messier (229 segment families). With #6's pair the 7 transitions left
+(`UTMOST_RANK_DUMP`) all land on the frontier `B:[0]…` or on `C:1[0]1`; exempting `B:[0]0.*`,
+`B:[0]1.*` or `B:[0]00.*` leaves 5. A counter of 1-runs mod 3 times the run classes
+(`../docket4x2/growing/runsides2.py --cR 3`) leaves 19 to 240. Not reached.
+
+### 6. #22 `1LA0LB_0LC---_1LA0RD_0RD1RC` [read]
+
+`A` sweeps left filling 0s; at a 1, `B` halts on a 1 and `C` either goes on left (`C0 1LA`,
+so `1 0 0` read nearest first becomes `0 0 1`) or turns (`C1 0RD`). Going right, `D` passes 0s
+and at a 1 `C` either turns left (`C0 1LA`) or erases and goes on (`C1 0RD`). Visits
+`C:.*01[0]` grow by eating `0001` blocks; the long runs end in the left cycler `A:[0].*`.
+Not read further.
