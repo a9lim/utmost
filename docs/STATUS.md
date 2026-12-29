@@ -287,7 +287,14 @@ By group (`4x2-holes-groups.tsv`) they are N 14, AT 35, A 11 and T 9.
     count of 1s that falls at 4,654 of 4,656 visits; read with its far end
     most significant, the highest changed cell goes 1 → 0 at all 9,012
     visit pairs tested, and each return is exactly one cell further left.
-    No step potential exists for it (its visits are unbounded). #12's chains are at
+    No step potential exists for it (its visits are unbounded: 6 at 28
+    cells). A pass is an exact two-stack system (11 rules), and a
+    "virtual tape" (cells up to the next particle set by its gap mod 3)
+    falls lexicographically from the far end at every macro step, which
+    proves the far-end descent; what's missing is well-foundedness, since
+    the active zone could drift left over cells the run wrote itself (at
+    most one 1 left of the start at every visit would bound it, and holds
+    to 28 cells). #12's chains are at
     most three passes, but its first pass reads arbitrarily deep.
     #4 `1LB---_1LC0LA_1LB0RD_0RB1RC` is closed in `FewBatch`: read in
     pairs from the frontier, each visit clears one 1 from the odd cells
@@ -306,7 +313,13 @@ By group (`4x2-holes-groups.tsv`) they are N 14, AT 35, A 11 and T 9.
     becomes `X 0 (1 0)^j 0 1 0 1` in `15 + 4j` steps without reading `X`,
     so even `k` reaches the glider next visit. Both chain bounds, like
     T20's streak and T22's nested rounds, need a description of what the
-    previous pass leaves behind. #1 and #5 return at most 4 times at 20–80 cells.
+    previous pass leaves behind. #1 and #5 return at most 4 times at 20–80 cells. #1 ranks (59
+    levels, 4.9 s) with only five visit classes exempt,
+    `B:[0]011(01101010|01101101|1010101|10110101|10110110).*`; two enter
+    the closed set at once, one maps to another in 74 steps without
+    reading its tail, and `hE` needs a description of the tails the two
+    long passes (`1010101`, `01101010`) leave behind, the same wall as
+    #11, #12, T20 and T22.
   - Of #8, #13–#16 none is closed ([`4x2-few2.md`](../decidability/targets/4x2-few2.md)).
     #15 `---0LB_0LC1LC_1RD0LA_1RC0RD` is reduced in Lean (`Few2Batch`,
     `decided_of_frontier`) to one map: run-length sides rank it with only
