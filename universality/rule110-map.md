@@ -46,8 +46,8 @@ Where a mark cites a lane, the status is that lane's.
     gun known walks left at `20/77` into whatever it feeds, and a tape in
     its wake locks as escorts.
   - No read found emits more than it eats.
-- **Underneath that: little gets back into a source, but `Ebar`s can
-  switch the front's converter.**
+- **Underneath that: little gets back into a source, and what does is
+  spent on arrival.**
   - The far-field lemma (§2.5, **[hand]**): a signal sent into an
     engine's stream from afar arrives in one of finitely many states
     (a collision class and a phase residue), whatever the distance. So
@@ -65,9 +65,23 @@ Where a mark cites a lane, the status is that lane's.
     - `P4` is not an engine: it is a one-time burst of the transient.
   - So Q3 fails as stated (§4.1). The switch is the first steering of a
     source from afar, by the one signal a left-fed reflector can send back
-    (§2.2). Whether a downstream gadget can aim `Ebar`s at the right
-    residue, and whether a two-state source can be made to compute, is
-    open.
+    (§2.2).
+  - The register is usable once per reflector and then settles (switch
+    lane, `rule110-finite.md` "The switch").
+    - A `G1` is the one catalog object that `E3`'s stream turns into a
+      writing `Ebar`. Its placement mod 12 along `A` picks the residue.
+      One `G1` in a finite row (front, `C2`, `G1`, nothing else) switches
+      `E3` to `(5)` **[ran]**.
+    - The `C1` that `G1`'s conversion leaves creeps back in as an eater and
+      switches `(5)` back to `E3`, so each `G1` is a pulse whose length grows
+      with its distance.
+    - Every object in either stream reaches the converter, vanishes or
+      leaves right **[ran, sampled]**, and arrivals use it up. So a row
+      writes the register finitely often, which is the weaker Q3 that keeps
+      Q standing (§4.1).
+    - A loop that never ends would need an element that sends left-movers
+      more than once and recedes no faster than the converter. No such
+      element turned up.
 - **The obstruction as a conjecture (§4).**
   - *Conjecture Q*: every finite row becomes quiescent, a feed-forward
     chain of periodic engines with only their own streams between them.
@@ -268,8 +282,27 @@ that grows.
   write: `E3 -> (5)` in 2 of 29 states, `(5) -> E3` in every state
   sampled. `F4`'s far field also steers what stands behind it. Engines do
   have ports, and the one signal that works them, `Ebar`, is the one a
-  left-fed reflector sends back (§2.2). Whether that feedback can be aimed
-  and used is open.
+  left-fed reflector sends back (§2.2).
+- *Using the port (switch lane) [ran; hand].*
+  - Neither switch lets the raw stream downstream. A junction is a few
+    `A`-family objects.
+  - An object that the stream turns into an `Ebar` gives its product a
+    residue set by its own placement: moving it by `m A` (mod its period)
+    moves the residue by `m`.
+  - In `E3`'s stream, `C1`–`C3`, `D1`, `D2`, `E`, `F` and `Bbar` all come
+    out in the absorbing classes 52 and 66, since each goes through `A + C1
+    -> F`, `A + F -> Ebar` at `C1`'s single class. `G1 + A -> Ebar + C1`
+    with the `Ebar` in class 80 is the one writer, at 2 placements in 12.
+    The `C1` becomes the divide-by-8 eater. It creeps in at `0.0067` a step
+    in `E3`'s stream and `0.027` in `(5)`'s, so a `G1` write is a pulse
+    that ends when the eater arrives.
+  - From a finite initial row, one `G1` 1,740 cells out gives `(5)` from
+    about 12,000 to 65,000 steps, then `E3` again.
+  - In `(5)`'s stream too, every catalog object's product reaches `(5)` or
+    annihilates (63 runs, 4 followed to 250,000).
+  - The eaters both streams make have cavity ratio `lam < 1` (`91/96`,
+    `13/16`), so loops through them close. A stationary reflector would
+    have `7/4` and `11/6`.
 
 **2.6 Contraction: every stage found gives back at most what it takes
 [ran].**
@@ -414,7 +447,7 @@ Supply (S) and architecture (A). "Clean" means the clean model.
 | A8 | Deliberate three-body events | the near field is one spacing wide in the `X` world, and its one non-isolated pair is the datum tripler, which needs a 35 no blank writes. Tight `Ebar` pairs transit catalytically but change spacing. 3-char clusters only sampled | spacing, rom | **[ran, sampled]**; open |
 | A9 | Recursive tag (one system's output feeding another) | data go left and tables come from the right, so a system feeds only systems to its left, and the regress never closes | map | **[dead, hand]** |
 | A10 | Halt by opening the valve (Cook's layout) | needs the lit regime, where row 11's exhaust kills the converters, and a table source that no route supplies | map | **[open, speculation]** |
-| A11 | `E3` as a toggle (steer the front's converter into `(5)` or `T3` from afar) | **reopened**: over all 29 arrival states, 27 kill `E3` and 2 switch it to `(5)`; far `Ebar`s switch `(5)` back to `E3` (30 of 30 sampled). Not yet shown: an aimed source of `Ebar`s, or a use for the switch | this lane, Q1-past-T2 | **[ran]** |
+| A11 | `E3` as a toggle (steer the front's converter into `(5)` or `T3` from afar) | over all 29 arrival states, 27 kill `E3` and 2 switch it to `(5)`; far `Ebar`s switch `(5)` back to `E3` (30 of 30 sampled). Aimed from inside a finite row by a `G1` (the one catalog object `E3`'s stream turns into a writing `Ebar`), which gives a pulse that its own `C1` eater ends. But each reflector writes once, every object in either stream arrives or vanishes, and a switch sends nothing back, so a row writes the register finitely often. A program that doesn't run out needs `G1`s or `Ebar`s from the right for ever, which is S1/S7 | this lane, Q1-past-T2, switch | **[ran]** finite use; **[open]** only through a persistent reflector receding no faster than the converter |
 
 ## 4. The obstruction
 
@@ -473,13 +506,28 @@ many steps of Rule 110.
      `E3` in every state sampled; at `F4` some arrivals rebuild a
      different second stage (§2.5). The gun, `E5` and `T3` have no port
      found.
-   - *What survives:* each engine has finitely many arrival states, so a
-     row with finitely many signals still settles; what fails is the
-     feed-forward step below, since a reflector downstream can now write
-     the source. A weaker Q3, that every port changes the engine among
-     finitely many engines, would still give Q with the other pieces if
-     feedback loops through ports are themselves eventually periodic
-     **[open]**.
+   - *Corrected: Q3, ports are worked finitely often.* (a) Each engine has
+     finitely many far-field arrival states (§2.5) **[hand; ran]**. (b) An
+     arrival kills the engine, leaves it alone, or replaces it with one
+     from a finite list (`E3`, `(5)`, the raw stream for the lit front's
+     converter) and sends nothing back. Only right-moving `A`-family
+     debris comes out **[ran, the switch traces]**. (c) Every object in the
+     engine's stream reaches the engine, vanishes, leaves right, or
+     settles as an engine that never sends a left-mover **[ran, sampled,
+     for `E3` and `(5)`]**. With Q1 and Q2, (a)–(c) give finitely many
+     port events per row, and the feed-forward step resumes after the last
+     one **[hand]**.
+   - *How the corrected form could fail.* (c) would fail through a
+     persistent left-sender in some engine's stream: a powered reflector
+     (A2), or an eater that answers each change of stream with an `Ebar`
+     and recedes no faster than the engine. Loops through `E3`'s and
+     `(5)`'s eaters close (ratio `91/96`, `13/16`). An element at rest would
+     open them (`7/4`, `11/6`). Then which residue each write lands in
+     depends on lifetimes mod 3 and 10, and only 2 of 12 write, so whether
+     the loop ever ends becomes a Mahler/Collatz-type orbit question rather
+     than a finite check **[hand; speculation]**. Fixed-distance loops are
+     finite-state and so eventually periodic **[hand]**. `F4`'s port (§2.5)
+     hasn't been checked against (c) **[open]**.
 4. **Q4, engines stay bounded.** No engine's near field grows for ever.
    - *Holds:* gun payloads are period ≤ 2 in the clean model and SAT-bounded
      beyond it (S5); no breeder among junk-made converters (S9); the
@@ -488,8 +536,9 @@ many steps of Rule 110.
      next stage would have output of growing period.
 
 **Q1–Q4 give Q [hand, sketch].**
-- By Q3, the engines feed forward. (Q3 fails as stated, §2.5: the front's
-  converter has a two-state port. This step now needs the weaker form.)
+- By Q3 in its corrected form, each port is worked finitely often, and
+  after the last port event the engines feed forward. (Q3 as first stated,
+  no port at all, fails: the front's converter has a two-state port.)
 - An engine that is bounded (Q4) and fed an eventually periodic stream has
   finitely many states, so it is eventually periodic. By induction from the
   front, every stream is eventually periodic.
@@ -549,6 +598,10 @@ The gaps, named:
 5. Every `Ebar` arriving at `E3` from its far field kills it or switches
    it to the `(5)` emitter (27 and 2 of its 29 arrival states) **[ran,
    complete over arrival states; hand, the lemma]**.
+   A `G1` in a finite row writes the switch, and its own `C1` eater
+   writes it back. In `E3`'s and `(5)`'s streams every catalog object's
+   product arrives or vanishes, so each reflector writes once **[ran,
+   sampled; switch lane]**.
 6. A live gun's `A` stream depends only on the material behind it, and
    every hit on its core either kills it or deletes one glider and leaves
    it in place **[ran, census of about 42,000, dress]**.
@@ -596,12 +649,20 @@ The gaps, named:
      loose ends **[open]**.
    - It is the cheapest impossibility-shaped piece and needs no long run.
      The termination tools (TTT2, AProVE, Matchbox) aren't installed.
-3. **The `E3`/`(5)` switch (Q3).** Found by the far-field enumeration
-   (§2.5): far `Ebar`s write the lit front's converter both ways. Next:
-   which downstream reflectors return `Ebar`s at the two writing residues,
-   what a reflector does with each of the two streams, and whether a
-   feedback loop through the switch can be anything but eventually
-   periodic. Each is a list of near-field runs at known states.
+3. **The `E3`/`(5)` switch (Q3): used, and it settles.**
+   - Far `Ebar`s write the lit front's converter both ways (§2.5).
+   - The switch lane found the writer: a `G1`, aimed by placement, which
+     works from a finite row as a pulse.
+   - It also showed both streams use up whatever enters them, so a row
+     writes the register finitely often (corrected Q3, §4.1).
+   - What's left is the one element that would keep a loop going, a
+     persistent left-sender receding no faster than its converter. It is
+     the A2 powered reflector in another guise, and a search target rather
+     than a reasoning one.
+   - Smaller loose ends:
+     - `F4`'s port against Q3(c).
+     - Whether non-catalog debris (junk-made bound states) in `E3`'s or
+       `(5)`'s stream can stay put.
 4. **Wide gun payloads and wide converters (S2, S5).** SAT at widths 28–31
    on jobe (the conv lane lists the instances). A period-3 payload is
    "exactly the barrier" (supply). Even found, it lives in the gun's wake,
