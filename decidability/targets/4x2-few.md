@@ -1273,3 +1273,41 @@ Scratch scripts go to `../docket4x2/claimN2/`. Starting from the claimN lane's r
 **A restatement used below [hand].** `comb(C, 1w') = post0(G(w')) = G(0w')`, so for the
 outer call `G(11u)` a `C` return of `G(u)` with output `1w'` turns the call into `G(0w')`
 at the same cell: the word `11u` is rewritten to `0w'`, of length `|11u| + g`.
+
+### L1 and K' are false; the growth bound to aim for is two [ran]
+
+The claimN lane's checks stopped at 14-16 cells. `am.c` (an abstract stack machine for `G`,
+below, enumerating every `v` by length) finds the first return that grows twice at 21 cells:
+`G(111100110000110000111) = (B, 1100100100100100100111011)`, growth 2, confirmed on the
+machine itself by `claimN/gcn.py` (return in `B`, frontier 22 -> 24, 383 steps). So L1 fails,
+hence K' fails somewhere inside that run, and the strong induction of the section above does
+not go through as stated. What does hold on everything run:
+
+- every `v` to 24 cells (2^23 words each length): total growth at most 2, never 3;
+- returns grow at most twice (1 at 21 cells, 3 at 22, 15 at 23, 34 at 24);
+- from the configuration right after any growth, with an arbitrary stack below (all stacks to
+  20 frames, `fromZ.py`), at most one further growth.
+
+The last line is the statement to prove (**G2** below): it gives total growth at most 2 for
+every run, so positions stay below `F_0 + 2`, and the run then terminates by a lexicographic
+measure on the stack (below), with no K, K' or L1.
+
+**The abstract machine [hand, ran].** The tape from `y` is a stack of frames `a = 0` (a
+`post0` frame) and `b = 10` (a `comb` frame), then either the particle `11` and an input
+word `x`, or a wave in state `A`/`B`/`C` and an output word `w`. Particle: `x = 0x'` pushes
+`a`; `x = 11x'` pushes `b`; `x = 10x'` bounces into `(B, 1101x')`; `x = 1` grows into
+`(B, 1101)`; `x = ε` and `x = 1101` are the two cuts. Wave, popping the top frame: on `a`,
+`A -> B` writing `0`, `B -> C` writing `1`, `C -> B` writing `1`; on `b`, `A -> B` writing
+`11`, `B -> A` writing `01`, and `C` relaunches: the frame becomes `a` and the particle reads
+`w[1:]`. On an empty stack the wave returns. `am.py` matches `rec.py`'s `G` (state, output and
+growth) on every `v` to 14 cells. From `B` the wave eats frame pairs from the top: `aa -> 11`,
+`ab -> 001`, `bb -> 1101` (back in `B`), and `ba` relaunches, turning `ba` into `a` with the
+particle reading the output so far.
+
+**Termination from a growth bound [hand].** Order configurations by the stack word with a
+marker on top, letters ordered `wave < a < b < particle`, compared lexicographically from the
+bottom. A push replaces the particle marker by a frame (falls), a pop replaces a frame by the
+wave marker (falls), a bounce or growth turns the particle marker into the wave marker
+(falls), and a relaunch turns the top `ba` into `a` (falls at the `b`). The stack never holds
+more than `L` cells, `L` the tape length from `y`, so with `L` bounded the order is
+well-founded (a number below `4^(L+1)`).
