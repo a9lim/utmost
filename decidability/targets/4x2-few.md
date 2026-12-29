@@ -952,3 +952,31 @@ visit chains fall in the lexicographic order read from the far end, and a chain 
 soon as the passes keep coming back below a fixed cell. The second lemma (what the last
 departures leave behind) is a small automaton over the right-moving transitions and could be
 computed per machine the same way; for #12 it is "no `11`".
+
+## lowcell lane (2026-12-29): the low-cell lemma in Lean, then #12
+
+### The general lemma [lean]
+
+`lean/Utmost/LowCell.lean` (default build, imports only `Utmost.Position`; all theorems on
+`[propext, Quot.sound]`). Positions are `PConf`'s.
+
+- `Cond M` (left version, decidable): a state some move to the left leads to moves right only on
+  a non-blank, and then writes the blank. `CondR M := Cond M.reflect` is the right version.
+- `Pass M c t lo`: `t` non-halting steps from `c`, `lo` the lowest cell reached, the start and
+  the end right of it. `lowest`: `c.f lo` is non-blank, it is blank at the end, it is visited
+  exactly once, and no cell left of `lo` changes. `lowest_right` is the mirror (`PassR`).
+- `IsoCond M` (decidable): a move right writing a non-blank enters a state whose moves right
+  write the blank. `isolated`: at the end of any stretch, a non-blank at `x` (a cell the head
+  has been at or left of, with `x + 1` left of the head) is followed by a blank. For #12 this
+  is "no `11` between the lowest cell and the head". `isolated_right` is the mirror.
+- `window f b k`: cells `b .. b+k-1` read as a base-`n` number, `b` most significant.
+  `window_falls`: if nothing left of `b` is non-blank at the start of a pass, then `b ≤ lo`,
+  and for `lo < z` the window `[b, z)` falls; nothing left of `b` becomes non-blank.
+- `descent` (and `descent_right`): with `P` a visit predicate and `S` a "settles" predicate
+  that a run inherits from any later point, if every visit with nothing non-blank left of `b`
+  settles or makes a `Pass` with `lo < z` ending at a visit, every such visit settles. This is
+  the statement for "passes keep coming back below a fixed cell".
+- `iter_ofTape`: the positional run follows the zipper run while it does not halt, for moving
+  between `Rank.Reaches` statements and `PConf` ones.
+
+On #12 `Cond` and `IsoCond` hold by `decide` and `CondR` fails, as `lowcell.py` says.
