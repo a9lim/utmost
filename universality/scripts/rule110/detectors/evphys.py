@@ -15,6 +15,7 @@ EV = {
     'eventD': lambda x, y: E_at(x, y),
     'run6': lambda x, y: trail(x) >= 6,
     'g3': lambda x, y: x & 7 == 5 and trail(y) % 3 == 1,
+    'g5': lambda x, y: trail(x) >= 4 and trail(x) % 2 == 0,
 }
 def first(row, T):
     x = int(row, 2) if isinstance(row, str) else row

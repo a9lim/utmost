@@ -16,7 +16,7 @@ EV = {
     'eventD': eventD,
     'run6': lambda x: trail(x) >= 6,
     'g3': lambda x: x[-3:] == [1, 0, 1] and trail(nxt(x)) % 3 == 1,
-    'g5': lambda x: trail(x) in (4, 6),
+    'g5': lambda x: trail(x) >= 4 and trail(x) % 2 == 0,
 }
 if __name__ == '__main__':
     vals = [int(c) for c in sys.argv[1]]; N, R, ev = int(sys.argv[2]), int(sys.argv[3]), EV[sys.argv[4]]

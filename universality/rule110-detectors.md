@@ -105,3 +105,31 @@ Five events among the 13:
   (`0RA3RA4RB1LA2LA0LB_0LB4RA4RC3LC4LB4RC_2LA4RA3RC3RC5RC---`): mixed, with
   227 bare faults. Not pinned down exactly [open, low value].
 
+- `G5` pinned after all: **the row ends with a run of `1`s of even length
+  `≥ 4`** (`evtest.py ... g5`, exact on every 10-cell row, bare and behind
+  ether, 20 rounds: 272 + 284 halts, 240 + 228 none).
+
+**What reaches the wall, per event [ran].** `evphys.py` (d63grid's and
+d63long's tests, for the CA events, 1,400 ether cells on the left):
+
+| event | D at W (1,400) | A trains (1,680) | D behind A's (960) | long rows (40 × 30,000 steps) |
+|---|---|---|---|---|
+| `eventD` | all fire | none | all fire | 30 never; none after `T/3` |
+| `run6` | all, 2 steps before `eventD` | none | all | 30 never; none after `T/3` |
+| `g3` | all, 14 or 26 steps after | none | all | 30 never; none after `T/3` |
+| `g5` | all, 2 steps before | none | all | 30 never; none after `T/3` |
+
+So every `(3, 6)` candidate's event is the same physical event, a `D`
+reaching the W wall; none fires on anything an engine could make more
+cheaply (only `A`, `D1`, `D2` reach the wall from the left, and none fires
+on `A`s). What differs is the formal statement: `run6` ("the row ends
+with six `1`s") is a pure depth-6 suffix condition, simpler than `eventD`
+(an unbounded run in the next row). As CA predicates on arbitrary rows they
+differ (`evrel.py`: on 14-cell rows, 3,055 of 8,192 have every `eventD`
+exactly 2 steps after a `run6`; 798 show `eventD` with no `run6` in 60
+steps, in transients), so `Universal run6` and `Universal eventD` are
+different statements with the same intended construction. If the eventD
+lane finds `run6` easier to prove for its rows, `(3, 6)` has a detector
+for it (`R110R36 = 0RA3RA4RB1LA2LA1LB_2LA4RA4RC---2LA5RC_0LC4RA3RC5LC4RB3RB`
+by simulation; `(6, 3)` would need its own).
+

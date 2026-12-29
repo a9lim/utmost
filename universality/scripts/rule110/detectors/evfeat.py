@@ -25,6 +25,8 @@ def feats(x, y, z):
     if fs == 'c': return (tuple(x[-3:]), Ly, fy[:3], Lx)
     if fs == 'd': return (tuple(x[-5:]), tuple(y[-7:]))
     if fs == 'e': return (tuple(x[-3:]), Ly, fy[:2], tuple(z[-3:]))
+    if fs == 'f': return (tuple(x[-9:]), tuple(y[-10:]))
+    if fs == 'g': return (Lx, fx, Ly, fy)
 def runrounds(x, R):
     """Per-round halt labels, with its own simulation (like evcmp.run)."""
     row = [0] + x
