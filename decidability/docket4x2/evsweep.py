@@ -54,7 +54,23 @@ SETS = {
     'tcmark00': ['A:.*1[0]1.*', 'A:.*00.*[0]', 'A:[0].*00.*'],
     'near3': ['A:.*1[0]1.*', 'A:.*1.[0].1.*', 'A:.*1..[0]..1.*'],
     'near2nb': ['A:.*1[0]1.*', 'A:.*1.[0].1.*', 'A:1.*[0].*1'],
+    # the machine's own commonest periodic blocks (refine.py --blocks) on
+    # both sides, times the nearest cell(s); with tc, over the evtc closed set
+    'blk': ['A:.*1[0]1.*'],
+    'blk2': ['A:.*1[0]1.*', 'A:.*1.[0].1.*'],
+    'tcblk': ['A:.*1[0]1.*'],
 }
+
+BLK_CACHE = {}
+
+
+def block_patterns(m):
+    if m not in BLK_CACHE:
+        sys.path.insert(0, HERE)
+        import refine
+        bl = refine.blocks(m)[:2]
+        BLK_CACHE[m] = ['A:(%s)*[0](%s)*' % (u[::-1], u) for u in bl]
+    return BLK_CACHE[m]
 
 TC_CACHE = {}
 
@@ -86,6 +102,9 @@ def one(m, sets, out, tlimit):
         if s.startswith('tc'):
             for p in tc_patterns(m):
                 args += ['--closed', p]
+        if 'blk' in s:
+            for p in block_patterns(m):
+                args += ['--refine', p]
         args += ['--time-limit', str(tlimit), '--threads', '1',
                  '--certs-out', os.path.join(out, 'certs', m + '.txt')]
         t0 = time.time()

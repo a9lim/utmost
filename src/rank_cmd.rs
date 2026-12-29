@@ -276,7 +276,7 @@ const USAGE: &str = "usage: utmost rank <SPEC> | <M> <N> [--from FILE] [--out FI
                    [--slice I/K] [--families NAME,NAME,...] [--certs FILE]... [--certs-out FILE]
                    [--no-search] [--max-span L] [--max-steps S] [--max-states K] [--rounds R]
                    [--experiments E] [--learn-states K] [--splits K]
-                   [--shapes D:B,D:B,...] [--conflicts N] [--first-conflicts F] [--lean IDENT]
+                   [--shapes D:B,D:B,...] [--conflicts N] [--first-conflicts F] [--grow-conflicts G] [--all-conflicts A] [--lean IDENT]
                    [--chunk-certs K] [--chunk-weight W] [--chunk-rows R] [--lean-root DIR]
                    [--file-chunks J] [--split-weight W] [--row-weight W]
                    [--family-term TERM]
@@ -291,7 +291,10 @@ lexicographically. The rank is searched level by level, taking a level from
 the class graph when one is free and otherwise asking a SAT solver for
 matrices of dimension D with entries up to B, in the order --shapes gives,
 within N conflicts per machine; a shape is given up when F conflicts (default
-50,000) find no level of it strict on any live transition. If the search fails
+50,000) find no level of it strict on any live transition, a level is first
+asked to be strict on every live transition within A conflicts (default 2,000)
+and then grown one transition at a time within G conflicts each (default
+2,000). If the search fails
 over the smallest closed set that settles every small start configuration, the
 next K - 1 are tried.
 
@@ -453,6 +456,8 @@ pub fn run(args: &[String]) -> Result<(), String> {
             "--shapes" => effort.shapes = parse_shapes(val).ok_or_else(bad)?,
             "--conflicts" => effort.total_conflicts = val.parse().map_err(|_| bad())?,
             "--first-conflicts" => effort.first_conflicts = val.parse().map_err(|_| bad())?,
+            "--grow-conflicts" => effort.grow_conflicts = val.parse().map_err(|_| bad())?,
+            "--all-conflicts" => effort.all_conflicts = val.parse().map_err(|_| bad())?,
             "--threads" => threads = val.parse().map_err(|_| bad())?,
             "--sample" => sample = val.parse().map_err(|_| bad())?,
             "--out" => out_path = Some(val.clone()),

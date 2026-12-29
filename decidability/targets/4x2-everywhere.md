@@ -164,3 +164,48 @@ transitions are the bouncer's own passes and turns.
 `tcnear2` (evtc closed set, two nearest cells) takes
 `---0LB_0LC1LD_1RC1RD_1LA0RC` (12 levels); `tcmark11`, `tcmark00` nothing
 more on the Mac (30 s each).
+
+### 7. Harvest, and what is left [ran]
+
+The jobe sweep over the slice (`near2`, `nearL`, `nearR`, `mark11`,
+`mark11R`, `mark00`, `altnear`, `alt`; 60 s each, 45 machines) ended at about
+20:55 with nothing past what was already in the certificate file; the booking
+in `NOW.md` is released. Two more sets on the Mac: `blk` and `blk2`, the
+machine's own two commonest periodic blocks (`refine.py`'s `blocks`, e.g.
+`A:(10)*[0](01)*`, `A:(110)*[0](011)*`) on both sides times the nearest
+cell(s), 40 s each over the 34 left: nothing. `--grow-conflicts` and
+`--all-conflicts` (new flags, 2,000 each by default) at 100,000 on the three
+cluster-like all-halters: 7 to 9 levels, as before.
+
+The batch is now 22 holes (the 21 of section 4 and
+`---0LB_0LC1LD_1RC1RD_1LA0RC`, `tcnear2`).
+
+The N lane's follow-up (`~/scratch/utmost-n/lane/ctl3-all.txt`, 56 machines
+by 21:00) has three OKs, two of them ours (section 0) and
+`0LA1RB_1RC0RA_0LD---_1RA1LD`, which is not in the slice.
+
+Left in the slice, 34:
+
+- halt from everywhere, 6: `---0LB_1LC1LB_1RD0RA_1LB0RC`,
+  `---1LB_1RC0LD_1LD0RB_0LA0LC` and `---1LB_1RC0LD_1LD0RB_1RB1LA` (the
+  defect-in-an-alternating-stretch kind, section 2), `0LB---_1LC1LB_1RD0RD_1LA1RC`,
+  and two with halting times doubling every two cells,
+  `---1LB_0LC0RA_0RD1LA_1LC1RD` and `---1LB_1LC0RA_0RD0LA_1LA1RD`.
+- halt or end in a translated cycler, 23: in every one tried the left-over
+  transitions are the bounces before the cycler starts (e.g.
+  `---0LB_1RC0LD_1LB0RB_1RB0LA`: `C:1[1]101` bounces for 23 steps, then a
+  period-6 glider writes `1`s to the right).
+- slow halters, 5: `---1LB_1LC0LC_0RD1LB_0RA1RD`,
+  `0LA1RB_1LC1RC_1RD0LC_0RA---`, `0LB---_0LC0RD_1RD1LC_1LA1RB`,
+  `0LB---_0RC1LC_1RD1LD_1LA0RD`, `1LA0LB_1LC---_0RD1RD_0LA0RC`.
+
+Collatz watch [hand]: nothing Collatz-like. The slow ones are counters.
+`0LB---_0LC0RD_1RD1LC_1LA1RB` on its worst random tape (275,279 steps)
+never grows the tape: it bounces inside the input, turning it into a
+`(011)*` stretch that grows leftwards one block at a time, each block costing
+about twice the last. `---1LB_0LC0RA_0RD1LA_1LC1RD` turns `(01)*` into
+`(011)*` the same way, `1LA0LB_1LC---_0RD1RD_0LA0RC` turns `100100...` into
+`0101...` with records growing x4, and `---1LB_1LC0LC_0RD1LB_0RA1RD` halts
+from `B:1[0]011011010101` after 3,731 steps by a run of records
+(14, 45, 172, 3731) that sweep a stretch of `1`s. No residue branches, no
+expansion on some classes against contraction on others.
