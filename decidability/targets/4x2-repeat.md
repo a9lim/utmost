@@ -171,3 +171,18 @@ natural candidate is a Nerode table whose experiments are visit outcomes
 or halt/escape, and whether the output is a tail), taken in product with
 the tail DFA. The catd lane's learner was on images and came out
 inconsistent; this one is on behaviour, which is a different table. [open]
+
+**The behaviour table, tried (`docket4x2/repeat/behav.py`) [ran].** This is
+the Nerode table above, on `1LB---_1LC0RC_0RD0LA_0RB1RB` R, over the
+exhaustive tails up to L = 18 or 22. Each row records, for every prepended
+`e` of at most d cells, whether `e u` is a tail and the outcome of the visit
+from each left-entered state on `e u`. At d = 2, 3, 4 and 6 the rows do not
+make a DFA. At d = 4 there are 212 rows and at d = 6 there are 226, and the
+words that one row sends to two rows by one cell start at 4 or 5 cells and
+grow in number with the length (d = 6: 1 at 5 cells, 4 at 8, 13 at 11, 82
+at 15). Every added cell of experiment separates words that looked
+alike. So the visits' behaviour on this side's tails is not visibly
+finite-state: no DFA up to about 200 classes is a congruence for it, and if
+none is, no Extent-shaped certificate (any DFA, any K) exists for this side.
+That is a horizon reading, not a proof. [open: whether the index is
+infinite, e.g. a counter's parity read by a visit's return state]
