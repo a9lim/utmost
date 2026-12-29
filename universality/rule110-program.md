@@ -18,6 +18,90 @@ Scripts: [`scripts/rule110/program/`](scripts/rule110/program/) (they import
 the swap lane's `st.py`, `catalog.py`).
 Marks: **[ran]**, **[hand]**, **[read]**, **[lean]**, **[open]**, **[dead]**.
 
+## Where it stands (2026-12-28)
+
+**Literature [read by Gemini, `gm-20261228-224942-ae92`].** Open both
+ways: no construction from a finite row on 0s, no impossibility or
+decidability result, in anything through December 2026. The 1D
+signal-machine template for going from periodic to finite initial data
+(Durand-Lose 2011, §2.3) is a signal bouncing between two walls that emits
+the next symbol of the sequence at each bounce. Details in the log.
+
+**Where a program can be kept, and what reads it.**
+
+1. *In place, as `C`s.* Every crossing of a `C` by a left-mover pushes it
+   right by at least 7 cells (`Ebar/C1` +7 or +13, `Ebar/C2` +7, `F/C1`
+   +15, `F/C2` +13; `C3` is crossed by nothing), and no right-mover
+   crosses any `C`. A program kept as `C`s and read by crossings walks
+   toward the wall, so it is read finitely often; reads that consume and
+   rebuild a `C` put the new one at a fixed offset from the `A` that made
+   it, which erases what it held. **[ran, catalog level]**
+2. *In flight.* Left at `E` speed it overtakes every converter of the
+   front's stream found so far (`E3` at 0.085, `E5` at 0.139) and dies in
+   the raw `A^5` stream, which destroys an `Ebar` at every phase (Cook
+   lane); right-moving material dies at the wall. **[hand, from sibling
+   results]**
+3. *On Cook's gun.* An `Ebar` behind the gun is crossed by every gun `A`
+   and locks into the gun's frame at a distance fixed by where it was put:
+   one, three or five escorts hold their distances (±12 cells) for 200,000
+   steps; the locks are a discrete set, about five per 139 cells, and
+   escorts coexist 50 or more cells apart. Junk in the gun's stream (`C`,
+   `F`, `D`, `E^n`, `G1`) is turned into `Ebar`s that lock. A finite row
+   can therefore carry a program for ever, on its one known moving
+   engine. It works because the gun's speed, `20/77`, is within 3% of
+   `4/15`. **[ran]**
+
+**Why the gun-borne program is not yet a table.** The gun frame freezes:
+gun plus payload repeats exactly every two gun periods (154 steps) once
+settled, for every payload tried, so every `A` leaving it carries the same
+summary of the whole content, period 2. Inside the stream nothing moves
+relative to the gun (every single glider locks, is turned into `Ebar`s
+that lock, or dies; `Ebar` pairs lock or annihilate). The payload can only
+be reached through its ends: the gun's `A`s from the inside, which cross
+every escort; left-movers from the outside, which lock at the outer end or
+annihilate with an `A`. Escort `i` cannot be reached by itself. So a
+gun-borne program can be written to but not read one entry at a time.
+**[ran + hand]**
+
+**What is missing, stated exactly.** Every layout examined needs the
+same object, the far-side reflector: a structure that persists in a lit
+region (fed by the stream, or by what the computation sends) and turns
+what arrives into left-moving material, being restored each time. In the
+gun frame it is the cursor that would serialize the payload. In Cook's
+layout it is the table gun on the unpowered right. In the swapped layout
+it is the blank-maker at the tape's end; the tape locks onto any gun to
+its left and joins the frozen payload. In a table loop it is the
+turnaround at the back. The near side comes free: a left-mover reaching
+the power stream absorbs `A`s, and the hole runs right at `2/3`. Every
+persistent driven structure found emits nothing leftward: the eaters `E3`,
+`E5`, `E8`, `F4`, the `C2`-loop plugs (no right-mover either when hit from
+the right, `reflect_survey.py`), locked escorts. A passive stationary
+mirror was not found either (wall lane: two-`C` mirrors, random cavities,
+SAT for stationary `E` emitters to width 40 at `T = 210`). The widths
+constrain it: `6k ≡ w (mod 14)` for `k` `A`s in and outgoing width `w`,
+so a reusable `A -> Ebar` converter takes `k ≡ 0 (mod 7)` per even number
+of `Ebar`s. **[hand, from the runs here and the catalog]** A single-glider
+search cannot settle it; what's left untested is composite reflectors
+and composite movers in the gun frame.
+
+**Two side results for other lanes.**
+
+- *A gun is a cleaner power source than the front* for a lab-fixed
+  structure to its right: single `A`s (class `k = 2`, one per 107 steps at
+  a fixed cell) instead of `A^5` objects, and `Ebar`s sent left (Cook's
+  invisibles) lock onto it instead of meeting a raw stream. The cost: no
+  `C` survives in its stream (each becomes an escort and leaves with the
+  gun), so a `C` tape there is eaten from its left end, and the region
+  can't be plugged by a single `C` (eventD lane: 882 of 882 lit). A
+  gun-powered halt channel needs a plug for the gun's stream, which no
+  single `C` gives.
+- *The obstruction-shaped statement that holds*: a finite row's program
+  either lives on a gun or is read finitely often (items 1–3), and a
+  gun-borne program is read only as a whole. So a finite-row construction
+  needs a reflector-like object that Rule 110's known catalog (single
+  gliders, pairs, Cook's gun and its dressings) does not contain. That is
+  not a proof of non-universality; composites are open.
+
 ## Log (appended as work proceeds)
 
 - Read the sibling notes above, `R110.lean` (`Universal`, `Valid`),
