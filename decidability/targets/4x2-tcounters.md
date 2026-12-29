@@ -448,9 +448,10 @@ checked myself is marked; the rest is its report.
 **Conjecture C1 (growth is paid by 1-runs).** A `B` or `C` visit on `w`
 never writes a 1 more than `1 + #1-runs(w)` cells past `w`'s far end. [ran]
 Exhaustive to 27 cells on the Mac and 32 on jobe (`m2maxL.c` prints the max
-of growth minus 1-runs). The excess 1 is reached only on `0^k 1101`-like
-words (`k >= 13`) and the `...1^r 0 1` / `...1^r 01101` families; every
-extremal word of 7.6 has growth equal to its 1-run count. C1 with section
+of growth minus 1-runs). The excess 1 first appears at 17 cells, on
+`0^13 1101`, and later on words ending `1101`, `1^r 01` or `1^r 001` after
+a long zero run; every extremal word of 7.6 has growth equal to its 1-run
+count. C1 with section
 3 decides M2: the visit lives on `|w| + 1 + #1-runs(w)` cells and falls in
 lex order. It isn't a per-round potential: `|w| + #1-runs` rises in a third
 of rounds.
