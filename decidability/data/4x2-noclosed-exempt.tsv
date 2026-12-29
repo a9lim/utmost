@@ -1,0 +1,24 @@
+# The 14 N holes 4x2-nt-exempt.tsv (flat lane, 72b8a5d) marks noclosed: evtc's set holds only their translated
+# cyclers, so the exempt audit meets a bouncer outside it. Three are in BounceBatch. For the other 11, a closed
+# set that passes (closed: learnt = utmost rank's own, the third candidate where noted; a file =
+# docket4x2/noclosed/<machine>.txt patterns; the tables in 4x2-noclosed-closed.tsv) and the frontier-exempt rank
+# over it: per mode (no exemption, right frontier ABCD:.*[0], left ABCD:[0].*, both), "rank" or the fewest class
+# transitions left over every try (sweep and plain, 20 to 120 s, learnt sides or docket4x2/bdom.py sides through
+# UTMOST_RANK_SIDES, a few --refine patterns). sides/search: what the rank with the fewest frontiers exempt used.
+# hE: the frontier whose hypothesis is left (machineDecidedBy_of_rank_exempt). Visits: the most visits to each
+# frontier over halting runs from every start of span L = 6, 8, 10, 12 (fvp.c, cap 20,000). 4x2-noclosed.md.
+machine	group	closed	sides	search	none	right	left	both	hE	left_visits	right_visits
+---0LB_1LC0LC_1RD0LA_1RB0RB	N	learnt	learnt	sweep	164	164	rank	rank	left	17,60,140,150	9,12,15,18
+---0LB_1LC1RD_1RD0LA_1RB0RB	N	-	-	-	BounceBatch	-	-	-	-	-	-
+---0LB_1RC1LC_1RD0LA_1LC0RB	N	-	-	-	BounceBatch	-	-	-	-	-	-
+---0LB_1RC1LD_1LA0RB_1RC0LC	N	learnt	learnt	sweep	1101	rank	1008	rank	right	4,4,5,6	16,26,36,46
+---1LB_1RC1LC_0LA1RD_1RB0RB	N	docket4x2/noclosed	b1.1.3.f	sweep	215	rank	120	rank	right	5,5,6,7	20,26,32,38
+0LA1LB_1RC0LA_0LA0RD_1RB---	N	learnt (alternate-right-3)	learnt	plain	22	22	rank	rank	left	2,3,4,5	0,0,0,0
+0LA1LB_1RC0LC_0LA0RD_1RB---	N	learnt	learnt	sweep	21	21	rank	rank	left	3,6,10,14	0,0,0,0
+0LB---_0RC1LC_1RD0LA_1LC0RB	N	-	-	-	BounceBatch	-	-	-	-	-	-
+0LB---_1LC0RD_1LD0LD_1RB1LA	N	learnt	b10100.1.2.f	sweep	59	rank	59	rank	right	0,0,0,0	6,8,12,14
+0LB---_1LC0RD_1RB0LD_1RB0RA	N	learnt	b1.1.3.f	sweep	38	rank	54	rank	right	9,12,15,18	8,16,24,32
+0LB---_1LC0RD_1RB0LD_1RB1LA	N	learnt	b1.1.3.f	sweep	660	rank	658	rank	right	12,15,18,21	16,20,22,26
+0LB---_1LC1LB_1RD1LA_1RB0RD	N	docket4x2/noclosed	learnt	sweep	272	rank	29	rank	right	7,9,13,13	9,19,28,32
+1LB---_0RC0LD_1RB1RA_0LB0LC	N	learnt	b1.1.3.f	sweep	191	160	120	rank	both	22,30,42,54	3,5,7,9
+1LB---_1LC0RC_0RD0LA_0RC1RB	N	learnt	learnt	sweep	56	40	56	36	-	0,0,0,0	3,5,7,9
