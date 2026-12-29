@@ -40,10 +40,12 @@ configuration reaches the frontier, halts or enters the closed set (`reaches_all
 
 **What is open.** `Stops w`: iterating the frontier map from `w` reaches `.stop` (a halt, or the
 head leaving the word on the left, which in the blank world enters the closed set) or a word of
-the cycler family. Checked numerically on every 101-free word to 24 cells and on random words to
-200 cells (Gemini's runs, `nested2/consult-neon-at2b.md`), and on random words with `1 0 1`s;
-the notes have the partial results (the 0-ending world terminates by a length argument; the
-1-ending world reaches the family within 37 steps in every case tried).
+the cycler family. It holds for every word of at most 22 cells (exhaustive, `1 0 1`s and leading
+zeros included, by direct simulation: `decidability/docket4x2/at2/stops.c`), for every word of
+17–24 cells ending in `1`, within 35 visits, and for Gemini's random words to 200 cells
+(`decidability/docket4x2/nested2/consult-neon-at2b.md`). The notes have what is proved by hand
+so far: the last cell is invariant, the tails `T` and `g_k` reduce the question to their
+prefix, and on 0-ending words a length falls at every step but one.
 -/
 
 namespace Decidability.M4N2.Counters.NestedAT2
