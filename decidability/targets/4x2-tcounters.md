@@ -451,14 +451,13 @@ Exhaustive to 27 cells on the Mac and 32 on jobe (`m2maxL.c` prints the max
 of growth minus 1-runs). The excess 1 first appears at 17 cells, on
 `0^13 1101`, and later on words ending `1101`, `1^r 01` or `1^r 001` after
 a long zero run; every extremal word of 7.6 has growth equal to its 1-run
-count. C1 with section
-3 decides M2: the visit lives on `|w| + 1 + #1-runs(w)` cells and falls in
+count. C1 with section 3 decides M2: the visit lives on `|w| + 1 + #1-runs(w)` cells and falls in
 lex order. It isn't a per-round potential: `|w| + #1-runs` rises in a third
 of rounds.
 
 **Conjecture C2 (Gemini's: depth is at most half the length).** Every path
-of `F(x)`'s call tree has at most `ceil(|x| / 2)` calls before its leaf, the
-depth of the bare chain `0^{|x|-1} 1`. [ran: exhaustive to 17 here, 18 in
+of `F(x)`'s call tree has at most `ceil(|x| / 2) - 1` calls above its leaf,
+the depth of the bare chain `0^{|x|-1} 1`. [ran: exhaustive to 17 here, 18 in
 the consult, and a beam search to 160 there.] Writing `d` for depth and
 `s(w) = |w| - 2 d(w) - 1` for the slack, C2 says `s >= 0`, and in
 `F(00y) = (D, 00 F(u))` the slack is `min(s(y), s(u) - L(y))`, while a token
