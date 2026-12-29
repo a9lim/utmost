@@ -1091,3 +1091,88 @@ left end would be, not a mark on the tape.
   a statement about the closed set's left automaton (left words that end in a 0 and agree up to
   it reach states that the patterns treat alike), which `decide` can check on the product of the
   automaton with itself.
+
+## claimN lane (2026-12-29): Claim N as a recursion on the right part
+
+Scratch: `/private/tmp/claude-501/s/108434598446/scratchpad/claimN/` (`sim.py`, `gcn.py`, `rec.py`);
+copies of what matters go to `../docket4x2/claimN/`.
+
+### Only D11 events need an argument; the potential and the drift step drop out [hand]
+
+Write `E(y)` for a *D11 event*: `D` at `y` on a 1, cell `y + 1` a 1, cell `y - 1` a 0 (always
+true for `D`, which is entered only by `B1 -> 0RD`), the left part anything. **GCN** (Claim N
+with any left part): from `E(y)` the run enters the closed set before the head goes left of
+`y`, or the head reaches `y - 1`. GCN follows from Claim N by the lowcell lane's transfer, and
+GCN alone decides #12, with no potential and no drift:
+
+- **LC**: from any configuration with the head at `p`, the run halts, enters the closed set,
+  or reaches `p - 1`. A step on a 0 moves left, and so does `C1`. `B1` at `p` (cell `p := 0`)
+  puts `D` at `p + 1`: `D0` goes back to `p` and on to `p - 1`; `D1` then `B0` comes back to
+  `p` in `A` and on; `D1` then `B1` is `E(p + 1)`, and GCN brings the head back to `p`, a 0, so
+  on to `p - 1`. `D1` at `p` (cell `p := 1`) puts `B` at `p + 1`: `B0` comes back in `C`, and
+  `C1` goes on to `p - 1`; `B1` is the `B1` case at `p + 1`, which comes back to `p + 1` (a 0)
+  and so to `p` in `B` or `C`; `C1` goes on, and `B1` is the `B1` case at `p` again, which ends
+  at `p - 1`. So at most two GCN calls per LC.
+- **Every configuration settles**: take `z` left of the head and of every non-blank. By LC the
+  head reaches `p - 1`, `p - 2`, ..., or the run settles first; at `z` it is in `A`, `B` or
+  `C` on a blank with blanks to its left, which is `B:[0].*` or `C:[0].*` within a step.
+  Induction on `p - z`, constructive.
+
+So the classical step (a run's infinite future) is not needed at all, and neither is the
+potential: everything is GCN.
+
+### The run from a D11 event is a recursion on the right part [hand, ran]
+
+Measure from `y` and write the right part as a word `t` from `y` (trailing blanks dropped), so
+`E(y)` is `t = 1 1 v`. Let `Ret(t)` be what the run does until the head first reaches `y - 1`:
+the state it arrives there in, `A`, `B` or `C`, and the tape from `y` at that moment; or
+`closed`. (In the blank-left run, `B:[0].*`/`C:[0].*` at a head `h >= y` count as a return:
+cells `y .. h-1` are blank and the walk carries on to `y - 1`, alternating `B`, `C`.) Hand
+traces of the table give, for `G(v) := Ret(1 1 v)`:
+
+- `G(0 v) = post0(G(v))`: `110 -> 011`, the D11 at `y + 1` (five steps), then on the way back
+  cell `y` is a 0 and `post0(A, w) = (B, 0w)`, `post0(B, w) = (C, 1w)`, `post0(C, w) = (B, 1w)`.
+- `G(1 0 u) = (B, 1101 u)`, including `G(1) = (B, 1101)`: a bounce (nine steps).
+- `G(1 1 u) = comb(G(u))`: D11 at `y + 2` with `y, y+1 = 1 0`; on the way back
+  `comb(A, w) = (B, 11w)`, `comb(B, w) = (A, 01w)`, and `comb(C, w) = post0(G(w[1:]))`, a
+  **relaunch**: `C` at `y + 1` writes 1, `B1` at `y`, and `D` at `y + 1` is a new D11 event over
+  `1 w` (a `C` return always leaves `w[0] = 1`, written by its last `B0`).
+- `G(empty) = closed` (the right-runner `D:.*0[1]1`) and `G(1101) = closed` (the glider,
+  `D:.*0[1]11101`); without these two cuts the recursion loops on exactly these inputs
+  (`G(1101) = post0(G(1101))`).
+
+Checked against the machine (`docket4x2/claimN/rec.py` against `gcn.py`): every `t` to 18 cells
+(262,143) and 3,000 random `t` of 12 to 82 cells, state, tape and closed outcome identical.
+No run from `E(y)` halts (the isolated-1 lemma: `A1` would need `11` left of the head two
+steps earlier).
+
+**What the recursion is on the tape.** Left of the particle (the D11) the tape is the call
+stack: a frame `post0` is a cell `0`, a frame `comb` is `1 0`. That is why the region left of the
+head is isolated-1 (no `11`). Returns are a left-moving wave through the stack, a finite
+transducer (`A/B/C` against `0`/`10`), and a relaunch turns a `10` frame into a `0` frame.
+
+**Claim N is the termination of `G`** (with the two cuts). Every call is at a position right
+of its caller, so a call stack is a strictly increasing set of positions, and each frame makes at
+most two calls (a `comb` relaunches at most once). Ordering stacks by their frames from the
+bottom (`active > comb > post0 > none`) every step of the recursion falls, and that order is
+well-founded once positions are bounded. Positions are at most `F - 1`, `F` the last 1, and
+`F` grows only at `G(1)` (a bounce at the very end: `111 -> 1101`). So:
+
+- **A frontier bound closes Claim N.** If the frontier grows at most `c` times before a return or
+  a cut, positions stay below `F_0 + c`, and the recursion (equivalently the run, by the
+  potential: `<= 65 * 2^(F_0 + c + 2 - y)` steps) terminates.
+- **Data on the bound [ran]** (`rec2.py`, every `v` to 14 cells): returns have at most one
+  growth; closed outcomes at most two (two growths, then the glider). In lengths, `G(1 1 v)`
+  calls `G(v)` (shorter by 2) and relaunches on `w[1:]`, of length `|v| + 1 + g` with `g` the
+  growth inside `G(v)`; so the relaunch is shorter than its caller unless `g = 1`, and then it is
+  as long. After a return with growth, the relaunch never grows again (`bg.py`, every case to
+  14 cells: 140 returns, all growth 0, and 27 cuts).
+- **Growth outputs end in few shapes [ran]**: every return with growth leaves a tape whose last
+  five cells are `11101`, `11011`, `10111`, `01111` or `11111` (at most one 0, not last), and an
+  input ending so keeps that ending, but can still grow once (`110111`), so the ending alone is
+  not the invariant.
+- **Dead end [ran]**: a right-end abstraction that keeps the last `K` cells exactly and lets
+  particles arrive from the left in any order (`visits.py`: arrival at offset 0, straddling at
+  `-1`, or the two straddling bounces) finds growth cycles for `K = 6, 8, 10`, e.g.
+  `011101 -> 111011 -> 110111 -> (0)011101` with a growth each lap. They need an outside that
+  keeps relaunching, so what bounds growth is the stack below the end, not the end alone.
