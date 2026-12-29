@@ -20,7 +20,17 @@ with `eventD` detection). Marks: **[ran]**, **[hand]**, **[read]**,
 
 ## Where it stands (2026-12-29)
 
-(Rewritten as the lane goes; the log below has the runs.)
+Short version. The `C1 + E` pair source works inside a pluggable stream
+but has to be fed from the wall side, so it can't be driven by a halt
+upstream except through the plug; the same search turned up a simpler
+halt for channel 2, one `D` dropped into a plugged stream at a known count
+mod 7, where the stream makes the `C2` and the starving plug makes the
+`D`. On the supply side the pair table's necklace condition is now checked
+on every word up to length 5 and on locked period-7 words, and a parity
+(`m + K`) and the source relation say which slots a converter of the front
+or a gun payload would have to fill; nothing known fills one, and merging
+into a gun's stream is closed. Every halt channel here still needs the
+pluggable stream that no lane has found.
 
 **Item 1.**
 
@@ -37,8 +47,14 @@ with `eventD` detection). Marks: **[ran]**, **[hand]**, **[read]**,
   the `C2 D2` class and the collision finishes before the next stream `A`:
   at spacing 150, 28 of 56 such arrivals for each of `E1`, `E2`; at
   spacing 60, none (the next `A` lands in the collision). Over all arrival
-  times, 12% of `E`s fire, 20–25% are absorbed with the plug intact, and
+  times 8–12% of `E`s fire, 19–33% are absorbed with the plug intact, and
   the rest break the plug.
+- *Under the available streams [hand + read].* None of them is pluggable,
+  so a parked `C1` doesn't last in any of them (the gun's stream turns it
+  into the escort, the front's into an eater, `E3`'s `k = 1` into the
+  `E8` divider), and the `C2` that `C1 + E` makes doesn't plug them (0 of
+  1,440 `C2 · D` placements fire in leaking classes, eventD lane). So item
+  1 is live only once a pluggable stream exists.
 - *A cheaper halt for channel 2 [ran].* One `D1` or `D2` dropped into a
   `k = 4` stream that a `C2` already plugs: the next stream `A` turns it into
   a new `C2` (`A + D1 -> C2`), which plugs everything behind, and the old
@@ -61,6 +77,9 @@ with `eventD` detection). Marks: **[ran]**, **[hand]**, **[read]**,
   - The window lemma is met by construction: the new plug eats every later
     `A`, and the old plug's `D1` starts at the old plug, the point nearest
     the wall.
+  - "Known count mod 7" is natural when the stream's period in `A`s is a
+    multiple of 7 and the halt is clocked by the stream (a fixed phase of
+    its period), as events in Cook-style layouts are [hand, not built].
 
 **Item 2.**
 
@@ -96,16 +115,17 @@ with `eventD` detection). Marks: **[ran]**, **[hand]**, **[read]**,
   36 cells), `m = 2` at `n = 6` (`44`, a `k = 4` train with two `A`s per
   period, 160 cells; repeated words count, since the source's period can
   be a multiple of the word's), `m = 4` at `n = 5` (`0015`, `0051`,
-  `0105`, `0345`, 67 cells),
-  `m = 6` at `n = 4` (11 necklaces, 36 cells); `m = 5` at `n = 1` has five
+  `0105`, `0345`, 67 cells), `m = 6` at `n = 4` (11 necklaces, 36
+  cells); `m = 5` at `n = 1` has five
   necklaces but 11 cells per `A`, a packet rather than a stream. From the
   gun, transparent payloads of every period `p = 3 .. 6` have pluggable
   necklaces (the supply lane's four at `p = 3`; `0035`, `0251` at `p = 4`).
 - *Nothing known produces one [ran + read].* The gun's `(70, 71, 73)`
   is the fixed-time face of one world-line increment, so the word is `(2)`.
   The free streams' known one-collision products are the gun's `(2)` and
-  escorted `(1, 3)` (supply lane, every catalog object) and the front's `(1)`, `(5)`, `(4, 4, 3)`,
-  `(1, 3)` (source lane's zoo); none is a closed walk. Merging into a gun's
+  escorted `(1, 3)` (supply lane, every catalog object) and the front's
+  `(1)`, `(5)`, `(4, 4, 3)`, `(1, 3)` (source lane's zoo); none is a closed
+  walk. Merging into a gun's
   stream from behind is closed: an `A` train left of the gun is annihilated
   by its `B`s one for one and the gun's stream stays pristine `k = 2` (28 of
   28 placements with any ether gap, `merge.py`), and a gun inside the
@@ -122,6 +142,21 @@ with `eventD` detection). Marks: **[ran]**, **[hand]**, **[read]**,
   `C2 · D` emission and not the starve-at-`D1` halt (`fragment.py halt`:
   the `D1` at `n = 5` fires 0 of 5). This is a period-7 gun payload, which
   the supply lane's SAT excludes within 27 cells.
+
+**Open [open].**
+
+- A pluggable stream at all; with one, both the `C2 · D` emission and the
+  starve-at-`D1` halt close the halt half. The slots the arithmetic leaves
+  cheapest: front converters at `n = 2` (`005`), `n = 5` (`0015` and three
+  more), `n = 6` (`44`); gun payloads of period 3 or 4; or a period-7
+  gun payload displacing one `A` in seven (`2222240`, `2222255`), which is
+  locked and so needs only one good pair.
+- At converter spacings (about 36 cells for `n = 2`) the pair table is
+  unreliable for words with class-0 gaps; a target there has to be checked
+  at its own spacing, as the source lane did for `005`.
+- A halt that knows its count mod 7, or a way to make the old plug's state
+  irrelevant (the `E` leftovers reach the new plug's `C1` window only when
+  the plugs are close).
 
 ## Log (appended as work proceeds)
 
