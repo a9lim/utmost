@@ -398,12 +398,56 @@ image ends as `fin k = 1 0^(k+1) 1 0` once the next one (or the frontier) is ent
 16.5 GB (the emitted `machineClosed_check` and `machineRank_check`; the hand proof elaborates in
 3 s with those two stubbed), all three `decided` on `[propext, Quot.sound]`.
 
-## 6. M6 and M3: first looks [ran]
+## 6. M6 `0LB---_1LC0RD_1LD0LD_1RB1LA` (M5 with `C0 -> 1LD`): rule and measure [ran, open]
 
-M6 (`N6 = 0RB---_1RC0LD_1RD0RD_1LB1RA`, M5 with `C0 -> 1RD` in the
-mirror) has the same steady family and, in the mirror, `C` reading 0 no
-longer turns at once: `0 1 0 0 -> 1 1 0 1` is a further unit, and the turn
-needs `0 0`. Unlike M5 it has a second steady family `101 (00101)^n 0001`
-(the `B` visits stay there forever). M3 (`---0RB_1LC1RD_1RA0LB_1LC0RC` in
-the mirror) visits `B, C` alternately with period-5 processed blocks
-`10110`. Neither macro is written down yet.
+Same zero counts as M5 (5.3). The only change is `C` reading 0 at a unit start, i.e. a count
+`z >= 3` after a closing 1: `C0 -> 1LD` sends `D` one cell further. With `z >= 4` `D` reads 0,
+turns (`D0 -> 1RB`, `B1`, a wiggle), and the sweep back is exactly M5's `TC` (it is M5's `imgD`
+with `X = 0^(z-4) 1 …`), so the output is M5's. With `z = 3` `D` reads the 1 that ends the count
+(`D1 -> 1LA`) and the left sweep goes on (call it `V`: cells `0 0 0 1 -> 0 1 1 1`). The sweep
+back passes `V`'s piece `1 1`, and its wiggles erase the 1 that starts the next-farther output,
+so the counts after it gain two zeros. Exactly (`m6rule2.py`, 20,000 random tapes against
+simulation, 0 mismatches):
+
+```
+bnc6 = bnc (5.3) on every pattern, plus   bnc6 (3 :: X) = 1 :: bump2 (bnc6 X)
+bump2 [] = [],  bump2 (c :: Y) = (c + 2) :: Y
+```
+
+(equivalently a transducer with a carry `a in {0, 2}` added to the next emitted count: a unit
+`(2, k)` emits `(1 + a, k + 1)` and resets it, a `3` emits `1 + a` and sets it to 2.)
+
+**An inert family, not just a prefix.** `(2, 1)` still rides through, and now so does `3`:
+`strip X` (as in M5) has fixed points `F = 3 :: {(2,1), 3}*`, exactly (all 7 fixed points with
+cells <= 14 are in `F`). On them the bounce only grows the `(2, 1)` prefix. These are the
+`101 (00101)^n 0001 …` families seen earlier. They are in the closed set (for `n >= 1`): the
+left classes of `tw Z`, `Z in {(2,1), 3}*` (fold far end first), close in `{0, 8, 18, 43, 73,
+81}`, and for each `B` at the frontier on `1 0 1 tw Z` or `C` one step later (on `1`, right
+`[1]`) is marked (`b2-m6.lean`'s `101 x 45` set). Marking itself is not uniform in `n` outside
+`F`, so it makes a poor base; `F` and `[]` are the base.
+
+No cycles off the base: every chain from cells <= 14 reaches halt / run off (14,754), `[]` (705)
+or `F` (405), within 12 bounces.
+
+**The measure.** A head-local measure on all of `strip X` is infeasible (LP, `m6lp.py`): the
+active part sits behind an inert prefix of any length. Split `X = P ++ R` with `P` the longest
+prefix in `{(2,1), 3}*`, backing off one block when `R` would start with `1` (a `TB` reads the
+block before it; `split2` in `m6inert2.py`). Then, with `sg` the cells,
+
+`mu X = 12 sg X - sg P + 32 [R0 = 1] + 4 [R0 = 2] + 32 [R1 = 0]`
+
+falls on every bounce off the base: all 24,387 transitions with `sg <= 16` (`m6mu.py`; the LP
+found it at `sg <= 11` and it is unchanged at 14). The inert cells weigh 11, the active ones 12,
+because a `TB` behind a `3` moves a block from `P` into `R`. Not proved by hand yet.
+
+**Lean plan (not started).** Reuse B5 with `cl0` replaced (`Cl (0 :: l) r <- Dl l (1 :: r)`):
+in `lsA` the count-3 case is a move `Al (0 :: 0 :: 0 :: 1 :: l) r <- Al l (1 :: 1 :: 1 :: 0 ::
+r)` and the `z >= 4` / end cases go through `imgD`; the images become a list of pieces
+(`1 0 1 0 1^k` and `1 0 1 1`), and `SB`'s finished list needs the head `1 0 -> 0 0` that `V`'s
+wiggles make (the `bump2`). Then `split2`, `mu`, a `dec` by cases on `R`'s head and the block
+backed off, and the base by the class set above.
+
+## 7. M3: first look [ran]
+
+M3 (`---0RB_1LC1RD_1RA0LB_1LC0RC` in the mirror) visits `B, C` alternately with period-5
+processed blocks `10110`. Its macro is not written down yet.
