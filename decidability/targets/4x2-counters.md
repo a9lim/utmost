@@ -89,3 +89,66 @@ Dead ends, each on Python prototypes over extcert (`cnt/`):
   so every sub-visit is read at precision K however deep: 0 of 41 at K = 3
   to 6, DFA2, sim 0 and K; with far-end classes, 0 of the 3 sides tried.
   Most verdicts stay "a sub-visit after unbounded growth".
+
+### 3. The N counters: 8 found, and the rank takes them once its automata see the digits [ran]
+
+`cnt/wall2.c`: for each of the 110 N holes, every state and side, a start
+on `P^k` (P one of `0`, `1`, `01`, `10`, `11`, `00`, `011`, `001`, `110`,
+`100`), with or without a `1` past it, the halting time for k = 2 to 16.
+Eight machines halt in time growing by a constant factor per block (x4 per
+two-cell block):
+
+| machine | start | k = 4 .. 16 by 2 |
+|---|---|---|
+| `---1LB_0LC0RA_0RD1LA_1LC1RD` | `B:[0](10)^k` R | 295 ... 1,310,659 |
+| `---1LB_1LC0LC_0RD1LB_0RA1RD` | `B:[0](10)^k` R | 111 ... 524,247 |
+| `---1LB_1LC0RA_0RD0LA_1LA1RD` | `B:[0](10)^k` R | 234 ... 1,048,518 |
+| `0LA1RB_1RC0RA_0LD---_1RA1LD` | `B:[0]0^k 1` R | 38 ... 229,298 |
+| `0LB---_0LC0RD_1RD1LC_1LA1RB` | `A:(01)^k[0]` L | 103 ... 393,259 |
+| `0LB---_1RC1LB_0LD1RD_1RA0RC` | `A:[0]0^k 1` R | 86 ... 393,170 |
+| `1LA0LB_1LC---_0RD1RD_0LA0RC` | `A:(01)^k 1[.]` L | 130 ... 655,306 |
+| `1LB---_0RC0RA_1RB1LD_1RC0LD` | `A:[0]0^k 1` R | 96 ... 393,228 |
+
+`---1LB_1LC0LC_0RD1LB_0RA1RD` from `B:[0]1010101010` is a binary counter
+with two-cell digits, `10` for 0 and `11` for 1, the low digit at the head,
+counting up until it carries into the blank past the last digit and halts.
+
+`utmost rank` (today's search, 60 s, 250,000 conflicts) over the learnt
+closed set finds no rank on any of the 8 (1 to 9 levels, 10 to 41
+transitions left). Refined by a pattern that spells the digits, it finds
+one at once:
+
+- `---1LB_1LC0LC_0RD1LB_0RA1RD --refine 'A:.*[.](1.)*'`: 12 levels, 0.87 s.
+- `0LB---_1RC1LB_0LD1RD_1RA0RC --refine 'A:.*[.](1.)*'`: 9 levels, 0.88 s
+  (also with `A:[.](1.)*`, `A:[.](10|11)*`, `A:(01)*[.]`, `A:(10)*[.]`).
+
+So for the rank family the counting component is a side automaton that
+reads the tape in digits: a weighted automaton over it can carry the value
+of the counter, which the learnt automata (one state a side, or blocks of
+the bouncer) cannot. `(1.)*` is "two-cell digits that start with a 1";
+`(10)*` and `(01)*` are not enough on the first machine, since they lump a
+`11` digit with the rest.
+
+The sweep (`docket4x2/cntrank.py`: 17 digit blocks, each on the right of
+the head with anything on the left and mirrored, first rank wins, 40 s and
+250,000 conflicts a try) on the 8: ranks for
+`---1LB_1LC0LC_0RD1LB_0RA1RD` (`A:.*[.](1.)*`, 0.4 s),
+`0LB---_1RC1LB_0LD1RD_1RA0RC` (`A:.*[.](1.)*`, 0.8 s) and
+`0LA1RB_1RC0RA_0LD---_1RA1LD` (`A:(.1)*[.].*`, 21 s; the N lane's
+follow-up on jobe also ranks it, with `A:.*1[0]0*1`). No rank in 34 tries
+for `---1LB_0LC0RA_0RD1LA_1LC1RD`, `---1LB_1LC0RA_0RD0LA_1LA1RD`,
+`0LB---_0LC0RD_1RD1LC_1LA1RB`, `1LA0LB_1LC---_0RD1RD_0LA0RC`.
+
+**In Lean.** `cntrank.py --emit CERTS PROVED lean` runs `utmost rank 4 2
+--certs CERTS --split-out PROVED --lean Generated.M4N2Counter` and writes
+`lean/CounterBatch.lean`; Lake target `CounterBatch` (lakefile, beside
+`RefineBatch`). On the first three: 33 jobs, 3.8 s wall on the Mac;
+`#print axioms` on the three `decided` theorems gives `[propext,
+Quot.sound]`. No new Lean: these are ordinary `Utmost/Rank.lean`
+certificates, so nothing in the fold-in's class chunks changes.
+
+On jobe (`~/scratch/counters`, booked in NOW.md): the same sweep, 20 s a
+try, over the 53 machines of the other two sources (the 41 of category d
+and the 12 fast walks), four shards. Note: jobe's `~/Work/utmost`
+(`e59f11b`) has no `--refine` in `utmost rank`; the sweep runs this
+branch's `src/` built under `~/scratch/counters/bin-src`.

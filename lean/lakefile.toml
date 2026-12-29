@@ -129,6 +129,15 @@ name = "ExtentLPBatch"
 [[lean_lib]]
 name = "RefineBatch"
 
+# The holes of `decidability/data/4x2-counter-certs.txt`, each with a closed set
+# and a rank (`Utmost/Rank.lean`) whose side automata were refined by a pattern
+# that reads the tape in digits (`decidability/targets/4x2-counters.md`),
+# checked in pieces in the kernel. `CounterBatch.lean` imports
+# `Generated.M4N2Counter`, which
+# `python3 decidability/docket4x2/cntrank.py --emit` writes. Not a default target.
+[[lean_lib]]
+name = "CounterBatch"
+
 # The sides of `decidability/data/4x2-mac-pass.tsv`, each with a certificate of
 # the extent family (`Utmost/Extent.lean`) whose classes are counted runs times
 # exact tails, chains of runs or longer windows, checked in the kernel.
