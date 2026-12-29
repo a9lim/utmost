@@ -216,7 +216,8 @@ No counterexample to the lemma has been found.
   classes, `C2 + G1` in class `(4,1)` (1 of 7) and `A + F` in class
   `(2,26)` (1 of 6); the only free parameter after the first class is
   where `C1` sits on the `B`'s world-line, which steps the `C2 + G1` class.
-  Every choice (3 classes, `C1` at 62 offsets along the line) runs in
-  Rule 110 to a handful of gliders flying apart by step 1,500. **[dead]**
+  Every choice (3 classes, `C1` at up to 62 offsets along the line, every
+  `C2 + G1` class among them) runs in Rule 110 to a handful of gliders by
+  step 4,000, with no second cycle; most are quiet by step 1,500. **[dead]**
   The class sequence a type-level loop needs is a statement about phases
   and distances, and here geometry refuses it.
