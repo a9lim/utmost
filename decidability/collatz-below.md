@@ -110,3 +110,17 @@ left to the holes lanes. Scripts in `decidability/collatz-below/`. Marks:
   four other entries freed: nothing [ran, dead].
 - Running on jobe: halving cores with the value stored as `1^(v+1)` and
   `1^(v−1)` (OFFSET ±1; for −1 the value 1 is the blank tape and halts).
+- Six-state halving cores reading at most 9 entries [ran; `MAXDEF`
+  option; 8 entries: 2 × 10^8 nodes, only 4- and 5-state cores; 9
+  entries: 2.5 × 10^9 nodes on jobe, 3,154 cores of which 579 use all six
+  states]. Extended with the halt: nothing. Without the halt, two more
+  never-halting exact simulators, both from six-state cores and both
+  faithful at 1 (S(1) → S(2) → S(1)), checked n ≤ 200 [ran]:
+  - `M2 = 1LC0RB_1LF1RA_0RE0LD_0LA1LE_0LF0RA_1LD1LB` (core
+    `1LC0RB_1LF1RA_0RE0LD_0LA---_---0RA_1LD---`, odd inputs take D1 E0 F1)
+  - `M3 = 0RA0RB_1LF1RC_1LD0RB_0LF0LE_0LA1LD_1LE1LB`
+  Both read all twelve entries for n ≥ 2. So three twelve-entry exact
+  simulators, and every one is a halt short. The case left in the family:
+  six-state cores of exactly 10 entries (one free for the odd inputs, one
+  for the halt; 11 leaves no room, since an odd input that reached the
+  halt entry would halt).
