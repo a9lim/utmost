@@ -456,6 +456,16 @@ By group (`4x2-holes-groups.tsv`) they are N 25, AT 39, A 12 and T 9.
      which pass runs. Readers by block phase, run residue, stretches or
      tokens all leave more, and the search proves no further level over
      them. T18 is closest (8 left, its zigzag's two inner turns).
+     Each of the seven has a half-tape word that moves strictly one way in
+     lexicographic order between consecutive uses of some transition (T18
+     and T5, T8, T27 on the left; T1, T4, T27 on the right; T17 falls on
+     the left), so inside a fixed window every run ends; what's left is
+     bounding growth at one end ([`4x2-t18.md`](../decidability/targets/4x2-t18.md)).
+     On T18 the right end grows at most 4 cells and the left end grows
+     without a fixed bound in epochs, across which a sparse-form count
+     never rises; on T17 the right end grows at most 6 cells, with at most
+     two growth events per run on words to 20 cells. Neither bound is
+     proved.
   6. Garbage-eating bouncers (T13, T22, T23) and 7. block bouncers (T3,
      T16, T25, T26), which need a garbage measure.
 - **The clean bouncer** `0LB---_0LC0RD_1LD1LB_1RB1LA` reads as domains of

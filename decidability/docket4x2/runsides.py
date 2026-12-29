@@ -83,6 +83,11 @@ def main():
         sys.stdout.write(r.stdout)
         return
     print('sides', line.replace('\t', ' '))
+    if r.returncode != 0 and not r.stdout.strip():
+        # An empty stdout means the binary refused the arguments (for example a
+        # build from before `--closed @FILE`), not that the search failed;
+        # `cargo build --release` in this checkout fixes that.
+        sys.exit('utmost failed: ' + (r.stderr.strip().split('\n') or [''])[-1][:300])
     print('RANK' if r.returncode == 0 else 'NO RANK', (r.stdout.strip().split('\n') or [''])[-1][:200])
 
 
