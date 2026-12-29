@@ -1,3 +1,4 @@
+# machine	kinds	H T B C L U counts over 8,192 8-cell starts at 100k steps and 500 random starts (L 8..128) at 1M steps; hmax: slowest halt; examples of each non-halting kind (bsurvey.c)
 ---0LB_1RC0LC_1RD1LA_1LA0RB	B	H=8354	T=0	B=338	C=0	L=0	U=0	hmax=292
 ---0LB_1RC0LC_1RD1LD_1LA0RB	B	H=8345	T=0	B=347	C=0	L=0	U=0	hmax=1768
 ---1LB_0LC1LA_1LD0RD_1RC1RB	B	H=3610	T=0	B=5082	C=0	L=0	U=0	hmax=33820
