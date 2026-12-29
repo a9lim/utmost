@@ -96,9 +96,6 @@ def main():
     print('RANK: %d levels' % len(c.levels))
 
 
-if __name__ == '__main__':
-    main()
-
 
 def lrules2(F):
     """`t10.py`'s left features and `nf`, the fragile B-zones (a single 1, then the separator)
@@ -124,3 +121,7 @@ def rrules2(F):
     F.add('NZs', lambda b, x, b2, I: {I['NZs']: 1} if x else {I['ND']: 1})
     F.add('ND', lambda b, x, b2, I: {I['NE']: 1})
     F.add('NE', lambda b, x, b2, I: {} if x else {I['NZ']: 1})
+
+
+if __name__ == '__main__':
+    main()

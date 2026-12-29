@@ -286,3 +286,35 @@ empty `.lake` on the Mac, under `lockf -k .git/heavy-build.lock`: 19 jobs, 528 s
 of it elaborating `Data.lean`, the 1.1 MB certificate; the two rank pieces 36 s and 38 s in
 the kernel), 3.0 GB resident at most. `#print axioms` on both theorems: `[propext,
 Quot.sound]`.
+
+### 5. T10 by T15's route: not yet [ran, open]
+
+`counters5/t10lp.py` runs the same pipeline on T10 (`0LA1LB_0RC1RB_1LA0RD_0RB---`): the
+unit parse of `counters3/t10.py` times windows of the last cells on each side, the sweep over
+`triage/sets/<T10>.evctr2`, then LP levels over `t10.py`'s features (`Pt`, `L`; `VZ, VD, VE`).
+Windows 3/3: 30 x 30 classes, 21 sweep levels, 546 needed left, and no LP level is strict on
+any, with or without `ext`/`ones`.
+
+- **Here even single real runs don't rank** (`t10real.py`, `t10single.py`): over the real
+  transitions of 300 structured starts (`counters3/t10ovf.py`'s: header `11`, units with random
+  fragile and solid zones and check cells) the LP makes 8 of 172 strict, and 4 of 40 starts
+  fail alone, `B:[1]100001010101000000010000101` the smallest. So for T10 the features are
+  short, before any merging of classes.
+- **What that run does [ran].** A fragile 1 rides: the walk-back stops on it, the eat clears it
+  and the sweep sets the cell two higher, which the next walk-back eats again, so the 1 climbs
+  two cells per round of about 8 steps and clears what it passes. Below the lowest fragile 1
+  the counter counts as a clean one; its overflow starts the ride. The ride ends at the top in
+  the sentinel `101`, in a new solid header, or, as here at step 207, in the translated cycler
+  `...0[1]01` of the closed set's first eight patterns.
+- **The features miss the fragile 1s** (`t10pump.py`): the run visits one class at steps 30
+  and 175 with every feature equal; in between, the fragile 1 at cell 8 has been absorbed.
+  Counting fragile zones (`t10lp.py` `lrules2`/`rrules2`: `nf` on the left, `NZ, NZ1, NZs, ND,
+  NE` ahead in each alignment on the right) removes the witness but not the failure (25 of the
+  run's 141 transitions stay strict-less; `t10why.py` prints the Farkas certificate, which
+  runs through the opening, a ride and the long walk-backs at once).
+- **What a T10 level needs, I think:** the counter's complement only below the lowest fragile
+  1 (the digits above it are rewritten by the ride), a level above it for the ride itself (the
+  riding 1's distance to the top, two cells a round), and one above that which falls when a
+  fragile 1 is absorbed (their number), each read in the alignment the head is in. That is
+  three counter-like quantities with resets at the lowest fragile 1, more than the parse
+  features hold.
