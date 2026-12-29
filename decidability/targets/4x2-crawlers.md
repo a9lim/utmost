@@ -70,3 +70,44 @@ the blank (then `A0 -> 1LA` writes there) and `B:[0]1` stepping left onto it. So
 has to pay for that cell, and what does in the real runs is the junk the bounce eats at
 its far turn, which far-end windows cannot tell from processed tape.
 
+
+### 3. Phase, stretch and token readers; bigger levels; the window test [ran, dead]
+
+**Readers, all worse than the plain sides.** Over the evtc sets, `--sweep`, 30 to 60 s:
+
+| sides (both) | T18 (plain 8) | T4 (plain 59) | T8 (plain 36) |
+|---|---|---|---|
+| period 4 from the far end, `p4`, `w1.p4`, `w2.p4` | | 752, 752, 1,416 | 663, 663, 663 |
+| run residue mod 4, `r4` | | 163 | 63 |
+| `bdom.py` stretches `d1.3`, `d1.3.f`, `d2.3.f` | 130, 179, 4,041 | 135, 135, 7,982 | 89, 136, 8,767 |
+| stretches of `0111` / `1011` / `100` | 264 / 264 / 474 | 2,061 / 2,061 / 135 | 156 / 156 / 101 |
+| tokens (`tokens.py`) `t2.1.-`, `t2.2.-`, `t3.1.1`, `t3.2.-`, `t4.1.1` | 195, 318, 263, 1,259, 412 | | |
+
+(`sides.py` now takes `tK.E.G` for a token automaton and `d<variant>` for a `bdom.py` one.)
+Nearly all of these searches stopped before their time limit, the SAT search having shown
+for each shape that no further level exists. Choosing levels greedily loses nothing (a level
+that was weak on more live transitions stays valid on fewer), so these are facts about the
+abstractions: over these sides there is no sweep rank of the default shapes.
+
+**Bigger levels on T18.** Over its 2x2 sides with `--shapes` up to `8:2`, the search proves
+in 20 to 60 s that no level is strict on any of the last 8 transitions (10 when the first
+level is taken at a larger shape). So on T18 the obstruction is the abstraction, not the
+dimension or the entries of the levels.
+
+**The window test at larger windows** (`Utmost/Window.lean`, case C7; the class route tries
+radius up to 3). A Python version in the lane scratch (`win.py`: the node graph with returns
+from either side, the test failing when a crossing edge lies inside a strongly connected
+component outside the in-window loops) fails on T18 at every size, mirrored or not, with 3,
+5, 12, 34, 103 bad nodes at `(a, b) = (0, 0), (1, 0), (2, 1), (3, 2), (4, 3)`. As expected
+of a bouncer: its passes rewrite a window dense to sparse and back, and a return in any state
+with the window as left closes the cycle.
+
+**Measurements** (random words, 20,000 per length, lane scratch `over.c`, `cross.c`,
+`turns.c`). A halting run hardly leaves its word: the largest overshoot over lengths 10 to
+300 is T18 2, T17 4, T4 5, T8 5, T5 7, flat in the length. The most crossings of one boundary
+in a halting run, at lengths 10, 30, 100, 300: T18 6, 32, 40, 44; T8 11, 28, 42, 46; T5 41,
+48, 50, 54; T27 28, 71, 75, 81; T4 16, 41, 66, 112; T17 9, 34, 74, 190; T1 42, 74, 122, 118.
+T18's runs that enter the evtc set grow the tape by at most 7 cells first (length 40, 3,000
+runs). In T18 both passes look alike from the tape (the sparse form left of the zigzag and
+the dense form right of it in either direction), so a level that falls at every turn of the
+zigzag has to know which pass it is in, which the far-end automata tried here do not see.

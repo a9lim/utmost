@@ -91,9 +91,35 @@ def automaton(spec):
     return d, states
 
 
+def tokens_automaton(spec):
+    """'tK.E.G' (G '-' for never): the token automaton of ../tokens.py."""
+    import importlib.util, os
+    sp = importlib.util.spec_from_file_location('tokens', os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'tokens.py'))
+    tok = importlib.util.module_from_spec(sp); sp.loader.exec_module(tok)
+    K, E, G = spec[1:].split('.')
+    return tok.automaton(int(K), int(E), None if G == '-' else int(G)), None
+
+
+def bdom_automaton(spec):
+    """'d' + a variant of ../bdom.py (K.E[.f] or bU.K.E[.f]): its stretch automaton."""
+    import subprocess, os
+    here = os.path.dirname(os.path.abspath(__file__))
+    out = subprocess.run(['python3', os.path.join(here, '..', 'bdom.py'), 'sides', spec[1:]],
+                         capture_output=True, text=True, check=True).stdout.split('\t')
+    return [int(x) for x in out[2].split(',')], None
+
+
+def any_automaton(spec):
+    if spec.startswith('t'):
+        return tokens_automaton(spec)
+    if spec.startswith('d'):
+        return bdom_automaton(spec)
+    return automaton(spec)
+
+
 def line(left, right):
-    dl, _ = automaton(left)
-    dr, _ = automaton(right)
+    dl, _ = any_automaton(left)
+    dr, _ = any_automaton(right)
     return '%d\t%d\t%s\t%s\n' % (len(dl) // 2, len(dr) // 2, ','.join(map(str, dl)), ','.join(map(str, dr)))
 
 
