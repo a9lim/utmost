@@ -42,3 +42,23 @@ Marks: **[ran]**, **[hand]**, **[read]**, **[lean]**, **[open]**, **[dead]**.
   `C2 + E1 -> Ebar C1 A`, `C1 + E1 -> Ebar F A`, `C3 + E1 -> G1 A`,
   `C1 + Ebar -> A^5` (`A~w2`), `C1 + Ebar -> B B A`, `C2 + E2 -> Ebar C1`,
   `C1 + E2 -> Ebar F`, `C3 + E3 -> Ebar D1`.
+- **Literature check (Gemini `gm-20261228-224942-ae92`; Gemini says it
+  opened each source named here, I have not re-read them) [read by
+  Gemini].** Open in both directions as of today: no construction from a
+  finite row on 0s, no impossibility or decidability result. Points that
+  add to the earlier scans: Cotler–Hongler–Hudcová's "locally universal"
+  Rule 110 (arXiv:2510.08342 Thm 2.4) still embeds Cook's two periodic
+  backgrounds (App. D.3, Lemma D.23). Delvenne's survey ("What is a
+  universal computing machine?", p. 4) asserts in passing, with no proof,
+  that Rule 110 is not universal "for finite states"; nothing backs it.
+  Rule 54 (not known universal at all) does have a stationary period-32
+  gun (Martínez–Adamatzky–McIntosh 2014, arXiv:1410.3096); Rule 110 has
+  only Cook's gun and the `gun_n` dressings. Martínez et al. 2006 (IJUC,
+  Fig. 29, seen through a GitHub lab's citation, not opened) has a `G`
+  duplication fed by a periodic `(Bbar, 2B)` fuel stream. The template for
+  going from weak to strong universality in 1D signal machines
+  (Durand-Lose 2011, TCS, §2.3) is a signal bouncing between two walls that
+  emits the next signal of the sequence at each bounce: a reflector pair.
+  Steiglitz's soliton universality needs no internal mirrors but uses
+  time-gated input beams. Margenstern 2013's 11-state CA is strongly
+  universal by adding states, which is not an option here.
