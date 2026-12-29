@@ -122,3 +122,23 @@ termination argument.
   in `1^k`, `k ≥ 2`) and a point that walks left into the original block two cells every six
   visits. Behind it the tape is a tail of `1 0^5` blocks. (A lex drop alone proves nothing: the
   word grows by a cell per visit, and the A member drops lexicographically too.)
+
+## 5. The A member in Lean, up to the rule [lean]
+
+`lean/Decidability/M4N2/Counters/Nested.lean` (Lake target `NestedBatch`, about 1.3 s; axioms
+`[propext, Quot.sound]`). The certificate is `utmost rank '1LA0LB_1LC0RD_1LA---_0RB1RD' --sweep
+--exempt 'ABCD:.*[0]' --lean machine` (closed set `4 × 2` side states, rank of 4 levels).
+Proved, for every half-tape:
+
+- `walk`, `turn`, `sweep`, `visit`: from `A` with `k + 1` ones to its right on
+  `rev(flat zs) ++ 1 1 v`, the machine reaches the `D` visit with half-tape `swp k true zs (0 :: v)`;
+  `swp_eq` gives it as `rev(0 0 g(zs) 1^k) ++ 0 :: v`.
+- `ends`: every half-tape under the walk ends at a `1 1`, at a `1 0 1` (halts, `halt_w`), or off
+  the far end after `[]`, `[1]` or `[1, 0]` (the closed set, `closed0..2`).
+- `frontier`: each of the four states on the right frontier gets to the walk with one or two ones
+  behind it, to a halt, or to the closed set.
+- `decided_of_terminates (hT : ∀ w, Acc Next w)`: the hole (code 3,757,654,125) is decided, where
+  `Next w' w` is `w = v ++ 1 1 ++ flat zs ∧ w' = v ++ 0 0 0 ++ g zs ++ [1]` on tape-order words.
+
+Open: `hT`. Nothing else in the module depends on it. Not in a proved TSV, since the hole is not
+decided until `hT` is.
