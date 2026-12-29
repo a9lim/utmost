@@ -1359,6 +1359,113 @@ impl Mitm {
         )
     }
 
+    /// The least set of classes that contains the marked classes of `self`
+    /// and every class a step leads to from one of its classes outside
+    /// `stop`, over the side automata of `self` (`stop` over the same). With
+    /// `stop` a closed set, the union of the two is then closed. `Err` holds
+    /// a path of classes `(a, q, s, b)` from a marked class of `self` to a
+    /// halting class outside `stop`, if one is reached.
+    pub fn forward_closure(
+        &self,
+        table: &Table,
+        stop: &Mitm,
+    ) -> Result<Mitm, Vec<(usize, usize, usize, usize)>> {
+        self.forward_closure_from(table, stop, false)
+    }
+
+    /// As [`Mitm::forward_closure`], with the marked classes of `self` taken
+    /// a step from even where `stop` marks them if `expand_starts`.
+    pub fn forward_closure_from(
+        &self,
+        table: &Table,
+        stop: &Mitm,
+        expand_starts: bool,
+    ) -> Result<Mitm, Vec<(usize, usize, usize, usize)>> {
+        assert!(
+            self.dl == stop.dl && self.dr == stop.dr,
+            "the two marked sets are over different automata"
+        );
+        let (m, n, kl, kr) = (self.m, self.n, self.kl, self.kr);
+        let len = self.nonhalt.len();
+        let mut seen = vec![false; len];
+        let mut parent = vec![usize::MAX; len];
+        let mut queue: Vec<usize> = Vec::new();
+        for (i, &x) in self.nonhalt.iter().enumerate() {
+            if x {
+                seen[i] = true;
+                queue.push(i);
+            }
+        }
+        let decode = |i: usize| {
+            let b = i % kr;
+            let r = i / kr;
+            let s = r % n;
+            let r = r / n;
+            (r / m, r % m, s, b)
+        };
+        let path = |parent: &Vec<usize>, mut i: usize| {
+            let mut out = vec![decode(i)];
+            while parent[i] != usize::MAX {
+                i = parent[i];
+                out.push(decode(i));
+            }
+            out.reverse();
+            out
+        };
+        let starts = queue.len();
+        let mut head = 0;
+        while head < queue.len() {
+            let i = queue[head];
+            head += 1;
+            if stop.nonhalt[i] && (head > starts || !expand_starts) {
+                continue;
+            }
+            let (a, q, s, b) = decode(i);
+            let mut push = |j: usize, seen: &mut Vec<bool>, queue: &mut Vec<usize>| {
+                if !seen[j] {
+                    seen[j] = true;
+                    parent[j] = i;
+                    queue.push(j);
+                }
+            };
+            match Table::decode(table.m, table.cells[q * n + s]) {
+                Action::Halt => return Err(path(&parent, i)),
+                Action::Step {
+                    write,
+                    dir: Dir::Right,
+                    next,
+                } => {
+                    let a2 = self.dl[a * n + write as usize] as usize;
+                    for b2 in 0..kr {
+                        for x in 0..n {
+                            if self.dr[b2 * n + x] as usize == b {
+                                push(self.idx(a2, next as usize, x, b2), &mut seen, &mut queue);
+                            }
+                        }
+                    }
+                }
+                Action::Step {
+                    write,
+                    dir: Dir::Left,
+                    next,
+                } => {
+                    let b2 = self.dr[b * n + write as usize] as usize;
+                    for a2 in 0..kl {
+                        for x in 0..n {
+                            if self.dl[a2 * n + x] as usize == a {
+                                push(self.idx(a2, next as usize, x, b2), &mut seen, &mut queue);
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        Ok(Mitm {
+            nonhalt: seen,
+            ..self.clone()
+        })
+    }
+
     /// This certificate with the classes of `more` marked as well. Both are
     /// over the same side automata.
     pub fn with_marks(&self, more: &Mitm) -> Mitm {

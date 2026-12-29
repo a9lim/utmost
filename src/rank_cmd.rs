@@ -86,6 +86,22 @@ fn search_exempting(
         }
         None => cert,
     };
+    // UTMOST_RANK_WINDOW=L,R: refine the side automata by windows of the L
+    // and R cells nearest the head.
+    let cert = match std::env::var_os("UTMOST_RANK_WINDOW") {
+        Some(v) => {
+            let v = v.to_string_lossy().into_owned();
+            let (l, r) = v.split_once(',').unwrap_or((&v, "0"));
+            let (l, r): (usize, usize) = (l.parse().unwrap(), r.parse().unwrap());
+            let n = table.n as usize;
+            let win = Mitm::over(table.m as usize, n, Side::window(n, l), Side::window(n, r));
+            let (refined, _) = pattern::over_product(&cert, &win);
+            assert!(refined.check(table));
+            eprintln!("window {l},{r}: side states {}x{}", refined.kl, refined.kr);
+            refined
+        }
+        None => cert,
+    };
     let Some(e) = exempt else {
         let found = rank::search(&cert, table, effort);
         return (cert, None, found);
@@ -95,6 +111,113 @@ fn search_exempting(
         cert.check(table),
         "certificate fails its check over the product automata"
     );
+    // UTMOST_RANK_WITHIN: the patterns are a start set rather than an
+    // exempted one. The rank has to fall only within the least set of
+    // classes that holds them and is closed except into the closed set; the
+    // classes outside it are exempted.
+    let e = if std::env::var_os("UTMOST_RANK_WITHIN").is_some() {
+        match e.forward_closure(table, &cert) {
+            Ok(closure) => {
+                let inside = closure.marked();
+                let joined = cert.with_marks(&closure);
+                eprintln!(
+                    "within: {} classes reached ({} outside the closed set); joined set {} its check",
+                    inside,
+                    closure
+                        .nonhalt
+                        .iter()
+                        .zip(&cert.nonhalt)
+                        .filter(|&(&x, &y)| x && !y)
+                        .count(),
+                    if joined.check(table) { "passes" } else { "fails" }
+                );
+                // Start configurations of the set outside the closed set
+                // that do not reach it: what stands in the way of a rank.
+                if let Some(span) = std::env::var_os("UTMOST_RANK_WITHIN_AUDIT") {
+                    let span: usize = span.to_string_lossy().parse().unwrap_or(10);
+                    let (mut inside, mut reach, mut stray) = (0u64, 0u64, 0u64);
+                    let mut shown = 0;
+                    decide::for_each_start(table.m as usize, table.n as usize, span, |q, cells, h| {
+                        if !closure.contains(q, cells, h) || cert.contains(q, cells, h) {
+                            return;
+                        }
+                        inside += 1;
+                        match decide::fate(table, &cert, q, cells, h, 100_000) {
+                            decide::Fate::Absorbed(_) => reach += 1,
+                            f => {
+                                stray += 1;
+                                if shown < 20 {
+                                    shown += 1;
+                                    let w: String = cells.iter().map(|c| char::from(b'0' + c)).collect();
+                                    eprintln!("  stray {} {} head {} {:?}", (b'A' + q as u8) as char, w, h, f);
+                                }
+                            }
+                        }
+                    });
+                    eprintln!("within audit to span {span}: {inside} in the set, {reach} reach the closed set, {stray} do not");
+                }
+                Mitm {
+                    nonhalt: joined.nonhalt.iter().map(|&x| !x).collect(),
+                    ..joined
+                }
+            }
+            Err(path) => {
+                eprintln!("within: a halting class is reached: {path:?}");
+                std::process::exit(2);
+            }
+        }
+    } else {
+        e
+    };
+    // UTMOST_RANK_CHAIN=START: from the classes of the pattern START, the
+    // classes of the exempted patterns a run can reach before the closed set
+    // or another of them, round after round.
+    if let Some(start) = std::env::var_os("UTMOST_RANK_CHAIN") {
+        let start = start.to_string_lossy().into_owned();
+        let w = pattern::parse_all(table.m as usize, table.n as usize, &[start])
+            .unwrap()
+            .unwrap();
+        let (c2, w2) = pattern::over_product(&cert, &w);
+        let (e2, _) = pattern::over_product(&e, &w);
+        assert!(c2.dl == e2.dl && c2.dr == e2.dr);
+        let stop = c2.with_marks(&e2);
+        let mut from = w2.clone();
+        let mut seen_rounds: Vec<Vec<bool>> = Vec::new();
+        for round in 0..12 {
+            match from.forward_closure_from(table, &stop, true) {
+                Err(path) => {
+                    eprintln!("chain round {round}: a halting class is reached: {path:?}");
+                    break;
+                }
+                Ok(cl) => {
+                    let starts: Vec<bool> = from.nonhalt.clone();
+                    let reached: Vec<bool> = cl
+                        .nonhalt
+                        .iter()
+                        .zip(&e2.nonhalt)
+                        .zip(&c2.nonhalt)
+                        .map(|((&x, &v), &a)| x && v && !a)
+                        .collect();
+                    let nreach = reached.iter().filter(|&&x| x).count();
+                    let again = reached.iter().zip(&starts).filter(|&(&x, &y)| x && y).count();
+                    eprintln!(
+                        "chain round {round}: {} start classes, {} classes reached, {nreach} exempt classes reached outside the closed set, {again} of them start classes",
+                        starts.iter().filter(|&&x| x).count(),
+                        cl.marked()
+                    );
+                    if nreach == 0 || seen_rounds.contains(&reached) {
+                        break;
+                    }
+                    seen_rounds.push(reached.clone());
+                    from = Mitm {
+                        nonhalt: reached,
+                        ..c2.clone()
+                    };
+                }
+            }
+        }
+        std::process::exit(0);
+    }
     let found = rank::search(&cert.with_marks(&e), table, effort);
     (cert, Some(e), found)
 }
@@ -1380,7 +1503,11 @@ fn one(
         "start configurations up to span {}: {} in the set, {} halt (slowest {}), {} enter the set (longest {})",
         split.max_span, r.audit.marked, r.audit.halted, r.audit.max_halt, r.audit.absorbed, r.audit.max_absorb
     ));
-    if let Some(e) = &r.exempt {
+    if let Some(e) = r
+        .exempt
+        .as_ref()
+        .filter(|_| std::env::var_os("UTMOST_RANK_WITHIN").is_none())
+    {
         let a = audit_exempt(table, c, e, split.max_span, split.max_steps);
         report.push(format!(
             "exempt: {} ({} classes); of its {} start configurations up to span {}, {} halt (slowest {}), {} enter the set (longest {})",

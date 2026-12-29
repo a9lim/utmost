@@ -980,3 +980,32 @@ computed per machine the same way; for #12 it is "no `11`".
   between `Rank.Reaches` statements and `PConf` ones.
 
 On #12 `Cond` and `IsoCond` hold by `decide` and `CondR` fails, as `lowcell.py` says.
+
+### #12: the isolated-1 visits never halt, by a closed set [ran]
+
+`Mitm::forward_closure` (`src/regular.rs`): the least set of classes holding a pattern's classes
+and closed under the class step except into the closed set. With `UTMOST_RANK_WITHIN=1` the
+`--exempt` patterns of `utmost rank` are read as such a start set, and the classes outside its
+closure are exempted, so the rank has to fall only within the closure (an experiment, not
+emitted as Lean yet). For #12 over evtc's 26 patterns:
+
+```bash
+UTMOST_RANK_WITHIN=1 utmost rank 0LB---_1LC0RD_1LB0LA_1LC1RB --sweep --closed @few8/c12.txt \
+  --exempt 'B:(0|10)*(1|)01[0]'
+# within: 388 classes reached (367 outside the closed set); joined set passes its check
+```
+
+So the visits whose whole left part is isolated-1, blank beyond (the blank-`U` case of the wall
+lemma), lie in a closed set of 388 classes over the 26x11 side automata that passes
+`Mitm.check`: **their runs never halt**. Every start configuration of the closure to span 12
+that is outside the closed set (27,467) enters it within 100,000 steps
+(`UTMOST_RANK_WITHIN_AUDIT=12`). The wall lemma needs more, that the run enters the closed set
+(the glider, the right-runner, or blank-left `B:[0].*`/`C:[0].*` when it gets to the wall), and
+the rank within the closure is not found: 81 transitions left at the default effort, 65 with
+shapes to `5:1` and 20M conflicts (188 s), and none with the four few8 refines.
+
+At the class level the closure does not separate visits: from the visit classes of the start
+set the run reaches exactly the same visit classes again (`UTMOST_RANK_CHAIN=PATTERN`, round
+after round), with windows of 4 to 8 cells on either side as well (`UTMOST_RANK_WINDOW=L,R`;
+up to 257x266 side states, 32,990 classes). The real chains have at most two returns, to the
+four shapes above, so what tells a return apart is not in the cells next to the head.
