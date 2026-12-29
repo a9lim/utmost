@@ -644,7 +644,11 @@ pub fn check_partial(srs: &Srs, stages: &[Stage], left: &[usize]) -> Result<(), 
         .iter()
         .map(|st| Stage {
             mats: st.mats.clone(),
-            strict: st.strict.iter().filter_map(|i| index.get(i).copied()).collect(),
+            strict: st
+                .strict
+                .iter()
+                .filter_map(|i| index.get(i).copied())
+                .collect(),
         })
         .collect();
     if mapped.iter().map(|s| s.strict.len()).sum::<usize>()
