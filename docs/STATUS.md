@@ -221,7 +221,7 @@ rests on `propext` and `Quot.sound`. Its machines are listed in
 | `NarrowBatch` | 3 | Two by ordinary ranks over side automata that parse run lengths by class; one by hand in three rounds | [`4x2-easy.md`](../decidability/targets/4x2-easy.md) |
 | `NestedBatch` | 2 | Nested binary counters: an exempt rank, then the `D` visits as a shift rule on run-length lists that terminates by a lexicographic recursion | [`4x2-nested-counter.md`](../decidability/targets/4x2-nested-counter.md) |
 | `Counters3Batch` | 1 | A binary counter that pairs its digits: an ordinary rank over a hand closed set and run-length sides | [`4x2-counters4.md`](../decidability/targets/4x2-counters4.md) |
-| `Few2Batch` | 0 | #15 reduced to its left frontier's map (`decided_of_frontier`) | [`4x2-few2.md`](../decidability/targets/4x2-few2.md) |
+| `Few2Batch` | 0 | #15 and #16 reduced to their frontiers' maps (`decided_of_frontier`, `decided_of_frontiers`) | [`4x2-few2.md`](../decidability/targets/4x2-few2.md) |
 | `Bouncers2Batch` | 1 | The sibling: a bounce as a two-outcome recursion, and a measure from two lemmas on it | [`4x2-bouncers4.md`](../decidability/targets/4x2-bouncers4.md) |
 | `FewBatch` | 1 | #9, a binary number that falls: a potential that drops at every step, with the frontier exempt | [`4x2-few.md`](../decidability/targets/4x2-few.md) |
 | `Narrow2Batch` | 1 | #37: an exempt rank over run-length sides, and by hand the two-run visits as base-3 arithmetic | [`4x2-growing.md`](../decidability/targets/4x2-growing.md) |
@@ -292,7 +292,14 @@ By group (`4x2-holes-groups.tsv`) they are N 18, AT 37, A 11 and T 9.
     `C:[0]100.*` exempt, and every such configuration over all 18-cell
     words returns to the frontier at most once. #16 has a six-case macro
     walk checked on 30,000 configurations and at most five visits, so a
-    bounded-rounds proof like #2's looks feasible but long.
+    bounded-rounds proof like #2's looks feasible but long. #16 is now
+    reduced in Lean too (`decided_of_frontiers`, one hypothesis per
+    frontier). On #15, returns go at most two deep: first returns land on
+    ten block words over `100`/`000`, second returns on `(100)^{≥8}…`,
+    and from there nothing returns (900,000 random continuations). Both
+    depend on what the walk leaves on unsettled cells: abstractions that
+    forget one side, by window or pushdown, reach the frontier where the
+    machine never does.
   - Of the growing tier, #37 `---0LB_1RB0RC_1LD1RC_0LB0LA` is closed in
     `Narrow2Batch` ([`4x2-growing.md`](../decidability/targets/4x2-growing.md)).
     Its step between visits on the list of 1-runs is closed-form (by the
