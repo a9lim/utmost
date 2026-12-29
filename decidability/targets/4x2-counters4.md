@@ -216,3 +216,32 @@ does not allow a frontier finish, and `rank::frontier_level` ported to end the l
   random junk starts at `wl = 4` only 141 of 1,028: the break events, where the counter
   restarts on the new grid, raise the complement, so on real runs the counter level needs a
   level above it that falls at a break.
+
+### 3. T15: what the counter level has to see [ran]
+
+- **The engine has two dances.** A carry arrives at `E-5` with `E-3` either 0 (the dance of
+  `B:...000[0]011`: `B` sets `E-5`, `D` sets `E-3`, `B` clears `E-5` and the carry goes on:
+  the `1 0 1` rewrite) or 1 (the dance of `B:...0[0]01001`: `B` on `E-5` starts a sweep that
+  clears `E-3` and slips at `E-1`). Both are the same counter, and during the carry and the
+  sweep the engine's cells on the digit grid hold different 1s (`E-5, E-3` against `E-5`),
+  far from the head. A level of the form `comp · 2^(trail)` that reads the trail as a run of
+  1s on the digit grid counts those engine 1s too, by a factor 4 in one dance and 2 in the
+  other, and a class that cannot see the engine cannot use one formula for both: with the
+  run-length sides (24 x 22 classes) a junk counter in each dance ranks alone (2 levels), the
+  two together do not (0 of 51 needed).
+- **Right features that see the engine** (`swaplp.py`, `rfeats2`): per parity, `2^m - 1` with
+  `m` the 1s read since the last run of at least two 0s ended, kept apart by the kind of run
+  (exactly two 0s, the `E-2 E-1` of the first dance; three or more, the second's), with
+  indicators of the kind. A temporary clear of the head's neighbour (the `L1` skip clears and
+  resets a digit) does not reset them. **Left:** per parity the complement of the digits
+  since the last 1 off the grid (the break), and the sum of the complements of the segments
+  beyond it (`S_q`: the next segment's grid is the break's parity), which pays for a break:
+  the counts left in later epochs are already in the level.
+- With them **all the real class transitions of 200 random junk counters**, followed 4,000
+  steps through their breaks, rank in two LP levels (`prebreak.py --feats swap2 --through`).
+- **But not the class graph.** Over the 125 needed transitions the sweep leaves, no level is
+  strict on any, and adding the real transitions of 400 random short configurations (runs
+  that settle within 256 steps) already brings it to 5 of 104 (`farkas2.py` prints the Farkas
+  certificate: a combination of real transitions of many runs through the same few classes).
+  `pump.py` finds no single run that returns to a class with all its features grown, so the
+  obstruction is the merging of classes, not a run the features cannot pay for.
