@@ -214,5 +214,9 @@ catches encoding edge cases early.
 - [`rule110-detectors.md`](rule110-detectors.md) — The detector side
   finished: `R110D36` at `(3, 6)` on the same event and padded tape
   (`lean/Universality/R110D36.lean`).
+- [`rule110-ends.md`](rule110-ends.md) — `eventD` at the two-symbol and
+  two-state ends: `R110D122` at `(12, 2)` in Lean
+  (`lean/Universality/R110D122.lean`); `(2, 12)` forced out by hand (the
+  trailing run carries no flag).
 - [`scripts/README.md`](scripts/README.md) — Python invariant checks and
   scratch interpreters.
