@@ -514,3 +514,74 @@ Consequences, read off the table [hand]:
   event: a removal or a left move lowers an entry, and a creation sits left of an entry that just fell.
   Not a measure by itself, since positions are not bounded below (the left end recedes).
 - The right sweep never escapes: the right sea is a `00` wall.
+
+## 16. T13: a measure for the wall cycle, `(Φ, σ)` (zigzags4 lane, 2026-12-29) [hand, ran, open]
+
+Script `zz4/measure.py` (the model of §15 with the measure below and both checks). State: the walls,
+seas included (every position `≤ L` and `≥ H` is a `00` wall, `L`/`H` the sea edges), and `x`, where
+the next left sweep starts. `P` = interior walls `< x`, `U` = interior walls `≥ x`.
+
+**Invariant** `Inv` [ran]: `L + 2 < x ≤ H`, no wall at `x − 1` or `x − 2`, and a wall at `x` (if any)
+is `00`. Every cycle's R1 leaves it (§15: R1 removes the wall at `x − 1`), and every cycle from an
+`Inv` state lands in an `Inv` state. Start states with an arbitrary `x` (inside a sea, beside a
+wall) are not covered; one cycle from them reaches `Inv`.
+
+**Blocks.** A block is a maximal run of consecutive interior walls (gap 1), so all one type; in
+cells it is a run of `n + 1` equal symbols. No block straddles `x` (no wall at `x − 1`). The left
+sweep only passes singleton blocks (LB1 needs `11` with `f ≥ 2`, LC1 a `00` with `f = 3`); the right
+sweep passes whole `11` blocks (each lands two left as a `00` block) and deletes the leftmost wall of
+the first `00` block.
+
+**The measure.** With `n` a block's length and `g` its left gap (to the previous block's last wall,
+or to `L`):
+
+```
+Φ = [first interior wall is 00] + Σ_blocks (2n + 2·[11, or in P]) + c(last block)
+c = −4  if the last block is 00, in P, n ≥ 2
+    −2  if it is 00, in P, n = 1, g ≥ 4;   or 11, in P, n = 1
+    +2  if it is 11, in U, n = 1, g = 3
+     0  otherwise
+σ = Σ_interior 2^(p − L)
+```
+
+`Φ ∈ ℕ` (every block's share stays `≥ 0`), and `Φ = 0` exactly when no interior wall is left.
+The last block is in `P` exactly when `U` is empty, i.e. it is the first thing the next left sweep
+meets; its corrections price the turn it is about to make (LC0, LC1*, LB1).
+
+**The claim** [ran]: from an `Inv` state, one cycle (a) halts, or (b) recedes the left sea (`L` drops
+by 3 or 4, a *visit*) and lowers `Φ`, or (c) keeps `L` or raises it (the sea absorbing a wall) with
+`Φ` not rising and `σ` falling. So `(Φ, σ)` falls lexicographically at every cycle, and every run of
+the wall model from an `Inv` state halts or empties the interior. (Between visits `σ` alone suffices:
+every cycle moves some wall left or deletes it, rightmost change first, and `L` does not drop.)
+
+Checked:
+- exhaustively, every `Inv` state with interior walls in `[L + 2, L + 16)`, right-sea gap `≤ 8`, every
+  head `x`: 310,000 cycles (45k of them halt), no exception, the invariant kept every time; to
+  `[L + 2, L + 20)`, gap `≤ 8`: 5.65 million cycles, no exception for `Φ` and `Inv`;
+- random `Inv` states, interior span 14 to 60: 300,000, none;
+- along 9,000 random machine runs (span up to 80), every cycle after the second; on 3,000 of them
+  every cycle after the first.
+
+**How it was found** [ran]. `Q = 2W + [first wall 00]` (`W` the interior wall count) already does
+most of it, by hand from the event table: per cycle `ΔW ≤ 0` unless the cycle is an LC1* with
+`f ≥ 5` whose right sweep reaches the right sea (`ΔW = +1`), visits lower `Q` by 1 or 2 (the first
+wall is either a `11`, which LB1 makes `00` and the visit's R1 deletes, or a `00` at gap 3, which LC1
+makes `11` while R1 deletes the old sea edge), and nothing else moves the indicator upward without
+removing walls. On 3,000 runs `Q` fails only on cycles whose right sweep reaches the right sea: the
+LC1* there (`+2`, it creates the adjacent `00` pair that the next cycle's LC0 removes) and a visit
+whose sweep crosses an all-`11` interior (`+1`). Linear programs over per-wall features (type, capped
+gaps, first/last, side of `x`) were infeasible without the side of `x` and feasible with it
+(`zz3`-style LP scratch, not kept); restricting to blocks and to corrections on the last block gave
+the integer table above, which the exhaustive check then confirmed. Dead ends on the way: any
+count-only `Q` (`W − #00-pairs` and variants fail at LC1 chains through `00 00 . . 00 00` near the
+sea), `Q` at visits only (rises 10% of the time; `W` at visits never rises after the first, but `Q`'s
+indicator does), the head-blind features (a lone `11` is `+` at a visit whose left sweep started
+left of it and `−` otherwise).
+
+**What is open.** (1) A hand proof of the one-cycle claim: a case split on the left sweep's units
+(LB1 singletons, LC1 pairs with their skip), the turn, and the right sweep's crossed `11` blocks, with
+`x` moving; the exhaustive check says the case table closes, not yet why each case does. (2) The
+machine side for Lean: the left/right sweep lemmas over a block list (§15's table at the cell level),
+the start-up (any configuration reaches an `Inv` cycle start, halts, or enters `N` within a few
+steps), and the exit (an empty interior at a cycle start is in §13's `N`). With those, `reaches_all`
+is a well-founded induction on `(Φ, σ)`.
