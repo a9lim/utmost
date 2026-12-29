@@ -401,6 +401,65 @@ theorem inv0_end {A : List Gp} (hA : Inv0 A) :
   have := hits [] R 0
   simpa [rp] using this
 
+/-- The gaps a carry-0 stretch writes before any wall: `o t^a` per run passed. -/
+def chain : List Nat → List Gp
+  | [] => []
+  | a :: as => o :: (List.replicate a t ++ chain as)
+
+def AllOdd (as : List Nat) : Prop := ∀ a ∈ as, a % 2 = 1
+
+theorem allOdd_tail {a : Nat} {as : List Nat} (h : AllOdd (a :: as)) : AllOdd as :=
+  fun x hx => h x (by simp [hx])
+
+theorem gd_chain : ∀ (as : List Nat), AllOdd as → gd true (chain as)
+  | [], _ => rfl
+  | a :: as, h => by
+    obtain ⟨a', rfl⟩ : ∃ a', a = a' + 1 := ⟨a - 1, by have := h a (by simp); omega⟩
+    show gd false (List.replicate (a' + 1) t ++ chain as)
+    exact (gd_rep_t a' false _).2 (gd_chain as (allOdd_tail h))
+
+theorem w_nmem_rep (n : Nat) : w ∉ List.replicate n t := by
+  simp [List.mem_replicate]
+
+theorem w_nmem_chain : ∀ as : List Nat, w ∉ chain as
+  | [] => by simp [chain]
+  | a :: as => by
+    simp only [chain, List.mem_cons, List.mem_append, not_or]
+    exact ⟨by decide, w_nmem_rep a, w_nmem_chain as⟩
+
+theorem rp_wfree_append : ∀ (L : List Nat) (X S : List Gp), w ∉ X →
+    rp L (X ++ S) = rp (rp L X).1 S
+  | _, [], _, _ => rfl
+  | _, w :: _, _, h => absurd (List.mem_cons_self ..) h
+  | L, o :: X, S, h => rp_wfree_append (bump L) X S (fun hx => h (List.mem_cons_of_mem _ hx))
+  | L, t :: X, S, h => rp_wfree_append (2 :: L) X S (fun hx => h (List.mem_cons_of_mem _ hx))
+
+theorem evenpos_two {L : List Nat} (h : EvenPos L) : EvenPos (2 :: L) := by
+  intro r hr
+  simp only [List.mem_cons] at hr
+  rcases hr with rfl | hr
+  · omega
+  · exact h r hr
+
+/-- At the right frontier, a carry-0 stretch is read back as items, a clean block, and lone
+`2`s. -/
+theorem chain_parse_o : ∀ (as : List Nat), AllOdd as → ∀ (L : List Nat) (p : Nat),
+    ∃ its : List Bool, rp L (List.replicate (p + 1) t ++ (chain as ++ [o])) =
+      (enc (iflat its ++ true :: List.replicate p false) ++ L, [])
+  | [], _, L, p => ⟨[], by
+      rw [rp_rep_t]
+      simp only [chain, List.nil_append]
+      rw [rp_o_rep]
+      simp [rp, enc_replicate, iflat]⟩
+  | a :: as, h, L, p => by
+    obtain ⟨k, rfl⟩ : ∃ k, a = 2 * k + 1 := ⟨a / 2, by have := h a (by simp); omega⟩
+    obtain ⟨its, hits⟩ := chain_parse_o as (allOdd_tail h) (4 :: (List.replicate p 2 ++ L)) (2 * k)
+    refine ⟨its ++ true :: List.replicate k false, ?_⟩
+    rw [rp_rep_t]
+    simp only [chain, List.cons_append]
+    rw [rp_o_rep, List.append_assoc, hits]
+    simp [iflat_append, iflat, iflat_rep_false, enc_replicate]
+
 /-! ## Settling, for any predicate closed under bounces
 
 `P` is any predicate on left turns that is closed backward under `next`, holds where the machine
@@ -1024,6 +1083,94 @@ theorem dl : ∀ (n : Nat) (Y : List Nat), Y.length ≤ n → EvenPos Y → DD P
           have := (ih Y' hl hY' S hS).1 (List.replicate (r / 3 + 1) t ++ (A ++ w :: G))
             ((gd_rep_t _ false _).2 (hA.2 G hG))
           simpa only [List.append_assoc, List.cons_append] using this
+
+theorem e_wfree {L : List Nat} {X : List Gp} (S : List Gp) (h : w ∉ X) :
+    E P L (X ++ S) ↔ E P (rp L X).1 S := e_rp (rp_wfree_append L X S h)
+
+include hn hh in
+/-- The first pass of a bounce over general even runs, up to the first wall it writes. -/
+theorem p1 (S : List Gp) (hS : DC P S)
+    (hT : ∀ (Y : List Nat) (q : Nat) (as : List Nat), EvenPos Y → AllOdd as → q % 2 = 0 →
+      2 ≤ q → E P (bump Y) (List.replicate q t ++ (chain as ++ S)))
+    (hE : ∀ as : List Nat, AllOdd as → E P [2] (chain as ++ S)) (X : List Nat) (hX : EvenPos X) :
+    ∀ as : List Nat, AllOdd as → Ep P (lp 0 X (chain as ++ S)) := by
+  induction X with
+  | nil => intro as has; exact hE as has
+  | cons r X ih =>
+    intro as has
+    have hr := hX r (by simp)
+    have hX' : EvenPos X := fun x hx => hX x (by simp [hx])
+    simp only [Ep, lp, Nat.sub_zero]
+    by_cases h0 : r % 3 = 0
+    · rw [if_pos h0]
+      exact hT X (r / 3) as hX' has (by omega) (by omega)
+    rw [if_neg h0]
+    by_cases h1 : r % 3 = 1
+    · rw [if_pos h1]
+      have := ih hX' (r / 3 :: as) (by
+        intro a ha
+        simp only [List.mem_cons] at ha
+        rcases ha with rfl | ha
+        · omega
+        · exact has a ha)
+      simpa only [chain, List.cons_append, List.append_assoc] using this
+    · rw [if_neg h1]
+      have := (dl hn hh _ X (Nat.le_refl _) hX' S hS).1
+        (List.replicate (r / 3 + 1) t ++ chain as) ((gd_rep_t _ false _).2 (gd_chain as has))
+      simpa only [List.append_assoc, List.cons_append] using this
+
+include hn hh in
+/-- A wall behind a word of even runs, given the claim past the wall. -/
+theorem wallstep (X : List Nat) (S : List Gp) (hX : EvenPos X)
+    (ih : ∀ L, EvenPos L → E P L S) : E P X (w :: S) := by
+  apply e_w hn hh
+  have hS : DC P S := fun v => ih _ (evenpos_enc _)
+  refine p1 hn hh S hS ?_ ?_ X hX [] (fun a h => by cases h)
+  · intro Y q as hY _ _ _
+    rw [← List.append_assoc, e_wfree S (by simp [w_nmem_chain])]
+    exact ih _ (evenpos_rp _ _ (evenpos_bump hY))
+  · intro as _
+    rw [e_wfree S (w_nmem_chain as)]
+    exact ih _ (evenpos_rp _ _ (evenpos_two (fun r h => by cases h)))
+
+include hn hh hc in
+/-- The right frontier behind a word of even runs. -/
+theorem front (X : List Nat) (hX : EvenPos X) : E P X [] := by
+  apply e_nil hn hh
+  have hS : DC P [o] := by
+    intro v
+    rw [e_o]
+    have := wf hn hh hc (true :: v)
+    simpa [bump] using this
+  refine p1 hn hh [o] hS ?_ ?_ X hX [] (fun a h => by cases h)
+  · intro Y q as hY has hq hq2
+    obtain ⟨k, rfl⟩ : ∃ k, q = 2 * k + 1 + 1 := ⟨(q - 2) / 2, by omega⟩
+    obtain ⟨its, hits⟩ := chain_parse_o as has (bump Y) (2 * k + 1)
+    rw [e_rp (hits.trans (rfl : _ = rp _ [])),
+      show iflat its ++ true :: List.replicate (2 * k + 1) false =
+        iflat (its ++ true :: List.replicate k false) ++ [false] by
+        simp [iflat_append, iflat, iflat_rep_false, List.replicate_succ']]
+    apply e_nil hn hh
+    apply desc'
+    have e := iemit_append_tail (its ++ true :: List.replicate k false) [] [o]
+    rw [List.nil_append] at e
+    rw [e]
+    exact (dl hn hh _ (bump Y) (Nat.le_refl _) (evenpos_bump hY) [o] hS).1
+      (t :: iemit _ []) (gd_iemit _ rfl)
+  · intro as has
+    obtain ⟨its, hits⟩ := chain_parse_o as has [] 0
+    have h' : rp [2] (chain as ++ [o]) = (enc (iflat its ++ [true]) ++ [], []) := hits
+    rw [List.append_nil] at h'
+    rw [e_rp (h'.trans (rfl : _ = rp _ []))]
+    exact wf hn hh hc (iflat its)
+
+include hn hh hc in
+/-- Every left turn whose runs are even settles. -/
+theorem glob : ∀ (R : List Gp) (L : List Nat), EvenPos L → E P L R
+  | [], L, hL => front hn hh hc L hL
+  | w :: R, L, hL => wallstep hn hh L R hL (fun L' hL' => glob R L' hL')
+  | o :: R, L, hL => (e_o L R).2 (glob R (bump L) (evenpos_bump hL))
+  | t :: R, L, hL => (e_t L R).2 (glob R (2 :: L) (evenpos_two hL))
 
 end Settle
 
