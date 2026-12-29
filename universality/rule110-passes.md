@@ -14,3 +14,24 @@ Marks: **[ran]**, **[hand]**, **[read]**, **[lean]**, **[open]**, **[dead]**.
 
 ## Log (appended as work proceeds)
 
+- **`eventD` at a `W` wall is a pure suffix event, three ways [hand + ran].**
+  Write `E6` for "the row ends `1^6`", `E5` for "ends `0 0 0 0 1`", `E3` for
+  "ends `0 0 0 1 1`". By hand from `F(l, 1, 1) = ¬l`, `F(l, c, 0) = c` and
+  `F(l, 0, 1) = 1`: a row ending `1^6` is followed by one ending `0^4 1` and
+  then one ending `0^3 1 1`, and each of these has only that predecessor
+  shape, so `E6(x) ⟺ E5(next x) ⟺ E3(next² x)`; and `E3 ⟹ eventD` (the
+  run ending `next x` is `1 1 1` with `0 0` in front). `e3e6.py`
+  (exhaustive, every row of up to 16 cells ending in `1`): `E6(x) ⟺
+  E3(next² x)` with no exception; `E3 ⟹ eventD` with no exception;
+  `eventD` without `E3` on 2,069 rows (runs longer than 3 in front of the
+  `00`). `qseq.py` (the engine's hit placements, 84 ether cells, every
+  phase, gaps 0–13, 600 steps): on all 225 `D` rows that fire `eventD`,
+  the first `eventD` is the first `E3`, and the first `E6` is exactly 2
+  steps earlier; none of the 42 `A` rows fires any of them. So "a `D`
+  reached the `W` wall" is, for a detector, "the row ends in six `1`s",
+  or "ends `00001`", or "ends `00011`" (depth 6, 5, 5), and `A`s never make
+  a run longer than five there. A machine halting on any of the three
+  needs its own `R110.Universal E` (not implied by `Universal eventD` in
+  Lean), but the physical construction the eventD lane is after gives all
+  of them at once if its `D` arrives at a `W` wall in one of these
+  placements.
