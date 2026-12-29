@@ -254,9 +254,9 @@ these ten.
 ## growing2 lane (2026-12-29)
 
 Targets: #34 `---1LB_1LC1RD_1RD0LD_1LA0RB`, its siblings #28 `---1LB_1LC1RD_1RA0LD_1LA0RB` and
-#23 `---0LB_1LC1RD_1RD1LD_1LA0RB`, and #29 `---0LB_1RC0LD_0RB1RB_1LB0LA`. Scratch tools in
-`/private/tmp/claude-501/s/108434598446/scratchpad/g2/` until they earn a place under
-`../docket4x2/growing/`.
+#23 `---0LB_1LC1RD_1RD1LD_1LA0RB`, and #29 `---0LB_1RC0LD_0RB1RB_1LB0LA`. The scripts named
+below are in `../docket4x2/growing/g2/` (run from that directory; `tm.py` is the shared
+simulator with `Pat` patterns, `c34.txt`/`s34.txt` are #34's evtc set and run sides).
 
 ### 12. #34: the two modes [hand, ran]
 
@@ -283,7 +283,7 @@ Reading the table as macros (checked against the simulator step by step):
 
 Write a left-end visit `B:[0]w` as its runs of 1s, separated by single 0s (an empty run is
 `00`). Over words of the form `[2, 6^k, …]` (every visit after the first one or two), checked by
-simulation on families (`rules*.py` in the scratch dir):
+simulation on families (`rules2.py`):
 
 - The right pass from the left end crosses the even runs and stops at the first odd run `m`;
   everything after `m`'s partner `a` (the next run) is untouched by the visit.
@@ -308,7 +308,7 @@ simulation on families (`rules*.py` in the scratch dir):
 
 ### 14. #34: what a proof needs, and what didn't work [ran, open]
 
-- **The clean map is exact.** `pred.py` (scratch dir) implements §13 for a zone with no empty
+- **The clean map is exact.** `pred.py` implements §13 for a zone with no empty
   run and `m ≥ 3`, and it matches the simulator on all 640 such words `110 x`, `|x| ≤ 12`.
   The other two kinds are not yet in closed form. For `m = 1` with partner `a`: `a = 0` or
   `a ≡ 0 (mod 4)` halts; `a ≡ 1` closes unless the next run makes a right-frontier case
