@@ -22,9 +22,21 @@ Scratch: the session scratchpad `lane-precision2/` on the Mac, and
 
 Marks: [ran] measured, [hand] by inspection or argument, [lean] in Lean.
 
+Result (section 8): 17 holes kernel-checked through a new module,
+`lean/Utmost/ExtentEsc.lean` (keys of the table without outcomes exempt from
+the measure of visits), batch `ExtentEscBatch`, theorems
+`../data/4x2-escape-proved.tsv`.
+
 ## Collatz watch
 
-One line per machine whose round map has been looked at.
+Nothing Collatz-like. The 16 category-c sides and the 3 of category a were
+surveyed by their visits on sampled tails (section 3): at most four
+sub-visits per cell over 600 tails, six c sides with nested repeats, and
+the one round map looked at closely, `0LB---_1LC0RD_0LD1LA_0RB1RB` R on
+`1^n`, is linear by `n mod 8` with no branch that expands against one that
+contracts (return state by `n mod 4`, time about `n^2.3`, output about
+`2.6 n` cells). No residue-class map `n -> (a_r n + b_r)/d` with mixed
+expansion turned up on any side of the lane.
 
 ## Log
 
