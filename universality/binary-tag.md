@@ -191,3 +191,64 @@ end of the queue). The binary tag form moves none of these and adds a
 third command kind. The two letters are cheap only in the queue's alphabet,
 which was never the scarce part: Grill Tag's and the bit queue's queues are
 binary too.
+
+## 4. Variants, and where else the shape turns up
+
+**Small deletion.** [cited, not opened] Binary tag systems with deletion 2
+have decidable halting and reachability (L. De Mol, *Solvability of the
+halting and reachability problem for binary 2-tag systems*, Fundamenta
+Informaticae 99 (2010) 435–471, doi:10.3233/FI-2010-257). Deletion 3 is
+where Post's `000/1101` lives, open since the 1920s, with no universality
+construction. Neary's deletion grows with the program (`4p`, `10p`;
+Halava–Salo `24p`), and a fixed universal cyclic tag program would make it
+a constant in the hundreds or more. So there is no small-deletion variant
+to build on. It isn't needed under a register, where `d` is free (3.1), and
+without one any `d` that a table can't count in its states needs a ruler
+(3.3). **[hand]**
+
+**Padding to `2^e`.** [hand, arithmetic] One period under the register is
+`1 + |u| + 1 + (d - 1) = d(s + 1) + 1` commands. With Neary's and
+Halava–Salo's `d` even this is odd, never a power of two, so their systems
+would need a no-op command (a fourth kind) or an odd-`d` variant of the
+construction (for instance five sub-phases with `p` odd, and `s + 1 =
+(2^e - 1)/d`). The second looks routine; neither was built, since 3.1 stops
+the design before it.
+
+**"Tags where a 0 at a live entry writes output."** [`7x3-variants.md`](7x3-variants.md)
+section 7 found nothing on these. Neary's systems are one: `b -> b` is a
+letter read at the live entry writing output, and they are universal. It
+doesn't transfer to the systems of the near-miss tables
+([`strict-chase.md`](strict-chase.md) section 6), where a cell's two letters
+emit the same word up to one cell and every live run is written out on
+every pass. Neary's universality comes from the phase choosing *which*
+track of `u` is written; in those systems the phase chooses only alignment
+and halting, never content. Strict Grill Tag comes nearest: its lone `0`s
+(a `1` read on a dead run) shift the phase exactly as Neary's `b` does, but
+its live runs fire in program order whatever the phase, so there is no
+track to choose. **[hand]**
+
+## 5. Where this leaves the paradigm
+
+Retired, with the reason on the page. **[hand, on the bench of section 2]**
+
+- The deletion can be done structurally in exactly the two ways a blank
+  tape allows (the register's period, a pointer), and both turn it into a
+  cyclic tag program: the binary tag form is cyclic tag with one live entry
+  (view 1) or with the step split between the letters (view 3).
+- What a machine pays is in the queue, not the program: one letter has to
+  control an appendant of arbitrary letters, which takes three command kinds
+  against the two of Grill Tag, the bit queue and the parity queue (3.1), or a
+  ruler and a marked copy without a register (3.3, 25 to 33 entries before
+  symbols).
+- Against the walls: at least two symbols short at `(2, 12)`, at least 6
+  entries short at `(12, 2)` (the `(14, 2)`'s front letter plus a command),
+  at least 3 entries short at `(7, 3)` and `(3, 7)`, and nothing at `(4, 4)`,
+  whose parity-queue architecture has no front letter (3.4).
+- Two by-products: the bench (three views, Neary's `u` from Table 1, both
+  checked), and the observation that Neary's systems are the missing prior
+  art for "a 0 at a live entry writes output", with the reason it doesn't
+  carry to the near-miss systems.
+
+**[open]** Whether some other machine architecture (not register + gate,
+not register + carried bit, not parity) makes three command kinds as cheap
+as two. Nothing in this lane points to one.
