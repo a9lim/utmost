@@ -290,3 +290,16 @@ together on one `A`) and objects not in the catalog.
   side the direct targets stay the source lane's pluggable necklaces
   (`(0, 0, 5)` at `n = 2`). `T3`'s `(4, 4, 3)` (`K = 5`) goes to `(5)`
   eating 14 of 15 and then to `(3)`, as the source lane found.
+- **Tight composites [ran]** (`supply/tight.py`, 8,000 payloads, about 11
+  CPU-minutes). The wall lane's `compose` keeps each glider's 28-cell ether
+  margins, so a "gap 14" pair in the program lane's scans started 70 cells
+  core to core and bound states were never placed. `tight.py` composes
+  cores directly: two or three catalog gliders (`Ebar E1 E2 E3 F C1 C2 C3
+  D1 D2 G1`, random phases), the first 150–400 cells behind the gun's core,
+  the rest 0–60 ether cells after the previous core. Gun-frame period after
+  15,400 steps: 1 (1,580) or 2 (6,420). Nothing else.
+- **`G^n` isn't crossed by `A`s [ran]** (`G1 + B -> G2 -> ...` grown with
+  the catalog, then `A + G^n` for `n = 2 .. 5`, nine classes each): no
+  `G^n A` outcome. With `G1`'s single crossing class and `Ebar`'s four,
+  the catalog has no other glider an `A` crosses, so no other candidate
+  for a clean stateful stage.
