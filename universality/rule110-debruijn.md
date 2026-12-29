@@ -76,23 +76,23 @@ Marks: **[ran]**, **[hand]**, **[read]**, **[open]**, **[dead]**.
     Equivalently, two consecutive `A`s (or `B`s) differ by `(t, 0)` modulo
     the glider's period with `t = 2 (mod 7)` (an increment `(t, 1)` would
     need `4t = 7 (mod 14)`).
-  - Rate: Martinez et al.'s staircase `111110^n` packs `A`s 6 cells apart
-    (`t = 9`); `B`s pack 8 cells apart (`t = 16`, `00010011` repeated;
-    `t = 9` overlaps, `streams.py`). So a one-sided gun emitting only `A`s
-    needs 7 per period, `P >= 63` (and `P >= 70` for any ether between
-    them); only `B`s, `P >= 112`. Mixed known right-movers are no cheaper:
-    `D1 = 11`, `D2 = 5` (period `(10, 2)`, speed `1/5`), and the smallest
-    zero-width mixes are `A + 2 D1` and `3 A + 2 D2`, each needing well over
-    100 steps a period at any packing that keeps the `D`s apart. **So for
-    `r <= 8` no stationary gun with ether on one side can emit known
-    gliders only; the `(7r, 0)` searches below are about unknown objects.**
+  - Rate, for gliders kept apart by ether fragments: Martinez et al.'s
+    staircase `111110^n` packs `A`s 6 cells apart (`t = 9`), and `B`s pack
+    8 cells apart (`t = 16`, `00010011` repeated; `t = 9` placed this way
+    overlaps, `streams.py`). On that picture a one-sided gun emitting only
+    `A`s needs 7 per period, `P >= 63`; only `B`s, `P >= 112`; and the
+    smallest zero-width mixes of known right-movers (`D1 = 11`, `D2 = 5`,
+    speed `1/5`) are `A + 2 D1` and `3 A + 2 D2`, over 100 steps a period
+    with the `D`s apart. The picture is not complete (next item), so these
+    bounds only orient; the searches below don't use them.
   - Two-sided guns of `A`s and `B`s alone: `P = sum of A increments = sum
     of B increments`, increments `= 2 (mod 7)`, `>= 9` for `A`, `>= 16` for
     `B`. The smallest are `P = 16` (`A` every 16, `B`s packed solid), 23,
     30, 32, 37, 39, 44, 46, 48.
-  - But compact packings break the increment picture: Cook's compact `A^4`
-    and the background `(0111)^k` are `(3, 2)`-periodic without ether inside
-    them, so the right streams are better taken as **every ring invariant
+  - Compact packings break the increment picture: Cook's compact `A^4`, the
+    background `(0111)^k` (`A`s 4 cells apart) and an 18-cell `B` background
+    (`111110101110011000`, `B`s 4.5 cells apart) are `(3, 2)`- or
+    `(4, -2)`-periodic without ether inside them, so the right streams are better taken as **every ring invariant
     under `(3, 2)` and `(P, 0)`** (`rings.c`: closed walks in the `(3, 2)`
     window diagram, whose essential part is the zero node plus one strongly
     connected component of 26 nodes holding ether; `(4, -2)`'s is zeros plus
@@ -110,20 +110,24 @@ Marks: **[ran]**, **[hand]**, **[read]**, **[open]**, **[dead]**.
   `(0, 9)` "boundary gun", found here as a boundary between two non-ether
   lattices.
 - **Stationary guns emitting `A`- or `B`-family streams: none for
-  `P <= 33` [ran]** (`guns.py --rings`, `rings.c`, `dbd`). For every `P`
-  from 7 to 33, every `(3, 2)`-and-`(P, 0)`-periodic ring (one per stream,
-  zeros and ether left out; 1 to 11 a period, 140 in all) was searched
+  `P <= 36` [ran]** (`guns.py --rings`, `rings.c`, `dbd`). For every `P`
+  from 7 to 36, every `(3, 2)`-and-`(P, 0)`-periodic ring (one per stream,
+  zeros and ether left out; 1 to 17 a period, 182 in all) was searched
   leftward with `dbd --back`, and every `(4, -2)`-and-`(P, 0)`-periodic ring
-  rightward. All `NONE` except the dense `B` background at `P = 9, 18, 27`,
-  whose only right neighbours (`dbg --comp`) are the 12-cell non-ether
-  background above. So **no `(P, 0)`-periodic row with `P <= 33` has an
-  `A`-family stream on its right and anything else on its left, or a
-  `B`-family stream on its left and anything else on its right**: no
-  stationary gun of period up to 33 emits `A`s (single, staircase or
-  compact, any arrangement) rightward or `B`s leftward, whatever it emits
-  on its other side, ether included. Largest trees: `P = 30` single `A`
-  stream, 941 M paths (5.5 s); `P = 32`, an `A` stream with increments
-  `(9, 23)`, 4.84 G paths (65 s). Logs: session scratchpad
+  (1 or 2 a period where any exist, 13 in all) rightward. All `NONE`
+  except the dense `B` background `111110101110011000` at `P = 9, 18, 27,
+  36`, where the paths that don't die all enter the 12-cell background
+  `011000001110` (9 entry steps each time, with its 9 time phases as a quiet
+  target, `--returns-ok`), and right of that background nothing but itself
+  at `P = 9, 18, 27, 36` (`NONE`). So **no `(P, 0)`-periodic row with
+  `P <= 36` has an `A`-family stream on its right and anything else on its
+  left, or a `B`-family stream on its left and anything but the `(0, 9)`
+  boundary into that non-ether background on its right**: no stationary
+  gun of period up to 36 emits `A`s (single, staircase or compact, any
+  arrangement) rightward or `B`s leftward into anything ether-based,
+  whatever it emits on its other side, ether included. Largest trees:
+  `P = 34`, an `A` ring, 8.89 G paths (100 s); `P = 36`, the dense `B`
+  background, 8.98 G (111 s). Logs: session scratchpad
   `dbl/guns_rings_*.txt`.
 - **`(29, -4)`: no localized structure [ran]** (`dbl 29 -4`, 5.2 s, 3 GB
   peak; 292,394,160 nodes, depth 48). So every slow glider (lab speed in
