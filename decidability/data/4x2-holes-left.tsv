@@ -1,4 +1,4 @@
-# The 76 holes of Generated.M4N2Core.holes (282, 4x2-holes.tsv) that no kernel-checked batch takes yet:
+# The 75 holes of Generated.M4N2Core.holes (282, 4x2-holes.tsv) that no kernel-checked batch takes yet:
 # 4x2-holes.tsv minus the machines of 4x2-refine-proved.tsv, 4x2-mac-proved.tsv, 4x2-movers-proved.tsv, 4x2-tail-proved.tsv,
 # 4x2-grow-proved.tsv, 4x2-escape-proved.tsv, 4x2-everywhere-proved.tsv, 4x2-sweep-proved.tsv, 4x2-counter-proved.tsv, 4x2-tailc-proved.tsv, 4x2-span-proved.tsv, 4x2-defect-proved.tsv, 4x2-walka-proved.tsv, 4x2-rep-proved.tsv and 4x2-halters-proved.tsv, 4x2-bounce-proved.tsv, 4x2-seg-proved.tsv, 4x2-frontier-proved.tsv, 4x2-bincounter-proved.tsv, 4x2-seas-proved.tsv, 4x2-h6s-proved.tsv, 4x2-bouncers-proved.tsv, 4x2-narrow-proved.tsv, 4x2-nested-proved.tsv, 4x2-counters3-proved.tsv, 4x2-few-proved.tsv, 4x2-narrow2-proved.tsv, and minus three that the e20d855 rank search ranked on jobe (2026-12-28, certificates in
 # ~/scratch/utmost-old/oldrank-certs.txt there, to land at the next fold-in). Columns: machine, group
@@ -62,7 +62,6 @@
 1LA0LB_0LC---_0RD0RA_1RC0RC	T
 1LA0LB_0LC---_1LA0RD_0RD1RC	AT
 1LA0LB_0LC0RD_0RA---_0RB1RD	A
-1LA0LB_0LC0RD_1LA---_0RB1RD	AT
 1LA0LB_1LC0RD_0LA---_0RB1RD	AT
 1LA0LB_1RC0LA_0RD1RA_1RB---	AT
 1LA0RB_1LC1RA_0LD---_0LA0LC	AT

@@ -192,7 +192,7 @@ finite tape. It rests on `propext` and `Quot.sound`.
     [`4x2-enumeration.md`](../decidability/targets/4x2-enumeration.md)).
   - `M4N2Class` states the class theorem outright once no hole is left.
 
-### Holes closed since the last fold-in: 206 of 282
+### Holes closed since the last fold-in: 207 of 282
 
 Each batch is an emitted library, gitignored under `lean/Generated/`, and
 checked on the Mac by `lake build <Batch>`. Every `_decided` theorem in it
@@ -219,7 +219,7 @@ rests on `propext` and `Quot.sound`. Its machines are listed in
 | `MoversBatch` | 3 | The three period-2 defect movers, by ordinary ranks over side automata that remember the last few tokens of each half-tape (runs and gaps by length class, older ones by parity) | [`4x2-movers2.md`](../decidability/targets/4x2-movers2.md) |
 | `FrontierBatch` | 1 | H5: a rank one of whose levels is the binary counter the machine runs, read by side automata that parse its digits | [`4x2-frontier.md`](../decidability/targets/4x2-frontier.md) |
 | `NarrowBatch` | 3 | Two by ordinary ranks over side automata that parse run lengths by class; one by hand in three rounds | [`4x2-easy.md`](../decidability/targets/4x2-easy.md) |
-| `NestedBatch` | 1 | A nested binary counter: an exempt rank, then the `D` visits as a shift rule on run-length lists that terminates by a lexicographic recursion | [`4x2-nested-counter.md`](../decidability/targets/4x2-nested-counter.md) |
+| `NestedBatch` | 2 | Nested binary counters: an exempt rank, then the `D` visits as a shift rule on run-length lists that terminates by a lexicographic recursion | [`4x2-nested-counter.md`](../decidability/targets/4x2-nested-counter.md) |
 | `Counters3Batch` | 1 | A binary counter that pairs its digits: an ordinary rank over a hand closed set and run-length sides | [`4x2-counters4.md`](../decidability/targets/4x2-counters4.md) |
 | `Few2Batch` | 0 | #15 reduced to its left frontier's map (`decided_of_frontier`) | [`4x2-few2.md`](../decidability/targets/4x2-few2.md) |
 | `Bouncers2Batch` | 1 | The sibling: a bounce as a two-outcome recursion, and a measure from two lemmas on it | [`4x2-bouncers4.md`](../decidability/targets/4x2-bouncers4.md) |
@@ -231,19 +231,19 @@ rests on `propext` and `Quot.sound`. Its machines are listed in
 | `BinCounterBatch` | 1 | The N binary counter: a rank with blanks exempt, then by hand a glider cycle and an abstract machine on five parts whose lex measure falls each step | [`4x2-bincounter.md`](../decidability/targets/4x2-bincounter.md) |
 | jobe | 3 | The restored search; certificates in `~/scratch/utmost-old/oldrank-certs.txt` | [`4x2-neither.md`](../decidability/targets/4x2-neither.md) |
 
-The batches overlap: the 230 rows of the batch TSVs cover 203 distinct
-holes, and the three from jobe make 206. The fold-in on jobe waits for the
+The batches overlap: the 231 rows of the batch TSVs cover 204 distinct
+holes, and the three from jobe make 207. The fold-in on jobe waits for the
 next free stretch there.
 
-### The 76 left (`data/4x2-holes-left.tsv`)
+### The 75 left (`data/4x2-holes-left.tsv`)
 
-By group (`4x2-holes-groups.tsv`) they are N 18, AT 38, A 11 and T 9.
+By group (`4x2-holes-groups.tsv`) they are N 18, AT 37, A 11 and T 9.
 
 - **Only the frontier** ([`4x2-aside2.md`](../decidability/targets/4x2-aside2.md),
   [`4x2-flat.md`](../decidability/targets/4x2-flat.md)).
-  - On 51 holes, a rank goes through over a closed set once the
+  - On 50 holes, a rank goes through over a closed set once the
     configurations at one or both ends of the tape are exempt
-    (`machineDecidedBy_of_rank_exempt`). That is 37 of the 49 A and AT
+    (`machineDecidedBy_of_rank_exempt`). That is 36 of the 48 A and AT
     holes and 14 of the 27 N and T holes. Per machine: `4x2-aside-exempt.tsv`,
     `4x2-nt-exempt.tsv` and
     `4x2-noclosed-exempt.tsv`, with four changes from the triage, glider and
@@ -489,6 +489,10 @@ By group (`4x2-holes-groups.tsv`) they are N 18, AT 38, A 11 and T 9.
     follow a shift rule on run-length lists, and the rule terminates by a
     nested recursion on a lexicographic measure (`NestedShift.terminates`;
     neon's hand proof, checked on about 1.2M lists before formalizing).
+    AT1 `1LA0LB_0LC0RD_1LA---_0RB1RD` is closed there too, by the same kind
+    of exempt rank and a second proof of neon's, formalized as a nested
+    recursion on frontier words with a bounded potential and a padded
+    value that falls at each step.
     AT2 `1LA0LB_1LC0RD_0LA---_0RB1RD` leaves the `hE` group: from `D` on
     the blank right of `11111100000001000100111`, 976 steps rebuild that
     word 20 cells further right after `000 1^17`, without reading left of
