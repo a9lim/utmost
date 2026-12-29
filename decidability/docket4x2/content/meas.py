@@ -18,9 +18,12 @@ def strip(w,b):
     return w[k:],k
 res=[]
 L=sorted(lent)
-for strata in itertools.product(range(len(L)),repeat=len(L)):
+FIX=os.environ.get('FIX')  # e.g. 'B0C0D0:v,s1,s1' strata digits in state order, then modes
+STRATS=[tuple(int(c) for c in FIX.split(':')[0][1::2])] if FIX else list(itertools.product(range(len(L)),repeat=len(L)))
+MODES=[tuple(FIX.split(':')[1].split(','))] if FIX else list(itertools.product(('v','s1','s0','e'),repeat=len(L)))
+for strata in STRATS:
     st=dict(zip(L,strata))
-    for mode in itertools.product(('v','s1','s0','e'),repeat=len(L)):
+    for mode in MODES:
         md=dict(zip(L,mode))
         def mu(q,w):
             m=md[q]
@@ -37,6 +40,7 @@ for strata in itertools.product(range(len(L)),repeat=len(L)):
         res.append((bad,strata,mode,ex))
 res.sort(key=lambda r:r[0])
 print('edges',len(E))
+SHOW=int(os.environ.get('SHOW','0'))
 for bad,strata,mode,ex in res[:6]:
     print('bad %4d strata %s mode %s'%(bad,''.join('%s%d'%(S[q],s) for q,s in zip(L,strata)),' '.join('%s:%s'%(S[q],m) for q,m in zip(L,mode))),
           ('e.g. %s:%s -> %s:%s'%(S[ex[0]],''.join(map(str,ex[1]))[::-1],S[ex[3]],''.join(map(str,ex[4]))[::-1])) if ex else '')

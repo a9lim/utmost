@@ -201,6 +201,8 @@ size `ext` exists; but `height - ext` is not regular (its Nerode classes from
 either end grow like the Fibonacci numbers, `potreg.py`), and no K-cell key
 or tail-DFA class determines it (growth-induction §2).
 
+On M2 (the one group-T machine of the seven, so its R side is all that is open) the misses stay few: 2 of 13,977 edges at 13 cells, 6 of 57,443 at 15 (`FIX=B0C0D0:v,s1,s1 meas.py ... R 15 all`). All six are a third sub-visit of `B` on a word ending (near end) in a long run of 0s, which `B` and `C` descend alternately, `C` writing a 1 on every other cell (`B:100100000000 -> B:100100100010`, far end first), so the word comes back heavier than it went in. That is the side where a value-type measure is nearest to holding.
+
 On M4 an edge `A:10011 -> A:10011` is a nested repeat: `A` on `10011` is a
 translated cycler going left, period 11 (an escape, which Extent leaves out).
 
