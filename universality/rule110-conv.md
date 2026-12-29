@@ -109,3 +109,44 @@ its own frame). Marks: **[ran]**, **[hand]**, **[read]**, **[open]**,
   `out_zoo3_2blob.tsv`, `out_zoo4_2blob.tsv`). State 3: `E3` 751, `E3 + E8`
   34, `(5)` 32, `T3` 14, dead 646. State 4: `E5` 1,125, `(5)` 13, dead 332.
   The same zoo as the source lane's single blobs, nothing in a new slot.
+- **How `T3` works [ran]** (objects in its own frame every 40 steps over
+  one period, a script in the scratchpad; the frame picture from
+  `frame.py 3 515 20 60000 1582 -172 -60 300 8 200`). An `E3`-like core
+  eats the stream and emits an `A` about every 200 steps; a `C2` parked
+  about 96 cells to its right (in the frame) takes them: `C2 -> C1 -> F ->
+  Ebar` on three `A`s, the fourth crosses the `Ebar` and leaves (one output
+  `A`), and the `Ebar` runs back into the core, which answers with two `A`s
+  38 cells apart (the class-3 gap) and a new `C2` that drifts out to 96
+  again. So `T3` is a core, a plug loop cut short by a crossing, and the
+  loop's `Ebar` fed back; its word is fixed by those collision classes.
+- **`E3` plus one glider, every phase [ran]** (`pair.py 3 C2
+  Ebar,C2,C1,C3,G1,F,E2,D2 0 12 40000`: the second glider at every
+  time-phase, 0 to 12 ether periods after the first, 2,002 runs, 6
+  CPU-minutes; `out_pair3_C2.tsv`). `E3` 543, `E3 + E8` 112, the `(5)`
+  emitter 70, `T3` 35, dead 1,210. So `T3` and the `(5)` emitter are what
+  `E3` and a second glider make; nothing else periodic.
+- **`T3` plus one glider [ran]** (`pair.py 3 seed:515:20 Ebar,C2,G1 0 40
+  80000 6 4`, 869 runs, 9 CPU-minutes; `out_pair3_T3.tsv`). `T3` survives
+  in 366, falls back to `E3` in 235, to the `(5)` emitter in 29, to
+  `E3 + E8` in 7; dead 230. No new word.
+- **SAT at small widths [ran]** (`source/census.py` and `conv/fsat.py`,
+  the source lane's encoding; `fsat.py` adds the front's state and
+  `--minper`, which excludes an output invariant under `P/q` for a prime
+  `q | gcd(n, a)`). Calibration: `E3` is a model at `W = 16` (0.4 s) and not
+  at `W = 12`; `E3` doubled is the model at `n = 6`, `a = 78`, `W = 20`,
+  and `--minper` makes that instance UNSAT (6 s).
+  - `n = 2` (`005`), `W = 22`, every `a` from 11 to 31: UNSAT (2 to 32 s
+    each, 4 CPU-minutes; `out_census_n2_W22.txt`); `a = 32` (stationary)
+    is the zero wall again. With the source lane's `a <= 10` at `W = 50`:
+    no `n = 2` converter within 22 cells at any speed.
+  - `n = 6` (`44`), `W = 20`, `--minper`, `a` from 47 to 96 (lab speeds
+    `-0.30` to 0): UNSAT, 50 of 50 (5 CPU-minutes;
+    `out_fsat3_n6_W20_minper.txt`).
+  - `n = 5` (`0015`, `0051`, `0105`, `0345`), `W = 20`, `a` from 39 to 79:
+    UNSAT, 41 of 41; `a = 80` is the zero wall (4 CPU-minutes;
+    `out_fsat3_n5_W20.txt`).
+  - State 4 is out of reach at these widths: `E5` (`n = 5`, `a = 57`) is
+    UNSAT at `W = 20` and unknown at `W = 30` after 2 million conflicts
+    (264 s), so state 4's eaters are wider than 30 cells in this encoding.
+  - Cost grows fast with `W`: `n = 2` at `W = 26` takes 1–2 minutes an
+    instance (56 s at `a = 16`, 124 s at `a = 26`).

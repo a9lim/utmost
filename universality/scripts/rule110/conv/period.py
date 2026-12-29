@@ -19,6 +19,11 @@ def junk_of(seed, J):
     return GLIDERS.get(seed, seed)
 
 
+def afam(name):
+    """An A-family output object (single A, A^2, ...), not a stream object."""
+    return name == 'A' or (name.startswith('A~w') and not C.is_stream(name))
+
+
 def locate(xv, n, t, i):
     """Leftmost and rightmost non-stream object left of the single-A run."""
     ids = C.snap(xv, n, t, i - t // 2 - 400)
@@ -30,9 +35,9 @@ def locate(xv, n, t, i):
     last = k
     j = k
     while j < len(ids):
-        if ids[j][0] == 'A' and all(z[0] == 'A' for z in ids[j:j + 3]) and len(ids[j:j + 3]) == 3:
+        if len(ids[j:j + 3]) == 3 and all(afam(z[0]) for z in ids[j:j + 3]):
             break
-        if ids[j][0] != 'A':
+        if not afam(ids[j][0]):
             last = j
         j += 1
     return ids[k][2][0], ids[last][2][1], ids
