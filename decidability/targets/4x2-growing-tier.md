@@ -94,3 +94,12 @@ and `|psi W| = |W| + e`:
 the sampled fit (which reads `pre1`, `pre011`, `pre0001`, `pre0000` on rstripped words) but the
 same shape: twice the length of the unclean part, plus a bonus for its first token. The sampled
 fit held too, to 16 cells (§1).
+
+**In Lean** [lean]: `lean/Decidability/M4N2/Growing/G39.lean`, in `GrowingBatch` (root
+`lean/GrowingBatch.lean`, `../data/4x2-growing-proved.tsv`). The emitted 12-level exempt rank
+over evtc's set, then `ps` (ψ read from `C` or from `D` inside a token), `pass` (the pass and the
+sweep by induction on the word, with `erase` for a token's 1s), `visit`, `strip`/`bon`/`mu`,
+`mu_drop` (the case split above, the inert `0 1 0` case by induction on length), and the exempt
+classes (left class 0 blank, right class 2 the half-tapes `0 1 0 ...`). `lake build GrowingBatch`
+17 jobs, 1.4 s wall; `decided` on `[propext, Quot.sound]`; `code_eq : machine.code = 4107856675`
+by `decide +kernel`, the hole's code in `4x2-holes.tsv`. **#39 closed.**
