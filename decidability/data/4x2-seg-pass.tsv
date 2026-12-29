@@ -1,0 +1,5 @@
+# Sides decided by the extent family (Utmost/Extent.lean) with run classes of the word as its classes
+# (docket4x2/segcert.py, ../targets/4x2-twoseg.md section 7). Columns: machine, side, K, DFA rows, R, weights, vw,
+# sim (as in 4x2-tail-pass.tsv); then the run family rf.rn.c of twoseg/runs.py, whether alone or times the tail
+# language, and the number of classes. From `segcert.py --search 4x2-holes-left.tsv` (108 machines, 2026-12-28).
+1LA1LB_1RC0RC_1LD0RB_0LA---	R	2	((0,1),(2,3),(4,5),(2,1),(2,5),(2,6),(2,5))	all	-	-	0	runs0.1.1	alone	7

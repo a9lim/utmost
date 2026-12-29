@@ -1,0 +1,4 @@
+# The machines of `4x2-seg-pass.tsv` as theorems for `enum emit … proved=`: the modules
+# are those `segcert.py --emit decidability/data/4x2-seg-pass.tsv lean` writes, the theorems
+# `Generated.ExtentSeg.Part<p>.t<i>_decided`.
+1LA1LB_1RC0RC_1LD0RB_0LA---	Utmost.Extent.decide Generated.ExtentSeg.Part0.t1 Generated.ExtentSeg.Part0.t1_cert Generated.ExtentSeg.Part0.t1_check	Generated.ExtentSeg.Part0.t1_decided	Generated.ExtentSeg.Part0

@@ -1,0 +1,201 @@
+0LA0LB_1RB0RC_0RD---_1LA1RA	R	none	2	3	V' fails: a sub-visit after unbounded growth on a + word	0.0s
+0LA0LB_1RB0RC_0RD---_1LA1RA	R	none	2	5	V' fails: a sub-visit after unbounded growth on a + word	0.0s
+0LA0LB_1RB0RC_0RD---_1LA1RA	R	X(win1)	10	3	V' fails: a sub-visit after unbounded growth on a + word	0.0s
+0LA0LB_1RB0RC_0RD---_1LA1RA	R	X(win1)	10	5	V' fails: a sub-visit after unbounded growth on a + word	0.1s
+0LA0LB_1RB0RC_0RD---_1LA1RA	R	X(win2)	60	3	V' fails: a sub-visit after unbounded growth on a + word	0.3s
+0LA0LB_1RB0RC_0RD---_1LA1RA	R	X(win2)	60	5	V' fails: a sub-visit after unbounded growth on a + word	1.8s
+0LA0LB_1RB0RC_0RD---_1LA1RA	R	alt3	6	3	V' fails: a sub-visit after unbounded growth on a + word	0.0s
+0LA0LB_1RB0RC_0RD---_1LA1RA	R	alt3	6	5	V' fails: a sub-visit after unbounded growth on a + word	0.0s
+0LA0LB_1RB0RC_0RD---_1LA1RA	R	alt5	8	3	V' fails: a sub-visit after unbounded growth on a + word	0.0s
+0LA0LB_1RB0RC_0RD---_1LA1RA	R	alt5	8	5	V' fails: a sub-visit after unbounded growth on a + word	0.1s
+0LA0LB_1RB0RC_0RD---_1LA1RA	R	zsw2	10	3	V' fails: a sub-visit after unbounded growth on a + word	0.0s
+0LA0LB_1RB0RC_0RD---_1LA1RA	R	zsw2	10	5	V' fails: a sub-visit after unbounded growth on a + word	0.1s
+0LA0LB_1RB0RC_0RD---_1LA1RA	R	zsw3	25	3	V' fails: a sub-visit after unbounded growth on a + word	0.0s
+0LA0LB_1RB0RC_0RD---_1LA1RA	R	zsw3	25	5	V' fails: a sub-visit after unbounded growth on a + word	0.2s
+0LA0LB_1RB0RC_0RD---_1LA1RA	R	runs022	31	3	V' fails: a sub-visit after unbounded growth on a + word	0.0s
+0LA0LB_1RB0RC_0RD---_1LA1RA	R	runs022	31	5	V' fails: a sub-visit after unbounded growth on a + word	0.2s
+0LA0LB_1RB0RC_0RD---_1LA1RA	R	runs112	31	3	V' fails: a sub-visit after unbounded growth on a + word	0.1s
+0LA0LB_1RB0RC_0RD---_1LA1RA	R	runs112	31	5	V' fails: a sub-visit after unbounded growth on a + word	0.4s
+0LA0LB_1RB0RC_0RD---_1LA1RA	R	runs023	53	3	V' fails: a sub-visit after unbounded growth on a + word	0.1s
+0LA0LB_1RB0RC_0RD---_1LA1RA	R	runs023	53	5	V' fails: a sub-visit after unbounded growth on a + word	0.5s
+---0LB_0LC1LC_1RD0LA_1RC0RD	L	none	5	3	V' fails: a sub-visit after unbounded growth on a + word	0.0s
+---0LB_0LC1LC_1RD0LA_1RC0RD	L	none	5	5	V' fails: a sub-visit after unbounded growth on a + word	0.0s
+---0LB_0LC1LC_1RD0LA_1RC0RD	L	X(win1)	14	3	V' fails: a sub-visit after unbounded growth on a + word	0.0s
+---0LB_0LC1LC_1RD0LA_1RC0RD	L	X(win1)	14	5	V' fails: a sub-visit after unbounded growth on a + word	0.1s
+---0LB_0LC1LC_1RD0LA_1RC0RD	L	X(win2)	67	3	V' fails: a sub-visit after unbounded growth on a + word	0.1s
+---0LB_0LC1LC_1RD0LA_1RC0RD	L	X(win2)	67	5	V' fails: a sub-visit after unbounded growth on a + word	0.6s
+---0LB_0LC1LC_1RD0LA_1RC0RD	L	alt3	10	3	V' fails: a sub-visit after unbounded growth on a + word	0.0s
+---0LB_0LC1LC_1RD0LA_1RC0RD	L	alt3	10	5	V' fails: a sub-visit after unbounded growth on a + word	0.0s
+---0LB_0LC1LC_1RD0LA_1RC0RD	L	alt5	11	3	V' fails: a sub-visit after unbounded growth on a + word	0.0s
+---0LB_0LC1LC_1RD0LA_1RC0RD	L	alt5	11	5	V' fails: a sub-visit after unbounded growth on a + word	0.1s
+---0LB_0LC1LC_1RD0LA_1RC0RD	L	zsw2	13	3	V' fails: a sub-visit after unbounded growth on a + word	0.0s
+---0LB_0LC1LC_1RD0LA_1RC0RD	L	zsw2	13	5	V' fails: a sub-visit after unbounded growth on a + word	0.1s
+---0LB_0LC1LC_1RD0LA_1RC0RD	L	zsw3	30	3	V' fails: a sub-visit after unbounded growth on a + word	0.0s
+---0LB_0LC1LC_1RD0LA_1RC0RD	L	zsw3	30	5	V' fails: a sub-visit after unbounded growth on a + word	0.1s
+---0LB_0LC1LC_1RD0LA_1RC0RD	L	runs022	36	3	V' fails: a sub-visit after unbounded growth on a + word	0.0s
+---0LB_0LC1LC_1RD0LA_1RC0RD	L	runs022	36	5	V' fails: a sub-visit after unbounded growth on a + word	0.2s
+---0LB_0LC1LC_1RD0LA_1RC0RD	L	runs112	43	3	V' fails: a sub-visit after unbounded growth on a + word	0.2s
+---0LB_0LC1LC_1RD0LA_1RC0RD	L	runs112	43	5	V' fails: a sub-visit after unbounded growth on a + word	0.6s
+---0LB_0LC1LC_1RD0LA_1RC0RD	L	runs023	60	3	V' fails: a sub-visit after unbounded growth on a + word	0.1s
+---0LB_0LC1LC_1RD0LA_1RC0RD	L	runs023	60	5	V' fails: a sub-visit after unbounded growth on a + word	0.2s
+---1LB_1RC1LD_1RD0RB_0LA0LB	L	none	4	3	V' fails: visit cell graph has a cycle	0.0s
+---1LB_1RC1LD_1RD0RB_0LA0LB	L	none	4	5	V' fails: a sub-visit after unbounded growth on a + word	0.0s
+---1LB_1RC1LD_1RD0RB_0LA0LB	L	X(win1)	13	3	V' fails: a sub-visit after unbounded growth on a + word	0.0s
+---1LB_1RC1LD_1RD0RB_0LA0LB	L	X(win1)	13	5	V' fails: a sub-visit after unbounded growth on a + word	0.0s
+---1LB_1RC1LD_1RD0RB_0LA0LB	L	X(win2)	60	3	V' fails: a sub-visit after unbounded growth on a + word	0.1s
+---1LB_1RC1LD_1RD0RB_0LA0LB	L	X(win2)	60	5	V' fails: a sub-visit after unbounded growth on a + word	0.3s
+---1LB_1RC1LD_1RD0RB_0LA0LB	L	alt3	8	3	V' fails: visit cell graph has a cycle	0.0s
+---1LB_1RC1LD_1RD0RB_0LA0LB	L	alt3	8	5	V' fails: a sub-visit after unbounded growth on a + word	0.0s
+---1LB_1RC1LD_1RD0RB_0LA0LB	L	alt5	10	3	V' fails: visit cell graph has a cycle	0.0s
+---1LB_1RC1LD_1RD0RB_0LA0LB	L	alt5	10	5	V' fails: a sub-visit after unbounded growth on a + word	0.0s
+---1LB_1RC1LD_1RD0RB_0LA0LB	L	zsw2	14	3	V' fails: a sub-visit after unbounded growth on a + word	0.0s
+---1LB_1RC1LD_1RD0RB_0LA0LB	L	zsw2	14	5	V' fails: a sub-visit after unbounded growth on a + word	0.1s
+---1LB_1RC1LD_1RD0RB_0LA0LB	L	zsw3	31	3	V' fails: a sub-visit after unbounded growth on a + word	0.0s
+---1LB_1RC1LD_1RD0RB_0LA0LB	L	zsw3	31	5	V' fails: a sub-visit after unbounded growth on a + word	0.1s
+---1LB_1RC1LD_1RD0RB_0LA0LB	L	runs022	37	3	V' fails: a sub-visit after unbounded growth on a + word	0.1s
+---1LB_1RC1LD_1RD0RB_0LA0LB	L	runs022	37	5	V' fails: a sub-visit after unbounded growth on a + word	0.1s
+---1LB_1RC1LD_1RD0RB_0LA0LB	L	runs112	43	3	V' fails: a sub-visit after unbounded growth on a + word	0.1s
+---1LB_1RC1LD_1RD0RB_0LA0LB	L	runs112	43	5	V' fails: a sub-visit after unbounded growth on a + word	0.2s
+---1LB_1RC1LD_1RD0RB_0LA0LB	L	runs023	61	3	V' fails: a sub-visit after unbounded growth on a + word	0.1s
+---1LB_1RC1LD_1RD0RB_0LA0LB	L	runs023	61	5	V' fails: a sub-visit after unbounded growth on a + word	0.1s
+---1LB_0RC1RD_1RB1RC_1LA0LD	R	none	2	3	V' fails: a sub-visit after unbounded growth on a + word	0.0s
+---1LB_0RC1RD_1RB1RC_1LA0LD	R	none	2	5	V' fails: a sub-visit after unbounded growth on a + word	0.0s
+---1LB_0RC1RD_1RB1RC_1LA0LD	R	X(win1)	10	3	V' fails: a sub-visit after unbounded growth on a + word	0.0s
+---1LB_0RC1RD_1RB1RC_1LA0LD	R	X(win1)	10	5	V' fails: a sub-visit after unbounded growth on a + word	0.1s
+---1LB_0RC1RD_1RB1RC_1LA0LD	R	X(win2)	60	3	V' fails: a sub-visit after unbounded growth on a + word	0.2s
+---1LB_0RC1RD_1RB1RC_1LA0LD	R	X(win2)	60	5	V' fails: a sub-visit after unbounded growth on a + word	1.2s
+---1LB_0RC1RD_1RB1RC_1LA0LD	R	alt3	6	3	V' fails: a sub-visit after unbounded growth on a + word	0.0s
+---1LB_0RC1RD_1RB1RC_1LA0LD	R	alt3	6	5	V' fails: a sub-visit after unbounded growth on a + word	0.0s
+---1LB_0RC1RD_1RB1RC_1LA0LD	R	alt5	8	3	V' fails: a sub-visit after unbounded growth on a + word	0.0s
+---1LB_0RC1RD_1RB1RC_1LA0LD	R	alt5	8	5	V' fails: a sub-visit after unbounded growth on a + word	0.1s
+---1LB_0RC1RD_1RB1RC_1LA0LD	R	zsw2	10	3	V' fails: a sub-visit after unbounded growth on a + word	0.0s
+---1LB_0RC1RD_1RB1RC_1LA0LD	R	zsw2	10	5	V' fails: a sub-visit after unbounded growth on a + word	0.1s
+---1LB_0RC1RD_1RB1RC_1LA0LD	R	zsw3	25	3	V' fails: a sub-visit after unbounded growth on a + word	0.0s
+---1LB_0RC1RD_1RB1RC_1LA0LD	R	zsw3	25	5	V' fails: a sub-visit after unbounded growth on a + word	0.2s
+---1LB_0RC1RD_1RB1RC_1LA0LD	R	runs022	31	3	V' fails: a sub-visit after unbounded growth on a + word	0.1s
+---1LB_0RC1RD_1RB1RC_1LA0LD	R	runs022	31	5	V' fails: a sub-visit after unbounded growth on a + word	0.3s
+---1LB_0RC1RD_1RB1RC_1LA0LD	R	runs112	31	3	V' fails: a sub-visit after unbounded growth on a + word	0.2s
+---1LB_0RC1RD_1RB1RC_1LA0LD	R	runs112	31	5	V' fails: a sub-visit after unbounded growth on a + word	0.7s
+---1LB_0RC1RD_1RB1RC_1LA0LD	R	runs023	53	3	V' fails: a sub-visit after unbounded growth on a + word	0.1s
+---1LB_0RC1RD_1RB1RC_1LA0LD	R	runs023	53	5	V' fails: a sub-visit after unbounded growth on a + word	0.6s
+---0LB_1LB0LC_1LA0RD_1RD1RC	R	none	5	3	V' fails: a sub-visit after unbounded growth on a + word	0.0s
+---0LB_1LB0LC_1LA0RD_1RD1RC	R	none	5	5	V' fails: a sub-visit after unbounded growth on a + word	0.2s
+---0LB_1LB0LC_1LA0RD_1RD1RC	R	X(win1)	15	3	V' fails: a sub-visit after unbounded growth on a + word	0.1s
+---0LB_1LB0LC_1LA0RD_1RD1RC	R	X(win1)	15	5	V' fails: a sub-visit after unbounded growth on a + word	0.2s
+---0LB_1LB0LC_1LA0RD_1RD1RC	R	X(win2)	83	3	V' fails: a sub-visit after unbounded growth on a + word	2.9s
+---0LB_1LB0LC_1LA0RD_1RD1RC	R	X(win2)	83	5	V' fails: a sub-visit after unbounded growth on a + word	11.9s
+---0LB_1LB0LC_1LA0RD_1RD1RC	R	alt3	9	3	V' fails: a sub-visit after unbounded growth on a + word	0.0s
+---0LB_1LB0LC_1LA0RD_1RD1RC	R	alt3	9	5	V' fails: a sub-visit after unbounded growth on a + word	0.2s
+---0LB_1LB0LC_1LA0RD_1RD1RC	R	alt5	11	3	V' fails: a sub-visit after unbounded growth on a + word	0.0s
+---0LB_1LB0LC_1LA0RD_1RD1RC	R	alt5	11	5	V' fails: a sub-visit after unbounded growth on a + word	0.3s
+---0LB_1LB0LC_1LA0RD_1RD1RC	R	zsw2	17	3	V' fails: a sub-visit after unbounded growth on a + word	0.1s
+---0LB_1LB0LC_1LA0RD_1RD1RC	R	zsw2	17	5	V' fails: a sub-visit after unbounded growth on a + word	0.4s
+---0LB_1LB0LC_1LA0RD_1RD1RC	R	zsw3	37	3	V' fails: a sub-visit after unbounded growth on a + word	0.3s
+---0LB_1LB0LC_1LA0RD_1RD1RC	R	zsw3	37	5	V' fails: a sub-visit after unbounded growth on a + word	0.8s
+---0LB_1LB0LC_1LA0RD_1RD1RC	R	runs022	46	3	V' fails: a sub-visit after unbounded growth on a + word	0.3s
+---0LB_1LB0LC_1LA0RD_1RD1RC	R	runs022	46	5	V' fails: a sub-visit after unbounded growth on a + word	0.9s
+---0LB_1LB0LC_1LA0RD_1RD1RC	R	runs112	49	3	V' fails: a sub-visit after unbounded growth on a + word	1.3s
+---0LB_1LB0LC_1LA0RD_1RD1RC	R	runs112	49	5	V' fails: a sub-visit after unbounded growth on a + word	7.8s
+---0LB_1LB0LC_1LA0RD_1RD1RC	R	runs023	69	3	V' fails: a sub-visit after unbounded growth on a + word	0.4s
+---0LB_1LB0LC_1LA0RD_1RD1RC	R	runs023	69	5	V' fails: a sub-visit after unbounded growth on a + word	1.2s
+---1LB_1RC0LB_0RB0LD_1LA1LD	L	none	4	3	V' fails: a sub-visit after unbounded growth on a + word	0.1s
+---1LB_1RC0LB_0RB0LD_1LA1LD	L	none	4	5	V' fails: a sub-visit after unbounded growth on a + word	0.8s
+---1LB_1RC0LB_0RB0LD_1LA1LD	L	X(win1)	13	3	V' fails: a sub-visit after unbounded growth on a + word	0.2s
+---1LB_1RC0LB_0RB0LD_1LA1LD	L	X(win1)	13	5	V' fails: a sub-visit after unbounded growth on a + word	1.1s
+---1LB_1RC0LB_0RB0LD_1LA1LD	L	X(win2)	60	3	V' fails: a sub-visit after unbounded growth on a + word	1.3s
+---1LB_1RC0LB_0RB0LD_1LA1LD	L	X(win2)	60	5	V' fails: a sub-visit after unbounded growth on a + word	16.2s
+---1LB_1RC0LB_0RB0LD_1LA1LD	L	alt3	8	3	V' fails: a sub-visit after unbounded growth on a + word	0.0s
+---1LB_1RC0LB_0RB0LD_1LA1LD	L	alt3	8	5	V' fails: a sub-visit after unbounded growth on a + word	0.5s
+---1LB_1RC0LB_0RB0LD_1LA1LD	L	alt5	10	3	V' fails: a sub-visit after unbounded growth on a + word	0.1s
+---1LB_1RC0LB_0RB0LD_1LA1LD	L	alt5	10	5	V' fails: a sub-visit after unbounded growth on a + word	0.5s
+---1LB_1RC0LB_0RB0LD_1LA1LD	L	zsw2	14	3	V' fails: a sub-visit after unbounded growth on a + word	0.5s
+---1LB_1RC0LB_0RB0LD_1LA1LD	L	zsw2	14	5	V' fails: a sub-visit after unbounded growth on a + word	5.0s
+---1LB_1RC0LB_0RB0LD_1LA1LD	L	zsw3	31	3	V' fails: a sub-visit after unbounded growth on a + word	1.6s
+---1LB_1RC0LB_0RB0LD_1LA1LD	L	zsw3	31	5	V' fails: a sub-visit after unbounded growth on a + word	32.0s
+---1LB_1RC0LB_0RB0LD_1LA1LD	L	runs022	37	3	V' fails: a sub-visit after unbounded growth on a + word	2.9s
+---1LB_1RC0LB_0RB0LD_1LA1LD	L	runs022	37	5	V' fails: a sub-visit after unbounded growth on a + word	20.5s
+---1LB_1RC0LB_0RB0LD_1LA1LD	L	runs112	43	3	V' fails: a sub-visit after unbounded growth on a + word	7.3s
+---1LB_1RC0LB_0RB0LD_1LA1LD	L	runs112	43	5	V' fails: a sub-visit after unbounded growth on a + word	247.1s
+---1LB_1RC0LB_0RB0LD_1LA1LD	L	runs023	61	3	V' fails: a sub-visit after unbounded growth on a + word	6.8s
+---1LB_1RC0LB_0RB0LD_1LA1LD	L	runs023	61	5	V' fails: a sub-visit after unbounded growth on a + word	0.2s
+1LA0RB_1LC1RA_0LD---_0LA0LC	R	none	2	3	V' fails: a sub-visit after unbounded growth on a + word	0.0s
+1LA0RB_1LC1RA_0LD---_0LA0LC	R	none	2	5	V' fails: a sub-visit after unbounded growth on a + word	0.1s
+1LA0RB_1LC1RA_0LD---_0LA0LC	R	X(win1)	10	3	V' fails: a sub-visit after unbounded growth on a + word	0.1s
+1LA0RB_1LC1RA_0LD---_0LA0LC	R	X(win1)	10	5	V' fails: a sub-visit after unbounded growth on a + word	0.8s
+1LA0RB_1LC1RA_0LD---_0LA0LC	R	X(win2)	60	3	V' fails: a sub-visit after unbounded growth on a + word	8.4s
+1LA0RB_1LC1RA_0LD---_0LA0LC	R	X(win2)	60	5	V' fails: a call cycle without net descent	138.0s
+1LA0RB_1LC1RA_0LD---_0LA0LC	R	alt3	6	3	V' fails: a sub-visit after unbounded growth on a + word	0.1s
+1LA0RB_1LC1RA_0LD---_0LA0LC	R	alt3	6	5	V' fails: a sub-visit after unbounded growth on a + word	0.2s
+1LA0RB_1LC1RA_0LD---_0LA0LC	R	alt5	8	3	V' fails: a sub-visit after unbounded growth on a + word	0.0s
+1LA0RB_1LC1RA_0LD---_0LA0LC	R	alt5	8	5	V' fails: a sub-visit after unbounded growth on a + word	0.2s
+1LA0RB_1LC1RA_0LD---_0LA0LC	R	zsw2	10	3	V' fails: a sub-visit after unbounded growth on a + word	0.6s
+1LA0RB_1LC1RA_0LD---_0LA0LC	R	zsw2	10	5	V' fails: a sub-visit after unbounded growth on a + word	6.4s
+1LA0RB_1LC1RA_0LD---_0LA0LC	R	zsw3	25	3	V' fails: a sub-visit after unbounded growth on a + word	5.8s
+1LA0RB_1LC1RA_0LD---_0LA0LC	R	zsw3	25	5	V' fails: a call cycle without net descent	149.8s
+1LA0RB_1LC1RA_0LD---_0LA0LC	R	runs022	31	3	V' fails: a sub-visit after unbounded growth on a + word	0.5s
+1LA0RB_1LC1RA_0LD---_0LA0LC	R	runs022	31	5	V' fails: a sub-visit after unbounded growth on a + word	9.0s
+1LA0RB_1LC1RA_0LD---_0LA0LC	R	runs112	31	3	V' fails: a sub-visit after unbounded growth on a + word	2.0s
+1LA0RB_1LC1RA_0LD---_0LA0LC	R	runs112	31	5	V' fails: a sub-visit after unbounded growth on a + word	45.9s
+1LA0RB_1LC1RA_0LD---_0LA0LC	R	runs023	53	3	V' fails: a sub-visit after unbounded growth on a + word	3.9s
+1LA0RB_1LC1RA_0LD---_0LA0LC	R	runs023	53	5	V' fails: a call cycle without net descent	72.9s
+1LA0LB_0LC---_0RA1RD_1LD0RC	R	none	2	3	V' fails: a sub-visit after unbounded growth on a + word	0.0s
+1LA0LB_0LC---_0RA1RD_1LD0RC	R	none	2	5	V' fails: a sub-visit after unbounded growth on a + word	0.0s
+1LA0LB_0LC---_0RA1RD_1LD0RC	R	X(win1)	10	3	V' fails: a call cycle without net descent	0.0s
+1LA0LB_0LC---_0RA1RD_1LD0RC	R	X(win1)	10	5	V' fails: a sub-visit after unbounded growth on a + word	0.1s
+1LA0LB_0LC---_0RA1RD_1LD0RC	R	X(win2)	60	3	V' fails: a call cycle without net descent	0.7s
+1LA0LB_0LC---_0RA1RD_1LD0RC	R	X(win2)	60	5	V' fails: a sub-visit after unbounded growth on a + word	6.4s
+1LA0LB_0LC---_0RA1RD_1LD0RC	R	alt3	6	3	V' fails: a sub-visit after unbounded growth on a + word	0.0s
+1LA0LB_0LC---_0RA1RD_1LD0RC	R	alt3	6	5	V' fails: a sub-visit after unbounded growth on a + word	0.1s
+1LA0LB_0LC---_0RA1RD_1LD0RC	R	alt5	8	3	V' fails: a sub-visit after unbounded growth on a + word	0.0s
+1LA0LB_0LC---_0RA1RD_1LD0RC	R	alt5	8	5	V' fails: a sub-visit after unbounded growth on a + word	0.1s
+1LA0LB_0LC---_0RA1RD_1LD0RC	R	zsw2	10	3	V' fails: a sub-visit after unbounded growth on a + word	0.0s
+1LA0LB_0LC---_0RA1RD_1LD0RC	R	zsw2	10	5	V' fails: a sub-visit after unbounded growth on a + word	0.1s
+1LA0LB_0LC---_0RA1RD_1LD0RC	R	zsw3	25	3	V' fails: a call cycle without net descent	0.0s
+1LA0LB_0LC---_0RA1RD_1LD0RC	R	zsw3	25	5	V' fails: a sub-visit after unbounded growth on a + word	0.4s
+1LA0LB_0LC---_0RA1RD_1LD0RC	R	runs022	31	3	V' fails: a call cycle without net descent	0.1s
+1LA0LB_0LC---_0RA1RD_1LD0RC	R	runs022	31	5	V' fails: a sub-visit after unbounded growth on a + word	0.5s
+1LA0LB_0LC---_0RA1RD_1LD0RC	R	runs112	31	3	V' fails: a call cycle without net descent	0.5s
+1LA0LB_0LC---_0RA1RD_1LD0RC	R	runs112	31	5	V' fails: a sub-visit after unbounded growth on a + word	3.5s
+1LA0LB_0LC---_0RA1RD_1LD0RC	R	runs023	53	3	V' fails: a call cycle without net descent	0.2s
+1LA0LB_0LC---_0RA1RD_1LD0RC	R	runs023	53	5	V' fails: a sub-visit after unbounded growth on a + word	0.8s
+1LA0RB_1LC1RA_0LD---_0RA0LC	R	none	2	3	V' fails: a sub-visit after unbounded growth on a + word	0.0s
+1LA0RB_1LC1RA_0LD---_0RA0LC	R	none	2	5	V' fails: a sub-visit after unbounded growth on a + word	0.0s
+1LA0RB_1LC1RA_0LD---_0RA0LC	R	X(win1)	10	3	V' fails: a sub-visit after unbounded growth on a + word	0.0s
+1LA0RB_1LC1RA_0LD---_0RA0LC	R	X(win1)	10	5	V' fails: a call cycle without net descent	0.2s
+1LA0RB_1LC1RA_0LD---_0RA0LC	R	X(win2)	60	3	V' fails: a call cycle without net descent	2.7s
+1LA0RB_1LC1RA_0LD---_0RA0LC	R	X(win2)	60	5	V' fails: a call cycle without net descent	110.9s
+1LA0RB_1LC1RA_0LD---_0RA0LC	R	alt3	6	3	V' fails: a sub-visit after unbounded growth on a + word	0.0s
+1LA0RB_1LC1RA_0LD---_0RA0LC	R	alt3	6	5	V' fails: a call cycle without net descent	0.1s
+1LA0RB_1LC1RA_0LD---_0RA0LC	R	alt5	8	3	V' fails: a sub-visit after unbounded growth on a + word	0.0s
+1LA0RB_1LC1RA_0LD---_0RA0LC	R	alt5	8	5	V' fails: a call cycle without net descent	0.2s
+1LA0RB_1LC1RA_0LD---_0RA0LC	R	zsw2	10	3	V' fails: a sub-visit after unbounded growth on a + word	0.1s
+1LA0RB_1LC1RA_0LD---_0RA0LC	R	zsw2	10	5	V' fails: a call cycle without net descent	1.2s
+1LA0RB_1LC1RA_0LD---_0RA0LC	R	zsw3	25	3	V' fails: a call cycle without net descent	1.1s
+1LA0RB_1LC1RA_0LD---_0RA0LC	R	zsw3	25	5	V' fails: a call cycle without net descent	33.5s
+1LA0RB_1LC1RA_0LD---_0RA0LC	R	runs022	31	3	V' fails: a sub-visit after unbounded growth on a + word	0.1s
+1LA0RB_1LC1RA_0LD---_0RA0LC	R	runs022	31	5	V' fails: a call cycle without net descent	0.9s
+1LA0RB_1LC1RA_0LD---_0RA0LC	R	runs112	31	3	V' fails: a sub-visit after unbounded growth on a + word	0.6s
+1LA0RB_1LC1RA_0LD---_0RA0LC	R	runs112	31	5	V' fails: a call cycle without net descent	11.6s
+1LA0RB_1LC1RA_0LD---_0RA0LC	R	runs023	53	3	V' fails: a call cycle without net descent	0.7s
+1LA0RB_1LC1RA_0LD---_0RA0LC	R	runs023	53	5	V' fails: a call cycle without net descent	7.3s
+1LA0RB_1LC1RA_0LD---_1LA0LC	R	none	2	3	V' fails: a sub-visit after unbounded growth on a + word	0.0s
+1LA0RB_1LC1RA_0LD---_1LA0LC	R	none	2	5	V' fails: a sub-visit after unbounded growth on a + word	0.0s
+1LA0RB_1LC1RA_0LD---_1LA0LC	R	X(win1)	10	3	V' fails: a sub-visit after unbounded growth on a + word	0.1s
+1LA0RB_1LC1RA_0LD---_1LA0LC	R	X(win1)	10	5	V' fails: a call cycle without net descent	0.3s
+1LA0RB_1LC1RA_0LD---_1LA0LC	R	X(win2)	60	3	V' fails: a sub-visit after unbounded growth on a + word	9.0s
+1LA0RB_1LC1RA_0LD---_1LA0LC	R	X(win2)	60	5	V' fails: a call cycle without net descent	88.2s
+1LA0RB_1LC1RA_0LD---_1LA0LC	R	alt3	6	3	V' fails: a sub-visit after unbounded growth on a + word	0.0s
+1LA0RB_1LC1RA_0LD---_1LA0LC	R	alt3	6	5	V' fails: a call cycle without net descent	0.1s
+1LA0RB_1LC1RA_0LD---_1LA0LC	R	alt5	8	3	V' fails: a sub-visit after unbounded growth on a + word	0.0s
+1LA0RB_1LC1RA_0LD---_1LA0LC	R	alt5	8	5	V' fails: a call cycle without net descent	0.1s
+1LA0RB_1LC1RA_0LD---_1LA0LC	R	zsw2	10	3	V' fails: a sub-visit after unbounded growth on a + word	0.1s
+1LA0RB_1LC1RA_0LD---_1LA0LC	R	zsw2	10	5	V' fails: a call cycle without net descent	1.2s
+1LA0RB_1LC1RA_0LD---_1LA0LC	R	zsw3	25	3	V' fails: a sub-visit after unbounded growth on a + word	1.1s
+1LA0RB_1LC1RA_0LD---_1LA0LC	R	zsw3	25	5	V' fails: a call cycle without net descent	22.5s
+1LA0RB_1LC1RA_0LD---_1LA0LC	R	runs022	31	3	V' fails: a sub-visit after unbounded growth on a + word	0.1s
+1LA0RB_1LC1RA_0LD---_1LA0LC	R	runs022	31	5	V' fails: a call cycle without net descent	0.8s
+1LA0RB_1LC1RA_0LD---_1LA0LC	R	runs112	31	3	V' fails: a sub-visit after unbounded growth on a + word	1.6s
+1LA0RB_1LC1RA_0LD---_1LA0LC	R	runs112	31	5	V' fails: a call cycle without net descent	14.8s
+1LA0RB_1LC1RA_0LD---_1LA0LC	R	runs023	53	3	V' fails: a sub-visit after unbounded growth on a + word	0.3s
+1LA0RB_1LC1RA_0LD---_1LA0LC	R	runs023	53	5	V' fails: a call cycle without net descent	2.7s
+done
