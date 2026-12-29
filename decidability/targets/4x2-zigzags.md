@@ -169,3 +169,23 @@ cycle, grows at the right end, and halts (`zz/t22show.py`):
 ```
 
 So T22 needs its own length bound; §5's does not carry over.
+
+## 7. T13: the same kind of measure, read from the far end [ran]
+
+T13 (`0LB---_0LC0RD_1LD1LB_1RB1LA`) is a two-sided bouncer, so there is no barrier to anchor
+at; but the tape read from the *far* end inward behaves like T23's. Take a snapshot each time
+the head steps left of the leftmost 1 (a left-frontier visit) and compare consecutive
+snapshots from the rightmost 1 leftwards (`zz/t13lex.c`, `zz/t13lexb.c`; 5,000 random starts
+of span up to 30 in any state and head cell, 20,000 steps, the first two snapshots skipped):
+
+- the right end moved (the tape grew there): 193,969 transitions, the first difference
+  always a 0 turned to 1 (the new cell);
+- the right end fixed: 4,453 rise (0 to 1 at the first difference), 152 change only the
+  leftmost cell (a near-end `11` eaten: `011...` to `0*1...`), and none fall once that cell
+  is left out of the comparison.
+
+Read from the left end at right-frontier visits it fails (1,003 falls), as T13's sweeps are
+not symmetric (the right sweep complements what it crosses, the left sweep only reads). So a
+candidate garbage measure for T13 is lexicographic from the right end at left-frontier
+visits, with the near-end cell as a second component, while the right end stays put; what
+bounds the right end's moves is the same open question as T23's `E0` [open, a lead].
