@@ -17,9 +17,20 @@ Targets: the ten sides on which an extent-type measure fits the real visits
 Marks: [ran] measured, [hand] by inspection or argument, [lean] in Lean,
 [open], [dead].
 
+## Summary
+
+No two-segment table, and no Extent or ExtentRep certificate from any class
+family tried, closes any of the ten; there is no batch. A two-segment word
+is a DFA class (§1), so a two-segment certificate would be an Extent one
+with a generated DFA and needs no new Lean family. What blocks it is the
+same pumping every lane saw, and on both clean sides the growth congruence
+that a closing table needs looks infinite (§2–3). A table keyed on sessions
+(§4) avoids growth altogether, but it needs bounded crossing sequences, and
+these grow on both clean sides, side 2 included (§5).
+
 ## Collatz watch
 
-(nothing yet)
+Nothing. Both clean sides read as binary counters (§2).
 
 ## Log
 
@@ -155,10 +166,85 @@ sequence instead.
   crossings of a whole halting run; here only visits on tails are bounded,
   and the walk over blanks is Extent's, reading single-visit outcomes.
 - **Where it can apply.** Only where crossing sequences of visits are
-  bounded. catd §4 found them growing on 33 of its 34 sides; the exception is
-  `---0LB_0LC1LC_1RD0LA_1RC0RD` L, one of the two cleanest targets. There
+  bounded. catd §4 found them growing on 33 of its 34 sides; the exception
+  was `---0LB_0LC1LC_1RD0LA_1RC0RD` L, one of the two cleanest targets. There
   (`cs2.py`, every tail up to 20 cells, every left-entered state) a visit
   that comes back crosses a boundary at most 3 times, one that halts 3, one
   that goes deep (an escape) 4. On `0LA0LB_1RB0RC_0RD---_1LA1RA` R they grow
-  (5, 5, 7 at 8, 10, 12 cells), so sessions cannot take it.
+  (5, 5, 7 at 8, 10, 12 cells), so sessions cannot take it. Side 2 fails too,
+  past 20 cells (§5).
 
+### 5. The ten, and sessions on side 2 [ran]
+
+**Sweep.** `twoseg/sweep.py`: each of the ten sides, with the product of its
+tail DFA (`catd/dfas.tsv`) and each of nine candidate families (none,
+`X(win1)`, `X(win2)`, alternation c = 3, 5, zero-skipping windows j = 2, 3,
+runs (0,2,2), (1,1,2), (0,2,3)), at K = 3 and 5, extcert with strata, sim K,
+cap 4: 200 runs, about 25 minutes, no pass (`twoseg/sweep_ten.tsv`). 167 fail
+on unbounded growth, 3 on a cycle in the visit cell graph (all on
+`---1LB_1RC1LD_1RD0RB_0LA0LB` L, before any table), and 30 on "a call
+cycle without net descent", all on four sides of the R family
+`1LA0RB_1LC1RA_0LD---_*` and `1LA0LB_0LC---_0RA1RD_1LD0RC` R. On those 30
+the growth table closed and only the measure failed, so I reran each with
+ExtentRep's non-strict edges and all three weightings (`twoseg/rep2.py`).
+The cycle comes back as unbounded growth (a growing call cycle, not a
+nested repeat), or the run times out at 20 s for K = 5 on
+`1LA0RB_1LC1RA_0LD---_0LA0LC` R.
+
+**Sessions on side 2.** `twoseg/beh.py` builds the exact crossing
+behaviours of §4. The behaviour of a word maps each entry list of at most
+`c` visits from above to the last response: a state, `H`, `I` (never comes
+back, never halts) or `O` (some boundary below needs more than `c`
+crossings). It gets `beta(x :: v) = F_x(beta(v))`, with the blank's
+behaviour the limit of `F_0^k` from all-`I`. This limit is reached when it
+repeats: a visit that comes back or halts does so within finite depth, and an
+`O` in an approximation is an `O` in reality. It then closes the behaviours
+over the tail DFA.
+
+| c | blank settles at | (class, behaviour) pairs | tails with `O` |
+|---|---|---|---|
+| 2 | 4 | 104 | 11 |
+| 3 | 5 | 709 | 27 |
+| 4 | 6 | 2914 | 66 |
+| 5 | 6 | 9672 | 164 |
+| 6 | 7 | 29640 | 423 |
+
+It overflows at every c. The shortest witnesses (`twoseg/behw.py`) are at
+13, 24 and 30 cells for c = 3, 4, 5. Checked by direct simulation, the
+visit from `B` on `1110 (111110)^k 11111101` comes back with longest crossing
+sequence 2, 3, 5 for k = 0, 1, 2, then halts with 6 from k = 3 on (30 to 54
+cells). The first overflow at c = 3 is an escape: `B` on `1110111110111` goes
+deep crossing boundaries 4 times. So the "perhaps bounded" of
+growth-induction §2 was a horizon effect: crossings stay at 3 to 4 up to 22
+cells and pass 5 at 24. Like every other side, side 2 has no
+bounded-crossing description, and sessions cannot take it.
+
+### 6. What is open
+
+- **The congruence question, properly.** §2's growth-row counts rise at
+  every J and n on both clean sides. That is evidence, not proof, that no finite
+  class family closes Extent's table there. A proof would exhibit words
+  `u_k` in pairwise different classes of every closing table. The
+  candidates are side 1's `C(0 (10)^k 1)` against its neighbours, where the
+  second sub-visit's fate depends on the parity of the last zero run (§2).
+- **Keys that remember the first sub-visit's output exactly**
+  (catd's suggestion, the image of a growing visit). By §1 this is still a
+  DFA, unless the image language is non-regular. On side 1 the fresh
+  outputs grow in Fibonacci-like numbers and their sampled Nerode rows rise
+  (12 at J = 4, 17 at J = 6; `t9.py`), so it is not obviously regular.
+- **Induction on content rather than extent.** On catd §2's side what falls
+  along the bad cycle is the word read from the top as a number, not its
+  extent. Both clean sides here are counters (side 1: D is `+1` except on
+  `1 mod 4`, C is `+2` on evens, B is `+3` on `1 mod 4`), so a
+  lexicographic or numeric measure of the touched region, in place of
+  `ext * B + pot`, is the untried idea that fits what the machines do.
+
+Probe sources: `decidability/docket4x2/twoseg/`. `seg.py` is the two-segment
+table; `subset.py` builds `X(T, D)`; `prod.py` takes products of DFAs;
+`tryx.py`, `tryrep.py`, `sweep.py` and `rep2.py` run extcert and repcert;
+`beh.py` and `behw.py` compute crossing behaviours; `cs2.py` measures
+crossings. `t5.py`, `t8.py` and `t9.py` cover sub-visit pairs and fresh
+outputs, `wf2.py` derives the pumps, `learn.py` is the RPNI learner,
+`zsw.py`, `altc.py` and `runs.py` are the candidate families, and
+`ner4.c` and `ner5.c` count Nerode rows. They import from `..` and read
+`../catd/dfas.tsv`.
