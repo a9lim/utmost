@@ -154,7 +154,7 @@ A: 0 halts, 1 → 0LB. B: 0 → 1LC, 1 → 1LB. C: 0 → 1RD, 1 → 0RA. D: 0 �
   `[1]1111 01111 …`, one cell longer each time.
 - What a pair eats (`h1suf.py`, the tape at each left visit split into the part that
   differs from the start and the untouched rest): on `A:[1]0(10000)^k1` the untouched part
-  shrinks by 2, then 1, 4, 1, 4, … cells a pair, and the processed part is
+  shrinks by 2, 2, then 1, 4, 1, 4, … cells a pair, and the processed part is
   `10 1101111 (00 1101111)* (00 1111)?` (period 9, `110111100`); a run of 0s of length 4 in
   the junk costs about 4 left visits. On other junk the processed part has other periods (5,
   `11110`, on `0011 1011 …`), and avoiding `000` does not help: `A:[1]01001101100111`
