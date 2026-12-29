@@ -95,3 +95,99 @@ the binary tag word grows by a factor of about `s` per pass. For `C = (1),
 `|u| = 320`), `8.8e6`. A machine running Neary's system can be checked in
 simulation for a dozen cyclic tag steps at most, against tens of thousands
 for the systems of the existing machines.
+
+## 3. What a machine pays for it **[hand]**
+
+There are three places a machine can keep the phase (the read position mod
+`d`), since a blank background holds no period of its own: in a count on
+the tape (a ruler), in a position (the pointer of view 3), or in the period
+of the program (view 1 under a register). The three layouts below are those
+three.
+
+### 3.1 With ais523's register: one command too many
+
+In view 1 the deletion is free, so the whole question is the queue machine.
+The register-driven machines here run a queue with **two command kinds**,
+and the two letters' appendants come from a family that one append command
+can write:
+
+| machine | commands | what an append writes |
+|---|---|---|
+| `(3, 8)`, `(8, 3)`, `(2, 13)`, `(2, 14)`: Grill Tag | `0`, `1` against a gate | `1` (open gate), or `0` and close |
+| `(4, 5)`, `(14, 2)`: bit queue | `A`, `D` | one digit, `1` or `0 1`, chosen by the front bit |
+| `(13, 2)`, `(5, 4)`: parity queue | push, pop | `1 0 1` or `0 1 0 1`, chosen by the parity of the zeros |
+
+A binary tag system needs one read letter to control a long appendant of
+*arbitrary* letters (`u` holds the whole cyclic program). Take the `(3, 8)`'s
+gate ([`3x8.md`](3x8.md) section 3) as the cheapest form of "the last letter
+read is remembered": two commands against two gate states give four cases,
+and Grill Tag uses all of them (nothing; append `1`; append `0` and close;
+dequeue). Binary tag needs
+
+- a dequeue that works under **both** gate states, because the `d - 1` blind
+  dequeues of a period meet both letters and nothing may be appended between
+  them: that is a whole command;
+- an append of `b` and an append of `c` under the open gate (`c` was read),
+  both leaving it open, since `u` is arbitrary;
+- under the closed gate (`b` was read) the appends do nothing, or for
+  Neary's `R(b) = b` one of them writes a `b`.
+
+That is three commands. With two, one command is the dequeue and the other
+writes one fixed letter, so `u` is `c^n` or `b^n`; letting the append close
+the gate gives back appendants `c^n b`, and that is Grill Tag, not binary tag.
+The bit queue's trick (a word in one cell, chosen by the front bit) doesn't
+apply either: what has to be chosen is the `j`-th letter of `u`, which only
+the command can know. And the parity queue has no front letter to read.
+
+The appendants also have to differ in length: if `|R(b)| = |R(c)|` the
+length of the word after `n` steps is `L0 - n(d - |R|)` whatever the data,
+so halting is decided by the length alone. So the "second kind of trip" that
+Grill Tag pays for a mute dequeue is paid here too, on every period in which
+`b` was read.
+
+A third command kind costs a third exit of the register, or two register
+bits per command with the first one remembered (a third gate form, or a
+state), or a prefix code with a pending bit on the tape. Each is at least
+one state or one symbol on top of the architecture it is added to.
+
+### 3.2 With a pointer: view 3
+
+View 3 is cyclic tag with the step split between the letters: `c` copies
+track `w` without moving the pointer, `b` moves the pointer. Under a register
+the pointer moves once per sweep whatever the data, so a step that does not
+move it can't come off a register at all. Without one it is a cyclic tag
+machine with an explicit pointer, a copy with marks and a restore (a `c`
+copies without consuming), and fixed-length tracks padded with garbage: the
+Woods–Neary kind of machine, whose standard forms are the 2009 frontier
+cells, not the cells below it.
+
+### 3.3 With a ruler: view 1 on the tape
+
+Program `u` on the tape, the stream after it. Jobs, in entries, at the least
+I can see: latch the front letter (2); skip `d - 1` letters by a zigzag
+between a ruler of `d` cells and the front of the stream (mark the ruler,
+cross to the front, delete, cross back, notice the ruler's end: about 8 to
+10 with the crossings); copy `u` letter by letter (find the next unmarked
+letter, carry `b` or `c` to the end in two states, write, return, restore
+the marks: about 12 to 16); append `b` (2 to 4); the halt when the stream
+runs out mid-skip (1). That is 25 to 33 entries of work before the symbols
+for marked letters, ruler cells and the boundary between program and stream
+are counted, and every crossing state has an entry on each of them. Every
+open cell has 24 entries or fewer.
+
+### 3.4 Against the walls
+
+| cell | wall now (best system) | binary tag through 3.1 |
+|---|---|---|
+| `(12, 2)` | parity queue: 26 jobs for 24 entries, the halt 2 entries short ([`12x2.md`](12x2.md)) | needs a front letter, which the parity queue drops; the two-symbol machine with one is the `(14, 2)` at 28 entries, and the third command comes on top |
+| `(2, 12)` | Grill Tag: 26 jobs for 24 entries, 1 symbol short ([`grill/recut-2x12.md`](grill/recut-2x12.md)) | Grill Tag's gate plus a third command: at least 1 symbol more, so at least 2 short |
+| `(7, 3)`, `(3, 7)` | Grill Tag, bit queue, parity queue: 21 entries and no halt, 1 short | the same plus a state or a symbol: at least 3 short in entries |
+| `(4, 4)` | the `(5, 4)`'s 20 entries; `IPQ44` 15 + halt on a modified parity queue | parity queue again: no front letter |
+
+**Verdict.** Binary tag systems change the program, not the machine. In
+every paradigm that has reached the frontier the program is already free,
+and the walls are in the queue mechanics (the halt, the mute dequeue, the
+end of the queue). The binary tag form moves none of these and adds a
+third command kind. The two letters are cheap only in the queue's alphabet,
+which was never the scarce part: Grill Tag's and the bit queue's queues are
+binary too.
