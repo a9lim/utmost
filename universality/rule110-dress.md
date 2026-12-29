@@ -32,7 +32,7 @@ more, fed the pristine stream: the open route of `rule110-supply.md` §4
    - an `A` from ahead that arrives with a `B` being formed deletes that
      `B`; otherwise it kills.
    Census (`corehit.py`, `pairhit.py`, `junkhit.py`): 16 glider types
-   behind (`B Bw10 Bw2 Bbar Bhat G1 E1 E2 E3 Ebar C1 C2 C3 D1 D2 F`), 20
+   behind (`B Bw10 Bw2 Bbar Bhat G1 E1 E2 E3 Ebar C1 C2 C3 D1 D2 F`), 19
    ahead (`A A2 A3 A4 D1 D2 C1 C2 C3 F E1 E2 E3 Ebar G1 Bbar B Bhat H`),
    inserted against a running gun at every time of its cycle; about 12,000
    pairs arriving within two periods of each other (ahead with behind,
@@ -40,7 +40,11 @@ more, fed the pristine stream: the open route of `rule110-supply.md` §4
    cells 0–45 cells from the core on either side. No shifted gun, no second
    gun, no live gun-frame period above 2. Shift detection has positive
    controls (a gun started 10 steps early is found at `(67, -20)`, one
-   placed 14 cells over at `(0, 14)`).
+   placed 14 cells over at `(0, 14)`). About 42,000 hits in all. The two
+   non-fatal hits are invisible on the far side cell for cell: after
+   every frontal `A` that deletes a `B` (159 placements) the cells right
+   of the core match an undisturbed gun's, and after every `B` from behind
+   (616) the cells left of it do (`invis.py`).
 2. **Shields [hand, from the catalog].** A distant object reaches the core
    only through the gun's own streams. Ahead, everything is met by the
    `B` stream first: `A^n + B = A^(n-1)`, `D1 + B = E1`, `D2 + B = Ebar A`,
@@ -192,7 +196,7 @@ more, fed the pristine stream: the open route of `rule110-supply.md` §4
   that meets it annihilates it (the `B` from behind at all 77 times; the
   frontal `A` in the third of its timings that coincide with a `B`), and
   the core never learns of it. Anything that meets the core proper,
-  rather than an emission in progress, destroys it; in about 30,000 hits
+  rather than an emission in progress, destroys it; in about 42,000 hits
   nothing in between was seen, i.e. no hit that perturbs the cycle and
   lets it recover at another phase. That is what a modulated gun would
   have needed.
@@ -209,3 +213,11 @@ more, fed the pristine stream: the open route of `rule110-supply.md` §4
   `[gun - 20, gun + 900]`. Period 2 in 4,313, period 1 in 7 (escort and
   `Y` both gone), the gun alive and unshifted in all 4,320. Nothing above
   2: a second object never turns an escort into a divider.
+- **Non-fatal hits are invisible on the far side, cell for cell [ran]**
+  (`invis.py 924 340 1000`, `out_invis.txt`, 1 s): every placement of a
+  frontal `A` (77 times, 3 phases, 2 distances) that leaves the gun alive
+  (159) leaves the cells `[core + 41, core + 1000]` at step 924 identical
+  to an undisturbed gun's, which covers the `A`s emitted around the hit;
+  every `B` from behind (616) leaves `[core - 340, core)` identical. So
+  the decoupling in item 3 is exact for the two non-fatal hits, not just
+  up to the gun's phase.
