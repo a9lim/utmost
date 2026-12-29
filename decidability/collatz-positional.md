@@ -130,3 +130,34 @@ frontier at every cell, the reason being the same in each: positional
 arithmetic needs an alphabet the size of the base for the return walk (or
 three carry states for `x3` in binary), where unary transport needs one
 symbol. The targets are a notch inside, two notches from positional.
+
+## Prior art [read, two tables ran]
+
+Gemini search (2026-12-28; arXiv, bbchallenge wiki and forum, GitHub,
+Stack Exchange, esolangs): **no positional exact `3x+1` machine posted at
+`(6, 2)`, `(5, 2)`, `(3, 3)`, `(2, 6)`, `(2, 5)` or `(2, 4)`**, halting or
+not. What it found, all above the targets:
+
+- Michel 2014, *Simulation of the Collatz 3x+1 function by Turing
+  machines* (arXiv 1409.7322): `M1`, ternary `(3, 4)`, no halt
+  (`0LC1RA1RB2RA_3LC2RB3RA3RB_0RA1LC2LC3LC`, blank `0`, digits `1 2 3`);
+  `M6`, ternary `(5, 4)` with a halt; `M7` (Margenstern 2000) binary
+  `(11, 2)` in the `1b` pair code, no halt; `M8` binary `(13, 2)` with a
+  halt; Margenstern's binary `(5, 3)`, no halt, cited.
+- Mira-Cult `evaluator12`, binary `(12, 2)` with a halt, Lean-certified
+  (`github.com/Mira-Cult/math`, `turing-machines/collatz/evaluator12`):
+  LSB first, each bit `b` as `1b`, the number drifting two cells right a
+  round.
+- `machinedeturing.com` and `krs013/collatz-turing-machine`: binary `(6, 3)`
+  with a halt; `lakshyaV-rshney/syracuse-turing-vectorised`: binary
+  `(5, 4)`, no halt.
+- An r/Collatz post "Two Turing machines that halt on an input if it
+  enters the 1-4-2-1 cycle" could not be fetched (reddit returns 403);
+  sizes unknown. Grok asked.
+
+`prior.py` [ran]: `evaluator12` from `1b`-coded `n`, `n = 1 .. 1000`: its
+rest forms are exactly the `T`-orbit and it halts on a blank tape after
+1 (804,404 steps in all); Michel's `M1` from ternary `n`: its rest forms
+follow the `T`-orbit for `n = 1 .. 1000`. So on two symbols the best
+positional table known is 12 states, against 7 unary; on four symbols 3
+states without a halt, as in §2.
