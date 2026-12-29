@@ -468,7 +468,10 @@ paid for by the 1s of the `0 1^k 0` tokens the path passes (the sea's
 `s(u) >= L(y)` for `F(y) = 10u` with `L(y) >= 1`; it holds on every `y` to
 16 cells, with no relation between `s(u)` and `s(y)` (their difference
 ranges over `-14 .. 10`), so a proof has to describe the outputs `u`
-themselves, McCarthy-91 style.
+themselves, McCarthy-91 style. It is tight (`s(u) = L(y)`) only on `y = 1`
+and `y = 0 1^{2j} 0 1` (to 14 cells), and with `L(y) = 2` the slack to spare
+is at least 1 (to 16 cells): the inequality has room everywhere but one
+thin family, which looks like the place to start.
 
 Also seen there [read]: growing nests (`L(y) >= 3`) never followed one
 another on a path in any test, and two `L = 2` nests in a row do occur
