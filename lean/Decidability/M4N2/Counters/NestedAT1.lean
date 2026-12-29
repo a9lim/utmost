@@ -410,9 +410,10 @@ def bb (w : List Bool) : Nat := 2 * (inM w || inM0 w || inM5 w).toNat
 def Φ (w : List Bool) : Nat := w.length + φ₀ w + bb w
 
 theorem Φ_le (w : List Bool) : w.length ≤ Φ w ∧ Φ w ≤ w.length + 4 := by
-  have h1 : φ₀ w ≤ 2 := by unfold φ₀; split <;> omega
+  have h1 : φ₀ w ≤ 2 := by
+    rcases w with _ | ⟨_ | _, _ | ⟨_ | _, _ | ⟨_ | _, w⟩⟩⟩ <;> simp [φ₀]
   have h2 : bb w ≤ 2 := by unfold bb; cases (inM w || inM0 w || inM5 w) <;> simp
-  unfold Φ; omega
+  unfold Φ; exact ⟨by omega, by omega⟩
 
 /-! ## The four rewrites
 
@@ -517,7 +518,7 @@ theorem phi_le {W y : List Bool} (hr : isRed W = true) (h : Run 0 W (some y)) :
         (os k ++ false :: false :: false :: v))) ≤
         Φ (false :: false :: false :: false :: false :: false :: false ::
         (zs k ++ true :: true :: v))
-      simp [os, zs, List.replicate, reduce, Φ, φ₀, bb, inM, inM0, inM5] <;> omega
+      simp [os, zs, reduce, Φ, φ₀, bb, inM, inM0, inM5] <;> omega
   · change W = _ at hW
     subst hW
     have l₁ := h₁.length
@@ -569,6 +570,95 @@ theorem phi_le {W y : List Bool} (hr : isRed W = true) (h : Run 0 W (some y)) :
         (os k ++ false :: false :: u₂))) ≤
         Φ (false :: false :: false :: false :: false :: false :: false ::
         (zs k ++ true :: false :: false :: u))
-      simp [os, zs, List.replicate, reduce, Φ, φ₀, bb, inM, inM0, inM5] <;> omega
+      simp [os, zs, reduce, Φ, φ₀, bb, inM, inM0, inM5] <;> omega
+
+/-! ## No infinite run of frontier words -/
+
+/-- `R w' w`: `w'` is the frontier word after `w`. -/
+def R (w' w : List Bool) : Prop := Run 0 w (some w')
+
+/-- Two steps of `R`. -/
+def R2 (w'' w : List Bool) : Prop := ∃ w', R w' w ∧ R w'' w'
+
+theorem acc_R2 {w : List Bool} (h : Acc R w) : Acc R2 w ∧ ∀ w', R w' w → Acc R2 w' := by
+  induction h with
+  | intro w _ ih =>
+    exact ⟨⟨_, fun w'' ⟨w', h₁, h₂⟩ => (ih w' h₁).2 w'' h₂⟩, fun w' h₁ => (ih w' h₁).1⟩
+
+/-- `u 0 0 1 1 1` goes to `u 0 0 1 0 0 0`. -/
+theorem acc_c {x : List Bool} (h : Acc R (false :: false :: false :: true :: false :: false :: x)) :
+    Acc R (true :: true :: true :: false :: false :: x) :=
+  ⟨_, fun w' hw' => by
+    change Run 0 (true :: true :: true :: false :: false :: x) (some w') at hw'
+    cases hw'
+    exact h⟩
+
+/-- `u 0 0 1 0 0 0` runs as `u` does, two of `u`'s steps to two of its own
+    (`F(u 0 0 1 0 0 0) = F(F(u)) 0 0 1 1 1`). -/
+theorem acc_d {u : List Bool} (h : Acc R u) :
+    Acc R (false :: false :: false :: true :: false :: false :: u) := by
+  have h2 := (acc_R2 h).1
+  clear h
+  induction h2 with
+  | intro u _ ih =>
+    refine ⟨_, fun w' hw' => ?_⟩
+    change Run 0 (false :: false :: false :: true :: false :: false :: u) (some w') at hw'
+    cases hw' with | zero hw' =>
+    cases hw' with | zero hw' =>
+    cases hw' with | zero hw' =>
+    cases hw' with | tok h₁ h₂ =>
+    exact acc_c (ih _ ⟨_, h₁, h₂⟩)
+
+/-- `u 1 1 0 0 0` goes to `u 0 0 0 1 1 1`, which runs as `u 0`. -/
+theorem acc_e {u : List Bool} (h : Acc R (false :: u)) :
+    Acc R (false :: false :: false :: true :: true :: u) :=
+  ⟨_, fun w' hw' => by
+    change Run 0 (false :: false :: false :: true :: true :: u) (some w') at hw'
+    cases hw' with | zero hw' =>
+    cases hw' with | zero hw' =>
+    cases hw' with | zero hw' =>
+    cases hw'
+    exact acc_c (acc_d h)⟩
+
+/-- `u 1 1 1 1` goes to `u 1 1 0 0 0`, which runs as `u 0`. -/
+theorem acc_f {u : List Bool} (h : Acc R (false :: u)) : Acc R (true :: true :: true :: true :: u) :=
+  ⟨_, fun w' hw' => by
+    change Run 0 (true :: true :: true :: true :: u) (some w') at hw'
+    cases hw'
+    exact acc_e h⟩
+
+/-- Corollary 1 (neon): a word runs as its reduced form. -/
+theorem acc_reduce (x : List Bool) (h : Acc R (reduce x)) : Acc R x := by
+  induction x using reduce.induct with
+  | case1 x ih => exact acc_d (ih (by simpa only [reduce] using h))
+  | case2 x ih => exact acc_c (acc_d (ih (by simpa only [reduce] using h)))
+  | case3 x ih => exact acc_e (ih (by simpa only [reduce] using h))
+  | case4 x ih => exact acc_f (ih (by simpa only [reduce] using h))
+  | case5 x h1 h2 h3 h4 =>
+    have e : reduce x = x := by rw [reduce]; all_goals simp_all
+    rwa [e] at h
+
+/-- Theorem 2 (neon): from a reduced word of potential at most `N`, the reduced next words keep
+    the potential at most `N` and fall in the value padded to `N + 1` cells. -/
+theorem acc_of_red (N : Nat) :
+    ∀ n w, isRed w = true → Φ w ≤ N → vN (N + 1) w < n → Acc R w := by
+  intro n
+  induction n with
+  | zero => intro _ _ _ h; exact absurd h (Nat.not_lt_zero _)
+  | succ n ih =>
+    intro w hr hΦ hv
+    refine ⟨_, fun y hy => ?_⟩
+    have hl := Run.length hy
+    have hw := (Φ_le w).1
+    have hd := Run.desc hy (N + 1) (by omega)
+    have h1 := phi_le hr hy
+    have h2 := vN_reduce (K := N + 1) y (by omega)
+    have h3 := (Φ_le (reduce y)).1
+    simp only [zs, List.replicate_zero, List.nil_append] at hd
+    exact acc_reduce y (ih _ (reduce_isRed y) (by omega) (by omega))
+
+/-- No frontier word starts an infinite run. -/
+theorem acc_all (w : List Bool) : Acc R w :=
+  acc_reduce w (acc_of_red _ _ (reduce w) (reduce_isRed w) (Nat.le_refl _) (Nat.lt_succ_self _))
 
 end Decidability.M4N2.Counters.NestedAT1
