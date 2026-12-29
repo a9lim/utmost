@@ -183,3 +183,13 @@ anything `W`'s reflections make) back into a right-mover and is restored.
 - Naming note: the `(12, -6)` word I first called `Bbar` is in fact
   `(4, -2)`-periodic, a `B` train; its rows above stand as "`B4`". True `B̄`
   / `B̂` show up only as `Bb?wN` (period `(12, -6)`, not `(4, -2)`).
+- **Random cavities** (`cavity_rand.py`, `cavity_recheck.py`, 25 s): 3,000
+  random assemblies of 1 to 5 parked `C`s (type, phase, gaps 0–40) with a
+  `D1`, `D2` or `A` kick between them and `W`. 2,800 were quiet by step
+  5,000 and the other 200 by step 20,000 (slow `F`s leaving). No perpetual
+  activity. **[dead]** for small cavities.
+- **Other backgrounds next to the wall** (`backgrounds.py`, `bgwall.py`):
+  the 24 attractors of Rule 110 on rings of size up to 16 (ether among
+  them), each laid between ether and `W`. Ether eats most of them; two
+  stationary ones (`000000111`, `00000010011`, period 7) hold a fixed
+  boundary; none makes the wall active.
