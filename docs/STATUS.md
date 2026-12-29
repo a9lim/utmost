@@ -683,8 +683,17 @@ Logs: [`decidability/targets/4x2-structure.md`](../decidability/targets/4x2-stru
   `lake build ExtentSegBatch`, 21 jobs; `propext`, `Quot.sound`): **103** once
   folded in (N 37, AT 40, A 15, T 11). Open: an induction on content rather
   than extent, which fits the counter behaviour of the clean sides.
+- **H4 always halts** ([`4x2-h4.md`](../decidability/targets/4x2-h4.md)):
+  `0LB---_1LC1LB_1RD0RD_1LA1RC` halts from every configuration, by hand and
+  in Lean with no rank (`Decidability/M4N2/Halters/H4.lean`, decider
+  `fun _ _ => true`, in `HaltersBatch`; `propext`, `Quot.sound`): every
+  phase of the word system of the rounds lane ends, the ladder is exact
+  (checked by prefix simulation: an S-form `a` goes to `a' > a` for
+  `a < 8`), a block `(10)^8` forces a halt, and the phase before the first
+  right visit ends by induction on the length of the right part. **102**
+  once folded in (N 36, AT 40, A 15, T 11).
 - **Next steps:**
-  1. Settle the holes (282 in the class theorem, 103 once the 179 of the
+  1. Settle the holes (282 in the class theorem, 102 once the 180 of the
      refine, counted-run, tail, growth, escape, everywhere, sweep, counter,
      tail-c, span, defect, walk-A, repeat, halters, bounce and two-segment batches and the
      three restored-search ranks are folded in). On 68 of them a rank goes
