@@ -16,6 +16,25 @@ to the next by a rule on the tape's word. In run-length form the word is a list
 `step` reads the list from the right by recursion on its tail. `terminates` says the rule has no
 infinite chain on run-length lists (odd length, runs at least one cell). The notes are
 `decidability/targets/4x2-nested-counter.md` §6.
+
+## Proof
+
+Gemini's (neon) hand proof, `decidability/docket4x2/nested2/consult-neon-shift.md`, with its
+`F`/`G` recursion kept as relations rather than partial functions:
+
+- `Star` counts left vanishes along a run; `Star.cons` is suffix isolation (a tail runs as it
+  would alone, each of its left vanishes adding 3 to the gap in front of it).
+- `Ev D m D'` (`F`): the gap-two list `st D` closes as `cl D'` after `m` left vanishes; `EvG` is
+  `G`. `ev_cons`, `evg_one`, `evg_two`, `evg_big` are the recursion equations. `st` keeps an
+  extra trailing gap and run of one, so trailing `1`s never need trimming.
+- `EvB`, `EvGB` (`Fbar`, `Gbar`): the same for every list whose trailing `{1, 5}` entries trim
+  to the given one. Lemma 3 (`ev_junk`) gives `evb_nil`; the congruence lemma is then just
+  `evb_cons` and `evgb_one/two/big`.
+- `fbar_total`: induction on `ν(Q) = (s(Q), Q[0])` (`nu_ind`), in units `sg = s + 2` so that all
+  arithmetic is on `Nat`. `stepE`/`stepO` step the even/odd invariants `EI`/`OI` (`OI` carries
+  `2 ≤ k` so that `|Q| = 1` needs no separate case), `two_one` is the 2-head sub-lemma,
+  `next_small` and `case_5b` are Cases 3 and 2, `general_case` Cases 1 and 4.
+- `valid_run` (Proposition 1) and `terminates`.
 -/
 
 namespace Decidability.M4N2.Counters.NestedShift
@@ -945,6 +964,7 @@ theorem terminates : ∀ e, Valid e → Acc Succ e := by
   · exact acc_of_star hs (acc_of_stop (Or.inr hh))
   · exact acc_of_star hs (acc_of_stop (Or.inl (step_cl hp)))
 
+-- [propext, Quot.sound]
 #print axioms terminates
 
 end Decidability.M4N2.Counters.NestedShift
