@@ -1245,3 +1245,23 @@ reachable-call analysis with growth-before. It is too coarse at `K = 4, 6, 8`: t
 reaches the cap of 3. The class of a long word forgets its left part, and the relaunch
 regenerates that freely. That is the same leak as the right-end abstractions: what the
 particle's alignment depends on is the stack the wave rebuilt, which a suffix class discards.
+
+**K' as a property of words [hand, ran].** Every `C` result is `post0` applied to a `B` result:
+`(B, w') -> (C, 1w')`. So the relaunch after a `C` return is `G(w')`, the run from a D11 event
+two cells left of the `B` return's call, on that return's own output. So K' says the
+following: if `G(z) ⇓ (B, w', 1)` and `G(w')` returns, then `G(w')` does not grow.
+
+`relB.py`, every `z` to 15 cells:
+- 915 `B` returns with growth have relaunches that are `A`, `B` or `C` with growth 0, or cut.
+- After `B` returns with growth 0, relaunches do grow (1,530 of them).
+- The two kinds of return share outputs (`11011101` comes from `11111`, which grows, and from
+  `101101`, which doesn't). So K' is about the set of outputs `W_B1`, not about how they were
+  reached.
+
+Without relaunches, the `B`-growth outputs are exactly `X 1101` with `X` in
+`{11, 001, 1101}*`, the `B -> B` loops of the prepend automaton:
+- from `B`: `comb` goes to `A` with `01`, `post0` to `C` with `1`;
+- from `A`: either goes to `B`, with `0` or `11`;
+- from `C`: `post0` goes to `B` with `1`.
+
+Relaunches add the outputs whose end was bounced after the growth, such as `...111011`.
