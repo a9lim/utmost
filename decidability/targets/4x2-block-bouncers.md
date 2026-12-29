@@ -225,3 +225,31 @@ turns on the 0 before them, leaving `0 1 0^m 1 1 1`; the bouncer at the left the
 cells a bounce (each bounce a left pass `tr` on what lies behind it), and three short turns
 eat `1 1 1`. Checked against the machine on every left word up to 19 cells (524,288), no
 mismatch. So `J ↦ strip01 (tr J)` is section 5's map, now exact.
+
+## 8. T25: termination of `tr` and the frontier measure [hand, ran]
+
+**Termination.** `ones (tr l) <= ones l + 2` (ones = number of 1s), by induction: the nested case
+iterates `tr` `n` times on `x` with `ones (0 0 0 1 1^m 0 x) = 1 + m + ones x`, and every iterate
+`tr^i x` with `i < n` has `ones <= ones x + 2i < 1 + m + ones x`. So `tr` is total (or halts), by
+strong induction on `ones`, although the nested calls are on lists longer than the input.
+
+**Growth lemma.** With `A l` = cells up to the last 1 plus adjacent `1 1` pairs (in gaps:
+`(g0 + 1) + sum_{i>=1} max (g_i + 1, 2)`) and `e l = [strip01 l starts 0 0 0 1]`:
+
+    A (tr l) + e (tr l) <= A l + e l + 4
+
+(`t25mu.py`: all 425,612 non-halting words to 19 cells, no violation). `A` alone grows by 5 on
+`(01 | 00010)^* 0001 (11)^*` (the nested bouncer reaching the blank end grows the left end by 3
+cells, not 2); `e` pays for it, and by hand every case closes: `1 :: x` and `0000 x` grow `A` by
+at most 2, `[]` by 4, `0 1 :: x` inherits, and in the nested cases the iterated lemma gives
+`A (tr^n x) <= A x + 4n + e x - e (tr^n x)`, so `m` odd grows `A` by at most 4 and `m` even by
+at most 5 with `e (tr l) = 0` (its output stripped starts `0 0 0 0`) and `e l = 1`.
+
+**The frontier measure.** For `J = strip01 L` not blank,
+
+    mu J = 3 A J + bonus J,   bonus: 1.. 6;  0 0 0 1 1.. 5;  0 0 0 1 then 0 or blank 4;  else 0
+
+falls at every bounce: `mu (strip01 (tr J)) < mu J` unless the result is blank (clean). All
+319,055 J-words to 19 cells checked; by hand from the growth lemma (the `m` odd case is the
+tight one: `13 + 12n + 3 A x` against `14 + 12n + 3 A x`). The closed set holds 98 of the 768
+J-words to 10 cells (for every `k`), but the measure needs only `J = []` as its base.
