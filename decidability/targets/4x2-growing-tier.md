@@ -180,3 +180,60 @@ length), and the non-clean visits, whose zigzag at an even gap has no closed for
   visit is a nested zigzag with no closed form yet (§4).
 - **#22 open**: as §5.
 - Nothing Collatz-like in any of the three.
+
+## 6. #24 lane (2026-12-29, second look): the C-walk, a step potential, and what is left
+
+Scripts in `../docket4x2/growing/t24/`.
+
+### 6.1 The machine as a walk of `C` over the set of 1s [hand, ran]
+
+Every run of #24 is a walk of the state `C` alone: between two consecutive `C` configurations
+the other states do a fixed small job. With `S` the set of cells holding 1 and `C` at `x`:
+
+- **`C` on a 0, `x + 1` blank** (`C0 1RB`, `B0 0RC`): `x` becomes 1, `C` goes to `x + 2`.
+- **`C` on a 0, `x + 1` a 1** (`C0 1RB`, `B1 0LD`, `D1 0RC`): `x + 1` becomes 0, `C` goes to
+  `x + 1` (on a 0 again).
+- **`C` on a 1** (`C1 0LA`, then `A0 1LB` and `B` carrying that 1 left over 0s by
+  `B0 0RC`, `C1 0LA`, `A0 1LB`): `x` becomes 0; `y`, the nearest 1 left of `x`, moves to
+  `y + 1` (it halts if `y = x - 1`: `A1`); then if `y - 1` is a 1 it becomes 0 and `C` goes to
+  `y` (on a 0; `B1 0LD`, `D1 0RC`), else `C` goes to `y - 2` (`D0 0LC`).
+
+The run leaves for the closed set exactly when `C` on a 0 has nothing but blanks from `x` on
+(the right runner, `C:.*[0]`) or `C` on a 1 has no 1 to its left (the carry runs left for
+ever, `B:[0]1.*`, `C:0[1].*`, `A:[0]0.*`). `t24/cwalk.py` is this walk; `t24/cmp.py` checks it
+against the machine on all 16,383 exempt starts with a free word of up to 13 cells (same next
+visit, same position, same halts and closed ends).
+
+The right pass of §4 is the first two rules (`0 1^k 0 -> 0^k 1 0`); the left phase is the third
+applied repeatedly: it deletes a 1, moves the next 1 left of it one cell right, and goes on two
+cells further left only if the gap there is exactly one blank.
+
+### 6.2 A potential that falls at every step, and the low-cell descent [hand, ran]
+
+`#24` satisfies the right version of the low-cell condition (`few8/lowcell.py`: `- right`):
+the states entered by a right move are `B` and `C`, their 0-transitions move right and their
+1-transitions turn left writing 0. So any stretch that starts and ends left of its highest cell
+`hi` erased a 1 at `hi` and read nothing right of it, and visit chains fall lexicographically in
+the tape read from the right end.
+
+As for #12 (few8/lowcell lanes), a positional potential falls at every step, here with weights
+growing to the right: `Psi = sum_{p in S} 2^p + kappa(q) 2^pos`, `kappa = (A 4/5, B -9/10,
+C -1/2, D 0)`. A step at `pos` changes `Psi` by `2^pos ((w - s) + kappa(q') 2^d - kappa(q))`,
+and the seven brackets are `A0 -1/4, B0 -1/10, B1 -1/10, C0 -3/10, C1 -1/10, D0 -1/4, D1 -2`
+(exact, in rationals). Before the run enters the closed set the head stays at or left of
+`b + 1` (`b` the rightmost 1 at the start, which never grows: a move right past `b + 1` is
+`B:.*[0]` or `C:.*[0]`), so `Psi >= -(9/10) 2^(b+1)` and `sum_t 2^(pos_t) <= 10 (Psi_0 +
+(9/10) 2^(b+1))`. So **every run of #24 halts, enters the closed set, or drifts left**
+(`pos_t -> -infinity`, each cell visited finitely often). This holds on every configuration,
+with no invariant.
+
+For a chain of visits (visit at `h_v`, blocks up to `s_v = h_v + 5 k_v`), the stretch from each
+visit passes every block and reaches `s_v`, so the chain is finite as soon as `s_v` is bounded
+below; and `s_(v+1) - s_v = 5 d - 2` with `d = k_(v+1) - k_v`. Everything therefore comes down
+to the visits with `d = 0` (§4's 526 "growing" visits, where `|R|` grows by 2): the chain is
+finite if every visit with `d = 0` is followed by settling. Data to 15 cells (`t24/d0.py`,
+`t24/chains.py`): 119 first visits with `d = 0` (of 5,632 that lead to a visit), every one with
+`R` starting `01` (or `R = 001`), every `R'` starting `00000 1 0000 1` (or `0001`), and every
+such `R'` settles with no further visit; `d = 0` later in a chain (88 times) only after
+`001 Y -> Y` hands such a `Y` on. `00000 1 0000 1 Y` settles for all 2,047 `Y` to 10 cells
+(`t24/sb.py`).
