@@ -50,3 +50,14 @@ Marks: **[ran]**, **[hand]**, **[read]**, **[lean]**, **[open]**, **[dead]**.
   the member that is `R110H4` (mark after a `B` pass, halt on `M` in `C`)
   halts on all 40 quiet rows, as `ends101` says it must. **[dead]** for
   this family.
+- **Wall routing on top [ran].** `decor2.py`: the same family, with each
+  mark entry also allowed to send the pass to any end state when the mark
+  is the wall (so `A_` becomes a third turn), each turn writing `2` or `M`;
+  a routed entry read mid-row breaks the simulation and rejects the table.
+  103,680 tables (walk home keeping marks or halting on one; erasing them
+  is `detsearch`'s space), 3,585 survive the quiet rows, **0** halt on a
+  `D` without halting on an `A` (on a 1-in-7 sample, every quiet survivor
+  halts on no hit at all). The reason, by hand: marks move left one cell a
+  step and never come back to the wall, so the only thing that reaches the
+  turn is the wall's own mark, one bit; a one-bit memory over the wall's
+  classes can't count the `s` blocks between two `l` blocks (next item).
