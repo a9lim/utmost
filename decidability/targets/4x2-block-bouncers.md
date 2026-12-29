@@ -517,3 +517,57 @@ Lean side, once there is one, is T16's shape:
 - the run/gap abstraction as a relation;
 - the junk inductions;
 - the interior measure, with the clean bouncer's classes closed by `decide`.
+
+## 16. T3: the bounce as one pass on a virtual word (t3 lane, 2026-12-29) [hand, ran]
+
+Scripts: `decidability/docket4x2/blocks/t3/` (`rg.py` is §15's `(rho, gam)` map on its own,
+`vmodel.py` the one-pass form below, `cps.py`/`sweeps.py`/`tab.py` orbit displays).
+
+**The virtual word.** Write the left runs back in gap form: a run `2 + 2n` (and the first run
+`rho_1` together with the `1 1` behind `D`, i.e. `rho_1 + 2`) is the segment `2 1^n`, the
+right pass's own reading. Then a left turn is one word `V` over `{0, 1, 2}` (0 = wall) with a
+head index `h`: `V[:h]` is the left part (no walls, starts with `2`), `V[h:]` is `gam`. The
+right pass changes nothing in `V`; it only moves the head to the first wall at or after `h`.
+The whole bounce is then one right-to-left pass (`vmodel.vbounce`, checked against §15's map
+on 20,000 random states with even runs, no mismatch):
+
+- take the first wall `w >= h` (or the end); delete it (no wall: append `1`, the right frontier);
+- parse `V[:w]` into segments `2 1^n` and process them right to left with a carry (0 at the
+  start): `c = 2 + 2n - carry`, `(q, s) = divmod(c, 3)`;
+  - `s = 1`: write `1 2^q`, carry 0; on the leftmost segment, write a fresh `2` in front
+    (the left frontier grows);
+  - `s = 2`: write `0 2^(q+1)` (a wall), carry 1; on the leftmost segment, **halt**;
+  - `s = 0`: the turn. Write `2^q`; the segment to its left gains one `1` (the separator
+    becomes part of the `1 1` behind `D`); the head goes there. On the leftmost segment the
+    left neighbour is the blank, which becomes a `2`.
+
+As an automaton on `n mod 3`: in carry 0, `n = 1` (the clean block `2 1`) keeps carry 0,
+`n = 0` (a lone `2`) switches to carry 1, `n = 2` turns; in carry 1, `n = 2` keeps carry 1,
+`n = 0` switches back, `n = 1` turns. So a carry-0 pass crosses clean blocks; a carry-1 pass
+turns at the first clean block and damages its left neighbour to `2 1 1`. The left end halts on
+(carry 0, `n = 0`) and (carry 1, `n = 2`), grows on (0, 1) and (1, 0), turns on the others.
+
+**The clean suffix is inert.** With `V = (2 1)^a X (2 1)^b`, the number of bounces to halt does
+not depend on `b` (`tab.py`, `X` in `2, 22, 211`, `a, b <= 6`). For a lone `2`
+(`X = 2`) it is `a / 2` for even `a` (the damage eats two prefix blocks a bounce) and
+`(a + 11) / 2` for odd `a` (the damage reaches the left end in carry 0, which leaves junk that
+the left-frontier bounces rebuild into `(2 1)^2 2 ...`, a lone `2` at even distance).
+
+**The macro-cycle** (`cps.py`): (i) a sweep, the right pass reaching the right end; the left
+pass turns early and leaves most of `V` as left runs; (ii) the rho phase, the particle
+`1 | 2 0` moving left through lone `2`s one letter a bounce (§15's "left runs eaten one per
+bounce"); (iii) the left-frontier phase, `h = 1`, walls eaten near the head while the prefix
+grows. Halts come from the left end, after damage reaches it.
+
+**No linear measure in local features** [ran, dead]. LPs over sampled pairs (consecutive
+left turns from 300 random states, 1,512-1,744 pairs; scratch `lexlp*.py`, `vlp*.py`) with
+non-negative weights on counts and free weights on one-hots: letter, bigram and trigram counts
+of `V`, split at the head and at the first wall, of `V` minus its clean suffix, and of the middle
+between the clean prefix and suffix, with the prefix length, its parity, and the head's
+neighbours. Every version lowers 90-241 pairs at stage 0 and nothing at stage 1. The dual
+certificate of the stuck LP is a pumping combination in feature space: three kinds of step
+whose contexts close a cycle while counts rise, e.g. `(2 1) 0 (2 1)^3 -> (2 1) 2 (2 1)^3`
+(left-frontier: a wall becomes a lone 2), `(2 1) 2 (2 1) -> 2 2 0 (2 1)^2` (a sweep destroys
+the prefix block) and `2 | 2 0 2 1 2 2 2 2 -> 2 1 0 2 2 1 2 2 2 2` (the prefix comes back). So
+any measure has to see something global, e.g. the distance of a defect from the left end
+with its parity, not just counts.
