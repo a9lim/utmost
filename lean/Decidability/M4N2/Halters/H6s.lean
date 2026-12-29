@@ -681,4 +681,447 @@ theorem rn_total : ∀ (n v : Nat) (q : St), 1 ≤ v → v ≤ n → ∃ r, Ev (
       · obtain ⟨r', h'⟩ := tl_tot w (by omega) X
         exact ⟨r', Ev.tp h h'⟩
 
+/-! ## The machine and its rank -/
+
+open Utmost
+
+/-- Standard-format TM (4, 2): `---1LB_1LB0LC_1LA0RD_1RC1RD` -/
+def machine : Utmost.TM 4 2 where
+  trans q s := match q.val, s.val with
+  | 0, 0 => .halt
+  | 0, 1 => .step ⟨1, by omega⟩ .L ⟨1, by omega⟩
+  | 1, 0 => .step ⟨1, by omega⟩ .L ⟨1, by omega⟩
+  | 1, 1 => .step ⟨0, by omega⟩ .L ⟨2, by omega⟩
+  | 2, 0 => .step ⟨1, by omega⟩ .L ⟨0, by omega⟩
+  | 2, 1 => .step ⟨0, by omega⟩ .R ⟨3, by omega⟩
+  | 3, 0 => .step ⟨1, by omega⟩ .R ⟨2, by omega⟩
+  | 3, 1 => .step ⟨1, by omega⟩ .R ⟨3, by omega⟩
+  | _, _ => .halt
+
+def machineClosed : Utmost.Mitm :=
+  Utmost.Mitm.ofTables 4 2 8 2
+    [0, 1, 2, 3, 4, 5, 4, 3, 4, 6, 0, 7, 4, 3, 2, 3]
+    [0, 1, 1, 1]
+    0x3000000003c0000000000c00300003c
+
+theorem machineClosed_check : machineClosed.check machine = true := by decide +kernel
+
+/-- The configurations exempted from the rank: `D:.*01[0]`. -/
+def machineExempt : Nat → Nat → Nat → Nat → Bool :=
+  Utmost.Mitm.marksOfBits 4 2 2 0x1000100000000000000010000000
+
+def machineRank : List Utmost.Level := [
+  .ofPacked 4 2 8 2 1 3 0x1 0x1 0x249249249249 0x249 0x4924804934c04904925134c04904525000004124c94d34c04924924d34c04124c90134c04904804934c04104494c0000,
+  .ofPacked 4 2 8 2 2 1 0x1 0x3 0x7b99d19999113171 0x1f15 0x113111003000100044c04444c040400055701004a000000040c44000c040400044c44444c0404000101100000000800011301100900010005050100020000000,
+  .ofPacked 4 2 8 2 2 1 0x1 0x3 0x19b1b99131b539b1 0x1719 0x111110003060000011301115301010001110104dd000000010b510003010100011311114301090001010500000c0d0001110100030c0000010101000c0000000,
+  .ofPacked 4 2 8 2 2 2 0x1 0x9 0x2010101050155112141010102010501 0x1058121 0x2020600020000000a0000000000000001010500010509100500010001000000020002000200000000000000000000001100552251000000050011001100000061416561114585210900150021000000020002000a000000000000000000000002020600020000000a0000000000000002000600060000000000000000000000,
+  .ofPacked 4 2 8 2 2 2 0x1 0x9 0x45018581110189850985014105010501 0x25110121 0x964222000400000002000000000000000602020004006018020054005000000026001100140000000000000000000000020001000400000024006600660000000602010204006210020055000a000000120001000000000000000000000000004602020004000000020000000000000052000100040000000000000000000000,
+  .ofPacked 4 2 8 2 1 3 0x1 0x1 0x249249249249 0x249 0xb00e40008000b00e1c018800a40e08000000c00e00618600b03e12008200c00000010000b00e40000000c00e00400000,
+  .ofPacked 4 2 8 2 3 1 0x1 0x1 0x83c1e0f0783c1e0f0783c1e0f0783c1e0f31 0xa4d269391 0x28140a06028148241209048241209040000028140a06028148241209048241209040000028140a06028148241209048241209040000028140a06028148241209048241209040000028140a06028148241209048241209040000028140a06028148241209048241209040000028140a06028148241209048241209040000028140a06028149048209049048209040000]
+
+theorem machineRank_check :
+    Utmost.Rank.check (machineClosed.exempt machineExempt) machineRank machine = true := by decide +kernel
+
+/-- Halting of `machine` from every state and finite tape is decided, by running it until it
+    halts or enters the closed set, given that every configuration of `machineExempt` does one
+    of the two. -/
+theorem machine_decided_of_exempt
+    (hE : ∀ q t, (machineClosed.mark machineExempt).inN q t = true →
+      Utmost.Rank.Reaches machine (Utmost.Rank.settled machineClosed) (.running q t)) :
+    Utmost.MachineDecidedBy machine
+      (Utmost.Rank.decideOfReaches machineClosed machine
+        (Utmost.Rank.reaches_of_check_exempt machineClosed_check machineRank_check hE)) :=
+  Utmost.machineDecidedBy_of_rank_exempt machineClosed_check machineRank_check hE
+
+abbrev Sym := Fin 2
+
+/-- The head of a half-tape, blank beyond its end. -/
+def hd0 (l : List Sym) : Sym := l.headD 0
+
+abbrev rep (k : Nat) (x : Sym) : List Sym := List.replicate k x
+
+/-- The run from `c` halts or enters the closed set. -/
+abbrev RS (c : Config 4 2) : Prop := Rank.Reaches machine (Rank.settled machineClosed) c
+
+/-! ### Steps -/
+
+theorem step_A1 (l r : List Sym) :
+    step machine (.running 0 ⟨l, 1, r⟩) = .running 1 ⟨l.tail, hd0 l, 1 :: r⟩ := by
+  cases l <;> rfl
+
+theorem step_B0 (l r : List Sym) :
+    step machine (.running 1 ⟨l, 0, r⟩) = .running 1 ⟨l.tail, hd0 l, 1 :: r⟩ := by
+  cases l <;> rfl
+
+theorem step_B1 (l r : List Sym) :
+    step machine (.running 1 ⟨l, 1, r⟩) = .running 2 ⟨l.tail, hd0 l, 0 :: r⟩ := by
+  cases l <;> rfl
+
+theorem step_C0 (l r : List Sym) :
+    step machine (.running 2 ⟨l, 0, r⟩) = .running 0 ⟨l.tail, hd0 l, 1 :: r⟩ := by
+  cases l <;> rfl
+
+theorem step_C1 (l r : List Sym) :
+    step machine (.running 2 ⟨l, 1, r⟩) = .running 3 ⟨0 :: l, hd0 r, r.tail⟩ := by
+  cases r <;> rfl
+
+theorem step_D0 (l r : List Sym) :
+    step machine (.running 3 ⟨l, 0, r⟩) = .running 2 ⟨1 :: l, hd0 r, r.tail⟩ := by
+  cases r <;> rfl
+
+theorem step_D1 (l r : List Sym) :
+    step machine (.running 3 ⟨l, 1, r⟩) = .running 3 ⟨1 :: l, hd0 r, r.tail⟩ := by
+  cases r <;> rfl
+
+/-- One step back. -/
+theorem hs {q q' : Fin 4} {t t' : Tape 2} (hst : step machine (.running q t) = .running q' t')
+    (h : RS (.running q' t')) : RS (.running q t) := by
+  obtain ⟨k, hk⟩ := h
+  refine ⟨k + 1, ?_⟩
+  show Rank.settled machineClosed (run machine k (step machine (.running q t))) = true
+  rw [hst]
+  exact hk
+
+theorem rs_A0 (l r : List Sym) : RS (.running 0 ⟨l, 0, r⟩) := ⟨1, rfl⟩
+
+/-- `B` on a blank with a blank left half-tape is in the closed set (it walks left for ever). -/
+theorem rs_closedB (r : List Sym) : RS (.running 1 ⟨[], 0, r⟩) := by
+  have hwf := Mitm.wellFormed_of_check machineClosed_check
+  obtain ⟨_, hR, _, hdR, _, _⟩ := machineClosed.wellFormed_spec 2 hwf
+  have hr : machineClosed.classR r < 2 := machineClosed.classR_lt hR hdR r
+  have key : ∀ b : Fin 2, machineClosed.nonhalt 0 1 0 b.val = true := by decide +kernel
+  exact ⟨0, key ⟨_, hr⟩⟩
+
+theorem rep_snoc (n : Nat) (a : Sym) (L : List Sym) :
+    rep n a ++ a :: L = a :: (rep n a ++ L) := by
+  induction n with
+  | zero => rfl
+  | succ n ih => simp only [rep, List.replicate_succ, List.cons_append] at ih ⊢; rw [ih]
+
+/-! ### Passes
+
+`Ar u r`, `Br u r`, `Cr u r`: the state on the first cell of `u` (nearest first), `r` to its
+right. `Dr l r`: `D` on the first cell of `r`, `l` to its left. -/
+
+def Ar (u r : List Sym) : Prop := RS (.running 0 ⟨u.tail, hd0 u, r⟩)
+def Br (u r : List Sym) : Prop := RS (.running 1 ⟨u.tail, hd0 u, r⟩)
+def Cr (u r : List Sym) : Prop := RS (.running 2 ⟨u.tail, hd0 u, r⟩)
+def Dr (l r : List Sym) : Prop := RS (.running 3 ⟨l, hd0 r, r.tail⟩)
+
+theorem ar1 (u r : List Sym) (h : Br u (1 :: r)) : Ar (1 :: u) r := hs (step_A1 u r) h
+theorem br0 (u r : List Sym) (h : Br u (1 :: r)) : Br (0 :: u) r := hs (step_B0 u r) h
+theorem br1 (u r : List Sym) (h : Cr u (0 :: r)) : Br (1 :: u) r := hs (step_B1 u r) h
+theorem cr0 (u r : List Sym) (h : Ar u (1 :: r)) : Cr (0 :: u) r := hs (step_C0 u r) h
+theorem cr1 (u r : List Sym) (h : Dr (0 :: u) r) : Cr (1 :: u) r := hs (step_C1 u r) h
+theorem rp1 (l r : List Sym) (h : Dr (1 :: l) r) : Dr l (1 :: r) := hs (step_D1 l r) h
+theorem rp01 (l r : List Sym) (h : Dr (0 :: 1 :: l) r) : Dr l (0 :: 1 :: r) :=
+  hs (step_D0 l (1 :: r)) (hs (step_C1 (1 :: l) r) h)
+
+/-- `B` fills blanks with `1`s on its way left. -/
+theorem br_zeros : ∀ (d : Nat) (u r : List Sym), Br u (rep d 1 ++ r) → Br (rep d 0 ++ u) r
+  | 0, _, _, h => h
+  | d + 1, u, r, h => by
+    apply br0
+    apply br_zeros d u (1 :: r)
+    rw [rep_snoc]
+    exact h
+
+theorem rp_rep : ∀ (n : Nat) (l r : List Sym), Dr (rep n 1 ++ l) r → Dr l (rep n 1 ++ r)
+  | 0, _, _, h => h
+  | n + 1, l, r, h => by
+    apply rp1
+    apply rp_rep n (1 :: l) r
+    rw [rep_snoc]
+    exact h
+
+/-- A unit `1 0^m 1` with its blank, nearest first. -/
+def unitC (m : Nat) : List Sym := 1 :: (rep m 0 ++ [1, 0])
+
+/-- What the left pass leaves of a unit. -/
+def pushU (m : Nat) : List Sym := 1 :: 0 :: (rep m 1 ++ [1])
+
+theorem lp_unit (m : Nat) (u r : List Sym) (h : Ar u (pushU m ++ r)) : Ar (unitC m ++ u) r := by
+  have e0 : unitC m ++ u = 1 :: (rep m 0 ++ 1 :: 0 :: u) := by
+    simp only [unitC, List.cons_append, List.append_assoc, List.nil_append]
+  rw [e0]
+  apply ar1
+  apply br_zeros
+  apply br1
+  apply cr0
+  have e : pushU m ++ r = 1 :: 0 :: (rep m 1 ++ 1 :: r) := by
+    simp only [pushU, List.cons_append, List.append_assoc, List.nil_append]
+  rw [e] at h
+  exact h
+
+/-- A word of units, nearest first. -/
+def wordC : List Nat → List Sym
+  | [] => []
+  | m :: U => unitC m ++ wordC U
+
+def pushW : List Nat → List Sym → List Sym
+  | [], r => r
+  | m :: U, r => pushW U (pushU m ++ r)
+
+theorem lp_word : ∀ (U : List Nat) (u r : List Sym), Ar u (pushW U r) → Ar (wordC U ++ u) r
+  | [], _, _, h => h
+  | m :: U, u, r, h => by
+    show Ar ((unitC m ++ wordC U) ++ u) r
+    rw [List.append_assoc]
+    exact lp_unit m _ r (lp_word U u _ h)
+
+theorem rp_unit (m : Nat) (l rest : List Sym) (h : Dr (rep m 1 ++ 0 :: 1 :: 1 :: l) rest) :
+    Dr l (pushU m ++ rest) := by
+  have e : pushU m ++ rest = 1 :: 0 :: 1 :: (rep m 1 ++ rest) := by
+    simp only [pushU, List.cons_append, List.append_assoc, List.nil_append, rep_snoc]
+  rw [e]
+  exact rp1 _ _ (rp01 _ _ (rp_rep m _ rest h))
+
+/-- What the right pass leaves of `pushW`. -/
+def hW : List Nat → List Sym → List Sym
+  | [], l => l
+  | m :: U, l => rep m 1 ++ 0 :: 1 :: 1 :: hW U l
+
+theorem rp_word : ∀ (U : List Nat) (l rest : List Sym), Dr (hW U l) rest → Dr l (pushW U rest)
+  | [], _, _, h => h
+  | m :: U, l, rest, h => rp_word U l _ (rp_unit m _ rest h)
+
+/-- The turn: `A` on the `1` before `d` blanks and a run of at least two `1`s. -/
+theorem turn (d : Nat) (u r : List Sym) (h : Dr (rep d 1 ++ 0 :: 1 :: 0 :: u) r) :
+    Ar (1 :: (rep d 0 ++ 1 :: 1 :: u)) r := by
+  apply ar1
+  apply br_zeros
+  apply br1
+  apply cr1
+  rw [rep_snoc]
+  exact hs (step_D0 (0 :: u) _) (hs (step_C1 (1 :: 0 :: u) _) (rp_rep d _ r h))
+
+/-- The token at the right end. -/
+theorem token (l : List Sym) (h : Dr (1 :: 0 :: 1 :: 1 :: l) []) : Dr l [1, 0, 1, 1] :=
+  rp1 _ _ (rp01 _ _ (rp1 _ _ h))
+
+/-- A D-visit: `D` on the blank right of the support, `1 0 X` to its left. -/
+def Dv (X : List Sym) : Prop := RS (.running 3 ⟨1 :: 0 :: X, 0, []⟩)
+
+theorem dv_start (X : List Sym) (h : Ar X [1, 0, 1, 1]) : Dv X :=
+  hs (step_D0 (1 :: 0 :: X) []) (hs (step_C0 (1 :: 1 :: 0 :: X) [])
+    (hs (step_A1 (1 :: 0 :: X) [1]) (hs (step_B1 (0 :: X) [1, 1]) (hs (step_C0 X [0, 1, 1]) h))))
+
+theorem dv_same {X X' : List Sym} (h : SameCells X X') (hh : Dv X') : Dv X := by
+  have hwf := Mitm.wellFormed_of_check machineClosed_check
+  exact (Rank.reaches_settled_congr hwf machine
+    (c := .running 3 ⟨1 :: 0 :: X, 0, []⟩) (c' := .running 3 ⟨1 :: 0 :: X', 0, []⟩)
+    ⟨rfl, rfl, (h.cons 0).cons 1, SameCells.refl _⟩).2 hh
+
+/-- The images of the units of a word, each a run `m + 2` with its blank, nearest first. -/
+def imgC : List Nat → List Sym
+  | [] => []
+  | m :: W => (rep (m + 2) 1 ++ [0]) ++ imgC W
+
+theorem imgC_append : ∀ (U V : List Nat), imgC (U ++ V) = imgC U ++ imgC V
+  | [], _ => rfl
+  | m :: U, V => by
+    show (rep (m + 2) 1 ++ [0]) ++ imgC (U ++ V) = ((rep (m + 2) 1 ++ [0]) ++ imgC U) ++ imgC V
+    rw [imgC_append U V]
+    simp only [List.append_assoc]
+
+theorem hW_img : ∀ (U : List Nat) (l : List Sym), 1 :: 1 :: hW U l = imgC U ++ 1 :: 1 :: l
+  | [], _ => rfl
+  | m :: U, l => by
+    show 1 :: 1 :: (rep m 1 ++ 0 :: 1 :: 1 :: hW U l) =
+      (1 :: 1 :: rep m 1 ++ [0]) ++ imgC U ++ 1 :: 1 :: l
+    rw [List.append_assoc, ← hW_img U l]
+    simp only [List.cons_append, List.append_assoc, List.nil_append]
+
+/-- One turn: the units in front of a run of at least two `1`s (with the `1` and `d` blanks of
+    a dangling unit, or a third `1`) become their images, then the run `1` and the rest. -/
+theorem turnM (U : List Nat) (y : Nat) (u : List Sym)
+    (h : Dv (imgC (U ++ [y]) ++ 1 :: 0 :: u)) : Dv (wordC U ++ 1 :: (rep y 0 ++ 1 :: 1 :: u)) := by
+  apply dv_start
+  apply lp_word
+  apply turn
+  apply rp_word
+  apply token
+  show Dv (1 :: 1 :: hW U (rep y 1 ++ 0 :: 1 :: 0 :: u))
+  rw [hW_img]
+  have e : imgC (U ++ [y]) ++ 1 :: 0 :: u = imgC U ++ 1 :: 1 :: (rep y 1 ++ 0 :: 1 :: 0 :: u) := by
+    rw [imgC_append]
+    show imgC U ++ ((rep (y + 2) 1 ++ [0]) ++ []) ++ 1 :: 0 :: u = _
+    simp only [List.append_assoc, List.append_nil, rep, List.replicate_succ, List.cons_append,
+      List.nil_append]
+  rw [← e]
+  exact h
+
+/-! ### States on the tape -/
+
+/-- A dangling unit: its `1` and `d` blanks. -/
+def dangC : Option Nat → List Sym
+  | none => []
+  | some d => 1 :: rep d 0
+
+/-- A state `(U, D)` on the tape: the units of `U`, then the dangling unit. -/
+def stC (q : St) : List Sym := wordC q.1 ++ dangC q.2
+
+theorem wordC_append : ∀ (U V : List Nat), wordC (U ++ V) = wordC U ++ wordC V
+  | [], _ => rfl
+  | m :: U, V => by
+    show unitC m ++ wordC (U ++ V) = (unitC m ++ wordC U) ++ wordC V
+    rw [wordC_append U V, List.append_assoc]
+
+theorem wordC_snoc (U : List Nat) (d : Nat) :
+    wordC (U ++ [d]) = wordC U ++ 1 :: (rep d 0 ++ [1, 0]) := by
+  rw [wordC_append]
+  show wordC U ++ (unitC d ++ []) = _
+  rw [List.append_nil]
+  rfl
+
+theorem stC_push1 (X : St) (Z : List Sym) : stC X ++ 1 :: 0 :: Z = stC (push1 X) ++ Z := by
+  rcases X with ⟨U, _ | d⟩
+  · show (wordC U ++ []) ++ 1 :: 0 :: Z = (wordC U ++ [1, 0]) ++ Z
+    simp only [List.append_nil, List.append_assoc, List.cons_append, List.nil_append]
+  · show (wordC U ++ 1 :: rep d 0) ++ 1 :: 0 :: Z = (wordC (U ++ [d]) ++ []) ++ Z
+    rw [wordC_snoc]
+    simp only [List.append_nil, List.append_assoc, List.cons_append, List.nil_append]
+
+/-- `A` on a dangling `1`, then `d` blanks and a run `1` followed by two blanks: halts. -/
+theorem halt_dang (d : Nat) (Y r : List Sym) : Ar (1 :: (rep d 0 ++ 1 :: 0 :: 0 :: Y)) r :=
+  ar1 _ _ (br_zeros d _ _ (br1 _ _ (cr0 _ _ (rs_A0 _ _))))
+
+theorem dv_halt (U : List Nat) (d : Nat) (Y : List Sym) :
+    Dv (wordC U ++ 1 :: (rep d 0 ++ 1 :: 0 :: 0 :: Y)) :=
+  dv_start _ (lp_word U _ _ (halt_dang d Y _))
+
+/-! ### The simulation -/
+
+def J.st : J → St
+  | .fd q _ => q
+  | .rn _ _ q => q
+  | .tl _ _ X => X
+
+/-- The cells a job reads. -/
+def cellsJ : J → List Sym
+  | .fd _ W => imgC W
+  | .rn v s _ => rep v 1 ++ rep s 0
+  | .tl w s _ => 1 :: 0 :: (rep w 1 ++ rep s 0)
+
+/-- What a result promises: the D-visit with the returned state in front of `T`. -/
+def Post (r : Option St) (T : List Sym) : Prop := ∀ q, r = some q → Dv (stC q ++ T)
+
+theorem one_sim (s : Nat) (q : St) (T : List Sym) (h : Post (one1 q (s + 1)) T) :
+    Dv (stC q ++ (1 :: rep (s + 1) 0 ++ T)) := by
+  rcases q with ⟨U, _ | d⟩
+  · have h1 := h _ rfl
+    show Dv ((wordC U ++ []) ++ (1 :: rep (s + 1) 0 ++ T))
+    have e : (wordC U ++ []) ++ (1 :: rep (s + 1) 0 ++ T) = stC (U, some (s + 1)) ++ T := by
+      simp only [stC, dangC, List.append_nil, List.append_assoc, List.cons_append]
+    rw [e]
+    exact h1
+  · rcases s with _ | s
+    · have h1 := h _ rfl
+      have e : stC (U, some d) ++ (1 :: rep (0 + 1) 0 ++ T) = stC (U ++ [d], none) ++ T := by
+        simp only [stC, dangC, wordC_snoc, List.append_nil, List.append_assoc, List.cons_append,
+          List.nil_append]
+        rfl
+      rw [e]
+      exact h1
+    · have e : stC (U, some d) ++ (1 :: rep (s + 1 + 1) 0 ++ T) =
+          wordC U ++ 1 :: (rep d 0 ++ 1 :: 0 :: 0 :: (rep s 0 ++ T)) := by
+        simp only [stC, dangC, List.append_assoc, List.cons_append]
+        rfl
+      rw [e]
+      exact dv_halt U d _
+
+theorem sim {j : J} {r : Option St} (h : Ev j r) :
+    ∀ T, Post r T → Dv (stC j.st ++ (cellsJ j ++ T)) := by
+  induction h with
+  | nil q => exact fun T hp => hp q rfl
+  | cons _ _ ih1 ih2 =>
+    intro T hp
+    have e := ih1 _ (fun q' hq' => by cases hq'; exact ih2 T hp)
+    show Dv (stC _ ++ (imgC (_ :: _) ++ T))
+    simp only [J.st, cellsJ, imgC, List.append_assoc] at e ⊢
+    exact e
+  | @consh _ _ W _ ih1 =>
+    intro T _
+    have e := ih1 (imgC W ++ T) (fun q' hq' => nomatch hq')
+    show Dv (stC _ ++ (imgC (_ :: _) ++ T))
+    simp only [J.st, cellsJ, imgC, List.append_assoc] at e ⊢
+    exact e
+  | one s q => exact fun T hp => one_sim s q T hp
+  | two U =>
+    intro T hp
+    have h1 := hp _ rfl
+    show Dv ((wordC U ++ []) ++ ((rep 2 1 ++ rep 1 0) ++ T))
+    have e : (wordC U ++ []) ++ ((rep 2 1 ++ rep 1 0) ++ T) = stC (U ++ [0], none) ++ T := by
+      simp only [stC, dangC, wordC_snoc, List.append_nil, List.append_assoc]
+      rfl
+    rw [e]
+    exact h1
+  | twoh U s =>
+    intro T _
+    show Dv ((wordC U ++ []) ++ ((rep 2 1 ++ rep (s + 2) 0) ++ T))
+    have e : (wordC U ++ []) ++ ((rep 2 1 ++ rep (s + 2) 0) ++ T) =
+        wordC U ++ 1 :: (rep 0 0 ++ 1 :: 0 :: 0 :: (rep s 0 ++ T)) := by
+      simp only [List.append_nil]
+      rfl
+    rw [e]
+    exact dv_halt U 0 _
+  | @t3 U w s X r _ _ ih1 ih2 =>
+    intro T hp
+    have e : stC (U, none) ++ ((rep (w + 3) 1 ++ rep s 0) ++ T) =
+        wordC U ++ 1 :: (rep 0 0 ++ 1 :: 1 :: (rep w 1 ++ (rep s 0 ++ T))) := by
+      simp only [stC, dangC, List.append_nil, List.append_assoc]
+      rfl
+    show Dv (stC (U, none) ++ ((rep (w + 3) 1 ++ rep s 0) ++ T))
+    rw [e]
+    apply turnM
+    have h1 := ih1 (1 :: 0 :: (rep w 1 ++ (rep s 0 ++ T))) (fun q' hq' => by
+      cases hq'
+      have h2 := ih2 T hp
+      simp only [J.st, cellsJ, List.cons_append, List.append_assoc] at h2
+      exact h2)
+    exact h1
+  | @t3h U w s _ ih1 =>
+    intro T _
+    have e : stC (U, none) ++ ((rep (w + 3) 1 ++ rep s 0) ++ T) =
+        wordC U ++ 1 :: (rep 0 0 ++ 1 :: 1 :: (rep w 1 ++ (rep s 0 ++ T))) := by
+      simp only [stC, dangC, List.append_nil, List.append_assoc]
+      rfl
+    show Dv (stC (U, none) ++ ((rep (w + 3) 1 ++ rep s 0) ++ T))
+    rw [e]
+    apply turnM
+    exact ih1 _ (fun q' hq' => nomatch hq')
+  | @tp U d w s X r _ _ ih1 ih2 =>
+    intro T hp
+    have e : stC (U, some d) ++ ((rep (w + 2) 1 ++ rep s 0) ++ T) =
+        wordC U ++ 1 :: (rep d 0 ++ 1 :: 1 :: (rep w 1 ++ (rep s 0 ++ T))) := by
+      simp only [stC, dangC, List.append_assoc, List.cons_append]
+      rfl
+    show Dv (stC (U, some d) ++ ((rep (w + 2) 1 ++ rep s 0) ++ T))
+    rw [e]
+    apply turnM
+    have h1 := ih1 (1 :: 0 :: (rep w 1 ++ (rep s 0 ++ T))) (fun q' hq' => by
+      cases hq'
+      have h2 := ih2 T hp
+      simp only [J.st, cellsJ, List.cons_append, List.append_assoc] at h2
+      exact h2)
+    exact h1
+  | @tph U d w s _ ih1 =>
+    intro T _
+    have e : stC (U, some d) ++ ((rep (w + 2) 1 ++ rep s 0) ++ T) =
+        wordC U ++ 1 :: (rep d 0 ++ 1 :: 1 :: (rep w 1 ++ (rep s 0 ++ T))) := by
+      simp only [stC, dangC, List.append_assoc, List.cons_append]
+      rfl
+    show Dv (stC (U, some d) ++ ((rep (w + 2) 1 ++ rep s 0) ++ T))
+    rw [e]
+    apply turnM
+    exact ih1 _ (fun q' hq' => nomatch hq')
+  | tl0 s X => exact fun T hp => one_sim s X T hp
+  | @tls w s X r _ ih =>
+    intro T hp
+    have h1 := ih T hp
+    show Dv (stC X ++ ((1 :: 0 :: (rep (w + 1) 1 ++ rep s 0)) ++ T))
+    rw [List.cons_append, List.cons_append, stC_push1]
+    exact h1
+
+#print axioms sim
 end Decidability.M4N2.Halters.H6s
