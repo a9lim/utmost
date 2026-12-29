@@ -467,7 +467,8 @@ a halt would need one more entry.
 [`rule110-ends.md`](../universality/rule110-ends.md),
 [`rule110-eventd.md`](../universality/rule110-eventd.md),
 [`rule110-cook.md`](../universality/rule110-cook.md),
-[`rule110-program.md`](../universality/rule110-program.md))
+[`rule110-program.md`](../universality/rule110-program.md),
+[`rule110-supply.md`](../universality/rule110-supply.md))
 
 `Universality/R110.lean` proves that `R110F`, a `(4, 3)` table, runs Rule
 110 exactly on finite rows.
@@ -525,6 +526,18 @@ a halt would need one more entry.
       period above 2, a glider that delays one emission without killing the
       gun, or a cavity between two guns with an output port. A Gemini
       literature search found no construction and no impossibility result.
+    - Why the gun's stream holds none of the known objects
+      ([`rule110-supply.md`](../universality/rule110-supply.md)). When every
+      `A` meets one settled glider at a time, the escort's class map has a
+      single live cycle, so it has period 2 by arithmetic. Of 38 (glider,
+      class) starts, 32 become escorts and 6 vanish. Right of a live gun
+      the stream is pristine or escorted, and neither is pluggable.
+    - The barrier is making period 3. A clean divide-by-15 turns some
+      period-3 words into a pluggable stream, and three of them are
+      compatible with the gun. But SAT finds no gun-frame object of exact
+      period 3 or 4 within 31 cells, or 5 to 8 within 27, and no mover with
+      speed in (−20/77, 0) within 24. Random bound states (8,000) and seeds
+      near the gun (4,000) give period 1 or 2.
 - **`ends101` is false.** The older hypothesis `Universal ends101`, for the
   `R110H6` and `R110H4` tables, fails: a period-3 wall cannot stay period-3
   for ever ([`rule110-engine.md`](../universality/rule110-engine.md) §1).
