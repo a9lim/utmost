@@ -239,6 +239,9 @@ catches encoding edge cases early.
 - [`rule110-dress.md`](rule110-dress.md) — Dressings of Cook's gun: its
   core is rigid, a `B` from behind deletes one `A`, and the two streams
   decouple, so a modulated gun is a payload divider and nothing more.
+- [`rule110-debruijn.md`](rule110-debruijn.md) — Complete de Bruijn
+  searches: no slow glider at five more periods, no stationary gun to
+  period 36, and a new periodic background at (32, −2).
 - [`rule110-finite.md`](rule110-finite.md) — Do clean gliders collide
   finitely often? Proved for 33 types (an exact pairwise potential);
   beyond them compounds and type-level pumps block a potential.

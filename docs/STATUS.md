@@ -898,8 +898,18 @@ a halt would need one more entry.
       binary atlas an `A` crosses only `G` and four phases of `Ebar`; the
       missing published gliders `H` and `Bhat` let no `A` through. A de
       Bruijn search finds no structure of any width at the slow-window
-      periods below 29. Open: slow gliders at period 29 and up, and a
-      stationary gun, which nobody has searched for.
+      periods below 29. Complete de Bruijn searches here
+      ([`rule110-debruijn.md`](../universality/rule110-debruijn.md)) add
+      none at (29, −4), (32, −2), (33, −6), (37, −8) or (41, −10), and no
+      stationary gun emitting `A`- or `B`-family streams for period ≤ 36
+      (141 stream rings); at period 7 no gun can sit beside ether at all,
+      and from period 14 ether borders an unbounded family of stationary
+      `C` trains, so that method stops closing. The (32, −2) search
+      turned up a 122-cell periodic background `X` with an ether–`X`
+      boundary (simulated), perhaps new. Any glider slower than the gun
+      has period (36, −4) (partly searched; it holds Cook's `F`),
+      (39, −2), (40, −6) or later. The next searches cost from 30 minutes
+      to a week each.
 - **The gun can't be modulated except through a payload**
   ([`rule110-dress.md`](../universality/rule110-dress.md)). In about
   42,000 hits on the core (16 glider types behind, 19 ahead, 12,000 close
