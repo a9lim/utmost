@@ -109,6 +109,9 @@ catches encoding edge cases early.
 - [`12x2-2x12-ideas.md`](12x2-2x12-ideas.md) — Why every twelve-state halt
   on the parity queue is decidable, single-arrival far ends at `(2, 12)`, a
   second `(2, 13)` table.
+- [`binary-tag.md`](binary-tag.md) — Neary's and Halava–Salo's binary tag
+  systems as an intermediate model: three views (one is cyclic tag with the
+  deletion as program length), costed against the walls and retired.
 - [`collatz-route.md`](collatz-route.md) — Collatz, FRACTRAN and counter
   machines against the frontier, and a `(15, 11)` machine for generalized
   Collatz functions.
