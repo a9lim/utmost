@@ -514,11 +514,30 @@ Logs: [`decidability/targets/4x2-structure.md`](../decidability/targets/4x2-stru
   measure-free route. What would take them: keys that remember what a
   growing first visit left, or an induction on word length whose
   hypothesis includes the growth bound.
+- **Frame patterns** ([`4x2-defects.md`](../decidability/targets/4x2-defects.md)):
+  rank refinements that tell a side automaton whether the last two zeros
+  (or ones) on that side are aligned mod 3 or mod 2 (`Z3L`
+  `A:.*011(111)*01*[0].*` and its mirror, `B3` `A:(.*0)?1(...)*[0]` +
+  `A:[0](...)*1`, `O3`, `B2`/`Z2`), several per `--sweep` try
+  (`docket4x2/dfsweep.py`), rank 20 machines (`data/4x2-defect-proved.tsv`,
+  `lake build DefectBatch`, 156 jobs, 2.9 GB; `propext`, `Quot.sound`), 17
+  new: **115** once folded in (N 43, AT 41, A 20, T 11). No new Rust or
+  Lean: lexicographic levels already let a lower level reset while a higher
+  one falls, and the solver finds doubling levels itself; what the machines
+  lacked was side information. The period-3 counters are exact binary
+  counters on a period-3 frame. Two of the 20 are the holes four entries
+  from the BBB(4) Collatz machine, so neither is a Collatz-like round map.
+  The class-run form (`--certs F --no-search`) counts 18 of the 20 (it
+  skips `1LB---_0RC1LD_0LA1RB_1LC0RC` and `1LB---_1LC1RD_1LA0RC_0LC0RB`,
+  cause unknown); the split form checks all 20. Open closest to a rank:
+  the period-2 defect movers, among them `---1LB_1RC0LD_1LD0RB_0LA0LC`, a run
+  sweeper in coordinates XORed with position parity whose 15-step glider
+  defeats every monotone count of run boundaries.
 - **Next steps:**
-  1. Settle the holes (282 in the class theorem, 132 once the 150 of the
+  1. Settle the holes (282 in the class theorem, 115 once the 167 of the
      refine, counted-run, tail, growth, escape, everywhere, sweep, counter,
-     tail-c and span batches and the three restored-search ranks are
-     folded in): the rounds and the bouncers
+     tail-c, span and defect batches and the three restored-search ranks
+     are folded in): the rounds and the bouncers
      whose walk step converts a whole run (a top-run component, a
      shift-rule family), hidden gliders, the sides whose visits never end,
      and the holes in neither group.
