@@ -62,17 +62,21 @@ class Machine:
         self.ctab = (ctypes.c_int * len(flat))(*flat)
         self.used = (ctypes.c_ubyte * (nst * nsym))()
 
-    def run(self, tape, head, state, left, turnmask, maxsteps, lo=0, hi=None, arrive=-1):
+    def run(self, tape, head, state, left, turnmask, maxsteps, lo=0, hi=None, arrive=-1, lowest=None):
         """Runs on `tape` (a bytearray, changed in place). Returns
         (status, head, state, steps, haltkey, hiwater)."""
         L = lib()
         buf = (ctypes.c_ubyte * len(tape)).from_buffer(tape)
         h, q = ctypes.c_int(head), ctypes.c_int(state)
         steps, hk, hw = ctypes.c_long(0), ctypes.c_int(-1), ctypes.c_int(head)
+        if lowest is None:
+            lowest = len(tape)
+        lw = ctypes.c_int(lowest)
         st = L.tm_run(self.ctab, self.nsym, buf, lo, len(tape) if hi is None else hi,
                       ctypes.byref(h), ctypes.byref(q), ctypes.c_long(maxsteps), ctypes.byref(steps),
-                      left, ctypes.c_uint(turnmask), self.used, ctypes.byref(hk), ctypes.byref(hw), arrive)
+                      left, ctypes.c_uint(turnmask), self.used, ctypes.byref(hk), ctypes.byref(hw), arrive, ctypes.byref(lw))
         del buf
+        self.lowest = lw.value
         return st, h.value, q.value, steps.value, hk.value, hw.value
 
     def used_set(self):

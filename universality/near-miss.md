@@ -127,3 +127,30 @@ instructions; 431 a table). **No hit.**
 The brief's suggestion was to go to two edits only where one edit came
 close. None did, so the 335,000-table two-edit neighbourhoods of the
 halting parents were not run.
+
+### 5. Halt-free parents: a halt and one more edit **[ran]** **[dead]**
+
+On jobe (`nbhd.py P --two`, 18,102 neighbours a parent: each entry the halt
+alone, or the halt and any one other entry changed).
+
+| parent | survive the layout | groups | legit | hits |
+|---|---:|---:|---:|---:|
+| `FOLD` | see `out/` | 1,305 | 267 | 0 |
+| `FH73` | | 1,198 | 255 | 0 |
+| `T37PQ` | | 1,821 | 562 | 0 |
+
+(`G37` and `X37` below when they finish.) Every legit group at distance 0
+from a universal system halts in ordinary use, on queues as long as the
+initial word. This repeats `recut-7x3.md` 4.3 (Grill Tag, two changes among
+`FOLD`'s free entries) and `13x2.md` 6.6 (`FH73`'s layout, the parity
+queue), now with any entry free and against all the reference systems at
+once.
+
+**Under upstream's discipline** (`discipline.py`): random command strings
+can make a halt look ordinary when the programs that matter never reach
+it. So the 255 and 562 legit groups of `FH73` and `T37PQ` were run again on
+150 registers whose delivered commands are a cycle of groups `1^k 0 0`
+(`k ≥ 1` pops, then the two half pushes of a push), from queues of words
+`1` and `0 1` with an odd number of zeros. None keeps the parity queue on
+every command and halts only on a queue of at most two cells; both parents
+themselves pass (control).

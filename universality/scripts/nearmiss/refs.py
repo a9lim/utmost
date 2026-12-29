@@ -75,7 +75,25 @@ def bq37front(cmd, q):
     return bytes([q[1] + 2]) + q[2:]
 
 
+# ---- (12, 2), raw bits 0 and 1 (the queue of the (13, 2)) ---------------------------
+def pq122(cmd, q):
+    """The parity queue of the (13, 2): 1 pops (halt on the empty queue), 0
+    pushes 1 0 1 on an even number of zeros and 0 1 0 1 on an odd number."""
+    if cmd == 1:
+        return q[1:] if q else 'halt'
+    return q + (b'\x01\x00\x01' if q.count(0) % 2 == 0 else b'\x00\x01\x00\x01')
+
+
+def bq122(cmd, q):
+    if not q:
+        return None
+    if cmd == 0:
+        return q + (b'\x01' if q[0] == 0 else b'\x00\x01')
+    return q[1:]
+
+
 ABSTRACT = {
+    '(12, 2)': {'PQ': pq122, 'BQ': bq122},
     '(7, 3)': {'BQ': bq73, 'PQ': pq73, 'GT': gt73},
     '(3, 7)': {'BQfront': bq37front},
 }

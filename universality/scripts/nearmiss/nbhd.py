@@ -25,19 +25,21 @@ import infer as IF
 import refs as RF
 import layouts as LY
 import tm
-from parents import P37, P73
+from parents import P37, P73, P122
 
 LAYOUT = {name: (LY.L73, P73) for name in P73}
 LAYOUT.update({name: (LY.L37, P37) for name in P37})
-NAMES = {'(7, 3)': {1: '0', 2: '1'}, '(3, 7)': {3: 's', 4: 't', 5: 'S', 6: 'T'}}
-SYMS = {'(7, 3)': (1, 2), '(3, 7)': (3, 4, 5, 6)}
+LAYOUT.update({name: (LY.L122, P122) for name in P122})
+NAMES = {'(7, 3)': {1: '0', 2: '1'}, '(3, 7)': {3: 's', 4: 't', 5: 'S', 6: 'T'}, '(12, 2)': {0: '0', 1: '1'}}
+SYMS = {'(7, 3)': (1, 2), '(3, 7)': (3, 4, 5, 6), '(12, 2)': (0, 1)}
 RELABEL = {
     '(7, 3)': [{1: 1, 2: 2}, {1: 2, 2: 1}],
     '(3, 7)': [{3: 3, 4: 4, 5: 5, 6: 6}, {3: 4, 4: 3, 5: 6, 6: 5},
                {3: 4, 4: 3, 5: 5, 6: 6}, {3: 3, 4: 4, 5: 6, 6: 5}],
+    '(12, 2)': [{0: 0, 1: 1}],
 }
 
-UNIVERSAL = {'BQ', 'PQ', 'GT', 'FOLD', 'FH73', 'G37', 'X37', 'T37PQ', 'BQfront'}
+UNIVERSAL = {'BQ', 'PQ', 'GT', 'FOLD', 'FH73', 'G37', 'X37', 'T37PQ', 'BQfront'} | {f'T{i:02d}' for i in range(22)}
 SCREEN = None
 FULL = None
 
@@ -185,6 +187,8 @@ def main():
     ap.add_argument('parent')
     ap.add_argument('--two', action='store_true')
     ap.add_argument('--swaps', action='store_true')
+    ap.add_argument('--union', help='comma-separated parents on the same layout; neighbours of all, deduplicated')
+    ap.add_argument('--shard', default='0/1', help='i/n: only every n-th neighbour from the i-th')
     ap.add_argument('--out')
     ap.add_argument('--n', type=int, default=300)
     args = ap.parse_args()
@@ -201,7 +205,18 @@ def main():
         refs[name] = RF.from_rules(IF.infer(r, e, syms), syms)
     refs.update(RF.ABSTRACT[L.name])
     kf_fine = dict(IF.keyfuns(syms))['c,q01']
-    cands = swaps(spec) if args.swaps else neighbours(spec, args.two)
+    if args.union:
+        seen, cands = set(), []
+        for pn in args.union.split(','):
+            for ed in (swaps(P[pn]) if args.swaps else neighbours(P[pn], args.two)):
+                t = apply(P[pn], ed)
+                if t not in seen and t not in P.values():
+                    seen.add(t)
+                    cands.append((pn, ed))
+    else:
+        cands = [(args.parent, ed) for ed in (swaps(spec) if args.swaps else neighbours(spec, args.two))]
+    si, sn = map(int, args.shard.split('/'))
+    cands = cands[si::sn]
     print(f'{args.parent}: {spec}, {len(cands)} neighbours', file=sys.stderr)
     groups = defaultdict(list)
     broken = defaultdict(int)
@@ -215,10 +230,10 @@ def main():
                 for line in f:
                     done.add(json.loads(line)['n'])
         log = open(jl, 'a')
-    for n, edits in enumerate(cands):
+    for n, (pn, edits) in enumerate(cands):
         if n in done:
             continue
-        s = apply(spec, edits)
+        s = apply(P[pn], edits)
         r, e, b, _ = observe(s, L, screen, 30)
         if r is None:
             broken[b[1]] += 1
@@ -244,7 +259,7 @@ def main():
         groups[(key, sv if isinstance(sv, str) else 'other')].append(
             (edits, s, dict(ends), len(used), ninstr, nhalt_ent, res, r, e, sv, hq))
         if log:
-            log.write(json.dumps({'n': n, 'table': s, 'system': IF.show(res, names), 'stream': str(sv),
+            log.write(json.dumps({'n': n, 'parent': pn, 'table': s, 'system': IF.show(res, names), 'stream': str(sv),
                                   'ends': dict(ends), 'hq': hq}) + '\n')
             log.flush()
         if n % 2000 == 0:

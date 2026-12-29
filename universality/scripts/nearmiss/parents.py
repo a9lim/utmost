@@ -20,3 +20,27 @@ P37 = {
     'V37b': '0RB1LA2LA5LA6LA3LA4LA_4LA1RB2RC5RB6RB---3RC_3LA2RC1RB5RC6RC5RA4RB',
     'Y37': '0RB1LA2LA5LA6LA3LA4LA_4LA1RB2RC5RB6RB3RB---_3LA2RC1RB5RC6RC5RA3RC',
 }
+
+# (12, 2): the 22 halt-free 24-instruction parity-queue tables of
+# ../../12x2.md section 0.2, rows U V W X L M A D B I E F renamed A..L.
+_NAMES122 = 'UVWXLMADBIEF'
+
+
+def _conv122(spec):
+    out = []
+    for row in spec.split('_'):
+        r = ''
+        for a in range(2):
+            e = row[3 * a: 3 * a + 3]
+            r += e if e == '---' else e[:2] + chr(65 + _NAMES122.index(e[2]))
+        out.append(r)
+    return '_'.join(out)
+
+
+def _load122():
+    import os
+    p = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'lab122', 'out', 's2_nohalt.txt')
+    return {f'T{i:02d}': _conv122(l.strip()) for i, l in enumerate(open(p)) if l.strip()}
+
+
+P122 = _load122()

@@ -151,17 +151,108 @@ class L37:
         return [rng.randint(5, 6)] + [rng.randint(3, 4) for _ in range(n - 1)]
 
 
+class L122:
+    """(12, 2), the layout of the (13, 2) and the 22 halt-free tables of
+    ../../12x2.md (../lab122/out/s2_nohalt.txt, rows U V W X L M A D B I E F
+    here renamed A..L in that order):
+
+        _  pairs 1 b (register)  0 (delimiter)  1^g (gap)  0 (marker)  queue
+
+    The turn is L (here E) on a blank left of everything written; the reader
+    writes a neutral pair 1 0 at the left end every command, so the left end
+    moves and the turn is detected as such (left = -1 in the run loop). The
+    command is the state on the delimiter: U (A) = push 0, W (C) = pop 1.
+    The queue is the bits after the marker up to the last 1."""
+    name = '(12, 2)'
+    nst, nsym = 12, 2
+    turnmask = 1 << 4
+    cmd_states = {0: 0, 2: 1}
+    start_turn = False
+    moving_left = True
+    PAD = 400
+
+    @staticmethod
+    def tape(c, word, gap=2):
+        def enc2(bits):
+            if len(bits) == 1:
+                return list(bits)
+            h = len(bits) // 2
+            u, v = bits[:h], bits[h:]
+            return enc2([a ^ b for a, b in zip(u, v)]) + enc2(v)
+        t = bytearray(L122.PAD)
+        for b in enc2(list(c)):
+            t += bytes([1, b])
+        R = len(t)          # the delimiter's cell
+        t += bytes([0] + [1] * gap + [0] + list(word))
+        return t, L122.PAD - 1, 4, -1, R
+
+    @staticmethod
+    def arrival(t, left, R):
+        return R
+
+    @staticmethod
+    def decode(t, left, R, hw, lowest=None):
+        i = lowest
+        while i < R and t[i] == 1:
+            i += 2
+        if i != R or t[R] != 0:
+            return None, 'register'
+        if any(t[:lowest]):
+            return None, 'left debris'
+        j = R + 1
+        while j < len(t) and t[j] == 1:
+            j += 1
+        if j == R + 1:
+            return None, 'no gap'
+        if j >= len(t) - 1:
+            return None, 'no marker'
+        end = max(j + 1, hw + 2)
+        last = t.rfind(b'\x01', j + 1, end + 1)
+        q = bytes(t[j + 1: last + 1]) if last >= 0 else b''
+        return q, None
+
+    @staticmethod
+    def random_program(rng, e):
+        """Upstream's discipline, which the 22 tables were searched under:
+        every push follows a pop (groups of 1 to 5 pops and a push)."""
+        n = 2 ** e
+        while True:
+            c = []
+            while len(c) < n:
+                c += [1] * rng.randint(1, 5) + [0]
+            if len(c) == n:
+                return c
+
+    @staticmethod
+    def random_word(rng, n):
+        q = []
+        for _ in range(max(1, (n + 1) // 2)):
+            q += [1] if rng.random() < 0.5 else [0, 1]
+        return q
+
+
 def run(machine, L, c, word, limit=60, maxq=200, pad=64, empty_grace=4):
     """Records of one instance, and how it ended."""
     t, head, state, left, R = L.tape(c, word)
     t += bytearray(pad + 8 * limit)
-    recs, hw = [], head
-    q, why = L.decode(t, left, R, len(t) - 2)
+    nz = [i for i in range(len(t)) if t[i]]
+    recs, hw = [], max([head] + nz[-1:])
+    moving = getattr(L, 'moving_left', False)
+    low = [t.find(b'\x01')] if moving else [None]
+    dec = (lambda t, left, R, hw: L.decode(t, left, R, hw, low[0])) if moving else L.decode
+    def mrun(*a, **k):
+        if moving:
+            k['lowest'] = low[0]
+        out = machine.run(*a, **k)
+        if moving:
+            low[0] = machine.lowest
+        return out
+    q, why = dec(t, left, R, len(t) - 2)
     if q is None:
         return recs, ('broken', 'start ' + why, 0)
     budget = lambda: 6 * (hw + 10) + 200
     if L.start_turn:
-        st, head, state, _, hk, h2 = machine.run(t, head, state, left, L.turnmask, budget())
+        st, head, state, _, hk, h2 = mrun(t, head, state, left, L.turnmask, budget())
         if st != 0:
             return recs, ('broken', 'no first turn', 0)
     empty_at = None
@@ -177,12 +268,12 @@ def run(machine, L, c, word, limit=60, maxq=200, pad=64, empty_grace=4):
         if len(t) < hw + 3 * len(q) + 64:
             t += bytearray(len(t))
         arr = L.arrival(t, left, R)
-        st, head, state, _, hk, h2 = machine.run(t, head, state, left, L.turnmask, budget(), arrive=arr)
+        st, head, state, _, hk, h2 = mrun(t, head, state, left, L.turnmask, budget(), arrive=arr)
         hw = max(hw, h2)
         cmd = None
         if st == 4:
             cmd = L.cmd_states.get(state, ('s', state))
-            st, head, state, _, hk, h2 = machine.run(t, head, state, left, L.turnmask, budget())
+            st, head, state, _, hk, h2 = mrun(t, head, state, left, L.turnmask, budget())
             hw = max(hw, h2)
         if st == 1:
             if empty_at is not None:
@@ -196,7 +287,7 @@ def run(machine, L, c, word, limit=60, maxq=200, pad=64, empty_grace=4):
             return recs, ('broken', 'status %d' % st, k)
         if cmd is None:
             return recs, ('broken', 'no arrival', k)
-        q2, why = L.decode(t, left, R, hw)
+        q2, why = dec(t, left, R, hw)
         if q2 is None:
             return recs, ('broken', why, k)
         recs.append((cmd, q, q2))
@@ -211,6 +302,8 @@ def instances(L, seed, n, maxlog=4, wmax=8):
         e = rng.randint(1, maxlog)
         p = rng.choice((0.3, 0.5, 0.7))
         c = [int(rng.random() < p) for _ in range(2 ** e)]
+        if hasattr(L, 'random_program'):
+            c = L.random_program(rng, e)
         word = L.random_word(rng, rng.randint(1, wmax))
         out.append((c, word))
     return out
