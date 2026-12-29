@@ -47,3 +47,43 @@ settles), then strong induction on `ν` over `I`. Checked on every `I`-word up t
 the special cases above). Why the old candidates failed: a far bounce is paid for by the
 structure of the next `I`-word, not by anything local in the current one.
 
+**Narrower exemptions from the survey lane** (forwarded by main, same closed sets and sides):
+S4 `B:.*00001[0]` (12 levels, 2.1 s), S3 `B:.*10111[0]` (32, 8.9 s), S2 `A:.*01[0]` with
+`B:[0]0.*` (28, 4.6 s). For S4 it changes little: a bounce takes `1 0^a r` to `1 0^(a+3) r'`, so
+every later frontier is in the narrow set anyway; `hE` there is the same statement for `a ≥ 4`.
+
+Kept `B:.*01[0]`: with the orbit closed set its certificate is 46 KB (12 levels, 19 × 21 sides)
+against 73 KB for the narrow one, and the hand proof is the same.
+
+### 2. S4 closed in Lean [lean]
+
+`lean/Decidability/M4N2/Seas/S4.lean` (`SeasBatch`), 1,044 lines, `decided` on
+`[propext, Quot.sound]`; the module builds in 19 s at about 3.5 GB. The certificate is
+`emit.py S4` unchanged (closed set: the orbit patterns in
+`../docket4x2/noclosed/0LB---_1LC1LB_1RD1LA_1RB0RD.txt`).
+
+What the Lean proof does, in the order it's written:
+
+- **Pass** (`pass`, CPS): by induction on the unit list, the left pass of `B` through units
+  pushes a 1-segment per unit onto the right, the turn at the terminal gives `D`, and `D`'s
+  right pass erases each segment and zigzags at its 0 to leave the unit's image. `stuck_pass` and
+  `escape_pass` are the same induction ending in a halt (`001`, `1^a 011`) or the cycler
+  `B ⟨[], 0, 0 1 …⟩`, which is closed for every right class (`decide` over the 21 classes).
+- **Bounce** (`G_bounce`): `G r := ∀ m, Fr m r`, with the cluster's blanks read as `Z` units
+  (`flat_zs`), so the bounce is `pass` on `Z^m us`.
+- **Reading** (`reads`): every word is, up to trailing blanks, `flat us ++ term b ++ s`, a stuck
+  remainder, or `flat us`.
+- **Measure** (`tl`, the length up to the last 1): the near and far identities (`tl_near`,
+  `tl_nearI`, `tl_far`, `tl_img`), then `nearA` (induction on `tl r`) and `allI` (induction on
+  `tl w` over far images), split as `case0` (gap 2), `case1` (gap 3, through `g3`), and `two12`
+  (gap at least 4). The δ term of §1 isn't needed: in the gap-3 case the far bounce that follows
+  is followed two more (near) bounces to a word two cells shorter.
+- **Exempt classes**: `machineExempt` marks `B`, head 0, right class 0, left class in
+  `{1, 5, 8, 12, 14, 16}`; those left classes are entered only on a 1 from a class entered only on
+  a 0 (`dL_Mk`, `dL_Pz`), so the left word is `1 0 L`, and right class 0 is blank only
+  (`blank_of_classR`). The clean bouncer `1001` is in the closed set by the left automaton's zero
+  orbit (`classL_bouncer`).
+
+Pitfall met on the way: `by_cases` on `tl s = 0` and an `rcases` on `Nat.eq_zero_or_pos` inside a
+structurally recursive theorem both brought in `Classical.choice`; splitting the latter into
+non-recursive helpers (`tl_tail_zero`, `tl_head_zero`) removed it.

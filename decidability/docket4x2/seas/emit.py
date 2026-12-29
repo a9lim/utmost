@@ -18,6 +18,8 @@ ROOT = os.path.dirname(os.path.dirname(os.path.dirname(HERE)))
 # learnt set)
 HOLES = {
     'S1': ('---0LB_1LC0LC_1RD0LA_1RB0RB', ['ABCD:[0].*'], 'S1-closed.txt'),
+    'S4': ('0LB---_1LC1LB_1RD1LA_1RB0RD', ['B:.*01[0]'],
+           '../noclosed/0LB---_1LC1LB_1RD1LA_1RB0RD.txt'),
 }
 
 def utmost():
