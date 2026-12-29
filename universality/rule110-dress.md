@@ -79,8 +79,9 @@ more, fed the pristine stream: the open route of `rule110-supply.md` §4
    pushes it about 14 cells back toward the gun, one crossing an `F` 2
    cells, and the absorbers `E^n` grow toward it, while the `E` family
    drifts away at only 0.53 cells per period; only `G^n` (5.7 cells per
-   period) outruns its own growth. So a live gun's left side is Cook's `B` stream, possibly ending
-   in one `G^n`; the left stream is never modulated either.
+   period) outruns its own growth. So a live gun's left side is Cook's
+   `B` stream, possibly ending in one `G^n`; the left stream is never
+   modulated either.
 5. **What's left [open].** Only the payload: a structure behind the gun,
    fed Cook's pristine `A` stream, whose output has gun-frame period 3 or
    more (the `B`s it sends back included). Everything the supply lane has
