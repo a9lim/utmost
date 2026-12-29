@@ -398,3 +398,9 @@ name = "BlocksBatch"
 # lists them yet. Not a default target.
 [[lean_lib]]
 name = "Growing34"
+
+# Termination certificates: `Utmost.Ltg` and the graphs `utmost ltg --lean` emits from
+# `decidability/docket4x2/term/*.ltg` (decidability/targets/4x2-termination.md). Not a default
+# target.
+[[lean_lib]]
+name = "Term"

@@ -84,7 +84,10 @@ fn parse_aff(s: &str, vars: &mut Vec<String>) -> Result<Aff, String> {
         if rest.is_empty() {
             out.c += k;
         } else {
-            if !rest.chars().all(|c| c.is_alphanumeric() || c == '_' || c == '\'') {
+            if !rest
+                .chars()
+                .all(|c| c.is_alphanumeric() || c == '_' || c == '\'')
+            {
                 return Err(format!("bad variable `{rest}`"));
             }
             let i = match vars.iter().position(|v| v == rest) {
@@ -128,13 +131,17 @@ impl Graph {
     fn node(&mut self, name: &str, arity: usize) -> Result<usize, String> {
         if let Some(i) = self.nodes.iter().position(|n| n == name) {
             if self.arity[i] != arity {
-                return Err(format!("node {name}: {arity} arguments, {} before", self.arity[i]));
+                return Err(format!(
+                    "node {name}: {arity} arguments, {} before",
+                    self.arity[i]
+                ));
             }
             return Ok(i);
         }
         self.nodes.push(name.to_string());
         self.arity.push(arity);
-        self.qnames.push((0..arity).map(|i| format!("q{i}")).collect());
+        self.qnames
+            .push((0..arity).map(|i| format!("q{i}")).collect());
         Ok(self.nodes.len() - 1)
     }
 
@@ -198,11 +205,23 @@ impl Graph {
             if args.is_empty() {
                 self.nodes[n].clone()
             } else {
-                format!("{}({})", self.nodes[n], args.iter().map(aff).collect::<Vec<_>>().join(", "))
+                format!(
+                    "{}({})",
+                    self.nodes[n],
+                    args.iter().map(aff).collect::<Vec<_>>().join(", ")
+                )
             }
         };
-        let head = if e.label.is_empty() { String::new() } else { format!("{}: ", e.label) };
-        format!("{head}{} -> {}", call(e.src, &e.sargs), call(e.dst, &e.dargs))
+        let head = if e.label.is_empty() {
+            String::new()
+        } else {
+            format!("{}: ", e.label)
+        };
+        format!(
+            "{head}{} -> {}",
+            call(e.src, &e.sargs),
+            call(e.dst, &e.dargs)
+        )
     }
 }
 
@@ -270,7 +289,10 @@ pub fn check(g: &Graph, stages: &[Stage]) -> Result<(), String> {
         }
     }
     match left.iter().position(|&b| b) {
-        Some(i) => Err(format!("edge {i} never removed: {}", g.show_edge(&g.edges[i]))),
+        Some(i) => Err(format!(
+            "edge {i} never removed: {}",
+            g.show_edge(&g.edges[i])
+        )),
         None => Ok(()),
     }
 }
@@ -348,7 +370,10 @@ pub fn stage(g: &Graph, live: &[usize]) -> Result<Option<Stage>, String> {
     // Integers: rationalise, clear denominators, check; widen the
     // denominators if the first try fails.
     for &max_den in &[64u64, 1_000, 100_000, 10_000_000] {
-        let rats: Vec<(i64, u64)> = x[..soff].iter().map(|&v| rationalize(v.max(0.0), max_den)).collect();
+        let rats: Vec<(i64, u64)> = x[..soff]
+            .iter()
+            .map(|&v| rationalize(v.max(0.0), max_den))
+            .collect();
         let mut l = 1u64;
         let mut ok = true;
         for &(_, q) in &rats {
@@ -364,13 +389,25 @@ pub fn stage(g: &Graph, live: &[usize]) -> Result<Option<Stage>, String> {
         if !ok {
             continue;
         }
-        let ints: Vec<u64> = rats.iter().map(|&(p, q)| (p.max(0) as u64) * (l / q)).collect();
+        let ints: Vec<u64> = rats
+            .iter()
+            .map(|&(p, q)| (p.max(0) as u64) * (l / q))
+            .collect();
         let mut rank = Rank {
-            w: g.arity.iter().enumerate().map(|(i, &a)| ints[off[i]..off[i] + a].to_vec()).collect(),
+            w: g.arity
+                .iter()
+                .enumerate()
+                .map(|(i, &a)| ints[off[i]..off[i] + a].to_vec())
+                .collect(),
             b: ints[boff..soff].to_vec(),
         };
         // Divide out a common factor.
-        let gg = rank.w.iter().flatten().chain(rank.b.iter()).fold(0u64, |acc, &v| gcd(acc, v));
+        let gg = rank
+            .w
+            .iter()
+            .flatten()
+            .chain(rank.b.iter())
+            .fold(0u64, |acc, &v| gcd(acc, v));
         if gg > 1 {
             for v in rank.w.iter_mut().flatten().chain(rank.b.iter_mut()) {
                 *v /= gg;
@@ -412,7 +449,11 @@ pub fn show(g: &Graph, stages: &[Stage]) -> String {
             let mut terms = Vec::new();
             for (q, &w) in st.rank.w[i].iter().enumerate() {
                 if w > 0 {
-                    terms.push(if w == 1 { g.qnames[i][q].clone() } else { format!("{w}·{}", g.qnames[i][q]) });
+                    terms.push(if w == 1 {
+                        g.qnames[i][q].clone()
+                    } else {
+                        format!("{w}·{}", g.qnames[i][q])
+                    });
                 }
             }
             if st.rank.b[i] > 0 || terms.is_empty() {
@@ -436,9 +477,21 @@ pub fn lean(g: &Graph, stages: &[Stage], ns: &str, source: &str) -> String {
         format!("⟨{}, {:?}⟩", a.c, co)
     };
     let _ = writeln!(out, "import Utmost.Ltg\n");
-    let _ = writeln!(out, "/-! Emitted by `utmost ltg --lean` from `{source}`. -/\n");
+    let _ = writeln!(
+        out,
+        "/-! Emitted by `utmost ltg --lean` from `{source}`. -/\n"
+    );
     let _ = writeln!(out, "namespace {ns}\n\nopen Utmost.Ltg\n");
-    let _ = writeln!(out, "/-- Nodes: {}. -/", g.nodes.iter().enumerate().map(|(i, n)| format!("{i} {n}")).collect::<Vec<_>>().join(", "));
+    let _ = writeln!(
+        out,
+        "/-- Nodes: {}. -/",
+        g.nodes
+            .iter()
+            .enumerate()
+            .map(|(i, n)| format!("{i} {n}"))
+            .collect::<Vec<_>>()
+            .join(", ")
+    );
     let _ = writeln!(out, "def graph : List Edge := [");
     for (i, e) in g.edges.iter().enumerate() {
         let sep = if i + 1 < g.edges.len() { "," } else { "" };
@@ -464,17 +517,29 @@ pub fn lean(g: &Graph, stages: &[Stage], ns: &str, source: &str) -> String {
         }
     }
     let _ = writeln!(out, "]\n\ndef stageOf : List Nat := {:?}\n", stage_of);
-    let _ = writeln!(out, "theorem graph_check : check graph ranks stageOf = true := by decide +kernel\n");
+    let _ = writeln!(
+        out,
+        "theorem graph_check : check graph ranks stageOf = true := by decide +kernel\n"
+    );
     let _ = writeln!(out, "/-- No path of `graph` is infinite. -/");
-    let _ = writeln!(out, "theorem graph_wf : WellFounded (fun t s => Step graph s t) := wf_of_check graph_check\n");
+    let _ = writeln!(
+        out,
+        "theorem graph_wf : WellFounded (fun t s => Step graph s t) := wf_of_check graph_check\n"
+    );
     let _ = writeln!(out, "end {ns}");
     out
 }
 
 /// `utmost ltg FILE [--lean NAMESPACE]`.
 pub fn run_cmd(args: &[String]) -> Result<(), String> {
-    let file = args.first().ok_or("usage: utmost ltg FILE [--lean NAMESPACE]")?;
-    let lean_ns = args.iter().position(|a| a == "--lean").and_then(|i| args.get(i + 1)).cloned();
+    let file = args
+        .first()
+        .ok_or("usage: utmost ltg FILE [--lean NAMESPACE]")?;
+    let lean_ns = args
+        .iter()
+        .position(|a| a == "--lean")
+        .and_then(|i| args.get(i + 1))
+        .cloned();
     let text = std::fs::read_to_string(file).map_err(|e| format!("{file}: {e}"))?;
     let g = Graph::parse(&text)?;
     let t0 = std::time::Instant::now();
@@ -484,7 +549,8 @@ pub fn run_cmd(args: &[String]) -> Result<(), String> {
         check(&g, &stages)?;
         if let Some(ns) = &lean_ns {
             let path = format!("{}.lean", ns.replace('.', "_"));
-            std::fs::write(&path, lean(&g, &stages, ns, file)).map_err(|e| format!("{path}: {e}"))?;
+            std::fs::write(&path, lean(&g, &stages, ns, file))
+                .map_err(|e| format!("{path}: {e}"))?;
             println!("wrote {path}");
         }
         println!(
@@ -495,7 +561,10 @@ pub fn run_cmd(args: &[String]) -> Result<(), String> {
             t0.elapsed().as_secs_f64()
         );
     } else {
-        println!("{} edges left that no linear ranking function lowers strictly:", left.len());
+        println!(
+            "{} edges left that no linear ranking function lowers strictly:",
+            left.len()
+        );
         for &e in &left {
             println!("  {}", g.show_edge(&g.edges[e]));
         }

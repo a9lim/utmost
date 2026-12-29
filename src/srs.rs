@@ -170,7 +170,8 @@ pub fn fares(mats: &[Mat], r: &Rule) -> Fares {
 /// Whether every matrix may be used: top-left and bottom-right entries at
 /// least 1.
 pub fn monotone(mats: &[Mat]) -> bool {
-    mats.iter().all(|m| m.at(0, 0) >= 1 && m.at(m.d - 1, m.d - 1) >= 1)
+    mats.iter()
+        .all(|m| m.at(0, 0) >= 1 && m.at(m.d - 1, m.d - 1) >= 1)
 }
 
 /// Check a whole certificate exactly: every stage monotone, every rule not yet
@@ -180,7 +181,12 @@ pub fn check(srs: &Srs, stages: &[Stage]) -> Result<(), String> {
     let mut left: Vec<bool> = vec![true; srs.rules.len()];
     for (k, st) in stages.iter().enumerate() {
         if st.mats.len() != srs.names.len() {
-            return Err(format!("stage {}: {} matrices for {} symbols", k, st.mats.len(), srs.names.len()));
+            return Err(format!(
+                "stage {}: {} matrices for {} symbols",
+                k,
+                st.mats.len(),
+                srs.names.len()
+            ));
         }
         if !monotone(&st.mats) {
             return Err(format!("stage {}: a matrix with a zero corner", k));
@@ -192,7 +198,14 @@ pub fn check(srs: &Srs, stages: &[Stage]) -> Result<(), String> {
             let f = fares(&st.mats, r);
             let want_strict = st.strict.contains(&i);
             match (f, want_strict) {
-                (Fares::No, _) => return Err(format!("stage {}: rule {} rises: {}", k, i, srs.show_rule(r))),
+                (Fares::No, _) => {
+                    return Err(format!(
+                        "stage {}: rule {} rises: {}",
+                        k,
+                        i,
+                        srs.show_rule(r)
+                    ))
+                }
                 (Fares::Weak, true) => return Err(format!("stage {}: rule {} not strict", k, i)),
                 _ => {}
             }
@@ -202,7 +215,11 @@ pub fn check(srs: &Srs, stages: &[Stage]) -> Result<(), String> {
         }
     }
     if let Some(i) = left.iter().position(|&b| b) {
-        return Err(format!("rule {} never removed: {}", i, srs.show_rule(&srs.rules[i])));
+        return Err(format!(
+            "rule {} never removed: {}",
+            i,
+            srs.show_rule(&srs.rules[i])
+        ));
     }
     Ok(())
 }
@@ -511,7 +528,10 @@ pub fn search_stage(
                 break;
             }
         }
-        let enc = Enc { s: &mut s, width: shape.width };
+        let enc = Enc {
+            s: &mut s,
+            width: shape.width,
+        };
         let mats: Vec<Mat> = sym
             .iter()
             .map(|m| Mat {
@@ -645,11 +665,19 @@ pub fn run_cmd(args: &[String]) -> Result<(), String> {
             }
             "--width" => {
                 i += 1;
-                width = args.get(i).ok_or("--width needs a number")?.parse().map_err(|e| format!("{e}"))?;
+                width = args
+                    .get(i)
+                    .ok_or("--width needs a number")?
+                    .parse()
+                    .map_err(|e| format!("{e}"))?;
             }
             "--conflicts" => {
                 i += 1;
-                conflicts = args.get(i).ok_or("--conflicts needs a number")?.parse().map_err(|e| format!("{e}"))?;
+                conflicts = args
+                    .get(i)
+                    .ok_or("--conflicts needs a number")?
+                    .parse()
+                    .map_err(|e| format!("{e}"))?;
             }
             "--tri" => tri = true,
             f => file = Some(f.to_string()),
@@ -663,7 +691,12 @@ pub fn run_cmd(args: &[String]) -> Result<(), String> {
     for &d in &dims {
         for &b in &bits {
             let w = if width > 0 { width } else { (b * 4).max(8) };
-            shapes.push(Shape { d, bits: b, width: w, triangular: tri });
+            shapes.push(Shape {
+                d,
+                bits: b,
+                width: w,
+                triangular: tri,
+            });
         }
     }
     let t0 = std::time::Instant::now();
@@ -682,7 +715,10 @@ pub fn run_cmd(args: &[String]) -> Result<(), String> {
             Ok(())
         }
         None => {
-            println!("no certificate within the shapes tried ({:.2} s)", t0.elapsed().as_secs_f64());
+            println!(
+                "no certificate within the shapes tried ({:.2} s)",
+                t0.elapsed().as_secs_f64()
+            );
             Ok(())
         }
     }
@@ -697,7 +733,12 @@ mod tests {
         let mut shapes = Vec::new();
         for d in 1..=3 {
             for b in 1..=2 {
-                shapes.push(Shape { d, bits: b, width: 8, triangular: false });
+                shapes.push(Shape {
+                    d,
+                    bits: b,
+                    width: 8,
+                    triangular: false,
+                });
             }
         }
         let mut log = String::new();

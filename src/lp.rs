@@ -19,7 +19,10 @@ pub struct Lp {
 /// What the solver found.
 #[derive(Clone, Debug)]
 pub enum Solution {
-    Optimal { x: Vec<f64>, value: f64 },
+    Optimal {
+        x: Vec<f64>,
+        value: f64,
+    },
     Unbounded,
     /// Pivot limit reached.
     Stalled,
@@ -100,9 +103,7 @@ impl Lp {
                     let r = t[idx(i, cols - 1)] / a;
                     let better = match leave {
                         None => true,
-                        Some(l) => {
-                            r < ratio - 1e-12 || (r <= ratio + 1e-12 && basis[i] < basis[l])
-                        }
+                        Some(l) => r < ratio - 1e-12 || (r <= ratio + 1e-12 && basis[i] < basis[l]),
                     };
                     if better {
                         ratio = r;

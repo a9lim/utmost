@@ -69,3 +69,88 @@ variables, side conditions as substitutions.
 - `utmost ltg FILE --lean NS` emits the graph, ranks and stage table with
   `check ... = true := by decide +kernel`; a 3-edge example checks in 0.2 s.
 - Message sent to the macro lane offering this as their graph's target format.
+
+## 3. T26's measure, rediscovered on a hand LTG [ran, lean]
+
+`decidability/docket4x2/term/t26.ltg` is the map `Phi` written from `Fc` in
+`lean/Decidability/M4N2/Blocks/T26.lean`. It has 8 nodes and 36 edges. Its quantities are gaps
+`n` and cells `c` of the part of the gap list the map has not read. The node carries what has
+been read: the first gap (`V1`, `V2`, `V4 x`), strip3 in progress (`S`), the pass with its
+accumulator (`Fs p a`), and the pass once the first gap it wrote is `x + 4`
+(`Fd x p a … m d`, with `m`, `d` the gaps and cells written). `Fd` is the fact the SRS search
+lacked in §1. `utmost ltg` ranks it in 1 ms, in 2 stages, with all weights at most 25:
+
+    V1 n + 3c + 2    V2 n + 3c + 10    V4 3x + n + 3c + 7    S n + 3c + 1
+    Fs 3p + 3a + n + 3c + 10    Fd 3x + 3p + 3a + n + 3c + m + 3d + 25;  then Fd: c
+
+Restated on the whole list at a visit, it is `gaps + 3·cells + bonus(first gap)`. The bonus is
+-5 for gap 1, 0 for gap 2 and -9 for gaps of 4 or more. The hand measure has the same shape,
+`2·cells + bonus` with bonuses 5, 8, 2, or -3, 0, -6 relative to gap 2: gap 2 is dearest and
+gaps of 4 or more cheapest. The second stage is the inner pass's unread input.
+
+The certificate is kernel-checked in `lean/Term/T26Visit.lean`, emitted by
+`utmost ltg … --lean Term.T26Visit`. The file is 7 KB. `lake build Term` builds the module in
+0.31 s, and `graph_wf` uses the axioms `[propext, Quot.sound]`. `lean/lakefile.toml` gains the
+`Term` lib, which is not a default target. What it lacks for `hE` is the abstraction lemma: each
+case of `Fc`, `strip3` and the bounce is an instance of an edge. `T26.lean`'s equations for `Fc`
+give those almost directly. With the lemma, `reaches_of_abs` would take the place of the hand
+measure section (lines ~397–617). [open]
+
+## 4. The macro lane's node graphs have pumpable cycles [ran]
+
+`decidability/data/macro/{t26,n34,n34-w5}.ltg` are on the macro branch at 99c560e. Their nodes
+are cells around the head with free tails, and their quantities are the symbol counts of each
+tail. `utmost ltg` makes no edge strict on any of the three (68, 54 and 64 edges left).
+
+`term/lasso.py` explains why. It does a depth-first search over concrete abstract states for a
+path `s -> s' >= s` at one node that applies again from `s'`. On T26, `N0(0,0,1,1)` takes
+`e3 e59` to `N0(0,0,1,4)` and pumps six more rounds; `e7 e60` and `e11 e61` pump the same way.
+On #34, at windows 3 and 5 alike, `N0(0,0,1,k)` takes `e17 e65` to `N0(0,0,1,k+2)`. So the
+abstraction has infinite paths and no measure of any shape exists on it. The cells an exit
+pushes onto a tail become counts, and the next split's `0 … | 1 …` case can then read them as
+anything. Neither a wider window nor bigrams fix this unless the junction is kept. Two fixes
+were proposed to the macro lane by message: keep pushed cells as fixed context until a split
+reads past them, or use token-word tails (their v2). `lasso.py` takes seconds and screens any
+`.ltg` before an LP: having no pumpable cycle is a precondition for any certificate.
+
+## 5. A sampled map of the 65: which visit sequences a linear measure ranks [ran]
+
+`term/vmeasure.py` takes, per machine, 600 runs from exempt configurations of the narrowest
+exemption (`data/4x2-narrow-exempt.tsv`, free side 8/16/32 cells), with evtc's closed set. Every
+pair of consecutive exempt visits in a run that ends is a constraint. The features are on the
+tape read from the visited frontier, after stripping `pre (u)*`: the 12 strips that cut most,
+with a prefix of at most 7 cells and a period of at most 7. They are length, ones, bigram and
+trigram counts (all at weight >= 0), and one-hots of the first 1–4 cells and of the state, which
+are free. One LP (HiGHS) asks for a single linear level; if that fails, lexicographic stages are
+tried. `term/vsurvey.py` runs all 65 in about 95 s, and the results are in `term/vsurvey.tsv`.
+
+These are samples and not proofs. A fit is a candidate measure that a weighted automaton
+computes on the visit word.
+
+- **The hand measures come back.** T26 at `B:.*00[0]` strips `0(0001)*` (strip3) and fits
+  `1.5·len - 2.67·[gap 1] - 1.5·[gap 3] - 5.33·[gap >= 4]`, against gap 2. That is the hand
+  bonus's shape (-3, 0, -6 per 2·cells). T25 at `B:.*[0]` strips `0(01)*` (strip01). #34 at
+  `B:[0]110.*` strips `0(1101111)*`, a period of 7 cells, which is `[2, 6^k]`, and 0 of 255
+  pairs are left. At #34's narrowest exemption, 73 of 230 are left. The visit set matters as
+  much as the features.
+- **One linear level fits every sampled pair** for 26 holes:
+  - few, 15 of 21: #2 3 5 6 7 8 9 10 11 12 13 15 19 20 21;
+  - growing, 6 of 21: #22 24 26 28 32 39;
+  - long, 5 of 23: #45 46 47 59 64.
+- **Close**, with at most 7 distinct pairs left: #4 (7), #14 (1), #25 (5), #51 (2), #52 (1),
+  #54 (2).
+- **Far**, the other 33: #16, 30, 35, 36, 41, 57, 61 keep more than 100 pairs, and #44 finds
+  no stage. The longest chains are in the long tier (#60 105 visits, #61 96, #58 89), where a
+  flat measure in local features is not expected. Those want a richer visit abstraction or
+  nested levels.
+
+## 6. Costs
+
+| object | search | certificate | kernel |
+|---|---|---|---|
+| T26 visit LTG (`utmost ltg`) | 1 ms | 8 nodes, 36 edges, 2 stages, weights <= 25; 7 KB Lean | 0.31 s |
+| toy 3-edge LTG | <1 ms | 3 edges | 0.2 s |
+| T26 SRS (`utmost srs`) | partial in 21 s; `Unknown` at 153 s | none | – |
+| macro graphs, LP | <10 ms each | none: pumpable cycles | – |
+| vmeasure, one hole | 0.4–4 s | samples | – |
+| vmeasure, all 65 | ~95 s | samples | – |
