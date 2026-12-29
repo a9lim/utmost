@@ -218,3 +218,13 @@ memory across rounds.
   mid-row by local rules (`A` reading `0`, `C` reading `1`) or as an `X` pad
   past the wall, which the next pass turns into the new wall. 288 tables,
   103 quiet survivors, none halts on a `D`. **[dead]**
+- **`(5, 3)` with `detsearch`'s prunings relaxed [ran].** `detrelax.rs` is
+  `detsearch.rs` with two prunings optional: `RELAX1` lets a free entry put
+  a pass state on a cell symbol mid-row (the decode is then checked only at
+  the left end), `RELAX2` lets return-phase writes change a cell's value
+  (temporary flips, restored or not, caught by the decode). The engine's
+  battery (`detdump.py`, 59 quiet rows, 87 hits), vals `001`, 4 threads.
+  Unrelaxed it reproduces the engine lane's run exactly (27,324,430 nodes,
+  2,461 surviving machines, 0 candidates, 34 s). `RELAX2`: **804.7M nodes,
+  3,528 surviving machines, 0 candidates** (88 s, finished), so flips don't
+  give `(5, 3)` a detector.
