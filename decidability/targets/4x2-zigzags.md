@@ -606,3 +606,104 @@ machine side for Lean: the left/right sweep lemmas over a block list (§15's tab
 the start-up (any configuration reaches an `Inv` cycle start, halts, or enters `N` within a few
 steps), and the exit (an empty interior at a cycle start is in §13's `N`). With those, `reaches_all`
 is a well-founded induction on `(Φ, σ)`.
+
+## 17. T13: the one-cycle claim of §16, proved by hand (zigzags5 lane, 2026-12-29) [hand, ran]
+
+Scripts `../docket4x2/zigzags5/` (cited as `zz5/`): `lib.py` (helpers over `zz4/measure.py`),
+`handcheck.py` (Lemma 1, exact), `boundary.py` (Lemmas 2 and 3, per cycle type). Notation as in §16:
+`w(b) = 2n + 2` for a block in `P` or of type `11`, `2n` for a `00` block in `U`; `Σ = Σ_b w(b)`;
+`Φ = I + Σ + c(Λ)` with `I = [first interior wall is 00]`, `Λ` the last (rightmost) block.
+
+**What a cycle does, in blocks** (from §15's event table, re-derived from the cells). The left sweep
+passes `j ≥ 0` *units* `u_1, …, u_j` (P's top block each time), then turns at the current top `T` of
+`P` (left neighbour `N`, a block or the sea) or at the sea.
+
+- LB1: `T` a `11` singleton. Its wall moves one left as `00`; the sweep stands on that result.
+- LC1: `T` a `00` singleton with left gap 3. Its wall moves one left as `11`; the sweep stands on the
+  next wall, the right wall of the block `b'` beyond (or the sea edge), which is *jumped* and moves to
+  `U`; the new top of `P` is `b'` minus that wall.
+- The results are singleton blocks, pairwise apart, apart from `U` and from what stays in `P`.
+- If `j ≥ 1`, the right sweep's R1 deletes the wall the sweep stands on (the last unit's `00`
+  result, or its jumped wall); there is no wall between the turn's `s` and it. `x' =` that wall `+ 1`.
+- If `j = 0`, the right sweep crosses `U`'s leading `11` blocks, each landing two cells left as a `00`
+  block in `P'` (at least 4 from anything, so no merges), then deletes the left wall of `U`'s first `00`
+  block, or, with no `00` in `U`, the right sea edge (`x' = H + 1`, `U' = ∅`).
+
+Types: **A** `j ≥ 1`, interior turn; **B** `j ≥ 1`, sea turn (a visit); **C** `j = 0`, interior turn;
+**D** `j = 0`, sea turn (`P = ∅`, a visit).
+
+**Lemma 1 (Σ).** `ΔΣ = Σ_i δ(u_i) + δ_T + δ_R`, where
+
+| term | value |
+| --- | --- |
+| `δ(u)`, `u` not last | −2 (LB1; LC1 with `b'` a singleton), 0 (LC1 with `b'` of ≥ 2 walls) |
+| `δ(u)`, `u` last | −4 (LB1; LC1, `b'` a singleton), −2 (LC1, `b'` of ≥ 2 walls), 0 (LC1 onto the sea edge) |
+| `δ_T`, LB0 / LC0 on `T` of `n` walls | `n ≥ 4`: −6; `n = 3`: −8; `n = 2`: −2 (gap `g ≥ 3`), −4 (`g = 2`, merges into `N`), −6 (`g = 2`, LB0, absorbed by the sea) |
+| `δ_T`, LC1* (`T` a `00` singleton, gap `g ≥ 4`) | `g = 4`: −2 (`N` keeps ≥ 1 wall), −4 (`N` a singleton, deleted); `g = 5`: 0 (merges into `N`), −4 (absorbed); `g ≥ 6`: +2 |
+| `δ_T`, sea turn | 0 |
+| `δ_R` | −2 if `j = 0` and R1 deletes an interior wall, else 0 |
+
+Proof: block bookkeeping, case by case (an LB1 unit turns a `P` singleton worth 4 into a `U` `00`
+singleton worth 2, or deletes it if last; an LC1 unit turns `T` (4) and `b'`'s right wall into a `11`
+(4) and a `00` (2) in `U`; crossed `11` blocks keep `2n + 2`). [ran: `zz5/handcheck.py 14 7`, exact on
+all 47,526 cycles; the only `δ ≥ 0` events are LC1-not-last onto a big block, LC1 onto the sea, and
+LC1* with `g ≥ 5`.]
+
+**Lemma 2 (I).** `ΔI ≤ 1` always (`I ∈ {0, 1}`). In types A and C the first wall `F` moves only if the
+turn touches it (`T = F` or `N = F`, or an absorption); when `δ_T ≥ 0` (LC1*, `g ≥ 5`, `N` a block) `F`
+stays a `00` and stays first, so `ΔI = 0`. Type D: `ΔI = +1` if `F` is `11` (crossed, it becomes `00`),
+`ΔI ≤ 0` if `F` is `00`. Type B: if the last unit is LC1 (onto the sea, or onto `F` a singleton) the
+first wall becomes its `11` result, so `ΔI = −1`.
+
+**Lemma 3 (c).**
+- A, B with `U ≠ ∅`: `Δc = 0`. (`Λ ∈ U` is untouched; if `U` is a single block its left gap is `d + e ≥ 4`
+  before and only grows.)
+- A, B with `U = ∅` (`Λ = u_1`): `+2` if `u_1` is LB1 and `j ≥ 2`; `c(Λ') + 2 ≤ 2` if `u_1` is LB1 and
+  `j = 1` (`Λ'` the rightmost block of `P'`); 0 if `u_1` is LC1 (its `11` result has left gap 2, or ≥ 5
+  once the jumped wall is gone).
+- C, D with R1 inside `U`: `Δc ≤ 0` (`Λ` keeps its class, loses a wall, or vanishes into a `P'` block
+  with `c ≤ 0`; a `11` `Λ` whose `00` neighbour vanishes had `c = 0` and keeps it).
+- C, D with the right sea and `U ≠ ∅` (all `11`): `Λ` is crossed and becomes a `P'` `00` block with the
+  same `n` and left gap `≥ 3`; `Δc ≤ −2` in every case (`n ≥ 2`: −4; `n = 1`: `+2 → 0` at gap 3, `0 → −2`
+  at gap ≥ 4).
+[ran: `zz5/boundary.py 14 7`, every claim on every cycle.]
+
+**Theorem.** From an `Inv` state, a cycle halts, or (A, C) `ΔΦ ≤ 0`, or (B, D) `ΔΦ ≤ −1`.
+
+- C, R1 in `U`: `ΔΦ ≤ δ_T − 2 + ΔI`. `δ_T ≤ −2` gives `≤ −3`; `δ_T ∈ {0, 2}` has `ΔI = 0`, giving `≤ 0`.
+- C, right sea, `U ≠ ∅`: `ΔΦ ≤ δ_T + ΔI − 2 ≤ 0` the same way.
+- C, right sea, `U = ∅` (`Λ = T`), by the turn: LB0 `δ_T ≤ −2`, `c(T) = 0`, `ΔI ≤ 1`, `c(Λ') ≤ 0`: `≤ −1`.
+  LC0 (`c(T) = −4`): `n ≥ 4`, `−6 + 4`; `n = 3`, `−8 + 4` (`T = F` was `00`, so `ΔI ≤ 0`); `n = 2`,
+  `g ≥ 3`: `−2 + 2` (a `11` singleton is created, `c = −2`; `ΔI ≤ 0`); `n = 2`, `g = 2`: `−4 + 4`
+  (merged into the `11` block `N`, `c = 0`). LC1* (`c(T) = −2`): `g = 4` and `N` keeps walls: `−2 + 2`;
+  `N` deleted: `−4 + 0 + 1`; `g ≥ 6`: `+2 − 2` (the new pair has `c = −4`); `g = 5`: `0 − 2`, or the
+  interior empties.
+- D: R1 in `U`: `−2 + ΔI + 0 ≤ −1`. Right sea: `U` is all `11`, so `F` is `11`: `0 + 1 − 2 = −1`.
+- A, `U ≠ ∅`: `ΔΦ ≤ δ(u_j) + δ_T + ΔI ≤ −2 + δ_T + ΔI ≤ 0` (the last unit of an A cycle is never
+  LC1 onto the sea). `U = ∅`: with `u_1` LB1 and `j ≥ 2`, `δ(u_1) = −2` pays the `+2`; with `j = 1`,
+  `ΔΦ = −2 + δ_T + ΔI + c(Λ')`, and `δ_T ∈ {0, 2}` makes `Λ'` a `P` `00` block of ≥ 2 walls (`c = −4`);
+  with `u_1` LC1, `Δc = 0` and the `U ≠ ∅` bound holds.
+- B, `U ≠ ∅`: last unit LB1, `≤ −4 + 1`; LC1, `≤ 0 − 1`. `U = ∅`: `j = 1` LB1 empties the interior;
+  otherwise the `+2` (when `u_1` is LB1) is paid by `δ(u_1) = −2`, leaving `≤ δ(u_j) + ΔI ≤ −1`.
+
+`σ` falls in every A and C cycle: at a fixed `L` each event lowers it (a wall at `p` is removed and
+anything added lies left of `p` with total weight `< 2^p`: LB1, LC1 `2^p → 2^(p−1)`, LC1*
+`2^p → 2^(p−3) + 2^(p−4)`, R2 `2^p → 2^(p−2)`, R1 and the turns' deletions `→ 0`), every A or C cycle has
+a turn, and `L` only rises (absorption, which drops the absorbed walls and halves the rest). So
+`(Φ, σ)` falls lexicographically every cycle until the interior is empty or the run halts. [hand]
+
+The cycles where `Φ` stays put (`zz5/zero.py 13 6`, span 13): C with `U = ∅` and the right sea
+(LC0 `n = 2`; LC1* `g = 4` with `N` keeping walls; LC1* `g ≥ 6`), C with LC1* `g ≥ 6` and `U` all `11`
+or R1 in `U`, and A with LC1* `g ≥ 6` after one LB1. `L` is fixed in all of them, so the tiebreaker
+only has to work at a fixed `L`.
+
+**`Inv` is kept** [hand]: R1 deletes the wall at `x' − 1`; nothing lies at `x' − 2` (the turn region
+ends at least 3 left of `s`, crossed blocks land at least 4 left of the R1 wall); the head reads 0 at
+`x'`, so a wall there is `00`; the R1 wall was interior (or `H`, or the old sea edge after an LC1 jump),
+so `x' ≥ L' + 3`. In cells `Inv` is just "B on a 0 with `1 0` to its left", which any right sweep after
+one of the turns leaves.
+
+**Exit** [hand]: `Φ = 0` exactly when the interior is empty, and then the tape is
+`0* (1 0)^m 0 [B on 0] (1 0)^m' 0*`, row `B, 0` of §13's `N`.
+
+So the wall model's termination is proved by hand; what remains is the Lean (§18).
