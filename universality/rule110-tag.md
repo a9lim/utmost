@@ -128,7 +128,10 @@ has a crisp answer, and it is no.
   at the blank steps by `gB − g − d` per datum, so the datum's phase
   against the blank grid picks the symbol; runs with each class held
   fixed (`fifo.py F 80 228 21,35,21 4 cB0 81 exact`, and the `E4` and `Y`
-  sweeps) show each row of the table.
+  sweeps; `out_fifo.txt`) show each row of the table. The one
+  disagreement is `F` class 80, where the model's `D1` debris meets the
+  receding `F`s in the CA and the run ends clean but two chars short:
+  not isolated, and not a write.
 - **So single-A data write one sustainable symbol into `F` blanks [dead,
   from the two items above].** In the rigid `X` world a fresh char has to
   become 21 or 35; `F` gives 21 only (7 turns into an `X`-killing 63, 77
@@ -151,7 +154,8 @@ has a crisp answer, and it is no.
   class, the lone-Ebar writes in the writer's frame are `d ∈ {7, 21, 63,
   77}`; an `X` datum needs a fresh 35 (or 49, which it turns into 21) for
   a second symbol. `E5`'s `B + Ebar` writes become 63 or 77 for an `X`
-  datum once the `B` has eaten the next one; `G1`'s two lone-Ebar classes
+  datum once the `B` has eaten the next one [hand: the next datum
+  imprints the char to the left first]; `G1`'s two lone-Ebar classes
   give 21 plus a stray `C1`.
 - **The read point can't delete a char [ran, `tag/closure.py`,
   `out_closure.txt`; hand].** The receiver loop `{Ebar, E1–E4, C1–C3, D1,
