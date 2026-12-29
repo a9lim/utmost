@@ -453,10 +453,91 @@ Logs: [`decidability/targets/4x2-structure.md`](../decidability/targets/4x2-stru
   count of defects with an out-of-phase run counted once, which wants an
   automaton that guesses where the clean run ends (Yokoyama's 20 hardest
   reversible cases needed nondeterministic automata for the same move).
+- **Counters by their digits** ([`4x2-counters.md`](../decidability/targets/4x2-counters.md)):
+  a rank whose side automata are refined by a pattern that spells a binary
+  counter's digits (`utmost rank --refine 'A:(.1)*[.].*'`,
+  `'A:(11|0)*[.].*'`) closes the N counters `0LA1RB_1RC0RA_0LD---_1RA1LD`
+  and `0LB---_0LC0RD_1RD1LC_1LA1RB` (`docket4x2/cntrank.py`,
+  `data/4x2-counter-proved.tsv`, `lake build CounterBatch`; `propext`,
+  `Quot.sound`): **136** once folded in (N 50, AT 43, A 32, T 11). The 37
+  category-d T/AT sides left are not counters (visit times are linear on
+  every side; what blocks them is how closely the classes track growth),
+  and the 12 fast A/AT walks are nested counters over arbitrary input. The
+  two N counters left, `---1LB_0LC0RA_0RD1LA_1LC1RD` and
+  `---1LB_1LC0RA_0RD0LA_1LA1RD`, resist about 150 digit patterns, but
+  every sampled run stays within 4 cells left and 2 right of its input, so
+  a potential that never rises and bounds the tape (Yokoyama's shape),
+  then a finite simulation, is the proof to try.
+- **Bigger tail languages** ([`4x2-tails.md`](../decidability/targets/4x2-tails.md)):
+  on three category-c sides the tail language is regular but has 42
+  Nerode classes, past the 14 the T lane's learner reached; computed
+  exactly (a C closure to 34–50 cells) and used as `Extent`'s classes it
+  passes (`docket4x2/tailccert.py`, `data/4x2-tailc-proved.tsv`, `lake
+  build ExtentTailCBatch`, 10 GB; `propext`, `Quot.sound`), 2 new:
+  **134** once folded in (N 50, AT 41, A 32, T 11). Of category c, 2 sides
+  have regular, visit-closed tails that `Extent`'s table still can't keep
+  closed (it checks a second sub-visit on every word of the abstract key,
+  not the words the first leaves), and 7 show no regular language to 46
+  cells (budget-type: the top length bounded by a count of blocks deeper
+  down), which fits a one-counter language. Asking calls only not to raise
+  the measure, with a stop at a nested repeat of (state, word), passes
+  `---0LB_1LC0LC_1LA0RD_1RD1RC` R and `1LB---_0LC0LA_1LA0RD_1RC0RC` R (sound
+  by hand: an infinite chain of non-rising calls repeats a (state, word));
+  not yet a Lean family. On category d the tail languages are tiny (3 to 5
+  classes) and 35 of 37 fail on a sub-visit after unbounded growth.
+- **A bound on space** ([`4x2-span.md`](../decidability/targets/4x2-span.md)):
+  `lean/Utmost/Span.lean` decides by a potential that never rises (side
+  automata from the far end, cell weights at least 1, a number per class),
+  so the tape stays shorter than the start value and a finite run decides
+  (Yokoyama's shape without his ghost automata). The LP over class
+  transitions finds one for the two period-3 counters
+  `---1LB_0LC0RA_0RD1LA_1LC1RD` and `---1LB_1LC0RA_0RD0LA_1LA1RD`, with the
+  last cell and the run of 1s mod 3 as automata (`docket4x2/spancert.py`,
+  `data/4x2-span-proved.tsv`, `lake build SpanBatch`; `propext`,
+  `Quot.sound`): **132** once folded in (N 48, AT 41, A 32, T 11). Their
+  span is not constant (the left grows by `L/2 + 2`), so `Margin` can't
+  take them. Over every word of 4 to 10 cells, 126 of the 136 holes then
+  open escape 200+ cells past the input, 2 grow or bounce, 2 halt in
+  superlinear space, and 4 halt in linear space but have no potential over
+  about 25 automaton shapes (`data/4x2-span-survey.tsv`), so the family
+  reaches little further.
+- **Category d** ([`4x2-catd.md`](../decidability/targets/4x2-catd.md)):
+  no closures. The tail DFAs are exact (closure to 18 cells) on 35 of the
+  37 sides, so the classes are right; what fails is the bound on growth.
+  On `1LA0LB_0LC---_0RA1RD_0RD0RC` R growth is unbounded and a later
+  sub-visit can be on a word as long as its parent's (what falls is the
+  content, not the length). On 17 sides real growth before a later
+  sub-visit is at most 2, but a cycle of keys pumps the table's bound, and
+  no bound stored per key (caps, budgets of either sign, additive weights,
+  an LP over them) carries the link between the first sub-visit's effect
+  and the second's. Crossing sequences grow on 33 of 34, which rules out a
+  measure-free route. What would take them: keys that remember what a
+  growing first visit left, or an induction on word length whose
+  hypothesis includes the growth bound.
+- **Frame patterns** ([`4x2-defects.md`](../decidability/targets/4x2-defects.md)):
+  rank refinements that tell a side automaton whether the last two zeros
+  (or ones) on that side are aligned mod 3 or mod 2 (`Z3L`
+  `A:.*011(111)*01*[0].*` and its mirror, `B3` `A:(.*0)?1(...)*[0]` +
+  `A:[0](...)*1`, `O3`, `B2`/`Z2`), several per `--sweep` try
+  (`docket4x2/dfsweep.py`), rank 20 machines (`data/4x2-defect-proved.tsv`,
+  `lake build DefectBatch`, 156 jobs, 2.9 GB; `propext`, `Quot.sound`), 17
+  new: **115** once folded in (N 43, AT 41, A 20, T 11). No new Rust or
+  Lean: lexicographic levels already let a lower level reset while a higher
+  one falls, and the solver finds doubling levels itself; what the machines
+  lacked was side information. The period-3 counters are exact binary
+  counters on a period-3 frame. Two of the 20 are the holes four entries
+  from the BBB(4) Collatz machine, so neither is a Collatz-like round map.
+  The class-run form (`--certs F --no-search`) counts 18 of the 20 (it
+  skips `1LB---_0RC1LD_0LA1RB_1LC0RC` and `1LB---_1LC1RD_1LA0RC_0LC0RB`,
+  cause unknown); the split form checks all 20. Open closest to a rank:
+  the period-2 defect movers, among them `---1LB_1RC0LD_1LD0RB_0LA0LC`, a run
+  sweeper in coordinates XORed with position parity whose 15-step glider
+  defeats every monotone count of run boundaries.
 - **Next steps:**
-  1. Settle the holes (282 in the class theorem, 138 once the 144 of the
-     refine, counted-run, tail, growth, escape, everywhere and sweep batches
-     and the three restored-search ranks are folded in): the rounds and the bouncers
+  1. Settle the holes (282 in the class theorem, 115 once the 167 of the
+     refine, counted-run, tail, growth, escape, everywhere, sweep, counter,
+     tail-c, span and defect batches and the three restored-search ranks
+     are folded in): the rounds and the bouncers
      whose walk step converts a whole run (a top-run component, a
      shift-rule family), hidden gliders, the sides whose visits never end,
      and the holes in neither group.
@@ -596,6 +677,31 @@ Logs: [`decidability/targets/4x2-structure.md`](../decidability/targets/4x2-stru
     `(4, 4)` and `(3, 7)` keeps Grill Tag, the bit queue or the parity queue
     with halts only near the empty queue; every edit that confines the halts
     loses the queue's information.
+  - *The ends by job* ([`12x2-2x12-design.md`](../universality/12x2-2x12-design.md)):
+    `sep12 = 0LZ1RV_0RU1RW_0RD1RX_1RW0RU_1RB0RK_0LM1LL_0RV1LL_0RB1RA_0RI1RB_1LD1RA_1RZ1RD_1LL1LL`
+    runs upstream's parity queue in 12 states and all 24 entries (60,000
+    commands against the reference) with no halt: its push end is the same
+    operation as a pop of the empty queue, so the halt's lookahead would fire
+    on every push. By job the family costs 25 entries and a halt (register 8,
+    return 4, push walk 6, pop crossing 2, front 2, lookahead 1, the double
+    zeros 2), so a `(12, 2)` table has to break one of those lines. At
+    `(2, 12)` the register and marks of the `(2, 13)` on 1-cells give the far
+    end a Lucas filter of the program (`m AND (k - 1) = 0`), which no known
+    system tolerates.
+  - *A 16-entry design* ([`4x4-design.md`](../universality/4x4-design.md)):
+    PQ54 does 19 jobs and the `(4, 5)` 20, none spare. At `(4, 4)` a
+    delete inside the tape is a shift or a neutral cell `x`, and with `x`
+    fourteen entries are forced, so every register-driven queue table there
+    runs `IPQ44`'s system, whose universality is the open question. At
+    `(6, 3)`/`(3, 6)` the known tables are four entries short.
+  - *Media* ([`v37b-medium.md`](../universality/v37b-medium.md)): in
+    `V37b` and in `N0`, `M1`, `N1`, `M0`, differences between starts are
+    carried along and never multiply. With a power-of-two period (every
+    `(7, 3)` program of those four systems, every `V37b` program not of mean
+    2) or integer growth the carry is finite and the program is a D0L
+    system on finitely many states, so halting is decidable; a halt timed by
+    a collision is dead wherever the queue grows. Open: mean 2 at `(3, 7)`
+    from period 8 on, and irrational growth at odd periods.
   - *No shuttle* ([`no-shuttle.md`](../universality/no-shuttle.md)): a
     machine that doesn't shuttle is a queue machine (which shuttles because
     that is cheapest) or a cellular automaton, whose two backgrounds cost a

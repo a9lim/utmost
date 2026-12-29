@@ -126,6 +126,23 @@ catches encoding edge cases early.
 - [`near-miss.md`](near-miss.md) — One- and two-edit neighbourhoods of the
   near-miss tables at `(12, 2)`, `(7, 3)`, `(4, 4)` and `(3, 7)` against Grill
   Tag, the bit queue and the parity queue, on restricted inputs too: no hit.
+- [`12x2-2x12-design.md`](12x2-2x12-design.md) — The `(13, 2)`'s and the
+  `(2, 13)`'s entries by job; `sep12`, a 12-state parity-queue table with all
+  24 entries and no halt (a separator `0 1` and an exit fix take out state
+  `F`, but the push end is a pop of the empty queue, so a halt costs two
+  states); the family's count of 26 entries; and lead 1 at `(2, 12)` priced
+  (a Lucas filter on the program, no known system tolerates it).
+- [`4x4-design.md`](4x4-design.md) — A 16-entry machine designed for
+  `(4, 4)`: PQ54's and the `(4, 5)`'s entries by job (19 and 20, none
+  spare), why every register-driven queue table at `(4, 4)` runs `IPQ44`'s
+  system, 18 entries at `(6, 3)`/`(3, 6)` (four short), and `R110T35`, a
+  Rule 110 sweep at `(3, 5)` whose `1 0 1` halt is vacuous.
+- [`v37b-medium.md`](v37b-medium.md) — `V37b` and the four `(7, 3)` systems
+  as media: differences are transported and never multiply (a free gas), and
+  with a power-of-two period or integer growth the carry is finite, so those
+  programs are D0L systems on finitely many states and decidable. Open: mean
+  2 at `(3, 7)` (a Burgers-like kicked shear) at period 8 and up, and
+  irrational growth at odd periods.
 - [`grill/`](grill/) — Grill Tag proof notes (`lean-*.md`) and recut logs
   (`recut-*.md`, `system-4x5.md`, `system-5x4.md`, `recut-2x12.md`, `recut-7x3.md`).
 - [`3x8-tag.md`](3x8-tag.md), [`4x5.md`](4x5.md), [`14x2.md`](14x2.md) (§0–6),

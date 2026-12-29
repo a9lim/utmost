@@ -71,6 +71,15 @@ non-default targets in `lakefile.toml`.
   `decidability/docket4x2/walkcert.py` (`Walk.decided`, samples in
   `Decidability/WalkSamples.lean`, all 969 machines of
   `decidability/data/4x2-walk-pass.tsv` in the target `WalkBatch`).
+- `Span.lean` — the span family, a bound on space in place of a bound on
+  time: side automata read each half-tape from its far end, every cell
+  weighs at least 1 (a blank with nothing beyond it 0), each class adds a
+  number, and no step raises the sum, so the tape's length stays below the
+  start value and `Span.decide` runs the machine for
+  `m·n·(n+1)^(2E)` steps (`Span.machineDecidedBy`). Not in the `Utmost`
+  root import, so adding it rebuilds nothing; certificates come from
+  `decidability/docket4x2/spancert.py` (an LP over class transitions), in
+  the target `SpanBatch`.
 
 ### Universality bridges (`Utmost/`)
 
