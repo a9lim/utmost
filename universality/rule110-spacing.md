@@ -31,7 +31,11 @@ as it consumes chars, so the hard-wired queue can't grow.
   and stay stable in triples. Against those, a single `A` at any class
   does what isolated crossings do, except at `(d, L) = (35, 259)` (17.3
   cells, the tightest stable 35). There an `X` datum destroys the pair
-  and three `A`s leave right, plus a `B~w2` going left: a datum tripler.
+  and sends `A + A~w12` right and `B~w2` left. `A~w12` is an `A`-speed
+  object of width 12, not two free `A`s (no superposition matches it),
+  and it splits into two plain `A`s at the next char. So three data
+  cross the rest of a unary tape, which keeps its spacing (checked over
+  three chars): a datum tripler.
   Triples add nothing beyond that pair: all 82 `NEAR` triples contain it,
   and the 200 other `X`-world triples compose. Two `A`s compose from 20
   cells apart. The other disagreements are the clean model predicting
@@ -225,8 +229,9 @@ as it consumes chars, so the hard-wired queue can't grow.
 - **Ebar triples [ran, `triples.py`, `out_triples.txt`; 5,766 runs].**
   Every triple of stable gaps up to 32 cells is stable. 4,346 compose,
   1,338 are `unstable-out`, and 82 are `NEAR`, all containing the
-  `(35, 259)` pair. With `(35, 259)` first and a 21 after it, an `X`
-  datum gives `B~w2` plus three `A`s that cross the third char.
+  `(35, 259)` pair. With `(35, 259)` first and 21s after it, an `X`
+  datum gives `B~w2` plus three plain `A`s that cross every later char
+  (1 or 3 chars, gaps 21–71 cells), the tape's spacing kept.
 - **Close `A` pairs [ran, `apairs.py`, `out_apairs.txt`].** Two `A`s
   against a single char and against six `X`-world pairs: `NEAR` only at
   `g ≤ 60` (20 cells), where the second `A` enters the first collision
