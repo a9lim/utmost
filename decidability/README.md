@@ -158,8 +158,9 @@ The notes in [`targets/`](targets/), in the order the work went:
     [`4x2-counters4.md`](targets/4x2-counters4.md),
     [`4x2-few2.md`](targets/4x2-few2.md),
     [`4x2-family2.md`](targets/4x2-family2.md),
-    [`4x2-bouncers4.md`](targets/4x2-bouncers4.md) and
-    [`4x2-growing.md`](targets/4x2-growing.md).
+    [`4x2-bouncers4.md`](targets/4x2-bouncers4.md),
+    [`4x2-growing.md`](targets/4x2-growing.md) and
+    [`4x2-zigzags.md`](targets/4x2-zigzags.md).
 
 ## `3x+1` machines in the gap (`lean/Decidability/Collatz/`)
 

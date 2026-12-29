@@ -562,8 +562,17 @@ By group (`4x2-holes-groups.tsv`) they are N 18, AT 37, A 11 and T 9.
      Between two growths the head goes deep into the word, so window and
      far-end readers leave every growth step unpaid. Of the other open
      holes, 45 never grow on one side in a halting run, none on both.
-  6. Garbage-eating bouncers (T13, T22, T23) and 7. block bouncers (T3,
-     T16, T25, T26), which need a garbage measure.
+  6. Garbage-eating bouncers (T13, T22, T23)
+     ([`4x2-zigzags.md`](../decidability/targets/4x2-zigzags.md)). On T23
+     `1LB---_1LC0RC_0RD0LA_0RC1RB` and T22 the configurations with no `11`
+     left of the head form a closed set that never halts, and read from
+     the nearest `11` the tape rises lexicographically at every cycle
+     (12,675 and 8,071 of them). T23's tape still grows, but every left
+     turn lands left of where the phase's tape ended (4M turns), which
+     would bound each phase by `2^(length)` cycles; that turn bound is
+     unproved. T22's turns run past it, and T13 has a far-end word that
+     rises at left-end visits.
+  7. Block bouncers (T3, T16, T25, T26), which need a garbage measure.
 - **The clean bouncer** `0LB---_0LC0RD_1LD1LB_1RB1LA` reads as domains of
   `1010…`. A walls measure has to tolerate the two walls that each left-end
   turn makes ([`4x2-bounce.md`](../decidability/targets/4x2-bounce.md),
