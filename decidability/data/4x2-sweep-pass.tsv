@@ -2,48 +2,54 @@
 # (4x2-bouncers.md sections 3, 4, 7); certificates in 4x2-sweep-certs.txt, theorems in 4x2-sweep-proved.tsv
 # (lake build SweepBatch). Columns: machine, group (4x2-holes-groups.tsv), kinds the survey saw (4x2-bouncers-survey.tsv,
 # N only: B bouncer, T translated cycler, H halted everywhere), refinement pattern, search (sweep: --sweep; plain: an
-# ordinary rank), pass, seconds.
----0LB_1LA1LC_1RD1RA_1LA0RC	N	H	A:.*1[0]1.*	sweep	w1	4.3
----0LB_1LA1LC_1RD0LC_1LA0RC	N	H	A:.*1[0]1.*	sweep	w1	4.9
----0LB_1LC1LD_1LA0RD_1RC0LD	N	H	A:.*1[0]1.*	sweep	w1	3.8
----0LB_1RC1LB_1LD0RB_1LA0LD	N	H	A:.*1[0]1.*	sweep	w1	15.5
----1LB_1LA0RC_1RB0LD_1RD1LC	N	T	A:.*1[0]1.*	sweep	w1	3.1
----1LB_1LC1RB_1RD0LB_1RA0RC	N	H	A:.*1[0]1.*	sweep	w1	1.2
----1LB_1RC1LD_0LD0RB_0LA1LC	N	H	A:.*1[0]1.*	sweep	w1	0.7
----1LB_1RC1LD_1LD0RB_0LA0LC	N	H	A:.*1[0]1.*	sweep	w1	0.7
-0LB---_1LC0RD_1RB1LA_1RB0RD	N	B	A:.*1[0]1.*	sweep	w1	9.1
-0LB---_1LC0RD_1RD1LA_1RB0RD	N	B	A:.*1[0]1.*	sweep	w1	21.2
-1LB---_0LC0RD_1RA0LA_1RA1RB	N	B	A:.*1[0]1.*	sweep	w1	28.5
-1LB---_1LC1RB_1RD0LB_1RA0RC	N	B	A:.*1[0]1.*	sweep	w1	11.8
-1LB---_1RC0LD_0RD0RB_1LB1RA	N	T	A:.*1[0]1.*	sweep	w1	23.4
-1LB---_1RC0LD_1RA0RB_1LB0RD	N	B	A:.*1[0]1.*	sweep	w1	0.9
-1LB---_1RC1LB_1LD0RB_1LA0LC	N	B	A:.*1[0]1.*	sweep	w1	13.6
-1LB---_1RC0RC_1LD0RB_1LA0LB	N	BT	A:.*1[0]1.*	sweep	w1	20.4
----1LB_1LC0RB_1LD1LA_1LC1RD	A	-	A:.*1[0]1.*	sweep	w1	4.0
----0LB_1RC1LB_1LD0RB_1LA0LC	N	H	A:.*(01|10)[0](01|10).*	sweep	w2	4.3
----0LB_1RC1LB_1LD0RB_0LA0LC	N	H	A:.*(01|10)[0](01|10).*	sweep	w2	9.6
----1LB_0LC1LA_1LD0RD_1RC1RB	N	B	A:.*(01|10)[0](01|10).*	sweep	w2	26.8
----1LB_1LC0RD_1LA0LB_1RB1LD	N	H	A:.*(01|10)[0](01|10).*	sweep	w2	0.4
----1LB_1RC0LB_1LD0RB_0LA0LC	N	H	A:.*(01|10)[0](01|10).*	sweep	w2	0.8
----1LB_1RC0LD_1LA0RB_1LB1LC	N	B	A:.*(01|10)[0](01|10).*	sweep	w2	3.1
----1LB_1RC0LC_1LA0RD_0LB1RB	N	BL	A:.*(01|10)[0](01|10).*	sweep	w2	8.2
----1LB_1RC1RD_1LB0RB_0LA1LD	N	B	A:.*(01|10)[0](01|10).*	sweep	w2	28.9
----1LB_1RC1RD_1LD0RB_0LA1LD	N	B	A:.*(001|010|100|111)[0](001|010|100|111).*	sweep	w2	36.1
----1LB_1RC1RD_1RD0RB_0LA1LD	N	B	A:.*(001|010|100|111)[0](001|010|100|111).*	sweep	w2	40.4
-0LB---_1LC0RC_0RD0LA_1RB1LD	N	B	A:.*(01|10)[0](01|10).*	sweep	w2	22.8
-0LB---_1LC0RC_0RD1LA_1RB1LD	N	B	A:.*(01|10)[0](01|10).*	sweep	w2	10.6
-0LB---_1LC0RD_1RB0LA_0RC0LD	N	B	A:.*(01|10)[0](01|10).*	sweep	w2	8.7
-0LB---_1LC0RD_1RB0LA_0RC1LD	N	B	A:.*(01|10)[0](01|10).*	sweep	w2	9.9
-0LB---_1RC0LD_0RD0LC_1LA0RB	N	B	A:.*(01|10)[0](01|10).*	sweep	w2	26.4
-1LA0LB_1LC0LD_1RD---_1RA0RC	N	BT	A:.*(01|10)[0](01|10).*	sweep	w2	14.7
-1LA0RB_1RA0LC_1LD---_1LB0RD	N	BT	A:.*(001|010|100|111)[0](001|010|100|111).*	sweep	w2	33.5
-1LA1LB_1RC0LC_0LA0RD_1RB---	N	BT	A:.*(01|10)[0](01|10).*	sweep	w2	3.2
-1LB---_0LC0LB_1RD1RA_0RC1RD	N	BT	A:.*(01|10)[0](01|10).*	sweep	w2	5.0
-1LB---_0LC0RC_0RD0LA_1RB0RA	N	B	A:.*(01|10)[0](01|10).*	sweep	w2	6.8
-1LB---_0LC0RC_0RD0LA_1RB1RA	N	B	A:.*(01|10)[0](01|10).*	sweep	w2	0.9
-1LB---_0LC0RC_0RD0LA_1RB1RC	N	B	A:.*(01|10)[0](01|10).*	sweep	w2	1.6
-1LB---_0RC0LC_0LA0RD_1RB0LD	N	B	A:.*(01|10)[0](01|10).*	sweep	w2	1.6
-1LB---_0LC0RC_0RD0LA_1RB1RD	N	B	A:.*(01|10)[0](01|10).*	sweep	w2	4.0
-1LB---_1RC0LD_1RD0RB_1LB0RA	N	B	A:.*(01|10)[0](01|10).*	sweep	w2	4.0
-1LB---_1RC0LD_0RD1RC_1LA0RD	N	T	A:.*(001|010|100|111)[0](001|010|100|111).*	sweep	w2	40.7
----1LB_1RC1LC_0LD1RD_0RB0LA	A	-	A:.*(01|10)[0](01|10).*	sweep	w2	4.2
+# ordinary rank), pass, seconds. Last column: the list on main
+# (2026-12-28) that already proves the machine, or - if none does.
+---0LB_1LA1LC_1RD1RA_1LA0RC	N	H	A:.*1[0]1.*	sweep	w1	4.3	4x2-everywhere-proved
+---0LB_1LA1LC_1RD0LC_1LA0RC	N	H	A:.*1[0]1.*	sweep	w1	4.9	4x2-everywhere-proved
+---0LB_1LC1LD_1LA0RD_1RC0LD	N	H	A:.*1[0]1.*	sweep	w1	3.8	4x2-everywhere-proved
+---0LB_1RC1LB_1LD0RB_1LA0LD	N	H	A:.*1[0]1.*	sweep	w1	15.5	4x2-everywhere-proved
+---1LB_1LA0RC_1RB0LD_1RD1LC	N	T	A:.*1[0]1.*	sweep	w1	3.1	4x2-everywhere-proved
+---1LB_1LC1RB_1RD0LB_1RA0RC	N	H	A:.*1[0]1.*	sweep	w1	1.2	4x2-everywhere-proved
+---1LB_1RC1LD_0LD0RB_0LA1LC	N	H	A:.*1[0]1.*	sweep	w1	0.7	4x2-everywhere-proved
+---1LB_1RC1LD_1LD0RB_0LA0LC	N	H	A:.*1[0]1.*	sweep	w1	0.7	4x2-everywhere-proved
+0LB---_1LC0RD_1RB1LA_1RB0RD	N	B	A:.*1[0]1.*	sweep	w1	9.1	-
+0LB---_1LC0RD_1RD1LA_1RB0RD	N	B	A:.*1[0]1.*	sweep	w1	21.2	-
+1LB---_0LC0RD_1RA0LA_1RA1RB	N	B	A:.*1[0]1.*	sweep	w1	28.5	-
+1LB---_1LC1RB_1RD0LB_1RA0RC	N	B	A:.*1[0]1.*	sweep	w1	11.8	-
+1LB---_1RC0LD_0RD0RB_1LB1RA	N	T	A:.*1[0]1.*	sweep	w1	23.4	4x2-everywhere-proved
+1LB---_1RC0LD_1RA0RB_1LB0RD	N	B	A:.*1[0]1.*	sweep	w1	0.9	-
+1LB---_1RC1LB_1LD0RB_1LA0LC	N	B	A:.*1[0]1.*	sweep	w1	13.6	-
+1LB---_1RC0RC_1LD0RB_1LA0LB	N	BT	A:.*1[0]1.*	sweep	w1	20.4	-
+---1LB_1LC0RB_1LD1LA_1LC1RD	A	-	A:.*1[0]1.*	sweep	w1	4.0	-
+---0LB_1RC1LB_1LD0RB_1LA0LC	N	H	A:.*(01|10)[0](01|10).*	sweep	w2	4.3	4x2-everywhere-proved
+---0LB_1RC1LB_1LD0RB_0LA0LC	N	H	A:.*(01|10)[0](01|10).*	sweep	w2	9.6	4x2-everywhere-proved
+---1LB_0LC1LA_1LD0RD_1RC1RB	N	B	A:.*(01|10)[0](01|10).*	sweep	w2	26.8	-
+---1LB_1LC0RD_1LA0LB_1RB1LD	N	H	A:.*(01|10)[0](01|10).*	sweep	w2	0.4	4x2-everywhere-proved
+---1LB_1RC0LB_1LD0RB_0LA0LC	N	H	A:.*(01|10)[0](01|10).*	sweep	w2	0.8	4x2-everywhere-proved
+---1LB_1RC0LD_1LA0RB_1LB1LC	N	B	A:.*(01|10)[0](01|10).*	sweep	w2	3.1	-
+---1LB_1RC0LC_1LA0RD_0LB1RB	N	BL	A:.*(01|10)[0](01|10).*	sweep	w2	8.2	-
+---1LB_1RC1RD_1LB0RB_0LA1LD	N	B	A:.*(01|10)[0](01|10).*	sweep	w2	28.9	-
+---1LB_1RC1RD_1LD0RB_0LA1LD	N	B	A:.*(001|010|100|111)[0](001|010|100|111).*	sweep	w2	36.1	-
+---1LB_1RC1RD_1RD0RB_0LA1LD	N	B	A:.*(001|010|100|111)[0](001|010|100|111).*	sweep	w2	40.4	-
+0LB---_1LC0RC_0RD0LA_1RB1LD	N	B	A:.*(01|10)[0](01|10).*	sweep	w2	22.8	-
+0LB---_1LC0RC_0RD1LA_1RB1LD	N	B	A:.*(01|10)[0](01|10).*	sweep	w2	10.6	-
+0LB---_1LC0RD_1RB0LA_0RC0LD	N	B	A:.*(01|10)[0](01|10).*	sweep	w2	8.7	-
+0LB---_1LC0RD_1RB0LA_0RC1LD	N	B	A:.*(01|10)[0](01|10).*	sweep	w2	9.9	-
+0LB---_1RC0LD_0RD0LC_1LA0RB	N	B	A:.*(01|10)[0](01|10).*	sweep	w2	26.4	-
+1LA0LB_1LC0LD_1RD---_1RA0RC	N	BT	A:.*(01|10)[0](01|10).*	sweep	w2	14.7	-
+1LA0RB_1RA0LC_1LD---_1LB0RD	N	BT	A:.*(001|010|100|111)[0](001|010|100|111).*	sweep	w2	33.5	-
+1LA1LB_1RC0LC_0LA0RD_1RB---	N	BT	A:.*(01|10)[0](01|10).*	sweep	w2	3.2	-
+1LB---_0LC0LB_1RD1RA_0RC1RD	N	BT	A:.*(01|10)[0](01|10).*	sweep	w2	5.0	-
+1LB---_0LC0RC_0RD0LA_1RB0RA	N	B	A:.*(01|10)[0](01|10).*	sweep	w2	6.8	-
+1LB---_0LC0RC_0RD0LA_1RB1RA	N	B	A:.*(01|10)[0](01|10).*	sweep	w2	0.9	-
+1LB---_0LC0RC_0RD0LA_1RB1RC	N	B	A:.*(01|10)[0](01|10).*	sweep	w2	1.6	-
+1LB---_0RC0LC_0LA0RD_1RB0LD	N	B	A:.*(01|10)[0](01|10).*	sweep	w2	1.6	-
+1LB---_0LC0RC_0RD0LA_1RB1RD	N	B	A:.*(01|10)[0](01|10).*	sweep	w2	4.0	-
+1LB---_1RC0LD_1RD0RB_1LB0RA	N	B	A:.*(01|10)[0](01|10).*	sweep	w2	4.0	-
+1LB---_1RC0LD_0RD1RC_1LA0RD	N	T	A:.*(001|010|100|111)[0](001|010|100|111).*	sweep	w2	40.7	4x2-everywhere-proved
+---1LB_1RC1LC_0LD1RD_0RB0LA	A	-	A:.*(01|10)[0](01|10).*	sweep	w2	4.2	4x2-escape-proved
+---0LB_0RB0LC_1RD0LA_1RC1LD	N	T	A:.*1[0]1.*	plain	p3	7.4	4x2-everywhere-proved
+0LB---_1LC0LB_1RD0LA_0RC0RD	AT	-	A:.*(01|10)[0](01|10).*	plain	p3	59.5	-
+0LB---_1RC1LB_0LD1RD_1RA0RC	N	CU	A:.*1[0]1.*	plain	p3	4.4	-
+---1LB_0LC0LD_1RD1RC_1LA0RC	A	-	A:.*1[0]1.*	plain	p3	21.0	-
+1LB---_0RC0RA_1RB1LD_1RC0LD	N	CTU	A:.*1[0]1.*	plain	p3	3.4	-

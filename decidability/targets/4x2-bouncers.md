@@ -285,3 +285,33 @@ is that defect count.
   the boundary-guessing count of section 8, which a weighted automaton over ℕ
   expresses as a sum over runs, so the clean bouncers may want what their
   hardest 20 needed.
+
+### 10. Where this leaves the bouncers [ran, kernel]
+
+Pass 3 (jobe, ordinary ranks, one- then two-cell window, 30 s each, over
+the 117 pass-2 misses with at most 300 needed transitions left): 5 more,
+among them two binary counters (section 9).
+
+**49 machines kernel-checked** (`decidability/data/4x2-sweep-certs.txt`,
+`4x2-sweep-proved.tsv`, `4x2-sweep-pass.tsv`; `lake build SweepBatch`, 357
+jobs, about 85 s on the Mac from Utmost's oleans; `#print axioms` on all 49
+`decided` theorems gives `[propext, Quot.sound]`). Each is
+`MachineDecidedBy machine decider` for the whole machine. By group: N 45,
+A 3, AT 1. Patterns: two-cell window 24, one-cell window 21, three-cell
+window 4. Search: 44 sweep ranks (passes 1 and 2), 5 ordinary (pass 3).
+
+Against main's `4x2-holes-left.tsv` (171, after the everywhere batch),
+16 of the 49 are already proved there (15 in `4x2-everywhere-proved.tsv`,
+1 in `4x2-escape-proved.tsv`; the last column of `4x2-sweep-pass.tsv`),
+so **33 are new**: N 30, A 2, AT 1. That leaves 138 (N 52, AT 43, A 32, T 11).
+
+The 52 N holes left, by what the survey saw: translated cyclers only 20,
+bouncers with translated cyclers 16, bouncers 8, halting everywhere 6,
+counters 2. The bouncers left include the two clean archetypes,
+`0LB---_0LC0RD_1LD1LB_1RB1LA` (`(10)^k`) and its kind, whose garbage
+eating (section 8) wants a defect count that the default shapes don't
+reach. The translated-cycler holes (for example
+`0LA1LB_1RC0LC_1LA0RD_1RB---`, 9 left over a 5 x 2 closed set that no
+split or window enlarges) fail on short class cycles whose lumped left
+states hold both halting and running trails, so more classes are needed on
+the left before a rank, which windows on the head's neighbours do not give.
