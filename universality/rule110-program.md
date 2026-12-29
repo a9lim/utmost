@@ -78,3 +78,20 @@ Marks: **[ran]**, **[hand]**, **[read]**, **[lean]**, **[open]**, **[dead]**.
   recedes at about 0.30 (`k = 3`) or 0.26 (`k = 2`). Their separation is
   set by the starting gap (`k = 3`: gaps 60, 200, 300, 500, 800 give 245,
   449, 594, 883, 1329) and drifts by a few percent per 10^4 steps.
+- **Ebars ride on Cook's gun at the distance they were put [ran]**
+  (`program/gunescort.py`, `program/gunarr.py`; the gun from Martínez et
+  al.'s `gun(A, f1_1)` via the wall lane's `compose`, a front lead longer
+  than the run, the wall far right). An `Ebar` placed to the right of the
+  gun is faster than it (`4/15` against `20/77`), but every gun `A` crosses
+  it and delays it, and it locks into the gun's frame: with one `Ebar` at
+  starting gaps 100, 200, 400, 800 its distance from the gun settles at
+  about 245, 476, 557, 940 and stays within ±10 for 30,000 steps. Three
+  `Ebar`s at once (`gunarr.py 200000 20000 11:200 0:300 3:300`, 12 s) sit
+  at 452 ± 7, 680 ± 6 and 1,288 ± 12 from the gun for 200,000 steps (the
+  gun moved 52,000 cells), each independently. This is the mechanism of
+  Martínez et al.'s `gun_n` (the escort is "repeatedly phase-shifted
+  rightward by the gun's A's", per Gemini's reading), but at a distance:
+  the escorts do not dock, and their distances are free (quantized) data.
+  So a finite row can carry a payload of `E`-family material that moves
+  with a perpetual engine for ever and is crossed by one engine `A` every 77
+  steps: a program store that neither drifts nor leaves.
