@@ -109,8 +109,8 @@ is an argument, not a certificate.
 
 M7's glider is M6's with one cell of period: `C:[0]000 1111 0 111 0 1^j 0 1 0`
 for odd j (1, 3, 5, 9, 15 checked by `gtest.py`; even j return), 1 cell per
-127 + 6j steps, reach 15 + 2j/... (15 cells at j = 1, 29 at j = 15), 0s
-behind. The orbit (j = 21) has the same phases as M6's: `1^i 0 [1] 1^(j-i)`,
+127 + 6j steps, reaching 14 + j cells behind the front (15 at j = 1, 29 at
+j = 15), 0s behind. The orbit (j = 21) has the same phases as M6's: `1^i 0 [1] 1^(j-i)`,
 `1^(j-2i) [1] 0^(2i)`, `(10)^i [0] 0^(j-2i)`, `[1] 1^(2i) 0 1 0`, so the same
 starring works: evtc's 2 patterns, literal j = 1, 3, ..., 17 and the starred
 j = 61 orbit, 1,861 patterns, pass `pcheck.py` (to 13: 2 instances leave)
