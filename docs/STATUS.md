@@ -785,6 +785,33 @@ Logs: [`decidability/targets/4x2-structure.md`](../decidability/targets/4x2-stru
     of the open Collatz kind. Gemini leans 85/15 against universality (a
     linear core clocked by its own output, as in self-shrinking LFSRs). So
     the register route at `(4, 4)` looks dead for a `U`.
+  - *A detector for D gliders* ([`rule110-engine.md`](../universality/rule110-engine.md) §2–4):
+    `R110D63 = 0LD1RA2RB_2RA2RA2RC_2LE2RA1RC_0RA1LD2LD_---1RE2RF_1LD0LE2LF`
+    at `(6, 3)` (17 moves and a halt) is `R110F`'s pass and walk with a right
+    end that halts on `eventD`: the row ends `0 1 1` and the run of `1`s
+    ending the next row has `0 0` in front, which a `D` glider makes on
+    reaching the ether's period-7 wall and `A` gliders never do (1,400 of
+    1,400 and 0 of 1,680 in simulation). Unlike `ends101` the event is not
+    forced: 62 of 80 rows never show it in 30,000 to 100,000 steps.
+    `lean/Universality/R110D63.lean` proves `halts_iff` and a `witness :
+    Universal eventD → UniformUTMWitness` (`propext`, `Quot.sound`). The
+    same event fits at `(3, 6)`: `R110D36 =
+    0RA3RA4RB1LA2LA0LB_2LA4RA4RC5LB4RC---_4LC4RA3RC3RA5RA3RB`, exact behind
+    ether (simulation, not Lean). Nothing fits at `(4, 3)`, `(5, 3)`,
+    `(3, 5)` or `(4, 4)` with the extra symbol a `0` cell (exhaustive, with
+    `R110F`'s pass fixed). So `(6, 3)` and `(3, 6)` are `U` if Rule 110 can
+    run a universal system on finite rows whose wall stays ether until the
+    halt and then receives a `D`, which is open.
+  - *Free halts* ([`free-halt.md`](../universality/free-halt.md)): of nine
+    records, eight halt when a state working on a region meets what lies
+    past it because the region is empty; with three or more symbols that
+    entry is idle by default, with two it needs a one-entry state that an
+    invariant keeps reading the other symbol (Madison's `F` is there for a
+    skip, haskallcurry's `P` only for the halt). The fifteen `(6, 2)` 3x+1
+    simulators split their 12 entries 8 + 4 or 9 + 3 between halving and
+    tripling with no one-entry job, and their small-value runs are, read for
+    read, pieces of large-value runs, so each is two or more states from a
+    halt.
   - *A cheaper queue* ([`cheap-queue.md`](../universality/cheap-queue.md)):
     `T12a = 0RA1RV_0RU1RW_0RD1RX_1RW0RU_0LM1LL_1LF1LL_0RU1LL_0RB1RA_0RI1RB_1LL1RA_1RJ1RD_---0RL`
     has 12 states, 23 instructions and a halt, and runs ais523's register with

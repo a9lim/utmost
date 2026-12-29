@@ -126,6 +126,11 @@ catches encoding edge cases early.
 - [`near-miss.md`](near-miss.md) — One- and two-edit neighbourhoods of the
   near-miss tables at `(12, 2)`, `(7, 3)`, `(4, 4)` and `(3, 7)` against Grill
   Tag, the bit queue and the parity queue, on restricted inputs too: no hit.
+- [`free-halt.md`](free-halt.md) — Where a halt entry comes from: nine
+  records read (eight halt when a state working on a region meets what lies
+  past it because the region is empty), nine tricks priced in entries, and
+  the one-short tables measured against them (the fifteen `(6, 2)` 3x+1
+  simulators and `sep12` are each two or more states from a halt).
 - [`cheap-queue.md`](cheap-queue.md) — `T12a`, a 12-state table with a halt
   (23 instructions) that runs ais523's register and a new queue system, CQ:
   the `(13, 2)` without state `P`, the return walk's double-zero repair also
