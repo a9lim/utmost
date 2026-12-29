@@ -1,0 +1,57 @@
+stable tight pairs: 35 [(245, 49), (259, 35), (273, 21), (287, 7), (287, 49), (301, 35), (301, 77), (315, 21), (315, 63), (329, 7), (329, 49), (343, 35), (343, 77), (357, 21), (357, 63), (371, 7), (371, 49), (385, 35), (385, 77), (399, 21), (399, 63), (413, 7), (413, 49), (427, 35), (427, 77), (441, 21), (441, 63), (455, 7), (455, 49), (469, 35), (469, 77), (483, 21), (483, 63), (497, 7), (497, 49)]
+  B    (441,21) class (0, 7)   exhaust B Bbar       data A A Aw12           junk -          all 2 chars kept; displacement L/phi: 432/6 418/20
+  B    (441,21) class (1, 3)   exhaust B Bbar       data A A Aw12           junk -          all 2 chars kept; displacement L/phi: 432/6 418/20
+  B    (455, 7) class (0, 7)   exhaust B Bbar       data A A Aw12           junk -          all 2 chars kept; displacement L/phi: 432/6 418/20
+  B    (455, 7) class (1, 3)   exhaust B Bbar       data A A Aw12           junk -          all 2 chars kept; displacement L/phi: 432/6 418/20
+  B    (483,21) class (0, 7)   exhaust B Bbar       data A A Aw12           junk -          all 2 chars kept; displacement L/phi: 432/6 418/20
+  B    (483,21) class (1, 3)   exhaust B Bbar       data A A Aw12           junk -          all 2 chars kept; displacement L/phi: 432/6 418/20
+  B    (497, 7) class (0, 7)   exhaust B Bbar       data A A Aw12           junk -          all 2 chars kept; displacement L/phi: 432/6 418/20
+  B    (497, 7) class (1, 3)   exhaust B Bbar       data A A Aw12           junk -          all 2 chars kept; displacement L/phi: 432/6 418/20
+seed B: {'broken': 62, 'kept': 8}
+  Bw10 (245,49) class (0, 7)   exhaust -            data Aw12 A A           junk -          all 2 chars kept; displacement L/phi: 0/0 448/14
+  Bw10 (245,49) class (1, 3)   exhaust -            data Aw12 A A           junk -          all 2 chars kept; displacement L/phi: 0/0 448/14
+  Bw10 (259,35) class (0, 7)   exhaust -            data Aw12 A A           junk -          all 2 chars kept; displacement L/phi: 0/0 448/14
+  Bw10 (259,35) class (1, 3)   exhaust -            data Aw12 A A           junk -          all 2 chars kept; displacement L/phi: 0/0 448/14
+  Bw10 (273,21) class (0, 7)   exhaust Bw10         data Aw12 A~w12#15 A A A junk -          all 2 chars kept; displacement L/phi: 346/68 892/68
+  Bw10 (273,21) class (1, 3)   exhaust Bw10         data Aw12 A~w12#15 A A A junk -          all 2 chars kept; displacement L/phi: 346/68 892/68
+  Bw10 (315,21) class (0, 7)   exhaust B            data C~w4#23 A A        junk -          all 2 chars kept; displacement L/phi: 78/60 316/74
+  Bw10 (315,21) class (1, 3)   exhaust B            data C~w4#23 A A        junk -          all 2 chars kept; displacement L/phi: 78/60 316/74
+  Bw10 (399,63) class (0, 7)   exhaust Bw10         data A~w10#24 A A A     junk -          all 2 chars kept; displacement L/phi: 318/54 416/82
+  Bw10 (399,63) class (1, 3)   exhaust Bw10         data A~w10#24 A A A     junk -          all 2 chars kept; displacement L/phi: 318/54 416/82
+  Bw10 (483,63) class (0, 7)   exhaust Bw10         data A~w10#24 A A A     junk -          all 2 chars kept; displacement L/phi: 318/54 416/82
+  Bw10 (483,63) class (1, 3)   exhaust Bw10         data A~w10#24 A A A     junk -          all 2 chars kept; displacement L/phi: 318/54 416/82
+seed Bw10: {'kept': 12, 'broken': 58}
+  P    (343,35) class (1, 3)   exhaust B Bbar       data A A Aw4 A A        junk -          all 2 chars kept; displacement L/phi: 432/6 474/6
+  P    (343,35) class (3, 9)   exhaust B Bbar       data A A Aw4 A A        junk -          all 2 chars kept; displacement L/phi: 432/6 474/6
+  P    (343,35) class (5, 1)   exhaust B Bbar       data A A Aw4 A A        junk -          all 2 chars kept; displacement L/phi: 432/6 474/6
+  P    (357,21) class (1, 3)   exhaust B Bbar       data A A Aw4 A A        junk -          all 2 chars kept; displacement L/phi: 432/6 474/6
+  P    (357,21) class (3, 9)   exhaust B Bbar       data A A Aw4 A A        junk -          all 2 chars kept; displacement L/phi: 432/6 474/6
+  P    (357,21) class (5, 1)   exhaust B Bbar       data A A Aw4 A A        junk -          all 2 chars kept; displacement L/phi: 432/6 474/6
+  P    (385,35) class (1, 3)   exhaust B Bbar       data A A Aw4 A A        junk -          all 2 chars kept; displacement L/phi: 432/6 474/6
+  P    (385,35) class (3, 9)   exhaust B Bbar       data A A Aw4 A A        junk -          all 2 chars kept; displacement L/phi: 432/6 474/6
+  P    (385,35) class (5, 1)   exhaust B Bbar       data A A Aw4 A A        junk -          all 2 chars kept; displacement L/phi: 432/6 474/6
+  P    (399,21) class (1, 3)   exhaust B Bbar       data A A Aw4 A A        junk -          all 2 chars kept; displacement L/phi: 432/6 474/6
+  P    (399,21) class (3, 9)   exhaust B Bbar       data A A Aw4 A A        junk -          all 2 chars kept; displacement L/phi: 432/6 474/6
+  P    (399,21) class (5, 1)   exhaust B Bbar       data A A Aw4 A A        junk -          all 2 chars kept; displacement L/phi: 432/6 474/6
+  P    (427,35) class (1, 3)   exhaust B Bbar       data A A Aw4 A A        junk -          all 2 chars kept; displacement L/phi: 432/6 474/6
+  P    (427,35) class (3, 9)   exhaust B Bbar       data A A Aw4 A A        junk -          all 2 chars kept; displacement L/phi: 432/6 474/6
+  P    (427,35) class (5, 1)   exhaust B Bbar       data A A Aw4 A A        junk -          all 2 chars kept; displacement L/phi: 432/6 474/6
+  P    (441,21) class (1, 3)   exhaust B Bbar       data A A Aw4 A A        junk -          all 2 chars kept; displacement L/phi: 432/6 474/6
+  P    (441,21) class (3, 9)   exhaust B Bbar       data A A Aw4 A A        junk -          all 2 chars kept; displacement L/phi: 432/6 474/6
+  P    (441,21) class (5, 1)   exhaust B Bbar       data A A Aw4 A A        junk -          all 2 chars kept; displacement L/phi: 432/6 474/6
+  P    (469,35) class (1, 3)   exhaust B Bbar       data A A Aw4 A A        junk -          all 2 chars kept; displacement L/phi: 432/6 474/6
+  P    (469,35) class (3, 9)   exhaust B Bbar       data A A Aw4 A A        junk -          all 2 chars kept; displacement L/phi: 432/6 474/6
+  P    (469,35) class (5, 1)   exhaust B Bbar       data A A Aw4 A A        junk -          all 2 chars kept; displacement L/phi: 432/6 474/6
+  P    (483,21) class (1, 3)   exhaust B Bbar       data A A Aw4 A A        junk -          all 2 chars kept; displacement L/phi: 432/6 474/6
+  P    (483,21) class (3, 9)   exhaust B Bbar       data A A Aw4 A A        junk -          all 2 chars kept; displacement L/phi: 432/6 474/6
+  P    (483,21) class (5, 1)   exhaust B Bbar       data A A Aw4 A A        junk -          all 2 chars kept; displacement L/phi: 432/6 474/6
+seed P: {'broken': 186, 'kept': 24}
+Traceback (most recent call last):
+  File "/Users/a9lim/Work/utmost/.claude/worktrees/agent-a42f9318e55400187/universality/scripts/rule110/rom/near.py", line 37, in <module>
+    items, out, c, ncls = tape.run(seed, [(L, d)], 3500, k)
+                          ~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/a9lim/Work/utmost/.claude/worktrees/agent-a42f9318e55400187/universality/scripts/rule110/rom/tape.py", line 79, in run
+    f = slib.Field(items, t0, margin=2 * T + 800, minsep=1)
+  File "/Users/a9lim/Work/utmost/.claude/worktrees/agent-a42f9318e55400187/universality/scripts/rule110/rom/../spacing/slib.py", line 108, in __init__
+    raise ValueError('ether mismatch %s %s' % ((g1, v1), (g2, v2)))
+ValueError: ether mismatch ('Bw10', (1, 66)) ('B', (2, 104))
