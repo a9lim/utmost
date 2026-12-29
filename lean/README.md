@@ -153,6 +153,11 @@ All imported in `Universality.lean` (default build), each providing
   `haskallcurry`'s `(13, 2)` proof, since the queue's universality is that
   proof.
 - `M2N17.lean` — Our `(2, 17)` 2-tag machine (`R17`).
+- `R110.lean` — Rule 110 on finite rows over a 0 background (`R110.next`,
+  checked against Wolfram's table), `R110F` at `(4, 3)` proved exact, and
+  the halting tables `R110H6` at `(6, 3)` and `R110H4` at `(4, 4)`
+  (`halts_iff`). Their `witness`es are conditional: each turns
+  `R110.Universal ends101`, which is open, into a `UniformUTMWitness`.
 - `M3N9.lean` — Kudlek & Rogozhin's `(3, 9)` (`U`).
 - `M5N5.lean` — Neary & Woods's `(5, 5)` (`U`).
 

@@ -138,5 +138,10 @@ catches encoding edge cases early.
   machines shuttle, what Rule 110's backgrounds cost a standard machine,
   `R110F` (Rule 110 on finite configurations, `(4, 3)`) and `R110S`
   (register-fed, `(6, 5)`), Rule 110's left edge as an `A`-glider gun.
+- [`rule110-cook.md`](rule110-cook.md), [`rule110-left.md`](rule110-left.md),
+  [`rule110-wall.md`](rule110-wall.md), [`rule110-halt.md`](rule110-halt.md) —
+  Rule 110 from finite rows: the literature and Cook 2009's compiler as a
+  bench, the left front and its eaters, the passive right wall, and the
+  halting tables at `(6, 3)` and `(4, 4)` (`lean/Universality/R110.lean`).
 - [`scripts/README.md`](scripts/README.md) — Python invariant checks and
   scratch interpreters.

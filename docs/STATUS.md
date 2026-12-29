@@ -563,6 +563,50 @@ Logs: [`decidability/targets/4x2-structure.md`](../decidability/targets/4x2-stru
   needs a division and a multiply pass. A `(15, 11)` machine interpreting
   such functions from the tape is the by-product (`scripts/collatz/gcfutm.py`).
 
+- **Four routes, 2026-12-28, no cell moved:**
+  - *Binary tag* ([`binary-tag.md`](../universality/binary-tag.md)): Neary's
+    and Halava–Salo's binary tag systems, costed against the walls and
+    retired.
+  - *Reversible* ([`reversible.md`](../universality/reversible.md)): a
+    packet construction's garbage has to survive a whole coset of the
+    carry. At `(7, 3)` every coset hit of `N1`, `M0` and `N0` (P up to 12) is
+    an exact vacuum whose command string is never a register length. At
+    `(3, 7)` `V37b` passes at register lengths, but with every program entry
+    at least 2 its words never halt except by a collision of a few growing
+    excitations.
+  - *Near misses* ([`near-miss.md`](../universality/near-miss.md)): no one-
+    or two-entry edit of the near-miss tables at `(12, 2)`, `(7, 3)`,
+    `(4, 4)` and `(3, 7)` keeps Grill Tag, the bit queue or the parity queue
+    with halts only near the empty queue; every edit that confines the halts
+    loses the queue's information.
+  - *No shuttle* ([`no-shuttle.md`](../universality/no-shuttle.md)): a
+    machine that doesn't shuttle is a queue machine (which shuttles because
+    that is cheapest) or a cellular automaton, whose two backgrounds cost a
+    standard machine about 35 entries. By-product: `R110F`, a `(4, 3)` table
+    that runs Rule 110 exactly on finite rows.
+- **Rule 110 from finite rows, 2026-12-28 ([`rule110-cook.md`](../universality/rule110-cook.md), [`rule110-left.md`](../universality/rule110-left.md), [`rule110-wall.md`](../universality/rule110-wall.md), [`rule110-halt.md`](../universality/rule110-halt.md)):**
+  Whether Rule 110 is universal from a finite row on a 0 background is
+  open (esolangs W110, Cook 2004, 2009). If it is, with the halt shown as a
+  row ending `1 0 1` at a period-3 wall, `Universality/R110.lean` gives
+  `UniformUTMWitness`es at `(6, 3)` (`R110H6`) and `(4, 4)` (`R110H4`),
+  13 moves and a halt each, computable on `propext`, `Quot.sound`, from one
+  hypothesis `R110.Universal ends101`; `R110F` is proved exact. Cook's
+  weak construction needs a table stream from the right and ossifiers from
+  the left. The right edge (the fixed rightmost 1) settles to a passive
+  period-7 wall, nothing moving right crosses the tape's `C`s, and the
+  only engine found (Cook's `(77, −20)` gun) walks at 0.26, leaks `B`s that
+  wreck the tape and emits no `E`s: the right side needs a stationary
+  `E`-emitter nobody has seen. The left edge emits Cook's `A^4` plus one
+  `A` every 32 steps, about 7 times too dense; a `000` in the ether becomes
+  a receding eater that thins it, but no chain of eaters lasts, the front's
+  object never ossifies cleanly, and the `Ebar` invisibles of every tape
+  read cross the whole left side. Ossifier gaps are free above a floor,
+  their insides rigid. Halting needs, beyond those, a channel from Cook's
+  halt (at the tape's left end) to the wall. Bench:
+  `scripts/rule110/cook/bench.py` runs Cook 2009's compiler exactly on
+  programs without empty appendants (an empty one, block `L`, breaks at
+  the next leader).
+
 ### Track 3 — Writeup and Rust crate
 
 - **Writeup:** `writeups/frontier.tex` / `frontier.pdf`, live at
