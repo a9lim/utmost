@@ -133,7 +133,7 @@ it costs at least as much as a system already tried there.
 | Margenstern 2013, 11 states, radius 1 | P1 | strongly universal from finite configurations | a fixed point | a sweep carrying two old cells: about 121 states, or 11 states over 121 letters | **[dead]** by size |
 | Lindgren–Nordahl, Albert–Čulík, Smith III, Ollinger–Richard | P1 | periodic backgrounds, or 9 to 40 states | | `no-shuttle.md` §6 | **[dead]** |
 | Rule 110 | P1 | periodic backgrounds; finite rows open | none of its own | `R110F` 12 at `(4, 3)`; the detector is the cost | three running lanes |
-| Wolfram's `(2, 3)` (Smith 2007) | P1, 6 entries | from a non-periodic infinite background | none | a made background needs a lazy generator for a growing non-periodic word (a copy mechanism), a halt needs a detector for a machine that never stops, and the variant that would need is not proved | **[dead]** |
+| Wolfram's `(2, 3)` (Smith 2007) | P1, 6 entries | from a non-periodic infinite background; a finite tape runs a cyclic tag system only for a step count fixed in the encoding, and then the head leaves the region to the right, halted emulation or not **[read]** | none | a made background needs a lazy generator for a growing non-periodic word (a copy mechanism), a halt needs a detector for a machine that never stops, and the variant that would need is not proved; the finite form's exit is a timer, not a halt, since choosing the step count would decide halting | **[dead]** |
 | Langton's ant, turmites | P1 | prediction P-hard; universality from a finite configuration open | none | a vertical move on a folded grid is a walk of unbounded length | **[dead]** |
 | Reversible machines (Morita; Yokoyama 2026: `(4, 38)` ... `(9, 8)`, `(10, 7)`, `(85, 2)`) | P3 | yes | halting state | larger than the irreversible antichain; no new system (they run cyclic tag) | **[dead]** |
 | Semi-Thue, three rules (Matiyasevich–Sénizergues) | — | undecidable termination, nondeterministic | no rule applies | a deterministic strategy is another system, with no proof | **[dead]** |
@@ -147,7 +147,13 @@ What the brief's list became:
 - *Tag systems that halt on the empty word or a halting letter.* The halt
   is free in every convention the literature uses (UT19's page lists four:
   a halting letter expanded, `|w| < 2`, empty with the deletion phase kept,
-  empty with it reset). The program is what costs: P3 or P1.
+  empty with it reset). The program is what costs: P3 or P1. On the
+  register systems the halting convention cannot buy an entry either: the
+  parity queue's groups all end with a push, so "halt at a push on an
+  empty queue" is the same as "halt at a pop on an empty queue", and in
+  `FH73`, `T37PQ` and `sep12` the entry that would read the empty front at
+  a push is the append entry itself, with every entry used in ordinary
+  running (`13x2.md` §6.4 says the same of a halt at the pop that empties the queue) **[hand]**.
 - *Cyclic tag variants.* BCT, Echo, the BIX subsets, Notwise, One-Instruction
   Cyclic Tag (a recoding of CT) and Grill Tag itself. Only Grill Tag is a
   proved two-letter system; the rest need three letters or are unproved.
@@ -180,6 +186,8 @@ Rewriting System, BIX Queue Subset, Acyclic Tag, Fusion Tag, Notwise Cyclic
 Tag, Lag system, Near-Turing machine, Globe, Bitwise Cyclic Tag (with Self
 BCT), Echo Tag, Grill Tag, 2C, UT19, Fading Shout, I/D machine, Delta
 Relay. `U20`'s paper from the prior-art lane's copy (sections 1–4).
+Smith's `(2, 3)` proof (`wolframscience.com/prizes/tm23/TM23Proof.pdf`,
+conjectures 0–4: the finite-step form and its initial conditions).
 
 - **De Mol** (*On the boundaries of solvability and unsolvability in tag
   systems*, EPTCS 1, 2009, arXiv:0906.3329) **[summary]**: `TS(μ, 1)`
@@ -293,8 +301,9 @@ No cell, and the system is unproved anyway.
   (`12x2-2x12-design.md` §4, `grill/recut-7x3.md` §1). Counters and clocks
   give fixed streams, not programmable ones; a rotating program word is a
   queue; `PQ54`'s integrate-then-difference register works only at
-  `(5, 4)` (`register-transfer.md`). `12x2-2x12-ideas.md` lists "a register
-  cheaper than four [states]" as open.
+  `(5, 4)` (`register-transfer.md`: no other cell moves). At `(12, 2)`,
+  `12x2-2x12-ideas.md` leaves open a register cheaper than its four states
+  `U V W X`.
 - **Rule 110 on finite rows** with a halting event a few entries can see
   (the three Rule 110 lanes).
 
@@ -316,4 +325,8 @@ No cell, and the system is unproved anyway.
 - The framing of section 1 (P1/P2/P3) came first; every row of the table
   was then priced against it.
 - `scripts/untried/bix_atfd.py` **[ran]**: `a t fd` = `T`/`Z`, 20,000 of
-  20,000 agree.
+  20,000 agree; both two-command forms equal plain cyclic tag on their
+  productions, 20,000 of 20,000.
+- Smith's `(2, 3)` proof read for its finite initial conditions: the
+  finite form is step-bounded, so its exit is no halt.
+- Nothing fits, so nothing went to `main` by message.
