@@ -9,7 +9,7 @@ The zigzags lane, family 6 of `4x2-triage.md` (the holes outside the `hE` group)
 ```
 
 Marks: [ran] measured, [hand] by inspection or argument, [read], [lean], [open], [dead].
-Scratch: `/private/tmp/claude-501/s/108434598446/scratchpad/zz/`.
+Probe scripts: `../docket4x2/zigzags/` (cited below as `zz/`).
 
 ## Collatz watch
 

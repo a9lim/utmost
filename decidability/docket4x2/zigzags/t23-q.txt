@@ -1,0 +1,20 @@
+sweep rank: 35 transitions, 12 need a strict level
+  level 1: Free strict on 2 of 12 needed
+  level 2: Solved { d: 2, bound: 1 } strict on 1 of 10 needed
+9 transitions left:
+  L (2,A,0,0) -> (2,B,1,1)  e.g. A:11[0]
+  L (2,A,0,1) -> (2,B,1,1)  e.g. A:11[0]1
+  L (2,B,0,1) -> (2,C,0,1)  e.g. B:11[0]1
+  R (2,B,1,1) -> (2,C,1,0)  e.g. B:11[1]1
+  R (2,B,1,1) -> (2,C,1,1)  e.g. B:11[1]1
+  R (2,D,0,1) -> (2,C,1,0)  e.g. D:11[0]1
+  R (2,D,0,1) -> (2,C,1,1)  e.g. D:11[0]1
+  R (2,D,1,0) -> (2,B,0,0)  e.g. D:11[1]
+  R (2,D,1,1) -> (2,B,0,1)  e.g. D:11[1]1
+machine=1LB---_1LC0RC_0RD0LA_0RC1RB side_states=3x2 source=given classes=48 marked=25 transitions=35
+start configurations up to span 6: 496 in the set, 255 halt (slowest 13), 145 enter the set (longest 19)
+  level 1: free d=1 largest entry 3, strict on 13 of 35
+  level 2: solver 2:1 d=2 largest entry 1, strict on 1 of 22
+NO RANK: 2 levels, dimensions [1,2], 159692 conflicts, 1 closed set(s) tried, 3.21s
+9 class transitions are left with no strict level
+error: 1LB---_1LC0RC_0RD0LA_0RC1RB: no rank found
