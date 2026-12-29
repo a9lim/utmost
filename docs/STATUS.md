@@ -192,7 +192,7 @@ finite tape. It rests on `propext` and `Quot.sound`.
     [`4x2-enumeration.md`](../decidability/targets/4x2-enumeration.md)).
   - `M4N2Class` states the class theorem outright once no hole is left.
 
-### Holes closed since the last fold-in: 215 of 282
+### Holes closed since the last fold-in: 216 of 282
 
 Each batch is an emitted library, gitignored under `lean/Generated/`, and
 checked on the Mac by `lake build <Batch>`. Every `_decided` theorem in it
@@ -220,6 +220,7 @@ rests on `propext` and `Quot.sound`. Its machines are listed in
 | `FrontierBatch` | 1 | H5: a rank one of whose levels is the binary counter the machine runs, read by side automata that parse its digits | [`4x2-frontier.md`](../decidability/targets/4x2-frontier.md) |
 | `NarrowBatch` | 3 | Two by ordinary ranks over side automata that parse run lengths by class; one by hand in three rounds | [`4x2-easy.md`](../decidability/targets/4x2-easy.md) |
 | `NestedBatch` | 3 | Nested binary counters: an exempt rank, then the frontier visits as a shift rule or a word recursion that terminates (AT2 by sound abstractions of word endings checked in the kernel) | [`4x2-nested-counter.md`](../decidability/targets/4x2-nested-counter.md) |
+| `Counters4Batch` | 1 | T15, a binary counter, by an ordinary 22-level rank over a hand closed set with nothing exempt; a three-cell left window and LP counter features | [`4x2-counters4.md`](../decidability/targets/4x2-counters4.md) |
 | `Counters3Batch` | 1 | A binary counter that pairs its digits: an ordinary rank over a hand closed set and run-length sides | [`4x2-counters4.md`](../decidability/targets/4x2-counters4.md) |
 | `Few2Batch` | 0 | #15 and #16 reduced to their frontiers' maps (`decided_of_frontier`, `decided_of_frontiers`) | [`4x2-few2.md`](../decidability/targets/4x2-few2.md) |
 | `GlidersBatch` | 0 | T20 and T19 reduced to lemmas on bit lists (`MacroE0`, `MacroE1`; `MacroE`) | [`4x2-gliders2.md`](../decidability/targets/4x2-gliders2.md) |
@@ -235,19 +236,19 @@ rests on `propext` and `Quot.sound`. Its machines are listed in
 | `BinCounterBatch` | 1 | The N binary counter: a rank with blanks exempt, then by hand a glider cycle and an abstract machine on five parts whose lex measure falls each step | [`4x2-bincounter.md`](../decidability/targets/4x2-bincounter.md) |
 | jobe | 3 | The restored search; certificates in `~/scratch/utmost-old/oldrank-certs.txt` | [`4x2-neither.md`](../decidability/targets/4x2-neither.md) |
 
-The batches overlap: the 239 rows of the batch TSVs cover 212 distinct
-holes, and the three from jobe make 215. The fold-in on jobe waits for the
+The batches overlap: the 240 rows of the batch TSVs cover 213 distinct
+holes, and the three from jobe make 216. The fold-in on jobe waits for the
 next free stretch there.
 
-### The 67 left (`data/4x2-holes-left.tsv`)
+### The 66 left (`data/4x2-holes-left.tsv`)
 
-By group (`4x2-holes-groups.tsv`) they are N 13, AT 35, A 11 and T 8.
+By group (`4x2-holes-groups.tsv`) they are N 13, AT 35, A 10 and T 8.
 
 - **Only the frontier** ([`4x2-aside2.md`](../decidability/targets/4x2-aside2.md),
   [`4x2-flat.md`](../decidability/targets/4x2-flat.md)).
   - On 47 holes, a rank goes through over a closed set once the
     configurations at one or both ends of the tape are exempt
-    (`machineDecidedBy_of_rank_exempt`). That is 34 of the 46 A and AT
+    (`machineDecidedBy_of_rank_exempt`). That is 34 of the 45 A and AT
     holes and 13 of the 21 N and T holes. Per machine: `4x2-aside-exempt.tsv`,
     `4x2-nt-exempt.tsv` and
     `4x2-noclosed-exempt.tsv`, with four changes from the triage, glider and
@@ -634,7 +635,7 @@ By group (`4x2-holes-groups.tsv`) they are N 13, AT 35, A 11 and T 8.
   cells pushed onto a tail into plain counts have pumping cycles, so no
   measure of any shape exists on them; the macro lane is keeping that
   context.
-- **The 20 outside that group, by family**
+- **The 19 outside that group, by family**
   ([`4x2-triage.md`](../decidability/targets/4x2-triage.md), read by hand,
   most promising first). Every one is a translated cycler, glider, bouncer
   or binary counter as far as the traces reach.
@@ -675,16 +676,17 @@ By group (`4x2-holes-groups.tsv`) they are N 13, AT 35, A 11 and T 8.
      [`4x2-counters4.md`](../decidability/targets/4x2-counters4.md)).
      T21 `1LB---_0RC0LD_0RD1RC_1LA0LB` is closed in `Counters3Batch` by an
      ordinary rank with nothing exempt (16 levels, 2.9 s), over an
-     eight-pattern hand closed set and run-length sides. T10
-     `0LA1LB_0RC1RB_1LA0RD_0RB---` and T15 `0LB---_1RC0LC_0RD0LA_1LA0RC`
-     are open, each leaving about 125 transitions with no strict level.
-     T15 now has a 145-pattern closed set (a clean counter, a translated
-     cycler, and engines that fall into one), and its leftovers all have
-     junk left of the header: such a counter counts like the clean one
-     until the carry reaches the junk, so a halting run can count through
-     `2^n` steps outside any closed set. Both need a counter level built by
-     hand, over the value since the last break (T15) or the width above
-     the lowest fragile run (T10).
+     eight-pattern hand closed set and run-length sides. T15
+     `0LB---_1RC0LC_0RD0LA_1LA0RC` is closed in `Counters4Batch` the same
+     way (22 levels): 19 from the sweep and two from an LP over hand
+     counter features (per parity, the complement of the digits since the
+     last break and of the segments beyond it; on the right `2^m − 1` by
+     run kind), over sides with a three-cell left window, without which
+     one 18-step halting run shares classes with a counter. T10
+     `0LA1LB_0RC1RB_1LA0RD_0RB---` is open: a lone 1 among its digits is
+     carried two cells up each round trip, clearing what it passes, and
+     the counter features don't see it; it needs the complement below the
+     lowest lone 1, then the climb, then the lone-1 count.
   5. Seven crawlers whose leftovers sit at one right-end word (T1, T4, T5,
      T8, T17, T18, T27) ([`4x2-crawlers.md`](../decidability/targets/4x2-crawlers.md)).
      All are bouncers whose passes crawl, rewriting the tape between a
