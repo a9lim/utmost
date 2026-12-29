@@ -72,3 +72,43 @@ of `Y`, then `round3`, `pass2`/`round2`, `case100`. The one snag: a `cases` on `
 inside a run lemma doesn't rewrite the `flatY (b :: ys)` on the left, so the sweep's run
 lemmas take the rest `r` as a plain list (`sw_t`, `sw_s`) and `sw_step` matches the blocks.
 No `Classical.choice` turned up, so no helper shuffling was needed.
+
+### 3. #6 `1LA0LB_0LC---_0RA1RD_0RD0RC`: visits grow, but a gap potential falls [ran, hand]
+
+`A`: 0 → 1LA, 1 → 0LB. `B`: 0 → 0LC, 1 halts. `C`: 0 → 0RA, 1 → 1RD. `D`: 0 → 0RD,
+1 → 0RC. Closed set: evtc's two patterns, `D:.*[0]` (D runs right over blanks) and `A:[0].*`
+(A runs left over blanks). `A:.*[0]` ranks (6 levels, 2.3 KB); so does the survey's
+`A:.*00[0]` (8 levels), with the same `hE` underneath.
+
+**Visits are not bounded.** Over all words of L cells (C, `v6.c` in the scratchpad), the most
+returns to `A:.*[0]` are 3 at 8-10 cells, 4 at 12-18, 5 at 20-22: the word
+`1010100001010000101000010100` (nearest first) makes 6, one more per `0000101` unit. So `hE`
+needs a measure.
+
+**Gap form.** Write the left word nearest first as gaps `g_1, g_2, …` (the 0s before each 1).
+- The sweep: `A` turns 0s into 1s going left; at a 1 it looks at the next gap: `0` halts,
+  `≥ 2` lets it pass (the 1 and the two 0s after it become `0 1 1`), `1` starts a right walk.
+  No 1 left: the cycler `A:[0].*`.
+- What the sweep leaves on its right is `1^{g_j} 0 1^{g_{j-1}} 0 … 0 1^{g_1+1}`: the gaps
+  again, as runs of 1s.
+- The walk (`D`/`C` right) flips its phase at every 1 and erases every other one; a block of
+  even length is crossed in phase `D` and the separator passed; after an odd block, `C` meets
+  the separator and turns, and a zigzag follows (a short left sweep that restarts the walk
+  one cell on, or for a block of 3 carries on left). At the right end: phase `D` is the
+  cycler `D:.*[0]`, phase `C` is the next visit, two cells right of the last.
+- The visit map, tabulated (`gmap6.py`): `[p, 1, X] → [p', 3, X]` with `X` untouched, where
+  for even gaps `g_i = 2m_i` the image is `[2, 1^{m_1-1}, 2, 1^{m_2-1}, …, 2, 1^{m_j-1}]`; odd
+  gaps pair up through the zigzags (`[g_1 odd, g_2 odd ≥ 5]` visits, `[even, odd]` closes,
+  a gap of 3 sends the sweep on into `X`).
+
+**A potential (LP, then checked).** `lp6b.py`: nonnegative weights on the gap values for which
+every observed visit lowers `Φ = W₁(g_1) + Σ_{i≥2} W(g_i)`. The least such, doubled:
+`W(0) = 0, W(1) = 2, W(2) = W(3) = 0`, `W(g) = g - 2` for even `g ≥ 4`, `g - 4` for odd
+`g ≥ 5`; for the first gap `W₁(0) = 2, W₁(1) = 0`, otherwise the same. `Φ` falls on every
+visit over all words of 16 cells (19,970 visits) and on 20,000 periodic words with chains
+up to 10 visits (25,040 visits), none failing (`pot6.py`, `pot6b.py`). In the even case the
+drop is exact: the `1 → 3` at the end pays 2, and each `2m → 2, 1^{m-1}` trades `2m - 2`
+for `2(m-1)`.
+
+So `hE` for #6 is an induction on `Φ` over the visit map. What a Lean proof needs is the
+visit map itself with its zigzags, which is the bulk; §4 has where that went.
