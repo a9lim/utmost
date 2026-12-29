@@ -619,8 +619,15 @@ checked `j = 1..8` with 50 random `X` each.
 
 ## few8 lane (2026-12-29): what a pass leaves behind, #12 first
 
-Scratch in `/private/tmp/claude-501/s/108434598446/scratchpad/few8/` (copied to
-`decidability/docket4x2/few8/` as they settle).
+Scripts in `../docket4x2/few8/` (`gen.py`/`pmap.py` build tapes from gap lists nearest first;
+`UTMOST=… ` points the rank scripts at a built `utmost`; `c12.txt` is evtc's closed set, seed 1).
+
+**Where this lane ends.** #12 comes down to one claim about tapes with no two adjacent 1s
+(the wall lemma below, checked exhaustively to 20 cells and on random tapes to 400, unproved).
+Two general lemmas carry the rest, both by hand and both checked on 9,288 passes
+(`lemmas.py`): every pass erases a 1 at its lowest cell and leaves everything left of it as it
+was, and leaves no `11` between that cell and the new frontier. The first holds for 30 of the
+69 holes left (`lowcell.py`), #11 among them. Nothing in Lean yet.
 
 ### #12: the left walk is a two-phase transducer on gaps [hand, ran]
 
@@ -671,3 +678,110 @@ cells on random words, `sweep.py`) before the visit.
   left-blank walkers cut) fails for window sides of 4, 6, 8 cells; over the meta tape
   `?^∞ [read cells] _^∞` (`meta.py`, unread cells `?`, never-visited `_`) a 6-cell window fails
   and 10 cells blow past 5M abstract states.
+
+### #12: the right end of a pass is a finite automaton [ran]
+
+Split the tape at the cell `b` that `A` consumes on the way into the third gap (`b = p − 2` for
+a first visit `(g ≥ 2, …)`, `b = p − k − 5` for `(1, k, …)`). Left of `b` is the word `L`
+(`X 1 0^(c−1)`, head `B` at its right end, phase α at gap `c`), the same for a first visit
+`(c, X)` and for every `(1, k, c, X)`. Right of `b` is a short block: `R = 001` for a first
+visit, `R_k = 0 0 1^(k+2) 0 1` for odd `k`. The head enters `R` only by a right move (state `B`
+or `D`) and leaves it by a left move; between those `R` is a finite system, so a pass is `L`
+(a transducer from exit states to entry states) against an automaton on `R` (`rauto.py`):
+
+- `R = 001`, four states: `001 →C 101`; `101 –B→ B 111`, `101 –D→ A 011`; `011 →C 111`;
+  `111 –B→` the right-runner, `111 –D→` the visit `(1, z, …)`, `z` the zeros at `L`'s right end.
+- `R_1`, twelve states; `R_3`, 21; `R_5`, 42; `R_7`, 85. Every visit they make is the glider
+  `(1, 2, …)` or `(1, 1, …)`: `R_1` makes `(1, 2, …)`, `(1, 1, 2 + z, …)`, `(1, 1, 1, z, …)`.
+- Every visit is one cell right of the one before (the near part a visit leaves has the
+  length of `R`, plus one), and so is the even rewrite's.
+
+So after the second visit every non-glider visit is `(1, 1, …)`, and the protocol with `L` is
+at most a dozen entries a pass. What `L` answers is the hard part: the first answer can go 110
+cells deep, the second 58 (`lproto.py`).
+
+### #12: a narrower exemption, with refined sides [ran]
+
+The narrow lane's floor was `B:.*01[0]` (every visit) because it had no `--refine`. With the
+side automata refined by four visit patterns the rank needs only `(1, 1, ≥1, …)` and
+`(1, 5, ≥1, …)` exempt:
+
+```bash
+python3 ../docket4x2/evtc.py 0LB---_1LC0RD_1LB0LA_1LC1RB > c12.txt
+utmost rank 0LB---_1LC0RD_1LB0LA_1LC1RB --sweep --closed @c12.txt \
+  --exempt 'B:.*(010101|0100000101)[0]' \
+  --refine 'B:.*00101[0]' --refine 'B:.*110101[0]' --refine 'B:.*0010101[0]' --refine 'B:.*1010101[0]'
+                                                     # 9 levels, 0.3 s
+utmost rank … --exempt 'B:.*10(00)*101[0]' --refine 'B:.*00101[0]'   # every (1, odd), 10 levels
+```
+
+The four refines are minimal for that exemption (`minref.py`). `(1, 3, …)` and the first
+visits `(g ≥ 2, …)` need no exemption. The search is not monotone: adding a further exempt
+pattern (`B:.*11.*01[0]`) or a refine for it loses the rank. The greedy narrowing
+(`greedy.py`) splits `(1, 1, …)` into every context and drops none, so it stays exempt whole.
+This narrows `hE` without changing what it needs, since the argument below treats all visits
+alike; it matters to a class-graph proof in the style of few6's #1.
+
+### #12: every pass erases a 1 at its lowest cell, and leaves isolated 1s [hand, ran]
+
+Two facts about the table: **every transition on 0 moves left** (`A0`, `B0`, `C0`, `D0`), and
+`D` is entered only by a right move (`B1 → 0RD`). So every right move reads a 1, and the right
+moves are `B1 → 0RD` and `D1 → 1RB`.
+
+*Lowest cell.* Take any stretch of the run that starts and ends right of its lowest cell `lo`.
+The head comes to `lo` by a left move, so in `A`, `B` or `C`, and has to leave to the right, so
+it is in `B` reading 1: it writes 0. Coming back later it would read that 0 and move left of
+`lo`. So `lo` is visited once, goes 1 → 0, and nothing left of `lo` is read. Between two visits
+the leftmost changed cell is `lo` and it falls 1 → 0: the tape read from its left end falls
+lexicographically at every visit (`lexd.py`, every pair of visits seen).
+
+*Isolated 1s.* The head ends right of every cell in `[lo, p')`, so it leaves each of them for
+the last time by a right move, in order. If it leaves `x` in `D` (writing 1) it is at `x + 1` in
+`B` and never again at `x`; `B` there must read 1 (`B0` moves left), writes 0, and any later
+arrival would read 0 and move left onto `x`. So a 1 left behind is followed by a 0, and the
+region from `lo` to the new frontier has no `11` and starts with the 0 at `lo`.
+
+### #12: what is left, the wall lemma on isolated-1 tapes [ran, open]
+
+**Wall lemma.** Let `T` have no `11` and end in `0 1` (the visit shape). From
+`B` on the blank right of `… 0 T`, the run either reaches the 0 left of `T` or enters the closed
+set (or halts), possibly after further visits.
+
+The wall lemma gives #12. Take a chain of visits that never settles, and let `lo_i` be the
+lowest cell of pass `i`. After pass `i` the tape is `U 0 T_i` with `T_i` isolated-1 (above),
+and the run reads nothing of `U` until it reaches the 0, so the wall lemma (read with `U`
+arbitrary) sends some later pass `j` below it: `lo_j < lo_i`. Repeating gives a strictly
+falling sequence of `lo`s. Every `lo` holds a 1 when it is reached, and the leftmost 1 never
+moves left (nothing left of `lo` changes), so the sequence is bounded below. Contradiction.
+With `U` blank the lemma says every visit whose whole word is isolated-1 settles, since past
+the 0 the head is on blanks with blank to its left, which is in the closed set.
+
+Checks (`wall2.py`, `wall3.py`): every isolated-1 `T` to 20 cells ending `0101` and to 18 ending
+`01` (outcomes: the wall, the glider, the right-runner, never a fourth visit), and 8,000 random
+isolated-1 `T` to 400 cells. Some do return first (`T = 101010001000101`, 170 of 17,709), always
+to `(1, 1, 1, 2, 1, 2, g ≥ 2, …)` (`isodepth.py`), and the pass from there reaches the wall or
+the glider. Without the isolated-1 condition the lemma is false (1,720 of 6,763 tapes to 16
+cells return to a non-glider visit first), so the condition is doing the work. Data on real
+chains agrees: every pass that returns to a non-glider visit goes at least as deep as the pass
+before it (`lodesc.py`, 116 of 116; the exceptions all end in the glider or the right-runner).
+
+Routes to the wall lemma [open]: (a) a hand proof of the left walk over gaps `≥ 1` (no gap 0
+means no halts in the walk, turns at α-odd `≥ 3` or β-even, then the cascade), (b) a rank over
+the reachable set from isolated-1 visits, which `utmost rank` cannot express as is: it ranks
+every configuration, and exempting visits with a `11` loses the rank (above). It needs a
+"start set" `S` (closed under the machine except into settled) with the complement exempt, and
+`Rank.reaches_of_exempt` with `stop = settled ∨ ¬S` gives the Lean side; `S`'s closure is a
+new check.
+
+### For the tooling lanes: the lowest-cell descent
+
+The first lemma needs only this of a table (left version): every state entered by a left move
+has its 0-transition moving left (or halting) and its 1-transition, if it moves right, writing
+0. The mirror for passes to the right swaps the sides. `lowcell.py` finds it on one side for 30
+of the 69 holes left (13 left, 17 right), #12, #11, both T20 tables and
+`1LB---_1LC0RD_0LB1LA_1RB0RB` among them; #1 and #5 fail it. Where it holds, any stretch of the
+run that starts and ends inside its extreme cell erases a 1 there and reads nothing beyond, so
+visit chains fall in the lexicographic order read from the far end, and a chain is finite as
+soon as the passes keep coming back below a fixed cell. The second lemma (what the last
+departures leave behind) is a small automaton over the right-moving transitions and could be
+computed per machine the same way; for #12 it is "no `11`".
