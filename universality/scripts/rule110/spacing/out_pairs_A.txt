@@ -1,0 +1,584 @@
+# packet A, classes [10, 24, 38, 52, 66, 80]
+ 7    35    2.3  -  not-a-pair interacts: 
+ 7    77    5.1  -  not-a-pair interacts: Ebar~w0#5:14
+ 7   119    7.9  -  not-a-pair interacts: Ebar~w0#6:56
+ 7   161   10.7  -  not-a-pair interacts: B~w2#7@0 A+302 A+144
+ 7   203   13.5  -  not-a-pair interacts: Bbar~w10#8@14 F@54 C2@9
+ 7   245   16.3  -  not-a-pair interacts: Ebar~w0#5:14
+ 7   287   19.1 10  unstable-out Ebar:288 C1@7 A~w12#9+386 A+112   [clean: Ebar:78 Ebar:141 A+98]
+ 7   287   19.1 24  same         Ebar:-62 Ebar:365 A+56
+ 7   287   19.1 38  same         Ebar~w6#10:-146
+ 7   287   19.1 52  same         Ebar~w6#11:-34
+ 7   287   19.1 66  same         ?w0 A+98
+ 7   287   19.1 80  unstable-out Ebar:288 C1@7 A~w12#9+372 A+98   [clean: Ebar:78 Ebar:141 A+84]
+ 7   329   21.9 10  unstable-out B~w10#12@0 A~w4#13+320 A+224   [clean: Ebar:78 Ebar:183 A+98]
+ 7   329   21.9 24  same         Ebar:-62 Ebar:407 A+56
+ 7   329   21.9 38  same         Ebar~w6#14:-104
+ 7   329   21.9 52  same         Ebar~w6#15:8
+ 7   329   21.9 66  same         Ebar:-146 Ebar:407 A+98
+ 7   329   21.9 80  unstable-out B~w10#12@0 A~w4#13+306 A+210   [clean: Ebar:78 Ebar:183 A+84]
+ 7   371   24.7 10  unstable-out A+140   [clean: Ebar:78 Ebar:225 A+98]
+ 7   371   24.7 24  same         Ebar:-62 Ebar:449 A+56
+ 7   371   24.7 38  same         ?w6
+ 7   371   24.7 52  same         ?w6
+ 7   371   24.7 66  same         Ebar:-146 Ebar:449 A+98
+ 7   371   24.7 80  unstable-out A+126   [clean: Ebar:78 Ebar:225 A+84]
+ 7   413   27.5 10  unstable-out A+140   [clean: Ebar:78 Ebar:267 A+98]
+ 7   413   27.5 24  same         Ebar:-62 Ebar:491 A+56
+ 7   413   27.5 38  same         ?w6
+ 7   413   27.5 52  same         ?w6
+ 7   413   27.5 66  same         Ebar:-146 Ebar:491 A+98
+ 7   413   27.5 80  unstable-out A+126   [clean: Ebar:78 Ebar:267 A+84]
+ 7   455   30.3 10  unstable-out Ebar~w0#16:288 A+98   [clean: Ebar:78 Ebar:309 A+98]
+ 7   455   30.3 24  same         Ebar:-62 Ebar:533 A+56
+ 7   455   30.3 38  same         E2:8 Ebar:455
+ 7   455   30.3 52  same         ?w6
+ 7   455   30.3 66  same         Ebar:-146 Ebar:533 A+98
+ 7   455   30.3 80  unstable-out Ebar~w0#16:288 A+84   [clean: Ebar:78 Ebar:309 A+84]
+ 7   497   33.1 10  unstable-out B~w10#12@0 Bbar~w8#17@40 F@44 C1@13 A+98   [clean: Ebar:78 Ebar:351 A+98]
+ 7   497   33.1 24  same         Ebar:-62 Ebar:575 A+56
+ 7   497   33.1 38  same         E2:8 Ebar:497
+ 7   497   33.1 52  same         E2:36 Ebar:497
+ 7   497   33.1 66  same         Ebar:-146 Ebar:575 A+98
+ 7   497   33.1 80  unstable-out B~w10#12@0 Bbar~w8#17@26 F@30 C1@13 A+84   [clean: Ebar:78 Ebar:351 A+84]
+ 7   539   35.9 10  same         ?w0 A+98
+ 7   539   35.9 24  same         Ebar:-62 Ebar:617 A+56
+ 7   539   35.9 38  same         E2:8 Ebar:539
+ 7   539   35.9 52  same         E2:36 Ebar:539
+ 7   539   35.9 66  same         Ebar:-146 Ebar:617 A+98
+ 7   539   35.9 80  same         ?w0 A+84
+ 7   581   38.7 10  same         ?w0 A+98
+ 7   581   38.7 24  same         Ebar:-62 Ebar:659 A+56
+ 7   581   38.7 38  same         E2:8 Ebar:581
+ 7   581   38.7 52  same         E2:36 Ebar:581
+ 7   581   38.7 66  same         Ebar:-146 Ebar:659 A+98
+ 7   581   38.7 80  same         ?w0 A+84
+ 7   623   41.5 10  same         ?w0 A+98
+ 7   623   41.5 24  same         Ebar:-62 Ebar:701 A+56
+ 7   623   41.5 38  same         E2:8 Ebar:623
+ 7   623   41.5 52  same         E2:36 Ebar:623
+ 7   623   41.5 66  same         Ebar:-146 Ebar:701 A+98
+ 7   623   41.5 80  same         ?w0 A+84
+ 7   665   44.3 10  same         ?w0 A+98
+ 7   665   44.3 24  same         Ebar:-62 Ebar:743 A+56
+ 7   665   44.3 38  same         E2:8 Ebar:665
+ 7   665   44.3 52  same         E2:36 Ebar:665
+ 7   665   44.3 66  same         Ebar:-146 Ebar:743 A+98
+ 7   665   44.3 80  same         ?w0 A+84
+ 7   707   47.1 10  same         ?w0 A+98
+ 7   707   47.1 24  same         Ebar:-62 Ebar:785 A+56
+ 7   707   47.1 38  same         E2:8 Ebar:707
+ 7   707   47.1 52  same         E2:36 Ebar:707
+ 7   707   47.1 66  same         Ebar:-146 Ebar:785 A+98
+ 7   707   47.1 80  same         ?w0 A+84
+ 7   749   49.9 10  same         Ebar:78 Ebar:603 A+98
+ 7   749   49.9 24  same         Ebar:-62 Ebar:827 A+56
+ 7   749   49.9 38  same         E2:8 Ebar:749
+ 7   749   49.9 52  same         E2:36 Ebar:749
+ 7   749   49.9 66  same         Ebar:-146 Ebar:827 A+98
+ 7   749   49.9 80  same         Ebar:78 Ebar:603 A+84
+ 7   791   52.7 10  same         Ebar:78 Ebar:645 A+98
+ 7   791   52.7 24  same         Ebar:-62 Ebar:869 A+56
+ 7   791   52.7 38  same         E2:8 Ebar:791
+ 7   791   52.7 52  same         E2:36 Ebar:791
+ 7   791   52.7 66  same         Ebar:-146 Ebar:869 A+98
+ 7   791   52.7 80  same         Ebar:78 Ebar:645 A+84
+ 7   833   55.5 10  same         Ebar:78 Ebar:687 A+98
+ 7   833   55.5 24  same         Ebar:-62 Ebar:911 A+56
+ 7   833   55.5 38  same         E2:8 Ebar:833
+ 7   833   55.5 52  same         E2:36 Ebar:833
+ 7   833   55.5 66  same         Ebar:-146 Ebar:911 A+98
+ 7   833   55.5 80  same         Ebar:78 Ebar:687 A+84
+ 7   875   58.3 10  same         Ebar:78 Ebar:729 A+98
+ 7   875   58.3 24  same         Ebar:-62 Ebar:953 A+56
+ 7   875   58.3 38  same         E2:8 Ebar:875
+ 7   875   58.3 52  same         E2:36 Ebar:875
+ 7   875   58.3 66  same         Ebar:-146 Ebar:953 A+98
+ 7   875   58.3 80  same         Ebar:78 Ebar:729 A+84
+21    21    1.4  -  not-a-pair overlap
+21    63    4.2  -  not-a-pair interacts: B~w2#7@0 B~w10#12@8 A~w4#13+776 A+680 A+158
+21   105    7.0  -  not-a-pair interacts: 
+21   147    9.8  -  not-a-pair interacts: 
+21   189   12.6  -  not-a-pair interacts: B~w2#7@0 A+484 A+298
+21   231   15.4  -  not-a-pair interacts: B~w2#7@0 A+470 A+312
+21   273   18.2 10  same         Ebar~w0#16:92 A+56
+21   273   18.2 24  same         Ebar~w0#16:-48 A+42
+21   273   18.2 38  same         Ebar~w6#18:8
+21   273   18.2 52  unstable-out E1:64 F@69   [clean: E2:36 Ebar:273]
+21   273   18.2 66  same         ?w0 A+84
+21   273   18.2 80  same         Ebar~w0#16:92 A+42
+21   315   21.0 10  same         Ebar~w0#6:120 A+56
+21   315   21.0 24  same         Ebar~w0#6:-20 A+42
+21   315   21.0 38  same         Ebar~w6#19:-6
+21   315   21.0 52  same         Ebar~w6#10:-118
+21   315   21.0 66  same         ?w0 A+84
+21   315   21.0 80  same         Ebar~w0#6:120 A+42
+21   357   23.8 10  same         ?w0 A+56
+21   357   23.8 24  same         ?w0 A+42
+21   357   23.8 38  same         ?w6
+21   357   23.8 52  same         Ebar~w6#14:-76
+21   357   23.8 66  same         Ebar:-146 Ebar:295 A+84
+21   357   23.8 80  same         Ebar:78 Ebar:435 A+42
+21   399   26.6 10  same         ?w0 A+56
+21   399   26.6 24  same         ?w0 A+42
+21   399   26.6 38  same         ?w6
+21   399   26.6 52  same         ?w6
+21   399   26.6 66  same         Ebar:-146 Ebar:337 A+84
+21   399   26.6 80  same         Ebar:78 Ebar:477 A+42
+21   441   29.4 10  same         Ebar:78 Ebar:519 A+56
+21   441   29.4 24  same         ?w0 A+42
+21   441   29.4 38  same         ?w6
+21   441   29.4 52  same         ?w6
+21   441   29.4 66  same         Ebar:-146 Ebar:379 A+84
+21   441   29.4 80  same         Ebar:78 Ebar:519 A+42
+21   483   32.2 10  same         Ebar:78 Ebar:561 A+56
+21   483   32.2 24  same         ?w0 A+42
+21   483   32.2 38  same         ?w6
+21   483   32.2 52  same         E2:36 Ebar:483
+21   483   32.2 66  same         Ebar:-146 Ebar:421 A+84
+21   483   32.2 80  same         Ebar:78 Ebar:561 A+42
+21   525   35.0 10  same         Ebar:78 Ebar:603 A+56
+21   525   35.0 24  same         ?w0 A+42
+21   525   35.0 38  same         E2:8 Ebar:525
+21   525   35.0 52  same         E2:36 Ebar:525
+21   525   35.0 66  same         Ebar:-146 Ebar:463 A+84
+21   525   35.0 80  same         Ebar:78 Ebar:603 A+42
+21   567   37.8 10  same         Ebar:78 Ebar:645 A+56
+21   567   37.8 24  same         Ebar:-62 Ebar:505 A+42
+21   567   37.8 38  same         E2:8 Ebar:567
+21   567   37.8 52  same         E2:36 Ebar:567
+21   567   37.8 66  same         Ebar:-146 Ebar:505 A+84
+21   567   37.8 80  same         Ebar:78 Ebar:645 A+42
+21   609   40.6 10  same         Ebar:78 Ebar:687 A+56
+21   609   40.6 24  same         Ebar:-62 Ebar:547 A+42
+21   609   40.6 38  same         E2:8 Ebar:609
+21   609   40.6 52  same         E2:36 Ebar:609
+21   609   40.6 66  same         Ebar:-146 Ebar:547 A+84
+21   609   40.6 80  same         Ebar:78 Ebar:687 A+42
+21   651   43.4 10  same         Ebar:78 Ebar:729 A+56
+21   651   43.4 24  same         Ebar:-62 Ebar:589 A+42
+21   651   43.4 38  same         E2:8 Ebar:651
+21   651   43.4 52  same         E2:36 Ebar:651
+21   651   43.4 66  same         Ebar:-146 Ebar:589 A+84
+21   651   43.4 80  same         Ebar:78 Ebar:729 A+42
+21   693   46.2 10  same         Ebar:78 Ebar:771 A+56
+21   693   46.2 24  same         Ebar:-62 Ebar:631 A+42
+21   693   46.2 38  same         E2:8 Ebar:693
+21   693   46.2 52  same         E2:36 Ebar:693
+21   693   46.2 66  same         Ebar:-146 Ebar:631 A+84
+21   693   46.2 80  same         Ebar:78 Ebar:771 A+42
+21   735   49.0 10  same         Ebar:78 Ebar:813 A+56
+21   735   49.0 24  same         Ebar:-62 Ebar:673 A+42
+21   735   49.0 38  same         E2:8 Ebar:735
+21   735   49.0 52  same         E2:36 Ebar:735
+21   735   49.0 66  same         Ebar:-146 Ebar:673 A+84
+21   735   49.0 80  same         Ebar:78 Ebar:813 A+42
+21   777   51.8 10  same         Ebar:78 Ebar:855 A+56
+21   777   51.8 24  same         Ebar:-62 Ebar:715 A+42
+21   777   51.8 38  same         E2:8 Ebar:777
+21   777   51.8 52  same         E2:36 Ebar:777
+21   777   51.8 66  same         Ebar:-146 Ebar:715 A+84
+21   777   51.8 80  same         Ebar:78 Ebar:855 A+42
+21   819   54.6 10  same         Ebar:78 Ebar:897 A+56
+21   819   54.6 24  same         Ebar:-62 Ebar:757 A+42
+21   819   54.6 38  same         E2:8 Ebar:819
+21   819   54.6 52  same         E2:36 Ebar:819
+21   819   54.6 66  same         Ebar:-146 Ebar:757 A+84
+21   819   54.6 80  same         Ebar:78 Ebar:897 A+42
+21   861   57.4 10  same         Ebar:78 Ebar:939 A+56
+21   861   57.4 24  same         Ebar:-62 Ebar:799 A+42
+21   861   57.4 38  same         E2:8 Ebar:861
+21   861   57.4 52  same         E2:36 Ebar:861
+21   861   57.4 66  same         Ebar:-146 Ebar:799 A+84
+21   861   57.4 80  same         Ebar:78 Ebar:939 A+42
+35     7    0.5  -  not-a-pair interacts: Ebar~w0#20:42
+35    49    3.3  -  not-a-pair interacts: B~w2#7@0 A+736 A+550
+35    91    6.1  -  not-a-pair interacts: Ebar~w0#21:-168
+35   133    8.9  -  not-a-pair interacts: Ebar~w0#22:-168
+35   175   11.7  -  not-a-pair interacts: E1:140 C1@13
+35   217   14.5  -  not-a-pair interacts: B~w2#7@0 A+386 A+228
+35   259   17.3 10  NEAR         B~w2#7@0 A+190 A~w12#23+116   [clean: Ebar:78 Ebar:337 A+70]
+35   259   17.3 24  same         Ebar~w6#24:-62
+35   259   17.3 38  same         Ebar~w6#11:-62
+35   259   17.3 52  unstable-out E1:64 F@83   [clean: E2:36 Ebar:259]
+35   259   17.3 66  same         ?w6
+35   259   17.3 80  NEAR         B~w2#7@0 A+176 A~w12#23+102   [clean: Ebar:78 Ebar:337 A+56]
+35   301   20.1 10  same         Ebar~w0#25:-34 A+70
+35   301   20.1 24  same         ?w6
+35   301   20.1 38  same         Ebar~w6#15:-20
+35   301   20.1 52  same         Ebar~w6#18:36
+35   301   20.1 66  same         ?w6
+35   301   20.1 80  same         Ebar~w0#25:-34 A+56
+35   343   22.9 10  same         ?w0 A+70
+35   343   22.9 24  same         Ebar:-62 E2:351
+35   343   22.9 38  same         ?w6
+35   343   22.9 52  same         Ebar~w6#19:22
+35   343   22.9 66  same         Ebar:-146 E2:351
+35   343   22.9 80  same         ?w0 A+56
+35   385   25.7 10  same         ?w0 A+70
+35   385   25.7 24  same         Ebar:-62 E2:393
+35   385   25.7 38  same         ?w6
+35   385   25.7 52  same         ?w6
+35   385   25.7 66  same         Ebar:-146 E2:393
+35   385   25.7 80  same         Ebar:78 Ebar:463 A+56
+35   427   28.5 10  same         Ebar:78 Ebar:505 A+70
+35   427   28.5 24  same         Ebar:-62 E2:435
+35   427   28.5 38  same         ?w6
+35   427   28.5 52  same         ?w6
+35   427   28.5 66  same         Ebar:-146 E2:435
+35   427   28.5 80  same         Ebar:78 Ebar:505 A+56
+35   469   31.3 10  same         Ebar:78 Ebar:547 A+70
+35   469   31.3 24  same         Ebar:-62 E2:477
+35   469   31.3 38  same         E2:8 Ebar:469
+35   469   31.3 52  same         E2:36 Ebar:469
+35   469   31.3 66  same         Ebar:-146 E2:477
+35   469   31.3 80  same         Ebar:78 Ebar:547 A+56
+35   511   34.1 10  same         Ebar:78 Ebar:589 A+70
+35   511   34.1 24  same         Ebar:-62 E2:519
+35   511   34.1 38  same         E2:8 Ebar:511
+35   511   34.1 52  same         E2:36 Ebar:511
+35   511   34.1 66  same         Ebar:-146 E2:519
+35   511   34.1 80  same         Ebar:78 Ebar:589 A+56
+35   553   36.9 10  same         Ebar:78 Ebar:631 A+70
+35   553   36.9 24  same         Ebar:-62 E2:561
+35   553   36.9 38  same         E2:8 Ebar:553
+35   553   36.9 52  same         E2:36 Ebar:553
+35   553   36.9 66  same         Ebar:-146 E2:561
+35   553   36.9 80  same         Ebar:78 Ebar:631 A+56
+35   595   39.7 10  same         Ebar:78 Ebar:673 A+70
+35   595   39.7 24  same         Ebar:-62 E2:603
+35   595   39.7 38  same         E2:8 Ebar:595
+35   595   39.7 52  same         E2:36 Ebar:595
+35   595   39.7 66  same         Ebar:-146 E2:603
+35   595   39.7 80  same         Ebar:78 Ebar:673 A+56
+35   637   42.5 10  same         Ebar:78 Ebar:715 A+70
+35   637   42.5 24  same         Ebar:-62 E2:645
+35   637   42.5 38  same         E2:8 Ebar:637
+35   637   42.5 52  same         E2:36 Ebar:637
+35   637   42.5 66  same         Ebar:-146 E2:645
+35   637   42.5 80  same         Ebar:78 Ebar:715 A+56
+35   679   45.3 10  same         Ebar:78 Ebar:757 A+70
+35   679   45.3 24  same         Ebar:-62 E2:687
+35   679   45.3 38  same         E2:8 Ebar:679
+35   679   45.3 52  same         E2:36 Ebar:679
+35   679   45.3 66  same         Ebar:-146 E2:687
+35   679   45.3 80  same         Ebar:78 Ebar:757 A+56
+35   721   48.1 10  same         Ebar:78 Ebar:799 A+70
+35   721   48.1 24  same         Ebar:-62 E2:729
+35   721   48.1 38  same         E2:8 Ebar:721
+35   721   48.1 52  same         E2:36 Ebar:721
+35   721   48.1 66  same         Ebar:-146 E2:729
+35   721   48.1 80  same         Ebar:78 Ebar:799 A+56
+35   763   50.9 10  same         Ebar:78 Ebar:841 A+70
+35   763   50.9 24  same         Ebar:-62 E2:771
+35   763   50.9 38  same         E2:8 Ebar:763
+35   763   50.9 52  same         E2:36 Ebar:763
+35   763   50.9 66  same         Ebar:-146 E2:771
+35   763   50.9 80  same         Ebar:78 Ebar:841 A+56
+35   805   53.7 10  same         Ebar:78 Ebar:883 A+70
+35   805   53.7 24  same         Ebar:-62 E2:813
+35   805   53.7 38  same         E2:8 Ebar:805
+35   805   53.7 52  same         E2:36 Ebar:805
+35   805   53.7 66  same         Ebar:-146 E2:813
+35   805   53.7 80  same         Ebar:78 Ebar:883 A+56
+35   847   56.5 10  same         Ebar:78 Ebar:925 A+70
+35   847   56.5 24  same         Ebar:-62 E2:855
+35   847   56.5 38  same         E2:8 Ebar:847
+35   847   56.5 52  same         E2:36 Ebar:847
+35   847   56.5 66  same         Ebar:-146 E2:855
+35   847   56.5 80  same         Ebar:78 Ebar:925 A+56
+35   889   59.3 10  same         Ebar:78 Ebar:967 A+70
+35   889   59.3 24  same         Ebar:-62 E2:897
+35   889   59.3 38  same         E2:8 Ebar:889
+35   889   59.3 52  same         E2:36 Ebar:889
+35   889   59.3 66  same         Ebar:-146 E2:897
+35   889   59.3 80  same         Ebar:78 Ebar:967 A+56
+49    35    2.3  -  not-a-pair interacts: B~w2#7@0 A+372 A+186
+49    77    5.1  -  not-a-pair interacts: B~w2#7@0 A+260 A+186
+49   119    7.9  -  not-a-pair interacts: B~w2#7@0 A+624 A+466
+49   161   10.7  -  not-a-pair interacts: B@0 B@4 A~w12#9+358
+49   203   13.5  -  not-a-pair interacts: B~w2#7@0 A+610 A+424
+49   245   16.3 10  unstable-out A+56   [clean: Ebar:78 Ebar:183 A+56]
+49   245   16.3 24  same         Ebar:-62 E2:281
+49   245   16.3 38  unstable-out E1:36 F@83   [clean: E2:8 Ebar:245]
+49   245   16.3 52  unstable-out E1:64 F@13   [clean: E2:36 Ebar:245]
+49   245   16.3 66  same         ?w6
+49   245   16.3 80  unstable-out A+42   [clean: Ebar:78 Ebar:183 A+42]
+49   287   19.1 10  unstable-out A+56   [clean: Ebar:78 Ebar:225 A+56]
+49   287   19.1 24  same         Ebar:-62 E2:323
+49   287   19.1 38  same         Ebar~w6#10:-146
+49   287   19.1 52  same         Ebar~w6#11:-34
+49   287   19.1 66  same         Ebar:-146 E2:323
+49   287   19.1 80  unstable-out A+42   [clean: Ebar:78 Ebar:225 A+42]
+49   329   21.9 10  unstable-out C~w8#26@0 A+228 A+56   [clean: Ebar:78 Ebar:267 A+56]
+49   329   21.9 24  same         Ebar:-62 E2:365
+49   329   21.9 38  same         Ebar~w6#14:-104
+49   329   21.9 52  same         Ebar~w6#15:8
+49   329   21.9 66  same         Ebar:-146 E2:365
+49   329   21.9 80  unstable-out C~w8#26@0 A+214 A+42   [clean: Ebar:78 Ebar:267 A+42]
+49   371   24.7 10  unstable-out B~w2#7@0 A+456 A+298 A+56   [clean: Ebar:78 Ebar:309 A+56]
+49   371   24.7 24  same         Ebar:-62 E2:407
+49   371   24.7 38  same         ?w6
+49   371   24.7 52  same         ?w6
+49   371   24.7 66  same         Ebar:-146 E2:407
+49   371   24.7 80  unstable-out B~w2#7@0 A+442 A+284 A+42   [clean: Ebar:78 Ebar:309 A+42]
+49   413   27.5 10  same         Ebar~w0#16:92 A+56
+49   413   27.5 24  same         Ebar:-62 E2:449
+49   413   27.5 38  same         ?w6
+49   413   27.5 52  same         ?w6
+49   413   27.5 66  same         Ebar:-146 E2:449
+49   413   27.5 80  same         Ebar~w0#16:92 A+42
+49   455   30.3 10  same         Ebar~w0#6:120 A+56
+49   455   30.3 24  same         Ebar:-62 E2:491
+49   455   30.3 38  same         ?w6
+49   455   30.3 52  same         ?w6
+49   455   30.3 66  same         Ebar:-146 E2:491
+49   455   30.3 80  same         Ebar~w0#6:120 A+42
+49   497   33.1 10  same         ?w0 A+56
+49   497   33.1 24  same         Ebar:-62 E2:533
+49   497   33.1 38  same         E2:8 Ebar:497
+49   497   33.1 52  same         E2:36 Ebar:497
+49   497   33.1 66  same         Ebar:-146 E2:533
+49   497   33.1 80  same         ?w0 A+42
+49   539   35.9 10  same         Ebar:78 Ebar:477 A+56
+49   539   35.9 24  same         Ebar:-62 E2:575
+49   539   35.9 38  same         E2:8 Ebar:539
+49   539   35.9 52  same         E2:36 Ebar:539
+49   539   35.9 66  same         Ebar:-146 E2:575
+49   539   35.9 80  same         ?w0 A+42
+49   581   38.7 10  same         Ebar:78 Ebar:519 A+56
+49   581   38.7 24  same         Ebar:-62 E2:617
+49   581   38.7 38  same         E2:8 Ebar:581
+49   581   38.7 52  same         E2:36 Ebar:581
+49   581   38.7 66  same         Ebar:-146 E2:617
+49   581   38.7 80  same         ?w0 A+42
+49   623   41.5 10  same         Ebar:78 Ebar:561 A+56
+49   623   41.5 24  same         Ebar:-62 E2:659
+49   623   41.5 38  same         E2:8 Ebar:623
+49   623   41.5 52  same         E2:36 Ebar:623
+49   623   41.5 66  same         Ebar:-146 E2:659
+49   623   41.5 80  same         ?w0 A+42
+49   665   44.3 10  same         Ebar:78 Ebar:603 A+56
+49   665   44.3 24  same         Ebar:-62 E2:701
+49   665   44.3 38  same         E2:8 Ebar:665
+49   665   44.3 52  same         E2:36 Ebar:665
+49   665   44.3 66  same         Ebar:-146 E2:701
+49   665   44.3 80  same         ?w0 A+42
+49   707   47.1 10  same         Ebar:78 Ebar:645 A+56
+49   707   47.1 24  same         Ebar:-62 E2:743
+49   707   47.1 38  same         E2:8 Ebar:707
+49   707   47.1 52  same         E2:36 Ebar:707
+49   707   47.1 66  same         Ebar:-146 E2:743
+49   707   47.1 80  same         Ebar:78 Ebar:645 A+42
+49   749   49.9 10  same         Ebar:78 Ebar:687 A+56
+49   749   49.9 24  same         Ebar:-62 E2:785
+49   749   49.9 38  same         E2:8 Ebar:749
+49   749   49.9 52  same         E2:36 Ebar:749
+49   749   49.9 66  same         Ebar:-146 E2:785
+49   749   49.9 80  same         Ebar:78 Ebar:687 A+42
+49   791   52.7 10  same         Ebar:78 Ebar:729 A+56
+49   791   52.7 24  same         Ebar:-62 E2:827
+49   791   52.7 38  same         E2:8 Ebar:791
+49   791   52.7 52  same         E2:36 Ebar:791
+49   791   52.7 66  same         Ebar:-146 E2:827
+49   791   52.7 80  same         Ebar:78 Ebar:729 A+42
+49   833   55.5 10  same         Ebar:78 Ebar:771 A+56
+49   833   55.5 24  same         Ebar:-62 E2:869
+49   833   55.5 38  same         E2:8 Ebar:833
+49   833   55.5 52  same         E2:36 Ebar:833
+49   833   55.5 66  same         Ebar:-146 E2:869
+49   833   55.5 80  same         Ebar:78 Ebar:771 A+42
+49   875   58.3 10  same         Ebar:78 Ebar:813 A+56
+49   875   58.3 24  same         Ebar:-62 E2:911
+49   875   58.3 38  same         E2:8 Ebar:875
+49   875   58.3 52  same         E2:36 Ebar:875
+49   875   58.3 66  same         Ebar:-146 E2:911
+49   875   58.3 80  same         Ebar:78 Ebar:813 A+42
+63    21    1.4  -  not-a-pair interacts: 
+63    63    4.2  -  not-a-pair interacts: B@0 A+88
+63   105    7.0  -  not-a-pair interacts: B~w10#12@0 A~w4#13+40
+63   147    9.8  -  not-a-pair interacts: C2@0 D1@5
+63   189   12.6  -  not-a-pair interacts: Ebar:98 C1@7 A~w12#9+218
+63   231   15.4  -  not-a-pair interacts: Ebar~w0#16:210
+63   273   18.2  -  not-a-pair interacts: B~w10#12@0 Bbar~w8#17@12 F@58 C1@13
+63   315   21.0 10  unstable-out Ebar~w0#6:120 A+140   [clean: Ebar:78 E2:323]
+63   315   21.0 24  unstable-out Ebar~w0#16:148 A+84   [clean: Ebar:-62 Ebar:169 A+84]
+63   315   21.0 38  same         Ebar~w6#19:-6
+63   315   21.0 52  same         Ebar~w6#10:-118
+63   315   21.0 66  same         ?w0 A+126
+63   315   21.0 80  unstable-out Ebar~w0#6:120 A+126   [clean: Ebar:78 E2:323]
+63   357   23.8 10  same         Ebar~w6#27:-48
+63   357   23.8 24  unstable-out B~w10#12@0 Bbar~w8#17@26 F@30 C1@13 A+84   [clean: Ebar:-62 Ebar:211 A+84]
+63   357   23.8 38  same         ?w6
+63   357   23.8 52  same         Ebar~w6#14:-76
+63   357   23.8 66  same         ?w0 A+126
+63   357   23.8 80  same         Ebar~w6#27:-48
+63   399   26.6 10  same         Ebar~w6#24:78
+63   399   26.6 24  same         ?w0 A+84
+63   399   26.6 38  same         ?w6
+63   399   26.6 52  same         E2:36 Ebar:399
+63   399   26.6 66  same         Ebar:-146 Ebar:253 A+126
+63   399   26.6 80  same         Ebar~w6#24:78
+63   441   29.4 10  same         ?w6
+63   441   29.4 24  same         ?w0 A+84
+63   441   29.4 38  same         ?w6
+63   441   29.4 52  same         E2:36 Ebar:441
+63   441   29.4 66  same         Ebar:-146 Ebar:295 A+126
+63   441   29.4 80  same         ?w6
+63   483   32.2 10  same         Ebar:78 E2:491
+63   483   32.2 24  same         ?w0 A+84
+63   483   32.2 38  same         E2:8 Ebar:483
+63   483   32.2 52  same         E2:36 Ebar:483
+63   483   32.2 66  same         Ebar:-146 Ebar:337 A+126
+63   483   32.2 80  same         Ebar:78 E2:491
+63   525   35.0 10  same         Ebar:78 E2:533
+63   525   35.0 24  same         ?w0 A+84
+63   525   35.0 38  same         E2:8 Ebar:525
+63   525   35.0 52  same         E2:36 Ebar:525
+63   525   35.0 66  same         Ebar:-146 Ebar:379 A+126
+63   525   35.0 80  same         Ebar:78 E2:533
+63   567   37.8 10  same         Ebar:78 E2:575
+63   567   37.8 24  same         ?w0 A+84
+63   567   37.8 38  same         E2:8 Ebar:567
+63   567   37.8 52  same         E2:36 Ebar:567
+63   567   37.8 66  same         Ebar:-146 Ebar:421 A+126
+63   567   37.8 80  same         Ebar:78 E2:575
+63   609   40.6 10  same         Ebar:78 E2:617
+63   609   40.6 24  same         Ebar:-62 Ebar:463 A+84
+63   609   40.6 38  same         E2:8 Ebar:609
+63   609   40.6 52  same         E2:36 Ebar:609
+63   609   40.6 66  same         Ebar:-146 Ebar:463 A+126
+63   609   40.6 80  same         Ebar:78 E2:617
+63   651   43.4 10  same         Ebar:78 E2:659
+63   651   43.4 24  same         Ebar:-62 Ebar:505 A+84
+63   651   43.4 38  same         E2:8 Ebar:651
+63   651   43.4 52  same         E2:36 Ebar:651
+63   651   43.4 66  same         Ebar:-146 Ebar:505 A+126
+63   651   43.4 80  same         Ebar:78 E2:659
+63   693   46.2 10  same         Ebar:78 E2:701
+63   693   46.2 24  same         Ebar:-62 Ebar:547 A+84
+63   693   46.2 38  same         E2:8 Ebar:693
+63   693   46.2 52  same         E2:36 Ebar:693
+63   693   46.2 66  same         Ebar:-146 Ebar:547 A+126
+63   693   46.2 80  same         Ebar:78 E2:701
+63   735   49.0 10  same         Ebar:78 E2:743
+63   735   49.0 24  same         Ebar:-62 Ebar:589 A+84
+63   735   49.0 38  same         E2:8 Ebar:735
+63   735   49.0 52  same         E2:36 Ebar:735
+63   735   49.0 66  same         Ebar:-146 Ebar:589 A+126
+63   735   49.0 80  same         Ebar:78 E2:743
+63   777   51.8 10  same         Ebar:78 E2:785
+63   777   51.8 24  same         Ebar:-62 Ebar:631 A+84
+63   777   51.8 38  same         E2:8 Ebar:777
+63   777   51.8 52  same         E2:36 Ebar:777
+63   777   51.8 66  same         Ebar:-146 Ebar:631 A+126
+63   777   51.8 80  same         Ebar:78 E2:785
+63   819   54.6 10  same         Ebar:78 E2:827
+63   819   54.6 24  same         Ebar:-62 Ebar:673 A+84
+63   819   54.6 38  same         E2:8 Ebar:819
+63   819   54.6 52  same         E2:36 Ebar:819
+63   819   54.6 66  same         Ebar:-146 Ebar:673 A+126
+63   819   54.6 80  same         Ebar:78 E2:827
+63   861   57.4 10  same         Ebar:78 E2:869
+63   861   57.4 24  same         Ebar:-62 Ebar:715 A+84
+63   861   57.4 38  same         E2:8 Ebar:861
+63   861   57.4 52  same         E2:36 Ebar:861
+63   861   57.4 66  same         Ebar:-146 Ebar:715 A+126
+63   861   57.4 80  same         Ebar:78 E2:869
+77     7    0.5  -  not-a-pair overlap
+77    49    3.3  -  not-a-pair interacts: B~w2#7@0 A+316 A+130
+77    91    6.1  -  not-a-pair interacts: B~w2#7@0 A+624 A+438
+77   133    8.9  -  not-a-pair interacts: B~w2#7@0 A+316 A+130
+77   175   11.7  -  not-a-pair interacts: B~w10#12@0 A~w4#13+54
+77   217   14.5  -  not-a-pair interacts: Ebar~w0#5:14
+77   259   17.3  -  not-a-pair interacts: ?w0
+77   301   20.1 10  same         Ebar~w6#28:22
+77   301   20.1 24  same         Ebar:-62 Ebar:379 A+42
+77   301   20.1 38  same         Ebar~w6#15:-20
+77   301   20.1 52  same         Ebar~w6#18:36
+77   301   20.1 66  same         Ebar:-146 Ebar:379 A+84
+77   301   20.1 80  same         Ebar~w6#28:22
+77   343   22.9 10  same         Ebar~w6#29:64
+77   343   22.9 24  same         Ebar:-62 Ebar:421 A+42
+77   343   22.9 38  same         E2:8 Ebar:343
+77   343   22.9 52  same         Ebar~w6#19:22
+77   343   22.9 66  same         Ebar:-146 Ebar:421 A+84
+77   343   22.9 80  same         Ebar~w6#29:64
+77   385   25.7 10  same         ?w6
+77   385   25.7 24  same         Ebar:-62 Ebar:463 A+42
+77   385   25.7 38  same         E2:8 Ebar:385
+77   385   25.7 52  same         ?w6
+77   385   25.7 66  same         Ebar:-146 Ebar:463 A+84
+77   385   25.7 80  same         Ebar:78 E2:421
+77   427   28.5 10  same         ?w6
+77   427   28.5 24  same         Ebar:-62 Ebar:505 A+42
+77   427   28.5 38  same         E2:8 Ebar:427
+77   427   28.5 52  same         ?w6
+77   427   28.5 66  same         Ebar:-146 Ebar:505 A+84
+77   427   28.5 80  same         Ebar:78 E2:463
+77   469   31.3 10  same         Ebar:78 E2:505
+77   469   31.3 24  same         Ebar:-62 Ebar:547 A+42
+77   469   31.3 38  same         E2:8 Ebar:469
+77   469   31.3 52  same         E2:36 Ebar:469
+77   469   31.3 66  same         Ebar:-146 Ebar:547 A+84
+77   469   31.3 80  same         Ebar:78 E2:505
+77   511   34.1 10  same         Ebar:78 E2:547
+77   511   34.1 24  same         Ebar:-62 Ebar:589 A+42
+77   511   34.1 38  same         E2:8 Ebar:511
+77   511   34.1 52  same         E2:36 Ebar:511
+77   511   34.1 66  same         Ebar:-146 Ebar:589 A+84
+77   511   34.1 80  same         Ebar:78 E2:547
+77   553   36.9 10  same         Ebar:78 E2:589
+77   553   36.9 24  same         Ebar:-62 Ebar:631 A+42
+77   553   36.9 38  same         E2:8 Ebar:553
+77   553   36.9 52  same         E2:36 Ebar:553
+77   553   36.9 66  same         Ebar:-146 Ebar:631 A+84
+77   553   36.9 80  same         Ebar:78 E2:589
+77   595   39.7 10  same         Ebar:78 E2:631
+77   595   39.7 24  same         Ebar:-62 Ebar:673 A+42
+77   595   39.7 38  same         E2:8 Ebar:595
+77   595   39.7 52  same         E2:36 Ebar:595
+77   595   39.7 66  same         Ebar:-146 Ebar:673 A+84
+77   595   39.7 80  same         Ebar:78 E2:631
+77   637   42.5 10  same         Ebar:78 E2:673
+77   637   42.5 24  same         Ebar:-62 Ebar:715 A+42
+77   637   42.5 38  same         E2:8 Ebar:637
+77   637   42.5 52  same         E2:36 Ebar:637
+77   637   42.5 66  same         Ebar:-146 Ebar:715 A+84
+77   637   42.5 80  same         Ebar:78 E2:673
+77   679   45.3 10  same         Ebar:78 E2:715
+77   679   45.3 24  same         Ebar:-62 Ebar:757 A+42
+77   679   45.3 38  same         E2:8 Ebar:679
+77   679   45.3 52  same         E2:36 Ebar:679
+77   679   45.3 66  same         Ebar:-146 Ebar:757 A+84
+77   679   45.3 80  same         Ebar:78 E2:715
+77   721   48.1 10  same         Ebar:78 E2:757
+77   721   48.1 24  same         Ebar:-62 Ebar:799 A+42
+77   721   48.1 38  same         E2:8 Ebar:721
+77   721   48.1 52  same         E2:36 Ebar:721
+77   721   48.1 66  same         Ebar:-146 Ebar:799 A+84
+77   721   48.1 80  same         Ebar:78 E2:757
+77   763   50.9 10  same         Ebar:78 E2:799
+77   763   50.9 24  same         Ebar:-62 Ebar:841 A+42
+77   763   50.9 38  same         E2:8 Ebar:763
+77   763   50.9 52  same         E2:36 Ebar:763
+77   763   50.9 66  same         Ebar:-146 Ebar:841 A+84
+77   763   50.9 80  same         Ebar:78 E2:799
+77   805   53.7 10  same         Ebar:78 E2:841
+77   805   53.7 24  same         Ebar:-62 Ebar:883 A+42
+77   805   53.7 38  same         E2:8 Ebar:805
+77   805   53.7 52  same         E2:36 Ebar:805
+77   805   53.7 66  same         Ebar:-146 Ebar:883 A+84
+77   805   53.7 80  same         Ebar:78 E2:841
+77   847   56.5 10  same         Ebar:78 E2:883
+77   847   56.5 24  same         Ebar:-62 Ebar:925 A+42
+77   847   56.5 38  same         E2:8 Ebar:847
+77   847   56.5 52  same         E2:36 Ebar:847
+77   847   56.5 66  same         Ebar:-146 Ebar:925 A+84
+77   847   56.5 80  same         Ebar:78 E2:883
+77   889   59.3 10  same         Ebar:78 E2:925
+77   889   59.3 24  same         Ebar:-62 Ebar:967 A+42
+77   889   59.3 38  same         E2:8 Ebar:889
+77   889   59.3 52  same         E2:36 Ebar:889
+77   889   59.3 66  same         Ebar:-146 Ebar:967 A+84
+77   889   59.3 80  same         Ebar:78 E2:925
