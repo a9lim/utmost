@@ -154,3 +154,168 @@ E is ever read, so every counter pattern ends `.*`.
 - T15 and T10 want a hand-built counter level (`counters3/t10hand.py`'s route, an explicit W
   per class checked with `lplevels.fall`) over these closed sets: for T15, the value after the
   last break in the pairs; for T10, `counters3` §3's width above the lowest fragile run.
+
+## counters5 lane (2026-12-29): T15, then T10
+
+Scripts in `../docket4x2/counters5/`.
+
+### 1. T15 as a four-rule machine [hand]
+
+Folding `A` into the turns (`A` is only ever entered moving left, and on a 1 it halts, on a 0
+it hands `B` the next cell left), T15 is
+
+- `B` at `x`: 0 sets `x` and `C` reads `x+1`; 1 clears `x` and `C` reads `x-1`;
+- `C` at `y`: 0, `D` reads `y+1`; 1 clears `y`, then `y-1` = 1 halts, else `B` at `y-2`;
+- `D` at `y`: 1 clears `y`, `C` reads `y+1`; 0 sets `y`, then `y-1` = 1 halts, else `B` at `y-2`.
+
+So a left pass in `B` skips `0 1` pairs (`B` on the 1, 4 steps, nothing changes), clears a
+`0 1 1` (`B` on the last 1) and lands three cells left with its parity flipped, halts on
+`1 1 1`; `B` on a 0 with `0 0` after it rewrites them `1 0 1` and carries on left, with `0 1`
+after it starts a right sweep (`C` on 0s, `D` on 1s, clearing `(0 1)*`), and with a 1 after it
+halts. A sweep ends where `C` reads a 1, and slips at `D` on a 0 (it leaves a 1 two cells back
+and goes on one cell further with its parity flipped). The clean counter: digits at every
+second cell left of the engine, least significant at `E-7`, the cells `E-5`, `E-3` scratch;
+the carry is the left pass over `0 1` pairs, the set is `B` on a 0 digit, the sweep clears the
+trail and slips at `E-1` (that slip is the `B0` moment at `E-3`).
+
+**A junk counter's break [hand, ran].** With a 1 on a gap cell `b` left of the digits (the
+break), the carry that finds every digit above it set clears `b, b+1` and goes on left in `Y`
+on the other grid (or halts at once if `b-1` is a 1). When that carry sets a digit and sweeps
+back, the sweep slips at `b+2` and the engine is rebuilt at `E' = b+3`: from there it is
+exactly the clean carry phase of a counter whose digits are `Y` read on the new grid, with the
+old counter frozen right of `E'` (`B:110001000[0]011`: break at 0, new engine at 3, step 109).
+So the engine only moves left, once per break, and between breaks the counter counts `2^k`
+times with `k` the digits between the break and the engine: what a rank has to pay with a
+level that reads the complement of those digits, reset at the last gap 1.
+
+### 2. T15: parse sides and an LP counter level, first tries [ran]
+
+`counters5/t15lp.py`: side automata of my own, given to the sweep through `UTMOST_RANK_SIDES`
+over `counters4/sets/t15.ctr`, then levels by an LP over weighted features on them
+(`counters5/lpneed.py`: `lplevels.build_level` asking strictness only where `rank::sweep_ok`
+does not allow a frontier finish, and `rank::frontier_level` ported to end the list).
+
+- **Left:** a window of the last `wl` cells, the parity of the next cell to leave it counted
+  from the first 1, and over the cells that have left it, per parity `p`, `c_p` (complement
+  of the `p`-cells as binary digits since the last 1 of the other parity, the break) and
+  `f_p = 2^(their number) - 1`. The window delays the reset: the dance puts a 1 on the gap
+  cell `E-2` for three steps, and an undelayed reset there would lose the digits.
+- **Right:** a window and a parse of the rest: junk, or the alternating run after the last
+  `0 0` (`E-1, E-2`), with `e = 2^j - 1` for its 1s after the first two (the scratch cells
+  `E-3`, `E-5`), so `j` is the trail's digits during a carry or a sweep. The level meant is
+  `comp(v)·K + δ` with, mid-carry, `comp(v) = (2c + 1 - s)(e + 1)` and mid-sweep
+  `c(e + 1) + e` (carried digits read as already cleared), all nonnegative forms.
+- **Alone the parse sides are worse for the sweep** (`wl = wr = 2`: 42 levels, 1,087 needed
+  left, against 125 over run-length sides) and the LP over the features found a level strict
+  on 9 of them.
+- **On real runs** (`counters5/diag15.py`, `realtr.py`: the live class transitions that
+  junk-counter starts take): one junk counter alone ranks (68 of 68, 76 of 76 strict over a
+  long run); a junk counter with the clean engine together with one with the `k = 1` engine
+  `[0]01001` gets 0 of 140 at `wl = 2` and 182 of 182 at `wl = 4` (the `k = 1` engine's
+  scratch cells differ, and a 2-cell window merges its dance with the clean one's). Over 300
+  random junk starts at `wl = 4` only 141 of 1,028: the break events, where the counter
+  restarts on the new grid, raise the complement, so on real runs the counter level needs a
+  level above it that falls at a break.
+
+### 3. T15: what the counter level has to see [ran]
+
+- **The engine has two dances.** A carry arrives at `E-5` with `E-3` either 0 (the dance of
+  `B:...000[0]011`: `B` sets `E-5`, `D` sets `E-3`, `B` clears `E-5` and the carry goes on:
+  the `1 0 1` rewrite) or 1 (the dance of `B:...0[0]01001`: `B` on `E-5` starts a sweep that
+  clears `E-3` and slips at `E-1`). Both are the same counter, and during the carry and the
+  sweep the engine's cells on the digit grid hold different 1s (`E-5, E-3` against `E-5`),
+  far from the head. A level of the form `comp · 2^(trail)` that reads the trail as a run of
+  1s on the digit grid counts those engine 1s too, by a factor 4 in one dance and 2 in the
+  other, and a class that cannot see the engine cannot use one formula for both: with the
+  run-length sides (24 x 22 classes) a junk counter in each dance ranks alone (2 levels), the
+  two together do not (0 of 51 needed).
+- **Right features that see the engine** (`swaplp.py`, `rfeats2`): per parity, `2^m - 1` with
+  `m` the 1s read since the last run of at least two 0s ended, kept apart by the kind of run
+  (exactly two 0s, the `E-2 E-1` of the first dance; three or more, the second's), with
+  indicators of the kind. A temporary clear of the head's neighbour (the `L1` skip clears and
+  resets a digit) does not reset them. **Left:** per parity the complement of the digits
+  since the last 1 off the grid (the break), and the sum of the complements of the segments
+  beyond it (`S_q`: the next segment's grid is the break's parity), which pays for a break:
+  the counts left in later epochs are already in the level.
+- With them **all the real class transitions of 200 random junk counters**, followed 4,000
+  steps through their breaks, rank in two LP levels (`prebreak.py --feats swap2 --through`).
+- **But not the class graph.** Over the 125 needed transitions the sweep leaves, no level is
+  strict on any, and adding the real transitions of 400 random short configurations (runs
+  that settle within 256 steps) already brings it to 5 of 104 (`farkas2.py` prints the Farkas
+  certificate: a combination of real transitions of many runs through the same few classes).
+  `pump.py` finds no single run that returns to a class with all its features grown, so the
+  obstruction is the merging of classes, not a run the features cannot pay for.
+
+### 4. T15 decided [ran, lean]
+
+**The fix was a three-cell window on the left.** What merged the junk counters with transients
+(`culprits.py`: one random configuration whose real transitions, added to the junk counters',
+leave no rank) was a dance run on a tape that is no counter, `D:010001101000101110[1]0010100101`:
+the clean dance on the right junk `110100101`, then a carry into `0 1 1 1` that halts 18 steps
+in. With run-length sides its classes are the counters' (the left's run in progress does not
+see that the cells next to the engine are wrong), and the Farkas certificate (`why.py`) is a
+class cycle through its dance and a junk counter's carry. The last three cells of the left
+half separate it.
+
+**The certificate** (`counters5/t15rank.py`, which rebuilds
+`../data/4x2-counters4-certs.txt` bit for bit in about two minutes on one thread):
+
+- the closed set is the hand set `counters4/sets/t15.ctr` (145 patterns);
+- side automata: left, the run in progress (`0=1.2,1=1.2`) times the last three cells; right,
+  the run in progress (`0=3.2,1=0.1`) times the trail parse (`psides.trail_auto`: whether every
+  1 since the last run of two or more 0s is on one parity); 28 x 40 states after the product
+  with the closed set's own;
+- `utmost rank --sweep` (one thread) finds 19 levels in 17 s and leaves 257 needed
+  transitions;
+- the LP over the counter features of §3 (`swaplp.py`, no delayed copies) makes one level of
+  dimension 7 (left `1, cc, co, fc, fo, Sc, So`; right `1, A2, E2c, E2o, A3, E3c, E3o`;
+  entries up to 168) strict on 251 of them, a second of dimension 3 the last 6, and the
+  sweep's frontier level ends the list: 22 levels, `lplevels.check` and the Rust check
+  (`utmost rank 4 2 --certs ... --no-search`: "closed set and rank, both checked: 1") pass.
+
+A window of four cells also ranks (58 levels, 1.6 MB); three is smaller (1.1 MB).
+
+**In Lean [lean].** Lake target `Counters4Batch` (`lean/Counters4Batch.lean`), its modules
+`Generated.M4N2Counters4.Split842265517*` written by `utmost rank 4 2 --certs
+../data/4x2-counters4-certs.txt --split-out ../data/4x2-counters4-proved.tsv --lean
+Generated.M4N2Counters4 --lean-root lean` (the command is in the root's docstring). The
+certificate's `machine` is `TM.ofCode 4 2 842265517`, the code `4x2-holes.tsv` gives T15, and
+the root checks it against the table itself (`t15_code : t15.code = 842265517` by
+`decide +kernel`, and `t15_decided` for the literal table). `lake build Counters4Batch` from an
+empty `.lake` on the Mac, under `lockf -k .git/heavy-build.lock`: 19 jobs, 528 s wall (480 s
+of it elaborating `Data.lean`, the 1.1 MB certificate; the two rank pieces 36 s and 38 s in
+the kernel), 3.0 GB resident at most. `#print axioms` on both theorems: `[propext,
+Quot.sound]`.
+
+### 5. T10 by T15's route: not yet [ran, open]
+
+`counters5/t10lp.py` runs the same pipeline on T10 (`0LA1LB_0RC1RB_1LA0RD_0RB---`): the
+unit parse of `counters3/t10.py` times windows of the last cells on each side, the sweep over
+`triage/sets/<T10>.evctr2`, then LP levels over `t10.py`'s features (`Pt`, `L`; `VZ, VD, VE`).
+Windows 3/3: 30 x 30 classes, 21 sweep levels, 546 needed left, and no LP level is strict on
+any, with or without `ext`/`ones` or the fragile counts below; windows 5/5 (65 x 63, 27 sweep
+levels, 2,568 needed left) the same.
+
+- **Here even single real runs don't rank** (`t10real.py`, `t10single.py`): over the real
+  transitions of 300 structured starts (`counters3/t10ovf.py`'s: header `11`, units with random
+  fragile and solid zones and check cells) the LP makes 8 of 172 strict, and 4 of 40 starts
+  fail alone, `B:[1]100001010101000000010000101` the smallest. So for T10 the features are
+  short, before any merging of classes.
+- **What that run does [ran].** A fragile 1 rides: the walk-back stops on it, the eat clears it
+  and the sweep sets the cell two higher, which the next walk-back eats again, so the 1 climbs
+  two cells per round of about 8 steps and clears what it passes. Below the lowest fragile 1
+  the counter counts as a clean one; its overflow starts the ride. The ride ends at the top in
+  the sentinel `101`, in a new solid header, or, as here at step 207, in the translated cycler
+  `...0[1]01` of the closed set's first eight patterns.
+- **The features miss the fragile 1s** (`t10pump.py`): the run visits one class at steps 30
+  and 175 with every feature equal; in between, the fragile 1 at cell 8 has been absorbed.
+  Counting fragile zones (`t10lp.py` `lrules2`/`rrules2`: `nf` on the left, `NZ, NZ1, NZs, ND,
+  NE` ahead in each alignment on the right) removes the witness but not the failure (25 of the
+  run's 141 transitions stay strict-less; `t10why.py` prints the Farkas certificate, which
+  runs through the opening, a ride and the long walk-backs at once).
+- **What a T10 level needs, I think:** the counter's complement only below the lowest fragile
+  1 (the digits above it are rewritten by the ride), a level above it for the ride itself (the
+  riding 1's distance to the top, two cells a round), and one above that which falls when a
+  fragile 1 is absorbed (their number), each read in the alignment the head is in. That is
+  three counter-like quantities with resets at the lowest fragile 1, more than the parse
+  features hold.
