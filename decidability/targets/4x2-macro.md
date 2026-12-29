@@ -307,9 +307,9 @@ its tail. Cells are digits, a run is `(word)^e` (`1^x` for a one-cell word).
 State letters `A`–`Z`, written between the sides with spaces around them.
 Examples, from #34 and T26:
 
-    … 0 0  B  (0 1)^x …        ⟹   … 0 0 (1 0)^x  B …
-    $  B  0 1 1 0 …            ⟹   …              (a left-end visit)
-    … 1  C  1 1^x 0 …          ⟹   halt
+    … 0 0  B  (0 1)^x …        ⟹   … (1 0)^x 0 0  B …     (T26's right pass, x tokens 0 1)
+    … 0 0  B  1^x …            ⟹   … 0^x 0 0  B …
+    … 0 1 1  C  1 …            ⟹   halt                    (T26's left pass on 0 1 1)
 
 `utmost macro` reads and prints this form; `#` starts a comment.
 
