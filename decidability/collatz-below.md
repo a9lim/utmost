@@ -32,9 +32,11 @@ for `(6, 2)` and `(5, 2)`, in the families searched (below):
   entering {1..K}" for K = 4, 8. Each was searched as halving cores (all
   tables that halve the even inputs, by tree enumeration) then extended
   to the odd inputs with the free entries and new states. Covered: cores
-  of up to five states with any number of entries, and six-state cores of
-  up to 9 (c = 0: 10) entries. Not covered: six-state cores of more
-  entries, other shapes of rest configuration, non-unary encodings.
+  of up to five states with any number of entries in every convention,
+  and for `1^v` with the head on the block also six-state cores of up to
+  10 entries. Not covered: six-state cores of 11 entries (possible only
+  if S(2) itself halts) and of 10 in the other conventions, other shapes
+  of rest configuration, non-unary encodings.
 - Budgets: a segment may take 6M² + 200 steps (M its largest value) in a
   window of 4M + 40 cells; the simulators found take 1–1.7 M².
 - Mira's 2026-12-06 post ("a 6-state TM halts on every unary input, but
@@ -230,3 +232,11 @@ for `(6, 2)` and `(5, 2)`, in the families searched (below):
   entry; extended to six states: nothing. All 128 die at n = 13, the
   first odd start the slack does not excuse, without reading a free
   entry: their odd behaviour is already fixed by the core, and wrong.
+- Six-state halving cores of exactly 10 entries, value `1^v`, head on the
+  block [ran, jobe, MAXDEF = 10, 2.8 × 10^10 nodes in four shares, ~35
+  min each]: 50,211 cores of at most 10 entries, 26,632 using all six
+  states. Extended with the halt: nothing. Without it: only M2 and M3
+  again (their 9-entry cores are among these), so no simulator at all
+  grows from a 10-entry six-state core.
+- Blank start, OFFSET −1 [ran, jobe]: 706 five-state cores, 46 with an
+  unread entry; with and without the halt: nothing.
