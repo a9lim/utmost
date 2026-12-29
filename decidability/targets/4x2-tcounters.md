@@ -1,0 +1,225 @@
+# (4, 2): the T-side counters M2 to M7, by hand (2026-12-28)
+
+One of about ten parallel lanes. The slice: the content lane's counters other
+than M1 (`4x2-content.md` §1; M1 is the nested lane's, `4x2-nested.md`), M2
+first. Probes in `../docket4x2/tcounters/`.
+
+Marks: [ran] measured, [hand] by inspection or argument, [lean] in Lean,
+[open], [dead].
+
+## Collatz watch
+
+Nothing Collatz-like on M2: its visits are a bouncer whose rounds move the
+tape down a lexicographic order (section 3), with Fibonacci carries
+(`110 -> 001`) at the far end; no residue-class round map.
+
+## Log
+
+### 1. M2's right visits as a recursion, checked [ran]
+
+M2 `---1LB_0RC1RD_1RB0LC_1LA0LD`, right side (deeper = R). A visit `V(q, w)`
+starts with the head entering the first cell of the right word `w` (near
+cell first) in state `q` and ends when the head steps back left off it, or
+halts, or escapes (`B`/`C` past the last 1 write `0101...` for ever). The
+table is the same from above and below: `A0` halts, `A1 -> 1 up B`,
+`B0 -> 0 down C`, `B1 -> 1 down D`, `C0 -> 1 down B`, `C1 -> 0 up C`,
+`D0 -> 1 up A`, `D1 -> 0 up D`. Write `beta = V(B, .)`, `gamma = V(C, .)`.
+
+- `D(0u) = (A, 1u)`, `D(1u) = (D, 0u)`; `gamma(1u) = (C, 0u)`;
+  `beta(10y) = (B, 11y)`, `beta(1) = (B, 11)`, `beta(11y) = (D, 00y)`.
+- `gamma(0x) = postC(beta x)`, `beta(0u) = postB(gamma u)`, where
+  `postC(A, v) = (B, 1v)`, `postC(B, v) = beta(1v)`, `postC(C, v) = (C, 0v)`,
+  `postC(D, v) = (D, 0v)` (the cell is 1, written by `C0`) and
+  `postB(r, v) = V(r, 0v)` (the cell is 0), with `V(D, 0v) = (A, 1v)`.
+- `beta` comes back only in `A`, `B`, `D`, with words starting `10`, `11`,
+  `00`; `gamma` only in `B`, `C`, `D` (starting `11`, `0`, `0`). So no visit
+  halts (`A` only ever returns into a cell holding 1).
+- Unfolded: `beta(01y) = postC(beta(0y))`, and
+  `beta(00x) = (A, 10v)` if `beta x = (D, v)`, `(A, 100y)` if
+  `beta x = (B, 11y)`, `postC(beta(0v))` if `beta x = (A, v)`. The last case
+  is the only nested one; through two more levels it reads
+  `beta(0000x) = postC^2(beta(0000 z))` where `beta x = (D, 00z)`: the
+  `D`-map `x -> z` feeds the next call, shifted two cells deeper. A
+  McCarthy-91 shape, like M1's.
+- Each cell process makes at most three sub-visits (`B` on 0: `gamma`, then
+  `gamma` on a word starting with 1, which returns at once, then `beta`;
+  `C` on 0: `beta`, then `D`; `B` on 1: `D`). So a visit runs for ever only
+  if its tree is infinite, which by Konig needs unbounded depth, i.e. the
+  word growing without bound.
+
+`m2v.py` is this recursion; it equals the machine on every word to 13 cells
+in `B`, `C`, `D` (49,149 visits, 0 mismatches).
+
+### 2. The whole machine is at most two visits from the left frontier [hand]
+
+With visits going right, the head moving left is a return. From any
+configuration the cell process at the head is finite (at most three
+sub-visits), so if every right visit ends, the head reaches the left
+frontier (the blank left of everything) or halts or escapes. At the left
+frontier, arriving in `A` halts, `D` halts two steps later, and `B` / `C`
+run `beta(0w)` / `gamma(0w)` on the whole tape `w`. From the return words of
+section 1: `B` arriving comes back `A` or `D` (halt) or `B` on `11y`, and
+`beta(011y) = postC^2(beta(0y))` comes back `D` (halt); `C` arriving comes
+back `D` (halt) or `B` on `110z`, and `beta(0110z) = postC^2(beta(00z))`
+comes back `D`. So every run is at most two frontier visits, and **M2 is
+decided by "run until it halts or a `B`/`C` is on the blank right of
+everything" as soon as every right visit ends.** (Random runs of up to 24
+cells: 12,020 halt, 7,980 escape, none else, at most 323 steps.)
+
+### 3. A visit is a bouncer whose rounds fall in lexicographic order [hand, ran]
+
+`rounds.py` macro-steps a visit (equal to `m2v.py` on every word to 14 cells
+in every state):
+
+- **Right sweep** in `B`/`C` from the cell after the last bounce: `B` on 0
+  goes on as `C`, `C` on 0 writes 1 and goes on as `B`, `C` on 1 swaps it
+  with the 0 behind (`01 -> 10`) and goes on as `C`, `B` on 1 at `i` turns:
+  `(i-1, i, i+1) := (0, 0, not c_{i+1})`, and `D` starts at `i - 2`. Past the
+  last 1 in `B` or `C`: escape.
+- **Left sweep** `D`: 1 becomes 0 and `D` goes on; at a 0 at `p`, with
+  `(c_{p-2}, c_{p-1})`: `(1, 1)` is a carry `110 -> 001` and `D` goes on at
+  `p - 3`; `(0, 1)` is a bounce `010 -> 110` and `C` sweeps right from
+  `p + 1`; `(_, 0)` would halt but never happens inside a visit.
+- Off the top: `D` returns `D`, the `D`-cell at 0 returns `A`, at 1 returns
+  `B`.
+
+**Lemma [hand].** Between two bounces, the leftmost cell whose value changed
+went from 0 to 1. (A bounce at `p'` changes only `c_{p'-2}`, 0 to 1, left of
+everything else the round touched; or the round's leftmost change is the
+right sweep's first step, `C` writing 1 on the 0 the last bounce left at
+`p + 1`, which the left sweep can't reach.) So the tape, read near end
+first with 0 above 1, falls strictly at every round.
+
+That order isn't well founded (`1, 11, 111, ...` falls), but on words of
+bounded length it is finite: a visit whose tape stays within `G` cells has
+at most `2^(G+1)` rounds. **So a right visit runs for ever only if its tape
+grows without bound, and then every prefix eventually freezes and the
+bouncer drifts right for ever.** What's missing is a bound on growth, of any
+size.
+
+### 4. Growth is unbounded but slow [ran]
+
+Most cells past the input's far end a visit writes a 1 on, over every word
+of `n` cells (`maxL.c`): 1 at 4 to 8 cells, 2 at 9 to 15, 3 at 16 to 22.
+Random structured words (`rndg.c`): 4 at 60 cells, nothing more at 150. At
+the far end the growth is Fibonacci carrying (`110 -> 001` moves value
+outward, `F_k + F_{k+1} = F_{k+2}`), and on `0^k t` families the output's
+Fibonacci value over the input's converges as `k` grows (3.4555 on `1101`,
+2.3768 on `1001`), so each family's growth is bounded and the far end
+freezes; the growth of the family `0^k 1101` is 3 from `k = 13` on. The max
+of `Z(out)/Z(in)` over all words still rises with length (2.14 at 12 cells,
+3.43 at 18), as it must. Nothing simple pays for growth per round: no
+combination of length, ones, 1-runs, the near cell, or 2- and 3-pattern
+counts is non-increasing over rounds (`lpround*.py`, LPs, to 11 cells).
+
+### 5. The nesting as one chain, and growth is additive along it [hand, ran]
+
+Write `f(x) = beta(00x)` (a `B` visit on a word starting `00`). From
+section 1, every `B` visit is a base case or comes down to `f`:
+`beta(1 0 y)`, `beta(1)`, `beta(11y)` are base cases, `beta(0 1^k)` escapes,
+`beta(0 1^k 0 x) = postC^k(f(x))` for `k >= 1`, and `beta(00x) = f(x)`. And
+`f` itself:
+
+- `f(x) = (A, 10v)` if `beta x = (D, v)`, `(A, 100y)` if `beta x = (B, 11y)`;
+- `f(00x') = postC^2(f(u))` if `f(x') = (A, 10u)`.
+
+`postC` returns only `B` or `D`, so **`f(x)` is `A`-type exactly when `x`
+isn't `00x'` with `f(x')` `A`-type**: down `x, x[2:], x[4:], ...` while the
+word starts `00`, the types alternate. The only nested call is the second
+line, and in cells it is a chain: `f(w_0)` with `w_j = 00 w_j'`, inner call
+`f(w_j') = (A, 10 w_{j+1})`, next `f(w_{j+1})`, each step two cells
+deeper, the inner call `f(w_j')` sitting where `f(w_{j+1})` then runs. With
+`h_j` the growth of the inner call (stripped lengths),
+
+    |w_{j+1}| = |w_j| + h_j - 2,    growth f(w_0) = h_0 + ... + h_{J-1} + growth f(w_J),
+
+and the far end moves by `h_j` at each step while the call moves 2 deeper.
+Growth is additive along chains and passes unchanged through `A`-type calls
+(their growth is that of a call further in), so every unit of growth is a
+base `beta(1) = (B, 11)`: a `B` arriving on the last 1 (section 3's turn
+at the far end).
+
+**What termination needs.** By strong induction on the call's length, a
+chain's inner calls are shorter than the chain's call as long as
+`|w_j| < |w_0| + 2`, i.e. every partial sum of `h_i - 2` is at most 1; and
+the chain ends if `h` averages under 2 (then `|w_j|` falls; a bounded
+chain that didn't end would cycle). The terminal
+call `f(w_J)` is then either a base case, an `A`-type call that reads a call
+shorter than `w_0` (`w_J = 0 1^k 0 x''`), or the inner call already made. So
+**M2's right visits all end if, along every chain, `h_j <= 3` and a step
+with `h_j >= 2` is followed by one with `h_j + h_{j+1} <= 3` (or the
+end).** Then the steps split into pairs and singles each with `h - 2`
+summing to at most -1, so `|w_j|` falls at least every two steps, the chain
+is at most `2|w_0| + 2` long, and no partial sum passes +1. (A 3 then a 1
+would not do: `|w|` could hold steady.) That
+holds on every chain from every word to 16 cells (`chain.py`: `h` in
+{-3, -2, 0, 1, 2}; pairs after a 2 are (2,0) only) and on 24,000 random
+words of 10 to 120 cells (`chainrnd.py`: `h` up to 3, pairs after 2 or 3
+are (2,0), (2,1), (3,0); the worst partial sum of `h - 2` is +1, from a
+3 then a 0). [open: a proof]
+
+**Why it holds, as far as the data says.** The steps with `h = 2` take a far
+end `...1101` (or `111101`, `1101101`, `1001101`) to `...1001001` or
+`...100100101`: the far end is fuel, and growth leaves it in the sparse
+`(100)*` form, on which the next inner calls grow by 0. A sweep in `C`
+through `(100)^k` runs off the end (escape) and one in `B` turns at the
+first 1, so a `(100)*` far end can't be reached in `B` on its last 1. A
+proof would be a far-end potential: a function of the last few cells that
+growth pays for. Its shape is a finite-window argument about which phase the
+sweeps reach the far end in, with the bulk of the tape entering only through
+how often they do; I didn't get it to close.
+
+### 6. Where M2 stands, and M3 to M7 [hand, read]
+
+M2 is not decided. Reduced, by hand: the whole machine halts or escapes from
+every configuration once every right visit ends (section 2); a right visit
+ends iff its growth is bounded (section 3's lex lemma); and that comes down
+to section 5's pair condition, checked to 16 cells and on random words to
+120. The existing exempt rank (main's `4x2-nt-exempt.tsv`, both frontiers
+exempt) needs exactly this as its `hE`. The value lane's weights
+(`4x2-value.md` §5) fit M2's real calls to 16 cells but no table-class
+ExtentLex passes; what they say is needed, "a bound on consecutive sub-visits
+jointly", is section 5's pair condition.
+
+M2 nests like M1 (a McCarthy-91 chain, the outer call on the inner call's
+output). So, on the content lane's recursions (`4x2-content.md` §2), do the
+other five: M3 (`A(1w) = phi(D(B w))` when `B w` tops 0, `D(0w)` likewise
+with `A`), M5 (`D(1w) = B(1 u)` with `u` from `B w`, then `D` on `B`'s
+output), M6 (`A(1w) = phi(A(B w))` when `B w` tops 1), M7
+(`c1(D, u) = c0(A u)`: `A` on `B`'s output) and M4 (four return states,
+`A(1w) = c1(B w)`). None has M2's simpler shape, so per the brief they're
+noted here and not forced.
+
+Things that might carry over: section 3's lex lemma came from writing the
+visit as a bouncer (right sweep, turn, left sweep with carries and one
+bounce rule) and asking which cell a round changes first. The S-counters
+(M1, M3, M5, M6, M7) are also sweeps; whether their rounds fall in some
+lexicographic order is a short probe each (`lexchk.py` is the pattern), and
+on any one where they do, termination reduces to a growth bound the same way.
+
+## Dead ends
+
+- Fibonacci value as a measure: `val(0 Dout) < val(000u)` holds to 17
+  cells and fails at 18 (`gamma(0^14 1101) = (D, 0^5 (100)^5 1)`). The
+  visits don't respect value either: words of equal Fibonacci value go to
+  different values (424 of 608 values to 12 cells, `zval.py`).
+- Count of 0s: changes by up to +13 in one visit.
+- Linear round potentials (length, ones, runs, near cell, 2- and 3-pattern
+  counts; `lpq.py`, `lpround*.py`): infeasible, or only the identity
+  `L - #1 - #0 = const`.
+- Linear measures on call edges (`lpcall2.py`, `edgechk.c`): found at 14
+  cells (`2 len + 2 #01 - 4 #10 - isB`) and at 16 (different), each failing
+  one size up; not a general measure.
+
+## Probes (`../docket4x2/tcounters/`)
+
+`m2v.py` the visit recursion and a direct simulator (checked against each
+other); `m2sim.py` whole-machine random runs; `rounds.py` / `rounds2.py`
+the bouncer, checked equal to `m2v.py`; `lexchk.py` the lex lemma, all words
+to 14 cells (1,833 bounce pairs, every one 0 -> 1); `growlc.py`,
+`growev.py` growth rounds and the tape at each growth event; `chain.py`,
+`chainrnd.py` section 5; `fibval.py`, `zval.py` Fibonacci value;
+`maxL.c`, `rndg.c`, `maxg.c` growth maxima; `dmap.py`, `dorbit*.py`,
+`nestcall.py`, `tgrowth.py`, `farend.py` the D-map form of the chain;
+`lpq.py`, `lpround*.py`, `lpcall*.py`, `calledges.py`, `edgechk.c` the dead
+LPs.
