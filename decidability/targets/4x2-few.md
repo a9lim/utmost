@@ -407,3 +407,48 @@ runs of 1s; and the extent of each pass.
   first pass rewrites a short prefix into `0 1 1` / `0 1` units and the later visits run
   through near-canonical prefixes (`0011011011010101101100…`); #5's passes are a glider
   `1 B 0001` stepping right a cell per 9 steps.
+
+## few6 lane (2026-12-29): #5, then #1
+
+Scratch: `/private/tmp/claude-501/s/108434598446/scratchpad/few6/` (`sim5.py`, `ts5.py` the
+two-stack model below, `cmp5.py` its check against the machine, `ch5.c` exhaustive chains).
+
+### #5: visits are not bounded, and the far-end descent alone is not a measure [ran, hand]
+
+Exhaustive over every word of `n` cells ending in 1 (`ch5.c`): the most returns are 4 at
+`n` = 12-20, 5 at 24-26, 6 at 28 (`1110011101000110101000100011`). So a bound on the visits
+has to grow with the word. The far-end descent (the highest changed cell goes 1 → 0) is true
+on all of those, but it is a descent over words that gain a cell on the left at every visit,
+which `1 > 01 > 001 > …` shows is not well founded by itself (few3's caveat stands). The
+highest changed cell is not monotone either: on `0011000011` it is cell 10 at the first visit
+and cell 6 at the second.
+
+### #5 as a two-stack system [hand, ran]
+
+The machine in macro steps. *R* is `B` on a blank, moving right; *L* is `A` or `B` walking left.
+Written as `R(t, w)` with `t` a stack of tokens left of the head (`S` = `1 0 1`, `M` = `1`,
+bottom at the frontier) and `w` the cells from the head rightwards (head cell first, always 0
+in `R`), and `L(s, t, r)` the walker in state `s` just right of `t`'s top with `r` to its right:
+
+```
+R(t, 0000w) -> R(tS, 0w)        stride: 000 -> 101, B three cells on (5 steps... 3 cells)
+R(t, 0001w) -> R(tM, 000w)      merge: the 1 is eaten, B one cell on (6 steps)
+R(t, 001w)  -> halt
+R(t, 010w)  -> L(A, t, 001w)    turn: the 1 moves one cell right
+R(t, 011w)  -> L(B, t, 000w)    turn: both 1s erased
+L(B, tS, r) -> L(B, t, 010r)    B passes 101 as 010
+L(B, tM, r) -> L(A, t, 0r)      a lone 1 erased, B -> A
+L(A, tM, r) -> L(B, t, 0r)      a lone 1 erased, A -> B
+L(A, tS, r) -> R(tM, 00r)       A stops in the middle of 101: B restarts there
+L(B, -, r)  -> R(-, 0r)         the next visit, one cell further left
+L(A, -, r)  -> closed (A:[0].*)
+```
+
+Every left walk complements the cells it passes, and every token on the stack is `S` or `M`
+(strides push `S`, merges and stops push `M`). Checked against the machine on 3,000 random
+words to 40 cells: the same visit words and the same outcome every time (`cmp5.py`). The
+glider of few3's notes is the loop `R(tS, 010w) -> L(A, tS, 001w) -> R(tM, 00001w) ->
+R(tMS, 01w)`: the top `S` becomes `M S` and one 0 of `w` is used; on a blank `w` it is the
+closed `B:.*[0]0001`. The visit words are the configurations `R(-, 0r)`, so the whole run from
+a visit, every later visit included, is one run of this system, and `hE` is its termination
+from `R(-, 0r)`.
