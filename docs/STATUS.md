@@ -229,11 +229,12 @@ By group (`4x2-holes-groups.tsv`) they are N 36, AT 40, A 14 and T 11.
 
 - **Only the frontier** ([`4x2-aside2.md`](../decidability/targets/4x2-aside2.md),
   [`4x2-flat.md`](../decidability/targets/4x2-flat.md)).
-  - On 65 holes, a rank goes through over the machine's `evtc` closed set
+  - On 75 holes, a rank goes through over the machine's `evtc` closed set
     once the configurations at one or both ends of the tape are exempt
-    (`machineDecidedBy_of_rank_exempt`). That is 42 of the 54 A and AT holes
-    and 23 of the 47 N and T holes. Per machine: `4x2-aside-exempt.tsv` and
-    `4x2-nt-exempt.tsv`.
+    (`machineDecidedBy_of_rank_exempt`). That is 42 of the 54 A and AT
+    holes, 23 N and T holes, and 10 of the 11 holes left with no `evtc`
+    closed set. Per machine: `4x2-aside-exempt.tsv`, `4x2-nt-exempt.tsv` and
+    `4x2-noclosed-exempt.tsv`.
   - What is missing there is the hypothesis `hE` alone: the frontier is
     visited only finitely often.
   - The cheap routes to `hE` fail on all of them:
@@ -247,7 +248,18 @@ By group (`4x2-holes-groups.tsv`) they are N 36, AT 40, A 14 and T 11.
     in every test. By hand it is two stacks of tokens, and the parity
     argument that would give the 3 is open; it is the same kind of object as
     H4's word system.
-- **No closed set.** On 13 N holes, the `evtc` set fails its closure check.
+- **No `evtc` closed set**
+  ([`4x2-noclosed.md`](../decidability/targets/4x2-noclosed.md)).
+  - On 11 N holes, `evtc` collects only the translated cyclers, and the
+    exempt audit meets a bouncer outside them. All 11 are bouncers plus
+    cyclers.
+  - With `utmost rank`'s learnt closed set, or two built by hand or from
+    runs, 10 rank once a frontier is exempt.
+  - Their frontier visits grow with the input, one per bounce, as a bouncer
+    eats garbage. So `hE` there needs a garbage measure that falls each
+    bounce.
+  - `1LB---_1LC0RC_0RD0LA_0RC1RB` has no rank in any mode (36 transitions
+    left at best).
 - **Counters in strange numerations**
   ([`4x2-content.md`](../decidability/targets/4x2-content.md),
   [`4x2-nested.md`](../decidability/targets/4x2-nested.md)).
@@ -271,8 +283,16 @@ By group (`4x2-holes-groups.tsv`) they are N 36, AT 40, A 14 and T 11.
   [`4x2-halter-rounds.md`](../decidability/targets/4x2-halter-rounds.md),
   [`4x2-frontier.md`](../decidability/targets/4x2-frontier.md)).
   - These machines halt from every start sampled.
-  - H1, `---0LB_1LC1LB_1RD0RA_1LB0RC`, bounces in pairs and leaves a
-    processed part whose period depends on the junk it ate.
+  - H1, `---0LB_1LC1LB_1RD0RA_1LB0RC`, has a full proof outline, checked in
+    simulation; Lean is still open
+    ([`4x2-h1.md`](../decidability/targets/4x2-h1.md)).
+    - Each pass from a left visit is a substitution on the tokens `01`,
+      `111` and `0011`.
+    - The number of `00` pairs plus odd runs of 1s, then the length of the
+      unread rest, falls every pass: 1.15M passes over every tape to 24
+      cells.
+    - Two steps of the outline are seen in simulation, not yet argued by
+      hand.
   - On H2 the visits left grow linearly, and the exact potential is not
     rational on the left half.
   - H6 looks like H5 with other tokens: pairs of two-cell digits on the
