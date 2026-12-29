@@ -335,3 +335,14 @@ every frontier configuration of AT1 halts or closes [read]. It is simpler than t
 
 Not yet checked here beyond the rewrites; the Lean is the real check. With AT1's existing
 exempt rank (evtc's closed set, `ABCD:.*[0]`), this proof is `hE` for AT1.
+
+## 11. AT1 decided [lean]
+
+`Decidability.M4N2.Counters.NestedAT1.decided : MachineDecidedBy (TM.ofCode 4 2 3746295269) decider`
+has axioms `[propext, Quot.sound]` and is in `NestedBatch` (about 1.4 s, 670 MB). It was
+formalized by a subagent; its notes are `nested2/lean-at1-notes.md`. It doesn't use neon's stack
+encoding. It uses a nested recursion on frontier words in tape order:
+`F(v 1 1 0^k) = v 0 0 0 1^k`, `F(y 0 0 1 0^k) = F(F(y)) 0 0 1^k`; a `1 0 1` halts, and `0^k`,
+`1 0^k`, `0 1 0^k` close. neon's potential stays bounded along a chain of reduced words and a
+padded value falls, so the chain ends. No step of neon's proof failed. The certificate is the
+`ABCD:.*[0]` exempt rank over evtc's set. AT2 (§9) is the family's open hole.
