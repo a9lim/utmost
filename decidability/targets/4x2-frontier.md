@@ -161,3 +161,44 @@ increments there, then the run on its right merges with the accumulator and
 the junk beyond becomes low digits), and the marker case of the carry makes a
 transient `00`. Each of these needs its own hypothesis coordinates, so the
 level grows with the junk it has to dominate.
+
+### 4. H5: a counter level by linear programming over parse features [ran]
+
+`lplevels.py` (the guess lane's) fixes the side weighted automata as features
+and finds each level's `W` by an LP; the counter value is a feature like any
+other. Scratch `h5lp5.py`: side automata that parse H5's tape into digit tokens
+(left: 16 states, run of 1s in progress / separator / the parity class `0`, odd,
+even `>= 2` of the 1-runs since the last longer run, a `00` at the near end, a
+deep `00`; right: 12 states, accumulator, separators after the accumulator or
+after a token, a pending marker, an empty run after the accumulator or a token,
+the run merged into a token across an empty run, a deep `00`), and features
+`Rv, E, O` on the left (the value of the digits so far, most significant first,
+`v -> 2v + (1 - b)`, under the two hypotheses for the pending block of 1-runs),
+`p = 2^tokens, rr` (unset tokens' weight, least significant first) on the
+right, and one count `J` a side of `00`s not at the near end. Every feature is
+canonical: on no side state is a coordinate an affine function of another (the
+`j = 0` states carry `Rv` only, the accumulator states nothing), which mattered:
+`Rank.check` compares coefficients, so two representations of the same value
+are two different levels to it.
+
+`slack.py` (scratch): weak on every live class transition up to a slack per
+transition, strict on the frontier ones, slack minimised; its dual support,
+cut down by deletion (`h5iis.py`), is an irreducible infeasible set.
+
+- Plain LP sweep over these automata: the first level is strict on 1,953 of 2,688
+  class transitions, then nothing; 734 left.
+- With the SAT sweep's 23 levels first (`utmost rank --sweep` with
+  `UTMOST_RANK_SIDES` = the parse automata, 15 x 15 states after a window of two
+  cells, which the parse already implies), then the LP: one more level, 243 left,
+  three of them frontier steps. The slack LP is infeasible by `1/3`, and the
+  irreducible infeasible set is 24 class transitions forming one increment
+  cycle: first frontier visit with a two-cell accumulator, second visit, the
+  shift of the accumulator (whose clean form passes through `R0 0 0 [B0] 1^k`,
+  so a `00` at the near end is not junk), the split of a three-cell digit
+  after an even block of 1-runs, the B pass back. Each step is realised by
+  clean configurations, but the class merges contexts (the run lengths near the
+  head) whose coefficient bookkeeping differs.
+
+So the counter level is close but not there over these automata; the next
+refinement is run lengths up to 3 near the head (a three-cell window in the
+product, running).
