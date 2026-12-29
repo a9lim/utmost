@@ -167,7 +167,7 @@ pluggable stream that no lane has found.
   classes each (`|7·(-4) - 0·15| / 14 = 2`): class `(0, 23)` gives
   `C2 D2 A` (`E1`) or `C2 D2` (`E2`), class `(0, 9)` gives `Ebar F A` or
   `Ebar F`.
-- **Builder calibration [ran]** (`plib.py`; scratch check). Placing a `C2`
+- **Builder calibration [ran]** (`calib.py`). Placing a `C2`
   then a `D1`/`D2` in a uniform stream and cutting at `W`: `k = 4` and
   `k = 0` fire 16 of 16, `k = 1` 0 of 16, no `D` 0, matching `haltpair.py`.
 - **An `E` from the dark side onto the plug [ran]** (`plugE.py K k S E`,
