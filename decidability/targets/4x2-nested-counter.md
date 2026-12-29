@@ -1,0 +1,232 @@
+# The family `1LA0LB_?LC0RD_?LA---_0RB1RD` (A/AT, hE group)
+
+Lane notes, 2026-12-29. (`4x2-nested.md` is an earlier lane's notes on the T-side counters M1 and M2,
+a different family.) Three holes:
+
+- `1LA0LB_1LC0RD_1LA---_0RB1RD` (A, code 3,757,654,125), "the A member";
+- `1LA0LB_0LC0RD_1LA---_0RB1RD` (AT, code 3,746,295,269), "AT1";
+- `1LA0LB_1LC0RD_0LA---_0RB1RD` (AT, code 3,757,614,821), "AT2".
+
+Each ranks with the right frontier `ABCD:.*[0]` exempt (`4x2-aside-exempt.tsv`), over the closed set
+`A:[0].*`. Scripts in `decidability/docket4x2/nested2/` (`tm.py` simulator, `macro.py` the run rule).
+First look in `4x2-bincounter.md` §6.
+
+## 1. The A member: one D visit as a rule on runs [hand, ran]
+
+A: 0 → 1LA, 1 → 0LB. B: 0 → 1LC, 1 → 0RD. C: 0 → 1LA, 1 halts. D: 0 → 0RB, 1 → 1RD.
+
+From `D` on the right blank of a word `w` (blanks beyond): `D 0RB`, `B 1LC`, `C 1LA` write `1 1` and
+put `A` on the last cell of `w`. Then:
+
+- **The walk left (A).** On 0, `A` writes 1 and goes on. On a 1 at `c`: it writes 0 and `B` reads
+  `c-1`. If that is 1, `B` writes 0 and turns right (**turn**: `1 1 → 0 0`). If it is 0, `B` writes 1
+  and `C` reads `c-2`: a 1 halts (`1 0 1`), a 0 becomes 1 and `A` goes on at `c-3`
+  (`0 0 1 → 1 1 0`). Running off the left end is the closed set (a `0 0 1` token on blanks included).
+  So `A` parses the word right to left into tokens `a = 0` and `b = 001` until a `1 1`.
+- **The sweep right (D).** `D` skips 1s; on a 0 it steps to `B`, which on a 1 writes 0 and goes on in
+  `D` (`0 1 → 0 0`); on `0 0` it would turn, but what the walk left behind has no `0 0`, so the sweep
+  reaches the right blank: the next visit is in `D` (with a `B` visit one step after each `D` visit).
+- **Together:** `w = v 1 1 y` (`y` the tokens) becomes `v 0 0 0 g(y) 1` with `g(a) = 1`,
+  `g(b) = 1 0 0`.
+
+On runs: write the word as `(gap, run)` pairs. Let `i` be the rightmost run of length ≥ 2. Every gap
+right of it must be ≥ 2 (a gap of 1 is `1 0 1`, a halt); with no run ≥ 2 the walk leaves the tape
+(closed) unless some gap is 1 (halt). Then `r_i → r_i − 2`, and the gaps `s_i, …, s_{n−1}` right of it
+become **runs** `s_i − 1, …, s_{n−1} − 1, 1`, with gaps `3, 2, …, 2`. If `r_i = 2` the run vanishes
+and the gap before it absorbs the 3. So gaps turn into runs: the "transposition".
+
+`macro.py`: the rule against the machine on 20,000 random run lists (19,056 next visits, 409 halts,
+535 closed): no mismatch [ran].
+
+The neutral pattern is `(2, 1)` (`0 0 1`): `(001)^k` passes through a visit unchanged but for one more
+`001` at the end, which is the "unary log" of §6 of the bincounter notes. From `C` on `1^n` the
+number of `D` visits is `(4^⌊n/2⌋ − 1)/3` (n ≤ 14) [ran]: each 2 cells of a run quadruple the count.
+
+## 2. The rule as a shift of slot values [hand, ran]
+
+Write the word as slots alternating run, gap, run, …, run, storing a run `r` as `r` and a gap `g` as
+`g − 1` (so the neutral `0 0 1` is a gap slot 1 then a run slot 1). Then one `D` visit is:
+
+- `p` = the rightmost run slot with value ≥ 2 (every gap slot right of it must be ≥ 1, else halt;
+  no such `p`: closed, unless a gap slot is 0);
+- `e_p −= 2`, a **2 is inserted** right after `p`, and a **1 is appended** at the end. Every other
+  value is kept; the slots right of `p` just move one place, so the old gap values sit in run slots
+  and the old runs (all 1) in gap slots.
+- If `e_p` reaches 0 the run vanishes and the slots `p − 1, p, p + 1` merge into one gap slot
+  `e_{p−1} + 3` (at the left end the blank absorbs it).
+
+`enc.py` checks this against `macro.py` on 20,000 random run lists: no mismatch [ran].
+
+So a value ≥ 2 in a run slot is **active**, in a gap slot **dormant**, and 1s are inert in either.
+A step decrements the rightmost active value, makes every dormant value right of it active, and
+leaves a dormant 2 next to it. From a lone run `m` (standard form) the count is `2^⌊m/2⌋ − 1`.
+
+**An almost exact potential** [hand]. With `h(e) = ⌊e/2⌋` and `R_j = Σ_{l > j} h(e_l)` (all slots
+right of `j`), `Φ = Σ_{active j} (2^{h(e_j)} − 1) · 2^{R_j}` drops by exactly 1 at every step that is
+not a merge, and at a merge into an even gap (`d + 3` with `d` even). A merge into an odd gap `d`
+raises `h` by one more (`h(d + 3) = h(d) + 2`), which doubles the weight of every active slot to the
+left: that is the only place Φ fails.
+
+`pot.py` [ran]: on 400 random starts × 400 steps, Φ fell by exactly 1 at every normal step (61,565),
+every merge into an even gap (30,597) and every merge at the left end (146); it rose at 808 of the 853
+merges into an odd gap (the other 45 had no active slot to their left).
+
+## 3. Why the A member is hard: merges accumulate [ran, open]
+
+Every even active value ends by vanishing into the gap on its left (`+3`); odd ones end at 1. A gap
+can absorb a cascade: from `[12, 3, 1]` (encoded) the gap after the 8 goes `2 → 5 → 8 → 11` in four
+visits, and the 11 later turns into a run of 11 (5 rounds). `fast.py` (compressed simulator, checked
+against `enc.py`) gives, for `[x, d, 1]`:
+
+- `d ≡ 1, 2 (mod 4)`: `V = 2^⌊d/2⌋ (2^{x/2} − 1)`, doubling per round of `x`, as Φ predicts;
+- `d ≡ 0, 3 (mod 4)`: about ×4 per round (`d = 4`: `4 (4^{x/2} − 1)/3`; `d = 3`: 2, 8, 40, 136, 648,
+  2184, 10376, 34952, 166024, ×16 per two rounds).
+
+So the count is still single-exponential, but no potential of the form
+`Σ_active (B^{h(e_j)} − 1) · B^{Σ_{l>j} w(e_l)}` with local weights can fall at every step [hand]:
+the toggle needs `w_run ≤ w_gap`, a round needs `h(e) ≥ h(e − 2) + w_gap(2)` with `h ≤ w_run`, and a
+merge needs `w_gap(d + 3) ≤ w_gap(d) + w_run(2)`; together these force `w_gap(d + 3m)` to grow both like
+`3m/2 · c` and like `m · c`. The extra growth is real (the ×4 rows), carried by odd merges, which come in
+chains through neutral slots.
+
+Also seen [ran]: over random starts with up to 9 slots and values ≤ 9, the number of live values (≠ 1)
+reaches 18 from 4 and the largest value 19 from 8, so neither stays at its initial size.
+
+**Narrower exemptions (from main, the narrow-exemption survey).** The ranks go through with only
+`B:.*0010[0]` exempt (A member, 7 levels), `B:.*000[0]` (AT1, 7 levels), `B:.*0[0]` (AT2, 4 levels).
+For the A member that is the `B` visit after a `D` visit whose word ends `0 0 1` (last run 1, gap
+≥ 2): the visits where the walk passes at least one `b` token. It shrinks the entry phase, not the
+termination argument.
+
+## 4. Probes after §3 [ran]
+
+- **Exact counts in C** (`nested2/encv.c`, the shift rule with neutral blocks compressed; 400 random
+  words agree with `fast.py`). `V([x, d, 1])` for `x = 2..12`: `d ≡ 1, 2 (mod 4)` double per round
+  of `x`; `d ≡ 0 (mod 4)` give `4^k`-type rows (`d = 4`: 4, 20, 84, 340, 1364, 5460); `d ≡ 3`
+  satisfy `s_{k+2} = 16 s_k + 8` (`d = 3`: 2, 8, 40, 136, 648, 2184, …). Each row is a linear
+  recurrence in `x`, and the rows scale by 4 per 4 in `d`. Longer words: `[8] + [2, 1]^k` gives
+  30, 646, 5414, 103974, 230950, 476710, 10569254, 88688166 for `k = 1..8`.
+- **What a round of the leading run sees.** Each time the leftmost run `x` steps, the dormant
+  context right of it is a head followed by log entries `5` between neutral blocks whose lengths
+  roughly double or quadruple (`d = 4`: `[8 ·3 5 ·19 5 ·83 5 ·339 …]`, `·k` = k neutral slots;
+  `d = 3`: alternately `[11 ·7 5 ·31 …]` and `[2 ·1 2 ·1 5 ·7 5 ·39 …]`). An activated `5` costs 3
+  steps and leaves `1, 5` (it moves one slot right); an `8` head regenerates as `8`. So a round
+  grows the context by one log entry, and the head decides whether the next round costs ×2 or ×4.
+- **Bigger rank shapes, no exemption** [ran, dead at this size]: `utmost rank SPEC --shapes
+  2:2,3:2,4:2,3:3,5:2,4:3,6:2` with 2·10⁸ conflicts and an 8-minute limit, on each member. The
+  greedy level search stops at 2–3 levels (dimensions ≤ 3) with 28–29 class transitions left
+  unremoved, for all three.
+- **AT1 on a fixed left end** (`nested2/at1probe.py`). D visits come as `D, B, C` triples. From
+  `1^16 00`, 30 D visits, then closed. The word read left to right (1 > 0) drops at every D visit;
+  the first changed cell alternates between the right end (`1^k → 1^{k-2} 0^3` when the word ends
+  in `1^k`, `k ≥ 2`) and a point that walks left into the original block two cells every six
+  visits. Behind it the tape is a tail of `1 0^5` blocks. (A lex drop alone proves nothing: the
+  word grows by a cell per visit, and the A member drops lexicographically too.)
+
+- **Hankel ranks** (`nested2/hankel.py`, `hankel_at.py`) [ran]. For the A member, the halting
+  indicator of a word has Hankel rank 4 at every size tried (prefixes and suffixes up to 7 cells):
+  which words halt is a small regular set. The count of D visits (to halt or closed) has rank 8,
+  12, 19, 26 for words up to 8, 10, 12, 14 cells, still growing, so it is not a small weighted
+  automaton; the same for AT1 (5, 8, 12, 18) and AT2 (5, 8, 13, 21). No exact rational potential.
+- **Counts from `1^n 00`** [ran]: AT1 3, 3, 7, 7, 13, 13, 15, 15, 19, … (+12 per 6 cells, so about
+  2n); AT2 2, 2, 3, 3, 6, 6, 12, 12, 18, 18, 36, 36, 72, 72, 108, …: ratios 2, 2, 3/2 repeating,
+  about `6^{n/6}`. AT2 from `1^n 00` keeps a log `(1 0^4)*` on the right and moves its head part
+  through `X 1^r → X 1^{r-2} 0^3 1 → X 1^{r-2} 0^7 1 → X 1^{r-2} 0^3 1^4` (+ a log block), with
+  `X 1^r 0^10 1 → X 1^{r-2} 0^3 1^7`: a counter whose digits cycle through three phases.
+- **A record argument for the A member** [hand]. In tape order the rule only changes cells from
+  the first `1` of the chosen `1 1` on, and changes that cell from 1 to 0. So the turn position can
+  reach a new minimum at most `|w|/2 + 1` times, and between two such records the run is the run of
+  the suffix after the `0 0 0` alone (until its walk leaves its left end, which in the full word is
+  when the walk enters `0 0 0` and goes on into `v`). That suffix is `g(y) 1`: a word whose gaps
+  are all exactly two cells. So every word terminates if every such *gap-2 word* does. The
+  sub-words a gap-2 word's records hand down are gap-2 again but not smaller in any simple sense:
+  `[2, 2, 2]` (runs) hands down `[1]`, `[4, 1]`, `[10, 1, 1, 1]`, and `[4, 4]` hands down
+  `[2, 2, 5, 1, …]`, with more runs of 2 or more than it had (`nested2/word.py`, the rule on
+  binary words, checked against `enc.py` on 3,000 words).
+
+## 5. The A member in Lean, up to the rule [lean]
+
+`lean/Decidability/M4N2/Counters/Nested.lean` (Lake target `NestedBatch`, about 1.3 s; axioms
+`[propext, Quot.sound]`). The certificate is `utmost rank '1LA0LB_1LC0RD_1LA---_0RB1RD' --sweep
+--exempt 'ABCD:.*[0]' --lean machine` (closed set `4 × 2` side states, rank of 4 levels).
+Proved, for every half-tape:
+
+- `walk`, `turn`, `sweep`, `visit`: from `A` with `k + 1` ones to its right on
+  `rev(flat zs) ++ 1 1 v`, the machine reaches the `D` visit with half-tape `swp k true zs (0 :: v)`;
+  `swp_eq` gives it as `rev(0 0 g(zs) 1^k) ++ 0 :: v`.
+- `ends`: every half-tape under the walk ends at a `1 1`, at a `1 0 1` (halts, `halt_w`), or off
+  the far end after `[]`, `[1]` or `[1, 0]` (the closed set, `closed0..2`).
+- `frontier`: each of the four states on the right frontier gets to the walk with one or two ones
+  behind it, to a halt, or to the closed set.
+- `decided_of_terminates (hT : ∀ w, Acc Next w)`: the hole (code 3,757,654,125) is decided, where
+  `Next w' w` is `w = v ++ 1 1 ++ flat zs ∧ w' = v ++ 0 0 0 ++ g zs ++ [1]` on tape-order words.
+
+Open: `hT`. Nothing else in the module depends on it. Not in a proved TSV, since the hole is not
+decided until `hT` is.
+
+## 6. A termination proof of the shift rule (neon), being formalized
+
+A consult with Gemini (neon, 2026-12-29, about 20 minutes; the prompt was §2–§4 and `enc.py`)
+returned a complete proof that the shift rule terminates from every run-length list. Its text is
+`nested2/consult-neon-shift.md`. Its shape:
+
+1. **Suffix isolation.** In `e = P ++ [g] ++ S` with `S` starting at a run, `S` evolves as it
+   would alone until it stops; each of its left vanishes adds 3 to `g`. (This is §4's record
+   argument in run-length form. On words it is trivial: `Next` acts on a suffix, so it commutes
+   with prepending a prefix.)
+2. **Big step on gap-2 lists.** `state(D)` (runs `D`, every gap two cells) never halts; let
+   `F(D) = (M, D')` be its left-vanish count and the gaps of its closed end (trailing 1s
+   trimmed). Then `F(a :: D) = G(a, 1 + 3m, D')` for `(m, D') = F(D)`, with
+   `G(1, g, D) = (0, g :: D)`, `G(2, g, D) = (1 + m, D')` for `(m, D') = F(g :: D)`, and
+   `G(r, g, D) = G(r - 2, 2 + 3m, D')` for `r ≥ 3`. Termination of every list follows from
+   termination of `F`, by induction on length.
+3. **The `{1, 5}` tail.** Trailing entries in `{1, 5}` stay in `{1, 5}` with `m = 0`, so `F` can
+   be taken on lists with those trimmed (`Fbar`).
+4. **The measure.** `s(Q) = 3|Q| - 2, 3|Q| - 1, 3|Q|` as the first entry of `Q` outside `{1, 5}`
+   is `2 mod 4`, `0 mod 4`, odd, and `ν(Q) = (s(Q), Q[0])` lexicographically. Every call made in
+   evaluating `Fbar(Q)` is on a smaller `ν`, proved together with bounds on the output
+   (odd head: `m = 0`, `s(Q') ≤ s(Q) - 2`; even head: `m ≥ 1`, `s(Q') ≤ 3|Q| - 4`, and
+   `≤ 3|Q| - 7` when `m ≥ 3` or the head is `2 mod 4` and `m ≥ 2`), through an invariant that
+   alternates between even and odd iterations of `G`.
+
+Checked here [ran]: `nested2/bigstep.py` (my own `F`, `G`) agrees with `enc.py` run directly on all
+259 lists of length ≤ 3 with entries ≤ 6 (18 skipped at a 3,000-step cap) and on 238 random lists
+of length 4–7; `nested2/fbar.py` asserts `ν(call) < ν(Q)` at every call and the output bounds,
+with 0 failures on all 3,510 lists of length ≤ 4 with entries ≤ 8 and on 1,221,776 random lists of
+length ≤ 9 with entries up to 21 (269,570,613 calls). The structural `step` of
+`lean/Decidability/M4N2/Counters/NestedShift.lean` agrees with `enc.estep` on 400 random lists
+(`#eval`). The hand proof is formalized there (`terminates : ∀ e, Valid e → Acc Succ e`, below).
+
+## 7. The A member decided [lean]
+
+`Decidability.M4N2.Counters.Nested.decided : MachineDecidedBy (TM.ofCode 4 2 3757654125) decider`,
+axioms `[propext, Quot.sound]`, Lake target `NestedBatch` (row in
+`decidability/data/4x2-nested-proved.tsv`). From scratch `NestedShift.lean` takes 24 s wall
+(55 CPU-s, 2.7 GB peak RSS, nearly all `omega`) and `Nested.lean` 0.7 s (0.55 GB).
+
+- **`NestedShift.lean`** (a subagent's formalization of §6; its notes are
+  `nested2/lean-shift-notes.md`). `F`, `G` and `Fbar` are relations on actual runs (`Star`, `Ev`,
+  `EvB`), not partial functions; the gap-two list carries a trailing gap and run of one, so no
+  trimming of trailing 1s is needed, and the `{1, 5}` quotient is built into `EvB` ("every positive
+  list that trims to `Q` closes, with `m` left vanishes, to one that trims to `Q'`"). The measure is
+  `sg = s + 2` in `Nat`, induction nested on `(sg, head)`. Nothing in the hand proof was wrong; it
+  uses determinism of `Fbar` silently (proved as `evb_det`), and `k = 1` needs no separate base
+  case. `omega` pulls in `Classical.choice` on implications and conjunctions; a local `omega_d`
+  rewrites those with `Decidable.*` lemmas first. `omega` with fifteen or so implication
+  hypotheses blows up (reported as `timeout at isDefEq`); explicit case lemmas fixed that.
+- **The bridge in `Nested.lean`.** `word e` spells a run-length list. `snoc_word`: every word ending
+  in `1` is blanks then `word e` with `e` valid (every successor under `Next` ends in `1`). `fwd`:
+  `step e = next e' lv` gives `Next ((if lv then 0 0 0) ++ word e') (word e)`; `next_prefix`
+  carries it under any prefix. `turn_unique` (the walk's reading of a half-tape stops in one
+  place) gives `next_det` and, with `halt_word` and `closed_word`, that halting and closed lists'
+  words have no successor. `acc_word` then follows by induction on `terminates`, and `next_wf`.
+- **Run-length side automata** (`runsides.py` from main, nothing exempt) [ran, dead at these
+  pairs]: six `(L, R)` pairs on each of the three members, 60 s each (`0=2.1,1=2.2 / 0=1.1,1=2.2`,
+  `0=3.1,1=3.2 / 0=2.1,1=3.2`, `0=2.1,1=4.4 / 0=2.1,1=2.1`, `0=4.2,1=2.2 / 0=1.1,1=3.2`,
+  `0=3.2,1=3.2 / 0=3.2,1=3.2`, `0=5.1,1=1.2 / 0=2.1,1=1.2`): no rank, with 55–116 class transitions
+  left for AT1 and AT2 and 18–41 for the A member.
+
+**AT1 and AT2 stay open.** Their rules are not the A member's (§4: AT2's walk writes `0 1` at the
+frontier turn, AT1's zigzags), so `NestedShift` doesn't apply as is; the counts from `1^n` (§4)
+grow like `2n` for AT1 and `6^{n/6}` for AT2. A run-length form and a consult like §6's would be
+the next step for each.
