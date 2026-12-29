@@ -182,3 +182,25 @@ The search stops early on these, out of level shapes rather than time, so
 the memory is not what they lack. The 18 of `0LA1LB_1RC0LC_0LA0RD_1RB---`
 are one loop: `B` turning at `B:...101[0]011101`, `C` and `D` steps of the
 same sweep, `A:[1]011101`. Its leftover classes mix halting and long runs.
+
+**Pass 3** (main's 27 holes outside the hE group, less M6, M7 and the clean
+bouncer, already tried, plus M3 `---1LB_1RC0LD_0RB1RC_1LA0LB`; `3.1.1 /
+3.1.1`, `4.1.0 / 3.1.0`, `3.1.0 / 4.1.0`, 60 s each): none ranks.
+`0LA1LB_0RC1RB_1LA0RD_0RB---` has no closed set that settles the small starts,
+so nothing to rank over. The closest: `0LB---_0LC0RC_0RD1LA_1RB0RD` 22,
+`0LB---_0LC0RC_0RD1LA_1RB0RB` 41, `0LA1LB_0LC---_1LA0RD_1RC0RC` 62, `1LB---_1LC0RC_0RD0LA_0RB1RB`
+133, M3 219-256. Machines with large learnt sets (the block bouncers, the BCU)
+leave thousands.
+
+Every try is in `../data/4x2-tokens-survey.tsv` (176 rows). LP levels
+(`lplevels.py`, `ones,states,events`) over the partial sweep of two near
+misses (H6, `0LA1LB_1RC0LC_0LA0RD_1RB---`) leave 210 and 102.
+
+**Reading of the survey.** The token memory was what the movers lacked: their
+leftovers without it were the carry's parity bookkeeping. On the other holes
+the sweep over token sides stops early for want of a level shape, not for
+want of memory, and more memory or other variants move the leftover only a
+little. What those machines lack is a level of another kind: digit values for
+the counters (H6, as H5's LP), glider sets for M6 and M7, the walls measure for
+the bouncer. Token sides stay a cheap first try for any new hole whose obstacle
+is run parity next to the head.
