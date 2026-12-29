@@ -533,11 +533,23 @@ Logs: [`decidability/targets/4x2-structure.md`](../decidability/targets/4x2-stru
   the period-2 defect movers, among them `---1LB_1RC0LD_1LD0RB_0LA0LC`, a run
   sweeper in coordinates XORed with position parity whose 15-step glider
   defeats every monotone count of run boundaries.
+- **Run residues** ([`4x2-walks.md`](../decidability/targets/4x2-walks.md) §4–8):
+  the A-side bouncers' fate depends on `(a + 3j) mod 6`, so a `--refine`
+  pattern that reads the run next to the head mod 6 and the blocks after it
+  mod 2 (`A:.*[0](000000)*(1010)*1.*`, or `(100100)*` for the `(100)`
+  bouncers; `docket4x2/walkpat.py` reads each side's commonest shape
+  `X^a B^j Z` from its walks) ranks 12 machines, 8 also in DefectBatch:
+  `WalkABatch`, 4 new (`data/4x2-walka-proved.tsv`; `propext`,
+  `Quot.sound`): **111** once folded in. A frontier-walk prototype (a ghost
+  frontier and a lexicographic rank) passes none of 78 sides. Open: counters
+  under a prefix (`---1LB_1LA0LC_1LA0RD_1RC1RD` L writes `(101)^k` over a
+  region that counts), AT sides dominated by gliders, and bounded walks
+  whose set of words that take a step isn't regular.
 - **Next steps:**
-  1. Settle the holes (282 in the class theorem, 115 once the 167 of the
+  1. Settle the holes (282 in the class theorem, 111 once the 171 of the
      refine, counted-run, tail, growth, escape, everywhere, sweep, counter,
-     tail-c, span and defect batches and the three restored-search ranks
-     are folded in): the rounds and the bouncers
+     tail-c, span, defect and walk-A batches and the three restored-search
+     ranks are folded in): the rounds and the bouncers
      whose walk step converts a whole run (a top-run component, a
      shift-rule family), hidden gliders, the sides whose visits never end,
      and the holes in neither group.
