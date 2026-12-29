@@ -70,3 +70,28 @@ where `flip (i, g) = (ii, g)`, `flip (ii, g) = (i, 1 :: g)`, `1 ⊕ (k, g) = (k,
 identical). So a bounce is `B` from `B` at the frontier on `tow g`: kind i is the next frontier
 visit on `tow g'`, kind ii is `A` at the frontier. The "nested sweeps" are the two calls in
 `B (2 :: g)`; the third level of `4x2-bouncers3.md` §3.4 is just the recursion going on.
+
+## 3. The sibling: the measure from the recursion [hand]
+
+Two facts about `B`, each by induction along the recursion, give everything:
+
+- **(N)** the output never has more zero gaps than the input (`inc` only turns a 0 into a 1);
+- **(A2)** if the first gap is at least 2 and the return is of kind ii, a zero gap was lost.
+  (`B (2 :: g)` of kind ii is `1 ⊕ B (inc g*)` of kind ii: `inc g*` starts with 1 when `g*`
+  started with 0, which loses that zero, and otherwise starts with at least 2, the induction.)
+
+From these, with `g = 2^p h`, `h` not starting with 2:
+
+- `h = 0 :: _`: halts (`B (2 :: g)` halts when `B g` does).
+- `h = (a+3) :: T` (gap regime): `B g = (i, 2^(p+1) (a+1) T)`, exactly.
+- `h = 1 :: T` (wall regime): `B (1 :: T) = flip (B (inc T))` is of kind i only if
+  `B (inc T)` is of kind ii, and `inc T` starts with at least 2 or lost a zero: so by (A2) kind i
+  at `p = 0` always loses a zero. For `p ≥ 1`, by induction on `p` with the two branches of
+  `B (2 :: _)`: the return is a halt, kind ii (`A` at the frontier, marked), a lost zero, or
+  kind i on `2^j 1 X` with `j < p` (the branch through `1 ⊕` gives `j = 0`).
+
+So `(number of 11s, [h starts with ≥ 3], Σh or p)` falls, as `4x2-bouncers3.md` §3.3 measured.
+The recursion's own termination is by the length of the gap list: kind i returns at most one
+gap more than its input, kind ii none more, so `inc g*` in `B (2 :: g)` is shorter than `2 :: g`.
+That is the bound the Lean induction needs, and it holds on tapes with no `11` too, where the
+tape can grow at the blank end.
