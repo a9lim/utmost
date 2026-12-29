@@ -889,6 +889,24 @@ Logs: [`decidability/targets/4x2-structure.md`](../decidability/targets/4x2-stru
     `R110F`'s pass fixed). So `(6, 3)` and `(3, 6)` are `U` if Rule 110 can
     run a universal system on finite rows whose wall stays ether until the
     halt and then receives a `D`, which is open.
+  - *Detectors finished, and other passes* ([`rule110-detectors.md`](../universality/rule110-detectors.md),
+    [`rule110-passes.md`](../universality/rule110-passes.md)): at a `W` wall
+    the event is a suffix: a row ends `1^6` ⟺ the next ends `00001` ⟺ the
+    one after ends `00011`, which implies eventD (by hand, and over every
+    row to 16 cells); quiet rows and `A` trains never push the wall's
+    trailing run of 1s past 5. `R110R36 =
+    0RA3RA4RB1LA2LA1LB_2LA4RA4RC---2LA5RC_0LC4RA3RC5LC4RB3RB` halts on the
+    first row ending `1^6` (simulation), but on arbitrary rows run6 and
+    eventD differ in transients, so eventD stays the target that moves both
+    cells. Every `(3, 6)` candidate halts on a `D` at `W`, by one of five
+    events, none cheaper for an engine. No detector fits in 15 or 16
+    entries: the smallest one-step sweeps are 3 states left to right
+    (`R110F`), 4 right to left, 7 or 12 for two steps a sweep; three-state
+    folds are forced to `R110T35`'s and its two-state reader cannot count the
+    three or four equal cells every form of the event needs; marks move one
+    way and carry one bit to the turn. `(4, 4)` with the extra symbol a `1`
+    cell is closed for `D1 = 1LD` (4.6G nodes, 0 candidates) and open for
+    `D1 = 0LD` (1 to 2 CPU-hours).
   - *Layouts for eventD* ([`rule110-eventd.md`](../universality/rule110-eventd.md)):
     `Universal eventD` is open; the halt half works in isolation and every
     layout breaks at supply. A `D` born ℓ cells from the wall arrives in 5ℓ
