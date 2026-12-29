@@ -264,3 +264,109 @@ right cycler's phases (`A:.*0[1]11`, `B:.*[0]011`, ...).
   state `001` (`A:w[1]001 -> B` with `w` = `1`, `10`, `11`, `100`, `101`,
   `111`) and 4 at `11`: the shuffle next to the right end. What a rank would
   read is the run lengths, which grow; a counter of runs, not of cells.
+
+## T10 `0LA1LB_0RC1RB_1LA0RD_0RB---` (A): a binary counter with digits every third cell [ran, hand]
+
+The run from `A:11[0]` is a binary counter. A header `11` stands at the
+left. Digit `i` sits at cell `3i` in a block `0 d 0` (cells `3i-1` to
+`3i+1`), least significant digit first:
+
+- `B` walks right over the header (`B1 -> 1RB`), and `B0 -> 0RC` lands `C`
+  on digit 1.
+- `C` on a 1 clears it (`C1 -> 0RD`), and `D0 -> 0RB`, `B0 -> 0RC` carry it
+  three cells to the next digit.
+- `C` on a 0 sets it (`C0 -> 1LA`). `A` walks left over the cleared zeros
+  (`A0 -> 0LA`) to the header, and `A1 -> 1LB` hands it back to `B`.
+
+Records come at the ruler times 13, 33, 78, 171, 360, 741, 1506, each
+three cells further than the last. `B` never goes left of the header's
+first 1, so anything left of `11` is inert. The other non-halting runs are
+translated cyclers of `A` running off to the left (`A:[0].*` and kin, in
+evtc's 9 patterns).
+
+**A closed set for the counter, by hand.** Nine patterns
+(`../docket4x2/triage/sets/<spec>.ctr`). Each has a free left end
+(`.*11`), the cleared blocks `(000)*`, and the digits `(0(0|1)0)*` on the
+right. `A`'s walk left is split three ways by its cell's residue mod 3,
+so that `A`'s left and right counts of zeros stay aligned:
+
+    B:.*[1]1(0(0|1)0)*            B:.*1[1](0(0|1)0)*
+    B:.*11(000)*[0](0|1)0(0(0|1)0)*
+    C:.*11(000)*0[01]0(0(0|1)0)*  D:.*11(000)*00[0](0(0|1)0)*
+    A:.*11(000)*[0](000)*10(0(0|1)0)*
+    A:.*11(000)*0[0]00(000)*10(0(0|1)0)*
+    A:.*11(000)*00[0]0(000)*10(0(0|1)0)*
+    A:.*1[1](0(0|1)0)*
+
+These patterns pass `utmost rank --closed`'s check, so they hold no
+halting configuration. Joined with evtc's 9 patterns (`sets/<spec>.evctr`),
+they settle every start configuration up to span 10: 2,681 lie in the set,
+11,419 halt, and 8,244 enter it, the longest in 283 steps. This is the
+closed set that movers2's survey found missing.
+
+**The rank over it.** `--sweep` over 11x9 sides leaves 88. Token sides
+(3.1.1, 39x38) leave more (433 `B0R` and 394 `A1L`). The leftovers are
+`A1L` and `B0R` at the header, `A:1[1]001`, `A:11[1]0001`, `A:1000[1]11`:
+the counter's turn at the header with a right side out of alignment.
+
+**What's still outside.** The frontier exemption fails its audit at
+`D:11000100[0]`. From there the run is a second counter. Its top block is
+`101` rather than `0d0` (`B:[1]1 0^7 10101`, `B:[1]1 (010)^3 101`), and
+the carry into it pushes a misaligned lone 1 right by three cells a cycle
+(records `C:11 0^{3k} 1 0^4 [0]` at 57, 160, 357). Random starts (U-l 201
+of 3,000 in `survey-R.txt`) show more such tops behind long garbage. So
+the closed set needs the counter with every top it can carry: the aligned
+digits followed by a short regular set of tops. That is the next step
+here [open]. It looks within reach by hand. The counter is a clean
+ruler-sequence binary counter, so the rank past it will want digit
+values, as H5's LP and the h6 lane's counter do.
+
+## T2 `---0LB_1RC0LC_1LA0RD_1LB1RD` (A): translated cyclers behind an exponential counter transient [ran]
+
+evtc finds 390 patterns. The short ones are `B:.*[0]1`, `B:[0]0.*`,
+`C:.*1[1]`, `D:.*0[0]`, `A:[1]1.*` and `C:1[0].*`. Long right-moving ones
+like `B:.*110101101[1]1` follow. The slowest halt over random starts is
+only 328 steps. But 15 of 3,000 random starts were unresolved at 200,000
+steps (U-s 8, U-l 2, U-- 5).
+
+One of them (`D:1010 (01)^3 0010 (01)^3 1[0]110101110 1^5 ...`) is a
+counter on the garbage. Records come at 12,733, 31,235, 49,737, 123,507
+and 197,277, ratios alternating near 2.5 and 1.6. Each record leaves
+`(101)^k` one block longer and eats one cell of a `1^j` run ahead
+(`(101)^8 010 1^7` to `(101)^9 110 1^6` and so on). Once the garbage is
+used up, by 1.5 million steps, the run is a right-moving translated cycler
+at 2 cells per 32 steps that lays down `0110110 (101)^3` (head at 14,900).
+
+So T2's non-halting runs are translated cyclers, as far as seen. The
+transients include counters whose length is exponential in a run of 1s
+in the garbage. A rank has to carry that counter's value, which is why the
+leftovers are many: 358 with both frontiers exempt. They are `A1L` at right
+`1001`/`001`, with left words `110`, `10`, `11010`. Not promising for a
+cheap tool.
+
+## T8 `---1LB_1RC1LD_1RD0RB_0LA0LB` (AT): a zigzag crawler rewriting into blocks [ran]
+
+A narrow zigzag drifts and rewrites the tape into `(1011)^k`,
+`(01)^k 00` and `1^5 0111 0` blocks. evtc has 23 patterns, all short
+cyclers (`B:1[1]0.*`, `C:.*0101[0]`, ...). Nothing grows. Leftovers number
+29 with both frontiers exempt. They sit at right `1001`, `0101` and `111`
+(`C:101[0]...`, `A:...[1]0101`): the crawler's turns over the rewritten
+blocks, the same kind as T4's. A refinement by the block period (4) is the
+cheap try. Not run.
+
+## T17 `1LA0LB_0LC---_0RA1RD_1LD0RC` (T): T18's sibling, crawler to translated cyclers [ran]
+
+T17 shares its A and B rows with T18. It escapes as `A:[0].*` (left,
+writing 1s) or `D:[0].*` (`D0 -> 1LD`, left), or as a right translated
+cycler (`D:.*1[0]`, `D:.*[1]1`, `C:.*0[1]`). Crawler transients last at
+most 769 steps over random starts. Leftovers number 76 with both frontiers
+exempt. They are `B0L` at right `01`, `0111` or `00111`, with left words
+`10`, `100`, `101`, `1010`. This is T18's picture with more junk: the
+crawl over a stretch the side automata saturate on.
+
+## T27 `1LB---_1RC1LD_0RD0RC_1LA0LB` (N): crawler, left then right [ran]
+
+evtc has 104 patterns (`C:.*0[0]`, `C:.*1[1]1`, `D:.*00[0]`, ...). The
+transient crawls left and then right, rewriting into `(1100)^k`, `1^k` and
+`(01)^k`. Leftovers number 733 with both frontiers exempt, over many right
+states (`A:11000[0]1101 -> B`). Too spread out for a one-word exemption.
