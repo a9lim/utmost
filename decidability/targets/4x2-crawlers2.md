@@ -143,7 +143,7 @@ would need a simulation lemma from M_b to M.
 transducer on tokens: `0 ↦ 1`, `1 0 1 ↦ 0 1 1` (A goes on past them), `1 1` halts,
 `1 0 0` turns into C. So after a growth, the stretch the sweep passed is in `(1|110)*`
 (left to right), then the `11` that the growth wrote. `cpass18.py` runs a C from the turn
-`0 1 [0]` through `(1|110)^k 11` for k ≤ 9. Out of 1,022 stretches, 555 come back left of
+`0 1 [0]` through `(1|110)^k 11` for k ≤ 9. Out of 1,023 stretches, 555 come back left of
 the turn as C with no growth, 154 as A with none, and 11 + 14 + 6 + 3 with one or two growths.
 The rest escape. What comes back then meets the junk again. A proof would follow the right
 end's pattern across these returns and show that it can't return to a state that allows a
