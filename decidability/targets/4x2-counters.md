@@ -16,7 +16,30 @@ Marks: [ran] measured, [hand] by inspection or argument, [lean] in Lean.
 
 ## Collatz watch
 
-One line per round map looked at.
+One line per round map looked at. None Collatz-like: every map met is a
+counter (a fixed digit code, incremented or decremented, one more digit per
+overflow) or a sweep whose growth is bounded.
+
+- `---1LB_1LC0LC_0RD1LB_0RA1RD`: binary, two-cell digits `10`/`11`, low
+  digit at the head; `v -> v + 1` a round. Counter.
+- `---1LB_0LC0RA_0RD1LA_1LC1RD`: binary, digits `110`/`111`, low digit at
+  the head, fuel `(10)^m 1` past the top; `v -> v + 1`, and `(j, m) -> (j +
+  1, m - 1)` at overflow. Counter.
+- `---1LB_1LC0RA_0RD0LA_1LA1RD`: the same with digits `101`/`111` and fuel
+  `(01)^m`. Counter.
+- `1LA0LB_1LC---_0RD1RD_0LA0RC`: binary countdown, digits `01`/`00` between
+  a `11` wall and the head; `v -> v - 1`. Counter.
+- `0LB---_0LC0RD_1RD1LC_1LA1RB`: binary, two-cell digits `10`/`11`, high
+  digit far from the head, the low digits worked next to a `1^k 001` tail.
+  Counter.
+- `1LA0LB_0LC0RD_0RA---_0RB1RD` R (the 41, by hand): `D:1^k -> D:1^(k-1)`
+  then `D` on `0 R(k-2)`; the call graph on (state, word) is a DAG and the
+  visit time is quadratic. Monotone.
+- `---1LB_0RC1RD_1RB1RC_1LA0LD` R (the 41): a carry over a run, growth at
+  most a few cells. Monotone.
+- The 41 of category d in general: visit times linear in the word on every
+  side (BFS tails, deep random descent, random words to 32 cells); none is
+  a counter, and no round map with residue branches showed up.
 
 ## Log
 
@@ -183,7 +206,11 @@ anything past them matches; these three have fuel, a wall or a workspace
 next to the digits, and every configuration where that part is off is read
 as dead. A side automaton that reads the digits from the head outward, up to
 the first cell that breaks them, is what they seem to need; the closed set's
-learnt automata and `--refine` give only far-end readers.
+learnt automata and `--refine` give only far-end readers (`src/pattern.rs`,
+`side`: the smallest automaton, reading from the far end). A weighted level
+could carry the three phases itself (dimension 6 for a three-cell binary
+digit); `--shapes 6:2`, `4:2,5:2,6:2` with no refinement stop at the first
+level, the solver's 50,000 conflicts for a first level running out.
 
 On jobe (`~/scratch/counters`, booked in NOW.md): the same sweep, 20 s a
 try, over the 53 machines of the other two sources (the 41 of category d
