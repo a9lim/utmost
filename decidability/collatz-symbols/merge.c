@@ -252,6 +252,10 @@ int main(int argc, char **argv) {
     int qused = 1, sused = 1;
     if (argc > 9) {
         const char *sp = argv[9];
+        if ((int)strlen(sp) != m * 3 * k + (m - 1)) {
+            fprintf(stderr, "seed %s: want %d rows of %d characters\n", sp, m, 3 * k);
+            return 1;
+        }
         for (int q = 0; q < m; q++) {
             for (int s = 0; s < k; s++, sp += 3) {
                 if (sp[0] == '-') continue;

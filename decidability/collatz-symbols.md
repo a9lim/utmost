@@ -119,3 +119,14 @@ all empty [ran]:
   exactly and the marker and the halt are what's missing, the same shape
   as the `(2, 5)` simulator above (nine moves, the halt has no reachable
   entry) and the sibling lane's eleven twelve-move `(6, 2)` simulators.
+- `(3, 3)` S-chain, head on the blank left of the block: empty, 2.61G
+  nodes, 27.9 min [ran]. Both starts are now empty at `(3, 3)` in the
+  S-chain family.
+- `(2, 4)` merge family with input `1^(n+1)` (`x = v + 1`), head on the
+  first cell (77.4M nodes, 104 s) and on the blank left (64.0M, 86 s):
+  empty [ran]. So `(2, 4)` is empty in the merge family for all six starts
+  (`1^(n−1)`, `1^n`, `1^(n+1)`, either head position), `Mmax = 26`,
+  `C1 = 4`.
+- `merge.c` now checks a seed's row lengths (a seed of the wrong length
+  had been read past its end; the `(2, 5)` gap-core seeds above were
+  rerun with the check and give the same 4.7k–9.4k nodes, empty).
