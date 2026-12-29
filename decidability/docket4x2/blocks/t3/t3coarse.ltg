@@ -1,0 +1,13 @@
+# T3 ---0LB_1RC0LC_1RD1LD_1LA0RB, 4x2-block-bouncers.md section 17's five steps on counts.
+#   Fr(l)       a wall-free word of l tokens at the right frontier
+#   Rs(n, l)    n walls left to resolve, l tokens in the wall-free word left of them
+# The frontier bounce F(P) 1 writes at most one wall per token; resolving one wall leaves a
+# wall-free word up to 6 tokens longer (res.py, all words to 18 tokens).
+node Fr l
+node Rs n l
+fr: Fr(l) -> Rs(l, l+1)
+frc: Fr(l) -> Clean
+frh: Fr(l) -> Halt
+rs: Rs(n+1, l) -> Rs(n, l+6)
+rsh: Rs(n+1, l) -> Halt
+rs0: Rs(0, l) -> Fr(l)

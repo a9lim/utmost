@@ -694,3 +694,93 @@ rewritten).
 - **What it takes from `T3Model`:** `Gp`, `bump`, `rp`, `lp`, `acc0`, `next` (unfolded:
   `next L R = lp 0 (rp L R).1 (acc0 (rp L R).2)`), `cleanR` (its two equations), `Pos`,
   `pos_rp`, `pos_lp`, `pos_next`, and `settles` with its current statement.
+
+## 19. T3 closed: `T3Model.settles` (t3 lane, 2026-12-29) [lean]
+
+`lean/Decidability/M4N2/Blocks/T3Model.lean` proves `settles` with the statement §18 uses, with
+no `sorry` (the module checks in about 1.5 s). `lake build BlocksBatch` builds (21 jobs), and
+`#print axioms T3.decided` is `[propext, Quot.sound]`. `code_eq` is 69905791, row 86 of
+`4x2-holes.tsv`, and the T3 row of `4x2-blocks-proved.tsv` stands.
+
+The formal proof follows §17 with five changes.
+
+1. **The predicate carries the head irrelevance.** `E P L R := ∀ L0 R0, rp L0 R0 = rp L R →
+   P L0 R0`. A bounce depends only on `rp L R`, so `E` is invariant under the right pass for free
+   (`e_t`, `e_o`, `e_rp`). Every lemma is stated at a wall, `E P L (w :: S)`, or just past one,
+   `E' P L S` (the left pass from carry 0 over `L` with tail `S`), for all `S`; `e_w` and `e_nil`
+   connect the two.
+2. **No `T`-start words.** §17's Theorem 3 covers `B | S` for every `B`, but the proof only needs
+   `B` whose far end is `.`:
+   - every escape image of T1/T2 has a `.` at its far end (`EscD`, four families);
+   - the merge only meets such words;
+   - the frontier's turn at the last run is a descent with `Y = [2]`.
+   So Theorem 3 and its sweep are never used for `T`-start words.
+3. **Dot-ended words**, in tokens (`List Bool`): H1 to H4, H3', T1, T2, `t12`, and `wf`.
+   - `t12` gives `E' P (enc (u ++ [true])) Tail` from `E` at every `EscD` image.
+   - `wf` is the frontier for dot-ended words, within five hits.
+4. **General even runs.** `glob : ∀ R L, EvenPos L → E P L R`, by structural induction on `R`.
+   - A bounce from `L (w :: S)` never reads `S`, and the lemmas below handle everything the passes
+     do left of that wall until it is consumed. So the outer measure is the suffix past the first
+     wall.
+   - The pieces:
+     - `gd`, the good gap streams (a regular set);
+     - `Inv0`: a carry-0 stretch parses as items, a `.` and `T`s;
+     - the merge `ml`: a dot-ended word before a good stream, structural on the stream, with
+       `t12` at each wall;
+     - the descent `dl`: both carries, any good stream, any `Inv0` stretch, by strong induction on
+       the runs left of the turn;
+     - the first pass `p1`, structural on the runs, with turn and end escapes as hypotheses;
+     - `wallstep` and `front`.
+5. **Odd runs by a proxy.** Replace the runs from the first odd one on by one stand-in run `2`.
+   The proxy is even, and the real state bounces as the proxy does until a pass reaches the
+   stand-in.
+   - There the real pass consumes the odd run (`lp_suffix`: the result is
+     `bump (drop (j + 1) L)`), so `oddc` falls.
+   - The claim at a proxy, `Qp k Lp R := EvenPos Lp → ∀ Lr, Rel k Lp Lr → P Lr R`, is closed
+     under bounces (`sim`).
+   - It holds at halts and on the clean bouncer, whose bounce reaches the stand-in (`rp_cleanR`,
+     `lp_dots`).
+   - So `glob` for `Qp` and induction on `oddc` give `settles`.
+
+**Lean notes.**
+- `apply` on a lemma whose `P` no argument fixes unfolds `E` and unifies `?P := E P`;
+  `refine` with the lists given explicitly works.
+- `omega` on a goal `2 ≤ r ∧ r % 2 = 0` brought `Classical.choice` into `T3.decided`; two
+  `omega`s, one for each conjunct, don't.
+- `split_ifs` on `lp`'s nested `if`s left goals that `by_cases` with `if_pos`/`if_neg` handles
+  cleanly.
+
+**Tool feedback** for `4x2-termination.md`. Graphs: `decidability/docket4x2/blocks/t3/t3coarse.ltg`
+and `t3hits.ltg`.
+
+- **Counts lose what the proof uses.** The bounce map doesn't fit an LTG on counts. Where a pass
+  turns is a regular property of the word (the first `.` whose right `T`-run is odd, §17
+  step 1), and the shape of the result decides the next bounce.
+- **The coarse graph diverges.** `t3coarse.ltg` is §17's five steps on counts: the frontier writes
+  at most `l` walls, each is resolved with growth up to 6, then back to the frontier. It has the
+  run `Fr(l) → Fr(7l + 1)`, and `utmost ltg` leaves its 3 edges unranked.
+- **Indexing by frontier hits ranks it.** `t3hits.ltg` does that, and `utmost ltg` ranks it at
+  once (weights powers of 7). But the bound of five hits is the theorem's content, which the
+  escape regex proves.
+- **`lasso.py` misses that divergence.** It reports no pumpable cycle in `t3coarse.ltg` (bound 4,
+  depth 12), although runs diverge. The inner loop runs `l` times, then `7l + 1`, so no fixed edge
+  sequence repeats. A pumped fixed path only catches divergence with a fixed period; nested growth
+  like this needs another certificate, such as a family of runs whose edge counts are affine in a
+  parameter.
+- **What T3 needed instead** (synthesis):
+  - nodes that are word shapes with an unread tail (`.^k D T | S`, `X | S` for `X` in a regular
+    set);
+  - edges that are rewrites or calls to proved summaries ("`X | S` halts without reading `S` or
+    becomes `X* S` with `X*` in a regular set");
+  - termination by size change over the call graph, under the suffix order on tails and the
+    length of the part read.
+
+  Every induction in `T3Model` has that form:
+  - structural on a tail: `glob` on `R`, `ml` on the stream, `p1` on the runs;
+  - or on a length: `dl`.
+
+  Whether a tool on (shape, tail) nodes with summary edges would have found this skeleton
+  unaided is speculation; linear ranks on counts can't express it.
+
+Scripts: `runmodel.py` here is fixed. It applied `o` to an empty `L` and accepted `[]` as clean;
+it is now `bump [] = [2]` and requires `L` nonempty.

@@ -4,7 +4,9 @@ import random, itertools
 def rp(L,R):
     L=list(L); i=0
     while i<len(R) and R[i]!='w':
-        if R[i]=='o': L[0]+=2
+        if R[i]=='o':
+            if L: L[0]+=2
+            else: L=[2]
         else: L.insert(0,2)
         i+=1
     return L, R[i:]
@@ -20,7 +22,7 @@ def step(L,R):
     L1,R1=rp(L,R)
     return lp(0,L1,R1[1:] if R1 else ['o'])
 def clean(L,R):
-    L1,R1=rp(L,R); return not R1 and all(x==4 for x in L1)
+    L1,R1=rp(L,R); return not R1 and L1 and all(x==4 for x in L1)
 def settle(L,R,maxb=5000):
     for k in range(maxb):
         if clean(L,R): return 'c',k
