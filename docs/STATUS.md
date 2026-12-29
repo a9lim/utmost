@@ -278,8 +278,19 @@ By group (`4x2-holes-groups.tsv`) they are N 35, AT 39, A 14 and T 11.
     - The chain shrinks if each inner call grows by at most 3, and a step
       of 2 or more is followed by a pair summing to at most 3. That holds on
       every word to 16 cells and on random words to 120, but is unproved.
-  - M3 to M7 nest the same way. What is left for these is a hand proof per
-    machine, as for `CounterC`.
+  - M1 and M3 to M7 ([`4x2-scounters.md`](../decidability/targets/4x2-scounters.md)):
+    - On all six, each round falls lexicographically: every transition that
+      turns the head back deeper writes 1→0. The right side uses up one
+      original 1 per left visit, so each machine is decided once every left
+      visit ends, which is the `hE` of its left-frontier exempt rank.
+    - On M3, M4, M6 and M7 some left visits never end: each has a glider,
+      at 2 cells per 50 steps (M3), 1 per 11 (M4), 2 per 158–182 (M6) and 1
+      per 133–157 (M7). They need closed sets that hold the glider family.
+    - M1 and M5: no visit that fails to end turned up, on random words to
+      400 cells. M5's chain inequality is false (running growth +3 at 27
+      cells), so M2's route doesn't carry over. As a map on Zeckendorf
+      ranks its recursion is a constant shift outside a thin set, where all
+      the nesting sits.
 - **Bouncers and defect movers.**
   - The clean bouncer `0LB---_0LC0RD_1LD1LB_1RB1LA` reads as domains of
     `1010…`. A walls measure has to tolerate the two walls that each
