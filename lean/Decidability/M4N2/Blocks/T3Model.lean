@@ -276,6 +276,131 @@ theorem escD_img {B B' : List Bool} (h : EscD B B') : ∃ v, B' = false :: (v ++
   · exact ⟨List.replicate b true ++ false :: (List.replicate (c + 1) true ++ [false, true]),
       by simp⟩
 
+/-! ## Gap streams and the carry pass over general runs -/
+
+/-- A gap stream the left pass writes: every `o` straight after a `t`, ending in a `t` (`b`: the
+gap before was a `t`). -/
+def gd : Bool → List Gp → Prop
+  | b, [] => b = true
+  | _, t :: G => gd true G
+  | true, o :: G => gd false G
+  | false, o :: _ => False
+  | _, w :: G => gd false G
+
+theorem gd_mono : ∀ {G : List Gp}, gd false G → gd true G
+  | [], h => by cases h
+  | t :: _, h => h
+  | o :: _, h => h.elim
+  | w :: _, h => h
+
+theorem gd_rep_t (n : Nat) (b : Bool) (X : List Gp) :
+    gd b (List.replicate (n + 1) t ++ X) ↔ gd true X := by
+  induction n generalizing b with
+  | zero => exact Iff.rfl
+  | succ n ih => exact ih true
+
+theorem gd_iemit (its : List Bool) {G : List Gp} (h : gd true G) : gd true (iemit its G) := by
+  induction its generalizing G with
+  | nil => exact h
+  | cons x its ih => cases x <;> exact ih h
+
+theorem iemit_append_tail (its : List Bool) (X S : List Gp) :
+    iemit its (X ++ S) = iemit its X ++ S := by
+  induction its generalizing X with
+  | nil => rfl
+  | cons x its ih =>
+    cases x
+    · simp only [iemit]; exact ih (o :: w :: t :: X)
+    · simp only [iemit]; exact ih (o :: t :: X)
+
+/-- Runs of a word written by passes: even, at least 2. -/
+def EvenPos (L : List Nat) : Prop := ∀ r ∈ L, 2 ≤ r ∧ r % 2 = 0
+
+theorem evenpos_bump {L : List Nat} (h : EvenPos L) : EvenPos (bump L) := by
+  cases L with
+  | nil => intro r hr; simp [bump] at hr; omega
+  | cons a L =>
+    intro r hr
+    simp only [bump, List.mem_cons] at hr
+    rcases hr with rfl | hr
+    · have := h a (by simp); omega
+    · exact h r (by simp [hr])
+
+theorem evenpos_rp : ∀ (L : List Nat) (R : List Gp), EvenPos L → EvenPos (rp L R).1
+  | _, [], h => h
+  | _, w :: _, h => h
+  | L, o :: R, h => evenpos_rp (bump L) R (evenpos_bump h)
+  | L, t :: R, h => evenpos_rp (2 :: L) R (by
+      intro r hr
+      simp only [List.mem_cons] at hr
+      rcases hr with rfl | hr
+      · omega
+      · exact h r hr)
+
+theorem evenpos_enc (u : List Bool) : EvenPos (enc u) := by
+  intro r hr
+  simp only [enc, List.mem_map] at hr
+  obtain ⟨b, -, rfl⟩ := hr
+  cases b <;> simp [tk]
+
+theorem rp_rep_t (n : Nat) (L : List Nat) (X : List Gp) :
+    rp L (List.replicate n t ++ X) = rp (List.replicate n 2 ++ L) X := by
+  induction n generalizing L with
+  | zero => rfl
+  | succ n ih =>
+    rw [List.replicate_succ, List.cons_append]
+    simp only [rp]
+    rw [ih, List.replicate_succ' (n := n) (a := 2), List.append_assoc]
+    rfl
+
+theorem rp_o_rep (p : Nat) (L : List Nat) (X : List Gp) :
+    rp (List.replicate (p + 1) 2 ++ L) (o :: X) = rp (4 :: (List.replicate p 2 ++ L)) X := by
+  simp [List.replicate_succ, rp, bump]
+
+/-- A carry-0 stretch of the left pass since the last wall it wrote: read back after `p + 1`
+lone `2`s, it gives items, a clean block and `p` lone `2`s; and it keeps a stream good. -/
+def Inv0 (A : List Gp) : Prop :=
+  (∃ its : List Bool, ∀ (L : List Nat) (R : List Gp) (p : Nat),
+    rp L (List.replicate (p + 1) t ++ (A ++ w :: R)) =
+      (enc (iflat its ++ true :: List.replicate p false) ++ L, w :: R)) ∧
+  (∀ G, gd false G → gd true (A ++ w :: G))
+
+theorem inv0_base (e : Nat) (he : e % 2 = 0) : Inv0 (o :: List.replicate e t) := by
+  refine ⟨⟨List.replicate (e / 2) false, fun L R p => ?_⟩, fun G hG => ?_⟩
+  · rw [rp_rep_t, List.cons_append, rp_o_rep, rp_rep_t, iflat_rep_false,
+      show 2 * (e / 2) = e by omega]
+    simp [rp, enc_replicate]
+  · cases e with
+    | zero => exact hG
+    | succ e => exact (gd_rep_t e false _).2 hG
+
+theorem inv0_step (q : Nat) (A : List Gp) (hq : q % 2 = 1) (hA : Inv0 A) :
+    Inv0 (o :: (List.replicate q t ++ A)) := by
+  obtain ⟨⟨its, hits⟩, hg⟩ := hA
+  obtain ⟨q, rfl⟩ : ∃ q', q = q' + 1 := ⟨q - 1, by omega⟩
+  refine ⟨⟨its ++ true :: List.replicate (q / 2) false, fun L R p => ?_⟩, fun G hG => ?_⟩
+  · rw [rp_rep_t, List.cons_append, rp_o_rep, List.append_assoc, hits, iflat_append]
+    simp only [iflat, iflat_rep_false, show 2 * (q / 2) = q by omega]
+    simp [enc_replicate]
+  · simp only [List.cons_append, List.append_assoc]
+    exact (gd_rep_t q false _).2 (hg G hG)
+
+theorem inv0_turn {A : List Gp} (hA : Inv0 A) (q : Nat) (hq : q % 2 = 0) (hq2 : 2 ≤ q) :
+    ∃ its : List Bool, ∀ (L : List Nat) (R : List Gp),
+      rp L (List.replicate q t ++ (A ++ w :: R)) = (enc (iflat its ++ [false]) ++ L, w :: R) := by
+  obtain ⟨⟨its, hits⟩, -⟩ := hA
+  obtain ⟨k, rfl⟩ : ∃ k, q = 2 * k + 2 := ⟨(q - 2) / 2, by omega⟩
+  refine ⟨its ++ true :: List.replicate k false, fun L R => ?_⟩
+  rw [show 2 * k + 2 = (2 * k + 1) + 1 by omega, hits, iflat_append]
+  simp [iflat, iflat_rep_false, List.replicate_succ', enc_replicate]
+
+theorem inv0_end {A : List Gp} (hA : Inv0 A) :
+    ∃ u : List Bool, ∀ R, rp [2] (A ++ w :: R) = (enc (u ++ [true]), w :: R) := by
+  obtain ⟨⟨its, hits⟩, -⟩ := hA
+  refine ⟨iflat its, fun R => ?_⟩
+  have := hits [] R 0
+  simpa [rp] using this
+
 /-! ## Settling, for any predicate closed under bounces
 
 `P` is any predicate on left turns that is closed backward under `next`, holds where the machine
@@ -756,6 +881,149 @@ theorem wf (u : List Bool) : E P (enc (u ++ [true])) [] := by
     apply e_nil hn hh
     exact t1h' hn hh (true :: (List.replicate b true ++ false :: List.replicate c true)) _
       (by simp [enc_replicate, bump, List.replicate_succ']) _
+
+/-! ## General runs: the merge, the descent, the first pass -/
+
+/-- `E P` on every word a resolution can leave: a lone `2` at the head, a clean block far. -/
+abbrev DC (P : List Nat → List Gp → Prop) (S : List Gp) : Prop :=
+  ∀ v : List Bool, E P (enc (false :: (v ++ [true]))) S
+
+theorem e_rpw {L L' : List Nat} {R S : List Gp} (h : rp L R = (L', w :: S)) :
+    E P L R ↔ E P L' (w :: S) := e_rp (h.trans rfl)
+
+abbrev Ep (P : List Nat → List Gp → Prop) (x : Option (List Nat × List Gp)) : Prop :=
+  match x with
+  | none => True
+  | some q => E P q.1 q.2
+
+include hn hh in
+/-- The merge: a dot-ended word followed by a good stream resolves wall by wall. -/
+theorem ml : ∀ (G : List Gp) (b : Bool) (u : List Bool) (S : List Gp), gd b G →
+    (b = true → ∃ u', u = false :: u') → DC P S → E P (enc (u ++ [true])) (G ++ S)
+  | [], b, u, S, hG, hb, hS => by
+    obtain ⟨u', rfl⟩ := hb hG
+    exact hS u'
+  | t :: G, _, u, S, hG, _, hS => by
+    rw [List.cons_append, e_t]
+    exact ml G true (false :: u) S hG (fun _ => ⟨u, rfl⟩) hS
+  | o :: G, b, u, S, hG, hb, hS => by
+    cases b
+    · exact hG.elim
+    · obtain ⟨u', rfl⟩ := hb rfl
+      simp only [List.cons_append]
+      rw [e_o]
+      exact ml G false (true :: u') S hG (fun h => by cases h) hS
+  | w :: G, _, u, S, hG, _, hS => by
+    rw [List.cons_append]
+    apply e_w hn hh
+    apply t12 hn hh u (G ++ S)
+    intro B' hB'
+    obtain ⟨v, rfl⟩ := escD_img hB'
+    exact ml G true (false :: v) S (gd_mono hG) (fun _ => ⟨v, rfl⟩) hS
+
+/-- What the descent proves of a run list `Y`, entered with carry 1 behind a wall or with carry
+0 behind a carry-0 stretch. -/
+abbrev DD (P : List Nat → List Gp → Prop) (Y : List Nat) : Prop :=
+  ∀ S, DC P S →
+    (∀ G, gd false G → Ep P (lp 1 Y (w :: (G ++ S)))) ∧
+    (∀ A G, Inv0 A → gd false G → Ep P (lp 0 Y (A ++ w :: (G ++ S))))
+
+include hn hh in
+theorem dnil : DD P [] := by
+  intro S hS
+  refine ⟨fun G _ => trivial, fun A G hA hG => ?_⟩
+  simp only [Ep, lp]
+  obtain ⟨u, hu⟩ := inv0_end hA
+  rw [e_rpw (hu (G ++ S))]
+  exact ml hn hh (w :: G) false u S hG (fun h => by cases h) hS
+
+include hn hh in
+theorem d2 : DD P [2] := by
+  intro S hS
+  refine ⟨fun G hG => ?_, fun A G _ _ => ?_⟩
+  · simp only [Ep, lp]
+    exact ml hn hh (w :: G) false [] S hG (fun h => by cases h) hS
+  · simp [Ep, lp]
+
+/-- A word whose near side is items before an odd run of lone `2`s: the pass leaves it with
+carry 1. -/
+theorem desc' (its : List Bool) (Y : List Nat) (X : List Gp)
+    (h : Ep P (lp 1 Y (w :: t :: iemit its X))) : E' P (enc (iflat its ++ [false]) ++ Y) X := by
+  unfold E'
+  rw [enc_append, List.append_assoc, lp_items]
+  simpa [lp] using h
+
+theorem gd_desc (its : List Bool) {G : List Gp} (h : gd false G) :
+    gd false (t :: iemit its G) := gd_iemit its (gd_mono h)
+
+include hn hh in
+/-- The descent: every left turn whose runs past the turn point are even settles or leaves a
+dot-ended word before the untouched tail. -/
+theorem dl : ∀ (n : Nat) (Y : List Nat), Y.length ≤ n → EvenPos Y → DD P Y := by
+  intro n
+  induction n with
+  | zero =>
+    intro Y hY _
+    obtain rfl := List.eq_nil_of_length_eq_zero (Nat.le_zero.1 hY)
+    exact dnil hn hh
+  | succ n ih =>
+    intro Y hY hE
+    have hbump : ∀ Y' : List Nat, Y'.length ≤ n → EvenPos Y' → DD P (bump Y') := by
+      intro Y' hl he
+      cases Y' with
+      | nil => exact d2 hn hh
+      | cons r Y'' => exact ih _ (by simpa [bump] using hl) (evenpos_bump he)
+    cases Y with
+    | nil => exact dnil hn hh
+    | cons r Y' =>
+      have hr := hE r (by simp)
+      have hY' : EvenPos Y' := fun x hx => hE x (by simp [hx])
+      have hl : Y'.length ≤ n := by simpa using hY
+      intro S hS
+      constructor
+      · intro G hG
+        simp only [Ep, lp, Nat.succ_eq_add_one, Nat.zero_add]
+        by_cases h0 : (r - 1) % 3 = 0
+        · rw [if_pos h0]
+          obtain ⟨k, hk⟩ : ∃ k, (r - 1) / 3 = 2 * k + 1 := ⟨(r - 1) / 3 / 2, by omega⟩
+          dsimp only
+          rw [hk, e_rp (rp_rep_t _ _ _),
+            show List.replicate (2 * k + 1) 2 = enc (iflat (List.replicate k false) ++ [false]) by
+              simp [iflat_rep_false, enc_replicate, List.replicate_succ']]
+          apply e_w hn hh
+          apply desc'
+          rw [iemit_append_tail]
+          exact (hbump Y' hl hY' S hS).1 _ (gd_desc _ hG)
+        rw [if_neg h0]
+        by_cases h1 : (r - 1) % 3 = 1
+        · rw [if_pos h1]
+          exact (ih Y' hl hY' S hS).2 (o :: List.replicate ((r - 1) / 3) t) G
+            (inv0_base _ (by omega)) hG
+        · rw [if_neg h1]
+          have := (ih Y' hl hY' S hS).1 (List.replicate ((r - 1) / 3 + 1) t ++ w :: G)
+            ((gd_rep_t _ false _).2 hG)
+          simpa only [List.append_assoc, List.cons_append] using this
+      · intro A G hA hG
+        simp only [Ep, lp, Nat.sub_zero]
+        by_cases h0 : r % 3 = 0
+        · rw [if_pos h0]
+          obtain ⟨its, hits⟩ := inv0_turn hA (r / 3) (by omega) (by omega)
+          dsimp only
+          rw [e_rpw (hits _ _)]
+          apply e_w hn hh
+          apply desc'
+          rw [iemit_append_tail]
+          exact (hbump Y' hl hY' S hS).1 _ (gd_desc _ hG)
+        rw [if_neg h0]
+        by_cases h1 : r % 3 = 1
+        · rw [if_pos h1]
+          have := (ih Y' hl hY' S hS).2 (o :: (List.replicate (r / 3) t ++ A)) G
+            (inv0_step _ A (by omega) hA) hG
+          simpa only [List.append_assoc, List.cons_append] using this
+        · rw [if_neg h1]
+          have := (ih Y' hl hY' S hS).1 (List.replicate (r / 3 + 1) t ++ (A ++ w :: G))
+            ((gd_rep_t _ false _).2 (hA.2 G hG))
+          simpa only [List.append_assoc, List.cons_append] using this
 
 end Settle
 
