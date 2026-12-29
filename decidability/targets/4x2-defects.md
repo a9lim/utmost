@@ -315,9 +315,12 @@ in `4x2-counter-proved.tsv`. That makes 17 of the 20 new, and 132 holes
 become 115.
 
 The class-run form (`utmost rank 4 2 --certs ... --no-search`) counts 18 of
-the 20 as "both checked". The split form emits and checks all 20 one by
-one. My guess is that two of the 20 fall outside the class run's
-enumeration, but I haven't looked into it.
+the 20 as "both checked". The two it leaves out are
+`1LB---_0RC1LD_0LA1RB_1LC0RC` and `1LB---_1LC1RD_1LA0RC_0LC0RB`; each,
+given alone, gives 0. The split form emits all 20 and the kernel checks
+each one, so the 20 theorems stand whatever the reason. Why the class run
+skips those two is unknown. One guess is that its enumeration never reaches
+them in that form, or that something earlier in it filters them out.
 
 What is open in the slice: 22 machines. The nearest to a rank are machine 2
 (`---1LB_1RC0LD_1LD0RB_0LA0LC`, 146 transitions left), machine 1
