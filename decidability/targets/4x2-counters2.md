@@ -173,3 +173,31 @@ side features in `lplevels.py`.
 - A nonnegative realization of a partial function has to choose its extension to the
   closed set, which a Hankel block doesn't see. [dead in that form]
 
+### 6. Generic segment features: `segcounter.py` [ran]
+
+`decidability/docket4x2/segcounter.py` is an attempt at a parse that serves many machines.
+Instead of a hand parse, the H5-style counter features ride on a generic *segmenter*.
+
+- **The segmenter.** Each half-tape is cut at every 0-run of length `K0` and every 1-run of
+  length `K1`. A cut (an *event*) is seen when the run reaches that length, reading from the
+  far end. A segment's type is the count of 1s in it, capped.
+- **The features.**
+  - Left: `phi_t <- 2 phi_t + [event of type t]`.
+  - Right: `p <- 2p + 1` at each event (so `p + 1 = 2^events`) and `psi_t <- psi_t +
+    [type t](p + 1)`.
+  - The LP then picks, through `W`, which types are the unset digits and whether the
+    digits right of the head count as set or unset in a given class.
+- **The sweep.** Handing the segmenter to `utmost rank --sweep` as `UTMOST_RANK_SIDES` is
+  too slow: the N machine's cert sides grew to 185 x 157, and 10 levels took 400 s.
+- **`--lift PARTIAL` instead.** It takes a plain `--sweep` partial and refines its side
+  automata by the segmenter (reachable pairs). The levels and the closed set are lifted
+  along, and the LP runs over the counter features there.
+
+On the N machine, with `K0 = 3`, `K1 = 7`, cap 6:
+- The plain sweep (60 s) gives 22 levels with 994 transitions live, on 19 x 24 sides.
+- Lifting gives 136 x 108 sides, 192 716 transitions, 58 991 live.
+- With all seven types the LP ran past 6 minutes at 6 GB, and I stopped it.
+- With types {4, 6} only (`11.11` and `111111`) the first counter level is strict on
+  11 136 transitions (d = 3, max entry 18). The next LP grew past 10 GB on the Mac, so it
+  moved to jobe.
+
