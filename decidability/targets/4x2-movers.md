@@ -188,3 +188,14 @@ stuck after 1-2 levels on all three with `nb,n1` / `nb,n2` (29-140 needing).
 Status of the three:
 - **Reduced:** each is decided given that its exempt set halts or enters the closed set. The `--lean` output of `utmost rank SPEC --sweep --exempt ...` proves this conditional form (`machine_decided_of_exempt`). [ran, not built]
 - **Open:** that hypothesis, i.e. finitely many frontier visits, by a potential not bounded in advance. [open]
+
+Exempting only frontier patterns that halt within a few steps without reading
+the free half (the halters lane's `haltsoon.py`, w up to 6, 60 steps; 80-94
+patterns at once) is not enough on any of the three:
+- `_1RA---`: 21 left;
+- `_1LB---`: 23 left;
+- `---0LB_...`: 132 left.
+
+M5' also ranks with `A:.*[0]` on the right, a step that does not lengthen the tape, together with
+`B`, `C` or `D` on the left (7-8 levels). So on the right the step to excuse is the
+one after the growth, `D0 1RA` onto the blank, rather than the growth itself.
