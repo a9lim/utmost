@@ -28,6 +28,8 @@ fn main() {
         "closed" => cmd_closed(&args[1..]),
         "decide" => cmd_decide(&args[1..]),
         "rank" => utmost::rank_cmd::run(&args[1..]),
+        "macro" => utmost::macrorule::run_cli(&args[1..]),
+        "macro-graph" => utmost::macrograph::run_cli(&args[1..]),
         "srs" => utmost::srs::run_cmd(&args[1..]),
         "ltg" => utmost::ltg::run_cmd(&args[1..]),
         "utm" => utmost::universal::cli::run(&args[1..]),
@@ -66,6 +68,7 @@ USAGE:
   utmost closed <SPEC> [--start <CONFIG>] [--windows <W>] [--side left|right]
                        [--experiments <E> | --depth <D> | --search <K>]
                        [--minimize] [--lean <IDENT>]
+  utmost macro  <SPEC> --from <CFG> [--stop <ANCHOR>]... [--split-tails] [--lean <NAME>]
   utmost table"
     );
 }
