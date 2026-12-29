@@ -8,4 +8,4 @@ configuration halts or enters the closed set (`decidability/targets/4x2-gliders2
 proof is open: the modules state the reduction and the machine's passes.
 -/
 
-#print axioms Decidability.M4N2.Gliders.T20.machine_decided_of_exempt
+#print axioms Decidability.M4N2.Gliders.T20.decided_of

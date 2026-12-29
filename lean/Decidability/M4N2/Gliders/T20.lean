@@ -1,5 +1,6 @@
 import Utmost.Exempt
 import Utmost.Blanks
+import Utmost.Cell
 
 /-!
 # `1LA0RB_1LC1RA_0LD---_1LA0LC` (T20): a `11` glider through zero runs, its wall exempt
@@ -88,6 +89,9 @@ abbrev Sym := Fin 2
 
 /-- The head of a half-tape, blank beyond its end. -/
 def hd0 (l : List Sym) : Sym := l.headD 0
+
+theorem sym_cases (x : Sym) : x = 0 ∨ x = 1 := by
+  revert x; decide
 
 /-! ## Steps -/
 
@@ -180,5 +184,319 @@ theorem ar0 (l R : List Sym) (h : Ar (1 :: 0 :: l) R) : Ar (1 :: l) (0 :: R) :=
 /-- The glider meets a 1: it ends the chunk, and the Z pass goes on. -/
 theorem ar1 (l R : List Sym) (h : Br (0 :: 1 :: l) R) : Ar (1 :: l) (1 :: R) :=
   hs (step_A1 (1 :: l) R) h
+
+
+/-! ## Runs of passes
+
+`zs k` and `os k` are runs of `k` zeros and ones, and `prs m` is `(1 0)^m` read leftward from
+its right end. -/
+
+def zs (k : Nat) : List Sym := List.replicate k 0
+def os (k : Nat) : List Sym := List.replicate k 1
+
+def prs : Nat → List Sym
+  | 0 => []
+  | m + 1 => 0 :: 1 :: prs m
+
+theorem zs_cons (k : Nat) (R : List Sym) : zs k ++ 0 :: R = 0 :: (zs k ++ R) := by
+  induction k with
+  | zero => rfl
+  | succ k ih => show 0 :: (zs k ++ 0 :: R) = 0 :: 0 :: (zs k ++ R); rw [ih]
+
+theorem os_cons (k : Nat) (R : List Sym) : os k ++ 1 :: R = 1 :: (os k ++ R) := by
+  induction k with
+  | zero => rfl
+  | succ k ih => show 1 :: (os k ++ 1 :: R) = 1 :: 1 :: (os k ++ R); rw [ih]
+
+theorem prs_cons (a : Nat) (l : List Sym) : prs a ++ 0 :: 1 :: l = 0 :: 1 :: (prs a ++ l) := by
+  induction a with
+  | zero => rfl
+  | succ a ih => show 0 :: 1 :: (prs a ++ 0 :: 1 :: l) = 0 :: 1 :: 0 :: 1 :: (prs a ++ l); rw [ih]
+
+/-- W over `m` pairs `0 1`, which it erases. -/
+theorem cl_prs (m : Nat) (u R : List Sym) (h : Cl u (zs (2 * m) ++ R)) : Cl (prs m ++ u) R := by
+  induction m generalizing R with
+  | zero => exact h
+  | succ m ih =>
+    apply cl01 (prs m ++ u) R
+    apply ih
+    have e : zs (2 * (m + 1)) ++ R = zs (2 * m) ++ 0 :: 0 :: R := by
+      rw [zs_cons, zs_cons]; rfl
+    rw [← e]; exact h
+
+/-- F over `e` zeros, which it fills. -/
+theorem al_fill (e : Nat) (u R : List Sym) (h : Al u (os e ++ R)) : Al (zs e ++ u) R := by
+  induction e generalizing R with
+  | zero => exact h
+  | succ e ih =>
+    apply al0 (zs e ++ u) R
+    apply ih
+    rw [os_cons]; exact h
+
+/-- Z over `a` chunks `1 1`, each of which becomes `1 0`. -/
+theorem br_oo (a : Nat) (l R : List Sym) (h : Br (prs a ++ l) R) : Br l (os (2 * a) ++ R) := by
+  induction a generalizing l with
+  | zero => exact h
+  | succ a ih =>
+    show Br l (1 :: 1 :: (os (2 * a) ++ R))
+    apply br11 l (os (2 * a) ++ R)
+    apply ih
+    rw [prs_cons]; exact h
+
+/-- The glider over `j` zeros. -/
+theorem ar_glide (j : Nat) (l R : List Sym) (h : Ar (1 :: (zs j ++ l)) R) :
+    Ar (1 :: l) (zs j ++ R) := by
+  induction j generalizing l with
+  | zero => exact h
+  | succ j ih =>
+    apply ar0 l (zs j ++ R)
+    apply ih
+    rw [zs_cons]; exact h
+
+/-- Z over a chunk `1 0^j 1`, which becomes `0^j 1 0`. -/
+theorem br_chunk (j : Nat) (l R : List Sym) (h : Br (0 :: 1 :: (zs j ++ l)) R) :
+    Br l (1 :: (zs j ++ 1 :: R)) := by
+  cases j with
+  | zero => exact br11 l R h
+  | succ j =>
+    show Br l (1 :: 0 :: (zs j ++ 1 :: R))
+    apply br10 l (zs j ++ 1 :: R)
+    apply ar_glide j (0 :: l) (1 :: R)
+    apply ar1 (zs j ++ 0 :: l) R
+    rw [zs_cons]; exact h
+
+/-! ## The closed set's part in the passes -/
+
+theorem classL_lt18 (l : List Sym) : machineClosed.classL l < 18 := by
+  have hwf := Mitm.wellFormed_of_check machineClosed_check
+  obtain ⟨hL, _, hdL, _, _, _⟩ := machineClosed.wellFormed_spec 2 hwf
+  exact machineClosed.classL_lt hL hdL l
+
+theorem classR_lt12 (r : List Sym) : machineClosed.classR r < 12 := by
+  have hwf := Mitm.wellFormed_of_check machineClosed_check
+  obtain ⟨_, hR, _, hdR, _, _⟩ := machineClosed.wellFormed_spec 2 hwf
+  exact machineClosed.classR_lt hR hdR r
+
+/-- `A` on a blank with nothing to its left fills the blank half-tape: the left cycler. -/
+theorem g_left (R : List Sym) : G 0 ⟨[], 0, R⟩ := by
+  have key : ∀ b : Fin 12, machineClosed.nonhalt 0 0 0 b.val = true := by decide +kernel
+  exact g_marked (key ⟨_, classR_lt12 R⟩)
+
+/-- `A` on a blank right of everything, after a 1: the right glider. -/
+theorem g_glider (l : List Sym) : G 0 ⟨1 :: l, 0, []⟩ := by
+  have key : ∀ a : Fin 18, machineClosed.nonhalt (machineClosed.dL a.val 1) 0 0 0 = true := by
+    decide +kernel
+  exact g_marked (key ⟨_, classL_lt18 l⟩)
+
+/-- `C` in `1 0000 1 [0] 1` at the right end: the wall cycler (period 21, one cell a period). -/
+theorem g_cyc (α : List Sym) : G 2 ⟨1 :: (zs 4 ++ 1 :: α), 0, [1]⟩ := by
+  have key : ∀ a : Fin 18, machineClosed.nonhalt (machineClosed.dL (machineClosed.dL
+      (machineClosed.dL (machineClosed.dL (machineClosed.dL (machineClosed.dL a.val 1) 0) 0) 0)
+      0) 1) 2 0 (machineClosed.dR 0 1) = true := by
+    decide +kernel
+  exact g_marked (key ⟨_, classL_lt18 α⟩)
+
+/-- W into the blank left of everything: the left cycler. -/
+theorem cl_nil (R : List Sym) : Cl [] R :=
+  hs (step_C0 [] R) (hs (step_D0 [] (0 :: R)) (g_left _))
+
+/-- A Z pass on a chunk that never closes: the right glider. -/
+theorem br_glider (j : Nat) (l : List Sym) : Br l (1 :: zs j) := by
+  cases j with
+  | zero => exact hs (step_B1 l []) (g_glider l)
+  | succ j =>
+    show Br l (1 :: 0 :: zs j)
+    apply br10 l (zs j)
+    have h := ar_glide j (0 :: l) [] (g_glider _)
+    rwa [List.append_nil] at h
+
+/-! ## Macro steps
+
+`Tn l R`: a *turn*, `B` on a 0 with `l` to its left (nearest first) and `R` to its right. It
+writes 1 and starts a W pass. Write the cells left of the turn as `prs m ++ rest`, `m` pairs
+`0 1` and then the rest. In rightward words, with `<1>` the 1 the turn writes:
+
+- `1 (10)^m <1>`: `C` reads the 1, a halt (`tn_halt`).
+- `1 0^(2b+3) (10)^m <1> R` becomes `0 (10)^(b+1) [0] 0^(2m) 1 R`, a turn further left
+  (`tn_odd`).
+- `1 0^(2a+2) (10)^m <1> R` becomes `0 (10)^a 0^(2m+1) 1 0` with a Z pass on `R` (`tn_even`).
+- nothing but zeros past the pairs: the left cycler (`tn_left0`, `tn_left1`, `tn_leftF`). -/
+
+def Tn (l R : List Sym) : Prop := G 1 ⟨l, 0, R⟩
+
+theorem tn_cl (l R : List Sym) (h : Cl l (1 :: R)) : Tn l R := hs (step_B0 l R) h
+
+theorem tn_halt (m : Nat) (α R : List Sym) : Tn (prs m ++ 1 :: α) R :=
+  tn_cl _ _ (cl_prs m (1 :: α) (1 :: R) (cl1 α _))
+
+theorem tn_left0 (m : Nat) (R : List Sym) : Tn (prs m) R := by
+  have h := cl_prs m [] (1 :: R) (cl_nil _)
+  rw [List.append_nil] at h
+  exact tn_cl _ _ h
+
+theorem tn_left1 (m : Nat) (R : List Sym) : Tn (prs m ++ [0]) R :=
+  tn_cl _ _ (cl_prs m [0] (1 :: R) (cl_nil _))
+
+theorem tn_leftF (m e : Nat) (R : List Sym) : Tn (prs m ++ zs (e + 2)) R := by
+  apply tn_cl
+  apply cl_prs m (zs (e + 2)) (1 :: R)
+  show Cl (0 :: 0 :: zs e) (zs (2 * m) ++ 1 :: R)
+  apply cl00
+  have h := al_fill e [] (1 :: 0 :: (zs (2 * m) ++ 1 :: R)) (g_left _)
+  rwa [List.append_nil] at h
+
+theorem tn_odd (m b : Nat) (α R : List Sym)
+    (h : Tn (prs (b + 1) ++ 0 :: α) (zs (2 * m) ++ 1 :: R)) :
+    Tn (prs m ++ (zs (2 * b + 3) ++ 1 :: α)) R := by
+  apply tn_cl
+  apply cl_prs m (zs (2 * b + 3) ++ 1 :: α) (1 :: R)
+  show Cl (0 :: 0 :: (zs (2 * b + 1) ++ 1 :: α)) (zs (2 * m) ++ 1 :: R)
+  apply cl00
+  apply al_fill
+  apply al1
+  rw [os_cons]
+  show Br (0 :: α) (os (2 * (b + 1)) ++ 0 :: (zs (2 * m) ++ 1 :: R))
+  apply br_oo
+  exact h
+
+theorem tn_even (m a : Nat) (α R : List Sym)
+    (h : Br (0 :: 1 :: (zs (2 * m + 1) ++ (prs a ++ 0 :: α))) R) :
+    Tn (prs m ++ (zs (2 * a + 2) ++ 1 :: α)) R := by
+  apply tn_cl
+  apply cl_prs m (zs (2 * a + 2) ++ 1 :: α) (1 :: R)
+  show Cl (0 :: 0 :: (zs (2 * a) ++ 1 :: α)) (zs (2 * m) ++ 1 :: R)
+  apply cl00
+  apply al_fill
+  apply al1
+  apply br_oo
+  show Br (prs a ++ 0 :: α) (1 :: (zs (2 * m + 1) ++ 1 :: R))
+  exact br_chunk (2 * m + 1) (prs a ++ 0 :: α) R h
+
+/-- The wall cycler's turn, `1 0000 1 0 [0]` at the right end. -/
+theorem tn_cyc (α : List Sym) : Tn (0 :: 1 :: (zs 4 ++ 1 :: α)) [] :=
+  hs (step_B0 _ []) (g_cyc α)
+
+/-! ## The macro run
+
+`Mc true l R` and `Mc false l R` say that the macro run from the turn `Tn l R`, or from the Z
+pass `Br l R`, ends in a halt, a left cycler, a right glider or the wall cycler. The rules are
+the macro steps above and the Z pass's chunks; `mc_sound` checks each against the machine.
+`decidability/docket4x2/gliders2/t20macro.py` runs the same rules on gap lists. -/
+
+inductive Mc : Bool → List Sym → List Sym → Prop
+  | halt (m : Nat) (α R : List Sym) : Mc true (prs m ++ 1 :: α) R
+  | left0 (m : Nat) (R : List Sym) : Mc true (prs m) R
+  | left1 (m : Nat) (R : List Sym) : Mc true (prs m ++ [0]) R
+  | leftF (m e : Nat) (R : List Sym) : Mc true (prs m ++ zs (e + 2)) R
+  | cyc (α : List Sym) : Mc true (0 :: 1 :: (zs 4 ++ 1 :: α)) []
+  | odd (m b : Nat) (α R : List Sym) :
+      Mc true (prs (b + 1) ++ 0 :: α) (zs (2 * m) ++ 1 :: R) →
+      Mc true (prs m ++ (zs (2 * b + 3) ++ 1 :: α)) R
+  | even (m a : Nat) (α R : List Sym) :
+      Mc false (0 :: 1 :: (zs (2 * m + 1) ++ (prs a ++ 0 :: α))) R →
+      Mc true (prs m ++ (zs (2 * a + 2) ++ 1 :: α)) R
+  | turn (l R : List Sym) : Mc true l R → Mc false l (0 :: R)
+  | blank (l : List Sym) : Mc true l [] → Mc false l []
+  | chunk (j : Nat) (l R : List Sym) :
+      Mc false (0 :: 1 :: (zs j ++ l)) R → Mc false l (1 :: (zs j ++ 1 :: R))
+  | glider (j : Nat) (l : List Sym) : Mc false l (1 :: zs j)
+
+def Mean : Bool → List Sym → List Sym → Prop
+  | true, l, R => Tn l R
+  | false, l, R => Br l R
+
+theorem mc_sound {b : Bool} {l R : List Sym} (h : Mc b l R) : Mean b l R := by
+  induction h with
+  | halt m α R => exact tn_halt m α R
+  | left0 m R => exact tn_left0 m R
+  | left1 m R => exact tn_left1 m R
+  | leftF m e R => exact tn_leftF m e R
+  | cyc α => exact tn_cyc α
+  | odd m c α R _ ih => exact tn_odd m c α R ih
+  | even m a α R _ ih => exact tn_even m a α R ih
+  | turn l R _ ih => exact ih
+  | blank l _ ih => exact ih
+  | chunk j l R _ ih => exact br_chunk j l R ih
+  | glider j l => exact br_glider j l
+
+/-! ## The exempt classes
+
+The configurations of `B:.*[.]1` are `B` one cell short of the rightmost 1. On a 0 that is a
+turn, `Tn l [1]`; on a 1 the wall moves a cell right and the run turns beyond it,
+`Tn (0 :: 1 :: l) []`. What is open is that the macro run from these ends:
+`MacroE0` and `MacroE1`. -/
+
+/-- Every macro run from a turn on a 0 just short of the wall ends. Open. -/
+def MacroE0 : Prop := ∀ l : List Sym, Mc true l [1]
+
+/-- Every macro run from a turn just beyond the wall ends. Open. -/
+def MacroE1 : Prop := ∀ l : List Sym, Mc true (0 :: 1 :: l) []
+
+/-- The right half-tapes of class 0 are the blank ones. -/
+theorem blank_of_classR : ∀ r : List Sym, machineClosed.classR r = 0 →
+    r = List.replicate r.length 0
+  | [], _ => rfl
+  | x :: r, h => by
+    have key : ∀ (a : Fin 12) (x : Fin 2), machineClosed.dR a.val x.val = 0 →
+        a.val = 0 ∧ x = 0 := by
+      decide +kernel
+    obtain ⟨ha, hx⟩ := key ⟨_, classR_lt12 r⟩ x h
+    subst hx
+    exact congrArg (0 :: ·) (blank_of_classR r ha)
+
+/-- The right half-tapes of the class of `[1]` are a 1 and blanks. -/
+theorem one_of_classR (r : List Sym) (h : machineClosed.classR r = machineClosed.dR 0 1) :
+    ∃ k, r = 1 :: List.replicate k 0 := by
+  cases r with
+  | nil => exact absurd h (by decide)
+  | cons x r =>
+    have key : ∀ (a : Fin 12) (x : Fin 2), machineClosed.dR a.val x.val = machineClosed.dR 0 1 →
+        a.val = 0 ∧ x = 1 := by
+      decide +kernel
+    obtain ⟨ha, hx⟩ := key ⟨_, classR_lt12 r⟩ x h
+    subst hx
+    exact ⟨r.length, congrArg (1 :: ·) (blank_of_classR r ha)⟩
+
+theorem machineExempt_spec : ∀ (a : Fin 18) (q : Fin 4) (s : Fin 2) (b : Fin 12),
+    machineExempt a.val q.val s.val b.val = true → q = 1 ∧ b.val = machineClosed.dR 0 1 := by
+  decide +kernel
+
+/-- `B` on a 1 one cell short of the rightmost 1: the wall moves right and the run turns. -/
+theorem e1 (l : List Sym) (h : Tn (0 :: 1 :: l) []) : G 1 ⟨l, 1, [1]⟩ :=
+  hs (step_B1 l [1]) (hs (step_A1 (1 :: l) []) h)
+
+/-- Every configuration in an exempt class halts or enters the closed set, given that the
+    macro runs from the wall end. -/
+theorem exempt_reaches_of (h0 : MacroE0) (h1 : MacroE1) (q : Fin 4) (t : Tape 2)
+    (hin : (machineClosed.mark machineExempt).inN q t = true) :
+    Rank.Reaches machine (Rank.settled machineClosed) (.running q t) := by
+  rw [Mitm.mark_inN] at hin
+  obtain ⟨hq, hb⟩ := machineExempt_spec ⟨_, classL_lt18 t.left⟩ q t.head
+    ⟨_, classR_lt12 t.right⟩ hin
+  subst hq
+  cases t with
+  | mk l s r =>
+    obtain ⟨k, rfl⟩ := one_of_classR r hb
+    show G 1 ⟨l, s, 1 :: List.replicate k 0⟩
+    have hG : G 1 ⟨l, s, [1]⟩ := by
+      rcases sym_cases s with rfl | rfl
+      · exact mc_sound (h0 l)
+      · exact e1 l (mc_sound (h1 l))
+    exact g_same (t := ⟨l, s, 1 :: List.replicate k 0⟩) (t' := ⟨l, s, [1]⟩)
+      ⟨rfl, SameCells.refl _, sameCells_append_replicate (n := 2) [1] k⟩ hG
+
+/-- `machine` is the table of code 3,854,597,479, the hole's code in
+    `decidability/data/4x2-holes.tsv`. -/
+theorem code_eq : machine.code = 3854597479 := by decide +kernel
+
+/-- T20 is decided by running it until it halts or enters the closed set, given `MacroE0` and
+    `MacroE1`. -/
+theorem decided_of (h0 : MacroE0) (h1 : MacroE1) :
+    MachineDecidedBy (TM.ofCode 4 2 3854597479)
+      (Rank.decideOfReaches machineClosed machine
+        (Rank.reaches_of_check_exempt machineClosed_check machineRank_check
+          (exempt_reaches_of h0 h1))) := by
+  rw [← code_eq, TM.ofCode_code]
+  exact machine_decided_of_exempt (exempt_reaches_of h0 h1)
 
 end Decidability.M4N2.Gliders.T20
