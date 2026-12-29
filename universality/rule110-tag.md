@@ -59,3 +59,42 @@ Marks: **[ran]**, **[hand]**, **[read]**, **[open]**, **[dead]**.
   collides after boundedly many crossings. That's the 40-cell failure
   above. The sustainable two-symbol tape is `{21, 35}` under `X` A's and
   nothing else (single A's, single-Ebar chars).
+  Exact CA (`tag/drift.py`, `out_drift.txt`; Ebars 150 cells apart): the
+  `X` word `21,35,21,35` keeps its spacing to within ±5 cells (the
+  observation phase) over 24 crossings; the `Y` word `21,63,21,63` closes
+  its two (21, 63) gaps from 161 to 48 and from 156 to 35 cells over 20
+  crossings, opens the (63, 21) gap from 157 to 273, and breaks at 24.
+- **What the blanks write, seen from the next A [ran, `tag/fifo.py`; the
+  cascade model and the exact CA agree on every settled run].** What a
+  later A meets is the new Ebar's phase against the *writer* (the char to
+  its left was imprinted by the same datum), not against the blank. In
+  that frame `A + F` puts the Ebar at only three offsets, and `A + E4` at
+  two:
+
+  | blank | class at blank | fresh `d` | next `X` datum | next `Y` datum |
+  |---|---|---|---|---|
+  | `F` | 10 | `Bbar C2` | junk | junk |
+  | `F` | 24 | 7 | makes it 63, flips to `Y`; later `X` data die there | makes it 35, flips to `X`; later `Y` data die there |
+  | `F` | 38, 52, 66 | 21 | 21 | 21 |
+  | `F` | 80 | 77 | dies | makes it 21 |
+  | `E4` | 10 | 63 | dies | 63 |
+  | `E4` | 24 | 77 | dies | makes it 21 |
+  | `E4` | 38 | `E3`; the next datum crosses it, leaving 7 (`X`) or 77 (`Y`) | as 7 above | as 77 above |
+
+  The map's four `F` phases are the same Ebars measured from the blank;
+  the four collapse to three from the writer, and the classes that differ
+  (38, 52, 66) all give `d = 21`. With uniform data and blanks the class
+  at the blank steps by `gB − g − d` per datum, so the datum's phase
+  against the blank grid picks the symbol; runs with each class held
+  fixed (`fifo.py F 80 228 21,35,21 4 cB0 81 exact`, and the `E4` and `Y`
+  sweeps) show each row of the table.
+- **So single-A data write one sustainable symbol into `F` blanks [dead,
+  from the two items above].** In the rigid `X` world a fresh char has to
+  become 21 or 35; `F` gives 21 only (7 turns into an `X`-killing 63, 77
+  kills the datum), and `E4` gives nothing. In the `Y` world `F` again
+  gives 21 only (7 becomes a `Y`-killing 35), and `E4` gives two symbols,
+  63 and 21 (exact CA: `fifo.py E4 24 284 21,63,21 5 10 11` writes 63s,
+  `... 24 11` writes 21s), but a `Y` tape with both closes up as above.
+  The map's `E4` argument (`S ∩ (S + 18) = ∅`) used the blank frame and
+  assumed a crossing leaves the tape's phases alone; mixed `E4` tapes are
+  in fact crossable in the `Y` world, and what kills them is drift.
