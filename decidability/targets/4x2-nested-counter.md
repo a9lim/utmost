@@ -304,3 +304,12 @@ orbits, which no translated-cycler rule covers), then a rank or a proof over it.
   `A:[0].* ∪ closure(D:CORE[0])`. That should be easier than neon's conjecture, since the learnt
   set over-approximates the cycler family (it holds the `T` and `G` tails). A Lean certificate
   would come from the same command with `--lean`.
+
+**AT1** [ran]:
+
+- **Every word terminates to 21 cells.** All words of up to 21 cells halt or close (2^21 with a
+  leading 1; at most 38 frontier visits), and there is no cycler in sight.
+- **Its exempt rank's audit passes to span 18.** That is the aside TSV's rank, evtc's closed set
+  with `ABCD:.*[0]` exempt (`--max-span 18 --max-steps 400000`). All 524,288 exempt starts halt
+  (397,105, slowest 764 steps) or enter the set (127,183, longest 1,058 steps). The times are
+  small and grow slowly, unlike AT2's.
