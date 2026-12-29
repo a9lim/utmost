@@ -69,9 +69,13 @@ more, fed the pristine stream: the open route of `rule110-supply.md` §4
    including the `G^n` scaffold: when the `G^n` catches anything slower
    than `-1/3` it becomes an `E`-family accumulator that eats the `B`s,
    drifts away at only `8/1155` while it grows and backs into the gun
-   (342 of 351 dead in 15,000 steps, the other 3 on their way); with `A`,
+   (365 of 368 dead in 15,000 steps, the other 3 on their way); with `A`,
    `G1` or `Bbar` beyond it the gun lives with a pristine `A` stream (114
-   of 114). So a live gun's left side is Cook's `B` stream, possibly ending
+   of 114). The mechanism is in the catalog: a `B` crossing an `Ebar`
+   pushes it about 14 cells back toward the gun, one crossing an `F` 2
+   cells, and the absorbers `E^n` grow toward it, while the `E` family
+   drifts away at only 0.53 cells per period; only `G^n` (5.7 cells per
+   period) outruns its own growth. So a live gun's left side is Cook's `B` stream, possibly ending
    in one `G^n`; the left stream is never modulated either.
 5. **What's left [open].** Only the payload: a structure behind the gun,
    fed Cook's pristine `A` stream, whose output has gun-frame period 3 or
@@ -79,6 +83,12 @@ more, fed the pristine stream: the open route of `rule110-supply.md` §4
    on that (the clean-model theorem, SAT to 31 cells at periods 3–4 and 27
    at 5–8, 8,000 tight composites, 11,130 docked `Ebar`s and pairs, 4,000
    near-field seeds) is now the whole of the modulated-gun question too.
+   Added here, the two-object payload by single outcomes: every object
+   behind the gun becomes an escort or vanishes, so a pair is one object in
+   the pristine stream or a second object meeting a settled escort; the
+   second case, 0–60 cells behind an escort at three locks, every time of
+   its two-period cycle (4,320 runs), gives period 2 (4,313) or 1 (7),
+   never more, and never kills the gun.
    Rigidity is a census, not a proof: a hit of a kind outside it (a bound
    near-field structure of a new type touching the core) is the one thing
    not covered, and junk sampling is the only check on it.
@@ -139,7 +149,7 @@ more, fed the pristine stream: the open route of `rule110-supply.md` §4
   second glider `Y` 0–300 cells beyond it (random phases), 15,000 steps,
   the lead made 1.6 times the run so the left front's `A` stream never
   reaches the `G^n`. The `G^n` catches every `Y` slower than `-1/3`. With
-  `Y` any of `C1 C2 C3 D1 D2 E1 E2 E3 Ebar F` the gun is dead (342 of 351)
+  `Y` any of `C1 C2 C3 D1 D2 E1 E2 E3 Ebar F` the gun is dead (365 of 368)
   or still alive with an `E`-family accumulator growing toward it (3 `E1`
   runs, period undefined): the meeting turns the `G^n` into an `E`-family
   object, which then eats the `B`s still in flight and every later one,
@@ -186,3 +196,16 @@ more, fed the pristine stream: the open route of `rule110-supply.md` §4
   nothing in between was seen, i.e. no hit that perturbs the cycle and
   lets it recover at another phase. That is what a modulated gun would
   have needed.
+- **Two-object payloads by single outcome [ran]** (`payload2.py`,
+  `out_payload2.txt`, 4,320 runs, about 6 CPU-minutes). A single object
+  behind the gun becomes an escort or vanishes (`rule110-supply.md` §1,
+  here `corehit.py` behind), so a pair either reduces to one object in
+  the pristine stream or is a second object `Y` meeting a settled escort.
+  The second case: an escort settled for 4,000 steps at one of three locks
+  (cores ending 94, 145 and 371 cells behind the gun's core), then `Y`
+  (`Ebar E1 E2 E3 F C1 C2 C3 D1 D2 G1 Bbar`, 120 each) inserted 0–60 cells
+  behind it at a random time `j` in `0..153` (both phases of the escort's
+  cycle) and random phase, 4,000 more steps, gun-frame period of
+  `[gun - 20, gun + 900]`. Period 2 in 4,313, period 1 in 7 (escort and
+  `Y` both gone), the gun alive and unshifted in all 4,320. Nothing above
+  2: a second object never turns an escort into a divider.
