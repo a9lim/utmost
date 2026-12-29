@@ -222,22 +222,34 @@ beyond what the order encodes.
   `4x2-tcounters.md` found; but a count of leading zeros cannot sit in the
   order, since a token can be followed by a long zero run (`0 1^k 0 0^a ...`
   has a suffix with `a` leading zeros).
-- **Multiset of zero-run lengths** (Dershowitz-Manna, [hand]): suffixes go
-  down, and `A` replaces the leading run by many short sea gaps, which is a
-  decrease, but a token landing turns a passed run `1^k` into a zero run of
-  `k + 1`, larger than anything in `00y` when `y = 010 0 1^k 0 1`. That word
-  has `L = 1`, so a lexicographic pair (length, multiset) fails only where
-  `L >= 2` and a landing passes a run longer than the leading zeros. [open]
-  whether those coexist; it is the cheapest order still standing.
+- **Multiset of zero-run lengths** (Dershowitz-Manna): suffix edges always
+  go down (a zero run shrinks or a run is dropped), and `A` replaces the
+  leading run by many short sea gaps, which is a decrease. But nest edges go
+  down on only about half of the A-type `y` (`m2mset.py`, to 16 cells and
+  random): `y = 0 111 0 1` gives zero runs `{3, 1}` for `00y` and `{3, 2}`
+  for `A(y) = 000 1 00 1`, because the leaf on `111` turns a gap of 1 into 2.
+  With length as a tie-break it fails the same way. [dead]
 
 ### 8. Where M2 stands [open]
 
 Every reformulation lands on the same gap: what the near zeros can send to
-the far end. C1 (growth), C3/C3' (where nests start) and the order of §7
-are equivalent in strength for termination, and each is false or unprovable
+the far end. C1 (growth), C3/C3' (where nests start) and an order as in §7
+each suffice for termination, and each is false or unprovable
 without the left context. The particle picture of §2 is the most promising
 mechanism: pulses move only the nearest defect (it stops the parse), so
 defects shield the ones in front, and each pulse cycle costs 4 leading zeros.
 A proof would bound landings by the defects that ever reach the far end while
 first in line. The input's own structure between the source and the far end
 (not a sea) is what such a ledger has to absorb.
+
+## M1
+
+Not worked this session beyond checking that the same reformulation applies
+[hand]: a visit's call tree is binary with depth equal to the cell
+(`4x2-nested.md` §1), so it terminates iff growth is bounded, iff some
+well-founded order puts the nested argument `phi^i(E x)` below
+`1 0 1^i 0 x`. Length works exactly when the inner growth `g` of `E x` is at
+most `i + 2`; `nested/eloop.py` (to 22 cells) has the loop variable at most 1
+above the loop's first argument, so length fails there by at most 1 cell, as
+for M2. The far-end potentials of `4x2-nested.md` §5 are the length-plus-bounded
+orders, already dead. [open]
