@@ -132,3 +132,34 @@ Token side automata (main's `tokens.py`, via `tsides.py` here) over evtc's
 set do not help M3: memories `3.1.1/3.1.1`, `3.1.0/3.1.1`, `2.1.-/2.1.-`,
 `4.1.-/3.1.-`, 90 s each, leave 749 to 3,305 with no exemption and 140 to
 1,873 with the left frontier exempt, all worse than without them.
+
+### 5. M6's gliders are a two-parameter family; M7's one-parameter set looks complete [ran]
+
+`gcoll` with random words (`SAMPLES SEED BIAS`: 100 no-`00` words of each
+length 40 to 400 at 70 percent 1s, then 30 of each length 300 to 1,000 at 80
+percent) finds on M6 gliders the exhaustive run to 22 cells never reached:
+
+    C:[0] 0^(5+2a) 111 (01)^a 0 111 0 1^j 0 11 0 (10)*     a, j even, a >= 0, j >= 2
+
+2 cells a period, `(146 + 6j)` steps at a = 0 and then 296, 482, 716, 1,010,
+1,328 at a = 2, 4, ..., 10 (j = 2): the base rises by 138, 186, 234, 282,
+330, second differences 48, so the period is quadratic in a. One a = 8
+period (1,022 steps, `gpat.py` run-length view) is a nested sweep: the front
+sweep writes `(10)^a` into the blank, and then for each of the a pairs a
+pass carries one `01` from the front block to the back one, with up to four
+a-dependent counts in one configuration (`(10)^x 11 (01)^y [0] 0^z 111
+(01)^w`, x + w and 2y + z fixed). The front configurations that glide are
+not only those with 5 + 2a zeros: `gtest.py` on `C:[0] 0^k 111 (01)^a 0 111
+0 11 0 11 0` for a <= 4, k <= 16 glides exactly when k is odd and
+`a + (k - 5)/2 ≡ 0 (mod 4)` (k = 13, a = 0 and k = 5, a = 4 become a = 2
+gliders); every other (a, k) there halts. So the gliding set is cut by
+residues, which a regular set can see, but a closed set holding every phase
+of every (a, j) member has to carry those four correlated counts, and
+whether starring them by residue stays closed is untested. **So §2's
+one-parameter set does not hold all of M6's gliders**: with it as N, `hE`
+is false on M6 from the starts that become a >= 2 gliders.
+
+M7 shows nothing beyond its j family: the same random census (100 words of
+each length 40 to 400) finds only j = 1, 3, 5, 7, and front configurations
+`C:[0] 0^k 1111 (01)^a 0 111 0 1 0 1` or `... 111 (01)^a ...` (a <= 6,
+k <= 18) glide only at a = 0, k = 3. M3's census finds only its one glider.
