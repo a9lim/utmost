@@ -192,7 +192,7 @@ finite tape. It rests on `propext` and `Quot.sound`.
     [`4x2-enumeration.md`](../decidability/targets/4x2-enumeration.md)).
   - `M4N2Class` states the class theorem outright once no hole is left.
 
-### Holes closed since the last fold-in: 189 of 282
+### Holes closed since the last fold-in: 190 of 282
 
 Each batch is an emitted library, gitignored under `lean/Generated/`, and
 checked on the Mac by `lake build <Batch>`. Every `_decided` theorem in it
@@ -218,23 +218,24 @@ rests on `propext` and `Quot.sound`. Its machines are listed in
 | `ExtentSegBatch` | 1 | Run classes that see the near run's parity | [`4x2-twoseg.md`](../decidability/targets/4x2-twoseg.md) |
 | `MoversBatch` | 3 | The three period-2 defect movers, by ordinary ranks over side automata that remember the last few tokens of each half-tape (runs and gaps by length class, older ones by parity) | [`4x2-movers2.md`](../decidability/targets/4x2-movers2.md) |
 | `FrontierBatch` | 1 | H5: a rank one of whose levels is the binary counter the machine runs, read by side automata that parse its digits | [`4x2-frontier.md`](../decidability/targets/4x2-frontier.md) |
+| `H6sBatch` | 1 | H6's sibling: an exempt rank, then by hand an inert prefix and a finite table of callee classes | [`4x2-h6s.md`](../decidability/targets/4x2-h6s.md) |
 | `SeasBatch` | 1 | S1, a lone mark in a sea of one symbol: a rank with the left frontier exempt over a hand closed set, and by hand an induction on the marks left | [`4x2-seas.md`](../decidability/targets/4x2-seas.md) |
 | `BinCounterBatch` | 1 | The N binary counter: a rank with blanks exempt, then by hand a glider cycle and an abstract machine on five parts whose lex measure falls each step | [`4x2-bincounter.md`](../decidability/targets/4x2-bincounter.md) |
 | jobe | 3 | The restored search; certificates in `~/scratch/utmost-old/oldrank-certs.txt` | [`4x2-neither.md`](../decidability/targets/4x2-neither.md) |
 
-The batches overlap: the 213 rows of the batch TSVs cover 186 distinct
-holes, and the three from jobe make 189. The fold-in on jobe waits for the
+The batches overlap: the 214 rows of the batch TSVs cover 187 distinct
+holes, and the three from jobe make 190. The fold-in on jobe waits for the
 next free stretch there.
 
-### The 93 left (`data/4x2-holes-left.tsv`)
+### The 92 left (`data/4x2-holes-left.tsv`)
 
-By group (`4x2-holes-groups.tsv`) they are N 30, AT 39, A 13 and T 11.
+By group (`4x2-holes-groups.tsv`) they are N 30, AT 39, A 12 and T 11.
 
 - **Only the frontier** ([`4x2-aside2.md`](../decidability/targets/4x2-aside2.md),
   [`4x2-flat.md`](../decidability/targets/4x2-flat.md)).
-  - On 67 holes, a rank goes through over the machine's `evtc` closed set
+  - On 66 holes, a rank goes through over the machine's `evtc` closed set
     once the configurations at one or both ends of the tape are exempt
-    (`machineDecidedBy_of_rank_exempt`). That is 40 of the 52 A and AT
+    (`machineDecidedBy_of_rank_exempt`). That is 39 of the 51 A and AT
     holes, 18 N and T holes, and 9 of the 10 holes left with no `evtc`
     closed set. Per machine: `4x2-aside-exempt.tsv`, `4x2-nt-exempt.tsv` and
     `4x2-noclosed-exempt.tsv`, with three changes from the triage and glider
@@ -406,7 +407,7 @@ By group (`4x2-holes-groups.tsv`) they are N 30, AT 39, A 13 and T 11.
   turn makes ([`4x2-bounce.md`](../decidability/targets/4x2-bounce.md),
   [`4x2-guess.md`](../decidability/targets/4x2-guess.md)).
 - **The six halters are closed**, all by hand: H1, H2, H3, H4 and H6 in
-  `HaltersBatch`, H5 in `FrontierBatch`
+  `HaltersBatch`, H5 in `FrontierBatch`, and H6's sibling in `H6sBatch`
   ([`4x2-halters.md`](../decidability/targets/4x2-halters.md)).
   - H1 ([`4x2-h1.md`](../decidability/targets/4x2-h1.md)): each pass is a
     substitution on tokens. The measure, `00` pairs plus odd runs of 1s and
@@ -426,17 +427,13 @@ By group (`4x2-holes-groups.tsv`) they are N 30, AT 39, A 13 and T 11.
     twice the turns up to the nearest wall less 1. It falls on every inner
     call because a block of residue 1 turns an odd number of times and so
     leaves a wall behind.
-  - H6's sibling `---1LB_1LB0LC_1LA0RD_1RC1RD` is open. It ranks with
-    `D:.*01[0]` exempt, over a closed set of left passes that run into the
-    blank. Its macro maps each spent unit to one run, with no merging as in
-    H6, and it reaches about 1,500 macros from starts of 24 cells. A
-    run-level model of one visit matches the machine on 3,000 random tapes,
-    and each macro falls lexicographically from the far end, so the sibling
-    is decided once its inner map `tau` (what sits in front of a run, to
-    what sits there at its next turn) always returns. No measure linear in
-    unit types, gaps or positions works: the LPs over 602 call edges are
-    infeasible. Runs of 2 that a vanishing run passes a double blank to
-    cascade, so they can't be dropped.
+  - H6's sibling `---1LB_1LB0LC_1LA0RD_1RC1RD`, closed in `H6sBatch`
+    ([`4x2-h6s.md`](../decidability/targets/4x2-h6s.md)), needs no measure.
+    Every prefix in `(0 | 1 1)*` (letters are units `1 0^m 1 0`) is inert: it
+    rides through every derivation and comes out inert. With it stripped, a
+    state is one of 12 classes or the family `2 0^k`, and a finite table of
+    callee results settles every class. The LPs had failed because an inert
+    block carries any number of units.
 - **Unbounded growth (category d).** On these T and AT sides, a later
   sub-visit follows unbounded growth, or the table's bound pumps around a
   cycle. No bound stored per key carries the link from one sub-visit to the
