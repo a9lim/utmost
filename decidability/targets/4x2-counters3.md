@@ -167,3 +167,44 @@ Nothing yet.
   per-step reading matters: `2 (odd runs) + (odd gaps)` over the whole tape
   rises on every kind of left move mid-pass, so the potential has to read
   the pass's pending work, as the counter level's mode rule does.
+
+### 4. T21 with the bad overflow absorbed [ran, open]
+
+- **A larger closed set [ran].** `counters3/sets/t21.ctr2` (28 patterns) adds
+  to `t21.ctr` the counter whose top pair sits one cell out of step
+  (`B:.*[0](11|00)*011` and its scan and pass states), the eat that turns it
+  clean (`C:.*0(11)*[0]11` and four more), and the path from an odd-run
+  overflow with `000` under the run into it (`C:.*0001(11)*[0]`, ...,
+  `A:.*0[0]10(00)*11`). The rank tool accepts it as closed.
+- **What is left [ran].** `ovf.py` over it: of 400 random starts, 7 that
+  enter and 32 that halt still overflow outside the set once (the odd-run
+  overflows whose left pass carries on into the dead region, `1` or `11`
+  under the `00`). The sweep over its own 10x9 sides leaves 47, and every one
+  of them has the same right state (example right half `001`: pairs under an
+  odd top run, the top `1` paired with a blank). They are the counter's
+  turns (`C0 -> D`, `D0 -> A`, `A0 -> B`, `D1 -> B`) under an odd top run, so
+  what is missing is a counter level for the pairs below the garbage, with
+  `2^i` weights, which the SAT shapes can't hold and which the LP over
+  `counters3/t21b.py`'s features (complement values in both alignments,
+  reset at a `01`/`10` pair) did not find either (10x24 sides, 228 needed
+  left, none strict).
+- **Next, I think:** build the T21 level by hand, as `t10hand.py` does for
+  T10 (an explicit W per class, checked with `lplevels.fall`), with the mode
+  bit on `B` reading a 0 counted as scan mode (the turns are `D -> B` and
+  `A -> B` onto that 0), the counter read from the head's run parity and the
+  reset features, and the top-run parity as the level above it. `census.py`
+  checks a potential on real runs before any of that is encoded.
+
+### 5. T15 [read]
+
+- **The clean cycle [ran].** From `B:1[0]`: a header `1`, digit cells at
+  every second cell after it (least significant at the right), and an engine
+  of about six cells at the right end (`1000000000100000[0]1`: value 1;
+  `...10100000[0]1`: value 3). An increment without carry is a 28-step
+  engine cycle; a carry runs left in `C`/`D`, two cells per four steps,
+  leaving `(01)*` behind it, and an overflow moves the header two cells left
+  and sweeps the `(01)*` back to 0s (`B:[0]01010101010101001` at step 1059,
+  `D:1000000000000000[0]1` at 1075). No hand closed set or rank work yet
+  [open]; by analogy with T21, a hand set over few side states is the first
+  thing to try, since the learnt set's 117x69 sides split the counter's
+  turns into thousands of classes.
