@@ -884,6 +884,21 @@ Logs: [`decidability/targets/4x2-structure.md`](../decidability/targets/4x2-stru
     `R110F`'s pass fixed). So `(6, 3)` and `(3, 6)` are `U` if Rule 110 can
     run a universal system on finite rows whose wall stays ether until the
     halt and then receives a `D`, which is open.
+  - *Layouts for eventD* ([`rule110-eventd.md`](../universality/rule110-eventd.md)):
+    `Universal eventD` is open; the halt half works in isolation and every
+    layout breaks at supply. A `D` born ℓ cells from the wall arrives in 5ℓ
+    steps, survives at most one `A` (`A + D2 → D1`, `A + D1 → C2`), and of
+    other right-movers only `E3` lets it through. Two halt channels work:
+    a dark wall, where a parked `C1` never fires alone (0 of 2,940) and 5 or
+    6 `A`s after the halt fire it (`C1 → F → Ebar → E2 → E1 → D1 → wall`);
+    and a lit wall fed single `A`s at a pluggable spacing (half the classes,
+    period 28), where a `C2` loops on 7 `A`s a turn, sending nothing right,
+    and a `C2` then a `D` dropped into one gap fire eventD (1,440 of 1,440;
+    0 of 1,440 without the `C2`). No source makes either: Cook's layout needs
+    a stationary program source (the one gun known walks at −20/77), a
+    trailing gun lights the wall with `A`s in a 70/71/73 pattern no `C`
+    plugs (882 of 882), and the front's five-`A` stream is only thinned.
+    The cheapest open piece is a single-`A` source, or a converter to one.
   - *T12a's trick at `(7, 3)`/`(3, 7)`* ([`t12a-trick.md`](../universality/t12a-trick.md)):
     no table. With three symbols the empty test is already free (`FH73`'s
     `(F,_)`, `T37PQ`'s return walk doing the lookahead), so the missing

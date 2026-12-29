@@ -199,5 +199,11 @@ catches encoding edge cases early.
   the wall cannot stay period 3 (so `ends101` is always reached), the
   detector searches, and `R110D63` at `(6, 3)`, which halts when a `D`
   reaches the ether's wall (`lean/Universality/R110D63.lean`).
+- [`rule110-eventd.md`](rule110-eventd.md) — Layouts for `Universal eventD`:
+  a `D` survives at most one `A` and every other right-mover but `E3`; two
+  halt channels work in isolation (a dark wall with a parked `C1` fired by
+  5 or 6 `A`s, and a lit wall fed single `A`s of the right spacing, plugged
+  by a `C2` that loops on 7 `A`s a turn, fired by a `C2` then a `D`), and
+  every layout breaks at supply.
 - [`scripts/README.md`](scripts/README.md) — Python invariant checks and
   scratch interpreters.
