@@ -101,6 +101,28 @@ tool's summary (Gemini via `gaslamp gemini`, Grok via `gaslamp grok`);
   1966 `(7, 3)` is by the same author, the year after his `(6, 5)` paper
   and before this design, so semi-weak is the likely reading (as Neary and
   Woods infer), not a verified one.
+- **Nozaki 1969 settles the halting side** **[read]**: A. Nozaki, *On the
+  Notion of Universality of Turing Machine*, Kybernetika 5(1):29–43 (received
+  1968-06-14), <https://www.kybernetika.cz/content/1969/1/29/paper.pdf>.
+  Ref. [5]: "S. Watanabe: A 7-state 3-symbol Universal Turing Machine.
+  Mimeographed, 1967" (p. 29 calls it "(W6) There is a UTM having 3 states
+  and 7 symbols", states and symbols swapped as in his `(M5)` for Minsky).
+  p. 34: "Watanabe omitted the restriction (II) [a bijection between the
+  simulator's and the simulated machine's total states] and weakened the
+  restriction (I) [the simulator stops exactly when the simulated machine
+  stops] so as to admit so-called 'dynamic stops' i.e. some short loops
+  which can be easily recognized, instead of the complete stops", and "the
+  original definition of Watanabe involves some informalities which I could
+  not re-formulate rigorously". With 21 rules on 7 × 3 = 21 pairs the table
+  has **no halting entry**, so it signals the end by a recognizable loop.
+  In our model (explicit halt) that machine never halts, whatever its
+  background; making the dynamic stop a real halt costs an entry it does
+  not have. So the `(7, 3)` is not a standard UTM as given, and
+  `no-shuttle.md` §5's open item can close: its background is still
+  unseen (probably semi-weak, like the 1972 dictionary), but the halt
+  alone rules it out. A follow-up by Nozaki, 「小型の万能TURING機械について」
+  (*On small universal Turing machines*), 情報処理 14(3), 1973-03-15
+  (IPSJ record 8076), may say more; not read yet.
 - Its conclusion (§5) argues any dictionary/work-area UTM needs at least 12
   instruction kinds (2 + 4 + 4 + 2) and says whether 18 can be beaten is
   unknown.
