@@ -996,6 +996,28 @@ certificate past T2 has to read distances (perhaps in base 3). Every
 three-glider seed of the compound model (15,838) gives a finite tree
 except along the cavity's chain, with 26 left at the node cap.
 
+Q3 fails as stated ([`rule110-finite.md`](../universality/rule110-finite.md),
+"Q1 past T2"; map §2.5, A11). An arrival state at an engine is a
+collision class plus a phase residue (12 per crossing class at `E3`, 84
+at `(5)`, 102 at `F4`), and of `E3`'s 29 `Ebar` arrival states, 2 switch
+the lit front's converter from `E3` to the `(5)` emitter (persistent to
+120,000 steps in every run), while all 30 sampled `Ebar` arrivals at
+`(5)` switch it back. So the converter is a two-state register that far
+`Ebar`s write both ways, and `Ebar` is what a left-fed reflector sends
+back, which reopens A11. Q is not refuted, since finitely many signals
+still settle, but its feed-forward step needs a weaker Q3; open is
+whether some gadget returns `Ebar`s at the two writing residues, and
+whether a loop through the switch can be other than eventually periodic.
+`P4` is a one-time burst from a transient, not an engine. On Q1, one
+turn of any two-mirror ping-pong maps the width `w − w* → λ(w − w*)` with
+`λ` fixed by the four speeds, so only an integer `λ > 1` could run for
+ever; the catalogue's 17 cavities have `λ` in {3, 2, 1, 3/2, 2/3, 5/8,
+1/2, 1/3, 1/4, 2/9, 1/7}, and the one with `λ = 3` (`G1`) dies after a
+turn. Marking the cavity's objects by origin reduces Q1 for T2 plus
+`Bbar_w10n19` exactly (an LP certificate) to 15 rules that make or
+destroy `Bbar_w10n19` outside a cavity firing finitely often; no
+order-blind potential bounds them.
+
 - **The halting event.** The event is `eventD`: a `D` glider reaching the
   ether's period-7 wall, seen as a row ending `0 1 1` whose next row's
   final run of `1`s has `0 0` in front. `A` gliders never make it.
