@@ -567,3 +567,398 @@ theorem stdClosed (a : Nat) (ha : 1 ≤ a) (ps : List (Nat × Nat)) (hps : ∀ p
   have := cycleClosed ((1, a) :: ps) hps' m z [false]
   rw [wrd3_cons_append] at this
   exact this
+
+/-! ## The abstract machine
+
+Read leftward from the accumulator, a standard glider's tape is a region of tokens, an
+optional lone `2` (`L`), the top and the prefix as runs (`TP`, each run with the blanks to
+its left), and `z` explicit blanks at the far end. The tokens, each with the blanks to its
+left: `z` = `11011` (a digit 0), `o` = `111111` (a digit 1), `w` = `11` (a lone 2 after at
+least two blanks), `b` = `1111` (a blocker). -/
+
+inductive Tok
+  | z | o | w | b
+  deriving DecidableEq
+
+def tokW : Tok → List (Fin 2)
+  | .z => [I, I, O, I, I]
+  | .o => ones 6
+  | .w => [I, I]
+  | .b => ones 4
+
+/-- Tokens, nearest first, each followed (outward) by its blanks, then `l`. -/
+def encR : List (Tok × Nat) → List (Fin 2) → List (Fin 2)
+  | [], l => l
+  | (k, g) :: R, l => tokW k ++ (zeros g ++ encR R l)
+
+/-- Runs `(r, g)`, nearest first, each followed (outward) by its `g` blanks, then `l`. -/
+def wrdT : List (Nat × Nat) → List (Fin 2) → List (Fin 2)
+  | [], l => l
+  | (r, g) :: rs, l => ones r ++ (zeros g ++ wrdT rs l)
+
+/-- `L`: a lone `2` one cell before the top. -/
+def lp : Bool → List (Fin 2) → List (Fin 2)
+  | true, l => I :: I :: O :: l
+  | false, l => l
+
+structure St where
+  a : Nat
+  R : List (Tok × Nat)
+  L : Bool
+  TP : List (Nat × Nat)
+  z : Nat
+
+/-- The glider's tape, read leftward from the glider. -/
+def realW (S : St) : List (Fin 2) :=
+  ones 3 ++ (zeros S.a ++ encR S.R (lp S.L (wrdT S.TP (zeros S.z))))
+
+/-- The runs of `TP`: positive, each but the last with a blank after it, the last with none. -/
+def Canon : List (Nat × Nat) → Prop
+  | [] => False
+  | [(r, g)] => 1 ≤ r ∧ g = 0
+  | (r, g) :: p :: rest => 1 ≤ r ∧ 1 ≤ g ∧ Canon (p :: rest)
+
+structure WF (S : St) : Prop where
+  ha : 1 ≤ S.a
+  hR : ∀ t ∈ S.R, 1 ≤ t.2 ∧ (t.1 = .w → 2 ≤ t.2)
+  hTP : Canon S.TP
+
+/-! ### Words of the abstract machine -/
+
+theorem encR_append (R₁ R₂ : List (Tok × Nat)) (l : List (Fin 2)) :
+    encR (R₁ ++ R₂) l = encR R₁ (encR R₂ l) := by
+  induction R₁ with
+  | nil => rfl
+  | cons t R₁ ih => obtain ⟨k, g⟩ := t; simp only [List.cons_append, encR, ih]
+
+theorem wrdT_append (P₁ P₂ : List (Nat × Nat)) (l : List (Fin 2)) :
+    wrdT (P₁ ++ P₂) l = wrdT P₁ (wrdT P₂ l) := by
+  induction P₁ with
+  | nil => rfl
+  | cons t P₁ ih => obtain ⟨r, g⟩ := t; simp only [List.cons_append, wrdT, ih]
+
+theorem wrd3_append (ps qs : List (Nat × Nat)) (l : List (Fin 2)) :
+    wrd3 (ps ++ qs) ++ l = wrd3 ps ++ (wrd3 qs ++ l) := by
+  induction ps with
+  | nil => rfl
+  | cons t ps ih => obtain ⟨m, g⟩ := t; simp only [List.cons_append, wrd3_cons_append, ih]
+
+/-- A region of `o`s is a list of runs of `6` for the glider to pass. -/
+def opairs (R : List (Tok × Nat)) : List (Nat × Nat) := R.map (fun t => (2, t.2))
+
+theorem encR_os (R : List (Tok × Nat)) (h : ∀ t ∈ R, t.1 = .o) (l : List (Fin 2)) :
+    encR R l = wrd3 (opairs R) ++ l := by
+  induction R with
+  | nil => rfl
+  | cons t R ih =>
+    obtain ⟨k, g⟩ := t
+    have hk : k = .o := h _ (List.mem_cons_self ..)
+    subst hk
+    show ones 6 ++ (zeros g ++ encR R l) = wrd3 ((2, g) :: opairs R) ++ l
+    rw [wrd3_cons_append, ih (fun t ht => h t (List.mem_cons_of_mem _ ht))]
+
+/-- Runs of `3m`, as the glider passes them. -/
+def tpairs (P : List (Nat × Nat)) : List (Nat × Nat) := P.map (fun p => (p.1 / 3, p.2))
+
+theorem wrdT_passed (P : List (Nat × Nat)) (h : ∀ p ∈ P, p.1 % 3 = 0) (l : List (Fin 2)) :
+    wrdT P l = wrd3 (tpairs P) ++ l := by
+  induction P with
+  | nil => rfl
+  | cons p P ih =>
+    obtain ⟨r, g⟩ := p
+    have hr : r % 3 = 0 := h _ (List.mem_cons_self ..)
+    show ones r ++ (zeros g ++ wrdT P l) = wrd3 ((r / 3, g) :: tpairs P) ++ l
+    rw [wrd3_cons_append, ih (fun t ht => h t (List.mem_cons_of_mem _ ht)),
+      show 3 * (r / 3) = r by omega]
+
+/-- The tokens a passed run of `3m` leaves, nearest first: `0` digits, then a `0` digit or
+    a lone `2` with the run's blanks and one more. -/
+def blockTok : Nat → Nat → List (Tok × Nat)
+  | 0, _ => []
+  | 1, g => [(.w, g + 1)]
+  | 2, g => [(.z, g + 1)]
+  | m + 3, g => (.z, 1) :: blockTok (m + 1) g
+
+def blocks : List (Nat × Nat) → List (Tok × Nat)
+  | [] => []
+  | (m, g) :: ps => blockTok m g ++ blocks ps
+
+theorem blockShift : ∀ (m : Nat), 1 ≤ m → ∀ (g : Nat) (l : List (Fin 2)),
+    rp [O, I, I] m ++ (zeros g ++ (O :: l)) = O :: encR (blockTok m g) l
+  | 1, _, g, l => by
+    show O :: I :: I :: (zeros g ++ O :: l) = O :: I :: I :: (zeros (g + 1) ++ l)
+    rw [zeros_snoc]
+  | 2, _, g, l => by
+    show O :: I :: I :: O :: I :: I :: (zeros g ++ O :: l)
+      = O :: I :: I :: O :: I :: I :: (zeros (g + 1) ++ l)
+    rw [zeros_snoc]
+  | m + 3, _, g, l => by
+    have ih := blockShift (m + 1) (by omega) g l
+    show O :: I :: I :: (rp [O, I, I] (m + 2) ++ (zeros g ++ (O :: l)))
+      = O :: I :: I :: O :: I :: I :: (zeros 1 ++ encR (blockTok (m + 1) g) l)
+    rw [show m + 2 = (m + 1) + 1 from rfl]
+    show O :: I :: I :: ((O :: I :: I :: rp [O, I, I] (m + 1)) ++ (zeros g ++ (O :: l))) = _
+    rw [List.cons_append, List.cons_append, List.cons_append, ih]
+    rfl
+
+theorem swoShift (ps : List (Nat × Nat)) (h : ∀ p ∈ ps, 1 ≤ p.1) (l : List (Fin 2)) :
+    swo ps (O :: l) = O :: encR (blocks ps) l := by
+  induction ps with
+  | nil => rfl
+  | cons p ps ih =>
+    obtain ⟨m, g⟩ := p
+    show rp [O, I, I] m ++ (zeros g ++ swo ps (O :: l)) = O :: encR (blockTok m g ++ blocks ps) l
+    rw [ih (fun q hq => h q (List.mem_cons_of_mem _ hq)), encR_append,
+      blockShift m (h _ (List.mem_cons_self ..))]
+
+theorem blocks_opairs (R : List (Tok × Nat)) :
+    blocks (opairs R) = R.map (fun t => (Tok.z, t.2 + 1)) := by
+  induction R with
+  | nil => rfl
+  | cons t R ih => show blockTok 2 t.2 ++ blocks (opairs R) = _; rw [ih]; rfl
+
+theorem blocks_append (ps qs : List (Nat × Nat)) : blocks (ps ++ qs) = blocks ps ++ blocks qs := by
+  induction ps with
+  | nil => rfl
+  | cons p ps ih => obtain ⟨m, g⟩ := p; simp only [List.cons_append, blocks, ih, List.append_assoc]
+
+/-- The `j` 2s the bounce leaves next to the new top: `0` digits, and `L` if `j` is odd. -/
+theorem jblock (i : Nat) (Y : List (Fin 2)) :
+    rp [I, I, O] (2 * i) ++ Y = encR (List.replicate i (.z, 1)) Y ∧
+    rp [I, I, O] (2 * i + 1) ++ Y = encR (List.replicate i (.z, 1)) (I :: I :: O :: Y) := by
+  induction i with
+  | zero => exact ⟨rfl, rfl⟩
+  | succ i ih =>
+    refine ⟨?_, ?_⟩
+    · rw [show 2 * (i + 1) = 2 * i + 1 + 1 by omega]
+      show [I, I, O] ++ ([I, I, O] ++ rp [I, I, O] (2 * i)) ++ Y
+        = [I, I, O, I, I] ++ (zeros 1 ++ encR (List.replicate i (.z, 1)) Y)
+      rw [← ih.1]
+      simp only [List.cons_append, List.nil_append]
+      rfl
+    · rw [show 2 * (i + 1) + 1 = 2 * i + 1 + 1 + 1 by omega]
+      show [I, I, O] ++ ([I, I, O] ++ rp [I, I, O] (2 * i + 1)) ++ Y
+        = [I, I, O, I, I] ++ (zeros 1 ++ encR (List.replicate i (.z, 1)) (I :: I :: O :: Y))
+      rw [← ih.2]
+      simp only [List.cons_append, List.nil_append]
+      rfl
+
+/-! ### The measure -/
+
+/-- `κ` when the top is the first run. -/
+def phi (T : Nat) : Bool → Nat
+  | true => if T % 3 = 1 then 2 + 2 * ((T + 2) / 3 % 2) else 1
+  | false => if T % 3 = 2 then 1 + 2 * ((T - 2) / 3 % 2) else 0
+
+def kapL (L : Bool) : List (Nat × Nat) → Nat
+  | [] => 0
+  | [(T, _)] => phi T L
+  | (_, g) :: _ :: _ => 2 * g + (if L then 1 else 0)
+
+/-- The complement digit of a token: `1` for the digits `0` (`z`, `w`), `0` for `o`, `b`. -/
+def cd : Tok → Nat
+  | .z => 1
+  | .w => 1
+  | .o => 0
+  | .b => 0
+
+/-- The counter's complement, least significant digit first. -/
+def comp : List (Tok × Nat) → Nat
+  | [] => 0
+  | (k, _) :: R => cd k + 2 * comp R
+
+def mu (S : St) : Nat × Nat × Nat := (S.TP.length, kapL S.L S.TP, comp S.R)
+
+def Lt3 (x y : Nat × Nat × Nat) : Prop :=
+  x.1 < y.1 ∨ (x.1 = y.1 ∧ (x.2.1 < y.2.1 ∨ (x.2.1 = y.2.1 ∧ x.2.2 < y.2.2)))
+
+theorem lexInd {α : Type} (μ : α → Nat × Nat × Nat) (P : α → Prop)
+    (h : ∀ x, (∀ y, Lt3 (μ y) (μ x) → P y) → P x) (x : α) : P x := by
+  suffices key : ∀ n₁ n₂ n₃ x, μ x = (n₁, n₂, n₃) → P x from key _ _ _ x rfl
+  intro n₁
+  induction n₁ using Nat.strongRecOn with
+  | _ n₁ ih₁ =>
+    intro n₂
+    induction n₂ using Nat.strongRecOn with
+    | _ n₂ ih₂ =>
+      intro n₃
+      induction n₃ using Nat.strongRecOn with
+      | _ n₃ ih₃ =>
+        intro x hx
+        apply h x
+        intro y hy
+        rw [hx] at hy
+        generalize hμ : μ y = t at hy
+        obtain ⟨m₁, m₂, m₃⟩ := t
+        rcases hy with h₁ | ⟨h₁, h₂ | ⟨h₂, h₃⟩⟩
+        · exact ih₁ m₁ h₁ m₂ m₃ y hμ
+        · simp only at h₁ h₂
+          subst h₁
+          exact ih₂ m₂ h₂ m₃ y hμ
+        · simp only at h₁ h₂ h₃
+          subst h₁ h₂
+          exact ih₃ m₃ h₃ y hμ
+
+/-- The `o`s right of the carry's stop become `z`s: the complement falls if it falls at the
+    stop. -/
+theorem comp_carry (os : List (Tok × Nat)) (hos : ∀ t ∈ os, t.1 = .o) (X X' : List (Tok × Nat))
+    (h : comp X' < comp X) : comp (os.map (fun t => (Tok.z, t.2 + 1)) ++ X') < comp (os ++ X) := by
+  induction os with
+  | nil => exact h
+  | cons t os ih =>
+    obtain ⟨k, g⟩ := t
+    have hk : k = .o := hos _ (List.mem_cons_self ..)
+    subst hk
+    have := ih (fun t ht => hos t (List.mem_cons_of_mem _ ht))
+    show cd .z + 2 * comp (os.map (fun t => (Tok.z, t.2 + 1)) ++ X') < cd .o + 2 * comp (os ++ X)
+    simp only [cd]
+    omega
+
+/-! ### Splitting the region and the top -/
+
+theorem splitR : ∀ R : List (Tok × Nat), (∀ t ∈ R, t.1 = .o) ∨
+    ∃ os k g R', R = os ++ (k, g) :: R' ∧ (∀ t ∈ os, t.1 = .o) ∧ k ≠ .o
+  | [] => .inl (fun _ h => nomatch h)
+  | (k, g) :: R => by
+    by_cases hk : k = .o
+    · rcases splitR R with h | ⟨os, k', g', R', e, hos, hk'⟩
+      · left
+        intro t ht
+        cases ht with
+        | head => exact hk
+        | tail _ ht => exact h t ht
+      · right
+        refine ⟨(k, g) :: os, k', g', R', by rw [e]; rfl, ?_, hk'⟩
+        intro t ht
+        cases ht with
+        | head => exact hk
+        | tail _ ht => exact hos t ht
+    · refine .inr ⟨[], k, g, R, rfl, ?_, hk⟩
+      intro t ht
+      cases ht
+
+theorem splitTP : ∀ P : List (Nat × Nat), (∀ p ∈ P, p.1 % 3 = 0) ∨
+    ∃ ps r g rest, P = ps ++ (r, g) :: rest ∧ (∀ p ∈ ps, p.1 % 3 = 0) ∧ r % 3 ≠ 0
+  | [] => .inl (fun _ h => nomatch h)
+  | (r, g) :: P => by
+    by_cases hr : r % 3 = 0
+    · rcases splitTP P with h | ⟨ps, r', g', rest, e, hps, hr'⟩
+      · left
+        intro t ht
+        cases ht with
+        | head => exact hr
+        | tail _ ht => exact h t ht
+      · right
+        refine ⟨(r, g) :: ps, r', g', rest, by rw [e]; rfl, ?_, hr'⟩
+        intro t ht
+        cases ht with
+        | head => exact hr
+        | tail _ ht => exact hps t ht
+    · refine .inr ⟨[], r, g, P, rfl, ?_, hr⟩
+      intro t ht
+      cases ht
+
+/-! ### The three transitions -/
+
+/-- The induction hypothesis: every state of lower measure settles. -/
+def IH (S : St) : Prop := ∀ S', WF S' → Lt3 (mu S') (mu S) → Settles (G (realW S') [I])
+
+theorem mem_opairs {R : List (Tok × Nat)} (h : ∀ t ∈ R, 1 ≤ t.2) : ∀ p ∈ opairs R, 1 ≤ p.2 := by
+  intro p hp
+  simp only [opairs, List.mem_map] at hp
+  obtain ⟨t, ht, rfl⟩ := hp
+  exact h t ht
+
+theorem mem_opairs_m {R : List (Tok × Nat)} : ∀ p ∈ opairs R, 1 ≤ p.1 := by
+  intro p hp
+  simp only [opairs, List.mem_map] at hp
+  obtain ⟨t, _, rfl⟩ := hp
+  show 1 ≤ 2
+  omega
+
+theorem settle_next {S : St} {w : List (Fin 2)} (S' : St) (h : Rch (G (realW S) [I]) (G w [I]))
+    (hw : w = realW S') (hS' : WF S') (hlt : Lt3 (mu S') (mu S)) (ih : IH S) :
+    Settles (G (realW S) [I]) := by
+  subst hw
+  exact settles_of_rch h (ih S' hS' hlt)
+
+theorem zeros_tail (g : Nat) (Y : List (Fin 2)) (hg : 1 ≤ g) :
+    (zeros g ++ Y).tail = zeros (g - 1) ++ Y := by
+  obtain ⟨g, rfl⟩ : ∃ g', g = g' + 1 := ⟨g - 1, by omega⟩
+  rfl
+
+theorem hd0_zeros (g : Nat) (Y : List (Fin 2)) (hg : 1 ≤ g) : hd0 (zeros g ++ Y) = O := by
+  obtain ⟨g, rfl⟩ : ∃ g', g = g' + 1 := ⟨g - 1, by omega⟩
+  rfl
+
+/-- Transition 1, a region step: the rightmost token that is not an `o`. -/
+theorem regionStep (S : St) (hS : WF S) (os : List (Tok × Nat)) (k : Tok) (g : Nat)
+    (R' : List (Tok × Nat)) (e : S.R = os ++ (k, g) :: R') (hos : ∀ t ∈ os, t.1 = .o)
+    (hk : k ≠ .o) (ih : IH S) : Settles (G (realW S) [I]) := by
+  have hR := hS.hR
+  rw [e] at hR
+  have hkg := hR (k, g) (List.mem_append_right _ (List.mem_cons_self ..))
+  have hg : 1 ≤ g := hkg.1
+  have hosg : ∀ t ∈ os, 1 ≤ t.2 := fun t ht => (hR t (List.mem_append_left _ ht)).1
+  have hR' : ∀ t ∈ R', 1 ≤ t.2 ∧ (t.1 = .w → 2 ≤ t.2) :=
+    fun t ht => hR t (List.mem_append_right _ (List.mem_cons_of_mem _ ht))
+  have hps := mem_opairs hosg
+  have eW : realW S = ones 3 ++ (zeros S.a ++ (wrd3 (opairs os) ++
+      encR ((k, g) :: R') (lp S.L (wrdT S.TP (zeros S.z))))) := by
+    rw [realW, e, encR_append, encR_os os hos]
+  let zs := os.map (fun t => (Tok.z, t.2 + 1))
+  have hzs : ∀ t ∈ zs, 1 ≤ t.2 ∧ (t.1 = .w → 2 ≤ t.2) := by
+    intro t ht
+    simp only [zs, List.mem_map] at ht
+    obtain ⟨t', _, rfl⟩ := ht
+    exact ⟨by omega, fun h => nomatch h⟩
+  -- the new tape, in terms of the token the carry stops at
+  have shift : ∀ (k' : Tok) (g' : Nat),
+      ones 3 ++ (zeros S.a ++ swo (opairs os)
+        (O :: encR ((k', g') :: R') (lp S.L (wrdT S.TP (zeros S.z)))))
+        = realW { S with a := S.a + 1, R := zs ++ (k', g') :: R' } := by
+    intro k' g'
+    show _ = ones 3 ++ (zeros (S.a + 1) ++ encR (zs ++ (k', g') :: R') (lp S.L (wrdT S.TP (zeros S.z))))
+    rw [swoShift _ mem_opairs_m, blocks_opairs, zeros_snoc, encR_append]
+  have wf' : ∀ (k' : Tok) (g' : Nat), 1 ≤ g' → (k' = .w → 2 ≤ g') →
+      WF { S with a := S.a + 1, R := zs ++ (k', g') :: R' } := by
+    intro k' g' h1 h2
+    refine ⟨by show 1 ≤ S.a + 1; omega, ?_, hS.hTP⟩
+    intro t ht
+    rcases List.mem_append.1 ht with ht | ht
+    · exact hzs t ht
+    · cases ht with
+      | head => exact ⟨h1, h2⟩
+      | tail _ ht => exact hR' t ht
+  have lt' : ∀ (k' : Tok) (g' : Nat), cd k' < cd k →
+      Lt3 (mu { S with a := S.a + 1, R := zs ++ (k', g') :: R' }) (mu S) := by
+    intro k' g' hc
+    refine .inr ⟨rfl, .inr ⟨rfl, ?_⟩⟩
+    show comp (zs ++ (k', g') :: R') < comp S.R
+    rw [e]
+    refine comp_carry os hos _ _ ?_
+    show cd k' + 2 * comp R' < cd k + 2 * comp R'
+    omega
+  cases k with
+  | o => exact absurd rfl hk
+  | b =>
+    rw [eW]
+    exact settles_of_halts (stdHalt S.a hS.ha (opairs os) hps 1 (zeros g ++ _) (hd0_zeros g _ hg))
+  | z =>
+    have hc : Rch (G (realW S) [I]) (G (ones 3 ++ (zeros S.a ++ swo (opairs os)
+        (O :: encR ((.o, g) :: R') (lp S.L (wrdT S.TP (zeros S.z)))))) [I]) := by
+      rw [eW]
+      exact stdCycle S.a hS.ha (opairs os) hps 0
+        (O :: I :: I :: (zeros g ++ encR R' (lp S.L (wrdT S.TP (zeros S.z))))) rfl
+    exact settle_next _ hc (shift .o g) (wf' .o g hg (fun h => nomatch h)) (lt' .o g (by decide)) ih
+  | w =>
+    have hg2 : 2 ≤ g := hkg.2 rfl
+    have hc : Rch (G (realW S) [I]) (G (ones 3 ++ (zeros S.a ++ swo (opairs os)
+        (O :: encR ((.b, g - 1) :: R') (lp S.L (wrdT S.TP (zeros S.z)))))) [I]) := by
+      rw [eW]
+      have := stdCycle S.a hS.ha (opairs os) hps 0
+        (zeros g ++ encR R' (lp S.L (wrdT S.TP (zeros S.z)))) (hd0_zeros g _ hg)
+      rw [zeros_tail g _ hg] at this
+      exact this
+    exact settle_next _ hc (shift .b (g - 1)) (wf' .b (g - 1) (by omega) (fun h => nomatch h))
+      (lt' .b (g - 1) (by decide)) ih
