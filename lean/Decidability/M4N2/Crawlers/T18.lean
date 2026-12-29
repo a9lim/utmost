@@ -1,4 +1,5 @@
 import Utmost.SpanBound
+import Utmost.Cell
 
 namespace Decidability.M4N2.Crawlers.T18
 
@@ -24,6 +25,9 @@ def hd0 (l : List Sym) : Sym := l.headD 0
 
 theorem sym_cases (x : Sym) : x = 0 ∨ x = 1 := by
   revert x; decide
+
+theorem state_cases (q : Fin 4) : q = 0 ∨ q = 1 ∨ q = 2 ∨ q = 3 := by
+  revert q; decide
 
 /-! ## Steps -/
 
@@ -1298,5 +1302,173 @@ theorem round (S : List Sym) (as : List Nat) (hI : Inv as) : RoundOut S as := by
       have hle : pot (3 :: (b - 2) :: c :: r) ≤ pot as := by
         rw [hpot, hlb]; exact Nat.le_refl _
       omega
+
+/-! ## Halting runs from a canonical configuration -/
+
+theorem Good.mono {E E' : Nat} {c : Config 4 2} (h : Good E c) (hE : E ≤ E') : Good E' c :=
+  fun i q t e => Nat.le_trans (h i q t e) hE
+
+theorem canon_good : ∀ (N n : Nat) (S : List Sym) (as : List Nat) (E : Nat), n < N → Inv as →
+    lenC S as + pot as ≤ E → (run machine n (Can S (runs as))).isHalted = true →
+    Good E (Can S (runs as))
+  | 0, _, _, _, _, hn, _, _, _ => absurd hn (Nat.not_lt_zero _)
+  | N + 1, n, S, as, E, hn, hI, hE, hh => by
+    rcases round S as hI with hnh | ⟨t, ht⟩ | ⟨S', as', hI', hr, hle⟩
+    · exact absurd ⟨n, hh⟩ hnh
+    · exact good_of_reach_halted (ht.mono hE)
+    · obtain ⟨k', hk', hh'⟩ := halt_after hr hh
+      exact good_of_reach (hr.mono hE)
+        (canon_good N k' S' as' E (Nat.lt_of_lt_of_le hk' (Nat.le_of_lt_succ hn)) hI'
+          (Nat.le_trans hle hE) hh')
+
+/-! ## The first growth
+
+Until a halting run first grows its tape no configuration stores more cells than the start.
+Growth to the left never happens in a halting run, since every configuration with a blank left
+half but `B` on a `1` is in `N`; growth to the right is `C` or `D` stepping off the right end,
+and only `C` on a `1` does not run off for ever. Three steps later `A` starts a left pass in
+front of `1 1`, which turns into a canonical configuration. -/
+
+theorem f_le_two (L : Nat) : f L ≤ 2 := by
+  unfold f
+  by_cases h1 : L % 2 = 1
+  · rw [if_pos h1]; exact Nat.le_refl _
+  · rw [if_neg h1]
+    by_cases h2 : L = 2
+    · rw [if_pos h2]; decide
+    · rw [if_neg h2]; decide
+
+theorem grow_good (l : List Sym) (k : Nat)
+    (hh : (run machine k (.running 2 ⟨l, 1, []⟩)).isHalted = true) :
+    Good (l.length + 3) (.running 2 ⟨l, 1, []⟩) := by
+  cases l with
+  | nil =>
+    exfalso
+    have hr : Reach 1 (.running 2 ⟨[], 1, []⟩) (.running 0 ⟨[], 0, [1]⟩) :=
+      (reach_one (q' := 0) (t' := ⟨[0], 0, []⟩) rfl (by decide)).trans
+        (reach_one (q' := 0) (t' := ⟨[], 0, [1]⟩) rfl (by decide))
+    exact not_halts_of_reach hr (nh_left [1] (by decide)) ⟨k, hh⟩
+  | cons y l =>
+    have hr : Reach (l.length + 2) (.running 2 ⟨y :: l, 1, []⟩) (Al (y :: l) [1, 1]) :=
+      (reach_one (q' := 0) (t' := ⟨0 :: y :: l, 0, []⟩) rfl (by simp [len])).trans <|
+      (reach_one (q' := 0) (t' := ⟨y :: l, 0, [1]⟩) rfl (by simp [len])).trans <|
+      (reach_one (q' := 0) (t' := ⟨l, y, [1, 1]⟩) rfl (by simp [len]))
+    rcases via_apass hr (by simp only [List.length_cons, List.length_nil]; omega) with
+      hn | ⟨t, ht⟩ | ⟨S', ts, _, hr', hl⟩
+    · exact absurd ⟨k, hh⟩ hn
+    · exact good_of_reach_halted (ht.mono (by simp only [List.length_cons]; omega))
+    · have e : (1 :: 1 :: runs [] : List Sym) = [1, 1] := rfl
+      rw [← e] at hr' hl
+      obtain ⟨hI', hr'', hlc⟩ := finish_turn hr' (fun a ha => absurd ha (List.not_mem_nil))
+      obtain ⟨k', hk', hh'⟩ := halt_after hr'' hh
+      refine good_of_reach (hr''.mono (by simp only [List.length_cons]; omega))
+        (canon_good (k' + 1) k' S' _ _ (Nat.lt_succ_self _) hI' ?_ hh')
+      have := f_le_two (lst (trun ts (bump2 [])))
+      unfold pot
+      rw [hlc]
+      simp only [List.length_cons, List.length_nil, runs] at hl ⊢
+      omega
+
+theorem halted_of_step {c : Config 4 2} {k : Nat} (hh : (run machine (k + 1) c).isHalted = true) :
+    (run machine k (step machine c)).isHalted = true := by
+  have e : run machine (k + 1) c = run machine k (step machine c) := by
+    rw [show k + 1 = 1 + k from Nat.add_comm k 1, run_add]; rfl
+  rw [← e]; exact hh
+
+theorem good_step {E : Nat} {q q' : Fin 4} {t t' : Tape 2}
+    (h : step machine (.running q t) = .running q' t') (hl : len t ≤ E)
+    (hg : Good E (.running q' t')) : Good E (.running q t) :=
+  good_of_reach (reach_one h hl) hg
+
+theorem good_last {E : Nat} {q : Fin 4} {t t' : Tape 2}
+    (h : step machine (.running q t) = .halted t') (hl : len t ≤ E) : Good E (.running q t) :=
+  good_of_reach_halted (reach_halt h hl)
+
+/-- **Every halting run stores at most three cells more than it starts with.** -/
+theorem halting_good : ∀ (k : Nat) (q : Fin 4) (t : Tape 2) (B : Nat), len t ≤ B →
+    (run machine k (.running q t)).isHalted = true → Good (B + 3) (.running q t)
+  | 0, _, _, _, _, hh => absurd hh Bool.false_ne_true
+  | k + 1, q, ⟨l, h, r⟩, B, hB, hh => by
+    have hs := halted_of_step hh
+    have hB3 : len ⟨l, h, r⟩ ≤ B + 3 := Nat.le_trans hB (Nat.le_add_right B 3)
+    rcases state_cases q with rfl | rfl | rfl | rfl
+    · -- `A`
+      cases l with
+      | nil => exact absurd ⟨k + 1, hh⟩ (nh_left r (q := 0) (h := h) (fun hc => absurd hc.1 (by decide)))
+      | cons y l =>
+        rcases sym_cases h with rfl | rfl
+        · exact good_step (step_A0 (y :: l) r) hB3 (halting_good k _ _ B
+            (by simp only [len, List.length_cons, List.tail_cons] at hB ⊢; omega)
+            (by rw [step_A0] at hs; exact hs))
+        · exact good_step (step_A1 (y :: l) r) hB3 (halting_good k _ _ B
+            (by simp only [len, List.length_cons, List.tail_cons] at hB ⊢; omega)
+            (by rw [step_A1] at hs; exact hs))
+    · -- `B`
+      rcases sym_cases h with rfl | rfl
+      · cases l with
+        | nil => exact absurd ⟨k + 1, hh⟩ (nh_left r (q := 1) (by decide))
+        | cons y l =>
+          exact good_step (step_B0 (y :: l) r) hB3 (halting_good k _ _ B
+            (by simp only [len, List.length_cons, List.tail_cons] at hB ⊢; omega)
+            (by rw [step_B0] at hs; exact hs))
+      · exact good_last (step_B1 l r) hB3
+    · -- `C`
+      cases r with
+      | nil =>
+        rcases sym_cases h with rfl | rfl
+        · exact absurd ⟨k + 1, hh⟩ (nh_C0 l)
+        · exact (grow_good l (k + 1) hh).mono (by simp only [len, List.length_nil] at hB; omega)
+      | cons y r =>
+        rcases sym_cases h with rfl | rfl
+        · exact good_step (step_C0 l (y :: r)) hB3 (halting_good k _ _ B
+            (by simp only [len, List.length_cons, List.tail_cons] at hB ⊢; omega)
+            (by rw [step_C0] at hs; exact hs))
+        · exact good_step (step_C1 l (y :: r)) hB3 (halting_good k _ _ B
+            (by simp only [len, List.length_cons, List.tail_cons] at hB ⊢; omega)
+            (by rw [step_C1] at hs; exact hs))
+    · -- `D`
+      cases r with
+      | nil => exact absurd ⟨k + 1, hh⟩ (nh_D l h)
+      | cons y r =>
+        rcases sym_cases h with rfl | rfl
+        · exact good_step (step_D0 l (y :: r)) hB3 (halting_good k _ _ B
+            (by simp only [len, List.length_cons, List.tail_cons] at hB ⊢; omega)
+            (by rw [step_D0] at hs; exact hs))
+        · exact good_step (step_D1 l (y :: r)) hB3 (halting_good k _ _ B
+            (by simp only [len, List.length_cons, List.tail_cons] at hB ⊢; omega)
+            (by rw [step_D1] at hs; exact hs))
+
+/-! ## The decider -/
+
+theorem trim_len_le : ∀ (l : List Sym), (Span.trim l).length ≤ l.length
+  | [] => Nat.le_refl _
+  | x :: xs => by
+    have ih := trim_len_le xs
+    unfold Span.trim
+    by_cases hc : Span.trim xs = [] ∧ x.val = 0
+    · rw [if_pos hc]; exact Nat.zero_le _
+    · rw [if_neg hc]; exact Nat.succ_le_succ ih
+
+/-- Three cells more than the start stores. -/
+def W (_ : Fin 4) (t : Tape 2) : Nat := len t + 3
+
+theorem bounded : SpanBound.Bounded machine W := by
+  intro q t hh i q' t' e
+  obtain ⟨k, hk⟩ := hh
+  have hg := halting_good k q t (len t) (Nat.le_refl _) hk i q' t' e
+  have h1 := trim_len_le t'.left
+  have h2 := trim_len_le t'.right
+  unfold len at hg
+  exact ⟨Nat.le_trans h1 (Nat.le_trans (Nat.le_add_right _ _) hg),
+    Nat.le_trans h2 (Nat.le_trans (Nat.le_add_left _ _) hg)⟩
+
+def decider : Fin 4 → Tape 2 → Bool := SpanBound.decide machine W
+
+theorem decided_table : MachineDecidedBy machine decider := SpanBound.machineDecidedBy bounded
+
+theorem code_eq : machine.code = 3745623777 := by decide +kernel
+
+theorem decided : MachineDecidedBy (TM.ofCode 4 2 3745623777) decider := by
+  rw [← code_eq, TM.ofCode_code]; exact decided_table
 
 end Decidability.M4N2.Crawlers.T18
