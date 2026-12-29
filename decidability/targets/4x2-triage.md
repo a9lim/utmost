@@ -45,7 +45,8 @@ Numbering (`T1` to `T27`, the order of the list):
 
 ## Collatz watch
 
-Nothing Collatz-like so far.
+Nothing Collatz-like among the 27: translated cyclers, gliders, bouncers
+and binary counters only.
 
 ## 0. Tools and the first pass over all 27 [ran]
 
@@ -622,3 +623,19 @@ spans 8 to 40. One way is `closed_line.py` to read the set back and a
 membership test of the long runs' tails. Another is evtc's patterns joined
 as `--closed` plus `--refine` toward the learnt set's sides. T9, T19, T20
 and T24 are the cleanest: translated cyclers only, short transients.
+
+## Families, most promising first
+
+| family | machines | where it stands | next step |
+|---|---|---|---|
+| 1. one long glider missing from the closed set | **T12**, T11, T6 (M6), T7 (M7) | T12 ranks with the right frontier exempt over evtc plus its 381-step glider, audited to span 10. T11 is the same at 450 s with 1,530 left. M6 and M7 belong to the gliders lane. | T11, the same run longer on jobe; T12 to main's `hE` list |
+| 2. translated cyclers only, short transients; the learnt set ranks with the right frontier exempt | T9, T19, T20, T24, T2 | span-6 standard met (table above); evtc's set leaves 23 to 358 | check that each learnt set holds the long cyclers (`hE`'s premise); T2's counter transients make it the weakest |
+| 3. a drifting bouncer the learnt set half holds | T14 | right-exempt rank over the span-7 learnt set; span 8 escapes (other head-block phases) | a hand closed set: four head forms times the `(1000)` body's rotations |
+| 4. binary counters | T10, T15, T21 (BCU) | T10's hand closed set (counter plus sentinel) settles span 10, and 109 are left at the header turn on garbage; T15 7,487 over the learnt set; T21 836 | T10: a level that tells a real header from garbage (a refinement on alignment, or a positional 1s count); T15 and T21: digit-value levels (H5's LP, the h6 and bincounter lanes) |
+| 5. crawlers whose leftovers sit at one right word | T1, T4, T5, T8, T17, T18, T27 | 4 to 733 left over evtc with both frontiers exempt, and the learnt set doesn't rank either; zero runs or rewritten blocks the sides saturate on; exempting the end word moves the leftovers one word in | a side automaton that reads the run or block (length mod the cycler's shift, the block period 4 for T4 and T8); token sides with gaps counted (`G > 1`) |
+| 6. garbage-eating bouncers | T13, T22, T23 | the closed set is fine; a rank needs a garbage measure that the sweeps leave alone (`4x2-bounce.md`, `4x2-noclosed.md` §7) | the bounce-as-a-step Lean family |
+| 7. block bouncers | T3, T16, T25, T26 | stretch automata are right in kind, but the product with the learnt sides is too big; T25's alternating sibling is in `BounceBatch`, and T25 isn't (9,544 with `1.3.f`) | smaller block readers, or the bounce-as-a-step route |
+
+Nothing closed outright, so no batch from this lane. No Collatz-like
+behaviour: every one of the 27 is a translated cycler, a glider, a
+bouncer or a binary counter, as far as the traces and surveys reach.
