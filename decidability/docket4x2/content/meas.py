@@ -29,6 +29,10 @@ for strata in STRATS:
             m=md[q]
             if m=='v': return (valn(w),0)
             if m=='e': return (len(w),valn(w))
+            if m in ('f0','f1'):
+                # the near-end run of 0s read as the alternating fill that a B/C descent writes
+                u,k=strip(w,0); b=int(m[1]); fill=tuple((b+i)%2 for i in range(k))
+                return (valn(fill+u),k)
             u,k=strip(w,1 if m=='s1' else 0); return (valn(u),k)
         bad=0; ex=None
         for e in E:

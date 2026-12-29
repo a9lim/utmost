@@ -151,6 +151,7 @@ of the successor with themselves, and on M1 the composition nests.
   (`(00)*1`, `(10)*1`, `0*1`). No rank: 32 to 96 left after 4 to 17 levels.
 - M2, 9 tries at 30 s: two-cell digits `(1.)*`, `(.1)*`, `(11|10|01|00)*`
   on either side or both. No rank: 35 to 214 left.
+- M2, 20 more at 30 s (`jobs4.tsv`, `res4.tsv`, `res4s.tsv` with `--sweep`): period-3 digit blocks on the right (`(1..)*`, `(.1.)*`, `(..1)*`, `(100|110)*`, `(001|011)*`, `(...)*1.*`) and the counters' frame patterns (`A:.*[0]1*011(111)*0.*`, its mirror). No rank: 48 to 177 left. Stripping the near-end run of 0s as the alternating fill a `B`/`C` descent writes (`meas.py` modes `f0`, `f1`) misses 10 edges at 15 cells, against 6 for the plain value.
 
 Why I don't expect a pattern to do it on M1 [hand]: a rank restricted to the
 configurations where a visit starts (the head on the top cell of the tail)
@@ -247,7 +248,7 @@ visit's input, which is the McCarthy-91 shape, and no finite abstraction of
    a carry). The successor is regular and easy; every other visit is a
    composition of the successor with the visits themselves, not a constant
    added (section 2).
-2. **A rank with the digit pattern.** None: 199 tries over seven machines
+2. **A rank with the digit pattern.** None: 219 tries over seven machines
    (section 3). The SAT search stops with the whole dynamics of the machine
    left on the classes, and the obstacle is the nested visits, not the
    digits: on the left the no-`00` automaton is what the rank already sees
@@ -277,7 +278,7 @@ Nothing Collatz-like: every map here is a counter's successor composed with
 itself; no branch on a residue with a rate other than one a round, and no
 expanding-and-contracting round map turned up.
 
-Probe sources, in `../docket4x2/content/` (they read visits with `../ind/vis.py`; `sweep.py` runs this checkout's `target/release/utmost`, `$UTMOST` overrides; `res0.tsv` to `res3.tsv` are section 3's sweeps; `maxt.c`, `tmat.c` build with `cc -O2`): `sim.py`,
+Probe sources, in `../docket4x2/content/` (they read visits with `../ind/vis.py`; `sweep.py` runs this checkout's `target/release/utmost`, `$UTMOST` overrides; `res0.tsv` to `res4s.tsv` are section 3's sweeps; `maxt.c`, `tmat.c` build with `cc -O2`): `sim.py`,
 `turns.py`, `ntr.py` (traces), `maxt.c` (slowest halts), `tmat.c`,
 `hrank.py` (remaining time and its Hankel ranks), `sweep.py` (the rank
 sweeps; `res1.tsv` to `res3.tsv`), `rec.py` (the recursions), `numer.py`,
