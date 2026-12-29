@@ -97,3 +97,24 @@ mirror: 6 or 7 for 17 of the 18 sides of this slice, 4 for
 `1LB---_1RC0RB_1LD1RA_0LC0LD` R, which Extent decides (section 2). Nothing
 here is near it, and the visit functions seen so far are counters and
 spreading transductions, not round maps.
+
+### 3. The first batch, `ExtentTailCBatch` [lean, kernel]
+
+`docket4x2/tailccert.py` is the generator: `closure` (the exhaustive tails,
+Python), `tail_dfas` (Nerode rows at L - 2, a DFA kept when its language
+has the closure's count at every length), `--search` over tailcert's
+configurations, `--emit` into `Generated/ExtentTailC/`, `--proved`. The
+certificates are plain Extent certificates, so nothing new in Lean and no
+chunk invalidated. Rows: `data/4x2-tailc-pass.tsv`; theorems:
+`data/4x2-tailc-proved.tsv`.
+
+| side | group | classes | L, d | K, sim |
+|---|---|---|---|---|
+| `0LB---_1LC0LB_1RD0LA_0RC0RD` L | AT | 42 | 34, 11 | 5, 3 |
+| `1LB---_1RC0RB_1LD1RA_0LC0LD` R | AT | 42 | 34, 11 | 5, 3 |
+| `---0LB_0LC1LC_1RD0LA_1RC0RC` L | AT | 42 | 50, 12 | 5, 3 |
+
+`lake build ExtentTailCBatch` under the shared lock: 3 parts (0.4 to 0.75
+MB), 54 s wall, 117 CPU-s, peak resident 10.3 GB, the slowest part 53 s.
+`#print axioms` on `Generated.ExtentTailC.Part<p>.t<i>_decided`, all three:
+`[propext, Quot.sound]`.
