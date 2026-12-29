@@ -1,5 +1,7 @@
 import sys
-from sim11 import tm, pre
+# #11 ---0LB_1RC0LD_1RB0RC_0LC1LA; (state, read) -> (write, move, next); A=0 .. D=3
+tm={(0,1):(0,-1,1),(1,0):(1,1,2),(1,1):(0,-1,3),(2,0):(1,1,1),(2,1):(0,1,2),(3,0):(0,-1,2),(3,1):(1,-1,0)}
+pre='0000100'
 def trace(w, lo=-14, steps=10**6, mode='visits'):
     cells=[int(c) for c in pre+w]
     tape={i:v for i,v in enumerate(cells)}
