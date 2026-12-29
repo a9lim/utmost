@@ -692,6 +692,20 @@ Logs: [`decidability/targets/4x2-structure.md`](../decidability/targets/4x2-stru
   `a < 8`), a block `(10)^8` forces a halt, and the phase before the first
   right visit ends by induction on the length of the right part. **102**
   once folded in (N 36, AT 40, A 15, T 11).
+- **Nested counters** ([`4x2-nested.md`](../decidability/targets/4x2-nested.md)):
+  no termination argument yet for M1 `---1LB_1RC0LB_0RB0LD_1LA0LD`. Its
+  left visits are exact arithmetic on the tail read as a number (B the
+  successor on words with no `00`, `D(2x) = K(Ax)`, `A(2x+1) = K(Bx)`,
+  checked below `2^13`), and on run lists the one nested case is
+  `F[a,s] = inc₁ F inc₁ F[a−2,s]`. A visit ends iff its tree is finite;
+  growth per visit reaches 5 cells by 36 cells, so no length-plus-constant
+  measure works, and any measure that never rises under B is eventually
+  constant on B's orbit, so far-end potentials have positive cycles for
+  every window to 14. What a proof could use: words whose far 10 cells
+  alternate never grow, and D's inner loop has every inner call at least 3
+  cells shorter (exhaustive to 22). M2 `---1LB_0RC1RD_1RB0LC_1LA0LD` works
+  differently: B and C on 0s call each other one cell down, and on every
+  word to 14 cells a visit returns or escapes, with growth at most 2.
 - **Next steps:**
   1. Settle the holes (282 in the class theorem, 102 once the 180 of the
      refine, counted-run, tail, growth, escape, everywhere, sweep, counter,
