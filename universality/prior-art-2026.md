@@ -65,6 +65,129 @@ tool's summary (Gemini via `gaslamp gemini`, Grok via `gaslamp grok`);
   wraitii's `UT6` (esolangs, 2026-11-22), a 6-symbol universal 2-tag system
   halting on exact queue repetition, Lean-verified.
 
+### Watanabe's `(7, 3)` **[read]**
+
+- Neary–Woods's source is Watanabe, 「4記号5状態の万能TURING機械」 (*4-Symbol
+  5-State Universal Turing Machine*), 情報処理 13(9):588–592, 1972-09-15,
+  open access at <https://ipsj.ixsq.nii.ac.jp/records/8152> (file
+  `IPSJ-MGN130904.pdf`, 5 scanned pages; the file server answered 502 for a
+  few minutes, then served it). I read all five pages.
+- The `(7, 3)` is **not in it**, only cited. Table 1 lists the machines
+  with symbols × states ≤ 30 known to Watanabe:
+
+  | symbols | states | instructions | author | source |
+  |---|---|---|---|---|
+  | 5 | 6 | 28 | 渡辺 茂 (Watanabe) | 情報処理, 1961-05 |
+  | 4 | 7 | 27 | M. Minsky | *Computation*, 1967 |
+  | 3 | 9 | 26 | 後藤 英一 (Eiichi Goto) | 私信 (private communication), 1966-07 |
+  | 3 | 7 | 21 | 渡辺 茂 (Watanabe) | MCB 研究会資料 (MCB study-group handout), 1966-12 |
+
+  So the `(7, 3)` is a December 1966 handout of the "MCB研究会", which
+  CiNii knows only as a mechanical-engineering computing group (its
+  1960–62 holdings are *機械工学のための計算コード*, "computing codes for
+  mechanical engineering", MCB6001–MCB6022; a 1972 *MCB研究会報告書*).
+  Nothing of the 1966 handout is indexed online (CiNii, IPSJ); it would
+  need a Japanese library request. Also a find: **Goto's `(3, 9)` with 26
+  instructions (1966, unpublished)**, 35 years before Kudlek–Rogozhin's
+  `(3, 9)`; p. 591's footnote credits Goto with the trick of keeping two
+  versions of each dictionary word, one per parity of a count.
+- **The 1972 machines are semi-weak by construction**: the tape is a
+  dictionary (the simulated machine's table, words `0' 0^α 1^β`) on the left
+  and the work area on the right, and p. 589 says the dictionary is
+  "further repeated infinitely to the left" (さらにこの配列を無限に左方に
+  くりかえしてならべる), because the lookup turns the `0'` marks it passes
+  into `0`s and never restores them. The `(6, 4)` (22 instructions, Table
+  6) and the `(5, 4)` (18 instructions, Table 7) both work this way. The
+  1966 `(7, 3)` is by the same author, the year after his `(6, 5)` paper
+  and before this design, so semi-weak is the likely reading (as Neary and
+  Woods infer), not a verified one.
+- Its conclusion (§5) argues any dictionary/work-area UTM needs at least 12
+  instruction kinds (2 + 4 + 4 + 2) and says whether 18 can be beaten is
+  unknown.
+- Schroeder's U20 paper (§11) states the same status: "Watanabe reported a
+  21-rule 7 × 3 machine ... Neary and Woods ... infer, rather than verify,
+  that it is semiweak [SOFSEM 2012 survey, §3.1, footnote 3]".
+
+### `(4, 2)` from every tape
+
+- **Nothing on irreversible `TM(4, 2)` from all tapes, and no Collatz-like
+  `(4, 2)` machine with a halt** (Gemini job `gm-20261228-183850-351b`,
+  which says it read bbchallenge wiki, all 2025–26 TMBR pages, the forum,
+  sligocki.com, Michel's pages to Sept 2026, arXiv, esolangs, SE)
+  **[summary]**; bbchallenge wiki `Cryptids` (2026-12-28) has no 4-state
+  cryptid **[read]**.
+- **Reversible `(4, 2)` decided from all finite IDs, in Lean** **[read]**:
+  Tetsuo Yokoyama (Nanzan), `yokoyama-lab/small-machine-zoo`, commit
+  `a5f5344` (2026-12-27), release `urtm42-2026-12-27`,
+  `docs/four-state-two-symbol-proof.md`. Theorem
+  `URTM.Cover.Top.no_URTM42_all`: no deterministic reversible TM (Morita's
+  quintuples) with ≤ 4 states and 2 symbols is strictly universal, by
+  deciding halting from every finite ID. 4,545,793 normal forms, each with
+  a kernel-checked certificate: "a potential, defined through finite
+  automata that read the two halves of the tape, that does not increase
+  until the machine halts or reaches a situation from which it never halts.
+  This bounds the tape." 4,545,599 batched, 174 large ones in parts, 20 by
+  annotated *nondeterministic* automata (`Annot.lean`). 13,356 generated
+  modules, about 280 build-hours, Lean 4.31.0, `propext`,
+  `Classical.choice`, `Quot.sound`. Earlier: arXiv:2611.00153 (≤ 2 states,
+  and `(3, 2)`, reversible). A Left to Solve refutation re-encodes it
+  (`@kent234535`, PR #394174, 2026-12-28) **[summary]**.
+  **[ran]**: of our holes, one of the 282 is reversible in Morita's sense
+  (`1LB---_0RC0LB_0RD1RD_1LA1RC`, already taken by a batch) and none of
+  the 171 left, so the theorem settles none of ours; the certificate
+  shape (automaton potentials on both half-tapes, NFA annotations for the
+  hard ones) is the part to compare with our extent/LP certificates.
+- **A Collatz-like `(4, 2)` *dynamics* exists, with all 8 entries and no
+  halt** **[read]**: the 4-state Beeping/Blanking Busy Beaver champion
+  `1RB1LD_1RC1RB_1LC1LA_0RC0RD` (Nick Drozd 2021), analysed by Shawn
+  Ligocki, *One Collatz Coincidence*, sligocki.com 2024-09-20 (Racheline
+  noticed the link 2024-09-04). With `D(n) = 0^∞ 1^n 0^4 D> 0^∞`:
+  `D(3k) → 0^∞ <C 0^∞` (blank tape, then `C0 = 1LC` forever: a
+  translated cycler, the "quasihalt"), `D(3k+1) → D(5k+6)`,
+  `D(3k+2) → D(5k+7)`, conjugate to the S(5) champion's map (Michel's
+  `(5, 2)` Collatz-like behaviour) and to S(2,4)'s. **[ran]**
+  (`scratchpad .../priorart/sim/bbb4.py`, n = 1..39): every round uses all
+  eight entries (`A0` and `B0` once each), and the exit uses only `A1 C0
+  C1 D0 D1`, a subset. So no single entry can become the halt without
+  halting every round or leaving the exit unchanged: this machine is not
+  a halting Collatz-like `(4, 2)` machine, and the halt costs exactly the
+  entry it would need. Same "one entry short" shape as the universality
+  side.
+- Other: John Carrino's `Coq-BBB4` proves BBB(4) = 32,779,478 (blank tape);
+  Mira's six-state "Stair unary halter" halts on every unary input with
+  totality unprovable in PA (`Mira-Cult/math`, 2026-12); Mira's Collatz
+  evaluator has 12 states; the 14–23-state "weak Collatz" machines
+  (calr3/tinycryptids, google-deepmind/cryptids) are counterexample
+  searchers from blank, not input simulators. None touches a cell.
+
+### Rule 110 and small CAs from finite rows
+
+- **No finite-row universality for Rule 110 or any elementary CA, and no
+  Rule 110 gun beyond Cook's `(77, −20)`** (Gemini job
+  `gm-20261228-183850-7094`) **[summary]**, with GitHub checked myself
+  **[read]**: every 2026 Lean formalization (avocardio/rule110-universal,
+  Sio-MLST/left-life, novaspivack/rule110-lean, discontinued 2026-12-27),
+  Txoka/rule110-busy-beaver (halting on Cook's word `01101001101000` from
+  `(L, C, R)` with periodic tails), koutefra/Rule110GliderLab (Martínez's
+  365 phase words and Cook's one gun) and barahudcova/Rule110Simulator use
+  Cook's periodic backgrounds. esolangs W110 (rev 2026-09-10) still says
+  "not known to be Turing-complete starting from a finitely initialized
+  pattern".
+- Nearest to the rule110 lanes **[summary]**: Castronuovo, Dennunzio,
+  Margara, arXiv:2610.34096 (2026-10-25), Boolean functions in the orbits
+  of finite seeds `1 0^(j−1) abc` on a 0 background; their Question 5.8
+  asks for a finite context whose 0/1 evolutions differ by a single fixed
+  glider (with a bounded-program Cook construction that would give
+  functional completeness), and a random search over 400 contexts of
+  length 60 found none. Hajizadeh–Lawrence's Boulder Dash repo
+  (arXiv:2612.35115) notes that of ether spacings 1..6 around Martínez's
+  triple collision `D1 + C1 + Ebar`, only `(1, 1)` and `(4, 5)` build
+  Cook's gun.
+- Smallest 1D CA universal from a finite configuration on a quiescent
+  background is still Margenstern 2013 (11 states strongly universal, 9
+  with undecidable halting); Lindgren–Nordahl's 7-state one needs a
+  periodic background **[summary]**.
+
 ### X (Grok, `gk-20261228-183900-68c0`) **[summary]**
 
 - Every new-machine claim on X since 2025 is in the a9 / haskallcurry /
