@@ -258,3 +258,90 @@ twelve levels): it compiles in 63 s at 8.0 GB against 100 s at 11.6 GB. Under th
 - Pitfall seen: `exact` of a `cls_check` projection whose class argument is `_` timed out at
   `whnf` (Lean unfolding `classL (tw (blocks (n + 2) ++ [2]))`); stating the class set for the
   literal tail `blocks n ++ [1,0,1,1,0,1,2]` and rewriting by `blocks_add` fixed it.
+
+## 3. The sibling `0LA1LB_1RC0LA_0LA0RD_1RB---` (M1 with `B1 → 0LA`)
+
+`A`: 0 → 0LA, 1 → 1LB. `B`: 0 → 1RC, 1 → 0LA. `C`: 0 → 0LA, 1 → 0RD. `D`: 0 → 1RB,
+1 halts. Left frontier (`--exempt 'ABCD:[0].*'`).
+
+### 3.1 The exempt rank and what it leaves [ran]
+
+The plain exempt rank (no `--sweep`) finds 35 levels in 12 s over a 35 x 13 closed set,
+115 KB of Lean; with `--sweep` there is none (36 class transitions left). The left class 0
+is the blank half-tape alone. Right classes in tape order: 0 and 1 are the tapes with no
+`11`; the others are read off the prefix up to the first `11` (2 = `11 ...`, 3 = `011 ...`,
+5 = `0011 ...`, 6 = `1 (001)* 011 ...`, 8 = `0^k 11 ...`, ...). `A` and `C` at the frontier
+are marked for every class (`A` walks off; `C0 → 0LA`). `B` is marked for {0, 1, 3, 6, 11},
+`D` for {0, 1, 2, 5, 8, 9, 11, 12}. With a `11` present `B` is marked only when the gaps
+before it are `2^p 1`. So the hand part is `B:[0] r` for almost every tape with a `11`, and
+`D:[0] r` (scratch `sib/cls.py`, `sib/marks.py`).
+
+### 3.2 The bounce: what is simple and what is not [ran]
+
+In gaps (`r = 1 0^(g1) 1 0^(g2) 1 ...`, as for M1):
+
+- **The right sweep** is a transducer. A block `1 0 1^m 0` (`m ≥ 0`) becomes `1^m 0 1 1`: `B`
+  reading a 1 is a slip (`B1 → 0LA`, `A1 → 1LB`, `B0 → 1RC`, `C1 → 0RD`, `D0 → 1RB`), which
+  rewrites the `0 1` behind it to `1 0` and goes on in `B`. At a block start a 0 turns
+  (`C0 → 0LA`) and `11` halts. In gaps, a 2 passes, `a ≥ 3` turns leaving `a - 2`, 0 halts,
+  and a 1 opens a run block.
+- **The left sweep** keeps and zeroes 1s alternately (`A1 → 1LB`, `B1 → 0LA`, `A` skipping 0s).
+  When `B` reads a 0 (`B0 → 1RC`) it starts a new right sweep over what has already been
+  swept. The new sweep can reach one cell past the first sweep's turn. These nested sweeps
+  are the difficulty: a bounce from `2^2 1 1^5 3` turns at 19, 12, 17, 8, 20, 13, 18, 4, 16, 9,
+  14 and -1 (`sib/turns.py`). Steps per bounce grow only linearly, though: 41, 47, 99, 105,
+  157, ... for `2^2 1 1^n 3` (`sib/steps.py`).
+- **The far side is untouched.** No bounce adds a `11` (17,011 random bounces, `sib/z11.py`).
+  When none is lost, everything from the first `11` on comes back unchanged, gap for gap
+  (31,772 bounces, `sib/suf.py`).
+- **`D` at the frontier** goes in one bounce to `B` at the frontier, to `A` (marked), or
+  halts. It never returns to `D` (40,000 random tapes, `sib/dfr.py`).
+
+### 3.3 A measure for `B` at the frontier [hand, ran]
+
+Write the gaps before the first `11` as `V = 2^p h`, with `h` not starting with 2. A bounce
+from `B` does one of the following (40,000 random tapes with a wall and garbage beyond it, 0
+exceptions, `sib/phase.py`; the first rule is exact, checked also on every `V` up to length 8
+over gaps 1 to 4):
+
+- `h` empty (the `11` right after the 2s): it halts.
+- `h = a T`, `a ≥ 3` (the gap regime): `2^(p+1) (a-2) T`.
+- `h = 1 T`, `p ≥ 1` (the wall regime): `2^(p-1) 1 T'`. In fact `2^(p-1) 1 2 1 H(T)`, and the
+  2s factor out exactly: the result for `p` is `2^(p-1)` followed by the result for `p = 1`
+  (checked for `p = 2, 3` against `p = 1` on every `T` up to length 5).
+- `h = 1 T`, `p = 0`: a terminal outcome. It halts, or `A` ends at the frontier (marked), or a
+  `11` is eaten.
+
+So the wall regime is absorbing: its result again has `h` starting with 1, with one 2 fewer,
+and at `p = 0` the run ends. The gap regime lowers `Σ h` by 2 each bounce, and by `a` when
+`a - 2 = 2` joins the 2s. Hence the lexicographic triple
+
+    (number of 11s,  [h starts with ≥ 3],  if h starts with ≥ 3 then Σ h else p)
+
+falls at every `B` bounce that does not settle. Tapes with no `11` are marked. A lead of
+`k` zeros (`B:[0] 0^k 1 ...`) becomes the gap `k` in three steps. This is the "two
+regimes" of `4x2-garbage.md`, with the third coordinate it asked for being the phase.
+
+### 3.4 What a Lean proof needs, and where it stands [open]
+
+The gap regime and the halting wall are simple sweeps, like M1's in B1.lean (each `100` →
+`011` → `001`, one turn). The wall regime is not: it needs the nested sweeps on an arbitrary
+`T`. Only the shape of its result is needed (`2^(p-1) 1 ...`, the far side unchanged,
+or terminal), but proving even the shape means following the run.
+
+`H` is self-similar. `H(x T) = (x-1) T` for `x ≥ 2`. `H(1 T)` is a nested copy of the
+bounce rule on `T`, with the same gap and wall regimes. A first guess at the whole recursion
+(`sib/rule.py`) gets 87,378 of 87,381 cases right. Its nested `p = 0` case, a plain pass
+that subtracts 2 from the first gap ≥ 3, fails exactly on `T = 1 1 1 2 2 1 x`, where a third
+level of nesting runs the wall rule again.
+
+Three routes look open:
+
+- A recursive bounce function, verified as M3's `f3` was and proved with cell lemmas (slip,
+  keep/zero pairs, the nested turn). It is likely a few times B1.lean's size.
+- Exempting only the gap-regime and halting-wall frontiers, so that the rank has to carry
+  the wall regime's p across bounces. Not tried. The rank would need a level that counts the
+  leading `001`s, and the plain rank already uses 35 levels within a bounce.
+- A factorisation lemma (the run on `2^p 1 T` is the run on `2 1 T` behind `p - 1` blocks
+  `100`). It reduces the wall regime to `p = 1` but still needs the run on `2 1 T` to exit
+  left in `A`.
