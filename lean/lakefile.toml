@@ -332,3 +332,11 @@ name = "MoversBatch"
 # `decidability/data/4x2-narrow-proved.tsv`. Not a default target.
 [[lean_lib]]
 name = "NarrowBatch"
+
+# Binary counters of (4, 2) outside the `hE` group (`decidability/targets/4x2-counters4.md`):
+# hand-written closed sets and ordinary ranks over side automata that parse runs, nothing
+# exempt. `Counters3Batch.lean` imports the modules under `Decidability/M4N2/Counters/`, which
+# are in the repository; their theorems are listed in `decidability/data/4x2-counters3-proved.tsv`.
+# Not a default target.
+[[lean_lib]]
+name = "Counters3Batch"

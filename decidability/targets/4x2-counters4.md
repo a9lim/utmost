@@ -50,3 +50,24 @@ Nothing.
   phase), `|u|` and `Cv` need the trailing run's length and `2^J` from the left, and in an
   odd pass the post-pass values depend on the pass type, a regular property of the left
   half (the outcome of a pass arriving from the right, computed left to right).
+
+### 2. T21 closed: an ordinary rank over run-parsing sides [ran, lean]
+
+- **The coordinator's suggestion, tried first [ran].** `decidability/docket4x2/runsides.py`
+  (the easy lane's run-length sides, `4x2-easy.md` §4–5) with the hand closed set
+  `counters3/sets/t21.ctr` in place of evtc's: with its default sides (left: 0-runs 1, 2, 3,
+  even, odd and 1-runs one class; right: 0-runs one class and 1-runs 1, 2, 3, even, odd)
+  `--sweep` finds a **complete ordinary rank, nothing exempt: 16 levels, 9 x 16 sides,
+  2.9 s**. Over `t21.ctr2` with `0=1.2,1=1.2` on both sides another one (19 levels, 4.5 s).
+  The other pairs tried leave 46 to 228 class transitions (`1.2` on both sides over `ctr`;
+  `2.2`, `3.2` both sides; the default pair over `ctr2`; the mirrored default).
+- **In Lean [lean].** `lean/Decidability/M4N2/Counters/T21.lean`: the emitted block (the
+  command is in the module's header; it reproduces byte for byte through
+  `runsides.py --closed ... --lean`), `decider`, `code_eq : machine.code = 4113703607` by
+  `decide +kernel` (the code in `4x2-holes.tsv`), `decided` for `TM.ofCode 4 2 4113703607`.
+  Root `lean/Counters3Batch.lean`, `lean_lib` at the end of `lakefile.toml`, row in
+  `../data/4x2-counters3-proved.tsv`. `lockf -k .git/heavy-build.lock lake build
+  Counters3Batch`: 13 jobs, 15 s wall, 2.3 GB peak resident; `T21.decided` on
+  `[propext, Quot.sound]`.
+- So the macro potential of §1 was not needed by the tool, though it says why a rank exists.
+  What the 16 levels read is in §3 once I've looked.
