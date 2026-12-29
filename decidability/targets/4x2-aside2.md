@@ -14,7 +14,9 @@ Marks: [ran] measured, [hand] by inspection or argument, [lean] in Lean,
 
 ## Collatz watch
 
-(nothing yet)
+Nothing met the stop condition (end of lane): the counters here behave as
+counters, and no round map was seen to expand on some classes and
+contract on others.
 
 ## Log
 
@@ -281,8 +283,9 @@ halters' five. On these machines the frontier configurations that matter
 lead into long walks.
 
 **Larger shapes** on eight of the nearest (`--shapes` with `3:3,4:2,5:1,2:4`
-added, `--first-conflicts 400000`, 900 s each, plain and sweep): no rank,
-5 to 7 transitions left, the same as at 60 s.
+added, `--first-conflicts 400000`, 900 s a try, sweep with and without the
+`near` refinement): the four that finished before I stopped the run left 5
+to 7 transitions, as at 60 s.
 
 ### Where the slice stands
 
