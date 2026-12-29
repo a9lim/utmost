@@ -38,7 +38,9 @@ decidability side. In order:
    next particle's depth to within one, so a flip dislocates the whole
    younger part of the queue against the older. A defect on a fixed point,
    a two-pattern window and four 2-automatic windows all turn random in one
-   turnover. A compile would need windows that the next window transforms
+   turnover, and so do balanced `01 <-> 10` swaps, which keep the length
+   (section 6). The cells a window doesn't see are erased in one turnover,
+   so they can't hold state either. A compile would need windows that the next window transforms
    in a controlled way, and none exist outside the periodic ones.
 3. **The periodic windows are solved (section 4) [ran].** Each pattern has
    a rational fixed series and its persistence is a finite residue check
@@ -51,7 +53,9 @@ decidability side. In order:
    random rather than into another pattern, so there is no exact
    residue-class map hiding in them (no Collatz-like machine in the
    project's strict sense, which `(4, 4)`, a `C` cell, would not need
-   anyway).
+   anyway). A periodic motif can't grow under any program at all: proved
+   here by hand for all-zero reads, and in general by a degree argument and
+   an exhaustive motif search from the second read (section 6).
 4. **Decidability reduces to two "no exceptional orbit" statements [hand,
    open].** A bounded orbit halts or cycles, so: a draining program
    (`2.5 P < 2^K`) is decided by simulation if no orbit is unbounded, and a
@@ -64,8 +68,11 @@ decidability side. In order:
    excursion of about `n (2P - D) / 2^K`, after which every determined
    window costs its own improbability).
 
-So: universality very unlikely (no signal survives a turnover), decidability
-likely but behind a Collatz-type barrier. The fat halting sets are fat
+So: universality very unlikely (no signal survives a turnover; a second
+read from Gemini, given all of this, put it at 85/15 against), decidability
+likely but behind a Collatz-type barrier. The system is a linear filter
+clocked by its own output, the construction stream ciphers use to look
+random, which is why nothing structured survives in it. The fat halting sets are fat
 because a draining program's chaotic run lands on a short halt with
 positive probability, not because of any ray (none at length 16), and the
 flat residuals seen earlier were invisible cells (section 5).
@@ -263,8 +270,8 @@ points, with what was re-run here:
   and reaching height 11 needs a push from 9 or 10, which read 1, so the
   all-zero motif can never grow, under any program. Gemini's exhaustive
   check of all motifs with `m <= 8` (8 with `L > 2^17` skipped) and 1,800+
-  random longer ones found no climbing motif, which matches sections 4's
-  surveys. Draining rays meet no such wall (deletes jump down), and exist
+  random longer ones found no climbing motif, which matches the surveys of
+  section 4. Draining rays meet no such wall (deletes jump down), and exist
   when `L` divides the drop.
 - **The entropy horizon [ran here in part].** A seed of `p` reads can buy
   low-density windows for about `1 / (1 - H(mu_b))` turnovers (12 for
