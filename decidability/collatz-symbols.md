@@ -130,3 +130,18 @@ all empty [ran]:
 - `merge.c` now checks a seed's row lengths (a seed of the wrong length
   had been read past its end; the `(2, 5)` gap-core seeds above were
   rerun with the check and give the same 4.7k–9.4k nodes, empty).
+- `check25.py` [ran]: the nine-entry `(2, 5)` simulator takes `[A]1^w` to
+  `[A]1^U(w)` (`U(w) − 1 = T(w − 1)`) as its next plain form for every
+  `w = 2 … 300`, in at most `2.75 w²` steps a round.
+- `(2, 5)` bounce-only seeds (`B0 → 1LA`, `B1 → 3RB`, `B3 → 1LB`,
+  `A3 → 0LB` fixed, six entries free), all six starts: empty, 0.56M–1.60M
+  nodes each [ran, jobe].
+- `merge.c` has `HALTK=K` for the sibling lane's slack: "reaches 1" is
+  "enters `{1 … K}`", since every `v ≤ K` reaches 1, so each `n ≤ K` only
+  has to halt (by any route; budget from its orbit max and depth) and the
+  merge test starts above `K`. This admits machines whose small blocks
+  are degenerate, such as one that detects `v ≤ 4` rather than `v = 1`.
+  Madison's `(2, 7)` passes with `K = 2, 4, 8`. Under `K = 8`: `(2, 4)`,
+  head on the first cell of `1^n`, empty (44.4M nodes, 79 s); the gap core
+  at `(2, 5)` (4.7k–9.5k nodes) and `(2, 6)` (0.64M–1.35M) empty for all
+  six starts [ran].

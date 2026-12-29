@@ -22,6 +22,10 @@
    must stay within 4V + 40 cells of the block.
 
    usage: merge m k Mmax [blankstart [e [J [C1 C2 [seed]]]]]
+   HALTK=K makes every n <= K a base run (it only has to halt, by any
+   route; "reaches 1" is "enters {1..K}" since every v <= K reaches 1),
+   with budget C1 M^2 (depth + 1) + C2 from its orbit max M, capped at
+   40000 steps.
    NEAR=i prints, as "near n table", each partial table that fails only at
    test index i or later.
    TERM=s in the environment puts symbol s right after the block (a
@@ -40,7 +44,7 @@
 #define UNDEF (-1)
 #define HALT (-2)
 #define MAXT 512
-#define HB 15
+#define HB 16
 #define HS (1 << HB)
 
 typedef unsigned long long u64;
@@ -54,12 +58,13 @@ static u64 mulmod(u64 a, u64 b) {
 }
 static u64 xp[W], ixp[W];
 
-static int m, k, Mmax, blankstart, e_off, J = 2, term = 0;
+static int m, k, Mmax, blankstart, e_off, J = 2, term = 0, haltk = 2;
 static int tab[MAXQ][MAXS];
 static unsigned char tape[W];
 static long long nodes, found, failat[MAXT];
 static long long C1 = 6, C2 = 200;
-static int ntests, order[MAXT], idx_of[100000];
+static int ntests, order[MAXT], idx_of[100000], dep[100000];
+static long long Morb[100000];
 static long long Tv[100000];
 static int tau[MAXT];
 
@@ -103,13 +108,14 @@ static void prep(void) {
     static long long Ms[100000]; static int ds[100000];
     for (int n = 1; n <= Mmax; n++) {
         long long M = maxorb(n);
-        if (M <= Mmax) { order[c++] = n; Ms[n] = M; ds[n] = depth1(n); }
+        if (M <= Mmax || n <= haltk) { order[c++] = n; Ms[n] = M; ds[n] = depth1(n); }
+        Morb[n] = M; dep[n] = depth1(n);
     }
-    /* sort: base 1, 2 first; then by (M, depth) */
+    /* sort: base runs (n <= haltk) first; then by (M, depth) */
     for (int i = 0; i < c; i++)
         for (int j = i + 1; j < c; j++) {
             int a = order[i], b = order[j];
-            int ka = a <= 2 ? 0 : 1, kb = b <= 2 ? 0 : 1;
+            int ka = a <= haltk ? 0 : 1, kb = b <= haltk ? 0 : 1;
             int swap = 0;
             if (kb < ka) swap = 1;
             else if (kb == ka) {
@@ -134,10 +140,20 @@ static int bq, bs;
 
 static int test(int ti) {
     int n = order[ti];
-    int base = n <= 2;
+    int base = n <= haltk;
     long long V = base ? 8 : (n > Tv[n] ? n : Tv[n]);
+    long long budget = C1 * V * V + C2;
+    int reach = 4 * (int)V + 40;
+    if (base && n > 2) {
+        /* the slack: n <= haltk only has to halt, by any route */
+        long long Vb = Morb[n] > 8 ? Morb[n] : 8;
+        budget = C1 * Vb * Vb * (dep[n] + 1) + C2;
+        if (budget > 40000) budget = 40000;
+        reach = 4 * (int)Vb * (dep[n] + 1) + 40;
+        if (reach > W / 2 - 4) reach = W / 2 - 4;
+    }
     int o = W / 2;
-    int lo = o - 4 * (int)V - 40, hi = o + 4 * (int)V + 40;
+    int lo = o - reach, hi = o + reach;
     if (lo < 2 || hi > W - 2) return R_FAIL;
     memset(tape + lo - 1, 0, hi - lo + 2);
     u64 H = 0;
@@ -156,7 +172,6 @@ static int test(int ti) {
             if (u == 1) break;
         }
     }
-    long long budget = C1 * V * V + C2;
     for (long long t = 0; t < budget; t++) {
         u64 key = (mulmod(H, ixp[pos]) << 3) | (u64)q;
         if (!base)
@@ -244,6 +259,7 @@ int main(int argc, char **argv) {
     e_off = argc > 5 ? atoi(argv[5]) : 0;
     J = argc > 6 ? atoi(argv[6]) : 2;
     if (argc > 8) { C1 = atoll(argv[7]); C2 = atoll(argv[8]); }
+    if (getenv("HALTK")) haltk = atoi(getenv("HALTK"));
     if (getenv("NEAR")) nearidx = atoi(getenv("NEAR"));
     if (getenv("TERM")) term = atoi(getenv("TERM"));
     if (getenv("SPLIT")) sscanf(getenv("SPLIT"), "%d,%d,%d", &splitd, &splitp, &splitr);
