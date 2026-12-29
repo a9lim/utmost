@@ -253,10 +253,11 @@ name = "ExtentTailCBatch"
 [[lean_lib]]
 name = "ExtentRepBatch"
 # Holes of (4, 2) on which every run halts: H3 a rank with a few frontier configurations exempt
-# and a proof that those halt (`decidability/targets/4x2-halters.md`), H4 a hand proof that it
-# halts from every configuration (`decidability/targets/4x2-h4.md`). `HaltersBatch.lean`
-# imports the modules under `Decidability/M4N2/Halters/`, which are in the repository; their
-# theorems are listed in `decidability/data/4x2-halters-proved.tsv`. Not a default target.
+# and a proof that those halt (`decidability/targets/4x2-halters.md`), H1 and H4 hand proofs
+# that they halt from every configuration (`decidability/targets/4x2-h1.md`, `4x2-h4.md`).
+# `HaltersBatch.lean` imports the modules under `Decidability/M4N2/Halters/`, which are in the
+# repository; their theorems are listed in `decidability/data/4x2-halters-proved.tsv`. Not a
+# default target.
 [[lean_lib]]
 name = "HaltersBatch"
 
