@@ -173,3 +173,94 @@ in `B`. The right walk `D`/`B` complements `0101...` (`D0 -> 1RB`,
   the bouncer obstruction again: each round's turn at the right end has to be
   paid for by the left junk the round eats, which no side automaton next to
   the head sees.
+
+## T19 `1LA0RB_1LC1RA_0LD---_0RA0LC` and T20 `1LA0RB_1LC1RA_0LD---_1LA0LC` (AT): a `11` glider through zero runs [ran, hand]
+
+The two differ only in `D0` (`0RA` against `1LA`) and behave alike.
+`A0 -> 1LA`, `A1 -> 0RB`; `B0 -> 1LC`, `B1 -> 1RA`; `C0 -> 0LD`, `C1`
+halts; `D1 -> 0LC`.
+
+- **A `11` glider.** `A:[1]1 0^k -> A:0[1]1 0^(k-1)` in 3 steps (`A1 -> 0RB`,
+  `B1 -> 1RA`, `A0 -> 1LA`): the pair moves right through zeros, one cell
+  per 3 steps, leaving zeros. It reads nothing behind it, so at the right
+  end it is the translated cycler `A:.*[1]1`, `B:.*0[1]`, `A:.*1[0]` of
+  evtc's set (23 and 25 patterns). The other escape is `A` writing 1s into
+  the left blank (`A:[0].*`).
+- **Fill and unzip.** `A` on a 0 inside the tape walks left writing 1s over
+  the zero run (`A:1 0^8 [0]011 -> A:[1] 1^9 011` in 9 steps); `A1`/`B1`
+  then walk right turning `1^(2j)` into `(01)^j`, and a glider leaves the far
+  end.
+- **Transients** (slowest 3,158 and 2,679 steps from 20,000 random starts to
+  span 60): the head works through the input as a narrow zigzag and gliders,
+  and the tape fills with **zero runs** (`0^6`, `0^11`, `0^14`, `0^15` in
+  T20's slowest run) that later fills cross whole.
+- **Rank.** Both frontiers exempt: 32 and 23 left, all in the right side
+  state `011` (`A:1 0^k [0]011 -> A`, `A:1 0^k [1]011 -> B`,
+  `B:1 0^k [1]011 -> A`, k = 0 to 4 or 5): the left side states for `1 0^k`
+  saturate, and the steps loop in the class graph. Same obstruction as T24:
+  a count of zeros in a run the machine made itself.
+
+## T9 `0LA1LB_0LC---_1LA0RD_1RC0RC` (A): a long-reach right cycler [ran, hand]
+
+`A0 -> 0LA` (walks left over blanks, writing nothing), `A1 -> 1LB`;
+`B0 -> 0LC`, `B1` halts; `C0 -> 1LA`, `C1 -> 0RD`; `D0 -> 1RC`,
+`D1 -> 0RC`.
+
+- **Non-halting runs:** the left escape `A:[0].*` (any run that gets `A`
+  onto the left blank) and a right translated cycler of period 41 and shift
+  3 that carries a block `(10)^5` with it and leaves `100` behind
+  (`C:1101 (10)^5 0[0]` is in it from step 0: right records at 17, 18, 41,
+  58, 59, 82, ...). Each period reads back 11 to 15 cells; evtc's 42 patterns
+  are its phases with the left contexts met.
+- **Transients** short (slowest 282 steps from span 60): zigzags that drift
+  right with growing amplitude (turning points `-1 1 -2 10 3 11 6 10 7 17
+  -3 ...`), rewriting the input into `(01)^k`, `(001)^k` and `(1000)^k`, then
+  a left crawl that turns `(10)^2` into `1001` every 8 steps
+  (`C:1 (10)^7 [1]011 -> C:1 (10)^5 [1]01101001`) until `B` meets a 1.
+- **Rank.** Both frontiers exempt: 33 left, all in the right side state
+  `101` (`B:w[0]101 -> C`, `D:w[0]101 -> C`, `D:w[1]101 -> C`, `w` in
+  `1(0|10|100)*` up to 11 cells). Followed by hand with junk further left
+  (`B:1110010100010001[0]101`, `D:0111010101010[1]101`,
+  `D:011101000[0]101`), these halt in 76 and 134 steps or reach the left
+  escape: the right end turns into a left crawl over the rewritten region
+  `1(0|10|100)*`, whose length the side automata don't see, so the crawl
+  loops in the class graph. The cycler is not what blocks the rank; the
+  crawl's length is.
+
+## T4 `---0LB_1RC0LD_1LA0RB_1RD0LC` (N): a block crawler [ran, read]
+
+`A0` halts, `A1 -> 0LB`; `B0 -> 1RC`, `B1 -> 0LD`; `C0 -> 1LA`,
+`C1 -> 0RB`; `D0 -> 1RD`, `D1 -> 0LC`. `D` walks right over blanks writing
+1s (`D:.*[0]`, the right escape); evtc's other 17 patterns are short
+cyclers at either end (`A:[1]1.*`, `C:1[0].*`, `B:[0]0.*` on the left).
+
+- **Transients** (slowest 957 steps from span 53; 54, 98, 209, 211 from
+  spans 6 to 12): a zigzag a few cells wide that drifts back and forth
+  through the input and rewrites it into blocks `(0111)^k` and `(1011)^k`
+  (`1^5 010 1^7 (0111)^5 10111[0]01 (10)^3` at step 449,
+  `000110 (1011)^6 ...` at 870). It halts when `A` meets a 0 behind an
+  erased 1 (`A:0[0]10001 (1000)^6 ...` at 957). Never leaves the input's
+  span in the slowest run: the tape doesn't grow.
+- **Rank.** Both frontiers exempt: 38 left, in the right side states `001`
+  and `101` (`A:w[1]101 -> B`, `B:w[0]001 -> C`, `w` in `1`, `10`, `11`,
+  `100`, `110`, `1101`): the zigzag's turn next to the right end, over the
+  blocks it has written. Like T18, a drifting zigzag whose drift a rank has
+  to measure.
+
+## T5 `---0LB_1RC1RD_0RC1RB_1LA0LD` (T): a run shuffler [ran, read]
+
+`A0` halts, `A1 -> 0LB`; `B0 -> 1RC`, `B1 -> 1RD`; `C0 -> 0RC` (walks
+right over blanks: `C:.*[0]`, the escape), `C1 -> 1RB`; `D0 -> 1LA`,
+`D1 -> 0LD` (walks left erasing 1s). evtc's other 9 patterns are one short
+right cycler's phases (`A:.*0[1]11`, `B:.*[0]011`, ...).
+
+- **Transients** (slowest 1,007 steps from span 56): `D` erases a run of 1s
+  walking left, `A`/`B` rebuild it one cell over, so runs of 1s move and
+  merge and the zigzag is as wide as the run it carries; runs grow
+  (`1^7`, `1^11`, `1^14`, `1^15`, `1^17` in the slowest run) and zero runs
+  between them too (`0^13`, `0^17`). Ends with `A` on a 0 (halt) or `C` on
+  the right blank.
+- **Rank.** Both frontiers exempt: 41 left, 32 of them in the right side
+  state `001` (`A:w[1]001 -> B` with `w` = `1`, `10`, `11`, `100`, `101`,
+  `111`) and 4 at `11`: the shuffle next to the right end. What a rank would
+  read is the run lengths, which grow; a counter of runs, not of cells.
