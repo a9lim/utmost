@@ -14,6 +14,29 @@ Scripts: [`scripts/12x2-reader/`](scripts/12x2-reader/).
 Marks: **[ran]**, **[hand]**, **[open]**, **[dead]** (with the point where
 it broke).
 
+**Status (end of the lane's first session): the door is closed on its
+reader half, in the classes searched [dead: no clean reader in eight
+entries].**
+
+- The reader's job is written as a relation on cells (section 1): the
+  bare walk `L M`, `M0` the turn, exits into `A` or `D` off the delimiter
+  or `B` onto it, and every register a word of `(1|01)*`.
+- No four-state reader meets it (section 2): by hand for ais523's pair
+  layout with any transducer (a clean exit pins the value ones, so the
+  register freezes); by complete search for every right-moving table, and
+  for tables with one or two left moves. Controls find ais523's reader
+  under the `(13, 2)`'s walk (8 tables, 40 with one left move) and
+  accept the five-state clean reader (ais523's plus `sep12`'s
+  `Z0 = 1RB`) under the bare walk. The best right-moving near miss gives
+  4 of the 16 period-4 programs.
+- The cheapest clean reader is therefore nine entries, and with it the
+  count for twelve states is 25 before the marker (section 4). The
+  marker's double zero costs one more on every layout known (section 3).
+  The `(13, 2)`'s `F` pays for both double zeros and the turn with three
+  entries, which is what the clean route costs too.
+- Open: readers with three or more left moves, and multi-pass readers
+  (section 2.4).
+
 ## 0. What the door needs, read again **[hand]**
 
 Names are the `(13, 2)`'s. Layout, left to right: blank, register,
@@ -33,7 +56,8 @@ responsible for one of the two repairs only. A reader with a clean exit
 removes the delimiter row; the marker row stays, and with it `M0 = 1LF`,
 `F1` and the state `F`. So the door has two halves, and this lane's brief
 (and 12x2.md §3) says as much: "`F` can go once the marker's double zero is
-also gone". Section 1 is the reader, section 4 the marker.
+also gone". Sections 1 and 2 are the reader, section 3 the marker,
+section 4 the count.
 
 With both gone, the 24 entries of twelve states would be
 
@@ -85,7 +109,7 @@ as a `0` followed by the gap's `1`, looks exactly like a register letter
 `0 1`. So the reader has to know from its state alone where the register
 ends.
 
-## Log
+## 2. Is there a clean reader in eight entries?
 
 ### 2.1 ais523's reader cannot be cleaned by changing its transducer **[hand]**
 
@@ -162,8 +186,13 @@ turn moves right, and no reader entry goes into `L` or `M` mid-sweep).
 |---|---|
 | bare walk, `maxleft 1`, plain, turn writing `0` | complete, 18.1M nodes, 48 s, none |
 | the same, turn writing `1` | complete, 17.8M nodes, 52 s, none |
+| bare walk, `maxleft 2`, plain, turn writing `0` | complete, 54.0M nodes, 285 s, none |
+| the same, turn writing `1` | complete, 52.7M nodes, 303 s, none |
+| bare walk, `maxleft 1`, not plain (the turn may move left, entries may go into `L` or `M`) | stopped at 540 s, 60.5M nodes, inside the first of the turn's four options (`0LA`); none so far |
 
-So no four-state reader with one left-moving entry exits cleanly.
+So no four-state reader with one or two left-moving entries, entered by a
+right-moving turn and leaving only by an exit, exits cleanly. Logs in
+[`out/runs.txt`](scripts/12x2-reader/out/runs.txt).
 
 The same class under the control walk (mode 1, `maxleft 1`, plain):
 complete, 20.6M nodes, 190 s, **40 tables**: the 8 of 2.2 and 32 that are
@@ -180,7 +209,37 @@ complete, 11.8M nodes, 21 s, none. With probes up to 12 cells (4,095
 probes): the same 11.8M nodes, 83 s, none, so the longer registers change
 nothing in this class.
 
-### 3. The marker's double zero, granted a clean reader **[hand]**
+### 2.4 What the negative rests on
+
+Settled by search, every class complete unless marked:
+
+- four reader states, eight entries, entered by `M0` from the bare walk;
+- exits into `A` or `D` off the delimiter, or into `B` onto it (and, for
+  right-moving readers, the two parity-flipped exits);
+- right-moving readers: all of them; left-moving entries: at most two,
+  with a right-moving turn and no reader entry into `L` or `M`;
+- "programmable": from probes of at most 10 cells (12 for right-moving
+  readers with flipped exits, no change), all `2^N` command words of
+  period `N` at cycle 8, for some `N` in `{3, 4, 5}`.
+
+Not covered:
+
+- three to eight left-moving entries [**open**; the tree grows about
+  threefold per extra left move: 36M nodes at one, 107M at two];
+- left-moving turns and multi-pass readers that go home through `L`
+  mid-sweep [**open**; 60M nodes searched, none];
+- readers that run through other jobs' entries mid-sweep (`A B I D J P`);
+- registers that need more than 10 cells for 16 programs.
+
+The first two are mechanical. `readers.c` takes `splitm splitj` to cut
+the tree after the turn into `m` pieces for separate cores, e.g.
+`readers 0 10 36000 0 1 0 6 8 1 <w> 0 <m> <j>` for the plain class with
+any number of left moves, `<w>` the turn's write. I estimate the plain
+class unrestricted at a few hundred million to a few billion nodes, about
+180k nodes a second a core: hours on one core, under one on jobe's
+cores. **[open]**
+
+## 3. The marker's double zero, granted a clean reader **[hand]**
 
 Suppose a clean reader existed. The bare walk turns at every `0 0` it
 meets, so `M0` can be the bare turn only if the walk never meets a double
@@ -223,7 +282,7 @@ whatever the reader does, and the door of `12x2.md` §3 needs two savings
 (the reader and the marker), not one. Section 2 asks whether the first
 exists at all.
 
-### 4. Why eight entries is the whole door **[hand]**
+## 4. Why eight entries is the whole door **[hand]**
 
 The `(13, 2)` spends three entries on the left end and both double zeros:
 `M0 = 1LF`, `F0` (the turn) and `F1` (the repair, which then runs on

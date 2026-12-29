@@ -3,7 +3,7 @@
 // double zero. Notes: ../../12x2-reader.md sections 1-2.
 //
 //   cc -O2 -o readers readers.c
-//   ./readers <mode> [maxlen] [seconds] [rightonly] [fraction] [only4] [budget] [maxleft] [plain] [turnw] [flipped]
+//   ./readers <mode> [maxlen] [seconds] [rightonly] [fraction] [only4] [budget] [maxleft] [plain] [turnw] [flipped] [splitm splitj]
 //
 // mode 0 (main): walk L0 = 0LM, L1 = 1LL, M1 = 1LL; the turn M0 is searched.
 // mode 1 (control): the walk of the (13, 2) with F1 = 1LL (no repair):
@@ -23,6 +23,9 @@
 // flipped (0): 1 = also the exits that reach the gap with the push walk's
 //   parity flipped: into A onto the delimiter, into B off it (a different
 //   queue system, since the push writes the other token).
+// splitm splitj (1 0): explore only the branches j, j + m, j + 2m, ... of
+//   the entry chosen after the turn, so m runs cover the tree between them
+//   (with turnw fixed, branchno counts the branches of that one node).
 //
 // A probe is a register string r on
 //     blank  r  0  1 1 1 ...          (delimiter at DELTA, gap after it)
@@ -75,6 +78,7 @@ typedef struct {
 
 static int mode, maxlen = 10, rightonly = 0, need3 = 8, need4 = 16, need5 = 32;
 static int only4 = 0, budget_mul = 12, maxleft = 8, nleft = 0, plain = 0, turnw = -1, flipped = 0;
+static int splitm = 1, splitj = 0, branchno;   // at depth 1, only branches j mod m
 static int table[NENT];           // -1 undefined; else w | dir<<1 | next<<2
 static long long nodes, accepted, complete_tables;
 static int best4, best3, best5;
@@ -228,6 +232,7 @@ static void search(Pr *und, int nund, int named, unsigned S3, unsigned S4, unsig
             if (rightonly && !dir) continue;
             if ((rightonly || plain) && (code == SL || code == SM)) continue;
             if (!dir && nleft >= maxleft) continue;
+            if (myd == 1 && (branchno++ % splitm) != splitj) continue;
             table[bi] = w | dir << 1 | code << 2;
             nleft += !dir;
             int nnamed = (code < NR && code + 1 > named) ? code + 1 : named;
@@ -256,6 +261,8 @@ int main(int argc, char **argv) {
     plain = argc > 9 ? atoi(argv[9]) : 0;
     turnw = argc > 10 ? atoi(argv[10]) : -1;
     flipped = argc > 11 ? atoi(argv[11]) : 0;
+    splitm = argc > 12 ? atoi(argv[12]) : 1;
+    splitj = argc > 13 ? atoi(argv[13]) : 0;
     int np = 0;
     Pr *und = malloc(sizeof(Pr) * MAXP);
     for (int len = 1; len <= maxlen; len++)
@@ -275,7 +282,7 @@ int main(int argc, char **argv) {
         for (int d = 0; d < 6; d++) printf("[entry %d, branch %d] ", pathe[d], pathi[d]);
         printf("\n");
     }
-    printf("maxleft %d budget %d only4 %d plain %d turnw %d flipped %d; ", maxleft, budget_mul, only4, plain, turnw, flipped);
+    printf("maxleft %d budget %d only4 %d plain %d turnw %d flipped %d split %d/%d; ", maxleft, budget_mul, only4, plain, turnw, flipped, splitj, splitm);
     printf("mode %d maxlen %d rightonly %d: %s, %lld nodes, %lld complete tables, %lld accepted, best period3 %d/8 period4 %d/16 period5 %d/32, %.1f s\n",
            mode, maxlen, rightonly, timed_out ? "TIMED OUT" : "complete", nodes, complete_tables, accepted, best3, best4, best5, now() - t0);
     return 0;
