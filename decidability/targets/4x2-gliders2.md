@@ -33,10 +33,87 @@ each `b_i - 1` and at the turn cell `b_m + 1`. E (`B:.*[.]1`, the exemption that
 pass reaching the wall: E1 when the last chunk ends on the wall (the wall moves one cell right),
 E0 when the pass turns on the cell before it.
 
-Fates from E [ran] (`gl2/survey.py`, all words to 20 cells): halt, the left cycler, the right
-glider, or a **wall cycler** that is not the glider: `B:.*010000[1]1`, period 21, shift 1, the
-block `1 0000 [B1] 1` moving right through blanks and visiting E every period (in evtc's set).
-T19's is `1 000 [B1] 1`, period 19. Counting E visits before the run settles (the wall cycler's
-own visits not counted): at most 3 at 12 cells, 4 at 16, 4 at 18, 5 at 20 for T20; 5 at 16
-for T19; hill-climbing finds 5 at 30 and 60 cells. So the visit count is not a constant; it
-grows slowly with the word.
+Fates from E [ran] (all words to 18 cells, and random ones to 80): halt, the left cycler, the
+right glider, or a **wall cycler**: `B:.*010000[1]1`, period 21, shift 1, the block
+`1 0000 [B1] 1` moving right through blanks and visiting E every period (in evtc's set). T19's
+is `1 000 [B1] 1`, period 19. At 16 cells the E starts split 95,540 halt, 18,710 glider,
+13,557 wall cycler, 3,265 left cycler, none unresolved.
+
+**The E visits are not bounded** [ran]. Later visits before the run settles (the wall cycler's
+own not counted), exhaustively by word length: at most 3 at 16 and 18 cells, 4 at 20 and 22,
+5 at 24 (fifteen words, all `11...01001000` with `B` on 1, all ending in the wall cycler);
+random 11-free words of 80 cells reach 10. So about one visit per four cells: no finite
+unrolling of the E-to-E map closes, and nested regular sets `E_k` (k visits left) don't either.
+
+### 2. Cheap tools [ran] [dead]
+
+- Nothing exempt over evtc: 22 levels, 177 class transitions left (7.9 s). With
+  `UTMOST_RANK_JOIN=1`: the same, 177 left (36 s, three joined sets).
+- runsides grid over evtc, nothing exempt, sides `0=3.2,1=2.1` to `0=6.3,1=1.1` (16 pairs,
+  12 s each): all hit the limit.
+- Narrower exemptions: `B:.*0[.]1` ranks exactly as `B:.*[.]1` does (every reachable E has a 0
+  left of the head); `B:.*[1]1`, `B:.*[0]1`, `B:.*1[.]1`, `B:.*00[.]1` and `B:.*X[1]1` for the
+  near-wall words `0000`, `000`, `00`, `10`, `01`, `100` do not rank. Both halves of E are needed.
+- A linear potential over E-to-E steps (1- to 3-gram counts, suffix features, length; 804
+  distinct steps from all 16-cell chains) is infeasible as an LP.
+
+### 3. The macro system [ran] [lean]
+
+Between Z turns the run is a rewriting of the tape word. A *turn* is `B` on a 0 at `x`; it
+writes 1 there and the W pass reads leftward. Write the cells left of `x` as `(1 0)^m` and then
+the rest (rightward words, `<1>` the turn's 1):
+
+```
+odd   1 0^(2b+3) (10)^m <1> R  ->  0 (10)^(b+1) [turn] 0^(2m) 1 R
+even  1 0^(2a+2) (10)^m <1> R  ->  0 (10)^a 0^(2m+1) 1 0 Z(R)
+zero  1 (10)^m <1>             ->  halt
+none  (10)^m <1>, blank beyond ->  left cycler
+Z(1 0^j 1 R) = 0^j 1 0 Z(R);  Z(0 R) = a turn on that 0;  Z(blank) = a turn there;
+Z(1 0^j, blank beyond) = right glider
+```
+
+and the wall cycler is the turn `1 0000 1 0 [turn]` with nothing to the right. E1 is a Z pass
+whose last chunk ends on the wall; E0 a turn on the cell before the wall.
+
+- `decidability/docket4x2/gliders2/t20macro.py` runs these rules on gap lists. Checked against
+  the machine cell by cell at every Z turn: 0 mismatches over 630,000 macro steps (random
+  starts of 30 and 60 cells) [ran].
+- `lean/Decidability/M4N2/Gliders/T20.lean` proves each rule against the machine (`tn_odd`,
+  `tn_even`, `tn_halt`, `tn_left*`, `br_chunk`, `br_glider`, `tn_cyc`) and collects them in an
+  inductive `Mc` with `mc_sound` [lean]. `exempt_reaches_of` then reduces hE to
+  `MacroE0 : ∀ l, Mc true l [1]` and `MacroE1 : ∀ l, Mc true (0 :: 1 :: l) []`: from every
+  left half-tape, the macro run from the wall's two turns ends. `decided_of` is T20's decided
+  theorem for the hole's code, 3,854,597,479, from those two; axioms `[propext, Quot.sound]`.
+  So what is open is a statement about lists of bits, with no machine in it [open].
+- `decidability/docket4x2/gliders2/t20mc.py` runs `Mc`'s rules as a procedure. On every left
+  word of 16 and 18 cells, both starts, it ends (at most 56 rules), with the same four counts
+  as the machine's fates above; on random words of 60 cells it ends and agrees with simulation
+  on halting [ran].
+
+### 4. Why it ends, as far as seen [ran] [open]
+
+- **Every macro step lowers the tape lexicographically**, read from the left from a fixed
+  origin [hand, ran]. The leftmost cell a step changes is the far 1 of the gap `0^G` (F turns
+  it to 0); everything left of it is untouched. 0 exceptions in 29,000 random steps.
+- That order is not well founded on its own: the tape grows by one cell at the right at each
+  E1, and `1, 01, 001, ...` is a descending chain. The wall cycler is exactly such a chain
+  (its first changed cell moves right with the wall). An infinite run would need the leftmost
+  changed cell to move right without bound; a binary-counter count bounds the steps whose first
+  change is at or left of a cell `c` by `2^(c - o + 1)`, `o` the leftmost 1. What's missing is a
+  bound on the right end, i.e. on the number of E1s.
+- **Junk is eaten at least every other E visit** [ran]. Call a visit *consuming* if the run since
+  the previous one reached a cell left of every cell visited before. In 50,000 random starts at
+  30 and 60 cells, the longest run of non-consuming visits in a row is 1. If that were proved,
+  E visits are at most about twice the input length, the wall is bounded, and the
+  binary-counter count ends the run.
+- The visited region is not simple. At E visits it is always 11-free (the input's `11` pairs are
+  what the run halts on: 11-free inputs never halt), but 11-free inputs are not processed ones:
+  random 11-free words of 80 cells make up to 10 E visits. The visited words at E visits
+  (`gl2/procword.py`) look like `0 (10)^* ... 0^a 1 0^b 1 ... + a near-wall suffix` from
+  `0000 11`, `0010 11`, `0010 01`, `1000 11`; their gap words are varied and the E-to-E map
+  reads arbitrarily deep into them (the suffixes it needs grow like Fibonacci: 17, 40, 100,
+  257, 671, 1781 at depths 6 to 16).
+
+So the natural next step is a proof of the consumption claim: a description of the visited
+region at E visits that the macro rules preserve, under which every second E-to-E run reaches
+the junk. That's the B5-style bounce proof family2 suggested, with a richer body.
