@@ -709,8 +709,19 @@ By group (`4x2-holes-groups.tsv`) they are N 12, AT 35, A 10 and T 7.
      one 18-step halting run shares classes with a counter. T10
      `0LA1LB_0RC1RB_1LA0RD_0RB---` is open: a lone 1 among its digits is
      carried two cells up each round trip, clearing what it passes, and
-     the counter features don't see it; it needs the complement below the
-     lowest lone 1, then the climb, then the lone-1 count.
+     the counter features don't see it. The counters6 lane found a simpler
+     reading (`4x2-counters4.md`, counters6 §1–6): the highest cell an
+     excursion changes always goes 0 → 1 (it is entered from the left and
+     left only by `C0 → 1LA`), so the tape right of the wall, read as one
+     binary number, strictly grows. Its complement as a level, over
+     (seen, nearby cells) sides, makes all but three class transitions
+     strict (12 sweep levels and one LP level); the three are sweeps past
+     the last 1. A frontier potential `F` (per zone, units above it plus
+     its digit) never rose at wall moments over 66,000 sampled pairs and
+     fell at every such sweep, but rises in 305 of 63,000 single steps,
+     chiefly when writing a new top raises every zone at once. A Descent
+     variant that takes a weighted level, weak at every step and strict
+     between any two frontier visits, would fit what holds.
   5. Seven crawlers whose leftovers sit at one right-end word (T1, T4, T5,
      T8, T17, T18, T27) ([`4x2-crawlers.md`](../decidability/targets/4x2-crawlers.md)).
      All are bouncers whose passes crawl, rewriting the tape between a
