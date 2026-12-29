@@ -1,5 +1,6 @@
 import Utmost.Exempt
 import Utmost.Blanks
+import Utmost.Cell
 import Decidability.M4N2.Blocks.T3Model
 
 /-!
@@ -58,7 +59,7 @@ theorem machine_decided_of_exempt
   Utmost.machineDecidedBy_of_rank_exempt machineClosed_check machineRank_check hE
 
 open Utmost
-open Decidability.M4N2.Blocks.T3Model (Gp bump rp lp acc0 next cleanR Pos pos_next pos_rp settles)
+open Decidability.M4N2.Blocks.T3Model (Gp bump rp lp acc0 next cleanR Pos pos_rp pos_lp settles)
 
 abbrev Sym := Fin 2
 
@@ -345,20 +346,22 @@ theorem lpm (X r_ : List Sym) : ∀ (c : Nat) (L : List Nat) (acc : List Gp), Po
       exact turn _ _ h
     · simp only [lpX, e1, e2, Nat.reduceEqDiff, ite_true, ite_false] at h
       apply lp1
-      have := lpm X r_ 0 L (.o :: (List.replicate q .t ++ acc)) hL (by omega) (by omega) h
+      have := lpm X r_ 0 L (.o :: (List.replicate q .t ++ acc)) hL (by omega)
+        (fun h => absurd h (by decide)) h
       rw [subc_zero] at this
       exact this
     · simp only [lpX, e1, e2, Nat.reduceEqDiff, ite_false] at h
+      have ih := fun hne => lpm X r_ 1 L (.w :: (List.replicate (q + 1) .t ++ acc)) hL
+        (Nat.le_refl _) (fun _ => hne) h
       cases L with
       | nil => exact lp2h _ _
       | cons r' L' =>
+        have := ih (List.cons_ne_nil _ _)
         obtain ⟨r'', rfl⟩ : ∃ r'', r' = r'' + 1 :=
           ⟨r' - 1, by have := hp r' (by simp); omega⟩
         show Ar (1 :: 1 :: 0 :: 1 :: (List.replicate r'' 1 ++ 0 :: cL L' (0 :: X))) _
         apply lp2
-        have := lpm X r_ 1 ((r'' + 1) :: L') (.w :: (List.replicate (q + 1) .t ++ acc)) hL (by omega)
-          (fun _ => List.cons_ne_nil _ _) h
-        simpa [subc, cL, wpre, List.replicate_succ] using this
+        exact this
 
 /-- The machine's left pass is `lp`; where it reaches the left junk, the runs are `[2]` and the
 left list is the junk with one 0 or none in front. -/
@@ -432,8 +435,20 @@ theorem cells_same : ∀ {R : List Sym}, cells R = 0 → SameCells R []
       · rw [if_neg hl] at h; exact absurd h (by omega)))
 
 /-- A 0 in front adds one cell, or none to a blank list. -/
-theorem cells_0_le (l : List Sym) : cells l ≤ cells (0 :: l) ∧ (cells (0 :: l) ≠ 0 → cells l < cells (0 :: l)) := by
-  rw [cells_0]; split <;> omega
+theorem cells_0_ge (l : List Sym) : cells l ≤ cells (0 :: l) := by
+  rw [cells_0]
+  split
+  · rename_i h; rw [h]; exact Nat.le_refl _
+  · exact Nat.le_succ _
+
+theorem cells_0_lt {l : List Sym} (h : cells (0 :: l) ≠ 0) : cells l < cells (0 :: l) := by
+  rw [cells_0] at h ⊢
+  split
+  · rename_i h'; rw [if_pos h'] at h; exact absurd rfl h
+  · exact Nat.lt_succ_self _
+
+theorem cells_0_zero {l : List Sym} (h : cells l = 0) : cells (0 :: l) = 0 := by
+  rw [cells_0, if_pos h]
 
 theorem cells_0_pos {l : List Sym} (h : cells l ≠ 0) : cells (0 :: l) = cells l + 1 := by
   rw [cells_0, if_neg h]
@@ -473,8 +488,8 @@ theorem pL : ∀ (X : List Sym) (k : Nat), 1 ≤ k → ∃ L X2, Pos L ∧ L ≠
   | [0], k, hk => ⟨[k], [], by intro r hr; simp at hr; omega, List.cons_ne_nil _ _,
       same_app _ (same_blank rfl rfl), Nat.le_refl _, fun h => absurd rfl h⟩
   | 0 :: 0 :: X, k, hk => ⟨[k], X, by intro r hr; simp at hr; omega, List.cons_ne_nil _ _,
-      SameCells.refl _, by have := cells_0_le X; have := cells_0_le (0 :: X); omega,
-      fun h => by have := cells_0_le X; have := cells_0_le (0 :: X); omega⟩
+      SameCells.refl _, Nat.le_trans (cells_0_ge X) (cells_0_ge (0 :: X)),
+      fun h => Nat.lt_of_le_of_lt (cells_0_ge X) (cells_0_lt h)⟩
   | 0 :: 1 :: X, k, hk => by
     obtain ⟨L, X2, h1, h2, h3, h4, _⟩ := pL X 1 (Nat.le_refl _)
     refine ⟨k :: L, X2, ?_, List.cons_ne_nil _ _, same_app _ (h3.cons 0), ?_, fun _ => ?_⟩
@@ -516,8 +531,306 @@ theorem pR : ∀ X : List Sym, ∃ R X2, SameCells (1 :: X) (wpre R (1 :: 0 :: 0
     · rw [cells_0_pos (by rw [cells_0_pos (by rw [cells_1]; omega), cells_1]; omega),
         cells_0_pos (by rw [cells_1]; omega), cells_1]; omega
   | 0 :: 0 :: 0 :: X => ⟨[], X, SameCells.refl _,
-      by have := cells_0_le X; have := cells_0_le (0 :: X); have := cells_0_le (0 :: 0 :: X); omega,
-      fun h => by
-        have := cells_0_le X; have := cells_0_le (0 :: X); have := cells_0_le (0 :: 0 :: X); omega⟩
+      Nat.le_trans (Nat.le_trans (cells_0_ge X) (cells_0_ge (0 :: X))) (cells_0_ge (0 :: 0 :: X)),
+      fun h => Nat.lt_of_le_of_lt (Nat.le_trans (cells_0_ge X) (cells_0_ge (0 :: X)))
+        (cells_0_lt h)⟩
+
+/-! ## One bounce with junk
+
+A bounce from `Zc L R Xl Xr` is `next` on `(L, R)` unless a pass reaches junk that is not blank;
+then the left list or the right word is read again, and the junk has fewer cells. -/
+
+/-- Where the left pass reached the left junk, the left list is read again. -/
+theorem leftRes (Xl : List Sym) (L' : List Nat) (l' : List Sym) (b : Bool) (hp : Pos L')
+    (hne : L' ≠ [])
+    (h : (b = false ∧ 1 :: 1 :: l' = cL L' (0 :: Xl)) ∨
+      (b = true ∧ L' = [2] ∧ (l' = Xl ∨ l' = 0 :: Xl))) :
+    ∃ L2 X2, Pos L2 ∧ L2 ≠ [] ∧ SameCells (1 :: 1 :: l') (cL L2 (0 :: X2)) ∧
+      ((L2 = L' ∧ X2 = Xl ∧ (b = true → cells Xl = 0)) ∨ cells X2 < cells Xl) := by
+  rcases h with ⟨hb, he⟩ | ⟨hb, rfl, hl⟩
+  · refine ⟨L', Xl, hp, hne, ?_, Or.inl ⟨rfl, rfl, fun h => by rw [hb] at h; cases h⟩⟩
+    rw [he]; exact SameCells.refl _
+  · by_cases hc : cells Xl = 0
+    · refine ⟨[2], Xl, hp, hne, ?_, Or.inl ⟨rfl, rfl, fun _ => hc⟩⟩
+      show SameCells (1 :: 1 :: l') (1 :: 1 :: 0 :: 0 :: Xl)
+      refine SameCells.cons _ (SameCells.cons _ (same_blank ?_ (cells_0_zero (cells_0_zero hc))))
+      rcases hl with rfl | rfl
+      · exact hc
+      · exact cells_0_zero hc
+    · rcases hl with rfl | rfl
+      · obtain ⟨L2, X2, h1, h2, h3, _, h5⟩ := pL l' 2 (by omega)
+        exact ⟨L2, X2, h1, h2, h3, Or.inr (h5 hc)⟩
+      · match Xl, hc with
+        | [], hc => exact absurd rfl hc
+        | 0 :: X, hc =>
+          exact ⟨[2], X, hp, hne, SameCells.refl _, Or.inr (cells_0_lt hc)⟩
+        | 1 :: X, _ =>
+          obtain ⟨L3, X3, h1, _, h3, h4, _⟩ := pL X 1 (Nat.le_refl _)
+          refine ⟨2 :: L3, X3, ?_, List.cons_ne_nil _ _, ((h3.cons 0).cons 1).cons 1, Or.inr ?_⟩
+          · intro r hr
+            rcases List.mem_cons.1 hr with rfl | hr
+            · omega
+            · exact h1 r hr
+          · rw [cells_1]; omega
+
+/-- Where the right pass reached the right junk, the right word is read again. -/
+theorem rightRes (Xr : List Sym) (R' : List Gp) :
+    ∃ R2 X2, SameCells (wpre R' (1 :: Xr)) (wpre R2 (1 :: 0 :: 0 :: 0 :: X2)) ∧
+      ((R2 = R' ∧ X2 = Xr ∧ cells Xr = 0) ∨ cells X2 < cells Xr) := by
+  by_cases hc : cells Xr = 0
+  · exact ⟨R', Xr, same_wpre R'
+      ((same_blank hc (cells_0_zero (cells_0_zero (cells_0_zero hc)))).cons 1),
+      Or.inl ⟨rfl, rfl, hc⟩⟩
+  · obtain ⟨R3, X3, h1, _, h3⟩ := pR Xr
+    refine ⟨R' ++ R3, X3, ?_, Or.inr (h3 hc)⟩
+    rw [wpre_append]
+    exact same_wpre R' h1
+
+/-- Whether the right pass reaches the right junk. -/
+def tR (L : List Nat) (R : List Gp) : Bool := (rp L R).2.isEmpty
+
+/-- Whether the left pass reaches the left junk. -/
+def tL (L : List Nat) (R : List Gp) : Bool := lpT 0 (rp L R).1
+
+/-- One bounce: the left turn after it is `next`'s, with the same junk, unless a pass reached
+junk that is not blank, and then the junk has fewer cells. -/
+theorem zbounce (Xl Xr : List Sym) (L : List Nat) (R : List Gp) (hp : Pos L) (hne : L ≠ [])
+    (ih : ∀ L2 R2 Xl2 Xr2, Pos L2 → L2 ≠ [] → cells Xl2 + cells Xr2 < cells Xl + cells Xr →
+      Zc L2 R2 Xl2 Xr2)
+    (hm : ∀ L' R', next L R = some (L', R') → (tL L R = true → cells Xl = 0) →
+      (tR L R = true → cells Xr = 0) → Zc L' R' Xl Xr) : Zc L R Xl Xr := by
+  obtain ⟨y, hy⟩ := wpre_one R (0 :: 0 :: 0 :: Xr)
+  unfold Zc
+  rw [hy]
+  apply dr1
+  have hr := rpm Xl Xr R L hne
+  rw [hy] at hr
+  apply hr
+  have hp1 : Pos (rp L R).1 := pos_rp L R hp
+  have hne1 : (rp L R).1 ≠ [] := rp_ne L R hne
+  have hnx : next L R = lp 0 (rp L R).1 (acc0 (rp L R).2) := rfl
+  unfold tL tR at hm
+  rw [hnx] at hm
+  generalize rp L R = q at hp1 hne1 hm ⊢
+  obtain ⟨L1, R1⟩ := q
+  match R1, hm with
+  | [], hm =>
+    show Ar (cL L1 (0 :: Xl)) (1 :: wpre [.o] (1 :: Xr))
+    rw [← subc_zero L1]
+    apply lpm Xl (1 :: Xr) 0 L1 [.o] hp1 (by omega) (fun h => absurd h (by decide))
+    cases hX : lpX 0 L1 Xl [.o] with
+    | none => trivial
+    | some p =>
+      obtain ⟨l', R'⟩ := p
+      obtain ⟨L', hlp, hcase⟩ := lpX_some Xl 0 L1 [.o] l' R' hX
+      show Dr (1 :: 1 :: l') (wpre R' (1 :: Xr))
+      obtain ⟨L2, X2, hp2, hne2, hs2, hl2⟩ :=
+        leftRes Xl L' l' _ (pos_lp _ _ _ _ _ hp1 hlp) (lp_ne _ _ _ _ _ hlp) hcase
+      obtain ⟨R2, X3, hs3, hr3⟩ := rightRes Xr R'
+      apply dr_same hs2 hs3
+      rcases hl2 with ⟨rfl, rfl, htl⟩ | hlt
+      · rcases hr3 with ⟨rfl, rfl, hc⟩ | hrt
+        · exact hm L2 R2 hlp htl (fun _ => hc)
+        · exact ih _ _ _ _ hp2 hne2 (by omega)
+      · rcases hr3 with ⟨rfl, rfl, _⟩ | hrt
+        · exact ih _ _ _ _ hp2 hne2 (by omega)
+        · exact ih _ _ _ _ hp2 hne2 (by omega)
+  | .w :: S, hm =>
+    show Ar (cL L1 (0 :: Xl)) (1 :: wpre S (1 :: 0 :: 0 :: 0 :: Xr))
+    rw [← subc_zero L1]
+    apply lpm Xl (1 :: 0 :: 0 :: 0 :: Xr) 0 L1 S hp1 (by omega) (fun h => absurd h (by decide))
+    cases hX : lpX 0 L1 Xl S with
+    | none => trivial
+    | some p =>
+      obtain ⟨l', R'⟩ := p
+      obtain ⟨L', hlp, hcase⟩ := lpX_some Xl 0 L1 S l' R' hX
+      show Dr (1 :: 1 :: l') (wpre R' (1 :: 0 :: 0 :: 0 :: Xr))
+      obtain ⟨L2, X2, hp2, hne2, hs2, hl2⟩ :=
+        leftRes Xl L' l' _ (pos_lp _ _ _ _ _ hp1 hlp) (lp_ne _ _ _ _ _ hlp) hcase
+      apply dr_same hs2 (SameCells.refl _)
+      rcases hl2 with ⟨rfl, rfl, htl⟩ | hlt
+      · exact hm L2 R' hlp htl (fun h => by cases h)
+      · exact ih _ _ _ _ hp2 hne2 (by omega)
+  | .o :: _, _ => trivial
+  | .t :: _, _ => trivial
+
+/-! ## The clean bouncer -/
+
+theorem rp_clean : ∀ (k : Nat) (L : List Nat),
+    rp (2 :: L) (cleanR k) = (List.replicate (k + 1) 4 ++ L, [])
+  | 0, _ => rfl
+  | k + 1, L => by
+    show rp (2 :: 4 :: L) (cleanR k) = _
+    rw [rp_clean k (4 :: L), List.replicate_succ' (n := k + 1), List.append_assoc]
+    rfl
+
+theorem lpT_four : ∀ n, lpT 0 (List.replicate n 4) = true
+  | 0 => rfl
+  | n + 1 => lpT_four n
+
+theorem tL_clean (k : Nat) : tL [2] (cleanR k) = true := by
+  unfold tL
+  rw [rp_clean k [], List.append_nil]
+  exact lpT_four (k + 1)
+
+theorem tR_clean (k : Nat) : tR [2] (cleanR k) = true := by
+  unfold tR
+  rw [rp_clean k []]
+  rfl
+
+/-- The right classes of the clean bouncer's words: the fixed point 2 of reading `1 0 1 0 0`. -/
+theorem classR_clean : ∀ k, machineClosed.classR (wpre (cleanR k) [1, 0, 0, 0]).tail = 2
+  | 0 => by decide +kernel
+  | k + 1 => by
+    obtain ⟨y, hy⟩ := wpre_one (cleanR k) [0, 0, 0]
+    have ih : machineClosed.classR y = 2 := by
+      have := classR_clean k
+      rw [hy] at this
+      exact this
+    show machineClosed.classR (0 :: 1 :: 0 :: 0 :: wpre (cleanR k) [1, 0, 0, 0]) = 2
+    rw [hy]
+    show machineClosed.dR (machineClosed.dR (machineClosed.dR (machineClosed.dR
+      (machineClosed.dR (machineClosed.classR y) 1) 0) 0) 1) 0 = 2
+    rw [ih]
+    decide +kernel
+
+/-- The clean bouncer at a left turn, with blank junk, is in the closed set. -/
+theorem clean_base (k : Nat) {Xl Xr : List Sym} (hl : cells Xl = 0) (hr : cells Xr = 0) :
+    Zc [2] (cleanR k) Xl Xr := by
+  apply dr_same (l2 := [1, 1, 0, 0]) (w2 := wpre (cleanR k) [1, 0, 0, 0])
+    (same_app [1, 1, 0, 0] (same_blank hl rfl))
+    (same_wpre (cleanR k) (same_app [1, 0, 0, 0] (same_blank hr rfl)))
+  obtain ⟨y, hy⟩ := wpre_one (cleanR k) [0, 0, 0]
+  have hc : machineClosed.classR y = 2 := by
+    have := classR_clean k
+    rw [hy] at this
+    exact this
+  rw [hy]
+  apply g_marked
+  show machineClosed.nonhalt (machineClosed.classL ([1, 1, 0, 0] : List Sym)) 3 1
+    (machineClosed.classR y) = true
+  rw [hc]
+  decide +kernel
+
+/-! ## Every left turn -/
+
+/-- Every left turn with positive runs, by induction on the cells of its junk: for fixed junk,
+`settles` applies, since a bounce is `next` until it shrinks the junk. -/
+theorem zc_all (n : Nat) : ∀ Xl Xr, cells Xl + cells Xr = n →
+    ∀ (L : List Nat) (R : List Gp), Pos L → L ≠ [] → Zc L R Xl Xr := by
+  induction n using Nat.strongRecOn with
+  | _ n ih =>
+  intro Xl Xr hn
+  have ih' : ∀ L2 R2 Xl2 Xr2, Pos L2 → L2 ≠ [] → cells Xl2 + cells Xr2 < cells Xl + cells Xr →
+      Zc L2 R2 Xl2 Xr2 :=
+    fun L2 R2 Xl2 Xr2 hp hne hlt => ih _ (by omega) Xl2 Xr2 rfl L2 R2 hp hne
+  intro L R hp hne
+  refine settles (P := fun L R => Pos L → L ≠ [] → Zc L R Xl Xr) ?_ ?_ ?_ L R hp hp hne
+  · intro L R L' R' hnx hP hp hne
+    refine zbounce Xl Xr L R hp hne ih' (fun L2 R2 h2 _ _ => ?_)
+    rw [hnx] at h2
+    obtain ⟨⟩ := h2
+    exact hP (T3Model.pos_next hp hnx) (lp_ne _ _ _ _ _ hnx)
+  · intro L R hnx hp hne
+    refine zbounce Xl Xr L R hp hne ih' (fun L2 R2 h2 _ _ => ?_)
+    rw [hnx] at h2
+    cases h2
+  · intro k _ _
+    by_cases hb : cells Xl = 0 ∧ cells Xr = 0
+    · exact clean_base k hb.1 hb.2
+    · refine zbounce Xl Xr [2] (cleanR k) (by intro r hr; simp at hr; omega) (List.cons_ne_nil _ _)
+        ih' (fun _ _ _ htl htr => absurd ⟨htl (tL_clean k), htr (tR_clean k)⟩ hb)
+
+/-- Every left turn with a 1 under `D`. -/
+theorem main_Z (l w : List Sym) : Dr (1 :: 1 :: l) (1 :: w) := by
+  obtain ⟨L, Xl, hp, hne, hs1, _, _⟩ := pL l 2 (by omega)
+  obtain ⟨R, Xr, hs2, _, _⟩ := pR w
+  exact dr_same hs1 hs2 (zc_all _ Xl Xr rfl L R hp hne)
+
+/-- A left turn with a 0 under `D`: the left pass starts there and ends at a left turn with a 1
+under `D`. -/
+theorem z0 (l w : List Sym) : Dr (1 :: 1 :: l) (0 :: w) := by
+  apply dr0
+  show Ar (1 :: l) (1 :: wpre [] (1 :: w))
+  obtain ⟨L, X, hp, _, hs, _, _⟩ := pL l 1 (Nat.le_refl _)
+  apply ar_same hs
+  rw [← subc_zero L]
+  apply lpm X (1 :: w) 0 L [] hp (by omega) (fun h => absurd h (by decide))
+  cases hX : lpX 0 L X [] with
+  | none => trivial
+  | some p =>
+    obtain ⟨l', R'⟩ := p
+    show Dr (1 :: 1 :: l') (wpre R' (1 :: w))
+    obtain ⟨y, hy⟩ := wpre_one R' w
+    rw [hy]
+    exact main_Z l' y
+
+theorem z_all (l w : List Sym) : Dr (1 :: 1 :: l) w := by
+  match w with
+  | [] => exact dr_nil _ (z0 l [])
+  | 0 :: w => exact z0 l w
+  | 1 :: w => exact main_Z l w
+
+/-- Every configuration with `A` on a 1: the left pass ends at a left turn or halts. -/
+theorem a_all (l r : List Sym) : Ar l (1 :: r) := by
+  obtain ⟨L, X, hp, hs⟩ := pL0 l
+  apply ar_same hs
+  show Ar (cL L (0 :: X)) (1 :: wpre [] r)
+  rw [← subc_zero L]
+  apply lpm X r 0 L [] hp (by omega) (fun h => absurd h (by decide))
+  cases hX : lpX 0 L X [] with
+  | none => trivial
+  | some p =>
+    obtain ⟨l', R'⟩ := p
+    exact z_all l' (wpre R' r)
+
+/-! ## The exempt configurations -/
+
+theorem machineExempt_spec : ∀ (a : Fin 14) (q : Fin 4) (s : Fin 2) (b : Fin 18),
+    machineExempt a.val q.val s.val b.val = true → q = 0 ∧ s = 1 := by
+  decide +kernel
+
+theorem classL_lt (L : List Sym) : machineClosed.classL L < 14 := by
+  have hwf := Mitm.wellFormed_of_check machineClosed_check
+  obtain ⟨hL, _, hdL, _, _, _⟩ := machineClosed.wellFormed_spec 2 hwf
+  exact machineClosed.classL_lt hL hdL L
+
+theorem classR_lt (r : List Sym) : machineClosed.classR r < 18 := by
+  have hwf := Mitm.wellFormed_of_check machineClosed_check
+  obtain ⟨_, hR, _, hdR, _, _⟩ := machineClosed.wellFormed_spec 2 hwf
+  exact machineClosed.classR_lt hR hdR r
+
+/-- Every configuration in an exempt class halts or enters the closed set. -/
+theorem exempt_reaches (q : Fin 4) (t : Tape 2)
+    (hin : (machineClosed.mark machineExempt).inN q t = true) :
+    Rank.Reaches machine (Rank.settled machineClosed) (.running q t) := by
+  rw [Mitm.mark_inN] at hin
+  obtain ⟨rfl, hs1⟩ :=
+    machineExempt_spec ⟨_, classL_lt t.left⟩ q t.head ⟨_, classR_lt t.right⟩ hin
+  cases t with
+  | mk l hd r =>
+    change hd = 1 at hs1
+    subst hs1
+    exact a_all l r
+
+/-- Run `machine` until it halts or enters the closed set. -/
+def decider : Fin 4 → Tape 2 → Bool :=
+  Rank.decideOfReaches machineClosed machine
+    (Rank.reaches_of_check_exempt machineClosed_check machineRank_check exempt_reaches)
+
+/-- `---0LB_1RC0LC_1RD1LD_1LA0RB` halts from a configuration exactly when `decider` says so. -/
+theorem decided_table : MachineDecidedBy machine decider :=
+  machine_decided_of_exempt exempt_reaches
+
+/-- `machine` is the table of code 69,905,791, the hole's code in
+    `decidability/data/4x2-holes.tsv`. -/
+theorem code_eq : machine.code = 69905791 := by decide +kernel
+
+/-- The same theorem for the machine of the hole's code. -/
+theorem decided : MachineDecidedBy (TM.ofCode 4 2 69905791) decider := by
+  rw [← code_eq, TM.ofCode_code]
+  exact decided_table
 
 end Decidability.M4N2.Blocks.T3
+
+#print axioms Decidability.M4N2.Blocks.T3.decided
