@@ -423,7 +423,7 @@ its range), **hand** (worked on paper, at most checked against a trace) or
 |---|---|---|
 | `0LA1RB_0RC1RD_1LA0RB_0RB---` | wall counter, two cells a digit | decided (Lean, `CounterA.decided`) |
 | `0LA1RB_0RC---_1LA0RD_0RB0LD` | wall counter, three cells a digit | decided (Lean, `CounterB.decided`) |
-| `---1LB_0LC0LB_1LA0RD_1RC1RD` | counter that halts from every start | reduced to its frontier (Lean, `CounterC.halts_of_frontier`); the frontier is open |
+| `---1LB_0LC0LB_1LA0RD_1RC1RD` | counter that halts from every start | decided (Lean, `Halters.H2.decided`): `CounterC.halts_of_frontier` plus the frontier by a wall phase ([`4x2-h2.md`](4x2-h2.md)) |
 | `0LB---_1RC0LC_0RD0RA_1LA1RB` | bouncer | open; no proof shape found |
 | `0LB---_0LC0RC_0RD1LA_1RB0RB` | long glider | open; no proof shape found |
 
