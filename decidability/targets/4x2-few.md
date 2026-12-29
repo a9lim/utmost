@@ -410,8 +410,10 @@ runs of 1s; and the extent of each pass.
 
 ## few6 lane (2026-12-29): #5, then #1
 
-Scratch: `/private/tmp/claude-501/s/108434598446/scratchpad/few6/` (`sim5.py`, `ts5.py` the
-two-stack model below, `cmp5.py` its check against the machine, `ch5.c` exhaustive chains).
+Scripts in `../docket4x2/few6/` (`sim5.py`, `ts5.py` the
+two-stack model below, `cmp5.py` its check against the machine; the C enumerators `ch5.c`,
+`new5.c`, `dn5.c`, `x2_5.c`, `cs5.c`, `fs5.c` stay in the lane scratchpad
+`/private/tmp/claude-501/s/108434598446/scratchpad/few6/`, `*.c` being ignored here).
 
 ### #5: visits are not bounded, and the far-end descent alone is not a measure [ran, hand]
 
@@ -431,7 +433,7 @@ bottom at the frontier) and `w` the cells from the head rightwards (head cell fi
 in `R`), and `L(s, t, r)` the walker in state `s` just right of `t`'s top with `r` to its right:
 
 ```
-R(t, 0000w) -> R(tS, 0w)        stride: 000 -> 101, B three cells on (5 steps... 3 cells)
+R(t, 0000w) -> R(tS, 0w)        stride: 000 -> 101, B three cells on (3 steps)
 R(t, 0001w) -> R(tM, 000w)      merge: the 1 is eaten, B one cell on (6 steps)
 R(t, 001w)  -> halt
 R(t, 010w)  -> L(A, t, 001w)    turn: the 1 moves one cell right
@@ -452,3 +454,77 @@ R(tMS, 01w)`: the top `S` becomes `M S` and one 0 of `w` is used; on a blank `w`
 closed `B:.*[0]0001`. The visit words are the configurations `R(-, 0r)`, so the whole run from
 a visit, every later visit included, is one run of this system, and `hE` is its termination
 from `R(-, 0r)`.
+
+The same system as a string rewriting system, for the termination tooling (`4x2-termination.md`):
+a configuration is the string `⊢ t X w ⊣` with `t ∈ {S, M}*`, the head symbol `X ∈ {R, A, B}`
+and `w ∈ {0, 1}*` (the cells right of the walker, or from the head cell on for `R`), blanks
+implicit before `⊣`:
+
+```
+R0000 -> SR0      R0001 -> MR000    R001 -> halt     R010 -> A001     R011 -> B000
+SB -> B010        MB -> A0          MA -> B0         SA -> MR00
+⊢B -> ⊢R0         (the visit)       ⊢A -> closed     x⊣ -> x0⊣ (padding)
+```
+
+`hE` is: from `⊢ R 0 w ⊣`, the visit rule `⊢B -> ⊢R0` is used finitely often (every other
+infinite derivation is one of the closed cyclers, which the rank already handles), a relative
+termination problem. A natural-number interpretation has to give the visit rule a strict
+decrease while the word grows by a cell at its left end each time.
+
+### #5: a potential that falls at every macro step [hand], and what is still missing [open]
+
+Call the head's next particle (the next 1 right of the head) `x` and the one after it `y`.
+Merge the turn `R010` with what always follows it into one *glider step*
+`R(t'S, 010w) -> R(t'MS, 01w)` (a turn to `A` with an empty stack closes at once, and with a
+nonempty stack the top is always `S`: `R` lands just before a 1 only straight after a stride).
+Define the *virtual tape* `V` of a configuration: for a walker, the tape itself; for `R` at
+`q`, the tape with cells `q .. x-1` set to 1 and `x` set to 0 when the gap to `x` is
+`≡ 2 (mod 3)` (the merge to come eats `x`), and cells `q .. y-1` set to 1 and `y` set to 0 when
+it is `≡ 0` (the glider will push `x` into `y`). Compare virtual tapes lexicographically from
+the far (right) end, in absolute cells. Then **`V` falls at every macro step**:
+
+- stride: the new `V` has a 0 at `q+1` where the old had a 1, the same above;
+- merge at `q`: the old `V` has the particle `x' > q+3` (or `y'`) that the new `V` zeroes;
+- glider step at `q`: equal down to `q`, then 0 against 1 at `q-1`;
+- turn `R011 -> B000`: 0 against 1 at `q+1`;
+- walker steps only turn 1s into 0s; a stop `SA -> MR00` and a visit `⊢B -> ⊢R0` zero the
+  new head's promised particle, which the old tape still has, and change nothing above it.
+
+Each check is local (a few cells around the head). Consequences, all [hand]:
+
+1. **The far-end descent at visits, proved.** Between two visits the highest cell that
+   changes, `c*`, held a 1 and ends 0, and nothing above it changes. Directly: no macro step
+   ever turns a 0 into a 1 at `c*` (a stride, merge or glider that wrote there would be
+   followed by an `R` step writing higher), so `c*`'s last change is a turn `R011` at
+   `c* - 2`.
+2. **The pass reads only cells `≤ c*`, and `c* ≥ x2`**, the second particle of the visit word:
+   the first `R` either merges `x1` and goes on to `x2`, or turns at `x1` and pushes it into
+   `x2`.
+3. **What is missing is well-foundedness.** The descent is over words that gain a cell on the
+   left at every visit, so on its own it allows an infinite chain in which `c*` drifts left for
+   ever: cells freeze from the right, and from some visit on every pass is confined to cells
+   the run wrote itself left of where it started (the run from a finite word, blank beyond,
+   would then be infinite too). Ruling that out is the whole of the remaining `hE`. One route:
+   at every visit at most one particle lies left of the first frontier; then `x2 ≥ p0`, so
+   `c* ≥ p0` and the finite word on `[p0, F]` falls at every visit (at most `2^(F-p0+1)`
+   visits). It holds at every visit of every word to 28 cells (`new5.c`; also `c* ≥ p0 + 2`
+   throughout), but those chains are at most 6 visits long, so it is untested where it
+   matters, and the structure below suggests it is an artifact of short chains.
+
+**Visit words after the first [hand, ran].** The walk that reaches the frontier starts at a
+turn and passes its whole stack `F` without stopping, so `F` top to bottom is in `(S | MM)*`
+(from `B`, after `R011`) or `M (S | MM)*` (from `A`), and the next visit word is
+`conv(F) · 000 · w''` or `conv(F) · 0 · 001 · w''` with `conv` taking `S` to `010` and `MM`
+to `00`. So every visit word after the first is a word in `(010 | 00)*` up to the last turn,
+then the rest of the tape: its particles there have even gaps, and its first gap is
+`2a + 1` for `a` bottom `MM` units (`a ≡ 0 mod 3` halts at once). On every word to 24 cells
+(`fs5.c`, a C version of the two-stack model) the stacks of live passes (the next pass
+returns) are `M^(2a) S` (most), `M^2 S^j M^(2b) S` (`j ≤ 4`) and `M^2 S M^4 S`; an `S`-run of
+length `≥ 2` gives gaps `(3, 2, 2, …)`, which die within two passes
+(`(3,2,2,R) -> (3,6,R) -> (7,…)`, halt).
+
+**Counts do not settle it [ran].** Over a pass the 1s change by `#S(F) − D`, `D` the particles
+of the visit word destroyed, and passes followed by another returning pass can gain 1s (at
+26 cells: 730 passes with change 0, 93 with +1, 11 with +2, 1 with +3; `dn5.c`). The second
+particle's cell can move left (`x2_5.c`), and so can `c*` from one pass to the next
+(`cs5.c`), both on live chains.
