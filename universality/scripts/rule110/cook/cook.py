@@ -198,7 +198,9 @@ class Config:
         return ''.join(parts), dx
 
 
-def compile_ct(appendants, tape, v=None, gaps=(13, 11, 12), blocks=None):
+def compile_ct(appendants, tape, v=None, gaps=(13, 11, 12), blocks=None, hook=None):
+    """hook(prev_name, name, bits) -> bits, if given, rewrites each right-side
+    piece (for experiments with block variants)."""
     appendants = [norm(a) for a in appendants]
     tape = norm(tape)
     blocks = blocks or load_blocks()
@@ -222,10 +224,11 @@ def compile_ct(appendants, tape, v=None, gaps=(13, 11, 12), blocks=None):
     while True:
         out, sts = [], []
         for i, nm in enumerate(rs):
+            prev = X.name
             X, r = step_right(blocks, X, r, nm)
             if i == 0:
                 e = (r - 30) % X.period
-            out.append(X.bits(r))
+            out.append(hook(prev, nm, X.bits(r)) if hook else X.bits(r))
             sts.append((nm, r))
         if entries and e == entries[0]:
             break

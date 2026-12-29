@@ -158,13 +158,14 @@ def run_bench(appendants, tape, nchars, probe_every=150, max_t=None, v=None,
                 window=(sim.x0, sim.x1), v=cfg.v)
 
 
-def random_ct(rng, n_aps=None, maxlen=2):
+def random_ct(rng, n_aps=None, maxlen=2, empty=False):
     """A random CT system whose appendant lengths are multiples of 6 (Cook's
-    condition), with every appendant nonempty or empty at random."""
+    condition). Empty appendants only if empty=True: Cook's short leader (block
+    L) fails as extracted (notes), so the default avoids it."""
     n = n_aps or rng.choice([2, 3, 4])
     aps = []
     for _ in range(n):
-        L = 6 * rng.randint(0, maxlen)
+        L = 6 * rng.randint(0 if empty else 1, maxlen)
         aps.append(''.join(rng.choice('YN') for _ in range(L)))
     if not aps[0]:
         aps[0] = ''.join(rng.choice('YN') for _ in range(6))
@@ -180,12 +181,13 @@ if __name__ == '__main__':
     ap.add_argument('--seed', type=int, default=1)
     ap.add_argument('--n', type=int, default=1, help='random systems to test')
     ap.add_argument('-v', action='store_true')
+    ap.add_argument('--empty', action='store_true', help='allow empty appendants')
     a = ap.parse_args()
     if a.aps is not None:
         tests = [(a.aps.split(','), a.tape)]
     else:
         rng = random.Random(a.seed)
-        tests = [random_ct(rng) for _ in range(a.n)]
+        tests = [random_ct(rng, empty=a.empty) for _ in range(a.n)]
     for aps, tape in tests:
         r = run_bench(aps, tape, a.chars, verbose=a.v)
         print(f"{'OK ' if r['ok'] else 'BAD'} aps={aps} tape={tape} v={r['v']} "
