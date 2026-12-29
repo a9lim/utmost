@@ -1,0 +1,182 @@
+---1LB_1RC0LB_0RB0LD_1LA0LD	A:(1|10|100)*[.].*	NO	48	5x4 160 25 240	17.0	NO RANK: 15 levels, dimensions [1,2,1,2,1,2,1,2,1,2,1,2,2,2,1], 180761 conflicts, 3 closed
+---1LB_1RC0LB_0RB0LD_1LA0LD	A:(1|10)*[.].*	NO	48	4x4 128 20 192	17.0	NO RANK: 14 levels, dimensions [1,2,1,2,1,2,2,1,2,1,2,2,2,1], 180791 conflicts, 3 closed s
+---1LB_1RC0LB_0RB0LD_1LA0LD	A:.*[.](1|01)*	NO	37	1x8 64 7 101	20.0	NO RANK: 9 levels, dimensions [1,2,1,2,1,3,1,2,1], 163673 conflicts, 3 closed set(s) tried
+---1LB_1RC0LB_0RB0LD_1LA0LD	A:.*[.](1|01|001)*	NO	68	1x10 80 8 127	20.0	NO RANK: 6 levels, dimensions [1,2,1,2,1,3], 212311 conflicts, 3 closed set(s) tried, 20.0
+---1LB_1RC0LB_0RB0LD_1LA0LD	A:(10)*[.].*	NO	49	4x4 128 20 192	18.9	NO RANK: 13 levels, dimensions [1,2,2,1,2,2,1,2,1,2,1,2,3], 212411 conflicts, 3 closed set
+---1LB_1RC0LB_0RB0LD_1LA0LD	A:.*[.](01)*	NO	37	1x8 64 7 101	20.0	NO RANK: 8 levels, dimensions [1,2,1,2,1,2,1,3], 164118 conflicts, 3 closed set(s) tried, 
+---1LB_1RC0LB_0RB0LD_1LA0LD	A:(01)*[.].*	NO	49	4x4 128 20 192	18.7	NO RANK: 13 levels, dimensions [1,2,2,1,2,2,1,2,1,2,1,2,3], 212411 conflicts, 3 closed set
+---1LB_1RC0LB_0RB0LD_1LA0LD	A:.*[.](10)*	NO	37	1x8 64 7 101	20.0	NO RANK: 8 levels, dimensions [1,2,1,2,1,2,1,3], 164118 conflicts, 3 closed set(s) tried, 
+---1LB_1RC0LB_0RB0LD_1LA0LD	A:(1.)*[.].*	NO	93	4x4 128 20 192	20.0	NO RANK: 10 levels, dimensions [1,2,1,2,1,2,2,1,3,1], 250710 conflicts, 3 closed set(s) tr
+---1LB_1RC0LB_0RB0LD_1LA0LD	A:.*[.](.1)*	NO	37	1x8 64 7 101	20.0	NO RANK: 11 levels, dimensions [1,2,1,2,1,2,1,2,3,2,1], 170772 conflicts, 3 closed set(s) 
+---1LB_1RC0LB_0RB0LD_1LA0LD	A:(.1)*[.].*	NO	115	5x4 160 25 240	20.0	NO RANK: 7 levels, dimensions [1,2,1,2,1,2,3], 273264 conflicts, 3 closed set(s) tried, 20
+---1LB_1RC0LB_0RB0LD_1LA0LD	A:.*[.](1.)*	NO	37	1x9 72 7 115	20.0	NO RANK: 11 levels, dimensions [1,2,1,2,1,2,1,3,1,2,1], 163758 conflicts, 3 closed set(s) 
+---1LB_1RC0LB_0RB0LD_1LA0LD	A:(11|0)*[.].*	NO	87	3x4 96 15 144	20.0	NO RANK: 7 levels, dimensions [1,2,1,2,1,3,1], 185952 conflicts, 3 closed set(s) tried, 20
+---1LB_1RC0LB_0RB0LD_1LA0LD	A:.*[.](11|0)*	NO	48	1x7 56 6 88	20.0	NO RANK: 7 levels, dimensions [1,2,1,2,1,2,1], 155444 conflicts, 3 closed set(s) tried, 20
+---1LB_1RC0LB_0RB0LD_1LA0LD	A:(1|00)*[.].*	NO	66	4x4 128 20 192	20.0	NO RANK: 9 levels, dimensions [1,2,1,2,1,2,2,3,2], 235053 conflicts, 3 closed set(s) tried
+---1LB_1RC0LB_0RB0LD_1LA0LD	A:.*[.](1|00)*	NO	54	1x6 48 5 76	20.0	NO RANK: 4 levels, dimensions [1,2,2,1], 152463 conflicts, 3 closed set(s) tried, 20.01s
+---1LB_1RC0LB_0RB0LD_1LA0LD	A:(1|01)*[.].*	NO	48	4x4 128 20 192	17.2	NO RANK: 14 levels, dimensions [1,2,1,2,1,2,2,1,2,1,2,2,2,1], 180791 conflicts, 3 closed s
+---1LB_1RC0LB_0RB0LD_1LA0LD	A:.*[.](1|10)*	NO	37	1x8 64 7 101	20.0	NO RANK: 9 levels, dimensions [1,2,1,2,1,3,1,2,1], 163673 conflicts, 3 closed set(s) tried
+---1LB_1RC0LB_0RB0LD_1LA0LD	A:(0|01)*[.].*	NO	66	3x4 96 15 144	20.0	NO RANK: 9 levels, dimensions [1,2,1,2,1,2,2,2,3], 174861 conflicts, 3 closed set(s) tried
+---1LB_1RC0LB_0RB0LD_1LA0LD	A:.*[.](0|10)*	NO	52	1x7 56 6 88	20.0	NO RANK: 5 levels, dimensions [1,2,1,2,2], 154797 conflicts, 3 closed set(s) tried, 20.00s
+---1LB_1RC0LB_0RB0LD_1LA0LD	A:(0|10)*[.].*	NO	66	3x4 96 15 144	20.0	NO RANK: 9 levels, dimensions [1,2,1,2,1,2,2,2,3], 174861 conflicts, 3 closed set(s) tried
+---1LB_1RC0LB_0RB0LD_1LA0LD	A:.*[.](0|01)*	NO	52	1x7 56 6 88	20.0	NO RANK: 5 levels, dimensions [1,2,1,2,2], 154797 conflicts, 3 closed set(s) tried, 20.01s
+---1LB_1RC0LB_0RB0LD_1LA0LD	A:(1|011)*[.].*	NO	104	5x4 160 25 240	20.0	NO RANK: 9 levels, dimensions [1,2,1,2,1,2,1,3,1], 232582 conflicts, 3 closed set(s) tried
+---1LB_1RC0LB_0RB0LD_1LA0LD	A:.*[.](1|110)*	NO	37	1x9 72 7 115	19.5	NO RANK: 13 levels, dimensions [1,2,1,2,1,2,1,2,1,3,1,2,1], 163935 conflicts, 3 closed set
+---1LB_1RC0LB_0RB0LD_1LA0LD	A:(1|110)*[.].*	NO	104	5x4 160 25 240	20.0	NO RANK: 9 levels, dimensions [1,2,1,2,1,2,2,3,1], 299046 conflicts, 3 closed set(s) tried
+---1LB_1RC0LB_0RB0LD_1LA0LD	A:.*[.](1|011)*	NO	34	1x8 64 6 102	18.9	NO RANK: 8 levels, dimensions [1,2,1,2,1,2,3,1], 180427 conflicts, 3 closed set(s) tried, 
+---1LB_0RC1RD_1RB0LC_1LA0LD	A:(1|10)*[.].*	NO	93	4x4 128 20 188	18.5	NO RANK: 8 levels, dimensions [1,2,1,2,2,1,2,1], 219198 conflicts, 3 closed set(s) tried, 
+---1LB_0RC1RD_1RB0LC_1LA0LD	A:.*[.](1|01)*	NO	70	1x8 64 7 100	20.0	NO RANK: 6 levels, dimensions [1,2,2,1,2,3], 185391 conflicts, 3 closed set(s) tried, 20.0
+---1LB_0RC1RD_1RB0LC_1LA0LD	A:(1|10|100)*[.].*	NO	93	5x4 160 25 235	18.8	NO RANK: 8 levels, dimensions [1,2,1,2,2,1,2,1], 218092 conflicts, 3 closed set(s) tried, 
+---1LB_0RC1RD_1RB0LC_1LA0LD	A:.*[.](1|01|001)*	NO	88	1x10 80 8 126	20.0	NO RANK: 5 levels, dimensions [1,2,1,2,2], 171393 conflicts, 3 closed set(s) tried, 20.01s
+---1LB_0RC1RD_1RB0LC_1LA0LD	A:(10)*[.].*	NO	35	4x4 128 20 188	20.0	NO RANK: 23 levels, dimensions [1,2,1,2,1,2,1,2,2,2,1,2,2,1,2,3,1,3,1,2,1,2,1], 399575 con
+---1LB_0RC1RD_1RB0LC_1LA0LD	A:.*[.](01)*	NO	71	1x8 64 7 100	20.0	NO RANK: 5 levels, dimensions [1,2,2,1,2], 163710 conflicts, 3 closed set(s) tried, 20.00s
+---1LB_0RC1RD_1RB0LC_1LA0LD	A:(01)*[.].*	NO	35	4x4 128 20 188	20.0	NO RANK: 23 levels, dimensions [1,2,1,2,1,2,1,2,2,2,1,2,2,1,2,3,1,3,1,2,1,2,1], 399575 con
+---1LB_0RC1RD_1RB0LC_1LA0LD	A:.*[.](10)*	NO	71	1x8 64 7 100	20.0	NO RANK: 5 levels, dimensions [1,2,2,1,2], 163710 conflicts, 3 closed set(s) tried, 20.00s
+---1LB_0RC1RD_1RB0LC_1LA0LD	A:(1.)*[.].*	NO	102	4x4 128 20 188	20.0	NO RANK: 10 levels, dimensions [1,2,1,2,2,1,2,2,1,2], 251454 conflicts, 3 closed set(s) tr
+---1LB_0RC1RD_1RB0LC_1LA0LD	A:.*[.](.1)*	NO	71	1x8 64 7 100	20.0	NO RANK: 7 levels, dimensions [1,2,1,2,2,3,3], 201920 conflicts, 3 closed set(s) tried, 20
+---1LB_0RC1RD_1RB0LC_1LA0LD	A:(.1)*[.].*	NO	114	5x4 160 25 235	20.0	NO RANK: 9 levels, dimensions [1,2,1,2,1,2,1,2,2], 261375 conflicts, 3 closed set(s) tried
+---1LB_0RC1RD_1RB0LC_1LA0LD	A:.*[.](1.)*	NO	81	1x9 72 7 114	20.0	NO RANK: 7 levels, dimensions [1,2,1,2,2,3,3], 248455 conflicts, 3 closed set(s) tried, 20
+---1LB_0RC1RD_1RB0LC_1LA0LD	A:(11|0)*[.].*	NO	59	3x4 96 15 141	18.9	NO RANK: 10 levels, dimensions [1,2,1,2,1,2,1,2,1,2], 191816 conflicts, 3 closed set(s) tr
+---1LB_0RC1RD_1RB0LC_1LA0LD	A:.*[.](11|0)*	NO	63	1x7 56 6 87	20.0	NO RANK: 6 levels, dimensions [1,2,2,1,2,3], 230673 conflicts, 3 closed set(s) tried, 20.0
+---1LB_0RC1RD_1RB0LC_1LA0LD	A:(1|00)*[.].*	NO	65	4x4 128 20 188	20.0	NO RANK: 15 levels, dimensions [1,2,1,2,1,2,1,2,1,2,2,3,1,2,2], 341434 conflicts, 3 closed
+---1LB_0RC1RD_1RB0LC_1LA0LD	A:(1|01)*[.].*	NO	93	4x4 128 20 188	18.7	NO RANK: 8 levels, dimensions [1,2,1,2,2,1,2,1], 219198 conflicts, 3 closed set(s) tried, 
+---1LB_0RC1RD_1RB0LC_1LA0LD	A:.*[.](1|00)*	NO	52	1x6 48 5 75	19.8	NO RANK: 5 levels, dimensions [1,2,1,2,1], 155498 conflicts, 3 closed set(s) tried, 19.79s
+---1LB_0RC1RD_1RB0LC_1LA0LD	A:.*[.](1|10)*	NO	70	1x8 64 7 100	20.0	NO RANK: 6 levels, dimensions [1,2,2,1,2,3], 185391 conflicts, 3 closed set(s) tried, 20.0
+---1LB_0RC1RD_1RB0LC_1LA0LD	A:(0|01)*[.].*	NO	35	3x4 96 15 141	20.0	NO RANK: 13 levels, dimensions [1,2,1,2,1,2,2,1,2,3,1,2,1], 259056 conflicts, 3 closed set
+---1LB_0RC1RD_1RB0LC_1LA0LD	A:.*[.](0|10)*	NO	62	1x7 56 6 87	20.0	NO RANK: 5 levels, dimensions [1,2,1,2,2], 161873 conflicts, 3 closed set(s) tried, 20.02s
+---1LB_0RC1RD_1RB0LC_1LA0LD	A:(0|10)*[.].*	NO	35	3x4 96 15 141	20.0	NO RANK: 13 levels, dimensions [1,2,1,2,1,2,2,1,2,3,1,2,1], 259056 conflicts, 3 closed set
+---1LB_0RC1RD_1RB0LC_1LA0LD	A:.*[.](0|01)*	NO	62	1x7 56 6 87	20.0	NO RANK: 5 levels, dimensions [1,2,1,2,2], 161873 conflicts, 3 closed set(s) tried, 20.01s
+---1LB_0RC1RD_1RB0LC_1LA0LD	A:(1|011)*[.].*	NO	113	5x4 160 25 235	20.0	NO RANK: 11 levels, dimensions [1,2,1,2,1,2,2,2,2,1,2], 265675 conflicts, 3 closed set(s) 
+---1LB_0RC1RD_1RB0LC_1LA0LD	A:.*[.](1|110)*	NO	80	1x9 72 7 114	20.0	NO RANK: 6 levels, dimensions [1,2,1,2,2,3], 240071 conflicts, 2 closed set(s) tried, 20.0
+---1LB_0RC1RD_1RB0LC_1LA0LD	A:(1|110)*[.].*	NO	68	5x4 160 25 235	20.0	NO RANK: 11 levels, dimensions [1,2,1,2,1,2,1,2,1,2,1], 197741 conflicts, 3 closed set(s) 
+---1LB_0RC1RD_1RB0LC_1LA0LD	A:.*[.](1|011)*	NO	71	1x8 64 6 101	20.0	NO RANK: 6 levels, dimensions [1,2,1,2,2,3], 207163 conflicts, 3 closed set(s) tried, 20.0
+---1LB_1RC0LD_0RB1RC_1LA0LB	A:(1|10)*[.].*	NO	46	4x4 128 24 168	20.0	NO RANK: 11 levels, dimensions [1,2,1,2,1,2,2,1,2,2,2], 220961 conflicts, 3 closed set(s) 
+---1LB_1RC0LD_0RB1RC_1LA0LB	A:.*[.](1|01)*	NO	62	1x8 64 9 91	20.0	NO RANK: 3 levels, dimensions [1,2,1], 165247 conflicts, 3 closed set(s) tried, 20.01s
+---1LB_1RC0LD_0RB1RC_1LA0LB	A:(1|10|100)*[.].*	NO	46	5x4 160 30 210	20.0	NO RANK: 10 levels, dimensions [1,2,1,2,1,2,1,2,2,2], 218646 conflicts, 3 closed set(s) tr
+---1LB_1RC0LD_0RB1RC_1LA0LB	A:.*[.](1|01|001)*	NO	77	1x10 80 11 115	20.0	NO RANK: 3 levels, dimensions [1,2,1], 164236 conflicts, 3 closed set(s) tried, 20.00s
+---1LB_1RC0LD_0RB1RC_1LA0LB	A:(10)*[.].*	NO	64	4x4 128 24 168	20.0	NO RANK: 5 levels, dimensions [1,2,1,2,2], 180012 conflicts, 3 closed set(s) tried, 20.00s
+---1LB_1RC0LD_0RB1RC_1LA0LB	A:.*[.](01)*	NO	53	1x8 64 9 91	20.0	NO RANK: 8 levels, dimensions [1,2,1,2,3,1,2,1], 272543 conflicts, 2 closed set(s) tried, 
+---1LB_1RC0LD_0RB1RC_1LA0LB	A:(01)*[.].*	NO	64	4x4 128 24 168	20.0	NO RANK: 5 levels, dimensions [1,2,1,2,2], 180012 conflicts, 3 closed set(s) tried, 20.01s
+---1LB_1RC0LD_0RB1RC_1LA0LB	A:.*[.](10)*	NO	53	1x8 64 9 91	20.0	NO RANK: 8 levels, dimensions [1,2,1,2,3,1,2,1], 272543 conflicts, 2 closed set(s) tried, 
+---1LB_1RC0LD_0RB1RC_1LA0LB	A:(1.)*[.].*	NO	86	4x4 128 24 168	20.0	NO RANK: 3 levels, dimensions [1,2,1], 192868 conflicts, 3 closed set(s) tried, 20.01s
+---1LB_1RC0LD_0RB1RC_1LA0LB	A:.*[.](.1)*	NO	62	1x9 72 11 101	20.0	NO RANK: 3 levels, dimensions [1,2,1], 186485 conflicts, 3 closed set(s) tried, 20.01s
+---1LB_1RC0LD_0RB1RC_1LA0LB	A:(.1)*[.].*	NO	105	5x4 160 30 210	20.0	NO RANK: 3 levels, dimensions [1,2,1], 204683 conflicts, 3 closed set(s) tried, 20.01s
+---1LB_1RC0LD_0RB1RC_1LA0LB	A:.*[.](1.)*	NO	60	1x8 64 9 91	20.0	NO RANK: 3 levels, dimensions [1,2,1], 163257 conflicts, 3 closed set(s) tried, 20.00s
+---1LB_1RC0LD_0RB1RC_1LA0LB	A:(11|0)*[.].*	NO	61	3x4 96 18 126	20.0	NO RANK: 4 levels, dimensions [1,2,1,2], 171777 conflicts, 3 closed set(s) tried, 20.01s
+---1LB_1RC0LD_0RB1RC_1LA0LB	A:.*[.](11|0)*	NO	67	1x9 72 11 101	20.0	NO RANK: 3 levels, dimensions [1,2,1], 163488 conflicts, 3 closed set(s) tried, 20.00s
+---1LB_1RC0LD_0RB1RC_1LA0LB	A:(1|00)*[.].*	NO	67	4x4 128 24 168	20.0	NO RANK: 4 levels, dimensions [1,2,1,2], 181996 conflicts, 3 closed set(s) tried, 20.01s
+---1LB_1RC0LD_0RB1RC_1LA0LB	A:.*[.](1|00)*	NO	30	1x4 32 6 42	20.0	NO RANK: 3 levels, dimensions [1,2,1], 156411 conflicts, 3 closed set(s) tried, 20.01s
+---1LB_1RC0LD_0RB1RC_1LA0LB	A:(1|01)*[.].*	NO	46	4x4 128 24 168	20.0	NO RANK: 11 levels, dimensions [1,2,1,2,1,2,2,1,2,2,2], 220961 conflicts, 3 closed set(s) 
+---1LB_1RC0LD_0RB1RC_1LA0LB	A:.*[.](1|10)*	NO	62	1x8 64 9 91	20.0	NO RANK: 3 levels, dimensions [1,2,1], 165247 conflicts, 3 closed set(s) tried, 20.00s
+---1LB_1RC0LD_0RB1RC_1LA0LB	A:(0|01)*[.].*	NO	59	3x4 96 18 126	20.0	NO RANK: 4 levels, dimensions [1,2,1,2], 169355 conflicts, 3 closed set(s) tried, 20.02s
+---1LB_1RC0LD_0RB1RC_1LA0LB	A:.*[.](0|10)*	NO	62	1x9 72 11 101	20.0	NO RANK: 3 levels, dimensions [1,2,1], 163402 conflicts, 3 closed set(s) tried, 20.02s
+---1LB_1RC0LD_0RB1RC_1LA0LB	A:(0|10)*[.].*	NO	59	3x4 96 18 126	20.1	NO RANK: 4 levels, dimensions [1,2,1,2], 169355 conflicts, 3 closed set(s) tried, 20.05s
+---1LB_1RC0LD_0RB1RC_1LA0LB	A:.*[.](0|01)*	NO	62	1x9 72 11 101	20.0	NO RANK: 3 levels, dimensions [1,2,1], 163402 conflicts, 3 closed set(s) tried, 20.02s
+---1LB_1RC0LD_0RB1RC_1LA0LB	A:(1|011)*[.].*	NO	98	5x4 160 30 210	20.0	NO RANK: 5 levels, dimensions [1,2,1,2,2], 204881 conflicts, 3 closed set(s) tried, 20.01s
+---1LB_1RC0LD_0RB1RC_1LA0LB	A:.*[.](1|110)*	NO	66	1x9 72 9 105	20.0	NO RANK: 3 levels, dimensions [1,2,1], 161347 conflicts, 3 closed set(s) tried, 20.01s
+---1LB_1RC0LD_0RB1RC_1LA0LB	A:(1|110)*[.].*	NO	98	5x4 160 30 210	20.0	NO RANK: 5 levels, dimensions [1,2,1,2,2], 208452 conflicts, 3 closed set(s) tried, 20.02s
+---1LB_1RC0LD_0RB1RC_1LA0LB	A:.*[.](1|011)*	NO	69	1x10 80 11 115	20.0	NO RANK: 3 levels, dimensions [1,2,1], 172639 conflicts, 3 closed set(s) tried, 20.00s
+0LA1LB_1RC0LA_1RB0RD_0RB---	A:(1|10)*[.].*	NO	5144	30x55 13200 3583 16770	20.0	NO RANK: 37 levels, dimensions [1,2,1,2,1,2,1,2,1,2,1,2,1,2,2,2,1,2,1,2,2,1,2,1,2,2,1,2,1,
+0LA1LB_1RC0LA_1RB0RD_0RB---	A:.*[.](1|01)*	NO	3184	18x81 11664 3528 14137	20.0	NO RANK: 40 levels, dimensions [1,2,1,2,1,2,1,2,1,2,2,1,2,1,2,1,2,1,2,2,2,1,2,1,2,2,1,2,1,
+0LA1LB_1RC0LA_1RB0RD_0RB---	A:(1|10|100)*[.].*	NO	6000	33x55 14520 3917 18506	20.1	NO RANK: 21 levels, dimensions [1,2,1,2,1,2,1,2,1,2,1,2,1,2,1,2,1,2,1,2,1], 264459 conflic
+0LA1LB_1RC0LA_1RB0RD_0RB---	A:.*[.](1|01|001)*	NO	3959	18x95 13680 4215 16433	20.0	NO RANK: 46 levels, dimensions [1,2,1,2,1,2,1,2,1,2,1,2,1,2,2,1,2,2,2,2,1,2,1,2,1,2,2,1,2,
+0LA1LB_1RC0LA_1RB0RD_0RB---	A:(10)*[.].*	NO	3491	20x55 8800 2409 11141	20.0	NO RANK: 40 levels, dimensions [1,2,1,2,1,2,1,2,1,2,1,2,2,1,2,1,2,1,2,1,2,1,2,1,2,1,2,2,1,
+0LA1LB_1RC0LA_1RB0RD_0RB---	A:.*[.](01)*	NO	3154	18x58 8352 2630 9912	20.1	NO RANK: 28 levels, dimensions [1,2,1,2,2,1,2,1,2,1,2,1,2,1,2,2,1,2,1,2,2,1,2,2,1,2,1,2], 
+0LA1LB_1RC0LA_1RB0RD_0RB---	A:(01)*[.].*	NO	3491	20x55 8800 2409 11141	20.0	NO RANK: 40 levels, dimensions [1,2,1,2,1,2,1,2,1,2,1,2,2,1,2,1,2,1,2,1,2,1,2,1,2,1,2,2,1,
+0LA1LB_1RC0LA_1RB0RD_0RB---	A:.*[.](10)*	NO	3154	18x58 8352 2630 9912	20.1	NO RANK: 28 levels, dimensions [1,2,1,2,2,1,2,1,2,1,2,1,2,1,2,2,1,2,1,2,2,1,2,2,1,2,1,2], 
+0LA1LB_1RC0LA_1RB0RD_0RB---	A:(1.)*[.].*	NO	5198	30x55 13200 3267 17361	20.0	NO RANK: 41 levels, dimensions [1,2,1,2,1,2,1,2,1,2,1,2,1,2,1,2,2,1,2,1,2,2,2,1,2,2,1,2,1,
+0LA1LB_1RC0LA_1RB0RD_0RB---	A:.*[.](.1)*	NO	3134	18x75 10800 3217 13169	20.0	NO RANK: 32 levels, dimensions [1,2,1,2,1,2,1,2,1,2,2,1,2,1,2,1,2,1,2,1,2,1,2,1,2,1,2,1,2,
+0LA1LB_1RC0LA_1RB0RD_0RB---	A:(.1)*[.].*	NO	5883	35x55 15400 4222 19497	20.0	NO RANK: 37 levels, dimensions [1,2,1,2,1,2,1,2,1,2,1,2,1,2,1,2,2,2,1,2,1,2,2,2,1,2,2,1,2,
+0LA1LB_1RC0LA_1RB0RD_0RB---	A:.*[.](1.)*	NO	3128	18x86 12384 3783 14944	20.2	NO RANK: 54 levels, dimensions [1,2,1,2,1,2,1,2,1,2,1,2,2,1,2,1,2,1,2,1,2,2,1,2,1,2,1,2,1,
+0LA1LB_1RC0LA_1RB0RD_0RB---	A:(11|0)*[.].*	NO	3154	18x55 7920 2280 9816	20.2	NO RANK: 28 levels, dimensions [1,2,1,2,2,1,2,1,2,1,2,1,2,1,2,2,1,2,1,2,2,1,2,2,1,2,1,2], 
+0LA1LB_1RC0LA_1RB0RD_0RB---	A:.*[.](11|0)*	NO	3391	18x77 11088 3150 13750	20.1	NO RANK: 54 levels, dimensions [1,2,1,2,1,2,1,2,1,2,1,2,2,2,1,2,1,2,2,2,1,2,1,2,1,2,2,2,1,
+0LA1LB_1RC0LA_1RB0RD_0RB---	A:(1|00)*[.].*	NO	5712	32x55 14080 3855 17842	20.1	NO RANK: 33 levels, dimensions [1,2,1,2,1,2,2,1,2,1,2,1,2,2,1,2,1,2,2,1,2,1,2,2,1,2,1,2,1,
+0LA1LB_1RC0LA_1RB0RD_0RB---	A:.*[.](1|00)*	NO	3835	18x76 10944 3294 13233	20.1	NO RANK: 25 levels, dimensions [1,2,1,2,1,2,1,2,1,2,1,2,1,2,1,2,1,2,1,2,1,2,1,2,1], 267010
+0LA1LB_1RC0LA_1RB0RD_0RB---	A:(1|01)*[.].*	NO	5144	30x55 13200 3583 16770	20.0	NO RANK: 37 levels, dimensions [1,2,1,2,1,2,1,2,1,2,1,2,1,2,2,2,1,2,1,2,2,1,2,1,2,2,1,2,1,
+0LA1LB_1RC0LA_1RB0RD_0RB---	A:.*[.](1|10)*	NO	3184	18x81 11664 3528 14137	20.0	NO RANK: 40 levels, dimensions [1,2,1,2,1,2,1,2,1,2,2,1,2,1,2,1,2,1,2,2,2,1,2,1,2,2,1,2,1,
+0LA1LB_1RC0LA_1RB0RD_0RB---	A:(0|01)*[.].*	NO	3788	22x55 9680 2526 12491	20.0	NO RANK: 37 levels, dimensions [1,2,1,2,1,2,1,2,2,1,2,2,1,2,2,1,2,2,1,2,1,2,1,2,2,2,1,2,1,
+0LA1LB_1RC0LA_1RB0RD_0RB---	A:.*[.](0|10)*	NO	3154	18x55 7920 2280 9816	20.3	NO RANK: 28 levels, dimensions [1,2,1,2,2,1,2,1,2,1,2,1,2,1,2,2,1,2,1,2,2,1,2,2,1,2,1,2], 
+0LA1LB_1RC0LA_1RB0RD_0RB---	A:(0|10)*[.].*	NO	3788	22x55 9680 2526 12491	20.0	NO RANK: 37 levels, dimensions [1,2,1,2,1,2,1,2,2,1,2,2,1,2,2,1,2,2,1,2,1,2,1,2,2,2,1,2,1,
+0LA1LB_1RC0LA_1RB0RD_0RB---	A:.*[.](0|01)*	NO	3154	18x55 7920 2280 9816	20.2	NO RANK: 28 levels, dimensions [1,2,1,2,2,1,2,1,2,1,2,1,2,1,2,2,1,2,1,2,2,1,2,2,1,2,1,2], 
+0LA1LB_1RC0LA_1RB0RD_0RB---	A:(1|011)*[.].*	NO	5027	30x55 13200 3583 16770	20.0	NO RANK: 42 levels, dimensions [1,2,1,2,1,2,1,2,1,2,2,1,2,1,2,2,1,2,1,2,1,2,2,1,2,2,1,2,1,
+0LA1LB_1RC0LA_1RB0RD_0RB---	A:.*[.](1|110)*	NO	3135	18x73 10512 3251 12540	20.0	NO RANK: 46 levels, dimensions [1,2,1,2,1,2,1,2,1,2,1,2,2,1,2,1,2,1,2,2,2,1,2,2,1,2,1,2,2,
+0LA1LB_1RC0LA_1RB0RD_0RB---	A:(1|110)*[.].*	NO	4449	27x55 11880 3399 14759	20.1	NO RANK: 35 levels, dimensions [1,2,1,2,1,2,1,2,1,2,1,2,2,2,2,1,2,2,1,2,1,2,1,2,1,2,2,1,2,
+0LA1LB_1RC0LA_1RB0RD_0RB---	A:.*[.](1|011)*	NO	3135	18x71 10224 3027 12462	20.0	NO RANK: 46 levels, dimensions [1,2,1,2,1,2,1,2,1,2,1,2,2,1,2,1,2,1,2,2,2,1,2,2,1,2,1,2,2,
+---0LB_1RC0LD_1RB0RB_0LA1LB	A:(1|10)*[.].*	NO	60	4x4 128 24 176	20.0	NO RANK: 10 levels, dimensions [1,2,1,2,1,2,1,2,1,2], 196646 conflicts, 3 closed set(s) tr
+---0LB_1RC0LD_1RB0RB_0LA1LB	A:.*[.](1|01)*	NO	42	1x8 64 9 94	20.0	NO RANK: 7 levels, dimensions [1,2,1,2,1,2,1], 153778 conflicts, 3 closed set(s) tried, 20
+---0LB_1RC0LD_1RB0RB_0LA1LB	A:(1|10|100)*[.].*	NO	60	5x4 160 30 220	20.0	NO RANK: 10 levels, dimensions [1,2,1,2,1,2,1,2,1,2], 196612 conflicts, 3 closed set(s) tr
+---0LB_1RC0LD_1RB0RB_0LA1LB	A:.*[.](1|01|001)*	NO	74	1x10 80 10 120	20.0	NO RANK: 7 levels, dimensions [1,2,1,2,1,2,1], 161155 conflicts, 2 closed set(s) tried, 20
+---0LB_1RC0LD_1RB0RB_0LA1LB	A:(10)*[.].*	NO	87	4x4 128 24 176	20.0	NO RANK: 4 levels, dimensions [1,2,2,1], 201724 conflicts, 3 closed set(s) tried, 20.01s
+---0LB_1RC0LD_1RB0RB_0LA1LB	A:.*[.](01)*	NO	42	1x6 48 9 66	20.0	NO RANK: 6 levels, dimensions [1,2,1,2,1,2], 157693 conflicts, 3 closed set(s) tried, 20.0
+---0LB_1RC0LD_1RB0RB_0LA1LB	A:(01)*[.].*	NO	87	4x4 128 24 176	20.0	NO RANK: 4 levels, dimensions [1,2,2,1], 201724 conflicts, 3 closed set(s) tried, 20.02s
+---0LB_1RC0LD_1RB0RB_0LA1LB	A:.*[.](10)*	NO	42	1x6 48 9 66	20.0	NO RANK: 6 levels, dimensions [1,2,1,2,1,2], 157693 conflicts, 3 closed set(s) tried, 20.0
+---0LB_1RC0LD_1RB0RB_0LA1LB	A:(1.)*[.].*	NO	99	4x4 128 24 176	20.0	NO RANK: 6 levels, dimensions [1,2,2,1,2,1], 225858 conflicts, 3 closed set(s) tried, 20.0
+---0LB_1RC0LD_1RB0RB_0LA1LB	A:.*[.](.1)*	NO	42	1x8 64 9 94	20.0	NO RANK: 7 levels, dimensions [1,2,1,2,1,2,1], 153720 conflicts, 3 closed set(s) tried, 20
+---0LB_1RC0LD_1RB0RB_0LA1LB	A:(.1)*[.].*	NO	126	5x4 160 30 220	20.0	NO RANK: 4 levels, dimensions [1,2,2,1], 216918 conflicts, 2 closed set(s) tried, 20.01s
+---0LB_1RC0LD_1RB0RB_0LA1LB	A:.*[.](1.)*	NO	45	1x10 80 10 120	20.0	NO RANK: 7 levels, dimensions [1,2,1,2,1,2,1], 154750 conflicts, 3 closed set(s) tried, 20
+---0LB_1RC0LD_1RB0RB_0LA1LB	A:(11|0)*[.].*	NO	63	3x4 96 18 132	20.0	NO RANK: 6 levels, dimensions [1,2,1,2,1,2], 214557 conflicts, 3 closed set(s) tried, 20.0
+---0LB_1RC0LD_1RB0RB_0LA1LB	A:.*[.](11|0)*	NO	42	1x7 56 7 84	20.0	NO RANK: 5 levels, dimensions [1,2,1,2,1], 154953 conflicts, 3 closed set(s) tried, 20.01s
+---0LB_1RC0LD_1RB0RB_0LA1LB	A:(1|00)*[.].*	NO	83	4x4 128 24 176	20.0	NO RANK: 5 levels, dimensions [1,2,2,2,1], 200279 conflicts, 3 closed set(s) tried, 20.01s
+---0LB_1RC0LD_1RB0RB_0LA1LB	A:.*[.](1|00)*	NO	75	1x8 64 9 94	20.0	NO RANK: 4 levels, dimensions [1,2,2,1], 157451 conflicts, 2 closed set(s) tried, 20.00s
+---0LB_1RC0LD_1RB0RB_0LA1LB	A:(1|01)*[.].*	NO	60	4x4 128 24 176	20.0	NO RANK: 10 levels, dimensions [1,2,1,2,1,2,1,2,1,2], 196646 conflicts, 3 closed set(s) tr
+---0LB_1RC0LD_1RB0RB_0LA1LB	A:.*[.](1|10)*	NO	42	1x8 64 9 94	20.0	NO RANK: 7 levels, dimensions [1,2,1,2,1,2,1], 153778 conflicts, 3 closed set(s) tried, 20
+---0LB_1RC0LD_1RB0RB_0LA1LB	A:(0|01)*[.].*	NO	79	3x4 96 18 132	20.0	NO RANK: 4 levels, dimensions [1,2,2,1], 197504 conflicts, 3 closed set(s) tried, 20.00s
+---0LB_1RC0LD_1RB0RB_0LA1LB	A:.*[.](0|10)*	NO	53	1x7 56 7 84	20.0	NO RANK: 4 levels, dimensions [1,2,2,1], 156614 conflicts, 2 closed set(s) tried, 20.01s
+---0LB_1RC0LD_1RB0RB_0LA1LB	A:(0|10)*[.].*	NO	79	3x4 96 18 132	20.0	NO RANK: 4 levels, dimensions [1,2,2,1], 197504 conflicts, 3 closed set(s) tried, 20.01s
+---0LB_1RC0LD_1RB0RB_0LA1LB	A:.*[.](0|01)*	NO	53	1x7 56 7 84	20.0	NO RANK: 4 levels, dimensions [1,2,2,1], 156614 conflicts, 2 closed set(s) tried, 20.02s
+---0LB_1RC0LD_1RB0RB_0LA1LB	A:(1|011)*[.].*	NO	122	5x4 160 30 220	20.0	NO RANK: 6 levels, dimensions [1,2,2,1,2,1], 211123 conflicts, 3 closed set(s) tried, 20.0
+---0LB_1RC0LD_1RB0RB_0LA1LB	A:.*[.](1|110)*	NO	45	1x10 80 10 120	20.0	NO RANK: 7 levels, dimensions [1,2,1,2,1,2,1], 154516 conflicts, 3 closed set(s) tried, 20
+---0LB_1RC0LD_1RB0RB_0LA1LB	A:(1|110)*[.].*	NO	122	5x4 160 30 220	20.0	NO RANK: 5 levels, dimensions [1,2,1,2,1], 216620 conflicts, 3 closed set(s) tried, 20.02s
+---1LB_1LA0LC_1RD0LC_0RC0LA	A:(1|10)*[.].*	NO	42	4x5 160 28 224	19.0	NO RANK: 10 levels, dimensions [1,2,1,2,1,2,1,2,1,2], 181017 conflicts, 3 closed set(s) tr
+---0LB_1RC0LD_1RB0RB_0LA1LB	A:.*[.](1|011)*	NO	36	1x8 64 7 98	20.0	NO RANK: 7 levels, dimensions [1,2,1,2,1,2,1], 154009 conflicts, 3 closed set(s) tried, 20
+---1LB_1LA0LC_1RD0LC_0RC0LA	A:.*[.](1|01)*	NO	54	1x8 64 8 97	20.0	NO RANK: 3 levels, dimensions [1,2,1], 159496 conflicts, 3 closed set(s) tried, 20.03s
+---1LB_1LA0LC_1RD0LC_0RC0LA	A:(1|10|100)*[.].*	NO	42	5x5 200 35 280	18.6	NO RANK: 10 levels, dimensions [1,2,1,2,1,2,1,2,1,2], 180355 conflicts, 3 closed set(s) tr
+---1LB_1LA0LC_1RD0LC_0RC0LA	A:(10)*[.].*	NO	48	4x5 160 28 224	19.2	NO RANK: 8 levels, dimensions [1,2,1,2,2,2,1,3], 222739 conflicts, 3 closed set(s) tried, 
+---1LB_1LA0LC_1RD0LC_0RC0LA	A:.*[.](1|01|001)*	NO	66	1x10 80 9 122	20.0	NO RANK: 3 levels, dimensions [1,2,1], 163512 conflicts, 3 closed set(s) tried, 20.00s
+---1LB_1LA0LC_1RD0LC_0RC0LA	A:.*[.](01)*	NO	49	1x8 64 8 97	20.0	NO RANK: 3 levels, dimensions [1,2,1], 157443 conflicts, 3 closed set(s) tried, 20.02s
+---1LB_1LA0LC_1RD0LC_0RC0LA	A:(01)*[.].*	NO	48	4x5 160 28 224	18.5	NO RANK: 8 levels, dimensions [1,2,1,2,2,2,1,3], 222739 conflicts, 3 closed set(s) tried, 
+---1LB_1LA0LC_1RD0LC_0RC0LA	A:.*[.](10)*	NO	49	1x8 64 8 97	20.0	NO RANK: 3 levels, dimensions [1,2,1], 157443 conflicts, 3 closed set(s) tried, 20.00s
+---1LB_1LA0LC_1RD0LC_0RC0LA	A:(1.)*[.].*	NO	83	4x5 160 28 224	20.0	NO RANK: 3 levels, dimensions [1,2,1], 209730 conflicts, 3 closed set(s) tried, 20.00s
+---1LB_1LA0LC_1RD0LC_0RC0LA	A:.*[.](.1)*	NO	53	1x8 64 8 97	20.0	NO RANK: 5 levels, dimensions [1,2,1,2,1], 163826 conflicts, 3 closed set(s) tried, 20.01s
+---1LB_1LA0LC_1RD0LC_0RC0LA	A:(.1)*[.].*	NO	102	5x5 200 35 280	20.0	NO RANK: 3 levels, dimensions [1,2,1], 213322 conflicts, 3 closed set(s) tried, 20.02s
+---1LB_1LA0LC_1RD0LC_0RC0LA	A:.*[.](1.)*	NO	63	1x9 72 8 111	20.0	NO RANK: 6 levels, dimensions [1,2,1,2,1,2], 166081 conflicts, 3 closed set(s) tried, 20.0
+---1LB_1LA0LC_1RD0LC_0RC0LA	A:(11|0)*[.].*	NO	77	3x5 120 21 168	20.0	NO RANK: 3 levels, dimensions [1,2,1], 208402 conflicts, 3 closed set(s) tried, 20.02s
+---1LB_1LA0LC_1RD0LC_0RC0LA	A:.*[.](11|0)*	NO	46	1x7 56 7 84	20.0	NO RANK: 5 levels, dimensions [1,2,1,2,1], 160062 conflicts, 3 closed set(s) tried, 20.02s
+---1LB_1LA0LC_1RD0LC_0RC0LA	A:(1|00)*[.].*	NO	71	4x5 160 28 224	20.0	NO RANK: 4 levels, dimensions [1,2,1,2], 210194 conflicts, 3 closed set(s) tried, 20.01s
+---1LB_1LA0LC_1RD0LC_0RC0LA	A:.*[.](1|00)*	NO	49	1x7 56 7 84	20.0	NO RANK: 3 levels, dimensions [1,2,1], 157882 conflicts, 3 closed set(s) tried, 20.02s
+---1LB_1LA0LC_1RD0LC_0RC0LA	A:(1|01)*[.].*	NO	42	4x5 160 28 224	20.0	NO RANK: 10 levels, dimensions [1,2,1,2,1,2,1,2,1,2], 181017 conflicts, 3 closed set(s) tr
+---1LB_1LA0LC_1RD0LC_0RC0LA	A:.*[.](1|10)*	NO	54	1x8 64 8 97	20.0	NO RANK: 3 levels, dimensions [1,2,1], 159496 conflicts, 3 closed set(s) tried, 20.01s
+---1LB_1LA0LC_1RD0LC_0RC0LA	A:(0|01)*[.].*	NO	44	3x5 120 21 168	19.1	NO RANK: 7 levels, dimensions [1,2,1,2,2,1,3], 196249 conflicts, 3 closed set(s) tried, 19
+---1LB_1LA0LC_1RD0LC_0RC0LA	A:(0|10)*[.].*	NO	44	3x5 120 21 168	18.6	NO RANK: 7 levels, dimensions [1,2,1,2,2,1,3], 196249 conflicts, 3 closed set(s) tried, 18
+---1LB_1LA0LC_1RD0LC_0RC0LA	A:.*[.](0|10)*	NO	43	1x7 56 7 84	20.0	NO RANK: 3 levels, dimensions [1,2,1], 158328 conflicts, 3 closed set(s) tried, 20.03s
+---1LB_1LA0LC_1RD0LC_0RC0LA	A:.*[.](0|01)*	NO	43	1x7 56 7 84	20.0	NO RANK: 3 levels, dimensions [1,2,1], 158328 conflicts, 3 closed set(s) tried, 20.02s
+---1LB_1LA0LC_1RD0LC_0RC0LA	A:(1|011)*[.].*	NO	90	5x5 200 35 280	20.0	NO RANK: 4 levels, dimensions [1,2,1,2], 211621 conflicts, 3 closed set(s) tried, 20.01s
+---1LB_1LA0LC_1RD0LC_0RC0LA	A:.*[.](1|110)*	NO	61	1x9 72 8 111	20.0	NO RANK: 3 levels, dimensions [1,2,1], 160697 conflicts, 3 closed set(s) tried, 20.00s
+---1LB_1LA0LC_1RD0LC_0RC0LA	A:(1|110)*[.].*	NO	90	5x5 200 35 280	20.0	NO RANK: 5 levels, dimensions [1,2,1,2,1], 213659 conflicts, 3 closed set(s) tried, 20.02s
+---1LB_1LA0LC_1RD0LC_0RC0LA	A:.*[.](1|011)*	NO	55	1x8 64 7 98	20.0	NO RANK: 3 levels, dimensions [1,2,1], 158628 conflicts, 3 closed set(s) tried, 20.01s
+---1LB_1LA1RC_1RD0LC_0RC0LA	A:(1|10)*[.].*	NO	52	4x6 192 36 280	20.0	NO RANK: 19 levels, dimensions [1,2,1,2,1,2,1,2,1,2,1,2,1,2,1,2,2,2,2], 219740 conflicts, 
+---1LB_1LA1RC_1RD0LC_0RC0LA	A:.*[.](1|01)*	NO	64	1x10 80 10 124	20.0	NO RANK: 10 levels, dimensions [1,2,1,2,1,2,1,2,1,2], 176080 conflicts, 3 closed set(s) tr
+---1LB_1LA1RC_1RD0LC_0RC0LA	A:(1|10|100)*[.].*	NO	52	5x6 240 45 350	20.0	NO RANK: 21 levels, dimensions [1,2,1,2,1,2,1,2,1,2,1,2,1,2,2,2,1,2,2,2,2], 221729 conflic
+---1LB_1LA1RC_1RD0LC_0RC0LA	A:.*[.](1|01|001)*	NO	77	1x12 96 12 150	20.0	NO RANK: 8 levels, dimensions [1,2,1,2,1,2,1,2], 186090 conflicts, 2 closed set(s) tried, 
+---1LB_1LA1RC_1RD0LC_0RC0LA	A:(10)*[.].*	NO	64	4x6 192 36 280	20.0	NO RANK: 17 levels, dimensions [1,2,1,2,1,2,2,1,2,1,2,1,2,2,2,2,2], 246583 conflicts, 3 cl
+---1LB_1LA1RC_1RD0LC_0RC0LA	A:.*[.](01)*	NO	56	1x9 72 10 110	20.0	NO RANK: 11 levels, dimensions [1,2,1,2,1,2,1,2,1,2,2], 175467 conflicts, 3 closed set(s) 
+---1LB_1LA1RC_1RD0LC_0RC0LA	A:(01)*[.].*	NO	64	4x6 192 36 280	20.0	NO RANK: 17 levels, dimensions [1,2,1,2,1,2,2,1,2,1,2,1,2,2,2,2,2], 246583 conflicts, 3 cl
+---1LB_1LA1RC_1RD0LC_0RC0LA	A:.*[.](10)*	NO	56	1x9 72 10 110	20.0	NO RANK: 11 levels, dimensions [1,2,1,2,1,2,1,2,1,2,2], 175467 conflicts, 3 closed set(s) 
+---1LB_1LA1RC_1RD0LC_0RC0LA	A:(1.)*[.].*	NO	101	4x6 192 36 280	20.0	NO RANK: 16 levels, dimensions [1,2,1,2,1,2,1,2,1,2,2,2,2,2,2,2], 333216 conflicts, 3 clos
+---1LB_1LA1RC_1RD0LC_0RC0LA	A:.*[.](.1)*	NO	62	1x10 80 10 124	20.0	NO RANK: 10 levels, dimensions [1,2,1,2,1,2,1,2,1,2], 172646 conflicts, 3 closed set(s) tr
+---1LB_1LA1RC_1RD0LC_0RC0LA	A:(.1)*[.].*	NO	113	5x6 240 45 350	20.0	NO RANK: 20 levels, dimensions [1,2,1,2,1,2,1,2,1,2,1,2,2,2,2,3,1,2,2,1], 375224 conflicts
+---1LB_1LA1RC_1RD0LC_0RC0LA	A:.*[.](1.)*	NO	73	1x11 88 10 138	20.0	NO RANK: 10 levels, dimensions [1,2,1,2,1,2,2,2,1,2], 178602 conflicts, 2 closed set(s) tr
+---1LB_1LA1RC_1RD0LC_0RC0LA	A:(11|0)*[.].*	NO	96	3x6 144 27 210	20.0	NO RANK: 12 levels, dimensions [1,2,1,2,1,2,2,1,2,2,2,2], 241540 conflicts, 3 closed set(s
+---1LB_1LA1RC_1RD0LC_0RC0LA	A:.*[.](11|0)*	NO	56	1x9 72 9 112	20.0	NO RANK: 10 levels, dimensions [1,2,1,2,1,2,1,2,1,2], 173754 conflicts, 2 closed set(s) tr
+---1LB_1LA1RC_1RD0LC_0RC0LA	A:(1|00)*[.].*	NO	70	4x6 192 36 280	20.0	NO RANK: 20 levels, dimensions [1,2,1,2,1,2,1,2,1,2,1,2,2,3,1,2,1,3,3,3], 662508 conflicts
+---1LB_1LA1RC_1RD0LC_0RC0LA	A:.*[.](1|00)*	NO	55	1x8 64 9 98	20.0	NO RANK: 8 levels, dimensions [1,2,1,2,1,2,2,2], 169401 conflicts, 3 closed set(s) tried, 
+---1LB_1LA1RC_1RD0LC_0RC0LA	A:(1|01)*[.].*	NO	52	4x6 192 36 280	20.0	NO RANK: 19 levels, dimensions [1,2,1,2,1,2,1,2,1,2,1,2,1,2,1,2,2,2,2], 219740 conflicts, 
+---1LB_1LA1RC_1RD0LC_0RC0LA	A:.*[.](1|10)*	NO	64	1x10 80 10 124	20.0	NO RANK: 10 levels, dimensions [1,2,1,2,1,2,1,2,1,2], 176080 conflicts, 3 closed set(s) tr
+---1LB_1LA1RC_1RD0LC_0RC0LA	A:(0|01)*[.].*	NO	60	3x6 144 27 210	20.0	NO RANK: 13 levels, dimensions [1,2,1,2,1,2,1,2,1,2,1,2,2], 214885 conflicts, 3 closed set
+---1LB_1LA1RC_1RD0LC_0RC0LA	A:.*[.](0|10)*	NO	53	1x9 72 9 112	20.0	NO RANK: 9 levels, dimensions [1,2,1,2,2,1,2,1,2], 176201 conflicts, 3 closed set(s) tried
+---1LB_1LA1RC_1RD0LC_0RC0LA	A:(0|10)*[.].*	NO	60	3x6 144 27 210	20.0	NO RANK: 13 levels, dimensions [1,2,1,2,1,2,1,2,1,2,1,2,2], 214885 conflicts, 3 closed set
+---1LB_1LA1RC_1RD0LC_0RC0LA	A:.*[.](0|01)*	NO	53	1x9 72 9 112	20.0	NO RANK: 9 levels, dimensions [1,2,1,2,2,1,2,1,2], 176201 conflicts, 3 closed set(s) tried
+---1LB_1LA1RC_1RD0LC_0RC0LA	A:(1|011)*[.].*	NO	112	5x6 240 45 350	20.0	NO RANK: 16 levels, dimensions [1,2,1,2,1,2,1,2,1,2,1,2,2,4,2,2], 490724 conflicts, 2 clos
+---1LB_1LA1RC_1RD0LC_0RC0LA	A:.*[.](1|110)*	NO	71	1x11 88 10 138	20.0	NO RANK: 10 levels, dimensions [1,2,1,2,1,2,1,2,1,2], 181040 conflicts, 2 closed set(s) tr
+---1LB_1LA1RC_1RD0LC_0RC0LA	A:(1|110)*[.].*	NO	114	5x6 240 45 350	20.0	NO RANK: 15 levels, dimensions [1,2,1,2,1,2,2,1,2,1,2,1,3,2,2], 362679 conflicts, 3 closed
+---1LB_1LA1RC_1RD0LC_0RC0LA	A:.*[.](1|011)*	NO	65	1x10 80 9 126	20.0	NO RANK: 10 levels, dimensions [1,2,1,2,1,2,1,2,1,2], 172590 conflicts, 3 closed set(s) tr
