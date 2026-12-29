@@ -117,3 +117,14 @@ Marks: **[ran]**, **[hand]**, **[read]**, **[lean]**, **[open]**, **[dead]**.
   `A + D -> C2`), and some pairs annihilate. (A first version of this
   line said they collapse to one escort; that run passed the payload as a
   single zsh word, so it held one `Ebar`.)
+- **No single-glider mover in the gun's stream [ran]** (`gunarr.py` with
+  `G1` at six phases; `movers.py 50000 Ebar,Ebar 0,5,...,25 14,...,42`,
+  21 s, `out_movers_EE.txt`). `A + G1` has one crossing class of nine
+  (`A + G1 -> G1 A`, `swap/cat_run.py A G1,Bbar,B`), but in the gun's
+  stream a `G1` ends as one or two locked `Ebar`s or nothing. `Ebar`
+  pairs 14–42 apart end locked (some 34–60 apart, which the defect finder
+  sometimes fails to separate) or annihilated; none moves relative to the
+  gun. `A + B` annihilate, `A + Bbar -> B~w10`. With the catalog rows
+  above (`C`, `F`, `D`, `E^n` all turned into `Ebar`s by `A`s), every
+  single glider in the gun's stream either locks, becomes `Ebar`s that
+  lock, or dies.
