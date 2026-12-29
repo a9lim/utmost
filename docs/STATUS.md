@@ -1070,6 +1070,26 @@ turn. Marking the cavity's objects by origin reduces Q1 for T2 plus
 destroy `Bbar_w10n19` outside a cavity firing finitely often; no
 order-blind potential bounds them.
 
+The switch is writable from inside a finite row, but only finitely often
+([`rule110-finite.md`](../universality/rule110-finite.md), "The switch").
+A crossing `Ebar` keeps its phase residue, so an object the stream turns
+into an `Ebar` gives it a residue set by its own placement (moving it by
+`m·A` moves the residue by `m`). In `E3`'s stream every catalogued product
+lands in absorbing classes except `G1 + A → Ebar + C1`, which writes at 2
+of 12 placements: a `G1` at cell 2,646 of a finite row switches the front
+to `(5)` by 15,000 steps, and its `C1` becomes an eater that brings `E3`
+back by 70,000. So a row of `G1`s is a finite program the front plays
+back, and a program that never ends needs left-movers supplied forever.
+Both streams absorb what enters them, and the eaters they make have
+cavity ratio `λ < 1` (`91/96` and `13/16`), so writes are bounded by the
+objects that enter. Q3 is restated in the map (§4.1): finitely many
+arrival states per engine; an arrival kills, leaves, or swaps the engine
+from a finite list, sending only right-moving debris; every object in its
+stream reaches it, vanishes, leaves right or settles into an engine that
+sends no left-mover. With Q1 and Q2 that gives finitely many port events
+per row, and Q stands. Open: `F4`'s port against the last clause, bound
+states made from junk, and a persistent left-sender (A2 in another form).
+
 - **The halting event.** The event is `eventD`: a `D` glider reaching the
   ether's period-7 wall, seen as a row ending `0 1 1` whose next row's
   final run of `1`s has `0 0` in front. `A` gliders never make it.
