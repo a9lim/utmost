@@ -105,3 +105,42 @@ The proof is §2 made exact, with no positions:
 - `omega` proves goals containing `∧` with `Classical.choice`; `le3_of`/`lt3_of`/`ltT_of` split
   the lexicographic goals into implications first (the `meas` macro), which keeps the axioms to
   `[propext, Quot.sound]`.
+
+### 4. S3 `---1LB_1RC1LC_0LA1RD_1RB0RB`: one bounce as a token rewrite [hand, ran]
+
+The machine: `A` 0 halts, 1 → `1LB`; `B` always writes 1 (0 → `1RC`, 1 → `1LC`); `C` never
+writes (0 → `0LA`, 1 → `1RD`); `D` flips (0 → `1RB`, 1 → `0RB`). The exempt visit is
+`B:.*10111[0]` (`4x2-seas2.md`), `B` on the blank right end with the left word, nearest
+first, `W = 1110 :: X`, `X = 1 …`; the clean bouncer is `X = (110)^k 111`. Write
+`X = (110)^k V`, `V` the junk past the body.
+
+One bounce, from `B⟨1110 :: X, 0, []⟩` [hand, checked by `s3cmp.py` below]:
+
+- **Right turn** (11 steps) to `A` on the first cell of `X`, with right word `R0 = 011010`.
+- **Left pass.** `A` reads `X` nearest-first as tokens: `T1 = 110` (3 steps, unchanged, the
+  right word gains `011`), `T2 = 11` followed by 1 (6-step zigzag, the middle cell becomes 0,
+  `A` lands on the third cell; the right word gains `01`), `T3 = 10`, the turn (`B` writes 1
+  on the 0, then `D` heads right). `A` on 0 or blank halts. The body blocks are `T1`s.
+- **Right pass**, from the last token back to `R0`, in state `B` or `D`: `(D, T2)` → `B`,
+  output `01`; `(B, T2)` → `D`, output `11`; `(B, T1)` → `B`, output `011`; `(D, T1)` is a
+  sub-bounce: the cells to its right (`1`, then the outputs so far, then the tail) are
+  rescanned as a fresh left pass, and its tokens and then a `T2` stand for that `T1`.
+- **End.** `(B, R0)` gives the next exempt visit, `W' = 1110 :: X'` with
+  `X' = 11 ++ out ++ 11 ++ rest`; `(D, R0)` is a sub-bounce on the right word, which ends
+  with prefix `111` (state `B`) or `01` (state `D`), the latter a visit outside the exempt
+  form (left word `01110 …`).
+
+`s3tok.py` (this model) against `s3m.py` (the machine, run to its next `B` on the blank right
+end) on every `X = 1 …` to 15 cells: 21,733 next visits and 11,034 halts, all agreeing, 0
+mismatches [ran]. Most junk does not come back exempt at all: of the same words, 22,930 next
+visits are `B:.*01110[0]`, a TC-shaped right end (the hand closed set has those patterns), so
+the exempt family is mostly about the words that do return.
+
+**No simple measure yet** [ran]. `|V|` falls at 8,495 exempt-to-exempt bounces and doesn't at
+5,213 (to 14 cells); the failures are a sub-bounce reading past the junk into the body (e.g.
+`V = 1011 → 1110111`, after which `111 0111 …` is a wall: one more bounce shortens it). Over
+two bounces from a word with a wall (`V = 111 …`) `|V|` falls at 3,737 of 3,881 pairs; the
+other 144 are short repeats like `111101 → 1110111 → 111111`. An LP for a potential on the far
+end of `V` (`|V| + φ(last 4 cells)` falling every bounce) is infeasible. Random junk runs at
+most ~25 exempt bounces before halting, leaving the form, or going clean, and the long runs
+are `V = 111 0^j w` losing one 0 per bounce (the body grows by one block each time).
