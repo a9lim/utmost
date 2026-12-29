@@ -57,3 +57,16 @@ pad is the one `R110D63` uses, so `R110D36`'s Lean statement is word for
 word `R110D63`'s, on the same encoding `0 :: x`, and one
 `Universal eventD` serves both cells.
 
+**Lean [lean].** `lean/Universality/R110D36.lean`: `R110.D36.halts_iff`
+(for every `Valid x`, the machine from `(false :: x).map rest` in `A`
+halts iff `∃ k, eventD (iter next k x)`), the same statement as
+`R110.D63.halts_iff`, and `R110.D36.witness : Universal eventD →
+UniformUTMWitness D36.machine`. Axioms `[propext, Quot.sound]` for both.
+Proof: `pass` (reads `1`/`2`, writes `3`/`4`), `home` (the converting walk
+and turn), `round_b`, `round_c1`, `round_c0`, with `walk` (the hole, by
+induction on the run, ending in `marks2` or `halt_end`), reusing
+`D63.parts`, `D63.front_eq` and `D63.false_mem_outs` for the CA side.
+`lake build Universality.R110D36`: 9 jobs, a second each; the module is
+additive (imports `R110D63`, imported by `Universality.lean`). The table
+literal is `utmost lean`'s output, diffed line for line.
+
