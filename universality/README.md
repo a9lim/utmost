@@ -123,6 +123,9 @@ catches encoding edge cases early.
   tables against reversible computation: garbage that passes a carry, why
   it must be a coset and is an exact vacuum at `(7, 3)` (never at a register
   length), `V37b`'s immortal sector.
+- [`near-miss.md`](near-miss.md) — One- and two-edit neighbourhoods of the
+  near-miss tables at `(12, 2)`, `(7, 3)`, `(4, 4)` and `(3, 7)` against Grill
+  Tag, the bit queue and the parity queue, on restricted inputs too: no hit.
 - [`grill/`](grill/) — Grill Tag proof notes (`lean-*.md`) and recut logs
   (`recut-*.md`, `system-4x5.md`, `system-5x4.md`, `recut-2x12.md`, `recut-7x3.md`).
 - [`3x8-tag.md`](3x8-tag.md), [`4x5.md`](4x5.md), [`14x2.md`](14x2.md) (§0–6),
