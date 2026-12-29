@@ -670,4 +670,272 @@ theorem stepO {k m : Nat} {R D : List Nat} (hk : 1 ≤ k) (hR : InL R) (hO : OI 
   rcases cases_L hR with h | h | h | h | h <;>
   rcases nx2 m D hD with g | ⟨g1, g2, g3, g | g | g | g⟩ <;> omega
 
+/-- Case 2 of the proof (`a = 5`, `s(Q) = 3k - 1`): the output is two below `s(Q)`. -/
+theorem case_5b {k m' m₁ : Nat} {R₀ D₁ D₂ : List Nat} (hk : 2 ≤ k) (hR₀ : InL R₀)
+    (hs₀ : sg R₀ + 1 ≤ 3 * k) (hE₀ : EI k R₀) (hD₁ : InL D₁) (hP₀ : Post R₀ m' D₁)
+    (hev₁ : EvB (trim ((2 + 3 * m') :: D₁)) m₁ D₂) (hD₂ : InL D₂)
+    (hP₁ : Post (trim ((2 + 3 * m') :: D₁)) m₁ D₂)
+    (hsub : ∀ X, InL X → sg X + 1 ≤ 3 * k → IH X) :
+    sg (trim ((2 + 3 * m₁) :: D₂)) + 2 ≤ 3 * k + 1 := by
+  have h21 : m' = 0 → m₁ = 1 → sg D₁ + 3 ≤ 3 * k → D₁.length + 1 = k →
+      D₂.length = 0 ∨ sg D₂ + 4 ≤ 3 * k := by
+    intro hm' hm₁ hs hl
+    subst hm' hm₁
+    have e : trim ((2 + 3 * 0) :: D₁) = 2 :: D₁ := (nxf _ _ (by omega) hD₁).2.2 (by omega)
+    have hR₁ : InL (2 :: D₁) := e ▸ (nxf _ _ (by omega) hD₁).1
+    rw [e] at hev₁
+    exact (two_one hR₁ hl (by omega) hev₁ hsub).2 hs
+  have f0 := bnd hD₁; have f2 := bnd hD₂
+  have q1 := hP₀.nil; have q2 := hP₀.odd; have q3 := hP₀.even
+  have p1 := hP₁.nil; have p2 := hP₁.odd; have p3 := hP₁.even
+  unfold EI at hE₀
+  rcases cases_L hR₀ with h | h | h | h | h <;>
+  rcases nx2 m' D₁ hD₁ with g | ⟨g1, g2, g3, g | g | g | g⟩ <;>
+  rcases nx2 m₁ D₂ hD₂ with u | ⟨u1, u2, u3, u | u | u | u⟩ <;> omega
+
+/-! ## The loop of `Gbar` -/
+
+/-- `Gbar(r, R)` for `r = 2t + 1` and `r = 2t + 2`, given that every list met satisfies the
+invariant `Inv i` (`i` = iteration) and that a call on it terminates and steps the invariant. -/
+theorem loop (Inv : Nat → List Nat → Prop)
+    (hstep : ∀ i R, Inv i R → ∃ m D, EvB R m D ∧ InL D ∧ Post R m D ∧
+      Inv (i + 1) (trim ((2 + 3 * m) :: D))) :
+    ∀ t i R, Inv i R →
+      (∃ Q', EvGB (2 * t + 1) R 0 Q' ∧ Inv (i + t) Q') ∧
+      (∃ R' m Q', Inv (i + t) R' ∧ EvB R' m Q' ∧ InL Q' ∧ Post R' m Q' ∧
+        EvGB (2 * t + 2) R (m + 1) Q') := by
+  intro t
+  induction t with
+  | zero =>
+    intro i R h
+    obtain ⟨m, D, he, hD, hP, _⟩ := hstep i R h
+    exact ⟨⟨R, evgb_one R, h⟩, ⟨R, m, D, h, he, hD, hP, evgb_two he⟩⟩
+  | succ t ih =>
+    intro i R h
+    obtain ⟨m, D, he, hD, hP, h1⟩ := hstep i R h
+    obtain ⟨⟨Q', hq, hi⟩, ⟨R', m', Q'', hi', he', hQ'', hP', hg⟩⟩ := ih (i + 1) _ h1
+    have e : i + (t + 1) = i + 1 + t := by omega
+    refine ⟨⟨Q', evgb_big (by omega) he ?_, e ▸ hi⟩,
+      ⟨R', m', Q'', e ▸ hi', he', hQ'', hP', evgb_big (by omega) he ?_⟩⟩
+    · rwa [show 2 * (t + 1) + 1 - 2 = 2 * t + 1 by omega]
+    · rwa [show 2 * (t + 1) + 2 - 2 = 2 * t + 2 by omega]
+
+/-! ## Well-founded induction on `ν` -/
+
+theorem nu_ind (C : List Nat → Prop)
+    (h : ∀ Q, (∀ R, sg R < sg Q ∨ (sg R = sg Q ∧ hd R < hd Q) → C R) → C Q) : ∀ Q, C Q := by
+  have key : ∀ n, ∀ Q, sg Q < n → C Q := by
+    intro n
+    induction n with
+    | zero => intro Q hQ; omega
+    | succ n ih =>
+      have inner : ∀ b, ∀ Q, sg Q = n → hd Q < b → C Q := by
+        intro b
+        induction b with
+        | zero => intro Q _ h; omega
+        | succ b ihb =>
+          intro Q hs hb
+          apply h
+          intro R hR
+          rcases hR with hR | ⟨hR1, hR2⟩
+          · exact ih R (by omega)
+          · exact ihb R (by omega) (by omega)
+      intro Q hQ
+      by_cases hs : sg Q < n
+      · exact ih Q hs
+      · exact inner (hd Q + 1) Q (by omega) (by omega)
+  exact fun Q => key (sg Q + 1) Q (by omega)
+
+theorem post_cons {a n : Nat} {P Q' : List Nat}
+    (ho : a % 2 = 1 → n = 0 ∧ sg Q' + 2 ≤ sg (a :: P))
+    (he : a % 2 = 0 → 1 ≤ n ∧ sg Q' + 2 ≤ 3 * (P.length + 1) ∧
+      (3 ≤ n ∨ (a % 4 = 2 ∧ 2 ≤ n) → sg Q' + 5 ≤ 3 * (P.length + 1))) : Post (a :: P) n Q' :=
+  ⟨fun h => by simp at h, fun _ h => ho h, fun _ h => he h⟩
+
+
+/-- Cases 1 and 4 of the proof: `Gbar(a, R₀)` for a head `a ≥ 3` whose calls are all `Cl`. -/
+theorem general_case {a k : Nat} {P R₀ : List Nat} (hk : P.length + 1 = k)
+    (ha3 : 3 ≤ a) (hR₀ : InL R₀) (hE₀ : EI k R₀)
+    (hbig : 3 * k + 1 ≤ sg (a :: P) ∨ (sg (a :: P) = 3 * k ∧ 6 ≤ a))
+    (hodd : a % 2 = 1 → sg (a :: P) = 3 * k + 2)
+    (hyp : ∀ R, InL R → (sg R < sg (a :: P) ∨ (sg R = sg (a :: P) ∧ hd R < a)) → IH R) :
+    ∃ n Q', EvGB a R₀ n Q' ∧ InL Q' ∧ Post (a :: P) n Q' := by
+  have hk1 : 1 ≤ k := by omega
+  have hcall : ∀ R, InL R → Cl k R → IH R := fun R hR hc =>
+    hyp R hR (by unfold Cl at hc; omega)
+  have hsub : ∀ X, InL X → sg X + 1 ≤ 3 * k → IH X := fun X hX hs =>
+    hyp X hX (Or.inl (by omega))
+  let Inv : Nat → List Nat → Prop := fun i R =>
+    InL R ∧ (i % 2 = 0 → EI k R) ∧ (i % 2 = 1 → OI k R)
+  have hstep : ∀ i R, Inv i R → ∃ m D, EvB R m D ∧ InL D ∧ Post R m D ∧
+      Inv (i + 1) (trim ((2 + 3 * m) :: D)) := by
+    intro i R ⟨hR, hEi, hOi⟩
+    have hc : Cl k R := by
+      rcases Nat.mod_two_eq_zero_or_one i with hi | hi
+      · exact ei_cl hk1 hR (hEi hi)
+      · exact oi_cl (hOi hi)
+    obtain ⟨m, D, he, hD, hPo⟩ := hcall R hR hc
+    refine ⟨m, D, he, hD, hPo, ?_⟩
+    refine ⟨(nxf _ _ (by omega) hD).1, fun hi => ?_, fun hi => ?_⟩
+    · exact stepO hk1 hR (hOi (by omega)) he hD hPo hsub
+    · exact stepE hR (hEi (by omega)) hD hPo
+  have h0 : Inv 0 R₀ := ⟨hR₀, fun _ => hE₀, fun h => by simp at h⟩
+  rcases Nat.mod_two_eq_zero_or_one a with hpar | hpar
+  · obtain ⟨t, rfl⟩ : ∃ t, a = 2 * t + 2 := ⟨a / 2 - 1, by omega⟩
+    obtain ⟨R', m, Q', ⟨hR', hEt, hOt⟩, _, hQ', hP', hg⟩ := (loop Inv hstep t 0 R₀ h0).2
+    refine ⟨m + 1, Q', hg, hQ', post_cons (fun h => by omega) (fun _ => ?_)⟩
+    simp only [Nat.zero_add] at hEt hOt
+    have fQ' := bnd hQ'
+    have p1 := hP'.nil; have p2 := hP'.odd; have p3 := hP'.even
+    unfold EI at hEt; unfold OI at hOt
+    rw [hk]
+    rcases Nat.mod_two_eq_zero_or_one t with ht | ht
+    · have := hEt ht
+      clear hEt hOt
+      rcases cases_L hR' with h|h|h|h|h <;> omega
+    · have := hOt ht
+      clear hEt hOt
+      rcases cases_L hR' with h|h|h|h|h <;> omega
+  · obtain ⟨t, rfl⟩ : ∃ t, a = 2 * t + 1 := ⟨a / 2, by omega⟩
+    obtain ⟨Q', hg, hQ', hEt, hOt⟩ := (loop Inv hstep t 0 R₀ h0).1
+    refine ⟨0, Q', hg, hQ', post_cons (fun _ => ⟨rfl, ?_⟩) (fun h => by omega)⟩
+    simp only [Nat.zero_add] at hEt hOt
+    unfold EI at hEt; unfold OI at hOt
+    have := hodd hpar
+    rcases Nat.mod_two_eq_zero_or_one t with ht | ht
+    · have := hEt ht; omega
+    · have := hOt ht; omega
+
+/-- The inductive step of the Theorem: `IH(Q)` from `IH` on every smaller `ν`. -/
+theorem main_step (Q : List Nat) (hQ : InL Q)
+    (hyp : ∀ R, InL R → (sg R < sg Q ∨ (sg R = sg Q ∧ hd R < hd Q)) → IH R) : IH Q := by
+  cases Q with
+  | nil =>
+    exact ⟨0, [], evb_nil, inL_nil, ⟨fun _ => ⟨rfl, rfl⟩, fun h => by simp at h,
+      fun h => by simp at h⟩⟩
+  | cons a P =>
+    have hP := inL_tail hQ
+    have ha1 : 1 ≤ a := (pos_cons.1 hQ.1).1
+    have fP := bnd hP
+    have cQ := cases_L hQ
+    simp only [hd, List.length_cons, List.tail_cons] at cQ
+    have hhd : hd (a :: P) = a := rfl
+    rw [hhd] at hyp
+    obtain ⟨k, hk⟩ : ∃ k, P.length + 1 = k := ⟨_, rfl⟩
+    obtain ⟨m₀, P₀, he₀, hP₀, hPo₀⟩ := hyp P hP (Or.inl (by rcases cQ with h|h|h|h|h <;> omega))
+    have hR₀ : InL (trim ((1 + 3 * m₀) :: P₀)) := (nxf _ _ (by omega) hP₀).1
+    obtain ⟨hE₀, hE₀'⟩ := base hQ hP₀ hPo₀
+    rw [hk] at hE₀ hE₀'
+    suffices hG : ∃ n Q', EvGB a (trim ((1 + 3 * m₀) :: P₀)) n Q' ∧ InL Q' ∧ Post (a :: P) n Q' by
+      obtain ⟨n, Q', hg, hQ', hPost⟩ := hG
+      exact ⟨n, Q', evb_cons he₀ hg, hQ', hPost⟩
+    generalize hR₀e : trim ((1 + 3 * m₀) :: P₀) = R₀ at hR₀ hE₀ hE₀'
+    have hk1 : 1 ≤ k := by omega
+    -- a = 1: no call
+    by_cases ha_1 : a = 1
+    · subst ha_1
+      refine ⟨0, R₀, evgb_one R₀, hR₀, post_cons (fun _ => ⟨rfl, ?_⟩) (fun h => by omega)⟩
+      rw [← hR₀e]; exact r0_bound hQ (Or.inl rfl) hP₀ hPo₀
+    -- a = 2: one call
+    by_cases ha_2 : a = 2
+    · subst ha_2
+      obtain ⟨m, D, he, hD, hPo⟩ := hyp R₀ hR₀ (by
+        unfold EI at hE₀; rcases cQ with h|h|h|h|h <;> omega)
+      refine ⟨m + 1, D, evgb_two he, hD, post_cons (fun h => by omega) (fun _ => ?_)⟩
+      have fD := bnd hD
+      have p1 := hPo.nil; have p2 := hPo.odd; have p3 := hPo.even
+      unfold EI at hE₀
+      rcases cases_L hR₀ with h|h|h|h|h <;> omega
+    by_cases ha_5 : a = 5
+    · subst ha_5
+      have hsQ : sg (5 :: P) = sg P + 3 := (sg_cons_facts 5 P).1 (Or.inr rfl)
+      have hk2 : 2 ≤ k := by rcases cQ with h|h|h|h|h <;> omega
+      have hb : sg R₀ + 2 ≤ sg (5 :: P) := hR₀e ▸ r0_bound hQ (Or.inr rfl) hP₀ hPo₀
+      by_cases hc3 : sg (5 :: P) = 3 * k
+      · -- Case 3
+        obtain ⟨m₁, D₁, he₁, hD₁, hPo₁⟩ := hyp R₀ hR₀ (Or.inl (by omega))
+        have hR₁ := (nxf (2 + 3 * m₁) D₁ (by omega) hD₁).1
+        have hs₁ := next_small hk2 hR₀ (by omega) hD₁ hPo₁
+        obtain ⟨m₂, D₂, he₂, hD₂, hPo₂⟩ := hyp _ hR₁ (Or.inl (by omega))
+        have hR₂ := (nxf (2 + 3 * m₂) D₂ (by omega) hD₂).1
+        have hs₂ := next_small hk2 hR₁ hs₁ hD₂ hPo₂
+        exact ⟨0, _, evgb_big (by omega) he₁ (evgb_big (by omega) he₂ (evgb_one _)), hR₂,
+          post_cons (fun _ => ⟨rfl, by omega⟩) (fun h => by omega)⟩
+      by_cases hc2 : sg (5 :: P) = 3 * k + 1
+      · -- Case 2
+        obtain ⟨m₁, D₁, he₁, hD₁, hPo₁⟩ := hyp R₀ hR₀ (Or.inl (by omega))
+        have hR₁ := (nxf (2 + 3 * m₁) D₁ (by omega) hD₁).1
+        have hO₁ := oi_cl (stepE hR₀ hE₀ hD₁ hPo₁)
+        unfold Cl at hO₁
+        obtain ⟨m₂, D₂, he₂, hD₂, hPo₂⟩ := hyp _ hR₁ (Or.inl (by omega))
+        have hR₂ := (nxf (2 + 3 * m₂) D₂ (by omega) hD₂).1
+        have hs₂ := case_5b hk2 hR₀ (by omega) hE₀ hD₁ hPo₁ he₂ hD₂ hPo₂
+          (fun X hX hs => hyp X hX (Or.inl (by omega)))
+        exact ⟨0, _, evgb_big (by omega) he₁ (evgb_big (by omega) he₂ (evgb_one _)), hR₂,
+          post_cons (fun _ => ⟨rfl, by omega⟩) (fun h => by omega)⟩
+      -- a = 5 with an odd class: Case 1
+      have hc : sg (5 :: P) = 3 * k + 2 := by rcases cQ with h|h|h|h|h <;> omega
+      exact general_case hk (by omega) hR₀ hE₀ (by omega) (fun _ => hc) hyp
+    exact general_case hk (by omega) hR₀ hE₀ (by rcases cQ with h|h|h|h|h <;> omega)
+      (fun h => by rcases cQ with h|h|h|h|h <;> omega) hyp
+
+/-- The Theorem: `Fbar` terminates on every `InL` list, with the output bounds. -/
+theorem fbar_total : ∀ Q, InL Q → IH Q := fun Q =>
+  nu_ind (fun Q => InL Q → IH Q) (fun Q ih hQ => main_step Q hQ (fun R hR hlt => ih R hlt hR)) Q
+
+/-- `F` terminates on every positive list. -/
+theorem ev_total {X : List Nat} (hX : Pos X) : ∃ m X', Ev X m X' := by
+  obtain ⟨m, _, hev, _, _⟩ := fbar_total (trim X) (inL_trim hX)
+  obtain ⟨X', _, h⟩ := hev X hX rfl
+  exact ⟨m, X', h⟩
+
+/-- `G` terminates from every `r :: g :: cl D` with positive entries. -/
+theorem evg_total : ∀ n r, r ≤ n → 1 ≤ r → ∀ g, 1 ≤ g → ∀ D, Pos D → ∃ m D', EvG r g D m D' := by
+  intro n
+  induction n with
+  | zero => intro r hr h1; omega
+  | succ n ih =>
+    intro r hr h1 g hg D hD
+    have hp : Pos (g :: D) := pos_cons.2 ⟨hg, hD⟩
+    by_cases r1 : r = 1
+    · subst r1; exact ⟨0, g :: D, evg_one hp⟩
+    obtain ⟨m, D', h⟩ := ev_total hp
+    by_cases r2 : r = 2
+    · subst r2; exact ⟨m + 1, D', evg_two hp h⟩
+    obtain ⟨n', D'', h'⟩ := ih (r - 2) (by omega) (by omega) (2 + 3 * m) (by omega) D' h.1
+    exact ⟨n', D'', evg_big (by omega) hp h h'⟩
+
+/-- Proposition 1: every run-length list halts or closes. -/
+theorem valid_run {e : List Nat} (hv : Valid e) :
+    (∃ e' m, Star e e' m ∧ step e' = .halt) ∨ (∃ D m, Pos D ∧ Star e (cl D) m) := by
+  induction hv with
+  | one r hr =>
+    right
+    by_cases h1 : r = 1
+    · subst h1; exact ⟨[], 0, pos_nil, .refl _⟩
+    by_cases h2 : r = 2
+    · subst h2; exact ⟨[], 1, pos_nil, .stepT rfl (.refl _)⟩
+    obtain ⟨m, D', hp, hs⟩ := evg_total (r - 2) (r - 2) (Nat.le_refl _) (by omega) 2 (by omega) []
+      pos_nil
+    refine ⟨D', m, hp, .stepF ?_ hs⟩
+    simp only [step, cl]
+    rw [if_pos (by omega)]
+  | cons r g e hr _ ih =>
+    rcases ih with ⟨e', m, hs, hh⟩ | ⟨D, m, hp, hs⟩
+    · exact Or.inl ⟨_, _, hs.cons r g, by simp [step, hh]⟩
+    · have hs' := hs.cons r g
+      by_cases hg : g + 3 * m = 0
+      · exact Or.inl ⟨_, _, hs', by simp [step, step_cl hp, hg]⟩
+      · obtain ⟨n, D', hp', hs''⟩ := evg_total r r (Nat.le_refl _) hr (g + 3 * m) (by omega) D hp
+        exact Or.inr ⟨D', 0 + n, hp', hs'.trans hs''⟩
+
+/-- The shift rule has no infinite chain on run-length lists. -/
+theorem terminates : ∀ e, Valid e → Acc Succ e := by
+  intro e hv
+  rcases valid_run hv with ⟨e', m, hs, hh⟩ | ⟨D, m, hp, hs⟩
+  · exact acc_of_star hs (acc_of_stop (Or.inr hh))
+  · exact acc_of_star hs (acc_of_stop (Or.inl (step_cl hp)))
+
+#print axioms terminates
+
 end Decidability.M4N2.Counters.NestedShift
