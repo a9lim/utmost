@@ -131,7 +131,15 @@ steps, in transients), so `Universal run6` and `Universal eventD` are
 different statements with the same intended construction. If the eventD
 lane finds `run6` easier to prove for its rows, `(3, 6)` has a detector
 for it (`R110R36 = 0RA3RA4RB1LA2LA1LB_2LA4RA4RC---2LA5RC_0LC4RA3RC5LC4RB3RB`
-by simulation; `(6, 3)` would need its own).
+by simulation, exact on every 13-cell row too, 24 rounds, bare and behind
+ether: 2,598 halts in the first `run6` round, 1,498 none; `(6, 3)` would
+need its own). The passes lane found the same link by hand
+(`rule110-passes.md`, branch `worktree-agent-ae6098846a5209be6`): a row
+ends `1^6` iff the next ends `00001` iff the one after ends `00011`, and
+"ends `00011`" implies `eventD`; at a W wall the first `eventD` is exactly
+two steps after the first `run6`, which is what `evphys.py` shows.
+`R110D36`'s `halts_iff` stays on `eventD`, the same statement as
+`R110D63`'s, so one `Universal eventD` serves both.
 
 ### 2. `(4, 4)` with the extra symbol a `1` cell (`vals 0011`)
 
@@ -162,4 +170,8 @@ is wide on the very first quiet row, not deep in the battery.
   the engine lane's restricted run (`D2 = 2LD` there) and adds `D2 = 3LD`
   and the tables whose pass writes every `1` cell as `3`, where `D2` is
   free for the right end.
+- `detsearch2.rs` (this lane's copy) skips the hit runs of a leaf with no
+  free entry left, which cannot be a candidate; on the engine lane's
+  restricted run it reproduces 26,288,846 nodes, 22,030 survivors (14,289
+  with every entry used), 0 candidates, in 215 s on 2 threads.
 
