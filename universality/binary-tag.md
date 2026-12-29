@@ -18,6 +18,9 @@ Scripts: [`scripts/bintag/`](scripts/bintag/).
 
 - Read Neary, STACS 2015 (LIPIcs 30, 649–661) and Halava–Salo,
   arXiv:2612.09469v2 (2026-12-06), both converted with `pymupdf4llm`.
+- Bench of three views and Neary's Table 1 (section 2), then the costing
+  (section 3) and the variants (section 4). Everything ran on the Mac in
+  seconds; jobe was not used (it went on hold mid-lane).
 
 ## 1. The two sources **[read]**
 
