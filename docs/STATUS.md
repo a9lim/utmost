@@ -951,7 +951,19 @@ a halt would need one more entry.
     emits at most as many data as it consumes characters, so the queue
     never grows. Ways past it: a read route with three or more data, a
     write of two characters per datum, a write of the tight 35-pair (an
-    `X` datum on it triples), or the untested leader gap `≡ 4`.
+    `X` datum on it triples), or the untested leader gap `≡ 4`. All four
+    are closed ([`rule110-grow.md`](../universality/rule110-grow.md)):
+    every within-pair separation to 560 at both opening classes gives at
+    most 2 data (the leader's class moves only in multiples of 42, so a
+    third crossing never lines up); the two-character write leaves gaps
+    of 77 or 7 that kill later data; the tight pair, once fired, wrecks
+    the tape to its left; and gap `≡ 4` leaves a ghost. A whole
+    read-and-write cycle runs exactly, with the writer recording the read
+    separation contracted by −1/5, and with evenly spaced blanks every
+    written separation has one parity, so a fixed reader sees only one
+    symbol. Left open: leader streams of period 2 or more (no source
+    known) and the `B` multiplier `Ebar + B → B~w10 Ebar A~w12`, the one
+    place data appear without a character eaten.
   - The swap layout's right end has no blank source in the clean model
     ([`rule110-blank.md`](../universality/rule110-blank.md)). In the gun's
     frame an `F` drifts toward the gun and kills it, and no `X + B`

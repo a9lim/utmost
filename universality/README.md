@@ -245,6 +245,9 @@ catches encoding edge cases early.
 - [`rule110-spacing.md`](rule110-spacing.md) — Gap-dependent chemistry:
   stable `Ebar` pairs compose, one tight pair triples a datum, and a
   remnant reads spacing mod 10 cleanly; the queue can't grow yet.
+- [`rule110-grow.md`](rule110-grow.md) — Can the spacing read grow its
+  queue? No route found: reads give at most 2 data per pair, and every
+  way to more is closed; a full read-write cycle runs exactly.
 - [`rule110-tag.md`](rule110-tag.md) — The swap layout's hard-wired tag
   route: crossing is a two-state transducer, `F` writes give one lasting
   symbol (unary), and no read from the left deletes a character.
