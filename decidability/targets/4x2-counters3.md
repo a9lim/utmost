@@ -53,3 +53,47 @@ Nothing yet.
   weak on every clean step, strict by 1 at the digit set, weak through the
   fragile eating if the fragile 1 does not reset the parse. `2 rem + [A]`
   makes the header turn strict as well. Not checked by machine yet.
+
+### 1. T10 by machine: what the LP sees [ran, hand]
+
+- **The pipeline (`counters3/cpipe.py`, `t10.py`).** Side automata are the
+  parse of §0 (11 left states, 2 right) times a window of the last cells, fed
+  to `utmost rank --sweep` through `UTMOST_RANK_SIDES` (the tool takes the
+  product with the closed set's own sides), then an LP for a level over the
+  parse features, weak on every live transition and strict on as many of the
+  needed ones as it can (Kronecker form, HiGHS; the old `lplevels.build_level`
+  ran out of patience at 9 minutes on 2,879 live transitions).
+- **No counter level over the parse sides [ran].** Windows 0,0: 27x13 sides,
+  16 sweep levels, 162 needed left, the LP makes none strict. Windows 2,3:
+  27x28 sides, 25 levels, 494 needed left, none strict, with the `ones`
+  features as well (110k variables). Lifting the baseline's 11 levels to the
+  fine sides first (`t10lift.py`; they are weak everywhere, so they carry) and
+  then the LP: 411 of 994 strict at level 12, then 0 of the remaining 583.
+- **Why [ran, hand].** A slack LP (`cpipe.slack_diag`: each live transition
+  may fail by a slack, total slack minimised, the targets strict) puts the
+  blame on the `A` walk over 0s and on `B0R`/`C1R` steps inside units, the
+  steps where the canonical level has to read a coefficient the side features
+  can't tell apart. Building the §0 level explicitly as a W per class
+  (`t10hand.py`) and checking it with `lplevels.fall` says the same thing
+  more directly: on the lifted product it fails on 526 live transitions,
+  most of them a `B` or `D` at a cell whose parse unit is not the one the
+  machine is in (the eaten fragile 1 shifts the units under the head by a
+  cell, and the class sees only the parse, not which alignment is live).
+  Rules per class for the misaligned cases (`B` at a parse-`E` cell, `C` at a
+  parse-`Z` cell, `D` at a parse-`D` cell, and `P` reset inside a solid run)
+  take it from 1,636 failures to 526.
+- **The census on real configurations [ran].** `t10phi.py` evaluates the §0
+  potential `2 rem + [A]` on real runs. On the clean counter from `A:11[0]`
+  it rises only at an overflow (by `2^k - 1`, the new top unit) and is weak
+  everywhere else. On 3,000 random starts the rises are the fragile eating
+  `A:[1]0^4 1 -> B:[0]1 0^4 1` (1,343), `B1` (513), `B0` (374), overflow `C0`
+  at the frontier (358) and `D0` (347).
+- **Overflow outside the closed set [ran, hand].** An overflow is a `C0` at
+  the right frontier. It happens outside the closed set when a fragile run is
+  still in the swept region, and no weak counter level survives it: it is
+  why the LP finds nothing strict. Fragile runs don't last (`B:[1]1010010100
+  00000000010` enters the set in 48 steps, `B:[1]1010010100001000010` in 32,
+  `B:[1]1000000001000000000010` halts in 76; `B:[1]10100101000010` makes a new
+  solid header `11` at step 27), so a level above the counter that sees the
+  fragile runs (their number, or their position under the top) is the natural
+  fix, or a larger closed set that takes in the merge.
