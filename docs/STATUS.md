@@ -314,7 +314,21 @@ By group (`4x2-holes-groups.tsv`) they are N 13, AT 35, A 11 and T 8.
     becomes `X 0 (1 0)^j 0 1 0 1` in `15 + 4j` steps without reading `X`,
     so even `k` reaches the glider next visit. Both chain bounds, like
     T20's streak and T22's nested rounds, need a description of what the
-    previous pass leaves behind. #1 and #5 return at most 4 times at 20–80 cells. #1 ranks (59
+    previous pass leaves behind. For #12 that description is now found
+    and the rest is proved by hand
+    ([`4x2-few.md`](../decidability/targets/4x2-few.md), few8 lane): each
+    pass erases one 1 at its lowest cell and changes nothing to its left,
+    and leaves no `11` between that cell and the new frontier. So #12
+    follows from one *wall lemma* (from B right of `… 0 T`, with `T`
+    free of `11` and ending `0 1`, the run reaches the 0 left of `T`,
+    enters the closed set or halts), which holds on every such `T` to 18–20
+    cells and 8,000 random ones to 400. The first of those facts needs
+    only a condition on the table (every state entered by a left move
+    moves left or halts on 0, and writes 0 if it moves right on 1, or the
+    mirror image); it holds on 30 of the 69 holes then open, #11, #12 and
+    T20 among them, and on each the tape read from its far end falls
+    lexicographically at every visit, so a chain of visits is finite once
+    passes keep returning below a fixed cell. #1 and #5 return at most 4 times at 20–80 cells. #1 ranks (59
     levels, 4.9 s) with only five visit classes exempt,
     `B:[0]011(01101010|01101101|1010101|10110101|10110110).*`; two enter
     the closed set at once, one maps to another in 74 steps without
