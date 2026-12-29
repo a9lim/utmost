@@ -42,11 +42,17 @@ def main():
         assert len(sel) == k, (len(As), As)
         lo, hi = sel[0][0], sel[-1][1]
     else:
-        ds = r.defects(p1 + 40, p2 - 40)
-        # B's merge into multi-B defects; delete whole defects totalling k B's
-        raise SystemExit('B deletion: use holesB')
+        # gun 2's B's merge into width-4 defects of four B's each (4 x 8 =
+        # 32 = 4 mod 14); k such clumps, counted from gun 2 leftward, are
+        # deleted (k = 7: 28 B's, width 0 mod 14)
+        ds = [d for d in r.defects(p1 + 40, p2 - 60) if d[2] == 4]
+        ds = ds[::-1][first:first + k]
+        assert len(ds) == k, ds
+        lo, hi = ds[-1][0], ds[0][1]
+        k = 4 * k
     s2 = cav.delete_run(s, lo + off, hi + off)
     r.x = int(s2, 2)
+    s2 = s2  # noqa
     print('deleted %d %s at %d..%d (gun frame %d..%d)' % (k, kind, lo, hi, lo - p1, hi - p1))
     for i in range(P):
         m = cav.meet(r, g1, g2)

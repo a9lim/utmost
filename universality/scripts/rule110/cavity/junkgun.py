@@ -15,8 +15,11 @@ import cav
 from hitgun import locate
 
 
+TAU0 = 0          # gun's age before the junk is written (154: its streams are established)
+
+
 def trial(rng, side, d0, d1, w0, w1, settle):
-    tau = rng.randrange(77)
+    tau = TAU0 + rng.randrange(77)
     d = rng.randint(d0, d1)
     w = rng.randint(w0, w1)
     bits = ''.join(rng.choice('01') for _ in range(w))
@@ -39,6 +42,8 @@ def main():
     side = sys.argv[3]
     d0, d1, w0, w1 = map(int, sys.argv[4:8])
     settle = int(sys.argv[8]) if len(sys.argv) > 8 else 3000
+    global TAU0
+    TAU0 = int(sys.argv[9]) if len(sys.argv) > 9 else 0
     hist = Counter()
     for sd in range(s0, s0 + n):
         rng = random.Random(7 * 10 ** 6 + sd)
