@@ -1,0 +1,11 @@
+W alone: ['00111', '01101', '10001', '10011', '10111', '11101', '11111']
+A new suffixes: []  detector fires: False
+D1 new suffixes: ['00001', '00011']  detector fires: True
+D2 new suffixes: ['00001', '00011']  detector fires: True
+C1 new suffixes: []  detector fires: False
+C2 new suffixes: []  detector fires: False
+C3 new suffixes: []  detector fires: False
+A x2 new: []  fires: False
+A x3 new: []  fires: False
+A x4 new: []  fires: False
+A x7 new: []  fires: False

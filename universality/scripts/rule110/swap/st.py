@@ -421,3 +421,46 @@ def run_items(items, T, t0=None, settle=0):
     return f, f.identify()
 
 
+
+
+def core_at(g, v, t):
+    """(start, end) of instance (g, v)'s core cells at time t."""
+    _, a, b = instance_cells(g, v, t, 0, 0)
+    return a, b
+
+
+def chain(spec, t0=None):
+    """Instances left to right from spec [(name, j, gap)]: glider `name` at
+    time-phase j (v_t = j), its core starting at least `gap` cells after the
+    previous core's end at time t0 (default max j), ethers consistent.  The
+    first instance has v_x = 0 (gap ignored)."""
+    t0 = max(j for n, j, g in spec) if t0 is None else t0
+    items = []
+    prev_end = None
+    lp = None
+    for name, j, gap in spec:
+        G = LIB[name]
+        if not items:
+            v = (j, 0)
+        else:
+            x = prev_end + gap - 400
+            while True:
+                if (x + 4 * j) % 14 == lp % 14:
+                    a, b = core_at(G, (j, x), t0)
+                    if a >= prev_end + gap:
+                        break
+                x += 1
+            v = (j, x)
+        items.append((name, v))
+        a, b = core_at(G, v, t0)
+        prev_end = max(a, b)
+        lp = (v[1] + 4 * v[0] + G.width) % 14
+    return items, t0
+
+
+def kAE(vA, vE):
+    """Cook-style phase k in Z/6 of an Ebar at vE against an A at vA:
+    psi = 2 dt - 3 dx = 10 + 14 k (mod 84) for adjacent A | Ebar; crossing
+    for k in {0, 1, 4, 5}, absorbed (E2) for k in {2, 3}."""
+    psi = (2 * (vE[0] - vA[0]) - 3 * (vE[1] - vA[1])) % 84
+    return psi
