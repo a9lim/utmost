@@ -122,3 +122,31 @@ gaps (`t26muchk.py`), no failure. An LP over head-gap features found its shape
 r'` goes to `strip3 (F 1 r')`, which has 2 cells fewer unless the pass reaches the blank
 end, and an output that reached the end starts with a gap of at least 4 (`-4 + 8 < 8`,
 `4 + 2 < 8`).
+
+## 4. T26 closed: `BlocksBatch`, `Decidability.M4N2.Blocks.T26` [lean]
+
+The exemption is `C:.*[0]1.*` (`C` on a 0 with a 1 to its right, the start of every left-pass
+token): rank of 4 levels over 109 x 17 learnt sides in 0.4 s, and the marked classes say exactly
+"`C`, head 0, right side starting with 1" (checked by `decide`). Kernel check of the emitted part
+alone 31 s / 6.2 GB; the whole module 36 s / 6.3 GB peak; axioms `[propext, Quot.sound]`.
+
+The proof, in the order of the module:
+
+- `lpass`: the left pass as a function `tr` on the left list, in continuation form: if every
+  outcome `L` of `tr l` reaches the right pass `Br (0 :: 0 :: L) R`, then `Cl l (1 :: R)`. The
+  trick that makes it compositional: `tr` records what is left behind `B` *after* the right pass
+  has crossed everything the left pass wrote, since crossing `1` prepends `0` and crossing a
+  block `1 1 0 1` prepends `0 0 1 0` (the block is unchanged by a bounce; a passed 1 becomes 0).
+- `rpass`: the right pass `rp` over arbitrary cells; `rp_len`: it ends at the frontier or at
+  least one cell short of where it began. So `qall` is an induction on the cells beyond the last
+  turn, ending at `front_any`.
+- `tr_tol`: on gaps, `tr (tol (a :: g))` is `Fc 0 a g` (the `F` of section 3), proved by
+  structural recursion on `g` with `p` generalized.
+- `mu_step`, `mu_fc`, `cells_fc`: the measure, by hand (section 3's argument; `F` adds at most 4
+  cells, so the `2 :: r` case closes with room).
+- `front_base`: the base points `1 :: 3^k ++ []` and `1 :: 3^k ++ [2]` are marked, via a set of
+  7 left classes closed under reading a gap 3 (`inS_f3`, `inS_marked`, by `decide`).
+
+Nothing in it is specific to the learnt closed set except `front_base`'s class set and the
+exemption's shape, so the same skeleton should carry T3, T16 and T25 if their bounces have
+token passes of the same kind.
