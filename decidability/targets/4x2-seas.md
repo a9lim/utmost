@@ -16,7 +16,8 @@ Route: the exempt rank as `utmost rank --exempt ... --lean` emits it, and `hE` p
 a frontier map and an induction, as `Docket/CounterB.lean` does for its exempt state.
 
 Marks: [ran] measured, [hand] by inspection or argument, [read], [lean], [open], [dead].
-Scratch: `/private/tmp/claude-501/s/108434598446/scratchpad/seas/`.
+Scripts named below are in `../docket4x2/seas/` (`sim.py` is the shared simulator; each runs
+from that directory).
 
 ## Collatz watch
 
@@ -156,7 +157,10 @@ pushes the far junk out two cells at each far bounce. Not a potential: `|r|` alo
 counts of the parse's tokens by kind (LP infeasible, `s4lp.py`, `s4lp2.py`; the cores are
 cycles of the closed bouncer and token aliasing), nor `(|r|, b)` lexicographic between far
 bounces (`0101 → 1111`). What's left is a measure that sees positions, perhaps the far junk's
-own parse read from the far end. Once one is found, the proof is the S1 pattern: the cluster
+own parse read from the far end. Also dead: the index of the first unparsable remainder in a
+greedy parse of the whole word (`s4stuck.py`): the rewrite shifts the alignment
+(`100001`: `100 | 001` stuck at 3, then `11001` parses `1100 | 1` and has no stuck at all).
+Once one is found, the proof is the S1 pattern: the cluster
 cycle and the units as `run` equations, the passes by induction over the unit list, the map,
 then induction on the measure.
 
