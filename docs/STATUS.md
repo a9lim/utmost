@@ -368,9 +368,23 @@ a halt would need one more entry.
       a power of two is a D0L system on at most `2P²` states, so it is
       decidable. So is every `V37b` program with a power-of-two period and a
       mean other than 2.
-  - What stays open is mean 2 at `(3, 7)`, where a construction would look
-    like a signal machine, and programs whose period is not a power of two,
-    with irrational growth.
+  - `V37b` at mean 2, where a construction would have looked like a signal
+    machine, is retired as a route
+    ([`v37b-mean2.md`](../universality/v37b-mean2.md)).
+    - The stream is one region's orbit under a fixed bijection of the
+      lattice. At mean 2 that bijection is a shear on every lift, and a run
+      that never ends needs a single growth rate `c ≥ 0` (hand; all 15,599
+      runs with unequal rates ended).
+    - With one rate, `H = (u + β)² − 2cx + ε` is invariant (checked in
+      exact rationals at 15,000 points). The region is `{H > 0}` up to
+      finitely many whole orbits.
+    - Signals exist (moving dipoles), but each keeps its `H` level forever,
+      so two that meet pass or halt the run. Nothing annihilates, reflects
+      or gates.
+    - A sketch says mean 2 decides itself by running to an explicit point;
+      the written proof is open.
+  - What stays open is programs whose period is not a power of two, with
+    irrational growth.
 - **`(4, 4)`** ([`4x4-design.md`](../universality/4x4-design.md),
   [`4x4-3x5.md`](../universality/4x4-3x5.md),
   [`ipq44-core.md`](../universality/ipq44-core.md),

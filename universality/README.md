@@ -162,9 +162,12 @@ catches encoding edge cases early.
 - [`v37b-medium.md`](v37b-medium.md) — `V37b` and the four `(7, 3)` systems
   as media: differences are transported and never multiply (a free gas), and
   with a power-of-two period or integer growth the carry is finite, so those
-  programs are D0L systems on finitely many states and decidable. Open: mean
-  2 at `(3, 7)` (a Burgers-like kicked shear) at period 8 and up, and
+  programs are D0L systems on finitely many states and decidable. Open:
   irrational growth at odd periods.
+- [`v37b-mean2.md`](v37b-mean2.md) — `V37b` at mean 2: the stream is one
+  region's orbit under a lattice bijection that is a shear, with an exact
+  quadratic invariant per sector, so signals (moving dipoles) keep their
+  levels and only pass or halt. Retires mean 2 as a route to `(3, 7)`.
 - [`ipq44-core.md`](ipq44-core.md) — `IPQ44`'s system, the one every
   register-driven `(4, 4)` table runs, as a self-describing tag system: a
   queue is the word of its next `n` commands' reads, and each turnover maps
