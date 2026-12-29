@@ -28,11 +28,20 @@ otherwise does what `R110F` does (`H6.round`, `H6.halts_round`). On words
 that end in `1` (a *wall*) and have at least three cells, that is
 `halts_iff`: it halts iff some row ends `1 0 1`.
 
-`Universal E` is the statement this machine needs from the cellular
+`H4.machine`, the table
+
+`---1RA2RB---_3LD2RA2RC2RC_2LD2RA1RC1RA_0RA1LD2LD---`
+
+(`R110H4`), does the same at `(4, 4)` with a fourth symbol in place of the
+two states: a pass that ends after `0 1` writes the new wall as `3`, and the
+next pass halts if it reads that `3` after `1 1`, which happens exactly when
+the marked row ended `1 0 1` (`H4.halts_iff`, same statement).
+
+`Universal E` is the statement these machines need from the cellular
 automaton side: a computable encoding of every binary Turing machine with
 its input as such a word, with `M` halting iff some later row satisfies
-`E`. `H6.witness` turns `Universal ends101` into a `UniformUTMWitness` at
-`(6, 3)`. Whether Rule 110 has such an encoding is open;
+`E`. `H6.witness` and `H4.witness` turn `Universal ends101` into a
+`UniformUTMWitness` at `(6, 3)` and at `(4, 4)`. Whether Rule 110 has such an encoding is open;
 `universality/rule110-halt.md` has what is known about it and why `ends101`
 is the event (a wall ends `1 0 1` exactly when it has left the period-3
 wall class, which it cannot re-enter).
@@ -254,70 +263,66 @@ def sym : Bool → Fin 3
   | false => ⟨1, by omega⟩
   | true => ⟨2, by omega⟩
 
-theorem sym_ne_blank (r : Bool) : sym r ≠ blank 3 := by cases r <;> decide
-
-/-- The pass to the right, for any table with `R110F`'s pass entries. -/
-theorem pass {m : Nat} (M : TM m 3) (q : PS → Fin m)
-    (hpass : ∀ s r, M.trans (q s) (sym r) = .step (sym (s.out r)) .R (q (s.next r)))
-    (x : List Bool) : ∀ (s : PS) (L R : List (Fin 3)),
-    Reaches M (.running (q s) (Tape.atR L (x.map sym ++ R)))
-      (.running (q (fin s x)) (Tape.atR ((outs s x).reverse.map sym ++ L) R)) := by
+/-- The pass to the right, for any table with `R110F`'s pass entries on
+    cells written by `e`. -/
+theorem pass {m n : Nat} [NeZero n] (M : TM m n) (e : Bool → Fin n) (q : PS → Fin m)
+    (hpass : ∀ s r, M.trans (q s) (e r) = .step (e (s.out r)) .R (q (s.next r)))
+    (x : List Bool) : ∀ (s : PS) (L R : List (Fin n)),
+    Reaches M (.running (q s) (Tape.atR L (x.map e ++ R)))
+      (.running (q (fin s x)) (Tape.atR ((outs s x).reverse.map e ++ L) R)) := by
   induction x with
   | nil => intro s L R; exact Reaches.refl M _
   | cons r rs ih =>
     intro s L R
     refine (Reaches.atR_right M (hpass s r) L _).trans ?_
-    have := ih (s.next r) (sym (s.out r) :: L) R
+    have := ih (s.next r) (e (s.out r) :: L) R
     simpa [outs, fin, List.map_append] using this
 
 /-- The walk back to the left end and the turn into `A`, from a tape whose
     left end has no blank stored or one. -/
-theorem home {m : Nat} (M : TM m 3) (qD qA : Fin m)
-    (hD : ∀ r, M.trans qD (sym r) = .step (sym r) .L qD)
-    (hDb : M.trans qD (blank 3) = .step (blank 3) .R qA)
-    (xs : List Bool) (L R : List (Fin 3)) (hL : L = [] ∨ L = [blank 3]) :
-    Reaches M (.running qD (Tape.atL (xs.reverse.map sym ++ L) R))
-      (.running qA (Tape.atR [blank 3] (xs.map sym ++ R))) := by
-  have hloop : (xs.reverse.map sym).all (M.loops .L qD) = true := by
+theorem home {m n : Nat} [NeZero n] (M : TM m n) (e : Bool → Fin n) (qD qA : Fin m)
+    (hD : ∀ r, M.trans qD (e r) = .step (e r) .L qD)
+    (hDb : M.trans qD (blank n) = .step (blank n) .R qA)
+    (xs : List Bool) (L R : List (Fin n)) (hL : L = [] ∨ L = [blank n]) :
+    Reaches M (.running qD (Tape.atL (xs.reverse.map e ++ L) R))
+      (.running qA (Tape.atR [blank n] (xs.map e ++ R))) := by
+  have hloop : (xs.reverse.map e).all (M.loops .L qD) = true := by
     rw [List.all_eq_true]
     intro a ha
     obtain ⟨r, -, rfl⟩ := List.mem_map.mp ha
     simp [TM.loops, hD r]
-  have hw : ∀ r, M.write qD (sym r) = sym r := fun r => by simp [TM.write, hD r]
+  have hw : ∀ r, M.write qD (e r) = e r := fun r => by simp [TM.write, hD r]
   refine (Reaches.sweepL M qD _ hloop L R).trans ?_
-  have hend : Tape.atL L (xs.map sym ++ R) = Tape.atR [] (blank 3 :: (xs.map sym ++ R)) := by
+  have hend : Tape.atL L (xs.map e ++ R) = Tape.atR [] (blank n :: (xs.map e ++ R)) := by
     rcases hL with rfl | rfl <;> rfl
-  have hmap : (xs.reverse.map sym).reverse.map (M.write qD) = xs.map sym := by
+  have hmap : (xs.reverse.map e).reverse.map (M.write qD) = xs.map e := by
     simp [List.map_reverse, Function.comp_def, hw]
   rw [hmap, hend]
   exact Reaches.atR_right M hDb [] _
 
-theorem tape_ofList (l : List (Fin 3)) : Tape.ofList l = Tape.atR [] l := by
+theorem tape_ofList {n : Nat} [NeZero n] (l : List (Fin n)) : Tape.ofList l = Tape.atR [] l := by
   cases l <;> rfl
 
-/-- The start and the end of a round differ, so a round takes at least one
-    step. -/
-theorem round_ne {m : Nat} (qA : Fin m) (x : List Bool) (L : List (Fin 3)) :
-    (Config.running qA (Tape.atR L (x.map sym)) : Config m 3) ≠
-      .running qA (Tape.atR [blank 3] ((next x).map sym)) := by
-  intro h
-  injection h with _ ht
-  have hr := congrArg Tape.right ht
-  have hh := congrArg Tape.head ht
-  cases x with
-  | nil => exact sym_ne_blank false hh.symm
-  | cons r rs =>
-    have hl := congrArg List.length hr
-    have h1 : (Tape.atR L ((r :: rs).map sym)).right.length = rs.length := by
-      simp only [Tape.atR, List.map_cons, List.tail_cons, List.length_map]
-    have h2 : (Tape.atR [blank 3] ((next (r :: rs)).map sym)).right.length = rs.length + 1 := by
-      simp only [Tape.atR, List.length_tail, List.length_map, length_next, List.length_cons]
-      omega
+/-- A round lengthens the row by one cell, so it is at least one step. -/
+theorem round_iter {m n : Nat} [NeZero n] {M : TM m n} {q q' : Fin m} {L L' l l' : List (Fin n)}
+    (h : Reaches M (.running q (Tape.atR L l)) (.running q' (Tape.atR L' l')))
+    (hl : l ≠ []) (hlen : l'.length = l.length + 1) :
+    ∃ k, 0 < k ∧ iter (step M) k (.running q (Tape.atR L l)) = .running q' (Tape.atR L' l') := by
+  cases l with
+  | nil => exact absurd rfl hl
+  | cons a l =>
+    refine Reaches.iter_pos_of_ne h ?_
+    intro he
+    injection he with _ ht
+    have hr := congrArg (fun t => t.right.length) ht
+    simp only [Tape.atR, List.tail_cons, List.length_tail] at hr
+    simp only [List.length_cons] at hlen
     omega
 
-theorem iter_pos_of_reaches {m : Nat} {M : TM m 3} {c c' : Config m 3}
-    (h : Reaches M c c') (hne : c ≠ c') : ∃ k, 0 < k ∧ iter (step M) k c = c' :=
-  Reaches.iter_pos_of_ne h hne
+theorem step_atR_nil_halt {m n : Nat} [NeZero n] (M : TM m n) {q : Fin m}
+    (h : M.trans q (blank n) = .halt) (L : List (Fin n)) :
+    (step M (.running q (Tape.atR L []))).isHalted = true := by
+  simp [step, Tape.atR, h, Config.isHalted]
 
 end R110
 
@@ -368,11 +373,11 @@ theorem hDb : machine.trans 3 (blank 3) = .step (blank 3) .R (q .a) := rfl
 theorem round (x : List Bool) (L : List (Fin 3)) (hL : L = [] ∨ L = [blank 3]) :
     Reaches machine (.running (q .a) (Tape.atR L (x.map sym)))
       (.running (q .a) (Tape.atR [blank 3] ((next x).map sym))) := by
-  have h1 := pass machine q hpass x .a L []
+  have h1 := pass machine sym q hpass x .a L []
   rw [List.append_nil] at h1
   refine h1.trans ?_
   refine (Reaches.atR_nil_left machine (hturn (fin .a x)) _).trans ?_
-  have h3 := home machine 3 (q .a) hD hDb (outs .a x) L [sym ((fin .a x).out false)] hL
+  have h3 := home machine sym 3 (q .a) hD hDb (outs .a x) L [sym ((fin .a x).out false)] hL
   rw [next_eq, List.map_append]
   exact h3
 
@@ -454,7 +459,7 @@ theorem pass_wall (y : List Bool) (a b : Bool) (L : List (Fin 3)) :
         (Tape.atR ([sym ((((fin .a y).next a).next b).out true),
           sym (((fin .a y).next a).out b), sym ((fin .a y).out a)] ++
           (outs .a y).reverse.map sym ++ L) [])) := by
-  have h := pass machine q hpass (y ++ [a, b, true]) .a L []
+  have h := pass machine sym q hpass (y ++ [a, b, true]) .a L []
   rw [List.append_nil] at h
   simpa [outs_append, fin_append, outs, fin, List.reverse_append] using h
 
@@ -472,7 +477,7 @@ theorem round (y : List Bool) (a b : Bool) (hab : (a && !b) = false) (L : List (
     have hC : ((s.next a).next true).next true = .c := by cases s <;> cases a <;> rfl
     rw [hC]
     refine (Reaches.atR_nil_left machine (q := q .c) (q' := qD) (w := sym true) rfl _).trans ?_
-    have h3 := home machine qD (q .a) hD hDb
+    have h3 := home machine sym qD (q .a) hD hDb
       (outs .a y ++ [s.out a, (s.next a).out true, ((s.next a).next true).out true])
       L [sym true] hL
     simpa [outs, fin, hC, List.reverse_append, List.map_append] using h3
@@ -486,7 +491,7 @@ theorem round (y : List Bool) (a b : Bool) (hab : (a && !b) = false) (L : List (
     simp only [PS.next_false, PS.a_out, List.cons_append]
     refine (Reaches.atL_left machine (q := qE) (q' := qF) (a := sym true) (w := sym true) rfl _ _).trans ?_
     refine (Reaches.atL_left machine (q := qF) (q' := qD) (a := sym false) (w := sym false) rfl _ _).trans ?_
-    have h3 := home machine qD (q .a) hD hDb (outs .a y ++ [s.out false]) L
+    have h3 := home machine sym qD (q .a) hD hDb (outs .a y ++ [s.out false]) L
       [sym false, sym true, sym true] hL
     simpa [outs, fin, List.reverse_append, List.map_append] using h3
 
@@ -526,7 +531,7 @@ theorem halts_iff (x : List Bool) (hx : Valid x) :
     exact absurd hc (by simp [Config.isHalted])
   · rintro x c ⟨⟨y, a, b, rfl⟩, L, hL, rfl⟩ he
     rw [ends101_wall] at he
-    obtain ⟨k, hk, hit⟩ := Reaches.iter_pos_of_ne (round y a b he L hL) (round_ne _ _ _)
+    obtain ⟨k, hk, hit⟩ := round_iter (round y a b he L hL) (by simp) (by simp [length_next])
     exact ⟨k, hk, by rw [hit]; exact ⟨Valid.next ⟨y, a, b, rfl⟩, [blank 3], .inr rfl, rfl⟩⟩
 
 /-- `R110H6` is a uniform standard UTM at `(6, 3)` if Rule 110 is universal
@@ -537,5 +542,199 @@ def witness (h : Universal ends101) : UniformUTMWitness machine where
   correct M q t := (halts_iff _ (h.valid M q t)).trans (h.correct M q t)
 
 end R110.H6
+
+/-! ## `R110H4`: halt one round after a row ends `1 0 1` -/
+
+namespace R110.H4
+
+open R110
+
+/-- Standard-format TM (4, 4): `---1RA2RB---_3LD2RA2RC2RC_2LD2RA1RC1RA_0RA1LD2LD---` -/
+def machine : TM 4 4 where
+  trans q s := match q.val, s.val with
+  | 0, 1 => .step ⟨1, by omega⟩ .R ⟨0, by omega⟩
+  | 0, 2 => .step ⟨2, by omega⟩ .R ⟨1, by omega⟩
+  | 1, 0 => .step ⟨3, by omega⟩ .L ⟨3, by omega⟩
+  | 1, 1 => .step ⟨2, by omega⟩ .R ⟨0, by omega⟩
+  | 1, 2 => .step ⟨2, by omega⟩ .R ⟨2, by omega⟩
+  | 1, 3 => .step ⟨2, by omega⟩ .R ⟨2, by omega⟩
+  | 2, 0 => .step ⟨2, by omega⟩ .L ⟨3, by omega⟩
+  | 2, 1 => .step ⟨2, by omega⟩ .R ⟨0, by omega⟩
+  | 2, 2 => .step ⟨1, by omega⟩ .R ⟨2, by omega⟩
+  | 2, 3 => .step ⟨1, by omega⟩ .R ⟨0, by omega⟩
+  | 3, 0 => .step ⟨0, by omega⟩ .R ⟨0, by omega⟩
+  | 3, 1 => .step ⟨1, by omega⟩ .L ⟨3, by omega⟩
+  | 3, 2 => .step ⟨2, by omega⟩ .L ⟨3, by omega⟩
+  | _, _ => .halt
+
+/-- A cell: `1` for a `0`, `2` for a `1`. -/
+def sym4 : Bool → Fin 4
+  | false => ⟨1, by omega⟩
+  | true => ⟨2, by omega⟩
+
+/-- A marked wall, a `1` cell: `B` writes it on the blank past the row when
+    the row ended `0 1`. -/
+abbrev mark : Fin 4 := 3
+
+def q : PS → Fin 4
+  | .a => 0
+  | .b => 1
+  | .c => 2
+
+abbrev qD : Fin 4 := 3
+
+theorem hpass (s : PS) (r : Bool) :
+    machine.trans (q s) (sym4 r) = .step (sym4 (s.out r)) .R (q (s.next r)) := by
+  cases s <;> cases r <;> rfl
+
+theorem hD (r : Bool) : machine.trans qD (sym4 r) = .step (sym4 r) .L qD := by
+  cases r <;> rfl
+
+theorem hDb : machine.trans qD (blank 4) = .step (blank 4) .R (q .a) := rfl
+
+theorem pass_wall (y : List Bool) (a b : Bool) (L : List (Fin 4)) :
+    Reaches machine (.running (q .a) (Tape.atR L ((y ++ [a, b, true]).map sym4)))
+      (.running (q (((fin .a y).next a).next b |>.next true))
+        (Tape.atR ([sym4 ((((fin .a y).next a).next b).out true),
+          sym4 (((fin .a y).next a).out b), sym4 ((fin .a y).out a)] ++
+          (outs .a y).reverse.map sym4 ++ L) [])) := by
+  have h := pass machine sym4 q hpass (y ++ [a, b, true]) .a L []
+  rw [List.append_nil] at h
+  simpa [outs_append, fin_append, outs, fin, List.reverse_append] using h
+
+/-- A round on a row ending `1 1`, as in `R110F`. -/
+theorem round_c (y : List Bool) (a : Bool) (L : List (Fin 4)) (hL : L = [] ∨ L = [blank 4]) :
+    Reaches machine (.running (q .a) (Tape.atR L ((y ++ [a, true, true]).map sym4)))
+      (.running (q .a) (Tape.atR [blank 4] ((next (y ++ [a, true, true])).map sym4))) := by
+  refine (pass_wall y a true L).trans ?_
+  rw [next_eq, outs_append, fin_append]
+  generalize fin .a y = s
+  have hC : ((s.next a).next true).next true = .c := by cases s <;> cases a <;> rfl
+  rw [hC]
+  refine (Reaches.atR_nil_left machine (q := q .c) (q' := qD) (w := sym4 true) rfl _).trans ?_
+  have h3 := home machine sym4 qD (q .a) hD hDb
+    (outs .a y ++ [s.out a, (s.next a).out true, ((s.next a).next true).out true])
+    L [sym4 true] hL
+  simpa [outs, fin, hC, List.reverse_append, List.map_append] using h3
+
+/-- The next row after one ending `0 0 1` ends `0 1 1`. -/
+theorem next_b (y : List Bool) :
+    next (y ++ [false, false, true]) = (outs .a y ++ [(fin .a y).out false]) ++ [false, true, true] := by
+  rw [next_eq, outs_append, fin_append]
+  simp [outs, fin]
+
+/-- A round on a row ending `0 0 1`: the pass ends in `B`, which marks the
+    new wall. -/
+theorem round_b (y : List Bool) (L : List (Fin 4)) (hL : L = [] ∨ L = [blank 4]) :
+    Reaches machine (.running (q .a) (Tape.atR L ((y ++ [false, false, true]).map sym4)))
+      (.running (q .a) (Tape.atR [blank 4]
+        ((outs .a y ++ [(fin .a y).out false]).map sym4 ++ [sym4 false, sym4 true, mark]))) := by
+  refine (pass_wall y false false L).trans ?_
+  generalize fin .a y = s
+  simp only [PS.next_false, PS.a_next_true, PS.a_out]
+  refine (Reaches.atR_nil_left machine (q := q .b) (q' := qD) (w := mark) rfl _).trans ?_
+  have h3 := home machine sym4 qD (q .a) hD hDb (outs .a y ++ [s.out false, false, true]) L
+    [mark] hL
+  simpa [List.reverse_append, List.map_append] using h3
+
+/-- A round on a row ending `0 1 1` with its wall marked: `B` reads the
+    mark and writes a plain `1`, and the pass ends as in `R110F`. -/
+theorem round_m (y : List Bool) (L : List (Fin 4)) (hL : L = [] ∨ L = [blank 4]) :
+    Reaches machine (.running (q .a) (Tape.atR L (y.map sym4 ++ [sym4 false, sym4 true, mark])))
+      (.running (q .a) (Tape.atR [blank 4] ((next (y ++ [false, true, true])).map sym4))) := by
+  have h1 := pass machine sym4 q hpass (y ++ [false, true]) .a L [mark]
+  rw [show (y ++ [false, true]).map sym4 ++ [mark] = y.map sym4 ++ [sym4 false, sym4 true, mark]
+    by simp] at h1
+  have hf : fin .a (y ++ [false, true]) = .b := by rw [fin_append]; simp [fin]
+  rw [hf] at h1
+  refine h1.trans ?_
+  refine (Reaches.atR_right machine (q := q .b) (q' := q .c) (a := mark) (w := sym4 true)
+    rfl _ _).trans ?_
+  refine (Reaches.atR_nil_left machine (q := q .c) (q' := qD) (w := sym4 true) rfl _).trans ?_
+  have h3 := home machine sym4 qD (q .a) hD hDb (outs .a (y ++ [false, true]) ++ [true]) L
+    [sym4 true] hL
+  have hn : next (y ++ [false, true, true]) = outs .a (y ++ [false, true]) ++ [true, true] := by
+    rw [next_eq, show y ++ [false, true, true] = (y ++ [false, true]) ++ [true] by simp,
+      outs_append, fin_append (y ++ [false, true]) [true], hf]
+    simp [outs, fin]
+  rw [hn]
+  simpa [List.reverse_append, List.map_append] using h3
+
+/-- A row ending `1 0 1` halts in the next round: the pass ends in `B`, which
+    marks the new wall; the new row ends `1 1 1`, so the next pass reads the
+    mark in `C`, which writes a `0` and halts in `A` on the blank past it. -/
+theorem halts_round (y : List Bool) (L : List (Fin 4)) (hL : L = [] ∨ L = [blank 4]) :
+    Halts machine (.running (q .a) (Tape.atR L ((y ++ [true, false, true]).map sym4))) := by
+  refine (pass_wall y true false L).halts_of ?_
+  generalize fin .a y = s
+  simp only [PS.next_false, PS.a_next_true, PS.a_out, PS.next_true_out_false]
+  refine (Reaches.atR_nil_left machine (q := q .b) (q' := qD) (w := mark) rfl _).halts_of ?_
+  have h3 := home machine sym4 qD (q .a) hD hDb (outs .a y ++ [s.out true, true, true]) L
+    [mark] hL
+  have e : (outs .a y ++ [s.out true, true, true]).reverse.map sym4 ++ L =
+      [sym4 true, sym4 true, sym4 (s.out true)] ++ (outs .a y).reverse.map sym4 ++ L := by simp
+  rw [e] at h3
+  refine (h3.trans (pass machine sym4 q hpass (outs .a y ++ [s.out true, true, true]) .a
+    [blank 4] [mark])).halts_of ?_
+  have hf : fin .a (outs .a y ++ [s.out true, true, true]) = .c := by rw [fin_append]; simp [fin]
+  rw [hf]
+  refine (Reaches.atR_right machine (q := q .c) (q' := q .a) (a := mark) (w := sym4 false)
+    rfl _ _).halts_of ?_
+  exact ⟨1, step_atR_nil_halt machine (q := q .a) rfl _⟩
+
+/-- How the machine stands at the start of a round: state `A` on the first
+    cell of a row with a wall, nothing or one blank stored to the left, and
+    the wall marked only if the row ends `0 1 1` (the last row ended
+    `0 0 1`). -/
+def Rel (x : List Bool) (c : Config 4 4) : Prop :=
+  Valid x ∧ ∃ L, (L = [] ∨ L = [blank 4]) ∧
+    (c = .running (q .a) (Tape.atR L (x.map sym4)) ∨
+      ∃ y, x = y ++ [false, true, true] ∧
+        c = .running (q .a) (Tape.atR L (y.map sym4 ++ [sym4 false, sym4 true, mark])))
+
+/-- On a row with a wall: the machine halts iff some row ends `1 0 1`. -/
+theorem halts_iff (x : List Bool) (hx : Valid x) :
+    HaltsFrom machine (q .a) (Tape.ofList (x.map sym4)) ↔
+      ∃ k, ends101 (iter R110.next k x) = true := by
+  unfold HaltsFrom
+  rw [halts_iff_iter, tape_ofList]
+  refine halts_iff_of_simulation R110.next (step machine) ends101 Config.isHalted Rel
+    (isHalted_step machine) ?_ ?_ ?_ ⟨hx, [], .inl rfl, .inl rfl⟩
+  · rintro x c ⟨hx, L, hL, rfl | ⟨z, rfl, rfl⟩⟩ he
+    · obtain ⟨y, a, b, rfl⟩ := hx
+      rw [ends101_wall] at he
+      have ha : a = true := by cases a <;> simp_all
+      have hb : b = false := by cases b <;> simp_all
+      subst ha hb
+      exact (halts_iff_iter machine _).mp (halts_round y L hL)
+    · rw [ends101_wall] at he
+      exact absurd he (by decide)
+  · rintro x c ⟨-, L, -, rfl | ⟨z, -, rfl⟩⟩ hc <;> exact absurd hc (by simp [Config.isHalted])
+  · rintro x c ⟨hx, L, hL, rfl | ⟨z, rfl, rfl⟩⟩ he
+    · obtain ⟨y, a, b, rfl⟩ := hx
+      rw [ends101_wall] at he
+      cases b with
+      | true =>
+        obtain ⟨k, hk, hit⟩ := round_iter (round_c y a L hL) (by simp) (by simp [length_next])
+        exact ⟨k, hk, by
+          rw [hit]; exact ⟨Valid.next ⟨y, a, true, rfl⟩, [blank 4], .inr rfl, .inl rfl⟩⟩
+      | false =>
+        have ha : a = false := by cases a <;> simp_all
+        subst ha
+        obtain ⟨k, hk, hit⟩ := round_iter (round_b y L hL) (by simp) (by simp [length_outs])
+        exact ⟨k, hk, by
+          rw [hit]
+          exact ⟨Valid.next ⟨y, false, false, rfl⟩, [blank 4], .inr rfl, .inr ⟨_, next_b y, rfl⟩⟩⟩
+    · obtain ⟨k, hk, hit⟩ := round_iter (round_m z L hL) (by simp) (by simp [length_next])
+      exact ⟨k, hk, by rw [hit]; exact ⟨hx.next, [blank 4], .inr rfl, .inl rfl⟩⟩
+
+/-- `R110H4` is a uniform standard UTM at `(4, 4)` if Rule 110 is universal
+    from finite configurations with the halting event `ends101`. -/
+def witness (h : Universal ends101) : UniformUTMWitness machine where
+  startState := q .a
+  encodeTape M q t := Tape.ofList ((h.encode M q t).map sym4)
+  correct M q t := (halts_iff _ (h.valid M q t)).trans (h.correct M q t)
+
+end R110.H4
 
 end Utmost

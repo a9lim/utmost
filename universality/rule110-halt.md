@@ -164,3 +164,92 @@ event (an `F` moving left from the tape's left end) is not that; a
 halting signal has to cross the table stream to the wall, and Cook's
 leaders absorb the right-moving acceptors and rejectors by design, so the
 channel would be new. **[open]**
+
+## Lean: `lean/Universality/R110.lean` [lean]
+
+Imported by `lean/Universality.lean`; `lake build Universality.R110` is a
+few seconds incremental, the whole `Universality` library 123 jobs, 17 s
+wall on the M5 Max. Zero `sorry`; every declaration below depends on
+`propext` and `Quot.sound` only (`#print axioms`), and the witnesses are
+computable.
+
+- **The model.** `R110.rule l c r := (c && !l) || (c != r)` (`rule_table`
+  checks it against Wolfram's 110); `R110.next x := windows false false x`
+  is one step on a finite row over a 0 background, the row on cells
+  `0 .. n-1` going to the row on `-1 .. n-1`. `getD_next` is the cell-wise
+  spec (cell `j` of `next x` is the rule on cells `j-2, j-1, j` of `x`,
+  zero outside).
+- **The pass.** `PS` (`a b c`), `PS.out`, `PS.next`, `outs`, `fin`, and
+  `next_eq : next x = outs .a x ++ [(fin .a x).out false]`: the sweep's
+  transducer computes the next row. `Valid x` (ends in `1`, at least three
+  cells) is preserved (`Valid.next`).
+- **`R110F` exact.** `F.round`: from state `A` on the first cell of
+  `x.map sym` (nothing or one blank stored left), the machine reaches
+  `A` on the first cell of `(next x).map sym`, for every `x`.
+  `F.simulates`: after `n + 1` rounds from `Tape.ofList (x.map sym)` the tape
+  holds `next^(n+1) x`. `F.never_halts`.
+- **`R110H6` (6, 3) and `R110H4` (4, 4).** `H6.halts_iff`, `H4.halts_iff`:
+  for `Valid x`, the machine halts from `A` on `Tape.ofList (x.map sym)` iff
+  `∃ k, ends101 (next^k x)`. H4's simulation relation carries the mark:
+  the wall is `3` exactly when the row ends `0 1 1` after a row that ended
+  `0 0 1`; `round_b` writes it, `round_m` clears it, `halts_round` halts in
+  the round after a row ending `1 0 1` at `(A, 0)`.
+- **The interface.**
+
+      structure R110.Universal (E : List Bool → Bool) where
+        encode : ∀ {m}, TM m 2 → Fin m → Tape 2 → List Bool
+        valid : ∀ {m} M q t, Valid (encode M q t)
+        correct : ∀ {m} M q t,
+          (∃ k, E (iter R110.next k (encode M q t)) = true) ↔ HaltsFrom M q t
+
+  and `H6.witness`, `H4.witness : Universal ends101 → UniformUTMWitness`.
+  `valid` is there because the unused `---` entries are read on rows
+  without a wall: `(A, 0)` is a halt in both tables, and a row ending `0`
+  reaches it.
+
+## What `Universal ends101` needs, after the wall lane [hand]
+
+The wall lane (`rule110-wall.md` §6) finds that nothing moving right crosses
+tape data, and that the acceptor/rejector `A`s are absorbed by leaders,
+which they could not cross anyway. Cook's halting event happens at the
+tape's left end, so with today's gliders it cannot reach the wall at all,
+P3 or ether class. The wall lane also finds that the right side needs an
+autonomous engine (a stationary `E` gun), which does not yet exist; the
+engine's wall class decides between `(6, 3)`/`(4, 4)` (a `P3` wall) and
+`(8, 3)` (ether class). A `P3` wall wants a period-9 neighbour (`bg9`),
+which ether eats at about 0.44 cells a step, so an engine built from ether
+gives the ether class.
+
+So the halting part is blocked by the same missing object as the right
+side, plus a channel from the halt to the wall. One way around gliders,
+untried: the machine's pass carries information rightward at unbounded
+speed, so a halting mark made in the row could reach the wall within a
+round. But the row has no marks, and a mark the machine places (a spare
+symbol riding on a tape glider) costs a doubled set of pass states per
+carried bit, since the pass shifts every cell one place per round. That is
+far past `(4, 4)`. **[open, speculation]**
+
+## Kernel-checking Cook's construction for one program (plan)
+
+- **Bitsets in the kernel [ran].** `stepN x := (x ^^^ (x &&& (x >>> 1))) |||
+  (x ^^^ (x <<< 1))` (bit 0 the wall, higher bits further left) is Rule
+  110 on a `Nat`, and the kernel's GMP-backed `Nat` operations make it fast:
+  `decide +kernel` checks 3000 steps from one cell in 0.3 s and 12000 in
+  0.7 s, `propext` only. A single 100000-step term ran past 900 MB (the
+  kernel keeps every intermediate literal) and was killed, so long runs
+  go in chunks of about `10^4` steps with intermediate literals as
+  certificates. Evaluating `R110.next` on lists in the kernel is about
+  1000× slower (a 200-cell row for 300 steps: 6 s).
+- **Bridge [open].** `toNat (next x) = stepN (toNat x)` (big-endian, last
+  cell at bit 0), by `Nat.eq_of_testBit_eq` and `getD_next`; perhaps 100
+  lines. With it every bitset fact is a fact about `R110.next`.
+- **Gadgets.** Ether and glider periods and each collision Cook uses, as
+  `decide +kernel` on a window wide enough for the light cone (width plus
+  twice the steps).
+- **Locality.** Radius 1: cells farther than `t` from a difference are equal
+  after `t` steps. A configuration of ether, gadgets and ether then evolves
+  gadget by gadget while the light cones stay apart.
+- **One program.** Induction on cyclic tag steps, each a fixed list of
+  collisions, periodic in the table. On Cook's periodic background this is
+  all within reach. For finite configurations it also needs the engines
+  (wall lane §6, left lane), which are the open part.
