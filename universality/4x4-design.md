@@ -299,3 +299,69 @@ it pays only when the return crosses few kinds. Rule 110 crosses two.
 symbols, `(3, 7)` (21 entries), and runs `IPQ44`'s open system there, which
 is no better than the 20-instruction `(3, 7)` tables already known. `PQ54`'s
 returns differentiate, so they can't be folded at all. **[hand]**
+
+## 5. Question 2: one sweep a round [hand, read]
+
+At `(4, 4)` a round of one sweep and a plain return is a fixed shape. The
+return costs four entries (two bit passes, one `x` pass or the halt, the
+turn), and the other twelve are a three-state sequential transducer that
+can stop early (turn into the return mid-word), grow the far end by a chain
+of at most three cells, and erase only at an end. Three `(4, 4)` tables
+here have exactly this shape, and they are the three candidates the cell
+has:
+
+| table | transducer | system | status |
+|---|---|---|---|
+| `IPQ44` | `A B` prefix XOR, `D` delete mode | integrating parity queue on ais523's register | open (`4x4-3x5.md`) |
+| `R110H4` | `A B C` Rule 110 pass | Rule 110, halt on `1 0 1` | vacuous: every row ends `1 0 1` (`rule110-engine.md` 1) |
+| `M4N4` (`Decidability/Collatz/M4N4.lean`) | ternary halving, erasing at the start | `3x+1` | Collatz-hard |
+
+What the shape allows, system by system:
+
+- **Cyclic tag or a parity queue with a register.** Section 2: the delete
+  is `x`, fourteen entries are forced, and the system is `IPQ44`'s.
+- **Neary's binary tag.** Under a register the deletion is free, but a
+  period needs three command kinds (`binary-tag.md` 3.1). Here the command
+  is the transducer's state at the gap, two states, so a third kind is a
+  third state at the gap, and the delete then has no state. The costs that
+  retired it apply at `(4, 4)` unchanged.
+- **Generalized Collatz maps.** A sequential transducer multiplies by `a`
+  in base `k` with about `a` carry states, so three states give maps
+  `n ↦ (a_i n + b_i)/k` with `a_i <= 3` or so. Conway's and Kurtz–Simon's
+  universal maps need many distinct multipliers (one prime per register),
+  far past three carry states. No universal map in reach, though `M4N4`
+  shows the class is not decidable by anything known.
+- **Cellular automata.** Rule 110's pass is the cheapest (three states),
+  and on finite rows it now needs a halting event read on an ether-class
+  wall, which costs `(8, 3)` in the cheapest detector known. Small CAs
+  proved universal on a quiescent background have 9 or more states
+  (`no-shuttle.md` 0), far past three symbols.
+- **Growth.** The no-shuttle lane's point that growth is bounded per round
+  holds here as a count: at most three cells a round from the chains, and
+  shrinking only by a neutral cell or at an end. A system whose round grows
+  by a data-dependent word of unbounded length (a tag system's appendant)
+  has to be spread over rounds by a program, and the program is the
+  register, which brings back section 2.
+
+## 6. Question 3: 18 entries at `(6, 3)` and `(3, 6)` [hand]
+
+- **`(6, 3)`.** Three symbols leave no `x`, so the gap, end mark and popped
+  cells are blanks or bits. `register-transfer.md` 2.1 counts `PQ54`'s
+  layout in three symbols at nine states, and the best three-symbol
+  register table, `FH73` (`(7, 3)`, 21 entries), is one short of a halt.
+  `(6, 3)` has 18, four short of the 22 jobs that table needs. The only
+  18-entry table that ran something possibly universal was `R110H6`, and its
+  event is vacuous now.
+- **`(3, 6)`.** The three-state tables at `(3, 7)` that run a known system
+  (`T37PQ`, the Grill Tag and bit queue recuts) are 21 entries and one
+  short of a halt, so `(3, 6)` is also four short. Merging `PQ54`'s five
+  states into three needs a phase on every symbol a merged state crosses
+  in both directions, which is seven symbols or more. Merging the `(4, 5)`'s
+  four states into three loses `D`'s five jobs (`4x4-3x5.md` 5). The phase
+  fold of section 4 is the one merge that worked, and only for a return
+  over two symbol kinds.
+- **The job count.** `PQ54`'s system needs 19 jobs with `IDQ1`'s tokens
+  (section 1.1), so no recut of a known parity-queue table reaches 18 at
+  any shape, whatever symbols carry. An 18-entry design needs a system
+  cheaper than the parity queue, which section 5 didn't find for one-sweep
+  rounds either.
