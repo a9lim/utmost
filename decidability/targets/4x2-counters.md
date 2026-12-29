@@ -216,6 +216,62 @@ do patterns that pin only a prefix by the head and take anything past it
 without digits on the left: 21 to 83 transitions left), which give a
 far-end reader the parses of the prefix.
 
+**The other two sources, and the rest, on jobe** [ran]
+(`~/scratch/counters`; jobe's `~/Work/utmost` at `e59f11b` has no
+`--refine` in `utmost rank`, so the sweeps run this branch's `src/` built
+under `~/scratch/counters/bin-src`):
+
+- The 53 machines of the 41 d sides and the 12 fast walks, `(1.)*` and
+  `(.1)*` on either side (four tries, 20 s each), four of them through all
+  34 tries of the first list: **0 of 53**. That fits section 2: the d sides
+  are not counters.
+- The 12 fast walks with their own digit blocks (`100|001`, `101|011`,
+  `101`, `011`, `001`, `100`, `110`, `01|1`, `10|1`, `11|0`, `1|00`, `1.`,
+  `.1`, on the right, the left, both; 54 tries, 15 s each): 0 on the two
+  that finished (`1LA0LB_1LC0RD_1LA---_0RB1RD`,
+  `1LA0LB_0LC0RD_0RA---_0RB1RD`, 827 s each), stopped there. Their counters
+  run over an arbitrary input `Y` under the digits (`4x2-macro.md`, Collatz
+  watch), which is the far-end problem below in its strongest form.
+- The other 153 holes, `(1.)*` and `(.1)*` (four tries, 20 s): see the end
+  of this section.
+
+**The three left, and why the digit patterns miss them** [ran, hand]:
+
+- `---1LB_0LC0RA_0RD1LA_1LC1RD`: from `B:[0](10)^k 1` a counter with
+  three-cell digits `110` (0) and `111` (1), low digit at the head, then
+  the fuel: the right half is `(11.)^j 111 (10)^m 1`, and an overflow makes
+  one more digit from one `10` of fuel. Every sampled configuration halts
+  (closed set empty). No rank with `(11.)*`, `(11.)*(10)*1` on the right,
+  digits on both sides (5x11 side states, 202 transitions left), any of the
+  grid, or shapes `2:2` to `4:2` with a million conflicts: 70 class
+  transitions stay without a strict level in every try with the right
+  digits alone.
+- `---1LB_1LC0RA_0RD0LA_1LA1RD`: the same with digits `101`/`111`, right
+  half `(1.1)^j (01)^m`. Same outcome.
+- `1LA0LB_1LC---_0RD1RD_0LA0RC`: a countdown. Left half `11 (0.)^j`, digits
+  `01` (1) and `00` (0), the high digit at the wall, low digits worked at
+  the head with a workspace of 1s on the right; a nonempty closed set (12 of
+  32 classes). With `11(0.)*`, `1*(0.)*`, `1*(.0)*` on the left 27 to 37
+  transitions stay.
+
+What the side automata of a pattern see is whether the whole half-tape,
+up to its far end, lies in the language, and in which phase: one wrong cell
+far away sends the half to the dead state and the digits by the head are
+lost. The two-cell counters that pass have nothing past their digits, or
+anything past them matches; these three have fuel, a wall or a workspace
+next to the digits, and every configuration where that part is off is read
+as dead. A side automaton that reads the digits from the head outward, up to
+the first cell that breaks them, is what they seem to need; the closed set's
+learnt automata and `--refine` give only far-end readers (`src/pattern.rs`,
+`side`: the smallest automaton, reading from the far end). A weighted level
+could carry the three phases itself (dimension 6 for a three-cell binary
+digit); `--shapes 6:2`, `4:2,5:2,6:2` with no refinement stop at the first
+level, the solver's 50,000 conflicts for a first level running out. Nor
+do patterns that pin only a prefix by the head and take anything past it
+(`.*[.](11.)*111(10)*1.*`, `.*[.](11.)*111.*`, `.*[.](11.)*0.*`, with and
+without digits on the left: 21 to 83 transitions left), which give a
+far-end reader the parses of the prefix.
+
 On jobe (`~/scratch/counters`, booked in NOW.md): the same sweep, 20 s a
 try, over the 53 machines of the other two sources (the 41 of category d
 and the 12 fast walks), four shards. Note: jobe's `~/Work/utmost`
