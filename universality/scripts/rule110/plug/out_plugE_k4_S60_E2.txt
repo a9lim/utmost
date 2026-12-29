@@ -1,0 +1,25 @@
+  fire je=13 gapE=44 arrival t=127 at ?w1, fire t=2390
+  fire je=13 gapE=128 arrival t=595 at C2(0, 3), fire t=1856
+  fire je=14 gapE=128 arrival t=566 at ?w3, fire t=1821
+  fire je=14 gapE=198 arrival t=1058 at D1(2, 3), fire t=2864
+k=4 S=60 E2: 210 placements: {'kept': 69, 'leak': 124, 'fire': 17}
+   arriving at ?w1          {'fire': 2, 'leak': 6, 'kept': 4}
+   arriving at ?w3          {'fire': 8, 'kept': 10, 'leak': 26}
+   arriving at ?w7          {'leak': 10, 'fire': 2, 'kept': 2}
+   arriving at ?w9          {'kept': 6, 'fire': 1}
+   arriving at C1(0, 23)    {'kept': 9, 'leak': 9}
+   arriving at C1(0, 9)     {'leak': 10, 'kept': 10}
+   arriving at C2(0, 17)    {'leak': 2, 'fire': 1}
+   arriving at C2(0, 3)     {'leak': 1, 'fire': 1}
+   arriving at D1(0, 11)    {'kept': 6, 'leak': 6}
+   arriving at D1(1, 7)     {'leak': 6, 'kept': 2}
+   arriving at D1(2, 3)     {'kept': 6, 'fire': 2}
+   arriving at D1(3, 13)    {'leak': 8}
+   arriving at D1(4, 9)     {'leak': 10, 'kept': 2}
+   arriving at Ebar         {'kept': 4, 'leak': 14}
+   arriving at F(0, 1)      {'leak': 2, 'kept': 2}
+   arriving at F(0, 15)     {'leak': 4}
+   arriving at F(1, 11)     {'kept': 4}
+   arriving at F(1, 25)     {'leak': 4}
+   arriving at F(2, 21)     {'leak': 4}
+   arriving at F(2, 7)      {'kept': 2, 'leak': 2}

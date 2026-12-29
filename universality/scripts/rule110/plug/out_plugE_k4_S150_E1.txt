@@ -1,0 +1,82 @@
+control fire: None
+  fire je=0 gapE=30 arrival t=33 at ?w9, fire t=549
+  fire je=0 gapE=324 arrival t=1473 at C1(0, 23), fire t=3909
+  fire je=0 gapE=338 arrival t=1521 at C1(0, 9), fire t=4098
+  fire je=0 gapE=422 arrival t=2373 at D1(4, 9), fire t=6156
+  fire je=0 gapE=464 arrival t=2463 at D1(4, 9), fire t=6254
+  fire je=1 gapE=44 arrival t=124 at C1(0, 23), fire t=759
+  fire je=1 gapE=226 arrival t=1177 at D1(3, 13), fire t=3519
+  fire je=1 gapE=310 arrival t=1459 at C1(0, 23), fire t=3874
+  fire je=2 gapE=44 arrival t=110 at C1(0, 23), fire t=724
+  fire je=2 gapE=114 arrival t=443 at ?w7, fire t=2936
+  fire je=2 gapE=156 arrival t=1025 at D1(4, 9), fire t=3034
+  fire je=2 gapE=198 arrival t=1115 at D1(4, 9), fire t=3132
+  fire je=2 gapE=310 arrival t=1445 at C1(0, 23), fire t=3839
+  fire je=2 gapE=324 arrival t=1493 at C1(0, 9), fire t=4119
+  fire je=3 gapE=44 arrival t=96 at C1(0, 23), fire t=689
+  fire je=3 gapE=254 arrival t=1224 at ?w3, fire t=4840
+  fire je=3 gapE=310 arrival t=1431 at ?w9, fire t=3804
+  fire je=4 gapE=44 arrival t=82 at C1(0, 23), fire t=654
+  fire je=4 gapE=310 arrival t=1417 at ?w9, fire t=3769
+  fire je=4 gapE=338 arrival t=1522 at C1(0, 23), fire t=4014
+  fire je=5 gapE=30 arrival t=68 at C1(0, 23), fire t=619
+  fire je=5 gapE=44 arrival t=116 at C1(0, 9), fire t=808
+  fire je=5 gapE=296 arrival t=1403 at C2(0, 3), fire t=3734
+  fire je=5 gapE=324 arrival t=1508 at C1(0, 23), fire t=3979
+  fire je=5 gapE=394 arrival t=1841 at ?w7, fire t=6191
+  fire je=5 gapE=436 arrival t=2423 at D1(4, 9), fire t=6289
+  fire je=6 gapE=30 arrival t=54 at C1(0, 23), fire t=584
+  fire je=6 gapE=296 arrival t=1389 at C2(0, 3), fire t=3699
+  fire je=6 gapE=324 arrival t=1494 at C1(0, 23), fire t=3944
+  fire je=7 gapE=30 arrival t=40 at ?w9, fire t=549
+  fire je=7 gapE=58 arrival t=145 at C1(0, 23), fire t=794
+  fire je=7 gapE=296 arrival t=1375 at C2(0, 3), fire t=3664
+  fire je=7 gapE=324 arrival t=1480 at C1(0, 23), fire t=3909
+  fire je=8 gapE=44 arrival t=131 at C1(0, 23), fire t=759
+  fire je=8 gapE=100 arrival t=386 at F(2, 7), fire t=1712
+  fire je=8 gapE=310 arrival t=1466 at C1(0, 23), fire t=3874
+  fire je=8 gapE=324 arrival t=1514 at C1(0, 9), fire t=4063
+  fire je=9 gapE=44 arrival t=117 at C1(0, 23), fire t=724
+  fire je=9 gapE=310 arrival t=1452 at C1(0, 23), fire t=3839
+  fire je=10 gapE=44 arrival t=103 at C1(0, 23), fire t=689
+  fire je=10 gapE=310 arrival t=1438 at ?w9, fire t=3804
+  fire je=10 gapE=338 arrival t=1543 at C1(0, 23), fire t=4049
+  fire je=11 gapE=44 arrival t=89 at C1(0, 23), fire t=654
+  fire je=11 gapE=310 arrival t=1424 at ?w9, fire t=3769
+  fire je=11 gapE=338 arrival t=1529 at C1(0, 23), fire t=4014
+  fire je=11 gapE=394 arrival t=1784 at F(2, 7), fire t=4967
+  fire je=12 gapE=30 arrival t=75 at C1(0, 23), fire t=619
+  fire je=12 gapE=44 arrival t=123 at C1(0, 9), fire t=808
+  fire je=12 gapE=128 arrival t=975 at D1(4, 9), fire t=2866
+  fire je=12 gapE=170 arrival t=1065 at D1(4, 9), fire t=2964
+  fire je=12 gapE=212 arrival t=1155 at D1(4, 9), fire t=3062
+  fire je=12 gapE=296 arrival t=1410 at C2(0, 3), fire t=3734
+  fire je=12 gapE=324 arrival t=1515 at C1(0, 23), fire t=3979
+  fire je=13 gapE=30 arrival t=61 at C1(0, 23), fire t=584
+  fire je=13 gapE=296 arrival t=1396 at C2(0, 3), fire t=3699
+  fire je=13 gapE=324 arrival t=1501 at C1(0, 23), fire t=3944
+  fire je=14 gapE=30 arrival t=47 at C1(0, 23), fire t=549
+  fire je=14 gapE=44 arrival t=95 at C1(0, 9), fire t=829
+  fire je=14 gapE=296 arrival t=1382 at C2(0, 3), fire t=3664
+  fire je=14 gapE=324 arrival t=1487 at C1(0, 23), fire t=3909
+k=4 S=150 E1: 480 placements: {'fire': 60, 'leak': 331, 'kept': 89}
+   arriving at ?w1          {'leak': 10, 'kept': 2}
+   arriving at ?w3          {'kept': 15, 'leak': 23, 'fire': 1}
+   arriving at ?w7          {'leak': 12, 'fire': 2}
+   arriving at ?w9          {'fire': 6, 'leak': 6}
+   arriving at C1(0, 23)    {'leak': 14, 'fire': 28, 'kept': 14}
+   arriving at C1(0, 9)     {'leak': 38, 'fire': 6, 'kept': 12}
+   arriving at C2(0, 17)    {'leak': 17, 'kept': 3}
+   arriving at C2(0, 3)     {'leak': 6, 'kept': 7, 'fire': 6}
+   arriving at D1(0, 11)    {'leak': 35}
+   arriving at D1(1, 7)     {'leak': 32, 'kept': 3}
+   arriving at D1(2, 3)     {'leak': 31, 'kept': 4}
+   arriving at D1(3, 13)    {'leak': 30, 'kept': 3, 'fire': 1}
+   arriving at D1(4, 9)     {'fire': 8, 'leak': 16, 'kept': 11}
+   arriving at Ebar         {'leak': 18}
+   arriving at F(0, 1)      {'leak': 8, 'kept': 2}
+   arriving at F(0, 15)     {'leak': 8, 'kept': 2}
+   arriving at F(1, 11)     {'leak': 8, 'kept': 2}
+   arriving at F(1, 25)     {'leak': 6, 'kept': 4}
+   arriving at F(2, 21)     {'leak': 10}
+   arriving at F(2, 7)      {'kept': 5, 'leak': 3, 'fire': 2}

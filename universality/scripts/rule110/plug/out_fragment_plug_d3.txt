@@ -1,0 +1,8 @@
+word [2, 2, 2, 2, 2, 5, 5] vectors [(1, 72), (1, 72), (1, 72), (1, 72), (1, 72), (1, 58), (1, 86)]
+alignment r=0 turn gaps [2, 2, 2, 2, 2, 5, 5]: predicted leaks, leak at step 438
+alignment r=1 turn gaps [2, 2, 2, 2, 5, 5, 2]: predicted leaks, leak at step 438
+alignment r=2 turn gaps [2, 2, 2, 5, 5, 2, 2]: predicted leaks, leak at step 438
+alignment r=3 turn gaps [2, 2, 5, 5, 2, 2, 2]: predicted plugged, dark
+alignment r=4 turn gaps [2, 5, 5, 2, 2, 2, 2]: predicted leaks, leak at step 431
+alignment r=5 turn gaps [5, 5, 2, 2, 2, 2, 2]: predicted leaks, leak at step 452
+alignment r=6 turn gaps [5, 2, 2, 2, 2, 2, 5]: predicted leaks, leak at step 459

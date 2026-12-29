@@ -1,0 +1,13 @@
+k=0 S=150 D1 n= 0 (n mod 7 = 0): fire 0 of 20
+k=0 S=150 D1 n= 1 (n mod 7 = 1): fire 0 of 20
+k=0 S=150 D1 n= 2 (n mod 7 = 2): fire 0 of 20
+k=0 S=150 D1 n= 3 (n mod 7 = 3): fire 0 of 20
+k=0 S=150 D1 n= 4 (n mod 7 = 4): fire 0 of 20
+k=0 S=150 D1 n= 5 (n mod 7 = 5): fire 0 of 20
+k=0 S=150 D1 n= 6 (n mod 7 = 6): fire 0 of 20
+k=0 S=150 D1 n= 7 (n mod 7 = 0): fire 0 of 20
+k=0 S=150 D1 n= 8 (n mod 7 = 1): fire 0 of 20
+k=0 S=150 D1 n= 9 (n mod 7 = 2): fire 0 of 20
+k=0 S=150 D1 n=10 (n mod 7 = 3): fire 0 of 20
+k=0 S=150 D1 n=11 (n mod 7 = 4): fire 0 of 20
+k=0 S=150 D1 n=12 (n mod 7 = 5): fire 0 of 20
