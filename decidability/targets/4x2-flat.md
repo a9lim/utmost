@@ -104,3 +104,31 @@ with no extension outside N; g = 3 minus the level is then a Descent count.
 Next try: compute Q2, Q3, Q4 by abstract regular model checking (forward
 images of DFAs over configuration words, widened by merging states with the
 same k-step future), then read side automata off the DFAs.
+
+### 3. Cheap routes to `hE`, tried on all 68 and dead [ran]
+
+- **Quick-halting exemptions (H3's route).** `hsx.py` on the 25 N/T machines
+  that rank (the aside lane ran it on its 43): every frontier pattern of up to
+  6 known cells whose configurations halt within 100 steps without reading a
+  free cell, exempt on the left, right or both. No machine ranks (fewest class
+  transitions left: 9 for `0LA1LB_1RC1LA_1RD0RB_1LB---`). [dead]
+- **Settling exemptions** (`hsx2.py`): the same, with entering the evtc set
+  counted as settling (patterns `.*u[x]v` and `u[x]v.*` matched on known
+  cells), windows of up to 8 cells and 400 steps, on 17 near misses. No rank;
+  the larger product automata leave more transitions. [dead]
+- **Window Descent** (`desc/desc_gen.py`, generic `Utmost/Descent.lean` check
+  in Python): side automata = the evtc patterns tracked exactly (a trie for
+  exact halves, a suffix window for `.*u`) times windows `Win(K, J)`, `K + J`
+  up to 4, marked = frontier outside N. Every one of the 68 has a bad
+  component (`dg_batch.out`). [dead at these sizes]
+- **Is the count of remaining visits regular?** For kind 2, `f(u, q, s, v)`,
+  the number of extensions left before N or a halt, tabulated exactly on all
+  `u`, `v` up to 11 and 7 cells (`ftab.c`): 16, 34, 69, 93 distinct rows for
+  `u` of 6, 8, 10, 11 cells and linear rank 16, 34, 56, 73. Neither the
+  Myhill-Nerode count nor the rational rank settles, so no exact level exists
+  over finite side automata or as a rational series: any certificate for kind
+  2 has to overestimate, like H2's in the frontier lane. [ran]
+- **The right end alone does not bound it.** Tracking the last `K` cells
+  exactly and letting the left part re-enter in phase D or C at will
+  (`block.py`), kind 2 extends forever for every `K` up to 8: the bound of 3
+  comes from what the left part can send back, not from the right end. [ran]
