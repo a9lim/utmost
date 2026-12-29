@@ -19,7 +19,8 @@ Root of the Lake target `NestedBatch`: the family `1LA0LB_?LC0RD_?LA---_0RB1RD` 
   translated cycler (`CORE = 1^6 0^7 1 0^3 1 0^2 1^3`) that never reads its left context, so the
   decider stops on the rank's closed set or a frontier visit in the cycler family, and
   `NestedAT2.decided_of_stops` decides the machine given that every frontier orbit stops
-  (`NestedAT2.Stops`, a statement about the word map alone), which is open.
+  (`NestedAT2.Stops`, a statement about the word map alone). That statement has a proof on
+  paper, not yet in Lean (`decidability/targets/4x2-nested-counter.md`, "AT2 lane").
 The modules are in the repository, under `Decidability/M4N2/Counters/`; the theorems of the
 two closed holes are listed in `decidability/data/4x2-nested-proved.tsv`.
 -/
