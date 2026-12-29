@@ -729,7 +729,8 @@ a halt would need one more entry.
 [`rule110-eventd.md`](../universality/rule110-eventd.md),
 [`rule110-cook.md`](../universality/rule110-cook.md),
 [`rule110-program.md`](../universality/rule110-program.md),
-[`rule110-supply.md`](../universality/rule110-supply.md))
+[`rule110-supply.md`](../universality/rule110-supply.md),
+[`rule110-literature.md`](../universality/rule110-literature.md))
 
 `Universality/R110.lean` proves that `R110F`, a `(4, 3)` table, runs Rule
 110 exactly on finite rows.
@@ -799,6 +800,15 @@ a halt would need one more entry.
       period 3 or 4 within 31 cells, or 5 to 8 within 27, and no mover with
       speed in (−20/77, 0) within 24. Random bound states (8,000) and seeds
       near the gun (4,000) give period 1 or 2.
+    - The published literature doesn't get past it
+      ([`rule110-literature.md`](../universality/rule110-literature.md)).
+      Cook's gun and its `Ebar`-escorted forms are the only guns, and the
+      escorted ones are period 2 (11,000 docked runs). In the complete
+      binary atlas an `A` crosses only `G` and four phases of `Ebar`; the
+      missing published gliders `H` and `Bhat` let no `A` through. A de
+      Bruijn search finds no structure of any width at the slow-window
+      periods below 29. Open: slow gliders at period 29 and up, and a
+      stationary gun, which nobody has searched for.
 - **`ends101` is false.** The older hypothesis `Universal ends101`, for the
   `R110H6` and `R110H4` tables, fails: a period-3 wall cannot stay period-3
   for ever ([`rule110-engine.md`](../universality/rule110-engine.md) §1).

@@ -230,5 +230,15 @@ catches encoding edge cases early.
   two-state ends: `R110D122` at `(12, 2)` in Lean
   (`lean/Universality/R110D122.lean`); `(2, 12)` forced out by hand (the
   trailing run carries no flag).
+- [`rule110-source.md`](rule110-source.md),
+  [`rule110-program.md`](rule110-program.md),
+  [`rule110-supply.md`](rule110-supply.md) — Supply for a lit wall: which
+  `A` streams a parked `C2` plugs (classes mod 84), converters of the
+  front's stream, why gun-borne payloads settle to period 2, and SAT
+  bounds on period-3 objects in the gun's frame.
+- [`rule110-literature.md`](rule110-literature.md) — The published guns,
+  gliders and collision atlases read against the supply barrier: nothing
+  gets around it; `H` and `Bhat` added to the collision model; no slow
+  glider of period below 29 (de Bruijn search).
 - [`scripts/README.md`](scripts/README.md) — Python invariant checks and
   scratch interpreters.
