@@ -116,3 +116,13 @@ pristine gun stream is `gamma = 0` and the source lane's gap class is
   (154). The 154 are all dead guns with free `E`-family gliders drifting
   at `8/1155` against the old gun frame (`nearlook.py`; ten followed to
   40,000 steps). No live gun of period 3 or more.
+- **Nothing ahead of the gun modulates it [ran]** (`supply/ahead.py`,
+  every phase, gaps 0–340, 8,000 steps). The one cavity-shaped dressing
+  is an `Ebar` ahead: each of the gun's `B`s crosses it and kicks an `A2`
+  back into the gun's front (wall lane's `Ebar + B -> B' Ebar A2`), so the
+  gun would be driven by its own reflected output. It kills the gun in all
+  150 placements. So do `E1`, `E2`, `E3`, `F`, `D1`, `D2`, `C1`, `C2`,
+  `C3` (744 runs between the two batches, no `A`s left behind the gun at
+  the end). `G1` ahead leaves the gun running and its stream pristine
+  (`k = 2`; the `G^n` grows, as the wall lane found), and a `Bbar` ahead
+  is absorbed (gun-frame period 1). No live gun with a changed stream.
