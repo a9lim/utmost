@@ -652,7 +652,8 @@ y3+1, …)` takes the first cell of `1011` and leaves `011` as a token.
 
 | `--stars 8` with | nodes | edges | open | restarts | validate | `utmost ltg` |
 |---|---|---|---|---|---|---|
-| depth 2, ≤ 40 nodes | 12 | 48 | 0 | 10 | 0 / 3,600 | 34 left |
+| depth 2, spilling stars allowed | 12 | 48 | 0 | 10 | 0 / 3,600 | 34 left |
+| depth 2, ≤ 40 nodes | 40 (cap) | 115 | 3 | 9 | 0 / 12,000 | 46 left |
 | depth 2, ≤ 150 nodes | 150 (cap) | 319 | 0 | 13 | 0 / 7,500 | 147 left |
 | depth 2, ≤ 400, 400 restarts | 400 (cap) | 813 | 0 | 235 | 0 / 8,000 | LP over 60 s |
 | `--fold 4`, ≤ 400 | 400 (cap) | 745 | 87 | 250 | 0 | — |
@@ -663,8 +664,8 @@ refused (`parses`); even then it runs into the restart limit.
 Why it doesn't settle: the cells between the head and a star grow without bound, e.g. `… {…}
 1 0 1 0 1 0 1 0 0 0 0 0 0 0 B {1011|11} …`. `generalize` stretches the window to keep the
 star, so every length becomes a node. Once a node cap is hit, the "take any fit" fallback
-spills stars and the pumps come back. On the 40-node graph, the pump spills `N1`'s right star
-into `N6`'s tail. At 150 nodes, the left tail gains two 1s a round, both through capped fits.
+spills stars and the pumps come back. The 12-node graph, built before exits were barred from
+spilling stars, pumped exactly there: `e11` put `N1`'s right star into `N6`'s tail counts. At 150 nodes, the left tail gains two 1s a round, both through capped fits.
 
 What's left for this route, in order:
 1. Keep the region between the head and a star bounded: fold it into the star (as tokens) or
