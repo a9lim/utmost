@@ -26,9 +26,11 @@ cargo run --release -- rank '0LA1LB_1RC0LA_1RB0RD_0RB---' --sweep --exempt 'ABCD
 
 unchanged. **Open:** `hE`, that every exempt configuration reaches the closed set or halts.
 By the sweep structure that is the same as every left visit ending (returning, escaping, or
-gliding); by the lex fall of `4x2-scounters.md` section 1 it is the same as the growth of each
-visit (the number of times its last 1 moves deeper) being finite. The census of
-`4x2-m4.md` section 2 finds every visit of up to 32 cells has growth at most 6.
+gliding); by the lex fall of `4x2-scounters.md` section 1 a visit is infinite only if its
+growth (the number of times its last 1 moves deeper) is, so it is the same as every visit of
+unbounded growth being the glider. The census of
+`4x2-m4.md` section 2 finds every visit of up to 33 cells has growth at most 6, and section 5
+reduces the growth to far frames (a frame over `1 1 0^a 1` at the last 1), each worth at most two.
 -/
 
 namespace Decidability.M4N2.Counters.M4
