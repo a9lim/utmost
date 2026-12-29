@@ -730,4 +730,99 @@ theorem clean : ∀ B, HaltsFrom machine 2 (Turn [] (1 :: B)) := by
   · exact iha _ (ha ▸ h) _ B' rfl rfl
   · exact ihb _ (hb ▸ h2) B' (h1.trans ha) rfl
 
+
+/-! ## Startup and the decider -/
+
+theorem turns (J I : List Sym) : HaltsFrom machine 2 (Turn J I) := turn_halts clean J I
+
+theorem msts (b : Bool) (J Y : List Sym) : HaltsFrom machine 2 (mst b J Y) :=
+  march_sound b J Y (turns _ _)
+
+/-- Where a `00` step leaves `C`: three 1s to its right. -/
+theorem post (l : List Sym) (h : Sym) (R : List Sym) : HaltsFrom machine 2 ⟨l, h, 1 :: 1 :: 1 :: R⟩ := by
+  rcases sym_cases h with rfl | rfl
+  · match R with
+    | [] => exact reach (n := 4) rfl (msts true (1 :: l) [])
+    | 0 :: R => exact reach (n := 4) rfl (msts true (1 :: l) R)
+    | 1 :: R => exact reach (n := 4) rfl (turns (1 :: l) R)
+  · exact msts true l R
+
+theorem walk : ∀ (h : Sym) (l R : List Sym), HaltsFrom machine 2 (walkB h l (1 :: 1 :: R))
+  | h, [], R => by
+    rcases sym_cases h with rfl | rfl
+    · exact post [] 0 R
+    · exact post [] 0 (1 :: R)
+  | h, x :: l, R => by
+    rcases sym_cases h with rfl | rfl
+    · exact post l x R
+    · exact walk x l (1 :: R)
+
+/-- `C` halts from every configuration. -/
+theorem halts_C (t : Tape 2) : HaltsFrom machine 2 t := by
+  obtain ⟨l, h, r⟩ := t
+  suffices ∀ n (l : List Sym) h r, r.length = n → HaltsFrom machine 2 ⟨l, h, r⟩ from
+    this _ l h r rfl
+  intro n
+  induction n using Nat.strongRecOn with
+  | ind n ih =>
+  intro l h r hr
+  rcases sym_cases h with rfl | rfl
+  · match r, hr with
+    | [], _ => exact reach (n := 1) rfl (walk (hd0 l) l.tail [])
+    | 0 :: r, _ => exact reach (n := 1) rfl (walk (hd0 l) l.tail r)
+    | 1 :: r, hr =>
+      have : r.tail.length < n := by
+        rw [← hr, List.length_tail, List.length_cons]; omega
+      exact reach (n := 1) rfl (ih _ this (0 :: 1 :: l) (hd0 r) r.tail rfl)
+  · match r, hr, l with
+    | [], _, _ => exact halt_of (n := 1) rfl
+    | 0 :: _, _, _ => exact halt_of (n := 1) rfl
+    | 1 :: r, hr, [] =>
+      have : r.length < n := by rw [← hr, List.length_cons]; omega
+      exact reach (n := 2) rfl (ih _ this _ _ r rfl)
+    | 1 :: r, hr, 0 :: l =>
+      have : r.length < n := by rw [← hr, List.length_cons]; omega
+      exact reach (n := 2) rfl (ih _ this _ _ r rfl)
+    | 1 :: r, _, 1 :: l => exact reach (n := 1) rfl (msts false l r)
+
+theorem halts_B (t : Tape 2) : HaltsFrom machine 1 t := by
+  obtain ⟨l, h, r⟩ := t
+  exact walkB_sound h l r (halts_C _)
+
+theorem halts_A (t : Tape 2) : HaltsFrom machine 0 t := by
+  obtain ⟨l, h, r⟩ := t
+  rcases sym_cases h with rfl | rfl
+  · exact halts_A0 l r
+  · exact hs (step_A1 l r) (halts_B _)
+
+theorem halts_D (t : Tape 2) : HaltsFrom machine 3 t := by
+  obtain ⟨l, h, r⟩ := t
+  rcases sym_cases h with rfl | rfl
+  · exact hs (step_D0 l r) (halts_B _)
+  · exact hs (step_D1 l r) (halts_C _)
+
+theorem halts_all (q : Fin 4) (t : Tape 2) : HaltsFrom machine q t := by
+  have : q = 0 ∨ q = 1 ∨ q = 2 ∨ q = 3 := by revert q; decide
+  rcases this with rfl | rfl | rfl | rfl
+  · exact halts_A t
+  · exact halts_B t
+  · exact halts_C t
+  · exact halts_D t
+
+/-- The decider: `H1` halts from every configuration. -/
+def decider : Fin 4 → Tape 2 → Bool := fun _ _ => true
+
+/-- `---0LB_1LC1LB_1RD0RA_1LB0RC` halts from a configuration exactly when `decider` says so. -/
+theorem decided_table : MachineDecidedBy machine decider :=
+  fun q t => ⟨fun _ => halts_all q t, fun _ => rfl⟩
+
+/-- `machine` is the table of code 64,809,005, the hole's code in
+    `decidability/data/4x2-holes.tsv`. -/
+theorem code_eq : machine.code = 64809005 := by decide +kernel
+
+/-- The same theorem for the machine of the hole's code. -/
+theorem decided : MachineDecidedBy (TM.ofCode 4 2 64809005) decider := by
+  rw [← code_eq, TM.ofCode_code]
+  exact decided_table
+
 end Decidability.M4N2.Halters.H1
