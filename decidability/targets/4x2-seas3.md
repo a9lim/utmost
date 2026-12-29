@@ -144,3 +144,61 @@ other 144 are short repeats like `111101 → 1110111 → 111111`. An LP for a po
 end of `V` (`|V| + φ(last 4 cells)` falling every bounce) is infeasible. Random junk runs at
 most ~25 exempt bounces before halting, leaving the form, or going clean, and the long runs
 are `V = 111 0^j w` losing one 0 per bounce (the body grows by one block each time).
+
+### 5. S3: no ordinary rank over run-parsing sides [ran]
+
+`runsides.py` (main's, from the easy lane, run against this worktree's `utmost` build) with the
+hand closed set and nothing exempt, 48 side pairs (left: 0-runs `1.1, 2.1, 1.2, 3.2` × 1-runs
+`1.1, 2.1, 3.1, 2.3, 3.3, 3.2`, right default; then the right grid with the best left): no rank,
+158 to 216 class transitions left. evtc's closed set (the TC alone) can't rank either, since the
+clean bouncer `B:111(011)*0111[0]` runs forever outside it (56 left).
+
+The reason looks structural rather than a matter of the grid. With every exempt bounce the
+body `(110)^k` gains a block at the near end while the junk `V` loses about a cell at its far
+side, so a potential has to price body blocks at nothing (or less than what the junk pays) and
+the junk's `110`s at something, and a side automaton reading the left half from its far end
+can't tell them apart: the wall that separates them is the last long 1-run before the head.
+An LP for a nonnegative linear potential per bounce, over run-class parses of the whole word,
+is infeasible from either end; the same LP with the body skipped (read from the near end) is
+feasible (§6). A weighted level could in principle carry the reversal (rational series are
+closed under it), but the sweep search doesn't construct such levels.
+
+### 6. S3: the wall, two rules, and a potential that falls [ran, hand]
+
+Every exempt visit is `X = (110)^k V`. After one bounce from any `V`, the next `V` starts with
+the **wall** `111` (all 5,286 exempt returns from wall-less `V` to 15 cells), and from then on
+it stays (`s3wall.py`). On wall words `V = 111 w`:
+
+- **0-rule** [hand, ran 66,356/66,356]: `w = 0 w'` gives `V' = 111 w'`, body `k + 1`. By hand:
+  the left pass is `T1^k`, `T2`, then `T3` on the wall's third 1 and the 0; the right pass is
+  `(D, T2) → B`, then `(B, T1)` through the body and `(B, R0)`, no sub-bounce, and
+  `X' = 11 (011)^k 01 11 w' = (110)^(k+1) 111 w'`. The junk `w'` is never read.
+- **1-rule**: `w = 1 w'` reads past the wall. Either it leaves the exempt form (halt, or the
+  TC-shaped visit `B:.*01110[0]`, which enters the hand closed set at the next step as
+  `C:.*011101[0]`), or `V' = 1110 w''` (body `k + 1`), which the 0-rule then takes to
+  `111 w''`. One closed case by hand: the wall run `1^r 0 u` with `r ≡ 3 (mod 4)`,
+  `r = 4i + 3`, turns at the end of the run with an odd number of `T2`s, reaches the body in
+  `B`, and gives `V' = (1110)^i 111 u`. The other cases re-read the outputs (sub-bounces) and
+  can run to the blank past the junk and extend it by a cell or two (`|V'| = |V|` or `|V| + 1`,
+  44 such words to 15 cells; e.g. `111101 → 1110111 → 111111`).
+- The exempt chain is short: the most bounces from a wall word of `n` cells is `n − 4`, for
+  `111 0^(n−4) 1` (to `n = 19`), and random junk to 40 cells never runs past ~25. Nothing
+  Collatz-like.
+
+**A potential** [ran]: weight each cell of `V` past the wall's three by its symbol and its
+position `p` in its run (nearest first): a 0 with `p ≥ 2` costs 1; a 1 costs 8 at `p = 1`, 0 at
+`p = 2`, 2 at `p = 3`, 4 at `p = 4`, then 2 (odd `p`) or 3 (even `p`). It falls by at least 1 at
+every exempt-to-exempt bounce: every `w` to 14 cells and 100,000 random words of 10-80 cells
+(`../docket4x2/seas/s3c_mu.py`), and to 16 cells and another 100,000 in scratch, 0 failures. It
+was fitted by LP to words up to 12 cells, and a sparser per-run fit (linear in run lengths plus
+`r mod 4` classes) failed at 16 cells, so it is a fitted certificate rather than an understood
+one; that `r mod 4` keeps appearing matches the 1-rule's case split.
+
+**What a Lean proof would need.** `hE` (from `B:.*10111[0]`): the right turn (11 steps), the
+token lemmas of the left pass (`T1`, `T2`, `T3`, halt), the four right-pass cases, and the
+sub-bounce as a recursive rescan of `1 ++ outputs ++ tail`. That is the S2 shape with the
+stack's defects replaced by a nested rescan. Then the induction on the potential has to follow
+the potential through the recursion. The 0-rule alone is a short S4-style unit; the 1-rule is
+the open part, and it wants a closed description in run lengths (mod 4) before Lean.
+`../docket4x2/seas/s3c_tok.py` is the token model with the machine beside it (to 14 cells:
+10,846 next visits and 5,537 halts agree).
