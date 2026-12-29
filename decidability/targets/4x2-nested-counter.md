@@ -266,3 +266,20 @@ neon's other results [read; the checks marked ran were repeated here]:
 
 So AT2 needs a new certificate: a closed set that includes the cycler family (and the `G`
 orbits, which no translated-cycler rule covers), then a rank or a proof over it.
+
+**Toward a closed set for AT2** [ran]:
+
+- **The families meet neon's regular set once per period, not at every frontier visit.** From
+  `CORE` and from `CORE ++ T`, the word matches `.*CORE(T|G)*` at visits 10, 20, 30, …; from
+  `CORE ++ G`, at 60, 120, 180; from `CORE ++ G ++ G`, at 360, 720. So a closed set has to carry
+  every configuration of each period. That includes the walked and swept forms of each `T` block
+  and the six phases of each `G` block (a mixed-radix clock over the `G`s).
+- **Evtc plus the cycler's literal orbit.** That is
+  `triage/addtc.py 1LA0LB_1LC0RD_0LA---_0RB1RD OUT 'D:11111100000001000100111[0]'` (on main), giving
+  977 patterns with only a blank tail. Over it, `utmost rank --sweep --closed @OUT --exempt
+  'ABCD:.*[0]'` left 231,854 class transitions at a 150 s limit: the literal orbit makes the side
+  automata large.
+- **The learner.** `utmost closed SPEC --start 'D:11111100000001000100111[0]'` finds a closed set
+  over 5 × 5 side states (200 classes, 77 marked) containing that start. Its `--start` rejects
+  the 28-cell `CORE ++ T` and longer starts, so I haven't checked whether the learnt set also
+  covers the `T` and `G` tails.
