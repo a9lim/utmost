@@ -131,3 +131,84 @@ Marks: **[ran]**, **[hand]**, **[read]**, **[lean]**, **[open]**, **[dead]**.
   the right whose left-movers must get back through the incoming `A`s.
   McIntosh's node92 (per Gemini) has a single 1's right side settling into
   `A`s against `C3`s with period 240, which matches the eaters.
+- **A halt channel into a lit single-`A` stream: emit `C2` then `D`
+  [ran]** (`haltpair.py`, 38 s; `haltlong.py`). Row: ether, 30 later `A`s,
+  a `C2`, a `D1` or `D2`, 3 earlier `A`s, wall 400 cells on; uniform
+  spacing, every `A` phase, 4 `D` phases × 4 `C2` phases × 3 `C2`–`D` gaps.
+  In the five pluggable spacing classes tried (20, 24, 28, 48, 52):
+  **1,440 of 1,440 fire `eventD`**; the same rows without the `C2`: 0 of
+  1,440 (the next `A` overtakes the `D`); the `C2` with no `D`: 0 of 15.
+  In two leaking classes (10, 38): 0 of 1,440. At distance (150 later
+  `A`s, wall 1,500 cells on, spacings 24 and 52, 8 placements each) the
+  event comes at the `D`'s free-flight time (about 5 × 1,830 steps, 8 of 8
+  each): the earlier `A`s die at the wall, the receding `C2` loop eats the
+  later ones, and the `D` crosses about 1,800 cells of empty ether. This is
+  the window lemma below satisfied by a plug instead of by the stream
+  stopping.
+- **Gun death leaves no `D` [ran]** (`gunkill.py`, 6 s). Cook's gun walking
+  into a `C1`/`C2`/`C3` parked on its left (every phase, gaps 0–96), wall
+  600 cells on: 0 of 1,029 fire, nor the gun alone (0 of 49). The defect
+  picture: the gun dies, and the debris is two `E`-family left-movers and
+  one `A^2` (`C2`, `C3`), or an `E` and an `F` (`C1`). So the death itself
+  isn't a halt channel; it only makes the wall dark behind the gun's last
+  `A`.
+
+## Where it stands (2026-12-28)
+
+**Window lemma [hand, from `A + D2 → D1`, `A + D1 → C2`].** A `D` born
+at distance `ℓ` from `W` at time `t₀` arrives at `t₀ + 5ℓ`; an `A` that
+passes the birth point at `t₀ + δ` reaches `W` at `t₀ + δ + 1.5ℓ`, so it
+overtakes the `D` iff `δ < 3.5ℓ`. A `D` reaches the wall only if, for
+`3.5ℓ` steps after its birth, at most one `A` (and only for a `D2`) gets
+past the birth point. Every other right-mover is worse: every `D + C`,
+`D + Ebar`, `D + F`, `D + E1/E2` is destructive and `D1 + E3 → Ebar D1`
+is the one pass-through. By the passes lane's suffix equivalence, any
+other way of making the wall's trailing run 6 still needs non-`A` material
+from the left in the wall's last cells, so the lemma bounds the halt
+channel whatever object carries it.
+
+**So there are two halt channels, both now working in isolation:**
+
+1. *Dark wall* (nothing reaches `W` before the halt): a `C1` parked by the
+   wall, then 5 or 6 `A`s after the halt (receiver battery, 2,583 per
+   `k`). `C2` takes 6–7, `C3` 7–8.
+2. *Lit wall with a single-`A` stream of a pluggable class* (half the
+   spacing classes, period 28 in the spacing): the halt emits a stationary
+   `C2` and a right-moving `D` into one gap. The `C2` runs the receiver
+   chain as a loop (`C2 → C1 → F → Ebar → E2 → E1 → D1 → C2`, 7 `A`s per
+   turn, 42 ≡ 0 mod 14 cells of width, nothing out to the right) and recedes
+   at about 0.1 cells per step; the `D` outruns everything. This answers
+   my earlier hand claim that a lit layout needs a plug whose life grows
+   with the run: for single-`A` streams of the right class the loop is
+   such a plug, and permanent (200 `A`s, one leak).
+
+**Supply is where every layout breaks [hand, from the sibling lanes and
+the runs above].**
+
+| layout | what lights `W` before the halt | halt channel | missing |
+|---|---|---|---|
+| Cook's (stationary tape, program from the right) | the program source, if it emits right | dark: parked `C1` + 5–6 `A`s; lit by single `A`s: `C2·D` | a stationary program source; the only gun known moves at `−20/77`, and no gun exists at the wall (wall lane); a left divider/shaper |
+| `E`-speed (swap lane: tape at `−4/15`), trailing Cook gun | the gun's `A`s | none yet: the gun's `A`s aren't plugged by any single `C` (882 of 882 lit); killing the gun with a deposited `C` leaves no `D`; a later `D` from the tape has to cross the gun's last `B`s (`D1 + B → E1`, `D2 + B → Ebar A`) and the debris | modulator, `A`-family read/reject chemistry, `B`-to-blank converter, and a halt channel |
+| Lit by the front's `A^5` stream | `A^5` objects every 32 steps | none: single `C`s make eaters (thinned output), random junk goes dark for 10⁴–5·10⁴ steps and never permanently (3–31 of 2,000 seeds dark at all) | a permanent plug for `A^5`, or a converter to a single-`A` stream of a pluggable class |
+
+The trailing gun in `E`-speed layouts is the one free supply found here: it
+lags the tape by `4/15 − 20/77 = 8/1155` cells per step forever, its `B`s
+(`−1/2`) catch the tape end, and its `A`s are absorbed at `W` (they never
+fire `eventD`). Its cost is a lit wall whose stream the plug can't eat:
+consecutive gun `A`s differ by `(77, −20)` and come in a period-3 spacing
+pattern (70, 71, 73 cells), not as translates of one train.
+
+**Open [open], cheapest first:**
+
+- A periodic single-`A` source, or a converter from the front's `A^5`
+  stream or the gun's stream to single `A`s of a pluggable class. With
+  one, channel 2 closes the halt half outright. A non-uniform periodic
+  stream could still be pluggable if every 7-`A` turn lands in
+  non-leaking classes; untested beyond the gun.
+- A one-collision source of the `C2·D` pair. The catalog's `C1 + E1/E2 →
+  C2 D2 (A)` makes exactly that pair; untested inside a stream.
+- A stationary or dark-rightward program source for Cook's layout (no
+  candidate in the literature, per the Gemini scan).
+- The encoding itself: no finite-row Rule 110 computation exists anywhere
+  (Richard 2008, Cotler et al. 2025, as reported by Gemini), so
+  `Universal eventD` stays open; nothing here rules it out.
