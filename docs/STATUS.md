@@ -222,6 +222,7 @@ rests on `propext` and `Quot.sound`. Its machines are listed in
 | `NestedBatch` | 2 | Nested binary counters: an exempt rank, then the `D` visits as a shift rule on run-length lists that terminates by a lexicographic recursion | [`4x2-nested-counter.md`](../decidability/targets/4x2-nested-counter.md) |
 | `Counters3Batch` | 1 | A binary counter that pairs its digits: an ordinary rank over a hand closed set and run-length sides | [`4x2-counters4.md`](../decidability/targets/4x2-counters4.md) |
 | `Few2Batch` | 0 | #15 and #16 reduced to their frontiers' maps (`decided_of_frontier`, `decided_of_frontiers`) | [`4x2-few2.md`](../decidability/targets/4x2-few2.md) |
+| `GlidersBatch` | 0 | T20 and T19 reduced to lemmas on bit lists (`MacroE0`, `MacroE1`; `MacroE`) | [`4x2-gliders2.md`](../decidability/targets/4x2-gliders2.md) |
 | `Bouncers2Batch` | 1 | The sibling: a bounce as a two-outcome recursion, and a measure from two lemmas on it | [`4x2-bouncers4.md`](../decidability/targets/4x2-bouncers4.md) |
 | `FewBatch` | 1 | #9, a binary number that falls: a potential that drops at every step, with the frontier exempt | [`4x2-few.md`](../decidability/targets/4x2-few.md) |
 | `Narrow2Batch` | 1 | #37: an exempt rank over run-length sides, and by hand the two-run visits as base-3 arithmetic | [`4x2-growing.md`](../decidability/targets/4x2-growing.md) |
@@ -528,10 +529,15 @@ By group (`4x2-holes-groups.tsv`) they are N 18, AT 37, A 11 and T 9.
      come back hundreds of times outside them), so their exempt ranks
      leave an `hE` that is false; `evtc`'s patterns start with `.*` and
      do hold them. Over `evtc`, T20 ranks with the moment a glider meets
-     the rightmost 1 exempt (9 levels) and T19 likewise (18 levels); from
-     there a run makes at most three more visits, but settling is
-     quadratic, a bouncer eating the junk, so `hE` is about B5's size and
-     needs an invariant for the bouncer's body. T2's transient is a
+     the rightmost 1 exempt (9 levels) and T19 likewise (18 levels).
+     `GlidersBatch` proves both down to lemmas about bit lists with no
+     machine in them (T20 `MacroE0`, `MacroE1`; T19 `MacroE`): the run
+     between turns is a word rewrite, matched on 630,000 macro steps, and
+     the rules run as a loop end on every word to 18 cells. Wall visits
+     grow with the input (5 at 24 cells), every macro step lowers the tape
+     lexicographically, and the unread input is eaten at least every other
+     visit (50,000 starts); proving that last fact bounds the visits and
+     closes both, given an invariant for the visited region. T2's transient is a
      regular counter (record gaps in equal pairs that quadruple), nearer
      the counters.
   3. A drifting bouncer, T14, that the learnt set holds in some phases.
