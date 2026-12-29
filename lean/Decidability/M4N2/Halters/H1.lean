@@ -31,8 +31,9 @@ turn), and marches back to the `1 0 1 0` without ever reading `J` (`sr`). What i
    tape token by token and on the new one chunk by chunk (`Good`, `good`): the count of a
    token is never below the count of its image, and a finite product of the two counters
    with the new tape's parse is closed (`valid`, checked by `decide`).
-3. *Startup* (`halts_C`): from any `C` the machine reaches a `00` step or halts, by induction
-   on the right half-tape, and after a `00` step it is in a march state or at a turn.
+3. *Startup* (`halts_C`): from any `C` the machine halts or reaches a `00` step or a march
+   state, by induction on the right half-tape, and after a `00` step it is in a march state
+   or at a turn (`post`, `walk`).
 
 So the machine halts from every configuration (`halts_all`), and the decider that always
 answers `true` is correct.
@@ -279,8 +280,8 @@ theorem sr : ∀ (I L : List Sym), (∀ B, body I = some B → HaltsFrom machine
 
 /-! ## Marches and passes -/
 
-/-- A march state: `C` reading `1 1`, with `0 e` (`b = false`, `Y = e :: _`) or `1 1`
-    (`b = true`) after them and `J` to the left. -/
+/-- A march state: `C` on `1 1`, then `0` (`b = false`) or `1 1` (`b = true`), then `Y`, with
+    `J` to the left. -/
 def mst : Bool → List Sym → List Sym → Tape 2
   | false, J, Y => ⟨J, 1, 1 :: 0 :: Y⟩
   | true, J, Y => ⟨J, 1, 1 :: 1 :: 1 :: Y⟩
