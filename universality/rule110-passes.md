@@ -51,11 +51,13 @@ be counted.
 
 Open: `(4, 4)` under `R110F`'s pass with the extra symbol a `1` cell is the
 detectors lane's search, the one case of the architecture not yet run in
-full. `(5, 3)` with return-phase value flips or a reader that hands back to
-a pass state mid-row (both pruned by `detsearch`) I priced by hand only: a
-flip has to be undone before the next pass, which takes a second visit by
-a state that walks back, and `E` is the only one; a pass state that meets a
-cell symbol computes on it.
+full. `(5, 3)` with return-phase value flips allowed (pruned by `detsearch`)
+is searched in full: 0 candidates. With a reader allowed to hand back to a
+pass state mid-row the search didn't finish (4 minutes on 4 threads, about
+1G nodes, every thread still on the first quiet row, 0 candidates so far);
+by hand, a pass state that meets a cell symbol computes on it, so the
+handback has to land where recomputing changes nothing, and I found no
+such place near the wall.
 
 ## Log (appended as work proceeds)
 
@@ -228,3 +230,8 @@ memory across rounds.
   2,461 surviving machines, 0 candidates, 34 s). `RELAX2`: **804.7M nodes,
   3,528 surviving machines, 0 candidates** (88 s, finished), so flips don't
   give `(5, 3)` a detector.
+  `RELAX1` (pass states allowed mid-row): stopped at the 4-minute cap,
+  about 1G nodes, 0 candidates, every thread still branching on the first
+  quiet row, so the handback freedom makes the tree far larger without the
+  decode check to cut it. **[open]**, not finished; reasons above for not
+  expecting anything.
