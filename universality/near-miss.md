@@ -100,3 +100,30 @@ and were paused at a9's request before writing anything (their reports are
 written at the end). `nbhd.py --out X.json` now also appends one line per
 neighbour to `X.jsonl` as it goes and skips those already there on a
 rerun.
+
+### 4. The other halting parents, and the swaps **[ran]** **[dead]**
+
+The same 1,722 neighbours for `M0`, `SF`, `SG37`, `D37`, `V37a`, `V37b` and
+`Y37`, and for all ten halting parents the swaps of the `(4, 5)` kind (two
+entries exchange their writes, their next states, or their whole
+instructions; 431 a table). **No hit.**
+
+- 79 to 125 legit groups a parent. Those within one key of a universal
+  system all halt in ordinary use (on queues of 8 to 34 cells). The typical
+  one is a parent of the gate family with its halt on another gate entry,
+  which turns it into `X37` or `G37` with "command 1 at an open gate" or
+  "command 0 at a closed gate" as the halt: the members of the family that
+  `strict-chase.md` section 5 already sorts.
+- The swap of the two appended letters (`(R0, _)` and `(R1, _)`), the
+  analogue of the `(4, 5)`'s swap, maps the gate family onto itself:
+  `V37b` becomes `V37a`'s system up to the names of the letters, `SG37` the
+  same system with the letters exchanged, and so on, as section 5 of
+  `strict-chase.md` says it must.
+- One bug fixed on the way: on the `(3, 7)` layout a runaway from a queue
+  of one raw cell (the gate alone, or a last letter) is the end of the
+  queue, not a failure; counting it as one had hidden most `(3, 7)` groups
+  from the legit list. The numbers above are from the rerun.
+
+The brief's suggestion was to go to two edits only where one edit came
+close. None did, so the 335,000-table two-edit neighbourhoods of the
+halting parents were not run.

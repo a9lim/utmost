@@ -259,7 +259,9 @@ def main():
         if res is not None and not badcmd:
             for name, ref in refs.items():
                 cmp[name] = distance(r, e, ref, kf_fine, RELABEL[L.name])
-        runaway_nonempty = any(x[0] == 'runaway' and x[3] for x in e)
+        # a runaway from a queue of one raw cell is the end of the queue: on the
+        # (3, 7) layout that cell is the gate (the gate alone, or the last letter)
+        runaway_nonempty = any(x[0] == 'runaway' and len(x[3]) > (1 if L.name == '(3, 7)' else 0) for x in e)
         halts = sum(m[2].get('halt', 0) + m[2].get('empty-halt', 0) for m in members[:1])
         report.append({
             'size': len(members),
