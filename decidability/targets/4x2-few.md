@@ -410,10 +410,10 @@ runs of 1s; and the extent of each pass.
 
 ## few6 lane (2026-12-29): #5, then #1
 
-Scripts in `../docket4x2/few6/` (`sim5.py`, `ts5.py` the
-two-stack model below, `cmp5.py` its check against the machine; the C enumerators `ch5.c`,
-`new5.c`, `dn5.c`, `x2_5.c`, `cs5.c`, `fs5.c` stay in the lane scratchpad
-`/private/tmp/claude-501/s/108434598446/scratchpad/few6/`, `*.c` being ignored here).
+Scripts in `../docket4x2/few6/` (`sim5.py`, `ts5.py` the two-stack model below, `cmp5.py` its
+check against the machine). The C enumerators (`ch5.c`, `new5.c`, `dn5.c`, `x2_5.c`, `cs5.c`,
+`fs5.c`) are in the lane scratchpad `/private/tmp/claude-501/s/108434598446/scratchpad/few6/`,
+`*.c` being ignored here.
 
 ### #5: visits are not bounded, and the far-end descent alone is not a measure [ran, hand]
 
