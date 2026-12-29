@@ -14,6 +14,62 @@ Marks: **[ran]**, **[hand]**, **[read]**, **[lean]**, **[open]**, **[dead]**.
     delete  q <- q.tail, halt on []
     program: any cyclic word over {P, D} of length 2^K
 
+## Summary (end of lane)
+
+No cell moves, and the register route at `(4, 4)` now looks like a dead end
+for universality, held open only by a Collatz-type barrier on the
+decidability side. In order:
+
+1. **An exact restatement (sections 1, 2) [ran].** A queue of length `n` at
+   phase `phi` is, up to cells that never affect anything, the word `w` of
+   the reads its next `n` commands will make: every word occurs, each for
+   exactly `2^(deletes in the window)` queues, and the future depends on
+   `(phi, n, w)` alone. After those `n` commands the length is exactly
+   `3p - |w|` (`p` pushes in the window), no halt happens inside a window,
+   and a halt is a window with no push. So the system is a self-describing
+   tag system whose turnover map `n -> 3 p(phi, n) - |w|` multiplies the
+   length by about `(3 - mu) P / 2^K`, `mu` the window's read density: a
+   Collatz-shaped map, with the window playing the role of the digits.
+2. **No mechanism for universality (sections 3, 5) [ran].** Determined
+   windows are binomial, nearly uncorrelated from one turnover to the next,
+   with no missing 12-factors and normal run lengths, and one flipped read
+   changes half the next window (0.48 to 0.53) for all 26 programs tried,
+   random and block-structured. The cause is structural: a read fixes the
+   next particle's depth to within one, so a flip dislocates the whole
+   younger part of the queue against the older. A defect on a fixed point,
+   a two-pattern window and four 2-automatic windows all turn random in one
+   turnover. A compile would need windows that the next window transforms
+   in a controlled way, and none exist outside the periodic ones.
+3. **The periodic windows are solved (section 4) [ran].** Each pattern has
+   a rational fixed series and its persistence is a finite residue check
+   (`rigid.py`). That accounts for the long fixed points (period 217 for
+   `PPPDDDDD`) and for the all-ones rays (every program fixes
+   `1/(1+z+z^2)`, which reads `[n = 1 mod 3]`). At length 16 no growing
+   pattern persists and no draining pattern runs all the way down in any
+   program; at length 32 (sampled) the same, apart from the all-ones ray
+   of programs whose push gaps are all `1 mod 3`. A broken pattern turns
+   random rather than into another pattern, so there is no exact
+   residue-class map hiding in them (no Collatz-like machine in the
+   project's strict sense, which `(4, 4)`, a `C` cell, would not need
+   anyway).
+4. **Decidability reduces to two "no exceptional orbit" statements [hand,
+   open].** A bounded orbit halts or cycles, so: a draining program
+   (`2.5 P < 2^K`) is decided by simulation if no orbit is unbounded, and a
+   growing one by a finite list plus its periodic rays if no aperiodic
+   window halts beyond some length. Both say a pseudo-random multiplicative
+   walk has no orbit that keeps beating its drift, which is the shape of
+   the open Collatz questions; nothing here proves either, and the hash
+   behaviour of point 2 leaves no handle for an identity or potential.
+   Under the random model both hold (the first free window buys an
+   excursion of about `n (2P - D) / 2^K`, after which every determined
+   window costs its own improbability).
+
+So: universality very unlikely (no signal survives a turnover), decidability
+likely but behind a Collatz-type barrier. The fat halting sets are fat
+because a draining program's chaotic run lands on a short halt with
+positive probability, not because of any ray (none at length 16), and the
+flat residuals seen earlier were invisible cells (section 5).
+
 ## Log
 
 ### 1. The read as a function of the history [ran]
