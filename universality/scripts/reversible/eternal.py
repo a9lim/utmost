@@ -80,8 +80,12 @@ if __name__ == '__main__':
             print(h)
 
 
+GROW = (2, 0)   # (factor, floor): the shortest final word must be >= max(factor*|G|, floor)
+
+
 def survives_growing(name, ks, E, G, depth, cap=4000):
-    """Every branch survives `depth` passes and the shortest final word is at least twice |G|."""
+    """Every branch survives `depth` passes and the shortest final word is at least
+    max(GROW[0] * |G|, GROW[1])."""
     frontier = {tuple(G)}
     for _ in range(depth):
         nxt = set()
@@ -95,7 +99,7 @@ def survives_growing(name, ks, E, G, depth, cap=4000):
                     return False
                 nxt.add(x)
         frontier = nxt
-    return min(len(w) for w in frontier) >= 2 * len(G)
+    return min(len(w) for w in frontier) >= max(GROW[0] * len(G), GROW[1])
 
 
 def scan_growing(name, pmax, kmax, lmax, depth, pmin=2):

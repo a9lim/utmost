@@ -1,0 +1,42 @@
+N1 P 2 programs 2 hits so far 0
+N1 P 3 programs 9 hits so far 0
+N1 P 4 programs 39 hits so far 0
+N1 P 5 programs 145 hits so far 2
+N1 P 6 programs 522 hits so far 2
+N1 P 7 programs 1982 hits so far 19
+N1 loose 19 strict 8
+   ((0, 1, 1, 1, 3), (1, 3), '0') 
+   ((0, 1, 2, 1, 2), (1, 3), '0') strict
+   ((0, 1, 3, 1, 1, 3, 3), (1, 3), '0') 
+   ((0, 1, 3, 1, 2, 2, 3), (1, 3), '0') 
+   ((0, 1, 3, 1, 3, 1, 3), (1, 3), '0') strict
+   ((0, 1, 3, 1, 3, 1, 3), (1, 5), '0') strict
+   ((0, 1, 3, 1, 3, 1, 3), (3, 5), '0') strict
+   ((0, 1, 3, 1, 3, 2, 2), (1, 3), '0') strict
+   ((0, 1, 3, 2, 2, 1, 3), (1, 3), '0') 
+   ((0, 1, 3, 2, 2, 2, 2), (1, 3), '0') 
+   ((0, 1, 3, 2, 3, 1, 2), (1, 3), '0') 
+   ((0, 2, 2, 1, 3, 1, 3), (1, 3), '0') 
+   ((0, 2, 2, 1, 3, 1, 3), (3, 5), '0') strict
+   ((0, 2, 2, 1, 3, 2, 2), (1, 3), '0') 
+   ((0, 2, 2, 2, 2, 1, 3), (1, 3), '0') 
+   ((0, 2, 2, 2, 2, 2, 2), (1, 3), '0') strict
+   ((0, 2, 2, 2, 3, 1, 2), (1, 3), '0') 
+   ((0, 2, 3, 1, 3, 1, 2), (3, 5), '0') 
+   ((0, 3, 1, 1, 3, 1, 3), (3, 5), '0') strict
+N0 P 2 programs 2 hits so far 0
+N0 P 3 programs 11 hits so far 0
+N0 P 4 programs 39 hits so far 0
+N0 P 5 programs 152 hits so far 0
+N0 P 6 programs 541 hits so far 0
+N0 P 7 programs 2011 hits so far 0
+N0 loose 0 strict 0
+M0 P 2 programs 1 hits so far 0
+M0 P 3 programs 6 hits so far 0
+M0 P 4 programs 27 hits so far 0
+M0 P 5 programs 112 hits so far 0
+M0 P 6 programs 432 hits so far 2
+M0 P 7 programs 1658 hits so far 2
+M0 loose 2 strict 2
+   ((0, 2, 1, 1, 2, 2), (1, 4), '0') strict
+   ((0, 2, 1, 1, 2, 2), (2, 5), '10') strict
