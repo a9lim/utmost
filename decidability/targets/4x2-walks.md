@@ -208,3 +208,32 @@ so the batch takes the union.
 42 s wall (135 s CPU) on the Mac from `Utmost.Cell`'s oleans, 4.2 GB peak;
 `#print axioms` on the ten `decided` theorems gives `[propext,
 Quot.sound]`. [lean]
+
+### 7. The defect batch overlaps; WalkABatch is the four `(100)` bouncers [read, lean]
+
+The defects lane's `DefectBatch` (main ba60f88, `4x2-defect-proved.tsv`)
+already holds eight of my twelve: the six `(10)` bouncers of section 6 and
+the two L sides `1LB---_1LC0RB_1LA1RD_1RA0RC`, `1LB---_1LC1RD_1LA0RC_0LC0RB`.
+Its frame patterns (`B3+Z3L`: the last two zeros on the left `3k` apart,
+with the ones since the last 0 mod 3; `O3+Z3`) ranked them with `--sweep`
+at 20 s a try, three sets a machine. My residue patterns ranked the six with
+one pattern each, plain search, 7 to 23 s on the Mac, and the two L sides
+at the first or second 90 s try on jobe. That is about the same cost. Both
+patterns tell the side automata the phase of the run next to the head
+against the last break, read from the far end. Mine is read off the walk's
+shape, one per machine, and theirs is a generic set. Those eight are left
+out of WalkABatch.
+
+The four `(100)` bouncers (`0^a (100)^j 1`, pattern `(000000)*(100100)*1.*`)
+are in no proved list on main and are still holes there (115). The frame
+sets ran over them (defects section 7) without a rank, so this is where the
+two families differ.
+
+**WalkABatch, final**: 4 machines (`4x2-walka-certs.txt`,
+`4x2-walka-proved.tsv`, `4x2-walka-pass.tsv`; `python3
+decidability/docket4x2/walkpat.py --emit decidability/data/4x2-walka-certs.txt
+decidability/data/4x2-walka-proved.tsv lean`, then `lake build WalkABatch`):
+40 jobs, 7.8 s wall (29 s CPU) on the Mac from `Utmost.Cell`'s oleans, 1.2 GB
+peak RSS. `#print axioms` on all four `decided` theorems gives `[propext,
+Quot.sound]`. Each is `MachineDecidedBy machine decider` by
+`machineDecidedBy_of_rank`. [lean]

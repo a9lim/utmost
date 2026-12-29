@@ -3,16 +3,9 @@
 # 4x2-walka-certs.txt, theorems in 4x2-walka-proved.tsv (lake build WalkABatch). Columns: machine, group
 # (4x2-holes-groups.tsv), the A side the pattern was read from, refinement pattern (tape order, the head in
 # brackets), where the rank was found (mac: one search on the Mac; b90: walkpat.py --search on jobe, 90 s a
-# try), seconds to the rank. None of them is in a proved list on main as of 188312a.
+# try), seconds to the rank. None of them is in a proved list on main as of ba60f88; eight more that the
+# same patterns ranked are in 4x2-defect-proved.tsv (DefectBatch) and left out here (4x2-walks.md section 7).
 ---0LB_1LC0LC_1RD1LA_1RC0LD	A	R	A:.*[0](000000)*(100100)*1.*	b90	26.5
 ---0LB_1RC0LC_1RD1LA_1RC0LD	A	R	A:.*[0](000000)*(100100)*1.*	b90	21.9
----0LB_1RC1LA_1RD0LC_1RB1LC	A	R	A:.*[0](000000)*(1010)*1.*	mac	12.5
----0LB_1RC1LA_1RD0LC_1RB1RB	A	R	A:.*[0](000000)*(1010)*1.*	mac	16.2
----0LB_1RC1LA_1RD0LD_1RB0LD	A	R	A:.*[0](000000)*(1010)*1.*	mac	15.1
----0LB_1RC1LA_1RD0RB_1RB0LD	A	R	A:.*[0](000000)*(1010)*1.*	mac	12.9
----0LB_1RC1LA_1RD1LD_1RB0LD	A	R	A:.*[0](000000)*(1010)*1.*	mac	23.4
----0LB_1RC1LB_1RD0RA_1RB0LD	A	R	A:.*[0](000000)*(1010)*1.*	mac	6.6
 ---0LB_1RC1LD_1RB0LC_0LC0LA	A	R	A:.*[0](000000)*(100100)*1.*	b90	24.6
 ---0LB_1RC1LD_1RB0LC_0RC0LA	A	R	A:.*[0](000000)*(100100)*1.*	b90	208.6
-1LB---_1LC0RB_1LA1RD_1RA0RC	A	L	A:.*1(0101)*(000000)*[0].*	b90	194.0
-1LB---_1LC1RD_1LA0RC_0LC0RB	A	L	A:.*1(0101)*(000000)*[0].*	b90	28.7
