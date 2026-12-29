@@ -485,10 +485,27 @@ Logs: [`decidability/targets/4x2-structure.md`](../decidability/targets/4x2-stru
   by hand: an infinite chain of non-rising calls repeats a (state, word));
   not yet a Lean family. On category d the tail languages are tiny (3 to 5
   classes) and 35 of 37 fail on a sub-visit after unbounded growth.
+- **A bound on space** ([`4x2-span.md`](../decidability/targets/4x2-span.md)):
+  `lean/Utmost/Span.lean` decides by a potential that never rises (side
+  automata from the far end, cell weights at least 1, a number per class),
+  so the tape stays shorter than the start value and a finite run decides
+  (Yokoyama's shape without his ghost automata). The LP over class
+  transitions finds one for the two period-3 counters
+  `---1LB_0LC0RA_0RD1LA_1LC1RD` and `---1LB_1LC0RA_0RD0LA_1LA1RD`, with the
+  last cell and the run of 1s mod 3 as automata (`docket4x2/spancert.py`,
+  `data/4x2-span-proved.tsv`, `lake build SpanBatch`; `propext`,
+  `Quot.sound`): **132** once folded in (N 48, AT 41, A 32, T 11). Their
+  span is not constant (the left grows by `L/2 + 2`), so `Margin` can't
+  take them. Over every word of 4 to 10 cells, 126 of the 136 holes then
+  open escape 200+ cells past the input, 2 grow or bounce, 2 halt in
+  superlinear space, and 4 halt in linear space but have no potential over
+  about 25 automaton shapes (`data/4x2-span-survey.tsv`), so the family
+  reaches little further.
 - **Next steps:**
-  1. Settle the holes (282 in the class theorem, 134 once the 148 of the
-     refine, counted-run, tail, growth, escape, everywhere, sweep, counter
-     and tail-c batches and the three restored-search ranks are folded in): the rounds and the bouncers
+  1. Settle the holes (282 in the class theorem, 132 once the 150 of the
+     refine, counted-run, tail, growth, escape, everywhere, sweep, counter,
+     tail-c and span batches and the three restored-search ranks are
+     folded in): the rounds and the bouncers
      whose walk step converts a whole run (a top-run component, a
      shift-rule family), hidden gliders, the sides whose visits never end,
      and the holes in neither group.
