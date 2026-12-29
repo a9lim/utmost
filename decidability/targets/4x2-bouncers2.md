@@ -375,6 +375,29 @@ image in `B` (leaving `B` if `k = 0`, else `D`) or in `D`; entering in `D` is th
 same as in `B` except that the two cells behind it, `0 1`, become `1 0`. So every
 image ends as `fin k = 1 0^(k+1) 1 0` once the next one (or the frontier) is entered.
 
+### 5.4 Lean [lean]
+
+`lean/Decidability/M4N2/Bouncers/B5.lean` (about 820 lines), in `BouncersBatch`, row in
+`decidability/data/4x2-bouncers-proved.tsv`. The emitted block from `machine` to
+`machine_decided_of_exempt` is the rank of 20 levels over the `68 x 20` closed set
+(`bdom.py sides b1.1.3.f`, `--sweep --exempt 'ABCD:.*[0]'`), unchanged. The proof:
+
+- moves `al0` ... `dr1` (`dr1` is the sweep-back wiggle through `A`), `dlz`/`drz` over runs,
+  `unit` (the left sweep over `1 0^k 1`);
+- the sweep back: `img k`, `finc k F = 1 0^(k+1) 1 0 F`, `SB` (pending image in `B` or `D`),
+  `img2`/`imgB`/`imgD`, `back` over the images, `back0` from a turn;
+- counts: `tw`, `bnc`, `outz` (units put back in front), `bk_tw` (the sweep back's cells are
+  `1 :: tw (outz …)` up to a trailing blank), `lsA` (the left sweep, by recursion on the counts,
+  one case per line of `bnc`), `bf_bounce`;
+- the run off: `inT = {1, 5, 16}`, `inU = {1, 3, …, 19}`, `esc_marked`;
+- the measure: `strip`, `sg`, `h0`/`h1`, `psi`, `bnc_sg`, `strip_bnc` (the prefix rides
+  through), `dec` (the case analysis of 5.3), `bf_base` (`inS = {0, 20, 44}`), `bf_main` by
+  strong induction on `psi (strip (2 :: Y))`, `tw_of`, `bf`, `af`, `cf`, `df`.
+
+`lake build BouncersBatch` (B1, B4, B5) under the heavy-build lock: 19 jobs, 73 s real, peak RSS
+16.5 GB (the emitted `machineClosed_check` and `machineRank_check`; the hand proof elaborates in
+3 s with those two stubbed), all three `decided` on `[propext, Quot.sound]`.
+
 ## 6. M6 and M3: first looks [ran]
 
 M6 (`N6 = 0RB---_1RC0LD_1RD0RD_1LB1RA`, M5 with `C0 -> 1RD` in the
