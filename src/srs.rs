@@ -576,6 +576,19 @@ pub fn search_stage(
 
 /// Search a whole certificate with the shapes in order, smallest first.
 pub fn search(srs: &Srs, shapes: &[Shape], conflicts: u64, log: &mut String) -> Option<Vec<Stage>> {
+    let (stages, left) = search_partial(srs, shapes, conflicts, log);
+    left.is_empty().then_some(stages)
+}
+
+/// As [`search`], but keep the stages found when a stage can't be: returns
+/// them with the rules no stage removed. Those rules are a relative
+/// termination core: every infinite derivation eventually uses only them.
+pub fn search_partial(
+    srs: &Srs,
+    shapes: &[Shape],
+    conflicts: u64,
+    log: &mut String,
+) -> (Vec<Stage>, Vec<usize>) {
     let mut left: Vec<usize> = (0..srs.rules.len()).collect();
     let mut stages = Vec::new();
     while !left.is_empty() {
@@ -598,7 +611,9 @@ pub fn search(srs: &Srs, shapes: &[Shape], conflicts: u64, log: &mut String) -> 
                 break;
             }
         }
-        let (sh, (mats, strict)) = found?;
+        let Some((sh, (mats, strict))) = found else {
+            break;
+        };
         let _ = writeln!(
             log,
             "stage {}: d {} bits {}{}: {} strict, {} left",
@@ -612,7 +627,45 @@ pub fn search(srs: &Srs, shapes: &[Shape], conflicts: u64, log: &mut String) -> 
         left.retain(|r| !strict.contains(r));
         stages.push(Stage { mats, strict });
     }
-    Some(stages)
+    (stages, left)
+}
+
+/// Check a partial certificate exactly: as [`check`], except that the rules
+/// in `left` may stay unremoved (they must still be weakly lowered by every
+/// stage), and every other rule must be removed by some stage.
+pub fn check_partial(srs: &Srs, stages: &[Stage], left: &[usize]) -> Result<(), String> {
+    // The removed rules are checked as a system of their own, then the core
+    // rules weak at every stage.
+    let mut sub = srs.clone();
+    let keep: Vec<usize> = (0..srs.rules.len()).filter(|i| !left.contains(i)).collect();
+    let index: HashMap<usize, usize> = keep.iter().enumerate().map(|(k, &i)| (i, k)).collect();
+    sub.rules = keep.iter().map(|&i| srs.rules[i].clone()).collect();
+    let mapped: Vec<Stage> = stages
+        .iter()
+        .map(|st| Stage {
+            mats: st.mats.clone(),
+            strict: st.strict.iter().filter_map(|i| index.get(i).copied()).collect(),
+        })
+        .collect();
+    if mapped.iter().map(|s| s.strict.len()).sum::<usize>()
+        != stages.iter().map(|s| s.strict.len()).sum::<usize>()
+    {
+        return Err("a rule in the core is listed as strict".into());
+    }
+    check(&sub, &mapped)?;
+    for (k, st) in stages.iter().enumerate() {
+        for &i in left {
+            if fares(&st.mats, &srs.rules[i]) == Fares::No {
+                return Err(format!(
+                    "stage {}: core rule {} rises: {}",
+                    k,
+                    i,
+                    srs.show_rule(&srs.rules[i])
+                ));
+            }
+        }
+    }
+    Ok(())
 }
 
 /// The certificate in a readable form.
@@ -701,27 +754,33 @@ pub fn run_cmd(args: &[String]) -> Result<(), String> {
     }
     let t0 = std::time::Instant::now();
     let mut log = String::new();
-    let res = search(&srs, &shapes, conflicts, &mut log);
+    let (stages, left) = search_partial(&srs, &shapes, conflicts, &mut log);
     print!("{log}");
-    match res {
-        Some(stages) => {
-            check(&srs, &stages)?;
-            print!("{}", show(&srs, &stages));
-            println!(
-                "terminating: {} stages, checked exactly, {:.2} s",
-                stages.len(),
-                t0.elapsed().as_secs_f64()
-            );
-            Ok(())
+    if left.is_empty() {
+        check(&srs, &stages)?;
+        print!("{}", show(&srs, &stages));
+        println!(
+            "terminating: {} stages, checked exactly, {:.2} s",
+            stages.len(),
+            t0.elapsed().as_secs_f64()
+        );
+    } else {
+        check_partial(&srs, &stages, &left)?;
+        print!("{}", show(&srs, &stages));
+        for &i in &left {
+            println!("core {:>3}: {}", i, srs.show_rule(&srs.rules[i]));
         }
-        None => {
-            println!(
-                "no certificate within the shapes tried ({:.2} s)",
-                t0.elapsed().as_secs_f64()
-            );
-            Ok(())
-        }
+        println!(
+            "no certificate within the shapes tried: {} stages remove {} of {} rules, \
+             checked exactly; every infinite derivation ends in the {} core rules ({:.2} s)",
+            stages.len(),
+            srs.rules.len() - left.len(),
+            srs.rules.len(),
+            left.len(),
+            t0.elapsed().as_secs_f64()
+        );
     }
+    Ok(())
 }
 
 #[cfg(test)]

@@ -221,3 +221,50 @@ No counterexample to the lemma has been found.
   step 4,000, with no second cycle; most are quiet by step 1,500. **[dead]**
   The class sequence a type-level loop needs is a statement about phases
   and distances, and here geometry refuses it.
+
+## Q1 beyond T1 (Q1 lane, 2026-12-29)
+
+The map's §4 piece Q1, past T1: the compound model's loops, and a
+termination order for the rest. Scripts in `scripts/rule110/finite/`
+(`wl.py`, `explore.py`, ...); catalogues `base.pkl`, `comp1.pkl`, `fam.pkl`
+as the lanes above made them (`fullcat.py`, `compounds.py`, `families.py`).
+
+- **A phase-exact SRS [ran]** (`finite/wl.py`). Every object carries its
+  world line `v` (st.py's convention), so an adjacent approaching pair has
+  exactly one class, and the products' world lines are the catalogue run
+  translated by the vector carrying its inputs onto these. What is still
+  abstracted is order (any adjacent approaching pair may fire next) and
+  distance (events assumed isolated), so this over-approximates the clean
+  evolutions as tightly as phases allow. Checked against Rule 110: 110 of
+  110 random translated pairs from the compound catalogue agree, products
+  and world lines. One pitfall found on the way: the catalogue's `Bbar`
+  repeats every `(4, -2)`, not its registered `(12, -6)`, so one physical
+  `Bbar` has three representatives `v`; `wl.py` canonicalises by the true
+  period (the class keys stay on the registered lattice, which is how the
+  catalogue was built and is still exact).
+- **The core under phases fires once [ran, sampled placements]**
+  (`finite/explore.py`, 1 s). The seed `Ebar + Bbar_w8n25 (3, 9)` with an
+  `F` to its right, at pump.py's 1,476 placements (36 time-phases, gaps
+  0–120 step 3), every derivation in every order: all finite (at most 20
+  events, at most 33 words reachable), and none fires the core twice.
+  1,117 placements stop after two events (`C2 + F` in the class that lets
+  the `F` through: `B_w2n8 G1 F C2`); 372 leave the model at `G1 +
+  Bbar_w8n25` (the loop needs class `(4, 8)`, the phases give a class
+  with an uncatalogued product). The CA scan (synth lane) agrees: at most
+  1.5 turns there, at most 1 here in the any-order model, which is the
+  stronger statement.
+- **Type-level matrix interpretations [ran]** (`utmost srs`, now reporting
+  a partial certificate and its core when it can't finish, checked
+  exactly).
+  - T1 (460 type-level rules): `d = 1` then `d = 2` remove 272, then
+    nothing at `d ≤ 3`, 2-bit entries (33 s). T1 has the two-body
+    potential, which as a matrix interpretation has dimension about 35, so
+    small matrices are weaker than the LP there.
+  - Compound model (714): no stage at all at `d ≤ 3` on the LP's neutral
+    core (476). Expected: the 45 loops pin every rule on them to weak.
+  - Compound model minus the core rule `Ebar Bbar_w8n25 -> B_w2n8 G1 C2`
+    (713): `loops.py` finds no loop from seeds of length ≤ 3 (words ≤ 12,
+    depth 12). A `d = 1` stage (a multiplicative weight) removes 238, then
+    nothing at `d ≤ 3`. The LP's two-body potentials remove the same 352
+    class rules with or without the core, then nothing: the `A` pump
+    blocks them.
