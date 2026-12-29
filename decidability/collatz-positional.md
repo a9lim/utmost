@@ -12,3 +12,121 @@ Marks: [ran], [hand], [read], [lean], [open], [dead]. Newest at the bottom.
 
 - Start. Read `free-halt.md`, `collatz-below.md`, `collatz-symbols.md`,
   `collatz-small.md`. Gemini prior-art search running in the background.
+- Baseline: the four positional machines of `collatz-small.md` (Lean in
+  `lean/Decidability/Collatz/{M5N3,M4N4,M3N7,M2N8,Ternary}.lean`). All four
+  store `m = n - 1`, so `n = 1` is the empty number (or, in the `(2, 8)`,
+  a halving whose output is all zeros) and the halt is "the region is
+  empty". Each sits one notch outside Madison's unary frontier: `(5, 3)`
+  against `(4, 3)`, `(4, 4)` against `(3, 4)`, `(2, 8)` against `(2, 7)`.
+  The targets are one notch inside it, so a positional table there would
+  have to gain two notches on the best positional designs.
+
+## Pricing, encoding by encoding [hand]
+
+Counting entries the way `free-halt.md` does: an entry is spent when an
+ordinary run reads it. Every design below has a work pass and a return
+pass; what differs is which direction each arithmetic step can run in.
+MSD-first transducers can only divide (halving with a remainder, 2
+states); LSD-first ones can multiply and add (`3x + c` with a carry); a
+shift is free in its own base. So binary does `/2` by erasing the low
+digit and `3x+1` by a carry sweep, ternary does `x3` by appending a digit
+and `/2` by a remainder sweep, and in both the head has to come back to
+where the next round starts.
+
+### 1. Binary, low end first (the `(5, 3)` design)
+
+- **Carries.** `3x + c` from the low end has carry `{0, 1, 2}`: `C0 = {0 ->
+  0 C0, 1 -> 1 C1}`, `C1 = {0 -> 1 C0, 1 -> 0 C2}`, `C2 = {0 -> 0 C1, 1 -> 1
+  C2}`. Carry 0 is not "done": a later 1 still triples into a carry, so
+  `C0` must sweep to the top. (I first thought `C0` could turn back at
+  once, which would give a four-state `(4, 3)`; it can't, for this
+  reason.) Three carry states is the minimum in every base `2^j` and in
+  bijective binary (`{2, 3, 4}`) and negabinary (`{-2 .. 1}`), so 3 states
+  is the floor for a one-cell-per-digit `x3` sweep.
+- **The top.** `C1`, `C2` treat the blank past the top as a 0 digit
+  (writing the final carry). `C0` never reaches the top: the carry out of
+  a leading 1 is at least 1 (the `(5, 3)` proof's free `(B, blank)`). So
+  the sweep is 8 entries on `{blank, 0, 1}`.
+- **Low end `A`** (`m` odd: erase, stay; `m` even: erase, start `C1`;
+  blank: halt) has to be its own state, because it erases and no carry
+  entry writes a blank, and the walker `W` back to the low end has to be
+  its own state, because it moves the other way. 5 states, 13 working
+  entries, the halt and one free entry: the `(5, 3)` exactly.
+- **At `(3, 3)`**: the sweep alone takes 8 of the 9 entries. Out by two
+  states.
+- **At two symbols**: with blank = digit 0, `C1` on a 0 can't tell an
+  inner 0 (write 1, go on in `C0`) from the top (write 1 and stop), and the
+  walker can't find the low end past trailing zeros. A digit code is
+  needed. With fixed pairs (`1b`, Margenstern's code) each carry needs a
+  state for the marker cell as well as one for the digit cell (`C1`, `C2`
+  are blind on markers, `C0`'s marker read is the top test): six states
+  for the sweep, before the walker and the low end. A variable-length
+  code (`1` = 1, `01` = 0) changes length when a digit is rewritten. So
+  binary on two symbols is at least 8 states by this count; the best
+  published tables are 11 (no halt) and 12 to 13 (with it), see prior art
+  below. Out at `(6, 2)` and `(5, 2)` by two or more states.
+
+### 2. Ternary, high end first (the `(4, 4)`, `(3, 7)`, `(2, 8)` designs)
+
+- **Halving.** Remainder `r` in `{0, 1}` sweeping from the MSD: digit `d`
+  goes to `floor((3r + d)/2)`, `r' = (r + d) mod 2`; two states. In the
+  `m` form, `m` odd ends with nothing to append and `m` even appends a
+  digit 1. Michel's `(3, 4)` `M1` is this with a walker, 12 entries, no
+  halt.
+- **Two states** (`(2, k)`). Both states halve, and both read every input
+  digit `P` moving right, so the walk back has to read an alphabet `Q`
+  disjoint from `P`. `|Q| >= 3`: the walker must restore three output
+  values, and even a walker that tracks the remainder backwards (given
+  `r_{i+1}`, the pair `(r_i, e_i)` has three possibilities either way)
+  needs three symbols. So six digit symbols. Then:
+  - blank = `p0`: the halving cannot see the right end, so a marker `M`
+    goes there, and the `x3` (append) grows the number by a cell at that
+    end; every state reading the blank past `M` is a halving state on
+    `p0`, so the marker cannot move out. Dead.
+  - blank = `q0` (or any `Q` symbol): the end is read through a walker
+    entry, which turns it into a digit, so both parities append and the
+    map never contracts (for instance `N` even `-> 3N/2`, `N` odd `->
+    3 floor(N/2) + 1`). Dead.
+  - blank apart from `P` and `Q` (7 symbols): `A` and `B` both read the
+    blank at the right end (each parity occurs) and move left, and the
+    walker's turn at the left end needs a symbol it moves right on. A
+    blank there is the right-end entry again; a `P` digit is a halving
+    entry, whose output (a `Q` symbol) the next walker converts and walks
+    past; a `Q` symbol keeps it walking. So a left marker: 8 symbols,
+    which is the `(2, 8)`. Its zero test (`B` = "all outputs zero so far")
+    and halt on the marker fit in what the marker already costs.
+  So two-state ternary is at least `(2, 8)`; out at `(2, 6)` by two
+  symbols, and it does not reach `(2, 7)` either.
+- **Three states, three symbols**: three digits need three symbols, so
+  the blank is a digit, and the halving can't see the right end (no
+  symbol is left for a marker). Out.
+
+### 3. Other forms [hand]
+
+- **Binary from the high end**: `x3` MSD-first is not a sequential
+  transducer (the carry into a place depends on the whole low part:
+  `0101..01 x 3` against `0101..011 x 3`). Out.
+- **Syracuse `(3x+1)/2^k`**: in binary it is the same low-end machine
+  (erase while 0); in ternary it needs `k` halving passes. No saving.
+- **Ternary with a short `+1` carry** (`N = n + 1`: `N` even `-> 3N/2`,
+  append 0; `N` odd `-> ceil(N/2)`, a carry on the walk back): the walker
+  then needs both states on `Q` (6 entries) and the ends are as in §2.
+  Same floor.
+- **Halving on the walk back (boustrophedon)**: in binary, a shift right
+  MSD-first is a two-state halving, so the return pass after a carry
+  sweep can halve (it ends knowing the dropped bit: `S1` goes straight
+  into the next `C2` sweep, `S0` to the low end). Six states on three
+  symbols, against the `(5, 3)`'s five, and on two symbols the sweep's
+  top test is still missing. In ternary the walk back runs LSD-first,
+  where halving is exact only for an even number, whose parity is not
+  known until the top. No saving.
+- **Base 6, base 3/2, mixed `2^a 3^b`**: base 6 makes `x3 = x6 / 2`, a
+  second halving pass; base 3/2 makes `(3x+1)/2` an append but halving
+  non-local (the language of representations is not regular); `2^a 3^b`
+  is not closed under `+1`. None priced below the above.
+
+So the positional designs I can price stand one notch outside the unary
+frontier at every cell, the reason being the same in each: positional
+arithmetic needs an alphabet the size of the base for the return walk (or
+three carry states for `x3` in binary), where unary transport needs one
+symbol. The targets are a notch inside, two notches from positional.
