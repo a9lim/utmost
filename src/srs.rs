@@ -12,8 +12,8 @@
 //! rules it lowers strictly while it lowers none of the rules left over from
 //! earlier stages the other way. The values of the stages, compared
 //! lexicographically, then fall at every rewrite, so no word can be rewritten
-//! for ever. `lean/Utmost/Srs.lean` checks the same certificate in the
-//! kernel.
+//! for ever. Certificates are checked exactly here; there is no Lean checker
+//! for them yet (the graph certificates of [`crate::ltg`] have one).
 //!
 //! The search is a SAT problem over the matrix entries in binary
 //! ([`crate::sat::Solver`]), with every intermediate product bounded in width
