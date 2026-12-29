@@ -262,6 +262,14 @@ name = "ExtentRepBatch"
 [[lean_lib]]
 name = "HaltersBatch"
 
+# N holes of (4, 2) that bounce off one frontier and eat the garbage beyond it
+# (`decidability/targets/4x2-bouncers2.md`): a rank with that frontier exempt and a hand proof
+# that every frontier configuration halts or enters the closed set. `BouncersBatch.lean` imports
+# the modules under `Decidability/M4N2/Bouncers/`, which are in the repository; their theorems are
+# listed in `decidability/data/4x2-bouncers-proved.tsv`. Not a default target.
+[[lean_lib]]
+name = "BouncersBatch"
+
 # The extend lane's holes of (4, 2) whose runs lengthen the tape a bounded number of times
 # (`decidability/targets/4x2-extend.md`). `ExtendBatch.lean` imports the modules under
 # `Decidability/M4N2/Extend/`, which are in the repository. For now it holds kind 2's reduction to

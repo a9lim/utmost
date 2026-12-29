@@ -1,0 +1,145 @@
+# (4, 2): six N bouncers that eat garbage, by hand (2026-12-29)
+
+The bouncers2 lane. Six N holes rank with a frontier exempt
+(`../data/4x2-noclosed-exempt.tsv`), so each is missing only `hE` of
+`machineDecidedBy_of_rank_exempt`: every configuration in an exempt frontier
+class halts or enters the closed set. The garbage lane
+(`4x2-garbage.md`) showed why a far-end weighted automaton cannot supply the
+measure (§5 there); here the measure is read off by hand and proved in Lean.
+
+```
+0LA1LB_1RC0LC_0LA0RD_1RB---   left exempt; processed region (100)* 1   <- nearest
+0LA1LB_1RC0LA_0LA0RD_1RB---   left; its sibling, with a second (01) regime
+---0LB_1RC1LD_1LA0RB_1RC0LC   right
+0LB---_1LC0RD_1RB0LD_1RB0RA   right, sides b1.1.3.f
+0LB---_1LC0RD_1RB0LD_1RB1LA   right, sides b1.1.3.f
+0LB---_1LC0RD_1LD0LD_1RB1LA   right, period 5 (10100)*, 0* gaps
+```
+
+Marks: [ran] measured, [hand] by inspection or argument, [read], [lean],
+[open], [dead]. Scratch: `/private/tmp/claude-501/s/108434598446/scratchpad/b2/`.
+
+## Collatz watch
+
+None seen so far.
+
+## 1. `0LA1LB_1RC0LC_0LA0RD_1RB---` (M1 below)
+
+`A`: 0 → 0LA, 1 → 1LB. `B`: 0 → 1RC, 1 → 0LC. `C`: 0 → 0LA, 1 → 0RD.
+`D`: 0 → 1RB, 1 halts.
+
+### 1.1 The exempt rank [ran]
+
+`utmost rank '0LA1LB_1RC0LC_0LA0RD_1RB---' --sweep --exempt 'ABCD:[0].*' --lean machine`:
+7 levels in 0.26 s over the learnt closed set (15 x 6 side states). The left
+class 0 holds only the blank half-tape (0 occurs once in `dL`), so `hE` asks:
+for every state and every right half `r`, the run from `q:[0] r` (blank to
+the left) halts or enters the closed set.
+
+The closed set already marks most of these (scratch `mitm.py` evaluates the
+emitted tables): `A:[0] r` and `C:[0] r` for every `r` (A walks off left on
+blanks; C writes 0 and becomes A), `B:[0] r` for right classes 0, 1, 3, 5,
+and `D:[0] r` for 0, 1, 2. The right automaton read from the far end has
+6 states; in tape order (nearest cell first) its classes are
+`S0 = (0|01)*`, `S1 = 1 S0` (together: the words with no `11`),
+`S2 = (010)* 11 S0`, `S3 = 0 (010)* 11 S0`, `S5 = 10 (010)* 11 S0`, and the
+sink `S4` (the rest). So what is left is `B:[0] r` with `r` in `S2` or `S4`,
+and `D:[0] r` with `r` in `S3, S4, S5`: tapes holding a `11`.
+
+### 1.2 One bounce, exactly [hand, ran]
+
+From `B:[0] w` (frontier at cell 0, `w` from cell 1): `B` writes 1 and the
+right sweep starts in `C`. The sweep is a transducer: `C` reads 1 (writes 0)
+→ `D`; `D` reads 0 (writes 1) → `B`; `B` reads 0 (writes 1) → `C`; `B`
+reads 1 is a slip: `B1 → 0LC`, `C` reads the 1 `D` just wrote, `C1 → 0RD`,
+`D0 → 1RB`, net effect the previous cell becomes 0 and `B` goes on one cell
+right. `D` reads 1 halts; `C` reads 0 turns (`C0 → 0LA`). So the sweep parses
+`w 0^∞` into blocks `1 0 1^j 0` and stops at the first block start that
+reads `0` (turn) or `11` (halt). Each block is rewritten in place to
+`0^(j+2) 1`. The left sweep (`A1 → 1LB`, `B1 → 0LC`, `C0 → 0LA`, `A` skipping
+0s) turns each rewritten block's final `11` into `01` and passes through,
+reaching cell 0 (the 1 `B` wrote) and then `B` on cell -1: the next frontier
+visit. Net:
+
+    B:[0] b_1 ... b_m 0 Z   →   B:[0] 1 c_1 ... c_m 0 Z,
+    b_i = 1 0 1^(j_i) 0,  c_i = 0^(j_i + 2) 1  (same cells),
+
+or a halt when the parse meets `11`. Checked against the machine on 20,000
+random `w` of length up to 16 (scratch `m1.py`, 0 mismatches).
+
+In gaps: after one bounce `w = 1 0^(a_1) 1 0^(a_2) 1 ... 1` (gaps `a_i >= 0`,
+an infinite gap after the last 1). The sweep reads gaps from the left:
+
+- `a = 0` at a block start: halt.
+- `a = 2`: output gap 2, go on.
+- `a >= 3`: output 2, then the turn; the gap left behind is `a - 2`.
+- `a = 1`, then `j - 1` zero gaps, then `a' >= 1`: output gap `j + 2`; if
+  `a' = 1` go on at the next 1, otherwise turn, leaving `a' - 1`.
+
+The rest of the sequence is untouched. The clean bouncer is all gaps 2,
+`(100)^k 1`, and gains a gap 2 a bounce. Checked against the cell rule on
+20,000 random gap sequences (scratch `gapb.py`, 0 mismatches).
+
+Two facts follow at once. Every output gap is at least 1 (`j + 2`, `a - 2`
+from `a >= 3`, `a' - 1` from `a' >= 2`), so **zero gaps (`11`s) are never
+created**, and the sweep never passes a zero gap without consuming it (a
+block with `j >= 2`) or halting on it. And a tape with no `11` is in the
+closed set (classes `S0`, `S1`). So the number of `11`s is a first
+coordinate that never rises, and between its falls everything happens left
+of the first `11`.
+
+### 1.3 The measure [hand, ran, lean]
+
+Write the gaps as `2^p V 0 W`: the leading gaps 2 (the clean bouncer's
+`(100)^p`), then `V` up to the first zero gap. The 2s pass through a bounce
+unchanged and gain one; what happens to `V` depends on `V` alone:
+
+- `V = (a, ...)`, `a >= 3`: becomes `(a - 2, ...)` behind one more 2, so
+  `V` loses 2 cells (a gap 2 joining the prefix takes 3, the frontier gives 1).
+- `V = (1, a', ...)`, `a' >= 2`: becomes `(3, a' - 1, ...)`, one cell more.
+- `V = (1, 1, ...)`: the 1s become a 3 and the sweep goes on into the rest,
+  which again ends one cell longer.
+- `V` empty: the sweep meets the `11` at a block start and halts; a gap 1
+  right before the `11` makes a block with `j >= 2` that eats it.
+
+So the cells of `V` go +1, -2, +1, -2, ... and
+
+    mu = 2 * cells(V) + 3 * [V starts with a gap 1]
+
+falls by at least 1 at every bounce that keeps every `11`. The measure is
+`(number of 11s, mu)` lexicographically. Checked exhaustively on every gap
+sequence of length up to 8 with gaps up to 5 (2,015,539 of them, scratch
+`m1mu.py`, no failure), then proved.
+
+The worst case of length `L` cells is `V = (1, L - 3)`, `2L - 7` bounces
+before the `11` is reached (scratch `vdyn.py`): the gap shrinks by one cell
+every two bounces, the "2·gap + cap" of the garbage lane's §2.
+
+`D` at the frontier needs no measure: `D` writes 1 and the sweep starts in
+`B`, the left sweep comes back and stops on `A` or `C` at the frontier, both
+in the closed set (all 32,767 tapes of length up to 14 checked by simulation
+first: halt or a `C` visit).
+
+### 1.4 Lean [lean]
+
+`lean/Decidability/M4N2/Bouncers/B1.lean` (about 720 lines), in
+`BouncersBatch`; `decided` on `[propext, Quot.sound]`, `lake build
+BouncersBatch` 17 jobs, seconds, 60 MB (the closed set is 15 x 6, the rank
+7 levels). The proof:
+
+- `sweep`: the right sweep by induction on the gap list with the mode (`0`
+  at a block start, `k + 1` inside a block's run of 1s) and the blocks
+  behind it (`rbs`, most recent first); its conclusion is the left sweep's
+  configuration, reached by `lsweep` over the blocks. The bounce's gaps are
+  `sw 0 g`, a structural recursion that mirrors the machine.
+- `cnt_sw` (no zero gap added), `cells_sw` (at most one cell more before
+  the first zero gap, two modes at once), `mu_sw`.
+- `bf_all`: strong induction on the zero gaps, then on `mu`; with no zero
+  gap the tape is in class 1 of the right automaton (`classR_tow`), marked
+  for `B`.
+- `df`, `af`, `cf`: the other three states at the frontier; `tow_of` puts
+  any `1 r` in gap form up to blanks.
+
+Pitfalls met: `g_same`'s tapes have to be given explicitly (`(t := ...)`),
+or the anonymous constructor elaborates against the wrong tape; `rw [tow_eq
+g]` turns `hd0 (tow g)` into 1 where a `show` cannot.
