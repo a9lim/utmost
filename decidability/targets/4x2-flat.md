@@ -53,7 +53,7 @@ minutes wall. Per machine: `../data/4x2-nt-exempt.tsv`.
 
 ### 2. Kind 2, `---0LB_1LB0LC_1LA0RD_1RD1RC`: what bounds the extensions [ran, hand]
 
-Scratch tools (Mac, `flat/`): `ext.c`/`ext2.c` (extension counts per run,
+Probe sources in `../docket4x2/flat/` (copied from the scratchpad; the N/T evtc sets come from `evtc.py`): `ext.c`/`ext2.c` (extension counts per run,
 stopping at the gliders and at the right cycler `C:.*111[0]`), `gext.c`
 (every left half with C on the right blank), `climb.c` (hill-climbing starts
 for the most extensions), `tr3.py`/`tr4.py` (turns), `round.py`/`wgraph.py`
