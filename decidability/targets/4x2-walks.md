@@ -190,3 +190,21 @@ cells) do not count a run mod 6. `blocks.py` (scratch) reads the shape
 `X^a B^j Z` most common near the head in real walks of each side and
 writes patterns `(X^M)*(BB)*Z.*` (M = 6, 4), mirrored for L sides; a pass
 over all 75 with those runs on jobe (`~/scratch/walka`).
+
+The pass (`walkpat.py --search`, tag `b90`: four patterns a machine, 90 s
+each, eight at a time on jobe under load, about 4x slower than the Mac)
+adds four machines whose shape is `0^a (100)^j 1`, closed by
+`(000000)*(100100)*1.*`: `---0LB_1LC0LC_1RD1LA_1RC0LD`,
+`---0LB_1RC0LC_1RD1LA_1RC0LD`, `---0LB_1RC1LD_1RB0LC_0LC0LA`,
+`---0LB_1RC1LD_1RB0LC_0RC0LA`. Their walks look like the `(10)` bouncers:
+the 0-run next to the head grows by a few cells a step, and a bounce
+writes `(100)^j` (scratch trace of `---0LB_1RC0LC_1RD1LA_1RC0LD` from
+random words: `D: 0^a ...` growing, then `A: (100)^3 ...` and a halt, or the
+0-run eats the word and the walk escapes). Two of the Mac's six missed on
+jobe at 90 s, where load made them slower; certificates are certificates,
+so the batch takes the union.
+
+**First ten kernel-checked** (`WalkABatch`, commit 8459874): 82 jobs,
+42 s wall (135 s CPU) on the Mac from `Utmost.Cell`'s oleans, 4.2 GB peak;
+`#print axioms` on the ten `decided` theorems gives `[propext,
+Quot.sound]`. [lean]
