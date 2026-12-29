@@ -393,6 +393,14 @@ By group (`4x2-holes-groups.tsv`) they are N 26, AT 39, A 12 and T 11.
         `a ≥ 2` is the glider. Every word to 33 cells grows by at most 6,
         and every visit seen has one train of at most three far frames.
         That train bound would give `hE`.
+      - None of M4, M2 and M1 is finite-state with an inert part stripped,
+        as H6's sibling was ([`4x2-inert.md`](../decidability/targets/4x2-inert.md)).
+        They build each result from the far end, so every re-read starts on
+        the newest output. M4's prefix classes grow about 1.6× a cell; its
+        pending calls form a stack word that is never re-read, and the frame
+        that sends the next far-end event can sit anywhere above it. M2 has
+        a large inert part (its type is syntactic), but which parses run off
+        the far end stays infinite-state, which is C3 again.
     - M1 and M5: no visit that fails to end turned up, on random words to
       400 cells. M5's chain inequality is false (running growth +3 at 27
       cells), so M2's route doesn't carry over. As a map on Zeckendorf
