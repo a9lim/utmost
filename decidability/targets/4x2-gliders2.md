@@ -134,3 +134,29 @@ same Z pass, halt and left-cycler cases; the wall cycler is the turn after `1 00
   code 3,854,597,411 from `MacroE`; axioms `[propext, Quot.sound]` [lean]. `MacroE` is open.
 
 Both modules build in `lake build GlidersBatch` (7 s on the M5 Max once `Utmost` is built).
+
+### 6. T24, briefly [ran] [dead]
+
+Over evtc's 46 patterns, right-frontier exemptions (`ABCD:.*[0]`, `B:.*[0]`, `D:.*[.]`) leave
+27 transitions, and adding zero-run patterns next to the right end (`ABCD:.*[.]0*001`,
+`ABCD:.*10*[.]0*001`, `D:.*10*[1]001`, `ABCD:.*0*[.]001`) still leaves 27: the triage's count of
+zeros in the run is not what a pattern over these side automata can exempt. With nothing exempt,
+`lplevels.py` over the SAT search's 7 levels adds one level (strict on 43) and stops with 801
+left. Not pursued further here.
+
+### 7. Routes for MacroE
+
+- **Consumption, proved.** A regular description `P` of the visited region at E visits that the
+  rules preserve, with every second E-to-E run reaching the junk; then E visits are bounded by
+  the input length and the lexicographic descent ends the run (§4). This is the B5 pattern with a
+  body whose words grow like Fibonacci, so `P` is likely an 11-free language with structure near
+  the wall.
+- **Unvisited cells as symbols.** Run T20 on a 4-symbol tape where the input's cells are
+  `J0`, `J1` (acting as 0 and 1, rewritten as plain 0 and 1 when read). Reading a `J` lowers the
+  count of `J`s, so a rank that falls at every step not reading a `J` decides the machine.
+  Over all tapes that rank would face T20's own problem on the plain part, so it needs an
+  invariant: plain cells only in the shapes of `P`. Same missing piece, in a form the rank tools
+  could search if `P` were known.
+- **Ordinal.** The descent is a lexicographic one on words that grow at the right; any
+  termination measure has to see the E1 count, which grows with the input, so no rank over a
+  bounded set of tape features does (§2's dead ends are consistent with that).
