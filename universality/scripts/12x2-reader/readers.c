@@ -3,7 +3,7 @@
 // double zero. Notes: ../../12x2-reader.md sections 1-2.
 //
 //   cc -O2 -o readers readers.c
-//   ./readers <mode> [maxlen] [seconds] [rightonly] [fraction] [only4] [budget] [maxleft] [plain] [turnw]
+//   ./readers <mode> [maxlen] [seconds] [rightonly] [fraction] [only4] [budget] [maxleft] [plain] [turnw] [flipped]
 //
 // mode 0 (main): walk L0 = 0LM, L1 = 1LL, M1 = 1LL; the turn M0 is searched.
 // mode 1 (control): the walk of the (13, 2) with F1 = 1LL (no repair):
@@ -20,6 +20,9 @@
 // maxleft (8): at most this many of the eight reader entries move left.
 // plain (0): 1 = the turn moves right and no reader entry goes into L or M.
 // turnw (-1): 0 or 1 fixes the turn's written symbol (to split a run).
+// flipped (0): 1 = also the exits that reach the gap with the push walk's
+//   parity flipped: into A onto the delimiter, into B off it (a different
+//   queue system, since the push writes the other token).
 //
 // A probe is a register string r on
 //     blank  r  0  1 1 1 ...          (delimiter at DELTA, gap after it)
@@ -57,6 +60,8 @@
 #define PA 7
 #define PB 8
 #define PD 9
+#define PA2 10        // push into A onto the delimiter (A0 counts it: the walk's parity flips)
+#define PB2 11        // push into B off the delimiter (the same parity as PA2)
 #define NENT 9        // 8 reader entries + the turn
 #define TURN 8
 #define MAXP 4096
@@ -69,7 +74,7 @@ typedef struct {
 } Pr;
 
 static int mode, maxlen = 10, rightonly = 0, need3 = 8, need4 = 16, need5 = 32;
-static int only4 = 0, budget_mul = 12, maxleft = 8, nleft = 0, plain = 0, turnw = -1;
+static int only4 = 0, budget_mul = 12, maxleft = 8, nleft = 0, plain = 0, turnw = -1, flipped = 0;
 static int table[NENT];           // -1 undefined; else w | dir<<1 | next<<2
 static long long nodes, accepted, complete_tables;
 static int best4, best3, best5;
@@ -117,7 +122,7 @@ static int run(Pr *p, int *need) {
             if (w && head < lo) lo = head;
             head += dir ? 1 : -1;
             if (nx >= PA) {
-                if (nx == PB) { if (head != DELTA || t[DELTA] != 0) return FAIL; }
+                if (nx == PB || nx == PA2) { if (head != DELTA || t[DELTA] != 0) return FAIL; }
                 else if (head != DELTA + 1) return FAIL;
                 p->seq[p->c] = (nx == PD);
                 head = DELTA + 1; st = SL; steps = 0; writes = 0; sweep_id++;
@@ -145,7 +150,7 @@ static void entry_str(int e, char *o) {
     if (e < 0) { strcpy(o, "???"); return; }
     int w = e & 1, dir = (e >> 1) & 1, nx = e >> 2;
     o[0] = '0' + w; o[1] = dir ? 'R' : 'L';
-    o[2] = nx < NR ? ST[nx] : nx == SL ? 'L' : nx == SM ? 'M' : nx == SF ? 'F' : nx == PA ? 'a' : nx == PB ? 'b' : 'd';
+    o[2] = nx < NR ? ST[nx] : nx == SL ? 'L' : nx == SM ? 'M' : nx == SF ? 'F' : nx == PA ? 'a' : nx == PB ? 'b' : nx == PD ? 'd' : nx == PA2 ? 'A' : 'B';
     o[3] = 0;
 }
 static void print_table(FILE *f) {
@@ -209,14 +214,16 @@ static void search(Pr *und, int nund, int named, unsigned S3, unsigned S4, unsig
             continue;
         }
         int maxnx = named < NR ? named : NR - 1;     // a new state is the lowest unnamed
-        for (int nx = 0; nx <= NR + 4; nx++) {
+        for (int nx = 0; nx <= NR + 6; nx++) {
             int code;
             if (nx < NR) { if (nx > maxnx) continue; code = nx; }
             else if (nx == NR) code = SL;
             else if (nx == NR + 1) code = SM;
             else if (nx == NR + 2) code = PA;
             else if (nx == NR + 3) code = PB;
-            else code = PD;
+            else if (nx == NR + 4) code = PD;
+            else if (!flipped) continue;
+            else code = nx == NR + 5 ? PA2 : PB2;
             if (code >= PA && !dir) continue;   // exits move right
             if (rightonly && !dir) continue;
             if ((rightonly || plain) && (code == SL || code == SM)) continue;
@@ -248,6 +255,7 @@ int main(int argc, char **argv) {
     maxleft = argc > 8 ? atoi(argv[8]) : 8;
     plain = argc > 9 ? atoi(argv[9]) : 0;
     turnw = argc > 10 ? atoi(argv[10]) : -1;
+    flipped = argc > 11 ? atoi(argv[11]) : 0;
     int np = 0;
     Pr *und = malloc(sizeof(Pr) * MAXP);
     for (int len = 1; len <= maxlen; len++)
@@ -267,7 +275,7 @@ int main(int argc, char **argv) {
         for (int d = 0; d < 6; d++) printf("[entry %d, branch %d] ", pathe[d], pathi[d]);
         printf("\n");
     }
-    printf("maxleft %d budget %d only4 %d plain %d turnw %d; ", maxleft, budget_mul, only4, plain, turnw);
+    printf("maxleft %d budget %d only4 %d plain %d turnw %d flipped %d; ", maxleft, budget_mul, only4, plain, turnw, flipped);
     printf("mode %d maxlen %d rightonly %d: %s, %lld nodes, %lld complete tables, %lld accepted, best period3 %d/8 period4 %d/16 period5 %d/32, %.1f s\n",
            mode, maxlen, rightonly, timed_out ? "TIMED OUT" : "complete", nodes, complete_tables, accepted, best3, best4, best5, now() - t0);
     return 0;

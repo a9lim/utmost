@@ -165,6 +165,21 @@ turn moves right, and no reader entry goes into `L` or `M` mid-sweep).
 
 So no four-state reader with one left-moving entry exits cleanly.
 
+The same class under the control walk (mode 1, `maxleft 1`, plain):
+complete, 20.6M nodes, 190 s, **40 tables**: the 8 of 2.2 and 32 that are
+ais523's reader with one entry replaced by a detour through a left move,
+for instance `V1 = 0LW` (step back onto the pair's marker, `W1 = 1RX`,
+then `X0 = 1RW` rewrites the value as `1` and goes on in `W`: the net
+action of `V1 = 1RW`). So the left-move search finds left-moving readers
+where they exist; on the bare walk there are none.
+
+Exits that reach the gap with the push walk's parity flipped (into `A`
+onto the delimiter, into `B` off it; a different queue system, since the
+push then writes the other token), right-moving readers, bare walk:
+complete, 11.8M nodes, 21 s, none. With probes up to 12 cells (4,095
+probes): the same 11.8M nodes, 83 s, none, so the longer registers change
+nothing in this class.
+
 ### 3. The marker's double zero, granted a clean reader **[hand]**
 
 Suppose a clean reader existed. The bare walk turns at every `0 0` it
