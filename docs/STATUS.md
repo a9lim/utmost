@@ -308,6 +308,16 @@ By group (`4x2-holes-groups.tsv`) they are N 32, AT 39, A 13 and T 11.
       34 cells). C2: depth is at most half the length (to 18 cells, and a
       search to 160). Every linear measure in counts of width ≤ 3 is ruled
       out by exact certificates.
+    - The far region is a particle system
+      ([`4x2-growth.md`](../decidability/targets/4x2-growth.md)): a sea
+      `1 00 1 00 1` with odd gaps as defects. A parse stops at the first
+      defect and pushes it one step, and the nearest defect shields the
+      rest, which is why growth saturates. A hill-climb over words to 120
+      cells never beat C1 by 2.
+    - A third target, C3, would also close it: every nest call starts at or
+      left of the input's last 1 (every word to 17 cells, 20,000 random
+      words to about 190). It needs the near part of the tape: an adversary
+      that may call from any left context reaches harmful nests by round 4.
   - M1 and M3 to M7 ([`4x2-scounters.md`](../decidability/targets/4x2-scounters.md)):
     - On all six, each round falls lexicographically: every transition that
       turns the head back deeper writes 1→0. The right side uses up one
