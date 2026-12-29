@@ -14,9 +14,23 @@ Modules under `lean/Decidability/M4N2/Few2/`, batch root `lean/Few2Batch.lean`, 
 
 Marks: [ran], [hand], [read], [lean], [open], [dead].
 
+## Where it stands
+
+None of the five is decided. #15 is reduced in Lean to one frontier,
+`C:[0]100.*` (`lean/Decidability/M4N2/Few2/F15.lean`, §9); the other four are where the
+narrow survey left them, with what was learnt about each below. No row in
+`../data/4x2-few2-proved.tsv` yet, since nothing is proved outright.
+
+- #8, #13: frontier visits grow with the word (§3), so a proof needs a measure; the visit
+  maps (§3, §10) are many short rules, no S1-sized family yet.
+- #14: visits grow slowly (2, 3, 4 at 12, 16, 20 cells); nothing tried beyond the grids.
+- #15: one return to `C:[0]100.*` at most (§7); reduced to that frontier (§9).
+- #16: five visits at most (§3), a six-case walk (§8); a bounded-rounds proof in the N2
+  style looks possible but long.
+
 ## Collatz watch
 
-Nothing seen yet.
+Nothing seen: all five are passes, bouncers and zigzags.
 
 ## Log
 
@@ -169,3 +183,35 @@ right-frontier words `1^a (0 1^3)^i ...` and left-frontier words `0001 (01)^i ..
 -> R:111111110111111101110 -> B:.*[0]`. Five visits is the most seen (§3). A proof in the
 N2 style would be a first pass over an arbitrary word and then a fixed number of passes
 over those regular words.
+
+### 9. #15 in Lean: the reduction [lean]
+
+`lean/Decidability/M4N2/Few2/F15.lean`, root `lean/Few2Batch.lean`, `lean_lib Few2Batch`.
+The run-side rank of §4 (`runsides.py --L 0=3.2,1=0.1 --R 0=1.1,1=3.2 --exempt 'C:[0]100.*'
+--lean`, 11 x 12 side states, seven levels) unchanged, and the exempt class turned into a
+plain hypothesis:
+
+```lean
+def FrontierSettles : Prop :=
+  ∀ r : List (Fin 2), Settles (.running sC ⟨[], O, I :: O :: O :: r⟩)
+theorem decided_of_frontier (hF : FrontierSettles) : MachineDecidedBy machine (...)
+```
+
+The class bookkeeping is short because the right automaton's state is odd exactly after a
+1 and state 1 is "a 1 after two blanks" (`dR_one`, `dR_far`, `dR_even`, all `decide
++kernel`). `code_eq : machine.code = 53532600`. `lake build Few2Batch` under the heavy-build
+lock: 17 jobs, F15 3.3 s, 1.3 GB peak; axioms `[propext, Quot.sound]`.
+
+What is missing is `FrontierSettles`. The rank cannot be reused inside it: from a frontier
+configuration the run reaches settled or *some* frontier configuration, and the proof needs
+to know which (§7: at most one return, landing on `C:[0](100)^k u`), which takes a statement
+about the walk over every `r`.
+
+### 10. #8 and #13 visit maps [ran]
+
+`vmap.py` (scratch), 10 and 9 free cells. #8 (`B:.*1[0]`): `1^a 0 1 1 -> 1^(a+1) 0 1 0`
+(9 + 2a steps, 248 of 266 visits), then `1^a 0 1 0 0 1 1 1 1 -> 1^a 0 1 1 0 1 0 0 1 0`,
+`1 0 1 0 0 1 0 0 1 1 -> 1 1 0 1 0 1 0 1 0 1 0` and a few more, each one a left pass over
+`1^a 0 1 0` blocks with one or more turns. #13 (`D:.*10101[0]`): `10101 1 -> 10101 0 0`
+(21 steps, 128 of 189), and the rest collapse to `(10)^k 100…` shapes after 29 to 65
+steps. Both grow by one visit per one or two cells read, as §3 found.
