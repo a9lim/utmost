@@ -1061,3 +1061,32 @@ found (72 transitions left, default effort). Claim N by induction on `|R|` works
 run never comes back to its start cell (the next left-end configuration is `D:[1]1R[2:]`), and in
 the cycles seen in the data (`[B1]1111010001101 -> [B1]111101001101 -> ...`, `R` shrinking by one
 a cycle), but not when the run extends the frontier before the next left-end configuration.
+
+Data on Claim N's chains [ran] (`nret.py`, `exc.py` in the lane's scratch): in the drifting runs
+from `D:[1]1R` the left-end configurations come at `y_1 < y_2 < ...` with steps of 1 or 2, and
+the length `F - y` of what is right of them (`F` the last 1) changes by `-2`, `-1` or `0`, never
+up (10,602 steps over 3,000 runs of `|R| = 26`); it settles at 1 (the right-runner) or 5 (the
+glider). The excursion from `y + 2` back to `y` extends the frontier by at most one cell (14 of
+2,970), and has 1 turn in three quarters of runs but up to 61 turns. A typical chain is a gadget
+that eats a run of 0s one cell a cycle (`[B1]1111010000110100 -> [B1]1111010001101 ->
+[B1]111101001101 -> ...`). So Claim N looks like induction on `F - y` with something finer for
+the steps that keep it, which needs the excursion understood. The rank within the closure of
+`D:[1]1.*` (no-11 refine, and the ten run-length side pairs of `runsk.py` with `kL, kR` to 3) is
+not found; the measure the data shows, `F - y`, is not visible to the rank, since `y` is where a
+left end would be, not a mark on the tape.
+
+### Where this leaves #12 (lowcell lane)
+
+- Lean: `Utmost.LowCell` (default build) has the low-cell lemma, the isolated-1 lemma, the
+  window descent and both mirror versions, on `[propext, Quot.sound]`; `Cond` and `IsoCond` hold
+  for #12 by `decide`. Nothing #12-specific is in Lean.
+- The wall lemma in its isolated-1 form is now the special case of Claim N above; with the
+  potential, Claim N decides #12 outright over evtc's 26 patterns, by
+  `machineDecidedBy_of_reaches`, no rank needed.
+- A Lean proof along these lines has two costs worth knowing in advance. The drift step argues
+  from a run's infinite future (the last visit of a cell), so the proof that every run reaches
+  the closed set comes out classical (`Classical.choice` in `decided`) unless the potential is
+  turned into explicit bounds. And the transfer from the blank-left run back to the real one is
+  a statement about the closed set's left automaton (left words that end in a 0 and agree up to
+  it reach states that the patterns treat alike), which `decide` can check on the product of the
+  automaton with itself.
