@@ -419,3 +419,12 @@ name = "MacroTests"
 # target.
 [[lean_lib]]
 name = "Term"
+
+# Holes of (4, 2) from the narrow survey's growing tier whose sampled one-level visit measures
+# (`decidability/docket4x2/term/vsurvey.tsv`) were checked and proved by hand
+# (`decidability/targets/4x2-growing-tier.md`): an exempt rank, with the visit map in closed form
+# and a measure that falls at every visit. `GrowingBatch.lean` imports the modules under
+# `Decidability/M4N2/Growing/`, which are in the repository; their theorems are listed in
+# `decidability/data/4x2-growing-proved.tsv`. Not a default target.
+[[lean_lib]]
+name = "GrowingBatch"
