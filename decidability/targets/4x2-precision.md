@@ -146,3 +146,47 @@ None comes back or halts.
 
 A wider sweep (`sweep2.py`, weights and `vw` as well, all 276 sides of the T
 and N lists, 4 processes, 40 s a side) runs on jobe.
+
+### 6. `Utmost.ExtentEsc` in Lean [done]
+
+`lean/Utmost/ExtentEsc.lean` (978 lines, imports `Utmost.Extent` only, no
+core file touched) is the extent family with a list `E` of keys of the table
+that have no outcomes. What changes against `Extent`:
+
+- `escE`: an escape of `Walk`, or the start of a visit on a word whose full
+  key is listed (`emptyB`: state `q`, head and left word `x :: L` with
+  `full K (x :: L)` in `E`). The decider stops there too (`stopE`).
+- `trefs` lets a sub-visit through when the full key of its word is listed
+  (`edgeOK ... f || inE ... f` inside `refine`); `emptyOK` asks that every
+  listed key is in the table, nonblank, with an empty outcome tree.
+- `LandsC` asks for at least one step before an escape as well as before a
+  come-back (`EscC`). `cell_gen` gives that for free: every escape it passes
+  on comes from a sub-visit, after the step left.
+- `empty_runs`: nothing at a listed key halts, by strong induction on the
+  halting time. `cellAt` and `coverC` (the `LandsC` form of `cover`) say the
+  visit there escapes after at least one step, or halts or comes back as the
+  key's outcomes say, and there are none.
+
+Everything else is `Extent`'s proofs with `E` threaded through; it builds in
+about a second and `#print axioms ExtentEsc.decided` is `propext`,
+`Quot.sound`. The emitter is `decidability/docket4x2/esccert.py` (the
+prototype's `EM`, now running the analysis again until the table stops
+growing, since the keys V' looks up join the table after the fuel and the
+closure check were computed), the rows are `decidability/data/4x2-escape-pass.tsv`,
+the theorems `4x2-escape-proved.tsv`, the target `ExtentEscBatch`
+(`lake build ExtentEscBatch`: 17 s on the Mac for three sides).
+
+First three holes, all kernel-checked, `propext` and `Quot.sound` only:
+
+- `---0LB_1LC1LB_1LA0RD_1RD1RC` R (AT, category a): tail DFA, K = 3,
+  sim 3, one listed key `D:110|1` (mirrored).
+- `---1LB_0RC0RB_1LC0LD_1RB0LA` L (N): extcert's 14-class candidate, every
+  class a tail, the 0s as weight, K = 3, 15 listed keys.
+- `---0LB_1RC0LD_1LB0RB_1RB0LA` L (N): an 12-class candidate, the 0s as
+  weight, K = 3, no listed key at all; plain `Extent` takes it, at a
+  configuration (K = 3 with weights) that earlier searches did not try.
+
+The wide sweep (`sweep2.py` on jobe) also passes, with no listed key, on
+`---1LB_0LA1LC_1RC1RD_1LA0RC` R (tail DFA, K = 3, sim 3) and
+`---1LB_1LC0LC_0RD1LB_0RA1RD` L (tail DFA, K = 3, 1s, vw): `tailcert`'s
+configurations start at K = 5, and K = 3 is what these need.
