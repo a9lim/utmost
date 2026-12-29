@@ -263,11 +263,17 @@ as the lanes above made them (`fullcat.py`, `compounds.py`, `families.py`).
   - Compound model (714): no stage at all at `d ≤ 3` on the LP's neutral
     core (476). Expected: the 45 loops pin every rule on them to weak.
   - Compound model minus the core rule `Ebar Bbar_w8n25 -> B_w2n8 G1 C2`
-    (713): `loops.py` finds no loop from seeds of length ≤ 3 (words ≤ 12,
-    depth 12). A `d = 1` stage (a multiplicative weight) removes 238, then
-    nothing at `d ≤ 3`. The LP's two-body potentials remove the same 352
-    class rules with or without the core, then nothing: the `A` pump
-    blocks them.
+    (713): a `d = 1` stage (a multiplicative weight) removes 238, then
+    nothing at `d ≤ 4` (2 bits, 112 s at `d = 4`). The LP's two-body
+    potentials remove the same 352 class rules with or without the core,
+    then nothing: the `A` pump blocks them. The old `loops.py` found no
+    loop here; fixed (below), it finds the 14 loops that avoid the core,
+    the `C3` cavity among them, so this system has no termination proof
+    at all and the stall is forced.
+  - Base catalogue plus `B_w2n8` (208 rules): stuck at a core of 95, and
+    `d ≤ 5` (2 bits, 387 s) and triangular `d ≤ 6` (460 s) take nothing
+    from it, while `loops.py` (fixed) finds no loop from seeds ≤ 3. Its
+    status is open: no cavity types, no short loop, no small matrix.
 - **The core, every placement at once [ran, exact]** (`finite/symb.py`, 1 s).
   World lines as affine functions of free integer parameters (one per free
   coordinate of each placed object, on the ether lattice `L = <(3, 2),
