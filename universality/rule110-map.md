@@ -82,8 +82,10 @@ Where a mark cites a sibling note, the status is that note's.
   (`−0.260`) outruns the eater it makes (`−0.085`) and meets the raw
   stream. (Its `B`s can't hold the stream off: one `B` per 77 steps, five
   needed per `A^5` object, which arrive at the gun about every 58 steps.)
-- **So the known power comes in two regimes that don't mix [hand, from the
-  run above and the sibling notes].**
+- **So the known power comes in two regimes [hand, from the run above and
+  the sibling notes]**, which mix only behind a shield that eats the whole
+  stream for ever and that the gun never reaches (the swap layout's tape
+  and blanks are meant to be one; a single receding eater isn't).
   1. *Lit front (states 3, 4).* The power is the front's `A^5` stream and
      what its converters make of it (`E3`, `E5`, `E8`, `F4`, `T3`, `P4`, the
      `(5)` emitter), all `A`-family, all moving right. Guns die. Every slow
@@ -95,7 +97,7 @@ Where a mark cites a sibling note, the status is that note's.
      junk seeds by simulation) and walks at `−20/77` into everything to its
      left. So no lab-stationary structure coexists with a live gun except
      the wall, and a computation in this regime runs on finitely many
-     gliders with no engine. Whether finitely many gliders in ether can
+     gliders with no engine but guns. Whether finitely many gliders in ether can
      interact forever is open, and every search for a restored mirror
      (wall lane) says no so far.
 - **No single catalog glider is a powered reflector, in the clean model
@@ -126,3 +128,14 @@ Where a mark cites a sibling note, the status is that note's.
   objects on the word `(60)` already show `8 → 1` and `64 → 1`), which is
   the supply lane's `E8` and two-loop tandem one level further. Pairs on 3
   or 4 increments would take 10–20 minutes on the Mac and weren't run.
+- **`F` blanks write the datum's class into the character [ran, catalog
+  tables].** The supply lane's `cascade.table` gives, for `A + F`, an
+  `Ebar` at `φ`-offsets `−234, −234, −248, −262, −304` from the `F` in
+  classes 24, 38, 52, 66, 80 (class 10 gives `Bbar C2`). So relative to a
+  uniform `F` blank the new character sits at one of four phases set by the
+  datum, unlike `E4` blanks, where both converting classes land the `Ebar`
+  at the same place (swap lane). For `E4`'s third class (it makes `E3`),
+  the next `A` turns the `E3` into an `Ebar` at one offset in both of its
+  converting classes (`A + E3 → Ebar A`, classes 10 and 24, both `−234`
+  from the `E3`), so whether that path gives `E4` blanks a second character
+  hangs on one offset not measured here **[open, seconds]**.
