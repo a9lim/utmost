@@ -283,3 +283,24 @@ orbits, which no translated-cycler rule covers), then a rank or a proof over it.
   over 5 × 5 side states (200 classes, 77 marked) containing that start. Its `--start` rejects
   the 28-cell `CORE ++ T` and longer starts, so I haven't checked whether the learnt set also
   covers the `T` and `G` tails.
+
+**AT2 is back in an `hE` group, over a bigger closed set** [ran]:
+
+- **The learner on long starts.** `utmost closed --start` now takes starts of up to 64 cells
+  (`Start` has its own `MAX_START_SPAN`, apart from the survey's `MAX_SPAN = 24`). From
+  `D:CORE[0]`, `D:CORE 00100[0]` and `D:CORE 00111111100[0]` it learns the same closed set: window
+  local closure, 5 × 5 side states, tables `[0,1,2,3,0,4,2,3,4,4]` /
+  `[0,1,2,3,0,1,2,3,4,4]`, mask `0x7bc0a281ce03c0a7bc0e7bc0a281ce7bc0a7bdce`.
+- **A new rank option.** `utmost rank --closed-start CONFIG` unions that learnt set into the
+  `--closed` patterns.
+- **The exempt rank.** `utmost rank 1LA0LB_1LC0RD_0LA---_0RB1RD --sweep --closed 'A:[0].*'
+  --closed-start 'D:11111100000001000100111[0]' --exempt 'ABCD:.*[0]'` finds one: 4 levels,
+  dimensions `[1,2,2,3]`, 0.01 s, sides 6 × 5. Its audit passes to span 16
+  (`--max-span 16 --max-steps 200000`). All 131,072 exempt starts halt (93,477, slowest 17,180
+  steps) or enter the set (37,595, longest 7,043 steps).
+- **Without the exemption** there is no rank: 6 class transitions are left with `--sweep` (420 s
+  limit, the search ended early), and 43 without `--sweep`.
+- **What's open.** `hE'`: every right-frontier configuration halts or enters
+  `A:[0].* ∪ closure(D:CORE[0])`. That should be easier than neon's conjecture, since the learnt
+  set over-approximates the cycler family (it holds the `T` and `G` tails). A Lean certificate
+  would come from the same command with `--lean`.

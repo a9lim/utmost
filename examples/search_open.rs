@@ -151,12 +151,8 @@ fn sweep(table: &Table, surveyor: &mut Surveyor, opt: &Options) -> Sweep {
                         Verdict::ClosedSet => out.closed += 1,
                         Verdict::Unresolved => {
                             out.unresolved += 1;
-                            out.first_unresolved.get_or_insert(Start {
-                                state,
-                                head: head as u8,
-                                span: span as u8,
-                                cells,
-                            });
+                            out.first_unresolved
+                                .get_or_insert(Start::from_window(state, head, span, &cells));
                         }
                         _ => {}
                     }
