@@ -191,4 +191,40 @@ all empty [ran]:
   where the empty block is the natural halt), strict: empty with the head
   on the first cell (1.106G nodes) and on the blank left (0.971G) [ran,
   jobe, 8 shares each, ~15 min a share]. Under `HALTK = 8`, head on the
-  first cell: empty, 1.150G nodes [ran, jobe]. `1^n` is running.
+  first cell: empty, 1.150G nodes [ran, jobe].
+- `(3, 3)` merge family, full enumeration, input `1^n` (`x = v`, all four
+  of Madison's machines' encoding), head on the first cell, strict: empty,
+  1.94G nodes [ran, jobe]. Not run: `1^n` from the blank left, `1^n` under
+  `HALTK = 8`, `1^(n−1)` from the blank left under `HALTK = 8`, and
+  `1^(n+1)` (where, by the degeneracy argument above, a halt is least
+  likely). About 2 CPU-hours each on jobe.
+- `(2, 5)` walk-only seeds (only `B1 → 3RB` and `B3 → 1LB` fixed, eight
+  entries free, so every bounce design with `B` as the walker), head on the
+  first cell, strict: empty for `1^(n+1)` (501M nodes), `1^n` (369M) and
+  `1^(n−1)` (135M) [ran, Mac, 4 shares each, ~4 min]. Nearly all branches
+  die at `n = 1` (no halt) or `n = 4`.
+- Stopped at 00:57 EST with the rest unrun, jobe being saturated (luna's
+  browser runs at nice 0, load 70): the `(2, 6)` gap bounce-only seed
+  with `1^(n+1)` is half done (272M nodes, empty); the wall bounce seed
+  with `1^n`, `1^(n+1)`, and under `HALTK = 8`, was not run. jobe's
+  scratch is `~/scratch/collatz-symbols` (`tasks2.txt`, `one2.sh`, `out/`;
+  a task with a `.lock` and no `.done` was cut or killed).
+
+## Where this leaves the four cells
+
+- `(2, 4)`: empty in the merge family, all six starts, strict and
+  `HALTK = 8` [ran].
+- `(3, 3)`: empty in the S-chain family (two starts) and in the merge
+  family for `x = v` and `x = v − 1` from the first cell (and `x = v − 1`
+  from the blank left, and under `HALTK = 8`) [ran]. Her `(3, 4)` needs its
+  fourth symbol for the left-end marker and the halt [read].
+- `(2, 5)`: an exact simulator exists with nine entries and no halt
+  [ran]; every bounce design with `B` walking is empty for the three
+  offsets [ran]; the full enumeration (over 3 CPU-hours per start in the
+  merge family, about 4.5 in the S-chain) is the open check.
+- `(2, 6)`: empty in every seeded family tried (gap, separator, wall,
+  floor terminator, `(2, 7)` with a symbol merged, bounce-only) [ran];
+  full enumeration out of reach.
+- What every family here leaves out: tapes that never come back to a
+  configuration of a fresh start (accumulated junk), non-unary encodings,
+  and rounds slower than `4 V²`.
