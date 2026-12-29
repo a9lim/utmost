@@ -274,3 +274,44 @@ along paths that do not concretize: the automaton cannot tell how many cells lie
 its exact prefix and the head, so a pop can drop the head straight into the prefix. The
 walk depends on exact run lengths everywhere (§6), and a generic far-end tracker loses
 them.
+
+### 14. #15: return chains are two deep, and why the second round's no-return is not local [ran, hand, dead]
+
+**Return chains [ran].** `few2b/pbfs.c`, `pbfs.py`: from `C:[0]100 P x` over every `x` of
+16 cells, collect the part of the first return word the walk has read, then repeat from
+each such prefix. From arbitrary `r` the read prefixes are 10 words, all 3-cell blocks over
+`100`/`000` of 12 to 18 cells (`(100)^4`, `(100)^4 000`, `000 (100)^4`, `0^15`, ...). From
+those, 20 prefixes, all `(100)^8 …` or longer. From those, nothing: no third return. Of the
+first ten only `0^15` (and `0^18`, `0^21`, in longer runs) return again, always on to
+`(100)^{≥8}` (`chainret.c`). Random `x` up to 80 cells after `(100)^3` never return
+(`rndk.c`, 900,000 runs). Most returns seen in any run: 2.
+
+**The wall calculus [hand].** In the second round the blocks the walk has passed form a
+wall `(101)^k` and everything to its right is junk the walk is processing. The head can
+first come below the wall's boundary `β` only by an L move from `β`, `β+1` or `β+2`
+(E3, E2, E1 relative to the wall), with the wall untouched until then. Against `(101)^k`:
+E1 halts, E3 sweeps the whole wall and halts on its first cell, E2 turns the last block into
+`1101` (`(101)^(k-1) 1^j 0 1` with `j = 1`) and goes back into the junk. Against
+`(101)^(k-1) 1^j 0 1`: E1 halts, E2 makes `j+1`, E3 sweeps `1^j` by threes: `j ≡ 0`
+halts on the block's last `1`, `j ≡ 1` sweeps the rest of the wall and halts, `j ≡ 2`
+consumes a block, `(101)^(k-2) 110 (110)^((j-2)/3) 11111`, and the tails multiply from
+there.
+
+**The junk decides, not the wall [ran, dead].** `few2b/pds15.py`: a pushdown abstraction
+with the left half-tape exact (post* by saturation, Schwoon's algorithm, left stack read
+from the head out, blanks as the bottom) and the right half-tape cut to a window of `W`
+cells, farther cells adversarial. From the successor of `C:[0]100 (100)^3 …` it reaches
+the frontier class for every `W` tried (4 to 16; 12.7M transitions at 16, 20 s), with right
+sides that are all `2^(W/3)` block words `(100|000)^(W/3)`. The real machine never returns
+from there, so the no-return fact depends on what the junk holds after each sweep (`z00`
+blocks whose `z`s are kept cells of the junk, §11), not only on the wall: an adversary who
+may choose the junk's exits E1/E2/E3 freely does consume the wall to the left end. A
+regular invariant that is exact on one side and windowed on the other is too coarse, and
+the same goes for any proof that treats the junk's exits as free.
+
+So a proof of `FrontierSettles` has to follow the junk: what the walk on `x` leaves (§11's
+`z00` blocks), what the walk does on those blocks when it comes back (`Walk(0000 B rest)`
+in the summary of §11), and the wall at the same time. It would be a three-round hand proof
+(arbitrary `r`, then the block words of the first return, then `(100)^{≥8}`) with the
+walk, its exits and the block walk as lemmas, larger than N2 by a good margin. Not started
+in Lean.
