@@ -307,8 +307,13 @@ By group (`4x2-holes-groups.tsv`) they are N 18, AT 37, A 11 and T 9.
     words exempt, run-length sides give a 21-level rank, and by hand
     those visits are base-3 arithmetic on the second run that ends when a
     digit sticks. Seven more have a first reading and rank under no side
-    pair tried; #34 `---1LB_1LC1RD_1RD0LD_1LA0RB` is nearest, at 9
-    transitions that are a transient loop into its right-end cycler.
+    pair tried; #34 `---1LB_1LC1RD_1RD0LD_1LA0RB` is nearest. Its
+    left-end visit map is a run transducer with a mod-2 phase (exact on
+    640 clean words), and with `D:(1|01)*10101[0]` and `B:[0]110.*`
+    exempt it ranks in 14 levels. The count of `00` falls at every visit
+    that meets an empty run; a second coordinate for clean visits is
+    missing. #28 is its twin (`C` on 0 differs; same outcomes on 3,000
+    configurations).
   - Token side automata, which closed the three defect movers, rank no
     other open hole (176 tries over all of them, `4x2-tokens-survey.tsv`).
     The nearest misses are H6 before its hand proof (15–17 left) and
