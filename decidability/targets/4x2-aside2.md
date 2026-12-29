@@ -154,3 +154,73 @@ would also say why the walk ends within 2 steps.
 of section 1 for the 1LC0LC sibling, where the same analysis applies with
 the family's `(01101)^j` as the words that extend every round.
 
+
+### 6. With a frontier exempt, 43 of the 55 A/AT holes rank [ran]
+
+The halters lane (`4x2-halters.md` §1–3, in main since `0742a86`) found that
+for its six halters the rank's only obstacle is the steps that lengthen the
+tape: with `--exempt 'ABCD:.*[0]'` or `--exempt 'ABCD:[0].*'` a rank goes
+through. The same holds across this lane's slice. Over each machine's evtc
+closed set (section 1), `--sweep`, 20 s (jobe, `tcsweep.py` with
+`EXTRA=--exempt ...`), of the 55 A/AT machines of main's
+`4x2-holes-left.tsv` (108 holes at `b7efeea`):
+
+- right frontier `ABCD:.*[0]` exempt: 25 rank;
+- left frontier `ABCD:[0].*` exempt: 17 rank (none of them among the 25);
+- both exempt: 39 rank, among them `---0LB_0LC1LC_1RD0LA_1RC0RD`, which
+  ranks with neither side alone; four of the 42 one-sided ones do not rank
+  with both in 20 s (the larger product of automata, not a real obstacle);
+- 12 rank in none of the three: on `0LA1LB_0RC1RB_1LA0RD_0RB---` and
+  `0LB---_1RC0LC_0RD0LA_1LA0RC` (two of section 1's eleven with runs
+  outside the evtc set) the search stops at the closed set (`noclosed` in
+  the TSV), as it does for `0LB---_0RC0LC_1LA0RD_0RB1RD` with the right
+  frontier exempt (6 left with the left); the other nine leave 23 to 9,112
+  transitions (`---0LB_1RC0LC_1LA0RD_1LB1RD` the most).
+
+Per machine: `../data/4x2-aside-exempt.tsv` (committed). Not in the 55:
+the 1LC0LC sibling `---0LB_1LC0LC_1LA0RD_1RD1RC` of section 1 and
+`1LB---_0LC0LA_1LA0RD_1RC0RC`, both in the three that main's restored
+e20d855 rank search ranked on jobe (header of `4x2-holes-left.tsv`).
+
+So on 43 machines everything between two frontier visits is ranked by tiny
+automata (5 x 5 side states for `---0LB_1LB0LC_1LA0RD_1RD1RC`, 5 levels,
+0.7 s), and what is missing is exactly the hypothesis `hE` of
+`machineDecidedBy_of_rank_exempt`: every exempt configuration outside the
+closed set halts or enters it. `utmost rank ... --exempt ... --lean M` emits
+the rest (`M_decided_of_exempt`).
+
+How often runs visit the exempt frontier (halting runs only, the halters
+lane's `fvp.c`; L = 6, 8, 10, 12 exhaustive, then 200,000 random starts at
+L = 16, 24, 40, 64) splits them:
+
+- grows with L, as a counter: most of the 43, e.g. `1LA0LB_1LC0RD_1LA---_0RB1RD`
+  R 6, 14, 43, 171; `---1LB_1LA0LC_1LA0RD_1RC1RD` (H6) R 10, 16, 30, 54.
+- small and flat so far: `0LA1LB_1RC0LA_1RB0RD_0RB---` L 3, 3, 4, 4 then
+  5, 6, 6, 6; `1LA0LB_1RC0LA_0RD1RA_1RB---` L 4, 4, 4, 6 then 7, 6, 6, 6;
+  `---0LB_1RC0LD_1RB0RB_0LA1LB` (kind 3's M3) L 5, 5, 6, 6 then 6, 7, 8, 8;
+  `---0LB_1LB0LC_1LA0RD_1RD1RC` R 2, 2, 2, 3; `0LB---_1LC0RD_1LB0LA_1LC1RB`
+  R 2, 3, 3, 3; `---0LB_0LC1LB_1LA0RD_1RD1RC` R 4, 6, 7, 7.
+
+### 7. A Descent count over (closed set) x (windows): bad cycles everywhere [dead so far]
+
+For bounded visits `Utmost/Descent.lean` is the tool (`ZigzagOne.lean`): a
+count over side automata B of its own that never rises and falls at each
+marked class. The halters lane's `fcount.c` marks every frontier
+configuration, so a glider of the closed set on that frontier is a bad
+cycle at once (kind 2: `D` on the right blank). `desc/fprod.c` in the
+scratch takes B = (the closed set's automata, from the emitted Lean, via
+`desc/lean2a.py`) x (windows: the far K and near J cells), marks E and not
+N through the first component (so `hEB` would follow from a projection
+lemma, `pL (B.classL l) = A.classL l`, rather than `bridge_spec`, whose
+marking may only look at blankness), and checks for a cycle of the class
+graph through a marked class.
+
+Every one of the 42 machines whose exempt rank emits has such a cycle at
+K/J 1/1, 2/2 and 3/3 on both sides; the six flat ones above also at 4/1
+1/4, 6/1 1/6, 6/2 2/6 and 8/1 1/8 (up to 9.4M classes), and kind 2 at
+0/0 6/6 and 2/2 6/6. As for the halters' H4, a window does not see what
+bounds the visits. Since the count's graph ignores the rank, a window has
+to see by itself that a frontier class cannot recur, and on the traced runs
+the left frontier of M3 recurs with the word next to it rewritten each time
+(`B[0]110110111`, `B[0]0000110111`, `B[0]10100000111`, `B[0]00010101001`,
+then `D[0]`, `A[0]` and the halt), which a fixed window cannot follow.
