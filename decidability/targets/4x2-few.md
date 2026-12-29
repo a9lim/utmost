@@ -387,3 +387,23 @@ classes decode by `decide` over the left automaton's 16 states, four cells deep.
 FewBatch` under the heavy-build lock: F4 in 9.2 s, 9.4 s wall for the batch, 2.4 GB peak;
 `#print axioms` gives `[propext, Quot.sound]`; `code_eq` (4,119,140,237) by `decide +kernel`.
 Scripts copied to `decidability/docket4x2/few/` (`pass4.py`, `zz4b.py`; the C enumerator `s4b.c` is in the few5 scratchpad, `*.c` being ignored here).
+
+### The other four: what the #4 lens finds [ran]
+
+Scratch `meas2.py`, `measlp.py`, `measlex.py`, `maxv.py` (few5 scratchpad; runs stop at evtc's
+closed sets). At consecutive visits on random words to 26 cells, measured: 1s in all, 1s on
+each residue class mod 2 and 3 (absolute, and relative to the frontier), adjacent `11` pairs,
+runs of 1s; and the extent of each pass.
+
+- **No residue count falls at every visit** on #1, #5, #11 or #12, the way the `l` cells do on
+  #4 (192 of 192 there). The nonnegative-LP over these counts is infeasible for #1 and #11; for
+  #12 and #5 it finds mixtures of absolute mod-2 and mod-3 classes, which look like fits to
+  chains of at most three or four visits rather than a mechanism.
+- **Adjacent `11`s never increase** from one visit to the next on #4, #5, #11 and #12 (all 534,
+  638 and 430 pairs for #5, #11, #12), but they stay level on about half the pairs of #11 and a
+  quarter of #12, and nothing simple falls on those.
+- **Visits stay few as words grow** on #1 and #5 (random words of 20, 40 and 80 cells: at most
+  4 returns each, the same at every length), so #1 is a bounded chain like #11 and #12. #1's
+  first pass rewrites a short prefix into `0 1 1` / `0 1` units and the later visits run
+  through near-canonical prefixes (`0011011011010101101100…`); #5's passes are a glider
+  `1 B 0001` stepping right a cell per 9 steps.
