@@ -125,3 +125,40 @@ complete as a hand proof with exhaustive checks.
   there a halting event a sweeping machine can detect at an open cell?).
 
 ## 2. The detector question (from 2026-12-28, main's redirect)
+
+Framing. A sweep at an open cell has 4–7 entries beyond the 11 of
+`R110F`'s pass: `(5, 3)` and `(3, 5)` 15 slots, `(4, 4)` 16, `(6, 3)` and
+`(3, 6)` 18. Nothing reaches the left front (depth `o` under the front
+depends only on depths `≤ o`), so whatever it detects is read at the wall,
+or deep inside the row by a pass carrying extra state (too dear). At the
+wall the 3-suffix runs through two blocks only (halt lane's wall facts):
+`s = (111, 101)` and `l = (111, 001, 011)`, so the wall's history at depth
+3 is a word over `{s, l}`. `W = (s s l)^ω`, `P3 = l^ω`, "ends `101`" = an
+`s`. At depth 4 nothing new: outside P3 the 4-suffixes are `0111, 1101`
+(the two steps of an `s`) and `1111, 0001, 0011` (an `l`), so a depth-4
+read sees only which block it is in.
+
+- **`s^ω` cannot last either [ran + hand].** `cone.py 10 30 40`: a wall
+  whose `x_{b-1}` alternates `1 0` (no `l` block) on `[0, D]` forces the
+  row at time `t` to the background `(1110)^∞` to depth `≈ 0.7 (D − t)`,
+  with no help from the past (the SAT backbone, both phases). A finite row
+  has zeros beyond its front, and `(1110)^∞` has no `00`, so `s^ω` holds
+  for at most about `1.4 ×` the row's current width (`sonly.py`: from
+  `(1110)^n 111`, first break grows linearly in `n`). With the P3 result:
+  **every finite row's wall shows both `s` and `l` infinitely often**, so
+  every one-round detector of depth `≤ 4` fires on every input (or, if it
+  reads only P3-class suffixes, only in an initial P3 phase). That settles
+  all the halt lane's cheap shapes at once.
+- **W itself is not rigid [ran].** `cone.py 1010101 30 40`: W's `x_{b-1}`
+  pattern forces only 4–6 cells, because left-movers and stationary
+  gliders behind an ether wall never reach it. A W wall can last for ever:
+  the left lane's front states 0, 1, 2, 5 send nothing right and leave
+  clean ether behind them. So W is a legitimate normal regime, and the
+  question becomes whether an open-cell sweep can tell W from W hit by
+  something.
+- What hits do to W **[ran]** (`wallhit.py`): the only right-movers are
+  `A` and `D1`/`D2` (and groups of them). An `A` inserts one `s` (`s s s`;
+  never more than five 1s at the wall). A `D` makes `l s l` and a run of
+  six to eight 1s at the wall, i.e. the halt lane's depth-5 event `00001`
+  after `111111`. In terms of the turn state (`x_{b-1}`), the gaps between
+  consecutive `l` ends are 7 in W, 9 after an `A`, 5 after a `D`.
