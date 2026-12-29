@@ -1,5 +1,5 @@
 import sys, random
-sys.path.insert(0,'/Users/a9lim/Work/utmost/.claude/worktrees/agent-a4bd4719697a62ce8/universality/scripts/ends')
+import os; sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'ends'))
 import sep12 as S
 from collections import defaultdict
 tab=S.parse(S.ROWS); rng=random.Random(5)
