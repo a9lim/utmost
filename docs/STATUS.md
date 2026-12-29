@@ -270,7 +270,16 @@ By group (`4x2-holes-groups.tsv`) they are N 36, AT 40, A 14 and T 11.
   - On M1, `---1LB_1RC0LB_0RB0LD_1LA0LD`, the recursion nests in the shape of
     McCarthy's 91 (`F[a,s] = inc₁ F inc₁ F[a−2,s]`); a visit ends iff its
     tree is finite.
-  - What is left for these is a hand proof per machine, as for `CounterC`.
+  - M2, `---1LB_0RC1RD_1RB0LC_1LA0LD`, comes down to one inequality
+    ([`4x2-tcounters.md`](../decidability/targets/4x2-tcounters.md)).
+    - Its tape falls lexicographically at every bounce, so a visit ends iff
+      its growth is bounded.
+    - The nesting is one chain, along which growth adds.
+    - The chain shrinks if each inner call grows by at most 3, and a step
+      of 2 or more is followed by a pair summing to at most 3. That holds on
+      every word to 16 cells and on random words to 120, but is unproved.
+  - M3 to M7 nest the same way. What is left for these is a hand proof per
+    machine, as for `CounterC`.
 - **Bouncers and defect movers.**
   - The clean bouncer `0LB---_0LC0RD_1LD1LB_1RB1LA` reads as domains of
     `1010…`. A walls measure has to tolerate the two walls that each
