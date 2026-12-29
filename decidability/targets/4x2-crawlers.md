@@ -19,7 +19,17 @@ Marks: [ran], [hand], [read], [lean], [open], [dead]. Tools in
 
 ## Collatz watch
 
-(none met yet)
+None met. All seven are bouncers whose passes are crawls (sections 1 and 3); nothing in
+their traces counts.
+
+## Where it stands
+
+No closures. Plain sweep ranks, refined sides of every kind tried, larger levels, Span
+with the closed set marked, and the window test at larger windows all fail, and the failures
+are proved rather than timed out. What a proof seems to need is a level that pays for the
+outer turns of a bounce from the junk it eats there, so a reader that tells unprocessed tape
+from tape a pass has rewritten (on T18, from the `10`/`100` and `0111`/`01111` forms) and
+knows which pass the zigzag is in.
 
 ## Log
 
@@ -92,7 +102,9 @@ abstractions: over these sides there is no sweep rank of the default shapes.
 **Bigger levels on T18.** Over its 2x2 sides with `--shapes` up to `8:2`, the search proves
 in 20 to 60 s that no level is strict on any of the last 8 transitions (10 when the first
 level is taken at a larger shape). So on T18 the obstruction is the abstraction, not the
-dimension or the entries of the levels.
+dimension or the entries of the levels. Refined sides with shapes up to `6:1` (and `4:2`)
+leave the same: `w1` 16, `p2` 24, `r2` 31, `w2` 39 (57 at the default shapes), each search
+ending in a proof that no further level exists.
 
 **The window test at larger windows** (`Utmost/Window.lean`, case C7; the class route tries
 radius up to 3). A Python version in the lane scratch (`win.py`: the node graph with returns
