@@ -151,3 +151,38 @@ more, fed the pristine stream: the open route of `rule110-supply.md` §4
   `Y = G1` or `A` the `G^n` is destroyed and the `B` stream flows freely
   again. Nothing comes back from beyond the `G^n` except, in the fatal
   cases, the accumulator.
+- **Junk hits [ran]** (`junkhit.py`, `out_junkhit_*.txt`, 6,000 runs, about
+  4 CPU-minutes): random patches of 4–30 cells written 0–20 or 0–45 cells
+  from the core block, ahead or behind, at a random time of the cycle;
+  copies of the gun searched within 400 cells. Behind: the gun at `(0, 0)`
+  (period 1 or 2) or dead. Ahead: the gun at `(0, 0)` (period 1, or 3 runs
+  with a growing `G^n`) or dead. No shifted gun, no second gun. Positive
+  controls for the shift search: a gun started 10 steps early is reported
+  at `(67, -20)`, one placed 14 cells right at `(0, 14)`.
+- **`Bhat` and `H` [ran]** (`out_corehit_bhat.txt`): `Bhat` behind is an
+  escort (period 2) or kills (70 of 381); ahead it is inert. `H` ahead
+  kills in 299 of 299.
+- **Exhaustive over timings for the objects that can arrive from afar
+  [ran]** (`out_corehit_exhaustive.txt`, every time `0..76`, every phase,
+  two distances 14 cells apart, about 10,000 runs, 3 minutes on four
+  cores): `A` ahead (319 placements: 102 delete a `B`, the rest kill),
+  `A^2` ahead (312, all kill), `B` (491, all delete an `A`), `Bw10` (511),
+  `Bw2` (511), `Bbar` (1,537), `G1` (6,468) behind. No shifted gun.
+- **What passes the `B` stream, by catalog [ran]** (`out_catalog_X_B.txt`):
+  `C1 + B = C2`, `C2 + B = D1`, `C3 + B = E1`, `E^n + B = E^(n+1)` (one
+  class each), `G1 + B = G^2` (both classes), `Ebar + B = Bw10 Ebar A^2`
+  (both classes; the `B` crosses as a `B^3`-width object), `F + B`: the `B`
+  crosses in three of four classes (the `F` pushed 2 cells toward the gun),
+  `D1 A^2` in the fourth. So the right-movers that leave a collision with a
+  `B` are `A^n` and `D1`, and the next `B` turns a `D1` into an `E1`: only
+  `A`s cross the stream, one `B` each, as item 2 says.
+- **Why the core is rigid, as far as the runs show [hand].** The gun
+  behaves as a pure source with no input port: an `A` or `B` it is
+  forming is already independent of the cycle that made it, so a quantum
+  that meets it annihilates it (the `B` from behind at all 77 times; the
+  frontal `A` in the third of its timings that coincide with a `B`), and
+  the core never learns of it. Anything that meets the core proper,
+  rather than an emission in progress, destroys it; in about 30,000 hits
+  nothing in between was seen, i.e. no hit that perturbs the cycle and
+  lets it recover at another phase. That is what a modulated gun would
+  have needed.

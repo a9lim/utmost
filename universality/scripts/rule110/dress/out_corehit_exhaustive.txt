@@ -1,0 +1,8 @@
+== ahead A {('dead', None): 134, ('dead', 7): 83, ('pristine', 1): 102}
+== ahead A2s {('dead', None): 176, ('dead', 7): 136}
+== behind B {('pristine', 1): 491}
+== behind Bw10 {('dead', 7): 163, ('dead', None): 229, ('pristine', 1): 119}
+== behind Bw2 {('dead', None): 158, ('pristine', 1): 348, ('dead', 7): 5}
+== behind Bbar {('dead', 7): 1161, ('dead', None): 322, ('pristine', 1): 54}
+== behind G1 {('dead', 7): 150, ('pristine', 2): 1912, ('pristine', 1): 644, ('dead', None): 528}
+== behind G1 {('pristine', 1): 948, ('pristine', 2): 2170, ('dead', None): 116}
