@@ -129,3 +129,16 @@ forgotten.) Smaller memories that fail: M4' `3.1.1 / 2.1.-` (97 left), `4.1.1
 So the frontier exemption and `hE` were not needed for these three: the
 visits that grow with the start are paid for by a rank once the side automata
 see the token parities. 96 holes left after these three.
+
+### 4. The clean bouncer `0LB---_0LC0RD_1LD1LB_1RB1LA` over token sides [ran, dead so far]
+
+The run/gap tokens of §2 are the wrong reader here: the bouncer's regular part
+is `(10)^k`, every cell its own token, and the closed set the search learns is
+already 75 x 14 (patched), so the product is large. Sweeps (one thread):
+plain learnt sides 989 left; `3.1.0 / 3.1.1` (124 x 35 after the product)
+2,310 left; `3.1.1 / 4.1.1` (147 x 51) 4,121 left. In the bouncer's own
+coordinates (`4x2-bounce.md` §3, `t_i = c_i xor (i mod 2)`) the tokens are
+domains, the maximal alternating stretches, which is what `bdom.py` reads; the
+same memory scheme over domains (`dom.py` in the scratch: the last K domains,
+the nearest by length class and end value, older ones by parity) is tried
+next.
