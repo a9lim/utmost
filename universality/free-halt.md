@@ -10,8 +10,9 @@ Newest at the bottom.
 
 ## Where it stands
 
-- **The account** (sections 1, 2, 4): every record's halt is a state that
-  works on a region meeting what lies past it because the region is empty.
+- **The account** (sections 1, 2, 4): eight of the nine records halt when a
+  state that works on a region meets what lies past it because the region
+  is empty (the ninth, the `(2, 7)`, on a stray mark that event left).
   With three or more symbols that entry is idle by default (regions have
   their own symbols); with two it needs a *one-entry state*, one whose
   ordinary read is fixed by an invariant (a skip, a code invariant, a
@@ -59,8 +60,9 @@ beyond the jobs.
 | ais523 `(2, 14)` | `(1, _)` | state 1 dequeues at the first letter after the marks; only state 0 reaches the blank (appends) | the word is nonempty | 0, and `(1, e)`, `(1, q)` are never read |
 | `PQ54` `(5, 4)` | `Z_` | `Z` crosses the `x` run and deletes the first bit | the queue is nonempty | 0 |
 
-Every halt is the same event: **a state that works on a region meets
-what lies past it, because the region is empty.** What differs is
+Eight of the nine halts are the same event: **a state that works on a
+region meets what lies past it, because the region is empty.** The
+`(2, 7)`'s is a stray mark left by that event earlier (trick 5). What differs is
 whether the state's entry for that symbol is otherwise idle.
 
 - With three or more symbols it nearly always is. Regions are told apart
