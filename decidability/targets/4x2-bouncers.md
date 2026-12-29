@@ -224,3 +224,31 @@ already had; the sweep rank adds a little. Pass 3 runs the ordinary search
 with the two windows over what passes 1 and 2 leave (`BSWEEP=plain`), since
 the two searches are greedy in different ways and either can find what
 the other misses.
+
+### 8. How the clean (10)^k bouncer eats garbage [ran, hand]
+
+`0LB---_0LC0RD_1LD1LB_1RB1LA` from `D: (10)^3 [0] (10)^3 g`, g 14 random
+cells (scratch `eat.py`, the tape at each left turn at the far left):
+
+```
+garbage 00101111001011
+     20 (10)^7 010 (1)^4 001011
+     57 (10)^10 (1)^4 001011
+    202 (10)^12 (01)^6 0          = (10)^12 0 (10)^6
+    259 (10)^20
+```
+
+The garbage is not eaten a cell a bounce. A pass can rewrite a long
+stretch of it into the bouncer's own block out of phase, `(01)^6 0` after
+`(10)^12`, which is `(10)^12 [0] (10)^6`, the start shape with its centre
+defect, and a later bounce realigns it. What falls is a count of defects
+and garbage cells, with an out-of-phase run counted as one defect. A
+side automaton that reads the half tape from its far end does not know
+where the clean run next to the head starts. The count can still be read by
+a weighted automaton that guesses the boundary (dimension one more than
+a DFA for the block language). Neither the default solver shapes (d up
+to 4, entries up to 2) nor the windows found it on this machine (1,272
+left with `.*1[0]1.*`, 2,262 with a two-cell window, 30 s). This is where
+a bouncer family with a bounce as a macro step would start: the state at
+a far turn is `(block)^k` plus a garbage word, and the family's measure
+is that defect count.
