@@ -1,0 +1,252 @@
+# (4, 2): the growing tier of the narrow survey (2026-12-29)
+
+The growing lane. Targets from the narrow survey's growing tier (`4x2-narrow.md`,
+`../data/4x2-narrow-exempt.tsv`, #22-#42): `hE` holes whose frontier visits grow with the word.
+The model is the easy lane's #6 (`4x2-easy.md` §3-4): a step from one sweep to the next read in
+closed form, checked against simulation, and side automata that parse what that step reads,
+which let `utmost rank --sweep` find an ordinary rank with nothing exempt.
+
+Order: #37 `---0LB_1RB0RC_1LD1RC_0LB0LA`, #27 `0LB---_1LC1RD_1LA0RD_1RB0RC`,
+#29 `---0LB_1RC0LD_0RB1RB_1LB0LA`, #22 `1LA0LB_0LC---_1LA0RD_0RD1RC`,
+#25 `---0LB_0LC1LB_1LA0RD_1RD1RC`, #30 `0LA0LB_1RB0RC_0RD---_1LA0RB`,
+#23 `---0LB_1LC1RD_1RD1LD_1LA0RB`, #34 `---1LB_1LC1RD_1RD0LD_1LA0RB`.
+
+Output: modules under `lean/Decidability/M4N2/Narrow/`, root `lean/Narrow2Batch.lean`, rows in
+`../data/4x2-narrow2-proved.tsv`.
+
+Marks: [ran], [hand], [read], [lean], [open], [dead].
+
+## Collatz watch
+
+Nothing Collatz-like. #37's base-3 rounds terminate by a monotone digit argument (§1);
+#27 and #29 grow blocks but read no residue map that expands and contracts.
+
+## Log
+
+### 1. #37 `---0LB_1RB0RC_1LD1RC_0LB0LA`: a stack of 1-runs, and base 3 at the bottom [hand, ran]
+
+`A`: 0 halts, 1 → 0LB. `B`: 0 → 1RB, 1 → 0RC. `C`: 0 → 1LD, 1 → 1RC. `D`: 0 → 0LB,
+1 → 0LA. Closed set: evtc's `B:.*[0]` (B at the right end writes 1s for ever). A visit is
+`C:w[0]`, C on the blank right of the word `w`.
+
+**Pieces.** C walks right over 1s. At a 0 it writes 1 and D reads the cell to its left:
+- a *hole* `D` on a 0 moves left through 1s, `X 1 [D0] R -> X [D0] 1 R` (3 steps: D0 0LB,
+  B1 0RC, C0 1LD), and at a 0 merges with it: `X 0 [D0] 1 R -> X 1 1 0 [C R]` (B fills the two
+  0s, turns the 1 into 0, C goes on right);
+- `1 1 1 [C0] -> [D0] 1 0 1` (D1, A1, B1, C0 1LD: a hole three cells back);
+- `0 1 1 [C0] -> 1 1 1 0 [C ...]` (D1, A1, then B fills three 0s and turns C's 1 into 0);
+- `0 1 [C0]` halts (D1 0LA, A0).
+B never meets a 0 of the original word, so the closed cycler is never reached from a visit.
+
+**A 1-run read in base 3.** Let C reach a 0 at the end of a 1-run of length `b` (the cells
+between the previous 0 and this one). One round (`b ≥ 3`) cuts the last three 1s into a hole,
+which walks left through the run and merges with the 0 in front of it:
+`x 0 1^b [C0] y -> x 1 1 0 1^(b-3) [C0] 1 y`. After `r` rounds, `x 1^(2r) 0 1^c [C0] 1^r y`
+with `c = b - 3r ∈ {0, 1, 2}`: `c = 1` halts, `c = 2` gives `x 1^(2r+3) 0 [C 1^r y]` (C walks
+on), and `c = 0` is a hole that walks left through `1^(2r)` and the run before, and merges with
+the 0 in front of that.
+
+**The visit map in closed form [ran].** Write the word as 1-runs separated by single 0s,
+`(…, c, a, b)` (a run may be empty: two 0s in a row; the blank on the left is empty runs):
+
+- `b ≡ 1 (mod 3)`: halt;
+- `b = 3k + 2`: `(…, a, b) -> (…, a + 2k + 3, k)`;
+- `b ≡ 0`: `(…, c, a, b) -> (…, c + 2, a + b)`.
+
+It matches the simulator on all 32,766 words of 1 to 14 cells (`../docket4x2/growing/v37.py`).
+So the visits are a stack with its top on the right: `b ≡ 2` divides the top by 3 and pays the
+next run, `b ≡ 0` pops. With three or more runs, `(runs, top)` falls lexicographically. With
+two runs `(a, b)` the pop is `(a, b) -> (2, a + b)` (the blank pays the 2) and the count stays.
+
+**Two runs: base 3 [hand, ran].** From a pop state `(2, m)` the `b ≡ 2` steps strip the trailing
+base-3 2s of `m`, `j` of them; the digit after them halts the machine if it is 1, and if it is 0
+the next pop is `(2, m + j + 2)` (the word grows a cell a visit and two at a pop). So two runs
+are the map `m -> m + j(m) + 2` until the digit at `j(m)` is 1. It stops: with
+`m = Q·3^(j+1) + (3^j - 1)` (digit `j` 0), `m + j + 2 = Q·3^(j+1) + 3^j + (j + 1)`, a 1 at
+place `j ≥ 1` with the number `j + 1 < 3^j` below it. From then on only that low part `u`
+changes, `u -> u + j(u) + 2`, which stays below `3^J` (adding 1 to `u`'s trailing 2s carries
+into a 0, and `j + 1 < 3^j`) and rises, and `u = 3^J - 1` halts (the trailing 2s reach the
+1). So `3^J - u` falls; `j = 0` takes one extra pop first. The low part is the same problem at
+the scale `log m`, which is why visits grow so slowly: from `(0, m)` at most 16 visits for
+`m < 200,000` (`../docket4x2/growing/two37.py`).
+
+**A rank, with only the two-run visits exempt [ran].** No run-parse pair ranks with nothing
+exempt (mod-3 1-runs on both sides leave 169 to 273 class transitions), as expected: the
+two-run regime needs base-3 digits of a unary run, which no weighted automaton reads. With
+`--exempt 'C:1*01*[0]'` (C at the end of a word of at most two runs) and
+`--L 0=1.1,1=3.3 --R 0=1.1,1=3.3` (1-runs 1, 2, 3, then mod 3; 0-runs one class), the sweep
+finds a rank: 62 levels. Default sides with the same exemption leave 22; `--L 0=2.1,1=3.3`
+leaves 365. So `hE` is now the two-run map above, on tapes `1^a 0 1^b`.
+
+### 2. #37 closed in Lean [lean]
+
+`lean/Decidability/M4N2/Narrow/N37.lean` (root `lean/Narrow2Batch.lean`, row in
+`../data/4x2-narrow2-proved.tsv`), about 600 lines, of which the emitted certificate is 60.
+
+- **The certificate.** A smaller pair than §1's ranks too: `--L 0=1.1,1=0.3 --R 0=1.1,1=0.3`
+  (1-runs mod 3 only, 0-runs one class) with `--exempt 'C:1*01*[0]'`, 21 levels, 16 KB of
+  Lean, 13 × 6 side states. `--L 0=1.1,1=1.3` on both sides gives 32 levels and
+  `--L 0=1.1,1=0.3 --R 0=1.1,1=3.3` 31; `1=2.3` on both and `L 1=3.3, R 1=0.3` don't rank.
+  The emitted block reproduces byte for byte from the command in the module's header.
+- **The machine part.** `hole_run` (a hole through `k` ones, induction), `hole_merge`, `round`
+  (5 steps by `rfl`, `hole_run`, `hole_merge`, `C`'s sweep), `rounds` (induction on `r`),
+  three terminal runs by `rfl` (`end1` halts in 3, `end2` 7 steps, `end0` a hole), and the
+  two-run visit map `visit1`, `visit2`, `visit0`.
+- **The arithmetic.** `strip` (induction on `j`: `b + 1 = 3^j (Q + 1)` gives a halt for
+  `Q ≡ 1` and the pop to `(2, a + b + j)` for `Q ≡ 0`), `decomp` (every `m + 1` is
+  `3^j (Q + 1)` with `Q`'s last digit not 2), `phase` (strong induction on `d = 3^J - 1 - u`),
+  `entry`, `S_pop`, `S_all`.
+- **The exempt classes.** Left classes `{0, 1, 2, 3, 5, 6, 9, 11}` are `1^a 0 1^b`, shown
+  with three state sets (only blanks, `0* 1*`, `0* 1* 0 1*`, read from the far end) whose
+  transitions are checked by `decide +kernel` (`dLz`, `dL1`, `dL2`, `classL_spec`).
+- `decided` on `[propext, Quot.sound]`, `code_eq : machine.code = 68801109` by
+  `decide +kernel`. `lockf -k .git/heavy-build.lock lake build Narrow2Batch`: 17 jobs (the
+  rest cached), the module 6.1 s, 2.0 GB peak resident.
+
+Two snags worth knowing. `decide +kernel` failed to synthesize `Decidable` for a conjunction
+of three implications over `Fin 13 × Fin 2` that it proves one at a time (`dLz`, `dL1`,
+`dL2` are split for that). And `omega` inside a proof whose context held the `strip`
+implications and the strong-induction hypothesis pulled in `Classical.choice`; the same
+arithmetic as separate lemmas (`mod3_zero`, `fit`, `entry_arith`, `not_two`, `div3_lt`, ...)
+is on `[propext, Quot.sound]`. Bisecting by `#print axioms` on truncated copies found it.
+
+### 3. Run-parse grid over the other seven [ran]
+
+`../data/4x2-growing-grid.tsv`: the 16 pairs of four specs a side (1-runs mod 3, 0-runs mod 3,
+0-runs mod 2, 1-runs mod 2, each with exact small lengths), evtc's closed set, nothing exempt,
+15 s a try, 112 tries, 917 CPU-s. No rank. The fewest transitions left: #34 9 (eight
+configs), #22 11, #29 11, #27 31, #25 26, #30 31, #23 59. #6's pair (`--L 0=3.2,1=0.1
+--R 0=1.1,1=3.2`) at 60 s leaves 41 on #22, its near-sibling.
+
+On #34 the 9 left (`UTMOST_RANK_DUMP`) are a loop through `B:10[0]11`, `C:1[1]11`,
+`D:1[1]01`; runs from there enter the closed right-end cycler (`B:.*0[0]` etc.) after a few
+hundred steps, so nothing is missing from the closed set. Exempting `B:[0].*` alone or
+`D:.*[0]` alone with that pair leaves 8; on #23 62.
+
+### 4. #27 `0LB---_1LC1RD_1LA0RD_1RB0RC`: block building [read, ran]
+
+`A`: 0 → 0LB, 1 halts. `B`: 0 → 1LC, 1 → 1RD. `C`: 0 → 1LA, 1 → 0RD. `D`: 0 → 1RB,
+1 → 0RC. Frontier `C:.*0[0]`. From the frontier `C`, `A`, `B` walk left over the 0-run next to
+the head writing `1 0 1` with period 3, so the state at the first 1 is fixed by the run's
+length `z` mod 3. Visit steps, words as runs from the head (`../docket4x2/growing/rl2.py`):
+
+- `z ≡ 0`: `A` meets the 1 and halts.
+- `z ≡ 1`: the 1-run `b` behind grows and the zeros become blocks, the rest unread:
+  `[0^1, 1^b, R] -> [0^2, 1^(b+2), R]`, `[0^4, 1^b, R] -> [0^1, 1^(b+4), R]`,
+  `[0^7, 1^b, R] -> [0^2, 1^2, 0^2, 1^(b+4), R]`, and from there one `1^4 0^2` block per 6
+  more zeros (`z = 10, 13, 16, 19` checked).
+- `z ≡ 2`: `C` erases the first 1 and the walk right merges `1^b 0^c` into a 0-run; `c = 1`
+  and `c = 4` halt, `c = 3` closes, `c = 2` gives `[…, 0^4, 1^(d+4)]` for `b = 2`, with
+  `b = 1` halting and `b = 3` closing for `z ≥ 5`.
+
+So a visit either reads one run pair or turns a 0-run into `1^4 0^2` blocks, which later visits
+read as `z = 2` and `z = 1`. Mod-3 run classes on both symbols leave 51 to 130 transitions
+(five pairs, 60 s). A closed form over block words is the next step; not reached.
+
+### 5. #29 `---0LB_1RC0LD_0RB1RB_1LB0LA`: a family that counts by threes [read, ran]
+
+`A`: 0 halts, 1 → 0LB. `B`: 0 → 1RC, 1 → 0LD. `C`: passes a cell (0RB, 1RB). `D`:
+0 → 1LB, 1 → 0LA. Frontier `B:[0].*`. Going right, `B` reads every other cell and fills 0s;
+at a 1 the head turns and `D`/`B` walk back, filling odd cells and clearing even ones. On the
+family `(10)^a 1^b` (`../docket4x2/growing/vmap.py`, `CLOSED=BR,CR`):
+
+- `a ≡ 0 (mod 3)`: `(10)^a 1^b -> 0^(2a+3) 1^(b-2)` (`b ≥ 3`), and
+  `0^z 1^c -> (10)^((z+3)/2) 1^(c-1)` (`c ≥ 2`), so `a` climbs 0, 3, 6, … while `b` falls by 3
+  every two visits;
+- `a ≡ 1`: halts for `b ≥ 2`; `a ≡ 2`: `(10)^a 1^b -> 1 0^(4a-1) 1^(b-2)` for `a = 2, 5`.
+
+General words are messier (229 segment families). With #6's pair the 7 transitions left
+(`UTMOST_RANK_DUMP`) all land on the frontier `B:[0]…` or on `C:1[0]1`; exempting `B:[0]0.*`,
+`B:[0]1.*` or `B:[0]00.*` leaves 5. A counter of 1-runs mod 3 times the run classes
+(`../docket4x2/growing/runsides2.py --cR 3`) leaves 19 to 240. Not reached.
+
+### 6. #22 `1LA0LB_0LC---_1LA0RD_0RD1RC` [read]
+
+`A` sweeps left filling 0s; at a 1, `B` halts on a 1 and `C` either goes on left (`C0 1LA`,
+so `1 0 0` read nearest first becomes `0 0 1`) or turns (`C1 0RD`). Going right, `D` passes 0s
+and at a 1 `C` either turns left (`C0 1LA`) or erases and goes on (`C1 0RD`). Visits
+`C:.*01[0]` grow by eating `0001` blocks; the long runs end in the left cycler `A:[0].*`.
+Not read further.
+
+`UTMOST_RANK_DUMP` with `--L 0=1.1,1=3.3 --R 0=3.3,1=1.1`: the 11 left are `D` on a 1 behind
+`10` or `100` (`D1 1RC`) and `B:1[0]01`, interior steps of the walk right, not frontier visits.
+
+### 7. #25 `---0LB_0LC1LB_1LA0RD_1RD1RC`: a carry that reads deep [read, ran]
+
+`A`: 0 halts, 1 → 0LB. `B`: 0 → 0LC, 1 → 1LB. `C`: 0 → 1LA, 1 → 0RD. `D`: 0 → 1RD,
+1 → 1RC. Closed set `D:.*[0]`. Visits `C:.*1[0]`, words as runs from the head:
+
+- `[1, 0, 1^c, X] -> [1^3, 0, 1^(c-1), X]` (7 steps; `c = 1` merges the zeros);
+- `[1^(2k+1), 0, 1^c, X] -> [1^2, (0 1)^(k-1), 0, 1^2, 0, 1^(c-1), X]` for `k ≥ 1`;
+- `[1^b, …]` with `b ≥ 4` even closes.
+- `[1^2, …]` is the carry: it walks the whole `(0 1)` block and rewrites it, e.g.
+  `[2,0,1,0,1,0,1,0,1,0,2] -> [1,0,3,0,2,0,1,0,2]` in 61 steps; with a short tail it halts.
+
+Visit chains over all words of up to 13 cells end in at most 7 visits (`[11, 0, 1]` the
+longest). Token sides (`../docket4x2/growing/tokside.py`, tokens.py's automata, 2 1 1 / 3 1 1
+a side) leave 59 and 142. Not reached: the carry needs its own closed form.
+
+### 8. #30 `0LA0LB_1RB0RC_0RD---_1LA0RB`: blocks of 0^3 1^k [read]
+
+Closed `A:[0].*`, `B:.*[0]`; visits `C:.*0[0]` and `B:[0].*`. Visit chains reach 9 over
+12-cell words, odd counts dominating; the longest, from `[0^2, 1, 0^5, 1]`, builds
+`[0, 1^4, 0^2, 1^6, 0^2, 1, 0^3, 1^4, 0^2, 1^4]`-style block words before closing: visits
+alternate a 10-step one (`[0, 1, 0^3, 1^k, …] -> [0, 1^4, 0^2, 1^k, …]`) with a long one that
+merges or splits the next block. Token sides leave 88 and 204. Not reached.
+
+### 9. #34 `---1LB_1LC1RD_1RD0LD_1LA0RB` and #23 `---0LB_1LC1RD_1RD1LD_1LA0RB` [read, ran]
+
+`A`: 0 halts, 1 → `1LB` (#23: `0LB`). `B`: 0 → 1LC, 1 → 1RD. `C`: 0 → 1RD, 1 → `0LD` (#23:
+`1LD`). `D`: 0 → 1LA, 1 → 0RB. Going right, `B`/`D` turn `1^k` into `(1 0)^(k/2)`; going left,
+`D A B C` turn `(1 0)^2` into `0 1 1 1`, so a pass trades the two textures. Closed for #34: the
+right-end cycler `B:.*0[0]`, `C:.*[0]1`, `D:.*1[1]`, which writes `1` every 3 steps. #34 is the
+closest of the eight to a rank: 9 transitions left under every run-parse pair tried (eight
+grid configs and six more), a loop through `B:10[0]11`, `C:1[1]11`, `D:1[1]01` whose runs all
+fall into that cycler within a few hundred steps. One-frontier exemptions (`B:[0].*` alone,
+`D:.*[0]` alone) leave 8. Token sides leave 16 to 104. #23 sits 59 to 97 away, with a 14-pattern
+evtc closed set. Not reached; #34's 9 look like a transient the levels can't weigh, not a
+missing cycler, so a hand `hE` over both frontiers is the likely route, a lane's worth.
+
+### 10. Visit-chain lengths [ran]
+
+`../docket4x2/growing/chainlen.py`: visits before halting or closing, over every word of up to
+12 free cells (13 for #25) with the frontier's suffix.
+
+| machine | visits seen | ends |
+|---|---|---|
+| #22 (`C`, suffix `01`) | ≤ 5 | 3378 H, 687 C, 30 no visit |
+| #25 (`C`, suffix `1`) | ≤ 7 | 3807 H, 289 C |
+| #30 (`C`, suffix `0`) | ≤ 9 | 441 H, 3654 C |
+
+They grow slowly with the word, as the tier's name says; none is bounded, so none closes by a
+fixed number of exempt visits.
+
+### Where the lane stands
+
+Closed: #37 (Narrow2Batch). Read, not closed: #27, #29, #22, #25, #30, #34, #23, each with a
+first closed form of its visit step and the run-parse, run-count and token sides tried. Nothing
+Collatz-like.
+
+### 11. The free machines of the tier: a mod-3 run-side grid [ran]
+
+#24, #26, #28, #31, #33, #36, #38–#40, #42 (`4x2-narrow-exempt.tsv` ranks), four pairs each,
+evtc's closed set, nothing exempt, 15 s a try, two at a time, about 10 CPU-minutes: no rank.
+Transitions left (T: the limit passed first); a = `--L 0=1.1,1=3.3 --R 0=3.3,1=1.1`,
+b = `--L 0=3.3,1=1.1 --R 0=1.1,1=3.3`, c = `0=1.1,1=0.3` both sides (#37's), d =
+`0=1.1,1=3.3` both sides.
+
+| machine | a | b | c | d |
+|---|---|---|---|---|
+| #24 `1LB---_0RC0LD_1RB0LA_0LC0RC` | 107 | 49 | 29 | 41 |
+| #26 `0LA0LB_1LA0RC_1RD---_1RB0RD` | T | T | T | T |
+| #28 `---1LB_1LC1RD_1RA0LD_1LA0RB` | 15 | 22 | 17 | 22 |
+| #31 `0LA0RB_1RA0LC_1LD---_1LB0LD` | 100 | 68 | 36 | 48 |
+| #33 `---1LB_1LA1LC_1RD0LC_0RC0LA` | 136 | 67 | 59 | 171 |
+| #36 `---0LB_1RC1LD_1LA0RD_1RC1RA` | 196 | 57 | 69 | 121 |
+| #38 `---1LB_1RC0LD_0RB0LD_1LA0LB` | T | T | T | T |
+| #39 `1LB---_0LC0LB_0RD1RA_1RC1RD` | 109 | 29 | 33 | 76 |
+| #40 `1LB---_0LC1LC_1RD0LA_0RC0RD` | 52 | 23 | 26 | 35 |
+| #42 `0LB---_0RC0LD_1RB0LA_1LB0LC` | 56 | 16 | 18 | 24 |
+
+#28 is #34's sibling (`C0 1RA` for `1RD`) and, like it, the nearest (15). No hand reading of
+these ten.

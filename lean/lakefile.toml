@@ -369,3 +369,11 @@ name = "Few2Batch"
 # `decidability/data/4x2-few-proved.tsv`. Not a default target.
 [[lean_lib]]
 name = "FewBatch"
+
+# Holes of (4, 2) from the narrow survey's growing tier (`decidability/targets/4x2-growing.md`):
+# ranks over side automata that parse runs, with part of the frontier exempt and a hand proof
+# that the exempt configurations settle (N37). `Narrow2Batch.lean` imports the modules under
+# `Decidability/M4N2/Narrow/`, which are in the repository; their theorems are listed in
+# `decidability/data/4x2-narrow2-proved.tsv`. Not a default target.
+[[lean_lib]]
+name = "Narrow2Batch"

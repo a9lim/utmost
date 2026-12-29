@@ -1,6 +1,6 @@
-# The 77 holes of Generated.M4N2Core.holes (282, 4x2-holes.tsv) that no kernel-checked batch takes yet:
+# The 76 holes of Generated.M4N2Core.holes (282, 4x2-holes.tsv) that no kernel-checked batch takes yet:
 # 4x2-holes.tsv minus the machines of 4x2-refine-proved.tsv, 4x2-mac-proved.tsv, 4x2-movers-proved.tsv, 4x2-tail-proved.tsv,
-# 4x2-grow-proved.tsv, 4x2-escape-proved.tsv, 4x2-everywhere-proved.tsv, 4x2-sweep-proved.tsv, 4x2-counter-proved.tsv, 4x2-tailc-proved.tsv, 4x2-span-proved.tsv, 4x2-defect-proved.tsv, 4x2-walka-proved.tsv, 4x2-rep-proved.tsv and 4x2-halters-proved.tsv, 4x2-bounce-proved.tsv, 4x2-seg-proved.tsv, 4x2-frontier-proved.tsv, 4x2-bincounter-proved.tsv, 4x2-seas-proved.tsv, 4x2-h6s-proved.tsv, 4x2-bouncers-proved.tsv, 4x2-narrow-proved.tsv, 4x2-nested-proved.tsv, 4x2-counters3-proved.tsv, 4x2-few-proved.tsv, and minus three that the e20d855 rank search ranked on jobe (2026-12-28, certificates in
+# 4x2-grow-proved.tsv, 4x2-escape-proved.tsv, 4x2-everywhere-proved.tsv, 4x2-sweep-proved.tsv, 4x2-counter-proved.tsv, 4x2-tailc-proved.tsv, 4x2-span-proved.tsv, 4x2-defect-proved.tsv, 4x2-walka-proved.tsv, 4x2-rep-proved.tsv and 4x2-halters-proved.tsv, 4x2-bounce-proved.tsv, 4x2-seg-proved.tsv, 4x2-frontier-proved.tsv, 4x2-bincounter-proved.tsv, 4x2-seas-proved.tsv, 4x2-h6s-proved.tsv, 4x2-bouncers-proved.tsv, 4x2-narrow-proved.tsv, 4x2-nested-proved.tsv, 4x2-counters3-proved.tsv, 4x2-few-proved.tsv, 4x2-narrow2-proved.tsv, and minus three that the e20d855 rank search ranked on jobe (2026-12-28, certificates in
 # ~/scratch/utmost-old/oldrank-certs.txt there, to land at the next fold-in). Columns: machine, group
 # (4x2-holes-groups.tsv). Per-side categories: 4x2-toprun-open.tsv (T, AT), 4x2-mac-growth.tsv (A, AT).
 ---0LB_0LC1LB_1LA0RD_1RD1RC	AT
@@ -9,7 +9,6 @@
 ---0LB_1LC1RD_1LA1LD_1RB0RB	N
 ---0LB_1LC1RD_1RD1LD_1LA0RB	N
 ---0LB_1RB0RC_0RA0LD_1LC1LD	A
----0LB_1RB0RC_1LD1RC_0LB0LA	N
 ---0LB_1RC0LC_1LA0RD_1LB1RD	A
 ---0LB_1RC0LC_1RD1LD_1LA0RB	N
 ---0LB_1RC0LD_0RB1RB_1LB0LA	AT

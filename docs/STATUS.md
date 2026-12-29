@@ -192,7 +192,7 @@ finite tape. It rests on `propext` and `Quot.sound`.
     [`4x2-enumeration.md`](../decidability/targets/4x2-enumeration.md)).
   - `M4N2Class` states the class theorem outright once no hole is left.
 
-### Holes closed since the last fold-in: 205 of 282
+### Holes closed since the last fold-in: 206 of 282
 
 Each batch is an emitted library, gitignored under `lean/Generated/`, and
 checked on the Mac by `lake build <Batch>`. Every `_decided` theorem in it
@@ -224,26 +224,27 @@ rests on `propext` and `Quot.sound`. Its machines are listed in
 | `Few2Batch` | 0 | #15 reduced to its left frontier's map (`decided_of_frontier`) | [`4x2-few2.md`](../decidability/targets/4x2-few2.md) |
 | `Bouncers2Batch` | 1 | The sibling: a bounce as a two-outcome recursion, and a measure from two lemmas on it | [`4x2-bouncers4.md`](../decidability/targets/4x2-bouncers4.md) |
 | `FewBatch` | 1 | #9, a binary number that falls: a potential that drops at every step, with the frontier exempt | [`4x2-few.md`](../decidability/targets/4x2-few.md) |
+| `Narrow2Batch` | 1 | #37: an exempt rank over run-length sides, and by hand the two-run visits as base-3 arithmetic | [`4x2-growing.md`](../decidability/targets/4x2-growing.md) |
 | `BouncersBatch` | 5 | Bouncers that eat garbage: an exempt rank, then by hand the bounce map in zero counts and a measure with the inert units stripped | [`4x2-bouncers2.md`](../decidability/targets/4x2-bouncers2.md), [`4x2-bouncers3.md`](../decidability/targets/4x2-bouncers3.md) |
 | `H6sBatch` | 1 | H6's sibling: an exempt rank, then by hand an inert prefix and a finite table of callee classes | [`4x2-h6s.md`](../decidability/targets/4x2-h6s.md) |
 | `SeasBatch` | 4 | S1, S2, S3 and S4, marks in a sea of one symbol: a rank with a frontier exempt, and by hand the bounce map with an induction (on the marks left for S1, on the length to the last 1 for S4, on junk and defects for S2, on the wall word for S3) | [`4x2-seas.md`](../decidability/targets/4x2-seas.md) |
 | `BinCounterBatch` | 1 | The N binary counter: a rank with blanks exempt, then by hand a glider cycle and an abstract machine on five parts whose lex measure falls each step | [`4x2-bincounter.md`](../decidability/targets/4x2-bincounter.md) |
 | jobe | 3 | The restored search; certificates in `~/scratch/utmost-old/oldrank-certs.txt` | [`4x2-neither.md`](../decidability/targets/4x2-neither.md) |
 
-The batches overlap: the 229 rows of the batch TSVs cover 202 distinct
-holes, and the three from jobe make 205. The fold-in on jobe waits for the
+The batches overlap: the 230 rows of the batch TSVs cover 203 distinct
+holes, and the three from jobe make 206. The fold-in on jobe waits for the
 next free stretch there.
 
-### The 77 left (`data/4x2-holes-left.tsv`)
+### The 76 left (`data/4x2-holes-left.tsv`)
 
-By group (`4x2-holes-groups.tsv`) they are N 19, AT 38, A 11 and T 9.
+By group (`4x2-holes-groups.tsv`) they are N 18, AT 38, A 11 and T 9.
 
 - **Only the frontier** ([`4x2-aside2.md`](../decidability/targets/4x2-aside2.md),
   [`4x2-flat.md`](../decidability/targets/4x2-flat.md)).
-  - On 52 holes, a rank goes through over a closed set once the
+  - On 51 holes, a rank goes through over a closed set once the
     configurations at one or both ends of the tape are exempt
     (`machineDecidedBy_of_rank_exempt`). That is 37 of the 49 A and AT
-    holes and 15 of the 28 N and T holes. Per machine: `4x2-aside-exempt.tsv`,
+    holes and 14 of the 27 N and T holes. Per machine: `4x2-aside-exempt.tsv`,
     `4x2-nt-exempt.tsv` and
     `4x2-noclosed-exempt.tsv`, with four changes from the triage, glider and
     nested lanes: M3 joins with its `00` walls exempt, M6 and M7 leave (their
@@ -292,6 +293,15 @@ By group (`4x2-holes-groups.tsv`) they are N 19, AT 38, A 11 and T 9.
     words returns to the frontier at most once. #16 has a six-case macro
     walk checked on 30,000 configurations and at most five visits, so a
     bounded-rounds proof like #2's looks feasible but long.
+  - Of the growing tier, #37 `---0LB_1RB0RC_1LD1RC_0LB0LA` is closed in
+    `Narrow2Batch` ([`4x2-growing.md`](../decidability/targets/4x2-growing.md)).
+    Its step between visits on the list of 1-runs is closed-form (by the
+    last run mod 3, checked on all words to 14 cells); with the two-run
+    words exempt, run-length sides give a 21-level rank, and by hand
+    those visits are base-3 arithmetic on the second run that ends when a
+    digit sticks. Seven more have a first reading and rank under no side
+    pair tried; #34 `---1LB_1LC1RD_1RD0LD_1LA0RB` is nearest, at 9
+    transitions that are a transient loop into its right-end cycler.
   - Token side automata, which closed the three defect movers, rank no
     other open hole (176 tries over all of them, `4x2-tokens-survey.tsv`).
     The nearest misses are H6 before its hand proof (15–17 left) and
