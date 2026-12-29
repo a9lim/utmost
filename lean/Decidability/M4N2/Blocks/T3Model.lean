@@ -318,12 +318,12 @@ def EvenPos (L : List Nat) : Prop := ∀ r ∈ L, 2 ≤ r ∧ r % 2 = 0
 
 theorem evenpos_bump {L : List Nat} (h : EvenPos L) : EvenPos (bump L) := by
   cases L with
-  | nil => intro r hr; simp [bump] at hr; omega
+  | nil => intro r hr; simp [bump] at hr; exact ⟨by omega, by omega⟩
   | cons a L =>
     intro r hr
     simp only [bump, List.mem_cons] at hr
     rcases hr with rfl | hr
-    · have := h a (by simp); omega
+    · have := h a (by simp); exact ⟨by omega, by omega⟩
     · exact h r (by simp [hr])
 
 theorem evenpos_rp : ∀ (L : List Nat) (R : List Gp), EvenPos L → EvenPos (rp L R).1
@@ -334,7 +334,7 @@ theorem evenpos_rp : ∀ (L : List Nat) (R : List Gp), EvenPos L → EvenPos (rp
       intro r hr
       simp only [List.mem_cons] at hr
       rcases hr with rfl | hr
-      · omega
+      · exact ⟨by omega, by omega⟩
       · exact h r hr)
 
 theorem evenpos_enc (u : List Bool) : EvenPos (enc u) := by
@@ -438,7 +438,7 @@ theorem evenpos_two {L : List Nat} (h : EvenPos L) : EvenPos (2 :: L) := by
   intro r hr
   simp only [List.mem_cons] at hr
   rcases hr with rfl | hr
-  · omega
+  · exact ⟨by omega, by omega⟩
   · exact h r hr
 
 /-- At the right frontier, a carry-0 stretch is read back as items, a clean block, and lone
@@ -1465,7 +1465,7 @@ theorem settles {P : List Nat → List Gp → Prop}
       simp only [List.mem_append, List.mem_singleton] at hx
       rcases hx with hx | rfl
       · exact ⟨by have := hL x (by simp [hx]); have := hD x hx; omega, hD x hx⟩
-      · omega
+      · exact ⟨by omega, by omega⟩
     have := p_of_e (glob hnQ hhQ hcQ R (D ++ [2]) hE)
     refine this hE _ ⟨D, 2, r :: O', rfl, rfl, ⟨r, O', rfl, hr⟩,
       fun x hx => hL x (by simp [hx]), ?_⟩
