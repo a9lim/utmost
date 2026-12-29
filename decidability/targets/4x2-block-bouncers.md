@@ -350,3 +350,45 @@ blank. From every `L` up to 10 cells and `Y` up to 6 (260,000 starts), the macro
 6 bounces or reaches that form; nothing else (no wall, no other cycle). At the frontier (`Y` blank)
 the next turn is not always at the frontier: 726 of the 32,767 left words to 14 cells turn short,
 at an even run inside the mirrored block.
+
+## 12. T16: a measure at the frontier, and the proof plan [hand, ran]
+
+**The frontier word.** With the left junk gone, the state just after the left turn and the
+right pass's first token `1 0 1 0` is `V0 X`: `D` on the first cell of `X` with `0 1 1 1 0 1`
+behind it, blank beyond. A bounce is
+
+    X = tok_1 ... tok_k 0 Y'   |->   Phi X = 1 1 1 ++ phi(tok_1) ... phi(tok_k) ++ Y',
+    phi(1 1) = 0 1,  phi(1 0 0) = 0 1 1,  phi(1 0 1 0) = 0 1 1 1
+
+(halt if the parse meets `1 0 1 1`; a parse that runs into the blank finishes its token with
+blanks). The right junk is part of `X`, and so are the short turns: a short turn is a parse
+that stops before the end. With `C = 1 1 1 0 1 0`, `Phi (C ++ R) = C ++ Phi R` (checked on every
+`R` to 16 cells), so the dynamics live in `R`, `X` with its leading `C`s stripped. The clean
+bouncer is the cycle `[] -> 1 1 1 -> C 1 1 -> C C []`.
+
+**The measure** `mu R = cells R + 3 [R starts with 0]` (`cells` up to the last 1; `mu` of a blank
+is 0), by cases on the head of `R`:
+
+- `0 :: Y` goes to `1 1 1 ++ Y`: `cells Y + 3 < cells Y + 4`;
+- `1 1 0 0 :: Y` goes to `C ++ Y`, `1 1` and `1 1 0` go to `C` (blank);
+- `1 1 1 :: X` goes to `C ++ 1 :: W` where `0 :: 1 :: W` is the image of `1 :: X`'s parse, and
+  that image has at most `cells (1 :: X) + 2` cells, so `mu` falls by at least 1;
+- `1 0 ...`, `1`, and `1 1 0 1 ...` go to `1 1 1 0 1 1 ...`, which halts at its next bounce.
+
+So `mu` falls at every bounce that doesn't halt within two, unless `R` is blank. Checked on every
+word to 18 cells and 300,000 random words to 60 cells (`t16mu.py`), no failure. Orbits are short:
+the longest at `n` cells is about `n / 2` bounces, a gap of zeros eaten two cells a bounce.
+
+**The reduction.** `D:.*0[0].*` (`D` on a 0 with a 0 or blank behind it, every `D0` of a run)
+ranks with 4 levels in 0.22 s over a closed set of 13 x 59 classes. It is exactly the set of `Q`
+configurations, so `hE` is `forall L Y, Q L Y`.
+
+**Proof plan** (no nested-bouncer relation is needed, unlike T25):
+
+1. `Q L Y <- Aq L (1 :: Y)` (`D0`), and the sweep `Aq L (1 :: r) <- Rr L4 (1 :: mirr cs r)` for
+   `(cs, L4) = sp L` (the run parse), `Rr L3 w = Dr (0 :: 1 :: L3) w`.
+2. `Rr L3 w <- Rr L4 w'` with `|L4| < |L3|` while `L3` is not empty (the right pass's tokens,
+   then the sweep over them and into `1 :: L3`): induction on `|L3|`.
+3. `Rr [] w` reaches `V 0 X` after one bounce (or halts).
+4. `V k R` (`k` clean blocks already parsed): `V k R <- V k (Phi R)`, `V k (C ++ R) <- V (k+1) R`,
+   strong induction on `mu R` for all `k`; base `V k blank` in the closed set by `decide`.
