@@ -15,6 +15,34 @@ at `agent-a6cdbd171a64f97b2/universality/rule110-halt.md`.
 Scripts: [`scripts/rule110/wall/`](scripts/rule110/wall/).
 Marks: **[ran]**, **[hand]**, **[read]**, **[open]**, **[dead]**.
 
+## Summary (2026-12-28)
+
+- **The wall.** Next to ether the rightmost 1 settles to one boundary `W`,
+  period 7, ether intact up to the wall cell; the five odd cut phases are
+  `W` at different times (§1). Even cuts are one-shot: two emit one `Ē`
+  each, one emits one `F`, then `W` (§1). `W` absorbs every `A` (and `A`
+  trains), turns each `D1`/`D2` into one `F` and is restored, and holds
+  parked `C1`/`C2`/`C3` quietly at every gap and phase (§1).
+- **No gun at the wall.** 7.2 M random junk seeds next to `W` (§7) and the
+  small searches in §5 make nothing perpetual except Cook's gun, which
+  walks off left at `20/77`. No two-`C` mirror exists (§5); parity rules
+  out a `W`-plus-mirror cavity leaking one `E` per round trip, and a
+  stationary gun must emit an even number of odd-width (`E`-family)
+  gliders per period (§3).
+- **Why the right side has to be autonomous.** Nothing that moves right
+  crosses tape `C2`s (§3), so the table stream has to be generated on the
+  right with no input from the computation (§6).
+- **Best partial object:** Cook's gun with a `G1` parked ahead of it is
+  clean: `G^n + B -> G^{n+1}` swallows every `B`, the gun runs, its `A`s
+  die at `W`. Its only leftward output is one growing glider (§8).
+- **Open:** a stationary (or slower than about `10^-2`) engine emitting
+  separate `E`-family gliders forever, for example a reusable `B -> E`
+  converter riding ahead of Cook's gun at the gun's speed, or an `F`
+  mirror leaking an even number of `E`s per bounce. Nothing in the
+  literature (§4) or here is one. Until one exists, a finite configuration
+  can carry only finitely many copies of Cook's table (Martínez et al.'s
+  approach), which bounds the computation.
+
 ## Log (appended as work proceeds)
 
 - Read `no-shuttle.md` (whole) and its probe scripts.
@@ -230,3 +258,73 @@ gun; `gunfront.py`). So with the gliders and the one gun known today,
 one new object: a stationary `E` gun, or equivalently (via `W`'s `D -> F`)
 a stationary mirror for `F` that leaks an even number of `E`s per bounce.
 Nothing like it is in the catalogs (§4) or in the small searches here (§5).
+
+## 7. Random junk next to the wall, at scale [ran]
+
+`junkwall.c` (bit-parallel, 4,096 cells, the far-left 64 cells forced to
+ether every step): `J` random cells between ether (random phase) and the
+wall cell, 6,000 steps, then the 512 cells next to the wall tested for
+period over the last 1,500 steps; anything not period 7 is rerun to 30,000.
+1.2 M seeds for each `J` in 40, 60, 80, 100, 120, 160 (7.2 M in all, six
+cores on jobe, about 4 min).
+
+| `J` | quiet by 6,000 | quiet by 30,000 | period 107 / 214 (Cook's gun) | other |
+|---|---|---|---|---|
+| 40 | 1,198,733 | 1,005 | 223 | 39 |
+| 60 | 1,196,531 | 3,161 | 236 | 72 |
+| 80 | 1,192,885 | 6,726 | 244 | 145 |
+| 100 | 1,187,901 | 11,550 | 281 | 268 |
+| 120 | 1,181,278 | 18,037 | 286 | 399 |
+| 160 | 1,166,523 | 32,445 | 279 | 753 |
+
+- **"Other" is the forced boundary, not the wall.** A `B` or `E` with
+  nonzero width that reaches the forced cells leaves a permanent phase
+  mismatch there, which sends `A`s back; at 4,096 cells that takes about
+  10,000 steps, so it only shows in the 30,000-step rerun. Every one of the
+  1,676 "other" seeds replayed in Python with no forced boundary
+  (`replay_batch.py`, a 42,000-cell ether lead) is quiet by 30,000 steps
+  except 9, which are quiet by 60,000–80,000 (a late `F` leaving at `1/9`).
+- **Period 107 / 214 is Cook's gun**, one or two of them (a sample of 13
+  replayed: an `A` train into `W` every 107 steps, the gun walking off
+  left, two guns riding as a phalanx in the 214 cases). It forms at about
+  2 per 10,000 seeds, nearly independent of `J`. The `J = 40` seeds are in
+  `junkwall_cook_J40.txt` (seed, `J`, ether phase, period, cells).
+- So in 7.2 M random seeds, the only perpetual structure the wall's
+  neighbourhood makes is Cook's gun, and it leaves. Nothing stationary.
+
+## 8. Chasing collisions, and dressing Cook's gun [ran]
+
+`catalog.py 1500 E1,E2,E3,Ebar,F,G1 B,Bbar,G1` (4 s,
+`catalog_chase.txt`): a faster left-mover catching a slower one.
+
+- **`E^n` and `G^n` swallow `B`s, in every placement:** `E^n + B ->
+  E^{n+1}` (90/90 for `n = 1, 2, 3`), `E1 + B4 -> E5`, `G1 + B -> G2`
+  (252/252). These are the `E^n`, `G^n` families of Cook's Fig. 4; widths
+  go up by 8 per `B`. (In this lane's names, `E1 E2 E3` are `E^1 E^2 E^3`.)
+- `Ē + B -> (B-family w10) Ē A2` in all 180 placements: the `B` gets
+  through, changed, and kicks an `A2` back right. `F + B4 -> E1` (162/216).
+  `E^n + G1` and `F + G1` are mixed.
+
+So the gun's `B` stream can be eaten. Two dressings (`gun_e.py`, inline
+probes):
+
+- **Gun + `E1` ahead [dead].** The `E` grows on the `B`s, but `E` moves at
+  `-4/15` and the gun at `-20/77`, only `8/1155` cells per step slower, so
+  the growing `E^n` backs into the gun. Gun lifetime is about
+  `28 · gap + 1,500` steps (gap 20, 100, 300, 600 cells: 29, 59, 129, 234
+  periods).
+- **Gun + `G1` ahead: clean, forever as far as checked.** `G` at `-1/3`
+  pulls away from the gun at `17/231` cells per step, faster than `G^n`
+  grows, so the gun runs (259 of 259 periods in 20,000 steps, at all 6
+  placements tried) and all its `B`s end in one `G^n` that grows without
+  bound. Nothing passes the `G^n`. So the gun can be made `B`-free: its
+  only outputs are `A`s right (absorbed by `W`) and one ever-growing
+  glider left.
+
+Neither is a table stream: the stream needs many separate `E`-family
+gliders, and one growing glider reaches the tape once. A reusable
+`B -> E` converter (`X + B -> X + E`, `X` restored) is not among the
+two-glider collisions: `C`s are consumed (`C3 + B -> E1`), `E^n` and `G^n`
+absorb, `Ē` lets the `B` through. Also worth knowing for anyone designing
+here: the gun's speed is within 3% of the table stream's, so any `E`s a gun
+of this speed emitted would barely separate from it.
