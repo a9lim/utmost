@@ -22,18 +22,16 @@ U = os.path.join(DOCK, '..', '..', 'target', 'release', 'utmost')
 
 def segmenter(k0, k1, cap):
     """states (s, run, o): s the current run's symbol, run its length (capped at k0 / k1), o the
-    1s in the segment so far (capped). State 0 = (0, k0, 0), the blank background."""
-    st = [(0, k0, 0)]; idx = {st[0]: 0}; ev = {}  # ev[(a, x)] = type emitted, if an event
+    1s in the segment so far (capped). State 0 = (0, k0, 0), the blank background. A K of 0
+    turns that kind of event off (its runs are then not counted)."""
+    kk = {0: k0 if k0 else 1, 1: k1 if k1 else 1}; on = {0: bool(k0), 1: bool(k1)}
+    st = [(0, kk[0], 0)]; idx = {st[0]: 0}; ev = {}  # ev[(a, x)] = type emitted, if an event
     i = 0; d = {}
     while i < len(st):
         s, r, o = st[i]
         for x in (0, 1):
-            if x == s:
-                kk = k0 if s == 0 else k1
-                r2 = min(r + 1, kk)
-                hit = (r2 == kk and r < kk)
-            else:
-                r2 = 1; kk = k0 if x == 0 else k1; hit = (kk == 1)
+            r2 = min(r + 1, kk[x]) if x == s else 1
+            hit = on[x] and r2 == kk[x] and (x != s or r < kk[x])
             o2 = min(o + x, cap)
             if hit:
                 ev[(i, x)] = o2 if x == 1 else o
@@ -44,6 +42,7 @@ def segmenter(k0, k1, cap):
         i += 1
     dl = [d[(a, x)] for a in range(len(st)) for x in (0, 1)]
     return st, dl, ev
+
 
 def product(k, d, W):
     s0 = (0, (0,) * W); states = [s0]; idx = {s0: 0}; i = 0
@@ -153,13 +152,18 @@ def main():
     ap.add_argument('--cap', type=int, default=8); ap.add_argument('--wl', type=int, default=2); ap.add_argument('--wr', type=int, default=3)
     ap.add_argument('--out'); ap.add_argument('--tl', type=int, default=300); ap.add_argument('--partial')
     ap.add_argument('--std', default='ones,states'); ap.add_argument('--lift'); ap.add_argument('--types')
+    ap.add_argument('--asym', action='store_true', help='left: 0-run events and types; right: 1-run events, one type')
     a = ap.parse_args()
     st, dseg, ev = segmenter(a.k0, a.k1, a.cap)
     types = [int(t) for t in a.types.split(',')] if a.types else None
     if a.lift:
         c = LPL.Cert(open(a.lift).read().strip('\n'))
-        e, pL, pR = lift(c, dseg, dseg)
-        return finish(e, pL, pR, ev, a, types)
+        if a.asym:
+            _, dsl, evl = segmenter(a.k0, 0, a.cap); _, dsr, evr = segmenter(0, a.k1, 0)
+        else:
+            dsl, evl, dsr, evr = dseg, ev, dseg, ev
+        e, pL, pR = lift(c, dsl, dsr)
+        return finish(e, pL, pR, (evl, evr), a, types)
     L, pdl = product(len(st), dseg, a.wl); R, pdr = product(len(st), dseg, a.wr)
     piL = [s[0] for s in L]; piR = [s[0] for s in R]
     print('segmenter %d states; sides %d x %d' % (len(st), len(L), len(R)), flush=True)
@@ -177,16 +181,16 @@ def main():
     if mL is None or mR is None:
         sys.exit('cert sides do not refine the segmenter (L %s, R %s)' % (mL is None, mR is None))
     pL = [piL[x] for x in mL]; pR = [piR[x] for x in mR]
-    return finish(c, pL, pR, ev, a, types)
+    return finish(c, pL, pR, (ev, ev), a, types)
 
 
-def finish(c, pL, pR, ev, a, types):
+def finish(c, pL, pR, evs, a, types):
     trans = c.transitions()
     live = [t for t in trans if not any(LPL.fall(lv, t) == 'S' for lv in c.levels)]
     print('cert sides %d x %d, %d sweep levels, %d transitions left' % (c.kl, c.kr, len(c.levels), len(live)), flush=True)
     for which in (set(), set(a.std.split(','))):
         if live:
-            live = easy(c, feats('L', c.kl, c.dl, pL, ev, a.cap, which, types), feats('R', c.kr, c.dr, pR, ev, a.cap, which, types), live, '+'.join(sorted(which)) or 'seg')
+            live = easy(c, feats('L', c.kl, c.dl, pL, evs[0], a.cap, which, types), feats('R', c.kr, c.dr, pR, evs[1], a.cap, which, [0] if a.asym else types), live, '+'.join(sorted(which)) or 'seg')
     if live:
         print('no rank: %d transitions left' % len(live))
         for t in live[:12]: print('   ', show(c, t))

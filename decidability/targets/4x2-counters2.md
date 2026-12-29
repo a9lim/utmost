@@ -201,3 +201,23 @@ On the N machine, with `K0 = 3`, `K1 = 7`, cap 6:
   11 136 transitions (d = 3, max entry 18). The next LP grew past 10 GB on the Mac, so it
   moved to jobe.
 
+- **The asymmetric segmenter.** With `--asym`, the left cuts at 0-runs only and keeps the
+  types; the right cuts at 1-runs only, which suits the N machine, since the right part is
+  always in the filled format. The lift is then 81 x 34 sides, 35 802 transitions, 10 967
+  live. The first level found is `d = 1` (strict on 1 905): the finer sides alone give a
+  class level there, and the counter features are not used yet.
+- **Where it stops: memory, not the method.**
+  - In both runs the second LP's solution doesn't round with `limit_denominator(1000)`,
+    which exponential weights make likely. `build_level` then falls back to `milp` over
+    every `W` entry (about 10^5 integers), which passed 35 GB on the Mac before I stopped it.
+  - The jobe copy (types {4, 6}, symmetric) got no further than the first level in 25
+    minutes, at nice 12 on a box at load 24. I stopped it and released the booking.
+
+Next for this route [open]:
+- Make the integral step exact without the MILP. For example, solve again over the
+  strict set restricted to the classes the level touches, or clear denominators of the LP's
+  basic solution exactly. Exponential coefficients make 1/1000 rounding a poor fit.
+- Then see whether the counter level plus `ones,states` closes the N machine.
+- If it does, try the same segmenter (0-runs of 3, 1-runs of 7) on the other counters of
+  §4. Their digits differ, but the cuts are generic.
+
