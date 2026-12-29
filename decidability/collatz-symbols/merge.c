@@ -22,6 +22,10 @@
    must stay within 4V + 40 cells of the block.
 
    usage: merge m k Mmax [blankstart [e [J [C1 C2 [seed]]]]]
+   NEAR=i prints, as "near n table", each partial table that fails only at
+   test index i or later.
+   TERM=s in the environment puts symbol s right after the block (a
+   terminator; the seed should then use s).
    SPLIT=d,p,r in the environment explores only the subtrees at branch
    depth d whose index is r mod p (for running p processes).
    Prints every table that passes all tests ("---" = never read).        */
@@ -50,7 +54,7 @@ static u64 mulmod(u64 a, u64 b) {
 }
 static u64 xp[W], ixp[W];
 
-static int m, k, Mmax, blankstart, e_off, J = 2;
+static int m, k, Mmax, blankstart, e_off, J = 2, term = 0;
 static int tab[MAXQ][MAXS];
 static unsigned char tape[W];
 static long long nodes, found, failat[MAXT];
@@ -138,6 +142,7 @@ static int test(int ti) {
     memset(tape + lo - 1, 0, hi - lo + 2);
     u64 H = 0;
     for (int i = 0; i < n - e_off; i++) { tape[o + i] = 1; H = (H + xp[o + i]) % P; }
+    if (term) { int tp = o + (n - e_off > 0 ? n - e_off : 0); tape[tp] = (unsigned char)term; H = (H + mulmod(xp[tp], (u64)term)) % P; }
     int pos = blankstart ? o - 1 : o, q = 0;
     gen[ti] = ++gcount;
     /* targets */
@@ -194,6 +199,7 @@ static void print_table(FILE *f) {
     fflush(f);
 }
 
+static int nearidx = -1;
 static int depth, splitd = -1, splitp = 1, splitr = 0;
 static long long splitc;
 
@@ -207,7 +213,11 @@ static void dfs(int ti, int qused, int sused) {
     for (;;) {
         if (ti >= ntests) { found++; print_table(stdout); return; }
         int r = test(ti);
-        if (r == R_FAIL) { failat[ti]++; return; }
+        if (r == R_FAIL) {
+            failat[ti]++;
+            if (nearidx >= 0 && ti >= nearidx) { fprintf(stdout, "near %d ", order[ti]); print_table(stdout); }
+            return;
+        }
         if (r == R_OK) { ti++; continue; }
         break;
     }
@@ -234,6 +244,8 @@ int main(int argc, char **argv) {
     e_off = argc > 5 ? atoi(argv[5]) : 0;
     J = argc > 6 ? atoi(argv[6]) : 2;
     if (argc > 8) { C1 = atoll(argv[7]); C2 = atoll(argv[8]); }
+    if (getenv("NEAR")) nearidx = atoi(getenv("NEAR"));
+    if (getenv("TERM")) term = atoi(getenv("TERM"));
     if (getenv("SPLIT")) sscanf(getenv("SPLIT"), "%d,%d,%d", &splitd, &splitp, &splitr);
     prep();
     for (int q = 0; q < MAXQ; q++) for (int s = 0; s < MAXS; s++) tab[q][s] = UNDEF;
