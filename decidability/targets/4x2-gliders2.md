@@ -160,3 +160,46 @@ left. Not pursued further here.
 - **Ordinal.** The descent is a lexicographic one on words that grow at the right; any
   termination measure has to see the E1 count, which grows with the input, so no rank over a
   bounded set of tape features does (§2's dead ends are consistent with that).
+
+## gliders3 lane (2026-12-29): MacroE0, MacroE1, MacroE
+
+The second lane on T20 `1LA0RB_1LC1RA_0LD---_1LA0LC` and T19 `1LA0RB_1LC1RA_0LD---_0RA0LC`.
+Scratch scripts in the lane's scratchpad (`gl3/`).
+
+### 8. Mc as two stacks of gaps [hand] [ran]
+
+Write a turn `Tn l R` as two lists of naturals: `L` the gaps (zeros) between consecutive 1s left
+of the turn cell, nearest first, and `R` the same to its right (`R = ()` nothing right of the
+turn; `R = (0)` the wall 1 adjacent, E0). `L = (1^m, k, g, ...)`: `m` pairs `10`, then the gap
+`k` to the far 1, then the gap `g` beyond it. `Mc`'s rules become:
+
+```
+H   (1^m, 0, ...)                -> halt
+Lc  (1^m)  (blank beyond)        -> left cycler
+O   (1^m, 2b+3, g, ...), R       -> (1^(b+1), g+1, ...), (2m) ++ R
+E   (1^m, 2a+2, g, ...), R       -> Z(R) with base B = (2m+2, 1^(a-1), g+1, ...)   (a >= 1)
+                                                     B = (2m+2+g, ...)              (a = 0)
+    Z: pop pairs (0, r) off R into C = (r+1, ...) (last popped nearest), then
+       R = ()        -> (1) ++ C ++ B, ()        a turn on the blank: the wall moves (E1)
+       R = (r>=1,..) -> (1) ++ C ++ B, (r-1, ..)
+       R = (0)       -> right glider
+Cyc (1, 4, ...), ()              -> wall cycler
+```
+
+(a missing `g` is blank: `g+1` and `2m+2+g` are then blank too). `gl3/stk.py` runs this and
+agrees with a cell-level run of the same macro steps (`gl3/mac.py`) on fate and number of steps
+over 20,000 random starts of 1-40 cells, and `gl3/mac.py` agrees with the lane's `t20mc.py` on
+3,000 [ran]. Observations in this form [hand]:
+
+- Every push from a turn other than the very first is `2m` with `m >= 1`, because each turn after
+  an O or E step has `L = (1, ...)` or `(1^(b+1), ...)`. So the zeros of `R` come only from the
+  start (`R = (0)` at E0) or from decrements.
+- Processed entries of `L` are all `>= 1` (`1`, `g+1`, `2m+2`, `r+1`); only junk has `0`s.
+- The wall moves only when a Z pass empties `R`. At E1, `L = (1^m, k, g, ...)` with `m >= 1`, and
+  - `k = 2a+2, a >= 1`: E1 with `(1, 2m+2, ...)`, then E1 with `(1, 4, ...)`: the wall cycler;
+  - `k = 2`: E1 with `(1, 2m+2+g, ...)` at once;
+  - `k` odd: an excursion with `R = (2m)` at the bottom, which returns to E1 only through a Z pass
+    that pops `(0, 2m)` last, so the next E1 has `L = (1, 2m+1, ...)`.
+- The glider `(1, 4, G, ...)` eats a top entry `r >= 1` of `R` one cell a step (`G += 1`); at `(0, r2)`
+  it leaves `(1, r2+1, 4, G+1, ...)`. If `r2` was a push (even), the next two O steps put `r2`
+  back and push a `2`: `(1^(r2/2), 5, ...)`, then `(1, 1, ...)` with `R = (r2, 2, ...)`.
