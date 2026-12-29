@@ -236,6 +236,10 @@ catches encoding edge cases early.
   `A` streams a parked `C2` plugs (classes mod 84), converters of the
   front's stream, why gun-borne payloads settle to period 2, and SAT
   bounds on period-3 objects in the gun's frame.
+- [`rule110-plug.md`](rule110-plug.md) — Lit-wall halts: one `D` at a
+  count `≡ 5 (mod 7)` halts by starving the old plug; the necklace
+  condition in simulation; parity and thinning constraints on any
+  pluggable source, and its cheapest open slots.
 - [`rule110-literature.md`](rule110-literature.md) — The published guns,
   gliders and collision atlases read against the supply barrier: nothing
   gets around it; `H` and `Bhat` added to the collision model; no slow

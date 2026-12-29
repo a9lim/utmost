@@ -742,7 +742,8 @@ a halt would need one more entry.
 [`rule110-cook.md`](../universality/rule110-cook.md),
 [`rule110-program.md`](../universality/rule110-program.md),
 [`rule110-supply.md`](../universality/rule110-supply.md),
-[`rule110-literature.md`](../universality/rule110-literature.md))
+[`rule110-literature.md`](../universality/rule110-literature.md),
+[`rule110-plug.md`](../universality/rule110-plug.md))
 
 `Universality/R110.lean` proves that `R110F`, a `(4, 3)` table, runs Rule
 110 exactly on finite rows.
@@ -784,6 +785,29 @@ a halt would need one more entry.
       separate.
     - A SAT encoding of exact converters finds `E3` in 1.2 s. At `n = 2` it
       rules out `a ≤ 10`; `11 ≤ a ≤ 31` is unresolved at its budget.
+  - **A cheaper lit-wall halt, and what a pluggable source must satisfy**
+    ([`rule110-plug.md`](../universality/rule110-plug.md)).
+    - One `D` dropped into a plugged `k = 4` stream at gap `n ≡ 5 (mod
+      7)` halts: the next `A` makes it a new plug, the old plug starves in
+      its `D1` state, and that `D1` reaches the wall in the dark (20 of 20
+      at each spacing tried). The halt emits nothing stationary, but it
+      has to know its count mod 7, and turns through `C3` (a third of the
+      gap pairs, by a table that predicts the halt) don't pass `D1`.
+    - The pair table's necklace condition holds in simulation (1,960 of
+      1,960 necklaces to length 5 at spacing 100), and pluggable words
+      grow as `2.893^m`. Below about 60 cells, words with a class-0 gap can
+      disagree.
+    - A source's even-class gap count per period has fixed parity: 0 for
+      anything built from the front's stream, the gun-frame period mod 2
+      for anything on a gun. Thinning a uniform stream by `q` needs `q =
+      7j + 1`, so odd classes never thin to a pluggable one, and the gun's
+      would need a divide-by-15 or -29. Merging streams is closed (the
+      gun's `B`s annihilate an `A` train behind it).
+    - The cheapest open slots: from the front's stream `005` at two
+      objects eaten per period, `44` at six, four words at five; from a gun,
+      any transparent payload of period 3 to 6.
+    - A `C1 + E → C2 D` source works only inside a stream that is already
+      pluggable (8–12% of arrival times fire), so it adds nothing yet.
   - **Cook's gun can carry a finite program for ever, but only as a
     period-2 stream**
     ([`rule110-program.md`](../universality/rule110-program.md)).
