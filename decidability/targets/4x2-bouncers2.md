@@ -143,3 +143,66 @@ BouncersBatch` 17 jobs, seconds, 60 MB (the closed set is 15 x 6, the rank
 Pitfalls met: `g_same`'s tapes have to be given explicitly (`(t := ...)`),
 or the anonymous constructor elaborates against the wrong tape; `rw [tow_eq
 g]` turns `hd0 (tow g)` into 1 where a `show` cannot.
+
+## 2. `0LA1LB_1RC0LA_0LA0RD_1RB---` (M1's sibling), first look
+
+[ran] The plain exempt rank (no `--sweep`) with `--exempt 'ABCD:[0].*'`
+finds 35 levels in 12 s over a 35 x 13 closed set (`alternate-right-3`).
+Frontier marks: `A` and `C` for every right class, `B` for classes
+{0, 1, 3, 6, 11}, `D` for {0, 1, 2, 5, 8, 9, 11, 12}.
+
+[hand] The right sweep is M1's except that `B1 -> 0LA` makes it zigzag:
+each block `1 0 1^j 0` becomes `1^j 0 1 1` in place. The left sweep pairs
+the 1s it reads (`A` keeps one, `B` zeroes the next), and `B` reading 0 left
+of an odd run turns right (`1RC`), starting a fresh right sweep inside the
+same bounce. So one bounce can hold several nested zigzags; M1's bounce had
+exactly one turn at each end.
+
+[ran] Prominent turns per bounce (scratch `prof.py`, 1,500 random starts of
+length 4-16 in each state): M1 has at most 1 interior peak; M2 has up to 4
+(390 with one, 30 with two, 5 with three or four). From 3,000 random starts
+of length <= 16 every run is marked or halts within 11 frontier visits
+(1,321 marked `B`, 1,307 halts, 372 marked `A`). Not taken further yet: the
+nested zigzags make its macro the hardest of the six.
+
+## 3. The four right-exempt machines: ranks
+
+[ran] All four rank with the right frontier exempt, `--sweep`, `--exempt
+'ABCD:.*[0]'`:
+
+| machine | sides | closed set | levels | time |
+| --- | --- | --- | --- | --- |
+| `---0LB_1RC1LD_1LA0RB_1RC0LC` (M3) | learnt | 39 x 32 | 12 | 2.3 s |
+| `0LB---_1LC0RD_1RB0LD_1RB0RA` (M4) | `bdom.py sides b1.1.3.f` | 46 x 18 | 16 | 0.9 s |
+| `0LB---_1LC0RD_1RB0LD_1RB1LA` (M5) | `bdom.py sides b1.1.3.f` | 68 x 20 | 20 | 5.9 s |
+| `0LB---_1LC0RD_1LD0LD_1RB1LA` (M6) | `bdom.py sides b10100.1.2.f` | 101 x 45 | 14 | 8.7 s |
+
+The sides files come from `python3 decidability/docket4x2/bdom.py sides
+VARIANT` and are passed by `UTMOST_RANK_SIDES`. Mirrors, to read them as
+left-frontier machines like M1: M4 `0RB---_1RC0LD_1LB0RD_1LB0LA`, M5
+`0RB---_1RC0LD_1LB0RD_1LB1RA`, M6 `0RB---_1RC0LD_1RD0RD_1LB1RA`, M3
+`---0RB_1LC1RD_1RA0LB_1LC0RC`. Interior peaks per bounce (as in §2): at most
+one for each of the four, so all four have M1's shape of bounce.
+
+## 4. M4 `0LB---_1LC0RD_1RB0LD_1RB0RA`
+
+Read in the mirror `N4 = 0RB---_1RC0LD_1LB0RD_1LB0LA`, frontier on the left.
+The frontier visits cycle `D, B, A` (one bounce each).
+
+[ran] From `B:[0] w` to the next `B` frontier visit, exactly (scratch
+`n4b.py`, 30,000 random `w` of length <= 16, 0 mismatches):
+
+- parse `w` into blocks `1 0^k 1` until a 0 at a block start (the turn
+  cell); `Z` is what follows that 0;
+- if a block never closes (a 1 with only blanks after it) the run escapes
+  to the right and never comes back;
+- otherwise, if any block has `k >= 2`, the left sweep halts;
+- otherwise the tape becomes `1 0 1` + the blocks' images + `Z`, with
+  `11 -> 01` and `101 -> 101`.
+
+So the tape is `(101)^n Z`, where `(101)^n` is the parsed prefix of `101`
+blocks, and the bounce maps it to `(101)^(n+1) Z'` with `|Z'| < |Z|`: the
+turn cell is consumed and the images of the remaining blocks have the same
+length. [hand] The measure is the length of `Z` after the maximal `(101)`
+prefix (trailing blanks trimmed). With `Z` empty the tape is `(101)^n` and
+stays in that family.
