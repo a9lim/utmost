@@ -1,9 +1,23 @@
 import Generated.M4N2Defect.Split65100829
+import Generated.M4N2Defect.Split69904924
+import Generated.M4N2Defect.Split70404406
+import Generated.M4N2Defect.Split70404409
+import Generated.M4N2Defect.Split70404688
+import Generated.M4N2Defect.Split70405266
+import Generated.M4N2Defect.Split70407000
+import Generated.M4N2Defect.Split70488498
 import Generated.M4N2Defect.Split246094974
 import Generated.M4N2Defect.Split257451484
+import Generated.M4N2Defect.Split257558713
+import Generated.M4N2Defect.Split257558815
+import Generated.M4N2Defect.Split262839384
 import Generated.M4N2Defect.Split673309548
 import Generated.M4N2Defect.Split825687039
+import Generated.M4N2Defect.Split4114337134
+import Generated.M4N2Defect.Split4119555352
 import Generated.M4N2Defect.Split4119721254
+import Generated.M4N2Defect.Split4120222331
+import Generated.M4N2Defect.Split4120387790
 
 /-!
 Root of the Lake target `DefectBatch`: the holes of
