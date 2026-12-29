@@ -1,0 +1,162 @@
+# (4, 2): gliders 2, T20 and T19 by hand (2026-12-29)
+
+The gliders2 lane. Targets: T20 `1LA0RB_1LC1RA_0LD---_1LA0LC` (AT), then T19
+`1LA0RB_1LC1RA_0LD---_0RA0LC` (AT), then T24 `1LB---_1LC0RD_0LB1LA_1RB0RB`. Both of the first
+two rank over evtc's closed set with a wall exemption (`4x2-family2.md` §2-3), so each is a rank
+plus `hE`. Output: modules under `lean/Decidability/M4N2/Gliders/`, a root
+`lean/GlidersBatch.lean`, rows in `../data/4x2-gliders-proved.tsv`. Scratch scripts are in the
+lane's scratchpad (`gl2/`).
+
+Marks: [ran], [hand], [read], [lean], [open], [dead].
+
+## Collatz watch
+
+Nothing yet.
+
+## Log
+
+### 1. Passes, and what E is [hand] [ran]
+
+T20: `A0 -> 1LA`, `A1 -> 0RB`, `B0 -> 1LC`, `B1 -> 1RA`, `C0 -> 0LD`, `C1` halts, `D0 -> 1LA`,
+`D1 -> 0LC`. family2's ten phase rules compose into three passes (tape order, left to right):
+
+- **Z pass** (right-moving, `B` at a chunk start): reads chunks `1 0^j 1` and writes each as
+  `0^j 1 0` (`j = 0` is the unzip `11 -> 10`, `j >= 1` a launch and glide). At a chunk boundary
+  that reads `0` it writes `1` and turns left. A chunk that never closes is the right glider.
+- **W pass** (left-moving, `C`): reading leftward, `C` on `1` halts; `C` on `0` and `D` on `1`
+  erase both and go on; `C` on `0` and `D` on `0` write `1 0` (`D`'s cell 1) and start F.
+- **F pass** (`A` leftward): fills zeros with 1s; at a 1 it writes 0 and starts a Z pass on the
+  cell to its right. On the blank left half it is the left cycler.
+
+So a Z pass from `z` pairs the 1s `a_1 = z < b_1`, `a_2 = b_1 + 1 < b_2`, ... and leaves 1s at
+each `b_i - 1` and at the turn cell `b_m + 1`. E (`B:.*[.]1`, the exemption that ranks) is a Z
+pass reaching the wall: E1 when the last chunk ends on the wall (the wall moves one cell right),
+E0 when the pass turns on the cell before it.
+
+Fates from E [ran] (all words to 18 cells, and random ones to 80): halt, the left cycler, the
+right glider, or a **wall cycler**: `B:.*010000[1]1`, period 21, shift 1, the block
+`1 0000 [B1] 1` moving right through blanks and visiting E every period (in evtc's set). T19's
+is `1 000 [B1] 1`, period 19. At 16 cells the E starts split 95,540 halt, 18,710 glider,
+13,557 wall cycler, 3,265 left cycler, none unresolved.
+
+**The E visits are not bounded** [ran]. Later visits before the run settles (the wall cycler's
+own not counted), exhaustively by word length: at most 3 at 16 and 18 cells, 4 at 20 and 22,
+5 at 24 (fifteen words, all `11...01001000` with `B` on 1, all ending in the wall cycler);
+random 11-free words of 80 cells reach 10. So about one visit per four cells: no finite
+unrolling of the E-to-E map closes, and nested regular sets `E_k` (k visits left) don't either.
+
+### 2. Cheap tools [ran] [dead]
+
+- Nothing exempt over evtc: 22 levels, 177 class transitions left (7.9 s). With
+  `UTMOST_RANK_JOIN=1`: the same, 177 left (36 s, three joined sets).
+- runsides grid over evtc, nothing exempt, sides `0=3.2,1=2.1` to `0=6.3,1=1.1` (16 pairs,
+  12 s each): all hit the limit.
+- Narrower exemptions: `B:.*0[.]1` ranks exactly as `B:.*[.]1` does (every reachable E has a 0
+  left of the head); `B:.*[1]1`, `B:.*[0]1`, `B:.*1[.]1`, `B:.*00[.]1` and `B:.*X[1]1` for the
+  near-wall words `0000`, `000`, `00`, `10`, `01`, `100` do not rank. Both halves of E are needed.
+- A linear potential over E-to-E steps (1- to 3-gram counts, suffix features, length; 804
+  distinct steps from all 16-cell chains) is infeasible as an LP.
+
+### 3. The macro system [ran] [lean]
+
+Between Z turns the run is a rewriting of the tape word. A *turn* is `B` on a 0 at `x`; it
+writes 1 there and the W pass reads leftward. Write the cells left of `x` as `(1 0)^m` and then
+the rest (rightward words, `<1>` the turn's 1):
+
+```
+odd   1 0^(2b+3) (10)^m <1> R  ->  0 (10)^(b+1) [turn] 0^(2m) 1 R
+even  1 0^(2a+2) (10)^m <1> R  ->  0 (10)^a 0^(2m+1) 1 0 Z(R)
+zero  1 (10)^m <1>             ->  halt
+none  (10)^m <1>, blank beyond ->  left cycler
+Z(1 0^j 1 R) = 0^j 1 0 Z(R);  Z(0 R) = a turn on that 0;  Z(blank) = a turn there;
+Z(1 0^j, blank beyond) = right glider
+```
+
+and the wall cycler is the turn `1 0000 1 0 [turn]` with nothing to the right. E1 is a Z pass
+whose last chunk ends on the wall; E0 a turn on the cell before the wall.
+
+- `decidability/docket4x2/gliders2/t20macro.py` runs these rules on gap lists. Checked against
+  the machine cell by cell at every Z turn: 0 mismatches over 630,000 macro steps (random
+  starts of 30 and 60 cells) [ran].
+- `lean/Decidability/M4N2/Gliders/T20.lean` proves each rule against the machine (`tn_odd`,
+  `tn_even`, `tn_halt`, `tn_left*`, `br_chunk`, `br_glider`, `tn_cyc`) and collects them in an
+  inductive `Mc` with `mc_sound` [lean]. `exempt_reaches_of` then reduces hE to
+  `MacroE0 : ∀ l, Mc true l [1]` and `MacroE1 : ∀ l, Mc true (0 :: 1 :: l) []`: from every
+  left half-tape, the macro run from the wall's two turns ends. `decided_of` is T20's decided
+  theorem for the hole's code, 3,854,597,479, from those two; axioms `[propext, Quot.sound]`.
+  So what is open is a statement about lists of bits, with no machine in it [open].
+- `decidability/docket4x2/gliders2/t20mc.py` runs `Mc`'s rules as a procedure. On every left
+  word of 16 and 18 cells, both starts, it ends (at most 56 rules), with the same four counts
+  as the machine's fates above; on random words of 60 cells it ends and agrees with simulation
+  on halting [ran].
+
+### 4. Why it ends, as far as seen [ran] [open]
+
+- **Every macro step lowers the tape lexicographically**, read from the left from a fixed
+  origin [hand, ran]. The leftmost cell a step changes is the far 1 of the gap `0^G` (F turns
+  it to 0); everything left of it is untouched. 0 exceptions in 29,000 random steps.
+- That order is not well founded on its own: the tape grows by one cell at the right at each
+  E1, and `1, 01, 001, ...` is a descending chain. The wall cycler is exactly such a chain
+  (its first changed cell moves right with the wall). An infinite run would need the leftmost
+  changed cell to move right without bound; a binary-counter count bounds the steps whose first
+  change is at or left of a cell `c` by `2^(c - o + 1)`, `o` the leftmost 1. What's missing is a
+  bound on the right end, i.e. on the number of E1s.
+- **Junk is eaten at least every other E visit** [ran]. Call a visit *consuming* if the run since
+  the previous one reached a cell left of every cell visited before. In 50,000 random starts at
+  30 and 60 cells, the longest run of non-consuming visits in a row is 1. If that were proved,
+  E visits are at most about twice the input length, the wall is bounded, and the
+  binary-counter count ends the run.
+- The visited region is not simple. At E visits it is always 11-free (the input's `11` pairs are
+  what the run halts on: 11-free inputs never halt), but 11-free inputs are not processed ones:
+  random 11-free words of 80 cells make up to 10 E visits. The visited words at E visits
+  (`gl2/procword.py`) look like `0 (10)^* ... 0^a 1 0^b 1 ... + a near-wall suffix` from
+  `0000 11`, `0010 11`, `0010 01`, `1000 11`; their gap words are varied and the E-to-E map
+  reads arbitrarily deep into them (the suffixes it needs grow like Fibonacci: 17, 40, 100,
+  257, 671, 1781 at depths 6 to 16).
+
+So the natural next step is a proof of the consumption claim: a description of the visited
+region at E visits that the macro rules preserve, under which every second E-to-E run reaches
+the junk. That's the B5-style bounce proof family2 suggested, with a richer body.
+
+### 5. T19 [ran] [lean] [open]
+
+T19 is T20 with `D0 -> 0RA`, so its W pass, at `C` 0 and `D` 0, steps back and writes 1 on both
+cells before F goes on (`0 0 -> 1 1` where T20 writes `1 0`). Its exempt set `C:.*01[0]1`
+(18 levels over evtc, 0.15 s) is the W pass right after a turn beyond the wall. Its macro rule
+is one shape where T20 has two: `1 0^(e+2) (10)^m <1> R -> 0 Z(1^(e+2) 0^(2m) 1 R)`, with the
+same Z pass, halt and left-cycler cases; the wall cycler is the turn after `1 000 1 0`.
+
+- `decidability/docket4x2/gliders2/t19mc.py` runs the rules; from every left word of 16 and 18
+  cells it ends (at most 285 rules, mostly chunks), and on 4,000 random words of 20 and 60
+  cells it agrees with simulation on halting [ran].
+- `lean/Decidability/M4N2/Gliders/T19.lean`: the same layer as T20's (`Mc`, `mc_sound`),
+  `exempt_reaches_of` from `MacroE : ∀ α, Mc true (0 :: 1 :: 0 :: α) []`, and `decided_of` for
+  code 3,854,597,411 from `MacroE`; axioms `[propext, Quot.sound]` [lean]. `MacroE` is open.
+
+Both modules build in `lake build GlidersBatch` (7 s on the M5 Max once `Utmost` is built).
+
+### 6. T24, briefly [ran] [dead]
+
+Over evtc's 46 patterns, right-frontier exemptions (`ABCD:.*[0]`, `B:.*[0]`, `D:.*[.]`) leave
+27 transitions, and adding zero-run patterns next to the right end (`ABCD:.*[.]0*001`,
+`ABCD:.*10*[.]0*001`, `D:.*10*[1]001`, `ABCD:.*0*[.]001`) still leaves 27: the triage's count of
+zeros in the run is not what a pattern over these side automata can exempt. With nothing exempt,
+`lplevels.py` over the SAT search's 7 levels adds one level (strict on 43) and stops with 801
+left. Not pursued further here.
+
+### 7. Routes for MacroE
+
+- **Consumption, proved.** A regular description `P` of the visited region at E visits that the
+  rules preserve, with every second E-to-E run reaching the junk; then E visits are bounded by
+  the input length and the lexicographic descent ends the run (§4). This is the B5 pattern with a
+  body whose words grow like Fibonacci, so `P` is likely an 11-free language with structure near
+  the wall.
+- **Unvisited cells as symbols.** Run T20 on a 4-symbol tape where the input's cells are
+  `J0`, `J1` (acting as 0 and 1, rewritten as plain 0 and 1 when read). Reading a `J` lowers the
+  count of `J`s, so a rank that falls at every step not reading a `J` decides the machine.
+  Over all tapes that rank would face T20's own problem on the plain part, so it needs an
+  invariant: plain cells only in the shapes of `P`. Same missing piece, in a form the rank tools
+  could search if `P` were known.
+- **Ordinal.** The descent is a lexicographic one on words that grow at the right; any
+  termination measure has to see the E1 count, which grows with the input, so no rank over a
+  bounded set of tape features does (§2's dead ends are consistent with that).
