@@ -96,8 +96,71 @@ Marks: **[ran]**, **[hand]**, **[read]**, **[lean]**, **[open]**, **[dead]**.
   `{0011,1011}`, `{0111}`, `{1111}`; `001`) all contain normal suffixes.
   **[dead]**: a 3-symbol `R110F` plus a wall detector that reads one row
   cannot land on `(5, 3)`, `(6, 3)` or `(7, 3)` unless the normal wall is
-  in `P3`, and `P3` forces a periodic background to its left (constraint
-  propagation below) so it is not available in a finite configuration.
+  in `P3`. (I first guessed that `P3` forces one periodic background to its
+  left; `p3.py` says no, see below.)
 - `(4, 3)` **[hand, dead]**: `(A, _)` is read iff the region's last cell is
   CA 0, and that cell's value never changes (`F(·,1,0) = 1`;
   `F(·,0,0) = 0`), so the free entry is read every round or never.
+- `P3` walls are plentiful (`p3.py`, a second) **[ran]**: the `L`-cell
+  contexts that keep a wall in `P3` for as long as `L` cells decide
+  (`t <= L - 5`) number 4 at `L = 8` and 6144 at `L = 24`, about
+  `2^(0.66 L)`. A spatially periodic one is `(001111011)^∞` (`p3bg.py`),
+  a period-3 background (each step shifts it 6 cells) whose 18 rotations,
+  cut at a 1, hold a `P3` wall for 240 steps; no other period up to 12
+  does. Against ether it does not last (`bg9.py`, `bg9b.py`): with a
+  3080-cell ether strip (so the left front's `A`s arrive after about 4500
+  steps) and 270 cells of the background, every phase pair that starts in
+  `P3` leaves it at steps 615–632, so the ether/background interface eats
+  the background at about 0.44 cells per step. A permanent `P3` wall needs
+  a structure next to it that is stable, which is a question for the wall
+  lane. **[open]**
+- **`P3` is left for good, and `101` says so** **[ran + hand]**. In `P3`
+  the 3-suffixes are only `111 001 011` (the cycle `01111 -> 11001 ->
+  11011`), never `101`. Outside `P3` (two steps after leaving it) every
+  `x_{b-1} = 0` comes as `0001` or `1101`, `x_{b-1} = 0` at least every
+  third step, and `0001` turns into `1101` exactly three steps later in all
+  256 contexts (`p3bg.py` (a)). So the 3-suffix `101` appears within 8 steps
+  of leaving `P3` (5 at most in 200 random exits), never inside it, and at
+  `t >= 3` a `101` means the wall is outside `P3` for ever. **The halting
+  event `E` = "the configuration ends `1 0 1`" is the wall leaving `P3`,
+  up to a bounded delay.**
+
+## Halting design (summary so far)
+
+The machine side, measured: a Rule 110 sweep can only afford to look at
+the wall, since nothing reaches the left front and the left front makes
+every short word. At the wall, every wall outside `P3` looks like the
+ether wall to depth 4, whatever hits it, so the cheapest detectors are:
+
+| wall in normal operation | event detected | table | entries |
+|---|---|---|---|
+| ether class (any wall not in `P3`) | a 5-suffix `00001`/`00011` (six 1s at the wall a step earlier) | `R110F` + 4 return states | `(8, 3)`, 18: no open cell |
+| `P3` | the wall shows `101` (it left `P3`) | `R110H6` | `(6, 3)`, 14 |
+| `P3` | the wall showed `101` a round ago | `R110H4` | `(4, 4)`, 14 |
+
+    R110H6 = ---1RA2RB_2LE2RA2RC_2LD2RA1RC_0RA1LD2LD_------2LF_---1LD---
+    R110H4 = ---1RA2RB---_3LD2RA2RC2RC_2LD2RA1RC1RA_0RA1LD2LD---
+
+Here `---` with a used halt is `(F, 2)` in `R110H6` and `(A, _)` in
+`R110H4`; the other `---` are never read (for words of length at least 3
+ending in 1). Counts: `R110H6` has 13 moves and one halt (the `R110F` core
+of 11, `(E, 2)` and `(F, 1)`); `R110H4` has 13 moves and one halt (`(B, 3)`
+and `(C, 3)` added). `R110H6`: at the right blank in `B` (`x_{b-1} = 0`)
+the return goes through `E`, which skips new `x_{b-1}` (always 1 after
+`B`), and `F`, which reads new `x_{b-2}`; since `F(a, b, 0) = b` that is
+old `x_{b-2}`, so `F` halts exactly when the old word ended `1 0 1`.
+`R110H4`: a round that ends in `B` writes the new wall as `3` (CA 1,
+marked); next round, `(C, 3)` means the marked wall is reached with
+`x_{b-2} x_{b-1} = 1 1`, which given the mark is again "the previous word
+ended `1 0 1`", and it sends the pass to `A`, whose blank entry halts.
+Both are exact against Rule 110 and halt in the predicted round on 300
+words × 60 rounds (`bench.py`) **[ran]**.
+
+What this asks of the construction, then: a Rule 110 configuration that
+keeps its wall in `P3` for as long as the simulated machine runs and
+knocks it out of `P3` when it halts. Equivalently (by the facts above):
+`M` halts iff some later configuration ends `1 0 1`. Cook's own halting
+event (an `F` moving left from the tape's left end) is not that; a
+halting signal has to cross the table stream to the wall, and Cook's
+leaders absorb the right-moving acceptors and rejectors by design, so the
+channel would be new. **[open]**
