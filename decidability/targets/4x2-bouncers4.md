@@ -95,3 +95,26 @@ The recursion's own termination is by the length of the gap list: kind i returns
 gap more than its input, kind ii none more, so `inc g*` in `B (2 :: g)` is shorter than `2 :: g`.
 That is the bound the Lean induction needs, and it holds on tapes with no `11` too, where the
 tape can grow at the blank end.
+
+## 4. The sibling closed in Lean [lean]
+
+`lean/Decidability/M4N2/Bouncers/B2.lean` (about 870 lines, 50 of them the emitted rank, which
+is the plain exempt rank of `4x2-bouncers3.md` §3.1, reproduced byte for byte), in its own root
+`Bouncers2Batch` (`lean/Bouncers2Batch.lean`, a `lean_lib` in `lean/lakefile.toml`), row in
+`decidability/data/4x2-bouncers-proved.tsv`. `decided : MachineDecidedBy (TM.ofCode 4 2 673103202)
+decider` on `[propext, Quot.sound]`; `code_eq : machine.code = 673103202` by `decide +kernel`.
+`lockf -k .git/heavy-build.lock lake build Bouncers2Batch`: 17 jobs, B2 in 18 s, 19 s wall, peak
+RSS 4.4 GB.
+
+- `vb`: the machine follows `BR`, by induction on the length of the gap list, each case a chain
+  of backward moves (`mA0` … `mD0`); `br_len` bounds the second call of `BR.twoII`.
+- `br_N`, `br_A2`, `br_one_lost`, `br_wall`, `br_gap`, `br_halt`: the measure facts of §3, by
+  induction on `BR` (with inversion lemmas `br_*_inv`, since a constructor's output is `oneO o`
+  or `flipO o`).
+- `bf_all`: strong induction on the zero gaps, then the wall regime by induction on `p`, then the
+  gap regime on `mu` (B1's skip-the-2s cells).
+- `df`: `D` at the frontier is `B` on a 0 one cell in (left `[1]`), whose two returns are `A` and
+  `B` at the frontier, or one step from them.
+
+It compiled on the third try; the errors were a missing `twoN` case and two `decide`s whose
+expected type had a free variable.
