@@ -97,3 +97,25 @@ in rounds, each outcome with the cell-process path that first made it).
   every length up to 16 (J = 2 to 6). So no DFA is a congruence for growth;
   a table need not be exact, only exact enough on the compositions it meets.
 
+### 3. Classes tried, as two-segment tables and as DFAs [ran]
+
+All on `0LA0LB_1RB0RC_0RD---_1LA1RA` R first, with extcert (strata, sim K,
+cap 4; `tryx.py`) unless marked. Every one reaches the cap; the verdict is
+always "a sub-visit after unbounded growth".
+
+| classes | as | K | keys |
+|---|---|---|---|
+| deep-end window of the touched region, j = 1 to 4 | two-segment table (`seg.py`, cap 8) | 3, 5 | 129 to 1117 |
+| `X(T, D)` for `T` = deep-end window j = 1, 2 (subset construction, `subset.py`: 10 and 60 classes) | DFA | 3, 5 | 282 to 7608 |
+| "exactly `1`" / longer | DFA | 3 | |
+| no `11` (4 classes) | DFA | 3, 5, 7 | 106 to 1816 |
+| alternating, by first cell and length capped at 3 to 6 | DFA | 3, 5 | 164 to 1086 |
+| zero-skipping window (leading zeros capped at j, then the next j cells), j = 2 to 4 | DFA | 3 | 282 to 1772 |
+| runs (symbol, length exact below c then parity): first rf and last rn runs, (rf, rn, c) = (1,1,2), (0,2,2), (0,2,3), (1,2,2) | DFA | 3 | 896 to 2770 |
+| RPNI-learned from the growth signature of every word up to 9 or 11 cells (J = 0, 1) | DFA (64 to 122 classes, not converged) | 3 | 1878 to 3596 |
+
+`X(win j)` is strictly stronger than the two-segment table with the same
+`T` (§1), so it failing too says the window is the wrong `T`, not that the
+two-segment form lost something. The learner's class count grows with the
+sample (64 at 9 cells, 104 at 11), the same signal as `ner.c`.
+
