@@ -245,9 +245,16 @@ By group (`4x2-holes-groups.tsv`) they are N 35, AT 39, A 14 and T 11.
     certificate would have to overestimate it, which needs an invariant
     found by hand.
   - Kind 2, `---0LB_1LB0LC_1LA0RD_1RD1RC`, extends the tape at most 3 times
-    in every test. By hand it is two stacks of tokens, and the parity
-    argument that would give the 3 is open; it is the same kind of object as
-    H4's word system.
+    in every test ([`4x2-extend.md`](../decidability/targets/4x2-extend.md)).
+    - Every step is a jump of C, so each half-tape read outward from C is a
+      stack. Between extensions the run maps the left word's top to a new
+      top over the unread rest: 287 tops after one extension, 39 after two,
+      and none extends again.
+    - In Lean (`ExtendBatch`), with only `C:.*[0]` exempt, kind 2 is
+      decided given `FrontierSettles`. The third extension's case is proved
+      for tops starting `110111` (`glide_110111`).
+    - Open: `FrontierSettles`. When an epoch reads past its top it runs like
+      a fresh epoch over a buffer, and the buffers are not finitely many.
 - **No `evtc` closed set**
   ([`4x2-noclosed.md`](../decidability/targets/4x2-noclosed.md)).
   - On 11 N holes, `evtc` collects only the translated cyclers, and the
