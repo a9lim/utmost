@@ -392,3 +392,26 @@ configurations, so `hE` is `forall L Y, Q L Y`.
 3. `Rr [] w` reaches `V 0 X` after one bounce (or halts).
 4. `V k R` (`k` clean blocks already parsed): `V k R <- V k (Phi R)`, `V k (C ++ R) <- V (k+1) R`,
    strong induction on `mu R` for all `k`; base `V k blank` in the closed set by `decide`.
+
+## 13. T16 closed [lean]
+
+`lean/Decidability/M4N2/Blocks/T16.lean`, in `BlocksBatch`: `decided` for code 842,266,680,
+axioms `[propext, Quot.sound]`, 15 s and 3.0 GB to check. The plan of section 12 went through as
+written; the Lean names:
+
+- `q_of`, `ruleA`/`ruleA0`, `ruleB`, `turnL`/`turnL0`, `pushB`, `block`: the steps of the left
+  sweep; `blk`, `mirr`, `sweepB` (over blocks), `sp`, `sweep` (over any left list), `sp_lt`.
+- `t11`, `t100`, `t1010`, `t1011` and the blank-end `t1`, `t10`, `t101`: the right pass's
+  tokens; `pr`, `upr` (the pass in continuation form), `pr_acc`, `pr_some`.
+- `rr_step`, `rr_all`: the left junk, by induction on its length; `rr_nil`, `d101`: the first
+  bounce once it is gone.
+- `cm`, `V`, `vC`, `front_turn`, `vb`, `vhalt`: the frontier word and the clean blocks riding;
+  `cells`, `mu`, `cells_mirr` (an image has at most two cells more), `mirr_head`,
+  `mirr_head10`; `vall`: strong induction on `mu`, for every number of clean blocks at once.
+- `vbase`: the blank frontier's left class is 10 after any number of clean blocks
+  (`classL_cm`, `fC 10 = 10` by `decide`), and `(10, D, 0, blank)` is in the closed set.
+- `exempt_reaches`: the exempt classes are `D`, `0`, and the 8 left classes of half-tapes that
+  start with a 0 or are blank; a blank left list is `Q []` by `g_same`.
+
+No nested-bouncer relation was needed: the sweep is a function of the left list, so a plain
+structural recursion (`sweep`) carries it.
