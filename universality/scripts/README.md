@@ -159,7 +159,7 @@ a probe that breaks the cycle's rules is dropped, and a branch is cut when
 the command words already produced plus the undecided probes cannot reach
 all `2^N` of period `N`. Its header lists the arguments (walk mode, left
 moves, exits, a split of the tree for several cores); the controls of mode
-1 finish in 15 s, the main runs in 10 s to 5 minutes. `evalreader.py`
-scores one table of any size under the same rules (the controls of section
-2.3, under a second). `out/` holds the run lines and the 40 control
+1 finish in 15 s, the main runs in 10 s to 5 minutes. `readers eval`
+(compiled with `-DNR=5` for five states) and `evalreader.py` score one
+table under the same rules (the controls of section 2.3, under a second). `out/` holds the run lines and the 40 control
 tables.
