@@ -557,7 +557,8 @@ every cycle moves some wall left or deletes it, rightmost change first, and `L` 
 Checked:
 - exhaustively, every `Inv` state with interior walls in `[L + 2, L + 16)`, right-sea gap `≤ 8`, every
   head `x`: 310,000 cycles (45k of them halt), no exception, the invariant kept every time; to
-  `[L + 2, L + 20)`, gap `≤ 8`: 5.65 million cycles, no exception for `Φ` and `Inv`;
+  `[L + 2, L + 20)`, gap `≤ 9`: 7.0 million cycles (1.17 million halt), no exception for `Φ`, `σ`
+  or `Inv` (about 25 CPU-minutes);
 - random `Inv` states, interior span 14 to 60: 300,000, none;
 - along 9,000 random machine runs (span up to 80), every cycle after the second; on 3,000 of them
   every cycle after the first.
@@ -577,6 +578,23 @@ count-only `Q` (`W − #00-pairs` and variants fail at LC1 chains through `00 00
 sea), `Q` at visits only (rises 10% of the time; `W` at visits never rises after the first, but `Q`'s
 indicator does), the head-blind features (a lone `11` is `+` at a visit whose left sweep started
 left of it and `−` otherwise).
+
+**The cycle's shape** [ran, exhaustive to 15]. Let `j` be the number of walls the left sweep passes
+(LB1 and LC1 *units*; both only ever apply to singleton blocks):
+
+| type | `j` | turn | right sweep | `ΔΦ` seen |
+| --- | --- | --- | --- | --- |
+| A, retreat | ≥ 1 | LB0, LC0, LC1* | crosses nothing, R1 deletes the last unit's `00` (LB1's result, or LC1's skipped wall); `x' = q` or `q − 2`, `q` that unit | −14 … 0 (0 only after LC1*) |
+| B, visit | ≥ 1 | the sea | the same (R1 deletes the old sea edge when LC1 skipped it, `x' = L + 1`) | −9 … −1 |
+| C, advance | 0 | LB0, LC0, LC1* | crosses `U`'s leading `11` blocks into `P` as `00` blocks, deletes the first wall of `U`'s first `00` block, or reaches the right sea | −14 … 0 (0 only after LC0 or LC1*) |
+| D, visit | 0 (`P` empty) | the sea | the same | −5 … −1 |
+
+So the passed units of A and B move into `U` (the unit walls right of `x'`), the right sweep crosses
+`11` blocks only in C and D, and those blocks keep their shape (`ω` of a `11` block in `U` equals `ω`
+of the `00` block it becomes in `P`). That is where a hand proof can split: per-unit terms (each `≤ 0`:
+an LB1 unit goes from `ω = 4` to `2` or is deleted, an LC1 unit's result keeps `ω = 4`, a skipped
+`00` block loses its `P` bonus), the turn's local change, R1, and the two boundary terms (`c` and the
+first-wall indicator).
 
 **What is open.** (1) A hand proof of the one-cycle claim: a case split on the left sweep's units
 (LB1 singletons, LC1 pairs with their skip), the turn, and the right sweep's crossed `11` blocks, with
