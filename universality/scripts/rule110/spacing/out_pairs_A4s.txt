@@ -1,0 +1,584 @@
+# packet A4s, classes [12, 26, 40, 54, 68, 82]
+ 7    35    2.3  -  not-a-pair interacts: 
+ 7    77    5.1  -  not-a-pair interacts: Ebar~w0#5:14
+ 7   119    7.9  -  not-a-pair interacts: Ebar~w0#6:56
+ 7   161   10.7  -  not-a-pair interacts: B~w2#7@0 A+302 A+144
+ 7   203   13.5  -  not-a-pair interacts: Bbar~w10#8@14 F@54 C2@9
+ 7   245   16.3  -  not-a-pair interacts: Ebar~w0#5:14
+ 7   287   19.1 12  NEAR         Ebar:200 C2@7   [clean: Ebar:116 C2@7]
+ 7   287   19.1 26  same         Ebar:116 C2@7
+ 7   287   19.1 40  same         F@0 C1@11
+ 7   287   19.1 54  same         B~w10#9@0
+ 7   287   19.1 68  same         F@28 C1@11
+ 7   287   19.1 82  same         B~w10#9@0
+ 7   329   21.9 12  NEAR         A~w12#10+224 A~w12#10+76   [clean: F@56 C1@11]
+ 7   329   21.9 26  same         F@70 C1@11
+ 7   329   21.9 40  same         B~w10#9@0
+ 7   329   21.9 54  clean-unsettled ?w4 A+254   [clean: Ebar:329 C2@0]
+ 7   329   21.9 68  same         B~w10#9@0
+ 7   329   21.9 82  clean-unsettled ?w4 A+282   [clean: Ebar:329 C2@0]
+ 7   371   24.7 12  NEAR         B~w4#11@0 A+156   [clean: B~w10#9@0]
+ 7   371   24.7 26  same         B~w10#9@0
+ 7   371   24.7 40  clean-unsettled ?w4 A+240   [clean: Ebar:371 C2@0]
+ 7   371   24.7 54  same         Ebar:200 C2@7
+ 7   371   24.7 68  clean-unsettled ?w4 A+268   [clean: Ebar:371 C2@0]
+ 7   371   24.7 82  same         Ebar:200 C2@7
+ 7   413   27.5 12  clean-unsettled F@0 C2@11 A+86   [clean: Ebar:413 C2@0]
+ 7   413   27.5 26  clean-unsettled ?w4 A+226   [clean: Ebar:413 C2@0]
+ 7   413   27.5 40  same         Ebar:242 C2@7
+ 7   413   27.5 54  same         F@14 C1@11
+ 7   413   27.5 68  same         Ebar:242 C2@7
+ 7   413   27.5 82  same         F@42 C1@11
+ 7   455   30.3 12  NEAR         Ebar:214 D1@7 A+212   [clean: Ebar:284 C2@7]
+ 7   455   30.3 26  same         Ebar:284 C2@7
+ 7   455   30.3 40  same         F@0 C1@11
+ 7   455   30.3 54  same         B~w10#9@0
+ 7   455   30.3 68  same         F@28 C1@11
+ 7   455   30.3 82  same         B~w10#9@0
+ 7   497   33.1 12  NEAR         Ebar:508 C2@7   [clean: F@56 C1@11]
+ 7   497   33.1 26  same         F@70 C1@11
+ 7   497   33.1 40  same         B~w10#9@0
+ 7   497   33.1 54  clean-unsettled ?w4 A+338   [clean: Ebar:497 C2@0]
+ 7   497   33.1 68  same         B~w10#9@0
+ 7   497   33.1 82  clean-unsettled ?w4 A+366   [clean: Ebar:497 C2@0]
+ 7   539   35.9 12  same         B~w10#9@0
+ 7   539   35.9 26  same         B~w10#9@0
+ 7   539   35.9 40  clean-unsettled ?w4 A+324   [clean: Ebar:539 C2@0]
+ 7   539   35.9 54  same         Ebar:368 C2@7
+ 7   539   35.9 68  clean-unsettled ?w4 A+352   [clean: Ebar:539 C2@0]
+ 7   539   35.9 82  same         Ebar:368 C2@7
+ 7   581   38.7 12  clean-unsettled ?w4 A+296   [clean: Ebar:581 C2@0]
+ 7   581   38.7 26  clean-unsettled Bbar~w2#12@0 B~w2#7@8 A+310   [clean: Ebar:581 C2@0]
+ 7   581   38.7 40  same         Ebar:410 C2@7
+ 7   581   38.7 54  same         F@14 C1@11
+ 7   581   38.7 68  same         Ebar:410 C2@7
+ 7   581   38.7 82  same         F@42 C1@11
+ 7   623   41.5 12  same         Ebar:452 C2@7
+ 7   623   41.5 26  same         Ebar:452 C2@7
+ 7   623   41.5 40  same         F@0 C1@11
+ 7   623   41.5 54  same         B~w10#9@0
+ 7   623   41.5 68  same         F@28 C1@11
+ 7   623   41.5 82  same         B~w10#9@0
+ 7   665   44.3 12  same         F@56 C1@11
+ 7   665   44.3 26  same         F@70 C1@11
+ 7   665   44.3 40  same         B~w10#9@0
+ 7   665   44.3 54  clean-unsettled Bbar~w2#12@28 B~w2#7@8 A+422   [clean: Ebar:665 C2@0]
+ 7   665   44.3 68  same         B~w10#9@0
+ 7   665   44.3 82  clean-unsettled Bbar~w2#12@14 B~w2#7@8 A+450   [clean: Ebar:665 C2@0]
+ 7   707   47.1 12  same         B~w10#9@0
+ 7   707   47.1 26  same         B~w10#9@0
+ 7   707   47.1 40  clean-unsettled ?w4 A+408   [clean: Ebar:707 C2@0]
+ 7   707   47.1 54  same         Ebar:536 C2@7
+ 7   707   47.1 68  clean-unsettled ?w4 A+436   [clean: Ebar:707 C2@0]
+ 7   707   47.1 82  same         Ebar:536 C2@7
+ 7   749   49.9 12  clean-unsettled Bbar~w2#12@28 B~w2#7@8 A+380   [clean: Ebar:749 C2@0]
+ 7   749   49.9 26  clean-unsettled ?w4 A+394   [clean: Ebar:749 C2@0]
+ 7   749   49.9 40  same         Ebar:578 C2@7
+ 7   749   49.9 54  same         F@14 C1@11
+ 7   749   49.9 68  same         Ebar:578 C2@7
+ 7   749   49.9 82  same         F@42 C1@11
+ 7   791   52.7 12  same         Ebar:620 C2@7
+ 7   791   52.7 26  same         Ebar:620 C2@7
+ 7   791   52.7 40  same         F@0 C1@11
+ 7   791   52.7 54  same         B~w10#9@0
+ 7   791   52.7 68  same         F@28 C1@11
+ 7   791   52.7 82  same         B~w10#9@0
+ 7   833   55.5 12  same         F@56 C1@11
+ 7   833   55.5 26  same         F@70 C1@11
+ 7   833   55.5 40  same         B~w10#9@0
+ 7   833   55.5 54  clean-unsettled ?w4 A+506   [clean: Ebar:833 C2@0]
+ 7   833   55.5 68  same         B~w10#9@0
+ 7   833   55.5 82  clean-unsettled ?w4 A+534   [clean: Ebar:833 C2@0]
+ 7   875   58.3 12  same         B~w10#9@0
+ 7   875   58.3 26  same         B~w10#9@0
+ 7   875   58.3 40  clean-unsettled ?w4 A+492   [clean: Ebar:875 C2@0]
+ 7   875   58.3 54  same         Ebar:704 C2@7
+ 7   875   58.3 68  clean-unsettled ?w4 A+520   [clean: Ebar:875 C2@0]
+ 7   875   58.3 82  same         Ebar:704 C2@7
+21    21    1.4  -  not-a-pair overlap
+21    63    4.2  -  not-a-pair interacts: B~w2#7@0 B~w10#13@8 A~w4#14+762 A+680 A+158
+21   105    7.0  -  not-a-pair interacts: 
+21   147    9.8  -  not-a-pair interacts: 
+21   189   12.6  -  not-a-pair interacts: B~w2#7@0 A+484 A+298
+21   231   15.4  -  not-a-pair interacts: B~w2#7@0 A+470 A+312
+21   273   18.2 12  clean-unsettled Bbar~w8#15@28 F@32 C2@1 A~w12#16+286   [clean: Ebar:273 C2@0]
+21   273   18.2 26  clean-unsettled Bbar~w2#12@14 B~w2#7@8 A+156   [clean: Ebar:273 C2@0]
+21   273   18.2 40  same         Ebar:102 C2@7
+21   273   18.2 54  same         F@28 C1@11
+21   273   18.2 68  same         Ebar:102 C2@7
+21   273   18.2 82  NEAR         Ebar:382 C2@7   [clean: F@56 C1@11]
+21   315   21.0 12  NEAR         B~w4#11@0 A+142   [clean: Ebar:144 C2@7]
+21   315   21.0 26  same         Ebar:144 C2@7
+21   315   21.0 40  same         F@14 C1@11
+21   315   21.0 54  same         B~w10#9@0
+21   315   21.0 68  same         F@42 C1@11
+21   315   21.0 82  same         B~w10#9@0
+21   357   23.8 12  NEAR         E~w10#17:102   [clean: F@70 C1@11]
+21   357   23.8 26  same         F@0 C1@11
+21   357   23.8 40  same         B~w10#9@0
+21   357   23.8 54  clean-unsettled ?w4 A+268   [clean: Ebar:357 C2@0]
+21   357   23.8 68  same         B~w10#9@0
+21   357   23.8 82  clean-unsettled ?w4 A+296   [clean: Ebar:357 C2@0]
+21   399   26.6 12  NEAR         Ebar:228 C2@7   [clean: B~w10#9@0]
+21   399   26.6 26  same         B~w10#9@0
+21   399   26.6 40  clean-unsettled Bbar~w2#12@28 B~w2#7@8 A+254   [clean: Ebar:399 C2@0]
+21   399   26.6 54  same         Ebar:228 C2@7
+21   399   26.6 68  clean-unsettled ?w4 A+282   [clean: Ebar:399 C2@0]
+21   399   26.6 82  same         Ebar:228 C2@7
+21   441   29.4 12  clean-unsettled Ebar:270 C2@7   [clean: Ebar:441 C2@0]
+21   441   29.4 26  clean-unsettled ?w4 A+240   [clean: Ebar:441 C2@0]
+21   441   29.4 40  same         Ebar:270 C2@7
+21   441   29.4 54  same         F@28 C1@11
+21   441   29.4 68  same         Ebar:270 C2@7
+21   441   29.4 82  same         F@56 C1@11
+21   483   32.2 12  NEAR         Ebar:312 C2@7   [clean: Ebar:312 C2@7]
+21   483   32.2 26  same         Ebar:312 C2@7
+21   483   32.2 40  same         F@14 C1@11
+21   483   32.2 54  same         B~w10#9@0
+21   483   32.2 68  same         F@42 C1@11
+21   483   32.2 82  same         B~w10#9@0
+21   525   35.0 12  NEAR         F@70 C1@11   [clean: F@70 C1@11]
+21   525   35.0 26  same         F@0 C1@11
+21   525   35.0 40  same         B~w10#9@0
+21   525   35.0 54  clean-unsettled ?w4 A+352   [clean: Ebar:525 C2@0]
+21   525   35.0 68  same         B~w10#9@0
+21   525   35.0 82  clean-unsettled Bbar~w2#12@28 B~w2#7@8 A+380   [clean: Ebar:525 C2@0]
+21   567   37.8 12  same         B~w10#9@0
+21   567   37.8 26  same         B~w10#9@0
+21   567   37.8 40  clean-unsettled ?w4 A+338   [clean: Ebar:567 C2@0]
+21   567   37.8 54  same         Ebar:396 C2@7
+21   567   37.8 68  clean-unsettled ?w4 A+366   [clean: Ebar:567 C2@0]
+21   567   37.8 82  same         Ebar:396 C2@7
+21   609   40.6 12  clean-unsettled Bbar~w2#12@0 B~w2#7@8 A+310   [clean: Ebar:609 C2@0]
+21   609   40.6 26  clean-unsettled ?w4 A+324   [clean: Ebar:609 C2@0]
+21   609   40.6 40  same         Ebar:438 C2@7
+21   609   40.6 54  same         F@28 C1@11
+21   609   40.6 68  same         Ebar:438 C2@7
+21   609   40.6 82  same         F@56 C1@11
+21   651   43.4 12  same         Ebar:480 C2@7
+21   651   43.4 26  same         Ebar:480 C2@7
+21   651   43.4 40  same         F@14 C1@11
+21   651   43.4 54  same         B~w10#9@0
+21   651   43.4 68  same         F@42 C1@11
+21   651   43.4 82  same         B~w10#9@0
+21   693   46.2 12  same         F@70 C1@11
+21   693   46.2 26  same         F@0 C1@11
+21   693   46.2 40  same         B~w10#9@0
+21   693   46.2 54  clean-unsettled ?w4 A+436   [clean: Ebar:693 C2@0]
+21   693   46.2 68  same         B~w10#9@0
+21   693   46.2 82  clean-unsettled ?w4 A+464   [clean: Ebar:693 C2@0]
+21   735   49.0 12  same         B~w10#9@0
+21   735   49.0 26  same         B~w10#9@0
+21   735   49.0 40  clean-unsettled ?w4 A+422   [clean: Ebar:735 C2@0]
+21   735   49.0 54  same         Ebar:564 C2@7
+21   735   49.0 68  clean-unsettled Bbar~w2#12@14 B~w2#7@8 A+450   [clean: Ebar:735 C2@0]
+21   735   49.0 82  same         Ebar:564 C2@7
+21   777   51.8 12  clean-unsettled ?w4 A+394   [clean: Ebar:777 C2@0]
+21   777   51.8 26  clean-unsettled Bbar~w2#12@14 B~w2#7@8 A+408   [clean: Ebar:777 C2@0]
+21   777   51.8 40  same         Ebar:606 C2@7
+21   777   51.8 54  same         F@28 C1@11
+21   777   51.8 68  same         Ebar:606 C2@7
+21   777   51.8 82  same         F@56 C1@11
+21   819   54.6 12  same         Ebar:648 C2@7
+21   819   54.6 26  same         Ebar:648 C2@7
+21   819   54.6 40  same         F@14 C1@11
+21   819   54.6 54  same         B~w10#9@0
+21   819   54.6 68  same         F@42 C1@11
+21   819   54.6 82  same         B~w10#9@0
+21   861   57.4 12  same         F@70 C1@11
+21   861   57.4 26  same         F@0 C1@11
+21   861   57.4 40  same         B~w10#9@0
+21   861   57.4 54  clean-unsettled ?w4 A+520   [clean: Ebar:861 C2@0]
+21   861   57.4 68  same         B~w10#9@0
+21   861   57.4 82  clean-unsettled ?w4 A+548   [clean: Ebar:861 C2@0]
+35     7    0.5  -  not-a-pair interacts: Ebar~w0#18:42
+35    49    3.3  -  not-a-pair interacts: B~w2#7@0 A+736 A+550
+35    91    6.1  -  not-a-pair interacts: Ebar~w0#19:-168
+35   133    8.9  -  not-a-pair interacts: Ebar~w0#20:-168
+35   175   11.7  -  not-a-pair interacts: E1:140 C1@13
+35   217   14.5  -  not-a-pair interacts: B~w2#7@0 A+386 A+228
+35   259   17.3 12  NEAR         G1@28   [clean: B~w10#9@0]
+35   259   17.3 26  same         B~w10#9@0
+35   259   17.3 40  clean-unsettled ?w4 A+184   [clean: Ebar:259 C2@0]
+35   259   17.3 54  same         Ebar:88 C2@7
+35   259   17.3 68  clean-unsettled Bbar~w2#12@28 B~w2#7@8 A+212   [clean: Ebar:259 C2@0]
+35   259   17.3 82  NEAR         F@70 C1@11   [clean: Ebar:88 C2@7]
+35   301   20.1 12  clean-unsettled Ebar:102 C2@7   [clean: Ebar:301 C2@0]
+35   301   20.1 26  clean-unsettled ?w4 A+170   [clean: Ebar:301 C2@0]
+35   301   20.1 40  same         Ebar:130 C2@7
+35   301   20.1 54  same         F@42 C1@11
+35   301   20.1 68  same         Ebar:130 C2@7
+35   301   20.1 82  same         F@70 C1@11
+35   343   22.9 12  NEAR         B@0 A~w12#10+424 A~w12#10+290 A+72   [clean: Ebar:172 C2@7]
+35   343   22.9 26  same         Ebar:172 C2@7
+35   343   22.9 40  same         F@28 C1@11
+35   343   22.9 54  same         B~w10#9@0
+35   343   22.9 68  same         F@56 C1@11
+35   343   22.9 82  same         B~w10#9@0
+35   385   25.7 12  NEAR         A~w10#21+140   [clean: F@0 C1@11]
+35   385   25.7 26  same         F@14 C1@11
+35   385   25.7 40  same         B~w10#9@0
+35   385   25.7 54  clean-unsettled ?w4 A+282   [clean: Ebar:385 C2@0]
+35   385   25.7 68  same         B~w10#9@0
+35   385   25.7 82  clean-unsettled Bbar~w2#12@0 B~w2#7@8 A+310   [clean: Ebar:385 C2@0]
+35   427   28.5 12  NEAR         Ebar:424 C2@7   [clean: B~w10#9@0]
+35   427   28.5 26  same         B~w10#9@0
+35   427   28.5 40  clean-unsettled ?w4 A+268   [clean: Ebar:427 C2@0]
+35   427   28.5 54  same         Ebar:256 C2@7
+35   427   28.5 68  clean-unsettled ?w4 A+296   [clean: Ebar:427 C2@0]
+35   427   28.5 82  same         Ebar:256 C2@7
+35   469   31.3 12  clean-unsettled Bbar@14 A+142   [clean: Ebar:469 C2@0]
+35   469   31.3 26  clean-unsettled Bbar~w2#12@28 B~w2#7@8 A+254   [clean: Ebar:469 C2@0]
+35   469   31.3 40  same         Ebar:298 C2@7
+35   469   31.3 54  same         F@42 C1@11
+35   469   31.3 68  same         Ebar:298 C2@7
+35   469   31.3 82  same         F@70 C1@11
+35   511   34.1 12  NEAR         B~w10#13@0 G1@82 F@71 C2@10   [clean: Ebar:340 C2@7]
+35   511   34.1 26  same         Ebar:340 C2@7
+35   511   34.1 40  same         F@28 C1@11
+35   511   34.1 54  same         B~w10#9@0
+35   511   34.1 68  same         F@56 C1@11
+35   511   34.1 82  same         B~w10#9@0
+35   553   36.9 12  NEAR         Ebar:424 C2@7   [clean: F@0 C1@11]
+35   553   36.9 26  same         F@14 C1@11
+35   553   36.9 40  same         B~w10#9@0
+35   553   36.9 54  clean-unsettled ?w4 A+366   [clean: Ebar:553 C2@0]
+35   553   36.9 68  same         B~w10#9@0
+35   553   36.9 82  clean-unsettled ?w4 A+394   [clean: Ebar:553 C2@0]
+35   595   39.7 12  same         B~w10#9@0
+35   595   39.7 26  same         B~w10#9@0
+35   595   39.7 40  clean-unsettled ?w4 A+352   [clean: Ebar:595 C2@0]
+35   595   39.7 54  same         Ebar:424 C2@7
+35   595   39.7 68  clean-unsettled ?w4 A+380   [clean: Ebar:595 C2@0]
+35   595   39.7 82  same         Ebar:424 C2@7
+35   637   42.5 12  clean-unsettled ?w4 A+324   [clean: Ebar:637 C2@0]
+35   637   42.5 26  clean-unsettled ?w4 A+338   [clean: Ebar:637 C2@0]
+35   637   42.5 40  same         Ebar:466 C2@7
+35   637   42.5 54  same         F@42 C1@11
+35   637   42.5 68  same         Ebar:466 C2@7
+35   637   42.5 82  same         F@70 C1@11
+35   679   45.3 12  same         Ebar:508 C2@7
+35   679   45.3 26  same         Ebar:508 C2@7
+35   679   45.3 40  same         F@28 C1@11
+35   679   45.3 54  same         B~w10#9@0
+35   679   45.3 68  same         F@56 C1@11
+35   679   45.3 82  same         B~w10#9@0
+35   721   48.1 12  same         F@0 C1@11
+35   721   48.1 26  same         F@14 C1@11
+35   721   48.1 40  same         B~w10#9@0
+35   721   48.1 54  clean-unsettled Bbar~w2#12@14 B~w2#7@8 A+450   [clean: Ebar:721 C2@0]
+35   721   48.1 68  same         B~w10#9@0
+35   721   48.1 82  clean-unsettled ?w4 A+478   [clean: Ebar:721 C2@0]
+35   763   50.9 12  same         B~w10#9@0
+35   763   50.9 26  same         B~w10#9@0
+35   763   50.9 40  clean-unsettled Bbar~w2#12@0 B~w2#7@8 A+436   [clean: Ebar:763 C2@0]
+35   763   50.9 54  same         Ebar:592 C2@7
+35   763   50.9 68  clean-unsettled ?w4 A+464   [clean: Ebar:763 C2@0]
+35   763   50.9 82  same         Ebar:592 C2@7
+35   805   53.7 12  clean-unsettled Bbar~w2#12@14 B~w2#7@8 A+408   [clean: Ebar:805 C2@0]
+35   805   53.7 26  clean-unsettled ?w4 A+422   [clean: Ebar:805 C2@0]
+35   805   53.7 40  same         Ebar:634 C2@7
+35   805   53.7 54  same         F@42 C1@11
+35   805   53.7 68  same         Ebar:634 C2@7
+35   805   53.7 82  same         F@70 C1@11
+35   847   56.5 12  same         Ebar:676 C2@7
+35   847   56.5 26  same         Ebar:676 C2@7
+35   847   56.5 40  same         F@28 C1@11
+35   847   56.5 54  same         B~w10#9@0
+35   847   56.5 68  same         F@56 C1@11
+35   847   56.5 82  same         B~w10#9@0
+35   889   59.3 12  same         F@0 C1@11
+35   889   59.3 26  same         F@14 C1@11
+35   889   59.3 40  same         B~w10#9@0
+35   889   59.3 54  clean-unsettled ?w4 A+534   [clean: Ebar:889 C2@0]
+35   889   59.3 68  same         B~w10#9@0
+35   889   59.3 82  clean-unsettled ?w4 A+562   [clean: Ebar:889 C2@0]
+49    35    2.3  -  not-a-pair interacts: B~w2#7@0 A+372 A+186
+49    77    5.1  -  not-a-pair interacts: B~w2#7@0 A+260 A+186
+49   119    7.9  -  not-a-pair interacts: B~w2#7@0 A+624 A+466
+49   161   10.7  -  not-a-pair interacts: B@0 B@4 A~w12#10+358
+49   203   13.5  -  not-a-pair interacts: B~w2#7@0 A+610 A+424
+49   245   16.3 12  NEAR         Bbar@14 A+156   [clean: F@14 C1@11]
+49   245   16.3 26  same         F@28 C1@11
+49   245   16.3 40  same         B~w10#9@0
+49   245   16.3 54  clean-unsettled ?w4 A+212   [clean: Ebar:245 C2@0]
+49   245   16.3 68  NEAR         F@28 C1@11   [clean: B~w10#9@0]
+49   245   16.3 82  clean-unsettled Ebar:270 C2@7   [clean: Ebar:245 C2@0]
+49   287   19.1 12  NEAR         Ebar:228 C2@7   [clean: B~w10#9@0]
+49   287   19.1 26  same         B~w10#9@0
+49   287   19.1 40  clean-unsettled ?w4 A+198   [clean: Ebar:287 C2@0]
+49   287   19.1 54  same         Ebar:116 C2@7
+49   287   19.1 68  clean-unsettled ?w4 A+226   [clean: Ebar:287 C2@0]
+49   287   19.1 82  same         Ebar:116 C2@7
+49   329   21.9 12  clean-unsettled A~w4#14+210 A+128   [clean: Ebar:329 C2@0]
+49   329   21.9 26  clean-unsettled ?w4 A+184   [clean: Ebar:329 C2@0]
+49   329   21.9 40  same         Ebar:158 C2@7
+49   329   21.9 54  same         F@56 C1@11
+49   329   21.9 68  same         Ebar:158 C2@7
+49   329   21.9 82  same         F@0 C1@11
+49   371   24.7 12  NEAR         A~w4#14+238 A+128   [clean: Ebar:200 C2@7]
+49   371   24.7 26  same         Ebar:200 C2@7
+49   371   24.7 40  same         F@42 C1@11
+49   371   24.7 54  same         B~w10#9@0
+49   371   24.7 68  same         F@70 C1@11
+49   371   24.7 82  same         B~w10#9@0
+49   413   27.5 12  NEAR         B@0 A~w12#10+452 A~w12#10+318 A+100   [clean: F@14 C1@11]
+49   413   27.5 26  same         F@28 C1@11
+49   413   27.5 40  same         B~w10#9@0
+49   413   27.5 54  clean-unsettled ?w4 A+296   [clean: Ebar:413 C2@0]
+49   413   27.5 68  same         B~w10#9@0
+49   413   27.5 82  clean-unsettled ?w4 A+324   [clean: Ebar:413 C2@0]
+49   455   30.3 12  NEAR         A~w4#14+210 A+128   [clean: B~w10#9@0]
+49   455   30.3 26  same         B~w10#9@0
+49   455   30.3 40  clean-unsettled ?w4 A+282   [clean: Ebar:455 C2@0]
+49   455   30.3 54  same         Ebar:284 C2@7
+49   455   30.3 68  clean-unsettled ?w4 A+310   [clean: Ebar:455 C2@0]
+49   455   30.3 82  same         Ebar:284 C2@7
+49   497   33.1 12  clean-unsettled A4+210   [clean: Ebar:497 C2@0]
+49   497   33.1 26  clean-unsettled ?w4 A+268   [clean: Ebar:497 C2@0]
+49   497   33.1 40  same         Ebar:326 C2@7
+49   497   33.1 54  same         F@56 C1@11
+49   497   33.1 68  same         Ebar:326 C2@7
+49   497   33.1 82  same         F@0 C1@11
+49   539   35.9 12  same         Ebar:368 C2@7
+49   539   35.9 26  same         Ebar:368 C2@7
+49   539   35.9 40  same         F@42 C1@11
+49   539   35.9 54  same         B~w10#9@0
+49   539   35.9 68  same         F@70 C1@11
+49   539   35.9 82  same         B~w10#9@0
+49   581   38.7 12  same         F@14 C1@11
+49   581   38.7 26  same         F@28 C1@11
+49   581   38.7 40  same         B~w10#9@0
+49   581   38.7 54  clean-unsettled ?w4 A+380   [clean: Ebar:581 C2@0]
+49   581   38.7 68  same         B~w10#9@0
+49   581   38.7 82  clean-unsettled ?w4 A+408   [clean: Ebar:581 C2@0]
+49   623   41.5 12  same         B~w10#9@0
+49   623   41.5 26  same         B~w10#9@0
+49   623   41.5 40  clean-unsettled ?w4 A+366   [clean: Ebar:623 C2@0]
+49   623   41.5 54  same         Ebar:452 C2@7
+49   623   41.5 68  clean-unsettled ?w4 A+394   [clean: Ebar:623 C2@0]
+49   623   41.5 82  same         Ebar:452 C2@7
+49   665   44.3 12  clean-unsettled ?w4 A+338   [clean: Ebar:665 C2@0]
+49   665   44.3 26  clean-unsettled ?w4 A+352   [clean: Ebar:665 C2@0]
+49   665   44.3 40  same         Ebar:494 C2@7
+49   665   44.3 54  same         F@56 C1@11
+49   665   44.3 68  same         Ebar:494 C2@7
+49   665   44.3 82  same         F@0 C1@11
+49   707   47.1 12  same         Ebar:536 C2@7
+49   707   47.1 26  same         Ebar:536 C2@7
+49   707   47.1 40  same         F@42 C1@11
+49   707   47.1 54  same         B~w10#9@0
+49   707   47.1 68  same         F@70 C1@11
+49   707   47.1 82  same         B~w10#9@0
+49   749   49.9 12  same         F@14 C1@11
+49   749   49.9 26  same         F@28 C1@11
+49   749   49.9 40  same         B~w10#9@0
+49   749   49.9 54  clean-unsettled ?w4 A+464   [clean: Ebar:749 C2@0]
+49   749   49.9 68  same         B~w10#9@0
+49   749   49.9 82  clean-unsettled ?w4 A+492   [clean: Ebar:749 C2@0]
+49   791   52.7 12  same         B~w10#9@0
+49   791   52.7 26  same         B~w10#9@0
+49   791   52.7 40  clean-unsettled Bbar~w2#12@14 B~w2#7@8 A+450   [clean: Ebar:791 C2@0]
+49   791   52.7 54  same         Ebar:620 C2@7
+49   791   52.7 68  clean-unsettled Bbar~w2#12@0 B~w2#7@8 A+478   [clean: Ebar:791 C2@0]
+49   791   52.7 82  same         Ebar:620 C2@7
+49   833   55.5 12  clean-unsettled ?w4 A+422   [clean: Ebar:833 C2@0]
+49   833   55.5 26  clean-unsettled Bbar~w2#12@0 B~w2#7@8 A+436   [clean: Ebar:833 C2@0]
+49   833   55.5 40  same         Ebar:662 C2@7
+49   833   55.5 54  same         F@56 C1@11
+49   833   55.5 68  same         Ebar:662 C2@7
+49   833   55.5 82  same         F@0 C1@11
+49   875   58.3 12  same         Ebar:704 C2@7
+49   875   58.3 26  same         Ebar:704 C2@7
+49   875   58.3 40  same         F@42 C1@11
+49   875   58.3 54  same         B~w10#9@0
+49   875   58.3 68  same         F@70 C1@11
+49   875   58.3 82  same         B~w10#9@0
+63    21    1.4  -  not-a-pair interacts: 
+63    63    4.2  -  not-a-pair interacts: B@0 A+88
+63   105    7.0  -  not-a-pair interacts: B~w10#13@0 A~w4#14+26
+63   147    9.8  -  not-a-pair interacts: C2@0 D1@5
+63   189   12.6  -  not-a-pair interacts: Ebar:98 C1@7 A~w12#10+218
+63   231   15.4  -  not-a-pair interacts: Ebar~w0#22:56
+63   273   18.2  -  not-a-pair interacts: B~w10#13@0 Bbar~w8#15@26 F@58 C1@13
+63   315   21.0 12  NEAR         C~w8#23@0 A+368 A~w10#24+210   [clean: B~w10#9@0]
+63   315   21.0 26  same         B~w10#9@0
+63   315   21.0 40  clean-unsettled ?w4 A+212   [clean: Ebar:315 C2@0]
+63   315   21.0 54  same         Ebar:144 C2@7
+63   315   21.0 68  clean-unsettled ?w4 A+240   [clean: Ebar:315 C2@0]
+63   315   21.0 82  same         Ebar:144 C2@7
+63   357   23.8 12  clean-unsettled ?w10   [clean: Ebar:357 C2@0]
+63   357   23.8 26  clean-unsettled ?w4 A+198   [clean: Ebar:357 C2@0]
+63   357   23.8 40  same         Ebar:186 C2@7
+63   357   23.8 54  same         F@70 C1@11
+63   357   23.8 68  same         Ebar:186 C2@7
+63   357   23.8 82  same         F@14 C1@11
+63   399   26.6 12  NEAR         A~w10#25+126   [clean: Ebar:228 C2@7]
+63   399   26.6 26  same         Ebar:228 C2@7
+63   399   26.6 40  same         F@56 C1@11
+63   399   26.6 54  same         B~w10#9@0
+63   399   26.6 68  same         F@0 C1@11
+63   399   26.6 82  same         B~w10#9@0
+63   441   29.4 12  NEAR         Ebar:270 C2@7   [clean: F@28 C1@11]
+63   441   29.4 26  same         F@42 C1@11
+63   441   29.4 40  same         B~w10#9@0
+63   441   29.4 54  clean-unsettled ?w4 A+310   [clean: Ebar:441 C2@0]
+63   441   29.4 68  same         B~w10#9@0
+63   441   29.4 82  clean-unsettled ?w4 A+338   [clean: Ebar:441 C2@0]
+63   483   32.2 12  NEAR         G1@112   [clean: B~w10#9@0]
+63   483   32.2 26  same         B~w10#9@0
+63   483   32.2 40  clean-unsettled ?w4 A+296   [clean: Ebar:483 C2@0]
+63   483   32.2 54  same         Ebar:312 C2@7
+63   483   32.2 68  clean-unsettled Bbar~w2#12@14 B~w2#7@8 A+324   [clean: Ebar:483 C2@0]
+63   483   32.2 82  same         Ebar:312 C2@7
+63   525   35.0 12  clean-unsettled Bbar~w2#12@0 B~w2#7@8 A+268   [clean: Ebar:525 C2@0]
+63   525   35.0 26  clean-unsettled Bbar~w2#12@14 B~w2#7@8 A+282   [clean: Ebar:525 C2@0]
+63   525   35.0 40  same         Ebar:354 C2@7
+63   525   35.0 54  same         F@70 C1@11
+63   525   35.0 68  same         Ebar:354 C2@7
+63   525   35.0 82  same         F@14 C1@11
+63   567   37.8 12  same         Ebar:396 C2@7
+63   567   37.8 26  same         Ebar:396 C2@7
+63   567   37.8 40  same         F@56 C1@11
+63   567   37.8 54  same         B~w10#9@0
+63   567   37.8 68  same         F@0 C1@11
+63   567   37.8 82  same         B~w10#9@0
+63   609   40.6 12  same         F@28 C1@11
+63   609   40.6 26  same         F@42 C1@11
+63   609   40.6 40  same         B~w10#9@0
+63   609   40.6 54  clean-unsettled ?w4 A+394   [clean: Ebar:609 C2@0]
+63   609   40.6 68  same         B~w10#9@0
+63   609   40.6 82  clean-unsettled ?w4 A+422   [clean: Ebar:609 C2@0]
+63   651   43.4 12  same         B~w10#9@0
+63   651   43.4 26  same         B~w10#9@0
+63   651   43.4 40  clean-unsettled Bbar~w2#12@28 B~w2#7@8 A+380   [clean: Ebar:651 C2@0]
+63   651   43.4 54  same         Ebar:480 C2@7
+63   651   43.4 68  clean-unsettled ?w4 A+408   [clean: Ebar:651 C2@0]
+63   651   43.4 82  same         Ebar:480 C2@7
+63   693   46.2 12  clean-unsettled ?w4 A+352   [clean: Ebar:693 C2@0]
+63   693   46.2 26  clean-unsettled ?w4 A+366   [clean: Ebar:693 C2@0]
+63   693   46.2 40  same         Ebar:522 C2@7
+63   693   46.2 54  same         F@70 C1@11
+63   693   46.2 68  same         Ebar:522 C2@7
+63   693   46.2 82  same         F@14 C1@11
+63   735   49.0 12  same         Ebar:564 C2@7
+63   735   49.0 26  same         Ebar:564 C2@7
+63   735   49.0 40  same         F@56 C1@11
+63   735   49.0 54  same         B~w10#9@0
+63   735   49.0 68  same         F@0 C1@11
+63   735   49.0 82  same         B~w10#9@0
+63   777   51.8 12  same         F@28 C1@11
+63   777   51.8 26  same         F@42 C1@11
+63   777   51.8 40  same         B~w10#9@0
+63   777   51.8 54  clean-unsettled Bbar~w2#12@0 B~w2#7@8 A+478   [clean: Ebar:777 C2@0]
+63   777   51.8 68  same         B~w10#9@0
+63   777   51.8 82  clean-unsettled ?w4 A+506   [clean: Ebar:777 C2@0]
+63   819   54.6 12  same         B~w10#9@0
+63   819   54.6 26  same         B~w10#9@0
+63   819   54.6 40  clean-unsettled ?w4 A+464   [clean: Ebar:819 C2@0]
+63   819   54.6 54  same         Ebar:648 C2@7
+63   819   54.6 68  clean-unsettled ?w4 A+492   [clean: Ebar:819 C2@0]
+63   819   54.6 82  same         Ebar:648 C2@7
+63   861   57.4 12  clean-unsettled Bbar~w2#12@0 B~w2#7@8 A+436   [clean: Ebar:861 C2@0]
+63   861   57.4 26  clean-unsettled Bbar~w2#12@14 B~w2#7@8 A+450   [clean: Ebar:861 C2@0]
+63   861   57.4 40  same         Ebar:690 C2@7
+63   861   57.4 54  same         F@70 C1@11
+63   861   57.4 68  same         Ebar:690 C2@7
+63   861   57.4 82  same         F@14 C1@11
+77     7    0.5  -  not-a-pair overlap
+77    49    3.3  -  not-a-pair interacts: B~w2#7@0 A+316 A+130
+77    91    6.1  -  not-a-pair interacts: B~w2#7@0 A+624 A+438
+77   133    8.9  -  not-a-pair interacts: B~w2#7@0 A+316 A+130
+77   175   11.7  -  not-a-pair interacts: B~w10#13@0 A~w4#14+40
+77   217   14.5  -  not-a-pair interacts: Ebar~w0#5:14
+77   259   17.3  -  not-a-pair interacts: ?w0
+77   301   20.1 12  NEAR         Ebar:18 C2@7   [clean: F@42 C1@11]
+77   301   20.1 26  same         F@56 C1@11
+77   301   20.1 40  same         B~w10#9@0
+77   301   20.1 54  clean-unsettled ?w4 A+240   [clean: Ebar:301 C2@0]
+77   301   20.1 68  same         B~w10#9@0
+77   301   20.1 82  clean-unsettled ?w4 A+268   [clean: Ebar:301 C2@0]
+77   343   22.9 12  NEAR         B~w2#7@0 G1@36 C~w12#26@6   [clean: B~w10#9@0]
+77   343   22.9 26  same         B~w10#9@0
+77   343   22.9 40  clean-unsettled ?w4 A+226   [clean: Ebar:343 C2@0]
+77   343   22.9 54  same         Ebar:172 C2@7
+77   343   22.9 68  clean-unsettled ?w4 A+254   [clean: Ebar:343 C2@0]
+77   343   22.9 82  same         Ebar:172 C2@7
+77   385   25.7 12  clean-unsettled Ebar:228 D2@7 A~w12#10+104   [clean: Ebar:385 C2@0]
+77   385   25.7 26  clean-unsettled ?w4 A+212   [clean: Ebar:385 C2@0]
+77   385   25.7 40  same         Ebar:214 C2@7
+77   385   25.7 54  same         F@0 C1@11
+77   385   25.7 68  same         Ebar:214 C2@7
+77   385   25.7 82  same         F@28 C1@11
+77   427   28.5 12  NEAR         B~w2#7@0 E1:664 C2@7   [clean: Ebar:256 C2@7]
+77   427   28.5 26  same         Ebar:256 C2@7
+77   427   28.5 40  same         F@70 C1@11
+77   427   28.5 54  same         B~w10#9@0
+77   427   28.5 68  same         F@14 C1@11
+77   427   28.5 82  same         B~w10#9@0
+77   469   31.3 12  NEAR         G1@112   [clean: F@42 C1@11]
+77   469   31.3 26  same         F@56 C1@11
+77   469   31.3 40  same         B~w10#9@0
+77   469   31.3 54  clean-unsettled ?w4 A+324   [clean: Ebar:469 C2@0]
+77   469   31.3 68  same         B~w10#9@0
+77   469   31.3 82  clean-unsettled ?w4 A+352   [clean: Ebar:469 C2@0]
+77   511   34.1 12  NEAR         A~w12#10+322 A+202 A+100   [clean: B~w10#9@0]
+77   511   34.1 26  same         B~w10#9@0
+77   511   34.1 40  clean-unsettled Bbar~w2#12@0 B~w2#7@8 A+310   [clean: Ebar:511 C2@0]
+77   511   34.1 54  same         Ebar:340 C2@7
+77   511   34.1 68  clean-unsettled ?w4 A+338   [clean: Ebar:511 C2@0]
+77   511   34.1 82  same         Ebar:340 C2@7
+77   553   36.9 12  clean-unsettled Bbar~w2#12@14 B~w2#7@8 A+282   [clean: Ebar:553 C2@0]
+77   553   36.9 26  clean-unsettled ?w4 A+296   [clean: Ebar:553 C2@0]
+77   553   36.9 40  same         Ebar:382 C2@7
+77   553   36.9 54  same         F@0 C1@11
+77   553   36.9 68  same         Ebar:382 C2@7
+77   553   36.9 82  same         F@28 C1@11
+77   595   39.7 12  same         Ebar:424 C2@7
+77   595   39.7 26  same         Ebar:424 C2@7
+77   595   39.7 40  same         F@70 C1@11
+77   595   39.7 54  same         B~w10#9@0
+77   595   39.7 68  same         F@14 C1@11
+77   595   39.7 82  same         B~w10#9@0
+77   637   42.5 12  same         F@42 C1@11
+77   637   42.5 26  same         F@56 C1@11
+77   637   42.5 40  same         B~w10#9@0
+77   637   42.5 54  clean-unsettled ?w4 A+408   [clean: Ebar:637 C2@0]
+77   637   42.5 68  same         B~w10#9@0
+77   637   42.5 82  clean-unsettled Bbar~w2#12@0 B~w2#7@8 A+436   [clean: Ebar:637 C2@0]
+77   679   45.3 12  same         B~w10#9@0
+77   679   45.3 26  same         B~w10#9@0
+77   679   45.3 40  clean-unsettled ?w4 A+394   [clean: Ebar:679 C2@0]
+77   679   45.3 54  same         Ebar:508 C2@7
+77   679   45.3 68  clean-unsettled Bbar~w2#12@28 B~w2#7@8 A+422   [clean: Ebar:679 C2@0]
+77   679   45.3 82  same         Ebar:508 C2@7
+77   721   48.1 12  clean-unsettled ?w4 A+366   [clean: Ebar:721 C2@0]
+77   721   48.1 26  clean-unsettled Bbar~w2#12@28 B~w2#7@8 A+380   [clean: Ebar:721 C2@0]
+77   721   48.1 40  same         Ebar:550 C2@7
+77   721   48.1 54  same         F@0 C1@11
+77   721   48.1 68  same         Ebar:550 C2@7
+77   721   48.1 82  same         F@28 C1@11
+77   763   50.9 12  same         Ebar:592 C2@7
+77   763   50.9 26  same         Ebar:592 C2@7
+77   763   50.9 40  same         F@70 C1@11
+77   763   50.9 54  same         B~w10#9@0
+77   763   50.9 68  same         F@14 C1@11
+77   763   50.9 82  same         B~w10#9@0
+77   805   53.7 12  same         F@42 C1@11
+77   805   53.7 26  same         F@56 C1@11
+77   805   53.7 40  same         B~w10#9@0
+77   805   53.7 54  clean-unsettled ?w4 A+492   [clean: Ebar:805 C2@0]
+77   805   53.7 68  same         B~w10#9@0
+77   805   53.7 82  clean-unsettled ?w4 A+520   [clean: Ebar:805 C2@0]
+77   847   56.5 12  same         B~w10#9@0
+77   847   56.5 26  same         B~w10#9@0
+77   847   56.5 40  clean-unsettled Bbar~w2#12@0 B~w2#7@8 A+478   [clean: Ebar:847 C2@0]
+77   847   56.5 54  same         Ebar:676 C2@7
+77   847   56.5 68  clean-unsettled ?w4 A+506   [clean: Ebar:847 C2@0]
+77   847   56.5 82  same         Ebar:676 C2@7
+77   889   59.3 12  clean-unsettled ?w4 A+450   [clean: Ebar:889 C2@0]
+77   889   59.3 26  clean-unsettled Bbar~w2#12@28 B~w2#7@8 A+464   [clean: Ebar:889 C2@0]
+77   889   59.3 40  same         Ebar:718 C2@7
+77   889   59.3 54  same         F@0 C1@11
+77   889   59.3 68  same         Ebar:718 C2@7
+77   889   59.3 82  same         F@28 C1@11
