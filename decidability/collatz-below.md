@@ -141,3 +141,25 @@ left to the holes lanes. Scripts in `decidability/collatz-below/`. Marks:
   architectures of twelve-entry simulators (M1's walk-and-refill, M2/M3's
   thin-and-compact), and in both the halt has nowhere to go.
 - Running on jobe: five-state D cores for OFFSET 0 and 1.
+- Value stored as `1^(v+1)` (OFFSET +1) [ran, jobe]: 32,178 five-state
+  cores, 3,682 with an unread entry. With the halt: nothing at six
+  states. Without it: eight more never-halting exact simulators (four
+  mirror-ish pairs), each checked for v ≤ 150 and each reading all twelve
+  entries for v ≥ 2 (`use2.py`):
+  `1RF0LB_0LC1LE_0RC0RD_1LA1RD_0LA1LB_0RD1RB`,
+  `1RD0LB_0LC1LE_0RC0RD_1LA1RD_1LF1LB_0RF1RC`,
+  `0LB1RA_1RB1RC_1LD1LF_0RA0LE_0RD1LE_0LB0LF`,
+  `0LB1RA_1RB1RC_1LD1LF_0RA0LE_0RD1LE_0LD0LF`,
+  `0RB1LA_1LB1LC_1RD1RF_0LA0RE_0LD1RE_0RB0RF`,
+  `0RB1LA_1LB1LC_1RD1RF_0LA0RE_0LD1RE_0RD0RF`,
+  `1LA1LB_1RC1RF_0LE0RD_0LC1RD_0RA1LE_0RA0RF`,
+  `1LA1LB_1RC1RF_0LE0RD_0LC1RD_0RA1LE_0RC0RF`.
+- **The pattern so far** [ran]: eleven never-halting twelve-entry exact
+  simulators at `(6, 2)` across the conventions, none with an entry to
+  spare, and no halting one. In every family tried, simulation costs
+  twelve entries and the halt a thirteenth.
+- `(4, 2)` [ran]: the full S-chain enumeration at four states, all six
+  conventions (start on the block or the blank left of it, OFFSET −1, 0,
+  +1), with the halt dropped: nothing (16–30 M nodes each). Together with
+  the five-state result this says no block-encoded exact simulator, halting
+  or not, at four or five states in these families.
