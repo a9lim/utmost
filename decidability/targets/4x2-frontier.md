@@ -120,3 +120,44 @@ splits the frontier steps are on no cycle and a free level takes them. What it
 needs from the side automata is the token parse (a 1-run is a marker for the run
 on its left, decided from the right, so a left reader carries two hypotheses
 through a block of 1-runs) and the junk cases (`00`, runs split mid-wave).
+
+### 3. The exact potential on all configurations, and why the search does not find it [ran]
+
+Prepending a level `Phi` to the exempt rank (weak on every class transition,
+strict on the exempt ones) turns it into an ordinary rank; the exact choice is
+`Phi` = frontier visits left until the halt, which is weak everywhere by
+construction. `phitab.c`, `phitab2.c` (scratch) tabulate it on every
+`(u, q, s, v)` with `u` up to 11 and `v` up to 6 cells or the reverse (all halt).
+
+- H5: left Hankel rank (rows `u`, columns `(q, s, v)`) 8, 13, 17, 21, 26, 28, 28,
+  29 for `u` up to 4 .. 11 cells; right rank 9, 13, 17, 19, 23, 24, 24, 24 for
+  `v` up to 4 .. 11. So `Phi` looks rational of dimension about 30 a side: a
+  level of that size exists over the reals, as a signed weighted automaton,
+  with every inequality an equality but at the frontier.
+- H2: right rank 24 from 5 cells on, but the left rank grows without a sign of
+  stopping (10, 15, 20, 25, 29, 35, 43, 51): the exact count is not rational in
+  the left half, so for H2 any level is a strict overestimate somewhere.
+
+What blocks the rank format is sign: `Rank.lean` levels are natural-number
+matrices, and the minimal representations have negative and fractional entries
+(for the frontier-only `V` of H5, three of ten rows are signed combinations). A
+nonnegative realization has to come from a cone the matrices keep that is not
+spanned by reachable rows (`cone.py`: every row direction is extreme).
+
+The SAT search over side automata built for H5's parse (`h5sides.py`: 12 left
+states carrying the parity of a block of 1-runs, 7 right states reading tokens
+from the right), plain and `--sweep`, shapes up to `4:2`/`3:3`, 90 s: no rank,
+12 to 15 levels before it stops, 216 to 279 class transitions left. Run-length
+automata (`runs2.2.1` to `runs3.2.2`, up to 52 states) the same.
+
+**What a nonnegative `Phi` has to read, for H5** [hand]. The digit parse goes
+right to left (a 1-run is the marker of the run on its left), so a reader from
+the far left carries two hypotheses through a block of 1-runs: the value of the
+digits so far if the block turns out even and if odd, as two coordinates; that
+is an unambiguous automaton guessing the parse, with affine weights `v -> 2v +
+(1 - b)` on its tokens, and nonnegative. The configurations that are not clean
+counters cost more: a `00` right of the head is a one-shot frontier (B
+increments there, then the run on its right merges with the accumulator and
+the junk beyond becomes low digits), and the marker case of the carry makes a
+transient `00`. Each of these needs its own hypothesis coordinates, so the
+level grows with the junk it has to dominate.
