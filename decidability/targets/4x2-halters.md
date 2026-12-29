@@ -104,3 +104,33 @@ H3 is then the shape of `Decidability/M2N3/ZigzagOne.lean`: a rank with the
 left frontier exempt, and a count over side automata (`Utmost/Descent.lean`)
 that never rises and falls at each left-frontier step, possible because the
 left frontier is visited at most a bounded number of times.
+
+### 2. H3 decided: a rank with `C:[0].*` exempt [lean]
+
+The left-frontier exemption that lets the rank through can be cut down to
+one class: `C:[0].*`, `C` on a blank with only blanks to its left
+(`--exempt 'C:[0].*'`, a rank of 7 levels over 2x1 side states, 0.6 s;
+`B:[0]10.*` alone and `B:[0].*` alone also work, but those configurations
+recur, up to L times a run). `C:[0].*` is visited at most once a run, because
+every configuration in it halts two steps later whatever the right half
+holds: `C` writes `1` and steps left onto a blank as `D`, `D` keeps it and
+steps left as `A`, and `A` halts on a blank. The step the rank cannot pay for
+is that write at the left end, and nothing comes after it.
+
+`lean/Decidability/M4N2/Halters/H3.lean`: the emitted rank
+(`utmost rank SPEC --sweep --exempt 'C:[0].*' --lean machine`, unchanged),
+then `blank_of_classL` (the closed set's left state 0 is the blank half-tape),
+`halts_C` (three steps, by `rfl` on the three shapes of a blank left
+half-tape), `exempt_halts`, and `decided : MachineDecidedBy (TM.ofCode 4 2
+263068339) decider` through `machineDecidedBy_of_rank_halting`, with
+`code_eq` (kernel) tying the table to the hole's code. `lake build
+HaltersBatch`: 17 jobs from main's oleans, under a second; `#print axioms
+decided`: `[propext, Quot.sound]`. Row in `../data/4x2-halters-proved.tsv`.
+
+The general move this suggests: when exempting a frontier lets a rank
+through, look for a subset of the frontier configurations that halts within
+a few steps without reading the free half (`haltsoon.py` in the scratchpad
+lists them; the proof is then `rfl` on a handful of tape shapes). For H1, H2,
+H4, H5, H6, exempting every such frontier pattern at once (21 to 54 of them)
+leaves 54, 43, 4 to 18, 22 and 5 transitions: their frontier steps that the
+rank cannot pay for are followed by more than a few steps.

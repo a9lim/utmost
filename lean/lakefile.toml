@@ -224,3 +224,10 @@ name = "ExtentEscBatch"
 # `decidability/docket4x2/tailccert.py --emit` writes. Not a default target.
 [[lean_lib]]
 name = "ExtentTailCBatch"
+
+# Holes of (4, 2) on which every run halts, each a rank with a few frontier configurations exempt
+# and a proof that those halt (`decidability/targets/4x2-halters.md`). `HaltersBatch.lean`
+# imports the modules under `Decidability/M4N2/Halters/`, which are in the repository; their
+# theorems are listed in `decidability/data/4x2-halters-proved.tsv`. Not a default target.
+[[lean_lib]]
+name = "HaltersBatch"
