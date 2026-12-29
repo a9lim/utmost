@@ -92,14 +92,50 @@ front that absorbs the tail [open].
 
 ## #5 `1LA0LB_1RC0LA_0RD1RA_1RB---`, exempt `B:[0].*`
 
-**Reading [hand].** `B` at `q` on a blank: `00 → 101` (B to q+3), `01` halts, `10 → 001`
-(eraser `A` at q-1), `11 → 000` (eraser `B` at q-1). `B` on 1 after `01` writes `101` and goes
-on: a 1-run shifts (`0 1 1^k → 1^k 0 1`). Erasers: `A0` writes 1 and stays `A`, `A1 → 0` and
-`B`, `B1 → 0` and `A`, `B0` starts a new `B` phase. **Chains [ran]:** gap-like, each visit
-moving the head one cell left; at most 4 visits at 14 cells. No measure yet [open].
+`A`: 0 → 1LA, 1 → 0LB. `B`: 0 → 1RC, 1 → 0LA. `C`: 0 → 0RD, 1 → 1RA. `D`: 0 → 1RB, 1 halts.
+
+**Reading [hand].** The *B-phase*: `B` at `q` on a blank reads the next two cells: `00 → 101`
+and `B` at `q + 3`; `01` halts; `10 → 001` with eraser `A` at `q - 1`; `11 → 000` with eraser
+`B` at `q - 1`; `B` on a 1 erases it and sends `A` left. The *eraser* going left: `A` turns 0s
+into 1s, at a 1 erases it and becomes `B`; `B` erases a 1 and becomes `A`, and on a 0 starts a
+new B-phase. So over a gap the B-phase strides in threes, leaving the trail `(1 0 1)*`.
+
+**The pass map in gaps [ran]** (`pass5.py`, `gaps5.py`; right word nearest first as
+`0^g1 1 0^g2 1 …`; every return is one cell further left):
+
+- `g1 ≡ 1 (mod 3)` halts at once.
+- `(0, 0, g, R) → (g+3, R)`; `(0, ≥1, …)` is the cycler `A:[0].*`.
+- `(3, 2j, g, R) → (2j+1, g+4, R)`; `(3k, 2j, g, R) → (1, 2^(k-2), 2j+2, g+4, R)` for `k ≥ 2`;
+  `(3, odd, …)` closes; `(6, 1, g, g', R) → (g+6, g'+4, R)`, `(3k, 1, g, g', R) →
+  (1, 2^(k-3), g+7, g'+4, R)` for `k ≥ 3`; `(3k, 3, …)` escapes right, `(3k, 5, …)` halts.
+- `(3k+2, 1, g, g', R) → (g+2, g'+4, R)` for `k = 0`, `(1, 2^(k-1), g+3, g'+4, R)` for `k ≥ 1`;
+  other `(3k+2, g2, …)` halt (those read above; parities of `g`, `g'` matter in places).
+
+So a return whose first gap is 1 (mod 3) halts next, and the others come from the few cases
+with a short first gap, each of which removes one or two 1s. **A potential [ran]:** at every
+visit `c → c'` either `c'` starts with a gap `≡ 1 (mod 3)` (and halts at once) or `c'` has fewer
+1s than `c`: true on 4,654 of 4,656 visits (`pot5b.py`, `pot5c.py`: every word of 13 cells and
+4,000 random words of 50). The two exceptions convert a long gap into a run of 2-gaps
+(`(6, 3, 18, 10, 1, 7) → (5, 6, 2, 2, 2, 2, 12, 5, 7)`); an LP over the same visits
+(`lpgap.py 5`) finds an additive potential, but with untidy weights. Visits are therefore few
+but not bounded, and the clean measure is still [open].
 
 ## #11 `---0LB_1RC0LD_1RB0RC_0LC1LA`, exempt `C:[0]000100.*`
 
 `C`/`B` stride right, `D`/`A`/`B` erase going left (keep, erase, erase). Visits grow with the
 word (5 at 60 cells), a gap counter after the `0^3 1` prefix. evtc's closed set has 7
 patterns [ran]. Not read further.
+
+## Side searches (run-length sides, nothing exempt) [ran]
+
+Main's `runsides.py` (copied to the scratchpad, pointed at this worktree's `utmost`) over three
+grids: `0=3.2,1=0.1`, `0=0.1,1=3.2`, `0=3.2,1=3.2`, `0=1.1,1=3.2`, `0=4.2,1=1.1`, `0=2.2,1=2.2`
+on each side at 20 s; `0=4.2,1=3.2`, `0=2.1,1=3.1`, `0=3.1,1=2.1`, `0=5.2,1=1.1`,
+`0=1.1,1=5.2`, `0=4.2,1=4.2` at 40 s; and period-3 specs (`0=3.3,1=1.1`, `0=3.6,1=1.1`,
+`0=2.3,1=2.1`, `0=3.3,1=3.2`, `0=1.1,1=3.3`, `0=3.6,1=2.2`, `0=2.1,1=3.6`) on #5, #9 and #11,
+whose passes stride in threes. Then reading-led tries: #5 with right sides that parse 0-runs
+exactly to 4-6 and then mod 3 or 6 (what its potential reads), #11 likewise, and #12 with
+`runsk.py` (this directory: sides that remember the last k runs, k = 2, 3). About 640 tries in
+all; **none ranks**. Nearest misses: #5 and #11 at 18 transitions left, #9 at 23, #12 at 72,
+#1 and #4 above 100 (many of theirs ran out of time). On #5 the count hardly moves with the
+left side, and finer sides (k = 2) leave more, not fewer.
