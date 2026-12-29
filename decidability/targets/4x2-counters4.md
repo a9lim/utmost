@@ -630,3 +630,9 @@ Scripts: `reach.py` (sweep + `F` level + lex level over reach-bit sides), `scc.p
 (`F`, `F` with pending eats, step by step), `fwall.py` (`F` at wall moments around crossings),
 `macro.py` (sweep starts and crossings of one run), `post.py`/`ejunk.py` (the tape at each
 crossing, from the sweep start / from the top wall).
+
+## counters8 lane (2026-12-29): T10 by hand
+
+Scripts in `../docket4x2/counters8/`. Goal: T10 decided in Lean (route (a) of counters7 §5:
+a word model of the macro steps, a period lemma, `hE` or a hand proof outright).
+
