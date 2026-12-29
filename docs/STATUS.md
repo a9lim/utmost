@@ -192,7 +192,7 @@ finite tape. It rests on `propext` and `Quot.sound`.
     [`4x2-enumeration.md`](../decidability/targets/4x2-enumeration.md)).
   - `M4N2Class` states the class theorem outright once no hole is left.
 
-### Holes closed since the last fold-in: 186 of 282
+### Holes closed since the last fold-in: 187 of 282
 
 Each batch is an emitted library, gitignored under `lean/Generated/`, and
 checked on the Mac by `lake build <Batch>`. Every `_decided` theorem in it
@@ -213,31 +213,36 @@ rests on `propext` and `Quot.sound`. Its machines are listed in
 | `DefectBatch` | 20 | Frame alignment mod 2 or 3 in the side automata | [`4x2-defects.md`](../decidability/targets/4x2-defects.md) |
 | `WalkABatch` | 4 | Run residues mod 6 | [`4x2-walks.md`](../decidability/targets/4x2-walks.md) |
 | `ExtentRepBatch` | 2 | Calls that only do not raise the measure, stopped at a nested repeat | [`4x2-repeat.md`](../decidability/targets/4x2-repeat.md) |
-| `HaltersBatch` | 4 | H3 by a rank with an exempt frontier; H1, H2 and H4 halt from everywhere, by hand | [`4x2-halters.md`](../decidability/targets/4x2-halters.md), [`4x2-h1.md`](../decidability/targets/4x2-h1.md), [`4x2-h2.md`](../decidability/targets/4x2-h2.md), [`4x2-h4.md`](../decidability/targets/4x2-h4.md) |
+| `HaltersBatch` | 5 | H3 by a rank with an exempt frontier; H1, H2, H4 and H6 halt from everywhere, by hand | [`4x2-halters.md`](../decidability/targets/4x2-halters.md), [`4x2-h1.md`](../decidability/targets/4x2-h1.md), [`4x2-h2.md`](../decidability/targets/4x2-h2.md), [`4x2-h4.md`](../decidability/targets/4x2-h4.md), [`4x2-h6.md`](../decidability/targets/4x2-h6.md) |
 | `BounceBatch` | 4 | Side automata that read alternating stretches | [`4x2-bounce.md`](../decidability/targets/4x2-bounce.md) |
 | `ExtentSegBatch` | 1 | Run classes that see the near run's parity | [`4x2-twoseg.md`](../decidability/targets/4x2-twoseg.md) |
 | `MoversBatch` | 3 | The three period-2 defect movers, by ordinary ranks over side automata that remember the last few tokens of each half-tape (runs and gaps by length class, older ones by parity) | [`4x2-movers2.md`](../decidability/targets/4x2-movers2.md) |
 | `FrontierBatch` | 1 | H5: a rank one of whose levels is the binary counter the machine runs, read by side automata that parse its digits | [`4x2-frontier.md`](../decidability/targets/4x2-frontier.md) |
 | jobe | 3 | The restored search; certificates in `~/scratch/utmost-old/oldrank-certs.txt` | [`4x2-neither.md`](../decidability/targets/4x2-neither.md) |
 
-The batches overlap: the 210 rows of the batch TSVs cover 183 distinct
-holes, and the three from jobe make 186. The fold-in on jobe waits for the
+The batches overlap: the 211 rows of the batch TSVs cover 184 distinct
+holes, and the three from jobe make 187. The fold-in on jobe waits for the
 next free stretch there.
 
-### The 96 left (`data/4x2-holes-left.tsv`)
+### The 95 left (`data/4x2-holes-left.tsv`)
 
-By group (`4x2-holes-groups.tsv`) they are N 32, AT 39, A 14 and T 11.
+By group (`4x2-holes-groups.tsv`) they are N 32, AT 39, A 13 and T 11.
 
 - **Only the frontier** ([`4x2-aside2.md`](../decidability/targets/4x2-aside2.md),
   [`4x2-flat.md`](../decidability/targets/4x2-flat.md)).
-  - On 69 holes, a rank goes through over the machine's `evtc` closed set
+  - On 68 holes, a rank goes through over the machine's `evtc` closed set
     once the configurations at one or both ends of the tape are exempt
-    (`machineDecidedBy_of_rank_exempt`). That is 40 of the 53 A and AT
+    (`machineDecidedBy_of_rank_exempt`). That is 39 of the 52 A and AT
     holes (M3 added with its `00` walls exempt; M6 and M7 taken out, below), 19 N and T holes, and 10 of the 11 holes left with no `evtc`
     closed set. Per machine: `4x2-aside-exempt.tsv`, `4x2-nt-exempt.tsv` and
     `4x2-noclosed-exempt.tsv`.
   - What is missing there is the hypothesis `hE` alone: the frontier is
     visited only finitely often.
+  - Token side automata, which closed the three defect movers, rank no
+    other open hole (176 tries over all of them, `4x2-tokens-survey.tsv`).
+    The nearest misses are H6 before its hand proof (15–17 left) and
+    `0LA1LB_1RC0LC_0LA0RD_1RB---` (18–24); there the sweep runs out of
+    level shapes.
   - The cheap routes to `hE` fail on all of them:
     - exempting only frontier cases that halt soon, as for H3;
     - a Descent count over closed set × end windows.
@@ -341,34 +346,32 @@ By group (`4x2-holes-groups.tsv`) they are N 32, AT 39, A 14 and T 11.
   `1010…`. A walls measure has to tolerate the two walls that each left-end
   turn makes ([`4x2-bounce.md`](../decidability/targets/4x2-bounce.md),
   [`4x2-guess.md`](../decidability/targets/4x2-guess.md)).
-- **One halter left: H6**
-  ([`4x2-halters.md`](../decidability/targets/4x2-halters.md),
-  [`4x2-counters2.md`](../decidability/targets/4x2-counters2.md)).
-  - H6, `---1LB_1LA0LC_1LA0RD_1RC1RD`, halts from every start sampled. It
-    is a lossy run counter, with an exact macro rule on runs of 1s at its
-    D-visits (checked on 25,000 starts). A run of 1 merges into the carry
-    `k`, a run of 2 becomes `2k + 2`, a run `c ≥ 3` becomes `c − 3, 1,
-    2k + 2`, and an empty run halts.
-    - Its visit count is rational (Hankel rank 15) but has no nonnegative
-      form that was found, so no rank level is known.
-    - The run lengths read lexicographically fall, but that order has
-      unbounded depth, which a fixed list of levels cannot express; a hand
-      proof can.
-    - Its sibling `---1LB_1LB0LC_1LA0RD_1RC1RD` is the same kind of
-      counter, with a unary tail.
-  - Its five siblings are closed by hand: H1, H2, H3 and H4 in
-    `HaltersBatch`, H5 in `FrontierBatch`.
-    - H1 ([`4x2-h1.md`](../decidability/targets/4x2-h1.md)): each pass is
-      a substitution on tokens. The measure, `00` pairs plus odd runs of 1s
-      and then the unread rest, falls every pass, a finite-state fact that
-      Lean checks by `decide`.
-    - H2, the docket's `CounterC`
-      ([`4x2-h2.md`](../decidability/targets/4x2-h2.md)): after the first
-      frontier visit, a blank wall has a binary counter to its right in
-      doubled digits. Every visit to `C` halts or moves the wall by −2, 0 or
-      +2, and a binary potential of the cells left of the wall falls.
-    - H5: a side automaton written by hand parses its binary counter's
-      digits, and the LP finds a level that counts the counter's value.
+- **The six halters are closed**, all by hand: H1, H2, H3, H4 and H6 in
+  `HaltersBatch`, H5 in `FrontierBatch`
+  ([`4x2-halters.md`](../decidability/targets/4x2-halters.md)).
+  - H1 ([`4x2-h1.md`](../decidability/targets/4x2-h1.md)): each pass is a
+    substitution on tokens. The measure, `00` pairs plus odd runs of 1s and
+    then the unread rest, falls every pass, a finite-state fact that Lean
+    checks by `decide`.
+  - H2, the docket's `CounterC`
+    ([`4x2-h2.md`](../decidability/targets/4x2-h2.md)): after the first
+    frontier visit, a blank wall has a binary counter to its right in
+    doubled digits. Every visit to `C` halts or moves the wall by −2, 0 or
+    +2, and a binary potential of the cells left of the wall falls.
+  - H5: a side automaton written by hand parses its binary counter's
+    digits, and the LP finds a level that counts the counter's value.
+  - H6 ([`4x2-h6.md`](../decidability/targets/4x2-h6.md)), a lossy run
+    counter: stored as block lengths, a turn is a recursive call in which
+    each block `k` turns `(2k + 2)/3` times, and a leftover of 0 is a wall
+    that halts. The measure is twice the total turns, or with a wall,
+    twice the turns up to the nearest wall less 1. It falls on every inner
+    call because a block of residue 1 turns an odd number of times and so
+    leaves a wall behind.
+  - H6's sibling `---1LB_1LB0LC_1LA0RD_1RC1RD` is open. It ranks with
+    `D:.*01[0]` exempt, over a closed set of left passes that run into the
+    blank. Its macro maps each spent unit to one run, with no merging as in
+    H6, and it reaches about 1,500 macros from starts of 24 cells. Its
+    measure isn't worked out.
 - **Unbounded growth (category d).** On these T and AT sides, a later
   sub-visit follows unbounded growth, or the table's bound pumps around a
   cycle. No bound stored per key carries the link from one sub-visit to the
