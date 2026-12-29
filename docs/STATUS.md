@@ -935,7 +935,19 @@ a halt would need one more entry.
     those are universal from finite configurations. Conditional: if clean
     gliders on ether with a null front and no gun collide only finitely
     often, `eventD` is decidable on such rows, so universality needs a
-    non-clean object or a lit front. That finiteness lemma is open.
+    non-clean object or a lit front. The finiteness lemma is proved for
+    one finite model ([`rule110-finite.md`](../universality/rule110-finite.md)):
+    on 33 glider types and their 791 catalogued two-body rules, a
+    pairwise potential with exactly checked rational weights falls at
+    every event, so such a row of `n` objects has at most about `65 n²`
+    events and `eventD` is decidable there; a reduction proving
+    `Universal eventD` has to leave that model (a three-body event, a
+    compound product, or a type such as `G3`, `G5`, `E17+`). Beyond it the
+    lemma is open: 45% of catalogued collisions produce compounds, so the
+    type set has no end, and type-level cycles that pump right-movers
+    (an "A pump" of nine rules) are beyond any potential; the shortest one
+    tried doesn't occur in Rule 110 at any phase. The catalog is a string
+    rewriting system whose termination would settle each model.
 - **`ends101` is false.** The older hypothesis `Universal ends101`, for the
   `R110H6` and `R110H4` tables, fails: a period-3 wall cannot stay period-3
   for ever ([`rule110-engine.md`](../universality/rule110-engine.md) §1).

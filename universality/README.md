@@ -239,6 +239,9 @@ catches encoding edge cases early.
 - [`rule110-dress.md`](rule110-dress.md) — Dressings of Cook's gun: its
   core is rigid, a `B` from behind deletes one `A`, and the two streams
   decouple, so a modulated gun is a payload divider and nothing more.
+- [`rule110-finite.md`](rule110-finite.md) — Do clean gliders collide
+  finitely often? Proved for 33 types (an exact pairwise potential);
+  beyond them compounds and type-level pumps block a potential.
 - [`rule110-spacing.md`](rule110-spacing.md) — Gap-dependent chemistry:
   stable `Ebar` pairs compose, one tight pair triples a datum, and a
   remnant reads spacing mod 10 cleanly; the queue can't grow yet.
