@@ -471,7 +471,7 @@ the three frontier steps strict, and without `F` the number cannot be weak there
 
 The first is the real obstruction. A level that is strict at `B0` and `D0` on the blank and
 weak everywhere has to carry the `+Nz` of the coming new unit (and the two strict steps) from
-earlier in the run. Within a sweep that will reach the blank the right side says so (a sweep
+earlier in the run. By hand: within a sweep that will reach the blank the right side says so (a sweep
 reaches the blank iff the cells right of it are a word of `1`s and `0 1 0`s, an 8-state
 automaton read from the far end), and every zone that sweep passed had digit 1, so a sweep from
 the wall has `2 × zones` of slack once the zone digits it cleared are counted. But a sweep that
@@ -480,8 +480,8 @@ or three cells under the last write) leaves the zones below its start with no sl
 their heights still grow. So the frontier needs one of:
 
 1. a frontier potential whose increase at the new top is paid within the steps a class can see
-   (`F` with height counted from below rather than from the top fails differently: it rises at
-   every eat);
+   (by hand, not run: height counted from below instead rises at every eat, since an eat moves
+   a zone up);
 2. a variant of `Utmost/Descent.lean` with a weighted level for `g` in place of a class
    function: `g` weak at every step, the run between two exempt visits containing a strict
    step. At wall moments `F` is exactly that (section 5); what `F` lacks is weakness at the
