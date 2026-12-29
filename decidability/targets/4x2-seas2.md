@@ -122,3 +122,29 @@ isn't in `4x2-seas-proved.tsv`.
 **Open: `RightHalf`**, `∀ L, Settles (A ⟨1 :: 0 :: 1 :: L, 0, []⟩)`. Main's second narrow pass
 (`A:.*101[0]` + `B:[0]011100.*`, 30 levels over the learnt set) agrees on the `A` side; its own
 caveat, that narrowing cuts classes and not the process at the core, applies here.
+
+**What `RightHalf` reduces to** [ran]: `../docket4x2/seas/s2b_right.py 14`. From
+`A ⟨1 0 1 L, 0, []⟩`, every `L` up to 14 cells ends in one of three ways: `B` at the left end
+with `0^(2k) 1` to its right (the proved left half; 3,273 of 16,384 at 14 cells), the right
+cycler (12,016), or a halt (1,095). None runs long: the slowest is `L = 0^n`, 486 steps at 14
+cells, about `2.4 n²` (the bouncer walking left through blanks). The run comes back to `A` at the
+right end at most `n - 1` times. So `RightHalf` is a statement with three exits and no other
+recurrent behaviour; the closed set needs nothing more.
+
+**Junk as the measure** [ran]: `s2b_junk.py 13`. With `J` the left word at an `A` visit minus
+its nearest `(1 0)*` and far blanks, `J` falls strictly from visit to visit except on two
+families. One ends in the left half, and its counts are the Fibonacci numbers (1, 1, 2, 3, 5,
+… 144 at 13 cells). These are the words whose `J` reaches 0, after which the bouncer walks
+through blanks with `J = 0`, so a second coordinate (the blanks left) pays for them. The other
+ends in the cycler (1, 3, 7, 16, 34, 70, 143), about doubling: the strays of `4x2-seas.md` §3.
+So the lexicographic measure is (`J`, blanks) on every visit that doesn't end in the cycler.
+What a proof still needs is the visit-to-visit map on arbitrary `J`. It isn't local: one left
+sweep crosses a stretch of junk, and a `1 1` (reading leftward) can leave a stray mark that
+turns the next sweep early. So a proof of the S1 kind would carry the strays as a list of marks.
+
+### 4. S3: not started beyond one trace [open]
+
+One bounce traced (`C` at the right end, `R_1 V`, `V = 1110`, 120 steps). Each wall cell is
+crossed by several left/right zigzags, so the S4 approach (a parse of the word into units
+whose images are fixed) may carry over, but the units aren't visible from one trace.
+`4x2-seas.md` §4 still holds.
