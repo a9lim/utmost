@@ -35,3 +35,18 @@ Marks: **[ran]**, **[hand]**, **[read]**, **[lean]**, **[open]**, **[dead]**.
   Lean), but the physical construction the eventD lane is after gives all
   of them at once if its `D` arrives at a `W` wall in one of these
   placements.
+- **Persistent marks at `(4, 4)` [ran + hand].** `decor.py`: the fourth
+  symbol `M` a 1 cell that the pass reads mid-row and carries on over
+  (outside `detsearch`'s architecture, which lets a pass state onto a cell
+  symbol only at the left end). Then the tape is Rule 110 with a 1-bit
+  decoration on some 1 cells: the pass reading cell `p` in class `q` writes
+  cell `p - 1`'s mark from `(q, x_p, m_p)`, so a mark moves left one cell a
+  step along a diagonal of 1s, and marks never meet. Every table of the
+  family (value-1 pass writes `2` or `M`; `AM`, `BM` pass on writing `2` or
+  `M`, or halt; `CM` pass or halt; the new wall `2` or `M` after a `B` or `C`
+  pass; `DM` keep, erase or halt): 3,456 tables, 16 entries with `A_` to
+  spare. 856 survive 40 quiet rows (`detsearch.make_quiet`, 150 rounds);
+  none of them halts on any of 75 `D` hits or any `A` hit. Sanity check:
+  the member that is `R110H4` (mark after a `B` pass, halt on `M` in `C`)
+  halts on all 40 quiet rows, as `ends101` says it must. **[dead]** for
+  this family.
