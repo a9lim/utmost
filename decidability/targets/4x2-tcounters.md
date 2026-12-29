@@ -230,7 +230,10 @@ Probes added under `../docket4x2/tcounters/`, prefixed `m2`: `m2mac.py`
 (the visit in block form below, equal to `m2v.py` on every word to 14 cells
 in `B`, `C`, `D`), `m2F.py` (the closed recursion of 7.2, equal to the
 machine's `beta(00x)` on every `x` to 16 cells), `m2ch.py`, `m2Ft.py`,
-`m2chrnd.py` (chains and leaf logs under that recursion).
+`m2chrnd.py` (chains and leaf logs under that recursion); later `m2maxL.c`
+(7.6), `m2partr.py` (run lengths right of each bounce, 7.4), `m2rlview.py`
+(nest edges in run lengths), `m2roundlp2.py` (7.8), `m2depth.py` and
+`m2slack.py` (7.9), with `m2mutest.py`'s random word generator.
 
 ### 7.1 The right sweep pairs zeros [hand, ran]
 
