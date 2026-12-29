@@ -184,6 +184,12 @@ All imported in `Universality.lean` (default build), each providing
   the next row has `0 0` in front (`eventD`, what a `D` glider makes at the
   ether's wall and `A` gliders never do). `halts_iff`, and a `witness` from
   `R110.Universal eventD`, which is open; `propext`, `Quot.sound` only.
+- `R110D36.lean` — `R110D36` at `(3, 6)`, on the same event from the same
+  padded tape: `A` is both the pass's first state and the walk home (the
+  pass writes `3`/`4`, the walk puts back `1`/`2`), and a row ending `0 1 1`
+  sends a blank hole left over the run of `1`s, then marks `0`s (`walk`,
+  `marks2`). `halts_iff` is `R110D63`'s word for word, and `witness` takes
+  the same `R110.Universal eventD`; `propext`, `Quot.sound` only.
 - `M3N9.lean` — Kudlek & Rogozhin's `(3, 9)` (`U`).
 - `M5N5.lean` — Neary & Woods's `(5, 5)` (`U`).
 

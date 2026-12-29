@@ -193,5 +193,8 @@ catches encoding edge cases early.
   the wall cannot stay period 3 (so `ends101` is always reached), the
   detector searches, and `R110D63` at `(6, 3)`, which halts when a `D`
   reaches the ether's wall (`lean/Universality/R110D63.lean`).
+- [`rule110-detectors.md`](rule110-detectors.md) — The detector side
+  finished: `R110D36` at `(3, 6)` on the same event and padded tape
+  (`lean/Universality/R110D36.lean`).
 - [`scripts/README.md`](scripts/README.md) — Python invariant checks and
   scratch interpreters.
