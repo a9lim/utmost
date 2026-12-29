@@ -957,3 +957,376 @@ theorem post : ∀ (n : Nat) (x : List Sym) (ts : List Bool) (R : List Sym), x.l
         simpa [List.append_assoc] using this
 
 end Post
+
+/-! ## Before the first growth -/
+
+section Phase
+
+variable (L : List Sym) (hEnd : ∀ R, AV L (0 :: R))
+
+include hEnd
+
+/-- The right sweep after a case (ii) turn, `C` on `Rr` with `P = U ++ 0 :: 1 :: 0 :: x'` behind
+    it (the left turn wrote the `1`). It turns on a `1`, a `0 1 0` or four blanks: past the last
+    1, a growth, into `post`; otherwise back to a configuration whose cells up to the left turn's
+    `1` are those before it, and whose extent `IH` is told is no larger. -/
+theorem rtail (K : Nat) (x' U : List Sym)
+    (hPf : free ((U ++ 0 :: 1 :: 0 :: x') ++ [1]) = true)
+    (IH : ∀ S Rn, (S ++ 1 :: 0 :: x').length + 1 + len1 (0 :: Rn) ≤ K →
+      free ((S ++ 1 :: 0 :: x') ++ [1]) = true →
+      AV ((S ++ 1 :: 0 :: x') ++ 1 :: 1 :: L) (0 :: Rn))
+    (Rr : List Sym) (hK : (U ++ 0 :: 1 :: 0 :: x').length + len1 Rr ≤ K) :
+    Cr ((U ++ 0 :: 1 :: 0 :: x') ++ 1 :: 1 :: L) Rr := by
+  obtain ⟨ss, R₂, rfl, hR₂⟩ := rparse _ Rr (Nat.le_refl _)
+  apply rsweep
+  rw [chi_out]
+  have hfc : free (chi ss [] ++ ((U ++ 0 :: 1 :: 0 :: x') ++ [1])) = true := by
+    rw [← chi_out, free_chi]; exact hPf
+  rcases hR₂ with ⟨R', rfl⟩ | ⟨R', rfl, hR'⟩ | hZ
+  · apply t1
+    obtain ⟨c, S, hcS⟩ : ∃ c S, chi ss [] ++ U ++ [0] = c :: S := by
+      cases h : chi ss [] ++ U ++ [0] with
+      | nil => simp at h
+      | cons c S => exact ⟨c, S, rfl⟩
+    have e : chi ss [] ++ ((U ++ 0 :: 1 :: 0 :: x') ++ 1 :: 1 :: L)
+        = c :: ((S ++ 1 :: 0 :: x') ++ 1 :: 1 :: L) := by
+      rw [← List.cons_append, ← List.cons_append, ← hcS]; simp
+    rw [e]
+    rcases sym_cases c with rfl | rfl
+    · have hl := congrArg List.length hcS
+      simp only [List.length_append, chi_len, List.length_cons, List.length_nil] at hl
+      have h1 := len1_append_one (tokR ss) R'
+      have h2 := len1_cons_le 0 R'
+      have hf' : free ((S ++ 1 :: 0 :: x') ++ [1]) = true := by
+        have e2 : chi ss [] ++ ((U ++ 0 :: 1 :: 0 :: x') ++ [1])
+            = 0 :: ((S ++ 1 :: 0 :: x') ++ [1]) := by
+          rw [← List.cons_append, ← List.cons_append, ← hcS]; simp
+        rw [e2] at hfc; exact free_cons_tail hfc
+      exact IH S R' (by simp at hK ⊢; omega) hf'
+    · exact al1 _ _
+  · apply t0 _ _ hR'
+    by_cases hz : allZero R' = true
+    · have := post L hEnd _ (chi ss [] ++ U ++ 0 :: 1 :: 0 :: x') [] R'.tail (Nat.le_refl _)
+        (by simpa [List.append_assoc, tokL] using hfc) (allZero_tail hz).2
+      simpa [List.append_assoc, tokL] using this
+    · cases R' with
+      | nil => exact absurd rfl hz
+      | cons b T =>
+        change b = 0 at hR'
+        subst hR'
+        have hT : allZero T = false := by
+          cases h : allZero T
+          · rfl
+          · exact absurd (by simp [allZero, h]) hz
+        have hT1 := len1_pos hT
+        have e3 : tokR ss ++ 0 :: 1 :: 0 :: T = (tokR ss ++ [0]) ++ 1 :: (0 :: T) := by simp
+        have h1 : len1 (tokR ss ++ 0 :: 1 :: 0 :: T)
+            = (tokR ss).length + 1 + 1 + len1 (0 :: T) := by
+          rw [e3, len1_append_one]; simp
+        have h2 := len1_zero_pos hT1
+        have h3 : len1 (0 :: 1 :: T) = len1 T + 2 := by
+          rw [len1_zero_pos (by rw [len1_one]; omega), len1_one]
+        have e : chi ss [] ++ ((U ++ 0 :: 1 :: 0 :: x') ++ 1 :: 1 :: L)
+            = ((chi ss [] ++ U ++ [0]) ++ 1 :: 0 :: x') ++ 1 :: 1 :: L := by simp
+        rw [e]
+        refine IH _ (1 :: T) ?_ ?_
+        · rw [h3]
+          simp only [List.length_append, List.length_cons, List.length_nil, chi_len] at hK ⊢
+          omega
+        · have e2 : ((chi ss [] ++ U ++ [0]) ++ 1 :: 0 :: x') ++ [1]
+              = chi ss [] ++ ((U ++ 0 :: 1 :: 0 :: x') ++ [1]) := by simp
+          rw [e2]; exact hfc
+  · by_cases hz : allZero R₂.tail.tail.tail.tail = true
+    · obtain ⟨h0, h1, h2, h3⟩ := hZ
+      apply tb _ _ h0 h1 h2 h3
+      have := post L hEnd _ (0 :: (chi ss [] ++ U ++ 0 :: 1 :: 0 :: x')) [] _ (Nat.le_refl _)
+        (by simpa [List.append_assoc, tokL] using hfc) hz
+      simpa [List.append_assoc, tokL] using this
+    · have hz' : allZero R₂.tail.tail.tail.tail = false := by
+        cases h : allZero R₂.tail.tail.tail.tail
+        · rfl
+        · exact absurd h hz
+      obtain ⟨T, rfl, hT⟩ := not_allZero_4 hZ hz'
+      apply tb4
+      have hT1 := len1_pos hT
+      have a1 := len1_cons_pos 0 hT1
+      have a2 := len1_cons_pos 0 (l := 0 :: T) (by omega)
+      have a3 := len1_cons_pos 0 (l := 0 :: 0 :: T) (by omega)
+      have a4 := len1_cons_pos 0 (l := 0 :: 0 :: 0 :: T) (by omega)
+      have a5 := len1_append_pos (tokR ss) (l2 := 0 :: 0 :: 0 :: 0 :: T) (by omega)
+      have a6 : len1 (0 :: 1 :: T) = len1 T + 2 := by
+        rw [len1_zero_pos (by rw [len1_one]; omega), len1_one]
+      have e : 0 :: (chi ss [] ++ ((U ++ 0 :: 1 :: 0 :: x') ++ 1 :: 1 :: L))
+          = ((0 :: chi ss [] ++ U ++ [0]) ++ 1 :: 0 :: x') ++ 1 :: 1 :: L := by simp
+      rw [e]
+      refine IH _ (1 :: T) ?_ ?_
+      · rw [a6]
+        simp only [List.length_append, List.length_cons, List.length_nil, chi_len,
+          List.cons_append] at hK a5 ⊢
+        omega
+      · have e2 : ((0 :: chi ss [] ++ U ++ [0]) ++ 1 :: 0 :: x') ++ [1]
+            = 0 :: (chi ss [] ++ ((U ++ 0 :: 1 :: 0 :: x') ++ [1])) := by simp
+        rw [e2, free_zero]; exact hfc
+
+/-- Before the first growth: the cells from the `1 1` to the last 1 or the slot never reach past
+    `K`, and the cells below `K` rise strictly in lexicographic order at each cycle, the first
+    change a 0 turned to 1 at the left turn. -/
+theorem pre (K : Nat) : ∀ (μ : Nat) (x R : List Sym),
+    2 ^ K - val K (x.reverse ++ 0 :: 0 :: R) ≤ μ → x.length + 1 + len1 (0 :: R) ≤ K →
+    free (x ++ [1]) = true → AV (x ++ 1 :: 1 :: L) (0 :: R) := by
+  intro μ
+  induction μ with
+  | zero =>
+    intro x R hμ _ _
+    exfalso
+    have := val_lt K (x.reverse ++ 0 :: 0 :: R); omega
+  | succ μ ih =>
+    intro x R hμ hK hf
+    obtain ⟨ts, hts⟩ := lparse _ x (Nat.le_refl _) hf
+    rcases hts with rfl | rfl | ⟨x', rfl⟩
+    · exact pend ts L _ (hEnd _)
+    · exact phalt ts L _
+    · have hf' : free (tokL ts ++ 0 :: 0 :: (x' ++ [1])) = true := by
+        simpa [List.append_assoc] using hf
+      have hiso := iso_of_free ts _ hf'
+      have hx' : free (x' ++ [1]) = true := by simpa using free_of_append hf'
+      have hw : (tokL ts ++ 0 :: 0 :: x').reverse ++ 0 :: 0 :: R
+          = (x'.reverse ++ [0]) ++ 0 :: ((tokL ts).reverse ++ 0 :: 0 :: R) := by simp
+      have IH : ∀ S Rn, (S ++ 1 :: 0 :: x').length + 1 + len1 (0 :: Rn) ≤ K →
+          free ((S ++ 1 :: 0 :: x') ++ [1]) = true →
+          AV ((S ++ 1 :: 0 :: x') ++ 1 :: 1 :: L) (0 :: Rn) := by
+        intro S Rn hK' hf''
+        apply ih _ _ _ hK' hf''
+        have h1 : (S ++ 1 :: 0 :: x').reverse ++ 0 :: 0 :: Rn
+            = (x'.reverse ++ [0]) ++ 1 :: (S.reverse ++ 0 :: 0 :: Rn) := by simp
+        have h2 := val_up (x'.reverse ++ [0]) K ((tokL ts).reverse ++ 0 :: 0 :: R)
+          (S.reverse ++ 0 :: 0 :: Rn) (by simp at hK ⊢; omega)
+        have h3 := val_lt K ((x'.reverse ++ [0]) ++ 1 :: (S.reverse ++ 0 :: 0 :: Rn))
+        rw [hw] at hμ; rw [h1]; omega
+      rcases forms ts hiso with ⟨k, rfl⟩ | ⟨k, rfl⟩ | ⟨pre, m, rfl⟩
+      · rw [List.append_assoc, List.cons_append, List.cons_append]
+        apply cyc_a
+        have e : tokL (List.replicate (k + 1) true) ++ (x' ++ 1 :: 1 :: L)
+            = (tokL (List.replicate k true) ++ 0 :: 1 :: 0 :: x') ++ 1 :: 1 :: L := by
+          rw [← tokL_rep_succ]; simp
+        rw [e]
+        refine rtail L hEnd K x' (tokL (List.replicate k true)) ?_ IH (0 :: R) ?_
+        · rw [List.append_assoc, free_rep]; simpa [free_one] using hx'
+        · simp [tokL_rep_len] at hK ⊢; omega
+      · rw [List.append_assoc, List.cons_append, List.cons_append]
+        apply cyc_b
+        have e : tokL (List.replicate (k + 1) true) ++ (x' ++ 1 :: 1 :: L)
+            = (tokL (List.replicate k true) ++ 0 :: 1 :: 0 :: x') ++ 1 :: 1 :: L := by
+          rw [← tokL_rep_succ]; simp
+        rw [e]
+        refine rtail L hEnd K x' (tokL (List.replicate k true)) ?_ IH (0 :: 0 :: R) ?_
+        · rw [List.append_assoc, free_rep]; simpa [free_one] using hx'
+        · have := len1_cons_le 0 (0 :: R)
+          simp [tokL, tokL_rep_len] at hK this ⊢; omega
+      · rw [List.append_assoc, List.cons_append, List.cons_append]
+        apply cyc_c
+        have e : 0 :: 0 :: (tokL (List.replicate (m + 1) true) ++ (x' ++ 1 :: 1 :: L))
+            = ((0 :: 0 :: tokL (List.replicate m true) ++ [0]) ++ 1 :: 0 :: x')
+              ++ 1 :: 1 :: L := by
+          rw [← tokL_rep_succ]; simp
+        rw [e]
+        apply IH
+        · have h1 := len1_cons_le 0 (psi pre (0 :: R))
+          have h3 := len1_append_le (psi pre []) (0 :: R)
+          rw [← psi_out] at h3
+          have h4 := psi_len pre []
+          simp [tokL, tokL_rep_len] at hK h4 ⊢
+          omega
+        · have e2 : ((0 :: 0 :: tokL (List.replicate m true) ++ [0]) ++ 1 :: 0 :: x') ++ [1]
+              = 0 :: 0 :: (tokL (List.replicate m true) ++ 0 :: 1 :: 0 :: (x' ++ [1])) := by
+            simp
+          rw [e2, free_zero, free_zero, free_rep]; simpa [free_one] using hx'
+
+/-- Every configuration of the phase halts, enters `N`, or ends the phase. -/
+theorem phase (x R : List Sym) (hf : free (x ++ [1]) = true) : AV (x ++ 1 :: 1 :: L) (0 :: R) :=
+  pre L hEnd (x.length + 1 + len1 (0 :: R)) _ x R (Nat.le_refl _) (Nat.le_refl _) hf
+
+end Phase
+
+/-! ## Every run halts or enters `N` -/
+
+/-- A half-tape holds no `1 1`, or splits at its first `1 1`. -/
+theorem decomp : ∀ l : List Sym,
+    free l = true ∨ ∃ x L', l = x ++ 1 :: 1 :: L' ∧ free (x ++ [1]) = true
+  | [] => Or.inl rfl
+  | a :: l => by
+    by_cases h11 : a = 1 ∧ hd0 l = 1
+    · obtain ⟨rfl, hl⟩ := h11
+      cases l with
+      | nil => simp at hl
+      | cons b l =>
+        change b = 1 at hl; subst hl
+        exact Or.inr ⟨[], l, rfl, rfl⟩
+    · rcases decomp l with hf | ⟨x, L', rfl, hf⟩
+      · left
+        rcases sym_cases a with rfl | rfl
+        · simpa using hf
+        · have : hd0 l ≠ 1 := fun h => h11 ⟨rfl, h⟩
+          rw [free_one]; simp [this, hf]
+      · right
+        refine ⟨a :: x, L', rfl, ?_⟩
+        rcases sym_cases a with rfl | rfl
+        · simpa using hf
+        · cases x with
+          | nil => exact absurd ⟨rfl, rfl⟩ h11
+          | cons b x =>
+            have hb : b ≠ 1 := fun h => h11 ⟨rfl, h⟩
+            show free (1 :: (b :: x ++ [1])) = true
+            rw [free_one, Bool.and_eq_true]
+            exact ⟨by show (!decide (b = 1)) = true; simp [hb], hf⟩
+
+/-- `A` on a slot reaches a halt or `N`. -/
+theorem main : ∀ (n : Nat) (l R : List Sym), l.length ≤ n → AV l (0 :: R)
+  | n, l, R, hn => by
+    rcases decomp l with hf | ⟨x, L', rfl, hf⟩
+    · apply g_N
+      show (decide ((0 : Sym) = 0) && free l) = true
+      simp [hf]
+    · match n, hn with
+      | n + 1, hn =>
+        exact phase L' (fun R' => main n L' R' (by simp at hn; omega)) x R hf
+      | 0, hn => simp at hn
+
+theorem a_any (P R : List Sym) : Al P (0 :: R) := by
+  cases P with
+  | nil => exact main _ [] R (Nat.le_refl _)
+  | cons p P =>
+    rcases sym_cases p with rfl | rfl
+    · exact main _ P R (Nat.le_refl _)
+    · exact al1 _ _
+
+theorem cl_any (P R : List Sym) (h : Dr (0 :: P.tail) R) : Cl P R := by
+  cases P with
+  | nil => exact cl0 [] R h
+  | cons p P =>
+    rcases sym_cases p with rfl | rfl
+    · exact cl0 P R h
+    · exact cl1 P _ (a_any P _)
+
+/-- `B` on blanks: it writes a 1, steps back and turns on it within six steps. -/
+theorem br_nil (P : List Sym) : Br P [] :=
+  br0 P [] (cl_any P [1] (dr1 _ [] (br0 _ [] (cl1 _ _ (a_any _ _)))))
+
+theorem dr_nil (P : List Sym) : Dr P [] := dr0 P [] (br_nil _)
+
+theorem cr_nil (P : List Sym) : Cr P [] := cr0 P [] (dr_nil _)
+
+/-- `C`, `D` or `B` moving right reaches a halt or `N`. -/
+theorem right_any : ∀ (n : Nat) (R P : List Sym), R.length ≤ n → Cr P R ∧ Dr P R ∧ Br P R
+  | _, [], P, _ => ⟨cr_nil P, dr_nil P, br_nil P⟩
+  | 0, _ :: _, _, hn => by simp at hn
+  | n + 1, r :: R, P, hn => by
+    have hR : R.length ≤ n := by simp at hn; omega
+    have ih := fun P' => right_any n R P' hR
+    rcases sym_cases r with rfl | rfl
+    · exact ⟨cr0 _ _ (ih _).2.1, dr0 _ _ (ih _).2.2, br0 _ _ (cl_any _ _ (dr1 _ _ (ih _).2.2))⟩
+    · exact ⟨t1 _ _ (a_any _ _), dr1 _ _ (ih _).2.2, br1 _ _ (ih _).1⟩
+
+theorem fin4_cases (q : Fin 4) : q = 0 ∨ q = 1 ∨ q = 2 ∨ q = 3 := by
+  revert q; decide
+
+theorem all_reach (q : Fin 4) (t : Tape 2) : G q t := by
+  obtain ⟨l, h, r⟩ := t
+  rcases fin4_cases q with rfl | rfl | rfl | rfl
+  · rcases sym_cases h with rfl | rfl
+    · exact hs (step_A0 l r) (right_any _ (hd0 l :: 1 :: r) l.tail (Nat.le_refl _)).2.2
+    · exact g_A1 l r
+  · exact (right_any _ (h :: r) l (Nat.le_refl _)).2.2
+  · exact (right_any _ (h :: r) l (Nat.le_refl _)).1
+  · exact (right_any _ (h :: r) l (Nat.le_refl _)).2.1
+
+theorem reaches_all : ∀ c : Config 4 2, Rank.Reaches machine (stopAt N) c
+  | .halted _ => ⟨0, rfl⟩
+  | .running q t => all_reach q t
+
+/-! ## Nothing in `N` halts -/
+
+theorem N_step (q : Fin 4) (t : Tape 2) (h : N q t = true) :
+    ∃ q' t', step machine (.running q t) = .running q' t' ∧ N q' t' = true := by
+  obtain ⟨l, a, r⟩ := t
+  rcases fin4_cases q with rfl | rfl | rfl | rfl <;> rcases sym_cases a with rfl | rfl
+  · refine ⟨_, _, step_A0 l r, ?_⟩
+    change (decide ((0 : Sym) = 0) && free l) = true at h
+    show free l.tail = true
+    exact free_tail (by simpa using h)
+  · change (decide ((1 : Sym) = 0) && free l) = true at h
+    simp at h
+  · refine ⟨_, _, step_B0 l r, ?_⟩
+    change free l = true at h
+    show free (hd0 l :: l.tail) = true
+    cases l with
+    | nil => rfl
+    | cons b l => exact h
+  · refine ⟨_, _, step_B1 l r, ?_⟩
+    change free l = true at h
+    show free (hd0 r :: 0 :: l) = true
+    rw [free_cons_zero]; exact h
+  · refine ⟨_, _, step_C0 l r, ?_⟩
+    change free ((0 : Sym) :: l) = true at h
+    show (decide (hd0 ((0 : Sym) :: l) = 0) && free (0 :: l)) = true
+    rw [h]; rfl
+  · refine ⟨_, _, step_C1 l r, ?_⟩
+    change free ((1 : Sym) :: l) = true at h
+    show (decide (hd0 l = 0) && free l.tail) = true
+    simp only [free_one, Bool.and_eq_true] at h
+    obtain ⟨h1, h2⟩ := h
+    have : hd0 l = 0 := by
+      rcases sym_cases (hd0 l) with h0 | h0
+      · exact h0
+      · rw [h0] at h1; simp at h1
+    simp [this, free_tail h2]
+  · refine ⟨_, _, step_D0 l r, ?_⟩
+    change (decide (hd0 l = 0) && free l) = true at h
+    show free (0 :: l) = true
+    simp only [Bool.and_eq_true, decide_eq_true_eq] at h
+    rw [free_zero]; exact h.2
+  · refine ⟨_, _, step_D1 l r, ?_⟩
+    change (decide (hd0 l = 0) && free l) = true at h
+    show free (1 :: l) = true
+    simp only [Bool.and_eq_true, decide_eq_true_eq] at h
+    obtain ⟨h1, h2⟩ := h
+    rw [free_one]; simp [h1, h2]
+
+theorem N_run : ∀ (k : Nat) (q : Fin 4) (t : Tape 2), N q t = true →
+    ∃ q' t', run machine k (.running q t) = .running q' t' ∧ N q' t' = true
+  | 0, q, t, h => ⟨q, t, rfl, h⟩
+  | k + 1, q, t, h => by
+    obtain ⟨q', t', hst, h'⟩ := N_step q t h
+    obtain ⟨q'', t'', hr, h''⟩ := N_run k q' t' h'
+    refine ⟨q'', t'', ?_, h''⟩
+    show run machine k (step machine (.running q t)) = _
+    rw [hst]; exact hr
+
+theorem nonhalt (q : Fin 4) (t : Tape 2) (h : N q t = true) : ¬ HaltsFrom machine q t := by
+  rintro ⟨k, hk⟩
+  obtain ⟨q', t', hr, _⟩ := N_run k q t h
+  rw [hr] at hk
+  exact absurd hk Bool.false_ne_true
+
+/-! ## The decider -/
+
+/-- Run `machine` until it halts or enters `N`. -/
+def decider : Fin 4 → Tape 2 → Bool :=
+  decideByStop machine N reaches_all
+
+/-- `1LB---_1LC0RC_0RD0LA_0RB1RB` halts from a configuration exactly when `decider` says so. -/
+theorem decided_table : MachineDecidedBy machine decider :=
+  machineDecidedBy_of_stop nonhalt reaches_all
+
+/-- `machine` is the table of code 4,119,629,513, the hole's code in
+    `decidability/data/4x2-holes.tsv`. -/
+theorem code_eq : machine.code = 4119629513 := by decide +kernel
+
+/-- The same theorem for the machine of the hole's code. -/
+theorem decided : MachineDecidedBy (TM.ofCode 4 2 4119629513) decider := by
+  rw [← code_eq, TM.ofCode_code]
+  exact decided_table
+
+end Decidability.M4N2.Zigzags.T22
+
+#print axioms Decidability.M4N2.Zigzags.T22.decided
