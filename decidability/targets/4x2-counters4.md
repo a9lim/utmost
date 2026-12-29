@@ -107,3 +107,50 @@ E is ever read, so every counter pattern ends `.*`.
   cell before the head, pairs parsed only up to E-7; right exact to E with 01/10 runs
   compressed), and then grown to a fixpoint of a randomized one-step closure check (seven
   rounds, 145 patterns in all). `utmost rank` accepts the union as closed.
+- **Audit [ran].** `counters4/classify.py` (random starts of span 6 to 50, membership every
+  64 steps, runs off a 2^16-cell tape counted apart): over the three families, 150 starts of
+  100,000 steps all halt or enter. Before the k = 1 family was added, 31 of 800 stayed open
+  (all the k = 1 engine) and 119 escaped (all the cycler).
+
+### 5. T15: ranks over the closed set stop at 125 [ran, open]
+
+- `runsides.py` over `counters4/sets/t15.ctr`, 48 side pairs, 150 s each: the best leave
+  **125** class transitions (`L 0=1.2,1=1.2` or `0=3.2,1=0.1` with `R 0=3.2,1=0.1` or
+  `0=1.2,1=1.2`, and several others give exactly 125, so the left side is not what limits).
+  The plain sweep leaves 169; `--refine 'A:.*1(0.)*[.].*'` 133; a parity refine changes
+  nothing (the set already tracks parity). More budget (`--conflicts 5e7 --all-conflicts 2e6`,
+  shapes up to 4:2, 500 s) stops at the same level 23 with the same 125.
+- **What is left [ran, hand].** Every leftover has junk at the left end of the counter: lefts
+  `11`, `1100`, `110000`, `1001` (a 1 on an odd cell or an even 0-run), mostly `C0 R` (57),
+  `A0 L` (33), `D1 R` (22), `B1 L` (12). The junk-prefixed counters are the reason a rank is
+  hard here: `Y 1(00|01)*` plus an engine counts as the clean counter does until the carry
+  reaches the header, and then it halts or enters depending on Y
+  (`counters4/junkovf.py`: with two digits, of the 31 Y up to five cells starting with 1, 17
+  enter and 14 halt; `Y = 1`, `10`, `100`, `1000`, `101` enter for every counter of up to six
+  digits and both engines). `Y = 11` halts three steps into its overflow
+  (`B:.*11[1]0101(01)*001 -> C -> A` on a 1). So a halting run can count for 2^n increments
+  outside any closed set first, and the rank needs a level that reads the counter's value
+  after the last break in the pair structure (a dim-2 or dim-3 doubling form that resets at a
+  break, reading carried digits as already cleared during the carry and sweep). The sweep's
+  shapes have room for that form; they don't find it over these sides.
+- **Tried and not useful.** Token sides (`tokens.py` automata, `counters4/tokclosed.py`):
+  775 left at K = E = 2, more at larger K. Adding the `11`-header copy of the counter family
+  (`counters4/fix15b.py ... pre`): its growth meets halting patterns at once (short counters
+  whose engine overlaps the header), so the family isn't closed as a whole.
+
+### 6. T10's leftovers [ran]
+
+- Over the best pair the 126 are all `A1 L` (90) and `B0 R` (36), every one with the right
+  half `0^j 11` and j = 1, 2, 3 (`A:...[1]0^j11`, `B:...[0]0^j11`), none in the closed set:
+  short transients (`A:1[1]011` halts in 5, `A:1[1]00011` enters in 12,
+  `B:110001000[0]011` halts in 54). With 0-runs read mod 3 on the right, j = 0 and j = 3
+  fall in one class, so `B0 R` over `0^j 11` cycles through three right classes. Remembering
+  the far end's first four cells as well (`counters4/prefsides.py`, 10 x 56 sides) makes it
+  worse (1,495). This matches `4x2-counters3.md` §3: what T10 lacks is the level for the one
+  bad overflow, which these sides don't carry.
+
+## Open
+
+- T15 and T10 want a hand-built counter level (`counters3/t10hand.py`'s route, an explicit W
+  per class checked with `lplevels.fall`) over these closed sets: for T15, the value after the
+  last break in the pairs; for T10, `counters3` §3's width above the lowest fragile run.
