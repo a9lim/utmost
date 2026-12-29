@@ -76,8 +76,9 @@ entry:
 
 Storing `x = v + c` (`c` odd; `c` even loses the parity) needs even
 `→ 3h + (1 − c)/2` and odd `→ ceil + (c − 1)/2`. So `c = −1` (the
-simulator above) is the only shift these primitives reach. `c = 1`
-(`x = v − 1`, as in her `(3, 4)`) would halt for free, since in the gap
+simulator above) is the only shift these primitives reach. (All four of
+Madison's machines store `x = v`, `c = 0`.) `c = 1` (`x = v − 1`) would
+halt for free, since in the gap
 design the empty block runs `A0 → 4RB`, `B0 → 1LA` and lands `A` on the
 4, but it needs `floor` at the odd end: the unpaired unit thrown away.
 The bounce fills the gap before `A` sees the mark, so that unit is already
@@ -97,7 +98,7 @@ all empty [ran]:
   free: empty, 224M nodes (13 min). With a separator (`A3 → 4LB`,
   `B4 → 1LA`) and seven free: empty, 25M nodes [ran].
 - Same bounce-only seed with `x = v + 1` (`1^(n+1)`): stopped at 386M
-  nodes (14 min, the Mac's share) with nothing; to be finished on jobe.
+  nodes (14 min, the Mac's share) with nothing; finished on jobe (below).
 - A floor-halving design for `x = v − 1` with a right terminator (input
   `1^(n−1) 2`, `merge.c`'s `ENDSYM=2`): `A1 → 4RB` marks the left unit, `B1 →
   3RB` walks right, `B2 → 0LA` eats the terminator, `A3 → 2LB` puts it back
