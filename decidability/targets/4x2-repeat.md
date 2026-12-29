@@ -77,3 +77,42 @@ the top 2 to 4 cells all fail. One way through is keys for the second
 sub-visit that remember what the first left, which is item (2) here, so those
 17 sides are in scope (`docket4x2/catd/sides.tsv`). A separate lane takes
 the induction-with-growth-bound route.
+
+## 2. Item (1) built [lean] [ran]
+
+`lean/Utmost/ExtentRep.lean` (about 1530 lines, additive: imports
+`Utmost.Extent`, touches nothing else) proves `ExtentRep.decided`, axioms
+`[propext, Quot.sound]`. What it does:
+
+- **Check.** `checkL` is Extent's with `muOK` using `≤` in both routes (so
+  `edgeOK`, `trefs`, `keyT`, `keyV`, `vOK` are re-declared over it) and
+  `0 < B` added. Every Extent certificate passes it.
+- **Visit runs.** `vrun` runs a visit on its own, with only the cells it
+  wrote on its right (`out` when it steps off). `frameApp`, `frameEz` and
+  `frameR` move such a run to more cells on the right, to an ez-equal left
+  word, and onto the real tape.
+- **Induction.** `visitR_cnt` is Extent's `visitR_in`, with an innermost
+  induction on `cnt μ C`, the pairs of `U μ` (a state and a word of at most
+  `μ` cells, `allW`) not in `C`. A visit either lands (`LandsV`: escapes,
+  halts, comes back) or is *bad* for `C` (`Pc C`: a nested repeat or a pair
+  of `C`). An equal-measure sub-visit is proved with the visit's pair
+  `(q, canon L)` added to `C`; when it is bad on that pair, the visit's own
+  run has a nested repeat (`lift_ctx`).
+- **Decider.** `stopR` is `stopB` plus a test `nrvB M q (head :: left) k`
+  for `k` up to the number of cells on the right. A nested repeat found in
+  `k` steps replays every `k` steps one cell deeper (`nrv_replay`,
+  `nrv_deep`), so after `k * k` steps the test sees it (`nrv_settles`).
+  That puts the decider on `decideByStop` with no new search machinery.
+
+The generator is `decidability/docket4x2/repcert.py`, which takes extcert's
+`Machine` and drops the `+ 1` from the two edge weights of `potential`, the
+same patch as `tailc/rep.py`. The certificate is Extent's `lean_cert` and is
+checked by `ExtentRep.check`. `ExtentRepBatch` (2 sides,
+`decidability/data/4x2-rep-pass.tsv`, `4x2-rep-proved.tsv`): Part0 takes 9.3 s
+wall and 2.3 GB max RSS, and both `_decided` theorems have axioms
+`[propext, Quot.sound]` [ran]. Both machines are still in main's
+`4x2-holes-left.tsv` (now 111 holes; groups AT and A) and in no proved list.
+
+The sweep over all 111 holes, both sides, runs on jobe
+(`~/scratch/repeat`, 8 processes, budget 90 s a side; classes: tail DFA,
+then extcert candidates; K 3, 5, 7; weights none, zeros, ones; windows 8, 20).
