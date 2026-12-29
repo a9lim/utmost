@@ -67,3 +67,33 @@ second.
   `1/9`), `W` restored. Checked at all five odd cut phases with identical
   results. So `W` is a perfect `A` absorber and a `D -> F` mirror, and
   nothing that `W` does by itself is periodic.
+- (Detector fix, 2026-12-28: the first glider detector looked only for cells
+  outside every ether window and missed `A`, `C2` and `D1`, which are bare
+  phase junctions whose two ethers overlap by a few cells; `r110.defects`
+  now flags changes of ether alignment. Rerun with it: the list above
+  stands, and the only extra output was `A`s from the far left end of the
+  field, the left front's gun, an artifact of the probe.)
+- **C gliders parked next to `W` are stable** (`cwall.py`): `C1`, `C2`, `C3`
+  at every gap from 0 to 41 cells and every internal phase stay put, the
+  window stays 7-periodic, nothing is emitted. So `W` plus any row of `C`s
+  is a stable wall of either parity.
+
+## 2. Collisions with stationary gliders that matter for a wall gadget [ran]
+
+`collide.py`, `collide2.py`: every relative placement of a `C` and a
+left-mover (left glider's phase over its period, gap over two ether
+periods); outputs classified by Cook's periods and widths (unnamed ones
+shown as `family?wN`, `?wN` if not periodic at all, usually two gliders
+still close together).
+
+| collision | outcomes (left to right) |
+|---|---|
+| `C2 + F` | `F C2` (crossing); `B̂? F C1`; two messy ones |
+| `C1 + F` | `F C1` (crossing); **`Ē C2`**; one messy |
+| `C3 + F` | `B̂? F C2`; `C?w12`; two messy |
+| `C2 + Ē` | `Ē C2` (Cook's crossing); `F C1`; `B̄ A`; `B?w10` |
+| `C1 + Ē` | `Ē C1` (crossing); `B?w10 A`; `A5` |
+| `C3 + Ē` | `F C2`; `B?w4`; `C?w4` |
+
+`C1 + F -> Ē + C2` turns the slow `F` that `W` makes out of a `D` into the
+table glider, at the price of turning the `C1` into a `C2`.

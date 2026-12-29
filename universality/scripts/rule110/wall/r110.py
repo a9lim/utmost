@@ -74,31 +74,38 @@ def is_ether_word(w):
 
 
 def defects(x, lo, hi, win=28):
-    """Maximal stretches of bits in [lo, hi) not covered by an ether window
-    of width `win`. Returns list of (left_bit, right_bit) inclusive, in bit
-    coordinates (left_bit >= right_bit)."""
+    """Maximal stretches of bits in [lo, hi) between ether windows (width
+    `win`) of different alignment, or covered by none. A glider can be a
+    bare phase junction whose two ethers overlap by a few cells (A, C2, D1
+    are), so alignment changes count, not only uncovered cells.
+    Returns (left_bit, right_bit) pairs, left to right, bit coordinates."""
     s = bits(x, lo, hi)          # s[0] is bit hi-1
     n = len(s)
     E = ''.join(map(str, ETHER))
-    EE = E * ((win // 14) + 3)
-    cover = [False] * n
-    for i in range(n - win + 1):
-        w = s[i:i + win]
-        if w in EE:
-            for j in range(i, i + win):
-                cover[j] = True
-    out = []
-    i = 0
-    while i < n:
-        if not cover[i]:
-            j = i
-            while j < n and not cover[j]:
-                j += 1
-            out.append((hi - 1 - i, hi - j))
-            i = j
+    EE = E + E
+    iv = []
+    prev = None                  # (k, class) of the previous good window
+    for k in range(max(0, n - win + 1)):
+        w = s[k:k + win]
+        ph = EE.find(w[:14])
+        if ph < 0 or ph >= 14 or w[14:] != w[:win - 14]:
+            continue
+        c = (ph - k) % 14
+        if prev is not None:
+            pk, pc = prev
+            if c != pc or k > pk + 1:
+                a, b = min(k, pk + win), max(pk + win - 1, k - 1)
+                if c != pc or k > pk + win - 1 + 1:
+                    if c != pc or k - 1 >= pk + win:
+                        iv.append([a, b])
+        prev = (k, c)
+    merged = []
+    for a, b in sorted(iv):
+        if merged and a <= merged[-1][1] + 1:
+            merged[-1][1] = max(merged[-1][1], b)
         else:
-            i += 1
-    return out
+            merged.append([a, b])
+    return [(hi - 1 - a, hi - 1 - b) for a, b in merged]
 
 
 def ether_phase(x, b):

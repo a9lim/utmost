@@ -51,34 +51,33 @@ assert not is_periodic(WORDS['Ebar'], 15, -4)
 
 
 def glider_word(name, j=0):
-    """The glider's word after j steps, trimmed to 28 ether cells each side."""
+    """The glider's word after j steps, with 28 ether cells each side."""
     s = WORDS[name]
     if j == 0:
         return s
     out, pad = evolve_both(s, j)
-    p, d, w, core = SPEC[name]
-    # the glider moved about d * j / p; keep a generous window and re-trim
-    lo = pad - 28
-    hi = pad + len(s) + 28
-    win = out[lo:hi]
-    return trim(win)
+    return trim(out[j + 2:len(out) - j - 2])
 
 
 def _is_eth(w):
     return phase_of(w[:14]) is not None and all(w[i] == w[i + 14] for i in range(len(w) - 14))
 
 
+def core_span(s, win=28):
+    """(first, last+1) of cells of s not covered by any ether window."""
+    n = len(s)
+    cover = [False] * n
+    for i in range(n - win + 1):
+        if _is_eth(s[i:i + win]):
+            for k in range(i, i + win):
+                cover[k] = True
+    bad = [i for i in range(n) if not cover[i]]
+    return (bad[0], bad[-1] + 1) if bad else (n // 2, n // 2)
+
+
 def trim(s, margin=28):
-    i = 0
-    while i + margin + 1 <= len(s) and _is_eth(s[i:i + margin + 1]):
-        i += 1
-    j = len(s)
-    while j - margin - 1 >= 0 and _is_eth(s[j - margin - 1:j]):
-        j -= 1
-    # s[i-1 : i-1+margin] ... keep exactly `margin` ether cells each side
-    a = max(0, i - 1)
-    b = min(len(s), j + 1)
-    return s[a:b]
+    a, b = core_span(s)
+    return s[a - margin:b + margin]
 
 
 def compose(items, lead=0):

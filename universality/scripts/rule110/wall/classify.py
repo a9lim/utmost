@@ -39,15 +39,26 @@ def width_of(s):
     return ((pl + len(s) - 14) - pr) % 14
 
 
+FAMILIES = [  # (name, p, d): Cook's periods, smallest first per velocity
+    ('A', 3, 2), ('B', 4, -2), ('Bb', 12, -6), ('C', 7, 0), ('D', 10, 2),
+    ('E', 15, -4), ('Ebar', 30, -8), ('F', 36, -4), ('G', 42, -14),
+    ('H', 92, -18)]
+A_BY_W = {6 * n % 14: 'A%d' % n if n > 1 else 'A' for n in range(6, 0, -1)}
+NAMED = {('C', 9): 'C1', ('C', 3): 'C2', ('C', 11): 'C3', ('D', 11): 'D1',
+         ('D', 5): 'D2', ('E', 5): 'E1', ('E', 13): 'E2', ('E', 7): 'E3',
+         ('E', 1): 'E4', ('E', 9): 'E5', ('Ebar', 7): 'Ebar', ('F', 1): 'F',
+         ('B', 8): 'B', ('Bb', 4): 'Bbar', ('G', 10): 'G1', ('G', 4): 'G2',
+         ('G', 12): 'G3', ('G', 6): 'G4', ('H', 11): 'H'}
+
+
 def classify_word(s):
     w = width_of(s)
-    names = []
-    for n, (p, d, wn, core) in SPEC.items():
-        if wn == w and is_periodic(s, p, d):
-            names.append(n)
-    if 'Ebar' in names and is_periodic(s, 15, -4):
-        names.remove('Ebar')
-    return names or ['?w%d' % w]
+    for fam, p, d in FAMILIES:
+        if len(s) < 120 and is_periodic(s, p, d):
+            if fam == 'A':
+                return [A_BY_W.get(w, 'A?w%d' % w)]
+            return [NAMED.get((fam, w), '%s?w%d' % (fam, w))]
+    return ['?w%d' % w]
 
 
 def gliders(x, lo, hi):
