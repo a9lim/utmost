@@ -119,3 +119,46 @@ always "a sub-visit after unbounded growth".
 two-segment form lost something. The learner's class count grows with the
 sample (64 at 9 cells, 104 at 11), the same signal as `ner.c`.
 
+### 4. A family that needs no growth bound: sessions [hand]
+
+The pumping comes from one place: a later sub-visit is read through the
+table on the *abstract* output of an earlier one. Both are visits on the
+same word below the cell, one after the other. Key the table on the
+sequence instead.
+
+- **Sessions.** A session on a word `u` is a list of entries `q1 .. qk`, each
+  a visit on what the visit before left: `Sess u [] u`, and
+  `Sess u ((q, r) :: τ) u''` when the visit from `q` on `u` comes back in
+  `r` leaving `u1` and `Sess u1 τ u''` (a halt or an escape ends it). The
+  cell above does what it likes between entries without touching `u`.
+- **Table.** Keys are Extent's abstract words; each holds the traces
+  `((q1, r1), .., (qi, ri))` of length at most `c`, with what the word looks
+  like after them. A blank or short exact key is simulated. Any other key is
+  closed under `heads`: for each top cell `x` over `a0`, run the cell process
+  of `x` for every entry list of at most `c` entries, and each time it goes
+  left, extend *one* trace of `a0` by that entry. All the sub-visits of all
+  `k` visits on `x :: v` are one session on `v`, so the table check is that
+  this session stays within `c` entries.
+- **No measure.** Induction on `ext u` alone: the session on `x :: v` is a
+  session on `v` of at most `c` entries, and `ext v < ext (x :: v)`. A later
+  sub-visit on a grown word is not a new visit on a longer word; it is the
+  next entry of the same session on the shorter one. Growth never enters.
+- **Exact.** Every trace of the least table is realized by a real word of
+  its key: a trace of `x :: v` is built from one trace of `v`, so by
+  induction it comes from a chain of top cells ending in a simulated word.
+  So the table closes with bound `c` exactly when every real session on a
+  tail (of at most `c` entries) makes sub-sessions of at most `c` entries,
+  that is, when the visits' crossing sequences are bounded by `c`. Hennie's
+  condition, checked by a finite table, per visit and on tails only.
+- **What it is not.** Not a DFA in disguise (§1): the second sub-visit
+  never meets an abstract output. Not `Crossing.lean`, which bounds the
+  crossings of a whole halting run; here only visits on tails are bounded,
+  and the walk over blanks is Extent's, reading single-visit outcomes.
+- **Where it can apply.** Only where crossing sequences of visits are
+  bounded. catd §4 found them growing on 33 of its 34 sides; the exception is
+  `---0LB_0LC1LC_1RD0LA_1RC0RD` L, one of the two cleanest targets. There
+  (`cs2.py`, every tail up to 20 cells, every left-entered state) a visit
+  that comes back crosses a boundary at most 3 times, one that halts 3, one
+  that goes deep (an escape) 4. On `0LA0LB_1RB0RC_0RD---_1LA1RA` R they grow
+  (5, 5, 7 at 8, 10, 12 cells), so sessions cannot take it.
+
