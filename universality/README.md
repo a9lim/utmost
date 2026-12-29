@@ -143,6 +143,13 @@ catches encoding edge cases early.
   programs are D0L systems on finitely many states and decidable. Open: mean
   2 at `(3, 7)` (a Burgers-like kicked shear) at period 8 and up, and
   irrational growth at odd periods.
+- [`ipq44-core.md`](ipq44-core.md) — `IPQ44`'s system, the one every
+  register-driven `(4, 4)` table runs, as a self-describing tag system: a
+  queue is the word of its next `n` commands' reads, and each turnover maps
+  `n` to `3p - |w|`. The window map behaves as a hash for every program
+  tried, so no signal survives a turnover; periodic windows are solved
+  exactly. Universality very unlikely; decidability behind a Collatz-type
+  barrier.
 - [`grill/`](grill/) — Grill Tag proof notes (`lean-*.md`) and recut logs
   (`recut-*.md`, `system-4x5.md`, `system-5x4.md`, `recut-2x12.md`, `recut-7x3.md`).
 - [`3x8-tag.md`](3x8-tag.md), [`4x5.md`](4x5.md), [`14x2.md`](14x2.md) (§0–6),
