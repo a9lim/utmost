@@ -270,6 +270,13 @@ By group (`4x2-holes-groups.tsv`) they are N 36, AT 40, A 15 and T 11.
   next ([`4x2-catd.md`](../decidability/targets/4x2-catd.md),
   [`4x2-growth-induction.md`](../decidability/targets/4x2-growth-induction.md),
   [`4x2-twoseg.md`](../decidability/targets/4x2-twoseg.md)).
+  - Measures by value or by cell weights fail on all 18 target sides
+    ([`4x2-value.md`](../decidability/targets/4x2-value.md)).
+  - Value cannot come first in a measure: it compares extent first.
+  - An integer program over ExtentLex's whole check finds no weights at
+    K ≤ 5, even with a free constant per abstract word. The tables add worst
+    cases of two sub-visits that never happen together.
+  - What is missing is a joint bound on consecutive sub-visits.
 - **Nothing Collatz-like has appeared.** No counter branches on residues.
   The two holes four entries from the BBB(4) Collatz champion are ranked, in
   `DefectBatch`.
