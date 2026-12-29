@@ -16,7 +16,9 @@ Probe scripts: `../docket4x2/zigzags/` (cited below as `zz/`).
 T23 and T22 are proved in Lean (`ZigzagsBatch`, `lean/Decidability/M4N2/Zigzags/T23.lean` §9,
 `T22.lean` §12). T22 needed no length bound: after its first growth the measure is the cells a
 round has yet to read (§11). For T13 the stopping set (the clean bouncer) is closed and halts
-nowhere, in Lean (§13, scratch `T13N.lean`); every run reaching it is open (§7, §14).
+nowhere, in Lean (§13, scratch `T13N.lean`). That every run reaches it is open in Lean: the machine
+reduces exactly to a wall model (§15), and the wall model has a lexicographic measure `(Φ, σ)`
+checked exhaustively on all states to span 20 (§16), not yet proved by hand.
 
 ## Collatz watch
 
@@ -473,3 +475,134 @@ is no measure: it is not bounded below in absolute terms. What's needed is a fra
 is bounded below, or section 7's lexicographic rise read from `R` (not from the hull's right
 end) with a bound on how far the left end can recede before the garbage is gone. Both come down
 to the bounce map (bounce §7's "bounce as a step"), which is still not started.
+
+## 15. T13 in walls: a model of one turn-to-turn cycle, exact (zigzags4 lane, 2026-12-29) [hand, ran]
+
+Scripts `../docket4x2/zigzags4/` (cited as `zz4/`). A *wall* at `i` is a pair of equal neighbours
+`c_i = c_(i+1)`; its type is that common value (`00` or `11`). The blank sea is a `00` wall at every
+position. The machine reduces to rules on the wall set, with the head only ever starting a sweep.
+
+**Right sweep** from `D` on a 0 at `s`: toggles the wall at `s − 1`; every `11` wall right of `s`, up
+to the first `00` wall, moves two cells left and becomes `00` (R2); that first `00` wall is removed
+(R1), and the left sweep starts with `B` on the cell right of it. In cells: the sweep reads the
+alternation `0 1 0 1 …` from `s`, a `11` wall is `D` reading 1, a `00` wall is `B` reading 0.
+
+**Left sweep** from `B` on a 0 at `x`: it reads `0 1 0 1 …` leftwards and stops at the first wall
+`y < x`. A `11` wall is always met by `B` (B reads 1), a `00` wall by `C` (C reads 0). With `f` the
+distance from `y` to the next wall left of it (the length of the domain beyond):
+
+| wall | `f` | event | effect | then |
+| --- | --- | --- | --- | --- |
+| `11` | ≥ 2 | LB1 | `11@y → 00@(y−1)` | continue from `x = y − 1` |
+| `11` | 1 | LB0 | remove `11@y`, `11@(y−1)`; toggle `y − 2` (as `00`) | right sweep from `y + 2`, no toggle |
+| `00` | 1 | LC0 | remove `00@y`, `00@(y−1)`; toggle `y − 2` (as `11`) | right sweep from `y + 1`, no toggle |
+| `00` | 2 | halt | `C0 D1 A1` on `1 1 0 0` | |
+| `00` | 3 | LC1 | `00@y → 11@(y−1)` | continue from `x = y − 3` (the next wall, `00`, is jumped unchanged) |
+| `00` | ≥ 4 | LC1* | `00@y → 00@(y−3)`; toggle `y − 4` (as `00`) | right sweep from `y − 1`, no toggle |
+
+LC1* is LC1 followed by an LB0 out of phase and an R2 (`C0 D1 A0 B1 D0 B1 D1 A0 B1 D0 B1 D0`); the
+toggle at `y − 4` creates a `00` wall when `f ≥ 5` (the only event that adds a wall) and removes a
+`11` wall when `f = 4`. "No toggle" means the turn's own temporary wall at `s − 1` is the one the
+sweep's start removes.
+
+Checked: `zz4/wallmodel.py` runs one cycle (left sweep, its turn, the right sweep to its R1) in the
+model and on the machine from random tapes (span up to 80, `B` on a 0 anywhere): 60,000 cycles, every
+one agrees on the wall set and the R1 cell or both halt [ran].
+
+Consequences, read off the table [hand]:
+- Walls only move left. A wall is created only at `y − 4` beside the wall just moved to `y − 3`, so
+  the rightmost interior wall `R` never moves right (§14's lead, now with its reason).
+- Read from the right (rightmost first), the list of wall positions falls lexicographically at every
+  event: a removal or a left move lowers an entry, and a creation sits left of an entry that just fell.
+  Not a measure by itself, since positions are not bounded below (the left end recedes).
+- The right sweep never escapes: the right sea is a `00` wall.
+
+## 16. T13: a measure for the wall cycle, `(Φ, σ)` (zigzags4 lane, 2026-12-29) [hand, ran, open]
+
+Script `zz4/measure.py` (the model of §15 with the measure below and both checks). State: the walls,
+seas included (every position `≤ L` and `≥ H` is a `00` wall, `L`/`H` the sea edges), and `x`, where
+the next left sweep starts. `P` = interior walls `< x`, `U` = interior walls `≥ x`.
+
+**Invariant** `Inv` [ran]: `L + 2 < x ≤ H`, no wall at `x − 1` or `x − 2`, and a wall at `x` (if any)
+is `00`. Every cycle's R1 leaves it (§15: R1 removes the wall at `x − 1`), and every cycle from an
+`Inv` state lands in an `Inv` state. Start states with an arbitrary `x` (inside a sea, beside a
+wall) are not covered; one cycle from them reaches `Inv`.
+
+**Blocks.** A block is a maximal run of consecutive interior walls (gap 1), so all one type; in
+cells it is a run of `n + 1` equal symbols. No block straddles `x` (no wall at `x − 1`). The left
+sweep only passes singleton blocks (LB1 needs `11` with `f ≥ 2`, LC1 a `00` with `f = 3`); the right
+sweep passes whole `11` blocks (each lands two left as a `00` block) and deletes the leftmost wall of
+the first `00` block.
+
+**The measure.** With `n` a block's length and `g` its left gap (to the previous block's last wall,
+or to `L`):
+
+```
+Φ = [first interior wall is 00] + Σ_blocks (2n + 2·[11, or in P]) + c(last block)
+c = −4  if the last block is 00, in P, n ≥ 2
+    −2  if it is 00, in P, n = 1, g ≥ 4;   or 11, in P, n = 1
+    +2  if it is 11, in U, n = 1, g = 3
+     0  otherwise
+σ = Σ_interior 2^(p − L)
+```
+
+`Φ ∈ ℕ` (every block's share stays `≥ 0`), and `Φ = 0` exactly when no interior wall is left.
+The last block is in `P` exactly when `U` is empty, i.e. it is the first thing the next left sweep
+meets; its corrections price the turn it is about to make (LC0, LC1*, LB1).
+
+**The claim** [ran]: from an `Inv` state, one cycle (a) halts, or (b) recedes the left sea (`L` drops
+by 3 or 4, a *visit*) and lowers `Φ`, or (c) keeps `L` or raises it (the sea absorbing a wall) with
+`Φ` not rising and `σ` falling. So `(Φ, σ)` falls lexicographically at every cycle, and every run of
+the wall model from an `Inv` state halts or empties the interior. (Between visits `σ` alone suffices:
+every cycle moves some wall left or deletes it, rightmost change first, and `L` does not drop.)
+
+Checked:
+- exhaustively, every `Inv` state with interior walls in `[L + 2, L + 16)`, right-sea gap `≤ 8`, every
+  head `x`: 310,000 cycles (45k of them halt), no exception, the invariant kept every time; to
+  `[L + 2, L + 20)`, gap `≤ 9`: 7.0 million cycles (1.17 million halt), no exception for `Φ`, `σ`
+  or `Inv` (about 25 CPU-minutes);
+- random `Inv` states, interior span 14 to 60: 300,000, none;
+- along 9,000 random machine runs (span up to 80), every cycle after the second; on 3,000 of them
+  every cycle after the first.
+
+**How it was found** [ran]. `Q = 2W + [first wall 00]` (`W` the interior wall count) already does
+most of it, by hand from the event table: per cycle `ΔW ≤ 0` unless the cycle is an LC1* with
+`f ≥ 5` whose right sweep reaches the right sea (`ΔW = +1`), visits lower `Q` by 1 or 2 (the first
+wall is either a `11`, which LB1 makes `00` and the visit's R1 deletes, or a `00` at gap 3, which LC1
+makes `11` while R1 deletes the old sea edge), and nothing else moves the indicator upward without
+removing walls. On 3,000 runs `Q` fails only on cycles whose right sweep reaches the right sea: the
+LC1* there (`+2`, it creates the adjacent `00` pair that the next cycle's LC0 removes) and a visit
+whose sweep crosses an all-`11` interior (`+1`). Linear programs over per-wall features (type, capped
+gaps, first/last, side of `x`) were infeasible without the side of `x` and feasible with it
+(`zz3`-style LP scratch, not kept); restricting to blocks and to corrections on the last block gave
+the integer table above, which the exhaustive check then confirmed. Dead ends on the way: any
+count-only `Q` (`W − #00-pairs` and variants fail at LC1 chains through `00 00 . . 00 00` near the
+sea), `Q` at visits only (rises 10% of the time; `W` at visits never rises after the first, but `Q`'s
+indicator does), the head-blind features (a lone `11` is `+` at a visit whose left sweep started
+left of it and `−` otherwise).
+
+**The cycle's shape** [ran, exhaustive to 15]. Let `j` be the number of walls the left sweep passes
+(LB1 and LC1 *units*; both only ever apply to singleton blocks):
+
+| type | `j` | turn | right sweep | `ΔΦ` seen |
+| --- | --- | --- | --- | --- |
+| A, retreat | ≥ 1 | LB0, LC0, LC1* | crosses nothing, R1 deletes the last unit's `00` (LB1's result, or LC1's skipped wall); `x' = q` or `q − 2`, `q` that unit | −14 … 0 (0 only after LC1*) |
+| B, visit | ≥ 1 | the sea | the same (R1 deletes the old sea edge when LC1 skipped it, `x' = L + 1`) | −9 … −1 |
+| C, advance | 0 | LB0, LC0, LC1* | crosses `U`'s leading `11` blocks into `P` as `00` blocks, deletes the first wall of `U`'s first `00` block, or reaches the right sea | −14 … 0 (0 only after LC0 or LC1*) |
+| D, visit | 0 (`P` empty) | the sea | the same | −5 … −1 |
+
+So the passed units of A and B move into `U` (the unit walls right of `x'`), the right sweep crosses
+`11` blocks only in C and D, and those blocks keep their shape (`ω` of a `11` block in `U` equals `ω`
+of the `00` block it becomes in `P`). That is where a hand proof would split [hand, not yet checked case by case]:
+per-unit terms (an isolated LB1 unit goes from `ω = 4` to `2` in `U`, or is deleted; an LC1 unit's
+result keeps `ω = 4`; a skipped `00` block loses its `P` bonus; merges, when a unit's result lands
+beside the next block, are the cases to watch), the turn's local change, R1, and the two boundary
+terms (`c` and the first-wall indicator).
+
+**What is open.** (1) A hand proof of the one-cycle claim: a case split on the left sweep's units
+(LB1 singletons, LC1 pairs with their skip), the turn, and the right sweep's crossed `11` blocks, with
+`x` moving; the exhaustive check says the case table closes, not yet why each case does. (2) The
+machine side for Lean: the left/right sweep lemmas over a block list (§15's table at the cell level),
+the start-up (any configuration reaches an `Inv` cycle start, halts, or enters `N` within a few
+steps), and the exit (an empty interior at a cycle start is in §13's `N`). With those, `reaches_all`
+is a well-founded induction on `(Φ, σ)`.
