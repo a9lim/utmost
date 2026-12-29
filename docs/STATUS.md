@@ -192,7 +192,7 @@ finite tape. It rests on `propext` and `Quot.sound`.
     [`4x2-enumeration.md`](../decidability/targets/4x2-enumeration.md)).
   - `M4N2Class` states the class theorem outright once no hole is left.
 
-### Holes closed since the last fold-in: 183 of 282
+### Holes closed since the last fold-in: 186 of 282
 
 Each batch is an emitted library, gitignored under `lean/Generated/`, and
 checked on the Mac by `lake build <Batch>`. Every `_decided` theorem in it
@@ -216,23 +216,24 @@ rests on `propext` and `Quot.sound`. Its machines are listed in
 | `HaltersBatch` | 4 | H3 by a rank with an exempt frontier; H1, H2 and H4 halt from everywhere, by hand | [`4x2-halters.md`](../decidability/targets/4x2-halters.md), [`4x2-h1.md`](../decidability/targets/4x2-h1.md), [`4x2-h2.md`](../decidability/targets/4x2-h2.md), [`4x2-h4.md`](../decidability/targets/4x2-h4.md) |
 | `BounceBatch` | 4 | Side automata that read alternating stretches | [`4x2-bounce.md`](../decidability/targets/4x2-bounce.md) |
 | `ExtentSegBatch` | 1 | Run classes that see the near run's parity | [`4x2-twoseg.md`](../decidability/targets/4x2-twoseg.md) |
+| `MoversBatch` | 3 | The three period-2 defect movers, by ordinary ranks over side automata that remember the last few tokens of each half-tape (runs and gaps by length class, older ones by parity) | [`4x2-movers2.md`](../decidability/targets/4x2-movers2.md) |
 | `FrontierBatch` | 1 | H5: a rank one of whose levels is the binary counter the machine runs, read by side automata that parse its digits | [`4x2-frontier.md`](../decidability/targets/4x2-frontier.md) |
 | jobe | 3 | The restored search; certificates in `~/scratch/utmost-old/oldrank-certs.txt` | [`4x2-neither.md`](../decidability/targets/4x2-neither.md) |
 
-The batches overlap: the 207 rows of the batch TSVs cover 180 distinct
-holes, and the three from jobe make 183. The fold-in on jobe waits for the
+The batches overlap: the 210 rows of the batch TSVs cover 183 distinct
+holes, and the three from jobe make 186. The fold-in on jobe waits for the
 next free stretch there.
 
-### The 99 left (`data/4x2-holes-left.tsv`)
+### The 96 left (`data/4x2-holes-left.tsv`)
 
-By group (`4x2-holes-groups.tsv`) they are N 35, AT 39, A 14 and T 11.
+By group (`4x2-holes-groups.tsv`) they are N 32, AT 39, A 14 and T 11.
 
 - **Only the frontier** ([`4x2-aside2.md`](../decidability/targets/4x2-aside2.md),
   [`4x2-flat.md`](../decidability/targets/4x2-flat.md)).
-  - On 73 holes, a rank goes through over the machine's `evtc` closed set
+  - On 70 holes, a rank goes through over the machine's `evtc` closed set
     once the configurations at one or both ends of the tape are exempt
     (`machineDecidedBy_of_rank_exempt`). That is 41 of the 53 A and AT
-    holes, 22 N and T holes, and 10 of the 11 holes left with no `evtc`
+    holes, 19 N and T holes, and 10 of the 11 holes left with no `evtc`
     closed set. Per machine: `4x2-aside-exempt.tsv`, `4x2-nt-exempt.tsv` and
     `4x2-noclosed-exempt.tsv`.
   - What is missing there is the hypothesis `hE` alone: the frontier is
@@ -308,13 +309,10 @@ By group (`4x2-holes-groups.tsv`) they are N 35, AT 39, A 14 and T 11.
     finds a first counter level. The next level's LP doesn't round to
     integers, and the MILP fallback ran out of memory.
   - The four holes `1LA0LB_?LC0RD_?LA---_0RB1RD` run nested counters.
-- **Bouncers and defect movers.**
-  - The clean bouncer `0LB---_0LC0RD_1LD1LB_1RB1LA` reads as domains of
-    `1010…`. A walls measure has to tolerate the two walls that each
-    left-end turn makes ([`4x2-bounce.md`](../decidability/targets/4x2-bounce.md),
-    [`4x2-guess.md`](../decidability/targets/4x2-guess.md)).
-  - The three period-2 defect movers rank once a frontier is exempt
-    ([`4x2-movers.md`](../decidability/targets/4x2-movers.md)).
+- **The clean bouncer** `0LB---_0LC0RD_1LD1LB_1RB1LA` reads as domains of
+  `1010…`. A walls measure has to tolerate the two walls that each left-end
+  turn makes ([`4x2-bounce.md`](../decidability/targets/4x2-bounce.md),
+  [`4x2-guess.md`](../decidability/targets/4x2-guess.md)).
 - **One halter left: H6**
   ([`4x2-halters.md`](../decidability/targets/4x2-halters.md),
   [`4x2-counters2.md`](../decidability/targets/4x2-counters2.md)).
