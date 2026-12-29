@@ -585,8 +585,13 @@ By group (`4x2-holes-groups.tsv`) they are N 14, AT 35, A 11 and T 8.
   abstracted configuration halts or follows an edge, all reach stop). On
   T26's visit graph (8 nodes, 36 edges) it finds `gaps + 3·cells +
   bonus(first gap)` in 1 ms, checked in 0.31 s (`lean/Term/T26Visit.lean`);
-  the lemma that T26's cases are instances of the edges is what's left
-  for a first automatic `hE`. `utmost srs` searches matrix interpretations
+  T26's `hE` now comes from that certificate (`Ltg.ind`, with one
+  `ltg_edge` line per edge in its abstraction lemma), replacing the hand
+  measure at about the same size and kernel cost; what the certificate
+  saves is finding the measure. On open holes the expensive part is the
+  visit map itself: its rewrite shapes keep multiplying with word length
+  (#8: 8 at 10 cells, 23 at 12), so a graph waits until the map is
+  written as a recursion. `utmost srs` searches matrix interpretations
   of string rewriting systems. On the macro side, `Utmost.Macro` checks
   symbolic rules (cells and runs `(u)^e` with affine exponents, tails
   arbitrary or blank) by one `decide +kernel` under one soundness theorem,
