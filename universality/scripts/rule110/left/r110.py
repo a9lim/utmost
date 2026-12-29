@@ -123,3 +123,25 @@ def patches(s, lo, hi, minrun=8):
             out.append((i, j + 14, ph[i]))
         i = j + 1
     return out
+
+
+# Cook 2004 Fig. 5 gliders, as the word w that ES*k + w + ES*k (ES-phase
+# ether on both sides) evolves into (found by gliders.py; width with Cook's
+# sign, period (t, x)).  The same glider can be inserted in ether of any
+# phase at a position where the next 14 cells read ES.
+GLIDERS = {
+    'A': '000000',          # width 6, (3, 2)
+    'A3': '0001',           # width 4
+    'A4': '0000000101',     # width 10
+    'B': '00000011',        # width 8, (4, -2)
+    'Bbar': '00001010',     # width 8, (12, -6)
+    'C1': '000000000',      # width 9, (7, 0)
+    'C2': '000',            # width 3
+    'C3': '00000000000',    # width 11
+    'D1': '00000000011',    # width 11, (10, 2)
+    'D2': '00010',          # width 5
+    'E': '00000',           # width 5, (15, -4)  (E^1)
+    'Ebar': '0000000',      # width 7, (30, -8)
+    'F': '0',               # width 1, (36, -4)
+    'G': '0000000000',      # width 10, (42, -14)
+}
