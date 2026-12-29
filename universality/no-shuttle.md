@@ -265,3 +265,43 @@ a background that encodes *nothing*. No known weak or semi-weak machine has
 one. Watanabe's `(7, 3)` (1972, 21 rules) is the one candidate whose
 background I could not see; Neary and Woods could not find its details
 either (`8x3.md` §6).
+
+## 6. The Rule 110 route cell by cell [hand]
+
+§2 priced the route at about 35 entries. Here the open cells are checked
+against the most generous version: the best known cores, **one** register
+per side at the cheapest layout, no charge for the drift, no halt. Every
+cell still fails, by letters or by states.
+
+Two facts about a supply register next to a CA region, used throughout:
+
+- **Delivery.** The supply bit must be at the boundary when the update
+  reaches it. If the pass that integrates the register runs *inward* (from
+  the blank toward the region, as `PQ54`'s `A B` do), its parity arrives at
+  the boundary as the state, which is exactly the "old value of the cell to
+  the right" that Neary–Woods's leftward update carries. So on the program
+  side the register costs an inward integrator (2 states) and an outward
+  passer (1 state), ais523's three roles, with the integrator's two states
+  turning into the updater's two states at the boundary. On the other side
+  the update reaches the boundary going outward, before the register is
+  integrated, so the bit arrives half a round late and has to be parked in
+  a cell for the next round (the integrator writes it as it leaves).
+- **The role switch needs a letter.** The updater is Rule 110's transducer
+  and the integrator is XOR; they differ on the same letters, so a state
+  that does both needs the register's cells in letters of their own, and
+  two states that do one each need a separator to switch at. Either way the
+  register costs at least one letter beyond the CA's, and two if it is to
+  share states.
+
+| cell | core | one register per side | count | verdict |
+|---|---|---|---|---|
+| `(4, 4)` | Cook's `(4, 3)` uses `0 1` and a marker; any core has `0 1` and the blank | shared states need 2 more letters, separate states need a separator and 2 + 2 + 1 roles | 5 letters, or 5 states, for one side | dead |
+| `(3, 7)` | `U3,3`: 3 letters | 2 letters per side, disjoint because the two outward passes move in opposite directions on them | 3 + 1 + 2 + 2 = 8 letters | dead (`(3, 8)` before drift and halt) |
+| `(2, 12)` | `U2,4`: 4 letters | with 2 states a register needs out-forms and in-forms of both bits (the same two states go out and come back), 4 letters, and the two sides cannot share them | 4 + 1 + 4 + 4 = 13 letters | dead |
+| `(12, 2)` | `U6,2`: 6 states, cells as bit pairs | the register self-delimiting in pairs, about 4 states (`register-transfer.md` §6), times two sides | 6 + 8 = 14 states | dead |
+| `(7, 3)` | Cook's `(4, 3)` or `(7, 2)`: 4–7 states on `0 1` (and `_`) | no third letter left for register cells, so each side's roles (integrator 2, passer 1) are states of their own, switched at a blank pattern that needs a look state | 4 + 2 × 3 = 10 states | dead |
+
+The other cellular automata do worse: the smallest known ones that are
+universal from a quiescent background (Lindgren and Nordahl's 9 and 13
+states at radius 1) simulate a fixed universal machine, so a sweep through
+them costs more than that machine. **[dead]** for every open cell.
