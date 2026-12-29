@@ -242,6 +242,9 @@ catches encoding edge cases early.
 - [`rule110-tag.md`](rule110-tag.md) — The swap layout's hard-wired tag
   route: crossing is a two-state transducer, `F` writes give one lasting
   symbol (unary), and no read from the left deletes a character.
+- [`rule110-blank.md`](rule110-blank.md) — No blank source ahead of a
+  trailing gun: `F`s drift into the gun, and an `E`-family source must
+  divide its `B`s by about 30.
 - [`rule110-cavity.md`](rule110-cavity.md) — The two-gun cavity is a
   frozen counter, not a delay line, and each gun's own streams shield it,
   so it has no port; junk ahead can move a live gun once.

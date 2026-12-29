@@ -898,6 +898,13 @@ a halt would need one more entry.
     under every `A`-family packet, so every read leaves a remnant. What's
     left is spacing: X crossings keep it exactly and `F` writes record
     timing in it, but reading it needs composite chemistry.
+  - The swap layout's right end has no blank source in the clean model
+    ([`rule110-blank.md`](../universality/rule110-blank.md)). In the gun's
+    frame an `F` drifts toward the gun and kills it, and no `X + B`
+    outcome makes one. An `E`-family blank source fed by `B`s that doesn't
+    back into the gun must eat at least about 30 `B`s per blank, the
+    `B`-side mirror of the period-3 barrier, and the catalog's absorbers
+    all close on the gun.
   - No full impossibility: the clean glider model is a signal machine, and
     those are universal from finite configurations. Conditional: if clean
     gliders on ether with a null front and no gun collide only finitely
