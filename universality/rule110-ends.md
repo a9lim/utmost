@@ -48,3 +48,51 @@ halts exactly in the first round whose row satisfies `eventD` (12,416 +
 6,308 halts, 3,964 + 1,884 that run 60 rounds clean). `rand122.py`: 300
 random rows of 3 to 80 cells, 200 rounds, no disagreement. All 24 entries
 are read.
+
+### 2. `(2, 12)`: the base fits in 16, the read does not fit at all **[hand]**
+
+**A 16-entry Rule 110 at `(2, 8)`, no halt (on paper, not yet simulated).**
+With two states the pass can carry one bit, so the context has to come from
+the walk home. Unshifted rows (cell `i` stays at tape cell `i`, the row
+grows one cell left a round, the wall is fixed):
+
+- rest forms `r(x_i, x_{i+1})` (4 symbols), written forms `w(y)` (2), a
+  fixed wall symbol `W` (the wall's rest form, always `(1, 0)`), blank;
+- pass, state = `x_{i-1}`: `(s, r(c, r)) = w(rule(s, c, r)) R c` (8 entries);
+- walk home, state = `y_{i+1}`: `(β, w(v)) = r(v, β) L v` (4);
+- left end, state = the new row's first cell `v`: `(v, 0) = w(v) R A`,
+  which is also the next pass's first step (`rule(0, 0, v) = v`) (2);
+- wall: `(s, W) = W L B` (2): `W`'s value never changes and the walk
+  starts with `β = 1`.
+
+That is the whole budget of `(2, 8)`. So the simulation is cheap at two
+states; what fails is the read.
+
+**Why `eventD` can't be read on this base, at any `n`.** Every entry on a
+written form is forced by the simulation: `(A, w1) = r10 L B`,
+`(B, w1) = r11 L B`, `(A, w0) = r00 L A`, `(B, w0) = r01 L A`. A head that
+reads a `w` cell does what the walk does and moves left; so from the wall
+to the left end the walk is forced, and so is the pass on rest forms
+(both states read `r11`). The `eventD` read has to carry a flag ("the old
+row ended `0 1 1`") leftward over the new row's trailing run of `1`s, which
+is unboundedly long, to the `0` that ends it and one cell past it. Inside
+that run both states already have fixed meanings on `w1` (and on `r11` in the
+next pass), and the walk's state there is `β = 1`. The flag can't ride in
+the state, and it can't ride in a mark either: marks are written by the
+pass from local context (`x_{i-1} x_i x_{i+1}`), and "this cell is in the
+trailing run of the new row" is not local. The same holds in the mirrored
+base (computing right to left, carrying left to right) and in a shifted
+base where the pass gets `x_{i-2}` by a bounce back onto the cell it just
+wrote: there the bounce uses `B` on the written forms and the walk home uses
+`A`, so again both states are used on the run's symbols. A detector needs a
+symbol on the run's cells that one of the two states doesn't already read,
+and the pass that writes those cells can't know which cells form the run.
+
+So **[dead]** at `(2, 12)` for `eventD` with a one-sweep-each-way round,
+argued by hand. This is not a proof over all `(2, 12)` tables. A design that
+breaks it would need a third sweep, or a base whose walk home reads its
+cells in one state only, with the context brought by some other route. I
+didn't find one that costs less than it saves. Bounded reads (`run6`, `E5`,
+`E3`, depth 5–6) avoid the unbounded flag. But near the wall they need
+"pre-wall" cell symbols (two rest forms, two written forms and about six
+entries for each cell of depth), which is about 30 entries for depth 5.
