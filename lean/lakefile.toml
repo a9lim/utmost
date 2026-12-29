@@ -269,3 +269,12 @@ name = "HaltersBatch"
 # `decidability/docket4x2/segcert.py --emit` writes. Not a default target.
 [[lean_lib]]
 name = "ExtentSegBatch"
+
+# The movers of `decidability/data/4x2-movers-certs.txt` (the three period-2 defect movers of
+# `decidability/targets/4x2-movers.md`), each with a closed set and an ordinary rank
+# (`Utmost/Rank.lean`) over side automata that remember the last few runs and gaps of the
+# half-tape (`decidability/targets/4x2-movers2.md`), checked in pieces in the kernel.
+# `MoversBatch.lean` imports `Generated.M4N2Movers`, which `utmost rank 4 2 --certs ...
+# --split-out ... --lean Generated.M4N2Movers --lean-root lean` writes. Not a default target.
+[[lean_lib]]
+name = "MoversBatch"

@@ -92,3 +92,40 @@ scratch). The weighted count of odd runs pushed out of the memory is the
 
 So M4' is an ordinary `machineDecidedBy_of_rank`, no `hE`. What the side
 automata had to see was the parity of the runs the carry hands across the head.
+
+### 3. All three movers decided: `MoversBatch` [ran, lean]
+
+Smaller token memories do as well for the sweep (it does not need the `deep`
+level to exist; its own levels are richer), and M3' and M5' rank the same way:
+
+| machine | memory `KL.EL.GL / KR.ER.GR` | token states | levels | certificate |
+|---|---|---|---|---|
+| M3' `---0LB_1RC1LD_1LA0RB_1RC1LC` | `3.1.1 / 3.1.1` | 25 x 25 | 37 | 254 KB |
+| M4' `0LA1LB_1RC1LA_1RD0RB_1LB---` | `3.1.0 / 3.1.1` (left times M4's run-parity set) | 24 x 25 | 47 | 231 KB |
+| M5' `0LA1LB_1RC1LA_1RD0RB_1RA---` | `4.1.0 / 3.1.0` (left times M5's run-parity set) | 32 x 17 | 51 | 231 KB |
+
+(`K` tokens remembered, the nearest `E` exactly, gaps `G` or more tokens out
+forgotten.) Smaller memories that fail: M4' `3.1.1 / 2.1.-` (97 left), `4.1.1
+/ 2.1.1` (119), `2.1.- / 2.1.-` (68); M5' `3.1.0 / 3.1.1` (82), `4.1.0 /
+2.1.1` (120); M3' `3.1.0 / 3.1.1` (23). Larger ones that also rank: M4'
+`4.1.- / 3.1.-` (102 levels, 3.4 MB), M5' `4.1.- / 3.1.-` (86, 3.5 MB), M3'
+`3.2.- / 3.2.-` (38, 1.6 MB).
+
+- `../docket4x2/tokens.py OUT` rebuilds `../data/4x2-movers-certs.txt` bit for
+  bit in 16 s (one thread; `UTMOST` names the binary). `utmost rank 4 2 --from
+  <list> --certs ../data/4x2-movers-certs.txt --no-search` checks all three in
+  Rust.
+- All three are their orbit's Rust-least table (`canon.py`), so the class run
+  uses the certificates; codes 70621462, 673844419, 673844470, as in
+  `../data/4x2-holes.tsv`. None is in another `4x2-*-proved.tsv`.
+- Lean: Lake target `MoversBatch` (`lean/MoversBatch.lean`), modules
+  `Generated.M4N2Movers.Split*` written by `--split-out
+  ../data/4x2-movers-proved.tsv --lean Generated.M4N2Movers --lean-root lean`.
+  `lake build MoversBatch` from an empty `.lake` (the `Utmost` modules
+  included): 33 jobs, 64 s wall, 249 s CPU, largest process 3.6 GB resident.
+  Each `decided` is an ordinary `machineDecidedBy_of_rank` on `[propext,
+  Quot.sound]`.
+
+So the frontier exemption and `hE` were not needed for these three: the
+visits that grow with the start are paid for by a rank once the side automata
+see the token parities. 96 holes left after these three.
