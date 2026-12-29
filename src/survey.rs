@@ -83,16 +83,34 @@ pub fn halt_reachable_states(table: &Table) -> u32 {
     }
 }
 
+/// The most cells a [`Start`] holds (`utmost closed --start`); independent of [`MAX_SPAN`],
+/// which bounds the survey's windows.
+pub const MAX_START_SPAN: usize = 64;
+
 /// One start configuration.
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
 pub struct Start {
     pub state: u8,
     pub head: u8,
     pub span: u8,
-    pub cells: [u8; MAX_SPAN],
+    pub cells: [u8; MAX_START_SPAN],
 }
 
+const _: () = assert!(MAX_START_SPAN >= MAX_SPAN);
+
 impl Start {
+    /// A survey window's start: the first `span` of `cells`, head at `head`.
+    pub fn from_window(state: u8, head: usize, span: usize, cells: &[u8; MAX_SPAN]) -> Start {
+        let mut all = [0; MAX_START_SPAN];
+        all[..MAX_SPAN].copy_from_slice(cells);
+        Start {
+            state,
+            head: head as u8,
+            span: span as u8,
+            cells: all,
+        }
+    }
+
     /// Parse the format [`Start::format`] writes, e.g. `B:01[2]0`.
     pub fn parse(text: &str) -> Option<Start> {
         let (state, rest) = text.split_once(':')?;
@@ -106,7 +124,7 @@ impl Start {
             state: state - b'A',
             head: 0,
             span: 0,
-            cells: [0; MAX_SPAN],
+            cells: [0; MAX_START_SPAN],
         };
         let mut head = None;
         let mut bracket = false;
@@ -117,7 +135,7 @@ impl Start {
                 _ => {
                     let c = ch.to_digit(36)? as u8;
                     let i = start.span as usize;
-                    if i >= MAX_SPAN || bracket && head.is_some() {
+                    if i >= MAX_START_SPAN || bracket && head.is_some() {
                         return None;
                     }
                     if bracket {
@@ -928,12 +946,8 @@ impl Surveyor {
                                     }
                                     if k > stats.max_halt {
                                         stats.max_halt = k;
-                                        stats.worst_halt = Some(Start {
-                                            state,
-                                            head: head as u8,
-                                            span: span as u8,
-                                            cells,
-                                        });
+                                        stats.worst_halt =
+                                            Some(Start::from_window(state, head, span, &cells));
                                     }
                                 }
                                 Verdict::NoHaltReachable => stats.no_halt_reachable += 1,
@@ -944,12 +958,8 @@ impl Surveyor {
                                     stats.unresolved += 1;
                                     stats.unresolved_by_span[span] += 1;
                                     if stats.first_unresolved.is_none() {
-                                        stats.first_unresolved = Some(Start {
-                                            state,
-                                            head: head as u8,
-                                            span: span as u8,
-                                            cells,
-                                        });
+                                        stats.first_unresolved =
+                                            Some(Start::from_window(state, head, span, &cells));
                                     }
                                 }
                             }

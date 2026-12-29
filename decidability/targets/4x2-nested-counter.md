@@ -230,3 +230,77 @@ axioms `[propext, Quot.sound]`, Lake target `NestedBatch` (row in
 frontier turn, AT1's zigzags), so `NestedShift` doesn't apply as is; the counts from `1^n` (§4)
 grow like `2n` for AT1 and `6^{n/6}` for AT2. A run-length form and a consult like §6's would be
 the next step for each.
+
+## 8. AT1 and AT2: consults in flight
+
+`nested2/dvmap.py` runs one D-to-D frontier cycle for any member (`dv`), with the walks inside it.
+Every word of up to 12 cells terminates under AT1 and AT2 (8,191 words each; the same split,
+3,735 closed and 4,456 halting; at most 18 frontier visits for AT1 and 97 for AT2) [ran]. A
+frontier cycle of AT1 or AT2 can hold several walks (the sweep restarts the walk at a `0 0`), so
+the A member's D-to-D rule has no direct analogue; from `1^9 0 0`, AT2's cycles hold 1–5 walks and
+AT1's 1–9. Two Gemini consults (same shape as §6: find a macro rule, then a termination proof)
+were started on 2026-12-29 with prompts in the session scratchpad.
+
+## 9. AT2 does not settle: a translated cycler (neon) [ran]
+
+The AT2 consult (`nested2/consult-neon-at2.md`) found that `hE` is false for AT2.
+`CORE = 1^6 0^7 1 0^3 1 0^2 1^3` (23 cells). From D on the blank right of `u ++ CORE`, for any `u`,
+AT2 reaches `u ++ 0^3 1^17 ++ CORE` with D on the blank to its right after 976 steps (10 frontier
+visits), never reading left of `CORE`. Checked here by direct simulation, for four prefixes and for
+five consecutive cycles from `CORE`. The shortest words that reach it are 14 cells from D
+(`11111100000011`, `11111100110001`) and 13 from A [read]; my exhaustive check (§8) stopped at 12.
+
+neon's other results [read; the checks marked ran were repeated here]:
+- **Walk to walk.** The macro rule goes walk to walk, with a D turnaround (`0 0 → 0 1`) at the
+  frontier or mid-tape.
+- **`T = 00100` is neutral.** `dv(w ++ T) = dv(w) ++ T` [ran, 1,500 random words].
+- **`G = 00 1^7 00` divides by six.** `dv^6(w ++ G) = dv(w) ++ G ++ T^2` [ran, 1,500 words]. The
+  general lemma is `dv(w ++ 0 0 1 0^m) = dv(w) ++ 0 0 1^{m-1} 0 0`, and it explains the `6^{n/6}`
+  counts from `1^n 0 0`.
+- **Orbits that are not translated cyclers.** `CORE ++ G^d` diverges while growing in `d + 1`
+  zones (CORE ++ G: 180 visits without settling [ran]).
+- **A proposed closed set.** neon proposes `D:.*CORE(T|G)*[0]` as a non-halting regular set to add
+  to the closed set. Its conjecture [open]: under the frontier map with trailing `T`/`G` stripped,
+  every word reaches halt, closed, or `.*CORE`. It tested every word of up to 20 cells and 200k
+  random words.
+
+So AT2 needs a new certificate: a closed set that includes the cycler family (and the `G`
+orbits, which no translated-cycler rule covers), then a rank or a proof over it.
+
+**Toward a closed set for AT2** [ran]:
+
+- **The families meet neon's regular set once per period, not at every frontier visit.** From
+  `CORE` and from `CORE ++ T`, the word matches `.*CORE(T|G)*` at visits 10, 20, 30, …; from
+  `CORE ++ G`, at 60, 120, 180; from `CORE ++ G ++ G`, at 360, 720. So a closed set has to carry
+  every configuration of each period. That includes the walked and swept forms of each `T` block
+  and the six phases of each `G` block (a mixed-radix clock over the `G`s).
+- **Evtc plus the cycler's literal orbit.** That is
+  `triage/addtc.py 1LA0LB_1LC0RD_0LA---_0RB1RD OUT 'D:11111100000001000100111[0]'` (on main), giving
+  977 patterns with only a blank tail. Over it, `utmost rank --sweep --closed @OUT --exempt
+  'ABCD:.*[0]'` left 231,854 class transitions at a 150 s limit: the literal orbit makes the side
+  automata large.
+- **The learner.** `utmost closed SPEC --start 'D:11111100000001000100111[0]'` finds a closed set
+  over 5 × 5 side states (200 classes, 77 marked) containing that start. Its `--start` rejects
+  the 28-cell `CORE ++ T` and longer starts, so I haven't checked whether the learnt set also
+  covers the `T` and `G` tails.
+
+**AT2 is back in an `hE` group, over a bigger closed set** [ran]:
+
+- **The learner on long starts.** `utmost closed --start` now takes starts of up to 64 cells
+  (`Start` has its own `MAX_START_SPAN`, apart from the survey's `MAX_SPAN = 24`). From
+  `D:CORE[0]`, `D:CORE 00100[0]` and `D:CORE 00111111100[0]` it learns the same closed set: window
+  local closure, 5 × 5 side states, tables `[0,1,2,3,0,4,2,3,4,4]` /
+  `[0,1,2,3,0,1,2,3,4,4]`, mask `0x7bc0a281ce03c0a7bc0e7bc0a281ce7bc0a7bdce`.
+- **A new rank option.** `utmost rank --closed-start CONFIG` unions that learnt set into the
+  `--closed` patterns.
+- **The exempt rank.** `utmost rank 1LA0LB_1LC0RD_0LA---_0RB1RD --sweep --closed 'A:[0].*'
+  --closed-start 'D:11111100000001000100111[0]' --exempt 'ABCD:.*[0]'` finds one: 4 levels,
+  dimensions `[1,2,2,3]`, 0.01 s, sides 6 × 5. Its audit passes to span 16
+  (`--max-span 16 --max-steps 200000`). All 131,072 exempt starts halt (93,477, slowest 17,180
+  steps) or enter the set (37,595, longest 7,043 steps).
+- **Without the exemption** there is no rank: 6 class transitions are left with `--sweep` (420 s
+  limit, the search ended early), and 43 without `--sweep`.
+- **What's open.** `hE'`: every right-frontier configuration halts or enters
+  `A:[0].* ∪ closure(D:CORE[0])`. That should be easier than neon's conjecture, since the learnt
+  set over-approximates the cycler family (it holds the `T` and `G` tails). A Lean certificate
+  would come from the same command with `--lean`.

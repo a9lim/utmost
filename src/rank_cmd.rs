@@ -314,7 +314,9 @@ takes the closed set over the product of its side automata and those of the
 pattern, with nothing more marked: the rank reads the tape through both, and
 the certificate is an ordinary one. --closed (one machine only, may be
 repeated) gives the closed set itself, the union of the patterns, in place of
-the searched ones; it has to pass its check. With one machine, --certs-out appends its
+the searched ones; it has to pass its check. --closed-start CONFIG (one machine
+only, may be repeated) adds the least local closed set containing CONFIG, as
+`utmost closed --start` finds it. With one machine, --certs-out appends its
 certificate, if a rank is found, in the format --certs reads. For a class, do
 so for every machine with a halting transition (every K-th with --sample, the
 I-th of K parts with --slice) and report the counts; --out lists the machines
@@ -428,6 +430,7 @@ pub fn run(args: &[String]) -> Result<(), String> {
     let mut exempt: Vec<String> = Vec::new();
     let mut refine: Vec<String> = Vec::new();
     let mut closed: Vec<String> = Vec::new();
+    let mut closed_starts: Vec<String> = Vec::new();
     let mut time_limit: Option<f64> = None;
     let mut split_out: Option<String> = None;
     while i < args.len() {
@@ -492,6 +495,7 @@ pub fn run(args: &[String]) -> Result<(), String> {
                 }
                 None => closed.push(val.clone()),
             },
+            "--closed-start" => closed_starts.push(val.clone()),
             "--time-limit" => {
                 time_limit = Some(
                     val.parse::<f64>()
@@ -545,11 +549,12 @@ pub fn run(args: &[String]) -> Result<(), String> {
                 exempt: &exempt,
                 refine: &refine,
                 closed: &closed,
+                closed_starts: &closed_starts,
                 certs_out: certs_out.as_deref(),
             },
         );
     }
-    if !exempt.is_empty() || !refine.is_empty() || !closed.is_empty() {
+    if !exempt.is_empty() || !refine.is_empty() || !closed.is_empty() || !closed_starts.is_empty() {
         return Err("--exempt goes with one machine".into());
     }
     if split_out.is_some() && (lean.is_none() || lean_root.is_none() || cert_files.is_empty()) {
@@ -1189,6 +1194,7 @@ struct OneOutput<'a> {
     exempt: &'a [String],
     refine: &'a [String],
     closed: &'a [String],
+    closed_starts: &'a [String],
     certs_out: Option<&'a str>,
 }
 
@@ -1205,6 +1211,7 @@ fn one(
         exempt,
         refine,
         closed,
+        closed_starts,
         certs_out,
     } = out;
     let machine = table.to_machine();
@@ -1264,7 +1271,21 @@ fn one(
             Some(r) => decide::union(&r, &sides),
         });
     }
-    let closed_given = pattern::parse_all(table.m as usize, table.n as usize, closed)?;
+    let mut closed_given = pattern::parse_all(table.m as usize, table.n as usize, closed)?;
+    // `--closed-start` adds, for each start, the least local closed set containing it
+    // (window 1 to 8, the first that holds no halting class), as `utmost closed` finds.
+    for text in closed_starts {
+        let st = crate::survey::Start::parse(text)
+            .ok_or_else(|| format!("--closed-start: cannot read '{text}'"))?;
+        let cells = &st.cells[..st.span as usize];
+        let c = (1..=8)
+            .find_map(|w| Mitm::local_closure(table, st.state as usize, cells, st.head as usize, w))
+            .ok_or_else(|| format!("--closed-start: no local closed set contains {text}"))?;
+        closed_given = Some(match closed_given {
+            None => c,
+            Some(g) => decide::union(&g, &c),
+        });
+    }
     if let Some(c) = &closed_given {
         if !c.check(table) {
             return Err(format!(
