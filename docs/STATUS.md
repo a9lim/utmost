@@ -687,8 +687,15 @@ By group (`4x2-holes-groups.tsv`) they are N 14, AT 35, A 11 and T 8.
      `1LB---_1LC0RC_0RD0LA_0RB1RB` is closed there too, needing no length
      bound: its right sweep has three more tokens, and after the first
      growth a round never reads past its own first turn, so the induction
-     is on the cells not yet read. T13 has a far-end word that rises at
-     left-end visits.
+     is on the cells not yet read. T13 `0LB---_0LC0RD_1LD1LB_1RB1LA`
+     has its stopping set, the exact clean bouncer (six rows), proved
+     closed and non-halting in a scratch module
+     (`docket4x2/zigzags3/T13N.lean`); what's left is that every run halts
+     or reaches it. Both its sweeps pass through garbage, so T22's
+     locality doesn't carry; after start-up the rightmost wall inside the
+     hull never moves right and drops at least every 19 right turns, but
+     the hull's left end recedes as fast, so a proof likely needs the
+     whole sweep as one step.
   7. Block bouncers (T3, T16, T25, T26)
      ([`4x2-block-bouncers.md`](../decidability/targets/4x2-block-bouncers.md)).
      Exempting any one non-halting transition gives a rank on all four, so
