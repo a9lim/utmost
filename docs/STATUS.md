@@ -24,7 +24,7 @@ Last updated: 2026-12-28.
   `U★`, `(4, 5)` `U✓`, `(3, 8)` `U★`, `(2, 13)` `U✓`. All 138 universal
   cells of the square are Lean-verified or implied by one.
 - **Builds:**
-  - `cd lean && lake build`: 205 jobs, no Mathlib, no `sorry`.
+  - `cd lean && lake build`: 206 jobs, no Mathlib, no `sorry`.
   - `cd lean-upstream && lake exe cache get && lake build`: 2,699 jobs with
     Mathlib. This checks `(13, 2)` by its author's proof and joins `(5, 4)`
     to that proof.
@@ -603,6 +603,24 @@ By group (`4x2-holes-groups.tsv`) they are N 12, AT 35, A 10 and T 7.
     directly), and the 0-ending half by layers of abstract states with
     the induction on `|U|`, needing no lexicographic tie-break once every
     excursion is required to end strictly shorter.
+- **Step potentials** ([`4x2-steppot.md`](../decidability/targets/4x2-steppot.md)).
+  A tape read as a base-`b` number plus a state term `κ(q)·b^pos` that
+  falls at every step, found by hand on #12 and #24, is a 4-unknown LP per
+  machine (`docket4x2/steppot/survey.py`, 55 s for all;
+  `4x2-steppot-survey.tsv`). 48 of the 64 open holes have one at base 2
+  and 58 at base 2 or 3; T4, #16, #31, T11, T12 and T13 have none at any
+  base (each has a free cycle toward the heavy end, by Farkas). The
+  low-cell condition `Cond` implies one outright (base 4, weight 20 on
+  non-blanks, `κ = −8` on states left moves enter and 28 elsewhere), so
+  all 30 low-cell holes have one, and 28 more holes have one without it.
+  `lean/Utmost/StepPotential.lean` (default build, `[propext,
+  Quot.sound]`) turns a `decide`-checked integer certificate into an
+  explicit bound on the steps a run confined right of `z` spends in any
+  window, with no reasoning about infinite runs; `steppot/emit.py` writes
+  the 58 certificates. A potential only says an unsettled run drifts to
+  the light end: 37 of the 47 holes with an exempt frontier have it
+  heavy on the side opposite their frontier, #9's shape, where `hE`
+  follows once passes keep returning to a window at the heavy end.
 - **Tooling toward `hE`**
   ([`4x2-termination.md`](../decidability/targets/4x2-termination.md),
   [`4x2-macro.md`](../decidability/targets/4x2-macro.md)). Hand proofs
