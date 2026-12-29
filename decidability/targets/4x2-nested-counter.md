@@ -505,3 +505,17 @@ visits' outputs are known to end in a funnel however far they read. The lexicogr
 gives a structural handle too: on an infinite orbit every prefix eventually freezes, so the
 walk's reach moves right without bound; if the depth from the right end were also bounded, the
 window of last cells would be a finite-state system whose cycles can be enumerated.
+
+**Two probes on O1** [ran]:
+- *How soon the funnels catch an orbit.* With neon's ten universal funnels (`1^6`, `0^7 1`,
+  `0^8 1`, `0 0 1^4`, `0^6 1 0 0 1`, `0^6 1 0 0 1 1 1`, `1 0 0 0 1 0 0 1 1 1`, `(0 0 1 1 0 0 1)^2`,
+  `1 1 1 0 0 0 1 0 0 1 1 1`, `0 0 1 1 0 0 0 1 0 0 1 1 1`), every 1-ending word to 18 cells and 3,000
+  random ones of 25–150 cells either dies or ends in a funnel within 7 visits (most within 2).
+  So O1 would follow from "`F^{≤7}(w)` dies or ends in a funnel", a statement about at most seven
+  calls; it is the deep reads of those calls that resist.
+- *A visit is not a bounded-crossing transducer* [dead]. If every frontier visit crossed each cell
+  boundary a bounded number of times, `F` would be a regular function and O1 a finite automaton
+  check. On pumped words it does (`(001)^m`: 8 crossings, `(00001)^m`: 4, and `F(X B^m)` inserts a
+  fixed block per extra `B` in 773 of 774 cases tried), and on random words the peak stays at
+  22–28 for 20–320 cells. But hill-climbing finds 98 crossings at 60 cells and 76 at 120, in a
+  triangular profile (a zigzag of growing amplitude), so there is no uniform bound.
