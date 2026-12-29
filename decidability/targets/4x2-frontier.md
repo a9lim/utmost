@@ -217,12 +217,11 @@ cells read, 21 states; two on the left, 15), the same pipeline finishes:
   (`d = 4`): 10 and 48, none left. `Rank.check` passes on all 4,410.
 
 Right window 3, left 2 is the smallest that works: left 3 and right 2 leaves
-286 after the sweep with the LP stuck (the window has to be on the side the
-accumulator is read from), 3 x 3 works too (409 KB). Two on each side is the
-slack `1/3` of section 4. Reading the three cells next to the head lets the
-right reader tell `R0 0 [C0] 1 1 1` (a fresh accumulator) from the
-configurations that share its class at two cells, which is what the
-infeasible cycle merged.
+286 after the sweep with the LP stuck, 3 x 3 works too (409 KB). Two on each
+side is the slack `1/3` of section 4. Why the third right cell is the one
+that matters I have not checked; my guess is that it separates the fresh
+accumulator after a carry from the configurations that share its class at
+two cells, which the infeasible cycle of section 4 runs through.
 
 The certificate (34 levels, 279 KB) is `../data/4x2-frontier-certs.txt`;
 `../docket4x2/h5counter.py OUT` rebuilds it bit for bit in 15 s (parse
