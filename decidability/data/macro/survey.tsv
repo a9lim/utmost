@@ -1,0 +1,70 @@
+# utmost macro-graph (cell-only nodes, window 3, depth 6, at most 2000 nodes) on each hE hole of
+# 4x2-narrow-exempt.tsv (2026-12-29). closed: start nodes from the marks of the hole's Lean file (exits into
+# its closed set allowed); pattern: start nodes from the narrowest pattern text, no closed set (halt and node exits only).
+rank	machine	still_open	tier	narrowest	source	starts	nodes	edges	halt	closed	to_nodes	open	seconds	validate_failures
+1	---0LB_1RC1LC_0RD0LD_1LA1RD	True	few	B:[0]011.*	pattern	1	4	102	20	0	82	0	0.2	0
+2	1LB---_1RC0LD_1LD0RD_1LA0RC	False	few	C:.*000100[0] D:.*0000000000000000001[0]	closed	2	7	141	2	15	124	0	0.0	0
+3	---1LB_0RC1RD_1RB1RC_1LA0LD	False	few	D:.*1[0] A:[0].*	pattern	2	17	141	8	0	133	0	1.6	0
+4	1LB---_1LC0LA_1LB0RD_0RB1RC	False	few	C:.*0101[0]	closed	1	9	75	6	20	49	0	0.0	0
+5	1LA0LB_1RC0LA_0RD1RA_1RB---	True	few	B:[0].*	pattern	1	17	103	9	0	94	0	5.0	0
+6	1LA0LB_0LC---_0RA1RD_0RD0RC	False	few	A:.*00[0]	pattern	1	17	135	12	0	123	0	14.3	0
+7	---0LB_1LB0LC_1LA0RD_1RD1RC	True	few	C:.*1[0]	closed	1	9	83	2	24	57	0	0.0	0
+8	---1LB_1LC0RD_1LA0LC_1RD1RB	True	few	B:.*1[0]	pattern	1	19	161	52	0	109	0	3.0	0
+9	---1LB_1LC0RD_0LC1LA_0RB1RD	False	few	B:.*0[0]	closed	1	12	82	15	6	61	0	0.0	0
+10	0LA1LB_1RC0LA_1RB0RD_0RB---	True	few	B:[0]10.*	closed	4	5	31	1	4	26	0	0.0	0
+11	---0LB_1RC0LD_1RB0RC_0LC1LA	True	few	C:[0]000100.*	pattern	1	13	115	14	0	101	0	10.8	0
+12	0LB---_1LC0RD_1LB0LA_1LC1RB	True	few	B:.*01[0]	pattern	1	15	123	9	0	114	0	15.2	0
+13	---1LB_1LC1RD_1LD0LB_1LA0RB	True	few	D:.*010101[0]	pattern	1	15	125	45	0	80	0	0.3	0
+14	1LA0RB_1LC1RA_0LD---_0LA0LC	True	few	A:.*0000000[0] B:.*010[0] C:.*10001010101[0] D:.*0000000[0]	pattern	4	20	138	6	0	132	0	16.6	0
+15	---0LB_0LC1LC_1RD0LA_1RC0RD	True	few	A:.*0[0] B:.*1[0] C:.*0[0] D:.*0[0] C:[0]100.*	closed	1	9	127	19	39	69	0	0.0	0
+16	0LA0LB_1RB0RC_0RD---_1LA1RA	True	few	C:.*0[0] B:[0].*	closed	2	4	54	1	11	42	0	0.0	0
+17	0LB---_1LC0RD_1RD0LD_1LA0RB	True	few	D:.*0[0] A:[0]11.*	pattern	2	25	153	12	0	141	0	2.3	0
+18	---1LB_1RC0LB_0RB0LD_1LA1LD	True	few	B:[0]0.*	pattern	1	12	128	22	0	106	0	10.4	0
+19	---1LB_1RC0LB_0RB0LD_1LA0LD	True	few	B:[0]0.*	pattern	1	12	124	19	0	105	0	10.3	0
+20	---1LB_0RC1RD_1RB0LC_1LA0LD	True	few	D:.*011[0] B:[0]00.*	pattern	2	11	129	16	0	113	0	1.3	0
+21	---0LB_1RC0LD_1RB0RB_0LA1LB	True	few	B:[0]10.*	pattern	1	9	103	13	0	90	0	10.0	0
+22	1LA0LB_0LC---_1LA0RD_0RD1RC	True	growing	C:.*01[0]	pattern	1	14	142	14	0	128	0	15.2	0
+23	---0LB_1LC1RD_1RD1LD_1LA0RB	True	growing	D:.*10101[0] B:[0].*	pattern	2	16	158	20	0	138	0	0.8	0
+24	1LB---_0RC0LD_1RB0LA_0LC0RC	True	growing	C:[0]001000.*	pattern	1	9	97	2	0	95	0	9.5	0
+25	---0LB_0LC1LB_1LA0RD_1RD1RC	True	growing	C:.*1[0]	pattern	1	19	177	57	0	120	0	0.3	0
+26	0LA0LB_1LA0RC_1RD---_1RB0RD	True	growing	A:.*100[0] B:.*000[0] C:.*000[0] D:.*01010[0]	pattern	4	23	185	4	0	181	0	24.2	0
+27	0LB---_1LC1RD_1LA0RD_1RB0RC	True	growing	C:.*0[0]	pattern	1	14	156	14	0	142	0	14.1	0
+28	---1LB_1LC1RD_1RA0LD_1LA0RB	True	growing	D:.*0000000000101101010101[0] B:[0]110111111.*	pattern	2	6	108	13	0	95	0	0.1	0
+29	---0LB_1RC0LD_0RB1RB_1LB0LA	True	growing	B:[0].*	pattern	1	11	105	15	0	90	0	7.3	0
+30	0LA0LB_1RB0RC_0RD---_1LA0RB	True	growing	C:.*0[0] B:[0].*	pattern	2	16	208	11	0	197	0	12.9	0
+31	0LA0RB_1RA0LC_1LD---_1LB0LD	True	growing	B:[0]10.*	pattern	1	11	141	5	0	136	0	4.2	0
+32	---1LB_1RC1LC_0LA1RD_1RB0RB	False	growing	B:.*110110110111[0]	closed	1	10	176	40	19	117	0	0.0	0
+33	---1LB_1LA1LC_1RD0LC_0RC0LA	True	growing	C:[0]0.*	pattern	1	12	140	25	0	115	0	10.0	0
+34	---1LB_1LC1RD_1RD0LD_1LA0RB	True	growing	D:.*10101[0] B:[0].*	closed	1	3	77	3	20	54	0	0.0	0
+35	0LB---_1LC1LB_1RD1LA_1RB0RD	False	growing	B:.*00000001[0]	closed	1	5	85	2	9	74	0	0.0	0
+36	---0LB_1RC1LD_1LA0RD_1RC1RA	True	growing	C:.*1[0] D:[0]1.*	pattern	2	8	118	18	0	100	0	0.7	0
+37	---0LB_1RB0RC_1LD1RC_0LB0LA	False	growing	C:.*[0]	closed	1	2	50	7	0	43	0	0.0	0
+38	---1LB_1RC0LD_0RB0LD_1LA0LB	True	growing	B:[0]00.*	pattern	1	9	111	17	0	94	0	10.3	0
+39	1LB---_0LC0LB_0RD1RA_1RC1RD	True	growing	B:[0]010.*	pattern	1	18	166	7	0	159	0	5.1	0
+40	1LB---_0LC1LC_1RD0LA_0RC0RD	True	growing	C:[0].*	pattern	1	12	144	9	0	135	0	11.5	0
+41	1LA0LB_0LC0RD_1LA---_0RB1RD	False	growing	B:.*000[0]	closed	4	5	37	1	2	34	0	0.0	0
+42	0LB---_0RC0LD_1RB0LA_1LB0LC	True	growing	C:[0]00.*	pattern	1	10	146	5	0	141	0	13.8	0
+43	---1LB_0LA1RC_1RD0LC_0RC1LA	True	long	C:[0]000.*	pattern	1	8	124	12	0	112	0	12.9	0
+44	0LA1LB_1LA0RC_0RD1RC_0RB---	True	long	B:.*00[0]	pattern	1	16	194	13	0	181	0	20.6	0
+45	0LB---_1LC0RD_1RB0LD_1RB0RA	False	long	A:.*0110100[0]	closed	4	4	26	2	3	21	0	0.0	0
+46	0LB---_1LC0RD_1RB0LD_1RB1LA	False	long	B:.*0010100101[0]	closed	4	4	28	3	3	22	0	0.0	0
+47	0LB---_1LC0RD_1LD0LD_1RB1LA	False	long	B:.*0100101[0]	closed	4	4	24	3	5	16	0	0.0	0
+48	0LA1RB_1LC1RC_1RD0LC_0RA---	True	long	C:[0]000.*	pattern	1	8	90	5	0	85	0	0.6	0
+49	0LB---_0RC1LC_1RD1LD_1LA0RD	True	long	D:.*000[0]	pattern	1	12	168	7	0	161	0	3.7	0
+50	0LB---_1RC1LC_1RD0LD_1LA0RD	True	long	D:.*00[0] A:[0]00000000000000000000000.*	pattern	2	20	146	9	0	137	0	4.9	0
+51	---0LB_1RC1LD_1LA0RB_1RC0LC	False	long	B:.*11010110[0]	closed	4	4	32	1	5	26	0	0.0	0
+52	0LA1LB_1RC0LA_0LA0RD_1RB---	False	long	B:[0]1.*	closed	4	5	33	1	5	27	0	0.0	0
+53	0LB---_0RC0LC_1LA0RD_1LB1RD	True	long	D:.*001[0]	pattern	1	11	151	9	0	142	0	5.9	0
+54	0LB---_0LC1LA_1RD0LA_0RC0RD	True	long	A:[0]100.*	pattern	1	14	150	12	0	138	0	9.9	0
+55	1LA0LB_0LC0RD_0RA---_0RB1RD	True	long	A:.*0010[0]	pattern	1	14	126	6	0	120	0	12.7	0
+56	---0LB_1RB0RC_0RA0LD_1LC1LD	True	long	B:[0]0101.*	pattern	1	14	126	20	0	106	0	5.0	0
+57	0LB---_1LC1RB_0RD0LD_1LA0RB	True	long	B:.*001[0]	pattern	1	16	150	9	0	141	0	1.7	0
+58	---1LB_1LB0LC_1LA0RD_1RC1RD	False	long	C:.*1011[0]	closed	1	8	186	49	24	113	0	0.0	0
+59	0LA1LB_1RC0LC_0LA0RD_1RB---	False	long	B:[0]10010010.*	closed	4	4	22	1	5	16	0	0.0	0
+60	1LA0LB_1LC0RD_1LA---_0RB1RD	False	long	B:.*0010[0]	closed	4	5	37	1	2	34	0	0.0	0
+61	1LA0LB_1LC0RD_0LA---_0RB1RD	True	long	B:.*0[0]	pattern	1	19	193	10	0	183	0	17.7	0
+62	0LB---_1LC0RD_0LD1LA_0RB1RB	True	long	B:.*[0]	pattern	1	11	125	13	0	112	0	4.3	0
+63	1LA1LB_0LC---_1LA0RD_0RC1RC	True	long	C:.*[0]	pattern	1	10	124	13	0	111	0	12.6	0
+64	1LB---_0RC0LD_1RB1RA_0LB0LC	False	long	A:.*101[0] B:[0]011100.*	closed	3	6	60	2	13	45	0	0.0	0
+65	0LA0LB_1LA0RC_1RD---_1RB0RB	True	long	A:.*0[0] B:.*0[0] C:.*0[0] D:.*0[0]	pattern	4	18	174	7	0	167	0	25.4	0
+66	---1LB_1RC0LD_0RB1RC_1LA0LB	True	wall	B:.*010[0].*	pattern	1	14	130	13	0	117	0	12.0	0

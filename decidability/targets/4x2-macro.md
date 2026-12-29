@@ -258,3 +258,301 @@ section 7 are the machines here it is likeliest to reach, since a rank
 over side automata is not bound by the length of the word as an extent
 walk is. `1LB---_0RC0LB_0RD1RD_1LA1RC` is in both this pass list and the N
 lane's `4x2-refine-proved.tsv`; either theorem does.
+
+---
+
+# Macro-rule tooling lane (2026-12-29)
+
+Sections 1–10 above are the walk-macro lane of 2026-12-28 (groups A and AT by
+extent walks). From here on the file is the tooling lane for layer 1 of the
+hand `hE` proofs: macro steps as rewrite rules on symbolic configurations,
+checked in Lean by reflection, inferred in Rust. The termination lane (layer
+2, `4x2-termination.md` in its worktree) builds against the format below.
+
+## Rule format
+
+Version 1, 2026-12-29. Changes get a dated note at the end of this section.
+
+### What a rule says
+
+A *symbolic configuration* is a machine state, the head's cell, and the two
+half-tapes as lists of *segments* ending in a *tail*:
+
+- a segment is one cell `a`, or a run `(u)^e`: the word `u` repeated `e`
+  times, `e` an affine expression `c + a₁x₁ + … + aₖxₖ` in natural-number
+  variables (`x`, `x+1`, `4k+2`, `2x+y+3`);
+- a tail is `…` (an arbitrary half-tape, left abstract) or `$` (blanks for
+  ever).
+
+A *rule* `LHS ⟹ RHS` says: for every value of the variables and every pair of
+tails, the machine started in `LHS` reaches `RHS` (in zero or more steps; a
+rule proved by execution always takes at least one). `LHS ⟹ halt` says it
+halts. The two sides of a rule have the same tail kinds, and a `…` tail is the
+same half-tape on both sides: the run between them never reads it. So a
+rule is a statement about a finite stretch of tape whose length depends on
+the variables, and it holds whatever lies beyond it.
+
+Side conditions are substitutions, not hypotheses: a rule for `x ≥ 1` is
+written with `x+1` where `x` was, and a rule for even `x` with `2x`. Every
+variable ranges over all of ℕ. A case split is a set of such rules whose
+substitutions cover ℕ (`x ↦ 0 | x+1`, `x ↦ 2y | 2y+1`, ...).
+
+### Text form
+
+    LEFT  q  RIGHT
+
+with the head on the first cell of `RIGHT`, both sides in tape order (left
+to right, as printed), `LEFT` starting with its tail and `RIGHT` ending with
+its tail. Cells are digits, a run is `(word)^e` (`1^x` for a one-cell word).
+State letters `A`–`Z`, written between the sides with spaces around them.
+Examples, from #34 and T26:
+
+    … 0 0  B  (0 1)^x …        ⟹   … (1 0)^x 0 0  B …     (T26's right pass, x tokens 0 1)
+    … 0 0  B  1^x …            ⟹   … 0^x 0 0  B …
+    … 0 1 1  C  1 …            ⟹   halt                    (T26's left pass on 0 1 1)
+
+`utmost macro` reads and prints this form; `#` starts a comment.
+
+### Lean (`lean/Utmost/Macro.lean`, namespace `Utmost.Macro`)
+
+- `Exp` is `⟨c, a⟩`, the value `c + Σ a[i] * ν i`; coefficient lists are
+  compared with missing entries as 0, so an `Exp` has one normal form.
+- `Seg n` is `.cell a` or `.run u e`. `Side n` is `⟨segs, free⟩`, `free` for
+  `…` and not for `$`. `SCfg m n` is `⟨q, L, R⟩`, and its denotation at
+  variables `ν` and tails `tl`, `tr` is
+  `.running q (Tape.atR (L.denote ν tl) (R.denote ν tr))`: the head on the
+  first cell of `R`. **`L` is stored nearest cell first**, like
+  `Tape.left`, and so is the word of a run on the left (the text form's
+  `(0 1)^x` on the left is `.run [1, 0] x` in Lean).
+- `Rule m n` is `⟨lhs, rhs : Option (SCfg m n)⟩` (`none` for halt), and
+  `Rule.Holds M r` is the statement above:
+  `∀ ν tl tr, Reaches M (r.lhs.denote ν tl tr) (c.denote ν tl tr)` for
+  `r.rhs = some c`, `Halts M (r.lhs.denote ν tl tr)` for `none`.
+- `checkRules M rules = true` (one `decide +kernel` per machine) gives
+  `Rule.Holds M r` for every rule in the list (`checkRules_sound`).
+
+What the termination side gets is the list of `Rule`s as data plus a proof
+of `Holds` for each. A measure over `SCfg` instances (an affine form in the
+variables, or a weighted automaton over the segments with the tails' classes
+quantified, as `Rank.check` does for single steps) can be checked against
+`r.lhs`/`r.rhs` by its own `decide`.
+
+### How a rule is proved (certificate, produced by Rust)
+
+A certificate is a list of steps run by a symbolic executor in Lean, with the
+final configuration compared to `RHS` syntactically (`Exp`s by normal form):
+
+- `micro k`: `k` machine steps. The head's cell must be explicit: a cell, the
+  first cell of a run whose exponent has constant part ≥ 1 (the run is
+  unrolled once), or a blank at a `$` end. A `…` tail is never read.
+- `unroll`/`roll` at a segment: `(u)^(e+1)` ↔ `u (u)^e` or `(u)^e u`.
+- `apply j σ`: rule `j` (earlier in the list) at the instance `σ`
+  (variables of `j` ↦ `Exp`s in the current rule's variables), matched as a
+  prefix of each side; what lies beyond the match becomes `j`'s tail.
+- `iter j`: rule `j` is a crossing `c q u … ⟹ … c x q` (the context `c`
+  behind the head restored after one copy of `u`); the head facing a run
+  `(u)^e` crosses all of it, leaving `(x)^e`. One induction lemma, proved
+  once, for each direction.
+- induction on a variable `k`: a base certificate for `k = 0` and a step
+  certificate for `k+1` in which `self σ` applies the rule itself at an
+  instance with `σ(k) = k`.
+
+This is the shape of Ligocki's proof system and of Marxen–Buntrock's
+macro machines with repetition (shift) rules, with the proofs replayed by a
+checked executor instead of trusted.
+
+### Next layer: nodes, splits and edges (planned, for coverage and `hE`)
+
+Rules alone don't give `hE`; the exempt set has to be covered and every
+continuation followed. The plan is a finite graph: *nodes* are `SCfg`
+patterns; a node's instances are split into cases (exponent substitutions
+covering ℕ; a `…` tail split into `$`, `0 …` and `1 …`); each case ends in a
+rule whose `RHS` is halt, a configuration in the closed set (for every tail
+class), or an instance of another node, given by an exponent map (affine)
+and a tail map (a fixed word put in front of the tail, or the first cell of
+a split tail taken off). Termination is then a measure that falls along
+every cycle of edges, which is the other lane's object; coverage is a check
+that the exempt classes of the `Mitm` lie inside the nodes' instances.
+
+What v1 can't say: a pass over an *arbitrary* word (T26's `rp` over any
+mix of `1` and `0 1`, #34's right pass over any number of even runs). For
+that the plan is v2: a segment `tok T X` over a token table `T` and a
+word variable `X` (a list of token indices), with a pass over it as one
+rule whose output is `tok T' X` reversed (a token homomorphism, one crossing
+rule per token with a shared context), and later a multi-mode transducer.
+
+### Changes
+
+- 2026-12-29: v1 written.
+- 2026-12-29, as built: the Lean step names are `micro k`, `reshape right op k i` (op 0
+  `(u)^(e+1) → u (u)^e`, 1 `→ (u)^e u`, 2 `u (u)^e → (u)^(e+1)`, 3 `(u)^e u → (u)^(e+1)`, at
+  segment `i` of the right or left side), `apply j σ`, `iterR j` / `iterL j` (the crossing step
+  `iter j` above, one per direction), and `self σ` inside `Cert.induct k base step`. The final
+  comparison ignores runs that are empty at every value (`dropEmpty`), so the base case of an
+  induction can leave `(u)^0` behind. The planned node layer is built for cell-only nodes
+  (`lean/Utmost/MacroGraph.lean`, log §3); its exits carry a node index, and the extras and
+  quantity maps are computed in Lean from the rules rather than written down.
+
+## Log (tooling lane)
+
+Marks: [ran], [hand], [read], [lean], [open], [dead].
+
+### 1. The checker [lean]
+
+`lean/Utmost/Macro.lean` (about 1,300 lines, no `sorry`, `checkRules_sound` on
+`[propext, Quot.sound]`): the v1 format above, a symbolic executor with
+certificate steps `micro`, `reshape`, `apply`, `iterR`/`iterL`, `self`, and
+induction on one variable. `lean/Utmost/MacroTest/T26.lean` checks six rules of
+T26 by one `decide +kernel` (0.25 s wall for the file): the two token crossings
+of the right pass (`… 0 0 B 1 …`, `… 0 0 B 0 1 …`), the crossing of `1^x` by
+`iterR` and again by induction on `x`, the crossing of `(0 1)^x`, and `A` on 1
+halting.
+
+A pitfall met on the way: a function that recurses on the second argument in
+one clause and the first in another (`eqL` as first written) is compiled by
+well-founded recursion, and `decide +kernel` then reports "did not reduce"
+with no hint of where. Every function the executor calls is structural now.
+
+### 2. Rust: `utmost macro` and `utmost macro-graph` [rust]
+
+`src/macrorule.rs` mirrors `Macro.lean`'s executor step for step (`check_rules` here passes iff
+`checkRules` passes in the kernel), and adds a prover: `drive` runs a symbolic configuration
+forward, recording the certificate and building and proving a crossing rule whenever the head
+meets a run (`iterR`/`iterL`). `prove` splits exponents (`x ↦ 0 | x+1`) and tails
+(`$ | 0 … | 1 …`) where the run depends on them. `utmost macro SPEC --from CFG --stop ANCHOR
+--lean NAME` prints the rules and a Lean module. Its T26 output
+(`lean/Utmost/MacroTest/T26gen.lean`, the right pass over `(0 1)^x 1^y` and the left pass over
+`1^x`) checks by `decide +kernel`, axioms `[propext, Quot.sound]`.
+
+**The finding: node graphs over free tails close where segment rules can't.**
+`src/macrograph.rs`. A node is a state and fixed cells around the head, each side a free tail
+or the blank end. Each case of a node (split on its tails' next cells) runs until one of:
+- it halts;
+- every instance is in the closed set (checked over all classes the free tails can take);
+- it is an instance of a node, the cells past that node's pattern going onto its tails.
+
+A pass over any token word is then a self-loop at one node, with no word variables or v2
+segments needed. Start nodes come from the exempt marks themselves: for each marked class
+tuple, the cells every half-tape of that class must start with (forced prefixes of the side
+automata).
+
+| hole | start node | window | nodes | edges | halt | closed set | to nodes | open |
+|---|---|---|---|---|---|---|---|---|
+| T26 (closed) | `… C 0 1 …` | 3 | 4 | 82 | 1 | 13 | 68 | 0 |
+| #34 (open) | `… B 0 1 1 …` | 3 | 3 | 77 | 3 | 20 | 54 | 0 |
+| #34 | | 5 | 5 | 91 | 3 | 24 | 64 | 0 |
+
+`--validate 3000`: for 3,000 random instances of every node, exactly one case matches, and the
+concrete run does what its exit says (closed set by direct automaton evaluation). 0 failures
+on both.
+
+What is left for `hE` is that every path through node edges is finite. The quantities are the
+symbol counts of each free tail; an edge maps them affinely (`+const`, the case's cells off the
+source and the extras onto the target). `decidability/data/macro/{t26,n34,n34-w5}.ltg` hold
+these graphs in the termination lane's LTG text form, sent to that lane 2026-12-29. #34's hand
+measure has a bigram term (`16·#00`); if unigram counts don't rank it, bigram quantities or a
+wider window are the next things to try.
+
+### 3. Survey: layer 1 closes on every `hE` hole [ran]
+
+`decidability/data/macro/survey.tsv`. Cell-only graphs (window 3, depth 6) on all 66 rows of
+`4x2-narrow-exempt.tsv` with a narrowest exemption:
+- 21 rows have their start nodes from the marks of the hole's Lean file, with closed-set exits;
+- 45 have them from the pattern text with no closed set, so only halt and node exits.
+
+Every one closes with 0 open cases and 0 validation failures (200 random instances per node),
+48 of them holes still open. Sizes: 2 to 25 nodes (median 11), 22 to 208 edges (median 125),
+at most 25 s each. Inferring the macro steps is therefore not the bottleneck on any `hE` hole;
+the whole difficulty sits in termination over the abstraction.
+
+### 4. The bridge to `Ltg.reaches_of_abs` [lean]
+
+`lean/Utmost/MacroGraph.lean` (no `sorry`; `Graph.hE`, `Graph.abs_step` on
+`[propext, Quot.sound]`). `Graph.check M A E` checks the following:
+- the rules (`checkRules`);
+- that `SL`/`SR` are closed state sets of the side automata;
+- coverage: every class tuple marked by `E` has a start node of its state and head symbol whose
+  cells are forced by the classes (`forced`: every half-tape of the class starts with them);
+- that each node's split tree reaches edges whose rules start at the leaf's pattern;
+- each exit: a halt, every instance in the closed set (`markedOK`, over every class the free
+  tails can have), or an instance of a node (`prefixOf`).
+
+`Graph.ltg` computes the transition graph over tail counts in Lean, so `utmost ltg` and
+`Ltg.wf_of_check` apply to it unchanged. `Graph.abs_step` is exactly the `h` of
+`reaches_of_abs` for `Graph.Abs c (i, x) := c = node_i.denote [] tl tr ∧ x = counts tl ++ counts tr`.
+`Graph.hE` is then `hE` from `graph.check … = true` and `WellFounded (Ltg.Step graph.ltg)`.
+
+`utmost macro-graph … --lean FILE` emits the module:
+
+| graph | nodes | edges | rules | `decide +kernel` | memory |
+|---|---|---|---|---|---|
+| T26 | 4 | 82 | 82 | 3.6 s | 1.37 GB |
+| #34 | 3 | 77 | 77 | 1.0 s | 0.63 GB |
+
+These are `lean/Utmost/MacroTest/{T26graph,N34graph}.lean`, in `lake build MacroTests`, not a
+default target.
+
+### 5. Why these graphs don't terminate, and what didn't fix it [dead]
+
+The termination lane's `lasso.py` finds pumpable cycles in all three LTGs: T26 at
+`N0(0,0,1,1)` via `e3 e59`, r1 +3 a round; #34 at `N0(0,0,1,k)` via `e17 e65`, at window 3 and
+window 5 alike. So `WellFounded (Ltg.Step graph.ltg)` is false for them, not just unproved.
+
+The cause is in the abstraction, not the edges. Cells an exit pushes onto a tail become bare
+counts, and the next split of that tail (`0 … | 1 …`) can read them as anything. The concrete
+lists are exact, but the counts forget the order at the junction. Tails behave as stacks (a
+left pass reads what the right pass wrote, last in first out), so no fixed window keeps enough
+order.
+
+Tried: labelling each free tail with the set of its classes under the closed set's own side
+automata. A split takes preimage sets and `$` needs class 0, so pushed cells can't be misread.
+T26 then reached 2,000 nodes (105 start nodes, 642 cases open at the node limit) without
+settling. Those automata separate halting behaviour near the head, not the token structure of
+the passes, so the sets fragment. Code removed.
+
+### 6. What would make the graph rank: run-length nodes [open]
+
+The termination lane's hand LTG for T26 (`decidability/docket4x2/term/t26.ltg`, 8 nodes,
+ranked in 2 lexicographic stages) holds the first gap as an exponent in node identity and the
+rest of the gap list as counts. The automatic version keeps blocks as exponents:
+- nodes whose sides are `a^(x+1)` blocks near the head (the exponents are quantities);
+- exponent splits `x ↦ 0 | x+1` (`prove` already makes them, `Tree::Var`);
+- exits whose target exponents are affine in the case's (a `τ` per edge);
+- the RLE comparison of an end configuration with a node pattern (merging cells and
+  single-symbol runs).
+
+`Macro.lean` already handles runs. In `MacroGraph.lean` the pieces are:
+- `qty` gains the node's exponent values;
+- `Split.var k z s`;
+- `exitOK` gets `τ`, and `prefixOf` compares up to run-length normal form;
+- the variable layout of an `Ltg.Edge` becomes exponents first, then the counts.
+
+`lasso.py` is the quick screen for each try.
+
+### 7. Prior art [read]
+
+A `gaslamp gemini` consult (job `gm-20261229-101826-64ba`) opened the primary files. These are
+its reports, not checked here:
+- **Ligocki** (`sligocki/busy-beaver`, `Code/Macro/Proof_System.py`). It strips a
+  configuration to its block symbols with exponents ≠ 1 dropped. When the same stripped
+  configuration recurs three times in arithmetic progression, it generalizes the exponents to
+  linear expressions and simulates one loop symbolically. It emits `Diff_Rule` (`x → x + c`) or
+  `Iterated_Rule` (per-variable `x+c`, `x−c`, `m·x+b`). Proved rules are used inside later
+  proofs at prover levels ≥ 2. Rules are trusted, not replayed. Our `drive`/`prove` is the
+  same shape, with the certificate replayed by `Macro.checkRules`.
+- **Coq-BB5**:
+  - `Decider_RepWL.v`: configurations are two stacks of `RepeatWord` blocks, `w^k` for
+    `k < T` and `w^{T+}` past a threshold. It looks for a closed graph of them by macro-stepping
+    one block and branching `w^{T+}` into `w^1 w^{T−1}` and `w^1 w^{T+}`.
+  - `Decider_NGramCPS.v`: n-gram contexts, closure gives non-halting.
+
+  Both prove non-halting by closure only, with no measure. RepWL's run-length nodes are the
+  abstraction §6 asks for, with exponent quantities added for the measure.
+- **busycoq** (`verify/Individual.v`): the `^^` (`lpow`) lemmas (`l |> [1;0]^^n *> r -->* …`)
+  are proved by `induction n` with `execute`/`follow`. That is our `Cert.induct` with `self`;
+  `verify/Bouncers.v` has a computable symbolic tape with checked shift rules, closest to
+  `Macro.lean`.
+- **Marxen–Buntrock 1990** (mrob.com copy): block macro machines and run-length exponents.
+  A run is crossed in one step by a state- and direction-preserving transition, our `iterR`
+  with a one-cell context. The general rule-proving ("CTRs") is from Marxen's later pages, not
+  the 1990 paper.

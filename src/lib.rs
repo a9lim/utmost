@@ -25,6 +25,8 @@ pub mod family;
 pub mod lp;
 pub mod ltg;
 pub mod machine;
+pub mod macrograph;
+pub mod macrorule;
 pub mod pattern;
 pub mod rank;
 pub mod rank_cmd;
