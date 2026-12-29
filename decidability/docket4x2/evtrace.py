@@ -46,12 +46,18 @@ def main():
     ap.add_argument('--steps', type=int, default=200)
     ap.add_argument('--only', default='')
     ap.add_argument('--every', type=int, default=1)
+    ap.add_argument('--records', action='store_true', help='print only at new left or right records')
     a = ap.parse_args()
     tm = parse(a.machine)
     q, tape, head = conf(a.conf)
     lo = min(list(tape) + [head]); hi = max(list(tape) + [head])
+    rlo, rhi = lo, hi
     for t in range(a.steps):
-        if (not a.only or 'ABCD'[q] in a.only) and t % a.every == 0:
+        rec = head < rlo or head > rhi
+        rlo = min(rlo, head); rhi = max(rhi, head)
+        if a.records and not rec:
+            pass
+        elif (not a.only or 'ABCD'[q] in a.only) and t % a.every == 0:
             print(f'{t:6d} {head - lo:4d} ' + show(q, tape, head, lo, hi))
         tr = tm[q, tape.get(head, 0)]
         if tr is None:

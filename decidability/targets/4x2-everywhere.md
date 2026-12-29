@@ -51,3 +51,44 @@ the half-tape beyond the cell they read. `'A:.*1[0]1.*'` gives exactly that on
 both sides (2 x 2 side states), and the rank search finds a rank in 1.3 s
 (8 levels, dimensions [1,2,3,3,1,2,1,2]). `'A:.*(00|11)(10)*[0]'` (the wall
 spelled out) does not (78 transitions left).
+
+The sweep (`evsweep.py`, sets `near`, `near2` = nearest two cells, `nearL`,
+`nearR`, `mark11`, `mark00`, `alt`, `altnear`, 60 s each, first OK wins) over
+the 56 of the slice, `near` on the Mac and the rest on jobe
+(`~/scratch/everywhere/sw`):
+
+- `near` (11): `---0LB_1LA1LC_1RD1RA_1LA0RC`, `---0LB_1LA1LC_1RD0LC_1LA0RC`,
+  `---0LB_1LC1LD_1LA0RD_1RC0LD`, `---1LB_1LC1RB_1RD0LB_1RA0RC`,
+  `---1LB_1RC1LD_0LD0RB_0LA1LC`, `---1LB_1RC1LD_1LD0RB_0LA0LC` (all halting
+  from everywhere), and five with translated cyclers over learnt closed sets:
+  `---0LB_0RB0LC_1RD0LA_1RC1LD`, `---1LB_0RC0RB_1LC0LD_1RB0LA`,
+  `---1LB_1LA0RC_1RB0LD_1RD1LC`, `1LB---_1RC0LD_0RD0RB_1LB1RA`,
+  `1LB---_1RC0LD_0RD1RC_1LA0RD`.
+- `near2` takes four of the cluster `---?LB_1RC?LB_1LD0RB_?LA0L?`
+  (`---0LB_1RC1LB_1LD0RB_1LA0LC`, `---0LB_1RC1LB_1LD0RB_1LA0LD`,
+  `---1LB_1RC0LB_1LD0RB_0LA0LC`) and `---1LB_1LC0RD_1LA0LB_1RB1LD`;
+  `altnear` (`(10)*[0](01)*` times near) `---0LB_1RC1LB_1LD0RB_0LA0LC`;
+  `mark00` `---1LB_1RC1RD_1LD0RB_0LA0LC`.
+
+The cluster's dynamics, by hand on `---0LB_1RC1LB_1LD0RB_1LA0LC`: both passes
+over an alternating stretch complement it (right: C reads 1 writes 0, B reads 0
+writes 1; left: D reads 1 writes 0, C reads 0 writes 1), C passes right through
+a run of 1s unchanged in 3 steps a cell, and a round at the left moves a run of
+1s one cell left (`0 1^j 0[D]` to `1^j 0 1`), eating the left word. The
+stretch grows by 2 at the right end each round, so halting time is quadratic.
+
+### 3. Translated cyclers: closed sets with free far ends [ran]
+
+`evtc.py` (here) writes a closed set from the translated cyclers the machine's
+own runs fall into: for a cycler found at records `t1 < t2` with `m` the lowest
+cell visited between them, each configuration of `[t1, t2)` with the cells left
+of `m` replaced by `.*` is a pattern, and the union over the period is closed
+(the step out of `t2 - 1` lands in `t1`'s pattern shifted, the cells
+`[m, m + d)` absorbed into `.*`). Patterns contained in others are dropped.
+`---0LB_1RC0LD_1LA0RB_1RD0LC` gets 18 patterns (the glider `D:.*[0]`, the left
+glider `{B:[0]0.*, C:1[0].*, A:[1]1.*}`, and a period-14 right glider with wake
+`1^k 010`); `utmost rank --closed` accepts the set (10 x 8 side states, 65
+marked classes, every start of span 6 halts or enters), but the rank stops with
+138 transitions left, with or without `near`. The leftover transitions sit next
+to the period-14 glider (right parts `001`, `101`), and some of those runs are
+long (`C:1101[1]001` still runs at 200 steps).
