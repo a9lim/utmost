@@ -163,3 +163,37 @@ Proved, for every half-tape:
 
 Open: `hT`. Nothing else in the module depends on it. Not in a proved TSV, since the hole is not
 decided until `hT` is.
+
+## 6. A termination proof of the shift rule (neon), being formalized
+
+A consult with Gemini (neon, 2026-12-29, about 20 minutes; the prompt was §2–§4 and `enc.py`)
+returned a complete proof that the shift rule terminates from every run-length list. Its text is
+`nested2/consult-neon-shift.md`. Its shape:
+
+1. **Suffix isolation.** In `e = P ++ [g] ++ S` with `S` starting at a run, `S` evolves as it
+   would alone until it stops; each of its left vanishes adds 3 to `g`. (This is §4's record
+   argument in run-length form. On words it is trivial: `Next` acts on a suffix, so it commutes
+   with prepending a prefix.)
+2. **Big step on gap-2 lists.** `state(D)` (runs `D`, every gap two cells) never halts; let
+   `F(D) = (M, D')` be its left-vanish count and the gaps of its closed end (trailing 1s
+   trimmed). Then `F(a :: D) = G(a, 1 + 3m, D')` for `(m, D') = F(D)`, with
+   `G(1, g, D) = (0, g :: D)`, `G(2, g, D) = (1 + m, D')` for `(m, D') = F(g :: D)`, and
+   `G(r, g, D) = G(r - 2, 2 + 3m, D')` for `r ≥ 3`. Termination of every list follows from
+   termination of `F`, by induction on length.
+3. **The `{1, 5}` tail.** Trailing entries in `{1, 5}` stay in `{1, 5}` with `m = 0`, so `F` can
+   be taken on lists with those trimmed (`Fbar`).
+4. **The measure.** `s(Q) = 3|Q| - 2, 3|Q| - 1, 3|Q|` as the first entry of `Q` outside `{1, 5}`
+   is `2 mod 4`, `0 mod 4`, odd, and `ν(Q) = (s(Q), Q[0])` lexicographically. Every call made in
+   evaluating `Fbar(Q)` is on a smaller `ν`, proved together with bounds on the output
+   (odd head: `m = 0`, `s(Q') ≤ s(Q) - 2`; even head: `m ≥ 1`, `s(Q') ≤ 3|Q| - 4`, and
+   `≤ 3|Q| - 7` when `m ≥ 3` or the head is `2 mod 4` and `m ≥ 2`), through an invariant that
+   alternates between even and odd iterations of `G`.
+
+Checked here [ran]: `nested2/bigstep.py` (my own `F`, `G`) agrees with `enc.py` run directly on all
+259 lists of length ≤ 3 with entries ≤ 6 (18 skipped at a 3,000-step cap) and on 238 random lists
+of length 4–7; `nested2/fbar.py` asserts `ν(call) < ν(Q)` at every call and the output bounds,
+with 0 failures on all 3,510 lists of length ≤ 4 with entries ≤ 8 and on 1,221,776 random lists of
+length ≤ 9 with entries up to 21 (269,570,613 calls). The structural `step` of
+`lean/Decidability/M4N2/Counters/NestedShift.lean` agrees with `enc.estep` on 400 random lists
+(`#eval`). The hand proof is being formalized there (`terminates : ∀ e, Valid e → Acc Succ e`);
+`Nested.lean` gets the bridge from words to run-length lists.
