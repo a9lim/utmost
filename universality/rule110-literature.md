@@ -278,3 +278,22 @@ arithmetic.
     with a hashed visited set, the floor could go further; the reachable
     sets grow about 1.6-fold per unit of `p`, unevenly (`(26, -6)` is
     eight times smaller than `(25, -2)`).
+- **The Life community, per Gemini** (`gm-20261229-074946-7a24`, a
+  follow-up aimed at LifeWiki, the ConwayLife forums, Golly and
+  spaceship-search pages; its reading, with these openings reported):
+  LifeWiki's `OCA:Rule_110` is a stub, unchanged January 2024 to November
+  2025 (Wayback; live `conwaylife.com` sits behind a bot gate), with no
+  glider or gun catalog and no search results. The forums couldn't be
+  searched; the one 1D thread LifeWiki links (`t=5989`, oscillators on a
+  `0` background) is unrelated. Golly 5.1's `Patterns/` (Gemini cloned
+  it) has no native `W110` pattern, only 2D rules emulating Rule 110.
+  There is no Catagolue `w110` census. Esolangs' `W110` stub (September
+  2026) says Rule 110 isn't known to be universal from a finite pattern.
+  MathOverflow 437823 (2023) asks about growing `E` structures in ether
+  crossed by `A` or `B` streams, not about new gliders. The only
+  exhaustive-search bounds anywhere are McIntosh's 6 generations
+  (RULE110W node 27), Martínez et al.'s 10 (IJUC 2006) and unquantified
+  1990s searches (Winfree; Life-Mail) that found Cook's list. So
+  `dbfs.py`'s floor at `p = 29` for slow gliders is, as far as anyone
+  located, the first exhaustive result past 10 generations. **Nothing
+  new.**
