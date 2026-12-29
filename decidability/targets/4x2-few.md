@@ -528,3 +528,43 @@ of the visit word destroyed, and passes followed by another returning pass can g
 26 cells: 730 passes with change 0, 93 with +1, 11 with +2, 1 with +3; `dn5.c`). The second
 particle's cell can move left (`x2_5.c`), and so can `c*` from one pass to the next
 (`cs5.c`), both on live chains.
+
+### #1: the rank needs only the canonical visits exempt [ran]
+
+Visits after the first have, after their `011`, one of five prefixes (or `0101`, which the
+closed set holds): `01101010`, `01101101`, `1010101`, `10110101`, `10110110` (exhaustive over
+every `011w` of 21 cells, `q1b.c`). Exempting only those, the rank search succeeds:
+
+```bash
+utmost rank ---0LB_1RC1LC_0RD0LD_1LA1RD --sweep --closed @c1.txt \
+  --exempt 'B:[0]011(01101010|01101101|1010101|10110101|10110110).*'      # 59 levels, 4.9 s
+utmost rank ---0LB_1RC1LC_0RD0LD_1LA1RD --sweep --closed @c1.txt \
+  --exempt 'B:[0]011(10101010|10101011|011010101|1011010101|011011010101|011011011010|011011011011|101101101010|101101101101).*'
+                                                                          # 48 levels
+```
+
+(`c1.txt` is evtc's 43 patterns, in the lane scratchpad.) So the first pass from an arbitrary
+word needs no hand argument: `hE` comes down to these classes. Each of the five is needed
+(drop any one and no rank is found; narrowing `1010101` to `10101011` or `01101010` to
+`0110101011` fails too). Narrowing #5's exemption the same way fails (`B:[0]0.*`,
+`B:[0]00.*`, `B:[0](00|0100).*`: no rank), as it should with unbounded visits there.
+
+**The class graph [ran, tails to 13 cells; `cls1.py`, `map1.py`, `cyc1.py`].**
+
+- `10110101 t` and `10110110 t` enter the closed set without reading past the prefix.
+- `01101101 t -> 1010101 11 t`: 74 steps, `t` untouched in absolute cells, the visit one cell
+  further left.
+- `1010101 u` halts or visits `10110101`, `10110110`, `01101010` or `01101101`;
+  `01101010 u` halts or visits `10110101`, `01101101` or `10110110`. These two passes read
+  arbitrarily far into the tail (on tails such as `(01)^k` the reach grows with `k`), so the
+  class map is not a finite case analysis.
+
+So the cycles to rule out are `1010101 -> 01101101 -> 1010101` and
+`1010101 -> 01101010 -> 01101101 -> 1010101`. From every `1010101` start (tails to 14 cells)
+the class sequence is one of `halt`; `10110101`, closed; `10110110`, closed; `01101010`,
+halt; `01101101 1010101` then `halt`, `01101010 halt` or `10110110 closed`. The second
+`1010101` never goes to `01101101` again, although `1010101 11 u` can for other `u`: the tail
+the first `1010101` pass leaves, which `01101101` carries over unchanged, is what keeps it out.
+Over all words (21 cells), visits after 4 passes start `011 01101010110110` or
+`011 10110110101011`, and there are none after 5. What is left for `hE` is a description of
+the tails the `1010101` and `01101010` passes leave [open].
