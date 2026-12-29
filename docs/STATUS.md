@@ -230,10 +230,10 @@ By group (`4x2-holes-groups.tsv`) they are N 32, AT 39, A 14 and T 11.
 
 - **Only the frontier** ([`4x2-aside2.md`](../decidability/targets/4x2-aside2.md),
   [`4x2-flat.md`](../decidability/targets/4x2-flat.md)).
-  - On 70 holes, a rank goes through over the machine's `evtc` closed set
+  - On 69 holes, a rank goes through over the machine's `evtc` closed set
     once the configurations at one or both ends of the tape are exempt
-    (`machineDecidedBy_of_rank_exempt`). That is 41 of the 53 A and AT
-    holes, 19 N and T holes, and 10 of the 11 holes left with no `evtc`
+    (`machineDecidedBy_of_rank_exempt`). That is 40 of the 53 A and AT
+    holes (M3 added with its `00` walls exempt; M6 and M7 taken out, below), 19 N and T holes, and 10 of the 11 holes left with no `evtc`
     closed set. Per machine: `4x2-aside-exempt.tsv`, `4x2-nt-exempt.tsv` and
     `4x2-noclosed-exempt.tsv`.
   - What is missing there is the hypothesis `hE` alone: the frontier is
@@ -310,7 +310,18 @@ By group (`4x2-holes-groups.tsv`) they are N 32, AT 39, A 14 and T 11.
       visit ends, which is the `hE` of its left-frontier exempt rank.
     - On M3, M4, M6 and M7 some left visits never end: each has a glider,
       at 2 cells per 50 steps (M3), 1 per 11 (M4), 2 per 158–182 (M6) and 1
-      per 133–157 (M7). They need closed sets that hold the glider family.
+      per 133–157 (M7) ([`4x2-gliders.md`](../decidability/targets/4x2-gliders.md)).
+      - M3's and M4's gliders are already in their `evtc` sets. M4 ranks
+        with the left frontier exempt, and M3 now ranks with the cells next
+        to a `00` exempt, since on M3 a `00` wears down like the frontier.
+      - M6's and M7's `evtc` sets hold only right sweepers, so their exempt
+        ranks rest on an `hE` that is false: each glider visits the left
+        frontier once per period. M7's gliders are one regular family
+        (`C:[0]000 1111 0 111 0 1^j 0 1 0`, j odd); M6's are a
+        two-parameter family whose period is quadratic in its size. Over
+        the larger sets the exempt rank search fails.
+      - On all four, what is left is "every left visit that doesn't become
+        a glider ends", which needs a growth bound, as on M1 and M5.
     - M1 and M5: no visit that fails to end turned up, on random words to
       400 cells. M5's chain inequality is false (running growth +3 at 27
       cells), so M2's route doesn't carry over. As a map on Zeckendorf
