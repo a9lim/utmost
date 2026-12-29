@@ -279,3 +279,16 @@ at `(7, 3)` and `(s, t)`, `(t, s)` at `(3, 7)`):
 - **The neighbourhoods rerun with spaced instances only**
   (`nbhd.py P --spaced a,b`, screen and full run alike): one edit, `FOLD`
   160 groups / 8 legit, `G37` 117 / 12, no hit.
+
+### 11. The bit queue on Valid words **[ran]** **[dead]**
+
+The same gap for the bit queue: `lean/Utmost/BitQueue.lean` needs only
+`Valid` queues (words `1` and `0 1`). At `(3, 7)` the letters make every
+queue Valid, but at `(7, 3)` random raw words are not. `valid.py` reruns
+every legit group of the fifteen `(7, 3)` output files (`FOLD`, `FH73`,
+`N1`, `M1`, `N0`, `M0`, `SF`: one edit, two edits, swaps) on 200 Valid
+instances in both cell polarities, and compares every record with the bit
+queue in both command polarities. None runs it with halts only near the
+empty queue. The control is `N1` with `(E, 1) = 1RC`, which agrees with
+the bit queue on all 1,650 Valid records and fails only on its halts (up
+to 77 cells).
