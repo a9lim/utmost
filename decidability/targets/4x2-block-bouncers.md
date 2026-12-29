@@ -150,3 +150,41 @@ The proof, in the order of the module:
 Nothing in it is specific to the learnt closed set except `front_base`'s class set and the
 exemption's shape, so the same skeleton should carry T3, T16 and T25 if their bounces have
 token passes of the same kind.
+
+## 5. T25: the frontier map is autonomous in the junk [ran, open]
+
+T25 `1LB---_1RC0LB_1LD0RB_1LA0LC`. Single exemptions rank fast (`B:.*[0].*` 2 levels, 0
+conflicts, 93 x 15 sides; `C:.*[0].*` 3 levels), so as with T26 everything is in `hE`.
+
+Passes [hand]: the right pass reads `0 1` (B0, C1) and writes `1 0`, keeping `1 0` behind `B`;
+a 1 read by `B` rewrites `1 0 1` (two cells back) to `0 1 0` and goes on; `0 0` turns (B0, C0,
+D1), leaving `0 1` and `C` one cell left of the turn. The left pass reads `0 1` (C0, D1) and
+writes `1 0`; `C` reading 1 turns at once (`1 0 1` to `0 1 0`, `B` three cells right); `0 0 1`
+halts; `0 0 0 …` is a long left turn with mini-bounces inside it (a `B0 C0 D1` turn of length one
+inside the zigzag, which a naive turn detector mistakes for a right turn).
+
+Right frontier [ran, `t25f.py`]: from the right-turn checkpoint (`C` left of `0 1`, blank beyond)
+every left word up to 14 cells (16,384) halts (3,019) or turns next at the frontier two cells
+further right (13,365); none turns short. Write the left word as `(0 1)^k ++ J`, `J` not
+starting with `0 1`. The map `J ↦ J'` does not depend on `k` (checked for `k = 4, 5` on every `J`
+up to 10 cells), so the clean part only grows and the dynamics live in `J` (`t25j.py`,
+`t25phi.py`):
+
+- `1 :: x ↦ 0 :: x` (then renormalized, so `1 ↦ []`, `11 ↦ []`, `111 ↦ 1`, `101 ↦ 001`);
+- `0 0 1 …` halts; `0 0 0 0 :: x ↦ 0 0 :: x`;
+- `0 0 0 1 0 1 :: x ↦ 0 0 0 0 :: x`; the rest of `0 0 0 1 …` is a recursive rewrite like T26's
+  block case (`0001 ↦ 00001`, `00011 ↦ 000101`, `0001111 ↦ 0001010101`, `00010001` halts).
+
+Every `J` up to 12 cells ends clean (252) or halts (2,820) within 11 bounces (`t25orb.py`); no
+cycle and no wall, unlike T26. What a proof still needs: an exact recursive form of the
+`0 0 0 1` case and a measure for it (it can lengthen `J`, so `|J|` alone is not one), and the
+right-junk induction (not yet checked for T25, though the right pass's token grammar suggests
+the T26 argument carries over).
+
+## 6. T3 and T16 [open]
+
+Not examined past §1 and the exemption survey (T3: `C0` 5 levels, `D1` 4; T16: `A0` 3 levels with
+0 conflicts, `B0`, `C0` 4). Both have five- and six-cell blocks, so their pass grammars will be
+larger than T26's; the T26 skeleton (left pass as a function in continuation form, right pass
+`rp`, induction on the cells past the last right turn, frontier map on blocks with a measure)
+is the obvious place to start.
