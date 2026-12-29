@@ -962,3 +962,365 @@ theorem regionStep (S : St) (hS : WF S) (os : List (Tok × Nat)) (k : Tok) (g : 
       exact this
     exact settle_next _ hc (shift .b (g - 1)) (wf' .b (g - 1) (by omega) (fun h => nomatch h))
       (lt' .b (g - 1) (by decide)) ih
+
+theorem ones_four (T : Nat) (Y : List (Fin 2)) : I :: I :: I :: I :: (ones T ++ Y) = ones (T + 4) ++ Y := by
+  rw [Nat.add_comm, ones_add]
+  rfl
+
+theorem canon_cons_add (r g k : Nat) (rest : List (Nat × Nat)) (h : Canon ((r, g) :: rest)) :
+    Canon ((r + k, g) :: rest) := by
+  cases rest with
+  | nil => exact ⟨by have := h.1; omega, h.2⟩
+  | cons p rest => exact ⟨by have := h.1; omega, h.2.1, h.2.2⟩
+
+/-- Transition 2: the region is all `o`, and the lone `2` merges into the top. -/
+theorem lStep (S : St) (hS : WF S) (hR : ∀ t ∈ S.R, t.1 = .o) (hL : S.L = true) (ih : IH S) :
+    Settles (G (realW S) [I]) := by
+  obtain ⟨T, gT, P, eTP⟩ : ∃ T gT P, S.TP = (T, gT) :: P := by
+    have h := hS.hTP
+    cases e : S.TP with
+    | nil => rw [e] at h; exact absurd h id
+    | cons p P => exact ⟨p.1, p.2, P, rfl⟩
+  have hRg : ∀ t ∈ S.R, 1 ≤ t.2 := fun t ht => (hS.hR t ht).1
+  let zs := S.R.map (fun t => (Tok.z, t.2 + 1))
+  let S' : St := { a := S.a + 1, R := zs, L := false, TP := (T + 4, gT) :: P, z := S.z }
+  have eW : realW S = ones 3 ++ (zeros S.a ++ (wrd3 (opairs S.R) ++ (ones (3 * 0 + 2) ++
+      (O :: wrdT ((T, gT) :: P) (zeros S.z))))) := by
+    rw [realW, encR_os S.R hR, hL, eTP]
+    rfl
+  have hc : Rch (G (realW S) [I]) (G (ones 3 ++ (zeros S.a ++ swo (opairs S.R)
+      (O :: wrdT ((T + 4, gT) :: P) (zeros S.z)))) [I]) := by
+    rw [eW]
+    have := stdCycle S.a hS.ha (opairs S.R) (mem_opairs hRg) 0
+      (O :: wrdT ((T, gT) :: P) (zeros S.z)) rfl
+    have e2 : rp [O, I, I] (0 + 1) ++ I :: I :: (O :: wrdT ((T, gT) :: P) (zeros S.z)).tail
+        = O :: wrdT ((T + 4, gT) :: P) (zeros S.z) := by
+      show O :: I :: I :: I :: I :: (ones T ++ _) = O :: (ones (T + 4) ++ _)
+      rw [ones_four]
+    rw [e2] at this
+    exact this
+  have hw : ones 3 ++ (zeros S.a ++ swo (opairs S.R) (O :: wrdT ((T + 4, gT) :: P) (zeros S.z)))
+      = realW S' := by
+    show _ = ones 3 ++ (zeros (S.a + 1) ++ encR zs (wrdT ((T + 4, gT) :: P) (zeros S.z)))
+    rw [swoShift _ mem_opairs_m, blocks_opairs, zeros_snoc]
+  have hwf : WF S' := by
+    refine ⟨by show 1 ≤ S.a + 1; omega, ?_, ?_⟩
+    · intro t ht
+      simp only [S', zs, List.mem_map] at ht
+      obtain ⟨t', _, rfl⟩ := ht
+      exact ⟨by omega, fun h => nomatch h⟩
+    · have h := hS.hTP
+      rw [eTP] at h
+      exact canon_cons_add T gT 4 P h
+  have hlt : Lt3 (mu S') (mu S) := by
+    refine .inr ⟨by simp [mu, S', eTP], .inl ?_⟩
+    show kapL false ((T + 4, gT) :: P) < kapL S.L S.TP
+    rw [hL, eTP]
+    cases P with
+    | nil =>
+      show phi (T + 4) false < phi T true
+      simp only [phi]
+      split <;> split <;> omega
+    | cons p P => show 2 * gT + 0 < 2 * gT + 1; omega
+  exact settle_next S' hc hw hwf hlt ih
+
+/-! ### The carry into the top and the prefix -/
+
+theorem canon_last : ∀ P : List (Nat × Nat), Canon P →
+    ∃ init r, P = init ++ [(r, 0)] ∧ ∀ p ∈ init, 1 ≤ p.2
+  | [], h => absurd h id
+  | [(r, g)], h => ⟨[], r, by rw [h.2]; rfl, fun _ hp => nomatch hp⟩
+  | (r, g) :: q :: rest, h => by
+    obtain ⟨init, r', e, hi⟩ := canon_last (q :: rest) h.2.2
+    refine ⟨(r, g) :: init, r', by rw [e]; rfl, ?_⟩
+    intro p hp
+    cases hp with
+    | head => exact h.2.1
+    | tail _ hp => exact hi p hp
+
+theorem canon_split : ∀ (ps : List (Nat × Nat)) (r g : Nat) (rest : List (Nat × Nat)),
+    Canon (ps ++ (r, g) :: rest) →
+    (∀ p ∈ ps, 1 ≤ p.1 ∧ 1 ≤ p.2) ∧ 1 ≤ r ∧ ((rest = [] ∧ g = 0) ∨ (1 ≤ g ∧ Canon rest))
+  | [], r, g, [], h => by
+    have h' : 1 ≤ r ∧ g = 0 := h
+    exact ⟨(fun _ hp => nomatch hp), h'.1, Or.inl ⟨rfl, h'.2⟩⟩
+  | [], r, g, q :: rest, h => by
+    have h' : 1 ≤ r ∧ 1 ≤ g ∧ Canon (q :: rest) := h
+    exact ⟨(fun _ hp => nomatch hp), h'.1, Or.inr ⟨h'.2.1, h'.2.2⟩⟩
+  | (r₀, g₀) :: ps, r, g, rest, h => by
+    cases ps with
+    | nil =>
+      have h' : 1 ≤ r₀ ∧ 1 ≤ g₀ ∧ Canon ((r, g) :: rest) := h
+      obtain ⟨a, b, c⟩ := canon_split [] r g rest h'.2.2
+      refine ⟨?_, b, c⟩
+      intro p hp
+      cases hp with
+      | head => exact ⟨h'.1, h'.2.1⟩
+      | tail _ hp => exact a p hp
+    | cons q ps =>
+      have h' : 1 ≤ r₀ ∧ 1 ≤ g₀ ∧ Canon (q :: ps ++ (r, g) :: rest) := h
+      obtain ⟨a, b, c⟩ := canon_split (q :: ps) r g rest h'.2.2
+      refine ⟨?_, b, c⟩
+      intro p hp
+      cases hp with
+      | head => exact ⟨h'.1, h'.2.1⟩
+      | tail _ hp => exact a p hp
+
+theorem blockTok_wf : ∀ (m g : Nat), 1 ≤ g → ∀ t ∈ blockTok m g, 1 ≤ t.2 ∧ (t.1 = .w → 2 ≤ t.2)
+  | 0, _, _, _, ht => nomatch ht
+  | 1, g, _, t, ht => by
+    cases ht with
+    | head => exact ⟨by omega, fun _ => by omega⟩
+    | tail _ ht => nomatch ht
+  | 2, g, _, t, ht => by
+    cases ht with
+    | head => exact ⟨by omega, fun h => nomatch h⟩
+    | tail _ ht => nomatch ht
+  | m + 3, g, hg, t, ht => by
+    cases ht with
+    | head => exact ⟨by omega, fun h => nomatch h⟩
+    | tail _ ht => exact blockTok_wf (m + 1) g hg t ht
+
+theorem blocks_wf : ∀ ps : List (Nat × Nat), (∀ p ∈ ps, 1 ≤ p.2) →
+    ∀ t ∈ blocks ps, 1 ≤ t.2 ∧ (t.1 = .w → 2 ≤ t.2)
+  | [], _, _, ht => nomatch ht
+  | (m, g) :: ps, h, t, ht => by
+    rcases List.mem_append.1 ht with ht | ht
+    · exact blockTok_wf m g (h _ (List.mem_cons_self ..)) t ht
+    · exact blocks_wf ps (fun p hp => h p (List.mem_cons_of_mem _ hp)) t ht
+
+theorem jblock' (j : Nat) (Y : List (Fin 2)) :
+    rp [I, I, O] j ++ Y = encR (List.replicate (j / 2) (.z, 1)) (lp (j % 2 == 1) Y) := by
+  obtain ⟨i, rfl | rfl⟩ : ∃ i, j = 2 * i ∨ j = 2 * i + 1 := ⟨j / 2, by omega⟩
+  · rw [show 2 * i / 2 = i by omega, show (2 * i % 2 == 1) = false by
+      rw [show 2 * i % 2 = 0 by omega]; rfl]
+    exact (jblock i Y).1
+  · rw [show (2 * i + 1) / 2 = i by omega, show ((2 * i + 1) % 2 == 1) = true by
+      rw [show (2 * i + 1) % 2 = 1 by omega]; rfl]
+    exact (jblock i Y).2
+
+theorem carryFinish (S : St) (ih : IH S) (A : List (Tok × Nat)) (L' : Bool)
+    (TP' : List (Nat × Nat)) (z' : Nat)
+    (hc : Rch (G (realW S) [I])
+      (G (ones 3 ++ (zeros S.a ++ O :: encR A (lp L' (wrdT TP' (zeros z'))))) [I]))
+    (hwf : WF ⟨S.a + 1, A, L', TP', z'⟩) (hlt : Lt3 (mu ⟨S.a + 1, A, L', TP', z'⟩) (mu S)) :
+    Settles (G (realW S) [I]) :=
+  settle_next _ hc (by show _ = ones 3 ++ (zeros (S.a + 1) ++ _); rw [zeros_snoc]) hwf hlt ih
+
+theorem mem_tpairs {P : List (Nat × Nat)} (h3 : ∀ p ∈ P, p.1 % 3 = 0)
+    (h : ∀ p ∈ P, 1 ≤ p.1 ∧ 1 ≤ p.2) : ∀ p ∈ tpairs P, 1 ≤ p.1 ∧ 1 ≤ p.2 := by
+  intro p hp
+  simp only [tpairs, List.mem_map] at hp
+  obtain ⟨q, hq, rfl⟩ := hp
+  have h1 := h q hq
+  have h2 := h3 q hq
+  exact ⟨by show 1 ≤ q.1 / 3; omega, h1.2⟩
+
+theorem mem_tpairs_m {P : List (Nat × Nat)} (h3 : ∀ p ∈ P, p.1 % 3 = 0)
+    (h : ∀ p ∈ P, 1 ≤ p.1 ∧ 1 ≤ p.2) : ∀ p ∈ tpairs P, 1 ≤ p.1 :=
+  fun p hp => (mem_tpairs h3 h p hp).1
+
+theorem zeros_tail' (z : Nat) : (zeros z).tail = zeros (z - 1) := by cases z <;> rfl
+
+/-- Transition 3: the region is all `o`, no lone `2`; the carry runs into the top and the
+    prefix. -/
+theorem carryStep (S : St) (hS : WF S) (hR : ∀ t ∈ S.R, t.1 = .o) (hL : S.L = false)
+    (ih : IH S) : Settles (G (realW S) [I]) := by
+  have hRg : ∀ t ∈ S.R, 1 ≤ t.2 := fun t ht => (hS.hR t ht).1
+  have hop := mem_opairs hRg
+  have eW : realW S = ones 3 ++ (zeros S.a ++ (wrd3 (opairs S.R) ++ wrdT S.TP (zeros S.z))) := by
+    rw [realW, encR_os S.R hR, hL]
+    rfl
+  rw [eW]
+  rcases splitTP S.TP with h3 | ⟨ps, r, g, rest, eTP, hps3, hr⟩
+  · -- every run is a multiple of three: the glider leaves for good
+    obtain ⟨init, r, e, hi⟩ := canon_last S.TP hS.hTP
+    have hall : ∀ p ∈ init, p.1 % 3 = 0 := fun p hp => h3 p (by rw [e]; exact List.mem_append_left _ hp)
+    have hr3 : r % 3 = 0 := h3 (r, 0) (by rw [e]; exact List.mem_append_right _ (List.mem_cons_self ..))
+    have hw : wrd3 (opairs S.R) ++ wrdT S.TP (zeros S.z)
+        = wrd3 (opairs S.R ++ tpairs init) ++ (ones (3 * (r / 3)) ++ zeros S.z) := by
+      rw [e, wrdT_append, wrdT_passed init hall, wrd3_append, show 3 * (r / 3) = r by omega]
+      rfl
+    rw [hw]
+    refine stdClosed S.a hS.ha _ ?_ _ _
+    intro p hp
+    rcases List.mem_append.1 hp with hp | hp
+    · exact hop p hp
+    · simp only [tpairs, List.mem_map] at hp
+      obtain ⟨q, hq, rfl⟩ := hp
+      exact hi q hq
+  · obtain ⟨hpsc, hr1, hrest⟩ := canon_split ps r g rest (eTP ▸ hS.hTP)
+    let qs := opairs S.R ++ tpairs ps
+    have hqs : ∀ p ∈ qs, 1 ≤ p.2 := by
+      intro p hp
+      rcases List.mem_append.1 hp with hp | hp
+      · exact hop p hp
+      · exact (mem_tpairs hps3 hpsc p hp).2
+    have hqs1 : ∀ p ∈ qs, 1 ≤ p.1 := by
+      intro p hp
+      rcases List.mem_append.1 hp with hp | hp
+      · exact mem_opairs_m p hp
+      · exact mem_tpairs_m hps3 hpsc p hp
+    let u := zeros g ++ wrdT rest (zeros S.z)
+    have hu : hd0 u = O := by
+      rcases hrest with ⟨rfl, rfl⟩ | ⟨hg, _⟩
+      · show hd0 (zeros S.z) = O
+        cases S.z <;> rfl
+      · exact hd0_zeros g _ hg
+    have hw : ∀ j, r = 3 * j + 1 ∨ r = 3 * j + 2 →
+        wrd3 (opairs S.R) ++ wrdT S.TP (zeros S.z) = wrd3 qs ++ (ones r ++ u) := by
+      intro j _
+      rw [eTP, wrdT_append, wrdT_passed ps hps3, wrd3_append]
+      rfl
+    obtain ⟨j, hj | hj⟩ : ∃ j, r = 3 * j + 1 ∨ r = 3 * j + 2 := ⟨r / 3, by omega⟩
+    · -- a run of `3j+1`: the glider halts in it
+      rw [hw j (.inl hj), hj]
+      exact settles_of_halts (stdHalt S.a hS.ha qs hqs j u hu)
+    · rw [hw j (.inr hj), hj]
+      have hc := stdCycle S.a hS.ha qs hqs j u hu
+      rw [rp_OII, swoShift qs hqs1, jblock', blocks_append, blocks_opairs] at hc
+      let zs := S.R.map (fun t => (Tok.z, t.2 + 1))
+      have hA : ∀ t ∈ zs ++ blocks (tpairs ps) ++ List.replicate (j / 2) (Tok.z, 1),
+          1 ≤ t.2 ∧ (t.1 = .w → 2 ≤ t.2) := by
+        intro t ht
+        rcases List.mem_append.1 ht with ht | ht
+        · rcases List.mem_append.1 ht with ht | ht
+          · simp only [zs, List.mem_map] at ht
+            obtain ⟨t', _, rfl⟩ := ht
+            exact ⟨by omega, fun h => nomatch h⟩
+          · exact blocks_wf _ (fun p hp => (mem_tpairs hps3 hpsc p hp).2) t ht
+        · rw [List.mem_replicate] at ht
+          rw [ht.2]
+          exact ⟨by omega, fun h => nomatch h⟩
+      have hlen : rest.length + 1 ≤ S.TP.length := by
+        rw [eTP, List.length_append, List.length_cons]
+        omega
+      -- the step lands on the state with the new top `TP'` and far blanks `z'`
+      have land : ∀ (TP' : List (Nat × Nat)) (z' : Nat),
+          I :: I :: I :: I :: u.tail = wrdT TP' (zeros z') → Canon TP' →
+          Lt3 (TP'.length, kapL (j % 2 == 1) TP',
+              comp (zs ++ blocks (tpairs ps) ++ List.replicate (j / 2) (Tok.z, 1))) (mu S) →
+          Settles (G (ones 3 ++ (zeros S.a ++ (wrd3 qs ++ (ones (3 * j + 2) ++ u)))) [I]) := by
+        intro TP' z' e4 hc' hlt
+        let S' : St := ⟨S.a + 1, zs ++ blocks (tpairs ps) ++ List.replicate (j / 2) (Tok.z, 1),
+          j % 2 == 1, TP', z'⟩
+        have hw' : ones 3 ++ (zeros S.a ++ O :: encR (zs ++ blocks (tpairs ps))
+            (encR (List.replicate (j / 2) (Tok.z, 1))
+              (lp (j % 2 == 1) (I :: I :: I :: I :: u.tail)))) = realW S' := by
+          show _ = ones 3 ++ (zeros (S.a + 1) ++ encR (zs ++ blocks (tpairs ps) ++
+            List.replicate (j / 2) (Tok.z, 1)) (lp (j % 2 == 1) (wrdT TP' (zeros z'))))
+          rw [zeros_snoc, encR_append, encR_append, encR_append, ← e4]
+        refine settles_of_rch (c' := G (realW S') [I]) ?_
+          (ih S' ⟨by show 1 ≤ S.a + 1; omega, hA, hc'⟩ hlt)
+        rw [← hw']
+        exact hc
+      have kap2 : kapL false ((r, g) :: rest) = phi r false ∨ rest ≠ [] := by
+        cases rest with
+        | nil => exact .inl rfl
+        | cons _ _ => exact .inr (fun h => nomatch h)
+      rcases hrest with ⟨rfl, rfl⟩ | ⟨hg, hcr⟩
+      · -- the top was the last run: it becomes `1111`, a cell further out
+        refine land [(4, 0)] (S.z - 1) ?_ ⟨by omega, rfl⟩ ?_
+        · show I :: I :: I :: I :: (zeros S.z).tail = ones 4 ++ (zeros 0 ++ zeros (S.z - 1))
+          rw [zeros_tail']
+          rfl
+        · rcases ps with _ | ⟨p0, ps⟩
+          · refine .inr ⟨by rw [mu, eTP]; rfl, .inl ?_⟩
+            show phi 4 (j % 2 == 1) < kapL S.L S.TP
+            rw [hL, eTP]
+            show phi 4 (j % 2 == 1) < phi r false
+            have hk : phi r false = 1 + 2 * (j % 2) := by
+              simp only [phi]
+              rw [if_pos (by omega), show (r - 2) / 3 = j by omega]
+            rw [hk]
+            rcases Nat.mod_two_eq_zero_or_one j with h0 | h1
+            · rw [h0]; decide
+            · rw [h1]; decide
+          · refine .inl ?_
+            show 1 < S.TP.length
+            rw [eTP]
+            simp only [List.cons_append, List.length_cons, List.length_append]
+            omega
+      · obtain ⟨⟨r', g'⟩, rest', rfl⟩ : ∃ q rest', rest = q :: rest' := by
+          cases rest with
+          | nil => exact absurd hcr id
+          | cons q rest' => exact ⟨q, rest', rfl⟩
+        by_cases hg1 : g = 1
+        · -- one blank: the top merges with the next run
+          subst hg1
+          refine land ((r' + 4, g') :: rest') S.z ?_ (canon_cons_add r' g' 4 rest' hcr) ?_
+          · exact ones_four r' _
+          · refine .inl ?_
+            show rest'.length + 1 < S.TP.length
+            have : rest'.length + 1 + 1 ≤ S.TP.length := hlen
+            omega
+        · -- more blanks: a new top `1111` one cell further out
+          refine land ((4, g - 1) :: (r', g') :: rest') S.z ?_ ⟨by omega, by omega, hcr⟩ ?_
+          · show I :: I :: I :: I :: (zeros g ++ wrdT ((r', g') :: rest') (zeros S.z)).tail = _
+            rw [zeros_tail g _ hg]
+            rfl
+          · rcases ps with _ | ⟨p0, ps⟩
+            · refine .inr ⟨by rw [mu, eTP]; rfl, .inl ?_⟩
+              show kapL (j % 2 == 1) ((4, g - 1) :: (r', g') :: rest') < kapL S.L S.TP
+              rw [hL, eTP]
+              show 2 * (g - 1) + (if (j % 2 == 1) = true then 1 else 0) < 2 * g + 0
+              split <;> omega
+            · refine .inl ?_
+              show rest'.length + 1 + 1 < S.TP.length
+              rw [eTP]
+              simp only [List.cons_append, List.length_cons, List.length_append]
+              omega
+
+/-! ### Every well-formed state settles -/
+
+theorem main (S : St) (hS : WF S) : Settles (G (realW S) [I]) := by
+  refine lexInd mu (fun S => WF S → Settles (G (realW S) [I])) ?_ S hS
+  intro S ih hS
+  have ih' : IH S := fun S' hS' hlt => ih S' hlt hS'
+  rcases splitR S.R with hR | ⟨os, k, g, R', e, hos, hk⟩
+  · cases hL : S.L
+    · exact carryStep S hS hR hL ih'
+    · exact lStep S hS hR hL ih'
+  · exact regionStep S hS os k g R' e hos hk ih'
+
+/-- Any tape is blanks, then runs (each but the last followed by blanks), then blanks. -/
+theorem decomp : ∀ v : List (Fin 2), (∃ z, v = zeros z) ∨
+    ∃ a TP z, v = zeros a ++ wrdT TP (zeros z) ∧ Canon TP
+  | [] => .inl ⟨0, rfl⟩
+  | x :: v => by
+    rcases decomp v with ⟨z, rfl⟩ | ⟨a, TP, z, rfl, hc⟩
+    · match x with
+      | ⟨0, _⟩ => exact .inl ⟨z + 1, rfl⟩
+      | ⟨1, _⟩ => exact .inr ⟨0, [(1, 0)], z, rfl, ⟨by omega, rfl⟩⟩
+    · match x with
+      | ⟨0, _⟩ => exact .inr ⟨a + 1, TP, z, rfl, hc⟩
+      | ⟨1, _⟩ =>
+        cases a with
+        | zero =>
+          obtain ⟨⟨r, g⟩, rest, rfl⟩ : ∃ q rest, TP = q :: rest := by
+            cases TP with
+            | nil => exact absurd hc id
+            | cons q rest => exact ⟨q, rest, rfl⟩
+          exact .inr ⟨0, (r + 1, g) :: rest, z, rfl, canon_cons_add r g 1 rest hc⟩
+        | succ a =>
+          obtain ⟨q, rest, rfl⟩ : ∃ q rest, TP = q :: rest := by
+            cases TP with
+            | nil => exact absurd hc id
+            | cons q rest => exact ⟨q, rest, rfl⟩
+          exact .inr ⟨0, (1, a + 1) :: q :: rest, z, rfl, ⟨by omega, by omega, hc⟩⟩
+
+/-- A glider in standard form, the accumulator `111` next to it, settles. -/
+theorem stdSettles (v : List (Fin 2)) (hv : hd0 v = O) : Settles (G (ones 3 ++ v) [I]) := by
+  rcases decomp v with ⟨z, rfl⟩ | ⟨a, TP, z, rfl, hc⟩
+  · exact cycleClosed [] (fun _ h => nomatch h) 1 z [false]
+  · cases a with
+    | zero =>
+      obtain ⟨⟨r, g⟩, rest, rfl⟩ : ∃ q rest, TP = q :: rest := by
+        cases TP with
+        | nil => exact absurd hc id
+        | cons q rest => exact ⟨q, rest, rfl⟩
+      have hr : 1 ≤ r := by cases rest <;> exact hc.1
+      obtain ⟨r, rfl⟩ : ∃ r', r = r' + 1 := ⟨r - 1, by omega⟩
+      exact absurd hv (fun h => nomatch h)
+    | succ a =>
+      exact main ⟨a + 1, [], false, TP, z⟩ ⟨by show 1 ≤ a + 1; omega, (fun _ h => nomatch h), hc⟩
