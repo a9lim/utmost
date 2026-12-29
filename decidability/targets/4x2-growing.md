@@ -250,3 +250,122 @@ b = `--L 0=3.3,1=1.1 --R 0=1.1,1=3.3`, c = `0=1.1,1=0.3` both sides (#37's), d =
 
 #28 is #34's sibling (`C0 1RA` for `1RD`) and, like it, the nearest (15). No hand reading of
 these ten.
+
+## growing2 lane (2026-12-29)
+
+Targets: #34 `---1LB_1LC1RD_1RD0LD_1LA0RB`, its siblings #28 `---1LB_1LC1RD_1RA0LD_1LA0RB` and
+#23 `---0LB_1LC1RD_1RD1LD_1LA0RB`, and #29 `---0LB_1RC0LD_0RB1RB_1LB0LA`. The scripts named
+below are in `../docket4x2/growing/g2/` (run from that directory; `tm.py` is the shared
+simulator with `Pat` patterns, `c34.txt`/`s34.txt` are #34's evtc set and run sides).
+
+### 12. #34: the two modes [hand, ran]
+
+Reading the table as macros (checked against the simulator step by step):
+
+- **Rightward**, states `B'` (left neighbour always 0) and `D'` (left neighbour always 1):
+  `B'` on 1 → `D'`; `D'` on 1 writes 0 → `B'`; `B'` on 0 flips the 0 behind it to 1 and goes
+  on as `B'` (3 steps, `0[0] → 10`); `D'` on 0 writes 1 and turns: `A` keeps the 1 behind, `B`
+  two cells back moves left. So a right pass reads tokens `11` and `0` and stops at the first
+  odd 1-run; its output has no `00` (`11 → 10`, `0` lengthens the last 1-run by one).
+  `B'` at the right end is the cycler (closed); `D'` at the right end is the frontier `D`.
+- **Leftward**, states `B C D A` reading `0 1 0 1` (right to left) and writing `1 0 1 1`, so
+  `1010 → 1101` in tape order. `A` on 0 halts. Every turn right (`B` on 1, `C` on 0, `D` on 1,
+  and `B`, `C` at the left end) leaves `1 0` and `B'` two cells on, which then reads a 1.
+- Left-end visits `B:[0]w` take the form `B:[0] 1^2 0 (1^6 0)^k X` after the first one or two,
+  with the prefix inert: the right pass crosses it as tokens and a zigzag of left turns 7 cells
+  apart restores it. The visit map on `X` (`vmap.py`): `1^3 0 1^a Y → 1^(a+6) Y`,
+  `1^9 0 … → halt`, `1^15 0 1^3 → (k+1) 1^3 0 1^3 0 1^6`, `1^3 0^2 1 → (k+1) 1`, even 1-runs
+  at the end close, odd ones go to the right frontier.
+- Across consecutive exempt visits the number of `00` in the word never rose (7,883 pairs over
+  every word to 11 cells), and it fell in a third of them. Zeros, length, odd runs all rise.
+
+### 13. #34: the visit map is a run transducer [ran]
+
+Write a left-end visit `B:[0]w` as its runs of 1s, separated by single 0s (an empty run is
+`00`). Over words of the form `[2, 6^k, …]` (every visit after the first one or two), checked by
+simulation on families (`rules2.py`):
+
+- The right pass from the left end crosses the even runs and stops at the first odd run `m`;
+  everything after `m`'s partner `a` (the next run) is untouched by the visit.
+- The way back is a zigzag that turns each even run `e` before `m`, right to left, into an
+  image, with a phase `P0`/`P1` that every run `e ≡ 0 (mod 4)` flips:
+  `I(2) = 1^3` (merges with what follows), `I(4i+2) = 1^6 0 (1^3 0)^(i-1)`; in `P0` a run
+  `≡ 0` gets `I(e - 2)`, in `P1` it gets `I(e + 2)`; runs `≡ 2` look the same in both.
+  The active run: `m ≡ 3` starts in `P0`, `m ≡ 1` (≥ 5) in `P1` as if it were `m - 2`;
+  `I(3)·a = 1^(a+6)`, `I(4j+3)·a = 1^6 0 (1^3 0)^(j-1) 1^(a+3)`.
+- Reaching the left end in `P1` halts; in `P0` the prefix `[2, 6^k]` comes back unchanged and
+  the next visit is `[2, 6^k] ++ images ++ [a'] ++ rest`.
+- So `[2, 6^k, 3, a] → [2, 6^k, a+6]`, `[…, 7, a] → [6, a+3]`, `[…, 11, a] → [6, 3, a+3]`;
+  three 3s in a row halt within two visits (`[3, 3] → [9]`, `9 ≡ 1` with nothing flipping).
+- Empty runs (`00`) in the zone are messier (`[0, 0, 3, 1, 2, 3] → [6, 5, 3]` touches the rest);
+  the number of `00` never rose across a visit in any run tried.
+- A linear measure in run classes (by position before / at / after the first odd run, and
+  first / last run) separates every visit pair sampled (LP, `lpmu.py`, 1,618 pairs to 22
+  cells); without the position classes no nonnegative one does.
+- With the runsides pair `--L 0=1.1,1=3.3 --R 0=3.3,1=1.1` the exemption narrows to
+  `D:(1|01)*10101[0]` and `B:[0]110.*` (or `B:[0]11011.*`) and still ranks (13–14 levels);
+  plain `B:[0].*` with that pair leaves 13.
+
+### 14. #34: what a proof needs, and what didn't work [ran, open]
+
+- **The clean map is exact.** `pred.py` implements §13 for a zone with no empty
+  run and `m ≥ 3`, and it matches the simulator on all 640 such words `110 x`, `|x| ≤ 12`.
+  The other two kinds are not yet in closed form. For `m = 1` with partner `a`: `a = 0` or
+  `a ≡ 0 (mod 4)` halts; `a ≡ 1` closes unless the next run makes a right-frontier case
+  (`[2 | 1, 1 | 3] → [2, 3, 6]`); `a ≡ 3` closes or halts; `a = 4j + 2` gives
+  `3, 3^j` and adds 3 to the next run (`[2 | 1, 2 | r] → [2, 3, r + 3]`), so with `m = 1` the
+  rest is touched. Zone `00`s act roughly like a short run but shift work into the rest
+  (`[2, 0 | 3, 3 | 2] → [2, 3, 3, 5]`).
+- **First coordinate of a lexicographic potential: the `00` count.** Over every word `110 x`,
+  `|x| ≤ 13`, with an odd run: when the zone holds a `00`, the count of `00` fell at that
+  visit (1,995 of 1,995 that went on to a visit); when it holds none, it never rose (676 fell,
+  575 stayed). The visits that keep the count are the clean and `m = 1` ones.
+- **The second coordinate is still missing.** Each clean visit adds exactly 2 cells (flips
+  pair off as -2/+2, and the active run adds 2). In long runs the inert prefix `[2, 6^k]` gains
+  a 6 every one or two visits while the rest is used up, e.g.
+  `[2,0,1,0,0,0,0,2,0,1,0,2,2,1,3,3,3,1,2] → [2,6,0,0,2,…] → [2,6,6,3,5,1,…] → … →
+  [2,6^5,9,6,1,2] → halt` (`seq34.py`). So the measure is something like "what is left after
+  the prefix", but neither its length nor its run count nor the length of `R` falls at every
+  visit. A linear form over run classes needs position classes (§13).
+- **Dead ends** (all on #34, each try under 100 s):
+  - `--closed-start` with the learnt sets of `B:10[0]11` or `C:1[1]11` (16 and 26 left);
+    `D:1[1]01` and the other loop configs have no closed set.
+  - Run sides mod 6 (9 pairs; 9, 16, 19 left). Bigger level shapes (`--shapes
+    2:1,2:2,3:2,4:2,5:1,6:1` leaves 13; `2:3,3:3,4:3` leaves 176). `--refine` with five
+    run-structure patterns on `A` (17-23 left).
+  - Narrowing `D:.*10101[0]` to right-pass output words (`D:(1|10)*10101[0]` and three
+    others) with `B:[0]110.*`: 15 left each.
+  - A stepwise potential summed over local windows (radius 2 to 5, nonnegative, falling at
+    exempt steps; `steplp.py`): infeasible at every radius.
+- **#28 behaves like #34.** The tables differ only at `C` on 0 (`1RD` vs `1RA`), one of the
+  leftward mode's right turns, and on 3,000 random configurations the two machines had the same
+  outcome and, when halting, the same halting configuration (`cmp28.py`). A proof of one should
+  carry over.
+- **Plan for a Lean proof of #34 (not started).** It would need these pieces:
+  - Lemmas for one run, in each mode: the right pass over a token, the leftward zigzag over a
+    run of each class mod 4 in each phase, and the active-run images.
+  - Induction over the zone list, giving the clean visit theorem.
+  - The `m = 1` and `00` cases, in closed form first.
+  - The lexicographic potential, ending in `hE` for `D:(1|01)*10101[0]` and `B:[0]110.*`
+    over the 14-level rank of §13.
+  
+  This is several times N37's hand part, because here the state is a word of runs, not two
+  counters. The missing second coordinate is what to settle before writing any of it.
+
+### 15. #29, #23: read, not pursued [ran, open]
+
+- **#29** `---0LB_1RC0LD_0RB1RB_1LB0LA` is a bouncer over the closed set `B:.*[0]`, `C:.*[0]`.
+  - The right pass (`B`/`C` alternating) fills every other cell with 1 until `B` meets a 1.
+  - The left pass (`D`/`B`, then `A` after a `D` on 1) swaps pairs, and `A` on 0 halts.
+  - Left-end visits alternate between a `(10)^a` prefix and a `0^z` prefix
+    (`10101010 000001001001 → 0^9 101010001001 → (10)^5 1001010001001`). The raw suffix is
+    eaten from the left, and a common suffix survives each visit.
+  - Over 3,000 random words to 20 cells the visit word grew by 1 or 2 cells in 97% of visits
+    (`g29.py`), and the longest visit chain at 30 cells is 12.
+  - With `B:[0]0.*` exempt the rank leaves 5 (narrow-exempt TSV). This is the B-series shape
+    (bounce map plus a measure on the raw part), so `BouncersBatch`'s B1/B4/B5 are the
+    templates to read first.
+- **#23** `---0LB_1LC1RD_1RD1LD_1LA0RB` (59 left) and **#28** (15 left) have visit chains of
+  at most 8 and 10 at 30 cells. #28 is #34's twin (§14).
+- **Collatz watch:** none of the four shows a Collatz-like map. #34's and #28's visit map is a
+  run transducer with a Z/2 phase (§13), and #29 is a plain bouncer.
