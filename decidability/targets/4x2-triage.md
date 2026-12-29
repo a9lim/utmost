@@ -441,3 +441,55 @@ are left sweeps over `(10)*`, the four-step zigzag `A0 B0 C0 D1`, and
 short garbage. Token sides leave 989 or more (movers2), 304 here with the
 learnt set and both frontiers exempt. The bounce-as-a-step Lean family
 (`4x2-bounce.md` §2, §7) is the direct route, and it isn't started.
+
+## T12 `0LB---_0LC0RC_0RD1LA_1RB0RD` and T11 `0LB---_0LC0RC_0RD1LA_1RB0RB` (A): a long glider; T12 now reduces to `hE` [ran]
+
+The two differ only at `D1` (`0RD` against `0RB`). Their non-halting runs
+are three kinds of translated cycler. Among 3,000 random starts of span
+up to 40 (`tckinds.py`, 60,000 steps):
+
+| | T12 | T11 |
+|---|---|---|
+| halt | 1,520 | 1,541 |
+| left cycler, period 6 (`B:01[0].*`) | 1,094 | 1,097 |
+| right cycler, period 75 / 87 | 289 | 288 |
+| long glider from `C:111001111[0]`, period 381 / 429, shift 11 | 97 | 74 |
+
+evtc's set holds the first two kinds: 75 or 87 right patterns, one per
+step of the period, and the left one. It misses the long glider, so any
+rank with the right frontier exempt has a false `hE`: the glider's start
+`C:111001111[0]` is a right-frontier configuration that never enters
+evtc's set. The glider lays down `(10001 0^6)^k` behind it. Its front,
+about 30 cells, carries `(1000)^3`, `0001 0^5 (100)^5` and the like.
+
+**The near misses (movers2's 22 and 41).** Over the learnt set, token
+sides leave 22 (T12) and 41 (T11) transitions. They're all one right-going
+zigzag. `B0L`, `C0R` and `D0R` steps cross `(01)^k` and `1(01)^k` with the
+left word ending `1 0^j`, `j <= 3` (`B:101110[0]0101`, `D:1101000[0]0101`,
+`A:11101[0]101`). Traced, they reach the right frontier in about a dozen
+steps, or halt (`A:11101[0]101` halts in 23). So the transitions the
+token rank can't order are the ones that run into the right frontier. Each
+machine ranks at once when that frontier is exempt: learnt set and tokens
+in 0.6 to 0.9 s, evtc and tokens on T12 in 26 s with 37 levels. But all of
+these have the glider-less sets, so their `hE` is false. The span-10 audit
+says so: the learnt sets settle nothing at span 10, and evtc's exempt
+audit meets `C:111001111[0]`.
+
+**With the glider in the closed set** (`triage/addtc.py`, evtc plus the
+glider's 381 or 429 patterns, `sets/<spec>.g`, 462 or 522 patterns):
+
+- **T12 ranks with the right frontier exempt.** Plain `--sweep`, 73
+  levels, 177x92 side states, about 296 s on one thread, reproduced twice.
+  The audit to span 10 passes: 1,280 starts in the set, 10,180 halt and
+  11,068 enter, the longest in 511 steps. Of the 2,048 exempt starts up to
+  span 10, 1,198 halt and 850 enter. So **T12 is a member of the `hE`
+  group** with the right frontier: `hE` here says every right-frontier
+  configuration halts or enters the evtc+glider set. `--certs-out` writes
+  nothing for an exempt rank (`rank_cmd.rs` line 1413), so the record is
+  the command:
+  `utmost rank 0LB---_0LC0RC_0RD1LA_1RB0RD --closed @sets/0LB---_0LC0RC_0RD1LA_1RB0RD.g --sweep --threads 1 --exempt 'ABCD:.*[0]' --max-span 10 --time-limit 450`.
+- **T11 doesn't, yet.** Same setup: 65 levels and 1,530 left at 450 s,
+  with the search still going. The leftovers are `B0L` 650, `D1R` 570
+  (`A:11[0]1011`, `A:110001[0]1011`). Token sides over the glider set
+  (296x111) are too slow, giving 11 levels in 300 s. The next try is the
+  same run with a longer limit on jobe [open].
