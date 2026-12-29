@@ -415,3 +415,52 @@ written; the Lean names:
 
 No nested-bouncer relation was needed: the sweep is a function of the left list, so a plain
 structural recursion (`sweep`) carries it.
+
+## 14. T3: both passes in closed form (t16 lane, 2026-12-29) [hand, ran]
+
+T3 `---0LB_1RC0LC_1RD1LD_1LA0RB`: `A0` halts, `A1 0LB`, `B0 1RC`, `B1 0LC`, `C0 1RD`, `C1 1LD`,
+`D0 1LA`, `D1 0RB`.
+
+**Exemption: the left turn `A:.*0[1].*`** (`A` on a 1 with a 0 or the blank to its left) ranks,
+29 levels, 1.6 s. (Also `A:.*[1].*` 6 levels, `B:.*[0]0.*` 4; `B:.*[0]00.*`, the right turn, does
+not, 58 levels in 20 s.) `A[0 [1] r]` goes in three steps (`A1 B0 C0`) to `Z l r`: `D` on the
+first cell of `r` with `1 1` behind it and `l` beyond.
+
+**Left pass** [hand], `Al1 l r` = `A` on a 1, lists nearest first:
+
+- `Al1 (0 :: l) r <- Z l r` (the turn; `Al1 [] r <- Z [] r`);
+- `Al1 (1 :: 0 :: l) r <- Al1 l (1 :: 0 :: r)` (`A1 B1 C0 D0`);
+- `Al1 (1 :: 1 :: 1 :: l) r <- Al1 l (1 :: 0 :: 0 :: r)` (`A1 B1 C1 D1 B1 C0 D0`);
+- `Al1 (1 :: 1 :: 0 :: 1 :: l) r <- Al1 l (1 :: 1 :: 0 :: 0 :: r)` (`A1 B1 C1 D0`);
+- `Al1 (1 :: 1 :: 0 :: 0 :: _) r`, `Al1 [1, 1, 0] r`, `Al1 [1, 1] r` halt.
+
+On a left list of runs of 1s separated by single 0s this is a counter mod 3: with `c` the 1s left
+in the current run, each 3 emits `1 0 0`; then `c = 0` turns, `c = 1` emits `1 0` and moves to
+the next run, `c = 2` emits `1 1 0 0` and takes one 1 of the next run (halting if it is empty).
+
+**Right pass** [hand], `P l w` = `B` on the first cell of `w` with `0 1 1` behind it:
+
+- `Z l (1 :: w) <- P l w` (`D1`), `Z l (0 :: w) <- Al1 (1 :: l) (1 :: w)` (`D0`, `A` on the 1);
+- `P l (0 :: 0 :: 1 :: w) <- P (0 :: 1 :: 1 :: l) w` (`B0 C0 D1`);
+- `P l (0 :: 1 :: w) <- P (1 :: 1 :: l) w` (`B0 C1 D1 B1 C0 D0`, then the turn `A1 B0 C0` and
+  `D1`: the zigzag passes through an exempt configuration, which is harmless since the proof
+  chains through it);
+- `P l (1 :: w) <- Al1 (1 :: 1 :: l) (1 :: w)` (a wall: `B1 C0 D0`);
+- `P l (0 :: 0 :: 0 :: w) <- Al1 (1 :: 1 :: l) (1 :: 0 :: 1 :: w)`, and so for `[]`, `[0]`, `[0, 0]`
+  (the turn: `B0 C0 D0 A1 B1 C0 D0`).
+
+So the right pass reads the gaps between the 1s of `w`: gaps 1 and 2 are tokens, a gap of 0 (two
+adjacent 1s) is a wall it turns at, and a gap of 3 or more is the turn, which leaves `1 0 1` in
+place of `0 0 0`. Behind it are runs of `2 + 2 n` 1s, `n` the gap-1 tokens since the last gap-2
+one, separated by single 0s. The left pass then reads those runs back with the mod-3 counter; its
+outputs `1 0`, `1 0 0`, `1 1 0 0` are gaps 1, 2 and a wall for the next right pass. A wall stops the
+next pass once and is gone after it. Model checked against the machine on 3,000 random starts
+(`t3macro.py`); `t3absorb.py` prints tapes at each left turn.
+
+**Orbits** [ran]. The clean bouncer is `1 1 D (1 0 1 0 0)^k 1 0 1` (gaps `(1 2)^k 1`), one block
+a bounce. Every configuration to 14 cells halts or becomes it, and the most bounces it takes grows
+about linearly: 10, 18, 11, 17, 18, 19, 21, 24, 23, 29, 28, 34, 33 for 2 to 14 cells. The slow
+ones have two phases: a run of 1s on the right is eaten one 1 every two bounces while the clean
+region grows on the left. After that, walls and early left turns appear, and the machine halts
+several bounces later. Nothing Collatz-like: the counter is mod 3 over runs whose length the
+previous pass fixed, and no orbit grows without bound except the clean one.
