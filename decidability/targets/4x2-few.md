@@ -1265,3 +1265,11 @@ Without relaunches, the `B`-growth outputs are exactly `X 1101` with `X` in
 - from `C`: `post0` goes to `B` with `1`.
 
 Relaunches add the outputs whose end was bounced after the growth, such as `...111011`.
+
+## claimN2 lane (2026-12-29): K and K', then #12 in Lean
+
+Scratch scripts go to `../docket4x2/claimN2/`. Starting from the claimN lane's recursion `G`.
+
+**A restatement used below [hand].** `comb(C, 1w') = post0(G(w')) = G(0w')`, so for the
+outer call `G(11u)` a `C` return of `G(u)` with output `1w'` turns the call into `G(0w')`
+at the same cell: the word `11u` is rewritten to `0w'`, of length `|11u| + g`.
