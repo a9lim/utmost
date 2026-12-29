@@ -14,7 +14,7 @@ T26  1LB---_1RC0RB_1LD1LC_1RB0LA   block 0111
 ```
 
 Marks: [ran], [hand], [read], [lean], [open], [dead].
-Scratch: `/private/tmp/claude-501/s/108434598446/scratchpad/blk/`.
+Probe scripts (simulator, gap model, measure check, T25 maps): `decidability/docket4x2/blocks/`.
 
 ## Collatz watch
 
@@ -43,7 +43,7 @@ T26's passes in the clean body, by hand from the table (`A0 1LB`, `B0 1RC`, `B1 
 With both frontiers exempt the learnt sides leave 358 to 1,917 transitions, and block
 sides (`bdom.py b0111.1.1`, `b0111.1.2.f`) leave 24,000 to 32,000 on T26. But exempting
 *any one* non-halting transition `Q:.*[s].*` gives a rank over the learnt closed set, for
-all four machines, in seconds (`exsurvey.sh`, 20 s a try; e.g. T25 with `B0` exempt: 2
+all four machines, in seconds (`decidability/docket4x2/blocks/exsurvey.sh`, 20 s a try; e.g. T25 with `B0` exempt: 2
 levels, 0 conflicts; T16 `A0`: 3 levels). So the rank's only obstacle is the bounce
 itself, the cycle through every transition; cut it anywhere and the interior is easy.
 The choice of exemption is then made for `hE`.
