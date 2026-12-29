@@ -522,4 +522,234 @@ theorem len1_pos {l : List Sym} (h : allZero l = false) : 0 < len1 l := by
   · rw [len1_eq_zero h0] at h; cases h
   · exact h0
 
+/-! ## Cycles
+
+A *cycle* runs from `A` on a slot through a left sweep, its turn, a right sweep and its turn, to
+the next `A`. The left sweep's tokens have no two eats together (`iso`), so they have one of the
+shapes of `forms`, and each shape fixes where the right sweep goes. -/
+
+/-- Case (i): the last eat is not the first token. The right sweep crosses the blocks after it,
+    then the eat's `0` with the first cell of the block before it, and turns on that block's `1`. -/
+theorem cyc_c (pre : List Bool) (m : Nat) (Y R : List Sym)
+    (h : AV (0 :: (tokL (List.replicate (m + 1) true) ++ Y)) (0 :: 1 :: psi pre R)) :
+    AV (tokL (pre ++ true :: false :: List.replicate m true) ++ 0 :: 0 :: Y) R := by
+  apply lsweep
+  apply turn
+  have e1 : psi (pre ++ true :: false :: List.replicate m true) R
+      = tokR (List.replicate m true ++ [false]) ++ 1 :: 1 :: psi pre R := by
+    rw [psi_append]
+    show psi (List.replicate m true) (0 :: 0 :: 1 :: 1 :: psi pre R) = _
+    rw [psi_rep, tokR_append]; simp [tokR]
+  rw [e1]
+  apply rsweep
+  have e2 : chi (List.replicate m true ++ [false]) (0 :: 1 :: 0 :: Y)
+      = 0 :: 0 :: (tokL (List.replicate (m + 1) true) ++ Y) := by
+    rw [chi_append, chi_rep, tokL_rep_succ]; rfl
+  rw [e2]
+  exact t1 _ _ h
+
+/-- Case (ii), all blocks: the right sweep crosses them and goes on into `R`. -/
+theorem cyc_a (k : Nat) (Y R : List Sym)
+    (h : Cr (tokL (List.replicate (k + 1) true) ++ Y) R) :
+    AV (tokL (List.replicate k true) ++ 0 :: 0 :: Y) R := by
+  apply lsweep; apply turn; rw [psi_rep]; apply rsweep; rw [chi_rep, tokL_rep_succ]; exact h
+
+/-- Case (ii), an eat first: the right sweep crosses the blocks, then the eat's `0` with the
+    slot's right neighbour (a 0), and goes on into the rest. -/
+theorem cyc_b (k : Nat) (Y R : List Sym)
+    (h : Cr (0 :: 0 :: (tokL (List.replicate (k + 1) true) ++ Y)) R) :
+    AV (tokL (false :: List.replicate k true) ++ 0 :: 0 :: Y) (0 :: R) := by
+  apply lsweep; apply turn
+  have e1 : psi (false :: List.replicate k true) (0 :: R)
+      = tokR (List.replicate k true ++ [false]) ++ R := by
+    show psi (List.replicate k true) (0 :: 0 :: R) = _
+    rw [psi_rep, tokR_append]; simp [tokR]
+  rw [e1]; apply rsweep
+  have e2 : chi (List.replicate k true ++ [false]) (0 :: 1 :: 0 :: Y)
+      = 0 :: 0 :: (tokL (List.replicate (k + 1) true) ++ Y) := by
+    rw [chi_append, chi_rep, tokL_rep_succ]; rfl
+  rw [e2]; exact h
+
+/-- The left sweep eats a `1 1`. -/
+theorem pend (ts : List Bool) (L R : List Sym) (h : AV L (0 :: 0 :: psi ts R)) :
+    AV (tokL ts ++ 1 :: 1 :: L) R :=
+  lsweep ts _ R (eat _ _ (eat _ _ h))
+
+/-- The left sweep halts on a `0 1 1`. -/
+theorem phalt (ts : List Bool) (L R : List Sym) : AV ((tokL ts ++ [0]) ++ 1 :: 1 :: L) R := by
+  rw [List.append_assoc]; exact lsweep ts _ R (hlt _ _)
+
+/-- What a right sweep leaves behind it at a turn on `0 1 0` past the last 1: some blocks, then
+    nothing more, or a `0 0`. -/
+def cleanForm (x : List Sym) : Prop :=
+  ∃ a z, x = tokL (List.replicate a true) ++ z ∧ (0 < a ∨ ∃ z', z = 0 :: 0 :: z')
+
+theorem cleanForm_chi : ∀ (ss : List Bool) (P : List Sym), cleanForm P → cleanForm (chi ss P)
+  | [], _, h => h
+  | false :: ss, P, _ => cleanForm_chi ss _ ⟨0, 0 :: 0 :: P, rfl, Or.inr ⟨P, rfl⟩⟩
+  | true :: ss, P, ⟨a, z, hP, ha⟩ => by
+    refine cleanForm_chi ss _ ⟨a + 1, z, ?_, Or.inl (Nat.succ_pos a)⟩
+    rw [hP, List.replicate_succ]; rfl
+
+theorem allZero_cons {a : Sym} {l : List Sym} (h : allZero (a :: l) = true) :
+    a = 0 ∧ allZero l = true := by
+  simp only [allZero, Bool.and_eq_true, beq_iff_eq] at h; exact h
+
+theorem allZero_tail {l : List Sym} (h : allZero l = true) : hd0 l = 0 ∧ allZero l.tail = true := by
+  cases l with
+  | nil => exact ⟨rfl, rfl⟩
+  | cons a l => exact allZero_cons h
+
+/-! ## A phase
+
+Fix the nearest `1 1` left of the slot and what lies beyond it, `L`. Until the left sweep eats
+that `1 1` it never reads past it, so the configurations of the phase are `A` on a slot with
+`x ++ 1 :: 1 :: L` to its left, `x` holding no `1 1` and not ending in 1 (`free (x ++ [1])`).
+`hEnd` is what happens after the phase. -/
+
+section Phase
+
+variable (L : List Sym) (hEnd : ∀ R, AV L (0 :: R))
+
+include hEnd
+
+/-- The glider: `x = 0 0 1 …` with `0 1 0` to the right of the slot turns at once and turns back
+    on that `0 1 0`, one cell to the right (`0 1 0 1 …` and `0 1 …`); then the left sweep reads a
+    block and an eat, so case (i), and the next `A` is back in the first shape at least two cells
+    left of where it was. -/
+theorem glider : ∀ (n : Nat) (y R : List Sym), y.length ≤ n →
+    free ((0 :: 0 :: 1 :: y) ++ [1]) = true → hd0 R = 0 →
+    AV ((0 :: 0 :: 1 :: y) ++ 1 :: 1 :: L) (0 :: 1 :: R) := by
+  intro n
+  induction n with
+  | zero =>
+    intro y R hy hf _
+    have : y = [] := List.eq_nil_of_length_eq_zero (by omega)
+    subst this; simp [free_one] at hf
+  | succ n ih =>
+    intro y R hy hf hR
+    show AV (0 :: 0 :: (1 :: (y ++ 1 :: 1 :: L))) (0 :: 1 :: R)
+    apply turn; apply t0 _ _ hR
+    have hfy : free (y ++ [1]) = true := by
+      have : free (1 :: (y ++ [1])) = true := by simpa using hf
+      exact free_cons_tail this
+    obtain ⟨ts, hts⟩ := lparse y.length y (Nat.le_refl _) hfy
+    rcases hts with rfl | rfl | ⟨x', rfl⟩
+    · exact pend (true :: false :: ts) L _ (hEnd _)
+    · have := phalt (true :: false :: ts) L (0 :: 1 :: R.tail)
+      simpa [tokL, List.append_assoc] using this
+    · have hiso : iso (true :: false :: ts) = true := by
+        apply iso_of_free _ (0 :: 0 :: x' ++ [1])
+        have : free (1 :: (tokL ts ++ 0 :: 0 :: x' ++ [1])) = true := by simpa using hf
+        simpa [tokL, List.append_assoc] using this
+      rcases forms _ hiso with ⟨k, hk⟩ | ⟨k, hk⟩ | ⟨pre, m, hk⟩
+      · have : false ∈ List.replicate k true := by rw [← hk]; simp
+        simp at this
+      · simp at hk
+      · have e : 0 :: 1 :: 0 :: 1 :: ((tokL ts ++ 0 :: 0 :: x') ++ 1 :: 1 :: L)
+            = tokL (pre ++ true :: false :: List.replicate m true) ++ 0 :: 0 :: (x' ++ 1 :: 1 :: L) := by
+          rw [← hk]; simp [tokL, List.append_assoc]
+        rw [e]
+        apply cyc_c
+        have hlen := congrArg (fun l => (tokL l).length) hk
+        simp only [tokL_append, List.length_append, tokL, List.length_cons, tokL_rep_len] at hlen
+        have hx' : free (x' ++ [1]) = true := by
+          have : free (tokL ts ++ 0 :: 0 :: (x' ++ [1])) = true := by
+            simpa [List.append_assoc] using hfy
+          simpa using free_of_append this
+        have := ih (0 :: (tokL (List.replicate m true) ++ x')) (psi pre (0 :: 1 :: R.tail))
+          (by simp [tokL_rep_len] at hy ⊢; omega)
+          (by simp [List.append_assoc, free_rep, hx'])
+          (hd0_psi pre _ rfl)
+        rw [List.replicate_succ]
+        simpa [tokL, List.append_assoc] using this
+
+/-- The clean bouncer after a growth: blocks `0 1 0` behind the slot, then `z`, and only `0 1`
+    to the right. Each `0 0` that heads `z` becomes one more block, the slot moving one cell to
+    the right; anything else ends the phase, halts, or breaks into the glider. -/
+theorem clean : ∀ (n a : Nat) (z R₃ : List Sym), z.length ≤ n →
+    free ((tokL (List.replicate a true) ++ z) ++ [1]) = true →
+    (0 < a ∨ ∃ z', z = 0 :: 0 :: z') → allZero R₃ = true →
+    AV ((tokL (List.replicate a true) ++ z) ++ 1 :: 1 :: L) (0 :: 1 :: R₃) := by
+  intro n
+  induction n with
+  | zero =>
+    intro a z R₃ hz _ _ _
+    have : z = [] := List.eq_nil_of_length_eq_zero (by omega)
+    subst this
+    rw [List.append_nil]; exact pend _ L _ (hEnd _)
+  | succ n ih =>
+    intro a z R₃ hz hf ha hR
+    have hfz : free (z ++ [1]) = true := by
+      rw [List.append_assoc, free_rep] at hf; exact hf
+    match z, hz, hf, ha, hfz with
+    | [], _, _, _, _ => rw [List.append_nil]; exact pend _ L _ (hEnd _)
+    | [b], hz, hf, ha, hfz =>
+      rcases sym_cases b with rfl | rfl
+      · exact phalt _ L _
+      · simp [free_one] at hfz
+    | b :: c :: z', hz, hf, ha, hfz =>
+      rcases sym_cases b with rfl | rfl
+      · rcases sym_cases c with rfl | rfl
+        · -- a growth
+          rw [List.append_assoc, List.cons_append, List.cons_append]
+          apply cyc_a
+          apply t0 _ _ (allZero_tail hR).1
+          have := ih (a + 1) z' R₃.tail (by simp at hz; omega)
+            (by rw [List.append_assoc, free_rep]
+                simpa using hfz)
+            (Or.inl (Nat.succ_pos a)) (allZero_tail hR).2
+          rw [List.append_assoc] at this; exact this
+        · cases z' with
+          | nil => simp [free_one] at hfz
+          | cons d z' =>
+            rcases sym_cases d with rfl | rfl
+            · -- one more block
+              have e : tokL (List.replicate a true) ++ 0 :: 1 :: 0 :: z'
+                  = tokL (List.replicate (a + 1) true) ++ z' := tokL_rep_succ a z'
+              rw [e]
+              refine ih (a + 1) z' R₃ (by simp at hz; omega) ?_ (Or.inl (Nat.succ_pos a)) hR
+              rw [← e]; exact hf
+            · simp [free_one] at hfz
+      · -- an eat after the blocks: case (i), into the glider
+        have ha' : 0 < a := by
+          rcases ha with ha | ⟨z'', hz''⟩
+          · exact ha
+          · simp at hz''
+        have hfz' : free ((c :: z') ++ [1]) = true := free_cons_tail hfz
+        obtain ⟨ts, hts⟩ := lparse _ (c :: z') (Nat.le_refl _) hfz'
+        rcases hts with hts | hts | ⟨x', hts⟩
+        · have e : (tokL (List.replicate a true) ++ 1 :: c :: z') ++ 1 :: 1 :: L
+              = tokL (List.replicate a true ++ false :: ts) ++ 1 :: 1 :: L := by
+            rw [hts]; simp [tokL, List.append_assoc]
+          rw [e]; exact pend _ L _ (hEnd _)
+        · have e : (tokL (List.replicate a true) ++ 1 :: c :: z') ++ 1 :: 1 :: L
+              = (tokL (List.replicate a true ++ false :: ts) ++ [0]) ++ 1 :: 1 :: L := by
+            rw [hts]; simp [tokL, List.append_assoc]
+          rw [e]; exact phalt _ L _
+        · have hfull : tokL (List.replicate a true) ++ 1 :: c :: z'
+              = tokL (List.replicate a true ++ false :: ts) ++ 0 :: 0 :: x' := by
+            rw [hts]; simp [tokL, List.append_assoc]
+          rw [hfull] at hf
+          have hiso := iso_of_free _ _ (by rw [List.append_assoc] at hf; exact hf)
+          rcases forms _ hiso with ⟨k, hk⟩ | ⟨k, hk⟩ | ⟨pre, m, hk⟩
+          · have : false ∈ List.replicate k true := by rw [← hk]; simp
+            simp at this
+          · obtain ⟨a', rfl⟩ : ∃ a', a = a' + 1 := ⟨a - 1, by omega⟩
+            simp [List.replicate_succ] at hk
+          · rw [hfull, hk, List.append_assoc, List.cons_append, List.cons_append]
+            apply cyc_c
+            have hx' : free (x' ++ [1]) = true := by
+              have : free (tokL (List.replicate a true ++ false :: ts) ++ 0 :: 0 :: (x' ++ [1])) = true := by
+                simpa [List.append_assoc] using hf
+              simpa using free_of_append this
+            have := glider L hEnd _ (0 :: (tokL (List.replicate m true) ++ x'))
+              (psi pre (0 :: 1 :: R₃)) (Nat.le_refl _)
+              (by simp [List.append_assoc, free_rep, hx'])
+              (hd0_psi pre _ rfl)
+            rw [List.replicate_succ]
+            simpa [tokL, List.append_assoc] using this
+
+end Phase
+
 end Decidability.M4N2.Zigzags.T23
