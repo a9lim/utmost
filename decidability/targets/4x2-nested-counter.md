@@ -41,3 +41,28 @@ and the gap before it absorbs the 3. So gaps turn into runs: the "transposition"
 The neutral pattern is `(2, 1)` (`0 0 1`): `(001)^k` passes through a visit unchanged but for one more
 `001` at the end, which is the "unary log" of §6 of the bincounter notes. From `C` on `1^n` the
 number of `D` visits is `(4^⌊n/2⌋ − 1)/3` (n ≤ 14) [ran]: each 2 cells of a run quadruple the count.
+
+## 2. The rule as a shift of slot values [hand, ran]
+
+Write the word as slots alternating run, gap, run, …, run, storing a run `r` as `r` and a gap `g` as
+`g − 1` (so the neutral `0 0 1` is a gap slot 1 then a run slot 1). Then one `D` visit is:
+
+- `p` = the rightmost run slot with value ≥ 2 (every gap slot right of it must be ≥ 1, else halt;
+  no such `p`: closed, unless a gap slot is 0);
+- `e_p −= 2`, a **2 is inserted** right after `p`, and a **1 is appended** at the end. Every other
+  value is kept; the slots right of `p` just move one place, so the old gap values sit in run slots
+  and the old runs (all 1) in gap slots.
+- If `e_p` reaches 0 the run vanishes and the slots `p − 1, p, p + 1` merge into one gap slot
+  `e_{p−1} + 3` (at the left end the blank absorbs it).
+
+`enc.py` checks this against `macro.py` on 20,000 random run lists: no mismatch [ran].
+
+So a value ≥ 2 in a run slot is **active**, in a gap slot **dormant**, and 1s are inert in either.
+A step decrements the rightmost active value, makes every dormant value right of it active, and
+leaves a dormant 2 next to it. From a lone run `m` (standard form) the count is `2^⌊m/2⌋ − 1`.
+
+**An almost exact potential** [hand]. With `h(e) = ⌊e/2⌋` and `R_j = Σ_{l > j} h(e_l)` (all slots
+right of `j`), `Φ = Σ_{active j} (2^{h(e_j)} − 1) · 2^{R_j}` drops by exactly 1 at every step that is
+not a merge, and at a merge into an even gap (`d + 3` with `d` even). A merge into an odd gap `d`
+raises `h` by one more (`h(d + 3) = h(d) + 2`), which doubles the weight of every active slot to the
+left: that is the only place Φ fails.
