@@ -82,3 +82,24 @@ growing with J (8,495 to 537,065 classes). `dcheck.c` (any automata from a file,
 right visits on a tape longer than the window, where the abstraction re-chooses the middle.
 A real run that crosses the whole tape needs it transparent to the zigzag (left) or to the
 sweep (right), and that is what the side automata would have to know.
+
+### 4. H4 with `R` empty: a ladder on the block length [ran] [hand]
+
+`dphase2.py`, phases from `δ = 1^m 0 0 1^n ρ` (the state right after a sweep with block
+`J = m + 2`; `ρ` unknown, a phase that reads it is reported as reaching it):
+
+- `m ≥ 13`: phases 5 then 12 whatever `n` and `ρ` are, so the run halts (one more right
+  visit, at the 5). So after any sweep with `J ≥ 16` the run halts within two phases, having
+  read only the first 22 or so cells of `δ`.
+- `m ≤ 12`: the next phase or the one after reaches `ρ`.
+
+So a run keeps going only while each sweep's block is at most 14, and a phase reaching `ρ`
+has first eaten the inserted material, so its length (the next block) exceeds the previous
+one. In the worst start of 13 cells the long phases go 9, 11, 17, then 5 and the halt; the
+processed length `P` at each phase start grows by (depth gained) + 1 a phase
+(`touched2.py`: `(z, P, gained)` = (9, 8, 5), (5, 14, 0), (11, 15, 4), (5, 20, 0),
+(17, 21, 2), (5, 24, 0), (12, 25, 0)). That is the shape of a bound on right visits, a
+ladder of at most about seven rungs, but turning it into a count over side automata needs the
+structure of the processed material, about 30 cells deep, and a Descent check over automata
+that size would be far beyond what a kernel check can carry (the halters lane's 18.9M classes
+already were).
