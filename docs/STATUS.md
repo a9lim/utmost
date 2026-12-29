@@ -217,17 +217,26 @@ next free stretch there.
 
 By group (`4x2-holes-groups.tsv`) they are N 36, AT 40, A 15 and T 11.
 
-- **Only the frontier.**
-  - On 43 of the 55 A and AT holes, a rank goes through over the machine's
-    `evtc` closed set once the configurations at one end of the tape are
-    exempt (`machineDecidedBy_of_rank_exempt`). A survey in progress finds
-    about 25 such N and T holes as well. Per machine:
-    `4x2-aside-exempt.tsv`.
+- **Only the frontier** ([`4x2-aside2.md`](../decidability/targets/4x2-aside2.md),
+  [`4x2-flat.md`](../decidability/targets/4x2-flat.md)).
+  - On 66 holes, a rank goes through over the machine's `evtc` closed set
+    once the configurations at one or both ends of the tape are exempt
+    (`machineDecidedBy_of_rank_exempt`). That is 43 of the 55 A and AT holes
+    and 23 of the 47 N and T holes. Per machine: `4x2-aside-exempt.tsv` and
+    `4x2-nt-exempt.tsv`.
   - What is missing there is the hypothesis `hE` alone: the frontier is
-    visited only finitely often. On most of these machines the visits grow
-    with the start, as a counter's do.
-  - A Descent count over closed set × end windows has bad cycles on every
-    machine tried ([`4x2-aside2.md`](../decidability/targets/4x2-aside2.md)).
+    visited only finitely often.
+  - The cheap routes to `hE` fail on all of them:
+    - exempting only frontier cases that halt soon, as for H3;
+    - a Descent count over closed set × end windows.
+  - The exact number of frontier visits left is not a regular function
+    either: its table's rows keep growing on every machine tabulated. So a
+    certificate would have to overestimate it, which needs an invariant
+    found by hand.
+  - Kind 2, `---0LB_1LB0LC_1LA0RD_1RD1RC`, extends the tape at most 3 times
+    in every test. By hand it is two stacks of tokens, and the parity
+    argument that would give the 3 is open; it is the same kind of object as
+    H4's word system.
 - **No closed set.** On 13 N holes, the `evtc` set fails its closure check.
 - **Counters in strange numerations**
   ([`4x2-content.md`](../decidability/targets/4x2-content.md),

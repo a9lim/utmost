@@ -73,25 +73,56 @@ exempt sets in `Utmost/Exempt.lean` and finite-state descent in
 
 ## Active target: `(4, 2)`
 
-`(4, 2)` is the lone open cell in the gap with no known Collatz-like machine.
-`Decidability.M4N2.decidedBy_of_core` (`lean/Decidability/M4N2/Core.lean`)
-reduces it via `(3, 2)` and 18 proved structural routes to a strongly
-connected core of **≤ 85,809** orbits (down from 55,958,553). Of those, 79,973
-have Rust-checked 5 s closed-set + rank certificates, and the trail family
-(`docket4x2/trail.py`) finds tables for 4,586 of the remaining 5,836. The
-family is in Lean (`lean/Utmost/Trail.lean`, checked per machine): 3,487 of
-those pass its checks in Python, and the kernel passes every one tried
-([`targets/4x2-trail.md`](targets/4x2-trail.md)). The walk family
-(`docket4x2/walkabs.py`, zigzag 6's argument for any machine) passes 969 of
-the 5,836, 333 of them beyond the trail, and all 969 are decided in Lean
-with kernel-checked certificates (`lean/Utmost/Walk.lean`, `lake build
-WalkBatch`; [`targets/4x2-walk.md`](targets/4x2-walk.md)). That leaves **≤ 1,250**
-orbits with no table and 8 open sample docket
-machines (5 zigzags, `CounterC.FrontierHalts`, 1 glider, 1 bouncer). See
-[`targets/4x2.md`](targets/4x2.md),
-[`targets/4x2-structure.md`](targets/4x2-structure.md),
-[`targets/4x2-docket.md`](targets/4x2-docket.md), and
-[`targets/4x2-enumeration.md`](targets/4x2-enumeration.md).
+`(4, 2)` is the one open cell in the gap with no known Collatz-like machine.
+`Decidability.M4N2.ByCore.decidedBy_of_holes` decides it in Lean except on
+282 listed tables. Kernel-checked batches have closed 180 of those since,
+and 102 are left (`data/4x2-holes-left.tsv`). The current state of each kind
+of hole is in [`docs/STATUS.md`](../docs/STATUS.md).
+
+The notes in [`targets/`](targets/), in the order the work went:
+
+- **The class:**
+  - [`4x2.md`](targets/4x2.md), [`4x2-structure.md`](targets/4x2-structure.md)
+    and [`4x2-docket.md`](targets/4x2-docket.md): the reduction to a core.
+  - [`4x2-enumeration.md`](targets/4x2-enumeration.md): the class theorem,
+    its build and fold-in recipe (§7–8).
+  - [`4x2-choice.md`](targets/4x2-choice.md): removing `Classical.choice`.
+- **Core families:**
+  - [`4x2-trail.md`](targets/4x2-trail.md);
+  - [`4x2-walk.md`](targets/4x2-walk.md), [`4x2-walk-precision.md`](targets/4x2-walk-precision.md)
+    and `4x2-zigzag*.md`;
+  - [`4x2-extent.md`](targets/4x2-extent.md);
+  - [`4x2-blocks.md`](targets/4x2-blocks.md).
+- **Holes, by method:**
+  - [`4x2-refine.md`](targets/4x2-refine.md),
+    [`4x2-sweeps.md`](targets/4x2-sweeps.md),
+    [`4x2-rounds.md`](targets/4x2-rounds.md),
+    [`4x2-bounds.md`](targets/4x2-bounds.md),
+    [`4x2-neither.md`](targets/4x2-neither.md),
+    [`4x2-macro.md`](targets/4x2-macro.md) and
+    [`4x2-toprun.md`](targets/4x2-toprun.md);
+  - [`4x2-precision.md`](targets/4x2-precision.md),
+    [`4x2-everywhere.md`](targets/4x2-everywhere.md),
+    [`4x2-bouncers.md`](targets/4x2-bouncers.md),
+    [`4x2-counters.md`](targets/4x2-counters.md),
+    [`4x2-tails.md`](targets/4x2-tails.md),
+    [`4x2-span.md`](targets/4x2-span.md),
+    [`4x2-catd.md`](targets/4x2-catd.md) and
+    [`4x2-defects.md`](targets/4x2-defects.md);
+  - [`4x2-walks.md`](targets/4x2-walks.md),
+    [`4x2-guess.md`](targets/4x2-guess.md),
+    [`4x2-growth-induction.md`](targets/4x2-growth-induction.md),
+    [`4x2-repeat.md`](targets/4x2-repeat.md),
+    [`4x2-halters.md`](targets/4x2-halters.md),
+    [`4x2-movers.md`](targets/4x2-movers.md) and
+    [`4x2-aside2.md`](targets/4x2-aside2.md);
+  - [`4x2-content.md`](targets/4x2-content.md),
+    [`4x2-halter-rounds.md`](targets/4x2-halter-rounds.md),
+    [`4x2-bounce.md`](targets/4x2-bounce.md),
+    [`4x2-twoseg.md`](targets/4x2-twoseg.md),
+    [`4x2-h4.md`](targets/4x2-h4.md),
+    [`4x2-nested.md`](targets/4x2-nested.md) and
+    [`4x2-flat.md`](targets/4x2-flat.md).
 
 ## `3x+1` machines in the gap (`lean/Decidability/Collatz/`)
 
