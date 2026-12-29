@@ -1,0 +1,16 @@
+# The machines of `4x2-tail-pass.tsv` as theorems for `enum emit … proved=`: the modules
+# are those `tailcert.py --emit decidability/data/4x2-tail-pass.tsv lean` writes, the theorems
+# `Generated.ExtentTail.Part<p>.t<i>_decided`.
+---0LB_1LC0LD_1LA1RD_1RC0RD	Utmost.Extent.decide Generated.ExtentTail.Part0.t1 Generated.ExtentTail.Part0.t1_cert Generated.ExtentTail.Part0.t1_check	Generated.ExtentTail.Part0.t1_decided	Generated.ExtentTail.Part0
+---0LB_1LC1RD_1LA0RD_1RB1RC	Utmost.Extent.decide Generated.ExtentTail.Part0.t2 Generated.ExtentTail.Part0.t2_cert Generated.ExtentTail.Part0.t2_check	Generated.ExtentTail.Part0.t2_decided	Generated.ExtentTail.Part0
+---1LB_0LC1RD_1LA1LC_1RB0RB	Utmost.Extent.decide Generated.ExtentTail.Part1.t3 Generated.ExtentTail.Part1.t3_cert Generated.ExtentTail.Part1.t3_check	Generated.ExtentTail.Part1.t3_decided	Generated.ExtentTail.Part1
+---1LB_0LC1RD_1RC1LD_1LA0RB	Utmost.Extent.decide Generated.ExtentTail.Part2.t4 Generated.ExtentTail.Part2.t4_cert Generated.ExtentTail.Part2.t4_check	Generated.ExtentTail.Part2.t4_decided	Generated.ExtentTail.Part2
+---1LB_1LA0LC_0LA0RD_1RC1RD	Utmost.Extent.decide Generated.ExtentTail.Part2.t5 Generated.ExtentTail.Part2.t5_cert Generated.ExtentTail.Part2.t5_check	Generated.ExtentTail.Part2.t5_decided	Generated.ExtentTail.Part2
+---1LB_1LC0RD_1LA0LC_1RB1LD	Utmost.Extent.decide Generated.ExtentTail.Part3.t6 Generated.ExtentTail.Part3.t6_cert Generated.ExtentTail.Part3.t6_check	Generated.ExtentTail.Part3.t6_decided	Generated.ExtentTail.Part3
+---1LB_1RC1LD_0LA0RB_0LD0LC	Utmost.ExtentLex.decide Generated.ExtentTail.Part4.t7 Generated.ExtentTail.Part4.t7_cert Generated.ExtentTail.Part4.t7_check	Generated.ExtentTail.Part4.t7_decided	Generated.ExtentTail.Part4
+---1LB_1RC1LD_1RD0RC_1LB0LA	Utmost.Extent.decide Generated.ExtentTail.Part5.t8 Generated.ExtentTail.Part5.t8_cert Generated.ExtentTail.Part5.t8_check	Generated.ExtentTail.Part5.t8_decided	Generated.ExtentTail.Part5
+0LA0RB_1LC0RA_0LD---_1RD1LB	Utmost.Extent.decide Generated.ExtentTail.Part6.t9 Generated.ExtentTail.Part6.t9_cert Generated.ExtentTail.Part6.t9_check	Generated.ExtentTail.Part6.t9_decided	Generated.ExtentTail.Part6
+1LA1RB_1RC0LC_1RD0LB_0RA---	Utmost.Extent.decide Generated.ExtentTail.Part6.t10 Generated.ExtentTail.Part6.t10_cert Generated.ExtentTail.Part6.t10_check	Generated.ExtentTail.Part6.t10_decided	Generated.ExtentTail.Part6
+1LB---_1LC0LB_1RD0LC_0RC1RA	Utmost.Extent.decide Generated.ExtentTail.Part7.t11 Generated.ExtentTail.Part7.t11_cert Generated.ExtentTail.Part7.t11_check	Generated.ExtentTail.Part7.t11_decided	Generated.ExtentTail.Part7
+1LB---_1LC0RD_1LD1LA_1RB0LC	Utmost.Extent.decide Generated.ExtentTail.Part8.t12 Generated.ExtentTail.Part8.t12_cert Generated.ExtentTail.Part8.t12_check	Generated.ExtentTail.Part8.t12_decided	Generated.ExtentTail.Part8
+1LB---_1LC0RD_1RD0LA_1LA1RB	Utmost.Extent.decide Generated.ExtentTail.Part9.t13 Generated.ExtentTail.Part9.t13_cert Generated.ExtentTail.Part9.t13_check	Generated.ExtentTail.Part9.t13_decided	Generated.ExtentTail.Part9

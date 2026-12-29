@@ -136,3 +136,19 @@ name = "RefineBatch"
 # `decidability/docket4x2/maccert.py --emit` writes. Not a default target.
 [[lean_lib]]
 name = "ExtentMacBatch"
+
+# The sides of `decidability/data/4x2-grow-pass.tsv`, each with a certificate of
+# the extent family (`Utmost/Extent.lean`) whose classes are learnt from how much
+# visits on tails grow, checked in the kernel. `ExtentGrowBatch.lean` imports
+# `Generated.ExtentGrow`, which `decidability/docket4x2/growcert.py --emit`
+# writes. Not a default target.
+[[lean_lib]]
+name = "ExtentGrowBatch"
+
+# The sides of `decidability/data/4x2-tail-pass.tsv`, each with a certificate of
+# the extent family (`Utmost/Extent.lean` or `Utmost/ExtentLex.lean`) whose classes
+# are those of the tail language itself, checked in the kernel.
+# `ExtentTailBatch.lean` imports `Generated.ExtentTail`, which
+# `decidability/docket4x2/tailcert.py --emit` writes. Not a default target.
+[[lean_lib]]
+name = "ExtentTailBatch"

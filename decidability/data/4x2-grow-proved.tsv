@@ -1,0 +1,7 @@
+# The machines of `4x2-grow-pass.tsv` as theorems for `enum emit … proved=`: the modules
+# are those `growcert.py --emit decidability/data/4x2-grow-pass.tsv lean` writes, the theorems
+# `Generated.ExtentGrow.Part<p>.g<i>_decided`.
+0LA0RB_0RC1LA_1RB0RD_1LC---	Utmost.Extent.decide Generated.ExtentGrow.Part0.g1 Generated.ExtentGrow.Part0.g1_cert Generated.ExtentGrow.Part0.g1_check	Generated.ExtentGrow.Part0.g1_decided	Generated.ExtentGrow.Part0
+0LA0RB_0RC0RD_1RB1LA_1LB---	Utmost.Extent.decide Generated.ExtentGrow.Part0.g2 Generated.ExtentGrow.Part0.g2_cert Generated.ExtentGrow.Part0.g2_check	Generated.ExtentGrow.Part0.g2_decided	Generated.ExtentGrow.Part0
+---0LB_1LA0LC_1RC0RD_1LB1RC	Utmost.Extent.decide Generated.ExtentGrow.Part0.g3 Generated.ExtentGrow.Part0.g3_cert Generated.ExtentGrow.Part0.g3_check	Generated.ExtentGrow.Part0.g3_decided	Generated.ExtentGrow.Part0
+1LA0RB_0RC0RA_0LD1RB_1LC---	Utmost.Extent.decide Generated.ExtentGrow.Part1.g4 Generated.ExtentGrow.Part1.g4_cert Generated.ExtentGrow.Part1.g4_check	Generated.ExtentGrow.Part1.g4_decided	Generated.ExtentGrow.Part1
