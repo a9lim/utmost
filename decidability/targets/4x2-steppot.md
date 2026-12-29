@@ -184,3 +184,51 @@ the side of the narrowest exemption (a pattern ending `[0]` is a right frontier,
 - **Potential only on the frontier's side, the #5 shape (6):** #5, #27, #43, #48, #49, #57.
   Heavy toward a frontier that moves, nothing bounds it below; few3 found this dead for #5.
 - **None:** #16, #31, #67; #66's exemption is not at an end of the tape.
+
+## 7. Passes that come back: the heavy-end route to `hE` (steppot2 lane, 2026-12-29)
+
+Scripts in `../docket4x2/steppot2/`. The lane's question: on the holes whose step potential is
+heavy at the end opposite their frontier, does every pass between frontier visits come back to
+a fixed cell, and can that be proved by a mechanical check rather than by hand per machine?
+
+### 7.1 The probe [ran]
+
+`steppot2/ret.py MACHINE SIDE PATTERN...` (reflects the machine for a left frontier, so the
+report is always a right frontier with the potential heavy left) runs 200 random exempt starts
+of 16, 32 and 48 free cells to a halt, evtc's closed set or 20,000 steps, and measures each
+pass (visit to next visit): its lowest cell against the left end of the support when it began
+(`gapL`), against the start cell (`gapP`), and how many passes stay right of the start cell
+(`ret0`); `below` is how far the run goes left of the starting tape. 36 (machine, side) pairs
+(the open #9-shape holes, minus #12 and #24, which other lanes hold), 10 s in all.
+
+- **On #9 itself** `gapL` grows with the word (13, 29, 45) and `ret0 = 0`: passes do not go
+  back to the left end of the tape, they go back to the start cell. That is #9's proof: the
+  excursions into the counter right of cell 0 return to cell `-1`, and the potential lives on
+  the cells left of the start.
+- **`ret0 = 0` at every length, `gapP < 0` (every pass returns to or past the start cell):**
+  #1, #7, #8, #10, #11, #13, #14, #15 (both frontiers), #17, #18, #19, #20, #21, #22, #23,
+  #25, #28, #30, #33, #34, #36, #44 (22 holes). `gapP` is `-1` to `-11`: passes come back a
+  few cells into the old tape. `below` is at most 4 cells (8 on #36, once).
+- **Passes that stay right of the start:** #26, #29, #40, #42, #62, #63 (a few percent of
+  passes, `gapP` 3 to 37) and the long-tier counters/bouncers #38, #53, #54, #55, #56, #65
+  (most passes; these run to 20,000 steps with hundreds of visits).
+- #50's left exemption `A:[0]0^23.*` halts in 5 steps (a start exemption, not a place runs
+  visit); its other frontier is on the heavy side.
+
+### 7.2 What the potential needs is weaker than "passes return" [hand]
+
+With a potential heavy left, valid for `M`, and a run from a frontier configuration at cell
+`P` that stays at cells `≥ z`, at most `bound C (P - z)` steps start at cells `≤ P`
+(`StepPotential.low_le`). So the run settles as soon as every *excursion* (a maximal stretch
+with the head right of `P`) is finite: it comes back to `≤ P` or settles. Each return costs a
+step at `≤ P`, so after `bound + 1` of them the run has settled. Frontier visits do not enter
+at all; the exempt rank is not needed for this configuration either. Per machine, what is left:
+
+1. **Confinement** (`z`): the run does not go further left than a fixed cell without
+   settling. Under `LowCell.Cond` (left version) this is free: a state entered by a left move
+   moves right only on a non-blank, so past the left end of the support the head walks left on
+   blanks for ever or halts (the evtc set holds the walk).
+2. **Excursions return**: from the head at `P + 1`, just stepped right from `P`, the run gets
+   back to `≤ P` or settles. The region right of `P` was blank at the start and every symbol
+   in it was written by earlier excursions, so this is a property of the words the machine
+   writes there, entered from the left in a state that some right move enters.
