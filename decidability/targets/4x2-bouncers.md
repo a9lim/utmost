@@ -133,3 +133,26 @@ once): that one rank; the closest misses leave 1 to 6 needed transitions
 `1LB---_0LC0RC_0RD0LA_1RB1RC`, `1LB---_0RC0LC_0LA0RD_1RB0LD`, ...). The
 same search at 60 s over all 210 holes runs on jobe (`~/scratch/bouncers`,
 `log-s60.tsv`, certificates in `certs-s60.txt`).
+
+### 4. The pipeline, and side automata that see the nearest cell [ran, kernel]
+
+- `docket4x2/bsweep.py LIST OUTDIR TAG PROCS LIMIT PATTERN...`: per machine
+  `utmost rank SPEC` with `UTMOST_RANK_SWEEP=1`, once per refinement
+  pattern (`-` for none) until a rank; certificates appended to
+  `certs-TAG.txt` (`--certs-out`, the format `--certs` reads, which re-checks
+  them with the strict `rank::check`), a line a machine in `log-TAG.tsv`.
+  `bsweep.py --emit CERTS PROVED ROOT` writes `Generated/M4N2Sweep/` and
+  `lean/SweepBatch.lean` (Lake target `SweepBatch`, in `lakefile.toml`).
+- The first certificate through it: `lake build SweepBatch` 19 jobs, 19 s
+  wall on the Mac (Utmost's oleans cloned from the main checkout);
+  `Generated.M4N2Sweep.Split837035570.decided` on `[propext, Quot.sound]`.
+- Side automata refined to know the nearest cell on each side
+  (`--refine 'A:.*1[0]1.*'`) are what most of the near misses wanted:
+  `1LB---_1RC0RC_1LD0RB_1LA0LB`, 14 transitions left over its learnt set,
+  ranks in 4 s with `A:.*0[0].*` or `A:.*1[0]1.*`, 32 levels. A pattern
+  `.*(01|10)` (odd weight) gives an automaton that knows the two nearest
+  cells, `.*(001|010|100|111)` the three nearest.
+- Where it stops early with a handful left, on machines that halt
+  everywhere (`---0LB_1LC1LB_1RD0RA_1LB0RC`, closed set empty, 2 x 1 side
+  states with `.*1[0].*`), no level of the default shapes is strict on the
+  last 9; the right side has one state and sees nothing.
