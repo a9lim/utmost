@@ -898,6 +898,21 @@ Logs: [`decidability/targets/4x2-structure.md`](../decidability/targets/4x2-stru
     `R110F`'s pass fixed). So `(6, 3)` and `(3, 6)` are `U` if Rule 110 can
     run a universal system on finite rows whose wall stays ether until the
     halt and then receives a `D`, which is open.
+  - *Untried universal systems* ([`untried.md`](../universality/untried.md)):
+    none fits an open cell or comes within an entry. Sorted by where the
+    program comes from: read from the tape through a pointer, every open
+    cell is at least 6 instructions below the pre-2023 frontier, which is
+    already that design (2-tag with a halting letter, Acyclic and Fusion
+    Tag, lag systems, CPMs, Korec's and Wang's machines, the Waterfall model,
+    clockwise and reversible machines); built into the table, the open cells
+    hold 81 to 135 bits, and the systems proven universal that small are so
+    only on periodic or non-periodic backgrounds (Rule 110, Wolfram's
+    `(2, 3)`); driven by ais523's register, only two-letter systems run, and
+    the proven ones were all tried. Schroeder's `U20` (20 instructions and a
+    halt) misses `(3, 7)` by about 6 entries and `(4, 4)` by 3; ais523's
+    `a t fd` is Grill Tag with a one-cell append and costs the same. Smith's
+    `(2, 3)` on a finite tape exits on a timer fixed by the encoding, not a
+    halt.
   - *Detectors finished, and other passes* ([`rule110-detectors.md`](../universality/rule110-detectors.md),
     [`rule110-passes.md`](../universality/rule110-passes.md)): at a `W` wall
     the event is a suffix: a row ends `1^6` ⟺ the next ends `00001` ⟺ the
