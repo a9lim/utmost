@@ -531,3 +531,67 @@ earlier reach, and write `M_k` for the running maximum.
 - **What is open [open].** A paper proof of the streak bound needs the set of windows a record
   can leave, which is a statement about the cascade over an arbitrary `U`. The table above is
   the target. No proof of it yet, and no Lean.
+
+### #11 and #12: generic descent counts fail [ran, dead]
+
+`desc2` (few2's (4, 2) port of the `ZigzagOne` search, in the few2 scratch) on #11 with
+`C:[0]000100.*` marked, left windows of 4 and right windows of 6 or 8, last runs `r432`, or
+prefix plus window `pw46`: every pair has a cycle through a marked class. On #12 the glider
+`(1, 2, …)` is itself a cycle of exempt configurations outside the closed set (it reaches
+`C:.*0101[0]11` 14 steps after each visit, and the next visit comes at 19), so a `Descent`
+count needs the glider's orbit added to the closed set first. With the glider left unmarked
+(marks `100`, `1011`, `10101`, `101000`, nearest first), windows `w6`/`w8` against `w4`, `w8`,
+`r432`, `pw46`, and a right automaton keeping the first runs from the far end (`farruns.py`,
+up to 4 runs mod 4 plus a 5-cell window) all have cycles. In each one the left window loses the
+deep part of the word on the long left walk, and the walk comes back over a left part the
+automaton has rebuilt differently.
+
+### #12: where a pass can come back [hand, ran]
+
+**Lemma (the rightmost 1) [hand].** Let `R` be the rightmost 1 on the tape. After the first
+step of a pass, `R` never decreases. `C` and `A` are entered only moving left from a cell that
+holds a 1 (`B0`, `D0 → 1LC`; `C1 → 0LA`), so neither stands on `R`. The only step that erases
+`R` is `B` on `R`, and it is followed by `D0 → 1LC` on `R + 1`, then `C0 → 1LB` on `R`. That is
+the one way the frontier grows, leaving `1 1` at the right end with `B` on `R − 1`. Hence:
+
+- the next exempt configuration comes exactly when the head enters `R` in state `D`. `D` is
+  entered only from `B1 → 0RD` at `R − 1`, and `D1 → 1RB` puts `B` on the blank `R + 1`, with
+  `R = 1` and `R − 1 = 0`;
+- `B` at `R − 1` cannot have come from the right (it would need a 1 right of `R`), so it came
+  from `D1 → 1RB` at `R − 2`, and that `D` came from `B1 → 0RD` at `R − 3`. **Every exempt
+  configuration reached after the first step has the word `(1, k, …)` with `k ≥ 1`**: the
+  nearest cells are `1 0 1 0`. This is checked in `rmono.py`: 384,036 exempt hits on 20,000
+  random words, every one `1 0 1 0`, and `R` never falls outside the one-step extension.
+- In 4,851 returns over every word to 14 cells, the frontier moved exactly one cell right
+  every time.
+
+**The pass from `(1, k, …)` [hand for even `k`, ran for the rest].** The opening is `B` on `p`
+(`0 → 1`), `C` on `p − 1` (`1 → 0`), `A` skips `p − 2`, `B` bounces on `p − 3`, `D` on `p − 2`
+(`0 → 1`), `C` on `p − 3` (`0 → 1`), and `B` at `p − 4` facing the `k` zeros. The walk fills
+them alternately in `B` and `C`.
+
+- For even `k` it bounces on the far 1, sweeps back over `1^(k+2) 0 1`, and turns twice at the
+  end. That gives `(1, 2, 1^(k/2 − 1), …)`, the glider, the rule `(1, 2j, c, R) → …` above.
+- For odd `k`, `C` erases the far 1 and the walk goes on into the word. It leaves
+  `0 0 1^(k+2) 0 1` at the right end, and later sweeps reach that only once the `0 0` is filled.
+
+Over every `(1, k, …)` word to 16 cells (`p12k.py`):
+
+| from | next exempt word, or outcome |
+|---|---|
+| `(1, 0, c, …)` | `(1, c + 2, …)`, but it never occurs after a first step, by the lemma |
+| `(1, 1, …)` | `(1, 2, 1, …)`, halt, or leaves |
+| `(1, 3, …)` | `(1, 1, 2, …)`, `(1, 2, 1, …)`, halt, or leaves |
+| `(1, 2j, …)`, `j ≥ 2` | `(1, 2, 1, …)`, always |
+| `(1, 2j + 1, …)`, `j ≥ 2` | `(1, 2, 1, …)`, halt, or leaves |
+
+**So `hE` for #12 is three claims [open, two of them proved].** Rank the exempt
+configurations as level 3 at the start, 2 for `(1, k ≥ 3, …)`, 1 for `(1, 1, …)`, and 0 for the
+glider `(1, 2, …)`, which settles within 14 steps. Each pass must lower the level.
+
+- The lemma gives "start → level ≤ 2" [hand].
+- The even-`k` sweep gives "`(1, 2j)` → 0" [hand].
+- Open: from `(1, 1, …)` the next exempt word is `(1, 2, …)`, and from `(1, odd ≥ 3, …)` it is
+  `(1, 1, …)` or `(1, 2, …)`. Both read arbitrarily deep, but only through what comes back to
+  the right end past `0 0 1^(k+2) 0 1`. An argument at the right end, with the deep word left
+  arbitrary, looks like the way to close them.
