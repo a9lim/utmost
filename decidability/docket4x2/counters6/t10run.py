@@ -143,7 +143,7 @@ def build(c, live, need, FL, FR, colmask, verbose=False):
     res = linprog(cobj2, A_ub=-A, b_ub=np.zeros(nrow), bounds=list(zip(lb2, ub2)), method='highs')
     if res.status != 0:
         return None, stuck
-    fr = [Fraction(v).limit_denominator(1000) for v in res.x[:nv_w]]
+    fr = [Fraction(v).limit_denominator(int(os.environ.get("T10DEN", "1000"))) for v in res.x[:nv_w]]
     den = 1
     for f in fr:
         den = lcm(den, f.denominator)

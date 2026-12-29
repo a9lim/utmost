@@ -386,3 +386,44 @@ sees the phases its left state allows) over the real transitions of sample runs.
   which every such comparison is coefficientwise, here `CV_C1` and `CV_C0 - CV_C1` (=
   `[check = 1] CV_E`). Each write changes how the rest of the tape parses, so each write gives
   comparisons like this one between phases.
+
+### 4. The tape as one binary number: a rank but for the right frontier [hand, ran]
+
+**Lexicographic increase.** Take an excursion of the head and its rightmost cell `R`. The head
+enters `R` from the left, in `B`, `C` or `D` (nothing moves right into `A`), and has to leave
+it to the left; `B1`, `B0`, `C1`, `D0` all move right and `D1` halts, so the only way out is
+`C0 -> 1LA`, writing 1 on a 0. A second visit would find the 1, where `B` and `C` move right
+and `D` halts, so there is none. So between two moments with the head below an excursion the
+highest cell that changed went 0 -> 1, and the tape right of the wall, read as a binary number
+with every cell a digit (weight `2^i` at cell `i`), grows. Checked between consecutive wall
+moments on 198,743 pairs from 2,000 random walls: never a 1 -> 0 on top. This is the analogue
+of the binary counter's lexicographic increase in `4x2-bincounter.md` section 1, and it does
+not care about units, zones or climbers.
+
+**The level.** Its complement up to the last 1, seen from the head: with `P` the head cell's
+weight (1 for the first cell after the wall `11`, or after the first 1 when there is none),
+`T` the complement of the whole tape and `CV_h` that of the head cell and the cells right of
+it, the value is `2T + 1` in `A` and `2 P CV_h` in `B`, `C`, `D` (a sweep counts the cells
+left of the head as 1s). `B1`, `C1` keep it, `B0`, `D0` lower it, `C0 -> 1LA` lowers it
+because the cells below `R` are worth at most `P(R) - 1`, and `A1 -> 1LB` lowers it by the
+`+1`; on a wall cell the value is taken relative to that wall, so that crossing one changes
+nothing. For the entrywise check the left features are the complement `Lc` and the value
+`Mc` of the cells since the wall (`Lc + Mc = P - 1`, so `Lc <= P - 1` is coefficientwise);
+the right ones are `CV` and the same with one or two cells skipped.
+
+**The run** (`lexc.py`): the sweep over (seen, last 2 cells) × (seen, nearest 3 cells) times
+the evctr2 sides gives 12 levels and leaves 271 needed transitions. The LP over these features
+makes none strict as long as the right frontier steps must be weak, and all 268 others strict
+in one level once they need not be. The three left are
+
+    R (6,B,0,0) -> (6,C,0,0)    R (4,D,0,0) -> (6,B,0,0)    R (6,D,0,0) -> (6,B,0,0)
+
+`B0` and `D0` on the right blank with `0 0` behind: the sweep passing the last 1, where the
+number gets a new top digit and its complement jumps. So T10 is a rank with the right frontier
+exempt; what is left is `hE`, the frontier.
+
+**The frontier on runs.** From 20,000 random starts (span 3 to 26) a run visits `B` on the
+right blank from outside the closed set at most twice: 18,326 never, 1,658 once, 16 twice.
+Twice looks like `B:11000110001000101000[0]` then `B:11000110000000010001000[0]`: a wall,
+zones, the blank; then the zones gone but one, the blank. A sweep that reaches the blank
+crossed only `1`s it skips and `0 1 0`s it clears, so it leaves the 1-runs and a fresh top.
