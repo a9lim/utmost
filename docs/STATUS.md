@@ -586,10 +586,24 @@ Logs: [`decidability/targets/4x2-structure.md`](../decidability/targets/4x2-stru
   two-segment abstract word (a class for the region the first visit
   touched, a cut, the class of the untouched deep part), a new family whose
   targets are the ten category-d sides whose real visits fit a measure.
+- **The six that always halt** ([`4x2-halters.md`](../decidability/targets/4x2-halters.md)):
+  on all six, exempting the configurations at one or both ends of the tape
+  (the head on a blank beyond the support) lets a rank through at once, so
+  only the steps that lengthen the tape block it. On
+  `---1LB_1RC0LD_1LD0RB_0LA0LC` the exempt set `C:[0].*` halts in two
+  steps whatever the right half holds, so the rank closes it
+  (`Decidability/M4N2/Halters/H3.lean`, `lake build HaltersBatch`;
+  `propext`, `Quot.sound`): **108** once folded in (N 42, AT 40, A 15, T
+  11). On the other five the exempt set is visited unboundedly (on two,
+  exponentially often: `---1LB_1LA0LC_1LA0RD_1RC1RD`-like counters running
+  170M steps from a span of 63), except `0LB---_1LC1LB_1RD0RD_1LA1RC`, whose
+  frontier visits look bounded by 10 a side but escape every fixed window
+  of the ends up to 5/5 cells; each needs a hand argument about what the run
+  does between frontier visits. No input of any shape ran forever.
 - **Next steps:**
-  1. Settle the holes (282 in the class theorem, 109 once the 173 of the
+  1. Settle the holes (282 in the class theorem, 108 once the 174 of the
      refine, counted-run, tail, growth, escape, everywhere, sweep, counter,
-     tail-c, span, defect, walk-A and repeat batches and the three
+     tail-c, span, defect, walk-A, repeat and halters batches and the three
      restored-search ranks are folded in): the rounds and the bouncers
      whose walk step converts a whole run (a top-run component, a
      shift-rule family), hidden gliders, the sides whose visits never end,
