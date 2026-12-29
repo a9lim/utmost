@@ -12,6 +12,23 @@ minimal sweep transducers), `lean/Universality/R110D63.lean` (`eventD`,
 
 Marks: **[ran]**, **[hand]**, **[read]**, **[lean]**, **[open]**, **[dead]**.
 
+## Summary (end of lane)
+
+- **`(12, 2)`: yes.** `R110D122 =
+  1LK1RB_0RA1RE_1RA1RG_1RA0RF_1RA1RC_1RA1RD_1RH1RD_1LI1LJ_0LH1LI_---1LK_0LL1LK_0RB1LK`,
+  24 entries with one halt, halts on `eventD` from the padded row coded as
+  `1 b` pairs (§1 [ran], §3 [lean], `lean/Universality/R110D122.lean`,
+  `[propext, Quot.sound]`). One `Universal eventD` now moves `(6, 3)`,
+  `(3, 6)` and `(12, 2)`.
+- **`(2, 12)`: no, for `eventD` (§2 [hand]).** Rule 110 alone fits at
+  `(2, 8)` in 16 entries ([ran]), but every entry on the cells of the new
+  row's trailing run is forced by the simulation, so the flag that `eventD`'s
+  read has to carry across that run has nowhere to ride. Bounded reads
+  (`run6`, `E5`, `E3`) need pre-wall symbols at about six entries per cell
+  of depth.
+- Open: a `(2, 12)` round with a third sweep or another way to bring the
+  context, and history-based wall detectors (a different `Universal E`).
+
 ## Log (appended as work proceeds)
 
 ### 1. `(12, 2)`: a 24-entry table, `R110D122` **[ran]**
