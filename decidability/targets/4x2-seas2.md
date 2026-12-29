@@ -84,6 +84,41 @@ What the Lean proof does, in the order it's written:
   (`blank_of_classR`). The clean bouncer `1001` is in the closed set by the left automaton's zero
   orbit (`classL_bouncer`).
 
-Pitfall met on the way: `by_cases` on `tl s = 0` and an `rcases` on `Nat.eq_zero_or_pos` inside a
-structurally recursive theorem both brought in `Classical.choice`; splitting the latter into
-non-recursive helpers (`tl_tail_zero`, `tl_head_zero`) removed it.
+Pitfall met on the way: the first draft's `by_cases` on `tl s = 0`, and an `rcases` on
+`Nat.eq_zero_or_pos` inside the structurally recursive `sc_nil_of_tl`, left `Classical.choice`
+in the axioms; `rcases` on `Nat.eq_zero_or_pos` with the case analysis moved into non-recursive
+helpers (`tl_tail_zero`, `tl_head_zero`) removed it. `#print axioms` on each lemma finds where.
+
+### 3. S2: a hand closed set, the left half in Lean, the right half open [ran, lean, open]
+
+**Certificate size is the closed set's doing.** Over the learnt set (23 x 24 sides) the narrow
+exemption `A:.*01[0]` + `B:[0]0.*` ranks in 28 levels, but the certificate is 133 KB and the
+kernel takes 59 s at 10.0 GB [ran]; `B:[0](00)*1.*` + `A:.*01[0]` is 229 KB. A hand closed set of
+eight patterns (`../docket4x2/seas/S2-closed.txt`: the right cyclers `B:.*[0]`, `C:.*[0]` and the
+six phases of the clean bouncer, `B:(01)*[0](00)*1`, `C:(01)*0[0]0(00)*1`, `C:(01)*0[1]`,
+`A:(01)+[0]`, `B:(01)*0[1](00)*1`, `D:(01)*[0]0(00)*1`, closure checked by hand and by utmost) on
+its own pattern sides (6 x 6) ranks only with both frontiers whole (10 levels, 3.8 KB); over the
+product with the `b1.1.3.f` stretch sides (14 x 13):
+
+| exempt | levels | bytes |
+|---|---|---|
+| `A:.*01[0]` + `B:[0]0.*` | 18 | 28,049 |
+| `B:[0](00)*1.*` + `A:.*01[0]` | 17 | 26,109 |
+| `B:[0](00)*1.*` + `A:.*101[0]` | 12 | 21,704 |
+| `B:[0](00)*1.*` + `A:.*0101[0]` | 13 | 24,121 |
+| `ABCD:[0].*` + `A:.*01[0]` | no rank | |
+
+Took the third (`emit.py S2`, which now takes a `bdom.py` side variant).
+
+**The left half in Lean** [lean]: `lean/Decidability/M4N2/Seas/S2.lean` (in `SeasBatch`, 4 s).
+`B` at the left end with `0^(2k) 1 w` settles by induction on `w`: `[B] 0^(2k) 1 0 w` comes back
+as `[B] 0^(2k+2) 1 w` (right sweep `sweepR`, turn, left sweep `sweepL`), `1 1` halts, and
+`[B] 0^(2k) 1` is the clean bouncer (its right class is 1 or 4, both closed). The exempt classes
+decode exactly: right classes `Ev`/`Od` are the words `0^(2k) 1 …`/`0^(2k+1) 1 …`, left classes
+`{5, 10}` are `1 0 1 …`. The module's theorem is `decided_of_rightHalf : RightHalf →
+MachineDecidedBy (TM.ofCode 4 2 4113732389) (decider hR)`, axioms `[propext, Quot.sound]`; it
+isn't in `4x2-seas-proved.tsv`.
+
+**Open: `RightHalf`**, `∀ L, Settles (A ⟨1 :: 0 :: 1 :: L, 0, []⟩)`. Main's second narrow pass
+(`A:.*101[0]` + `B:[0]011100.*`, 30 levels over the learnt set) agrees on the `A` side; its own
+caveat, that narrowing cuts classes and not the process at the core, applies here.
