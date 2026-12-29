@@ -645,6 +645,17 @@ Logs: [`decidability/targets/4x2-structure.md`](../decidability/targets/4x2-stru
     `(4, 4)` and `(3, 7)` keeps Grill Tag, the bit queue or the parity queue
     with halts only near the empty queue; every edit that confines the halts
     loses the queue's information.
+  - *The ends by job* ([`12x2-2x12-design.md`](../universality/12x2-2x12-design.md)):
+    `sep12 = 0LZ1RV_0RU1RW_0RD1RX_1RW0RU_1RB0RK_0LM1LL_0RV1LL_0RB1RA_0RI1RB_1LD1RA_1RZ1RD_1LL1LL`
+    runs upstream's parity queue in 12 states and all 24 entries (60,000
+    commands against the reference) with no halt: its push end is the same
+    operation as a pop of the empty queue, so the halt's lookahead would fire
+    on every push. By job the family costs 25 entries and a halt (register 8,
+    return 4, push walk 6, pop crossing 2, front 2, lookahead 1, the double
+    zeros 2), so a `(12, 2)` table has to break one of those lines. At
+    `(2, 12)` the register and marks of the `(2, 13)` on 1-cells give the far
+    end a Lucas filter of the program (`m AND (k - 1) = 0`), which no known
+    system tolerates.
   - *A 16-entry design* ([`4x4-design.md`](../universality/4x4-design.md)):
     PQ54 does 19 jobs and the `(4, 5)` 20, none spare. At `(4, 4)` a
     delete inside the tape is a shift or a neutral cell `x`, and with `x`

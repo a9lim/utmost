@@ -126,6 +126,12 @@ catches encoding edge cases early.
 - [`near-miss.md`](near-miss.md) — One- and two-edit neighbourhoods of the
   near-miss tables at `(12, 2)`, `(7, 3)`, `(4, 4)` and `(3, 7)` against Grill
   Tag, the bit queue and the parity queue, on restricted inputs too: no hit.
+- [`12x2-2x12-design.md`](12x2-2x12-design.md) — The `(13, 2)`'s and the
+  `(2, 13)`'s entries by job; `sep12`, a 12-state parity-queue table with all
+  24 entries and no halt (a separator `0 1` and an exit fix take out state
+  `F`, but the push end is a pop of the empty queue, so a halt costs two
+  states); the family's count of 26 entries; and lead 1 at `(2, 12)` priced
+  (a Lucas filter on the program, no known system tolerates it).
 - [`4x4-design.md`](4x4-design.md) — A 16-entry machine designed for
   `(4, 4)`: PQ54's and the `(4, 5)`'s entries by job (19 and 20, none
   spare), why every register-driven queue table at `(4, 4)` runs `IPQ44`'s
