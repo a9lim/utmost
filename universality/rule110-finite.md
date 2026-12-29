@@ -19,7 +19,42 @@ Marks: **[ran]**, **[hand]**, **[read]**, **[open]**, **[dead]**.
 
 ## Where it stands (2026-12-29)
 
-Work in progress; see the log.
+**The statement.** A *model* is a set `T` of glider types with the
+catalogued two-body classes among them. A configuration is a null front,
+ether holding finitely many objects (type in `T`, world-line offset), and
+`W` (`A + W -> W`, `D + W -> F W`). An evolution is *clean in `T`* while
+every event is an isolated collision of two adjacent approaching objects
+whose outcome is the catalogued class and whose products are all in `T`.
+**Lemma(T):** every evolution that stays clean in `T` has finitely many
+events. A product outside `T`, a three-body meeting or an uncatalogued
+outcome is an exit, detectable when it happens.
+
+**Proved for T1 [ran, exact certificate].** T1 = `A B Bbar Bhat C1 C2 C3
+D1 D2 E1..E16 Ebar F G1 G2 G4 G6 G7 H` (33 types, all approaching pairs
+catalogued, 791 rules). A two-body potential `Psi = sum e(type) + sum over
+ordered pairs w(left type, right type)` with rational weights drops by at
+least 1 at every event in every context (checked exactly, `lp3.py`), so a
+row of `n` objects that stays clean in T1 has at most about `65 n^2`
+events. So `eventD` is decidable on such rows, and any reduction showing
+`R110.Universal eventD` has to produce rows that leave clean-T1: a
+three-body event, a compound product, or a type such as `G3`, `G5`,
+`E17`.
+
+**Beyond T1 it is open, and the obstruction is exact.** 45% of
+catalogued classes give a compound product (compact `A`/`B` trains,
+adjacent `C`s, `Ebar` pairs), so no finite `T` closed under the catalog
+has turned up; and once compounds or `G5` are in, no additive potential
+of order 2 or 3 exists (LP certificates). The smallest certificate is an
+`A` pump: nine rules that restore every catalyst and net-produce `8 A + B`
+at the level of types. In the dilute (signal-machine) model, `Ebar + B ->
+B B B Ebar A A` gives exponential cascades, so no potential of any order
+exists there and finiteness would need a well-founded order (matrix
+interpretations, RPO) on the string rewriting system the catalog defines.
+That system has loops in the dilute and compound models; the shortest one
+(`C1 D2 Bbar`) is not realised in Rule 110 at any phase. Restored
+right-to-left reflectors exist among compounds (five), but no cavity built
+from them closes. No two-body collision of catalogued types makes a gun.
+No counterexample to the lemma has been found.
 
 ## Log (appended as work proceeds)
 
@@ -119,3 +154,69 @@ Work in progress; see the log.
   destroys the `F` in every class. Shrinking cavities close in finitely
   many bounces. Leaks going inward (the single `A` from `Ebar +
   Bbar_w10n19 -> B G1 Ebar A`) kill the far catalyst.
+- **The strict-model theorem, checked exactly [ran]** (`finite/lp3.py`, a
+  few seconds). Same potential as `lp2.py`, with `W`'s terms folded into the
+  term they always ride with (sound: `W` is once, at the right end, in every
+  configuration), the LP solution rationalised (denominators `<= 10^4`) and
+  every row re-checked in exact arithmetic. Verified for the 290 strict rules
+  of the base catalog, and for **T1** = `A B Bbar Bhat C1 C2 C3 D1 D2
+  E1..E16 Ebar F G1 G2 G4 G6 G7 H` (33 types, 791 rules; every approaching
+  pair of T1 is catalogued, checked). Weights are at most `912/7`, so a
+  configuration of `n` objects has at most about `65 n^2` events while it
+  stays strict-clean in T1. `G5` breaks it (infeasible with `G5` alone
+  added), and so does `G3` beside `E10`-`E16`.
+- **No lexicographic two-body ranking either [ran]** (`finite/lex.py`).
+  Rank the rules a potential can make strict while keeping all others
+  non-increasing, remove them, repeat. Strict model with every family type
+  (1,042 rules): 203 ranked, then a neutral core of 839. Compound model
+  (base + the ten compounds, 1,066 rules): 352 ranked, neutral core 714.
+- **Single compounds [ran].** Base types plus one compound (rules whose
+  inputs and products all lie in the set): `A_w12n21` or `A_w4n12` keep a
+  two-body potential; each of the other eight (`A_w10n11 A_w12n13
+  A_w12n17 B_w10n7 B_w12n6 B_w2n8 Bbar_w10n19 Bbar_w8n25`) kills it.
+- **The smallest certificate is an `A` pump [ran + hand].** Base +
+  `B_w2n8` (compact `BB`): 11 rows. Nine rules with `H` as right
+  spectator, in proportions 3,2,2,1,1,1,1,1,1,
+  `D2 + G1 (1,57) -> B BB G1 C2 A`, `C1 + E1 -> C2 D2 A`, `C2 + BB -> E1`,
+  `C2 + B -> D1`, `F + BB -> D1 A`, `D1 + B -> E1`, `D1 + E1 -> G1 A`,
+  `C2 + G1 (4,1) -> Ebar C1 D2 A`, `C2 + Ebar -> F C1`,
+  restore every catalyst (`D2 G1 C1 C2 E1 D1 F Ebar BB`) and net-produce
+  `8 A + B`: a type-level perpetual motion. `H + G1 -> B G1 Ebar Ebar C2`
+  (two `Ebar`s every `A` on its left must cross) turns the free `A`s into
+  owed crossings. **Order 3 doesn't help [ran]**: the three-body LP on the
+  same set (7,619 weights, 328,347 rows, 4 CPU-minutes) is infeasible.
+- **Why potentials have to fail in the dilute model [hand].** In
+  `Ebar + B -> B B B Ebar A A` (both classes) the spectator rows for any
+  additive potential of any order `k` force every weight with an `A` or a
+  `B` in a spectator-free slot to zero (`3u(..B..) + 2u(..A..) <= u(..B..)`),
+  by induction down to order 1, and then the own term is `2e(A) + 2e(B) >=
+  0`. Underneath: a potential of order `k` bounds events by `O(n^k)`, and
+  the dilute model has exponential cascades (one `B` through `k` `Ebar`s
+  leaves as `3^k`). So a finiteness proof there has to be a well-founded
+  order, not a potential.
+- **The models as string rewriting systems [hand]** (`finite/srs.py`). A
+  configuration read left to right is a word over the types with `W` last;
+  an event rewrites an adjacent approaching pair `x y -> P`, one rule per
+  catalogued class. This type-level system over-approximates the real one
+  (it lets any class and any order of events happen), so its termination
+  implies the lemma for the model; the potentials above are polynomial
+  interpretations of it. Matrix interpretations, RPO/KBO and dependency
+  pairs (TTT2, AProVE, Matchbox; none installed here) prove termination
+  with exponential derivations, so they're the tools that could go past
+  T1. **[open]**
+- **Type-level loops [ran]** (`finite/loops.py`, under a second each). A
+  loop `u ->+ s u t` from seeds of length `<= 3` (words up to 12, depth
+  12): none in the strict model with families; two in the dilute model;
+  seven in the compound model (for example `C1 F F ->+ BB C1 F F C2 C1` in
+  11 events). None among the pump's letters (seeds to length 5, words to
+  14, depth 16).
+- **The shortest loop isn't realised [ran]** (`finite/bouncer.py`, 2 s).
+  Dilute loop `C1 D2 Bbar -> C1 B G1 F AAA -> C2 G1 F AAA -> Ebar C1 D2 A F
+  AAA -> Ebar C1 D2 Bbar C2 AAA` needs `D2 + Bbar` in one of three
+  classes, `C2 + G1` in class `(4,1)` (1 of 7) and `A + F` in class
+  `(2,26)` (1 of 6); the only free parameter after the first class is
+  where `C1` sits on the `B`'s world-line, which steps the `C2 + G1` class.
+  Every choice (3 classes, `C1` at 62 offsets along the line) runs in
+  Rule 110 to a handful of gliders flying apart by step 1,500. **[dead]**
+  The class sequence a type-level loop needs is a statement about phases
+  and distances, and here geometry refuses it.
