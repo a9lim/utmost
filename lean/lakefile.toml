@@ -347,3 +347,9 @@ name = "NarrowBatch"
 # Not a default target.
 [[lean_lib]]
 name = "Counters3Batch"
+
+# The few2 lane's holes of (4, 2), the narrow survey's "few visits" tier
+# (`decidability/targets/4x2-few2.md`). `Few2Batch.lean` imports the modules under
+# `Decidability/M4N2/Few2/`, which are in the repository. Not a default target.
+[[lean_lib]]
+name = "Few2Batch"

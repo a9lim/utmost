@@ -1,0 +1,217 @@
+# (4, 2): the "few visits" tier, second batch (few2 lane, 2026-12-29)
+
+Targets from the narrow survey (`4x2-narrow.md`, `../data/4x2-narrow-exempt.tsv`), by rank:
+
+- #8 `---1LB_1LC0RD_1LA0LC_1RD1RB` (AT), narrowest `B:.*1[0]`
+- #13 `---1LB_1LC1RD_1LD0LB_1LA0RB` (AT), narrowest `D:.*10101[0]`
+- #14 `1LA0RB_1LC1RA_0LD---_0LA0LC` (AT), four patterns
+- #15 `---0LB_0LC1LC_1RD0LA_1RC0RD` (AT), five patterns
+- #16 `0LA0LB_1RB0RC_0RD---_1LA1RA` (T), `C:.*0[0] B:[0].*`
+
+Modules under `lean/Decidability/M4N2/Few2/`, batch root `lean/Few2Batch.lean`, rows in
+`../data/4x2-few2-proved.tsv`. First try on each: run-length side automata
+(`../docket4x2/runsides.py`), as the easy lane closed #3 and #6 (`4x2-easy.md` §4-5).
+
+Marks: [ran], [hand], [read], [lean], [open], [dead].
+
+## Where it stands
+
+None of the five is decided. #15 is reduced in Lean to one frontier,
+`C:[0]100.*` (`lean/Decidability/M4N2/Few2/F15.lean`, §9); the other four are where the
+narrow survey left them, with what was learnt about each below. No row in
+`../data/4x2-few2-proved.tsv` yet, since nothing is proved outright.
+
+- #8, #13: frontier visits grow with the word (§3), so a proof needs a measure; the visit
+  maps (§3, §10) are many short rules, no S1-sized family yet.
+- #14: visits grow slowly (2, 3, 4 at 12, 16, 20 cells); nothing tried beyond the grids.
+- #15: one return to `C:[0]100.*` at most (§7); reduced to that frontier (§9).
+- #16: five visits at most (§3), a six-case walk (§8); a bounded-rounds proof in the N2
+  style looks possible but long.
+
+## Collatz watch
+
+Nothing seen: all five are passes, bouncers and zigzags.
+
+## Log
+
+### 1. Run-length sides, first grid [ran]
+
+`runsides.py` over evtc's closed set, nothing exempt, one thread, 30 s a try (fresh
+`target/release/utmost`; every try either finished its search or timed out, none refused).
+Side specs `0=K.P,1=K.P` (runs of each symbol exact up to K, then mod P, nearest run only).
+
+- #8: all 25 pairs of `{0=3.2,1=0.1; 0=1.1,1=3.2; 0=3.2,1=3.2; 0=4.2,1=1.1; 0=1.1,1=4.2}`
+  finish with 16 to 84 class transitions left (3 time out). Best `L 0=3.2,1=0.1, R
+  0=3.2,1=0.1`, 16 left: all of them `D` reading a 1 and stepping right into `B` before a 0-run
+  or the blank (`D:1[1]0^k`, `D:10[1]0^k`, k = 0..6) plus `A:1[1]1 -> B`. So what's missing is
+  exactly the right pass reaching a 0-run and turning, the frontier visit among them.
+- #13 (9 pairs of the first three specs): 6 to 31 left; best `L 0=1.1,1=3.2, R 0=3.2,1=0.1`,
+  6 left in 7 s (4 levels).
+- #14: all 9 time out at 30 s (evtc's set has 29 patterns).
+- #15: 16 to 37 left; best `L 0=3.2,1=0.1, R 0=1.1,1=3.2`, 16.
+- #16: 49 to 142 left; best `L 0=1.1,1=3.2, R 0=1.1,1=3.2`, 49.
+
+### 2. Bigger side automata, LP finish: no help [ran, dead]
+
+- Side automata that remember the last R runs (each by its own K.P class) times a window of
+  W cells, or an alternating-stretch length (`rs2.py` in the lane's scratchpad), on #13 and #8:
+  every larger automaton left *more* transitions (#13: 14 to 19 against 6; #8: 60 to 304
+  against 16). The sweep's level search is greedy, and larger side automata make it worse,
+  not better.
+- `lplevels.py` over #13's 6-left partial with features `ones`, `ones,moments`,
+  `ones,pairs`, `ones,marks`: 8 left each time.
+
+### 3. Visits over every word (C, `vis.c` in the scratchpad) [ran]
+
+Returns to the narrow pattern from it, over all free words of L cells after the context:
+
+| # | pattern | L = 12 | 16 | 20 | 22 |
+|---|---|---|---|---|---|
+| 8 | `B:.*1[0]` | 3 | 5 | 7 | 7 |
+| 13 | `D:.*10101[0]` | 3 | 5 | 5 | |
+| 14 | `B:.*010[0]` (cyclers aside) | 2 | 3 | 4 | |
+| 16 | `C:.*0[0]` and `B:[0].*` from `C:.*0[0]` | 5 | 5 | 5 | |
+| 16 | the same from `B:[0].*` (mirrored) | 5 | 5 | 5 | 5 |
+
+#8's visits grow about one per two cells (they come in pairs: `1^a 0 1 1 u -> 1^(a+1) 0 1 0 u`
+is a visit 9 + 2a steps later that reads nothing new), so #8 needs a measure. #16's total stays
+at 5 (halting runs at most 3 from the right, 4 from the left at 22 cells), which makes it the
+N2-shaped target: a fixed number of rounds. #15's right visit map is only the trivial pass
+`B:.*1[0]`: `1 1 0 u -> u` in 3 steps (B keeps a cell, C and A erase two 1s); every other
+case settles without coming back to `B:.*1[0]`.
+
+### 4. #15: with run-length sides the right frontier needs no exemption [ran]
+
+`runsides.py --L 0=3.2,1=0.1 --R 0=1.1,1=3.2 --exempt 'C:[0]100.*' -- ---0LB_0LC1LC_1RD0LA_1RC0RD`
+ranks: 7 levels, 0.11 s. Over evtc's sides `C:[0]100.*` alone leaves 4 transitions, and
+`B:.*1[0]` alone leaves 16 under either. So for #15, `hE` is the left frontier only: `C` on a
+blank at the left end with `1 0 0 r` to its right. Narrower left patterns under the same sides
+(`C:[0]1000.*`, `C:[0]1001.*`, `C:[0]10000.*`, `C:[0]10001.*`, `C:[0]10010.*`,
+`C:[0]10011.*`) each leave 10 to 17.
+
+**#15 read through `C` [hand, ran].** Every move of #15 passes through `C`, and two macro
+moves cover all of it (checked against the machine on 20,000 random configurations,
+`val15.py`). In tape order, head in brackets:
+
+- `R_a`: `[0] 1^a 0 y` -> `1 0^a 1 [y]` (`C0`, then `D` erases the run of 1s and writes a 1
+  at the 0 after it); if everything after the run is blank, the closed `C:.*[0]`/`D:.*[0]`.
+- `L`: `w z 1 [1]` -> `[w] z 0 0` (`C1`, `A1`, `B` keeps `z`); `0 [1]` and a blank there halt.
+
+From the left frontier `C:[0]100.*` the walk is `R_1` to `1 0 1 [0] r`, then R-moves run
+right into `r` and L-moves come back in steps of 3. A bouncer appears in 0-seas: `[0] 0 0 0 1
+0^k` takes `R_0 R_0 L L` to move two cells left with `k` two larger (12 machine steps), and at
+the left end it is the closed `C:[0]0001.*`. Returns to `C:[0]100.*` from it: at most 2 over
+every word of 20 cells; the commonest is `100 0001101010 u -> 100 1001001001000 u` (24-33
+steps, the frontier three cells left).
+
+### 5. Run sides and single frontiers on #8, #13, #16 [ran]
+
+`exgrid.py` (scratch) tried each frontier of the narrowest exemption alone, and narrower ones,
+under five run-length side pairs, 40 s each:
+
+- #8: `B:.*1[0]` ranks under `--L 0=3.2,1=0.1 --R 0=3.2,1=0.1` (5 levels), the same exemption
+  evtc's sides need; `B:.*11[0]` and `B:.*01[0]` don't.
+- #13: `D:.*1[0]` and `D:.*101[0]` rank (8 levels), but those are wider than evtc's
+  `D:.*10101[0]`; `D:.*0101[0]` and `D:.*10101[0]` don't rank under run sides.
+- #16: neither `C:.*0[0]` nor `B:[0].*` alone ranks (44 to 134 transitions left), nor both.
+- #15: a grid of 8 x 8 run-length side pairs (20 s each) on `C:[0]1001.*` and `C:[0]1000.*`
+  alone: none ranks (10 left at best, `ex15.txt` in scratch).
+
+So run sides narrow nothing except #15's right frontier (§4).
+
+### 6. A finite-state count (`Utmost/Descent.lean`) on #15 and #16 [ran, dead so far]
+
+#15 and #16 come back to their frontiers a bounded number of times (§3, and below), which is
+the case `Utmost/Descent.lean` was written for (the (2, 3) `ZigzagOne`): side automata `B`,
+a class function `g` that never rises and falls at every marked class, and the rank with
+exempt classes. `decidability/docket4x2/few2/desc2.c` is a (4, 2) version of the 2x3
+`frontier.c`: it takes any pair of side automata (tables from `gen.py`: windows of `J` cells
+with a far-1 flag, the last `R` runs with lengths exact below `K` then mod `P`, or a `P`-cell
+prefix from the far end plus a `J`-cell window), builds the class graph Descent checks, and
+looks for a cycle through a marked class (Tarjan; `g` = most marked classes on a path when
+there is none). It prints one such cycle.
+
+Every automaton tried has such a cycle, for both machines: windows `J = 3..8`, runs
+`R = 2..4, K = 2..3, P = 1..2` (15 to 853 states a side), prefix+window `P, J` from `2, 4`
+to `5, 6` (96 to 3072 states). The cycles show what is lost, and it is the same thing each
+time: when the head pops cells off a half-tape whose far part the automaton has forgotten
+(a gap, or runs beyond the `R` it keeps), the preimage may drop or add cells there, and both
+machines depend on exact lengths (#15's `R_0` crosses 0-runs two cells at a time, #16's fills
+run to the next 1 however far). For #16 the cycle is a fill from the left end over a long run
+of blanks, a chain of `1 [1] 1 1 -> 0 0 1 [1]` moves to the right end, and a sweep back to a
+left end the automaton has reconstructed one cell too short. A count may still exist over
+automata built for the machine, as the 2x3 one was; none of these generic families gives one.
+
+### 7. #15: one return at most [ran]
+
+`few2/e15.c`, all `r` of 18 cells after `C:[0]100`, up to 200,000 steps: every run halts or
+leaves for the closed set (the bouncer or cycler, over 3,900 cells out) with **at most one
+return** to `C:[0]100.*`: 0 returns in 261,249 runs, 1 in 888. Returns come mostly from
+`r = 000…` (806) and a few from `100…`, `110…`, `001…`. `few2/e15r.c` lists them: the return
+lands at the cell 1 or 3 left of the old frontier, and the word it brings back is
+`(100)^k` then the untouched rest, e.g. `100 0001101010 u -> 100 1001001001000 u`. From
+`C:[0](100)^k u` the walk is `k` moves `R_1` to `(101)^k [0] u`.
+
+**Where a return can come from [hand].** The walk reaches a left end only by `L`, which reads
+`h-1` (has to be 1) and `h-2 = z` and lands on `h-3`. With the support's leftmost cell at `l`:
+landing on `l-1` needs `1 1 [1]` at `l..l+2` and gives `C:[0]100` (a return); landing on
+`l-2` needs `1 [1]` at `l, l+1` and gives `C:[0]000`; further out it halts. After the first
+`R_1` the left end is `1 0 1`, and from there a landing on `l+2` or on `l` halts, and one on
+`l+1` (with `z = 1`) gives `1 1 0 1`. So a return takes several landings at the left end in
+the right order; the cells involved are few, but what each landing finds depends on what the
+walk did to the right, which is where a hand proof would have to say something about every
+`r`.
+
+### 8. #16: the walk through `A` on a 1 [ran, hand]
+
+`few2/aw16.py` (checked against the machine on 30,000 random configurations, `valaw16.py`, 0
+mismatches): from `A` on a 1 at `p`, the next `A`-on-a-1 or end, in tape order:
+
+- `p-1 = 1`, two 1s: both are erased and `D` looks at `p+1`: `X 1 0^j 1 [1] 0 -> X [1] 0^(j+2) 1`
+  (`A` sweeps left to the next 1, or `A:[0].*` closed if there is none);
+  `1 [1] 1 0 -> 0 0 [1] 0`; `1 [1] 1 1 -> 0 0 1 [1]`.
+- `p-1 = 0`, a lone 1: `B` fills the 0s to the right with 1s up to the next 1 at `s`, erases
+  it, and `C` reads `s+1`: `0 [1] 0^k 1 0 0 -> 1^(k+1) [1] 0 0 1`, `0 [1] 0^k 1 0 1 0 ->
+  1^(k+2) 0 0 [1] 0`, `0 [1] 0^k 1 0 1 1 -> 1^(k+2) 0 0 1 [1]`, `0 [1] 0^k 1 1` halts, and no 1
+  to the right is `B:.*[0]` closed.
+
+The frontiers are the two ends of this: `C:.*0[0]` is the fill erasing the rightmost 1 with
+blanks after it, `B:[0].*` the lone-1 case at the leftmost 1. Visit chains (`vm16.py`,
+`ch16.py` in scratch) turn arbitrary words into very regular ones after one or two visits,
+right-frontier words `1^a (0 1^3)^i ...` and left-frontier words `0001 (01)^i ...`, e.g.
+`R:111110011111100 -> L:00010100010101001 -> R:11110111111111000 -> R:1111111101110111110
+-> R:111111110111111101110 -> B:.*[0]`. Five visits is the most seen (§3). A proof in the
+N2 style would be a first pass over an arbitrary word and then a fixed number of passes
+over those regular words.
+
+### 9. #15 in Lean: the reduction [lean]
+
+`lean/Decidability/M4N2/Few2/F15.lean`, root `lean/Few2Batch.lean`, `lean_lib Few2Batch`.
+The run-side rank of §4 (`runsides.py --L 0=3.2,1=0.1 --R 0=1.1,1=3.2 --exempt 'C:[0]100.*'
+--lean`, 11 x 12 side states, seven levels) unchanged, and the exempt class turned into a
+plain hypothesis:
+
+```lean
+def FrontierSettles : Prop :=
+  ∀ r : List (Fin 2), Settles (.running sC ⟨[], O, I :: O :: O :: r⟩)
+theorem decided_of_frontier (hF : FrontierSettles) : MachineDecidedBy machine (...)
+```
+
+The class bookkeeping is short because the right automaton's state is odd exactly after a
+1 and state 1 is "a 1 after two blanks" (`dR_one`, `dR_far`, `dR_even`, all `decide
++kernel`). `code_eq : machine.code = 53532600`. `lake build Few2Batch` under the heavy-build
+lock: 17 jobs, F15 3.3 s, 1.3 GB peak; axioms `[propext, Quot.sound]`.
+
+What is missing is `FrontierSettles`. The rank cannot be reused inside it: from a frontier
+configuration the run reaches settled or *some* frontier configuration, and the proof needs
+to know which (§7: at most one return, landing on `C:[0](100)^k u`), which takes a statement
+about the walk over every `r`.
+
+### 10. #8 and #13 visit maps [ran]
+
+`vmap.py` (scratch), 10 and 9 free cells. #8 (`B:.*1[0]`): `1^a 0 1 1 -> 1^(a+1) 0 1 0`
+(9 + 2a steps, 248 of 266 visits), then `1^a 0 1 0 0 1 1 1 1 -> 1^a 0 1 1 0 1 0 0 1 0`,
+`1 0 1 0 0 1 0 0 1 1 -> 1 1 0 1 0 1 0 1 0 1 0` and a few more, each one a left pass over
+`1^a 0 1 0` blocks with one or more turns. #13 (`D:.*10101[0]`): `10101 1 -> 10101 0 0`
+(21 steps, 128 of 189), and the rest collapse to `(10)^k 100…` shapes after 29 to 65
+steps. Both grow by one visit per one or two cells read, as §3 found.

@@ -221,6 +221,7 @@ rests on `propext` and `Quot.sound`. Its machines are listed in
 | `NarrowBatch` | 3 | Two by ordinary ranks over side automata that parse run lengths by class; one by hand in three rounds | [`4x2-easy.md`](../decidability/targets/4x2-easy.md) |
 | `NestedBatch` | 1 | A nested binary counter: an exempt rank, then the `D` visits as a shift rule on run-length lists that terminates by a lexicographic recursion | [`4x2-nested-counter.md`](../decidability/targets/4x2-nested-counter.md) |
 | `Counters3Batch` | 1 | A binary counter that pairs its digits: an ordinary rank over a hand closed set and run-length sides | [`4x2-counters4.md`](../decidability/targets/4x2-counters4.md) |
+| `Few2Batch` | 0 | #15 reduced to its left frontier's map (`decided_of_frontier`) | [`4x2-few2.md`](../decidability/targets/4x2-few2.md) |
 | `BouncersBatch` | 5 | Bouncers that eat garbage: an exempt rank, then by hand the bounce map in zero counts and a measure with the inert units stripped | [`4x2-bouncers2.md`](../decidability/targets/4x2-bouncers2.md), [`4x2-bouncers3.md`](../decidability/targets/4x2-bouncers3.md) |
 | `H6sBatch` | 1 | H6's sibling: an exempt rank, then by hand an inert prefix and a finite table of callee classes | [`4x2-h6s.md`](../decidability/targets/4x2-h6s.md) |
 | `SeasBatch` | 3 | S1, S2 and S4, marks in a sea of one symbol: a rank with a frontier exempt, and by hand the bounce map with an induction (on the marks left for S1, on the length to the last 1 for S4, on junk and defects for S2) | [`4x2-seas.md`](../decidability/targets/4x2-seas.md) |
@@ -277,6 +278,13 @@ By group (`4x2-holes-groups.tsv`) they are N 21, AT 39, A 11 and T 9.
     `1LA0LB_1RC0LA_0RD1RA_1RB---` has a pass map on gap lists and a
     count of 1s that falls at 4,654 of 4,656 visits. #12's chains are at
     most three passes, but its first pass reads arbitrarily deep.
+  - Of #8, #13–#16 none is closed ([`4x2-few2.md`](../decidability/targets/4x2-few2.md)).
+    #15 `---0LB_0LC1LC_1RD0LA_1RC0RD` is reduced in Lean (`Few2Batch`,
+    `decided_of_frontier`) to one map: run-length sides rank it with only
+    `C:[0]100.*` exempt, and every such configuration over all 18-cell
+    words returns to the frontier at most once. #16 has a six-case macro
+    walk checked on 30,000 configurations and at most five visits, so a
+    bounded-rounds proof like #2's looks feasible but long.
   - Token side automata, which closed the three defect movers, rank no
     other open hole (176 tries over all of them, `4x2-tokens-survey.tsv`).
     The nearest misses are H6 before its hand proof (15–17 left) and
