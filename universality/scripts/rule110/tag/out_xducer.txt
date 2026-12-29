@@ -1,0 +1,8 @@
+imprint lemma holds: Ebar ends at the A + 35 (mod 84) in every crossing class
+state\d        7       21       35       49       63       77
+  Y=3     X->35    Y->21      dead     dead   Y->63    X->21 
+   17     Y->21      dead     dead   Y->63    X->21    X->35 
+   31       dead     dead   Y->63    X->21    X->35    Y->21 
+   45       dead   Y->63    X->21    X->35    Y->21      dead
+ X=59     Y->63    X->21    X->35    Y->21      dead     dead
+   73     X->21    X->35    Y->21      dead     dead   Y->63 
