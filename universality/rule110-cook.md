@@ -87,13 +87,110 @@ symmetry) and ether insertions of `±14n` cells into `L` or the following `K`
 (n = −4..3) do not fix it. Cook's Fig. 9 caption says raw short leaders are
 "placed ր+3 higher" than raw leaders; the printed `L` (its right seam
 one row ahead of `K`'s, the only such offset) may not carry that. **[open]**
-Workaround that keeps universality: replace every empty appendant that is
-only ever read by `N`, or read by a `Y` that is deleted (the `(s-1)|Φ|`
-"deleted symbol" appendants of the tag-to-CT step), by `N^p` with `p` the
-number of appendants: an all-`N` string appends nothing when read, and its
-length `≡ 0 mod p` keeps every later symbol at its phase. Halting rules can
-take `N^p` too: after the halt the real symbols drain, the junk drains, the
-tape empties, and an ossifier hits tape data as in Cook's halt. **[hand]**
+Workaround that keeps universality **[hand]**: after Cook's multiple-of-6
+conversion most empty appendants sit at list positions that only padding
+`N`s ever read, so any nonempty string (`N^6`) can stand in for them, since
+it is never appended and rejection of nonempty appendants passes the bench.
+An empty appendant that a `Y` can read (the deleted-symbol half of the
+tag-to-CT step, and halting productions) can become `N^p` with `p` a common
+multiple of 6 and the list length: the junk is appended, later read as `p`
+rejections that return the list to the same phase, and appends nothing. After
+a halt the junk still drains, the tape empties, and an ossifier hits tape
+data as in Cook's halt. The cost is a larger `v`, since junk reads lengthen
+the longest silence.
+
+## Slack in the left side (for the left lane)
+
+The question from the left front: can ossifiers be single `A`s, the front's
+`A^4 + A`, or anything a receding eater emits? Probes in `slack.py` and
+`collide.py`, system `{YYYYYY, NNNNNN}`, tape `YN`, 14 characters, unless
+noted.
+
+- **Gaps between ossifiers are free above a floor [ran].** Every `v` from
+  356 to 3192 worked, including `v0 ± 1, 2, 3, 5` (Cook's `v0 = 1056`), as did
+  unequal gaps inside one left period (`v0, 2v0, v0+3` and `v0+1, v0+250`).
+  Any integer works because one `A` block is one ether period along the
+  `A` line, six of Cook's `ր` units, so every mod-6 relation is kept
+  automatically. Sparser is slower but correct: leaders and moving data
+  both move at the `Ebar` speed, so a read waits for its character to be
+  ossified. Too dense fails: an ossifier that arrives during a silence of
+  the moving data hits tape data. That is the halt reaction, `A^4 + C2 → Ebar
+  + A`, with the `A` turning the next `C2` into `C1` (Cook 2004 §5). Cook's
+  `v` formula is a safe bound. For this system the real floor is below
+  356, and it depends on the longest silence. So a divider only needs a
+  lower bound on its output gaps; equal gaps aren't needed.
+- **An ossifier's inside is rigid [ran].** Gaps of `(13, 11, 12)` blocks
+  between its four `A^4`s fail at the first ossified character if any one
+  gap changes by ±1 block. So do `(14,12,13)`, `(16,14,15)`, `(10,8,9)`,
+  `(20,20,20)` and `(5,5,5)`. The `A^4` spacing fixes the `C2` spacing that
+  the leaders read (`C2 18 C2 18 C2 14 C2` for `Y`), so an ossifier is
+  exactly four compact `A^4`s at `13/11/12`. A different shape would need a
+  new tape encoding and freshly verified leader reactions.
+- **The element is an `A^4`; the front's object can't stand in for it [ran].**
+  `collide.py` runs one `Ebar` against each object at all six relative phases:
+
+  | object | outcomes (share of the six phases) |
+  |---|---|
+  | compact `A^4` | `C2` (4/6: Cook's reactions); crossing, `Ebar + A^4` (2/6) |
+  | single `A` | crossing (4/6); absorbed into one width-13 object at `Ebar` speed (2/6) |
+  | front's `A^4 + A` | `C1` (1/6); `Bbar` left + width-1 remnant (2/6); width-8 + width-1 objects at non-`A`, non-`Ebar` speeds, probably `B`/`F` (3/6) |
+
+  No phase of `A^4 + A` gives a clean `C2`, and no phase lets the `Ebar`
+  cross. The second fact matters more.
+- **Invisibles travel left forever [ran + read].** Each tape read emits two
+  invisibles (`Ebar`s) that cross the tape and every ossifier and keep
+  going left. In the bench, the leftmost deviation from the left background
+  moves at about the `Ebar` speed for all 400k steps (`x0/t → −0.26..−0.28`;
+  width-343 cluster, about two `Ebar`s, moving `−8/30`). Behind it come
+  ossifiers that they have crossed and displaced (deviations moving `+2/3`).
+  So everything on the left (shaper, dividers, eaters, raw stream) is
+  crossed by a flux of two `Ebar`s per CT step at Cook's `ր` phases. The
+  receding eaters `E3`/`E5` (−0.085, −0.139) are slower than `Ebar`
+  (−0.267), so invisibles catch them. Raw `A^4 + A` objects are destroyed
+  by an `Ebar` at every phase, so a left side built from the front has to
+  absorb or pass invisibles somewhere before the raw stream, in a way that
+  leaves the downstream ossifiers' phases as Cook's bookkeeping expects (a
+  crossing shifts an ossifier). **[open]**, and probably the harder half of
+  the left side.
+
+## Alternatives (task 4) [hand, unless marked]
+
+What the four lanes found narrows this down:
+
+- Power reaches the interior only from the left: the front's `A^4 + A`
+  stream (left lane). The right wall is passive (wall lane).
+- Nothing moving right crosses `C`-tape (wall lane), and `A + C2 → C1`.
+  The `A`-family power therefore cannot reach anything right of a
+  stationary tape.
+- The right side needs either a gun with no input or nothing at all. No
+  `Ebar` emitter is known (wall lane; my literature scan has Cook's ether
+  gun `(77, −20)` as the only catalogued native gun).
+- Invisibles go left forever, so the left must be transparent to `Ebar`s.
+
+Cook's layout puts the complex supply (the table) on the side with no
+engine, and the simple supply (ossifiers) on the side whose engine emits the
+wrong object. Mirroring it doesn't help. Rule 110 is chiral: a mirrored
+construction would need moving data crossing the tape rightward, and right
+movers don't cross `C`s.
+
+The opening the catalogue leaves is this. A single `A` crosses an `Ebar` at
+4 of 6 phases, and `A^4` at 2 of 6. So right-moving data can cross
+left-moving `Ebar` material, which a `C`-tape doesn't allow. A design with a
+**moving tape of `Ebar`-family gliders** could have tables and leaders as
+`A`-family streams from the left, the power side, crossing the tape. It
+would still need a sparse supply on the right to fix appended data. That is
+an ossifier-like uniform stream, not a table, so a gun with no input on the
+right gets simpler, but some gun is still needed. **[open]**: its reactions
+(reading an `Ebar` character with an `A`-family leader, accept/reject)
+haven't been looked for.
+
+Published alternatives don't change the picture **[read, via the literature
+scan]**:
+- Neary–Woods 2006 (P-completeness) reuses Cook's construction on a
+  truncated, polynomial-length background.
+- Martínez et al. reproduce Cook's CT system with the same periodic
+  backgrounds (phase strings `f_i_1`) and catalogue the ether gun.
+- None of these starts from a finite configuration on 0^ω.
 
 ## Log (appended as work proceeds)
 
@@ -167,3 +264,12 @@ tape empties, and an ossifier hits tape data as in Cook's halt. **[hand]**
     definitions of universality are no longer finitistic", the ultimately
     periodic configurations carry finite information. Codd's no-go is for
     2D rotation-symmetric von Neumann CAs, not for us.
+
+- 2026-12-28: left lane's result (front emits only `A^4 + A`, one per 32
+  steps; eaters thin; chains fail). Probed the left side's slack (above):
+  `v` free above a data-dependent floor (356..3192 and unequal gaps all
+  pass); ossifier interior rigid (any ±1-block change fails); `A^4 + A`
+  vs `Ebar` never gives `C2` or a crossing at any of the six phases;
+  invisibles travel left forever and displace the ossifiers they cross.
+  Ether insertions (±14n cells, n = −4..3) into `L` or the `K` after it
+  don't fix the empty-appendant defect. **[ran]**

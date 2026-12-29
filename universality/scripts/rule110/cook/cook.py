@@ -198,9 +198,12 @@ class Config:
         return ''.join(parts), dx
 
 
-def compile_ct(appendants, tape, v=None, gaps=(13, 11, 12), blocks=None, hook=None):
+def compile_ct(appendants, tape, v=None, gaps=(13, 11, 12), blocks=None, hook=None,
+               left_seq=None):
     """hook(prev_name, name, bits) -> bits, if given, rewrites each right-side
-    piece (for experiments with block variants)."""
+    piece (for experiments with block variants). left_seq, if given, is the
+    left-to-right block sequence ('A'/'B') of one left period, in place of
+    left_unit(v, gaps): e.g. several ossifiers with unequal gaps."""
     appendants = [norm(a) for a in appendants]
     tape = norm(tape)
     blocks = blocks or load_blocks()
@@ -239,7 +242,7 @@ def compile_ct(appendants, tape, v=None, gaps=(13, 11, 12), blocks=None, hook=No
     # left period: leftward from C through Cook's sequence backwards
     if v is None:
         v = v_of(appendants)
-    lu = list(reversed(left_unit(v, gaps)))
+    lu = list(reversed(left_seq if left_seq is not None else left_unit(v, gaps)))
     X, r = C, C.t0
     entries, lpasses, lst = [], [], []
     while True:
