@@ -380,3 +380,30 @@ Exhaustive over 101-free words with a leading 1 to 18 cells (`fm.py`, `strip.py`
 stripped the most visits to the edge are 0, 0, 1, 1, 4, 4, 7, 7, 15, 15, 18, 18, 26, 28, 29, 34,
 37, 44 for lengths 1–18 (about linear), and the stripped word grows by up to 62 cells on the way.
 A follow-up consult with neon on (**) is in flight (`nested2/consult-neon-at2b.md` when it lands).
+
+**The cycler family, closed at the frontier** [ran]. Let `CF_0 = CORE, …, CF_9` be the words of
+the cycler's ten frontier visits (so `dv(u CF_9) = u 0^3 1^17 CF_0`), and
+`g_0 = 00 1^7 00, g_1 = 00 1^5 0, g_2 = 00 1^3 0^5, g_3 = 00 1 0^3 1^4 00, g_4 = 00 1 0^3 1^2 0,
+g_5 = 00 1 0^8` the local phases of `G` (`dv(w g_k) = w g_{k+1} T^e` for `k < 5`,
+`dv(w g_5) = dv(w) g_0`, `dv(w T) = dv(w) T`). Then
+`PF = D:Σ* CF_j (T | g_0 | … | g_5)*[0]` is mapped into itself by `dv`: 3,000 random words with
+any prefix `u` (101s included), any `j` and up to five blocks, 0 failures (`at2/pf.py`). Read as
+frontier visits, that is all the non-halting family needs: a decider can stop on "halted, in the
+rank's closed set, or a frontier visit in `PF`" (`Utmost/Local.lean`'s `machineDecidedBy_of_stop`
+takes any predicate with a proof that nothing in it halts), and `PF` never halting follows from
+the ten cycler transitions (concrete runs that never read `u`) and the three tail lemmas. So the
+cycler family needs no Mitm; the rank over `A:[0].* ∪ closure(D:CORE[0])` stays as it is. What
+`hE` then needs: every frontier configuration halts, enters that closed set, or reaches a
+frontier visit in `PF`. By the floor reduction that is (**) with `PF` as the exit.
+
+**Local rules on frontier words** [hand, ran]. With `F = dv` on 101-free words (tape order):
+`F(y 1^r 0^k) = y 1^{r-2} 000 1^{k-1} 00` (`r ≥ 2, k ≥ 1`) and `F(y 1^r) = y 1^{r-4} 0^5 1`
+(`r ≥ 4`); delegating, `F(y 001 0^k) = F(y) 00 1^{k-1} 00` (`k ≥ 1`, neon's lemma, `k = 1`
+included) and `F(y0 00111) = F(y0) 00001`; nested, `F(y0 001) = F(F(y0)) 1` and
+`F(y00 11) = F(y00)` with its last two cells replaced by `1001`, when `y` doesn't reach its edge
+(`at2/t13.py`, `t15.py`, a few hundred random `y`). The walk turns at the nearest run of length
+`≥ 2`, so a 101-free word reaches its edge exactly when a walk starts with only single 1s to its
+left. And `dv` lowers the word lexicographically (left-aligned, `1 > 0`) at every visit that
+doesn't reach the edge: the leftmost cell it changes is the left `1` of its leftmost turn, which
+becomes 0 (41,427 stripped steps, every word to 16 cells, all strict). With bounded length that
+would end every chain; the cycler family is exactly where the length grows.
