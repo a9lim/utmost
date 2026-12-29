@@ -1009,3 +1009,55 @@ set the run reaches exactly the same visit classes again (`UTMOST_RANK_CHAIN=PAT
 after round), with windows of 4 to 8 cells on either side as well (`UTMOST_RANK_WINDOW=L,R`;
 up to 257x266 side states, 32,990 classes). The real chains have at most two returns, to the
 four shapes above, so what tells a return apart is not in the cells next to the head.
+
+### #12: a potential that falls at every step, and what is left of the wall lemma [hand, ran]
+
+**The potential.** As for #9 (few3 lane), put `Psi = sum_i f(i) 2^-i - kappa(q) 2^-p` with
+`kappa = (A 1, B 6/5, C 5/4, D 1/2)`. A step `(q, s) -> (w, d, q')` at `p` changes `Psi` by
+`2^-p ((w - s) + kappa(q) - kappa(q') 2^-d)`, and the seven brackets are
+`A0 -7/5, B0 -3/10, B1 -1/20, C0 -3/20, C1 -7/4, D0 -1, D1 -1/10` (exact, checked in
+rationals). So every step lowers `Psi` by at least `2^-p / 20`, on every configuration, with no
+invariant. While the head stays at or right of a cell `z`, `Psi >= -(5/4) 2^-z`, so
+`sum_t 2^-p_t <= 20 (Psi_0 + (5/4) 2^-z)`: each cell is visited finitely often, and a run that
+neither halts nor reaches `z` drifts right for good (`p_t -> infinity`). The constraints are
+seven linear inequalities in the four `kappa`s; the box of solutions is small (with base 2,
+`kappa_B < 4/3` is forced).
+
+**Drift gives a left-end configuration.** In a drifting run every cell `x` has a last visit,
+left by a right move, so by `B1 -> 0RD` or `D1 -> 1RB`. After `D1` at `x` the head is in `B`
+at `x + 1` and must read 1 (else `B0 -> 1LC` brings it back to `x`), so some `x` is left last by
+`B1`. Then the head is in `D` at `y = x + 1` and never again at or left of `x`: `D` must read 1
+(`D0` goes back to `x`), then `B` at `y + 1` must read 1 (`B0 -> 1LC`, `C1 -> 0LA` goes back).
+Replace everything left of `y` by blanks: the configuration is in `D:[1]1.*` (`D` at the left end
+of the tape on `1 1`), its run is the drifting run's on the cells `>= y`, and it never reaches
+`y - 1`. If it enters the closed set, the drifting run does too: every left part of evtc's
+patterns except `B:[0].*` and `C:[0].*` begins with `.*` and has at most one 0 beyond its last 1
+(all 24 read off `few8/c12.txt`), so it lies in the cells `>= y - 1`, and cell `y - 1` is 0 in
+both runs (`B1` wrote it); `B:[0].*` or `C:[0].*` would walk the head left over blanks to
+`y - 1`.
+
+**What this leaves.** Call **Claim N**: every configuration `D:[1]1.*` (blank left) halts or
+enters the closed set. Claim N gives the wall lemma for every `T` (the isolated-1 condition is
+not needed), and more: for any configuration take `z` left of the head and of every non-blank;
+the run halts, drifts (and then enters the closed set by Claim N), or reaches `z`, where it is in
+a state entered by a left move (`A`, `B` or `C`) on a blank with blanks to its left, which is
+`B:[0].*` or `C:[0].*` within a step. So with Claim N **every configuration of #12 halts or
+enters evtc's 26 patterns**, and `machineDecidedBy_of_reaches` decides #12 with no rank and no
+exempt set.
+
+Claim N on data [ran]: every `D:[1]1R` with `|R|` to 18 (262,144 configurations) enters the
+closed set, none halts, the slowest in 418 steps; random `R` of 30, 60 and 120 cells likewise
+(at most 641 steps). The run eats `R` from the left: `D1 -> 1RB`, `B1 -> 0RD` turn `11` into
+`10`, `D` on a 0 after `1 0` steps through it (`10[D0]x -> 010[Dx]`, the right-runner's step),
+and `B` on a 0 sends a left walk back over what it has written, which reaches the left end
+(blank, closed) or turns.
+
+Claim N's own runs: since a run from `D:[1]1.*` starts at its left end, the isolated-1 lemma
+(`LowCell.isolated` with `lo` the start) says the cells from the left end up to the head never
+hold `11`. Over evtc's automata times the no-11 automaton (`--refine 'B:(0|10)*(1|)[0].*'`) the
+forward closure of `D:[1]1.*` has 404 classes and passes `Mitm.check` (without the refinement it
+reaches a halting class): **no run from `D:[1]1.*` halts**. The rank within that closure is not
+found (72 transitions left, default effort). Claim N by induction on `|R|` works when the drifting
+run never comes back to its start cell (the next left-end configuration is `D:[1]1R[2:]`), and in
+the cycles seen in the data (`[B1]1111010001101 -> [B1]111101001101 -> ...`, `R` shrinking by one
+a cycle), but not when the run extends the frontier before the next left-end configuration.
