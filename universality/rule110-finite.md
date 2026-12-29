@@ -773,3 +773,12 @@ other than eventually periodic. Scripts in
   Conway's generalized Collatz maps. No finite check settles that in
   general. The `C3` cavity is the exact one-branch case (it dies by the
   valuation); a tolerant register would be many-branch.
+
+## Q, evening (2026-12-29)
+
+A lane on the parts of Q that reasoning can settle: a bound on the 15 `B`
+rules (Q1 for T2 + `Bbar_w10n19`), the 26 capped three-seeds, `F4`'s port
+against Q3(c), and the persistent left-sender. Scripts in
+[`scripts/rule110/qeve/`](scripts/rule110/qeve/). Findings appended as they
+come.
+
