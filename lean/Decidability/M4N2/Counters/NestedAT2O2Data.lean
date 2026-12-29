@@ -4,10 +4,10 @@ import Decidability.M4N2.Counters.NestedAT2Exc
 # AT2: how the patterns of `U` are split, per class
 
 For each class `c` of `t` (`cls`), every `U` that ends in `1` is covered by a pattern of
-`leavesC c` or is one of the words `innerC c` (`cov`, checked in `NestedAT2O2C`). The patterns were
+`leavesC c` or is one of the words `innerC c` (`cov`, checked in `NestedAT2O2Ca`). The patterns were
 found by splitting `1` at its far end until each one's excursion closes
-(`scratchpad/at2lean/o2strict.py`); the words of `innerC c` are where the split stopped short,
-and on each of them the class's word is a halt. Patterns nearest cell first.
+(`decidability/docket4x2/at2/lean_gen.py o2 --emit`); the words of `innerC c` are where the split
+stopped short, and on each of them the class's word is a halt. Patterns nearest cell first.
 -/
 
 namespace Decidability.M4N2.Counters.NestedAT2

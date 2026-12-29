@@ -656,7 +656,8 @@ both simplifications:
   order, after an excursion of height at most 4. Requiring instead that every excursion end
   strictly shorter (`|U'| < |U|`) still closes, with more splitting of `U`'s pattern: 83 patterns
   for class `(t - 3) mod 6 = 1` and 48 for `= 3` (3 for every other class), patterns of at most 20
-  cells (`scratchpad/at2lean/o2strict.py`). So the induction is on `|U|` alone, and the lemmas
+  cells (`decidability/docket4x2/at2/lean_gen.py o2`, which also emits `NestedAT2O2Data.lean`;
+  `lean_gen.py o1` recomputes the O1 chain). So the induction is on `|U|` alone, and the lemmas
   "`F` and `G` lower" are not needed. Every short word where the split stops (82 and 47 of them)
   halts at once: its class's word is `.stop`.
 - **Excursions are followed in the kernel**, not case by case. `NestedAT2Big.lean` proves the

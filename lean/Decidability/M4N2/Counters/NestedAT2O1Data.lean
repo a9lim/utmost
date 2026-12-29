@@ -11,7 +11,9 @@ closes on its own (patterns cut to 28 cells), so Theorem A and Corollary B are n
 `0^7 1` keeps its identity (`F^2(X 0^7 1) = G^3(X) 000 1 00 111`), since its direct closure costs
 about six times all the others together.
 
-`K i` is the set known to stop after the `i`-th pattern. Patterns are nearest cell first; the doc
+`decidability/docket4x2/at2/lean_gen.py o1` recomputes the chain, with the smallest cut of each
+closure and its count of abstraction calls. `K i` is the set known to stop after the `i`-th
+pattern. Patterns are nearest cell first; the doc
 comment of each gives it in tape order.
 -/
 
