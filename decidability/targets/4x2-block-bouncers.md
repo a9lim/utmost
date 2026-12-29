@@ -188,3 +188,40 @@ Not examined past §1 and the exemption survey (T3: `C0` 5 levels, `D1` 4; T16: 
 larger than T26's; the T26 skeleton (left pass as a function in continuation form, right pass
 `rp`, induction on the cells past the last right turn, frontier map on blocks with a measure)
 is the obvious place to start.
+
+## 7. T25: the left pass in closed form (t25 lane, 2026-12-29) [hand, ran]
+
+T25 `1LB---_1RC0LB_1LD0RB_1LA0LC`. **Exemption: the right turn `B:.*[0]0.*`** (B on a 0 with a 0
+or blank to its right): rank of 2 levels, 0 conflicts, 0.33 s. `B[l|0|0 r]` goes in three steps
+(B0 C0 D1) to `Q l r := Cl l (0 :: 1 :: r)`, so `hE` is exactly "every right turn settles", as in
+T26's `qall`. (Other cuts also rank: `C:.*[1].*` 4 levels, `B:.*[0]1.*` 5, `C:.*[0]01.*` 10.)
+
+**Macro steps** [hand], with `Br l w` = B on the first cell of `w`, `Cl l r` = C on the first cell
+of `l`, lists nearest first:
+
+- `Br l (0 :: 1 :: w) <- Br (0 :: 1 :: l) w` (B0 C1: a token `0 1` crossed, `1 0` left behind);
+- `Br l (0 :: 0 :: w) <- Q l w` (the right turn), and blank alike;
+- `Br (0 :: l) (1 :: w) <- Q l w` (B1 then the turn: a 1 just right of B, which in a right pass
+  always has a 0 behind it, is a turn one cell back);
+- `Cl (0 :: 1 :: l) r <- Cl l (0 :: 1 :: r)` (C0 D1: the left pass passes a token);
+- `Cl (1 :: l) r <- Br (0 :: l) r` (C1: C on a 1 turns right at once);
+- `Cl (0 :: 0 :: 1 :: l) r` halts (C0 D0 A1);
+- `Cl (0 :: 0 :: 0 :: l) r <- Bl l (1 :: 1 :: 1 :: r)` (C0 D0 A0: three 1s, B on the next cell).
+
+**The left pass is a function `tr` on the left list** (`t25tr.py`): from `Q L Y` the run stays
+left of `Y` until B stands on `Y`'s first cell, with `tr L` behind it, whatever `Y` is.
+
+```
+tr (1 :: x)               = 0 1 0 :: x
+tr (0 :: 1 :: x)          = 0 1 :: tr x
+tr (0 :: 0 :: 1 :: _)     = halt
+tr (0 :: 0 :: 0 :: 0 :: x) = 0 1 0 1 0 0 :: x          (blank: tr [] = 0 1 0 1)
+tr (0 0 0 1 1^m 0 :: x)   = 0 1 0 1 0 0 ++ tr^((m+1)/2) x            (m odd)
+                          = 0 1 0 1 0 0 0 ++ drop 2 (tr^(m/2+1) x)   (m even)
+```
+
+The last case is a nested bouncer: C0 D0 A0 writes `1 1 1`, B erases the `1^(m+1)` leftwards and
+turns on the 0 before them, leaving `0 1 0^m 1 1 1`; the bouncer at the left then eats `0^m` two
+cells a bounce (each bounce a left pass `tr` on what lies behind it), and three short turns
+eat `1 1 1`. Checked against the machine on every left word up to 19 cells (524,288), no
+mismatch. So `J ↦ strip01 (tr J)` is section 5's map, now exact.
