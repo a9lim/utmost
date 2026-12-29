@@ -1,11 +1,12 @@
+import os
 # #1: from canonical visits B:[0]011 P t, the next event (halt/closed/next visit class) and how far it reads. few6.
 import sys,itertools
 from collections import Counter,defaultdict
-sys.path.insert(0,'/Users/a9lim/Work/utmost/.claude/worktrees/agent-a2b88f13e49e5da3e/decidability/docket4x2/narrow')
+sys.path.insert(0,os.path.join(os.path.dirname(os.path.abspath(__file__)),'..','narrow'))
 import fmap
 M='---0LB_1RC1LC_0RD0LD_1LA1RD'
 tm=fmap.parse(M)
-closed=[fmap.Pat(l.strip()) for l in open('c1.txt') if l.strip()]
+closed=[fmap.Pat(l.strip()) for l in open(os.path.join(os.path.dirname(os.path.abspath(__file__)),'c1.txt')) if l.strip()]
 CL=['01101010','01101101','1010101','10110101','10110110']
 def cls(s):
     for c in CL:

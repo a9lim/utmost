@@ -411,7 +411,8 @@ runs of 1s; and the extent of each pass.
 ## few6 lane (2026-12-29): #5, then #1
 
 Scripts in `../docket4x2/few6/` (`sim5.py`, `ts5.py` the two-stack model below, `cmp5.py` its
-check against the machine). The C enumerators (`ch5.c`, `new5.c`, `dn5.c`, `x2_5.c`, `cs5.c`,
+check against the machine; `p1.py`, `cls1.py`, `cyc1.py`, `map1.py`, `rk2.py` for #1; the
+closed sets `c1.txt`, `c5.txt`). The C enumerators (`ch5.c`, `new5.c`, `dn5.c`, `x2_5.c`, `cs5.c`,
 `fs5.c`) are in the lane scratchpad `/private/tmp/claude-501/s/108434598446/scratchpad/few6/`,
 `*.c` being ignored here.
 
@@ -543,7 +544,7 @@ utmost rank ---0LB_1RC1LC_0RD0LD_1LA1RD --sweep --closed @c1.txt \
                                                                           # 48 levels
 ```
 
-(`c1.txt` is evtc's 43 patterns, in the lane scratchpad.) So the first pass from an arbitrary
+(`c1.txt` is evtc's 43 patterns, in `../docket4x2/few6/`.) So the first pass from an arbitrary
 word needs no hand argument: `hE` comes down to these classes. Each of the five is needed
 (drop any one and no rank is found; narrowing `1010101` to `10101011` or `01101010` to
 `0110101011` fails too). Narrowing #5's exemption the same way fails (`B:[0]0.*`,
