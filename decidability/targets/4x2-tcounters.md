@@ -373,8 +373,9 @@ Section 4's "3 at 16 to 22" holds, and the steps after it are 9 and 7 cells,
 so over this range the extremal growth is closer to `n / 7` than to `log n`.
 The extremal words share a shape, `0^5 1 0^4 ...` then a long 1-run and
 `01`/`1101` at the far end (`0^5 1 0^4 1^5 0^6 1101` at 25, six words of
-the form `0^5 1 0^4 ... 1^6 0 1` at 32), and every one ends in an escape:
-the visit grows as far as it can and then runs off the far end. So `F`
+the form `0^5 1 0^4 ... 1^6 0 1` at 32, and words ending `1^5 0 1 0 1^5 0 1`
+at 34), and every one printed from 16 cells on ends in an escape: the visit
+grows as far as it can and then runs off the far end. So `F`
 terminates on every word to 32 cells, and an `N`-cycle (7.8) needs a window
 of at least 33.
 
