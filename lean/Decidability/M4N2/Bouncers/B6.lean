@@ -726,4 +726,218 @@ theorem b1_bnc {X Y : List Nat} (h : bnc6 X = some Y) (x : Nat) : b1 (x :: Y) = 
   | 0 :: Z, h => exact absurd rfl (bnc_ne0 h Z)
   | (y + 1) :: _, _ => rfl
 
+theorem b1_cons (x x' : Nat) (R : List Nat) : b1 (x :: R) = b1 (x' :: R) := by
+  cases R <;> rfl
+
+/-- (S1) Past the frontier's unit `(2, 1)`, a bounce lowers `mu` on every list that is not all
+    blocks `(2, 1)` and `3`. -/
+theorem s1 : ∀ (X W : List Nat), inert X = false → bnc6 X = some (1 :: W) → mu W < mu X
+  | [], _, h, _ => by simp [inert] at h
+  | 0 :: _, _, _, h => by cases h
+  | [1], _, _, h => by cases h
+  | 1 :: 0 :: X1, W, _, h => by
+    simp only [bnc6, Option.some.injEq, List.cons.injEq] at h
+    obtain ⟨_, rfl⟩ := h
+    have := mu_le64 X1
+    show mu X1 < nu (1 :: 0 :: X1)
+    simp only [nu, sg, b0, b1, n0, n1]
+    omega
+  | 1 :: (c + 1) :: X1, W, _, h => by
+    simp only [bnc6, Option.some.injEq, List.cons.injEq] at h
+    omega
+  | [2], _, _, h => by cases h
+  | 2 :: 0 :: X1, W, _, h => by
+    obtain ⟨Y1, h1, e⟩ := map_some h
+    simp only [List.cons.injEq] at e
+    obtain ⟨_, rfl⟩ := e
+    have hs := bnc_sg X1 Y1 h1
+    have hb := b1_bnc h1 1
+    show nu (1 :: Y1) < nu (2 :: 0 :: X1)
+    unfold nu
+    rw [hb]
+    show 12 * (1 + 1 + sg Y1) + 32 + 0 < 12 * (2 + 1 + (0 + 1 + sg X1)) + 4 + 32
+    rcases hs with ⟨_, h3⟩ | ⟨h3, _⟩ <;> omega
+  | 2 :: 1 :: X1, W, hni, h => by
+    obtain ⟨Y1, h1, e⟩ := map_some h
+    simp only [List.cons.injEq] at e
+    obtain ⟨_, rfl⟩ := e
+    have hni1 : inert X1 = false := hni
+    by_cases hx : X1.head? = some 1
+    · cases X1 with
+      | nil => simp at hx
+      | cons x X2 =>
+        simp at hx
+        subst hx
+        have hmx : mu (2 :: 1 :: 1 :: X2) = 12 * sg X2 + 88 := by
+          simp only [mu, List.head?, if_true, nu, sg, b0, b1, n0, n1]; omega
+        rw [hmx]
+        match X2, h1 with
+        | [], h1 =>
+          cases h1
+          simp [mu, nu, sg, b0, b1, n0]
+        | 0 :: X3, h1 =>
+          simp only [bnc6, Option.some.injEq] at h1
+          subst h1
+          show mu (2 :: 1 :: X3) < 12 * (0 + 1 + sg X3) + 88
+          simp only [mu]
+          split
+          · simp only [nu, sg, b0, b1, n0, n1]; omega
+          · rename_i hx3
+            have := mu_le36 X3 hx3
+            omega
+        | (c + 1) :: X3, h1 =>
+          simp only [bnc6, Option.some.injEq] at h1
+          subst h1
+          show nu (2 :: (c + 2) :: X3) < 12 * (c + 1 + 1 + sg X3) + 88
+          simp only [nu, sg, b0, b1, n0, n1]; omega
+    · obtain ⟨W1, rfl⟩ := bnc_one hx h1
+      have ih := s1 X1 W1 hni1 h1
+      have hmx : mu (2 :: 1 :: X1) = 55 + mu X1 := by simp only [mu, if_neg hx]
+      rw [hmx]
+      show mu (2 :: 1 :: W1) < 55 + mu X1
+      simp only [mu]
+      split
+      · rename_i hw
+        cases W1 with
+        | nil => simp at hw
+        | cons w W2 =>
+          simp at hw
+          subst hw
+          have := mu_one W2
+          show nu (2 :: 1 :: 1 :: W2) < _
+          simp only [nu, sg, b0, b1, n0, n1] at *
+          omega
+      · omega
+  | 2 :: (k + 2) :: X1, W, _, h => by
+    obtain ⟨Y1, h1, e⟩ := map_some h
+    simp only [List.cons.injEq] at e
+    obtain ⟨_, rfl⟩ := e
+    have hs := bnc_sg X1 Y1 h1
+    have hmx : mu (2 :: (k + 2) :: X1) = 12 * (k + 6 + sg X1) + 4 := by
+      simp only [mu, nu, sg, b0, b1, n0, n1]; omega
+    rw [hmx]
+    rcases k with _ | k
+    · show mu (3 :: Y1) < _
+      simp only [mu]
+      split
+      · rename_i hy
+        cases Y1 with
+        | nil => simp at hy
+        | cons y Y2 =>
+          simp at hy
+          subst hy
+          simp only [nu, sg, b0, b1, n0, n1] at *
+          rcases hs with ⟨_, h3⟩ | ⟨h3, _⟩ <;> omega
+      · rename_i hy
+        have := mu_le36 Y1 hy
+        rcases hs with ⟨⟨Y', rfl⟩, _⟩ | ⟨h3, _⟩
+        · simp at hy
+        · omega
+    · show nu ((k + 4) :: Y1) < _
+      have hb := b1_bnc h1 (k + 4)
+      unfold nu
+      rw [hb]
+      show 12 * (k + 4 + 1 + sg Y1) + 0 + 0 < _
+      rcases hs with ⟨_, h3⟩ | ⟨h3, _⟩ <;> omega
+  | 3 :: X1, W, hni, h => by
+    obtain ⟨Y1, h1, e⟩ := map_some h
+    simp only [List.cons.injEq] at e
+    obtain ⟨_, rfl⟩ := e
+    have hni1 : inert X1 = false := hni
+    by_cases hx : X1.head? = some 1
+    · cases X1 with
+      | nil => simp at hx
+      | cons x X2 =>
+        simp at hx
+        subst hx
+        have hmx : mu (3 :: 1 :: X2) = 12 * sg X2 + 72 := by
+          simp only [mu, List.head?, if_true, nu, sg, b0, b1, n0, n1]; omega
+        rw [hmx]
+        match X2, h1 with
+        | [], h1 =>
+          cases h1
+          simp [bump2, mu]
+        | c :: X3, h1 =>
+          simp only [bnc6, Option.some.injEq] at h1
+          subst h1
+          rcases c with _ | c
+          · show mu (3 :: X3) < 12 * (0 + 1 + sg X3) + 72
+            simp only [mu]
+            split
+            · rename_i hx3
+              cases X3 with
+              | nil => simp at hx3
+              | cons x3 X4 =>
+                simp at hx3
+                subst hx3
+                simp only [nu, sg, b0, b1, n0, n1]; omega
+            · rename_i hx3
+              have := mu_le36 X3 hx3
+              omega
+          · show nu ((c + 4) :: X3) < 12 * (c + 1 + 1 + sg X3) + 72
+            have := b1_le ((c + 4) :: X3)
+            unfold nu
+            simp only [sg, b0, n0]
+            omega
+    · obtain ⟨W1, rfl⟩ := bnc_one hx h1
+      have ih := s1 X1 W1 hni1 h1
+      have hmx : mu (3 :: X1) = 44 + mu X1 := by simp only [mu, if_neg hx]
+      rw [hmx]
+      show mu (3 :: W1) < 44 + mu X1
+      simp only [mu]
+      split
+      · rename_i hw
+        cases W1 with
+        | nil => simp at hw
+        | cons w W2 =>
+          simp at hw
+          subst hw
+          have := mu_one W2
+          show nu (3 :: 1 :: W2) < _
+          simp only [nu, sg, b0, b1, n0, n1] at *
+          omega
+      · omega
+  | (z + 4) :: X1, W, _, h => by
+    simp only [bnc6, Option.some.injEq, List.cons.injEq] at h
+    obtain ⟨_, rfl⟩ := h
+    have hmx : mu ((z + 4) :: X1) = 12 * (z + 5 + sg X1) + b1 (0 :: X1) := by
+      show 12 * (z + 4 + 1 + sg X1) + n0 (z + 4) + b1 ((z + 4) :: X1) = _
+      rw [b1_cons (z + 4) 0 X1]
+      show 12 * (z + 4 + 1 + sg X1) + 0 + b1 (0 :: X1) = _
+      omega
+    rw [hmx]
+    have hb := b1_le (0 :: X1)
+    rcases z with _ | _ | _ | z
+    · show nu (1 :: X1) < _
+      unfold nu; rw [b1_cons 1 0 X1]; simp only [sg, b0, n0]; omega
+    · show mu (2 :: X1) < _
+      match X1 with
+      | [] => simp [mu, nu, sg, b0, b1, n0]
+      | 0 :: X2 => simp only [mu, nu, sg, b0, b1, n0, n1]; omega
+      | 1 :: X2 =>
+        simp only [mu]
+        split
+        · simp only [nu, sg, b0, b1, n0, n1]; omega
+        · rename_i hx2
+          have := mu_le36 X2 hx2
+          simp only [sg, b1, n1] at *
+          omega
+      | (c + 2) :: X2 => simp only [mu, nu, sg, b0, b1, n0, n1]; omega
+    · show mu (3 :: X1) < _
+      simp only [mu]
+      split
+      · rename_i hx
+        cases X1 with
+        | nil => simp at hx
+        | cons x X2 =>
+          simp at hx
+          subst hx
+          simp only [nu, sg, b0, b1, n0, n1] at *
+          omega
+      · rename_i hx
+        have := mu_le36 X1 hx
+        omega
+    · show nu ((z + 4) :: X1) < _
+      unfold nu; rw [b1_cons (z + 4) 0 X1]; simp only [sg, b0, n0]; omega
+
 end Decidability.M4N2.Bouncers.B6
