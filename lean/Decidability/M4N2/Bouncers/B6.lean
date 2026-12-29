@@ -402,4 +402,328 @@ theorem lsA (e : List Sym) (fin : List Sym → List Sym) (he : ∀ l, Bf (fin l)
   | (z + 4) :: X, ps, h =>
     al0 _ _ (bl0 _ _ (tc3 _ _ (turn0 e fin he ps (1 :: (z + 1) :: X) (h _ rfl))))
 
+/-! ### The run off to the left -/
+
+theorem classR_lt10 (r : List Sym) : machineClosed.classR r < 10 := by
+  have hwf := Mitm.wellFormed_of_check machineClosed_check
+  obtain ⟨_, hR, _, hdR, _, _⟩ := machineClosed.wellFormed_spec 2 hwf
+  exact machineClosed.classR_lt hR hdR r
+
+theorem classL_lt32 (l : List Sym) : machineClosed.classL l < 32 := by
+  have hwf := Mitm.wellFormed_of_check machineClosed_check
+  obtain ⟨hL, _, hdL, _, _, _⟩ := machineClosed.wellFormed_spec 2 hwf
+  exact machineClosed.classL_lt hL hdL l
+
+/-- Right classes of the pieces behind the left sweep, and of a unit's cells inside its run of
+    1s. -/
+def inT (c : Nat) : Bool := [0, 1, 3, 5].contains c
+def inU (c : Nat) : Bool := [1, 3, 5].contains c
+
+theorem inT_step : ∀ c : Fin 10, inT c.val = true →
+    inU (machineClosed.dR (machineClosed.dR c.val 0) 1) = true ∧
+    inT (machineClosed.dR (machineClosed.dR (machineClosed.dR (machineClosed.dR c.val 0) 1) 1)
+      1) = true ∧
+    machineClosed.nonhalt 0 3 0
+      (machineClosed.dR (machineClosed.dR (machineClosed.dR c.val 0) 1) 0) = true := by
+  decide +kernel
+
+theorem inU_step : ∀ c : Fin 10, inU c.val = true →
+    inU (machineClosed.dR c.val 1) = true ∧
+    inT (machineClosed.dR (machineClosed.dR c.val 0) 1) = true := by
+  decide +kernel
+
+theorem inU_rep (X : List Sym) (hX : inU (machineClosed.classR X) = true) :
+    ∀ k : Nat, inU (machineClosed.classR (List.replicate k 1 ++ X)) = true
+  | 0 => hX
+  | k + 1 => (inU_step ⟨_, classR_lt10 (List.replicate k 1 ++ X)⟩ (inU_rep X hX k)).1
+
+theorem inT_rs (e : List Sym) (he : inT (machineClosed.classR e) = true) :
+    ∀ ps : List Pc, inT (machineClosed.classR (rs e ps)) = true
+  | [] => he
+  | .u k :: ps =>
+    (inU_step ⟨_, classR_lt10 (List.replicate k 1 ++ 1 :: 0 :: rs e ps)⟩
+      (inU_rep (1 :: 0 :: rs e ps) (inT_step ⟨_, classR_lt10 (rs e ps)⟩ (inT_rs e he ps)).1 k)).2
+  | .v :: ps => (inT_step ⟨_, classR_lt10 (rs e ps)⟩ (inT_rs e he ps)).2.1
+
+/-- `D` in a unit that never closes: in the closed set. -/
+theorem esc (e : List Sym) (he : inT (machineClosed.classR e) = true) (ps : List Pc) :
+    Dl [] (0 :: 1 :: 0 :: rs e ps) :=
+  g_marked (inT_step ⟨_, classR_lt10 (rs e ps)⟩ (inT_rs e he ps)).2.2
+
+theorem esc0 (ps : List Pc) : Dl [] (0 :: 1 :: 0 :: rs [] ps) := esc [] rfl ps
+
+theorem esc11 (ps : List Pc) : Dl [] (0 :: 1 :: 0 :: rs [1, 1] ps) := esc [1, 1] (by decide) ps
+
+/-! ### Bounces from the frontier -/
+
+theorem bf_E (X : List Sym) (e : Nat) (h : Bf X) : Bf (X ++ List.replicate e 0) :=
+  g_same (t := ⟨X ++ List.replicate e 0, 0, []⟩) (t' := ⟨X, 0, []⟩)
+    ⟨rfl, sameCells_append_replicate X e, SameCells.refl _⟩ h
+
+/-- `B` at the frontier writes 1 and `C` reads on, the blank beyond the frontier made a 0. -/
+theorem bf_c (w : List Sym) (h : Cl w [1, 0]) : Bf w :=
+  g_same (t := ⟨w, 0, []⟩) (t' := ⟨w, 0, [0]⟩)
+    ⟨rfl, SameCells.refl _, (sameCells_append_replicate [] 1).symm⟩ (hs (step_B0 w [0]) h)
+
+/-- One bounce from `B` at the frontier after a 1: a unit `(2, k)` first. -/
+theorem bf_bounce (Y : List Nat) (h : ∀ Y', bnc6 (2 :: Y) = some Y' → Bf (1 :: tw Y')) :
+    Bf (1 :: tw Y) := by
+  apply bf_c
+  cases Y with
+  | nil => exact cl1 [] [1, 0] (esc0 [])
+  | cons k D =>
+    exact unit k (tw D) [1, 0] (lsA [] (1 :: ·) he0 esc0 D [.u k] (fun Y' hY e' =>
+      bf_E _ e' (h _ (by show (bnc6 D).map _ = _; rw [hY]; rfl))))
+
+/-- From `B` at the frontier after `0 1`: a piece `V` first. -/
+theorem bf_v (D : List Nat) (h : ∀ Y, bnc6 D = some Y → Bf (1 :: tw (1 :: bump2 Y))) :
+    Bf (0 :: 1 :: tw D) :=
+  bf_c _ (cl0 _ _ (dl1 _ _ (lsA [] (1 :: ·) he0 esc0 D [.v] (fun Y hY e' =>
+    bf_E _ e' (h Y hY)))))
+
+/-- From `B` at the frontier after two zeros or more: a turn at once. -/
+theorem bf_tc (z : Nat) (rest : List Nat) (h : Bf (1 :: tw (1 :: (z + 1) :: rest))) :
+    Bf (tw ((z + 2) :: rest)) :=
+  bf_c _ (tc3 _ [] h)
+
+/-! ## The measure
+
+`strip` takes off the units `(2, 1)` in front, which every bounce passes through unchanged
+(`strip_bnc`). Blocks `(2, 1)` and `3` further in pass through too, and `mu` weighs their cells
+11 each, the cells after them 12 each, plus three local terms of the first two counts after
+them (`nu`); the block in front of a count 1 is weighed with the counts after it, since a
+turn on that 1 reaches back into it. -/
+
+def strip : List Nat → List Nat
+  | 2 :: 1 :: X => strip X
+  | [] => []
+  | 0 :: X => 0 :: X
+  | 1 :: X => 1 :: X
+  | [2] => [2]
+  | 2 :: 0 :: X => 2 :: 0 :: X
+  | 2 :: (y + 2) :: X => 2 :: (y + 2) :: X
+  | (z + 3) :: X => (z + 3) :: X
+
+def sg : List Nat → Nat
+  | [] => 0
+  | z :: Z => z + 1 + sg Z
+
+/-- The lists of blocks `(2, 1)` and `3`, on which a bounce only adds blocks `(2, 1)` in front. -/
+def inert : List Nat → Bool
+  | [] => true
+  | 0 :: _ => false
+  | 1 :: _ => false
+  | [2] => false
+  | 2 :: 0 :: _ => false
+  | 2 :: 1 :: X => inert X
+  | 2 :: (_ + 2) :: _ => false
+  | 3 :: X => inert X
+  | (_ + 4) :: _ => false
+
+def n0 : Nat → Nat
+  | 0 => 0
+  | 1 => 32
+  | 2 => 4
+  | _ + 3 => 0
+
+def n1 : Nat → Nat
+  | 0 => 32
+  | _ + 1 => 0
+
+def b0 : List Nat → Nat
+  | [] => 0
+  | z :: _ => n0 z
+
+def b1 : List Nat → Nat
+  | [] => 0
+  | [_] => 0
+  | _ :: y :: _ => n1 y
+
+def nu (R : List Nat) : Nat := 12 * sg R + b0 R + b1 R
+
+def mu : List Nat → Nat
+  | [] => 0
+  | 0 :: X => nu (0 :: X)
+  | 1 :: X => nu (1 :: X)
+  | [2] => nu [2]
+  | 2 :: 0 :: X => nu (2 :: 0 :: X)
+  | 2 :: 1 :: X => if X.head? = some 1 then nu (2 :: 1 :: X) else 55 + mu X
+  | 2 :: (k + 2) :: X => nu (2 :: (k + 2) :: X)
+  | 3 :: X => if X.head? = some 1 then nu (3 :: X) else 44 + mu X
+  | (z + 4) :: X => nu ((z + 4) :: X)
+
+theorem n0_le (z : Nat) : n0 z ≤ 32 := by
+  rcases z with _ | _ | _ | z <;> simp [n0]
+
+theorem n1_le (y : Nat) : n1 y ≤ 32 := by
+  rcases y with _ | y <;> simp [n1]
+
+theorem b0_le (R : List Nat) : b0 R ≤ 32 := by
+  cases R with
+  | nil => simp [b0]
+  | cons z _ => exact n0_le z
+
+theorem b1_le (R : List Nat) : b1 R ≤ 32 := by
+  match R with
+  | [] => simp [b1]
+  | [_] => simp [b1]
+  | _ :: y :: _ => exact n1_le y
+
+theorem nu_le (R : List Nat) : nu R ≤ 12 * sg R + 64 := by
+  have := b0_le R; have := b1_le R; unfold nu; omega
+
+theorem nu_ge (R : List Nat) : 12 * sg R ≤ nu R := by unfold nu; omega
+
+theorem head_ne {x : Nat} {X : List Nat} (h : x ≠ 1) : (x :: X).head? ≠ some 1 := by
+  simp [h]
+
+theorem mu_le64 : ∀ Z : List Nat, mu Z ≤ 12 * sg Z + 64
+  | [] => by simp [mu]
+  | 0 :: X => nu_le _
+  | 1 :: X => nu_le _
+  | [2] => nu_le _
+  | 2 :: 0 :: X => nu_le _
+  | 2 :: 1 :: X => by
+    have ih := mu_le64 X
+    have := nu_le (2 :: 1 :: X)
+    simp only [mu, sg] at *
+    split <;> omega
+  | 2 :: (k + 2) :: X => nu_le _
+  | 3 :: X => by
+    have ih := mu_le64 X
+    have := nu_le (3 :: X)
+    simp only [mu, sg] at *
+    split <;> omega
+  | (z + 4) :: X => nu_le _
+
+/-- With no count 1 in front, the local terms are at most 36. -/
+theorem mu_le36 : ∀ Z : List Nat, Z.head? ≠ some 1 → mu Z ≤ 12 * sg Z + 36
+  | [], _ => by simp [mu]
+  | 0 :: X, _ => by
+    have := b1_le (0 :: X)
+    simp only [mu, nu, b0, n0]; omega
+  | 1 :: X, h => absurd rfl h
+  | [2], _ => by simp [mu, nu, sg, b0, b1, n0]
+  | 2 :: 0 :: X, _ => by simp only [mu, nu, sg, b0, b1, n0, n1]; omega
+  | 2 :: 1 :: X, _ => by
+    simp only [mu, sg]
+    split
+    · simp only [nu, sg, b0, b1, n0, n1]; omega
+    · rename_i hx
+      have := mu_le36 X hx
+      omega
+  | 2 :: (k + 2) :: X, _ => by simp only [mu, nu, sg, b0, b1, n0, n1]; omega
+  | 3 :: X, _ => by
+    simp only [mu, sg]
+    split
+    · rename_i hx
+      cases X with
+      | nil => simp at hx
+      | cons x X =>
+        simp at hx
+        subst hx
+        simp only [nu, sg, b0, b1, n0, n1]; omega
+    · rename_i hx
+      have := mu_le36 X hx
+      omega
+  | (z + 4) :: X, _ => by
+    have := b1_le ((z + 4) :: X)
+    simp only [mu, nu, b0, n0]; omega
+
+theorem mu_one (X : List Nat) : 12 * sg (1 :: X) + 32 ≤ mu (1 :: X) := by
+  simp only [mu, nu, b0, n0]; omega
+
+theorem strip_mu : ∀ W : List Nat, mu (strip W) ≤ mu W
+  | 2 :: 1 :: X => by
+    show mu (strip X) ≤ mu (2 :: 1 :: X)
+    simp only [mu]
+    split
+    · rename_i hx
+      cases X with
+      | nil => simp at hx
+      | cons x X =>
+        simp at hx
+        subst hx
+        have := nu_le (1 :: X)
+        show nu (1 :: X) ≤ nu (2 :: 1 :: 1 :: X)
+        simp only [nu, sg, b0, b1, n0, n1] at *
+        omega
+    · have := strip_mu X
+      omega
+  | [] => Nat.le_refl _
+  | 0 :: _ => Nat.le_refl _
+  | 1 :: _ => Nat.le_refl _
+  | [2] => Nat.le_refl _
+  | 2 :: 0 :: _ => Nat.le_refl _
+  | 2 :: (_ + 2) :: _ => Nat.le_refl _
+  | (_ + 3) :: _ => Nat.le_refl _
+
+theorem sg_bump2 (Y : List Nat) : sg (bump2 Y) ≤ sg Y + 2 := by
+  cases Y with
+  | nil => simp [bump2, sg]
+  | cons c Y => simp only [bump2, sg]; omega
+
+/-- How a bounce changes the cells: at most two more when the counts start with a 1, else
+    fewer. -/
+theorem bnc_sg : ∀ X Y : List Nat, bnc6 X = some Y →
+    ((∃ Y', Y = 1 :: Y') ∧ sg Y ≤ sg X + 2) ∨ (sg Y + 1 ≤ sg X ∧ ∀ Z, Y ≠ 0 :: Z)
+  | [], Y, h => by
+    cases h
+    exact Or.inl ⟨⟨[], rfl⟩, by decide⟩
+  | 0 :: _, _, h => by cases h
+  | [1], Y, h => by
+    cases h
+    exact Or.inr ⟨by decide, fun Z e => nomatch e⟩
+  | 1 :: c :: X, Y, h => by
+    cases h
+    refine Or.inr ⟨?_, fun Z e => ?_⟩
+    · show c + 1 + 1 + sg X + 1 ≤ 1 + 1 + (c + 1 + sg X)
+      omega
+    · injection e with e; omega
+  | [2], _, h => by cases h
+  | 2 :: k :: X, Y, h => by
+    obtain ⟨Y2, h2, rfl⟩ := map_some h
+    have ih := bnc_sg X Y2 h2
+    refine Or.inl ⟨⟨_, rfl⟩, ?_⟩
+    show 1 + 1 + (k + 1 + 1 + sg Y2) ≤ 2 + 1 + (k + 1 + sg X) + 2
+    rcases ih with ⟨_, h3⟩ | ⟨h3, _⟩ <;> omega
+  | 3 :: X, Y, h => by
+    obtain ⟨Y2, h2, rfl⟩ := map_some h
+    have ih := bnc_sg X Y2 h2
+    have hb := sg_bump2 Y2
+    refine Or.inl ⟨⟨_, rfl⟩, ?_⟩
+    show 1 + 1 + sg (bump2 Y2) ≤ 3 + 1 + sg X + 2
+    rcases ih with ⟨_, h3⟩ | ⟨h3, _⟩ <;> omega
+  | (z + 4) :: X, Y, h => by
+    cases h
+    refine Or.inl ⟨⟨_, rfl⟩, ?_⟩
+    show 1 + 1 + (z + 1 + 1 + sg X) ≤ z + 4 + 1 + sg X + 2
+    omega
+
+theorem bnc_ne0 {X Y : List Nat} (h : bnc6 X = some Y) (Z : List Nat) : Y ≠ 0 :: Z := by
+  rcases bnc_sg X Y h with ⟨⟨Y', rfl⟩, _⟩ | ⟨_, h2⟩
+  · intro e; injection e with e; omega
+  · exact h2 Z
+
+/-- With no count 1 in front, a bounce's counts start with a 1. -/
+theorem bnc_one : ∀ {X Y : List Nat}, X.head? ≠ some 1 → bnc6 X = some Y → ∃ W, Y = 1 :: W
+  | [], Y, _, h => by cases h; exact ⟨[], rfl⟩
+  | 0 :: _, _, _, h => by cases h
+  | 1 :: _, _, hx, _ => absurd rfl hx
+  | [2], _, _, h => by cases h
+  | 2 :: k :: X, Y, _, h => by
+    obtain ⟨Y2, _, rfl⟩ := map_some h
+    exact ⟨_, rfl⟩
+  | 3 :: X, Y, _, h => by
+    obtain ⟨Y2, _, rfl⟩ := map_some h
+    exact ⟨_, rfl⟩
+  | (z + 4) :: X, Y, _, h => by cases h; exact ⟨_, rfl⟩
+
+/-- `b1` of a list whose second count is the first of a bounce's counts. -/
+theorem b1_bnc {X Y : List Nat} (h : bnc6 X = some Y) (x : Nat) : b1 (x :: Y) = 0 := by
+  match Y, h with
+  | [], _ => rfl
+  | 0 :: Z, h => exact absurd rfl (bnc_ne0 h Z)
+  | (y + 1) :: _, _ => rfl
+
 end Decidability.M4N2.Bouncers.B6
