@@ -192,7 +192,7 @@ finite tape. It rests on `propext` and `Quot.sound`.
     [`4x2-enumeration.md`](../decidability/targets/4x2-enumeration.md)).
   - `M4N2Class` states the class theorem outright once no hole is left.
 
-### Holes closed since the last fold-in: 187 of 282
+### Holes closed since the last fold-in: 188 of 282
 
 Each batch is an emitted library, gitignored under `lean/Generated/`, and
 checked on the Mac by `lake build <Batch>`. Every `_decided` theorem in it
@@ -218,15 +218,16 @@ rests on `propext` and `Quot.sound`. Its machines are listed in
 | `ExtentSegBatch` | 1 | Run classes that see the near run's parity | [`4x2-twoseg.md`](../decidability/targets/4x2-twoseg.md) |
 | `MoversBatch` | 3 | The three period-2 defect movers, by ordinary ranks over side automata that remember the last few tokens of each half-tape (runs and gaps by length class, older ones by parity) | [`4x2-movers2.md`](../decidability/targets/4x2-movers2.md) |
 | `FrontierBatch` | 1 | H5: a rank one of whose levels is the binary counter the machine runs, read by side automata that parse its digits | [`4x2-frontier.md`](../decidability/targets/4x2-frontier.md) |
+| `BinCounterBatch` | 1 | The N binary counter: a rank with blanks exempt, then by hand a glider cycle and an abstract machine on five parts whose lex measure falls each step | [`4x2-bincounter.md`](../decidability/targets/4x2-bincounter.md) |
 | jobe | 3 | The restored search; certificates in `~/scratch/utmost-old/oldrank-certs.txt` | [`4x2-neither.md`](../decidability/targets/4x2-neither.md) |
 
-The batches overlap: the 211 rows of the batch TSVs cover 184 distinct
-holes, and the three from jobe make 187. The fold-in on jobe waits for the
+The batches overlap: the 212 rows of the batch TSVs cover 185 distinct
+holes, and the three from jobe make 188. The fold-in on jobe waits for the
 next free stretch there.
 
-### The 95 left (`data/4x2-holes-left.tsv`)
+### The 94 left (`data/4x2-holes-left.tsv`)
 
-By group (`4x2-holes-groups.tsv`) they are N 32, AT 39, A 13 and T 11.
+By group (`4x2-holes-groups.tsv`) they are N 31, AT 39, A 13 and T 11.
 
 - **Only the frontier** ([`4x2-aside2.md`](../decidability/targets/4x2-aside2.md),
   [`4x2-flat.md`](../decidability/targets/4x2-flat.md)).
@@ -344,14 +345,17 @@ By group (`4x2-holes-groups.tsv`) they are N 32, AT 39, A 13 and T 11.
       the nesting sits.
 - **Counters found among the frontier holes**
   ([`4x2-counters2.md`](../decidability/targets/4x2-counters2.md)).
-  - `---0LB_1RC1LC_1RD1LA_1LB0RD` (N) is a clean binary counter. Its digits
-    are `11.11` and `111111`, with isolated cells on the far left as fuel
-    for each overflow.
-  - `docket4x2/segcounter.py` cuts the tape at runs and lets the LP choose
-    which pieces are digits, with no hand-written parse. On this machine it
-    finds a first counter level. The next level's LP doesn't round to
-    integers, and the MILP fallback ran out of memory.
-  - The four holes `1LA0LB_?LC0RD_?LA---_0RB1RD` run nested counters.
+  - `---0LB_1RC1LC_1RD1LA_1LB0RD` (N), a clean binary counter, is closed in
+    `BinCounterBatch`. A glider walks left, passes runs of length `3m`,
+    halts on `3m+1` and bounces on `3j+2`. On a five-part abstract state
+    (blanks, tokens, an optional lone `2`, the top and prefix runs, blanks),
+    each of three transitions is one theorem, and a lex measure falls at
+    every step.
+  - The four holes `1LA0LB_?LC0RD_?LA---_0RB1RD` run nested counters
+    ([`4x2-bincounter.md`](../decidability/targets/4x2-bincounter.md) §6).
+    Their closed set is `A` walking left on blanks. On the A member, each
+    `D` visit adds `001` to a far-right tail while the original block of
+    `1`s wears down: `1^10` gives 341 visits, about `2^10/3`.
 - **The clean bouncer** `0LB---_0LC0RD_1LD1LB_1RB1LA` reads as domains of
   `1010…`. A walls measure has to tolerate the two walls that each left-end
   turn makes ([`4x2-bounce.md`](../decidability/targets/4x2-bounce.md),
