@@ -1,0 +1,19 @@
+length <= 1: agree 5, disagree 1
+length <= 2: agree 20, disagree 1
+length <= 3: agree 88, disagree 3
+length <= 4: agree 391, disagree 15
+  disagree ((0,), True, True, 753)
+  disagree ((0, 0, 1), True, True, 1348)
+  disagree ((0, 1, 5), True, True, 396)
+  disagree ((0, 0, 0, 5), True, True, 2720)
+  disagree ((0, 0, 2, 3), False, False, None)
+  disagree ((0, 0, 3, 5), True, True, 711)
+  disagree ((0, 1, 0, 2), False, False, None)
+  disagree ((0, 1, 0, 3), False, False, None)
+  disagree ((0, 1, 0, 4), False, False, None)
+  disagree ((0, 1, 5, 1), True, True, 2118)
+  disagree ((0, 2, 4, 5), True, True, 1019)
+  disagree ((0, 2, 5, 2), False, False, None)
+  disagree ((0, 3, 4, 4), False, False, None)
+  disagree ((0, 3, 5, 3), False, False, None)
+  disagree ((0, 3, 5, 4), False, False, None)

@@ -48,11 +48,75 @@ with `eventD` detection). Marks: **[ran]**, **[hand]**, **[read]**,
   at spacings 80 and 150. Other residues fire rarely (the old plug's `E`
   leftovers reaching the new plug's `C1` phase, 1–4 of 20 at `n = 3, 4`)
   or never. So the pair channel 2 needs is "a `D` at a known count mod 7",
-  with the `C2` made by the stream itself. In `k = 0` streams it never
-  fires: their plug is the other loop (`A + F -> 4B + C2`), which has no
-  `D1` state.
+  with the `C2` made by the stream itself and the `D` by the old plug.
+  - It needs the halt's turn to pass through `D1`. A turn whose gap 1 is
+    class 0 is the other loop (`A + F -> 4B + C2`, no `D1`; every turn of a
+    `k = 0` stream, which never fires), and in the `Ebar` loop a third of
+    the `(gap 3, gap 4)` pairs make `A + E1 -> C3` instead of `D1`
+    (`turnstate.py`, two patterns set by gap 2; uniform `k = 4` is a `D1`
+    turn).
+  - The new plug's first turn starts at `A_{n+2}`, so with `n = 5 (mod 7)`
+    it inherits the old plug's alignment, which matters for the locked
+    streams of item 2.
+  - The window lemma is met by construction: the new plug eats every later
+    `A`, and the old plug's `D1` starts at the old plug, the point nearest
+    the wall.
 
-**Item 2.** (in progress)
+**Item 2.**
+
+- *The necklace condition holds [ran].* A periodic word of gap classes
+  with period `m` prime to 7 is plugged at every alignment iff it is a
+  closed walk in the pair table's digraph `Gamma` (`0 -> all`, `1 -> 0, 5`,
+  `2 -> 4, 5`, `3 -> 4, 5`, `4 -> 4, 5`, `5 -> 0, 1`): every primitive
+  necklace of length 1–5 (1,960) agrees at spacing 100, and 1,959 of 1,960
+  with each gap's spacing random in 40–200 (`necklace.py`). When `7 | m` the
+  turn's alignment is locked and only the pair at turn positions 1, 2 of
+  the chosen alignment matters: 699 of 700 random length-7 words × every
+  alignment agree. The table is a statement about well-separated `A`s: at
+  spacings 28–60, 15 of 406 necklaces of length ≤ 4 disagree, all of them
+  with a class-0 gap (the `4B` loop needs room).
+- *Counts [hand, `stats.py`].* `Gamma` is strongly connected and aperiodic
+  (loops at 0 and 4), spectral radius 2.893, so the pluggable words grow
+  as `2.89^m`: 2, 3, 7, 16, 40, 93 primitive necklaces at `m = 1..6`, and
+  with locking 17,438 of the 39,990 primitive length-7 necklaces are
+  plugged at some alignment.
+- *What a source has to satisfy [hand].* For a stream with `m` `A`s per
+  period `P` and class sum `K`, `10 m + 14 K = phi(-P) (mod 84)`. Mod 4
+  this is a parity: `pi = m + K` (the number of even-class gaps per
+  period, mod 2) is 0 for anything made from the front's stream (`phi(-P)
+  = 8 n`) and equals the gun-frame period `p` mod 2 for anything riding on
+  a gun (`phi(-P) = 38 p`). Every uniform divider keeps an odd class odd
+  (divide-by-`q` needs `q = 7 j + 1` and sends `k` to `5 j + (j + 1) k`), so
+  `E3`'s, the `(5)` emitter's and every other front-made uniform stream
+  stay unpluggable however they are thinned; the gun's `k = 2` would need
+  a divide-by-15 or -29. The cheapest slots by the relation (smallest
+  number of objects eaten, at the smallest `m`; a converter eating `n`
+  objects per period spaces its `m` `A`s about `53 n / m` cells apart):
+  from the front, `m = 3` at `n = 2` (`005`, the source lane's target,
+  36 cells), `m = 4` at `n = 5` (`0015`, `0051`, `0105`, `0345`, 67 cells),
+  `m = 6` at `n = 4` (11 necklaces, 36 cells); `m = 5` at `n = 1` has five
+  necklaces but 11 cells per `A`, a packet rather than a stream. From the
+  gun, transparent payloads of every period `p = 3 .. 6` have pluggable
+  necklaces (the supply lane's four at `p = 3`; `0035`, `0251` at `p = 4`).
+- *Nothing known produces one [ran + read].* The free streams' known
+  one-collision products are the gun's `(2)` and escorted `(1, 3)` (supply
+  lane, every catalog object) and the front's `(1)`, `(5)`, `(4, 4, 3)`,
+  `(1, 3)` (source lane's zoo); none is a closed walk. Merging into a gun's
+  stream from behind is closed: an `A` train left of the gun is annihilated
+  by its `B`s one for one and the gun's stream stays pristine `k = 2` (28 of
+  28 placements with any ether gap, `merge.py`), so a merge would need a
+  source that `A`s cross, and among catalog gliders only `Ebar` and `G1`
+  are crossed.
+- *A target in the gun's own increments [ran].* Displace every seventh
+  gun `A` by `u` with `phi(u) = 28` (two gaps become classes 4 and 0) or
+  `phi(u) = 42` (both 5, `u` a 14-cell ether shift): the locked words
+  `2222240` and `2222255` are plugged at exactly the alignments the
+  table predicts (`r = 3, 5` and `r = 3`), the other alignments leak at the
+  first turn (`fragment.py plug`). Neither turn passes through `D1`
+  (`(gap 3, gap 4) = (0, 2)`, `(5, 2)` are `C3` turns), so they suit the
+  `C2 · D` emission and not the starve-at-`D1` halt (`fragment.py halt`:
+  the `D1` at `n = 5` fires 0 of 5). This is a period-7 gun payload, which
+  the supply lane's SAT excludes within 27 cells.
 
 ## Log (appended as work proceeds)
 
@@ -112,3 +176,58 @@ with `eventD` detection). Marks: **[ran]**, **[hand]**, **[read]**,
     (Presumably the pair table's row `gap 1 = 0`, all `yes`, is this loop:
     a turn whose `F` collision is in that class never reaches the `Ebar`,
     so gap 2 can't matter. Not checked separately.)
+- **The necklace condition, checked [ran]** (`necklace.py`,
+  `out_necklace_*.txt`; under a minute each). Every primitive necklace of
+  length `m <= 5`, repeated so that the turn passes every alignment twice
+  (`7 m + 24` `A`s), against a `C2`; leak = anything past a probe 30 cells
+  right of the `C2` before the tenth-from-last `A` arrives. Prediction:
+  plugged iff a closed walk in `Gamma`.
+  - Spacing 100: 1,960 of 1,960 agree (`m <= 4`: 406 of 406).
+  - Random spacing per gap, 40–200: 1,959 of 1,960; the exception
+    `(0, 0, 3, 5, 4)` is predicted to leak and stayed dark at that draw.
+  - Locked words (`lock` mode, `m = 7`, every alignment `r`, prediction:
+    the turn pair `(w[r+1], w[r+2])` alone): 210 of 210 at spacing 100,
+    699 of 700 at random spacings; the exception `3033311` at `r = 1` leaks
+    in 1 of 60 further random draws and at no uniform spacing 40–200.
+  - Tight, random spacing 28–60: 391 of 406 (`m <= 4`); all 15 exceptions
+    contain a class-0 gap, both directions (`0`, `001`, `015` leak though
+    predicted plugged; `0023`, `0102` stay dark though predicted to leak).
+    So at converter spacings the table is a guide, not a proof, for words
+    with 0s.
+- **Sixth state of a turn [ran]** (`turnstate.py`, 17 s). One turn with
+  gaps 1, 2 from each good pair with gap 1 not 0 (those are `4B` turns) and
+  gaps 3, 4 over all 36 pairs, the plug's states read off every 4 steps:
+  every turn runs `C2 C1 F Ebar E2 E1` and then `D1` (24 of 36) or `C3`
+  (12 of 36), both absorbed by the seventh `A`. `C3` comes at
+  `(g3, g4)` in `02 05 12 15 20 23 32 35 42 45 50 53` when gap 2 is the
+  first of its row's two good entries (`(1,5) (2,4) (3,4) (4,4) (5,0)`) and
+  at `00 03 12 15 22 25 30 33 42 45 52 55` otherwise; it depends on the
+  classes mod 3 only, as `A + E` factors through `phi mod 42`.
+- **Class arithmetic for sources [hand], `stats.py`.** From the source
+  lane's relation `10 m + 14 K = phi(-P) (mod 84)` (the gaps of one period
+  sum to `-P` mod `(3, 2)`), reduced mod 4: `m + K = phi(-P)/2 (mod 2)`.
+  Front-made: `phi(-P) = 8 n`, so `m + K` even. Gun-made: `phi(-P) =
+  38 p`, so `m + K = p (mod 2)`. Mod 7 it is Cook's width (`m = 3 n`,
+  `m = p`), mod 3 a third constraint; together they fix `K` given `(m, n)`
+  or `(m, p)`. Divide-by-`q` on a uniform `k` train: `q (10 + 14 k) = 10 +
+  14 k' (mod 84)` forces `q = 1 (mod 7)` and `k' = 5 j + (j + 1) k` with
+  `q = 7 j + 1`; `k'` is odd whenever `j` is odd or `k` is odd, so odd
+  classes never thin to `0` or `4`, and `k = 2` reaches `4` at `j = 2`
+  (`q = 15`) and `0` at `j = 4` (`q = 29`), the source lane's numbers.
+- **Merging into a gun from behind [ran]** (`merge.py 6000 20`, 0.4 s).
+  Twenty single `A`s at gaps 20–300 (every phase) left of Cook's gun, gun
+  gap 0, 40 or 100: with any ether gap the gun's stream after 6,000 steps
+  is pristine `k = 2` with only `A`s in it, 28 of 28 (the incoming `A`s meet
+  the gun's `B`s first, `A + B -> nothing`); at gap 0, where the last `A`
+  touches the gun's core at step 0, 8 of 12 die.
+- **Gun words with one `A` in seven displaced [ran]** (`fragment.py`;
+  `DELTA=2` or `3`; 0.1–0.6 s). Exact gun increment `(-77, 20) = (1, 72)
+  (mod (3, 2))` for five gaps, `(-77, 20) +- u` for two. `DELTA=2`
+  (`u = (-1, -10)`, word `2222240`): dark at `r = 3, 5`, leak at step
+  438–452 at the other five. `DELTA=3` (`u = (0, -14)`, `2222255`): dark
+  at `r = 3` only. Both as predicted. Halt by one `D1` at `r = 3`
+  (`out_fragment_halt_*.txt`): `2222240` fires at `n = 2, 4, 9, 10, 11`
+  (4–5 of 5), `2222255` at `n = 3` only, neither at `n = 5`; the trace
+  (`2222255`, `r = 3`) shows the turn's sixth state is `C3`, as
+  `turnstate.py` says for `(gap 3, gap 4) = (5, 2)` under gap pair
+  `(2, 5)`.
