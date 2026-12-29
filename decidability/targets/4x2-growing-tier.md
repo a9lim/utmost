@@ -270,3 +270,62 @@ cascade through every block gives the next visit with `d >= 1` (`s - 2 .. s + 2`
 to `d = 0`: the next visit then comes from a cascade with `y = s - 5`, and `R'` starts with the
 blanks up to that step's `x'` (in the data, `00000 1 0000 1`). In the visit chains the wall
 cells left of `s` take only 35 distinct states up to 14 free cells (`t24/wallaut2.py`).
+
+### 6.4 Excursion outputs are sparse [hand for the prefixes, ran for the rest]
+
+The return prefixes in §6.3 are forced, so `SW` as a black box (type, prefix, everything
+right of the prefix unknown) is a sound abstraction:
+
+- **b** (`y = x`): `x' >= x + 2`, since `y = x' - 1` halts, and `[x + 1, x' - 1]` was blank,
+  so `x .. x + 2` reads `0 1 0`.
+- **a** (`y = x + 1`, `x` blank): `x' >= x + 3` for the same reason, so `0 0 1 0`.
+- **c** (`y < x`): `[x, x']` is blank after the step, and the three ways `C` can stand on a 1
+  at `x' = x`, `x + 1` or `>= x + 2` all leave `x .. x + 2` blank, so `0 0 0`.
+
+Up to 16 cells every output on `[x, hi]` is **sparse**: `0^e 1 (0^{>=3} 1)* 0^f`, with `e = 1`
+for `b`, `e = 2` for `a`, `e >= 3` for `c`, and `f` in `{1, 2, 3}` (`t24/swshape.py`). So the
+visit map writes sparse prefixes (§6.2's `P'` has gaps of 3 or more for this reason). On a lone
+1, `0^j 1`: `j` odd passes it (the token `0 1 0`, and the next gap counts one less); `j = 2 mod 4`
+returns `b` with `0 1 (0001)^{(j-2)/4} 0`; `j = 0 mod 4` returns `c` with
+`0 0 0 1 (0001)^{(j-4)/4} 0`. No residue of `Q`'s value (bases 2, -2, -1; moduli up to 9)
+separates the return types (`swnum.py`), and `SW` re-run on its own output has no fixed type
+(`swre.py`).
+
+### 6.5 The d = 0 visits [ran; the last step by hand]
+
+On 100,000 random words up to 41 cells (`k = 3`, `t24/d0wall2.py`), every `d = 0` visit has
+the same wall sequence: `SW(s)` returns **a** (last block `1 0 0 1 | 0`, then `s ..` reads
+`0 0 1 0`), the wall writes `s - 1`, and `SW(s + 1)` returns **c**, whose carry takes
+`y = s - 1` to `s` and deletes `s - 2` (`C` to `s - 1`). (The only other `d = 0` in the samples
+is `R = 001 -> 0001`, an artifact of stripping blocks from a string: the new last block is
+`0001` with nothing after it, so it is really `d = 1`.) If the `c`-output `O_c` has `e = 3`,
+then `C` writes `s` and `s + 2`, lands on `O_c`'s first 1 at `s + 4`, and the cascade from
+`y = s - 5` gives
+
+    R' = 0 0 0 0 0 1 0 . O_c[4:] . X        (X unread)
+
+In all 4,811 sampled `d = 0` visits `R' = P X` with `P = 000001 (0^{>=3} 1)* 0^f` sparse
+(`d0rand2.py`). The `00000 1 0000 1` of §6.2 is only the short-word case: on longer words the
+second gap varies (`0100000110100000010110000001 -> 000001000000100001000110000001`, gap 6).
+So §6.2's (I) as written is false past about 15 cells. The sparse form replaces it.
+
+### 6.6 After a d = 0 visit [ran]
+
+Across 45,000 random chains (words to 100 cells, densities 0.3, 0.5 and 0.7, `chainrand.py`), a
+chain has at most one `d = 0` visit, and no visit ever follows it. Over 5,269 `d = 0` visits on
+words to 63 cells (`d0next.py`), the next stretch always ends in the right runner, and its head
+never goes below `t - 5` (`t = s - 2`, the new block end). That is the claim hE needs:
+
+**(I')** After a `d = 0` visit, the next stretch stays at or right of `t - 5`.
+
+With (I'), the next visit (at `h - 4`) can't be reached, so by §6.2's potential the stretch
+settles. Visits with `d >= 1` lower `|R|` by at least 3 (`s` rises and `b` never does), so a
+chain has finitely many visits before its `d = 0` visit and none after.
+
+Sparseness of `P` alone doesn't give (I'): `000001 0^9 1 00 . 11` has a visit with `d = 1`
+(`sb2.py`; for `P = 000001 (0^{>=3}1)* 0^f` with random `X`, 8% visit). A proof has to use
+where `O_c` came from: `SW(s + 1)`'s `c`-output on the `a`-output of `SW(s)`. The next
+stretch's first excursion is `SW(s + 5)` on `O_c[4:] X`, so there are three nested excursions
+on overlapping cells. The black-box abstraction of §6.4 is too coarse for this, and so is the
+sparse prefix. What's missing is a theory of `SW` on `sparse . X` inputs (gap residues mod 4
+and the left phase through `(10)*` chains), and that is where #24 stands.
