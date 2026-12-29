@@ -410,8 +410,11 @@ runs of 1s; and the extent of each pass.
 
 ## few7 lane (2026-12-29): #11, then #12
 
-Scratch: `/private/tmp/claude-501/s/108434598446/scratchpad/few7/` (`fsim.py` a fast simulator
-with gap lists at visits, `sweeps.py` the sweep-level trace, `tr.py`, `chains.py`).
+Scripts: `decidability/docket4x2/few7/`. For #11, `fsim.py` is a fast simulator with gap
+lists at visits, `hcell.py` keeps the tape at each visit, `sweeps.py` and `signals.py` trace
+sweeps and signals, and `nonmax.py`, `imgs.py`, `runs.py` look at records. For #12, `f12.py`
+simulates, `rmono.py` checks the lemma, and `p12k.py` and `rightend*.py` look at passes.
+`farruns.py` generates side automata for few2's `desc2`.
 
 ### #11 as a sweep machine [hand]
 
