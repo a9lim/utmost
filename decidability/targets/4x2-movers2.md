@@ -142,3 +142,11 @@ domains, the maximal alternating stretches, which is what `bdom.py` reads; the
 same memory scheme over domains (`dom.py` in the scratch: the last K domains,
 the nearest by length class and end value, older ones by parity) is tried
 next.
+
+Domain tokens (`dom.py`) do worse: `2.1.1 / 2.1.1` (153 x 26 after the product
+with the learnt set) 5,912 left after 19 levels; `3.1.1 / 3.1.1` (44 x 44 token
+states) 29,040 left. With `4x2-bounce.md` §4 (no walls potential over any
+sides tried), this agrees that the bouncer's obstacle is the measure, not the
+reader: the walls a bounce eats are paid for by `LB0`'s two new walls, which
+no class sees coming. Left open here; the token survey of the hE holes (§5)
+comes first, at main's request.
