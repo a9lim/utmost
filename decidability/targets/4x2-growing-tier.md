@@ -125,3 +125,35 @@ sampled fit, a sign of a family fitting a finite set rather than a measure. For 
 sampled one-level fit was right on one of three here; an exhaustive check to ~16 cells (seconds
 to a minute each) separates them. term2's §9 (on main) adds the reason for #22: no measure
 additive over gap values falls even on its clean visits, so a measure has to see positions.
+
+## 4. #24 `1LB---_0RC0LD_1RB0LA_0LC0RC`: how a visit works, and a length that falls [read, ran]
+
+`A`: 0 → 1LB, 1 halts. `B`: 0 → 0RC, 1 → 0LD. `C`: 0 → 1RB, 1 → 0LA. `D`: 0 → 0LC, 1 → 0RC.
+Closed set (evtc): `C:.*[0]`, `B:.*[0]`, `B:[0]1.*`, `C:0[1].*`, `A:[0]0.*`. A visit is
+`C:[0]001000 W`, `C` on a blank with blanks to its left. Every run from it to 16 cells ends in
+the closed set; none halts.
+
+- *The clean prefix.* A visit word read from the head is `(00010)^k R`, and the next visit's
+  `(k' - k, R')` does not depend on `k` (`tier/kdep24.py 10 5`: all 1,984 `R` of up to 10 cells,
+  `k` = 1 or 2 to 5). In absolute cells the head moves two left and the blocks one further on.
+- *The right pass* (`C0 1RB`, `B0 0RC`, and `B1 0LD`, `D1 0RC`, `C0 1RB` as a carry) reads from
+  `C` in tokens `0 1^k 0`, each written `0^k 1 0`: a run of 1s collapses onto its last cell, a
+  pair `0 0` becomes `1 0`. A clean block `0 0 0 1 0` is the tokens `0 0`, `0 1 0` and comes out
+  `1 0 0 1 0`, `C` at the next block. The pass turns where `C` lands on a 1 (`C1 0LA`).
+- *The left phase* reads right to left in the cycle `C A B D` on `1 0 1 0` and writes
+  `0 1 0 0`: `0 1 0 1` (left to right) becomes `0 0 1 0`, which is where the `00010` blocks come
+  from. Off the cycle: `A` on a 1 halts, `B` on a 0 shifts the phase by one cell (`B0 0RC`,
+  `C1 0LA`, `A0 1LB`), and `C` on a 0 or `D` on a 1 turns right into a new pass in mid-phase.
+- *So a visit is many zigzags*, each pushing the far 1s right (from `(00010)^2 10000101` the
+  visit takes 96 steps and seven turns, and the next visit word is `(00010)^3 0001`). The visit
+  map is a nested recursion, not a prefix rewrite; I have no closed form for it.
+
+**A length that falls** (`tier/grow24.py`, `tier/grow24b.py`, `k = 2`): over every `R` of up to
+17 cells, the stripped length `|R'|` (trailing blanks dropped) is smaller than `|R|` at every one
+of 22,255 visits that is followed by another visit, by 3 in most (`0 0 1 Y -> strip(Y)`) and 8
+in the next commonest. The 526 visits where it grows (by 1 or 2) all reach
+`R' = 0 0000 1 0000 1 ...` with `k' = k` (or `001 -> 0001`), and every one of those then enters
+the closed set with no further visit. So `hE` for #24 would follow from (i) the visit map's
+length bound and (ii) that the shifted-block words `0 (00001)^j ...` settle, both open. A
+measure needs no prefix terms at all once those words are set aside, which is why one linear
+level in vmeasure's family nearly fits.
