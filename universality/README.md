@@ -126,6 +126,12 @@ catches encoding edge cases early.
 - [`near-miss.md`](near-miss.md) — One- and two-edit neighbourhoods of the
   near-miss tables at `(12, 2)`, `(7, 3)`, `(4, 4)` and `(3, 7)` against Grill
   Tag, the bit queue and the parity queue, on restricted inputs too: no hit.
+- [`v37b-medium.md`](v37b-medium.md) — `V37b` and the four `(7, 3)` systems
+  as media: differences are transported and never multiply (a free gas), and
+  with a power-of-two period or integer growth the carry is finite, so those
+  programs are D0L systems on finitely many states and decidable. Open: mean
+  2 at `(3, 7)` (a Burgers-like kicked shear) at period 8 and up, and
+  irrational growth at odd periods.
 - [`grill/`](grill/) — Grill Tag proof notes (`lean-*.md`) and recut logs
   (`recut-*.md`, `system-4x5.md`, `system-5x4.md`, `recut-2x12.md`, `recut-7x3.md`).
 - [`3x8-tag.md`](3x8-tag.md), [`4x5.md`](4x5.md), [`14x2.md`](14x2.md) (§0–6),

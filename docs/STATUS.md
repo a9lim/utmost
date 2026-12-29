@@ -596,6 +596,14 @@ Logs: [`decidability/targets/4x2-structure.md`](../decidability/targets/4x2-stru
     `(4, 4)` and `(3, 7)` keeps Grill Tag, the bit queue or the parity queue
     with halts only near the empty queue; every edit that confines the halts
     loses the queue's information.
+  - *Media* ([`v37b-medium.md`](../universality/v37b-medium.md)): in
+    `V37b` and in `N0`, `M1`, `N1`, `M0`, differences between starts are
+    carried along and never multiply. With a power-of-two period (every
+    `(7, 3)` program of those four systems, every `V37b` program not of mean
+    2) or integer growth the carry is finite and the program is a D0L
+    system on finitely many states, so halting is decidable; a halt timed by
+    a collision is dead wherever the queue grows. Open: mean 2 at `(3, 7)`
+    from period 8 on, and irrational growth at odd periods.
   - *No shuttle* ([`no-shuttle.md`](../universality/no-shuttle.md)): a
     machine that doesn't shuttle is a queue machine (which shuttles because
     that is cheapest) or a cellular automaton, whose two backgrounds cost a
