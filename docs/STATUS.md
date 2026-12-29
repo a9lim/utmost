@@ -703,6 +703,20 @@ Logs: [`decidability/targets/4x2-structure.md`](../decidability/targets/4x2-stru
     `(4, 4)` and `(3, 7)` keeps Grill Tag, the bit queue or the parity queue
     with halts only near the empty queue; every edit that confines the halts
     loses the queue's information.
+  - *IPQ44's core* ([`ipq44-core.md`](../universality/ipq44-core.md)): not
+    settled, and universality now looks very unlikely. A queue of length `n`
+    and its next `n` reads determine each other (every read word is realised
+    by exactly `2^(deletes)` queues), and after them the length is exactly
+    `3p - |w|`, so the system is a self-describing tag system with a
+    Collatz-shaped length map. Its windows behave like coin flips (one
+    flipped read changes half the next window, for every program tried), and
+    only periodic windows are predictable; those are solved exactly by a
+    finite residue check, and no growing pattern persists. Halting is decided
+    if no draining run grows for ever and no growing program halts on
+    infinitely many non-periodic windows, both pseudo-random-walk statements
+    of the open Collatz kind. Gemini leans 85/15 against universality (a
+    linear core clocked by its own output, as in self-shrinking LFSRs). So
+    the register route at `(4, 4)` looks dead for a `U`.
   - *The ends by job* ([`12x2-2x12-design.md`](../universality/12x2-2x12-design.md)):
     `sep12 = 0LZ1RV_0RU1RW_0RD1RX_1RW0RU_1RB0RK_0LM1LL_0RV1LL_0RB1RA_0RI1RB_1LD1RA_1RZ1RD_1LL1LL`
     runs upstream's parity queue in 12 states and all 24 entries (60,000
