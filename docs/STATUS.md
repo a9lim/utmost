@@ -542,7 +542,27 @@ By group (`4x2-holes-groups.tsv`) they are N 15, AT 36, A 11 and T 9.
     of certificates (within 68 visits). Its Lean proof is open, with a
     six-step plan in
     [`4x2-nested-counter.md`](../decidability/targets/4x2-nested-counter.md).
-- **The 25 outside that group, by family**
+- **Tooling toward `hE`**
+  ([`4x2-termination.md`](../decidability/targets/4x2-termination.md),
+  [`4x2-macro.md`](../decidability/targets/4x2-macro.md)). Hand proofs
+  keep the same two layers, a macro step between visits and a measure
+  that falls at each, so two lanes are automating them. `utmost ltg`
+  searches lexicographic linear rankings of a linear transition graph
+  (nodes with counts, edges with affine updates) by LP and emits a
+  `decide +kernel` certificate; `Utmost.Ltg` proves the check sound
+  (`wf_of_check`) and bridges it to `hE` (`reaches_of_abs`: if every
+  abstracted configuration halts or follows an edge, all reach stop). On
+  T26's visit graph (8 nodes, 36 edges) it finds `gaps + 3·cells +
+  bonus(first gap)` in 1 ms, checked in 0.31 s (`lean/Term/T26Visit.lean`);
+  the lemma that T26's cases are instances of the edges is what's left
+  for a first automatic `hE`. `utmost srs` searches matrix interpretations
+  of string rewriting systems. Fitted on sampled visits (hypotheses, not
+  proofs), one linear level ranks every sampled pair on 26 of the 65
+  narrowed holes (15 of 21 in the few tier). Abstractions that turn the
+  cells pushed onto a tail into plain counts have pumping cycles, so no
+  measure of any shape exists on them; the macro lane is keeping that
+  context.
+- **The 22 outside that group, by family**
   ([`4x2-triage.md`](../decidability/targets/4x2-triage.md), read by hand,
   most promising first). Every one is a translated cycler, glider, bouncer
   or binary counter as far as the traces reach.
