@@ -320,10 +320,16 @@ By group (`4x2-holes-groups.tsv`) they are N 16, AT 36, A 11 and T 9.
     pair tried; #34 `---1LB_1LC1RD_1RD0LD_1LA0RB` is nearest. Its
     left-end visit map is a run transducer with a mod-2 phase (exact on
     640 clean words), and with `D:(1|01)*10101[0]` and `B:[0]110.*`
-    exempt it ranks in 14 levels. The count of `00` falls at every visit
-    that meets an empty run; a second coordinate for clean visits is
-    missing. #28 is its twin (`C` on 0 differs; same outcomes on 3,000
-    configurations).
+    exempt it ranks in 12 levels with `B:[0]110.*` alone (`Growing34`,
+    which reduces it in Lean to `hE`). `V = 2|Y| + c(y₁) + 16·#00` on a
+    visit word `[2, 6^k] ++ Y` falls at every left-end visit (67,023
+    visits, no failure), but the visit map nests: tokens `1^j 0` with
+    `j ≥ 3` start excursions that are visits of their own, so a Lean `hE`
+    needs the token lemmas, the nested excursions in closed form and
+    induction on `V`. #28 is its twin, and `N28.decided_of` in Lean turns
+    any decider of #34 into one of #28 (C on 0 always has a 1 to its
+    right after the first step, where #28 takes three steps to #34's
+    one).
   - Token side automata, which closed the three defect movers, rank no
     other open hole (176 tries over all of them, `4x2-tokens-survey.tsv`).
     The nearest misses are H6 before its hand proof (15–17 left) and
