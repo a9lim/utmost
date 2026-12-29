@@ -137,10 +137,11 @@ later read by one. Those are CQ's two moves.
 
 **Dynamics [ran]** (`probe_s2.py`, seconds). Like `IPQ44` and the parity
 queue: flipping one initial token changes about half of all later push
-types (12 of 14 programs; the other two drain); long queues push long
-tokens half the time, so the drift is `1.5 P - D`; draining programs at
-`D/P = 5/3` settle on short orbits (queues of 4 to 9 units, long fraction
-`5/9`) and some halt. Nothing forgets, nothing is obviously periodic.
+types on the seven growing programs of 14 (`D/P` 1.29 to 1.46), and about
+a third on the seven at `D/P = 5/3`, which settle on short orbits (queues
+of 4 to 9 tokens, long fraction `5/9`; one halts). Long queues push long
+tokens half the time, so the drift is `1.5 P - D`. `colours.py` checks both
+colour forms on 3,000 random runs each. Nothing forgets, nothing is obviously periodic.
 
 **The shape gives only integrating or affine queues [ran, hand].**
 `edit2.py` (11 s) frees `I0` and any one other entry of T12a (57,624
@@ -171,3 +172,63 @@ What would make T12a a result is a universality proof for CQ **[open]**.
 It is a cousin of `IPQ44`'s open system (both integrate; CQ's push does
 not transform the queue, so it is the simpler of the two: local in the
 colour form, with a push that only inserts a unit or not).
+
+### 4. CQ's pushes cannot be programmed: an invariant and a fair coin
+
+**A push invariant [ran, hand].** In token form let `N` be the number of
+tokens and `#long` the long ones. A push from even `N` adds a short token
+and from odd `N` a long one, so
+
+    Psi = #long - floor(N / 2)
+
+is unchanged by every push. Consuming a token of type `t` changes it by
+`[N even] - t` (`N` counted before the token goes); since `t` is the parity
+of the tokens ahead of it at its push and `N` at its end is one plus the
+pushes during its life, that is `[pushes during its life odd] - t`.
+Equivalently, the read is `t_j = (j - 1 + U_j + Lambda_j) mod 2`, with
+`U_j` the units popped so far (known from the program) and `Lambda_j` the
+long tokens begun: an integer count (`Lambda` sets the timing through the
+token lengths) whose parity is the data. `psi.py` checks the invariant, the
+pop rule and the recursion on 3,000 random runs.
+
+**The coin [ran].** So pushes hold the long density at one half, and only
+the lifetimes' parities can move it. On long queues they don't:
+`longfrac.py`, 300 random growing programs of length 8 to 32 (`D/P` 0.6 to
+1.4), long fraction after 2,000 pushes: 298 within 0.02 of `1/2`. The two
+exceptions are `(PD)^4` and its rotation at `0.618`, a Fibonacci-like
+self-generating sequence (read the front, delete it, append one or two).
+Upstream's parity queue on 200 random programs: `T` fraction from 0 to
+0.863, standard deviation 0.28, against CQ's 0.07 (whose spread is the
+short programs). The parity queue's program sets its mix; CQ's doesn't.
+
+That is the same shape as `ipq44-core.md`'s verdict on `IPQ44` (windows
+like coin flips, no mechanism), with a reason attached: a push cannot
+change `Psi`, and the read is a parity of a growing count. It does not
+prove CQ decidable. Short queues (where parities correlate) and programs
+balanced at `D/P = 3/2` (where the length is a walk driven by `Psi`) are
+where anything would happen, and nothing here rules out a compile there.
+My read is that CQ is not universal and T12a's route to `(12, 2)` is
+closed with it **[open, leaning dead]**.
+
+## Summary
+
+- **T12a [ran]:** twelve states, 23 instructions and a halt, on ais523's
+  register. It runs CQ (Sigma2) exactly, halting exactly on the pop of an
+  empty queue: upstream's `(13, 2)` with `P` deleted and four entries
+  changed. The return walk's double-zero repair does the pop's lookahead,
+  which saves the front's second entry and the halt lookahead, at the
+  price of a queue in `(1 | 1 0)*`.
+- **The system it runs is not the parity queue [ran, hand]:** CQ reads the
+  parity of all token ends consumed, not of a window; no block simulation
+  of the parity queue exists in it; its push holds `Psi` fixed and its long
+  density sits at one half under 298 of 300 growing programs.
+- **On T12a's shape nothing else is nonlinear and local [ran, hand]:** all
+  2,137 sound tables within two entries of T12a (`I0` and one more) run an
+  integrating or an affine queue, because the two parity paths of a
+  three-state walk with one end entry differ by one cell, and one cell in
+  `(1 | 1 0)*` changes the length or the parity, not both. Running the
+  parity queue needs a second end entry: thirteen states.
+- **Open:** CQ's universality (leaning no, section 4); whether a
+  different queue encoding with the front always `1` lets the same trick
+  save an entry at `(7, 3)` or `(3, 7)`, where the missing entry is the
+  halt (`13x2.md` 6.4; the free-halt lane's question).
