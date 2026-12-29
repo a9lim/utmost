@@ -321,6 +321,40 @@ here [open]. It looks within reach by hand. The counter is a clean
 ruler-sequence binary counter, so the rank past it will want digit
 values, as H5's LP and the h6 lane's counter do.
 
+**The sentinel, and a closed set that settles span 10 [ran, hand].** The
+second counter's top block `101` is a sentinel. When the carry overflows
+into it, the run goes `B` over its `1`, `C` clears its last cell, `D`, `B`
+and `C` write a 1 three cells on, `A` walks back to the sentinel's first
+cell, and `B`, `C` and `D` clear that one too. The sentinel then sits one
+block higher (`p, p+1, p+2 = 101` becomes `p+3, p+4, p+5 = 101`), and the
+digits restart from zero.
+
+`sets/<spec>.ctr2` has 28 patterns:
+
+- the nine above, with the digit tail `T = (0(0|1)0)*(101)?`;
+- three for `A`'s walk left when every digit is 0 under the sentinel;
+- sixteen for the crossing, written out step by step.
+
+The set passes `--closed`'s check. Joined with evtc (`sets/<spec>.evctr2`),
+it settles every start up to span 10 (2,868 in the set, 11,419 halt,
+8,241 enter). With both frontiers exempt, the exempt audit to span 10
+passes too (4,092 starts: 950 halt, 3,142 enter). So T10 has its closed
+set, and the open part is the rank alone. Results:
+
+| sides | search | levels | left | where |
+|---|---|---|---|---|
+| plain 16x13 | sweep, none exempt | 11 | | |
+| plain | sweep, both exempt | 6 | 109 | `A1L` 79, `B0R` 30 |
+| token | sweep, both exempt | 37 | 465 | |
+| plain | plain search | 11 | 449 | |
+
+The 109 are the counter's turn at the header, `A:1[1]11` and
+`A:1000[1]0101` going to `B`, on tapes whose right side is not a digit
+string. That's garbage that `C1 -> 0RD` eats and `C0 -> 1LA` writes back.
+The left side automaton can't tell a real header (`11` with aligned
+digits) from a `1` in the garbage. A refinement that reads the header's
+alignment, or a 1s count weighted by position, is the next try [open].
+
 ## T2 `---0LB_1RC0LC_1LA0RD_1LB1RD` (A): translated cyclers behind an exponential counter transient [ran]
 
 evtc finds 390 patterns. The short ones are `B:.*[0]1`, `B:[0]0.*`,
