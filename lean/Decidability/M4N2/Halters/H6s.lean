@@ -1,17 +1,61 @@
 import Utmost.Exempt
 import Utmost.Blanks
+import Utmost.Cell
+
+/-!
+# `---1LB_1LB0LC_1LA0RD_1RC1RD`: decided by a rank with the D-visits exempt
+
+A hole of `(4, 2)` (`decidability/data/4x2-holes.tsv`, code 255,871,623), H6's sibling
+(`decidability/targets/4x2-h6s.md`). `A`: 0 halts, 1 → 1LB. `B`: 0 → 1LB, 1 → 0LC.
+`C`: 0 → 1LA, 1 → 0RD. `D`: 0 → 1RC, 1 → 1RD. It differs from H6 only in `B0`, and unlike H6 it
+does not halt everywhere: `B` on a blank with a blank left half-tape walks left for ever.
+
+**The reduction.** With the configurations `D:.*01[0]` exempt (`D` on a blank with only blanks
+to its right and `1 0` to its left: a *D-visit*), the rank search finds a closed set and a rank
+of seven levels. The definitions from `machine` to `machine_decided_of_exempt` are the output of
+
+```bash
+cargo run --release -- rank '---1LB_1LB0LC_1LA0RD_1RC1RD' --sweep --exempt 'D:.*01[0]' --lean machine
+```
+
+unchanged. The rest proves that every D-visit halts or enters the closed set (`dv_all`).
+
+**Units and the recursion.** Read the tape left of a D-visit's `1 0`, nearest first, as *units*
+`1 0^m 1 0` (the letter `m`; `m = 0` is the run `1 1`), possibly a *dangling* `1 0^d`, and then
+the rest. A state is `(U, D)`: the letters `U` and the dangling count `D` (`St`). Working off a
+run of `v` ones and `s` blanks from a state is the job `.rn v s q` (`J`, `Ev`): a run `1` adds a
+dangling unit or closes one, a run `2` adds the letter `0`, and a longer run is a *turn*, which
+rewrites the units `U` and the turned letter `y` as runs `m + 2`, one per letter
+(`imgC (U ++ [y])`, `turnM`), and these are worked off from the empty state in turn: a fold
+`.fd ([], none) (U ++ [y])` over the letters, each a run `m + 2`. So a turn is a recursive call.
+`sim` checks the recursion against the machine.
+
+**Termination.** No measure falls at every call; the proof is that the recursion is finite-state
+up to an *inert prefix*. A word in `(0 | 1 1)*` (`InertN`) in front of a state rides along every
+derivation and comes out as another inert word (`transp`), so a state is an inert prefix and one
+of twelve core classes or the family `2 0^k` (`Core`), and the result of a class's callee is an
+inert prefix and one of eight result classes (`RC`). The table (`callee`, `a0`, `rc_mg`,
+`rc_tn`, `rc_e1`) is twelve callees on words of up to three letters, the family
+`F (2 0^j) = 0 1 0^j`, and six halting words, computed by `ev`. Every fold from a class then
+halts or returns a class (`run_ok`, `fd_ok`), by induction on the words and the run lengths,
+and so every run from every state has an outcome (`rn_total`).
+-/
 
 namespace Decidability.M4N2.Halters.H6s
 
 /-! ## The recursion on unit words -/
 
+/-- A state: the letters of the spent units, nearest first, and the blank count of a dangling
+    unit. -/
 abbrev St := List Nat × Option Nat
 
+/-- A run `1` followed by `s` blanks. -/
 def one1 : St → Nat → Option St
   | (U, none), s => some (U, some s)
   | (U, some d), 1 => some (U ++ [d], none)
   | _, _ => none
 
+/-- A run `1` followed by one blank (`one1 · 1`). -/
 def push1 : St → St
   | (U, none) => (U, some 1)
   | (U, some d) => (U ++ [d], none)
@@ -19,15 +63,20 @@ def push1 : St → St
 theorem one1_one (q : St) : one1 q 1 = some (push1 q) := by
   rcases q with ⟨U, _ | d⟩ <;> rfl
 
+/-- The turned letter: the dangling count, or `0` for a third `1`. -/
 def ylet : Option Nat → Nat
   | none => 0
   | some d => d
 
+/-- Jobs: a fold over letters (each a run `m + 2` and one blank), a run of `v` ones and `s`
+    blanks, and the rest of a turned run (`w` ones and `s` blanks after the run `1` a turn
+    leaves). -/
 inductive J where
   | fd : St → List Nat → J
   | rn : Nat → Nat → St → J
   | tl : Nat → Nat → St → J
 
+/-- The outcome of a job: `some` a state, or `none` if the machine halts. -/
 inductive Ev : J → Option St → Prop
   | nil (q : St) : Ev (.fd q []) (some q)
   | cons {q q' : St} {m : Nat} {W : List Nat} {r : Option St} :
@@ -277,12 +326,6 @@ theorem transp_n (n : Nat) (hI : IAll n) {j : J} {r : Option St} (h : Ev j r) :
 theorem fd_zero (U : List Nat) :
     Ev (.fd (U, none) [0]) (some (U ++ [0], none)) :=
   Ev.cons (Ev.two U) (Ev.nil _)
-
-theorem iall_zero_step : ∀ (n k : Nat) (P : List Nat), InertN k P → k = n → IAll n →
-    ∃ P', InertN k P' ∧ Ev (.fd ([], none) P) (some (P', none)) := by
-  intro n k P hP hk hI
-  subst hk
-  exact hI P hP
 
 theorem iall : ∀ n, IAll n := by
   intro n
@@ -1123,5 +1166,160 @@ theorem sim {j : J} {r : Option St} (h : Ev j r) :
     rw [List.cons_append, List.cons_append, stC_push1]
     exact h1
 
-#print axioms sim
+/-! ### Every D-visit settles -/
+
+theorem sym_cases (x : Sym) : x = 0 ∨ x = 1 := by
+  revert x; decide
+
+/-- A half-tape is a run of `1`s, then nothing or a blank. -/
+theorem ones : ∀ L : List Sym, ∃ v L', L = rep v 1 ++ L' ∧ (L' = [] ∨ ∃ L'', L' = 0 :: L'')
+  | [] => ⟨0, [], rfl, Or.inl rfl⟩
+  | x :: L => by
+    rcases sym_cases x with rfl | rfl
+    · exact ⟨0, 0 :: L, rfl, Or.inr ⟨L, rfl⟩⟩
+    · obtain ⟨v, L', e, h⟩ := ones L
+      exact ⟨v + 1, L', by rw [e]; rfl, h⟩
+
+/-- The end of the tape: no dangling unit halts, a dangling unit enters the closed set. -/
+theorem top_nil (q : St) : Dv (stC q ++ []) := by
+  rcases q with ⟨U, _ | d⟩
+  · show Dv ((wordC U ++ []) ++ [])
+    rw [List.append_nil, List.append_nil]
+    have h := lp_word U [] [1, 0, 1, 1] (rs_A0 [] _)
+    rw [List.append_nil] at h
+    exact dv_start _ h
+  · show Dv ((wordC U ++ 1 :: rep d 0) ++ [])
+    rw [List.append_nil]
+    refine dv_start _ (lp_word U _ _ (ar1 _ _ ?_))
+    have h := br_zeros d [] _ (rs_closedB (rep d 1 ++ 1 :: pushW U [1, 0, 1, 1]))
+    rw [List.append_nil] at h
+    exact h
+
+theorem top : ∀ (n : Nat) (q : St) (L : List Sym), L.length < n → Dv (stC q ++ L)
+  | 0, _, _, h => absurd h (Nat.not_lt_zero _)
+  | n + 1, q, L, hn => by
+    obtain ⟨v, L', e, hL'⟩ := ones L
+    subst e
+    rcases v with _ | v
+    · -- a blank next
+      rcases hL' with rfl | ⟨L'', rfl⟩
+      · exact top_nil q
+      · rcases q with ⟨U, _ | d⟩
+        · show Dv ((wordC U ++ []) ++ ([] ++ 0 :: L''))
+          rw [List.append_nil, List.nil_append]
+          exact dv_start _ (lp_word U _ _ (rs_A0 _ _))
+        · have h := top n (U, some (d + 1)) L'' (by simp at hn; omega)
+          have e : stC (U, some (d + 1)) ++ L'' = stC (U, some d) ++ (rep 0 1 ++ 0 :: L'') := by
+            simp only [stC, dangC, List.append_assoc, List.cons_append]
+            show _ = wordC U ++ 1 :: (rep d 0 ++ 0 :: L'')
+            rw [rep_snoc]
+            rfl
+          rw [← e]
+          exact h
+    · obtain ⟨r, hr⟩ := rn_total (v + 1) (v + 1) q (by omega) (Nat.le_refl _)
+      rcases hL' with rfl | ⟨L'', rfl⟩
+      · -- the last run: write out a blank after it
+        have hs := sim hr [] (fun q' _ => top_nil q')
+        simp only [J.st, cellsJ] at hs
+        apply dv_same _ hs
+        simp only [List.append_nil]
+        have := sameCells_append_replicate (stC q ++ rep (v + 1) 1) 1
+        simp only [List.append_assoc] at this
+        exact this.symm
+      · have hs := sim hr L'' (fun q' _ => top n q' L'' (by simp at hn; omega))
+        simp only [J.st, cellsJ] at hs
+        have e : stC q ++ (rep (v + 1) 1 ++ 0 :: L'') = stC q ++ ((rep (v + 1) 1 ++ rep 1 0) ++ L'') := by
+          simp only [List.append_assoc]
+          rfl
+        rw [e]
+        exact hs
+
+theorem dv_all (L : List Sym) : Dv L := top _ ([], none) L (Nat.lt_succ_self _)
+
+/-! ## The exempt classes, and the decider -/
+
+theorem left_of_exempt : ∀ l : List Sym,
+    (machineClosed.classL l = 1 ∨ machineClosed.classL l = 5 ∨ machineClosed.classL l = 6) →
+    ∃ L, SameCells l (1 :: 0 :: L)
+  | [], h => by rcases h with h | h | h <;> exact absurd h (by decide)
+  | x :: xs, h => by
+    have hwf := Mitm.wellFormed_of_check machineClosed_check
+    obtain ⟨hL, _, hdL, _, _, _⟩ := machineClosed.wellFormed_spec 2 hwf
+    have k1 : ∀ (a : Fin 8) (x : Fin 2),
+        (machineClosed.dL a.val x.val = 1 ∨ machineClosed.dL a.val x.val = 5 ∨
+          machineClosed.dL a.val x.val = 6) →
+        x = 1 ∧ (a.val = 0 ∨ a.val = 2 ∨ a.val = 4) := by
+      decide +kernel
+    have k0 : ∀ (a : Fin 8) (x : Fin 2),
+        (machineClosed.dL a.val x.val = 0 ∨ machineClosed.dL a.val x.val = 2 ∨
+          machineClosed.dL a.val x.val = 4) → x = 0 := by
+      decide +kernel
+    obtain ⟨rfl, ha⟩ := k1 ⟨_, machineClosed.classL_lt hL hdL xs⟩ x h
+    match xs, ha with
+    | [], _ => exact ⟨[], (sameCells_append_replicate [1] 1).symm⟩
+    | y :: ys, ha =>
+      have hy := k0 ⟨_, machineClosed.classL_lt hL hdL ys⟩ y ha
+      subst hy
+      exact ⟨ys, SameCells.refl _⟩
+
+/-- The right half-tapes of class 0 are the blank ones. -/
+theorem blank_of_classR : ∀ R : List Sym, machineClosed.classR R = 0 →
+    R = List.replicate R.length 0
+  | [], _ => rfl
+  | x :: R, h => by
+    have hwf := Mitm.wellFormed_of_check machineClosed_check
+    obtain ⟨_, hR, _, hdR, _, _⟩ := machineClosed.wellFormed_spec 2 hwf
+    have hr : machineClosed.classR R < 2 := machineClosed.classR_lt hR hdR R
+    have key : ∀ (b : Fin 2) (x : Fin 2), machineClosed.dR b.val x.val = 0 → b.val = 0 ∧ x = 0 := by
+      decide +kernel
+    obtain ⟨hb, hx⟩ := key ⟨_, hr⟩ x h
+    subst hx
+    exact congrArg (0 :: ·) (blank_of_classR R hb)
+
+theorem machineExempt_spec : ∀ (a : Fin 8) (q : Fin 4) (s : Fin 2) (b : Fin 2),
+    machineExempt a.val q.val s.val b.val = true →
+      (a.val = 1 ∨ a.val = 5 ∨ a.val = 6) ∧ q = 3 ∧ s = 0 ∧ b.val = 0 := by
+  decide +kernel
+
+/-- Every configuration of `machineExempt` (a D-visit) halts or enters the closed set. -/
+theorem exempt_settles (q : Fin 4) (t : Tape 2)
+    (hin : (machineClosed.mark machineExempt).inN q t = true) : RS (.running q t) := by
+  rw [Mitm.mark_inN] at hin
+  have hwf := Mitm.wellFormed_of_check machineClosed_check
+  obtain ⟨hL, hR, hdL, hdR, _, _⟩ := machineClosed.wellFormed_spec 2 hwf
+  have hl : machineClosed.classL t.left < 8 := machineClosed.classL_lt hL hdL t.left
+  have hr : machineClosed.classR t.right < 2 := machineClosed.classR_lt hR hdR t.right
+  obtain ⟨ha, hq, hs, hb⟩ := machineExempt_spec ⟨_, hl⟩ q t.head ⟨_, hr⟩ hin
+  subst hq
+  cases t with
+  | mk l hd r =>
+    have hs' : hd = 0 := hs
+    subst hs'
+    obtain ⟨L, hLs⟩ := left_of_exempt l ha
+    have hrb : SameCells r [] := by
+      have e := blank_of_classR r hb
+      rw [e]
+      exact sameCells_append_replicate [] r.length
+    exact (Rank.reaches_settled_congr hwf machine
+      (c := .running 3 ⟨l, 0, r⟩) (c' := .running 3 ⟨1 :: 0 :: L, 0, []⟩)
+      ⟨rfl, rfl, hLs, hrb⟩).2 (dv_all L)
+
+/-- Run the machine until it halts or enters `machineClosed`, and say which. -/
+def decider : Fin 4 → Tape 2 → Bool :=
+  Rank.decideOfReaches machineClosed machine
+    (Rank.reaches_of_check_exempt machineClosed_check machineRank_check exempt_settles)
+
+/-- `---1LB_1LB0LC_1LA0RD_1RC1RD` halts from a configuration exactly when `decider` says so. -/
+theorem decided_table : MachineDecidedBy machine decider :=
+  machine_decided_of_exempt exempt_settles
+
+/-- `machine` is the table of code 255,871,623, the hole's code in
+    `decidability/data/4x2-holes.tsv`. -/
+theorem code_eq : machine.code = 255871623 := by decide +kernel
+
+/-- The same theorem for the machine of the hole's code. -/
+theorem decided : MachineDecidedBy (TM.ofCode 4 2 255871623) decider := by
+  rw [← code_eq, TM.ofCode_code]
+  exact decided_table
+
 end Decidability.M4N2.Halters.H6s

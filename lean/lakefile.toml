@@ -262,6 +262,14 @@ name = "ExtentRepBatch"
 [[lean_lib]]
 name = "HaltersBatch"
 
+# H6's sibling `---1LB_1LB0LC_1LA0RD_1RC1RD`, a hole of (4, 2) that does not halt everywhere: a
+# rank with its D-visits exempt, and a proof that those halt or enter the closed set
+# (`decidability/targets/4x2-h6s.md`). `H6sBatch.lean` imports
+# `Decidability/M4N2/Halters/H6s.lean`, which is in the repository; its theorem is listed in
+# `decidability/data/4x2-h6s-proved.tsv`. Not a default target.
+[[lean_lib]]
+name = "H6sBatch"
+
 # The extend lane's holes of (4, 2) whose runs lengthen the tape a bounded number of times
 # (`decidability/targets/4x2-extend.md`). `ExtendBatch.lean` imports the modules under
 # `Decidability/M4N2/Extend/`, which are in the repository. For now it holds kind 2's reduction to
