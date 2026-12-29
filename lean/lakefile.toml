@@ -319,7 +319,7 @@ name = "MoversBatch"
 
 # Holes of (4, 2) from the narrow survey's easiest `hE` group (`decidability/targets/4x2-easy.md`):
 # ranks, with part of the frontier exempt and a hand proof that the exempt configurations settle
-# (N2), or over hand-made side automata (N6). `NarrowBatch.lean` imports the modules under
+# (N2), or over hand-made side automata (N3, N6). `NarrowBatch.lean` imports the modules under
 # `Decidability/M4N2/Narrow/`, which are in the repository; their theorems are listed in
 # `decidability/data/4x2-narrow-proved.tsv`. Not a default target.
 [[lean_lib]]
