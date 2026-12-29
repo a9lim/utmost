@@ -427,3 +427,23 @@ right blank from outside the closed set at most twice: 18,326 never, 1,658 once,
 Twice looks like `B:11000110001000101000[0]` then `B:11000110000000010001000[0]`: a wall,
 zones, the blank; then the zones gone but one, the blank. A sweep that reaches the blank
 crossed only `1`s it skips and `0 1 0`s it clears, so it leaves the 1-runs and a fresh top.
+
+### 5. What pays for the frontier: zones by height [ran]
+
+The frontier needs a level above the number that never rises and falls at each sweep that
+reaches the blank from outside the closed set. Counts of zones, bombs and walls fail (an
+overflow moves every zone up a unit and changes no count; a climber carries a deep zone up to
+the top). What works, at wall moments, is
+
+    F = sum over zones z, but the sentinel, of (units above z's unit + z's digit),
+
+the sentinel being a zone on the top unit with digit 1 and check 0 (`101` at the top). An
+overflow from the wall keeps every zone's height (zones and top move up a unit together) and
+turns every zone's digit from 1 to 0; a climber that merges near the top replaces a deep zone
+by one a few units from the top. On 66,000 pairs of consecutive wall moments from 6,500 starts
+(`ftest2.py`, wall changes included): `F` never rises, and it falls at all 218 sweeps that
+passed the last 1. Weights on bombs and walls to be are not needed (0 works; 1 also works).
+
+So the rank to build is: the sweep's levels, then `F`, then the number. `F` is a wall-parse
+quantity, so it needs the unit-parse features of `f6.py` (zones, units above them, the zone
+digits), but only as a weak level, strict at the three frontier transitions.
