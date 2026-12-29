@@ -56,3 +56,44 @@ real question; the table is finite for any finite `T` (keys are a state, at
 most `K` cells, a `T` class and a `D` class), so the question is only
 whether it closes at growth 2.
 
+### 2. `0LA0LB_1RB0RC_0RD---_1LA1RA` R: what the second sub-visit needs to see [ran, hand]
+
+Scratch: the session scratchpad `twoseg/` (`seg.py` the two-segment table
+probe, `wf.py`/`wf2.py`/`segwf.py` well-founded derivations: the table run
+in rounds, each outcome with the cell-process path that first made it).
+
+- **The real fact.** No cell process on any word up to 15 cells (every
+  word is a tail on this side) has two sub-visits that both grow the word;
+  the same on `---0LB_0LC1LC_1RD0LA_1RC0RD` L up to 16 cells (`t5.py`). So
+  the relational hypothesis is exactly "at most one growing sub-visit per
+  cell process".
+- **Where the table adds two growths** (`wf.py`, DFA2, K = 3): `D:|1` on
+  top cell 1 asks `A`, then `C:0|1 -> B:000|1 g2`, then
+  `B:000|1 -> B:000|1 g2`. Real: `C(0101) = (B, 000101)` grows 2, and `B`
+  on `000101` escapes; `B` grows 2 on `0001`, the same key. The two words
+  differ only in where `C`'s write stopped.
+- **Deep-end windows as the touched class** (`seg.py`, two-segment table,
+  `T` = the last j cells above the cut, j = 1 to 4, K = 3 and 5): the table
+  still reaches the cap. The middle of the touched region is unknown, and a
+  `B` sub-visit rides zeros down it: `B:000<..01>$` peels `0`, `01` and
+  ends `B` on `1$`, which grows.
+- **Refining by hand, one pump at a time** (DFA2 → an "exactly `1`" class →
+  zero-skipping windows j = 2 to 4 → alternating runs, with lengths capped
+  at 3 to 6, K = 3 and 5): each refinement moves the pump to the next cell
+  where a fresh output and a growing word part. `B` rides zero runs
+  (`B(0u) = 1 . B(u)` with the loop above), so the cell that decides is at
+  unbounded depth.
+- **The separation is parity-like.** `C`'s growing outputs that come back
+  `B` (`t8.py`) are, past `0001`, of the form `(01)^a 0^(odd) 1` (g = 1) and
+  `... (01)^b` (g = 2); the words with the same K-prefix and far-end window
+  on which `B` grows have an *even* last zero run (`0001010000001` against
+  the fresh `00010101000001`). A run-parity class is regular, so this
+  composition is separable; whether every composition is at once is the
+  question.
+- **The growth congruence** (`ner.c`: rows = growth and return of the visit
+  from each state on `v . w` for every prefix `v` of at most J cells): over
+  all words, the rows do not settle in J (`B` alone: 5, 46, 127 at J = 0, 2,
+  4; `C` alone: 5, 32, 166) and, with all four states, new rows appear at
+  every length up to 16 (J = 2 to 6). So no DFA is a congruence for growth;
+  a table need not be exact, only exact enough on the compositions it meets.
+
