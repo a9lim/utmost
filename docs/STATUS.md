@@ -489,9 +489,19 @@ By group (`4x2-holes-groups.tsv`) they are N 21, AT 39, A 11 and T 9.
   1. A long glider missing from the closed set: T11
      `0LB---_0LC0RC_0RD1LA_1RB0RB` (T12's sibling, 1,530 left at 450 s),
      M6, M7.
-  2. Translated cyclers behind short transients, where the rank's own
-     learnt set ranks with the right frontier exempt: T2, T9, T19, T20, T24.
-     Whether each learnt set holds the long cyclers is unchecked.
+  2. Translated cyclers behind short transients: T2, T9, T19, T20, T24
+     ([`4x2-family2.md`](../decidability/targets/4x2-family2.md)). The
+     rank's learnt sets don't hold the cyclers once junk lies beyond what
+     a cycler reads (on T9, T19, T20, T24, exempt starts of 12–14 cells
+     come back hundreds of times outside them), so their exempt ranks
+     leave an `hE` that is false; `evtc`'s patterns start with `.*` and
+     do hold them. Over `evtc`, T20 ranks with the moment a glider meets
+     the rightmost 1 exempt (9 levels) and T19 likewise (18 levels); from
+     there a run makes at most three more visits, but settling is
+     quadratic, a bouncer eating the junk, so `hE` is about B5's size and
+     needs an invariant for the bouncer's body. T2's transient is a
+     regular counter (record gaps in equal pairs that quadruple), nearer
+     the counters.
   3. A drifting bouncer, T14, that the learnt set holds in some phases.
   4. Binary counters ([`4x2-counters3.md`](../decidability/targets/4x2-counters3.md),
      [`4x2-counters4.md`](../decidability/targets/4x2-counters4.md)).
