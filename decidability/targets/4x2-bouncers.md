@@ -53,3 +53,39 @@ every one of 4 non-halting 20-cell starts, the same as from a short start;
 input-shaped words for longer (`0LA1RB_1LC1RC_1RD0LC_0RA---`: `(1)^a 0
 (1)^b 0 ...`, nested runs; `1LB---_0RC0LD_0RD1RC_1LA0LB`), which look more
 like counters than bouncers.
+
+### 2. Why the rank stops on bouncers, and a sweep rank [ran, hand]
+
+On the clean two-sided bouncer `0LB---_0LC0RD_1LD1LB_1RB1LA` (`D: (10)^k
+[0] (10)^k`; every non-halting run from random cells becomes it) the rank
+search stops with 1,033 class transitions left over the learnt closed set
+(41 x 5 side states) and 104 over `ctl.py`'s (50 patterns, 4 x 4). The dump
+of the 104: nearly all are classes whose side state is the catch-all
+("anything else"), `B:11[0]11` and the like. A rank must fall at *every*
+step outside the closed set, so on those classes it is a termination
+measure for arbitrary tape, step by step, inside sweeps too: a level that
+counts the cells left to the end of the sweep, and one that counts what is
+left to eat, both read through side automata that lump all garbage.
+
+A rank needs much less if the steps inside a sweep go free. The argument:
+let the tuple of values be lexicographically non-increasing at every step
+outside the closed set, and strictly falling except at a step that keeps the
+direction of the step before it (the target class moves the same way, or
+halts) from a source that is not at the frontier on that side (head on a
+blank, the half-tape beyond it of state 0). Along a run that never settles
+the tuple is eventually constant; from then on every step is one of those,
+so the head moves one way for ever and reaches the frontier within the
+length of the stored half-tape, where a strict step is required: a
+contradiction. Turns, and steps onto new blank cells, are what must fall.
+The check stays local (per class transition): `good` (strict), or the lex
+non-increase `goodW` (`good` with `true` for the empty list) together with
+the direction and frontier test on the two classes.
+
+Prototype in the Rust search: `UTMOST_RANK_SWEEP=1` makes `rank::search`
+run `search_sweep` (only transitions `sweep_ok` rejects have to become
+strict; every level stays weak on all live ones), with `check_sweep` as the
+check. On the clean bouncer it cuts what must fall from 75 to 36 over the
+ctl set and from 832 to 322 over the learnt one, but finds no rank there,
+nor with the side automata refined by `.*1[0]1.*`, `.*11[0]11.*`. So
+sweeps were not the whole obstacle on that machine; the catch-all classes
+still need a termination measure for the turns on garbage.

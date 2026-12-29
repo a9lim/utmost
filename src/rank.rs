@@ -461,6 +461,59 @@ pub fn good(levels: &[Level], t: &Transition) -> bool {
     false
 }
 
+/// Whether `levels` is lexicographically non-increasing on `t`: the first
+/// level that is not weak on it is strict, or every level is weak.
+pub fn good_weak(levels: &[Level], t: &Transition) -> bool {
+    for level in levels {
+        match level.fall(t) {
+            Fall::Strict => return true,
+            Fall::Weak => {}
+            Fall::Fails => return false,
+        }
+    }
+    true
+}
+
+/// Whether a transition may go without a strict level in a sweep rank
+/// (`lean/Utmost/SweepRank.lean`): the step it makes keeps the direction of
+/// the step before it, so the target class moves the same way (or halts), and
+/// the source is not at the frontier on that side (the head on a blank with
+/// a half-tape of state 0 beyond it). A run of such steps moves one way and
+/// meets the frontier within the length of the tape it moves over.
+pub fn sweep_ok(c: &Mitm, table: &Table, t: &Transition) -> bool {
+    let (m, n, kr) = (c.m, c.n, c.kr);
+    let decode = |cl: u32| {
+        let cl = cl as usize;
+        let b = cl % kr;
+        let rest = cl / kr;
+        let s = rest % n;
+        let rest = rest / n;
+        let q = rest % m;
+        let a = rest / m;
+        (a, q, s, b)
+    };
+    let (a, _q, s, b) = decode(t.src);
+    let (_a2, q2, x, _b2) = decode(t.dst);
+    let same = match Table::decode(table.m, table.cells[q2 * n + x]) {
+        Action::Step { dir, .. } => (dir == Dir::Right) == t.right,
+        _ => true,
+    };
+    let frontier = s == 0 && if t.right { b == 0 } else { a == 0 };
+    same && !frontier
+}
+
+/// The sweep-rank check (`SweepRank.check` in Lean): the levels are good on
+/// every transition between unmarked classes, or lexicographically weak on
+/// it where [`sweep_ok`] allows.
+pub fn check_sweep(c: &Mitm, table: &Table, levels: &[Level]) -> bool {
+    if !sized(c, table) || !levels.iter().all(|l| l.shape(c)) {
+        return false;
+    }
+    transitions(c, table)
+        .iter()
+        .all(|t| good(levels, t) || (sweep_ok(c, table, t) && good_weak(levels, t)))
+}
+
 /// The rank check, as the Lean checker states it: every level has the right
 /// shape, and the list is good on every class transition between two
 /// unmarked classes. Halting entries and transitions from or into a marked
@@ -1047,6 +1100,9 @@ fn solved_level(
 /// transition and strict on as many as it can manage. The search ends when no
 /// transition is left, or no shape gives a level, or a budget runs out.
 pub fn search(c: &Mitm, table: &Table, effort: &Effort) -> Found {
+    if std::env::var_os("UTMOST_RANK_SWEEP").is_some() {
+        return search_sweep(c, table, effort);
+    }
     let all = transitions(c, table);
     let mut live = all.clone();
     let mut levels: Vec<Level> = Vec::new();
@@ -1092,6 +1148,143 @@ pub fn search(c: &Mitm, table: &Table, effort: &Effort) -> Found {
         dump(c, &live);
     }
     found
+}
+
+/// [`search`] for a sweep rank: the levels have to be weak on every live
+/// transition, as before, but only the transitions [`sweep_ok`] does not
+/// allow have to become strict. The search ends when none of those is left.
+pub fn search_sweep(c: &Mitm, table: &Table, effort: &Effort) -> Found {
+    let all = transitions(c, table);
+    let mut live = all.clone();
+    let need: std::collections::HashSet<Transition> =
+        all.iter().copied().filter(|t| !sweep_ok(c, table, t)).collect();
+    let required = |live: &[Transition]| live.iter().filter(|t| need.contains(t)).count();
+    let mut levels: Vec<Level> = Vec::new();
+    let mut origins: Vec<Origin> = Vec::new();
+    let mut removed: Vec<usize> = Vec::new();
+    let mut spent = 0u64;
+    eprintln!(
+        "sweep rank: {} transitions, {} need a strict level",
+        all.len(),
+        need.len()
+    );
+    while required(&live) > 0 && levels.len() < effort.max_levels && !effort.out_of_time() {
+        let mut got = free_level(c, &live).map(|l| (l, Origin::Free));
+        if let Some((l, _)) = &got {
+            if !live.iter().any(|t| need.contains(t) && l.fall(t) == Fall::Strict) {
+                got = None;
+            }
+        }
+        if got.is_none() {
+            for &(d, bound) in &effort.shapes {
+                if spent >= effort.total_conflicts || effort.out_of_time() {
+                    break;
+                }
+                if let Some(l) = solved_level_req(c, &live, &need, d, bound, effort, &mut spent) {
+                    got = Some((l, Origin::Solved { d, bound }));
+                    break;
+                }
+            }
+        }
+        let Some((level, origin)) = got else { break };
+        let before = required(&live);
+        live.retain(|t| level.fall(t) != Fall::Strict);
+        let after = required(&live);
+        eprintln!(
+            "  level {}: {:?} strict on {} of {} needed",
+            levels.len() + 1,
+            origin,
+            before - after,
+            before
+        );
+        levels.push(level);
+        origins.push(origin);
+        removed.push(before - after);
+        if after == before {
+            break;
+        }
+    }
+    let remaining = required(&live);
+    let found = Found {
+        levels,
+        origins,
+        removed,
+        transitions: need.len(),
+        remaining,
+        conflicts: spent,
+    };
+    if found.complete() {
+        assert!(
+            check_sweep(c, table, &found.levels),
+            "a complete sweep rank fails its check"
+        );
+    }
+    if std::env::var_os("UTMOST_RANK_DUMP").is_some() {
+        let left: Vec<Transition> = live.iter().copied().filter(|t| need.contains(t)).collect();
+        dump(c, &left);
+    }
+    found
+}
+
+/// [`solved_level`] with strictness asked only of the transitions in `need`.
+fn solved_level_req(
+    c: &Mitm,
+    live: &[Transition],
+    need: &std::collections::HashSet<Transition>,
+    d: usize,
+    bound: u32,
+    effort: &Effort,
+    spent: &mut u64,
+) -> Option<Level> {
+    let mut p = Problem::new(c, d, bound as usize);
+    p.s.deadline = effort.deadline;
+    let lits: Vec<Lit> = live.iter().map(|t| p.constrain(t)).collect();
+    let strict: Vec<Lit> = live
+        .iter()
+        .zip(&lits)
+        .filter(|(t, _)| need.contains(t))
+        .map(|(_, &l)| l)
+        .collect();
+    let reqt: Vec<Transition> = live.iter().copied().filter(|t| need.contains(t)).collect();
+    for &l in &strict {
+        p.s.prefer(l);
+    }
+    let left = |spent: &u64, p: &Problem| {
+        effort
+            .total_conflicts
+            .saturating_sub(*spent + p.s.conflicts)
+    };
+    let mut best: Option<Level> = None;
+    if p.s
+        .solve(&strict, effort.all_conflicts.min(left(spent, &p)))
+        == Outcome::Sat
+    {
+        best = Some(p.read(c));
+    } else {
+        p.s.add_clause(&strict);
+        let mut budget = effort.first_conflicts;
+        while p.s.solve(&[], budget.min(left(spent, &p))) == Outcome::Sat {
+            let level = p.read(c);
+            let mut rest: Vec<Lit> = Vec::new();
+            for (t, &l) in reqt.iter().zip(&strict) {
+                match level.fall(t) {
+                    Fall::Strict => {
+                        p.s.add_clause(&[l]);
+                    }
+                    Fall::Weak => rest.push(l),
+                    Fall::Fails => panic!("the solver's level is not weak on a live transition"),
+                }
+            }
+            best = Some(level);
+            if rest.is_empty() {
+                break;
+            }
+            p.s.add_clause(&rest);
+            budget = effort.grow_conflicts;
+        }
+    }
+    *spent += p.s.conflicts;
+    best
 }
 
 /// The shortest word, in reading order (far end first), that takes a side
