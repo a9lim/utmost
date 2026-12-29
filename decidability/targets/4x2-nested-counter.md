@@ -346,3 +346,18 @@ encoding. It uses a nested recursion on frontier words in tape order:
 `1 0^k`, `0 1 0^k` close. neon's potential stays bounded along a chain of reduced words and a
 padded value falls, so the chain ends. No step of neon's proof failed. The certificate is the
 `ABCD:.*[0]` exempt rank over evtc's set. AT2 (§9) is the family's open hole.
+
+## AT2 lane (2026-12-29)
+
+**`hE'` over the learnt set is false** [ran]. The learnt closure of `D:CORE[0]` is small and easy
+to read: its left automaton (tables above, read in tape order toward the head) tracks the last
+two cells and has a sink for "a `1 0 1` occurred"; the marked classes are all non-sink. So the
+set is "no `1 0 1` left of the head", with local conditions at the head; every frontier word
+without a `1 0 1` is in it. That holds `CORE`, `CORE ++ T` and `CORE ++ G`, but not `u ++ CORE` once
+`u` has a `1 0 1`, and the cycler never reads `u`. So `D:101 ++ CORE[0]`,
+`D:101 ++ 11111100000011[0]` (17 cells) and the like never halt and never enter
+`A:[0].* ∪ closure(D:CORE[0])`. The rank's own audit finds it at span 17
+(`--max-span 17 --max-steps 200000`): `A:1011111110001100[0] is exempted and neither halts nor
+enters the closed set`. The audit to span 16 passed only because the shortest such start is 17
+cells. A closed set for AT2 has to hold `.* CORE (T|G)*` with every prefix, as neon's regular set
+does.
