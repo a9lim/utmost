@@ -14,7 +14,74 @@ and the source lane's `srclib.py`). Marks: **[ran]**, **[hand]**, **[read]**,
 
 ## Where it stands (2026-12-29)
 
-(in progress)
+**No modulated gun, and the route folds into the divider route.** Cook's
+gun's core is rigid: nothing that reaches it ever leaves it shifted in time
+or place. So in every dressing where the gun lives, its core emits Cook's
+schedule (one `A`, one `B` per period, minus deletions), and the `A` stream
+right of it is Cook's pristine stream processed by whatever lies behind
+it. Nothing ahead of the gun, at its core, or in a second gun changes that
+stream. A "modulated gun" is exactly a payload of gun-frame period 3 or
+more, fed the pristine stream: the open route of `rule110-supply.md` §4
+("divider in the gun's stream"), with the same input and nothing new.
+
+1. **Rigidity [ran].** Every object that reaches the core either kills the
+   gun or does one of two things, and the gun is then found exactly where
+   and when an undisturbed gun would be:
+   - a `B` from behind deletes the `A` being formed (every one of the 77
+     times of the cycle, every phase);
+   - an `A` from ahead that arrives with a `B` being formed deletes that
+     `B`; otherwise it kills.
+   Census (`corehit.py`, `pairhit.py`, `junkhit.py`): 16 glider types
+   behind (`B Bw10 Bw2 Bbar Bhat G1 E1 E2 E3 Ebar C1 C2 C3 D1 D2 F`), 20
+   ahead (`A A2 A3 A4 D1 D2 C1 C2 C3 F E1 E2 E3 Ebar G1 Bbar B Bhat H`),
+   inserted against a running gun at every time of its cycle; about 12,000
+   pairs arriving within two periods of each other (ahead with behind,
+   behind with behind, ahead with ahead); 6,000 random junk patches of 4–30
+   cells 0–45 cells from the core on either side. No shifted gun, no second
+   gun, no live gun-frame period above 2. Shift detection has positive
+   controls (a gun started 10 steps early is found at `(67, -20)`, one
+   placed 14 cells over at `(0, 14)`).
+2. **Shields [hand, from the catalog].** A distant object reaches the core
+   only through the gun's own streams. Ahead, everything is met by the
+   `B` stream first: `A^n + B = A^(n-1)`, `D1 + B = E1`, `D2 + B = Ebar A`,
+   `C1 + B = C2`, `C2 + B = D1`, `C3 + B = E1`, `E^n + B = E^(n+1)`
+   (one-class collisions or all classes alike), so only `A`s get through,
+   at one `B` in flight each. Behind, only things faster leftward than
+   `-20/77` can approach, and the `A` stream meets them: the `B` family
+   steps down `Bbar -> Bw10 -> Bw2 -> B -> nothing`, one `A` each; `G1`
+   crosses an `A` in one class of nine and never survives the stream
+   (`supply/cascade.py`); `E`-family objects lock as escorts. So what can
+   arrive at the core from afar is `A`s (ahead) and `B`-family objects or a
+   `G1` (behind), all in the rigidity census.
+3. **Decoupling [hand, from 1 and 2].** While the gun lives, material ahead
+   can reach the right side only through the core, where an arriving `A`
+   kills the gun or deletes a `B`. So the `A` stream of a live gun is a
+   function of the material behind it alone, and the `B` stream of the
+   material ahead alone; a `B` sent back from behind that reaches the core
+   does what it would have done to the `A` a step later, so the supply
+   lane's clean model, which already lets upstream `B`s eat `A`s, is exact
+   about it. The same holds for a phalanx: the rearmost gun's `A` stream is
+   decoupled from everything ahead of it, other guns included (McIntosh's
+   "nothing beyond a single gun", node 49, as a consequence).
+4. **Ahead of a live gun nothing persists but `B`- and `G`-family objects
+   [ran].** Single gliders ahead die or are inert (`rule110-supply.md` §3;
+   here also tight against the core). Two-object dressings ahead,
+   including the `G^n` scaffold: when the `G^n` catches anything slower
+   than `-1/3` it becomes an `E`-family accumulator that eats the `B`s,
+   drifts away at only `8/1155` while it grows and backs into the gun
+   (342 of 351 dead in 15,000 steps, the other 3 on their way); with `A`,
+   `G1` or `Bbar` beyond it the gun lives with a pristine `A` stream (114
+   of 114). So a live gun's left side is Cook's `B` stream, possibly ending
+   in one `G^n`; the left stream is never modulated either.
+5. **What's left [open].** Only the payload: a structure behind the gun,
+   fed Cook's pristine `A` stream, whose output has gun-frame period 3 or
+   more (the `B`s it sends back included). Everything the supply lane has
+   on that (the clean-model theorem, SAT to 31 cells at periods 3–4 and 27
+   at 5–8, 8,000 tight composites, 11,130 docked `Ebar`s and pairs, 4,000
+   near-field seeds) is now the whole of the modulated-gun question too.
+   Rigidity is a census, not a proof: a hit of a kind outside it (a bound
+   near-field structure of a new type touching the core) is the one thing
+   not covered, and junk sampling is the only check on it.
 
 ## Log (appended as work proceeds)
 

@@ -72,6 +72,9 @@ if __name__ == '__main__':
     Xs = sys.argv[2].split(',')
     if any(X.startswith('Bw') for X in Xs):
         register_bfam()
+    if 'Bhat' in Xs or 'H' in Xs:
+        sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'literature'))
+        import hreg                           # noqa: F401
     ds = [int(z) for z in sys.argv[3].split(',')]
     settle = int(sys.argv[4]) if len(sys.argv) > 4 else 3000
     K = int(sys.argv[5]) if len(sys.argv) > 5 else 24
