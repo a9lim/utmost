@@ -126,3 +126,49 @@ pristine gun stream is `gamma = 0` and the source lane's gap class is
   the end). `G1` ahead leaves the gun running and its stream pristine
   (`k = 2`; the `G^n` grows, as the wall lane found), and a `Bbar` ahead
   is absorbed (gun-frame period 1). No live gun with a changed stream.
+- **SAT census in the gun's stream [ran]** (`gunsat.py`, `census.sh`,
+  `ladder.sh`; nice 12, 300–900 s caps):
+  - `b = 4`, `a = 0`, `W = 30`, output not `2g`-periodic: **UNSAT** in
+    662 s. So no gun-frame object of period 3 or 4 fits in 31 cells.
+    `b = 5`, `W = 30`: unknown at 900 s.
+  - Movers, `W = 24` (escort-sized objects need about 25): UNSAT for
+    `b = 1` at every `a` in `-4 .. 11` except `a = 10`, and for `b = 2` at
+    every `a` in `-3 .. 10` tried (1–70 s each). The one model,
+    `b = 1, a = 10` (lab-stationary, period 107), has an empty output: it
+    is the wall, absorbing the stream (a positive control for the
+    lab-stationary case). So nothing escort-sized moves through the gun's
+    stream at lab speeds from `-0.43` to `+0.03`, the slow-outward window
+    `(-20/77, 0)` included. `b = 1, a = 1, 2` at `W = 30`: unknown at
+    900 s.
+- **The clean-collision closure, splits included [ran]**
+  (`supply/cascade.py`). `mealy.py` stopped at splits; `cascade.py`
+  keeps a list of objects with exact `phi` positions, so a two-product
+  outcome inserts both in the catalog's left-to-right order (an upstream
+  `B` or `Bbar` then eats the next one or two `A`s). Only `phi` mod 252
+  matters (`m_X` is 14, 42, 84 or 126). Results:
+  - From the gun's stream: 32 of 38 starts end as the escort (output
+    `k = (3, 1)`), 6 vanish; from `(3, 1)`: 32 transparent, 6 vanish.
+    Nothing else, so the theorem above holds with splits followed.
+  - **Every uniform single-`A` train, all 18 classes mod 252** (the front's
+    converters emit these: `E3` is `k = 1`): `k = 0` and `k = 4` trains are
+    absorbed (the `C2` loop, 21 and 32 of 38 starts, as the source lane
+    found by simulation); `k = 1` maps to `k = 1` transparently or eating
+    7 of 8 (the left lane's `E8`), and in a two-loop tandem from a `G1`
+    split eating 63 of 64; `k = 5` goes to `k = 3` eating 7 of 8, or to
+    `(3, 1)`; `k = 3` is transparent; `k = 2` goes to `(3, 1)`. The
+    two-gap streams reached are all fixed points. No non-pluggable train
+    reaches a pluggable stream, and no clean stage makes a period above 2
+    out of a uniform train.
+  - **All periodic words, by length** (`cascade.py allwords n`: every
+    ether-consistent word of `n` increments mod 252, every start). `n = 1`
+    (18 words) and `n = 2` (153): no stage maps a non-pluggable stream to
+    a pluggable one. `n = 3` (1,938 words): 3,510 (word, start) pairs do,
+    every one a divide-by-15 (eats 14 of 15) emitting a uniform `k = 4`
+    or `k = 0` train, on words whose necklace contains a 4 (`(4, 0, 2)`,
+    `(4, 4, 2)`, `(5, 1, 4)`, `(5, 3, 4)`, `(5, 4, 3)`, ...). `n = 4`
+    (26,163 words): 12,627 pairs, e.g. `(3, 3, 1, 0) -> (4)` eating 35 of
+    36. So the clean model converts freely once a stream has period 3 or
+    more; what it cannot do is make one. `(4, 0, 2)` even satisfies the
+    gun's `sum gamma = 0`, so a transparent period-3 modifier of the gun's
+    stream landing on it, followed by a clean divide-by-15, would be a
+    pluggable source.
