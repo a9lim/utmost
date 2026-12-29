@@ -8,6 +8,8 @@ import Generated.M4N2WalkA.Split70407000
 import Generated.M4N2WalkA.Split70488498
 import Generated.M4N2WalkA.Split70644946
 import Generated.M4N2WalkA.Split70645014
+import Generated.M4N2WalkA.Split4119555352
+import Generated.M4N2WalkA.Split4120387790
 
 /-!
 Root of the Lake target `WalkABatch`: the holes of
