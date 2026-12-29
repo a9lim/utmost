@@ -92,3 +92,47 @@ marked classes, every start of span 6 halts or enters), but the rank stops with
 138 transitions left, with or without `near`. The leftover transitions sit next
 to the period-14 glider (right parts `001`, `101`), and some of those runs are
 long (`C:1101[1]001` still runs at 200 steps).
+
+(Correction to the above: `C:1101[1]001` enters the `D:.*[0]` glider at step
+18; the leftover configurations halt or enter within a few dozen steps, so
+what is short is the rank's reading of them, not the closed set.)
+
+`evsweep.py` with the sets `tc` and `tcnear` (the `evtc.py` closed set, alone
+or refined by `near`) over the 33 halting-or-cycling machines not yet taken:
+two, `1LA0RB_0LC0RA_1LD---_1LB1RD` (whose cycles are plain cyclers: `tc`, 4
+levels) and `1LB---_1LC0RD_1RD0LA_1LC1RB` (for which no learnt closed set
+settles the small starts: `tcnear`, 13 levels). The other 31 stop for want of
+a level.
+
+### 4. The first batch, kernel-checked [lean]
+
+21 holes, all of group N (`../data/4x2-everywhere-pass.tsv` says how each was
+found; 12 halt from everywhere, 9 end in translated cyclers):
+`../data/4x2-everywhere-certs.txt`, `evsweep.py --emit` into
+`Generated.M4N2Everywhere`, theorems in `../data/4x2-everywhere-proved.tsv`,
+Lake target `EverywhereBatch` (159 jobs, 64 s wall on the M5 Max with the main
+checkout's `.lake` cloned in). `#print axioms` on all 21 `decided` theorems:
+`[propext, Quot.sound]`. Two of them (`---1LB_1LC0RD_1LA0LB_1RB1LD`,
+`---1LB_1LC1RB_1RD0LB_1RA0RC`) are also among the N lane's follow-up OKs.
+
+### 5. What the SAT levels read, and a linear-programming search (`evlp.py`) [ran]
+
+Decoding the rank of `---0LB_1LA1LC_1RD0LC_1LA0RC` (8 levels over 2 x 2
+nearest-cell automata): level 1 is a constant per class; level 2 a run-length
+counter on the right (reset to 0 at the first 1 of a run, +1 per further 1,
+set to 1 by a 0, base vector `(1, 1)`); level 4 (d = 3, entries 2) doubles
+coordinates, so it reads cells with weights `2^k`, a lexicographic order on
+positions. `Rank.check` compares matrices entry by entry, so a level's
+coefficient on a feature can only fall along the class graph, and the
+representation matters, not just the value.
+
+`evlp.py` (here) fixes the vectors instead (counts per automaton transition,
+reset counters for walls and single transitions, over products of `nb`, `n1`,
+`n2`, `n3`, `s11`, `s00`) and finds `W` level by level by linear programming:
+weak on every live transition, strict on the largest set possible (two
+solutions add, so one LP gives the largest), then rounded and checked exactly.
+Its certificates go through `utmost rank 4 2 --certs` (checked) and emit as
+usual (tested on a toy machine). On `---0LB_1LA1LC_1RD0LC_1LA0RC` it is
+stuck after 1 to 4 levels whatever the automata, where SAT finds 8: linear
+features with coordinate 0 held at 1 cannot express the doubling levels.
+Not pursued further for now.
