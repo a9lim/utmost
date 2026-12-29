@@ -73,3 +73,28 @@ Where a mark cites a sibling note, the status is that note's.
   `η_max / (15 P_t)` of the `E` speed.** The program lane's "it works
   because the gun's speed is within 3% of `4/15`" is this inequality, and
   among known engines only the gun meets it.
+- **Cook's gun dies in the front's lit stream [ran]** (`map/gunfront.py`,
+  a few seconds a run). The gun's word cut between `ES` windows and dropped
+  400–1,470 cells into the ether ahead of the front: in states 3 and 4 no
+  `(77, −20)`-periodic window is left within 1,500 cells of where the gun
+  should be by `t = 8,000`, 12 of 12 placements each; in state 5 the gun
+  runs, 12 of 12. A `C2` in front of it doesn't shelter it: the gun
+  (`−0.260`) outruns the eater it makes (`−0.085`) and meets the raw
+  stream. (Its `B`s can't hold the stream off: one `B` per 77 steps, five
+  needed per `A^5` object, which arrive at the gun about every 58 steps.)
+- **So the known power comes in two regimes that don't mix [hand, from the
+  run above and the sibling notes].**
+  1. *Lit front (states 3, 4).* The power is the front's `A^5` stream and
+     what its converters make of it (`E3`, `E5`, `E8`, `F4`, `T3`, `P4`, the
+     `(5)` emitter), all `A`-family, all moving right. Guns die. Every slow
+     object becomes an eater (left lane), and left-movers that reach a
+     converter kill it (above).
+  2. *Null front (states 0, 2, 5).* Nothing comes from the left. The only
+     perpetual engines are guns, and a live gun erases everything to its
+     right into escorts (supply lane's clean model; 2,268 of 2,268 and 800
+     junk seeds by simulation) and walks at `−20/77` into everything to its
+     left. So no lab-stationary structure coexists with a live gun except
+     the wall, and a computation in this regime runs on finitely many
+     gliders with no engine. Whether finitely many gliders in ether can
+     interact forever is open, and every search for a restored mirror
+     (wall lane) says no so far.
