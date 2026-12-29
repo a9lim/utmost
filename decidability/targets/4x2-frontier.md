@@ -200,5 +200,61 @@ cut down by deletion (`h5iis.py`), is an irreducible infeasible set.
   head) whose coefficient bookkeeping differs.
 
 So the counter level is close but not there over these automata; the next
-refinement is run lengths up to 3 near the head (a three-cell window in the
-product, running).
+refinement was run lengths up to 3 near the head.
+
+### 5. H5 decided: an ordinary rank with the counter as a level [ran, lean]
+
+With a window of three cells on the right (the parse times the last three
+cells read, 21 states; two on the left, 15), the same pipeline finishes:
+
+- `utmost rank --sweep` over the 15 x 21 product (2,520 classes, 4,410 class
+  transitions): 31 levels in 8 s, 152 transitions left.
+- LP level 32 over the counter features alone (`Rv, E, O, J` left, `p, rr, J`
+  right; `d = 5`, largest entry 164): strict on 94, among them the two
+  increments the sweep could not do (the first and second frontier visits of
+  one increment); 58 left.
+- Levels 33 and 34 over the counter features and then `ones, states`
+  (`d = 4`): 10 and 48, none left. `Rank.check` passes on all 4,410.
+
+Right window 3, left 2 is the smallest that works: left 3 and right 2 leaves
+286 after the sweep with the LP stuck (the window has to be on the side the
+accumulator is read from), 3 x 3 works too (409 KB). Two on each side is the
+slack `1/3` of section 4. Reading the three cells next to the head lets the
+right reader tell `R0 0 [C0] 1 1 1` (a fresh accumulator) from the
+configurations that share its class at two cells, which is what the
+infeasible cycle merged.
+
+The certificate (34 levels, 279 KB) is `../data/4x2-frontier-certs.txt`;
+`../docket4x2/h5counter.py OUT` rebuilds it bit for bit in 15 s (parse
+automata, product, sweep, LP levels, check). `utmost rank 4 2 --from <H5>
+--certs ... --no-search` checks it in Rust. In Lean, Lake target
+`FrontierBatch` (`lean/FrontierBatch.lean`, `lean/lakefile.toml`):
+
+    utmost rank 4 2 --certs decidability/data/4x2-frontier-certs.txt \
+      --split-out decidability/data/4x2-frontier-proved.tsv \
+      --lean Generated.M4N2Frontier --lean-root lean
+    cd lean && lake build FrontierBatch
+
+19 jobs from an empty `.lake` (the `Utmost` modules it needs included), 44 s
+wall, 58 CPU-s, peak 1.66 GB resident, on the Mac;
+`Generated.M4N2Frontier.Split65087294.decided` depends on
+`[propext, Quot.sound]`. It is an ordinary `machineDecidedBy_of_rank`
+theorem, no exempt hypothesis, so `---0LB_1LC1RB_0LD1RD_1LA0RB` leaves the
+holes.
+
+**What carries over to the other counters.** The rank format already
+expresses a counter potential: a level whose side automata parse the tape
+into digits and whose weights are affine counters (`2v + b`, `2^tokens`) is
+an ordinary `Utmost/Rank.lean` level, and the LP finds its `W` once the
+features are right. What does not carry over is the parse, which here was
+written by hand from the macro rules (section 2), and the two lessons that
+cost the most: canonical features (section 4), and a window large enough
+that the class does not merge the increment's clean configurations with junk
+sharing its coefficients. A short trace of H6 (`---1LB_1LA0LC_1LA0RD_1RC1RD`,
+start `D:111011110[0]`, 21 visits) shows the same shape with other tokens:
+visits come in pairs (D then C one step apart), the tape right of the
+counter grows by one `011` block per increment, and the left part reads in
+two-cell digits (`10` and `11`), e.g. `1011111111110 11 011` to
+`10101011010101 011 011 011 011` [ran, read]. Its parse would read `10`/`11`
+pairs on the left and count `011` blocks on the right; the LP and Rust/Lean
+path would be unchanged.
