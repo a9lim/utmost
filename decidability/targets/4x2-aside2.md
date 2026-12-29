@@ -244,3 +244,55 @@ whole half-tape the walk leaves behind (for this machine: the right sweep
 reaches the end only over a solid run of `1`s, and leaves `0101...`
 behind), so learned automata (the zigzag lane's `learn.py`, Myhill-Nerode
 on observed frontier visits) or a hand invariant are the next try [open].
+
+### 8. Learned automata and quick-halting exemptions: dead [ran]
+
+**Myhill-Nerode on the count itself** (`docket4x2/aside/nerode.c`). If
+g(config), the number of later visits to E outside N, were a regular
+function, the automata of its Nerode classes (together with the closed
+set's class) would pass Descent's check outright: every abstract class
+transition is realized by real half-tapes, and g is exact on them. Over
+every pair of half-tapes of at most W cells (W = 6 to 12, all four states
+and both head symbols, 134M runs at W = 12, under a minute):
+
+| | W | left states (new at W) | right states (new at W) | largest g |
+|---|---|---|---|---|
+| `0LB---_1LC0RD_1LB0LA_1LC1RB` | 8 | 139 (48) | 64 (19) | 3 |
+| | 10 | 266 (59) | 170 (49) | 3 |
+| | 12 | 864 (268) | 598 (225) | 4 (`111111100001C[0]`) |
+| `---0LB_1LB0LC_1LA0RD_1RD1RC` | 8 | 36 (11) | 164 (64) | 3 |
+| | 10 | 73 (20) | 543 (213) | 3 |
+| | 12 | 136 (36) | 1689 (645) | 3 |
+
+Neither table closes, and kind 2's right side grows by about 1.6 a cell,
+the counter-like processing of section 5's word `Y`. So exact g is far from
+regular at these lengths; a Descent count would have to be a coarser upper
+bound, and the windows of section 7 are not one. The 1LC0RD walker's
+largest g rose from 3 (every random start of span 16 to 64, `fvn.py`,
+counting runs that enter N too) to 4 at W = 12, so its visits may not be
+bounded at all.
+
+**Quick-halting exemptions** (`docket4x2/aside/hsx.py`, the halters lane's
+`haltsoon.py` over the evtc closed set): exempting every frontier pattern
+`Q:[s]w.*` / `Q:.*w[s]` (|w| <= 6) whose configurations halt within 100
+steps without reading the free half, on the left, the right, or both: no
+rank on any of the 43 (3 to 433 transitions left, 20 s each), as for the
+halters' five. On these machines the frontier configurations that matter
+lead into long walks.
+
+**Larger shapes** on eight of the nearest (`--shapes` with `3:3,4:2,5:1,2:4`
+added, `--first-conflicts 400000`, 900 s each, plain and sweep): no rank,
+5 to 7 transitions left, the same as at 60 s.
+
+### Where the slice stands
+
+No closure. The judgment after reading the machines: kind 3 (bounded walks)
+looked the most tractable and is not, because the walks are bounded only
+statistically and over the input's garbage, which no automaton family
+tried here can follow; kinds 1 and 2 are counters whose frontier visits
+grow with the input (H6 is the halters lane's). The common fact is
+section 6: on 43 of the 55 A/AT holes a small rank covers everything but
+the steps that lengthen the tape, so what remains on each is one
+hypothesis, `hE`, and a proof of it is an argument about how often the run
+comes back to the end it grows, which is the measure the growth-induction
+and two-segment lanes are after. A Collatz-like machine did not turn up.
