@@ -76,3 +76,35 @@ two-run regime needs base-3 digits of a unary run, which no weighted automaton r
 `--L 0=1.1,1=3.3 --R 0=1.1,1=3.3` (1-runs 1, 2, 3, then mod 3; 0-runs one class), the sweep
 finds a rank: 62 levels. Default sides with the same exemption leave 22; `--L 0=2.1,1=3.3`
 leaves 365. So `hE` is now the two-run map above, on tapes `1^a 0 1^b`.
+
+### 2. #37 closed in Lean [lean]
+
+`lean/Decidability/M4N2/Narrow/N37.lean` (root `lean/Narrow2Batch.lean`, row in
+`../data/4x2-narrow2-proved.tsv`), about 600 lines, of which the emitted certificate is 60.
+
+- **The certificate.** A smaller pair than §1's ranks too: `--L 0=1.1,1=0.3 --R 0=1.1,1=0.3`
+  (1-runs mod 3 only, 0-runs one class) with `--exempt 'C:1*01*[0]'`, 21 levels, 16 KB of
+  Lean, 13 × 6 side states. `--L 0=1.1,1=1.3` on both sides gives 32 levels and
+  `--L 0=1.1,1=0.3 --R 0=1.1,1=3.3` 31; `1=2.3` on both and `L 1=3.3, R 1=0.3` don't rank.
+  The emitted block reproduces byte for byte from the command in the module's header.
+- **The machine part.** `hole_run` (a hole through `k` ones, induction), `hole_merge`, `round`
+  (5 steps by `rfl`, `hole_run`, `hole_merge`, `C`'s sweep), `rounds` (induction on `r`),
+  three terminal runs by `rfl` (`end1` halts in 3, `end2` 7 steps, `end0` a hole), and the
+  two-run visit map `visit1`, `visit2`, `visit0`.
+- **The arithmetic.** `strip` (induction on `j`: `b + 1 = 3^j (Q + 1)` gives a halt for
+  `Q ≡ 1` and the pop to `(2, a + b + j)` for `Q ≡ 0`), `decomp` (every `m + 1` is
+  `3^j (Q + 1)` with `Q`'s last digit not 2), `phase` (strong induction on `d = 3^J - 1 - u`),
+  `entry`, `S_pop`, `S_all`.
+- **The exempt classes.** Left classes `{0, 1, 2, 3, 5, 6, 9, 11}` are `1^a 0 1^b`, shown
+  with three state sets (only blanks, `0* 1*`, `0* 1* 0 1*`, read from the far end) whose
+  transitions are checked by `decide +kernel` (`dLz`, `dL1`, `dL2`, `classL_spec`).
+- `decided` on `[propext, Quot.sound]`, `code_eq : machine.code = 68801109` by
+  `decide +kernel`. `lockf -k .git/heavy-build.lock lake build Narrow2Batch`: 17 jobs (the
+  rest cached), the module 6.1 s, 2.0 GB peak resident.
+
+Two snags worth knowing. `decide +kernel` failed to synthesize `Decidable` for a conjunction
+of three implications over `Fin 13 × Fin 2` that it proves one at a time (`dLz`, `dL1`,
+`dL2` are split for that). And `omega` inside a proof whose context held the `strip`
+implications and the strong-induction hypothesis pulled in `Classical.choice`; the same
+arithmetic as separate lemmas (`mod3_zero`, `fit`, `entry_arith`, `not_two`, `div3_lt`, ...)
+is on `[propext, Quot.sound]`. Bisecting by `#print axioms` on truncated copies found it.
