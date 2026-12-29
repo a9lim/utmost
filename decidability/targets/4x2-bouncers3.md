@@ -166,3 +166,70 @@ and the sweep goes on; the first other piece ends it. The processed block `01101
 blocks (checked for 0, 1, 2 blocks over every garbage of 7 cells, scratch `m3g.py`).
 Non-halting cycles past the blocks: `[0] → [1,1] → [1,0,1,0]`, `[2] → [1,0,0,1] → [1,0,1,2]`,
 and `[]` runs off. So the closed set has to hold these families, as M6's held its inert ones.
+
+### 2.2 What the learnt closed set marks, and the dynamics past the blocks [ran]
+
+The exempt rank over the learnt sides: 12 levels over a `39 x 32` closed set, 2.1 s, 149 KB of
+Lean. Of the stripped lists (no leading block `[1,0,1]`) with counts up to 4 and length up to
+8, `C` at the frontier on `1 tw (blocks ++ Z)` is marked for every number of blocks exactly
+when `Z` is pieces `[k, 0, 1]` followed by nothing (the run off), or `[0]`, or `[1, 1]`; and
+`[2]` is marked after 2 blocks or more, `[1, 0, 0, 1]` after 1 or more (the left automaton
+counts blocks that far). So the `[2]` cycle needs up to three bounces by hand before it is
+marked.
+
+Every list up to 8 counts with counts up to 3 halts or is marked (87,381 of them, 77,534 halt);
+bounces to the end are at most about twice the cells. In the even form `Z = 0 :: W` two
+bounces make one step of
+
+    g ((c+1) :: T) = c :: T          g (0 :: 0 :: T) = bump1 T          g (0 :: 1 :: T) = f T
+    g [] : marked ([0])              g [0], g (0 :: (c+2) :: _) : halt
+
+(`0 :: W → [1, 1, ...] → [1,0,1,0, ...]`, strip), and every other stripped list reaches the
+even form in one or two bounces (`1 :: _` loses its block at once; `k :: _`, `k ≥ 2`, goes
+through `[1, 0^k, 1, ...]`). The cells of `W` fall by one a step, except at
+`g (0 :: 1 :: pieces ++ [k])`, where the terminal `[k]` gives three cells back. Repeated pieces
+before a terminal cost linearly many bounces (`[0,0,1]^m ++ [3]`: about `8m`; `[3,0,1]^m`:
+about `14m`), so a linear measure can exist, but not over a window of the first 2 or 3 counts
+(the LP is infeasible): the pieces hide the terminal.
+
+### 2.3 Run-length sides, nothing exempt (main's suggestion) [ran]
+
+`runsides.py` (main's `docket4x2/`) over evtc's closed set, nothing exempt, 25 side pairs each
+for M3 and the sibling (`--L`, `--R` over `0=K.P,1=K.P` with K.P in 1.1, 3.2, 4.2, 3.3 and
+`1=0.1`): no rank. M3 leaves 52 to 232 class transitions, the sibling 12 to 27 (best: left
+`0=4.2,1=1.1` or `0=3.3,1=1.1`, right `0=1.1,1=3.2`). What M3's measure reads (§2.4) is not run
+lengths but the piece structure `[k, 0, 1]*` up to the far end, a regular property, so a side
+automaton parsing pieces might do better; not tried.
+
+### 2.4 The measure: one block per step, `2 · cells + [tk]` [hand, ran]
+
+Write `f (k :: T) = 1 :: 0^k ++ 1 :: h T` with
+
+    h [] = []           h ((c+1) :: T) = c :: T      h (0 :: 0 :: T) = bump1 T
+    h (0 :: 1 :: T) = f T                h [0], h (0 :: (c+2) :: _) : halt
+
+(the even-form `g` of §2.2 is `h`). Two bounces always add exactly one block:
+`f (f (k :: T)) = [1,0,1] ++ D_k (h T)` with `D_0 U = 0 :: U`, `D_1 U = f U` and
+`D_k U = bump1 (0^(k-2) ++ 1 :: U)` for `k ≥ 2`; and on a stripped `1 :: T` the first bounce
+already gives the block, `f (1 :: T) = [1,0,1] ++ h T`. So the step `S` from a stripped list to
+the list after the new block is one bounce for head 1 and two otherwise:
+
+    S (1 :: T) = h T          S (k :: T) = D_k (h T)   (k ≠ 1)
+
+Cells (`sg Z = Σ (z + 1)`) never rise at a step: `h` loses at least one cell, except
+`h [] = []` and `h (0 :: 1 :: T) = f T` with `T` pieces then one count (`tk T`), where `f`
+gives three cells back (`f [k] = 1 :: 0^k ++ [1]`); `D_k` adds what the head lost. A step
+with head 1 loses at least two. So the ties are exactly the steps from `k :: T`, `k ≠ 1`, with
+`tk (k :: T)`, where `tk` is "pieces `[k, 0, 1]`, then one count, then the end"; after a tie
+`tk` is false (`f` of a `tk` list never is `tk`). Hence
+
+    mu Z = 2 · sg Z + [tk Z]
+
+falls at every step outside the base `{[0], [2]} ∪ {pieces then nothing}` (`[0]` and `[2]` are
+fixed points of `S`, the non-halting cycles of §2.1; pieces then nothing run off). Stripping
+blocks only lowers it (`tk` ignores leading blocks). Checked on every stripped list of length
+up to 9 with counts up to 4 (2,118,998 steps) and 100,000 random lists up to 25 counts with
+counts up to 8: 0 failures (scratch `m3mu.py`).
+
+The base is marked by the learnt closed set except `[2]` with fewer than two blocks, which two
+more steps (four bounces) settle.
