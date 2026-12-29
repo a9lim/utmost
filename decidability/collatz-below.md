@@ -125,3 +125,19 @@ left to the holes lanes. Scripts in `decidability/collatz-below/`. Marks:
   odd inputs diverge and one for the halt; eleven works only if S(2)
   itself halts inside the core (the even tests allow it), leaving the one
   free entry to the odd inputs.
+- Value stored as `1^(v−1)` (OFFSET −1; the value 1 is the blank tape,
+  which has to halt) [ran, jobe]: 1,009 five-state cores; with the halt,
+  nothing at six states; without, nothing either.
+- `schain.c` now resumes a run at the branch point (same output, 27%
+  faster at `(4, 2)`), and has `REST=D`: the value is a lone 1 with the
+  head `v + OFFSET` cells to its right in state A (the shape of the
+  `(4, 3)`'s `Q(z) = 1 0^z [C0]`, which in two symbols is Madison's
+  mid-round picture: kept cell, erased run, head at the gap). Four-state
+  D cores: 0, 1, 12, 22 for OFFSET −2, −1, 0, 1; extended to six states
+  with and without the halt: nothing [ran].
+- M2 by hand [hand]: its right sweep alternates `A`/`B` erasing every
+  other cell (parity in the alternation), and a left "zipper" compacts the
+  kept cells; M3 is the same idea. So there are at least two
+  architectures of twelve-entry simulators (M1's walk-and-refill, M2/M3's
+  thin-and-compact), and in both the halt has nowhere to go.
+- Running on jobe: five-state D cores for OFFSET 0 and 1.
