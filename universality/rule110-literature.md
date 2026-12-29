@@ -195,7 +195,17 @@ In progress.
     `(7, 0)` `C`s (488), `(10, 2)` `D`s (1,838), `(6, 4)` `A^2` (111),
     `(12, -6)` `Bbar` and `B` trains (7,121), `(15, -4)` `E`s (27,471;
     forward set 1.04 M).
-  - **`(11, -2)`, `(18, -2)`, `(22, -4)`: no localized structure at all**
-    (0 nodes; forward sets 3,972, 669,098 and 3.95 M; 0.03 s, 0.6 s,
-    54 s). So any glider of Rule 110 ether with lab speed strictly between
-    `-20/77` and `0` has period at least 25.
+  - **`(11, -2)`, `(18, -2)`, `(22, -4)`, `(25, -2)`, `(26, -6)`: no
+    localized structure at all** (0 nodes each; forward sets 3,972,
+    669,098, 3.95 M, 69.5 M and 8.99 M; 0.03 s, 0.6 s, 4.7 s, 109 s and
+    11 s once membership went to binary search). These are all the
+    slow-window periods below 29, so **any glider of Rule 110 ether with
+    lab speed strictly between `-20/77` and `0` has period at least
+    `(29, -4)`**, and the published ones (`F` at 36, `H` at 92) are the
+    only ones known.
+  - Cost: `(25, -2)` peaked at 19 GB resident, so `(29, -4)` (forward set
+    likely several hundred million) is past the Mac; windows above 63 bits
+    (`p >= 32`, `F` included) need a wider word than `uint64`. On jobe, or
+    with a hashed visited set, the floor could go further; the reachable
+    sets grow about 1.6-fold per unit of `p`, unevenly (`(26, -6)` is
+    eight times smaller than `(25, -2)`).
