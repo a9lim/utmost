@@ -45,14 +45,15 @@ for k in range(1, 9):
                 n += 1; res[out] += 1
                 if out != 'done': bad.append((k, j, g, cut, out, r))
 print('A trains:', n, dict(res), bad[:8])
-# A train then a D
+# A train then a D (the D first in the row, the A's between it and the wall;
+# ('ether', ...) restarts the row in lib.compose, so gaps go on the glider items)
 res = Counter(); n = 0; miss = []
 for k in range(1, 5):
     for g in (0, 5, 10):
         for nm in ('D1', 'D2'):
             for gd in range(0, 28, 3):
                 try:
-                    row = compose([('ether', 0, 70), ('g', nm, 0, 0), ('ether', 0, gd)] + [('g', 'A', 0, g)] * k + [('wall', 3, 20)]).lstrip('0')
+                    row = compose([('ether', 0, 70), ('g', nm, 0, 0), ('g', 'A', 0, gd)] + [('g', 'A', 0, g)] * (k - 1) + [('wall', 3, 20)]).lstrip('0')
                 except Exception:
                     continue
                 out, r, _ = run(row, 900)

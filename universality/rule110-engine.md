@@ -232,3 +232,98 @@ read sees only which block it is in.
 
   17 moves and a halt, all 18 entries of `(6, 3)` used. Details and checks
   in §3 below.
+
+## 3. `R110D63`: a detector at `(6, 3)`
+
+```
+     0    1    2
+A   0LD  1RA  2RB
+B   2RA  2RA  2RC
+C   2LE  2RA  1RC
+D   0RA  1LD  2LD
+E   ---  1RE  2RF
+F   1LD  0LE  2LF
+```
+
+`0LD1RA2RB_2RA2RA2RC_2LE2RA1RC_0RA1LD2LD_---1RE2RF_1LD0LE2LF`. Symbols:
+blank, `1` (a `0` cell), `2` (a `1` cell); the row `x_0 .. x_b` starts as
+symbols with the head on `x_0` in `A`. `A B C` are `R110F`'s pass and `D`
+its walk home; only the right end differs.
+
+**How it works [hand, checked by `d63.py`].** At the end of a pass the
+head is on the blank past `x_b` in `B` (`x_{b-1} = 0`) or `C`
+(`x_{b-1} = 1`), with `new_{-1} .. new_{b-1}` written one cell right of
+where the old row stood.
+
+- `B0 = 2RA`, `A0 = 0LD`: writes `new_b = 1`, steps onto the next blank and
+  turns; the same as `R110F`'s `B0 = 2LD`, one cell later.
+- `C0 = 2LE`: writes `new_b = 1`; `E` reads `new_{b-1} = 1 - x_{b-2}`.
+  - Old row ends `111` (`new_{b-1} = 0`): `E1 = 1RE`, `E2 = 2RF`,
+    `F0 = 1LD` leave a *pad*, a `1` (a `0` cell) on the blank past the new
+    wall. Next round the pass reads the wall and then the pad, so it ends
+    in `A` (`B1 = C1 = 2RA`, then `A0`), which turns without a check and
+    leaves no pad.
+  - Old row ends `011` (`new_{b-1} = 1`): `E2 = 2RF`, `F2 = 2LF` walk left
+    over the run of `1`s that ends the new row; `F1 = 0LE` blanks the
+    first `0`, and `E` looks one cell further: a `0` halts (`E1 = 1RE`
+    back onto the blank, `E0 = ---`), a `1` steps back (`E2 = 2RF`) and
+    `F0 = 1LD` restores the blank as a `1`. If the run reaches the row's
+    left end, `F0 = 1LD` writes a `1` there (a permanent `0` cell on the
+    left, harmless), and a later run that reaches it halts.
+
+The pad is a one-round memory forced by sharing `E1` between the two uses,
+not part of the detection: a padded round's row ends `01` (the image of a
+row ending `111`), which would end in `B` anyway. So the check runs at
+every round whose row ends `011`, which is the last row of every `l`
+block, and it halts there iff
+
+> **E**: row `x` ends `011` and the run of `1`s that ends `next(x)` has
+> `0 0` in front of it (cells off the row count as `0`, if the tape starts
+> with one `1` to the left of the row; without it, a run reaching the left
+> end counts once as `1`).
+
+The left-end case needs a row whose image is all `1`s, which occurs only in
+the first rounds of rows a few cells wide.
+
+**Checks [ran].**
+- `d63.py` (its own TM simulator and its own Rule 110, nothing shared with
+  the search): every 16-cell row, bare and behind 84 ether cells, 30
+  rounds: the decoded tape is the Rule 110 row after every round, and the
+  halting round equals the first round satisfying `(*)` (E as the
+  pad-free tape sees it), 65,536 of 65,536.
+- `d63hits.py` (the TM, 4.7 min): D1/D2 at every phase, ether gap 0..13
+  and wall cut, 2,238 of 2,240 halt with `(*)` agreeing; A trains of
+  1..8, 672 of 672 run on at the cuts where the wall starts in W.
+- `d63grid.py` (E on the CA, `d63fast.py`), with 1,400 ether cells on the
+  left: **a D reaching a W wall fires E, 1,400 of 1,400**, every time
+  exactly 7 steps after it first changes the wall's 6-suffix; **A trains
+  (1..8 A's, every phase, spacing 0..13, 5 cuts) never do, 1,680 of
+  1,680** over 2,000 steps; a D behind 1..4 A's fires, 960 of 960.
+- The misses on the way were the rows' own left fronts: with 70 ether
+  cells on the left, the front's A stream overtakes a slow D and breaks it
+  before it reaches the wall (`d63st.py`, a space-time defect diagram,
+  shows the collision), which is what the 2 D misses and the first "A
+  train then D" test (whose `('ether', ...)` item also restarted the row,
+  `lib.compose`) were. Wall cuts 6, 10 and 12 fire E in their first 2 to 4
+  steps, before the wall is W; cuts 3, 7, 9, 11, 13 start clean.
+- **E is not forced** (unlike `ends101`): `d63long.py`, 80 rows
+  `1 + junk + ether + wall`, 40 for 30,000 steps and 40 for 100,000: 62
+  never fire E; the other 18 fire 2 to 5 times, all before step 2,855 (a D
+  from the front's transient, `lsl` at the wall), and never again, with
+  A streams reaching the wall throughout.
+- What E reads: in W, every `l` block ends with the row `...0110111`
+  (the `111` has `10` in front); a D makes it `...0000111` and the like.
+  The search's other 15 `(6, 3)` candidates also catch every D and no A,
+  but fail to simulate some rows outside W.
+
+**What it means.** `R110D63` answers the detector question for `(6, 3)`:
+the halting event it needs is **a D (D1 or D2) reaching a W wall**, at any
+phase; A's at the wall, alone, in trains or ahead of the D, are invisible
+to it. With an encoding of Turing machines as finite rows in which the
+wall stays W (A's allowed) until the machine halts and a D reaches it
+after, `(6, 3)` is standard universal. The engines' job changes
+accordingly: the right side is free to stay passive (W), and the halt
+channel has to deliver a D rather than leave the wall's period class.
+A's emitted from the left (front states 3, 4) overtake any D still in
+flight, so a design that halts by D wants a left front that sends nothing
+(states 0, 1, 2, 5), or a D launched close to the wall.
