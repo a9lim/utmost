@@ -51,7 +51,8 @@ dynamic in the clean model: in gun 1's `A` stream they become escorts
 (period 2), and nothing locks in gun 2's `B` stream (an `Ebar` there is
 pushed about 17.5 cells right per crossing, an `F` about 4.9). So a
 cavity's gun-frame period is at most 2, the same barrier as a single gun's
-payload.
+payload **[hand, from the catalog displacements]**. Bound states are
+outside this: one (below, "threshold") drifts until it kills gun 2.
 
 **2. No port: each gun is shielded by its own streams [ran + hand].** A
 live gun's external streams depend only on its place and phase. In the gun
