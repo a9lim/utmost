@@ -482,8 +482,7 @@ pub fn run(args: &[String]) -> Result<(), String> {
             // skipped), for unions too long for the command line.
             "--closed" => match val.strip_prefix('@') {
                 Some(path) => {
-                    let text =
-                        std::fs::read_to_string(path).map_err(|e| format!("{path}: {e}"))?;
+                    let text = std::fs::read_to_string(path).map_err(|e| format!("{path}: {e}"))?;
                     closed.extend(
                         text.lines()
                             .map(str::trim)

@@ -16,6 +16,17 @@ with evtc's closed set, check closure, rank with no exemption (a certificate
 outright) or with the left frontier exempt (`hE` then reads "every left visit
 ends or becomes a glider").
 
+**Result.** No rank without an exemption, so no batch. M3 joins the `hE`
+group: it ranks once the `00` wall is exempt along with the frontier (§4).
+On M3 and M4 the glider was already in evtc's closed set (§1). M6's and
+M7's exempt ranks over evtc's set have an `hE` that is false as stated,
+because their gliders aren't in that set. Regular sets holding M7's glider
+family and M6's j family pass the exact closure check (§2–3), but **M6's
+gliders are a two-parameter family** with period quadratic in one parameter,
+and the second parameter isn't in that set (§5). `hE` on all four is the
+growth question M1 and M5 leave open, plus "unbounded growth means a glider"
+(§8).
+
 Probes in `../docket4x2/gliders/`. Marks: [ran], [hand], [read], [lean],
 [open], [dead].
 
@@ -195,3 +206,57 @@ back grow the tape by 0, 1, 2, 3 or 4 cells, 4 first at 13 cells
 `10011` (`A(111) = B:11001`, `A(0111) = C:111001`): the far end of a
 grown visit is a glider's body that came back. Of the 35,890 `A` visits on
 such words of 18 cells, 1,833 become the glider (`G`) and 5,215 escape.
+
+### 8. Where the slice stands
+
+- **No rank without an exemption on any of the four, so no batch** (no
+  certificates, TSV or `GlidersBatch`). On M4, whose glider is already in
+  the closed set, the 39 transitions left (sweep, 30 s, `UTMOST_RANK_DUMP`)
+  are all the growth step at the left end, `A:[1]0^k1 -> B:[0]` (`A1 ->
+  1LB` onto the blank) and the `C`, `D` steps beside it. What a rank lacks
+  there is a bound on the growth, not a glider.
+- **The `hE` group, per machine:**
+  - M3 joins it (new): rank over evtc's set with `ABCD:.*0[0].*` exempt (§4).
+  - M4 is as it was, and its `hE` was already the honest statement, with
+    the glider inside evtc's set (§1).
+  - M6 and M7's ranks over evtc's set have an `hE` that is false as
+    stated: the gliders aren't in that set and visit the frontier once a
+    period. With the glider sets as N (§6's pullback), M7's `hE` is true
+    as far as the census goes. M6's needs a closed set for its whole
+    (a, j) family (§5). A first try failed closure: 20,774 patterns, `a` in
+    {0, 2, 4, 6} literal and a = 24, 26 starred (`10`, `01` mod 4, `0` mod
+    8), 230 s for `utmost`'s exact check. Literal seeds for every small
+    (a, j) on both counts would run to tens of thousands of patterns, and a
+    hand description of the nested pass is the better route if this is
+    wanted.
+- **How far `hE` is from a proof.** By `4x2-scounters.md` §1–2, on all
+  four `hE` is "every left visit that doesn't become a glider (or M4's
+  far-blank escape) ends", and by the lex lemma a visit ends iff its growth
+  is bounded. So two things are missing. The first is a growth bound for
+  the visits that end: the question M1 and M5 leave open (no measure known,
+  value and far-end potentials dead), with M4's growth at most 4 to 20 cells
+  and 3 or 4 rare (§7). The second is a classification, "unbounded growth
+  implies a glider", for which there is nothing beyond the census (§1, §5)
+  and the fact that on M6 the gliders themselves come in an unbounded
+  hierarchy of sizes. M4 is the nearest: one recursion `A` with three cases
+  (`m4rec.py`), its one glider the fixed point `A(11001) -> A(11001)` one
+  cell deeper, and its escape `A()`.
+- **Collatz watch:** nothing Collatz-like. Every non-halting run seen is a
+  glider, the far-blank escape or a right sweeper.
+
+### Tools (`../docket4x2/gliders/`)
+
+- `tr.py SPEC CONFIG STEPS [EVERY]`: a trace. `front.py SPEC CONFIG STEPS W`:
+  one line per new leftmost cell.
+- `gcoll.c` (`cc -O2`): `gcoll SPEC N0 N1 all|no00|no000 W [MAXSTEPS
+  [SAMPLES SEED BIAS]]`, the glider census, exhaustive or random.
+- `gtest.py SPEC CONFIG`: is it a glider, and what is its period and reach.
+- `gpat.py SPEC K P SEED...` (`BLOCKS=u:k:p,...`): one pattern per step of a
+  glider period, `.*` past its reach, runs starred by residue.
+- `mkclosed.sh OUTDIR`: §2–3's sets, `m6-glide.txt` (2,108) and
+  `m7-glide.txt` (1,861), each passing the exact check.
+- `rk.sh SPEC FILE [flags]`: `utmost rank` with `--closed @FILE`.
+  `m3-evtc.txt` ... `m7-evtc.txt`: evtc's sets of 2026-12-29.
+- `tsides.py OUT KL EL GL KR ER GR`: token side automata from
+  `../tokens.py`, for `UTMOST_RANK_SIDES`.
+- `m4rec.py N`: M4's left visits as a recursion.
