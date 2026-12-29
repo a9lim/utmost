@@ -229,3 +229,53 @@ and a delete also pushes. Then no round shrinks the queue unless a token is
 empty (`A_ = _ R C`), and with an empty token the deletes are pushes of
 `tok(π')`, a data-dependent append, not a delete. Neither is upstream's
 `A`/`D` pair. **[dead, hand]**
+
+## 4. Rule 110 at `(3, 5)`: `R110T35`, 13 instructions and a halt [ran]
+
+Found while working out question 2 (what a one-sweep round can carry):
+`R110F`'s return state `D` does nothing but walk home, and a phase on the
+symbols can do that job inside `A`. The pass reads a cell as `a0 = 1`,
+`a1 = 2` and writes `b0 = 3`, `b1 = 4`; `A` on a `b` cell restores the `a`
+form and walks left; on the left blank `A` turns into the next pass. `B`
+and `C` never meet a `b` cell on the plain return, so their `b` entries are
+free, and three of them make `R110H6`'s halting test:
+
+    R110T35 = 0RA3RA4RB1LA2LA_2LC4RA4RC1LA---_2LA4RA3RC---2LB
+
+| | `_` | `a0` | `a1` | `b0` | `b1` |
+|---|---|---|---|---|---|
+| `A` | `_ R A` (left end) | `b0 R A` | `b1 R B` | `a0 L A` | `a1 L A` |
+| `B` | `a1 L C` | `b1 R A` | `b1 R C` | `a0 L A` | halt |
+| `C` | `a1 L A` | `b1 R A` | `b0 R C` | (never read) | `a1 L B` |
+
+- **The pass** is `R110F`'s (`A B C` = previous cell `0`; previous `1` after
+  a `0`; previous `1` after a `1`), writing new `x_{i-1}` into the cell of
+  old `x_i`, so the row stays in place and grows one cell to the right a
+  round.
+- **The ends.** On a word with a wall (ending in `1`) the pass reaches the
+  right blank in `B` or `C`, never `A`, so `(A, _)` is free for the left-end
+  turn, which is what lets `A` be the return. The new last cell is written
+  directly in the `a` form, since the walk home starts left of it.
+- **The halt.** A pass that ends in `B` saw an old row ending `0 1`. The
+  new cell `N - 1` is then always `1` (`F(·, 0, 1) = 1`), and the new cell
+  `N - 2` equals old cell `N - 3` (`F(·, c, 0) = c`). `B_` steps left into
+  `C`, `C b1` steps over cell `N - 1` into `B`, and `B` halts on `b1`
+  (the old row ended `1 0 1`) or restores `b0` and hands the walk to `A`.
+  So it halts in the round whose row ends `1 0 1`, `R110H6`'s event
+  (`ends101`), and otherwise does what `R110F` does.
+
+Bench (`scripts/design44/r110t35.py` and a P3-wall run, seconds): against
+Rule 110 itself (`next`, cells `-1 .. n - 1`) at every round. 3,000 random
+words with a wall: 10,576 rounds equal, every halt in the first round whose
+row ends `1 0 1`. 252 words cut from `(001111011)^k` (the background that
+holds a `P3` wall, `rule110-halt.md`): 57,512 rounds equal, runs up to 626
+rounds, every halt on time. All entries read except `(C, b0)`.
+`utmost parse`: 3 states, 5 symbols, 13 instructions, halt.
+
+**What it means.** Under the hypothesis `R110.Universal ends101` that
+`R110H6` and `R110H4` already take, `R110T35` is a standard UTM at `(3, 5)`,
+which makes `(3, 6)` and `(3, 7)` universal too. So the Rule 110 route now
+reaches three more cells than it did, all on the three-state row, and
+`(3, 5)` (15 entries) is the smallest standard table known here whose
+universality reduces to Rule 110 on finite rows. The phase trick needs four
+non-blank symbols, so it gives nothing at three symbols or at `(3, 4)`.
