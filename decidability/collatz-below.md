@@ -163,3 +163,15 @@ left to the holes lanes. Scripts in `decidability/collatz-below/`. Marks:
   +1), with the halt dropped: nothing (16–30 M nodes each). Together with
   the five-state result this says no block-encoded exact simulator, halting
   or not, at four or five states in these families.
+- A legitimate slack [hand]: "reaches 1" is the same as "enters {1..K}"
+  for any K, since every v ≤ K reaches 1 by a finite check. So a machine
+  may halt on any value ≤ K, and from S(v) with v ≤ K it only has to halt
+  somehow; a Lean proof would take those finitely many starts by `decide`
+  and the rounds for v > K as usual. This frees the degenerate small
+  blocks, where an entry can be read that large blocks never read (M1's
+  `C0` on S(1) is the shape of it). None of the eleven simulators has such
+  an entry (`small.py`: every entry is read by about half of the values
+  up to 200), so they don't convert, but a search under the slack is
+  broader. `schain.c` has it as `HALTK=K` (for n ≤ K the budget covers
+  the whole run to the halt). Running on jobe: five-state cores under
+  HALTK = 4 and 8.
