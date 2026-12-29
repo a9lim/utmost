@@ -92,7 +92,28 @@ def bq122(cmd, q):
     return q[1:]
 
 
+# ---- (4, 4), raw cells 1 and 2 (bits 0 and 1), the queue front first ---------------
+def pq44(cmd, q):
+    """Upstream's parity queue on IPQ44's cells: 1 deletes (halt on the
+    empty queue), 0 pushes 1 0 1 or 0 1 0 1 by the parity of the zeros."""
+    if cmd == 1:
+        return q[1:] if q else 'halt'
+    return q + (b'\x02\x01\x02' if q.count(1) % 2 == 0 else b'\x01\x02\x01\x02')
+
+
+def ipq44sys(cmd, q):
+    """IPQ44's own system: the push integrates the queue first."""
+    if cmd == 1:
+        return q[1:] if q else 'halt'
+    out, p = bytearray(), 0
+    for c in q:
+        p ^= c - 1
+        out.append(1 + p)
+    return bytes(out) + (b'\x01\x02' if p == 0 else b'\x02')
+
+
 ABSTRACT = {
+    '(4, 4)': {'PQ': pq44, 'IPQ': ipq44sys},
     '(12, 2)': {'PQ': pq122, 'BQ': bq122},
     '(7, 3)': {'BQ': bq73, 'PQ': pq73, 'GT': gt73},
     '(3, 7)': {'BQfront': bq37front},

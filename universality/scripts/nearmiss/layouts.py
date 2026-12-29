@@ -231,6 +231,55 @@ class L122:
         return q
 
 
+class L44:
+    """(4, 4), the layout of IPQ44 (../../5x4-architectures.md section 5,
+    ../lab54arch/ipq44.py):
+
+        _  q[n-1] .. q[0]  x^j  r[N-1] .. r[0]  _       columns _ 0 1 x
+
+    with the head on the right blank in C, which is also the turn. The
+    command is the state that first stands on the cell left of the register
+    (A = push 0, B = delete 1 for IPQ44). The queue is read front first
+    (q[0], next to the x's), so appends are at its far left end."""
+    name = '(4, 4)'
+    nst, nsym = 4, 4
+    turnmask = 1 << 2
+    cmd_states = {0: 0, 1: 1}
+    start_turn = False
+    PAD = 300
+
+    @staticmethod
+    def tape(c, word):
+        t = bytearray(L44.PAD) + bytes(1 + b for b in reversed(word)) + bytes([3]) + bytes(1 + b for b in reversed(c)) + bytes([0])
+        P = len(t) - 1
+        return t, P, 2, P, len(c)
+
+    @staticmethod
+    def arrival(t, left, R):
+        return left - R - 1
+
+    @staticmethod
+    def decode(t, left, R, hw):
+        P = left
+        if t[P] != 0 or t[P + 1: hw + 2].translate(None, b'\x00'):
+            return None, 'debris right'
+        if t[P - R: P].translate(None, b'\x01\x02'):
+            return None, 'register'
+        i = P - R - 1
+        while t[i] == 3:
+            i -= 1
+        j = i
+        while t[j] in (1, 2):
+            j -= 1
+        if t[j] != 0 or any(t[:j]):
+            return None, 'left debris'
+        return bytes(reversed(t[j + 1: i + 1])), None
+
+    @staticmethod
+    def random_word(rng, n):
+        return [rng.randint(0, 1) for _ in range(n)]
+
+
 def run(machine, L, c, word, limit=60, maxq=200, pad=64, empty_grace=4):
     """Records of one instance, and how it ended."""
     t, head, state, left, R = L.tape(c, word)

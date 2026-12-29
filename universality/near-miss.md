@@ -154,3 +154,34 @@ it. So the 255 and 562 legit groups of `FH73` and `T37PQ` were run again on
 `1` and `0 1` with an odd number of zeros. None keeps the parity queue on
 every command and halts only on a queue of at most two cells; both parents
 themselves pass (control).
+
+`G37` and `X37`, the same 18,102 each: 1,401 and 1,373 groups, 460 and 448
+legit, **no hit**. In particular the `(4, 5)` move on `X37`, the turn into
+`R1` (`(A, _) = 0RC`) with `(R1, _)` as the halt, comes out as
+`after-14x2.md` 2.1 says: the delete of the empty queue now halts, and so
+does every append at an open gate, since that append is the other job of
+`(R1, _)`. A third edit cannot move it: with three states the far end has
+three blank entries (the turn, the append of `s`, the append of `t`), and
+the state that reaches the blank after an open gate is the only thing that
+tells the two appends apart **[hand]**.
+
+Swaps of the halt-free parents with a halt anywhere (`--swaps`, 9,405 a
+table, three edits): `FOLD` 881 groups / 117 legit, `FH73` 751 / 71, no
+hit.
+
+### 6. `(4, 4)`: `IPQ44`'s neighbours **[ran]** **[dead]**
+
+`layouts.L44` is the layout of `scripts/lab54arch/ipq44.py` (the queue
+left of `x^j` and the register, the turn on the right blank); on 300 random
+registers and queues the table agrees with `ipq44.abstract_step` at all
+9,382 turns. `IPQ44`'s system is not local (the push integrates the whole
+queue), so its own reference is a lookup of its records, and a
+fingerprint of the records groups the neighbours.
+
+1,000 neighbours (one edit, and every move of the halt), 220 groups, 94
+legit; 431 swaps, 59 groups, 17 legit. **No hit.** The groups that agree
+with upstream's parity queue on every record halt on every push (on 6 to
+12 keys where the parity queue goes on): they are tables whose push never
+completes. No single edit removes the integration, as
+`5x4-architectures.md` section 5 says: undoing it is the job of `PQ54`'s
+difference states, a whole state more.

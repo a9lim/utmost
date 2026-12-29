@@ -25,18 +25,20 @@ import infer as IF
 import refs as RF
 import layouts as LY
 import tm
-from parents import P37, P73, P122
+from parents import P37, P73, P122, P44
 
 LAYOUT = {name: (LY.L73, P73) for name in P73}
 LAYOUT.update({name: (LY.L37, P37) for name in P37})
 LAYOUT.update({name: (LY.L122, P122) for name in P122})
-NAMES = {'(7, 3)': {1: '0', 2: '1'}, '(3, 7)': {3: 's', 4: 't', 5: 'S', 6: 'T'}, '(12, 2)': {0: '0', 1: '1'}}
-SYMS = {'(7, 3)': (1, 2), '(3, 7)': (3, 4, 5, 6), '(12, 2)': (0, 1)}
+LAYOUT.update({name: (LY.L44, P44) for name in P44})
+NAMES = {'(7, 3)': {1: '0', 2: '1'}, '(3, 7)': {3: 's', 4: 't', 5: 'S', 6: 'T'}, '(12, 2)': {0: '0', 1: '1'}, '(4, 4)': {1: '0', 2: '1'}}
+SYMS = {'(7, 3)': (1, 2), '(3, 7)': (3, 4, 5, 6), '(12, 2)': (0, 1), '(4, 4)': (1, 2)}
 RELABEL = {
     '(7, 3)': [{1: 1, 2: 2}, {1: 2, 2: 1}],
     '(3, 7)': [{3: 3, 4: 4, 5: 5, 6: 6}, {3: 4, 4: 3, 5: 6, 6: 5},
                {3: 4, 4: 3, 5: 5, 6: 6}, {3: 3, 4: 4, 5: 6, 6: 5}],
     '(12, 2)': [{0: 0, 1: 1}],
+    '(4, 4)': [{1: 1, 2: 2}, {1: 2, 2: 1}],
 }
 
 UNIVERSAL = {'BQ', 'PQ', 'GT', 'FOLD', 'FH73', 'G37', 'X37', 'T37PQ', 'BQfront'} | {f'T{i:02d}' for i in range(22)}
@@ -202,7 +204,13 @@ def main():
     refs = {}
     for name, s in P.items():
         r, e, b, _ = observe(s, L, full, 60)
-        refs[name] = RF.from_rules(IF.infer(r, e, syms), syms)
+        res = IF.infer(r, e, syms)
+        if res is not None:
+            refs[name] = RF.from_rules(res, syms)
+        else:
+            # not local (IPQ44 integrates the queue): look the parent's own records up
+            table = {(cmd, q): q2 for cmd, q, q2 in r}
+            refs[name] = lambda cmd, q, table=table: table.get((cmd, q))
     refs.update(RF.ABSTRACT[L.name])
     kf_fine = dict(IF.keyfuns(syms))['c,q01']
     if args.union:
@@ -253,7 +261,7 @@ def main():
         ends = defaultdict(int)
         for x in e:
             ends[x[0]] += 1
-        key = IF.canon(res)
+        key = IF.canon(res) if res is not None else ('nonlocal', hash((tuple(r[:400]), tuple(map(str, e)))))
         sv = stream_vs(observe.streams, parent_streams)
         hq = max((len(x[4]) for x in e if x[0] == 'halt'), default=-1)
         groups[(key, sv if isinstance(sv, str) else 'other')].append(

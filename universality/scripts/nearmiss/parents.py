@@ -44,3 +44,6 @@ def _load122():
 
 
 P122 = _load122()
+
+# (4, 4): IPQ44, the integrating parity queue (../../5x4-architectures.md section 5)
+P44 = {'IPQ44': '1LB1LA2LB3LA_2RC2LB1LA3LD_0LA1RC2RC3RC_---3RC3RC3LD'}
