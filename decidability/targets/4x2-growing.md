@@ -305,3 +305,49 @@ simulation on families (`rules*.py` in the scratch dir):
 - With the runsides pair `--L 0=1.1,1=3.3 --R 0=3.3,1=1.1` the exemption narrows to
   `D:(1|01)*10101[0]` and `B:[0]110.*` (or `B:[0]11011.*`) and still ranks (13–14 levels);
   plain `B:[0].*` with that pair leaves 13.
+
+### 14. #34: what a proof needs, and what didn't work [ran, open]
+
+- **The clean map is exact.** `pred.py` (scratch dir) implements §13 for a zone with no empty
+  run and `m ≥ 3`, and it matches the simulator on all 640 such words `110 x`, `|x| ≤ 12`.
+  The other two kinds are not yet in closed form. For `m = 1` with partner `a`: `a = 0` or
+  `a ≡ 0 (mod 4)` halts; `a ≡ 1` closes unless the next run makes a right-frontier case
+  (`[2 | 1, 1 | 3] → [2, 3, 6]`); `a ≡ 3` closes or halts; `a = 4j + 2` gives
+  `3, 3^j` and adds 3 to the next run (`[2 | 1, 2 | r] → [2, 3, r + 3]`), so with `m = 1` the
+  rest is touched. Zone `00`s act roughly like a short run but shift work into the rest
+  (`[2, 0 | 3, 3 | 2] → [2, 3, 3, 5]`).
+- **First coordinate of a lexicographic potential: the `00` count.** Over every word `110 x`,
+  `|x| ≤ 13`, with an odd run: when the zone holds a `00`, the count of `00` fell at that
+  visit (1,995 of 1,995 that went on to a visit); when it holds none, it never rose (676 fell,
+  575 stayed). The visits that keep the count are the clean and `m = 1` ones.
+- **The second coordinate is still missing.** Each clean visit adds exactly 2 cells (flips
+  pair off as -2/+2, and the active run adds 2). In long runs the inert prefix `[2, 6^k]` gains
+  a 6 every one or two visits while the rest is used up, e.g.
+  `[2,0,1,0,0,0,0,2,0,1,0,2,2,1,3,3,3,1,2] → [2,6,0,0,2,…] → [2,6,6,3,5,1,…] → … →
+  [2,6^5,9,6,1,2] → halt` (`seq34.py`). So the measure is something like "what is left after
+  the prefix", but neither its length nor its run count nor the length of `R` falls at every
+  visit. A linear form over run classes needs position classes (§13).
+- **Dead ends** (all on #34, each try under 100 s):
+  - `--closed-start` with the learnt sets of `B:10[0]11` or `C:1[1]11` (16 and 26 left);
+    `D:1[1]01` and the other loop configs have no closed set.
+  - Run sides mod 6 (9 pairs; 9, 16, 19 left). Bigger level shapes (`--shapes
+    2:1,2:2,3:2,4:2,5:1,6:1` leaves 13; `2:3,3:3,4:3` leaves 176). `--refine` with five
+    run-structure patterns on `A` (17-23 left).
+  - Narrowing `D:.*10101[0]` to right-pass output words (`D:(1|10)*10101[0]` and three
+    others) with `B:[0]110.*`: 15 left each.
+  - A stepwise potential summed over local windows (radius 2 to 5, nonnegative, falling at
+    exempt steps; `steplp.py`): infeasible at every radius.
+- **#28 behaves like #34.** The tables differ only at `C` on 0 (`1RD` vs `1RA`), one of the
+  leftward mode's right turns, and on 3,000 random configurations the two machines had the same
+  outcome and, when halting, the same halting configuration (`cmp28.py`). A proof of one should
+  carry over.
+- **Plan for a Lean proof of #34 (not started).** It would need these pieces:
+  - Lemmas for one run, in each mode: the right pass over a token, the leftward zigzag over a
+    run of each class mod 4 in each phase, and the active-run images.
+  - Induction over the zone list, giving the clean visit theorem.
+  - The `m = 1` and `00` cases, in closed form first.
+  - The lexicographic potential, ending in `hE` for `D:(1|01)*10101[0]` and `B:[0]110.*`
+    over the 14-level rank of §13.
+  
+  This is several times N37's hand part, because here the state is a word of runs, not two
+  counters. The missing second coordinate is what to settle before writing any of it.
