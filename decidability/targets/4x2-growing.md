@@ -226,3 +226,27 @@ fixed number of exempt visits.
 Closed: #37 (Narrow2Batch). Read, not closed: #27, #29, #22, #25, #30, #34, #23, each with a
 first closed form of its visit step and the run-parse, run-count and token sides tried. Nothing
 Collatz-like.
+
+### 11. The free machines of the tier: a mod-3 run-side grid [ran]
+
+#24, #26, #28, #31, #33, #36, #38–#40, #42 (`4x2-narrow-exempt.tsv` ranks), four pairs each,
+evtc's closed set, nothing exempt, 15 s a try, two at a time, about 10 CPU-minutes: no rank.
+Transitions left (T: the limit passed first); a = `--L 0=1.1,1=3.3 --R 0=3.3,1=1.1`,
+b = `--L 0=3.3,1=1.1 --R 0=1.1,1=3.3`, c = `0=1.1,1=0.3` both sides (#37's), d =
+`0=1.1,1=3.3` both sides.
+
+| machine | a | b | c | d |
+|---|---|---|---|---|
+| #24 `1LB---_0RC0LD_1RB0LA_0LC0RC` | 107 | 49 | 29 | 41 |
+| #26 `0LA0LB_1LA0RC_1RD---_1RB0RD` | T | T | T | T |
+| #28 `---1LB_1LC1RD_1RA0LD_1LA0RB` | 15 | 22 | 17 | 22 |
+| #31 `0LA0RB_1RA0LC_1LD---_1LB0LD` | 100 | 68 | 36 | 48 |
+| #33 `---1LB_1LA1LC_1RD0LC_0RC0LA` | 136 | 67 | 59 | 171 |
+| #36 `---0LB_1RC1LD_1LA0RD_1RC1RA` | 196 | 57 | 69 | 121 |
+| #38 `---1LB_1RC0LD_0RB0LD_1LA0LB` | T | T | T | T |
+| #39 `1LB---_0LC0LB_0RD1RA_1RC1RD` | 109 | 29 | 33 | 76 |
+| #40 `1LB---_0LC1LC_1RD0LA_0RC0RD` | 52 | 23 | 26 | 35 |
+| #42 `0LB---_0RC0LD_1RB0LA_1LB0LC` | 56 | 16 | 18 | 24 |
+
+#28 is #34's sibling (`C0 1RA` for `1RD`) and, like it, the nearest (15). No hand reading of
+these ten.
