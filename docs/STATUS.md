@@ -405,8 +405,13 @@ By group (`4x2-holes-groups.tsv`) they are N 29, AT 39, A 12 and T 11.
      hand closed set of 28 patterns and 109 transitions left at the header
      turn on garbage; T15; T21.
   5. Seven crawlers whose leftovers sit at one right-end word (T1, T4, T5,
-     T8, T17, T18, T27). They need sides that read the run or block the
-     crawler leaves.
+     T8, T17, T18, T27) ([`4x2-crawlers.md`](../decidability/targets/4x2-crawlers.md)).
+     All are bouncers whose passes crawl, rewriting the tape between a
+     sparse and a dense form, with the sparse form left of the zigzag and
+     the dense form right of it in both passes, so the tape doesn't show
+     which pass runs. Readers by block phase, run residue, stretches or
+     tokens all leave more, and the search proves no further level over
+     them. T18 is closest (8 left, its zigzag's two inner turns).
   6. Garbage-eating bouncers (T13, T22, T23) and 7. block bouncers (T3,
      T16, T25, T26), which need a garbage measure.
 - **The clean bouncer** `0LB---_0LC0RD_1LD1LB_1RB1LA` reads as domains of
