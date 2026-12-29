@@ -85,3 +85,101 @@ from which it never halts. This bounds the tape." That is weaker than a rank
 (non-increasing, not falling) and the decider is bounded simulation with cycle
 detection; it needs the tape to stay bounded, which the defect machines
 (growing by 2 a round) don't, but the counters (machines 4, 5) nearly do.
+
+### 4. Machines 4 and 5 are binary counters on a frame of period 3 [hand] [ran]
+
+Machine 5, `---1LB_1LC0RA_0RD0LA_1LA1RD`, has macro rules that are exact on
+any tape. `A` on 1 at `p` goes to `B` at `p-1`. `B` on 0 writes 1 and moves
+left. `B` on 1 does a 3-step dance (`0RA`, `A` reads the 1 at `p`, `1LB`, `B`
+now reads 0) that also leaves the cell 1. So:
+
+- `A` on 1 at `p`: cell `p-1 := 1`, `C` at `p-2`. `A` on 0: halt.
+- `C` on 1: clear it, `A` at `p-1`. `C` on 0: `D` at `p+1`.
+- `D` on 1: right. `D` on 0: write 1, `A` at `p-1`.
+
+A left pass from a fill at `f` reads the cells by residue mod 3. Cells at
+`f-1-3j` (`A`) have to be 1, or the machine halts. Cells at `f-2-3j` are set
+to 1. Cells at `f-3-3j` (`C`) are cleared while they are 1; the first 0 at a
+`C` cell, `c`, is where the pass turns right. From there `D` fills the first 0
+to the right, which is the lowest cleared `C` cell. This is a binary
+increment. The digits are the cells `c + 3k`, `k >= 1`, the least significant
+next to the anchor `c`, and the counter reads `0 (1 1 d)^K` from `c`.
+
+An overflow (every digit 1) sends `D` past the top to the next 0 `g`. The
+next pass is then framed by `g mod 3` against `c mod 3`:
+
+- the same phase: one more digit;
+- shifted: the pass clears the old `B` cells and reaches the anchor as `A`
+  (halt), as `B` (the anchor is filled and the pass runs on into the left
+  junk), or as `C` (a new anchor).
+
+Machine 4, `---1LB_0LC0RA_0RD1LA_1LC1RD`, is the same counter with the roles
+moved round. Its `C` cells must be 1 (0 is the turn), its `A` cells must be 1
+(0 halts), and its `B` cells are cleared (`B` on 1 is the same 3-step dance).
+The digits sit at `c + 1 + 3k`, and the frame is `0 (d 1 1)^K`. So both halt
+from everywhere: every overflow either halts or uses up junk, and the junk
+between overflows is finite. The halting time doubles every two cells (§0)
+because of the counter.
+
+The rank this needs is lexicographic:
+
+1. Junk not yet framed, on both sides. This falls at each overflow that runs
+   into junk, and at each pass that runs past the anchor.
+2. A phase term that falls at each aligned overflow onto the blank. It is
+   finite: after an aligned overflow onto the blank, the next overflow is
+   shifted by one, and the clean run halts within two or three of them.
+3. The counter's capacity left, `sum over digits (1 - d_k) 2^k`. This is an
+   exponential level.
+4. The position inside the pass.
+
+Level 3 is in the format already, and the solver finds such levels. The two
+binary counters the sweep batch closed (`0LB---_1RC1LB_0LD1RD_1RA0RC`,
+`1LB---_0RC0RA_1RB1LD_1RC0LD`, both in `4x2-sweep-certs.txt`, decoded with
+the scratch `dec.py`) each have a level-2 right automaton of dimension 2 with
+spectral radius 2 and 0/1 entries. In the first, `AR[2,0] = [[1,1],[1,1]]`,
+which doubles the value on each cell that side state 2 reads as 0. That is an
+exponential weight on digits, read by a weighted automaton over ℕ. So
+`Rank.lean` carries counter ranks as it stands. The levels are in the format;
+what is missing is side automata that know the frame.
+
+Levels 1 and 2 need side automata that know the frame: where the counter's
+`(1 1 d)*` suffix starts and in which phase. A DFA reading from the far end
+can get this. For each phase, keep how recently a 0 last broke that phase's
+frame. The counter's phase is the one whose last break is oldest, so the
+recency order of the three phases (6 orders) times the position mod 3 is 18
+states. `utmost rank --refine` takes one regex a pattern. The nearest I can
+write are the base-phase patterns of §5 (ones since the last 0, length to
+the last 1, mod 3), which see a frame of all-1 cells but not one with `d`
+digits in it.
+
+[ran] With the base-phase patterns, the SAT search gets close:
+
+| machine | search | levels | transitions left | time |
+|---|---|---|---|---|
+| machine 4 | plain, budget 5.9M conflicts | 19 | 25 | 400 s |
+| machine 4 | default budget | 24 | 25 | 7 s |
+| machine 5 | `--sweep` | 20 | 8 | 6 s |
+
+Machine 5's 8 are the pass's `A`-`B` dance and the `D` turns, all in the
+left catch-all side state, which is the frame the patterns don't see. My
+LP (`dflp.py --exp ez,hz --phases`, exponential features and per-phase
+power sums over a mod-3 component) stops after 1 level on both machines.
+That LP has one feature coefficient for all classes, so it cannot switch a
+level on at the overflow. [dead]
+
+### 5. The 28 left, with base-phase refinements [ran] [dead]
+
+Of the 30, two are no longer holes on main: machine 3 and
+`---0LB_1RC0LD_1LB0RB_1RB0LA`, both by the precision lane's `ExtentEsc`. The
+sweep batch took none of mine. `dfsweep.py` (here) is `bsweep.py` with
+several patterns a try. Over the 28 it ran, per machine, at 20 s each:
+
+1. `--sweep` with `A:(.*0)?1(...)*[0]` and `A:[0](...)*1`;
+2. the same with mod 2;
+3. set 1 with the one-cell window added;
+4. set 1 plain.
+
+No ranks. The closest are `---0LB_1LC1RB_0RC1LD_0RB1LA` (19 left) and
+machines 5 and 4 (21 and 25). Then `1LB---_1LC0RD_1LA1LD_1RB0RB` at 95, and
+the rest in the hundreds to 10^5 (on the plain try the class sets become
+huge).

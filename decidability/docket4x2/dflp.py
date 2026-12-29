@@ -35,6 +35,14 @@ N_SYMS = evlp.N_SYMS
 EVENT_SETS = ('wall', 'one', 'zero')
 EVENTS = list(EVENT_SETS)
 WITH_COUNTS = False
+# exponential features: 'pow' P = 2^t - 1, 'ez'/'eo' sum of 2^index over the
+# zeros/ones (index from the far end, so the far end is least significant),
+# 'hz'/'ho' Horner over zeros/ones (the far end most significant)
+EXPS = []
+# phase sums: S_r = sum of 2^index over the ones after the last 0 whose count
+# since that 0 is = r + 1 mod 3 (needs the 'z3' component)
+PHASES = False
+COMPS_NOW = []
 
 
 def features(k, delta, states, nearest):
@@ -48,6 +56,17 @@ def features(k, delta, states, nearest):
     if WITH_COUNTS:
         for p in pairs:
             out.append(('count', frozenset([p])))
+    if EXPS or PHASES:
+        out.append(('pow',))
+        for e in EXPS:
+            out.append((e,))
+    if PHASES:
+        # the z3 component's state after reading (a, x): 1 after a 0, 1 + (ones since) % 3 ... see COMPONENTS
+        zi = COMPS_NOW.index('z3')
+        for r in range(3):
+            add = frozenset(p for p in pairs if p[1] == 1 and states[delta[p[0] * N_SYMS + p[1]]][zi] == 1 + r)
+            reset = frozenset(p for p in pairs if p[1] == 0)
+            out.append(('S', r, add, reset))
     for name in EVENTS:
         S = sets.get(name)
         if not S:
@@ -66,6 +85,7 @@ def side_matrix(feat, offset, d, a, x, left):
     idx = {}
     for f, ft in enumerate(feat):
         idx[ft[:1] + ft[2:] if ft[0] in ('d', 'p', 'y') else ft] = offset + f
+    xsym = {'ez': 0, 'eo': 1, 'hz': 0, 'ho': 1}
     blank = (a, x) == (0, 0)
     tot = idx[('total', feat[0][1])]
 
@@ -82,6 +102,29 @@ def side_matrix(feat, offset, d, a, x, left):
         c = offset + f
         kind = ft[0]
         if kind == 'total':
+            continue
+        if kind == 'S':
+            if (a, x) in ft[3]:
+                setk(c, c, 0)
+            elif (a, x) in ft[2]:
+                setk(idx[('pow',)], c, 1)
+                setk(0, c, 1)
+            continue
+        if kind == 'pow':
+            if not blank:
+                setk(c, c, 2)
+                setk(0, c, 1)
+            continue
+        if kind in ('ez', 'eo'):
+            if not blank and x == xsym[kind]:
+                setk(idx[('pow',)], c, 1)
+                setk(0, c, 1)
+            continue
+        if kind in ('hz', 'ho'):
+            if not blank:
+                setk(c, c, 2)
+                if x == xsym[kind]:
+                    setk(0, c, 1)
             continue
         if kind in ('count', 'cnt'):
             if not blank and (a, x) in ft[1]:
@@ -109,6 +152,9 @@ def side_matrix(feat, offset, d, a, x, left):
 
 
 evlp.features = features
+evlp.COMPONENTS['z3'] = (0, lambda s, x: 0 if (s == 0 and x == 0) else (1 if x == 0 else 1 + (s % 3)), None)
+evlp.COMPONENTS['m3'] = (0, lambda s, x: 0 if (s == 0 and x == 0) else (s % 3) + 1, None)
+evlp.COMPONENTS['m2'] = (0, lambda s, x: 0 if (s == 0 and x == 0) else (s % 2) + 1, None)
 evlp.COMPONENTS['n4'] = (0, lambda s, x: ((s & 7) << 1) | x, lambda s: s & 1)
 evlp.COMPONENTS['n5'] = (0, lambda s, x: ((s & 15) << 1) | x, lambda s: s & 1)
 evlp.COMPONENTS['n6'] = (0, lambda s, x: ((s & 31) << 1) | x, lambda s: s & 1)
@@ -116,7 +162,7 @@ evlp.side_matrix = side_matrix
 
 
 def main():
-    global EVENTS, WITH_COUNTS
+    global EVENTS, WITH_COUNTS, PHASES
     a = sys.argv[1:]
     if not a:
         sys.exit(__doc__)
@@ -128,6 +174,10 @@ def main():
             comps = a[i + 1].split(','); i += 2
         elif a[i] == '--events':
             EVENTS = a[i + 1].split(','); i += 2
+        elif a[i] == '--exp':
+            EXPS[:] = a[i + 1].split(','); i += 2
+        elif a[i] == '--phases':
+            PHASES = True; i += 1
         elif a[i] == '--counts':
             WITH_COUNTS = True; i += 1
         elif a[i] == '--cross':
@@ -142,6 +192,7 @@ def main():
             verbose = True; i += 1
         else:
             sys.exit('unknown ' + a[i])
+    COMPS_NOW[:] = comps
     P = evlp.Problem(spec, comps, cross, closed, None)
     if verbose:
         print('%s: sides %dx%d, d=%d, %d classes, %d transitions' % (
