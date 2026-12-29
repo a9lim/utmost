@@ -343,7 +343,20 @@ By group (`4x2-holes-groups.tsv`) they are N 12, AT 35, A 10 and T 7.
     configuration halts or enters evtc's 26 patterns (true on all 262,144
     to span 20, slowest 418 steps; the right part's length never rises
     between left-end configurations). Claim N would decide #12 by
-    `machineDecidedBy_of_reaches` with no rank at all. #1 and #5 return at most 4 times at 20–80 cells. #1 ranks (59
+    `machineDecidedBy_of_reaches` with no rank at all. The claimN lane
+    (same file) then removed the drift step: Claim N with any left part
+    decides the machine by an induction on the head's distance from the
+    left end, with no reasoning about infinite runs. Claim N itself is an
+    exact recursion on words: the run from `D` on `1 1 v` is `G(v)`, with
+    `G(0v)` a state map, `G(10u) = (B, 1101u)` and `G(11u)` combining
+    `G(u)` or relaunching on its output (matching the machine on all
+    262,143 tapes to 18 cells and 3,000 random ones to 82); the region
+    left of the head is its call stack. Claim N is that `G` always
+    finishes, and it reduces to two lemmas about finished calls (a call
+    that returns in `C` after growing the frontier once doesn't grow it
+    on relaunch, and its relaunch's first inner call doesn't either,
+    except at the glider), both true on every input to 16 cells; proving
+    them needs the parity of the runs of 1s the wave rebuilds. #1 and #5 return at most 4 times at 20–80 cells. #1 ranks (59
     levels, 4.9 s) with only five visit classes exempt,
     `B:[0]011(01101010|01101101|1010101|10110101|10110110).*`; two enter
     the closed set at once, one maps to another in 74 steps without
