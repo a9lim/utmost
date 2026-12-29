@@ -143,5 +143,9 @@ catches encoding edge cases early.
   Rule 110 from finite rows: the literature and Cook 2009's compiler as a
   bench, the left front and its eaters, the passive right wall, and the
   halting tables at `(6, 3)` and `(4, 4)` (`lean/Universality/R110.lean`).
+- [`rule110-engine.md`](rule110-engine.md) — Engines and the halting event:
+  the wall cannot stay period 3 (so `ends101` is always reached), the
+  detector searches, and `R110D63` at `(6, 3)`, which halts when a `D`
+  reaches the ether's wall (`lean/Universality/R110D63.lean`).
 - [`scripts/README.md`](scripts/README.md) — Python invariant checks and
   scratch interpreters.

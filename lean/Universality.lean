@@ -4,8 +4,12 @@ import Universality.M3N9
 import Universality.M5N5
 import Universality.M5N4
 -- Rule 110 on finite configurations: `R110F` exact, and `R110H6` a UTM at
--- (6, 3) given `R110.Universal R110.ends101` (open).
+-- (6, 3) given `R110.Universal R110.ends101`, which fails (every finite row
+-- eventually ends `1 0 1`, universality/rule110-engine.md §1, not in Lean).
 import Universality.R110
+-- `R110D63` a UTM at (6, 3) given `R110.Universal R110.eventD`, the event a
+-- `D` glider makes at the wall (open).
+import Universality.R110D63
 
 -- Import completed, zero-sorry standard UTM proofs here.
 import Universality.M14N2

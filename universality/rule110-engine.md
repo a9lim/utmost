@@ -32,7 +32,9 @@ Marks: **[ran]**, **[hand]**, **[read]**, **[open]**, **[dead]**.
 - Stream periods **[hand]**: a stream of `Ebar`s (period `(30, -8)`, width
   7) with two per period and spatial period `L` (two `Ebar`s per `L`
   cells) has `L ≡ 0 (mod 14)` (ether) and temporal period
-  `T = 30 L / 8`, so `L = 28 n`, `T = 105 n`. One `Ebar` per period is the
+  `T = 30 L / 8`, so `L = 28 n`, `T = 105 n` (odd `n` needs the two
+  `Ebar`s 15 steps apart in phase; with both in one phase, `T = 210 n`,
+  which is what `stream2` finds below). One `Ebar` per period is the
   parity rule's impossibility (`4 T ≡ 7 (mod 14)` has no solution).
 - SAT tooling **[ran]** (`satwall.py`, `drive.py`, `stream2.py`; CaDiCaL
   through python-sat in a scratch venv). `stream2.EStream` builds exact
@@ -313,8 +315,9 @@ the first rounds of rows a few cells wide.
   A streams reaching the wall throughout.
 - What E reads: in W, every `l` block ends with the row `...0110111`
   (the `111` has `10` in front); a D makes it `...0000111` and the like.
-  The search's other 15 `(6, 3)` candidates also catch every D and no A,
-  but fail to simulate some rows outside W.
+  The 6 other `(6, 3)` candidates scored with `dcheck2.py` also catch
+  every D and no A in the battery, but fail to simulate some rows outside
+  W.
 
 **What it means.** `R110D63` answers the detector question for `(6, 3)`:
 the halting event it needs is **a D (D1 or D2) reaching a W wall**, at any
@@ -327,3 +330,71 @@ channel has to deliver a D rather than leave the wall's period class.
 A's emitted from the left (front states 3, 4) overtake any D still in
 flight, so a design that halts by D wants a left front that sends nothing
 (states 0, 1, 2, 5), or a D launched close to the wall.
+
+**Lean [lean].** `lean/Universality/R110D63.lean`: `R110.D63.halts_iff`,
+for every row with a wall started with the pad (one `1` left of the row,
+which `next (false :: x) = false :: next x` keeps in place): the machine
+halts iff some row satisfies `R110.eventD` (the event E above, cells off
+the row counting as `0`), and `R110.D63.witness : Universal eventD →
+UniformUTMWitness machine`. Both on `propext`, `Quot.sound`; `lake build
+Universality` passes (124 jobs). The proof follows `R110H6`'s: `round_b`,
+`round_c1` (the pad past the wall), `round_p` (the padded round),
+`round_c0` with `walk` (`F`'s walk, by induction on the run), and
+`ne_round` for the step count, since a round that drops a stored blank
+past the wall does not lengthen the tape. `PAD=1 dgen.py` runs the machine
+from the padded tape: halting round = first E, every 12-cell row, bare and
+behind ether.
+
+## 4. `(3, 6)`, and where the detector question stands
+
+**`(3, 6)` [ran].** `detsearch.rs` with the conversion architecture of
+`R110T35` fixed (`A0 A1 A2 A3 A4` = `0RA 3RA 4RB 1LA 2LA`, pass writes
+`B1 B2 C1 C2` = `4RA 4RC 4RA 3RC`; free: `A5`, `B0`, `B3..B5`, `C0`,
+`C3..C5`), symbol 5 of value 0 (`001010`) or 1 (`001011`), 300 s each, not
+exhaustive: 70 and 11 candidates. `dscore.py` (every 12-cell context
+behind ether, the hit battery, quiet rows): 22 simulate every context and
+catch every D and no A. `dgen.py` (a fresh simulator for any sweep table)
+with the pad, 12-cell rows bare, 16 rounds: several are exact everywhere
+and halt on events other than E, for instance
+
+    0RA3RA4RB1LA2LA0LB_0LC4RA4RC3RC4LB5LC_2LA4RA3RC---5RC4RC   (001010)
+
+and one computes E itself:
+
+    R110D36 = 0RA3RA4RB1LA2LA0LB_2LA4RA4RC5LB4RC---_4LC4RA3RC3RA5RA3RB   (001010)
+
+behind 84 ether cells, every 16-cell context for 30 rounds: exact, and
+the halting round is the first E, 24,584 of 24,584; bare, it mis-simulates
+only on rows whose next row is all `1`s (106 rows, rounds 1 and 2, the
+case `R110D63` handles by leaving a `1` at the left end). So the `D`-at-W
+results of §3 hold for it too. Not in Lean.
+
+**The detector question [ran + hand + lean], as asked ("is there a
+halting event a sweeping machine can detect at an open cell?").**
+
+- With `R110F`'s pass (`A B C` on cell symbols, 11 entries), no detector
+  fits 15 or 16 entries: `(4, 3)`, `(5, 3)` and `(3, 5)` exhaustively,
+  `(4, 4)` exhaustively with its extra symbol a `0` cell and, with it a `1`
+  cell, with `R110F`'s walker fixed (the unrestricted run did not finish
+  in 20 minutes on the Mac) [ran]. Interior events are out: every word of
+  length up to 7 that Rule 110 can produce occurs in the front region of
+  every finite row for ever [ran].
+- At 18 entries a detector fits both open cells: `R110D63` at `(6, 3)`
+  (Lean: `halts_iff`, `witness`) and `R110D36` at `(3, 6)` (simulation).
+  The event, E, is a `D` (D1 or D2) reaching the ether's period-7 wall:
+  every D tried fires it, 7 steps after it first changes the wall's
+  6-suffix, and A's never do, alone or in trains or ahead of the D. E is
+  not forced on finite rows the way `ends101` is (62 of 80 rows never
+  show it in 30,000 to 100,000 steps, the rest only in their transient).
+- So Rule 110 from finite rows stays a frontier route at `(6, 3)` and
+  `(3, 6)`, and the statement it needs is `R110.Universal R110.eventD`:
+  an encoding of Turing machines as finite rows whose wall stays in the
+  ether's W regime, A's allowed, until the machine halts, and then receives
+  a D. That is the engines question with a different target than before:
+  the right side may stay passive, and the halt channel must deliver a D
+  to the wall [open]. A's from the left front (states 3 and 4) overtake a
+  D in flight and break it, so such a layout wants a front that sends
+  nothing (states 0, 1, 2, 5), or a D launched near the wall.
+- `(4, 4)` and the 15-entry cells stay open as Rule 110 targets only
+  through a pass other than `R110F`'s or a detector outside this search's
+  architecture (one sweep a round, reading at the right end).
