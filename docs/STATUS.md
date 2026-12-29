@@ -671,10 +671,22 @@ Logs: [`decidability/targets/4x2-structure.md`](../decidability/targets/4x2-stru
   right sweep flips each domain it crosses and tunnels through odd ones, the
   left sweep only reads, and one left-end turn makes two new walls (148 of
   about 13,000 events), so a walls measure has to tolerate them; it is open.
+- **Two segments** ([`4x2-twoseg.md`](../decidability/targets/4x2-twoseg.md)):
+  a two-segment table (touched region, untouched part) is Extent over a DFA
+  refining every product of the two, so it needs no new family, only
+  possibly large classes. None of the ten target sides closes: the growth
+  congruence keeps adding Nerode rows, and the one candidate for bounded
+  crossing sequences (Hennie's condition) has crossings 2, 3, 5, 6 on
+  `1110 (111110)^k 11111101`, so that was a horizon effect. A sweep of both
+  sides of every hole took `1LA1LB_1RC0RC_1LD0RB_0LA---` (N) on its right
+  side, with run classes that see the parity of the near run (`segcert.py`;
+  `lake build ExtentSegBatch`, 21 jobs; `propext`, `Quot.sound`): **103** once
+  folded in (N 37, AT 40, A 15, T 11). Open: an induction on content rather
+  than extent, which fits the counter behaviour of the clean sides.
 - **Next steps:**
-  1. Settle the holes (282 in the class theorem, 104 once the 178 of the
+  1. Settle the holes (282 in the class theorem, 103 once the 179 of the
      refine, counted-run, tail, growth, escape, everywhere, sweep, counter,
-     tail-c, span, defect, walk-A, repeat, halters and bounce batches and the
+     tail-c, span, defect, walk-A, repeat, halters, bounce and two-segment batches and the
      three restored-search ranks are folded in). On 68 of them a rank goes
      through once a frontier is exempt (`4x2-aside-exempt.tsv`,
      `4x2-nt-exempt.tsv`), so what is missing there is `hE`, the frontier
