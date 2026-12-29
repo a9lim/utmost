@@ -199,8 +199,10 @@ entries are spent on a state that branches too.
   "Never" means the whole small-value segment (up to 400 reads) is, read
   for read, a piece of some large-value segment: the end is invisible in
   the read sequence and a detector would have to read cells the machine
-  does not. Madison's `(7, 2)` is at depth 2 (`A1 B0` never occurs on
-  values >= 2), with the detector `F` already in place. So the fifteen are
+  does not. Madison's `(7, 2)` is at depth 1 (with her halt replaced
+  by a dummy, `F` never reads a `0` on values >= 2, so the read `F0` alone
+  is new; the borrowed `A1 B0` is the step before it), with the detector
+  already in place. So the fifteen are
   not one state from a halt, they are three or more, which matches the
   count: nothing in them is idle, and their ends are not local.
 
