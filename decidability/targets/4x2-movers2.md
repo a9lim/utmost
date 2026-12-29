@@ -150,3 +150,24 @@ sides tried), this agrees that the bouncer's obstacle is the measure, not the
 reader: the walls a bounce eats are paid for by `LB0`'s two new walls, which
 no class sees coming. Left open here; the token survey of the hE holes (§5)
 comes first, at main's request.
+
+### 5. Token sides over the other hE-reduced holes [ran]
+
+At main's request: the 70 holes of `../data/4x2-holes-left.tsv` (less the three
+movers) that rank with some frontier exempt in `4x2-aside-exempt.tsv`,
+`4x2-nt-exempt.tsv` or `4x2-noclosed-exempt.tsv`, each tried without any
+exemption over token sides (scratch `survey.py`, 4 workers of one thread,
+results in the scratch `sv/`).
+
+**Pass 1** (`3.1.1 / 3.1.1`, 25 x 25 token states, 60 s each): none ranks. The
+leftovers after the product with each machine's learnt closed set: 28 machines
+at 300 or fewer, the smallest H6 `---1LB_1LA0LC_1LA0RD_1RC1RD` 15 (search done
+in 9 s), `0LA1LB_1RC0LC_0LA0RD_1RB---` 24, `0LB---_0LC1LA_1RD0LA_0RC0RD` 30,
+`1LA1LB_0LC---_1LA0RD_0RC1RC` 32, `0LA1LB_1RC0LA_0LA0RD_1RB---` 52; machines
+whose learnt sets are large (100+ states a side) leave thousands to 122,121.
+
+- H6's 15 (`UTMOST_RANK_DUMP`): fourteen are `B1 -> 0LC` with `B` inside a run
+  of 1s on a tape like `1011[1]11011`, and one is the frontier step
+  `D:1101[0] -> C`. That is the counter's increment loop, which wants a counter
+  level (digit values, as H5's `4x2-frontier.md` §4-5) rather than token
+  parities; token sides plus that LP is the likely route, for the h6 lane.
