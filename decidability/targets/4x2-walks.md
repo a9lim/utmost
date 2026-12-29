@@ -108,3 +108,45 @@ first side of the list), 2 or 3 on a dozen more, and long (10 to 107) on
 the linear and counter sides, where shallow steps run on over a processed
 top (`---0LB_1RC0LD_0RB1RB_1LB0LA` R from `D:000100001`: steps of depth 10,
 0, 6, 4, 0, 8, 0, 16, 4, 0, 8, 0, then a halt).
+
+(Note from main, 2026-12-28: Yokoyama's reversible `(4, 2)` in Lean uses a
+potential built from finite automata reading both half-tapes; and the BBB(4)
+champion `1RB1LD_1RC1RB_1LC1LA_0RC0RD` has Collatz-like rounds `D(3k+1) ->
+D(5k+6)`, `D(3k+2) -> D(5k+7)` with no halt, not a hole. Collatz watch here:
+the round maps seen on this lane's sides so far are the bouncers' `m -> ~3m/2`
+cut off by the input, section 4.)
+
+### 4. A frontier: the cells no visit has read yet [hand, ran]
+
+`---0LB_1RC1LA_1RD0LC_1RB1RB` R (group A; the growth table calls it linear,
+39 at 16 cells) is the clean bouncer's sibling: `C: 0^a (10)^j Y -> C:
+0^(a+3) (10)^(j-1) Y`, one walk step a block, then a bounce `B: (01)^m Y'`
+with `m` about `3/2` of the last, eating one cell of `Y` a round. Walks are
+exponential in `|Y|` (rounds of 7, 11, 17, 26 steps from a 23-cell word),
+so no extent certificate can bound them (section 7 of `4x2-macro.md`).
+What falls is lexicographic: the cells of `Y` (the bounces read them), and
+inside a round the blocks left to eat. In absolute positions the round's
+eating steps read only cells an earlier step has read; the bounce reads
+one cell below everything read before.
+
+That suggests a different abstract word: `(p, l, f)` = a prefix of K
+cells, the *processed* cells below it (between the prefix and the deepest
+cell any visit has read, the frontier) with class `l` of a reverse DFA
+whose class 0 is the empty word only, and below the frontier a *fresh* word
+U, nonblank (`f = 1`) or blank (`f = 0`). A ghost of the real walk carries
+the frontier, which only moves down. A visit that reads the top of a
+nonblank U is fresh, and `ext U` falls; visits on the blank U are
+simulated and the cells they touch join the processed part. The rank is
+lexicographic: `ext U`, then the walk family's ranked walk on the edges
+with no fresh read (levels, potentials, and bounds on a weight of the
+processed part, as `Extent` carries them). The glider is a set of abstract
+nodes; a word is in it if one of its frontier positions puts it there, so
+the decider can test it. Prototype: `fwalk2.py` (scratch), with
+`fcheck.py` (real ghost walks against the abstraction: 0 unsound steps over
+3,000 random walks) and `fkeys.py` (real against abstract outcomes per key).
+
+On the bouncer the prototype fails with a cycle on blank-U nodes. The
+culprit is real: with nothing below, `C: 0^10 10` bounces to `B: (01)^6`
+but `C: 0^14 10` escapes, so a run of the last round depends on the 0-run
+mod 6 (the macro lane's `(a + 3j) mod 6`). Run classes counting the 0-run
+mod 6 and the blocks mod 2 (20 classes) still leave cycles at K = 3..6.
