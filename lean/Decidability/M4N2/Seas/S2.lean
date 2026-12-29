@@ -31,11 +31,11 @@ The definitions from `machine` to `machine_decided_of_exempt` are the output of
 python3 decidability/docket4x2/seas/emit.py S2
 ```
 
-unchanged. The rest proves that every exempt configuration of the left kind halts or enters the
-closed set (`left_settles`, by induction on the word beyond the mark). **The right kind is
-open** (`RightHalf`): `A` at the right end with any word `1 0 1 L` to its left is the
-machine's whole junk-eating process (`4x2-seas.md` §3). So this module proves
-`decided_of_rightHalf : RightHalf → MachineDecidedBy …`, the hole's theorem given that claim.
+unchanged. The rest proves that every exempt configuration halts or enters the closed set. The
+left kind is `left_settles`, by induction on the word beyond the mark. The right kind, `A` at
+the right end with any word `1 0 1 L` to its left, is the machine's whole junk-eating process
+(`4x2-seas.md` §3); `rightHalf` follows it launch by launch, as a stack of defects on the
+untouched rest of `L`, by induction on a lexicographic measure (`4x2-seas3.md` §1-§3).
 -/
 
 namespace Decidability.M4N2.Seas.S2
@@ -313,15 +313,453 @@ theorem blank_of_classR : ∀ r : List (Fin 2), machineClosed.classR r = 0 → S
     obtain ⟨hb, rfl⟩ := dR_zero ⟨_, machineClosed.classR_lt hR hdR r⟩ x h
     exact SameCells.blank_cons (blank_of_classR r hb)
 
-/-! ## The right kind: open -/
+/-! ## The right kind -/
 
-/-- **Open.** `A` at the right end of the tape with `1 0 1` nearest it on the left halts or enters
-    the closed set. This is the junk-eating process (`4x2-seas.md` §3, `4x2-seas2.md` §3). -/
+/-- `A` at the right end of the tape with `1 0 1` nearest it on the left halts or enters the
+    closed set: the junk-eating process (`4x2-seas.md` §3, `4x2-seas2.md` §3), proved below
+    (`rightHalf`). -/
 def RightHalf : Prop := ∀ L : List (Fin 2), Settles (.running sA ⟨I :: O :: I :: L, O, []⟩)
 
-/-- Every configuration in a class of `machineExempt` halts or enters the closed set, given
-    `RightHalf`. -/
-theorem exempt_settles (hR : RightHalf) (q : Fin 4) (t : Tape 2)
+/-! ## The right kind: a stack of defects on untouched junk
+
+From `A` at the right end the run passes through *launches*, `B` on a blank cell with every
+mark (1) to its right isolated in blanks. From a launch the right sweep writes `0 1 0 1 …` to
+the first mark. Read by `B` (an even distance) it *flips*: the mark is erased and the sweep
+relaunches one cell short of it, leaving the *defect* `1 (1 0)^j` behind (`flip`). Read by `C`
+it *turns*: the mark moves a cell right, or the run halts on the mark beyond it, and the left
+sweep wipes the pattern back to the launch cell and goes on left (`turn`). With no mark the
+right sweep is the cycler `B:.*[0]`, in the closed set (`cycler`).
+
+To the left of every launch is a stack of defects `P` on a suffix `S` of the original word
+(`stk`), untouched so far (`4x2-seas3.md` §2). The left sweep reads it in two phases (`beta`
+for `B`, `delta` for `D`). `B` on a defect `1 (1 0)^(j+1)` launches at its second cell and
+leaves `1 (1 0)^j`; `B` on `1` pops it into `D`; `D` on a defect pops it, leaving its leading 1
+as a stray mark, into `B` (or, on `1`, erases the next defect's 1 and launches there). In `S`
+the sweep is the junk transducer: `B` erases a 1 or launches on a 0, `D` passes a 0, leaves a
+stray on `1 1`, and launches on `1 0`. Every launch with a stack is a `D`-launch, whose first
+mark is at an even distance (`Inv`), so its right sweep flips at least once. The measure
+`(|S|, K + N, N)`, `K = |P|` and `N` the marks, falls lexicographically from launch to launch
+(`Good`, `GoodT`, `Claims`, `flip_ok`, `launch_step`), and `launch_all` is the induction on
+it. A launch with no stack, no junk, and its first mark at an odd distance is `left_settles`.
+-/
+
+theorem fin2 : ∀ x : Fin 2, x = O ∨ x = I := by decide
+
+/-- The number of marks in a half-tape. -/
+def ones : List (Fin 2) → Nat
+  | [] => 0
+  | x :: r => x.val + ones r
+
+theorem ones_nil : ones [] = 0 := rfl
+
+theorem ones_O (r : List (Fin 2)) : ones (O :: r) = ones r := Nat.zero_add _
+
+theorem ones_I (r : List (Fin 2)) : ones (I :: r) = ones r + 1 := Nat.add_comm 1 _
+
+theorem ones_zeros (r : List (Fin 2)) : ∀ n, ones (zeros n ++ r) = ones r
+  | 0 => rfl
+  | n + 1 => (ones_O _).trans (ones_zeros r n)
+
+theorem blank_of_ones : ∀ R : List (Fin 2), ones R = 0 → SameCells R []
+  | [], _ => SameCells.refl _
+  | x :: R, h => by
+    have h' : x.val + ones R = 0 := h
+    have hx : x = O := Fin.ext (by show x.val = 0; omega)
+    subst hx
+    exact SameCells.blank_cons (blank_of_ones R (by omega))
+
+/-- A half-tape is blank, or has a first mark. -/
+theorem split : ∀ R : List (Fin 2), ones R = 0 ∨ ∃ a w, R = zeros a ++ I :: w
+  | [] => Or.inl rfl
+  | x :: R => by
+    rcases fin2 x with rfl | rfl
+    · rcases split R with h | ⟨a, w, rfl⟩
+      · exact Or.inl ((ones_O R).trans h)
+      · exact Or.inr ⟨a + 1, w, rfl⟩
+    · exact Or.inr ⟨0, R, rfl⟩
+
+theorem length_pat : ∀ j : Nat, (pat j).length = 2 * j
+  | 0 => rfl
+  | j + 1 => by
+    show (pat j).length + 1 + 1 = 2 * (j + 1)
+    rw [length_pat j]
+    omega
+
+/-- The head on the first cell of `U` (blank if `U` is), the rest of `U` to its left. -/
+def atL : List (Fin 2) → List (Fin 2) → Tape 2
+  | [], r => ⟨[], O, r⟩
+  | u :: U, r => ⟨U, u, r⟩
+
+/-! ### Steps -/
+
+/-- `B` on a 1 erases it and moves left in `D`. -/
+theorem stepB1 (U r : List (Fin 2)) :
+    run machine 1 (.running sB ⟨U, I, r⟩) = .running sD (atL U (O :: r)) := by
+  cases U <;> rfl
+
+/-- `D` on a 0 moves left in `B`. -/
+theorem stepD0 (U r : List (Fin 2)) :
+    run machine 1 (.running sD ⟨U, O, r⟩) = .running sB (atL U (O :: r)) := by
+  cases U <;> rfl
+
+/-- `D` on `1 1`: the first 1 stays (a stray mark), the second is erased. -/
+theorem stepD11 (U r : List (Fin 2)) :
+    run machine 4 (.running sD ⟨I :: U, I, r⟩) = .running sD (atL U (O :: I :: r)) := by
+  cases U <;> rfl
+
+/-- `D` on `1 0`: a launch at the 1, with the 0 beyond it made a 1. -/
+theorem stepD10 (U r : List (Fin 2)) :
+    run machine 2 (.running sD ⟨O :: U, I, r⟩) = .running sB ⟨I :: U, O, r⟩ := rfl
+
+theorem stepD1 (r : List (Fin 2)) :
+    run machine 2 (.running sD ⟨[], I, r⟩) = .running sB ⟨[I], O, r⟩ := rfl
+
+/-- `B` on `1 0`: both erased, `B` again. -/
+theorem stepBD (U r : List (Fin 2)) :
+    run machine 2 (.running sB ⟨O :: U, I, r⟩) = .running sB (atL U (O :: O :: r)) := by
+  cases U <;> rfl
+
+/-- `B` on the defect `1 1 0 …`: a launch at its second cell. -/
+theorem stepB110 (U r : List (Fin 2)) :
+    run machine 3 (.running sB ⟨I :: O :: U, I, r⟩) = .running sB ⟨I :: U, O, O :: r⟩ := rfl
+
+/-- A flip: the sweep's `B` reads a mark, which is erased and relaunched one cell left. -/
+theorem run_flip (L w : List (Fin 2)) :
+    run machine 5 (.running sB ⟨L, O, O :: I :: w⟩) = .running sB ⟨I :: L, O, O :: w⟩ := rfl
+
+theorem run_turn1 (P : List (Fin 2)) :
+    run machine 3 (.running sB ⟨P, O, [I]⟩) = .running sB ⟨O :: P, I, [I]⟩ := rfl
+
+theorem run_start (L : List (Fin 2)) :
+    run machine 1 (.running sA ⟨I :: L, O, []⟩) = .running sB ⟨L, I, [I]⟩ := rfl
+
+/-- The left sweep passes `(1 0)^j`, erasing it. -/
+theorem passPat : ∀ (j : Nat) (X r : List (Fin 2)),
+    Settles (.running sB (atL X (zeros (2 * j) ++ r))) →
+      Settles (.running sB (atL (pat j ++ X) r))
+  | 0, _, _, h => h
+  | j + 1, X, r, h => by
+    show Settles (.running sB ⟨O :: (pat j ++ X), I, r⟩)
+    refine settles_of_run 2 (stepBD _ _) (passPat j X (O :: O :: r) ?_)
+    have e : zeros (2 * j) ++ O :: O :: r = zeros (2 * (j + 1)) ++ r := by
+      rw [rep_snoc, rep_snoc]
+      rfl
+    rw [e]
+    exact h
+
+/-! ### The right sweep -/
+
+/-- No mark: the right cycler, in the closed set. -/
+theorem cycler (U R : List (Fin 2)) (h : ones R = 0) : Settles (.running sB ⟨U, O, R⟩) := by
+  refine settles_same (t' := ⟨U, O, []⟩) ⟨rfl, SameCells.refl _, blank_of_ones R h⟩ ⟨0, ?_⟩
+  obtain ⟨hL, _, hdL, _, _, _⟩ := machineClosed.wellFormed_spec 2 hwf
+  have hc : ∀ a : Fin 14, machineClosed.nonhalt a.val 1 0 0 = true := by decide +kernel
+  exact hc ⟨_, machineClosed.classL_lt hL hdL U⟩
+
+/-- A turn onto a cell next to a mark halts. -/
+theorem turn_halt (U w : List (Fin 2)) (k : Nat) :
+    Settles (.running sB ⟨U, O, zeros (2 * k) ++ I :: I :: w⟩) :=
+  sweepR k U (I :: I :: w) ⟨3, rfl⟩
+
+/-- A turn: the mark moves one cell right, and the left sweep comes back to the cell left of
+    the launch, in `B`. -/
+theorem turn (U w : List (Fin 2)) (k : Nat)
+    (h : Settles (.running sB (atL U (zeros (2 * (k + 1)) ++ I :: w)))) :
+    Settles (.running sB ⟨U, O, zeros (2 * k) ++ I :: O :: w⟩) := by
+  apply sweepR k U (I :: O :: w)
+  refine settles_of_run 3 (run_turn _ _) ?_
+  apply sweepL k U (I :: w)
+  exact settles_of_run 2 (stepBD _ _) h
+
+theorem turn1 (U : List (Fin 2)) (k : Nat)
+    (h : Settles (.running sB (atL U (zeros (2 * (k + 1)) ++ [I])))) :
+    Settles (.running sB ⟨U, O, zeros (2 * k) ++ [I]⟩) := by
+  apply sweepR k U [I]
+  refine settles_of_run 3 (run_turn1 _) ?_
+  apply sweepL k U [I]
+  exact settles_of_run 2 (stepBD _ _) h
+
+/-- A flip pushes the defect `1 (1 0)^k`. -/
+theorem flip (U w : List (Fin 2)) (k : Nat)
+    (h : Settles (.running sB ⟨I :: (pat k ++ U), O, O :: w⟩)) :
+    Settles (.running sB ⟨U, O, zeros (2 * k + 1) ++ I :: w⟩) := by
+  have e : zeros (2 * k + 1) ++ I :: w = zeros (2 * k) ++ O :: I :: w := by
+    rw [rep_snoc]
+    rfl
+  rw [e]
+  exact sweepR k U (O :: I :: w) (settles_of_run 5 (run_flip _ _) h)
+
+/-! ### Launches and the measure -/
+
+/-- The stack `P` of defects `1 (1 0)^j` on the untouched word `S`, nearest first. -/
+def stk : List Nat → List (Fin 2) → List (Fin 2)
+  | [], S => S
+  | j :: P, S => I :: (pat j ++ stk P S)
+
+theorem length_stk (j : Nat) (P : List Nat) (S : List (Fin 2)) :
+    (stk (j :: P) S).length = (stk P S).length + 2 * j + 1 := by
+  show (pat j ++ stk P S).length + 1 = _
+  rw [List.length_append, length_pat]
+  omega
+
+/-- A launch: `B` on a blank cell, with the stack and the junk to its left. -/
+def launch (P : List Nat) (S R : List (Fin 2)) : Config 4 2 := .running sB ⟨stk P S, O, R⟩
+
+/-- The left sweep in phase `B`, and in phase `D`, about to read the stack. -/
+def beta (P : List Nat) (S r : List (Fin 2)) : Config 4 2 := .running sB (atL (stk P S) r)
+def delta (P : List Nat) (S r : List (Fin 2)) : Config 4 2 := .running sD (atL (stk P S) r)
+
+/-- The first mark at an odd, and at an even, distance from the head. -/
+def BPar (r : List (Fin 2)) : Prop := ∃ k w, r = zeros (2 * k) ++ I :: w
+def DPar (r : List (Fin 2)) : Prop := ∃ k w, r = zeros (2 * k + 1) ++ I :: w
+
+theorem dpar_O {r : List (Fin 2)} : BPar r → DPar (O :: r)
+  | ⟨k, w, e⟩ => ⟨k, w, by rw [e]; rfl⟩
+
+theorem bpar_O {r : List (Fin 2)} : DPar r → BPar (O :: r)
+  | ⟨k, w, e⟩ => ⟨k + 1, w, by rw [e]; rfl⟩
+
+/-- Launches with an empty stack are `B`-launches, the rest `D`-launches. -/
+def Inv (P : List Nat) (R : List (Fin 2)) : Prop := (P = [] ∧ BPar R) ∨ (P ≠ [] ∧ DPar R)
+
+def Le3 (a b c s t u : Nat) : Prop := a < s ∨ (a = s ∧ (b < t ∨ (b = t ∧ c ≤ u)))
+def Lt3 (a b c s t u : Nat) : Prop := a < s ∨ (a = s ∧ (b < t ∨ (b = t ∧ c < u)))
+
+/-- Every launch at or below `(s, t, u)` in the measure `(|S|, K + N, N)` settles. -/
+def Good (s t u : Nat) : Prop :=
+  ∀ P S R, Inv P R → Le3 S.length (P.length + ones R) (ones R) s t u → Settles (launch P S R)
+
+/-- Every launch below `(s, t + 1, 0)` settles. -/
+def GoodT (s t : Nat) : Prop :=
+  ∀ P S R, Inv P R → (S.length < s ∨ (S.length = s ∧ P.length + ones R ≤ t)) →
+    Settles (launch P S R)
+
+theorem le3_of {a b c s t u : Nat} (h1 : a ≤ s) (h2 : a = s → b ≤ t)
+    (h3 : a = s → b = t → c ≤ u) : Le3 a b c s t u := by
+  rcases Nat.lt_or_ge a s with h | h
+  · exact Or.inl h
+  · have e : a = s := Nat.le_antisymm h1 h
+    refine Or.inr ⟨e, ?_⟩
+    rcases Nat.lt_or_ge b t with h' | h'
+    · exact Or.inl h'
+    · have e' : b = t := Nat.le_antisymm (h2 e) h'
+      exact Or.inr ⟨e', h3 e e'⟩
+
+theorem lt3_of {a b c s t u : Nat} (h1 : a ≤ s) (h2 : a = s → b ≤ t)
+    (h3 : a = s → b = t → c < u) : Lt3 a b c s t u := by
+  rcases Nat.lt_or_ge a s with h | h
+  · exact Or.inl h
+  · have e : a = s := Nat.le_antisymm h1 h
+    refine Or.inr ⟨e, ?_⟩
+    rcases Nat.lt_or_ge b t with h' | h'
+    · exact Or.inl h'
+    · have e' : b = t := Nat.le_antisymm (h2 e) h'
+      exact Or.inr ⟨e', h3 e e'⟩
+
+theorem ltT_of {a b s t : Nat} (h1 : a ≤ s) (h2 : a = s → b ≤ t) : a < s ∨ (a = s ∧ b ≤ t) := by
+  rcases Nat.lt_or_ge a s with h | h
+  · exact Or.inl h
+  · have e : a = s := Nat.le_antisymm h1 h
+    exact Or.inr ⟨e, h2 e⟩
+
+/-- The arithmetic of the measure. Goals with a conjunction are split first, since `omega`
+    proves those with `Classical.choice`. -/
+macro "meas" : tactic =>
+  `(tactic| ((first | refine le3_of ?_ ?_ ?_ | refine lt3_of ?_ ?_ ?_ | refine ltT_of ?_ ?_ | skip)
+    <;> (try simp only [Le3, Lt3, List.length_cons, List.length_nil, ones_nil, ones_O, ones_I,
+      ones_zeros] at *) <;> omega))
+
+/-- The arithmetic of lengths. -/
+macro "sz" : tactic =>
+  `(tactic| (try simp only [stk, List.length_cons, List.length_nil, List.length_append,
+    List.length_replicate, length_pat, length_stk] at *) <;> omega)
+
+theorem good_mono {s t u s' t' u' : Nat} (h : Good s t u) (h' : Le3 s' t' u' s t u) :
+    Good s' t' u' :=
+  fun P S R hi hl => h P S R hi (by meas)
+
+theorem good_of_goodT {s t t' u : Nat} (h : GoodT s t) (ht : t' ≤ t) : Good s t' u :=
+  fun P S R hi hl => h P S R hi (by meas)
+
+theorem goodT_mono {s t s' t' : Nat} (h : GoodT s t) (hs : s' < s ∨ (s' = s ∧ t' ≤ t)) :
+    GoodT s' t' :=
+  fun P S R hi hl => h P S R hi (by meas)
+
+theorem goodT_of_good {s t u s' t' : Nat} (h : Good s t u) (hs : s' < s ∨ (s' = s ∧ t' < t)) :
+    GoodT s' t' :=
+  fun P S R hi hl => h P S R hi (by meas)
+
+/-! ### The left sweep through the stack and the junk -/
+
+/-- What the two phases of the left sweep need. -/
+def Claims (P : List Nat) (S : List (Fin 2)) : Prop :=
+  (∀ r, BPar r → Good S.length (P.length + ones r) (ones r) → Settles (beta P S r)) ∧
+    (∀ r, DPar r → GoodT S.length (P.length + ones r) → Settles (delta P S r))
+
+theorem sweep_step (P : List Nat) (S : List (Fin 2))
+    (ih : ∀ P' S', (stk P' S').length < (stk P S).length → Claims P' S') : Claims P S := by
+  refine ⟨fun r hr hg => ?_, fun r hr hg => ?_⟩
+  · rcases P with _ | ⟨_ | j, P'⟩
+    · rcases S with _ | ⟨x, S'⟩
+      · exact hg [] [] r (Or.inl ⟨rfl, hr⟩) (by meas)
+      · rcases fin2 x with rfl | rfl
+        · exact hg [] S' r (Or.inl ⟨rfl, hr⟩) (by meas)
+        · show Settles (.running sB ⟨S', I, r⟩)
+          refine settles_of_run 1 (stepB1 _ _) ?_
+          exact (ih [] S' (by sz)).2 (O :: r) (dpar_O hr)
+            (goodT_of_good hg (by meas))
+    · show Settles (.running sB ⟨stk P' S, I, r⟩)
+      refine settles_of_run 1 (stepB1 _ _) ?_
+      exact (ih P' S (by sz)).2 (O :: r) (dpar_O hr)
+        (goodT_of_good hg (by meas))
+    · show Settles (.running sB ⟨I :: O :: (pat j ++ stk P' S), I, r⟩)
+      refine settles_of_run 3 (stepB110 _ _) ?_
+      exact hg (j :: P') S (O :: r) (Or.inr ⟨List.cons_ne_nil _ _, dpar_O hr⟩) (by meas)
+  · rcases P with _ | ⟨_ | j, P'⟩
+    · rcases S with _ | ⟨x, S'⟩
+      · show Settles (.running sD ⟨[], O, r⟩)
+        refine settles_of_run 1 (stepD0 _ _) ?_
+        exact hg [] [] (O :: r) (Or.inl ⟨rfl, bpar_O hr⟩) (by meas)
+      · rcases fin2 x with rfl | rfl
+        · show Settles (.running sD ⟨S', O, r⟩)
+          refine settles_of_run 1 (stepD0 _ _) ?_
+          exact (ih [] S' (by sz)).1 (O :: r) (bpar_O hr)
+            (good_of_goodT (goodT_mono hg (Or.inl (by meas))) (Nat.le_refl _))
+        · rcases S' with _ | ⟨y, S''⟩
+          · show Settles (.running sD ⟨[], I, r⟩)
+            refine settles_of_run 2 (stepD1 _) ?_
+            exact hg [0] [] r (Or.inr ⟨List.cons_ne_nil _ _, hr⟩) (by meas)
+          · rcases fin2 y with rfl | rfl
+            · show Settles (.running sD ⟨O :: S'', I, r⟩)
+              refine settles_of_run 2 (stepD10 _ _) ?_
+              exact hg [0] S'' r (Or.inr ⟨List.cons_ne_nil _ _, hr⟩) (by meas)
+            · show Settles (.running sD ⟨I :: S'', I, r⟩)
+              refine settles_of_run 4 (stepD11 _ _) ?_
+              exact (ih [] S'' (by sz)).2 (O :: I :: r) ⟨0, r, rfl⟩
+                (goodT_mono hg (by meas))
+    · rcases P' with _ | ⟨_ | j, P''⟩
+      · rcases S with _ | ⟨x, S'⟩
+        · show Settles (.running sD ⟨[], I, r⟩)
+          refine settles_of_run 2 (stepD1 _) ?_
+          exact hg [0] [] r (Or.inr ⟨List.cons_ne_nil _ _, hr⟩) (by meas)
+        · rcases fin2 x with rfl | rfl
+          · show Settles (.running sD ⟨O :: S', I, r⟩)
+            refine settles_of_run 2 (stepD10 _ _) ?_
+            exact hg [0] S' r (Or.inr ⟨List.cons_ne_nil _ _, hr⟩) (by meas)
+          · show Settles (.running sD ⟨I :: S', I, r⟩)
+            refine settles_of_run 4 (stepD11 _ _) ?_
+            exact (ih [] S' (by sz)).2 (O :: I :: r) ⟨0, r, rfl⟩
+              (goodT_mono hg (by meas))
+      · show Settles (.running sD ⟨I :: stk P'' S, I, r⟩)
+        refine settles_of_run 4 (stepD11 _ _) ?_
+        exact (ih P'' S (by sz)).2 (O :: I :: r) ⟨0, r, rfl⟩
+          (goodT_mono hg (by meas))
+      · show Settles (.running sD ⟨I :: I :: O :: (pat j ++ stk P'' S), I, r⟩)
+        refine settles_of_run 4 (stepD11 _ _) ?_
+        refine settles_of_run 2 (stepD10 _ _) ?_
+        exact hg (j :: P'') S (O :: I :: r) (Or.inr ⟨List.cons_ne_nil _ _, ⟨0, r, rfl⟩⟩)
+          (by meas)
+    · show Settles (.running sD ⟨I :: O :: (pat j ++ stk P' S), I, r⟩)
+      refine settles_of_run 4 (stepD11 _ _) ?_
+      refine settles_of_run 1 (stepD0 _ _) ?_
+      apply passPat j (stk P' S) (O :: O :: I :: r)
+      have e : zeros (2 * j) ++ O :: O :: I :: r = zeros (2 * (j + 1)) ++ I :: r := by
+        rw [rep_snoc, rep_snoc]
+        rfl
+      rw [e]
+      exact (ih P' S (by sz)).1 _ ⟨j + 1, r, rfl⟩
+        (good_of_goodT hg (by meas))
+
+theorem sweeps : ∀ (n : Nat) (P : List Nat) (S : List (Fin 2)), (stk P S).length ≤ n → Claims P S
+  | 0, P, S, _ => sweep_step P S (fun _ _ h => absurd h (by omega))
+  | n + 1, P, S, hn => sweep_step P S (fun P' S' h => sweeps n P' S' (by omega))
+
+theorem claims (P : List Nat) (S : List (Fin 2)) : Claims P S := sweeps _ P S (Nat.le_refl _)
+
+/-! ### The right sweep after a flip -/
+
+theorem flip_ok : ∀ (n : Nat) (R : List (Fin 2)), R.length ≤ n → ∀ (P : List Nat) (S : List (Fin 2)),
+    Good S.length (P.length + ones R) (ones R) → Settles (launch P S R)
+  | n, R, hn, P, S, hg => by
+    rcases split R with h | ⟨a, w, rfl⟩
+    · exact cycler _ R h
+    obtain ⟨k, rfl | rfl⟩ : ∃ k, a = 2 * k ∨ a = 2 * k + 1 := ⟨a / 2, by omega⟩
+    · rcases w with _ | ⟨x, w⟩
+      · apply turn1 (stk P S) k
+        exact (claims P S).1 _ ⟨k + 1, [], rfl⟩ (good_mono hg (by meas))
+      · rcases fin2 x with rfl | rfl
+        · apply turn (stk P S) w k
+          exact (claims P S).1 _ ⟨k + 1, w, rfl⟩ (good_mono hg (by meas))
+        · exact turn_halt _ _ _
+    · apply flip (stk P S) w k
+      match n, hn with
+      | n + 1, hn =>
+        exact flip_ok n (O :: w)
+          (by sz)
+          (k :: P) S (good_mono hg (by meas))
+      | 0, hn => exact absurd hn (by sz)
+
+/-! ### Every launch -/
+
+theorem launch_step (P : List Nat) (S R : List (Fin 2)) (hi : Inv P R)
+    (ih : ∀ P' S' R', Inv P' R' →
+      Lt3 S'.length (P'.length + ones R') (ones R') S.length (P.length + ones R) (ones R) →
+        Settles (launch P' S' R')) :
+    Settles (launch P S R) := by
+  rcases hi with ⟨rfl, k, w, rfl⟩ | ⟨_, a, w, rfl⟩
+  · rcases S with _ | ⟨x, S'⟩
+    · exact left_settles w k
+    · have hb : ∀ r, BPar r → Settles (.running sB (atL (x :: S') r)) := by
+        intro r hr
+        rcases fin2 x with rfl | rfl
+        · exact ih [] S' r (Or.inl ⟨rfl, hr⟩) (by meas)
+        · show Settles (.running sB ⟨S', I, r⟩)
+          refine settles_of_run 1 (stepB1 _ _) ?_
+          exact (claims [] S').2 (O :: r) (dpar_O hr)
+            (fun P S R hi hl => ih P S R hi (by meas))
+      rcases w with _ | ⟨y, w⟩
+      · exact turn1 _ k (hb _ ⟨k + 1, [], rfl⟩)
+      · rcases fin2 y with rfl | rfl
+        · exact turn _ w k (hb _ ⟨k + 1, w, rfl⟩)
+        · exact turn_halt _ _ _
+  · apply flip (stk P S) w a
+    exact flip_ok _ (O :: w) (Nat.le_refl _) (a :: P) S
+      (fun P' S' R' hi hl => ih P' S' R' hi (by meas))
+
+theorem strong (Q : Nat → Prop) (h : ∀ n, (∀ m, m < n → Q m) → Q n) : ∀ N n, n < N → Q n
+  | 0, _, hn => absurd hn (Nat.not_lt_zero _)
+  | N + 1, n, _ => h n (fun m hm => strong Q h N m (by omega))
+
+theorem lex3 (Q : Nat → Nat → Nat → Prop)
+    (h : ∀ s t u, (∀ s' t' u', Lt3 s' t' u' s t u → Q s' t' u') → Q s t u) (s t u : Nat) :
+    Q s t u :=
+  strong (fun s => ∀ t u, Q s t u) (fun s ihs t u =>
+    strong (fun t => ∀ u, Q s t u) (fun t iht u =>
+      strong (fun u => Q s t u) (fun u ihu =>
+        h s t u fun s' t' u' hl => by
+          rcases hl with hs | ⟨rfl, ht | ⟨rfl, hu⟩⟩
+          · exact ihs s' hs t' u'
+          · exact iht t' ht u'
+          · exact ihu u' hu) (u + 1) u (Nat.lt_succ_self u)) (t + 1) t (Nat.lt_succ_self t) u)
+    (s + 1) s (Nat.lt_succ_self s) t u
+
+/-- Every launch settles, by induction on `(|S|, K + N, N)`. -/
+theorem launch_all (P : List Nat) (S R : List (Fin 2)) (hi : Inv P R) :
+    Settles (launch P S R) :=
+  lex3 (fun s t u => ∀ P S R, S.length = s → P.length + ones R = t → ones R = u → Inv P R →
+      Settles (launch P S R))
+    (fun _ _ _ ih P S R hs ht hu hi => launch_step P S R hi
+      (fun P' S' R' hi' hl => ih _ _ _ (by rw [← hs, ← ht, ← hu]; exact hl) P' S' R' rfl rfl rfl hi'))
+    _ _ _ P S R rfl rfl rfl hi
+
+/-- The right kind of exempt configuration settles. -/
+theorem rightHalf : RightHalf := fun L =>
+  settles_of_run 1 (run_start _)
+    ((claims [] (I :: O :: I :: L)).1 [I] ⟨0, [], rfl⟩
+      (fun P S R hi _ => launch_all P S R hi))
+
+/-- Every configuration in a class of `machineExempt` halts or enters the closed set. -/
+theorem exempt_settles (q : Fin 4) (t : Tape 2)
     (h : (machineClosed.mark machineExempt).inN q t = true) : Settles (.running q t) := by
   rw [Mitm.mark_inN] at h
   obtain ⟨hL, hR', hdL, hdR, _, _⟩ := machineClosed.wellFormed_spec 2 hwf
@@ -335,31 +773,28 @@ theorem exempt_settles (hR : RightHalf) (q : Fin 4) (t : Tape 2)
         ⟨rfl, blank_of_classL l ha, SameCells.refl _⟩ (left_settles w k)
     · obtain ⟨L, rfl⟩ := left_shape l ha
       exact settles_same (t' := ⟨I :: O :: I :: L, O, []⟩)
-        ⟨rfl, SameCells.refl _, blank_of_classR r hb⟩ (hR L)
+        ⟨rfl, SameCells.refl _, blank_of_classR r hb⟩ (rightHalf L)
 
-/-! ## The result, given the right kind -/
+/-! ## The result -/
 
-/-- Run the machine until it halts or enters `machineClosed`, and say which. The proof argument
-    is a `Prop`; the function computed is the same for every proof. -/
-def decider (hR : RightHalf) : Fin 4 → Tape 2 → Bool :=
+/-- Run the machine until it halts or enters `machineClosed`, and say which. -/
+def decider : Fin 4 → Tape 2 → Bool :=
   Rank.decideOfReaches machineClosed machine
-    (Rank.reaches_of_check_exempt machineClosed_check machineRank_check (exempt_settles hR))
+    (Rank.reaches_of_check_exempt machineClosed_check machineRank_check exempt_settles)
 
-/-- Given `RightHalf`, `1LB---_0RC0LD_1RB1RA_0LB0LC` halts from a configuration exactly when
-    `decider` says so. -/
-theorem decided_table_of_rightHalf (hR : RightHalf) : MachineDecidedBy machine (decider hR) :=
-  machineDecidedBy_of_rank_exempt machineClosed_check machineRank_check (exempt_settles hR)
+/-- `1LB---_0RC0LD_1RB1RA_0LB0LC` halts from a configuration exactly when `decider` says so. -/
+theorem decided_table : MachineDecidedBy machine decider :=
+  machineDecidedBy_of_rank_exempt machineClosed_check machineRank_check exempt_settles
 
 /-- `machine` is the table of code 4,113,732,389, the hole's code in
     `decidability/data/4x2-holes.tsv`. -/
 theorem code_eq : machine.code = 4113732389 := by decide +kernel
 
 /-- The same theorem for the machine of the hole's code. -/
-theorem decided_of_rightHalf (hR : RightHalf) :
-    MachineDecidedBy (TM.ofCode 4 2 4113732389) (decider hR) := by
+theorem decided : MachineDecidedBy (TM.ofCode 4 2 4113732389) decider := by
   rw [← code_eq, TM.ofCode_code]
-  exact decided_table_of_rightHalf hR
+  exact decided_table
 
 end Decidability.M4N2.Seas.S2
 
-#print axioms Decidability.M4N2.Seas.S2.decided_of_rightHalf
+#print axioms Decidability.M4N2.Seas.S2.decided

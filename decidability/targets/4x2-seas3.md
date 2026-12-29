@@ -75,3 +75,33 @@ blank and the sweep reaching the bottom `D_0` in δ, which D-launches one cell f
 popped `k ≥ 2` defects for `k/2 − 1` strays, so `K + N` falls. Reaching blank `S` otherwise is
 a B-launch on a blank left word, with every mark at odd offset: the left half.
 
+
+The stack model (`s2c_stack.py`) agrees with `s2c_abs.py` on every outcome, and the measure
+falls strictly at every launch-to-launch step, on every `L` to 14 cells and 30,000 random `L`
+of 5-80 cells (39,937 cycler, 17,532 left half, 5,298 halt; 0 mismatches, 0 failures) [ran].
+
+### 3. S2 closed in Lean [lean]
+
+`rightHalf : RightHalf` in `lean/Decidability/M4N2/Seas/S2.lean`, so the module now states
+`decided : MachineDecidedBy (TM.ofCode 4 2 4113732389) decider`, as S4 does, and has a row in
+`4x2-seas-proved.tsv`. `lake build SeasBatch` under the heavy-build lock: S2 built in 5.3 s
+(whole batch 5.6 s wall, peak RSS 1.5 GB), axioms `[propext, Quot.sound]` for S1, S2, S4.
+
+The proof is §2 made exact, with no positions:
+- A launch is `B ⟨stk P S, 0, R⟩`, `stk` the defects on the junk; the left sweep's phases are
+  `beta`/`delta`, `B`/`D` reading `stk P S` through `atL` (head on its first cell, blank if
+  empty). Seven step lemmas, all `rfl` (some after `cases` on the left list): `B` on 1, `D` on
+  0, `D` on `1 1` (4 steps, a stray), `D` on `1 0` (2 steps, a launch), `B` on `1 0`, `B` on a
+  defect `1 1 0` (3 steps, a launch), the flip (5 steps).
+- Parity replaces positions: in phase `B` the right half-tape is `0^(2k) 1 …` (`BPar`), in
+  phase `D` it is `0^(2k+1) 1 …` (`DPar`); `Inv`: a launch with an empty stack has `BPar`, one
+  with a stack has `DPar` (so it flips).
+- The measure is carried as two hypotheses: `Good s t u` (every launch `≤lex (s, t, u)` with
+  `Inv` settles) for phase `B`, `GoodT s t` (every launch with `|S| < s`, or `|S| = s` and
+  `K + N ≤ t`) for phase `D`, since a `D`-pop trades a defect for a stray and raises `N`.
+  `Claims P S` (both phases settle, given those) is proved by one induction on `|stk P S|`
+  (`sweep_step`), the flips by induction on the right half-tape (`flip_ok`), and `launch_all` by
+  a three-level strong induction (`lex3`).
+- `omega` proves goals containing `∧` with `Classical.choice`; `le3_of`/`lt3_of`/`ltT_of` split
+  the lexicographic goals into implications first (the `meas` macro), which keeps the axioms to
+  `[propext, Quot.sound]`.
