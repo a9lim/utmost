@@ -187,7 +187,13 @@ Nothing yet.
   `2^i` weights, which the SAT shapes can't hold and which the LP over
   `counters3/t21b.py`'s features (complement values in both alignments,
   reset at a `01`/`10` pair) did not find either (10x24 sides, 228 needed
-  left, none strict).
+  left, none strict). Larger SAT shapes (`2:4,3:4,4:2`, 8x10^7 conflicts)
+  find nothing more. The slack LP (`diag.py t21b 1 1`) blames the sets at
+  the left blank (`D:[0]001 -> A:[0]1001`, `C:[0]001 -> D:[0]0001`) and,
+  among the non-targets, the start of a left pass (`A:11[0]101011 ->
+  B:1[1]1010011`) and `B0 -> C` after a turn (`B:1[0]001 -> C:10[0]1001`):
+  the class of `B` on a 0 can't tell whether the 1s to its left belong to
+  the counter.
 - **Next, I think:** build the T21 level by hand, as `t10hand.py` does for
   T10 (an explicit W per class, checked with `lplevels.fall`), with the mode
   bit on `B` reading a 0 counted as scan mode (the turns are `D -> B` and
