@@ -128,7 +128,8 @@ A *phase* runs from an `A` visit where the nearest barrier changes to the next s
 Let `E0` be the end of the tape (one past the last 1) at the phase's first `A` visit. In
 every phase seen, every left-turn cell (the cell the turn makes 1, i.e. `B` reading 0 with a 0
 on its left) lies left of `E0`: 2,246,001 turns over 1,000,000 starts of span up to 60 in
-any state and head position, uniform and run-structured (`zz/pmax3.c`; the largest is
+any state and head position, uniform and run-structured, and 1,787,300 more over 300,000
+starts of span up to 120 (`zz/pmax3.c`; the largest is
 `E0 - 1`, only on cycles that end in the right escape).
 
 With §4 this would finish T23: within a phase the first difference of a cycle is a left-turn
