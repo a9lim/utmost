@@ -233,3 +233,28 @@ counts up to 8: 0 failures (scratch `m3mu.py`).
 
 The base is marked by the learnt closed set except `[2]` with fewer than two blocks, which two
 more steps (four bounces) settle.
+
+### 2.5 Lean [lean]
+
+`lean/Decidability/M4N2/Bouncers/B3.lean` (810 lines), in `BouncersBatch`. The emitted block is
+the rank over the closed set learnt from the block sides `b1.1.2` (44 x 35, eight levels,
+133 KB; `bdom.py sides b1.1.2`, reproduced byte for byte), not the plain learnt set (39 x 32,
+twelve levels): it compiles in 63 s at 8.0 GB against 100 s at 11.6 GB. Under the lock,
+`lake build Decidability.M4N2.Bouncers.B3`: 15 jobs, 51 s, peak RSS 8.1 GB, axioms
+`[propext, Quot.sound]`, no warnings.
+
+- Cells: `A`'s left moves, `B0`'s zigzag (`zzs`), `D`'s turn, the right sweep's wiggles
+  (`unit`, `rsw` over units `1^k 1 0`), then `lsA`, the bounce in counts by cases on the
+  second and third counts, recursing through pieces. `cf_step` is one bounce from `C` at the
+  frontier on `1 tw X` with `pe X` false.
+- Measure: `sg_f`, `sg_h`, `tk_f`, `mu_one` (head 1), `mu_D` (head `k ≠ 1`, outside `[0]`, `[2]`).
+  No stripping is needed: both bounds hold for any tail, so `cf_main` is a strong induction on
+  `mu Z` for `C` at the frontier on `1 tw (blocks n ++ Z)`, every `n` at once, and a step's new
+  block goes into `n` (`blocks_add`, `f3_blocks`).
+- Base by class sets, one `decide +kernel` over `Fin 44` (`cls_check`): pieces then nothing
+  `{0, 11, 17, 22, 35}` (`inQ` closed under a 0 in front), blocks then `[0]` `{1, 26}`, blocks
+  then `[1,0,1,1,0,1,2]` `{41}`. `[2]` behind one block or none takes two and four bounces by
+  `cf_some` to two blocks.
+- Pitfall seen: `exact` of a `cls_check` projection whose class argument is `_` timed out at
+  `whnf` (Lean unfolding `classL (tw (blocks (n + 2) ++ [2]))`); stating the class set for the
+  literal tail `blocks n ++ [1,0,1,1,0,1,2]` and rewriting by `blocks_add` fixed it.
