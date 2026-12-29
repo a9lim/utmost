@@ -250,3 +250,31 @@ b = `--L 0=3.3,1=1.1 --R 0=1.1,1=3.3`, c = `0=1.1,1=0.3` both sides (#37's), d =
 
 #28 is #34's sibling (`C0 1RA` for `1RD`) and, like it, the nearest (15). No hand reading of
 these ten.
+
+## growing2 lane (2026-12-29)
+
+Targets: #34 `---1LB_1LC1RD_1RD0LD_1LA0RB`, its siblings #28 `---1LB_1LC1RD_1RA0LD_1LA0RB` and
+#23 `---0LB_1LC1RD_1RD1LD_1LA0RB`, and #29 `---0LB_1RC0LD_0RB1RB_1LB0LA`. Scratch tools in
+`/private/tmp/claude-501/s/108434598446/scratchpad/g2/` until they earn a place under
+`../docket4x2/growing/`.
+
+### 12. #34: the two modes [hand, ran]
+
+Reading the table as macros (checked against the simulator step by step):
+
+- **Rightward**, states `B'` (left neighbour always 0) and `D'` (left neighbour always 1):
+  `B'` on 1 → `D'`; `D'` on 1 writes 0 → `B'`; `B'` on 0 flips the 0 behind it to 1 and goes
+  on as `B'` (3 steps, `0[0] → 10`); `D'` on 0 writes 1 and turns: `A` keeps the 1 behind, `B`
+  two cells back moves left. So a right pass reads tokens `11` and `0` and stops at the first
+  odd 1-run; its output has no `00` (`11 → 10`, `0` lengthens the last 1-run by one).
+  `B'` at the right end is the cycler (closed); `D'` at the right end is the frontier `D`.
+- **Leftward**, states `B C D A` reading `0 1 0 1` (right to left) and writing `1 0 1 1`, so
+  `1010 → 1101` in tape order. `A` on 0 halts. Every turn right (`B` on 1, `C` on 0, `D` on 1,
+  and `B`, `C` at the left end) leaves `1 0` and `B'` two cells on, which then reads a 1.
+- Left-end visits `B:[0]w` take the form `B:[0] 1^2 0 (1^6 0)^k X` after the first one or two,
+  with the prefix inert: the right pass crosses it as tokens and a zigzag of left turns 7 cells
+  apart restores it. The visit map on `X` (`vmap.py`): `1^3 0 1^a Y → 1^(a+6) Y`,
+  `1^9 0 … → halt`, `1^15 0 1^3 → (k+1) 1^3 0 1^3 0 1^6`, `1^3 0^2 1 → (k+1) 1`, even 1-runs
+  at the end close, odd ones go to the right frontier.
+- Across consecutive exempt visits the number of `00` in the word never rose (7,883 pairs over
+  every word to 11 cells), and it fell in a third of them. Zeros, length, odd runs all rise.
