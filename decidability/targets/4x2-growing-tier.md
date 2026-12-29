@@ -237,3 +237,36 @@ finite if every visit with `d = 0` is followed by settling. Data to 15 cells (`t
 such `R'` settles with no further visit; `d = 0` later in a chain (88 times) only after
 `001 Y -> Y` hands such a `Y` on. `00000 1 0000 1 Y` settles for all 2,047 `Y` to 10 cells
 (`t24/sb.py`).
+
+### 6.3 Excursions: the visit as returns from the right [hand, ran]
+
+Call an **excursion** `SW(x)` the walk from `C` on a 0 at `x` with `x - 1` blank, until `C`
+first lands left of `x`. It never writes left of `x`, it reads left of `x` only at its return,
+and it ends (by §6.2's potential, the head staying in `[x - 2, b + 1]`) in a halt, the closed
+set, or one of three returns, all decided by the last step `C1` at some `x' >= x` (`y` the
+nearest 1 left of `x'`):
+
+- **b**: `y = x`, so `x` moves to `x + 1` and `C` goes to `x - 2`. The tape from `x` reads
+  `0 1 0`.
+- **a**: `y = x + 1` with `x` blank, so `C` goes to `x - 1` (a 0); it writes `x - 1` and starts
+  `SW(x + 1)` on `0 1 0 ...` (the moved 1 is eaten first). The tape from `x` reads `0 0 1 0`.
+- **c**: `y < x` (the carry crosses into the left context), and `x .. x'` are blank.
+
+`t24/sw.py` tabulates it: up to 12 cells, the return type and the rewritten cells depend only on
+the prefix `Q` read (91 distinct `Q`), so `SW` is a prefix rewrite (`Q X -> out(Q) X`), with
+`b`-outputs starting `0 1 0`, `a`-outputs `0 0 1 0`, `c`-outputs `0 0 0` or `0 0 1`. Its first
+token gives a recursion with a context (the cells just left of the inner start):
+`SW(0 0 W) = ` write, then `SW` two cells on with context `0 1`, whose `b` becomes the outer `c`
+and whose `c` becomes the outer `b`; `SW(0 1 W) = ` eat, then `SW` one cell on with context `0`,
+whose `b` becomes the outer `a`. An inner `a` pushes `0 1` onto the context. So the contexts are
+a stack (`0 1^j` after `j` returns `a`), and I found no finite closed form for `SW` itself.
+
+**The visit is `SW(s)`** from the first pass's arrival at the end of the blocks, with the blocks
+as context. Its return **b** lands `C` on the last block's top 1 at `s - 2` in phase, and the
+cascade through every block gives the next visit with `d >= 1` (`s - 2 .. s + 2` become
+`0 0 0 1 0`). Returns **a** and **c** change the last block (`1 0 0 1 1 | 0` and
+`1 1 0 0 1 | 0`, then `SW(s + 1)`), and a later return can delete its top 1 at `s - 2`
+(from `1 0 0 1 1 | 0` a return `c` does: `y = s - 1`, `y - 1 = s - 2`). That is the only way
+to `d = 0`: the next visit then comes from a cascade with `y = s - 5`, and `R'` starts with the
+blanks up to that step's `x'` (in the data, `00000 1 0000 1`). In the visit chains the wall
+cells left of `s` take only 35 distinct states up to 14 free cells (`t24/wallaut2.py`).
