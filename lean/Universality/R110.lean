@@ -41,10 +41,19 @@ the marked row ended `1 0 1` (`H4.halts_iff`, same statement).
 automaton side: a computable encoding of every binary Turing machine with
 its input as such a word, with `M` halting iff some later row satisfies
 `E`. `H6.witness` and `H4.witness` turn `Universal ends101` into a
-`UniformUTMWitness` at `(6, 3)` and at `(4, 4)`. Whether Rule 110 has such an encoding is open;
-`universality/rule110-halt.md` has what is known about it and why `ends101`
-is the event (a wall ends `1 0 1` exactly when it has left the period-3
-wall class, which it cannot re-enter).
+`UniformUTMWitness` at `(6, 3)` and at `(4, 4)`. `ends101` is the event
+because a wall ends `1 0 1` exactly when it has left the period-3 wall class,
+which it cannot re-enter (`universality/rule110-halt.md`).
+
+`Universal ends101` has no inhabitant, so both witnesses are vacuous: no
+finite row keeps its wall in the period-3 class for ever, every valid row
+eventually ends `1 0 1`, and `H6` and `H4` halt on every valid word
+(`universality/rule110-engine.md` §1, a hand proof with exhaustive checks,
+not yet in Lean). A period-3 wall drags the period-9 background left at
+speed 1, the same speed as the left front, whose depths are eventually
+periodic with power-of-two periods, while the background read along the
+front has period 9 and is not constant. The simulation theorems
+(`F.simulates`, `H6.halts_iff`, `H4.halts_iff`) stand on their own.
 -/
 
 namespace Utmost

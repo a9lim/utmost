@@ -596,11 +596,19 @@ Logs: [`decidability/targets/4x2-structure.md`](../decidability/targets/4x2-stru
   eight single-halt variants are all decided by the class run.
 - **Rule 110 from finite rows, 2026-12-28 ([`rule110-cook.md`](../universality/rule110-cook.md), [`rule110-left.md`](../universality/rule110-left.md), [`rule110-wall.md`](../universality/rule110-wall.md), [`rule110-halt.md`](../universality/rule110-halt.md)):**
   Whether Rule 110 is universal from a finite row on a 0 background is
-  open (esolangs W110, Cook 2004, 2009). If it is, with the halt shown as a
-  row ending `1 0 1` at a period-3 wall, `Universality/R110.lean` gives
-  `UniformUTMWitness`es at `(6, 3)` (`R110H6`) and `(4, 4)` (`R110H4`),
-  13 moves and a halt each, computable on `propext`, `Quot.sound`, from one
-  hypothesis `R110.Universal ends101`; `R110F` is proved exact. Cook's
+  open (esolangs W110, Cook 2004, 2009). `Universality/R110.lean` proves
+  `R110F` exact and gives halting tables at `(6, 3)` (`R110H6`) and `(4, 4)`
+  (`R110H4`), 13 moves and a halt each, whose witnesses rest on the
+  hypothesis `R110.Universal ends101` (halting shown as a row ending `1 0 1`
+  at a period-3 wall). That hypothesis is false
+  ([`rule110-engine.md`](../universality/rule110-engine.md) §1, by hand with
+  exhaustive checks, rechecked by brute force): a period-3 wall drags the
+  period-9 background left at speed 1, the left front's depths are
+  eventually periodic with power-of-two periods, and the background read
+  along the front has period 9, so no finite row keeps its wall period-3
+  for ever and both tables halt on every valid word. The cheapest detector
+  left, on an ether-class wall, is `(8, 3)`: Rule 110 from finite rows moves
+  an open cell only with a new halting detector, whatever else exists. Cook's
   weak construction needs a table stream from the right and ossifiers from
   the left. The right edge (the fixed rightmost 1) settles to a passive
   period-7 wall, nothing moving right crosses the tape's `C`s, and the
