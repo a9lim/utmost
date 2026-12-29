@@ -178,7 +178,7 @@ the side of the narrowest exemption (a pattern ending `[0]` is a right frontier,
   frontier visits reaches a fixed window `[z, z + L]` at the heavy end while the run stays on
   the heavy end's far side of `z`: each such pass spends a step in the window, so there are at
   most `bound C L` of them (`low_le`). For the `Cond` ones among them (#7, #8, #12, #14, #22,
-  #25, #26, #44, #63, #65 on the left; #10, #11, #18, #19, #21, #24, #29, #33, #38, #40, #42,
+  #25, #26, #44, #63, #65 on the left; #10, #11, #15, #18, #19, #21, #24, #29, #33, #38, #40, #42,
   #54, #56 on the right) the heavy end's far side is fixed by `Cond` itself, as in §6's first
   bullet.
 - **Potential only on the frontier's side, the #5 shape (6):** #5, #27, #43, #48, #49, #57.
