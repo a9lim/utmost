@@ -174,6 +174,22 @@ either way.
   20 rule families. A proof needs a pass lemma over `(1 | 011)*`, a walk lemma over the
   rewritten blocks, and the inner bounces. That is about two S1-sized pieces.
 
+A potential for #3 [hand, ran]. Read the tape as a binary fraction with the most significant
+digit on the left, `V = sum c_i 2^-i`, and give D a pending carry of `2^-p` at its position
+`p`, so `Phi = V + [state D] 2^-p`. D's sweep is then a binary increment: `D1` (1 to 0, left)
+and `D0` (0 to 1, into A) leave `Phi` fixed, as do `A1`, `B0` and `C1`. `C0` and `B1` raise
+`Phi` by `2^-p`. A run of the other steps is `D* A B C*` and ends at a `C0`, the frontier or a
+halt. So within one segment, between two visits (the region is fixed then: the left end halts D
+and A and turns B), `Phi` bounds the run with no block language at all. 436,422 random steps from
+random configurations in every state agree, with `Phi` exact in rationals. It does not bound the
+visits: each visit moves the frontier one cell right, and the rises shrink with it.
+
+So what a proof of #3 needs is the visit map itself. Exhaustively over 15 free cells, 16,384
+words, there are at most 2 visits; 8 words reach 2. Every visit after the first has `c1 = c2 = 1`
+(the segment enters the visit as `C0` at `F-1`, then `B1` at `F`). The open step is a regular
+description of the words that come back, together with the fact that their images do not come
+back again.
+
 **#2 `1LB---_1RC0LD_1LD0RD_1LA0RC`, `C:.*[0] D:.*1[0]`** (first pass; the regrown
 `C:.*000100[0]` leaves the same structure).
 - `D:.*1[0]` halts in two steps.
