@@ -71,8 +71,8 @@ gun frame it is the cursor that would serialize the payload. In Cook's
 layout it is the table gun on the unpowered right. In the swapped layout
 it is the blank-maker at the tape's end; the tape locks onto any gun to
 its left and joins the frozen payload. In a table loop it is the
-turnaround at the back. The near side comes free: a left-mover reaching
-the power stream absorbs `A`s, and the hole runs right at `2/3`. Every
+turnaround at the back. The near side is cheap **[hand]**: a left-mover
+reaching the power stream absorbs `A`s, and the hole runs right at `2/3`. Every
 persistent driven structure found emits nothing leftward: the eaters `E3`,
 `E5`, `E8`, `F4`, the `C2`-loop plugs (no right-mover either when hit from
 the right, `reflect_survey.py`), locked escorts. A passive stationary
@@ -90,9 +90,13 @@ and composite movers in the gun frame.
   structure to its right: single `A`s (class `k = 2`, one per 107 steps at
   a fixed cell) instead of `A^5` objects, and `Ebar`s sent left (Cook's
   invisibles) lock onto it instead of meeting a raw stream. The cost: no
-  `C` survives in its stream (each becomes an escort and leaves with the
-  gun), so a `C` tape there is eaten from its left end, and the region
-  can't be plugged by a single `C` (eventD lane: 882 of 882 lit). A
+  `C` survives in its stream: six `C2`s 101 cells apart, 400 behind the
+  gun, are three locked escorts by step 6,000 and stay so to 60,000
+  (`gunarr.py 60000 6000 0:400:C2 0:42:C2 ...`) **[ran]**, so a `C` tape
+  there is eaten and carried off, and the region can't be plugged by a
+  single `C` (eventD lane: 882 of 882 lit). The invisibles locking is
+  **[hand]** from the escort runs (every `Ebar` placed behind the gun
+  locked). A
   gun-powered halt channel needs a plug for the gun's stream, which no
   single `C` gives.
 - *The obstruction-shaped statement that holds*: a finite row's program
@@ -212,3 +216,7 @@ and composite movers in the gun frame.
   above (`C`, `F`, `D`, `E^n` all turned into `Ebar`s by `A`s), every
   single glider in the gun's stream either locks, becomes `Ebar`s that
   lock, or dies.
+- **A `C` tape in the gun's stream is carried off [ran]** (`gunarr.py
+  60000 6000 0:400:C2 0:42:C2 0:42:C2 0:42:C2 0:42:C2 0:42:C2`): six `C2`s
+  become three locked escorts by step 6,000 (at 776, 1,140, 1,327 from the
+  gun at step 60,000).
