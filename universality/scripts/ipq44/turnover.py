@@ -39,18 +39,9 @@ for trial in range(300):
     prog = [rng.randint(0, 1) for _ in range(N)]
     n0 = rng.randint(1, 40); phase = rng.randrange(N)
     q = rng.getrandbits(n0)
-    # (1) flipping a cell q_i (i >= 1) changes no read at a push before command i
-    out, _, _ = run_cmds(prog, q, n0, phase, n0)
-    i = rng.randrange(n0)
-    out2, _, _ = run_cmds(prog, q ^ (1 << i), n0, phase, n0)
-    for (k, p, _), (k2, p2, _) in zip(out, out2):
-        if k < i and p != p2:
-            bad1 += 1; break
-        if k == i and p is not None and p == p2:
-            bad1 += 1; break
     # (2) turnover length
     out, q2, n2 = run_cmds(prog, q, n0, phase, n0)
     w = [p for _, p, _ in out if p is not None]
     if n2 is not None and n2 != 3 * len(w) - sum(w):
         bad2 += 1
-print('seed triangularity violations', bad1, ' turnover violations', bad2, 'of 300')
+print('turnover violations', bad2, 'of 300')

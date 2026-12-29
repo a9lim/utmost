@@ -229,3 +229,63 @@ periodic windows of section 4, whose futures are finite-state.
   halting set; in window coordinates the fat sets look like preimages of a
   hash.
 
+### 6. A second read (Gemini, thread `ipq44-core`) and what was re-checked
+
+Given sections 1 to 5 as a brief, `neon` pushed on both halves and leaned
+about 85/15 against universality (up from 60/40 before this lane). Its
+points, with what was re-run here:
+
+- **Invisible cells are erased in one turnover [ran here].** Every initial
+  cell sits at back-degree at least `n'` after the window, so all `2^d`
+  queues with the same window give the *same* queue after it (5,843
+  windows on 150 random programs, no exception). So `(phi, n, w)` fixes not
+  only the future reads but the next queue itself.
+- **Balanced defects [ran here; idea from Gemini].** Swapping an adjacent
+  `01 <-> 10` keeps `|w|` and `n'`, so it avoids the dislocation of a single
+  flip, and the difference of the two series is exactly `z/(1+z)^2`,
+  independent of the background; inside a push block it is unlit while its
+  clock is a binary submask of a constant, so with Lucas-friendly block
+  lengths it can pass unseen. It still does not make a glider: either it
+  dies unread (an exact zero) or it avalanches at its first lit read. Here:
+  on `PPPDDDDD`'s fixed point (20 swaps) the next window changed in 0.36 to
+  0.57 of its reads, none zero; on `DDDDDDDPDPDPDPPP` and `P^12 D^20` (30
+  each) median 0.45 and 0.43, with 1 and 2 exact zeros. Gemini saw the same
+  split on seven `K = 8, 9` power-of-two block programs (`P^96 D^160`,
+  `(P^16 D^24)^6 P^16`, `P^64 D^64 P^32 D^96`, ...), single-flip avalanche
+  0.46 to 0.51 there.
+- **No growing periodic motif, for any program [read; the `0^m` case
+  re-derived here by hand].** For a motif `rho` of `m` reads with any
+  deletes between pushes, `U_i = S_i/(1+z)` is purely periodic of period
+  `L` with `U_i[L-1] = U_i[L-2] = 0`, which walls off upward crossings of
+  multiples of `L`; a growing motif exists iff a greedy walk from `[]`
+  climbs past `L`. For `0^m` (`U = 1110100`, reads 0 only at `n = 4, 6, 0
+  mod 7`): from a push height in `{4, 6, 7}` a 0-push lands on `6, 8, 9`,
+  and reaching height 11 needs a push from 9 or 10, which read 1, so the
+  all-zero motif can never grow, under any program. Gemini's exhaustive
+  check of all motifs with `m <= 8` (8 with `L > 2^17` skipped) and 1,800+
+  random longer ones found no climbing motif, which matches sections 4's
+  surveys. Draining rays meet no such wall (deletes jump down), and exist
+  when `L` divides the drop.
+- **The entropy horizon [ran here in part].** A seed of `p` reads can buy
+  low-density windows for about `1 / (1 - H(mu_b))` turnovers (12 for
+  `P = 6, D = 10`; 84 when `P / 2^K = 0.39`), and exhaustive seeds do reach
+  determined windows with no 1 at all (`second.py` here at `n` 20 to 34;
+  Gemini: `|w'| = 0` and 529 seeds growing on both turnovers 2 and 3 at
+  `n = 40`). So no bound on one determined window, and no potential over a
+  short horizon, can exclude divergence: a proof would have to span more
+  than that many turnovers or find a global algebraic obstruction.
+- **No drift-neutral program:** `2.5 P = 2^K` has no integer solution, so
+  every program drains or grows under random reads.
+- **Literature [read, as Gemini reported it].** No precedent for this
+  exact system. Closest: clock-controlled and self-shrinking LFSRs
+  (Coppersmith, Krawczyk and Mansour, CRYPTO 1993; Meier and Staffelbach,
+  EUROCRYPT 1994; Fuster-Sabater and de la Guia-Martinez,
+  <https://arxiv.org/abs/1005.2280>), where a linear core with
+  data-dependent clocking is exactly what makes a stream cipher look
+  random; meta-automatic sequences (Campbell and Cloitre,
+  <https://arxiv.org/abs/2602.23395>); De Mol, "Tag systems and
+  Collatz-like functions", TCS 390 (2008). The stream-cipher analogy fits
+  section 5: the system is a linear filter (Pascal mod 2) clocked by its
+  own output, and its hash behaviour is the designed property of that
+  class of generators.
+
