@@ -75,8 +75,8 @@ exempt sets in `Utmost/Exempt.lean` and finite-state descent in
 
 `(4, 2)` is the one open cell in the gap with no known Collatz-like machine.
 `Decidability.M4N2.ByCore.decidedBy_of_holes` decides it in Lean except on
-282 listed tables. Kernel-checked batches have closed 207 of those since,
-and 75 are left (`data/4x2-holes-left.tsv`). The current state of each kind
+282 listed tables. Kernel-checked batches have closed 208 of those since,
+and 74 are left (`data/4x2-holes-left.tsv`). The current state of each kind
 of hole is in [`docs/STATUS.md`](../docs/STATUS.md).
 
 The notes in [`targets/`](targets/), in the order the work went:
@@ -159,8 +159,11 @@ The notes in [`targets/`](targets/), in the order the work went:
     [`4x2-few2.md`](targets/4x2-few2.md),
     [`4x2-family2.md`](targets/4x2-family2.md),
     [`4x2-bouncers4.md`](targets/4x2-bouncers4.md),
-    [`4x2-growing.md`](targets/4x2-growing.md) and
-    [`4x2-zigzags.md`](targets/4x2-zigzags.md).
+    [`4x2-growing.md`](targets/4x2-growing.md),
+    [`4x2-zigzags.md`](targets/4x2-zigzags.md),
+    [`4x2-gliders2.md`](targets/4x2-gliders2.md),
+    [`4x2-few6.md`](targets/4x2-few6.md) and
+    [`4x2-block-bouncers.md`](targets/4x2-block-bouncers.md).
 
 ## `3x+1` machines in the gap (`lean/Decidability/Collatz/`)
 
