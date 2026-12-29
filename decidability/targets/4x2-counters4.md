@@ -334,3 +334,55 @@ Scripts in `../docket4x2/counters6/`.
   maximal run of 1s (empty, a lone 1 = a *zone*, or two or more = a wall to be), a separator 0,
   a digit `d`, a check `e`. A sweep clears digits 1 (a check 1 under one halts) and sets the first
   digit 0; zones are skipped.
+- **One increment from the wall** carries through digits 1 and sets the first digit 0, at unit
+  `u_k`. The walk back eats every zone of `u_2 .. u_{k-1}`: a zone at `p` is cleared and `p + 3`
+  set, which is the next unit's zone cell, so the zone moves up one unit and every digit keeps its
+  cell. A zone moved onto a unit that already had one makes a wall to be.
+- **Zone value.** Read each zone's unit as the low digit of a binary number made of the digits
+  from that unit up (`U_z`). A carry that reaches a zone halves it, `U -> (U + 1) / 2` for odd
+  `U`; `U = 1` is fixed (the sentinel `101` at the top).
+- **The shift and the climber.** When the carry reaches a zone sitting on a digit 0 (`j = k`)
+  the parse shifts by one cell, and the shifted sweep reads zones and separators as digits.
+  Repeated, it becomes the climber `K(x)`: `A` at `x`, `x - 1 = x + 1 = 1`, `x - 2 = 0`; one
+  8-step round (`A0 A1 B0 C1 D0 B1 B0 C0`) clears `x - 1`, sets `x + 3` and leaves `K(x + 2)`.
+  It never walks back to the wall. Into blank it is the evctr2 cycler; meeting a 1 at `x + 2` it
+  makes a wall, at `x + 3` it carries into it (a merge) and the walk returns to the counter.
+
+### 2. Macro potentials at wall moments [ran]
+
+`B` on the wall's first cell, same wall: a potential must drop from one such moment to the next.
+Tested on 3,000 structured starts (counters with zones, separators and checks perturbed) and
+5,000 random ones behind a wall.
+
+| key (lexicographic) | structured failures | random |
+|---|---|---|
+| (zones, Σ U, Σ (top − j_z), complement below lowest zone) | 1 | - |
+| (Σ U, D, C1) | 3 | 2 |
+| (zones, Σ U + D, C1) | 1 | 0 |
+| full counter complement | 11 of 85 | - |
+| zones + bombs on top | fails: bombs are made | - |
+
+Every failure is a climber or a shifted sweep meeting a misaligned 1 (a zone or a check bit).
+Wall changes (543 of the 5,000 runs) need a level above all of these; the number of 1s right of
+the wall fell at all 33 inspected, but is not monotone between them.
+
+### 3. An LP over wall-parse features [ran, fails]
+
+`f6.py` gives side automata that run the wall parse: the left one tracks the phase (`BL U Z W DG
+C0 C1 E`, 28 states at window 3) with `Pt` (2^digits since the wall, minus 1), `Q`, `Nz`, `P1t`;
+the right one (seen flag and window, 9 states) carries per-phase features `V` (Horner value of
+the digits), `S` (Σ U over zones), `N` (zones), `CV` (complement of the digits up to the last 1,
+cut at the first zone or wall) and `PZt`. Both are checked against direct evaluation (0
+mismatches on 3,000 random tapes). `t10run.py` runs the sweep over their product with the
+evctr2 closed set (32 levels, 630 needed left at windows 3/3), then a masked LP (each class only
+sees the phases its left state allows) over the real transitions of sample runs.
+
+- 100 structured runs: 125 of 727 live transitions needed, the LP makes 14 strict, then none.
+  Zone-only starts: 134 needed, 8 strict.
+- Even `B:[1]1000000001` (a 3-digit counter under a bomb, halts at step 76) does not rank.
+  A hand level `2 (Pt + 1) CV_h` (+ walk terms) is right as a number but fails the entrywise
+  check: setting a digit 0 under a check 1 compares `CV_C0` with `CV_C1` of the same suffix
+  (true, `CV_C0 >= CV_C1`, but different features). Entrywise checks need a feature basis in
+  which every such comparison is coefficientwise, here `CV_C1` and `CV_C0 - CV_C1` (=
+  `[check = 1] CV_E`). Each write changes how the rest of the tape parses, so each write gives
+  comparisons like this one between phases.
