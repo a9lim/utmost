@@ -210,3 +210,16 @@ and the rest into `R` forms with a different `j` (a `V` that starts `110` is one
 `R`). The walls alternate `1^7` and `1110111`, as the garbage lane saw. The rules' left sides
 grow with the junk, so the map is an infinite family not yet written down; that, and the
 cycler's membership in the closed set, is what a proof needs.
+
+### 5. What carries to other `hE` holes [ran, hand]
+
+- **Narrow the exempt pattern before proving anything.** `--exempt` takes any regular set, and the
+  rank often survives a much smaller one than a whole frontier: S4 needs only `B:.*01[0]` (one
+  state, one shape nearest the head), S2's left half only `B:[0](00)*1.*`. Each narrowing makes
+  `hE` a statement about one frontier map on one shape, and it costs a few seconds to try.
+- **A hand closed set keeps the kernel light.** S1's learnt set gave a 338 KB rank the kernel could
+  not check; 21 hand patterns gave 8.7 KB checked in 2.8 s.
+- **The frontier map first, by simulation, then a measure, then Lean.** On S1 the measure was a
+  count of marks; on S3 the analogue (the junk's length, falling a cell a bounce) is visible but the
+  rules are an infinite family; on S4 the map is a clean block rewrite and the measure is what is
+  missing; on S2 the far-side junk feeds marks into the sea, so the map has to carry them.
