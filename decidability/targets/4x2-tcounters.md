@@ -111,3 +111,110 @@ of `Z(out)/Z(in)` over all words still rises with length (2.14 at 12 cells,
 3.43 at 18), as it must. Nothing simple pays for growth per round: no
 combination of length, ones, 1-runs, the near cell, or 2- and 3-pattern
 counts is non-increasing over rounds (`lpround*.py`, LPs, to 11 cells).
+
+### 5. The nesting as one chain, and growth is additive along it [hand, ran]
+
+Write `f(x) = beta(00x)` (a `B` visit on a word starting `00`). From
+section 1, every `B` visit is a base case or comes down to `f`:
+`beta(1 0 y)`, `beta(1)`, `beta(11y)` are base cases, `beta(0 1^k)` escapes,
+`beta(0 1^k 0 x) = postC^k(f(x))` for `k >= 1`, and `beta(00x) = f(x)`. And
+`f` itself:
+
+- `f(x) = (A, 10v)` if `beta x = (D, v)`, `(A, 100y)` if `beta x = (B, 11y)`;
+- `f(00x') = postC^2(f(u))` if `f(x') = (A, 10u)`.
+
+`postC` returns only `B` or `D`, so **`f(x)` is `A`-type exactly when `x`
+isn't `00x'` with `f(x')` `A`-type**: down `x, x[2:], x[4:], ...` while the
+word starts `00`, the types alternate. The only nested call is the second
+line, and in cells it is a chain: `f(w_0)` with `w_j = 00 w_j'`, inner call
+`f(w_j') = (A, 10 w_{j+1})`, next `f(w_{j+1})`, each step two cells
+deeper, the inner call `f(w_j')` sitting where `f(w_{j+1})` then runs. With
+`h_j` the growth of the inner call (stripped lengths),
+
+    |w_{j+1}| = |w_j| + h_j - 2,    growth f(w_0) = h_0 + ... + h_{J-1} + growth f(w_J),
+
+and the far end moves by `h_j` at each step while the call moves 2 deeper.
+Growth is additive along chains and passes unchanged through `A`-type calls
+(their growth is that of a call further in), so every unit of growth is a
+base `beta(1) = (B, 11)`: a `B` arriving on the last 1 (section 3's turn
+at the far end).
+
+**What termination needs.** By strong induction on the call's length, a
+chain's inner calls are shorter than the chain's call as long as
+`|w_j| < |w_0| + 2`, i.e. every partial sum of `h_i - 2` is at most 1; and
+the chain ends if `h` averages under 2 (then `|w_j|` falls). The terminal
+call `f(w_J)` is then either a base case, an `A`-type call that reads a call
+shorter than `w_0` (`w_J = 0 1^k 0 x''`), or the inner call already made. So
+**M2's right visits all end if, along every chain, `h_j <= 3` and a step
+with `h_j >= 2` is followed by one with `h_{j+1} <= 1` (or the end).** That
+holds on every chain from every word to 16 cells (`chain.py`: `h` in
+{-3, -2, 0, 1, 2}; pairs after a 2 are (2,0) only) and on 24,000 random
+words of 10 to 120 cells (`chainrnd.py`: `h` up to 3, pairs after 2 or 3
+are (2,0), (2,1), (3,0); the worst partial sum of `h - 2` is +1, from a
+3 then a 0). [open: a proof]
+
+**Why it holds, as far as the data says.** The steps with `h = 2` take a far
+end `...1101` (or `111101`, `1101101`, `1001101`) to `...1001001` or
+`...100100101`: the far end is fuel, and growth leaves it in the sparse
+`(100)*` form, on which the next inner calls grow by 0. A sweep in `C`
+through `(100)^k` runs off the end (escape) and one in `B` turns at the
+first 1, so a `(100)*` far end can't be reached in `B` on its last 1. A
+proof would be a far-end potential: a function of the last few cells that
+growth pays for. Its shape is a finite-window argument about which phase the
+sweeps reach the far end in, with the bulk of the tape entering only through
+how often they do; I didn't get it to close.
+
+### 6. Where M2 stands, and M3 to M7 [hand, read]
+
+M2 is not decided. Reduced, by hand: the whole machine halts or escapes from
+every configuration once every right visit ends (section 2); a right visit
+ends iff its growth is bounded (section 3's lex lemma); and that comes down
+to section 5's chain inequality, checked to 16 cells and on random words to
+120. The existing exempt rank (main's `4x2-nt-exempt.tsv`, both frontiers
+exempt) needs exactly this as its `hE`. The value lane's weights
+(`4x2-value.md` §5) fit M2's real calls to 16 cells but no table-class
+ExtentLex passes; what they say is needed, "a bound on consecutive sub-visits
+jointly", is section 5's pair condition.
+
+M2 nests like M1 (a McCarthy-91 chain, the outer call on the inner call's
+output). So, on the content lane's recursions (`4x2-content.md` §2), do the
+other five: M3 (`A(1w) = phi(D(B w))` when `B w` tops 0, `D(0w)` likewise
+with `A`), M5 (`D(1w) = B(1 u)` with `u` from `B w`, then `D` on `B`'s
+output), M6 (`A(1w) = phi(A(B w))` when `B w` tops 1), M7
+(`c1(D, u) = c0(A u)`: `A` on `B`'s output) and M4 (four return states,
+`A(1w) = c1(B w)`). None has M2's simpler shape, so per the brief they're
+noted here and not forced.
+
+Things that might carry over: section 3's lex lemma came from writing the
+visit as a bouncer (right sweep, turn, left sweep with carries and one
+bounce rule) and asking which cell a round changes first. The S-counters
+(M1, M3, M5, M6, M7) are also sweeps; whether their rounds fall in some
+lexicographic order is a short probe each (`lexchk.py` is the pattern), and
+on any one where they do, termination reduces to a growth bound the same way.
+
+## Dead ends
+
+- Fibonacci value as a measure: `val(0 Dout) < val(000u)` holds to 17
+  cells and fails at 18 (`gamma(0^14 1101) = (D, 0^5 (100)^5 1)`). The
+  visits don't respect value either: words of equal Fibonacci value go to
+  different values (424 of 608 values to 12 cells, `zval.py`).
+- Count of 0s: changes by up to +13 in one visit.
+- Linear round potentials (length, ones, runs, near cell, 2- and 3-pattern
+  counts; `lpq.py`, `lpround*.py`): infeasible, or only the identity
+  `L - #1 - #0 = const`.
+- Linear measures on call edges (`lpcall2.py`, `edgechk.c`): found at 14
+  cells (`2 len + 2 #01 - 4 #10 - isB`) and at 16 (different), each failing
+  one size up; not a general measure.
+
+## Probes (`../docket4x2/tcounters/`)
+
+`m2v.py` the visit recursion and a direct simulator (checked against each
+other); `m2sim.py` whole-machine random runs; `rounds.py` / `rounds2.py`
+the bouncer, checked equal to `m2v.py`; `lexchk.py` the lex lemma, all words
+to 14 cells (1,833 bounce pairs, every one 0 -> 1); `growlc.py`,
+`growev.py` growth rounds and the tape at each growth event; `chain.py`,
+`chainrnd.py` section 5; `fibval.py`, `zval.py` Fibonacci value;
+`maxL.c`, `rndg.c`, `maxg.c` growth maxima; `dmap.py`, `dorbit*.py`,
+`nestcall.py`, `tgrowth.py`, `farend.py` the D-map form of the chain;
+`lpq.py`, `lpround*.py`, `lpcall*.py`, `calledges.py`, `edgechk.c` the dead
+LPs.
