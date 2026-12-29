@@ -350,3 +350,67 @@ the depth rises by at least 2 per step while the far end moves only by the
 landings of the left siblings, so those siblings would have to land at
 least twice per nest step on average, for ever. That is the target any
 proof has to refute.
+
+### 7.6 Every visit to 31 cells ends, and growth is not slow [ran]
+
+`m2maxL.c` (section 4's `maxL.c`, hash-sharded) runs `B` and `C` visits on
+every word of `n` cells with no step bound, so finishing is a termination
+census as well as a growth count. Every visit to 31 cells ends (to 30 on the
+Mac, 31 to 36 on jobe, six processes). Most cells past the input's far end a
+visit writes a 1 on, first reached at:
+
+    growth   1   2   3   4   5
+    n        3   9  16  25  32
+
+Section 4's "3 at 16 to 22" holds, and the steps after it are 9 and 7 cells,
+so over this range the extremal growth is closer to `n / 7` than to `log n`.
+The extremal words share a shape, `0^5 1 0^4 ...` then a long 1-run and
+`01`/`1101` at the far end (`0^5 1 0^4 1^5 0^6 1101` at 25, six words of
+the form `0^5 1 0^4 ... 1^6 0 1` at 32), and every one ends in an escape:
+the visit grows as far as it can and then runs off the far end. So `F`
+terminates on every word to 29 cells, and an `N`-cycle (7.8) needs a window
+of at least 30.
+
+### 7.7 The round after a landing never lands [hand]
+
+Take a round whose leaf lands (`F(1)` on the last cell), and the rightmost
+nest of its parse, the `00` token where the next round starts. Right of
+that nest every type is `A`, so any `00` token there would be a nest itself;
+the region is all `0 1^k 0` tokens, `0 1^{k_1} 0 0 1^{k_2} 0 ... 0 1^{k_s} 0`
+then the lone 1. Its output is `1 0^{k_1+1} 1 0^{k_2+1} ... 1 0^{k_s+1} 1001`,
+and the next round parses it from the third cell:
+`w' = 0^{k_1} 1 0^{k_2+1} 1 ... 1 0^{k_s+1} 1 0 0 1` (or `01`, an escape, if
+`s = 0`). Its last zero run is 2, even, so a parse that gets that far passes
+the last 1 and escapes; the next round stops short of the far end or ends
+the visit. Two landings always have at least one round between them, and
+that round has to change the far end's last zero run (a leaf at the second
+to last 1, `1001 -> 100101`). It also shows the only way through a region
+twice without a nest: the passes needs all `k_j` odd, and a second
+nest-free pass needs all `k_j = 1`, the sea `0 (100)^*`, which a pass leaves
+unchanged.
+
+### 7.8 What a visit that runs for ever needs [hand]
+
+Let a word `w` have successors `N(w) = { F(x)[2:] : w = t_1 ... t_r 00 x }`,
+over the token prefixes `t_1 ... t_r` of `w`'s parse, where `F(x)` is
+finite and `A`-type. Every call of `F(w)` is either inside a finite `F(x)`
+or on one path of nests, so (Konig) `F(w)` runs for ever iff there's an
+infinite chain `w_0 = w, w_{j+1} in N(w_j)`, and `F` terminates everywhere
+iff `N` is well founded. On such a chain the start moves right by at least
+2 per step and the far end only by the landings of the finite `F(x_j)`, so
+`|w_{j+1}| <= |w_j| + L(x_j) - 2`. Two cases:
+
+- **Bounded window**: some `w_j` repeats, a cycle of `N`, which would be a
+  translated cycler drifting into the blank. By 7.6 its window is at least
+  30 cells.
+- **Unbounded window**: landings average at least 2 per step for ever.
+
+Section 3 already gives the frozen-prefix picture (every cell settles, the
+bouncer drifts right). On the chain it reads: once the chain has passed a
+nest at `p`, nothing left of `p + 2` is touched again.
+
+Measures tried in this view [ran, dead]: no round-level potential
+`|w| + sum` of run-length features (zero runs, 1-runs, last two runs, up to
+length 6) is non-increasing over rounds with each cell weighted positive
+(`roundlp2.py`-style LP, 455 rounds), the same verdict as section 4's
+pattern-count LPs.
