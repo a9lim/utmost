@@ -393,9 +393,23 @@ Logs: [`decidability/targets/4x2-structure.md`](../decidability/targets/4x2-stru
   `---0LB_1RC1LA_1RD0LC_1RB1LC` R, whose round map is `k -> 3k/2 + 2` on
   `k = 4 mod 6` with exits on the other residues, applied at most once from
   blank, so with input under the run the rounds are bounded by the input.
+- **The tail language as classes** ([`4x2-toprun.md`](../decidability/targets/4x2-toprun.md)):
+  on many T and AT sides the words a visit can leave form a small regular
+  language (4 to 24 classes), and with it as the classes plain `Extent`
+  passes, usually at K = 5 with `sim` 3 (the tails of
+  `---1LB_1RC1LD_1RD0RC_1LB0LA` R are runs of 1s fixed mod 4: 8 classes).
+  **13** holes (`docket4x2/tailcert.py`, `data/4x2-tail-pass.tsv`, `lake
+  build ExtentTailBatch`) and **4** with classes learnt from how visits grow
+  (`growcert.py`, `ExtentGrowBatch`), all 17 on `propext`, `Quot.sound`, 2
+  also in the batches above: **213** once folded in. Of the 64 T and AT
+  machines left (`data/4x2-toprun-open.tsv`): 4 have visits that push a
+  growing word ahead for ever (a nested-repeat decider would take them), 2
+  bounce on short tails, 17 have no regular tail language up to 14 states,
+  and 41 have one and are real counters, wanting extent then the top run's
+  length, or the word's value from the far end, as a measure.
 - **Next steps:**
-  1. Settle the holes (282 in the class theorem, 228 once the 54 of the
-     refine and counted-run batches are folded in): the rounds and the bouncers
+  1. Settle the holes (282 in the class theorem, 213 once the 69 of the
+     refine, counted-run, tail and growth batches are folded in): the rounds and the bouncers
      whose walk step converts a whole run (a top-run component, a
      shift-rule family), hidden gliders, the sides whose visits never end,
      and the holes in neither group.
