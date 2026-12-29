@@ -1,4 +1,5 @@
 import Utmost.Exempt
+import Utmost.Cell
 
 /-!
 # `---0LB_1RC1LC_1RD1LA_1LB0RD`: a binary counter, decided
@@ -1324,3 +1325,267 @@ theorem stdSettles (v : List (Fin 2)) (hv : hd0 v = O) : Settles (G (ones 3 ++ v
       exact absurd hv (fun h => nomatch h)
     | succ a =>
       exact main ⟨a + 1, [], false, TP, z⟩ ⟨by show 1 ≤ a + 1; omega, (fun _ h => nomatch h), hc⟩
+
+/-! ## From the frontier to the standard form -/
+
+theorem settles_congr {c c' : Config 4 2} (h : Config.Same c c') : Settles c ↔ Settles c' :=
+  Rank.reaches_settled_congr (Mitm.wellFormed_of_check machineClosed_check) machine h
+
+/-- Blanks at the far end of the trail change nothing. -/
+theorem settles_G_zeros (w Y : List (Fin 2)) (j : Nat) (h : Settles (G w Y)) :
+    Settles (G w (Y ++ zeros j)) := by
+  refine (settles_congr (c' := G w Y) ?_).2 h
+  show sC = sC ∧ Tape.Same ⟨w.tail, hd0 w, I :: O :: (Y ++ zeros j)⟩ ⟨w.tail, hd0 w, I :: O :: Y⟩
+  exact ⟨rfl, rfl, SameCells.refl _, sameCells_append_replicate (I :: O :: Y) j⟩
+
+theorem hd0_zeros' (j : Nat) : hd0 (zeros j) = O := by cases j <;> rfl
+
+theorem hd0_sw (Y : List Bool) (l : List (Fin 2)) : hd0 (sw Y (O :: l)) = O := by
+  induction Y generalizing l with
+  | nil => rfl
+  | cons p Y ih => cases p <;> exact ih _
+
+/-- Every half-tape is a run, then a blank or nothing. -/
+theorem runSplit : ∀ w : List (Fin 2), ∃ r u, w = ones r ++ u ∧ hd0 u = O
+  | [] => ⟨0, [], rfl, rfl⟩
+  | x :: w => by
+    match x with
+    | ⟨0, _⟩ => exact ⟨0, _, rfl, rfl⟩
+    | ⟨1, _⟩ =>
+      obtain ⟨r, u, rfl, hu⟩ := runSplit w
+      exact ⟨r + 1, u, rfl, hu⟩
+
+/-- A glider whose trail ends in `x a` settles. On its bounce the sweep ends on `0 0` and the
+    next glider is on `1 1 1` (`x = b`: standard) or on a lone `1` (`x = a`: it halts). -/
+theorem trailSettles (x : Bool) : ∀ (n : Nat) (w : List (Fin 2)) (Y : List Bool),
+    w.length = n → Settles (G w (flat (Y ++ [x, false]))) := by
+  intro n
+  induction n using Nat.strongRecOn with
+  | _ n ih =>
+  intro w Y hn
+  obtain ⟨r, u, rfl, hu⟩ := runSplit w
+  have hlen : (ones r ++ u).length = r + u.length := by simp
+  cases r with
+  | zero =>
+    cases u with
+    | nil => exact glider_settles 0 _
+    | cons y u =>
+      have hy : y = O := hu
+      subst hy
+      refine settles_of_rch (cross 1 u _) ?_
+      have : u.length < n := by rw [← hn]; simp
+      exact ih u.length this u (false :: Y) rfl
+  | succ r =>
+    obtain ⟨m, hm | hm | hm⟩ : ∃ m, r + 1 = 3 * m ∨ r + 1 = 3 * m + 1 ∨ r + 1 = 3 * m + 2 :=
+      ⟨(r + 1) / 3, by omega⟩
+    · rw [hm]
+      refine settles_of_rch (pass m u _ hu) ?_
+      rw [show false :: (List.replicate m true ++ (Y ++ [x, false]))
+          = (false :: (List.replicate m true ++ Y)) ++ [x, false] by simp]
+      have : u.tail.length < n := by simp [List.length_tail]; omega
+      exact ih _ this _ _ rfl
+    · rw [hm]
+      exact settles_of_halts (haltRun m u _ hu)
+    · rw [hm]
+      refine settles_of_rch (bounce m u _ hu) ?_
+      have := sweep (List.replicate (m + 1) true ++ (Y ++ [x, false])) (I :: I :: u.tail) []
+      rw [List.append_nil, sw_append, sw_append, sw_trues] at this
+      refine settles_of_rch this ?_
+      cases x
+      · refine settles_of_rch (endTurn _) ?_
+        exact settles_of_halts (haltC _ _ (hd0_sw Y _))
+      · refine settles_of_rch (endTurn (I :: I :: _)) ?_
+        exact stdSettles _ (hd0_sw Y _)
+
+/-- A fresh glider (trail `a`) bounces on a `3j + 2`. -/
+theorem freshBounce (j : Nat) (u : List (Fin 2)) (hu : hd0 u = O) :
+    Rch (G (ones (3 * j + 2) ++ u) [I])
+      (G (I :: I :: I :: (rp [O, I, I] j ++ I :: I :: u.tail)) [I]) := by
+  refine rch_trans (bounce j u [false] hu) ?_
+  have := sweep (List.replicate (j + 1) true ++ [false]) (I :: I :: u.tail) []
+  rw [List.append_nil, sw_append, sw_trues] at this
+  exact rch_trans this (endTurn (I :: I :: (rp [O, I, I] j ++ I :: I :: u.tail)))
+
+/-- A fresh glider whose first run is `r ≥ 1`, not `2`, settles. -/
+theorem firstRun (r : Nat) (u : List (Fin 2)) (hu : hd0 u = O) (hr : 1 ≤ r) (h2 : r ≠ 2) :
+    Settles (G (ones r ++ u) [I]) := by
+  obtain ⟨m, hm | hm | hm⟩ : ∃ m, r = 3 * m ∨ r = 3 * m + 1 ∨ r = 3 * m + 2 := ⟨r / 3, by omega⟩
+  · subst hm
+    obtain ⟨m, rfl⟩ : ∃ m', m = m' + 1 := ⟨m - 1, by omega⟩
+    refine settles_of_rch (pass (m + 1) u [false] hu) ?_
+    rw [show false :: (List.replicate (m + 1) true ++ [false])
+        = (false :: List.replicate m true) ++ [true, false] by simp [List.replicate_succ']]
+    exact trailSettles true _ _ _ rfl
+  · subst hm
+    exact settles_of_halts (haltRun m u _ hu)
+  · subst hm
+    obtain ⟨m, rfl⟩ : ∃ m', m = m' + 1 := ⟨m - 1, by omega⟩
+    exact settles_of_rch (freshBounce (m + 1) u hu) (stdSettles _ rfl)
+
+/-- Every fresh glider settles. -/
+theorem freshSettles (w : List (Fin 2)) : Settles (G w [I]) := by
+  obtain ⟨r, u, rfl, hu⟩ := runSplit w
+  cases r with
+  | zero =>
+    cases u with
+    | nil => exact glider_settles 0 _
+    | cons y u =>
+      have hy : y = O := hu
+      subst hy
+      exact settles_of_rch (cross 1 u [false]) (trailSettles false _ u [] rfl)
+  | succ r =>
+    by_cases h2 : r + 1 = 2
+    · obtain rfl : r = 1 := by omega
+      refine settles_of_rch (freshBounce 0 u hu) ?_
+      obtain ⟨r', u', e, hu'⟩ := runSplit u.tail
+      have e2 : I :: I :: I :: (rp [O, I, I] 0 ++ I :: I :: u.tail) = ones (5 + r') ++ u' := by
+        rw [e, ones_add]
+        rfl
+      rw [e2]
+      exact firstRun (5 + r') u' hu' (by omega) (by omega)
+    · exact firstRun (r + 1) u hu (by omega) h2
+
+/-- `D` on the right blank with blanks two cells back: the rewrite and the turn. -/
+theorem endTurnZ (l : List (Fin 2)) (j : Nat) :
+    Rch (Dc (O :: O :: l) (zeros j)) (G (I :: l) (I :: zeros (j - 1 - 1))) := by
+  show Rch (.running sD ⟨O :: O :: l, hd0 (zeros j), (zeros j).tail⟩) _
+  rw [hd0_zeros', zeros_tail']
+  refine rch_trans (rewrite00 l _) ?_
+  rw [hd0_zeros', zeros_tail']
+  exact turn10 (I :: l) _
+
+/-- A walk in `A` from a turn on `1 1`, with `111` and blanks to its right, settles. -/
+theorem aWalk (w : List (Fin 2)) (j : Nat) : Settles (Ar w (I :: I :: I :: zeros j)) := by
+  obtain ⟨r, u, rfl, hu⟩ := runSplit w
+  obtain ⟨m, hm | hm | hm⟩ : ∃ m, r = 3 * m ∨ r = 3 * m + 1 ∨ r = 3 * m + 2 := ⟨r / 3, by omega⟩
+  · subst hm
+    exact settles_of_rch (walkA m u _) (settles_of_halts (haltA u _ hu))
+  · subst hm
+    rw [ones_snoc]
+    refine settles_of_rch (walkA m (I :: u) _) ?_
+    refine settles_of_rch (exitA1 u _ hu) ?_
+    have := sweep (List.replicate m true ++ [false, false, false]) (I :: I :: u.tail) (zeros j)
+    rw [flat_append, flat_trues, List.append_assoc, sw_append, sw_trues] at this
+    refine settles_of_rch this ?_
+    refine settles_of_rch (endTurnZ (O :: (rp [O, I, I] m ++ I :: I :: u.tail)) j) ?_
+    exact settles_of_halts (haltC _ _ rfl)
+  · subst hm
+    rw [show 3 * m + 2 = 3 * m + 1 + 1 from rfl, ones_snoc, ones_snoc]
+    refine settles_of_rch (walkA m (I :: I :: u) _) ?_
+    refine settles_of_rch (exitA2 u _) ?_
+    have e : rp [I, I, O] m ++ I :: I :: I :: zeros j
+        = flat ((List.replicate m true ++ [false]) ++ [false, false]) ++ zeros j := by
+      rw [flat_append, flat_append, flat_trues, List.append_assoc, List.append_assoc]
+      rfl
+    show Settles (G u (rp [I, I, O] m ++ I :: I :: I :: zeros j))
+    rw [e]
+    exact settles_G_zeros _ _ _ (trailSettles false _ _ _ rfl)
+
+/-- Every configuration on a blank with only blanks to its right and two cells `x y` known to
+    its left settles. -/
+theorem frontier2 (q : Fin 4) (x y : Fin 2) (l : List (Fin 2)) (k : Nat) :
+    Settles (.running q ⟨x :: y :: l, O, zeros k⟩) := by
+  match q with
+  | ⟨0, _⟩ => exact settles_of_halts ⟨1, rfl⟩
+  | ⟨1, _⟩ =>
+    -- `B` writes `1 1` and turns on them into a walk in `A`
+    have h : Rch (.running sB ⟨x :: y :: l, O, zeros k⟩)
+        (.running sD ⟨I :: I :: x :: y :: l, O, zeros (k - 1 - 1)⟩) :=
+      rch_run 2 (by rcases k with _ | _ | k <;> rfl)
+    exact settles_of_rch h (settles_of_rch (turn11 _ _) (aWalk _ _))
+  | ⟨2, _⟩ =>
+    have h : Rch (.running sC ⟨x :: y :: l, O, zeros k⟩)
+        (.running sD ⟨I :: x :: y :: l, O, zeros (k - 1)⟩) :=
+      rch_run 1 (by rcases k with _ | k <;> rfl)
+    refine settles_of_rch h ?_
+    match x with
+    | ⟨1, _⟩ => exact settles_of_rch (turn11 _ _) (aWalk _ _)
+    | ⟨0, _⟩ =>
+      refine settles_of_rch (turn01 (y :: l) _) ?_
+      refine settles_of_rch (endTurnZ (I :: y :: l) (k - 1)) ?_
+      exact settles_G_zeros _ [I] _ (freshSettles _)
+  | ⟨3, _⟩ =>
+    match x, y with
+    | ⟨0, _⟩, ⟨0, _⟩ =>
+      refine settles_of_rch (endTurnZ l (k + 1)) ?_
+      exact settles_G_zeros _ [I] _ (freshSettles _)
+    | ⟨1, _⟩, ⟨0, _⟩ =>
+      refine settles_of_rch (turn01 l _) ?_
+      refine settles_of_rch (endTurnZ (I :: l) k) ?_
+      exact settles_G_zeros _ [I] _ (freshSettles _)
+    | ⟨0, _⟩, ⟨1, _⟩ =>
+      refine settles_of_rch (turn10 l _) ?_
+      exact settles_G_zeros _ [I] _ (freshSettles _)
+    | ⟨1, _⟩, ⟨1, _⟩ => exact settles_of_rch (turn11 _ _) (aWalk _ _)
+
+/-- Every configuration on a blank with only blanks to its right settles. -/
+theorem frontier (q : Fin 4) (l : List (Fin 2)) (k : Nat) :
+    Settles (.running q ⟨l, O, zeros k⟩) := by
+  have hs : Config.Same (.running q ⟨l, O, zeros k⟩ : Config 4 2)
+      (.running q ⟨l ++ zeros 2, O, zeros k⟩) :=
+    ⟨rfl, rfl, (sameCells_append_replicate l 2).symm, SameCells.refl _⟩
+  refine (settles_congr hs).2 ?_
+  rcases l with _ | ⟨x, _ | ⟨y, l⟩⟩
+  · exact frontier2 q O O [] k
+  · exact frontier2 q x O [O] k
+  · exact frontier2 q x y (l ++ zeros 2) k
+
+/-! ## The decider -/
+
+/-- The right half-tapes of class 0 are the blank ones. -/
+theorem blank_of_classR : ∀ R : List (Fin 2), machineClosed.classR R = 0 → R = zeros R.length
+  | [], _ => rfl
+  | x :: R, h => by
+    have hwf := Mitm.wellFormed_of_check machineClosed_check
+    obtain ⟨_, hR, _, hdR, _, _⟩ := machineClosed.wellFormed_spec 2 hwf
+    have hr : machineClosed.classR R < 5 := machineClosed.classR_lt hR hdR R
+    have key : ∀ (b : Fin 5) (x : Fin 2), machineClosed.dR b.val x.val = 0 → b.val = 0 ∧ x = O := by
+      decide +kernel
+    obtain ⟨hb, hx⟩ := key ⟨_, hr⟩ x h
+    subst hx
+    exact congrArg (O :: ·) (blank_of_classR R hb)
+
+/-- The classes `machineExempt` marks: a blank under the head, the right half-tape of
+    class 0. -/
+theorem machineExempt_spec : ∀ (a : Fin 5) (q : Fin 4) (s : Fin 2) (b : Fin 5),
+    machineExempt a.val q.val s.val b.val = true → s = O ∧ b.val = 0 := by
+  decide +kernel
+
+/-- Every configuration in a class of `machineExempt` halts or enters the closed set. -/
+theorem exempt_settles (q : Fin 4) (t : Tape 2)
+    (hin : (machineClosed.mark machineExempt).inN q t = true) :
+    Rank.Reaches machine (Rank.settled machineClosed) (.running q t) := by
+  rw [Mitm.mark_inN] at hin
+  have hwf := Mitm.wellFormed_of_check machineClosed_check
+  obtain ⟨hL, hR, hdL, hdR, _, _⟩ := machineClosed.wellFormed_spec 2 hwf
+  have hl : machineClosed.classL t.left < 5 := machineClosed.classL_lt hL hdL t.left
+  have hr : machineClosed.classR t.right < 5 := machineClosed.classR_lt hR hdR t.right
+  obtain ⟨hs, hb⟩ := machineExempt_spec ⟨_, hl⟩ q t.head ⟨_, hr⟩ hin
+  cases t with
+  | mk l hd r =>
+    have hs' : hd = O := hs
+    subst hs'
+    have e : (⟨l, O, r⟩ : Tape 2) = ⟨l, O, zeros r.length⟩ :=
+      congrArg (Tape.mk l O) (blank_of_classR r hb)
+    rw [e]
+    exact frontier q l r.length
+
+/-- Run `machine` until it halts or enters the closed set. -/
+def decider : Fin 4 → Tape 2 → Bool :=
+  Rank.decideOfReaches machineClosed machine
+    (Rank.reaches_of_check_exempt machineClosed_check machineRank_check exempt_settles)
+
+/-- `---0LB_1RC1LC_1RD1LA_1LB0RD` halts from a configuration exactly when `decider` says so. -/
+theorem decided_table : MachineDecidedBy machine decider :=
+  machine_decided_of_exempt exempt_settles
+
+/-- `machine` is the table of code 70,573,111, the hole's code in
+    `decidability/data/4x2-holes.tsv`. -/
+theorem code_eq : machine.code = 70573111 := by decide +kernel
+
+/-- The same theorem for the machine of the hole's code. -/
+theorem decided : MachineDecidedBy (TM.ofCode 4 2 70573111) decider := by
+  rw [← code_eq, TM.ofCode_code]
+  exact decided_table
+
+end Decidability.M4N2.Counters.BinCounter
