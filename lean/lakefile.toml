@@ -151,6 +151,15 @@ name = "EverywhereBatch"
 [[lean_lib]]
 name = "SweepBatch"
 
+# The holes of `decidability/data/4x2-defect-certs.txt`, each with a closed set
+# and a rank (`Utmost/Rank.lean`) over side automata that know the phase mod 3
+# of the last zeros on each side, found as a sweep rank
+# (`decidability/targets/4x2-defects.md` section 6). `DefectBatch.lean` imports
+# `Generated.M4N2Defect`, which `python3 decidability/docket4x2/dfsweep.py --emit`
+# writes. Not a default target.
+[[lean_lib]]
+name = "DefectBatch"
+
 # The sides of `decidability/data/4x2-mac-pass.tsv`, each with a certificate of
 # the extent family (`Utmost/Extent.lean`) whose classes are counted runs times
 # exact tails, chains of runs or longer windows, checked in the kernel.
