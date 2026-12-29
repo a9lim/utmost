@@ -571,7 +571,16 @@ By group (`4x2-holes-groups.tsv`) they are N 14, AT 35, A 11 and T 9.
   bonus(first gap)` in 1 ms, checked in 0.31 s (`lean/Term/T26Visit.lean`);
   the lemma that T26's cases are instances of the edges is what's left
   for a first automatic `hE`. `utmost srs` searches matrix interpretations
-  of string rewriting systems. Fitted on sampled visits (hypotheses, not
+  of string rewriting systems. On the macro side, `Utmost.Macro` checks
+  symbolic rules (cells and runs `(u)^e` with affine exponents, tails
+  arbitrary or blank) by one `decide +kernel` under one soundness theorem,
+  and `Utmost.MacroGraph` checks a whole node graph (rules, coverage of
+  the exempt set, each node's case split and exits) and yields exactly
+  `reaches_of_abs`'s step hypothesis, with the edges computed in Lean;
+  `Graph.hE` then gives `hE` from well-foundedness of those edges.
+  `utmost macro-graph` builds closed graphs for all 66 narrowed rows (2–25
+  nodes, at most 25 s each; T26's checks in 3.6 s, #34's in 1.0 s), so
+  inferring macro steps is not the bottleneck. Fitted on sampled visits (hypotheses, not
   proofs), one linear level ranks every sampled pair on 26 of the 65
   narrowed holes (15 of 21 in the few tier). Abstractions that turn the
   cells pushed onto a tail into plain counts have pumping cycles, so no
