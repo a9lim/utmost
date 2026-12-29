@@ -164,7 +164,9 @@ left. Not pursued further here.
 ## gliders3 lane (2026-12-29): MacroE0, MacroE1, MacroE
 
 The second lane on T20 `1LA0RB_1LC1RA_0LD---_1LA0LC` and T19 `1LA0RB_1LC1RA_0LD---_0RA0LC`.
-Scratch scripts in the lane's scratchpad (`gl3/`).
+Scripts in `decidability/docket4x2/gliders3/` (`t20cells.py`, `t20stk.py`, `t19cells.py`,
+`t19stk.py`, `dfs.py`, `streak.py`; each says how to run it). Probes marked *scratch* below were
+one-off scripts that weren't kept.
 
 ### 8. Mc as two stacks of gaps [hand] [ran]
 
@@ -186,10 +188,10 @@ E   (1^m, 2a+2, g, ...), R       -> Z(R) with base B = (2m+2, 1^(a-1), g+1, ...)
 Cyc (1, 4, ...), ()              -> wall cycler
 ```
 
-(a missing `g` is blank: `g+1` and `2m+2+g` are then blank too). `gl3/stk.py` runs this and
-agrees with a cell-level run of the same macro steps (`gl3/mac.py`) on fate and number of steps
-over 20,000 random starts of 1-40 cells, and `gl3/mac.py` agrees with the lane's `t20mc.py` on
-3,000 [ran]. Observations in this form [hand]:
+(a missing `g` is blank: `g+1` and `2m+2+g` are then blank too). `gliders3/t20stk.py` runs this
+and agrees with a cell-level run of the same macro steps (`gliders3/t20cells.py`) on fate and
+number of steps over 20,000 random starts of 1-40 cells, and `t20cells.py` agrees with
+gliders2's `t20mc.py` on 3,000 [ran]. Observations in this form [hand]:
 
 - Every push from a turn other than the very first is `2m` with `m >= 1`, because each turn after
   an O or E step has `L = (1, ...)` or `(1^(b+1), ...)`. So the zeros of `R` come only from the
@@ -218,22 +220,31 @@ result is `Q ++ (bumped next entry) ++ (rest of L untouched)`. Call `Q` the excu
 Since `L` is processed cells above junk, an excursion that reads into the junk has the whole
 processed region inside `P`, so after it the processed region is exactly its wake.
 
-**Streak claim** [ran]. After any excursion that returns (reads exactly `P`, wake `Q`), at most
-two further excursions stay inside `Q`, and when there are two, the run is on its way to the
-wall cycler (`(1, 2m+2, ...)` then `(1, 4, ...)`). Checked:
+**Streaks** [ran]. After an excursion that returns (reads exactly `P`, wake `Q`), call the number
+of further excursions that return inside `Q` its *streak*; the excursion after them reads new
+input (past `Q`) or ends the run. Over every read prefix, both E forms, with a sentinel entry
+after `P` marking the boundary (`gliders3/streak.py t20 W`):
 
-- exhaustively over every read prefix up to 20 cells, both E forms, a sentinel entry after `P`
-  marking the boundary (`gl3/streak.py`): streaks 0, 1 or 2; every streak of 2 ends in `cyc`;
-- on 20,000 random runs of 40-200 cells (`gl3/junk3.py`, `gl3/ponly.py`): the processed-only
-  continuation from every E visit makes at most 2 wall moves, at most 1 if it reaches the
-  boundary.
+- to 20 cells, streaks are 0, 1 or 2, and every streak of 2 ends in `cyc`;
+- at 24 cells, `(0,S) 6588, (0,cyc) 626, (0,glider) 3899, (1,S) 586, (1,cyc) 482,
+  (1,glider) 315, (2,S) 6, (2,cyc) 4350`: six streaks of 2 now end by reading new input, e.g.
+  from `P = (1, 1, 1, 1, 3, 2, 9)` and from `(1, 3, 0, 1, 1, 1, 3, 7)`, the second through
+  `(1, 3, 4, 11, 1)`, `(1, 3, 4, 2, 2, 1, 1, 1, 2)`, `(1, 3, 4, 2, 3, 3, 1) [0]`;
+- at 27 cells, `(0,S) 23920, (0,cyc) 2186, (0,glider) 13788, (1,S) 3055, (1,cyc) 1709,
+  (1,glider) 1784, (2,S) 79, (2,cyc) 14963`: still at most 2 (5m50s);
+- on 20,000 random runs of 40-200 cells (scratch), the processed-only continuation from every E
+  visit made at most 2 wall moves.
 
-If the claim holds for every `P`, both lemmas follow: each excursion that leaves its predecessor's
-wake reads at least one more input entry, so there are at most `3 (n + 1)` excursions from an
-input of `n` gaps, and each is finite. This replaces "junk is eaten every other visit" (§4) by a
-statement about one excursion's wake and the next two, with no history in it.
+A constant bound `B` on streaks would prove both lemmas: each excursion that leaves its
+predecessor's wake reads at least one more input entry, so a run from `n` input gaps has at most
+`(B + 1)(n + 1)` excursions, each finite. For T20, `B = 2` holds over every read prefix to 27
+cells, so it is still the live target; but its clean form (2 only on the way to the cycler) fails
+from 24 cells, the cases that realise it change with the width, and T19's longest streak went
+from 2 to 3 between 18 and 24 cells (§10). A proof of `B = 2` has to work for wakes of every
+shape. If it doesn't hold, what's needed instead is a quantity on wakes that each returning
+excursion lowers and only reading input raises.
 
-What the wakes look like (§9 data, `gl3/outs2.py`, `gl3/retmap.py`): their tops are few —
+What the wakes look like (scratch probes over random runs and read prefixes): their tops are few —
 `(1, S+c)` (the next excursion reads the boundary at once), `(1, e, 1^j)` and `(1, 1, e, 1^j)`
 (even `e >= 4`: case (a), on to the cycler), `(1, 2, 4, 2, ...)` (case (b), then (a)),
 `(1, 2j+1, 4, ...)`, `(1, 1, 2j+1, 4, ...)` and a few more — but the tails below the top are
@@ -267,8 +278,8 @@ k = 0                     halt              L = 1^m   left
 cyc: R = () and L = (1, 3, ...)
 ```
 
-(`gl3/s19.py`; it agrees with the cell-level macro `gl3/mac19.py` and with `t19mc.py` on 5,000
-and 3,000 random starts, every state of every run.) The `Z` of T19 pops pairs `(r, 0)`; T20's
+(`gliders3/t19stk.py`; it agrees with the cell-level macro `gliders3/t19cells.py` on every turn
+of 5,000 random runs, and `t19cells.py` with gliders2's `t19mc.py` on the fates of 3,000.) The `Z` of T19 pops pairs `(r, 0)`; T20's
 pops `(0, r)` because its Z starts one cell further on.
 
 What falls out by hand:
@@ -283,21 +294,23 @@ What falls out by hand:
 
 Data:
 
-- **Exhaustive to 28 cells, both machines** (`gl3/dfs19.py`, `gl3/dfs20.py`: every input word of
-  at most `n` cells from the exempt starts, sharing prefixes; the unread rest is a sentinel that
-  is expanded only when a step reads or bumps it). Every run ends. Most E visits in one run:
-  T20 5, 5, 5, 7, 7 and T19 3, 4, 4, 6, 6, 6 at `n` = 12, 16, 20, 24, 28 (T19 also 10, 14, 18,
-  22, 26 for its row: 3, 4, 4, 6, 6). Longest runs: 96 (T20) and 148 (T19) macro steps at 28.
-  Random T19 runs at 60 and 200 cells: at most 6 E visits as well. So the wall moves only a few
-  times, growing slowly with the input, in both machines.
-- **The streak bound of §9 does not carry over to T19 as stated.** Over every read prefix to 24
-  cells (`gl3/streak19.py`), streaks after a returning excursion are `(0,S) 3456, (0,cyc) 740,
+- **Exhaustive to 28 cells, both machines** (`gliders3/dfs.py t20|t19 n`: every input word of
+  at most `n` cells from the exempt starts, as a tree sharing prefixes; the unread rest is a
+  sentinel, expanded only when a step reads or bumps it). Every run ends. Most E visits in one
+  run: T20 5, 5, 5, 7, 7 at `n` = 12, 16, 20, 24, 28; T19 3, 4, 4, 6, 6, 6 at `n` = 10, 14, 18,
+  22, 26, 28. Longest runs at 28 cells: 96 (T20) and 148 (T19) turns. Random T19 runs at 60 and
+  200 cells (scratch) also make at most 6 E visits. So the wall moves only a few times, the
+  count growing slowly with the input, in both machines.
+- **T19's streaks grow.** Over every read prefix (`gliders3/streak.py t19 W`), at 18 cells the
+  longest streak is 2 (on the way to the cycler); at 24, `(0,S) 3456, (0,cyc) 740,
   (0,glider) 1665, (1,S) 531, (1,cyc) 354, (1,glider) 80, (2,cyc) 1533, (2,glider) 24,
-  (3,glider) 6`: three excursions inside a wake happen (width 24, wakes of 9 entries), though
-  only on the way to a glider or the cycler. What does hold to 24 cells is the weaker form that
-  matters for counting: a streak that ends by reading new input has length at most 1.
+  (3,glider) 6`; at 27, `(0,S) 8088, (0,cyc) 3171, (0,glider) 5781, (1,S) 3276, (1,cyc) 1888,
+  (1,glider) 1548, (2,S) 2, (2,cyc) 6267, (2,glider) 123, (3,glider) 30`. Three excursions in a
+  wake (of 9 entries, at 24 cells) happen on the way to a glider, and from 27 cells two in a
+  wake are followed by new input.
 
-How the T20 claim would give termination, and why it isn't yet a proof, is in §9; with T19's
-form ("at most one non-consuming excursion before the next consuming one, unless the run is
-ending") the count is the same, plus a bound on the final, terminal streak, which still needs
-an argument (it is finite in every run seen, but that is the original question on a wake).
+So T19's streak bound, if it has one, is at least 3 (T20's stays 2 to 27 cells, §9). The data
+support that every run ends, that the wall moves few times, and that the excursions inside one
+wake are few. Either a constant streak bound or a quantity on wakes that returning excursions
+lower would do; the T19 form is the simpler place to look for one: one rule on each side, the
+conveyors and the counter above, and odd `k` at the wall already disposed of.
