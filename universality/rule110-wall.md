@@ -193,3 +193,40 @@ anything `W`'s reflections make) back into a right-mover and is restored.
   them), each laid between ether and `W`. Ether eats most of them; two
   stationary ones (`000000111`, `00000010011`, period 7) hold a fixed
   boundary; none makes the wall active.
+
+## 6. What the right side needs, given all this [hand]
+
+Putting §1–5 together, the right side of a finite configuration has to
+contain an **engine**: an autonomous structure, stationary or slower than
+the tape front, that emits a perpetual stream whose leftward part is only
+`E`-family gliders (plus slow ones that later `E`s convert), with an even
+number per period.
+
+- *Why autonomous:* nothing that moves right crosses tape data (§3), so
+  nothing from the left front or from the computation reaches the wall.
+  The acceptor/rejector `A`s that the tape sends right are absorbed by the
+  next leader, and they could not cross a leader's `E^n`s anyway
+  (`A + E1 -> D1 | C3`, `A + E2 -> E1`).
+- *Why stationary or slow:* an engine that walks left at speed `v` runs
+  into the tape front unless `v` is below the front's speed, which is about
+  one tape character (about 50 cells) per appendant's worth of table, of
+  order `10^-2` cells per step or less. Cook's gun walks at `20/77`.
+- *Why only `E`s leftward:* `B` (`1/2`) and `G` (`1/3`) outrun the table
+  stream, reach the tape and wreck it (`B` has one collision with each `C`,
+  always destructive: `C1 + B -> C2`, `C2 + B -> D1`, `C3 + B -> E1`).
+- *Why the wall cannot be the engine:* `W` is passive. It absorbs `A`s,
+  returns `D`s as `F`s, holds parked `C`s, and otherwise sits at period 7;
+  random junk next to it goes quiet or forms Cook's gun, which leaves.
+
+Known engines in Rule 110 on a 0 background: the left front (speed `-1`,
+`A`s rightward; the left lane's raw material) and Cook's gun (`-20/77`,
+`A` right and `B` left). Neither fits the right side: the left front is at
+the wrong end, and Cook's gun is too fast and leaks `B`s. A phalanx of guns
+leaks the same (internal `A`/`B` pairs annihilate one for one; only the
+leftmost `B`s and the rightmost `A`s escape), and a `C` parked in front of
+a gun kills it (the first `B` turns the `C` into a `D1` or `E` that hits the
+gun; `gunfront.py`). So with the gliders and the one gun known today,
+**the table stream cannot be made**, and the right side reduces to finding
+one new object: a stationary `E` gun, or equivalently (via `W`'s `D -> F`)
+a stationary mirror for `F` that leaks an even number of `E`s per bounce.
+Nothing like it is in the catalogs (§4) or in the small searches here (§5).

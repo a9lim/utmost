@@ -47,6 +47,13 @@ def _make(name):
 
 
 WORDS = {n: _make(n) for n in SPEC}
+
+# Cook's glider gun, period (77, -20): one A right and one B left per cycle.
+# Phase gun(A, f1_1) from Martinez et al., arXiv:0706.3348 App. A.16, in
+# their ether rotation 11111000100110.
+_e = '11111000100110'
+SPEC['gun'] = (77, -20, None, None)
+WORDS['gun'] = _e * 2 + '11111010110011101001100101111100000100110' + _e * 2
 assert not is_periodic(WORDS['Ebar'], 15, -4)
 
 
@@ -55,6 +62,9 @@ def glider_word(name, j=0):
     s = WORDS[name]
     if j == 0:
         return s
+    if name == 'gun':
+        out, pad = evolve_both(s, j, pad=14 * (j // 14 + 8))
+        return out
     out, pad = evolve_both(s, j, pad=14 * (j // 14 + 8))
     return trim(out[j + 2:len(out) - j - 2])
 
