@@ -67,6 +67,40 @@ def two(ks, q, max_prods):
     return out, ('limit', len(out))
 
 
+def ct(prods, q, max_prods):
+    """Cyclic tag: dequeue the front; if it was 1, append the current production."""
+    q = list(q)
+    out = []
+    for i in range(max_prods):
+        if not q:
+            return out, ('halt', len(out))
+        b = q.pop(0)
+        if b == 1:
+            q.extend(prods[i % len(prods)])
+        out.append(tuple(q))
+    return out, ('limit', len(out))
+
+
+def grill_two(ks, q, max_prods):
+    """Grill Tag's commands 11 (front 1: enqueue 0 1) and 10 (= Z), run-length form."""
+    q = list(q)
+    out = []
+    for i in range(max_prods):
+        k = ks[i % len(ks)]
+        for c in ['11'] * k + ['10']:
+            if not q:
+                return out, ('halt', len(out))
+            if c == '11':
+                if q[0] == 1:
+                    q.extend([0, 1])
+            else:
+                if q[0] == 1:
+                    q.append(0)
+                q.pop(0)
+        out.append(tuple(q))
+    return out, ('limit', len(out))
+
+
 def main():
     rng = random.Random(523)
     agree = halts = 0
@@ -81,6 +115,17 @@ def main():
         agree += 1
         halts += ea[0] == 'halt'
     print(f'{agree} of {trials} runs agree at every production boundary; {halts} halt')
+    # The same two-command form with 11 appending 0 1 is Grill Tag, i.e.
+    # cyclic tag with productions 0 (1 0)^k; and a t fd is cyclic tag with 1^k 0.
+    g = 0
+    for _ in range(trials):
+        L = rng.randint(1, 8)
+        ks = [rng.randint(0, 4) for _ in range(L)]
+        q = [rng.randint(0, 1) for _ in range(rng.randint(0, 10))]
+        assert grill_two(ks, q, 200) == ct([[0] + [1, 0] * k for k in ks], q, 200)
+        assert two(ks, q, 200) == ct([[1] * k + [0] for k in ks], q, 200)
+        g += 1
+    print(f'{g} of {trials}: 11/10 = cyclic tag on 0(10)^k (Grill Tag), T/Z = cyclic tag on 1^k 0')
 
 
 if __name__ == '__main__':
