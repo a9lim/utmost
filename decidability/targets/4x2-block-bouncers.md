@@ -571,3 +571,83 @@ whose contexts close a cycle while counts rise, e.g. `(2 1) 0 (2 1)^3 -> (2 1) 2
 the prefix block) and `2 | 2 0 2 1 2 2 2 2 -> 2 1 0 2 2 1 2 2 2 2` (the prefix comes back). So
 any measure has to see something global, e.g. the distance of a defect from the left end
 with its parity, not just counts.
+
+## 17. T3: every interior orbit settles (t3 lane, 2026-12-29) [hand, ran]
+
+The proof below came out of a consult with Gemini (neon), given §16's model; the checks are
+ours. Scripts: `decidability/docket4x2/blocks/t3/` (`res.py`, `runmodel.py`, `chkneon.py`).
+
+**The head does not matter.** `V[:h]` never contains a wall, so "the first wall at or after
+`h`" is the first wall of `V`. The bounce is a rewrite of the maximal wall-free prefix: for
+`V = X 0 R` it is `F(X) R`, and for wall-free `V` it is `F(V) 1`, where `F` is §16's carry pass
+(or a halt). `R` is not read. `chkneon.py` confirms the classification below does not depend on
+`h` at all.
+
+**The run model**, the form for Lean (`runmodel.py`; equal to §15's map on 23,459 random
+non-halting states, odd runs included). A left turn is `(L, R)`: `L` the left runs nearest
+first, the head run carrying the `1 1` behind `D` (`rho_1 + 2`), `R` the gaps as `w o t`
+(0, 1, 2).
+
+- right pass `rp`: `o` adds 2 to the head run, `t` pushes a run 2, `w` (or the end) stops;
+- left pass `lp c L acc`, from carry 0 and `acc` = the gaps past the wall (`[o]` if there was
+  none): a run `r` gives `v = r - c`, `(q, s) = divmod(v, 3)`; `s = 0` stops with
+  `(bump L, t^q ++ acc)`, `s = 1` continues with carry 0 and `o t^q ++ acc`, `s = 2` with carry 1
+  and `w t^(q+1) ++ acc`; at the end of `L`, carry 0 gives `([2], acc)` and carry 1 halts.
+  `bump [] = [2]`, `bump (r :: L) = (r + 2) :: L`.
+
+Every run the passes make is even, so odd runs come only from the start, and a pass that
+reaches one consumes it. §16's `V` is the even-run case (run `2 + 2n` is the segment `2 1^n`).
+
+**Theorem** [ran]. A state reaches the clean bouncer exactly when `V` is in `21 (21 | 01)*`;
+every other state halts, and its orbit reaches the right frontier at most 5 times (tight:
+`211 (21)^b`). Checked on all 261,625 states `(V, h)` with `|V| <= 11` and 20,000 random ones
+to length 80 (`chkneon.py`), and in the run model with odd runs on 1.16 M small states and 40,000
+random ones (`runmodel.py`): no exceptions.
+
+**The proof**, in tokens `.` = `2 1`, `T` = `2`, `D` = `2 1 1`, `|` a wall, `S` an arbitrary
+tail that is never read. Every statement is for all `S`.
+
+1. *Shape of a pass* (Lemma 0). The output of a pass has no `1 1`, ends in `2`, and each wall in
+   it is followed by a `2`. In tokens a pass is: `.` in carry 0 stays `.`; `T` flips the carry,
+   emitting a wall when it starts in carry 0; `.` in carry 1 is a turn, which bumps its left
+   neighbour (`.` becomes `D`, `T` becomes `.`). So a pass turns at the first `.` (from the right)
+   whose right-hand `T`-run is odd, and at the left end it halts if the leftmost `T`-run is odd.
+   If a pass turns at `j > 0` and emits a wall, the stretch from the new head to that wall is a
+   `{., T}` word whose first `T`-run is odd and the others even; so the next pass enters the old
+   prefix in carry 1, and the turn point moves strictly left until a halt or the left end.
+2. *Damage eats the clean prefix* (H1, H2, H4): `.^k D T | S` becomes `.^(k-2) D T | T T | T S`
+   in one bounce and halts at `k <= 1`; `.^c T .^b | S` (`c >= 2`) and `.^k | T T | S` (`k >= 2`)
+   reduce to it.
+3. *One wall at the left end* (Theorems 1 to 3, with H3, H3' and a sweep lemma, each a strong
+   induction on the prefix left of the damage). For `B` in `{., T}+`, `B | S` either halts
+   without reading `S` or becomes `P S` with `P` in `{., T}+`, starting with `.` and ending in
+   `T`. The escaping `B` are the regular set `.+ | ..+TT.* | .T.* | .TT.* | .T.*TT.* | TT.* |
+   TT.*TT.* | T+.T.* | T.T.*TT.* | T.T*.T.*` (checked against the model on all 32,766 words of
+   1 to 14 tokens, images included).
+4. *One wall anywhere* (Theorem 4): for wall-free `X`, `X | S` halts without reading `S`, or
+   becomes `X* S` with `X*` wall-free: by 1 the turn point descends to the left end, where every
+   block is in `{., T}+`, and 3 removes the walls one at a time.
+5. *All walls, then the frontier* (Theorem 5): 4 removes the walls of `V` one by one; on a
+   wall-free word the frontier bounce `P -> F(P) 1` either makes it clean (`P = .^m`) or, by the
+   escape shapes of 3, halts within five frontier hits.
+
+**Why no measure turned up.** The recursion in 4 is not on length: resolving one wall calls
+resolutions of prefixes up to 5 letters longer than the original, and the result can be 6
+longer (`res.py`, all `X` to 18 letters). No `n`-gram weighted length (`n <= 3`) is even
+non-increasing on the wall-consuming bounces (LP infeasible on 1,359 pairs). One order does fall
+at every such bounce: compare words from the right, with the wall as the largest letter; the
+consumed wall becomes the `2` that ends the pass's output and everything to its right is
+untouched. But it is well-founded only with a bound on the length, which is the content of 4.
+
+**The junk** (§15) needs no measure on the interior either. Fix the junk `J`; let `P_J (L, R)`
+say the configuration with interior `(L, R)` and junk `J` settles. A bounce that touches the
+junk is a frontier bounce of the interior, and there the junk shrinks, so by induction on the
+junk `P_J` holds outright at every state whose next bounce is a frontier one; at the other states
+the machine does exactly what the interior map says. So `P_J` is closed backward under the
+interior map, holds at its halts and at the clean states, and the theorem above, stated for
+any such predicate, gives `P_J` everywhere.
+
+**Lean plan.** Two modules: the run model with the theorem above for an abstract predicate
+(proof by the five steps, each a structural induction on nearest-first lists), and the machine
+side in T16's shape (§14's pass rules as view lemmas, the abstraction to `(L, R)`, the junk
+induction), joined in `hE`.
