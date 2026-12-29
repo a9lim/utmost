@@ -283,5 +283,20 @@ under `~/scratch/counters/bin-src`):
   `1LA0LB_0LC0RD_0RA---_0RB1RD`, 827 s each), stopped there. Their counters
   run over an arbitrary input `Y` under the digits (`4x2-macro.md`, Collatz
   watch), which is the far-end problem above in its strongest form.
-- The other 153 holes, `(1.)*` and `(.1)*` (four tries, 20 s): see the end
-  of this section.
+- The other 153 holes of the old list of 210, `(1.)*` and `(.1)*` (four
+  tries, 20 s): ranks for 4 of 153 (`---1LB_1LC0RB_1LD1LA_1LC1RD`,
+  `---1LB_1LA0RC_1RB0LD_1RD1LC`, `---1LB_1RC1LD_1LD0RB_0LA0LC` with
+  `A:.*[.](1.)*`, `---1LB_1LC0RD_1LA0LB_1RB1LD` with `A:(1.)*[.].*`), all
+  four already closed in main by the bouncers lane's windows. Nothing new.
+
+### 4. Where the lane stops
+
+Against main's list of 138: two holes closed here (`CounterBatch`); of my
+slice, 37 of the 41 d machines, all 12 fast walks and two N counters
+(`---1LB_0LC0RA_0RD1LA_1LC1RD`, `---1LB_1LC0RA_0RD0LA_1LA1RD`) are open.
+The d sides are not counters (section 2: their walks are linear, and what
+fails is the growth precision of the classes). The fast walks are counters
+over an arbitrary input, out of reach of a far-end pattern. The two N
+counters halt from every start within a few cells of their input, so a
+space bound with a finite simulation (section 3, the Yokoyama shape) is the
+proof to try next; no module for it exists yet.
