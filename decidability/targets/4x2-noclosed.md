@@ -1,9 +1,9 @@
 # (4, 2): closed sets for the `noclosed` N holes (2026-12-28)
 
 The noclosed lane. The flat lane's survey (`../data/4x2-nt-exempt.tsv`, branch
-commit 72b8a5d, `4x2-flat.md` §1) marks 14 N machines `noclosed`: their evtc
-closed set (`../docket4x2/evtc.py`, translated cyclers only) fails its closure
-check, so no rank was tried. Three of the 14 are already in `BounceBatch`
+commit 72b8a5d, `4x2-flat.md` §1) marks 14 N machines `noclosed`: `utmost rank`
+over their evtc closed set (`../docket4x2/evtc.py`, translated cyclers only)
+stops with an error and no transition count, so no rank was tried. Three of the 14 are already in `BounceBatch`
 (`../data/4x2-bounce-proved.tsv`: `---0LB_1LC1RD_1RD0LA_1RB0RB`,
 `---0LB_1RC1LC_1RD0LA_1LC0RB`, `0LB---_0RC1LC_1RD0LA_1LC0RB`), so 11 are this
 lane's:
@@ -24,14 +24,14 @@ lane's:
 
 All 11 are `BT` in the bouncers survey (`../data/4x2-bouncers-survey.tsv`):
 besides halting runs, bouncers (B) and translated cyclers (T). evtc collects
-only the T part, which is why its set does not close: the bouncers' runs leave
-it.
+only the T part; its set passes the closure check, and what stops the rank is
+the exempt audit meeting a bouncer outside it (section 1).
 
 **Result.** 10 of the 11 rank with a frontier exempt once they have a
 closed set that holds their bouncers, so they join the `hE` group:
 `../data/4x2-noclosed-exempt.tsv` (which frontier, per machine),
 `../data/4x2-noclosed-closed.tsv` (the sets). Eight use `utmost rank`'s
-own learnt set (five with the bounce lane's stretch sides on top, one with a
+own learnt set (four with the bounce lane's stretch sides on top, one with a
 plain rank); two needed a pattern closed set, one by hand (section 5) and
 one from the machine's own orbits (section 6, tools in
 `../docket4x2/noclosed/`). None ranks without an exemption, so there is no
