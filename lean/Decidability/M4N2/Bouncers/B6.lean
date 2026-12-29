@@ -940,4 +940,251 @@ theorem s1 : ∀ (X W : List Nat), inert X = false → bnc6 X = some (1 :: W) �
     · show nu ((z + 4) :: X1) < _
       unfold nu; rw [b1_cons (z + 4) 0 X1]; simp only [sg, b0, n0]; omega
 
+theorem strip_spec : ∀ (D X : List Nat), strip D ≠ 2 :: 1 :: X
+  | 2 :: 1 :: D, X => strip_spec D X
+  | [], _ => fun h => nomatch h
+  | 0 :: _, _ => fun h => by injection h with h; omega
+  | 1 :: _, _ => fun h => by injection h with h; omega
+  | [2], _ => fun h => by injection h with _ h; exact nomatch h
+  | 2 :: 0 :: _, _ => fun h => by injection h with _ h; injection h with h; omega
+  | 2 :: (_ + 2) :: _, _ => fun h => by injection h with _ h; injection h with h; omega
+  | (_ + 3) :: _, _ => fun h => by injection h with h; omega
+
+theorem strip_bnc : ∀ (D Y : List Nat), bnc6 D = some Y →
+    ∃ Y0, bnc6 (strip D) = some Y0 ∧ strip (2 :: Y) = strip (2 :: Y0)
+  | 2 :: 1 :: D, Y, h => by
+    obtain ⟨Y1, h1', rfl⟩ := map_some h
+    obtain ⟨Y0, h2, h3⟩ := strip_bnc D Y1 h1'
+    exact ⟨Y0, h2, h3⟩
+  | [], Y, h => ⟨Y, h, rfl⟩
+  | 0 :: _, Y, h => ⟨Y, h, rfl⟩
+  | 1 :: _, Y, h => ⟨Y, h, rfl⟩
+  | [2], Y, h => ⟨Y, h, rfl⟩
+  | 2 :: 0 :: _, Y, h => ⟨Y, h, rfl⟩
+  | 2 :: (_ + 2) :: _, Y, h => ⟨Y, h, rfl⟩
+  | (_ + 3) :: _, Y, h => ⟨Y, h, rfl⟩
+
+/-- `mu` falls at every bounce, past the units `(2, 1)` in front, unless all is blocks. -/
+theorem dec (X Y : List Nat) (hX : ∀ X', X ≠ 2 :: 1 :: X') (hni : inert X = false)
+    (h : bnc6 X = some Y) : mu (strip (2 :: Y)) < mu X := by
+  match X, hX, hni, h with
+  | [], _, hni, _ => simp [inert] at hni
+  | 0 :: _, _, _, h => cases h
+  | [1], _, _, h =>
+    cases h
+    decide
+  | 1 :: 0 :: X1, _, hni, h =>
+    cases h
+    have := strip_mu X1
+    have := s1 (1 :: 0 :: X1) X1 hni rfl
+    show mu (strip X1) < _
+    omega
+  | 1 :: (c + 1) :: X1, _, _, h =>
+    cases h
+    show nu (2 :: (c + 2) :: X1) < nu (1 :: (c + 1) :: X1)
+    simp only [nu, sg, b0, b1, n0, n1]
+    omega
+  | [2], _, _, h => cases h
+  | 2 :: 1 :: X1, hX, _, _ => exact absurd rfl (hX X1)
+  | 2 :: 0 :: X1, _, hni, h =>
+    obtain ⟨W, rfl⟩ := bnc_one (by simp) h
+    have := strip_mu W
+    have := s1 _ W hni h
+    show mu (strip W) < _
+    omega
+  | 2 :: (k + 2) :: X1, _, hni, h =>
+    obtain ⟨W, rfl⟩ := bnc_one (by simp) h
+    have := strip_mu W
+    have := s1 _ W hni h
+    show mu (strip W) < _
+    omega
+  | 3 :: X1, _, hni, h =>
+    obtain ⟨W, rfl⟩ := bnc_one (by simp) h
+    have := strip_mu W
+    have := s1 _ W hni h
+    show mu (strip W) < _
+    omega
+  | (z + 4) :: X1, _, hni, h =>
+    obtain ⟨W, rfl⟩ := bnc_one (by simp) h
+    have := strip_mu W
+    have := s1 _ W hni h
+    show mu (strip W) < _
+    omega
+
+/-! ## Every frontier -/
+
+/-- Left classes of the tapes of blocks `(2, 1)` and `3`. -/
+def inS (c : Nat) : Bool := [0, 4, 8].contains c
+
+theorem inS_step : ∀ c : Fin 32, inS c.val = true →
+    inS (machineClosed.dL (machineClosed.dL (machineClosed.dL (machineClosed.dL
+      (machineClosed.dL c.val 1) 0) 1) 0) 0) = true ∧
+    inS (machineClosed.dL (machineClosed.dL (machineClosed.dL (machineClosed.dL c.val 1) 0) 0)
+      0) = true ∧
+    machineClosed.nonhalt (machineClosed.dL (machineClosed.dL (machineClosed.dL c.val 1) 0) 1)
+      1 0 0 = true := by
+  decide +kernel
+
+theorem inS_tw : ∀ Z : List Nat, inert Z = true → inS (machineClosed.classL (tw Z)) = true
+  | [], _ => rfl
+  | 2 :: 1 :: Z, h => (inS_step ⟨_, classL_lt32 (tw Z)⟩ (inS_tw Z h)).1
+  | 3 :: Z, h => (inS_step ⟨_, classL_lt32 (tw Z)⟩ (inS_tw Z h)).2.1
+  | 0 :: _, h => by simp [inert] at h
+  | 1 :: _, h => by simp [inert] at h
+  | [2], h => by simp [inert] at h
+  | 2 :: 0 :: _, h => by simp [inert] at h
+  | 2 :: (_ + 2) :: _, h => by simp [inert] at h
+  | (_ + 4) :: _, h => by simp [inert] at h
+
+theorem inert_strip : ∀ D : List Nat, inert (strip D) = true → inert D = true
+  | 2 :: 1 :: D, h => inert_strip D h
+  | [], h => h
+  | 0 :: _, h => h
+  | 1 :: _, h => h
+  | [2], h => h
+  | 2 :: 0 :: _, h => h
+  | 2 :: (_ + 2) :: _, h => h
+  | (_ + 3) :: _, h => h
+
+/-- With nothing past the blocks: `1 0 1` and blocks `0 0 1 0 1` and `0 0 0 1`, in the closed
+    set. -/
+theorem bf_base (Y : List Nat) (h : inert (strip (2 :: Y)) = true) : Bf (1 :: tw Y) := by
+  have h2 := inert_strip _ h
+  match Y, h2 with
+  | 1 :: Z, h2 => exact g_marked (inS_step ⟨_, classL_lt32 (tw Z)⟩ (inS_tw Z h2)).2.2
+  | [], h2 => simp [inert] at h2
+  | 0 :: _, h2 => simp [inert] at h2
+  | (_ + 2) :: _, h2 => simp [inert] at h2
+
+/-- `B` at the frontier after a 1, by induction on `mu` past the units `(2, 1)`. -/
+theorem bf_main : ∀ (v : Nat) (Y : List Nat), mu (strip (2 :: Y)) = v → Bf (1 :: tw Y) := by
+  intro v
+  induction v using Nat.strongRecOn with
+  | _ v ih =>
+  intro Y hv
+  cases hb : inert (strip (2 :: Y)) with
+  | true => exact bf_base Y hb
+  | false =>
+    apply bf_bounce Y
+    intro Y' hY'
+    obtain ⟨Y0, h0', h1'⟩ := strip_bnc (2 :: Y) Y' hY'
+    apply ih (mu (strip (2 :: Y'))) _ Y' rfl
+    rw [← hv, h1']
+    exact dec (strip (2 :: Y)) Y0 (strip_spec _) hb h0'
+
+theorem tw_of : ∀ l : List Sym, ∃ Z j, l = tw Z ++ List.replicate j 0
+  | [] => ⟨[], 0, rfl⟩
+  | x :: l => by
+    obtain ⟨Z, j, e⟩ := tw_of l
+    rcases sym_cases x with rfl | rfl
+    · cases Z with
+      | nil => exact ⟨[], j + 1, by rw [e]; rfl⟩
+      | cons z Z => exact ⟨(z + 1) :: Z, j, by rw [e]; rfl⟩
+    · exact ⟨0 :: Z, j, by rw [e]; rfl⟩
+
+/-- `B` at the frontier, any tape to its left. -/
+theorem bf (w : List Sym) : Bf w := by
+  obtain ⟨Z, j, rfl⟩ := tw_of w
+  apply bf_E _ j
+  match Z with
+  | [] => exact g_marked rfl
+  | 0 :: rest => exact bf_main _ rest rfl
+  | 1 :: rest => exact bf_v rest (fun _ _ => bf_main _ _ rfl)
+  | (z + 2) :: rest => exact bf_tc z rest (bf_main _ _ rfl)
+
+/-- `A` at the frontier steps to `B` at the frontier. -/
+theorem af (w : List Sym) : G 0 ⟨w, 0, []⟩ := by
+  apply hs (step_A0 w [])
+  rcases w with _ | ⟨x, w⟩
+  · exact g_same (t := ⟨[], 0, [0]⟩) (t' := ⟨[], 0, []⟩)
+      ⟨rfl, SameCells.refl _, sameCells_append_replicate [] 1⟩ (bf [])
+  · rcases sym_cases x with rfl | rfl
+    · exact g_same (t := ⟨w, 0, [0]⟩) (t' := ⟨w, 0, []⟩)
+        ⟨rfl, SameCells.refl _, sameCells_append_replicate [] 1⟩ (bf w)
+    · exact hs (step_B1 w [0]) (hs (step_D0 (0 :: w) []) (bf (1 :: 0 :: w)))
+
+theorem al_same {l l' : List Sym} (h : SameCells l l') (r : List Sym) (h' : Al l' r) : Al l r :=
+  g_same (t := ⟨l.tail, hd0 l, r⟩) (t' := ⟨l'.tail, hd0 l', r⟩)
+    ⟨h.headD, h.tail, SameCells.refl _⟩ h'
+
+/-- `C` at the frontier writes 1 and `D` reads the cell to its left: on 0 two steps to `B` at
+    the frontier, on 1 a left sweep in front of the terminal `1 1`, which returns to `B` at the
+    frontier too. -/
+theorem cf (w : List Sym) : G 2 ⟨w, 0, []⟩ := by
+  apply hs (step_C0 w [])
+  rcases w with _ | ⟨x, w⟩
+  · exact hs (step_D0 [] [1]) (hs (step_B1 [1] []) (hs (step_D0 (0 :: 1 :: []) []) (bf _)))
+  · rcases sym_cases x with rfl | rfl
+    · exact hs (step_D0 w [1]) (hs (step_B1 (1 :: w) []) (hs (step_D0 (0 :: 1 :: w) [])
+        (bf _)))
+    · apply hs (step_D1 w [1])
+      obtain ⟨D, j, rfl⟩ := tw_of w
+      exact al_same (sameCells_append_replicate (tw D) j) [1, 1]
+        (lsA [1, 1] (fun l => 1 :: 0 :: 1 :: 0 :: l) he11 esc11 D [] (fun _ _ _ => bf _))
+
+theorem df (w : List Sym) : G 3 ⟨w, 0, []⟩ := hs (step_D0 w []) (bf (1 :: w))
+
+/-! ## The exempt classes, and the machine -/
+
+/-- The right half-tapes of class 0 are the blank ones. -/
+theorem blank_of_classR : ∀ r : List Sym, machineClosed.classR r = 0 →
+    r = List.replicate r.length 0
+  | [], _ => rfl
+  | x :: r, h => by
+    have hr := classR_lt10 r
+    have key : ∀ (a : Fin 10) (x : Fin 2), machineClosed.dR a.val x.val = 0 → a.val = 0 ∧ x = 0 := by
+      decide +kernel
+    obtain ⟨ha, hx⟩ := key ⟨_, hr⟩ x h
+    subst hx
+    exact congrArg (0 :: ·) (blank_of_classR r ha)
+
+theorem machineExempt_spec : ∀ (a : Fin 32) (q : Fin 4) (s : Fin 2) (b : Fin 10),
+    machineExempt a.val q.val s.val b.val = true → s = 0 ∧ b.val = 0 := by
+  decide +kernel
+
+/-- Every configuration in an exempt class halts or enters the closed set. -/
+theorem exempt_reaches (q : Fin 4) (t : Tape 2)
+    (hin : (machineClosed.mark machineExempt).inN q t = true) :
+    Rank.Reaches machine (Rank.settled machineClosed) (.running q t) := by
+  rw [Mitm.mark_inN] at hin
+  obtain ⟨hs0, hb⟩ := machineExempt_spec ⟨_, classL_lt32 t.left⟩ q t.head
+    ⟨_, classR_lt10 t.right⟩ hin
+  cases t with
+  | mk l hd r =>
+    have hs' : hd = 0 := hs0
+    subst hs'
+    have hr0 : r = List.replicate r.length 0 := blank_of_classR r hb
+    have e : SameCells r [] := by
+      rw [hr0]
+      exact sameCells_append_replicate [] r.length
+    show G q ⟨l, 0, r⟩
+    apply g_same (t := ⟨l, 0, r⟩) (t' := ⟨l, 0, []⟩) ⟨rfl, SameCells.refl _, e⟩
+    obtain ⟨v, hv⟩ := q
+    match v, hv with
+    | 0, _ => exact af l
+    | 1, _ => exact bf l
+    | 2, _ => exact cf l
+    | 3, _ => exact df l
+    | k + 4, h => exact absurd h (by omega)
+
+/-- Run `machine` until it halts or enters the closed set. -/
+def decider : Fin 4 → Tape 2 → Bool :=
+  Rank.decideOfReaches machineClosed machine
+    (Rank.reaches_of_check_exempt machineClosed_check machineRank_check exempt_reaches)
+
+/-- `0LB---_1LC0RD_1LD0LD_1RB1LA` halts from a configuration exactly when `decider` says so. -/
+theorem decided_table : MachineDecidedBy machine decider :=
+  machine_decided_of_exempt exempt_reaches
+
+/-- `machine` is the table of code 837,024,300, the hole's code in
+    `decidability/data/4x2-holes.tsv`. -/
+theorem code_eq : machine.code = 837024300 := by decide +kernel
+
+/-- The same theorem for the machine of the hole's code. -/
+theorem decided : MachineDecidedBy (TM.ofCode 4 2 837024300) decider := by
+  rw [← code_eq, TM.ofCode_code]
+  exact decided_table
+
 end Decidability.M4N2.Bouncers.B6
+
+#print axioms Decidability.M4N2.Bouncers.B6.decided

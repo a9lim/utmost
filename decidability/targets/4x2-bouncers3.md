@@ -106,3 +106,35 @@ off. The proof of the fall goes through `T`, the bounce without the frontier's `
 
 (S1) checked on all 4,260 cases with `sg <= 14`, the frontier fall on 6,114 (`mu.py`).
 
+### 1.4 Lean [lean]
+
+**M6 is closed.** `lean/Decidability/M4N2/Bouncers/B6.lean` (about 1,190 lines, 30 KB of them
+the emitted rank), in `BouncersBatch`, row in `decidability/data/4x2-bouncers-proved.tsv`;
+`decided` on `[propext, Quot.sound]`, `code_eq : machine.code = 837024300` by
+`decide +kernel`. `lake build Decidability.M4N2.Bouncers.B6` under the heavy-build lock: 6.7 s,
+peak RSS 1.8 GB (the `32 x 10` closed set and its 8 levels; B5's `68 x 20` took 16.5 GB). The
+proof:
+
+- moves as B5's, with `cl0` now `C0 -> 1LD`; `vee` (the left sweep over a `V`), `tcD`/`tc3`
+  (a turn on four zeros or more), `unit`;
+- pieces `Pc` (`u k`, `v`), their cells `cpa`, the right side `rs e ps` in front of a terminal
+  `e`; the sweep back `pu`, `pv`, `back`, with the terminal's own end `he0` (`B`'s frontier) or
+  `he11` (`1 1`, left by `C` at the frontier); counts `oz` and `fo_tw` (the sweep back's cells
+  are `tw (oz ps T)` up to trailing blanks);
+- `lsA`, the left sweep by recursion on the counts, one case per line of `bnc6`, generic in the
+  terminal; `turnE`/`turn0` hand a turn to `back`;
+- the run off `esc` (`inT = {0, 1, 3, 5}`, `inU = {1, 3, 5}`, one `decide` each), the bounces
+  from the frontier `bf_bounce` (a unit first), `bf_v` (a `V` first), `bf_tc` (a turn first);
+- the measure: `nu`, `mu`, the bounds `mu_le64`, `mu_le36`, `mu_one`, `strip_mu`, `bnc_sg`,
+  `bnc_one`, `b1_bnc`; `s1` by recursion on the list (the inert blocks are the recursive
+  calls); `dec`; the base `bf_base` (`inert`, `inS = {0, 4, 8}`); `bf_main` by strong
+  induction on `mu (strip (2 :: Y))`;
+- `bf` (any tape: blank marked, else one of the three first pieces then `bf_main`), `af`,
+  `cf` (`C` at the frontier: two steps to `B`, or a left sweep before the terminal `1 1`), `df`.
+
+It compiled nearly as written: the aligned pieces make every sweep-back step one of four moves
+(`br1`, `dr0`, the wiggle `dr1`, and `drz` over runs), so no case of `lsA` needs its own
+sweep-back lemma. Pitfalls met: `Cl (0 :: 0 :: [])` is not `Cl []` (the blank end needs the
+turn stated from `D`, `tcD`, where `Dl (0 :: [])` and `Dl []` agree); `obtain ⟨_, rfl⟩` on
+`X = W` keeps `X`.
+
