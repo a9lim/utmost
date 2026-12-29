@@ -1203,7 +1203,44 @@ fn one(
     }
     let clock = Instant::now();
     let given = pattern::parse_all(table.m as usize, table.n as usize, exempt)?;
-    let refined = pattern::parse_all(table.m as usize, table.n as usize, refine)?;
+    let mut refined = pattern::parse_all(table.m as usize, table.n as usize, refine)?;
+    // Side automata written out by hand or by a script (`docket4x2/gsides.py`), to refine by
+    // as a pattern's are: UTMOST_RANK_SIDES names a file of one line `kl kr dl dr`, tab
+    // separated, the transitions as in a certificate line. Nothing is marked by them.
+    if let Some(path) = std::env::var_os("UTMOST_RANK_SIDES") {
+        let text = std::fs::read_to_string(&path)
+            .map_err(|e| format!("{}: {e}", path.to_string_lossy()))?;
+        let f: Vec<&str> = text.trim().split('\t').collect();
+        if f.len() != 4 {
+            return Err("UTMOST_RANK_SIDES: expected kl, kr, dl, dr".into());
+        }
+        let (m, n) = (table.m as usize, table.n as usize);
+        let num = |s: &str| s.trim().parse::<usize>().map_err(|_| format!("bad number '{s}'"));
+        let (kl, kr) = (num(f[0])?, num(f[1])?);
+        let list = |s: &str, k: usize| -> Result<Vec<u32>, String> {
+            let v: Vec<u32> = s
+                .split(',')
+                .map(|x| x.trim().parse::<u32>().map_err(|_| format!("bad state '{x}'")))
+                .collect::<Result<_, _>>()?;
+            if v.len() != k * n || v.iter().any(|&x| x as usize >= k) || v[0] != 0 {
+                return Err(format!("a side automaton does not have {k} states with 0 fixed on blanks"));
+            }
+            Ok(v)
+        };
+        let sides = Mitm {
+            m,
+            n,
+            kl,
+            kr,
+            dl: list(f[2], kl)?,
+            dr: list(f[3], kr)?,
+            nonhalt: vec![false; kl * m * n * kr],
+        };
+        refined = Some(match refined {
+            None => sides,
+            Some(r) => decide::union(&r, &sides),
+        });
+    }
     let closed_given = pattern::parse_all(table.m as usize, table.n as usize, closed)?;
     if let Some(c) = &closed_given {
         if !c.check(table) {
@@ -1310,6 +1347,22 @@ fn one(
         if effort.out_of_time() {
             report.push("the time limit passed before the search was done".to_string());
         }
+    }
+    // A diagnostic for searches finished elsewhere (`docket4x2/lplevels.py`):
+    // the closed set and whatever levels were found, complete or not, in the
+    // line format below. Not read back by `--certs` unless the rank is complete.
+    if let (Some(path), None) = (std::env::var_os("UTMOST_RANK_PARTIAL"), &r.exempt) {
+        let entry = cell::Entry {
+            table: *table,
+            cert: c.clone(),
+            levels: f.levels.clone(),
+        };
+        let mut file = std::fs::OpenOptions::new()
+            .create(true)
+            .append(true)
+            .open(&path)
+            .map_err(|e| format!("{}: {e}", path.to_string_lossy()))?;
+        writeln!(file, "{}", entry.to_line()).map_err(|e| format!("{e}"))?;
     }
     if let (Some(path), true, None) = (certs_out, f.complete(), &r.exempt) {
         // One line in the format `--certs` reads, appended so that a list of
