@@ -300,12 +300,12 @@ def march : Bool → List Sym → List Sym → List Sym × List Sym
 
 theorem march_sound : ∀ (b : Bool) (J Y : List Sym),
     HaltsFrom machine 2 (Turn (march b J Y).1 (march b J Y).2) → HaltsFrom machine 2 (mst b J Y)
-  | false, [], Y, H => reach (n := 6) rfl H
+  | false, [], _, H => reach (n := 6) rfl H
   | false, 1 :: J, Y, H => reach (n := 1) rfl (march_sound false J (0 :: Y) H)
   | false, 0 :: J, Y, H => reach (n := 3) rfl (march_sound true J Y H)
-  | true, [], Y, H => reach (n := 3) rfl H
+  | true, [], _, H => reach (n := 3) rfl H
   | true, 1 :: J, Y, H => reach (n := 1) rfl (march_sound false J (1 :: 1 :: Y) H)
-  | true, 0 :: J, Y, H => reach (n := 3) rfl H
+  | true, 0 :: _, _, H => reach (n := 3) rfl H
 
 /-- The march eats `J`: what is left is empty or shorter. -/
 theorem march_len : ∀ (b : Bool) (J Y : List Sym),
