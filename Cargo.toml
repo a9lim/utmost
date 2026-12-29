@@ -1,6 +1,6 @@
 [package]
 name = "utmost"
-version = "0.1.0"
+version = "0.1.1"
 edition = "2021"
 description = "Small Turing machine decidability and standard universality frontier engine, parser, and Lean 4 emitter"
 license = "AGPL-3.0-or-later"
