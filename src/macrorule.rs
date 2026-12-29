@@ -248,6 +248,10 @@ pub struct Rule {
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum Step {
     Micro(u64),
+    /// At segment `i` of a side: 0 `(u)^(e+1) → u (u)^e`, 1 `(u)^(e+1) → (u)^e u`,
+    /// 2 `u (u)^e → (u)^(e+1)` and 3 `(u)^e u → (u)^(e+1)` (`k = |u|` where the cells come first),
+    /// 4 `u → (u)^1` (`k` cells), 5 `(u)^e (u)^f → (u)^(e+f)`, 6 `x (w x)^e → (x w)^e x`
+    /// (`k = |x|`), 7 drop a run that is empty at every value.
     Reshape {
         right: bool,
         op: u8,
@@ -413,11 +417,40 @@ fn reshape_here(op: u8, k: usize, ss: &[Seg]) -> Option<Vec<Seg>> {
                 None
             }
         }
+        (4, _) => {
+            let (u, rest) = take_cells(k, ss)?;
+            let mut out = vec![Seg::Run(u, Exp::konst(1))];
+            out.extend_from_slice(rest);
+            Some(out)
+        }
+        (5, Some(Seg::Run(u, e))) => match ss.get(1) {
+            Some(Seg::Run(v, f)) if v == u => {
+                let mut out = vec![Seg::Run(u.clone(), e.add(f))];
+                out.extend_from_slice(&ss[2..]);
+                Some(out)
+            }
+            _ => None,
+        },
+        (6, _) => {
+            let (x, rest) = take_cells(k, ss)?;
+            match rest.first() {
+                Some(Seg::Run(v, e)) if v.len() >= k && v.ends_with(&x) => {
+                    let mut w = x.clone();
+                    w.extend_from_slice(&v[..v.len() - k]);
+                    let mut out = vec![Seg::Run(w, e.clone())];
+                    out.extend(x.iter().map(|&a| Seg::Cell(a)));
+                    out.extend_from_slice(&rest[1..]);
+                    Some(out)
+                }
+                _ => None,
+            }
+        }
+        (7, Some(Seg::Run(u, e))) if u.is_empty() || e.is_zero() => Some(ss[1..].to_vec()),
         _ => None,
     }
 }
 
-fn reshape_at(op: u8, k: usize, i: usize, ss: &[Seg]) -> Option<Vec<Seg>> {
+pub fn reshape_at(op: u8, k: usize, i: usize, ss: &[Seg]) -> Option<Vec<Seg>> {
     if i > ss.len() {
         return None;
     }
@@ -949,6 +982,8 @@ pub struct Case {
     pub steps: Vec<Step>,
     /// The rule proved for the case, if it ended in a halt or a stop.
     pub rule: Option<usize>,
+    /// The start's variables in terms of the case's: the exponent splits along the way.
+    pub sigma: Vec<Exp>,
 }
 
 /// Options of [`prove`].
@@ -982,14 +1017,17 @@ pub fn prove(
     opt: &Prove,
 ) -> Vec<Case> {
     let mut out = vec![];
-    let _ = prove_rec(m, book, start.clone(), stop, opt, 0, &mut out);
+    let sigma = (0..start.nvars()).map(Exp::var).collect();
+    let _ = prove_rec(m, book, start.clone(), sigma, stop, opt, 0, &mut out);
     out
 }
 
+#[allow(clippy::too_many_arguments)]
 fn prove_rec(
     m: &Machine,
     book: &mut Book,
     lhs: SCfg,
+    sigma: Vec<Exp>,
     stop: &dyn Fn(&SCfg) -> bool,
     opt: &Prove,
     depth: usize,
@@ -1023,6 +1061,7 @@ fn prove_rec(
                     end,
                     steps,
                     rule: j,
+                    sigma,
                 },
             )
         }
@@ -1035,6 +1074,7 @@ fn prove_rec(
                         end,
                         steps,
                         rule: None,
+                        sigma: sigma.clone(),
                     },
                 )
             };
@@ -1046,24 +1086,11 @@ fn prove_rec(
                     let Some(v) = e.first_var() else {
                         return stuck(out, lhs, end.clone(), steps);
                     };
-                    let z = prove_rec(
-                        m,
-                        book,
-                        lhs.subst(&at_sub(v, Exp::konst(0))),
-                        stop,
-                        opt,
-                        depth + 1,
-                        out,
-                    );
-                    let s = prove_rec(
-                        m,
-                        book,
-                        lhs.subst(&at_sub(v, Exp::var(v).succ())),
-                        stop,
-                        opt,
-                        depth + 1,
-                        out,
-                    );
+                    let s0 = at_sub(v, Exp::konst(0));
+                    let s1 = at_sub(v, Exp::var(v).succ());
+                    let sub = |t: &[Exp]| sigma.iter().map(|e| e.subst(t)).collect::<Vec<_>>();
+                    let z = prove_rec(m, book, lhs.subst(&s0), sub(&s0), stop, opt, depth + 1, out);
+                    let s = prove_rec(m, book, lhs.subst(&s1), sub(&s1), stop, opt, depth + 1, out);
                     Tree::Var(v, Box::new(z), Box::new(s))
                 }
                 Why::Tail(right) if opt.split_tails => {
@@ -1082,13 +1109,31 @@ fn prove_rec(
                         segs: s0.segs.clone(),
                         free: false,
                     };
-                    let b = prove_rec(m, book, put(&lhs, blank), stop, opt, depth + 1, out);
+                    let b = prove_rec(
+                        m,
+                        book,
+                        put(&lhs, blank),
+                        sigma.clone(),
+                        stop,
+                        opt,
+                        depth + 1,
+                        out,
+                    );
                     let mut kids = vec![];
                     for a in 0..m.symbols {
                         let mut segs = s0.segs.clone();
                         segs.push(Seg::Cell(a));
                         let s1 = Side { segs, free: true };
-                        kids.push(prove_rec(m, book, put(&lhs, s1), stop, opt, depth + 1, out));
+                        kids.push(prove_rec(
+                            m,
+                            book,
+                            put(&lhs, s1),
+                            sigma.clone(),
+                            stop,
+                            opt,
+                            depth + 1,
+                            out,
+                        ));
                     }
                     Tree::Tail(right, Box::new(b), kids)
                 }
@@ -1117,7 +1162,8 @@ pub fn prove_tree(
     opt: &Prove,
 ) -> (Vec<Case>, Tree) {
     let mut out = vec![];
-    let t = prove_rec(m, book, start.clone(), stop, opt, 0, &mut out);
+    let sigma = (0..start.nvars()).map(Exp::var).collect();
+    let t = prove_rec(m, book, start.clone(), sigma, stop, opt, 0, &mut out);
     (out, t)
 }
 

@@ -574,3 +574,56 @@ e3 leaves `1 0` (tape order) on a closed left side. N0 is `… C 0 1 …`, so th
 the left tail as counts `(1, 1)`, and e59 reads them back as `0 1`, the other order. A node
 that held what e3 wrote would make the read exact; the question for run-length nodes is
 whether "what was written" stays bounded once runs are blocks.
+
+### 9. Run-length nodes in the builder; nothing ranks with them [ran]
+
+Built in `src/macrorule.rs` and `src/macrograph.rs` (Rust only so far):
+- reshape ops 4–7 (`Step::Reshape`): take `k` cells as `(u)^1`, merge `(u)^e (u)^f`, rotate
+  `x (w x)^e` to `(x w)^e x`, drop a run that is empty at every value;
+- `Case::sigma`, the start's variables in the case's, so exponent splits (`Tree::Var`) carry
+  through to edges;
+- node patterns with runs `(u)^(x+c)`; an exit fits a target node with a `τ` (the target's
+  exponents affine in the case's) and extras (cells or runs past the pattern, onto its tails);
+- new nodes from `generalize`: normalize (absorb copies next to a run, merge runs of one word),
+  fold repeated words of up to `--fold K` cells, keep a window of segments, each exponent a
+  fresh variable; a node of the same shape is widened and the build restarts;
+- `--keep-closed K` and `--max-extra K` make a new node rather than spill cells onto a tail;
+  `--sample K` seeds nodes from concrete runs, folded;
+- the LTG quantities are the exponents then the tail counts, and `validate` inverts `σ` to
+  check every edge on random instances (instances in open cases skipped).
+
+With the defaults it reproduces the cell-only graphs (T26: 4 nodes, 82 edges, the same pump).
+
+**T26.** 0 validation failures in every run below; none ranks.
+
+| options | nodes | edges | open | `utmost ltg` | lasso |
+|---|---|---|---|---|---|
+| defaults | 4 | 82 | 0 | no | `N0(0,0,1,1)`, r1 +3 a round |
+| `--fold 4 --keep-closed 2` | 17 | 111 | 0 | no | left tail +2 ones a round |
+| `… --max-extra 1` | 69 | 173 | 0 | 106 of 162 left | left tail +1 one a round |
+| `… --window 6 --sample 30` | 600 (cap) | 795 | 17 | 46 left | right tail +4 a round |
+
+**Survey** (`decidability/data/macro/rl-survey.tsv`; rows 1–25 of `4x2-narrow-exempt.tsv` in a
+13-minute budget; 15 s a build, 20 s an LP): 0 of 25 rank cell-only, 0 with `--fold 4
+--keep-closed 2`, 0 with window 5 as well. Runs grow the graphs 2–40×, and on 15 of the
+pattern-start rows the run-length build times out at 15 s. The best LPs still leave 18–35% of
+the edges unranked.
+
+**Why runs don't fix it.** What a pass writes is a word over the pass's tokens, not a run. T26's
+left pass writes `{1, 1101}*` in the order of the gaps it reads, so the first exit past the
+window still pushes it onto a tail as counts, and the right pass reads those counts in any
+order: a spurious `0 0` turns it early. Every pump in the table above is such a junction (e.g. an
+edge pushing `1^y` into the right tail counts as `b1 + y + 1`). The junk phase has a second
+need: the right side is "what this pass wrote, then `1101`, then the old right side `Y`", and
+the measure there is `|Y|`, so the written part and `Y` can't share one tail's counts.
+
+**What would: star segments.** A segment `{w1, …, wk}*` standing for any concatenation of the
+tokens, with one count per token as quantities. A run is the star of one word. Made from a
+node's self-loop outputs (the words its loop edges push onto one side), it keeps a pass's output
+exact up to token order, gives the junk phase its boundary, and is read by a split on the first
+token (`empty | w_i ⧺ star`). The hand LTG's `Fd(x, p, a, n, c, m, d)` is exactly this: the
+written part's counts `(m, d)` held apart from the unread tail's `(n, c)` until the right pass
+ends (`da2` merges them). In Lean it needs a word per star in the denotation (`Abs` existential
+over it, counts as `qty`), `Split.star`, fits that absorb token copies before a star, and a
+`markedOK` closure over tokens; no rule step reads into a star, so `checkRules` treats it as an
+opaque block.
