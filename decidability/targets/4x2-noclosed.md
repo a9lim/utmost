@@ -113,3 +113,38 @@ The blocks the bouncers grow, read off a trace each: `011` for
 So 7 of the 11 rank with a frontier exempt. Four are left with no rank at all:
 `---1LB_1RC1LC_0LA1RD_1RB0RB`, `0LB---_1LC1LB_1RD1LA_1RB0RD`,
 `1LB---_1LC0RC_0RD0LA_0RC1RB`, `0LA1LB_1RC0LA_0LA0RD_1RB---`.
+
+`0LB---_1LC0RD_1LD0LD_1RB1LA` over `b10100.1.2.f` ranks with the right
+frontier alone exempt too (11 s); the left alone leaves 557.
+
+### 4. A plain rank in place of the sweep: one more [ran]
+
+Without `--sweep` (every level falls or stays put at every step, nothing
+special at turns), learnt sides, 30 s, none and both (list `nc/p1.txt`):
+`0LA1LB_1RC0LA_0LA0RD_1RB---` ranks with both frontiers exempt (21 s, over a
+35x14 closed set where the sweep runs had 4x13 and 5x14), and
+`0LB---_1LC0RD_1RB0LD_1RB0RA` (3 s) and `0LB---_1LC0RD_1RB0LD_1RB1LA` (30 s)
+rank with both exempt over the learnt sides alone, where the sweep needed
+`b1.1.3.f`. With no exemption nothing ranks (98 to 58,043 left, more than
+the sweep leaves). So **8 of the 11 rank with a frontier exempt**; the three
+left are `---1LB_1RC1LC_0LA1RD_1RB0RB`, `0LB---_1LC1LB_1RD1LA_1RB0RD`,
+`1LB---_1LC0RC_0RD0LA_0RC1RB`.
+
+Most visits to each frontier over halting runs from every start of span
+L = 6, 8, 10, 12 (`fvp.c` of `../docket4x2/halters/`, cap 20,000), all
+states, head on a blank with that side blank:
+
+| machine | left | right |
+|---|---|---|
+| `---0LB_1LC0LC_1RD0LA_1RB0RB` | 17, 60, 140, 150 | 9, 12, 15, 18 |
+| `---0LB_1RC1LD_1LA0RB_1RC0LC` | 4, 4, 5, 6 | 16, 26, 36, 46 |
+| `0LA1LB_1RC0LC_0LA0RD_1RB---` | 3, 6, 10, 14 | 0, 0, 0, 0 |
+| `0LB---_1LC0RD_1RB0LD_1RB0RA` | 9, 12, 15, 18 | 8, 16, 24, 32 |
+| `0LB---_1LC0RD_1RB0LD_1RB1LA` | 12, 15, 18, 21 | 16, 20, 22, 26 |
+| `1LB---_0RC0LD_1RB1RA_0LB0LC` | 22, 30, 42, 54 | 3, 5, 7, 9 |
+| `0LB---_1LC0RD_1LD0LD_1RB1LA` | 0, 0, 0, 0 | 6, 8, 12, 14 |
+
+On the exempt side the visits grow with the input everywhere, as a bouncer
+eating garbage visits its frontier once a bounce: `hE` for these is a
+garbage measure that falls per bounce (`4x2-bounce.md` §7), not a bound on
+visits.
