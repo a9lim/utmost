@@ -56,17 +56,18 @@ def run(x, R):
                 if T[(q, tape.get(h, 0))] is None: return 'halt', k - 1
                 return 'bad', k
             if k == R: return 'done', k
-N, R = int(sys.argv[1]), int(sys.argv[2])
-from collections import Counter
-c = Counter()
-for v in range(1 << (N - 1)):
-    x = [int(b) for b in format(2 * v + 1, '0%db' % N)]   # leading zeros kept
-    e, y = None, x
-    for k in range(R):
-        if eventD(y): e = k; break
-        y = nxt(y)
-    out, k = run(x, R)
-    if out == 'halt': c['halt ok' if e == k else 'halt WRONG round %s vs E %s' % (k, e)] += 1
-    elif out == 'done': c['done ok' if e is None else 'done but E at %d' % e] += 1
-    else: c[out] += 1
-print('N', N, 'R', R, dict(c))
+if __name__ == '__main__':
+    N, R = int(sys.argv[1]), int(sys.argv[2])
+    from collections import Counter
+    c = Counter()
+    for v in range(1 << (N - 1)):
+        x = [int(b) for b in format(2 * v + 1, '0%db' % N)]   # leading zeros kept
+        e, y = None, x
+        for k in range(R):
+            if eventD(y): e = k; break
+            y = nxt(y)
+        out, k = run(x, R)
+        if out == 'halt': c['halt ok' if e == k else 'halt WRONG round %s vs E %s' % (k, e)] += 1
+        elif out == 'done': c['done ok' if e is None else 'done but E at %d' % e] += 1
+        else: c[out] += 1
+    print('N', N, 'R', R, dict(c))

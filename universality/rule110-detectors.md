@@ -70,3 +70,38 @@ induction on the run, ending in `marks2` or `halt_end`), reusing
 additive (imports `R110D63`, imported by `Universality.lean`). The table
 literal is `utmost lean`'s output, diffed line for line.
 
+### 3. The other `(3, 6)` candidates: what they halt on
+
+The engine lane's 13 clean `(3, 6)` candidates at `001010`
+(`clean36.txt` in its scratch: every 12-cell context exact behind ether,
+every `D` in the hit battery caught, no `A`), all on `R110T35`'s pass and
+walk (`A0..A4 = 0RA 3RA 4RB 1LA 2LA`). `evcmp.py` runs each from the
+padded tape against `eventD`; `evfeat.py` tabulates the halting rounds
+against the row's last cells and the next row's trailing run, which reads
+each event off; `evtest.py` then checks the event exactly (padded, every
+row of `N` cells ending in `1`, bare and behind 84 ether cells) **[ran]**.
+Five events among the 13:
+
+- **`eventD`** (3 machines): `R110D36`,
+  `0RA3RA4RB1LA2LA0LC_2LA4RA4RC3RA5RA---_4LB4RA3RC5LC4RC3RB` (B and C's
+  roles swapped) and `0RA3RA4RB1LA2LA3LC_2LA4RA4RC5LC2LB1LA_4LC4RA3RC5RA4RB---`.
+  The last two show 36 left-end faults on bare 12-cell rows even padded;
+  `R110D36` has none.
+- **`run6`, the row ends with six or more `1`s** (2 machines,
+  `0RA3RA4RB1LA2LA1LB_2LA4RA4RC---2LA5RC_0LC4RA3RC5LC4RB3RB` and the same
+  with `A5 = 3LB`): exact, every 10-cell row bare and behind ether, 20
+  rounds (321 + 326 halts in the first such round, 191 + 186 run on with
+  none). This is the halt lane's depth-6 reading of a `D` (`A`s never put
+  more than five `1`s at the wall), as a pure suffix condition.
+- **`g3`, the row ends `1 0 1` and the next row's trailing run of `1`s has
+  length `≡ 1 (mod 3)`** (`0RA3RA4RB1LA2LA0LB_0LC4RA4RC3RC4LB5LC_2LA4RA3RC---5RC4RC`):
+  exact, 10-cell rows, 20 rounds. The walk marks the run three cells a
+  cycle (`B4 = 4LB` out, `C4 = 5RC` back, `C5 = 4RC` unmarks), and halts
+  when a cycle ends on the `0` in front (`C3`).
+- `G1` (5 machines, e.g. `0RA3RA4RB1LA2LA0LB_0LC4RA4RC5LB4RC3RC_2LA4RA3RC---5RC3RB`):
+  rows ending `0 0 1` whose next row ends `0 1 1` with a further condition
+  in front; `G5` (`0RA3RA4RB1LA2LA3LC_4LC4RA4RC---2LA5RB_0LC4RA3RC5LC4RB3RA`):
+  roughly "the trailing run of `1`s has length 4 or 6"; `G2`
+  (`0RA3RA4RB1LA2LA0LB_0LB4RA4RC3LC4LB4RC_2LA4RA3RC3RC5RC---`): mixed, with
+  227 bare faults. Not pinned down exactly [open, low value].
+
