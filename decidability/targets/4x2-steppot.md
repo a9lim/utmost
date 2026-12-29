@@ -83,6 +83,85 @@ So under `Cond` a run that stays at cells `>= z` drifts right, and with `Cond` a
 the same fact the lowcell lane used on #12 in its own coordinates: the head can only move right
 from `E` by erasing a non-blank, so read from the left the tape plus head is a falling number.
 
-## 4. The Lean lemma
+## 4. The Lean lemma [lean]
 
-(in progress)
+`lean/Utmost/StepPotential.lean`, imported by `Utmost.lean` (default build: 206 jobs, 61 s wall,
+8.8 GB peak on the Mac from a fresh worktree). Every theorem on `[propext, Quot.sound]`.
+
+- **Certificate.** `Cert m n`: base `b`, symbol weights `phi : Fin n → Nat`, state numbers
+  `kappa : Fin m → Int`, bounds `phiMax`, `kMax`. `Valid C M` is `2 ≤ b`, the bounds, and for
+  every entry `(q, s) → (w, d, q')` the integer bracket `b (phi w - phi s) + kappa q' - b kappa q
+  ≤ -1` (move right) or `b (phi w - phi s) + b² kappa q' - b kappa q ≤ -1` (move left). That is
+  `b` times the real bracket of §1 (whose `R` case has `kappa q' / b`), so integral. Decidable;
+  `decide` checks a concrete table.
+- **`low_le`.** If the run from `c` does not halt in its first `t` steps and stays at cells
+  `≥ z` through time `t`, then `low M c z L t` (how many of the first `t` steps start at a cell
+  `≤ z + L`) is at most `bound C L = (2 phiMax + 2 kMax) b^(L+1)`. Nothing about the tape: the
+  bound depends on `L` alone.
+- **`steps_le`, `exits`.** Confined to `[z, z + L]` for `t` steps, `t ≤ bound C L`. From a
+  configuration in the window, some `i ≤ bound C L` has the run halting at `i` or outside the
+  window at `i + 1` (a decidable search, so no choice).
+- **`high_le`.** The mirror: with `Valid C M.reflect`, while the run stays at cells `≤ z`, at
+  most `bound C L` steps start at cells `≥ z - L` (`high`, via `iter_reflect`).
+- **`valid_of_cond`, `low_le_of_cond`, `high_le_of_condR`.** §3 in Lean: `condCert M` (base 4,
+  `phi` 20 on non-blanks, `kappa` -8 on `Entered` states, 28 else) is valid for every table with
+  `LowCell.Cond`, any `m`, `n`; so under `Cond` the bound is `96 · 4^(L+1)`, under `CondR` the
+  mirror.
+- **Worked examples** (`StepPotential.Examples`): #12 with the lowcell lane's `kappa` scaled by
+  20 (`cert12`, `valid12`, `low12`: `90 · 2^(L+1)`, plus `cond12`), and #24 with the growing-tier
+  lane's `kappa` scaled by 10 on `m24.reflect` (`cert24`, `valid24`, `high24`: `38 · 2^(L+1)`,
+  plus `condR24`).
+
+How the proof goes: for a segment of length `t` from `c`, take `N = (c.p - z) + t + L + 1`, so
+the head stays in `[z, z + N - 1]`; `val C z N` is `Σ_{j ≤ N} phi (f (z + j)) b^(N - j) +
+kappa q · b^(N - (p - z))`, an integer (`tapeVal` by Horner). A step at `z + j` changes the tape
+term by `(phi w - phi s) b^(N - j)` (`tapeVal_update`) and the whole by `b^(N - j - 1)` times the
+bracket (`step_le`), so by at least `b^(N - j - 1)`, which is at least `Y = b^(N - L - 1)` when
+`j ≤ L`. Summed: `val (end) + Y · low ≤ val (start)`; the tape term is in `[0, 2 phiMax b^N)`
+(`tapeVal_add_le`), the head term in `[-kMax b^N, kMax b^N]`, and `b^N = b^(L+1) · Y`, so
+`low ≤ (2 phiMax + 2 kMax) b^(L+1)`.
+
+Lean notes for whoever extends it: core Lean has no `ring`, and `omega` treats a product of
+two variables as an atom without commuting it, so identities go through
+`simp only [Int.mul_add, Int.add_mul, Int.mul_sub, Int.sub_mul, Int.mul_assoc, Int.mul_comm,
+Int.mul_left_comm]` first (all three AC lemmas, or the atoms don't match) and then `omega`.
+And `split <;> omega` on a goal `A ∧ B` whose two sides share an `if` brought in
+`Classical.choice` (a single `if` didn't); `by_cases` on the decidable condition with
+`if_pos`/`if_neg` didn't.
+
+## 5. Certificates for the open holes [lean]
+
+`steppot/emit.py MACHINE` prints the table, a `Cert` from the exact LP optimum scaled to
+integers, and `theorem valid : StepPotential.Valid cert machine` (or `machine.reflect` for side
+`R`) by `decide`, choosing the smallest base in 2, 3, 4 that works. `emit.py --all-holes` emits
+all of them: 58 certificates, one per hole that has a potential, and the whole file checks in
+under a second (`lake env lean`; scratch, not committed: regenerate it). `steppot/simcheck.py`
+runs the 56 rows with a margin at `b = 2` on random tapes (131,600 steps) and checks the
+potential computed from the tape falls by `eps b^-p` each step, which guards the survey's side and
+sign conventions independently of the bracket algebra.
+
+A `utmost steppot` command in the crate isn't worth having on this evidence: the LP has four
+unknowns, the Python takes seconds, and the crate has no LP. `emit.py` covers what it would do.
+
+## 6. What it gives the open holes, and what it doesn't [hand]
+
+A step potential turns "every run settles" into "every run settles, or leaves through the light
+end of every window it is confined in" (drifts). It does not by itself settle a run: drifting
+toward the light end, the head lives on blanks beyond the old tape and can do anything there.
+It is useful where a second argument says the run keeps coming back to the heavy end, as on #9
+(few3: every excursion returns to a fixed cell, so the number of excursions is bounded) and #11
+(few5: every pass reaches a fixed cell `P`).
+
+- For the 30 `Cond` holes the potential is a consequence of `Cond` (§3), so it adds nothing to
+  what `LowCell` already knows about them except the explicit drift bound, which is what a
+  constructive proof needs: under `Cond` a run that neither halts nor goes below `z` takes at
+  most `96 · 4^(L+1)` steps in `[z, z + L]` (`low_le_of_cond`). Going below every non-blank in
+  a state entered by a left move, a `Cond` run reads blanks and moves left (or halts) for ever,
+  so every non-halting run of a `Cond` machine either runs off left over blanks or stays at
+  cells `≥ z` (the tape's left end minus one) and drifts right.
+- For the 28 holes with a potential and no `Cond` on that side (§2), the drift is new
+  information; it is in the same shape as #9's and #11's, so a hand argument that passes come
+  back to a fixed cell finishes them the way #9 was finished, with `low_le` supplying the bound.
+- The six with none (T4, #16, #31, T11, T12, T13) have, by Farkas, a nonnegative combination of
+  transitions that cycles its states while moving toward the heavy end at no cost, on both
+  sides.

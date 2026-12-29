@@ -484,6 +484,90 @@ theorem high_le_of_condR [NeZero n] {M : TM m n} (hM : LowCell.CondR M) {c : PCo
     high M c z L t ≤ 96 * 4 ^ (L + 1) :=
   high_le (valid_of_cond hM) hrun hle L
 
+/-! ## Worked examples: #12 and #24 of `(4, 2)`
+
+The potentials the lowcell lane (#12, `decidability/targets/4x2-few.md`) and the growing-tier
+lane (#24, `decidability/targets/4x2-growing-tier.md` §6.2) found by hand, as certificates. In
+their units, #12's `Psi = Σ f(i) 2^(-i) - kappa(q) 2^(-p)` with `kappa = (1, 6/5, 5/4, 1/2)`
+falls by at least `2^(-p)/20` at every step; scaled by 20 and with the sign of `kappa` turned to
+this file's convention it is `cert12`. #24's `Psi = Σ_{p ∈ S} 2^p + kappa(q) 2^pos` with
+`kappa = (4/5, -9/10, -1/2, 0)` is a potential of the same kind for the mirror image, so its
+certificate, scaled by 10, is for `m24.reflect`. Both tables also satisfy the low-cell
+condition on that side, which gives a second certificate at base `4` for free.
+-/
+
+namespace Examples
+
+/-- Standard-format TM (4, 2): `0LB---_1LC0RD_1LB0LA_1LC1RB` (#12). -/
+def m12 : TM 4 2 where
+  trans q s := match q.val, s.val with
+  | 0, 0 => .step ⟨0, by omega⟩ .L ⟨1, by omega⟩
+  | 0, 1 => .halt
+  | 1, 0 => .step ⟨1, by omega⟩ .L ⟨2, by omega⟩
+  | 1, 1 => .step ⟨0, by omega⟩ .R ⟨3, by omega⟩
+  | 2, 0 => .step ⟨1, by omega⟩ .L ⟨1, by omega⟩
+  | 2, 1 => .step ⟨0, by omega⟩ .L ⟨0, by omega⟩
+  | 3, 0 => .step ⟨1, by omega⟩ .L ⟨2, by omega⟩
+  | 3, 1 => .step ⟨1, by omega⟩ .R ⟨1, by omega⟩
+  | _, _ => .halt
+
+/-- Standard-format TM (4, 2): `1LB---_0RC0LD_1RB0LA_0LC0RC` (#24). -/
+def m24 : TM 4 2 where
+  trans q s := match q.val, s.val with
+  | 0, 0 => .step ⟨1, by omega⟩ .L ⟨1, by omega⟩
+  | 0, 1 => .halt
+  | 1, 0 => .step ⟨0, by omega⟩ .R ⟨2, by omega⟩
+  | 1, 1 => .step ⟨0, by omega⟩ .L ⟨3, by omega⟩
+  | 2, 0 => .step ⟨1, by omega⟩ .R ⟨1, by omega⟩
+  | 2, 1 => .step ⟨0, by omega⟩ .L ⟨0, by omega⟩
+  | 3, 0 => .step ⟨0, by omega⟩ .L ⟨2, by omega⟩
+  | 3, 1 => .step ⟨0, by omega⟩ .R ⟨2, by omega⟩
+  | _, _ => .halt
+
+/-- #12's potential: base 2, weight 20 on a 1, `kappa = -20 (1, 6/5, 5/4, 1/2)`. The seven
+    brackets are `-56, -12, -2, -6, -70, -40, -4` (twice the lane's `-7/5, -3/10, -1/20, -3/20,
+    -7/4, -1, -1/10` times 20). -/
+def cert12 : Cert 4 2 where
+  b := 2
+  phi s := if s.val = 0 then 0 else 20
+  kappa q := [(-20 : Int), -24, -25, -10].getD q.val 0
+  phiMax := 20
+  kMax := 25
+
+theorem valid12 : Valid cert12 m12 := by decide
+
+/-- #12: while a run does not halt and stays at cells `≥ z`, at most `90 · 2^(L + 1)` of its
+    steps are at cells `≤ z + L`. -/
+theorem low12 {c : PConf 4 2} {z : Int} {t : Nat} (hrun : ∀ i, i < t → ¬ halting m12 (iter m12 i c))
+    (hge : ∀ i, i ≤ t → z ≤ (iter m12 i c).p) (L : Nat) :
+    low m12 c z L t ≤ 90 * 2 ^ (L + 1) :=
+  low_le valid12 hrun hge L
+
+theorem cond12 : LowCell.Cond m12 := by decide
+
+/-- #24's potential, for the mirror image: base 2, weight 10 on a 1, `kappa = 10 (4/5, -9/10,
+    -1/2, 0)`. -/
+def cert24 : Cert 4 2 where
+  b := 2
+  phi s := if s.val = 0 then 0 else 10
+  kappa q := [(8 : Int), -9, -5, 0].getD q.val 0
+  phiMax := 10
+  kMax := 9
+
+theorem valid24 : Valid cert24 m24.reflect := by decide
+
+/-- #24: while a run does not halt and stays at cells `≤ z`, at most `38 · 2^(L + 1)` of its
+    steps are at cells `≥ z - L`. -/
+theorem high24 {c : PConf 4 2} {z : Int} {t : Nat}
+    (hrun : ∀ i, i < t → ¬ halting m24 (iter m24 i c))
+    (hle : ∀ i, i ≤ t → (iter m24 i c).p ≤ z) (L : Nat) :
+    high m24 c z L t ≤ 38 * 2 ^ (L + 1) :=
+  high_le valid24 hrun hle L
+
+theorem condR24 : LowCell.CondR m24 := by decide
+
+end Examples
+
 end StepPotential
 
 end Utmost
