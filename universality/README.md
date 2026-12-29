@@ -199,5 +199,11 @@ catches encoding edge cases early.
   the wall cannot stay period 3 (so `ends101` is always reached), the
   detector searches, and `R110D63` at `(6, 3)`, which halts when a `D`
   reaches the ether's wall (`lean/Universality/R110D63.lean`).
+- [`rule110-passes.md`](rule110-passes.md) — Detectors on other passes for
+  `(4, 4)`, `(5, 3)`, `(3, 5)`: none. The `D` at the wall is "the wall's
+  trailing run of `1`s reaches 6" (equivalently a row ending `00011` two
+  steps later), every other sweep transducer is larger than `R110F`'s,
+  persistent marks carry one bit to the turn, and shallow multi-round
+  detection needs three or four states of memory.
 - [`scripts/README.md`](scripts/README.md) — Python invariant checks and
   scratch interpreters.

@@ -12,6 +12,50 @@ symbol a `1` cell under `R110F`'s pass), eventD (`rule110-eventd.md`).
 Scripts: [`scripts/rule110/passes/`](scripts/rule110/passes/).
 Marks: **[ran]**, **[hand]**, **[read]**, **[lean]**, **[open]**, **[dead]**.
 
+## Summary (end of lane)
+
+No cell moves: nothing I could build or find reads a `D` at the wall in 15
+or 16 entries, and each route the brief named fails for a reason that can
+be counted.
+
+1. **The event is a pure suffix (§ log, [hand + ran]).** At a `W` wall,
+   "a row ends `1^6`" ⟺ "the next ends `00001`" ⟺ "the one after ends
+   `00011`" (exact, by hand and over every row of up to 16 cells), and
+   `00011` implies `eventD`. On every `D` the engine lane's batteries
+   deliver (257 rows) the first `eventD` is the first `00011` and comes
+   two steps after the first `111111`; `A` trains of 1–8 never make a wall
+   run over 5 in 2,000 steps. So the quiet condition is "the wall's
+   trailing run stays at most 5" and the halt is "it reaches 6", which is
+   also the cleanest target for the eventD lane.
+2. **Other passes cost more (§1.1, §1.2, [ran + hand]).** Minimal sweep
+   transducers: left to right 3 states (`R110F`), right to left 4, two
+   steps a sweep 7 or 12. The three-state fold is unique (`R110T35`), and
+   its four free entries can't count three or four equal cells, which
+   every form of the event needs. A pass that reads the wall first is the
+   4-state one: 14 of `(5, 3)`'s 15 entries for the simulation alone.
+   Nothing reaches the left end. A non-computing sweep needs a rightward
+   non-pass state, which none of the cells has spare.
+3. **Marks (§1.3, [ran]).** `(4, 4)` with the fourth symbol a persistent
+   mark (the pass reads it mid-row, outside `detsearch`'s architecture):
+   `decor.py` 3,456 tables, `decor2.py` 103,680 with routing at the wall,
+   `decor0.py` 288 with a `0`-cell mark; none halts on a `D` without
+   halting on an `A`. Marks move left one cell a step and never come back,
+   so the turn sees one bit, and a shallow multi-round detector needs three
+   states of memory on the wall's 3-suffixes, four on the classes the pass
+   sees there **[hand]**.
+4. **Other events (§1.4).** One-round events of depth up to 4 fire on every
+   row (engine lane); the hit's shallowest one-round forms are the depth-5
+   and depth-6 suffixes of item 1; shallower events are multi-round and
+   need the memory of item 3.
+
+Open: `(4, 4)` under `R110F`'s pass with the extra symbol a `1` cell is the
+detectors lane's search, the one case of the architecture not yet run in
+full. `(5, 3)` with return-phase value flips or a reader that hands back to
+a pass state mid-row (both pruned by `detsearch`) I priced by hand only: a
+flip has to be undone before the next pass, which takes a second visit by
+a state that walks back, and `E` is the only one; a pass state that meets a
+cell symbol computes on it.
+
 ## Log (appended as work proceeds)
 
 - **`eventD` at a `W` wall is a pure suffix event, three ways [hand + ran].**
@@ -168,3 +212,8 @@ memory across rounds.
   different hit, and every glider's one-round signature is depth 5 or more;
   the only shallow events are multi-round ones, which need the memory of
   1.3.
+- **A `0`-cell mark [ran, rough model].** `decor0.py`: the fourth symbol a
+  persistent `0` cell. The new wall is a `1` cell, so marks are made only
+  mid-row by local rules (`A` reading `0`, `C` reading `1`) or as an `X` pad
+  past the wall, which the next pass turns into the new wall. 288 tables,
+  103 quiet survivors, none halts on a `D`. **[dead]**
