@@ -148,3 +148,30 @@ On the exempt side the visits grow with the input everywhere, as a bouncer
 eating garbage visits its frontier once a bounce: `hE` for these is a
 garbage measure that falls per bounce (`4x2-bounce.md` §7), not a bound on
 visits.
+
+### 5. A hand closed set for `---1LB_1RC1LC_0LA1RD_1RB0RB`: 87,349 transitions to a few hundred [hand, ran]
+
+The learnt set of this machine is `patched-5` (no single candidate settles
+the small starts, so five are joined): 73x89 side states, 51,976 classes,
+87,349 transitions, and every search leaves about 20,000. Its non-halting
+runs are two things, read off traces:
+
+- **a translated cycler** moving right over a growing run of `1`s, with a
+  small active zone at its front (`...1110[1]110101`); evtc's 39 patterns
+  are exactly its phases, and they pass the closure check alone;
+- **a bouncer** `B:111[1](011)^k 01`, growing one cell to the left and two to
+  the right each bounce. One bounce, by hand: the right sweep reads the
+  blocks (`D:111(011)^i[1](011)^j01`, `B:111(011)^i0[0]11(011)^j01`,
+  `C:111(011)^i01[1]1(011)^j01`), an 11-step turn at the right end
+  (`B:111(011)^k0[0]1` ... `C:111(011)^k011[0]1`), a left sweep that rewrites
+  `011` as `101` from the right (`A:111(011)^i01[1]01(101)^j`,
+  `B:111(011)^i0[1](101)^j101`, `C:111(011)^i[0]1(101)^j101`), and a 10-step
+  turn at the left end that rebuilds the wall `111` one cell further left
+  (`A:11[1]01(101)^j` ... `D:11[0]101(101)^j`, then
+  `B:111[1]01(101)^j = B:111[1](011)^j01`). 29 patterns, none with `A` on a
+  blank.
+
+The union, 68 patterns (`../docket4x2/noclosed/---1LB_1RC1LC_0LA1RD_1RB0RB.txt`),
+passes `--closed`'s check: 32x17 side states. Over it, sweep, 30 s: 304
+transitions left with no exemption, 90 with both frontiers exempt, the
+search done in 14 s (where the learnt set left 20,000 at the time limit).
