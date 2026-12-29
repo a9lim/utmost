@@ -232,6 +232,32 @@ theorem wf_of_check {G : List Edge} {rs : List Rk} {stageOf : List Nat}
   obtain ⟨k, hk⟩ := removedAt_of_check h he
   exact lexFalls_of_removedAt e y rs k hk
 
+/-! ## Using a graph -/
+
+/-- Edge `k` of `G` at the values `y` of its variables (missing values as 0) is a step. The two
+    equations are what an abstraction lemma proves, case by case; `simp +arith` with the graph,
+    `Aff.eval` and `dotL` unfolded usually closes both. -/
+theorem step_at {G : List Edge} (k : Nat) (hk : k < G.length) (y : List Nat) {s t : State}
+    (hs : (G[k].src, G[k].sargs.map (·.eval (fun i => y.getD i 0))) = s)
+    (ht : (G[k].dst, G[k].dargs.map (·.eval (fun i => y.getD i 0))) = t) : Step G s t :=
+  ⟨G[k], List.getElem_mem hk, _, hs.symm, ht.symm⟩
+
+/-- Induction along a graph with no infinite path. Objects of any type are abstracted by
+    `α`; if each object's property follows from the property of every object whose
+    abstraction is one step on from its own, every object has the property. With objects the
+    frames of a visit map (the map's recursion, unrolled), this is how a certificate becomes
+    the termination of the map: `h` is the abstraction lemma, one case per edge. -/
+theorem ind {X : Type} {G : List Edge} (hwf : WellFounded (fun t s => Step G s t))
+    (α : X → State) (P : X → Prop) (h : ∀ x, (∀ x', Step G (α x) (α x') → P x') → P x) :
+    ∀ x, P x := by
+  have key : ∀ s x, α x = s → P x := by
+    intro s
+    induction s using hwf.induction with
+    | _ s ih =>
+      intro x hx
+      exact h x (fun x' hst => ih (α x') (hx ▸ hst) x' rfl)
+  exact fun x => key _ x rfl
+
 /-! ## The bridge to machines -/
 
 /-- If every configuration with an abstract state either reaches `stop` or

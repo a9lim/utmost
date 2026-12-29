@@ -1,6 +1,7 @@
 import Utmost.Exempt
 import Utmost.Blanks
 import Utmost.Cell
+import Term.T26Visit
 
 /-!
 # `1LB---_1RC0RB_1LD1LC_1RB0LA`: a block bouncer, one transition exempt
@@ -30,9 +31,12 @@ and turns on the first `0 0` past it, writing `1 1 0 1` (`tr`, `lpass`, `rp`, `r
 **Termination.** From a right turn the next right turn is past the last one, so the cells
 beyond it fall until the right side is blank (`qall`). At the right frontier, in the gaps
 between the 1s on the left, a bounce sends `g` to `1 :: F 0 g` (`Fc`, `tr_tol`); leading gaps 3
-ride through unchanged, and past them twice the cells plus a term for the first gap falls
-(`mu_step`), except at `[]` (the clean bouncer) and `[2]` (a wall `1 0 0 1` the bouncer never
-eats), which the closed set holds for any number of gaps 3 (`front_base`).
+ride through unchanged, and past them the bounce map ends at `[]` (the clean bouncer) or `[2]`
+(a wall `1 0 0 1` the bouncer never eats), which the closed set holds for any number of gaps 3
+(`front_base`). That the map ends is a certificate: its recursion, unrolled into frames, is a
+linear transition graph (`Term.T26Visit`, from `decidability/docket4x2/term/t26.ltg`) with a
+lexicographic linear ranking (`gaps + 3·cells + a term for the first gap`, found by `utmost ltg`),
+and each step of a frame is one of its edges (`fr_step`).
 -/
 
 namespace Decidability.M4N2.Blocks.T26
@@ -388,58 +392,19 @@ theorem fbounce (g : List Nat) (h : ∀ y, Fg g = some y → Q (tol (1 :: y)) []
       rw [← k'] at hy
       exact hy
 
-/-! ## The measure
+/-! ## Leading gaps 3
 
-Leading gaps 3 ride through a bounce unchanged (`fc_three`), so the measure skips them
-(`strip3`). Past them, twice the cells plus a term for the first gap falls at every bounce,
-except at `[]` and `[2]`, which the closed set holds. -/
+Leading gaps 3 ride through a bounce unchanged (`fc_three`), so a visit is the gap list past
+them (`strip3`). -/
 
 def strip3 : List Nat → List Nat
   | 3 :: g => strip3 g
   | g => g
 
-def cells : List Nat → Nat
-  | [] => 0
-  | a :: g => a + 1 + cells g
-
-def bonus : List Nat → Nat
-  | 1 :: _ => 5
-  | 2 :: _ => 8
-  | (_ + 4) :: _ => 2
-  | _ => 0
-
-def mu (g : List Nat) : Nat := 2 * cells g + bonus g
-
-theorem bonus_big (a : Nat) (g : List Nat) (h : 4 ≤ a) : bonus (a :: g) = 2 := by
-  obtain ⟨n, rfl⟩ : ∃ n, a = n + 4 := ⟨a - 4, by omega⟩
-  rfl
-
-theorem mu_cons (a : Nat) (g : List Nat) : mu (a :: g) = 2 * (a + 1 + cells g) + bonus (a :: g) :=
-  rfl
-
 theorem strip3_ne (a : Nat) (g : List Nat) (h : a ≠ 3) : strip3 (a :: g) = a :: g := by
   unfold strip3; split <;> simp_all
 
-theorem bonus_le (g : List Nat) : bonus g ≤ 8 := by
-  unfold bonus; split <;> omega
-
-theorem cells_strip3 : ∀ g : List Nat, cells (strip3 g) ≤ cells g
-  | [] => Nat.le_refl _
-  | a :: g => by
-    by_cases h : a = 3
-    · subst h
-      have := cells_strip3 g
-      show cells (strip3 g) ≤ 3 + 1 + cells g
-      omega
-    · rw [strip3_ne a g h]; exact Nat.le_refl _
-
-theorem mu_strip3 (g : List Nat) : mu (strip3 g) ≤ 2 * cells g + 8 := by
-  have := cells_strip3 g
-  have := bonus_le (strip3 g)
-  unfold mu; omega
-
 theorem fc_three (t : List Nat) : Fc 0 1 (3 :: t) = (Fc 0 1 t).map (3 :: ·) := rfl
-
 theorem fc_strip : ∀ (t y : List Nat), Fc 0 1 t = some y →
     ∃ y', Fc 0 1 (strip3 t) = some y' ∧ strip3 y = strip3 y'
   | [], y, h => ⟨y, h, rfl⟩
@@ -455,105 +420,6 @@ theorem fc_strip : ∀ (t y : List Nat), Fc 0 1 t = some y →
         obtain ⟨y', h1, h2⟩ := fc_strip t y1 e
         exact ⟨y', h1, h2⟩
     · rw [strip3_ne a t ha]; exact ⟨y, h, rfl⟩
-
-theorem cells_fc : ∀ (p a : Nat) (g y : List Nat), Fc p a g = some y →
-    cells y ≤ p + cells (a :: g) + 4
-  | p, a + 2, g, y, h => by
-    rw [fc_two] at h; cases h
-    simp only [cells]; omega
-  | p, 0, [], y, h => by
-    cases h; simp only [cells]; omega
-  | p, 0, a :: g, y, h => by
-    have := cells_fc (p + 1) a g y h
-    simp only [cells] at *; omega
-  | p, 1, [], y, h => by
-    cases h; simp only [cells]; omega
-  | _, 1, 0 :: _, _, h => by cases h
-  | p, 1, 1 :: g, y, h => by
-    cases h; simp only [cells]; omega
-  | p, 1, (b + 2) :: g, y, h => by
-    have hc : Fc p 1 ((b + 2) :: g) = (Fc 0 b g).map ((p + 3) :: ·) := rfl
-    cases e : Fc 0 b g with
-    | none => rw [hc, e, omap_none] at h; cases h
-    | some y' =>
-      rw [hc, e, omap_some] at h
-      cases h
-      have := cells_fc 0 b g y' e
-      simp only [cells] at *; omega
-
-/-- A bounce entered past a 2 and a 1 passed: the bound `mu_fc` needs. -/
-theorem mu_fc : ∀ (p a : Nat) (g y : List Nat), 1 ≤ p → Fc p a g = some y →
-    mu (strip3 y) < 2 * p + 2 * cells (a :: g) + 12
-  | p, a + 2, g, y, _, h => by
-    rw [fc_two] at h; cases h
-    have := mu_strip3 ((p + 1) :: a :: g)
-    simp only [cells] at *; omega
-  | p, 0, [], y, hp, h => by
-    cases h
-    match p, hp with
-    | 1, _ => decide
-    | q + 2, _ =>
-      rw [strip3_ne _ _ (by omega), mu_cons, bonus_big _ _ (by omega)]
-      simp only [cells]; omega
-  | p, 0, a :: g, y, hp, h => by
-    have := mu_fc (p + 1) a g y (by omega) h
-    simp only [cells] at *; omega
-  | p, 1, [], y, hp, h => by
-    cases h
-    rw [strip3_ne _ _ (by omega), mu_cons, bonus_big _ _ (by omega)]
-    simp only [cells]; omega
-  | _, 1, 0 :: _, _, _, h => by cases h
-  | p, 1, 1 :: g, y, _, h => by
-    cases h
-    have := mu_strip3 ((p + 3) :: g)
-    simp only [cells] at *; omega
-  | p, 1, (b + 2) :: g, y, hp, h => by
-    have hc : Fc p 1 ((b + 2) :: g) = (Fc 0 b g).map ((p + 3) :: ·) := rfl
-    cases e : Fc 0 b g with
-    | none => rw [hc, e, omap_none] at h; cases h
-    | some y' =>
-      rw [hc, e, omap_some] at h
-      cases h
-      have := cells_fc 0 b g y' e
-      rw [strip3_ne _ _ (by omega), mu_cons, bonus_big _ _ (by omega)]
-      simp only [cells] at *; omega
-
-/-- The measure falls at every bounce off the two fixed points. -/
-theorem mu_step : ∀ (r : List Nat), (∀ x, r ≠ 3 :: x) → r ≠ [] → r ≠ [2] →
-    ∀ y, Fc 0 1 r = some y → mu (strip3 y) < mu r
-  | [], _, h0, _, _, _ => absurd rfl h0
-  | 0 :: _, _, _, _, _, h => by cases h
-  | 1 :: r, _, _, _, y, h => by
-    cases h
-    have := mu_strip3 r
-    show mu (strip3 r) < 2 * (1 + 1 + cells r) + 5
-    omega
-  | [2], _, _, h2, _, _ => absurd rfl h2
-  | 2 :: a :: g, _, _, _, y, h => by
-    have hc : Fc 0 1 (2 :: a :: g) = (Fc 1 a g).map (3 :: ·) := rfl
-    cases e : Fc 1 a g with
-    | none => rw [hc, e, omap_none] at h; cases h
-    | some y' =>
-      rw [hc, e, omap_some] at h
-      cases h
-      have := mu_fc 1 a g y' (Nat.le_refl _) e
-      show mu (strip3 y') < 2 * (2 + 1 + cells (a :: g)) + 8
-      omega
-  | 3 :: x, h3, _, _, _, _ => absurd rfl (h3 x)
-  | (c + 4) :: r, _, _, _, y, h => by
-    have : Fc 0 1 ((c + 4) :: r) = some (3 :: 1 :: c :: r) := by
-      show (Fc 0 (c + 2) r).map (3 :: ·) = _
-      rw [fc_two]; rfl
-    rw [this] at h; cases h
-    show 2 * (1 + 1 + (c + 1 + cells r)) + 5 < 2 * (c + 4 + 1 + cells r) + 2
-    omega
-
-theorem strip3_head : ∀ (g x : List Nat), strip3 g ≠ 3 :: x
-  | [], _, h => by cases h
-  | a :: g, x, h => by
-    by_cases ha : a = 3
-    · subst ha; exact strip3_head g x h
-    · rw [strip3_ne a g ha] at h; cases h; exact ha rfl
 
 /-! ## The closed set at the frontier -/
 
@@ -600,23 +466,150 @@ theorem front_base (t : List Nat) (h : strip3 t = [] ∨ strip3 t = [2]) : Q (to
     (machineClosed.classR ([1, 1, 0, 1] : List Sym)) = true
   exact inS_marked ⟨_, classL_lt (tol t)⟩ (inS_tol t h)
 
-theorem front_one (n : Nat) : ∀ t : List Nat, mu (strip3 t) = n → Q (tol (1 :: t)) [] := by
-  induction n using Nat.strongRecOn with
-  | _ n ih =>
+/-! ## The visit graph
+
+`R r` says that every gap list stripping to `r` turns at the right frontier into the closed set
+or a halt. A bounce takes `r` to `strip3` of `Fc 0 1 r` (`R_step`); `[]` and `[2]` are the
+closed set's (`front_base`). The frames `Fr` are the steps of that map, its recursion unrolled:
+a visit by its first gap (`v1`, `v2`, `v4`), `strip3` under way (`s`), `Fc` under way while
+every gap it has written is a 3 that `strip3` will drop (`fs`), and `Fc` under way once it has
+written a first gap `x + 4` and then `w` (`fd`). `Fr.abs` counts each frame's lists in gaps and
+cells, a state of the graph `Term.T26Visit.graph` (`decidability/docket4x2/term/t26.ltg`), and
+each step of a frame is an edge of it (`fr_step`, one case per edge). The graph has no infinite
+path (`Term.T26Visit.graph_wf`: a lexicographic linear ranking, found by `utmost ltg` and
+checked by `decide +kernel`), so every frame's property holds (`Ltg.ind`). -/
+
+def cells : List Nat → Nat
+  | [] => 0
+  | a :: g => a + 1 + cells g
+
+theorem cells_append : ∀ w y : List Nat, cells (w ++ y) = cells w + cells y
+  | [], y => by simp [cells]
+  | a :: w, y => by simp only [List.cons_append, cells, cells_append w y]; omega
+
+/-- Every gap list that strips to `r` turns at the right frontier into the closed set or a
+    halt. -/
+def R (r : List Nat) : Prop := ∀ t, strip3 t = r → Q (tol (1 :: t)) []
+
+/-- A bounce. -/
+theorem R_step (r : List Nat) (h : ∀ y, Fc 0 1 r = some y → R (strip3 y)) : R r := by
   intro t ht
-  by_cases hb : strip3 t = [] ∨ strip3 t = [2]
-  · exact front_base t hb
-  · apply fbounce
-    intro y hy
-    obtain ⟨y', h1, h2⟩ := fc_strip t y hy
-    have hm := mu_step (strip3 t) (strip3_head t) (fun e => hb (Or.inl e)) (fun e => hb (Or.inr e))
-      y' h1
-    rw [← h2] at hm
-    exact ih _ (by omega) y rfl
+  apply fbounce (1 :: t)
+  intro y hy
+  obtain ⟨y', h1, h2⟩ := fc_strip t y hy
+  rw [ht] at h1
+  exact h y' h1 y h2
+
+theorem R_nil : R [] := fun t ht => front_base t (Or.inl ht)
+theorem R_two : R [2] := fun t ht => front_base t (Or.inr ht)
+theorem R_one : R [1] := R_step _ (fun _ hy => by cases hy; exact R_nil)
+theorem R_halt (r : List Nat) : R (0 :: r) := R_step _ (fun _ hy => nomatch hy)
+
+theorem fc_big (x : Nat) (r : List Nat) : Fc 0 1 ((x + 4) :: r) = some (3 :: 1 :: x :: r) := by
+  show (Fc 0 (x + 2) r).map (3 :: ·) = _
+  rw [fc_two]; rfl
+
+theorem map_all {α β : Type} {f : α → β} {o : Option α} {P : β → Prop}
+    (h : ∀ z, o = some z → P (f z)) : ∀ y, o.map f = some y → P y := by
+  intro y hy
+  cases o with
+  | none => cases hy
+  | some z => cases hy; exact h z rfl
+
+/-- The steps of the visit map. -/
+inductive Fr
+  | v1 (r : List Nat)
+  | v2 (r : List Nat)
+  | v4 (x : Nat) (r : List Nat)
+  | s (u : List Nat)
+  | fs (p a : Nat) (g : List Nat)
+  | fd (x : Nat) (w : List Nat) (p a : Nat) (g : List Nat)
+
+/-- A frame's state in the graph: its numbers, and its lists as gaps and cells. -/
+def Fr.abs : Fr → Ltg.State
+  | .v1 r => (0, [r.length, cells r])
+  | .v2 r => (1, [r.length, cells r])
+  | .v4 x r => (2, [x, r.length, cells r])
+  | .s u => (3, [u.length, cells u])
+  | .fs p a g => (4, [p, a, g.length, cells g])
+  | .fd x w p a g => (5, [x, p, a, g.length, cells g, w.length, cells w])
+
+/-- What a frame's run of the visit map gives. -/
+def Fr.P : Fr → Prop
+  | .v1 r => R (1 :: r)
+  | .v2 r => R (2 :: r)
+  | .v4 x r => R ((x + 4) :: r)
+  | .s u => R (strip3 u)
+  | .fs p a g => ∀ y, Fc p a g = some y → R (strip3 y)
+  | .fd x w p a g => ∀ y, Fc p a g = some y → R ((x + 4) :: (w ++ y))
+
+/-- Edge `k` of the graph, at the values `y` of its variables. -/
+local macro "edge " k:num y:term : tactic => `(tactic| (refine Ltg.step_at $k (by decide) $y ?_ ?_ <;> simp +arith [Term.T26Visit.graph, Ltg.Aff.eval, Ltg.dotL, Fr.abs, cells, cells_append]))
+
+/-- The abstraction lemma: every step of a frame is an edge (numbered as in `t26.ltg`). -/
+theorem fr_step : ∀ x : Fr, (∀ x' : Fr, Ltg.Step Term.T26Visit.graph x.abs x'.abs → x'.P) → x.P
+  | .s [], _ => R_nil
+  | .s (0 :: u), _ => R_halt u
+  | .s (1 :: u), h => h (.v1 u) (by edge 7 [u.length, cells u])
+  | .s (2 :: u), h => h (.v2 u) (by edge 8 [u.length, cells u])
+  | .s (3 :: u), h => h (.s u) (by edge 5 [u.length, cells u])
+  | .s ((x + 4) :: u), h => h (.v4 x u) (by edge 9 [u.length, cells u, x])
+  | .v1 r, h => R_step _ (fun _ hy => by cases hy; exact h (.s r) (by edge 0 [r.length, cells r]))
+  | .v2 [], _ => R_two
+  | .v2 (a :: g), h => R_step _ (map_all (h (.fs 1 a g) (by edge 2 [g.length, cells g, a])))
+  | .v4 x r, h =>
+    R_step _ (fun _ hy => by rw [fc_big] at hy; cases hy; exact h (.v1 (x :: r)) (by edge 1 [x, r.length, cells r]))
+  | .fs 0 (y + 2) g, h => fun _ hy => by
+    rw [fc_two] at hy; cases hy; exact h (.v1 (y :: g)) (by edge 10 [y, g.length, cells g])
+  | .fs 1 (y + 2) g, h => fun _ hy => by
+    rw [fc_two] at hy; cases hy; exact h (.v2 (y :: g)) (by edge 11 [y, g.length, cells g])
+  | .fs 2 2 g, _ => fun _ hy => by rw [fc_two] at hy; cases hy; exact R_halt g
+  | .fs 2 3 g, h => fun _ hy => by rw [fc_two] at hy; cases hy; exact h (.v1 g) (by edge 13 [g.length, cells g])
+  | .fs 2 4 g, h => fun _ hy => by rw [fc_two] at hy; cases hy; exact h (.v2 g) (by edge 14 [g.length, cells g])
+  | .fs 2 5 g, h => fun _ hy => by rw [fc_two] at hy; cases hy; exact h (.s g) (by edge 15 [g.length, cells g])
+  | .fs 2 (z + 6) g, h => fun _ hy => by
+    rw [fc_two] at hy; cases hy; exact h (.v4 z g) (by edge 16 [z, g.length, cells g])
+  | .fs (w + 3) (y + 2) g, h => fun _ hy => by
+    rw [fc_two] at hy; cases hy; exact h (.v4 w (y :: g)) (by edge 17 [w, y, g.length, cells g])
+  | .fs 0 0 [], _ => fun _ hy => by cases hy; exact R_two
+  | .fs 1 0 [], _ => fun _ hy => by cases hy; exact R_nil
+  | .fs (w + 2) 0 [], h => fun _ hy => by cases hy; exact h (.v4 w []) (by edge 20 [w])
+  | .fs p 0 (b :: g), h => h (.fs (p + 1) b g) (by edge 21 [p, g.length, cells g, b])
+  | .fs 0 1 [], _ => fun _ hy => by cases hy; exact R_one
+  | .fs (w + 1) 1 [], h => fun _ hy => by cases hy; exact h (.v4 w [1]) (by edge 23 [w])
+  | .fs _ 1 (0 :: _), _ => fun _ hy => nomatch hy
+  | .fs 0 1 (1 :: g), h => fun _ hy => by cases hy; exact h (.s g) (by edge 25 [g.length, cells g])
+  | .fs (w + 1) 1 (1 :: g), h => fun _ hy => by
+    cases hy; exact h (.v4 w g) (by edge 26 [w, g.length, cells g])
+  | .fs 0 1 ((b + 2) :: g), h => map_all (h (.fs 0 b g) (by edge 27 [g.length, cells g, b]))
+  | .fs (w + 1) 1 ((b + 2) :: g), h =>
+    map_all (h (.fd w [] 0 b g) (by edge 28 [w, g.length, cells g, b]))
+  | .fd x w p (y + 2) g, h => fun _ hy => by
+    rw [fc_two] at hy; cases hy
+    exact h (.v4 x (w ++ (p + 1) :: y :: g))
+      (by edge 29 [x, p, y, g.length, cells g, w.length, cells w])
+  | .fd x w p 0 [], h => fun _ hy => by
+    cases hy; exact h (.v4 x (w ++ [p + 2])) (by edge 30 [x, p, w.length, cells w])
+  | .fd x w p 0 (b :: g), h =>
+    h (.fd x w (p + 1) b g) (by edge 31 [x, p, g.length, cells g, b, w.length, cells w])
+  | .fd x w p 1 [], h => fun _ hy => by
+    cases hy; exact h (.v4 x (w ++ [p + 3, 1])) (by edge 32 [x, p, w.length, cells w])
+  | .fd _ _ _ 1 (0 :: _), _ => fun _ hy => nomatch hy
+  | .fd x w p 1 (1 :: g), h => fun _ hy => by
+    cases hy
+    exact h (.v4 x (w ++ (p + 3) :: g)) (by edge 34 [x, p, g.length, cells g, w.length, cells w])
+  | .fd x w p 1 ((b + 2) :: g), h => map_all (fun z hz => by
+    have := h (.fd x (w ++ [p + 3]) 0 b g)
+      (by edge 35 [x, p, g.length, cells g, b, w.length, cells w]) z hz
+    simpa [Fr.P, List.append_assoc] using this)
+
+/-- The visit map terminates: every gap list behind the clean prefix ends in the closed set or
+    a halt. -/
+theorem front_strip (t : List Nat) : R (strip3 t) :=
+  Ltg.ind Term.T26Visit.graph_wf Fr.abs Fr.P fr_step (.s t)
 
 theorem front (g : List Nat) : Q (tol g) [] :=
-  fbounce g (fun y _ => front_one _ y rfl)
-
+  fbounce g (fun y _ => front_strip y y rfl)
 theorem tol_of : ∀ L : List Sym, ∃ g, SameCells L (tol g)
   | [] => ⟨[], SameCells.refl _⟩
   | x :: L => by
