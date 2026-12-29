@@ -1,0 +1,14 @@
+Ebar + Bbar_w8n25 (3, 9): ['B_w2n8', 'G1', 'C2']
+{(0, False): 308, (1, False): 1701, (2, False): 475}
+  722  B~w2#8 G1 F C2
+  483  G1 F C2
+  139  B~w2#8 G~w12#30 Ebar C1
+  120  Ebar~w0#79 Ebar Ebar
+   97  B~w2#8 G~w12#30 Bbar C2 C1
+   97  G~w12#30 Bbar C2 C1
+   96  B~w2#8 B G1 G1 B~w2#8 C2 C1
+   69  G~w12#30 Ebar C1
+   58  B~w2#8 Ebar~w0#79 Ebar Ebar
+   56  B~w2#8 B G1 G1 B~w2#8 A A
+   46  B~w2#8 B G1 G1 D2 C1
+   42  B~w2#8 Bbar~w8#25 F Ebar C2 C1
