@@ -389,4 +389,285 @@ theorem evb_det {Q Q₁ Q₂ : List Nat} {m₁ m₂ : Nat} (hQ : InL Q) (h₁ : 
   obtain ⟨hm, rfl⟩ := ev_det e₁ e₂
   exact ⟨hm, hX₁ ▸ hX₂⟩
 
+/-! ## The measure `ν(Q) = (s(Q), Q[0])`
+
+In shifted units `sg Q = s(Q) + 2 = 3 |Q| + cls Q`, where `cls` reads the first entry outside
+`{1, 5}`: `0` for `2 mod 4`, `1` for `0 mod 4`, `2` for odd, and `cls [] = 1` (so `sg [] = 1`). -/
+
+/-- The class of an entry outside `{1, 5}`. -/
+def cH (x : Nat) : Nat := if x % 2 = 1 then 2 else if x % 4 = 0 then 1 else 0
+
+def cls : List Nat → Nat
+  | [] => 1
+  | x :: l => if x = 1 ∨ x = 5 then cls l else cH x
+
+/-- `s(Q) + 2`. -/
+def sg (l : List Nat) : Nat := 3 * l.length + cls l
+
+/-- The head, `0` for the empty list. -/
+def hd : List Nat → Nat
+  | [] => 0
+  | x :: _ => x
+
+theorem cls_le : ∀ l : List Nat, cls l ≤ 2
+  | [] => by simp [cls]
+  | x :: l => by
+    simp only [cls, cH]
+    split
+    · exact cls_le l
+    · split
+      · exact Nat.le_refl _
+      · split <;> omega
+
+theorem sg_cons (x : Nat) (l : List Nat) :
+    sg (x :: l) = if x = 1 ∨ x = 5 then sg l + 3 else 3 * l.length + 3 + cH x := by
+  unfold sg
+  simp only [cls, List.length_cons]
+  split <;> omega
+
+theorem sg_cons_facts (x : Nat) (l : List Nat) :
+    ((x = 1 ∨ x = 5) → sg (x :: l) = sg l + 3) ∧
+    (x % 2 = 1 → x ≠ 1 → x ≠ 5 → sg (x :: l) = 3 * l.length + 5) ∧
+    (x % 4 = 0 → sg (x :: l) = 3 * l.length + 4) ∧
+    (x % 4 = 2 → sg (x :: l) = 3 * l.length + 3) := by
+  rw [sg_cons]
+  unfold cH
+  refine ⟨fun h => by rw [if_pos h], fun h1 h2 h3 => ?_, fun h => ?_, fun h => ?_⟩
+  · rw [if_neg (by omega), if_pos h1]
+  · rw [if_neg (by omega), if_neg (by omega), if_pos h]
+  · rw [if_neg (by omega), if_neg (by omega), if_neg (by omega)]
+
+/-- What `sg` and `hd` say about an `InL` list, in a form `omega` reads. -/
+theorem prof {X : List Nat} (hX : InL X) :
+    3 * X.length ≤ sg X ∧ sg X ≤ 3 * X.length + 2 ∧ (X.length = 0 → sg X = 1) ∧
+    (0 < X.length → 1 ≤ hd X) ∧
+    (0 < X.length → hd X % 4 = 2 → sg X = 3 * X.length) ∧
+    (0 < X.length → hd X % 4 = 0 → sg X = 3 * X.length + 1) ∧
+    (0 < X.length → hd X % 2 = 1 → hd X ≠ 1 → hd X ≠ 5 → sg X = 3 * X.length + 2) ∧
+    (0 < X.length → (hd X = 1 ∨ hd X = 5) → 2 ≤ X.length ∧ sg X = sg X.tail + 3) := by
+  have hc := cls_le X
+  refine ⟨by unfold sg; omega, by unfold sg; omega, ?_, ?_⟩
+  · intro h; rw [List.length_eq_zero_iff.1 h]; rfl
+  cases X with
+  | nil => simp
+  | cons x l =>
+    have hx := (pos_cons.1 hX.1).1
+    have f := sg_cons_facts x l
+    simp only [hd, List.length_cons, List.tail_cons]
+    refine ⟨fun _ => hx, fun _ h => by have := f.2.2.2 h; omega,
+      fun _ h => by have := f.2.2.1 h; omega, fun _ h1 h2 h3 => by have := f.2.1 h1 h2 h3; omega,
+      fun _ h => ⟨?_, f.1 h⟩⟩
+    have := List.length_pos_iff.2 (inL_junk_head hX h)
+    omega
+
+/-- The list after a call: `trim (g :: D)` for `D` in `InL`. -/
+theorem nxf (g : Nat) (D : List Nat) (hg : 1 ≤ g) (hD : InL D) :
+    InL (trim (g :: D)) ∧
+    ((g = 1 ∨ g = 5) → D.length = 0 → trim (g :: D) = []) ∧
+    (¬((g = 1 ∨ g = 5) ∧ D.length = 0) → trim (g :: D) = g :: D) := by
+  have ht : trim (g :: D) = if D = [] ∧ (g = 1 ∨ g = 5) then [] else g :: D := by
+    rw [trim_cons, hD.2]
+  refine ⟨inL_trim (pos_cons.2 ⟨hg, hD.1⟩), fun h1 h2 => ?_, fun h => ?_⟩
+  · rw [ht, if_pos ⟨List.length_eq_zero_iff.1 h2, h1⟩]
+  · rw [ht, if_neg (fun h' => h ⟨h'.2, by simp [h'.1]⟩)]
+
+/-- The five shapes of an `InL` list, by its head. -/
+theorem cases_L {X : List Nat} (hX : InL X) :
+    (X.length = 0 ∧ sg X = 1) ∨
+    (0 < X.length ∧ (hd X = 1 ∨ hd X = 5) ∧ 2 ≤ X.length ∧ sg X = sg X.tail + 3 ∧
+      3 * X.length ≤ sg X ∧ sg X ≤ 3 * X.length + 2) ∨
+    (0 < X.length ∧ hd X % 4 = 2 ∧ sg X = 3 * X.length) ∨
+    (0 < X.length ∧ hd X % 4 = 0 ∧ sg X = 3 * X.length + 1) ∨
+    (0 < X.length ∧ hd X % 2 = 1 ∧ hd X ≠ 1 ∧ hd X ≠ 5 ∧ sg X = 3 * X.length + 2) := by
+  have f := prof hX
+  obtain ⟨f1, f2, f3, f4, f5, f6, f7, f8⟩ := f
+  by_cases h0 : X.length = 0
+  · exact Or.inl ⟨h0, f3 h0⟩
+  have hp : 0 < X.length := by omega
+  by_cases hj : hd X = 1 ∨ hd X = 5
+  · exact Or.inr (Or.inl ⟨hp, hj, (f8 hp hj).1, (f8 hp hj).2, f1, f2⟩)
+  by_cases h2 : hd X % 4 = 2
+  · exact Or.inr (Or.inr (Or.inl ⟨hp, h2, f5 hp h2⟩))
+  by_cases h4 : hd X % 4 = 0
+  · exact Or.inr (Or.inr (Or.inr (Or.inl ⟨hp, h4, f6 hp h4⟩)))
+  have ho : hd X % 2 = 1 := by omega
+  exact Or.inr (Or.inr (Or.inr (Or.inr ⟨hp, ho, by omega, by omega, f7 hp ho (by omega) (by omega)⟩)))
+
+/-- Bounds every `InL` list meets. -/
+theorem bnd {X : List Nat} (hX : InL X) :
+    3 * X.length ≤ sg X ∧ sg X ≤ 3 * X.length + 2 ∧ (X.length = 0 → sg X = 1) :=
+  ⟨(prof hX).1, (prof hX).2.1, (prof hX).2.2.1⟩
+
+/-- `trim (g :: D)`: empty, or `g :: D`. -/
+theorem nx_gen (g : Nat) (D : List Nat) (hg : 1 ≤ g) (hD : InL D) :
+    ((g = 1 ∨ g = 5) ∧ D.length = 0 ∧ (trim (g :: D)).length = 0 ∧ sg (trim (g :: D)) = 1) ∨
+    (¬((g = 1 ∨ g = 5) ∧ D.length = 0) ∧ (trim (g :: D)).length = D.length + 1 ∧
+      hd (trim (g :: D)) = g ∧ sg (trim (g :: D)).tail = sg D ∧ sg (trim (g :: D)) = sg (g :: D)) := by
+  obtain ⟨_, hnil, hcons⟩ := nxf g D hg hD
+  by_cases hj : (g = 1 ∨ g = 5) ∧ D.length = 0
+  · exact Or.inl ⟨hj.1, hj.2, by rw [hnil hj.1 hj.2]; rfl, by rw [hnil hj.1 hj.2]; rfl⟩
+  · exact Or.inr ⟨hj, by rw [hcons hj]; rfl, by rw [hcons hj]; rfl, by rw [hcons hj]; rfl,
+      by rw [hcons hj]⟩
+
+/-- The list after a call returning `m`, inside `Gbar`: `trim ((2 + 3m) :: D)`. -/
+theorem nx2 (m : Nat) (D : List Nat) (hD : InL D) :
+    (m = 1 ∧ D.length = 0 ∧ (trim ((2 + 3 * m) :: D)).length = 0 ∧
+      sg (trim ((2 + 3 * m) :: D)) = 1) ∨
+    ((trim ((2 + 3 * m) :: D)).length = D.length + 1 ∧ hd (trim ((2 + 3 * m) :: D)) = 2 + 3 * m ∧
+      sg (trim ((2 + 3 * m) :: D)).tail = sg D ∧
+      ((m = 1 ∧ 0 < D.length ∧ sg (trim ((2 + 3 * m) :: D)) = sg D + 3) ∨
+       (m % 4 = 0 ∧ sg (trim ((2 + 3 * m) :: D)) = 3 * D.length + 3) ∨
+       (m % 4 = 2 ∧ sg (trim ((2 + 3 * m) :: D)) = 3 * D.length + 4) ∨
+       (m % 2 = 1 ∧ 3 ≤ m ∧ sg (trim ((2 + 3 * m) :: D)) = 3 * D.length + 5))) := by
+  have f := sg_cons_facts (2 + 3 * m) D
+  rcases nx_gen (2 + 3 * m) D (by omega) hD with h | ⟨h1, h2, h3, h4, h5⟩
+  · exact Or.inl ⟨by omega, h.2.1, h.2.2.1, h.2.2.2⟩
+  · refine Or.inr ⟨h2, h3, h4, ?_⟩
+    rw [h5]
+    by_cases hm : m = 1
+    · subst hm; exact Or.inl ⟨rfl, by omega, f.1 (by omega)⟩
+    by_cases h0 : m % 4 = 0
+    · exact Or.inr (Or.inl ⟨h0, f.2.2.2 (by omega)⟩)
+    by_cases h2' : m % 4 = 2
+    · exact Or.inr (Or.inr (Or.inl ⟨h2', f.2.2.1 (by omega)⟩))
+    have ho : m % 2 = 1 := by omega
+    exact Or.inr (Or.inr (Or.inr ⟨ho, by omega, f.2.1 (by omega) (by omega) (by omega)⟩))
+
+/-- The first list `Gbar` calls: `trim ((1 + 3m) :: D)`. -/
+theorem nx1 (m : Nat) (D : List Nat) (hD : InL D) :
+    (m = 0 ∧ D.length = 0 ∧ (trim ((1 + 3 * m) :: D)).length = 0 ∧
+      sg (trim ((1 + 3 * m) :: D)) = 1) ∨
+    ((trim ((1 + 3 * m) :: D)).length = D.length + 1 ∧ hd (trim ((1 + 3 * m) :: D)) = 1 + 3 * m ∧
+      sg (trim ((1 + 3 * m) :: D)).tail = sg D ∧
+      ((m = 0 ∧ 0 < D.length ∧ sg (trim ((1 + 3 * m) :: D)) = sg D + 3) ∨
+       (m % 4 = 1 ∧ sg (trim ((1 + 3 * m) :: D)) = 3 * D.length + 4) ∨
+       (m % 4 = 3 ∧ sg (trim ((1 + 3 * m) :: D)) = 3 * D.length + 3) ∨
+       (m % 2 = 0 ∧ 2 ≤ m ∧ sg (trim ((1 + 3 * m) :: D)) = 3 * D.length + 5))) := by
+  have f := sg_cons_facts (1 + 3 * m) D
+  rcases nx_gen (1 + 3 * m) D (by omega) hD with h | ⟨h1, h2, h3, h4, h5⟩
+  · exact Or.inl ⟨by omega, h.2.1, h.2.2.1, h.2.2.2⟩
+  · refine Or.inr ⟨h2, h3, h4, ?_⟩
+    rw [h5]
+    by_cases hm : m = 0
+    · subst hm; exact Or.inl ⟨rfl, by omega, f.1 (by omega)⟩
+    by_cases h1' : m % 4 = 1
+    · exact Or.inr (Or.inl ⟨h1', f.2.2.1 (by omega)⟩)
+    by_cases h3' : m % 4 = 3
+    · exact Or.inr (Or.inr (Or.inl ⟨h3', f.2.2.2 (by omega)⟩))
+    have he : m % 2 = 0 := by omega
+    exact Or.inr (Or.inr (Or.inr ⟨he, by omega, f.2.1 (by omega) (by omega) (by omega)⟩))
+
+/-- The output bounds `IH(Q)` of the proof (shifted units). -/
+structure Post (R : List Nat) (m : Nat) (D : List Nat) : Prop where
+  nil : R.length = 0 → m = 0 ∧ D.length = 0
+  odd : 0 < R.length → hd R % 2 = 1 → m = 0 ∧ sg D + 2 ≤ sg R
+  even : 0 < R.length → hd R % 2 = 0 → 1 ≤ m ∧ sg D + 2 ≤ 3 * R.length ∧
+    (3 ≤ m ∨ (hd R % 4 = 2 ∧ 2 ≤ m) → sg D + 5 ≤ 3 * R.length)
+
+/-- `Fbar(Q)` terminates, with the output bounds. -/
+def IH (Q : List Nat) : Prop := ∃ m Q', EvB Q m Q' ∧ InL Q' ∧ Post Q m Q'
+
+/-- The invariant at even iterations of `Gbar` (`𝓔_k`). -/
+def EI (k : Nat) (R : List Nat) : Prop :=
+  sg R ≤ 3 * k ∧ (0 < R.length → hd R % 2 = 0 → sg R + 2 ≤ 3 * k)
+
+/-- The invariant at odd iterations of `Gbar` (`𝓞_k`); the `2 ≤ k` keeps `k = 1` uniform. -/
+def OI (k : Nat) (R : List Nat) : Prop :=
+  (2 ≤ k ∧ sg R + 2 ≤ 3 * k) ∨ (sg R = 3 * k ∧ hd R = 2 ∧ sg R.tail + 2 ≤ 3 * k)
+
+/-- The calls allowed inside `Gbar` for most heads. -/
+def Cl (k : Nat) (R : List Nat) : Prop := sg R < 3 * k ∨ (sg R = 3 * k ∧ hd R ≤ 5)
+
+theorem ei_cl {k : Nat} {R : List Nat} (hk : 1 ≤ k) (hR : InL R) (h : EI k R) : Cl k R := by
+  have := prof hR
+  unfold EI at h; unfold Cl
+  omega
+
+theorem oi_cl {k : Nat} {R : List Nat} (h : OI k R) : Cl k R := by
+  unfold OI at h; unfold Cl
+  omega
+
+/-! ## The arithmetic of one call -/
+
+theorem sg_nil : sg [] = 1 := rfl
+
+/-- Claim, even to odd. -/
+theorem stepE {k m : Nat} {R D : List Nat} (hR : InL R) (hE : EI k R) (hD : InL D)
+    (hP : Post R m D) : OI k (trim ((2 + 3 * m) :: D)) := by
+  have fD := bnd hD
+  have p1 := hP.nil; have p2 := hP.odd; have p3 := hP.even
+  unfold EI at hE; unfold OI
+  rcases cases_L hR with h | h | h | h | h <;>
+  rcases nx2 m D hD with g | ⟨g1, g2, g3, g | g | g | g⟩ <;> omega
+
+/-- Claim, base: the first list `Gbar` calls. -/
+theorem base {a m₀ : Nat} {P P₀ : List Nat} (hQ : InL (a :: P)) (hP₀ : InL P₀)
+    (hP : Post P m₀ P₀) :
+    EI (P.length + 1) (trim ((1 + 3 * m₀) :: P₀)) ∧
+    (sg (trim ((1 + 3 * m₀) :: P₀)) = 3 * (P.length + 1) → hd (trim ((1 + 3 * m₀) :: P₀)) = 1) := by
+  have fD := bnd hP₀
+  have p1 := hP.nil; have p2 := hP.odd; have p3 := hP.even
+  unfold EI
+  rcases cases_L (inL_tail hQ) with h | h | h | h | h <;>
+  rcases nx1 m₀ P₀ hP₀ with g | ⟨g1, g2, g3, g | g | g | g⟩ <;> omega
+
+/-- The case `a = 1` of the proof: for a head in `{1, 5}` the first list called is two below. -/
+theorem r0_bound {a m₀ : Nat} {P P₀ : List Nat} (hQ : InL (a :: P)) (ha : a = 1 ∨ a = 5)
+    (hP₀ : InL P₀) (hP : Post P m₀ P₀) : sg (trim ((1 + 3 * m₀) :: P₀)) + 2 ≤ sg (a :: P) := by
+  have hs := (sg_cons_facts a P).1 ha
+  have fD := bnd hP₀
+  have p1 := hP.nil; have p2 := hP.odd; have p3 := hP.even
+  rcases cases_L (inL_tail hQ) with h | h | h | h | h <;>
+  rcases nx1 m₀ P₀ hP₀ with g | ⟨g1, g2, g3, g | g | g | g⟩ <;> omega
+
+/-- Case 3 of the proof: calls on lists of `s ≤ 3k - 4` stay there. -/
+theorem next_small {k m : Nat} {R D : List Nat} (hk : 2 ≤ k) (hR : InL R) (hs : sg R + 2 ≤ 3 * k)
+    (hD : InL D) (hP : Post R m D) : sg (trim ((2 + 3 * m) :: D)) + 2 ≤ 3 * k := by
+  have fD := bnd hD
+  have p1 := hP.nil; have p2 := hP.odd; have p3 := hP.even
+  rcases cases_L hR with h | h | h | h | h <;>
+  rcases nx2 m D hD with g | ⟨g1, g2, g3, g | g | g | g⟩ <;> omega
+
+/-- The 2-head sub-lemma, unrolling `Fbar(2 :: T) = (1, D)` (with its sharper form for Case 2). -/
+theorem two_one {k : Nat} {T D : List Nat} (hR : InL (2 :: T)) (hk : T.length + 1 = k)
+    (hT : sg T + 2 ≤ 3 * k) (hev : EvB (2 :: T) 1 D)
+    (hsub : ∀ X, InL X → sg X + 1 ≤ 3 * k → IH X) :
+    (D.length = 0 ∨ sg D + 3 ≤ 3 * k) ∧ (sg T + 3 ≤ 3 * k → D.length = 0 ∨ sg D + 4 ≤ 3 * k) := by
+  have hTL := inL_tail hR
+  obtain ⟨ma, Da, hea, hDa, hPa⟩ := hsub T hTL (by have := bnd hTL; omega)
+  have fDa := bnd hDa
+  have pa1 := hPa.nil; have pa2 := hPa.odd; have pa3 := hPa.even
+  have hLa : InL (trim ((1 + 3 * ma) :: Da)) := (nxf _ _ (by omega) hDa).1
+  have cT := cases_L hTL
+  have cRa := nx1 ma Da hDa
+  have hRa : sg (trim ((1 + 3 * ma) :: Da)) + 1 ≤ 3 * k := by
+    rcases cT with h | h | h | h | h <;> rcases cRa with g | ⟨g1, g2, g3, g | g | g | g⟩ <;> omega
+  obtain ⟨mb, Db, heb, hDb, hPb⟩ := hsub _ hLa hRa
+  obtain ⟨hm, rfl⟩ := evb_det hR hev (evb_cons hea (evgb_two heb))
+  have fD := bnd hDb
+  have p1 := hPb.nil; have p2 := hPb.odd; have p3 := hPb.even
+  rcases cT with h | h | h | h | h <;> rcases cRa with g | ⟨g1, g2, g3, g | g | g | g⟩ <;> omega
+
+/-- Claim, odd to even. -/
+theorem stepO {k m : Nat} {R D : List Nat} (hk : 1 ≤ k) (hR : InL R) (hO : OI k R)
+    (hev : EvB R m D) (hD : InL D) (hP : Post R m D)
+    (hsub : ∀ X, InL X → sg X + 1 ≤ 3 * k → IH X) : EI k (trim ((2 + 3 * m) :: D)) := by
+  have fD := bnd hD
+  have p1 := hP.nil; have p2 := hP.odd; have p3 := hP.even
+  have h21 : m = 1 → sg R = 3 * k → hd R = 2 → sg R.tail + 2 ≤ 3 * k →
+      D.length = 0 ∨ sg D + 3 ≤ 3 * k := by
+    intro hm hs hh ht
+    cases R with
+    | nil => simp [hd] at hh
+    | cons x T =>
+      simp only [hd] at hh
+      subst hh hm
+      simp only [List.tail_cons] at ht
+      have := bnd hR
+      simp only [List.length_cons] at this
+      exact (two_one hR (by omega) ht hev hsub).1
+  unfold OI at hO; unfold EI
+  rcases cases_L hR with h | h | h | h | h <;>
+  rcases nx2 m D hD with g | ⟨g1, g2, g3, g | g | g | g⟩ <;> omega
+
 end Decidability.M4N2.Counters.NestedShift
