@@ -70,3 +70,62 @@ free (any `w`), so a queue of length `n` can always grow by about
 `greedy.py`: `n/8` for `P = 6, D = 10`); what is in question is the later
 windows, which are determined.
 
+### 3. One defect scrambles the next window; nothing structured survives [ran]
+
+Probes of whether anything could carry a signal (`defect.py`, `mixed.py`,
+`autowin.py`, `chain.py`, seconds each):
+
+- **Random windows stay random.** A chain from an all-zero seed of length
+  2000 under `DDDDDDDPDPDPDPPP`: after the free first window every window
+  reads like coin flips (`mu` 0.47 to 0.53 while `p` is in the hundreds),
+  and `n` contracts by about 0.94 a turnover, the `2.5 P / 2^K` of a random
+  read.
+- **One flipped read on a fixed point.** `PPPDDDDD`'s fixed point at
+  `n = 304` (window `(100)^38`): flipping any one of its 114 reads (front,
+  middle, back) makes the next window differ from the background in 44 to 55
+  places, i.e. random. The reason is structural: a read decides the next
+  particle's depth to within one, so a flipped read moves every later
+  particle one row relative to every earlier one, and every later read sums
+  over both groups. A defect is a dislocation of the whole younger part of
+  the queue, not a local object, so there are no gliders on a periodic
+  background.
+- **Two patterns.** `(100)^a (010)^b` at `n = 302`: the next window is
+  `100` with one phase slip (a localized defect), and the one after is
+  periodic up to the slip and random behind it.
+- **Automatic windows** (Thue-Morse, period doubling, Fibonacci, a
+  Sierpinski row) of 1,123 and 1,221 reads: 10-factor counts 11 to 28 in
+  the seed, 591 to 803 in the next window, the same as a random seed. So no
+  2-automatic family is closed either.
+
+### 4. Periodic windows: all of them analysed exactly [ran]
+
+The only configurations with a predictable future that turned up are the
+periodic ones, and those are finite-state. For a program with `P` pushes
+and a pattern `rho` (one read per push, repeated every period), the period
+map in back coordinates is `W -> A + z^e W / (1+z)^P`, `e = 3P - |rho|`,
+with a unique fixed series `S_rho = A (1+z)^P / ((1+z)^P + z^e)`. A queue
+`trunc(S_rho, n)` follows `rho` while at each push `i` the coefficient
+`[z^(len-1)] S_i / (1+z)` equals `rho_i`; the length moves by
+`g = 2P - |rho| - D` a period, so the conditions are periodic in the period
+count, and whether `rho` persists for ever (`g >= 0`) or all the way down
+(`g < 0`, a halting ray) is a finite check (`rigid.py`, exact, with the
+order of `z` modulo the reduced denominators; `rigid_survey.py`, a probe
+over 600 periods and 200 to 400 start lengths).
+
+- `PPPDDDDD`, balanced: period 217, 28 good residues for each of `100`,
+  `010`, `001`, as in `4x4-3x5.md` 6a. No growing or draining pattern
+  persists.
+- `(PD)^12 P D^7`, all ones: period 3, `n = 1 mod 3`, the ray of
+  `4x4-3x5.md` 6c. (Every program fixes `S_1 = 1/(1+z+z^2)` under reads of
+  1; its read at length `n` is `[n = 1 mod 3]`, so the all-ones ray exists
+  exactly when every gap between pushes is `1 mod 3` deletes.)
+- **Every program of length 16** (504 classes with 6 pushes, 715 with 7):
+  no growing pattern persists (3,528 and 70,785 patterns tested) and no
+  draining pattern persists down (21,168 and 5,720). Balanced patterns
+  persist in 7,458 of 7,560 and 10,895 of 15,015 (long fixed points are
+  everywhere, and unstable, `4x4-3x5.md` 4).
+
+So at length 16 the 47 fat halting sets contain no ray: they are fat
+because a draining program's chaotic run lands, with positive probability,
+on one of its short halting configurations.
+
