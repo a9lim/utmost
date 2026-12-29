@@ -48,3 +48,30 @@ A right sweep reading marks `m_1 < m_2 < …` flips while they alternate in pari
 the wrong one, and turns at the first mark at even distance from the previous (or at odd offset
 from the launch, for the first).
 
+### 2. S2: the left word is a stack of defects on untouched junk [ran, hand]
+
+At every launch the left word is `U = P ++ S`, `S` a suffix of the original word (untouched)
+and `P ∈ (1 (1 0)*)*`, a stack of *defects* `D_j = 1 (1 0)^j` [ran: every launch from every
+`L` to 12 cells and 30,000 random `L` to 80 cells]. Flips push defects (`j = (d − x − 2)/2`,
+or `(gap − 1)/2` for a later flip in the same sweep); a D-launch writes `D_0 = 1`.
+
+**The left sweep on the stack** has two phases, β (`B`, or `D` on a defect whose leading 1 a
+stray already erased) and δ (`D`):
+- β on `D_j`, `j ≥ 1`: D-launch at its second cell; the top becomes `D_(j−1)`.
+- β on `D_0`: pop, no stray, go δ.
+- δ on any `D_j`: pop it with one stray (its leading 1), go β. (`D_0` in δ erases the next
+  defect's leading 1, which is why that one is entered in β with its 1 gone.)
+- reaching `S`: the junk transducer of §1 takes over, and consumes at least one cell of `S`.
+
+Every launch inside the stack is a D-launch, at a `D` cell, and every stray and the walking mark
+are at `D` parity, so the right sweep's first mark is always flipped: at least one flip.
+
+**A measure** [hand]: `(|S|, K + N, N)` lexicographic, `K` the number of defects, `N` the
+number of marks. A flip trades a mark for a defect (`K + N` unchanged, `N` down). A sweep that
+stops in the stack at depth `i` pops `k − i` defects and makes `(k − i)/2` strays, so `K + N`
+falls by `(k − i)/2`; one that stops at the top (`i = k`) pops nothing and still flips, so `N`
+falls. A sweep that reaches `S` shortens it. The one case that neither pops nor shortens: `S`
+blank and the sweep reaching the bottom `D_0` in δ, which D-launches one cell further out; it
+popped `k ≥ 2` defects for `k/2 − 1` strays, so `K + N` falls. Reaching blank `S` otherwise is
+a B-launch on a blank left word, with every mark at odd offset: the left half.
+
