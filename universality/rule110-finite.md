@@ -400,7 +400,11 @@ as the lanes above made them (`fullcat.py`, `compounds.py`, `families.py`).
     C1 -> C3 A_w4n12 A F C1`. Rule 110 agrees on one such placement (`C2`
     at `(0, 0)`, `Bhat` at `(5, -31)`, `C2` at `(4, 222)`): the `C3` is
     born about 1,250 cells left, bounces twice, and the run ends as
-    predicted (`bornca.py` in the lane's scratch).
+    predicted (`finite/born.py`). A deeper coset (the right `C2` at
+    9,258) gives 5 bounces in the phase-exact model, with the cavity born
+    55,000 cells left after a long chase; Rule 110 confirms its birth and
+    first bounce within 400,000 steps (the rest is a run of over 10
+    CPU-minutes, not done).
   - 26 pass the cap of 10^5 nodes, every one of them a seed with `H`,
     `Bhat`, `Bbar` or an `E` family glider whose orders of events multiply
     (depth at most 50 within the cap, no branch past 60). These are
