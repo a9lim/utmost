@@ -687,7 +687,17 @@ By group (`4x2-holes-groups.tsv`) they are N 13, AT 35, A 11 and T 8.
      at most 6 and 3 cells on the right by hill-climbing
      ([`4x2-crawlers2.md`](../decidability/targets/4x2-crawlers2.md)).
      Between two growths the head goes deep into the word, so window and
-     far-end readers leave every growth step unpaid. Of the other open
+     far-end readers leave every growth step unpaid. T18's right-end bound
+     is now proved on paper ([`4x2-t18.md`](../decidability/targets/4x2-t18.md)
+     §9): its C pass reads runs of 1s by length mod 3, which leaves
+     exactly three ways for the right end to grow; after the first growth
+     the region right of the turn has no `00` but its leading `11100`;
+     the final run's length moves by ±2 between growths; and the cases
+     chain so that at most G2 then G1 follow the first growth. A halting
+     run therefore stays within 4 cells of where it started on the right
+     and never steps left of its word, so it halts within about
+     `4·W·2^W` steps. T17's C pass reads runs mod 2, and its macro steps
+     are written down (§10). Of the other open
      holes, 45 never grow on one side in a halting run, none on both.
   6. Garbage-eating bouncers (T13, T22, T23)
      ([`4x2-zigzags.md`](../decidability/targets/4x2-zigzags.md)). On T23
