@@ -193,5 +193,5 @@ back grow the tape by 0, 1, 2, 3 or 4 cells, 4 first at 13 cells
 (`1100110111011 -> C:11111110011110011`, near cell first) and 3 only from
 18 (1 to 5 words of 100,000). Outputs that grew end in blocks `1001`,
 `10011` (`A(111) = B:11001`, `A(0111) = C:111001`): the far end of a
-grown visit is a glider's body that came back. Visits that never end: 1,833
-of 63,123 at 18 cells are the glider (`G`), 5,215 the escape.
+grown visit is a glider's body that came back. Of the 35,890 `A` visits on
+such words of 18 cells, 1,833 become the glider (`G`) and 5,215 escape.
