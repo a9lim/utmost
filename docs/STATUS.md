@@ -192,7 +192,7 @@ finite tape. It rests on `propext` and `Quot.sound`.
     [`4x2-enumeration.md`](../decidability/targets/4x2-enumeration.md)).
   - `M4N2Class` states the class theorem outright once no hole is left.
 
-### Holes closed since the last fold-in: 194 of 282
+### Holes closed since the last fold-in: 197 of 282
 
 Each batch is an emitted library, gitignored under `lean/Generated/`, and
 checked on the Mac by `lake build <Batch>`. Every `_decided` theorem in it
@@ -218,26 +218,27 @@ rests on `propext` and `Quot.sound`. Its machines are listed in
 | `ExtentSegBatch` | 1 | Run classes that see the near run's parity | [`4x2-twoseg.md`](../decidability/targets/4x2-twoseg.md) |
 | `MoversBatch` | 3 | The three period-2 defect movers, by ordinary ranks over side automata that remember the last few tokens of each half-tape (runs and gaps by length class, older ones by parity) | [`4x2-movers2.md`](../decidability/targets/4x2-movers2.md) |
 | `FrontierBatch` | 1 | H5: a rank one of whose levels is the binary counter the machine runs, read by side automata that parse its digits | [`4x2-frontier.md`](../decidability/targets/4x2-frontier.md) |
+| `NarrowBatch` | 3 | Two by ordinary ranks over side automata that parse run lengths by class; one by hand in three rounds | [`4x2-easy.md`](../decidability/targets/4x2-easy.md) |
 | `BouncersBatch` | 3 | Bouncers that eat garbage: an exempt rank, then by hand the bounce map in zero counts and a measure with the inert units stripped | [`4x2-bouncers2.md`](../decidability/targets/4x2-bouncers2.md) |
 | `H6sBatch` | 1 | H6's sibling: an exempt rank, then by hand an inert prefix and a finite table of callee classes | [`4x2-h6s.md`](../decidability/targets/4x2-h6s.md) |
 | `SeasBatch` | 2 | S1 and S4, a lone mark in a sea of one symbol: a rank with a frontier exempt, and by hand the bounce map with an induction (on the marks left for S1, on the length to the last 1 for S4) | [`4x2-seas.md`](../decidability/targets/4x2-seas.md) |
 | `BinCounterBatch` | 1 | The N binary counter: a rank with blanks exempt, then by hand a glider cycle and an abstract machine on five parts whose lex measure falls each step | [`4x2-bincounter.md`](../decidability/targets/4x2-bincounter.md) |
 | jobe | 3 | The restored search; certificates in `~/scratch/utmost-old/oldrank-certs.txt` | [`4x2-neither.md`](../decidability/targets/4x2-neither.md) |
 
-The batches overlap: the 218 rows of the batch TSVs cover 191 distinct
-holes, and the three from jobe make 194. The fold-in on jobe waits for the
+The batches overlap: the 221 rows of the batch TSVs cover 194 distinct
+holes, and the three from jobe make 197. The fold-in on jobe waits for the
 next free stretch there.
 
-### The 88 left (`data/4x2-holes-left.tsv`)
+### The 85 left (`data/4x2-holes-left.tsv`)
 
-By group (`4x2-holes-groups.tsv`) they are N 26, AT 39, A 12 and T 11.
+By group (`4x2-holes-groups.tsv`) they are N 25, AT 39, A 12 and T 9.
 
 - **Only the frontier** ([`4x2-aside2.md`](../decidability/targets/4x2-aside2.md),
   [`4x2-flat.md`](../decidability/targets/4x2-flat.md)).
-  - On 62 holes, a rank goes through over the machine's `evtc` closed set
+  - On 59 holes, a rank goes through over the machine's `evtc` closed set
     once the configurations at one or both ends of the tape are exempt
     (`machineDecidedBy_of_rank_exempt`). That is 39 of the 51 A and AT
-    holes, 18 N and T holes, and 5 of the 6 holes left with no `evtc`
+    holes, 15 N and T holes, and 5 of the 6 holes left with no `evtc`
     closed set. Per machine: `4x2-aside-exempt.tsv`, `4x2-nt-exempt.tsv` and
     `4x2-noclosed-exempt.tsv`, with three changes from the triage and glider
     lanes: M3 joins with its `00` walls exempt, M6 and M7 leave (their sets
@@ -250,9 +251,16 @@ By group (`4x2-holes-groups.tsv`) they are N 26, AT 39, A 12 and T 11.
     T12 still ranks with a narrower exemption, 38 under a single state's
     pattern. No `hE` is a finite case split: each reads arbitrarily deep
     and needs a pass lemma. By probes, 21 make few visits, 21 make a
-    growing number, and 23 have runs past 5,000 steps from 16 cells. The
-    easiest, `1LB---_1RC0LD_1LD0RD_1LA0RC`, holds at 3 visits to 18 cells:
-    one left pass over 3-cell blocks from `{000, 001, 101}`.
+    growing number, and 23 have runs past 5,000 steps from 16 cells.
+  - Three of the easiest are closed in `NarrowBatch`
+    ([`4x2-easy.md`](../decidability/targets/4x2-easy.md)).
+    `1LB---_1RC0LD_1LD0RD_1LA0RC` by hand, in three rounds with no measure.
+    `1LA0LB_0LC---_0RA1RD_0RD0RC` and `---1LB_0RC1RD_1RB1RC_1LA0LD` by
+    ordinary ranks, with nothing exempt, over side automata that parse run
+    lengths by class (`docket4x2/runsides.py`; 0-runs on one side, 1-runs on
+    the other). #6's returns to the frontier grow without bound, yet the
+    rank goes through in 3 s. A survey of these sides over every open hole
+    is under way.
   - Token side automata, which closed the three defect movers, rank no
     other open hole (176 tries over all of them, `4x2-tokens-survey.tsv`).
     The nearest misses are H6 before its hand proof (15–17 left) and
