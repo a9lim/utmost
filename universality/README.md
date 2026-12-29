@@ -126,6 +126,12 @@ catches encoding edge cases early.
 - [`near-miss.md`](near-miss.md) — One- and two-edit neighbourhoods of the
   near-miss tables at `(12, 2)`, `(7, 3)`, `(4, 4)` and `(3, 7)` against Grill
   Tag, the bit queue and the parity queue, on restricted inputs too: no hit.
+- [`t12a-trick.md`](t12a-trick.md) — `T12a`'s halt trick at `(7, 3)` and
+  `(3, 7)`: its saving is already in `FH73` and `T37PQ` (with three symbols
+  the empty test is free); the missing entry is elsewhere (at `(7, 3)` the
+  command states are also the queue walk, so the separator and the queue's
+  end are one event; at `(3, 7)` the turn and the last pop share `(A,_)`),
+  and re-encoding the letters with the third symbol makes it worse.
 - [`free-halt.md`](free-halt.md) — Where a halt entry comes from: nine
   records read (eight halt when a state working on a region meets what lies
   past it because the region is empty), nine tricks priced in entries, and

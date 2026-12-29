@@ -802,6 +802,14 @@ Logs: [`decidability/targets/4x2-structure.md`](../decidability/targets/4x2-stru
     `R110F`'s pass fixed). So `(6, 3)` and `(3, 6)` are `U` if Rule 110 can
     run a universal system on finite rows whose wall stays ether until the
     halt and then receives a `D`, which is open.
+  - *T12a's trick at `(7, 3)`/`(3, 7)`* ([`t12a-trick.md`](../universality/t12a-trick.md)):
+    no table. With three symbols the empty test is already free (`FH73`'s
+    `(F,_)`, `T37PQ`'s return walk doing the lookahead), so the missing
+    entry lies elsewhere: at `(7, 3)` the command states also walk the queue
+    for the half push, so the separator and the queue's end are one event
+    (`(D,_)` read at both); at `(3, 7)` the turn and the last pop share
+    `(A,_)`, and all 18 non-blank entries have a job. What buys the entry is
+    a fourth symbol at `(7, 3)` or an eighth at `(3, 7)`, both settled cells.
   - *Free halts* ([`free-halt.md`](../universality/free-halt.md)): of nine
     records, eight halt when a state working on a region meets what lies
     past it because the region is empty; with three or more symbols that
