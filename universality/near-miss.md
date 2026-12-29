@@ -308,3 +308,52 @@ delete). So at `(12, 2)`, on this layout, the halt plus any one other
 change does not give the parity queue with a halt where it belongs, which
 is what `12x2.md` section 1's count says (the empty test needs two
 entries, `P0` and `P1`, and the 24 are all jobs).
+
+**Two edits on spaced instances, and the parity queue on disciplined
+programs [ran] [dead].** The two gaps above also hold for the screen, so
+the two-edit neighbourhoods were rerun with only spaced instances (screen
+and full run) and with only disciplined programs (`nbhd.py P --two
+--discipline`: registers whose delivered cycle is `1^k 0 0` groups on the
+parent, queues with an odd number of zeros), on jobe:
+
+| run | groups | legit | hits | legit halting only at ≤ 2 cells |
+|---|---:|---:|---:|---:|
+| `FOLD`, spaced `(1, 2)` | 1,462 | 260 | 0 | 0 |
+| `FOLD`, spaced `(2, 1)` | 1,774 | 287 | 0 | 2 |
+| `G37`, spaced `(s, t)` | 1,831 | 609 | 0 | 9 |
+| `G37`, spaced `(t, s)` | 1,761 | 638 | 0 | 5 |
+| `FH73`, disciplined | 1,052 | 241 | 0 | 0 |
+| `T37PQ`, disciplined | 1,887 | 640 | 0 | 0 |
+
+The short-halt groups are the ones of section 9 again (`FOLD` with
+`(E, 0) = ---`, `(F, 1) = 0RE` or `0RG`; `G37` with `(B, 0) = ---`), plus
+`G37` with `(C, 0) = ---` and `(C, 4) = 4LA` or `6RB`, where command 1 on
+an open gate `T` no longer appends `s` (nothing, or `t`): only `t` is ever
+appended, so the queue loses its information as with the others. The
+disciplined parity-queue neighbours nearest `FH73`/`T37PQ` halt on every
+instance, on queues of 15 to 27 cells.
+
+One thing learned on the way: at `(3, 7)` spacedness is nearly automatic,
+since the letter `t` is the pair of bits, so the `G37` spaced reruns
+restrict the letters rather than the Grill Tag words and add little; the
+`(7, 3)` ones are the real check.
+
+## Summary
+
+No one- or two-entry edit of the near-miss tables at `(12, 2)`, `(7, 3)`,
+`(4, 4)` or `(3, 7)` runs Grill Tag (plain or spaced), the bit queue
+(on any or on Valid words) or the parity queue (on any or on disciplined
+programs) with a halt only near the empty queue. Every neighbour that keeps
+one of those systems exactly halts in ordinary use, and every neighbour
+whose halts are all near the empty queue runs a system whose queue loses
+its information (decidable by the arguments in section 9). `(2, 12)` has no
+near-miss table to edit (`after-2x13.md` 4, `grill/recut-2x12.md`: every
+design is two entries short). 2-tag and bi-tag were not run as references:
+on the two- and four-letter queues of these layouts a single fixed tag
+system with the register's commands ignored is not a known universal one,
+so that comparison would be empty **[hand]**.
+
+Open, not run: the full two-edit neighbourhoods of the halting parents
+(`N1`, ..., `Y37`; about 400k each), since nothing in their one-edit
+neighbourhoods came close; swaps at `(12, 2)`; and three-edit
+neighbourhoods anywhere.
