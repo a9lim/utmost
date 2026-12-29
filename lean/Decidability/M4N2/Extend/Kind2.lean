@@ -13,8 +13,9 @@ only blanks to its right reaches a halt or the closed set, whatever lies to its 
 it (`decided_of_frontier`). The hypothesis is open; `decidability/targets/4x2-extend.md` has
 the evidence and the plan.
 
-**The certificate.** The closed set is the evtc set of nine patterns (the `D` glider, the `B`
-glider, the period-7 cycler `C:.*111[0]` and six partial ones). The rank has five levels and
+**The certificate.** The closed set is the evtc set of nine patterns: the `D` glider, the `B`
+glider, and the seven phases of the period-7 cycler `C:.*111[0]`, a `111` walking right on
+blanks. The rank has five levels and
 falls at every step between two configurations outside the closed set and outside `C:.*[0]`.
 The definitions from `machine` to `machine_decided_of_exempt` are the output of
 

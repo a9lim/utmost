@@ -121,3 +121,85 @@ through `r`; at the end it either becomes the cycler (N), or the third
 extension (`111 [1] 0 1` at the end, tail `111011`), after which it meets the
 last 1 and becomes the `D` glider.
 
+### 4. The epoch map, and the bound as two levels of prefixes [ran]
+
+At an extension `r` is empty, so the run from one extension to the next is a
+partial map `Phi` on the outward left word `l` (`tops.py`), defined when the
+epoch ends in an extension and `Phi(l)` does not start `111` (the cycler).
+The frontier claim is: no chain `l1 -> l2 -> l3 -> l4` (at most three
+extensions outside N; from any start the first extension has an arbitrary
+`l1`).
+
+An epoch reads `l` to a finite depth `d` and leaves the rest alone:
+`Phi(l) = T . l[d:]` with `T` (length `d + 1`, the cell the extension wrote
+first) a function of `l[:d]` (`phimap.py`; asserted on every run). So the
+levels are sets of prefixes, and the rest never matters:
+
+- **Level 2** (`tops2.py`): from 200,000 random `l1`, 287 distinct tops `T`
+  of `l2` (outcomes of epoch 1: halt 50%, cycler 27%, extension 18%, `D`
+  glider 6%). For every top of a second sample (185), `T . rest` allows at
+  most one more extension for every `rest` up to 10 cells (exhaustive) and 300
+  random longer ones: 25 tops allow one, 160 none.
+- **Level 3** (`tops3.py`): from 300,000 `l1`, the third extension's tops
+  relative to `l2`, 39 distinct, nearly all `110111 0^j ...` (outward; tape
+  order `... 111011 [0]`), a few `10111...` and `11010111...`. For every one,
+  `T . rest` has no further extension, every `rest` up to 12 cells.
+- The consumed prefixes that lead to an extension (`pset.py`) are 518 up to
+  22 cells, growing about 1.4 times a cell; the Nerode classes of the epoch's
+  outcome on prefixes (continuations up to 6, `nerodeP.py`) reach 171 at
+  length 12, about 30 more a cell, no sign of closing. Tops of level 2 look
+  like words over `110`, `10`, `111`, `0` (`110 (10)^m 110`, `110 (10)^m 111
+  00`, `10 111 000 ...`), but I have no grammar for them.
+
+So the conjecture splits into three statements about prefixes: `Phi(any)`
+has a top in `T2`, `Phi(T2 . any)` a top in `T3`, `Phi(T3 . any)` is
+undefined. The third is easy for the `110111` tops (Lean, below).
+
+### 5. Lean: the reduction and the jumps [Lean]
+
+`lean/Decidability/M4N2/Extend/Kind2.lean`, target `ExtendBatch`
+(`lake build ExtendBatch`, about 1 s, 0.6 GB; `[propext, Quot.sound]`):
+
+- The rank needs only `C:.*[0]` exempt (5 levels, dims `[1,2,2,2,3]`, 0.8 s),
+  not all four states. Emitted unchanged, then `decided_of_frontier (h :
+  FrontierSettles)`, `FrontierSettles` being: from `C` on a blank with blanks
+  to its right, any left half, the run halts or enters the closed set. The
+  same shape as `Docket/CounterC.lean`.
+- `leftJump`, `rightJump`, `haltAt`: the C-walker's macro steps as run
+  equalities (`a + 3` and `a + 2` steps).
+- `glide_110111`: from `C` on the frontier with outward left `110111 w`, seven
+  jumps and one step reach the `D` glider, any `w`. That is level 3's main
+  case.
+
+Open: `FrontierSettles`. Nothing here is decided, so no `4x2-extend-proved.tsv`.
+
+### 6. What a proof of `FrontierSettles` needs [hand, open]
+
+- **Descent is exactly a recognizability question.** A Mitm's abstract
+  transitions are each realized by real half-tapes, so over unions of classes
+  the abstract step is the concrete one. A Descent certificate exists iff some
+  side automata make sets `Q2 ⊇ Q1 ⊇ Q0` unions of classes, each closed, each
+  containing what follows an extension from the one above, `Q0` with no
+  extension outside N. The exact sets (reachable after k extensions) would do
+  if they are recognizable relations. What is known about them: after the
+  first extension `r` never holds `000` and the touched part of `l` never
+  `1111` (`modes.py`); the right windows of 6 or 8 cells do not separate the
+  levels (`fwin.py`: all windows seen at level 3 also occur at level 1); the
+  level lives in the top of `l`, which the run pops and rebuilds many times an
+  epoch, so a left automaton has to be exact under popping on the reachable
+  part (a suffix automaton loses the deeper cells). Not tried: learning the
+  two automata from the reachable sets (not from exact `g`, aside2 §8).
+- **A buffer recursion (the lead).** When an epoch's first left-jump phase
+  runs past its top `T` into the rest `X`, it does so with `c = 0` and `r = R`,
+  the words it pushed (for `T = 110110`, `R = 001001`). From there it runs
+  exactly as the epoch from an extension at `X`, `r` empty, until a right
+  phase reaches the bottom of `r`: where the epoch from `X` would extend with
+  `Phi(X)`, this one stands at `(Phi(X), 0, 01001)`. So extension counts obey
+  a recursion `count(T . X) = f(buffer, the run from X)`, and if the buffers
+  that occur form a finite set, the bound is a finite-state fact (H1's shape:
+  a measure over a finite product, checked by `decide`). Checking that the
+  buffers are finite, and what the run does once a right phase eats into one,
+  is the next step.
+- The relative `0LB---_1LC1RD_1LA0RD_1RB0RC` is a different walker (`B1 -> 1RD`,
+  `D0 -> 1RB`); nothing here transfers as is.
+
