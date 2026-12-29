@@ -115,3 +115,14 @@ Where a mark cites a sibling note, the status is that note's.
   54,457/12,438/6,749, 778,522/168,514/47,158.) So the reflector, if it
   exists, is a bound state, an object outside the catalog, or fed by
   something other than single `A`s (the front's `A^5`, `E5`'s `A^2` pairs).
+- **Pairs of catalog gliders aren't powered reflectors either, in the clean
+  model [ran]** (`map/emitters2.py`; 4 s and 57 s). Every ordered pair of
+  single-object starts, the second at every offset mod 14 (the cascade
+  rejects the ether-inconsistent ones as `bad: no class`), on every
+  periodic `A` word of 1 or 2 increments: 87,754 and 572,238 consistent
+  runs. None grows. 19 and 508 outlast 3,000 `A`s; rerun to 300,000, every
+  one of them is a 4-object cycle of exactly 4,096 `A`s that lets one `A`
+  through: four receiver loops in tandem, each an 8-to-1 divider (single
+  objects on the word `(60)` already show `8 → 1` and `64 → 1`), which is
+  the supply lane's `E8` and two-loop tandem one level further. Pairs on 3
+  or 4 increments would take 10–20 minutes on the Mac and weren't run.
