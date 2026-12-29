@@ -147,3 +147,42 @@ From the frontier:
 
 `initphase.py 12`: every frontier configuration with `|L| ≤ 12` reaches the standard form,
 halts or closes within 7 frontier visits [ran].
+
+## 5. The Lean proof [lean]
+
+`lean/Decidability/M4N2/Counters/BinCounter.lean` (about 1,600 lines; `lake build
+BinCounterBatch`, 17 jobs, 1.8 s wall, 0.76 GB peak on an M5 Max once `Utmost.Cell` is built).
+`decided : MachineDecidedBy (TM.ofCode 4 2 70573111) decider`, axioms `[propext, Quot.sound]`.
+It follows §1–§4 closely; what the Lean adds or changes:
+
+- **Certificate.** The emitted rank (§0) with the exempt `ABCD:.*[0]`, so `hE` is: every
+  configuration on a blank with only blanks to its right settles (`frontier`). The right
+  half-tape is turned into `zeros k` by `blank_of_classR`, as in Kind2.
+- **Moves.** Every short move is `rch_run k (by cases … <;> rfl)` and is stated with `hd0` and
+  `tail`, so the far ends of both half-tapes need no padding. The two places that need explicit
+  cells use `Config.Same` (`reaches_settled_congr`): the frontier's left half-tape padded with two
+  blanks, and blanks after a glider's trail (`settles_G_zeros`).
+- **Abstract state.** `St = (a, R, L, TP, z)`: `a` blanks after the accumulator, the region `R`
+  as `(token, gap)` pairs, the lone `2` as a flag, the top and the prefix `TP` as `(run, gap)`
+  pairs with the last gap 0 (`Canon`), `z` trailing blanks. `realW` spells it out. Three
+  theorems take one step each (`regionStep`, `lStep`, `carryStep`) from `stdCycle`, `stdHalt`
+  and `stdClosed`; the word algebra is `swoShift` (what the sweep leaves of passed runs is a
+  blank and then tokens: `blockTok`) and `jblock'` (the bounce's `j` 2s are `z` tokens and `L`
+  if `j` is odd).
+- **Measure.** `mu S = (|TP|, κ, comp R)` with `comp` the complement of the counter read as
+  binary, least significant digit first, `z`/`w` = 1. `lexInd` is a three-deep
+  `Nat.strongRecOn`. The case analysis in `carryStep` matches §3: the top's length falls
+  in case A and whenever runs were passed; otherwise κ falls (case B: the gap; the last run
+  growing to `1111`: `phi`).
+- **Entry.** `decomp` splits any tape into blanks, canonical runs and blanks; `stdSettles` is
+  `main` on `⟨a, [], false, TP, z⟩`, or `cycleClosed` if the tape is blank.
+- **Frontier.** `trailSettles x` (strong induction on the glider's tape length) covers a
+  glider whose trail ends in `x a`; `freshSettles` a glider with trail `a`, including the
+  bounce on a lone `2` that makes a run of `5 + r'`; `aWalk` the walk in `A`; `frontier2` the
+  four states by the two cells to the left.
+
+Dead ends in the Lean, for the record: `rw` through the `zeros`/`ones` abbreviations needs
+`show` to the `List.replicate` form first (hence `ones_snoc`, `zeros_snoc`); left-nested
+appends from `wrd3 ps ++ v` fought every lemma until `wrd3`, `tr`, `swo` were made
+right-nested with `wrd3_cons_append`; `nomatch h, x` inside an anonymous constructor parses
+as a two-discriminant `nomatch`, so it needs parentheses.
