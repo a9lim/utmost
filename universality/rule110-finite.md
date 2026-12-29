@@ -556,7 +556,8 @@ and [`scripts/rule110/q1/`](scripts/rule110/q1/) (`lexcore.py`,
   types match and which runs one turn and no more under phases (earlier
   lane, exact). The second has no matching types: the `-4/15` reflections
   of `Bbar_w10n19` change the mirror (`E1 -> E2`, `Ebar -> B G1 Ebar A`),
-  and the type-level loop searches (seeds ≤ 4) found no cycle through it.
+  as the earlier lane found when it named `G1`/`F` the one growing pairing
+  whose types match.
   `3/2` (`G1` against `Ebar`) widens but is 2-adically bounded. So no
   ping-pong with other ratios is waiting: every other cavity the speeds
   allow is finite per placement by the valuation argument, with its own
