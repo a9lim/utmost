@@ -436,10 +436,27 @@ Logs: [`decidability/targets/4x2-structure.md`](../decidability/targets/4x2-stru
   defect's position times 2 plus a phase, then the distance to the turn,
   where the defect is consumed and re-made a step later, so no linear form
   over fixed features stays monotone entry by entry.
+- **Bouncers through windows** ([`4x2-bouncers.md`](../decidability/targets/4x2-bouncers.md)):
+  refining the rank's side automata to see one to three cells beside the
+  head (`utmost rank --refine 'A:.*1[0]1.*'` and two- and three-cell
+  windows) closes **49** holes (`docket4x2/bsweep.py`,
+  `data/4x2-sweep-proved.tsv`, `lake build SweepBatch`, 357 jobs, about 2.5
+  min; all 49 on `propext`, `Quot.sound`), N 45, A 3, AT 1, 33 of them new:
+  **138** once folded in (N 52, AT 43, A 32, T 11). `utmost rank --sweep`
+  asks levels to fall only at turns and steps onto the frontier and closes
+  the list with a fixed frontier level, so it needs no new Lean; it found 5
+  the ordinary search with the same window misses. Of the 52 N left, 20 end
+  only in translated cyclers, 16 bounce into one, 8 are clean bouncers, 6
+  halt from everywhere, 2 count. A clean bouncer such as
+  `0LB---_0LC0RD_1LD1LB_1RB1LA` rewrites a long stretch of garbage into its
+  own block out of phase and a later bounce realigns it; what falls is a
+  count of defects with an out-of-phase run counted once, which wants an
+  automaton that guesses where the clean run ends (Yokoyama's 20 hardest
+  reversible cases needed nondeterministic automata for the same move).
 - **Next steps:**
-  1. Settle the holes (282 in the class theorem, 171 once the 111 of the
-     refine, counted-run, tail, growth, escape and everywhere batches and
-     the three restored-search ranks are folded in): the rounds and the bouncers
+  1. Settle the holes (282 in the class theorem, 138 once the 144 of the
+     refine, counted-run, tail, growth, escape, everywhere and sweep batches
+     and the three restored-search ranks are folded in): the rounds and the bouncers
      whose walk step converts a whole run (a top-run component, a
      shift-rule family), hidden gliders, the sides whose visits never end,
      and the holes in neither group.
@@ -584,13 +601,31 @@ Logs: [`decidability/targets/4x2-structure.md`](../decidability/targets/4x2-stru
     that is cheapest) or a cellular automaton, whose two backgrounds cost a
     standard machine about 35 entries. By-product: `R110F`, a `(4, 3)` table
     that runs Rule 110 exactly on finite rows.
+- **Prior art through December 2026 ([`prior-art-2026.md`](../universality/prior-art-2026.md)):**
+  no new standard UTM at or below the antichain (Schroeder's Lean-checked
+  U20 and U21 are standard `(5, 5)` machines with 20 and 21 instructions).
+  Watanabe's 1966 `(7, 3)` has 21 rules on 21 pairs and uses dynamic stops,
+  so it never halts and isn't standard. Yokoyama
+  (`yokoyama-lab/small-machine-zoo`) decides reversible `(4, 2)` from every
+  finite tape in Lean, which covers none of the holes left. The BBB(4)
+  champion `1RB1LD_1RC1RB_1LC1LA_0RC0RD` is Collatz-like (`D(3k+1) →
+  D(5k+6)`, `D(3k+2) → D(5k+7)`) with every entry used and no halt; its
+  eight single-halt variants are all decided by the class run.
 - **Rule 110 from finite rows, 2026-12-28 ([`rule110-cook.md`](../universality/rule110-cook.md), [`rule110-left.md`](../universality/rule110-left.md), [`rule110-wall.md`](../universality/rule110-wall.md), [`rule110-halt.md`](../universality/rule110-halt.md)):**
   Whether Rule 110 is universal from a finite row on a 0 background is
-  open (esolangs W110, Cook 2004, 2009). If it is, with the halt shown as a
-  row ending `1 0 1` at a period-3 wall, `Universality/R110.lean` gives
-  `UniformUTMWitness`es at `(6, 3)` (`R110H6`) and `(4, 4)` (`R110H4`),
-  13 moves and a halt each, computable on `propext`, `Quot.sound`, from one
-  hypothesis `R110.Universal ends101`; `R110F` is proved exact. Cook's
+  open (esolangs W110, Cook 2004, 2009). `Universality/R110.lean` proves
+  `R110F` exact and gives halting tables at `(6, 3)` (`R110H6`) and `(4, 4)`
+  (`R110H4`), 13 moves and a halt each, whose witnesses rest on the
+  hypothesis `R110.Universal ends101` (halting shown as a row ending `1 0 1`
+  at a period-3 wall). That hypothesis is false
+  ([`rule110-engine.md`](../universality/rule110-engine.md) §1, by hand with
+  exhaustive checks, rechecked by brute force): a period-3 wall drags the
+  period-9 background left at speed 1, the left front's depths are
+  eventually periodic with power-of-two periods, and the background read
+  along the front has period 9, so no finite row keeps its wall period-3
+  for ever and both tables halt on every valid word. The cheapest detector
+  left, on an ether-class wall, is `(8, 3)`: Rule 110 from finite rows moves
+  an open cell only with a new halting detector, whatever else exists. Cook's
   weak construction needs a table stream from the right and ossifiers from
   the left. The right edge (the fixed rightmost 1) settles to a passive
   period-7 wall, nothing moving right crosses the tape's `C`s, and the
