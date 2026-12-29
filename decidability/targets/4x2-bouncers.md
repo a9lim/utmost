@@ -178,3 +178,22 @@ block a bounce, which a level counting the zeros before the first `1`
 could read (a 3-dimensional automaton: `(1, seen, gap)`, the gap reset by a
 zero coefficient at each `1`), but only together with a level for the turns
 at the other end.
+
+### 6. Collatz watch: the counter-like N holes are binary counters [ran]
+
+The survey's C and U kinds (records too few or too slow to call) on
+`0LB---_1RC1LB_0LD1RD_1RA0RC` and `0LA1RB_1RC0RA_0LD---_1RA1LD`, from blank
+or from the survey's C example, are one binary counter each: right records
+`1 (10)^k 11 [0]`, left records `[0] (1)^(2k+1) 0`, the time between
+records doubling (`docket4x2/bsurvey.c` now prints the slowest halting
+start). The slowest halting start of the second (916,048 steps) is the same
+counter growing into a zero gap on its right, `[0] (1)^(2k+1) (0)^g 11 ...`
+with g falling by one a record, until it reaches the garbage and halts.
+Monotone in (gap, counter), nothing that expands on some residues and
+contracts on others. `1LA0LB_1LC---_0RD1RD_0LA0RC` (TU, slowest halt
+945,482) is a translated cycler `A: [0] (1)^n w` from most starts.
+
+A rank for these would need a level with weights 2^i, a binary value read
+by a weighted automaton (dimension 2: `(1, value)`, `value <- 2 value + bit`),
+which the default shapes can hold, but over garbage on the far side as well.
+Not tried here.
