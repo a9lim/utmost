@@ -92,3 +92,24 @@ the product), 30 s each (scratch `nc/vsweep.py`, list `nc/v1.txt`):
 | `1LB---_0RC0LD_1RB1RA_0LB0LC` | `1.3.f` | 893 | 796 | 472 | 800 |
 
 So 6 of the 11 rank with a frontier exempt; none ranks with no exemption.
+
+### 3. Block stretches: one more [ran]
+
+The blocks the bouncers grow, read off a trace each: `011` for
+`---1LB_1RC1LC_0LA1RD_1RB0RB` (a one-sided bouncer `111[1](011)^k`),
+`110`/`100` for `1LB---_1LC0RC_0RD0LA_0RC1RB` (`C:[0]1(101)^k`,
+`B:1(001)^k[0]`), `10100` for `0LB---_1LC0RD_1LD0LD_1RB1LA`, runs of `1` for
+`0LB---_1LC1LB_1RD1LA_1RB0RD`, `001` for `0LA1LB_1RC0LA_0LA0RD_1RB---`.
+`bdom.py` variants `bU.1.E.f`, 30 s, no exemption and both (list `nc/v2.txt`):
+
+- `0LB---_1LC0RD_1LD0LD_1RB1LA` ranks with both exempt over `b10100.1.2.f`
+  (12 s, 101x45), `b10100.1.3.f` (20 s) and `b00101.1.3.f` (21 s); none
+  leaves 557 to 652.
+- The other four do not: `1LB---_1LC0RC_0RD0LA_0RC1RB` 169 to 299 (worse
+  than the learnt sides' 40), `0LA1LB_1RC0LA_0LA0RD_1RB---` 26 to 48,
+  `0LB---_1LC1LB_1RD1LA_1RB0RD` 3,276 to 7,505,
+  `---1LB_1RC1LC_0LA1RD_1RB0RB` 27,560 to 33,637.
+
+So 7 of the 11 rank with a frontier exempt. Four are left with no rank at all:
+`---1LB_1RC1LC_0LA1RD_1RB0RB`, `0LB---_1LC1LB_1RD1LA_1RB0RD`,
+`1LB---_1LC0RC_0RD0LA_0RC1RB`, `0LA1LB_1RC0LA_0LA0RD_1RB---`.
