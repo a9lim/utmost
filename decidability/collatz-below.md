@@ -7,6 +7,40 @@ Madison's unary antichain `(7, 2)`, `(4, 3)`, `(3, 4)`, `(2, 7)`. `(4, 2)` is
 left to the holes lanes. Scripts in `decidability/collatz-below/`. Marks:
 [ran], [hand], [read], [lean], [open], [dead]. Newest at the bottom.
 
+## Where it stands
+
+No halting `3x+1` machine found below the frontier. What the probes say
+for `(6, 2)` and `(5, 2)`, in the families searched (below):
+
+- **Simulation costs twelve entries, the halt a thirteenth** [ran]. Eleven
+  never-halting exact `3x+1` simulators turned up at `(6, 2)` (three with
+  the value as `1^v`, eight as `1^(v+1)`), in at least three
+  architectures, and every one reads all twelve entries on values ≥ 2.
+  A halt needs an entry the simulation of large values never reads (in
+  Madison's `(7, 2)` that is `F0`, in a state whose other job is one
+  skip), and none of these has one; no halting machine turned up in any
+  family. So within these families `(7, 2)` is optimal, and the halt is
+  what forces the seventh state.
+- **`(5, 2)` holds no exact simulator at all** in these families, halting
+  or not, and `(4, 2)` none either (full enumeration at four states).
+- The families: a value is a block `1^(v+c)`, `c ∈ {−1, 0, +1}`, with
+  the head in state A on its first cell or on the blank left of it (the
+  right side is the mirror image), and every halving result passes
+  through that form ("S-chain"; Madison's `(7, 2)`, `(3, 4)` and `(2, 7)`
+  are of this kind); or a lone 1 with the head `v + c` cells to its right
+  (the `(4, 3)`'s shape), `c ∈ {0, +1}`; and with the slack "halt on
+  entering {1..K}" for K = 4, 8. Each was searched as halving cores (all
+  tables that halve the even inputs, by tree enumeration) then extended
+  to the odd inputs with the free entries and new states. Covered: cores
+  of up to five states with any number of entries, and six-state cores of
+  up to 9 (c = 0: 10) entries. Not covered: six-state cores of more
+  entries, other shapes of rest configuration, non-unary encodings.
+- Budgets: a segment may take 6M² + 200 steps (M its largest value) in a
+  window of 4M + 40 cells; the simulators found take 1–1.7 M².
+- Mira's 2026-12-06 post ("a 6-state TM halts on every unary input, but
+  PA cannot prove this", `prior-art-2026.md`) is a different kind of
+  machine (no `3x+1`), not checked.
+
 ## Log
 
 - Start. Read `collatz-7x2.md`, `collatz-unary.md`, `collatz-small.md`.
@@ -70,7 +104,8 @@ left to the holes lanes. Scripts in `decidability/collatz-below/`. Marks:
   odd inputs only the entries the even runs never read. (Bounds: segment
   budget 6M² + 200, head window 4M + 40; Madison's segments cost 0.5–1.3 M².)
 - Positive control [ran]: Madison's A–E core is among the 23,560, and
-  `extend.py` at seven states returns her table and its four variants.
+  `extend.py` (since folded into `extstat.py`) at seven states returns
+  her table and its four variants.
 - **Without the halt** [ran]: the same 2,575 cores extended to six states
   with the test n = 1 dropped (S(2) may go to S(1) and nothing is asked of
   S(1)): two tables pass, both from the core
