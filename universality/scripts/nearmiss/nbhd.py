@@ -37,6 +37,7 @@ RELABEL = {
                {3: 4, 4: 3, 5: 5, 6: 6}, {3: 3, 4: 4, 5: 6, 6: 5}],
 }
 
+UNIVERSAL = {'BQ', 'PQ', 'GT', 'FOLD', 'FH73', 'G37', 'X37', 'T37PQ', 'BQfront'}
 SCREEN = None
 FULL = None
 
@@ -44,14 +45,60 @@ FULL = None
 def observe(spec, L, insts, limit):
     tab, nst, nsym = tm.parse(spec)
     M = tm.Machine(tab, nst, nsym)
-    allrecs, ends = [], []
+    allrecs, ends, streams = [], [], []
     for c, w in insts:
         recs, end = LY.run(M, L, c, w, limit=limit)
         if end[0] == 'broken':
             return None, None, end, M.used_set()
         allrecs += recs
         ends.append(end)
+        streams.append([x[0] for x in recs] + ([end[3]] if end[0] == 'halt' else []))
+    observe.streams = streams
     return allrecs, ends, None, M.used_set()
+
+
+def stream_vs(streams, ref):
+    """'same' if every delivered command is the parent's, 'comp' if every one
+    is its complement, else the fraction that are the same."""
+    same = comp = n = 0
+    for a, b in zip(streams, ref):
+        for x, y in zip(a, b):
+            n += 1
+            same += x == y
+            comp += isinstance(x, int) and isinstance(y, int) and x == 1 - y
+    if n and same == n:
+        return 'same'
+    if n and comp == n:
+        return 'comp'
+    return round(same / n, 3) if n else 'none'
+
+
+def swaps(spec):
+    """The (4, 5) move: two entries exchange their writes, their next states or
+    their whole instructions. For a table without a halt, each swap also
+    with every entry made the halt (three edits)."""
+    tab, nst, nsym = tm.parse(spec)
+    n = len(tab)
+    has_halt = any(e is None for e in tab)
+    out = set()
+    for i in range(n):
+        for j in range(i + 1, n):
+            a, b = tab[i], tab[j]
+            if a is None or b is None:
+                continue
+            for na, nb in (((b[0], a[1], a[2]), (a[0], b[1], b[2])),
+                           ((a[0], a[1], b[2]), (b[0], b[1], a[2])),
+                           (b, a)):
+                if na == a and nb == b:
+                    continue
+                e = ((i, na), (j, nb))
+                if has_halt:
+                    out.add(e)
+                else:
+                    for h in range(n):
+                        if h not in (i, j):
+                            out.add(e + ((h, None),))
+    return sorted(out, key=str)
 
 
 def neighbours(spec, two):
@@ -111,6 +158,9 @@ def distance(recs, ends, f, kf, relabels):
             tr = bytes.maketrans(bytes(pi.keys()), bytes(pi.values()))
             bad, ag, unk = set(), 0, 0
             for cmd, q, q2 in recs:
+                if not isinstance(cmd, int):
+                    bad.add(str(cmd))
+                    continue
                 want = f(cmd ^ cs, q.translate(tr))
                 if want is None:
                     unk += 1
@@ -120,7 +170,7 @@ def distance(recs, ends, f, kf, relabels):
                     bad.add(kf(cmd, q))
             hk = set()
             for e in ends:
-                if e[0] == 'halt' and e[3] is not None:
+                if e[0] == 'halt' and isinstance(e[3], int):
                     want = f(e[3] ^ cs, e[4].translate(tr))
                     if want not in (None, 'halt'):
                         hk.add(kf(e[3], e[4]))
@@ -134,6 +184,7 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('parent')
     ap.add_argument('--two', action='store_true')
+    ap.add_argument('--swaps', action='store_true')
     ap.add_argument('--out')
     ap.add_argument('--n', type=int, default=300)
     args = ap.parse_args()
@@ -142,25 +193,43 @@ def main():
     syms, names = SYMS[L.name], NAMES[L.name]
     screen = LY.instances(L, 7, 40, maxlog=3, wmax=6)
     full = LY.instances(L, 11, args.n)
+    observe(spec, L, full, 60)
+    parent_streams = observe.streams
     refs = {}
     for name, s in P.items():
         r, e, b, _ = observe(s, L, full, 60)
         refs[name] = RF.from_rules(IF.infer(r, e, syms), syms)
     refs.update(RF.ABSTRACT[L.name])
     kf_fine = dict(IF.keyfuns(syms))['c,q01']
-    cands = neighbours(spec, args.two)
+    cands = swaps(spec) if args.swaps else neighbours(spec, args.two)
     print(f'{args.parent}: {spec}, {len(cands)} neighbours', file=sys.stderr)
     groups = defaultdict(list)
     broken = defaultdict(int)
+    done = set()
+    log = None
+    if args.out:
+        import os
+        jl = args.out + 'l'
+        if os.path.exists(jl):
+            with open(jl) as f:
+                for line in f:
+                    done.add(json.loads(line)['n'])
+        log = open(jl, 'a')
     for n, edits in enumerate(cands):
+        if n in done:
+            continue
         s = apply(spec, edits)
         r, e, b, _ = observe(s, L, screen, 30)
         if r is None:
             broken[b[1]] += 1
+            if log:
+                log.write(json.dumps({'n': n, 'broken': b[1]}) + '\n')
             continue
         r, e, b, used = observe(s, L, full, 60)
         if r is None:
             broken['full ' + b[1]] += 1
+            if log:
+                log.write(json.dumps({'n': n, 'broken': 'full ' + b[1]}) + '\n')
             continue
         res = IF.infer(r, e, syms)
         tab, nst, nsym = tm.parse(s)
@@ -170,15 +239,23 @@ def main():
         for x in e:
             ends[x[0]] += 1
         key = IF.canon(res)
-        groups[key].append((edits, s, dict(ends), len(used), ninstr, nhalt_ent, res, r, e))
+        sv = stream_vs(observe.streams, parent_streams)
+        hq = max((len(x[4]) for x in e if x[0] == 'halt'), default=-1)
+        groups[(key, sv if isinstance(sv, str) else 'other')].append(
+            (edits, s, dict(ends), len(used), ninstr, nhalt_ent, res, r, e, sv, hq))
+        if log:
+            log.write(json.dumps({'n': n, 'table': s, 'system': IF.show(res, names), 'stream': str(sv),
+                                  'ends': dict(ends), 'hq': hq}) + '\n')
+            log.flush()
         if n % 2000 == 0:
             print(f'  {n}/{len(cands)} groups {len(groups)}', file=sys.stderr)
     print(f'broken: {sum(broken.values())} {dict(broken)}', file=sys.stderr)
     report = []
     for key, members in groups.items():
-        edits, s, ends, used, ninstr, nh, res, r, e = members[0]
+        edits, s, ends, used, ninstr, nh, res, r, e, sv, hq = members[0]
         cmp = {}
-        badcmd = any(not isinstance(x[0], int) for x in r)
+        badcmd = any(not isinstance(x[0], int) for x in r) or any(
+            x[0] in ('halt', 'runaway') and not isinstance(x[3 if x[0] == 'halt' else 2], (int, type(None))) for x in e)
         if res is not None and not badcmd:
             for name, ref in refs.items():
                 cmp[name] = distance(r, e, ref, kf_fine, RELABEL[L.name])
@@ -197,11 +274,23 @@ def main():
             'halts': halts,
             'badcmd': badcmd,
             'runaway_nonempty': runaway_nonempty,
+            'stream': sv,
+            'halt_qlen_max': max(m[10] for m in members),
+            'halt_qlen_min': min(m[10] for m in members),
         })
     for g in report:
-        g['legit'] = g['halt_entries'] == 1 and not g['badcmd'] and not g['runaway_nonempty']
+        g['legit'] = (g['halt_entries'] == 1 and not g['badcmd'] and not g['runaway_nonempty']
+                      and g['stream'] in ('same', 'comp'))
         g['best'] = min(((len(v[0]), len(v[5]), k) for k, v in g['dist'].items()), default=(99, 99, None))
-    report.sort(key=lambda g: (not g['legit'], g['best'][:2], -g['size']))
+        g['best_univ'] = min(((len(v[0]), len(v[5]), k) for k, v in g['dist'].items() if k in UNIVERSAL),
+                             default=(99, 99, None))
+        # a hit: legit, a universal system on every record, halts only on short queues
+        nh = g['ends'].get('halt', 0) + g['ends'].get('empty-halt', 0)
+        g['hit'] = g['legit'] and g['best_univ'][0] == 0 and nh > 0 and g['halt_qlen_max'] <= 2
+        hq = g['halt_qlen_max'] if nh else 10 ** 6
+        report.sort  # (sorted below)
+        g['_sort'] = (not g['hit'], not g['legit'], g['best_univ'][0] > 0, hq, g['best_univ'][:2], -g['size'])
+    report.sort(key=lambda g: g.pop('_sort'))
     if args.out:
         with open(args.out, 'w') as f:
             json.dump(report, f, indent=1)

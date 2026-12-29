@@ -6,9 +6,10 @@ allg = '--all' in args
 mx = int(args[args.index('--max') + 1]) if '--max' in args else 30
 r = json.load(open(path))
 legit = [g for g in r if g['legit']]
-print(f'{len(r)} groups, {len(legit)} legit (one halt, commands delivered, no runaway on a nonempty queue)')
+hits = [g for g in r if g.get('hit')]
+print(f'{len(r)} groups, {len(legit)} legit (one halt, commands delivered, no runaway on a nonempty queue), {len(hits)} hits')
 for g in (r if allg else legit)[:mx]:
-    print(f"--- size {g['size']} instr {g['instr']} used {g['used']} ends {g['ends']} best {g['best']}")
+    print(f"--- size {g['size']} instr {g['instr']} used {g['used']} ends {g['ends']} best {g['best']} univ {g.get('best_univ')} stream {g['stream']} halt qlen {g.get('halt_qlen_min')}..{g.get('halt_qlen_max')}")
     print('   ', g['example'])
     print('   ', '; '.join(g['edits'][:4]))
     for k, v in sorted(g['dist'].items(), key=lambda kv: len(kv[1][0])):

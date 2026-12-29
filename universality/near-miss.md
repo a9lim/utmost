@@ -64,3 +64,39 @@ program and not the queue). As `recut-7x3.md` 4.2 found against Grill Tag,
 and now against the bit queue and the parity queue too: no one-edit
 neighbour of `FOLD` runs a known universal system with the halt on a rare
 event.
+
+### 2. No rare entry in the five halt-free parents **[ran]**
+
+`scripts/nearmiss/rare.py PARENT`: for every entry, the shortest and the
+longest queue (raw cells at the start of the command) of a command that
+reads it, over 3,000 random instances, and again over the instances whose
+delivered commands keep upstream's discipline for the parity queue (groups
+of `k ≥ 1` pops, then the two half pushes of a push).
+
+For `FH73`, `T37PQ`, `X37`, `FOLD` and `G37` every entry is read on queues
+of length 0 to 2 and on queues of 24 cells or more, under the discipline
+as well as without it. So in none of them is there an entry that a compiled
+program would only meet near the empty queue, which is what a one-edit halt
+would need. This is the `(7, 3)`/`(3, 7)` counterpart of
+`12x2-2x12-ideas.md` section 2 for the `(12, 2)` tables.
+
+### 3. `N1`, `N0`, `M1`: one edit, and every move of the halt **[ran]** **[dead]**
+
+1,722 neighbours each (every entry to every other instruction, 860; the halt
+moved to any other entry with its old entry made any instruction, 840).
+200, 207 and 187 groups survive the layout; 73, 86 and 68 are legit (one
+halt, commands as the parent's or all complemented, no runaway on a nonempty
+queue). **No hit**: no legit group runs a reference system (`BQ`, `PQ`,
+`GT`, `FOLD`, `FH73`) on every record with its halts on queues of at most
+two cells. The groups at distance 0 from a universal system all halt on
+most keys from the first command (halts on queues of 8 cells, the longest
+initial word). The nearest real system is `N1` with `(E, 1) = 1RC`: the
+plain bit queue with "delete a `0`" as the halt, which halts as soon as a
+`0` reaches the front and is not the bit queue's compile (that deletes
+zeros all the time).
+
+*Process note.* The two-edit runs for the halt-free parents were on jobe
+and were paused at a9's request before writing anything (their reports are
+written at the end). `nbhd.py --out X.json` now also appends one line per
+neighbour to `X.jsonl` as it goes and skips those already there on a
+rerun.

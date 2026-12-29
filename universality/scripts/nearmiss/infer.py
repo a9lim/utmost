@@ -79,7 +79,7 @@ def show(res, names):
     name, rules, halts, runs, clash = res
     nm = lambda b: ''.join(names[x] for x in b) if b else '·'
     lines = [f'key {name}']
-    for k in sorted(rules, key=lambda k: (k[0], k[1], k[2:] if len(k) > 2 else ())):
+    for k in sorted(rules, key=str):
         j, W, V = rules[k]
         extra = f' par{k[2]}' if len(k) > 2 else ''
         lines.append(f'  c{k[0]} [{nm(k[1])}]{extra}: drop {j}, front {nm(W)}, append {nm(V)}')
