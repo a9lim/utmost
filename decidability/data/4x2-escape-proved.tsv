@@ -1,0 +1,6 @@
+# The machines of `4x2-escape-pass.tsv` as theorems for `enum emit … proved=`: the modules
+# are those `esccert.py --emit decidability/data/4x2-escape-pass.tsv lean` writes, the theorems
+# `Generated.ExtentEsc.Part<p>.e<i>_decided`.
+---0LB_1LC1LB_1LA0RD_1RD1RC	Utmost.ExtentEsc.decide Generated.ExtentEsc.Part0.e1 Generated.ExtentEsc.Part0.e1_cert Generated.ExtentEsc.Part0.e1_empty Generated.ExtentEsc.Part0.e1_check	Generated.ExtentEsc.Part0.e1_decided	Generated.ExtentEsc.Part0
+---1LB_0RC0RB_1LC0LD_1RB0LA	Utmost.ExtentEsc.decide Generated.ExtentEsc.Part0.e2 Generated.ExtentEsc.Part0.e2_cert Generated.ExtentEsc.Part0.e2_empty Generated.ExtentEsc.Part0.e2_check	Generated.ExtentEsc.Part0.e2_decided	Generated.ExtentEsc.Part0
+---0LB_1RC0LD_1LB0RB_1RB0LA	Utmost.ExtentEsc.decide Generated.ExtentEsc.Part0.e3 Generated.ExtentEsc.Part0.e3_cert Generated.ExtentEsc.Part0.e3_empty Generated.ExtentEsc.Part0.e3_check	Generated.ExtentEsc.Part0.e3_decided	Generated.ExtentEsc.Part0
