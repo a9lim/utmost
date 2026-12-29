@@ -158,3 +158,10 @@ all empty [ran]:
   `(3, 4)`, `(2, 7)` on 2026-12-27 and wrote that `(6, 2)` "feels"
   possible; no machine. bbchallenge forum hits are Collatz-like cryptids,
   not exact simulators.
+- `(2, 6)` as her `(2, 7)` with one symbol merged (the brief's probe;
+  `mergesym.py`): for each `i → j` (`i = 2 … 6`), writes of `i` become
+  `j`, the `i` entries go, entries where `i` and `j` disagree are freed,
+  and up to one more entry is freed; each seed through `merge.c`, head on
+  the first cell, inputs `1^(n+1)`, `1^n`, `1^(n−1)`, strict and
+  `HALTK = 8`: 321 seeds a pass, nothing found, no timeouts [ran]. (The
+  merge `4 → 0` is the gap design above; `6 → 5` loses the odd start.)
