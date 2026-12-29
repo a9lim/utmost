@@ -61,3 +61,13 @@ Marks: **[ran]**, **[hand]**, **[read]**, **[lean]**, **[open]**, **[dead]**.
   step and never come back to the wall, so the only thing that reaches the
   turn is the wall's own mark, one bit; a one-bit memory over the wall's
   classes can't count the `s` blocks between two `l` blocks (next item).
+- **`E6` on the longer batteries [ran].** `e6check.py`, 1,400 ether cells
+  on the left (as `d63grid`): A trains of 1–8 (every phase, spacings 0, 3,
+  7, 13), 96 rows, 2,000 steps: no row ever has a run of six `1`s at the
+  wall (the longest is 5, which `W` itself has once a period, in the first
+  row of its `l` block), and none fires `eventD`. A `D1` or `D2` behind 1–4
+  A's: all 32 fire, and in every one the first `eventD` is the first `E3`
+  and comes exactly 2 steps after the first `E6`. 60 quiet rows (120
+  steps): none. So the quiet invariant the eventD lane needs can be stated
+  as "the wall's trailing run of `1`s stays at most 5", and the halt as
+  "it reaches 6".
