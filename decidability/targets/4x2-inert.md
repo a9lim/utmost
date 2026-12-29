@@ -64,6 +64,12 @@ pushes `j` levels whose climb back re-calls on `A`'s output (`A(1^(2j) 0 0 Y) = 
 with `Theta(C, u) = psi A(1u)`, `Theta(D, u) = psi^2 A(u)`), and `1^(2j+1) 0 0` is a wall only for
 `j <= 3` (`A(1^9 0 0 Y)` digs into `Y`, as `4x2-m4.md` §6 found).
 
+The far end is the other candidate (it is what a re-read reaches last, the oldest part in the
+fold from the far end). `farsuf.py`: the 511 far suffixes of up to 9 cells fall into 357 classes
+by the state of `A(W S)` over near words `W` to 8 cells and 454 over `W` to 12; the merges left
+(`1 ~ 100011011`, `101 ~ 101101101`, ...) keep splitting as `W` grows, so they are suffixes the
+short `W` don't reach, not an inert far language.
+
 ### 3. No middle segment is invisible to the state [ran]
 
 `mid.py`: no segment `M` of up to 6 cells has `state A(P M W) = state A(P W)` on even 98% of
