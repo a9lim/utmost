@@ -423,10 +423,23 @@ Logs: [`decidability/targets/4x2-structure.md`](../decidability/targets/4x2-stru
   blanks (157 sides), a sub-visit after unbounded growth (86), a cycle in
   the visit cell graph (74), or a visit on a tail that leaves a word not
   in it (55).
+- **Halting from everywhere and translated cyclers** ([`4x2-everywhere.md`](../decidability/targets/4x2-everywhere.md)):
+  of the 56 N machines that aren't bouncers, **26** pass
+  (`docket4x2/evsweep.py`, `data/4x2-everywhere-proved.tsv`, `lake build
+  EverywhereBatch`; all 26 on `propext`, `Quot.sound`). 22 rank over side
+  automata told the nearest cell or two, or over closed sets built from
+  the machine's own translated cyclers (`evtc.py`); 4 pass as tail-language
+  extent certificates, one at K = 13 (148 s and about 23 GB alone). The 4
+  also pass in the escape batch, so **171** once folded in (N 82, AT 44,
+  A 34, T 11). The 30 left of the slice bounce before their cycler or
+  move a defect through an alternating stretch; the rank they want is the
+  defect's position times 2 plus a phase, then the distance to the turn,
+  where the defect is consumed and re-made a step later, so no linear form
+  over fixed features stays monotone entry by entry.
 - **Next steps:**
-  1. Settle the holes (282 in the class theorem, 193 once the 89 of the
-     refine, counted-run, tail, growth and escape batches and the three
-     restored-search ranks are folded in): the rounds and the bouncers
+  1. Settle the holes (282 in the class theorem, 171 once the 111 of the
+     refine, counted-run, tail, growth, escape and everywhere batches and
+     the three restored-search ranks are folded in): the rounds and the bouncers
      whose walk step converts a whole run (a top-run component, a
      shift-rule family), hidden gliders, the sides whose visits never end,
      and the holes in neither group.
