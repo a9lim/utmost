@@ -137,5 +137,22 @@ Where a mark cites a sibling note, the status is that note's.
   at the same place (swap lane). For `E4`'s third class (it makes `E3`),
   the next `A` turns the `E3` into an `Ebar` at one offset in both of its
   converting classes (`A + E3 → Ebar A`, classes 10 and 24, both `−234`
-  from the `E3`), so whether that path gives `E4` blanks a second character
-  hangs on one offset not measured here **[open, seconds]**.
+  from the `E3`).
+- **`E4` blanks give two characters, and no tape mixing them is crossable
+  [ran, catalog tables + hand].** With `lib2`'s `E4`: `A + E4` gives an
+  `Ebar` at `−248` from the blank in classes 10 and 24 and an `E3` at
+  `−248` in class 38; the `E3` route then puts its `Ebar` at
+  `−248 − 234 ≡ 22 (mod 42)` against the direct `4`, a phase difference of
+  18 (one `A`'s `φ`, since the `E3` is finished by the next `A`, which goes
+  on). But an `A` crosses an `Ebar` only in classes `S = {10, 24, 66, 80}`
+  mod 84, and `S ∩ (S + 18) = S ∩ (S + 60) = ∅`. An `A` crossing a
+  uniform-blank tape steps its class by a fixed amount (`g − eps(c)`) per
+  character plus the phase difference where the symbol changes, so from
+  any class only one of "same symbol next" and "other symbol next" keeps it
+  in `S`: the tape a given `A` can cross is fixed by the `A`'s starting
+  class. Mixed `E4` tapes are therefore read once and never crossed, which
+  is what the swap needs data to do. `F` phases differ by 14, 56, 70
+  (`S + 14`, `S + 56`, `S + 70` each meet `S` in two or three classes), so
+  `F` blanks escape this argument; they also move at `−1/9` against the
+  tape's `−4/15`, so their slots drift in the tape's frame and the class
+  bookkeeping changes **[open]**.
