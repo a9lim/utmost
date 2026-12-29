@@ -106,6 +106,9 @@ the swap lane's `st.py`; `srclib.py` holds the train builder and the class
   | `(1, 3)` | 2 | state 4 ("P4") | 524, 542 | 16 |
   | no single-`A` run | | mostly state 4 (`E5`'s `A^2` pairs) | | 7,591 |
 
+  (`P4` turned out to be a one-time burst of the transient, not a periodic
+  source: its run of single `A`s holds a fixed count at 20,000 and 40,000
+  steps in all 13 seeds that make it; `rule110-finite.md`, "Q1 past T2".)
   Every `m = 1` output is odd, as the parity argument says. Neither
   multi-`A` necklace is absorbed: `(4, 3)` is not in the table, and
   `(1, 3)`, `(3, 1)` are not either.

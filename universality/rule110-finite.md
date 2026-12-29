@@ -56,6 +56,17 @@ right-to-left reflectors exist among compounds (five), but no cavity built
 from them closes. No two-body collision of catalogued types makes a gun.
 No counterexample to the lemma has been found.
 
+**Past T2 [ran, exact; open].** The smallest model with the `C3` cavity,
+T2 + `Bbar_w10n19`, reduces exactly to finitely many events of 15 rules
+that make or destroy `Bbar_w10n19` outside the cavity: once the cavity's
+objects are marked by provenance an order-2 potential ranks everything
+else, and each cavity turns `v_3(w_0 - 11) + O(1)` times. No order-2
+potential bounds the 15. A cavity with turn ratio `p/q` runs at most
+`v_q(w_0 - w*) + O(1)` turns, and the catalogue has no other ping-pong
+with an integer ratio and matching types. On the way, the far-field
+enumeration found the first port: far `Ebar`s switch the lit front's
+converter between `E3` and the `(5)` emitter ("Q1 past T2" below).
+
 ## Log (appended as work proceeds)
 
 - Read `rule110-map.md` (whole), `rule110-wall.md` (whole),
@@ -422,3 +433,198 @@ as the lanes above made them (`fullcat.py`, `compounds.py`, `families.py`).
   certificate (above). The 26 capped three-seeds need a time-ordered or
   memoised search. The far-field checks at `P4` and `F4`, and `E3`'s
   absorbing arrivals enumerated, were not reached.
+
+## Q1 past T2 (2026-12-29)
+
+A follow-up lane with two parts: the far-field checks the map lists as
+cheap (Q3 at `P4`, `F4`, and `E3`'s arrivals enumerated), and a
+certificate for a model containing the `C3` cavity. Scripts:
+[`scripts/rule110/q3/arrive.py`](scripts/rule110/q3/arrive.py) for Q3,
+and [`scripts/rule110/q1/`](scripts/rule110/q1/) (`lexcore.py`,
+`elastic.py`, `marked.py`, `pump.py`, `mirrors.py`) for Q1.
+
+### Q3: the far-field checks
+
+- **An arrival state is a class plus a phase residue [hand; ran].** The
+  map's §2.5 lemma counts arrival states by collision class. The exact
+  far-field state of a free left-mover `X` is a key `(r, psi, mu)`: `r`
+  the index mod `m` of its left neighbour in the stream (after translating
+  `X` by the multiple of the engine's period `PS` that brings that
+  neighbour into the first period), `psi = 2dt - 3dx mod (2p - 3d)` the
+  class against it, and `mu = (-d dt + p dx)/(2p - 3d)` where on the
+  `A`'s world line they meet. Two `X`s with the same key have the same
+  future up to a `PS`-translation. A crossing at a fixed point of the class
+  map lowers `mu` by a constant `c`, so what arrives is `(r, psi, mu mod
+  c)`, and an eater that recurs with drift `c_e` arrives in `(r, psi, mu
+  mod c_e)`. Still finite, but larger than the class count: `E3` has 24
+  crossing arrival states where §2.5 counted three classes. `arrive.py`
+  computes keys for every insertion (every ES window of the first gaps past
+  a distance `D`, every time phase), tracks each `X` until its keys
+  recur, groups insertions by arrival state, and runs `reps` of each to an
+  outcome. An engine counts as alive where its window repeats under `PS`
+  and not under the input stream's period: a dead `E3` leaves the front's
+  stream flowing, and `PS = (213, -18) = 3(32, -32) + 39(3, 2)` is in that
+  stream's lattice, so periodicity under `PS` alone reads a corpse as a
+  shifted engine. (A first version did, and was rerun.)
+- **`P4` is not an engine [ran].** `source/search.py` in state 4 (25,000
+  steps), junk of 12–70 cells, 5,100 seeds: 13 read as `(1, 3)`/`(3, 1)`
+  with `m = 2` and spacings 524 and 541–544, the source lane's `P4`. In all
+  13 the run of single `A`s holds a fixed count (9–18) at both 20,000 and
+  40,000 steps and moves off at `2/3`; behind it are a dead converter or
+  `E5` + `F4`. So `P4` is a one-time burst from the transient, not a
+  periodic source, and has no far field to check. The map's lists of
+  engines (§2.3, §4.4) and the source lane's zoo table count it wrongly.
+- **`E3`, enumerated [ran].** 276 `Ebar` insertions (`D = 300`, 12 gaps,
+  `arrive.py check 3 C2 213 -18 6000 Ebar 300 12 2 4000 260000`) fall into
+  29 arrival states:
+  - 24 crossing states: `psi = 10` and `psi = 80` are fixed points of the
+    class map, `psi = 24` crosses into 80, each crossing lowers `mu` by 12
+    (the crossed `Ebar` moves at `pS - 12·(3, 2) = (177, -42)` per period,
+    speed `-0.237`), so 12 residues each. In 22 of them `E3` dies in both
+    reps and the front's raw stream flows through the whole window
+    (`[-6000, +4000]` around `E3`'s place) at 60,000 steps.
+  - **In the other two, the `Ebar` turns `E3` into the `(5)` emitter
+    [ran].** States `psi = 80`, `mu ≡ 17/21` and `38/21 (mod 12)`, both
+    reps of each (distances 518–838 cells): at 120,000 steps a converter
+    sits about 1,860 cells left of where `E3` would be, emitting single
+    `A`s at gaps `532, 535, 533`, the `(5)` emitter's word (period `(695,
+    -70)`, `n = 10`, `period.find_period` on `zoo:2:6:30:0:80:100002`),
+    and drifting at its speed `-0.1007` (`arrive.py fate`, at 30,000,
+    60,000 and 120,000 steps). `E3`'s core breaks into a `C1` and a small
+    object, the front's raw stream rebuilds a converter from them, and it
+    is `(5)`, not `E3`. The first, `conv_at`-based run of these states
+    read them as dead, since `E3` is; so did the earlier lanes'
+    samples, which didn't hit these two residues.
+  - 5 absorbing states: `psi = 38, 52, 66` build `E8`, whose `Ebar` phase
+    alternates `66/38` and recurs with `mu` lowered by 5 per `E8` period
+    (1,689 steps; `p8 = 8 pS - 5·(3, 2)`), so 5 residues. All 10 runs dead
+    at 260,000 steps (at 120,000 one was still resolving).
+  - `G1` (144 insertions, all 7 classes): no crossing orbit; every class is
+    converted or destroyed at its first `A`, so no `G1` arrives.
+- **The `(5)` emitter switches back [ran, sampled].** `(5)`
+  (`zoo:2:6:30:0:80:100002`, period `(695, -70)`, `T0 = 30,000`): 168
+  `Ebar` insertions in one gap fall into 66 arrival states, crossing
+  classes `psi = 10` and `66` with `mu` lowered by 84 per crossing, plus
+  absorbing and escort-like orbits. One insertion from each of 30 of them
+  (20 crossing, all 10 others): at 60,000 steps every one has an `E3`
+  (gaps of 160) 300–1,500 cells right of `(5)`'s place, and the control is
+  still `(5)`. The earlier lane's "11 of 24 fall back to `E3`, 13 absorbed
+  downstream" was read at shorter times.
+- **So the lit front's converter is a two-state register that far `Ebar`s
+  write, and Q3 fails as stated [ran].** `E3 -> (5)` in 2 of `E3`'s 29
+  arrival states (27 kill it), `(5) -> E3` in all 30 sampled. `Ebar` is
+  the one signal a left-fed reflector can send back (map §2.2), so a
+  reflector downstream can steer the source, which the map's "nothing gets
+  back into a source" (§3.1, A11) had excluded. What it doesn't give yet
+  is computation: a write to `(5)` needs the `Ebar` in one of two residues
+  mod 12, the source has two states, and whether a downstream gadget can
+  aim `Ebar`s and use the switch is open **[open]**.
+- **`F4` [ran; fates sampled].** `F4` (`seed:134:50` in state 4, `T0 =
+  40,000`, period `(1450, -100)`, behind `E5`): 798 `Ebar` insertions in
+  two gaps give 111 arrival states, 102 of them crossing (`psi = 20`,
+  `mu` lowered by 102 per crossing, about 1,140 steps apart) and 9 that
+  change class on the way (`psi 34, 62, 76 -> 34 -> 69 -> 83`). One run
+  of each (`arrive.py check ... 1 4000 20000`, `CLASSES` from the scan,
+  `NOBJ = 12`, `PIN = 331,-46`): 101 dead at 13,000–24,000 steps, 10
+  undecided (`F4` shifted or still intact). At 60,000 steps (`fate`, all
+  10 undecided and 13 of the dead) 20 show `E5`'s `A~w12#1` pairs
+  flowing through `F4`'s place, so `F4` is dead. Three (crossing states
+  `mu ≡ 188/21`, `1952/21`, `1973/21 mod 102`) show single `A`s 4,265 cells
+  apart. Followed (`mu ≡ 188/21`): at 60,000 steps a new converter sits
+  about 1,900 cells right of `E5`, moving at about `E5`'s speed, and turns
+  its pairs into single `A`s 533 apart (the `(5)` word); at 120,000 the
+  pairs are gone from the 18,000-cell window, the 533-spaced `A`s fill
+  its left half, and an `E2` near `F4`'s place divides them by 8. So
+  `F4`'s far field steers too: the debris of the `Ebar`'s arrival builds a
+  different second stage. Whether this one is periodic for good wasn't
+  run past 120,000 steps.
+
+### Q1 past T2: the cavity in a certificate
+
+- **What one turn does to a gap, in closed form [hand].** Two mirrors with
+  straight world lines at speeds `vL`, `vR` and a signal going right at
+  `a` and coming back at `b` take the width `w` (at the signal's departure)
+  to `w' - w* = lam (w - w*)` per turn, with
+  `lam = (a - vL)(vR - b) / ((a - vR)(vL - b))` and `w*` set by the
+  mirrors' jumps. For the `C3` cavity (`a = 2/3`, `b = -1/2`, `vL = 0`,
+  `vR = -1/9`) `lam = 2/3`; the earlier lane's widths (`2926, 1955, 1307,
+  875` at `z = -1`) give `w* = 11–13`, the acausal `z = 0` 11 cells from the
+  `C3`. Every collision's class is the width mod a lattice, so with `lam =
+  p/q` in lowest terms a turn is exact only while `q^k | (w - w*)`, and a
+  cavity turns at most `v_q(w_0 - w*) + O(1)` times. For the `C3` cavity
+  `w_0 - 11 = 2916 |z| = 4 · 3^6 |z|`, so the earlier count `6 + v_3(z)`
+  is `v_3(w_0 - 11)`: the bounces are the 3-adic valuation of the first
+  gap measured from the fixed point. A perpetual exact ping-pong needs `q =
+  1`: `lam = 1` (same-speed mirrors, a spaceship) or an integer `lam ≥ 2`
+  (a widening cavity).
+- **Which ratios the catalogue allows [ran]** (`q1/mirrors.py`, 1 s).
+  Every rule where one input survives at its speed, meets a signal and
+  sends one back is a mirror at the level of speeds; pairing right and left
+  mirrors with the same signal speeds gives 17 kinematic cavities. `lam`
+  ranges over `3, 2, 1, 3/2, 2/3, 5/8, 1/2, 1/3, 1/4, 2/9, 1/7`. The
+  integers above 1 are `3` (left mirror at `-1/3`, `G1`, against `F`) and
+  `2` (left at `-4/15` against `F`). The first is the `G1` cavity, whose
+  types match and which runs one turn and no more under phases (earlier
+  lane, exact). The second has no matching types: the `-4/15` reflections
+  of `Bbar_w10n19` change the mirror (`E1 -> E2`, `Ebar -> B G1 Ebar A`),
+  as the earlier lane found when it named `G1`/`F` the one growing pairing
+  whose types match.
+  `3/2` (`G1` against `Ebar`) widens but is 2-adically bounded. So no
+  ping-pong with other ratios is waiting: every other cavity the speeds
+  allow is finite per placement by the valuation argument, with its own
+  prime (2, 3, 7).
+- **The type-level potential on T2 + `Bbar_w10n19` [ran]**
+  (`q1/lexcore.py`). `lex.run`: level 1 ranks 326 of 1,049 rules, level 2
+  none; dropping the cavity's `C3 + Bbar_w10n19 (0, 25)`, or that and the
+  four `G1 + Bbar_w10n19` classes, still gives 326. `loops.py` on its SRS
+  (seeds ≤ 3, words ≤ 9, depth 9) finds only the `C3` and `G1` cavities
+  (two rotations each). So the collapse isn't the loops alone: it is that
+  a two-body potential sees `A + F -> Ebar` the same in the cavity and
+  outside it, so the cavity's neutrality spreads to every rule T2's
+  potential needed it for.
+- **Marking the cavity's objects separates them, and leaves 15 rules
+  [ran, exact]** (`q1/marked.py`, 13 min). Lift every rule to marked
+  copies of `A`, `A_w4n12`, `F`, `Ebar`, `Bbar_w10n19`: `C3 +
+  Bbar_w10n19 (0, 25)` emits `A_w4n12*` and `A*`; `A_w4n12* + Ebar` emits
+  `Bbar_w10n19*` and `F*`; `A* + F*` emits `Ebar*`; every other rule
+  emits unmarked products. Marks are read off history, so every clean
+  evolution of T2 + `Bbar_w10n19` lifts to exactly one marked evolution
+  (1,500 rules), and the cavity is the 8-rule marked cycle. Order-2
+  potential `Psi`: the marked cycle non-increasing, all else strict, with
+  an elastic slack per rule outside T2; the slack lands on a set `B` of 15
+  rules, every one making or consuming `Bbar_w10n19` outside the cycle
+  (`F + E1/E2/E3 -> Bbar_w10n19 F …`, unmarked `A_w4n12 + Ebar`, `C3 +
+  Bbar_w10n19 (0, 25)` with an unmarked `Bbar_w10n19`, and the `C3`,
+  `D2`, `F`, `Ebar` + `Bbar_w10n19` classes that destroy it). Without `B`,
+  `Psi` exists and is checked in exact rationals. So **Lemma(T2 +
+  `Bbar_w10n19`) holds if the `B` events are finite**: between two `B`
+  events `Psi` falls at every event outside the marked cycle, a new
+  cavity needs an unmarked `Bbar_w10n19` into a `C3`, which is in `B`, and
+  each cavity left alone turns `v_3(w_0 - 11) + O(1)` times (earlier
+  lane, exact over its cosets).
+- **No order-2 potential bounds `B` [ran].** `Phi` non-increasing on all
+  1,500 rules and strict on any single rule of `B` is infeasible (15 of
+  15). The lexicographic version fails the same way: `lex.run` on the
+  marked rules (`q1/marklex.py`) ranks 390 at level 1 and nothing after.
+  The Farkas certificate (`q1/pump.py`, 3 s) for `F + E1 (0, 1) ->
+  Bbar_w10n19 F C2 A` is a fractional combination of 134 rows around
+  `C1 + Bbar_w10n19 -> E1`, `F + E1 -> Bbar_w10n19 F C2 A` and `A + C2 ->
+  C1`: a `Bbar_w10n19` passing through an `F` as an `E1` and turning a
+  `C1` into `C2 A`. As words it doesn't close (the `A` that would turn the
+  `C2` back into `C1` has to cross the `F`, and `A + F` makes `Ebar`), and
+  the three-object seeds it suggests (`F C1 Bbar_w10n19`, `C1 Bbar_w10n19
+  F`, `F E1 C1`, `A C2 Bbar_w10n19`) have complete phase-exact trees of at
+  most 6 events. So the obstruction to bounding `B` is the potential's
+  blindness to order, not a pump.
+- **Is the cavity the only source of unbounded event counts? [open, leaning
+  yes].** For two-mirror ping-pongs, yes: the valuation argument and the
+  ratio table leave only the `C3` cavity with a matching cycle, and it is
+  `3`-adic. Beyond ping-pongs the certificate above isolates `B`, which
+  is not a loop at any phase found. The 26 three-glider seeds over the
+  node cap were not rerun under a time-ordered search.
+- **The certificate shape this points at [hand, speculation].** A lex
+  pair `(N_B, Psi)`, refined by `v_3` per live cavity, where `N_B` bounds
+  the `Bbar_w10n19` traffic. A bound on `N_B` needs an order-sensitive
+  measure: an order-2 potential over adjacent pairs only, or `Bbar_w10n19`
+  split by the phase class it is born in, which would let `F + E_k ->
+  Bbar_w10n19 F …` and the destroying classes be ranked apart.

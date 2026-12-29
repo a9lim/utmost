@@ -46,20 +46,28 @@ Where a mark cites a lane, the status is that lane's.
     gun known walks left at `20/77` into whatever it feeds, and a tape in
     its wake locks as escorts.
   - No read found emits more than it eats.
-- **Underneath that: nothing gets back into a source.**
-  - The far-field lemma (§2.5, **[hand]**, new here): a signal sent into an
-    engine's stream from afar arrives in one of finitely many states,
-    whatever the distance. So whether anything can steer an engine from
-    afar is a finite check.
+- **Underneath that: little gets back into a source, but `Ebar`s can
+  switch the front's converter.**
+  - The far-field lemma (§2.5, **[hand]**): a signal sent into an
+    engine's stream from afar arrives in one of finitely many states
+    (a collision class and a phase residue), whatever the distance. So
+    whether anything can steer an engine from afar is a finite check.
   - That check is done for:
-    - `E3`: complete for crossing `Ebar` arrivals, every one of which
-      kills it.
+    - `E3`, complete over its 29 `Ebar` arrival states **[ran]**: 27 kill
+      it, and 2 switch it to the `(5)` emitter, which runs on (§2.5).
+    - the `(5)` emitter, sampled: crossing `Ebar`s switch it back to `E3`.
+      So the lit front's converter is a two-state register that far
+      `Ebar`s write, both ways **[ran]**.
     - the gun: the dress lane's census.
     - `E5`: no `Ebar` reaches it.
-    - `T3` and the `(5)` emitter: sampled; the signal is absorbed
-      downstream or kills the engine.
-  - So every perpetual source is autonomous, its output is fixed by the
-    seed, and the row feeds forward from the sources to `W`.
+    - `T3`: sampled; the signal is absorbed downstream.
+    - `F4`: see §2.5.
+    - `P4` is not an engine: it is a one-time burst of the transient.
+  - So Q3 fails as stated (§4.1). The switch is the first steering of a
+    source from afar, by the one signal a left-fed reflector can send back
+    (§2.2). Whether a downstream gadget can aim `Ebar`s at the right
+    residue, and whether a two-state source can be made to compute, is
+    open.
 - **The obstruction as a conjecture (§4).**
   - *Conjecture Q*: every finite row becomes quiescent, a feed-forward
     chain of periodic engines with only their own streams between them.
@@ -71,9 +79,10 @@ Where a mark cites a lane, the status is that lane's.
     certificate]**. The other three hold over the clean model **[ran]** and
     in every sample beyond it. All four are open in general.
 - **New in this lane [ran].**
-  - Far-field `Ebar`s kill `E3` at every insertion: at once in crossing
-    classes, otherwise through the receiver loop that creeps back as `E8`
-    (306 of 306 dead by 160,000 steps).
+  - Far-field `Ebar`s kill `E3` in 27 of its 29 arrival states (at once in
+    crossing classes, otherwise through `E8` creep) and switch it to the
+    `(5)` emitter in the other 2; far `Ebar`s switch `(5)` back to `E3`
+    (Q1-past-T2 lane, §2.5).
   - There is no breeder among 3,000 junk-made converters.
   - The compound model's type-level loops (59 from seeds up to length 3;
     an earlier count of 45, all through one core collision, missed pure
@@ -94,9 +103,11 @@ Where a mark cites a lane, the status is that lane's.
     ruled out only for `A`/`B`-family streams at `P ≤ 36`, and slow guns
     haven't been searched at all.
   - Finding one is a de Bruijn job sized for jobe, not reasoning.
-  - The reasoning-sized piece is the impossibility side: Q1 past T2, where
-    the one surviving loop, the `C3` cavity, settles but takes a
-    certificate that reads distances (its measure is a 3-adic valuation).
+  - The reasoning-sized pieces are the `E3`/`(5)` switch, which is the
+    first port found and is worked by the signal reflectors send back, and
+    the impossibility side, Q1 past T2: the `C3` cavity settles and a
+    marked potential handles it, leaving 15 `Bbar_w10n19` rules that no
+    order-2 potential bounds.
 - **How sure.**
   - Firm that no construction exists from the known objects (the front and
     its converters, Cook's gun, the catalog gliders and clean collisions).
@@ -164,8 +175,9 @@ that grows.
 **2.3 Two power regimes [ran].**
 - *Lit front* (states 3 and 4).
   - The power is the `A^5` stream and what the receding converters make of
-    it: `E3`, `E5`, `E8`, `F4`, `T3`, `P4` and the `(5)` emitter, all
-    `A`-family and all moving right.
+    it: `E3`, `E5`, `E8`, `F4`, `T3` and the `(5)` emitter, all
+    `A`-family and all moving right. (`P4`, once listed here, is a one-time
+    burst of the transient: its run of `A`s stops growing.)
   - A gun in the raw stream dies (12 of 12 in each lit state), and so does a
     gun behind a single eater.
   - Every slow object becomes an eater **[ran, left]**.
@@ -212,28 +224,52 @@ that grows.
 - *Consequence.* What can arrive at `S` from afar is a finite, computable
   list of states, and whether anything can steer `S` without killing it is
   one near-field run per state.
+- *Correction (Q1-past-T2 lane) [hand; ran].* A state is a collision class
+  and a phase residue, not the class alone. Number the stream's objects;
+  a free `X` left of object `j = qm + r`, translated by `q` periods, has
+  key `(r, psi, mu)`, `psi = 2dt - 3dx mod (2p - 3d)` its class against
+  object `r` and `mu = (-d dt + p dx)/(2p - 3d)` where on that `A`'s world
+  line they meet. Equal keys mean equal futures up to a period. A
+  fixed-point crossing lowers `mu` by a constant `c`, so the arrival state
+  is `(r, psi, mu mod c)`: 12 residues per crossing class at `E3`, 84 at
+  `(5)`, 102 at `F4`. `scripts/rule110/q3/arrive.py` enumerates them and
+  runs each (`rule110-finite.md`, "Q1 past T2").
 - *The checks.*
-  - `E3`: on its `k = 1` train every crossing orbit is a fixed point
-    **[ran, conv]**. So the three crossing classes are the only crossing
-    `Ebar` arrivals, and each kills `E3` (24 of 24, `map/e3inject.py`;
-    `synth/farfield.py`) **[ran, complete for case 3 with `Ebar`]**. A
-    `G1` mostly vanishes on the way and otherwise kills `E3`
-    (`e3inject.py`) **[ran, sampled]**. The absorbing
-    classes build the `C2` receiver loop, which is `E8`. It creeps back at
-    about `0.007` and kills `E3`: 306 of 306 insertions dead by 160,000
-    steps, about 30 distinct configurations, none upgrading `E3` to
-    another converter (`synth/creep.py`) **[ran, sampled for case 2]**.
+  - `E3`, complete over arrival states **[ran]** (`arrive.py`, 276
+    insertions). 29 states: 24 crossing (`psi = 10, 80`, 12 residues
+    each; `psi = 24` crosses into 80) and 5 absorbing (`psi = 38, 52, 66`
+    build `E8`, which recurs with `mu` lowered by 5 per period). 22
+    crossing states kill `E3` and the front's raw stream flows; the 5 `E8`
+    states kill it by 260,000 steps. **In the other 2 (`psi = 80`, `mu ≡
+    17/21`, `38/21 mod 12`) the `Ebar` switches `E3` to the `(5)`
+    emitter**: both reps, stable at 30,000–120,000 steps, the new converter
+    about 1,860 cells behind `E3`'s place. The earlier "24 of 24 kill" was
+    by class, and its samples missed these residues. `G1`: no crossing
+    orbit in any of its 7 classes; it dies or converts at its first `A`
+    (144 insertions).
   - The gun: §2.4 **[ran, census]**.
   - `E5`: its `A^2` pairs cross no `Ebar`, so none arrives (24 of 24)
     **[ran]**.
   - `T3`: 36 of 36 `Ebar`s are absorbed into receiver-loop objects 1,200–
     2,600 cells downstream, and those recede at about `0.06`, slower than
     `T3`'s `0.109`, so they never reach it **[ran, sampled; hand]**.
-  - The `(5)` emitter: in 11 of 24 it falls back to an `E3`-like core, and
-    in 13 of 24 the `Ebar` is absorbed downstream **[ran, sampled]**.
-  - `P4`, `F4`: not checked **[open]**.
-- *So* no known engine has a port. An engine's behaviour is set by its own
-  near field, which the seed fixes.
+  - The `(5)` emitter: 66 arrival states from one gap; one insertion from
+    each of 30 (20 crossing, 10 others), and at 60,000 steps all 30 have
+    switched it to `E3` **[ran, sampled]**. (Earlier: 11 of 24 fall back
+    to `E3`, 13 absorbed downstream, read at shorter times.)
+  - `F4` (behind `E5` in state 4): 111 arrival states (102 crossing).
+    About 100 kill it, `E5`'s pairs then flowing through its place. In 3
+    of the 10 undecided at 24,000 steps the debris builds a different
+    second stage: a converter behind `E5` turning its pairs into the `(5)`
+    word, and an `E2` dividing that by 8 near `F4`'s place (followed to
+    120,000 steps once) **[ran, fates sampled]**.
+  - `P4` is not an engine (§2.3) **[ran]**.
+- *So* the lit front's converter is a two-state register that far `Ebar`s
+  write: `E3 -> (5)` in 2 of 29 states, `(5) -> E3` in every state
+  sampled. `F4`'s far field also steers what stands behind it. Engines do
+  have ports, and the one signal that works them, `Ebar`, is the one a
+  left-fed reflector sends back (§2.2). Whether that feedback can be aimed
+  and used is open.
 
 **2.6 Contraction: every stage found gives back at most what it takes
 [ran].**
@@ -378,7 +414,7 @@ Supply (S) and architecture (A). "Clean" means the clean model.
 | A8 | Deliberate three-body events | the near field is one spacing wide in the `X` world, and its one non-isolated pair is the datum tripler, which needs a 35 no blank writes. Tight `Ebar` pairs transit catalytically but change spacing. 3-char clusters only sampled | spacing, rom | **[ran, sampled]**; open |
 | A9 | Recursive tag (one system's output feeding another) | data go left and tables come from the right, so a system feeds only systems to its left, and the regress never closes | map | **[dead, hand]** |
 | A10 | Halt by opening the valve (Cook's layout) | needs the lit regime, where row 11's exhaust kills the converters, and a table source that no route supplies | map | **[open, speculation]** |
-| A11 | `E3` as a toggle (steer the front's converter into `(5)` or `T3` from afar) | every far-field `Ebar` kills `E3`, at once or through `E8` creep (306 of 306); no upgrade seen | this lane | **[ran]** |
+| A11 | `E3` as a toggle (steer the front's converter into `(5)` or `T3` from afar) | **reopened**: over all 29 arrival states, 27 kill `E3` and 2 switch it to `(5)`; far `Ebar`s switch `(5)` back to `E3` (30 of 30 sampled). Not yet shown: an aimed source of `Ebar`s, or a use for the switch | this lane, Q1-past-T2 | **[ran]** |
 
 ## 4. The obstruction
 
@@ -408,8 +444,17 @@ many steps of Rule 110.
      Also for clean-T2 rows. In the compound model every three-glider seed
      settles at every placement (in the any-order isolated-event model),
      through the `C3` cavity in 56 of them, apart from 26 left unfinished
-     at the node cap **[ran, exact]**.
-   - *Refuted by:* a clean ping-pong (A7) or a three-body engine (A8).
+     at the node cap **[ran, exact]**. For T2 + `Bbar_w10n19` (the
+     smallest model with the cavity) Q1 reduces exactly to finitely many
+     events of 15 rules that make or destroy `Bbar_w10n19` outside the
+     cavity: with the cavity's objects marked, an order-2 potential ranks
+     everything else, and each cavity turns `v_3(w_0 - 11) + O(1)` times
+     **[ran, exact]**. No order-2 potential bounds the 15 **[ran]**.
+   - *Refuted by:* a clean ping-pong (A7) or a three-body engine (A8). A
+     ping-pong with turn ratio `p/q` runs at most `v_q` of its first gap
+     turns, so only integer ratios can run for ever; the catalogue's are
+     the `G1` cavity (ratio 3, dies after one turn) and same-speed pairs
+     **[hand; ran]**.
 2. **Q2, streams sterilise.** Finitely many objects inside a perpetual
    stream end, after finitely many events, as engines (eaters, escorts) or
    nothing.
@@ -423,10 +468,18 @@ many steps of Rule 110.
      programmable sources would be one.
 3. **Q3, no port.** Nothing that leaves an engine's near field comes back to
    it except to kill it.
-   - *Holds:* the far-field lemma reduces this to a finite check per engine
-     (§2.5). Done for `E3`, the gun, `E5`, `T3` and `(5)`.
-   - *Refuted by:* a non-fatal arrival state at some engine (`P4`, `F4` and
-     unknown ones are unchecked), or a powered reflector (A2).
+   - *Fails as stated* **[ran]**: a far `Ebar` switches `E3` to the `(5)`
+     emitter in 2 of its 29 arrival states, and switches `(5)` back to
+     `E3` in every state sampled; at `F4` some arrivals rebuild a
+     different second stage (§2.5). The gun, `E5` and `T3` have no port
+     found.
+   - *What survives:* each engine has finitely many arrival states, so a
+     row with finitely many signals still settles; what fails is the
+     feed-forward step below, since a reflector downstream can now write
+     the source. A weaker Q3, that every port changes the engine among
+     finitely many engines, would still give Q with the other pieces if
+     feedback loops through ports are themselves eventually periodic
+     **[open]**.
 4. **Q4, engines stay bounded.** No engine's near field grows for ever.
    - *Holds:* gun payloads are period ≤ 2 in the clean model and SAT-bounded
      beyond it (S5); no breeder among junk-made converters (S9); the
@@ -435,7 +488,8 @@ many steps of Rule 110.
      next stage would have output of growing period.
 
 **Q1–Q4 give Q [hand, sketch].**
-- By Q3, the engines feed forward.
+- By Q3, the engines feed forward. (Q3 fails as stated, §2.5: the front's
+  converter has a two-state port. This step now needs the weaker form.)
 - An engine that is bounded (Q4) and fed an eventually periodic stream has
   finitely many states, so it is eventually periodic. By induction from the
   front, every stream is eventually periodic.
@@ -492,8 +546,9 @@ The gaps, named:
 4. In the clean model, no single catalog glider fed by a periodic `A` word
    of up to 4 increments, and no far pair on words of up to 2, sheds
    left-movers for ever **[ran, exhaustive over the model]**.
-5. Every `Ebar` arriving at `E3` from its far field in a crossing class
-   kills it **[ran, complete over arrival states; hand, the lemma]**.
+5. Every `Ebar` arriving at `E3` from its far field kills it or switches
+   it to the `(5)` emitter (27 and 2 of its 29 arrival states) **[ran,
+   complete over arrival states; hand, the lemma]**.
 6. A live gun's `A` stream depends only on the material behind it, and
    every hit on its core either kills it or deletes one glider and leaves
    it in place **[ran, census of about 42,000, dress]**.
@@ -505,7 +560,7 @@ The gaps, named:
   such machines reach universality from finite configurations through
   bouncing reflectors **[read, Durand-Lose, via program]**.
 - Rule 110 has unbounded glider families (`E^n`, `G^n`), bound states
-  outside the clean model (Cook's gun, `T3`, `P4`), and more gliders are
+  outside the clean model (Cook's gun, `T3`), and more gliders are
   expected (McIntosh) **[read]**.
 - Nothing above bounds bound states in general. Delvenne's claim of
   non-universality comes with no proof.
@@ -529,17 +584,24 @@ The gaps, named:
    - Done in the Q1 lane: T2's certificate; the core loops excluded at
      every placement; the `C3` cavity found and shown finite at every
      placement; every three-glider seed swept (`rule110-finite.md`).
-   - Left: the compound model contains the cavity, so its type-level SRS
-     doesn't terminate and no finite-letter refinement can. A ranking that
-     reads gaps (a finite automaton on gaps in base 3 or 6 fits the
-     cavity's odometer) is the shape a proof would take **[open]**. The 26
-     capped three-seeds and the 95-rule core of base plus `B_w2n8` (no
-     loop, no small matrix) are the concrete loose ends.
+   - Done in the Q1-past-T2 lane: the cavity's objects marked by
+     provenance, which an order-2 potential can then rank around; Q1 for
+     T2 + `Bbar_w10n19` reduced exactly to 15 `Bbar_w10n19` rules; the
+     closed form of a turn (`w - w* -> lam (w - w*)`) and the catalogue's
+     ratios, so no other ping-pong is waiting.
+   - Left: a bound on the 15, which needs an order-sensitive measure (the
+     LP obstruction is a fractional combination that doesn't close as
+     words); then the compound model's other types. The 26 capped
+     three-seeds and the 95-rule core of base plus `B_w2n8` are the other
+     loose ends **[open]**.
    - It is the cheapest impossibility-shaped piece and needs no long run.
      The termination tools (TTT2, AProVE, Matchbox) aren't installed.
-3. **Ports at the unchecked converters (Q3).** The far-field check at `P4`
-   and `F4`, and the case-2 arrivals at `E3` enumerated rather than
-   sampled. Each is a finite list of near-field runs, seconds each.
+3. **The `E3`/`(5)` switch (Q3).** Found by the far-field enumeration
+   (§2.5): far `Ebar`s write the lit front's converter both ways. Next:
+   which downstream reflectors return `Ebar`s at the two writing residues,
+   what a reflector does with each of the two streams, and whether a
+   feedback loop through the switch can be anything but eventually
+   periodic. Each is a list of near-field runs at known states.
 4. **Wide gun payloads and wide converters (S2, S5).** SAT at widths 28–31
    on jobe (the conv lane lists the instances). A period-3 payload is
    "exactly the barrier" (supply). Even found, it lives in the gun's wake,
