@@ -55,7 +55,7 @@ def glider_word(name, j=0):
     s = WORDS[name]
     if j == 0:
         return s
-    out, pad = evolve_both(s, j)
+    out, pad = evolve_both(s, j, pad=14 * (j // 14 + 8))
     return trim(out[j + 2:len(out) - j - 2])
 
 
@@ -64,15 +64,14 @@ def _is_eth(w):
 
 
 def core_span(s, win=28):
-    """(first, last+1) of cells of s not covered by any ether window."""
+    """(first, last+1) of the non-ether part of s (alignment-aware)."""
+    from r110 import defects
     n = len(s)
-    cover = [False] * n
-    for i in range(n - win + 1):
-        if _is_eth(s[i:i + win]):
-            for k in range(i, i + win):
-                cover[k] = True
-    bad = [i for i in range(n) if not cover[i]]
-    return (bad[0], bad[-1] + 1) if bad else (n // 2, n // 2)
+    d = defects(int(s, 2), 0, n, win)
+    if not d:
+        return (n // 2, n // 2)
+    # defects gives bit pairs (left_bit, right_bit); string index = n-1-bit
+    return (n - 1 - d[0][0], n - d[-1][1])
 
 
 def trim(s, margin=28):

@@ -135,3 +135,33 @@ cell by 4, an even amount. Every `E`-family glider has odd width (`Ē` 7,
 `E^n` `5 13 7 1 9`), so a gun emits an even number of them per period. For
 the cavity this means a mirror that turns `L` back into `R` and leaks one
 `Ē` per round trip is impossible; it has to leak two (or an even number).
+
+## 4. Literature on guns and mirrors (Gemini search, job `gm-20261228-175507-7538`) [read by Gemini; not re-opened here]
+
+- **One gun is known in ether**: Cook's, period `(77, -20)`, velocity
+  `-20/77`, one `A` right and one `B` left per cycle (Cook 2004 Fig. 4;
+  McIntosh's Rule 110 notes, node49; all 77 phases as cell strings in
+  Martínez et al., arXiv:0706.3348 App. A.16, e.g.
+  `gun(A, f1_1) = 11111010110011101001100101111100000100110` against
+  `e = 11111000100110`). The extended `gun^n` is internally extended by
+  `Ē`s; it does not emit them. Guns can be made by a `D1 + C1 + Ē` triple
+  collision; several can ride in a phalanx since `A + B` annihilate.
+- **No stationary oscillator of period other than 7, no reusable mirror,
+  no `E`-emitting gun** is listed by Cook, McIntosh or Martínez et al.
+  Martínez et al.'s flip-flop is a ring of 16 synchronized collision pairs
+  in a 7,464-cell cyclotron, not a localized object.
+- **Martínez et al. wrote Cook's right side into the initial condition**
+  (arXiv:1609.05240 §1.4; 56,240 cells, 57,400 generations); in their
+  collider framing both periodic sides come from fixed "cyclotrons". No
+  one has generated the table stream with a gun.
+- Universality from finite configurations on 0 is not settled either way
+  in anything found (Ollinger's and Ollinger–Richard's open problems are
+  about intrinsic universality; Cotler–Hongler–Hudcová 2025 list Rule 110
+  self-replication as unknown). McIntosh (node92): a single 1 in vacuum
+  settles to `A`s from the left meeting `C`s at the right edge.
+
+**Seen here, too** [ran]: `junk.py` (5,000 random 40-cell seeds between
+ether and `W`, 6,000 steps, 30 s) left `W` quiet in 4,998; the other two
+had formed Cook's gun, which walks off left at `20/77` laying `B`s every
+18.5 cells (`gunlook.py`), its `A`s arriving at `W` every 107 steps and
+being absorbed. So the gun arises from junk at about 1 in 2,500 here.
