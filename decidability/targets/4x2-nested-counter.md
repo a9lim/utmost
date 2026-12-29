@@ -66,3 +66,34 @@ right of `j`), `Φ = Σ_{active j} (2^{h(e_j)} − 1) · 2^{R_j}` drops by exact
 not a merge, and at a merge into an even gap (`d + 3` with `d` even). A merge into an odd gap `d`
 raises `h` by one more (`h(d + 3) = h(d) + 2`), which doubles the weight of every active slot to the
 left: that is the only place Φ fails.
+
+`pot.py` [ran]: on 400 random starts × 400 steps, Φ fell by exactly 1 at every normal step (61,565),
+every merge into an even gap (30,597) and every merge at the left end (146); it rose at 808 of the 853
+merges into an odd gap (the other 45 had no active slot to their left).
+
+## 3. Why the A member is hard: merges accumulate [ran, open]
+
+Every even active value ends by vanishing into the gap on its left (`+3`); odd ones end at 1. A gap
+can absorb a cascade: from `[12, 3, 1]` (encoded) the gap after the 8 goes `2 → 5 → 8 → 11` in four
+visits, and the 11 later turns into a run of 11 (5 rounds). `fast.py` (compressed simulator, checked
+against `enc.py`) gives, for `[x, d, 1]`:
+
+- `d ≡ 1, 2 (mod 4)`: `V = 2^⌊d/2⌋ (2^{x/2} − 1)`, doubling per round of `x`, as Φ predicts;
+- `d ≡ 0, 3 (mod 4)`: about ×4 per round (`d = 4`: `4 (4^{x/2} − 1)/3`; `d = 3`: 2, 8, 40, 136, 648,
+  2184, 10376, 34952, 166024, ×16 per two rounds).
+
+So the count is still single-exponential, but no potential of the form
+`Σ_active (B^{h(e_j)} − 1) · B^{Σ_{l>j} w(e_l)}` with local weights can fall at every step [hand]:
+the toggle needs `w_run ≤ w_gap`, a round needs `h(e) ≥ h(e − 2) + w_gap(2)` with `h ≤ w_run`, and a
+merge needs `w_gap(d + 3) ≤ w_gap(d) + w_run(2)`; together these force `w_gap(d + 3m)` to grow both like
+`3m/2 · c` and like `m · c`. The extra growth is real (the ×4 rows), carried by odd merges, which come in
+chains through neutral slots.
+
+Also seen [ran]: over random starts with up to 9 slots and values ≤ 9, the number of live values (≠ 1)
+reaches 18 from 4 and the largest value 19 from 8, so neither stays at its initial size.
+
+**Narrower exemptions (from main, the narrow-exemption survey).** The ranks go through with only
+`B:.*0010[0]` exempt (A member, 7 levels), `B:.*000[0]` (AT1, 7 levels), `B:.*0[0]` (AT2, 4 levels).
+For the A member that is the `B` visit after a `D` visit whose word ends `0 0 1` (last run 1, gap
+≥ 2): the visits where the walk passes at least one `b` token. It shrinks the entry phase, not the
+termination argument.
