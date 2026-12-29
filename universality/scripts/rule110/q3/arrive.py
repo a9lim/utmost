@@ -337,10 +337,14 @@ def main():
         # emit (E3: 160; the (5) emitter: 532, 535, 533; T3: 902, 286, 38)
         TF = int(sys.argv[10]); runs = []
         for line in open(sys.argv[11]):
-            if ' from ' in line and ' dist ' in line:
+            if ' from ' in line and ' dist ' in line:          # a check's line
                 a, b = line.split(' from ', 1)
                 k0, rest = b.split(' dist ', 1)
                 runs.append((a, eval(k0, {'Fraction': Fraction}), int(rest.split()[0])))
+            elif ' dist ' in line and ' -> ' in line:          # a scan's line
+                a, b = line.split(' -> ')
+                k0, d0 = a.split(' dist ')
+                runs.append((b.strip(), eval(k0, {'Fraction': Fraction}), int(d0)))
         E = Engine(state, junk, PT, PX, T0, L=TF + D + 1100 * NG + 4000, where=where)
         cs = {(c[5], c[6]): c for c in candidates(E, X, D, NG)}
         for runs_i in [('control', None, None)] + runs:
