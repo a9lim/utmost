@@ -115,7 +115,9 @@ together on one `A`) and objects not in the catalog.
   glider kills it or leaves it alone. Open: multi-glider dressings.
 - *Cavity with an output port:* not tested here beyond the ahead census
   (an `Ebar` ahead is the cavity-shaped dressing; it kills the gun). The
-  program lane's two-gun phalanx has no port.
+  program lane's two-gun phalanx has no port. *Since tested:* a frozen
+  counter with no port ([`rule110-cavity.md`](rule110-cavity.md); map §3.2
+  row S6).
 - *Slow mover (lab speed in `(-20/77, 0)`):* none in the clean model
   (every object locks with zero drift or dies), none of 25 cells (SAT).
 

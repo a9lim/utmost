@@ -12,6 +12,8 @@ Marks: **[ran]**, **[hand]**, **[read]**, **[open]**, **[dead]**.
 
 ## Where it stands (2026-12-29)
 
+*Superseded in part:* isolated two-body reads do see spacing and a read can leave no remnant ([`rule110-spacing.md`](rule110-spacing.md)); route (a)'s current state is row A1 of [`rule110-map.md`](rule110-map.md) §3.2.
+
 **Route (a) fails at the write step in the clean model [dead], and its
 read step has an obstruction of its own.** The map's `F`-blank question
 has a crisp answer, and it is no.
