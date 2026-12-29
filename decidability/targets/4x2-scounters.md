@@ -223,3 +223,53 @@ proof for them needs termination of the rest and a closed set holding the
 gliders: for M3 one pattern, for M6 and M7 a family indexed by the inner
 block's length, which a regular closed set can hold if the block is a plain
 run (not checked).
+
+**M5 is harder than M1 and M2 on this count [ran].** On M1 the nested lane
+found every inner `E` call of a loop at least 3 cells shorter than the loop's
+first argument (exhaustive to 22 cells, `4x2-nested.md` §6), and on M2 the
+pair condition holds to 16 cells and on random words to 120: on both,
+strong induction on length goes through on the data, and what is missing is
+a proof of a chain inequality. On M5 the inequality itself is false from 21
+cells (all words) or 27 (no-`00`). `m5ord.py N` tries a dozen orders on every
+`D` call edge to 18 cells: length fails 134 edges (ties at growth 1);
+`(#11-runs, len)` 81; `(len, -value)` 102; ones, zeros, runs, run halves and
+mixtures fail more. Random no-`00` words of 40 to 400 cells
+(`rndvis.c`, 300,000 visits at 50, 75, 90 percent 1s): every visit halts or
+comes back, growth at most 4, slowest 4,202 steps.
+
+**What a never-ending M5 visit would look like [hand].** By the lex lemma the
+cells freeze one by one, so there is an infinite path of nested calls
+`P_1, P_2, ...` none of which returns, at depths going to infinity. A
+never-returning `D(011w)` freezes its three cells as `000`; a never-returning
+`D(11x)` whose chain step `j` never returns freezes `0^j 1 0`. So the frozen
+tape past `P_1` is a word over `000, 10, 010, 0010, ...`. And infinitely
+often the step is fresh (`j >= 1`, its argument the tail of a `C` output of
+a call that ended), since a path of unchanged suffixes of one finite word
+ends on a short word, on which `D` ends (all words to 22 cells). Each
+`P_i`'s argument is longer than 22 cells, so the chain prefixes below the
+path have to keep producing growth at least `j + 2` per step. I didn't turn
+this into a contradiction.
+
+### 6. M4: one recursion on `A`, and a glider too [hand, ran]
+
+M4 `0LA1LB_1RC0LA_1RB0RD_0RB---`, left visits in `A` and `B`, returns in `B`,
+`C`, `D` (`D` only from `C1 -> 0RD`). A 0 cell receiving a return `r` does
+`psi(B) = (C, 1)`, `psi(C) = (B, 1)`, `psi(D) = (B, 0)`. Then (`m4v.py`, equal
+to the machine on every word to 13 cells, 32,766 visits):
+
+    A(0w) = psi A(w)      A() = escape (A0 -> 0LA over the far blank)
+    A(10w) = (D, 01w)     A(1) = (D, 01)
+    A(11w) = (D, 01u) if A(w) = (B, u);  psi A(1u) if A(w) = (C, u);  psi psi A(u) if A(w) = (D, u)
+    B(0w) = (C, 1w)       B(1w) = psi A(w)
+
+`A` never halts (`B` never returns `D`), so M4's left visits come back or run
+on. **They run on not only over the blank**: `A` on `11001` is a glider, 1
+cell per 11 steps, 0s behind (the content lane's "`A:10011` translated
+cycler"); `growth.c`'s "esc" counts for M4 mix the two. Two nested cases, the
+second at the same depth (`A(u)` on the output of `A(w)`). On the first, the
+child `1u` is as long as the parent `11w` on 505,575 of 515,000 edges over
+no-`000` words to 16 cells (inner growth 1 is the rule), so length is no
+measure here at all.
+
+So of the six only M1 and M5 had no never-ending left visit in any probe;
+M3, M4, M6 and M7 have gliders.
