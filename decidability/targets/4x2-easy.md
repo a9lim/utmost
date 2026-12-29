@@ -178,3 +178,34 @@ the rank reads. Module `lean/Decidability/M4N2/Narrow/N3.lean`, in `NarrowBatch`
 `../docket4x2/runsides.py MACHINE` with `--L`/`--R` is the tool: it builds the parse, takes
 evtc's closed set, and runs the sweep; with `--lean` it prints the emitted block, which for
 #3 and #6 is byte for byte the modules'.
+
+### 6. Survey of run-parse ranks over the open holes, first pass [ran]
+
+Main's `../data/4x2-holes-left.tsv` (88, less #2, #3, #6: 85 holes), the two side pairs that
+ranked #6 (`n6`: `--L 0=3.2,1=0.1 --R 0=1.1,1=3.2`) and #3 (`n3`: `--L 0=1.1,1=3.2
+--R 0=4.2,1=1.1`), evtc's closed set, 5 s a try, two threads at nice 12, on the Mac
+(`../docket4x2/runsides_survey.py`; rows in `../data/4x2-runsides-survey.tsv`). 837 CPU-s in
+all.
+
+- **No rank.** Of the 156 tries with a closed set, 153 hit the 5 s limit before the search
+  ended and 3 ran out of levels (`n6` on `---0LB_1RC0LD_0RB1RB_1LB0LA`,
+  `---0LB_1RC0LD_1RB0RB_0LA1LB`, `---1LB_0LA1RC_1RD0LC_0RC1LA`: 7, 9, 26 class
+  transitions left).
+- evtc finds no closed set for 7 (`no-evtc` rows: six N, one T); these would need the noclosed
+  lane's hand sets.
+- #6 ranked in 3.2 s and #3 in 1.3 s, so the pass rules out ranks this cheap for these two
+  pairs and says nothing about slower ones: the 153 timeouts are open.
+
+The full grid for jobe: the 25 pairs of five specs a side, with a longer limit (85 × 25 tries;
+at 30 s, up to about 18 CPU-hours, 2-3 hours on 8 threads):
+
+```bash
+S='0=3.2,1=0.1 0=1.1,1=3.2 0=3.2,1=3.2 0=4.2,1=1.1 0=1.1,1=4.2'
+C=(); i=0; for l in ${=S}; do for r in ${=S}; do C+=("g$i:$l:$r"); i=$((i+1)); done; done
+RUNSIDES_CLOSED=~/scratch/runsides-closed python3 decidability/docket4x2/runsides_survey.py \
+  decidability/data/4x2-runsides-survey.tsv 30 65000 8 "${C[@]}"
+```
+
+(zsh; in bash `for l in $S`.) The driver skips tries already in the TSV, so it resumes, and
+the `n6` and `n3` rows above are not the same names as `g0`..`g24`, which will re-run those
+pairs at the longer limit. A hit's Lean comes from `runsides.py --L … --R … --lean -- MACHINE`.
