@@ -151,3 +151,16 @@ carry data that the next window transforms in a controlled way, which is
 what a compile of a known system would need. The only exceptions are the
 periodic windows of section 4, whose futures are finite-state.
 
+- **Length 32, sampled** (`rigid32.py`, a probe over 120 periods and 60
+  start lengths): no growing pattern persists in 301 random programs with
+  11 pushes or 16 with 12 (4,784 patterns), and no draining pattern
+  persists down in 201 with 15 pushes, 11 with 14, or 6 random ones with
+  13 (16,660 patterns in all); the control `(PD)^12 P D^7` shows its
+  all-ones ray (`n = 1 mod 3`). Periodic rays need special programs, and
+  periodic divergence turned up nowhere.
+- **No local constraint in determined windows** (`runs.py`, `runs2.py`):
+  no 12-factor is missing from 75,000 to 85,000 determined reads, and the
+  tail of the longest run of zeros per window matches random words of the
+  same lengths (600 windows: runs of 12 or more in 7 determined, 4 random).
+  So nothing like "no long run of 0 reads" is there to bound growth.
+
