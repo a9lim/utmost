@@ -20,5 +20,5 @@ for t in range(T + 1):
 for t in times:
     lo = pad + pos[0] - int(0.2 * t) - 300
     out = classify(rows, t, 30, lo, min(W - 40, pad + pos[-1] + 600))
-    print('t', t, [(a - pad - pos[0], w, n) for a, w, n in out if a > lo + 60 and n != 'A' or (n == 'A' and w != 2 and a - pad - pos[0] < 900)][:14])
+    print('t', t, 'non-A:', [(a - pad - pos[0], w, n) for a, w, n in out if a > lo + 60 and n != 'A'][:10], 'A-speed widths right of gadgets:', sorted(set(w for a, w, n in out if n == 'A')))
 print('secs', round(time.time() - t0, 1))

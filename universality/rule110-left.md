@@ -199,3 +199,59 @@ pushes it `δ` cells left per object eaten is `v = −2δ / (3(S − δ))`
 later stages, fed more sparsely, are slower, which is the order a chain
 needs (each stage at least as slow as the one to its left), except where a
 stage pushes much harder per object than the one before it (`E3` → `E8`).
+
+**A third stage breaks the state-4 chain.** `C2@200, C2@1500, C2@4000`
+(`longrun.py`, 100,000 steps): the third `C2`, fed by `F4`'s width-12
+objects (1067 cells apart), settles moving at about `−0.137`, so each of
+them pushes it about 180 cells, ten times what `E8`'s `A`s do. It catches
+`F4` by `t ≈ 40,000` and both are destroyed, leaving `E5` alone. **[dead]**
+as a chain of plain `C2`s. The failure is the same as `E3 → E8`: an eater's
+speed is set by how hard its input pushes, and the outputs of these eaters
+push harder than their inputs.
+
+**Two `C2`s close together** (30–100 cells apart) do not make a deeper
+divider: the first objects knock the pair out as an `A`-speed object of
+width 10 or 12, and the stream then flows past unobstructed.
+
+## 3. What a left side made from the front would still need [hand]
+
+The pieces found, and the gaps between them and Cook's left side:
+
+1. **Raw material, free.** A state-3 front emits Cook's own `A^4` every 32
+   steps, each with one extra `A` packed behind it. Nothing from inside can
+   reach that trailing `A` before the `A^4` (it is behind, and `B`s, the
+   only clean `A`-killers, come from the right), and a lone `A` meeting
+   fresh tape data turns a `C2` into a `C1` (Cook 2004 §4.6). So the raw
+   objects cannot ossify as they are. A gadget that strips the trailing `A`
+   and passes the `A^4` would need a collision that is transparent to an
+   `A^4` and absorbs an `A`; with a `C2` that is impossible (one collision
+   type, and `A^4 + C2` is destructive), other targets not tried **[open]**.
+2. **Thinning, free and receding.** A single `C2` (or almost any slow
+   glider) becomes `E3` or `E5`, which eats the stream forever, emits a
+   thinned stream, and moves left at `0.085` or `0.139`, much faster than
+   Cook's tape drifts (about one character, ~70 cells, per ossifier period,
+   `≈ 42 v` steps at a fixed cell: `~0.002` for `v ~ 1000`). Periodicity is
+   a finite check (a window repeating under a translation of the stream's
+   lattice), which is what a Lean statement would need.
+3. **Deep division is the gap.** Cook's ossifiers must come no more often
+   than the longest silence of the moving data, `v` blocks (`~6 v` `B`-units,
+   hundreds to thousands); the front gives one object per `80/7` `B`-units.
+   Dividers chain only if each stage is at least as slow as the one to its
+   left, and with plain `C2`s the second (`E3 → E8`) or third (`E5 → F4 →`)
+   stage is faster and destroys the chain. A stage that divides without
+   being pushed harder (a lighter output, or an eater whose push per object
+   is small) is the missing part **[open]**.
+4. **Shape is the other gap.** An ossifier is four `A^4`s at fixed gaps
+   (Cook 2009: 13, 11, 12 `A` blocks, ~400 cells apart in the compiled
+   row), with "↗5" relations between them. The eaters emit one object per
+   period (an `A`, or width-12 objects), never a group of four `A^4`s. A
+   final stage would have to emit that group per period; nothing of the
+   kind was found **[open]**.
+
+So the front supplies the right material (`A^4`s) at the wrong density with
+a contaminant, and Rule 110 supplies cheap receding dividers. What is
+missing is a divider chain whose speeds are ordered, and a shaper. Neither
+is ruled out; both are searches over small glider combinations with a
+finite periodicity check as the acceptance test. With the front in a null
+state (0, 2, 5) the left side is clean ether forever, and the whole left
+supply would have to be an interior gun moving left, a harder object.

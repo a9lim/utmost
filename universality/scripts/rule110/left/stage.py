@@ -21,14 +21,19 @@ def analyse_stage(state, specs, K, P, T=9000, R=80, D=700, lag=2400):
     pad = T + 20
     s = '0' * pad + row + '0' * 20
     W = len(s); x = from_str(s); mask = (1 << W) - 1
-    rows = []
-    for t in range(T + 1):
-        rows.append(to_str(x, W)); x = step(x, mask)
+    # keep only a window of each row (memory), around gadget K's range
+    wlo = max(0, pad + pos[K - 1] - int(0.2 * T) - 600)
+    whi = min(W, pad + pos[K - 1] + 4000)
     t0 = T - lag
+    rows = {}
+    for t in range(T + 1):
+        if t >= t0 - 40:
+            rows[t] = '0' * wlo + to_str(x, W)[wlo:whi]
+        x = step(x, mask)
     # gadget K: first non-(A-speed) defect right of where gadget K-1 is now
     lo = pad + pos[K - 1] - int(0.35 * t0) - 100
     lo = max(lo, pad + (pos[K - 2] + 60 if K >= 2 else 0))
-    out = [o for o in classify(rows, t0, 30, lo, W - t0 - 40) if o[0] > lo + 60]
+    out = [o for o in classify(rows, t0, 30, lo, whi - 20) if o[0] > lo + 60]
     g = None
     for a, w, n in out:
         if n != 'A':
