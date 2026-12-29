@@ -27,3 +27,46 @@ Nothing yet.
   output is over `0` and `01`).
 - **The frontier.** `A` reaching the blank end is marked; `B` reaching it (an unpaired 1 as the
   last cell) is the next frontier visit.
+
+## 2. The sibling: one bounce is a recursion with two outcomes [hand, ran]
+
+**Events.** Call `▲` the machine in `B` on a 0 cell. Every step of a bounce is one of seven
+rewrites of the tape word (cells in tape order, `x◄` meaning `A` on the cell `x`):
+
+    ▲100 → 101▲     ▲101 → 1▲10     ▲11 → halt     1▲0 → ◄010
+    0◄ → ◄0         11◄ → ◄01       01◄ → ▲1
+
+(the eighth, `0▲0 → ▲10`, only at the frontier). `scratchpad/b4/g1.py` against the machine
+on every tape to 15 cells: identical.
+
+**A `▲` is a virtual frontier.** `B` on a 0 at cell `v` never reads left of `v` until the left
+sweep comes back to `v`, and it comes back in one of two ways: `A` on `v` (which holds the 1 that
+`B` wrote), or `A` on `v - 1` with `v` erased (`B` paired it with a 1 above). So a `▲` returns a
+word `W`, the cells from `v` on, with `W` starting with 1 in the first case and 0 in the second,
+or halts. Writing `VB r` for the return of `▲` with the cells `r` to its right:
+
+    VB (0 :: r)      = 1 :: 0 :: r
+    VB (1 :: 1 :: r) = halt
+    VB (1 0 1 r)     = flip (VB (1 0 r))
+    VB (1 0 0 r)     = let W = VB r; if W starts with 1 then 1 0 0 W else flip (VB (1 :: W))
+
+with `flip W = (1 - head W) :: W`. (`▲100 → 101▲` makes a `▲` three cells right, `▲101 → 1▲10`
+one cell right; what each does after its return is the left sweep through the cells the rewrite
+wrote.) At the frontier the next visit is `B` on `VB r` if it starts with 1, `A` (marked) if
+it starts with 0. `scratchpad/b4/vbrec.py` against the machine on every tape to 18 cells
+(262,144): identical.
+
+**In gaps.** Both kinds of return are tow words: `W = tow g'` (kind i) or `0 :: tow g'`
+(kind ii). With `inc (b :: g) = (b + 1) :: g`, `inc [] = []`:
+
+    B []            = (i, [2])
+    B (0 :: g)      = halt
+    B ((a+3) :: g)  = (i, 2 :: (a+1) :: g)
+    B (2 :: g)      = match B g: (i, g*) → (i, 2 :: g*);  (ii, g*) → 1 ⊕ B (inc g*)
+    B (1 :: g)      = flip (B (inc g))
+
+where `flip (i, g) = (ii, g)`, `flip (ii, g) = (i, 1 :: g)`, `1 ⊕ (k, g) = (k, 1 :: g)`
+(`scratchpad/b4/brec.py`, against `vbrec.py` on every gap list to 8 gaps of 0-5: 2,015,539,
+identical). So a bounce is `B` from `B` at the frontier on `tow g`: kind i is the next frontier
+visit on `tow g'`, kind ii is `A` at the frontier. The "nested sweeps" are the two calls in
+`B (2 :: g)`; the third level of `4x2-bouncers3.md` §3.4 is just the recursion going on.
