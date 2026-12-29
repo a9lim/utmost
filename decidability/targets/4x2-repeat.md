@@ -186,3 +186,44 @@ finite-state: no DFA up to about 200 classes is a congruence for it, and if
 none is, no Extent-shaped certificate (any DFA, any K) exists for this side.
 That is a horizon reading, not a proof. [open: whether the index is
 infinite, e.g. a counter's parity read by a visit's return state]
+
+## 4. The sweep over the 111 holes [ran]
+
+`repcert.py --search` on jobe (`docket4x2/repeat/sweep111.out`): 111
+holes, both sides, 222 searches, 90 s each at most, 8 processes, 27 min.
+Two pass, both from the tail DFA at K = 3: the two category-a / group-A
+sides already in the batch. Nothing new. The last failure reason per side:
+113 ran out of budget, 54 "a sub-visit after unbounded growth", 22 "visit
+cell graph has a cycle", 15 the walk's unbounded step at K = 7, 9 a ranked
+cycle, and 7 "a visit on a tail leaves a word that is not one". So the
+non-strict measure takes exactly what the tails lane built it for. Everywhere
+else the strict `+ 1` was never what blocked a side.
+
+## 5. Item (2) after the growth-induction lane (coordinator, 2026-12-28) [read, hand]
+
+Main's `4x2-growth-induction.md` §2–3 (probes `docket4x2/ind/`) fits a
+measure to the real key graph (`realcyc.py`). Seven of category d's 17
+low-growth sides have negative cycles at every K up to 7, with growth that
+climbs with the length, so they need a measure on content and no table
+precision helps. Ten fit, the cleanest being `0LA0LB_1RB0RC_0RD---_1LA1RA` R
+and `---0LB_0LC1LC_1RD0LA_1RC0RD` L. With each key's true outcomes in place
+of the table (`realclosed.py`), one cell process still overshoots: on
+`0LA0LB_1RB0RC_0RD---_1LA1RA` R, `B` on `10…` calls `C` and then `B` on what
+`C` left, and exactly one of the two grows, by up to 2. Which one depends on
+where in the middle of the word `C` stopped. Far-end window classes fail
+there just as Extent does.
+
+That is the same loss §3 located, seen from the other side. A visit's output
+is the region it touched, exact, on top of the deep part it never reached,
+which has the input's class. Where the touched region ends is exactly what
+`cons` folds away once the region is longer than K, and no class read from
+the far end can recover it (§3's behaviour table did not stabilize either).
+So item (2) wants a *two-segment* abstract word: a prefix, then a class for
+the touched middle, a boundary, then the deep class. A second sub-visit
+keyed on that word sees where the first one stopped. That is a new `ma`
+(two classes and a cut), not a DFA, so it is a new family after all,
+correcting the "search for a DFA" reading of §3. ExtentRep's induction and
+decider would carry over unchanged; the table, `heads`/`refine`/`consA` and
+their lemmas would not. Its targets are the ten sides `realcyc.py` fits, not
+the seven, and not the two item-(2) sides of the brief unless their
+behaviour is finite-state in that shape. [open]
