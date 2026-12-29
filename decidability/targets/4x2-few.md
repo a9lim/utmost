@@ -252,3 +252,14 @@ per 9 steps), or `11` (`→ 000`, eraser `B`); the eraser `B` turns each trail t
 into `010` and stays `B`, the eraser `A` stops on the triple's 0 and restarts the right phase.
 A count potential with windows (λ = 1, `phi >= 0`, non-increasing at every step, falling at
 the frontier step; `potcount.py`) is infeasible up to `w = 4, c = 2`, observed windows only.
+
+### A lead for #11 [ran]
+
+The #9 route needs a potential heavy toward a fixed far end and passes that keep coming back
+to a fixed cell. #11 (`C:[0]000100.*`, frontier on the blank left) has step potentials heavy
+to the right (`lam` 1.5 to 4, above), and on 400 random words (10 to 40 cells; scratch
+`reach.py`) **every pass after the first reaches at least 9 cells right of the first
+frontier**, back into the original word, while the frontier walks left (by 2 cells a visit in
+the traces, `tr11.py`). If the far right end stays put until the run settles and that return is
+proved, #11 closes the way #9 did: each pass costs at least `eps · lam^9`. Unproved [open]; the
+same probe on #1 ran out of time (its runs are long), and #5 fails it by the LP above.
