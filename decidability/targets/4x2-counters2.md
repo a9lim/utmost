@@ -48,3 +48,9 @@ The right-frontier visit count `V(q, w)` (all four states, head just right of `w
 Hankel rank 15 at every split of 16 cells (3/13 .. 13/3: 4, 6, 8, 11, 13, 15, 15, 14,
 12, 10, 8): rational, of dimension 15 (H5's, same measure: 16). [ran]
 
+(Scope, from main: H2 `---1LB_0LC0LB_1LA0RD_1RC1RD` has its own lane, `4x2-h2.md`. H2 shares
+H6's C and D rows, so the right pass above, every isolated 0 moved one cell right and `11`
+written at the end, is H2's too; the left passes differ: H6's B writes 1 on a 0 (`B0 1LA`)
+and its tokens are `01`, `011`, `111`, while H2's B erases the 1s it crosses (`B1 0LB`) and
+turns on the first 0 (`B0 0LC`). So the run rules above do not carry over to H2 as they are.)
+
