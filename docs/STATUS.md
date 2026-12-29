@@ -235,11 +235,11 @@ By group (`4x2-holes-groups.tsv`) they are N 24, AT 39, A 12 and T 9.
 
 - **Only the frontier** ([`4x2-aside2.md`](../decidability/targets/4x2-aside2.md),
   [`4x2-flat.md`](../decidability/targets/4x2-flat.md)).
-  - On 59 holes, a rank goes through over the machine's `evtc` closed set
-    once the configurations at one or both ends of the tape are exempt
+  - On 58 holes, a rank goes through over a closed set once the
+    configurations at one or both ends of the tape are exempt
     (`machineDecidedBy_of_rank_exempt`). That is 39 of the 51 A and AT
-    holes, 15 N and T holes, and 5 of the 6 holes left with no `evtc`
-    closed set. Per machine: `4x2-aside-exempt.tsv`, `4x2-nt-exempt.tsv` and
+    holes and 19 of the 33 N and T holes; 4 of the N holes need a hand
+    closed set in place of `evtc`'s. Per machine: `4x2-aside-exempt.tsv`, `4x2-nt-exempt.tsv` and
     `4x2-noclosed-exempt.tsv`, with three changes from the triage and glider
     lanes: M3 joins with its `00` walls exempt, M6 and M7 leave (their sets
     lack their gliders), and T12 `0LB---_0LC0RC_0RD1LA_1RB0RD` joins over
