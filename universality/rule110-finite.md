@@ -422,3 +422,84 @@ as the lanes above made them (`fullcat.py`, `compounds.py`, `families.py`).
   certificate (above). The 26 capped three-seeds need a time-ordered or
   memoised search. The far-field checks at `P4` and `F4`, and `E3`'s
   absorbing arrivals enumerated, were not reached.
+
+## Q1 past T2 (2026-12-29)
+
+A follow-up lane with two parts: the far-field checks the map lists as
+cheap (Q3 at `P4`, `F4`, and `E3`'s arrivals enumerated), and a
+certificate for a model containing the `C3` cavity. Scripts:
+[`scripts/rule110/q3/arrive.py`](scripts/rule110/q3/arrive.py) for Q3,
+and [`scripts/rule110/q1/`](scripts/rule110/q1/) (`lexcore.py`,
+`elastic.py`, `marked.py`, `pump.py`, `mirrors.py`) for Q1.
+
+### Q3: the far-field checks
+
+- **An arrival state is a class plus a phase residue [hand; ran].** The
+  map's §2.5 lemma counts arrival states by collision class. The exact
+  far-field state of a free left-mover `X` is a key `(r, psi, mu)`: `r`
+  the index mod `m` of its left neighbour in the stream (after translating
+  `X` by the multiple of the engine's period `PS` that brings that
+  neighbour into the first period), `psi = 2dt - 3dx mod (2p - 3d)` the
+  class against it, and `mu = (-d dt + p dx)/(2p - 3d)` where on the
+  `A`'s world line they meet. Two `X`s with the same key have the same
+  future up to a `PS`-translation. A crossing at a fixed point of the class
+  map lowers `mu` by a constant `c`, so what arrives is `(r, psi, mu mod
+  c)`, and an eater that recurs with drift `c_e` arrives in `(r, psi, mu
+  mod c_e)`. Still finite, but larger than the class count: `E3` has 24
+  crossing arrival states where §2.5 counted three classes. `arrive.py`
+  computes keys for every insertion (every ES window of the first gaps past
+  a distance `D`, every time phase), tracks each `X` until its keys
+  recur, groups insertions by arrival state, and runs `reps` of each to an
+  outcome. An engine counts as alive where its window repeats under `PS`
+  and not under the input stream's period: a dead `E3` leaves the front's
+  stream flowing, and `PS = (213, -18) = 3(32, -32) + 39(3, 2)` is in that
+  stream's lattice, so periodicity under `PS` alone reads a corpse as a
+  shifted engine. (A first version did, and was rerun.)
+- **`P4` is not an engine [ran].** `source/search.py` in state 4 (25,000
+  steps), junk of 12–70 cells, 5,100 seeds: 13 read as `(1, 3)`/`(3, 1)`
+  with `m = 2` and spacings 524 and 541–544, the source lane's `P4`. In all
+  13 the run of single `A`s holds a fixed count (9–18) at both 20,000 and
+  40,000 steps and moves off at `2/3`; behind it are a dead converter or
+  `E5` + `F4`. So `P4` is a one-time burst from the transient, not a
+  periodic source, and has no far field to check. The map's lists of
+  engines (§2.3, §4.4) and the source lane's zoo table count it wrongly.
+- **`E3`, enumerated [ran].** 276 `Ebar` insertions (`D = 300`, 12 gaps,
+  `arrive.py check 3 C2 213 -18 6000 Ebar 300 12 2 4000 260000`) fall into
+  29 arrival states:
+  - 24 crossing states: `psi = 10` and `psi = 80` are fixed points of the
+    class map, `psi = 24` crosses into 80, each crossing lowers `mu` by 12
+    (the crossed `Ebar` moves at `pS - 12·(3, 2) = (177, -42)` per period,
+    speed `-0.237`), so 12 residues each. In 22 of them `E3` dies in both
+    reps and the front's raw stream flows through the whole window
+    (`[-6000, +4000]` around `E3`'s place) at 60,000 steps.
+  - **In the other two, the `Ebar` turns `E3` into the `(5)` emitter
+    [ran].** States `psi = 80`, `mu ≡ 17/21` and `38/21 (mod 12)`, both
+    reps of each (distances 518–838 cells): at 120,000 steps a converter
+    sits about 1,860 cells left of where `E3` would be, emitting single
+    `A`s at gaps `532, 535, 533`, the `(5)` emitter's word (period `(695,
+    -70)`, `n = 10`, `period.find_period` on `zoo:2:6:30:0:80:100002`),
+    and drifting at its speed `-0.1007` (`arrive.py fate`, at 30,000,
+    60,000 and 120,000 steps). `E3`'s core breaks into a `C1` and a small
+    object, the front's raw stream rebuilds a converter from them, and it
+    is `(5)`, not `E3`. The first, `conv_at`-based run of these states
+    read them as dead, since `E3` is; so did the earlier lanes'
+    samples, which didn't hit these two residues.
+  - 5 absorbing states: `psi = 38, 52, 66` build `E8`, whose `Ebar` phase
+    alternates `66/38` and recurs with `mu` lowered by 5 per `E8` period
+    (1,689 steps; `p8 = 8 pS - 5·(3, 2)`), so 5 residues. All 10 runs dead
+    at 260,000 steps (at 120,000 one was still resolving).
+  - `G1` (144 insertions, all 7 classes): no crossing orbit; every class is
+    converted or destroyed at its first `A`, so no `G1` arrives.
+- **So `E3` has a port, and Q3 fails as stated [ran].** A far `Ebar` in 2
+  of `E3`'s 29 arrival states doesn't just kill it: it switches the
+  front's converter from `E3` (`(1)`, one `A` per 160 cells) to `(5)`
+  (one per 533). The reverse switch is in the record: a far `Ebar` makes
+  the `(5)` emitter fall back to an `E3`-like core in 11 of 24 sampled
+  insertions (map §6, `synth/farfield.py`) **[read, sampled]**. If that
+  holds up, the front's converter is a two-state register written from
+  afar by `Ebar`s, the one kind of signal a left-fed reflector sends back
+  (map §2.2). That reopens "nothing gets back into a source" (map §3.1,
+  A11): a reflector downstream can steer the source. What it doesn't do
+  yet is compute: each write takes one `Ebar` in a specific residue mod
+  12 (or mod 84 at `(5)`, whose crossings lower `mu` by 84), and whether
+  a downstream gadget can aim `Ebar`s that precisely is open.
