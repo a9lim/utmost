@@ -339,6 +339,19 @@ def std_feats(k, n, dside, which):
             F.add('twoU%d' % y, rU)
             F.add('twoM%d' % y, rM)
             F.add('twoT%d' % y, rT)
+    if 'ppairs' in which:
+        # pairs of neighbours by the parity of their distance from the near end: each cell read
+        # swaps the two counts (a permutation, which only a weighted automaton can do for
+        # unboundedly many pairs), and the new pair enters at distance 0. Needs 'pairs'.
+        for y in range(n):
+            for z in range(n):
+                def ev(a, x, a2, I, y=y, z=z):
+                    out = {I['od%d%d' % (y, z)]: 1}
+                    if x == z:
+                        out[I['last%d' % y]] = 1
+                    return out
+                F.add('ev%d%d' % (y, z), ev)
+                F.add('od%d%d' % (y, z), lambda a, x, a2, I, y=y, z=z: {I['ev%d%d' % (y, z)]: 1})
     if 'runs' in which:
         # for each side state t: cells read since the side automaton was last in state t
         # (gated by seen so that blanks at the far end count nothing)

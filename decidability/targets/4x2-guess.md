@@ -69,3 +69,61 @@ blank. `UTMOST_RANK_SIDES=FILE` (`rank_cmd.rs`) refines the closed set by it
 as `--refine` does by a pattern. On `1LB---_1LC0RD_1LA1LD_1RB0RB`, `0,3,2`
 left and `1,2,1` right: 7 left with `--sweep` (37 x 12 and 19 x 8 states),
 against 5 to 30 with windows. Superseded there by the defects lane's ranks.
+
+### 4. Guessing automata and the alignment patterns on the rest [ran] [open]
+
+`gsides.py` has two more side automata. `alt,p,w` follows the alternating
+stretch next to the head: its length (exact below `p`, then mod `p`), the
+symbol nearest the head, and the `w` cells of the wall before it. `blk,u,p,w`
+is the subset construction of the automaton that guesses the phase of a
+block `u` (the nondeterministic guess of section 1 of the brief, made
+deterministic). It keeps the phases of `u` the stretch next to the head is
+consistent with, the stretch's length, and the wall. Both feed
+`UTMOST_RANK_SIDES` and combine with `--refine` patterns (the product).
+
+- **`alt` on the 8 clean bouncers, `--sweep`, 30 s each.** No ranks. With
+  `alt,2,1`, between 161 left (`1LB---_0RC1LD_0LA1RB_1LC0RC`) and 6508. With
+  `alt,2,2` and `alt,4,2` it is worse, because the class sets get large
+  (up to 40,880 classes). By comparison, the one-cell window leaves 100 to
+  3,045 on these machines.
+- **The defect count in `0LB---_0LC0RD_1LD1LB_1RB1LA` [ran, hand].** Count
+  the walls (adjacent equal cells inside the support). Some potential on
+  (state, window of radius 1) makes walls plus that potential
+  non-increasing on every interior step. In the window graph, whose edges
+  carry the change in walls, no cycle has positive weight (`wallpot.py`;
+  this holds at radius 1, 2 and 3). The level is strict on 18 of the 56
+  radius-1 edges. So the defects really are a Lyapunov function up to a
+  local correction, and the LP of section 2 with pair counts finds it as
+  its first level (strict on 1,432 of 3,166 transitions). After that it
+  finds nothing, even with pair counts by distance parity (`ppairs`,
+  feature dimension 7). The 1,734 left are made of left sweeps over `(10)*`
+  (two-step class cycles), the four-step zigzag `A0 B0 C0 D1`, and short
+  cycles at the ends. What the rank lacks is the second level: how far a
+  wall still has to travel, measured on a tape that grows at both ends.
+- **Alignment patterns (O3+Z3, `--sweep`) on the 12 machines that the
+  bouncers lane's windows left at 100 or fewer.** No ranks: 42 to 1,344
+  left at 25 s. At 100 s nothing changes, because the search spends its
+  conflict budget before the time runs out. Adding the one-cell window
+  (O3+W1, Z3+W1, O3+Z3+W1) to the six nearest still gives no ranks:
+  - `0LA1LB_1RC1LA_1RD0RB_1LB---` and `..._1RA---`: 16 left with O3+W1,
+    against 14 with W1 alone;
+  - `0LA1LB_1RC0LA_0LA0RD_1RB---`: 33 left;
+  - `0LA1LB_1RC0LC_0LA0RD_1RB---`: 23 left with Z3+W1.
+- **`0LA1LB_1RC0LC_0LA0RD_1RB---` [ran, hand].** This is the sibling of
+  the O3+Z3 machine, differing in `C0 = 0LA`. Its slowest halts grow as
+  about `3L^2`: 196k steps at `L = 256`, with no doubling. The frame is
+  period 3 (`(101)*` at the left end, growing; `(100)*` with moving
+  defects to the right). With O3+Z3 there are 42 left. They are one
+  zigzag, `D0 -> 1RB`, `B1 -> 0LC`, `C1 -> 0RD`, which crosses a run of 1s
+  on the right without changing it. In those transitions the right side
+  state (30 states) lumps the run together with the garbage beyond it, so
+  one source class goes to 3 to 6 targets. Right-run automata on top of
+  O3+Z3 (`- 1,3,3`, `- 1,6,3`, `blk,011,3,1 1,3,3`) leave 37 to 142.
+- **`0LA1LB_1RC1LA_1RD0RB_1LB---` (14 left with W1) [ran].** Its 14 are
+  all next to the far ends. The minimized left automaton's state 0 is the
+  blank together with words that read as blank (`11`, `100`), so `A1`
+  moves into a "blank" left side that isn't one. This is lumping in the
+  closed set, not a missing level.
+
+No Collatz-like behaviour turned up in any of these. The slow halts are
+quadratic bouncers, and none is a residue map.
