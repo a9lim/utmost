@@ -20,7 +20,10 @@ Scratch: `/private/tmp/claude-501/s/108434598446/scratchpad/seas/`.
 
 ## Collatz watch
 
-None so far: S1's frontier map is a mark annihilation system with a well-founded count (§1).
+None so far. S1's frontier map is a mark annihilation system with a well-founded count (§1);
+S4's is a block rewriting of the junk beyond a growing cluster (§2), S2's a sea of marks fed by
+junk on the far side (§3), S3's a wall that eats its junk a cell a bounce (§4). None looks
+arithmetic: no residue grows, every long run seen is a junk count running down.
 
 ## Log
 
@@ -63,7 +66,7 @@ either lowers it or starts a *travel* (the mark at `a ≡ 2` walking right to th
 and annihilating with it, `1 0^a 1 0^k 1 r →* 1 0^(a+3k+4) r`, by induction on `k`) whose
 end has a smaller count:
 
-- `0 1 r → 1 0 0 0 r`: `real` falls by 1 (the 1 becomes the marker's neighbour's erasure);
+- `0 1 r → 1 0 0 0 r`: `real` falls by 1 (the bounce erases that 1 and writes the marker);
 - `0 0 r → 1 0 0 1 r`: a new mark, then travel to the first 1 of `r` (or the clean bouncer if
   `r` is blank): `real` falls by 1;
 - `1 0^a 1 ...`, `a ≡ 2`: travel, `real` falls by 2 (or the clean bouncer);
@@ -104,3 +107,102 @@ of the left sweep), `prop` and `sweep` by induction, the three bounce residues, 
 and `frontier` by induction on the 1s after the first cell. `SeasBatch`: 17 jobs, 3.3 s,
 1.08 GB; `#print axioms Decidability.M4N2.Seas.S1.decided`: `[propext, Quot.sound]`. Row in
 `../data/4x2-seas-proved.tsv`. `omega` and `simp only` throughout, no `grind`.
+
+### 2. S4 `0LB---_1LC1LB_1RD1LA_1RB0RD`: a narrow exempt set and a block map [ran, hand, open]
+
+`A`: 0 → 0LB, 1 halts. `B`: 0 → 1LC, 1 → 1LB. `C`: 0 → 1RD, 1 → 1LA. `D`: 0 → 1RB, 1 → 0RD.
+
+**A narrow exempt set ranks** [ran]. Over the orbit set (`../docket4x2/noclosed/0LB---_1LC1LB_1RD1LA_1RB0RD.txt`,
+502 patterns), sweep, 60 s: with `--exempt 'B:.*01[0]'`, `B` on the right frontier with `1 0`
+nearest it, a rank is found in 1.2 s (19 x 21 sides, 3,192 classes, 12 levels). The
+regular expression `.*0(000)*1` is the same set (the `.*` absorbs the zeros) and gives the same
+rank; `B:.*[0]` and `ABCD:.*[0]` give 15 levels over 14 x 21. So `hE` here is one statement:
+**every `B` on the right frontier with left word `1 0^a r` (`a ≥ 1`, nearest first) halts or
+enters the closed set.** Re-basing `a` to `a' ≡ 1 (mod 3)`, `a' ≤ a`, puts the extra zeros at
+the front of `r`, so `a ≡ 1` is enough.
+
+**One bounce** [hand, ran]. From `B ⟨1 :: 0^(3m+1) ++ r, 0, []⟩` (Lean tape: left nearest first):
+
+- *the cluster*: 3 steps, then a 9-step cycle `B ⟨0::0::0::L, 0, 0::R⟩ → B ⟨L, 0, 0::1::1::1::R⟩`
+  (the slow cycler of `4x2-noclosed.md` §6), `m` times, ending at `B` on `r`'s first cell with
+  right `0 :: 1^(3m+2)`, after `9m + 3` steps;
+- *the left pass* reads `r` as units, with the right half always `0 :: 1 :: X`:
+  `B_a = 1^a 0 1 0` (`a ≥ 0`; `B` over the 1s, then `B C A`, `a + 3` steps; the block becomes
+  `1^(a+2) 0`, right gains `0 :: 1^(a+2)`), and `Z = 000` (9 steps; the block becomes `1 1 0`
+  and the 0 at the front of the right half becomes 1);
+- *the turn* at the first `T_b = 1^b 0 0`: `B` over the 1s, `B` on the first 0 writes 1, `C` on
+  the second 0 writes 1 and turns right as `D`;
+- *the right pass*: `D` erases 1s; at each 0 it meets (the 0 at the front of each unit's right
+  segment) it zigzags (`D B B B C D D D`), leaving a single 1 two cells further out, and at the
+  old frontier it writes the new cluster's 1.
+
+So the next `B` visit is `1 0^(3m+4) r'` with **`r = U_1 … U_k T_b s → r' = U'_1 … U'_k 1 0^(b-1) 1 s`**,
+`B'_a = 1 0^(a+2)`, `Z' = 000`, `s` untouched (absolutely, `r'[i]` is the cell of `r[i+1]`).
+Checked against the machine: 2,000 random block words with a random `s` (`s4blocks.py`), and
+every `r` up to 11 cells (`s4meas.py`), no mismatch. The other outcomes are all at the parse's
+end: a remainder that is no unit and no terminal (`001`, `011`, `1^a 011`) halts within the
+bounce (every case up to 11 cells), and a remainder of blanks after a `B_a` (no terminal ever)
+is the left-moving cycler (`escape`: the cycler of the cluster runs off into the blank half).
+The clean bouncer is `r = 111 ↔ 1001`.
+
+**Termination: the measure is open** [ran, open]. Iterating the symbolic map from every `r` up
+to 14 cells ends in a halt (15,218), the escape (1,158) or the clean cycle (8), within `|r| + 3`
+bounces. A bounce whose terminal lies inside the support shortens `r` by one; one whose terminal
+needs blanks past the far end (`r = U… 1^b`, "far" bounces) lengthens it by one, and far
+bounces recur (up to four from 14 cells: `010101011` goes `F I I I F I I F I F I I`, then halts).
+Absolutely, the near wall (`1001`/`111`) walks outward a cell per bounce through zeros and
+pushes the far junk out two cells at each far bounce. Not a potential: `|r|` alone, `|r|` and the
+1s, linear potentials over factor counts up to length 5 (with the near end marked) and over
+counts of the parse's tokens by kind (LP infeasible, `s4lp.py`, `s4lp2.py`; the cores are
+cycles of the closed bouncer and token aliasing), nor `(|r|, b)` lexicographic between far
+bounces (`0101 → 1111`). What's left is a measure that sees positions, perhaps the far junk's
+own parse read from the far end. Once one is found, the proof is the S1 pattern: the cluster
+cycle and the units as `run` equations, the passes by induction over the unit list, the map,
+then induction on the measure.
+
+### 3. S2 `1LB---_0RC0LD_1RB1RA_0LB0LC`: half of `hE` is easy, the other half is the machine [ran, hand, open]
+
+`A`: 0 → 1LB, 1 halts. `B`: 0 → 0RC, 1 → 0LD. `C`: 0 → 1RB, 1 → 1RA. `D`: 0 → 0LB, 1 → 0LC.
+
+**How it moves** [hand]. A right sweep from a launch cell (`B` on a 0) puts `B` on even offsets
+and `C` on odd ones and writes a 1 at every odd offset. The first 1 it meets decides the bounce:
+at an odd offset (`C` reads it, "in phase") `A` looks at the next cell, halts on a 1 and otherwise
+writes the new mark there, and the left sweep (`B` on 1 erases, `D` on 0) wipes the `(01)`
+pattern back to the launch cell, one cell left of the last one. So a lone mark moves right one
+cell a bounce and the sea grows by two: `[B] 0^2k 1 0 w → [B] 0^(2k+2) 1 w`, `[B] 0^2k 1 1 w`
+halts. At an even offset (`B` reads it) the phase flips and the sweep goes on. On the far side
+the left sweep eats junk: a 0 extends the sea, `…0 1 1` (reading leftward) becomes `…1` with a
+shorter sweep, and `…1 1 1` leaves a stray 1 in the sea, which becomes the turning mark until it
+reaches the real one (then `1 1`, a halt) or is erased by a phase flip.
+
+**Exempt sets that rank** [ran] over the learnt set with `b1.1.3.f` sides (23 x 24), sweep, 40 s
+each: both frontiers whole (11 levels, 0.9 s); `ABCD:[0].*` with `A:.*[0]` (29 levels);
+`B:[0].*` with `A:.*[0]` (28); `B:[0](00)*1.*` with `ABCD:.*[0]` (39); **`B:[0](00)*1.*` with
+`A:.*[0]` (49 levels, 7.7 s)**. Either frontier alone leaves 186 / 333 transitions at 60 s, and
+my hand closed set (`B:[0](00)*1`, the two right cyclers and the bouncer's sweeps) none.
+
+**The left half of `hE`** [hand]: `B` on the left frontier with `0^2k 1 w` to its right halts
+or enters the closed set, by induction on `|w|` with the bounce above (blank `w` is the clean
+bouncer `B:[0](00)*1`). **The right half** [open]: `A` on the right frontier, any left word,
+is the whole junk-eating process. Writing the left word as `J (01)^(k+1)` with `J` the junk
+(maximal `(01)` suffix stripped), the next `A` visit has a shorter `J` on 2,981 of the 2,988
+words up to 12 cells that come back (`s2phi2.py`); the seven others look like a sea with a stray
+(`(01)^4 1 (01)^2`) and reach the cycler at once. But the junk processing is not local (one left
+sweep can cross a long stretch of junk, leaving strays), and once a stray is the turning mark
+the run stops visiting the right frontier, so a frontier map like S1's has to carry a list of
+marks. Random starts all settle fast (span 24: 1,000 starts, the slowest halt 2,108 steps).
+
+### 4. S3 `---1LB_1RC1LC_0LA1RD_1RB0RB`: a wall that eats a cell a bounce [ran, open]
+
+The exempt rank over the hand set needs the right frontier (`4x2-noclosed.md` §5). At `C` on
+the right frontier the bouncer's word (nearest first) is `R_j V`, `R_j = 1^4 0 (110)^j`, with `V`
+the wall and what lies beyond it. One bounce takes `R_j` to `R_(j+1)` (the head two cells right)
+and rewrites only the near end of `V`: absolutely, `V = x s → y s` with `|y| = |x| - 1`, so
+`|V|` falls by one while the rewrite stays inside it, the same shape as S1's count. From every
+`V` up to 11 cells (`s3rules.py`): 164 stay in this form (16 rules, among them `1110 → 111`,
+`1^7 0 → 1110111`, `11010110 → 1110111`, `111101 00 → 1110111`, and longer ones up to 12 cells),
+1,373 halt, and 511 leave it, 196 into the translated cycler (`1011101 1…`, in the closed set)
+and the rest into `R` forms with a different `j` (a `V` that starts `110` is one more block of
+`R`). The walls alternate `1^7` and `1110111`, as the garbage lane saw. The rules' left sides
+grow with the junk, so the map is an infinite family not yet written down; that, and the
+cycler's membership in the closed set, is what a proof needs.
