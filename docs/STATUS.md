@@ -563,7 +563,16 @@ By group (`4x2-holes-groups.tsv`) they are N 16, AT 36, A 11 and T 9.
      grow with the input (5 at 24 cells), every macro step lowers the tape
      lexicographically, and the unread input is eaten at least every other
      visit (50,000 starts); proving that last fact bounds the visits and
-     closes both, given an invariant for the visited region. T2's transient is a
+     closes both, given an invariant for the visited region. Rewritten on
+     two stacks of gaps (nearest first on each side of the turn), each
+     rule is a short arithmetic step, and every run ends from every input
+     to 28 cells (at most 7 wall moves and 96 turns for T20, 6 and 148 for
+     T19). For T20, if at most two excursions after one that returns stay
+     inside what it left behind (true over every read prefix to 27
+     cells), a run from `n` entries has at most `3(n + 1)` excursions,
+     which proves `MacroE0` and `MacroE1`; what excursions leave behind
+     grows about 1.5× per cell, so that claim needs a description of it.
+     T19's streak grows to 3 at 24 cells and needs another measure. T2's transient is a
      regular counter (record gaps in equal pairs that quadruple), nearer
      the counters.
   3. A drifting bouncer, T14, that the learnt set holds in some phases.
