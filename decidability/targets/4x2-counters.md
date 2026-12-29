@@ -214,7 +214,11 @@ level, the solver's 50,000 conflicts for a first level running out. Nor
 do patterns that pin only a prefix by the head and take anything past it
 (`.*[.](11.)*111(10)*1.*`, `.*[.](11.)*111.*`, `.*[.](11.)*0.*`, with and
 without digits on the left: 21 to 83 transitions left), which give a
-far-end reader the parses of the prefix.
+far-end reader the parses of the prefix. So the far-end reading is at best
+part of the story (a guess, not checked): with the prefix pinned the parse
+by the head is visible and the rank still fails. Which class transitions
+stay, and why, is the next thing to look at; `utmost rank` prints only
+their number.
 
 **The other two sources, and the rest, on jobe** [ran]
 (`~/scratch/counters`; jobe's `~/Work/utmost` at `e59f11b` has no
