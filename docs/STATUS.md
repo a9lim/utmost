@@ -584,6 +584,16 @@ Logs: [`decidability/targets/4x2-structure.md`](../decidability/targets/4x2-stru
     that is cheapest) or a cellular automaton, whose two backgrounds cost a
     standard machine about 35 entries. By-product: `R110F`, a `(4, 3)` table
     that runs Rule 110 exactly on finite rows.
+- **Prior art through December 2026 ([`prior-art-2026.md`](../universality/prior-art-2026.md)):**
+  no new standard UTM at or below the antichain (Schroeder's Lean-checked
+  U20 and U21 are standard `(5, 5)` machines with 20 and 21 instructions).
+  Watanabe's 1966 `(7, 3)` has 21 rules on 21 pairs and uses dynamic stops,
+  so it never halts and isn't standard. Yokoyama
+  (`yokoyama-lab/small-machine-zoo`) decides reversible `(4, 2)` from every
+  finite tape in Lean, which covers none of the holes left. The BBB(4)
+  champion `1RB1LD_1RC1RB_1LC1LA_0RC0RD` is Collatz-like (`D(3k+1) →
+  D(5k+6)`, `D(3k+2) → D(5k+7)`) with every entry used and no halt; its
+  eight single-halt variants are all decided by the class run.
 - **Rule 110 from finite rows, 2026-12-28 ([`rule110-cook.md`](../universality/rule110-cook.md), [`rule110-left.md`](../universality/rule110-left.md), [`rule110-wall.md`](../universality/rule110-wall.md), [`rule110-halt.md`](../universality/rule110-halt.md)):**
   Whether Rule 110 is universal from a finite row on a 0 background is
   open (esolangs W110, Cook 2004, 2009). If it is, with the halt shown as a
