@@ -68,3 +68,35 @@ Marks: **[ran]**, **[hand]**, **[read]**, **[lean]**, **[open]**, **[dead]**.
   dark stretch of `10^4` steps is cheap (two eaters from 20 random cells),
   and none of these is permanent: every chain here ends as the left lane's
   chains did, a later stage destroyed and an earlier one's output flowing.
+- **Coordinator's relay from the passes lane (2026-12-28) [read, not
+  re-checked here]:** at a `W` wall the first firing of `eventD` is a pure
+  suffix event: a row ends `1^6` ⟺ the next ends `00001` ⟺ the one after
+  ends `00011`, which implies `eventD`; on every D placement in the hit
+  battery the first `eventD` is the first "ends `00011`", 2 steps after the
+  first "ends `111111`"; A trains and quiet rows never push the wall's
+  trailing run of 1s past 5 (`rule110-passes.md` on branch
+  `worktree-agent-ae6098846a5209be6`). So the halt is "the trailing run
+  reaches 6", whatever does it. Bearing on this lane: the argument below
+  about what can reach the wall is about any object that makes the run 6,
+  not only a D; it still needs non-`A` material in the wall's last cells,
+  and that material can only have come from the left (the wall emits
+  nothing), so the lineage argument is unchanged. The parked-`C1` receiver
+  fires through a `D1` that the chain makes, and its firings are first
+  firings.
+- **A receding plug for single-`A` trains [ran]** (`plug2.py`, 46 s;
+  `st.py`, `plug3.py`). A `C2` hit by a uniform train of 40 single `A`s
+  (spacing parameter 0–129, every phase): in about half the spacing classes
+  (period 28 in the spacing; 21 of 21 phase pairs inside a class, 7 or 14
+  at its edges) nothing at all passes a probe 100 cells to its right, and
+  `eventD` never fires; in the other half `A`s get through. The defect
+  picture (`st.py 12 24 0 0 60 1500 700`) shows what it is: the receiver
+  chain run as a loop, `C2 → C1 → F → Ebar → E2 → E1 → D1 → C2`, seven
+  `A`s per turn and nothing out, the `D1` caught by the next `A` before it
+  gets anywhere, the whole thing receding about 60 cells per turn (about
+  0.1 cells per step at this spacing). Width check: 7 `A`s = 42 ≡ 0
+  (mod 14), the condition for a pure absorber. In the leaking classes one
+  `A` crosses the `Ebar` (4 of 6 classes do). 200 `A`s at spacing 24: one
+  `A` leaked in the whole run (the start, or a long beat, not looked at).
+  So a single `C2` is a permanent dark-maker for a single-`A` stream of the
+  right spacing class, at the cost of receding; and if its stream stops
+  just after an `E1 → D1` turn, the `D1` runs to the wall in the dark.
