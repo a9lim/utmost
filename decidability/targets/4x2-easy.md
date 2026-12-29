@@ -12,7 +12,9 @@ Marks: [ran], [hand], [read], [lean], [open], [dead].
 
 ## Collatz watch
 
-Nothing seen. #2 is a finite composition of passes, with no counter in it.
+Nothing seen. #2 is a finite composition of passes, with no counter in it. #6 cuts long runs
+into 1-gaps and #3 is a binary increment on a thin language; neither has an arithmetic map
+like `3x+1`.
 
 ## Log
 
