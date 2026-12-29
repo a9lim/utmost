@@ -628,3 +628,72 @@ and [`scripts/rule110/q1/`](scripts/rule110/q1/) (`lexcore.py`,
   measure: an order-2 potential over adjacent pairs only, or `Bbar_w10n19`
   split by the phase class it is born in, which would let `F + E_k ->
   Bbar_w10n19 F …` and the destroying classes be ranked apart.
+
+## The switch (2026-12-29)
+
+Is the lit front's `E3`/`(5)` register usable, or does it settle? The
+two questions the previous lane named: does any gadget downstream return
+`Ebar`s at the writing residues, and can a loop through the switch be
+other than eventually periodic. Scripts in
+[`scripts/rule110/switch/`](scripts/rule110/switch/); they import
+`q3/arrive.py`.
+
+- **Both switches are clean [ran]** (`switch/look.py`, under 1 s a run).
+  `E3 -> (5)` (`psi = 80`, `mu ≡ 38/21`, distance 518): the `Ebar` reaches
+  `E3` at about 3,000 steps after the insertion, the core runs through
+  `C1`/`C3`/`?w13` and settles as `C1 + ?w7` (the `(5)` core) by 4,000; no
+  raw-stream object passes the converter, and the stream's gaps read
+  `160 … 230 … 533`. `(5) -> E3` (`psi = 10`, distance 792): the `(5)`
+  core breaks at about 6,000 steps, the raw stream flows about 500 cells
+  to the debris, which becomes `E3` and eats it; the junction carries an
+  `A~w12` and an `A~w4` and then `160`-gaps. So neither switch lets the
+  raw stream (which destroys `Ebar`s at every phase) downstream: a
+  junction is a few `A`-family objects, not a wall.
+- **What residue an emitter sends is placement mod a lattice [hand; ran].**
+  A crossing `Ebar` keeps `mu mod 12` across `E3`'s stream (that is the
+  arrival residue), and the stream far from `E3` is invariant under `A =
+  (3, 2)` and `PS`. So an object `X` that the stream turns into an `Ebar`
+  hands its product a residue fixed by `X`'s class against the stream,
+  and moving `X` by `m A` (mod its own period `P_X`) moves the product's
+  residue by `m`. Distance enters only through this lattice. For `G1`
+  (`P = (42, -14)`) a shift of 42 cells is `14 A - P`, so `+2` mod 12,
+  as seen in every class of the initial-row scan below (14-cell shifts
+  change `G1`'s class: it has 9 against `A`). An object with a single
+  class against `A` (index `|2p - 3d| / 14 = 1`: `C1`, `C2`, `C3`, `D1`,
+  `D2`, `B`) gives one product class at every placement, so only its
+  residue moves.
+- **In `E3`'s stream, `G1` is the one catalog reflector that writes
+  [ran]** (`switch/refl.py`; 12–36 placements each, 3 gaps, the product
+  `Ebar`'s key read when it is first free). `C1`, `C2`, `C3`, `D1`, `D2`,
+  `E` (all three classes) and `Bbar` all come out as `psi = 66` `Ebar`s,
+  `F` as 52 or 66, `B` is eaten: absorbing classes, which build `E8` (the
+  receiver loop dividing by 8, gaps of 1,280) and kill `E3` by creep. The
+  reason is the shared last step: each of them reaches `Ebar` through
+  `A + C1 -> F`, `A + F -> Ebar`, and `C1` has one class, so the `F` meets
+  the next `A` one `PS` later in a fixed class. `G1` goes the other way: `G1
+  + A -> Ebar + C1` with the `Ebar` in class 80 in some `G1` classes, and
+  placement then reaches every residue (both writing ones found, 11 of
+  ~350 spliced placements over 14 insertion times).
+- **A single `G1` toggles the register out and back [ran].** The `C1` that
+  `G1 + A` leaves becomes a receiver-loop eater. In `E3`'s stream it
+  divides by 8 and creeps in at `0.0067` a step; once the stream is
+  `(5)`'s it still divides by 8 (gaps 4,267 = 8 × 533) and closes on `(5)`
+  at about `0.030` a step (its period about `8 PS5 - 70 A = (5350, -700)`,
+  speed `-0.131`), and its arrival switches `(5)` back to `E3`. So a `G1`
+  write is a pulse: `(5)` from the `Ebar`'s arrival until the eater's,
+  about 53,000 steps for a `G1` 1,700 cells out, growing linearly with the
+  distance (spliced at 1,638 cells: `(5)` from about 12,000 to 75,000).
+- **The switch from inside a finite row [ran]** (`switch/rowg.py`,
+  `switch/rowtrace.py`, under 4 s a run). Row: the state-3 front, the
+  `C2` that becomes `E3` (cell 907), and one `G1` in ether at cell 2,646,
+  time phase 1, nothing else. The `E3` stream is regular from its first
+  `A` (all gaps 160 at 6,000 steps), so the `G1` meets a periodic stream.
+  It converts at about 4,000 steps into a class-80 `Ebar` at `mu ≡ 38/21
+  (mod 12)` and a `C1`. `E3`'s core breaks at 10,000–12,000, the `(5)`
+  word (533/535) is out by 15,000, and the eater reaches `(5)` near
+  65,000: at 70,000 the converter is `E3` again, 780 cells left of the old
+  one's place, and still `E3` at 120,000. Of 200 cells of placements × 6
+  phases, 7 put the product at a writing residue; 6 of those give the
+  pulse (with the eater dividing `(5)`'s output by 5 or 8 on the way in),
+  and 1 a short one. `python3 -I switch/rowtrace.py G1 2646 1
+  2000,…,120000` with `STPH=G1` reproduces it.
