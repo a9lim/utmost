@@ -652,18 +652,45 @@ any such predicate, gives `P_J` everywhere.
 side in T16's shape (§14's pass rules as view lemmas, the abstraction to `(L, R)`, the junk
 induction), joined in `hE`.
 
-## 18. T3: the machine side (t3 machine lane, 2026-12-29) [lean, in progress]
+## 18. T3: the machine side (t3 machine lane, 2026-12-29) [lean]
 
-Module `lean/Decidability/M4N2/Blocks/T3.lean`, using `T3Model.settles` as a black box.
+`lean/Decidability/M4N2/Blocks/T3.lean` in `BlocksBatch` (the module checks in about 4 s), with a
+row in `decidability/data/4x2-blocks-proved.tsv`. It uses `T3Model.settles` as a black box, so
+`#print axioms T3.decided` is `[propext, sorryAx, Quot.sound]` until `settles` is proved, and
+`[propext, Quot.sound]` after (no `Classical.choice`: an `omega` on a goal with `∧` of
+implications, and well-founded recursion in place of structural, each brought it in and were
+rewritten).
 
 - **Rank.** `utmost rank ... --exempt 'A:.*[1].*' --lean machine` emits 17.7 KB, found in 0.06 s
-  (6 levels, dimensions `[1,2,1,2,1,3]`).
-- **Clean bouncer is marked.** At the left turn, `D` on the first 1 of `(1 0 1 0 0)^k 1 0 1` with
-  `1 1` behind and blanks beyond, is in the closed set for every `k`: the right class is the
-  fixed point 2 of reading `1 0 1 0 0` (from the far end), the left class of `1 1` is 3.
-- **Encoding.** Left of `D`: `cL L (0 :: Xl)`, runs `1^r` each followed by one 0, then `0 Xl`
-  (so the junk starts past the first `0 0`); right: `wpre R (1 :: 0 :: 0 :: 0 :: Xr)`, the gap
-  blocks `1`, `1 0`, `1 0 0`, the final `1`, then the long gap. The junk measure is
-  `cells Xl + cells Xr` (cells up to the last 1, so blanks count 0). `P L R := Pos L → L ≠ [] →
-  Zc L R Xl Xr` for fixed junk. `L ≠ []` matters: the right pass's `bump []` would read the
-  left junk.
+  (6 levels, dimensions `[1,2,1,2,1,3]`); `machineExempt_spec` says the exempt classes are
+  exactly `A` on a 1.
+- **Section 14 holds on the machine.** Every rule is a chain of step lemmas: `turn`, `lp1`,
+  `lp3`, `lp2`, `lp2h` (left pass), `rw0`, `rw1`, `rw2`, `rw3` (right pass). Nothing in sections
+  14 and 15 needed changing.
+- **Encoding.** `Zc L R Xl Xr = Dr (cL L (0 :: Xl)) (wpre R (1 :: 0 :: 0 :: 0 :: Xr))`: left of
+  `D` the runs, each followed by one 0, then a second 0 and the left junk; `D` on the first 1 of
+  the gap blocks (`1`, `1 0`, `1 0 0`), then the last 1, a gap of at least 3 and the right junk.
+  The head run counts the `1 1` behind `D`, as in `T3Model`. The junk measure is
+  `cells Xl + cells Xr` (cells up to the last 1, so blank junk counts 0).
+- **The passes are the model's.** `rpm`: the right pass on `Zc` is `rp` and hands the left pass
+  `acc0`'s gaps (past the wall, or `[o]` and the junk past `0 0 0` at the frontier). `lpm`: the
+  left pass is `lpX`, which is `lp` with the turn's left list in place of the runs; `lpX_some`
+  says they agree except where the pass reaches the left junk (turn at the last run, or past it),
+  and there the runs are `[2]` and the left list is the junk with one 0 or none in front.
+- **One bounce** (`zbounce`): a left turn's bounce goes to `next`'s left turn with the same junk,
+  unless a pass reaches junk that is not blank; then the left turn it reaches, read again
+  (`pL`, `pR`: any left list and right word parse into runs or gaps and junk), has junk with
+  strictly fewer cells. `L ≠ []` matters: the right pass's `bump []` would read the left junk,
+  so `P L R := Pos L → L ≠ [] → Zc L R Xl Xr` (and `lp` never returns `[]`, `lp_ne`).
+- **Clean bouncer.** With blank junk, `D` on the first 1 of `(1 0 1 0 0)^k 1 0 1` with `1 1`
+  behind is in the closed set for every `k`: the right class is the fixed point 2 of reading
+  `1 0 1 0 0` from the far end, the left class of `1 1` is 3 (`clean_base`). With junk that is
+  not blank, the clean bounce reaches both ends, so the induction covers it (`tL_clean`,
+  `tR_clean`).
+- **Joined** (`zc_all`): strong induction on the junk's cells; for fixed junk `settles` gives
+  every `(L, R)`. Then `main_Z` (every `D` on a 1 with `1 1` behind), `z0` (`D` on a 0 or blank:
+  `D0` starts a left pass whose output starts with a 1), and `a_all` (every `A` on a 1, by the
+  left pass from any left list).
+- **What it takes from `T3Model`:** `Gp`, `bump`, `rp`, `lp`, `acc0`, `next` (unfolded:
+  `next L R = lp 0 (rp L R).1 (acc0 (rp L R).2)`), `cleanR` (its two equations), `Pos`,
+  `pos_rp`, `pos_lp`, `pos_next`, and `settles` with its current statement.

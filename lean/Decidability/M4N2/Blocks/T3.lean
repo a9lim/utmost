@@ -6,7 +6,37 @@ import Decidability.M4N2.Blocks.T3Model
 /-!
 # `---0LB_1RC0LC_1RD1LD_1LA0RB`: a block bouncer, `A` on a 1 exempt
 
-(Docstring written at the end.)
+A hole of `(4, 2)` (`decidability/data/4x2-holes.tsv`, code 69,905,791), T3 of the block
+bouncers (`decidability/targets/4x2-block-bouncers.md`, sections 14 to 18). `A`: 0 halts,
+1 → 0LB. `B`: 0 → 1RC, 1 → 0LC. `C`: 0 → 1RD, 1 → 1LD. `D`: 0 → 1LA, 1 → 0RB.
+
+**The reduction.** With `A:.*[1].*` exempt (`A` on a 1, whatever is around it) the rank search
+finds a rank of six levels at once. The definitions from `machine` to
+`machine_decided_of_exempt` are the output of
+
+```bash
+cargo run --release -- rank '---0LB_1RC0LC_1RD1LD_1LA0RB' --sweep --exempt 'A:.*[1].*' --lean machine
+```
+
+unchanged. The rest proves that every configuration with `A` on a 1 halts or enters the closed
+set (`a_all`).
+
+**Passes** (section 14). `A` on a 1 runs left with a counter mod 3 over the 1s to its left
+(`lp3`, `lp1`, `lp2`, `lp2h`), writing gap blocks `1 0 0`, `1 0`, `1 1 0 0` to its right, and
+turns at a 0 (`turn`): `D` on the first cell of what it wrote, `1 1` behind it. `D1` starts the
+right pass, which reads the gaps between the 1s (`rw1`, `rw2`) and turns at two adjacent 1s, a
+wall (`rw0`), or at a gap of 3 or more, leaving `1 0 1` (`rw3`). On the encoding below the
+right pass is `T3Model.rp` (`rpm`) and the left pass is `T3Model.lp` (`lpm`, `lpX_some`).
+
+**Encoding and junk.** At a left turn, `Zc L R Xl Xr`: left of `D` are the runs `L`, each
+followed by one 0, then a second 0 and the left junk `Xl`; `D` is on the first 1 of the gap
+blocks of `R`, followed by the last 1, a gap of at least 3 and the right junk `Xr`. A pass that
+reaches junk turns there and the junk loses cells, so a bounce is `T3Model.next` on `(L, R)`
+unless it reaches junk that is not blank, and then the left turn it reaches, read again (`pL`,
+`pR`), has junk with fewer cells (`zbounce`). For fixed junk, `T3Model.settles` applies to
+`Zc · · Xl Xr`: the clean bouncer with blank junk is in the closed set (`clean_base`), and with
+junk that is not blank its bounce reaches the junk. Induction on the cells of the junk gives every
+left turn (`zc_all`), and from there every configuration with `A` on a 1.
 -/
 
 namespace Decidability.M4N2.Blocks.T3
