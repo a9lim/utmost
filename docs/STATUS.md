@@ -132,6 +132,8 @@ Each module in `lean/Decidability/Collatz/` proves
   - Notes for the last three: [`collatz-unary.md`](../decidability/collatz-unary.md).
 - **Dominated machines:** binary and ternary machines at `(5, 3)`, `(4, 4)`,
   `(3, 7)` and `(2, 8)` ([`collatz-small.md`](../decidability/collatz-small.md)).
+  A ternary `(4, 4)` of the same kind was posted earlier, by u/WeCanDoItGuys
+  on r/Collatz (2025-08-04), with a binary `(6, 3)`.
 - **Below the `C` frontier, none yet.** No halting `3x+1` machine is known at
   `(6, 2)`, `(5, 2)`, `(2, 6)`, `(2, 5)`, `(3, 3)` or `(2, 4)`.
   - At `(6, 2)`, a search over unary encodings finds fifteen exact
@@ -140,8 +142,15 @@ Each module in `lean/Decidability/Collatz/` proves
     universality designs ([`collatz-below.md`](../decidability/collatz-below.md)).
   - At `(2, 5)`, `4RB2RB0RA0LB---_1LA3RB0RA1LB1RB` is an exact simulator in
     nine entries that never halts ([`collatz-symbols.md`](../decidability/collatz-symbols.md)).
-  - Still open: non-unary encodings, a full `(2, 5)` search, and six-state
-    cores of 11 entries at `(5, 2)`.
+  - Positional encodings price one notch outside Madison's unary machines
+    at every cell ([`collatz-positional.md`](../decidability/collatz-positional.md)).
+    A pass from the high end can only divide and one from the low end
+    multiplies, so each round needs a way back, and the way back is what
+    positional designs pay for. Binary from the low end needs `(5, 3)`;
+    ternary from the high end needs `(2, 8)`. A seeded `(2, 6)` search over
+    27 framings finds nothing.
+  - Still open: a full `(2, 5)` search, six-state cores of 11 entries at
+    `(5, 2)`, and mixed unary and positional designs.
 
 ## Open: `(4, 2)`
 

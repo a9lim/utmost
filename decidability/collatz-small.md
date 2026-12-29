@@ -251,6 +251,19 @@ The `(4, 4)` string here is candidate 1 with its unused entry `(A, digit 0)`
 set to `0RA` (erase a leading zero and go on), so that the table has a
 single halting entry; it behaves identically on the stated starts.
 
+**Earlier tables of this kind.** On 2025-08-04, u/WeCanDoItGuys posted two
+halting `3x+1` machines on r/Collatz: a ternary `(4, 4)`,
+`0LD1RA1RB2RA_3LD2RB3RA3RB_0RA1LC2LC3LC_0RZ1LD2LC3LC` in this repository's
+numbering, and a binary `(6, 3)`.
+- The ternary `(4, 4)` is Michel's 2014 `M1` (a ternary `(3, 4)` with no
+  halt) with a zero-test state added. It is a different table from the one
+  above, and was posted sixteen months earlier.
+- Mira-Cult's `evaluator12`, a binary `(12, 2)`, also halts.
+- All three run through the `T`-orbit and halt right after it, for n up to
+  1000 (`collatz-positional/prior.py`; rerun by main to 300).
+- Madison's `(3, 4)` dominates `(4, 4)`, so the table mark doesn't change.
+  This is the credit line ([`collatz-positional.md`](collatz-positional.md)).
+
 Forms, with the head in brackets:
 
 - `(5, 3)`: `F(m)` = digits of `m`, `[A]` on the last one; `F(0)` is the
