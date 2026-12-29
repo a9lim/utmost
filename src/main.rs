@@ -197,15 +197,26 @@ const FRONTIER_RANGE: std::ops::RangeInclusive<u8> = 2..=14;
 
 /// The mark of the cell `(m, n)` in the frontier table of `README.md`, which
 /// explains each mark and names the machines. A test holds the two together.
+///
+/// A letter gives the cell's status and a suffix where it came from: `★` settled
+/// first here, `✓` settled elsewhere since Neary and Woods's frontier of 2009 and
+/// kernel-checked here, `?` claimed and not yet verified. A cell that has not moved
+/// since 2009, or is settled only by monotonicity, takes the bare letter.
 fn frontier_mark(m: u8, n: u8) -> &'static str {
-    // Decidable, kernel-checked in `lean/`: proved first here, and proved before.
+    // Decidable, kernel-checked in `lean/`: settled first here, and settled by 2009
+    // (Pavlotskaya's `(2, 2)` and `(3, 2)`).
     const DECIDED_FIRST: &[(u8, u8)] = &[(2, 3)];
-    const DECIDED_KNOWN: &[(u8, u8)] = &[(2, 2), (3, 2)];
-    // Standard universal, kernel-checked in `lean/`: found here, and found elsewhere.
-    // `(13, 2)` is checked in `lean-upstream/`, by its author's proof built with Mathlib, and
-    // `(5, 4)` by its simulation in `lean/` joined to that proof there.
+    const DECIDED_BY_2009: &[(u8, u8)] = &[(2, 2), (3, 2)];
+    // Standard universal, kernel-checked in `lean/`: found here, found elsewhere since
+    // 2009, and found by 2009 (Kudlek and Rogozhin's `(3, 9)`, Neary and Woods's
+    // `(5, 5)`). `(13, 2)` is checked in `lean-upstream/`, by its author's proof built
+    // with Mathlib, and `(5, 4)` by its simulation in `lean/` joined to that proof there.
     const UTM_FIRST: &[(u8, u8)] = &[(3, 8), (5, 4), (8, 3)];
-    const UTM_KNOWN: &[(u8, u8)] = &[(2, 13), (2, 14), (3, 9), (4, 5), (5, 5), (13, 2), (14, 2)];
+    const UTM_SINCE_2009: &[(u8, u8)] = &[(2, 13), (2, 14), (4, 5), (13, 2), (14, 2)];
+    const UTM_BY_2009: &[(u8, u8)] = &[(3, 9), (5, 5)];
+    // Claims not yet verified here: none at present.
+    const CLAIMED_DECIDABLE: &[(u8, u8)] = &[];
+    const CLAIMED_UTM: &[(u8, u8)] = &[];
     // Halting exact `3x+1` machines, kernel-checked in `lean/Decidability/Collatz/`.
     const COLLATZ_HALT: &[(u8, u8)] = &[(2, 7), (3, 4), (4, 3), (7, 2)];
     // Collatz-like machines on general inputs (Michel).
@@ -213,21 +224,26 @@ fn frontier_mark(m: u8, n: u8) -> &'static str {
 
     let at = |list: &[(u8, u8)]| list.contains(&(m, n));
     let above = |list: &[(u8, u8)]| list.iter().any(|&(a, b)| m >= a && n >= b);
+    let below = |list: &[(u8, u8)]| list.iter().any(|&(a, b)| m <= a && n <= b);
 
     if at(DECIDED_FIRST) {
         "D★"
-    } else if at(DECIDED_KNOWN) {
-        "D✓"
+    } else if below(DECIDED_FIRST) || below(DECIDED_BY_2009) {
+        "D"
     } else if at(UTM_FIRST) {
         "U★"
-    } else if at(UTM_KNOWN) {
+    } else if at(UTM_SINCE_2009) {
         "U✓"
-    } else if above(UTM_FIRST) || above(UTM_KNOWN) {
-        "U·"
+    } else if above(UTM_FIRST) || above(UTM_SINCE_2009) || above(UTM_BY_2009) {
+        "U"
+    } else if at(CLAIMED_DECIDABLE) {
+        "D?"
+    } else if at(CLAIMED_UTM) {
+        "U?"
     } else if at(COLLATZ_HALT) {
         "C✓"
     } else if above(COLLATZ_HALT) {
-        "C!"
+        "C"
     } else if above(COLLATZ_LIKE) {
         "c"
     } else {
@@ -250,14 +266,18 @@ fn print_table() {
     }
     println!(
         "
-D★  decidable, first proved here        D✓  decidable, proved before
-U★  universal, found and proved here    U✓  universal, known before
-U·  universal, above a U★ or U✓ cell    U   universal, published proof only
-C✓  halting 3x+1 machine                C!  open, above a C✓ cell
-c   open, Collatz-like machine          ?   open, no Collatz-like machine known
+D   decidable                            U   standard universal
+C   open, holds a halting 3x+1 machine   c   open, holds a Collatz-like machine
+?   open, no Collatz-like machine known
 
-Cells marked ★ or ✓ are kernel-checked in lean/. Every class outside the square
-is settled. README.md names the machines and the sources."
+★   first here, kernel-checked in lean/
+✓   from elsewhere since 2009, kernel-checked here
+?   claimed, not yet verified (D?, U?)
+
+A bare D, U or C has not moved since 2009 or follows by monotonicity. Of the
+cells settled by 2009, (2, 2), (3, 2), (3, 9) and (5, 5) are kernel-checked too.
+The c cells are Michel's machines. Every class outside the square is settled.
+README.md names the machines and the sources."
     );
 }
 

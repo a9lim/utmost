@@ -14,10 +14,10 @@ Last updated: 2026-12-28.
   - **1** non-Collatz open cell (`?`): `(4, 2)`.
   - **6** Collatz-like cells (`c`): `(5, 2)`, `(6, 2)`, `(3, 3)`, `(2, 4)`, `(2, 5)`, `(2, 6)`.
   - **4** directly Lean-verified halting `3x+1` cells (`C✓`): `(7, 2)`, `(4, 3)`, `(3, 4)`, `(2, 7)` (Madison's unary machines).
-  - **17** cells dominating `C✓` (`C!`).
-- **Decidable antichain:** `(1, n)`, `(m, 1)`, `(2, 3)` (`D★`), `(3, 2)` (`D✓`), plus `(2, 2)` (`D✓`) — all Lean-verified in `lean/`.
+  - **17** cells dominating `C✓` (`C`).
+- **Decidable antichain:** `(1, n)`, `(m, 1)`, `(2, 3)` (`D★`), `(3, 2)` (`D`), plus `(2, 2)` (`D`) — all Lean-verified in `lean/`.
 - **Standard universal antichain:** `(13, 2)` (`U✓`), `(8, 3)` (`U★`), `(5, 4)` (`U★`, new 2026-12-28), `(4, 5)` (`U✓`), `(3, 8)` (`U★`), `(2, 13)` (`U✓`).
-  - Inside `[2, 14]²`, all **138** universal cells are directly Lean-verified (`U★`/`U✓`) or implied by one (`U·`). Neary & Woods's `(6, 4)` and `(7, 4)` above it, the two literature-only cells until now, lie above `(5, 4)`.
+  - Inside `[2, 14]²`, all **138** universal cells are directly Lean-verified (`U★`/`U✓`) or implied by one (`U`). Neary & Woods's `(6, 4)` and `(7, 4)` above it, the two literature-only cells until now, lie above `(5, 4)`.
 - **Lean builds:**
   - `cd lean && lake build`: 191 jobs, zero `sorry`, no Mathlib.
   - `cd lean-upstream && lake exe cache get && lake build`: 2,699 jobs with Mathlib, checking `(13, 2)` via its author's proof joined to `Utmost.TM 13 2`, and `(5, 4)` by joining PQ54's simulation (proved in `lean/`) to that proof.
@@ -26,11 +26,11 @@ Last updated: 2026-12-28.
 
 | Cell | Mark | Prior work | Lean theorem & module | Axioms (decider / proof) | Build / notes |
 |---|---|---|---|---|---|
-| `(1, n)` | `D✓` | Hermann (1968) | `Utmost.OneState.decidedBy` (`Decidability/OneState.lean`) | none / `+choice` | Default build; half-tape response calculus ([`decidability/one-state.md`](../decidability/one-state.md)). |
-| `(m, 1)` | `D✓` | Trivial | `Utmost.OneSymbol.decidedBy` (`Decidability/OneSymbol.lean`) | none / none | Default build. |
-| `(2, 2)` | `D✓` | Pavlotskaya (1973), Kudlek (1996) | `Decidability.M2N2.decidedBy` (`Decidability/M2N2.lean`) | `propext, Quot.sound` / same | Default build; 625 orbit certificates via `Utmost.Cell`. |
+| `(1, n)` | `D` | Hermann (1968) | `Utmost.OneState.decidedBy` (`Decidability/OneState.lean`) | none / `+choice` | Default build; half-tape response calculus ([`decidability/one-state.md`](../decidability/one-state.md)). |
+| `(m, 1)` | `D` | Trivial | `Utmost.OneSymbol.decidedBy` (`Decidability/OneSymbol.lean`) | none / none | Default build. |
+| `(2, 2)` | `D` | Pavlotskaya (1973), Kudlek (1996) | `Decidability.M2N2.decidedBy` (`Decidability/M2N2.lean`) | `propext, Quot.sound` / same | Default build; 625 orbit certificates via `Utmost.Cell`. |
 | `(2, 3)` | `D★` | Claimed unpublished by Pavlotskaya (1973) | `Decidability.M2N3.decidedBy` (`Decidability/M2N3.lean`) | `propext, Quot.sound` / `+choice` | `lake build M2N3` (2,667 jobs, 11.5 CPU-h, 71 MB emitted from `decidability/data/2x3-certs.txt.gz`). 230,599 halting orbits: 139,471 by `Frontier` + `NeverLeft`, 91,117 by closed set + rank, 11 by individual Lean theorems (`M2N3Slow.lean` and `M2N3/` docket modules are in the default build). |
-| `(3, 2)` | `D✓` | Pavlotskaya (1978) | `Decidability.M3N2.decidedBy` (`Decidability/M3N2.lean`) | `propext, Quot.sound` / `+choice` | `lake build M3N2` (471 jobs, 2 CPU-h, 5.6 MB emitted from `decidability/data/3x2-certs.txt.gz`). 153,929 halting orbits: 145,667 by 6 families, 8,262 by closed set + rank. Also proved via the core route (`lake build M3N2Core`, 193 jobs, 23 CPU-min, 0.6 MB emitted). |
+| `(3, 2)` | `D` | Pavlotskaya (1978) | `Decidability.M3N2.decidedBy` (`Decidability/M3N2.lean`) | `propext, Quot.sound` / `+choice` | `lake build M3N2` (471 jobs, 2 CPU-h, 5.6 MB emitted from `decidability/data/3x2-certs.txt.gz`). 153,929 halting orbits: 145,667 by 6 families, 8,262 by closed set + rank. Also proved via the core route (`lake build M3N2Core`, 193 jobs, 23 CPU-min, 0.6 MB emitted). |
 
 ## Standard universal antichain (finite tape, explicit halt)
 
@@ -120,8 +120,8 @@ carries the computability statement as for `(13, 2)`.
 | Cell | Mark | Origin | Model & bridge | Lean module | Notes |
 |---|---|---|---|---|---|
 | `(14, 2)` | `U✓` | `haskallcurry/UTMs` (2026) | Bit queue (`WordQueueWitness`) | `Universality/M14N2.lean` | [`universality/14x2.md`](../universality/14x2.md) |
-| `(5, 5)` | `U✓` | Neary & Woods (2009) | Bi-tag (`BiTagUTMWitness`) | `Universality/M5N5.lean` | Dominated by `(4, 5)` |
-| `(3, 9)` | `U✓` | Kudlek & Rogozhin (2002) | 2-tag (`TwoTagUTMWitness`) | `Universality/M3N9.lean` | Dominated by `(3, 8)` |
+| `(5, 5)` | `U` | Neary & Woods (2009) | Bi-tag (`BiTagUTMWitness`) | `Universality/M5N5.lean` | Dominated by `(4, 5)` |
+| `(3, 9)` | `U` | Kudlek & Rogozhin (2002) | 2-tag (`TwoTagUTMWitness`) | `Universality/M3N9.lean` | Dominated by `(3, 8)` |
 | `(2, 14)` | `U✓` | ais523 (2023) | Grill Tag (`GrillTagUTMWitness`) | `Universality/M2N14.lean` | [`universality/2x14.md`](../universality/2x14.md) |
 | `(2, 17)` | *(outside `[2,14]²`)* | Found & proved here | 2-tag (`TwoTagUTMWitness`) | `Universality/M2N17.lean` | [`universality/2x17.md`](../universality/2x17.md); smallest known 2-state 2-tag UTM |
 

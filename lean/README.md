@@ -107,13 +107,13 @@ non-default targets in `lakefile.toml`.
 ### Decidable classes and Collatz proofs (`Decidability/`)
 
 - `OneSymbol.lean`, `OneState.lean`, `NeverLeft.lean` — `(m, 1)`, `(1, n)`,
-  and reducible 2-state machines (`D✓`).
-- `M2N2.lean` (+ `M2N2/Table*`) — `(2, 2)` (`D✓`, default build, 625
+  and reducible 2-state machines (`D`).
+- `M2N2.lean` (+ `M2N2/Table*`) — `(2, 2)` (`D`, default build, 625
   certificates).
 - `M2N3.lean`, `M2N3/Families.lean`, `M2N3Slow.lean`, `M2N3/{Docket/*,Quadratic1,Shift1,Shift2,ZigzagOne,Confined}` —
   `(2, 3)` (`D★`, dedicated target `M2N3`; `M2N3Slow` and docket modules are
   in the default build).
-- `M3N2.lean`, `M3N2/{Families,Routes,ByCore}` — `(3, 2)` (`D✓`, dedicated
+- `M3N2.lean`, `M3N2/{Families,Routes,ByCore}` — `(3, 2)` (`D`, dedicated
   targets `M3N2` and `M3N2Core`).
 - `M4N2/{Core,CheckRoutes,Special,SpecialLabelled,Hard/*,Docket/*}`, `M4N2Free.lean`, `M4N2FreeMore.lean` —
   `(4, 2)` reduction to ≤ 85,809 core orbits (`decidedBy_of_core`) plus
@@ -153,8 +153,8 @@ All imported in `Universality.lean` (default build), each providing
   `haskallcurry`'s `(13, 2)` proof, since the queue's universality is that
   proof.
 - `M2N17.lean` — Our `(2, 17)` 2-tag machine (`R17`).
-- `M3N9.lean` — Kudlek & Rogozhin's `(3, 9)` (`U✓`).
-- `M5N5.lean` — Neary & Woods's `(5, 5)` (`U✓`).
+- `M3N9.lean` — Kudlek & Rogozhin's `(3, 9)` (`U`).
+- `M5N5.lean` — Neary & Woods's `(5, 5)` (`U`).
 
 ---
 

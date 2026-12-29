@@ -54,11 +54,11 @@ exempt sets in `Utmost/Exempt.lean` and finite-state descent in
 
 ## Proved classes
 
-- **`(1, n)` and `(m, 1)` (`D✓`):** Proved for all `n` and `m` in
+- **`(1, n)` and `(m, 1)` (`D`):** Proved for all `n` and `m` in
   `lean/Decidability/OneState.lean` (half-tape response calculus,
   [`one-state.md`](one-state.md)) and `OneSymbol.lean`. `OneState.decide_restrict`
   also decides any state of a larger machine that is never left.
-- **`(2, 2)` (`D✓`):** `Decidability.M2N2.decidedBy` (default build; 625
+- **`(2, 2)` (`D`):** `Decidability.M2N2.decidedBy` (default build; 625
   orbit certificates).
 - **`(2, 3)` (`D★`):** `Decidability.M2N3.decidedBy` (dedicated target
   `lake build M2N3`, 11.5 CPU-h, 71 MB emitted from
@@ -66,7 +66,7 @@ exempt sets in `Utmost/Exempt.lean` and finite-state descent in
   across all 230,599 halting orbits: 139,471 by `Frontier` + `NeverLeft`,
   91,117 by closed set + rank, and 11 by individual Lean theorems
   ([`targets/2x3.md`](targets/2x3.md), [`targets/2x3-docket.md`](targets/2x3-docket.md)).
-- **`(3, 2)` (`D✓`):** `Decidability.M3N2.decidedBy` (`lake build M3N2`, 2
+- **`(3, 2)` (`D`):** `Decidability.M3N2.decidedBy` (`lake build M3N2`, 2
   CPU-h, 5.6 MB emitted from `data/3x2-certs.txt.gz`; re-proves Pavlotskaya
   1978 across 153,929 orbits: 145,667 by 6 families, 8,262 by closed set +
   rank), plus the core-route re-proof `M3N2.ByCore` (`lake build M3N2Core`).

@@ -117,12 +117,17 @@ packs only `src/`, `Cargo.toml`, `README.md`, and `LICENSE`.
 
 ### Frontier table marks (`README.md`)
 
-In the `[2, 14]²` table, `★` marks cells proved for the first time here
-(`D★`, `U★`), `✓` marks previously known machines or claims directly
-Lean-verified here (`D✓`, `C✓`, `U✓`; for `(13, 2)` via its author's proof in
-`lean-upstream/`), `U·` marks cells implied by a Lean-verified universal cell
-via monotonicity, `U` marks literature-only standard UTMs, and `C!` marks
-open cells dominating a `C✓` halting `3x+1` machine.
+In the `[2, 14]²` table a letter gives the status (`D` decidable, `U`
+standard universal, `C` open with a halting `3x+1` machine, `c` open with a
+Collatz-like machine, `?` open otherwise) and a suffix where it came from: `★`
+settled first here, `✓` settled elsewhere since Neary & Woods's 2009 frontier
+and Lean-verified here (for `(13, 2)` via its author's proof in
+`lean-upstream/`), `?` claimed and not yet verified (`D?`, `U?`, for rumors;
+none at present). A bare letter is a cell that hasn't moved since 2009 or
+follows by monotonicity, so the suffixed cells are the frontier's motion since
+2009; `(2, 2)`, `(3, 2)`, `(3, 9)` and `(5, 5)` are Lean-verified but bare for
+that reason. A ★ claims priority, so a result found here that someone else had
+first takes `✓` (as Madison's `3x+1` machines did).
 
 ## Codebase structure and coupling
 
