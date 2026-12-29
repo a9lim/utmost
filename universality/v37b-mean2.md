@@ -271,12 +271,13 @@ Take `c > 0`. A cell is in `R` iff its backward orbit first reaches
 
 - if `h < min ε`, every point has `x ≥ (ε − h)/(2c) > 0`, so the orbit
   never descends: **out**.
-- if `h > C₊ = (X0 + S0 + max β)² + max ε`, the stretch of its parabola
-  with `x ≤ 0`, `|u + β| ≤ √(h − ε)`, is wider than a kick, so the
-  backward walk lands in it, and it does so on the descending side
-  (`u + S0 − 1 > 0`, where backward steps lower `x`). The last point with
-  `x ≥ 1` then has `u > X0 + S0`, so it is right of `X0` or below `A0`:
-  in `L`. **In**.
+- if `h > C₊`, with `C₊` past both `(X0 + S0 + max β)² + max ε` and the
+  level at which the stretch of the parabola with `x ≤ 0`
+  (`|u + β| ≤ √(h − ε)`) is wider than a kick plus the spread of `β`, the
+  backward walk has a point with `x ≤ 0`. Take the last point before the
+  first one: it has `x ≥ 1` and descends (`u + S0 − 1 ≥ x ≥ 1`), so
+  `(u + β)² ≥ h − ε` forces `u > X0 + S0`. Then it is right of `X0` or
+  has `y < −S0 ≤ A0`: in `L`. **In**.
 - the orbits with `h ∈ [min ε, C₊]` are finitely many (`h` runs over a
   lattice of step `1/den`, and an orbit is fixed by cycle, `h` and
   `u mod K`). Each is in or out as a whole, decided by one backward search.
