@@ -544,3 +544,89 @@ every zone's digit and every unit it passed, so the zones' heights count no unit
 them. The number of 1s right of the wall at the crossing is not a measure either (`onesE.py`:
 equal at consecutive crossings in 10 of 27 pairs). `F` only works at wall moments because the
 walk back after a crossing, which moves every zone up, is where it pays.
+
+### 3. What F does around a crossing [ran]
+
+`fwall.py 20000 5` (random starts, span 3-26, any state): at the wall moments (`A` on the top
+cell of a `11`) on either side of a C-crossing outside the closed set, `F` falls strictly in all
+57 cases with a wall moment on both sides; 482 crossings come before the run's first wall
+moment and 778 are followed by the closed set or a halt with no wall moment between.
+`fpairs`-style check (5,000 random starts): over 1,968 consecutive wall-moment pairs `F` never
+rises. So section 5's fact holds off the structured starts too: at wall moments `F` is a
+descent that pays for every crossing, from the first wall moment on.
+
+Step by step it is the shape of the crossing itself that breaks a level. `why7.py` (Farkas
+over one real run, `B:[1]10001010110100001010010010`, right automaton with reach bits) gives a
+certificate that is exactly one period between wall moments: the overflow sweep from the wall
+(steps 26-52), the crossing (50, 51), the walk back and the eat of the one zone (63-66), the
+wall moment at 78, whose class is that of step 26. On the tape `F` goes 4 -> 3 over it, but:
+
+- the sweep clears the zone's digit (`F` -1) and then the old top (cell 25): with nothing above
+  the zone, its height `H` drops 3 -> 0;
+- the frontier steps change nothing;
+- `C0` on the blank sets the new top three cells up: `H` 0 -> 4;
+- the eat moves the zone up a unit: `H` 4 -> 3.
+
+So `F` dips by the whole height at the top's clearing and recovers it at the new top, and the
+unit it really loses is lost at the eat, after the frontier. `phistep.py 150 1 F`: `F` rises at
+144 of 38,684 steps, all `C0` (the new top, and digit sets beside a 1), and is flat at all 48
+exempt steps. Counting the zones left of an `A` head at their post-eat value (`phistep.py ...
+P`) moves the rises onto `A` stepping onto a zone and `A1` handing it to `B` (215 rises), still
+flat at all 48: pending eats are bookkeeping a richer level can do; the dip at the top is not.
+
+**The level that works on paper [hand].** `Phi = F(next wall moment) + [this period crosses
+the top and has not yet]` is non-rising at every step and falls by 1 at the crossing, given the
+two facts above (a period that crosses has `F(W_{i+1}) < F(W_i)`). It is a statement about whole
+periods, not a weighted-automaton level: inside a period it needs what the sweep will clear and
+where it will set the new top.
+
+### 4. What was tried for the three transitions [ran]
+
+- **Reach bits on the right** (`reach.py`; right state = seen, three cells, and `R_i` = the
+  grammar from the `i`-th cell passes the last 1, exact on 5,000 random words). 28 x 51
+  classes, 43 sweep levels, 756 needed. On the transitions of 150 structured runs (923 live, 3
+  frontier) the `F` features of `../counters6/front.py` make 0 of the 3 strict. Since this is
+  restricted to real transitions, the gap is in the features, not in spurious class paths; the
+  Farkas certificate above is the reason.
+- **A count over classes** (`Descent.lean`'s `g`; `scc.py`): `g` exists iff no exempt
+  transition lies on a cycle of the class graph outside the closed set. For every pair tried
+  (left: window 2, window 5, `f6.left_auto`, `front.left_auto`; right: window 3, reach bits),
+  the exempt transitions sit in one giant SCC (1,400 to 5,400 classes). `cyc.py w5 reach 1`
+  prints a shortest cycle (36 steps): a left move pushes a cleared cell out of the right
+  window, the next right move guesses it back as 1, and the class graph runs a parse over the
+  cleared region to the top again. A finite count needs side automata that keep the cleared
+  region exactly across pops, which a window or a reach bit does not.
+  (For the record, `Descent.check` reads every class transition, the closed set's included, and
+  `bridge_spec` wants the marking to depend only on blankness; with `B` = the rank's own automata
+  marked `E && !closed`, `g = 0` on the closed set is fine and `hEB` is a few lines by
+  `classL_congr`, so the Lean side would be cheap if a `g` existed.)
+- **The steppot survey** (`4x2-steppot.md`, 2026-12-29): T10 has a step potential only on side
+  `R` with `c = -1` (margin 2/7), i.e. the number grows. That is the #5 shape (heavy toward the
+  frontier that moves), which bounds nothing here.
+
+### 5. Where T10 stands
+
+Not closed. The rank with the three frontier transitions exempt exists (counters6 section 2);
+`hE` is the statement that a run C-crosses its top outside the closed set finitely often
+(section 2 above), and what is known toward it:
+
+- [ran] at most two such crossings in 20,000 random starts, one in 3,900 all-ones counters
+  with zones, two in 3,000 structured counters;
+- [ran] `F` at wall moments never rises and falls at every crossing (section 3);
+- [hand] walls are permanent: clearing either cell of a `11` needs `C1` with a 0 on its left, so
+  the upper cell can't be cleared and clearing the lower one puts `D` on the upper, which halts.
+
+Two routes look open. (a) A hand proof of the period lemma (`F` non-rising between consecutive
+wall moments, strict over a period that crosses) and of a bound on crossings before the first
+wall moment, then `hE` in Lean in H2's style; the period lemma is where the work is, since a
+period over arbitrary tokens contains eats, climbers and bombs. (b) A level built on `Phi` of
+section 3: features that know, inside a sweep, which zones the sweep will pass and where it sets
+the new top (right side: the reach bits plus the count of passed zones and of units to the
+end), so the top's clearing and the new top cancel inside the sweep. The Farkas certificate of
+`why7.py` is the test: it has to stop being a certificate.
+
+Scripts: `reach.py` (sweep + `F` level + lex level over reach-bit sides), `scc.py`/`cyc.py`
+(exempt transitions inside SCCs; shortest cycle), `why7.py` (Farkas over one run), `phistep.py`
+(`F`, `F` with pending eats, step by step), `fwall.py` (`F` at wall moments around crossings),
+`macro.py` (sweep starts and crossings of one run), `post.py`/`ejunk.py` (the tape at each
+crossing, from the sweep start / from the top wall).
