@@ -211,3 +211,26 @@ For this machine, K = 6, P = 6, blocks `0` `1`, the orbits from step 0 for
 (sweep, 60 s): a rank with both frontiers exempt in 0.3 s, with the right
 alone in 13 s; the left alone leaves 29, none 272. So it joins `hE` on its
 right frontier.
+
+### 7. `1LB---_1LC0RC_0RD0LA_0RC1RB`: no rank yet [ran, hand, open]
+
+The one of the 11 with no exempt rank. Its learnt set is small (16x5) and
+the sweep leaves 40 with the right frontier exempt, 36 with both and larger
+shapes (`--shapes ...,4:2,5:1,3:3,6:1,2:4 --first-conflicts 400000`, 120
+s). Tried without effect: `--splits 8`, plain, `near`/`near2`, mod-3 phase
+and frame patterns (`A:(.*0)?1(...)*[0]`, `A:[0](...)*1`,
+`A:.*011(111)*01*[0].*`), block phases (`A:.*1(001)*[0].*`), right-end
+tests (`A:.*[0]0*1`, `A:.*[0]0*11.*`), the stretch sides `b1`, `b100`,
+`b110`, `b001`, `b011`, `1.3.f` (40 to 898 left), and three orbit closed
+sets (`bclosed.py` + `complete.py`, 122 to 206 patterns, 25x41 to 26x43
+sides, 349 to 365 left) and the clean bouncer's own set (`C:[0]1(101)^k`,
+`B:1(001)^k[0]` with evtc's patterns, 463 left). All its halting runs are
+short (48 steps at most from span 9), and none visits the left frontier.
+
+The leftovers are a garbage-eating zigzag next to the right end: `A:1^a[0]0^b1`
+-> `B:1^(a-1)[1]10^b1` -> `C:1^(a-1)0[1]0^b1` -> `A:1^(a-1)[0]0^(b+1)1`,
+which eats the run of `1`s one cell every three steps, two turns a cycle.
+`3·(1s left of the head) + head + (1s right of it)` falls at each of the
+three steps, but it rises on a right sweep over the `110` blocks the left
+sweep writes (`D1 -> 1RB`, `B1 -> 0RC`), so it cannot sit above the sweep
+levels; what the rank lacks is a garbage measure that the sweeps leave alone.
