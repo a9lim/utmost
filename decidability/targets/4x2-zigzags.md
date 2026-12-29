@@ -11,9 +11,14 @@ The zigzags lane, family 6 of `4x2-triage.md` (the holes outside the `hE` group)
 Marks: [ran] measured, [hand] by inspection or argument, [read], [lean], [open], [dead].
 Probe scripts: `../docket4x2/zigzags/` (cited below as `zz/`).
 
+## Status
+
+No batch: none of the three is closed. T23 is reduced to one invariant (§5); T22 and T13
+have the same kind of lexicographic measure but no length bound yet (§6, §7).
+
 ## Collatz watch
 
-None seen so far.
+None seen: all three halt, enter `Q` or a clean bouncer, or (T23) escape right.
 
 ## 1. T23 `1LB---_1LC0RC_0RD0LA_0RC1RB`: the cycle in cells [hand, ran]
 
