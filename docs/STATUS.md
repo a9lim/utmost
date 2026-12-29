@@ -430,9 +430,14 @@ By group (`4x2-holes-groups.tsv`) they are N 26, AT 39, A 12 and T 11.
      learnt set ranks with the right frontier exempt: T2, T9, T19, T20, T24.
      Whether each learnt set holds the long cyclers is unchecked.
   3. A drifting bouncer, T14, that the learnt set holds in some phases.
-  4. Binary counters: T10 `0LA1LB_0RC1RB_1LA0RD_0RB---`, which now has a
-     hand closed set of 28 patterns and 109 transitions left at the header
-     turn on garbage; T15; T21.
+  4. Binary counters ([`4x2-counters3.md`](../decidability/targets/4x2-counters3.md)):
+     T10 `0LA1LB_0RC1RB_1LA0RD_0RB---`, T21 `1LB---_0RC0LD_0RD1RC_1LA0LB`,
+     T15. T10's hand closed set holds (5,000 starts); T21's, eight patterns
+     written by hand, cuts its plain rank's leftovers from 294–836 to 17. On
+     both, what blocks a counter level is an overflow off the right edge
+     outside the closed set, and it happens at most once per run (after it,
+     a new header forms first). The level above the counter that would pay
+     for it isn't built.
   5. Seven crawlers whose leftovers sit at one right-end word (T1, T4, T5,
      T8, T17, T18, T27) ([`4x2-crawlers.md`](../decidability/targets/4x2-crawlers.md)).
      All are bouncers whose passes crawl, rewriting the tape between a
