@@ -237,6 +237,23 @@ shocks per period in the continuum; whether the discrete, injective version
 can keep making walls is what a signal-machine construction would need.
 **[open]**
 
+**[ran]** Domains and one-defect probes (`scripts/v37b/domains.py`,
+`walls.py`). A domain here is a cyclic word of `B` groups (`B` a multiple of
+`P`, mean 2) that is its own image at the same phases. On the programs of
+period 4 with growing runs there are 1 to 5 domains of 4 groups and 2 to 35
+of 8 (`2 2 2 2` has 35, `1 1 3 3` 9, `0 1 6 1` 2). Two domains placed side
+by side with continuing phases are again a fixed point, every time
+(516 to 708 pairs per program, all `cycle` at generation 1): a wall between
+in-place domains is static, since the emission is concatenative. One charge
+added to or taken from a domain (10 copies, every position) halts on every
+non-constant program tried (`1 1 3 3`, `0 0 4 4`, `1 2 1 4`, `0 1 6 1`, 457
+cases); on `2 2 2 2` a missing charge runs and grows with a fixed number of
+defects, as the counting argument says. So at period 4 a domain carries no
+signal at all: a defect in it is a halt, and the only motion is the linear
+growth at the ends of the runs above. A signal-machine construction would
+need larger periods, where domains with moving defects might exist; I have
+not found one.
+
 ## 6. The same test on the four `(7, 3)` systems **[hand, ran]**
 
 `N0`, `M1`, `N1`, `M0` (`7x3-variants.md` section 1) have the same shape: a
