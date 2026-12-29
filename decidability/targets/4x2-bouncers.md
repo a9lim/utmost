@@ -89,3 +89,47 @@ ctl set and from 832 to 322 over the learnt one, but finds no rank there,
 nor with the side automata refined by `.*1[0]1.*`, `.*11[0]11.*`. So
 sweeps were not the whole obstacle on that machine; the catch-all classes
 still need a termination measure for the turns on garbage.
+
+### 3. A sweep rank is a rank: the frontier level [hand, ran, kernel]
+
+No new Lean is needed: a sweep rank becomes an ordinary rank (one that
+`Rank.check` passes, so `machineDecidedBy_of_rank` and the class run take it
+as they are) by appending one fixed level, `rank::frontier_level`.
+
+Dimension 3. A half-tape is read from its far end into `(1, seen, ext)`
+(`seen`: a nonblank cell has been read; `ext`: the cells up to the last
+nonblank), by `M1` on a nonblank cell, `M0` on a blank (rows are the new
+coordinates):
+
+    M1 = [1 0 0; 1 0 0; 1 0 1]    one' = one, seen' = one, ext' = ext + one
+    M0 = [1 0 0; 0 1 0; 0 1 1]    one' = one, seen' = seen, ext' = ext + seen
+
+`aR b x = M0` only when `x = 0` and `b = 0`, else `M1`: a side state `b != 0`
+means the half beyond is not blank, so `seen = one` there and `M1` is right
+for a blank too. `aL` is the transpose (row vectors). A class whose step
+moves right has `W` with row 0 equal to `(1, 0, 1)`, or `(0, 1, 1)` when
+`s = 0` and `b = 0`, and the rest zero: its value is `ext(s :: right)`. A
+class that moves left has the mirror image in column 0; halting classes are
+zero. On a step that moves right from a non-frontier class into a class that
+moves right (or halts), row 0 of `W_src · AR[b', x]` is `[2, 0, 1]` against
+`(1, 0, 1)` for the target, or `[1, 1, 1]` against `(0, 1, 1)` when `x = 0`
+and `b' = 0`: entrywise at least and larger at `(0, 0)`, so strict; the left
+moves are the mirror image. Blank invariance (`l0 · aL 0 0 = l0`,
+`aR 0 0 · r0 = r0`) holds since `M0` fixes `e0`, and every `(0, 0)` entry is
+1. So on a sweep transition where every earlier level is weak this level is
+strict, and on every other transition an earlier level is.
+
+`search_sweep` appends it when no needed transition is left and then asserts
+`rank::check` (the strict one) on the whole list.
+
+First result: `0LB---_1LC0RD_1RB1LA_1RB0RD` (N, a bouncer by the survey),
+learnt closed set (23 x 58 side states), 14 levels from the sweep search
+and the frontier level, 9 s. Emitted with `--lean` and checked by `lake env
+lean` in 37 s; `SweepTest_decided` rests on `[propext, Quot.sound]`.
+
+Over the 53 bouncers at 20 s each with the learnt closed set (the Mac, 4 at
+once): that one rank; the closest misses leave 1 to 6 needed transitions
+(`1LB---_1RC0RC_1LD0RB_1LA0LB`, `0LA1LB_1RC0LC_0LA0RD_1RB---`,
+`1LB---_0LC0RC_0RD0LA_1RB1RC`, `1LB---_0RC0LC_0LA0RD_1RB0LD`, ...). The
+same search at 60 s over all 210 holes runs on jobe (`~/scratch/bouncers`,
+`log-s60.tsv`, certificates in `certs-s60.txt`).
