@@ -26,3 +26,53 @@ Marks: [ran] measured, [hand] by inspection or argument, [read], [lean],
 (none met yet)
 
 ## Log
+
+(Coordinator, mid-lane: the A-sides lane's `--sweep` ranks 43 of the 55 A/AT
+holes with a frontier exempt (`4x2-aside2.md` §6, `../data/4x2-aside-exempt.tsv`),
+most with counter-like visit growth, so a `hE` method for counters is worth up to
+~35 holes. Steering this lane toward the counters, H5 first.)
+
+### 1. Blind refinement does nothing; what the six look like [ran]
+
+Scratch tools: `sim.py`, `tr.py` (trace; `R`/`L` modes print the tape at frontier
+visits), `rl.py` (run lengths at visits), `turns.py`, `bat.py` (a battery of
+`--refine` patterns, 4 in parallel), `sides.py`/`autos.py` (side automata for
+`UTMOST_RANK_SIDES`), `absg3.py`/`obsg.py` (positive-cycle checks of a candidate
+potential over abstract or observed class graphs), `rise.c`.
+
+- Plain `--sweep` over the learnt closed set: M3' 38 transitions left (5x3 sides,
+  17 marked), M4' 11 (4x1), M5' 11 (3x1), H2 5, H5 8, H6 5 (all three 1x1, closed
+  set empty: they halt from every configuration).
+- Digit patterns on H5 (`(1.)*`, `(.1)*`, `(10|1)*`, `(01|1)*`, `(0|1)*`,
+  `(1|01)*`, either side; 20 s): no rank. Regular-part patterns on M4'
+  (`(011)*`, `(110)*`, `(101)*`, `(011)*1*`, `.*110110`, `.*011011`, products): no
+  rank. [dead as blind tries]
+
+**H5 is a binary counter with fuel** [ran, hand]. Run lengths at the right
+frontier from `C:(110)^8 111[1]`, odd visits (visits come in pairs 3 steps apart,
+the tape one cell longer each time):
+`...1.1.3.4.6.11.17`, `...6.10.1.18`, `...5.1.12.19`, `...5.1.11.1.20`,
+`...3.3.1.7.13.21`, ... A digit is a run; a `.1.` after it marks the digit set.
+The counter counts up, one increment per pair of visits, the last run growing by
+one each time; at overflow a new digit is made from one `110` of the fuel
+`(110)*` on the left, which is used up from the right; with no fuel left the run
+halts at the left end. Digit runs grow (`1,1,3,4,6,10,18,34`: `2 + 2^k`).
+
+**M4' (`0LA1LB_..._1LB---`) is a defect carrier** [ran, hand]. The left scan
+(`A0 0LA`, `A1 1LB`, `B1 1LA`) changes nothing and keeps the parity of the 1s
+passed; it turns at the first 0 with an odd count (`B0`), i.e. left of the first
+odd run from the right end. An odd run of 3 or more gives one cell to its left
+neighbour and the scan goes on (a cascade); a lone 1 is carried by the right
+sweep (`B0 1RC`, `C1 0RB`, the zigzag `B1 A0 A1`) through the even runs, which
+shift one cell left, to the right end, where `B` on the blank writes `111` and
+absorbs it. A sweep that meets `00` with a `1` after it halts (`D1`).
+The number of odd runs strictly falls from each `B:.*[0]` visit to the next,
+after the first (1,084 consecutive pairs from 3,000 random starts of up to 20
+cells, no exception; on M5' 62 of 1,343 pairs fail). Its rise along a run is
+bounded (at most 4 over 200,000 random starts, up to 60 cells; 6 on M5').
+But "odd runs plus a class correction" has positive cycles in the class graph
+over run-parity side automata (`par`, parity of the last two runs, last k runs,
+with windows of 1-2 cells), abstract and observed from real runs alike: the
+right sweep through a long run of 1s oscillates with a period the classes don't
+resolve. utmost with those sides (`UTMOST_RANK_SIDES`): 14-53 left. [dead in that
+form]
