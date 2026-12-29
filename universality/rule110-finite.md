@@ -1,0 +1,223 @@
+# Rule 110: do finitely many clean gliders collide only finitely often?
+
+Started 2026-12-29. Lane: the map lane's conditional theorem
+([`rule110-map.md`](rule110-map.md) §4) turns on a *clean
+finite-interaction lemma*: finitely many catalog gliders on ether, with a
+null front and no gun, collide only finitely often. If it holds, `eventD`
+is decidable on such rows, so `R110.Universal R110.eventD` would need a
+non-clean object (a bound state such as Cook's gun) or a lit front. This
+lane tries to prove the lemma, refute it, or find the exact collision
+family that blocks the argument. Background: the wall lane's two-glider
+catalog ([`rule110-wall.md`](rule110-wall.md) §3, §8), the swap lane's
+world-line catalog (`scripts/rule110/swap/st.py`, `catalog.py`), the
+supply lane's cascade model ([`rule110-supply.md`](rule110-supply.md)),
+and the literature lane's `H` and `Bhat`
+([`rule110-literature.md`](rule110-literature.md)).
+
+Scripts: [`scripts/rule110/finite/`](scripts/rule110/finite/).
+Marks: **[ran]**, **[hand]**, **[read]**, **[open]**, **[dead]**.
+
+## Where it stands (2026-12-29)
+
+**The statement.** A *model* is a set `T` of glider types with the
+catalogued two-body classes among them. A configuration is a null front,
+ether holding finitely many objects (type in `T`, world-line offset), and
+`W` (`A + W -> W`, `D + W -> F W`). An evolution is *clean in `T`* while
+every event is an isolated collision of two adjacent approaching objects
+whose outcome is the catalogued class and whose products are all in `T`.
+**Lemma(T):** every evolution that stays clean in `T` has finitely many
+events. A product outside `T`, a three-body meeting or an uncatalogued
+outcome is an exit, detectable when it happens.
+
+**Proved for T1 [ran, exact certificate].** T1 = `A B Bbar Bhat C1 C2 C3
+D1 D2 E1..E16 Ebar F G1 G2 G4 G6 G7 H` (33 types, all approaching pairs
+catalogued, 791 rules). A two-body potential `Psi = sum e(type) + sum over
+ordered pairs w(left type, right type)` with rational weights drops by at
+least 1 at every event in every context (checked exactly, `lp3.py`), so a
+row of `n` objects that stays clean in T1 has at most about `65 n^2`
+events. So `eventD` is decidable on such rows, and any reduction showing
+`R110.Universal eventD` has to produce rows that leave clean-T1: a
+three-body event, a compound product, or a type such as `G3`, `G5`,
+`E17`.
+
+**Beyond T1 it is open, and the obstruction is exact.** 45% of
+catalogued classes give a compound product (compact `A`/`B` trains,
+adjacent `C`s, `Ebar` pairs), so no finite `T` closed under the catalog
+has turned up; and once compounds or `G5` are in, no additive potential
+of order 2 or 3 exists (LP certificates). The smallest certificate is an
+`A` pump: nine rules that restore every catalyst and net-produce `8 A + B`
+at the level of types. In the dilute (signal-machine) model, `Ebar + B ->
+B B B Ebar A A` gives exponential cascades, so no potential of any order
+exists there and finiteness would need a well-founded order (matrix
+interpretations, RPO) on the string rewriting system the catalog defines.
+That system has loops in the dilute and compound models; the shortest one
+(`C1 D2 Bbar`) is not realised in Rule 110 at any phase. Restored
+right-to-left reflectors exist among compounds (five), but no cavity built
+from them closes. No two-body collision of catalogued types makes a gun.
+No counterexample to the lemma has been found.
+
+## Log (appended as work proceeds)
+
+- Read `rule110-map.md` (whole), `rule110-wall.md` (whole),
+  `rule110-supply.md` (whole), the swap lane's `st.py`, `catalog.py`,
+  `lib2.py` and its `A + X` tables, the supply lane's `cascade.py`, the
+  literature lane's `H`/`Bhat` entries and the program lane's
+  `C`-displacement entry.
+- **A complete two-body catalog over the clean base set [ran]**
+  (`finite/fullcat.py`, 5 s). Base set: `A D1 D2 C1 C2 C3 F H E1 E2 E3 E4
+  E5 Ebar G1 B Bbar Bhat` (Cook's catalog, the literature lane's `H` and
+  `Bhat`, `E^n` to 5). Every approaching ordered pair (131 pairs), every
+  collision class (727 classes; each pair has exactly `|det|/14` classes,
+  Cook's cross-product count, checked by `finite/coverage.py` for all 431
+  pairs in the three catalogs below). Earlier catalogs skipped `A + D`
+  chases: `A + D1 -> C2` and `A + D2 -> D1`, one class each.
+- **The catalog is not closed under its own products [ran]**
+  (`finite/kinds.py`). Of the 727 classes, 287 give only base gliders
+  ("strict"), 331 give a compact same-speed train among the products
+  (`A_w12` two `A`s too close to resolve, `B_w10` three `B`s, `A_w4` three
+  `A`s, ...), 85 give other compounds (adjacent `C`s, `Ebar` pairs,
+  `Bbar`-family objects of new widths), 24 are unsettled. So "every
+  collision isolated, two-body, products from the catalog" fails to be a
+  closed model on the first collision in 45% of classes; the statement has
+  to say what happens to compounds.
+- **No gun from a two-body collision [ran]** (`finite/unsettled.py`,
+  `track.py`). The 24 unsettled classes, rerun to 10,000 steps: some
+  settle into base gliders; the rest leave one unidentified object moving
+  at exactly `-1/2` (a `B`-family compound with a period outside Cook's
+  list) or two `Ebar`s 28 cells apart. No list grows, so no class makes a
+  gun. Cook's gun needs three bodies (`D1 + C1 + Ebar`, wall lane §4).
+- **Three models, made exact [hand].** A configuration is ether with
+  finitely many instances (type, world-line offset), a null front on the
+  left (nothing enters; left-movers leave for ever) and `W` on the right
+  (`A + W -> W`, `D + W -> F + W`, `W` restored; parked `C`s stay put).
+  1. *Strict*: types are base gliders and the `E^n`, `G^n` families; an
+     evolution is clean while every collision is a catalogued two-body
+     class whose products are all base gliders. A compound product ends
+     the model.
+  2. *Dilute* (a signal machine): as strict, but a compact `A`- or
+     `B`-train product is split into its members, each then colliding on
+     its own. A well-defined idealization, unfaithful exactly where trains
+     are compact.
+  3. *Compound*: every product is an object in its own right, compound
+     trains included, with its own catalog. Faithful to Rule 110 as long as
+     objects meet two at a time; its type set is open-ended.
+  The map lane's lemma is model 3. The conditional theorem needs the model
+  the encoding's rows actually stay in, so model 1 alone covers a thin set
+  of rows.
+- **Linear energies fail in every model [ran]** (`finite/lp.py`). An
+  energy `e >= 0` per type that every non-crossing rule lowers by 1
+  (crossings paid by the inversion count) doesn't exist. Strict model,
+  Farkas certificate `C1 + F -> Ebar C2` with `C2 + Ebar -> F C1`: a
+  left-mover flipping a row of `C`s as it passes, which a type-level
+  energy can't tell from a cycle. Dilute model: `Ebar + B -> B^3 Ebar A^2`
+  (a `B` multiplier with the `Ebar` restored) plus `E^n` charging.
+- **A two-body potential for the strict base model [ran, LP]**
+  (`finite/lp2.py`). `Psi = sum e(type g) + sum over ordered pairs (g left
+  of h) w(type g, type h)`, `e, w >= 0`, `W` a glider fixed at the right
+  end. A collision lowers `Psi` by 1 in every context iff no third type on
+  either side gains pair weight and the collision's own terms drop by 1
+  (constraints listed in the script). Feasible over the 25 base types (268
+  strict rules), so **every strict-clean evolution among the base types
+  has finitely many collisions**; still feasible with `E6`-`E16`, `G2`,
+  `G4`, `G6`, `G7` added. Infeasible with `G5` (or `G3` beside the `E`s).
+  `G5` (width 0, from `G1 + Bbar` or `G4 + B`) is absorbed whole by every
+  `E^n`, `Ebar`, `F`, `H`, `D1` and `A` in some classes, and its
+  certificate is a mixture of cheap absorptions with spectator terms, so
+  it reads as the potential being too coarse rather than an engine.
+  Dilute model: infeasible, because the multiplier forces `w(Z, B) = 0` for
+  every `Z`, and then `Ebar + B` can't pay.
+- **The multiplier is an artifact of the dilute model [ran]**
+  (`finite/compounds.py`, the ten most frequent compounds catalogued
+  against the base set, 2 s). A compact `B^3` meeting an `Ebar` is not
+  three `B`s in a row: `Ebar + B_w10 -> B Bbar Ebar A A` (both classes), and
+  compact `B^2` destroys the `Ebar` (`B G1 F A^3`). Real chemistry still
+  multiplies (`B^3` in, `B`, `Bbar` and `A^2` out), but by its own rules.
+- **Restored right-to-left reflectors exist among compounds [ran]**
+  (`finite/reflectors.py`). Among base gliders the only collision that
+  turns a right-mover back and keeps its partner is `W`'s `D -> F`. With
+  compounds there are five:
+  `A_w10n11 + F (2,2) -> Bbar_w10n19 F` (compact `A^4` bounced as one
+  `Bbar`-family glider), `A_w12n13 + Ebar (1,8) -> B_w2n8 Ebar A_w10n11`,
+  `D2 + B_w10n7 -> B_w10n7 Ebar A_w12n17`, `D1 + Bbar_w8n25 -> Bbar_w8n25 F
+  A^4`, `D2 + G1 (1,57) -> B B^2 G1 C2 A`. Restored left-to-right
+  reflectors are common (`Ebar`, `F`, `E1`, `H`, `C2`, `G1` reflect `B`s,
+  `G^n`, `Bbar`-family objects). So "`W` is the only free mirror", the
+  natural route to the lemma, is false in the compound model.
+- **The cavities those reflectors suggest don't close [ran + hand].**
+  Same-speed pairs (periodic cavities): at speed 0 and `1/5` there is no
+  right-to-left catalyst; at `-1/2` reflected signals can't catch the left
+  catalyst; at `-1/3` the `G1`'s reflected `B`s are absorbed by the left
+  `G1`; at `-4/15` the `Ebar`'s reflected `B^2` destroys the left `Ebar`; at
+  `-1/9` no `F` reflects `Bbar_w10n19` and survives. Growing cavities: `G1`
+  (left) with `F` (right) is the one pairing whose types match, and it
+  breaks at the return: `G1 + Bbar_w10n19 -> G1 A^3 A`, and `A_w4n12 + F`
+  destroys the `F` in every class. Shrinking cavities close in finitely
+  many bounces. Leaks going inward (the single `A` from `Ebar +
+  Bbar_w10n19 -> B G1 Ebar A`) kill the far catalyst.
+- **The strict-model theorem, checked exactly [ran]** (`finite/lp3.py`, a
+  few seconds). Same potential as `lp2.py`, with `W`'s terms folded into the
+  term they always ride with (sound: `W` is once, at the right end, in every
+  configuration), the LP solution rationalised (denominators `<= 10^4`) and
+  every row re-checked in exact arithmetic. Verified for the 290 strict rules
+  of the base catalog, and for **T1** = `A B Bbar Bhat C1 C2 C3 D1 D2
+  E1..E16 Ebar F G1 G2 G4 G6 G7 H` (33 types, 791 rules; every approaching
+  pair of T1 is catalogued, checked). Weights are at most `912/7`, so a
+  configuration of `n` objects has at most about `65 n^2` events while it
+  stays strict-clean in T1. `G5` breaks it (infeasible with `G5` alone
+  added), and so does `G3` beside `E10`-`E16`.
+- **No lexicographic two-body ranking either [ran]** (`finite/lex.py`).
+  Rank the rules a potential can make strict while keeping all others
+  non-increasing, remove them, repeat. Strict model with every family type
+  (1,042 rules): 203 ranked, then a neutral core of 839. Compound model
+  (base + the ten compounds, 1,066 rules): 352 ranked, neutral core 714.
+- **Single compounds [ran].** Base types plus one compound (rules whose
+  inputs and products all lie in the set): `A_w12n21` or `A_w4n12` keep a
+  two-body potential; each of the other eight (`A_w10n11 A_w12n13
+  A_w12n17 B_w10n7 B_w12n6 B_w2n8 Bbar_w10n19 Bbar_w8n25`) kills it.
+- **The smallest certificate is an `A` pump [ran + hand].** Base +
+  `B_w2n8` (compact `BB`): 11 rows. Nine rules with `H` as right
+  spectator, in proportions 3,2,2,1,1,1,1,1,1,
+  `D2 + G1 (1,57) -> B BB G1 C2 A`, `C1 + E1 -> C2 D2 A`, `C2 + BB -> E1`,
+  `C2 + B -> D1`, `F + BB -> D1 A`, `D1 + B -> E1`, `D1 + E1 -> G1 A`,
+  `C2 + G1 (4,1) -> Ebar C1 D2 A`, `C2 + Ebar -> F C1`,
+  restore every catalyst (`D2 G1 C1 C2 E1 D1 F Ebar BB`) and net-produce
+  `8 A + B`: a type-level perpetual motion. `H + G1 -> B G1 Ebar Ebar C2`
+  (two `Ebar`s every `A` on its left must cross) turns the free `A`s into
+  owed crossings. **Order 3 doesn't help [ran]**: the three-body LP on the
+  same set (7,619 weights, 328,347 rows, 4 CPU-minutes) is infeasible.
+- **Why potentials have to fail in the dilute model [hand].** In
+  `Ebar + B -> B B B Ebar A A` (both classes) the spectator rows for any
+  additive potential of any order `k` force every weight with an `A` or a
+  `B` in a spectator-free slot to zero (`3u(..B..) + 2u(..A..) <= u(..B..)`),
+  by induction down to order 1, and then the own term is `2e(A) + 2e(B) >=
+  0`. Underneath: a potential of order `k` bounds events by `O(n^k)`, and
+  the dilute model has exponential cascades (one `B` through `k` `Ebar`s
+  leaves as `3^k`). So a finiteness proof there has to be a well-founded
+  order, not a potential.
+- **The models as string rewriting systems [hand]** (`finite/srs.py`). A
+  configuration read left to right is a word over the types with `W` last;
+  an event rewrites an adjacent approaching pair `x y -> P`, one rule per
+  catalogued class. This type-level system over-approximates the real one
+  (it lets any class and any order of events happen), so its termination
+  implies the lemma for the model; the potentials above are polynomial
+  interpretations of it. Matrix interpretations, RPO/KBO and dependency
+  pairs (TTT2, AProVE, Matchbox; none installed here) prove termination
+  with exponential derivations, so they're the tools that could go past
+  T1. **[open]**
+- **Type-level loops [ran]** (`finite/loops.py`, under a second each). A
+  loop `u ->+ s u t` from seeds of length `<= 3` (words up to 12, depth
+  12): none in the strict model with families; two in the dilute model;
+  seven in the compound model (for example `C1 F F ->+ BB C1 F F C2 C1` in
+  11 events). None among the pump's letters (seeds to length 5, words to
+  14, depth 16).
+- **The shortest loop isn't realised [ran]** (`finite/bouncer.py`, 2 s).
+  Dilute loop `C1 D2 Bbar -> C1 B G1 F AAA -> C2 G1 F AAA -> Ebar C1 D2 A F
+  AAA -> Ebar C1 D2 Bbar C2 AAA` needs `D2 + Bbar` in one of three
+  classes, `C2 + G1` in class `(4,1)` (1 of 7) and `A + F` in class
+  `(2,26)` (1 of 6); the only free parameter after the first class is
+  where `C1` sits on the `B`'s world-line, which steps the `C2 + G1` class.
+  Every choice (3 classes, `C1` at up to 62 offsets along the line, every
+  `C2 + G1` class among them) runs in Rule 110 to a handful of gliders by
+  step 4,000, with no second cycle; most are quiet by step 1,500. **[dead]**
+  The class sequence a type-level loop needs is a statement about phases
+  and distances, and here geometry refuses it.
