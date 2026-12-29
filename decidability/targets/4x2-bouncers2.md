@@ -206,3 +206,70 @@ turn cell is consumed and the images of the remaining blocks have the same
 length. [hand] The measure is the length of `Z` after the maximal `(101)`
 prefix (trailing blanks trimmed). With `Z` empty the tape is `(101)^n` and
 stays in that family.
+
+[read] From main (the narrow-exemption survey lane), the narrowest
+exemptions that still rank over the same closed sets: M3 `B:.*10110[0]` (9
+levels), M2 `B:[0]1.*` (35, plain), M1 `B:[0]10010.*` (10), M6
+`B:.*00101[0]` (30), M4 `A:.*10100[0]` (13), M5 `B:.*00101[0]` (29). A
+narrower exemption shrinks the statement of `hE` but not its proof: the
+exempt visit recurs once a bounce, so a proof still follows the run through
+bounces with a measure, and the other frontier visits it passes through are
+then cheap. The proofs here keep the whole frontier exempt.
+
+### 4.1 Correction: the measure [ran]
+
+The trimmed length of `Z` alone does not fall: `(101)^n 011 -> (101)^(n+1)
+11` keeps it at 2 (the sweep that runs to the end of the tape writes its turn
+1 past the last 1). What falls is, writing the tape as `(101)^n w` with `w`
+not starting with `101`,
+
+    psi w = 2 * (cells of w up to its last 1) + (first cell of w)
+
+checked on every `w` of length <= 12 and `n <= 2` (scratch `m4model.py`, no
+failure). Cases: `w = 0 Z` leaves `Z` (one cell fewer); `w = 1 1 v` leaves
+`0 Y` with `len1 Y <= len1 v + 1` (the first cell goes from 1 to 0, the
+length grows by at most one); `w = 1 0 0 v` never comes back (a halt or the
+run off); `w` blank is in the closed set.
+
+### 4.2 The bounce in the machine's own orientation [hand, ran]
+
+Frontier on the right, the tape to its left read nearest first. `B` at the
+frontier writes 1, and the left sweep is a two-mode transducer: `C` at a
+block start (reads 1: on to `D`; reads 0: the turn), `D` in a block with a 0
+pending behind it (reads 0: the pending cell becomes 1 by a three-step
+`D B C` wiggle; reads 1: the block closes by `D A B`). So `1 0^k 1 -> 1^k 0
+1` in place, and `D` reading blanks forever is the run off, `Dl [] (0 ::
+1^j ++ P acc)`, which is in the closed set for every `j` and `acc`: the
+right classes of the cells behind the sweep stay in a 10-class set `T`
+closed under reading `1` and `01` (`inT_step`, one `decide`).
+
+The sweep back reads the rewritten cells in units aligned with the blocks,
+`0 1` for `k = 0` and `0 1 1` for `k = 1` (the second a seven-step wiggle
+through `A`), and three 1s halt (`A` reads 1). It passes two frontier visits
+(`D`, then for `k_1 = 1` also an `A` and a `B`) before the `B` visit the
+macro stops at; the run is followed through them, since `G` only asks for a
+halt or the closed set. The macro was checked against simulation on 6,000
+random tapes (`m4check.py`: the macro's tape is the first or second `B`
+visit; `none` exactly when the run halts or runs off).
+
+### 4.3 Lean [lean]
+
+`lean/Decidability/M4N2/Bouncers/B4.lean`, in `BouncersBatch`; `decided` on
+`[propext, Quot.sound]`. `lake build BouncersBatch` (B1 and B4): 18 jobs,
+35 s, 6.5 GB peak (the rank check of B4's 16 levels over 46 x 18). Parts:
+
+- `rsweep`/`lsweep`: the two sweeps by structural recursion, continuation
+  style, with the bounce as the function `bn` (mode, blocks behind, tape
+  ahead) and `lsw`;
+- `esc_marked`: the run off, by the class set `T`;
+- `bn_out`: what a bounce leaves after the blocks behind it, `L acc ++ 1 0
+  Y` with `len1 Y <= len1 u + m + 1`, and that no bounce comes back from a
+  mode above 2;
+- `bf_main`: strong induction on `psi`, generalized over the prefix
+  `(101)^n` (`bn_pre` passes it); `bf_blank`: `(101)^n` is in the closed
+  set (left classes {0, 5, 20}).
+- `af`, `cf`, `df`: one or three steps to `B` at the frontier.
+
+Pitfall met: `lsw (k + 2) acc R` does not reduce to `none` until `acc` is
+split (the match splits on `acc` first), so the impossible case needs both
+`[]` and `_ :: _`.

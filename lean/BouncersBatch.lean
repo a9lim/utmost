@@ -1,4 +1,5 @@
 import Decidability.M4N2.Bouncers.B1
+import Decidability.M4N2.Bouncers.B4
 
 /-!
 Root of the Lake target `BouncersBatch`: N holes of `(4, 2)` that bounce off one frontier and eat
@@ -7,8 +8,12 @@ and a hand proof that every frontier configuration halts or enters the closed se
 (`decidability/targets/4x2-bouncers2.md`).
 - B1, `0LA1LB_1RC0LC_0LA0RD_1RB---`: a bounce is a rewrite of the gaps between the 1s, no bounce
   adds a `11`, and the cells up to the first `11` fall (section 1).
+- B4, `0LB---_1LC0RD_1RB0LD_1RB0RA`: a bounce rewrites blocks `1 0^k 1` to `1^k 0 1` and adds a
+  block `1 0 1` at the frontier; past the blocks `1 0 1`, twice the cells up to the last 1 plus
+  the first cell falls (section 4).
 The modules are in the repository, under `Decidability/M4N2/Bouncers/`; their theorems are listed
 in `decidability/data/4x2-bouncers-proved.tsv`.
 -/
 
 #print axioms Decidability.M4N2.Bouncers.B1.decided
+#print axioms Decidability.M4N2.Bouncers.B4.decided
