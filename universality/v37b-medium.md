@@ -155,3 +155,58 @@ don't contract and this argument says nothing) and `P = (2^j − 1)·2^k` at
 `16·2^k`; `μ = 50/7` at `P = 7·2^k`, register `64·2^k`). Of the brief's
 three places, `P = 8, σ = 48` (`μ = 6`) and `P = 12, σ = 40` (`μ = 10/3`)
 are finite cases, and `P = 6, σ = 52` (`μ = 26/3`) is not.
+
+## 4. The irrational sizes: a one-slope lattice map **[hand; heuristic where marked]**
+
+What sections 1 to 3 add up to. Every group of the stream is a corner
+`(x, y) = (k, A(k))` of the staircase, and its children are the corners
+`(D(k − 1) + j, S0 + k − 1)`, `D(k − 1) = X0 + Q(k − 1) − y + a_k`. So the
+stream is a tree of `Φ`-orbits with branching, and a group's content is its
+`j` (only the first child has an `s`) and the left context `L`. Nothing else
+crosses between lineages: a block passes to everything on its right only its
+sizes, which evolve by the block's own size map
+`(X, S) ↦ (Q_p(X) − S, X)` driven by the phase `p` it is read at. A row of
+blocks is a row of transducers in series, each with a state in `Z²` and the
+outgoing carry `X mod P`.
+
+When `λ` is irrational and `P ∤ σ`, that state is not finite: the residue of
+a block's size `d` generations on depends on its size to a modulus `P'^d`,
+`P' = P/gcd(σ, P)`, the digit structure of rational-base numeration and of
+Mahler's `3/2` problem. Halting then asks whether some lineage's digits ever
+put a first child on a dead entry, or an excitation on a small one. Two
+consequences, the first proved, the second heuristic:
+
+- **[hand]** No construction there can be checked by a finite state of the
+  kind in section 3; any proof has to control the digits of a one-slope map
+  (the same linear part `[[μ, −1], [1, 0]]` everywhere, translations by
+  residue). Conway-type universality of Collatz-like maps uses a different
+  slope on each residue class; I know of no mechanism for one slope.
+- **[heuristic]** If the digits are equidistributed, a dead or small entry is
+  met at a positive rate in every generation and almost every run halts.
+  Runs that never halt need digits that avoid a set for ever, which is the
+  shape of Mahler's `Z`-numbers, whose existence is open. On the other side,
+  a program whose small entries are never met by the medium is immortal and
+  halts only by collisions, which section 2 makes rare. Neither regime looks
+  like a computer, and deciding either looks as hard as Mahler-type
+  questions. (`dead_survival.py`: with one dead entry, runs from random
+  words of up to 30 groups survive 5,000 groups in none of 62 sampled
+  programs at `P = 3, 5, 6, 7, 10` with irrational `λ`, but also in only 1 of
+  34 at the finite sizes, so random words don't separate the classes.)
+
+## 5. What is left: mean 2 **[hand]**
+
+The arguments above use expansion (`λ > 1`): windows contract, units
+separate, collisions are early. At `μ = 2` (`P = 2^k`, `σ = 2P`, register
+`4P`) none of that holds. The vacuum on entries `2` has every `b = 1`, each
+group has one child, units keep their distances, and information moves at
+bounded speeds through the runs of `b = 0`. The carry is finite (`P | σ`).
+So at `μ = 2` `V37b` is a one-way, cellular-automaton-like system on finitely
+many states, with cells inserted at holes (`b = 2`) and removed at doubles
+(`b = 0`), a periodic background (the program), and a queue that grows by
+`δ = X − S` a generation (`δ` itself moves by bounded kicks, so growth is at
+most quadratic; with `δ = 0` throughout the length is bounded and the run is
+decidable). In coordinates `w = x − A(x)` a corner moves by
+`w' = w + e(x) + X0 − S0`, `x' = x + w' + S0`, `e(x) = Q(x) − 2x` periodic:
+a kicked shear. This is the one size where lead 2 of the brief (a signal
+machine, with a collision as the halt) is not ruled out by the free-gas
+argument.
