@@ -230,3 +230,13 @@ axioms `[propext, Quot.sound]`, Lake target `NestedBatch` (row in
 frontier turn, AT1's zigzags), so `NestedShift` doesn't apply as is; the counts from `1^n` (§4)
 grow like `2n` for AT1 and `6^{n/6}` for AT2. A run-length form and a consult like §6's would be
 the next step for each.
+
+## 8. AT1 and AT2: consults in flight
+
+`nested2/dvmap.py` runs one D-to-D frontier cycle for any member (`dv`), with the walks inside it.
+Every word of up to 12 cells terminates under AT1 and AT2 (8,191 words each; the same split,
+3,735 closed and 4,456 halting; at most 18 frontier visits for AT1 and 97 for AT2) [ran]. A
+frontier cycle of AT1 or AT2 can hold several walks (the sweep restarts the walk at a `0 0`), so
+the A member's D-to-D rule has no direct analogue; from `1^9 0 0`, AT2's cycles hold 1–5 walks and
+AT1's 1–9. Two Gemini consults (same shape as §6: find a macro rule, then a termination proof)
+were started on 2026-12-29 with prompts in the session scratchpad.
