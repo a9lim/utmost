@@ -616,7 +616,14 @@ By group (`4x2-holes-groups.tsv`) they are N 13, AT 35, A 11 and T 8.
   `Graph.hE` then gives `hE` from well-foundedness of those edges.
   `utmost macro-graph` builds closed graphs for all 66 narrowed rows (2–25
   nodes, at most 25 s each; T26's checks in 3.6 s, #34's in 1.0 s), so
-  inferring macro steps is not the bottleneck. Fitted on sampled visits (hypotheses, not
+  inferring macro steps is not the bottleneck. Run-length nodes
+  (`--fold`, `--keep-closed`) don't make them rank (0 of the first 25
+  rows): what a pass writes is a mix of tokens, not a run, and once it
+  joins a tail as bare counts the next pass can read it in any order.
+  Star segments (`--stars`, any concatenation of given tokens, with
+  counts) keep that order, as the hand T26 graph does, but the builder
+  doesn't settle yet: the cells between head and star grow, and nodes
+  are placed far finer than the hand graph's 8. Fitted on sampled visits (hypotheses, not
   proofs), one linear level ranks every sampled pair on 26 of the 65
   narrowed holes (15 of 21 in the few tier). Checked exhaustively to 16
   cells, the fit held on one of three growing-tier holes tried: #39
