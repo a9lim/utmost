@@ -125,3 +125,17 @@ inverse), `check_backward.py` checks it against forward runs,
 `survey16.py` runs it on every length-16 program with 6 or 7 pushes (1 s),
 `ray.py` checks a halting family under a program that drifts up, and
 `residuals.py` counts residuals of a halting set. Each runs in seconds.
+
+## `reversible/`
+
+The probes behind [`../reversible.md`](../reversible.md). Each queue system
+is one pass of a region against a cyclic program at a given read shift.
+`garbage.py` and `eternal.py` look for garbage that survives every sequence
+of shifts from a set (section 2), `coset.py` restricts the sets to cosets of
+a subgroup and asks for growth and alignment (sections 3 and 4;
+`COSET_WHOLE_ONLY=1` for `H = Z_P` alone), `phaselock.py` and `halfshift.py`
+are the side probes. For `V37b`, `v37b_coset.py` is the same scan in group
+form with the exact one-region model, `v37b_sample.py` samples programs at
+large `P`, and `v37b_packets.py`, `v37b_census.py`, `v37b_rows.py`,
+`v37b_wire.py`, `v37b_zeros.py` are the packet probes of section 6, the
+rows and the wire at the letter level. All run in seconds to a few minutes on the Mac.

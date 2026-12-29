@@ -28,9 +28,13 @@ from garbage import canonical, THRESH  # noqa: E402
 NAME = None
 
 
+ALIGN = True   # also ask that the count mod step never change (section 6)
+
+
 def check(ks, E, G, depth, step, cap=3000):
     P = len(ks)
     frontier = {tuple(G)}
+    r0 = (len(tuple(G))) % step
     for _ in range(depth):
         nxt = set()
         for w in frontier:
@@ -43,6 +47,8 @@ def check(ks, E, G, depth, step, cap=3000):
                 if x is None or not x:
                     return False
                 ls.add(len(x) % step)
+                if ALIGN and len(x) % step != r0:
+                    return False
                 nxt.add(x)
             if len(ls) > 1:
                 return False
@@ -51,8 +57,11 @@ def check(ks, E, G, depth, step, cap=3000):
 
 
 def subgroups(P):
-    """(step, order) for proper subgroups H = step Z_P of order >= 2."""
-    return [(P // h, h) for h in range(2, P) if P % h == 0]
+    """(step, order) for subgroups H = step Z_P of order >= 2, Z_P itself
+    included (step 1: garbage that survives at every phase)."""
+    if os.environ.get('COSET_WHOLE_ONLY'):
+        return [(1, P)]
+    return [(P // h, h) for h in range(2, P + 1) if P % h == 0]
 
 
 def work(args):
@@ -90,6 +99,11 @@ def programs(name, P, kmax):
         yield ks
 
 
+def _init(name):
+    global NAME
+    NAME = name
+
+
 if __name__ == '__main__':
     NAME = sys.argv[1]
     P, kmax, lmax, depth = map(int, sys.argv[2:6])
@@ -97,7 +111,7 @@ if __name__ == '__main__':
     progs = list(programs(NAME, P, kmax))
     args = [(ks, lmax, depth) for ks in progs]
     if jobs > 1:
-        with Pool(jobs, initializer=globals().__setitem__, initargs=('NAME', NAME)) as pool:
+        with Pool(jobs, initializer=_init, initargs=(NAME,)) as pool:
             res = pool.map(work, args, chunksize=64)
     else:
         res = list(map(work, args))
