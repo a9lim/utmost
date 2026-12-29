@@ -1,0 +1,13 @@
+== behind Bbar {('dead', 7): 277, ('dead', None): 90, ('pristine', 1): 17}
+== behind G1 {('pristine', 2): 265, ('dead', 7): 8, ('dead', None): 42, ('pristine', 1): 83}
+== behind E1 {('pristine', 2): 391}
+== behind E2 {('pristine', 2): 385}
+== behind E3 {('pristine', 2): 386}
+== behind Ebar {('pristine', 2): 379, ('dead', 7): 10, ('dead', None): 4}
+== behind C1 {('pristine', 2): 376}
+== behind C2 {('pristine', 2): 373}
+== behind C3 {('pristine', 2): 374}
+== behind D1 {('pristine', 2): 381}
+== behind D2 {('pristine', 2): 390}
+== behind F {('dead', None): 30, ('pristine', 2): 335, ('dead', 7): 32}
+python3 -I corehit.py behind Bbar,G1,E1,E2,E3,Ebar,C1,C2,C3,D1,D2,F 0,14 3000  38.14s user 0.40s system 98% cpu 38.936 total

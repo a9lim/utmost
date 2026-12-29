@@ -1,0 +1,18 @@
+== ahead A2s {('dead', None): 163, ('dead', 7): 120}
+== ahead A3s {('dead', 7): 159, ('dead', None): 126}
+== ahead A4 {('dead', None): 150, ('dead', 7): 140}
+== ahead D1 {('dead', None): 147, ('dead', 7): 221}
+== ahead D2 {('dead', None): 143, ('dead', 7): 225}
+== ahead C1 {('dead', 7): 273, ('dead', None): 90}
+== ahead C2 {('dead', None): 109, ('dead', 7): 238}
+== ahead C3 {('dead', None): 248, ('dead', 7): 112}
+== ahead F {('dead', None): 246, ('dead', 7): 145}
+== ahead E1 {('dead', None): 376}
+== ahead E2 {('dead', None): 381}
+== ahead E3 {('dead', None): 378}
+== ahead Ebar {('dead', 7): 164, ('dead', None): 221}
+== ahead G1 {('pristine', None): 394, ('dead', None): 1}
+    pristine [(0, 0)] period None at (j, jx, dist) [(72, 35, 20), (28, 25, 8), (54, 13, 14), (56, 37, 15), (6, 17, 14), (47, 35, 24), (55, 4, 16), (44, 41, 11), (48, 32, 27), (43, 14, 25), (37, 27, 19), (35, 21, 21)] ...
+== ahead Bbar {('pristine', 1): 362}
+== ahead B {('pristine', 1): 322}
+python3 -I corehit.py ahead  0,14 3000 24 300 400 400  39.73s user 0.22s system 99% cpu 40.123 total

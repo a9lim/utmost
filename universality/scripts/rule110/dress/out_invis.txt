@@ -1,0 +1,2 @@
+ahead A {'dead or moved': 303, 'live, far side identical': 159}
+behind B {'live, far side identical': 616}

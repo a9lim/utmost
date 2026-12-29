@@ -1,0 +1,39 @@
+escort 0 40 period 2 ends at 94 Ebar
+== Ebar {('pristine', 2): 118, ('pristine', 1): 2}
+== E1 {('pristine', 2): 120}
+== E2 {('pristine', 2): 120}
+== E3 {('pristine', 2): 119, ('pristine', 1): 1}
+== F {('pristine', 2): 120}
+== C1 {('pristine', 2): 120}
+== C2 {('pristine', 2): 120}
+== C3 {('pristine', 2): 120}
+== D1 {('pristine', 2): 120}
+== D2 {('pristine', 2): 120}
+== G1 {('pristine', 2): 120}
+== Bbar {('pristine', 2): 120}
+escort 0 100 period 2 ends at 145 Ebar
+== Ebar {('pristine', 2): 120}
+== E1 {('pristine', 2): 120}
+== E2 {('pristine', 2): 120}
+== E3 {('pristine', 2): 118, ('pristine', 1): 2}
+== F {('pristine', 2): 120}
+== C1 {('pristine', 2): 120}
+== C2 {('pristine', 2): 120}
+== C3 {('pristine', 2): 120}
+== D1 {('pristine', 2): 120}
+== D2 {('pristine', 2): 120}
+== G1 {('pristine', 2): 120}
+== Bbar {('pristine', 2): 120}
+escort 0 220 period 2 ends at 371 Ebar
+== Ebar {('pristine', 2): 118, ('pristine', 1): 2}
+== E1 {('pristine', 2): 120}
+== E2 {('pristine', 2): 120}
+== E3 {('pristine', 2): 118, ('pristine', 1): 2}
+== F {('pristine', 2): 120}
+== C1 {('pristine', 2): 120}
+== C2 {('pristine', 2): 120}
+== C3 {('pristine', 2): 120}
+== D1 {('pristine', 2): 120}
+== D2 {('pristine', 2): 120}
+== G1 {('pristine', 2): 120}
+== Bbar {('pristine', 2): 120}
