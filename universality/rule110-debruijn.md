@@ -99,8 +99,15 @@ Marks: **[ran]**, **[hand]**, **[read]**, **[open]**, **[dead]**.
     40). Its spatial period divides `2P / gcd(P, 3)` (`2P / gcd(P, 4)` for
     `B`).
 - **Positive controls for the two-stream searches [ran].** `(7, 0)` from
-  ether with `--comp`: the one component right of ether is zeros (the
-  period-7 wall). `(14, 0)` with `--back --comp`: the one component left of
+  ether with `--comp`: the one component right of ether that a row cannot
+  also leave back into ether is zeros (the period-7 wall). (Corrected
+  later: `--comp` lists only the components of `F \ B`. Components a row
+  can enter from ether and also leave back into ether lie in `F` and `B`
+  both, and at `(7, 0)` there are many, 9-, 11-, 20-, 22- and 36-cell
+  `C`-family backgrounds among them; `dbd --find-backgrounds` lists 15, and
+  `verify.py` confirms the row `ether | (000011010)^inf`. The gun results
+  below don't rest on `--comp`: a `dbd` `NONE` means every path off the
+  source dies, whatever it would have reached.) `(14, 0)` with `--back --comp`: the one component left of
   ether is the background `(1110)^k`. `(16, 0)` from the `A` stream to the
   `B` stream: a stationary `A`-`B` annihilation front exists (26-node path,
   the row checked periodic over 6 periods by `verify.py`). `(9, 0)` from the
@@ -132,3 +139,57 @@ Marks: **[ran]**, **[hand]**, **[read]**, **[open]**, **[dead]**.
 - **`(29, -4)`: no localized structure [ran]** (`dbl 29 -4`, 5.2 s, 3 GB
   peak; 292,394,160 nodes, depth 48). So every slow glider (lab speed in
   `(-20/77, 0)`) has period at least `(32, -2)`.
+- **`dbd.c` grows [ran].** An incremental worker (the light cone kept by
+  absolute position, a child adding one cell a row, both children in two
+  bit lanes) runs about 2x the plain one: `(30, 0)`'s `B` ring in 2.8 s
+  against 5.4 s, same counts on every control. Node sets are hash tables
+  (the 4096-bit filter plus linear scan cost 4x once a background of 488
+  nodes was in `SRC`). `--estimate` (Knuth's random-walk estimate of the
+  tree, which runs low by 4x or more: rare deep bushes dominate),
+  `--roots` (a slice of the prefix), `--layers` (level widths below some
+  roots), `--deep` (a visited set past a depth, then breadth-first; complete,
+  and its outcome `UNREACHABLE` is kept apart from `NONE`), and
+  `--find-backgrounds` (below). `trunk.c` follows a long-lived path under a
+  wide tree. Controls rerun after each change: all hits found, all null
+  counts unchanged (`(25, -2)` 69,490,640 paths, `(26, -6)` 8,985,910,
+  `(22, -4)` 3,950,768), including with the deep region forced at depth 1-3,
+  where every positive control is found in the breadth-first phase and the
+  nulls' node counts equal their path counts.
+- **`(33, -6)`: no localized structure [ran]** (1,458,532,337 paths, every
+  one ending, 6.6 s).
+- **`(32, -2)`: no localized structure, and a new background [ran].**
+  The tree from ether does not end: one prefix root's subtree keeps 5-25 M
+  nodes a level for over 800 levels, with level counts repeating exactly
+  (levels 74, 79, 84 ... equal levels 684, 689, 694 ...). None of 2,000
+  sampled level-700 nodes lives 40 more levels; `trunk.c` finds the one
+  level-700 node all level-1000 nodes descend from, then follows that trunk
+  (parent links kept 130 levels back, 28 s, 13.7 GB peak; that is the memory
+  ceiling of the method) until it returns to its start after **122 steps**.
+  So the trunk is a cycle: a periodic row `X` of spatial period 122,
+  `11001100111011000011101011001000110000101100010011110111111000111000010111110111010001101001100110011100011101101000111111`,
+  with `F^4 = shift by 15 (mod 122)` and hence `F^32 = shift by -2`,
+  checked by plain simulation; its four time phases are four distinct rings,
+  each a `(32, -2)` background. It contains no ether lattice (a translation
+  `(4, 15)` moves ether by `15 + 16 = 3 (mod 14)`). `verify.py` confirms a
+  row `ether | X^inf` (130-cell witness, periodic over 3 periods). From `X`
+  rightward every path dies within 50 levels without meeting ether
+  (1,679,980,701 paths, 7.3 s): right of `X` there is only `X`. The bushes
+  hanging off its cycle are what made the tree wide (about 1.7 G nodes a
+  lap). With `SRC = ether` plus the four phases of `X` (502 nodes) and
+  `TGT = ether`: **`NONE`, every one of 47,845,915,266 paths off the
+  sources ends without reaching ether, deepest 122 below the prefix**
+  (202 s, 8 threads, 42 MB), and `--find-backgrounds` found no further
+  cycle. That is the certificate: a row with ether on both sides that met
+  `X` would leave its last `X` node by a path this search walked. So no
+  `(32, -2)` glider exists, and right of ether at `(32, -2)` the only
+  possibilities are ether and (through a finite transition) `X`.
+- **`--find-backgrounds` [ran].** In these trees a path alive far below its
+  root follows a cycle with short bushes hanging off it, so Brent's cycle
+  detection along the stack (checkpoints fixed by depth, `cyc-min + 2^j - 1`,
+  so backtracking into bushes keeps them) finds each background the first
+  time a path closes it, cuts its nodes from then on, and prints it. Cutting
+  is only for finding; the certificate is a rerun with the backgrounds in
+  `SRC`. Checks: from the dense `B` background at `(9, 0)`, `(18, 0)`,
+  `(27, 0)` it finds the 12-cell background's three rings; at `(32, -2)`
+  with `X` alone in `SRC` it found `X`'s other three time phases (each
+  checked as a rotation of `F^t(X)`).
