@@ -18,6 +18,17 @@ Mean 2 means `P = 2^k`, `σ = 2P` (register `4P`). Group form as in
   perturbation that keeps the sector (moves an `s` between groups) is a
   set of `±1` units carried by the *reference* run's `D`, so it cannot
   change the reference. Section 1 below.
+- Sections 1 to 3: dipole units move in period-4 domains; same-sector
+  units never cancel; the stream is a region's orbit under one bijection.
+- Section 4: a domain search at every lag; at period 8 most programs have
+  no domain at all, and where they do, units move.
+- Section 5 (the main result): at mean 2 the bijection has an exact
+  quadratic invariant `H` once its cycles share one rate, a run that lives
+  needs one rate, and then the region is `{H > 0}` up to finitely many
+  whole orbits. So every living run is free motion read by a fixed halt
+  test; nothing can act on a signal. This retires `V37b` at mean 2 as a
+  source of universality, and it should make mean 2 decide itself (sketch
+  in 5(e), not written out).
 
 ## 1. Domains do carry moving defects: dipoles, not charges **[ran]**
 
@@ -196,3 +207,149 @@ relative to the domain, from 40 copies over `30B` generations:
 
 So period 8 does carry signals, in the few programs that have a medium at
 all; section 2 says what they can do, which is pass or halt.
+
+## 5. At mean 2 the bijection is integrable: a living run is one parabola and finitely many free orbits **[hand, ran]**
+
+Section 3's `Ψ` at mean 2, in `(x, u)` with `u = x − y`, is a shear on
+each fiber. Over a torus point `z` whose cycle has length `T`, kicks
+`f` with partial sums `κ_1, …, κ_T = K`, every lift satisfies, exactly,
+
+    Ψ^j(x, u) = (x + j·u + c_j(z),  u + κ_j(z)),    c_j(z) = j(S0 − 1) + κ_1 + … + κ_j.
+
+Call `c = K/T` the cycle's **rate**: `u` gains `c` per step on average
+and `x` grows quadratically. (In a living run the rate is the length a
+generation gains, the word's total charge: 4 for the `1 3 3 1` run of
+`torus.py`, whose generation lengths go 438, 441, 445, 450, ….)
+`scripts/v37b/torus.py` lists the cycles of a sector.
+
+### (a) A run that never ends has one rate `c ≥ 0` on all `P²` torus points [hand, ran]
+
+- Every torus point carries cells of `L`, since `L ⊇ {x > X0, y < S0}`
+  meets every residue. On a cycle of rate `c < 0`, `u` falls by `|K|` a
+  lap and then `x` falls, so the forward orbit of such a cell leaves
+  `{x ≥ 1}`; while the run lives, `Ψ(R) ⊆ R ⊆ {x ≥ 1}`. So the run ends.
+- On a cycle of rate `c > 0`, the cells of `R` are `{H_C > 0}` up to
+  finitely many orbits (part (c), which only uses the one cycle), and in
+  column `x` that is `u ≳ √(2cx)`. Two cycles of rates `c1 ≠ c2` through
+  one column residue put the top of column `x` at two heights about
+  `(√(2c1) − √(2c2))·√x` apart, a gap in the column, which a region under a
+  path never has. Cycles on different column residues make the column top
+  jump by about `√x` between neighbouring columns, a step `a_x` outside
+  `[0, q_x]`. A cycle of rate 0 keeps its column tops at bounded `u`,
+  against `√(2cx)` on the others. In every case the run ends.
+- `scripts/v37b/rates.py 4 8 400 150` (every period-4 program of mean 2
+  with entries `≤ 8`, 400 random words each): the 15,599 runs in sectors
+  with unequal rates all end within 150 generations; 163 of the 1,601 in
+  one-rate sectors live. `scripts/v37b/background.py`: none of 193 runs in
+  `c < 0` sectors lives.
+
+### (b) With one rate `c ≠ 0` there is an exact invariant [hand, ran]
+
+    H(x, u) = (u + β_z)² − 2c·x + ε_z,      z = (x mod P, u mod P),
+
+with, along each cycle, `β_{Ψz} = β_z + c − f(z)` and
+`ε_{Ψz} = ε_z − 2cβ_z − c² + 2c(f(z) + S0 − 1)` (the two conditions for
+`H(Ψp) = H(p)`, read off the `u` and constant terms), started from
+`β_z = c_T(z)/T − K/2`, which is the one value that makes `Ψ^T` keep `H`
+on the fiber (`H` changes by `2Kβ + K² − 2c·c_T` a lap). `β` closes
+around a cycle because `Σ(c − f) = cT − K = 0`; `ε` closes because the
+transported form is again `Ψ^T`-invariant and the invariant `β` is
+unique, so the lap leaves `ε` with no offset. There is one free constant
+of `ε` per cycle. `scripts/v37b/invariant.py check`: `H(Ψp) = H(p)` in
+exact rationals at 15,000 points of 300 random one-rate sectors
+(`P ∈ {2, 4, 8}`).
+
+So `Ψ` is integrable: each orbit lies on its parabola
+`x = ((u + β)² + ε − h)/(2c)` and walks up it, `u` gaining `K` a lap. An
+orbit is fixed by its cycle, its level `h` and `u mod K` at one fiber.
+
+### (c) The region is `{H > 0}` up to finitely many whole orbits [hand, ran]
+
+Take `c > 0`. A cell is in `R` iff its backward orbit first reaches
+`{x ≤ 0}` from a cell of `L` (section 3; `y_{−j} < S0` iff
+`x_{−j−1} ≤ 0`). Along an orbit of level `h`:
+
+- if `h < min ε`, every point has `x ≥ (ε − h)/(2c) > 0`, so the orbit
+  never descends: **out**.
+- if `h > C₊ = (X0 + S0 + max β)² + max ε`, the stretch of its parabola
+  with `x ≤ 0`, `|u + β| ≤ √(h − ε)`, is wider than a kick, so the
+  backward walk lands in it, and it does so on the descending side
+  (`u + S0 − 1 > 0`, where backward steps lower `x`). The last point with
+  `x ≥ 1` then has `u > X0 + S0`, so it is right of `X0` or below `A0`:
+  in `L`. **In**.
+- the orbits with `h ∈ [min ε, C₊]` are finitely many (`h` runs over a
+  lattice of step `1/den`, and an orbit is fixed by cycle, `h` and
+  `u mod K`). Each is in or out as a whole, decided by one backward search.
+
+So `R = {H > 0} Δ E` with `E` a finite union of whole orbits.
+`invariant.py` (`exceptions`, `exc_orbits`): on five living runs
+(`1 3 3 1`, `1 1 3 3` twice, `2 2 2 2`, `0 5 2 1`), the cells within 6 of
+the path whose membership disagrees with `H > 0` lie on 22, 18, 21, 105
+and 2 orbits. The orbits are the same at 8k, 32k and 128k columns, at
+levels in `[0, 833/4]`. The two in `0 5 2 1` sit at `h = 0` exactly, so
+they are ties. On 18 living runs of ten programs, the only in-cells with
+`H ≤ 0` are at `H = 0`.
+
+### (d) What this says about signals [hand]
+
+- **Walls are the background's, and rigid.** `{H > 0}` belongs to the
+  sector. Its column top `U(x)`, the least `u` with `H(x, u) > 0`, is
+  `√(2cx) − β + o(1)`, and `a_x = 1 − U(x) + U(x − 1)` depends only on
+  `x mod P` and where `√(2cx)` falls against the `β` of each residue. In
+  generation `g`, `√(2cx)` sweeps an interval of length `c`, so the
+  generation word is a `P`-periodic pattern with a fixed set of phase
+  slips, total charge `c`, at fixed fractions of the generation. These are
+  section 1's charges. They never meet, split or move against the
+  generation.
+- **Units are the orbits of `E`.** They are also the orbits where the
+  `L` of two words of one sector differ. Each keeps its level forever. In
+  generation `g` its `u` is `cg + δ` for a fixed phase `δ`, so it sits at
+  a fixed fraction of the generation. Two units of one phase stay a fixed
+  number of groups apart, and two of different phases never cross.
+  Section 2's order preservation and no-annihilation are this.
+- **Nothing acts on anything.** A run at mean 2 is free motion under one
+  integrable map, read by a halt test fixed in advance. When two signals
+  meet, they either pass as independent orbits or halt the run, at a
+  place the geometry fixes. No gate can act on a signal: the lane's
+  question has a negative answer, and `V37b` at mean 2 is retired as a
+  source of universality.
+
+### (e) Mean 2 should decide itself [hand: sketch; open: written proof]
+
+The run halts at the first column where `{H > 0} Δ E` stops being a
+staircase with `0 ≤ a_x ≤ q_x`, or empties when the stream runs out.
+
+- **Rates differ, or `c < 0`.** By (a) the run ends, and running it
+  decides how.
+- **`c = 0`.** `u` is fixed per lap, column tops sit at bounded `u`, and
+  the word length stays bounded, so the run cycles or ends.
+- **`c > 0`.** For large `u`, the threshold crossings of different
+  residues are about `u·|β_s − β_s′|/c` columns apart. Each event at the
+  path is then isolated, and it depends only on `(x mod P, u mod P)` and
+  `(u + β)² + ε mod 2cP`, which is periodic in `u`. An `E` orbit sits at a
+  fixed offset `(h − ε)/(2c)` from its own class's crossing, periodic in
+  its lap. So every event that occurs past an explicit point already
+  occurred within one period after it, and running to that point plus one
+  period decides the run.
+
+The precise separation point and period aren't written out, nor are the
+ties (`h = 0`, and `β_s = β_s′`, where crossings coincide exactly) or the
+bound for `c = 0`. A Lean version would sit beside `V37b.lean`'s
+`halt_or_empty`.
+
+The runs agree with it.
+
+- `scripts/v37b/late.py 4 8 600 300`: 600 random words in random
+  one-rate `c > 0` sectors of period 4 (4,849 such sectors with
+  `X0 ≤ 24`, `S0 < 30`). 125 live 300 generations, and every one of the
+  475 that ends does so by generation 4.
+- At period 8, one-rate `c > 0` sectors are 40 of 200,000 random sectors,
+  and all 600 runs in them end by generation 6.
+- `background.py 4 8 150 150 2000` tests the background from `H` alone,
+  with no simulation (columns 2,000 to 4,000). Of the 150 runs per
+  program, the 20 whose sectors it calls unsound all halt, and the 42
+  `c > 0` runs that live are all in sectors it calls sound.
+
+This is not a `(3, 7)` table claim. It closes one route: `V37b` at mean 2
+can't carry a computation, and below mean 2 it decides itself
+(`v37b-mean.md`, in Lean). Above mean 2 is untouched here.
