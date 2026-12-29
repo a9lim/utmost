@@ -120,16 +120,16 @@ XOR, `R E` the rightward difference), the other eight free.
   `xRE`: the register's new cell becomes `0` on every command and the
   program drains), write a bit (merges the gap into the register), or write
   `_` (cuts the queue off). With both commands passing, the difference pass
-  reaches the gap holding `c xor front`, a gate for free: `Ex = b R R` keeps
-  the front (as `b`) when the command and the front differ and pops it when
-  they agree,
-
-      Q' = ([b] if c != Q[0]) ++ Q[1:] ++ T(c xor parity Q)
-
-  a pleasant system that uses all sixteen entries (the trailing `x` is lost,
-  since `Ex` writes) and still cannot shrink. So the family has systems, no
-  halt. `register-transfer.md` 4.1 ran every `Bx` with a halt in each other
-  entry and found every choice decidable; the permanence of bit cells is the
+  reaches the gap holding `c xor front`, which looks like a gate for free.
+  I first wrote it down as a system (`Ex = b R R`: keep the front as `b`
+  when command and front differ). It is not one: writing `b` on the gap
+  moves the queue's front one cell toward the register, nothing ever writes
+  an `x` back, and after as many such rounds as the gap has cells the queue
+  touches the register. **[dead, hand]** The general point is the same as
+  permanence: in this family only `x` entries can make or move a separator,
+  and every one of them is already a job.
+  `register-transfer.md` 4.1 ran every `Bx` with a halt in each other entry
+  and found every choice decidable; the permanence of bit cells is the
   reason.
 
 ### 2.2 The integrator family (`IPQ44`): the integrating queue is forced
