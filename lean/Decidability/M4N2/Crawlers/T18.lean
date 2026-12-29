@@ -855,4 +855,448 @@ theorem cpass_spec : ∀ (bs : List Nat) (Lb : List Sym), AllPos bs → BL Lb �
           (m_t2 (E := E) (T k ++ Lb) (runs (b :: rest))
             (by rw [hlen] at hE; simp only [List.length_append, T_len] at *; omega))
 
+/-! ## The left pass on run lengths
+
+The tokens of a left pass add to the first run of the right half: `false` (a `1`) lengthens it,
+`true` (`1 1 0`) starts a new first run of two. `trun ts rs` is the new list of runs. On the left
+it passes over blocks of the right pass, and a block `0 0 (1 0 0)^k` with `k ≥ 1` turns it after
+two `false`s, so the number of leading `false`s, `lead ts`, is even. -/
+
+def trun : List Bool → List Nat → List Nat
+  | [], rs => rs
+  | false :: ts, [] => trun ts [1]
+  | false :: ts, a :: rs => trun ts ((a + 1) :: rs)
+  | true :: ts, [] => trun ts [2, 0]
+  | true :: ts, a :: rs => trun ts (2 :: a :: rs)
+
+theorem runs_trun : ∀ (ts : List Bool) (rs : List Nat), runs (trun ts rs) = psi ts (runs rs)
+  | [], _ => rfl
+  | false :: ts, [] => runs_trun ts [1]
+  | false :: ts, a :: rs => by
+    show runs (trun ts ((a + 1) :: rs)) = psi ts (1 :: runs (a :: rs))
+    rw [runs_trun ts, one_runs]
+  | true :: ts, [] => runs_trun ts [2, 0]
+  | true :: ts, a :: rs => runs_trun ts (2 :: a :: rs)
+
+def lead : List Bool → Nat
+  | false :: ts => lead ts + 1
+  | _ => 0
+
+/-- The last run, `0` for none. -/
+def lst : List Nat → Nat
+  | [] => 0
+  | [a] => a
+  | _ :: b :: rs => lst (b :: rs)
+
+theorem lst_cons (p : Nat) : ∀ (l : List Nat), l ≠ [] → lst (p :: l) = lst l
+  | [], h => absurd rfl h
+  | _ :: _, _ => rfl
+
+theorem lst_append_cons : ∀ (pre : List Nat) (x : Nat) (rest : List Nat),
+    lst (pre ++ x :: rest) = lst (x :: rest)
+  | [], _, _ => rfl
+  | p :: pre, x, rest => by
+    show lst (p :: (pre ++ x :: rest)) = _
+    rw [lst_cons p _ (by cases pre <;> simp), lst_append_cons pre x rest]
+
+theorem trun_shape : ∀ (ts : List Bool) (a : Nat) (rs : List Nat),
+    ∃ x xs, trun ts (a :: rs) = x :: (xs ++ rs)
+  | [], a, _ => ⟨a, [], rfl⟩
+  | false :: ts, a, rs => trun_shape ts (a + 1) rs
+  | true :: ts, a, rs => by
+    obtain ⟨x, xs, e⟩ := trun_shape ts 2 (a :: rs)
+    refine ⟨x, xs ++ [a], ?_⟩
+    show trun ts (2 :: a :: rs) = _
+    rw [e, List.append_assoc]; rfl
+
+theorem lst_shape (x : Nat) : ∀ (xs rs : List Nat), rs ≠ [] → lst (x :: (xs ++ rs)) = lst rs
+  | [], rs, h => lst_cons x rs h
+  | y :: xs, rs, h => by
+    show lst (x :: y :: (xs ++ rs)) = _
+    rw [lst_cons x _ (List.cons_ne_nil _ _)]
+    exact lst_shape y xs rs h
+
+theorem lst_trun_long (ts : List Bool) (a b : Nat) (rs : List Nat) :
+    lst (trun ts (a :: b :: rs)) = lst (b :: rs) := by
+  obtain ⟨x, xs, e⟩ := trun_shape ts a (b :: rs)
+  rw [e]
+  exact lst_shape x xs _ (List.cons_ne_nil _ _)
+
+theorem lst_trun_single : ∀ (ts : List Bool) (c : Nat), lst (trun ts [c]) = c + lead ts
+  | [], _ => rfl
+  | false :: ts, c => by
+    show lst (trun ts [c + 1]) = c + (lead ts + 1)
+    rw [lst_trun_single ts (c + 1)]; omega
+  | true :: ts, c => lst_trun_long ts 2 c []
+
+theorem trun_pos : ∀ (ts : List Bool) (a : Nat) (rs : List Nat), AllPos (a :: rs) →
+    AllPos (trun ts (a :: rs))
+  | [], _, _, h => h
+  | false :: ts, a, rs, h => trun_pos ts (a + 1) rs (fun x hx => by
+      rcases List.mem_cons.mp hx with rfl | hx
+      · omega
+      · exact h x (List.mem_cons_of_mem a hx))
+  | true :: ts, a, rs, h => trun_pos ts 2 (a :: rs) (fun x hx => by
+      rcases List.mem_cons.mp hx with rfl | hx
+      · omega
+      · exact h x hx)
+
+theorem apass_T_succ (k : Nat) (X : List Sym) : apass (T (k + 1) ++ X) = .turn (T k ++ X) [] :=
+  apass_a4 (T k ++ X)
+
+theorem apass_blk_succ (k : Nat) (X : List Sym) :
+    apass (blk (k + 1) ++ X) = .turn (T k ++ X) [false, false] := by
+  show apass (0 :: 0 :: (T (k + 1) ++ X)) = _
+  rw [apass_zero, apass_zero, apass_T_succ]; rfl
+
+theorem apass_blk_zero (X : List Sym) :
+    apass (blk 0 ++ X) = ((apass X).cons false).cons false := by
+  show apass (0 :: 0 :: X) = _
+  rw [apass_zero, apass_zero]
+
+theorem BL_lead {l : List Sym} (h : BL l) : ∀ {S : List Sym} {ts : List Bool},
+    apass l = .turn S ts → lead ts % 2 = 0 := by
+  induction h with
+  | base S0 =>
+    intro S ts e
+    cases S0 with
+    | nil => rw [apass_one_zero_nil] at e; cases e
+    | cons z S' =>
+      rcases sym_cases z with rfl | rfl
+      · rw [apass_a4] at e
+        simp only [AEnd.turn.injEq] at e
+        obtain ⟨_, rfl⟩ := e
+        rfl
+      · rw [apass_a3] at e
+        obtain ⟨ts', rfl, _⟩ := cons_turn e
+        rfl
+  | blk k _ ih =>
+    intro S ts e
+    cases k with
+    | zero =>
+      rw [apass_blk_zero] at e
+      obtain ⟨ts1, rfl, e1⟩ := cons_turn e
+      obtain ⟨ts2, rfl, e2⟩ := cons_turn e1
+      have := ih e2
+      show (lead ts2 + 1 + 1) % 2 = 0
+      omega
+    | succ k =>
+      rw [apass_blk_succ] at e
+      simp only [AEnd.turn.injEq] at e
+      obtain ⟨_, rfl⟩ := e
+      rfl
+  | pair _ _ =>
+    intro S ts e
+    have e' : apass (pairblk ++ _) = _ := e
+    rw [show pairblk ++ _ = 1 :: 0 :: 1 :: 0 :: 0 :: _ from rfl, apass_a3] at e'
+    obtain ⟨ts', rfl, _⟩ := cons_turn e'
+    rfl
+
+theorem blk_lead {k : Nat} {Lb' S : List Sym} {ts : List Bool} (hL : BL Lb')
+    (e : apass (blk k ++ Lb') = .turn S ts) : 2 ≤ lead ts ∧ lead ts % 2 = 0 := by
+  refine ⟨?_, BL_lead (BL.blk k hL) e⟩
+  cases k with
+  | zero =>
+    rw [apass_blk_zero] at e
+    obtain ⟨ts1, rfl, e1⟩ := cons_turn e
+    obtain ⟨ts2, rfl, _⟩ := cons_turn e1
+    show 2 ≤ lead ts2 + 1 + 1
+    omega
+  | succ k =>
+    rw [apass_blk_succ] at e
+    simp only [AEnd.turn.injEq] at e
+    obtain ⟨_, rfl⟩ := e
+    show 2 ≤ 2
+    exact Nat.le_refl _
+
+/-! ## The potential
+
+A halting run grows its tape only when the right pass meets the end of the tape in two ways: a
+last run of `2` (`T2`) or a last run of `1` after a run of length `≡ 0` (`T0′`). Each grows it
+by one cell and leaves a last run that cannot grow it again for as long: `f` of the last run
+bounds the growth still to come. -/
+
+def f (L : Nat) : Nat := if L % 2 = 1 then 2 else if L = 2 then 1 else 0
+
+def pot (as : List Nat) : Nat := f (lst as)
+
+theorem f_le (x y : Nat) (hy : 3 ≤ y) (hp : y % 2 = x % 2) : f y ≤ f x := by
+  unfold f
+  by_cases hx : x % 2 = 1
+  · rw [if_pos hx, if_pos (by omega)]; exact Nat.le_refl _
+  · rw [if_neg (show ¬ y % 2 = 1 by omega), if_neg (show ¬ y = 2 by omega)]
+    exact Nat.zero_le _
+
+theorem f_le_sub (b : Nat) (hb : 2 ≤ b) (h4 : b ≠ 4) : f (b - 2) ≤ f b := by
+  by_cases h3 : 5 ≤ b
+  · exact f_le b (b - 2) (by omega) (by omega)
+  · have : b = 2 ∨ b = 3 := by omega
+    rcases this with rfl | rfl <;> decide
+
+/-- The runs of a canonical configuration: all positive, or the pair `3 0` the right pass leaves
+    as `T0` meets a run of two, ahead of positive runs. -/
+def Inv (as : List Nat) : Prop := AllPos as ∨ ∃ rs, as = 3 :: 0 :: rs ∧ AllPos rs
+
+def lenC (S : List Sym) (as : List Nat) : Nat := S.length + 2 + (runs as).length
+
+theorem AllPos.suffix {pre l : List Nat} (h : AllPos (pre ++ l)) : AllPos l :=
+  fun a ha => h a (List.mem_append_right pre ha)
+
+/-- After a stretch to the start of a left pass, the run never halts, halts, or turns. -/
+theorem via_apass {E : Nat} {c : Config 4 2} {l R : List Sym} (h : Reach E c (Al l R))
+    (hE : l.length + R.length ≤ E + 1) :
+    ¬ Halts machine c ∨ (∃ t, Reach E c (.halted t)) ∨
+      ∃ S' ts, apass l = .turn S' ts ∧ Reach E c (Can S' (psi ts R)) ∧
+        S'.length + 3 + (psi ts R).length = l.length + R.length := by
+  rcases hA : apass l with _ | _ | ⟨S', ts⟩
+  · obtain ⟨t, ht⟩ := apass_halt (E := E) l R hE hA
+    exact Or.inr (Or.inl ⟨t, h.trans ht⟩)
+  · exact Or.inl (not_halts_of_reach h (apass_esc l R hA))
+  · obtain ⟨hr, hl⟩ := apass_turn (E := E) l R S' ts hE hA
+    exact Or.inr (Or.inr ⟨S', ts, rfl, h.trans hr, hl⟩)
+
+theorem lenC_pair (S : List Sym) (b : Nat) (rs : List Nat) :
+    lenC S (3 :: 0 :: b :: rs) = S.length + 7 + (runs (b :: rs)).length := by
+  unfold lenC
+  rw [runs_len_cons2, runs_len_cons2]
+  omega
+
+theorem nh_30 (S : List Sym) : ¬ Halts machine (Can S (runs [3, 0])) :=
+  not_halts_of_reach (E := S.length + 6)
+    (m_tok (1 :: 0 :: S) [0] (by simp only [List.length_cons, List.length_nil]; omega))
+    (nh_zero_end _)
+
+/-- A canonical configuration on positive runs, or the pair `3 0` passed: the right pass from a
+    `BL` left half. -/
+theorem start (S : List Sym) (as : List Nat) (hI : Inv as) :
+    ¬ Halts machine (Can S (runs as)) ∨
+      ∃ Lb bs, BL Lb ∧ AllPos bs ∧ lst bs = lst as ∧
+        Lb.length + (runs bs).length = lenC S as ∧
+        ∀ E, lenC S as ≤ E → Reach0 E (Can S (runs as)) (Z Lb (runs bs)) := by
+  rcases hI with hp | ⟨rs, rfl, hp⟩
+  · exact Or.inr ⟨1 :: 0 :: S, as, BL.base S, hp, rfl, by simp only [lenC, List.length_cons],
+      fun _ _ => Or.inl rfl⟩
+  · cases rs with
+    | nil => exact Or.inl (nh_30 S)
+    | cons b rs =>
+      refine Or.inr ⟨pairblk ++ 1 :: 0 :: S, b :: rs, BL.pair (BL.base S), hp, rfl, ?_, fun E hE => ?_⟩
+      · rw [lenC_pair]; simp only [pairblk, List.length_append, List.length_cons, List.length_nil]
+        omega
+      · rw [lenC_pair] at hE
+        right
+        show Reach E (Z (1 :: 0 :: S) (1 :: 1 :: 1 :: 0 :: 0 :: runs (b :: rs)))
+          (Z (1 :: 0 :: 1 :: 0 :: 0 :: 1 :: 0 :: S) (runs (b :: rs)))
+        exact (m_tok (E := E) (1 :: 0 :: S) (0 :: 0 :: runs (b :: rs))
+          (by simp only [List.length_cons] at *; omega)).trans
+          (m_zz (E := E) (1 :: 0 :: 0 :: 1 :: 0 :: S) (runs (b :: rs))
+            (by simp only [List.length_cons] at *; omega))
+
+theorem nh_four (S : List Sym) : ¬ Halts machine (Can S (runs [4])) := by
+  have h := cpass_spec [4] (1 :: 0 :: S) (fun a ha => by
+    rcases List.mem_singleton.mp ha with rfl; omega) (BL.base S)
+  rw [cpass_single] at h
+  exact h
+
+theorem nh_32 (S : List Sym) : ¬ Halts machine (Can S (runs [3, 2])) := by
+  have h := cpass_spec [3, 2] (1 :: 0 :: S) (fun a ha => by
+    simp only [List.mem_cons, List.mem_nil_iff, or_false] at ha
+    rcases ha with rfl | rfl <;> omega) (BL.base S)
+  rw [cpass_t0 (by decide) (by decide)] at h
+  obtain ⟨_, _, _, S', _, hR⟩ := h
+  exact not_halts_of_reach (hR _ (Nat.le_refl _)) (nh_30 S')
+
+/-! ## One round
+
+From a canonical configuration the right pass and then the left pass give a canonical
+configuration again, a halt, or a run that never halts. Every configuration on the way stores at
+most `lenC + pot` cells, and the next canonical configuration's `lenC + pot` is no larger. -/
+
+/-- The runs `1 1` and then `runs rest` make. -/
+def bump2 : List Nat → List Nat
+  | [] => [2]
+  | c :: r => (c + 2) :: r
+
+theorem runs_bump2 : ∀ (rest : List Nat), runs (bump2 rest) = 1 :: 1 :: runs rest
+  | [] => rfl
+  | c :: r => runs_two c r
+
+theorem bump2_pos : ∀ (rest : List Nat), AllPos rest → AllPos (bump2 rest)
+  | [], _ => fun a ha => by rcases List.mem_singleton.mp ha with rfl; omega
+  | c :: r, h => fun a ha => by
+    rcases List.mem_cons.mp ha with rfl | ha
+    · omega
+    · exact h.tail a ha
+
+theorem finish_turn {E : Nat} {c : Config 4 2} {S' : List Sym} {ts : List Bool} {rest : List Nat}
+    (hr : Reach E c (Can S' (psi ts (1 :: 1 :: runs rest)))) (hp : AllPos rest) :
+    Inv (trun ts (bump2 rest)) ∧ Reach E c (Can S' (runs (trun ts (bump2 rest)))) ∧
+      lenC S' (trun ts (bump2 rest)) = S'.length + 2 + (psi ts (1 :: 1 :: runs rest)).length := by
+  have e : runs (trun ts (bump2 rest)) = psi ts (1 :: 1 :: runs rest) := by
+    rw [runs_trun, runs_bump2]
+  refine ⟨Or.inl ?_, by rw [e]; exact hr, by unfold lenC; rw [e]⟩
+  cases rest with
+  | nil => exact trun_pos ts 2 [] (bump2_pos [] hp)
+  | cons c r => exact trun_pos ts (c + 2) r (bump2_pos (c :: r) hp)
+
+theorem inv_t0 (b : Nat) (rest : List Nat) (hb : 2 ≤ b) (hr : AllPos rest) :
+    Inv (3 :: (b - 2) :: rest) := by
+  by_cases h2 : b = 2
+  · subst h2; exact Or.inr ⟨rest, rfl, hr⟩
+  · refine Or.inl fun a ha => ?_
+    rcases List.mem_cons.mp ha with rfl | ha
+    · omega
+    · rcases List.mem_cons.mp ha with rfl | ha
+      · omega
+      · exact hr a ha
+
+def RoundOut (S : List Sym) (as : List Nat) : Prop :=
+  ¬ Halts machine (Can S (runs as)) ∨
+    (∃ t, Reach (lenC S as + pot as) (Can S (runs as)) (.halted t)) ∨
+    ∃ S' as', Inv as' ∧ Reach (lenC S as + pot as) (Can S (runs as)) (Can S' (runs as')) ∧
+      lenC S' as' + pot as' ≤ lenC S as + pot as
+
+theorem pot_trun_single (ts : List Bool) (c : Nat) : pot (trun ts [c]) = f (c + lead ts) := by
+  unfold pot; rw [lst_trun_single]
+
+theorem pot_trun_long (ts : List Bool) (a b : Nat) (rs : List Nat) :
+    pot (trun ts (a :: b :: rs)) = f (lst (b :: rs)) := by
+  unfold pot; rw [lst_trun_long]
+
+theorem round (S : List Sym) (as : List Nat) (hI : Inv as) : RoundOut S as := by
+  rcases start S as hI with hn | ⟨Lb, bs, hL, hp, hlst, hlen, hR0⟩
+  · exact Or.inl hn
+  have hpot : pot as = f (lst bs) := by unfold pot; rw [hlst]
+  have hspec := cpass_spec bs Lb hp hL
+  rcases hc : cpass bs with ⟨pre, out⟩
+  rw [hc] at hspec
+  cases out with
+  | esc => exact Or.inl (nh_of_reach0 (hR0 _ (Nat.le_refl _)) hspec)
+  | t2 k rest =>
+    obtain ⟨hbs, _, Lb', hL', hl', hR⟩ := hspec
+    have hrp : AllPos rest := by
+      have h := hp; rw [hbs] at h; exact h.suffix.tail
+    have hlb : lst bs = lst ((3 * k + 2) :: rest) := by rw [hbs, lst_append_cons]
+    have hA : ∀ E, lenC S as + (if rest = [] then 1 else 0) ≤ E →
+        Reach E (Can S (runs as)) (Al (blk k ++ Lb') (1 :: 1 :: runs rest)) :=
+      fun E hE => Reach0.trans (hR0 E (by omega)) (hR E (by omega))
+    cases rest with
+    | nil =>
+      simp only [if_pos] at hl' hA
+      cases k with
+      | succ k =>
+        left
+        obtain ⟨hr, _⟩ := apass_turn (E := lenC S as + 1) _ (1 :: 1 :: runs []) _ _
+          (by simp only [List.length_cons, runs, List.length_nil] at hl' ⊢
+              omega) (apass_blk_succ k Lb')
+        exact not_halts_of_reach ((hA _ (Nat.le_refl _)).trans hr) (nh_four _)
+      | zero =>
+        have hp1 : pot as = 1 := by rw [hpot, hlb]; rfl
+        rcases via_apass (hA (lenC S as + pot as) (by omega))
+          (by simp only [List.length_cons, runs, List.length_nil] at hl' ⊢
+              omega) with hn | ht | ⟨S', ts, hts, hr, hl⟩
+        · exact Or.inl hn
+        · exact Or.inr (Or.inl ht)
+        · obtain ⟨hI', hr', hlc⟩ := finish_turn hr hrp
+          refine Or.inr (Or.inr ⟨S', _, hI', hr', ?_⟩)
+          obtain ⟨h2, hev⟩ := blk_lead hL' hts
+          have hp' : pot (trun ts (bump2 [])) = 0 := by
+            rw [show bump2 [] = [2] from rfl, pot_trun_single]
+            unfold f; rw [if_neg (by omega), if_neg (by omega)]
+          rw [hp', hlc, hp1]
+          simp only [List.length_cons, runs, List.length_nil] at hl hl' ⊢
+          omega
+    | cons c r =>
+      simp only [reduceCtorEq, if_false, Nat.add_zero] at hl' hA
+      rcases via_apass (hA (lenC S as + pot as) (by omega))
+        (by simp only [List.length_cons] at hl' ⊢; omega) with hn | ht | ⟨S', ts, hts, hr, hl⟩
+      · exact Or.inl hn
+      · exact Or.inr (Or.inl ht)
+      · obtain ⟨hI', hr', hlc⟩ := finish_turn hr hrp
+        refine Or.inr (Or.inr ⟨S', _, hI', hr', ?_⟩)
+        obtain ⟨h2, hev⟩ := blk_lead hL' hts
+        have hle : pot (trun ts (bump2 (c :: r))) ≤ pot as := by
+          rw [hpot, hlb]
+          cases r with
+          | nil =>
+            rw [show bump2 [c] = [c + 2] from rfl, pot_trun_single]
+            exact f_le c _ (by omega) (by omega)
+          | cons d r' =>
+            rw [show bump2 (c :: d :: r') = (c + 2) :: d :: r' from rfl, pot_trun_long]
+            exact Nat.le_refl _
+        have hlc' : lenC S' (trun ts (bump2 (c :: r))) = lenC S as := by
+          rw [hlc]; simp only [List.length_cons] at hl hl' ⊢; omega
+        omega
+  | t0' k rest =>
+    obtain ⟨hbs, _, Lb', hL', hl', hR⟩ := hspec
+    have hrp : AllPos rest := by
+      have h := hp; rw [hbs] at h; exact h.suffix.tail.tail
+    have hlb : lst bs = lst (1 :: rest) := by rw [hbs, lst_append_cons]; rfl
+    have hA : ∀ E, lenC S as + (if rest = [] then 1 else 0) ≤ E →
+        Reach E (Can S (runs as)) (Al (1 :: 0 :: 1 :: (blk k ++ Lb')) (1 :: 1 :: runs rest)) :=
+      fun E hE => Reach0.trans (hR0 E (by omega)) (hR E (by omega))
+    have hlead : ∀ {S' ts}, apass (1 :: 0 :: 1 :: (blk k ++ Lb')) = .turn S' ts → lead ts = 0 := by
+      intro S' ts e
+      rw [apass_a3] at e
+      obtain ⟨ts', rfl, _⟩ := cons_turn e
+      rfl
+    cases rest with
+    | nil =>
+      simp only [if_pos] at hl' hA
+      have hp2 : pot as = 2 := by rw [hpot, hlb]; rfl
+      rcases via_apass (hA (lenC S as + pot as) (by omega))
+        (by simp only [List.length_cons, runs, List.length_nil] at hl' ⊢
+            omega) with hn | ht | ⟨S', ts, hts, hr, hl⟩
+      · exact Or.inl hn
+      · exact Or.inr (Or.inl ht)
+      · obtain ⟨hI', hr', hlc⟩ := finish_turn hr hrp
+        refine Or.inr (Or.inr ⟨S', _, hI', hr', ?_⟩)
+        have hp' : pot (trun ts (bump2 [])) = 1 := by
+          rw [show bump2 [] = [2] from rfl, pot_trun_single, hlead hts]; rfl
+        rw [hp', hlc, hp2]
+        simp only [List.length_cons, runs, List.length_nil] at hl hl' ⊢
+        omega
+    | cons c r =>
+      simp only [reduceCtorEq, if_false, Nat.add_zero] at hl' hA
+      rcases via_apass (hA (lenC S as + pot as) (by omega))
+        (by simp only [List.length_cons] at hl' ⊢; omega) with hn | ht | ⟨S', ts, hts, hr, hl⟩
+      · exact Or.inl hn
+      · exact Or.inr (Or.inl ht)
+      · obtain ⟨hI', hr', hlc⟩ := finish_turn hr hrp
+        refine Or.inr (Or.inr ⟨S', _, hI', hr', ?_⟩)
+        have hle : pot (trun ts (bump2 (c :: r))) ≤ pot as := by
+          rw [hpot, hlb]
+          cases r with
+          | nil =>
+            rw [show bump2 [c] = [c + 2] from rfl, pot_trun_single, hlead hts]
+            have := hrp.head
+            exact f_le c _ (by omega) (by omega)
+          | cons d r' =>
+            rw [show bump2 (c :: d :: r') = (c + 2) :: d :: r' from rfl, pot_trun_long]
+            exact Nat.le_refl _
+        have hlc' : lenC S' (trun ts (bump2 (c :: r))) = lenC S as := by
+          rw [hlc]; simp only [List.length_cons] at hl hl' ⊢; omega
+        omega
+  | t0 k b rest =>
+    obtain ⟨hbs, hb2, _, S', hl', hR⟩ := hspec
+    have hrp : AllPos rest := by
+      have h := hp; rw [hbs] at h; exact h.suffix.tail.tail
+    have hlb : lst bs = lst (b :: rest) := by rw [hbs, lst_append_cons]; rfl
+    have hA : Reach (lenC S as + pot as) (Can S (runs as)) (Can S' (runs (3 :: (b - 2) :: rest))) :=
+      Reach0.trans (hR0 _ (by omega)) (hR _ (by omega))
+    have hlc : lenC S' (3 :: (b - 2) :: rest) = lenC S as := by unfold lenC at hlen ⊢; omega
+    cases rest with
+    | nil =>
+      by_cases h4 : b = 4
+      · subst h4
+        exact Or.inl (not_halts_of_reach hA (nh_32 S'))
+      · refine Or.inr (Or.inr ⟨S', _, inv_t0 b [] hb2 hrp, hA, ?_⟩)
+        have hle : pot [3, b - 2] ≤ pot as := by
+          rw [hpot, hlb]; exact f_le_sub b hb2 h4
+        omega
+    | cons c r =>
+      refine Or.inr (Or.inr ⟨S', _, inv_t0 b (c :: r) hb2 hrp, hA, ?_⟩)
+      have hle : pot (3 :: (b - 2) :: c :: r) ≤ pot as := by
+        rw [hpot, hlb]; exact Nat.le_refl _
+      omega
+
 end Decidability.M4N2.Crawlers.T18
