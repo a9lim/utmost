@@ -678,8 +678,8 @@ other than eventually periodic. Scripts in
   `G1 + A` leaves becomes a receiver-loop eater. In `E3`'s stream it
   divides by 8 and creeps in at `0.0067` a step; once the stream is
   `(5)`'s it still divides by 8 (gaps 4,267 = 8 × 533) and closes on `(5)`
-  at about `0.030` a step (its period about `8 PS5 - 70 A = (5350, -700)`,
-  speed `-0.131`), and its arrival switches `(5)` back to `E3`. So a `G1`
+  at about `0.027` a step (its period `8 PS5 - 63 A = (5371, -686)`, speed
+  `-0.1277`, from its `C1` phase's place over 11 cycles), and its arrival switches `(5)` back to `E3`. So a `G1`
   write is a pulse: `(5)` from the `Ebar`'s arrival until the eater's,
   about 53,000 steps for a `G1` 1,700 cells out, growing linearly with the
   distance (spliced at 1,638 cells: `(5)` from about 12,000 to 75,000).
@@ -718,8 +718,8 @@ other than eventually periodic. Scripts in
   `Ebar` at `b` (`-14/59` in `E3`'s stream from `PS - 12A`, `-154/569` in
   `(5)`'s from `2 PS - 84 A`) and the reflecting element at `vR`. The
   eaters these streams make have `lam < 1`: `91/96` for `E8` in `E3`'s
-  stream (`vR = -154/1689`) and `19/24` for the eater in `(5)`'s (`vR =
-  -14/107`). Each round trip shortens the gap, as the `C3` cavity's `2/3`
+  stream (`vR = -154/1689`) and `13/16` for the eater in `(5)`'s (`vR =
+  -686/5371`, measured). Each round trip shortens the gap, as the `C3` cavity's `2/3`
   does, and the element reaches the converter and is used up. A stationary
   element would give `lam = 7/4` against `E3` and `11/6` against `(5)` (a
   full cycle `77/24`), and any element receding slower than the converter
