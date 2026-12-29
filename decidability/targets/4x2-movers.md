@@ -88,3 +88,55 @@ row (`via`), so the fold-in sees both. Any check that goes through the Rust
 class run, `--proved` included, drops these two (and any other hole whose
 listed form is not Rust-least); `canon.py` in the scratch lists the orbit
 minimum of a machine.
+
+### 4. Machine 2 is closed by the halters lane; frontier exemptions on the other three [ran]
+
+Machine 2 (`---1LB_1RC0LD_1LD0RB_0LA0LC`, the halters lane's H3) is decided and
+kernel-checked on the halters branch (`HaltersBatch`, `worktree-agent-a2a4a1d3b37ede77e`
+ae57573): `utmost rank SPEC --sweep --exempt 'C:[0].*'` ranks in 7 levels over 2x1
+side states (reproduced here, 0.6 s), and `C:[0].*` (C on a blank, blank to its left)
+halts in 3 steps whatever the right half holds, by `rfl` on three tape shapes. It
+leaves this lane's list; machine 1 (H1) stays with the halters lane. One read of
+why it suffices, from the left-end counts: over every start of up to 12 cells, the
+left end is lengthened at most 4 times a run, always by `B` (9+ steps before the
+halt) or `C` (2 steps before), and the `C` writes are the last thing a run does.
+
+The three left here all have closed sets (non-halting runs: `A` walking left on
+blanks in the two `0LA1LB_...`, a left-growing run in `---0LB_...`). With frontier
+classes exempt, each ranks at once (`--sweep`, `--threads 1`):
+
+| machine | exemption that ranks | levels | exempt starts (span 6) |
+|---|---|---|---|
+| `---0LB_1RC1LD_1LA0RB_1RC1LC` | `B:.*10[0]` (smallest found) | 8 | 3 halt (slowest 34), 5 enter the set (longest 165) |
+| | `C:.*1[0]`, `B:.*0[0]`, `C:.*01[0]` also work; `C:.*0[0]` (halts in 2) does not | 8-9 | |
+| | left frontier `ABCD:[0].*` alone: 37 left | | |
+| `0LA1LB_1RC1LA_1RD0RB_1LB---` | `B:.*[0]` with `B:[0].*` (either side alone fails: 5 or 11 left; right side `C` or `D` with left `B` also works) | 6 | |
+| `0LA1LB_1RC1LA_1RD0RB_1RA---` | `B:.*[0]` with `B:[0].*`; any right state with left `B`, `C` or `D` also works | 6-8 | |
+
+So for all three the obstruction is again the tape-lengthening step. Unlike H3,
+the exempt configurations do not settle in a few steps, and on the right the
+visits grow with the start: over every start of L cells, the most right-frontier
+visits (any state) a halting run makes are, for L = 4, 6, 8, 9,
+
+| | right | left |
+|---|---|---|
+| `---0LB_...` | 6, 8, 14, 16 | 3, 3, 3, 4 |
+| `..._1LB---` | 2, 6, 9, 9 | 2, 3, 4, 4 |
+| `..._1RA---` | 3, 8, 12, 12 | 2, 3, 3, 3 |
+
+(`fvis.py` in the scratch, cap 3000). A uniform visit bound, the shape of
+`Utmost/Descent.lean` and `ZigzagOne`, is then out for the right side; what the
+exemption needs is a count that never rises and falls at each right-frontier
+visit with no bound fixed in advance, which joined to the exempt rank is an
+ordinary rank over finer automata.
+
+What that count is, for `---0LB_...` [ran] (`atfr.py`, tape at each right-frontier
+visit, start `C:10100010[1]`, 308 steps): each right sweep adds two cells, and
+the tape settles into `(1110)*110` from the right while the irregular part on the
+left (1-runs shorter than 3, 0-gaps longer than 1) is evened out a pass at a time;
+1-runs of the left part go 1,1,1 -> 1,1,1,3 -> 1,1,1,2,2 -> 1,1,2,3,2 -> ... ->
+3,3,3,3,3,2, and the run halts at the left end once it is all regular. The
+left scan (`D1 1LC`, `C0 1LA`, `A1 0LB`, `B1 1LD`) passes over `(1101)*` turning it into
+`(1011)*`, a shift of the regular pattern by one cell, so the regular region is
+transparent to it. The fuel is the left part's deficit from `(1110)*`, spread over
+the whole tape, not a window at the frontier.
