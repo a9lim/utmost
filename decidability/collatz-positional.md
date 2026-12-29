@@ -8,6 +8,37 @@ positional machines at `(5, 3)`, `(4, 4)`, `(3, 7)`, `(2, 8)` and their dead
 ends are in `collatz-small.md`. Scripts in `decidability/collatz-positional/`.
 Marks: [ran], [hand], [read], [lean], [open], [dead]. Newest at the bottom.
 
+## Where it stands
+
+- **No positional table at `(6, 2)`, `(2, 6)`, `(5, 2)` or `(3, 3)`**, and
+  by the count below none in the natural families. Positional designs sit
+  one notch *outside* Madison's unary frontier at every cell (binary
+  `(5, 3)` against `(4, 3)`, ternary `(4, 4)` against `(3, 4)`, `(2, 8)`
+  against `(2, 7)`, binary on two symbols 12 states against 7), so the
+  targets, a notch inside, are two notches away.
+- **Why** [hand]: MSB-first passes can only divide and LSB-first passes
+  multiply, so every round has a work pass and a way back. Binary needs
+  three carry states for `x3` (carry 0 is not "done"), plus its own
+  low-end state (it erases) and walker (it moves the other way): 5 states
+  on 3 symbols, and on 2 symbols the carry sweep can't see the top
+  without a digit code, which doubles the sweep's states. Ternary halves
+  in 2 states, but with 2 states the walk back needs an alphabet `Q` of
+  three symbols disjoint from the digits `P`, and the two ends cost a
+  blank and a marker: 8 symbols. `(3, 3)`: the binary sweep alone takes 8
+  of its 9 entries; ternary has no symbol left to mark the end. Section
+  by section below (§1 binary, §2 ternary, §3 other forms, §4 a two-track
+  design with no walker, which lands on `(3, 7)` again).
+- **Checked by a seeded search at `(2, 6)`** [ran]: the ternary halving
+  fixed and the other six entries free, 27 framings, merge test, 149.6M
+  nodes: nothing (positive control: the `(2, 8)` relabelled is found).
+- **Prior art** [read; four tables ran]: nothing positional posted at the
+  targets. A ternary halting `(4, 4)` by u/WeCanDoItGuys (r/Collatz,
+  2025-08-04) predates this repo's `(4, 4)` of 2026-12-26; it and the
+  others found are listed below.
+- Scripts in `decidability/collatz-positional/`: `sim.py` (simulator),
+  `prior.py` (checks of the published tables), `tern2.c` (the seeded
+  search; `tasks26.py`, `sel26.txt` its framings), `trace.py`.
+
 ## Log
 
 - Start. Read `free-halt.md`, `collatz-below.md`, `collatz-symbols.md`,
@@ -170,7 +201,10 @@ rest forms are exactly the `T`-orbit and it halts on a blank tape after
 1 (804,404 steps in all); Michel's `M1` from ternary `n`: its rest forms
 follow the `T`-orbit for `n = 1 .. 1000`; WeCanDoItGuys's `(4, 4)`:
 rest forms exactly the `T`-orbit and a halt right after 1, for every
-`n = 1 .. 1000`. So on two symbols the best
+`n = 1 .. 1000`; its `(6, 3)` (`0LB1RA2RA_1RZ0LB0LC_2RZ1LE2LF_0RA1LD2LE_2RA2LD1LF_1LE1LE2LF`
+in our numbering, binary MSB left, `B` erasing trailing zeros at the low
+end): the values at `B` on the last digit are the `T`-orbit and it halts
+after it, `n = 1 .. 1000`. So on two symbols the best
 positional table known is 12 states, against 7 unary; on four symbols 3
 states without a halt, as in §2.
 

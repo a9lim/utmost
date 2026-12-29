@@ -140,3 +140,39 @@ def check_wcdig44():
 
 
 check_wcdig44()
+
+
+def check_wcdig63():
+    # u/WeCanDoItGuys's binary 6 x 3 (edited, with the optional _LC), in our
+    # numbering: blank 0, bits 0 1 = symbols 1 2; start A on the MSB of n.
+    spec = "0LB1RA2RA_1RZ0LB0LC_2RZ1LE2LF_0RA1LD2LE_2RA2LD1LF_1LE1LE2LF"
+    tab, m, k = parse(spec)
+    bad = 0
+    for n in range(1, N + 1):
+        bits = bin(n)[2:]
+        t = {i: 1 + int(b) for i, b in enumerate(bits)}
+
+        def watch(tape, pos, q, tt):
+            # B on the last digit of a digit-only tape whose MSB is a 1
+            # (A sweeps right; B erases trailing zeros and starts 3k+2)
+            if q != 1 or not tape:
+                return None
+            lo, hi = min(tape), max(tape)
+            if pos != hi or tape[lo] != 2 or len(tape) != hi - lo + 1:
+                return None
+            v = 0
+            for i in range(lo, hi + 1):
+                v = 2 * v + tape[i] - 1
+            return v
+        st, steps, tape, pos, q, marks = run(tab, t, 0, 0, 10 ** 6, watch)
+        ms = [x for j, x in enumerate(marks) if j == 0 or x != marks[j - 1]]
+        want = orbit(n)
+        if st != "halt" or not (ms == want or ms == want[:-1]):
+            bad += 1
+            if bad < 4:
+                print("  63 n=%d %s marks=%s want=%s" % (n, st, ms[:10], want[:10]))
+    print("WeCanDoItGuys (6, 3) binary: n = 1..%d, rest forms = T-orbit (to 1 or 2), then halts: %s"
+          % (N, "ok" if not bad else "%d bad" % bad))
+
+
+check_wcdig63()
