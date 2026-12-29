@@ -10,13 +10,57 @@ then, and ranks the 67 by how small and regular it looks.
 Marks: [ran] measured, [hand] by inspection or argument, [read], [lean], [open], [dead].
 Tools in `../docket4x2/narrow/`; data in `../data/4x2-narrow-exempt.tsv`.
 
-## Ranking (easiest first, as it forms)
+## Ranking (easiest first)
 
-(filled in as the survey reports)
+All 66 run (T12 not: its base rank alone takes 296 s). The full order, with columns, is
+`../data/4x2-narrow-exempt.tsv`. The order sorts first by tier: bounded (at most 5 visits to the
+exemption at every word length tried, no run past 5,000 steps), then growing (visits grow with
+the word), then long (some 16-cell word runs past 5,000 steps), then M3's wall. Within the
+bounded tier it sorts by the read tree's growth per cell, and in the other tiers by visits. [ran]
+
+**Bounded, 21 machines.** `hE` here is a bounded number of passes over the word: no measure on
+the visits, but each pass is an induction over a block language.
+
+| # | machine | narrowest | visits | growth | families | reading |
+|---|---|---|---|---|---|---|
+| 1 | `---0LB_1RC1LC_0RD0LD_1LA1RD` | `B:[0]011.*` | 4 | 1.31 | 115 | left frontier; reads a 0-run at 11 steps a cell, 1s branch into bounces |
+| 2 | `1LB---_1RC0LD_1LD0RD_1LA0RC` | `C:.*000100[0] D:.*0^18 1[0]` | 3 | 1.44 | 29 | [hand] a pass over 3-blocks {000, 001, 101}, §4 |
+| 3 | `---1LB_0RC1RD_1RB1RC_1LA0LD` | `D:.*1[0] A:[0].*` | 2 | 1.56 | 20 | [hand] D sweep over blocks {1, 011}, C/B walk back, §4 |
+| 4 | `1LB---_1LC0LA_1LB0RD_0RB1RC` | `C:.*0101[0]` | 5 | 1.58 | 69 | `C 100 -> B 110`, halts on `1101010100` |
+| 5 | `1LA0LB_1RC0LA_0RD1RA_1RB---` | `B:[0].*` | 4 | 1.58 | 75 | left frontier, `B 0+1 -> H 0101` |
+| 6 | `1LA0LB_0LC---_0RA1RD_0RD0RC` | `A:.*00[0]` | 3 | 1.59 | 58 | [hand] A sweeps a 0-run into 1s, §4 |
+| 7 | `---0LB_1LB0LC_1LA0RD_1RD1RC` | `C:.*1[0]` | 2 | 1.65 | 103 | kind 2 (`4x2-aside2.md`), hard for the extend lane |
+| 8 | `---1LB_1LC0RD_1LA0LC_1RD1RB` | `B:.*1[0]` | 4 | 1.66 | 91 | nearly all halt: `B 00100 -> H 01010` |
+| 9 | `---1LB_1LC0RD_0LC1LA_0RB1RD` | `B:.*0[0]` | 4 | 1.67 | 90 | `B 010+ -> H`, a sweep then a halt |
+| 10 | `0LA1LB_1RC0LA_1RB0RD_0RB---` | `B:[0]10.*` | 3 | 1.69 | 60 | held by m4 |
+| 11 | `---0LB_1RC0LD_1RB0RC_0LC1LA` | `C:[0]000100.*` | 3 | 1.71 | 97 | `C 0+1010 -> H`, `C 0+10+11 -> C 0+10+1` |
+| 12 | `0LB---_1LC0RD_1LB0LA_1LC1RB` | `B:.*01[0]` | 2 | 1.76 | 120 | |
+| 13 | `---1LB_1LC1RD_1LD0LB_1LA0RB` | `D:.*010101[0]` | 5 | 1.77 | 177 | |
+| 14 | `1LA0RB_1LC1RA_0LD---_0LA0LC` | four patterns | 4 | 1.80 | 140 | 0-run patterns, which exempt start configurations |
+| 15 | `---0LB_0LC1LC_1RD0LA_1RC0RD` | five patterns | 3 | 1.81 | 53 | three of the five halt or close in one step |
+| 16-21 | `0LA0LB_1RB0RC_0RD---_1LA1RA`, `0LB---_1LC0RD_1RD0LD_1LA0RB`, `---1LB_1RC0LB_0RB0LD_1LA1LD`, `---1LB_1RC0LB_0RB0LD_1LA0LD`, `---1LB_0RC1RD_1RB0LC_1LA0LD`, kind 3 `---0LB_1RC0LD_1RB0RB_0LA1LB` | | 2-5 | 1.82-1.96 | 152-223 | wider passes; kind 3 reads nearly every word |
+
+**Growing, 21 machines** (#22-42): the visits grow with the word, up to 6 to 29 at 64 cells.
+These are counters and bouncers eating the word a piece a visit. S3 and S4 (#32, #35) are
+here; so are `---0LB_1RB0RC_1LD1RC_0LB0LA` (#37: 14 visits, all halting, but only 25 rule
+families and growth 1.44, the most regular of the tier) and nested's `1LA0LB_0LC0RD_1LA---_0RB1RD`
+(#41).
+
+**Long, 23 machines** (#43-65): the h6s and nested counters, bouncers2's six, S2, and others.
+Their `hE` holds an unbounded counter or bouncer, which is the problem the dedicated lanes are on.
+`0LA0LB_1LA0RC_1RD---_1RB0RB` (#65) makes 146 visits.
+
+**Wall** (#66): M3, exempt at a `00` wall, which the probes don't model.
+
+What to take from it [hand]: the easiest `hE`s are #2, #3 and #6. Each is a single left pass
+over a block language plus a short return, two or three visits, and 20 to 60 rule families. Each
+is still more than S1 was: S1 had one pass and a residue split, and these have two languages and
+a bounded iteration. #3 is the smallest (§4). No exemption in the group is a finite case split.
 
 ## Collatz watch
 
-None so far.
+None seen. Every long run in the probes is a bouncer, a counter or a block pass; nothing
+looks like a `3x+1`-style map.
 
 ## Log
 
@@ -88,3 +132,76 @@ What they show across the 66 [ran]:
 - **Branch growth ranks the passes.** On the bounded-visit machines the growth per cell runs from
   1.44 (`1LB---_1RC0LD_1LD0RD_1LA0RC`) to 2.0 (`1LB---_0RC0LD_1RB0LA_0LC0RC`, where every word is
   read through): the lower it is, the smaller the language the pass reads and the fewer end cases.
+
+### 3. Regrow [ran]
+
+`narrow.py regrow RESULT BASE OUTDIR PROCS LIMIT` starts from the first pass's exemptions and
+grows each pattern by one cell at a time. It goes pattern by pattern, keeping the others
+fixed, and repeats until no pattern grows. Over all 66 it took about 20 minutes on 6 threads.
+It narrowed 17 machines. Eight of them are held, and their new patterns went to main:
+- S2 `A:.*101[0] B:[0]011100.*`
+- S3 `B:.*110110110111[0]`
+- S4 `B:.*00000001[0]`
+- five of bouncers2's six machines
+
+The rest are in the TSV. It costs levels: S3 went from 32 levels to 48, and bouncers2's
+`0LB---_1LC0RD_1LD0LD_1RB1LA` from 30 to 54. Some grown patterns are runs of 0s, such as
+`D:.*0^18 1[0]` on #2 and `A:[0]0^23.*` on `0LB---_1RC1LC_1RD0LD_1LA0RD`. Those grow only
+because the configurations they give up start runs that never come back. They cost `hE` nothing
+either way.
+
+### 4. Three readings [hand]
+
+**#3 `---1LB_0RC1RD_1RB1RC_1LA0LD`, `D:.*1[0] A:[0].*`.**
+- The closed set is the right-frontier B/C cycler (`B:.*[0]`, `C:.*[0]`). `A:[0].*` halts in
+  one step (`A0 = ---`).
+- From `D:.*1[0]`, read the left side nearest first, `c0 = 0` (the frontier cell), `c1 = 1`,
+  `c2 ...`.
+- D starts at `c0` and goes left:
+  - on a `1` it writes `0` (`D1 = 0LD`);
+  - on a `0` (or past the end) it writes `1` and A reads the next cell. A on `0` halts; A on `1`
+    writes `1`, and B reads the cell after that:
+    - B on `1`: D comes back over the two 1s, zeroing them, and goes on left. So the block `011`
+      becomes `100`, and a lone `1` becomes `0`.
+    - B on `0`: B turns right as C. The block `010` becomes `110`.
+- So the pass reads `(1 | 011)*`, then halts at `00`, `0e` or `e`, or turns at `010` or `01e`.
+- The return is a C/B walk right over the rewritten cells:
+  - C passes 1s (`C1 = 1RC`); C on `0` writes `1` and becomes B (`C0 = 1RB`);
+  - B on `0` writes `0` and becomes C (`B0 = 0RC`); B on `1` goes right as D (`B1 = 1RD`).
+- That D either goes left again (`D1`, a short inner pass) or comes back to the frontier for a
+  second visit. C past the last `1` is the cycler.
+- Probes: at most 2 visits and 113 steps from 64 cells; the read tree grows 1.56 a cell; about
+  20 rule families. A proof needs a pass lemma over `(1 | 011)*`, a walk lemma over the
+  rewritten blocks, and the inner bounces. That is about two S1-sized pieces.
+
+**#2 `1LB---_1RC0LD_1LD0RD_1LA0RC`, `C:.*[0] D:.*1[0]`** (first pass; the regrown
+`C:.*000100[0]` leaves the same structure).
+- `D:.*1[0]` halts in two steps.
+- From `C:.*[0]`, read the free left side nearest first. It begins with a prefix `1` or `001`,
+  then 3-cell blocks from `{000, 001, 101}`.
+- D sits at each block boundary with the right side `0Y`. Y gains `111` for a `000` or `101`
+  block and `110` for a `001` block. For `000`: `X 000 [A0] 1 0 1^j -> X [A0] 1 0 1^(j+3)`, in
+  9 steps.
+- The first block outside the set, or the left end, ends the pass. The end may sweep right over
+  Y to a halt: one branch reaches depth 13 at step 43 and halts at step 106.
+- The closed set is the orbit of the left-end cycler.
+- At most 3 visits. The read tree grows `3^(1/3)` a cell: 45 open branches at depth 9 and 405 at
+  depth 12. A proof needs the block-pass lemma, the end cases per block and Y's right sweep.
+  That is about S4-sized.
+
+**#6 `1LA0LB_0LC---_0RA1RD_0RD0RC`, `A:.*00[0]`.**
+- `A0 = 1LA` sweeps a 0-run left, turning it into 1s. At the left end that is the closed
+  `A:[0].*` cycler.
+- At a `1`, `A1 = 0LB` starts a B/C/D bounce:
+  - it halts on `110` (`A 110+ -> H 101+0`);
+  - or it moves the sweep on past `010` (`A 010+ -> A 0+10+`).
+- At most 3 visits, 200 steps, 58 families. The sweep is S1's `sweep` almost exactly. The bounce
+  cases are a residue split on the word next to the run.
+
+### 5. What is open
+
+- No closure was attempted: the survey took the lane's time. #3 is the next target. Its proof
+  plan is the three lemmas in §4, on S1's template.
+- T12 was not narrowed.
+- M3's wall exemption was narrowed (`B:.*010[0].*`, 18 levels, 150 classes) but not probed.
+- The probe descriptions in the TSV marked `[probes]` are read off rule counts, not by hand.
