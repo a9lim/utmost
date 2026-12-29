@@ -388,3 +388,19 @@ rule per token with a shared context), and later a multi-mode transducer.
 ## Log (tooling lane)
 
 Marks: [ran], [hand], [read], [lean], [open], [dead].
+
+### 1. The checker [lean]
+
+`lean/Utmost/Macro.lean` (about 1,300 lines, no `sorry`, `checkRules_sound` on
+`[propext, Quot.sound]`): the v1 format above, a symbolic executor with
+certificate steps `micro`, `reshape`, `apply`, `iterR`/`iterL`, `self`, and
+induction on one variable. `lean/Utmost/MacroTest/T26.lean` checks six rules of
+T26 by one `decide +kernel` (0.25 s wall for the file): the two token crossings
+of the right pass (`… 0 0 B 1 …`, `… 0 0 B 0 1 …`), the crossing of `1^x` by
+`iterR` and again by induction on `x`, the crossing of `(0 1)^x`, and `A` on 1
+halting.
+
+A pitfall met on the way: a function that recurses on the second argument in
+one clause and the first in another (`eqL` as first written) is compiled by
+well-founded recursion, and `decide +kernel` then reports "did not reduce"
+with no hint of where. Every function the executor calls is structural now.
