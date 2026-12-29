@@ -21,11 +21,13 @@ Marks: **[ran]**, **[hand]**, **[read]**, **[open]**, **[dead]**.
   (literature lane). Here `(29, -4)`, `(32, -2)`, `(33, -6)`, `(37, -8)`
   and `(41, -10)` are closed by complete searches. Each one ends `NONE`:
   every path off the sources dies without reaching ether. `(36, -4)` holds
-  Cook's `F`, which the same engine finds. So a glider slower than the gun
-  (lab speed in `(-20/77, 0)`) has one of the periods `(39, -2)`,
-  `(40, -6)`, `(43, -4)`, `(44, -8)`, `(46, -2)`, `(47, -6)`,
-  `(48, -10)`, ... These are estimated at 0.5 to 9 hours each on the Mac,
-  except `(46, -2)` at about a week (jobs below).
+  Cook's `F`, which the same engine finds (via its own roots; the whole
+  `(36, -4)` tree, about `8 x 10^11` paths, was not searched, so other
+  structures of that period are not ruled out). So a glider slower than
+  the gun (lab speed in `(-20/77, 0)`) has period `(36, -4)` or one of
+  `(39, -2)`, `(40, -6)`, `(43, -4)`, `(44, -8)`, `(46, -2)`, `(47, -6)`,
+  `(48, -10)`, ... The open ones are estimated at 0.5 to 26 hours each on
+  the Mac, and `(46, -2)` at about a week (jobs below).
 - **A new periodic background at `(32, -2)` [ran].** It is a 122-cell row
   `X` with `F^4 = shift by 15 (mod 122)`, so its lattice holds `(32, -2)`,
   `(28, -17)` and `(36, 13)`. It contains no full ether period. A row
@@ -59,7 +61,8 @@ Marks: **[ran]**, **[hand]**, **[read]**, **[open]**, **[dead]**.
   identical outcomes.
 - **Jobs left, each over the Mac's 15-minute line (a9's OK, or jobe):**
   - Slow gliders, from Knuth estimates at `1.6 x 10^8` paths/s (and
-    estimates can run 4x low): `(40, -6)` `3.0 x 10^11` paths, about 30
+    estimates can run 4x low): the whole of `(36, -4)` `8 x 10^11` paths,
+    about 1.5 h (beyond `F`); `(40, -6)` `3.0 x 10^11` paths, about 30
     min; `(44, -8)` `7.6 x 10^11`, 80 min; `(39, -2)` `1.3 x 10^12`, 2.3 h;
     `(48, -10)` `3.2 x 10^12`, 5.5 h; `(43, -4)` `4.5 x 10^12`, 8 h;
     `(47, -6)` `1.5 x 10^13`, 26 h; `(46, -2)` `1.1 x 10^14`, about a week.
