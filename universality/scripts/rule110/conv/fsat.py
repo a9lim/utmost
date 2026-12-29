@@ -10,6 +10,10 @@ class of Z^2 / <(3, 2), P> (any stream of A-speed objects); Rule 110 on
 every cell touching an unknown; the pass-through excluded.
 
 python census:  fsat.py STATE W BUDGET WORKERS n:a0:a1 [n:a0:a1 ...] [--minper]
+                [--train=dt,dx]
+  --train: the input is an exact uniform train of single A's with gap vector
+  (dt, dx) (right minus left) instead of the front; n then counts input A's
+  per period, P = n (-dt, -dx) + a (3, 2).  E3's stream is --train=0,160.
 (scratch venv python: python-sat)
 """
 import os
@@ -70,15 +74,47 @@ def xor_lit(b, a, c):
     return y
 
 
-def build(state, N, A, W, T0=1500, minper=False):
-    T = N * U[0] + 3 * A
-    X = N * U[1] + 2 * A
+def train_rows(w, T0, T, x_lo, x_hi):
+    """Rows t = T0 .. T0 + T over [x_lo, x_hi) of an exact uniform train of
+    single A's with gap vector w (right minus left), long enough to cover
+    the window for the whole time."""
+    from srclib import Field
+    span = x_hi - x_lo + 2 * (T0 + T) + 400
+    K = span // max(1, w[1] - (2 * w[0]) // 3) + 12
+    # A_i at v_i = v0 + i w, the rightmost well right of x_hi at T0 + T
+    v0 = (0, x_hi + T0 + T + 200 - (K - 1) * w[1])
+    items = [('A', (v0[0] + i * w[0], v0[1] + i * w[1])) for i in range(K)]
+    t0 = max(v[0] for _, v in items)
+    f = Field(items, t0, margin=0)
+    # trim: Field spans [first core - 0, last core + 0]; pad with ether via
+    # instance cells is not needed if the window lies well inside
+    rows = {}
+    if f.t > T0:
+        raise ValueError('train built after T0')
+    f.run(T0 - f.t)
+    for t in range(T + 1):
+        st_ = f.string()
+        rows[t] = st_[x_lo - f.x_lo:x_hi - f.x_lo]
+        assert len(rows[t]) == x_hi - x_lo, 'window outside the train field'
+        f.run(1)
+    return rows
+
+
+def build(state, N, A, W, T0=1500, minper=False, train=None):
+    """state: front state (3 or 4); train: a gap vector w instead, for a
+    stage fed by an exact uniform train (period per input A: -w)."""
+    Uv = U if train is None else (-train[0], -train[1])
+    T = N * Uv[0] + 3 * A
+    X = N * Uv[1] + 2 * A
     assert X <= 0 and T > 0
     lam0 = 1000
     lam = [lam0 + (X * t) // T for t in range(T + 1)]
     x_lo = lam0 + X - 10
     x_hi = lam0 + W + 10
-    rows = stream_rows(state, T0, T, x_lo, x_hi)
+    if train is None:
+        rows = stream_rows(state, T0, T, x_lo, x_hi)
+    else:
+        rows = train_rows(train, T0, T, x_lo, x_hi)
 
     def S(t, x):
         return rows[t][x - x_lo] == '1'
@@ -148,12 +184,13 @@ def build(state, N, A, W, T0=1500, minper=False):
 
 
 def one(args):
-    state, N, A, W, budget, minper = args
+    state, N, A, W, budget, minper = args[:6]
+    train = args[6] if len(args) > 6 else None
     import satrun
     from pysat.solvers import Solver
     t0 = time.time()
     try:
-        b, cvar, ovar, basis, (T, X) = build(state, N, A, W, minper=minper)
+        b, cvar, ovar, basis, (T, X) = build(state, N, A, W, minper=minper, train=train)
     except AssertionError as e:
         return (state, N, A, 'skip', str(e), 0)
     s = Solver(name='cadical153', bootstrap_with=b.cl)
@@ -174,11 +211,15 @@ def one(args):
 if __name__ == '__main__':
     args = [a for a in sys.argv[1:] if not a.startswith('--')]
     minper = '--minper' in sys.argv
+    train = None
+    for a in sys.argv[1:]:
+        if a.startswith('--train='):
+            train = tuple(int(z) for z in a[8:].split(','))
     state, W, budget, workers = (int(a) for a in args[:4])
     jobs = []
     for spec in args[4:]:
         n, a0, a1 = (int(z) for z in spec.split(':'))
-        jobs += [(state, n, a, W, budget, minper) for a in range(a0, a1 + 1)]
+        jobs += [(state, n, a, W, budget, minper, train) for a in range(a0, a1 + 1)]
     with Pool(workers) as pool:
         for res in pool.imap_unordered(one, jobs):
             print(*res, flush=True)

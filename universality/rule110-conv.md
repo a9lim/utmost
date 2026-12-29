@@ -17,7 +17,65 @@ its own frame). Marks: **[ran]**, **[hand]**, **[read]**, **[open]**,
 
 ## Where it stands (2026-12-29)
 
-(in progress)
+No converter found. What the lane leaves is a map of which constructions
+can reach a pluggable stream at all, and searches that close the obvious
+ones.
+
+- **Stage arithmetic [hand, `slots.py`].** A stage fed by a front-made
+  stream with `n1` objects per period, eating `q` of its periods and
+  emitting `r` copies of a word `w`, needs `8 q n1 = r (10 |w| + 14 K(w))
+  (mod 84)`. For every known thinned stream the cheapest pluggable target
+  is reached by a *modulator* (every `A` passes, displaced), not a divider:
+  `E3`'s `(1)` to `(4, 4)` at period 2 (alternate `A`s displaced by
+  `phi = 42`), `T3`'s `(4, 4, 3)` to `005` at period 3, `P4`'s `(1, 3)` to
+  `(01)^2`, `0035` or `0251` at period 4, the `(5)` emitter's to `045` at
+  period 3. Dividers emitting one `A` per period stay odd (the plug notes'
+  parity); the first pluggable divider from `E3` eats 9 and emits 2.
+- **The clean model has no modulator for these streams [hand + ran].**
+  The `A`-crossable catalog gliders are `Ebar` (4 classes) and `G1` (1);
+  on odd-class uniform trains (`E3`'s `k = 1`, the `(3)`s) every crossing
+  orbit is a fixed point (no reclass), on the `(5)` emitter's `k = 5` the
+  only 2-cycle gives `(1, 3)`, and the shift `E3 -> (4, 4)` needs (42)
+  occurs only on `k = 0` input. Every single-object clean stage on every
+  front-made word (`cascade.py`) lands in `{(1), (5), (3), (1, 3)}`.
+- **Kinematics closes it a second way [ran].** Crossed `Ebar`s move at
+  `-0.20` to `-0.44` in every odd-class train (`ebarspeed.py`), while every
+  known thinner recedes at `-0.07` to `-0.14`; a stage between a thinner
+  and a parked plug must move between the thinner's speed and 0. So a
+  crossed glider downstream of a thinner always catches it.
+- **What thinner plus glider makes [ran].** `E3` plus one more glider at
+  every phase and distance to 170 cells (`pair.py`, 2,002 runs) gives `E3`,
+  `E3 + E8`, the `(5)` emitter and `T3`, nothing else; `T3` plus a glider
+  (869 runs) and `T3`'s 1,350 three-flip junk mutants give the same set;
+  two-blob junk (3,000 seeds, both states) the same; `E5` plus a glider
+  (state 4, 1,750 runs) only `E5`. `T3` itself is `E3`'s core with a plug
+  loop cut short by a crossing and its `Ebar` fed back into the core.
+- **SAT at small widths [ran].** No converter within 22 cells at `n = 2`
+  (`005`), any speed; none within 20 cells at `n = 5` (`0015` family) or
+  `n = 6` (`44`, minimal period) at lab speeds `-0.30` to 0; no period-2
+  modulator of `E3`'s stream within 20 cells at any admissible speed
+  (within 24 at three speeds). `E3` itself fits in 16. State 4's eaters
+  don't fit in 30, so these widths say nothing about state 4.
+
+**Open.**
+
+- Wide bound states: everything multi-emitting found so far (`T3` at 94
+  cells, `P4`) is wider than any SAT window that finishes on the Mac. The
+  jobe-sized runs that would push the widths, in order of value:
+  - `E3`-stream modulators (`fsat.py 3 28 20000000 W 2:142:160 --minper
+    --train=0,160`), 19 instances, about 5–10 minutes each at `W = 28`.
+  - `n = 2` at `W = 30` (`census.py 30 20000000 W 2:11:31:1` in
+    `source/`), 21 instances, about 5–10 minutes each by the growth seen
+    from `W = 22` to 26; the source lane's `W = 50` census is the next
+    step after it.
+  - `n = 6 --minper` at `W = 28` near `E3`'s speed (`fsat.py 3 28 ... 6:70:86
+    --minper`): unknown at 2 million conflicts, so a budget of 20–50
+    million.
+- A plug other than the parked `C2`. `T3`'s stream fails the pair table at
+  one turn alignment in three, because the `C2` loop's 7-`A` turn steps
+  through the word's three alignments; a plug whose cycle eats a multiple
+  of 3 `A`s per alignment step would see one alignment only. Not looked at
+  here.
 
 ## Log (appended as work proceeds)
 
@@ -150,3 +208,23 @@ its own frame). Marks: **[ran]**, **[hand]**, **[read]**, **[open]**,
     (264 s), so state 4's eaters are wider than 30 cells in this encoding.
   - Cost grows fast with `W`: `n = 2` at `W = 26` takes 1–2 minutes an
     instance (56 s at `a = 16`, 124 s at `a = 26`).
+  - `n = 6`, `W = 28`, `--minper`, `a = 77, 78, 79` (an `E3` with a
+    period-2 rider at about `E3`'s speed): unknown after 2 million conflicts
+    (about 300 s each; `out_fsat3_n6_W28_minper_E3speed.txt`).
+- **Modulators in `E3`'s stream by SAT [ran]** (`fsat.py --train=0,160`:
+  the same encoding with an exact uniform `k = 1` train, spacing 160, as
+  the input; `n` counts input `A`s per period). Calibration: at `n = 1`,
+  `W = 20` the solver finds the crossed `Ebar` at `a = 59` (velocity
+  `-42/177 = -0.237`, the simulated `-0.24`) and nothing at `a` = 55–62
+  otherwise. A stage that takes two of `E3`'s `A`s per period can emit, by
+  the class relation, only `(1, 1)` (unchanged), `(4, 4)`, `(0, 2)` or
+  `(3, 5)`, so `n = 2` with `--minper` is a direct search for the
+  `E3 -> (4, 4)` modulator.
+  - `W = 20`, `a` from 142 (riding with `E3`) to 160 (stationary): UNSAT,
+    19 of 19 (2 CPU-minutes; `out_tsat_E3stream_q2_W20.txt`).
+  - `W = 24`, `a = 142, 151, 160`: UNSAT (54–87 s each;
+    `out_tsat_E3stream_q2_W24.txt`).
+  - So nothing within 24 cells, at any speed a stage behind `E3` can
+    have, alternates `E3`'s `A`s. The other sources' cheapest modulators
+    (period 3 or 4 in `A`s at spacings of 400–1,800 cells) have periods of
+    thousands of steps, out of reach of this encoding on the Mac.

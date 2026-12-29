@@ -1,0 +1,3 @@
+3 6 79 unknown  291.6
+3 6 77 unknown  301.1
+3 6 78 unknown  302.2
