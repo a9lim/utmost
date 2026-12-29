@@ -474,7 +474,7 @@ Logs: [`decidability/targets/4x2-structure.md`](../decidability/targets/4x2-stru
   exactly (a C closure to 34–50 cells) and used as `Extent`'s classes it
   passes (`docket4x2/tailccert.py`, `data/4x2-tailc-proved.tsv`, `lake
   build ExtentTailCBatch`, 10 GB; `propext`, `Quot.sound`), 2 new:
-  **134** once folded in (N 50, AT 42, A 32, T 10). Of category c, 2 sides
+  **134** once folded in (N 50, AT 41, A 32, T 11). Of category c, 2 sides
   have regular, visit-closed tails that `Extent`'s table still can't keep
   closed (it checks a second sub-visit on every word of the abstract key,
   not the words the first leaves), and 7 show no regular language to 46
