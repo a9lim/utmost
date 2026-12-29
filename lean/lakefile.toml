@@ -293,6 +293,14 @@ name = "H6sBatch"
 [[lean_lib]]
 name = "BouncersBatch"
 
+# The bouncers4 lane's holes of (4, 2): bouncers whose sweeps nest, each return of `B` on a 0 being
+# a recursion of its own (`decidability/targets/4x2-bouncers4.md`). Kept apart from `BouncersBatch`
+# so the two emitted ranks need not be checked side by side. `Bouncers2Batch.lean` imports
+# `Decidability/M4N2/Bouncers/B2.lean`, which is in the repository; its theorem is listed in
+# `decidability/data/4x2-bouncers-proved.tsv`. Not a default target.
+[[lean_lib]]
+name = "Bouncers2Batch"
+
 # The extend lane's holes of (4, 2) whose runs lengthen the tape a bounded number of times
 # (`decidability/targets/4x2-extend.md`). `ExtendBatch.lean` imports the modules under
 # `Decidability/M4N2/Extend/`, which are in the repository. For now it holds kind 2's reduction to

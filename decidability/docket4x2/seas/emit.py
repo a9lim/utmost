@@ -23,6 +23,8 @@ HOLES = {
            'b1.1.3.f'),
     'S4': ('0LB---_1LC1LB_1RD1LA_1RB0RD', ['B:.*01[0]'],
            '../noclosed/0LB---_1LC1LB_1RD1LA_1RB0RD.txt'),
+    'S3': ('---1LB_1RC1LC_0LA1RD_1RB0RB', ['B:.*10111[0]'],
+           '../noclosed/---1LB_1RC1LC_0LA1RD_1RB0RB.txt', 'b1.1.2.f'),
 }
 
 def utmost():
