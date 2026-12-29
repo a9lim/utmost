@@ -71,3 +71,39 @@ Nothing.
   `[propext, Quot.sound]`.
 - So the macro potential of §1 was not needed by the tool, though it says why a rank exists.
   What the 16 levels read is in §3 once I've looked.
+
+### 3. T10: run-length and token sides over evctr2 do not rank [ran]
+
+- Closed set `triage/sets/0LA1LB_0RC1RB_1LA0RD_0RB---.evctr2` (37 patterns).
+- `runsides.py` grids, 150 s each: 36 pairs with mod-2 tails (best 222 class transitions
+  left, `L 0=1.1,1=2.2 R 0=0.1,1=3.2`); 36 pairs with mod-3 tails, since the clean
+  counter's digits sit every 3 cells (best **126 left**, `L 0=2.3,1=2.2 R 0=0.3,1=2.1`).
+- `UTMOST_RANK_DUMP` on the best pair: the leftovers are almost all one family,
+  `A:...[1]0^j 11` for j = 1, 2, 3 (14 each at the shortest left) and `B:...[0]0^j 11`, over
+  many lefts. So the residue sits where the head comes back onto the 11 at the right end.
+- Token sides (`tokens.py` automata, `counters4/tokclosed.py`) over the same set: 577 left
+  at K=E=2, worse at larger K; K=3 runs out of time.
+
+### 4. T15: a hand closed set of three families [hand, ran]
+
+`counters4/sets/t15.ctr`. The machine is a binary counter built leftward from a header 1
+with digits at even offsets and an engine of seven cells at the right end E; nothing right of
+E is ever read, so every counter pattern ends `.*`.
+
+- **Clean family** (by hand, 36 patterns): the 28-step engine dance from
+  `B:1(00|01)*000[0]011`, the carry two cells per four steps over digits 1, the carry
+  through the header (overflow, the header moves two cells left), the sweep right clearing
+  the carried digits.
+- **A translated cycler** (6 patterns, `A:.*00[0]1` and its five successors): a mover going
+  right two cells per six steps, writing 1s at alternate cells. 119 of 800 random starts
+  escape this way, so it is a family of its own, not a counter.
+- **The k = 1 engine** (generated, `counters4/fix15.py`): random starts also land in a
+  counter whose engine is `[0]0 1 0 0 1` (B at E-5) in place of `[0]0 1 1` (B at E-3).
+  It is the clean cycle with the cell E-5 held at 1: the first six steps write 1 at E-5
+  and leave the clean P0 shape at E-3, the dance then reads E-5 = 1 and carries, and the
+  sweep ends back on `0 1 0 0 1`. Engines `0 1 (00)^k 1` with k >= 2 lose one 00 per six
+  steps and fall into k = 1, so they are transient. The patterns were generated from runs
+  from `P0(1)` with every counter of up to six digits, abstracted (left `1(00|01)*` and the
+  cell before the head, pairs parsed only up to E-7; right exact to E with 01/10 runs
+  compressed), and then grown to a fixpoint of a randomized one-step closure check (seven
+  rounds, 145 patterns in all). `utmost rank` accepts the union as closed.
