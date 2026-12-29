@@ -154,3 +154,36 @@ E is ever read, so every counter pattern ends `.*`.
 - T15 and T10 want a hand-built counter level (`counters3/t10hand.py`'s route, an explicit W
   per class checked with `lplevels.fall`) over these closed sets: for T15, the value after the
   last break in the pairs; for T10, `counters3` §3's width above the lowest fragile run.
+
+## counters5 lane (2026-12-29): T15, then T10
+
+Scripts in `../docket4x2/counters5/`.
+
+### 1. T15 as a four-rule machine [hand]
+
+Folding `A` into the turns (`A` is only ever entered moving left, and on a 1 it halts, on a 0
+it hands `B` the next cell left), T15 is
+
+- `B` at `x`: 0 sets `x` and `C` reads `x+1`; 1 clears `x` and `C` reads `x-1`;
+- `C` at `y`: 0, `D` reads `y+1`; 1 clears `y`, then `y-1` = 1 halts, else `B` at `y-2`;
+- `D` at `y`: 1 clears `y`, `C` reads `y+1`; 0 sets `y`, then `y-1` = 1 halts, else `B` at `y-2`.
+
+So a left pass in `B` skips `0 1` pairs (`B` on the 1, 4 steps, nothing changes), clears a
+`0 1 1` (`B` on the last 1) and lands three cells left with its parity flipped, halts on
+`1 1 1`; `B` on a 0 with `0 0` after it rewrites them `1 0 1` and carries on left, with `0 1`
+after it starts a right sweep (`C` on 0s, `D` on 1s, clearing `(0 1)*`), and with a 1 after it
+halts. A sweep ends where `C` reads a 1, and slips at `D` on a 0 (it leaves a 1 two cells back
+and goes on one cell further with its parity flipped). The clean counter: digits at every
+second cell left of the engine, least significant at `E-7`, the cells `E-5`, `E-3` scratch;
+the carry is the left pass over `0 1` pairs, the set is `B` on a 0 digit, the sweep clears the
+trail and slips at `E-1` (that slip is the `B0` moment at `E-3`).
+
+**A junk counter's break [hand, ran].** With a 1 on a gap cell `b` left of the digits (the
+break), the carry that finds every digit above it set clears `b, b+1` and goes on left in `Y`
+on the other grid (or halts at once if `b-1` is a 1). When that carry sets a digit and sweeps
+back, the sweep slips at `b+2` and the engine is rebuilt at `E' = b+3`: from there it is
+exactly the clean carry phase of a counter whose digits are `Y` read on the new grid, with the
+old counter frozen right of `E'` (`B:110001000[0]011`: break at 0, new engine at 3, step 109).
+So the engine only moves left, once per break, and between breaks the counter counts `2^k`
+times with `k` the digits between the break and the engine: what a rank has to pay with a
+level that reads the complement of those digits, reset at the last gap 1.
