@@ -20,7 +20,71 @@ committed. Marks: **[read]** (opened and read here), **[ran]**, **[hand]**,
 
 ## Where it stands (2026-12-29)
 
-In progress.
+**Nothing published gets around the barrier.** Each of the four ways
+around it was looked for in the literature, and each candidate the
+literature offers was run through the lanes' simulator or class
+arithmetic.
+
+1. **A gun of another velocity, a stationary one above all: none
+   published [read].** Cook 2004 (Fig. 4), NKS pp. 292–293 and notes,
+   McIntosh's RULE110W (nodes 48–50), Martínez et al. 2006–2016 (IJUC
+   Table 2; arXiv:0706.3348 Table 2; arXiv:1609.05240, "all known
+   particles, and generators of particles"), and two Gemini scans
+   through December 2026 (one aimed at gun catalogs, collision-built
+   guns and the Life community) list one gun, Cook's `(77, -20)`, and its
+   `Ebar`-escorted `gun^n`.
+2. **A gun or bound state whose output has period 3 or more: none
+   [read + ran + hand].**
+   - `gun^n` is the supply lane's escort (IJUC 2006 describes the lock),
+     so period 2. Docked `Ebar`s, one or two at every phase 0–80 cells
+     behind the core, give gun-frame period 1, 2 or a dead gun (11,130
+     runs).
+   - The `(0, 9)` "boundary gun" of IJUC 2006 is a whole-line periodic
+     pattern, and 9 isn't a multiple of 7, so it has no ether version.
+   - Martínez et al.'s meta-gliders, black holes, fuses and flip-flops
+     (JCA 2007) are fed from both sides; on a finite row such a reaction
+     sits left of the gun, behind its `B`s.
+3. **A collision table that makes a pluggable stream from period-2
+   streams: the published table is the catalog already in use
+   [read + ran + hand].**
+   - The ATLAS of all binary collisions (Martínez and McIntosh 2001, its
+     18 solitons listed in arXiv:1301.6258) lets an `A` through exactly
+     two gliders, `G` and `Ebar` (four phases). Those are the swap
+     catalog's `G1` class and `Ebar`'s four, so the clean model's
+     transducers are the published ones.
+   - The two Table 2 gliders the clean model lacked never let an `A`
+     through: `H` in 17 of 17 classes (matching the ATLAS figure by
+     figure) and `Bhat` in 3 of 3.
+   - Nothing in the literature tabulates stream-on-stream collisions, and
+     a finite row has no second stream to collide: a second gun's `B`s
+     cancel the first gun's `A`s one for one (McIntosh node 49), so the
+     wall sees the rearmost gun's stream and its payload.
+4. **A slow glider outside the SAT windows: none below period 29, at any
+   width [ran].**
+   - The published gliders with lab speed in `(-20/77, 0)` are `F`
+     (eaten into an `Ebar` by its first `A`) and `H` (destroyed by its
+     first `A`).
+   - NKS's lattice puts every other slow glider at a period
+     `r (4, -2) + s (3, 2)` with `s < r < 107 s / 37`.
+   - A complete de Bruijn search (`literature/dbfs.py`, controls `A`,
+     `B`, `C`, `D`, `A^2`, `Bbar`, `E` all found) finds no localized
+     structure in ether of period `(11, -2)`, `(18, -2)`, `(22, -4)`,
+     `(25, -2)` or `(26, -6)`: all the slow-window periods below 29. The
+     earlier de Bruijn work stopped at 10 generations.
+
+**What stays open.**
+
+- Whether Rule 110 has more gliders is open in the literature (McIntosh,
+  node 50: expected, with longer periods). The floor above says how long:
+  29 or more for a slow one.
+- The barrier is untouched by anything published, so the supply lane's
+  open routes stand: a rare bound state, objects wider than the SAT
+  windows in the gun's frame, multi-glider dressings of the gun, a slow
+  glider of period 29 or more. The de Bruijn floor can go further on jobe
+  (memory is the limit: `(25, -2)` took 19 GB).
+- A stationary gun would be a path between two periodic components of the
+  `(7r, 0)` de Bruijn diagram rather than between ether and ether. That
+  search is not done here **[open]**.
 
 ## Log (appended as work proceeds)
 
@@ -142,7 +206,7 @@ In progress.
   1,223 of 1,230, the gun dead in 7 (4 of them needed 30,000 steps to
   show it). Two `Ebar`s, the first at every phase and 0–60 cells, the second
   at 10 phases and 0, 7 or 14 cells after it (9,900 runs, 5 min): period 1
-  (3,297; the pair annihilates), 2 (6,242), the gun dead (361; the 320
+  (3,297; the payload is gone), 2 (6,242), the gun dead (361; the 320
   unsettled at 6,000 steps all dead by 20,000, `literature/classify.py`).
   No live gun of gun-frame period 3 or more. **[dead]**
 - **Boundary "guns" at `(-10, 10)` and `(0, 9)` [read + hand].** IJUC 2006
