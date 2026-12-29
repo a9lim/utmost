@@ -40,7 +40,7 @@ overflow) or a sweep whose growth is bounded.
 - Against the BBB(4) champion `1RB1LD_1RC1RB_1LC1LA_0RC0RD` (Ligocki;
   `D(3k+1) -> D(5k+6)`, `D(3k+2) -> D(5k+7)`, `D(3k)` runs off): none of
   the counters above has branches on residues of its count or rates other
-  than one per round, in the rounds traced (16 to 40 a machine).
+  than one per round, in the traces above (tens of rounds a machine).
 - The 41 of category d in general: visit times linear in the word on every
   side (BFS tails, deep random descent, random words to 32 cells); none is
   a counter, and no round map with residue branches showed up.
