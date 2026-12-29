@@ -192,7 +192,7 @@ finite tape. It rests on `propext` and `Quot.sound`.
     [`4x2-enumeration.md`](../decidability/targets/4x2-enumeration.md)).
   - `M4N2Class` states the class theorem outright once no hole is left.
 
-### Holes closed since the last fold-in: 214 of 282
+### Holes closed since the last fold-in: 215 of 282
 
 Each batch is an emitted library, gitignored under `lean/Generated/`, and
 checked on the Mac by `lake build <Batch>`. Every `_decided` theorem in it
@@ -224,6 +224,7 @@ rests on `propext` and `Quot.sound`. Its machines are listed in
 | `Few2Batch` | 0 | #15 and #16 reduced to their frontiers' maps (`decided_of_frontier`, `decided_of_frontiers`) | [`4x2-few2.md`](../decidability/targets/4x2-few2.md) |
 | `GlidersBatch` | 0 | T20 and T19 reduced to lemmas on bit lists (`MacroE0`, `MacroE1`; `MacroE`) | [`4x2-gliders2.md`](../decidability/targets/4x2-gliders2.md) |
 | `BlocksBatch` | 3 | T26, T25 and T16, by exact bounce maps on gaps and measures that fall per bounce | [`4x2-block-bouncers.md`](../decidability/targets/4x2-block-bouncers.md) |
+| `GrowingBatch` | 1 | #39 of the growing tier, over a 12-level exempt rank, by its visit map in closed form and `2·len + bonus(first token)` | [`4x2-growing-tier.md`](../decidability/targets/4x2-growing-tier.md) |
 | `ZigzagsBatch` | 2 | T23 and T22, over a stopping set given as a predicate, by a falling measure per stage of each phase | [`4x2-zigzags.md`](../decidability/targets/4x2-zigzags.md) |
 | `Bouncers2Batch` | 1 | The sibling: a bounce as a two-outcome recursion, and a measure from two lemmas on it | [`4x2-bouncers4.md`](../decidability/targets/4x2-bouncers4.md) |
 | `FewBatch` | 2 | #9, a binary number that falls (a potential that drops at every step, with the frontier exempt); #4, one 1 cleared per visit | [`4x2-few.md`](../decidability/targets/4x2-few.md) |
@@ -234,20 +235,20 @@ rests on `propext` and `Quot.sound`. Its machines are listed in
 | `BinCounterBatch` | 1 | The N binary counter: a rank with blanks exempt, then by hand a glider cycle and an abstract machine on five parts whose lex measure falls each step | [`4x2-bincounter.md`](../decidability/targets/4x2-bincounter.md) |
 | jobe | 3 | The restored search; certificates in `~/scratch/utmost-old/oldrank-certs.txt` | [`4x2-neither.md`](../decidability/targets/4x2-neither.md) |
 
-The batches overlap: the 238 rows of the batch TSVs cover 211 distinct
-holes, and the three from jobe make 214. The fold-in on jobe waits for the
+The batches overlap: the 239 rows of the batch TSVs cover 212 distinct
+holes, and the three from jobe make 215. The fold-in on jobe waits for the
 next free stretch there.
 
-### The 68 left (`data/4x2-holes-left.tsv`)
+### The 67 left (`data/4x2-holes-left.tsv`)
 
-By group (`4x2-holes-groups.tsv`) they are N 14, AT 35, A 11 and T 8.
+By group (`4x2-holes-groups.tsv`) they are N 13, AT 35, A 11 and T 8.
 
 - **Only the frontier** ([`4x2-aside2.md`](../decidability/targets/4x2-aside2.md),
   [`4x2-flat.md`](../decidability/targets/4x2-flat.md)).
-  - On 48 holes, a rank goes through over a closed set once the
+  - On 47 holes, a rank goes through over a closed set once the
     configurations at one or both ends of the tape are exempt
     (`machineDecidedBy_of_rank_exempt`). That is 34 of the 46 A and AT
-    holes and 14 of the 22 N and T holes. Per machine: `4x2-aside-exempt.tsv`,
+    holes and 13 of the 21 N and T holes. Per machine: `4x2-aside-exempt.tsv`,
     `4x2-nt-exempt.tsv` and
     `4x2-noclosed-exempt.tsv`, with four changes from the triage, glider and
     nested lanes: M3 joins with its `00` walls exempt, M6 and M7 leave (their
@@ -603,7 +604,12 @@ By group (`4x2-holes-groups.tsv`) they are N 14, AT 35, A 11 and T 8.
   nodes, at most 25 s each; T26's checks in 3.6 s, #34's in 1.0 s), so
   inferring macro steps is not the bottleneck. Fitted on sampled visits (hypotheses, not
   proofs), one linear level ranks every sampled pair on 26 of the 65
-  narrowed holes (15 of 21 in the few tier). Abstractions that turn the
+  narrowed holes (15 of 21 in the few tier). Checked exhaustively to 16
+  cells, the fit held on one of three growing-tier holes tried: #39
+  `1LB---_0LC0LB_0RD1RA_1RC1RD`, now closed in `GrowingBatch` by a
+  measure of the same shape, while #22 and #24 fail from 12–13-cell words
+  with long blank runs, which 600 random runs missed, and no level of
+  that feature family exists for them from 15–16 cells on. Abstractions that turn the
   cells pushed onto a tail into plain counts have pumping cycles, so no
   measure of any shape exists on them; the macro lane is keeping that
   context.
