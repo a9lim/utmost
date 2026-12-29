@@ -262,6 +262,14 @@ name = "ExtentRepBatch"
 [[lean_lib]]
 name = "HaltersBatch"
 
+# The seas lane's holes of (4, 2), whose bouncers move a lone mark through a sea of one symbol
+# (`decidability/targets/4x2-seas.md`): each a closed set, a rank with the frontier exempt, and a
+# hand proof that the frontier configurations halt or enter the closed set. `SeasBatch.lean`
+# imports the modules under `Decidability/M4N2/Seas/`, which are in the repository; their
+# theorems are listed in `decidability/data/4x2-seas-proved.tsv`. Not a default target.
+[[lean_lib]]
+name = "SeasBatch"
+
 # The extend lane's holes of (4, 2) whose runs lengthen the tape a bounded number of times
 # (`decidability/targets/4x2-extend.md`). `ExtendBatch.lean` imports the modules under
 # `Decidability/M4N2/Extend/`, which are in the repository. For now it holds kind 2's reduction to
