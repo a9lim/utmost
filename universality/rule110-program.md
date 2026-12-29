@@ -24,3 +24,21 @@ Marks: **[ran]**, **[hand]**, **[read]**, **[lean]**, **[open]**, **[dead]**.
   `R110D63.lean` (`eventD`), and the swap lane's `st.py`/`catalog.py`.
 - Literature check started through Gemini (prompt in the scratchpad; result
   below when it lands).
+- **Every crossing pushes a `C` right [ran]** (`swap/cat_run.py
+  C1,C2,C3 Ebar,F,E1,E2,E3`, 0.2 s). The crossings that exist and the
+  displacement of the `C` (canonical mod `(7, 0)`): `Ebar/C1` +7 or +13,
+  `Ebar/C2` +7, `F/C1` +15, `F/C2` +13; `C3` is crossed by nothing. The
+  one reaction that keeps a `C` and moves it left is `C2 + E3 -> Bbar F C2
+  A4` (`C2` at `(3, -15)`), which is not a crossing: it reflects an `A^4`
+  to the right and sends `Bbar F` on to the left. Right-movers cross no `C`
+  (wall lane). So a program kept in place as `C`s can be read by crossings,
+  but each read moves it at least 7 cells toward the wall, and a program
+  read without bound walks into the wall. Reads that consume and rebuild a
+  `C` (the `C2` loop's turn) put the rebuilt `C` at a fixed offset from the
+  `A` that rebuilt it (source lane: one class per collision), which erases
+  the stored phase. Kept in place, a program is read finitely often, or
+  rebuilt from the stream with its own content lost.
+- Other partial mirrors in the same run, all consuming or changing the `C`:
+  `C2 + E1 -> Ebar C1 A`, `C1 + E1 -> Ebar F A`, `C3 + E1 -> G1 A`,
+  `C1 + Ebar -> A^5` (`A~w2`), `C1 + Ebar -> B B A`, `C2 + E2 -> Ebar C1`,
+  `C1 + E2 -> Ebar F`, `C3 + E3 -> Ebar D1`.
