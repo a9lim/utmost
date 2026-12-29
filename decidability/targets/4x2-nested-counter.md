@@ -432,3 +432,33 @@ fixed handful of machine steps with the right half-tape untouched, which makes t
 dozen short lemmas, each `rch_run k` with abstract tails. The tails also close by the rules:
 `F(v T) = F(v) T`, `F(v g_5) = F(v) g_0`, `F(v g_k) = v g_{k+1} T^e` for `k < 5`. What remains is
 (**) restated: every `F`-orbit reaches `E`, `H` or `Σ* CF_j (T|g_0..g_5)*`.
+
+**Lean: AT2 reduced to one statement about the word map** [lean]. `lean/Decidability/M4N2/Counters/NestedAT2.lean`
+(in `NestedBatch`; the module builds in 1.4 s, `NestedBatch` in 2 s at 0.6 GB):
+`decided_of_stops : (∀ w, Stops w) → MachineDecidedBy (TM.ofCode 4 2 3757614821) (decider hS)`,
+axioms `[propext, Quot.sound]`, `code_eq` by `decide +kernel`. The pieces:
+- the rank certificate emitted by `utmost rank … --closed 'A:[0].*' --closed-start 'D:CORE[0]'
+  --exempt 'ABCD:.*[0]'`, unchanged;
+- `fg`, the two recursions above with fuel, on nearest-first `List Bool`, and `bridge`, which runs
+  every rule on the machine with the half-tape right of the word abstract (fourteen cases, each a
+  composition of the step lemmas `walk_a`, `walk_b`, `turn`, `sw0`, `sw1`, `back`);
+- the stopping set `N` = the rank's closed set, or `D` on a blank with blanks to its right whose
+  left half-tape is in the cycler family (`pf`, a fuelled parse of `Σ* cf_j (T|g_0..g_5)*`);
+  `pf_step` (the ten cycler steps by `rfl` with the prefix abstract, the five local `g` steps by
+  `rfl`, `T` and `g_5` through `fg`) and `pf_nonhalt` show nothing in it halts;
+- `frontier` takes each of `A`, `B`, `C`, `D` on a blank with blanks to its right to the start of
+  a frontier orbit, and `reaches_all` combines it with the rank (`Rank.reaches_of_exempt` with
+  `stopAt N`); `machineDecidedBy_of_stop` gives the decider.
+
+The hypothesis is `Stops w` for every `w`: iterating `fg _ true` from `w` reaches `.stop` or a
+word with `pf`. Nothing about the machine is left in it. Only `fg`'s totality on `G` is borrowed
+from it (`g_total`, through `F(w 0) = G(w) 00`).
+
+**`Stops` checked exhaustively** [ran, `docket4x2/at2/stops.c`, a direct simulation that tests
+`pf` at every frontier visit]: every word of 1–21 cells (all `2^L`, `1 0 1`s and leading zeros
+included) stops; at 21 cells 1,683,776 halt, 378,584 reach the edge and 34,792 reach the family,
+the slowest taking 5,444 visits (`111100110011001100110`; the visit counts grow fast because a
+`g` tail is a mod-6 counter that steps its prefix once every six visits, and tails nest). Every
+1-ending word of 17–24 cells stops within 35 visits, as neon found for the 101-free ones. (A
+first version of this program left the previous word's cells on the tape and reported thousands
+of false caps at 21 cells; the fixed one clears what each run wrote.)
