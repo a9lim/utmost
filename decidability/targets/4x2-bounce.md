@@ -215,3 +215,28 @@ BT machines (the T part is a translated cycler writing `1`s).
   (80), `0LB---_1LC0RD_1LD0LD_1RB1LA` (115, `b1`), `1LB---_1LC0RC_0RD0LA_0RC1RB`
   (130, `b1`). The 22 of the first are all `A1 -> 1LB` with `0011` to the
   right of the head (`UTMOST_RANK_DUMP=1`).
+
+### 7. What is open [open]
+
+- **`0LB---_0LC0RD_1LD1LB_1RB1LA`.** Best per-step attempt: stretch sides
+  `1.2.f` leave 1,976 transitions (search done at 52 s), `1.3.f` 2,562 at
+  90 s, `1.4.f` 2,457, `1.3` 3,143, `2.2.f`/`2.3.f` 51,206. What a rank
+  would have to carry, from section 3: a garbage measure that tolerates
+  LB0's two new walls, and below it a count of the walls still ahead in the
+  sweep's direction, which falls by one at each R2 or LB1/LC1 the tunnel
+  passes. Section 4 says the first of these has no potential over any side
+  automaton tried, so the obstacle is the measure, not the sides. The
+  bounce as a step (way in 2 of the brief: a Lean family whose step is a
+  whole sweep, a regular rewrite of the domain sequence) is still the
+  direct route; section 3's event table is its specification. Not started.
+- **Near misses** of section 6 (six BT machines, 22 to 130 left, search
+  done early; four times the SAT budget changes nothing). Their leftovers
+  are short halting runs lumped with long ones, e.g. `A:110[1]0011`, which
+  halts in 6 steps.
+- **Block bouncers** (`00101`, `011101`, `0111`, `001`): the block
+  automaton is right in kind, but its product with the learnt closed set's
+  sides is too big for the search (10^4 to 10^6 transitions left).
+- The BCU (`1LB---_0RC0LD_0RD1RC_1LA0LB`, a binary counter) wants weights
+  `2^i`, as the counters lane's digit patterns give; 836 left at 150 s.
+- No Collatz-like behaviour anywhere in the list: every machine here is a
+  bouncer, a translated cycler, or a binary counter, and halts or settles.
