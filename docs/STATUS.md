@@ -244,6 +244,14 @@ By group (`4x2-holes-groups.tsv`) they are N 29, AT 39, A 12 and T 11.
     `evtc` plus its 381-step glider (73 levels, audited to span 10).
   - What is missing there is the hypothesis `hE` alone: the frontier is
     visited only finitely often.
+  - Narrowed ([`4x2-narrow.md`](../decidability/targets/4x2-narrow.md),
+    `4x2-narrow-exempt.tsv`, ranked easiest first): every one of them but
+    T12 still ranks with a narrower exemption, 38 under a single state's
+    pattern. No `hE` is a finite case split: each reads arbitrarily deep
+    and needs a pass lemma. By probes, 21 make few visits, 21 make a
+    growing number, and 23 have runs past 5,000 steps from 16 cells. The
+    easiest, `1LB---_1RC0LD_1LD0RD_1LA0RC`, holds at 3 visits to 18 cells:
+    one left pass over 3-cell blocks from `{000, 001, 101}`.
   - Token side automata, which closed the three defect movers, rank no
     other open hole (176 tries over all of them, `4x2-tokens-survey.tsv`).
     The nearest misses are H6 before its hand proof (15–17 left) and
