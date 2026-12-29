@@ -144,3 +144,39 @@ the swap lane's `st.py`; `srclib.py` holds the train builder and the class
   and `k = 4`). A `C` parked 0–119 cells from the wall and a sparse stream:
   `k = 1` never fires (189 of 189 quiet); `k = 4` fires only for a `C2`
   within 47 cells, after about 3,600 steps.
+- **What a converter's period forces [hand].** A converter fed by the
+  front's stream and periodic itself has a period `P` in the stream's
+  lattice, `P = n (32, -32) + a (3, 2)` with `0 <= a <= 16 n` (it eats `n`
+  five-`A` objects per period and recedes at speed between 0 and 1). If its
+  output is a stream of `m` single `A`s per `P`, with classes summing to
+  `K`, then summing `phi` over one period of gaps gives
+  `10 m + 14 K = -phi(P) = 8 n (mod 84)`, so `n = 3 m (mod 7)` and `K` is
+  fixed by `n` and `m`. Checks: `E3` (`n = 3`, `m = 1`, `K = 1`). The
+  targets with the fewest objects eaten: `(0, 0, 5)` at `n = 2` (3 `A`s
+  out per 2 objects, 320 cells), `(4, 4)` at `n = 6`, `(0, 4, 5)` at
+  `n = 9`, `(0, 0)` and `(1, 5)` at `n = 13`. A pure absorber (ether out)
+  needs `n = 0 (mod 7)`. (If the output has more symmetry than `P`, with
+  `r` output periods per `P`, the left side is multiplied by `r`.)
+- **SAT for converters [ran]** (`satconv.py`, python-sat's CaDiCaL from a
+  scratch venv). Unknowns: the cells of a window of width `W` that recedes
+  with `P`, over one period; left of it the exact stream (simulated), right
+  of it an output that is `(3, 2)`- and `P`-invariant (one unknown per
+  class, so any stream of `A`-speed objects); Rule 110 on every cell that
+  touches an unknown; the pass-through excluded. A model is an exact
+  converter. Calibration: `n = 3`, `a = 39`, `W = 40` finds `E3` in 2.4 s
+  (verified by embedding it in the real stream: periodic, emits `A`s at
+  160 with `k = 1`), and a second one (a `C1` riding along) in 34 s.
+- **The targets plug at their own spacings [ran]** (`tightplug.py`, 12
+  periods, 7 `C2` phases, every rotation). `n = 2`, `(0, 0, 5)`: gaps
+  (gamma, left to right) `(88, 158, 74)` and `(172, 74, 74)`, about 25–55
+  cells apart, are dark at all 21; `(88, 74, 158)` only at one rotation.
+  `n = 6`, `(4, 4)`: `(438, 522)` and `(102, 858)` dark at all 14. Control
+  `(1, 1)` leaks at all 14. So the pair table survives the tight spacing
+  for two of the three `n = 2` targets.
+- **Prescribed outputs are hard for the solver [ran].** Fixing the output
+  word by assumptions (`satfix.py`) finds `E3` instantly at its own word,
+  but a wrong shift of the word costs the full budget (200,000 conflicts,
+  7.5 s) without an answer, and one selector per shift (`satsel.py`,
+  exactly one of 160) doesn't find `E3` in 300,000 conflicts where the free
+  encoding finds it in 1.2 s. So the census below runs the free encoding
+  and reads off what it finds.
