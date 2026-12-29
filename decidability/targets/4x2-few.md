@@ -183,3 +183,27 @@ potential `Phi = 4 sum_{lo<=i<=-1} f(i) 2^(-1-i) - kappa'(state) 2^(-1-p)` (`kap
 for the head at `p <= -1` falls at every step there, and over every excursion by at least 5;
 it is bounded below while the head stays at `>= lo - 2`, and below that the run settles at once.
 That is the whole of `hE`; no visit count, no lex argument on macro steps. Lean next.
+
+### #9 closed in Lean [lean]
+
+`lean/Decidability/M4N2/Few/F9.lean` (682 lines), batch `FewBatch`, row in
+`decidability/data/4x2-few-proved.tsv`. `lake build FewBatch`: F9 in 0.7 s, 535 MB peak;
+`decided` on `[propext, Quot.sound]`; `code_eq` by `decide +kernel`. The certificate is
+`utmost rank ... --exempt 'B:.*0[0]' --closed 'C:[0].*' --lean machine` unchanged (four levels).
+
+How the Lean proof is laid out, for reuse on the others:
+
+- The counter right of the start is a predicate (`JF`: odd cells blank), not a function, so
+  the excursions (`inc`, `exc_one`) are existential in the new counter and never need the
+  tape shape beyond "odd cells blank, cell 0 = 1 after `exc_one`".
+- Left of the start a configuration is `St` = state, `L` (left of head), head `h`, `M` (head's
+  right up to cell -1, nearest first), `R` (counter). `W = M.reverse ++ h :: L`; every step
+  rewrites `W` at one place, so `val_mid` (`val (A ++ b :: B)`) gives each step's change of
+  the potential linearly and `omega` closes it.
+- The potential is an `Int`; the bound below is `-4 * 2^|W|` and `|W|` never changes before
+  the run settles (walking off the left end settles within two steps), so no tape-length
+  invariant is needed. `settles_of_inv` is a plain induction on a `Nat` bound.
+- The parities are on `lead` (place of the first 1, an `Option Nat`); `k_transfer` moves the
+  cell-0 invariant across a step that changes one cell.
+- `fun h => absurd h (by simp <;> decide)` disposes of the wrong-state fields of `Inv`
+  (`by decide` alone refuses, since the type mentions the structure's free fields).
