@@ -163,3 +163,53 @@ use little space are what this family is for, and among the 136 only the
 two counters have that profile: of the 126 `esc` holes, the halting runs
 whose time grows fast grow in space about as fast (`---0LB_1LC0LC_1RD0LA_1RB0RB`
 t 115, 329, 3,236, 30,173 with x 8, 17, 60, 193).
+
+Two more tries on the four, both dead [ran, dead]:
+- Larger far-end automata (`w6`, `w4,r3`, `w4,r2,z2`, `w3,b5,y3`,
+  `w3,r6,c2`; up to 65 states a side, LP only): `---0LB_1LC1LB_1RD0RA_1LB0RC`
+  least slack 6 (116 s for the five); the run on the other three was
+  stopped after several minutes on the second.
+- A ghost of position mod P (`spanlp3.py`): a cell's weight also depends on
+  its absolute position mod P and a class's number on the head's, which is
+  Yokoyama's ghost for a cyclic group. P = 2 and 3 over `w2`, `w1,r2`,
+  `w2,r2,z2`, on the four and on the first counter: every slack is exactly P
+  times the slack without the ghost, so it adds nothing. On the counter that
+  fits: the mod 3 it needs is the run of 1s on the tape, not where the cells
+  are.
+
+### 5. Where the lane stops, and what a wider family would need [hand]
+
+Closed here: `Utmost/Span.lean` and `SpanBatch` (the two counters, which the
+defects lane's `DefectBatch` also ranks). Open: the four `lin` holes, with
+no potential over any automaton shape tried. A family that bounds space is
+not the tool for most holes as they stand: 128 of 136 have a run that grows
+for ever, which an empty `N` cannot hold.
+
+What a wider family would take, cheapest first:
+
+1. **A closed set `N`.** Already in the module (`Span.check` skips steps
+   into or out of a marked class, and `machineDecidedBy` uses
+   `Mitm.not_halts_of_check`); only the search is missing. It would start
+   from a closed set the rank tool learns (`utmost rank` does not write one
+   out when the rank fails) and solve the LP over its automata, refined by
+   the features above. Where it would beat a rank: halting runs slow and
+   narrow, and bounded cyclers outside `N`, which a rank cannot have. The
+   survey finds no `esc` hole whose halting runs are slow and narrow (their
+   time and space grow together), so I don't expect much from it.
+2. **A matrix potential.** A weak level of `Utmost/Rank.lean` (`weak` at
+   every transition, `strict` nowhere) with a domination check: coordinate
+   1 of the half-tape vectors counts the cells off the blank state (entries
+   `aL a x 0 1 >= 1` and `aL a x 1 1 >= 1` off `(0, 0)`, the same on the
+   right) and the class matrices have `w 1 0 >= 1`, `w 0 1 >= 1`; then the
+   value is at least the trimmed length and the rest of `Span.lean` goes
+   through unchanged. A vector can carry head-side context (the run of 1s
+   next to the head), which an additive potential cannot, and its value can
+   be exponential in the input, so it could also take the two `sup` holes.
+   The search is bilinear in general; with the automaton matrices fixed it
+   is an LP in the class matrices, or a SAT search beside the rank's.
+3. **Yokoyama's ghosts in full** (`Ghost.lean`, `Annot.lean` in
+   `yokoyama-lab/small-machine-zoo`): a head-side automaton whose start
+   state is guessed and carried along the run, with dead and immortal node
+   sets. The permutation case is the position ghost above, which added
+   nothing; the general case needs the dead set in Lean, and its use here is
+   untested.
