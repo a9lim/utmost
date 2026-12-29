@@ -233,10 +233,13 @@ By group (`4x2-holes-groups.tsv`) they are N 31, AT 39, A 13 and T 11.
   [`4x2-flat.md`](../decidability/targets/4x2-flat.md)).
   - On 68 holes, a rank goes through over the machine's `evtc` closed set
     once the configurations at one or both ends of the tape are exempt
-    (`machineDecidedBy_of_rank_exempt`). That is 39 of the 52 A and AT
-    holes (M3 added with its `00` walls exempt; M6 and M7 taken out, below), 19 N and T holes, and 10 of the 11 holes left with no `evtc`
+    (`machineDecidedBy_of_rank_exempt`). That is 40 of the 52 A and AT
+    holes, 18 N and T holes, and 10 of the 11 holes left with no `evtc`
     closed set. Per machine: `4x2-aside-exempt.tsv`, `4x2-nt-exempt.tsv` and
-    `4x2-noclosed-exempt.tsv`.
+    `4x2-noclosed-exempt.tsv`, with three changes from the triage and glider
+    lanes: M3 joins with its `00` walls exempt, M6 and M7 leave (their sets
+    lack their gliders), and T12 `0LB---_0LC0RC_0RD1LA_1RB0RD` joins over
+    `evtc` plus its 381-step glider (73 levels, audited to span 10).
   - What is missing there is the hypothesis `hE` alone: the frontier is
     visited only finitely often.
   - Token side automata, which closed the three defect movers, rank no
@@ -356,6 +359,25 @@ By group (`4x2-holes-groups.tsv`) they are N 31, AT 39, A 13 and T 11.
     Their closed set is `A` walking left on blanks. On the A member, each
     `D` visit adds `001` to a far-right tail while the original block of
     `1`s wears down: `1^10` gives 341 visits, about `2^10/3`.
+- **The 26 outside that group, by family**
+  ([`4x2-triage.md`](../decidability/targets/4x2-triage.md), read by hand,
+  most promising first). Every one is a translated cycler, glider, bouncer
+  or binary counter as far as the traces reach.
+  1. A long glider missing from the closed set: T11
+     `0LB---_0LC0RC_0RD1LA_1RB0RB` (T12's sibling, 1,530 left at 450 s),
+     M6, M7.
+  2. Translated cyclers behind short transients, where the rank's own
+     learnt set ranks with the right frontier exempt: T2, T9, T19, T20, T24.
+     Whether each learnt set holds the long cyclers is unchecked.
+  3. A drifting bouncer, T14, that the learnt set holds in some phases.
+  4. Binary counters: T10 `0LA1LB_0RC1RB_1LA0RD_0RB---`, which now has a
+     hand closed set of 28 patterns and 109 transitions left at the header
+     turn on garbage; T15; T21.
+  5. Seven crawlers whose leftovers sit at one right-end word (T1, T4, T5,
+     T8, T17, T18, T27). They need sides that read the run or block the
+     crawler leaves.
+  6. Garbage-eating bouncers (T13, T22, T23) and 7. block bouncers (T3,
+     T16, T25, T26), which need a garbage measure.
 - **The clean bouncer** `0LB---_0LC0RD_1LD1LB_1RB1LA` reads as domains of
   `1010…`. A walls measure has to tolerate the two walls that each left-end
   turn makes ([`4x2-bounce.md`](../decidability/targets/4x2-bounce.md),
