@@ -121,3 +121,51 @@ What does not bound `N` [dead]:
 - A strict linear potential (no lex): 805 of 2,000 at span 13 (`zz/lexlp2.py`).
 - Additive potentials over gap features with non-negative count weights: infeasible
   (`zz/lp3.py`); with free signs feasible but unbounded below (`zz/lp2.py`).
+
+## 5. T23: the left turns stay inside the phase's starting tape [ran]
+
+A *phase* runs from an `A` visit where the nearest barrier changes to the next such change.
+Let `E0` be the end of the tape (one past the last 1) at the phase's first `A` visit. In
+every phase seen, every left-turn cell (the cell the turn makes 1, i.e. `B` reading 0 with a 0
+on its left) lies left of `E0`: 2,246,001 turns over 1,000,000 starts of span up to 60 in
+any state and head position, uniform and run-structured (`zz/pmax3.c`; the largest is
+`E0 - 1`, only on cycles that end in the right escape).
+
+With §4 this would finish T23: within a phase the first difference of a cycle is a left-turn
+cell, so the prefix of `w` up to `E0` rises lexicographically every cycle, and a phase lasts
+at most `2^(E0 - barrier)` cycles; `nb` never rises; so every run outside `Q` halts, escapes
+or enters `Q`. The decider is `runUntil (halted ∨ Q ∨ RE)`. What is missing is a proof of
+the turn bound. What the fresh zone (cells `>= E0`) holds at `A` visits [ran, 20,000
+phases]:
+
+- head left of `E0`: a suffix of `(011)* 01` (`<`, `<1`, `<01`, `<101`, `<1101`, ...);
+- head at or past `E0`: a suffix of `(010)*`, then `[0] 0 1`, and the `(010)*` stretch ending
+  at the head reaches at least 7 cells left of `E0` (3,214 such visits, `zz/i2.py`).
+
+That language is not closed by itself. A left turn at `E0` needs the fresh zone to start
+`0 (010)*` behind the head and the cell `E0 - 1` to be 0; reachable runs never pair them, but
+an abstract run with an arbitrary left side and arbitrary arrival modes of the right sweep at
+the window (`zz/absbfs.py`, windows of 1 to 4 old cells) reaches such states. The cells just
+left of `E0` carry 1-walls from the glider (`<111111 | 1`, `<011011 | 01101`, `zz/i1.py`), so
+an invariant has to describe the wall and block regions across `E0`, with the right sweep's
+parity where it crosses. A marked machine (the cell `E0` as a third and fourth symbol, the
+side of the mark in the state) would let a closed-set search do this, but at 8 states and 4
+symbols it is past utmost's 16-cell tables [open].
+
+## 6. T22 [ran]
+
+T22 (`D0 -> 0RB`) has the same `Q` and the same left sweep. Its cycles (by simulation, `A`
+after `D` to the next) also raise `w` lexicographically: 8,071 of 8,071 (`zz/t22lex.py`). But
+its right sweep turns back at the blank end instead of escaping and grows the tape there by
+up to 4 cells a cycle, and its left turns do run past `E0` (up to `E0 + 103`; `zz/pmax3.c`
+with `D0 -> 0RB`). A typical phase converts a wall `(011)^j` into `(001)^j` three cells a
+cycle, grows at the right end, and halts (`zz/t22show.py`):
+
+```
+ 11 nb=1 N=29 001001001000[0]0001101101101101
+ 15 nb=1 N=29 0010010010010010010010001[0]001
+ 16 nb=1 N=33 001001001001001001001001000100[0]01
+ 21 nb=1 N=40 0010010010010010010010010010010010010[0]01   then halt
+```
+
+So T22 needs its own length bound; §5's does not carry over.
