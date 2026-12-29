@@ -51,7 +51,7 @@ are read.
 
 ### 2. `(2, 12)`: the base fits in 16, the read does not fit at all **[hand]**
 
-**A 16-entry Rule 110 at `(2, 8)`, no halt (on paper, not yet simulated).**
+**A 16-entry Rule 110 at `(2, 8)`, no halt [ran].**
 With two states the pass can carry one bit, so the context has to come from
 the walk home. Unshifted rows (cell `i` stays at tape cell `i`, the row
 grows one cell left a round, the wall is fixed):
@@ -65,8 +65,12 @@ grows one cell left a round, the wall is fixed):
 - wall: `(s, W) = W L B` (2): `W`'s value never changes and the walk
   starts with `β = 1`.
 
-That is the whole budget of `(2, 8)`. So the simulation is cheap at two
-states; what fails is the read.
+That is the whole budget of `(2, 8)`:
+`5RA5RA6RA6RB6RB1LA3LB7LB_6RA5RA6RA6RB5RB2LA4LB7LB` (symbols `1..4` =
+`r00 r01 r10 r11`, `5 6` = `w0 w1`, `7` = `W`; the tape is a blank, then the
+padded row, head on the blank in `A`). `base28.py`: every valid row of 3 to
+12 cells, 30 rounds, matches Rule 110 at every round (4,092 of 4,092). So
+the simulation is cheap at two states; what fails is the read.
 
 **Why `eventD` can't be read on this base, at any `n`.** Every entry on a
 written form is forced by the simulation: `(A, w1) = r10 L B`,
@@ -87,6 +91,16 @@ wrote: there the bounce uses `B` on the written forms and the walk home uses
 `A`, so again both states are used on the run's symbols. A detector needs a
 symbol on the run's cells that one of the two states doesn't already read,
 and the pass that writes those cells can't know which cells form the run.
+
+Marks don't rescue it. Suppose the pass writes variant written forms
+from what it knows, `x_{i-1} x_i x_{i+1}`. A flag could then ride in `A`
+over a run cell only if the normal walk never reads that cell's variant in
+`A`, which means the pass would have to certify `y_{i+1} = 1`. From the
+left it can certify that only when `x_i x_{i+1} = 0 1`, because
+`rule(0, 1, r) = 1`. A run cell such as `x_{i-1} x_i x_{i+1} = 0 1 1` has
+`y_i = 1`, but its right neighbour `y_{i+1} = rule(1, 1, x_{i+2})` depends on
+a cell the pass hasn't read. Riding in `B` uses the normal walk's own entry
+on the run, which erases the flag.
 
 So **[dead]** at `(2, 12)` for `eventD` with a one-sweep-each-way round,
 argued by hand. This is not a proof over all `(2, 12)` tables. A design that
