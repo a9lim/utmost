@@ -369,3 +369,33 @@ simulation on families (`rules2.py`):
   at most 8 and 10 at 30 cells. #28 is #34's twin (§14).
 - **Collatz watch:** none of the four shows a Collatz-like map. #34's and #28's visit map is a
   run transducer with a Z/2 phase (§13), and #29 is a plain bouncer.
+
+## growing3 lane (2026-12-29): #34's second coordinate
+
+Targets: #34 `---1LB_1LC1RD_1RD0LD_1LA0RB`, then its twin #28 `---1LB_1LC1RD_1RA0LD_1LA0RB`.
+Scripts in `../docket4x2/growing/g3/`, run from that directory: `vis.py` (fast left-end visit
+simulator, `nextvisit`, `chain`), `cand.py`/`cand2.py` (the measure below), `tr.py` (a tracer),
+`dfront2.py` (runs from the `D` frontier).
+
+### 16. The second coordinate: `2|Y| + c(first run of Y)` [ran]
+
+Write a left-end visit `B:[0]w` with `w = [2, 6^k] ++ Y` in runs (the inert prefix is the 2 and
+every 6 right after it; `Y` starts at the first run after them that is not a 6), and let `|Y|`
+be its length in cells. Then
+
+    mu2(w) = 2|Y| + c(y1),   c(1) = 14, c(2) = 9, c(3) = 5, c(anything else or Y empty) = 0,
+
+with `y1` the first run of `Y`, falls at every left-end visit that keeps the count of `00`:
+0 failures in 44,925 such pairs (every word `110x`, `|x| <= 16`, plus 20,000 random long ones,
+whole chains) and 13,007 more from words with runs drawn from 0..15. With the count of `00` first
+(never rose in 20,435 visits from random words of 13–63 cells, and every visit kept the `110`
+start), `(c00, mu2)` falls lexicographically at every left-end visit seen.
+
+Why it works, roughly. A visit adds 2 cells (3 when it writes past the right end), so `|Y|`
+rises by 2 unless the prefix gains a 6 (−7 each). The prefix gains none only when `Y` starts
+with a 3 (`[3, a] → [a + 6]`), a 1 (`m = 1`, which leaves a 3 in front) or a 2 (`I(2)` merges
+into the next image); the credit `c` pays for those, and after a 3 the next front is always
+7 or more (no credit), after a 1 it is a 3. In the other visits the prefix gains a 6 and `|Y|`
+falls by 3 to 5, more than the credit of a 3 in front (5 against 2·3 = 6).
+How much `mu2` can rise at a visit that loses a `00` is not bounded by anything seen
+(15 per lost `00` at most in the sample), so the pair stays lexicographic.
