@@ -10,6 +10,8 @@ import Universality.R110
 -- `R110D63` a UTM at (6, 3) given `R110.Universal R110.eventD`, the event a
 -- `D` glider makes at the wall (open).
 import Universality.R110D63
+-- `R110D36` the same at (3, 6), on the same event and the same padded tape.
+import Universality.R110D36
 
 -- Import completed, zero-sorry standard UTM proofs here.
 import Universality.M14N2

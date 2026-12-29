@@ -878,8 +878,13 @@ Logs: [`decidability/targets/4x2-structure.md`](../decidability/targets/4x2-stru
     `lean/Universality/R110D63.lean` proves `halts_iff` and a `witness :
     Universal eventD → UniformUTMWitness` (`propext`, `Quot.sound`). The
     same event fits at `(3, 6)`: `R110D36 =
-    0RA3RA4RB1LA2LA0LB_2LA4RA4RC5LB4RC---_4LC4RA3RC3RA5RA3RB`, exact behind
-    ether (simulation, not Lean). Nothing fits at `(4, 3)`, `(5, 3)`,
+    0RA3RA4RB1LA2LA0LB_2LA4RA4RC5LB4RC---_4LC4RA3RC3RA5RA3RB`
+    ([`rule110-detectors.md`](../universality/rule110-detectors.md) §1),
+    from the same padded tape (one `0` cell left of the row, which keeps a
+    run reaching the left end from writing a stray `1`);
+    `lean/Universality/R110D36.lean` proves the same `halts_iff` and a
+    `witness` at `(3, 6)` (`propext`, `Quot.sound`), so one
+    `Universal eventD` moves both cells. Nothing fits at `(4, 3)`, `(5, 3)`,
     `(3, 5)` or `(4, 4)` with the extra symbol a `0` cell (exhaustive, with
     `R110F`'s pass fixed). So `(6, 3)` and `(3, 6)` are `U` if Rule 110 can
     run a universal system on finite rows whose wall stays ether until the

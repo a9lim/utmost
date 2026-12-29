@@ -211,5 +211,8 @@ catches encoding edge cases early.
   steps later), every other sweep transducer is larger than `R110F`'s,
   persistent marks carry one bit to the turn, and shallow multi-round
   detection needs three or four states of memory.
+- [`rule110-detectors.md`](rule110-detectors.md) — The detector side
+  finished: `R110D36` at `(3, 6)` on the same event and padded tape
+  (`lean/Universality/R110D36.lean`).
 - [`scripts/README.md`](scripts/README.md) — Python invariant checks and
   scratch interpreters.
