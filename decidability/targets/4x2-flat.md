@@ -132,3 +132,51 @@ same k-step future), then read side automata off the DFAs.
   exactly and letting the left part re-enter in phase D or C at will
   (`block.py`), kind 2 extends forever for every `K` up to 8: the bound of 3
   comes from what the left part can send back, not from the right end. [ran]
+- **None of the 68 has a regular remaining-visit count** (`ftab2.c`,
+  `fscreen.out`; 45 of the 68 tabulated before I stopped it): distinct rows
+  and columns of `f` on `u`, `v` of 6, 8, 10, 11 cells grow on every machine,
+  the flat ones too (kind 2: rows 17, 36, 73, 100; `0LB---_1LC0RD_1LB0LA_1LC1RB`,
+  at most 3 visits: rows 37, 133, 252, 431). So for these machines a class
+  function `g` over finite side automata with `g` = remaining visits does not
+  exist; a Descent certificate has to overestimate, which means finding the
+  invariant by hand. [ran]
+
+### 4. Kind 2 as two stacks of tokens [hand]
+
+The structure a hand proof would start from. Write both halves nearest-first. A
+left-moving step pops the left half and pushes the right half; a right-moving
+step the reverse.
+
+- **Runs.** Only `C` changes direction. A *left run* begins with `C0` (pushes
+  1 onto the right half) and then repeats units: `A` pops 1 (pushes 0), `B`
+  pops `0^a 1` (pushes `1^a 0`), `C` pops 0 (pushes 1, next unit) or 1 (the
+  turn). `A` popping 0 halts. A *right run* begins with the turn `C1` (pushes
+  0 onto the left half) and pops tokens from `D`: `0` (pushes 1), `1 1`
+  (pushes `1 0`), until `D1 C0` (`1 0`, pushes 1), where the next left run
+  starts; `C` on the blank is the extension, `D` on the blank the glider.
+- **What a left run leaves on the right.** A left run of `k` units with `B`
+  reading `a_1 .. a_k` zeros leaves the right half
+  `(0 1^{a_k} 0 1) ... (0 1^{a_1} 0 1) R_old`. No block has `000`, and each
+  ends in 1, so a right half that has once been blank never holds `000` again:
+  after the first extension no right half has `000` (the [ran] fact of §2).
+- **What a right run leaves on the left.** A right run popping
+  `x_1 .. x_r (1 0)` with `x` in `{0, 11}` leaves the left half
+  `1 τ(x_r) .. τ(x_1) 0 L_old` with `τ(0) = 1`, `τ(11) = 01`: no `00` inside
+  the layer, so a `00` in the left half sits where a right run began. That is
+  the "tail after the last 00 has no 00" of §2.
+- **A right run passes at most one block.** From `D` it passes
+  `0 1^a 0 1` exactly when `a` is even, and ends there in phase `C`, which turns
+  on the `0` that starts any further block. So an extension needs the left run
+  before it to be one unit with `a` even, and the older right half
+  `R_old` to parse from `C` to the end, `R_old` in `(1 0* 1)*`.
+- **A left run passes a right-run layer** `1 t_1 .. t_r 0` (tokens `1`, `01`)
+  only if every second token is `01`; `B` takes the odd ones, `C` turns on a
+  `1` in even position. At the layer's `0`, phase `C` goes to `A` on the
+  older left half (halting on a 0) and phase `B` continues into it.
+
+So kind 2 is a pair of token stacks exchanging layers through two transducers,
+the same kind of object as H4's word system (`4x2-h4.md`), and the bound of 3
+extensions should come from a parity argument on the layers: the layer
+under an extension has to be a single even block, and every later extension
+has to pass all of the material the earlier ones left. That argument is not
+made yet. [open]
