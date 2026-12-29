@@ -71,3 +71,100 @@ Marks: **[ran]**, **[hand]**, **[read]**, **[lean]**, **[open]**, **[dead]**.
   steps): none. So the quiet invariant the eventD lane needs can be stated
   as "the wall's trailing run of `1`s stays at most 5", and the halt as
   "it reaches 6".
+- **Sweep transducers [ran].** `mealy.py`, minimal Mealy machines (least
+  delay, partition refinement): Rule 110 left to right **3** states
+  (`R110F`'s `A B C`), right to left **4**, two steps per sweep (`F²`) left
+  to right **7**, right to left **12**. So every other pass costs at least
+  a state and two entries more than `R110F`'s before any detection.
+
+## 1. The routes, priced
+
+The budget. `R110F`'s simulation is 11 entries in both of its shapes
+(pass 6, walk home 2, left turn 1, right turns 2; in `R110T35` the walk
+home is `A` on the two `b` symbols). That leaves 4 at `(5, 3)` and
+`(3, 5)` and 5 at `(4, 4)`. The cheapest known detection, `R110D63`'s, is
+7 (two reader states and the padded turn), and `R110D36`'s is also 7. Every
+hit shows at depth 5 in one round at the least (engine lane §2), so a
+15- or 16-entry detector has to read depth 5 with 4 or 5 entries, or carry
+memory across rounds.
+
+### 1.1 A different fold, or a pass that reads at the left end [hand + ran]
+
+- **The fold is unique at three states.** With three states every state
+  is a pass state, so the cells the pass writes have to be symbols the pass
+  doesn't read (else the walk home would be a pass), which takes two more
+  symbols, one per value, and the walk home is a pass state on them. It is
+  `A`: the walker reaches a blank at the left end, and `B_`, `C_` are
+  already the right turns (they move left; a left turn moves right). So
+  `R110T35`'s layout is the only one, and `detsearch` ran all of it at
+  `(3, 5)` (0 candidates).
+- **Its four free entries can't read the event, by hand.** The reader is
+  entered from `C_` only (`E3`, `E6` and the l-block end are `C`-ended
+  rounds) and reads the new row from `new_{n-2}` leftward. For `E3` it has
+  to halt on `1 1 0 0`: if `P` is the entry state and `Q` the other, the
+  halting read is `Q` on `b0` (it can't be `P`, which reads `new_{n-2} = 0`
+  on every row ending `111`), so the third read is `P` on `b0` going to `Q`,
+  and then a row ending `1111` (the first row of `W`'s own `l` block) reads
+  `0, 0` and halts. `E6` (`0 0 0 0` after a `C` pass) and `E5` (`1 0 0 0`
+  after a `B` pass) fail the same way: a two-state reader without a loop
+  can't count three or four equal symbols. With a loop it reads a regular
+  pattern of unbounded depth, which `detsearch` covered.
+- **Leaving a cell in `b` form for the next pass** (a mark that survives the
+  round): the next pass reads it with an entry that the reader also uses
+  moving left, so the two jobs conflict, and the only harmless reading is
+  the pass's own, which carries no information. **[dead]**
+- **A pass that reads at the left end.** Nothing about the wall reaches the
+  left end: the walk home is one state (or `A` in the fold), and the left
+  front's depths depend only on shallower depths. Carrying a bit home
+  needs a second walker, and the bit then has to come back to the wall in
+  the next pass's state, which `R110F`'s pass can't hold. **[dead]**
+- **A pass that starts at the wall** (the row stored mirrored, or a sweep
+  right to left) is the 4-state transducer. At `(5, 3)`: pass 8, walk to
+  the wall 3, the left end 3 (new `x_0` and `x_{-1}` both have to be
+  written), 14 of 15, and the free entry (`(0,0)` on a blank) is never
+  read; its states reuse `(0,0)` in the interior, so it doesn't know the
+  depth either. At `(4, 4)` it needs a fifth state. **[dead]**
+
+### 1.2 Two sweeps a round [hand + ran]
+
+- Computing on the way back costs the 4-state right-to-left transducer, so
+  a zig-zag is 7 states; two steps per sweep is 7 pass states. **[dead]**
+- Computing every other round needs a sweep over cell symbols that doesn't
+  compute, so a non-pass state moving right; with one such state it is a
+  one-state automaton and reads nothing, and at `(4, 4)` there is no state
+  for it at all. `R110F`'s pass states compute on every cell symbol they
+  meet. **[dead]**
+
+### 1.3 Reading on the walk home, or leaving marks [ran + hand]
+
+- The walk home is one state over arbitrary rows, so it reads nothing by
+  itself; a pass state can walk left only over a symbol the pass doesn't
+  read, which at `(4, 4)` is the one extra symbol, and a pass state that
+  meets a cell symbol moves right and computes.
+- Marks that the pass writes mid-row are local (a function of the cell and
+  its two left neighbours), and every word of length up to 7 occurs in
+  every row's front region, so a mark read mid-row is not a wall event.
+- Marks that persist are `decor.py` / `decor2.py` above: they move left one
+  cell a step and never return to the wall, so the turn sees only the wall's
+  own mark, one bit. **[dead]**
+- The wall's mark as memory: at `(4, 4)` it is one bit per round (the pad
+  is the same bit: a padded round always ends in `A`). How much memory a
+  shallow multi-round detector needs: on the wall's 3-suffix letters
+  (`111, 101, 001, 011`) the hit's first block-level change is `l s l`
+  where `W` has `l s s l` and an A gives `l s s s l`; recognising it is
+  counting the `s` blocks between two `l`s as 0, 1 or "2 or more", three
+  states. On the classes the pass sees at the wall for free (`C, A, A, B`:
+  `101` and `001` merge) it is `B (C A)^2 B` against `B (C A)^j B`, `j >= 3`,
+  and a counter whose value after two steps never recurs needs four states
+  (the orbit `s0, s1, s2` must be a tail off its cycle). Even "two `l`
+  blocks in a row" needs three. **[hand]** One bit is short in every case,
+  which is `decor2`'s result from the other side.
+
+### 1.4 Other events [hand + ran]
+
+- One-round events of depth up to 4 fire on every row (engine lane §2).
+- `eventD` = `E6` = `E5` = `E3` above: depth 6, 5, 5, no shallower
+  formulation of the same hit. A shallower event would have to be a
+  different hit, and every glider's one-round signature is depth 5 or more;
+  the only shallow events are multi-round ones, which need the memory of
+  1.3.
