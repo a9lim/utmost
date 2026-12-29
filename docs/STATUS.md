@@ -523,7 +523,18 @@ By group (`4x2-holes-groups.tsv`) they are N 17, AT 36, A 11 and T 9.
     counts. With the learnt closure of that configuration added to the
     closed set (`utmost rank --closed-start`, which covers its `00100` and
     `00111111100` tails too), AT2 ranks with the right frontier exempt in
-    4 levels, so it is back to an `hE` over the larger set.
+    4 levels, so it is back to an `hE` over the larger set. `NestedAT2`
+    (in `NestedBatch`) now reduces it in Lean to one machine-free
+    statement, `∀ w, Stops w`: the frontier map is two short mutual
+    recursions on words (`F(W0) = G(W)00`, `F(Y001) = F(F(Y))1`, …), run
+    on the machine with the right half-tape abstract. Every word to 22
+    cells stops (the slowest after 8,723 visits), and neon has a paper
+    proof, checked by scripts and in part by hand here: words ending in 0
+    by a mod-6 collapse, a height bound and a lexicographic descent; words
+    ending in 1 by sound abstractions of word endings and a finite chain
+    of certificates (within 68 visits). Its Lean proof is open, with a
+    six-step plan in
+    [`4x2-nested-counter.md`](../decidability/targets/4x2-nested-counter.md).
 - **The 25 outside that group, by family**
   ([`4x2-triage.md`](../decidability/targets/4x2-triage.md), read by hand,
   most promising first). Every one is a translated cycler, glider, bouncer
