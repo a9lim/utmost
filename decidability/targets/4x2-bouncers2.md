@@ -273,3 +273,71 @@ visit; `none` exactly when the run halts or runs off).
 Pitfall met: `lsw (k + 2) acc R` does not reduce to `none` until `acc` is
 split (the match splits on `acc` first), so the impossible case needs both
 `[]` and `_ :: _`.
+
+## 5. M5 `0LB---_1LC0RD_1RB0LD_1RB1LA` (M4 with `D1 -> 1LA`)
+
+Read in the mirror `N5 = 0RB---_1RC0LD_1LB0RD_1LB1RA`, frontier on the left,
+`B` visits every two cells (`D, B` alternate).
+
+### 5.1 The bounce, exactly [hand, ran]
+
+From `B:[0] w` to the `B` visit two cells left (scratch `m5rule.py`; 20,000
+random `w` of length <= 16 against simulation, 0 mismatches): parse `w`
+into units with `C` at a unit start:
+
+- `C` reads 0: the turn (`TC`); `Z` is what follows that 0;
+- `C` reads 1, `D` reads `0^k` and a closing 1 (blanks forever: the run
+  off), then `A` reads the next cell (1: halt) and `B` the one after: 0
+  completes a unit `U(k) = 1 0^k 1 0 0`, 1 is a turn (`TB`) with `Z` after
+  it.
+
+The new tape is `1 0 · fin(k_1) … fin(k_m) · (TC: 1 Z | TB: fin(k_TB) Z)`
+with `fin(0) = 1 0 1 0` and `fin(k) = 1 0^(k+1) 1 0` for `k >= 1`; units
+keep their length, so the tape grows by the 2 cells at the frontier. Unlike
+M4 no `k` halts in the sweep back: the 1s of `1^k` are crossed by a
+three-cell wiggle `D A B D B` that leaves `D` going on, and the halts are
+all `A` reading 1 right after a block.
+
+Hand derivation of the sweep back: `B` expects 1 and `D` expects 0; `D`
+reading 1 at `u` (always with `u+1 = 0` and `u+2 = 1` behind it) wiggles to
+`D` at `u - 1`, cells `(u, u+1, u+2) -> (0, 1, 0)`. Entering a unit's
+`0 1 0 1` in `B` or in `D` leaves the same cells `1 0 1 0`, so the phase
+does not matter, and `1^k` turns `0101` into `0010` (k >= 1).
+
+The steady family is `(1 0 1 0 0)^n 1 0 1 = 101 (00101)^n`, `B` marked
+for every `n` checked, mapping to `n + 1` (period 5, the sides
+`b1.1.3.f`'s classes).
+
+### 5.2 The measure: open [ran, open]
+
+No measure of M4's kind. Writing `w = (10100)^n Y`, a bounce maps `Y = 0 Z`
+to `101 Z` (2 longer, `n` kept), `Y = 10101 Z` to `10 Z` (`n + 1`), `Y =
+U(k >= 2) …` to `0^(k-1) 1 0 …` (`n + 1`), `Y = U(0) …` to `1 0 1 0 1 0 …`;
+and a parse that runs past the end of the tape writes its turn 1 three cells
+past the last 1, so the trimmed length can grow by 5 in one bounce (`11 ->
+1010101`). Chains are short (at most about `len Y` bounces up to length 15,
+`m5zone.py`), but:
+
+- [dead] `a * len1 + b * [starts 101] + c * [runs past the end] + d * head`:
+  no integer solution on all `Y` of length <= 13 (`m5mu3.py`); 26 failures
+  at best, all `10101 Z -> 10 Z` where `10 Z` runs past the end.
+- [ran] An LP over 15 local features (`m5lp2.py`) finds `8 len1 - 9 ones +
+  2 past + 20 [starts 11] - 3 [starts 101]`, which decreases on every
+  bounce with `len Y <= 14`, but it is not bounded below (ones count
+  against it), so it is no proof as it stands; the fractional LP optimum
+  moves with the data size, a sign of fitting.
+- The three-region picture (prefix, a processed zone of `fin`s, raw
+  garbage beyond the furthest cell any sweep read) shows zones of at most 7
+  cells on random starts, but long ones exist (`(1100)^m 0` leaves `10
+  (1010)^m 1`), so a lexicographic (raw, zone) measure needs a description
+  of zones closed under the bounce. Not found.
+
+## 6. M6 and M3: first looks [ran]
+
+M6 (`N6 = 0RB---_1RC0LD_1RD0RD_1LB1RA`, M5 with `C0 -> 1RD` in the
+mirror) has the same steady family and, in the mirror, `C` reading 0 no
+longer turns at once: `0 1 0 0 -> 1 1 0 1` is a further unit, and the turn
+needs `0 0`. Unlike M5 it has a second steady family `101 (00101)^n 0001`
+(the `B` visits stay there forever). M3 (`---0RB_1LC1RD_1RA0LB_1LC0RC` in
+the mirror) visits `B, C` alternately with period-5 processed blocks
+`10110`. Neither macro is written down yet.
