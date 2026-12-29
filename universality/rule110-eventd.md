@@ -100,3 +100,34 @@ Marks: **[ran]**, **[hand]**, **[read]**, **[lean]**, **[open]**, **[dead]**.
   So a single `C2` is a permanent dark-maker for a single-`A` stream of the
   right spacing class, at the cost of receding; and if its stream stops
   just after an `E1 → D1` turn, the `D1` runs to the wall in the dark.
+- **Coordinator's relay from the detectors lane (2026-12-28) [read]:**
+  `R110D36` at `(3, 6)` is now in Lean on `eventD` (same `halts_iff`,
+  `witness` on `propext`, `Quot.sound`), so `Universal eventD` moves both
+  cells; `run6` ("the row ends `1^6`") has an exact `(3, 6)` detector
+  (`R110R36`, simulation only) but differs from `eventD` on transients (798
+  of 8,192 14-cell rows show `eventD` with no `run6`), and none of 13
+  candidate events is cheaper. This lane stays on `eventD`; everything
+  below is about the CA side and holds for either event behind ether.
+- **Gun streams are not plugged by a parked C [ran]** (`gunplug.py`,
+  6 s): Cook's gun with a `C1`/`C2`/`C3` parked to its right (every phase,
+  42 gaps), wall 400 cells further: 882 of 882 still lit in the second half
+  of 6,000 steps. In the one case looked at, the `C`'s lineage becomes a
+  left-mover at `−4/15` that the gun's `A`s cross, catching up with the
+  gun from behind (presumably the `gun^1` escort, an `Ebar` riding on the
+  gun's right; Gemini's scan, below). Consecutive gun `A`s differ by
+  `(77, −20)`, not by a translation of a same-phase train, and they land
+  in a leaking class.
+- **Literature scan** (Gemini, `gm-20261228-215310-2d7b`; Gemini says it
+  opened arXiv:0706.3348, 1609.05240, 1301.6258, Cook 2004/2009, McIntosh's
+  RULE110W nodes 49–92, Martínez–McIntosh's collision atlas, Cotler et al.
+  2510.08342 App. D.3, and 2026 preprints; I have not re-read them):
+  `gun^n` is Cook's gun escorted by `n` `Ebar`s on its right, same speed
+  `−20/77`, period 154, still only `A` right and `B` left; no other gun,
+  stationary oscillator with output, or reflector is known; no finite-row
+  Rule 110 computation exists anywhere. Two collision-atlas reactions it
+  reports and says it re-ran: `A + F → 4B + C2` at one alignment (our
+  catalog's `A + F → (B-family w4) C2` class, 1 of 6) and `A A + F → G +
+  C2`; with `A + C2 → C1`, `A + C1 → F` these are cycles with no output to
+  the right whose left-movers must get back through the incoming `A`s.
+  McIntosh's node92 (per Gemini) has a single 1's right side settling into
+  `A`s against `C3`s with period 240, which matches the eaters.
