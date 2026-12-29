@@ -346,4 +346,388 @@ theorem turn_halts (clean : ∀ B, HaltsFrom machine 2 (Turn [] (1 :: B))) :
     · rw [h]; exact clean' _
     · exact ih _ (hJ ▸ h) _ _ rfl
 
+
+/-! ## The measure on clean passes -/
+
+/-- The unread rest `X` of the sweep's parse of `I = σ term X` (anything when it halts). -/
+def xr : List Sym → List Sym
+  | 0 :: 1 :: w => xr w
+  | 0 :: 0 :: 1 :: 1 :: w => xr w
+  | 1 :: 1 :: 1 :: w => xr w
+  | 0 :: 0 :: 1 :: 0 :: w => w
+  | 1 :: 1 :: 0 :: w => w
+  | _ => []
+
+/-- The parse reads at least one cell. -/
+theorem xr_lt : ∀ {w bw : List Sym}, body w = some bw → (xr w).length < w.length
+  | 0 :: 1 :: w, _, h => by
+    cases hw : body w with
+    | none => simp [body, hw] at h
+    | some _ => have := xr_lt hw; simp only [xr, List.length_cons]; omega
+  | 0 :: 0 :: 1 :: 1 :: w, _, h => by
+    cases hw : body w with
+    | none => simp [body, hw] at h
+    | some _ => have := xr_lt hw; simp only [xr, List.length_cons]; omega
+  | 1 :: 1 :: 1 :: w, _, h => by
+    cases hw : body w with
+    | none => simp [body, hw] at h
+    | some _ => have := xr_lt hw; simp only [xr, List.length_cons]; omega
+  | 0 :: 0 :: 1 :: 0 :: w, _, _ => by simp only [xr, List.length_cons]; omega
+  | [0, 0, 1], _, _ => by simp [xr]
+  | 1 :: 1 :: 0 :: w, _, _ => by simp only [xr, List.length_cons]; omega
+  | [1, 1], _, _ => by simp [xr]
+  | [], _, h => by simp [body] at h
+  | [0], _, h => by simp [body] at h
+  | [0, 0], _, h => by simp [body] at h
+  | 0 :: 0 :: 0 :: _, _, h => by simp [body] at h
+  | [1], _, h => by simp [body] at h
+  | 1 :: 0 :: _, _, h => by simp [body] at h
+
+/-- The counter's states: the last cell read is `0`, or it is inside a run of 1s of even or of
+    odd length so far. -/
+inductive ZS | z | e | o
+  deriving DecidableEq
+
+/-- One cell: a `00` pair counts when its second `0` is read, an odd run of 1s when it closes. -/
+def zstep : ZS → Sym → ZS × Nat
+  | .z, 0 => (.z, 1)
+  | .e, 0 => (.z, 0)
+  | .o, 0 => (.z, 1)
+  | .z, 1 => (.o, 0)
+  | .e, 1 => (.o, 0)
+  | .o, 1 => (.e, 0)
+
+/-- The counter over a word: its final state and the count so far. -/
+def zc : ZS → List Sym → ZS × Nat
+  | q, [] => (q, 0)
+  | q, x :: w => ((zc (zstep q x).1 w).1, (zstep q x).2 + (zc (zstep q x).1 w).2)
+
+/-- A run still open at the end of the tape. -/
+def endc : ZS → Nat
+  | .o => 1
+  | _ => 0
+
+/-- `00` pairs plus odd runs of 1s, from state `q`. -/
+def zr (q : ZS) (w : List Sym) : Nat := (zc q w).2 + endc (zc q w).1
+
+theorem zc_append : ∀ (q : ZS) (u w : List Sym),
+    zc q (u ++ w) = ((zc (zc q u).1 w).1, (zc q u).2 + (zc (zc q u).1 w).2)
+  | q, [], w => by simp [zc]
+  | q, x :: u, w => by
+    simp only [List.cons_append, zc, zc_append (zstep q x).1 u w, Nat.add_assoc]
+
+theorem zr_append (q : ZS) (u w : List Sym) : zr q (u ++ w) = (zc q u).2 + zr (zc q u).1 w := by
+  simp only [zr, zc_append]; omega
+
+theorem zr_cons (q : ZS) (x : Sym) (w : List Sym) :
+    zr q (x :: w) = (zstep q x).2 + zr (zstep q x).1 w := by
+  simp only [zr, zc]; omega
+
+theorem zr_e_le (X : List Sym) : zr .e X ≤ zr .z X := by
+  cases X with
+  | nil => decide
+  | cons x X =>
+    rcases sym_cases x with rfl | rfl <;> simp only [zr_cons, zstep] <;> omega
+
+theorem zr_e_lt (X : List Sym) : zr .e (0 :: X) < zr .z (0 :: X) := by
+  simp only [zr_cons, zstep]; omega
+
+theorem zr_e_one (X : List Sym) : zr .e (1 :: X) = zr .z (1 :: X) := by
+  simp only [zr_cons, zstep]
+
+/-- The sweep's tokens, with their cells and their images `F`. -/
+inductive Tok | a | b | c
+  deriving DecidableEq
+
+def Tok.cells : Tok → List Sym
+  | .a => [0, 1]
+  | .b => [1, 1, 1]
+  | .c => [0, 0, 1, 1]
+
+def Tok.img : Tok → List Sym
+  | .a => [1, 1]
+  | .b => [1, 1, 0]
+  | .c => [0, 1, 1, 0]
+
+/-- Where the parse of the new tape stands after the images of some tokens: the cells it holds
+    over (`0`, `1`, none, `1 1`), or halted, or turned. -/
+inductive Lo | l0 | l1 | le | l11 | lh | lt
+  deriving DecidableEq
+
+def Lo.cells : Lo → List Sym
+  | .l0 => [0]
+  | .l1 => [1]
+  | .l11 => [1, 1]
+  | _ => []
+
+/-- The parse of the new tape across one image. -/
+def ptr : Lo → Tok → Lo
+  | .l0, .a => .l1
+  | .l0, .b => .lh
+  | .l0, .c => .l0
+  | .l1, .a => .le
+  | .l1, .b => .l0
+  | .l1, .c => .lh
+  | .le, .a => .l11
+  | .le, .b => .lt
+  | .le, .c => .lh
+  | .l11, .a => .l1
+  | .l11, .b => .lh
+  | .l11, .c => .lt
+  | .lh, _ => .lh
+  | .lt, _ => .lt
+
+theorem ptr_spec : ∀ (lo : Lo) (t : Tok) (r : List Sym), lo ≠ .lh → lo ≠ .lt →
+    (ptr lo t = .lh → body (lo.cells ++ (t.img ++ r)) = none) ∧
+    (ptr lo t ≠ .lh → ptr lo t ≠ .lt →
+      (body (lo.cells ++ (t.img ++ r)) = none ↔ body ((ptr lo t).cells ++ r) = none) ∧
+      xr (lo.cells ++ (t.img ++ r)) = xr ((ptr lo t).cells ++ r)) := by
+  intro lo t r h1 h2
+  cases lo <;> cases t <;> simp_all [ptr, Lo.cells, Tok.img, body, xr]
+
+/-- A state of the comparison: the counter on the old tape, the counter on the new one, the new
+    tape's parse, and whether the old count has already pulled ahead. -/
+structure St where
+  q : ZS
+  q' : ZS
+  lo : Lo
+  fl : Bool
+  deriving DecidableEq
+
+def fv (b : Bool) : Nat := if b then 1 else 0
+
+@[simp] theorem fv_false : fv false = 0 := rfl
+
+/-- One token on the old tape against its image on the new one. -/
+def dst (s : St) (t : Tok) : St :=
+  ⟨(zc s.q t.cells).1, (zc s.q' t.img).1, ptr s.lo t,
+    s.fl || decide ((zc s.q' t.img).2 < (zc s.q t.cells).2)⟩
+
+/-- The states that occur, starting from `⟨.e, .z, .l0, false⟩`. -/
+def valid : List St :=
+  [⟨.e, .z, .l0, false⟩, ⟨.e, .z, .l0, true⟩, ⟨.e, .z, .lh, false⟩, ⟨.e, .z, .lh, true⟩,
+   ⟨.e, .z, .lt, true⟩, ⟨.o, .e, .le, true⟩, ⟨.o, .e, .l1, false⟩, ⟨.o, .e, .l1, true⟩,
+   ⟨.o, .e, .l11, true⟩, ⟨.o, .e, .lh, false⟩, ⟨.o, .e, .lh, true⟩, ⟨.o, .e, .lt, true⟩,
+   ⟨.o, .z, .lh, false⟩, ⟨.o, .z, .lh, true⟩, ⟨.o, .z, .lt, true⟩]
+
+/-- `valid` is closed under tokens, and a token never counts less than its image. -/
+theorem tok_check : ∀ s ∈ valid, ∀ t ∈ [Tok.a, .b, .c], dst s t ∈ valid ∧
+    (zc s.q' t.img).2 + fv (dst s t).fl ≤ fv s.fl + (zc s.q t.cells).2 := by
+  decide
+
+theorem tok_ok {s : St} (hs : s ∈ valid) (t : Tok) : dst s t ∈ valid ∧
+    (zc s.q' t.img).2 + fv (dst s t).fl ≤ fv s.fl + (zc s.q t.cells).2 :=
+  tok_check s hs t (by cases t <;> simp)
+
+/-- The terminals: both counters end where they should, and the old count is ahead, except
+    for `110` from the start state. -/
+theorem term_check : ∀ s ∈ valid, s.lo ≠ .lh →
+    (zc s.q [1, 1, 0]).1 = .z ∧ (zc s.q' [1, 1, 1, 1]).1 = .e ∧
+    (s ≠ ⟨.e, .z, .l0, false⟩ → (zc s.q' [1, 1, 1, 1]).2 < fv s.fl + (zc s.q [1, 1, 0]).2) ∧
+    (zc s.q [0, 0, 1, 0]).1 = .z ∧ (zc s.q' [0, 1, 1, 1, 1]).1 = .e ∧
+    (zc s.q' [0, 1, 1, 1, 1]).2 < fv s.fl + (zc s.q [0, 0, 1, 0]).2 := by
+  decide
+
+/-- What a clean pass does to the measure, read from state `s` on the rest `w` of the old tape:
+    the new tape's parse has halted, or will halt, or the count falls, or it ties and the
+    unread rest gets shorter. -/
+def Good (s : St) (w : List Sym) : Prop :=
+  ∀ bw, body w = some bw →
+    s.lo = .lh ∨
+    (s.lo ≠ .lt ∧ body (s.lo.cells ++ bw) = none) ∨
+    zr s.q' bw < fv s.fl + zr s.q w ∨
+    (s.lo ≠ .lt ∧ zr s.q' bw = fv s.fl + zr s.q w ∧
+      (xr (s.lo.cells ++ bw)).length < (xr w).length)
+
+theorem good_tok (t : Tok) (w : List Sym) (s : St) (hs : s ∈ valid)
+    (hb : body (t.cells ++ w) = (body w).map (t.img ++ ·)) (hx : xr (t.cells ++ w) = xr w)
+    (ih : Good (dst s t) w) : Good s (t.cells ++ w) := by
+  intro bw hbw
+  rw [hb] at hbw
+  cases hw : body w with
+  | none => rw [hw] at hbw; simp at hbw
+  | some bw' =>
+    rw [hw] at hbw
+    simp only [Option.map_some, Option.some.injEq] at hbw
+    subst hbw
+    have hc := (tok_ok hs t).2
+    have e1 : zr s.q (t.cells ++ w) = (zc s.q t.cells).2 + zr (dst s t).q w := zr_append _ _ _
+    have e2 : zr s.q' (t.img ++ bw') = (zc s.q' t.img).2 + zr (dst s t).q' bw' := zr_append _ _ _
+    rw [e1, e2, hx]
+    have hlo : (dst s t).lo = ptr s.lo t := rfl
+    have IH := ih bw' hw
+    by_cases hh : s.lo = .lh
+    · exact Or.inl hh
+    by_cases ht : s.lo = .lt
+    · have h' : (dst s t).lo = .lt := by rw [hlo, ht]; rfl
+      rcases IH with h | h | h | h
+      · rw [h'] at h; cases h
+      · exact absurd h' h.1
+      · right; right; left; omega
+      · exact absurd h' h.1
+    obtain ⟨p1, p2⟩ := ptr_spec s.lo t bw' hh ht
+    by_cases h1 : (dst s t).lo = .lh
+    · exact Or.inr (Or.inl ⟨ht, p1 (hlo ▸ h1)⟩)
+    by_cases h2 : (dst s t).lo = .lt
+    · rcases IH with h | h | h | h
+      · exact absurd h h1
+      · exact absurd h2 h.1
+      · right; right; left; omega
+      · exact absurd h2 h.1
+    obtain ⟨q1, q2⟩ := p2 (hlo ▸ h1) (hlo ▸ h2)
+    rw [← hlo] at q1 q2
+    rcases IH with h | h | h | h
+    · exact absurd h h1
+    · exact Or.inr (Or.inl ⟨ht, q1.2 h.2⟩)
+    · right; right; left; omega
+    · obtain ⟨_, h3, h4⟩ := h
+      by_cases hlt : (zc s.q' t.img).2 + fv (dst s t).fl < fv s.fl + (zc s.q t.cells).2
+      · right; right; left; omega
+      · right; right; right
+        refine ⟨ht, by omega, ?_⟩
+        rw [q2]
+        exact h4
+
+theorem good_term (s : St) (tc g X : List Sym)
+    (hb : body (tc ++ X) = some (g ++ X)) (hq : (zc s.q tc).1 = .z) (hq' : (zc s.q' g).1 = .e)
+    (hk : (zc s.q' g).2 < fv s.fl + (zc s.q tc).2) : Good s (tc ++ X) := by
+  intro bw hbw
+  rw [hb, Option.some.injEq] at hbw
+  subst hbw
+  right; right; left
+  rw [zr_append, zr_append, hq, hq']
+  have := zr_e_le X
+  omega
+
+/-- The one tie at a terminal: `110` from the start state, where the next parse begins
+    afresh on `X`. -/
+theorem good_tie (X : List Sym) : Good ⟨.e, .z, .l0, false⟩ (1 :: 1 :: 0 :: X) := by
+  intro bw hbw
+  simp only [body, Option.some.injEq] at hbw
+  subst hbw
+  have e1 : zr .e (1 :: 1 :: 0 :: X) = zr .z X := by simp only [zr_cons, zstep, Nat.zero_add]
+  have e2 : zr .z (1 :: 1 :: 1 :: 1 :: X) = zr .e X := by
+    simp only [zr_cons, zstep, Nat.zero_add]
+  simp only [e1, e2, fv_false, Lo.cells, Nat.zero_add]
+  cases X with
+  | nil => exact Or.inr (Or.inl ⟨by decide, rfl⟩)
+  | cons x X =>
+    rcases sym_cases x with rfl | rfl
+    · exact Or.inr (Or.inr (Or.inl (zr_e_lt X)))
+    · cases hX : body (1 :: X) with
+      | none =>
+        refine Or.inr (Or.inl ⟨by decide, ?_⟩)
+        show ((body (1 :: X)).map _).map _ = none
+        rw [hX]; rfl
+      | some _ =>
+        refine Or.inr (Or.inr (Or.inr ⟨by decide, zr_e_one X, ?_⟩))
+        show (xr (1 :: X)).length < (xr (1 :: 1 :: 0 :: 1 :: X)).length
+        exact xr_lt hX
+
+theorem zr_001 (q : ZS) : zr q [0, 0, 1] = zr q [0, 0, 1, 0] := by cases q <;> decide
+
+theorem zr_11 (q : ZS) : zr q [1, 1] = zr q [1, 1, 0] := by cases q <;> decide
+
+theorem good_none {s : St} {w : List Sym} (h : body w = none) : Good s w := fun _ h' => by
+  rw [h] at h'; cases h'
+
+theorem good_0010 (w : List Sym) (s : St) (hs : s ∈ valid) : Good s (0 :: 0 :: 1 :: 0 :: w) := by
+  by_cases hh : s.lo = .lh
+  · exact fun _ _ => Or.inl hh
+  have := term_check s hs hh
+  exact good_term s [0, 0, 1, 0] [0, 1, 1, 1, 1] w rfl this.2.2.2.1 this.2.2.2.2.1
+    this.2.2.2.2.2
+
+theorem good_001 (s : St) (hs : s ∈ valid) : Good s [0, 0, 1] := by
+  intro bw hbw
+  rw [zr_001]
+  exact good_0010 [] s hs bw hbw
+
+theorem good_110 (w : List Sym) (s : St) (hs : s ∈ valid) : Good s (1 :: 1 :: 0 :: w) := by
+  by_cases hh : s.lo = .lh
+  · exact fun _ _ => Or.inl hh
+  by_cases h0 : s = ⟨.e, .z, .l0, false⟩
+  · subst h0; exact good_tie w
+  have := term_check s hs hh
+  exact good_term s [1, 1, 0] [1, 1, 1, 1] w rfl this.1 this.2.1 (this.2.2.1 h0)
+
+theorem good_11 (s : St) (hs : s ∈ valid) : Good s [1, 1] := by
+  intro bw hbw
+  rw [zr_11]
+  exact good_110 [] s hs bw hbw
+
+theorem good : ∀ (w : List Sym) (s : St), s ∈ valid → Good s w
+  | 0 :: 1 :: w, s, hs => good_tok .a w s hs rfl rfl (good w _ (tok_ok hs .a).1)
+  | 0 :: 0 :: 1 :: 1 :: w, s, hs => good_tok .c w s hs rfl rfl (good w _ (tok_ok hs .c).1)
+  | 1 :: 1 :: 1 :: w, s, hs => good_tok .b w s hs rfl rfl (good w _ (tok_ok hs .b).1)
+  | 0 :: 0 :: 1 :: 0 :: w, s, hs => good_0010 w s hs
+  | [0, 0, 1], s, hs => good_001 s hs
+  | 1 :: 1 :: 0 :: w, s, hs => good_110 w s hs
+  | [1, 1], s, hs => good_11 s hs
+  | [], _, _ => good_none rfl
+  | [0], _, _ => good_none rfl
+  | [0, 0], _, _ => good_none rfl
+  | 0 :: 0 :: 0 :: _, _, _ => good_none rfl
+  | [1], _, _ => good_none rfl
+  | 1 :: 0 :: _, _, _ => good_none rfl
+
+/-- A clean pass from `Turn [] (1 :: B)` leads to `Turn [] (1 :: B')`: the next pass halts, or
+    `(zr .z B, |X|)` falls. -/
+theorem mu_falls (B B' : List Sym) (h1 : body (1 :: B) = some B') :
+    body (1 :: B') = none ∨ zr .z B' < zr .z B ∨
+      (zr .z B' = zr .z B ∧ (xr (1 :: B')).length < (xr (1 :: B)).length) := by
+  match B, h1 with
+  | 1 :: 1 :: w, h1 =>
+    cases hw : body w with
+    | none => simp [body, hw] at h1
+    | some bw =>
+      simp only [body, hw, Option.map_some, Option.some.injEq] at h1
+      subst h1
+      have e1 : zr .z (1 :: 1 :: w) = zr .e w := by simp only [zr_cons, zstep, Nat.zero_add]
+      have e2 : zr .z (1 :: 1 :: 0 :: bw) = zr .z bw := by simp only [zr_cons, zstep, Nat.zero_add]
+      rw [e1, e2]
+      rcases good w ⟨.e, .z, .l0, false⟩ (by decide) bw hw with h | h | h | h
+      · cases h
+      · left
+        have h2 : body (0 :: bw) = none := h.2
+        show ((body (0 :: bw)).map _) = none
+        rw [h2]; rfl
+      · right; left; simpa using h
+      · right; right
+        simp only [fv_false, Nat.zero_add] at h
+        exact ⟨h.2.1, h.2.2⟩
+  | 1 :: 0 :: w, h1 =>
+    simp only [body, Option.some.injEq] at h1
+    subst h1
+    right; left
+    have e1 : zr .z (1 :: 0 :: w) = 1 + zr .z w := by simp only [zr_cons, zstep, Nat.zero_add]
+    have e2 : zr .z (1 :: 1 :: 1 :: 1 :: w) = zr .e w := by simp only [zr_cons, zstep, Nat.zero_add]
+    rw [e1, e2]
+    have := zr_e_le w
+    omega
+  | [1], h1 =>
+    simp only [body, Option.some.injEq] at h1
+    subst h1
+    right; left; decide
+  | [], h1 => simp [body] at h1
+  | 0 :: _, h1 => simp [body] at h1
+
+/-- Clean turns halt. -/
+theorem clean : ∀ B, HaltsFrom machine 2 (Turn [] (1 :: B)) := by
+  suffices ∀ a b B, zr .z B = a → (xr (1 :: B)).length = b →
+      HaltsFrom machine 2 (Turn [] (1 :: B)) from fun B => this _ _ B rfl rfl
+  intro a
+  induction a using Nat.strongRecOn with
+  | ind a iha =>
+  intro b
+  induction b using Nat.strongRecOn with
+  | ind b ihb =>
+  intro B ha hb
+  refine pass [] (1 :: B) fun B' hB' => ?_
+  show HaltsFrom machine 2 (Turn [] (1 :: B'))
+  rcases mu_falls B B' hB' with h | h | ⟨h1, h2⟩
+  · exact sr _ _ fun B'' h'' => by rw [h] at h''; cases h''
+  · exact iha _ (ha ▸ h) _ B' rfl rfl
+  · exact ihb _ (hb ▸ h2) B' (h1.trans ha) rfl
+
 end Decidability.M4N2.Halters.H1
