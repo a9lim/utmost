@@ -111,7 +111,9 @@ Marks: **[ran]**, **[hand]**, **[read]**, **[lean]**, **[open]**, **[dead]**.
   three escorts and for five. So the `A`s that leave the payload form a
   period-2 stream whatever the payload holds: each `A` crosses every escort
   and carries one function of the whole content. Mixed junk payloads
-  (`C2 F Ebar C1`, `E2 D1 G1`, `C3 E1 Ebar Ebar`) collapse to a single
-  locked `Ebar` within 30,000 steps: the stream turns `C`, `F`, `D` into
-  `Ebar`s (`A + C2 -> C1 -> F -> Ebar`, `A + D -> C2`), and they lock or
-  annihilate.
+  become locked `Ebar`s within 30,000 steps: `C2 F Ebar C1` (150 apart)
+  three escorts, `E2 D1 G1` (200 apart) two, `C3 E1 Ebar Ebar` two; the
+  stream turns `C`, `F`, `D` into `Ebar`s (`A + C2 -> C1 -> F -> Ebar`,
+  `A + D -> C2`), and some pairs annihilate. (A first version of this
+  line said they collapse to one escort; that run passed the payload as a
+  single zsh word, so it held one `Ebar`.)

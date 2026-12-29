@@ -19,7 +19,7 @@ def step(x):
 
 
 def build(payload, T, lead=None, tail=None, name='Ebar'):
-    gaps = sum(g for j, g in payload) + 60 * len(payload)
+    gaps = sum(it[1] for it in payload) + 60 * len(payload)
     lead = T + 400 if lead is None else lead
     GW = int(0.7 * T) + 400 if tail is None else tail
     items = [('g', 'gun', 0, 0)]
