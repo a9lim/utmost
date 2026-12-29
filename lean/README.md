@@ -100,6 +100,19 @@ non-default targets in `lakefile.toml`.
   a blank boundary up to it fall as a number (`window_falls`, `descent`).
   Mirror versions by reflection (`lowest_right`, `isolated_right`,
   `descent_right`). Notes: `decidability/targets/4x2-few.md`, lowcell lane.
+- `StepPotential.lean` — step potentials, on `PConf`: the tape read as a
+  number in base `b`, heaviest at one end, plus a number for the state at
+  the head. When every transition's bracket is negative (`Valid`, one
+  integer inequality per entry, by `decide`), the potential falls at every
+  step, so while a run stays at cells `≥ z` at most
+  `bound C L = (2·phiMax + 2·kMax)·b^(L+1)` of its steps are at cells
+  `≤ z + L` (`low_le`), and a run inside a window of span `L` halts or leaves
+  it within that many steps (`exits`); `high_le` is the mirror, from a
+  certificate for `M.reflect`. Under `LowCell.Cond` the certificate is
+  generic (base 4, `condCert`, `low_le_of_cond`: `96·4^(L+1)`). Worked
+  examples for #12 and #24 of `(4, 2)`. Certificates for the open holes come
+  from `decidability/docket4x2/steppot/emit.py`. Notes:
+  `decidability/targets/4x2-steppot.md`.
 
 ### Universality bridges (`Utmost/`)
 
