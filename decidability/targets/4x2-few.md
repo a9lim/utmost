@@ -333,3 +333,43 @@ gap total, number of 1s) falls at every visit (`meas11.py`).
 
 **Narrower exemptions don't rank [ran]:** the children `C:[0]0001000.*`, `C:[0]0001001.*` and three
 grandchildren each leave 15 to 27 transitions.
+
+### #11: dead ends for the reach claim [ran]
+
+The reduction above needs every pass after the first to reach `f0 + 9`. Neither of the obvious
+monotone quantities gives it: the first turn of a pass (the end of its first odd gap) is not
+monotone across passes (`turn11.c`, 255,985 passes to 18 free cells, drops of up to 16) and
+falls below `f0 + 9`; later passes need not reach the first pass's turn or its highest changed
+cell (`reacht0.c`, `reachhc.c`, every word to 20 free cells: shortfalls of up to 10). A window
+`[f0 - L, P)` with the right part replaced by an adversary that returns in any state lets the
+visits drift left without bound (`window11.py`, `window11b.py`), so the claim needs what the
+right part actually sends back. The visit-prefix graph (first three or four gaps, capped at 20,
+visits after the first, 20,000 random chains) has no cycle (`graph11.py`), but the remaining
+chain length is not a function of the first three gaps. The pass itself is a cascade of
+launches leftwards through the complemented prefix (a bounce at an odd gap `≡ 3 (6)` sends a
+glider through the even gap before it, which launches again at the separator before that, and
+so on to the frontier), so a proof has to formalize the cascade. Not attempted in Lean.
+
+### #4: one 1 fewer on the even cells at every visit [ran, hand]
+
+`1LB---_1LC0LA_1LB0RD_0RB1RC`. `A`: 0 → 1LB, 1 halts. `B`: 0 → 1LC, 1 → 0LA. `C`: 0 → 1LB,
+1 → 0RD. `D`: 0 → 0RB, 1 → 1RC. Exempt `C:.*0101[0]` (11 levels over evtc's 34 patterns,
+0.8 s). Read the left word from the frontier `p` in pairs `(r_j, l_j)` = cells
+`(p-1-2j, p-2-2j)`; the exempt shape is `(1,0),(1,0),...`.
+
+- *Walk:* `B` reads a pair `r` first, then `l`: `(0,0) → (1,1)`, `(1,0) → (0,1)` and on to the
+  next pair; `(1,1)` halts; `(0,1)` turns: `D` on the `r` cell (now 1), the `l` cell erased.
+  So the walk passes every pair with `l = 0` and stops at the first `l = 1`. Off the end of the
+  word it is the closed `B:[0].*`/`C:[0].*`.
+- *Zigzag:* back to the right over the converted pairs `(¬r, 1)`, in two modes: `P'` (`D` on
+  an `r` cell, left `0 1 …`) and `Q` (`B` on an `r` cell, left `0 0 1 …`, the 1 a pending `l`).
+  Per pair `c = ¬r`: `P'(1) → P'` in 2 steps, `P'(0) → Q` in 8, `Q(1) → Q` in 14, `Q(0) → P'`
+  in 8, each consuming the next pair and clearing the `l` behind it. At the frontier `P'(0)`
+  ends in the visit at `p + 2` (15 steps) and `Q(0)` in the closed `C:.*100101[0]` at `p + 3`
+  (16 steps): the visit comes back exactly when the `r` bits between the turn and the `0101`
+  have odd parity.
+- *Result:* the new visit's pairs up to the turn all have `l = 0`, and the pairs beyond the turn
+  are untouched. So the number of 1s on the even cells (`l` cells) falls by one at every visit,
+  which bounds the visits. Checked by simulation on every word to 18 cells (88,885 passes,
+  `s4b.c`) and the pass map in pairs on 20,000 random words to 34 cells (`pass4.py`); the four
+  mode transitions and the two ends are checked on tapes with a symbolic tail (`zz4b.py`).
