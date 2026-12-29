@@ -651,3 +651,19 @@ any such predicate, gives `P_J` everywhere.
 (proof by the five steps, each a structural induction on nearest-first lists), and the machine
 side in T16's shape (§14's pass rules as view lemmas, the abstraction to `(L, R)`, the junk
 induction), joined in `hE`.
+
+## 18. T3: the machine side (t3 machine lane, 2026-12-29) [lean, in progress]
+
+Module `lean/Decidability/M4N2/Blocks/T3.lean`, using `T3Model.settles` as a black box.
+
+- **Rank.** `utmost rank ... --exempt 'A:.*[1].*' --lean machine` emits 17.7 KB, found in 0.06 s
+  (6 levels, dimensions `[1,2,1,2,1,3]`).
+- **Clean bouncer is marked.** At the left turn, `D` on the first 1 of `(1 0 1 0 0)^k 1 0 1` with
+  `1 1` behind and blanks beyond, is in the closed set for every `k`: the right class is the
+  fixed point 2 of reading `1 0 1 0 0` (from the far end), the left class of `1 1` is 3.
+- **Encoding.** Left of `D`: `cL L (0 :: Xl)`, runs `1^r` each followed by one 0, then `0 Xl`
+  (so the junk starts past the first `0 0`); right: `wpre R (1 :: 0 :: 0 :: 0 :: Xr)`, the gap
+  blocks `1`, `1 0`, `1 0 0`, the final `1`, then the long gap. The junk measure is
+  `cells Xl + cells Xr` (cells up to the last 1, so blanks count 0). `P L R := Pos L → L ≠ [] →
+  Zc L R Xl Xr` for fixed junk. `L ≠ []` matters: the right pass's `bump []` would read the
+  left junk.
