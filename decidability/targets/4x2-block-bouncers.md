@@ -309,3 +309,44 @@ was for T25. Exemption survey (20 s each): `D:.*0[0]0.*` ranks, 11 levels, 0.57 
 ranks, 12 levels, 0.55 s; `D:.*[0]0.*` ranks, 28 levels; `D:.*[0]00.*` and `D:.*1[0]0.*` don't
 within 20 s; `A:.*[0].*` (section 2) ranks with 3 levels. A T25-style proof would start `hE`
 from `D:.*[1].*` (mid right sweep) or `D:.*0[0]0.*` and needs the two sweep grammars first.
+
+## 11. T16: the bounce in closed form (t16 lane, 2026-12-29) [hand, ran]
+
+T16 `0LB---_1RC0LC_0RD0RA_1LA1RB` (`A0 0LB`, `B0 1RC`, `B1 0LC`, `C0 0RD`, `C1 0RA`, `D0 1LA`,
+`D1 1RB`). Checkpoint `Q L Y`: `D` on a 0 with `0 :: L` to its left (nearest first) and `Y` to its
+right. Every `D0` in a run has a 0 behind it, so every `D0` is a `Q`; `D0` writes 1 and puts `A` on
+the 0 behind.
+
+**Left sweep** [hand]: `A` on a 0 reads its left list in runs. `0 1 [0]` goes to `[0] 1 0` (`A0
+B1 C0 D0`, tape unchanged); `1 1 [0]` goes to `1 [0] 1` (`A0 B1 C1 A0 B0 C0 D0`); `0 [0]` is the
+left turn (`A0 B0 C0`: `1 0` written, `D` on the next cell). So with `L = P ++ 0 :: L3`, `P` the
+longest prefix in `(1^+ 0)*`,
+
+    Q (P ++ 0 :: L3) Y   <-   Dr (0 :: 1 :: L3) (1 :: reverse P ++ Y)
+
+(`Dr l w`: `D` on the first cell of `w`). The swept block is mirrored, i.e. shifted two cells
+right, and the run never looks at `Y`.
+
+**Right pass** [hand]: `D` with a 0 behind reads tokens `1 1 -> 1 0`, `1 0 0 -> 1 1 0`,
+`1 0 1 0 -> 1 1 1 0` (`D1 B1 C1 A0 B0 C0`, `D1 B0 C0`, `D1 B0 C1 A0 B0 C0`), halts on `1 0 1 1`
+(`A1`) and turns on `0` (that is `Q`). So `rp P w` prepends `1^a 0`, `a` in {1, 2, 3}, to `P` per
+token. Both checked against the machine on 20,000 random `(L, Y)` (`docket4x2/blocks/t16macro.py`),
+no mismatch.
+
+**The left junk goes first** [hand]. After one bounce the right pass's left list is
+`tokens ++ 1 :: L3`, and the right pass never touches `L3`. The next sweep crosses every token
+(each is a run and a single 0) and the `1`, and turns at the first `0 0` of `1 :: L3`, so the next
+`L3` is a suffix of `L3` at least two cells shorter. Once it is blank, every right turn has
+
+    L = (1^(a_m) 0) ... (1^(a_1) 0) 1,   a_i in {1, 2, 3}  (blank beyond),
+
+and the bounce is a map on `(a, Y)`: the right pass reads the runs `1, 1, a_1, ..., a_m` (the last
+merged with `Y`'s leading 1s) with single gaps. In runs, `D` at the start of a run `r`: `r` even
+turns at its end; `r` odd pairs with the next run, which must be `1` (else halt, `1 0 1 1`); a gap
+of 2 or more after an odd run is a `1 0 0` token.
+
+**The clean bouncer** (from the blank tape): `a = (3 1)^k 2`, `(3 1)^k`, `(3 1)^k 3` in turn, `Y`
+blank. From every `L` up to 10 cells and `Y` up to 6 (260,000 starts), the macro run halts within
+6 bounces or reaches that form; nothing else (no wall, no other cycle). At the frontier (`Y` blank)
+the next turn is not always at the frontier: 726 of the 32,767 left words to 14 cells turn short,
+at an even run inside the mirrored block.
