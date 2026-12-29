@@ -506,7 +506,14 @@ By group (`4x2-holes-groups.tsv`) they are N 22, AT 39, A 11 and T 9.
      without a fixed bound in epochs, across which a sparse-form count
      never rises; on T17 the right end grows at most 6 cells, with at most
      two growth events per run on words to 20 cells. Neither bound is
-     proved.
+     proved. Counting halting runs only, which is all
+     `Crossing.machineDecidedBy_on` needs, T17 and T18 never grow on the
+     left (by hand for T17, by a 3-state left closed set for T18) and grow
+     at most 6 and 3 cells on the right by hill-climbing
+     ([`4x2-crawlers2.md`](../decidability/targets/4x2-crawlers2.md)).
+     Between two growths the head goes deep into the word, so window and
+     far-end readers leave every growth step unpaid. Of the other open
+     holes, 45 never grow on one side in a halting run, none on both.
   6. Garbage-eating bouncers (T13, T22, T23) and 7. block bouncers (T3,
      T16, T25, T26), which need a garbage measure.
 - **The clean bouncer** `0LB---_0LC0RD_1LD1LB_1RB1LA` reads as domains of

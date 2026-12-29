@@ -152,8 +152,9 @@ The notes in [`targets/`](targets/), in the order the work went:
     [`4x2-t18.md`](targets/4x2-t18.md),
     [`4x2-seas3.md`](targets/4x2-seas3.md),
     [`4x2-nested-counter.md`](targets/4x2-nested-counter.md),
-    [`4x2-few.md`](targets/4x2-few.md) and
-    [`4x2-bouncers3.md`](targets/4x2-bouncers3.md).
+    [`4x2-few.md`](targets/4x2-few.md),
+    [`4x2-bouncers3.md`](targets/4x2-bouncers3.md) and
+    [`4x2-crawlers2.md`](targets/4x2-crawlers2.md).
 
 ## `3x+1` machines in the gap (`lean/Decidability/Collatz/`)
 
