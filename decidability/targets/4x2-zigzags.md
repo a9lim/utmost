@@ -13,12 +13,12 @@ Probe scripts: `../docket4x2/zigzags/` (cited below as `zz/`).
 
 ## Status
 
-T23 and T22 are proved in Lean (`ZigzagsBatch`, `lean/Decidability/M4N2/Zigzags/T23.lean` §9,
-`T22.lean` §12). T22 needed no length bound: after its first growth the measure is the cells a
-round has yet to read (§11). For T13 the stopping set (the clean bouncer) is closed and halts
-nowhere, in Lean (§13, scratch `T13N.lean`). That every run reaches it is open in Lean: the machine
-reduces exactly to a wall model (§15), and the wall model has a lexicographic measure `(Φ, σ)`
-checked exhaustively on all states to span 20 (§16), not yet proved by hand.
+All three are proved in Lean (`ZigzagsBatch`, `lean/Decidability/M4N2/Zigzags/T23.lean` §9,
+`T22.lean` §12, `T13.lean` §18). T22 needed no length bound: after its first growth the measure is
+the cells a round has yet to read (§11). T13's stopping set is the clean bouncer itself (§13); the
+machine reduces exactly to a wall model (§15), whose cycles lower a lexicographic measure `(Φ, σ)`
+(§16, proved by hand in §17), and the Lean proof follows the per-event form of that measure
+(§18).
 
 ## Collatz watch
 
@@ -436,8 +436,8 @@ and no run leaves it in the 30 steps checked after entry.
 
 ## 14. T13: what is proved, and a lead for the reach half (zigzags3 lane) [lean, ran, open]
 
-**Proved.** `../docket4x2/zigzags3/T13N.lean` (scratch, checked with `lake env lean` from `lean/`,
-in no Lake target): `machine`, `code_eq : machine.code = 825667178` (line 275 of
+**Proved.** The stopping-set half, first as scratch (`zigzags3/T13N.lean`, since folded into
+`lean/Decidability/M4N2/Zigzags/T13.lean`, §18): `machine`, `code_eq : machine.code = 825667178` (line 275 of
 `../data/4x2-holes.tsv`), section 13's `N` with `p` and `q`, `N_step` (closed) and `nonhalt`, all
 on `[propext, Quot.sound]`. What a `decided` theorem still needs is `reaches_all`: every run halts
 or enters `N`. With it, the module is T22's last twenty lines.
@@ -708,7 +708,7 @@ one of the turns leaves.
 
 So the wall model's termination is proved by hand; what remains is the Lean (§18).
 
-## 18. T13 in Lean: the cycle split into per-event lemmas (zigzags5 lane, 2026-12-29) [hand, ran, lean in progress]
+## 18. T13 in Lean: the cycle split into per-event lemmas (zigzags5 lane, 2026-12-29) [hand, ran, lean]
 
 Scripts `zz5/absm.py` (the cycle in the block coordinates the Lean uses), `zz5/absm_check.py` (agrees
 with `zz4/wallmodel.py` on every exhaustive state), `zz5/exact.py` / `zz5/exact_exh.py` (the lemma
@@ -769,3 +769,33 @@ lands the last block in `P` pays its `−2·[U ≠ ∅]` with `c`'s drop (`n ≥
 `I` and `c` only fall. Turns: the table of Lemma 1 (§17) with `I` and `c` recomputed at the turn; the
 largest, LC1* with `g ≥ 6` (`+2`), is paid by `U ≠ ∅`'s `−2`, and with `U = ∅` its new `00` pair has
 `c = −4`.
+
+**In Lean** [lean]. `lean/Decidability/M4N2/Zigzags/T13.lean`, in `ZigzagsBatch`;
+`decided : MachineDecidedBy (TM.ofCode 4 2 825667178) decider` on `[propext, Quot.sound]`, about
+15 s to build. The pieces, in file order:
+
+- `Bst`, `Dst` are the coordinates above as reachability statements about `B` on a 0 and `D`
+  after a turn; `bst_passes` / `dst_passes` are the two-cell passes, and the `sim_*` lemmas are
+  the events (four units, fifteen turns, the sea turn, halt, three R1 cases, the crossing), each a
+  few macro steps on cells.
+- `Φ`, `Ψ`, `σB`, `σD` as above. Every claim of the table is its own lemma: `phi_*`/`psi_*` by
+  cases on the first two blocks of `P` and `U` and `omega` (`meas_tac`), `sig_*` as an equation
+  `σ(after) + δ = σ(before)` normalised by `simp +arith`. Passes leave all four unchanged (they
+  depend on `d + e`, `τ + e` only).
+- `OkB`, `OkD`, `OkS` carry the budget `(K, M)` through a cycle, with a switch `Q` that turns the
+  bookkeeping off. `rsw` is the right sweep, by induction on `|U|`; `lsw` the left sweep, by
+  induction on `|P|` (`lsw1`, `lsw2` the case tables at `d = 1, 2`). The exits: an empty interior
+  is in `N` for every `d, e` (`exit_N`), and LB1's terminal case reaches it in one more cycle
+  (`term_lb1`).
+- `cyc_main` is the lexicographic induction (outer on `Φ`, inner on `σ`), with `lsw` at `Q =
+  False`. From an arbitrary configuration: `decode` writes any half-tape as alternating cells then
+  blocks (up to blanks), so `B` on a 0 is some `Bst` with `wfB` but possibly not `J`; `lsw` at
+  `Q = True`, with `cyc_all` for the cycle starts it reaches, takes it from there (`B0_any`). `D`
+  anywhere is an induction on its right half: a pass, a bounce, a halt or `B` on a 0 (`D_any`).
+
+Pitfalls met, on `#print axioms`: `omega` closing a goal that is not arithmetic (a contradiction
+in the hypotheses) pulls in `Classical.choice`, as does `omega` given a negated conjunction (the
+`else` branch of `if a ∧ b`); `exact (by omega : False).elim` and splitting `if a ∧ b` into nested
+`if`s first (`ite_and'`) avoid both. `simp +arith` on an inequality goal does too, on an equation
+it doesn't, hence the `sig_*` equations.
+
