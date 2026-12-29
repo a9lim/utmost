@@ -20,7 +20,9 @@ of two, so `μ = σ/P = 2^e/P − 2`.
 - Section 2: two runs with the same initial counts differ by a field that
   is pushed along `D` and never grows. Checked on 3,000 pairs.
 - Section 3: the carry is finite-state when `λ` is a whole number or `P | σ`
-  (the inheritance test closes with no conflicts), and not otherwise.
+  (the inheritance test closes with no conflicts), and not otherwise. With
+  entries 0 and 1 it closes on a small window in every finite-carry program
+  that has a surviving start (31 programs at `P = 4, 6, 8, 12`).
 
 ## 1. The stream form **[hand, ran]**
 
@@ -127,6 +129,24 @@ counts conflicts:
 | `6 10 10` | 3, 26 | 8.55 | `k`, `A` mod 9, `W = 6` | 663,718 / 1,112,812 |
 | `4 4 5 4 5` | 5, 22 | 4.16 | `k`, `A` mod 25, `W = 6` | 730,259 / 1,186,834 |
 | `2 2 7 2 4 5` | 6, 22 | 3.37 | `k`, `A` mod 36, `W = 8` | 594,890 / 1,790,581 |
+
+With entries 0 and 1 (`closure_scan.py`: random programs, runs from short
+words that survive 3,000 groups, 20,000 groups each; most programs with a 0
+have no surviving start in 4,000 tries): every program with a surviving
+start closes at a small window, and the irrational controls don't.
+
+| sizes | programs with a surviving start | closes at `W` |
+|---|---:|---|
+| `P = 4, σ = 24` (`P \| σ`) | 13 of 30 | 1 to 4 |
+| `P = 8, σ = 48` (`P \| σ`) | 11 of 25 | 2 to 4 |
+| `P = 6, σ = 20` (`λ = 3`, `u` in the state) | 6 of 25 | 2 to 4 |
+| `P = 12, σ = 40` (`λ = 3`) | 1 of 25 | 5 |
+| `P = 6, σ = 52` (`λ` irrational), control | 3 of 12 | none up to 6, conflicts 37 to 60 percent |
+
+On `2 2 7 2 4 5` the modulus can be raised instead: at `N = 6, 36` the
+conflicts are 66 and 49 percent, and at `N = 216` every key is new (1,193,960
+states for 1,193,960 pairs), so nothing repeats to conflict. That is the
+expected signature: each generation back needs one more digit.
 
 At register lengths (`σ + 2P = 2^e`) the finite cases are `P = 2^k`
 (`μ = 2^(e−k) − 2`, integer; `μ = 2` is the parabolic one, where windows

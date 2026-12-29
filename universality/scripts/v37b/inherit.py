@@ -40,17 +40,33 @@ def states(qs, groups, tail, p0, nmax, N, W, lam):
     return a, D, n, st, end
 
 
-def check(qs, N, W, lam=0, runs=40, nmax=60000, seed=1):
+def survivors(qs, runs, nmax, rng, tries=4000):
+    """Initial words whose runs read nmax groups without halting."""
+    P = len(qs)
+    out = []
+    for _ in range(tries):
+        X0 = rng.randint(2, 12)
+        groups = [rng.choice((0, 0, 1, 1, 2)) for _ in range(X0)]
+        tail = rng.randint(0, 2)
+        p0 = rng.randrange(P)
+        a, b, end = run(qs, groups, tail, p0, min(nmax, 3000))
+        if end in ('ok', 'cap'):
+            out.append((groups, tail, p0))
+            if len(out) >= runs:
+                break
+    return out
+
+
+def check(qs, N, W, lam=0, runs=40, nmax=60000, seed=1, words=None):
     rng = random.Random(seed)
     P = len(qs)
     table = {}
     conflicts = 0
     pairs = 0
-    for _ in range(runs):
-        X0 = rng.randint(2, 12)
-        groups = [rng.choice((0, 0, 1, 1, 2)) for _ in range(X0)]
-        tail = rng.randint(0, 2)
-        p0 = rng.randrange(P)
+    if words is None:
+        words = survivors(qs, runs, nmax, rng)
+    for groups, tail, p0 in words:
+        X0 = len(groups)
         a, D, n, st, end = states(qs, groups, tail, p0, nmax, N, W, lam)
         if n <= X0 or D[X0] >= n:
             continue
