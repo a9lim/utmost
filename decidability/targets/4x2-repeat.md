@@ -116,3 +116,56 @@ wall and 2.3 GB max RSS, and both `_decided` theorems have axioms
 The sweep over all 111 holes, both sides, runs on jobe
 (`~/scratch/repeat`, 8 processes, budget 90 s a side; classes: tail DFA,
 then extcert candidates; K 3, 5, 7; weights none, zeros, ones; windows 8, 20).
+
+## 3. Item (2): the table that follows the first sub-visit's output [ran, hand, open]
+
+Probe: `docket4x2/repeat/diag.py` on `1LB---_1LC0RC_0RD0LA_0RB1RB` R,
+using the exhaustive 21-class tail DFA (`repeat/getdfa.py ... R 28`, d = 15,
+3.5 min) at K = 5. 322 of the 1,284 table keys are on tails and have
+non-tail outcomes [ran]. None of them is a *root*, meaning a dirty key whose
+sub-keys are all clean tail keys (checked after the fixpoint). 209 of them
+call a sub-visit on an abstract word that may be a non-tail. A typical one
+is `D:010|3`: its first sub-visit `B:10|3` returns `B:10110|1` (a tail) with
+every growth from 0 to 4, and also `B:10110|10` (not a tail), and the cell
+process then exits right on top of either. So the spurious outcomes support
+one another around cycles of keys, and the least fixpoint grows into them
+from exits of the form `cons w (output of a later sub-visit)`.
+
+Why [hand]: everything in the table is exact relative to the classes
+(`heads` and `refine` split a class into the (cell, class) pairs the DFA
+allows, and those are all realized). The one place where it is not exact is
+composition. A cell process's second sub-visit is evaluated on every word of
+the class the first one left, not on the words it actually left. Every word
+of a tail class is a tail, so the second sub-visit's real outputs on such
+words are tails too. But the cell written on top of one of those outputs,
+`w :: L2`, is a tail only when `L2` came, through the second sub-visit, from
+the first sub-visit's real output; for an arbitrary tail of the same class
+it need not be. That is the tails lane's diagnosis, now located: the
+non-closure is made at exits, out of decoupled compositions, and it is
+self-sustaining on cycles. Category d's pumped growth (`4x2-catd.md` §3) is
+the same decoupling seen through `g` instead of the class.
+
+Does it fit `ExtentRep`? No. The check is not the problem, since ExtentRep's
+non-strict measure would compose with whatever comes next. The table is. What
+would follow the first sub-visit's output is a *provenance* abstract word: a
+second sub-visit keyed on `(q3, out(k1, o1))`, "the words a visit on key
+`k1` leaves in outcome `o1`", with outcomes recording how they were made (the
+cell written on top, plus the provenance of the rest: the key's own tail at a
+depth, or `out(k', o')` of the process's last sub-visit). The provenance
+nodes form a finite graph if their depth is cut at some `D` and fall back to
+`(prefix, class)` beyond it. Depth 1 is the brief's "key the second
+sub-visit on the first's outcome". Soundness would need an invariant that is
+semantic rather than syntactic ("`W` is described by `out(k, o)`" means `W`
+is the real output of a visit on a word described by `k`), which the cell
+process proves outcome by outcome. That makes it a new family with its own
+`ma`, `heads`, `get` and closedness check. Its Lean cost is roughly Extent's
+again, since `cell_gen`, `cover` and the induction carry over but every lemma
+about `ma` changes. [open]
+
+What is unknown is whether a small `D` closes anything. Cutting at depth `D`
+moves the decoupling `D` levels down, where it can make the same non-tail
+exits again. The deciding experiment is a provenance version of
+`extcert.Machine.procd`/`evaluate` (abstract words `(prefix, class)` or
+`('out', key, outcome)` with a depth), run on the two item-(2) sides and on
+category d's 17 small-growth sides at `D` = 1, 2, 3. It is a few hundred
+lines of Python and was not run here. [open]
