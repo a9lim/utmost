@@ -1,6 +1,6 @@
 # W-dynamics with an all-blank left: from C[1] W (blank left), run to the next true right turn; record whether the
 # cells left of the new turn are all blank, the new W, and extensions on the way.
-import sys, itertools; sys.path.insert(0, '/private/tmp/claude-501/s/108434598446/scratchpad/flat')
+import sys, itertools; import os; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from sim import parse
 M = '---0LB_1LB0LC_1LA0RD_1RD1RC'; tm = parse(M)
 def step_w(W, cap=100000):

@@ -2,7 +2,7 @@
 # or the head entering the X region (left of the 00); report the outcome and, at the next extension, the new
 # tail T' (after the last 00) and how many zeros precede it.
 import sys, itertools
-sys.path.insert(0, '/private/tmp/claude-501/s/108434598446/scratchpad/flat')
+import os; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from sim import parse
 M = '---0LB_1LB0LC_1LA0RD_1RD1RC'; tm = parse(M)
 def go(T, pad=12, cap=100000):

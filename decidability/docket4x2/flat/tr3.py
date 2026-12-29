@@ -1,5 +1,5 @@
 # print the tape at true turns: right turn (C reads 1, came from B), left turn (C reads 0, came from D)
-import sys; sys.path.insert(0, '/private/tmp/claude-501/s/108434598446/scratchpad/flat')
+import sys; import os; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from sim import *
 m = sys.argv[1]; tm = parse(m); start = sys.argv[2]; steps = int(sys.argv[3]); lo = int(sys.argv[4]); hi = int(sys.argv[5])
 q = ord(start[0]) - 65; body = start[2:]; tape = {}; head = 0; i = 0; pos = 0

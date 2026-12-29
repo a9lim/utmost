@@ -1,6 +1,6 @@
 # round map: from C[1] r with a given left half, run to the next true right turn; report offset and new right half,
 # and the leftmost cell visited relative to the start.
-import sys, itertools; sys.path.insert(0, '/private/tmp/claude-501/s/108434598446/scratchpad/flat')
+import sys, itertools; import os; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from sim import *
 M = '---0LB_1LB0LC_1LA0RD_1RD1RC'; tm = parse(M)
 def rnd(r, left='', maxsteps=10000):
