@@ -1,6 +1,44 @@
 import Utmost.Local
 import Utmost.Cell
 
+/-!
+# `1LB---_1LC0RC_0RD0LA_0RC1RB`: a zigzag that eats garbage, by hand
+
+A hole of `(4, 2)` (`decidability/data/4x2-holes.tsv`, code 4,119,629,530), T23 of the
+zigzags (`decidability/targets/4x2-zigzags.md`, sections 1 to 8). `A`: 0 → 1LB, 1 halts.
+`B`: 0 → 1LC, 1 → 0RC. `C`: 0 → 0RD, 1 → 0LA. `D`: 0 → 0RC, 1 → 1RB.
+
+**The stopping set** `N` (`Utmost/Local.lean`'s `machineDecidedBy_of_stop`): no `1 1` left of
+the head, by state (`Q`), or `C`, `D` on a 0 with blanks to the right (the right escape). It is
+closed and halts nowhere (`N_step`, `nonhalt`). What is proved is that every run halts or
+enters it (`reaches_all`).
+
+**Cycles.** `A` is entered only by `C1 → 0LA`, which leaves a 0 on its right, so `A` stands
+on a *slot*: a 0 with a 0 to its right. A left sweep reads the cells to its left in tokens: a
+`1` is eaten, `0 1 0` is a block, `0 1 1` halts, `0 0` turns (`eat`, `blk`, `hlt`, `turn`). The
+right sweep that follows reads `0 0` and `0 1 1` (written back as `0 1 0`) and turns on a `1`
+(`t1`) or a `0 1 0` (`t0`, which moves its 1 one cell right); blanks for ever escape (`esc`).
+
+**A phase** is the time the left sweeps take to reach the nearest `1 1` left of the slot. The
+cells between are `x`, with no `1 1`; eats in `x` are never adjacent, so a left sweep's tokens
+are all blocks, an eat and then blocks, or end in an eat after a block (`forms`), and each shape
+fixes where the next right sweep turns (`cyc_a`, `cyc_b`, `cyc_c`). The phase runs in up to three
+stages, each with its own measure:
+
+- *pre* (`pre`): the cells from the `1 1` to the last 1 or the slot never reach past a bound
+  `K`, and at each cycle those cells rise strictly in lexicographic order, the first change a 0
+  turned to 1 at the left turn (`val`, `val_up`). It ends when a `t0` moves the last 1.
+- *clean* (`clean`): blocks `0 1 0` behind the slot and only `0 1` to its right. Each `0 0`
+  that follows the blocks becomes one more block; anything else ends the phase, halts, or, an
+  eat after the blocks, breaks into the glider.
+- *glider* (`glider`): `0 0 1 …` behind the slot and `0 1 0` ahead turns at once and back, one
+  cell right; the cycle after that is case (i) and lands two cells left of where it began.
+
+A phase ends by eating its `1 1` (then the next phase starts further left, or the left side has
+no `1 1` and the run is in `Q`), by halting, or by the escape (`phase`, `main`). Configurations
+not on a slot reach one, halt or escape within a right sweep (`right_any`, `all_reach`).
+-/
+
 namespace Decidability.M4N2.Zigzags.T23
 
 open Utmost
@@ -224,7 +262,7 @@ theorem free_tail {l : List Sym} (h : free l = true) : free l.tail = true := by
 
 theorem free_of_append : ∀ {l1 l2 : List Sym}, free (l1 ++ l2) = true → free l2 = true
   | [], _, h => h
-  | _ :: l1, _, h => free_of_append (free_cons_tail h)
+  | _ :: _, _, h => free_of_append (free_cons_tail h)
 
 @[simp] theorem free_cons_zero (a : Sym) (l : List Sym) : free (a :: 0 :: l) = free l := by
   rcases sym_cases a with rfl | rfl <;> simp [free]

@@ -13,8 +13,8 @@ Probe scripts: `../docket4x2/zigzags/` (cited below as `zz/`).
 
 ## Status
 
-No batch: none of the three is closed. T23 is reduced to one invariant (§5); T22 and T13
-have the same kind of lexicographic measure but no length bound yet (§6, §7).
+T23 is proved in Lean (`ZigzagsBatch`, `lean/Decidability/M4N2/Zigzags/T23.lean`, §9). T22 and
+T13 have the same kind of lexicographic measure but no length bound yet (§6, §7).
 
 ## Collatz watch
 
@@ -241,3 +241,39 @@ at a cell `≤ E0 − 1`. With §4's lexicographic rise this finishes T23 on pap
 most `2^(E0 − barrier)` cycles, `nb` falls at each phase end, and every run halts, escapes or
 enters `Q`. (The lane's abstract BFS missed this because its window took arbitrary arrival modes
 with arbitrary old cells left of `E0`; what closes is a joint pattern on both stacks' tops.)
+
+## 9. T23 in Lean (zigzags2 lane, 2026-12-29) [lean, ran]
+
+`lean/Decidability/M4N2/Zigzags/T23.lean` (about 1,160 lines), root `lean/ZigzagsBatch.lean`,
+Lake target `ZigzagsBatch`, row in `../data/4x2-zigzags-proved.tsv`. `lake build ZigzagsBatch`
+on the Mac: 18 jobs, under a second of wall time once `Utmost` is built. `#print axioms` on
+`decided`: `[propext, Quot.sound]`; `code_eq : machine.code = 4119629530` by `decide +kernel`.
+The decider is `Utmost.decideByStop` with the stopping set `N = Q ∪ RE` written as a Boolean
+predicate (`Utmost/Local.lean`, `machineDecidedBy_of_stop`), so no automaton certificate is
+involved; `N_step` is the hand closure of §2.
+
+The formal proof follows §8 but needs less of it. The turn bound to `E0` is not used as such:
+each stage gets its own measure, and the stages only go forward.
+
+- **Pre** (`pre`): with `K` the extent at the phase's start (`|x| + 1 + len1 R`, `len1` the length
+  up to the last 1), the invariant is `|x| + 1 + len1 R ≤ K`, and the measure is
+  `2^K − val K w`, `w` the tape read from the barrier and `val K` its first `K` cells as a
+  binary number. Every cycle that is not a `t0` past the last 1 keeps the invariant (`rtail`, and
+  case (i) directly) and leaves the cells up to the left turn's `1` as they were
+  (`x_new = S ++ 1 :: 0 :: x'` where `x = tokL ts ++ 0 :: 0 :: x'`), so `val` rises (`val_up`).
+- **Clean** (`clean`): `x = (010)^a ++ z` with `0 < a` or `z = 00…`, right side `0 1` then blanks;
+  induction on `|z|` (a growth takes `00` off `z`, a further `010` moves into the blocks).
+- **Glider** (`glider`): `x = 0 0 1 ++ y` with `0 1 0` ahead; induction on `|y|`, which falls by at
+  least one over the two cycles back to the same shape.
+- **Phases** (`phase`, `main`): the outer induction is on the length of what lies beyond the
+  barrier, which a phase never reads and which the next phase starts on.
+
+Checks beyond the kernel: `decider` evaluated with `#eval` on 600 random configurations (each
+state, up to 13 cells a side) agrees with a 100,000-step Python simulation on all 600 (249
+halt).
+
+Two things in Lean 4.32 that brought `Classical.choice` into the axioms, worth knowing for the
+next hand proof: `simp` on a `BEq` test of `Fin` values (`(0 : Fin 2) == 0`), whose
+`LawfulBEq` instance is classical (testing with `decide (x = 0)` avoids it), and `omega` on a
+goal that is not arithmetic (it negates the goal classically; `exfalso` first avoids it).
+
