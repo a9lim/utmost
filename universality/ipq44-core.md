@@ -129,3 +129,25 @@ So at length 16 the 47 fat halting sets contain no ray: they are fat
 because a draining program's chaotic run lands, with positive probability,
 on one of its short halting configurations.
 
+### 5. The window map is a hash, for every program tried [ran]
+
+`randomness.py`, `avalanche.py` (a minute in all):
+
+- **Densities.** Over 210 to 280 determined windows each (chains from
+  random seeds of length 400 to 600, under `DDDDDDDPDPDPDPPP`, `PPDDPDDD`
+  and `(PD)^12 P D^7`), the z-score of `|w|` against `Binomial(p, 1/2)` has
+  mean 0.01, 0.17, -0.04 and standard deviation 1.08, 0.90, 1.03; the
+  lag-1 correlation of consecutive window densities is -0.05, -0.15, -0.03.
+  Coin flips, slightly anti-correlated.
+- **Avalanche.** One flipped read of a random window changes 0.476 to
+  0.528 of the next window, for 18 random programs of length 16, 32 and 64
+  across the open range and 8 block-structured ones (`P^6 D^10`,
+  `P^12 D^20`, `(PDD)^9 PDDDD`, `(PPDDD)^6 PD`, ...), windows of 240
+  commands.
+
+So the turnover map behaves like a random function of the window for
+every program, structured or not: there is no program under which windows
+carry data that the next window transforms in a controlled way, which is
+what a compile of a known system would need. The only exceptions are the
+periodic windows of section 4, whose futures are finite-state.
+
