@@ -1,5 +1,27 @@
 # (4, 2): the clean bouncers, with one bounce as a step (2026-12-28)
 
+**Result.** `BounceBatch`, 4 machines kernel-checked, all new: ranks over
+side automata that read the tape in alternating stretches (or runs of one
+block), found as sweep ranks (section 5). The guess lane's main example
+`0LB---_0LC0RD_1LD1LB_1RB1LA` is not among them; sections 3 and 4 are what
+was learnt about it: its sweeps tunnel through odd domains, and a walls
+level has no potential over any of the side automata tried.
+
+| machine | kind | sides | rank |
+|---|---|---|---|
+| `1LB---_1RC0LB_1LD0RB_0LA0LC` | B, `(10)^k` | `1.3.f`, 67×22 | 27 s, 66 levels |
+| `---0LB_1LC1RD_1RD0LA_1RB0RB` | BT | `1.3.f`, 41×143 | 26 s |
+| `0LB---_0RC1LC_1RD0LA_1LC0RB` | BT | `1.3.f`, 75×37 | 35 s |
+| `---0LB_1RC1LC_1RD0LA_1LC0RB` | BT | `b1.1.3.f`, 36×48 | 10 s |
+
+`lake build BounceBatch` from clean generated modules (Utmost's oleans
+cloned from the main checkout): 56 jobs, 258 s wall, 2,021 s CPU, up to 18
+Lean processes at once, about 51 GB resident in all at the peak (sampled
+every 3 s), 6.6 GB the largest; every `decided` on `[propext, Quot.sound]`.
+Certificates `../data/4x2-bounce-certs.txt`, theorems
+`../data/4x2-bounce-proved.tsv`; none of the four is in another
+`4x2-*-proved.tsv`. So 107 holes are left.
+
 The clean bouncers among the N holes of `../data/4x2-holes-left.tsv` (111
 left): machines that eat whatever garbage the input holds and then bounce
 for ever, growing at both ends. By the bouncers survey
