@@ -186,3 +186,28 @@ Dead ends in the Lean, for the record: `rw` through the `zeros`/`ones` abbreviat
 appends from `wrd3 ps ++ v` fought every lemma until `wrd3`, `tr`, `swo` were made
 right-nested with `wrd3_cons_append`; `nomatch h, x` inside an anonymous constructor parses
 as a two-discriminant `nomatch`, so it needs parentheses.
+
+## 6. The family `1LA0LB_?LC0RD_?LA---_0RB1RD`: a first look [ran, open]
+
+The three holes (codes 3,746,295,269 / 3,757,614,821 / 3,757,654,125; AT, AT, A in
+`4x2-aside-exempt.tsv`, each with a right-exempt rank). Their evtc closed set is the single
+pattern `A:[0].*` (`A` walking left on blanks, writing `1`s). Scripts:
+`decidability/docket4x2/nested/frontier.py` (right-frontier visits from one start) and
+`nested/worst.py` (the worst starts over all left words up to length `L`).
+
+- Over all left words of length ≤ 10 and all four states (8,188 starts), all three members halt
+  on 4,279 and close on 3,909, the same split for each member. The longest runs:
+  - `0LC…1LA` (AT): 45 frontier visits, 315 steps (`C`, left `1111111100`);
+  - `1LC…0LA` (AT): 58 visits, 1,659 steps;
+  - `1LC…1LA` (A): 683 visits, 187,795 steps (`C`, left `1^10`).
+- In the A member, from `C` on `1^n` the frontier is visited alternately in `D` and `B`. Each
+  `D` visit leaves the far right a tail `1001001…001` that gains a `001` per visit. To its left,
+  the original block of `1`s is worn down in a binary-looking pattern (`1111000110001…`).
+  `1^10` gives 341 `D` visits before it closes, about `2^10/3`. So this looks like a counter
+  running down, with a unary log of its steps on the right: that is the "nested counter".
+- In the first AT member, the visits come in triples `D, B, C`, and the left blocks shrink
+  toward the right.
+
+Nothing here is checked by hand yet. A next step would be the macro rule of one `D`-to-`D`
+visit in the A member, written small and checked against `frontier.py`, as §1–§2 were for the
+counter above.
