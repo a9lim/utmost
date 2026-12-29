@@ -187,3 +187,8 @@ all empty [ran]:
   `HALTK = 8`, 0.4k–0.53M nodes. The bounce with the wall (`B0 B1 B3
   B5 A3` fixed), `1^(n−1)`: empty, 80.3M nodes; the other starts are on
   jobe.
+- `(3, 3)` merge family, full enumeration, input `1^(n−1)` (`x = v − 1`,
+  where the empty block is the natural halt), strict: empty with the head
+  on the first cell (1.106G nodes) and on the blank left (0.971G) [ran,
+  jobe, 8 shares each, ~15 min a share]. The same with `1^n` and under
+  `HALTK = 8` are running.
