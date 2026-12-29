@@ -50,3 +50,44 @@ when it halts.
   grow 1, 2, 4, 5, 7, 11, 15, 22, 36, 53, 80, 128, 174 for words of 0..12
   cells. An abstraction can only be sound and coarse here, and the
   question is whether a coarse one can be acyclic.
+
+### 2. What kind of loss: the table or the classes [ran, hand]
+
+The extent table is exact *as a set* wherever a cell makes one sub-visit:
+the sub-visit's word is a disjoint union of full keys (`refine`), its
+outcomes are the classes of the words left, and `cons` prepends exactly. So
+on a cell process with one sub-visit per cell the outcome set of a key is
+the exact image of the key's words, and the walk graph is the *existential
+abstraction* of the real walk (an edge iff some word of the node steps to
+some word of the target). Correlation is lost only where a cell makes a
+second sub-visit on what the first left (the sweeps of section 1).
+
+`survey.py` (random words to 30 cells, walks to 80 steps): time over depth
+of each deep visit is about 2.1 to 2.2 (one descent and one ascent) on
+most of the 78 sides; well above that (several sweeps a visit) on about a
+dozen, among them `---0LB_1LC0LC_1LA0RD_1RD1RC` L (3.1),
+`---0LB_1RC0LC_1LA0RD_1LB1RD` L, `---1LB_0LA1RC_1RD0LC_0RC1LA` R,
+`---1LB_1LA1RC_1RD0LC_0RC0LA` R (8.9), `0LA1LB_0RC1RB_1LA0RD_0RB---` L
+(median 64) and `0LB---_1RC0LC_0RD0LA_1LA0RC` R (median 114).
+
+The existential abstraction, sampled (`exabs.py`, all words to 14 cells and
+20,000 random ones, prefix K and blank/nonblank rest), is cyclic too:
+
+- `---0LB_1LC0LC_1LA0RD_1RD1RC` L at K = 5..12: self-loops at
+  `C:(10110)^j..|+`, the near-gliders (the glider is `(10110)^j 111`). A
+  reverse DFA for the glider language (`rdfa.py`, 10 classes) with
+  `extcert` at K = 3..8 still fails: there the table's own loss (sweeps)
+  adds edges (`C:10101010|+` has 3 real successors, 10 abstract).
+- `---0LB_1RC0LD_1RB0RB_0LA1LB` R (no glider from B; walks `B2 B6 B11 D4
+  A0`, each B-visit reading deeper): at K = 7 the cycle
+  `B:0000000|+ B:0000001|+ B:1010100|+ B:1010101|+` is in the sampled
+  existential abstraction as well (`B:1010101 X -> B:1010101 X'` has one
+  witness in 2^13).
+
+So prefix classes fail even with exact images. The walk's step predicate
+is far from regular in practice: on this second side the residual counts
+of `[the walk takes >= 1 step]` (bottoms to 12 cells, tops to 6) run 1, 2,
+4, 7, 9, 12, 16, 21, 27, 37, 48, 58, 64, and of `[>= 2 steps]` 1, ..., 261
+at 12 cells, still growing (`resid4.py`). Walk lengths grow with the word
+on most sides the growth table calls bounded (`pdist.py`: this side 5
+steps at 14 and 16 cells, the visits reading deeper each step).
