@@ -41,3 +41,12 @@ Marks: **[ran]**, **[hand]**, **[read]**, **[lean]**, **[open]**, **[dead]**.
   it gets there. So a parked `C` next to `W` is a halt receiver for a
   layout in which nothing reaches the wall before the halt, and a hazard in
   one where the stream does.
+- **The front's own stream on a parked C [ran]** (`lit.py`, 55 s). The
+  front's exact eventual pattern (states 3 and 4, depth 700), ether, a
+  `C1`/`C2`/`C3` at 33 positions, the wall at gaps 0–40 and two cuts, 6,000
+  steps: `eventD` never fires except at step 1 on a few gap-0/4 cuts (a cut
+  artifact of putting the `C` against the wall). Without the `C`, never.
+  So the stream's five-`A` packets (`A^4 + A`, not five spaced `A`s) do
+  not complete the receiver chain near the wall. A stray `C` near a wall
+  that the raw stream reaches is not a hazard, and "stop plugging the
+  stream" is not by itself a halt signal for a parked `C`.
