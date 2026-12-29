@@ -1,6 +1,41 @@
 import Utmost.SpanBound
 import Utmost.Cell
 
+/-!
+# `1LA0LB_0LC---_0RD0RA_1RC0RC`: the crawler T18, by a bound on its halting runs
+
+A hole of `(4, 2)` (`decidability/data/4x2-holes.tsv`, code 3,745,623,777), T18 of
+`decidability/targets/4x2-t18.md`. `A`: 0 → 1LA, 1 → 0LB. `B`: 0 → 0LC, 1 halts.
+`C`: 0 → 0RD, 1 → 0RA. `D`: 0 → 1RC, 1 → 0RC.
+
+Its non-halting runs grow without bound, and a `Span` certificate for it would need side
+automata far too large (§11 of the notes), so the proof bounds the tape of *halting* runs
+instead: every configuration of a halting run stores at most three cells more than the start
+(`halting_good`), and `Utmost/SpanBound.lean` turns such a bound into a decider.
+
+**Canonical configurations.** `Can S (runs as)` is `C` on a 0, with `1 0 S` to its left and the
+runs `1^{a₁} 0 … 0 1^{aₙ}` to its right. From one, `C` sweeps right over the runs, three 1s at
+a time, passing runs of length `≡ 1`, and turns at the first run of length `≡ 2` (`T2`) or of
+length `≡ 0` (`T0`, `T0′`, by what follows it) (`cpass_spec`). `A` then sweeps left over the
+blocks the right pass left behind, writing tokens onto the runs (`apass`, `psi`, `trun`) until
+it turns into the next canonical configuration on a `1 0 0`, halts on a `1 1`, or runs off the
+left end (`apass_turn`, `apass_halt`, `apass_esc`). Everything that does not halt here runs off
+to one side for ever: a blank left half (but `B` on a 1), or `C` on a 0 or `D` with a blank
+right half, is in the closed set `N`.
+
+**The potential.** A round grows the tape only when the right pass reaches the end of the tape,
+in `T2` on a last run of 2 or in `T0′` on a last run of 1, by one cell each time. The left pass
+adds an even number of 1s to the first run it writes on (`BL_lead`), so the last run keeps its
+parity, and `pot` (2 for an odd last run, 1 for a last run of 2, 0 otherwise) bounds the growth
+still to come: `lenC + pot` never rises (`round`). The pair `3 0` that `T0` leaves in front of a
+run of 2 is allowed by the invariant `Inv`; `[3, 2]`, `[3, 0]` and `[4]` never halt.
+
+**The first growth.** Before a halting run first grows its tape no configuration stores more
+cells than the start; the first growth is `C` on a 1 at the right end, and three steps later
+`A` starts a left pass in front of `1 1`, which turns into a canonical configuration with
+`pot ≤ 2` (`grow_good`).
+-/
+
 namespace Decidability.M4N2.Crawlers.T18
 
 open Utmost
