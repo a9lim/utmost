@@ -123,3 +123,32 @@ T18's runs that enter the evtc set grow the tape by at most 7 cells first (lengt
 runs). In T18 both passes look alike from the tape (the sparse form left of the zigzag and
 the dense form right of it in either direction), so a level that falls at every turn of the
 zigzag has to know which pass it is in, which the far-end automata tried here do not see.
+
+### 4. Span bounds on halting runs are not constants for T4, T5, T8, T27 either (lane crawlers5, 2026-12-29) [ran]
+
+`Utmost/SpanBound.lean` takes any computable `W q t`, and T18 closed with `W = len + 3`. The
+question for the others was whether their halting runs also stay within a constant of the
+start. Random words say yes (overshoots flat in the length, §2 and `4x2-crawlers2.md` §1),
+but on T17 they miss the long left parts that pay for growth (`4x2-t18.md` §15: 2, 4, 6 at
+left parts of 0, 16, 35 cells). So the probe here is adversarial: `crawl5/lz.c SPEC q BL BR`
+starts state `q` on cell 0 with the cells of `[-BL, BR-1]` chosen when first read (a DFS over
+every word of the window, pruned by what the run reads) and reports the largest overshoot of a
+halting run past each end. One side is kept at 3 cells, the other grows; the overshoot is
+measured on the short side, the one the long side would have to pay for. Max over the four
+start states:
+
+| machine | left overshoot, right part 8 / 12 / 16 / 20 (22) | right overshoot, left part 8 / 12 / 16 / 20 (22) |
+|---|---|---|
+| T4 | 4 / 5 / 5 / 5 | 2 / 2 / 3 / 3 |
+| T5 | 6 / 6 / 8 / 8 (8; 3, 6 at 6, 8) | 1 / 1 / 1 / 1 (1, also at 32) |
+| T8 | 4 / 4 / 5 / 6 | 2 / 2 / 2 / 2 |
+| T27 | 8 / 10 / 13 / 15 | 3 / 3 / 4 / 4 |
+| T17 (for comparison) | 0 | 2 to `|S| = 15`, 4 at 16–34, 6 at 35–48 |
+
+Every growing entry rises with the other side's length: T27's left about linearly (0.6 cells
+of overshoot per cell), T5's in steps at 8 and 16 cells (log-like, as T17's), T4's and T8's
+slowly. The two that stay flat over this range, T5's right (1) and T8's right (2), are the
+kind T17's right looked like below 16 cells, so flat here is weak evidence. So none of the
+five is known to have a constant span bound on halting runs, and the SpanBound route for
+them needs a `W` that grows with the start, paid for by consuming the far side. T18 is the
+exception, because its growth needs a last-run parity that passes preserve. [ran]
