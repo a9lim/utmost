@@ -380,8 +380,14 @@ By group (`4x2-holes-groups.tsv`) they are N 32, AT 39, A 13 and T 11.
   - H6's sibling `---1LB_1LB0LC_1LA0RD_1RC1RD` is open. It ranks with
     `D:.*01[0]` exempt, over a closed set of left passes that run into the
     blank. Its macro maps each spent unit to one run, with no merging as in
-    H6, and it reaches about 1,500 macros from starts of 24 cells. Its
-    measure isn't worked out.
+    H6, and it reaches about 1,500 macros from starts of 24 cells. A
+    run-level model of one visit matches the machine on 3,000 random tapes,
+    and each macro falls lexicographically from the far end, so the sibling
+    is decided once its inner map `tau` (what sits in front of a run, to
+    what sits there at its next turn) always returns. No measure linear in
+    unit types, gaps or positions works: the LPs over 602 call edges are
+    infeasible. Runs of 2 that a vanishing run passes a double blank to
+    cascade, so they can't be dropped.
 - **Unbounded growth (category d).** On these T and AT sides, a later
   sub-visit follows unbounded growth, or the table's bound pumps around a
   cycle. No bound stored per key carries the link from one sub-visit to the
