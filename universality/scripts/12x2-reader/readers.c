@@ -3,6 +3,7 @@
 // double zero. Notes: ../../12x2-reader.md sections 1-2.
 //
 //   cc -O2 -o readers readers.c
+//   ./readers eval <mode> <rows> <turn>       (score one table; see eval_main)
 //   ./readers <mode> [maxlen] [seconds] [rightonly] [fraction] [only4] [budget] [maxleft] [plain] [turnw] [flipped] [splitm splitj]
 //
 // mode 0 (main): walk L0 = 0LM, L1 = 1LL, M1 = 1LL; the turn M0 is searched.
@@ -56,17 +57,19 @@
 #define DELTA 160
 #define K 22
 #define T0 8
-#define NR 4          // reader states 0..3
-#define SL 4
-#define SM 5
-#define SF 6          // F in mode 1, N in mode 2
-#define PA 7
-#define PB 8
-#define PD 9
-#define PA2 10        // push into A onto the delimiter (A0 counts it: the walk's parity flips)
-#define PB2 11        // push into B off the delimiter (the same parity as PA2)
-#define NENT 9        // 8 reader entries + the turn
-#define TURN 8
+#ifndef NR
+#define NR 4          // reader states 0..NR-1 (cc -DNR=5 for the eval of a five-state control)
+#endif
+#define SL (NR)
+#define SM (NR + 1)
+#define SF (NR + 2)   // F in mode 1, N in mode 2
+#define PA (NR + 3)
+#define PB (NR + 4)
+#define PD (NR + 5)
+#define PA2 (NR + 6)  // push into A onto the delimiter (A0 counts it: the walk's parity flips)
+#define PB2 (NR + 7)  // push into B off the delimiter (the same parity as PA2)
+#define NENT (2 * NR + 1)   // the reader's entries + the turn
+#define TURN (2 * NR)
 #define MAXP 4096
 
 typedef struct {
@@ -91,7 +94,7 @@ enum { FAIL = 0, OK = 1, NEED = 2 };
 
 // loop detection within a cycle: (cell, state) seen again with no cell
 // changed since is a loop
-static unsigned vis_id[TL][7], vis_w[TL][7], sweep_id;
+static unsigned vis_id[TL][NR + 3], vis_w[TL][NR + 3], sweep_id;
 
 static int run(Pr *p, int *need) {
     unsigned char *t = p->t;
@@ -149,7 +152,7 @@ static int periodic_word(const unsigned char *seq, int N) {
     return w;
 }
 
-static const char *ST = "ABCD";
+static const char *ST = "ABCDEFGH";
 static void entry_str(int e, char *o) {
     if (e < 0) { strcpy(o, "???"); return; }
     int w = e & 1, dir = (e >> 1) & 1, nx = e >> 2;
@@ -249,7 +252,59 @@ out:
     depth--;
 }
 
+// "eval <mode> <rows> <turn>": score one table, rows as "e0e1_e0e1_..." with
+// states A, B, ... and exits a (push off), b (push onto), d (pop off), L, M.
+static int parse_entry(const char *e) {
+    int w = e[0] - '0', dir = e[1] == 'R', nx;
+    char c = e[2];
+    if (c >= 'A' && c < 'A' + NR) nx = c - 'A';
+    else if (c == 'L') nx = SL; else if (c == 'M') nx = SM;
+    else if (c == 'a') nx = PA; else if (c == 'b') nx = PB; else if (c == 'd') nx = PD;
+    else { fprintf(stderr, "bad entry %s\n", e); exit(1); }
+    return w | dir << 1 | nx << 2;
+}
+static Pr *make_probes(int *np);
+static int eval_main(int argc, char **argv) {
+    mode = atoi(argv[2]);
+    const char *rows = argv[3];
+    for (int st = 0; st < NR; st++)
+        for (int b = 0; b < 2; b++) table[2 * st + b] = parse_entry(rows + 7 * st + 3 * b);
+    table[TURN] = parse_entry(argv[4]);
+    // the turn goes to the state it names (the search always uses A)
+    int np; Pr *pr = make_probes(&np);
+    unsigned S3 = 0, S4 = 0, S5 = 0; int ok = 0;
+    for (int i = 0; i < np; i++) {
+        int need, r = run(&pr[i], &need);
+        if (r == NEED) { fprintf(stderr, "undefined entry %d\n", need); exit(1); }
+        if (r != OK) continue;
+        ok++;
+        int w;
+        if ((w = periodic_word(pr[i].seq, 3)) >= 0) S3 |= 1u << w;
+        if ((w = periodic_word(pr[i].seq, 4)) >= 0) S4 |= 1u << w;
+        if ((w = periodic_word(pr[i].seq, 5)) >= 0) S5 |= 1u << w;
+    }
+    printf("eval mode %d %s turn %s: %d registers run %d cycles; period 3 %d/8, period 4 %d/16, period 5 %d/32\n",
+           mode, rows, argv[4], ok, K, __builtin_popcount(S3), __builtin_popcount(S4), __builtin_popcount(S5));
+    return 0;
+}
+
+static Pr *make_probes(int *npp) {
+    int np = 0;
+    Pr *und = malloc(sizeof(Pr) * MAXP);
+    for (int len = 1; len <= maxlen; len++)
+        for (int v = 1 << (len - 1); v < (1 << len); v++) {
+            Pr *p = &und[np++];
+            memset(p, 0, sizeof *p);
+            for (int i = 0; i < len; i++) p->t[DELTA - len + i] = (v >> (len - 1 - i)) & 1;
+            for (int i = DELTA + 1; i < TL; i++) p->t[i] = 1;
+            p->head = DELTA + 1; p->st = SL; p->c = 0; p->lo = DELTA - len; p->steps = 0;
+        }
+    *npp = np;
+    return und;
+}
+
 int main(int argc, char **argv) {
+    if (argc > 4 && !strcmp(argv[1], "eval")) return eval_main(argc, argv);
     mode = argc > 1 ? atoi(argv[1]) : 0;
     maxlen = argc > 2 ? atoi(argv[2]) : 10;
     double secs = argc > 3 ? atof(argv[3]) : 300;
@@ -263,16 +318,8 @@ int main(int argc, char **argv) {
     flipped = argc > 11 ? atoi(argv[11]) : 0;
     splitm = argc > 12 ? atoi(argv[12]) : 1;
     splitj = argc > 13 ? atoi(argv[13]) : 0;
-    int np = 0;
-    Pr *und = malloc(sizeof(Pr) * MAXP);
-    for (int len = 1; len <= maxlen; len++)
-        for (int v = 1 << (len - 1); v < (1 << len); v++) {
-            Pr *p = &und[np++];
-            memset(p, 0, sizeof *p);
-            for (int i = 0; i < len; i++) p->t[DELTA - len + i] = (v >> (len - 1 - i)) & 1;
-            for (int i = DELTA + 1; i < TL; i++) p->t[i] = 1;
-            p->head = DELTA + 1; p->st = SL; p->c = 0; p->lo = DELTA - len; p->steps = 0;
-        }
+    int np;
+    Pr *und = make_probes(&np);
     for (int k = 0; k < NENT; k++) table[k] = -1;
     deadline = now() + secs;
     double t0 = now();

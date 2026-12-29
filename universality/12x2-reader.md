@@ -174,7 +174,10 @@ same rules in Python, any number of states):
 
 So the bare-walk rules accept a clean reader when one is there, and the
 eight-entry search below is a fair test of whether one fits in four
-states.
+states. `readers eval` scores a single table with the search's own code
+(compiled with `-DNR=5` for the five-state one) and gives the same three
+lines, so the negatives below come from the code that passes these
+controls.
 
 `readers.c` now resumes each probe from where it blocked (2.4 times
 faster on the runs of 2.2, same counts) and detects a cycle that revisits
