@@ -117,3 +117,20 @@ whose last chunk ends on the wall; E0 a turn on the cell before the wall.
 So the natural next step is a proof of the consumption claim: a description of the visited
 region at E visits that the macro rules preserve, under which every second E-to-E run reaches
 the junk. That's the B5-style bounce proof family2 suggested, with a richer body.
+
+### 5. T19 [ran] [lean] [open]
+
+T19 is T20 with `D0 -> 0RA`, so its W pass, at `C` 0 and `D` 0, steps back and writes 1 on both
+cells before F goes on (`0 0 -> 1 1` where T20 writes `1 0`). Its exempt set `C:.*01[0]1`
+(18 levels over evtc, 0.15 s) is the W pass right after a turn beyond the wall. Its macro rule
+is one shape where T20 has two: `1 0^(e+2) (10)^m <1> R -> 0 Z(1^(e+2) 0^(2m) 1 R)`, with the
+same Z pass, halt and left-cycler cases; the wall cycler is the turn after `1 000 1 0`.
+
+- `decidability/docket4x2/gliders2/t19mc.py` runs the rules; from every left word of 16 and 18
+  cells it ends (at most 285 rules, mostly chunks), and on 4,000 random words of 20 and 60
+  cells it agrees with simulation on halting [ran].
+- `lean/Decidability/M4N2/Gliders/T19.lean`: the same layer as T20's (`Mc`, `mc_sound`),
+  `exempt_reaches_of` from `MacroE : ∀ α, Mc true (0 :: 1 :: 0 :: α) []`, and `decided_of` for
+  code 3,854,597,411 from `MacroE`; axioms `[propext, Quot.sound]` [lean]. `MacroE` is open.
+
+Both modules build in `lake build GlidersBatch` (7 s on the M5 Max once `Utmost` is built).
