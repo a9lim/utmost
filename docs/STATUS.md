@@ -436,10 +436,27 @@ Logs: [`decidability/targets/4x2-structure.md`](../decidability/targets/4x2-stru
   defect's position times 2 plus a phase, then the distance to the turn,
   where the defect is consumed and re-made a step later, so no linear form
   over fixed features stays monotone entry by entry.
+- **Bouncers through windows** ([`4x2-bouncers.md`](../decidability/targets/4x2-bouncers.md)):
+  refining the rank's side automata to see one to three cells beside the
+  head (`utmost rank --refine 'A:.*1[0]1.*'` and two- and three-cell
+  windows) closes **49** holes (`docket4x2/bsweep.py`,
+  `data/4x2-sweep-proved.tsv`, `lake build SweepBatch`, 357 jobs, about 2.5
+  min; all 49 on `propext`, `Quot.sound`), N 45, A 3, AT 1, 33 of them new:
+  **138** once folded in (N 52, AT 43, A 32, T 11). `utmost rank --sweep`
+  asks levels to fall only at turns and steps onto the frontier and closes
+  the list with a fixed frontier level, so it needs no new Lean; it found 5
+  the ordinary search with the same window misses. Of the 52 N left, 20 end
+  only in translated cyclers, 16 bounce into one, 8 are clean bouncers, 6
+  halt from everywhere, 2 count. A clean bouncer such as
+  `0LB---_0LC0RD_1LD1LB_1RB1LA` rewrites a long stretch of garbage into its
+  own block out of phase and a later bounce realigns it; what falls is a
+  count of defects with an out-of-phase run counted once, which wants an
+  automaton that guesses where the clean run ends (Yokoyama's 20 hardest
+  reversible cases needed nondeterministic automata for the same move).
 - **Next steps:**
-  1. Settle the holes (282 in the class theorem, 171 once the 111 of the
-     refine, counted-run, tail, growth, escape and everywhere batches and
-     the three restored-search ranks are folded in): the rounds and the bouncers
+  1. Settle the holes (282 in the class theorem, 138 once the 144 of the
+     refine, counted-run, tail, growth, escape, everywhere and sweep batches
+     and the three restored-search ranks are folded in): the rounds and the bouncers
      whose walk step converts a whole run (a top-run component, a
      shift-rule family), hidden gliders, the sides whose visits never end,
      and the holes in neither group.
