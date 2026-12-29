@@ -240,10 +240,12 @@ By group (`4x2-holes-groups.tsv`) they are N 24, AT 39, A 11 and T 9.
     configurations at one or both ends of the tape are exempt
     (`machineDecidedBy_of_rank_exempt`). That is 37 of the 50 A and AT
     holes and 19 of the 33 N and T holes; 4 of the N holes need a hand
-    closed set in place of `evtc`'s. Per machine: `4x2-aside-exempt.tsv`, `4x2-nt-exempt.tsv` and
-    `4x2-noclosed-exempt.tsv`, with three changes from the triage and glider
-    lanes: M3 joins with its `00` walls exempt, M6 and M7 leave (their sets
-    lack their gliders), and T12 `0LB---_0LC0RC_0RD1LA_1RB0RD` joins over
+    closed set in place of `evtc`'s. Per machine: `4x2-aside-exempt.tsv`,
+    `4x2-nt-exempt.tsv` and
+    `4x2-noclosed-exempt.tsv`, with four changes from the triage, glider and
+    nested lanes: M3 joins with its `00` walls exempt, M6 and M7 leave (their
+    sets lack their gliders), AT2 `1LA0LB_1LC0RD_0LA---_0RB1RD` leaves (its
+    set lacks a translated cycler), and T12 `0LB---_0LC0RC_0RD1LA_1RB0RD` joins over
     `evtc` plus its 381-step glider (73 levels, audited to span 10).
   - What is missing there is the hypothesis `hE` alone: the frontier is
     visited only finitely often.
