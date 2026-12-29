@@ -211,3 +211,94 @@ Dead ends on this topology, each with the place it broke. All are
 - *Mirrored layouts*, and the register to the right of the queue. The push
   end then sits next to the register, and the gap only shrinks.
 
+## The two-state side
+
+### 5. The `(2, 13)` entry by entry **[read, traced]**
+
+States `A` = 0 and `B` = 1. The trace is `M213.trace` (bench of
+`grill/recut-2x12/`) on `runs = [1]`, `word = 101`. The group counts are
+those of `grill/recut-2x12.md`; here each entry is given its job.
+
+| group | entry | job |
+|---|---|---|
+| register 5 | `(A,P) = pLA`, `(A,p) = PLA` | leftward sweep: every cell toggles |
+| | `(B,P) = pRB` | rightward pass |
+| | `(B,p) = qRA` | zig: owe a `P`, go right in `A`, which bounces at the next cell |
+| | `(A,q) = PRB` | pay the zig's `q`; on the left blank it also creeps the end and turns |
+| marks 4 | `(A,>) = <RA`, `(B,>) = <RB` | both states cross the row of dequeued cells, marking it |
+| | `(A,<) = >LA` | the return restores the row |
+| | `(B,<) = <LA` | the block: a return in `B` becomes `A` before the register |
+| letters 12 | `(B,I) = <RA` | dequeue a `1` and go on in `A` (to open) |
+| | `(B,i) = <LB` | dequeue a `0` and go home |
+| | `(A,i) = aRA`, `(A,I) = ARA` | the opening trip crosses resting letters |
+| | `(A,a) = xLA`, `(A,A) = XLA` | return after open or append: transit to extending |
+| | `(B,a) = iLB`, `(B,A) = ILB` | return after the close: transit to resting |
+| | `(B,x) = ARB`, `(B,X) = aRB` | 1-command crossing; complements on the way |
+| | `(A,x) = ARA`, `(A,X) = aRA` | 0-command crossing (the close); complements |
+| far end 5 | `(A,e) = oLA` | open |
+| | `(B,e)` | halt: `B` reads `e` straight after the marks only on the empty word |
+| | `(B,o) = ARB`, `(B,q) = oLA` | append a cell, then write the new end |
+| | `(A,o) = eLB` | close |
+
+Which jobs another system could skip, and which any two-state queue
+machine needs:
+
+- **Needed by any such machine:** a program counter (the register's 5 is
+  the least known), reading the head and the halt (3: `(B,I) (B,i) (B,e)`),
+  and getting home past the dequeued cells (here the marks).
+- **What Grill Tag adds:** a far end that tells two arrivals apart (append,
+  close). This is what forces state `A` across the word, and with it the
+  letters' second resting pair (`grill/recut-2x12.md`, "Why the letters
+  cost twelve"). A system whose far end sees one kind of arrival would save
+  about six entries (design `J`, 19 entries). No such system is known to
+  be universal.
+- **The halt is cheap here and dear at `(12, 2)`.** With thirteen symbols
+  the end mark is its own symbol, so the empty word is one entry
+  (`(B,e)`). At `(12, 2)` the empty queue looks like a front `0` until one
+  cell further, which costs a lookahead state (section 4).
+
+### 6. Recut lead 1, priced **[ran]**
+
+[`scripts/ends/lead1.py`](scripts/ends/lead1.py) builds a machine from
+the `(2, 13)`'s 5 register entries, its 4 mark entries and a far-end mark
+`e` (`(A,e) = (B,e) = e L A`). The word holds only 1-cells (`P` at rest,
+`p` armed). Across 300 random programs the machine matches this model
+exactly, exit by exit, where `f` is the list of flavours (`p` = 1), left
+to right:
+
+- a 1-command applies `f -> prefixXOR(f)` and arrives at the far end in
+  `A` iff `parity(f) = 1`;
+- a 0-command toggles `f_1` and never reaches the far end, unless the
+  word has no 1-cell.
+
+The blank cannot be the far end. An `A` arrival leaves the zig's `q`
+unpaid, the return bounces off it, and the machine runs away. This is
+`recut-2x12.md`'s "runs away", seen here in a trace. The model holds
+once a mark pays the zig.
+
+**What the far end then sees.** From rest (`f = 0`), the arrival at a
+1-command `t` is
+
+    sum over 0-commands s < t of  C(k + m - 1, m) mod 2  =  [m AND (k - 1) = 0]
+
+where `k` is the number of 1-cells in the word and `m` is the number of
+1-commands between `s` and `t` (hockey stick, then Lucas). So the far end
+sees the program through a filter set by the binary digits of `k`. The
+probe prints a run `1^3 0 0` from seven words. With `k = 1` the filter is
+flat: the arrival is the parity of the 0-commands so far, which is item
+6's single tail flag. With `k = 3` or `4` it scrambles.
+
+**Price.** On paper, lead 1 brings the letters from 12 to 6 entries: a
+1-letter for free, the 0-letter's forms, the far end's 5 and the marks'
+4. That totals about 20 of 24, enough for `(2, 12)` with room to spare.
+What it costs is a new queue system, one that stays universal when every
+append is chosen through a `k`-dependent Lucas filter of the program and
+`k` changes with every dequeue and append. The only filter that is
+independent of the data is `k = 1 (mod 2^r)` with fewer than `2^r`
+1-commands in the window. A code that keeps it puts 1-cells in blocks of
+`2^r`, so every append and dequeue moves `2^r` cells, and the far end
+pays per cell. I see no way to make that cheaper than the 6 entries it
+saves. **Lead 1 is dead for a queue machine** unless a universal system
+is built around the filter itself. That would be new mathematics, and it
+is listed as **[open]**, not as a design.
+
