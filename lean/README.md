@@ -190,6 +190,11 @@ All imported in `Universality.lean` (default build), each providing
   sends a blank hole left over the run of `1`s, then marks `0`s (`walk`,
   `marks2`). `halts_iff` is `R110D63`'s word for word, and `witness` takes
   the same `R110.Universal eventD`; `propext`, `Quot.sound` only.
+- `R110D122.lean` — `R110D122` at `(12, 2)`, on the same event, with each
+  Rule 110 cell written as a marker `1` and then its value. Since `0 0`
+  occurs only left of the row, the walk home is two states. `halts_iff` and
+  `witness` are `R110D63`'s, with the pair encoding; `propext`, `Quot.sound`
+  only.
 - `M3N9.lean` — Kudlek & Rogozhin's `(3, 9)` (`U`).
 - `M5N5.lean` — Neary & Woods's `(5, 5)` (`U`).
 
