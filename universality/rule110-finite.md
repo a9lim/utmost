@@ -56,6 +56,17 @@ right-to-left reflectors exist among compounds (five), but no cavity built
 from them closes. No two-body collision of catalogued types makes a gun.
 No counterexample to the lemma has been found.
 
+**Past T2 [ran, exact; open].** The smallest model with the `C3` cavity,
+T2 + `Bbar_w10n19`, reduces exactly to finitely many events of 15 rules
+that make or destroy `Bbar_w10n19` outside the cavity: once the cavity's
+objects are marked by provenance an order-2 potential ranks everything
+else, and each cavity turns `v_3(w_0 - 11) + O(1)` times. No order-2
+potential bounds the 15. A cavity with turn ratio `p/q` runs at most
+`v_q(w_0 - w*) + O(1)` turns, and the catalogue has no other ping-pong
+with an integer ratio and matching types. On the way, the far-field
+enumeration found the first port: far `Ebar`s switch the lit front's
+converter between `E3` and the `(5)` emitter ("Q1 past T2" below).
+
 ## Log (appended as work proceeds)
 
 - Read `rule110-map.md` (whole), `rule110-wall.md` (whole),
