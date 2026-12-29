@@ -36,8 +36,9 @@ pluggable stream that no lane has found.
 
 - *Direction [hand].* An `E` moves left, so it reaches a `C1` only from
   the `C1`'s right, the wall side. In a lit stream nothing right-moving
-  passes a `C` (`A + C1 -> F`, `A + C2 -> C1`, `A + C3 -> C2` in all 18
-  classes, every `D + C` destructive), and a `C1` the stream reaches is
+  passes a `C` and leaves it standing (`A + C1 -> F`, `A + C2 -> C1`,
+  `A + C3 -> C2` in all 18 classes; every `D + C` gives a `B` and one to
+  four `A`s, the `C` gone), and a `C1` the stream reaches is
   converted at once, so the only `C1` that lasts in a stream is the plug's
   own `C1` phase, one gap of each 7-`A` turn. The `E` has to be born in
   the dark zone between the plug and the wall, from something already
