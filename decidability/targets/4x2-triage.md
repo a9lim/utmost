@@ -493,3 +493,47 @@ glider's 381 or 429 patterns, `sets/<spec>.g`, 462 or 522 patterns):
   (`A:11[0]1011`, `A:110001[0]1011`). Token sides over the glider set
   (296x111) are too slow, giving 11 levels in 300 s. The next try is the
   same run with a longer limit on jobe [open].
+
+## The block bouncers T3, T16, T25, T26 and the BCU T21 (N) [read, ran]
+
+Every non-halting run from random cells becomes one clean bouncer that
+grows at both ends (`survey-L8.txt`, and `4x2-bounce.md` §5-6 for the
+blocks):
+
+| # | machine | the bouncer after 50,000 steps | block |
+|---|---|---|---|
+| T3 | `---0LB_1RC0LC_1RD1LD_1LA0RB` | `A: (11110)^39 1^4 [1] (10100)^24 101` | `00101` |
+| T16 | `0LB---_1RC0LC_0RD0RA_1LA1RB` | `B: (101110)^33 101[1]0 (110101)^10 1101` | `011101` |
+| T25 | `1LB---_1RC0LB_1LD0RB_1LA0LC` | `C:0 (01)^148 [1] (01)^71` | `01` |
+| T26 | `1LB---_1RC0RB_1LD1LC_1RB0LA` | `B: (1000)^15 100[1] (1101)^63` | `0111` |
+| T21 | `1LB---_0RC0LD_0RD1RC_1LA0LB` | `C:0110011[1]1001100 1^4 0^8 1^4` | binary counter |
+
+The learnt sets settle the small starts. With both frontiers exempt,
+`--sweep` leaves T3 1,138, T16 358 (100 levels), T25 1,867, T26 1,917 and
+T21 717. The bounce lane's stretch automata (`bdom.py`) are right in kind
+for the alternating bouncers. But for the long blocks the product with
+the learnt sides is too big: 10^4 to 10^6 left for `b00101`, `b011101` and
+`b0111`.
+
+T25 is the one alternating machine here. Its sibling
+`1LB---_1RC0LB_1LD0RB_0LA0LC` differs only at `D0` (`0LA` for `1LA`). That
+sibling ranks with `1.3.f` in 27 s and is in `BounceBatch`. T25 itself
+leaves 9,544 with `1.3.f` and more with `1.2.f` (60 s each, run here). Its
+leftovers are garbage-side (`B0R`, `B1L`, `D1L` at right `11001`,
+`001001`, `00111`). So `D0 -> 1LA` changes how the garbage gets eaten, and
+the alternating stretch reader doesn't see that.
+
+T21 is the BCU, from the blank tape a binary counter that gains a cell per
+doubling of time (`4x2-span.md`). It wants `2^i` digit weights, as the
+counters lane's digit patterns give: 836 left at 150 s in
+`4x2-bounce.md` §7.
+
+## T6 `---1LB_1LA0LC_1RD0LC_0RC0LA` and T7 `---1LB_1LA1RC_1RD0LC_0RC0LA` (AT): M6, M7 [read, ran]
+
+These are `4x2-gliders.md`'s M6 and M7. Each ranks with both frontiers
+exempt over evtc in 0.01 s. But evtc lacks their gliders, so `hE` is false
+for that set. M6 has a two-parameter glider family, and M7's glider set
+is a regular set of 1,861 patterns. The gliders lane's notes are the
+reference for them. T12's route above applies too: glider patterns joined
+to evtc, then the frontier-exempt rank over the union. Its cost is the
+side automata the glider patterns bring.
