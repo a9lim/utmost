@@ -346,3 +346,251 @@ encoding. It uses a nested recursion on frontier words in tape order:
 `1 0^k`, `0 1 0^k` close. neon's potential stays bounded along a chain of reduced words and a
 padded value falls, so the chain ends. No step of neon's proof failed. The certificate is the
 `ABCD:.*[0]` exempt rank over evtc's set. AT2 (§9) is the family's open hole.
+
+## AT2 lane (2026-12-29)
+
+**`hE'` over the learnt set is false** [ran]. The learnt closure of `D:CORE[0]` is small and easy
+to read: its left automaton (tables above, read in tape order toward the head) tracks the last
+two cells and has a sink for "a `1 0 1` occurred"; the marked classes are all non-sink. So the
+set is "no `1 0 1` left of the head", with local conditions at the head; every frontier word
+without a `1 0 1` is in it. That holds `CORE`, `CORE ++ T` and `CORE ++ G`, but not `u ++ CORE` once
+`u` has a `1 0 1`, and the cycler never reads `u`. So `D:101 ++ CORE[0]`,
+`D:101 ++ 11111100000011[0]` (17 cells) and the like never halt and never enter
+`A:[0].* ∪ closure(D:CORE[0])`. The rank's own audit finds it at span 17
+(`--max-span 17 --max-steps 200000`): `A:1011111110001100[0] is exempted and neither halts nor
+enters the closed set`. The audit to span 16 passed only because the shortest such start is 17
+cells. A closed set for AT2 has to hold `.* CORE (T|G)*` with every prefix, as neon's regular set
+does.
+
+**The floor reduction** [hand; ran on 1,351 random words, 0 mismatches]. The head crosses a cell
+holding 1 leftward only by `A1 → 0LB`, and then `B0 → 1LC` and `C1` halts if the next cell is 1.
+So the head never passes the right `1` of a `1 0 1` going left without halting. For `w = u 101 x`
+with that `1 0 1` the rightmost one (so `x` has none), the run of `w` is the run of `x` alone
+(blanks to its left) until `x`'s head first reaches cell `-1` (its *edge*), in the same steps and
+state. Edge in `A`: `w` halts. Edge in `B` (from `A1 → 0LB` on `x[0]`): `B` reads the floor's
+right `1`, writes 0 and goes right in `D`, and the next floor is strictly further left. Edge
+never reached: `w` never halts. Since 101-free words never halt (the learnt set, Lean-checked),
+everything lives in the 101-free world, where "closed" means "reaches the edge". neon's
+conjecture there is (**): every configuration with no `1 0 1` left of the head reaches its edge or
+enters `.* CORE (T|G)*`.
+
+Exhaustive over 101-free words with a leading 1 to 18 cells (`fm.py`, `strip.py` in
+`docket4x2/at2/`) [ran]: every word reaches its edge or passes 3,000 visits; the latter are 2, 5,
+53, 167, 486 words at lengths 14–18, all ending in `CORE` once `T`/`G` are stripped. With `T`/`G`
+stripped the most visits to the edge are 0, 0, 1, 1, 4, 4, 7, 7, 15, 15, 18, 18, 26, 28, 29, 34,
+37, 44 for lengths 1–18 (about linear), and the stripped word grows by up to 62 cells on the way.
+A follow-up consult with neon on (**) is in flight (`nested2/consult-neon-at2b.md` when it lands).
+
+**The cycler family, closed at the frontier** [ran]. Let `CF_0 = CORE, …, CF_9` be the words of
+the cycler's ten frontier visits (so `dv(u CF_9) = u 0^3 1^17 CF_0`), and
+`g_0 = 00 1^7 00, g_1 = 00 1^5 0, g_2 = 00 1^3 0^5, g_3 = 00 1 0^3 1^4 00, g_4 = 00 1 0^3 1^2 0,
+g_5 = 00 1 0^8` the local phases of `G` (`dv(w g_k) = w g_{k+1} T^e` for `k < 5`,
+`dv(w g_5) = dv(w) g_0`, `dv(w T) = dv(w) T`). Then
+`PF = D:Σ* CF_j (T | g_0 | … | g_5)*[0]` is mapped into itself by `dv`: 3,000 random words with
+any prefix `u` (101s included), any `j` and up to five blocks, 0 failures (`at2/pf.py`). Read as
+frontier visits, that is all the non-halting family needs: a decider can stop on "halted, in the
+rank's closed set, or a frontier visit in `PF`" (`Utmost/Local.lean`'s `machineDecidedBy_of_stop`
+takes any predicate with a proof that nothing in it halts), and `PF` never halting follows from
+the ten cycler transitions (concrete runs that never read `u`) and the three tail lemmas. So the
+cycler family needs no Mitm; the rank over `A:[0].* ∪ closure(D:CORE[0])` stays as it is. What
+`hE` then needs: every frontier configuration halts, enters that closed set, or reaches a
+frontier visit in `PF`. By the floor reduction that is (**) with `PF` as the exit.
+
+**Local rules on frontier words** [hand, ran]. With `F = dv` on 101-free words (tape order):
+`F(y 1^r 0^k) = y 1^{r-2} 000 1^{k-1} 00` (`r ≥ 2, k ≥ 1`) and `F(y 1^r) = y 1^{r-4} 0^5 1`
+(`r ≥ 4`); delegating, `F(y 001 0^k) = F(y) 00 1^{k-1} 00` (`k ≥ 1`, neon's lemma, `k = 1`
+included) and `F(y0 00111) = F(y0) 00001`; nested, `F(y0 001) = F(F(y0)) 1` and
+`F(y00 11) = F(y00)` with its last two cells replaced by `1001`, when `y` doesn't reach its edge
+(`at2/t13.py`, `t15.py`, a few hundred random `y`). The walk turns at the nearest run of length
+`≥ 2`, so a 101-free word reaches its edge exactly when a walk starts with only single 1s to its
+left. And `dv` lowers the word lexicographically (left-aligned, `1 > 0`) at every visit that
+doesn't reach the edge: the leftmost cell it changes is the left `1` of its leftmost turn, which
+becomes 0 (41,427 stripped steps, every word to 16 cells, all strict). With bounded length that
+would end every chain; the cycler family is exactly where the length grows.
+
+**The frontier map is two short recursions** [hand; ran, every word to 14 cells and 5,000 random
+words to 80 cells, 101s included, 0 mismatches: `at2/fg.py` against `fm.py`]. The sweep has no
+special frontier event: `D` on `0 0` writes `0 1` and puts `A` to its left whether the `0 0` is
+written or blank, so a frontier visit is just the walk entering the word from the right with
+`0 1` beyond it. Follow the walk entering a word `V` from the right (A on its last cell) until the
+head first steps past `V`'s right end; it does so in `D` or in `B`, and nothing to the right is
+read before then. That *arrival* is a function of `V` alone (`at2/spec.py`, `Arr`), and a `B`
+arrival onto a `0` sends `A` back into `V` one cell further left with one more `1` behind it. Writing
+`G(W)` for the content at the (always `D`) arrival of `W 0`, everything collapses to
+(tape order; `E` = the head reaches cell -1, `H` = halt, both absorbing):
+
+    F(W 0)   = G(W) 00        G(W 0)   = G(W) 1
+    F(W 11)  = G(W) 001       G(W 11)  = W 000
+    F(Y 001) = F(F(Y)) 1      G(Y 001) = F(Y) 00
+    F(Y 101) = G(Y 101) = H   F, G of ε, 1, 01 = E
+
+`|F(w)| = |w| + 2`, `|G(w)| = |w| + 1`, so the nested call `F(F(Y))` is on a word shorter than
+`Y 001` and both are total by length. All the earlier local rules are instances. Every recursive
+call is on a prefix starting at cell 0, so the left context is always blank and no floor reduction
+is needed: words with `1 0 1` are covered directly (`H` comes out of the recursion). Each case is a
+fixed handful of machine steps with the right half-tape untouched, which makes the Lean bridge a
+dozen short lemmas, each `rch_run k` with abstract tails. The tails also close by the rules:
+`F(v T) = F(v) T`, `F(v g_5) = F(v) g_0`, `F(v g_k) = v g_{k+1} T^e` for `k < 5`. What remains is
+(**) restated: every `F`-orbit reaches `E`, `H` or `Σ* CF_j (T|g_0..g_5)*`.
+
+**Lean: AT2 reduced to one statement about the word map** [lean]. `lean/Decidability/M4N2/Counters/NestedAT2.lean`
+(in `NestedBatch`; the module builds in 1.4 s, `NestedBatch` in 2 s at 0.6 GB):
+`decided_of_stops : (∀ w, Stops w) → MachineDecidedBy (TM.ofCode 4 2 3757614821) (decider hS)`,
+axioms `[propext, Quot.sound]`, `code_eq` by `decide +kernel`. The pieces:
+- the rank certificate emitted by `utmost rank … --closed 'A:[0].*' --closed-start 'D:CORE[0]'
+  --exempt 'ABCD:.*[0]'`, unchanged;
+- `fg`, the two recursions above with fuel, on nearest-first `List Bool`, and `bridge`, which runs
+  every rule on the machine with the half-tape right of the word abstract (fourteen cases, each a
+  composition of the step lemmas `walk_a`, `walk_b`, `turn`, `sw0`, `sw1`, `back`);
+- the stopping set `N` = the rank's closed set, or `D` on a blank with blanks to its right whose
+  left half-tape is in the cycler family (`pf`, a fuelled parse of `Σ* cf_j (T|g_0..g_5)*`);
+  `pf_step` (the ten cycler steps by `rfl` with the prefix abstract, the five local `g` steps by
+  `rfl`, `T` and `g_5` through `fg`) and `pf_nonhalt` show nothing in it halts;
+- `frontier` takes each of `A`, `B`, `C`, `D` on a blank with blanks to its right to the start of
+  a frontier orbit, and `reaches_all` combines it with the rank (`Rank.reaches_of_exempt` with
+  `stopAt N`); `machineDecidedBy_of_stop` gives the decider.
+
+The hypothesis is `Stops w` for every `w`: iterating `fg _ true` from `w` reaches `.stop` or a
+word with `pf`. Nothing about the machine is left in it. `fg` is total with fuel `|w| + 1`
+(`fg_total`, from `fg_len`: `F` adds two cells and `G` one, so the inner call of `F(F(Y))` is on
+a shorter word than `Y 0 0 1`).
+
+**`Stops` checked exhaustively** [ran, `docket4x2/at2/stops.c`, a direct simulation that tests
+`pf` at every frontier visit]: every word of 1–22 cells (all `2^L`, `1 0 1`s and leading zeros
+included) stops; at 22 cells 3,430,135 halt, 681,553 reach the edge and 82,616 reach the family,
+the slowest taking 8,723 visits (`1111011000011000110010`; 5,444 at 21 cells; the visit counts grow fast because a
+`g` tail is a mod-6 counter that steps its prefix once every six visits, and tails nest). Every
+1-ending word of 17–24 cells stops within 35 visits, as neon found for the 101-free ones. (A
+first version of this program left the previous word's cells on the tape and reported thousands
+of false caps at 21 cells; the fixed one clears what each run wrote.)
+
+**The 0-ending half of `Stops` (neon, third consult)** [neon: hand + ran; re-run here].
+`docket4x2/nested2/consult-neon-at2c.md` has the argument, `docket4x2/at2/neon/prove_o2.py` its
+checks (0.6 s, all pass when run against `at2/fg.py`). The shape:
+- Write a 0-ending word as `U 0^t`, `U` ending in `1`. `F(U 0^t) = G(U) 1^(t-1) 0 0`, and
+  `X 0 0 1^r 0 0` collapses, after a few visits and modulo the tails `T`, `g_0`, to a word fixed by
+  `r mod 6` (`X 0^4`, `X`, `F(X)`, `X 0^3`, `F(X) 0^4`, `X 0^7`, `F(X) 0^7`, `X 0^10`). One step of
+  this "bigstep" changes `|U|` by at most `-1`, except two cases (`U = V 0 0 1`, `V` 1-ending,
+  `t ≡ 4` or `0 mod 6`), which gain one.
+- Every `F` and `G` step lowers the word in left-aligned lexicographic order, the first changed
+  cell lying inside the input [ran here: every word to 14 cells, 0 exceptions]. So with `|U|`
+  bounded the orbit is finite.
+- The bound: an excursion through the `+1` cases returns to its starting height within at most
+  four levels (hand case analysis on the two endings `11`, `0001` of `Im F` and four small
+  suffix certificates, `C1`–`C4`, 166 nodes, sound by an abstract `F`/`G` on suffixes). So
+  `|U| ≤ |U_0| + 4` throughout, and every 0-ending orbit stops or leaves a 1-ending stem.
+- Two image lemmas carry the case analysis: `F(w)` never ends in `1 0 1^k` or `1 0 0 0 1^k`.
+
+I re-ran the script and the lexicographic check; I did not re-derive the excursion subcases. If
+it holds, `Stops` reduces to its 1-ending half (O1): every 1-ending word reaches `E`, `H` or
+`Σ* CORE` under `F`. (The stem's tails compose: `fg_tB` and `fg_g5` in the Lean module are the
+needed facts, `F(v T) = F(v) T` and `F(v g_5) = F(v) g_0` with `E`/`H` passing through.)
+
+**O1 is open, and the suffix methods stall on it** [ran; neon]. Every 1-ending word to 24 cells
+stops within 35 visits (above), and neon's 30,000 random words to 120 cells within 37; the
+16-cell suffixes of `F^t(w)` collapse from 15,257 at `t = 0` to 4 at `t = 33`. neon proves a set
+of universal funnels: every word ending in `1^6`, `0^7 1`, `0^8 1`, `0 0 1^4`, `0^6 1 0 0 1`,
+`0^6 1 0 0 1 1 1`, `1 0 0 0 1 0 0 1 1 1` or `(0 0 1 1 0 0 1)^2` reaches `Σ* CORE` within 30 visits,
+whatever is to its left (`o1_funnels.py`), and `G^3(X)` ends in `000`, `0011` or `111` for
+every `X`. What blocks a finite proof: `F(Y 0 0 1) = F(F(Y)) 1` reads arbitrarily far left in the
+first one or two visits (on `1^60 (00001)^m` the reach is `Θ(m)` at both), so an abstraction by
+the last cells loses what it needs, and splitting on further cells leaves 112 open suffixes at
+17 cells, growing about `1.25^L`. Here, an abstract interpretation keeping only the last two
+cells of the unknown prefix found spurious cycles through one-cell windows, for the same
+reason. On random 80-cell 101-free words the orbit sometimes reads back to the original word's
+first cell and still ends in the family, so the long reach is real, not an artifact.
+
+What might work: lemmas about the images of compositions (`G^3` is one), so that the first two
+visits' outputs are known to end in a funnel however far they read. The lexicographic decrease
+gives a structural handle too: on an infinite orbit every prefix eventually freezes, so the
+walk's reach moves right without bound; if the depth from the right end were also bounded, the
+window of last cells would be a finite-state system whose cycles can be enumerated.
+
+**Two probes on O1** [ran]:
+- *How soon the funnels catch an orbit.* With neon's ten universal funnels (`1^6`, `0^7 1`,
+  `0^8 1`, `0 0 1^4`, `0^6 1 0 0 1`, `0^6 1 0 0 1 1 1`, `1 0 0 0 1 0 0 1 1 1`, `(0 0 1 1 0 0 1)^2`,
+  `1 1 1 0 0 0 1 0 0 1 1 1`, `0 0 1 1 0 0 0 1 0 0 1 1 1`), every 1-ending word to 18 cells and 3,000
+  random ones of 25–150 cells either dies or ends in a funnel within 7 visits (most within 2).
+  So O1 would follow from "`F^{≤7}(w)` dies or ends in a funnel", a statement about at most seven
+  calls; it is the deep reads of those calls that resist.
+- *A visit is not a bounded-crossing transducer* [dead]. If every frontier visit crossed each cell
+  boundary a bounded number of times, `F` would be a regular function and O1 a finite automaton
+  check. On pumped words it does (`(001)^m`: 8 crossings, `(00001)^m`: 4, and `F(X B^m)` inserts a
+  fixed block per extra `B` in 773 of 774 cases tried), and on random words the peak stays at
+  22–28 for 20–320 cells. But hill-climbing finds 98 crossings at 60 cells and 76 at 120, in a
+  triangular profile (a zigzag of growing amplitude), so there is no uniform bound.
+
+**O1 reduced to one loop (neon, fourth consult)** [neon: hand + ran; identities re-checked here].
+`docket4x2/nested2/consult-neon-at2d.md`, `docket4x2/at2/neon/reduce_o1.py` (0.5 s, passes) and
+neon's running notes `docket4x2/at2/neon/o1_notes.md`. With `s5 = 0^5 1 0 0 1 1 1`:
+- New tools: `H(w) = G(G(w) 1)` minus its last two cells, with `H(A 0) = G(A) 0`,
+  `H(A 11) = G(A) 00`, `H(A 001) = F^2(A)`; `H(w)` ends in `1` iff `w` ends in `1001`.
+  `G^2(X) ∈ Σ*(00|11)`, `G^4(X) ∈ Σ*(000|111)`. The spine: while `u_i = Y_i 001`, put
+  `u_{i+1} = F(Y_i)`; then `F(w) = F(u_d) 1^d`.
+- Many more universal funnels by `abs_F` with no splitting (`1^5`, `0^4 1 0 0 1 1`, …), and a chain
+  of links (`F^2(X 0011 0011) = H(X) s5`, `F(X 00111) = F(X) 00001`, and a five-line case split
+  on the first visit's `0 0 1^r` ending) by which **all of O1 follows from (★): every `W s5`
+  reaches `E`, `H` or `Σ* CORE`**.
+- (★) in turn reduces, through `F^3(V 0^6 100111 001001) = F^2(G^2(F(H^3(V)))) 11 s5` and the
+  `G^3`/`G^4` images, to three narrow cases of `W` ending in `111`, each requiring `V`, `H(V)`,
+  `H^2(V)` all to end in `1001`. What is left is that this five-visit loop through `111 s5`
+  can't repeat forever. Witnesses re-enter it once (a 66-cell word) and twice (a 49-cell word,
+  the 37-visit maximum); simulated annealing to 500 cells (8M evaluations) never exceeds 37 visits.
+
+Re-checked here with my own code on 9,691 words (every word to 12 cells, 1,500 random to 60): the
+`H` rules and its `1001` criterion, the `G^2`/`G^4` images, the links above, the `F^3` identity and
+the spine, with `E`/`H` agreement, 0 mismatches. Also re-checked by exhaustion to 16 cells: `F(w)`
+never ends in `1 0 1^k` or `1 0 0 0 1^k`, and `G(w)` never ends in `1 0` (the image lemmas of the
+0-ending proof; their inductions read right to me). Random words past the visit cap (four, of
+37–76 cells, all 0-ending) were followed in the stem view (`s ↦ strip(F(s))`): their stems reach
+`E` or `H` in 65–118 steps, the long visit counts being the tails' slowdown.
+
+**AT2 proved on paper (neon, fifth consult): every frontier orbit stops** [neon: hand + ran;
+reviewed and re-checked here; not yet in Lean]. `docket4x2/nested2/consult-neon-at2e.md`,
+`docket4x2/at2/neon/prove_o1.py` (1.8 s against `at2/fg.py`, passes) and `o1_notes.md`. O1 needs
+no loop argument after all: the loop's output has a specific shape that closes outright.
+- *Stage 0.* The image lemmas (`G(w) ∈ Σ*(000|100|001|11)`, `F` of a 0-ending word ends in `00`,
+  Lemmas 1–2, `G^2`, `G^3` images, length bounds) make the suffix abstraction `abs_F`/`abs_G`
+  sound for every word; six identities with an arbitrary prefix `X` (e.g.
+  `F^3(V 0^6 100111 001001) = F^2(G^2(F(H^3(V)))) 11 s5`, `F(X 00111) = F(X) 00001`).
+- *Stage 1.* Eight funnels close by `abs_F` from `Σ* CORE` with no splitting; `0^7 1` and
+  `0 0 1^4` via the `G^3` image.
+- *Stage 2 (Theorem A).* For every `X`, `F^2(G^2(F(X))) 11 s5` closes within 37 visits: split `X`
+  by its ending into `0`, `11`, `101`, `0001`, `01001`, `11001` (a partition), push each through
+  `abs` of `F`, `G`, `G`, `F`, `F` (16 to 94 abstract suffixes per case), close each.
+- *Stages 3–5.* Hence `0^6 100111 001001` closes (the identity above), then `s5` closes by
+  `abs_F` directly, then `0011 0011`, `0000 100111 001001`, `0^4 100111`, `0011`, `00111` (by
+  the identities), and every 1-ending word reaches `0011`, `00111`, `001111` or `1^5` within
+  three visits (the five-line Link 6). Every 1-ending word reaches `E`, `H` or `Σ* CORE` within
+  68 visits.
+
+What I checked: read `abs_F`/`abs_G` and the closure loop line by line against the recursion (the
+base sets follow from the image lemmas; the `1 0 1^k`/`1 0 0 0 1^k` filter is sound by Lemmas
+1–2; truncating a nested result and pruning to minimal suffixes only coarsen); the closure
+order is acyclic (Theorem A uses Stage 1 only, `s5` comes after the loop shape); Link 6 and
+Identity 1 by hand; the identities numerically on 9,691 words (above). For O2 I re-ran the
+script, checked the image lemmas, ran `bigstep0` on 3,500 random 0-ending words of 16–150 cells
+(height gain at most 2, bound 4; all terminate within 30 bigsteps), and compared its outcome
+(followed by the 1-ending stem's `F`-orbit) with the machine itself on 400 random 0-ending
+words of 14–24 cells: 400 agree. The O2 excursion subcases (2a–2c, certificates C1–C4) I have
+read but not re-derived.
+
+**Plan for the Lean proof of `∀ w, Stops w`** [plan]. All of it is about `fg` alone, in a new
+module beside `NestedAT2.lean` (or two, O1 and O2):
+1. A total `F w := fg (w.length + 1) true w` (and `G`), with fuel monotonicity
+   (`fg n b w = .word c → fg (n + k) b w = .word c`, same for `.stop`) so identities can be
+   stated without fuel. `fg` works on nearest-first lists, so "ends in `s`" is `s.reverse` a
+   prefix; worth fixing one convention for the whole module.
+2. The image lemmas by induction on fuel, in the style of `fg_len`.
+3. `absF`/`absG` as computable functions on `List (List Bool)` with a soundness theorem (well-founded
+   on the suffix length; the nested case uses `fg_len`), and a computable closure checker with a
+   soundness theorem ("every word ending in an `S`-suffix stops, given the `C`-suffixes do").
+   The certificates (Stage 1, Theorem A's six cases, Stages 4–5) are then single
+   `decide +kernel` calls; neon's runs say they are small (at most 600 abstract suffixes wide).
+4. The six identities and the `H` rules, each by unfolding `fg` on a concrete suffix with the
+   prefix abstract and casing on the inner results (as `fg_tB`, `fg_g5` do).
+5. O2: the mod-6 collapse of `X 00 1^r 00` (induction on `r` in steps of 6, using the `g_k`
+   rules), the lexicographic-decrease lemma, the height bound (excursion theorem with
+   certificates C1–C4 as `decide +kernel` over an abstract `T`), and termination by the binary
+   value of the padded `U` under a fixed length bound. This is the larger half.
+6. `decided : MachineDecidedBy (TM.ofCode 4 2 3757614821) (decider stops_all)` and the TSV row.
