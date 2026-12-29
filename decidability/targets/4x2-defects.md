@@ -183,3 +183,78 @@ No ranks. The closest are `---0LB_1LC1RB_0RC1LD_0RB1LA` (19 left) and
 machines 5 and 4 (21 and 25). Then `1LB---_1LC0RD_1LA1LD_1RB0RB` at 95, and
 the rest in the hundreds to 10^5 (on the plain try the class sets become
 huge).
+
+### 6. The frame patterns, and DefectBatch [ran] [lean]
+
+The base-phase patterns of §5 split side states by the residue of the ones
+since the last 0. That does not tell a counter's frame from junk, because a
+`d = 0` digit is a 0 too. What does tell them apart is whether the last two
+zeros are aligned:
+
+    Z3L  A:.*011(111)*01*[0].*     the left half's last two zeros are 3k apart, ones between
+    Z3R  A:.*[0]1*011(111)*0.*     the same on the right (nearest the head first)
+
+Inside a counter's frame `0 (1 1 d)^K`, two zeros with only ones between
+them are always `3k` apart. Junk breaks that. So `Z3L` together with the
+base-phase pair (`B3`) gives a side automaton of 28 left states and 4 right
+states. That automaton reads the frame's phase at the head, and the rank's
+levels read the digits. On that automaton the search finds ranks for both
+counters, in 5 to 9 s:
+
+| machine | levels | doubling levels (side automaton of spectral radius 2) |
+|---|---|---|
+| machine 5 | 18 | 11 |
+| machine 4 | 25 | — |
+
+Machine 4's rank was found with `--sweep` and the frontier level last, as
+in the bouncers lane's §3. Adding `Z3R` gives ranks too, of 64 and 103
+levels. The plain (non-sweep) search with all four patterns leaves 624.
+
+Other variants:
+
+- `Z2L`, `Z2R`: the mod-2 versions, `.*01(11)*01*`.
+- `O3`: the version for ones, `.*100(000)*10*` and its mirror. It is the
+  same alignment for a frame of zeros with ones in it.
+- `WP`: the parity of the alternating stretch since the last wall,
+  `.*(00(10)*|11(01)*)` and its mirror.
+- `Z2W`: the last two walls at even distance.
+
+Passes over the 28 (`dfsweep.py`, 20 s a try, 6 at once, about 4 minutes a
+pass):
+
+- p2 (`B3+Z3L`, `B3+Z3R`, `B3+Z3L+Z3R`, `B2+Z2L+Z2R`): 4 ranks.
+- p3 (`WP`, `B2+Z2+W1`, `B3+Z3+W1`, `O3+Z3`; `W1` is the one-cell window):
+  2 more, both by `O3+Z3`.
+- p4 (`WP+Z2W`, `WP+W1`, `WP+Z3+B3`, `O3+Z3+B3`): none.
+
+**DefectBatch** (`decidability/data/4x2-defect-certs.txt`,
+`4x2-defect-proved.tsv`; `python3 decidability/docket4x2/dfsweep.py --emit
+... lean`, then `lake build DefectBatch`): 6 machines, 54 jobs, 33 s wall on
+the Mac from Utmost's oleans (cloned from the main checkout), 2.6 GB peak
+RSS. `#print axioms` on all six `decided` theorems gives `[propext,
+Quot.sound]`.
+
+| machine | kind (§0) | set |
+|---|---|---|
+| `---1LB_1LC0RA_0RD0LA_1LA1RD` (machine 5) | halts everywhere, counter | `B3+Z3L` |
+| `---1LB_0LC0RA_0RD1LA_1LC1RD` (machine 4) | halts everywhere, counter | `B3+Z3L` |
+| `---0LB_1LC1RB_0RC1LD_0RB1LA` | halt or translated cycler | `B3+Z3L` |
+| `0LB---_0LC0RD_1RD1LC_1LA1RB` | slow halter (slowest 275,280 steps) | `B2+Z2L+Z2R` |
+| `0LA1LB_1RC0LC_1LA0RD_1RB---` | halt or translated cycler | `O3+Z3` |
+| `1LB---_1LC0RD_1LA1LD_1RB0RB` | halt or translated cycler | `O3+Z3` |
+
+`0LA1LB_1RC0LC_1LA0RD_1RB---` is the translated-cycler example that the
+bouncers lane's §10 says no split or window enlarges. The frame patterns do,
+because the side automata come to know the alignment of the zeros.
+`utmost rank 4 2 --certs` without `--no-search` runs a rank search on every
+machine that has no certificate, all 56 million of them. `dfsweep.py
+--emit` passes `--no-search`. (`bsweep.py --emit` does not; I have not
+checked whether that costs it anything with `--split-out`.)
+
+The answer to the format question, then. The format carries these ranks as
+it stands. Lexicographic levels already let lower levels reset when a
+higher one falls, and exponential weights are ℕ-weighted automata of
+dimension 2 that the solver finds unprompted. What the defect and counter
+machines lacked was side information: automata that know the phase of the
+structure next to the head relative to the last break in it. A regular
+pattern passed to `--refine` gives that. No Rust or Lean change was needed.
