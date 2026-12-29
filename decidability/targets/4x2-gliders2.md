@@ -250,3 +250,54 @@ and from `(1, 3, 4, 2j, W)` the next excursion goes `(1,5,2j,W) [2]`, `(1,1,2j+1
 the entry below, and two O steps rebuild `(2, 2)` on top: `R = header (4, 2) ++ base`, the base
 acting as a counter (`(2)`, `(2,1)`, `(2,1,1)`, ...) that the turn has to outrun to the boundary.
 Why it always does is the open part; that race is where a proof of the claim has to live.
+
+### 10. T19 as two stacks; both machines to 28 cells [hand] [ran]
+
+T19's `Mc` on gap stacks (`L`, `R` nearest first, the turn's 1 between them; a list ends where
+the tape goes blank). Every turn of a `MacroE` run has `L = (1^m, k, g, X)` with `m >= 1`:
+
+```
+k = 0                     halt              L = 1^m   left
+(1^m, 2c+2, g, X), R   -> (1^(c+1), g+1, X),  (2m-1) ++ R                        [Ev]
+(1^m, 2c+3, g, X), R   -> Z(x = 2m; R) over the base B = (1^c, g+1, X)          [Od]
+  Z(x; ())         -> (1, x+1) ++ B, ()                                          [E: wall moves]
+  Z(x; (r>=1, R')) -> (1, x+1) ++ B, (r-1, R')
+  Z(x; (0))        -> glider
+  Z(x; (0, y, R')) -> Z(y; R') over the base (x+1) ++ B
+cyc: R = () and L = (1, 3, ...)
+```
+
+(`gl3/s19.py`; it agrees with the cell-level macro `gl3/mac19.py` and with `t19mc.py` on 5,000
+and 3,000 random starts, every state of every run.) The `Z` of T19 pops pairs `(r, 0)`; T20's
+pops `(0, r)` because its Z starts one cell further on.
+
+What falls out by hand:
+
+- **Odd `k` at the wall goes to the cycler in at most two steps.** At `R = ()`, Od gives
+  `(1, 2m+1, 1^c, g+1, X), ()`, again odd at the wall, and then `(1, 3, ...)`. So only even
+  `k` at the wall starts a real excursion: `(1^m, 2c+2, g, X), () -> (1^(c+1), g+1, X), (2m-1)`.
+- **Conveyors.** `(1^n, 2n, 2n-1, 2n-1, ..., 2n-1, g, ...)` moves each `2n-1` from `L` to `R`
+  (one Ev step each, the head `(1^n, 2n)` unchanged), and Z moves pairs `(r, 0)` of `R` back to
+  `L` as `r+1`. So stuff travels across the turn and back; "consumption" is murkier than in T20.
+- **Counter.** `(1, 3, x, X), (r, R')` runs `r` Od steps to `(1, 3, x+r, X), (0, R')`, then pops.
+
+Data:
+
+- **Exhaustive to 28 cells, both machines** (`gl3/dfs19.py`, `gl3/dfs20.py`: every input word of
+  at most `n` cells from the exempt starts, sharing prefixes; the unread rest is a sentinel that
+  is expanded only when a step reads or bumps it). Every run ends. Most E visits in one run:
+  T20 5, 5, 5, 7, 7 and T19 3, 4, 4, 6, 6, 6 at `n` = 12, 16, 20, 24, 28 (T19 also 10, 14, 18,
+  22, 26 for its row: 3, 4, 4, 6, 6). Longest runs: 96 (T20) and 148 (T19) macro steps at 28.
+  Random T19 runs at 60 and 200 cells: at most 6 E visits as well. So the wall moves only a few
+  times, growing slowly with the input, in both machines.
+- **The streak bound of §9 does not carry over to T19 as stated.** Over every read prefix to 24
+  cells (`gl3/streak19.py`), streaks after a returning excursion are `(0,S) 3456, (0,cyc) 740,
+  (0,glider) 1665, (1,S) 531, (1,cyc) 354, (1,glider) 80, (2,cyc) 1533, (2,glider) 24,
+  (3,glider) 6`: three excursions inside a wake happen (width 24, wakes of 9 entries), though
+  only on the way to a glider or the cycler. What does hold to 24 cells is the weaker form that
+  matters for counting: a streak that ends by reading new input has length at most 1.
+
+How the T20 claim would give termination, and why it isn't yet a proof, is in §9; with T19's
+form ("at most one non-consuming excursion before the next consuming one, unless the run is
+ending") the count is the same, plus a bound on the final, terminal streak, which still needs
+an argument (it is finite in every run seen, but that is the original question on a wake).
