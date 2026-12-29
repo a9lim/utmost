@@ -408,3 +408,26 @@ is T23's without the escape disjunct. The proof follows §11:
 - **The rest.** `right_any` is shorter than T23's: `B` on blanks writes a 1 and turns on it within
   six steps (`br_nil`), so every right-moving state reaches `A` on a slot or a halt.
 
+
+## 13. T13: the stopping set is the clean bouncer itself (zigzags3 lane) [hand, ran]
+
+Scripts `../docket4x2/zigzags3/t13.py` (simulator, `inN`), `t13n.py`.
+
+T13 (`A0 0LB, A1 halt; B0 0LC, B1 0RD; C0 1LD, C1 1LB; D0 1RB, D1 1LA`) has no `Q`-like local
+invariant (`D0` after a left turn writes a 1 beside whatever is there), but its clean bouncer is
+a closed set with a short description. With `p l` for `l ∈ (01)* 0*` and `q l` for
+`l ∈ (1 (01)* | ε) 0*` (half-tapes nearest first, trailing blanks free):
+
+| state | head | left | right |
+| --- | --- | --- | --- |
+| `A` | never | | |
+| `B` | 1 | `1 :: l'`, `p l'` | `p` |
+| `B` | 0 | `q` | `q` |
+| `C` | 1 | `p` | `p` |
+| `C` | 0 | all blank | `0 :: r'`, `q r'` |
+| `D` | 0 | `p` | `q` |
+
+Closed by hand, case by case (each of the six rows' one transition lands in a row), and it holds
+neither `A` nor `D` on a 1, so nothing in it halts. Random starts (`t13n.py 1 3000 20 200000`):
+899 halt, 2,101 enter it, none do neither within 200,000 steps, the latest entry at step 1,161,
+and no run leaves it in the 30 steps checked after entry.
