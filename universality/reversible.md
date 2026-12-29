@@ -151,3 +151,78 @@ length 7, all `|E|^8` sequences, the growth test of section 2):
 cosets `{1, 4}` and `{2, 5}` of `{0, 3}`: a real carry bit through growing
 garbage. Its command string would be `P + σ = 14` long, not a power of two,
 so the `(7, 3)` register can't run it as it stands.
+
+## 4. Every coset hit is an exact vacuum, and those means don't fit the register **[ran, hand]**
+
+`coset.py` on jobe (5 processes, nice 12; seeds up to length 7, depth 8,
+the growth test of section 2), runs `≤ 3` unless noted:
+
+| system | `P = 8` | `P = 9` | `P = 10` | `P = 12`, runs `≤ 2` |
+|---|---:|---:|---:|---:|
+| `N1` | 0 / 7,200 | 0 / 26,436 | 128 / 98,145, all `σ = 12` | 0 / 39,090 |
+| `M0` | 0 / 6,241 | 4 / 23,498, all `σ = 12` | 120 / 88,132, all `σ = 18` | (running) |
+| `N0` | (running) | | | |
+
+The garbage in every hit settles into a periodic word that the pass copies
+exactly `r` times at both shifts of the coset: `M0` on `0 2 1 1 2 2` goes to
+`(101)^∞` (zeros on phases 0 and 3, the dead run and its half-period
+image), doubling; `N1` on `0 1 2 1 2` to `(10101)^∞`, doubling. An exact
+`r`-fold copy pins the mean. Over a stretch of `P` reads with `z` zeros
+(`N1`: emission `2σ − z` cells, `σ − z` zeros; `M0`: `2σ − P + z` cells,
+`σ − P + z` zeros; `N0`: `σ + P − z` cells, `P − z` zeros), "`r` times the
+cells and `r` times the zeros" gives
+
+| system | mean | command string `P + σ` | `r = 2` | `r = 3` |
+|---|---|---|---|---|
+| `N1` | `r(r+1)/(2r+1)` | `P(r² + 3r + 1)/(2r + 1)` | 6/5 | 12/7 |
+| `M0` | `r²/(2r − 1)` | `P(r² + 2r − 1)/(2r − 1)` | 4/3 | 9/5 |
+| `N0` | `r²/(r + 1)` | `P(r² + r + 1)/(r + 1)` | 4/3 | 9/4 |
+
+and the hits are exactly at these means (`N1` 6/5 at `P = 10`; `M0` 4/3 at
+`P = 6, 9`, 9/5 at `P = 10`). The numerator and denominator of each length
+are coprime (`4(r² + 3r + 1) = (2r + 1)(2r + 5) − 1`, and likewise), so
+the command string is a power of two only if the numerator is: `r² + 3r + 1`
+and `r² + r + 1` are odd and above 1, and `r² + 2r − 1 = (r + 1)² − 2` is a
+power of two only at `r = 1`. `r = 1` is the stationary weight of
+`7x3-variants.md` section 9, where the systems are finite. So **no
+exact vacuum of `N1`, `N0` or `M0` that reproduces itself a whole number of
+times can be run by the `(7, 3)` register**, whose command string is `2^e`
+long (`8x3.md`).
+
+What this does and doesn't settle. It rules out, for the four `(7, 3)`
+tables, a packet construction whose garbage is an exact integer-ratio
+vacuum and doesn't know the carry it meets. It leaves garbage that grows at
+a ratio that isn't a whole number (`N1` has rational zero densities only
+where `4μ² + 1` is a square, `μ = (u − 1/u)/4`, e.g. `u = 7/2`, `μ = 45/56`,
+not scanned), garbage that isn't periodic, and protocols in which a region
+can predict the carry it will be read at (a region does survive one change
+of shift in one direction, `phaselock.py`). None of those has turned up in
+the scans, and the scans reach every program up to `P = 10`.
+
+## 5. `V37b` passes the same test, at a mean the register can run **[ran, hand]**
+
+`V37b` in group form: a group `s^a t` at entry `q` emits `t^(q − a) s`, and
+a group's phase is the count of `t` before it. An exact `r`-fold vacuum of
+groups (`B` groups with `S_B` letters `s` give `rB` groups with `r S_B`)
+needs `μ = r + 1/r`, and the `(3, 7)` command string (`1^(q+1) 0` a run) is
+`σ + 2P = P(r + 1)²/r` long: a power of two at `r = 1` (mean 2, `4P`) and at
+`r = 3` (mean 10/3, `P = 3·2^k`), `r = 7` (mean 50/7, `P = 7·2^k`), and so
+on. So unlike the `(7, 3)` systems, `V37b` has vacuum means its register
+can run, with `P` composite from `P = 6`.
+
+`v37b_coset.py`: section 3's scan in group form. A region is a word ending
+in `t`; the trailing `s` of its emission (the spill into the next group)
+go round to its front, which is exact for a periodic vacuum and assumes the
+packet on its left spills what the region would. Seeds up to length 6,
+depth 7:
+
+| `P` | `σ` | mean | `σ + 2P` | programs (entries `≤ 7`) | coset hits |
+|---|---|---|---|---:|---:|
+| 6 | 15 | 5/2 (`r = 2`) | 27 | 721 | 15 |
+| 6 | 20 | 10/3 (`r = 3`) | 32 | 2,974 | 381 |
+
+Examples at `P = 6, σ = 20`: `1 3 3 1 6 6`, `1 4 4 2 4 5`, `2 2 4 4 4 4`
+with cosets `{2, 5}`, `{1, 4}`, `{0, 2, 4}`. So the `(3, 7)` table `V37b`
+can carry a carry bit through growing garbage on programs it can run, which
+is the first thing a packet construction needs and the thing the `(7, 3)`
+systems lack.
