@@ -60,8 +60,8 @@ pluggable stream that no lane has found.
   a new `C2` (`A + D1 -> C2`), which plugs everything behind, and the old
   plug starves after the `n + 1` `A`s already past. When `n = 5 (mod 7)` the
   old plug starves in its `D1` state and that `D1` runs to the wall in the
-  dark: 20 of 20 placements fire at each of `n = 5, 12`, for `D1` and `D2`,
-  at spacings 80 and 150. Other residues fire rarely (the old plug's `E`
+  dark: 20 of 20 placements fire at each of `n = 5, 12`, for `D1` at
+  spacings 80 and 150 and for `D2` at 150. Other residues fire rarely (the old plug's `E`
   leftovers reaching the new plug's `C1` phase, 1–4 of 20 at `n = 3, 4`)
   or never. So the pair channel 2 needs is "a `D` at a known count mod 7",
   with the `C2` made by the stream itself and the `D` by the old plug.
