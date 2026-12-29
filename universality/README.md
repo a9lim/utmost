@@ -154,6 +154,11 @@ catches encoding edge cases early.
   `F`, but the push end is a pop of the empty queue, so a halt costs two
   states); the family's count of 26 entries; and lead 1 at `(2, 12)` priced
   (a Lucas filter on the program, no known system tolerates it).
+- [`12x2-reader.md`](12x2-reader.md) — The `(12, 2)` door through a register
+  reader that exits without `0 0`: it frees `F` only with the marker's
+  double zero gone too, so eight reader entries; no four-state reader under
+  the bare walk exists (right-moving and up to two left moves, complete),
+  and the cheapest clean one, nine entries, leaves 25 before the marker.
 - [`4x4-design.md`](4x4-design.md) — A 16-entry machine designed for
   `(4, 4)`: PQ54's and the `(4, 5)`'s entries by job (19 and 20, none
   spare), why every register-driven queue table at `(4, 4)` runs `IPQ44`'s
