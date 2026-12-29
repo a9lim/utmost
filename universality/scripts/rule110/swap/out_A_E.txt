@@ -1,0 +1,95 @@
+A + Ebar: 6 classes
+  class (0, 6)     Ebar A                       dEbar=(1, -10) dA=(0, -21)
+  class (0, 20)    Ebar A                       dEbar=(7, -6) dA=(0, -7)
+  class (1, 2)     Ebar A                       dEbar=(27, -2) dA=(0, -7)
+  class (1, 16)    E2                           
+  class (2, 12)    E2                           
+  class (2, 26)    Ebar A                       dEbar=(27, -2) dA=(1, -11)
+A + E1: 3 classes
+  class (0, 6)     D1                           
+  class (1, 2)     C3                           
+  class (2, 12)    D1                           
+A + E2: 3 classes
+  class (0, 6)     E1                           
+  class (1, 2)     E1                           
+  class (2, 12)    E1                           
+A + E3: 3 classes
+  class (0, 6)     Ebar A                       dA=(2, -29)
+  class (1, 2)     E2                           
+  class (2, 12)    Ebar A                       dA=(1, -25)
+A4 + Ebar: 6 classes
+  class (0, 10)    C2                           
+  class (0, 24)    Ebar A~w10#0                 dEbar=(26, -16)
+  class (1, 6)     C2                           
+  class (1, 20)    C2                           
+  class (2, 2)     C2                           
+  class (2, 16)    Ebar A~w10#0                 dEbar=(21, -10)
+A4 + E1: 3 classes
+  class (0, 10)    F                            
+  class (1, 6)     F                            
+  class (2, 2)     F                            
+A4 + E2: 3 classes
+  class (0, 10)    Bbar~w8#1 F                  
+  class (1, 6)     Bbar~w8#1 F                  
+  class (2, 2)     D1 A~w12#2                   
+A4 + E3: 3 classes
+  class (0, 10)    D1 A                         
+  class (1, 6)     Ebar A~w10#0                 
+  class (2, 2)     Ebar A~w10#0                 
+A2s + Ebar: 6 classes
+  class (0, 12)    D2                           
+  class (0, 26)    E1                           
+  class (1, 8)     E1                           
+  class (1, 22)    E1                           
+  class (2, 4)     E1                           
+  class (2, 18)    E1                           
+A2s + E1: 3 classes
+  class (0, 12)    C2                           
+  class (1, 8)     C2                           
+  class (2, 4)     C2                           
+A2s + E2: 3 classes
+  class (0, 12)    D1                           
+  class (1, 8)     D1                           
+  class (2, 4)     D1                           
+A2s + E3: 3 classes
+  class (0, 12)    E1                           
+  class (1, 8)     E1                           
+  class (2, 4)     E1                           
+A3s + Ebar: 6 classes
+  class (0, 4)     C3                           
+  class (0, 18)    D1                           
+  class (1, 0)     D1                           
+  class (1, 14)    C3                           
+  class (2, 10)    D1                           
+  class (2, 24)    D1                           
+A3s + E1: 3 classes
+  class (0, 4)     C1                           
+  class (1, 0)     C1                           
+  class (2, 10)    C1                           
+A3s + E2: 3 classes
+  class (0, 4)     C2                           
+  class (1, 0)     C2                           
+  class (2, 10)    C2                           
+A3s + E3: 3 classes
+  class (0, 4)     D1                           
+  class (1, 0)     D1                           
+  class (2, 10)    D1                           
+A4s + Ebar: 6 classes
+  class (0, 10)    C2                           
+  class (0, 24)    C2                           
+  class (1, 6)     C2                           
+  class (1, 20)    C2                           
+  class (2, 2)     C2                           
+  class (2, 16)    C2                           
+A4s + E1: 3 classes
+  class (0, 10)    F                            
+  class (1, 6)     F                            
+  class (2, 2)     F                            
+A4s + E2: 3 classes
+  class (0, 10)    C1                           
+  class (1, 6)     D1 A~w12#2                   
+  class (2, 2)     B F                          
+A4s + E3: 3 classes
+  class (0, 10)    C2                           
+  class (1, 6)     C2                           
+  class (2, 2)     D1 A                         
