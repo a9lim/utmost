@@ -456,10 +456,52 @@ word with `pf`. Nothing about the machine is left in it. `fg` is total with fuel
 a shorter word than `Y 0 0 1`).
 
 **`Stops` checked exhaustively** [ran, `docket4x2/at2/stops.c`, a direct simulation that tests
-`pf` at every frontier visit]: every word of 1–21 cells (all `2^L`, `1 0 1`s and leading zeros
-included) stops; at 21 cells 1,683,776 halt, 378,584 reach the edge and 34,792 reach the family,
-the slowest taking 5,444 visits (`111100110011001100110`; the visit counts grow fast because a
+`pf` at every frontier visit]: every word of 1–22 cells (all `2^L`, `1 0 1`s and leading zeros
+included) stops; at 22 cells 3,430,135 halt, 681,553 reach the edge and 82,616 reach the family,
+the slowest taking 8,723 visits (`1111011000011000110010`; 5,444 at 21 cells; the visit counts grow fast because a
 `g` tail is a mod-6 counter that steps its prefix once every six visits, and tails nest). Every
 1-ending word of 17–24 cells stops within 35 visits, as neon found for the 101-free ones. (A
 first version of this program left the previous word's cells on the tape and reported thousands
 of false caps at 21 cells; the fixed one clears what each run wrote.)
+
+**The 0-ending half of `Stops` (neon, third consult)** [neon: hand + ran; re-run here].
+`docket4x2/nested2/consult-neon-at2c.md` has the argument, `docket4x2/at2/neon/prove_o2.py` its
+checks (0.6 s, all pass when run against `at2/fg.py`). The shape:
+- Write a 0-ending word as `U 0^t`, `U` ending in `1`. `F(U 0^t) = G(U) 1^(t-1) 0 0`, and
+  `X 0 0 1^r 0 0` collapses, after a few visits and modulo the tails `T`, `g_0`, to a word fixed by
+  `r mod 6` (`X 0^4`, `X`, `F(X)`, `X 0^3`, `F(X) 0^4`, `X 0^7`, `F(X) 0^7`, `X 0^10`). One step of
+  this "bigstep" changes `|U|` by at most `-1`, except two cases (`U = V 0 0 1`, `V` 1-ending,
+  `t ≡ 4` or `0 mod 6`), which gain one.
+- Every `F` and `G` step lowers the word in left-aligned lexicographic order, the first changed
+  cell lying inside the input [ran here: every word to 14 cells, 0 exceptions]. So with `|U|`
+  bounded the orbit is finite.
+- The bound: an excursion through the `+1` cases returns to its starting height within at most
+  four levels (hand case analysis on the two endings `11`, `0001` of `Im F` and four small
+  suffix certificates, `C1`–`C4`, 166 nodes, sound by an abstract `F`/`G` on suffixes). So
+  `|U| ≤ |U_0| + 4` throughout, and every 0-ending orbit stops or leaves a 1-ending stem.
+- Two image lemmas carry the case analysis: `F(w)` never ends in `1 0 1^k` or `1 0 0 0 1^k`.
+
+I re-ran the script and the lexicographic check; I did not re-derive the excursion subcases. If
+it holds, `Stops` reduces to its 1-ending half (O1): every 1-ending word reaches `E`, `H` or
+`Σ* CORE` under `F`. (The stem's tails compose: `fg_tB` and `fg_g5` in the Lean module are the
+needed facts, `F(v T) = F(v) T` and `F(v g_5) = F(v) g_0` with `E`/`H` passing through.)
+
+**O1 is open, and the suffix methods stall on it** [ran; neon]. Every 1-ending word to 24 cells
+stops within 35 visits (above), and neon's 30,000 random words to 120 cells within 37; the
+16-cell suffixes of `F^t(w)` collapse from 15,257 at `t = 0` to 4 at `t = 33`. neon proves a set
+of universal funnels: every word ending in `1^6`, `0^7 1`, `0^8 1`, `0 0 1^4`, `0^6 1 0 0 1`,
+`0^6 1 0 0 1 1 1`, `1 0 0 0 1 0 0 1 1 1` or `(0 0 1 1 0 0 1)^2` reaches `Σ* CORE` within 30 visits,
+whatever is to its left (`o1_funnels.py`), and `G^3(X)` ends in `000`, `0011` or `111` for
+every `X`. What blocks a finite proof: `F(Y 0 0 1) = F(F(Y)) 1` reads arbitrarily far left in the
+first one or two visits (on `1^60 (00001)^m` the reach is `Θ(m)` at both), so an abstraction by
+the last cells loses what it needs, and splitting on further cells leaves 112 open suffixes at
+17 cells, growing about `1.25^L`. Here, an abstract interpretation keeping only the last two
+cells of the unknown prefix found spurious cycles through one-cell windows, for the same
+reason. On random 80-cell 101-free words the orbit sometimes reads back to the original word's
+first cell and still ends in the family, so the long reach is real, not an artifact.
+
+What might work: lemmas about the images of compositions (`G^3` is one), so that the first two
+visits' outputs are known to end in a funnel however far they read. The lexicographic decrease
+gives a structural handle too: on an infinite orbit every prefix eventually freezes, so the
+walk's reach moves right without bound; if the depth from the right end were also bounded, the
+window of last cells would be a finite-state system whose cycles can be enumerated.
