@@ -99,7 +99,7 @@ all empty [ran]:
 - Same bounce-only seed with `x = v + 1` (`1^(n+1)`): stopped at 386M
   nodes (14 min, the Mac's share) with nothing; to be finished on jobe.
 - A floor-halving design for `x = v − 1` with a right terminator (input
-  `1^(n−1) 2`, `merge.c`'s `TERM=2`): `A1 → 4RB` marks the left unit, `B1 →
+  `1^(n−1) 2`, `merge.c`'s `ENDSYM=2`): `A1 → 4RB` marks the left unit, `B1 →
   3RB` walks right, `B2 → 0LA` eats the terminator, `A3 → 2LB` puts it back
   one cell in (the unpaired unit is what gets dropped, so the result is
   `floor`), `B3 → 1LB` walks back, `B4 → 3RA` keeps the mark as a 3. The
@@ -171,3 +171,18 @@ all empty [ran]:
   `1^n`: empty, 44.7M; separator, `1^(n+1)`: empty, 59.7M. The gap seed
   with `1^(n+1)`, the simulator's own encoding: half the tree done
   (272M nodes), empty, the rest running.
+- A right wall gives the floor [ran, hand]. Put a 5 after the block
+  (`ENDSYM=5`) and let `B5 → 5LA` turn back without filling: the first
+  round of a halving then adds nothing, so the odd end yields
+  `floor(x/2)`, which is what `x = v − 1` needs, and the empty block is
+  `[A]5`, so `A5` is a natural halt (from `x = 1`, i.e. `v = 2`, the run
+  reaches `[A]5` too). With the simulator's other entries,
+  `4RB2RB0RA0LB---1RZ_1LA3RB0RA1LB1RB5LA`, the even end `x = 2h` goes to
+  `3(h − 1) − 1 = 3h − 4` (`forms.py`, `h = 2 … 8`), and `x = v − 1`
+  needs `3h + 1`: the wall costs the tripling a unit too, and the start
+  of the tripling has no entry left to make up the five. Seeds with the
+  wall halving fixed (`A0`, `A4`, `B4` free; and with `A2`, `B0` freed
+  as well): empty for `1^(n−1)`, `1^n`, `1^(n+1)`, strict and
+  `HALTK = 8`, 0.4k–0.53M nodes. The bounce with the wall (`B0 B1 B3
+  B5 A3` fixed), `1^(n−1)`: empty, 80.3M nodes; the other starts are on
+  jobe.

@@ -28,7 +28,7 @@
    40000 steps.
    NEAR=i prints, as "near n table", each partial table that fails only at
    test index i or later.
-   TERM=s in the environment puts symbol s right after the block (a
+   ENDSYM=s in the environment puts symbol s right after the block (a
    terminator; the seed should then use s).
    SPLIT=d,p,r in the environment explores only the subtrees at branch
    depth d whose index is r mod p (for running p processes).
@@ -261,7 +261,7 @@ int main(int argc, char **argv) {
     if (argc > 8) { C1 = atoll(argv[7]); C2 = atoll(argv[8]); }
     if (getenv("HALTK")) haltk = atoi(getenv("HALTK"));
     if (getenv("NEAR")) nearidx = atoi(getenv("NEAR"));
-    if (getenv("TERM")) term = atoi(getenv("TERM"));
+    if (getenv("ENDSYM")) term = atoi(getenv("ENDSYM"));
     if (getenv("SPLIT")) sscanf(getenv("SPLIT"), "%d,%d,%d", &splitd, &splitp, &splitr);
     prep();
     for (int q = 0; q < MAXQ; q++) for (int s = 0; s < MAXS; s++) tab[q][s] = UNDEF;
