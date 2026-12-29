@@ -138,3 +138,31 @@ sweep-back lemma. Pitfalls met: `Cl (0 :: 0 :: [])` is not `Cl []` (the blank en
 turn stated from `D`, `tcD`, where `Dl (0 :: [])` and `Dl []` agree); `obtain ⟨_, rfl⟩` on
 `X = W` keeps `X`.
 
+
+## 2. M3 `---0LB_1RC1LD_1LA0RB_1RC0LC`
+
+### 2.1 The bounce, in zero counts [ran]
+
+`A1 → 0LB` and `A0` halts; `B0 → 1RC`, `B1 → 1LD`; `C0 → 1LA`, `C1 → 0RB`; `D0 → 1RC`,
+`D1 → 0LC`. At the right frontier: `B` writes 1 and is `C` at the frontier one cell right;
+`D` the same; `A` halts; `C` writes 1 and sweeps left (`A` on the cell before it: on 0 it
+halts). So every exempt configuration is, after at most one step, `C` at the frontier on
+`1 tw X` (zero counts as for M6: `tw X` is `0^x 1` for each count, nearest first), or a halt.
+
+The rule, from `C` at the frontier on `1 tw X` to the next `C` at the frontier, on `1 tw Y`
+two cells right (scratch `m3f.py`, 20,000 random `X`, 0 mismatches):
+
+    f []                     = run off (left, on blanks)
+    f [k]                    = 1 :: 0^k ++ [1]
+    f (k :: (c+1) :: T)      = 1 :: 0^k ++ 1 :: c :: T
+    f [k, 0]                 = halt
+    f (k :: 0 :: 0 :: T)     = 1 :: 0^k ++ 1 :: bump1 T
+    f (k :: 0 :: 1 :: T)     = 1 :: 0^k ++ 1 :: f T
+    f (k :: 0 :: (c+2) :: T) = halt
+
+The piece `[k, 0, 1]` (`0^k 1 1 0 1`) becomes `[1, 0^k, 1]` (`0 1 1^k 0 1`) in as many cells
+and the sweep goes on; the first other piece ends it. The processed block `01101` is the piece
+`[1, 0, 1]`, a fixed point, so `f ([1,0,1] ++ X) = [1,0,1] ++ f X`, independent of how many
+blocks (checked for 0, 1, 2 blocks over every garbage of 7 cells, scratch `m3g.py`).
+Non-halting cycles past the blocks: `[0] → [1,1] → [1,0,1,0]`, `[2] → [1,0,0,1] → [1,0,1,2]`,
+and `[]` runs off. So the closed set has to hold these families, as M6's held its inert ones.
