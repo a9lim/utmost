@@ -180,3 +180,21 @@ the swap lane's `st.py`; `srclib.py` holds the train builder and the class
   exactly one of 160) doesn't find `E3` in 300,000 conflicts where the free
   encoding finds it in 1.2 s. So the census below runs the free encoding
   and reads off what it finds.
+- **Which `n` the zoo's converters have [ran].** From exact output gaps
+  (`replay.output_gaps`) and the relation above: `E3` `n = 3`, the `(5)`
+  emitter `n = 10` (spacing 533 = 1600/3), `P4` `(1, 3)` `n = 20`, `T3`
+  `(4, 4, 3)` `n = 23` (gaps `(-1, 38)`, `(0, 286)`, `(0, 902)`, gamma sum
+  `-3680`). So `T3` sits in the same slot as the target `(0, 0, 5)`: same
+  `n`, `m = 3`, `K = 5`, a different necklace.
+- **SAT census, first pass [ran]** (`census.py` on jobe, free output,
+  `W = 50`, 300,000 conflicts each; stopped early when luna's film render
+  loaded the box). `n = 2`: UNSAT for `a <= 10` (no converter of width
+  about 45 or less that recedes faster than 0.73 cells/step), unknown for
+  `11 <= a <= 31`, and at `a = 32` (stationary, period `(160, 0)`) a
+  boundary between the stream and all-zeros: the five-`A` stream ends at
+  a fixed wall `...0110111110001001101001101111101110` followed by zeros,
+  exactly periodic (checked to 3,200 steps by direct simulation). `n = 6`:
+  UNSAT for `a <= 23`, unknown for `24 <= a <= 43`, the rest not reached.
+  The solver is touchy: `E3` takes 1.2 s free, but requiring the converter
+  to touch the window's left edge (no loss of generality) makes it unknown
+  at 300,000 conflicts.

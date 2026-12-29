@@ -93,7 +93,10 @@ class Builder:
                 self.cl.append(clause + [y if out else -y])
 
 
-def build(N, A, W, lam_off=0, T0=1500, verbose=True):
+def build(N, A, W, lam_off=0, T0=1500, verbose=True, touch=0, nonzero=False):
+    """touch > 0: the converter differs from the stream somewhere in the
+    first `touch` cells of the window (no loss: its (3, 2) translates step
+    2 to 5 cells across the window).  nonzero: the output is not all 0."""
     T = N * U[0] + 3 * A
     X = N * U[1] + 2 * A
     assert X <= 0 and T > 0
@@ -163,6 +166,11 @@ def build(N, A, W, lam_off=0, T0=1500, verbose=True):
             v = ovar.get(k) or O(t, x)
             diff.append(-v if S(t, x) else v)
     b.cl.append(diff)
+    if touch:
+        b.cl.append([(-cvar[t][o] if S(t, lam[t] + o) else cvar[t][o])
+                     for t in range(T) for o in range(touch)])
+    if nonzero:
+        b.cl.append(list(ovar.values()))
     if verbose:
         print('T', T, 'X', X, 'v', round(X / T, 4), 'W', W, 'vars', b.n,
               'clauses', len(b.cl), 'output classes', ncls, 'seen', len(seen), flush=True)
@@ -223,7 +231,7 @@ def verify(N, A, W, win0, outv, lam_off=0, T0=1500, R=1500, run=4000):
         k = st.reduce((0, xx), basis)
         cur[pad + xx] = '1' if outv[k] else '0'
     # cut: the row ends at the last 1 before lam0 + W + R
-    end = pad + lam0 + W + R
+    end = pad + lam0 + W + R - 1          # inside the region just written
     while cur[end] != '1':
         end -= 1
     cur = cur[:end + 1]

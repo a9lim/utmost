@@ -13,13 +13,14 @@ sys.path.insert(0, HERE)
 
 
 def one(args):
-    N, A, W, budget = args
+    N, A, W, budget = args[:4]
+    touch, nonzero = (args[4], args[5]) if len(args) > 4 else (0, False)
     import satconv
     import satrun
     from pysat.solvers import Solver
     t0 = time.time()
     try:
-        b, cvar, ovar, basis, info = satconv.build(N, A, W, 0, verbose=False)
+        b, cvar, ovar, basis, info = satconv.build(N, A, W, 0, verbose=False, touch=touch, nonzero=nonzero)
     except AssertionError as e:
         return (N, A, 'skip', str(e), 0)
     T, X = info[0], info[1]
@@ -40,12 +41,14 @@ def one(args):
 
 if __name__ == '__main__':
     W, budget, workers = (int(a) for a in sys.argv[1:4])
+    touch = int(os.environ.get('TOUCH', '0'))
+    nonzero = os.environ.get('NONZERO', '') == '1'
     jobs = []
     for spec in sys.argv[4:]:
         p = [int(z) for z in spec.split(':')]
         N = p[0]
         a0, a1, st_ = (p[1], p[2], p[3]) if len(p) > 1 else (0, 16 * N, 1)
-        jobs += [(N, A, W, budget) for A in range(a0, a1 + 1, st_)]
+        jobs += [(N, A, W, budget, touch, nonzero) for A in range(a0, a1 + 1, st_)]
     with Pool(workers) as pool:
         for res in pool.imap_unordered(one, jobs):
             print(*res, flush=True)
