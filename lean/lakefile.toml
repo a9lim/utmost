@@ -269,6 +269,14 @@ name = "HaltersBatch"
 [[lean_lib]]
 name = "ExtendBatch"
 
+# Holes of (4, 2) that run a binary counter (`decidability/targets/4x2-bincounter.md`): a rank
+# with the right frontier exempt, and a hand proof that the frontier settles.
+# `BinCounterBatch.lean` imports the modules under `Decidability/M4N2/Counters/`, which are in
+# the repository; their theorems are listed in `decidability/data/4x2-bincounter-proved.tsv`.
+# Not a default target.
+[[lean_lib]]
+name = "BinCounterBatch"
+
 # The sides of `decidability/data/4x2-seg-pass.tsv`, each with a certificate of
 # the extent family (`Utmost/Extent.lean`) whose classes are run classes of the
 # word, from the two-segment lane (`decidability/targets/4x2-twoseg.md`), checked
