@@ -1062,7 +1062,8 @@ run never comes back to its start cell (the next left-end configuration is `D:[1
 the cycles seen in the data (`[B1]1111010001101 -> [B1]111101001101 -> ...`, `R` shrinking by one
 a cycle), but not when the run extends the frontier before the next left-end configuration.
 
-Data on Claim N's chains [ran] (`nret.py`, `exc.py` in the lane's scratch): in the drifting runs
+Data on Claim N's chains [ran] (`docket4x2/lowcell/`: `nret.py`, `nret2.py`, `exc.py`,
+`dstat.py`, `dstart.py`; `potential.py` checks the seven brackets): in the drifting runs
 from `D:[1]1R` the left-end configurations come at `y_1 < y_2 < ...` with steps of 1 or 2, and
 the length `F - y` of what is right of them (`F` the last 1) changes by `-2`, `-1` or `0`, never
 up (10,602 steps over 3,000 runs of `|R| = 26`); it settles at 1 (the right-runner) or 5 (the
@@ -1080,7 +1081,7 @@ left end would be, not a mark on the tape.
 - Lean: `Utmost.LowCell` (default build) has the low-cell lemma, the isolated-1 lemma, the
   window descent and both mirror versions, on `[propext, Quot.sound]`; `Cond` and `IsoCond` hold
   for #12 by `decide`. Nothing #12-specific is in Lean.
-- The wall lemma in its isolated-1 form is now the special case of Claim N above; with the
+- The wall lemma, in its isolated-1 form and without it, follows from Claim N; with the
   potential, Claim N decides #12 outright over evtc's 26 patterns, by
   `machineDecidedBy_of_reaches`, no rank needed.
 - A Lean proof along these lines has two costs worth knowing in advance. The drift step argues
