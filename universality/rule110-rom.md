@@ -56,9 +56,9 @@ every tape.
 closure doesn't reach. Near-field clusters beyond pairs (3-char scans
 sampled only). A `B` source that recedes from the tape fast enough, which
 none known does. Two by-products may matter elsewhere. A tight pair
-`(245, 49)` turns a `Bw10` into `Aw12 A A` and leaves its left char
-exactly in place, a powered `B → A` reflector, the reverse of what the map
-lane searched for. A pair `(273, 21)` passes a `Bw10` unchanged and emits
+`(245, 49)` turns a `Bw10` into `Aw12 A A`, sends nothing left and leaves
+its left char exactly in place (the right one moves 448/14): a `B → A`
+reflector, the opposite direction to the map lane's reflector search. A pair `(273, 21)` passes a `Bw10` unchanged and emits
 7 `A` units.
 
 ## Log (appended as work proceeds)
@@ -179,9 +179,9 @@ lane searched for. A pair `(273, 21)` passes a `Bw10` unchanged and emits
   copies of a catalytic pair with a gap over every ether-consistent
   `(L, d)` from 33 to 107 cells, the seed in every class:
   - `(B Bbar)` through two `(343, 35)` pairs keeps all four chars in 3 of
-    about 930 outcomes, and two `(357, 21)` pairs in 15.
-  - `Bw10` through two `(399, 63)` pairs keeps all four in none, and
-    through two `(483, 63)` pairs in none.
+    936 outcomes, and two `(357, 21)` pairs in 15 of 936.
+  - `Bw10` through two `(399, 63)` pairs keeps all four in none of 312,
+    and through two `(483, 63)` pairs in none of 284.
   - `Bw10` through two `(273, 21)` pairs keeps all four in 74 of 312.
     But every kept run shows only one pair's data (`Aw12 A~w12 A A A`).
     In the trace (`rom/trace.py`, gap `(1561, 77)`) the `Bw10` passes the
