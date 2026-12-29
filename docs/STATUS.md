@@ -236,9 +236,9 @@ By group (`4x2-holes-groups.tsv`) they are N 24, AT 39, A 11 and T 9.
 
 - **Only the frontier** ([`4x2-aside2.md`](../decidability/targets/4x2-aside2.md),
   [`4x2-flat.md`](../decidability/targets/4x2-flat.md)).
-  - On 57 holes, a rank goes through over a closed set once the
+  - On 56 holes, a rank goes through over a closed set once the
     configurations at one or both ends of the tape are exempt
-    (`machineDecidedBy_of_rank_exempt`). That is 38 of the 50 A and AT
+    (`machineDecidedBy_of_rank_exempt`). That is 37 of the 50 A and AT
     holes and 19 of the 33 N and T holes; 4 of the N holes need a hand
     closed set in place of `evtc`'s. Per machine: `4x2-aside-exempt.tsv`, `4x2-nt-exempt.tsv` and
     `4x2-noclosed-exempt.tsv`, with three changes from the triage and glider
@@ -455,6 +455,12 @@ By group (`4x2-holes-groups.tsv`) they are N 24, AT 39, A 11 and T 9.
     follow a shift rule on run-length lists, and the rule terminates by a
     nested recursion on a lexicographic measure (`NestedShift.terminates`;
     neon's hand proof, checked on about 1.2M lists before formalizing).
+    AT2 `1LA0LB_1LC0RD_0LA---_0RB1RD` leaves the `hE` group: from `D` on
+    the blank right of `11111100000001000100111`, 976 steps rebuild that
+    word 20 cells further right after `000 1^17`, without reading left of
+    it, a translated cycler missing from its closed set (checked here on
+    four prefixes). Two right-tail commutators explain its `6^(n/6)` visit
+    counts; a closed set with the cycler and its tails added is the route.
 - **The 26 outside that group, by family**
   ([`4x2-triage.md`](../decidability/targets/4x2-triage.md), read by hand,
   most promising first). Every one is a translated cycler, glider, bouncer
