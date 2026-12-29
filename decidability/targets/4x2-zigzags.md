@@ -16,7 +16,9 @@ Probe scripts: `../docket4x2/zigzags/` (cited below as `zz/`).
 T23 and T22 are proved in Lean (`ZigzagsBatch`, `lean/Decidability/M4N2/Zigzags/T23.lean` §9,
 `T22.lean` §12). T22 needed no length bound: after its first growth the measure is the cells a
 round has yet to read (§11). For T13 the stopping set (the clean bouncer) is closed and halts
-nowhere, in Lean (§13, scratch `T13N.lean`); every run reaching it is open (§7, §14).
+nowhere, in Lean (§13, scratch `T13N.lean`). That every run reaches it is open in Lean: the machine
+reduces exactly to a wall model (§15), and the wall model has a lexicographic measure `(Φ, σ)`
+checked exhaustively on all states to span 20 (§16), not yet proved by hand.
 
 ## Collatz watch
 
