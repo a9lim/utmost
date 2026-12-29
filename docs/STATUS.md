@@ -703,6 +703,19 @@ Logs: [`decidability/targets/4x2-structure.md`](../decidability/targets/4x2-stru
     `(4, 4)` and `(3, 7)` keeps Grill Tag, the bit queue or the parity queue
     with halts only near the empty queue; every edit that confines the halts
     loses the queue's information.
+  - *Halting 3x+1 below the C frontier* ([`collatz-below.md`](../decidability/collatz-below.md)):
+    none at `(6, 2)` or `(5, 2)`. A split tree search (halving cores that
+    take `[A]1^(2k)` to `[A]1^k`, then extensions checked for n up to 30;
+    `collatz-below/schain*.c`) over unary blocks `1^(v+c)`, `c` in −1..+1,
+    every head convention, the `(4, 3)`'s lone-1 shape, and halting on any
+    value up to K = 4 or 8, with cores to five states and six-state cores of
+    up to 10 entries (2.8 × 10¹⁰ nodes on jobe), recovers Madison's `(7, 2)`
+    and finds fifteen exact `(6, 2)` simulators that never halt, such as
+    `0RA0RB_1LC1RB_1RF0LD_0LA1LE_0LC1LD_0RB1RD` (checked for n to 3000).
+    Each reads all twelve entries on values from 2 up, so the halt needs a
+    thirteenth, the same one-entry shortfall as the universality designs.
+    `(5, 2)` has no exact simulator in these families; open are six-state
+    cores of 11 entries, other conventions and non-unary encodings.
   - *IPQ44's core* ([`ipq44-core.md`](../universality/ipq44-core.md)): not
     settled, and universality now looks very unlikely. A queue of length `n`
     and its next `n` reads determine each other (every read word is realised
