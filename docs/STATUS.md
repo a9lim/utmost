@@ -611,6 +611,12 @@ Logs: [`decidability/targets/4x2-structure.md`](../decidability/targets/4x2-stru
     `(4, 4)` and `(3, 7)` keeps Grill Tag, the bit queue or the parity queue
     with halts only near the empty queue; every edit that confines the halts
     loses the queue's information.
+  - *A 16-entry design* ([`4x4-design.md`](../universality/4x4-design.md)):
+    PQ54 does 19 jobs and the `(4, 5)` 20, none spare. At `(4, 4)` a
+    delete inside the tape is a shift or a neutral cell `x`, and with `x`
+    fourteen entries are forced, so every register-driven queue table there
+    runs `IPQ44`'s system, whose universality is the open question. At
+    `(6, 3)`/`(3, 6)` the known tables are four entries short.
   - *Media* ([`v37b-medium.md`](../universality/v37b-medium.md)): in
     `V37b` and in `N0`, `M1`, `N1`, `M0`, differences between starts are
     carried along and never multiply. With a power-of-two period (every

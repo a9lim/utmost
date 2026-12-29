@@ -126,6 +126,11 @@ catches encoding edge cases early.
 - [`near-miss.md`](near-miss.md) — One- and two-edit neighbourhoods of the
   near-miss tables at `(12, 2)`, `(7, 3)`, `(4, 4)` and `(3, 7)` against Grill
   Tag, the bit queue and the parity queue, on restricted inputs too: no hit.
+- [`4x4-design.md`](4x4-design.md) — A 16-entry machine designed for
+  `(4, 4)`: PQ54's and the `(4, 5)`'s entries by job (19 and 20, none
+  spare), why every register-driven queue table at `(4, 4)` runs `IPQ44`'s
+  system, 18 entries at `(6, 3)`/`(3, 6)` (four short), and `R110T35`, a
+  Rule 110 sweep at `(3, 5)` whose `1 0 1` halt is vacuous.
 - [`v37b-medium.md`](v37b-medium.md) — `V37b` and the four `(7, 3)` systems
   as media: differences are transported and never multiply (a free gas), and
   with a power-of-two period or integer growth the carry is finite, so those
