@@ -253,6 +253,9 @@ signal at all: a defect in it is a halt, and the only motion is the linear
 growth at the ends of the runs above. A signal-machine construction would
 need larger periods, where domains with moving defects might exist; I have
 not found one.
+At period 8, 12 random non-constant programs of mean 2 with entries `≤ 4`
+have no domain of 8 groups at all **[ran]**; domains of 16 groups were not
+enumerated (`5^16` words), so period 8 is untested rather than empty.
 
 ## 6. The same test on the four `(7, 3)` systems **[hand, ran]**
 
