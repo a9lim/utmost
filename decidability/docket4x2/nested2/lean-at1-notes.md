@@ -38,4 +38,45 @@ list prefixes.
 
 ## Progress
 
+Decided, 2026-12-29: `Decidability.M4N2.Counters.NestedAT1.decided :
+MachineDecidedBy (TM.ofCode 4 2 3746295269) decider`, axioms `[propext, Quot.sound]`, no
+`sorry`, in `lake build NestedBatch` (the module builds in 1.4 s; ~1,050 lines).
+
+The pieces, in file order:
+
+- the rule `Run k w o` (frontier word `zs k ++ w`, nearest cell first) with `Run.det`,
+  `run_total` (padded value `vN`, `Run.desc`), `Run.length`, `Run.shape` (every image is
+  `1^j 0 0 …`, neon's golden invariant);
+- `Run.notM` (Sub-lemma 3), `Run.pop` (Pop Lemma in the form `Q(F(F(y))) → Q(y)`), both by
+  induction on `Run` with cases on `k` up to 5;
+- `reduce` and `phi_le` (Theorem 1, `Φ(reduce F(W)) ≤ Φ(W)` for reduced `W`): case (b) by `k`
+  up to 6, case (a) by `k` up to 6 with the Pop Lemma bounding `bb`;
+- `acc_c`, `acc_d` (through `Acc` of the two-step relation), `acc_e`, `acc_f`, `acc_reduce`
+  (by `reduce.induct`), `acc_of_red` (strong induction on `vN (N+1)` with `Φ ≤ N` kept),
+  `acc_all`;
+- the machine: walk/turn/halt/sweep/turnaround lemmas, `segw`/`ptail` for the stack of markers,
+  `Run.machine` (induction on `Run`, all segments and stacks below at once), `settles_K`,
+  `frontier`, then the template's decider block unchanged.
+
 ## Pitfalls seen
+
+- `omega` closing a non-arithmetic goal (`intro _ _ _ h; omega` on `h : n < 0`) brings in
+  `Classical.choice`; `absurd h (Nat.not_lt_zero _)` doesn't. `Φ_le` had the same problem
+  through `unfold φ₀; split <;> omega`; casing the word and `simp [φ₀]` is clean. In the end
+  no `omega_d` was needed.
+- `O :: ones (k + 1) ++ X` parses as `(O :: ones (k + 1)) ++ X`: rewrite `List.cons_append`
+  first.
+- `nomatch h, fun …` inside an anonymous constructor parses as `nomatch` on two
+  discriminants; parenthesize.
+- A machine lemma named `turn` clashes with the `Run.turn` constructor inside
+  `induction … with | turn k v`; the machine one is `turn_w`.
+- `simp` leaves `os (0 + 1)` and `reduce (0 0 0 1 0 0 p)` unreduced inside bounds stated before
+  a case split; state `Φ_le`/`reduce_length` bounds after splitting `j`, on the reduced form.
+
+## Hand proof
+
+Nothing in neon's proof failed. Recast on `F` (rather than the stack), I1/I2 become "images end
+in `0 0 1^j`", the Pop Lemma is a short induction, and Theorem 1's case analysis closes with
+`k` up to 6 in both cases. The bridge (half-tapes to `(L, R)`) went through as planned: the
+turnaround config `A` on `w` with `1 0` to its right, and the stack below as segments
+`0 1^{a+1}` closed by a `0`.

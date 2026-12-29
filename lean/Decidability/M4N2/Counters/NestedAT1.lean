@@ -1,16 +1,96 @@
 import Utmost.Exempt
 import Utmost.Cell
 
+/-!
+# `1LA0LB_0LC0RD_1LA---_0RB1RD`: AT1, decided
+
+A hole of `(4, 2)` (code 3,746,295,269, group AT of `decidability/data/4x2-aside-exempt.tsv`).
+`A`: 0 → 1LA, 1 → 0LB. `B`: 0 → 0LC, 1 → 0RD. `C`: 0 → 1LA, 1 halts. `D`: 0 → 0RB, 1 → 1RD.
+It is the nested counter (`Nested.lean`) with `B 0` writing `0`. The notes are §10 of
+`decidability/targets/4x2-nested-counter.md` and `decidability/docket4x2/nested2/lean-at1-notes.md`.
+
+**The certificate.** As for the nested counter: the closed set is the `A:[0].*` walk on blanks,
+the rank has four levels, and the exempt set is the right frontier `ABCD:.*[0]`. The definitions
+from `machine` to `machine_decided_of_exempt` are the output of
+
+```bash
+utmost rank '1LA0LB_0LC0RD_1LA---_0RB1RD' --sweep --exempt 'ABCD:.*[0]' --lean machine
+```
+
+unchanged.
+
+**The rule.** From the right frontier the machine reaches a turnaround: `A` on the nearest cell of
+the word `w` to its left, with `1 0` to its right and blanks beyond (`K w [0]`, `frontier`). In tape
+order, the next turnaround's word is `F(w)`, where
+
+- `F(v 1 1 0^k) = v 0 0 0 1^k`: the walk in `A` meets `1 1`, and `D` sweeps back;
+- `F(y 0 0 1 0^k) = F(F(y)) 0 0 1^k`: the walk crosses the token `0 0 1` and leaves a marker, and
+  the machine runs on `y` as on a frontier word until it comes back to the marker the second time;
+- `v 1 0 1 0^k` halts, and `0^k`, `1 0^k` and `0 1 0^k` enter the closed set, settling the whole
+  run when they come inside a nested one.
+
+`Run k w o` is the rule as an inductive (the word `zs k ++ w` nearest cell first, `o = none` when
+it settles). It is deterministic (`Run.det`) and total (`run_total`, by the padded value `vN`,
+which falls at every step: `Run.desc`). `Run.machine` is the bridge, by induction on `Run`: the
+nested runs' markers form a stack of segments (`segw`, `ptail`), and each step of the rule is a run
+of the machine from the turnaround, whatever stack lies below.
+
+**Termination.** The proof is Gemini's, from a consult (`consult-neon-at1.md`), recast on `F`. No
+word starts an infinite `F`-chain (`acc_all`). Every image ends in `0 0 1^j` (`Run.shape`); a word
+not ending in `1 0` has its image outside a language `M` (`inM`, `Run.notM`, Sub-lemma 3); the Pop
+Lemma is `Q(F(F(y))) → Q(y)` for `Q x = (x 0 0 1 ∈ M)` (`Run.pop`); four rewrites keep the outcome
+and shorten the word (`acc_c` to `acc_f`, so `acc_reduce`); and on reduced words the potential `Φ`
+(length, a bonus by the last cells, and 2 on `M`, `M 0` and `M 0 0 0 0 0`) never grows (`phi_le`,
+Theorem 1). Along a chain of reduced words `Φ` stays bounded and the padded value falls
+(`acc_of_red`), so the chain ends, and the hole is decided (`decided`).
+-/
+
 namespace Decidability.M4N2.Counters.NestedAT1
 
-/-- `omega` handles implications and negated conjunctions among its facts classically; this
-rewrites them decidably first, keeping the proofs free of `Classical.choice`. -/
-local macro "omega_d" : tactic => `(tactic| (
-  try (apply Decidable.byContradiction; intro)
-  try simp only [Decidable.imp_iff_not_or, not_or, Decidable.not_and_iff_not_or_not,
-    Decidable.not_not, Decidable.not_imp_iff_and_not, not_true_eq_false, not_false_eq_true,
-    and_true, true_and, and_false, false_and, or_true, true_or, or_false, false_or] at *
-  all_goals omega))
+/-- Standard-format TM (4, 2): `1LA0LB_0LC0RD_1LA---_0RB1RD` -/
+def machine : Utmost.TM 4 2 where
+  trans q s := match q.val, s.val with
+  | 0, 0 => .step ⟨1, by omega⟩ .L ⟨0, by omega⟩
+  | 0, 1 => .step ⟨0, by omega⟩ .L ⟨1, by omega⟩
+  | 1, 0 => .step ⟨0, by omega⟩ .L ⟨2, by omega⟩
+  | 1, 1 => .step ⟨0, by omega⟩ .R ⟨3, by omega⟩
+  | 2, 0 => .step ⟨1, by omega⟩ .L ⟨0, by omega⟩
+  | 2, 1 => .halt
+  | 3, 0 => .step ⟨0, by omega⟩ .R ⟨1, by omega⟩
+  | 3, 1 => .step ⟨1, by omega⟩ .R ⟨3, by omega⟩
+  | _, _ => .halt
+
+def machineClosed : Utmost.Mitm :=
+  Utmost.Mitm.ofTables 4 2 4 2
+    [0, 1, 2, 3, 0, 3, 3, 3]
+    [0, 1, 1, 1]
+    0x3330303033f
+
+theorem machineClosed_check : machineClosed.check machine = true := by decide +kernel
+
+/-- The configurations exempted from the rank: `ABCD:.*[0]`. -/
+def machineExempt : Nat → Nat → Nat → Nat → Bool :=
+  Utmost.Mitm.marksOfBits 4 2 2 0x1111111111111111
+
+def machineRank : List Utmost.Level := [
+  .ofPacked 4 2 4 2 1 2 0x1 0x1 0x5555 0x55 0xcc0cccdccc00c080cc00c4d0cc00c000,
+  .ofPacked 4 2 4 2 2 1 0x1 0x1 0xff31f131 0xff99 0xf0f000f0f0f0f0f03030000010000000f06000002000d000b020000010000000,
+  .ofPacked 4 2 4 2 2 2 0x1 0x1 0x8981010101010101 0x62924141 0x12001100000010001100100011001000050000000000000001000000000000000200010000000000040000000000000002000500000000000500000000000000,
+  .ofPacked 4 2 4 2 3 1 0x1 0x1 0x83c1e0f0783c1e0f31 0xa4d269391 0x28140a06000008241028148241209048241028140a06000008241028148241209048241028140a06000008241028148241209048241028140a06000009048028149048209049048]
+
+theorem machineRank_check :
+    Utmost.Rank.check (machineClosed.exempt machineExempt) machineRank machine = true := by decide +kernel
+
+/-- Halting of `machine` from every state and finite tape is decided, by running it until it
+    halts or enters the closed set, given that every configuration of `machineExempt` does one
+    of the two. -/
+theorem machine_decided_of_exempt
+    (hE : ∀ q t, (machineClosed.mark machineExempt).inN q t = true →
+      Utmost.Rank.Reaches machine (Utmost.Rank.settled machineClosed) (.running q t)) :
+    Utmost.MachineDecidedBy machine
+      (Utmost.Rank.decideOfReaches machineClosed machine
+        (Utmost.Rank.reaches_of_check_exempt machineClosed_check machineRank_check hE)) :=
+  Utmost.machineDecidedBy_of_rank_exempt machineClosed_check machineRank_check hE
 
 /-! ## The rule on frontier words
 
@@ -660,5 +740,349 @@ theorem acc_of_red (N : Nat) :
 /-- No frontier word starts an infinite run. -/
 theorem acc_all (w : List Bool) : Acc R w :=
   acc_reduce w (acc_of_red _ _ (reduce w) (reduce_isRed w) (Nat.le_refl _) (Nat.lt_succ_self _))
+
+/-! ## The machine -/
+
+open Utmost
+
+abbrev sA : Fin 4 := 0
+abbrev sB : Fin 4 := 1
+abbrev sC : Fin 4 := 2
+abbrev sD : Fin 4 := 3
+
+/-- The blank. -/
+abbrev O : Fin 2 := 0
+abbrev I : Fin 2 := 1
+
+/-- `k` blanks. -/
+abbrev zeros (k : Nat) : List (Fin 2) := List.replicate k O
+
+/-- `k` ones. -/
+abbrev ones (k : Nat) : List (Fin 2) := List.replicate k I
+
+/-- The head of a half-tape, blank beyond its end. -/
+def hd0 (l : List (Fin 2)) : Fin 2 := l.headD 0
+
+/-- `machine` gets from `c` to `c'`. -/
+abbrev Rch (c c' : Config 4 2) : Prop := Utmost.Reaches machine c c'
+
+theorem rch_trans {a b c : Config 4 2} (h₁ : Rch a b) (h₂ : Rch b c) : Rch a c :=
+  Utmost.Reaches.trans h₁ h₂
+
+theorem rch_run {c c' : Config 4 2} (k : Nat) (h : run machine k c = c') : Rch c c' := ⟨k, h⟩
+
+/-- The decider's stopping set: halted, or in the closed set. -/
+abbrev Settles (c : Config 4 2) : Prop := Rank.Reaches machine (Rank.settled machineClosed) c
+
+theorem settles_of_rch {c c' : Config 4 2} (h : Rch c c') (h' : Settles c') : Settles c :=
+  Rank.reaches_of_reaches h h'
+
+theorem settles_of_halts {c : Config 4 2} (h : Halts machine c) : Settles c :=
+  Rank.reaches_settled_of_halts machineClosed machine c h
+
+theorem ones_snoc (n : Nat) (u : List (Fin 2)) : ones (n + 1) ++ u = ones n ++ I :: u := by
+  induction n with
+  | zero => rfl
+  | succ n ih =>
+    show I :: (ones (n + 1) ++ u) = I :: (ones n ++ I :: u)
+    rw [ih]
+
+/-- `A` on the first cell of `w` (the rest of `w` to its left), `R` to its right. -/
+def Ar (w R : List (Fin 2)) : Config 4 2 := .running sA ⟨w.tail, hd0 w, R⟩
+
+/-- `D` on the first cell of `v` (the rest of `v` to its right), `l` to its left. -/
+def Dc (l v : List (Fin 2)) : Config 4 2 := .running sD ⟨l, hd0 v, v.tail⟩
+
+/-- A cell of a word. -/
+def cell : Bool → Fin 2
+  | true => I
+  | false => O
+
+/-- A word as a half-tape. -/
+abbrev tp (w : List Bool) : List (Fin 2) := w.map cell
+
+/-- A turnaround: `A` on the first cell of `w`, with the marker `1` and then `Z` to its right
+    (`Z` starts with the marker's `0`). -/
+def K (w : List Bool) (Z : List (Fin 2)) : Config 4 2 := Ar (tp w) (I :: Z)
+
+/-- A segment `[a₁, …, a_m]` of neon's stack after the marker: `0 1^{a₁+1} … 0 1^{a_m+1}`; a
+    `0` closes it. -/
+def segw : List Nat → List (Fin 2)
+  | [] => []
+  | a :: s => O :: ones (a + 1) ++ segw s
+
+/-- What popping a segment adds to the word: `0 0 1^a` for each entry. -/
+def ptail : List Nat → List Bool → List Bool
+  | [], w => w
+  | a :: s, w => ptail s (os a ++ false :: false :: w)
+
+theorem tp_os (k : Nat) (w : List Bool) : tp (os k ++ w) = ones k ++ tp w := by
+  simp [tp, List.map_replicate, cell]
+
+theorem tp_zs (k : Nat) (w : List Bool) : tp (zs k ++ w) = zeros k ++ tp w := by
+  simp [tp, List.map_replicate, cell]
+
+/-! ### The walk in `A`
+
+On `0` it writes `1`; on the `1` of `0 0 1` it writes `0`, `B` writes `0` and `C` writes `1`.
+It turns on `1 1`, halts on `1 0 1`, and closes off the far end. -/
+
+theorem walk_a (L R : List (Fin 2)) : Rch (Ar (O :: L) R) (Ar L (I :: R)) :=
+  rch_run 1 (by cases L <;> rfl)
+
+theorem walk_zs (k : Nat) (L : List Bool) (R : List (Fin 2)) :
+    Rch (Ar (tp (zs k ++ L)) R) (Ar (tp L) (ones k ++ R)) := by
+  induction k generalizing R with
+  | zero => exact ⟨0, rfl⟩
+  | succ k ih =>
+    refine rch_trans (walk_a _ R) ?_
+    rw [ones_snoc]
+    exact ih (I :: R)
+
+theorem walk_b (L R : List (Fin 2)) : Rch (Ar (I :: O :: O :: L) R) (Ar L (I :: O :: O :: R)) :=
+  rch_run 3 (by cases L <;> rfl)
+
+/-- The turn: `1 1` under the walk becomes `0 0`, and `D` starts on the second. -/
+theorem turn_w (v R : List (Fin 2)) : Rch (Ar (I :: I :: v) R) (Dc (O :: v) (O :: R)) :=
+  rch_run 2 (by cases v <;> rfl)
+
+/-- `1 0 1` under the walk halts. -/
+theorem halt_w (v R : List (Fin 2)) : Halts machine (Ar (I :: O :: I :: v) R) :=
+  ⟨3, by cases v <;> rfl⟩
+
+/-- `A` on a blank with only blanks to its left is in the closed set. -/
+theorem closed0 (R : List (Fin 2)) : Settles (Ar [] R) := by
+  refine ⟨0, ?_⟩
+  have hwf := Mitm.wellFormed_of_check machineClosed_check
+  obtain ⟨_, hR, _, hdR, _, _⟩ := machineClosed.wellFormed_spec 2 hwf
+  have hr : machineClosed.classR R < 2 := machineClosed.classR_lt hR hdR R
+  have key : ∀ b : Fin 2, machineClosed.nonhalt 0 0 0 b.val = true := by decide +kernel
+  exact key ⟨_, hr⟩
+
+theorem closed1 (R : List (Fin 2)) : Settles (Ar [I] R) :=
+  settles_of_rch (rch_run 3 rfl) (closed0 (I :: O :: O :: R))
+
+theorem closed2 (R : List (Fin 2)) : Settles (Ar [I, O] R) :=
+  settles_of_rch (rch_run 3 rfl) (closed0 (I :: O :: O :: R))
+
+/-! ### The sweep in `D`
+
+`D` skips a `1`; on `0 1` it zeroes the `1` (through `B`) and goes on; on `0 0` it turns
+around: `D 0RB`, `B 0LC`, `C 1LA` write `1 0` and put `A` to their left. -/
+
+theorem sw1 (l v : List (Fin 2)) : Rch (Dc l (I :: v)) (Dc (I :: l) v) :=
+  rch_run 1 (by cases v <;> rfl)
+
+theorem sw0 (l v : List (Fin 2)) : Rch (Dc l (O :: I :: v)) (Dc (O :: O :: l) v) :=
+  rch_run 2 (by cases v <;> rfl)
+
+theorem swOnes (a : Nat) (l X : List (Fin 2)) : Rch (Dc l (ones a ++ X)) (Dc (ones a ++ l) X) := by
+  induction a generalizing l with
+  | zero => exact ⟨0, rfl⟩
+  | succ a ih =>
+    refine rch_trans (sw1 l _) ?_
+    rw [ones_snoc a l]
+    exact ih (I :: l)
+
+theorem swRun (a : Nat) (l X : List (Fin 2)) :
+    Rch (Dc l (O :: ones (a + 1) ++ X)) (Dc (ones a ++ O :: O :: l) X) :=
+  rch_trans (sw0 l (ones a ++ X)) (swOnes a _ X)
+
+theorem swSeg (seg : List Nat) (w : List Bool) (X : List (Fin 2)) :
+    Rch (Dc (tp w) (segw seg ++ X)) (Dc (tp (ptail seg w)) X) := by
+  induction seg generalizing w with
+  | nil => exact ⟨0, rfl⟩
+  | cons a s ih =>
+    rw [segw, List.append_assoc]
+    refine rch_trans (swRun a _ _) ?_
+    have e : ones a ++ O :: O :: tp w = tp (os a ++ false :: false :: w) := by
+      rw [tp_os]; rfl
+    rw [e]
+    exact ih _
+
+/-- The turnaround. -/
+theorem back (l Z : List (Fin 2)) (hZ : hd0 Z = O) :
+    Rch (Dc l (O :: Z)) (Ar l (I :: O :: Z.tail)) := by
+  match Z, hZ with
+  | [], _ => exact rch_run 3 (by cases l <;> rfl)
+  | ⟨0, _⟩ :: Z, _ => exact rch_run 3 (by cases l <;> rfl)
+
+/-- Walking a `0 0 1` token pushes an empty segment and puts the trailing blanks, now ones, in
+    front of the segment below. -/
+theorem walk_tok (k : Nat) (y : List Bool) (seg : List Nat) (Z : List (Fin 2)) :
+    Rch (K (zs k ++ true :: false :: false :: y) (segw seg ++ O :: Z))
+      (K y (segw [] ++ O :: (segw (k :: seg) ++ O :: Z))) := by
+  unfold K
+  refine rch_trans (walk_zs k _ _) ?_
+  refine rch_trans (walk_b (tp y) _) ?_
+  have e : segw [] ++ O :: (segw (k :: seg) ++ O :: Z) = O :: O :: (ones k ++ I :: (segw seg ++ O :: Z)) := by
+    simp only [segw, List.nil_append, List.cons_append, List.append_assoc]
+    rw [ones_snoc]
+  rw [e]
+  exact ⟨0, rfl⟩
+
+/-- The bridge: a run of the rule from `zs k ++ w` is a run of the machine from the
+    turnaround, whatever segment and stack lie below. -/
+theorem Run.machine {k : Nat} {w : List Bool} {o : Option (List Bool)} (h : Run k w o) :
+    ∀ (seg : List Nat) (Z : List (Fin 2)), hd0 Z = O →
+      (o = none → Settles (K (zs k ++ w) (segw seg ++ O :: Z))) ∧
+      (∀ w', o = some w' →
+        Rch (K (zs k ++ w) (segw seg ++ O :: Z)) (K (ptail seg w') (O :: Z.tail))) := by
+  induction h with
+  | zero _ ih => intro seg Z hZ; rw [← zs_succ]; exact ih seg Z hZ
+  | turn k v =>
+    intro seg Z hZ
+    refine ⟨fun h => (nomatch h), fun w' h => ?_⟩
+    cases h
+    unfold K
+    refine rch_trans (walk_zs k _ _) ?_
+    refine rch_trans (turn_w (tp v) _) ?_
+    rw [show O :: (ones k ++ I :: (segw seg ++ O :: Z)) = O :: ones (k + 1) ++ (segw seg ++ O :: Z)
+      by rw [List.cons_append, ones_snoc]]
+    refine rch_trans (swRun k _ _) ?_
+    rw [show ones k ++ O :: O :: O :: tp v = tp (os k ++ false :: false :: false :: v) by
+      rw [tp_os]; rfl]
+    exact rch_trans (swSeg seg _ _) (back _ Z hZ)
+  | @tok k y y₁ y₂ _ _ ih₁ ih₂ =>
+    intro seg Z hZ
+    refine ⟨fun h => (nomatch h), fun w' h => ?_⟩
+    cases h
+    refine rch_trans (walk_tok k y seg Z) ?_
+    exact rch_trans ((ih₁ [] _ rfl).2 y₁ rfl) ((ih₂ (k :: seg) Z hZ).2 y₂ rfl)
+  | @tokS k y _ ih₁ =>
+    intro seg Z _
+    exact ⟨fun _ => settles_of_rch (walk_tok k y seg Z) ((ih₁ [] _ rfl).1 rfl),
+      fun _ h => nomatch h⟩
+  | @tokS' k y y₁ _ _ ih₁ ih₂ =>
+    intro seg Z hZ
+    exact ⟨fun _ => settles_of_rch (walk_tok k y seg Z)
+      (settles_of_rch ((ih₁ [] _ rfl).2 y₁ rfl) ((ih₂ (k :: seg) Z hZ).1 rfl)),
+      fun _ h => nomatch h⟩
+  | halt k v =>
+    intro seg Z _
+    exact ⟨fun _ => settles_of_rch (walk_zs k _ _) (settles_of_halts (halt_w (tp v) _)),
+      fun _ h => nomatch h⟩
+  | close0 k =>
+    intro seg Z _
+    exact ⟨fun _ => settles_of_rch (walk_zs k [] _) (closed0 _), fun _ h => nomatch h⟩
+  | close1 k =>
+    intro seg Z _
+    exact ⟨fun _ => settles_of_rch (walk_zs k [true] _) (closed1 _), fun _ h => nomatch h⟩
+  | close2 k =>
+    intro seg Z _
+    exact ⟨fun _ => settles_of_rch (walk_zs k [true, false] _) (closed2 _),
+      fun _ h => nomatch h⟩
+
+/-- Every turnaround at the right frontier settles. -/
+theorem settles_K (w : List Bool) : Settles (K w [O]) := by
+  have ha := acc_all w
+  induction ha with
+  | intro w _ ih =>
+    obtain ⟨o, h⟩ := run_total w
+    have hm := Run.machine h [] [] rfl
+    cases o with
+    | none => exact hm.1 rfl
+    | some w' => exact settles_of_rch (hm.2 w' rfl) (ih w' h)
+
+theorem exists_tp : ∀ l : List (Fin 2), ∃ w, tp w = l
+  | [] => ⟨[], rfl⟩
+  | x :: l => by
+    obtain ⟨w, hw⟩ := exists_tp l
+    match x with
+    | ⟨0, _⟩ => exact ⟨false :: w, by simp [tp, cell] at hw ⊢; exact hw⟩
+    | ⟨1, _⟩ => exact ⟨true :: w, by simp [tp, cell] at hw ⊢; exact hw⟩
+
+theorem settles_ar (l : List (Fin 2)) : Settles (Ar l [I, O]) := by
+  obtain ⟨w, rfl⟩ := exists_tp l
+  exact settles_K w
+
+/-! ## From the frontier -/
+
+theorem settles_congr {c c' : Config 4 2} (h : Config.Same c c') : Settles c ↔ Settles c' :=
+  Rank.reaches_settled_congr (Mitm.wellFormed_of_check machineClosed_check) machine h
+
+theorem zeros_same (j : Nat) : SameCells (zeros j) [] := sameCells_append_replicate [] j
+
+/-- Every configuration on a blank with only blanks to its right settles: `D 0RB`, `B 0LC`,
+    `C 1LA` (or `A 1LA`, or `C 1LA` alone) reach a turnaround; from `B`, `C` halts on a `1`. -/
+theorem frontier (q : Fin 4) (l : List (Fin 2)) (j : Nat) :
+    Settles (.running q ⟨l, O, zeros j⟩) := by
+  have h1 : SameCells (zeros j) [O] := (zeros_same j).trans (zeros_same 1).symm
+  match q with
+  | ⟨0, _⟩ =>
+    refine (settles_congr (c := .running sA ⟨l, O, zeros j⟩) (c' := .running sA ⟨l, O, [O]⟩) ⟨rfl, rfl, SameCells.refl _, h1⟩).2 ?_
+    exact settles_of_rch (rch_run 1 (by cases l <;> rfl)) (settles_ar l)
+  | ⟨1, _⟩ =>
+    refine (settles_congr (c := .running sB ⟨l, O, zeros j⟩) (c' := .running sB ⟨l, O, []⟩) ⟨rfl, rfl, SameCells.refl _,
+      zeros_same j⟩).2 ?_
+    match l with
+    | [] => exact settles_of_rch (rch_run 2 rfl) (settles_ar [])
+    | ⟨1, _⟩ :: l => exact settles_of_halts ⟨2, rfl⟩
+    | ⟨0, _⟩ :: l => exact settles_of_rch (rch_run 2 (by cases l <;> rfl)) (settles_ar l)
+  | ⟨2, _⟩ =>
+    refine (settles_congr (c := .running sC ⟨l, O, zeros j⟩) (c' := .running sC ⟨l, O, [O]⟩) ⟨rfl, rfl, SameCells.refl _, h1⟩).2 ?_
+    exact settles_of_rch (rch_run 1 (by cases l <;> rfl)) (settles_ar l)
+  | ⟨3, _⟩ =>
+    refine (settles_congr (c := .running sD ⟨l, O, zeros j⟩) (c' := .running sD ⟨l, O, []⟩) ⟨rfl, rfl, SameCells.refl _,
+      zeros_same j⟩).2 ?_
+    exact settles_of_rch (rch_run 3 (by cases l <;> rfl)) (settles_ar l)
+
+/-! ## The decider -/
+
+/-- The right half-tapes of class 0 are the blank ones. -/
+theorem blank_of_classR : ∀ R : List (Fin 2), machineClosed.classR R = 0 → R = zeros R.length
+  | [], _ => rfl
+  | x :: R, h => by
+    have hwf := Mitm.wellFormed_of_check machineClosed_check
+    obtain ⟨_, hR, _, hdR, _, _⟩ := machineClosed.wellFormed_spec 2 hwf
+    have hr : machineClosed.classR R < 2 := machineClosed.classR_lt hR hdR R
+    have key : ∀ (b : Fin 2) (x : Fin 2), machineClosed.dR b.val x.val = 0 → b.val = 0 ∧ x = O := by
+      decide +kernel
+    obtain ⟨hb, hx⟩ := key ⟨_, hr⟩ x h
+    subst hx
+    exact congrArg (O :: ·) (blank_of_classR R hb)
+
+/-- The classes `machineExempt` marks: a blank under the head, the right half-tape of
+    class 0. -/
+theorem machineExempt_spec : ∀ (a : Fin 4) (q : Fin 4) (s : Fin 2) (b : Fin 2),
+    machineExempt a.val q.val s.val b.val = true → s = O ∧ b.val = 0 := by
+  decide +kernel
+
+/-- Every configuration in a class of `machineExempt` halts or enters the closed set. -/
+theorem exempt_settles (q : Fin 4) (t : Tape 2)
+    (hin : (machineClosed.mark machineExempt).inN q t = true) :
+    Rank.Reaches machine (Rank.settled machineClosed) (.running q t) := by
+  rw [Mitm.mark_inN] at hin
+  have hwf := Mitm.wellFormed_of_check machineClosed_check
+  obtain ⟨hL, hR, hdL, hdR, _, _⟩ := machineClosed.wellFormed_spec 2 hwf
+  have hl : machineClosed.classL t.left < 4 := machineClosed.classL_lt hL hdL t.left
+  have hr : machineClosed.classR t.right < 2 := machineClosed.classR_lt hR hdR t.right
+  obtain ⟨hs, hb⟩ := machineExempt_spec ⟨_, hl⟩ q t.head ⟨_, hr⟩ hin
+  cases t with
+  | mk l hd r =>
+    have hs' : hd = O := hs
+    subst hs'
+    have e : (⟨l, O, r⟩ : Tape 2) = ⟨l, O, zeros r.length⟩ :=
+      congrArg (Tape.mk l O) (blank_of_classR r hb)
+    rw [e]
+    exact frontier q l r.length
+
+/-- `machine` is the table of code 3,746,295,269, the hole's code in
+    `decidability/data/4x2-holes.tsv`. -/
+theorem code_eq : machine.code = 3746295269 := by decide +kernel
+
+/-- Run `machine` until it halts or enters the closed set. -/
+def decider : Fin 4 → Tape 2 → Bool :=
+  Rank.decideOfReaches machineClosed machine
+    (Rank.reaches_of_check_exempt machineClosed_check machineRank_check exempt_settles)
+
+/-- `1LA0LB_0LC0RD_1LA---_0RB1RD` halts from a configuration exactly when `decider` says so. -/
+theorem decided_table : MachineDecidedBy machine decider :=
+  machine_decided_of_exempt exempt_settles
+
+/-- The same theorem for the machine of the hole's code. -/
+theorem decided : MachineDecidedBy (TM.ofCode 4 2 3746295269) decider := by
+  rw [← code_eq, TM.ofCode_code]
+  exact decided_table
 
 end Decidability.M4N2.Counters.NestedAT1
