@@ -658,14 +658,27 @@ Logs: [`decidability/targets/4x2-structure.md`](../decidability/targets/4x2-stru
   other periods). Descent over windows or the bounce lane's stretch
   automata, and `--refine` by the processed language, all leave a cycle or
   40 to 55 transitions.
+- **Bouncers by stretches** ([`4x2-bounce.md`](../decidability/targets/4x2-bounce.md)):
+  four closed, `1LB---_1RC0LB_1LD0RB_0LA0LC` (a clean `(10)^k` bouncer),
+  `---0LB_1LC1RD_1RD0LA_1RB0RB`, `0LB---_0RC1LC_1RD0LA_1LC0RB` and
+  `---0LB_1RC1LC_1RD0LA_1LC0RB`, by ordinary sweep ranks over side automata
+  that read each half-tape in alternating stretches (the last cell, the
+  stretch's length exact to 3 then its parity, and whether a wall of two
+  equal neighbours lies further out), fed through `UTMOST_RANK_SIDES`
+  (`bdom.py`; `lake build BounceBatch`, 56 jobs, 230 s on the Mac; `propext`,
+  `Quot.sound`): **104** once folded in (N 38, AT 40, A 15, T 11). The main
+  example `0LB---_0LC0RD_1LD1LB_1RB1LA` reads as domains of `1010…`: the
+  right sweep flips each domain it crosses and tunnels through odd ones, the
+  left sweep only reads, and one left-end turn makes two new walls (148 of
+  about 13,000 events), so a walls measure has to tolerate them; it is open.
 - **Next steps:**
-  1. Settle the holes (282 in the class theorem, 108 once the 174 of the
+  1. Settle the holes (282 in the class theorem, 104 once the 178 of the
      refine, counted-run, tail, growth, escape, everywhere, sweep, counter,
-     tail-c, span, defect, walk-A, repeat and halters batches and the three
-     restored-search ranks are folded in): the rounds and the bouncers
-     whose walk step converts a whole run (a top-run component, a
-     shift-rule family), hidden gliders, the sides whose visits never end,
-     and the holes in neither group.
+     tail-c, span, defect, walk-A, repeat, halters and bounce batches and the
+     three restored-search ranks are folded in). On 68 of them a rank goes
+     through once a frontier is exempt (`4x2-aside-exempt.tsv`,
+     `4x2-nt-exempt.tsv`), so what is missing there is `hE`, the frontier
+     visited finitely often; 13 N holes have no closed set yet.
   2. `Classical.choice`: done. `Enum.decided_of_covered`,
      `checkRoutes_sound`, `routes_sound`, `kind_sound`, the emitted `(3, 2)`
      proof (`M3N2.ByCore.decidedBy`), every family's `decided` and every
