@@ -370,3 +370,74 @@ evtc has 104 patterns (`C:.*0[0]`, `C:.*1[1]1`, `D:.*00[0]`, ...). The
 transient crawls left and then right, rewriting into `(1100)^k`, `1^k` and
 `(01)^k`. Leftovers number 733 with both frontiers exempt, over many right
 states (`A:11000[0]1101 -> B`). Too spread out for a one-word exemption.
+
+## T14 `0LB---_0RC0LC_1LA0RD_0RB1RD` (A): drifting bouncers; a learnt set ranks with the right frontier exempt [ran]
+
+The exempt audit over evtc fails at `D:11110[0]`. From there the run is a
+bouncer that drifts right. Its body `(1000)^k` (or `(0001)^k`) grows. A
+head block of about ten cells cycles through `1^6`, `11 0^4 11` and
+`11 0^8 1` as the left end advances 4 cells every three sweeps, and the
+right end advances 8. Records grow quadratically (39 at 605, 79 at 2,047,
+111 at 3,941).
+
+`utmost rank`'s own learnt set (patched-2, 18x50) holds that bouncer.
+Over it, **the right frontier exempt alone ranks**: `--sweep`, 16 levels,
+0.95 s, with every exempt start up to span 6 halting or entering the set
+(both frontiers: 14 levels, 0.79 s). Neither frontier alone, nor none, ranks
+(left 9 levels, none 11 levels, about 5 s each).
+
+That is the hE group's standard, the same span-6 audit as
+`4x2-noclosed-exempt.tsv`. T14 was marked `noclosed` in
+`4x2-aside-exempt.tsv` (evtc only) and never tried over a learnt set. The
+caveat is span 7. At span 7 or 8 no candidate set settles every start,
+and the survey shows why. `A:110110[0]` (span 7) runs a second bouncer:
+the `(0001)^k` body eats into a `(0011)^j` region on its right
+(`0^200 1^6 (0001)^66 00[0] (0011)^32`), and `A: 1^6 [0]` leaves
+`(1100)^35` behind. The learnt set lacks that one. A run that never
+enters the set has to cross the exempt frontier infinitely often, so with
+this set hE is false as it stands.
+
+The fix is a closed set holding both bouncers. `noclosed/bclosed.py`
+(blocks `0001 1000 0011 1001 1100 0110`, span-7 seeds, 1,573 patterns)
+does not close, and `complete.py` is running on it [open]. If it closes,
+the right-exempt rank should follow. T14 then sits in the hE group with a
+two-bouncer closed set. Promising.
+
+## T15 `0LB---_1RC0LC_0RD0LA_1LA0RC` (A): a binary counter growing left [ran]
+
+From `B:1[0]`, an engine of about four cells at the right end drives a
+binary counter that grows left. The body is `(01)^k 001`, and records
+come at 7, 15, 47, 113, 247, 517, 1,056 (doubling, one digit pair per
+record). The learnt set (patched-5, 117x69) holds the counter and passes
+the span-6 audit. But the rank with both frontiers exempt leaves 7,487
+after 43 levels (40 s). The leftovers are spread over garbage tapes:
+`C0R`, `A0L` and `B1L` at left `1110000`, `110010`, right `0011001` and so
+on. A counter wants digit values, as T10 does. This is the h6 and
+bincounter lanes' kind of machine: an `(01)`-pair binary counter.
+
+## T23 `1LB---_1LC0RC_0RD0LA_0RC1RB` and T22 `1LB---_1LC0RC_0RD0LA_0RB1RB` (N, T): garbage-eating zigzags [read, ran]
+
+T23 is `4x2-noclosed.md` §7. Its learnt set (16x5 or 17x5) passes the
+audit. The sweep leaves 36 to 40 under every variant tried there, and 87
+`B1R` plus 68 `D0R` here with both frontiers exempt (17 levels, 20 s).
+What a rank lacks is a garbage measure that the sweeps leave alone. The
+zigzag `A:1^a[0]0^b1 -> ... -> A:1^(a-1)[0]0^(b+1)1` eats a run of 1s
+one cell every three steps, and `3·(1s left) + head + (1s right)` falls on
+it but rises on the right sweep over `110`. The non-halting run is the
+bouncer `C: (010)^k 0[1] (110)^j 1` (T22's survey shows the same body).
+T22 differs only at `D0` (`0RB` for `0RC`); its leftovers number 78 with
+both frontiers exempt (learnt set). The same family, and one measure
+would serve both.
+
+## T13 `0LB---_0LC0RD_1LD1LB_1RB1LA` (N): the clean `(10)^k` bouncer [read]
+
+`4x2-bounce.md` §1, §7, `4x2-guess.md` and `4x2-bouncers.md` §5 cover it.
+The learnt set (44x6) settles every start up to span 9. The right sweep
+complements the alternating stretch it crosses. Walls, meaning adjacent
+equal cells, are eaten about one a bounce. A wall count plus a radius-1
+potential is non-increasing at every interior step: the first LP level,
+strict on 1,432 of 3,166. Below it nothing is found. The 1,734 leftovers
+are left sweeps over `(10)*`, the four-step zigzag `A0 B0 C0 D1`, and
+short garbage. Token sides leave 989 or more (movers2), 304 here with the
+learnt set and both frontiers exempt. The bounce-as-a-step Lean family
+(`4x2-bounce.md` §2, §7) is the direct route, and it isn't started.
