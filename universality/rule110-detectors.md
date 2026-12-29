@@ -197,4 +197,10 @@ is wide on the very first quiet row, not deep in the battery.
   of the first quiet row. That is more than the Mac's share tonight, and
   jobe was at load 58 on 24 cores at 01:10. Command:
   `detsearch2 battery_44_0011.txt 8 "............_............_............_...0LD......"`.
+- **`D1 = 0LD` [ran on jobe, 2026-12-29].** The same command at nice 12 on
+  8 threads: 21,204,014,286 nodes, **0 leaves, 0 candidates**, in 678 s
+  (`~/scratch/utmost-det44/out.txt`). With the `D1 = 1LD` runs above and the
+  hand argument that `D1 ∈ {0LD, 1LD}`, **no `(4, 4)` table with the extra
+  symbol a `1` cell detects `eventD`** with `R110F`'s pass, so `(4, 4)` is
+  closed both ways (`vals 0010` is in `rule110-engine.md`).
 

@@ -423,7 +423,20 @@ a halt would need one more entry.
   - Every layout breaks at supply. Cook's layout needs a stationary program
     source, and the one gun known walks at −20/77. A trailing gun lights the
     wall in a pattern no `C` plugs.
-  - The cheapest open piece is a single-`A` source, or a converter to one.
+  - The cheapest open piece is a single-`A` source, or a converter to one
+    ([`rule110-source.md`](../universality/rule110-source.md)).
+    - A parked `C2` plugs a train of `A`s exactly when the train is in
+      class 0 or 4 of six (`2dt − 3dx mod 84`), and a periodic stream plugs
+      exactly when every cyclic pair of its gaps lies in a fixed table.
+    - A converter eating `n` five-`A` objects and emitting `m` single `A`s
+      per period has `n ≡ 3m (mod 7)`. So one `A` per period is never
+      pluggable. The pluggable necklaces sit at `n` = 2, 6, 9, 13 and 23.
+    - Every converter found (15,000 random junk seeds) emits a stream in the
+      wrong class. The closest is T3 at `n = 23`, which has the target's
+      counts but the wrong order. Plugs by junk leak once their stages
+      separate.
+    - A SAT encoding of exact converters finds `E3` in 1.2 s. At `n = 2` it
+      rules out `a ≤ 10`; `11 ≤ a ≤ 31` is unresolved at its budget.
   - **Cook's gun can carry a finite program for ever, but only as a
     period-2 stream**
     ([`rule110-program.md`](../universality/rule110-program.md)).
@@ -449,8 +462,10 @@ a halt would need one more entry.
     trailing run, and `eventD`'s read needs one to.
   - With `R110F`'s pass fixed, nothing fits at `(4, 3)`, `(5, 3)` or
     `(3, 5)`, nor at `(4, 4)` with the extra symbol a `0` cell.
-  - At `(4, 4)` with the extra symbol a `1` cell, `D1 = 1LD` is closed and
-    `D1 = 0LD` is open (a 1–2 CPU-hour search).
+  - Nor at `(4, 4)` with the extra symbol a `1` cell: `D1` is `0LD` or
+    `1LD` by hand, and both searches are empty (the `0LD` one, 21.2G nodes,
+    on jobe; [`rule110-detectors.md`](../universality/rule110-detectors.md)
+    §2). So `(4, 4)` has no `eventD` detector with `R110F`'s pass.
 
 ### Routes tried and retired
 
