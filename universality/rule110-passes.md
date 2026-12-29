@@ -34,7 +34,8 @@ be counted.
    every form of the event needs. A pass that reads the wall first is the
    4-state one: 14 of `(5, 3)`'s 15 entries for the simulation alone.
    Nothing reaches the left end. A non-computing sweep needs a rightward
-   non-pass state, which none of the cells has spare.
+   non-pass state: `(4, 4)` and `(3, 5)` have none spare, and `(5, 3)`'s one
+   spare state is then a one-state automaton, which reads nothing.
 3. **Marks (§1.3, [ran]).** `(4, 4)` with the fourth symbol a persistent
    mark (the pass reads it mid-row, outside `detsearch`'s architecture):
    `decor.py` 3,456 tables, `decor2.py` 103,680 with routing at the wall,
