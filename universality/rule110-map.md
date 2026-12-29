@@ -32,7 +32,7 @@ Where a mark cites a sibling note, the status is that note's.
   - The front's converters aren't gates: a left-mover reaching `E3` kills
     it (24 of 24 in crossing classes).
   - No single catalog glider (1,074,336 runs) and no far-apart pair
-    (660,000 runs) is a powered reflector on any periodic `A` word of up to
+    (652,992 runs) is a powered reflector on any periodic `A` word of up to
     4 increments (pairs: up to 2), in the clean model.
   - `Ebar`s lock only onto an engine within `η_max / (15 P_t)` of `E`
     speed, and of the known engines only Cook's gun is that close.
@@ -91,7 +91,8 @@ them is an engine.
 ## 2. Three facts the map turns on
 
 **2.1 Valves [ran, two-glider catalog (wall lane §3); hand].** `A` and `D`
-each have exactly one collision with a `C`, and it destroys the `C`, so
+each have exactly one collision with a `C`, and neither comes out the
+other side (an `A` ratchets the `C` down a step, a `D` destroys it), so
 nothing that moves right crosses a stationary `C`. `A`s cross no `E`-speed
 glider except `Ebar`, in 12 of 18 placements: `E4`, `E3` and `F` are
 converted (`A + E4 → Ebar/E3`, `A + E3 → Ebar A`, `A + F → Ebar`), and `E1`,
@@ -218,7 +219,7 @@ than power.**
 **Full: no.**
 - The clean glider calculus is a signal machine with collision rules, and
   such machines reach universality from finite configurations through
-  bouncing reflectors (Durand-Lose).
+  bouncing reflectors (Durand-Lose, as cited in the program lane).
 - Rule 110 has unbounded glider families (`E^n`, `G^n`) and at least one
   bound state outside the clean model (the gun).
 - Nothing here rules out another bound state.
@@ -388,7 +389,7 @@ lit front.
   model [ran]** (`map/emitters2.py`; 4 s and 57 s). Every ordered pair of
   single-object starts, the second at every offset mod 14 (the cascade
   rejects the ether-inconsistent ones as `bad: no class`), on every
-  periodic `A` word of 1 or 2 increments: 87,754 and 572,238 consistent
+  periodic `A` word of 1 or 2 increments: 86,754 and 566,238 consistent
   runs. None grows. 19 and 508 outlast 3,000 `A`s; rerun to 300,000, every
   one of them is a 4-object cycle of exactly 4,096 `A`s that lets one `A`
   through: four receiver loops in tandem, each an 8-to-1 divider (single
