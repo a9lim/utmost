@@ -175,3 +175,11 @@ left to the holes lanes. Scripts in `decidability/collatz-below/`. Marks:
   broader. `schain.c` has it as `HALTK=K` (for n ≤ K the budget covers
   the whole run to the halt). Running on jobe: five-state cores under
   HALTK = 4 and 8.
+- Five-state D cores (lone marker, head `v + OFFSET` to its right)
+  [ran, jobe]: OFFSET 0: 2,290 cores, 257 with an unread entry; OFFSET
+  +1: 4,430, 481. Extended to six states with the halt: nothing; without
+  it: nothing either. So the `(4, 3)`'s shape has no two-symbol
+  simulator with a core of five states or fewer.
+- `segcheck.c` [ran]: M1, M2, M3 checked segment by segment for every
+  n = 2 … 3000 (S(n) reaches an allowed S form; 5.6–9.0 × 10^9 steps):
+  no failure.
