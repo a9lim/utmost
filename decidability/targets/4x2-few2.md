@@ -66,3 +66,27 @@ N2-shaped target: a fixed number of rounds. #15's right visit map is only the tr
 `B:.*1[0]`: `1 1 0 u -> u` in 3 steps (B keeps a cell, C and A erase two 1s); every other
 case settles without coming back to `B:.*1[0]`.
 
+### 4. #15: with run-length sides the right frontier needs no exemption [ran]
+
+`runsides.py --L 0=3.2,1=0.1 --R 0=1.1,1=3.2 --exempt 'C:[0]100.*' -- ---0LB_0LC1LC_1RD0LA_1RC0RD`
+ranks: 7 levels, 0.11 s. Over evtc's sides `C:[0]100.*` alone leaves 4 transitions, and
+`B:.*1[0]` alone leaves 16 under either. So for #15, `hE` is the left frontier only: `C` on a
+blank at the left end with `1 0 0 r` to its right. Narrower left patterns under the same sides
+(`C:[0]1000.*`, `C:[0]1001.*`, `C:[0]10000.*`, `C:[0]10001.*`, `C:[0]10010.*`,
+`C:[0]10011.*`) each leave 10 to 17.
+
+**#15 read through `C` [hand, ran].** Every move of #15 passes through `C`, and two macro
+moves cover all of it (checked against the machine on 20,000 random configurations,
+`val15.py`). In tape order, head in brackets:
+
+- `R_a`: `[0] 1^a 0 y` -> `1 0^a 1 [y]` (`C0`, then `D` erases the run of 1s and writes a 1
+  at the 0 after it); if everything after the run is blank, the closed `C:.*[0]`/`D:.*[0]`.
+- `L`: `w z 1 [1]` -> `[w] z 0 0` (`C1`, `A1`, `B` keeps `z`); `0 [1]` and a blank there halt.
+
+From the left frontier `C:[0]100.*` the walk is `R_1` to `1 0 1 [0] r`, then R-moves run
+right into `r` and L-moves come back in steps of 3. A bouncer appears in 0-seas: `[0] 0 0 0 1
+0^k` takes `R_0 R_0 L L` to move two cells left with `k` two larger (12 machine steps), and at
+the left end it is the closed `C:[0]0001.*`. Returns to `C:[0]100.*` from it: at most 2 over
+every word of 20 cells; the commonest is `100 0001101010 u -> 100 1001001001000 u` (24-33
+steps, the frontier three cells left).
+
