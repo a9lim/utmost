@@ -142,7 +142,9 @@ on each side at 20 s; `0=4.2,1=3.2`, `0=2.1,1=3.1`, `0=3.1,1=2.1`, `0=5.2,1=1.1`
 `0=2.3,1=2.1`, `0=3.3,1=3.2`, `0=1.1,1=3.3`, `0=3.6,1=2.2`, `0=2.1,1=3.6`) on #5, #9 and #11,
 whose passes stride in threes. Then reading-led tries: #5 with right sides that parse 0-runs
 exactly to 4-6 and then mod 3 or 6 (what its potential reads), #11 likewise, and #12 with
-`runsk.py` (this directory: sides that remember the last k runs, k = 2, 3). About 640 tries in
-all; **none ranks**. Nearest misses: #5 and #11 at 18 transitions left, #9 at 23, #12 at 72,
+`runsk.py` (this directory: sides that remember the last k runs, k = 2, 3), and #9 with sides
+that parse its 3-cell tokens. 653 tries in all (`../docket4x2/few/sides-tries.tsv`, one row
+each); **none ranks**. This build of `utmost` takes `--closed @FILE` and every row carries
+the tool's own reason, so none of them is main's stale-build false negative. Nearest misses: #5 and #11 at 18 transitions left, #9 at 23, #12 at 72,
 #1 and #4 above 100 (many of theirs ran out of time). On #5 the count hardly moves with the
 left side, and finer sides (k = 2) leave more, not fewer.
