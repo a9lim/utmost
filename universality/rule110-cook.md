@@ -273,3 +273,8 @@ scan]**:
   invisibles travel left forever and displace the ossifiers they cross.
   Ether insertions (±14n cells, n = −4..3) into `L` or the `K` after it
   don't fix the empty-appendant defect. **[ran]**
+- 2026-12-28: spot-checked the literature verdict myself on esolangs W110
+  (fetched, read): it says Rule 110 is not known to be Turing-complete from
+  a finitely initialized pattern, and that Cook's construction needs two
+  different infinitely repeating patterns. Ollinger's survey and Smith's
+  FOM post are still only as reported by the Gemini scan. **[read]**
