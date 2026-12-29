@@ -118,3 +118,74 @@ chunk invalidated. Rows: `data/4x2-tailc-pass.tsv`; theorems:
 MB), 54 s wall, 117 CPU-s, peak resident 10.3 GB, the slowest part 53 s.
 `#print axioms` on `Generated.ExtentTailC.Part<p>.t<i>_decided`, all three:
 `[propext, Quot.sound]`.
+
+Main's hole list moved meanwhile (138 left, the bouncers lane's
+`SweepBatch`): `0LB---_1LC0LB_1RD0LA_0RC0RD` is among the 33 it closed, so
+two of the three are new. The rank sweep (`bsweep.py`, all 210 holes on
+jobe, patterns `-`, `A:.*1[0]1.*`, two-cell windows) has already been tried
+on every side of this slice; not rerun here.
+
+### 4. Where the exhaustive tails give no DFA, or one Extent cannot close [ran]
+
+`nfast.py` (scratch): Nerode rows by walking the extensions on top that
+stay in the set (the row is closed under dropping top cells), 80 times
+faster than enumerating all `2^(d+1)` of them, so d up to L - 8 is cheap.
+
+- No DFA with the exact counts at any d: `---0LB_1RC0LD_1RB0RC_0LC1LA` L
+  (L = 44, d to 34), `---1LB_1LC1RD_1LD0LB_1LA0RB` R (L = 46),
+  `1LA0LB_0LC---_0RD0RA_1RC0RC` L (L = 40, group T),
+  `1LA0LB_1LC0RD_0LA---_0RB1RD` R, `0LB---_1LC0RD_1RD0LD_1LA0RB` R
+  (L = 28, 30, d to 20). On the first, the tails are a deep part `D`
+  from a sparse set, then any 5 cells on top: `D` is `1111` followed by
+  tokens like `011` and `1111` in orders that are not free (at 11 cells
+  `1111 011 1111` but not `1111 1111 011`), 1 to 119 of them a length
+  up to 35, like the representations a counter passes through.
+- A DFA with the exact counts, and Extent's table not closed ("a visit on
+  a tail leaves a word that is not one"): `0LA0LB_1LA0RC_1RD---_1RB0RD` R
+  (47 classes, d = 19, L = 44) and `1LB---_1LC0RC_0RD0LA_0RB1RB` R (group
+  T, 21 classes, d = 15, L = 28), at K = 3, 5 and 7 (K = 9 times out at
+  60 s). The second DFA is closed for real: 900 visits from 300 random
+  words of its language of 15 to 30 cells all leave words of it
+  (`realclosed.py`). So it is the table that loses it: at K = 5 the key
+  `C:0110|17` has outcomes in seven classes, most of them dead. A later
+  sub-visit is evaluated on every word its abstract word describes, not
+  only on those the earlier sub-visit leaves, and the cell written on top
+  of such a word makes a non-tail. More K did not help (K = 7, sim 5:
+  still not closed, 97 s).
+
+### 5. Category a: the last side wants a measure that only must not rise [ran, hand]
+
+`---0LB_1LC0LC_1LA0RD_1RD1RC` R: the exhaustive tails at L = 20 (266,079
+words) give the same 5-class DFA at d = 2 as tailcert's sample, so the
+classes were never its problem. Extent, ExtentEsc and ExtentLex (weights
+1s, 0s, ext; K = 3 to 7, sim = K) all fail with "a call cycle without net
+descent" or the weight rising on a cycle. `chain.py` (scratch) lists, for
+visits from D on words whose top is `0 0 1` (top first), the nested
+sub-visits from D on words of the same shape: chains of 1 to 6, one cell
+deeper each, the word below mostly a cell shorter each time and now and
+then the same length (growth 1 before the call), the case the table cannot
+tell apart from the pushing word `001 (10111)^k`, where the chain never
+ends.
+
+`rep.py` (scratch): Extent's V' with every call edge asked only not to
+raise the measure (`pot f + G * B <= pot k + B` in place of `<`, the exact
+case likewise). With the 5-class DFA this **passes at K = 3, sim 3** (and
+K = 5, 7). It would be sound with a decider that also stops at a nested
+repeat (a sub-visit from `(q, W)` opened inside an open visit from
+`(q, W)`, `W` the whole word below), by this argument [hand]:
+
+- an infinite visit has an infinite chain of nested open sub-visits (each
+  cell's process is finite, `procOK`), each on a tail key that V' covers;
+- along it (stratum, `ext W * B + pot`) never rises, so it is constant from
+  some point on, and then `ext W` is bounded: finitely many `(q, W)`, so
+  two in the chain are equal, a nested repeat;
+- a nested repeat never comes back and never halts (the inner visit is the
+  outer one again, started later and finishing first).
+
+In Lean the induction would carry the chain since the last strict descent
+and fall on (stratum, measure, the pairs `(q, W)` of bounded extent not yet
+in the chain). What it costs: `decideByStop` takes a stop test on one
+configuration, and a nested repeat is a property of the run's history (the
+words below the open visits when they opened), so the decider needs a test
+on run prefixes and every `cell_gen`-style lemma a third outcome. Not built.
+[open]
