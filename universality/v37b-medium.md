@@ -210,3 +210,96 @@ decidable). In coordinates `w = x − A(x)` a corner moves by
 a kicked shear. This is the one size where lead 2 of the brief (a signal
 machine, with a collision as the halt) is not ruled out by the free-gas
 argument.
+
+**[ran]** `mean2.py`, `mean2_search.py`, `mean2_walls.py`. Every word of up
+to 5 groups (`a ≤ 2`, every tail and start) on each of the 43 programs of
+period 4 and mean 2, 60 generations: 9 programs have runs that grow
+(`0 0 0 8`, `0 0 4 4`, `0 1 2 5`, `0 1 6 1`, `0 4 0 4`, `0 5 2 1`,
+`1 1 3 3`, `1 2 1 4`, `2 2 2 2`), linearly, to lengths 244 to 484, and in
+each the number of places where no period up to 8 continues is the same at
+generation 30 and 60 (15 to 46): a few periodic domains with walls between
+them, sliding apart (`mean2.py show 1,3,3,1 0,0 1 30 0` draws one). Random
+words of 8 to 40 groups survive 300 generations on none of 40 programs of
+period 4 (400 tries each). So the small runs are domain walls in a shear, and
+nothing complex turned up; I did not get as far as collisions of walls.
+
+On `q ≡ 2` the system is exactly a shear: holes (`a = 0`) and doubles
+(`a = 2`) are conserved, a particle's speed is its own (`+1` for a hole, `0`
+for a double) plus the charge (holes less doubles) to its left, so two
+holes separate, a hole and a double keep their distance, and two doubles
+with no charge between close at speed 1 and halt on meeting. That is
+decidable by counting. A program of mean 2 that isn't constant kicks the
+speeds by phase (`w' = w + e(x) + c`): the continuum limit is the inviscid
+Burgers equation with a periodic force, `∂w/∂t + w ∂w/∂x = e(x)`, whose
+shocks are `V37b`'s merges (halts, or doubles kept by a large entry) and whose
+rarefactions are blocks of holes. Forced Burgers flows settle onto a few
+shocks per period in the continuum; whether the discrete, injective version
+can keep making walls is what a signal-machine construction would need.
+**[open]**
+
+## 6. The same test on the four `(7, 3)` systems **[hand, ran]**
+
+`N0`, `M1`, `N1`, `M0` (`7x3-variants.md` section 1) have the same shape: a
+bit read at run `k` emits a word fixed by `(bit, k)`, so the only thing a
+bit's descendants learn from outside is the phase, the place of the
+emission mod `P`. For `N1` the emission of bit `n` starts at
+`|w| + 2F(n) − Z(n)` (`F` the runs read so far, `Z` the non-markers read
+so far), and the non-markers before a child are `Z(|w|) + F(n) − Z(n)` plus
+a part of the emission; `N0`, `M0`, `M1` likewise with their lengths. When
+`P | σ`, `F(n) mod P` is a function of `n mod P`, so the state
+(place mod `P`, `Z` mod `P`, bit) determines the children's states, with no
+left context at all (no `(7, 3)` emission depends on a neighbour). So with
+`P | σ` each of the four systems is a D0L system on at most `2P²` states,
+and whether a halting state is reachable is decidable.
+
+`scripts/v37b/inherit73.py`, 20 runs of 40,000 bits each, programs without
+a dead run so that runs last:
+
+| system | program | `P \| σ` | conflicts / parents |
+|---|---|---|---|
+| `N1` | `1 3 1 3`, `2 2 1 3` | yes | 0 / 224,430 each |
+| `N1` | `1 1 1 1 2 2 3 5` | yes | 0 / 224,431 |
+| `N0` | `1 3 1 3` | yes | 0 / 292,626 |
+| `M0` | `2 2 1 3` | yes | 0 / 234,109 |
+| `N1` | `1 2 1 2`, `1 2 2`, `2 1 1 1 2` | no | 50, 67, 80 percent |
+| `N0`, `M0` | `1 2 2`, `1 2 1 2` | no | 67, 50 percent |
+
+At `(7, 3)` the command string is `P + σ = 2^e` long, so `P | σ` means `P` a
+power of two. **Every `(7, 3)` program of the four systems whose period is a
+power of two is decidable**, and so is every `V37b` program whose period is
+a power of two and whose mean is not 2 (with the window caveat of section 3
+when an entry is 0 or 1), and every `V37b` program at `λ = 3, 7, 15, …`.
+
+## 7. Where this leaves `(7, 3)` and `(3, 7)`
+
+The brief's three leads, as they stand:
+
+1. **Programs with an entry 0 or 1** at registers of 64. `P = 8, σ = 48`
+   and `P = 12, σ = 40` are finite-carry sizes (sections 3 and 6); the
+   window closes on every surviving program tried. `P = 6, σ = 52` is not;
+   there, and at `P = 5, σ = 22`, `P = 7, σ = 18`, `P = 9, σ = 46`,
+   `P = 10, σ = 44`, `P = 12, σ = 104`, the coset scan of
+   `reversible.md` (`coset_small.py`, seeds up to 6 letters, depth 7) finds
+   no hit on any of 2,200 random programs with an entry `≤ 1`; on 600 at
+   `P = 6, σ = 52` without that condition it finds 256 programs whose
+   garbage survives every phase and 3 with a proper coset, all three with
+   every entry `≥ 2` (the immortal sector). **[ran]**
+2. **The never-halting medium as a computer.** In every expanding size the
+   medium is a free gas over its background (section 2): units are carried
+   along `D`, never multiply, and approach each other only along stretches
+   where every `b` is 1. A collision timed to the end of a computation needs
+   two units held together for the whole computation, which only mean 2
+   allows. **[hand, ran; dead except at mean 2]**
+3. **Garbage at a non-integer ratio.** That is exactly the regime that
+   stays open: `λ` irrational and `P` not a power of two, where the carry is
+   the digit sequence of a one-slope lattice map (section 4). The integer
+   ratios (`r = 3` at `P = 3·2^k`, the `P = 6, σ = 20` hits of
+   `reversible.md` that grow exactly threefold) are finite-state.
+   **[hand, ran]**
+
+So a universal construction at either cell on these systems has to live in
+one of two places: mean 2 at `(3, 7)` (a discrete forced-Burgers flow, where
+it would look like a signal machine), or an odd-period, irrational-growth
+program where it would have to compute with the digits of a one-slope map.
+I don't see a mechanism for the second. The first is open and is where I
+would look next.
