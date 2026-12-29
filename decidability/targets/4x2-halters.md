@@ -196,7 +196,7 @@ what the run does between visits, the kind the docket plans for CounterC
 
 Nothing met the stop condition. H5 and H6 are exponential, but they behave
 like binary counters (H5's blocks of `1`s take lengths 1, 1, 2, 1, 4, 1, 8,
-1, 16; its extents on `C:(110)^k11[1]` grow as 2^(k+2) + 3), which have a
+1, 16; the extents it reaches from `C:(110)^k11[1]` differ by 2^(k+2) + 3 from one k to the next), which have a
 monotone measure, the count; no round map was seen to expand on some classes
 and contract on others. H1 to H4 halt within a few thousand steps from every
 start of span up to 20 or random start of span up to 63.
