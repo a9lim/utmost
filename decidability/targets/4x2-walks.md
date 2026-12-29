@@ -91,3 +91,20 @@ of `[the walk takes >= 1 step]` (bottoms to 12 cells, tops to 6) run 1, 2,
 at 12 cells, still growing (`resid4.py`). Walk lengths grow with the word
 on most sides the growth table calls bounded (`pdist.py`: this side 5
 steps at 14 and 16 cells, the visits reading deeper each step).
+
+### 3. Fresh cells: how much of each walk step reads below everything read before [ran]
+
+`fresh.py`: real walks from every right-entered state on all words to 10
+cells and 400 random ones to 24; for each walk that ends, the longest run
+of consecutive walk steps that read no *fresh* cell (none below every cell
+an earlier step read). If such runs are short, a measure "cells not yet
+read" (a frontier moving down the word) does most of the work and finite
+classes only have to make the short runs acyclic. Of the 78 sides: maxrun
+0 or 1 on 9 (`---0LB_1LB0LC_1LA0RD_1RD1RC` L, `---0LB_1LC0LC_1LA0RD_1RD1RC`
+L, `0LB---_1LC0RD_1LB0LA_1LC1RB` L, `---0LB_0LC1LC_1RD0LA_1RC0RD` R,
+`---1LB_1LC0RD_1LA0LC_1RD1RB` L, `---1LB_1LC1RD_1LD0LB_1LA0RB` L,
+`---1LB_1RC1LD_1RD0RB_0LA0LB` R, `0LA1LB_1RC0LA_1RB0RD_0RB---` R, and the
+first side of the list), 2 or 3 on a dozen more, and long (10 to 107) on
+the linear and counter sides, where shallow steps run on over a processed
+top (`---0LB_1RC0LD_0RB1RB_1LB0LA` R from `D:000100001`: steps of depth 10,
+0, 6, 4, 0, 8, 0, 16, 4, 0, 8, 0, then a halt).
