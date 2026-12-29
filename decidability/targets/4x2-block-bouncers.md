@@ -290,3 +290,22 @@ Layout, following T26's:
 One pitfall: `omega` closing a non-decidable goal (`SameCells ...`) from contradictory
 hypotheses goes through `Classical.byContradiction`, so the axioms showed `Classical.choice`
 until that case was written as `absurd h (by omega)`.
+
+## 10. T16: which transitions each sweep uses (t25 lane, first look) [ran]
+
+T16 `0LB---_1RC0LC_0RD0RA_1LA1RB` from the blank tape keeps one body, `(101110)^n` read left to
+right, at both frontiers (`B:[0]0101 (011101)^n` at the left, `(101110)^n 110[0]` or
+`... 10[0]` at the right); a sweep rewrites it on the fly and restores it behind the head, two
+steps forward and one back. `sweeps.py` (a step belongs to the sweep heading away from the
+frontier the head last extended), 200,000 steps from blank:
+
+- leftward sweeps: `A0 B0 B1 C0 C1 D0`, never `D1`;
+- rightward sweeps: `A0 B0 B1 C0 C1 D1`, and `D0` only 132 times, once a pass: the right
+  turn, `D` on the blank past the right end (`D:...10[0]`, then `D0 1LA`).
+
+So `D1` marks the rightward sweep and the right turn is a `D0`, but `D0` is also the leftward
+sweep's commonest move, so no one-transition exemption is "the turn" here as `B0`-before-0
+was for T25. Exemption survey (20 s each): `D:.*0[0]0.*` ranks, 11 levels, 0.57 s; `D:.*[1].*`
+ranks, 12 levels, 0.55 s; `D:.*[0]0.*` ranks, 28 levels; `D:.*[0]00.*` and `D:.*1[0]0.*` don't
+within 20 s; `A:.*[0].*` (section 2) ranks with 3 levels. A T25-style proof would start `hE`
+from `D:.*[1].*` (mid right sweep) or `D:.*0[0]0.*` and needs the two sweep grammars first.
