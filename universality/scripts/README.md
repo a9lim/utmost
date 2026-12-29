@@ -134,3 +134,17 @@ the views against each other, builds Neary's `u` (STACS 2015, Table 1) from a
 cyclic tag program and checks it against a cyclic tag reference; `growth.py`
 measures how long Neary's word gets per simulated step. Each runs in under a
 second.
+
+## `reversible/`
+
+The probes behind [`../reversible.md`](../reversible.md). Each queue system
+is one pass of a region against a cyclic program at a given read shift.
+`garbage.py` and `eternal.py` look for garbage that survives every sequence
+of shifts from a set (section 2), `coset.py` restricts the sets to cosets of
+a subgroup and asks for growth and alignment (sections 3 and 4;
+`COSET_WHOLE_ONLY=1` for `H = Z_P` alone), `phaselock.py` and `halfshift.py`
+are the side probes. For `V37b`, `v37b_coset.py` is the same scan in group
+form with the exact one-region model, `v37b_sample.py` samples programs at
+large `P`, and `v37b_packets.py`, `v37b_census.py`, `v37b_rows.py`,
+`v37b_wire.py`, `v37b_zeros.py` are the packet probes of section 6, the
+rows and the wire at the letter level. All run in seconds to a few minutes on the Mac.

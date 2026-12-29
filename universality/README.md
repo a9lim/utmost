@@ -119,6 +119,10 @@ catches encoding edge cases early.
   `(3, 7)`, `(7, 3)`, `(5, 4)`, `(13, 2)`, and `(2, 12)`.
 - [`after-2x13.md`](after-2x13.md) — Triage of the `(2, 13)` blank-as-`q`
   trick and `(7, 2)` `3x+1` machine on neighboring cells.
+- [`reversible.md`](reversible.md) — The injective `(7, 3)`/`(3, 7)`
+  tables against reversible computation: garbage that passes a carry, why
+  it must be a coset and is an exact vacuum at `(7, 3)` (never at a register
+  length), `V37b`'s immortal sector.
 - [`grill/`](grill/) — Grill Tag proof notes (`lean-*.md`) and recut logs
   (`recut-*.md`, `system-4x5.md`, `system-5x4.md`, `recut-2x12.md`, `recut-7x3.md`).
 - [`3x8-tag.md`](3x8-tag.md), [`4x5.md`](4x5.md), [`14x2.md`](14x2.md) (§0–6),
