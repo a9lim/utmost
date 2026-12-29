@@ -61,27 +61,33 @@ def main():
     ap.add_argument('spec'); ap.add_argument('frontier')
     ap.add_argument('--k', type=int, default=4)
     ap.add_argument('--W', type=int, default=0, help='window product sides (UTMOST_RANK_SIDES)')
+    ap.add_argument('--bdom', help='bdom.py side variant, as b1.1.3.f (UTMOST_RANK_SIDES)')
     ap.add_argument('--closedfile'); ap.add_argument('--closed', action='append')
     ap.add_argument('--limit', type=int, default=60); ap.add_argument('--plain', action='store_true')
     ap.add_argument('--maxphi', type=int, default=8); ap.add_argument('--show', type=int, default=0)
     ap.add_argument('--out'); ap.add_argument('--full', action='store_true')
     ap.add_argument('--extra', default=''); ap.add_argument('--tied', action='store_true')
+    ap.add_argument('--std', default='ones,states', help='lplevels std_feats families')
     a = ap.parse_args()
     t0 = time.time()
     closed = list(a.closed or [])
     if a.closedfile:
         closed += [l.strip() for l in open(a.closedfile) if l.strip() and not l.startswith('#')]
     sides = None
-    if a.W:
+    if a.bdom:
+        sides = subprocess.run([sys.executable, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'bdom.py'), 'sides', a.bdom],
+                               capture_output=True, text=True, check=True).stdout.strip()
+    elif a.W:
         st, dd = GS.window_product(None, [0, 0], a.W)
         sides = '%d\t%d\t%s\t%s' % (len(st), len(st), ','.join(map(str, dd)), ','.join(map(str, dd)))
     c, ex, complete, out = exempt_plain(a.spec, a.frontier, closed, a.limit, a.plain, sides, a.extra.split() if a.extra else ())
     if c is None: print('no exempt cert:', out[-800:]); return
-    print('%s %s k=%d W=%d: exempt cert %dx%d, %d levels, complete %s (%.0fs)' % (
-        a.spec, a.frontier, a.k, a.W, c.kl, c.kr, len(c.levels), complete, time.time() - t0), flush=True)
+    print('%s %s k=%d W=%d' % (a.spec, a.frontier, a.k, a.W) + (' bdom=' + a.bdom if a.bdom else '') + ': exempt cert %dx%d, %d levels, complete %s (%.0fs)' % (
+        c.kl, c.kr, len(c.levels), complete, time.time() - t0), flush=True)
     if not complete: print(out[-600:]); return
-    FL = LPL.std_feats(c.kl, c.n, c.dl, {'ones', 'states'}); FR = LPL.std_feats(c.kr, c.n, c.dr, {'ones', 'states'})
-    win_feats(FL, c.n, a.k); win_feats(FR, c.n, a.k)
+    fam = set(a.std.split(',')) if a.std else set()
+    FL = LPL.std_feats(c.kl, c.n, c.dl, fam); FR = LPL.std_feats(c.kr, c.n, c.dr, fam)
+    if a.k >= 2: win_feats(FL, c.n, a.k); win_feats(FR, c.n, a.k)
     allowed = {(i, j) for i in range(len(FL.names)) for j in range(len(FR.names))} if a.full else GS.additive(FL, FR)
     live = c.transitions(); R = list(live); phis = []
     while True:

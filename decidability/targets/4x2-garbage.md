@@ -29,7 +29,7 @@ Marks: [ran] measured, [hand] by inspection or argument, [read], [lean],
 
 ## Collatz watch
 
-Nothing yet.
+None seen. Every long run from random garbage on the ten was a bouncer or translated cycler that halts or settles into the closed set; the four mark-in-a-sea machines (§3) are counters, not Collatz-like.
 
 ## Log
 
@@ -252,3 +252,85 @@ are told from `(001)` blocks by their 4-factors, `0101` and `0000` against
 per class (`--tied`; untied, the LP over the 35 x 13 exempt sides of
 `0LA1LB_1RC0LA_0LA0RD_1RB---` has 321,165 variables and did not finish in
 five minutes).
+
+The argument is about one kind of level, a linear count of processed against
+garbage cells over a far-end parse. It is no bar to ranks over far-end
+readers in general: the movers2 lane (`4x2-movers2.md` on main, §2-3,
+`docket4x2/tokens.py`) ranked the three period-2 defect movers outright,
+with no exemption, over side automata that keep the last few tokens (runs
+and gaps by length class, older ones by parity), with the SAT sweep's
+levels rather than a garbage count. That lane is sweeping its token sides
+over every `hE`-reduced hole, these ten included, so they are not repeated
+here.
+
+### 6. Window counts over the exempt sides: `gwin.py` [ran, dead so far]
+
+`gwin.py [--tied] [--k K] [--W W | --bdom VARIANT] [--closedfile F] [--plain] -- SPEC FRONTIER`:
+the exempt rank over the closed set's own sides (or a bdom variant, or a
+window product, through `UTMOST_RANK_SIDES`), then `Phi` over `ones`,
+`states` and the `k`-factor counts, `[Phi..., h, exempt levels]` as in §1.
+Taking each LP's largest strict set is complete for lexicographic levels of
+one feature family (two levels strict on `S1`, `S2` and weak on the rest
+sum to one strict on `S1 ∪ S2`), so "no level strict inside the
+components" is definitive for the family and the sides, not a search
+artifact.
+
+| machine | sides | frontier transitions on cycles, before -> after `Phi` |
+|---|---|---|
+| `0LA1LB_1RC0LC_0LA0RD_1RB---` | learnt | 11 -> 11 (259 left) |
+| | x window 1 / 2 / 3 | 11 -> 11, 16 -> 6, 20 -> 4 (337 left) |
+| | x window 3, `k = 3`, cross terms `W[i][j]` | 20 -> 4 |
+| `0LA1LB_1RC0LA_0LA0RD_1RB---` | learnt (plain) | 9 -> 9 (691 left) |
+| `0LB---_1LC1LB_1RD1LA_1RB0RD` | orbit set's file, learnt | 24 -> 24 (2,021 left) |
+| `---0LB_1LC0LC_1RD0LA_1RB0RB` | learnt (81 x 27) | 49, LP past 120 s |
+| `---0LB_1RC1LD_1LA0RB_1RC0LC` | learnt (39 x 32) | 41, LP past 120 s |
+| `0LB---_1LC0RD_1RB0LD_1RB0RA` | `b1.1.3.f` (46 x 18) | 37, LP past 150 s |
+| `0LB---_1LC0RD_1RB0LD_1RB1LA` | `b1.1.3.f` (68 x 20) | 29, LP past 150 s |
+| `1LB---_0RC0LD_1RB1RA_0LB0LC` | `b1.1.3.f` (23 x 24) | 33, LP past 150 s |
+| `0LB---_1LC0RD_1LD0LD_1RB1LA` | `b10100.1.2.f` (101 x 45) | 63, LP past 150 s |
+| `---1LB_1RC1LC_0LA1RD_1RB0RB` | hand set's file, `b1.1.3.f` (37 x 23) | 79, LP past 150 s |
+
+(Without the bdom sides the exempt rank of the `b1.1.3.f` machines is
+incomplete, as `4x2-noclosed.md` found.) On the nearest,
+`0LA1LB_1RC0LC_...` at window 3, the 9-transition cycle left is a real
+short bounce: from `B:[0]100011` the run turns at `C` reading the gap's
+zero and comes back as `B:[0]1001011`, a gap zero filled. Alone, the
+cycle's 9 transitions are all strict under a level of `ones, states` (any
+of the four LP shapes); with the other 336 transitions it shares classes
+with, nothing is strict. The window class at the frontier holds the first
+3 cells, and the zero that gets filled is the fourth, so the same class
+transitions also run through configurations where no garbage is eaten.
+
+### Where the lane stands
+
+No closure, so no batch. Open, in the order I'd try them:
+
+- `0LA1LB_1RC0LC_0LA0RD_1RB---` is the nearest (4 frontier transitions on
+  `Phi`-weak cycles with windows of 3 and 4-factor counts). What is missing
+  is a class at the frontier that sees how far the `(100)` stretch reaches
+  before the gap, which is the length of the current stretch, exact. A
+  reader with the current stretch exact to `E` (gl.py's
+  `lss_sides(u, E)` with `E` around 6 to 9) times the learnt sides,
+  feeding `gwin.py`'s factor counts, is untried.
+- The two `0LA1LB_1RC0L?` siblings need two regimes in one level (§2): a
+  gap filled while the `(001)` stretch grows, then the `(001)` stretch
+  spent into `(01)`.
+- The four mark-in-a-sea machines (§3: `1 0*`, `1* 0 1*`) move a lone mark
+  one cell a bounce, and no count of local windows falls: on
+  `---0LB_1LC0LC_1RD0LA_1RB0RB` a bounce takes `C:[0]1 0^a 1 0^b X` to
+  `C:[0]1 0^(a+3) 1 0^(b-1) X` (traced to 4,793 steps from
+  `C:1[1]0111110101`), which has every factor count the same or larger,
+  until the mark reaches `X` and a 1 of it is spent. Their garbage is
+  a distance, and a distance measured from the far ends moves with the head
+  (each step changes it by about the length of a side), so a weighted
+  automaton reading from the far ends does not see it. These are counters
+  more than bouncers.
+- The A/AT holes with small visits and `1LB---_1LC0RC_0RD0LA_0RC1RB` were
+  not reached.
+
+The tools in `../docket4x2/garbage/` (docstrings at the top of each):
+`plang.py` (the processed language off traces), `fv.py` (frontier
+visits), `gstretch.py` and `garbage.py` (stretch readers, the
+`[Phi, h, R]` assembly), `gl.py` (the exact longest-suffix parse),
+`gwin.py` (window counts over the exempt sides). They need
+`UTMOST_RANK_EXEMPT_OUT` from this branch's `src/rank_cmd.rs`.
