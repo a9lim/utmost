@@ -156,3 +156,25 @@ same search at 60 s over all 210 holes runs on jobe (`~/scratch/bouncers`,
   everywhere (`---0LB_1LC1LB_1RD0RA_1LB0RC`, closed set empty, 2 x 1 side
   states with `.*1[0].*`), no level of the default shapes is strict on the
   last 9; the right side has one state and sees nothing.
+
+### 5. What the sweep rank leaves on the clean bouncers [ran]
+
+`0LB---_0LC0RD_1LD1LB_1RB1LA` (`(10)^k`, two-sided; every non-halting run
+from random cells becomes it): the learnt closed set (44 x 6 side states)
+settles every start up to span 9 (2,729 in the set, 3,108 halt, 4,403 enter
+it, longest 263 steps), so the closed set is not what is missing. With the
+nearest cell known on each side (`.*1[0]1.*`) the sweep search stops at 5
+levels with 353 needed transitions left, no shape giving a level. Their
+example configurations are garbage on both sides of the head,
+`C:100100[0]0011`, `A:101111[0]111`, `C:1001001[1]`: tape that halts within
+a few dozen steps or is eaten by the bouncer. On such classes a rank is a
+termination measure for the machine on arbitrary words, read through side
+automata that lump the garbage, and per turn it has to fall; the search
+finds none of the default shapes.
+
+On `1LB---_0RC0LC_0LA0RD_1RB0LD` (`(100)^k`) the 25 left are the approach
+to garbage at a distance, `A:10[0]00011`: a zero gap the bouncer closes one
+block a bounce, which a level counting the zeros before the first `1`
+could read (a 3-dimensional automaton: `(1, seen, gap)`, the gap reset by a
+zero coefficient at each `1`), but only together with a level for the turns
+at the other end.
