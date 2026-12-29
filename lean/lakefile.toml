@@ -407,6 +407,11 @@ name = "Growing34"
 [[lean_lib]]
 name = "ZigzagsBatch"
 
+# The macro-rule checker and macro graphs (`Utmost.Macro`, `Utmost.MacroGraph`) with their tests
+# (`decidability/targets/4x2-macro.md`). Not a default target.
+[[lean_lib]]
+name = "MacroTests"
+
 # Termination certificates: `Utmost.Ltg` and the graphs `utmost ltg --lean` emits from
 # `decidability/docket4x2/term/*.ltg` (decidability/targets/4x2-termination.md). Not a default
 # target.

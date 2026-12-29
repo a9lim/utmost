@@ -384,6 +384,14 @@ rule per token with a shared context), and later a multi-mode transducer.
 ### Changes
 
 - 2026-12-29: v1 written.
+- 2026-12-29, as built: the Lean step names are `micro k`, `reshape right op k i` (op 0
+  `(u)^(e+1) → u (u)^e`, 1 `→ (u)^e u`, 2 `u (u)^e → (u)^(e+1)`, 3 `(u)^e u → (u)^(e+1)`, at
+  segment `i` of the right or left side), `apply j σ`, `iterR j` / `iterL j` (the crossing step
+  `iter j` above, one per direction), and `self σ` inside `Cert.induct k base step`. The final
+  comparison ignores runs that are empty at every value (`dropEmpty`), so the base case of an
+  induction can leave `(u)^0` behind. The planned node layer is built for cell-only nodes
+  (`lean/Utmost/MacroGraph.lean`, log §3); its exits carry a node index, and the extras and
+  quantity maps are computed in Lean from the rules rather than written down.
 
 ## Log (tooling lane)
 
@@ -444,3 +452,79 @@ source and the extras onto the target). `decidability/data/macro/{t26,n34,n34-w5
 these graphs in the termination lane's LTG text form, sent to that lane 2026-12-29. #34's hand
 measure has a bigram term (`16·#00`); if unigram counts don't rank it, bigram quantities or a
 wider window are the next things to try.
+
+### 3. Survey: layer 1 closes on every `hE` hole [ran]
+
+`decidability/data/macro/survey.tsv`. Cell-only graphs (window 3, depth 6) on all 66 rows of
+`4x2-narrow-exempt.tsv` with a narrowest exemption:
+- 21 rows have their start nodes from the marks of the hole's Lean file, with closed-set exits;
+- 45 have them from the pattern text with no closed set, so only halt and node exits.
+
+Every one closes with 0 open cases and 0 validation failures (200 random instances per node),
+48 of them holes still open. Sizes: 2 to 25 nodes (median 11), 22 to 208 edges (median 125),
+at most 25 s each. Inferring the macro steps is therefore not the bottleneck on any `hE` hole;
+the whole difficulty sits in termination over the abstraction.
+
+### 4. The bridge to `Ltg.reaches_of_abs` [lean]
+
+`lean/Utmost/MacroGraph.lean` (no `sorry`; `Graph.hE`, `Graph.abs_step` on
+`[propext, Quot.sound]`). `Graph.check M A E` checks the following:
+- the rules (`checkRules`);
+- that `SL`/`SR` are closed state sets of the side automata;
+- coverage: every class tuple marked by `E` has a start node of its state and head symbol whose
+  cells are forced by the classes (`forced`: every half-tape of the class starts with them);
+- that each node's split tree reaches edges whose rules start at the leaf's pattern;
+- each exit: a halt, every instance in the closed set (`markedOK`, over every class the free
+  tails can have), or an instance of a node (`prefixOf`).
+
+`Graph.ltg` computes the transition graph over tail counts in Lean, so `utmost ltg` and
+`Ltg.wf_of_check` apply to it unchanged. `Graph.abs_step` is exactly the `h` of
+`reaches_of_abs` for `Graph.Abs c (i, x) := c = node_i.denote [] tl tr ∧ x = counts tl ++ counts tr`.
+`Graph.hE` is then `hE` from `graph.check … = true` and `WellFounded (Ltg.Step graph.ltg)`.
+
+`utmost macro-graph … --lean FILE` emits the module:
+
+| graph | nodes | edges | rules | `decide +kernel` | memory |
+|---|---|---|---|---|---|
+| T26 | 4 | 82 | 82 | 3.6 s | 1.37 GB |
+| #34 | 3 | 77 | 77 | 1.0 s | 0.63 GB |
+
+These are `lean/Utmost/MacroTest/{T26graph,N34graph}.lean`, in `lake build MacroTests`, not a
+default target.
+
+### 5. Why these graphs don't terminate, and what didn't fix it [dead]
+
+The termination lane's `lasso.py` finds pumpable cycles in all three LTGs: T26 at
+`N0(0,0,1,1)` via `e3 e59`, r1 +3 a round; #34 at `N0(0,0,1,k)` via `e17 e65`, at window 3 and
+window 5 alike. So `WellFounded (Ltg.Step graph.ltg)` is false for them, not just unproved.
+
+The cause is in the abstraction, not the edges. Cells an exit pushes onto a tail become bare
+counts, and the next split of that tail (`0 … | 1 …`) can read them as anything. The concrete
+lists are exact, but the counts forget the order at the junction. Tails behave as stacks (a
+left pass reads what the right pass wrote, last in first out), so no fixed window keeps enough
+order.
+
+Tried: labelling each free tail with the set of its classes under the closed set's own side
+automata. A split takes preimage sets and `$` needs class 0, so pushed cells can't be misread.
+T26 then reached 2,000 nodes (105 start nodes, 642 cases open at the node limit) without
+settling. Those automata separate halting behaviour near the head, not the token structure of
+the passes, so the sets fragment. Code removed.
+
+### 6. What would make the graph rank: run-length nodes [open]
+
+The termination lane's hand LTG for T26 (`decidability/docket4x2/term/t26.ltg`, 8 nodes,
+ranked in 2 lexicographic stages) holds the first gap as an exponent in node identity and the
+rest of the gap list as counts. The automatic version keeps blocks as exponents:
+- nodes whose sides are `a^(x+1)` blocks near the head (the exponents are quantities);
+- exponent splits `x ↦ 0 | x+1` (`prove` already makes them, `Tree::Var`);
+- exits whose target exponents are affine in the case's (a `τ` per edge);
+- the RLE comparison of an end configuration with a node pattern (merging cells and
+  single-symbol runs).
+
+`Macro.lean` already handles runs. In `MacroGraph.lean` the pieces are:
+- `qty` gains the node's exponent values;
+- `Split.var k z s`;
+- `exitOK` gets `τ`, and `prefixOf` compares up to run-length normal form;
+- the variable layout of an `Ltg.Edge` becomes exponents first, then the counts.
+
+`lasso.py` is the quick screen for each try.

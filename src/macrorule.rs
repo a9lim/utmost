@@ -982,7 +982,7 @@ pub fn prove(
     opt: &Prove,
 ) -> Vec<Case> {
     let mut out = vec![];
-    prove_rec(m, book, start.clone(), stop, opt, 0, &mut out);
+    let _ = prove_rec(m, book, start.clone(), stop, opt, 0, &mut out);
     out
 }
 
@@ -994,8 +994,12 @@ fn prove_rec(
     opt: &Prove,
     depth: usize,
     out: &mut Vec<Case>,
-) {
+) -> Tree {
     let (end, steps) = drive(m, book, &lhs, stop, &opt.drive);
+    let leaf = |out: &mut Vec<Case>, case: Case| {
+        out.push(case);
+        Tree::Leaf(out.len() - 1)
+    };
     match &end {
         End::Halted | End::At(_) => {
             let rhs = match &end {
@@ -1012,72 +1016,109 @@ fn prove_rec(
             } else {
                 None
             };
-            out.push(Case {
-                lhs,
-                end,
-                steps,
-                rule: j,
-            });
-        }
-        End::Stuck(why, _) => {
-            if depth >= opt.depth {
-                out.push(Case {
+            leaf(
+                out,
+                Case {
                     lhs,
                     end,
                     steps,
-                    rule: None,
-                });
-                return;
+                    rule: j,
+                },
+            )
+        }
+        End::Stuck(why, _) => {
+            let stuck = |out: &mut Vec<Case>, lhs: SCfg, end: End, steps: Vec<Step>| {
+                leaf(
+                    out,
+                    Case {
+                        lhs,
+                        end,
+                        steps,
+                        rule: None,
+                    },
+                )
+            };
+            if depth >= opt.depth {
+                return stuck(out, lhs, end.clone(), steps);
             }
             match why {
                 Why::Run(_, e) => {
                     let Some(v) = e.first_var() else {
-                        out.push(Case {
-                            lhs,
-                            end,
-                            steps,
-                            rule: None,
-                        });
-                        return;
+                        return stuck(out, lhs, end.clone(), steps);
                     };
-                    for sub in [Exp::konst(0), Exp::var(v).succ()] {
-                        let s = at_sub(v, sub);
-                        prove_rec(m, book, lhs.subst(&s), stop, opt, depth + 1, out);
-                    }
+                    let z = prove_rec(
+                        m,
+                        book,
+                        lhs.subst(&at_sub(v, Exp::konst(0))),
+                        stop,
+                        opt,
+                        depth + 1,
+                        out,
+                    );
+                    let s = prove_rec(
+                        m,
+                        book,
+                        lhs.subst(&at_sub(v, Exp::var(v).succ())),
+                        stop,
+                        opt,
+                        depth + 1,
+                        out,
+                    );
+                    Tree::Var(v, Box::new(z), Box::new(s))
                 }
                 Why::Tail(right) if opt.split_tails => {
-                    let side = |c: &SCfg| if *right { c.r.clone() } else { c.l.clone() };
+                    let right = *right;
                     let put = |c: &SCfg, s: Side| {
                         let mut c = c.clone();
-                        if *right {
+                        if right {
                             c.r = s;
                         } else {
                             c.l = s;
                         }
                         c
                     };
-                    let s0 = side(&lhs);
+                    let s0 = if right { lhs.r.clone() } else { lhs.l.clone() };
                     let blank = Side {
                         segs: s0.segs.clone(),
                         free: false,
                     };
-                    prove_rec(m, book, put(&lhs, blank), stop, opt, depth + 1, out);
+                    let b = prove_rec(m, book, put(&lhs, blank), stop, opt, depth + 1, out);
+                    let mut kids = vec![];
                     for a in 0..m.symbols {
                         let mut segs = s0.segs.clone();
                         segs.push(Seg::Cell(a));
                         let s1 = Side { segs, free: true };
-                        prove_rec(m, book, put(&lhs, s1), stop, opt, depth + 1, out);
+                        kids.push(prove_rec(m, book, put(&lhs, s1), stop, opt, depth + 1, out));
                     }
+                    Tree::Tail(right, Box::new(b), kids)
                 }
-                _ => out.push(Case {
-                    lhs,
-                    end,
-                    steps,
-                    rule: None,
-                }),
+                _ => stuck(out, lhs, end.clone(), steps),
             }
         }
     }
+}
+
+/// How [`prove_tree`] split a start: leaves are indices into its cases.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub enum Tree {
+    Leaf(usize),
+    /// `x_k ↦ 0`, then `x_k ↦ x_k + 1`.
+    Var(usize, Box<Tree>, Box<Tree>),
+    /// The blank end, then one more cell of each symbol in turn.
+    Tail(bool, Box<Tree>, Vec<Tree>),
+}
+
+/// [`prove`] and the split tree of its cases.
+pub fn prove_tree(
+    m: &Machine,
+    book: &mut Book,
+    start: &SCfg,
+    stop: &dyn Fn(&SCfg) -> bool,
+    opt: &Prove,
+) -> (Vec<Case>, Tree) {
+    let mut out = vec![];
+    let t = prove_rec(m, book, start.clone(), stop, opt, 0, &mut out);
+    (out, t)
 }
 
 /* ---------- Concrete instances, for tests and probes ---------- */

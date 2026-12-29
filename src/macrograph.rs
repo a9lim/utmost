@@ -108,6 +108,7 @@ impl Closed {
 
     /// The classes a side can have, `None` if it is not determined by its segments (a run
     /// whose word is read under a variable exponent is closed over; nothing fails).
+    /// The same with the tail's class known (`start`), for a free side.
     fn side_states(&self, segs: &[Seg], free: bool, left: bool) -> Vec<bool> {
         let (d, k) = if left {
             (&self.dl, self.kl)
@@ -311,6 +312,8 @@ pub struct Edge {
 #[derive(Clone, Debug)]
 pub struct Graph {
     pub nodes: Vec<SCfg>,
+    /// Each node's split tree, its leaves indices into `edges` (`None` if a case is open).
+    pub trees: Vec<Option<macrorule::Tree>>,
     pub starts: usize,
     pub edges: Vec<Edge>,
     pub book: Book,
@@ -379,6 +382,7 @@ fn window_side(s: &Side, w: usize) -> Side {
 pub fn build(m: &Machine, closed: Option<&Closed>, starts: Vec<SCfg>, opt: &Build) -> Graph {
     let mut g = Graph {
         starts: starts.len(),
+        trees: vec![],
         nodes: starts,
         edges: vec![],
         book: Book::default(),
@@ -398,8 +402,10 @@ pub fn build(m: &Machine, closed: Option<&Closed>, starts: Vec<SCfg>, opt: &Buil
         let nodes_now = g.nodes.clone();
         let stop =
             |c: &SCfg| find_node(&nodes_now, c).is_some() || closed.is_some_and(|a| a.marked(c));
-        let cases = macrorule::prove(m, &mut g.book, &node, &stop, &popt);
+        let (cases, tree) = macrorule::prove_tree(m, &mut g.book, &node, &stop, &popt);
+        let mut at: Vec<usize> = vec![];
         for case in cases {
+            at.push(g.edges.len());
             match (&case.end, case.rule) {
                 (End::Halted, Some(j)) => g.edges.push(Edge {
                     from: i,
@@ -468,9 +474,34 @@ pub fn build(m: &Machine, closed: Option<&Closed>, starts: Vec<SCfg>, opt: &Buil
                 (end, _) => g.open.push((i, case.lhs, format!("{end:?}"))),
             }
         }
+        at.push(g.edges.len());
+        let edge_of: Vec<Option<usize>> = (0..at.len() - 1)
+            .map(|k| (at[k + 1] > at[k]).then_some(at[k]))
+            .collect();
+        g.trees.push(relabel(&tree, &edge_of));
         i += 1;
     }
     g
+}
+
+/// The tree with case indices replaced by edge indices, `None` if a case has no edge.
+fn relabel(t: &macrorule::Tree, edge_of: &[Option<usize>]) -> Option<macrorule::Tree> {
+    use macrorule::Tree;
+    Some(match t {
+        Tree::Leaf(k) => Tree::Leaf(edge_of[*k]?),
+        Tree::Var(v, z, s) => Tree::Var(
+            *v,
+            Box::new(relabel(z, edge_of)?),
+            Box::new(relabel(s, edge_of)?),
+        ),
+        Tree::Tail(r, b, ks) => Tree::Tail(
+            *r,
+            Box::new(relabel(b, edge_of)?),
+            ks.iter()
+                .map(|k| relabel(k, edge_of))
+                .collect::<Option<Vec<_>>>()?,
+        ),
+    })
 }
 
 fn counts(segs: &[Seg], n: usize) -> Vec<u64> {
@@ -744,9 +775,149 @@ impl Graph {
     }
 }
 
+/* ---------- Lean ---------- */
+
+fn hex_of(bits: &[bool]) -> String {
+    let mut k = bits.len();
+    while k > 0 && !bits[k - 1] {
+        k -= 1;
+    }
+    if k == 0 {
+        return "0".into();
+    }
+    let mut out = String::from("0x");
+    let digits = k.div_ceil(4);
+    for d in (0..digits).rev() {
+        let mut v = 0u32;
+        for b in 0..4 {
+            if bits.get(d * 4 + b).copied().unwrap_or(false) {
+                v |= 1 << b;
+            }
+        }
+        out.push(std::char::from_digit(v, 16).unwrap());
+    }
+    out
+}
+
+fn nat_list_lean(v: &[u32]) -> String {
+    format!(
+        "[{}]",
+        v.iter()
+            .map(|x| x.to_string())
+            .collect::<Vec<_>>()
+            .join(", ")
+    )
+}
+
+fn lean_tree(t: &macrorule::Tree) -> Result<String, String> {
+    use macrorule::Tree;
+    Ok(match t {
+        Tree::Leaf(e) => format!(".leaf {e}"),
+        Tree::Var(..) => return Err("exponent splits are not in Utmost.MacroGraph".into()),
+        Tree::Tail(r, b, ks) => {
+            let mut chain = ".done".to_string();
+            for k in ks.iter().rev() {
+                chain = format!("(.cell ({}) {chain})", lean_tree(k)?);
+            }
+            format!(".tail {r} ({}) {chain}", lean_tree(b)?)
+        }
+    })
+}
+
+impl Graph {
+    /// A Lean module checking the graph: the machine, the closed set and exempt marks, the
+    /// graph, and `graph_check : graph.check machine closed exempt = true`.
+    pub fn emit_lean(&self, m: &Machine, a: &Closed, ns: &str) -> Result<String, String> {
+        let (mm, n) = (m.states, m.symbols);
+        let mut out = format!("import Utmost.MacroGraph\n\nnamespace {ns}\n\n");
+        out.push_str(&crate::emit::emit_lean(m, "machine"));
+        let _ = writeln!(
+            out,
+            "\ndef closed : Utmost.Mitm :=\n  Utmost.Mitm.ofTables {} {} {} {} {} {} {}\n",
+            a.m,
+            a.n,
+            a.kl,
+            a.kr,
+            nat_list_lean(&a.dl),
+            nat_list_lean(&a.dr),
+            hex_of(&a.nonhalt)
+        );
+        let _ = writeln!(
+            out,
+            "def exempt : Nat → Nat → Nat → Nat → Bool :=\n  Utmost.Mitm.marksOfBits {} {} {} {}\n",
+            a.m,
+            a.n,
+            a.kr,
+            hex_of(&a.marks)
+        );
+        let reach = |d: &[u32], k: usize| -> Vec<u32> {
+            let r = Closed::reach(d, k, a.n);
+            (0..k as u32).filter(|&i| r[i as usize]).collect()
+        };
+        let _ = writeln!(out, "def graph : Utmost.MacroGraph.Graph {mm} {n} where");
+        let nodes: Vec<String> = self.nodes.iter().map(macrorule::lean_cfg).collect();
+        let _ = writeln!(out, "  nodes := [\n    {}]", nodes.join(",\n    "));
+        let _ = writeln!(out, "  starts := {}", self.starts);
+        let mut rules = vec![];
+        for (r, c) in &self.book.rules {
+            let rhs = match &r.rhs {
+                Some(d) => format!("some {}", macrorule::lean_cfg(d)),
+                None => "none".into(),
+            };
+            let cert = match c {
+                Cert::Direct(ss) => format!(".direct {}", macrorule::lean_steps(ss)),
+                Cert::Induct(k, b, st) => format!(
+                    ".induct {k} {} {}",
+                    macrorule::lean_steps(b),
+                    macrorule::lean_steps(st)
+                ),
+            };
+            rules.push(format!(
+                "(⟨{}, {rhs}⟩, {cert})",
+                macrorule::lean_cfg(&r.lhs)
+            ));
+        }
+        let _ = writeln!(out, "  rules := [\n    {}]", rules.join(",\n    "));
+        let edges: Vec<String> = self
+            .edges
+            .iter()
+            .map(|e| {
+                let x = match &e.exit {
+                    Exit::Halt => ".halt".to_string(),
+                    Exit::Marked => ".marked".to_string(),
+                    Exit::Node { j, .. } => format!("(.node {j})"),
+                };
+                format!("⟨{}, {}, {x}⟩", e.from, e.rule)
+            })
+            .collect();
+        let _ = writeln!(out, "  edges := [\n    {}]", edges.join(",\n    "));
+        let mut splits = vec![];
+        for (i, t) in self.trees.iter().enumerate() {
+            let t = t.as_ref().ok_or(format!("node N{i} has an open case"))?;
+            splits.push(lean_tree(t)?);
+        }
+        let _ = writeln!(out, "  splits := [\n    {}]", splits.join(",\n    "));
+        let _ = writeln!(out, "  SL := {}", nat_list_lean(&reach(&a.dl, a.kl)));
+        let _ = writeln!(out, "  SR := {}\n", nat_list_lean(&reach(&a.dr, a.kr)));
+        let _ = writeln!(
+            out,
+            "theorem graph_check : graph.check machine closed exempt = true := by decide +kernel\n"
+        );
+        let _ = writeln!(
+            out,
+            "/-- `hE` for `closed` and `exempt`, given that `graph.ltg` has no infinite path. -/\n\
+             theorem hE (hwf : WellFounded (fun t s => Utmost.Ltg.Step graph.ltg s t)) :\n    \
+             ∀ q t, (closed.mark exempt).inN q t = true →\n      \
+             Utmost.Rank.Reaches machine (Utmost.Rank.settled closed) (.running q t) :=\n  \
+             graph.hE graph_check hwf\n\nend {ns}"
+        );
+        Ok(out)
+    }
+}
+
 const USAGE: &str = "usage: utmost macro-graph <SPEC> [--closed <LEAN FILE>] [--from <CFG>]...
                      [--window <W>] [--depth <D>] [--max-nodes <N>] [--forced <K>]
-                     [--ltg <FILE>] [--verbose] [--validate <K>]
+                     [--ltg <FILE>] [--lean <FILE>] [--verbose] [--validate <K>]
 Builds a macro graph from the start nodes: --from configurations, else one node per exempt
 class of the closed set in the Lean file (Mitm.ofTables and marksOfBits), its forced cells
 up to K (default 4) on each side.";
@@ -761,6 +932,7 @@ pub fn run_cli(args: &[String]) -> Result<(), String> {
     let mut ltg: Option<String> = None;
     let mut verbose = false;
     let mut validate = 0usize;
+    let mut lean_out: Option<String> = None;
     let mut i = 1;
     let val = |i: usize| -> Result<&String, String> {
         args.get(i)
@@ -798,6 +970,10 @@ pub fn run_cli(args: &[String]) -> Result<(), String> {
                 i += 1;
             }
             "--verbose" => verbose = true,
+            "--lean" => {
+                lean_out = Some(val(i + 1)?.clone());
+                i += 1;
+            }
             "--validate" => {
                 validate = val(i + 1)?.parse().map_err(|_| "bad --validate")?;
                 i += 1;
@@ -847,9 +1023,52 @@ pub fn run_cli(args: &[String]) -> Result<(), String> {
             println!("  {b}");
         }
     }
+    if let Some(path) = lean_out {
+        let c = closed.as_ref().ok_or("--lean needs --closed")?;
+        let stem = std::path::Path::new(&path)
+            .file_stem()
+            .and_then(|x| x.to_str())
+            .unwrap_or("Graph")
+            .to_string();
+        let ns = format!("MacroGraphTest.{stem}");
+        std::fs::write(&path, g.emit_lean(&m, c, &ns)?).map_err(|e| e.to_string())?;
+        println!("wrote {path}");
+    }
     if let Some(path) = ltg {
         std::fs::write(&path, g.ltg(m.symbols as usize)).map_err(|e| e.to_string())?;
         println!("wrote {path}");
     }
     Ok(())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn t26_graph_closes_and_validates() {
+        let m = Machine::parse_standard("1LB---_1RC0RB_1LD1LC_1RB0LA").unwrap();
+        let start = macrorule::parse_cfg("… C 0 1 …", m.symbols, &mut vec![]).unwrap();
+        let g = build(&m, None, vec![start], &Build::default());
+        assert!(g.open.is_empty(), "{:?}", g.open);
+        assert!(g.trees.iter().all(|t| t.is_some()));
+        assert!(macrorule::check_rules(&m, &g.book.rules));
+        assert!(g.validate(&m, None, 200, 7).is_empty());
+        // every node-to-node edge appears in the transition graph
+        let nodes_edges = g
+            .edges
+            .iter()
+            .filter(|e| matches!(e.exit, Exit::Node { .. }))
+            .count();
+        assert_eq!(
+            g.ltg(2).lines().filter(|l| l.contains("->")).count(),
+            nodes_edges
+        );
+    }
+
+    #[test]
+    fn hex_round_trip() {
+        let bits = hex_bits("0x8000002000000000000000002000040000").unwrap();
+        assert_eq!(hex_of(&bits), "0x8000002000000000000000002000040000");
+    }
 }

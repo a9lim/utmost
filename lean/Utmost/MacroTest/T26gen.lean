@@ -1,5 +1,7 @@
 import Utmost.Macro
 
+namespace MacroTest.T26gen
+
 /-- Standard-format TM (4, 2): `1LB---_1RC0RB_1LD1LC_1RB0LA` -/
 def machine : Utmost.TM 4 2 where
   trans q s := match q.val, s.val with
@@ -27,3 +29,5 @@ def t26 : List (Utmost.Macro.Rule 4 2 × Utmost.Macro.Cert) := [
 theorem t26_check : Utmost.Macro.checkRules machine t26 = true := by decide +kernel
 
 #print axioms t26_check
+
+end MacroTest.T26gen
