@@ -265,7 +265,16 @@ By group (`4x2-holes-groups.tsv`) they are N 32, AT 39, A 14 and T 11.
     runs, 10 rank once a frontier is exempt.
   - Their frontier visits grow with the input, one per bounce, as a bouncer
     eats garbage. So `hE` there needs a garbage measure that falls each
-    bounce.
+    bounce ([`4x2-garbage.md`](../decidability/targets/4x2-garbage.md)).
+    - Read off traces, five have periodic processed regions (`100`, `101`,
+      period 5), two have a second `(01)` regime that a measure must cover
+      too, and four are a sea of one symbol with a lone mark moving a cell
+      per bounce, closer to counters.
+    - A processed-versus-garbage count read from the far ends cannot be
+      monotone: when a defect crosses the head, a whole stretch changes
+      class on one side only. Counts of local windows avoid that. The
+      closest machine, `0LA1LB_1RC0LC_0LA0RD_1RB---`, leaves 4 frontier
+      transitions on cycles.
   - `1LB---_1LC0RC_0RD0LA_0RC1RB` has no rank in any mode (36 transitions
     left at best).
 - **Counters in strange numerations**
