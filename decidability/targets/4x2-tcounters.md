@@ -142,11 +142,16 @@ at the far end).
 **What termination needs.** By strong induction on the call's length, a
 chain's inner calls are shorter than the chain's call as long as
 `|w_j| < |w_0| + 2`, i.e. every partial sum of `h_i - 2` is at most 1; and
-the chain ends if `h` averages under 2 (then `|w_j|` falls). The terminal
+the chain ends if `h` averages under 2 (then `|w_j|` falls; a bounded
+chain that didn't end would cycle). The terminal
 call `f(w_J)` is then either a base case, an `A`-type call that reads a call
 shorter than `w_0` (`w_J = 0 1^k 0 x''`), or the inner call already made. So
 **M2's right visits all end if, along every chain, `h_j <= 3` and a step
-with `h_j >= 2` is followed by one with `h_{j+1} <= 1` (or the end).** That
+with `h_j >= 2` is followed by one with `h_j + h_{j+1} <= 3` (or the
+end).** Then the steps split into pairs and singles each with `h - 2`
+summing to at most -1, so `|w_j|` falls at least every two steps, the chain
+is at most `2|w_0| + 2` long, and no partial sum passes +1. (A 3 then a 1
+would not do: `|w|` could hold steady.) That
 holds on every chain from every word to 16 cells (`chain.py`: `h` in
 {-3, -2, 0, 1, 2}; pairs after a 2 are (2,0) only) and on 24,000 random
 words of 10 to 120 cells (`chainrnd.py`: `h` up to 3, pairs after 2 or 3
@@ -169,7 +174,7 @@ how often they do; I didn't get it to close.
 M2 is not decided. Reduced, by hand: the whole machine halts or escapes from
 every configuration once every right visit ends (section 2); a right visit
 ends iff its growth is bounded (section 3's lex lemma); and that comes down
-to section 5's chain inequality, checked to 16 cells and on random words to
+to section 5's pair condition, checked to 16 cells and on random words to
 120. The existing exempt rank (main's `4x2-nt-exempt.tsv`, both frontiers
 exempt) needs exactly this as its `hE`. The value lane's weights
 (`4x2-value.md` §5) fit M2's real calls to 16 cells but no table-class
