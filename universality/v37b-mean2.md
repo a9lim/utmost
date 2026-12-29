@@ -343,12 +343,23 @@ The runs agree with it.
   one-rate `c > 0` sectors of period 4 (4,849 such sectors with
   `X0 ≤ 24`, `S0 < 30`). 125 live 300 generations, and every one of the
   475 that ends does so by generation 4.
-- At period 8, one-rate `c > 0` sectors are 40 of 200,000 random sectors,
-  and all 600 runs in them end by generation 6.
+- At period 8 (`late.py 8 5 600 300 9`, sampled), one-rate `c > 0`
+  sectors are 40 of 200,000 random sectors, and all 600 runs in them end
+  by generation 6.
 - `background.py 4 8 150 150 2000` tests the background from `H` alone,
   with no simulation (columns 2,000 to 4,000). Of the 150 runs per
   program, the 20 whose sectors it calls unsound all halt, and the 42
   `c > 0` runs that live are all in sectors it calls sound.
+- The background's bad columns come in three kinds. On 120 random
+  one-rate `c > 0` period-4 sectors, columns 1,000 to 2,000 against 4,000
+  to 8,000:
+  - none at all (32 sectors);
+  - a count that doubles when the range quadruples (3 → 7, 4 → 9,
+    6 → 13), that is, `√X` hits from finitely many orbits at the tie
+    `h = 0`;
+  - half of all columns (501 → 2,002), an unsound background.
+
+  So the test that (e) needs has a clean answer on every sector tried.
 
 This is not a `(3, 7)` table claim. It closes one route: `V37b` at mean 2
 can't carry a computation, and below mean 2 it decides itself

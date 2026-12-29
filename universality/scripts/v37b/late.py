@@ -5,6 +5,9 @@ run that ends should end early.  Random words, GENS generations; histogram
 of the generation at which runs halt or empty.
 
     python3 late.py P QMAX TRIES GENS [seed]
+
+With P = 8 the sectors are sampled (random programs with entries <= QMAX,
+random p0, X0, S0) rather than enumerated: one-rate c > 0 sectors are rare.
 """
 import os
 import random
@@ -25,7 +28,18 @@ if __name__ == '__main__':
     lives = 0
     latest = []
     sectors = []
-    for qs in programs(P, qmax):
+    tried = 0
+    while P == 8 and len(sectors) < 300 and tried < 200000:
+        tried += 1
+        qs = [rng.randint(0, qmax) for _ in range(8)]
+        if sum(qs) != 16 or qs[:4] == qs[4:]:
+            continue
+        p0, X0, S0 = rng.randrange(8), rng.randint(1, 24), rng.randint(0, 30)
+        cycles, _ = torus(qs, p0, X0, S0)
+        rates = set(Fraction(K, T) for T, K, _ in cycles)
+        if len(rates) == 1 and min(rates) > 0:
+            sectors.append((qs, p0, X0, S0))
+    for qs in (programs(P, qmax) if P != 8 else []):
         for p0 in range(P):
             for X0 in range(1, 25):
                 for S0 in range(0, 30):
