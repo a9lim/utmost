@@ -156,16 +156,31 @@ def solve(var, rows):
 
 
 def verify(var, rows, xs):
-    q = {k: Fraction(xs[i]).limit_denominator(10 ** 4) for k, i in var.items()}
-    q = {k: (v if v > 0 else Fraction(0)) for k, v in q.items()}
-    worst = None
-    for co, rhs, lab in rows:
-        s = sum(v * q[k] for k, v in co.items())
-        if s > rhs:
-            return False, lab, s
-        if lab[0] == 'S' and (worst is None or s > worst):
-            worst = s
-    return True, worst, q
+    """Rationalise and check every row exactly.  Several roundings are tried
+    (nearest fraction with denominator <= 10^4, then onto a fixed
+    denominator: the LP's vertices here tend to live on multiples of 1/14),
+    and the first that passes every row is returned; any that passes is a
+    certificate."""
+    first = None
+    for mode in [('limit', 10 ** 4), ('grid', 14), ('grid', 84), ('grid', 420), ('grid', 2520),
+                 ('limit', 10 ** 6)]:
+        if mode[0] == 'limit':
+            q = {k: Fraction(xs[i]).limit_denominator(mode[1]) for k, i in var.items()}
+        else:
+            q = {k: Fraction(round(xs[i] * mode[1]), mode[1]) for k, i in var.items()}
+        q = {k: (v if v > 0 else Fraction(0)) for k, v in q.items()}
+        worst, bad = None, None
+        for co, rhs, lab in rows:
+            s = sum(v * q[k] for k, v in co.items())
+            if s > rhs:
+                bad = (lab, s)
+                break
+            if lab[0] == 'S' and (worst is None or s > worst):
+                worst = s
+        if bad is None:
+            return True, worst, q
+        first = first or bad
+    return False, first[0], first[1]
 
 
 if __name__ == '__main__':
