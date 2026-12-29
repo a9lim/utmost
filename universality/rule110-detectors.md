@@ -133,3 +133,33 @@ lane finds `run6` easier to prove for its rows, `(3, 6)` has a detector
 for it (`R110R36 = 0RA3RA4RB1LA2LA1LB_2LA4RA4RC---2LA5RC_0LC4RA3RC5LC4RB3RB`
 by simulation; `(6, 3)` would need its own).
 
+### 2. `(4, 4)` with the extra symbol a `1` cell (`vals 0011`)
+
+The engine lane's search (`../engine/detsearch.rs`, its battery
+`b2_44_0011.txt`: 59 quiet rows, 87 hits) did not finish unrestricted in
+20 minutes on 10 threads; its progress lines all read `ti 0`, so the tree
+is wide on the very first quiet row, not deep in the battery.
+
+- **Size [ran].** A Knuth estimator (random root-to-leaf probes,
+  `ESTIMATE=k`, in a scratch copy) puts the unrestricted tree near
+  `8 × 10^10` nodes; it reads about 3× low where checked (`6.4e7` against
+  a true `2.1e8`, `2e9` against `6.8e9` at `0010`). Splitting by `D`'s
+  entries: `D1` free costs ×50, `D0` free ×20 on top; `D2` free costs
+  nothing. Reordering the battery (short three-round prefixes of every
+  row first, or the longest rows first) does not shrink it.
+- **`D1 ∈ {0LD, 1LD}` is forced [hand].** After the pass, a symbol-`1` cell
+  (a `0` cell; the pass writes every `0` cell as `1`, the only non-blank
+  symbol of value 0) can be crossed leftward only by `D` (`A1`, `B1`, `C1`
+  move right). On a quiet row whose next row has `0 0` at least two cells
+  from the left end (every battery row: ether's `000`), `D` steps left off
+  the right `0` onto the left one, still symbol `1` (nothing has been left
+  of it since the pass crossed it). In `A`, `B` or `C` that is a free entry
+  dropping a pass state onto a cell symbol away from the left end, which
+  the search prunes; so `D1` moves left into `D`, and the value rule makes
+  it write `0` or `1`. Every surviving machine has one of the two.
+- **`D0 = 0RA`, `D1 = 1LD`, all else free [ran]:** 210.7M nodes, 26,093
+  surviving machines, **0 candidates** (363 s, 4 threads). This contains
+  the engine lane's restricted run (`D2 = 2LD` there) and adds `D2 = 3LD`
+  and the tables whose pass writes every `1` cell as `3`, where `D2` is
+  free for the right end.
+
