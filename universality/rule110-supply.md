@@ -87,3 +87,32 @@ pristine gun stream is `gamma = 0` and the source lane's gap class is
   alone), and at `p = 3` exactly `(0, 0, 0)`, `(4, 4, 4)`, `(0, 1, 5)`,
   `(0, 5, 1)`. A transparent payload of gun-frame period 3 is the smallest
   thing that could feed a `C2` plug from the gun.
+- **SAT for objects in the gun's stream [ran]** (`supply/gunsat.py`, the
+  source lane's `satconv.py` with Cook's gun's stream as the left
+  boundary). Unknowns: a window of `W + 1` cells moving with period
+  `P = b g + a (3, 2)` (crossed by `b` gun `A`s per period, drifting
+  `a (3, 2)` per period against the gun's frame: `a = 0` rides with the
+  gun, `0 < a < 10 b` is lab speed strictly between `-20/77` and `0`,
+  `a = 10 b` is lab-stationary, `a < 0` catches the gun); left of it the
+  exact stream, right of it any `(3, 2)`- and `P`-periodic output;
+  pass-through excluded; `--minper` also excludes outputs invariant under
+  `P/q` for each prime `q | gcd(b, a)`. Positive control: `b = 2, a = 0`
+  finds the escort at `W = 30` in 1.0 s (output gap classes `1 3 1 3`),
+  UNSAT at `W = 20` (the escort's crossing zone needs about 25 cells).
+  The solver is erratic above that: at `W = 40` CaDiCaL 1.5.3, Kissat
+  and Glucose don't find the escort in 4–5 minutes and CaDiCaL 1.9.5
+  takes 50 s.
+  - **No gun-frame object of period 3 fits in 31 cells**: `b = 3`,
+    `a = 0`, `W = 30`, output not `g`-periodic: UNSAT in 551 s. `W = 40`
+    unknown at 600 s.
+- **Near-field seeds don't modulate the gun [ran]** (`supply/near.py`,
+  4,000 seeds, about 6 CPU-minutes). The only way found to get a signal
+  into the gun from behind is to start it within about 20 cells of the
+  gun's core: a `B` or `Bbar` there reaches the gun before the next `A`
+  meets it, and nothing else outruns the stream (above). Random bits
+  (widths 6–30) written 0–40 cells after the gun's core, gun-frame period
+  of the window `[gun - 40, gun + 660]` after 15,400 steps: period 1
+  (1,580, seed gone), 2 (1,726, escorts), 7 (540, gun dead, ether), none
+  (154). The 154 are all dead guns with free `E`-family gliders drifting
+  at `8/1155` against the old gun frame (`nearlook.py`; ten followed to
+  40,000 steps). No live gun of period 3 or more.
