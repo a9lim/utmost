@@ -120,9 +120,19 @@ tool's summary (Gemini via `gaslamp gemini`, Grok via `gaslamp grok`);
   not have. So the `(7, 3)` is not a standard UTM as given, and
   `no-shuttle.md` §5's open item can close: its background is still
   unseen (probably semi-weak, like the 1972 dictionary), but the halt
-  alone rules it out. A follow-up by Nozaki, 「小型の万能TURING機械について」
-  (*On small universal Turing machines*), 情報処理 14(3), 1973-03-15
-  (IPSJ record 8076), may say more; not read yet.
+  alone rules it out. Nozaki's follow-up **[read]**, 「小型の万能TURING機械について」
+  (*On Small-size Universal Turing Machines*), 情報処理 14(3):221–222,
+  1973-03 (談話室, received 1972-12-08; IPSJ record 8076, file
+  `IPSJ-MGN140312.pdf`), says of the 1972 `(5, 4)`: (1) it does not
+  handle (directly) the case where the simulated machine halts, and
+  (2) it must be given an infinitely long dictionary, periodic in
+  content (「周期的な内容ではあるが，無限に長い辞書…を与えなければならない」).
+  Both points come from a colleague at Watanabe's own university, three
+  months after publication. Nozaki's own machines in the note (4 symbols ×
+  3 states with 15 rules on 2 tapes; 2 × 2 with 12 and 3 × 1 with 10 on
+  3 tapes; 2 × 1 with 10 on 4 tapes) use Watanabe's normalization (right
+  on 0, left on 1) and dynamic stops in a multi-tape model, outside our
+  table.
 - Its conclusion (§5) argues any dictionary/work-area UTM needs at least 12
   instruction kinds (2 + 4 + 4 + 2) and says whether 18 can be beaten is
   unknown.
