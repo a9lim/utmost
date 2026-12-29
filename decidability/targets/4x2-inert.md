@@ -105,8 +105,64 @@ sub-call), and its return state is `rho(d)`: `D` if `d = 0`, `B` if odd, `C` if 
 a new sub-call on the tail. So the near region is a stack word over `{B, C, D}` that is never
 re-read, and the tail below the deepest frame is the only part anything reads twice.
 
-`popup.py` (every word of 10 to 18 cells): between consecutive far-end hits, control climbs up
-to 7 levels, and the highest frame that continues is anywhere from 2 to 18 cells above the far
-end, the whole word at 18 cells (e.g. `110111101111111101`, 7 levels). So the next train event
+`popup.py` (every word of 10 to 21 cells): between consecutive far-end hits, control climbs up
+to 7 levels at 18 cells and 8 at 21, and the highest frame that continues is anywhere from 2
+cells above the far end to the whole word (18 at 18 cells, 21 at 21; e.g.
+`01111111101111111101`, 8 levels). So the next train event
 is sent from arbitrarily high in the stack, and no window of pending frames over the far region
 sees all of what it reacts to. [dead, as an inert part]
+
+### 7. What blocks M4 [hand]
+
+H6s worked because (i) the recursion re-reads its state from the oldest end and that end is
+inert, and (ii) with it stripped the callee's result is one of 12 classes. M4 has neither: its
+re-reads start at the newest block, the only transparent near words are `0^n` (§2), the only
+unread far parts are tails behind walls that the next `1` turns into non-walls (§5), the stack
+above is never re-read but the far end's next event comes from anywhere in it (§6), and the
+visit's return state has hundreds of Myhill-Nerode classes by 13 cells, growing 1.6x a cell
+(§4). Bounded growth (`4x2-m4.md` §2) may still make the state regular, with thresholds near
+20 cells (§4), but the table that would carry it is not small, and the depth does not sit in
+any part one can strip.
+
+## M2
+
+`m2.py` (the recursion of `4x2-tcounters.md` §7.2, `docket4x2/tcounters/m2F.py` on strings).
+
+### 8. Plenty of transparent prefixes, a trivial type, and the classes in escape [ran]
+
+- **Transparent prefixes** (`transpm2.py`): `F(P x) = (tau(P), pi(P) ++ F(x).word)` on all 1,509
+  non-escaping tails to 11 cells, with the type `tau(P)` fixed by `P`, for every token
+  `0 1^k 0` and 19 more words to 8 cells (`00100`, `001010`, `010010`, `0000100`, ...), closed
+  under concatenation. The sea `(0 1 0)^n` is one of them. So M2, unlike M4, has an inert
+  language, and a large one.
+- **The type is syntactic** (`m2type.py`): on every word to 20 cells that doesn't escape
+  (875,708), `F(x)` is `A` iff `x` starts with an even number of `0 0` tokens before its first
+  `0 1^k 0` token or leaf. (Tokens and leaves give `A`, and `F(0 0 x)` has the other type from
+  `F(x)`.) So whether a `0 0` nests is read off the word; the parent never needs more of the
+  callee than this, and escape.
+- **Escape is not finite-state** (`mnm2.py`): suffix classes of the outcome `A / D / E` are
+  1, 1, 2, 4, 8, 15, 25, 42, 65, 99, 141, 190, 241, 306, 362, 420 at 0-15 cells (about +58 a
+  cell), prefix classes 1, 1, 2, 3, 4, 6, 11, 14, 20, 23, 34, 45, 57, 72 at 0-13. Since the type
+  is syntactic, all of that is escape. Leaving out every word with a sea of two units
+  (`0100100`) gives 415 at 15 cells (`mnm2b.py`): the sea is inert, and it is not what carries
+  the classes.
+
+So stripping the inert part leaves the nested recursion `O(0 0 x) = 0 0 O(strip10 O(x))` (for
+`x` of type `A`; `O` the output word) with tokens passed through, and the question a class table
+would have to answer finitely is which parses run off the far end, which is §5-§6 of
+`4x2-growth.md` again (C3, C3'). Escape ends the visit, so a termination proof can treat it as
+"done"; what it can't do is skip the nest arguments' structure, and those are outputs, which
+the transparency only passes through.
+
+## M1
+
+`m1.py` (the arithmetic of `4x2-nested.md` §1, memoised, with a repeat check).
+
+### 9. Only `1^n` is transparent, and the classes grow [ran]
+
+- `transpm1.py`: the only near prefixes `P` of up to 7 cells with `D(P x)` ending in `D(x)` over
+  every word to 11 cells are `1^n` (`D(2x + 1) = phi D(x)`), as `0^n` for M4.
+- `mnm1.py`: classes of the `D` visit's outcome (halt, or the parity of what it leaves, which is
+  the return state) are 1, 1, 2, 4, 7, 10, 14, 22, 34, 49, 68, 97, 121, 154, 203, 248 by suffix
+  (0-15 cells) and 1, 1, 2, 4, 6, 10, 15, 19, 24, 30, 38, 49, 59, 70, 82 by prefix (0-14).
+  Slower than M4, still climbing.
