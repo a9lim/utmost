@@ -436,3 +436,11 @@ name = "Term"
 # `decidability/data/4x2-growing-proved.tsv`. Not a default target.
 [[lean_lib]]
 name = "GrowingBatch"
+
+# The crawlers of (4, 2), group T of `decidability/data/4x2-holes-left.tsv`
+# (`decidability/targets/4x2-t18.md`): hand proofs bounding the tape of halting runs
+# (`Utmost.SpanBound`). `CrawlersBatch.lean` imports the modules under
+# `Decidability/M4N2/Crawlers/`, which are in the repository; their theorems are listed in
+# `decidability/data/4x2-crawlers-proved.tsv`. Not a default target.
+[[lean_lib]]
+name = "CrawlersBatch"
