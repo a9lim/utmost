@@ -114,3 +114,52 @@ The coordinator's news at this point: the defects lane ranked both counters
 side are aligned mod 3). So `SpanBatch` closes nothing new; the two stay as
 the family's test cases. Both routes found the same fact, the alignment of
 the 3-cell strides, one as a time rank and one as a space bound.
+
+### 4. The survey: almost no hole has bounded span [ran]
+
+`../data/4x2-span-survey.tsv` (all 136 of `4x2-holes-left.tsv` at
+`f8330fe`; `spansurvey.c` in the scratchpad: for L = 4, 6, 8, 10 every
+word, head cell and start state, 100,000 steps; then `spanmax.c` and
+`openex.py` on the few left, to 2,000,000 steps). A potential with an empty
+`N` needs every run of the machine to stay in space linear in its input, so
+the first question is which holes have no run that grows for ever.
+
+| kind | holes | what their runs do |
+|---|---|---|
+| esc | 126 | some run from a word of at most 10 cells goes 200 cells past it (translated cyclers, bouncers, growers) |
+| grows | 1 | `1LB---_0RC0LD_0RD1RC_1LA0LB`: from the blank tape a binary counter that grows for ever, a cell per doubling of time |
+| bounce | 1 | `0LB---_1RC0LC_0RD0RA_1LA1RB`: from the blank tape a two-sided bouncer (325 cells at 300,000 steps) |
+| sup | 2 | every run halts, but the farthest goes past the word superlinearly (`---0LB_1LC1RB_0LD1RD_1LA0RB` 5, 9, 9, 17; `---1LB_1LA0LC_1LA0RD_1RC1RD` 6, 10, 16, 30, and it escapes at L = 12) |
+| lin | 4 | every run halts within linear space |
+| span | 2 | the two counters, `SpanBatch` |
+
+A potential's start value is linear in the input (`phiL` at most the
+largest weight times the length), so `sup` is out of this family's reach
+by its shape, and `esc`, `grows`, `bounce` need a closed set `N` holding
+every configuration that grows for ever. So the family with an empty `N`
+has six candidates in all, and the four `lin`:
+
+- `---0LB_1LC1LB_1RD0RA_1LB0RC` (N): span about `L + 1`, longest halt 425
+  steps at L = 10.
+- `---1LB_0LC0LB_1LA0RD_1RC1RD` (AT): the docket's CounterC, span `L/2 + 3`,
+  halts in 186 at L = 10. It builds a structure to the right of its input
+  (`x 0 1^k 1 [0] -> [x] 0^(k+1) 1 1` at the frontier lengthens the tape),
+  not a counter on fuel, so no conserved charge shows by eye.
+- `---1LB_1RC0LD_1LD0RB_0LA0LC` (N): span `L + 1`, halts in 179; the slack
+  sits on `B0 -> 1RC` onto the right blank, then `C0 -> 1LD`, which grow
+  the tape by 2.
+- `0LB---_1LC1LB_1RD0RD_1LA1RC` (N): span 14 whatever L, halts within 663.
+  From `D:[1]1` it builds about 20 cells (`1111...`, `10101...`) before
+  halting at step 297: a transient of fixed size that the class's number
+  would have to count down.
+
+On these four the LP is infeasible over every shape tried, 25 in all:
+windows `w1` to `w6`, runs of 1s or 0s mod 2, 3, 4, 6 or capped at 3 to
+16, counts mod 2 to 6, and products of them (least total slack 2 to 6).
+None of the four is an exponential halter: their halting times are a few
+hundred steps at L = 10, so the reason a rank does not take them is not a
+count of the remaining time, and nor is it here. Halters that are slow and
+use little space are what this family is for, and among the 136 only the
+two counters have that profile: of the 126 `esc` holes, the halting runs
+whose time grows fast grow in space about as fast (`---0LB_1LC0LC_1RD0LA_1RB0RB`
+t 115, 329, 3,236, 30,173 with x 8, 17, 60, 193).
