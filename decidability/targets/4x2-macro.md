@@ -258,3 +258,133 @@ section 7 are the machines here it is likeliest to reach, since a rank
 over side automata is not bound by the length of the word as an extent
 walk is. `1LB---_0RC0LB_0RD1RD_1LA1RC` is in both this pass list and the N
 lane's `4x2-refine-proved.tsv`; either theorem does.
+
+---
+
+# Macro-rule tooling lane (2026-12-29)
+
+Sections 1–10 above are the walk-macro lane of 2026-12-28 (groups A and AT by
+extent walks). From here on the file is the tooling lane for layer 1 of the
+hand `hE` proofs: macro steps as rewrite rules on symbolic configurations,
+checked in Lean by reflection, inferred in Rust. The termination lane (layer
+2, `4x2-termination.md` in its worktree) builds against the format below.
+
+## Rule format
+
+Version 1, 2026-12-29. Changes get a dated note at the end of this section.
+
+### What a rule says
+
+A *symbolic configuration* is a machine state, the head's cell, and the two
+half-tapes as lists of *segments* ending in a *tail*:
+
+- a segment is one cell `a`, or a run `(u)^e`: the word `u` repeated `e`
+  times, `e` an affine expression `c + a₁x₁ + … + aₖxₖ` in natural-number
+  variables (`x`, `x+1`, `4k+2`, `2x+y+3`);
+- a tail is `…` (an arbitrary half-tape, left abstract) or `$` (blanks for
+  ever).
+
+A *rule* `LHS ⟹ RHS` says: for every value of the variables and every pair of
+tails, the machine started in `LHS` reaches `RHS` (in zero or more steps; a
+rule proved by execution always takes at least one). `LHS ⟹ halt` says it
+halts. The two sides of a rule have the same tail kinds, and a `…` tail is the
+same half-tape on both sides: the run between them never reads it. So a
+rule is a statement about a finite stretch of tape whose length depends on
+the variables, and it holds whatever lies beyond it.
+
+Side conditions are substitutions, not hypotheses: a rule for `x ≥ 1` is
+written with `x+1` where `x` was, and a rule for even `x` with `2x`. Every
+variable ranges over all of ℕ. A case split is a set of such rules whose
+substitutions cover ℕ (`x ↦ 0 | x+1`, `x ↦ 2y | 2y+1`, ...).
+
+### Text form
+
+    LEFT  q  RIGHT
+
+with the head on the first cell of `RIGHT`, both sides in tape order (left
+to right, as printed), `LEFT` starting with its tail and `RIGHT` ending with
+its tail. Cells are digits, a run is `(word)^e` (`1^x` for a one-cell word).
+State letters `A`–`Z`, written between the sides with spaces around them.
+Examples, from #34 and T26:
+
+    … 0 0  B  (0 1)^x …        ⟹   … 0 0 (1 0)^x  B …
+    $  B  0 1 1 0 …            ⟹   …              (a left-end visit)
+    … 1  C  1 1^x 0 …          ⟹   halt
+
+`utmost macro` reads and prints this form; `#` starts a comment.
+
+### Lean (`lean/Utmost/Macro.lean`, namespace `Utmost.Macro`)
+
+- `Exp` is `⟨c, a⟩`, the value `c + Σ a[i] * ν i`; coefficient lists are
+  compared with missing entries as 0, so an `Exp` has one normal form.
+- `Seg n` is `.cell a` or `.run u e`. `Side n` is `⟨segs, free⟩`, `free` for
+  `…` and not for `$`. `SCfg m n` is `⟨q, L, R⟩`, and its denotation at
+  variables `ν` and tails `tl`, `tr` is
+  `.running q (Tape.atR (L.denote ν tl) (R.denote ν tr))`: the head on the
+  first cell of `R`. **`L` is stored nearest cell first**, like
+  `Tape.left`, and so is the word of a run on the left (the text form's
+  `(0 1)^x` on the left is `.run [1, 0] x` in Lean).
+- `Rule m n` is `⟨lhs, rhs : Option (SCfg m n)⟩` (`none` for halt), and
+  `Rule.Holds M r` is the statement above:
+  `∀ ν tl tr, Reaches M (r.lhs.denote ν tl tr) (c.denote ν tl tr)` for
+  `r.rhs = some c`, `Halts M (r.lhs.denote ν tl tr)` for `none`.
+- `checkRules M rules = true` (one `decide +kernel` per machine) gives
+  `Rule.Holds M r` for every rule in the list (`checkRules_sound`).
+
+What the termination side gets is the list of `Rule`s as data plus a proof
+of `Holds` for each. A measure over `SCfg` instances (an affine form in the
+variables, or a weighted automaton over the segments with the tails' classes
+quantified, as `Rank.check` does for single steps) can be checked against
+`r.lhs`/`r.rhs` by its own `decide`.
+
+### How a rule is proved (certificate, produced by Rust)
+
+A certificate is a list of steps run by a symbolic executor in Lean, with the
+final configuration compared to `RHS` syntactically (`Exp`s by normal form):
+
+- `micro k`: `k` machine steps. The head's cell must be explicit: a cell, the
+  first cell of a run whose exponent has constant part ≥ 1 (the run is
+  unrolled once), or a blank at a `$` end. A `…` tail is never read.
+- `unroll`/`roll` at a segment: `(u)^(e+1)` ↔ `u (u)^e` or `(u)^e u`.
+- `apply j σ`: rule `j` (earlier in the list) at the instance `σ`
+  (variables of `j` ↦ `Exp`s in the current rule's variables), matched as a
+  prefix of each side; what lies beyond the match becomes `j`'s tail.
+- `iter j`: rule `j` is a crossing `c q u … ⟹ … c x q` (the context `c`
+  behind the head restored after one copy of `u`); the head facing a run
+  `(u)^e` crosses all of it, leaving `(x)^e`. One induction lemma, proved
+  once, for each direction.
+- induction on a variable `k`: a base certificate for `k = 0` and a step
+  certificate for `k+1` in which `self σ` applies the rule itself at an
+  instance with `σ(k) = k`.
+
+This is the shape of Ligocki's proof system and of Marxen–Buntrock's
+macro machines with repetition (shift) rules, with the proofs replayed by a
+checked executor instead of trusted.
+
+### Next layer: nodes, splits and edges (planned, for coverage and `hE`)
+
+Rules alone don't give `hE`; the exempt set has to be covered and every
+continuation followed. The plan is a finite graph: *nodes* are `SCfg`
+patterns; a node's instances are split into cases (exponent substitutions
+covering ℕ; a `…` tail split into `$`, `0 …` and `1 …`); each case ends in a
+rule whose `RHS` is halt, a configuration in the closed set (for every tail
+class), or an instance of another node, given by an exponent map (affine)
+and a tail map (a fixed word put in front of the tail, or the first cell of
+a split tail taken off). Termination is then a measure that falls along
+every cycle of edges, which is the other lane's object; coverage is a check
+that the exempt classes of the `Mitm` lie inside the nodes' instances.
+
+What v1 can't say: a pass over an *arbitrary* word (T26's `rp` over any
+mix of `1` and `0 1`, #34's right pass over any number of even runs). For
+that the plan is v2: a segment `tok T X` over a token table `T` and a
+word variable `X` (a list of token indices), with a pass over it as one
+rule whose output is `tok T' X` reversed (a token homomorphism, one crossing
+rule per token with a shared context), and later a multi-mode transducer.
+
+### Changes
+
+- 2026-12-29: v1 written.
+
+## Log (tooling lane)
+
+Marks: [ran], [hand], [read], [lean], [open], [dead].
