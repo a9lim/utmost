@@ -128,3 +128,31 @@ rise by one, so no potential exists.
   and end domains, lengths 1, 2, 3, 4, then parity) on 1,479 R1-to-R1
   bounces: only the constant measure is never rising. The measure has to
   see more than domain lengths: where the walls are, as `W - L` does.
+
+### 5. Side automata that read alternating stretches give ranks [ran, kernel]
+
+`docket4x2/bdom.py sides K E [flag]` is section 4's domain automaton, given
+to the rank search through `UTMOST_RANK_SIDES` (the search takes the product
+with its learnt closed set's sides); `bdom.py search` runs `utmost rank
+--sweep` over a list with a sequence of variants (`K.E[.f]`), `bdom.py
+--emit` writes `Generated/M4N2Bounce/` and `lean/BounceBatch.lean` (Lake
+target `BounceBatch`).
+
+With `1.3.f` (the current stretch's length exact to 3 then its parity, and
+whether a wall lies beyond it), 45 s, two threads:
+
+- `1LB---_1RC0LB_1LD0RB_0LA0LC` (a `(10)^k` clean bouncer of the list):
+  rank in 27 s, 66 levels over 67×22 side states. Kernel-checked alone:
+  `lake build BounceBatch` 199 s wall, 514 s CPU, 6.5 GB peak; `decided`
+  on `[propext, Quot.sound]`.
+- Of the 16 BT bouncers in the holes: `---0LB_1LC1RD_1RD0LA_1RB0RB` (26 s,
+  41×143) and `0LB---_0RC1LC_1RD0LA_1LC0RB` (35 s, 75×37). Seven more stop
+  early with few transitions left (22 to 216): the search ran out of level
+  shapes, not time.
+- The other six of the list do not: `0LB---_0LC0RD_1LD1LB_1RB1LA` 2,562
+  left at 90 s; `---0LB_1RC0LC_1RD1LD_1LA0RB` 259 (search done at 59 s);
+  the BCU 836 at 150 s; the block machines `0LB---_1RC0LC_0RD0RA_1LA1RB`
+  (`1101`) and `1LB---_1RC0RB_1LD1LC_1RB0LA` (`1110`) and
+  `1LB---_1RC0LB_1LD0RB_1LA0LC` from 1,000 to 10,000 left. The block
+  machines' stretches are not alternating ones, so this automaton is the
+  wrong reader for them.
