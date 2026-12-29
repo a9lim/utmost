@@ -40,7 +40,9 @@ arithmetic.
      behind the core, give gun-frame period 1, 2 or a dead gun (11,130
      runs).
    - The `(0, 9)` "boundary gun" of IJUC 2006 is a whole-line periodic
-     pattern, and 9 isn't a multiple of 7, so it has no ether version.
+     pattern with no ether in it. Since 9 isn't an ether period, a version
+     in ether would have to emit, i.e. be a stationary gun, which nobody
+     has.
    - Martínez et al.'s meta-gliders, black holes, fuses and flip-flops
      (JCA 2007) are fed from both sides; on a finite row such a reaction
      sits left of the gun, behind its `B`s.
@@ -213,10 +215,13 @@ arithmetic.
   p. 15 (Fig. 8, de Bruijn diagrams to 10 generations) mentions
   "configurations working as glider guns" at these shifts. They are
   spatially periodic configurations of the whole line (cycles of the de
-  Bruijn diagram), in which `A`s and `B`s cancel, not objects in ether, and
-  they can't be made into one: a lab-stationary object in ether that emits
-  nothing has period `7r` (NKS's lattice), and 9 is not a multiple of 7.
-  **[dead]**
+  Bruijn diagram), in which `A`s and `B`s cancel, not objects in ether.
+  Martínez et al. give no ether version, and the arithmetic says what one
+  would be: a lab-stationary object in ether that emits nothing has period
+  `7r` (NKS's lattice), so one of period 9 has to emit, and would be a
+  stationary gun. (Emitters escape the lattice: the gun's own `(77, -20)`
+  is not an ether period, its emitted widths making up the difference.)
+  Not a candidate as published; a stationary gun stays **[open]**.
 - **Martínez et al.'s objects need two-sided feeds [read].** "Rule 110
   objects and other collision-based constructions" (J. Cellular Automata
   2(3), 2007; Wayback `objectsR110.pdf`, opened): meta-gliders (§2:
