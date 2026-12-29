@@ -197,3 +197,8 @@ the transparency only passes through.
   the return state) are 1, 1, 2, 4, 7, 10, 14, 22, 34, 49, 68, 97, 121, 154, 203, 248 by suffix
   (0-15 cells) and 1, 1, 2, 4, 6, 10, 15, 19, 24, 30, 38, 49, 59, 70, 82 by prefix (0-14).
   Slower than M4, still climbing.
+- Families level off fast (`famm1.py`, `fam2m1.py`): 200 random `u^n v` (`n < 40`, contexts to
+  6 cells) are all eventually periodic with transients of at most 8, and the two-parameter
+  `1^a 0^b 1`, `0^a 1^b 0 1`, `(1 0)^a 0^b 1` (`a, b < 16`) give 7, 12 and 4 classes. So the
+  classes come from how blocks combine, not from a counter carried in one block (H6s's
+  `2 0^k`), and nothing here is a single parametrized family to tabulate.
