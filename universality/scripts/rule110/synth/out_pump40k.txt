@@ -1,0 +1,28 @@
+Ebar + Bbar_w8n25 (3, 9): ['B_w2n8', 'G1', 'C2']
+{(1, False): 834, (0, False): 270, 'skip': 116, (2, False): 242, (3, False): 14}
+  397  B~w2#8 G1 F C2
+  266  G1 F C2
+   77  B~w2#8 G~w12#30 Ebar C1
+   74  Ebar~w0#79 Ebar Ebar
+   57  B~w2#8 B G1 G~w12#30 C2 C1
+   57  B~w2#8 G~w2#76 C2 C1
+   56  G~w2#76 C2 C1
+   40  G~w12#30 Ebar C1
+   37  B~w2#8 Ebar~w0#79 Ebar Ebar
+   29  B~w2#8 B G1 G1 B~w2#8 A A
+   28  B~w2#8 B G1 G~w12#30 A A
+   23  B~w2#8 Bbar~w8#25 Ebar~w0#65 A
+14 24 3 False F C1 C1 C1
+14 27 3 False F C1 C1 C1
+14 30 3 False F C1 C1 C1
+14 33 3 False F C1 C1 C1
+14 36 3 False F C1 C1 C1
+14 54 3 False Ebar C2 C1 C1
+14 57 3 False Ebar C2 C1 C1
+14 60 3 False Ebar C2 C1 C1
+14 63 3 False Ebar C2 C1 C1
+14 108 3 False C2 A F C1 C1
+14 111 3 False C2 A F C1 C1
+14 114 3 False C2 A F C1 C1
+14 117 3 False C2 A F C1 C1
+14 120 3 False C2 A F C1 C1
