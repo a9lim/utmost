@@ -11,10 +11,11 @@ A counter of the `(4, 2)` docket (`decidability/targets/4x2-docket.md`,
 machine halts from every *frontier* configuration, `C` on a blank with only
 blanks to its right (`FrontierHalts`), then it halts from every state and
 every finite tape (`halts_of_frontier`), and the run to a halt is a decider
-(`decided_of_frontier`). The hypothesis is open. Every start of up to
-fourteen cells halts (run), and the docket note gives the plan of a proof: a
-binary potential that falls at every visit to `C`, and an invariant of what
-the machine builds to the right of its input.
+(`decided_of_frontier`). `Decidability/M4N2/Halters/H2.lean` proves the
+hypothesis (`frontierHalts`), in the `HaltersBatch` target: after the first
+frontier visit a blank cell walls off a binary counter in doubled digits to
+its right, and a binary potential of the cells left of the wall falls at
+every visit to `C` (`decidability/targets/4x2-h2.md`).
 
 **What it does.** Between two visits to `C` the machine applies one of two
 rules, `[1] 1^i 0 y → 0 1^(i+1) [y]` and `x 0 1^k 1 [0] → [x] 0^(k+1) 1 1`,
@@ -91,8 +92,8 @@ abbrev O : Fin 2 := 0
 /-- `k` blanks. -/
 abbrev zeros (k : Nat) : List (Fin 2) := List.replicate k O
 
-/-- The open hypothesis: the machine halts from `C` on a blank with only
-    blanks to its right, whatever is to its left. -/
+/-- The hypothesis of the reduction, proved in `Halters/H2.lean`: the machine halts from `C`
+    on a blank with only blanks to its right, whatever is to its left. -/
 def FrontierHalts : Prop :=
   ∀ (L : List (Fin 2)) (k : Nat), HaltsFrom machine sC ⟨L, O, zeros k⟩
 

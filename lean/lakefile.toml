@@ -252,7 +252,8 @@ name = "ExtentTailCBatch"
 # `decidability/docket4x2/repcert.py --emit` writes. Not a default target.
 [[lean_lib]]
 name = "ExtentRepBatch"
-# Holes of (4, 2) on which every run halts: H3 a rank with a few frontier configurations exempt
+# Holes of (4, 2) on which every run halts: H2 the docket's CounterC with its frontier proved
+# (`decidability/targets/4x2-h2.md`), H3 a rank with a few frontier configurations exempt
 # and a proof that those halt (`decidability/targets/4x2-halters.md`), H4 a hand proof that it
 # halts from every configuration (`decidability/targets/4x2-h4.md`). `HaltersBatch.lean`
 # imports the modules under `Decidability/M4N2/Halters/`, which are in the repository; their
