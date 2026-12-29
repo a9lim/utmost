@@ -17,6 +17,7 @@ Components (a spec is components joined by '.', e.g. 'w3.p2'):
   gM    the distance since the last 0 mod M (cells read since the last 0)
   hM    the distance since the last 1 mod M
   sM    saturating count of 1s read (0..M)
+  fK    the first K cells read from the outermost 1 (the far end), then frozen
   c     constant (one state once nonblank)
 A component may be followed by '!' to also remember it at the previous 1->0
 or 0->1 boundary... (not used yet).
@@ -53,6 +54,9 @@ def comp(name):
         return (1, lambda s, x: min(M, s + x))
     if k == 'c':
         return (0, lambda s, x: 0)
+    if k == 'f':
+        K = int(arg)
+        return ((1,), lambda s, x: s + (x,) if len(s) < K else s)
     raise ValueError(name)
 
 

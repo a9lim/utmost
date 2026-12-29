@@ -97,3 +97,57 @@ of `4x2-t18.md` §3 again, now on the right end and on halting runs only.
 **Span with the left closed set as N** (`spann.py` with `T18.zl`): still infeasible, total
 slack 1, all on `C1` stepping right off the rightmost 1 (the growth step). Plain `--sweep`
 rank over `T18.zl`: 14 transitions left.
+
+### 3. Bounding the right side: what was tried [ran, dead so far]
+
+The tools are now in `../docket4x2/crawlers2/` (README there).
+
+**Larger words.** Hill-climbing halting runs (`climb.c`, 200 restarts, 150 s each) gives a
+right overshoot of T17 5, 6, 6 and T18 3, 3, 3 at L = 40, 120, 400. Random sampling of T18
+(`exc.c`, 2M starts, random state and head): halting runs by number of growth events,
+L = 20: 957,980 / 42,261 / 3,497 / 19 / 0 (for 0, 1, 2, 3, 4); L = 200: 1,369,465 / 4,834 /
+485 / 4 / 0. So the conjecture is a constant: at most 3 cells past the word on T18, 6 on
+T17, from any start. But between two growths the head goes deep into the word (largest
+distance left of the growth point after growth 1: 19, 59, 81 at L = 20, 60, 200), so
+what pays for a growth lies in the junk the sweep meets, as §2 of `4x2-crawlers.md` said.
+
+**Growth levels** (`graded.py`). Classes: K cells on each side of the head and a flag
+for "blank beyond". Z is the greatest closed set of classes that halts nowhere. Y_1 is the
+set reached after a growth move (a right move with blank right half), closed under the
+other moves outside Z; Y_{j+1} is built from the growth moves out of Y_j. If the growth moves
+out of Y_b all land in Z, a halting run makes at most b growth moves, and the span bound
+follows. **Pitfall, seen here:** a flag that turns to "anything" and never comes back
+loses the growth moves made from it. A first version did that and "proved" a 1 to 5
+level bound for all seven, T17's included, though hill-climbing exceeds it. With an exact
+flag (popping a 1 from a nonblank beyond can leave it blank), T8 right gets 4 at K = 5 and
+7, T17 left 0 (§1), and every other side of the seven finds no bound at K = 3, 5, 7.
+Levels are a special case of `Span.lean` (unit weights, `g = b − level`), so this adds
+nothing to the LP below. It is only a quicker test.
+
+**Span with far-end windows.** `sides.py` now has `fK`, the first K cells read from the far
+end (then frozen), so a class can see the far end of the tape while the head is away. On
+T18 over `T18.zl`: `c/f3`..`c/f6`, `w3/f4`..`w5/f6` and `f3/f3`..`f3/f6.w2` are all
+infeasible, the slack always on the growth step (one unit per copy of it). On T8, T4, T5
+and T17 over their evtc sets, `w2.f3`, `w1.f4` and `w3.f3` on both sides are infeasible too.
+
+**Counting fresh visits in the machine** (`mb.py`). Telling the fresh blank (0) from a
+written blank (2), and carrying a counter that leads to a copy of M after the (b+1)-th
+fresh visit (a halt before that loops), makes "a halting run makes at most b fresh visits"
+the same as "M_b never halts from words over {1, 2}". A closed-set learner could then
+find the levels with learned automata in place of windows. For T18, b = 3 gives a
+(21, 3) machine, which `utmost closed` does not take (`Table` holds 16 cells). If a
+learner over bigger tables existed, this would be the test to run, and the Lean side
+would need a simulation lemma from M_b to M.
+
+**Toward a hand theory of T18's right side.** Read right to left, the A sweep is a
+transducer on tokens: `0 ↦ 1`, `1 0 1 ↦ 0 1 1` (A goes on past them), `1 1` halts,
+`1 0 0` turns into C. So after a growth, the stretch the sweep passed is in `(1|110)*`
+(left to right), then the `11` that the growth wrote. `cpass18.py` runs a C from the turn
+`0 1 [0]` through `(1|110)^k 11` for k ≤ 9. Out of 1,022 stretches, 555 come back left of
+the turn as C with no growth, 154 as A with none, and 11 + 14 + 6 + 3 with one or two growths.
+The rest escape. What comes back then meets the junk again. A proof would follow the right
+end's pattern across these returns and show that it can't return to a state that allows a
+growth more than three times. That is the conveyor theory of `4x2-t18.md` §3, moved to the
+right end.
+
+**Collatz watch:** nothing Collatz-like in any of the seven.
