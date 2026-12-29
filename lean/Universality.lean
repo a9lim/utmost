@@ -12,6 +12,8 @@ import Universality.R110
 import Universality.R110D63
 -- `R110D36` the same at (3, 6), on the same event and the same padded tape.
 import Universality.R110D36
+-- `R110D122` the same at (12, 2): a cell is a marker `1` and its value.
+import Universality.R110D122
 
 -- Import completed, zero-sorry standard UTM proofs here.
 import Universality.M14N2

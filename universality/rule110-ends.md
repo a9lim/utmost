@@ -96,3 +96,19 @@ didn't find one that costs less than it saves. Bounded reads (`run6`, `E5`,
 `E3`, depth 5–6) avoid the unbounded flag. But near the wall they need
 "pre-wall" cell symbols (two rest forms, two written forms and about six
 entries for each cell of depth), which is about 30 entries for depth 5.
+
+### 3. `R110D122` in Lean **[lean]**
+
+`lean/Universality/R110D122.lean` (imported by `Universality.lean`):
+`halts_iff (x) (hx : Valid x) : HaltsFrom machine qA (Tape.ofList (code
+(false :: x))) ↔ ∃ k, eventD (iter next k x) = true` and `witness :
+Universal eventD → UniformUTMWitness machine`, on `[propext, Quot.sound]`
+(`#print axioms`). The statement is `R110D63.halts_iff`'s, with `code`
+(marker `1`, then the value) in place of `map sym`. Its pieces: `pass` (the
+pass over pairs, with `Mk`/`V` and the pair `pfin` of state and last
+value), `walk` and `home` (the two-state walk and the turn at `0 0`; the
+round starts on the pad's marker with nothing or two blanks stored),
+`walkI` (`I H J` read `front00` on the new row's values nearest first,
+ending with the pad), `turn_n`, `turn_c`, `round`, `round_halt`. The module
+checks in under a second; `lake build Universality` is 126 jobs, all
+cached except this one.

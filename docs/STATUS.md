@@ -907,6 +907,21 @@ Logs: [`decidability/targets/4x2-structure.md`](../decidability/targets/4x2-stru
     way and carry one bit to the turn. `(4, 4)` with the extra symbol a `1`
     cell is closed for `D1 = 1LD` (4.6G nodes, 0 candidates) and open for
     `D1 = 0LD` (1 to 2 CPU-hours).
+  - *The same detector at the ends* ([`rule110-ends.md`](../universality/rule110-ends.md)):
+    `R110D122 =
+    1LK1RB_0RA1RE_1RA1RG_1RA0RF_1RA1RC_1RA1RD_1RH1RD_1LI1LJ_0LH1LI_---1LK_0LL1LK_0RB1LK`
+    at `(12, 2)` halts on `eventD` from the padded row with each cell
+    written as a marker `1` and its value. That puts `0 0` only left of the
+    row, so the walk home is two states; `R110F`'s `C` entered from `B` is
+    split off as `G`, which makes `G0` the `0 1 1` turn. All 24 entries are
+    used, with one halt. `lean/Universality/R110D122.lean` proves `halts_iff`
+    and a `witness : Universal eventD → UniformUTMWitness` (`propext`,
+    `Quot.sound`). So one `Universal eventD` moves `(6, 3)`, `(3, 6)` and
+    `(12, 2)`. `(2, 12)` doesn't fit, by a forcing argument (by hand):
+    Rule 110 alone fits at `(2, 8)` in 16 entries, with the walk home
+    carrying the right neighbour's value. But then both states have fixed
+    meanings on every symbol a cell of the new row's trailing run can hold,
+    so no flag can cross that run, and `eventD`'s read needs one to.
   - *Layouts for eventD* ([`rule110-eventd.md`](../universality/rule110-eventd.md)):
     `Universal eventD` is open; the halt half works in isolation and every
     layout breaks at supply. A `D` born ℓ cells from the wall arrives in 5ℓ
