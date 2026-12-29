@@ -1,0 +1,43 @@
+A + E4: 3 classes
+  class (0, 6)     Ebar                         
+  class (1, 2)     E3                           
+  class (2, 12)    Ebar                         
+A + E5: 3 classes
+  class (0, 6)     B Ebar                       
+  class (1, 2)     E4                           
+  class (2, 12)    B Ebar                       
+A + E6: 3 classes
+  class (0, 6)     B F                          
+  class (1, 2)     E5                           
+  class (2, 12)    B F                          
+A + E7: 3 classes
+  class (0, 6)     B C1                         
+  class (1, 2)     E6                           
+  class (2, 12)    B C1                         
+A + E8: 3 classes
+  class (0, 6)     B C2                         
+  class (1, 2)     E7                           
+  class (2, 12)    B C2                         
+A + F: 6 classes
+  class (0, 6)     Ebar                         
+  class (0, 20)    Ebar                         
+  class (1, 2)     Ebar                         
+  class (1, 16)    Ebar                         
+  class (2, 12)    Ebar                         
+  class (2, 26)    Bbar C2                      
+A + B: 1 classes
+  class (0, 6)     (nothing)                    
+A + Bbar: 3 classes
+  class (0, 6)     B~w10#5                      
+  class (1, 2)     B~w10#5                      
+  class (2, 12)    B~w10#5                      
+A + G1: 9 classes
+  class (0, 6)     F C1 A                       dA=(1, -22)
+  class (0, 20)    C3 D2                        
+  class (0, 34)    B~w2#6                       
+  class (1, 2)     B~w2#6                       
+  class (1, 16)    G1 A                         dG1=(31, -4) dA=(1, -8)
+  class (1, 30)    B~w2#6                       
+  class (2, 12)    Ebar C1                      
+  class (2, 26)    Ebar C1                      
+  class (2, 40)    C3 D2                        
