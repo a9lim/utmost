@@ -47,12 +47,12 @@ machines only need a simulation proof against an intermediate model:
 
 | Record | `m·n` | Mark | Origin & model | Immediate next target & current wall |
 |---|---:|---|---|---|
-| `(2, 13)` | 26 | `U✓` | `haskallcurry/UTMs`, Grill Tag (`2x13.md`) | **`(2, 12)`** — all 26 entries used; Grill Tag recuts come up 1 symbol short (`grill/recut-2x12.md`); parity queue 2 symbols short, bit queue no better (`2x12-parity.md`) |
+| `(2, 13)` | 26 | `U✓` | `haskallcurry/UTMs`, Grill Tag (`2x13.md`) | **`(2, 12)`** — all 26 entries used; Grill Tag recuts come up 1 symbol short (`grill/recut-2x12.md`); parity queue 2 symbols short, bit queue no better (`2x12-parity.md`); no Rule 110 detector fits (`rule110-ends.md`) |
 | `(3, 8)` | 24 | `U★` | Found & proved here, spaced Grill Tag (`3x8.md`) | **`(3, 7)`** — 1 entry short (the halt) on Grill Tag, bit queue, and parity queue; a 20-instr+halt table runs strict Grill Tag, universality open (`after-14x2.md`) |
-| `(4, 5)` | 20 | `U✓` | `haskallcurry/UTMs`, gated bit queue via `WordQueueWitness` (`4x5-machine.md`) | **`(4, 4)`, `(3, 5)`** — all 20 entries used; `(4, 4)` see `(5, 4)`'s row, `(3, 5)` not yet investigated |
-| `(5, 4)` | 20 | `U★` | Found & proved here, `haskallcurry`'s parity queue fused on an integrate-then-difference register (`5x4-architectures.md`); joined to the `(13, 2)` proof in `lean-upstream/` | **`(4, 4)`** — all 20 entries used; `IPQ44` (15 instr + halt) runs a modified parity queue whose universality is open (`5x4-architectures.md` §5) |
+| `(4, 5)` | 20 | `U✓` | `haskallcurry/UTMs`, gated bit queue via `WordQueueWitness` (`4x5-machine.md`) | **`(4, 4)`, `(3, 5)`** — all 20 entries used; `(4, 4)` see `(5, 4)`'s row; at `(3, 5)` nothing known fits (`4x4-3x5.md`) |
+| `(5, 4)` | 20 | `U★` | Found & proved here, `haskallcurry`'s parity queue fused on an integrate-then-difference register (`5x4-architectures.md`); joined to the `(13, 2)` proof in `lean-upstream/` | **`(4, 4)`** — all 20 entries used; every register-driven queue table there runs `IPQ44`'s system, whose universality is open and looks very unlikely (`4x4-design.md`, `ipq44-core.md`) |
 | `(8, 3)` | 24 | `U★` | Found & proved here, reversed-register Grill Tag (`8x3.md`) | **`(7, 3)`** — 1 entry short (the halt) on Grill Tag, bit queue, and parity queue (`grill/recut-7x3.md`, `13x2.md` §6); five 20-instr+halt tables run modified systems, universality open (`after-14x2.md`) |
-| `(13, 2)` | 26 | `U✓` | `haskallcurry/UTMs`, parity-based bit queue, verified via upstream Lean + Mathlib in `lean-upstream/` (`13x2.md`) | **`(12, 2)`** — all 26 entries used; 22 halt-free 24-instr tables run the parity queue, the halt needs 2 more entries (`12x2.md`) |
+| `(13, 2)` | 26 | `U✓` | `haskallcurry/UTMs`, parity-based bit queue, verified via upstream Lean + Mathlib in `lean-upstream/` (`13x2.md`) | **`(12, 2)`** — all 26 entries used; 22 halt-free 24-instr tables run the parity queue, and every halt that fits is decidable (`12x2.md`, `12x2-2x12-ideas.md`); `R110D122` is universal if `R110.Universal eventD` holds (`rule110-ends.md`) |
 
 ## Current walls and paradigm leads
 
@@ -75,7 +75,11 @@ machines only need a simulation proof against an intermediate model:
 - **Other paradigm directions:** Unary / modular-affine / FRACTRAN-like
   systems (given Madison's compact unary `3x+1` machines at `(7, 2)`,
   `(4, 3)`, `(3, 4)`, `(2, 7)`), binary tag systems (Halava & Salo
-  `arXiv:2612.09469`; costed and retired in `binary-tag.md`), or finite-tape strongly universal 1D CAs.
+  `arXiv:2612.09469`; costed and retired in `binary-tag.md`).
+- **Rule 110 on finite rows:** detectors at `(12, 2)`, `(6, 3)` and `(3, 6)`
+  halt exactly when a `D` glider reaches the ether's wall (`R110D122`,
+  `R110D63`, `R110D36`, in Lean), so `R110.Universal eventD` would move all
+  three; whether it holds is open (`rule110-eventd.md`).
 
 Fuzz-testing candidate machines and encoders against hundreds of random
 systems via `utmost` or Python scripts under `scripts/` before formalizing
