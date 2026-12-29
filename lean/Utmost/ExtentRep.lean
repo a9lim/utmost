@@ -644,6 +644,586 @@ theorem cell_gen (b0 : Nat) (w0 : Int) (T : Nat → Fin m → Fin n → AW n →
               List.mem_map.mpr ⟨(some (r', a'', g''), d''), hm'', rfl⟩⟩, hA'', hg'',
               WalkW.Ok.trans hw' hw''⟩
 
+
+/-! ## Contexts -/
+
+/-- A word up to blanks at its end, as a list. -/
+def canon (W : List (Fin n)) : List (Fin n) := W.take (ext W)
+
+theorem canon_ez {a b : List (Fin n)} (h : ez a b = true) : canon a = canon b := by
+  unfold canon
+  rw [ext_ez h]
+  exact take_eq_of_cells _ a b (fun i _ => (ez_iff a b).1 h i)
+    (by rw [← ext_ez h]; exact ext_le_length a) (ext_le_length b)
+
+theorem ez_of_canon {a b : List (Fin n)} (h : canon a = canon b) : ez a b = true := by
+  have ha := ez_take_ext a
+  have hb := ez_take_ext b
+  unfold canon at h
+  rw [h] at ha
+  exact ez_trans (ez_symm ha) hb
+
+theorem canon_length (W : List (Fin n)) : (canon W).length = ext W := by
+  unfold canon; rw [List.length_take]; exact Nat.min_eq_left (ext_le_length W)
+
+variable (M) in
+/-- Bad for a list `C` of pairs: a nested repeat, or a pair of `C`. -/
+def Pc (C : List (Fin m × List (Fin n))) (q : Fin m) (W : List (Fin n)) : Prop :=
+  NRV M q W ∨ (q, canon W) ∈ C
+
+theorem Pc_nil {C : List (Fin m × List (Fin n))} {q : Fin m} {W : List (Fin n)}
+    (h : Pc M [] q W) : Pc M C q W := by
+  rcases h with h | h
+  · exact Or.inl h
+  · simp at h
+
+variable (M c) in
+/-- The visit from `q` on `L` ends as the table says, or is bad for `C`. -/
+def VisitC (C : List (Fin m × List (Fin n))) (q : Fin m) (L : List (Fin n)) : Prop :=
+  LandsV M c (Pc M C) (vis q L) (CovH c q L) (CovB c q L)
+
+/-- The words of at most `k` cells. -/
+def allW : Nat → List (List (Fin n))
+  | 0 => [[]]
+  | k + 1 => [] :: (allW k).flatMap fun w => (List.finRange n).map fun x => x :: w
+
+theorem mem_allW : ∀ (k : Nat) (p : List (Fin n)), p.length ≤ k → p ∈ allW k
+  | 0, [], _ => by simp [allW]
+  | 0, _ :: _, h => by simp at h
+  | k + 1, [], _ => by simp [allW]
+  | k + 1, x :: p, h => by
+    simp only [allW, List.mem_cons, List.mem_flatMap, List.mem_map, List.mem_finRange, true_and]
+    exact Or.inr ⟨p, mem_allW k p (by simp at h; omega), x, rfl⟩
+
+variable (m) in
+/-- The pairs of a state and a word of at most `μ` cells. -/
+def U (μ : Nat) : List (Fin m × List (Fin n)) :=
+  (List.finRange m).flatMap fun q => (allW μ).map fun p => (q, p)
+
+/-- The pairs of `U μ` not in `C`. -/
+def cnt (μ : Nat) (C : List (Fin m × List (Fin n))) : Nat :=
+  ((U m μ).filter fun e => decide (e ∉ C)).length
+
+theorem mem_U {μ : Nat} (q : Fin m) {W : List (Fin n)} (h : ext W ≤ μ) : (q, canon W) ∈ U m μ := by
+  simp only [U, List.mem_flatMap, List.mem_map, List.mem_finRange, true_and]
+  exact ⟨q, canon W, mem_allW μ _ (by rw [canon_length]; exact h), rfl⟩
+
+theorem filter_le {α : Type} [BEq α] [LawfulBEq α] (e : α) (C : List α) : ∀ l : List α,
+    (l.filter fun x => decide (x ∉ e :: C)).length ≤ (l.filter fun x => decide (x ∉ C)).length
+  | [] => Nat.le_refl _
+  | a :: l => by
+    have ih := filter_le e C l
+    by_cases h1 : a ∈ C
+    · have h2 : a ∈ e :: C := List.mem_cons_of_mem e h1
+      simp only [List.filter_cons, h1, h2, not_true_eq_false, decide_false, Bool.false_eq_true,
+        if_false]
+      exact ih
+    · by_cases h2 : a ∈ e :: C
+      · simp only [List.filter_cons, h1, h2, not_true_eq_false, not_false_eq_true, decide_false,
+          decide_true, Bool.false_eq_true, if_false, if_true, List.length_cons]
+        omega
+      · simp only [List.filter_cons, h1, h2, not_false_eq_true, decide_true, if_true,
+          List.length_cons]
+        omega
+
+theorem filter_lt {α : Type} [BEq α] [LawfulBEq α] {e : α} {C : List α} (hC : e ∉ C) : ∀ l : List α,
+    e ∈ l → (l.filter fun x => decide (x ∉ e :: C)).length < (l.filter fun x => decide (x ∉ C)).length
+  | [], h => by simp at h
+  | a :: l, hmem => by
+    have hle := filter_le e C l
+    by_cases h2' : (a == e) = true
+    · have h2 := eq_of_beq h2'
+      subst h2
+      simp only [List.filter_cons, List.mem_cons_self, hC, not_true_eq_false, not_false_eq_true,
+        decide_false, decide_true, Bool.false_eq_true, if_false, if_true, List.length_cons]
+      omega
+    · have h2 : a ≠ e := fun h => h2' (beq_iff_eq.2 h)
+      have hmem' : e ∈ l := (List.mem_cons.1 hmem).resolve_left (Ne.symm h2)
+      have ih := filter_lt hC l hmem'
+      by_cases h1 : a ∈ C
+      · have h3 : a ∈ e :: C := List.mem_cons_of_mem e h1
+        simp only [List.filter_cons, h1, h3, not_true_eq_false, decide_false, Bool.false_eq_true,
+          if_false]
+        exact ih
+      · have h3 : a ∉ e :: C := by simp [h1, h2]
+        simp only [List.filter_cons, h1, h3, not_false_eq_true, decide_true, if_true,
+          List.length_cons]
+        omega
+
+theorem cnt_lt {μ : Nat} {e : Fin m × List (Fin n)} {C : List (Fin m × List (Fin n))}
+    (hU : e ∈ U m μ) (hC : e ∉ C) : cnt μ (e :: C) < cnt μ C := by
+  unfold cnt; exact filter_lt hC _ hU
+
+theorem ext_le_mu (hB : 0 < c.B) (q : Fin m) (L : List (Fin n)) : ext L ≤ mu c q L := by
+  unfold mu
+  have : ext L ≤ ext L * c.B := Nat.le_mul_of_pos_right _ hB
+  omega
+
+/-- Bad for `C` grown by the visit's own pair, from a sub-visit started in
+    the visit's run: the visit is bad for `C` (its own pair one cell deeper
+    is a nested repeat), or the sub-visit is. -/
+theorem lift_ctx {C : List (Fin m × List (Fin n))} {q q2 : Fin m} {L Lb : List (Fin n)} {w : Fin n}
+    {H : Prop} {B : Fin m → List (Fin n) → Prop}
+    (hreach : ∃ k, vrun M k (vis q L) = .run q2 ⟨Lb.tail, Lb.headD (blank n), [w]⟩)
+    (h : LandsV M c (Pc M ((q, canon L) :: C)) (vis q2 Lb) H B) :
+    Bad M (Pc M C) (vis q L) ∨ LandsV M c (Pc M C) (vis q2 Lb) H B := by
+  obtain ⟨k0, hk0⟩ := hreach
+  rcases h with h | ⟨k, q', ⟨a, y, Y⟩, h1, h2⟩ | h | h
+  · exact Or.inr (Or.inl h)
+  · rcases h2 with h2 | h2
+    · exact Or.inr (Or.inr (Or.inl ⟨k, q', _, h1, Or.inl h2⟩))
+    · rcases List.mem_cons.1 h2 with h3 | h3
+      · simp only [Prod.mk.injEq] at h3
+        obtain ⟨rfl, h3⟩ := h3
+        have h4 := (frameApp (M := M) [w] k q2 Lb.tail (Lb.headD (blank n)) []).1 q' a y Y h1
+        rw [List.nil_append] at h4
+        refine Or.inl ⟨0, q', ⟨L.tail, L.headD (blank n), []⟩, rfl,
+          Or.inl ⟨k0 + k, a, y, Y ++ [w], ?_, by simp, ?_⟩⟩
+        · show vrun M (k0 + k) (vis q' L) = _
+          rw [vrun_add, hk0]; exact h4
+        · exact ez_trans (ez_symm (ez_headD_tail L)) (ez_of_canon h3.symm)
+      · exact Or.inr (Or.inr (Or.inl ⟨k, q', _, h1, Or.inr h3⟩))
+  · exact Or.inr (Or.inr (Or.inr (Or.inl h)))
+  · exact Or.inr (Or.inr (Or.inr (Or.inr h)))
+
+/-! ## Visits -/
+
+/-- Visits on the blank word end as the table says: by the kernel's
+    simulation. -/
+theorem blank_visit (h : checkL M c = true) {q : Fin m} (hq : entL M q = true)
+    {L : List (Fin n)} (hL : ext L = 0) (P : Fin m → List (Fin n) → Prop) :
+    LandsV M c P (vis q L) (CovH c q L) (CovB c q L) := by
+  have hb := List.all_eq_true.mp (checkL_spec h).blank q (List.mem_finRange q)
+  simp only [hq, Bool.not_true, Bool.false_or] at hb
+  have hez : ez [] L = true := ez_nil_of_ext hL
+  have hspec := bsim_vspec (M := M) (c := c) c.bfuel q ⟨[], blank n, []⟩
+  have hl : ez [] L.tail = true := Walk.ez_nil_tail hez
+  have hh : L.headD (blank n) = blank n := by rw [headD_eq_cell]; exact ez_nil hez 0
+  have fe := fun k => frameEz (M := M) k q [] L.tail (blank n) [] hl
+  have hvis : vis q L = .run q ⟨L.tail, blank n, []⟩ := by unfold vis; rw [hh]
+  rw [hvis]
+  have hma : ∀ A : AW n, ma c.dfa A [] = ma c.dfa A L := fun A => ma_ez hez
+  unfold blankAt at hb
+  generalize Walk.bsim M c.toWalk c.bfuel q ⟨[], blank n, []⟩ = b at hb hspec
+  cases b with
+  | fail => exact absurd hb Bool.false_ne_true
+  | esc =>
+    obtain ⟨k, q', ⟨a, y, Y⟩, h1, h2⟩ := hspec
+    obtain ⟨a', ha', h3⟩ := (fe k).1 q' a y Y h1
+    have h4 := escB_mono [] ha' h2
+    rw [List.append_nil] at h4
+    exact Or.inl ⟨k, q', _, h3, h4⟩
+  | halt =>
+    obtain ⟨k, hk⟩ := hspec
+    refine Or.inr (Or.inr (Or.inl ⟨⟨k, (fe k).2.1 hk⟩, fun A hA hm => ?_⟩))
+    obtain ⟨e, he, rfl, rfl, -⟩ := has_spec c hA
+    have h1 := List.all_eq_true.mp hb e he
+    rw [hma, hm] at h1
+    simp only [decide_true, Bool.and_true, Bool.not_true, Bool.false_or] at h1
+    obtain ⟨d', hd', -⟩ := memW_spec c h1
+    exact ⟨d', hd'⟩
+  | back r w =>
+    obtain ⟨⟨k, hk⟩, hent⟩ := hspec
+    obtain ⟨w', hw, hk'⟩ := (fe k).2.2 r w hk
+    refine Or.inr (Or.inr (Or.inr ⟨r, w', k, hk', hent, fun A hA hm => ?_⟩))
+    obtain ⟨e, he, rfl, rfl, -⟩ := has_spec c hA
+    have h1 := List.all_eq_true.mp hb e he
+    rw [hma, hm] at h1
+    simp only [decide_true, Bool.and_true, Bool.not_true, Bool.false_or,
+      List.any_eq_true] at h1
+    obtain ⟨⟨o, d⟩, ho, h2⟩ := h1
+    dsimp only at h2
+    match o, ho, h2 with
+    | some (r', a, g), ho, h2 =>
+      simp only [Bool.and_eq_true, Bool.or_eq_true, decide_eq_true_eq] at h2
+      obtain ⟨⟨⟨rfl, h3⟩, h4⟩, h5⟩ := h2
+      refine ⟨a, g, d, ho, by rw [← ma_ez hw]; exact h3, fun hg => ?_, ?_⟩
+      · rw [← ext_ez hw, hL]
+        omega
+      · have h6 := WalkW.ok_of_okB h5
+        have h7 : ext (L.drop e.2.1.1.length) = 0 := by
+          rcases Nat.eq_zero_or_pos (ext (L.drop e.2.1.1.length)) with h | h
+          · exact h
+          · have := ext_drop_pos.1 h; omega
+        unfold WB
+        rw [← muW_drop_ez hw, muW_of_ext h7]
+        exact h6
+
+/-- Visits on a word `p` describes up to blanks end as the table says, when
+    `simAt` passes on `p`: by the kernel's simulation. -/
+theorem word_visit {q : Fin m} {p L : List (Fin n)} (hez : ez p L = true)
+    (hb : simAt M c q p = true) (P : Fin m → List (Fin n) → Prop) :
+    LandsV M c P (vis q L) (CovH c q L) (CovB c q L) := by
+  have hspec := bsim_vspec (M := M) (c := c) c.bfuel q ⟨p.tail, p.headD (blank n), []⟩
+  have hh : L.headD (blank n) = p.headD (blank n) := by
+    rw [headD_eq_cell, headD_eq_cell, ez_head hez]
+  have fe := fun k => frameEz (M := M) k q p.tail L.tail (p.headD (blank n)) [] (ez_tail hez)
+  have hvis : vis q L = .run q ⟨L.tail, p.headD (blank n), []⟩ := by unfold vis; rw [hh]
+  rw [hvis]
+  have hma : ∀ A : AW n, ma c.dfa A p = ma c.dfa A L := fun A => ma_ez hez
+  unfold simAt at hb
+  generalize Walk.bsim M c.toWalk c.bfuel q ⟨p.tail, p.headD (blank n), []⟩ = b at hb hspec
+  cases b with
+  | fail => exact absurd hb Bool.false_ne_true
+  | esc =>
+    obtain ⟨k, q', ⟨a, y, Y⟩, h1, h2⟩ := hspec
+    obtain ⟨a', ha', h3⟩ := (fe k).1 q' a y Y h1
+    have h4 := escB_mono [] ha' h2
+    rw [List.append_nil] at h4
+    exact Or.inl ⟨k, q', _, h3, h4⟩
+  | halt =>
+    obtain ⟨k, hk⟩ := hspec
+    refine Or.inr (Or.inr (Or.inl ⟨⟨k, (fe k).2.1 hk⟩, fun A hA hm => ?_⟩))
+    obtain ⟨e, he, rfl, rfl, -⟩ := has_spec c hA
+    have h1 := List.all_eq_true.mp hb e he
+    rw [hma, hm] at h1
+    simp only [decide_true, Bool.and_true, Bool.not_true, Bool.false_or] at h1
+    obtain ⟨d', hd', -⟩ := memW_spec c h1
+    exact ⟨d', hd'⟩
+  | back r w =>
+    obtain ⟨⟨k, hk⟩, hent⟩ := hspec
+    obtain ⟨w', hw, hk'⟩ := (fe k).2.2 r w hk
+    refine Or.inr (Or.inr (Or.inr ⟨r, w', k, hk', hent, fun A hA hm => ?_⟩))
+    obtain ⟨e, he, rfl, rfl, -⟩ := has_spec c hA
+    have h1 := List.all_eq_true.mp hb e he
+    rw [hma, hm] at h1
+    simp only [decide_true, Bool.and_true, Bool.not_true, Bool.false_or,
+      List.any_eq_true] at h1
+    obtain ⟨⟨o, d⟩, ho, h2⟩ := h1
+    dsimp only at h2
+    match o, ho, h2 with
+    | some (r', a, g), ho, h2 =>
+      simp only [Bool.and_eq_true, Bool.or_eq_true, decide_eq_true_eq] at h2
+      obtain ⟨⟨⟨rfl, h3⟩, h4⟩, h5⟩ := h2
+      refine ⟨a, g, d, ho, by rw [← ma_ez hw]; exact h3, fun hg => ?_, ?_⟩
+      · rw [← ext_ez hw, ← ext_ez hez]
+        omega
+      · have h6 := WalkW.ok_of_okB h5
+        unfold WB
+        rw [← muW_drop_ez hw, ← muW_drop_ez hez]
+        exact h6
+
+/-- A visit on a tail whose full key is simulated ends as the table says. -/
+theorem sim_case (h : checkL M c = true) {q : Fin m} (hq : entL M q = true) {L : List (Fin n)}
+    (hL : 0 < ext L) (hR : inR c (c.dfa.cls L) = true)
+    (hs : isSimA c (full c.dfa c.K L) = true) (P : Fin m → List (Fin n) → Prop) :
+    LandsV M c P (vis q L) (CovH c q L) (CovB c q L) := by
+  have hv := List.all_eq_true.mp (checkL_spec h).v q (List.mem_finRange q)
+  simp only [hq, Bool.not_true, Bool.false_or] at hv
+  have hc0 : c.dfa.cls L ≠ 0 := DFA.cls_pos.2 hL
+  have hv2 := List.all_eq_true.mp hv (c.dfa.cls L) (List.mem_range.mpr (DFA.cls_lt L))
+  simp only [hc0, hR, decide_false, Bool.not_true, Bool.false_or] at hv2
+  have hk : keyV M c q (full c.dfa c.K L) = true :=
+    allRef_spec c.K [] L (c.dfa.cls L) (by simp) (by simp [pre]) (by simp) hc0 hv2
+  have hf := ma_full (D := c.dfa) c.K L
+  unfold keyV at hk
+  rw [hs] at hk
+  generalize full c.dfa c.K L = F at hf hs hk
+  obtain ⟨p, e⟩ := F
+  simp only [isSimA, Bool.and_eq_true, decide_eq_true_eq] at hs
+  obtain ⟨he, -⟩ := hs
+  subst he
+  exact word_visit hf hk P
+
+theorem trefs_step {k v l : Nat} {mf : Int} {f : Nat} {q : Fin m} {x : Fin n} {a : AW n}
+    {g : Nat} {z : Option Int} {w : Fin n} {q2 : Fin m} (hT : M.trans q x = .step w .L q2)
+    (h : trefs M c k v l mf (f + 1) q x a g z = true) :
+    has c q2 a = true ∧ inR c (clsA c.dfa a) = true ∧
+      refine c.dfa c.K (edgeOK c k v l q2 g (wdl c a mf z)) a = true ∧
+      ∀ r a' g' d, (some (r, a', g'), d) ∈ (get c q2 a).toList →
+        trefs M c k v l mf f r w a' (gadd c.cap g g') (WalkW.wadd z d) = true := by
+  simp only [trefs, hT, Bool.and_eq_true, List.all_eq_true] at h
+  exact ⟨h.1.1.1, h.1.1.2, h.1.2, fun r a' g' d hm => h.2 _ hm⟩
+
+/-- A sub-visit that the check lets through is in a lower stratum, on a
+    lighter word, or in the same or a lower stratum with a measure no
+    larger. -/
+theorem edge_cases {k v l g : Nat} {q2 : Fin m} {L Lb : List (Fin n)} {a : AW n}
+    {dl : Option Int} (hl : l ≤ ext L) (hL : 0 < ext L) (hb : isSimA c (full c.dfa c.K Lb) = false)
+    (hm : ma c.dfa a Lb = true) (hg : GB c.cap g (ext Lb) (ext L.tail))
+    (hd : WalkW.Ok (muW c.dfa c.wt Lb) (muW c.dfa c.wt L) dl)
+    (hr : refine c.dfa c.K (edgeOK c k v l q2 g dl) a = true) :
+    rkAt c q2 (full c.dfa c.K Lb) < k ∨
+      (rkAt c q2 (full c.dfa c.K Lb) ≤ k ∧ wm c Lb < wm c L) ∨
+      (rkAt c q2 (full c.dfa c.K Lb) ≤ k ∧ wm c Lb ≤ wm c L ∧ mu c q2 Lb ≤ ext L * c.B + v) := by
+  have he := refine_spec hm hr
+  simp only [edgeOK, muOK, hb, Bool.false_or, Bool.or_eq_true, Bool.and_eq_true,
+    decide_eq_true_eq] at he
+  rcases he with hlt | ⟨hle, ⟨hv, hw⟩ | ⟨hw, he⟩⟩
+  · exact Or.inl hlt
+  · have h1 := WalkW.Ok.mono hd hw
+    simp only [WalkW.Ok] at h1
+    refine Or.inr (Or.inl ⟨hle, ?_⟩)
+    simp only [wm, hv, if_true]
+    omega
+  refine Or.inr (Or.inr ⟨hle, ?_, ?_⟩)
+  · unfold wm
+    cases hv : c.wv
+    · exact Nat.le_refl _
+    · rw [hv] at hw
+      have h1 := WalkW.Ok.mono hd (by simpa using hw)
+      simp only [WalkW.Ok] at h1
+      simp only [if_true]
+      omega
+  unfold mu
+  rcases he with ⟨hg1, h2⟩ | ⟨hx, h2⟩
+  · have h3 := hg hg1
+    have h4 : ext Lb * c.B ≤ (ext L.tail + g) * c.B := Nat.mul_le_mul_right _ h3
+    rw [Nat.add_mul] at h4
+    have h5 : ext L * c.B = ext L.tail * c.B + c.B := by
+      rw [ext_tail_pos hL, Nat.add_mul, Nat.one_mul]
+    omega
+  · have hf := ma_full (D := c.dfa) c.K Lb
+    generalize full c.dfa c.K Lb = f at hf hx h2
+    obtain ⟨p, e⟩ := f
+    simp only at hx h2
+    subst hx
+    rw [ext_of_ma_zero hf]
+    have h4 : l * c.B ≤ ext L * c.B := Nat.mul_le_mul_right _ hl
+    omega
+
+/-- The visit on a tail from a key the table has comes back with a tail. -/
+theorem back_inR (h : checkL M c = true) {q : Fin m} {a A' : AW n} {g : Nat} {r : Fin m}
+    {d : Option Int} (ha : has c q a = true) (hR : inR c (clsA c.dfa a) = true)
+    (ho : (some (r, A', g), d) ∈ (get c q a).toList) : inR c (clsA c.dfa A') = true := by
+  obtain ⟨e, he, rfl, rfl, hg⟩ := has_spec c ha
+  have hc := List.all_eq_true.mp (checkL_spec h).closed e he
+  simp only [hR, Bool.not_true, Bool.false_or, List.all_eq_true] at hc
+  rw [hg] at ho
+  exact hc _ ho
+
+/-- How the visit from `q` on a nonblank word `L` ends, from the cell process
+    of its first cell, given that the table covers it at `L`. -/
+theorem cover (h : checkL M c = true) {q : Fin m} {L : List (Fin n)} (hL : 0 < ext L)
+    {P : Fin m → List (Fin n) → Prop} {I : List (Fin n) → Prop}
+    (hc : LandsV M c P (.run q ⟨L.tail, cell L 0, []⟩) (PH M c c.fuel q (cell L 0) L.tail)
+      (fun r L' => PB M c c.fuel q (cell L 0) L.tail r L' ∧ I L'.tail)) :
+    LandsV M c P (vis q L) (CovH c q L) (fun r L' => CovB c q L r L' ∧ I L'.tail) := by
+  have hs := checkL_spec h
+  have hvis : vis q L = .run q ⟨L.tail, cell L 0, []⟩ := by unfold vis; rw [headD_eq_cell]
+  rw [hvis]
+  refine LandsV.mono hc (fun _ _ h => h) (fun hph A hA hm => ?_) (fun r L' hpb => ⟨fun A hA hm => ?_, hpb.2⟩)
+  · obtain ⟨e, he, rfl, rfl, -⟩ := has_spec c hA
+    have hk := List.all_eq_true.mp hs.table e he
+    simp only [keyOK, isBlankA_false hm hL, Bool.false_or, List.all_eq_true,
+      Bool.and_eq_true] at hk
+    obtain ⟨a1, hmem1, hm1⟩ := headsA_spec hm
+    have hk1 := hk _ hmem1
+    obtain ⟨d, hd⟩ := hph a1 0 hm1 hk1.1
+    obtain ⟨d', hd', -⟩ := memW_spec c (hk1.2 _ hd)
+    exact ⟨d', by simpa [wgrow] using hd'⟩
+  · obtain ⟨e, he, rfl, rfl, -⟩ := has_spec c hA
+    have hk := List.all_eq_true.mp hs.table e he
+    simp only [keyOK, isBlankA_false hm hL, Bool.false_or, List.all_eq_true,
+      Bool.and_eq_true] at hk
+    obtain ⟨a1, hmem1, hm1⟩ := headsA_spec hm
+    have hk1 := hk _ hmem1
+    obtain ⟨a', g', d, hmp, hma', hg', hw'⟩ := hpb.1 a1 0 (ext L.tail) hm1 hk1.1 GB.zero
+    obtain ⟨d', hd', hle⟩ := memW_spec c (hk1.2 _ hmp)
+    refine ⟨a', _, d', hd', hma', wgrow_GB hm hm1 hma' hg', ?_⟩
+    rcases hle with hn | hle
+    · exact absurd hn (by simp [wgrow])
+    · have hs' := hw_spec (W := c.wt) hmem1 hm1
+      unfold WB at hw' ⊢
+      rw [hs'] at hw'
+      exact (WalkW.Ok.shift _ hw').mono hle
+
+
+/-! ## The induction -/
+
+/-- Every visit on a tail of stratum at most `ρ`, weight at most `ω` and
+    measure `μ` ends as the table says or is bad for `C`, given that those of
+    lower strata, weights or measures end as the table says or reach a nested
+    repeat: by induction on the pairs at measure `μ` outside `C`. A sub-visit
+    at the same measure is proved with the visit's own pair added to `C`. -/
+theorem visitR_cnt (h : checkL M c = true) (ρ ω μ : Nat)
+    (ih : ∀ q L, entL M q = true → inR c (c.dfa.cls L) = true →
+      rkAt c q (full c.dfa c.K L) < ρ → VisitC M c [] q L)
+    (ihw : ∀ q L, entL M q = true → inR c (c.dfa.cls L) = true →
+      rkAt c q (full c.dfa c.K L) ≤ ρ → wm c L < ω → VisitC M c [] q L)
+    (ihm : ∀ q L, entL M q = true → inR c (c.dfa.cls L) = true →
+      rkAt c q (full c.dfa c.K L) ≤ ρ → wm c L ≤ ω → mu c q L < μ → VisitC M c [] q L) :
+    ∀ N C q L, entL M q = true → inR c (c.dfa.cls L) = true →
+      rkAt c q (full c.dfa c.K L) ≤ ρ → wm c L ≤ ω → mu c q L = μ → cnt μ C < N →
+      VisitC M c C q L
+  | 0, _, _, _, _, _, _, _, _, hN => absurd hN (Nat.not_lt_zero _)
+  | N + 1, C, q, L, hq, hR, hρ, hω, hμ, hN => by
+    by_cases hL0 : ext L = 0
+    · exact blank_visit h hq hL0 _
+    have hL : 0 < ext L := by omega
+    have hs := checkL_spec h
+    by_cases hC : (q, canon L) ∈ C
+    · refine Or.inr (Or.inl ⟨0, q, ⟨L.tail, L.headD (blank n), []⟩, rfl, Or.inr ?_⟩)
+      show (q, canon (L.headD (blank n) :: L.tail)) ∈ C
+      rw [← canon_ez (ez_headD_tail L)]; exact hC
+    have hU : (q, canon L) ∈ U m μ := mem_U q (by rw [← hμ]; exact ext_le_mu hs.B q L)
+    have hv := List.all_eq_true.mp hs.v q (List.mem_finRange q)
+    simp only [hq, Bool.not_true, Bool.false_or] at hv
+    have hc0 : c.dfa.cls L ≠ 0 := DFA.cls_pos.2 hL
+    have hv2 := List.all_eq_true.mp hv (c.dfa.cls L) (List.mem_range.mpr (DFA.cls_lt L))
+    simp only [hc0, hR, decide_false, Bool.not_true, Bool.false_or] at hv2
+    have hkv : keyV M c q (full c.dfa c.K L) = true :=
+      allRef_spec c.K [] L (c.dfa.cls L) (by simp) (by simp [pre]) (by simp) hc0 hv2
+    by_cases hsim : isSimA c (full c.dfa c.K L) = true
+    · exact sim_case h hq hL hR hsim _
+    have hk : keyT M c q (full c.dfa c.K L) = true := by
+      unfold keyV at hkv
+      rw [Bool.eq_false_iff.mpr hsim] at hkv
+      exact hkv
+    obtain ⟨a0, hmem, hm0⟩ := headsA_spec (ma_full (D := c.dfa) c.K L)
+    have ht := List.all_eq_true.mp hk _ hmem
+    simp only at ht
+    have hmL : (muW c.dfa c.wt L : Int) = (muFrom c.dfa c.wt (full c.dfa c.K L).1 (full c.dfa c.K L).2 : Int) +
+        (muW c.dfa c.wt (L.drop (full c.dfa c.K L).1.length) : Int) := by
+      exact_mod_cast muW_ma (W := c.wt) (ma_full (D := c.dfa) c.K L)
+    have hz0 : WalkW.Ok (muW c.dfa c.wt (L.tail.drop a0.1.length))
+        (muW c.dfa c.wt (L.drop (full c.dfa c.K L).1.length))
+        (some (hw c.wt (full c.dfa c.K L) (cell L 0) a0)) := by
+      simp only [WalkW.Ok]
+      rw [hw_spec (W := c.wt) hmem hm0]
+      exact Int.le_refl _
+    have hvis : vis q L = .run q ⟨L.tail, cell L 0, []⟩ := by unfold vis; rw [headD_eq_cell]
+    have hc := cell_gen (ext L.tail) (muW c.dfa c.wt (L.drop (full c.dfa c.K L).1.length))
+      (trefs M c (rkAt c q (full c.dfa c.K L)) (potAt c q (full c.dfa c.K L)) (lo (full c.dfa c.K L))
+        (muFrom c.dfa c.wt (full c.dfa c.K L).1 (full c.dfa c.K L).2))
+      (fun _ => True) (Bad M (Pc M C) (vis q L)) (Pc M C) (vis q L)
+      (fun _ _ _ _ _ => rfl)
+      (fun f q x a g z w q2 hT h => let t := trefs_step hT h; ⟨t.1, t.2.2.2⟩)
+      (fun f q' x a g z w q2 Lb hT ht hm hg hz _ hreach => by
+        have lift : LandsV M c (Pc M C) (vis q2 Lb) (CovH c q2 Lb) (CovB c q2 Lb) →
+            Bad M (Pc M C) (vis q L) ∨ LandsV M c (Pc M C) (vis q2 Lb) (CovH c q2 Lb)
+              (fun r L' => CovB c q2 Lb r L' ∧ True) :=
+          fun h' => Or.inr (h'.mono (fun _ _ h => h) id fun _ _ h => ⟨h, trivial⟩)
+        have nil : VisitC M c [] q2 Lb →
+            LandsV M c (Pc M C) (vis q2 Lb) (CovH c q2 Lb) (CovB c q2 Lb) :=
+          fun h' => h'.mono (fun _ _ h => Pc_nil h) id fun _ _ h => h
+        by_cases hLb : ext Lb = 0
+        · exact lift (blank_visit h (entL_of hT) hLb _)
+        have hRb := inR_cls hm (trefs_step hT ht).2.1
+        by_cases hsb : isSimA c (full c.dfa c.K Lb) = true
+        · exact lift (sim_case h (entL_of hT) (by omega) hRb hsb _)
+        have hd := wdl_spec hm hz hmL
+        rcases edge_cases (lo_le (ma_full (D := c.dfa) c.K L)) hL (Bool.eq_false_iff.mpr hsb) hm hg hd
+            (trefs_step hT ht).2.2.1 with hlt | ⟨hle, hwm⟩ | ⟨hle, hwm, hmu⟩
+        · exact lift (nil (ih q2 Lb (entL_of hT) hRb (by omega)))
+        · exact lift (nil (ihw q2 Lb (entL_of hT) hRb (by omega) (by omega)))
+        · have hmu' : mu c q2 Lb ≤ μ := by rw [← hμ]; exact hmu
+          rcases Nat.lt_or_ge (mu c q2 Lb) μ with hlt | hge
+          · exact lift (nil (ihm q2 Lb (entL_of hT) hRb (by omega) (by omega) hlt))
+          · have hcnt := cnt_lt (μ := μ) hU hC
+            have h2 := visitR_cnt h ρ ω μ ih ihw ihm N ((q, canon L) :: C) q2 Lb (entL_of hT) hRb
+              (by omega) (by omega) (by omega) (by omega)
+            rcases lift_ctx hreach h2 with hb | h3
+            · exact Or.inl hb
+            · exact lift h3)
+      c.fuel q (cell L 0) L.tail trivial ⟨0, by rw [hvis]; rfl⟩
+      ⟨a0, 0, some (hw c.wt (full c.dfa c.K L) (cell L 0) a0), hm0, GB.zero, hz0, ht⟩
+    rcases hc with hb | hc
+    · exact Or.inr (Or.inl hb)
+    · exact (cover (I := fun _ => True) h hL hc).mono (fun _ _ h => h) id fun r L' h => h.1
+
+/-- Every visit on a tail of stratum at most `ρ` and weight at most `ω` ends
+    as the table says or reaches a nested repeat, given that those of lower
+    strata or weights do: by induction on the measure. -/
+theorem visitRmu (h : checkL M c = true) (ρ ω : Nat)
+    (ih : ∀ q L, entL M q = true → inR c (c.dfa.cls L) = true →
+      rkAt c q (full c.dfa c.K L) < ρ → VisitC M c [] q L)
+    (ihw : ∀ q L, entL M q = true → inR c (c.dfa.cls L) = true →
+      rkAt c q (full c.dfa c.K L) ≤ ρ → wm c L < ω → VisitC M c [] q L) :
+    ∀ N q L, entL M q = true → inR c (c.dfa.cls L) = true →
+      rkAt c q (full c.dfa c.K L) ≤ ρ → wm c L ≤ ω → mu c q L < N → VisitC M c [] q L
+  | 0, _, _, _, _, _, _, hN => absurd hN (Nat.not_lt_zero _)
+  | N + 1, q, L, hq, hR, hρ, hω, hN =>
+    visitR_cnt h ρ ω (mu c q L) ih ihw
+      (fun q' L' a b c' d hlt => visitRmu h ρ ω ih ihw N q' L' a b c' d (by omega))
+      _ [] q L hq hR hρ hω rfl (Nat.lt_succ_self _)
+
+theorem visitRW (h : checkL M c = true) (ρ : Nat)
+    (ih : ∀ q L, entL M q = true → inR c (c.dfa.cls L) = true →
+      rkAt c q (full c.dfa c.K L) < ρ → VisitC M c [] q L) :
+    ∀ ω q L, entL M q = true → inR c (c.dfa.cls L) = true →
+      rkAt c q (full c.dfa c.K L) ≤ ρ → wm c L < ω → VisitC M c [] q L
+  | 0, _, _, _, _, _, hω => absurd hω (Nat.not_lt_zero _)
+  | ω + 1, q, L, hq, hR, hρ, hω =>
+    visitRmu h ρ ω ih (visitRW h ρ ih ω) _ q L hq hR hρ (by omega) (Nat.lt_succ_self _)
+
+theorem visitR (h : checkL M c = true) : ∀ ρ q L, entL M q = true → inR c (c.dfa.cls L) = true →
+    rkAt c q (full c.dfa c.K L) < ρ → VisitC M c [] q L
+  | 0, _, _, _, _, hρ => absurd hρ (Nat.not_lt_zero _)
+  | ρ + 1, q, L, hq, hR, hρ =>
+    visitRW h ρ (visitR h ρ) _ q L hq hR (by omega) (Nat.lt_succ_self _)
+
+variable (M c) in
+/-- The visit from `q` on `L` ends as the table says, leaving a word with no
+    more cells before its tail, or reaches a nested repeat. -/
+def VisitV (q : Fin m) (L : List (Fin n)) : Prop :=
+  LandsV M c (Pc M []) (vis q L) (CovH c q L) (fun r L' => CovB c q L r L' ∧ vlen c L' ≤ vlen c L)
+
+theorem sub_vlen (h : checkL M c = true) {j : Nat}
+    (ih : ∀ q L, entL M q = true → inR c (c.dfa.cls L) = false → vlen c L ≤ j → VisitV M c q L)
+    {q2 : Fin m} {a : AW n} {Lb : List (Fin n)} (hq : entL M q2 = true) (ha : has c q2 a = true)
+    (hm : ma c.dfa a Lb = true) (hj : vlen c Lb ≤ j) : VisitV M c q2 Lb := by
+  cases hR : inR c (c.dfa.cls Lb)
+  · exact ih q2 Lb hq hR hj
+  · refine (visitR h _ q2 Lb hq hR (Nat.lt_succ_self _)).mono (fun _ _ h => h) id fun r L' hb => ⟨hb, ?_⟩
+    obtain ⟨A', g, d, ho, hA', -, -⟩ := hb a ha hm
+    rw [cls_ma hm] at hR
+    rw [vlen_of_inR (inR_cls hA' (back_inR h ha hR ho))]
+    exact Nat.zero_le _
+
+theorem visitV (h : checkL M c = true) : ∀ j q L, entL M q = true → inR c (c.dfa.cls L) = false →
+    vlen c L ≤ j → VisitV M c q L
+  | j, q, L, hq, hR, hj => by
+    have hv := vlen_of_not_inR hR
+    have hL : 0 < ext L := by
+      have : c.dfa.cls L ≠ 0 := fun h0 => by rw [h0, inR_zero] at hR; exact absurd hR (by decide)
+      exact DFA.cls_pos.1 this
+    have hp := List.all_eq_true.mp (List.all_eq_true.mp (List.all_eq_true.mp (checkL_spec h).proc q
+      (List.mem_finRange q)) (cell L 0) (List.mem_finRange _)) (c.dfa.cls L.tail)
+      (List.mem_range.mpr (DFA.cls_lt _))
+    have hvis : vis q L = .run q ⟨L.tail, cell L 0, []⟩ := by unfold vis; rw [headD_eq_cell]
+    have hc := cell_gen (ext L.tail) 0 (fun f q x a _ _ => refs M c f q x a)
+      (fun Lb => vlen c Lb ≤ vlen c L.tail) False (Pc M []) (vis q L)
+      (fun _ _ _ _ _ => rfl)
+      (fun f q x a g z w q2 hT h => refs_step hT h)
+      (fun f q' x a g z w q2 Lb hT hr hm _ _ hI _ => by
+        cases j with
+        | zero => exfalso; omega
+        | succ j =>
+          exact Or.inr ((sub_vlen h (visitV h j) (entL_of hT) (refs_step hT hr).1 hm (by omega)).mono
+            (fun _ _ h => h) id fun r L' hb => ⟨hb.1, Nat.le_trans hb.2 hI⟩))
+      c.fuel q (cell L 0) L.tail (Nat.le_refl _) ⟨0, by rw [hvis]; rfl⟩
+      ⟨([], c.dfa.cls L.tail), 0, none, ma_nil_cls _, GB.zero, trivial, hp⟩
+    rcases hc with hf | hc
+    · exact hf.elim
+    refine (cover (I := fun Lb => vlen c Lb ≤ vlen c L.tail) h hL hc).mono (fun _ _ h => h) id
+      fun r L' hb => ⟨hb.1, ?_⟩
+    have := vlen_le_tail (c := c) L'
+    omega
+
+theorem visit (h : checkL M c = true) {q : Fin m} (hq : entL M q = true) (L : List (Fin n)) :
+    VisitC M c [] q L := by
+  cases hR : inR c (c.dfa.cls L)
+  · exact (visitV h _ q L hq hR (Nat.le_refl _)).mono (fun _ _ h => h) id fun r L' h => h.1
+  · exact visitR h _ q L hq hR (Nat.lt_succ_self _)
+
+/-- A visit run onto any cell, with any word on its left, ends as the cell
+    process says, or reaches a nested repeat. -/
+theorem cellV (h : checkL M c = true) (q : Fin m) (x : Fin n) (L : List (Fin n)) :
+    LandsV M c (Pc M []) (.run q ⟨L, x, []⟩) (PH M c c.fuel q x L) (PB M c c.fuel q x L) := by
+  have hp := List.all_eq_true.mp (List.all_eq_true.mp (List.all_eq_true.mp (checkL_spec h).proc q
+    (List.mem_finRange q)) x (List.mem_finRange x)) (c.dfa.cls L) (List.mem_range.mpr (DFA.cls_lt _))
+  rcases cell_gen (ext L) 0 (fun f q x a _ _ => refs M c f q x a) (fun _ => True) False (Pc M [])
+    (.run q ⟨L, x, []⟩)
+    (fun _ _ _ _ _ => rfl)
+    (fun f q x a g z w q2 hT h => refs_step hT h)
+    (fun f q x a g z w q2 Lb hT _ _ _ _ _ _ =>
+      Or.inr ((visit h (entL_of hT) Lb).mono (fun _ _ h => h) id fun r L' h => ⟨h, trivial⟩))
+    c.fuel q x L trivial ⟨0, rfl⟩ ⟨([], c.dfa.cls L), 0, none, ma_nil_cls _, GB.zero, trivial, hp⟩
+    with hf | hc
+  · exact hf.elim
+  · exact hc.mono (fun _ _ h => h) id fun r L' h => h.1
+
 end ExtentRep
 
 end Utmost
