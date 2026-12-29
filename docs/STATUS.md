@@ -192,7 +192,7 @@ finite tape. It rests on `propext` and `Quot.sound`.
     [`4x2-enumeration.md`](../decidability/targets/4x2-enumeration.md)).
   - `M4N2Class` states the class theorem outright once no hole is left.
 
-### Holes closed since the last fold-in: 197 of 282
+### Holes closed since the last fold-in: 198 of 282
 
 Each batch is an emitted library, gitignored under `lean/Generated/`, and
 checked on the Mac by `lake build <Batch>`. Every `_decided` theorem in it
@@ -221,17 +221,17 @@ rests on `propext` and `Quot.sound`. Its machines are listed in
 | `NarrowBatch` | 3 | Two by ordinary ranks over side automata that parse run lengths by class; one by hand in three rounds | [`4x2-easy.md`](../decidability/targets/4x2-easy.md) |
 | `BouncersBatch` | 3 | Bouncers that eat garbage: an exempt rank, then by hand the bounce map in zero counts and a measure with the inert units stripped | [`4x2-bouncers2.md`](../decidability/targets/4x2-bouncers2.md) |
 | `H6sBatch` | 1 | H6's sibling: an exempt rank, then by hand an inert prefix and a finite table of callee classes | [`4x2-h6s.md`](../decidability/targets/4x2-h6s.md) |
-| `SeasBatch` | 2 | S1 and S4, a lone mark in a sea of one symbol: a rank with a frontier exempt, and by hand the bounce map with an induction (on the marks left for S1, on the length to the last 1 for S4) | [`4x2-seas.md`](../decidability/targets/4x2-seas.md) |
+| `SeasBatch` | 3 | S1, S2 and S4, marks in a sea of one symbol: a rank with a frontier exempt, and by hand the bounce map with an induction (on the marks left for S1, on the length to the last 1 for S4, on junk and defects for S2) | [`4x2-seas.md`](../decidability/targets/4x2-seas.md) |
 | `BinCounterBatch` | 1 | The N binary counter: a rank with blanks exempt, then by hand a glider cycle and an abstract machine on five parts whose lex measure falls each step | [`4x2-bincounter.md`](../decidability/targets/4x2-bincounter.md) |
 | jobe | 3 | The restored search; certificates in `~/scratch/utmost-old/oldrank-certs.txt` | [`4x2-neither.md`](../decidability/targets/4x2-neither.md) |
 
-The batches overlap: the 221 rows of the batch TSVs cover 194 distinct
-holes, and the three from jobe make 197. The fold-in on jobe waits for the
+The batches overlap: the 222 rows of the batch TSVs cover 195 distinct
+holes, and the three from jobe make 198. The fold-in on jobe waits for the
 next free stretch there.
 
-### The 85 left (`data/4x2-holes-left.tsv`)
+### The 84 left (`data/4x2-holes-left.tsv`)
 
-By group (`4x2-holes-groups.tsv`) they are N 25, AT 39, A 12 and T 9.
+By group (`4x2-holes-groups.tsv`) they are N 24, AT 39, A 12 and T 9.
 
 - **Only the frontier** ([`4x2-aside2.md`](../decidability/targets/4x2-aside2.md),
   [`4x2-flat.md`](../decidability/targets/4x2-flat.md)).
@@ -326,11 +326,20 @@ By group (`4x2-holes-groups.tsv`) they are N 25, AT 39, A 12 and T 9.
       the word shortens it by a cell; one that runs past the end lengthens
       it, but lands in a small language whose first bounces are forced and
       reach a word two cells shorter or settle.
-    - S2 `1LB---_0RC0LD_1RB1RA_0LB0LC` is reduced in Lean to its right half
-      (`decided_of_rightHalf`, over an 8-pattern hand closed set). The left
-      half is proved. On the right, `(junk, blanks)` falls except on stray
-      words that reach the cycler, and the visit map on arbitrary junk isn't
-      local. S3 needs an infinite family of near-end rewrites written down.
+    - S2 `1LB---_0RC0LD_1RB1RA_0LB0LC` is closed in `SeasBatch` as well
+      ([`4x2-seas3.md`](../decidability/targets/4x2-seas3.md)), over an
+      8-pattern hand closed set. A launch is a stack of defects `1 (1 0)^j`
+      on junk the machine never touches, parity invariants stand in for
+      head positions, and a strong induction on (|junk|, defects + strays,
+      strays) ends it.
+    - S3 `---1LB_1RC1LC_0LA1RD_1RB0RB` has an exact token model of its
+      bounce (checked on every word to 15 cells) and a run-position
+      potential that falls at every bounce (to 16 cells and on 200,000
+      random words; fitted by LP, so a certificate rather than an
+      explanation). The open piece is a closed description of one rewrite
+      that rescans the body. Run-length side automata can't rank it: the
+      potential has to tell body `110`s from junk `110`s, and the boundary
+      is the last long run of 1s before the head.
     - Trying a narrower `--exempt` before proving anything takes seconds
       and can shrink `hE` to a single frontier map, as on S4.
     - A processed-versus-garbage count read from the far ends cannot be
