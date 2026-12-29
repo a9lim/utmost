@@ -373,3 +373,17 @@ so on to the frontier), so a proof has to formalize the cascade. Not attempted i
   which bounds the visits. Checked by simulation on every word to 18 cells (88,885 passes,
   `s4b.c`) and the pass map in pairs on 20,000 random words to 34 cells (`pass4.py`); the four
   mode transitions and the two ends are checked on tapes with a symbolic tail (`zz4b.py`).
+
+### #4 closed in Lean [lean]
+
+`lean/Decidability/M4N2/Few/F4.lean`, 435 lines, in `FewBatch`; row in
+`decidability/data/4x2-few-proved.tsv`. The certificate is the tool's output unchanged (evtc's
+closed set, saved as `decidability/docket4x2/few/c4.txt`; `C:.*0101[0]` exempt; 11 levels). The
+hand part follows the reading above: `run_start` and `run_pass` (the walk), `turn`, the four
+zigzag steps and two ends, each a fixed number of steps on a tape with symbolic tails (`rfl`),
+`zig` by induction on the converted pairs, `walk` by structural recursion on the word, and
+`visits` by induction on `cO` (the 1s on the `l` cells past the first two pairs). The exempt
+classes decode by `decide` over the left automaton's 16 states, four cells deep. `lake build
+FewBatch` under the heavy-build lock: F4 in 9.2 s, 9.4 s wall for the batch, 2.4 GB peak;
+`#print axioms` gives `[propext, Quot.sound]`; `code_eq` (4,119,140,237) by `decide +kernel`.
+Scripts copied to `decidability/docket4x2/few/` (`pass4.py`, `zz4b.py`; the C enumerator `s4b.c` is in the few5 scratchpad, `*.c` being ignored here).
