@@ -190,19 +190,20 @@ def main():
     if rnd:
         R = random.Random(1)
         for p in pats:
+            ctx = p.left[2:] if p.free == 'L' else p.right[:-2]
             for _ in range(rnd[0]):
                 w = ''.join(R.choice('01') for _ in range(rnd[1]))
+                w = w + ctx if p.free == 'L' else ctx + w
                 q = R.choice(sorted(p.states))
                 if p.free == 'L':
                     if not Pat._half(p.lre, w, True):
                         continue
                     tape = {i - len(w): int(c) for i, c in enumerate(w)}
-                    tape[0] = int(p.head[0])
                 else:
                     if not Pat._half(p.rre, w, False):
                         continue
                     tape = {1 + i: int(c) for i, c in enumerate(w)}
-                    tape[0] = int(p.head[0])
+                tape[0] = int(p.head[0])
                 cfgs.append((q, tape, 0, w))
     stats = {}
     chains = []

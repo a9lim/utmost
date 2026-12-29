@@ -3,6 +3,8 @@
 
     narrow.py BASE OUTDIR PROCS [LIMIT]      narrow every machine of BASE (base.tsv lines)
     narrow.py one MACHINE PATTERN...         one try, printed (closed set and sides as BASE says)
+    narrow.py regrow RESULT BASE OUTDIR PROCS [LIMIT]   grow every pattern of RESULT's exemptions
+                                             again, in turn, until none grows
 
 BASE lines: machine, group, modes (right,left,both as they rank in the source TSV), closed-set
 info (`evtc`, or `closed=learnt|docket4x2/noclosed|<file> sides=learnt|<bdom variant>
@@ -218,7 +220,65 @@ def narrow(m, info, modes, outdir, limit, log):
     return dict(m=m, ok=True, pats=pats(sides), rec=best, base=base)
 
 
+def entry_of(p):
+    st, rest = p.split(':', 1)
+    i, j = rest.index('['), rest.index(']')
+    l, h, r = rest[:i], rest[i + 1:j], rest[j + 1:]
+    lf, rf = l.startswith('.*'), r.endswith('.*')
+    return Entry(st, lw=l[2:] if lf else l, h=h, rw=r[:-2] if rf else r, lf=lf, rf=rf)
+
+
+def regrow(m, info, pats, outdir, limit, log, rounds=3):
+    """Grow the context of each pattern of a ranked exemption again, in turn, until no pattern
+    grows: a pattern narrowed early can often grow further once the others are narrow."""
+    su = setup(info, outdir, m)
+    es = [entry_of(p) for p in pats]
+    best = attempt(m, su, [e.pat() for e in es], limit, log)
+    if not best['ok']:
+        return dict(m=m, ok=False, pats=pats, rec=best)
+    for _ in range(rounds):
+        changed = False
+        for i in range(len(es)):
+            for depth in range(6):
+                grown = None
+                for g in es[i].grow():
+                    trial = list(es)
+                    trial[i] = g
+                    r = attempt(m, su, [e.pat() for e in trial], limit, log)
+                    if r['ok']:
+                        grown = (trial, r)
+                        break
+                if not grown:
+                    break
+                es, best = grown
+                changed = True
+        if not changed:
+            break
+    return dict(m=m, ok=True, pats=[e.pat() for e in es], rec=best)
+
+
 def main():
+    if sys.argv[1] == 'regrow':
+        # regrow RESULT BASE OUTDIR PROCS [LIMIT]: start from narrow.py's result.tsv
+        resf, basef, outdir, procs = sys.argv[2], sys.argv[3], sys.argv[4], int(sys.argv[5])
+        limit = int(sys.argv[6]) if len(sys.argv) > 6 else LIMIT
+        base = {l.split('\t')[0]: l.rstrip('\n').split('\t') for l in open(basef) if l.strip()}
+        rows = [l.rstrip('\n').split('\t') for l in open(resf) if '\tOK\t' in l]
+        os.makedirs(outdir, exist_ok=True)
+        log = open(os.path.join(outdir, 'log.tsv'), 'a')
+        res = open(os.path.join(outdir, 'result.tsv'), 'a')
+        with ThreadPoolExecutor(procs) as ex:
+            futs = {ex.submit(regrow, r[0], base[r[0]][3], r[3].split(' '), outdir, limit, log): r for r in rows}
+            for fu in as_completed(futs):
+                r = futs[fu]
+                d = fu.result()
+                rec = d['rec']
+                res.write('%s\t%s\t%s\t%s\t%s\t%.1f\t%s\t%s\n' % (
+                    d['m'], r[1], 'OK' if d['ok'] else 'NO', ' '.join(d['pats']), rec['levels'], rec['secs'],
+                    rec['classes'], rec['audit']))
+                res.flush()
+        res.write('DONE\n')
+        return
     if sys.argv[1] == 'one':
         m = sys.argv[2]
         base = {l.split('\t')[0]: l.rstrip('\n').split('\t') for l in open(os.environ.get('BASE', 'base.tsv'))}
