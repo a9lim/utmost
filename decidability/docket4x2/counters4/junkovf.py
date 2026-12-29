@@ -1,5 +1,5 @@
-import sys, random, itertools
-sys.path.insert(0, '/Users/a9lim/Work/utmost/.claude/worktrees/agent-ab16f4cd3e7a881bc/decidability/docket4x2/counters3')
+import os, sys, random, itertools
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'counters3'))
 import audit as A
 spec='0LB---_1RC0LC_0RD0LA_1LA0RC'
 T=A.parse(spec); pats=A.load(sys.argv[1]); n=int(sys.argv[2]); steps=int(sys.argv[3]); maxy=int(sys.argv[4])

@@ -1,7 +1,7 @@
 """classify.py SPEC PATTERNS N SEED STEPS: random starts (as audit.py); for each run that neither
 halts nor enters, print the final config in squeezed form plus head displacement and extent."""
-import sys, random
-sys.path.insert(0, '/Users/a9lim/Work/utmost/.claude/worktrees/agent-ab16f4cd3e7a881bc/decidability/docket4x2/counters3')
+import os, sys, random
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'counters3'))
 import audit as A
 spec, path, N, seed, steps = sys.argv[1], sys.argv[2], int(sys.argv[3]), int(sys.argv[4]), int(sys.argv[5])
 T = A.parse(spec); pats = A.load(path); rng = random.Random(seed)

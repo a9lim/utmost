@@ -2,9 +2,9 @@
 last explicit cell is the engine end E) until BASE + ADD passes a randomized one-step closure
 check; each escaping successor is abstracted as in gen15.py (left: 1(00|01)* plus the last >= W0
 cells, pairs parsed only up to E-7; right exact to E, runs of 01/10 left of E-6 compressed)."""
-import sys, random, re
-sys.path.insert(0, '/Users/a9lim/Work/utmost/.claude/worktrees/agent-ab16f4cd3e7a881bc/decidability/docket4x2/counters3')
-sys.path.insert(0, '.')
+import os, sys, random, re
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'counters3'))
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import audit
 from closecheck import parse_re, sample
 spec = '0LB---_1RC0LC_0RD0LA_1LA0RC'

@@ -1,7 +1,7 @@
 """Randomized closure check of a pattern set: sample configurations from each pattern
 (stars expanded 0..4 times), take one step, report successors outside the set or halting."""
-import sys, random, re
-sys.path.insert(0, '/Users/a9lim/Work/utmost/.claude/worktrees/agent-ab16f4cd3e7a881bc/decidability/docket4x2/counters3')
+import os, sys, random, re
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'counters3'))
 import audit
 
 def parse_re(s):

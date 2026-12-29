@@ -1,8 +1,8 @@
 """gen15.py PATTERNS K STEPS W0 : run from P0(K) with many digit strings, abstract each config that
 is not in PATTERNS as Q:1(00|01)*X[s]Y.* (X: the last >= W0 cells of the left after the longest
 valid pair parse; Y: exact to E, with runs (01)^n / (10)^n, n >= 3, left of E-6 compressed)."""
-import sys, re, itertools
-sys.path.insert(0, '/Users/a9lim/Work/utmost/.claude/worktrees/agent-ab16f4cd3e7a881bc/decidability/docket4x2/counters3')
+import os, sys, re, itertools
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'counters3'))
 import audit as A
 spec='0LB---_1RC0LC_0RD0LA_1LA0RC'
 T=A.parse(spec); pats=A.load(sys.argv[1]); K=int(sys.argv[2]); steps=int(sys.argv[3]); W0=int(sys.argv[4])
