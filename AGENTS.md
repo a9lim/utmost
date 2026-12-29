@@ -50,7 +50,7 @@ Standalone Lean 4 (`lean/lean-toolchain`, `v4.32.2`), with no Mathlib
 dependency and zero `sorry`.
 
 - **Default build:** `cd lean && lake build` checks `Utmost`, `Decidability`,
-  and `Universality` (~191 jobs, ~8–9 CPU-minutes from scratch on Linux).
+  and `Universality` (204 jobs, ~8–9 CPU-minutes from scratch on Linux).
 - **Axioms and computability:** Executable deciders (`DecidedBy`) and UTM
   encoders (`UniformUTMWitness`, `StandardUTMWitness`) are computable
   (`propext` and `Quot.sound` only); proofs occasionally use
@@ -62,6 +62,19 @@ dependency and zero `sorry`.
   default `lake build`. [`lean/README.md`](lean/README.md) has the exact
   emission and Lake commands (`lake build M2N3`, `lake build M3N2`,
   `lake build M3N2Core`).
+- **`(4, 2)`:**
+  - The class theorem's chunks (`lake build M4N2Core M4N2Holes`, about 101
+    CPU-hours, 75 GB of oleans) exist only on jobe.
+  - New proofs of holes land as emitted batches. Each has a root
+    `lean/<Name>Batch.lean`, a `lean_lib` in `lean/lakefile.toml`, its
+    generated parts under the gitignored `lean/Generated/<Name>/`, and its
+    machines in `decidability/data/4x2-<name>-proved.tsv`.
+  - A batch is checked on the Mac by `lake build <Name>Batch`, under
+    `lockf -k .git/heavy-build.lock` while other builds run. Later it is
+    folded into the chunks on jobe (§7 of
+    `decidability/targets/4x2-enumeration.md`).
+  - `decidability/data/4x2-holes-left.tsv` lists the holes no batch takes
+    yet.
 
 ### Lean 4 with Mathlib (`lean-upstream/`)
 
