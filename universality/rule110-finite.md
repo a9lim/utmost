@@ -317,3 +317,21 @@ as the lanes above made them (`fullcat.py`, `compounds.py`, `families.py`).
   the left mirror (moving left at `1/3`, faster than the `F`/`Ebar`
   mirror) the cavity would widen each turn, the Durand-Lose shape. 8
   cosets complete one turn, none completes two, over every placement.
+- **The 59 loops under phases [ran, exact]** (`finite/cycles.py`, 1 s).
+  Each loop's path is a constraint (every step's class must give that
+  step's products); following it with every relative placement of its seed
+  free leaves the cosets of placements on which it runs. 55 of the 59 have
+  no placement at all for one turn. `C2 Ebar F`, `F A_w12n13 F` and the
+  `G1` cavity run one turn on 1, 2 and 8 cosets and none runs two. Only
+  the `C3` cavity (two rotations of one 3-cycle) survives: 2 cosets at
+  every turn tried, which is the 3-adic odometer below.
+- **The `C3` cavity in full [ran, CA + phase-exact]** (`finite/cavity.py`).
+  On its coset the first `A_w4n12 + Ebar` meeting is `2,916 |z2| + 11`
+  cells right of the `C3` for the width parameter `z2`; `z2 > 0` and
+  `z2 = 0` are acausal (the meeting is left of the `C3`, or 11 cells from
+  it, before the `Bbar_w10n19` exists). For `z2 < 0`, in time order: `6 +
+  v_3(z2)` bounces of the `C3` (each moves it 50 cells left), then `B E1
+  C1` or `E1 C2`. Checked for `z2 = -1, -2, -3, -6, -9, -27, -81, -3^8,
+  -3^11` in the phase-exact model, and for `z2 = -1, -2, -3, -6, -9` in
+  Rule 110 itself, which bounces the same number of times and ends in the
+  same products. A width of `2,916 · 3^k` gives `6 + k` bounces.
