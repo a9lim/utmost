@@ -5,7 +5,45 @@ import Utmost.Cell
 /-!
 # `1LA0LB_1LC0RD_0LA---_0RB1RD`: AT2, reduced to one statement about a word map
 
-DOC-PLACEHOLDER
+A hole of `(4, 2)` (code 3,757,614,821), the third member of the nested-counter family
+`1LA0LB_?LC0RD_?LA---_0RB1RD`. `A`: 0 → 1LA, 1 → 0LB. `B`: 0 → 1LC, 1 → 0RD. `C`: 0 → 0LA,
+1 halts. `D`: 0 → 0RB, 1 → 1RD. The notes are the "AT2 lane" section of
+`decidability/targets/4x2-nested-counter.md`.
+
+**What is proved.** `decided_of_stops`: if every frontier orbit stops (`Stops w` for every word
+`w`, defined below), then `decider` decides the machine from every configuration. The hypothesis
+is a statement about a word map alone, with the machine gone; it is open.
+
+**The certificate.** The definitions from `machine` to `machineRank_check` are the output of
+
+```bash
+utmost rank 1LA0LB_1LC0RD_0LA---_0RB1RD --sweep --closed 'A:[0].*' \
+  --closed-start 'D:11111100000001000100111[0]' --exempt 'ABCD:.*[0]' --lean machine
+```
+
+unchanged: a closed set (the walk off the left end, and a learnt closure that amounts to "no
+`1 0 1` left of the head"), a four-level rank, and the right frontier exempt. Unlike its
+siblings, AT2 has runs that neither halt nor enter that closed set: `CORE = 1^6 0^7 1 0^3 1 0^2 1^3`
+is a translated cycler that never reads what lies left of it, so `u CORE` with a `1 0 1` in `u`
+runs for ever outside it. So the decider stops on a larger set `N`: the closed set, or a frontier
+visit (`D` on a blank, blanks to its right) whose word lies in the cycler family
+`Σ* cf_j (T | g_0 | … | g_5)*` (`pf`). Nothing in `N` halts (`N_nonhalt`; for the family,
+`pf_step` and `pf_nonhalt`: the ten cycler steps, run with the prefix abstract, and the tails).
+
+**The word map.** The sweep has no special frontier event (`D` on `0 0` writes `0 1` and puts
+`A` to its left, whether the `0 0` is written or blank), and the walk entering a word from the
+right next steps past its right end in `D` or `B` without reading anything beyond it. That gives
+the frontier map as two mutual recursions on words, `fg` (with fuel), and `bridge` runs each
+rule on the machine with the half-tape beyond the word abstract. From the frontier every
+configuration reaches the start of a frontier orbit (`frontier`), and with the rank every
+configuration reaches the frontier, halts or enters the closed set (`reaches_all`).
+
+**What is open.** `Stops w`: iterating the frontier map from `w` reaches `.stop` (a halt, or the
+head leaving the word on the left, which in the blank world enters the closed set) or a word of
+the cycler family. Checked numerically on every 101-free word to 24 cells and on random words to
+200 cells (Gemini's runs, `nested2/consult-neon-at2b.md`), and on random words with `1 0 1`s;
+the notes have the partial results (the 0-ending world terminates by a length argument; the
+1-ending world reaches the family within 37 steps in every case tried).
 -/
 
 namespace Decidability.M4N2.Counters.NestedAT2
