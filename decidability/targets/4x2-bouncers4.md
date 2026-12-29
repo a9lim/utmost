@@ -118,3 +118,59 @@ RSS 4.4 GB.
 
 It compiled on the third try; the errors were a missing `twoN` case and two `decide`s whose
 expected type had a free variable.
+
+## 5. S3 `---1LB_1RC1LC_0LA1RD_1RB0RB`: the left pass is a recursion too [ran]
+
+The sibling's frame carries over, mirrored. `A` on a cell `v` starts a left pass that stays at or
+left of `v` until it first crosses to `v + 1`; it crosses in state `B` or `D`. In the cells
+`L` at and left of `v`, nearest first, the return `F L` is (`docket4x2/bouncers4/s3/frec.py`):
+
+    F (0 :: _)        = halt
+    F (1 :: 0 :: r)   = (D, 1 1 r)                       -- T3, the turn
+    F (1 1 0 r)       = match F r: (B, M) → (B, 0 1 1 M)  -- T1 passed in B
+                                   (D, M) → t2 (F (1 :: M))   -- T1 in D: the rescan
+    F (1 1 1 r)       = t2 (F (1 :: r))                   -- T2
+    t2 (D, M) = (B, 0 1 M),  t2 (B, M) = (D, 1 1 M)
+
+It matches the machine on all 524,287 lists to 18 cells. It terminates by length: a return
+is at most one cell longer than its input (the turn can write a 1 on the blank), so the
+rescan `F (1 :: M)` in the T1 case is on `|r| + 2 < |L|` cells. A `B` return always leaves
+`0` on `v` and a `D` return `1 1` on `v, v - 1`.
+
+**The frontier.** From the exempt visit `B⟨1110 :: X, 0, []⟩` the right turn (11 steps) puts
+`A` on `X`'s first cell with `R0 = 0 1 1 0 1 0` to its right. The visit is then one of:
+
+- `F X = (B, out)`: the next visit is exempt, `X' = 1 1 ++ out`;
+- `F X = (D, 1 1 M)`, `F (1 :: 1 1 M) = (D, N)`: exempt, `X' = 1 :: N`;
+- `F X = (D, 1 1 M)`, `F (1 :: 1 1 M) = (B, N)`: the TC-shaped visit `B⟨0 1 1 1 0 …, 0, []⟩`
+  (`N` starts with `0`), which enters the hand closed set at the next step;
+- a halt.
+
+Checked against the machine on every `X` to 15 cells (32,767: all agree, `top.py`/`orbit.py`).
+`F`'s output lines up with its input cell for cell, and the frontier moves right by 2 cells per
+bounce.
+
+**The body drops out.** A `B` return passes each body block `110` unchanged (`F (110 r)` with
+`F r = (B, M)` is `(B, 011 M)`), so with `X = (110)^k V` the next junk word depends on `V` alone:
+`V' = M.tail` if `F V = (B, M)`, and `V' = 1110 N.tail` (the next bounce takes it to `111 N.tail`)
+if `F V = (D, 11 M)` and `F (1 :: M) = (B, N)`; otherwise closed or a halt. The body gains a block
+per bounce in the first case. After at most two bounces `X` starts with `110`, and on wall
+words (`V = 111 …`) the second case never occurs (it closes).
+
+**Runs.** `F (1^m 0 r)`: odd `m` never reads `r`, and gives `(D, 11 (0111)^i r)` for `m = 4i + 1`
+and `(B, 0111 (0111)^i r)` for `m = 4i + 3`. Even `m` reads on through `F (110 r)`, and an even
+run followed by `00` halts. So a left pass runs through even runs and turns at the first odd
+one, and a rescan `F (1 :: M)` reads past the region it rescans only when `M` starts with `1`,
+which happens when the run it starts on is a single `1` (`m = 1`).
+
+**What falls.** `V'[j]` sits on the same cell as `V[j + 1]`: the near end loses one cell per
+bounce, and the length grows only when a pass reaches the blank past the far end and turns there
+(`ext`, `|V'| = |V| − 1 + ext`). Along any orbit of a wall word to 17 cells the extensions total
+at most 3, and the orbit is at most `|V| − 4` bounces long (`ext.py`). An LP over run features
+(`lp.py`, `lp2.py`) gives the lexicographic measure
+
+    ( |V| + [V ends in 0 1],  length of V's first run )
+
+which falls at every bounce on all wall words to 18 cells and 120,000 random words of 10-60
+cells, 138,163 bounces, 0 failures (`lexval.py`). The `[ends in 01]` credit is what pays for
+an extension: a pass turns on the blank only after a single `1` at the far end.
