@@ -14,10 +14,14 @@ what the search said. A machine with an OK line in log.tsv already is skipped,
 so the sweep can be rerun with more sets. `cat OUTDIR/certs/*.txt` is a
 `--certs` file, and
 
-    evsweep.py --emit CERTS PROVED ROOT
+    evsweep.py --emit CERTS PROVED ROOT [TAILPASS]
 
 writes the Lean of such a file (as `refine.py --emit` does, under
-`Generated.M4N2Everywhere`, with the root `ROOT/EverywhereBatch.lean`).
+`Generated.M4N2Everywhere`, with the root `ROOT/EverywhereBatch.lean`). With
+TAILPASS, a pass file of `tailcert.py --search` (rows without the PASS field),
+its sides go in too, as extent certificates under `Generated.M4N2EverywhereTail`
+(`tailcert.py`'s entries, in its own namespace so as not to meet the T lane's
+`Generated.ExtentTail`), their theorems appended to PROVED.
 
 The sets (4x2-everywhere.md, section 2): an alternating stretch `(10)^k` is
 walled by two equal neighbours, so the side automata that know the nearest cell
@@ -126,30 +130,75 @@ def one(m, sets, out, tlimit):
     return lines
 
 
-def emit(certs, proved, root):
+def emit_tail(path, root, budget=400000):
+    """The sides of PATH as Generated/M4N2EverywhereTail/Part<j>.lean; returns the proved rows."""
+    sys.path.insert(0, HERE)
+    import tailcert as TC
+    rows = TC.pass_rows(path)
+    ents = [TC.entry(r, 't%d' % (i + 1)) for i, r in enumerate(rows)]
+    d = os.path.join(root, 'Generated', 'M4N2EverywhereTail')
+    os.makedirs(d, exist_ok=True)
+    for f in os.listdir(d):
+        os.remove(os.path.join(d, f))
+    out, mods, seen = [], [], set()
+    for j, g in enumerate(TC.groups([len(e) for e in ents], budget)):
+        mod = 'Generated.M4N2EverywhereTail.Part%d' % j
+        mods.append(mod)
+        doc = ('Emitted by `decidability/docket4x2/evsweep.py --emit` from rows %d to %d of\n'
+               '`decidability/data/%s`: the extent family, with the tail language as its\n'
+               'classes (`tailcert.py`), decides each machine, its certificate checked in the kernel.'
+               % (g[0] + 1, g[-1] + 1, os.path.basename(path)))
+        body = '\n'.join(['import Utmost.Extent', 'import Utmost.ExtentLex', '', '/-!', doc, '-/', '',
+                          'set_option maxRecDepth 100000', 'set_option maxHeartbeats 0', '',
+                          'namespace %s' % mod, '', 'open Utmost', '']
+                         + [ents[i] for i in g] + ['end %s' % mod]) + '\n'
+        open(os.path.join(d, 'Part%d.lean' % j), 'w').write(body)
+        for i in g:
+            spec, fam = rows[i][0], rows[i][8]
+            if spec in seen:
+                continue
+            seen.add(spec)
+            r = '%s.t%d' % (mod, i + 1)
+            fm = 'Extent' if fam == 'extent' else 'ExtentLex'
+            out.append('\t'.join([spec, 'Utmost.%s.decide %s %s_cert %s_check' % (fm, r, r, r),
+                                  '%s_decided' % r, mod]))
+    return out, mods
+
+
+def emit(certs, proved, root, tail=None):
     """Split modules of every certificate of CERTS under ROOT/Generated/M4N2Everywhere,
-    their theorems listed in PROVED, and ROOT/EverywhereBatch.lean importing them."""
+    their theorems listed in PROVED, and ROOT/EverywhereBatch.lean importing them; with
+    TAIL, its sides under ROOT/Generated/M4N2EverywhereTail as well."""
     subprocess.run([UTMOST, 'rank', '4', '2', '--certs', certs, '--split-out', proved,
                     '--lean', 'Generated.M4N2Everywhere', '--lean-root', root], check=True,
                    stdout=subprocess.DEVNULL)
     mods = [l.split('\t')[3].strip() for l in open(proved) if l.strip() and not l.startswith('#')]
+    if tail:
+        rows, tmods = emit_tail(tail, root)
+        with open(proved, 'a') as f:
+            for r in rows:
+                f.write(r + '\n')
+        mods += tmods
     with open(os.path.join(root, 'EverywhereBatch.lean'), 'w') as f:
         for m in mods:
             f.write('import %s\n' % m)
         f.write('\n/-!\nRoot of the Lake target `EverywhereBatch`: the holes of\n'
                 '`decidability/data/4x2-everywhere-certs.txt`, each decided by a closed set and a rank\n'
                 '(`Utmost/Rank.lean`) over side automata refined by small patterns or a closed set\n'
-                'built from translated cyclers (`decidability/targets/4x2-everywhere.md`).\n'
-                'The modules under `Generated/M4N2Everywhere/` are not in the repository; write them with\n'
+                'built from translated cyclers, and the sides of\n'
+                '`decidability/data/4x2-everywhere-tail-pass.tsv`, decided by the extent family with\n'
+                'the tail language as its classes (`decidability/targets/4x2-everywhere.md`).\n'
+                'The modules under `Generated/M4N2Everywhere/` and `Generated/M4N2EverywhereTail/` are\n'
+                'not in the repository; write them with\n'
                 '`python3 decidability/docket4x2/evsweep.py --emit decidability/data/4x2-everywhere-certs.txt '
-                'decidability/data/4x2-everywhere-proved.tsv lean`.\n-/\n')
+                'decidability/data/4x2-everywhere-proved.tsv lean decidability/data/4x2-everywhere-tail-pass.tsv`.\n-/\n')
     print('%d modules; root %s' % (len(mods), os.path.join(root, 'EverywhereBatch.lean')))
 
 
 def main():
     a = sys.argv[1:]
     if a and a[0] == '--emit':
-        emit(a[1], a[2], a[3])
+        emit(a[1], a[2], a[3], a[4] if len(a) > 4 else None)
         return
     if len(a) < 2:
         sys.exit(__doc__)

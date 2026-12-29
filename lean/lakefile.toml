@@ -133,9 +133,13 @@ name = "RefineBatch"
 # that halt from everywhere or end in translated cyclers), each with a closed
 # set and a rank (`Utmost/Rank.lean`) over side automata refined by the nearest
 # cells, or over a closed set built from the machine's translated cyclers,
-# checked in pieces in the kernel. `EverywhereBatch.lean` imports
-# `Generated.M4N2Everywhere`, which
-# `python3 decidability/docket4x2/evsweep.py --emit` writes. Not a default target.
+# checked in pieces in the kernel; and the sides of
+# `decidability/data/4x2-everywhere-tail-pass.tsv`, extent certificates with the
+# tail language as classes. `EverywhereBatch.lean` imports
+# `Generated.M4N2Everywhere` and `Generated.M4N2EverywhereTail`, which
+# `python3 decidability/docket4x2/evsweep.py --emit` writes. Not a default
+# target. `M4N2EverywhereTail.Part1` (one K = 13 extent certificate, 2.5 MB)
+# takes 142 s and 22.7 GB of memory on the M5 Max; the rest is about a minute.
 [[lean_lib]]
 name = "EverywhereBatch"
 

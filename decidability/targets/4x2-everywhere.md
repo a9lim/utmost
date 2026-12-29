@@ -209,3 +209,34 @@ about twice the last. `---1LB_0LC0RA_0RD1LA_1LC1RD` turns `(01)*` into
 from `B:1[0]011011010101` after 3,731 steps by a run of records
 (14, 45, 172, 3731) that sweep a stretch of `1`s. No residue branches, no
 expansion on some classes against contraction on others.
+
+### 8. The T lane's tail language on these machines: four more [ran] [lean]
+
+`tailcert.py --search` (the extent family with the tail language as its
+classes; untried on group N before) over both sides of the 34 left, 6
+processes, 6 min 20 s on the Mac: 4 sides pass, 45 fail, 18 have no stable
+tail DFA. The four, one side each:
+
+- `---1LB_0LA1LC_1RC1RD_1LA0RC` R, extent, K = 5 (halt or cycler)
+- `1LA1LB_1RC0LB_0RD1RC_0RA---` L, extent, K = 13, 20 classes (halt or cycler)
+- `---1LB_1LC0LC_0RD1LB_0RA1RD` L, lex, K = 5 (slow halter)
+- `1LA0LB_1LC---_0RD1RD_0LA0RC` R, lex, K = 5 (slow halter, records x4)
+
+So two of the five slow halters are extent machines after all: their slowness
+is a counter on one side whose visits the tail classes see end. Rows in
+`../data/4x2-everywhere-tail-pass.tsv`; `evsweep.py --emit ... TAILPASS`
+writes them under `Generated.M4N2EverywhereTail` (its own namespace, beside
+the T lane's `Generated.ExtentTail`) and appends their theorems to
+`../data/4x2-everywhere-proved.tsv`. `lake build EverywhereBatch`: 178 jobs,
+26 theorems, `#print axioms` `[propext, Quot.sound]` on all 26. The K = 13
+certificate (`Part1`, 2.5 MB) is the costly one: 142 s, 22.7 GB peak.
+
+The common failures, counted over every configuration tried: `A fails: a
+cycle outside the glider` (301), `V' fails: visit cell graph has a cycle`
+(243), ranked cycles that do not lose weight (167), unbounded steps on a
+ranked cycle (152). These are the bouncers' signature: the walk over the
+blanks has a cycle that is not a glider because the machine comes back.
+
+Left in the slice after this, 30: halt from everywhere 6, halt or cycler 21,
+slow halters 3 (`0LA1RB_1LC1RC_1RD0LC_0RA---`, `0LB---_0LC0RD_1RD1LC_1LA1RB`,
+`0LB---_0RC1LC_1RD1LD_1LA0RD`).
