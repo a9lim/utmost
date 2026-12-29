@@ -164,4 +164,4 @@ all empty [ran]:
   and up to one more entry is freed; each seed through `merge.c`, head on
   the first cell, inputs `1^(n+1)`, `1^n`, `1^(n−1)`, strict and
   `HALTK = 8`: 321 seeds a pass, nothing found, no timeouts [ran]. (The
-  merge `4 → 0` is the gap design above; `6 → 5` loses the odd start.)
+  merge `4 → 0` is the gap design above.)
