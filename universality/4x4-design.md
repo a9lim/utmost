@@ -272,10 +272,30 @@ holds a `P3` wall, `rule110-halt.md`): 57,512 rounds equal, runs up to 626
 rounds, every halt on time. All entries read except `(C, b0)`.
 `utmost parse`: 3 states, 5 symbols, 13 instructions, halt.
 
-**What it means.** Under the hypothesis `R110.Universal ends101` that
-`R110H6` and `R110H4` already take, `R110T35` is a standard UTM at `(3, 5)`,
-which makes `(3, 6)` and `(3, 7)` universal too. So the Rule 110 route now
-reaches three more cells than it did, all on the three-state row, and
-`(3, 5)` (15 entries) is the smallest standard table known here whose
-universality reduces to Rule 110 on finite rows. The phase trick needs four
-non-blank symbols, so it gives nothing at three symbols or at `(3, 4)`.
+**What it means: nothing, for `ends101`. [dead]** The engine lane showed
+(main, `rule110-engine.md` section 1, re-checked by main) that no finite
+row keeps its wall in `P3` for ever, so every row with a wall eventually
+ends `1 0 1`, `R110.Universal ends101` has no inhabitant, and `R110H6`,
+`R110H4` and `R110T35` all halt on every valid word. My runs say the same
+thing from the other side: every one of the 3,252 words halted, the `P3`
+strips after about `2.3 n` rounds. A witness built on `R110T35` with this
+event would be vacuous, so the Lean proof was not written.
+
+What survives is the layout. Rule 110's pass takes 11 entries at
+`(3, 5)` (pass 6, walk home 2, three turns), with `R110F`'s return folded
+into `A` by phases, and leaves `B` and `C` free on the four `b` cells. Those
+four entries make a two-state reader that walks left over the *new* row
+from the wall, entered with one bit about the old row (the pass ended in
+`B` or `C`); each entry halts, hands the walk to `A`, or moves to the other
+reader state. Without a loop it reads two cells past the wall, which is
+below the depth 5 at which an ether-class wall's halt shows
+(`rule110-halt.md`: `00001`, `00011`), and with a loop it reads a regular
+pattern of unbounded depth, which the left front's runs set off. So I don't
+see an ether-class detector in it; the detector lane has it now.
+
+The fold itself costs two symbols for every symbol the return crosses, so
+it pays only when the return crosses few kinds. Rule 110 crosses two.
+`IPQ44`'s return crosses `0 1 x`, so folding `C` into `A` needs seven
+symbols, `(3, 7)` (21 entries), and runs `IPQ44`'s open system there, which
+is no better than the 20-instruction `(3, 7)` tables already known. `PQ54`'s
+returns differentiate, so they can't be folded at all. **[hand]**
