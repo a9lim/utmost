@@ -201,14 +201,23 @@ states. That automaton reads the frame's phase at the head, and the rank's
 levels read the digits. On that automaton the search finds ranks for both
 counters, in 5 to 9 s:
 
-| machine | levels | doubling levels (side automaton of spectral radius 2) |
+| machine | levels | levels with a side matrix of spectral radius 2 or more |
 |---|---|---|
-| machine 5 | 18 | 11 |
-| machine 4 | 25 | — |
+| machine 5 | 18 | 9 |
+| machine 4 | 25 | 13 |
 
-Machine 4's rank was found with `--sweep` and the frontier level last, as
-in the bouncers lane's §3. Adding `Z3R` gives ranks too, of 64 and 103
-levels. The plain (non-sweep) search with all four patterns leaves 624.
+Both ranks came from `--sweep`, with the frontier level last (the bouncers
+lane's §3). Adding `Z3R` gives ranks too, of 64 and 103 levels. The plain
+(non-sweep) search with all four patterns leaves 624.
+
+Exponential levels are not optional here [hand]. A rank falls strictly, in
+lexicographic order, on every step outside the closed set. If each of its
+`k` levels were bounded by a polynomial in the tape length `L`, a run would
+be bounded by that polynomial to the power `k`. Both counters' slowest
+halts double every two cells (§0), so some level has to reach values
+exponential in `L`, and the solver found such levels without being told to.
+(Every certificate in the batch has levels of radius 2 or more, so their
+presence alone shows little; it is the counters that need them.)
 
 Other variants:
 
