@@ -160,11 +160,13 @@ the growth test of section 2), runs `≤ 3` unless noted:
 | system | `P = 8` | `P = 9` | `P = 10` | `P = 12`, runs `≤ 2` |
 |---|---:|---:|---:|---:|
 | `N1` | 0 / 7,200 | 0 / 26,436 | 128 / 98,145, all `σ = 12` | 0 / 39,090 |
-| `M0` | 0 / 6,241 | 4 / 23,498, all `σ = 12` | 120 / 88,132, all `σ = 18` | (running) |
-| `N0` | (running) | | | |
+| `M0` | 0 / 6,241 | 4 / 23,498, all `σ = 12` | 120 / 88,132, all `σ = 18` | 19 / 18,707, all `σ = 16` |
+| `N0` | 0 / 7,291 | 0 / 26,858 | 0 / 98,587 | 7 / 42,795, all `σ = 16` |
 
-The garbage in every hit settles into a periodic word that the pass copies
-exactly `r` times at both shifts of the coset: `M0` on `0 2 1 1 2 2` goes to
+(The `M0` hits at `P = 9` use cosets of order 3, `{1, 4, 7}`: the carry is a
+trit.) Every hit grows by exactly a whole factor at every shift of its
+coset (lengths `5, 10, 20, …, 2560` for `N1` on `0 0 1 2 1 2 0 1 2 3` with
+`{1, 6}`), and the ones looked at settle into a periodic word: `M0` on `0 2 1 1 2 2` goes to
 `(101)^∞` (zeros on phases 0 and 3, the dead run and its half-period
 image), doubling; `N1` on `0 1 2 1 2` to `(10101)^∞`, doubling. An exact
 `r`-fold copy pins the mean. Over a stretch of `P` reads with `z` zeros
@@ -179,7 +181,8 @@ cells and `r` times the zeros" gives
 | `N0` | `r²/(r + 1)` | `P(r² + r + 1)/(r + 1)` | 4/3 | 9/4 |
 
 and the hits are exactly at these means (`N1` 6/5 at `P = 10`; `M0` 4/3 at
-`P = 6, 9`, 9/5 at `P = 10`). The numerator and denominator of each length
+`P = 6, 9, 12`, 9/5 at `P = 10`; `N0` 4/3 at `P = 12`), and nowhere else in
+range. The numerator and denominator of each length
 are coprime (`4(r² + 3r + 1) = (2r + 1)(2r + 5) − 1`, and likewise), so
 the command string is a power of two only if the numerator is: `r² + 3r + 1`
 and `r² + r + 1` are odd and above 1, and `r² + 2r − 1 = (r + 1)² − 2` is a
@@ -222,7 +225,20 @@ depth 7:
 | 6 | 20 | 10/3 (`r = 3`) | 32 | 2,974 | 381 |
 
 Examples at `P = 6, σ = 20`: `1 3 3 1 6 6`, `1 4 4 2 4 5`, `2 2 4 4 4 4`
-with cosets `{2, 5}`, `{1, 4}`, `{0, 2, 4}`. So the `(3, 7)` table `V37b`
+with cosets `{2, 5}`, `{1, 4}`, `{0, 2, 4}`.
+
+Unlike the `(7, 3)` systems, `V37b` has coset hits at means that are not
+whole-factor means: at `P = 6` (seeds up to 5), `σ = 13` none, then
+`σ = 14, 16, 17, 18, 19, 21, 22` give 5, 16, 13, 124, 33, 330, 290. Its
+garbage grows by exact factors on some programs (`t` counts `3, 9, 27, …,
+19683` on `1 3 3 1 6 6`) and is not periodic (a substitution-like word of
+mostly `a ∈ {0, 1}`). More points the register can run: `P = 4, σ = 24`
+(mean 6, `σ + 2P = 32`): 240 hits over 184 programs; `P = 12, σ = 40`
+(mean 10/3, 64), 240 random programs: one with hits (`1 2 6 5 4 2 1 3 5 5 2
+4`, cosets `{1, 7}`, `{3, 9}`, `{4, 10}`). The difference is the halt:
+`V37b` halts on an inequality (`a > q`), so a word of small `a` is safe
+wherever the entries are large, while the `(7, 3)` systems halt on a
+placement (a marker on a dead run) that a shift moves. So the `(3, 7)` table `V37b`
 can carry a carry bit through growing garbage on programs it can run, which
 is the first thing a packet construction needs and the thing the `(7, 3)`
 systems lack.
