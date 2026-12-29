@@ -129,3 +129,55 @@ closed-set classes". M1, M4 (whose only non-returning visits are `A` running
 over the far blank, `A0 -> 0LA`) and M5 had none to 20-22 cells.
 
 So the order to try is M5, M1, M4 (visits that end), then M3/M6/M7.
+
+### 4. M5's left visits are one recursion on `D` [hand, ran]
+
+M5 `---0LB_1RC0LD_1RB0RB_0LA1LB`. Left visits enter in `A` (`D0`), `B`
+(`A1`, `D1`) and `D` (`B1`), and come back in `B` or `C` (`B0 -> 1RC`,
+`C0 -> 1RB`, `C1 -> 0RB`). From the cell process (words near cell first,
+`~` swaps `B` and `C`):
+
+    B(0w) = (C, 1w)              B(1w) = (~r, 1u)  with (r, u) = D(w)
+    A(0w) = halt                 A(1w) = (~r, 1u)  with (r, u) = B(w)
+    D(0w) = (~r, 1u)  with (r, u) = A(w)
+    D(1w) = (B, 0u) if B(w) = (C, u);  (~r2, 1u2) if B(w) = (B, u), (r2, u2) = D(u)
+
+and unfolded, `D` alone:
+
+    D(00w) = halt     D(010w) = (C, 111w)     D(011w) = (~r, 111u), (r, u) = D(w)
+    D(10w) = (B, 01w)
+    D(11w) = (B, 01u) if D(w) = (B, u);  (~r2, 1u2), (r2, u2) = D(1u), if D(w) = (C, u)
+    D() = halt (A on the blank)
+
+`m5v.py` is this recursion; it equals the machine on every word to 13 cells
+in `A`, `B`, `D` (49,149 visits, 0 mismatches). With `a = 1`, `b = 01` (a
+no-`00` word is a word over `a`, `b`): `D(a^(2m+1) b w) = (B, b^(m+1) a w)`
+(the S-successor), `D(a^(2m+1)) = (B, b^(m+1))` (growth 1), `D(bbw) = (C,
+aaaa w)`, `D(b) = (C, aaa)` (growth 1), `D(baw) = ~(aaa . D w)`,
+`D(a^(2m)) = halt`, and the one nested case `D(aa w)`.
+
+**The chain [hand].** Every `C` output starts with 1, so `D(11 x)` with
+`D(x) = (C, 1 x')` goes on as `D(11 x')` one cell deeper: a chain
+`D(11 x_0), D(11 x_1), ...`, `x_{j+1}` the tail of `D(x_j)`, which ends at
+the first `D(x_J) = (B, u)` with `D(11 x_0) = 1^J 0 1 u` (type `B` iff `J`
+even). Growth `g_j = |D x_j| - |x_j|` is never negative and adds along the
+chain, `|x_{j+1}| = |x_j| + g_j - 1`, and the only growth is the two far-end
+base cases. So, as on M2, strong induction on length goes through iff every
+partial sum of `g_j - 1` along a chain is at most 1.
+
+**It isn't [ran].** `m5chain.py N [no00]`, every chain inside every `D` call
+on every word to N cells: to 16 cells `g` is 0, 1, 2, after a 2 comes a 0,
+worst partial sum +1; at 21 cells (all words) a 3 then a 0, partial sum +2
+(`x_0 = 110100100111101101`); no-`00` words to 27 cells: `g` up to 4, a 4
+then a 0, partial sum +3 (`x_0 = 1101110110111110111101101`). Chains are
+short (at most 7 steps), but an inner call can be longer than the chain's
+own call, so length induction fails and M2's pair condition has no analogue
+here. Most stripped growth of a whole `D` visit on no-`00` words (`m5ratio.py`):
+1 to 7 cells, 2 at 8 to 15, 3 at 16 to 23, 4 at 24 to 26, so about
+`n/8 + 1`; the largest `value(D w)/value(w)` climbs 3.5, 5.5 (12), 7.8 (16),
+22.2 (24).
+
+**Linear measures on call edges: dead [ran].** `m5lp.py N K no00`: length
+plus k-gram counts (padded with blanks) falling by 1 on every `D` call
+edge. Feasible at 12 cells for K = 4 to 6, infeasible at 16 and 20 for K = 4
+and 5 (and at 12 for K = 3), the same as M2's `lpcall2.py`.
