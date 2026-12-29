@@ -147,8 +147,8 @@ percent) finds on M6 gliders the exhaustive run to 22 cells never reached:
 period (1,022 steps, `gpat.py` run-length view) is a nested sweep: the front
 sweep writes `(10)^a` into the blank, and then for each of the a pairs a
 pass carries one `01` from the front block to the back one, with up to four
-a-dependent counts in one configuration (`(10)^x 11 (01)^y [0] 0^z 111
-(01)^w`, x + w and 2y + z fixed). The front configurations that glide are
+counts that depend on a and on the pass in one configuration, as in
+`(10)^4 11 (01)^4 [0] 0^7 111 (01)^6 11 0 1^6 0 11 0` at step 660. The front configurations that glide are
 not only those with 5 + 2a zeros: `gtest.py` on `C:[0] 0^k 111 (01)^a 0 111
 0 11 0 11 0` for a <= 4, k <= 16 glides exactly when k is odd and
 `a + (k - 5)/2 ≡ 0 (mod 4)` (k = 13, a = 0 and k = 5, a = 4 become a = 2
