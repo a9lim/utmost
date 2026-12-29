@@ -45,9 +45,10 @@ Marks: **[ran]**, **[hand]**, **[read]**, **[open]**, **[dead]**.
   front's pattern is eventually periodic with period a power of two, and
   any stream it emits is invariant under `(t, x) → (2^j, −2^j)`. In the
   ether lattice `(2^j, −2^j) ≡ 3·2^j (mod 14)`, which must equal the total
-  width of the gliders emitted per period: for `2^j = 32`, `96 ≡ 12`, two
-  `A`s' worth (an `A` is 6): one `A^2`, or two `A`s, per 32 steps, not one
-  `A`. To be checked.
+  width of the gliders emitted per period. (Superseded: with the sign as
+  first written this gave "two `A`s per 32 steps"; with Cook's sign, see
+  "Correction (widths)" below, the stream object has width `−96 ≡ 2`, and it
+  is five `A`s.)
 - Tools [ran]: `r110.py` (big-int stepping; ether phases; defects as
   boundaries between ether patches, width with Cook's sign, checked by an
   `A` and a `B` annihilating), `gliders.py` (small gliders by insertion),
@@ -72,8 +73,8 @@ different states). Depths 2, 3, 5, 7 double (period 16), and then:
 | 0 | 38: 0, 40: 0, 41: 0 | 32 | non-ether background moving at `−1/2` | (135, 2, 4) |
 | 1 | 38: 0, 40: 0, 41: 1, 48: 0 | 32 | same kind | (261, 2, 4) |
 | 2 | 38: 0, 40: 0, 41: 1, 48: 1 | 32 | same kind | (217, 2, 4) |
-| 3 | 38: 0, 40: 1 | 32 | **ether + one `A^2` (width 12) per 32 steps**, defects 12–14 cells | (70, 5, 3) |
-| 4 | 38: 1, 40: 0 | 32 | **ether + one width-12 pair per 32 steps**, defects 17–18 cells | (123, 5, 3) |
+| 3 | 38: 0, 40: 1 | 32 | **ether + one five-`A` object (width 2) per 32 steps**, defects 12–14 cells | (70, 5, 3) |
+| 4 | 38: 1, 40: 0 | 32 | **ether + one five-`A` object (width 2), other arrangement, per 32 steps**, defects 17–18 cells | (123, 5, 3) |
 | 5 | 38: 1, 40: 1 | 64 | a few defects, then a background moving at `−1/2` | (383, 2, 4) |
 
 No free or doubling depth occurs past 48 on any branch to depth 20,000
@@ -88,7 +89,7 @@ frame, lab velocity `K/τ − 1`: `+2/3` (the `A` line `(3, 2)`) for states
 So the brief's "front on zeros makes a non-ether period-32/64 pattern" and
 "front against ether lays ether and `A`s" are the same object seen from two
 seeds: a single 1 on zeros reaches an `A`-stream state too (`front.py 4000
-400 zeros 1`: ether behind the front, a width-12 defect every 32 steps,
+400 zeros 1`: ether behind the front, a width-2 defect every 32 steps,
 moving at `2/3`). The `−1/2` states lay down no ether.
 
 **What reaches the data.** In states 3 and 4 the front's stream is the only
@@ -149,8 +150,10 @@ steps it sends a few `A`s, `A^2`, `A^4` rightward and leaves a stationary
 `C`-like object (`cleancap.py`, `cap.py`). No prefix up to 6 cells, at any
 of the 14 phases, gives a clean cap (nothing right-moving or stationary
 besides the stream itself). Junk made of `A`s can be cancelled by `B`s
-placed ahead of it; a stationary leftover cannot be left in place, because
-Cook's tape drifts left without bound and would reach it.
+placed ahead of it. A stationary leftover is worse than it looks: by §2 any
+slow glider in the stream turns into the eater `E3`, so a dirty cap that
+leaves a `C` behind replaces the front's stream by `E3`'s thinned one (one
+`A` per 213 steps) rather than blocking it.
 
 ## 2. Gadgets in the stream: eaters that divide and recede [ran]
 
@@ -255,3 +258,8 @@ is ruled out; both are searches over small glider combinations with a
 finite periodicity check as the acceptance test. With the front in a null
 state (0, 2, 5) the left side is clean ether forever, and the whole left
 supply would have to be an interior gun moving left, a harder object.
+
+**Every third stage tried fails [ran].** Fed by `F4` (state 4, `C2@200,
+C2@1500`, third glider at 4000), each of `C1 C3 D1 D2 E Ebar F G Bbar`
+either is destroyed by `F4`'s output or catches `F4`; by `t = 80,000` only
+`E5` and debris are left in every case (`longrun.py`).
