@@ -152,3 +152,11 @@ name = "ExtentGrowBatch"
 # `decidability/docket4x2/tailcert.py --emit` writes. Not a default target.
 [[lean_lib]]
 name = "ExtentTailBatch"
+
+# The sides of `decidability/data/4x2-escape-pass.tsv`, each with a certificate
+# of the extent family that lists keys of its table without outcomes, whose
+# visits never come back (`Utmost/ExtentEsc.lean`), checked in the kernel.
+# `ExtentEscBatch.lean` imports `Generated.ExtentEsc`, which
+# `decidability/docket4x2/esccert.py --emit` writes. Not a default target.
+[[lean_lib]]
+name = "ExtentEscBatch"
