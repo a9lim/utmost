@@ -407,3 +407,212 @@ runs of 1s; and the extent of each pass.
   first pass rewrites a short prefix into `0 1 1` / `0 1` units and the later visits run
   through near-canonical prefixes (`0011011011010101101100…`); #5's passes are a glider
   `1 B 0001` stepping right a cell per 9 steps.
+
+## few7 lane (2026-12-29): #11, then #12
+
+Scripts: `decidability/docket4x2/few7/`. For #11, `fsim.py` is a fast simulator with gap
+lists at visits, `hcell.py` keeps the tape at each visit, `sweeps.py` and `signals.py` trace
+sweeps and signals, and `nonmax.py`, `imgs.py`, `runs.py` look at records. For #12, `f12.py`
+simulates, `rmono.py` checks the lemma, and `p12k.py` and `rightend*.py` look at passes.
+`farruns.py` generates side automata for few2's `desc2`.
+
+### #11 as a sweep machine [hand]
+
+`A`: 0 halts, 1 → 0LB. `B`: 0 → 1RC, 1 → 0LD. `C`: 0 → 1RB, 1 → 0RC. `D`: 0 → 0LC, 1 → 1LA.
+The run is an alternation of two sweeps, with no other behaviour:
+
+- **R-sweep from `s`** (`C` at `s`): complements every cell from `s` to the first 1 that has an
+  odd number of 0s between `s` and it (`C` after an even count, `B` after an odd one; `B` on a 1
+  turns). That 1 is erased (its complement too), and `D` starts on the cell left of it, which is
+  always a 1 (`B` is entered only by `C` reading a 0). Equivalently: the gaps from `s` are passed
+  while even, and the sweep turns at the separator after the first odd gap.
+- **L-sweep** (`D` on a 1): over the maximal 1-run ending there, `D`, `A`, `B` keep, erase,
+  erase, so the run becomes `…001001` read from its right end, and at the bounding 0 `u` the run
+  length `L` decides: `L ≡ 0 (3)`: `D` on `u`, next an R-sweep from `u − 1` (a *bounce*);
+  `L ≡ 1`: `A` on `u`, halt; `L ≡ 2`: `B` on `u` writes 1, next an R-sweep from `u + 1`, which
+  turns at once (cell `u + 1` is 0, `u + 2` is 1), so the next L-sweep covers `u + 1`, `u` and
+  the 1-run left of `u` (a *B-turn*).
+- A bounce onto a 1 is the glider (`1 0001 → 0001 0`, nine steps, an R-sweep of four cells and an
+  L-sweep of three); a bounce onto a 0 followed by `0001` is a *launch*, an R-sweep that starts
+  like the visit. A visit is a launch with blank left.
+
+### #11: the pass as signals between separators [hand, ran]
+
+Write a launch at `x` (`C` on a 0, then `000 1`) with a 1-run of length `a` left of `x` bounded by
+a 0 at `y` (`a = 0`, `y = x - 1` for a visit), and its word as separators `S_0 = x + 4`, `S_1`,
+… with gaps `g_1, g_2, …` (`Z_j` the gap left of `S_j`; `Z_0` is the four cells `x..x+3` plus the
+`a`-run). The R-sweep complements to `S_k`, `g_k` the first odd gap, and from then on the run is
+a **signal moving left one separator at a time**, of three kinds, with the cells right of it
+in a fixed form:
+
+- `B_j` (`B` writes 1 at `S_j`; right of `S_j`: `0 1 (001)^m X`): sweeps `S_j + 1`, `S_j`, `Z_j`,
+  `L = g_j + 2`: `g_j ≡ 0 (6)` → `B_{j-1}`, `≡ 4` → `D_{j-1}`, `≡ 2` → halt.
+- `D_j` (`D` on the 0 at `S_j`; right: `(001)^n X`): the glider eats `Z_j` → `Lch_{j-1}` with
+  right `0001 0^{g_j} (001)^{n-1} X`.
+- `Lch_j` (a launch at `S_j` with context `Z_j`): recursively a launch with `a = g_j`; it comes
+  back at its own `S_0' = S_j + 4` as `D'` (glider eats `4 + g_j` → `Lch_{j-1}`), `B'`
+  (`L = 6 + g_j`: `g_j ≡ 0` → `D_{j-1}`, `≡ 2` → `B_{j-1}`, `≡ 4` → halt), or `Lch'` (a launch at
+  `S_j + 4` with context `4 + g_j`).
+- The first signal, from the L-sweep over `Z_k`: `g_k ≡ 1 (6)` halt, `≡ 3` → `D_{k-1}`,
+  `≡ 5` → `B_{k-1}`. `X` is always `0 (001)^{m_1} 0 (001)^{m_2} … 0 U`, `U` the cells right of
+  `S_k` untouched.
+- For `j = 0` the run is `Z_0` (`4 + a` cells) and the signal lands at `y`.
+
+Checked against the TM on the traces of `signals.py` (sweeps and compressed gliders).
+
+**When a visit returns.** At the visit (`a = 0`) the signal at `S_0` decides: `D_0` → visit at
+`s − 1`; `B_0` → `L = 6` → `D` at `s − 1` → visit at `s − 2`; `Lch_0` → a *tower*: a launch at
+`s + 4` with context 4, which comes back at `s + 8` and so on; level `ℓ` (launch at `s + 4ℓ`,
+context `4ℓ`) returns `D` → visit at `s − 1` (first gap `≥ 5 + 4ℓ`, `6 + 4ℓ` mostly), `B` →
+`L = 6 + 4ℓ`: `ℓ ≡ 0 (3)` visit at `s − 2` (word `(2^{(2+4ℓ)/3}, 3, …)`), `ℓ ≡ 1` halt,
+`ℓ ≡ 2` the left cycler; `Lch` → level `ℓ + 1`. So every return is one or two cells left, and
+the next word starts with a long even gap (`6, 10, 14, …`) or with 2s and a 3.
+
+**`(2, 3, …)` in closed form.** `V(2, 3, g_3, R)`: `D_1`, glider over `Z_1`, launch at `S_0`
+with context 4 and word `(3 + g_3, R)`: `g_3 ≡ 0 (6)` returns at `s − 1` (`(2,3,0,c,R) → (c+9,R)`,
+`(2,3,6m,c,R) → (10, 2^{2m−1}, c+1, R)`), `g_3 ≡ 2, 4 (6)` halts, `g_3` odd goes on into `R`. In
+particular `(2, 3, 2, …)`, the shape every long chain ends in, always halts.
+
+### #11: windows at a fixed cell [ran]
+
+With `f_0 = 0` the first frontier, the cells `[f_k, 9)` at visit `k ≥ 1` take only 14 values
+over every word to 18 free cells and 16 over 20,000 random words of 60 (`windows.py`), and the
+graph of their transitions is a DAG of depth 6 (`wgraph.py`); every pass after the first reaches
+cell 9 (the first reaches 8). Each window is a long first gap (`0000 1 0^m` to the edge), `(6, …)`
+or `(2, 3, …)`, and in each the R-sweep or the first sub-launch crosses cell 9, except
+`(2, 3, 2, …)` at depth `≤ −4`, which halts.
+
+**Why this is not yet a proof [dead, two ways].** The windows' successors depend on what comes
+back from right of cell 9. (1) An adversary that may return the head at cell 8 in any state at
+any time (`winmach.py`) drives the frontier left without bound, and by depth −20 it reaches
+windows such as `(6, 2, 2, 3, 2, …)` that return without crossing 9. (2) A fresh random right
+part at every pass (`wlemma.py`, `wclosure.py`) also lets the frontier drift (windows to −15 and
+beyond), though every pass after the first still crossed 9 in that test. What keeps real chains
+short is that the right part is used up: a model of the right part has to remember it.
+
+### #11: a chain is finite if non-record passes don't come in threes [hand, ran]
+
+Call the reach `t_k` of the pass from visit `k` (its rightmost cell, which is also its highest
+changed cell: every R-sweep ends by erasing the 1 it turns on) a **record** if it exceeds every
+earlier reach, and write `M_k` for the running maximum.
+
+- **Records are finite in number [hand].** By few5's step potential (above), for a fixed cell
+  `P` the integer `Ψ_P` never rises and falls at every step at a cell `≥ P`, and it is bounded
+  below while the run is unsettled, so only finitely many passes reach `P`. Every record after
+  the first reaches past `P = t_0`. So a chain has finitely many records, and an infinite chain
+  has `t_k → −∞`.
+- **So a bound on consecutive non-records finishes #11.** If at most `K` returning passes in a
+  row stay at or below the running maximum, a chain with infinitely many returns has
+  infinitely many records, a contradiction. In Lean this is a lexicographic measure:
+  (`Ψ_{t_0}`, non-records left in the current streak).
+- **`K = 2` in every run seen [ran].** `runs.py`: 200,000 random 24-cell words, longest streak
+  2 (5 words, all of the family `0 1^{11} 0^5 …`); 20,000 of 40 cells and 6,000 of 80, at most 1
+  (`nonmax.py`); exhaustively to 18 free cells, one streak of 2 (`011111111111000001`, reaches
+  `8, 9, 24, 23, 19`).
+- **A non-record pass is a cascade of `B`/`D` signals with no launch [ran, hand].** The visit
+  windows `[f_k + 5, M_k]` (the gap list, then `|` and `M − (last 1)`) that lead to one, and the
+  window after it, over all the runs above. Each is a clean rewrite of the prefix up to the first
+  odd gap, with the rest kept:
+
+  | before | after | next pass |
+  |---|---|---|
+  | `(6, 5 \| 1)` | `(2, 3, 2, 3 \| 2)`, at `f − 2` | halts |
+  | `(10, 5 \| 1)` | `(6, 2, 2, 3 \| 2)` | ends or record |
+  | `(6, 3, 2, x \| 1)`, `x = 2..5` | `(10, 2, x + 1 \| 1)` | ends |
+  | `(6, 5, 2, x \| 1)`, `x = 2, 3` | `(2, 3, 2, 3, 3, x \| 1)` | halts |
+  | `(10, 5, 2, x \| 1)`, `x = 2, 3` | `(6, 2, 2, 3, 3, x \| 1)` | ends |
+  | `(6, 2, 2, 3, 2, x \| 1)`, `x = 2, 3` | `(2, 3, 2, 3, 2, 3, x + 1 \| 1)` | halts |
+  | `(6, 11 \| 1)` | `(2, 3, 2, 3, 2, 2 \| 2)` | halts |
+  | `(10, 11 \| 1)` | `(6, 2, 2, 3, 2, 2 \| 2)` | non-record, to `(2, 3, 2, 3, 2, 3, 3 \| 2)`, halts |
+
+  The windows after a record all have tail `| 1` (the reach cell is 0, the cell left of it 1).
+  Their first gap is `2, 6, 10, 14` or `18` (`imgs.py`; `(4j + 2, …)` and `(2, 3, …)`, as the
+  tower predicts). Non-records come only from windows whose first odd gap closes a prefix
+  `(4j + 2, odd)` or `(6, 2^i, 3, …)`. From `(2, 3, 2, …)` every pass halts (above). From `(10, 2, …)` and
+  `(6, 2, 2, 3, …)` the next pass ended or was a record in every run seen, the one exception
+  being `(6, 2, 2, 3, 2, 2 | 2)` [ran, not proved].
+- **What is open [open].** A paper proof of the streak bound needs the set of windows a record
+  can leave, which is a statement about the cascade over an arbitrary `U`. The table above is
+  the target. No proof of it yet, and no Lean.
+
+### #11 and #12: generic descent counts fail [ran, dead]
+
+`desc2` (few2's (4, 2) port of the `ZigzagOne` search, in the few2 scratch) on #11 with
+`C:[0]000100.*` marked, left windows of 4 and right windows of 6 or 8, last runs `r432`, or
+prefix plus window `pw46`: every pair has a cycle through a marked class. On #12 the glider
+`(1, 2, …)` is itself a cycle of exempt configurations outside the closed set (it reaches
+`C:.*0101[0]11` 14 steps after each visit, and the next visit comes at 19), so a `Descent`
+count needs the glider's orbit added to the closed set first. With the glider left unmarked
+(marks `100`, `1011`, `10101`, `101000`, nearest first), windows `w6`/`w8` against `w4`, `w8`,
+`r432`, `pw46`, and a right automaton keeping the first runs from the far end (`farruns.py`,
+up to 4 runs mod 4 plus a 5-cell window) all have cycles. In each one the left window loses the
+deep part of the word on the long left walk, and the walk comes back over a left part the
+automaton has rebuilt differently.
+
+### #12: where a pass can come back [hand, ran]
+
+**Lemma (the rightmost 1) [hand].** Let `R` be the rightmost 1 on the tape. After the first
+step of a pass, `R` never decreases. `C` and `A` are entered only moving left from a cell that
+holds a 1 (`B0`, `D0 → 1LC`; `C1 → 0LA`), so neither stands on `R`. The only step that erases
+`R` is `B` on `R`, and it is followed by `D0 → 1LC` on `R + 1`, then `C0 → 1LB` on `R`. That is
+the one way the frontier grows, leaving `1 1` at the right end with `B` on `R − 1`. Hence:
+
+- the next exempt configuration comes exactly when the head enters `R` in state `D`. `D` is
+  entered only from `B1 → 0RD` at `R − 1`, and `D1 → 1RB` puts `B` on the blank `R + 1`, with
+  `R = 1` and `R − 1 = 0`;
+- `B` at `R − 1` cannot have come from the right (it would need a 1 right of `R`), so it came
+  from `D1 → 1RB` at `R − 2`, and that `D` came from `B1 → 0RD` at `R − 3`. **Every exempt
+  configuration reached after the first step has the word `(1, k, …)` with `k ≥ 1`**: the
+  nearest cells are `1 0 1 0`. This is checked in `rmono.py`: 384,036 exempt hits on 20,000
+  random words, every one `1 0 1 0`, and `R` never falls outside the one-step extension.
+- In 4,851 returns over every word to 14 cells, the frontier moved exactly one cell right
+  every time.
+
+**The pass from `(1, k, …)` [hand for even `k`, ran for the rest].** The opening is `B` on `p`
+(`0 → 1`), `C` on `p − 1` (`1 → 0`), `A` skips `p − 2`, `B` bounces on `p − 3`, `D` on `p − 2`
+(`0 → 1`), `C` on `p − 3` (`0 → 1`), and `B` at `p − 4` facing the `k` zeros. The walk fills
+them alternately in `B` and `C`.
+
+- For even `k` it bounces on the far 1, sweeps back over `1^(k+2) 0 1`, and turns twice at the
+  end. That gives `(1, 2, 1^(k/2 − 1), …)`, the glider, the rule `(1, 2j, c, R) → …` above.
+- For odd `k`, `C` erases the far 1 and the walk goes on into the word. It leaves
+  `0 0 1^(k+2) 0 1` at the right end, and later sweeps reach that only once the `0 0` is filled.
+
+Over every `(1, k, …)` word to 16 cells (`p12k.py`):
+
+| from | next exempt word, or outcome |
+|---|---|
+| `(1, 0, c, …)` | `(1, c + 2, …)`, but it never occurs after a first step, by the lemma |
+| `(1, 1, …)` | `(1, 2, 1, …)`, halt, or leaves |
+| `(1, 3, …)` | `(1, 1, 2, …)`, `(1, 2, 1, …)`, halt, or leaves |
+| `(1, 2j, …)`, `j ≥ 2` | `(1, 2, 1, …)`, always |
+| `(1, 2j + 1, …)`, `j ≥ 2` | `(1, 2, 1, …)`, halt, or leaves |
+
+**The level measure has to see more than `k` [ran].** Two pieces are proved for every word:
+"start → `(1, k ≥ 1, …)`" (the lemma) and "`(1, 2j, …)` → glider" (the even sweep). The table
+above covers only 16 cells, and with long gaps the `(1, 1, …)` row grows.
+
+- **The adversarial right-end check.** `rightend.py` keeps the right end `0 0 1^(k+2) 0 1`
+  exactly and lets the head come back from the deep word in `D` or `B` at any time, which
+  over-approximates every real run. For odd `k = 3..11` every next exempt word it allows is
+  `(1, 2, …)` or `(1, 1, …)`, never `(1, k' ≥ 3, …)`.
+- **For `k = 1` the check allows `(1, 1, …)` again, and real runs do it too.** 823 of 60,000
+  random words `(1, 1, x, deep)` came back to `(1, 1, …)`, e.g. `(1, 1, 9, 1, 1, 0, …) →
+  (1, 1, 2, 1, 2, 2, 2, 5)`. Even `(1, 1, 2, …) → (1, 1, 1, …)` happens (3 of about 2,100
+  random cases).
+- **Chains stay at three returns all the same.** 30,000 random words with gaps up to 13 gave
+  at most 3. The `(1, 1, …)` words that chains actually reach (always `(1, 1, 2, …)`, from
+  `(1, 3, …)`) carry structure from the pass before. As on #11, the measure needs the image of
+  a pass, here only near the right end, and the right-end check with the cells written by the
+  previous pass kept exact is the natural next probe [open].
+
+**A clean rewrite for the macro and termination lanes [hand, ran].** #12, for `j ≥ 1` and
+any left part `X`, in tape order with the blank right half-tape implied:
+
+    B on the blank right of   X 1 0^(2j) 1 0 1
+      -> after 15 + 4j steps, B on the blank right of   X 0 (1 0)^j 0 1 0 1
+
+The head ends one cell right of where it started, and `X` is never read (the walk bounces on
+the 1 right of it). `j = 1` is the glider (19 steps a cell). The run takes 6 opening steps, `2j`
+filling the zeros, a bounce, `2j + 2` sweeping back, and 6 turning at the end. Simulation
+checked `j = 1..8` with 50 random `X` each.
