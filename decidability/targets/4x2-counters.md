@@ -37,6 +37,10 @@ overflow) or a sweep whose growth is bounded.
   visit time is quadratic. Monotone.
 - `---1LB_0RC1RD_1RB1RC_1LA0LD` R (the 41): a carry over a run, growth at
   most a few cells. Monotone.
+- Against the BBB(4) champion `1RB1LD_1RC1RB_1LC1LA_0RC0RD` (Ligocki;
+  `D(3k+1) -> D(5k+6)`, `D(3k+2) -> D(5k+7)`, `D(3k)` runs off): none of
+  the counters above has branches on residues of its count or rates other
+  than one per round, in the rounds traced (16 to 40 a machine).
 - The 41 of category d in general: visit times linear in the word on every
   side (BFS tails, deep random descent, random words to 32 cells); none is
   a counter, and no round map with residue branches showed up.
@@ -219,6 +223,31 @@ part of the story (a guess, not checked): with the prefix pinned the parse
 by the head is visible and the rank still fails. Which class transitions
 stay, and why, is the next thing to look at; `utmost rank` prints only
 their number.
+
+**A space bound instead of a time bound** [ran, guess]. Yokoyama's
+reversible (4, 2) (`yokoyama-lab/small-machine-zoo`, `a5f5344`;
+`../../universality/prior-art-2026.md`) certifies each machine with a
+potential read by automata on the two half-tapes that never rises and
+bounds the tape, and then the run lives in finitely many configurations.
+Our rank is the other kind: it has to fall at every step, so for a counter
+it has to count the remaining time, exponential in the digits. The first
+two of the three are cases where the space bound is the easy object:
+`../docket4x2/cntspan.py` (random words of 8, 16, 24 cells, 300 each, a random state
+and cell) finds every run halting, and none going more than 4 cells left
+or 2 right of its input, on `---1LB_0LC0RA_0RD1LA_1LC1RD` and
+`---1LB_1LC0RA_0RD0LA_1LA1RD`. The countdown `1LA0LB_1LC---_0RD1RD_0LA0RC`
+has runs that leave to the left for ever (56 to 153 of 300 not halted in
+3,000,000 steps), so it is not one of them. `Utmost/Margin.lean` is the
+family nearest to that (margins that hold finitely many words), and its
+raw test (`examples/margin_flags.rs`) rejects both sides of the first two
+(`00`) and the right of the third (`01`): it asks the margin to close from
+every state a move into it leads to, on every word it has listed, and a
+counter's margin closes only for the states the input lets it reach. A
+potential in the rank's own shape (one weighted level, weak on every class
+transition, at least the length of the tape) together with the simulation
+and pigeonhole of `Margin` would be a family that takes them; there is no
+such module yet, and the guess that a small one exists for these two is
+unchecked.
 
 **The other two sources, and the rest, on jobe** [ran]
 (`~/scratch/counters`; jobe's `~/Work/utmost` at `e59f11b` has no
