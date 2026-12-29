@@ -528,3 +528,31 @@ rest of the gap list as counts. The automatic version keeps blocks as exponents:
 - the variable layout of an `Ltg.Edge` becomes exponents first, then the counts.
 
 `lasso.py` is the quick screen for each try.
+
+### 7. Prior art [read]
+
+A `gaslamp gemini` consult (job `gm-20261229-101826-64ba`) opened the primary files. These are
+its reports, not checked here:
+- **Ligocki** (`sligocki/busy-beaver`, `Code/Macro/Proof_System.py`). It strips a
+  configuration to its block symbols with exponents ≠ 1 dropped. When the same stripped
+  configuration recurs three times in arithmetic progression, it generalizes the exponents to
+  linear expressions and simulates one loop symbolically. It emits `Diff_Rule` (`x → x + c`) or
+  `Iterated_Rule` (per-variable `x+c`, `x−c`, `m·x+b`). Proved rules are used inside later
+  proofs at prover levels ≥ 2. Rules are trusted, not replayed. Our `drive`/`prove` is the
+  same shape, with the certificate replayed by `Macro.checkRules`.
+- **Coq-BB5**:
+  - `Decider_RepWL.v`: configurations are two stacks of `RepeatWord` blocks, `w^k` for
+    `k < T` and `w^{T+}` past a threshold. It looks for a closed graph of them by macro-stepping
+    one block and branching `w^{T+}` into `w^1 w^{T−1}` and `w^1 w^{T+}`.
+  - `Decider_NGramCPS.v`: n-gram contexts, closure gives non-halting.
+
+  Both prove non-halting by closure only, with no measure. RepWL's run-length nodes are the
+  abstraction §6 asks for, with exponent quantities added for the measure.
+- **busycoq** (`verify/Individual.v`): the `^^` (`lpow`) lemmas (`l |> [1;0]^^n *> r -->* …`)
+  are proved by `induction n` with `execute`/`follow`. That is our `Cert.induct` with `self`;
+  `verify/Bouncers.v` has a computable symbolic tape with checked shift rules, closest to
+  `Macro.lean`.
+- **Marxen–Buntrock 1990** (mrob.com copy): block macro machines and run-length exponents.
+  A run is crossed in one step by a state- and direction-preserving transition, our `iterR`
+  with a one-cell context. The general rule-proving ("CTRs") is from Marxen's later pages, not
+  the 1990 paper.
