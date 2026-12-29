@@ -1,0 +1,18 @@
+E1 + B: E2 x90
+E1 + Bbar: E5 x90
+E1 + G1: ?w1 x28; E1 G1 x20; E1 A4 x15; C3 A3 x14; F x13
+E2 + B: E3 x90
+E2 + Bbar: E?w3 x90
+E2 + G1: E1 A3 x43; ?w9 x28; E2 G1 x19
+E3 + B: E4 x90
+E3 + Bbar: E?w11 x90
+E3 + G1: E2 A3 x43; ?w3 x28; E3 G1 x19
+Ebar + B: B?w10 Ebar A2 x180
+Ebar + Bbar: B?w6 E1 x180
+Ebar + G1: Ebar A4 x70; ?w3 x57; Ebar G1 x39; C2 x14
+F + B: Bb?w8 F x108; B F x54; D1 A2 x54
+F + Bbar: E1 x162; B?w2 C2 x54
+F + G1: Ebar A3 x89; D1 x37; E1 A x19; C3 x18; Bb?w8 F A5 x9; F A4 x9; B?w10 F x9; B?w12 C2 A2 A2 x9; D2 A x9; Ebar?w12 C1 A A2 x8
+G1 + B: G2 x252
+G1 + Bbar: G?w0 x252
+G1 + G1: G1 G1 x252

@@ -1,0 +1,48 @@
+C1 + B: C2 x42
+C1 + Bbar: Ebar A x42
+C1 + E1: C2 D2 A x21; Ebar F A x21
+C1 + E2: C2 D2 x21; Ebar F x21
+C1 + E3: A5 x21; Ebar C1 x21
+C1 + Ebar: Ebar C1 x21; A5 x11; B?w10 A x10
+C1 + F: Ebar C2 x17; F C1 x14; ?w10 x11
+C1 + G1: Ebar A2 x12; B?w2 C2 x12; Ebar A A x12; F A3 x6
+C2 + B: D1 x42
+C2 + Bbar: Ebar x42
+C2 + E1: B?w2 A x21; Ebar C1 A x21
+C2 + E2: B?w2 x21; Ebar C1 x21
+C2 + E3: B?w10 x21; Bb?w10 F C2 A4 x21
+C2 + Ebar: Bbar A x11; B?w10 x11; Ebar C2 x10; F C1 x10
+C2 + F: F C2 x14; Bb?w8 F C1 x13; ?w4 x10; Bb?w8 ?w10 x4; F ?? x1
+C2 + G1: Ebar A?w0 A x6; Ebar A x6; B?w10 Ebar A2 A A x6; F A2 x6; Ebar C1 D2 A x6; B?w10 C2 x6; Bb?w8 F A3 x6
+C3 + B: E1 x42
+C3 + Bbar: E4 x42
+C3 + E1: B?w10 A x21; G1 A x21
+C3 + E2: B?w10 x21; G1 x21
+C3 + E3: B?w4 x21; Ebar D1 x21
+C3 + Ebar: B?w4 x21; F C2 x11; C?w4 x10
+C3 + F: C?w12 x19; Bb?w8 F C2 x14; ?w12 x7; Bb?w8 ?w4 x2
+C3 + G1: F A x12; C2 A3 x6; Ebar x6; B?w10 Ebar A2 A x6; B?w2 G1 C2 A x6; B?w4 C2 x6
+A + B: (nothing) x18
+A + Bbar: B?w10 x18
+A + E1: D1 x12; C3 x6
+A + E2: E1 x18
+A + E3: Ebar A x12; E2 x6
+A + Ebar: Ebar A x12; E2 x6
+A + F: Ebar x15; B?w4 C2 x3
+A + G1: B?w2 x6; C3 D2 x4; Ebar C1 x4; F C1 A x2; G1 A x2
+D1 + B: E1 x60
+D1 + Bbar: B Ebar x30; F x30
+D1 + E1: B?w4 A2 x36; B?w2 x12; G1 A x12
+D1 + E2: B?w4 A x24; F C1 x12; G1 x12; B?w10 x12
+D1 + E3: B?w4 x36; A3 x12; Ebar D1 x12
+D1 + Ebar: A3 x18; B?w4 x18; F C2 x18; B?w12 A x6
+D1 + F: C?w12 x30; A2 x22; B B A2 A2 x8
+D1 + G1: Ebar x26; F A x12; Bb?w8 F A2 x4; C2 A3 x4; B F A2 x4; B?w2 E1 x4; G1 C3 x3; B Ebar A x3
+D2 + B: Ebar A x60
+D2 + Bbar: B G1 F A3 x30; B F x30
+D2 + E1: A4 x24; B?w4 A x12; B?w10 x12; G1 x12
+D2 + E2: A3 x24; B?w4 x24; F C2 x12
+D2 + E3: A2 x36; Ebar?w0 A2 x12; B?w12 x12
+D2 + Ebar: A2 x24; B?w12 x12; G1 A4 A x6; B B A2 A2 x6; Bb?w8 F C2 x6; Ebar C1 A4 x6
+D2 + F: C?w6 x22; B A2 x8; B A A x8; G4 x8; B Ebar?w12 x7; A x7
+D2 + G1: F x15; Bb?w8 F A x12; E1 A4 x4; C2 A2 x4; C3 A3 x4; E1 A3 A x4; B?w10 E1 x4; B B?w2 G1 C2 A x4; E4 x3; B Ebar x3; B?w10 Ebar A2 x3
