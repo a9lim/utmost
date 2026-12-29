@@ -751,7 +751,8 @@ a halt would need one more entry.
 [`rule110-program.md`](../universality/rule110-program.md),
 [`rule110-supply.md`](../universality/rule110-supply.md),
 [`rule110-literature.md`](../universality/rule110-literature.md),
-[`rule110-plug.md`](../universality/rule110-plug.md))
+[`rule110-plug.md`](../universality/rule110-plug.md),
+[`rule110-map.md`](../universality/rule110-map.md))
 
 `Universality/R110.lean` proves that `R110F`, a `(4, 3)` table, runs Rule
 110 exactly on finite rows.
@@ -853,6 +854,29 @@ a halt would need one more entry.
       Bruijn search finds no structure of any width at the slow-window
       periods below 29. Open: slow gliders at period 29 and up, and a
       stationary gun, which nobody has searched for.
+- **One map of the construction**
+  ([`rule110-map.md`](../universality/rule110-map.md)). Every open entry
+  is supply, down to two objects: an `E`-family source on the right that
+  nothing from the left feeds, and an `A`-family source on the left the
+  program can shape.
+  - Three facts are behind it. Nothing right-moving crosses a `C`, and
+    `A`s cross no `E`-speed glider but `Ebar`. Whatever an `A`-fed
+    structure sends back gets past the `A`s only as `Ebar`s. A lit front
+    kills Cook's gun (12 of 12 per lit state), and with a null front the
+    only engines are guns.
+  - In the clean model no single glider (1,074,336 runs) or far-apart
+    pair (652,992) is a powered reflector on any periodic `A` word of up
+    to 4 increments (pairs 2). Escorts carry zero bits per period: the 32
+    are basins of one cycle.
+  - Alive on paper only: a tag system hard-wired into the swap layout's
+    read reactions, fed by uniform leaders (which exist) and uniform `F`
+    blanks (which don't). Uniform `E4` blanks can't work, since no tape
+    mixing their two symbols can be crossed.
+  - No full impossibility: the clean glider model is a signal machine, and
+    those are universal from finite configurations. Conditional: if clean
+    gliders on ether with a null front and no gun collide only finitely
+    often, `eventD` is decidable on such rows, so universality needs a
+    non-clean object or a lit front. That finiteness lemma is open.
 - **`ends101` is false.** The older hypothesis `Universal ends101`, for the
   `R110H6` and `R110H4` tables, fails: a period-3 wall cannot stay period-3
   for ever ([`rule110-engine.md`](../universality/rule110-engine.md) §1).
