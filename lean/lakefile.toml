@@ -167,6 +167,16 @@ name = "CounterBatch"
 [[lean_lib]]
 name = "SpanBatch"
 
+# The holes of `decidability/data/4x2-frontier-certs.txt`, each with a closed set
+# and an ordinary rank (`Utmost/Rank.lean`) one of whose levels is the binary
+# counter the machine runs, read through side automata that parse its digits
+# (`decidability/targets/4x2-frontier.md`), checked in pieces in the kernel.
+# `FrontierBatch.lean` imports `Generated.M4N2Frontier`, which `utmost rank 4 2
+# --certs ... --split-out ... --lean Generated.M4N2Frontier --lean-root lean`
+# writes. Not a default target.
+[[lean_lib]]
+name = "FrontierBatch"
+
 # The holes of `decidability/data/4x2-defect-certs.txt`, each with a closed set
 # and a rank (`Utmost/Rank.lean`) over side automata that know the phase mod 3
 # of the last zeros on each side, found as a sweep rank
