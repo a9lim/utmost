@@ -134,6 +134,55 @@ pub fn rank_machine_exempting(
         if !c.check(table) {
             return None;
         }
+        // With UTMOST_RANK_JOIN set, each learnt candidate is joined to the
+        // given set instead (a union of closed sets is closed). The given
+        // patterns can hold a cycler whatever lies beyond what it reads, which
+        // a learnt set's side automata often can't; the learnt set brings
+        // side automata that parse what the transients write.
+        // A value other than `1` names the one candidate to join (`alternate-left-2`).
+        if let Some(want) = std::env::var_os("UTMOST_RANK_JOIN") {
+            let want = want.to_string_lossy().into_owned();
+            let mut first: Option<Ranked> = None;
+            let mut tried = 0;
+            for (source, cand) in decide::candidates(surveyor, table, split) {
+                if tried >= max_splits.max(1) || effort.out_of_time() {
+                    break;
+                }
+                if want != "1" && source != want {
+                    continue;
+                }
+                let joined = decide::union(c, &cand);
+                if !joined.check(table) {
+                    continue;
+                }
+                let Some(audit) =
+                    decide::audit_if_settled(table, &joined, split.max_span, split.max_steps)
+                else {
+                    continue;
+                };
+                tried += 1;
+                let (cert, exempt, found) = search_exempting(table, joined, exempt, refine, effort);
+                let done = found.complete();
+                if done || first.is_none() {
+                    let ranked = Ranked {
+                        cert,
+                        exempt,
+                        source: format!("given+{source}"),
+                        audit,
+                        found,
+                        tried,
+                    };
+                    if done {
+                        return Some(ranked);
+                    }
+                    first = Some(ranked);
+                }
+            }
+            if let Some(mut r) = first {
+                r.tried = tried;
+                return Some(r);
+            }
+        }
         let audit = decide::audit(table, c, split.max_span, split.max_steps);
         let (cert, exempt, found) = search_exempting(table, c.clone(), exempt, refine, effort);
         return Some(Ranked {
