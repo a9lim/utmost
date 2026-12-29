@@ -105,3 +105,38 @@ def check_michel_m1():
 
 check_e12()
 check_michel_m1()
+
+
+def check_wcdig44():
+    # u/WeCanDoItGuys, r/Collatz 2025-08-04 (via Grok's reading of the
+    # search index): 4 x 4, base 3, symbols _ 0 1 2 = 0 1 2 3, start in A on
+    # the MSD of n. Edited version (A on blank = _LD).
+    spec = "0LD1RA1RB2RA_3LD2RB3RA3RB_0RA1LC2LC3LC_0RZ1LD2LC3LC"
+    tab, m, k = parse(spec)
+    bad, worst, halts_at = 0, 0, {}
+    for n in range(1, N + 1):
+        t, L = ternary_msd(n, [1, 2, 3])
+
+        def watch(tape, pos, q, t):
+            if q == 0 and tape.get(pos - 1, 0) == 0:
+                v, i = 0, pos
+                while tape.get(i, 0) in (1, 2, 3):
+                    v = 3 * v + tape[i] - 1
+                    i += 1
+                if all(pos <= c < i for c in tape):
+                    return v
+        st, steps, tape, pos, q, marks = run(tab, t, 0, 0, 10 ** 6, watch)
+        ms = [x for j, x in enumerate(marks) if j == 0 or x != marks[j - 1]]
+        want = orbit(n)
+        # it may stop at 2 (the orbit's value before 1)
+        ok = st == "halt" and (ms == want or ms == want[:-1])
+        if not ok:
+            bad += 1
+            if bad < 4:
+                print("  44 n=%d %s marks=%s want=%s" % (n, st, ms[:10], want[:10]))
+        halts_at[ms[-1] if ms else None] = halts_at.get(ms[-1] if ms else None, 0) + 1
+    print("WeCanDoItGuys (4, 4) ternary: n = 1..%d, rest forms = T-orbit, halts after the last: %s; last rest value counts %s"
+          % (N, "ok" if not bad else "%d bad" % bad, halts_at))
+
+
+check_wcdig44()

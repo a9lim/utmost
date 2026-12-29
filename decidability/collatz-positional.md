@@ -151,14 +151,26 @@ not. What it found, all above the targets:
 - `machinedeturing.com` and `krs013/collatz-turing-machine`: binary `(6, 3)`
   with a halt; `lakshyaV-rshney/syracuse-turing-vectorised`: binary
   `(5, 4)`, no halt.
-- An r/Collatz post "Two Turing machines that halt on an input if it
-  enters the 1-4-2-1 cycle" could not be fetched (reddit returns 403);
-  sizes unknown. Grok asked.
+- u/WeCanDoItGuys, r/Collatz, 2025-08-04, "Two Turing machines that
+  halt on an input if it enters the 1-4-2-1 cycle"
+  (`reddit.com/r/Collatz/comments/1mhbqqe`; reddit refuses fetches, so
+  read by Grok through pullpush and the search index, edited version):
+  a binary `(6, 3)` and a **ternary `(4, 4)`**, both halting, the second
+  "inspired by" Michel. The `(4, 4)`, in our numbering
+  `0LD1RA1RB2RA_3LD2RB3RA3RB_0RA1LC2LC3LC_0RZ1LD2LC3LC` (blank `0`,
+  digits `1 2 3`, start `A` on the MSD of `n`), is Michel's `M1` with a
+  fourth state `D` that walks back from an even end and halts if every
+  digit it passes is 0. So a halting ternary `(4, 4)` was public sixteen
+  months before ours of 2026-12-26 (a different table); the cell is
+  dominated by Madison's `(3, 4)` and carries no mark, but the credit
+  line in `collatz-small.md` might mention it.
 
 `prior.py` [ran]: `evaluator12` from `1b`-coded `n`, `n = 1 .. 1000`: its
 rest forms are exactly the `T`-orbit and it halts on a blank tape after
 1 (804,404 steps in all); Michel's `M1` from ternary `n`: its rest forms
-follow the `T`-orbit for `n = 1 .. 1000`. So on two symbols the best
+follow the `T`-orbit for `n = 1 .. 1000`; WeCanDoItGuys's `(4, 4)`:
+rest forms exactly the `T`-orbit and a halt right after 1, for every
+`n = 1 .. 1000`. So on two symbols the best
 positional table known is 12 states, against 7 unary; on four symbols 3
 states without a halt, as in §2.
 
@@ -185,3 +197,30 @@ the adder `a + t`, so all four pairs) = 7. So this design is `(3, 7)`,
 the same cell as the walker design of `collatz-small.md`. On two states
 the even branch (copy `t`) would need a third pass-left mode next to the
 two carries.
+
+## A seeded search at `(2, 6)`: the ternary halving fixed [ran]
+
+`tern2.c` fixes the six halving entries (`A`, `B` = remainder 0, 1 on the
+input digits `P`, writing `Q`, moving right) and leaves the other six
+entries of a `(2, 6)` table free. The input is `V = n + c` in ternary, MSD
+left, in `P`, with an optional prefix and suffix symbol, `A` on the first
+cell. The test is `merge.c`'s (`R_1`, `R_2` halt; every other `n` with
+orbit maximum at most 200, 120 tests, reaches a configuration that
+`R_{T(n)}` or `R_{T^2(n)}` had before it merged), with configurations
+compared up to translation and up to leading `P[0]` digits, sampled when
+the head is at the left end. Positive control: the `(2, 8)` relabelled
+(`P = 1 2 3`, `Q = 4 5 6`, marker 7, `c = -1`) passes, and is found again
+with seven of its entries freed (397 nodes).
+
+27 framings, chosen to cover the cases of §2: blank = `P[0]` with a `Q`
+suffix marker (each of the three, `c = -1, 0, 1`); blank = `Q[0]`, `Q[1]`
+or `Q[2]` with no prefix or a leading `P[0]` fence (`c = -1, 0, 1`).
+**Nothing passes** (149.6M nodes, about 13 CPU-minutes on the Mac, three
+processes at nice 12). Most branches die at `n = 1`; the deepest fail at
+`n = 20` (case blank = `Q[1]`, `c = 0`, fence `P[0]`:
+`5LB4RA4RB0RA1RZ4LA_0RA0RB5RA5RB3RB3LB`), and its trace (`trace.py`) is
+a bouncing walk that halts on small inputs, not a simulator. Not run:
+the other framings of `tasks26.py` (prefixes that are `Q` symbols,
+suffixes in the blank-in-`Q` cases, the head one cell left), 312 in all
+against the 27 here; and `(2, 7)`, where eight free entries make it about
+a thousand times bigger.
