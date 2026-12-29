@@ -148,3 +148,38 @@ each); **none ranks**. This build of `utmost` takes `--closed @FILE` and every r
 the tool's own reason, so none of them is main's stale-build false negative. Nearest misses: #5 and #11 at 18 transitions left, #9 at 23, #12 at 72,
 #1 and #4 above 100 (many of theirs ran out of time). On #5 the count hardly moves with the
 left side, and finer sides (k = 2) leave more, not fewer.
+
+## few3 lane (2026-12-29): #9 by a potential, then #5
+
+Scratch: `/private/tmp/claude-501/s/108434598446/scratchpad/few3/` (`sim9.py`, `inv9.py`).
+
+### #9: a potential that falls at every step [hand, ran]
+
+Measure positions from the left end `lo` of the tape (cell `i` weighs `2^-(i-lo+1)`) and put
+`Psi = sum_i f(i) 2^-i - kappa(state) 2^-p`, `p` the head, with
+`kappa = (A 3/4, B 1/2, C 1, D -1/2)`. Every one of the seven non-halting transitions lowers
+`Psi` by at least `2^-p / 4` (A1 `-1/4`, B0 `-1/2`, B1 `-1/4`, C0 `-1`, C1 `-1/2`, D0 `-3/4`,
+D1 `-1/4`, in units of `2^-p`), on every configuration, no invariant needed: seven linear
+inequalities in the four `kappa`s, a small box of solutions. So a run that never settles has
+`sum_t 2^-p_t < infinity`: its head drifts to the right for good. `hE` is then the statement that
+from a frontier start the head keeps coming back left of the start `P0`.
+
+**Why it comes back [hand, ran].** With `P0 = 0` (B on the blank, `f(-1) = 0`), after the first
+step these hold at every step of every run (`inv9.py`, every word to 13 cells, 16,383 runs):
+
+- J: odd cells `>= 1` are 0; D never reads 0 on an even cell `>= 0`, B is never on an odd cell
+  `>= 1`, A never on an even cell `>= 0`.
+- Dpar: when D reads 0, the zeros between it and the nearest 1 to its left are even in number
+  (D reads only at "block starts"); Bpar: B came from A (two 1s right of it) or from D (Dpar one
+  cell back); A has a 1 right of it.
+- Kc: `f(-1) = 1` implies `f(0) = 1`. Par: while `f(-1) = 0`, the parity `pi` of the zeros left
+  of cell `-1` never changes, `pi` odd forces `f(0) = 1`, and `f(-1) = 1` forces `pi` odd.
+
+Each is preserved by each transition by a two-line argument (the parity of the last 1 left of
+`-1` moves only by D's sets and carries, at block starts). With J, an excursion into cells `>= 0`
+is one D-walk right (D on odd cells, B carries or sets on even ones; the frontier visit is just a
+set past the end) and one C-walk back, which halts on a 1 or returns to cell `-1`. So: an integer
+potential `Phi = 4 sum_{lo<=i<=-1} f(i) 2^(-1-i) - kappa'(state) 2^(-1-p)` (`kappa' = 3,2,4,-2`)
+for the head at `p <= -1` falls at every step there, and over every excursion by at least 5;
+it is bounded below while the head stays at `>= lo - 2`, and below that the run settles at once.
+That is the whole of `hE`; no visit count, no lex argument on macro steps. Lean next.
