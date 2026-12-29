@@ -223,3 +223,260 @@ to 14 cells (1,833 bounce pairs, every one 0 -> 1); `growlc.py`,
 `nestcall.py`, `tgrowth.py`, `farend.py` the D-map form of the chain;
 `lpq.py`, `lpround*.py`, `lpcall*.py`, `calledges.py`, `edgechk.c` the dead
 LPs.
+
+## M2, second lane (2026-12-28 night)
+
+Probes added under `../docket4x2/tcounters/`, prefixed `m2`: `m2mac.py`
+(the visit in block form below, equal to `m2v.py` on every word to 14 cells
+in `B`, `C`, `D`), `m2F.py` (the closed recursion of 7.2, equal to the
+machine's `beta(00x)` on every `x` to 16 cells), `m2ch.py`, `m2Ft.py`,
+`m2chrnd.py` (chains and leaf logs under that recursion); later `m2maxL.c`
+(7.6), `m2partr.py` (run lengths right of each bounce, 7.4), `m2rlview.py`
+(nest edges in run lengths), `m2roundlp2.py` (7.8), `m2depth.py` and
+`m2slack.py` (7.9), with `m2mutest.py`'s random word generator.
+
+### 7.1 The right sweep pairs zeros [hand, ran]
+
+After a bounce at `s` (`c_{s-2} c_{s-1} c_s = 1 1 0`) the sweep is `B` at `s`
+reading 0. Reading `B` as the start of a block, a sweep is a parse into
+blocks `0 1^k 0 -> 1^k 0 1` (`B` on 0 goes on as `C`; `C` shifts a run of 1s
+one cell left and writes 1 on the next 0). In zeros: pair the zeros from `s`
+on, `(z1, z2), (z3, z4), ...`; each pair becomes one zero at `z_{2j} - 1`, all
+else in between becomes 1, and the sweep goes on while `z_{2j+1} = z_{2j} + 1`.
+At the first `j` with a gap, `B` stands on a 1 at `i = z_{2j} + 1` and turns.
+Every left sweep starts on a 0 (the last block's zero at `i - 2`), and the
+cell left of it always holds 1, so `A` never halts inside a visit (section 1).
+Through the fresh region (1-runs with single zeros between), the left sweep
+turns each run of length >= 2 followed by its zero, `1^r 0`, into `0^r 1`,
+and bounces at the first run of length 1.
+
+### 7.2 The whole visit is one recursion on one function [hand, ran]
+
+With `F(x) = beta(00x)` (section 5's `f`) and words near-first, stripped:
+
+    F(e)        = escape            F(0 1^k)      = escape  (k >= 1)
+    F(1)        = (A, 1001)         F(0 1^k 0 x)  = (A, 10 0^k F(x))   (k >= 1)
+    F(10y)      = (A, 1001y)        F(00x)        = (A, 10 F(x))        if F(x) is D-type
+    F(11y)      = (A, 1000y)        F(00x)        = (D, 00 F(u))        if F(x) = (A, 10u)
+
+(writing `F(x)` for its word where it's a word). Derived from section 1 by
+`postC^2(A, v) = postC^2(D, v) = (D, 00v)` and `postC(B, 11y) = (D, 001y)`;
+the case `F(0 1^k 0 x)` is uniform in `k` and in the type of `F(x)`. Every
+`beta` and `gamma` visit is a base case or `postC^k` of an `F` (section 5), so
+M2's right visits all end iff `F` terminates on every word. `m2F.py` checks
+it against the machine on every word to 16 cells (0 mismatches).
+
+Consequences:
+
+- **The parse.** `F` reads `x` left to right as tokens `00` and `0 1^k 0`
+  until a token boundary meets a 1 (the leaf) or the word runs out inside a
+  token (escape). In run lengths `x = 0^{a1} 1^{b1} 0^{a2} 1^{b2} ...`, the
+  parse passes 1-run 1 iff `a1` is odd and 1-run `j >= 2` iff `aj` is even;
+  the leaf is the first 1-run not passed, and the call escapes iff every run
+  is passed. Types: `A` at the leaf and before every `0 1^k 0` token, flipping
+  at each `00`, so inside a zero run the `00` tokens nest at the first,
+  third, ... from the right.
+- **Growth is a count of landings.** With `G(x) = |F(x)| - |x|`: `G(1) = 3`,
+  `G(11) = -1`, other leaves 2, tokens pass `G` through, and a nest has
+  `G(00x) = G(x) + G(u) - 2`. Unrolled over the computation tree,
+  `G(x) - 2 = #(leaf calls F(1)) - 3 #(leaf calls F(11))`: every unit of
+  growth is a call whose parse lands on the word's last cell, a lone 1.
+- **The chain** is `u_0 = y`, `u_{j+1} = F(x_j)[2:]` while `u_j = 00 x_j`
+  with `F(x_j)` A-type, `|u_{j+1}| = |u_j| + G(x_j) - 4`, and
+  `F(y) = (00)^J F(u_J)`. Section 5's `h_j` is `G(x_j) - 2`.
+
+### 7.3 Section 5's pair condition is false at 140 cells [ran]
+
+`G` is unbounded: max `G` is 3 to 6 cells, 4 to 14, 5 to at least 20, and
+random search finds `G = 6` (`0^7 1 0^4 111 0 1 0 1 0^8 11 0 1`, 31 cells,
+D-type: three landings from the far `1101` and one from the `111.1.1` group).
+On chains (`m2chrnd.py 2 200 20000`) one random word of 142 cells has a chain
+step with `G = 6` (`h = 4`), so `|u_1| = |u_0| + 2`:
+
+    y = ..........1.111...1111.......1............1111.............11......11......11.....1111..11111.1111..111.11....11111.......11.1......11....1..1
+
+The chain ends there (`u_1 = 00x'` with `F(x')` D-type), so the visit ends,
+but `F(y)` then needs `F(x')` with `|x'| = |y|`: strong induction on length,
+with or without the pair condition, doesn't cover it. So no bound on `h`
+makes the chain argument close; the measure has to see more than length.
+[dead: section 5's condition as the route]
+
+### 7.4 What the rounds look like in run lengths [ran, hand]
+
+Writing the tape right of each bounce as zero-run lengths (single 1s
+between unless marked), `0^41 1101` runs (`partr.py`-style trace):
+
+    6 2 2 2 2 2 1 2 2 1 2 2      first run even: the sweep turns at once
+    3 1 2 2 2 2 1 2 2 1 2 2      stops at the odd run 1
+    4 3 2 2 1 2 2 2 1 2 2 1 2 2  bounce has moved left into the counter
+    3 2 2 2 1 2 2 2 1 2 2 1 2 2
+    6 2 2 2 2 2 1 2 2 1 2 2 1 2 2
+
+- **Duality** [hand]: a round turns the `k`-values of its swept blocks (the
+  1-runs between paired zeros) into zero runs. Right of the new bounce the
+  region is zero runs `2 + k_{j+1}, 1 + k_{j+2}, ..., 1 + k_m, 2` separated
+  by single 1s, where `j` is the last block with `k = 0`. On single-1 input
+  every `k` is 0 or 1, so a long round leaves `000 (100)*`: the **sea**.
+- **The sea is a conveyor**: `F(0 (100)^n T) = (100)^n F(0T)`, no nests;
+  a parse entering it in the passing phase crosses it, one entering in the
+  other phase stops at its first 1 and plants a defect (`F((100)^n T) =
+  (100)(10)(100)^{n-1} T`).
+- **Defects shield the far end**: a parse stops at the first odd interior
+  zero run. On `0^k t` families every 3-4 rounds (4 cells of the near
+  counter) plant a new defect a few runs left of the last, so after the
+  first few pulses nothing reaches the far end again; that is why growth
+  saturates (`G(0^k 1101) = 5` for every large odd `k`).
+- **After a landing no call may reach the far end** until a leaf at the
+  second-to-last 1 makes the last zero run odd again: a landing leaves last
+  run 2, and a parse that reaches an even last run escapes.
+
+### 7.5 Measures tried on the recursion of 7.2 [ran, dead]
+
+For a termination proof of `F` by well-founded induction the measure has to
+fall on the three call edges (`00x -> x`, `0 1^k 0 x -> x`, and the nest
+`00x -> u`). All of these fail on random words of 100-1500 cells:
+
+- linear window counts (LP over observed edges, `K = 2..5`): feasible on
+  every bounded data set (`#00 + 2 #1`, i.e. `|w| + #11`, to 18 cells), each
+  failing a few sizes up; the minimal failure for `5|w| + 7 #11 + #(isolated
+  0)` is `x = 0^18 1001`, whose nest makes a final `11` from `101`;
+- run-length and far-end one-hot features, same story;
+- lexicographic pairs `(#1-runs, |w|)`, `(#1, |w|)`, `(#0, |w|)`,
+  `(#11 + #isolated 0, |w|)`, `(#0-runs, |w|)`;
+- a conserved fuel: landings `L(x) = G(x) - 2` obey `L <= 1 + #1-runs(x)`
+  on every word tested (exhaustive to 18, 4,500 random to 300; 7.9 has it
+  to more cells), but `L + fuel(F(x)) - fuel(x)` reaches 3 (fuel is made at
+  the far end, e.g. `0^12 1001`). The other bound I had,
+  `L <= 1 + #11 + #isolated-0`, is false one cell past my exhaustive range:
+  `x = 0^3 1 0^11 1 0^2 1` (19 cells, no `11`, no isolated 0) has `L = 2`
+  (7.9).
+
+**What an infinite computation needs** [hand]: along an infinite call path
+the depth rises by at least 2 per step while the far end moves only by the
+landings of the left siblings, so those siblings would have to land at
+least twice per nest step on average, for ever. That is the target any
+proof has to refute.
+
+### 7.6 Every visit to 34 cells ends, and growth is not slow [ran]
+
+`m2maxL.c` (section 4's `maxL.c`, hash-sharded) runs `B` and `C` visits on
+every word of `n` cells with no step bound, so finishing is a termination
+census as well as a growth count. Every visit to 34 cells ends (to 30 on the
+Mac, 28 to 34 on jobe, six processes at nice 12, about 30 minutes; 35 would
+take another 20). Most cells past the input's far end a visit writes a 1 on,
+first reached at (and still 5 at 33 and 34):
+
+    growth   1   2   3   4   5
+    n        3   9  16  25  32
+
+Section 4's "3 at 16 to 22" holds, and the steps after it are 9 and 7 cells,
+so over this range the extremal growth is closer to `n / 7` than to `log n`.
+The extremal words share a shape, `0^5 1 0^4 ...` then a long 1-run and
+`01`/`1101` at the far end (`0^5 1 0^4 1^5 0^6 1101` at 25, six words of
+the form `0^5 1 0^4 ... 1^6 0 1` at 32, and words ending `1^5 0 1 0 1^5 0 1`
+at 34), and every one printed from 16 cells on ends in an escape: the visit
+grows as far as it can and then runs off the far end. So `F`
+terminates on every word to 32 cells, and an `N`-cycle (7.8) needs a window
+of at least 33.
+
+### 7.7 The round after a landing never lands [hand]
+
+Take a round whose leaf lands (`F(1)` on the last cell), and the rightmost
+nest of its parse, the `00` token where the next round starts. Right of
+that nest every type is `A`, so any `00` token there would be a nest itself;
+the region is all `0 1^k 0` tokens, `0 1^{k_1} 0 0 1^{k_2} 0 ... 0 1^{k_s} 0`
+then the lone 1. Its output is `1 0^{k_1+1} 1 0^{k_2+1} ... 1 0^{k_s+1} 1001`,
+and the next round parses it from the third cell:
+`w' = 0^{k_1} 1 0^{k_2+1} 1 ... 1 0^{k_s+1} 1 0 0 1` (or `01`, an escape, if
+`s = 0`). Its last zero run is 2, even, so a parse that gets that far passes
+the last 1 and escapes; the next round stops short of the far end or ends
+the visit. Two landings always have at least one round between them, and
+that round has to change the far end's last zero run (a leaf at the second
+to last 1, `1001 -> 100101`). It also shows the only way through a region
+twice without a nest: the pass after a landing needs all `k_j` odd, and a second
+nest-free pass needs all `k_j = 1`, the sea `0 (100)^*`, which a pass leaves
+unchanged.
+
+### 7.8 What a visit that runs for ever needs [hand]
+
+Let a word `w` have successors `N(w) = { F(x)[2:] : w = t_1 ... t_r 00 x }`,
+over the token prefixes `t_1 ... t_r` of `w`'s parse, where `F(x)` is
+finite and `A`-type. Every call of `F(w)` is either inside a finite `F(x)`
+or on one path of nests, so (Konig) `F(w)` runs for ever iff there's an
+infinite chain `w_0 = w, w_{j+1} in N(w_j)`, and `F` terminates everywhere
+iff `N` is well founded. On such a chain the start moves right by at least
+2 per step and the far end only by the landings of the finite `F(x_j)`, so
+`|w_{j+1}| <= |w_j| + L(x_j) - 2`. Two cases:
+
+- **Bounded window**: some `w_j` repeats, a cycle of `N`, which would be a
+  translated cycler drifting into the blank. By 7.6 its window is at least
+  33 cells.
+- **Unbounded window**: landings average at least 2 per step for ever.
+
+Section 3 already gives the frozen-prefix picture (every cell settles, the
+bouncer drifts right). On the chain it reads: once the chain has passed a
+nest at `p`, nothing left of `p + 2` is touched again.
+
+Measures tried in this view [ran, dead]: no round-level potential
+`|w| + sum` of run-length features (zero runs, 1-runs, last two runs, up to
+length 6) is non-increasing over rounds with each cell weighted positive
+(`roundlp2.py`-style LP, 455 rounds), the same verdict as section 4's
+pattern-count LPs.
+
+### 7.9 Two bounds that would close M2, and a second read [ran, read, open]
+
+A consult with Gemini (`neon`, 2026-12-29, given `m2F.py` and 7.2-7.5)
+came back with no proof, some obstructions and one conjecture. What I
+checked myself is marked; the rest is its report.
+
+- **Termination is a bound on the far end** [hand]. Every call starts at
+  least 2 cells right of its caller (`p + 2` or `p + k + 2`), so if the last
+  1 stays left of `M` the call tree has depth at most `M / 2` and at most
+  `2^{M/2 + 1}` calls. The same as section 3's lex argument, with no machine.
+- **Lifting `G` by one** [ran, mine]: for `u = 0^{a_1} 1 0^{a_2} 1 ... 0^{a_m}
+  1 00 1` (`a_1 >= 1`, other `a_j >= 2`), `lift(u) = 00 (0 1^{a_1} 0)
+  (0 1^{a_2 - 1} 0) ... (0 1^{a_m - 1} 0) 1` is one cell longer with
+  `F(lift(u)) = (D, 00 F(u))`, so `G` goes up by one. On a 119-cell word with
+  `G = 6` (zero runs `4 17 9 8 4 17 4 3 13 3 16 6 2`, single 1s) it gives
+  `G = 7` at 120 cells, and `0000 lift(...)` has a nest `124 -> 127`: one
+  nest step can grow the word by 3. The lift doesn't iterate (its output has
+  `11`s).
+- **Window measures are dead by certificate** [read]: an exact nonnegative
+  combination of three nest edges (lengths `3 -> 2`, `22 -> 22`, `84 -> 85`)
+  cancels every count of width at most 2, and one of five edges cancels every
+  count of width at most 3, so no linear measure in those counts falls on
+  all nests, with or without positivity. Any `sum c_j r^j` over the 1s
+  (any `r > 0`) fails on the single nest `0^15 1101 -> 0000 (100)^5 1`.
+- **`L <= 1 + #11 + #isolated-0` is false** [ran, mine]: `0^3 1 0^11 1 0^2 1`
+  (19 cells) has `L = 2` with neither (7.5 corrected).
+
+**Conjecture C1 (growth is paid by 1-runs).** A `B` or `C` visit on `w`
+never writes a 1 more than `1 + #1-runs(w)` cells past `w`'s far end. [ran]
+Exhaustive to 34 cells (`m2maxL.c` prints the max of growth minus 1-runs;
+it is 1 at every length from 17 to 34). The excess 1 first appears at 17 cells, on
+`0^13 1101`, and later on words ending `1101`, `1^r 01` or `1^r 001` after
+a long zero run; every extremal word of 7.6 has growth equal to its 1-run
+count. C1 with section 3 decides M2: the visit lives on `|w| + 1 + #1-runs(w)` cells and falls in
+lex order. It isn't a per-round potential: `|w| + #1-runs` rises in a third
+of rounds.
+
+**Conjecture C2 (Gemini's: depth is at most half the length).** Every path
+of `F(x)`'s call tree has at most `ceil(|x| / 2) - 1` calls above its leaf,
+the depth of the bare chain `0^{|x|-1} 1`. [ran: exhaustive to 17 here, 18 in
+the consult, and a beam search to 160 there.] Writing `d` for depth and
+`s(w) = |w| - 2 d(w) - 1` for the slack, C2 says `s >= 0`, and in
+`F(00y) = (D, 00 F(u))` the slack is `min(s(y), s(u) - L(y))`, while a token
+`0 1^k 0` adds `k`. So C2 reads: along every path, the nests' landings are
+paid for by the 1s of the `0 1^k 0` tokens the path passes (the sea's
+`0 1 0` pays 1 each). The only step an induction on length can't do is
+`s(u) >= L(y)` for `F(y) = 10u` with `L(y) >= 1`; it holds on every `y` to
+16 cells, with no relation between `s(u)` and `s(y)` (their difference
+ranges over `-14 .. 10`), so a proof has to describe the outputs `u`
+themselves, McCarthy-91 style. It is tight (`s(u) = L(y)`) only on `y = 1`
+and `y = 0 1^{2j} 0 1` (to 14 cells), and with `L(y) = 2` the slack to spare
+is at least 1 (to 16 cells): the inequality has room everywhere but one
+thin family, which looks like the place to start.
+
+Also seen there [read]: growing nests (`L(y) >= 3`) never followed one
+another on a path in any test, and two `L = 2` nests in a row do occur
+(`00 0 1^5 0 00 1^6 000 1^6 01`, 28 cells).
