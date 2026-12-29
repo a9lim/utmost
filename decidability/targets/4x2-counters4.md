@@ -293,7 +293,8 @@ Quot.sound]`.
 unit parse of `counters3/t10.py` times windows of the last cells on each side, the sweep over
 `triage/sets/<T10>.evctr2`, then LP levels over `t10.py`'s features (`Pt`, `L`; `VZ, VD, VE`).
 Windows 3/3: 30 x 30 classes, 21 sweep levels, 546 needed left, and no LP level is strict on
-any, with or without `ext`/`ones`.
+any, with or without `ext`/`ones` or the fragile counts below; windows 5/5 (65 x 63, 27 sweep
+levels, 2,568 needed left) the same.
 
 - **Here even single real runs don't rank** (`t10real.py`, `t10single.py`): over the real
   transitions of 300 structured starts (`counters3/t10ovf.py`'s: header `11`, units with random
