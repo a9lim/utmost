@@ -1,5 +1,5 @@
 import sys, random, itertools
-sys.path.insert(0,'/Users/a9lim/Work/utmost/.claude/worktrees/agent-a3af772d239d6df49/decidability/docket4x2/family2')
+import os; sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'family2'))
 from mitm import Mitm, parse_machine, run, show
 from collections import Counter
 src=open(sys.argv[1]).read(); m=sys.argv[2]; N=int(sys.argv[3]); Lmax=int(sys.argv[4]); seed=int(sys.argv[5]) if len(sys.argv)>5 else 0
