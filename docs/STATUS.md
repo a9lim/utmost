@@ -259,8 +259,10 @@ By group (`4x2-holes-groups.tsv`) they are N 25, AT 39, A 12 and T 9.
     ordinary ranks, with nothing exempt, over side automata that parse run
     lengths by class (`docket4x2/runsides.py`; 0-runs on one side, 1-runs on
     the other). #6's returns to the frontier grow without bound, yet the
-    rank goes through in 3 s. A survey of these sides over every open hole
-    is under way.
+    rank goes through in 3 s. A first survey of the two winning side pairs
+    over the other 85 holes at 5 s a try ranked none (153 of 156 tries ran
+    out of time, `4x2-runsides-survey.tsv`); the full grid, 25 pairs at
+    30 s, is written for jobe (`4x2-easy.md` §6).
   - Token side automata, which closed the three defect movers, rank no
     other open hole (176 tries over all of them, `4x2-tokens-survey.tsv`).
     The nearest misses are H6 before its hand proof (15–17 left) and
