@@ -1,0 +1,9 @@
+# one line per run of readers.c (arguments in the line); see ../../12x2-reader.md section 2
+maxleft 1 budget 6 only4 0 plain 1 turnw 0; mode 0 maxlen 10 rightonly 0: complete, 18148386 nodes, 0 complete tables, 0 accepted, best period3 0/8 period4 0/16 period5 0/32, 48.3 s
+maxleft 1 budget 6 only4 0 plain 1 turnw 1; mode 0 maxlen 10 rightonly 0: complete, 17766392 nodes, 0 complete tables, 0 accepted, best period3 0/8 period4 0/16 period5 0/32, 52.2 s
+maxleft 2 budget 6 only4 0 plain 1 turnw 0; mode 0 maxlen 10 rightonly 0: complete, 54001626 nodes, 0 complete tables, 0 accepted, best period3 0/8 period4 0/16 period5 0/32, 284.8 s
+maxleft 2 budget 6 only4 0 plain 1 turnw 1; mode 0 maxlen 10 rightonly 0: complete, 52738954 nodes, 0 complete tables, 0 accepted, best period3 0/8 period4 0/16 period5 0/32, 303.4 s
+stopped inside: [entry 8, branch 0] [entry 0, branch 5] [entry 2, branch 18] [entry 1, branch 8] [entry 3, branch 7] [entry 4, branch 23] 
+maxleft 1 budget 6 only4 0 plain 0 turnw -1; mode 0 maxlen 10 rightonly 0: TIMED OUT, 60477440 nodes, 0 complete tables, 0 accepted, best period3 0/8 period4 0/16 period5 0/32, 540.0 s
+FOUND 0Ra1RB_1RC0RA_0Rd1RD_1LA1RC  turn 0RA   period3 2/8 period4 16/16 period5 2/32
+maxleft 1 budget 6 only4 0 plain 1 turnw -1; mode 1 maxlen 10 rightonly 0: complete, 20603877 nodes, 40 complete tables, 40 accepted, best period3 2/8 period4 16/16 period5 2/32, 189.6 s
