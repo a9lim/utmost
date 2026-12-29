@@ -97,3 +97,28 @@ reaches 18 from 4 and the largest value 19 from 8, so neither stays at its initi
 For the A member that is the `B` visit after a `D` visit whose word ends `0 0 1` (last run 1, gap
 ≥ 2): the visits where the walk passes at least one `b` token. It shrinks the entry phase, not the
 termination argument.
+
+## 4. Probes after §3 [ran]
+
+- **Exact counts in C** (`nested2/encv.c`, the shift rule with neutral blocks compressed; 400 random
+  words agree with `fast.py`). `V([x, d, 1])` for `x = 2..12`: `d ≡ 1, 2 (mod 4)` double per round
+  of `x`; `d ≡ 0 (mod 4)` give `4^k`-type rows (`d = 4`: 4, 20, 84, 340, 1364, 5460); `d ≡ 3`
+  satisfy `s_{k+2} = 16 s_k + 8` (`d = 3`: 2, 8, 40, 136, 648, 2184, …). Each row is a linear
+  recurrence in `x`, and the rows scale by 4 per 4 in `d`. Longer words: `[8] + [2, 1]^k` gives
+  30, 646, 5414, 103974, 230950, 476710, 10569254, 88688166 for `k = 1..8`.
+- **What a round of the leading run sees.** Each time the leftmost run `x` steps, the dormant
+  context right of it is a head followed by log entries `5` between neutral blocks whose lengths
+  roughly double or quadruple (`d = 4`: `[8 ·3 5 ·19 5 ·83 5 ·339 …]`, `·k` = k neutral slots;
+  `d = 3`: alternately `[11 ·7 5 ·31 …]` and `[2 ·1 2 ·1 5 ·7 5 ·39 …]`). An activated `5` costs 3
+  steps and leaves `1, 5` (it moves one slot right); an `8` head regenerates as `8`. So a round
+  grows the context by one log entry, and the head decides whether the next round costs ×2 or ×4.
+- **Bigger rank shapes, no exemption** [ran, dead at this size]: `utmost rank SPEC --shapes
+  2:2,3:2,4:2,3:3,5:2,4:3,6:2` with 2·10⁸ conflicts and an 8-minute limit, on each member. The
+  greedy level search stops at 2–3 levels (dimensions ≤ 3) with 28–29 class transitions left
+  unremoved, for all three.
+- **AT1 on a fixed left end** (`nested2/at1probe.py`). D visits come as `D, B, C` triples. From
+  `1^16 00`, 30 D visits, then closed. The word read left to right (1 > 0) drops at every D visit;
+  the first changed cell alternates between the right end (`1^k → 1^{k-2} 0^3` when the word ends
+  in `1^k`, `k ≥ 2`) and a point that walks left into the original block two cells every six
+  visits. Behind it the tape is a tail of `1 0^5` blocks. (A lex drop alone proves nothing: the
+  word grows by a cell per visit, and the A member drops lexicographically too.)
