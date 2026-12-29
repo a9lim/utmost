@@ -1215,15 +1215,25 @@ fn one(
             return Err("UTMOST_RANK_SIDES: expected kl, kr, dl, dr".into());
         }
         let (m, n) = (table.m as usize, table.n as usize);
-        let num = |s: &str| s.trim().parse::<usize>().map_err(|_| format!("bad number '{s}'"));
+        let num = |s: &str| {
+            s.trim()
+                .parse::<usize>()
+                .map_err(|_| format!("bad number '{s}'"))
+        };
         let (kl, kr) = (num(f[0])?, num(f[1])?);
         let list = |s: &str, k: usize| -> Result<Vec<u32>, String> {
             let v: Vec<u32> = s
                 .split(',')
-                .map(|x| x.trim().parse::<u32>().map_err(|_| format!("bad state '{x}'")))
+                .map(|x| {
+                    x.trim()
+                        .parse::<u32>()
+                        .map_err(|_| format!("bad state '{x}'"))
+                })
                 .collect::<Result<_, _>>()?;
             if v.len() != k * n || v.iter().any(|&x| x as usize >= k) || v[0] != 0 {
-                return Err(format!("a side automaton does not have {k} states with 0 fixed on blanks"));
+                return Err(format!(
+                    "a side automaton does not have {k} states with 0 fixed on blanks"
+                ));
             }
             Ok(v)
         };
