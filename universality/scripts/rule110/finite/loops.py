@@ -51,8 +51,10 @@ for k in range(2, K + 1):
             nxt = []
             for w in frontier:
                 for v in succ(w):
-                    if len(v) > L or v in seen:
+                    if len(v) > L:
                         continue
+                    # Checked before `seen`: a pure cycle u ->+ u returns to
+                    # a word already seen (u itself), and is a loop too.
                     if contains(v, u):
                         print('LOOP', ' '.join(u), '=>', ' '.join(v), 'depth', d + 1, flush=True)
                         path, q = [v], w
@@ -63,6 +65,8 @@ for k in range(2, K + 1):
                             print('     ', ' '.join(q))
                         found += 1
                         break
+                    if v in seen:
+                        continue
                     seen[v] = w
                     nxt.append(v)
             frontier = nxt

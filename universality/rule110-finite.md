@@ -268,3 +268,52 @@ as the lanes above made them (`fullcat.py`, `compounds.py`, `families.py`).
     nothing at `d ≤ 3`. The LP's two-body potentials remove the same 352
     class rules with or without the core, then nothing: the `A` pump
     blocks them.
+- **The core, every placement at once [ran, exact]** (`finite/symb.py`, 1 s).
+  World lines as affine functions of free integer parameters (one per free
+  coordinate of each placed object, on the ether lattice `L = <(3, 2),
+  (4, -2)>`); each event splits the parameter space into cosets of a
+  kernel lattice, one per class, and on each coset the catalogue's
+  translation is affine and integral (checked by assertion), so one run
+  covers every placement. Checked against `explore.py` at 1,200 random far
+  placements. The core seed with an `F` anywhere to its right: a complete
+  tree of 1,747 nodes, every derivation at most 20 events, the core fired
+  at most once. The eight seeds of the 45 core loops (`C1 F F`, `C2 Ebar
+  F`, `Ebar A_w10n11 E2`, `Ebar Bbar_w8n25 F`, `Ebar C2 F`, `F Bbar_w8n25
+  Ebar`, `G1 Bbar_w8n25 Ebar`, `G1 C2 F`), every relative placement of all
+  three objects free: complete trees of 44–5,524 nodes, at most 20 events,
+  the core at most once. So no placement realises any of the 45 loops,
+  in any order of events.
+- **`loops.py` missed pure cycles [ran].** It skipped a successor already
+  seen before testing it for the seed, so `u ->+ u` (no context) was never
+  reported. Fixed. On the compound SRS (seeds ≤ 3, words ≤ 12, depth 12)
+  it now finds 59 loops: the 45 through the core and 14 that aren't,
+  among them the 3-cycle
+  `C3 A_w4n12 Ebar -> C3 Bbar_w10n19 F -> C3 A_w4n12 A F -> C3 A_w4n12
+  Ebar` and the same with `G1` for `C3`: a ping-pong between a mirror on
+  the left (`C3 + Bbar_w10n19 -> C3 A_w4n12 A`, the `C` displaced) and an
+  `F`/`Ebar` mirror on the right (`A + F -> Ebar`, `A_w4n12 + Ebar ->
+  Bbar_w10n19 F`). The others are 4–9-event cycles through `C2`/`C3` and
+  `F`: `C2 Ebar F`, `Ebar C2 F`, `C3 Ebar F`, `F C2 F`, `F A_w12n13 F`,
+  `F B_w10n7 C2`, `G1 C2 F`. So the map's "all loops run through one core"
+  was an artifact of the search.
+- **The `C3` cavity is real, shrinks by 3 per bounce, and lives
+  `7 + v_3(z)` bounces [ran, CA + phase-exact].** On the cosets where the
+  3-cycle repeats, one free parameter `z` sets the cavity's width (about
+  `2,916 |z|` cells); the other three are symmetries. Followed in time
+  order with exact world lines (`cavgeo.py` in the lane's scratch, a
+  one-redex chain, so order is forced), every event is causal for `z ≠ 0`
+  and the number of bounces is exactly `7 + v_3(z)`, the 3-adic valuation:
+  `z = -3^k` gives `7 + k` bounces for `k = 0..11`, ending in `B E1 C1` or
+  `E1 C2`. In Rule 110 itself (`st.Field`, the whole row) `z = -1, -2, -3,
+  -9` bounce with the `C3` stepping 50 cells left each time and end in the
+  predicted products, `z = -9` two bounces longer than `z = -1`. Each
+  bounce the cavity shrinks by a factor of about 3 and the phase condition
+  for the next bounce is one more factor of 3 in `z`: a 3-adic odometer.
+  `z = 0`, the 3-adic limit, repeats for ever in the any-order model, with
+  `(240, -50)` as the common translation per turn, but it is acausal (the
+  `A_w4n12` would meet the `Ebar` 12 cells from the `C3`, before the
+  `Bbar_w10n19` that makes them exists).
+- **The `G1` cavity, which would grow, dies [ran, exact].** With `G1` as
+  the left mirror (moving left at `1/3`, faster than the `F`/`Ebar`
+  mirror) the cavity would widen each turn, the Durand-Lose shape. 8
+  cosets complete one turn, none completes two, over every placement.
