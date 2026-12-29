@@ -154,3 +154,47 @@ computes on the visit word.
 | macro graphs, LP | <10 ms each | none: pumpable cycles | – |
 | vmeasure, one hole | 0.4–4 s | samples | – |
 | vmeasure, all 65 | ~95 s | samples | – |
+
+# The certificate pipeline (term2 lane, 2026-12-29)
+
+Sections from here are the second termination lane: the first kernel-checked `hE` through a
+certificate, then open holes. Marks as above.
+
+## 7. T26's frontier measure replaced by the certificate [lean]
+
+`lean/Decidability/M4N2/Blocks/T26.lean` now proves the frontier by `Term.T26Visit.graph_wf`.
+The hand measure (`cells`, `bonus`, `mu`, `cells_fc`, `mu_fc`, `mu_step`, `front_one`) is gone;
+the old file is in git at 0cb343f. `BlocksBatch` builds (21 jobs, T26 35 s, almost all of it the
+rank check), `decided` on `[propext, Quot.sound]`.
+
+- **The bridge used is `Ltg.ind`** (new in `lean/Utmost/Ltg.lean`), not `reaches_of_abs`: objects
+  of any type with an abstraction *function* `α : X → State`; if each object's property follows
+  from that of every object whose abstraction is one step on, all objects have it. With the
+  objects the frames of the visit map, the recursion of `Fc` unrolled, this is a plain
+  well-founded induction on the frames, and the frames needn't be machine configurations.
+  `reaches_of_abs` is the special case where the objects are configurations and the property is
+  `Rank.Reaches`. `Ltg.step_at k hk y` is edge `k` at the values `y` of its variables.
+- **The abstraction lemma** is `fr_step`, one case per edge (34 cases; the two halting edges
+  are `nomatch`), each one line: the next frame, and `edge k [values]`, a local macro for
+  `step_at k (by decide) y` with `simp +arith` over the graph, `Aff.eval`, `dotL`, `Fr.abs`,
+  `cells` and `cells_append`. The frames are `v1 r`, `v2 r`, `v4 x r` (a visit by its first
+  gap), `s u` (`strip3` under way), `fs p a g` (`Fc` under way, every gap written a 3 that
+  `strip3` drops) and `fd x w p a g` (`Fc` once it has written `x + 4` and then `w`); `Fr.abs`
+  counts lists as gaps and cells, `Fr.P` says what the frame's run of the map gives. The only
+  semantic lemmas are `R_step` (a bounce, from `fbounce` and `fc_strip`) and the base cases
+  from `front_base`.
+- Pitfall met: `Fc p (a + 2) g` does not reduce by `whnf` (the match splits on `g` first), so
+  `cases hy` fails on it; `rw [fc_two] at hy` first.
+
+**Cost, against the hand measure** (`set_option profiler` over the section, the rank check
+excluded):
+
+| | hand-written lines | generated lines | elaboration | kernel |
+|---|---|---|---|---|
+| hand measure (`mu`) | 156 | – | 0.63 s | 0.10 s |
+| certificate + `fr_step` | 144 (56 of them `fr_step`) | 61 (`Term/T26Visit.lean`) | 1.79 s (0.98 s `simp +arith`) | 0.18 s + 0.31 s |
+
+So on T26 the certificate route costs about what the hand measure cost, in lines and in
+seconds. What it removes is finding the measure: `utmost ltg` takes 1 ms. Every line of the
+144 is mechanical once the visit map is written as a recursive function, so the lines are the
+thing to generate (§8).
