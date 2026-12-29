@@ -71,7 +71,7 @@ def counts(dfa, R, L):
     return out
 
 
-def tail_dfas(spec, side, L, dmax=16):
+def tail_dfas(spec, side, L, dmax=24):
     """(d, dfa, R) for every d whose Nerode rows at L - 2 make a DFA with the closure's counts"""
     S = closure(spec, side, L)
     c = collections.Counter(len(t) for t in S)

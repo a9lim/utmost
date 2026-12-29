@@ -189,3 +189,39 @@ configuration, and a nested repeat is a property of the run's history (the
 words below the open visits when they opened), so the decider needs a test
 on run prefixes and every `cell_gen`-style lemma a third outcome. Not built.
 [open]
+
+The non-strict V' over every open hole (main's `4x2-holes-left.tsv`, 136
+machines, both sides; `repsweep.py`, tailcert's DFA and extcert's
+candidates, K = 3, 5, 25 s a side) [ran]: two sides pass,
+`---0LB_1LC0LC_1LA0RD_1RD1RC` R (5 classes, K = 3) and
+`1LB---_0LC0LA_1LA0RD_1RC0RC` R (group A, 9 classes, K = 3). On both,
+exactly one call edge holds with equality on a cycle (`tight.py`): a
+self-loop after growth 1, on `D:(0,0,1)|1` and on `D:(0,1,0)|5`. Every
+non-ending visit on the exhaustive tails of the first side (L = 16,
+`pushers.py`) is shown by a nested repeat, on the blank word (an escape)
+or on a pushed word `001`, `00110111`, ..., the family `001 (10111)^k`
+(top first). The pushed words are an infinite family, so a finite list of
+exempt words (ExtentEsc's mechanism at word level) does not cover them,
+and the key holds returning words too, so it is not empty either. So the
+decider wanted is one whose stop test sees the run so far: stop at step n
+if a visit from `(q, W)` opens at depth d' and an open visit from the same
+`(q, W)` opened at an earlier step at depth d < d' with the head below d
+since. In Lean that is `decideByStop` with a stop test on run prefixes (a
+simulation from the start configuration), the shifted-run lemma for the
+repeat, and Extent's induction on (stratum, measure, the pairs `(q, W)`
+of that extent not yet open above). Two machines would come of it; I did
+not build it. [open]
+
+### 6. The exhaustive pipeline on the other T and AT sides [ran]
+
+`sweep.py` on jobe (37 category-d sides, the two a sides, five c sides;
+exhaustive tails up to 600,000 words, every Nerode DFA with exact counts,
+Extent at K = 3 to 7 with and without weights): no pass. On the d sides
+the tail languages are small: all words (3 classes, 13 sides), a
+golden-mean-like language with Fibonacci counts (4 classes, 13 sides), a
+5-class one (6 sides), so the classes were never what blocks category d.
+They fail with "a sub-visit after unbounded growth" (35 of 37): the table
+cannot bound how much a first sub-visit grows the word before the second,
+whatever the classes. Finer classes will not help there; what would is a
+bound on growth carried by the classes (growcert's idea) or a measure
+that pays for growth with something the visit spends.
