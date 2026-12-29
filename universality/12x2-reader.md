@@ -222,3 +222,27 @@ So on the layouts known so far the marker's double zero costs one entry
 whatever the reader does, and the door of `12x2.md` §3 needs two savings
 (the reader and the marker), not one. Section 2 asks whether the first
 exists at all.
+
+### 4. Why eight entries is the whole door **[hand]**
+
+The `(13, 2)` spends three entries on the left end and both double zeros:
+`M0 = 1LF`, `F0` (the turn) and `F1` (the repair, which then runs on
+the pop's `D1 D0 J1`, entries the pop already owns). The delimiter's
+repair costs it nothing beyond the marker's: one route serves both.
+
+A clean route spends `M0` (the bare turn), whatever the reader needs over
+ais523's eight, and whatever the marker needs. With the cheapest clean
+reader known, `sep12`'s step back (`Z0 = 1RB`, nine entries), that is
+`1 + 1 + (marker)`, and section 3 found nothing on the known layouts that
+pays for the marker with less than one entry: `3`, a tie with `F`. The
+count for twelve states is then
+
+    9 (reader) + 4 (walk) + 6 (push walk) + 4 (pop) + 2 (look, halt) = 25,
+
+before the marker, one over 24 even if the marker were free. In
+`12x2.md` §3's words: `Z` reads only `0`, `P` only `1`, so `Z` and `P`
+could share a state, but `P0` is the halt and `Z0` is the fix, so they
+collide on the one entry that matters.
+
+So the door opens only with a clean reader in **eight** entries and a
+marker that costs nothing. Section 2 is the search for the first.
