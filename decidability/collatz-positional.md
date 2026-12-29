@@ -161,3 +161,27 @@ rest forms are exactly the `T`-orbit and it halts on a blank tape after
 follow the `T`-orbit for `n = 1 .. 1000`. So on two symbols the best
 positional table known is 12 states, against 7 unary; on four symbols 3
 states without a halt, as in §2.
+
+### 4. A two-track boustrophedon (no walker) [hand]
+
+Binary, MSB left. `T(n) = (n >> 1)` for even `n`, `n + (n >> 1) + 1` for
+odd `n`, and `n >> 1` is what a two-state MSB-first pass can write. So:
+
+- pass right (MSB to LSB, state = the previous digit `p`): on an
+  unmarked cell `(a, .)` write the marked pair `(a, p)`; at the right end
+  the state is the parity.
+- low end `Z`: on a marked pair `(0, t)` erase it and go on (halving;
+  the cells left of it already hold `(x_i, x_{i+1})`, which is `n >> 1`
+  and `n >> 2` aligned, so no re-pass is needed); on `(1, t)` it is
+  exactly the adder's carry-1 entry.
+- pass left (LSB to MSB, state = carry): on `(a, t)` write `(a + t + c)
+  mod 2` unmarked. It ends at the MSB, which is where the next pass right
+  starts, so there is no walk back.
+
+The passes share two states (`P0 = K0`, `P1 = K1`) because they read
+disjoint alphabets, and `Z` is a third state (it erases, and no adder
+entry does). Symbols: blank, two unmarked, four marked (`Z` needs `a`,
+the adder `a + t`, so all four pairs) = 7. So this design is `(3, 7)`,
+the same cell as the walker design of `collatz-small.md`. On two states
+the even branch (copy `t`) would need a third pass-left mode next to the
+two carries.
