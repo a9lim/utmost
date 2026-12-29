@@ -1374,6 +1374,29 @@ fn one(
             .map_err(|e| format!("{}: {e}", path.to_string_lossy()))?;
         writeln!(file, "{}", entry.to_line()).map_err(|e| format!("{e}"))?;
     }
+    // The same for an exempt search (`docket4x2/garbage/`, which prepends
+    // garbage levels and so needs the exempt rank's levels): the line over the
+    // product automata, with the exempted classes as one more hex field.
+    if let (Some(path), Some(e)) = (std::env::var_os("UTMOST_RANK_EXEMPT_OUT"), &r.exempt) {
+        let entry = cell::Entry {
+            table: *table,
+            cert: c.clone(),
+            levels: f.levels.clone(),
+        };
+        let mut file = std::fs::OpenOptions::new()
+            .create(true)
+            .append(true)
+            .open(&path)
+            .map_err(|e| format!("{}: {e}", path.to_string_lossy()))?;
+        writeln!(
+            file,
+            "{}\t{}\t{}",
+            entry.to_line(),
+            cell::bits_hex(&e.nonhalt),
+            f.complete()
+        )
+        .map_err(|e| format!("{e}"))?;
+    }
     if let (Some(path), true, None) = (certs_out, f.complete(), &r.exempt) {
         // One line in the format `--certs` reads, appended so that a list of
         // machines can be run one at a time into the same file.

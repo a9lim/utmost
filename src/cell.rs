@@ -40,7 +40,7 @@ pub struct Entry {
 
 /// A list of booleans as a hexadecimal number, item `i` at bit `i`.
 #[inline]
-fn bits_hex(bits: &[bool]) -> String {
+pub(crate) fn bits_hex(bits: &[bool]) -> String {
     rank::bits_hex(bits)
 }
 
