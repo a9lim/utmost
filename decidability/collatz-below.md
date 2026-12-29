@@ -59,3 +59,54 @@ left to the holes lanes. Scripts in `decidability/collatz-below/`. Marks:
   pass (the G-round at L = 1 runs on through R) need no entries of their
   own.
 - Running on jobe: 5-state halving cores (even tests, 4 processes).
+- 5-state halving cores [ran, jobe, 4 × ~10 min, 5.2 × 10^9 nodes]: even
+  tests `S(2k) → S(k)`, k ≤ 15, budget 6M² + 20: 23,560 tables, of which
+  2,575 leave an entry unread on even inputs. Each extended to six states
+  (`extstat.py`: the core as seed, its unread entries and a sixth state
+  free, all tests n ≤ 30): **nothing passes** [dead]. Since a five-state
+  machine is a six-state one with a state unused, this also empties
+  `(5, 2)` for the family. So: no S-chain machine at `(5, 2)`, and at
+  `(6, 2)` one would need all six states for halving alone, leaving the
+  odd inputs only the entries the even runs never read. (Bounds: segment
+  budget 6M² + 200, head window 4M + 40; Madison's segments cost 0.5–1.3 M².)
+- Positive control [ran]: Madison's A–E core is among the 23,560, and
+  `extend.py` at seven states returns her table and its four variants.
+- **Without the halt** [ran]: the same 2,575 cores extended to six states
+  with the test n = 1 dropped (S(2) may go to S(1) and nothing is asked of
+  S(1)): two tables pass, both from the core
+  `0RA0RB_1LC1RB_---0LD_0LA1LE_---1LD`:
+  - `M1 = 0RA0RB_1LC1RB_1RF0LD_0LA1LE_0LC1LD_0RB1RD` takes S(n) to the
+    right S form for every n = 2 … 300, and S(3) goes to S(5), so odd
+    values show as S forms too. It has no halt and reads all twelve
+    entries for n ≥ 2; S(1) is a translated cycler (`[A]1` → `1[A]1` in
+    5 steps, reading A1 B0 C0 F1 D0). So `(6, 2)` holds an exact,
+    never-halting `3x+1` simulator in this family, and what it lacks is
+    exactly one entry for the halt.
+  - `0RA0RB_1LC1RB_1RB0LD_0LA1LE_1LF1LD_0RF1RA` fails (S(1) → S(4), and
+    no S form from 255 within 10^7 steps).
+  Without n = 1 the deaths are almost all at n = 3: tripling, not the
+  halt, is what the cores cannot fit.
+- Blank start [ran, jobe]: the same with the head starting (and resting)
+  on the blank left of the block: 28,590 cores, 3,046 with an unread
+  entry; with the halt, nothing at six states; without it, `M1` again
+  (its `A0 = 0RA` walks onto the block) and its failing sibling.
+- `(5, 2)` without the halt [ran]: the 2,575 cores at five states, n = 1
+  dropped: nothing. So in this family `(5, 2)` has not even a
+  never-halting exact simulator; `(6, 2)` has one (`M1`) and no room left
+  for a halt.
+- M1 by hand [hand, from traces]: a design with a non-erasing right walk.
+  Halving round: `A1` erases the first cell, `B1` walks right, `B0` fills
+  the gap, `C1` erases the last cell (the new gap), `D1`/`E1` sweep left
+  alternating, `D0` (even) steps left and `A0` walks right over blanks to
+  the block. End of a halving pass is free (when L = 2, `C1` lands `D`
+  on the blank and `A` walks to the result). Halving reads `A0 A1 B0 B1
+  C1 D0 D1 E1`; odd inputs diverge at `E0` (odd arrival), and tripling
+  uses `E0 C0 F0 F1`: `C0` writes a marker two cells left of the block,
+  which the next round folds into the block (so the block grows two cells
+  on the left while the gap moves one on the right). The only other read
+  of `C0` is `S(1)`: `A` erases the lone 1, `B0` appends, `C` reads a
+  blank. If tripling could avoid `C0`, `C0` would be the halt. Seeded
+  searches with `C0`, `F1` or `D0` made the halt and up to five (`C0`) or
+  four other entries freed: nothing [ran, dead].
+- Running on jobe: halving cores with the value stored as `1^(v+1)` and
+  `1^(v−1)` (OFFSET ±1; for −1 the value 1 is the blank tape and halts).
