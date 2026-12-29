@@ -263,3 +263,147 @@ frontier**, back into the original word, while the frontier walks left (1 or 2 c
 the traces, `tr11.py`). If the far right end stays put until the run settles and that return is
 proved, #11 closes the way #9 did: each pass costs at least `eps · lam^9`. Unproved [open]; the
 same probe on #1 ran out of time (its runs are long), and #5 fails it by the LP above.
+
+## few5 lane (2026-12-29): #11, #5, then #1, #12, #4
+
+Scratch: `/private/tmp/claude-501/s/108434598446/scratchpad/few5/` (`sim11.py`, `pmap11.py` the
+pass map on gap lists, `rules11c.py` its rule table, C enumerators `sim11.c`, `hc11.c`,
+`climb11c.c`).
+
+### #11: a step potential with one cell weight [hand]
+
+`A`: 0 halts, 1 → 0LB. `B`: 0 → 1RC, 1 → 0LD. `C`: 0 → 1RB, 1 → 0RC. `D`: 0 → 0LC, 1 → 1LA.
+evtc's closed set is `C:.*[0]`, `B:.*[0]` (striding right over blanks) and a left-moving cycler
+`D:1[1]0.*`, `B:11[1].*`, `C:1[0]1.*`, `A:[1]10.*`, `B:[0]01.*`; the rank with `C:[0]000100.*`
+exempt has 11 levels (0.06 s).
+
+`Phi = 8 sum_i f(i) 2^i + kap(q) 2^p` with `kap = (A -12, B -10, C -11, D -5)` falls at every
+moving step by at least `2^p / 2` (A1 −1, B0 −4, B1 −1/2, C0 −1, C1 −19, D0 −1/2, D1 −1, in units
+of `2^p`), from any tape: the LP's window-1 solution at `lam = 2`, made integral by hand. For a
+fixed cell `P`, the truncation `Psi_P = 8 sum_{i>=P} f(i) 2^(i-P) + (kap(q) 2^(p-P) if p >= P,
+else G)` with any `G` in `(-10, -5]` is an integer that never rises (steps left of `P` leave it
+alone, steps out of `[P, oo)` cost `8(w-x) + G - kap(q) <= 0`, steps in cost `kap(q') - G < 0`)
+and falls at every step into `[P, oo)`. It is bounded below while the run is unsettled, since the
+head enters the blank right end only in `B` or `C`, which is the closed set. So `hE` follows from
+**every pass between two visits reaching a fixed cell `P`** — no invariant is needed for the
+monotone part.
+
+### #11: what the passes do [hand, ran]
+
+The gadgets (all from the table):
+
+- *Right phase:* `C`/`B` going right complement every cell; the state is `C` after an even number
+  of 0s read, and the phase turns at the first 1 read in `B`, i.e. at the end of the first odd gap
+  (`B` erases that 1, `D` steps back onto the last cell of the gap, now 1).
+- *Left phase:* `D`, `A`, `B` going left over 1s keep, erase, erase. Over a run of `k` ones the
+  outcome is fixed by `k mod 3`: `D` on the bounding 0 (bounce: `C` one cell further left), `A` on
+  it (halt), `B` on it (writes 1, `C` turns right). With `k` odd (a complemented odd gap),
+  `k ≡ 1 (6)` halts, `k ≡ 3 (6)` bounces, `k ≡ 5 (6)` turns.
+- *Glider:* `C` on a 1 followed by `0 0 0 1` erases, refills, turns and bounces back one cell
+  left in 9 steps, eating a run of 1s; at the first 0 it becomes a *launch*: `C` on 0 followed
+  by `0 0 0 1 0 0`, the exempt shape with any left context. The visit is a launch on blank left.
+
+In gap lists (`V(g1, g2, ...)`: the visit's `0000 1` then `0^g1 1 0^g2 1 ...`, `g1 >= 2`;
+`pmap11.py`) the pass map rewrites a prefix and adds one to the next gap. Exact rule families
+(`rules11c.py`, every list of three gaps up to 17):
+
+- `(3, c, R) → (c+5, R)`, frontier −1; `(6m+5, c, R) → (2, 3, 2^(2m), c+1, R)`, −2;
+  `(6m+3, c, R) → (6, 2^(2m-1), c+1, R)` for `m >= 1`, −1; `g1 ≡ 1 (6)` halts.
+- `(6n+4, 6m+5, c, R) → (6, 2^(2n), 3, 2^(2m), c+1, R)`, −1;
+  `(6n+6, 6m+5, c, R) → (2, 3, 2^(2n+1), 3, 2^(2m), c+1, R)`, −2.
+- Longer prefixes (`(2, 3, 0, c) → (c+9)`, `(2, 3, 6, c) → (10, 2, c+1)`, `(4, 3, 4, c) →
+  (10, 2, c+1)`, `(10, 2, 3, 0, 0, c) → (10, 2, 2, 2, c+1)`, ...) come from sub-launches: a
+  bounce at an odd gap `≡ 3 (6)` sends a glider back through the even gap before it, which
+  launches again one gap further left, and so on to the frontier.
+
+**Visits are bounded [ran].** Every word to 22 free cells: at most 5 returns; hill-climbing at
+30, 60, 120 and 200 cells: at most 6. The chains run through one shape sequence,
+`(5, ...)` → `(2, 3, ...)` → `(10, 2|3|4|5, ...)` → `(10, 2, 2, 2, ...)` or `(6, 2, 2, 3, ...)` →
+`(6, 2, 2, 3, 2, 3, ...)` → `(2, 3, 2, 3, 2, 3, ...)`, and the last halts (its bounce gap
+`2 + 1 + 2 = 5` turns, and the final left phase over the frontier's ten 1s ends on `A`). So the
+"counter" here has a bounded capacity and the visits are a bounded chain, not a counter that
+grows with the word. Every returning pass after the first reaches at least 9 cells right of
+the first frontier (exhaustive to 22 free cells, confirming few3's random probe), and the highest
+changed cell of a returning pass is at least 10 cells right of its own frontier; it is not
+monotone across passes (967 of 333,543 returning passes move it left, by up to 9).
+
+**Count potentials are infeasible [ran]** (`cnt11.py`: `lam = 1`, non-increasing at every observed
+step, falling at visits, windows to `w = 5, c = 2`), and no simple count (odd gaps, gaps by residue,
+gap total, number of 1s) falls at every visit (`meas11.py`).
+
+**Narrower exemptions don't rank [ran]:** the children `C:[0]0001000.*`, `C:[0]0001001.*` and three
+grandchildren each leave 15 to 27 transitions.
+
+### #11: dead ends for the reach claim [ran]
+
+The reduction above needs every pass after the first to reach `f0 + 9`. Neither of the obvious
+monotone quantities gives it: the first turn of a pass (the end of its first odd gap) is not
+monotone across passes (`turn11.c`, 255,985 passes to 18 free cells, drops of up to 16) and
+falls below `f0 + 9`; later passes need not reach the first pass's turn or its highest changed
+cell (`reacht0.c`, `reachhc.c`, every word to 20 free cells: shortfalls of up to 10). A window
+`[f0 - L, P)` with the right part replaced by an adversary that returns in any state lets the
+visits drift left without bound (`window11.py`, `window11b.py`), so the claim needs what the
+right part actually sends back. The visit-prefix graph (first three or four gaps, capped at 20,
+visits after the first, 20,000 random chains) has no cycle (`graph11.py`), but the remaining
+chain length is not a function of the first three gaps. The pass itself is a cascade of
+launches leftwards through the complemented prefix (a bounce at an odd gap `≡ 3 (6)` sends a
+glider through the even gap before it, which launches again at the separator before that, and
+so on to the frontier), so a proof has to formalize the cascade. Not attempted in Lean.
+
+### #4: one 1 fewer on the even cells at every visit [ran, hand]
+
+`1LB---_1LC0LA_1LB0RD_0RB1RC`. `A`: 0 → 1LB, 1 halts. `B`: 0 → 1LC, 1 → 0LA. `C`: 0 → 1LB,
+1 → 0RD. `D`: 0 → 0RB, 1 → 1RC. Exempt `C:.*0101[0]` (11 levels over evtc's 34 patterns,
+0.8 s). Read the left word from the frontier `p` in pairs `(r_j, l_j)` = cells
+`(p-1-2j, p-2-2j)`; the exempt shape is `(1,0),(1,0),...`.
+
+- *Walk:* `B` reads a pair `r` first, then `l`: `(0,0) → (1,1)`, `(1,0) → (0,1)` and on to the
+  next pair; `(1,1)` halts; `(0,1)` turns: `D` on the `r` cell (now 1), the `l` cell erased.
+  So the walk passes every pair with `l = 0` and stops at the first `l = 1`. Off the end of the
+  word it is the closed `B:[0].*`/`C:[0].*`.
+- *Zigzag:* back to the right over the converted pairs `(¬r, 1)`, in two modes: `P'` (`D` on
+  an `r` cell, left `0 1 …`) and `Q` (`B` on an `r` cell, left `0 0 1 …`, the 1 a pending `l`).
+  Per pair `c = ¬r`: `P'(1) → P'` in 2 steps, `P'(0) → Q` in 8, `Q(1) → Q` in 14, `Q(0) → P'`
+  in 8, each consuming the next pair and clearing the `l` behind it. At the frontier `P'(0)`
+  ends in the visit at `p + 2` (15 steps) and `Q(0)` in the closed `C:.*100101[0]` at `p + 3`
+  (16 steps): the visit comes back exactly when the `r` bits between the turn and the `0101`
+  have odd parity.
+- *Result:* the new visit's pairs up to the turn all have `l = 0`, and the pairs beyond the turn
+  are untouched. So the number of 1s on the even cells (`l` cells) falls by one at every visit,
+  which bounds the visits. Checked by simulation on every word to 18 cells (88,885 passes,
+  `s4b.c`) and the pass map in pairs on 20,000 random words to 34 cells (`pass4.py`); the four
+  mode transitions and the two ends are checked on tapes with a symbolic tail (`zz4b.py`).
+
+### #4 closed in Lean [lean]
+
+`lean/Decidability/M4N2/Few/F4.lean`, 435 lines, in `FewBatch`; row in
+`decidability/data/4x2-few-proved.tsv`. The certificate is the tool's output unchanged (evtc's
+closed set, saved as `decidability/docket4x2/few/c4.txt`; `C:.*0101[0]` exempt; 11 levels). The
+hand part follows the reading above: `run_start` and `run_pass` (the walk), `turn`, the four
+zigzag steps and two ends, each a fixed number of steps on a tape with symbolic tails (`rfl`),
+`zig` by induction on the converted pairs, `walk` by structural recursion on the word, and
+`visits` by induction on `cO` (the 1s on the `l` cells past the first two pairs). The exempt
+classes decode by `decide` over the left automaton's 16 states, four cells deep. `lake build
+FewBatch` under the heavy-build lock: F4 in 9.2 s, 9.4 s wall for the batch, 2.4 GB peak;
+`#print axioms` gives `[propext, Quot.sound]`; `code_eq` (4,119,140,237) by `decide +kernel`.
+Scripts copied to `decidability/docket4x2/few/` (`pass4.py`, `zz4b.py`; the C enumerator `s4b.c` is in the few5 scratchpad, `*.c` being ignored here).
+
+### The other four: what the #4 lens finds [ran]
+
+Scratch `meas2.py`, `measlp.py`, `measlex.py`, `maxv.py` (few5 scratchpad; runs stop at evtc's
+closed sets). At consecutive visits on random words to 26 cells, measured: 1s in all, 1s on
+each residue class mod 2 and 3 (absolute, and relative to the frontier), adjacent `11` pairs,
+runs of 1s; and the extent of each pass.
+
+- **No residue count falls at every visit** on #1, #5, #11 or #12, the way the `l` cells do on
+  #4 (192 of 192 there). The nonnegative-LP over these counts is infeasible for #1 and #11; for
+  #12 and #5 it finds mixtures of absolute mod-2 and mod-3 classes, which look like fits to
+  chains of at most three or four visits rather than a mechanism.
+- **Adjacent `11`s never increase** from one visit to the next on #4, #5, #11 and #12 (all 534,
+  638 and 430 pairs for #5, #11, #12), but they stay level on about half the pairs of #11 and a
+  quarter of #12, and nothing simple falls on those.
+- **Visits stay few as words grow** on #1 and #5 (random words of 20, 40 and 80 cells: at most
+  4 returns each, the same at every length), so #1 is a bounded chain like #11 and #12. #1's
+  first pass rewrites a short prefix into `0 1 1` / `0 1` units and the later visits run
+  through near-canonical prefixes (`0011011011010101101100…`); #5's passes are a glider
+  `1 B 0001` stepping right a cell per 9 steps.
