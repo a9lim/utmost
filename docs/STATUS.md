@@ -559,6 +559,19 @@ Logs: [`decidability/targets/4x2-structure.md`](../decidability/targets/4x2-stru
   closed set and the levels found when there is no full rank, and
   `UTMOST_RANK_SIDES=FILE` refines the closed set by given side automata
   (`docket4x2/gsides.py`; `docket4x2/lplevels.py` is the LP level finder).
+- **Growth by induction** ([`4x2-growth-induction.md`](../decidability/targets/4x2-growth-induction.md)):
+  dead. An induction on word length with a per-key growth hypothesis proves
+  only what `Extent`'s table does: a later sub-visit after growth is on a
+  word at least as long as its parent's, so its bound has to come from a
+  per-key table closed under `keyOK`, whose least fixpoint is extcert's.
+  Replacing the table by each key's true growth still overshoots in one
+  cell process (`B:10|1` at 4 on `0LA0LB_1RB0RC_0RD---_1LA1RA` R, real
+  growth at most 2): two growths that never happen together are added.
+  On 11 of the 17 low-growth category-d sides the growth climbs with word
+  length (to 8 by 25 cells), and on 7 no extent-type measure fits the real
+  visits at any K, so they need a measure on content; 10 fit, where a table
+  that knows the first sub-visit's output could still work. Both sides read
+  by hand are counters (one in the binary numbers with no `00`).
 - **Next steps:**
   1. Settle the holes (282 in the class theorem, 111 once the 171 of the
      refine, counted-run, tail, growth, escape, everywhere, sweep, counter,
