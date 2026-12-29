@@ -192,7 +192,7 @@ finite tape. It rests on `propext` and `Quot.sound`.
     [`4x2-enumeration.md`](../decidability/targets/4x2-enumeration.md)).
   - `M4N2Class` states the class theorem outright once no hole is left.
 
-### Holes closed since the last fold-in: 210 of 282
+### Holes closed since the last fold-in: 211 of 282
 
 Each batch is an emitted library, gitignored under `lean/Generated/`, and
 checked on the Mac by `lake build <Batch>`. Every `_decided` theorem in it
@@ -224,6 +224,7 @@ rests on `propext` and `Quot.sound`. Its machines are listed in
 | `Few2Batch` | 0 | #15 and #16 reduced to their frontiers' maps (`decided_of_frontier`, `decided_of_frontiers`) | [`4x2-few2.md`](../decidability/targets/4x2-few2.md) |
 | `GlidersBatch` | 0 | T20 and T19 reduced to lemmas on bit lists (`MacroE0`, `MacroE1`; `MacroE`) | [`4x2-gliders2.md`](../decidability/targets/4x2-gliders2.md) |
 | `BlocksBatch` | 2 | T26 and T25, by exact bounce maps on gaps and measures that fall per bounce | [`4x2-block-bouncers.md`](../decidability/targets/4x2-block-bouncers.md) |
+| `ZigzagsBatch` | 1 | T23, over a stopping set given as a predicate, by a falling measure per stage of each phase | [`4x2-zigzags.md`](../decidability/targets/4x2-zigzags.md) |
 | `Bouncers2Batch` | 1 | The sibling: a bounce as a two-outcome recursion, and a measure from two lemmas on it | [`4x2-bouncers4.md`](../decidability/targets/4x2-bouncers4.md) |
 | `FewBatch` | 2 | #9, a binary number that falls (a potential that drops at every step, with the frontier exempt); #4, one 1 cleared per visit | [`4x2-few.md`](../decidability/targets/4x2-few.md) |
 | `Narrow2Batch` | 1 | #37: an exempt rank over run-length sides, and by hand the two-run visits as base-3 arithmetic | [`4x2-growing.md`](../decidability/targets/4x2-growing.md) |
@@ -233,20 +234,20 @@ rests on `propext` and `Quot.sound`. Its machines are listed in
 | `BinCounterBatch` | 1 | The N binary counter: a rank with blanks exempt, then by hand a glider cycle and an abstract machine on five parts whose lex measure falls each step | [`4x2-bincounter.md`](../decidability/targets/4x2-bincounter.md) |
 | jobe | 3 | The restored search; certificates in `~/scratch/utmost-old/oldrank-certs.txt` | [`4x2-neither.md`](../decidability/targets/4x2-neither.md) |
 
-The batches overlap: the 234 rows of the batch TSVs cover 207 distinct
-holes, and the three from jobe make 210. The fold-in on jobe waits for the
+The batches overlap: the 235 rows of the batch TSVs cover 208 distinct
+holes, and the three from jobe make 211. The fold-in on jobe waits for the
 next free stretch there.
 
-### The 72 left (`data/4x2-holes-left.tsv`)
+### The 71 left (`data/4x2-holes-left.tsv`)
 
-By group (`4x2-holes-groups.tsv`) they are N 16, AT 36, A 11 and T 9.
+By group (`4x2-holes-groups.tsv`) they are N 15, AT 36, A 11 and T 9.
 
 - **Only the frontier** ([`4x2-aside2.md`](../decidability/targets/4x2-aside2.md),
   [`4x2-flat.md`](../decidability/targets/4x2-flat.md)).
   - On 49 holes, a rank goes through over a closed set once the
     configurations at one or both ends of the tape are exempt
     (`machineDecidedBy_of_rank_exempt`). That is 35 of the 47 A and AT
-    holes and 14 of the 25 N and T holes. Per machine: `4x2-aside-exempt.tsv`,
+    holes and 14 of the 24 N and T holes. Per machine: `4x2-aside-exempt.tsv`,
     `4x2-nt-exempt.tsv` and
     `4x2-noclosed-exempt.tsv`, with four changes from the triage, glider and
     nested lanes: M3 joins with its `00` walls exempt, M6 and M7 leave (their
@@ -541,7 +542,27 @@ By group (`4x2-holes-groups.tsv`) they are N 16, AT 36, A 11 and T 9.
     of certificates (within 68 visits). Its Lean proof is open, with a
     six-step plan in
     [`4x2-nested-counter.md`](../decidability/targets/4x2-nested-counter.md).
-- **The 25 outside that group, by family**
+- **Tooling toward `hE`**
+  ([`4x2-termination.md`](../decidability/targets/4x2-termination.md),
+  [`4x2-macro.md`](../decidability/targets/4x2-macro.md)). Hand proofs
+  keep the same two layers, a macro step between visits and a measure
+  that falls at each, so two lanes are automating them. `utmost ltg`
+  searches lexicographic linear rankings of a linear transition graph
+  (nodes with counts, edges with affine updates) by LP and emits a
+  `decide +kernel` certificate; `Utmost.Ltg` proves the check sound
+  (`wf_of_check`) and bridges it to `hE` (`reaches_of_abs`: if every
+  abstracted configuration halts or follows an edge, all reach stop). On
+  T26's visit graph (8 nodes, 36 edges) it finds `gaps + 3·cells +
+  bonus(first gap)` in 1 ms, checked in 0.31 s (`lean/Term/T26Visit.lean`);
+  the lemma that T26's cases are instances of the edges is what's left
+  for a first automatic `hE`. `utmost srs` searches matrix interpretations
+  of string rewriting systems. Fitted on sampled visits (hypotheses, not
+  proofs), one linear level ranks every sampled pair on 26 of the 65
+  narrowed holes (15 of 21 in the few tier). Abstractions that turn the
+  cells pushed onto a tail into plain counts have pumping cycles, so no
+  measure of any shape exists on them; the macro lane is keeping that
+  context.
+- **The 22 outside that group, by family**
   ([`4x2-triage.md`](../decidability/targets/4x2-triage.md), read by hand,
   most promising first). Every one is a translated cycler, glider, bouncer
   or binary counter as far as the traces reach.
@@ -563,7 +584,16 @@ By group (`4x2-holes-groups.tsv`) they are N 16, AT 36, A 11 and T 9.
      grow with the input (5 at 24 cells), every macro step lowers the tape
      lexicographically, and the unread input is eaten at least every other
      visit (50,000 starts); proving that last fact bounds the visits and
-     closes both, given an invariant for the visited region. T2's transient is a
+     closes both, given an invariant for the visited region. Rewritten on
+     two stacks of gaps (nearest first on each side of the turn), each
+     rule is a short arithmetic step, and every run ends from every input
+     to 28 cells (at most 7 wall moves and 96 turns for T20, 6 and 148 for
+     T19). For T20, if at most two excursions after one that returns stay
+     inside what it left behind (true over every read prefix to 27
+     cells), a run from `n` entries has at most `3(n + 1)` excursions,
+     which proves `MacroE0` and `MacroE1`; what excursions leave behind
+     grows about 1.5× per cell, so that claim needs a description of it.
+     T19's streak grows to 3 at 24 cells and needs another measure. T2's transient is a
      regular counter (record gaps in equal pairs that quadruple), nearer
      the counters.
   3. A drifting bouncer, T14, that the learnt set holds in some phases.
@@ -611,11 +641,17 @@ By group (`4x2-holes-groups.tsv`) they are N 16, AT 36, A 11 and T 9.
      `1LB---_1LC0RC_0RD0LA_0RC1RB` and T22 the configurations with no `11`
      left of the head form a closed set that never halts, and read from
      the nearest `11` the tape rises lexicographically at every cycle
-     (12,675 and 8,071 of them). T23's tape still grows, but every left
-     turn lands left of where the phase's tape ended (4M turns), which
-     would bound each phase by `2^(length)` cycles; that turn bound is
-     unproved. T22's turns run past it, and T13 has a far-end word that
-     rises at left-end visits.
+     (12,675 and 8,071 of them). T23 is closed in `ZigzagsBatch`: one
+     cycle is two token stacks, and a phase (until the left sweeps eat the
+     nearest `11`) has three stages with a falling measure each, a
+     lexicographic rise below the starting extent, what is left behind the
+     blocks, and the distance to the barrier; between phases the induction
+     is on the tape beyond the barrier, which a phase never reads. T22's
+     right sweep has three more tokens and its first two stages port, but
+     breaks out of the clean stage nest (741 shapes of written region in
+     20,000 phases); its extent grows at most 2.75× per phase as measured,
+     and a proof of a linear bound is what's missing. T13 has a far-end
+     word that rises at left-end visits.
   7. Block bouncers (T3, T16, T25, T26)
      ([`4x2-block-bouncers.md`](../decidability/targets/4x2-block-bouncers.md)).
      Exempting any one non-halting transition gives a rank on all four, so
@@ -889,8 +925,18 @@ a halt would need one more entry.
       binary atlas an `A` crosses only `G` and four phases of `Ebar`; the
       missing published gliders `H` and `Bhat` let no `A` through. A de
       Bruijn search finds no structure of any width at the slow-window
-      periods below 29. Open: slow gliders at period 29 and up, and a
-      stationary gun, which nobody has searched for.
+      periods below 29. Complete de Bruijn searches here
+      ([`rule110-debruijn.md`](../universality/rule110-debruijn.md)) add
+      none at (29, −4), (32, −2), (33, −6), (37, −8) or (41, −10), and no
+      stationary gun emitting `A`- or `B`-family streams for period ≤ 36
+      (141 stream rings); at period 7 no gun can sit beside ether at all,
+      and from period 14 ether borders an unbounded family of stationary
+      `C` trains, so that method stops closing. The (32, −2) search
+      turned up a 122-cell periodic background `X` with an ether–`X`
+      boundary (simulated), perhaps new. Any glider slower than the gun
+      has period (36, −4) (partly searched; it holds Cook's `F`),
+      (39, −2), (40, −6) or later. The next searches cost from 30 minutes
+      to a week each.
 - **The gun can't be modulated except through a payload**
   ([`rule110-dress.md`](../universality/rule110-dress.md)). In about
   42,000 hits on the core (16 glider types behind, 19 ahead, 12,000 close
@@ -942,7 +988,19 @@ a halt would need one more entry.
     emits at most as many data as it consumes characters, so the queue
     never grows. Ways past it: a read route with three or more data, a
     write of two characters per datum, a write of the tight 35-pair (an
-    `X` datum on it triples), or the untested leader gap `≡ 4`.
+    `X` datum on it triples), or the untested leader gap `≡ 4`. All four
+    are closed ([`rule110-grow.md`](../universality/rule110-grow.md)):
+    every within-pair separation to 560 at both opening classes gives at
+    most 2 data (the leader's class moves only in multiples of 42, so a
+    third crossing never lines up); the two-character write leaves gaps
+    of 77 or 7 that kill later data; the tight pair, once fired, wrecks
+    the tape to its left; and gap `≡ 4` leaves a ghost. A whole
+    read-and-write cycle runs exactly, with the writer recording the read
+    separation contracted by −1/5, and with evenly spaced blanks every
+    written separation has one parity, so a fixed reader sees only one
+    symbol. Left open: leader streams of period 2 or more (no source
+    known) and the `B` multiplier `Ebar + B → B~w10 Ebar A~w12`, the one
+    place data appear without a character eaten.
   - The swap layout's right end has no blank source in the clean model
     ([`rule110-blank.md`](../universality/rule110-blank.md)). In the gun's
     frame an `F` drifts toward the gun and kills it, and no `X + B`

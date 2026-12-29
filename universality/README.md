@@ -239,12 +239,18 @@ catches encoding edge cases early.
 - [`rule110-dress.md`](rule110-dress.md) — Dressings of Cook's gun: its
   core is rigid, a `B` from behind deletes one `A`, and the two streams
   decouple, so a modulated gun is a payload divider and nothing more.
+- [`rule110-debruijn.md`](rule110-debruijn.md) — Complete de Bruijn
+  searches: no slow glider at five more periods, no stationary gun to
+  period 36, and a new periodic background at (32, −2).
 - [`rule110-finite.md`](rule110-finite.md) — Do clean gliders collide
   finitely often? Proved for 33 types (an exact pairwise potential);
   beyond them compounds and type-level pumps block a potential.
 - [`rule110-spacing.md`](rule110-spacing.md) — Gap-dependent chemistry:
   stable `Ebar` pairs compose, one tight pair triples a datum, and a
   remnant reads spacing mod 10 cleanly; the queue can't grow yet.
+- [`rule110-grow.md`](rule110-grow.md) — Can the spacing read grow its
+  queue? No route found: reads give at most 2 data per pair, and every
+  way to more is closed; a full read-write cycle runs exactly.
 - [`rule110-tag.md`](rule110-tag.md) — The swap layout's hard-wired tag
   route: crossing is a two-state transducer, `F` writes give one lasting
   symbol (unary), and no read from the left deletes a character.

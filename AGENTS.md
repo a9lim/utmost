@@ -111,7 +111,7 @@ our `(5, 4)` machine's simulation of the same parity queue, proved in
 The Rust crate (`utmost` on crates.io) has zero external dependencies and
 packs only `src/`, `Cargo.toml`, `README.md`, and `LICENSE`.
 
-- `cargo test --release` runs 94 tests including differential testing of the
+- `cargo test --release` runs 100 tests including differential testing of the
   fast simulator (`machine.rs`) against the naive spec (`reference.rs`),
   symmetry enumeration, certificate search/checkers, and benchmark UTMs. One
   test checks `utmost table` (`frontier_mark` in `src/main.rs`) cell-for-cell

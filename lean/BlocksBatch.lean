@@ -1,3 +1,4 @@
+import Decidability.M4N2.Blocks.T16
 import Decidability.M4N2.Blocks.T25
 import Decidability.M4N2.Blocks.T26
 
@@ -16,6 +17,11 @@ exempt configurations to the closed set.
   number of 1s; the cells past the last turn fall until the right side is blank, and there,
   past the leading `0 1`s, three times the cells plus the `1 1` pairs, plus a term for the
   head, falls at every bounce (sections 7 and 8).
+- T16, `0LB---_1RC0LC_0RD0RA_1LA1RB` (`D` on a 0 after a 0 or the blank exempt): the left
+  sweep mirrors the blocks it crosses and the right pass reads them as tokens; what lies past
+  the first two 0s of a left turn shrinks until it is blank, and there a bounce is a map on
+  the word past the clean blocks, whose cells, plus 3 when it starts with a 0, fall at every
+  bounce that does not halt within two (section 12).
 The modules are in the repository, under `Decidability/M4N2/Blocks/`; their theorems are listed
 in `decidability/data/4x2-blocks-proved.tsv`.
 -/

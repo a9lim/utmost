@@ -13,8 +13,8 @@ Probe scripts: `../docket4x2/zigzags/` (cited below as `zz/`).
 
 ## Status
 
-No batch: none of the three is closed. T23 is reduced to one invariant (§5); T22 and T13
-have the same kind of lexicographic measure but no length bound yet (§6, §7).
+T23 is proved in Lean (`ZigzagsBatch`, `lean/Decidability/M4N2/Zigzags/T23.lean`, §9). T22 and
+T13 have the same kind of lexicographic measure but no length bound yet (§6, §7).
 
 ## Collatz watch
 
@@ -195,3 +195,127 @@ not symmetric (the right sweep complements what it crosses, the left sweep only 
 candidate garbage measure for T13 is lexicographic from the right end at left-frontier
 visits, with the near-end cell as a second component, while the right end stays put; what
 bounds the right end's moves is the same open question as T23's `E0` [open, a lead].
+
+## 8. T23: the turn bound, proved by hand (zigzags2 lane, 2026-12-29) [hand, ran]
+
+Scripts of this section: `../docket4x2/zigzags2/` (cited as `zz2/`).
+
+**Two stacks.** At an `A` visit write `L` (left of the slot, nearest first) and `R` (right of it).
+A cycle is a pop-push exchange between them:
+
+- left sweep: `L = τ_1 … τ_k 00 L'` with `τ_i ∈ {1, 010}` (eat, block); the turn leaves
+  `L_mid = 010 L'` and `R_mid = ψ(τ_k) … ψ(τ_1) R`, with `ψ(1) = 0`, `ψ(010) = 011`;
+- right sweep: `R_mid = σ_1 … σ_j ρ R''` with `σ ∈ {00, 011}`, `ρ ∈ {1, 010}`; then
+  `P = χ(σ_j) … χ(σ_1) L_mid` with `χ(00) = 00`, `χ(011) = 010`; for `ρ = 1`,
+  `L := P[1:]`, `R := 0 R''`; for `ρ = 010`, `L := P`, `R := 01 R''`.
+
+**Eats are isolated in a phase.** Two consecutive eat tokens are an `11` in `L`, i.e. the nearest
+barrier. So inside a phase every eat token is followed by a block, `ψ(τ_k) … ψ(τ_1)` has no `00`,
+and the right sweep passes it only if `τ_2 … τ_k` are all blocks. If some `τ_i` with `i ≥ 2` is an
+eat (case (i), `i*` the largest), the sweep pops `(011)^(k-i*)`, then `00`, and stops (`t1`) at the
+first 1 of `ψ(τ_(i*-1))`:
+
+```
+L_new = 0 (010)^(k-i*) 010 L'      R_new = 0 1 ψ(τ_(i*-2)) … ψ(τ_1) R      slot_new = slot_(i*-2) - 2
+```
+
+(`slot_i` = the slot after `i` tokens, `slot_0` the start). Otherwise (case (ii)) it arrives at `R`
+aligned (`τ_1` a block or `k = 0`) or one zero short (`τ_1` an eat).
+
+**Three stages.** In-phase cycles fall into stages, checked on 60,000 random phases with zero
+exceptions (`zz2/stages.py`):
+
+- **Pre** (until the first `t0` at the right end): `M = max(N, slot + 1)` never rises (`N` one
+  past the last 1), since 1s are written only at or left of the slot and by a `t0` that is not at
+  the end. So turns are `< slot < M ≤ E0`.
+- **Clean** (from a `t0` at the end, a growth): `R = 01`, `L = (010)^a Z` with `a` maximal,
+  `slot − 3a ≤ E0 − 2`, and `a ≥ 1` or `Z = 00…`. Cases on `Z`: `00` turns at
+  `slot − 3a − 1` and grows again (`slot − 3a` falls by 2); `011` halts; `11` eats the barrier;
+  `1` (with `a ≥ 1`) is case (i), the break.
+- **Glider**: `G1` (`L = 001…`, `R = 010…`, `slot ≤ E0 − 1`) goes by `T t0` to `G2`
+  (`L = 0101…`, `R = 01…`, slot + 1), and `G2` (block then eat) is case (i) back to `G1` at
+  `slot − 2` or less. The break lands in `G1` at `slot ≤ h − 3a + 1 ≤ E0 − 1`.
+
+So `Pre ∨ Clean ∨ Glider` holds at every in-phase `A` visit, and in each stage the left turn is
+at a cell `≤ E0 − 1`. With §4's lexicographic rise this finishes T23 on paper: a phase lasts at
+most `2^(E0 − barrier)` cycles, `nb` falls at each phase end, and every run halts, escapes or
+enters `Q`. (The lane's abstract BFS missed this because its window took arbitrary arrival modes
+with arbitrary old cells left of `E0`; what closes is a joint pattern on both stacks' tops.)
+
+## 9. T23 in Lean (zigzags2 lane, 2026-12-29) [lean, ran]
+
+`lean/Decidability/M4N2/Zigzags/T23.lean` (about 1,160 lines), root `lean/ZigzagsBatch.lean`,
+Lake target `ZigzagsBatch`, row in `../data/4x2-zigzags-proved.tsv`. `lake build ZigzagsBatch`
+on the Mac: 18 jobs, under a second of wall time once `Utmost` is built. `#print axioms` on
+`decided`: `[propext, Quot.sound]`; `code_eq : machine.code = 4119629530` by `decide +kernel`.
+The decider is `Utmost.decideByStop` with the stopping set `N = Q ∪ RE` written as a Boolean
+predicate (`Utmost/Local.lean`, `machineDecidedBy_of_stop`), so no automaton certificate is
+involved; `N_step` is the hand closure of §2.
+
+The formal proof follows §8 but needs less of it. The turn bound to `E0` is not used as such:
+each stage gets its own measure, and the stages only go forward.
+
+- **Pre** (`pre`): with `K` the extent at the phase's start (`|x| + 1 + len1 R`, `len1` the length
+  up to the last 1), the invariant is `|x| + 1 + len1 R ≤ K`, and the measure is
+  `2^K − val K w`, `w` the tape read from the barrier and `val K` its first `K` cells as a
+  binary number. Every cycle that is not a `t0` past the last 1 keeps the invariant (`rtail`, and
+  case (i) directly) and leaves the cells up to the left turn's `1` as they were
+  (`x_new = S ++ 1 :: 0 :: x'` where `x = tokL ts ++ 0 :: 0 :: x'`), so `val` rises (`val_up`).
+- **Clean** (`clean`): `x = (010)^a ++ z` with `0 < a` or `z = 00…`, right side `0 1` then blanks;
+  induction on `|z|` (a growth takes `00` off `z`, a further `010` moves into the blocks).
+- **Glider** (`glider`): `x = 0 0 1 ++ y` with `0 1 0` ahead; induction on `|y|`, which falls by at
+  least one over the two cycles back to the same shape.
+- **Phases** (`phase`, `main`): the outer induction is on the length of what lies beyond the
+  barrier, which a phase never reads and which the next phase starts on.
+
+Checks beyond the kernel: `decider` evaluated with `#eval` on 600 random configurations (each
+state, up to 13 cells a side) agrees with a 100,000-step Python simulation on all 600 (249
+halt).
+
+Two things in Lean 4.32 that brought `Classical.choice` into the axioms, worth knowing for the
+next hand proof: `simp` on a `BEq` test of `Fin` values (`(0 : Fin 2) == 0`), whose
+`LawfulBEq` instance is classical (testing with `decide (x = 0)` avoids it), and `omega` on a
+goal that is not arithmetic (it negates the goal classically; `exfalso` first avoids it).
+
+## 10. T22: the same pre and clean stages, a wall instead of the glider (zigzags2 lane) [hand, ran, open]
+
+Scripts `../docket4x2/zigzags2/` (`m22.py` and the T22 probes beside it).
+
+**Right sweep.** `D0 -> 0RB` changes only the right sweep. From `C` at a token boundary:
+`1` turns (`t1`); `0 1 1 -> 0 1 0` and `0 1 0 -> 0 0 1` (`t0`) as in T23; and three new tokens,
+`0 0 1 -> 0 0 0` (on), `0 0 0 1 -> 0 0 1 0` (on), `0 0 0 0 -> 0 0 0 1` with `A` on the second cell
+(`tb`, a turn). So the sweep never escapes: on blanks it turns, writing a 1 three cells on.
+`m22.py` (the token cycle) agrees with the machine on 20,000 random cycles [ran]. The left
+sweep and `Q` are T23's, and so is the parse of the left sweep's output: eats are isolated, so
+case (i) (the last eat not first) has the sweep cross `(011)^(k-i*)`, read `0 0 1` (the eat's 0
+and the next block's `0 1`) and turn on that block's last 1:
+
+```
+L_new = 0 0 (010)^(k-i*) 010 L'      R_new = 0 ψ(τ_(i*-2)) … ψ(τ_1) R      slot_new = slot_(i*-2) - 1
+```
+
+**What carries over from §8/§9** [ran]:
+- *Pre*: the extent `max(N, slot + 1)` never rises before the first `t0` or `tb` past the last 1,
+  and that event leaves `R = 0 1` (20,000 phases of span up to 20, no exception; `stages22.py`).
+  So `pre` of the Lean proof should go through with `rtail` extended by the three new tokens.
+- *Clean*: T23's clean bouncer is T22's (`L = (010)^a Z`, `R = 0 1`, each `0 0` heading `Z` a new
+  block).
+
+**What does not.** The break from clean (an eat after the blocks) is case (i), and in T22 it
+leaves the blocks on the right as a wall, `R = 0 ψ(pre) 0 1`, `(101)^j` when `pre` is all blocks.
+The next cycles turn at once (`L = 0 0 …`) and move the wall back to the left one token a cycle
+(a block by `0 0 1` and `t1`; an eat by `0 0 0 1` and `t1`, after which `L` starts with an eat);
+an empty wall ends in `tb`, back to clean with `Z = 0 0 0 …`. A typical long phase has
+`(001)^m` from the barrier and a defect that moves three cells left per round while the right end
+grows by six (§6's picture; `phases.py`), so `E + 2 · (defect position)` is constant there. But
+the rounds nest: of 30,484 successive breaks from clean, 4,781 turn right of the previous
+break's turn cell (small breaks inside a long round; `rounds22b.py`), and the written region
+past the frontier takes 741 shapes in 20,000 phases (`post22.py`, runs compressed). So neither a
+rigid set of shapes as in T23 nor a frontier that moves left at every break closes T22.
+
+**The length bound, measured**: the extent grows by at most 2.75 times the phase's starting
+extent (20,000 phases of span up to 30; 2.43 times over 4,000 of span up to 60), with at most
+1,163 cycles a phase (`bound22.py`). Every phase halted or ended; no Collatz-like behaviour.
+What is left is a proof of a linear bound like this, or a measure on rounds that sees the
+nesting. With it, T22 would follow as T23 does: the lexicographic rise of §6 below that bound.
+

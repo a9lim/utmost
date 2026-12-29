@@ -398,3 +398,17 @@ name = "BlocksBatch"
 # lists them yet. Not a default target.
 [[lean_lib]]
 name = "Growing34"
+
+# The garbage-eating zigzags of (4, 2), family 6 of `decidability/targets/4x2-triage.md`
+# (`decidability/targets/4x2-zigzags.md`): hand proofs over a stopping set given as a predicate.
+# `ZigzagsBatch.lean` imports the modules under `Decidability/M4N2/Zigzags/`, which are in the
+# repository; their theorems are listed in `decidability/data/4x2-zigzags-proved.tsv`. Not a
+# default target.
+[[lean_lib]]
+name = "ZigzagsBatch"
+
+# Termination certificates: `Utmost.Ltg` and the graphs `utmost ltg --lean` emits from
+# `decidability/docket4x2/term/*.ltg` (decidability/targets/4x2-termination.md). Not a default
+# target.
+[[lean_lib]]
+name = "Term"

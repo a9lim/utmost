@@ -309,3 +309,211 @@ was for T25. Exemption survey (20 s each): `D:.*0[0]0.*` ranks, 11 levels, 0.57 
 ranks, 12 levels, 0.55 s; `D:.*[0]0.*` ranks, 28 levels; `D:.*[0]00.*` and `D:.*1[0]0.*` don't
 within 20 s; `A:.*[0].*` (section 2) ranks with 3 levels. A T25-style proof would start `hE`
 from `D:.*[1].*` (mid right sweep) or `D:.*0[0]0.*` and needs the two sweep grammars first.
+
+## 11. T16: the bounce in closed form (t16 lane, 2026-12-29) [hand, ran]
+
+T16 `0LB---_1RC0LC_0RD0RA_1LA1RB` (`A0 0LB`, `B0 1RC`, `B1 0LC`, `C0 0RD`, `C1 0RA`, `D0 1LA`,
+`D1 1RB`). Checkpoint `Q L Y`: `D` on a 0 with `0 :: L` to its left (nearest first) and `Y` to its
+right. Every `D0` in a run has a 0 behind it, so every `D0` is a `Q`; `D0` writes 1 and puts `A` on
+the 0 behind.
+
+**Left sweep** [hand]: `A` on a 0 reads its left list in runs. `0 1 [0]` goes to `[0] 1 0` (`A0
+B1 C0 D0`, tape unchanged); `1 1 [0]` goes to `1 [0] 1` (`A0 B1 C1 A0 B0 C0 D0`); `0 [0]` is the
+left turn (`A0 B0 C0`: `1 0` written, `D` on the next cell). So with `L = P ++ 0 :: L3`, `P` the
+longest prefix in `(1^+ 0)*`,
+
+    Q (P ++ 0 :: L3) Y   <-   Dr (0 :: 1 :: L3) (1 :: reverse P ++ Y)
+
+(`Dr l w`: `D` on the first cell of `w`). The swept block is mirrored, i.e. shifted two cells
+right, and the run never looks at `Y`.
+
+**Right pass** [hand]: `D` with a 0 behind reads tokens `1 1 -> 1 0`, `1 0 0 -> 1 1 0`,
+`1 0 1 0 -> 1 1 1 0` (`D1 B1 C1 A0 B0 C0`, `D1 B0 C0`, `D1 B0 C1 A0 B0 C0`), halts on `1 0 1 1`
+(`A1`) and turns on `0` (that is `Q`). So `rp P w` prepends `1^a 0`, `a` in {1, 2, 3}, to `P` per
+token. Both checked against the machine on 20,000 random `(L, Y)` (`docket4x2/blocks/t16macro.py`),
+no mismatch.
+
+**The left junk goes first** [hand]. After one bounce the right pass's left list is
+`tokens ++ 1 :: L3`, and the right pass never touches `L3`. The next sweep crosses every token
+(each is a run and a single 0) and the `1`, and turns at the first `0 0` of `1 :: L3`, so the next
+`L3` is a suffix of `L3` at least two cells shorter. Once it is blank, every right turn has
+
+    L = (1^(a_m) 0) ... (1^(a_1) 0) 1,   a_i in {1, 2, 3}  (blank beyond),
+
+and the bounce is a map on `(a, Y)`: the right pass reads the runs `1, 1, a_1, ..., a_m` (the last
+merged with `Y`'s leading 1s) with single gaps. In runs, `D` at the start of a run `r`: `r` even
+turns at its end; `r` odd pairs with the next run, which must be `1` (else halt, `1 0 1 1`); a gap
+of 2 or more after an odd run is a `1 0 0` token.
+
+**The clean bouncer** (from the blank tape): `a = (3 1)^k 2`, `(3 1)^k`, `(3 1)^k 3` in turn, `Y`
+blank. From every `L` up to 10 cells and `Y` up to 6 (260,000 starts), the macro run halts within
+6 bounces or reaches that form; nothing else (no wall, no other cycle). At the frontier (`Y` blank)
+the next turn is not always at the frontier: 726 of the 32,767 left words to 14 cells turn short,
+at an even run inside the mirrored block.
+
+## 12. T16: a measure at the frontier, and the proof plan [hand, ran]
+
+**The frontier word.** With the left junk gone, the state just after the left turn and the
+right pass's first token `1 0 1 0` is `V0 X`: `D` on the first cell of `X` with `0 1 1 1 0 1`
+behind it, blank beyond. A bounce is
+
+    X = tok_1 ... tok_k 0 Y'   |->   Phi X = 1 1 1 ++ phi(tok_1) ... phi(tok_k) ++ Y',
+    phi(1 1) = 0 1,  phi(1 0 0) = 0 1 1,  phi(1 0 1 0) = 0 1 1 1
+
+(halt if the parse meets `1 0 1 1`; a parse that runs into the blank finishes its token with
+blanks). The right junk is part of `X`, and so are the short turns: a short turn is a parse
+that stops before the end. With `C = 1 1 1 0 1 0`, `Phi (C ++ R) = C ++ Phi R` (checked on every
+`R` to 16 cells), so the dynamics live in `R`, `X` with its leading `C`s stripped. The clean
+bouncer is the cycle `[] -> 1 1 1 -> C 1 1 -> C C []`.
+
+**The measure** `mu R = cells R + 3 [R starts with 0]` (`cells` up to the last 1; `mu` of a blank
+is 0), by cases on the head of `R`:
+
+- `0 :: Y` goes to `1 1 1 ++ Y`: `cells Y + 3 < cells Y + 4`;
+- `1 1 0 0 :: Y` goes to `C ++ Y`, `1 1` and `1 1 0` go to `C` (blank);
+- `1 1 1 :: X` goes to `C ++ 1 :: W` where `0 :: 1 :: W` is the image of `1 :: X`'s parse, and
+  that image has at most `cells (1 :: X) + 2` cells, so `mu` falls by at least 1;
+- `1 0 ...`, `1`, and `1 1 0 1 ...` go to `1 1 1 0 1 1 ...`, which halts at its next bounce.
+
+So `mu` falls at every bounce that doesn't halt within two, unless `R` is blank. Checked on every
+word to 18 cells and 300,000 random words to 60 cells (`t16mu.py`), no failure. Orbits are short:
+the longest at `n` cells is about `n / 2` bounces, a gap of zeros eaten two cells a bounce.
+
+**The reduction.** `D:.*0[0].*` (`D` on a 0 with a 0 or blank behind it, every `D0` of a run)
+ranks with 4 levels in 0.22 s over a closed set of 13 x 59 classes. It is exactly the set of `Q`
+configurations, so `hE` is `forall L Y, Q L Y`.
+
+**Proof plan** (no nested-bouncer relation is needed, unlike T25):
+
+1. `Q L Y <- Aq L (1 :: Y)` (`D0`), and the sweep `Aq L (1 :: r) <- Rr L4 (1 :: mirr cs r)` for
+   `(cs, L4) = sp L` (the run parse), `Rr L3 w = Dr (0 :: 1 :: L3) w`.
+2. `Rr L3 w <- Rr L4 w'` with `|L4| < |L3|` while `L3` is not empty (the right pass's tokens,
+   then the sweep over them and into `1 :: L3`): induction on `|L3|`.
+3. `Rr [] w` reaches `V 0 X` after one bounce (or halts).
+4. `V k R` (`k` clean blocks already parsed): `V k R <- V k (Phi R)`, `V k (C ++ R) <- V (k+1) R`,
+   strong induction on `mu R` for all `k`; base `V k blank` in the closed set by `decide`.
+
+## 13. T16 closed [lean]
+
+`lean/Decidability/M4N2/Blocks/T16.lean`, in `BlocksBatch`: `decided` for code 842,266,680,
+axioms `[propext, Quot.sound]`, 15 s and 3.0 GB to check. The plan of section 12 went through as
+written; the Lean names:
+
+- `q_of`, `ruleA`/`ruleA0`, `ruleB`, `turnL`/`turnL0`, `pushB`, `block`: the steps of the left
+  sweep; `blk`, `mirr`, `sweepB` (over blocks), `sp`, `sweep` (over any left list), `sp_lt`.
+- `t11`, `t100`, `t1010`, `t1011` and the blank-end `t1`, `t10`, `t101`: the right pass's
+  tokens; `pr`, `upr` (the pass in continuation form), `pr_acc`, `pr_some`.
+- `rr_step`, `rr_all`: the left junk, by induction on its length; `rr_nil`, `d101`: the first
+  bounce once it is gone.
+- `cm`, `V`, `vC`, `front_turn`, `vb`, `vhalt`: the frontier word and the clean blocks riding;
+  `cells`, `mu`, `cells_mirr` (an image has at most two cells more), `mirr_head`,
+  `mirr_head10`; `vall`: strong induction on `mu`, for every number of clean blocks at once.
+- `vbase`: the blank frontier's left class is 10 after any number of clean blocks
+  (`classL_cm`, `fC 10 = 10` by `decide`), and `(10, D, 0, blank)` is in the closed set.
+- `exempt_reaches`: the exempt classes are `D`, `0`, and the 8 left classes of half-tapes that
+  start with a 0 or are blank; a blank left list is `Q []` by `g_same`.
+
+No nested-bouncer relation was needed: the sweep is a function of the left list, so a plain
+structural recursion (`sweep`) carries it.
+
+## 14. T3: both passes in closed form (t16 lane, 2026-12-29) [hand, ran]
+
+T3 `---0LB_1RC0LC_1RD1LD_1LA0RB`: `A0` halts, `A1 0LB`, `B0 1RC`, `B1 0LC`, `C0 1RD`, `C1 1LD`,
+`D0 1LA`, `D1 0RB`.
+
+**Exemption: the left turn `A:.*0[1].*`** (`A` on a 1 with a 0 or the blank to its left) ranks,
+29 levels, 1.6 s. (Also `A:.*[1].*` 6 levels, `B:.*[0]0.*` 4; `B:.*[0]00.*`, the right turn, does
+not, 58 levels in 20 s.) `A[0 [1] r]` goes in three steps (`A1 B0 C0`) to `Z l r`: `D` on the
+first cell of `r` with `1 1` behind it and `l` beyond.
+
+**Left pass** [hand], `Al1 l r` = `A` on a 1, lists nearest first:
+
+- `Al1 (0 :: l) r <- Z l r` (the turn; `Al1 [] r <- Z [] r`);
+- `Al1 (1 :: 0 :: l) r <- Al1 l (1 :: 0 :: r)` (`A1 B1 C0 D0`);
+- `Al1 (1 :: 1 :: 1 :: l) r <- Al1 l (1 :: 0 :: 0 :: r)` (`A1 B1 C1 D1 B1 C0 D0`);
+- `Al1 (1 :: 1 :: 0 :: 1 :: l) r <- Al1 l (1 :: 1 :: 0 :: 0 :: r)` (`A1 B1 C1 D0`);
+- `Al1 (1 :: 1 :: 0 :: 0 :: _) r`, `Al1 [1, 1, 0] r`, `Al1 [1, 1] r` halt.
+
+On a left list of runs of 1s separated by single 0s this is a counter mod 3: with `c` the 1s left
+in the current run, each 3 emits `1 0 0`; then `c = 0` turns, `c = 1` emits `1 0` and moves to
+the next run, `c = 2` emits `1 1 0 0` and takes one 1 of the next run (halting if it is empty).
+
+**Right pass** [hand], `P l w` = `B` on the first cell of `w` with `0 1 1` behind it:
+
+- `Z l (1 :: w) <- P l w` (`D1`), `Z l (0 :: w) <- Al1 (1 :: l) (1 :: w)` (`D0`, `A` on the 1);
+- `P l (0 :: 0 :: 1 :: w) <- P (0 :: 1 :: 1 :: l) w` (`B0 C0 D1`);
+- `P l (0 :: 1 :: w) <- P (1 :: 1 :: l) w` (`B0 C1 D1 B1 C0 D0`, then the turn `A1 B0 C0` and
+  `D1`: the zigzag passes through an exempt configuration, which is harmless since the proof
+  chains through it);
+- `P l (1 :: w) <- Al1 (1 :: 1 :: l) (1 :: w)` (a wall: `B1 C0 D0`);
+- `P l (0 :: 0 :: 0 :: w) <- Al1 (1 :: 1 :: l) (1 :: 0 :: 1 :: w)`, and so for `[]`, `[0]`, `[0, 0]`
+  (the turn: `B0 C0 D0 A1 B1 C0 D0`).
+
+So the right pass reads the gaps between the 1s of `w`: gaps 1 and 2 are tokens, a gap of 0 (two
+adjacent 1s) is a wall it turns at, and a gap of 3 or more is the turn, which leaves `1 0 1` in
+place of `0 0 0`. Behind it are runs of `2 + 2 n` 1s, `n` the gap-1 tokens since the last gap-2
+one, separated by single 0s. The left pass then reads those runs back with the mod-3 counter; its
+outputs `1 0`, `1 0 0`, `1 1 0 0` are gaps 1, 2 and a wall for the next right pass. A wall stops the
+next pass once and is gone after it. Model checked against the machine on 3,000 random starts
+(`t3macro.py`); `t3absorb.py` prints tapes at each left turn.
+
+**Orbits** [ran]. The clean bouncer is `1 1 D (1 0 1 0 0)^k 1 0 1` (gaps `(1 2)^k 1`), one block
+a bounce. Every configuration to 14 cells halts or becomes it, and the most bounces it takes grows
+about linearly: 10, 18, 11, 17, 18, 19, 21, 24, 23, 29, 28, 34, 33 for 2 to 14 cells. The slow
+ones have two phases: a run of 1s on the right is eaten one 1 every two bounces while the clean
+region grows on the left. After that, walls and early left turns appear, and the machine halts
+several bounces later. Nothing Collatz-like: the counter is mod 3 over runs whose length the
+previous pass fixed, and no orbit grows without bound except the clean one.
+
+## 15. T3: the bounce on runs and gaps, and what is open [hand, ran, open]
+
+**The better reduction.** `A:.*[1].*` ranks with 6 levels in 0.06 s over 14 x 18 classes, and
+every left class is exempt on `A1`, so `hE` is exactly `forall l r, Al1 l r` (`G 0 <l, 1, r>`).
+Since the left pass from any `A` on a 1 ends at a left turn or halts (structural recursion on
+`l`), this is the left-turn statement `forall l w, Z l w` and nothing more. The emitted part is
+17.7 KB and checks in 4 s and 1.3 GB (`A:.*0[1].*` is 61 KB, 29 levels).
+
+**Junk.** The left pass never crosses a `0 0` in its left list (at `0 0`, remainder 0 or 1 turns,
+2 halts), and the right pass never crosses a gap of 3 or more: it turns there and leaves
+`1 0 1` for `0 0 0`, so a gap `z` becomes gaps `1, z - 3`. So cells beyond the first `0 0` on the
+left and the first long gap on the right are touched only at the frontier, a few cells a bounce,
+as in T16. A turn at remainder 0 or 1 at a `0 0` on the left breaks it (one or both 0s become 1s),
+which is how the left junk gets eaten.
+
+**The interior bounce** [ran]: state `(rho, gam)` at a left turn `Z`. `rho` is the left runs of
+1s, nearest first, separated by single 0s, blank beyond. `gam` is the gaps of the right word
+`1 0^g1 1 0^g2 1 ...`, each 0, 1 or 2, blank beyond. One bounce:
+
+1. The right pass reads `gam` up to its first 0 (a wall) or its end:
+   `tau = 1^n0 2 1^n1 2 ... 2 1^nm`.
+2. It leaves runs `R0 = rho_1 + 2 + 2 n0` (the `1 1` behind `D` joins the first left run) and
+   `Rj = 2 + 2 nj`. The left list is then `Rm, ..., R0, rho_2, ...`.
+3. The left pass starts with `c = Rm`. Each run gives `2^(c div 3)` and:
+   - `c mod 3 = 0` turns at the 0 left of the run; the runs beyond are the new `rho`;
+   - `1` puts a gap 1 in front, and `c` becomes the next run;
+   - `2` puts gaps `0 2` in front (a wall), and `c` becomes the next run minus 1, halting if
+     there is no next run.
+
+   At the end of the list a remainder 1 turns at the blank, giving `rho = []`.
+4. The new `gam` is the runs' gaps, left to right. After them come `[1]` if the right pass reached
+   the end, or `gam` past the wall if it stopped there. The wall is gone: the left pass's last
+   gap takes its place.
+
+`t3rg.py` checks this against the macro model on 20,000 random interior states. With blank sides
+(`rho = []`, `gam` over 1, 2) exactly one word of each odd length becomes clean, `(1 2)^k 1`
+(the clean bouncer: runs of 4, `c = 4` gives `1 2`). All the others halt, the slowest in
+`2n + 7` bounces (`t3interior.py`, every word to 14 gaps; slowest `111 2^j 1122`).
+
+**Open: a measure for the interior.** The orbits are linear, but no single statistic falls every
+bounce. Left runs are eaten one per bounce while the right pass is stopped by a wall the previous
+left pass made, and the right word grows by `2` a bounce meanwhile (`t3gaps.py 1 11111111 30`;
+`111222221122` in `t3interior.py`). A measure probably needs the walls and the left runs
+lexicographically before the gap word, with the clean prefix riding as T16's `C` blocks did. The
+Lean side, once there is one, is T16's shape:
+
+- step lemmas and views;
+- the left pass as structural recursion on the left list (rules of section 14);
+- the right pass in continuation form over gaps;
+- the run/gap abstraction as a relation;
+- the junk inductions;
+- the interior measure, with the clean bouncer's classes closed by `decide`.
