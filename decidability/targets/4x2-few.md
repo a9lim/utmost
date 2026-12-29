@@ -1176,3 +1176,72 @@ well-founded once positions are bounded. Positions are at most `F - 1`, `F` the 
   `-1`, or the two straddling bounces) finds growth cycles for `K = 6, 8, 10`, e.g.
   `011101 -> 111011 -> 110111 -> (0)011101` with a growth each lap. They need an outside that
   keeps relaunching, so what bounds growth is the stack below the end, not the end alone.
+
+### Claim N reduces to two lemmas about finished computations [hand, ran]
+
+Write `G(u) ⇓ (s, w, g)` for a computation of the recursion that finishes in a return (state
+`s`, output `w`, frontier growth `g = |w| - |11u|`). Two lemmas, both about pairs of *finished*
+computations:
+
+- **K'.** If `G(u) ⇓ (C, w, 1)` and `G(w[1:]) ⇓ (s', w', g')`, then `g' = 0`. By induction on
+  derivations this gives **L1**: every return grows at most once (the only place growth adds up
+  is a `comb` relaunch).
+- **K.** If `G(u) ⇓ (C, w, 1)` and `w = 1 1 1 u'`, then `G(u')` is not `(C, ·, 1)`, except at
+  `u = 01`, where `w[1:] = 1101` is the glider cut.
+
+**They give Claim N, constructively,** by strong induction on `n = |v|`, assuming every shorter
+argument finishes. `0v'` and `10u` are immediate. For `11u`, `G(u)` finishes (it's shorter).
+Then:
+
+- A cut, `A` or `B` result: done.
+- `(C, w, g)`: the relaunch is `G(w[1:])`, with `|w[1:]| <= n - 1 + g`, and L1 gives `g <= 1`.
+  At `g = 0` it is shorter.
+- At `g = 1` it has length `n`. Write `v_1 = w[1:]`:
+  - `0x` or `10x`: done as before.
+  - `1101`: the glider cut.
+  - `11u_1`: `G(u_1)` finishes (it's shorter). Only `(C, ·, 1)` would relaunch at length `n`
+    again, and K excludes it.
+
+So the termination question becomes a safety question about finished computations. Those can
+be proved by induction on derivations once the right invariant is found.
+
+The same argument read classically says what a counterexample would look like:
+- a chain `v_0, v_1, ...` of one length `n`, with `v_i` at `y_0 + i` and one growth per link;
+- the stack left behind is all `P0`, i.e. zeros;
+- so it is a translated cycler of the machine, moving right one cell per link over a blank
+  trail.
+
+`kcheck.py`, every `u` to 16 cells (1,289 computations `G(u) ⇓ (C, w, 1)`):
+- K' holds: every relaunch that returns has growth 0.
+- K holds: an inner `(C, ·, 1)` appears once, at `u = 01`, the glider.
+
+### Why growth is rare: the end after a growth [hand, ran]
+
+Right after a growth (`G(1)` at `F - 2`: `111 -> 1101`) the wave `B` writes a 1 on the cell to
+the left (`B0 -> 1LC`, whichever frame it is). So the tape ends `1 1 1 0 1^k` with `k = 1`, the
+single 0 at `F - k`. A particle reaching this end either:
+
+- **Bounces** at `F - k - 3` (`r = 1 0 1^k`), giving `1 1 0 1^(k+1)`. The wave then writes a 1 to
+  the left again, so the end is `1 1 1 0 1^(k+1)`.
+- **Passes the 0** from `F - k - 2` (`r = 0 1^k`: shift, then `11` pushes through `1^k`). It
+  grows if `k` is odd and is right-runner-cut if `k` is even. At `k = 1` the arrival at `F - 3`
+  needs a push from `F - 5`, which is the glider cut first.
+
+So a second growth needs `k` to reach an odd value `>= 3` by bounces (`b-4`, `b-5`, ...). Then
+a particle has to arrive *even-aligned*. A particle entering the run of 1s left of the 0 from
+the left (through a shift at the run's left end) stays aligned with the run's start. It bounces
+iff the run has odd length. Relaunches inside the run set their own alignment.
+
+The data (`endvis.py`, every `v` to 14 cells; the events after the first growth at the end):
+- Returning runs see only bounces `b-4 b-5 b-6 ...` (up to `b-9`), then the return.
+- A second growth happens only in runs that end closed: 3 runs, `G b-4 b-5 G b-9 b-8 gl`.
+
+So K' and K say: after a growth, the stack below never delivers an even-aligned particle to an
+odd `k`. The parity of the 1-runs that the wave rebuilds is where a proof would live.
+
+**Dead end [ran]**: abstract interpretation of `G` (`absint.py`). Words are classified by the
+`K` cells nearest the frontier, exact below length `K`, with a least fixpoint of results and a
+reachable-call analysis with growth-before. It is too coarse at `K = 4, 6, 8`: the return growth
+reaches the cap of 3. The class of a long word forgets its left part, and the relaunch
+regenerates that freely. That is the same leak as the right-end abstractions: what the
+particle's alignment depends on is the stack the wave rebuilt, which a suffix class discards.
