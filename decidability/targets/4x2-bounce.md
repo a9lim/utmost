@@ -167,3 +167,29 @@ whether a wall lies beyond it), 45 s, two threads:
   `1LB---_1RC0LB_1LD0RB_1LA0LC` from 1,000 to 10,000 left. The block
   machines' stretches are not alternating ones, so this automaton is the
   wrong reader for them.
+
+### 6. Stretches of other blocks, and the rest of the list [ran]
+
+`bdom.py` also builds the automaton for stretches that are factors of `U U U
+...` (variant `bU.K.E[.f]`, the phases of `U` tracked by a subset
+construction as in `gsides.block_side`; `b10` is the alternating one). The
+blocks the bouncers grow (scratch `period.py`, the dominant period of the
+tape after 30,000 steps): `00101` for `---0LB_1RC0LC_1RD1LD_1LA0RB`,
+`011101` for `0LB---_1RC0LC_0RD0RA_1LA1RB`, `0111` for
+`1LB---_1RC0RB_1LD1LC_1RB0LA`, `001` for the two `0LA1LB_1RC0L?_0LA0RD_1RB---`,
+`01` for `1LB---_0RC0LD_1RB1RA_0LB0LC`, and runs of `1` for the rest of the
+BT machines (the T part is a translated cycler writing `1`s).
+
+- Pass 3 (40 s a try, two variants each): `---0LB_1RC1LC_1RD0LA_1LC0RB`
+  ranks with `b1.1.3.f` in 10 s. The long blocks multiply the class count
+  with the learnt set's sides past what the search can use (372,236 and
+  1,883,226 transitions left for `b00101` and `b011101`); `b0111` leaves
+  47,487, `b001` 6,694 and 13,093. M1 with `2.2.f`, `2.3.f`: 51,206 left,
+  worse than `1.3.f`.
+- Near misses, where the search stops early with 22 to 130 transitions left
+  because no level of its shapes is strict on any of them:
+  `0LA1LB_1RC0LA_0LA0RD_1RB---` (22, `1.3.f`), `0LA1LB_1RC0LC_0LA0RD_1RB---`
+  (45), `0LB---_1LC0RD_1RB0LD_1RB0RA` (81, `b1`), `0LA1RB_1LC1RC_1RD0LC_0RA---`
+  (80), `0LB---_1LC0RD_1LD0LD_1RB1LA` (115, `b1`), `1LB---_1LC0RC_0RD0LA_0RC1RB`
+  (130, `b1`). The 22 of the first are all `A1 -> 1LB` with `0011` to the
+  right of the head (`UTMOST_RANK_DUMP=1`).

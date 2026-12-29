@@ -19,7 +19,8 @@ State 0 is the blank half-tape. The same automaton serves both sides.
 **search** runs `utmost rank SPEC --sweep` with `UTMOST_RANK_SIDES` set to each variant in
 turn (a variant is `K.E` or `K.E.f`, as `1.3.f`, or `bU.K.E[.f]` for the stretches of
 `U U U ...`, as `b1101.1.3.f`), LIMIT seconds each, two threads, at nice
-12, stopping at the first rank. Certificates go to OUTDIR/certs-TAG.txt (the `--certs`
+12, stopping at the first rank (more `utmost rank` flags in `BDOM_ARGS`, as `--first-conflicts
+400000`). Certificates go to OUTDIR/certs-TAG.txt (the `--certs`
 format, which re-checks them with the strict `rank::check`), one line a machine to
 OUTDIR/log-TAG.tsv: machine, OK/NO, the variant, tries, seconds, transitions left at the
 last try.
@@ -141,6 +142,7 @@ def one(spec, outdir, tag, limit, variants):
         env = dict(os.environ, UTMOST_RANK_SIDES=path)
         args = ['nice', '-n', '12', U, 'rank', spec, '--sweep', '--time-limit', str(limit),
                 '--threads', '2', '--certs-out', os.path.join(outdir, 'certs-%s.txt' % tag)]
+        args += os.environ.get('BDOM_ARGS', '').split()
         try:
             r = subprocess.run(args, capture_output=True, text=True, timeout=limit * 4 + 60,
                                env=env)
