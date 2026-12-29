@@ -85,7 +85,8 @@ Outside the clean model are bound states (gliders close enough to act
 together on one `A`) and objects not in the catalog.
 
 - SAT (`gunsat.py`): no gun-frame object of period 3 or 4 (output not of
-  a smaller period) fits in 31 cells (UNSAT, 551 s and 662 s); no object of
+  a smaller period) fits in 31 cells (UNSAT, 551 s and 662 s), nor of
+  period 5, 6, 7 or 8 in 27 cells (UNSAT, 1–3 minutes each); no object of
   25 cells moves through the gun's stream at any lab speed from `-0.43` to
   `+0.03` with `b = 1` or `b = 2` crossings per period, the wall excepted.
   The escort itself needs about 25 cells, so these windows hold
@@ -93,14 +94,21 @@ together on one `A`) and objects not in the catalog.
 - Random bits: 4,000 near-field seeds (0–40 cells behind the gun's core,
   the only place a `B` can reach the gun before an `A` meets it) and 8,000
   far-field seeds (150–400 cells): gun-frame periods 1, 2, or a dead gun.
+- Tight composites (`tight.py`): 8,000 payloads of two or three catalog
+  gliders with cores 0–60 cells apart, so bound states are placed (the
+  wall lane's `compose` had kept them 56+ cells apart): periods 1 or 2.
+- `A + G^n` for `n = 2 .. 5`: no crossing class, so `G1` and `Ebar` are
+  the only catalog gliders an `A` passes through.
 - Gliders ahead of the gun, every phase, gaps to 340: all kill it except
   `G1` (stream unchanged) and `Bbar` (absorbed).
 
 **4. Read on the four routes.**
 
 - *Divider in the gun's stream:* closed for clean payloads (stateless) and
-  for compact ones up to 31 cells at periods 3 and 4. Open: bound states
-  of 30–60 cells, and objects outside the catalog.
+  for compact ones up to 31 cells at periods 3 and 4; 8,000 random bound
+  states of catalog gliders all period 1 or 2. Open: a rare bound state
+  random sampling misses, and objects outside the catalog wider than 31
+  cells.
 - *Modulated gun:* from behind only the near field can reach it (a `B`
   within about 20 cells of the core; nothing else outruns the stream), and
   4,000 near-field seeds never modulated it. From ahead, every single
@@ -303,3 +311,11 @@ together on one `A`) and objects not in the catalog.
   `G^n A` outcome. With `G1`'s single crossing class and `Ebar`'s four,
   the catalog has no other glider an `A` crosses, so no other candidate
   for a clean stateful stage.
+- **Positive control in the escorted stream [ran]**: `gunsat.py 2 0 30
+  --pre 0:300 --off 2000` (an escort 300 cells behind the gun, the window
+  2,000 cells further on) finds a second escort in 4.7 s, output `(1, 3)`:
+  the tool sees objects in a modified stream too.
+- **Longer gun-frame periods, `W = 26` [ran]** (`ladder.sh`, `--minper`,
+  so the output's period is exactly `b` gun periods): `b = 5, 6, 7, 8` all
+  UNSAT (52, 177, 73, 55 s). With `b = 3, 4` at `W = 30`: no gun-frame
+  object of 27 cells makes any period from 3 to 8.
