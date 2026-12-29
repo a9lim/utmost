@@ -48,7 +48,7 @@ The pieces, in file order:
   `run_total` (padded value `vN`, `Run.desc`), `Run.length`, `Run.shape` (every image is
   `1^j 0 0 …`, neon's golden invariant);
 - `Run.notM` (Sub-lemma 3), `Run.pop` (Pop Lemma in the form `Q(F(F(y))) → Q(y)`), both by
-  induction on `Run` with cases on `k` up to 5;
+  induction on `Run` with cases on `k` up to 2 (Sub-lemma 3) and 4 (Pop Lemma);
 - `reduce` and `phi_le` (Theorem 1, `Φ(reduce F(W)) ≤ Φ(W)` for reduced `W`): case (b) by `k`
   up to 6, case (a) by `k` up to 6 with the Pop Lemma bounding `bb`;
 - `acc_c`, `acc_d` (through `Acc` of the two-step relation), `acc_e`, `acc_f`, `acc_reduce`
