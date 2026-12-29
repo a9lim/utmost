@@ -399,3 +399,23 @@ into the next image); the credit `c` pays for those, and after a 3 the next fron
 falls by 3 to 5, more than the credit of a 3 in front (5 against 2·3 = 6).
 How much `mu2` can rise at a visit that loses a `00` is not bounded by anything seen
 (15 per lost `00` at most in the sample), so the pair stays lexicographic.
+
+### 17. One linear measure, and a narrower exemption [ran]
+
+- **`V = 2|Y| + c(y1) + 16·c00` falls at every left-end visit** (0 failures in 67,023 visits,
+  every `110x` with `|x| <= 15` plus 30,000 random words, whole chains). A visit that loses `00`s
+  raised `mu2` by at most 15 per `00` lost (17 for five) in the sample, so `K = 16` is just
+  enough there and the lexicographic pair isn't needed. A visit adds 2 to 6 cells (each extra one
+  is a write past the right end).
+- **Narrower exemptions rank once the right side sees 1-run parity.** With the sides
+  `--L 0=2.1,1=3.6 --R 0=2.1,1=2.2` (and several other pairs with `1=2.2` on the right), a
+  rank goes through with only the clean visits exempt:
+  `B:[0]110((11)(11)*0)*111(11)*(|0.*)` (zone of even runs, single separators, first odd run
+  at least 3) and `D:10110((10)*110)*(10)(10)*1[0]` (the right frontier reached that way),
+  10–19 levels in under a second. So the rank crosses every visit with an empty run in its
+  zone and every `m = 1` visit by itself. With the old pair `--R 0=3.3,1=1.1` the same
+  narrowing leaves 15 to 47.
+- That narrowing does not shrink `hE` as much as it looks: a clean visit can be followed by a
+  non-clean one (the next zone reaches into the untouched rest, which can hold `00` or a 1-run),
+  and the induction on `V` needs the next exempt visit explicitly, so the `00` and `m = 1` visits
+  still have to be simulated by hand.
