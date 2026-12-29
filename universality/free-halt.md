@@ -153,3 +153,27 @@ free halt needs on two symbols, and the simulators show why it is hard to
 get one at `(6, 2)`: every state of the halving round is a genuine branch
 (walk over ones and stop, or alternate for parity), and tripling's extra
 entries are spent on a state that branches too.
+- **How far each simulator's end is from ordinary use** (`depth.py`): the
+  shortest window of consecutive reads `(state, symbol)` in the segment from
+  value 1 or 2 that no segment from values 3 to 119 contains. A halt that
+  leaves the ordinary moves alone has to see at least that much history
+  (one split state per step of it, roughly), so this is a lower bound on
+  the extra states a halt costs these tables:
+
+  | table | value 1 | value 2 |
+  |---|---|---|
+  | `M1` | 7 (the cycler's period `F1 D0 A1 B0 C0 F1 D0`) | never |
+  | `M2`, `M3` | never | never |
+  | `OFFSET +1`: `1RF0LB…`, `1RD0LB…` | 3 (`C0 C1 D0`) | 6 |
+  | `OFFSET +1`: the four `0LB1RA…`/`0RB1LA…` | 5 | never |
+  | `OFFSET +1`: `1LA1LB…` (two) | never | 7 |
+  | blank `OFFSET +1`: `0RB0LE…` (two) | 5 | never |
+  | blank `OFFSET +1`: `1RB1RF…` (two) | never | 7 |
+
+  "Never" means the whole small-value segment (up to 400 reads) is, read
+  for read, a piece of some large-value segment: the end is invisible in
+  the read sequence and a detector would have to read cells the machine
+  does not. Madison's `(7, 2)` is at depth 2 (`A1 B0` never occurs on
+  values >= 2), with the detector `F` already in place. So the fifteen are
+  not one state from a halt, they are three or more, which matches the
+  count: nothing in them is idle, and their ends are not local.
