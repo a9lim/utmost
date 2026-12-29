@@ -282,7 +282,7 @@ const USAGE: &str = "usage: utmost rank <SPEC> | <M> <N> [--from FILE] [--out FI
                    [--family-term TERM]
                    [--family-import MODULE]... [--proved FILE]... [--allow-missing]
                    [--exempt PATTERN]... [--refine PATTERN]... [--closed PATTERN]...
-                   [--time-limit SECONDS] [--split-out FILE]
+                   [--time-limit SECONDS] [--split-out FILE] [--sweep]
 
 Find a closed regular set of configurations that never halt (as `utmost
 decide` does) and a rank that falls at every step outside it: a list of
@@ -297,6 +297,9 @@ and then grown one transition at a time within G conflicts each (default
 2,000). If the search fails
 over the smallest closed set that settles every small start configuration, the
 next K - 1 are tried.
+With --sweep the levels only have to fall at turns and at steps onto the
+frontier, and to stay put elsewhere; a last level, which falls at every other
+step, then makes the list an ordinary rank, checked and emitted as one.
 
 For one machine, print the levels found; --lean emits the machine, the closed
 set, the rank and the theorem that they decide the machine. --exempt (one
@@ -437,6 +440,10 @@ pub fn run(args: &[String]) -> Result<(), String> {
             }
             "--allow-missing" => {
                 allow_missing = true;
+                continue;
+            }
+            "--sweep" => {
+                effort.sweep = true;
                 continue;
             }
             _ => {}

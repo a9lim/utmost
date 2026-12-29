@@ -138,10 +138,20 @@ catches encoding edge cases early.
   machines shuttle, what Rule 110's backgrounds cost a standard machine,
   `R110F` (Rule 110 on finite configurations, `(4, 3)`) and `R110S`
   (register-fed, `(6, 5)`), Rule 110's left edge as an `A`-glider gun.
+- [`prior-art-2026.md`](prior-art-2026.md) — What was posted through
+  December 2026: Watanabe's 1966 `(7, 3)` (21 rules, dynamic stops, no halt
+  entry), Schroeder's standard `(5, 5)` U20 and U21, Yokoyama's reversible
+  `(4, 2)` decided in Lean, the BBB(4) champion as a Collatz-like `(4, 2)`
+  machine with no halt, and nothing on Rule 110 from finite rows.
 - [`rule110-cook.md`](rule110-cook.md), [`rule110-left.md`](rule110-left.md),
   [`rule110-wall.md`](rule110-wall.md), [`rule110-halt.md`](rule110-halt.md) —
   Rule 110 from finite rows: the literature and Cook 2009's compiler as a
   bench, the left front and its eaters, the passive right wall, and the
   halting tables at `(6, 3)` and `(4, 4)` (`lean/Universality/R110.lean`).
+  [`rule110-engine.md`](rule110-engine.md) §1: no finite row keeps its wall
+  period-3 for ever, so those tables halt on every valid word.
+  [`rule110-swap.md`](rule110-swap.md): an `Ebar` tape read by `A` leaders
+  from the left (clean reads and appends exist; still needs an engine and
+  the `(8, 3)` detector).
 - [`scripts/README.md`](scripts/README.md) — Python invariant checks and
   scratch interpreters.

@@ -156,8 +156,10 @@ All imported in `Universality.lean` (default build), each providing
 - `R110.lean` — Rule 110 on finite rows over a 0 background (`R110.next`,
   checked against Wolfram's table), `R110F` at `(4, 3)` proved exact, and
   the halting tables `R110H6` at `(6, 3)` and `R110H4` at `(4, 4)`
-  (`halts_iff`). Their `witness`es are conditional: each turns
-  `R110.Universal ends101`, which is open, into a `UniformUTMWitness`.
+  (`halts_iff`). Their `witness`es turn `R110.Universal ends101` into a
+  `UniformUTMWitness`, but that structure has no inhabitant (every valid
+  row eventually ends `1 0 1`; `universality/rule110-engine.md` §1, by hand
+  with exhaustive checks), so they are vacuous.
 - `M3N9.lean` — Kudlek & Rogozhin's `(3, 9)` (`U`).
 - `M5N5.lean` — Neary & Woods's `(5, 5)` (`U`).
 
