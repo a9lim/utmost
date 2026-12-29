@@ -58,3 +58,36 @@ cells a loop. `(A, 4)` is the tenth entry and the only place left for a
 halt, and `A` never reads a 4. The `2 → 3` step (`h = 1` tripling) is,
 cell for cell, the last cycle of every tripling, and the `3 → 2` step is
 an ordinary odd end, so neither value can be seen locally.
+- `(3, 3)` in the S-chain family (`schain 3 3 12`, head on the first
+  cell): empty, 2.80G nodes, 28.6 min on one core [ran]. The blank-left
+  start is running.
+
+## Where the halt has to come from (hand, checked by seeded runs)
+
+The core's primitives give, from the odd end (`A` on the mark, `ceil`
+units contiguous to its right) and from the even end (`A` on the gap or
+separator, `h` units to its right), these results and no others with one
+entry:
+
+- odd end: `ceil` (`A2 → 0RA`), `3 ceil` (marker there), `3 ceil + 1`
+  (`A2 → 0RB`, or a separator there), `ceil + 3` (`A2 → 0LB`);
+- even end: `h` (skip it), `3h` (marker), `3h + 1` (keep the separator,
+  or a blank there).
+
+Storing `x = v + c` (`c` odd; `c` even loses the parity) needs even
+`→ 3h + (1 − c)/2` and odd `→ ceil + (c − 1)/2`. So `c = −1` (the
+simulator above) is the only shift these primitives reach. `c = 1`
+(`x = v − 1`, as in her `(3, 4)`) would halt for free, since in the gap
+design the empty block runs `A0 → 4RB`, `B0 → 1LA` and lands `A` on the
+4, but it needs `floor` at the odd end: the unpaired unit thrown away.
+The bounce fills the gap before `A` sees the mark, so that unit is already
+on the far side, and no single entry takes it back.
+
+Seeded runs of `merge.c` (core entries fixed, the rest free), inputs
+`1^(n+1)`, `1^n`, `1^(n−1)`, head on the first cell or the blank left,
+all empty [ran]:
+
+- gap core at `(2, 5)` (`A1 A3 B0 B1 B2 B3` fixed): 4.7k–9.4k nodes each;
+- gap core at `(2, 6)`: 0.64M–1.32M nodes each;
+- separator core (her `(2, 7)` halving: `A1 A3 B0 B1 B2 B3 B4`) at
+  `(2, 6)`: 0.16M–0.39M nodes each.

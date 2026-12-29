@@ -22,6 +22,8 @@
    must stay within 4V + 40 cells of the block.
 
    usage: merge m k Mmax [blankstart [e [J [C1 C2 [seed]]]]]
+   SPLIT=d,p,r in the environment explores only the subtrees at branch
+   depth d whose index is r mod p (for running p processes).
    Prints every table that passes all tests ("---" = never read).        */
 #include <stdio.h>
 #include <stdlib.h>
@@ -192,7 +194,11 @@ static void print_table(FILE *f) {
     fflush(f);
 }
 
+static int depth, splitd = -1, splitp = 1, splitr = 0;
+static long long splitc;
+
 static void dfs(int ti, int qused, int sused) {
+    if (depth == splitd && (splitc++ % splitp) != splitr) return;
     nodes++;
     if ((nodes & ((1 << 24) - 1)) == 0) {
         fprintf(stderr, "nodes=%lld found=%lld at ", nodes, found);
@@ -206,6 +212,7 @@ static void dfs(int ti, int qused, int sused) {
         break;
     }
     int q = bq, s = bs;
+    depth++;
     tab[q][s] = HALT;
     dfs(ti, qused, sused);
     int qmax = qused < m ? qused : m - 1;
@@ -217,6 +224,7 @@ static void dfs(int ti, int qused, int sused) {
                 dfs(ti, nq + 1 > qused ? nq + 1 : qused, w > sused ? w : sused);
             }
     tab[q][s] = UNDEF;
+    depth--;
 }
 
 int main(int argc, char **argv) {
@@ -226,6 +234,7 @@ int main(int argc, char **argv) {
     e_off = argc > 5 ? atoi(argv[5]) : 0;
     J = argc > 6 ? atoi(argv[6]) : 2;
     if (argc > 8) { C1 = atoll(argv[7]); C2 = atoll(argv[8]); }
+    if (getenv("SPLIT")) sscanf(getenv("SPLIT"), "%d,%d,%d", &splitd, &splitp, &splitr);
     prep();
     for (int q = 0; q < MAXQ; q++) for (int s = 0; s < MAXS; s++) tab[q][s] = UNDEF;
     int qused = 1, sused = 1;
