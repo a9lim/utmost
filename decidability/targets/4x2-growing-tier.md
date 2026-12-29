@@ -18,7 +18,7 @@ Marks: [ran], [hand], [read], [lean], [open], [dead].
 
 ## Collatz watch
 
-Nothing yet.
+Nothing Collatz-like: #39 is a token rewrite with an inert prefix; #24 and #22 have measures that fall on every exhaustive visit checked (length) or a lexicographic descent (#22 clean visits).
 
 ## 1. The fits checked exhaustively [ran]
 
@@ -157,3 +157,26 @@ the closed set with no further visit. So `hE` for #24 would follow from (i) the 
 length bound and (ii) that the shifted-block words `0 (00001)^j ...` settle, both open. A
 measure needs no prefix terms at all once those words are set aside, which is why one linear
 level in vmeasure's family nearly fits.
+
+## 5. #22 `1LA0LB_0LC---_1LA0RD_0RD1RC` [read]
+
+Not taken further here. The sampled fit fails from 12 cells (§1) and no level of its family
+exists from 15 (§3). term2's §9 of `4x2-termination.md` (on main) has the clean visit map in
+gaps, `[o1..oj, 1, a, r] -> [I(o1)..I(oj), a+3, r]`, `I(2k+1) = [3, 1^(k-1)]`, and the proof
+that no measure additive over gap values falls on it. One positional observation that may help
+whoever takes it: on a clean visit the far part is fixed in absolute cells and the first cell
+that changes, counted from the far end, is the 1 that closes the gap of 1, which becomes 0. So
+the tape read from the far end falls lexicographically at every clean visit; what is missing is
+well-foundedness (the frontier moves one cell right a visit, so the order is on words of growing
+length), and the non-clean visits, whose zigzag at an even gap has no closed form yet.
+
+## Where the lane stands
+
+- **#39 closed** in Lean (`GrowingBatch`, `Growing/G39.lean`): closed-form visit map (`ψ`, one
+  pass and one sweep), inert prefix `0 1 0`, measure `2 |Z| + bonus(first token)`. The sampled
+  fit held to 16 cells; the proof uses a hand measure of the same shape.
+- **#24 open**: the fit fails at 13 cells and no level of its family exists from 16; the
+  stripped length falls at every visit that isn't followed by settling (to 17 cells), but the
+  visit is a nested zigzag with no closed form yet (§4).
+- **#22 open**: as §5.
+- Nothing Collatz-like in any of the three.
