@@ -120,8 +120,9 @@ weight cannot see the budget.
 
 ### 5. The kind-2 round map, exactly, and where a rank has to pay [hand, ran]
 
-On `---0LB_1LB0LC_1LA0RD_1RD1RC` every left turn is `C[1] 0 0 1 Y` with
-the head on the leftmost cell of its stretch, and one round is:
+On `---0LB_1LB0LC_1LA0RD_1RD1RC` the left turns of the long runs traced are
+`C[1] 0 0 1 Y` with the head on the leftmost cell of its stretch (others,
+such as `C[1]0101` after an extension, occur too), and from there a round is:
 
 - `C1 -> 0RD` and `D0, D0, D1` turn `1001` into `0111` and enter `Y` in C.
 - The D/C sweep from C passes blocks `1 0^m 1` (writing `0 1^m 1`) and turns
