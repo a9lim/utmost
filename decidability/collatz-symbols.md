@@ -91,3 +91,8 @@ all empty [ran]:
 - gap core at `(2, 6)`: 0.64M–1.32M nodes each;
 - separator core (her `(2, 7)` halving: `A1 A3 B0 B1 B2 B3 B4`) at
   `(2, 6)`: 0.16M–0.39M nodes each.
+- Bounce-only seeds at `(2, 6)`, input `1^(n−1)` (the `x = v − 1` encoding,
+  where the empty block would halt): only `B0 → 1LA`, `B1 → 3RB`,
+  `B3 → 1LB` and the new gap `A3 → 0LB` fixed, the other eight entries
+  free: empty, 224M nodes (13 min). With a separator (`A3 → 4LB`,
+  `B4 → 1LA`) and seven free: empty, 25M nodes [ran].
