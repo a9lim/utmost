@@ -645,7 +645,17 @@ By group (`4x2-holes-groups.tsv`) they are N 12, AT 35, A 10 and T 7.
   `1LB---_0LC0LB_0RD1RA_1RC1RD`, now closed in `GrowingBatch` by a
   measure of the same shape, while #22 and #24 fail from 12–13-cell words
   with long blank runs, which 600 random runs missed, and no level of
-  that feature family exists for them from 15–16 cells on. Abstractions that turn the
+  that feature family exists for them from 15–16 cells on. #24
+  `1LB---_0RC0LD_1RB0LA_0LC0RC` has since been reduced by hand
+  ([`4x2-growing-tier.md`](../decidability/targets/4x2-growing-tier.md)
+  §6): every run is a walk of state `C` over the set of 1s, a step
+  potential `Σ 2^p + κ(q)·2^pos` falls at every step (so a walk confined
+  right of a fixed cell ends), and a visit with `d ≥ 1` shortens the
+  remaining word by at least 3. So `hE` follows from one claim (I'):
+  after a `d = 0` visit the next stretch stays at or right of the new
+  block end minus 5. It held on 45,000 random chains to 100 cells, but
+  sparseness of what that visit leaves isn't enough to prove it; it needs
+  the three nested excursions that produce it. Abstractions that turn the
   cells pushed onto a tail into plain counts have pumping cycles, so no
   measure of any shape exists on them; the macro lane is keeping that
   context.
