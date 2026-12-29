@@ -278,7 +278,7 @@ is the sign that a pattern closed set is worth building.
 ### Where the slice stands
 
 - 14 `noclosed` N holes: 3 in `BounceBatch` already; **10 of the other 11
-  rank with a frontier exempt** and join the `hE` group (right frontier: 7,
+  rank with a frontier exempt** and join the `hE` group (right frontier: 6,
   left: 3 of them with left alone, `1LB---_0RC0LD_1RB1RA_0LB0LC` only with
   both); `1LB---_1LC0RC_0RD0LA_0RC1RB` ranks with none (section 7).
 - No rank without an exemption, so no `NoclosedBatch`: on every machine
