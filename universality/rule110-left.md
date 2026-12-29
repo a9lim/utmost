@@ -151,3 +151,51 @@ of the 14 phases, gives a clean cap (nothing right-moving or stationary
 besides the stream itself). Junk made of `A`s can be cancelled by `B`s
 placed ahead of it; a stationary leftover cannot be left in place, because
 Cook's tape drifts left without bound and would reach it.
+
+## 2. Gadgets in the stream: eaters that divide and recede [ran]
+
+`probe.py`, `probe2.py` (glider-level pictures), `chain.py`, `gadget.py`,
+`stage.py`, `longrun.py`. A gadget is a chain of gliders inserted in the
+ether ahead of a front in state 3 or 4 (the front's exact eventual pattern
+to depth 700, continued by ether of matching phase). Glider words, found by
+`gliders.py` and now with Cook's widths, are in `r110.GLIDERS` (`C2 = 000`,
+`C1 = 0^9`, `C3 = 0^11`, `Ebar = 0^7`, `F = 0`, `B = 00000011`, … inserted
+into `ES`-phase ether). A gadget is called periodic when a window of ±80
+cells around it repeats exactly under a translation `(dt, dx)` in the
+stream's symmetry lattice, `a (3, 2) + b (32, −32)`, checked at two times.
+
+**Every stationary or slow glider becomes the same eater.**
+
+| front | gadget (any of) | period `(dt, dx)` | objects eaten per period | velocity | output per period |
+|---|---|---|---|---|---|
+| state 3 | `C1 C2 C3 D1 D2 E Ebar F` | `(213, −18)` | 3 (15 `A`s) | `−6/71 ≈ −0.0845` | one `A` (width 6), outputs 160 cells apart |
+| state 4 | `Bbar C1 C2 C3 D1 D2 E Ebar F G` | `(331, −46)` | 5 (25 `A`s) | `−0.139` | two width-12 objects, 96 cells apart, pairs 267 cells apart |
+
+Call them `E3` and `E5`. The placement does not matter (five distances,
+two states); `B` and `Bbar` (which annihilate `A`s) and `G` do not settle
+in 6000 steps. Width balance holds per period: `3·2 = 6` (`E3`),
+`5·2 ≡ 2·12` (`E5`). The first collision is forced, since an `A^n` and a
+`C2` collide in only one way (cross product of their `(A, B)` periods
+`(1, 0)` and `(1, 1)`), and the eater is then an attractor: "anything in the
+way" turns into it. So the stream can be eaten forever by a single `C2`, and
+the eater recedes from the computation, which matters because Cook's tape
+drifts left without bound (appended on the left, consumed on the right).
+
+**A second stage.** Fed by `E3`'s single `A`s, any `C` becomes an eater of
+period `(1689, −154)`: 8 `A`s in, one `A` out (1280 cells apart), velocity
+`−0.0912` (`E8`). It is *faster* than `E3`, so it catches it: run from 200
+cells apart, the two meet and both are destroyed by `t ≈ 25,000`, after which
+the stream flows freely. **[dead]** as a chain. Fed by `E5`'s pairs, a `C`
+(or `Ebar`) becomes an eater of period `(1450, −100)`: 4 `E5` periods (20
+stream objects, 100 `A`s) in, one width-12 object out (1067 cells apart),
+velocity `−0.069`, *slower* than `E5`, so the two separate (`F4`). A `D2`
+instead gives `(647, −102)`, one `A` per 2 periods, `−0.158`, faster than
+`E5`. So state 4 → `E5` → `F4` is a two-stage divider by 20 whose stages
+move apart, every stage a single `C2` in ether.
+
+The speed of an eater fed by objects `S` cells apart (fixed time) that
+pushes it `δ` cells left per object eaten is `v = −2δ / (3(S − δ))`
+**[hand]** (checks: `E8`, `δ = 19.25`, `S = 160`, gives `−0.0912`). So
+later stages, fed more sparsely, are slower, which is the order a chain
+needs (each stage at least as slow as the one to its left), except where a
+stage pushes much harder per object than the one before it (`E3` → `E8`).
