@@ -87,3 +87,60 @@ def probe_run(f, probe_x, T, hook=None):
         if hook:
             hook(f, t)
     return devs, last, first
+
+
+def identify_str(s, t, x_lo=0, lo=0, hi=None):
+    """Field.identify for a bare string s (cell p = s[p], absolute x = p +
+    x_lo) at time t: [(name, v, (a, b))] with v canonical."""
+    hi = len(s) if hi is None else hi
+    ds, _ = st.defects(s, lo, hi)
+    out = []
+    for a, b, pl, pr, w in ds:
+        core = s[a:b]
+        al = (a - pl) % 14
+        hit = None
+        for g in list(LIB.values()):
+            js = g.key.get((core, al, w))
+            if js:
+                j = js[0]
+                _, _, ra = g.phase[j]
+                v = (t - j, (a + x_lo) - ra)
+                hit = (g.name, canon(g, v), (a + x_lo, b + x_lo))
+                break
+        if hit is None:
+            g = st.auto_register(s, a, b, pl, pr)
+            if g is not None:
+                js = g.key.get((core, al, w))
+                if js:
+                    j = js[0]
+                    _, _, ra = g.phase[j]
+                    v = (t - j, (a + x_lo) - ra)
+                    hit = (g.name, canon(g, v), (a + x_lo, b + x_lo))
+        if hit is None:
+            hit = ('?w%d' % w, None, (a + x_lo, b + x_lo))
+        out.append(hit)
+    return out
+
+
+def a_gaps(ids):
+    """Classes k of the gaps between consecutive single A's in a list from
+    identify (left to right); None where the neighbours are not both A."""
+    ks = []
+    for (n1, v1, _), (n2, v2, _) in zip(ids, ids[1:]):
+        if n1 == 'A' and n2 == 'A':
+            ks.append(kclass((v2[0] - v1[0], v2[1] - v1[1])))
+        else:
+            ks.append(None)
+    return ks
+
+
+G_PAIRS = ({(0, b) for b in range(6)} |
+           {(1, 0), (1, 5), (2, 4), (2, 5), (3, 4), (3, 5), (4, 4), (4, 5),
+            (5, 0), (5, 1)})
+"""Gap-class pairs (gap 1, gap 2 of a turn) for which one turn of the C2
+loop absorbs its seven A's (turns.py table, the same at S = 70, 100, 170)."""
+
+
+def good_cyclic(p):
+    m = len(p)
+    return all((p[i], p[(i + 1) % m]) in G_PAIRS for i in range(m))
