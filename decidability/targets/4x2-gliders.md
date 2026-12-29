@@ -163,3 +163,35 @@ M7 shows nothing beyond its j family: the same random census (100 words of
 each length 40 to 400) finds only j = 1, 3, 5, 7, and front configurations
 `C:[0] 0^k 1111 (01)^a 0 111 0 1 0 1` or `... 111 (01)^a ...` (a <= 6,
 k <= 18) glide only at a = 0, k = 3. M3's census finds only its one glider.
+
+### 6. Exempt ranks over the glider sets: none found; the pullback that would give one [ran, hand]
+
+With 600 s on one thread (sweep, left frontier exempt) the search stops by
+itself after 277 s on both: M6 over the j-family set (2,108 patterns) 454
+left after 15 levels, M7 (1,861 patterns) 444 after 21. Over evtc's two
+patterns the same search ranks both in seconds, so the finer classes defeat
+the search, not the rank. A certificate for the reduction with the glider
+set as N can be built without a search [hand]: take the product of evtc's
+side automata with the glider set's, pull evtc's levels back along the first
+projection, mark a product class if either factor is marked, and exempt the
+product classes over evtc's exempt classes that the glider set leaves
+unmarked. Every product transition projects to an evtc transition, which
+falls, is exempt, or starts in evtc's set; so `Rank.check` and `A.check`
+pass, and `hE` is then about frontier configurations outside the glider set.
+Not built: it only pays once someone has `hE`.
+
+`utmost rank --closed @FILE` (one pattern a line) is new in this branch, for
+unions past the command line's length; `rk.sh` uses it.
+
+### 7. M4 as a recursion: validated, and its growth [ran]
+
+`m4rec.py` is §6 of `4x2-scounters.md` written out (`A`, `B`, `psi`), with
+`E` for the far-blank escape and `G` for a call deeper than 4,000 (the
+glider): equal to the machine on all 4,095 words to 12 cells (state and
+output). Over no-`000` words (last cell 1) to 20 cells, visits that come
+back grow the tape by 0, 1, 2, 3 or 4 cells, 4 first at 13 cells
+(`1100110111011 -> C:11111110011110011`, near cell first) and 3 only from
+18 (1 to 5 words of 100,000). Outputs that grew end in blocks `1001`,
+`10011` (`A(111) = B:11001`, `A(0111) = C:111001`): the far end of a
+grown visit is a glider's body that came back. Visits that never end: 1,833
+of 63,123 at 18 cells are the glider (`G`), 5,215 the escape.

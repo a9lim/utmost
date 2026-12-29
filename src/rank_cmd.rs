@@ -478,7 +478,21 @@ pub fn run(args: &[String]) -> Result<(), String> {
             "--lean-root" => lean_root = Some(val.clone()),
             "--exempt" => exempt.push(val.clone()),
             "--refine" => refine.push(val.clone()),
-            "--closed" => closed.push(val.clone()),
+            // `--closed @FILE` reads one pattern a line (blank lines and `#` comments
+            // skipped), for unions too long for the command line.
+            "--closed" => match val.strip_prefix('@') {
+                Some(path) => {
+                    let text =
+                        std::fs::read_to_string(path).map_err(|e| format!("{path}: {e}"))?;
+                    closed.extend(
+                        text.lines()
+                            .map(str::trim)
+                            .filter(|l| !l.is_empty() && !l.starts_with('#'))
+                            .map(String::from),
+                    );
+                }
+                None => closed.push(val.clone()),
+            },
             "--time-limit" => {
                 time_limit = Some(
                     val.parse::<f64>()
