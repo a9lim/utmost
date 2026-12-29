@@ -477,10 +477,13 @@ a halt would need one more entry.
   - `T12a`, with 12 states and 23 instructions + halt, runs a new queue CQ.
     CQ's read integrates and it pushes like a fair coin, so it is very
     probably not universal.
-  - A reader that exits without `0 0` would free `F` only with eight
-    entries, and none of four states exists under the bare walk (all
-    right-moving tables, and one or two left moves, searched to the end);
-    the cheapest is nine ([`12x2-reader.md`](../universality/12x2-reader.md)).
+  - A reader that exits without `0 0` frees `F` only if the marker's
+    double zero goes too, and that costs an entry on every layout tried. So
+    the reader would need eight entries. None of four states exists under
+    the bare walk (all right-moving tables, and one or two left moves,
+    searched to the end); the cheapest clean reader has nine, which brings
+    twelve states to 25 entries before the marker
+    ([`12x2-reader.md`](../universality/12x2-reader.md)).
 - **`(2, 12)`** ([`grill/recut-2x12.md`](../universality/grill/recut-2x12.md),
   [`2x12-parity.md`](../universality/2x12-parity.md)).
   - Grill Tag recuts come up one symbol short.
