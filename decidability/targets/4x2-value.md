@@ -15,9 +15,20 @@ bouncer `1LB---_0RC0LD_0RD1RC_1LA0LB`.
 Marks: [ran] measured, [hand] by inspection or argument, [lean] in Lean,
 [open], [dead]. Probes in `../docket4x2/value/`.
 
+## Where it stands
+
+No side closed, no Lean module, no batch. Value can't lead a measure (it
+reads extent first); weights can lead one on the real calls of six sides
+with per-state offsets, but the table's per-key bounds pump, and an integer
+program over ExtentLex's whole V' check (`value/lpv.py`) shows that no
+weights, even with a free potential per key, pass on any of the 18 targets
+at K <= 5 on the tail DFA or its product with the near cell (section 6).
+What's missing is a joint bound on consecutive sub-visits (section 7).
+
 ## Collatz watch
 
-(nothing yet)
+Nothing Collatz-like on any of the 18 sides: each is a counter, a counter
+loop or a translated cycler in the probes here.
 
 ## Log
 
@@ -170,3 +181,81 @@ coming back `D` with +1 and then `B` on what `D` left coming back `C` with
 15 cells, when `D` comes back `D` with +1, `B` on its output never comes back
 `C` with more than -2 (`value/` scratch, the joint table). Bounds by state
 pair (no table) are coarser than per-key ones and fail on the same sum.
+
+### 6. Weights by integer program over the table (`value/lpv.py`) [ran]
+
+With K and the classes fixed, the table's outcomes do not depend on the
+weights; the bounds, the edges' signs and the second stratum do, and all of
+it is linear once the choices (an edge's weight falls, or it is kept and
+the second stratum or `ext * B + pot` pays) are binaries. `value/lpv.py`
+writes ExtentLex's whole V' check as a MILP: integer weights `0..6` per
+(class, symbol); a bound per table outcome at least every derivation
+(`hw + sum of sub-visit bounds + cut`, blank keys exact); per node of each
+key's cell process the weight of the word below against the key's; per
+same-component call edge a binary for "falls" and one for "second stratum
+falls", with big-M rows for `ext * B + pot`. A feasible point is a
+post-fixpoint, so lexcert's least fixpoint is no larger and passes; an
+infeasible one means no weights on those classes pass V' at that K (the
+walk is not in the program, lexcert rechecks it). On the 14 DFA3 rows of
+`4x2-lex-pass.tsv` it finds weights on every one and lexcert passes them
+(a first version had self-loop rows collapse, `{psi_k: 1, psi_k: -1}`).
+
+Run over the 18 target sides (`value/lpv-run1.tsv`): DFA3 and the side's
+tail DFA, K = 3 and 5, sim 0 and K, integer weights 0..6. Every run is
+infeasible, except where the table itself fails first (side 3 at K = 3 on
+its tail DFA, and the bouncer's R side everywhere: "visit cell graph has a
+cycle", the counter loop of section 4). So no weight on those classes passes
+ExtentLex's V' at K = 3 or 5 on any target.
+
+Two relaxations, to see what blocks it:
+
+- **A per-state offset is what the real-edge fits of section 5 lean on.**
+  `lpw.py` with the offsets `c_q` pinned to 0 (`NOC=1`): side 3 (1-grams,
+  14 cells), side 4 (2-grams, 14), side 1 and side 2 (3-grams, 12) have no
+  fit at all; only M2 (`00:1 01:1 11:1`, which is the length, with strata
+  `B1 C1 D0`) and side 8 still fit. ExtentLex has strata but no offset inside
+  a stratum, so four of the six real-edge fits are out of its reach before
+  any pumping.
+- **Offsets per key and real weights don't rescue the table.** `lpv.py`
+  with `OFF=k` (an arbitrary constant per full key added to the weight, a
+  potential at the weight level) and `WCONT=1` (real weights, any scale):
+  still infeasible on side 3 (K = 5, tail DFA) and M2 (K = 3 and 5). With
+  the edges' rows given slack, M2's least-slack point puts all the weight on
+  the far end's `1` and misses one edge by 1 (`B` on `010|1` through `C`
+  coming back `C` with no growth into `B` on `000|1`), so the program is
+  short of a whole unit, not an epsilon. The weight bounds alone (no measure
+  rows) are finite for some nonzero weights on both, so it is the call
+  cycles, not the bounds by themselves, that no weight pays for.
+
+The relaxed program over all 18 targets (`value/lpv-run2.tsv`: `OFF=k`,
+`WCONT=1`, the tail DFA and the tail DFA times the near cell of the rest,
+K = 3 and 5, sim K): all 72 runs infeasible or stopped by the table. So on
+these classes no weight-first measure passes V', even one with a free
+potential per key at the weight level. [dead] for weight-first ExtentLex on
+these sides at K <= 5.
+
+### 7. Where this leaves the value idea [hand]
+
+- **Value can't be the first component.** Any numeration whose order is by
+  value reads extent first (section 1), and every target has edges into a
+  longer child.
+- **Weights can be first on real calls, with per-state offsets**, for six
+  sides (section 5); on the other twelve, no k <= 3 weight fits even the
+  real calls.
+- **The abstraction loses the fit.** The table's per-key bounds are worst
+  cases over a class, a later sub-visit's bound doesn't see what the earlier
+  one left, and the sum pumps (section 5, side 3's joint table). Section 6
+  shows this is not a matter of finding the weights: on the tail DFA and
+  its product with the near cell, at K = 3 and 5, no weights and no per-key
+  potential pass.
+- **What would be needed** is a bound on consecutive sub-visits jointly: a
+  table entry for the pair "first sub-visit's outcome, then the second
+  one's", or classes refined by a sub-visit's outcome so that its output's
+  class already bounds the next. Side 3 is the test case: when `D` comes back
+  `D` with one more 1, `B` on its output comes back `C` with at least one 1
+  fewer on every tail to 15 cells (section 5), and that is exactly the
+  correlation a refined class would have to carry. Not built.
+- **The bouncer** stays as section 4 has it: its R side is the counter loop
+  (the table fails on a visit cell-graph cycle at every K and class tried),
+  and the whole machine needs the L side, where value misses 68 edges at 13
+  cells.

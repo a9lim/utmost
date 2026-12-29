@@ -8,7 +8,7 @@ Edges into a lower stratum are free; every assignment of strata is tried (best f
 Reports, per strata, whether an LP solution exists and, if not, how few edges a solution of
 the LP with slack misses.
 """
-import sys, itertools, collections
+import sys, os, itertools, collections
 import numpy as np
 from scipy.optimize import linprog
 from cg import Side, S, wstr
@@ -56,7 +56,8 @@ def solve(st):
         b.append(-need)
     if not A:
         return np.zeros(nv)
-    bounds = [(0, 1e4)] * len(grams) + [(-1e4, 1e4)] * len(L)
+    cb = 0 if os.environ.get("NOC") else 1e4
+    bounds = [(0, 1e4)] * len(grams) + [(-cb, cb)] * len(L)
     r = linprog(np.ones(nv), A_ub=np.array(A, dtype=float), b_ub=np.array(b, dtype=float), bounds=bounds, method='highs')
     return r.x if r.status == 0 else None
 
