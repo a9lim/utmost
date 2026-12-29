@@ -283,9 +283,17 @@ By group (`4x2-holes-groups.tsv`) they are N 32, AT 39, A 14 and T 11.
     - Its tape falls lexicographically at every bounce, so a visit ends iff
       its growth is bounded.
     - The nesting is one chain, along which growth adds.
-    - The chain shrinks if each inner call grows by at most 3, and a step
-      of 2 or more is followed by a pair summing to at most 3. That holds on
-      every word to 16 cells and on random words to 120, but is unproved.
+    - The visit closes up as one recursion `F(x) = β(00x)` whose only nested
+      case is `F(00x) = (D, 00 F(u))` when `F(x) = (A, 10u)`. M2 is decided
+      once `F` terminates on every word.
+    - `F` terminates on every word to 32 cells (every visit to 34 cells
+      ends, on jobe). The pair condition that strong induction on length
+      needed is false: a 142-cell word grows by 2 in one chain step.
+    - Either of two conjectures would close it. C1: a visit never writes
+      past its far end by more than 1 + its number of 1-runs (exhaustive to
+      34 cells). C2: depth is at most half the length (to 18 cells, and a
+      search to 160). Every linear measure in counts of width ≤ 3 is ruled
+      out by exact certificates.
   - M1 and M3 to M7 ([`4x2-scounters.md`](../decidability/targets/4x2-scounters.md)):
     - On all six, each round falls lexicographically: every transition that
       turns the head back deeper writes 1→0. The right side uses up one
