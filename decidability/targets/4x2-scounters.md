@@ -273,3 +273,37 @@ measure here at all.
 
 So of the six only M1 and M5 had no never-ending left visit in any probe;
 M3, M4, M6 and M7 have gliders.
+
+### 7. M5's `D` on S-ranks, and random long words on all six [ran]
+
+`m5zeck.py R0 R1` prints `D` as a map on S-ranks (rank of the argument among
+no-`00` words, near end least significant), with each rank in Zeckendorf
+digits. Over every rank to 30,000, write the rank's Zeckendorf form as
+`... 1 0^g 1 0^k`:
+
+- `k = 0`: always `B`, rank `+1` (the S-successor).
+- `k = 1`: always `C`, `+4`.
+- `k >= 5`: always `B +19` (k odd) or `C +12` (k even).
+- `k = 2, 3, 4` with `g >= 4` (or 5 for `k = 4`): one outcome per parity of
+  `g` (`k = 2`: `B +49` / `B +52`; `k = 3`: `C +82` / `B +53`; `k = 4`:
+  `C +229` / `C +216`).
+- `k = 2, 3, 4` with `g <= 3` (or 4): halts, or large irregular jumps. These are
+  the nested calls, and all the difficulty is here.
+
+So `D` is a constant shift of rank except on a thin set of rank patterns.
+That is a clean statement to aim an exact semantics at, but I didn't find a
+measure that falls through the irregular cases.
+
+`rndvis.c SPEC n0 n1 samples lang seed bias`: random no-`00` words of 40 to
+400 cells, 75 percent 1s, each left-entry state.
+
+| machine | visits | halt | return | non-ending | most growth | slowest (steps) |
+|---|---|---|---|---|---|---|
+| M1 | 90,000 | 19,973 | 70,027 | 0 | 8 | 8,997 |
+| M3 | 90,000 | 7,811 | 82,160 | 29 | 7 | 6,736 |
+| M4 | 60,000 | 0 | 35,279 | 24,721 | 4 | 5,344 |
+| M6 | 90,000 | 9,449 | 80,478 | 73 | 14 | 63,352 |
+| M7 | 90,000 | 8,757 | 81,195 | 48 | 11 | 32,024 |
+
+M4's non-ending count is mostly escapes; M3, M6 and M7's are gliders. M1 and
+M5 again show none.
