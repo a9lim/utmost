@@ -95,3 +95,12 @@ so `classR (1 0^(3j+2) 1 0^k) = dR 4 1 = 8`; both are marked for `C` on a blank 
 Left class 0 is the blank half-tape alone (`dL` takes 0 only at `(0, 0)`). The exempt classes
 are left class 0, head 0, every state and right class: `A` there halts, `B` writes a 1 and steps
 left onto a `C` frontier, `D` halts in four steps (`D B C A`).
+
+**S1 closed in Lean** [lean]. `lean/Decidability/M4N2/Seas/S1.lean` (575 lines): the
+certificate above unchanged (`../docket4x2/seas/emit.py S1 --check` compares), then `hE` by
+the frontier map: the moves as `run` equations by `rfl` (`run_right`, `run_left`, the two ends
+of the left sweep), `prop` and `sweep` by induction, the three bounce residues, `caseA`,
+`travel` by induction on the gap, the cycler and bouncer classes by the automaton's zero orbit,
+and `frontier` by induction on the 1s after the first cell. `SeasBatch`: 17 jobs, 3.3 s,
+1.08 GB; `#print axioms Decidability.M4N2.Seas.S1.decided`: `[propext, Quot.sound]`. Row in
+`../data/4x2-seas-proved.tsv`. `omega` and `simp only` throughout, no `grind`.
