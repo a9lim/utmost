@@ -407,3 +407,28 @@ left. And `dv` lowers the word lexicographically (left-aligned, `1 > 0`) at ever
 doesn't reach the edge: the leftmost cell it changes is the left `1` of its leftmost turn, which
 becomes 0 (41,427 stripped steps, every word to 16 cells, all strict). With bounded length that
 would end every chain; the cycler family is exactly where the length grows.
+
+**The frontier map is two short recursions** [hand; ran, every word to 14 cells and 5,000 random
+words to 80 cells, 101s included, 0 mismatches: `at2/fg.py` against `fm.py`]. The sweep has no
+special frontier event: `D` on `0 0` writes `0 1` and puts `A` to its left whether the `0 0` is
+written or blank, so a frontier visit is just the walk entering the word from the right with
+`0 1` beyond it. Follow the walk entering a word `V` from the right (A on its last cell) until the
+head first steps past `V`'s right end; it does so in `D` or in `B`, and nothing to the right is
+read before then. That *arrival* is a function of `V` alone (`at2/spec.py`, `Arr`), and a `B`
+arrival onto a `0` sends `A` back into `V` one cell further left with one more `1` behind it. Writing
+`G(W)` for the content at the (always `D`) arrival of `W 0`, everything collapses to
+(tape order; `E` = the head reaches cell -1, `H` = halt, both absorbing):
+
+    F(W 0)   = G(W) 00        G(W 0)   = G(W) 1
+    F(W 11)  = G(W) 001       G(W 11)  = W 000
+    F(Y 001) = F(F(Y)) 1      G(Y 001) = F(Y) 00
+    F(Y 101) = G(Y 101) = H   F, G of ε, 1, 01 = E
+
+`|F(w)| = |w| + 2`, `|G(w)| = |w| + 1`, so the nested call `F(F(Y))` is on a word shorter than
+`Y 001` and both are total by length. All the earlier local rules are instances. Every recursive
+call is on a prefix starting at cell 0, so the left context is always blank and no floor reduction
+is needed: words with `1 0 1` are covered directly (`H` comes out of the recursion). Each case is a
+fixed handful of machine steps with the right half-tape untouched, which makes the Lean bridge a
+dozen short lemmas, each `rch_run k` with abstract tails. The tails also close by the rules:
+`F(v T) = F(v) T`, `F(v g_5) = F(v) g_0`, `F(v g_k) = v g_{k+1} T^e` for `k < 5`. What remains is
+(**) restated: every `F`-orbit reaches `E`, `H` or `Σ* CF_j (T|g_0..g_5)*`.
