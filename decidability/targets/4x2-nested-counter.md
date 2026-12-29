@@ -123,6 +123,27 @@ termination argument.
   visits. Behind it the tape is a tail of `1 0^5` blocks. (A lex drop alone proves nothing: the
   word grows by a cell per visit, and the A member drops lexicographically too.)
 
+- **Hankel ranks** (`nested2/hankel.py`, `hankel_at.py`) [ran]. For the A member, the halting
+  indicator of a word has Hankel rank 4 at every size tried (prefixes and suffixes up to 7 cells):
+  which words halt is a small regular set. The count of D visits (to halt or closed) has rank 8,
+  12, 19, 26 for words up to 8, 10, 12, 14 cells, still growing, so it is not a small weighted
+  automaton; the same for AT1 (5, 8, 12, 18) and AT2 (5, 8, 13, 21). No exact rational potential.
+- **Counts from `1^n 00`** [ran]: AT1 3, 3, 7, 7, 13, 13, 15, 15, 19, … (+12 per 6 cells, so about
+  2n); AT2 2, 2, 3, 3, 6, 6, 12, 12, 18, 18, 36, 36, 72, 72, 108, …: ratios 2, 2, 3/2 repeating,
+  about `6^{n/6}`. AT2 from `1^n 00` keeps a log `(1 0^4)*` on the right and moves its head part
+  through `X 1^r → X 1^{r-2} 0^3 1 → X 1^{r-2} 0^7 1 → X 1^{r-2} 0^3 1^4` (+ a log block), with
+  `X 1^r 0^10 1 → X 1^{r-2} 0^3 1^7`: a counter whose digits cycle through three phases.
+- **A record argument for the A member** [hand]. In tape order the rule only changes cells from
+  the first `1` of the chosen `1 1` on, and changes that cell from 1 to 0. So the turn position can
+  reach a new minimum at most `|w|/2 + 1` times, and between two such records the run is the run of
+  the suffix after the `0 0 0` alone (until its walk leaves its left end, which in the full word is
+  when the walk enters `0 0 0` and goes on into `v`). That suffix is `g(y) 1`: a word whose gaps
+  are all exactly two cells. So every word terminates if every such *gap-2 word* does. The
+  sub-words a gap-2 word's records hand down are gap-2 again but not smaller in any simple sense:
+  `[2, 2, 2]` (runs) hands down `[1]`, `[4, 1]`, `[10, 1, 1, 1]`, and `[4, 4]` hands down
+  `[2, 2, 5, 1, …]`, with more runs of 2 or more than it had (`nested2/word.py`, the rule on
+  binary words, checked against `enc.py` on 3,000 words).
+
 ## 5. The A member in Lean, up to the rule [lean]
 
 `lean/Decidability/M4N2/Counters/Nested.lean` (Lake target `NestedBatch`, about 1.3 s; axioms
