@@ -572,11 +572,25 @@ Logs: [`decidability/targets/4x2-structure.md`](../decidability/targets/4x2-stru
   visits at any K, so they need a measure on content; 10 fit, where a table
   that knows the first sub-visit's output could still work. Both sides read
   by hand are counters (one in the binary numbers with no `00`).
+- **Nested repeats** ([`4x2-repeat.md`](../decidability/targets/4x2-repeat.md)):
+  `lean/Utmost/ExtentRep.lean` lets a call only not raise the measure and
+  stops at a nested repeat of (state, word), which never returns; it takes
+  `---0LB_1LC0LC_1LA0RD_1RD1RC` R and `1LB---_0LC0LA_1LA0RD_1RC0RC` R
+  (`docket4x2/repcert.py`, `data/4x2-rep-proved.tsv`, `lake build
+  ExtentRepBatch`; `propext`, `Quot.sound`): **109** once folded in (N 43,
+  AT 40, A 15, T 11). Rerun over the 111 on both sides, it passes nothing
+  else, so the strictness was never what blocked another side. A table
+  that follows the first sub-visit's output can't be had by keying on its
+  outcome (that is more exact cells, K by another name), and a Nerode table
+  of visit behaviour never closes to 22 cells; what it needs is a
+  two-segment abstract word (a class for the region the first visit
+  touched, a cut, the class of the untouched deep part), a new family whose
+  targets are the ten category-d sides whose real visits fit a measure.
 - **Next steps:**
-  1. Settle the holes (282 in the class theorem, 111 once the 171 of the
+  1. Settle the holes (282 in the class theorem, 109 once the 173 of the
      refine, counted-run, tail, growth, escape, everywhere, sweep, counter,
-     tail-c, span, defect and walk-A batches and the three restored-search
-     ranks are folded in): the rounds and the bouncers
+     tail-c, span, defect, walk-A and repeat batches and the three
+     restored-search ranks are folded in): the rounds and the bouncers
      whose walk step converts a whole run (a top-run component, a
      shift-rule family), hidden gliders, the sides whose visits never end,
      and the holes in neither group.

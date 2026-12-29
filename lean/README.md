@@ -71,6 +71,16 @@ non-default targets in `lakefile.toml`.
   `decidability/docket4x2/walkcert.py` (`Walk.decided`, samples in
   `Decidability/WalkSamples.lean`, all 969 machines of
   `decidability/data/4x2-walk-pass.tsv` in the target `WalkBatch`).
+- `ExtentRep.lean` — `Extent` with calls that need only not raise the
+  measure (`≤` for `<`, with `0 < B`), stopped at a nested repeat: the
+  induction carries the (state, word) pairs of the open visits above at the
+  same measure, and a visit either ends as the table says or meets one of
+  them, which never returns. The decider is `Extent`'s stop test plus a
+  nested-repeat check over as many steps as there are cells on the head's
+  right (a repeat found in k steps goes one cell deeper every k). Every
+  `Extent` certificate passes it. Imports only `Utmost.Extent`, outside the
+  `Utmost` root; certificates from `decidability/docket4x2/repcert.py`, in
+  the target `ExtentRepBatch`.
 - `Span.lean` — the span family, a bound on space in place of a bound on
   time: side automata read each half-tape from its far end, every cell
   weighs at least 1 (a blank with nothing beyond it 0), each class adds a
