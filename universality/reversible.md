@@ -288,10 +288,13 @@ safe packet whose emission differs between two shifts.
   passes 150 times of 150; the same rows started off the coset halt 150 of
   150; random rows in the coset halt 138 of 150. So the coset is real in the
   full dynamics, and the carry is a working phase signal.
-- At `P = 6, σ = 20` the hits that have an entry `1` (`1 3 6 2 2 6`,
-  `1 5 4 2 4 4`, …: seven of the 22) have at most 3 safe packets (three
-  groups, entries `≤ 5`) and no writer pair. The hits with writers all have
-  every entry `≥ 2`.
+- The 22 hits at `P = 6, σ = 20` (entries `≤ 7`) have no writer pair among
+  three-group packets (entries `≤ 5`): on `2 4 4 3 3 4` and `2 4 2 4 4 4`
+  every safe packet is transparent (the same `δ` at both shifts, and the
+  same `Σ a` on all of them, a vacuum again), and the seven with an entry
+  `1` (`1 3 6 2 2 6`, `1 5 4 2 4 4`, …) have at most 3 safe packets. The
+  writers found are on the `P = 3` programs with every entry `≥ 2` and
+  their doubled forms.
 
 **Why: the immortal sector [hand].** Say every entry is `≥ 2`.
 
