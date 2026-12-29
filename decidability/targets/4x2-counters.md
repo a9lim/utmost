@@ -249,6 +249,13 @@ and pigeonhole of `Margin` would be a family that takes them; there is no
 such module yet, and the guess that a small one exists for these two is
 unchecked.
 
+`---1LB_0LC0LB_1LA0RD_1RC1RD` (one of the 41, group AT) is the docket's
+CounterC (`4x2-docket.md`, `lean/Decidability/M4N2/Docket/CounterC.lean`:
+reduced in Lean to its frontier, the frontier open). Its rules work on
+runs of 1s, so run-length digits were tried as well (`1*0`, `01*`, `1+0`,
+`01+`, `0*1`, `10*`, `11|0`, `1|00`, `1.`, `.1`, all five placements; 46
+tries, 15 s each): no rank.
+
 **The other two sources, and the rest, on jobe** [ran]
 (`~/scratch/counters`; jobe's `~/Work/utmost` at `e59f11b` has no
 `--refine` in `utmost rank`, so the sweeps run this branch's `src/` built
