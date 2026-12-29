@@ -1,0 +1,489 @@
+P0    B                              keep-x:Aw12 | keep-x:Aw12
+P1    Bw2                            dead:G1 F A~w4#9 | dead:G1 F A~w4#9
+P2    Bw10                           keep-x:A A | keep-x:A A
+P3    Bbar                           unsettled-dead:- | unsettled-dead:- | unsettled-dead:- | unsettled-dead:- | unsettled-dead:- | unsettled-dead:-
+P4 error instances overlap at t0: (169, 169) (177, 177)
+P5    B B@0,22                       keep-x:A | dead:G1 C2
+P6    B B@0,36                       keep-x:A | keep-x:A
+P7    B B@0,50                       keep-x:A | keep-x:A
+P8 error instances overlap at t0: (168, 168) (173, 173)
+P9    B B@1,18                       dead:G1 C2 | keep-x:A
+P10   B B@1,32                       keep-x:A | keep-x:A
+P11   B B@1,46                       keep-x:A | keep-x:A
+P12   B B@2,14                       keep-x:A | dead:-
+P13   B B@2,28                       keep-x:A | keep-x:A
+P14   B B@2,42                       keep-x:A | keep-x:A
+P15   B B@2,56                       keep-x:A | keep-x:A
+P16 error instances overlap at t0: (168, 168) (179, 179)
+P17   B B@3,24                       keep-x:A | keep-x:A
+P18   B B@3,38                       keep-x:A | keep-x:A
+P19   B B@3,52                       keep-x:A | keep-x:A
+P20 error instances overlap at t0: (169, 169) (174, 176)
+P21   B Bw2@0,8                      dead:G1 C3 | dead:F A
+P22   B Bw2@0,22                     keep-x:- | keep-x:-
+P23   B Bw2@0,36                     keep-x:- | keep-x:-
+P24   B Bw2@1,4                      dead:F A | dead:C1
+P25   B Bw2@1,18                     keep-x:- | dead:C2
+P26   B Bw2@1,32                     keep-x:- | keep-x:-
+P27   B Bw2@1,46                     keep-x:- | keep-x:-
+P28 error instances overlap at t0: (169, 169) (180, 182)
+P29   B Bw2@2,14                     dead:C2 | dead:C2
+P30   B Bw2@2,28                     keep-x:- | keep-x:-
+P31   B Bw2@2,42                     keep-x:- | keep-x:-
+P32 error instances overlap at t0: (168, 168) (176, 178)
+P33   B Bw2@3,10                     dead:C2 | dead:G1 C3
+P34   B Bw2@3,24                     keep-x:- | keep-x:-
+P35   B Bw2@3,38                     keep-x:- | keep-x:-
+P36 error instances overlap at t0: (169, 169) (180, 189)
+P37   B Bw10@0,22                    dead:D1 | dead:D1
+P38   B Bw10@0,36                    keep-x:Aw12 | keep-x:Aw12
+P39   B Bw10@0,50                    keep-x:Aw12 | keep-x:Aw12
+P40 error instances overlap at t0: (168, 168) (176, 185)
+P41   B Bw10@1,18                    dead:D1 | dead:G1 D2
+P42   B Bw10@1,32                    keep-x:Aw12 | keep-x:Aw12
+P43   B Bw10@1,46                    keep-x:Aw12 | keep-x:Aw12
+P44 error instances overlap at t0: (169, 169) (172, 181)
+P45   B Bw10@2,14                    dead:G1 D2 | dead:F
+P46   B Bw10@2,28                    keep-x:Aw12 | keep-x:Aw12
+P47   B Bw10@2,42                    keep-x:Aw12 | keep-x:Aw12
+P48   B Bw10@3,10                    dead:F | dead:F
+P49   B Bw10@3,24                    keep-x:Aw12 | dead:D1
+P50   B Bw10@3,38                    keep-x:Aw12 | keep-x:Aw12
+P51   B Bw10@3,52                    keep-x:Aw12 | keep-x:Aw12
+P52 error instances overlap at t0: (169, 169) (177, 188)
+P53   B Bbar@0,22                    dead:D2 A~w10#11 | keep:Aw4 A A | dead:D2 A~w10#11 | keep:Aw4 A A | dead:D2 A~w10#11 | keep:Aw4 A A
+P54   B Bbar@0,36                    dead:G1 F A~w4#9 | dead:G1 F A~w4#9 | dead:G1 F A~w4#9 | dead:G1 F A~w4#9 | dead:G1 F A~w4#9 | dead:G1 F A~w4#9
+P55   B Bbar@0,50                    dead:G1 F A~w4#9 | dead:G1 F A~w4#9 | dead:G1 F A~w4#9 | dead:G1 F A~w4#9 | dead:G1 F A~w4#9 | dead:G1 F A~w4#9
+P56 error instances overlap at t0: (168, 168) (173, 184)
+P57   B Bbar@1,18                    keep:Aw4 A A | dead:F | keep:Aw4 A A | dead:F | keep:Aw4 A A | dead:F
+P58   B Bbar@1,32                    dead:G1 F A~w4#9 | dead:G1 F A~w4#9 | dead:G1 F A~w4#9 | dead:G1 F A~w4#9 | dead:G1 F A~w4#9 | dead:G1 F A~w4#9
+P59   B Bbar@1,46                    dead:G1 F A~w4#9 | dead:G1 F A~w4#9 | dead:G1 F A~w4#9 | dead:G1 F A~w4#9 | dead:G1 F A~w4#9 | dead:G1 F A~w4#9
+P60   B Bbar@2,14                    dead:F | dead:F C2 | dead:F | dead:F C2 | dead:F | dead:F C2
+P61   B Bbar@2,28                    dead:G1 F A~w4#9 | dead:D2 A~w10#11 | dead:G1 F A~w4#9 | dead:D2 A~w10#11 | dead:G1 F A~w4#9 | dead:D2 A~w10#11
+P62   B Bbar@2,42                    dead:G1 F A~w4#9 | dead:G1 F A~w4#9 | dead:G1 F A~w4#9 | dead:G1 F A~w4#9 | dead:G1 F A~w4#9 | dead:G1 F A~w4#9
+P63   B Bbar@2,56                    dead:G1 F A~w4#9 | dead:G1 F A~w4#9 | dead:G1 F A~w4#9 | dead:G1 F A~w4#9 | dead:G1 F A~w4#9 | dead:G1 F A~w4#9
+P64 error instances overlap at t0: (168, 168) (179, 190)
+P65   B Bbar@3,24                    dead:D2 A~w10#11 | dead:D2 A~w10#11 | dead:D2 A~w10#11 | dead:D2 A~w10#11 | dead:D2 A~w10#11 | dead:D2 A~w10#11
+P66   B Bbar@3,38                    dead:G1 F A~w4#9 | dead:G1 F A~w4#9 | dead:G1 F A~w4#9 | dead:G1 F A~w4#9 | dead:G1 F A~w4#9 | dead:G1 F A~w4#9
+P67   B Bbar@3,52                    dead:G1 F A~w4#9 | dead:G1 F A~w4#9 | dead:G1 F A~w4#9 | dead:G1 F A~w4#9 | dead:G1 F A~w4#9 | dead:G1 F A~w4#9
+P68   Bw2 B@0,30                     keep:G1 A | keep:G1 A
+P69   Bw2 B@0,44                     dead:G1 F A~w12#13 | dead:G1 F A~w12#13
+P70   Bw2 B@0,58                     dead:G1 F A~w12#13 | dead:G1 F A~w12#13
+P71   Bw2 B@0,72                     dead:G1 F A~w12#13 | dead:G1 F A~w12#13
+P72 error instances overlap at t0: (179, 183) (195, 195)
+P73   Bw2 B@1,40                     dead:G1 F A~w12#13 | dead:G1 F A~w12#13
+P74   Bw2 B@1,54                     dead:G1 F A~w12#13 | dead:G1 F A~w12#13
+P75   Bw2 B@1,68                     dead:G1 F A~w12#13 | dead:G1 F A~w12#13
+P76 error instances overlap at t0: (178, 183) (191, 191)
+P77   Bw2 B@2,36                     dead:G1 F A~w12#13 | dead:G1 F A~w12#13
+P78   Bw2 B@2,50                     dead:G1 F A~w12#13 | dead:G1 F A~w12#13
+P79   Bw2 B@2,64                     dead:G1 F A~w12#13 | dead:G1 F A~w12#13
+P80 error instances overlap at t0: (179, 180) (187, 187)
+P81   Bw2 B@3,32                     keep:G1 A | dead:G1 F A~w12#13
+P82   Bw2 B@3,46                     dead:G1 F A~w12#13 | dead:G1 F A~w12#13
+P83   Bw2 B@3,60                     dead:G1 F A~w12#13 | dead:G1 F A~w12#13
+P84 error instances overlap at t0: (179, 183) (195, 199)
+P85   Bw2 Bw2@0,30                   dead:G1 F A | dead:G1 F A
+P86   Bw2 Bw2@0,44                   dead:G1 F A | dead:G1 F A
+P87   Bw2 Bw2@0,58                   dead:G1 F A | dead:G1 F A
+P88 error instances overlap at t0: (179, 183) (192, 194)
+P89   Bw2 Bw2@1,26                   dead:G1 F A | dead:G1 F A
+P90   Bw2 Bw2@1,40                   dead:G1 F A | dead:G1 F A
+P91   Bw2 Bw2@1,54                   dead:G1 F A | dead:G1 F A
+P92 error instances overlap at t0: (178, 183) (188, 190)
+P93   Bw2 Bw2@2,22                   keep:G1 | dead:G1 F A
+P94   Bw2 Bw2@2,36                   dead:G1 F A | dead:G1 F A
+P95   Bw2 Bw2@2,50                   dead:G1 F A | dead:G1 F A
+P96   Bw2 Bw2@3,18                   keep:G1 | keep:G1
+P97   Bw2 Bw2@3,32                   dead:G1 F A | dead:G1 F A
+P98   Bw2 Bw2@3,46                   dead:G1 F A | dead:G1 F A
+P99   Bw2 Bw2@3,60                   dead:G1 F A | dead:G1 F A
+P100 error instances overlap at t0: (180, 182) (188, 197)
+P101  Bw2 Bw10@0,30                  dead:G1 F | dead:G1 F
+P102  Bw2 Bw10@0,44                  dead:G1 F | dead:G1 F
+P103  Bw2 Bw10@0,58                  dead:G1 F | dead:G1 F
+P104  Bw2 Bw10@1,26                  dead:G1 F | dead:G1 F
+P105  Bw2 Bw10@1,40                  dead:G1 F | dead:G1 F
+P106  Bw2 Bw10@1,54                  dead:G1 F | dead:G1 F
+P107  Bw2 Bw10@1,68                  dead:G1 F | dead:G1 F
+P108 error instances overlap at t0: (178, 183) (194, 203)
+P109  Bw2 Bw10@2,36                  dead:G1 F | dead:G1 F
+P110  Bw2 Bw10@2,50                  dead:G1 F | dead:G1 F
+P111  Bw2 Bw10@2,64                  dead:G1 F | dead:G1 F
+P112 error instances overlap at t0: (179, 180) (190, 199)
+P113  Bw2 Bw10@3,32                  dead:G1 F | dead:G1 F
+P114  Bw2 Bw10@3,46                  dead:G1 F | dead:G1 F
+P115  Bw2 Bw10@3,60                  dead:G1 F | dead:G1 F
+P116  Bw2 Bbar@0,30                  dead:G1 C1 | dead:G1 C1 | dead:G1 C1 | dead:G1 C1 | dead:G1 C1 | dead:G1 C1
+P117  Bw2 Bbar@0,44                  dead:G~w4#15 F | dead:G~w4#15 F | dead:G~w4#15 F | dead:G~w4#15 F | dead:G~w4#15 F | dead:G~w4#15 F
+P118  Bw2 Bbar@0,58                  dead:G~w4#15 F | dead:A A | dead:G~w4#15 F | dead:A A | dead:G~w4#15 F | dead:A A
+P119  Bw2 Bbar@0,72                  dead:G~w4#15 F | dead:A A | dead:G~w4#15 F | dead:A A | dead:G~w4#15 F | dead:A A
+P120 error instances overlap at t0: (179, 183) (195, 206)
+P121  Bw2 Bbar@1,40                  dead:G~w2#17 C2 | dead:G~w4#15 F | dead:G~w2#17 C2 | dead:G~w4#15 F | dead:G~w2#17 C2 | dead:G~w4#15 F
+P122  Bw2 Bbar@1,54                  dead:G1 D1 A~w12#18 | dead:G~w4#15 F | dead:G1 D1 A~w12#18 | dead:G~w4#15 F | dead:G1 D1 A~w12#18 | dead:G~w4#15 F
+P123  Bw2 Bbar@1,68                  dead:G1 D1 A~w12#18 | dead:G~w4#15 F | dead:G1 D1 A~w12#18 | dead:G~w4#15 F | dead:G1 D1 A~w12#18 | dead:G~w4#15 F
+P124 error instances overlap at t0: (178, 183) (191, 202)
+P125  Bw2 Bbar@2,36                  dead:G~w2#17 C2 | dead:G~w2#17 C2 | dead:G~w2#17 C2 | dead:G~w2#17 C2 | dead:G~w2#17 C2 | dead:G~w2#17 C2
+P126  Bw2 Bbar@2,50                  dead:A A | dead:G1 D1 A~w12#18 | dead:A A | dead:G1 D1 A~w12#18 | dead:A A | dead:G1 D1 A~w12#18
+P127  Bw2 Bbar@2,64                  dead:A A | dead:G1 D1 A~w12#18 | dead:A A | dead:G1 D1 A~w12#18 | dead:A A | dead:G1 D1 A~w12#18
+P128 error instances overlap at t0: (179, 180) (187, 198)
+P129  Bw2 Bbar@3,32                  dead:G1 C1 | dead:G~w2#17 C2 | dead:G1 C1 | dead:G~w2#17 C2 | dead:G1 C1 | dead:G~w2#17 C2
+P130  Bw2 Bbar@3,46                  dead:G~w4#15 F | dead:A A | dead:G~w4#15 F | dead:A A | dead:G~w4#15 F | dead:A A
+P131  Bw2 Bbar@3,60                  dead:A A | dead:A A | dead:A A | dead:A A | dead:A A | dead:A A
+P132 error instances overlap at t0: (172, 181) (193, 193)
+P133  Bw10 B@0,38                    keep-x:A | keep-x:A
+P134  Bw10 B@0,52                    keep-x:A | keep-x:A
+P135  Bw10 B@0,66                    keep-x:A | keep-x:A
+P136 error instances overlap at t0: (173, 181) (189, 189)
+P137  Bw10 B@1,34                    dead:- | keep-x:A
+P138  Bw10 B@1,48                    keep-x:A | keep-x:A
+P139  Bw10 B@1,62                    keep-x:A | keep-x:A
+P140 error instances overlap at t0: (172, 178) (185, 185)
+P141  Bw10 B@2,30                    dead:- | dead:-
+P142  Bw10 B@2,44                    keep-x:A | keep-x:A
+P143  Bw10 B@2,58                    keep-x:A | keep-x:A
+P144  Bw10 B@3,26                    unsettled-dead:C2 | dead:-
+P145  Bw10 B@3,40                    keep-x:A | keep-x:A
+P146  Bw10 B@3,54                    keep-x:A | keep-x:A
+P147  Bw10 B@3,68                    keep-x:A | keep-x:A
+P148 error instances overlap at t0: (172, 181) (190, 192)
+P149  Bw10 Bw2@0,24                  keep-x:- | keep-x:-
+P150  Bw10 Bw2@0,38                  keep-x:- | keep-x:-
+P151  Bw10 Bw2@0,52                  keep-x:- | keep-x:-
+P152 error instances overlap at t0: (173, 181) (186, 188)
+P153  Bw10 Bw2@1,20                  keep-x:- | keep-x:-
+P154  Bw10 Bw2@1,34                  keep-x:- | keep-x:-
+P155  Bw10 Bw2@1,48                  keep-x:- | keep-x:-
+P156  Bw10 Bw2@2,16                  dead:C3 | keep-x:-
+P157  Bw10 Bw2@2,30                  keep-x:- | keep-x:-
+P158  Bw10 Bw2@2,44                  keep-x:- | keep-x:-
+P159  Bw10 Bw2@2,58                  keep-x:- | keep-x:-
+P160  Bw10 Bw2@3,12                  dead:F A | unsettled-dead:C3
+P161  Bw10 Bw2@3,26                  keep-x:- | keep-x:-
+P162  Bw10 Bw2@3,40                  keep-x:- | keep-x:-
+P163  Bw10 Bw2@3,54                  keep-x:- | keep-x:-
+P164  Bw10 Bw10@0,24                 unsettled-dead:D2 | keep-x:-
+P165  Bw10 Bw10@0,38                 dead:F | keep-x:Aw12
+P166  Bw10 Bw10@0,52                 keep-x:Aw12 | keep-x:Aw12
+P167  Bw10 Bw10@0,66                 keep-x:Aw12 | keep-x:Aw12
+P168 error instances overlap at t0: (173, 181) (192, 201)
+P169  Bw10 Bw10@1,34                 dead:F | dead:F
+P170  Bw10 Bw10@1,48                 keep-x:Aw12 | keep-x:Aw12
+P171  Bw10 Bw10@1,62                 keep-x:Aw12 | keep-x:Aw12
+P172 error instances overlap at t0: (172, 178) (188, 197)
+P173  Bw10 Bw10@2,30                 keep-x:- | dead:F
+P174  Bw10 Bw10@2,44                 keep-x:Aw12 | keep-x:Aw12
+P175  Bw10 Bw10@2,58                 keep-x:Aw12 | keep-x:Aw12
+P176 error instances overlap at t0: (171, 178) (184, 193)
+P177  Bw10 Bw10@3,26                 keep-x:- | keep-x:-
+P178  Bw10 Bw10@3,40                 keep-x:Aw12 | keep-x:Aw12
+P179  Bw10 Bw10@3,54                 keep-x:Aw12 | keep-x:Aw12
+P180 error instances overlap at t0: (172, 181) (193, 204)
+P181  Bw10 Bbar@0,38                 dead:F | dead:F | dead:F | dead:F | dead:F | dead:F
+P182  Bw10 Bbar@0,52                 dead:G1 F A~w4#9 | dead:G1 F A~w4#9 | dead:G1 F A~w4#9 | dead:G1 F A~w4#9 | dead:G1 F A~w4#9 | dead:G1 F A~w4#9
+P183  Bw10 Bbar@0,66                 dead:G1 F A~w4#9 | dead:G1 F A~w4#9 | dead:G1 F A~w4#9 | dead:G1 F A~w4#9 | dead:G1 F A~w4#9 | dead:G1 F A~w4#9
+P184 error instances overlap at t0: (173, 181) (189, 200)
+P185  Bw10 Bbar@1,34                 dead:F | dead:F | dead:F | dead:F | dead:F | dead:F
+P186  Bw10 Bbar@1,48                 dead:G1 F A~w4#9 | dead:G1 F A~w4#9 | dead:G1 F A~w4#9 | dead:G1 F A~w4#9 | dead:G1 F A~w4#9 | dead:G1 F A~w4#9
+P187  Bw10 Bbar@1,62                 dead:G1 F A~w4#9 | dead:G1 F A~w4#9 | dead:G1 F A~w4#9 | dead:G1 F A~w4#9 | dead:G1 F A~w4#9 | dead:G1 F A~w4#9
+P188 error instances overlap at t0: (172, 178) (185, 196)
+P189  Bw10 Bbar@2,30                 dead:F | dead:F | dead:F | dead:F | dead:F | dead:F
+P190  Bw10 Bbar@2,44                 dead:G1 F A~w4#9 | dead:G1 F A~w4#9 | dead:G1 F A~w4#9 | dead:G1 F A~w4#9 | dead:G1 F A~w4#9 | dead:G1 F A~w4#9
+P191  Bw10 Bbar@2,58                 dead:G1 F A~w4#9 | dead:G1 F A~w4#9 | dead:G1 F A~w4#9 | dead:G1 F A~w4#9 | dead:G1 F A~w4#9 | dead:G1 F A~w4#9
+P192  Bw10 Bbar@3,26                 unsettled-dead:C2 A | dead:F | unsettled-dead:C2 A | dead:F | unsettled-dead:C2 A | dead:F
+P193  Bw10 Bbar@3,40                 dead:F | dead:G1 F A~w4#9 | dead:F | dead:G1 F A~w4#9 | dead:F | dead:G1 F A~w4#9
+P194  Bw10 Bbar@3,54                 dead:G1 F A~w4#9 | dead:G1 F A~w4#9 | dead:G1 F A~w4#9 | dead:G1 F A~w4#9 | dead:G1 F A~w4#9 | dead:G1 F A~w4#9
+P195  Bw10 Bbar@3,68                 dead:G1 F A~w4#9 | dead:G1 F A~w4#9 | dead:G1 F A~w4#9 | dead:G1 F A~w4#9 | dead:G1 F A~w4#9 | dead:G1 F A~w4#9
+P196 error instances overlap at t0: (169, 180) (187, 187)
+P197  Bbar B@0,32                    dead:F A | unsettled-dead:- | dead:F A | keep-x:- | unsettled-dead:F A | unsettled-dead:-
+P198  Bbar B@0,46                    keep-x:A | unsettled-dead:A | keep-x:A | keep-x:A | unsettled-dead:A | unsettled-dead:A
+P199  Bbar B@0,60                    dead:- | unsettled-dead:- | dead:- | dead:- | unsettled-dead:- | unsettled-dead:-
+P200  Bbar B@1,28                    keep-x:- | unsettled-dead:F A | unsettled-dead:- | unsettled-dead:F A | unsettled-dead:- | unsettled-dead:F A
+P201  Bbar B@1,42                    keep-x:A | unsettled-dead:A | unsettled-dead:A | unsettled-dead:A | unsettled-dead:A | unsettled-dead:A
+P202  Bbar B@1,56                    dead:- | unsettled-dead:- | unsettled-dead:- | unsettled-dead:- | unsettled-dead:- | unsettled-dead:-
+P203  Bbar B@1,70                    dead:- | unsettled-dead:- | unsettled-dead:- | unsettled-dead:- | unsettled-dead:- | unsettled-dead:-
+P204 error instances overlap at t0: (169, 181) (193, 193)
+P205  Bbar B@2,38                    unsettled-dead:A | unsettled-dead:A | unsettled-dead:A | unsettled-dead:A | unsettled-dead:A | unsettled-dead:A
+P206  Bbar B@2,52                    unsettled-dead:- | unsettled-dead:- | unsettled-dead:- | unsettled-dead:- | unsettled-dead:- | unsettled-dead:-
+P207  Bbar B@2,66                    unsettled-dead:- | unsettled-dead:- | unsettled-dead:- | unsettled-dead:- | unsettled-dead:- | unsettled-dead:-
+P208 error instances overlap at t0: (168, 181) (189, 189)
+P209  Bbar B@3,34                    unsettled-dead:A | dead:F A | unsettled-dead:A | unsettled-dead:F A | unsettled-dead:A | unsettled-dead:F A
+P210  Bbar B@3,48                    unsettled-dead:- | keep-x:A | unsettled-dead:- | unsettled-dead:A | unsettled-dead:- | unsettled-dead:A
+P211  Bbar B@3,62                    unsettled-dead:- | dead:- | unsettled-dead:- | unsettled-dead:- | unsettled-dead:- | unsettled-dead:-
+P212  Bbar Bw2@0,18                  dead:C1 A | unsettled-dead:F | dead:C1 A | dead:F | unsettled-dead:C1 A | unsettled-dead:F
+P213  Bbar Bw2@0,32                  keep-x:- | unsettled-dead:- | keep-x:- | keep-x:- | unsettled-dead:- | unsettled-dead:-
+P214  Bbar Bw2@0,46                  dead:- | unsettled-dead:- | dead:- | dead:- | unsettled-dead:- | unsettled-dead:-
+P215  Bbar Bw2@0,60                  dead:- | unsettled-dead:- | dead:- | dead:- | unsettled-dead:- | unsettled-dead:-
+P216 error instances overlap at t0: (169, 181) (193, 197)
+P217  Bbar Bw2@1,28                  keep-x:- | unsettled-dead:- | unsettled-dead:- | unsettled-dead:- | unsettled-dead:- | unsettled-dead:-
+P218  Bbar Bw2@1,42                  dead:- | unsettled-dead:- | unsettled-dead:- | unsettled-dead:- | unsettled-dead:- | unsettled-dead:-
+P219  Bbar Bw2@1,56                  dead:- | unsettled-dead:- | unsettled-dead:- | unsettled-dead:- | unsettled-dead:- | unsettled-dead:-
+P220 error instances overlap at t0: (169, 181) (190, 192)
+P221  Bbar Bw2@2,24                  unsettled-dead:- | unsettled-dead:F | unsettled-dead:- | unsettled-dead:F | unsettled-dead:- | unsettled-dead:F
+P222  Bbar Bw2@2,38                  unsettled-dead:- | unsettled-dead:- | unsettled-dead:- | unsettled-dead:- | unsettled-dead:- | unsettled-dead:-
+P223  Bbar Bw2@2,52                  unsettled-dead:- | unsettled-dead:- | unsettled-dead:- | unsettled-dead:- | unsettled-dead:- | unsettled-dead:-
+P224 error instances overlap at t0: (168, 181) (186, 188)
+P225  Bbar Bw2@3,20                  unsettled-dead:F | dead:C1 A | unsettled-dead:F | unsettled-dead:C1 A | unsettled-dead:F | unsettled-dead:C1 A
+P226  Bbar Bw2@3,34                  unsettled-dead:- | keep-x:- | unsettled-dead:- | unsettled-dead:- | unsettled-dead:- | unsettled-dead:-
+P227  Bbar Bw2@3,48                  unsettled-dead:- | dead:- | unsettled-dead:- | unsettled-dead:- | unsettled-dead:- | unsettled-dead:-
+P228 error instances overlap at t0: (169, 180) (190, 199)
+P229  Bbar Bw10@0,32                 unsettled-dead:F | unsettled-dead:A~w10#25 | unsettled-dead:F | unsettled-dead:A~w10#25 | unsettled-dead:F | unsettled-dead:A~w10#25
+P230  Bbar Bw10@0,46                 unsettled-dead:- | unsettled-dead:F | unsettled-dead:- | unsettled-dead:F | unsettled-dead:- | unsettled-dead:F
+P231  Bbar Bw10@0,60                 unsettled-dead:- | unsettled-dead:- | unsettled-dead:- | unsettled-dead:- | unsettled-dead:- | unsettled-dead:-
+P232 error instances overlap at t0: (168, 180) (186, 195)
+P233  Bbar Bw10@1,28                 keep:A~w10#25 | dead:F | unsettled-dead:A~w10#25 | unsettled-dead:F | keep:A~w10#25 | dead:F
+P234  Bbar Bw10@1,42                 dead:F | unsettled-dead:Aw12 | unsettled-dead:F | unsettled-dead:Aw12 | dead:F | unsettled-dead:Aw12
+P235  Bbar Bw10@1,56                 dead:- | dead:- | unsettled-dead:- | unsettled-dead:- | dead:- | dead:-
+P236  Bbar Bw10@2,24                 unsettled-dead:F | unsettled-dead:A~w10#25 | unsettled-dead:F | unsettled-dead:A~w10#25 | unsettled-dead:F | keep:A~w10#25
+P237  Bbar Bw10@2,38                 unsettled-dead:Aw12 | unsettled-dead:Aw12 | unsettled-dead:Aw12 | unsettled-dead:Aw12 | unsettled-dead:Aw12 | keep-x:Aw12
+P238  Bbar Bw10@2,52                 unsettled-dead:- | unsettled-dead:- | unsettled-dead:- | unsettled-dead:- | unsettled-dead:- | dead:-
+P239  Bbar Bw10@2,66                 unsettled-dead:- | unsettled-dead:- | unsettled-dead:- | unsettled-dead:- | unsettled-dead:- | dead:-
+P240 error instances overlap at t0: (168, 181) (192, 201)
+P241  Bbar Bw10@3,34                 unsettled-dead:Aw12 | unsettled-dead:F | keep-x:Aw12 | dead:F | unsettled-dead:Aw12 | dead:F
+P242  Bbar Bw10@3,48                 unsettled-dead:- | unsettled-dead:- | dead:- | dead:- | unsettled-dead:- | dead:-
+P243  Bbar Bw10@3,62                 unsettled-dead:- | unsettled-dead:- | dead:- | dead:- | unsettled-dead:- | dead:-
+P244 error instances overlap at t0: (169, 180) (187, 198)
+P245  Bbar Bbar@0,32                 dead:F A~w12#18 A A | unsettled-dead:C2 | dead:F A~w12#18 A A | dead:C2 | unsettled-dead:F A~w12#18 A A | unsettled-dead:C2
+P246  Bbar Bbar@0,46                 dead:F | unsettled-dead:G1 F A~w4#9 | dead:F | unsettled-dead:G1 F A~w4#9 | unsettled-dead:F | unsettled-dead:G1 F A~w4#9
+P247  Bbar Bbar@0,60                 dead:- | unsettled-dead:- | dead:- | dead:- | unsettled-dead:- | unsettled-dead:-
+P248  Bbar Bbar@1,28                 dead:C2 | unsettled-dead:F A~w12#18 A A | unsettled-dead:C2 | unsettled-dead:F A~w12#18 A A | unsettled-dead:C2 | unsettled-dead:F A~w12#18 A A
+P249  Bbar Bbar@1,42                 unsettled-dead:G1 F A~w4#9 | unsettled-dead:G1 F A~w4#9 | unsettled-dead:G1 F A~w4#9 | unsettled-dead:G1 F A~w4#9 | unsettled-dead:G1 F A~w4#9 | unsettled-dead:G1 F A~w4#9
+P250  Bbar Bbar@1,56                 dead:- | unsettled-dead:- | unsettled-dead:- | unsettled-dead:- | unsettled-dead:- | unsettled-dead:-
+P251  Bbar Bbar@1,70                 dead:- | unsettled-dead:- | unsettled-dead:- | unsettled-dead:- | unsettled-dead:- | unsettled-dead:-
+P252 error instances overlap at t0: (169, 181) (193, 204)
+P253  Bbar Bbar@2,38                 dead:G1 F A~w4#9 | dead:F | unsettled-dead:G1 F A~w4#9 | unsettled-dead:F | dead:G1 F A~w4#9 | unsettled-dead:F
+P254  Bbar Bbar@2,52                 dead:- | dead:- | unsettled-dead:- | unsettled-dead:- | dead:- | unsettled-dead:-
+P255  Bbar Bbar@2,66                 dead:- | dead:- | unsettled-dead:- | unsettled-dead:- | dead:- | unsettled-dead:-
+P256 error instances overlap at t0: (168, 181) (189, 200)
+P257  Bbar Bbar@3,34                 dead:F | unsettled-dead:F A~w12#18 A A | unsettled-dead:F | unsettled-dead:F A~w12#18 A A | dead:F | unsettled-dead:F A~w12#18 A A
+P258  Bbar Bbar@3,48                 dead:- | unsettled-dead:F | unsettled-dead:- | unsettled-dead:F | dead:- | unsettled-dead:F
+P259  Bbar Bbar@3,62                 dead:- | unsettled-dead:- | unsettled-dead:- | unsettled-dead:- | dead:- | unsettled-dead:-
+P260 error instances overlap at t0: (167, 178) (185, 196)
+P261  Bbar Bbar@4,30                 dead:F A~w12#18 A A | unsettled-dead:C2 | dead:F A~w12#18 A A | dead:C2 | dead:F A~w12#18 A A | dead:C2
+P262  Bbar Bbar@4,44                 dead:F | unsettled-dead:G1 F A~w4#9 | dead:F | unsettled-dead:G1 F A~w4#9 | dead:F | unsettled-dead:G1 F A~w4#9
+P263  Bbar Bbar@4,58                 dead:- | unsettled-dead:- | dead:- | dead:- | dead:- | dead:-
+P264  Bbar Bbar@5,26                 dead:C2 | unsettled-dead:F A~w12#18 A A | dead:C2 | unsettled-dead:F A~w12#18 A A | dead:C2 | unsettled-dead:F A~w12#18 A A
+P265  Bbar Bbar@5,40                 unsettled-dead:G1 F A~w4#9 | unsettled-dead:G1 F A~w4#9 | unsettled-dead:G1 F A~w4#9 | unsettled-dead:G1 F A~w4#9 | unsettled-dead:G1 F A~w4#9 | unsettled-dead:G1 F A~w4#9
+P266  Bbar Bbar@5,54                 dead:- | unsettled-dead:- | dead:- | unsettled-dead:- | dead:- | unsettled-dead:-
+P267  Bbar Bbar@5,68                 dead:- | unsettled-dead:- | dead:- | unsettled-dead:- | dead:- | unsettled-dead:-
+P268 error instances overlap at t0: (167, 179) (191, 202)
+P269  Bbar Bbar@6,36                 dead:G1 F A~w4#9 | unsettled-dead:F | dead:G1 F A~w4#9 | unsettled-dead:F | dead:G1 F A~w4#9 | unsettled-dead:F
+P270  Bbar Bbar@6,50                 dead:- | unsettled-dead:- | dead:- | unsettled-dead:- | dead:- | unsettled-dead:-
+P271  Bbar Bbar@6,64                 dead:- | unsettled-dead:- | dead:- | unsettled-dead:- | dead:- | unsettled-dead:-
+P272 error instances overlap at t0: (166, 179) (187, 198)
+P273  Bbar Bbar@7,32                 dead:F | unsettled-dead:F A~w12#18 A A | dead:F | unsettled-dead:F A~w12#18 A A | dead:F | unsettled-dead:F A~w12#18 A A
+P274  Bbar Bbar@7,46                 dead:- | unsettled-dead:F | dead:- | unsettled-dead:F | dead:- | unsettled-dead:F
+P275  Bbar Bbar@7,60                 dead:- | unsettled-dead:- | dead:- | unsettled-dead:- | dead:- | unsettled-dead:-
+P276 error instances overlap at t0: (165, 176) (183, 194)
+P277  Bbar Bbar@8,28                 dead:F A~w12#18 A A | dead:C2 | dead:F A~w12#18 A A | dead:C2 | dead:F A~w12#18 A A | dead:C2
+P278  Bbar Bbar@8,42                 dead:F | unsettled-dead:G1 F A~w4#9 | dead:F | unsettled-dead:G1 F A~w4#9 | dead:F | unsettled-dead:G1 F A~w4#9
+P279  Bbar Bbar@8,56                 dead:- | dead:- | dead:- | dead:- | dead:- | dead:-
+P280  Bbar Bbar@9,24                 dead:C2 | unsettled-dead:F A~w12#18 A A | dead:C2 | unsettled-dead:F A~w12#18 A A | dead:C2 | unsettled-dead:F A~w12#18 A A
+P281  Bbar Bbar@9,38                 unsettled-dead:G1 F A~w4#9 | unsettled-dead:G1 F A~w4#9 | unsettled-dead:G1 F A~w4#9 | unsettled-dead:G1 F A~w4#9 | unsettled-dead:G1 F A~w4#9 | unsettled-dead:G1 F A~w4#9
+P282  Bbar Bbar@9,52                 dead:- | unsettled-dead:- | dead:- | unsettled-dead:- | dead:- | unsettled-dead:-
+P283  Bbar Bbar@9,66                 dead:- | unsettled-dead:- | dead:- | unsettled-dead:- | dead:- | unsettled-dead:-
+P284 error instances overlap at t0: (165, 177) (189, 200)
+P285  Bbar Bbar@10,34                dead:G1 F A~w4#9 | unsettled-dead:F | dead:G1 F A~w4#9 | unsettled-dead:F | dead:G1 F A~w4#9 | unsettled-dead:F
+P286  Bbar Bbar@10,48                dead:- | unsettled-dead:- | dead:- | unsettled-dead:- | dead:- | unsettled-dead:-
+P287  Bbar Bbar@10,62                dead:- | unsettled-dead:- | dead:- | unsettled-dead:- | dead:- | unsettled-dead:-
+P288 error instances overlap at t0: (164, 177) (185, 196)
+P289  Bbar Bbar@11,30                dead:F | unsettled-dead:F A~w12#18 A A | dead:F | unsettled-dead:F A~w12#18 A A | dead:F | unsettled-dead:F A~w12#18 A A
+P290  Bbar Bbar@11,44                dead:- | unsettled-dead:F | dead:- | unsettled-dead:F | dead:- | unsettled-dead:F
+P291  Bbar Bbar@11,58                dead:- | unsettled-dead:- | dead:- | unsettled-dead:- | dead:- | unsettled-dead:-
+P292  Bw10 Bw10@0,59                 keep-x:Aw12 | keep-x:Aw12
+P293  B B~w12#20@2,7                 dead:D2 A~w4#28 | keep:Aw4 A
+P294  B B~w0#21@2,7                  dead:D2 A | unsettled-dead:A A
+P295  B Bbar@6,19 Bw10@2,53          dead:D2 A | dead:A A | dead:D2 A | unsettled-dead:A A | dead:D2 A | unsettled-dead:A A
+P296  B Bbar@7,15 Bw10@1,57          dead:D2 A | keep:A~w12#18 | dead:D2 A | keep:A~w12#18 | dead:D2 A | keep:A~w12#18
+P297  B Bbar@6,19 Bw10@2,67          dead:D2 A | keep:A~w12#18 | dead:D2 A | keep:A~w12#18 | dead:D2 A | keep:A~w12#18
+P298  B Bbar@7,15 Bw10@1,71          dead:D2 A | keep:A~w12#18 | dead:D2 A | keep:A~w12#18 | dead:D2 A | keep:A~w12#18
+P299  B B~w12#24@1,11                dead:A A | keep:A~w10#25
+P300  B B~w8#26@0,15                 keep:A~w10#30 A~w10#25 | keep-x:A
+tally {'keep-x': 145, 'dead': 494, 'unsettled-dead': 318, 'keep': 27}
+cycles using keep-x: []
+  longest path: 3 Ebars kept: [('P237', (5, 1), 'Aw12'), ('P300', (1, 3), 'A'), ('P2', (0, 7), 'A A')]
+  from B: 2
+  from Bw2: 0
+  from Bw10: 1
+  from Bbar: 0
+cycles using keep-x+keep: [['P2', 'P53']]
+cycles using keep-x+keep+noAw4: []
+  longest path: 4 Ebars kept: [('P39', (0, 7), 'Aw12'), ('P171', (0, 7), 'Aw12'), ('P297', (1, 3), 'A~w12#18'), ('P2', (0, 7), 'A A')]
+  from B: 2
+  from Bw2: 0
+  from Bw10: 1
+  from Bbar: 0
+
+Ebar-keeping transitions between expanded packets:
+  P0 (0, 7) -> P2  data Aw12  dEbar (262, 68) keep-x
+  P0 (1, 3) -> P2  data Aw12  dEbar (262, 68) keep-x
+  P2 (0, 7) -> P53  data A A  dEbar (432, 6) keep-x
+  P2 (1, 3) -> P53  data A A  dEbar (432, 6) keep-x
+  P5 (0, 7) -> P2  data A  dEbar (220, 26) keep-x
+  P6 (0, 7) -> P2  data A  dEbar (262, 68) keep-x
+  P6 (1, 3) -> P2  data A  dEbar (262, 68) keep-x
+  P7 (0, 7) -> P2  data A  dEbar (262, 68) keep-x
+  P7 (1, 3) -> P2  data A  dEbar (262, 68) keep-x
+  P9 (1, 3) -> P2  data A  dEbar (388, 68) keep-x
+  P10 (0, 7) -> P2  data A  dEbar (262, 68) keep-x
+  P10 (1, 3) -> P2  data A  dEbar (262, 68) keep-x
+  P11 (0, 7) -> P2  data A  dEbar (262, 68) keep-x
+  P11 (1, 3) -> P2  data A  dEbar (262, 68) keep-x
+  P12 (0, 7) -> P2  data A  dEbar (388, 68) keep-x
+  P13 (0, 7) -> P2  data A  dEbar (262, 68) keep-x
+  P13 (1, 3) -> P2  data A  dEbar (220, 26) keep-x
+  P14 (0, 7) -> P2  data A  dEbar (262, 68) keep-x
+  P14 (1, 3) -> P2  data A  dEbar (262, 68) keep-x
+  P15 (0, 7) -> P2  data A  dEbar (262, 68) keep-x
+  P15 (1, 3) -> P2  data A  dEbar (262, 68) keep-x
+  P17 (0, 7) -> P2  data A  dEbar (220, 26) keep-x
+  P17 (1, 3) -> P2  data A  dEbar (220, 26) keep-x
+  P18 (0, 7) -> P2  data A  dEbar (262, 68) keep-x
+  P18 (1, 3) -> P2  data A  dEbar (262, 68) keep-x
+  P19 (0, 7) -> P2  data A  dEbar (262, 68) keep-x
+  P19 (1, 3) -> P2  data A  dEbar (262, 68) keep-x
+  P22 (0, 7) -> P2  data -  dEbar (262, 68) keep-x
+  P22 (1, 3) -> P2  data -  dEbar (262, 68) keep-x
+  P23 (0, 7) -> P2  data -  dEbar (262, 68) keep-x
+  P23 (1, 3) -> P2  data -  dEbar (262, 68) keep-x
+  P25 (0, 7) -> P2  data -  dEbar (262, 68) keep-x
+  P26 (0, 7) -> P2  data -  dEbar (262, 68) keep-x
+  P26 (1, 3) -> P2  data -  dEbar (262, 68) keep-x
+  P27 (0, 7) -> P2  data -  dEbar (262, 68) keep-x
+  P27 (1, 3) -> P2  data -  dEbar (262, 68) keep-x
+  P30 (0, 7) -> P2  data -  dEbar (262, 68) keep-x
+  P30 (1, 3) -> P2  data -  dEbar (262, 68) keep-x
+  P31 (0, 7) -> P2  data -  dEbar (262, 68) keep-x
+  P31 (1, 3) -> P2  data -  dEbar (262, 68) keep-x
+  P34 (0, 7) -> P2  data -  dEbar (262, 68) keep-x
+  P34 (1, 3) -> P2  data -  dEbar (262, 68) keep-x
+  P35 (0, 7) -> P2  data -  dEbar (262, 68) keep-x
+  P35 (1, 3) -> P2  data -  dEbar (262, 68) keep-x
+  P38 (0, 7) -> P170  data Aw12  dEbar (524, 52) keep-x
+  P38 (1, 3) -> P170  data Aw12  dEbar (524, 52) keep-x
+  P39 (0, 7) -> P171  data Aw12  dEbar (524, 52) keep-x
+  P39 (1, 3) -> P171  data Aw12  dEbar (524, 52) keep-x
+  P42 (0, 7) -> P170  data Aw12  dEbar (524, 52) keep-x
+  P42 (1, 3) -> P178  data Aw12  dEbar (524, 52) keep-x
+  P43 (0, 7) -> P171  data Aw12  dEbar (524, 52) keep-x
+  P43 (1, 3) -> P179  data Aw12  dEbar (524, 52) keep-x
+  P46 (0, 7) -> P178  data Aw12  dEbar (524, 52) keep-x
+  P46 (1, 3) -> P178  data Aw12  dEbar (524, 52) keep-x
+  P47 (0, 7) -> P179  data Aw12  dEbar (524, 52) keep-x
+  P47 (1, 3) -> P179  data Aw12  dEbar (524, 52) keep-x
+  P49 (0, 7) -> P178  data Aw12  dEbar (524, 52) keep-x
+  P50 (0, 7) -> P179  data Aw12  dEbar (524, 52) keep-x
+  P50 (1, 3) -> P170  data Aw12  dEbar (524, 52) keep-x
+  P51 (0, 7) -> P292  data Aw12  dEbar (524, 52) keep-x
+  P51 (1, 3) -> P171  data Aw12  dEbar (524, 52) keep-x
+  P53 (1, 3) -> P2  data Aw4 A A  dEbar (318, 54) keep
+  P53 (3, 9) -> P2  data Aw4 A A  dEbar (318, 54) keep
+  P53 (5, 1) -> P2  data Aw4 A A  dEbar (318, 54) keep
+  P57 (0, 7) -> P2  data Aw4 A A  dEbar (318, 54) keep
+  P57 (2, 13) -> P2  data Aw4 A A  dEbar (318, 54) keep
+  P57 (4, 5) -> P2  data Aw4 A A  dEbar (318, 54) keep
+  P68 (0, 7) -> P0  data G1 A  dEbar (494, 58) keep
+  P68 (1, 3) -> P0  data G1 A  dEbar (494, 58) keep
+  P81 (0, 7) -> P0  data G1 A  dEbar (494, 58) keep
+  P93 (0, 7) -> P0  data G1  dEbar (508, 44) keep
+  P96 (0, 7) -> P0  data G1  dEbar (508, 44) keep
+  P96 (1, 3) -> P0  data G1  dEbar (508, 44) keep
+  P133 (0, 7) -> P53  data A  dEbar (432, 6) keep-x
+  P133 (1, 3) -> P53  data A  dEbar (432, 6) keep-x
+  P134 (0, 7) -> P53  data A  dEbar (432, 6) keep-x
+  P134 (1, 3) -> P53  data A  dEbar (432, 6) keep-x
+  P135 (0, 7) -> P53  data A  dEbar (432, 6) keep-x
+  P135 (1, 3) -> P53  data A  dEbar (432, 6) keep-x
+  P137 (1, 3) -> P53  data A  dEbar (432, 6) keep-x
+  P138 (0, 7) -> P53  data A  dEbar (432, 6) keep-x
+  P138 (1, 3) -> P53  data A  dEbar (432, 6) keep-x
+  P139 (0, 7) -> P53  data A  dEbar (432, 6) keep-x
+  P139 (1, 3) -> P53  data A  dEbar (432, 6) keep-x
+  P142 (0, 7) -> P53  data A  dEbar (432, 6) keep-x
+  P142 (1, 3) -> P53  data A  dEbar (432, 6) keep-x
+  P143 (0, 7) -> P53  data A  dEbar (432, 6) keep-x
+  P143 (1, 3) -> P53  data A  dEbar (432, 6) keep-x
+  P145 (0, 7) -> P53  data A  dEbar (432, 6) keep-x
+  P145 (1, 3) -> P53  data A  dEbar (432, 6) keep-x
+  P146 (0, 7) -> P53  data A  dEbar (432, 6) keep-x
+  P146 (1, 3) -> P53  data A  dEbar (432, 6) keep-x
+  P147 (0, 7) -> P53  data A  dEbar (432, 6) keep-x
+  P147 (1, 3) -> P53  data A  dEbar (432, 6) keep-x
+  P149 (0, 7) -> P53  data -  dEbar (516, 48) keep-x
+  P149 (1, 3) -> P53  data -  dEbar (474, 48) keep-x
+  P150 (0, 7) -> P53  data -  dEbar (432, 6) keep-x
+  P150 (1, 3) -> P53  data -  dEbar (432, 6) keep-x
+  P151 (0, 7) -> P53  data -  dEbar (432, 6) keep-x
+  P151 (1, 3) -> P53  data -  dEbar (432, 6) keep-x
+  P153 (0, 7) -> P53  data -  dEbar (516, 48) keep-x
+  P153 (1, 3) -> P53  data -  dEbar (516, 48) keep-x
+  P154 (0, 7) -> P53  data -  dEbar (432, 6) keep-x
+  P154 (1, 3) -> P53  data -  dEbar (432, 6) keep-x
+  P155 (0, 7) -> P53  data -  dEbar (432, 6) keep-x
+  P155 (1, 3) -> P53  data -  dEbar (432, 6) keep-x
+  P156 (1, 3) -> P53  data -  dEbar (516, 48) keep-x
+  P157 (0, 7) -> P53  data -  dEbar (474, 48) keep-x
+  P157 (1, 3) -> P53  data -  dEbar (432, 6) keep-x
+  P158 (0, 7) -> P53  data -  dEbar (432, 6) keep-x
+  P158 (1, 3) -> P53  data -  dEbar (432, 6) keep-x
+  P159 (0, 7) -> P53  data -  dEbar (432, 6) keep-x
+  P159 (1, 3) -> P53  data -  dEbar (432, 6) keep-x
+  P161 (0, 7) -> P53  data -  dEbar (474, 48) keep-x
+  P161 (1, 3) -> P53  data -  dEbar (474, 48) keep-x
+  P162 (0, 7) -> P53  data -  dEbar (432, 6) keep-x
+  P162 (1, 3) -> P53  data -  dEbar (432, 6) keep-x
+  P163 (0, 7) -> P53  data -  dEbar (432, 6) keep-x
+  P163 (1, 3) -> P53  data -  dEbar (432, 6) keep-x
+  P164 (1, 3) -> P293  data -  dEbar (636, 24) keep-x
+  P165 (1, 3) -> P294  data Aw12  dEbar (694, 74) keep-x
+  P166 (0, 7) -> P295  data Aw12  dEbar (694, 74) keep-x
+  P166 (1, 3) -> P296  data Aw12  dEbar (694, 74) keep-x
+  P167 (0, 7) -> P297  data Aw12  dEbar (694, 74) keep-x
+  P167 (1, 3) -> P298  data Aw12  dEbar (694, 74) keep-x
+  P170 (0, 7) -> P295  data Aw12  dEbar (694, 74) keep-x
+  P170 (1, 3) -> P295  data Aw12  dEbar (694, 74) keep-x
+  P171 (0, 7) -> P297  data Aw12  dEbar (694, 74) keep-x
+  P171 (1, 3) -> P297  data Aw12  dEbar (694, 74) keep-x
+  P173 (0, 7) -> P293  data -  dEbar (636, 24) keep-x
+  P174 (0, 7) -> P294  data Aw12  dEbar (694, 74) keep-x
+  P174 (1, 3) -> P295  data Aw12  dEbar (694, 74) keep-x
+  P175 (0, 7) -> P296  data Aw12  dEbar (694, 74) keep-x
+  P175 (1, 3) -> P297  data Aw12  dEbar (694, 74) keep-x
+  P177 (0, 7) -> P293  data -  dEbar (636, 24) keep-x
+  P177 (1, 3) -> P293  data -  dEbar (636, 24) keep-x
+  P178 (0, 7) -> P294  data Aw12  dEbar (694, 74) keep-x
+  P178 (1, 3) -> P294  data Aw12  dEbar (694, 74) keep-x
+  P179 (0, 7) -> P296  data Aw12  dEbar (694, 74) keep-x
+  P179 (1, 3) -> P296  data Aw12  dEbar (694, 74) keep-x
+  P197 (3, 9) -> P57  data -  dEbar (502, 20) keep-x
+  P198 (0, 7) -> P299  data A  dEbar (552, 66) keep-x
+  P198 (2, 13) -> P299  data A  dEbar (552, 66) keep-x
+  P198 (3, 9) -> P299  data A  dEbar (468, 24) keep-x
+  P200 (0, 7) -> P57  data -  dEbar (502, 20) keep-x
+  P201 (0, 7) -> P299  data A  dEbar (468, 24) keep-x
+  P210 (1, 3) -> P299  data A  dEbar (552, 66) keep-x
+  P213 (0, 7) -> P299  data -  dEbar (468, 24) keep-x
+  P213 (2, 13) -> P299  data -  dEbar (468, 24) keep-x
+  P213 (3, 9) -> P299  data -  dEbar (412, 38) keep-x
+  P217 (0, 7) -> P299  data -  dEbar (412, 38) keep-x
+  P226 (1, 3) -> P299  data -  dEbar (468, 24) keep-x
+  P233 (0, 7) -> P45  data A~w10#25  dEbar (144, 30) keep
+  P233 (4, 5) -> P45  data A~w10#25  dEbar (144, 30) keep
+  P236 (5, 1) -> P45  data A~w10#25  dEbar (144, 30) keep
+  P237 (5, 1) -> P300  data Aw12  dEbar (674, 22) keep-x
+  P241 (2, 13) -> P300  data Aw12  dEbar (674, 22) keep-x
+  P292 (0, 7) -> P298  data Aw12  dEbar (694, 74) keep-x
+  P292 (1, 3) -> P298  data Aw12  dEbar (694, 74) keep-x
+  P293 (1, 3) -> P2  data Aw4 A  dEbar (318, 54) keep
+  P296 (1, 3) -> P2  data A~w12#18  dEbar (318, 54) keep
+  P296 (3, 9) -> P2  data A~w12#18  dEbar (318, 54) keep
+  P296 (5, 1) -> P2  data A~w12#18  dEbar (318, 54) keep
+  P297 (1, 3) -> P2  data A~w12#18  dEbar (318, 54) keep
+  P297 (3, 9) -> P2  data A~w12#18  dEbar (318, 54) keep
+  P297 (5, 1) -> P2  data A~w12#18  dEbar (318, 54) keep
+  P298 (1, 3) -> P2  data A~w12#18  dEbar (318, 54) keep
+  P298 (3, 9) -> P2  data A~w12#18  dEbar (318, 54) keep
+  P298 (5, 1) -> P2  data A~w12#18  dEbar (318, 54) keep
+  P299 (1, 3) -> P2  data A~w10#25  dEbar (220, 26) keep
+  P300 (0, 7) -> P2  data A~w10#30 A~w10#25  dEbar (794, 40) keep
+  P300 (1, 3) -> P2  data A  dEbar (220, 26) keep-x

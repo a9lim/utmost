@@ -118,11 +118,13 @@ if __name__ == '__main__':
                                  ' | '.join(line)), flush=True)
     print('tally', dict(tally))
     # cycles: strongly connected components of the keep and keep-x graphs
-    for want in (('keep-x',), ('keep-x', 'keep')):
+    for want in (('keep-x',), ('keep-x', 'keep'), ('keep-x', 'keep', 'noAw4')):
+        def ok_edge(kind, rn):
+            return kind in want and not ('noAw4' in want and 'Aw4' in rn)
         adj = defaultdict(set)
         for key, edges in graph.items():
             for c, kind, nxt, rn, dd, lm in edges:
-                if kind in want and nxt in graph:
+                if ok_edge(kind, rn) and nxt in graph:
                     adj[key].add(nxt)
         idx, low, onst, st_, comps = {}, {}, set(), [], []
         cnt = [0]
@@ -162,7 +164,7 @@ if __name__ == '__main__':
                 best = (0, [])
                 for key, edges in [(v, graph.get(v, []))]:
                     for c, kind, nxt, rn, dd, lm in edges:
-                        if kind in want:
+                        if ok_edge(kind, rn):
                             sub = lp(nxt) if nxt in graph else (0, [])
                             cand = (1 + sub[0], [(names[v], c, ' '.join(rn) or '-')] + sub[1])
                             if cand[0] > best[0]:

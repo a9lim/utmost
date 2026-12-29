@@ -24,23 +24,42 @@ every tape.
 1. **The chemistry is a three-packet chain [ran].** From a lone `B` the
    left-mover runs `B → Bw10 → (B Bbar)`, keeping every `Ebar`, then at
    the third char either destroys it (3 of 6 classes) or emits an `Aw4`
-   (compact `A^3`) that crosses no `Ebar` in any class. So a clean pass
-   reads at most 2 chars, and over every two-member `B`-family packet
-   (197 packets with closure) at most 3. The only `Ebar`-keeping cycle is
-   `Bw10 ↔ (B Bbar)`, and it emits an `Aw4` every second char.
-2. **Nothing restores [ran].** The 2-char read moves the chars apart by
-   `ΔL = −14`, `Δphi = +14` per pass. The near field (tight pairs) has
-   catalytic transits (`Bw10 → Bw10`, `(B Bbar) → (B Bbar)`) and a
-   reflector with no exhaust, but each changes its pair's spacing.
+   (compact `A^3`), which crosses no `Ebar` in any class. So a clean pass
+   from `B` reads at most 2 chars. Over every two-member `B`-family packet
+   (members up to 60 cells apart, 301 packets with closure) the
+   `Ebar`-keeping graph has exactly one cycle, `Bw10 ↔ (B Bbar)`, which
+   emits an `Aw4` every second char. Without it no path keeps more than 4
+   chars, or 3 with only `A` and `Aw12` as data.
+2. **Nothing restores [ran + hand].** On a 2-char tape the left char is
+   read by `Bw10` (`ΔL = 432`) and the right by `B` plus two `A`
+   crossings (`ΔL ≤ 262 + 2·78 = 418`). So every 2-char tape closes up by
+   at least 14 `L`-units per pass. Under a uniform `B` stream it closes
+   by 168 per two passes and dies at about 31 cells, 10 passes from 77
+   cells. The near field (tight pairs) has catalytic transits (`Bw10 →
+   Bw10`, `(B Bbar) → (B Bbar)`) and a `B → A` reflector with nothing
+   going left, but each one changes its pair's spacing. Chained, the
+   deeper pair's data are absorbed by the shallower one, so only the
+   first pair's data come out.
 3. **Data never get past a `B` source [ran].** `A^m + B^n` cancels unit
-   for unit in every class for every compact pair tried. So every datum a
+   for unit in every class, for every compact pair tried. So every datum a
    pass emits is spent on a later `B` of the same stream. A `B`-fed tape
-   is a divider of its own supply, and its right output never leaves the
-   gap between the tape and the source.
+   divides its own supply by `1 + m`, and its right output never leaves
+   the gap between the tape and the source.
 4. **The only `B` source is Cook's gun, and an `Ebar` ahead of it kills it
    [read: supply lane, 150 of 150; hand: why].** Each hit pushes a char
    262 to 432 `L`-units toward the gun, while the `Ebar` frame recedes
-   from it by only 8 `L`-units per gun period.
+   from it by only 8 `L`-units per gun period. The `B`-family exhaust of
+   the spacing lane's reader leaves on the wrong side: its `A` leaders
+   would have to cross the ROM.
+
+**What's left [open].** Packets of three or more members that the
+closure doesn't reach. Near-field clusters beyond pairs (3-char scans
+sampled only). A `B` source that recedes from the tape fast enough, which
+none known does. Two by-products may matter elsewhere. A tight pair
+`(245, 49)` turns a `Bw10` into `Aw12 A A` and leaves its left char
+exactly in place, a powered `B → A` reflector, the reverse of what the map
+lane searched for. A pair `(273, 21)` passes a `Bw10` unchanged and emits
+7 `A` units.
 
 ## Log (appended as work proceeds)
 
@@ -141,3 +160,54 @@ every tape.
   left add +78, −62 or −146 each. With `m = 4` (the 2-char read) the
   budget is 40 `L`-units against 418 for the right char and 432 for the
   left. Every tape ahead of the gun backs into it.
+- **Every 2-char tape closes up [hand + ran, `rom/stream.py`].** Two chars
+  far enough apart to be read separately: the right char is hit by the
+  arriving `B` (+262) and crossed by the two `A`s the left char emits
+  (each +78, −62 or −146, or absorbed), and the left char is hit by
+  `Bw10` (+432, both classes). So the right char moves toward the left
+  one by at least `432 − 418 = 14` `L`-units per pass, and restoring the
+  spacing would need two crossings worth +170 in all, more than the +156
+  the catalog allows. Exact run, 60 `B`s at 60.5 cells (`S = (77, −20) +
+  12 (3, 2)`), into `(1155, 21)`: the settled separations go
+  `(1155, 21) (1141, 35) (987, 21) (973, 35) (819, 21) (805, 35) (651,
+  21) (637, 35) (483, 21) (469, 35)`, then the pair breaks. That is −14 at
+  `d = 21` (both `A`s cross at +78) and −154 at `d = 35` (+78 and −62),
+  168 per two passes. Each pass's 4 data units cancel the next 4 `B`s
+  (the stream's count drops by 5 per pass). At the gun's own spacing (18.5
+  cells) the tape breaks on the second `B`.
+- **Near-field transits don't chain [ran, `rom/chain2.py`].** Two
+  copies of a catalytic pair with a gap over every ether-consistent
+  `(L, d)` from 33 to 107 cells, the seed in every class:
+  - `(B Bbar)` through two `(343, 35)` pairs keeps all four chars in 3 of
+    about 930 outcomes, and two `(357, 21)` pairs in 15.
+  - `Bw10` through two `(399, 63)` pairs keeps all four in none, and
+    through two `(483, 63)` pairs in none.
+  - `Bw10` through two `(273, 21)` pairs keeps all four in 74 of 312.
+    But every kept run shows only one pair's data (`Aw12 A~w12 A A A`).
+    In the trace (`rom/trace.py`, gap `(1561, 77)`) the `Bw10` passes the
+    right pair, which opens to 49 cells, and then the left pair. The left
+    pair's data never cross the right pair: it absorbs them and stays two
+    `Ebar`s at a new spacing (displacements 1032/12 and 1368/12, against
+    346/68 and 892/68 alone). So a chain of such pairs outputs the first
+    pair's data and buries the rest.
+- **Zoo to 60 cells [ran, `out_zoo60.txt`, 12 s].** 301 packets:
+  145 outcomes kept with crossable data, 27 kept with other data, 812
+  destroyed or unsettled. Same graph as at 40 cells: no cycle with
+  crossable data, longest path 3; with every kept outcome, the one cycle
+  `Bw10 ↔ (B Bbar)`; without its `Aw4` edges, no cycle, longest path 4.
+  The other kept data are `Aw4`, `Aw10` variants, `A~w12` variants and
+  `G1`, a left-mover relative to the tape that runs into the unread
+  chars.
+- **Why `B` sources other than the gun are out of reach [hand].** A `B`
+  stream has to come from the right of the tape. On a finite row that is
+  the wall side, and the wall emits nothing leftward until it is lit.
+  The left front emits right-movers (`A^4 + A`). The spacing lane's
+  reader emits `B`-family exhaust (`Bbar`, `B~w4`, `B Bbar A`,
+  `B B~w2 A`) timed by its tape, but leftward from a reader fed by `A`
+  leaders from the left. A ROM fed by that exhaust would sit between the
+  leader source and the reader, so the leaders would cross its chars,
+  which they absorb in 2 classes of 6, and its data would cancel the
+  exhaust. A source that works would have to recede from the tape in the
+  `Ebar` frame by the push of each pass (at least 262 `L`-units per `B`
+  for the char it hits, less the crossings), and no such source is
+  known.
