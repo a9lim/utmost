@@ -195,3 +195,49 @@ not symmetric (the right sweep complements what it crosses, the left sweep only 
 candidate garbage measure for T13 is lexicographic from the right end at left-frontier
 visits, with the near-end cell as a second component, while the right end stays put; what
 bounds the right end's moves is the same open question as T23's `E0` [open, a lead].
+
+## 8. T23: the turn bound, proved by hand (zigzags2 lane, 2026-12-29) [hand, ran]
+
+Scripts of this section: `../docket4x2/zigzags2/` (cited as `zz2/`).
+
+**Two stacks.** At an `A` visit write `L` (left of the slot, nearest first) and `R` (right of it).
+A cycle is a pop-push exchange between them:
+
+- left sweep: `L = τ_1 … τ_k 00 L'` with `τ_i ∈ {1, 010}` (eat, block); the turn leaves
+  `L_mid = 010 L'` and `R_mid = ψ(τ_k) … ψ(τ_1) R`, with `ψ(1) = 0`, `ψ(010) = 011`;
+- right sweep: `R_mid = σ_1 … σ_j ρ R''` with `σ ∈ {00, 011}`, `ρ ∈ {1, 010}`; then
+  `P = χ(σ_j) … χ(σ_1) L_mid` with `χ(00) = 00`, `χ(011) = 010`; for `ρ = 1`,
+  `L := P[1:]`, `R := 0 R''`; for `ρ = 010`, `L := P`, `R := 01 R''`.
+
+**Eats are isolated in a phase.** Two consecutive eat tokens are an `11` in `L`, i.e. the nearest
+barrier. So inside a phase every eat token is followed by a block, `ψ(τ_k) … ψ(τ_1)` has no `00`,
+and the right sweep passes it only if `τ_2 … τ_k` are all blocks. If some `τ_i` with `i ≥ 2` is an
+eat (case (i), `i*` the largest), the sweep pops `(011)^(k-i*)`, then `00`, and stops (`t1`) at the
+first 1 of `ψ(τ_(i*-1))`:
+
+```
+L_new = 0 (010)^(k-i*) 010 L'      R_new = 0 1 ψ(τ_(i*-2)) … ψ(τ_1) R      slot_new = slot_(i*-2) - 2
+```
+
+(`slot_i` = the slot after `i` tokens, `slot_0` the start). Otherwise (case (ii)) it arrives at `R`
+aligned (`τ_1` a block or `k = 0`) or one zero short (`τ_1` an eat).
+
+**Three stages.** In-phase cycles fall into stages, checked on 60,000 random phases with zero
+exceptions (`zz2/stages.py`):
+
+- **Pre** (until the first `t0` at the right end): `M = max(N, slot + 1)` never rises (`N` one
+  past the last 1), since 1s are written only at or left of the slot and by a `t0` that is not at
+  the end. So turns are `< slot < M ≤ E0`.
+- **Clean** (from a `t0` at the end, a growth): `R = 01`, `L = (010)^a Z` with `a` maximal,
+  `slot − 3a ≤ E0 − 2`, and `a ≥ 1` or `Z = 00…`. Cases on `Z`: `00` turns at
+  `slot − 3a − 1` and grows again (`slot − 3a` falls by 2); `011` halts; `11` eats the barrier;
+  `1` (with `a ≥ 1`) is case (i), the break.
+- **Glider**: `G1` (`L = 001…`, `R = 010…`, `slot ≤ E0 − 1`) goes by `T t0` to `G2`
+  (`L = 0101…`, `R = 01…`, slot + 1), and `G2` (block then eat) is case (i) back to `G1` at
+  `slot − 2` or less. The break lands in `G1` at `slot ≤ h − 3a + 1 ≤ E0 − 1`.
+
+So `Pre ∨ Clean ∨ Glider` holds at every in-phase `A` visit, and in each stage the left turn is
+at a cell `≤ E0 − 1`. With §4's lexicographic rise this finishes T23 on paper: a phase lasts at
+most `2^(E0 − barrier)` cycles, `nb` falls at each phase end, and every run halts, escapes or
+enters `Q`. (The lane's abstract BFS missed this because its window took arbitrary arrival modes
+with arbitrary old cells left of `E0`; what closes is a joint pattern on both stacks' tops.)
