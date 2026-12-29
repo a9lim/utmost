@@ -707,3 +707,65 @@ one of the turns leaves.
 `0* (1 0)^m 0 [B on 0] (1 0)^m' 0*`, row `B, 0` of §13's `N`.
 
 So the wall model's termination is proved by hand; what remains is the Lean (§18).
+
+## 18. T13 in Lean: the cycle split into per-event lemmas (zigzags5 lane, 2026-12-29) [hand, ran, lean in progress]
+
+Scripts `zz5/absm.py` (the cycle in the block coordinates the Lean uses), `zz5/absm_check.py` (agrees
+with `zz4/wallmodel.py` on every exhaustive state), `zz5/exact.py` / `zz5/exact_exh.py` (the lemma
+statements below, on random and on all small states).
+
+**Coordinates.** A left-sweep state is `B` on a 0 with `(d, P, e, U)`: `P`'s first wall `d` cells
+left of the head (`d − 1` alternating cells `1 0 1 …` between), `U`'s first wall `e` cells right
+(`e` cells `1 0 …`), blocks `(n, g)` listed from the head outward, `g` the gap to the next block out
+(or the sea). Block types are not stored: the type of a block is the parity of the gaps from it to
+the sea (`ty`), so the cells are a function `enc` of the list and every list with `n ≥ 1`, `g ≥ 2` is
+a tape. A right-sweep state is `D` on a 0 with `(τ, P, e, U)`. Cycle starts (`Inv`) are `d ≥ 3`.
+In these coordinates every event of §15 is a small rewrite at the head: LB1
+`(2, (1,g)::P, e, U) → (g−1, P, 0, (1,e+3)::U)`; LC1 `(1, (1,3)::(n,g)::P, e, U) →
+(1, (n−1,g)::P, 0, (1,2)::(1,e+2)::U)` (or `(g, P, …)` when `n = 1`, or `(1, [], …)` onto the sea);
+a crossing `(τ, P, 1, (n,h)::U) → (4, (n,τ−1)::P, h−2, U)`; R1 at `e = 0` deletes `U`'s first wall;
+the turns are a table of fifteen cases.
+
+A side finding: `zz4/measure.py`'s `heads` does not check that the head's cell is 0, so about a third
+of the states in §16/§17's exhaustive counts are not tapes (the head reads a 1). The real states
+were all included, so the checks stand; the counts are inflated.
+
+**Per-event form of `Φ`** [ran, hand]. `Φ` itself is not monotone per event (§17), but the failures
+are confined, and a second measure on right-sweep states closes the rest:
+
+```
+Ψ(τ, P, e, U) = I_D + ΣP + ΣU + c_D − 2·[U ≠ ∅]
+  I_D = [P's last block is 00] if P ≠ ∅, else [U ≠ ∅]        (a 11 first wall will be crossed)
+  c_D = c with the single-block left gap read as τ + e − 2     (where a crossed block lands)
+```
+
+With `J` = "`e` even or `d + e ≥ 4`" (true at cycle starts, and after any unit since then `e = 0`),
+and `J_D` = "`e` even or `τ + e ≥ 5`":
+
+| event | claim |
+| --- | --- |
+| unit (LB1 unless `P' = U = ∅`; LC1 not onto the sea) | `Φ' ≤ Φ`, `σ' < σ`, `J'` |
+| interior turn | `Ψ(D) ≤ Φ`, `σ_D < σ`, `J_D` |
+| sea turn | `Ψ(D) + 1 ≤ Φ` |
+| crossing | `Ψ' ≤ Ψ`, `σ' < σ`, `J_D'` |
+| R1 | `Φ(s') ≤ Ψ(D)`, `σ' ≤ σ_D`, `d' ≥ 4`, `J'` |
+| LC1 onto the sea, with its sea turn and R1 | `Φ(s') < Φ` |
+| LB1 with `P' = U = ∅` | the cycle empties the interior |
+
+[ran: `zz5/exact.py 1 400000` and `zz5/exact_exh.py` (every `P`, `U` of at most two blocks, `n ≤ 4`,
+`g ≤ 6`, `d, e ≤ 6`): no exception in 6.9 million instances.] So a cycle-level case analysis is not
+needed in Lean: the left sweep is an induction over units carrying `Φ ≤ K`, `σ ≤ M`, the right sweep
+an induction over crossings carrying `Ψ`, and the cycle ends lexicographically below `(K, M)`.
+Why the two exceptions are terminal: both leave `P = ∅` with `d = 1`, so the sea turn is next.
+
+**Why each claim holds** [hand]. Units: `Σ` falls by 2 (LB1, LC1 onto a singleton) or 0 (LC1 onto a
+block of two or more walls); `I` moves only when the unit's source is the first wall and `P'` is
+empty (LB1 then needs `U = ∅` too to rise, the excluded case); `c` changes only if `U = ∅` (the
+unit's result becomes `Λ`: LB1 `−2 → 0`, paid by `Σ`; LC1 `0 → 0`) or `U` is one block (its left gap
+grows, `J` keeps it off 3). Crossings keep `Σ`; `I_D` already counts the crossed first wall; reading
+`c_D` at the landing gap makes a crossing into the last block exact (`+2 − 2`), and a crossing that
+lands the last block in `P` pays its `−2·[U ≠ ∅]` with `c`'s drop (`n ≥ 2`: −4; `n = 1`: landing gap
+`τ − 1 ≥ 4` gives −2, `τ = 4` gives `c_D = +2 → 0`). R1 deletes a wall (`−2`, prepaid in `Ψ`);
+`I` and `c` only fall. Turns: the table of Lemma 1 (§17) with `I` and `c` recomputed at the turn; the
+largest, LC1* with `g ≥ 6` (`+2`), is paid by `U ≠ ∅`'s `−2`, and with `U = ∅` its new `00` pair has
+`c = −4`.
