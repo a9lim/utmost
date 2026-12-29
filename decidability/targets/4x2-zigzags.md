@@ -1,0 +1,197 @@
+# (4, 2): the garbage-eating zigzags T23, T22 and the clean bouncer T13 (2026-12-29)
+
+The zigzags lane, family 6 of `4x2-triage.md` (the holes outside the `hE` group):
+
+```
+1LB---_1LC0RC_0RD0LA_0RC1RB   T23 (N)   triage T23/T22, noclosed §7
+1LB---_1LC0RC_0RD0LA_0RB1RB   T22 (T)   differs only at D0
+0LB---_0LC0RD_1LD1LB_1RB1LA   T13 (N)   the clean (10)^k bouncer; bounce §1, §7, guess, bouncers §5
+```
+
+Marks: [ran] measured, [hand] by inspection or argument, [read], [lean], [open], [dead].
+Probe scripts: `../docket4x2/zigzags/` (cited below as `zz/`).
+
+## Status
+
+No batch: none of the three is closed. T23 is reduced to one invariant (§5); T22 and T13
+have the same kind of lexicographic measure but no length bound yet (§6, §7).
+
+## Collatz watch
+
+None seen: all three halt, enter `Q` or a clean bouncer, or (T23) escape right.
+
+## 1. T23 `1LB---_1LC0RC_0RD0LA_0RC1RB`: the cycle in cells [hand, ran]
+
+`A0 -> 1LB`, `A1` halts; `B0 -> 1LC`, `B1 -> 0RC`; `C0 -> 0RD`, `C1 -> 0LA`;
+`D0 -> 0RC`, `D1 -> 1RB`.
+
+`A` is entered only by `C1 -> 0LA`, which writes 0 on the cell right of `A`. So after the
+first step `A` always stands with a 0 on its right; `A` reading 1 halts.
+
+**Left sweep**, `A` on a 0 (a *slot*), the tape to its left `L` read nearest first, to its
+right `R`:
+
+- `L = 1 L'` (eat, `A B C`): `A` on the cell of that 1, now 0; `R := 0 R`.
+- `L = 0 1 0 L'` (block, `A B C`): `A` on the third cell; `R := 0 1 1 R`.
+- `L = 0 1 1 _`: halt (`A` reads the second 1).
+- `L = 0 0 L'` (turn, `A B C D B`): the cells `L1 L0 slot` become `0 1 0` and `C` moves
+  right onto `R`'s first cell, which is 0. Blanks count as zeros, so the left end is a turn.
+
+**Right sweep**, `C` right-moving on `R`, the tape behind it `P` (nearest first; after a
+left turn `P = 0 1 0 L'`):
+
+- `R = 0 0 R'`: on, `P := 0 0 P`.
+- `R = 0 1 1 R'`: on, `P := 0 1 0 P` (`011 -> 010`).
+- `R = 1 R'` (`C1 -> 0LA`): turn; `A` on `P`'s first cell (always 0), `R := 0 R'`.
+- `R = 0 1 0 R'` (`B0 -> 1LC`, `C1 -> 0LA`): turn; cells `0 1 0 -> 0 0 1`, `A` on the first,
+  `R := 0 1 R'`. At the right end this writes one new cell.
+- `R` blank: `C D C D ...` runs off to the right for ever (the right escape).
+
+One *cycle* is a left sweep, its turn, a right sweep and its turn, from `A` on a slot to the
+next `A` that follows a `D`. The model above agrees with the machine on 20,000 random
+`(L, R)` of up to 12 cells each (`zz/cyc.py`, 0 mismatches; 12,996 cycles, 3,939 halts,
+3,065 escapes).
+
+The clean bouncer at its `A` visits: `L = (010)^k` (then blank), `R = 0 1`, and one cycle
+gives `L = (010)^(k+1)`, `R = 0 1`.
+
+## 2. T23 and T22: the invariant `Q`, and where runs go [hand, ran]
+
+`Q` is the set of configurations whose left side holds no `11`:
+
+```
+A: head 0 and L 11-free      B: L 11-free
+C: head::L 11-free           D: L[0] = 0 and L 11-free
+```
+
+Closed under every transition of both machines, and halt-free (the only halt is `A1`, and an
+`A` in `Q` reads 0) [hand]. Every left-frontier configuration except `A:[1]` is in `Q`.
+For T23 add the right escape `RE = CD:.*[0]` (C or D with blank to the right). utmost
+accepts `Q ∪ RE` as a closed set (`zz/q23.txt`, 3x2 sides), but the rank over it leaves 9
+class transitions, all next to an `11` on the left (`A:11[0]`, `B:11[1]1`, `D:11[0]1`, ...);
+runsides over it, six `L/R` pairs, leave 49 to 59 [ran].
+
+Fates of random runs (`zz/cls.c`): T23, 300,000 starts up to 40 cells, 50,000 steps: halt
+115,502, right escape 93,578, enter `Q` 90,920, neither 0. T22, 100,000 starts, 100,000
+steps, no escape: halt 51,600, `Q` 48,400, neither 0 [ran]. Cycles until `Q`, halt or escape
+grow about linearly in the span (60 at most for span 30). So both machines are decided by
+`runUntil (halted ∨ Q ∨ RE)`, given that every run reaches the stop set: the whole problem is
+the termination of the phase outside `Q`.
+
+## 3. T23 in gaps [hand, ran]
+
+Write a half tape as its gaps, the zeros before each 1, nearest first. A *barrier* is an
+`11` in `L`, a gap 0 past the first. The left sweep runs a carry `c`, starting at `L`'s
+first gap: `c = 0` eats the 1 (`c :=` next gap); `c = 1` blocks if the next gap `g >= 1`
+(`c := g - 1`) and halts if `g = 0`; `c >= 2` turns, splitting the gap `c` into `(1, c-1)`.
+So a left sweep passes gaps of 1 and some of 2, turns at the first gap it enters with
+`c >= 2`, eats a barrier it reaches with `c = 0`, and halts at one it reaches with `c = 1`.
+
+The right sweep runs on `R`'s gaps: an even gap is crossed two zeros at a time and ends in
+`t1` (the 1 eaten); an odd gap followed by gap 0 (`0^odd 1 1`) is crossed and its second 1
+eaten (`011 -> 010`), the carry restarting at the gap after; an odd gap followed by a gap
+`>= 1` ends in `t0`, the 1 moving one cell right. Right-sweep output (`00`, `010` tokens)
+never holds `11`.
+
+Two modes recur outside `Q`: the clean mode `L = (1, 2^k, g, ...) -> (1, 2^(k+1), g-2, ...)`
+with `R = 01` moving right one cell a cycle, and a glider `L = (2, x, ..) <-> (1, 1, x, ..)`,
+`x` falling one per two cycles, with a 1-wall growing on the right.
+
+## 4. T23: the tape from the barrier rises lexicographically [ran, hand]
+
+Fix the nearest barrier and read the tape from just right of it, the head cell as 0, as a
+0/1 word `w`. Over a cycle that keeps the barrier count `nb`:
+
+- `nb` never rises (12,440 cycles keep it, 961 lower it, none raise it; `zz/region.py`).
+- `w` rises strictly in lexicographic order (1 > 0), the first difference a 0 turned to 1
+  at the left turn's cell: 12,675 of 12,675 (`zz/absw.py`). [hand: the turn's cell is the
+  leftmost cell the cycle writes, and the turn writes a 1 on a 0 there.]
+
+So `(nb, w)` is a measure, and termination outside `Q` reduces to a bound on `w`'s length
+`N` (barrier to last 1). `N` grows only by the right turn `010 -> 001` at the last 1, one
+cell a cycle. Measured: `N_t - N_0 <= Z_0 / 2` in every phase seen (`Z` = zeros of `w`;
+30,000 phases up to span 30, structured and uniform starts; `zz/gbound.py`). The worst
+growth is the clean mode eating a long zero run, two zeros a cycle for one new cell.
+
+What does not bound `N` [dead]:
+
+- Any potential in counts of 0s and 1s (left and right of the head or together): the turn
+  makes a 1 every cycle and the eats unmake them, and in the clean mode ones accumulate one
+  a cycle with no eats, so the count of ones would need a non-positive weight.
+- Linear potentials in pattern counts of length up to 4 over `w` plus radius-2 local terms,
+  non-increasing with `N`'s weight 1: feasible on 755 cycles of span 10
+  (`N + #l00 + #l000 + #l001 + 2 #r00 + #r1 + 4 s0`) but infeasible at span 12 and 14
+  (`zz/lp6.py`, `zz/lp7.py`). `N + #00` holds in both modes but rises when a left sweep eats
+  ones (`001[0]011011 -> 0100[0]01011`).
+- A strict linear potential (no lex): 805 of 2,000 at span 13 (`zz/lexlp2.py`).
+- Additive potentials over gap features with non-negative count weights: infeasible
+  (`zz/lp3.py`); with free signs feasible but unbounded below (`zz/lp2.py`).
+
+## 5. T23: the left turns stay inside the phase's starting tape [ran]
+
+A *phase* runs from an `A` visit where the nearest barrier changes to the next such change.
+Let `E0` be the end of the tape (one past the last 1) at the phase's first `A` visit. In
+every phase seen, every left-turn cell (the cell the turn makes 1, i.e. `B` reading 0 with a 0
+on its left) lies left of `E0`: 2,246,001 turns over 1,000,000 starts of span up to 60 in
+any state and head position, uniform and run-structured, and 1,787,300 more over 300,000
+starts of span up to 120 (`zz/pmax3.c`; the largest is
+`E0 - 1`, only on cycles that end in the right escape).
+
+With §4 this would finish T23: within a phase the first difference of a cycle is a left-turn
+cell, so the prefix of `w` up to `E0` rises lexicographically every cycle, and a phase lasts
+at most `2^(E0 - barrier)` cycles; `nb` never rises; so every run outside `Q` halts, escapes
+or enters `Q`. The decider is `runUntil (halted ∨ Q ∨ RE)`. What is missing is a proof of
+the turn bound. What the fresh zone (cells `>= E0`) holds at `A` visits [ran, 20,000
+phases]:
+
+- head left of `E0`: a suffix of `(011)* 01` (`<`, `<1`, `<01`, `<101`, `<1101`, ...);
+- head at or past `E0`: a suffix of `(010)*`, then `[0] 0 1`, and the `(010)*` stretch ending
+  at the head reaches at least 7 cells left of `E0` (3,214 such visits, `zz/i2.py`).
+
+That language is not closed by itself. A left turn at `E0` needs the fresh zone to start
+`0 (010)*` behind the head and the cell `E0 - 1` to be 0; reachable runs never pair them, but
+an abstract run with an arbitrary left side and arbitrary arrival modes of the right sweep at
+the window (`zz/absbfs.py`, windows of 1 to 4 old cells) reaches such states. The cells just
+left of `E0` carry 1-walls from the glider (`<111111 | 1`, `<011011 | 01101`, `zz/i1.py`), so
+an invariant has to describe the wall and block regions across `E0`, with the right sweep's
+parity where it crosses. A marked machine (the cell `E0` as a third and fourth symbol, the
+side of the mark in the state) would let a closed-set search do this, but at 8 states and 4
+symbols it is past utmost's 16-cell tables [open].
+
+## 6. T22 [ran]
+
+T22 (`D0 -> 0RB`) has the same `Q` and the same left sweep. Its cycles (by simulation, `A`
+after `D` to the next) also raise `w` lexicographically: 8,071 of 8,071 (`zz/t22lex.py`). But
+its right sweep turns back at the blank end instead of escaping and grows the tape there by
+up to 4 cells a cycle, and its left turns do run past `E0` (up to `E0 + 103`; `zz/pmax3.c`
+with `D0 -> 0RB`). A typical phase converts a wall `(011)^j` into `(001)^j` three cells a
+cycle, grows at the right end, and halts (`zz/t22show.py`):
+
+```
+ 11 nb=1 N=29 001001001000[0]0001101101101101
+ 15 nb=1 N=29 0010010010010010010010001[0]001
+ 16 nb=1 N=33 001001001001001001001001000100[0]01
+ 21 nb=1 N=40 0010010010010010010010010010010010010[0]01   then halt
+```
+
+So T22 needs its own length bound; §5's does not carry over.
+
+## 7. T13: the same kind of measure, read from the far end [ran]
+
+T13 (`0LB---_0LC0RD_1LD1LB_1RB1LA`) is a two-sided bouncer, so there is no barrier to anchor
+at; but the tape read from the *far* end inward behaves like T23's. Take a snapshot each time
+the head steps left of the leftmost 1 (a left-frontier visit) and compare consecutive
+snapshots from the rightmost 1 leftwards (`zz/t13lex.c`, `zz/t13lexb.c`; 5,000 random starts
+of span up to 30 in any state and head cell, 20,000 steps, the first two snapshots skipped):
+
+- the right end moved (the tape grew there): 193,969 transitions, the first difference
+  always a 0 turned to 1 (the new cell);
+- the right end fixed: 4,453 rise (0 to 1 at the first difference), 152 change only the
+  leftmost cell (a near-end `11` eaten: `011...` to `0*1...`), and none fall once that cell
+  is left out of the comparison.
+
+Read from the left end at right-frontier visits it fails (1,003 falls), as T13's sweeps are
+not symmetric (the right sweep complements what it crosses, the left sweep only reads). So a
+candidate garbage measure for T13 is lexicographic from the right end at left-frontier
+visits, with the near-end cell as a second component, while the right end stays put; what
+bounds the right end's moves is the same open question as T23's `E0` [open, a lead].

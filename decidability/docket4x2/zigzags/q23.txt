@@ -1,0 +1,7 @@
+# Q: no 11 at or left of the head (by state), and the right escape
+A:(1?0)*1?[0].*
+B:(1?0)*1?[.].*
+C:(1?0)*1?[0].*
+C:(1?0)*[1].*
+D:(1?0)*[.].*
+CD:.*[0]
