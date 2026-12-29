@@ -58,3 +58,73 @@ from `F` (the target cannot reach `F` again). The search's free `d = 1`
 levels are exactly these. So the bounce as a step needs no new Lean; what
 it needs is a class graph in which every return to a checkpoint crosses a
 `G`-strict transition, which is a property of the side automata.
+
+### 3. The machine in domain coordinates [hand, ran]
+
+Write `t_i = c_i xor (i mod 2)`. An alternating stretch of the tape is a
+run of constant `t` (a *domain*), and a wall (two equal neighbours, `00` or
+`11`) is a change of `t`. The blank tape is a wall at every pair, domains of
+length 1. The clean bouncer is one domain between two blank seas. Scratch
+`tview.py` prints `t` (`#`/`.`), `rl.py` the domain lengths.
+
+- **Right sweep** (`D0`, `B1`, a segment always starts in `D`): flips `t` on
+  the domain it crosses. The wall at the segment's start rides with the head
+  (the flipped cell and the head cell are equal). At the domain's end, with
+  `m` cells flipped in the segment: `m` odd is **R1** (`B0`, turn; the riding
+  wall and the end wall annihilate); `m` even is **R2** (`D1 A0 B1 D0`: the
+  end wall moves two cells left, the sweep goes on in the next domain with
+  the phase shifted). So a right sweep **tunnels through odd domains**,
+  shifting each wall it passes two cells left, and turns at the end of the
+  first even one.
+- **Left sweep** (`B0`, `C1`): reads, writes nothing. At the domain's end,
+  by the parity of the cells read and the domain beyond: **LB1** (`B1 D1
+  A0`: the wall moves one left, the sweep goes on in the next domain),
+  **LB0** (`B1 D0`, when the cell behind is `0`: turn, right sweep),
+  **LC0** (`C0 D0 B1`, next domain of length 1: a toggle two cells out,
+  turn, right sweep), **LC1** (`C0 D1 A0`, next domain longer: the wall
+  moves one left, the sweep skips two cells and goes on), and the **halt**
+  (`C0 D1 A1`, next domain of length exactly 2).
+- Consequences [ran, 4×10^5 steps]: the number of walls in a fixed window
+  never rises from one event to the next (per step it moves by `-2, 0, +2`,
+  the `+2` transient inside zigzags). Static walls only move left; the one
+  that moves right is the riding wall, which dies at the next R1. So
+  `W - L` (walls inside the support's hull minus the hull's length) never
+  rises, but it is unbounded below, so it is not a rank level.
+- What the garbage does: a far-off garbage block is crossed by an R2 tunnel
+  when its domains are odd, which can leave a *new* small bouncer between
+  the block and the far blank; that one eats the block from the far side
+  (the `C:110[0]0010...` run, turns 109–186). Two domains `[a][b]` resolve
+  in three bounces whatever `a` and `b` are (`two.py`: `[38,42] -> [34,1,46]
+  -> [33,49] -> [85]`): the parities line up and a sweep passes the wall.
+- Bounces between new minima of the hull's wall count `W` [ran, 500 random
+  starts up to 60 cells]: at most 6 R1 turns (counts `0:906 1:415 2:85 3:24
+  4:1 5:3 6:1`). So the garbage is eaten at a bounded rate per bounce, but
+  `W` itself rises by 1 now and then (a blank wall taken into the hull),
+  and `W - #(interior domains of length 1)` still rises 16 times in 11,767
+  bounces (`1,3,1,3 -> 6,2,2`).
+
+### 4. Dead ends for a per-step rank on this machine [ran]
+
+All with the exact walls level (hull walls, state-aware increments, the
+potential free on `(0,0)`; scratch `gwalls2.py`, Bellman-Ford): no
+bookkeeping failure off `(0,0)`, but always a class cycle on which the walls
+rise by one, so no potential exists.
+
+- Learnt sides refined by the nearest cell and wall patterns (51×9): cycle
+  of length 9.
+- Exact windows of `r` cells each side (`winsides.py`), `r = 2, 3, 4`
+  (61×13, 86×21, 127×37 states; 14,448 and 37,592 classes at `r = 3, 4`):
+  cycles of length 15, 17, 19, near the right end. The `r = 2` cycle is
+  realized by real tapes for 2 steps only (`realize.py`): lumping beyond the
+  window, with zigzags that reach 3–4 cells and the domain parities that
+  decide R1 against R2 out of sight.
+- Domain-aware sides (`domsides.py K E [flag]`: the last cell, the current
+  domain's length exact to `E` then its parity, the `K-1` domains before,
+  whether a wall lies beyond): `K = 1, E = 3, flag`, 95×23 states with the
+  learnt set: a cycle of length 17. `utmost rank --sweep` over these sides
+  (90 s) stops with 2,562 transitions left after 39 levels, each strict on a
+  handful; over `K = 2, E = 1`, 11,318 left after 21.
+- LP over linear combinations of domain counts by length class (interior
+  and end domains, lengths 1, 2, 3, 4, then parity) on 1,479 R1-to-R1
+  bounces: only the constant measure is never rising. The measure has to
+  see more than domain lengths: where the walls are, as `W - L` does.
