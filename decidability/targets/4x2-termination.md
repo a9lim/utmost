@@ -198,3 +198,86 @@ So on T26 the certificate route costs about what the hand measure cost, in lines
 seconds. What it removes is finding the measure: `utmost ltg` takes 1 ms. Every line of the
 144 is mechanical once the visit map is written as a recursive function, so the lines are the
 thing to generate (§8).
+
+## 8. `ltg_edge`: the abstraction lemma's step as one line [lean]
+
+`Utmost.Ltg` now has the tactic `ltg_edge k y [G, l₁, …]`: the goal `Step G s t` by edge `k`
+at the variable values `y` (`step_at k (by decide) y`), both state equations by `simp +arith`
+with `Aff.eval`, `dotL` and the lemmas given (the graph's definition and the abstraction's
+equations). T26's local `edge` macro is now a one-line wrapper of it, and the batch is
+unchanged (`lake build Term BlocksBatch MacroTests`, 31 jobs; `T26.decided` axioms
+`[propext, Quot.sound]`). Pitfall met twice: inside a syntax quotation a `<;>` followed by a
+line break and an indented `simp` does not parse ("unexpected token '+'"), so the macro body
+stays on one line.
+
+So what another lane writes for a visit map that is already a recursive function is: the frame
+type (one constructor per call site of the recursion, with the lists it carries), `abs` (counts
+of those lists, in the order of the `.ltg` node's quantities), `P` (what the frame's run gives),
+and one case per edge, `h (.next …) (by ltg_edge k [values])`, plus the semantic step lemmas
+the cases need. The values are the edge's variables in order of first appearance in its source
+pattern.
+
+## 9. The open holes: where the cost is [ran, hand]
+
+I went through the vsurvey rows that are still open and no lane holds, looking for one where
+the visit map is short enough to write down and only the measure is missing. None is: on every
+one I looked at, the visit map is the expensive part and the measure is not.
+
+- **Visit maps are recursions, not finite rule sets.** `term2/rules.py` splits each sampled
+  visit pair into `p u -> p' u` (`u` the untouched far end), with runs of 2 or more as
+  variables. The number of distinct shapes grows with the word: #8 has 8 at 10 cells and 23 at
+  12, and the others run 10 to 60 at 10 cells (#22 6, #27 7, #10 9, #21 12). That is what a
+  nested zigzag looks like at the macro level, so an LTG from the visit map needs the zigzag
+  written as a recursion first, as T26's `Fc` was by the blocks lane before any certificate.
+- **Few-tier chains are short but not all chains are bounded.** vsurvey's `chain` column (2 to 6
+  in the few tier) is the longest sampled chain. For #22 the exhaustive longest chain grows
+  with the word: 1, 2, 2, 2, 3, 3, 4, 4, 4, 5, 6, 6, 6, 7, 7, 7, 8 visits for words of 2 to 18
+  cells (`term2/chain22.py`, 40 s). So there the cross-visit measure is needed too.
+
+**#22 `1LA0LB_0LC---_1LA0RD_0RD1RC`** (growing tier, `C:.*01[0]` exempt, a 5-level rank; no
+lane). Write a visit as its gaps, nearest first: the word left of `C` is `1 0^g1 1 0^g2 1 …`,
+and the exemption is `g1 >= 1`. [hand, checked]
+
+- *The left pass.* The visit's first two steps write the frontier 1 and erase the first 1, and
+  `B` enters `g1`. On a gap `g >= 2`, `B`, `C` and then `A` turn `0^g 1` (nearest first) into
+  `0 1^(g-1) 0` and `B` enters the next gap. A gap 0 halts (`B` on 1), a gap 1 turns (`C` on the
+  1, erased, `D` to the right), and the end of the word is the left cycler `A:[0].*`.
+- *The right pass.* `D` passes 0s; on a 1 it keeps it and `C` erases the next, so a run `1^r`
+  becomes `(10)^(r/2)` when `r` is even and `D` goes on, and when `r` is odd `C` stands on the 0
+  after it and turns left. The runs are the converted gaps, `r = g - 1`: the pass crosses odd
+  gaps and turns at the first even one, counted from the turn.
+- *The clean visit*, every gap before the first gap 1 odd and at least 3:
+  `[o1, …, oj, 1, a, r…] -> [I(o1), …, I(oj), a + 3, r…]`, with `I(2k + 1) = [3, 1^(k-1)]`, and
+  `[o1, …, oj, 1] -> [I(o1), …, I(oj)]`. `D` reaches the frontier 1 and `C` lands on the blank
+  beyond it, which is the next visit. It matches the simulator on all 1,795 clean gap lists of
+  up to 4 gaps of at most 9 (`term2/clean22.py 4 9`, no mismatch). `3` is a fixed point
+  (`I(3) = 3`), so a prefix `3^p` is inert, as `[2, 6^k]` is in #34: `[3^p, 1, a, …] ->
+  [3^p, a + 3, …]`.
+- *Non-clean visits* (an even gap before the first 1) zigzag at that gap. To 3 gaps of at most
+  16, 3,406 enter the left cycler and 495 halt, but some with an even gap of 8 or more return to a
+  visit: `[8, 5, 1] -> [1, 3, 1, 1, 1]`, `[16, 1, a] -> [1, 3, 1, 1, 4, 1, a + 3]`,
+  `[16, 12, 1] -> [1, 3, 1, 1, 4, 1, 1, 3, 1, 1]` (`term2/nc22.py 3 16`). No closed form yet; the
+  zigzag reads into the images of the odd gaps beyond it, so it is not a prefix substitution.
+- *No additive potential ranks even the clean map.* Suppose `Φ = Σ φ(g_i)` over the gaps, with
+  `φ` any function to ℕ, fell at every clean visit. With `j = 1, o1 = 3` the visit is
+  `[3, 1, a] -> [3, a + 3]`, so `φ(a + 3) < φ(1) + φ(a)` for every `a`, and by induction
+  `φ(3 + 6s) < φ(3) + 2s·φ(1)`. With `o1 = 6s + 3`, `k = 3s + 1`, and `a = 0` the visit is
+  `[6s + 3, 1, 0] -> [3, 1^(3s), 3]`, so `φ(3) + 3s·φ(1) + φ(3) < φ(6s + 3) + φ(1) + φ(0)
+  < φ(3) + (2s + 1)·φ(1) + φ(0)`, that is `φ(3) + (s - 1)·φ(1) < φ(0)` for every `s`, which forces
+  `φ(1) = 0`; then `φ(a + 3) < φ(a)` for every `a`, an infinite descent in ℕ. So a measure for
+  #22 has to see positions (where the inert prefix ends, as #34's `V` does), and the LTG has to
+  carry them as frames.
+
+**T20's `Mc`** is the one open hole whose visit map is already in Lean (`Gliders/T20.lean`:
+`Mc` with `mc_sound`) and only termination is open, so it is the natural consumer of `Ltg.ind`.
+But what is open there is the streak race of `4x2-gliders2.md` §9: wall moves grow slowly with
+the input, and a bound needs a quantity on wakes that each returning excursion lowers. Counts of
+`L` and `R` don't see it (the lane's own reading, and the same reason as above: the wake's
+position in `L` matters). Not attempted beyond reading.
+
+**How this fits with `MacroGraph`.** `Graph.abs_step` is `reaches_of_abs`'s step hypothesis for
+a macro graph's nodes, so where a node graph's `ltg` is well founded, `hE` needs no hand step
+lemma at all; that is macro2's run-length route. The route here takes a visit map that a lane
+has written as a recursive function over lists (T26's `Fc`, #34's excursions, #22's zigzag once
+someone writes it) and costs one `ltg_edge` line per edge. The two meet at `Ltg.Step`: either can
+feed `wf_of_check`.
