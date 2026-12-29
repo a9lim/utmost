@@ -357,13 +357,14 @@ landings of the left siblings, so those siblings would have to land at
 least twice per nest step on average, for ever. That is the target any
 proof has to refute.
 
-### 7.6 Every visit to 31 cells ends, and growth is not slow [ran]
+### 7.6 Every visit to 34 cells ends, and growth is not slow [ran]
 
 `m2maxL.c` (section 4's `maxL.c`, hash-sharded) runs `B` and `C` visits on
 every word of `n` cells with no step bound, so finishing is a termination
-census as well as a growth count. Every visit to 31 cells ends (to 30 on the
-Mac, 31 to 36 on jobe, six processes). Most cells past the input's far end a
-visit writes a 1 on, first reached at:
+census as well as a growth count. Every visit to 34 cells ends (to 30 on the
+Mac, 28 to 34 on jobe, six processes at nice 12, about 30 minutes; 35 would
+take another 20). Most cells past the input's far end a visit writes a 1 on,
+first reached at (and still 5 at 33 and 34):
 
     growth   1   2   3   4   5
     n        3   9  16  25  32
@@ -374,8 +375,8 @@ The extremal words share a shape, `0^5 1 0^4 ...` then a long 1-run and
 `01`/`1101` at the far end (`0^5 1 0^4 1^5 0^6 1101` at 25, six words of
 the form `0^5 1 0^4 ... 1^6 0 1` at 32), and every one ends in an escape:
 the visit grows as far as it can and then runs off the far end. So `F`
-terminates on every word to 29 cells, and an `N`-cycle (7.8) needs a window
-of at least 30.
+terminates on every word to 32 cells, and an `N`-cycle (7.8) needs a window
+of at least 33.
 
 ### 7.7 The round after a landing never lands [hand]
 
@@ -408,7 +409,7 @@ iff `N` is well founded. On such a chain the start moves right by at least
 
 - **Bounded window**: some `w_j` repeats, a cycle of `N`, which would be a
   translated cycler drifting into the blank. By 7.6 its window is at least
-  30 cells.
+  33 cells.
 - **Unbounded window**: landings average at least 2 per step for ever.
 
 Section 3 already gives the frozen-prefix picture (every cell settles, the
@@ -450,8 +451,8 @@ checked myself is marked; the rest is its report.
 
 **Conjecture C1 (growth is paid by 1-runs).** A `B` or `C` visit on `w`
 never writes a 1 more than `1 + #1-runs(w)` cells past `w`'s far end. [ran]
-Exhaustive to 27 cells on the Mac and 32 on jobe (`m2maxL.c` prints the max
-of growth minus 1-runs). The excess 1 first appears at 17 cells, on
+Exhaustive to 34 cells (`m2maxL.c` prints the max of growth minus 1-runs;
+it is 1 at every length from 17 to 34). The excess 1 first appears at 17 cells, on
 `0^13 1101`, and later on words ending `1101`, `1^r 01` or `1^r 001` after
 a long zero run; every extremal word of 7.6 has growth equal to its 1-run
 count. C1 with section 3 decides M2: the visit lives on `|w| + 1 + #1-runs(w)` cells and falls in
