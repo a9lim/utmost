@@ -595,8 +595,8 @@ Logs: [`decidability/targets/4x2-structure.md`](../decidability/targets/4x2-stru
   (`Decidability/M4N2/Halters/H3.lean`, `lake build HaltersBatch`;
   `propext`, `Quot.sound`): **108** once folded in (N 42, AT 40, A 15, T
   11). On the other five the exempt set is visited unboundedly (on two,
-  exponentially often: `---1LB_1LA0LC_1LA0RD_1RC1RD`-like counters running
-  170M steps from a span of 63), except `0LB---_1LC1LB_1RD0RD_1LA1RC`, whose
+  exponentially often: `---0LB_1LC1RB_0LD1RD_1LA0RB`, a binary counter, runs
+  170.6M steps from a start of span 63, and `---1LB_1LA0LC_1LA0RD_1RC1RD`), except `0LB---_1LC1LB_1RD0RD_1LA1RC`, whose
   frontier visits look bounded by 10 a side but escape every fixed window
   of the ends up to 5/5 cells; each needs a hand argument about what the run
   does between frontier visits. No input of any shape ran forever.
