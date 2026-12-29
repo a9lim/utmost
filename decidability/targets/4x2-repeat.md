@@ -145,27 +145,29 @@ non-closure is made at exits, out of decoupled compositions, and it is
 self-sustaining on cycles. Category d's pumped growth (`4x2-catd.md` §3) is
 the same decoupling seen through `g` instead of the class.
 
-Does it fit `ExtentRep`? No. The check is not the problem, since ExtentRep's
-non-strict measure would compose with whatever comes next. The table is. What
-would follow the first sub-visit's output is a *provenance* abstract word: a
-second sub-visit keyed on `(q3, out(k1, o1))`, "the words a visit on key
-`k1` leaves in outcome `o1`", with outcomes recording how they were made (the
-cell written on top, plus the provenance of the rest: the key's own tail at a
-depth, or `out(k', o')` of the process's last sub-visit). The provenance
-nodes form a finite graph if their depth is cut at some `D` and fall back to
-`(prefix, class)` beyond it. Depth 1 is the brief's "key the second
-sub-visit on the first's outcome". Soundness would need an invariant that is
-semantic rather than syntactic ("`W` is described by `out(k, o)`" means `W`
-is the real output of a visit on a word described by `k`), which the cell
-process proves outcome by outcome. That makes it a new family with its own
-`ma`, `heads`, `get` and closedness check. Its Lean cost is roughly Extent's
-again, since `cell_gen`, `cover` and the induction carry over but every lemma
-about `ma` changes. [open]
+Where the decoupling comes from [hand]: without truncation the table would be
+exact. By induction on the fixpoint's derivations, every word an outcome's
+abstract word describes would be a real output of a real path, and then no
+tail key could have a non-tail outcome. The loss is `cons`. When a prefix
+passes K cells, the cells beyond K fold into the class, so the words an
+output's abstract word describes become all words with that prefix and that
+rest-class, not only the first visit's real outputs. Folding keeps tail
+status, but a second sub-visit on one of the extra words, with the parent's
+cell written on top, need not leave a tail. Real closure applies only to the
+parent's whole visit.
 
-What is unknown is whether a small `D` closes anything. Cutting at depth `D`
-moves the decoupling `D` levels down, where it can make the same non-tail
-exits again. The deciding experiment is a provenance version of
-`extcert.Machine.procd`/`evaluate` (abstract words `(prefix, class)` or
-`('out', key, outcome)` with a depth), run on the two item-(2) sides and on
-category d's 17 small-growth sides at `D` = 1, 2, 3. It is a few hundred
-lines of Python and was not run here. [open]
+Does it fit `ExtentRep`? No, and it does not need a new family either.
+Keying the second sub-visit on "the first's outcome", meaning provenance of
+depth D (`out(k, o)` nodes, cut at D and falling back to `(prefix, class)`),
+is the same as letting outcome words keep D more exact cells. That is K by
+another name, and the tails lane's K = 3 to 7 (K = 9 times out) bounds what
+it buys. Unbounded provenance is a regular description of the images of
+visits, which is a finer DFA. What a fix needs is classes that are a
+congruence for what visits do on the words, not only for membership in the
+tail language. Extent and ExtentRep accept any DFA, and the kernel checks
+closure itself, so (2) is a search for a DFA, not a new Lean module. The
+natural candidate is a Nerode table whose experiments are visit outcomes
+(for a prepended `u` of at most j cells and a state `q`: the return state
+or halt/escape, and whether the output is a tail), taken in product with
+the tail DFA. The catd lane's learner was on images and came out
+inconsistent; this one is on behaviour, which is a different table. [open]
