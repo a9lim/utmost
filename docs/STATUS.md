@@ -796,9 +796,18 @@ By group (`4x2-holes-groups.tsv`) they are N 12, AT 35, A 10 and T 7.
      directly. T17 maps onto the same structure (§13): its right pass
      pairs `1 1 → 1 0`, its left pass has T18's tokens with the patterns
      swapped, and only a last run of length 2 can halt, growing by 2
-     cells; on 20,000 random starts its halting runs never step left of
-     their span and at most twice right, so `W = len + 2` is the target.
-     Why a growth at length 2 is the last one is the open step. Of the other open
+     cells. No constant bound `W = len + c` holds, though (§14–17): a
+     40-cell left part buys three growths and a halt at step 1,388, six
+     cells past the start, and the shortest left parts for 1, 2 and 3
+     growths are 0, 16 and 35 cells, which random starts miss. In run
+     lengths a round is a counter (the 2s are digits, 1s carried in from
+     the left part are carries), suggesting `len + O(log len)`. Between
+     canonical configurations the tape falls lexicographically (by hand),
+     so a bound follows once a stretch of rounds that never reads the
+     initial word grows at most once; that lemma is open. Adversarial
+     probes of T4, T5, T8 and T27 (`4x2-crawlers.md` §4) show each side's
+     overshoot growing with the other side's length, so the `SpanBound`
+     route for them also needs a `W` that grows with the start. Of the other open
      holes, 45 never grow on one side in a halting run, none on both.
   6. Garbage-eating bouncers (T13, T22, T23)
      ([`4x2-zigzags.md`](../decidability/targets/4x2-zigzags.md)). On T23
