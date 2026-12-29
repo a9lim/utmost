@@ -220,3 +220,51 @@ and composite movers in the gun frame.
   60000 6000 0:400:C2 0:42:C2 0:42:C2 0:42:C2 0:42:C2 0:42:C2`): six `C2`s
   become three locked escorts by step 6,000 (at 776, 1,140, 1,327 from the
   gun at step 60,000).
+- **No gun-powered plug downstream of escorts [ran]** (`program/plugscan.py`,
+  `out_plugscan.txt`, about 80 s). Escorts shift the `A`s that cross them,
+  so a `C` behind an escort sees a different stream from the raw gun's.
+  Upstream: none, one escort (three placements), two, three; then `C1`,
+  `C2` or `C3` at all 42 phases and gaps 300, 500, 800; 12,000 steps.
+  Lit in 2,268 of 2,268: the stream still reaches the wall, and the `C`
+  becomes an escort. No absorbing class reachable this way.
+- **No gun-frame oscillator among small composites [ran]**
+  (`program/cycscan.py`, seeds 11–14, `out_cycscan.txt`, about 80 s on
+  four cores). 1,200 random payloads of two or three objects from `Ebar
+  E1 E2 E3 F C1 C2 C3 D1 D2 G1` (first 150–400 behind the gun, then 14–160
+  apart, random phases), settled 20,000 steps, period looked for over 200
+  gun periods: 1,064 have period 2, 136 period 1 (payload gone; pure ether
+  would show period 7 in this frame, so the gun lived in all 1,200), none
+  longer, none still moving. A divider in the gun's stream, if one exists,
+  is not a small random composite.
+- **Adversarial read (Gemini, job `gm-20261228-232209-600a`)** of the
+  "where it stands" claims. Points taken:
+  - *Freezing is empirical, not a consequence of outward flow.* A cascade
+    of finite transducers fed a periodic clock can have a long period
+    (divide-by-`p` chains). What is general is weaker: a finite payload
+    in a fixed frame with no input is a finite-state system, so what it
+    emits is ultimately periodic. The period being 2 is a fact about the
+    objects tried (now 1,200 more composites, above), not a theorem.
+  - *A periodic table is what Cook's construction consumes.* Cyclic tag
+    reads its appendants in a fixed cyclic order, so a finite payload
+    whose emitted stream had a long period with chosen content would be a
+    programmable gun, the swap layout's table source, with no reflector.
+    So "far-side reflector" in the summary names one way to get a
+    programmable gun (a cavity loop), not the only one: a frequency
+    divider in the gun's stream, or a gun whose emission can be
+    modulated, would do as well.
+  - *Two guns at the same speed form a shielded cavity* (wall lane: a
+    phalanx; `A + B` annihilate in every placement). Read as a mirror: a
+    hole cut in gun 1's internal `A` stream lets one of gun 2's `B`s
+    through, so the cavity returns holes as `B`s and is restored with no
+    help. The cavity has fixed width, so it is a finite-state box, and
+    nothing in it modulates either gun's outputs (`A`s right, `B`s left),
+    so by itself it is a store without an output port.
+  - *Surfing.* Universality with all motion outward in the gun frame is
+    possible in principle (a one-way CA is a sheared ordinary CA); it
+    needs a persistent object in the gun's stream with lab speed strictly
+    between `-20/77` and `0`. None is known: the front's eaters (`E3`,
+    `E5`) live in the `A^5` stream, and in the gun's stream every `C`
+    becomes an escort (2,268 of 2,268 above).
+  Points not taken: Gemini's suggestion that `D + B -> Ebar + A` gives a
+  left-side counter for the gun's `B` stream needs restoration that `B`s
+  don't give (`C + B` destroys every `C`, wall lane §5).
