@@ -18,7 +18,8 @@ Marks: [ran], [hand], [read], [lean], [open], [dead].
 
 ## Collatz watch
 
-Nothing yet.
+Nothing Collatz-like. #37's base-3 rounds terminate by a monotone digit argument (§1);
+#27 and #29 grow blocks but read no residue map that expands and contracts.
 
 ## Log
 
@@ -166,3 +167,62 @@ so `1 0 0` read nearest first becomes `0 0 1`) or turns (`C1 0RD`). Going right,
 and at a 1 `C` either turns left (`C0 1LA`) or erases and goes on (`C1 0RD`). Visits
 `C:.*01[0]` grow by eating `0001` blocks; the long runs end in the left cycler `A:[0].*`.
 Not read further.
+
+`UTMOST_RANK_DUMP` with `--L 0=1.1,1=3.3 --R 0=3.3,1=1.1`: the 11 left are `D` on a 1 behind
+`10` or `100` (`D1 1RC`) and `B:1[0]01`, interior steps of the walk right, not frontier visits.
+
+### 7. #25 `---0LB_0LC1LB_1LA0RD_1RD1RC`: a carry that reads deep [read, ran]
+
+`A`: 0 halts, 1 → 0LB. `B`: 0 → 0LC, 1 → 1LB. `C`: 0 → 1LA, 1 → 0RD. `D`: 0 → 1RD,
+1 → 1RC. Closed set `D:.*[0]`. Visits `C:.*1[0]`, words as runs from the head:
+
+- `[1, 0, 1^c, X] -> [1^3, 0, 1^(c-1), X]` (7 steps; `c = 1` merges the zeros);
+- `[1^(2k+1), 0, 1^c, X] -> [1^2, (0 1)^(k-1), 0, 1^2, 0, 1^(c-1), X]` for `k ≥ 1`;
+- `[1^b, …]` with `b ≥ 4` even closes.
+- `[1^2, …]` is the carry: it walks the whole `(0 1)` block and rewrites it, e.g.
+  `[2,0,1,0,1,0,1,0,1,0,2] -> [1,0,3,0,2,0,1,0,2]` in 61 steps; with a short tail it halts.
+
+Visit chains over all words of up to 13 cells end in at most 7 visits (`[11, 0, 1]` the
+longest). Token sides (`../docket4x2/growing/tokside.py`, tokens.py's automata, 2 1 1 / 3 1 1
+a side) leave 59 and 142. Not reached: the carry needs its own closed form.
+
+### 8. #30 `0LA0LB_1RB0RC_0RD---_1LA0RB`: blocks of 0^3 1^k [read]
+
+Closed `A:[0].*`, `B:.*[0]`; visits `C:.*0[0]` and `B:[0].*`. Visit chains reach 9 over
+12-cell words, odd counts dominating; the longest, from `[0^2, 1, 0^5, 1]`, builds
+`[0, 1^4, 0^2, 1^6, 0^2, 1, 0^3, 1^4, 0^2, 1^4]`-style block words before closing: visits
+alternate a 10-step one (`[0, 1, 0^3, 1^k, …] -> [0, 1^4, 0^2, 1^k, …]`) with a long one that
+merges or splits the next block. Token sides leave 88 and 204. Not reached.
+
+### 9. #34 `---1LB_1LC1RD_1RD0LD_1LA0RB` and #23 `---0LB_1LC1RD_1RD1LD_1LA0RB` [read, ran]
+
+`A`: 0 halts, 1 → `1LB` (#23: `0LB`). `B`: 0 → 1LC, 1 → 1RD. `C`: 0 → 1RD, 1 → `0LD` (#23:
+`1LD`). `D`: 0 → 1LA, 1 → 0RB. Going right, `B`/`D` turn `1^k` into `(1 0)^(k/2)`; going left,
+`D A B C` turn `(1 0)^2` into `0 1 1 1`, so a pass trades the two textures. Closed for #34: the
+right-end cycler `B:.*0[0]`, `C:.*[0]1`, `D:.*1[1]`, which writes `1` every 3 steps. #34 is the
+closest of the eight to a rank: 9 transitions left under every run-parse pair tried (eight
+grid configs and six more), a loop through `B:10[0]11`, `C:1[1]11`, `D:1[1]01` whose runs all
+fall into that cycler within a few hundred steps. One-frontier exemptions (`B:[0].*` alone,
+`D:.*[0]` alone) leave 8. Token sides leave 16 to 104. #23 sits 59 to 97 away, with a 14-pattern
+evtc closed set. Not reached; #34's 9 look like a transient the levels can't weigh, not a
+missing cycler, so a hand `hE` over both frontiers is the likely route, a lane's worth.
+
+### 10. Visit-chain lengths [ran]
+
+`../docket4x2/growing/chainlen.py`: visits before halting or closing, over every word of up to
+12 free cells (13 for #25) with the frontier's suffix.
+
+| machine | visits seen | ends |
+|---|---|---|
+| #22 (`C`, suffix `01`) | ≤ 5 | 3378 H, 687 C, 30 no visit |
+| #25 (`C`, suffix `1`) | ≤ 7 | 3807 H, 289 C |
+| #30 (`C`, suffix `0`) | ≤ 9 | 441 H, 3654 C |
+
+They grow slowly with the word, as the tier's name says; none is bounded, so none closes by a
+fixed number of exempt visits.
+
+### Where the lane stands
+
+Closed: #37 (Narrow2Batch). Read, not closed: #27, #29, #22, #25, #30, #34, #23, each with a
+first closed form of its visit step and the run-parse, run-count and token sides tried. Nothing
+Collatz-like.
