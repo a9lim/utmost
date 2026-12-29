@@ -1,0 +1,36 @@
+F     class  10  Bbar@-322 C2@-208                                  
+F     class  24  Ebar@-210                                          d=7  X:- Y:-
+F     class  38  Ebar@-196                                          d=21  X:21 Y:21
+F     class  52  Ebar@-196                                          d=21  X:21 Y:21
+F     class  66  Ebar@-196                                          d=21  X:21 Y:21
+F     class  80  Ebar@-224                                          d=77  X:- Y:21
+E3    class  10  Ebar@-224 A@77                                     d=77  X:- Y:21
+E3    class  24  Ebar@-210 A@91                                     d=7  X:- Y:-
+E3    class  38  E2@-182                                            
+E4    class  10  Ebar@-238                                          d=63  X:- Y:63
+E4    class  24  Ebar@-224                                          d=77  X:- Y:21
+E4    class  38  E3@-210                                            
+E5    class  10  B@-322 Ebar@-262                                   d=39  X:- Y:-  + B
+E5    class  24  B@-308 Ebar@-248                                   d=53  X:- Y:-  + B
+E5    class  38  E4@-210                                            
+E6    class  10  B@-336 F@-178                                      
+E6    class  24  B@-322 F@-164                                      
+E6    class  38  E5@-210                                            
+E7    class  10  B@-350 C1@-192                                     
+E7    class  24  B@-336 C1@-178                                     
+E7    class  38  E6@-210                                            
+E8    class  10  B@-308 C2@-178                                     
+E8    class  24  B@-294 C2@-164                                     
+E8    class  38  E7@-168                                            
+G1    class  10  C3@-84 D2@-33                                      
+G1    class  24  B~w2#5@-266                                        
+G1    class  38  B~w2#5@-252                                        
+G1    class  52  Ebar@-112 C1@-133                                  d=21  X:21 Y:21  + C1
+G1    class  66  C3@-84 D2@-61                                      
+G1    class  80  G1@-224 A@26                                       
+G1    class  94  Ebar@-196 C1@-189                                  d=21  X:21 Y:21  + C1
+G1    class 108  F@-140 C1@-143 A@68                                
+G1    class 122  B~w2#5@-252                                        
+Bbar  class  10  B~w10#6@-182                                       
+Bbar  class  24  B~w10#6@-168                                       
+Bbar  class  38  B~w10#6@-196                                       

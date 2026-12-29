@@ -1,0 +1,3 @@
+A2s  + F     class (2, 4)     G1 C2                                    ESCAPE ['G1']
+A4s  + D1    class (0, 10)    B G1 F A~w4#7 A A                        ESCAPE ['G1']
+non-closed outcomes: 2

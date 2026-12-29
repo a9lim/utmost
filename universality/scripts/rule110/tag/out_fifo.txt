@@ -1,0 +1,24 @@
+F X cB0=24
+model: ('ok',) (['Ebar', 'Ebar', 'Ebar', 'Ebar', 'E1', 'Ebar', 'F', 'F', 'F', 'F'], [21, 35, 21, 48])
+exact (settled=True): (['Ebar', 'Ebar', 'Ebar', 'Ebar', 'E1', 'Ebar', 'F', 'F', 'F', 'F'], [21, 35, 21, 48])
+F X cB0=38
+model: ('ok',) (['Ebar', 'Ebar', 'Ebar', 'Ebar', 'Ebar', 'Ebar', 'Ebar', 'Ebar', 'F', 'F'], [21, 35, 21, 21, 21, 21, 21])
+exact (settled=True): (['Ebar', 'Ebar', 'Ebar', 'Ebar', 'Ebar', 'Ebar', 'Ebar', 'Ebar', 'F', 'F'], [21, 35, 21, 21, 21, 21, 21])
+F X cB0=52
+model: ('ok',) (['Ebar', 'Ebar', 'Ebar', 'Ebar', 'Ebar', 'Ebar', 'Ebar', 'Ebar', 'F', 'F'], [21, 35, 21, 21, 21, 21, 21])
+exact (settled=True): (['Ebar', 'Ebar', 'Ebar', 'Ebar', 'Ebar', 'Ebar', 'Ebar', 'Ebar', 'F', 'F'], [21, 35, 21, 21, 21, 21, 21])
+F X cB0=66
+model: ('ok',) (['Ebar', 'Ebar', 'Ebar', 'Ebar', 'Ebar', 'Ebar', 'Ebar', 'Ebar', 'F', 'F'], [21, 35, 21, 21, 21, 21, 21])
+exact (settled=True): (['Ebar', 'Ebar', 'Ebar', 'Ebar', 'Ebar', 'Ebar', 'Ebar', 'Ebar', 'F', 'F'], [21, 35, 21, 21, 21, 21, 21])
+F X cB0=80
+model: ('ok',) (['Ebar', 'Ebar', 'Ebar', 'Ebar', 'D1', 'F', 'F', 'F', 'F', 'F'], [21, 35, 21])
+exact (settled=True): (['Ebar', 'Ebar', 'Ebar', 'Ebar', 'Ebar', 'Ebar', 'F', 'F'], [21, 35, 21, 21, 21])
+E4 Y cB0=10 gB=11
+model: ('ok',) (['Ebar', 'Ebar', 'Ebar', 'Ebar', 'Ebar', 'Ebar', 'Ebar', 'Ebar', 'Ebar', 'E4', 'E4'], [21, 63, 21, 63, 63, 63, 63, 63])
+exact (settled=True): (['Ebar', 'Ebar', 'Ebar', 'Ebar', 'Ebar', 'Ebar', 'Ebar', 'Ebar', 'Ebar', 'E4', 'E4'], [21, 63, 21, 63, 63, 63, 63, 63])
+E4 Y cB0=24 gB=11
+model: ('ok',) (['Ebar', 'Ebar', 'Ebar', 'Ebar', 'Ebar', 'Ebar', 'Ebar', 'Ebar', 'Ebar', 'E4', 'E4'], [21, 63, 21, 21, 21, 21, 21, 77])
+exact (settled=True): (['Ebar', 'Ebar', 'Ebar', 'Ebar', 'Ebar', 'Ebar', 'Ebar', 'Ebar', 'Ebar', 'E4', 'E4'], [21, 63, 21, 21, 21, 21, 21, 77])
+E4 Y cB0=38 gB=11
+model: ('ok',) (['Ebar', 'Ebar', 'Ebar', 'Ebar', 'Ebar', 'C3', 'E4', 'E4', 'E4', 'E4', 'E4'], [21, 63, 21, 21])
+exact (settled=False): (['Ebar', 'Ebar', 'Ebar', 'Ebar', '?w3', 'Ebar', 'Ebar', 'Ebar', 'Ebar', 'A'], [21, 63, 21, 54, 21, 35, 63])
