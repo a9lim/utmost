@@ -8,6 +8,29 @@ Several of today's lanes came out exactly one entry short of a halt
 `scripts/freehalt/`. Marks: [ran], [hand], [read], [lean], [open], [dead].
 Newest at the bottom.
 
+## Where it stands
+
+- **The account** (sections 1, 2, 4): every record's halt is a state that
+  works on a region meeting what lies past it because the region is empty.
+  With three or more symbols that entry is idle by default (regions have
+  their own symbols); with two it needs a *one-entry state*, one whose
+  ordinary read is fixed by an invariant (a skip, a code invariant, a
+  bounce, the blank frontier), and optimized two-symbol tables pack such
+  jobs in pairs. A free halt on two symbols needs an odd one left over,
+  on the end's path. Nine tricks named and priced (section 2), including
+  the cheap-queue lane's `T12a` and Madison's borrowed entry.
+- **The one-short tables** (section 3) [ran]: `M1` and twelve of the
+  fifteen `(6, 2)` simulators have no one-entry job, `M2`/`M3` one packed
+  pair each, `sep12` a packed `Z` and a blind `K`. Halving + tripling is
+  12 in all fifteen (8 + 4 or 9 + 3). Their ends are 3 to 7 reads deep or
+  invisible in the read sequence, so each is two or more states from a
+  halt, not one.
+- **No new table.** No halting `3x+1` machine at `(6, 2)`, no halt for
+  `sep12` (superseded by `T12a`, whose halt costs the system), and the
+  `(7, 3)`/`(3, 7)` application went to the t12a-trick lane. Two `(6, 2)`
+  families priced by hand and found over budget (section 4); what is left
+  open is listed there.
+
 ## Log
 
 - Start. Read `collatz-below.md`, `collatz-7x2.md`, `collatz-unary.md`,
@@ -44,8 +67,9 @@ whether the state's entry for that symbol is otherwise idle.
   by their symbols, and a state that works inside one region never
   travels into another: `A` of the `(4, 3)` never goes where the `2`s
   are, `Z` of `PQ54` never sees a blank because the queue stands between.
-  So the halt is free, and five of the seven many-symbol records also have
-  an entry that is never read at all.
+  So the halt is free, and three of the seven many-symbol records
+  (`(3, 4)`, `(2, 7)`, `(2, 14)`) also have an entry that is never read at
+  all.
 - With two symbols the regions share both symbols, so a state's reads are
   told apart only by local invariants. **A two-symbol halt `(X, s)` needs a
   state `X` that, in ordinary use, always reads `not s`**: a one-entry
@@ -186,7 +210,7 @@ by an invariant, and (b) the end breaks the invariant at that state, and
 (c) no ordinary event breaks it too. With three or more symbols (a) is the
 default, because a state working in one region never meets the next
 region's symbols, so the work is in (b): a region that becomes empty, as in
-seven of the nine records. With two symbols (a) is the whole difficulty:
+eight of the nine records (the `(2, 7)`'s stray mark is the other). With two symbols (a) is the whole difficulty:
 it needs a one-entry state, and optimized tables have none spare, because
 they pack one-entry jobs in pairs (trick 7). Condition (c) is where `sep12`
 and the `(4, 5)` differ: `sep12`'s push end is an impostor of the empty pop
