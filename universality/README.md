@@ -236,6 +236,9 @@ catches encoding edge cases early.
   `A` streams a parked `C2` plugs (classes mod 84), converters of the
   front's stream, why gun-borne payloads settle to period 2, and SAT
   bounds on period-3 objects in the gun's frame.
+- [`rule110-dress.md`](rule110-dress.md) — Dressings of Cook's gun: its
+  core is rigid, a `B` from behind deletes one `A`, and the two streams
+  decouple, so a modulated gun is a payload divider and nothing more.
 - [`rule110-map.md`](rule110-map.md) — One dependency map for
   `Universal eventD`: every open entry is supply; valves, the crossing
   principle and two power regimes; no powered reflector in the clean

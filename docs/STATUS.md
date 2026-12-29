@@ -752,7 +752,8 @@ a halt would need one more entry.
 [`rule110-supply.md`](../universality/rule110-supply.md),
 [`rule110-literature.md`](../universality/rule110-literature.md),
 [`rule110-plug.md`](../universality/rule110-plug.md),
-[`rule110-map.md`](../universality/rule110-map.md))
+[`rule110-map.md`](../universality/rule110-map.md),
+[`rule110-dress.md`](../universality/rule110-dress.md))
 
 `Universality/R110.lean` proves that `R110F`, a `(4, 3)` table, runs Rule
 110 exactly on finite rows.
@@ -854,6 +855,19 @@ a halt would need one more entry.
       Bruijn search finds no structure of any width at the slow-window
       periods below 29. Open: slow gliders at period 29 and up, and a
       stationary gun, which nobody has searched for.
+- **The gun can't be modulated except through a payload**
+  ([`rule110-dress.md`](../universality/rule110-dress.md)). In about
+  42,000 hits on the core (16 glider types behind, 19 ahead, 12,000 close
+  pairs, 6,000 junk patches) the gun is never shifted or copied, and
+  every hit kills it except two: a `B` from behind deletes exactly the
+  `A` being formed (491 of 491), and an `A` from ahead can delete a `B`.
+  Both are invisible on the gun's far side. So while the gun lives its
+  `A` stream depends only on what lies behind it, and a modulated gun is
+  exactly a payload of gun-frame period 3 or more: the divider route.
+  Ahead of it only `B`- and `G`-family objects persist, and a second
+  object beyond the `G^n` stack either kills the gun or leaves both
+  streams pristine; two-object payloads behind stay period 1 or 2 (4,320
+  runs).
 - **One map of the construction**
   ([`rule110-map.md`](../universality/rule110-map.md)). Every open entry
   is supply, down to two objects: an `E`-family source on the right that
