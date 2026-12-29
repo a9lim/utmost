@@ -175,3 +175,93 @@ machine (about 14 entries in `PQ54`) for a CA core (8–12) and a second
 generator (about 10, doubled by the drift). The generator costs what the
 crossing costs, so there is nothing to gain, and the second side is a pure
 loss. **[dead]** for the open cells.
+
+## 3. Why the antichain shuttles [hand]
+
+Four counts, each against a specific way of not shuttling.
+
+**(a) A queue needs a writer at the back.** A tag system's word is read at
+one end and grows at the other. The head of a shuttle machine is the writer:
+it is already at the back when it appends, and the append is a chain of
+blank entries (2–3 entries). Without the trip, the writing has to arrive as
+a stream from the far side, which on a finite tape is a second generator
+(§2: about ten entries, and the back drifts). This is the cleanest reason I
+found: the shuttle is how one head does the work of Cook's two
+backgrounds.
+
+**(b) A sweeper grows by a bounded amount per round.** Each pass of a
+machine that turns only at blanks is a letter-to-letter transducer, and the
+word changes length only through chains at its two ends. So it runs a
+bounded number of tag steps per round, whatever the layout. "A generation
+per pass" (rewrite the whole word into the next one) needs insertion in
+place, and a delay line inserting `j` cells in one pass carries a backlog
+of up to `j` symbols in its state, so the states grow with the number of
+productions in the word. In-place sweeps are therefore either
+length-preserving (a CA, §2) or a shuttle in throughput.
+
+**(c) The head is the cheapest courier.** One bit across a region of `a`
+letters costs `2a` entries carried by the head (two carrying states). Carried
+in the cells instead, one cell per pass, it needs a particle form of every
+letter it can sit on (none, `m0`, `m1`: three forms of each) and the sweep
+still holds it in its state for the one cell it moves, so at least `3a`
+letters crossed by two states. Pipelining pays only when several bits must
+be in flight at once, and a queue system has one command in flight per
+step. Rule 110 escapes (c) because its particles are patterns over two
+letters (that is why its core is 8 entries) and pays in (a).
+
+**(d) Throughput across a cut is the same either way.** A head crosses any
+cut with at most `log2 m` bits; a radius-1 CA moves a bounded number of
+bits across a cut per step. Program bits stored on one side of the data
+reach it at a bounded rate per pass in every architecture, so not
+shuttling cannot save passes, and by (c) it does not save entries.
+
+**`PQ54` is already an in-place sweep.** Its round is two letter-to-letter
+transducers over the whole word, prefix XOR leftward (`A B`) and
+difference rightward (`R E`), which together are a cyclic shift on the
+register and a shift-and-pop on the queue, plus the chain at the left blank
+and the turn at the right blank. The one place where it turns inside the
+word is the delete `Z`, at the queue's front. Removing that turn is
+register-transfer.md §4.1 (no delete state, sixteen entries at `(4, 4)`, all
+decidable), and a delete that goes on through the queue instead of turning
+needs a passive crossing out and a passive return that does not
+difference: two states where `Z` is one. So the in-place sweep of the
+brief is on the antichain already, at `(5, 4)`, and the shuttle that is
+left in it is the cheapest form of the delete.
+
+## 4. Clockwise machines and conveyors [read + hand]
+
+`src/universal/clockwise.rs` (Neary–Woods 2009, Lemmas 2.1–2.2): a
+clockwise machine has a circular tape and a head that moves only
+clockwise, and a source machine's left move is a whole rotation (the
+`Carry(x, s)` states shift the tape one cell). With the head at the front
+the tape is a queue, so this is the queue model stated as a machine, and
+on a line a rotation is the front-to-back carry: the shuttle, by
+definition.
+
+The non-shuttle way to run it is a conveyor: fold the circle into two
+tracks, so the front and the back sit side by side at the fold, and move
+the loop one cell per step. A pass moving left can shift a track left (it
+writes at cell `i` the old value of `i + 1`, held in its state) but not
+right (it would need the old value of `i - 1`, which it has not read), so
+the two tracks need passes in opposite directions: two carrying states
+over four pair letters for each, 16 entries, plus the fold, before anything
+is read or written. `PQ54`'s difference pass is a one-track conveyor, which
+is why its push pops for nothing; a second track would only bring the back
+to where the head already is when it appends. **[dead]**
+
+## 5. A semi-weak machine plus a lazy background [hand]
+
+All three Woods–Neary semi-weak machines (`paradigms/README.md` §1) and
+Cook's and Neary–Woods's weak ones use the **program** as their repeated
+word, and each copy is consumed as it is read. A finite tape can only hold
+finitely many copies, so a standard version needs a copy that is never
+consumed (a template, which the reading states must tell apart from a
+consumable copy: a second form of every program letter) and a copier. That
+is the rotating program of `paradigms/README.md` §3 (about thirty entries)
+or a register, which is the antichain's own answer. What lazy generation is
+cheap for is a background of period one (the blank read as a letter, the
+`(2, 13)` blank-as-`q` trick) or two (a phase bit in the outbound state):
+a background that encodes *nothing*. No known weak or semi-weak machine has
+one. Watanabe's `(7, 3)` (1972, 21 rules) is the one candidate whose
+background I could not see; Neary and Woods could not find its details
+either (`8x3.md` §6).
