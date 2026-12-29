@@ -501,11 +501,69 @@ Logs: [`decidability/targets/4x2-structure.md`](../decidability/targets/4x2-stru
   superlinear space, and 4 halt in linear space but have no potential over
   about 25 automaton shapes (`data/4x2-span-survey.tsv`), so the family
   reaches little further.
+- **Category d** ([`4x2-catd.md`](../decidability/targets/4x2-catd.md)):
+  no closures. The tail DFAs are exact (closure to 18 cells) on 35 of the
+  37 sides, so the classes are right; what fails is the bound on growth.
+  On `1LA0LB_0LC---_0RA1RD_0RD0RC` R growth is unbounded and a later
+  sub-visit can be on a word as long as its parent's (what falls is the
+  content, not the length). On 17 sides real growth before a later
+  sub-visit is at most 2, but a cycle of keys pumps the table's bound, and
+  no bound stored per key (caps, budgets of either sign, additive weights,
+  an LP over them) carries the link between the first sub-visit's effect
+  and the second's. Crossing sequences grow on 33 of 34, which rules out a
+  measure-free route. What would take them: keys that remember what a
+  growing first visit left, or an induction on word length whose
+  hypothesis includes the growth bound.
+- **Frame patterns** ([`4x2-defects.md`](../decidability/targets/4x2-defects.md)):
+  rank refinements that tell a side automaton whether the last two zeros
+  (or ones) on that side are aligned mod 3 or mod 2 (`Z3L`
+  `A:.*011(111)*01*[0].*` and its mirror, `B3` `A:(.*0)?1(...)*[0]` +
+  `A:[0](...)*1`, `O3`, `B2`/`Z2`), several per `--sweep` try
+  (`docket4x2/dfsweep.py`), rank 20 machines (`data/4x2-defect-proved.tsv`,
+  `lake build DefectBatch`, 156 jobs, 2.9 GB; `propext`, `Quot.sound`), 17
+  new: **115** once folded in (N 43, AT 41, A 20, T 11). No new Rust or
+  Lean: lexicographic levels already let a lower level reset while a higher
+  one falls, and the solver finds doubling levels itself; what the machines
+  lacked was side information. The period-3 counters are exact binary
+  counters on a period-3 frame. Two of the 20 are the holes four entries
+  from the BBB(4) Collatz machine, so neither is a Collatz-like round map.
+  The class-run form (`--certs F --no-search`) counts 18 of the 20 (it
+  skips `1LB---_0RC1LD_0LA1RB_1LC0RC` and `1LB---_1LC1RD_1LA0RC_0LC0RB`,
+  cause unknown); the split form checks all 20. Open closest to a rank:
+  the period-2 defect movers, among them `---1LB_1RC0LD_1LD0RB_0LA0LC`, a run
+  sweeper in coordinates XORed with position parity whose 15-step glider
+  defeats every monotone count of run boundaries.
+- **Run residues** ([`4x2-walks.md`](../decidability/targets/4x2-walks.md) §4–8):
+  the A-side bouncers' fate depends on `(a + 3j) mod 6`, so a `--refine`
+  pattern that reads the run next to the head mod 6 and the blocks after it
+  mod 2 (`A:.*[0](000000)*(1010)*1.*`, or `(100100)*` for the `(100)`
+  bouncers; `docket4x2/walkpat.py` reads each side's commonest shape
+  `X^a B^j Z` from its walks) ranks 12 machines, 8 also in DefectBatch:
+  `WalkABatch`, 4 new (`data/4x2-walka-proved.tsv`; `propext`,
+  `Quot.sound`): **111** once folded in. A frontier-walk prototype (a ghost
+  frontier and a lexicographic rank) passes none of 78 sides. Open: counters
+  under a prefix (`---1LB_1LA0LC_1LA0RD_1RC1RD` L writes `(101)^k` over a
+  region that counts), AT sides dominated by gliders, and bounded walks
+  whose set of words that take a step isn't regular.
+- **Bouncers and guesses** ([`4x2-guess.md`](../decidability/targets/4x2-guess.md)):
+  no closures. The rank format already carries a nondeterministic guess
+  (an ℕ-weighted side automaton is a sum over runs, and a rank against a
+  cone of guesses is an ordinary level of higher dimension in another
+  basis), so what limits it is the search and classes that lump different
+  tapes. On the clean bouncer `0LB---_0LC0RD_1LD1LB_1RB1LA` the count of
+  walls (adjacent equal cells) plus a local potential never rises, which
+  the LP finds as a first level strict on 1,432 of 3,166 transitions; a
+  second level for how far each wall still has to travel is missing. The
+  near misses (14 to 42 transitions left) fail on lumped classes, not on
+  missing levels. New diagnostics: `UTMOST_RANK_PARTIAL=FILE` writes the
+  closed set and the levels found when there is no full rank, and
+  `UTMOST_RANK_SIDES=FILE` refines the closed set by given side automata
+  (`docket4x2/gsides.py`; `docket4x2/lplevels.py` is the LP level finder).
 - **Next steps:**
-  1. Settle the holes (282 in the class theorem, 132 once the 150 of the
+  1. Settle the holes (282 in the class theorem, 111 once the 171 of the
      refine, counted-run, tail, growth, escape, everywhere, sweep, counter,
-     tail-c and span batches and the three restored-search ranks are
-     folded in): the rounds and the bouncers
+     tail-c, span, defect and walk-A batches and the three restored-search
+     ranks are folded in): the rounds and the bouncers
      whose walk step converts a whole run (a top-run component, a
      shift-rule family), hidden gliders, the sides whose visits never end,
      and the holes in neither group.
@@ -645,6 +703,44 @@ Logs: [`decidability/targets/4x2-structure.md`](../decidability/targets/4x2-stru
     `(4, 4)` and `(3, 7)` keeps Grill Tag, the bit queue or the parity queue
     with halts only near the empty queue; every edit that confines the halts
     loses the queue's information.
+  - *Halting 3x+1 below the C frontier* ([`collatz-below.md`](../decidability/collatz-below.md)):
+    none at `(6, 2)` or `(5, 2)`. A split tree search (halving cores that
+    take `[A]1^(2k)` to `[A]1^k`, then extensions checked for n up to 30;
+    `collatz-below/schain*.c`) over unary blocks `1^(v+c)`, `c` in −1..+1,
+    every head convention, the `(4, 3)`'s lone-1 shape, and halting on any
+    value up to K = 4 or 8, with cores to five states and six-state cores of
+    up to 10 entries (2.8 × 10¹⁰ nodes on jobe), recovers Madison's `(7, 2)`
+    and finds fifteen exact `(6, 2)` simulators that never halt, such as
+    `0RA0RB_1LC1RB_1RF0LD_0LA1LE_0LC1LD_0RB1RD` (checked for n to 3000).
+    Each reads all twelve entries on values from 2 up, so the halt needs a
+    thirteenth, the same one-entry shortfall as the universality designs.
+    `(5, 2)` has no exact simulator in these families; open are six-state
+    cores of 11 entries, other conventions and non-unary encodings.
+  - *IPQ44's core* ([`ipq44-core.md`](../universality/ipq44-core.md)): not
+    settled, and universality now looks very unlikely. A queue of length `n`
+    and its next `n` reads determine each other (every read word is realised
+    by exactly `2^(deletes)` queues), and after them the length is exactly
+    `3p - |w|`, so the system is a self-describing tag system with a
+    Collatz-shaped length map. Its windows behave like coin flips (one
+    flipped read changes half the next window, for every program tried), and
+    only periodic windows are predictable; those are solved exactly by a
+    finite residue check, and no growing pattern persists. Halting is decided
+    if no draining run grows for ever and no growing program halts on
+    infinitely many non-periodic windows, both pseudo-random-walk statements
+    of the open Collatz kind. Gemini leans 85/15 against universality (a
+    linear core clocked by its own output, as in self-shrinking LFSRs). So
+    the register route at `(4, 4)` looks dead for a `U`.
+  - *The ends by job* ([`12x2-2x12-design.md`](../universality/12x2-2x12-design.md)):
+    `sep12 = 0LZ1RV_0RU1RW_0RD1RX_1RW0RU_1RB0RK_0LM1LL_0RV1LL_0RB1RA_0RI1RB_1LD1RA_1RZ1RD_1LL1LL`
+    runs upstream's parity queue in 12 states and all 24 entries (60,000
+    commands against the reference) with no halt: its push end is the same
+    operation as a pop of the empty queue, so the halt's lookahead would fire
+    on every push. By job the family costs 25 entries and a halt (register 8,
+    return 4, push walk 6, pop crossing 2, front 2, lookahead 1, the double
+    zeros 2), so a `(12, 2)` table has to break one of those lines. At
+    `(2, 12)` the register and marks of the `(2, 13)` on 1-cells give the far
+    end a Lucas filter of the program (`m AND (k - 1) = 0`), which no known
+    system tolerates.
   - *A 16-entry design* ([`4x4-design.md`](../universality/4x4-design.md)):
     PQ54 does 19 jobs and the `(4, 5)` 20, none spare. At `(4, 4)` a
     delete inside the tape is a shift or a neutral cell `x`, and with `x`
