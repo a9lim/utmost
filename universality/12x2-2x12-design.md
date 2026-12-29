@@ -125,3 +125,89 @@ needed for the parity queue as such; one entry pays for the delimiter
 end is free. What it lacks is the halt, and why it cannot have one is
 the next section.
 
+### 4. Why the halt does not fit, and what the family costs **[hand]**
+
+**The push end and the empty pop are the same operation.** In
+`sep12.py`, `I0 = 1LD` writes `p := 1`, which makes `[p-1, p] = 0 1` a
+separator with blank after it, and then `D0 Z1 K0` pops the empty queue
+that this fake separator fronts. The real empty pop is the same three
+entries on the same pattern `0 1 0 0`. The front-`0` pop is `0 1 0 1`,
+which differs only one cell further on. So a halt needs a lookahead after
+`K0` (`K0 = 1RP`, `P1 = 1LL`, `P0 = halt`), and then the push end halts,
+since `p + 2` is blank. Rerouting the push end around `K0` needs two `0 -> 1`
+writes at `p - 1` and `p + 1`. The only entries that write `1` on a `0` are
+`I0` itself, `D0` (into `Z`), `X0` (into the register's `W`, whose `W0`
+is the pop exit) and `K0` (into the lookahead). Every route therefore halts
+or writes garbage. The cheapest repair is a new state `Q0 = 1LQ`,
+`Q1 = 1LD` (write `p + 1` first, so the lookahead reads a `1`). That gives
+28 entries, 14 states. **The separator layout is a dead end for a halting
+table.** It is cheaper than the `(13, 2)` without the halt and dearer with it.
+
+The `(13, 2)` avoids this by writing `p + 1` on the way in: `M0 = 1LF`
+writes the `1` while it tests for a double zero, and the lookahead
+`J0 = 0RP` then reads `P1` at `p + 1`.
+
+**Accounting for the family.** The family is ais523's register in pairs on
+the left, a gap, the queue front on the left, the push at the right end,
+the queue in `(1|01)*` with tokens `101`/`0101`, and halting on the empty
+pop. These jobs cost entries that no other job in that family can supply:
+
+| job | entries | why no fewer |
+|---|---|---|
+| register | 8 | parity x slot is four states. Every entry is read in a sweep (two of them are the exits) |
+| return walk | 4 | it moves left past single zeros and turns at `0 0`, and every other job moves right where these move left |
+| push walk | 6 | parity of zeros together with `0 0` at the end is three states (`A B I`). `I0` starts the push end |
+| pop crossing | 2 | `D1 D0`. `A` crosses the gap too, but push and pop part at the marker |
+| front | 2 | front `1`, and front `0` or blank |
+| halt lookahead | 1 + halt | after `D0` the empty pop matches the front-`0` pop until one cell past the front |
+| the two double zeros | 2 | the push exit's `b_n 0` (section 2) and the marker beside a front `0` |
+
+That is 8 + 4 + 6 + 2 + 2 + 1 + 2 = 25 entries plus the halt, which is
+26, or 13 states. The push end has no line of its own: in both designs
+it is threaded through entries that other jobs already pay for. The two
+known ways to pay for the double zeros both cost 2:
+
+- The `(13, 2)` pays with `F0` and `F1`. `M0 = 1LF` steps one cell further
+  left and tells the left end (`F0`) from a repair (`F1`). One repair route
+  then serves both double zeros, at the price of "every push follows a pop".
+- `sep12.py` pays with `Z0` (the exit fix) and the separator (`Z1 K` in
+  place of `J0 J1`). But then the push end cannot share with the
+  lookahead, as shown above.
+
+So within the family, 13 states is the price. That is an accounting, not
+a proof. The weakest line is "the two double zeros cost 2", which I
+checked only against these two remedies and the dead ends below. A
+12-state table needs a family that breaks at least one line of the table:
+
+- a register with fewer than 8 entries, or none (the program held in
+  the queue, as in cyclic tag);
+- a push choice that needs no parity walk;
+- a halting rule that the push walk or the return walk can see without
+  a lookahead;
+- a way for the turn itself to tell the left end from the double zeros.
+
+Dead ends on this topology, each with the place it broke. All are
+**[dead]**, argued by hand, and some were traced:
+
+- *3-zero left end* (`L M N`, no repair). From the blank at `-3`, the
+  turn needs a state that reads `0` and moves right into the value slot
+  at `-1`. Every register state that could read `-2` exits there, so this
+  costs a state.
+- *Pairs `0 b`*, where the marker `0` means continue and the delimiter is
+  `1`. Blanks read as neutral pairs, so the sweep may start anywhere to the
+  left. But the register's interior then holds every pattern of zeros, and
+  the return walk has no local sign of the left end.
+- *Queue in `1 b` pairs.* There is no double zero inside, but the walk
+  needs four states (parity x phase).
+- *Queue code `a = 0`, `b = 1` on words*, and *`(1|10)*`*. These are ambiguous
+  at the end (`10` then blank reads as `1` then blank). `(1|10)*` with a
+  terminator `1` is the separator layout again.
+- *`F1 = 1LL`* (no repair, so a pop also takes a front `0`). This is a
+  different queue system, and the push end breaks.
+- *The `(4, 5)`'s halt-as-turn.* It needs a post-turn state `(halt, 1RV)`:
+  13 states.
+- *Merging `P`* into `L`, `M`, `F` or `J`, and `F` into `P`, `J` or `V`. The
+  result either never halts or writes garbage.
+- *Mirrored layouts*, and the register to the right of the queue. The push
+  end then sits next to the register, and the gap only shrinks.
+
