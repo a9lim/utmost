@@ -162,3 +162,73 @@ read sees only which block it is in.
   six to eight 1s at the wall, i.e. the halt lane's depth-5 event `00001`
   after `111111`. In terms of the turn state (`x_{b-1}`), the gaps between
   consecutive `l` ends are 7 in W, 9 after an `A`, 5 after a `D`.
+- **What a detector has to read [ran]** (`hitinfo.py`; shortest window of
+  consecutive `k`-suffixes that a hit shows and W never does, over all
+  placements in the battery): a `D` shows a non-W suffix at depth 5 in one
+  round; an `A` (or `A` group) only at depth 6 in one round, or depth 5
+  over 2 rounds; at depth 4 either needs 4 consecutive rounds, depth 3
+  needs 5, depth 2 (the turn state alone) 7. So a sweep must read five
+  cells at the wall in a round, or carry memory across rounds, before any
+  hit is visible.
+- **Exhaustive detector search [ran]** (`detsearch.py` builds batteries,
+  `detsearch.rs` is the fast core; `detdump.py` writes the battery file).
+  Machines at `(m, n)` containing `R110F`'s pass (A/B/C on CA symbols: R110F's
+  move and next state, any written symbol carrying the right new value) with
+  every other entry free, branched lazily in tree-normal order. Quiet
+  battery: 59 rows whose wall stays W (last 16 columns 7-periodic) for the
+  whole test, with ether, assorted gliders and junk behind it; on these the
+  machine must simulate Rule 110 exactly (checked each time it re-enters A
+  at the left end) and never halt. Hit battery: 87 rows where one `A`,
+  `D1`, `D2` (every phase, three gaps) or an `A^2..A^4` group reaches a W
+  wall. A **candidate** is a surviving machine that, on some hit row,
+  reaches an entry the quiet battery never used (before or after its
+  simulation diverges): set that entry to halt and it halts on the hit and
+  on no quiet row. Pruning: a free entry that drops a pass state onto a CA
+  cell anywhere but A at the left end; a return-phase write that changes a
+  cell's CA value; the head more than one blank beyond the word; more than
+  `w + 40` non-pass steps in a round. Positive control: the halt lane's
+  `(8, 3)` shape (`R110F` + return chain `E F G H` reading the old 5-suffix
+  `00001`), with its halt entry left free, is found as a candidate reached
+  on all 60 `D` rows (`det83.py` checks the same in Python).
+  - `(4, 3)`: 37,574 nodes, 7 surviving machines, 0 candidates.
+  - `(5, 3)`: 27.3M nodes, 2,461 surviving machines, **0 candidates** (64 s
+    on 8 threads).
+  - `(3, 5)`: R110F's pass fits three states if the pass writes a second
+    pair of symbols and A walks home over them, converting back (I found
+    the layout here; the `(4, 4)` design lane's `R110T35` is the same one,
+    13 instructions with its halt). With three states every state is a
+    pass state, so the return can only walk over the extra symbols and the
+    pass must write them (imposed, being forced). Values of the extra
+    symbols `(3, 4)`: `(0, 1)` 6.23G nodes, 1,013 surviving machines, **0
+    candidates** (187 s, 10 threads); `(0, 0)` and `(1, 1)` have no
+    surviving machine. `R110T35`'s core with its halt entries freed
+    survives the quiet battery and gives no candidate.
+  - `(4, 4)`: extra symbol of CA value 0 (`vals 0010`): 6.82G nodes, 1,737
+    surviving machines, **0 candidates** (202 s, 10 threads). Value 1
+    (`0011`): the general run did not finish in 20 minutes (2.5G+ nodes per
+    thread, the pass's four CA-1 writes each have two symbols to choose
+    from); with `R110F`'s walker `D` fixed (`D0 D1 D2` = `0RA 1LD 2LD`, `D3`
+    and every pass write still free): 26.3M nodes, 22,030 surviving, **0
+    candidates**; the same restriction at `0010` gives 0 of 419. The free
+    pass writes matter: they let the pass leave context in the symbol (CA 1
+    written as `2` by `A2` and as `3` by `C1`, say), which the return reads
+    for nothing.
+- **Interior detectors are out [ran, 60 seeds].** `words.py`, `words2.py`,
+  `words3.py`. Every binary word of length ≤ 7 that has a Rule 110
+  preimage (so can occur after step 0) occurs in ether or a catalogued
+  glider, and, more to the point, in the front region (first 120 cells,
+  `t = 3000..3400`) of every one of 60 random seeds, i.e. in every finite
+  row for ever, since the front never stops. The shortest words some front
+  avoids have length 8 (11 of them, e.g. `00000000`, `01011110`), and
+  matching an 8-word during a sweep costs several states. The left lane's
+  state 1 (never reached by random seeds) is not covered by the sample.
+- **`(6, 3)`: a detector fits [ran].** With `R110F`'s walker fixed
+  (`D` = `0RA 1LD 2LD`) and everything else free, `detsearch.rs` (8
+  threads, 600 s, not exhaustive) found 16 candidates; 15 mis-simulate on
+  some rows outside the battery (40 to 1,792 of the 8,192 14-cell
+  contexts, `dcheck2.py`), and one is exact everywhere tested:
+
+      R110D63 = 0LD1RA2RB_2RA2RA2RC_2LE2RA1RC_0RA1LD2LD_---1RE2RF_1LD0LE2LF
+
+  17 moves and a halt, all 18 entries of `(6, 3)` used. Details and checks
+  in §3 below.
