@@ -124,5 +124,9 @@ catches encoding edge cases early.
 - [`echo2.md`](echo2.md) — Echo Tag at `n = 2` analysis.
 - [`paradigms/README.md`](paradigms/README.md) — Semi-weak vs. standard
   obstructions and unfollowed paradigm leads.
+- [`no-shuttle.md`](no-shuttle.md) — Machines that don't shuttle: why queue
+  machines shuttle, what Rule 110's backgrounds cost a standard machine,
+  `R110F` (Rule 110 on finite configurations, `(4, 3)`) and `R110S`
+  (register-fed, `(6, 5)`), Rule 110's left edge as an `A`-glider gun.
 - [`scripts/README.md`](scripts/README.md) — Python invariant checks and
   scratch interpreters.
