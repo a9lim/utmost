@@ -181,3 +181,45 @@ here. Most stripped growth of a whole `D` visit on no-`00` words (`m5ratio.py`):
 plus k-gram counts (padded with blanks) falling by 1 on every `D` call
 edge. Feasible at 12 cells for K = 4 to 6, infeasible at 16 and 20 for K = 4
 and 5 (and at 12 for K = 3), the same as M2's `lpcall2.py`.
+
+**Far-end potentials: dead on M5 too [ran].** `farpot.py M5 K 3 no00`:
+with `mu(w) = |w| + P(far K cells)`, every case of M5's `D` puts cells
+only in front of a sub-call's output or rewrites at most 3 near cells, so
+`mu(D w) <= mu(w)` would propagate from the words of at most `K + 3` cells by
+induction on `mu`, and every call edge would drop `mu` (the chain step by
+`mu(a x_1) + 1 <= mu(x_0) + 1 = mu(aa x_0) - 1`). That would be a finite
+check. But the far-end relation has a positive cycle for every K from 1 to
+10, e.g. at K = 4 the far end goes `1111 -> 0101` (`D(1111111) = 01010101`,
+growth 1), `0101 -> 1101` (`D(1110101)`), `1101 -> 1111` (`D(1101101) =
+01111111`, growth 1): the near part pays, and a far window can't see it. The
+same as M1 (`4x2-nested.md` §5).
+
+**Calls past the original end see short words, but not boundedly short
+[ran].** `m5grown2.py N0 N1 K`: over every no-`00` word of n cells, a `D` call
+that starts at or past the word's last cell has as argument one of
+`(), 1, 11, 01, 101, 111` up to n = 20 (the far end is then at most 2 past the
+original end), 8 distinct and 4 past at n = 21, 22. The calls per depth over
+one visit rise about linearly to the far end and fall off past it
+(`m5prof.py`: 1, 1, 2, 3, 3, 3, 4, 4, 6, 5, 7, ..., 10, 6, 7, 3, 5, 2, 1, 2 on
+the 24-cell growth-4 word).
+
+### 5. The never-ending visits of M3, M6, M7 are gliders [ran]
+
+`cyc.py SPEC N` runs every visit on every no-`00` word to N cells and, past
+300 cells, matches a 40-cell window behind the head each time the head first
+reaches a new cell; `glider.py SPEC Q WORD` prints a period. To 20 cells:
+
+- M3: one glider, 2 cells per 50 steps, front state `B`, about 10 cells wide
+  (a `11` some 9 cells behind the front), **all 0s behind it**; 508 starts
+  (from `D`, `A`, `B`).
+- M6: a family, 2 cells per 158, 170, 182 steps (each 12 more, an inner block
+  one cell longer), front state `C`, leaving `(10)*` behind; 57 starts.
+- M7: a family, 1 cell per 133, 145, 157 steps, front state `C`, leaving 0s
+  behind; 106 starts.
+
+So on these three a left visit either comes back, halts, or (as far as
+measured) becomes a glider moving into the blank, which never returns. A
+proof for them needs termination of the rest and a closed set holding the
+gliders: for M3 one pattern, for M6 and M7 a family indexed by the inner
+block's length, which a regular closed set can hold if the block is a plain
+run (not checked).
