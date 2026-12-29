@@ -487,3 +487,146 @@ their heights still grow. So the frontier needs one of:
    step. At wall moments `F` is exactly that (section 5); what `F` lacks is weakness at the
    three kinds of step above, and only the first is not local;
 3. exempting the frontier and proving `hE` by hand, which means the whole of section 5 in Lean.
+
+## counters7 lane (2026-12-29): T10's frontier
+
+Scripts in `../docket4x2/counters7/` (`frontev.py` runs with frontier events, `ccross.py` the
+exempt events with the wall parse, `adv.py` all-ones counters with zones, `fatE.py`/`onesE.py`
+candidate measures at the exempt events).
+
+### 1. T10 as a walk and a grammar [hand]
+
+T10 is `A0 -> 0LA`, `A1 -> 1LB`, `B0 -> 0RC`, `B1 -> 1RB`, `C0 -> 1LA`, `C1 -> 0RD`,
+`D0 -> 0RB`, `D1` halts. Read in macro steps it is two things:
+
+- **The walk.** `A` moves left over 0s to the nearest 1 at `p` and puts `B` on `p - 1`
+  (`A1 -> 1LB`). On a blank half-tape it walks for ever (`A:[0].*` in the closed set).
+- **The grammar.** `B` at `i` reads tokens: `1` (skip, `B` at `i + 1`); `0 1 0` (the 1 is
+  cleared, `B` at `i + 3`); `0 0` (the second cell is set to 1 and `A` is put on `i`, which ends
+  the macro step); `0 1 1` (halt). `C` and `D` only occur inside these tokens.
+
+So a macro step is: walk to the nearest 1, parse from the cell before it, clear the middle of
+every `010` passed, set the second cell of the first `00`. Everything in the earlier sections
+is this: the wall `11` is where the parse skips, units `0 d e` are `010`/`00` tokens, a zone is
+a `1` token, the walk back eats a zone (`0 [1] 0 0 0 -> 0 0 0 0 1`: a `010` token cleared and
+`00` set three cells up), and the climber is an eat whose `00` is replaced by `1 0 0` again.
+Section 4's "highest cell 0 -> 1" is the statement that the first `00` past everything read is
+the only place a macro step writes a 1 above what it cleared.
+
+### 2. The frontier is the top crossing, and only one kind of it is exempt [hand, ran]
+
+A run passes its current top 1 at `x` only inside the grammar, in one of two ways:
+
+- **B-crossing:** `x` is a `1` token. `B` skips it, the `00` is on the blank and sets `x + 2`:
+  the top becomes `1 0 1`. If `x - 1 = 0` this is the climber into blank, `A:.*01[0]1`, in the
+  closed set at once. If `x - 1 = 1` (a wall at the top) the walk returns to `x - 1`, the parse
+  skips the wall and C-crosses `x + 2` within 13 steps, and the counter left is
+  `11 000 [0] 1 0`, in the closed set.
+- **C-crossing:** `x` is the middle of a `010` token. `C1` clears it, `D0` and `B0` run on the
+  blank, `C0` sets `x + 3`. The `D` and `B` here are exactly the three transitions left open in
+  section 4, `R (4,D,0,0) -> (6,B,0,0)`, `R (6,D,0,0) -> (6,B,0,0)`, `R (6,B,0,0) ->
+  (6,C,0,0)`: on the blank with `0 0` behind.
+
+So `hE` is a statement about C-crossings only: a run C-crosses its top outside the closed set
+finitely often.
+
+**How often [ran].** 20,000 random starts (span 3-26, `ccross.py 20000 5`): 18,176 never
+C-cross outside the closed set, 1,804 once, 20 twice, none three times; the second crossing
+in every case comes from a parse that started above the wall (a climber or an eat that ran on)
+with junk below it (a digit 1 the parse did not pass, a bomb or a zone). All-ones counters with
+one to four zones in every gap pattern up to four units (`adv.py`, 3,900 starts): at most one
+C-crossing outside the closed set, then the closed set or a halt. Structured random counters
+(`maxfront.py`-style, 3,000): at most two.
+
+**What the exempt configurations hold [ran].** At the C-crossing itself `F` of section 5 is
+almost always 0 (1,705 of 1,844 events, `fatE.py`): the parse that crosses has already cleared
+every zone's digit and every unit it passed, so the zones' heights count no unit with a 1 above
+them. The number of 1s right of the wall at the crossing is not a measure either (`onesE.py`:
+equal at consecutive crossings in 10 of 27 pairs). `F` only works at wall moments because the
+walk back after a crossing, which moves every zone up, is where it pays.
+
+### 3. What F does around a crossing [ran]
+
+`fwall.py 20000 5` (random starts, span 3-26, any state): at the wall moments (`A` on the top
+cell of a `11`) on either side of a C-crossing outside the closed set, `F` falls strictly in all
+57 cases with a wall moment on both sides; 482 crossings come before the run's first wall
+moment and 778 are followed by the closed set or a halt with no wall moment between.
+`fpairs`-style check (5,000 random starts): over 1,968 consecutive wall-moment pairs `F` never
+rises. So section 5's fact holds off the structured starts too: at wall moments `F` is a
+descent that pays for every crossing, from the first wall moment on.
+
+Step by step it is the shape of the crossing itself that breaks a level. `why7.py` (Farkas
+over one real run, `B:[1]10001010110100001010010010`, right automaton with reach bits) gives a
+certificate that is exactly one period between wall moments: the overflow sweep from the wall
+(steps 26-52), the crossing (50, 51), the walk back and the eat of the one zone (63-66), the
+wall moment at 78, whose class is that of step 26. On the tape `F` goes 4 -> 3 over it, but:
+
+- the sweep clears the zone's digit (`F` -1) and then the old top (cell 25): with nothing above
+  the zone, its height `H` drops 3 -> 0;
+- the frontier steps change nothing;
+- `C0` on the blank sets the new top three cells up: `H` 0 -> 4;
+- the eat moves the zone up a unit: `H` 4 -> 3.
+
+So `F` dips by the whole height at the top's clearing and recovers it at the new top, and the
+unit it really loses is lost at the eat, after the frontier. `phistep.py 150 1 F`: `F` rises at
+144 of 38,684 steps, all `C0` (the new top, and digit sets beside a 1), and is flat at all 48
+exempt steps. Counting the zones left of an `A` head at their post-eat value (`phistep.py ...
+P`) moves the rises onto `A` stepping onto a zone and `A1` handing it to `B` (215 rises), still
+flat at all 48: pending eats are bookkeeping a richer level can do; the dip at the top is not.
+
+**The level that works on paper [hand].** `Phi = F(next wall moment) + [this period crosses
+the top and has not yet]` is non-rising at every step and falls by 1 at the crossing, given the
+two facts above (a period that crosses has `F(W_{i+1}) < F(W_i)`). It is a statement about whole
+periods, not a weighted-automaton level: inside a period it needs what the sweep will clear and
+where it will set the new top.
+
+### 4. What was tried for the three transitions [ran]
+
+- **Reach bits on the right** (`reach.py`; right state = seen, three cells, and `R_i` = the
+  grammar from the `i`-th cell passes the last 1, exact on 5,000 random words). 28 x 51
+  classes, 43 sweep levels, 756 needed. On the transitions of 150 structured runs (923 live, 3
+  frontier) the `F` features of `../counters6/front.py` make 0 of the 3 strict. Since this is
+  restricted to real transitions, the gap is in the features, not in spurious class paths; the
+  Farkas certificate above is the reason.
+- **A count over classes** (`Descent.lean`'s `g`; `scc.py`): `g` exists iff no exempt
+  transition lies on a cycle of the class graph outside the closed set. For every pair tried
+  (left: window 2, window 5, `f6.left_auto`, `front.left_auto`; right: window 3, reach bits),
+  the exempt transitions sit in one giant SCC (1,400 to 5,400 classes). `cyc.py w5 reach 1`
+  prints a shortest cycle (36 steps): a left move pushes a cleared cell out of the right
+  window, the next right move guesses it back as 1, and the class graph runs a parse over the
+  cleared region to the top again. A finite count needs side automata that keep the cleared
+  region exactly across pops, which a window or a reach bit does not.
+  (For the record, `Descent.check` reads every class transition, the closed set's included, and
+  `bridge_spec` wants the marking to depend only on blankness; with `B` = the rank's own automata
+  marked `E && !closed`, `g = 0` on the closed set is fine and `hEB` is a few lines by
+  `classL_congr`, so the Lean side would be cheap if a `g` existed.)
+- **The steppot survey** (`4x2-steppot.md`, 2026-12-29): T10 has a step potential only on side
+  `R` with `c = -1` (margin 2/7), i.e. the number grows. That is the #5 shape (heavy toward the
+  frontier that moves), which bounds nothing here.
+
+### 5. Where T10 stands
+
+Not closed. The rank with the three frontier transitions exempt exists (counters6 section 2);
+`hE` is the statement that a run C-crosses its top outside the closed set finitely often
+(section 2 above), and what is known toward it:
+
+- [ran] at most two such crossings in 20,000 random starts, one in 3,900 all-ones counters
+  with zones, two in 3,000 structured counters;
+- [ran] `F` at wall moments never rises and falls at every crossing (section 3);
+- [hand] walls are permanent: clearing either cell of a `11` needs `C1` with a 0 on its left, so
+  the upper cell can't be cleared and clearing the lower one puts `D` on the upper, which halts.
+
+Two routes look open. (a) A hand proof of the period lemma (`F` non-rising between consecutive
+wall moments, strict over a period that crosses) and of a bound on crossings before the first
+wall moment, then `hE` in Lean in H2's style; the period lemma is where the work is, since a
+period over arbitrary tokens contains eats, climbers and bombs. (b) A level built on `Phi` of
+section 3: features that know, inside a sweep, which zones the sweep will pass and where it sets
+the new top (right side: the reach bits plus the count of passed zones and of units to the
+end), so the top's clearing and the new top cancel inside the sweep. The Farkas certificate of
+`why7.py` is the test: it has to stop being a certificate.
+
+Scripts: `reach.py` (sweep + `F` level + lex level over reach-bit sides), `scc.py`/`cyc.py`
+(exempt transitions inside SCCs; shortest cycle), `why7.py` (Farkas over one run), `phistep.py`
+(`F`, `F` with pending eats, step by step), `fwall.py` (`F` at wall moments around crossings),
+`macro.py` (sweep starts and crossings of one run), `post.py`/`ejunk.py` (the tape at each
+crossing, from the sweep start / from the top wall).
