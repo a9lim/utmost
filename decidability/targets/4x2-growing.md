@@ -278,3 +278,30 @@ Reading the table as macros (checked against the simulator step by step):
   at the end close, odd ones go to the right frontier.
 - Across consecutive exempt visits the number of `00` in the word never rose (7,883 pairs over
   every word to 11 cells), and it fell in a third of them. Zeros, length, odd runs all rise.
+
+### 13. #34: the visit map is a run transducer [ran]
+
+Write a left-end visit `B:[0]w` as its runs of 1s, separated by single 0s (an empty run is
+`00`). Over words of the form `[2, 6^k, …]` (every visit after the first one or two), checked by
+simulation on families (`rules*.py` in the scratch dir):
+
+- The right pass from the left end crosses the even runs and stops at the first odd run `m`;
+  everything after `m`'s partner `a` (the next run) is untouched by the visit.
+- The way back is a zigzag that turns each even run `e` before `m`, right to left, into an
+  image, with a phase `P0`/`P1` that every run `e ≡ 0 (mod 4)` flips:
+  `I(2) = 1^3` (merges with what follows), `I(4i+2) = 1^6 0 (1^3 0)^(i-1)`; in `P0` a run
+  `≡ 0` gets `I(e - 2)`, in `P1` it gets `I(e + 2)`; runs `≡ 2` look the same in both.
+  The active run: `m ≡ 3` starts in `P0`, `m ≡ 1` (≥ 5) in `P1` as if it were `m - 2`;
+  `I(3)·a = 1^(a+6)`, `I(4j+3)·a = 1^6 0 (1^3 0)^(j-1) 1^(a+3)`.
+- Reaching the left end in `P1` halts; in `P0` the prefix `[2, 6^k]` comes back unchanged and
+  the next visit is `[2, 6^k] ++ images ++ [a'] ++ rest`.
+- So `[2, 6^k, 3, a] → [2, 6^k, a+6]`, `[…, 7, a] → [6, a+3]`, `[…, 11, a] → [6, 3, a+3]`;
+  three 3s in a row halt within two visits (`[3, 3] → [9]`, `9 ≡ 1` with nothing flipping).
+- Empty runs (`00`) in the zone are messier (`[0, 0, 3, 1, 2, 3] → [6, 5, 3]` touches the rest);
+  the number of `00` never rose across a visit in any run tried.
+- A linear measure in run classes (by position before / at / after the first odd run, and
+  first / last run) separates every visit pair sampled (LP, `lpmu.py`, 1,618 pairs to 22
+  cells); without the position classes no nonnegative one does.
+- With the runsides pair `--L 0=1.1,1=3.3 --R 0=3.3,1=1.1` the exemption narrows to
+  `D:(1|01)*10101[0]` and `B:[0]110.*` (or `B:[0]11011.*`) and still ranks (13–14 levels);
+  plain `B:[0].*` with that pair leaves 13.
