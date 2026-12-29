@@ -247,9 +247,10 @@ first in line. The input's own structure between the source and the far end
 Not worked this session beyond checking that the same reformulation applies
 [hand]: a visit's call tree is binary with depth equal to the cell
 (`4x2-nested.md` §1), so it terminates iff growth is bounded, iff some
-well-founded order puts the nested argument `phi^i(E x)` below
-`1 0 1^i 0 x`. Length works exactly when the inner growth `g` of `E x` is at
-most `i + 2`; `nested/eloop.py` (to 22 cells) has the loop variable at most 1
-above the loop's first argument, so length fails there by at most 1 cell, as
-for M2. The far-end potentials of `4x2-nested.md` §5 are the length-plus-bounded
+well-founded order puts the nested argument below its parent. In the loop
+form of `4x2-nested.md` §6, `|y_(k+1)| = |y_k| - 3 + g_k`, so length works
+exactly when every inner growth `g_k` is at most 2. Growth reaches 5
+(`4x2-nested.md` §4), and `nested/eloop.py` (to 22 cells) has the loop
+variable at most 1 above the loop's first argument, so length fails there by
+at most 1 cell, as for M2. The far-end potentials of `4x2-nested.md` §5 are the length-plus-bounded
 orders, already dead. [open]
