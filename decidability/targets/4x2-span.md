@@ -83,3 +83,34 @@ configurations, so the LP is exact for the shape), slack minimised.
 
 The mod 3 is the stride of C: the run of 1s left of C, mod 3, says whether
 the stride ends in a halt, a turn or one more cell of tape.
+
+### 3. The family in Lean: `Utmost/Span.lean`, and `SpanBatch` [lean]
+
+`lean/Utmost/Span.lean` (additive, beside `Margin.lean`; imports `Mitm`,
+`Blanks`, `Pigeonhole`): a `Mitm` for the side automata and a closed set
+`N` (empty in practice so far), a `Pot` (`wL`, `wR`, `g`), and `check`:
+`Mitm.check`, `shapeB` (a blank in state 0 weighs 0, every other cell at
+least 1, and state 0 is the blank half-tape exactly), and `checkRight`,
+`checkLeft` (no rise at a step between unmarked classes). `step_le` is one
+step; `length_trim_le_phiL/R` that the weight bounds a half-tape with its
+far blanks cut (`trim`); `code`, `code_lt`, `code_inj` count tapes up to
+those blanks; `not_halts_of_repeat` is that a run meeting two tapes the
+machine cannot tell apart never halts. `decide` runs the machine for
+`fuel m n E = m · n · (n+1)^(2E)` steps, `E` the value at the start, and
+`machineDecidedBy : check A P M = true → MachineDecidedBy M (decide A P M)`.
+The decider is computable; the bound is astronomical and never run.
+
+`decidability/docket4x2/spancert.py` (`--search`, `--emit`, `--check`): the
+MILP search (scipy's HiGHS), the exact check in Python, a simulation check
+(2,000 random configurations, the value never rises and bounds the trimmed
+halves), and the emitter. Certificates `../data/4x2-span-certs.txt`, TSV
+`../data/4x2-span-proved.tsv`, Lake target `SpanBatch`. On the two counters:
+both `w1,r3` (5 states a side, weights 1 to 3, class numbers 0 to 7), 17
+jobs, 2.9 s wall, 660 MB peak, `#print axioms` on each `decided`:
+`[propext, Quot.sound]`.
+
+The coordinator's news at this point: the defects lane ranked both counters
+(`DefectBatch`, refinement patterns that see whether the last two zeros on a
+side are aligned mod 3). So `SpanBatch` closes nothing new; the two stay as
+the family's test cases. Both routes found the same fact, the alignment of
+the 3-cell strides, one as a time rank and one as a space bound.

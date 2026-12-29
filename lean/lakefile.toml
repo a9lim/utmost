@@ -159,6 +159,14 @@ name = "SweepBatch"
 [[lean_lib]]
 name = "CounterBatch"
 
+# The holes of `decidability/data/4x2-span-certs.txt`, each decided by a
+# potential that never rises and so bounds the tape (`Utmost/Span.lean`,
+# `decidability/targets/4x2-span.md`). `SpanBatch.lean` imports
+# `Generated.M4N2Span`, which `python3 decidability/docket4x2/spancert.py
+# --emit` writes. Not a default target.
+[[lean_lib]]
+name = "SpanBatch"
+
 # The sides of `decidability/data/4x2-mac-pass.tsv`, each with a certificate of
 # the extent family (`Utmost/Extent.lean`) whose classes are counted runs times
 # exact tails, chains of runs or longer windows, checked in the kernel.
