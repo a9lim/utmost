@@ -12,9 +12,276 @@ Scripts: [`scripts/rule110/map/`](scripts/rule110/map/).
 Marks: **[ran]**, **[hand]**, **[read]**, **[lean]**, **[open]**, **[dead]**.
 Where a mark cites a sibling note, the status is that note's.
 
-## Where it stands (2026-12-29, being written)
+## Where it stands (2026-12-29)
 
-(filled in as the map settles)
+- **The map (§1) closes on the machine side and opens only at supply.**
+  The detectors and `R110F` are in Lean, and the halt half works in
+  isolation (eventd lane). Every open entry is a supply entry. They come
+  down to two objects: an `E`-family source fed by nothing from the left
+  (Cook's table, or the swap layout's blanks), and an `A`-family source the
+  program can shape (the swap's table, or, more cheaply, Cook's ossifier
+  divider and shaper).
+- **Why it closes there (§2).** Three facts are behind it. Valves [ran, catalog]: nothing
+  right-moving crosses a `C`, and `A`s cross no `E`-speed glider but `Ebar`.
+  The crossing principle [hand, catalog]: whatever a structure fed by
+  `A`s from the left sends back gets past those `A`s only as `Ebar`s. Two
+  power regimes [ran]: with a lit front the `A^5` stream kills guns (12 of
+  12 in each lit state), and with a null front the only engines are guns,
+  which erase whatever lies to their right.
+- **New negatives [ran].**
+  - The front's converters aren't gates: a left-mover reaching `E3` kills
+    it (24 of 24 in crossing classes).
+  - No single catalog glider (1,074,336 runs) and no far-apart pair
+    (660,000 runs) is a powered reflector on any periodic `A` word of up to
+    4 increments (pairs: up to 2), in the clean model.
+  - `Ebar`s lock only onto an engine within `η_max / (15 P_t)` of `E`
+    speed, and of the known engines only Cook's gun is that close.
+  - Uniform `E4` blanks write two symbols, but no tape that mixes them can
+    be crossed.
+- **The four routes (§3).**
+  - (a) A uniform-input model is alive only on paper: a hard-wired tag
+    system in the swap, fed by uniform leaders (which exist) and uniform
+    `F` blanks (which don't). It would leave the swap needing one engine
+    instead of two.
+  - (b) Regeneration is a powered reflector, and that is closed as above.
+  - (c) The front gives a choice of three outputs. Its gadgets are
+    receding finite-state transducers: dividers (`8^k`; 4,096-to-1 seen)
+    and timers.
+  - (d) Escorts carry zero bits per period. "32" counts basins, not
+    states, and the payload leaves only at the gun's death, at a time the
+    seed fixes.
+- **Impossibility (§4).** There is no full one. The partials above are
+  stated exactly. There is also a conditional decidability theorem for
+  clean, gun-free rows with a null front. Its hypothesis, that such rows
+  have finitely many collisions, is open, and it is the cheapest
+  impossibility-shaped piece left.
+
+## 1. The map
+
+What a finite row needs for `R110.Universal R110.eventD`, by component.
+"Cook" is Cook's 2004 layout, where a stationary `C2` tape is read on its
+right by table material arriving from the right and written on its left by
+ossifiers from the left. "Swap" is the swap lane's layout, where an `Ebar`
+tape moves at `−4/15`, is read on its left by `A`-family leaders and is
+written on its right by data `A`s meeting blanks. The status column says
+what closes each entry and whether that closure is a proof, a search bound
+or nothing yet.
+
+| # | component | Cook | swap | finite-row supplier, and status |
+|---|---|---|---|---|
+| 1 | TM sweep exact on rows | — | — | `R110F` **[lean]** |
+| 2 | halt detector | — | — | `eventD`: `R110D63` (6,3), `R110D122` (12,2) **[lean]**; `R110D36` (3,6) **[ran]** |
+| 3 | encoding computable | — | — | not in `Universal`'s type; ruled in by the axiom convention **[hand]** |
+| 4 | right cap | wall `W` | `W` | settles to `W`, absorbs `A`s, `D → F` (that is `eventD`), holds parked `C`s **[ran, wall]**; a check per row, not a lemma |
+| 5 | left cap | front | front | six eventual states, three outputs (none; `A^4+A` in arrangement 3 or 4) **[ran + certificates, left]** |
+| 6 | tape | stationary `C2`s | `Ebar` FIFO at `−4/15` | the initial tape is part of the row, so free. Cook **[read]**; swap reactions exist **[ran, swap]** |
+| 7 | read | table leader at the tape's right end | `A`-family leader at the left end | Cook **[read]**; swap: single-`A` reads exist, an acceptor needs `7k` `A`s **[ran + hand, swap]**, none found **[open]** |
+| 8 | accept / reject | Cook's chemistry | none known | Cook **[read]**; swap **[open]**. Rejected `A`s can't cross the waiting blanks without writing junk (`A + E4 → Ebar`), so a rejector has to kill its component at the read point **[hand]** |
+| 9 | table (program) | left-moving, periodic, from the right | `A`-family, periodic, from the left | Cook: the region right of the tape gets nothing from the left (§2.1), so it needs an autonomous programmable `E`-family source. None: 7.2M seeds at `W` **[ran, wall]**; the gun's frame freezes at period 2 **[ran, program]**, closed in the clean model **[hand + ran, supply]**. Swap: the left engines can't be modulated by the computation **[ran, here]**; uniform single-`A` trains reach no period above 2 in the clean model **[ran, supply]**; converters from `A^5` at `n = 2, 6, …` unresolved (`n = 2`, `a ≤ 10` excluded by SAT) **[open, source]** |
+| 10 | append / ossify | ossifiers (4 × `A^4`) from the left | uniform blanks (`E4`/`F`) from the right | Cook: the front gives `A^4 + A` at the wrong density with a contaminant; the dividers recede out of speed order, and there's no shaper **[open, left]**. Swap: append reactions exist **[ran, swap]**; `E4` blanks write one crossable symbol **[ran + hand, here]**; blanks can't be powered from the left (§2.2) and have no source **[open]** |
+| 11 | exhaust | `Ebar` invisibles going left for ever | rejects (row 8) | Cook, lit regime: invisibles overtake the converter chain and kill it **[ran, here]**; null regime: harmless, and in a gun's stream they lock as escorts **[ran, program]** |
+| 12 | power | the periodic background | the periodic background | lit front or guns, not both unshielded **[ran, here]** |
+| 13 | wall quiet until the halt | right of the tape dark if the table source is dark rightward | lit by data, rejects, a trailing gun | window lemma: a `D` gets through only if `A`s stay out of its path for `3.5ℓ` steps **[hand, eventd]** |
+| 14 | wall fires after the halt | Cook's halt is an `F` going *left*; no channel to `W` | "data outrun the blanks" **[open, speculation, swap]** | dark wall: parked `C1` plus 5–6 `A`s; lit by single `A`s of a pluggable class: `C2·D`, 1,440 of 1,440 **[ran, eventd]**. Cook: valve-opening (§3) **[open, speculation]** |
+
+Rows 1–8 and 13–14 are either closed or reaction chemistry that can be
+searched in seconds. Rows 9–12 are the supply, and every open entry in
+them is an engine.
+
+## 2. Three facts the map turns on
+
+**2.1 Valves [ran, two-glider catalog (wall lane §3); hand].** `A` and `D`
+each have exactly one collision with a `C`, and it destroys the `C`, so
+nothing that moves right crosses a stationary `C`. `A`s cross no `E`-speed
+glider except `Ebar`, in 12 of 18 placements: `E4`, `E3` and `F` are
+converted (`A + E4 → Ebar/E3`, `A + E3 → Ebar A`, `A + F → Ebar`), and `E1`,
+`E2`, `E5`–`E8`, `G`, `B` absorb or annihilate. So a `C` tape cuts the row
+in two, and so does a layer of waiting blanks. Whatever lies to the right
+of a valve runs on its own: it gets nothing from the left, so its supply
+has to be autonomous. In Cook's layout that region holds the table source.
+In the swap it holds the blank source.
+
+**2.2 The crossing principle [hand, same catalog].** A structure fed by
+`A`s from the left that emits left-movers has to send them out through the
+`A`s still coming in, on a line, where every emission meets every later
+`A`. Of the catalog's left-movers, only an `Ebar` in a crossing orbit gets
+far, and `E3`, `E4` and `F` turn into `Ebar`s on the first `A` they meet.
+So any left-fed reflector sends back `Ebar` trains and nothing else. The
+consequences:
+- In the swap, blanks can't be left-fed, since the power `A`s would write
+  junk characters on the way in.
+- In Cook's layout, a table regenerated from read-point `A`s would have to
+  be all `Ebar`s.
+- The one source on the right this principle allows is fed from the
+  right: a `B → blank` converter riding ahead of a trailing gun.
+
+**2.3 Two power regimes [ran].**
+- *Lit front* (states 3 and 4): the power is the `A^5` stream and what
+  receding converters make of it. A gun in it dies (12 of 12 in each lit
+  state), and so does a gun behind a single eater. Left-movers that reach
+  a converter kill it.
+- *Null front* (states 0, 2 and 5): nothing comes from the left. Guns are
+  the only perpetual engines. In the clean model a live gun turns
+  everything to its right into escorts (supply), and it walks at `−20/77`
+  into everything to its left.
+
+**Put together [hand]:** every layout examined needs, to the right of a
+valve, a perpetual `E`-family source fed by nothing from the left: a
+programmable one for Cook, a uniform one for the swap. The one autonomous
+engine known is Cook's gun. In the clean model it erases what lies to its
+right and freezes what it carries at period 2.
+
+## 3. The four routes the brief asked about
+
+**(a) A model whose only infinite input is uniform.**
+- *In Cook's chemistry* a uniform table is cyclic tag with one appendant,
+  which is trivial [hand].
+- *In the swap*, a tag system with its productions hard-wired into the
+  read chemistry is the natural candidate:
+  - uniform leaders come from the left (`E3`'s single-`A` train already is
+    one);
+  - each character passes a character-dependent subset of the leader's
+    `A`s, and those `A`s cross the rest of the tape and write the
+    production into uniform blanks.
+  - A crossing is a uniform translation of every character to its right,
+    so the tape's relative spacing survives it.
+  - With `E4` blanks the write has two symbols, but no mixed tape can be
+    crossed (log, `S ∩ (S + 18) = ∅`) [ran + hand], so `E4` doesn't work.
+  - With `F` blanks there are four phases whose differences keep crossing
+    classes, so `F` isn't ruled out [ran, catalog; open].
+- *Status:* alive on paper. It would trade the swap's programmable left
+  table for read chemistry, leaving one engine, an autonomous uniform `F`
+  source on the right, instead of two. Nothing supplies `F`s: `W`'s `D → F`
+  is `eventD` itself, and `A + C1 → F` is one-shot [hand].
+
+**(b) Program consumed once and regenerated by the simulated machine.**
+- Whatever regenerates the table has to turn the computation's own
+  products back into input.
+- Cook: products made at the read point that go right would have to come
+  back as table material through the incoming `A`s, so as `Ebar`s only
+  (§2.2), from a reflector fed by `A`s.
+- Swap: the table comes from the left, where only the front's converters
+  live, and they can't be modulated [ran].
+- So (b) is a powered reflector, and none exists among single catalog
+  gliders or far-apart pairs on periodic words in the clean model [ran].
+- If the regenerated material depends on the data, it is route (a) again.
+  *Status:* closed in the clean model. The gap is bound states.
+
+**(c) The left front's six states and the left lane's gadgets as more
+than power.**
+- After the transient, the front is one of three periodic emitters with
+  no input [ran + certificates].
+- Its gadgets are finite-state transducers of a periodic input that
+  recede at 0.085–0.139. They work as dividers (receiver loops in tandem,
+  `8^k` to 1; 4,096 to 1 seen here) and as one-shot timers (`E8` catches
+  `E3` at a time set by the distance). Their output is eventually
+  periodic, and nothing the computation sends reaches them without killing
+  them [ran].
+- Two uses that aren't power:
+  - a null front is a perfect exhaust sink, since left-movers run off
+    into clean ether for ever;
+  - in the lit regime the converter chain is exposed to Cook's exhaust
+    (map row 11), which is a new gap for Cook's layout.
+
+**(d) Does the gun's period-2 limit cap information per period, or do the
+"32 escort choices" give something usable?**
+- The 32 are 32 of 38 (glider, class) starts that end in the same escort
+  cycle: basins, not states (supply lane).
+- What a settled payload holds is a set of escorts at discrete lock
+  distances, set by the seed. Each escort is transparent on the escorted
+  stream, so the output is the same stream up to translation: zero bits
+  per period [hand, from supply + program].
+- The content leaves only when the gun dies, as one burst, at a time set
+  by what the seed parks to the gun's left: bounded and one-shot.
+- The period-2 cap belongs to the gun's frame. In the front's frame,
+  finite clean structures reach periods of `8^k`. They are still finite
+  state, so the cap is the wrong thing to fight: what's missing is input,
+  not period.
+
+**Also examined.**
+- *Recursive tag* (one tag system's output feeding another) [dead, hand]:
+  moving data goes left and table material comes from the right, so a
+  system can only feed systems to its left, and the regress never closes.
+- *Halt by opening the valve, for Cook's layout* [open, speculation]:
+  - while the machine runs the tape blocks everything moving right;
+  - at the halt, ossifiers that miss moving data ratchet the tape away
+    (`A`: `C2 → C1 → F`, two `A`s per `C2`) and the left's power floods
+    right;
+  - with the table source dark rightward and a `C1` parked at `W`, that
+    flood is the dark-wall channel (5–6 `A`s fire `eventD`);
+  - it needs the flood to get through the table source, and destroying
+    the source on the way is fine;
+  - it runs only in the lit regime, which row 11 makes hard.
+
+## 4. Impossibility: what can be stated
+
+**Full: no.**
+- The clean glider calculus is a signal machine with collision rules, and
+  such machines reach universality from finite configurations through
+  bouncing reflectors (Durand-Lose).
+- Rule 110 has unbounded glider families (`E^n`, `G^n`) and at least one
+  bound state outside the clean model (the gun).
+- Nothing here rules out another bound state.
+- Delvenne's claim of non-universality comes with no proof, and nothing
+  here gives one.
+
+**Partial statements, exact:**
+1. Nothing right-moving crosses a `C`, and `A`s cross only `Ebar`s among
+   `E`-speed gliders **[ran, the two-glider catalog]**. So the region to
+   the right of a valve runs on its own **[hand]**.
+2. In the clean model, no single catalog glider, in any class, fed by a
+   periodic `A` word of up to 4 increments mod 252, sheds left-movers for
+   ever. Nor does any far-apart pair on words of up to 2 increments
+   **[ran, exhaustive over the model]**.
+3. In the clean model, right of a live gun the stream is pristine or
+   escorted, and payloads have period 2 **[hand + ran, supply]**.
+4. Left-movers that reach `E3` kill it. `Ebar`s can't reach `E5`
+   **[ran, these classes]**.
+5. Guns in the raw stream of a lit front die **[ran, 24 placements]**.
+6. A tape mixing the two symbols that `E4` blanks write can't be crossed
+   by single `A`s **[ran + hand]**.
+
+**A conditional theorem [hand], and its exact gap.** The *clean
+finite-interaction lemma* says that finitely many catalog gliders on
+ether, with a null front and no gun, collide only finitely often (with
+isolated two-body collisions and `W` as a reflector for `D`). If it holds,
+`eventD` is decidable on such rows: simulate the clean model until no pair
+approaches and no right-mover is left, which can be checked, and then read
+off whether a `D` met `W`. Universality would then need something outside
+the clean model (a bound state, or collisions that aren't isolated) or a
+lit front.
+- *Status:* open. The wall lane's mirror searches and the parity argument
+  (a cavity leaks an even number of `E`s) are evidence for it, not a
+  proof. It isn't obvious either way, because collisions make gliders
+  (`C2 + E3 → Bbar F C2 A4` restores its `C2`).
+- *How to prove it:* a potential, or a finite reflection graph over the
+  catalog showing every left-to-right reversal consumes a stationary
+  object.
+- *How to refute it:* a finite clean ping-pong. Either would be worth
+  having.
+
+**What a full impossibility would still need:**
+- control of bound states beyond the clean model, i.e. "no gun but
+  Cook's", which is what the 7.2M-seed and SAT searches bound and don't
+  prove;
+- the lit regime's converter zoo (`E3`, `E5`, `T3`, `P4`, `(5)`, …);
+- the unbounded `E^n` and `G^n` families.
+
+## 5. Cheapest next pieces
+
+- The clean finite-interaction lemma (§4). It is a reasoning job over the
+  catalog, possibly with one finite search, and it is the only route here
+  to an impossibility-shaped theorem.
+- `F`-blank bookkeeping for route (a): whether the four phases together
+  with the `7/45` drift admit a crossable two-symbol code. This is class
+  arithmetic plus a seconds-long run with the swap lane's `ossify.py`
+  pointed at `F`s.
+- A `B → blank` converter ahead of a trailing gun (§2.2), the one right
+  engine the crossing principle allows. It is the wall lane's open object;
+  a cascade of the gun's `B` side, mirroring `cascade.py`, would close it
+  in the clean model either way.
+- Pair reflectors on words of 3 or 4 increments (`map/emitters2.py 3`,
+  about 10–20 minutes, so for jobe or with a9's OK).
 
 ## Log (appended as work proceeds)
 
