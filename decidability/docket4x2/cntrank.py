@@ -26,9 +26,21 @@ DIGITS = ['1.', '.1', '0.', '.0', '1..', '.1.', '..1', '0..', '..0', '1', '0', '
 
 
 def patterns():
-    for d in DIGITS:
-        yield 'A:.*[.](%s)*' % d
-        yield 'A:(%s)*[.].*' % d[::-1]
+    """The digit block D on the right of the head, then on the left (as is and reversed), then
+    on both sides. $DIGITS (comma-separated) replaces the list; $DIGITS_N keeps only the first
+    so many blocks (the first two have paid most); $PLACES picks placements from RLlBb (default
+    RL, the right and the reversed left)."""
+    digits = os.environ['DIGITS'].split(',') if os.environ.get('DIGITS') else DIGITS
+    digits = digits[:int(os.environ.get('DIGITS_N', len(digits)))]
+    places = os.environ.get('PLACES', 'RL')
+    seen = set()
+    for d in digits:
+        r = d[::-1]
+        for c, p in (('R', 'A:.*[.](%s)*' % d), ('L', 'A:(%s)*[.].*' % r), ('l', 'A:(%s)*[.].*' % d),
+                     ('B', 'A:(%s)*[.](%s)*' % (r, d)), ('b', 'A:(%s)*[.](%s)*' % (d, d))):
+            if c in places and p not in seen:
+                seen.add(p)
+                yield p
 
 
 def run(spec, certs, limit, conf):

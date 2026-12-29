@@ -131,21 +131,59 @@ the bouncer) cannot. `(1.)*` is "two-cell digits that start with a 1";
 
 The sweep (`docket4x2/cntrank.py`: 17 digit blocks, each on the right of
 the head with anything on the left and mirrored, first rank wins, 40 s and
-250,000 conflicts a try) on the 8: ranks for
-`---1LB_1LC0LC_0RD1LB_0RA1RD` (`A:.*[.](1.)*`, 0.4 s),
-`0LB---_1RC1LB_0LD1RD_1RA0RC` (`A:.*[.](1.)*`, 0.8 s) and
-`0LA1RB_1RC0RA_0LD---_1RA1LD` (`A:(.1)*[.].*`, 21 s; the N lane's
-follow-up on jobe also ranks it, with `A:.*1[0]0*1`). No rank in 34 tries
-for `---1LB_0LC0RA_0RD1LA_1LC1RD`, `---1LB_1LC0RA_0RD0LA_1LA1RD`,
-`0LB---_0LC0RD_1RD1LC_1LA1RB`, `1LA0LB_1LC---_0RD1RD_0LA0RC`.
+250,000 conflicts a try) on the 8, then a grid of variable-length digits
+(`11|0`, `1|00`, `111|0`, `1|000`, `0|10`, `0|01`, `1|01`, `1|10`, `1.`,
+`.1`, `11.`, `1.1`, `.11`, on the right, on the left, on both): ranks for
+
+| machine | pattern | levels | time |
+|---|---|---|---|
+| `---1LB_1LC0LC_0RD1LB_0RA1RD` | `A:.*[.](1.)*` | 12 | 0.4 s |
+| `0LB---_1RC1LB_0LD1RD_1RA0RC` | `A:.*[.](1.)*` | 9 | 0.8 s |
+| `1LB---_0RC0RA_1RB1LD_1RC0LD` | `A:.*[.](1.)*` | | 13.7 s |
+| `0LA1RB_1RC0RA_0LD---_1RA1LD` | `A:(.1)*[.].*` | | 21 s |
+| `0LB---_0LC0RD_1RD1LC_1LA1RB` | `A:(11\|0)*[.].*` | 15 | 0.4 s |
+
+(the N lane's follow-up on jobe also ranks `0LA1RB_1RC0RA_0LD---_1RA1LD`,
+with `A:.*1[0]0*1`). Four of the five have an empty closed set
+(`marked=0`): the machine halts from every configuration, and the rank alone
+says so.
 
 **In Lean.** `cntrank.py --emit CERTS PROVED lean` runs `utmost rank 4 2
 --certs CERTS --split-out PROVED --lean Generated.M4N2Counter` and writes
 `lean/CounterBatch.lean`; Lake target `CounterBatch` (lakefile, beside
-`RefineBatch`). On the first three: 33 jobs, 3.8 s wall on the Mac;
-`#print axioms` on the three `decided` theorems gives `[propext,
-Quot.sound]`. No new Lean: these are ordinary `Utmost/Rank.lean`
-certificates, so nothing in the fold-in's class chunks changes.
+`RefineBatch`). The five (`../data/4x2-counter-certs.txt`,
+`../data/4x2-counter-proved.tsv`): 47 jobs, a few seconds on the Mac;
+`#print axioms` on each `decided` gives `[propext, Quot.sound]`. No new
+Lean: ordinary `Utmost/Rank.lean` certificates.
+
+**The three left, and why the digit patterns miss them** [ran, hand]:
+
+- `---1LB_0LC0RA_0RD1LA_1LC1RD`: from `B:[0](10)^k 1` a counter with
+  three-cell digits `110` (0) and `111` (1), low digit at the head, then
+  the fuel: the right half is `(11.)^j 111 (10)^m 1`, and an overflow makes
+  one more digit from one `10` of fuel. Every sampled configuration halts
+  (closed set empty). No rank with `(11.)*`, `(11.)*(10)*1` on the right,
+  digits on both sides (5x11 side states, 202 transitions left), any of the
+  grid, or shapes `2:2` to `4:2` with a million conflicts: 70 class
+  transitions stay without a strict level in every try with the right
+  digits alone.
+- `---1LB_1LC0RA_0RD0LA_1LA1RD`: the same with digits `101`/`111`, right
+  half `(1.1)^j (01)^m`. Same outcome.
+- `1LA0LB_1LC---_0RD1RD_0LA0RC`: a countdown. Left half `11 (0.)^j`, digits
+  `01` (1) and `00` (0), the high digit at the wall, low digits worked at
+  the head with a workspace of 1s on the right; a nonempty closed set (12 of
+  32 classes). With `11(0.)*`, `1*(0.)*`, `1*(.0)*` on the left 27 to 37
+  transitions stay.
+
+What the side automata of a pattern see is whether the whole half-tape,
+up to its far end, lies in the language, and in which phase: one wrong cell
+far away sends the half to the dead state and the digits by the head are
+lost. The two-cell counters that pass have nothing past their digits, or
+anything past them matches; these three have fuel, a wall or a workspace
+next to the digits, and every configuration where that part is off is read
+as dead. A side automaton that reads the digits from the head outward, up to
+the first cell that breaks them, is what they seem to need; the closed set's
+learnt automata and `--refine` give only far-end readers.
 
 On jobe (`~/scratch/counters`, booked in NOW.md): the same sweep, 20 s a
 try, over the 53 machines of the other two sources (the 41 of category d
