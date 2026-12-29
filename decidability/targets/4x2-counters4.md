@@ -319,3 +319,18 @@ levels, 2,568 needed left) the same.
   fragile 1 is absorbed (their number), each read in the alignment the head is in. That is
   three counter-like quantities with resets at the lowest fragile 1, more than the parse
   features hold.
+
+## counters6 lane (2026-12-29): T10 by a closed form of the climb
+
+Scripts in `../docket4x2/counters6/`.
+
+### 1. T10 in units, and what one zone does [hand, ran]
+
+- **Walls.** A `11` is never cleared except by halting: `C` clears a cell only after `B` read a
+  0 just left of it, and clearing the first 1 of a `11` puts `D` on the second. `A` stops at the
+  first 1 it meets, so once the head is right of a `11` nothing left of its first cell is read
+  again. Call the rightmost such run the wall.
+- **Units.** From the wall, `B`'s sweep parses the tape (totally) into units `z 0 d e`: `z` a
+  maximal run of 1s (empty, a lone 1 = a *zone*, or two or more = a wall to be), a separator 0,
+  a digit `d`, a check `e`. A sweep clears digits 1 (a check 1 under one halts) and sets the first
+  digit 0; zones are skipped.
