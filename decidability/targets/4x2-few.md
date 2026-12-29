@@ -207,3 +207,26 @@ How the Lean proof is laid out, for reuse on the others:
   cell-0 invariant across a step that changes one cell.
 - `fun h => absurd h (by simp <;> decide)` disposes of the wrong-state fields of `Inv`
   (`by decide` alone refuses, since the type mentions the structure's free fields).
+
+### Step potentials on the other five [ran]
+
+Scratch `potw.py`, `potwv.py`, `potobs.py`, `potobs2.py` (few3 scratchpad): an LP for
+`Phi = sum_i phi(f(i..i+w-1)) lam^i + kap(q, f(p-c..p+c)) lam^p` falling by `eps lam^p` at every
+step, windows `w <= 4`, `c <= 2`, a grid of `lam` both ways.
+
+- Over all windows (no invariant) potentials exist for every one of the six: #12 at
+  `lam` 0.25, 0.5, 2, 4; #4 at 0.25, 0.5; #1 at 1.5, 2, 4; #5 at 0.25, 0.5; #11 at 1.5 to 4;
+  #9 both ways. Existence alone proves nothing: what #9 used is that the potential is heavy
+  toward the side whose far end is fixed (so it is bounded below) **and** that the head comes
+  back to a fixed cell after every excursion (so it cannot drift off to the light side).
+- **#5 [dead, for this route].** Heavy toward the blank left (`lam < 1`), the frontier moves left
+  a cell a visit, so nothing bounds the potential below; asking for a positive floor at visits
+  (`kap(B, frontier) >= 1`, `phi >= 0`) is infeasible for every window, even restricted to the
+  windows that occur in runs from the exempt set (20,023 of them at `w = 4, c = 2`). It has to
+  be: a floor at visits bounds the number of visits by a constant, and #5's visits are not
+  bounded. Heavy toward the word (`lam > 1`, where the far end is fixed) is infeasible too, on
+  observed windows. So #5 needs its pass map proved, with a measure over visits.
+- Why each return of #5 is exactly one cell further left [hand]: the first step writes a 1 at
+  the frontier `p`; only `A1`/`B1` can erase it, and both move to `p - 1`, where every cell to the
+  left is still blank, so the run is there either exempt again (`B`) or in the closed cycler
+  (`A`). Until then the head stays at or right of `p`.
