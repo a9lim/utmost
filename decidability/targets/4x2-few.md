@@ -407,3 +407,28 @@ runs of 1s; and the extent of each pass.
   first pass rewrites a short prefix into `0 1 1` / `0 1` units and the later visits run
   through near-canonical prefixes (`0011011011010101101100…`); #5's passes are a glider
   `1 B 0001` stepping right a cell per 9 steps.
+
+## few7 lane (2026-12-29): #11, then #12
+
+Scratch: `/private/tmp/claude-501/s/108434598446/scratchpad/few7/` (`fsim.py` a fast simulator
+with gap lists at visits, `sweeps.py` the sweep-level trace, `tr.py`, `chains.py`).
+
+### #11 as a sweep machine [hand]
+
+`A`: 0 halts, 1 → 0LB. `B`: 0 → 1RC, 1 → 0LD. `C`: 0 → 1RB, 1 → 0RC. `D`: 0 → 0LC, 1 → 1LA.
+The run is an alternation of two sweeps, with no other behaviour:
+
+- **R-sweep from `s`** (`C` at `s`): complements every cell from `s` to the first 1 that has an
+  odd number of 0s between `s` and it (`C` after an even count, `B` after an odd one; `B` on a 1
+  turns). That 1 is erased (its complement too), and `D` starts on the cell left of it, which is
+  always a 1 (`B` is entered only by `C` reading a 0). Equivalently: the gaps from `s` are passed
+  while even, and the sweep turns at the separator after the first odd gap.
+- **L-sweep** (`D` on a 1): over the maximal 1-run ending there, `D`, `A`, `B` keep, erase,
+  erase, so the run becomes `…001001` read from its right end, and at the bounding 0 `u` the run
+  length `L` decides: `L ≡ 0 (3)`: `D` on `u`, next an R-sweep from `u − 1` (a *bounce*);
+  `L ≡ 1`: `A` on `u`, halt; `L ≡ 2`: `B` on `u` writes 1, next an R-sweep from `u + 1`, which
+  turns at once (cell `u + 1` is 0, `u + 2` is 1), so the next L-sweep covers `u + 1`, `u` and
+  the 1-run left of `u` (a *B-turn*).
+- A bounce onto a 1 is the glider (`1 0001 → 0001 0`, nine steps, an R-sweep of four cells and an
+  L-sweep of three); a bounce onto a 0 followed by `0001` is a *launch*, an R-sweep that starts
+  like the visit. A visit is a launch with blank left.
