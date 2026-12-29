@@ -166,3 +166,8 @@ all empty [ran]:
   `HALTK = 8`: 321 seeds a pass, nothing found, no timeouts [ran]. (The
   merge `4 → 0` is the gap design above.) Up to two more entries freed,
   `1^n`, strict: 1,600 seeds, nothing (5.7 min) [ran].
+- `(2, 6)` bounce-only seeds, head on the first cell [ran, jobe]: gap
+  (eight free entries), `1^n`: empty, 396M nodes; separator (seven free),
+  `1^n`: empty, 44.7M; separator, `1^(n+1)`: empty, 59.7M. The gap seed
+  with `1^(n+1)`, the simulator's own encoding: half the tree done
+  (272M nodes), empty, the rest running.
