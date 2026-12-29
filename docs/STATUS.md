@@ -192,7 +192,7 @@ finite tape. It rests on `propext` and `Quot.sound`.
     [`4x2-enumeration.md`](../decidability/targets/4x2-enumeration.md)).
   - `M4N2Class` states the class theorem outright once no hole is left.
 
-### Holes closed since the last fold-in: 202 of 282
+### Holes closed since the last fold-in: 204 of 282
 
 Each batch is an emitted library, gitignored under `lean/Generated/`, and
 checked on the Mac by `lake build <Batch>`. Every `_decided` theorem in it
@@ -222,27 +222,27 @@ rests on `propext` and `Quot.sound`. Its machines are listed in
 | `NestedBatch` | 1 | A nested binary counter: an exempt rank, then the `D` visits as a shift rule on run-length lists that terminates by a lexicographic recursion | [`4x2-nested-counter.md`](../decidability/targets/4x2-nested-counter.md) |
 | `Counters3Batch` | 1 | A binary counter that pairs its digits: an ordinary rank over a hand closed set and run-length sides | [`4x2-counters4.md`](../decidability/targets/4x2-counters4.md) |
 | `Few2Batch` | 0 | #15 reduced to its left frontier's map (`decided_of_frontier`) | [`4x2-few2.md`](../decidability/targets/4x2-few2.md) |
+| `Bouncers2Batch` | 1 | The sibling: a bounce as a two-outcome recursion, and a measure from two lemmas on it | [`4x2-bouncers4.md`](../decidability/targets/4x2-bouncers4.md) |
 | `BouncersBatch` | 5 | Bouncers that eat garbage: an exempt rank, then by hand the bounce map in zero counts and a measure with the inert units stripped | [`4x2-bouncers2.md`](../decidability/targets/4x2-bouncers2.md), [`4x2-bouncers3.md`](../decidability/targets/4x2-bouncers3.md) |
 | `H6sBatch` | 1 | H6's sibling: an exempt rank, then by hand an inert prefix and a finite table of callee classes | [`4x2-h6s.md`](../decidability/targets/4x2-h6s.md) |
-| `SeasBatch` | 3 | S1, S2 and S4, marks in a sea of one symbol: a rank with a frontier exempt, and by hand the bounce map with an induction (on the marks left for S1, on the length to the last 1 for S4, on junk and defects for S2) | [`4x2-seas.md`](../decidability/targets/4x2-seas.md) |
+| `SeasBatch` | 4 | S1, S2, S3 and S4, marks in a sea of one symbol: a rank with a frontier exempt, and by hand the bounce map with an induction (on the marks left for S1, on the length to the last 1 for S4, on junk and defects for S2, on the wall word for S3) | [`4x2-seas.md`](../decidability/targets/4x2-seas.md) |
 | `BinCounterBatch` | 1 | The N binary counter: a rank with blanks exempt, then by hand a glider cycle and an abstract machine on five parts whose lex measure falls each step | [`4x2-bincounter.md`](../decidability/targets/4x2-bincounter.md) |
 | jobe | 3 | The restored search; certificates in `~/scratch/utmost-old/oldrank-certs.txt` | [`4x2-neither.md`](../decidability/targets/4x2-neither.md) |
 
-The batches overlap: the 226 rows of the batch TSVs cover 199 distinct
-holes, and the three from jobe make 202. The fold-in on jobe waits for the
+The batches overlap: the 228 rows of the batch TSVs cover 201 distinct
+holes, and the three from jobe make 204. The fold-in on jobe waits for the
 next free stretch there.
 
-### The 80 left (`data/4x2-holes-left.tsv`)
+### The 78 left (`data/4x2-holes-left.tsv`)
 
-By group (`4x2-holes-groups.tsv`) they are N 21, AT 39, A 11 and T 9.
+By group (`4x2-holes-groups.tsv`) they are N 19, AT 39, A 11 and T 9.
 
 - **Only the frontier** ([`4x2-aside2.md`](../decidability/targets/4x2-aside2.md),
   [`4x2-flat.md`](../decidability/targets/4x2-flat.md)).
-  - On 55 holes, a rank goes through over a closed set once the
+  - On 53 holes, a rank goes through over a closed set once the
     configurations at one or both ends of the tape are exempt
     (`machineDecidedBy_of_rank_exempt`). That is 38 of the 50 A and AT
-    holes and 17 of the 31 N and T holes; 2 of the N holes need a hand
-    closed set in place of `evtc`'s. Per machine: `4x2-aside-exempt.tsv`,
+    holes and 15 of the 28 N and T holes. Per machine: `4x2-aside-exempt.tsv`,
     `4x2-nt-exempt.tsv` and
     `4x2-noclosed-exempt.tsv`, with four changes from the triage, glider and
     nested lanes: M3 joins with its `00` walls exempt, M6 and M7 leave (their
@@ -310,7 +310,7 @@ By group (`4x2-holes-groups.tsv`) they are N 21, AT 39, A 11 and T 9.
       a fresh epoch over a buffer, and the buffers are not finitely many.
 - **No `evtc` closed set**
   ([`4x2-noclosed.md`](../decidability/targets/4x2-noclosed.md)).
-  - On 11 N holes (4 still open), `evtc` collects only the translated cyclers, and the
+  - On 11 N holes (all now closed), `evtc` collects only the translated cyclers, and the
     exempt audit meets a bouncer outside them. All 11 are bouncers plus
     cyclers.
   - With `utmost rank`'s learnt closed set, or two built by hand or from
@@ -335,12 +335,11 @@ By group (`4x2-holes-groups.tsv`) they are N 21, AT 39, A 11 and T 9.
       fixed garbage `3 :: {(2,1), 3}*` that sits in the closed set.
       `---0LB_1RC1LD_1LA0RB_1RC0LC` adds a block `1 0 1` every two
       bounces; past the blocks, `2·cells` plus one bit falls at each step.
-    - The sibling `0LA1LB_1RC0LA_0LA0RD_1RB---` is open. Writing the gaps
-      before its first `11` as `2^p h`, the bounce is exact in a gap regime
-      (`2^p a T ↦ 2^(p+1) (a−2) T`) and stays in a wall regime, so a
-      lexicographic measure falls at every bounce (40,000 random tapes).
-      The wall regime's bounce nests sweeps three deep, which a Lean proof
-      has to pin down first.
+    - The sibling `0LA1LB_1RC0LA_0LA0RD_1RB---` is closed in
+      `Bouncers2Batch` ([`4x2-bouncers4.md`](../decidability/targets/4x2-bouncers4.md)):
+      one bounce is a recursion with two outcomes, checked against the
+      machine first, and the measure follows from two lemmas on it. With
+      that, every hole of this group is closed.
     - Of the four sea machines
       ([`4x2-seas.md`](../decidability/targets/4x2-seas.md)), S1
       `---0LB_1LC0LC_1RD0LA_1RB0RB` is closed in `SeasBatch`: the left
@@ -361,14 +360,14 @@ By group (`4x2-holes-groups.tsv`) they are N 21, AT 39, A 11 and T 9.
       on junk the machine never touches, parity invariants stand in for
       head positions, and a strong induction on (|junk|, defects + strays,
       strays) ends it.
-    - S3 `---1LB_1RC1LC_0LA1RD_1RB0RB` has an exact token model of its
-      bounce (checked on every word to 15 cells) and a run-position
-      potential that falls at every bounce (to 16 cells and on 200,000
-      random words; fitted by LP, so a certificate rather than an
-      explanation). The open piece is a closed description of one rewrite
-      that rescans the body. Run-length side automata can't rank it: the
-      potential has to tell body `110`s from junk `110`s, and the boundary
-      is the last long run of 1s before the head.
+    - S3 `---1LB_1RC1LC_0LA1RD_1RB0RB` is closed in `SeasBatch` too
+      ([`4x2-bouncers4.md`](../decidability/targets/4x2-bouncers4.md) §6),
+      over stretch sides with `B:.*10111[0]` exempt. Its left pass is an
+      inductive relation with six constructors, one a rescan; a return
+      writes at most one cell past the far end (net of a credit for words
+      ending `0 1`), the body `(110)^k` is transparent to it, and behind
+      the body each bounce lowers a measure on the wall word. The LP
+      potential wasn't needed.
     - Trying a narrower `--exempt` before proving anything takes seconds
       and can shrink `hE` to a single frontier map, as on S4.
     - A processed-versus-garbage count read from the far ends cannot be
