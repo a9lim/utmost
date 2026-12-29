@@ -1,0 +1,296 @@
+c1=38 n=  0  data= 6  chars left  0/20  slow: -
+c1=38 n=  1  data= 1  chars left  8/20  slow: -
+c1=38 n=  2  data= 2  chars left  4/20  slow: E1 E5
+c1=38 n=  3  data= 5  chars left  5/20  slow: E2
+c1=38 n=  4  data= 4  chars left  5/20  slow: E1
+c1=38 n=  5  data= 0  chars left 10/20  slow: -
+c1=38 n=  6  data= 2  chars left 10/20  slow: -
+c1=38 n=  7  data= 0  chars left 10/20  slow: -
+c1=38 n=  8  data= 2  chars left  6/20  slow: -
+c1=38 n=  9  data= 0  chars left  8/20  slow: ?w0
+c1=38 n= 10  data= 5  chars left  4/20  slow: E5 ?w6 E1
+c1=38 n= 11  data= 1  chars left  8/20  slow: -
+c1=38 n= 12  data= 1  chars left  4/20  slow: -
+c1=38 n= 13  data= 3  chars left  8/20  slow: -
+c1=38 n= 14  data= 8  chars left  2/20  slow: -
+c1=38 n= 15  data= 0  chars left 10/20  slow: -
+c1=38 n= 16  data= 2  chars left 10/20  slow: -
+c1=38 n= 17  data= 0  chars left 10/20  slow: -
+c1=38 n= 18  data= 4  chars left  7/20  slow: E1
+c1=38 n= 19  data= 0  chars left 10/20  slow: -
+c1=38 n= 20  data= 4  chars left  2/20  slow: -
+c1=38 n= 21  data= 1  chars left  8/20  slow: -
+c1=38 n= 22  data= 0  chars left  8/20  slow: ?w6
+c1=38 n= 23  data= 6  chars left  8/20  slow: -
+c1=38 n= 24  data= 4  chars left  0/20  slow: -
+c1=38 n= 25  data= 0  chars left 10/20  slow: -
+c1=38 n= 26  data= 2  chars left 10/20  slow: -
+c1=38 n= 27  data= 0  chars left 10/20  slow: -
+c1=38 n= 28  data= 4  chars left  2/20  slow: E2
+c1=38 n= 29  data= 0  chars left 10/20  slow: -
+c1=38 n= 30  data= 7  chars left  1/20  slow: E1
+c1=38 n= 31  data= 1  chars left  8/20  slow: -
+c1=38 n= 32  data= 2  chars left  4/20  slow: E1 E1
+c1=38 n= 33  data= 7  chars left  1/20  slow: E1
+c1=38 n= 34  data= 1  chars left  8/20  slow: -
+c1=38 n= 35  data= 0  chars left 10/20  slow: -
+c1=38 n= 36  data= 2  chars left 10/20  slow: -
+c1=38 n= 37  data= 0  chars left 10/20  slow: -
+c1=38 n= 38  data= 2  chars left  6/20  slow: -
+c1=38 n= 39  data= 0  chars left 10/20  slow: -
+c1=38 n= 40  data= 2  chars left  6/20  slow: -
+c1=38 n= 41  data= 2  chars left  0/20  slow: -
+c1=38 n= 42  data= 0  chars left  3/20  slow: ?w0 ?w12
+c1=38 n= 43  data= 2  chars left  6/20  slow: -
+c1=38 n= 44  data= 2  chars left  6/20  slow: -
+c1=38 n= 45  data= 0  chars left 10/20  slow: -
+c1=38 n= 46  data= 2  chars left 10/20  slow: -
+c1=38 n= 47  data= 0  chars left 10/20  slow: -
+c1=38 n= 48  data= 2  chars left  6/20  slow: -
+c1=38 n= 49  data= 0  chars left 10/20  slow: -
+c1=38 n= 50  data= 3  chars left  8/20  slow: -
+c1=38 n= 51  data= 1  chars left  8/20  slow: -
+c1=38 n= 52  data= 1  chars left  1/20  slow: -
+c1=38 n= 53  data= 5  chars left  1/20  slow: E2
+c1=38 n= 54  data= 0  chars left 10/20  slow: -
+c1=38 n= 55  data= 0  chars left 10/20  slow: -
+c1=38 n= 56  data= 2  chars left 10/20  slow: -
+c1=38 n= 57  data= 0  chars left 10/20  slow: -
+c1=38 n= 58  data= 1  chars left  8/20  slow: -
+c1=38 n= 59  data= 0  chars left 10/20  slow: -
+c1=38 n= 60  data= 2  chars left 10/20  slow: -
+c1=38 n= 61  data= 2  chars left  6/20  slow: -
+c1=38 n= 62  data= 2  chars left  7/20  slow: E1 ?w0
+c1=38 n= 63  data= 6  chars left  8/20  slow: -
+c1=38 n= 64  data= 2  chars left 10/20  slow: -
+c1=38 n= 65  data= 2  chars left  2/20  slow: -
+c1=38 n= 66  data= 0  chars left 10/20  slow: -
+c1=38 n= 67  data= 4  chars left  2/20  slow: -
+c1=38 n= 68  data= 4  chars left  2/20  slow: -
+c1=38 n= 69  data= 2  chars left  0/20  slow: -
+c1=38 n= 70  data= 0  chars left 10/20  slow: -
+c1=38 n= 71  data= 2  chars left 10/20  slow: -
+c1=38 n= 72  data= 4  chars left  3/20  slow: -
+c1=38 n= 73  data= 2  chars left  1/20  slow: -
+c1=38 n= 74  data= 0  chars left 10/20  slow: -
+c1=38 n= 75  data= 2  chars left 10/20  slow: -
+c1=38 n= 76  data= 2  chars left  7/20  slow: E2 E2 E1
+c1=38 n= 77  data= 2  chars left  6/20  slow: -
+c1=38 n= 78  data= 0  chars left 10/20  slow: -
+c1=38 n= 79  data= 2  chars left 10/20  slow: -
+c1=38 n= 80  data= 2  chars left 10/20  slow: -
+c1=38 n= 81  data= 2  chars left  9/20  slow: E6
+c1=38 n= 82  data= 0  chars left 10/20  slow: -
+c1=38 n= 83  data= 2  chars left 10/20  slow: -
+c1=38 n= 84  data= 4  chars left  2/20  slow: -
+c1=38 n= 85  data= 9  chars left  0/20  slow: -
+c1=38 n= 86  data= 0  chars left 10/20  slow: -
+c1=38 n= 87  data= 2  chars left 10/20  slow: -
+c1=38 n= 88  data= 4  chars left  5/20  slow: E1 ?w0
+c1=38 n= 89  data= 1  chars left  8/20  slow: -
+c1=38 n= 90  data= 0  chars left 10/20  slow: -
+c1=38 n= 91  data= 3  chars left  6/20  slow: ?w0
+c1=38 n= 92  data= 1  chars left  0/20  slow: -
+c1=38 n= 93  data= 2  chars left 10/20  slow: -
+c1=38 n= 94  data= 1  chars left  8/20  slow: -
+c1=38 n= 95  data= 6  chars left  0/20  slow: -
+c1=38 n= 96  data= 3  chars left  1/20  slow: -
+c1=38 n= 97  data= 2  chars left 10/20  slow: -
+c1=38 n= 98  data= 1  chars left  8/20  slow: -
+c1=38 n= 99  data= 2  chars left  6/20  slow: -
+c1=38 n=100  data= 3  chars left  6/20  slow: -
+c1=38 n=101  data= 2  chars left  8/20  slow: ?w0
+c1=38 n=102  data= 1  chars left  8/20  slow: -
+c1=38 n=103  data= 7  chars left  3/20  slow: E1
+c1=38 n=104  data= 2  chars left  2/20  slow: -
+c1=38 n=105  data= 2  chars left  8/20  slow: ?w0
+c1=38 n=106  data= 1  chars left  8/20  slow: -
+c1=38 n=107  data= 1  chars left  8/20  slow: -
+c1=38 n=108  data= 7  chars left  0/20  slow: -
+c1=38 n=109  data= 2  chars left 10/20  slow: -
+c1=38 n=110  data= 1  chars left  8/20  slow: -
+c1=38 n=111  data= 1  chars left  8/20  slow: -
+c1=38 n=112  data= 0  chars left  3/20  slow: -
+c1=38 n=113  data= 2  chars left  8/20  slow: ?w0
+c1=38 n=114  data= 1  chars left  8/20  slow: -
+c1=38 n=115  data= 3  chars left  1/20  slow: -
+c1=38 n=116  data= 4  chars left 10/20  slow: -
+c1=38 n=117  data= 2  chars left 10/20  slow: -
+c1=38 n=118  data= 2  chars left  3/20  slow: E1
+c1=38 n=119  data= 3  chars left  3/20  slow: E2
+c1=38 n=120  data= 3  chars left  2/20  slow: -
+c1=38 n=121  data= 1  chars left 10/20  slow: E1 E1
+c1=38 n=122  data= 0  chars left  6/20  slow: -
+c1=38 n=123  data= 1  chars left  8/20  slow: ?w0
+c1=38 n=124  data= 0  chars left  6/20  slow: -
+c1=38 n=125  data= 8  chars left  8/20  slow: -
+c1=38 n=126  data= 0  chars left  6/20  slow: -
+c1=38 n=127  data= 2  chars left  8/20  slow: ?w0
+c1=38 n=128  data= 0  chars left  6/20  slow: -
+c1=38 n=129  data= 4  chars left  9/20  slow: E1
+c1=38 n=130  data= 0  chars left  6/20  slow: -
+c1=38 n=131  data= 3  chars left  5/20  slow: ?w6 E1
+c1=38 n=132  data= 0  chars left  6/20  slow: -
+c1=38 n=133  data= 2  chars left  4/20  slow: -
+c1=38 n=134  data= 2  chars left  8/20  slow: ?w0
+c1=38 n=135  data= 1  chars left  8/20  slow: ?w0
+c1=38 n=136  data= 0  chars left 10/20  slow: -
+c1=38 n=137  data= 4  chars left  9/20  slow: E1 ?w0
+c1=38 n=138  data= 2  chars left  0/20  slow: -
+Traceback (most recent call last):
+  File "/Users/a9lim/Work/utmost/.claude/worktrees/agent-a1cf3cc5ff4d3545d/universality/scripts/rule110/grow/diffsweep.py", line 53, in <module>
+    data, slow, nE, nchar = one(g, c1, n, K)
+                            ~~~^^^^^^^^^^^^^
+  File "/Users/a9lim/Work/utmost/.claude/worktrees/agent-a1cf3cc5ff4d3545d/universality/scripts/rule110/grow/diffsweep.py", line 25, in one
+    items = readpt.tape_items(g, c1, K, Ls)
+  File "/Users/a9lim/Work/utmost/.claude/worktrees/agent-a1cf3cc5ff4d3545d/universality/scripts/rule110/grow/../spacing/readpt.py", line 32, in tape_items
+    raise ValueError('no (d, L) = (%d, %d)' % (d, L))
+ValueError: no (d, L) = (21, 6111)
+c1=52 n=  0  data= 6  chars left  1/20  slow: E5
+c1=52 n=  1  data= 5  chars left  1/20  slow: E2
+c1=52 n=  2  data= 0  chars left  9/20  slow: E1
+c1=52 n=  3  data= 3  chars left  3/20  slow: -
+c1=52 n=  4  data= 2  chars left  5/20  slow: ?w12 E1
+c1=52 n=  5  data= 2  chars left  0/20  slow: -
+c1=52 n=  6  data= 3  chars left  4/20  slow: E2 E1
+c1=52 n=  7  data= 3  chars left  0/20  slow: -
+c1=52 n=  8  data= 0  chars left  7/20  slow: E1 ?w0
+c1=52 n=  9  data= 2  chars left  8/20  slow: E1 E1 ?w0
+c1=52 n= 10  data= 0  chars left  7/20  slow: E1 ?w0
+c1=52 n= 11  data= 6  chars left  6/20  slow: -
+c1=52 n= 12  data= 0  chars left  9/20  slow: E1
+c1=52 n= 13  data= 3  chars left  3/20  slow: ?w6 E1 E6
+c1=52 n= 14  data= 2  chars left  6/20  slow: E1 E1
+c1=52 n= 15  data= 3  chars left  6/20  slow: E1 E2
+c1=52 n= 16  data= 4  chars left 10/20  slow: ?w12
+c1=52 n= 17  data= 0  chars left  4/20  slow: ?w12
+c1=52 n= 18  data= 0  chars left  9/20  slow: E1
+c1=52 n= 19  data= 2  chars left 10/20  slow: E1 E1
+c1=52 n= 20  data= 0  chars left  7/20  slow: E1 ?w0
+c1=52 n= 21  data= 5  chars left  5/20  slow: E2
+c1=52 n= 22  data= 0  chars left  9/20  slow: E1
+c1=52 n= 23  data= 8  chars left  2/20  slow: -
+c1=52 n= 24  data= 2  chars left  6/20  slow: E1 E1
+c1=52 n= 25  data= 3  chars left  3/20  slow: E4
+c1=52 n= 26  data= 3  chars left  3/20  slow: E1 E6
+c1=52 n= 27  data= 6  chars left  3/20  slow: -
+c1=52 n= 28  data= 0  chars left  7/20  slow: E1 ?w0
+c1=52 n= 29  data= 2  chars left 10/20  slow: E1 E1
+c1=52 n= 30  data= 0  chars left  7/20  slow: E1 ?w0
+c1=52 n= 31  data= 2  chars left  0/20  slow: -
+c1=52 n= 32  data= 0  chars left  9/20  slow: E1
+c1=52 n= 33  data= 4  chars left  7/20  slow: E1 ?w0
+c1=52 n= 34  data= 2  chars left  6/20  slow: E1 E1
+c1=52 n= 35  data= 1  chars left  1/20  slow: E2
+c1=52 n= 36  data= 3  chars left  3/20  slow: ?w6 E1 E6
+c1=52 n= 37  data= 5  chars left  5/20  slow: E2
+c1=52 n= 38  data= 0  chars left  9/20  slow: E1
+c1=52 n= 39  data= 2  chars left 10/20  slow: E1 E1
+c1=52 n= 40  data= 0  chars left  7/20  slow: E1 ?w0
+c1=52 n= 41  data= 4  chars left  1/20  slow: E1
+c1=52 n= 42  data= 0  chars left  9/20  slow: E1
+c1=52 n= 43  data= 2  chars left 10/20  slow: E1 E1
+c1=52 n= 44  data= 7  chars left  9/20  slow: Ebar~w0#11
+c1=52 n= 45  data= 3  chars left  3/20  slow: -
+c1=52 n= 46  data= 3  chars left  3/20  slow: ?w6 E1 E6
+c1=52 n= 47  data= 4  chars left  5/20  slow: E2 ?w6
+c1=52 n= 48  data= 0  chars left  9/20  slow: E1
+c1=52 n= 49  data= 2  chars left 10/20  slow: E1 E1
+c1=52 n= 50  data= 0  chars left  9/20  slow: E1
+c1=52 n= 51  data= 2  chars left  6/20  slow: E1 E1
+c1=52 n= 52  data= 0  chars left  9/20  slow: E1
+c1=52 n= 53  data= 4  chars left  8/20  slow: -
+c1=52 n= 54  data= 2  chars left  6/20  slow: E1 E1
+c1=52 n= 55  data= 2  chars left  1/20  slow: E1
+c1=52 n= 56  data= 3  chars left  3/20  slow: ?w6 E1 E6
+c1=52 n= 57  data= 3  chars left  3/20  slow: ?w6 E1 E6
+c1=52 n= 58  data= 0  chars left  9/20  slow: E1
+c1=52 n= 59  data= 2  chars left 10/20  slow: E1 E1
+c1=52 n= 60  data= 0  chars left  7/20  slow: E1 ?w0
+c1=52 n= 61  data= 3  chars left  2/20  slow: -
+c1=52 n= 62  data= 9  chars left  4/20  slow: E1 E1
+c1=52 n= 63  data= 6  chars left  1/20  slow: E6
+c1=52 n= 64  data= 0  chars left  9/20  slow: E1
+c1=52 n= 65  data= 2  chars left  6/20  slow: E1 E1
+c1=52 n= 66  data= 2  chars left  6/20  slow: E1 E1
+c1=52 n= 67  data= 2  chars left  5/20  slow: ?w2 E1
+c1=52 n= 68  data= 5  chars left  4/20  slow: E1
+c1=52 n= 69  data= 2  chars left 10/20  slow: E1 E1
+c1=52 n= 70  data= 6  chars left 10/20  slow: -
+c1=52 n= 71  data= 3  chars left  3/20  slow: -
+c1=52 n= 72  data= 0  chars left  9/20  slow: E1
+c1=52 n= 73  data= 4  chars left  3/20  slow: -
+c1=52 n= 74  data= 4  chars left  8/20  slow: E1 E1
+c1=52 n= 75  data= 3  chars left  1/20  slow: -
+c1=52 n= 76  data= 0  chars left  9/20  slow: E1
+c1=52 n= 77  data= 9  chars left  9/20  slow: E1
+c1=52 n= 78  data= 3  chars left  3/20  slow: ?w6 E1 E6
+c1=52 n= 79  data= 4  chars left  2/20  slow: E6 E1
+c1=52 n= 80  data= 0  chars left  9/20  slow: E1
+c1=52 n= 81  data= 8  chars left 10/20  slow: -
+c1=52 n= 82  data= 3  chars left  3/20  slow: ?w6 E1 E6
+c1=52 n= 83  data= 4  chars left  2/20  slow: E6 E1
+c1=52 n= 84  data= 0  chars left  9/20  slow: E1
+c1=52 n= 85  data= 2  chars left  0/20  slow: -
+c1=52 n= 86  data= 6  chars left  8/20  slow: ?w0 ?w0
+c1=52 n= 87  data= 1  chars left  3/20  slow: E2
+c1=52 n= 88  data= 0  chars left  9/20  slow: E1
+c1=52 n= 89  data= 5  chars left  9/20  slow: Ebar~w0#11
+c1=52 n= 90  data= 3  chars left  3/20  slow: E1 E6
+c1=52 n= 91  data= 6  chars left  0/20  slow: -
+c1=52 n= 92  data= 0  chars left  9/20  slow: E1
+c1=52 n= 93  data= 3  chars left  4/20  slow: -
+c1=52 n= 94  data= 8  chars left  0/20  slow: -
+c1=52 n= 95  data= 2  chars left 10/20  slow: E1 E1
+c1=52 n= 96  data= 4  chars left  2/20  slow: E2 E2
+c1=52 n= 97  data= 4  chars left  1/20  slow: E1
+c1=52 n= 98  data= 3  chars left  1/20  slow: E2
+c1=52 n= 99  data= 2  chars left 10/20  slow: E1 E1
+c1=52 n=100  data= 4  chars left  5/20  slow: E1
+c1=52 n=101  data= 3  chars left  6/20  slow: -
+c1=52 n=102  data= 5  chars left  2/20  slow: -
+c1=52 n=103  data= 2  chars left 10/20  slow: E1 E1
+c1=52 n=104  data= 1  chars left  3/20  slow: -
+c1=52 n=105  data= 4  chars left  3/20  slow: E1
+c1=52 n=106  data= 4  chars left  2/20  slow: -
+c1=52 n=107  data= 2  chars left 10/20  slow: E1 E1
+c1=52 n=108  data= 4  chars left  5/20  slow: E1
+c1=52 n=109  data= 4  chars left  1/20  slow: -
+c1=52 n=110  data= 4  chars left  2/20  slow: E2 E2
+c1=52 n=111  data= 2  chars left 10/20  slow: E1 E1
+c1=52 n=112  data= 4  chars left  0/20  slow: -
+c1=52 n=113  data= 3  chars left  3/20  slow: -
+c1=52 n=114  data= 4  chars left  2/20  slow: E2 E2
+c1=52 n=115  data= 2  chars left 10/20  slow: E1 E1
+c1=52 n=116  data= 3  chars left  1/20  slow: ?w6 E1 E6 ?w0
+c1=52 n=117  data= 2  chars left  0/20  slow: -
+c1=52 n=118  data= 4  chars left 13/20  slow: E1
+c1=52 n=119  data= 2  chars left 10/20  slow: E1 E1
+c1=52 n=120  data= 3  chars left  3/20  slow: E1 E6
+c1=52 n=121  data= 6  chars left  1/20  slow: -
+c1=52 n=122  data= 0  chars left  9/20  slow: E1
+c1=52 n=123  data= 2  chars left 12/20  slow: -
+c1=52 n=124  data= 0  chars left 11/20  slow: -
+c1=52 n=125  data= 4  chars left  8/20  slow: ?w12 ?w0
+c1=52 n=126  data= 0  chars left 11/20  slow: -
+c1=52 n=127  data= 3  chars left  1/20  slow: E1 E6 ?w0
+c1=52 n=128  data= 0  chars left  9/20  slow: ?w0
+c1=52 n=129  data= 5  chars left  7/20  slow: E2 ?w0
+c1=52 n=130  data= 0  chars left  9/20  slow: ?w0
+c1=52 n=131  data= 7  chars left  8/20  slow: -
+c1=52 n=132  data= 0  chars left 11/20  slow: -
+c1=52 n=133  data= 3  chars left  3/20  slow: E1 E6
+c1=52 n=134  data= 0  chars left 11/20  slow: -
+c1=52 n=135  data= 3  chars left 10/20  slow: -
+c1=52 n=136  data= 4  chars left  2/20  slow: E6 E1
+c1=52 n=137  data= 4  chars left  8/20  slow: ?w12 ?w0
+c1=52 n=138  data= 2  chars left  1/20  slow: -
+Traceback (most recent call last):
+  File "/Users/a9lim/Work/utmost/.claude/worktrees/agent-a1cf3cc5ff4d3545d/universality/scripts/rule110/grow/diffsweep.py", line 53, in <module>
+    data, slow, nE, nchar = one(g, c1, n, K)
+                            ~~~^^^^^^^^^^^^^
+  File "/Users/a9lim/Work/utmost/.claude/worktrees/agent-a1cf3cc5ff4d3545d/universality/scripts/rule110/grow/diffsweep.py", line 25, in one
+    items = readpt.tape_items(g, c1, K, Ls)
+  File "/Users/a9lim/Work/utmost/.claude/worktrees/agent-a1cf3cc5ff4d3545d/universality/scripts/rule110/grow/../spacing/readpt.py", line 32, in tape_items
+    raise ValueError('no (d, L) = (%d, %d)' % (d, L))
+ValueError: no (d, L) = (21, 6111)
