@@ -937,6 +937,24 @@ stop at widths 27–31 and periods 36–41. The strongest route left is a
 slow or stationary gun emitting left-movers, which would reopen Cook's
 layout; it is the least-searched object.
 
+Q1 (free gliders settle) now also holds for T2, T1 plus the compounds
+`A_w12n21` and `A_w4n12` (35 types, 1,000 rules): an exact order-2
+potential bounds a clean T2 row at about `147 n²` events
+([`rule110-finite.md`](../universality/rule110-finite.md), "Q1 beyond
+T1"). Past T2 a count of events can't work. A phase-exact model, run
+symbolically over every placement, shows that 55 of the 59 type-level
+loops have no placement for even one turn, and the core that was thought
+to carry all loops fires at most once. What survives is the `C3`
+cavity, a ping-pong between a `C3` and an `F`/`Ebar` mirror, born from
+free gliders. At width parameter `z < 0` one turn takes `z` to `2z/3`, so
+it bounces `6 + v₃(z)` times and then ends; its one perpetual placement,
+`z = 0`, is acausal. So the cavity doesn't refute Q, but events per row
+are unbounded in `n` in any model holding its six types, and any
+finite-letter abstraction of the compound model is non-terminating. A
+certificate past T2 has to read distances (perhaps in base 3). Every
+three-glider seed of the compound model (15,838) gives a finite tree
+except along the cavity's chain, with 26 left at the node cap.
+
 - **The halting event.** The event is `eventD`: a `D` glider reaching the
   ether's period-7 wall, seen as a row ending `0 1 1` whose next row's
   final run of `1`s has `0 0` in front. `A` gliders never make it.
