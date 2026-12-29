@@ -7,9 +7,9 @@ left front (speed 1) has not reached bit 0.
 
 Ether: the 14-cell word E below, stationary (period 7 in time), each row a
 rotation of E: ether(t+1, x-4) = ether(t, x).  Phase phi at a time means
-cell i is E[(i - phi) % 14].  A defect's width is phi(left) - phi(right)
-mod 14, independent of time; with this sign A = 6 and B = 8 as in Cook 2004
-Fig. 5 (checked: an A and a B annihilate).
+cell i is E[(i - phi) % 14].  A defect's width is phi(right) - phi(left)
+mod 14, independent of time; A = 6, A^n = 6n, B = 8 as in Cook 2004 Fig. 5
+(checked on the canonical strings below).
 """
 E = [0, 0, 0, 1, 0, 0, 1, 1, 0, 1, 1, 1, 1, 1]
 ES = ''.join(map(str, E))
@@ -21,8 +21,12 @@ for r in range(14):
 
 # Cook 2004 Fig. 5: A 6, A^n 6n, B 8, C1 9, C2 3, C3 11, D1 11, D2 5,
 # Ebar 7, F 1, H 11.
-A_SMALL = '00010001'     # ES*k + A_SMALL + ES*k evolves to one A (width 6)
-B_SMALL = '111100'       # ... to one B (width 8)
+# Canonical gliders (Martinez et al.'s strings): in ether written as EM
+# repeated (a rotation of E), EM*k + '111110'*n + EM*k is n packed As (A^n),
+# and EM*k + '11111010' + EM*k one B.  Each B annihilates one A.
+EM = '11111000100110'
+A_STR = '111110'
+B_STR = '11111010'
 
 
 def step(x, mask):
@@ -82,9 +86,9 @@ def defects(s, lo, hi, minrun=8):
     consecutive patches lies a defect.  Returns a list of
     (start, end, phase_left, phase_right, width): cells start..end-1 are
     the cells not inside either patch's windows (possibly empty when a
-    narrow glider sits on a seam), width = phase_left - phase_right mod 14.
-    The sign is chosen to match Cook 2004, Fig. 5 (A = 6, B = 8, A^n = 6n),
-    checked by A + B -> nothing."""
+    narrow glider sits on a seam), width = phase_right - phase_left mod 14,
+    the right ether shifted width cells right: Cook 2004 Fig. 5's sign,
+    checked on the canonical gliders below (A = 6, A^n = 6n, B = 8)."""
     ph = phases(s, lo, hi)
     patches = []
     i = lo
@@ -100,7 +104,7 @@ def defects(s, lo, hi, minrun=8):
         i = j + 1
     out = []
     for (a1, b1, p1), (a2, b2, p2) in zip(patches, patches[1:]):
-        out.append((b1 + 14, a2, p1, p2, (p1 - p2) % 14))
+        out.append((b1 + 14, a2, p1, p2, (p2 - p1) % 14))
     return out
 
 
