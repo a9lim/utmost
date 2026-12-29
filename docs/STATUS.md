@@ -361,7 +361,10 @@ By group (`4x2-holes-groups.tsv`) they are N 14, AT 35, A 11 and T 8.
     level shapes.
   - The cheap routes to `hE` fail on all of them:
     - exempting only frontier cases that halt soon, as for H3;
-    - a Descent count over closed set × end windows.
+    - a Descent count over closed set × end windows;
+    - ordinary ranks over run-length sides: a grid of 25 side pairs on all
+      73 holes then open, 30 s each (`data/4x2-runsides-grid.tsv`), ranks
+      none; the nearest leave 6–9 transitions.
   - The exact number of frontier visits left is not a regular function
     either: its table's rows keep growing on every machine tabulated. So a
     certificate would have to overestimate it, which needs an invariant
@@ -605,7 +608,9 @@ By group (`4x2-holes-groups.tsv`) they are N 14, AT 35, A 11 and T 8.
   or binary counter as far as the traces reach.
   1. A long glider missing from the closed set: T11
      `0LB---_0LC0RC_0RD1LA_1RB0RB` (T12's sibling, 1,530 left at 450 s),
-     M6, M7.
+     M6, M7. Over its learnt closed set with only state-`ABCD` 0-ends
+     exempt, a 2-hour sweep on jobe reached 109 levels and stopped with
+     no rank, 2,282 class transitions still unpaid.
   2. Translated cyclers behind short transients: T2, T9, T19, T20, T24
      ([`4x2-family2.md`](../decidability/targets/4x2-family2.md)). The
      rank's learnt sets don't hold the cyclers once junk lies beyond what
