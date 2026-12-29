@@ -587,3 +587,38 @@ is a regular set of 1,861 patterns. The gliders lane's notes are the
 reference for them. T12's route above applies too: glider patterns joined
 to evtc, then the frontier-exempt rank over the union. Its cost is the
 side automata the glider patterns bring.
+
+## Learnt closed sets: six of the 27 rank with the right frontier exempt [ran]
+
+The first pass (`rk-both.txt`) ranked over evtc's set wherever evtc found
+patterns. `utmost rank`'s own learnt set (`CLOSED=learnt`, span-6 audit,
+`--sweep`, 30 s, one thread; `triage/lrnall.sh`, `lrnaudit.sh`,
+`lrn-both.txt`, `lrn-audit.txt`) does better on six of them. Each ranks
+with **the right frontier alone exempt**:
+
+| # | machine | right exempt | both | left | span 8 / 10 |
+|---|---|---|---|---|---|
+| T9 | `0LA1LB_0LC---_1LA0RD_1RC0RC` | rank, 4 levels, 0.02 s | rank | no | both-exempt rank at span 8; at span 10 no learnt set settles every start |
+| T2 | `---0LB_1RC0LC_1LA0RD_1LB1RD` | rank, 18 levels, 5.5 s | rank, 5.5 s | no | no learnt set settles span 8 |
+| T20 | `1LA0RB_1LC1RA_0LD---_1LA0LC` | rank, 12 levels, 1.2 s | rank | no | the span-8 learnt set is a different, broad one; no rank in 16 s |
+| T19 | `1LA0RB_1LC1RA_0LD---_0RA0LC` | rank, 17 levels, 3.5 s | rank | no | the same |
+| T24 | `1LB---_1LC0RD_0LB1LA_1RB0RB` | rank, 26 levels, 13.5 s | rank | no | the span-8 set leaves 34 levels' worth at 61 s |
+| T12 | `0LB---_0LC0RC_0RD1LA_1RB0RD` | rank, 0.7 s | rank | | `hE` false for this set (the glider); see above for the evtc+glider rank |
+
+With T14 (right exempt, learnt set, span 7), that makes seven of the 27
+that rank once the right frontier is exempt. This is the standard of
+`4x2-noclosed-exempt.tsv`: a learnt set, a span-6 audit and a
+frontier-exempt rank.
+
+How much it's worth depends on `hE`. `hE` says every right-frontier
+configuration halts or enters *this* closed set. A learnt set is built
+from the span-6 starts, so it is a smaller net than evtc's (translated
+cyclers from 400 random starts up to span 10). T12 shows the risk: its
+learnt-set rank exists and its `hE` is false, because the long glider
+starts at span 10 and lies outside the set. For T2 and T9 no learnt set
+settles every start at span 8 or 10. So the next check on each is whether
+its learnt set holds every translated cycler evtc and `tckinds.py` see, at
+spans 8 to 40. One way is `closed_line.py` to read the set back and a
+membership test of the long runs' tails. Another is evtc's patterns joined
+as `--closed` plus `--refine` toward the learnt set's sides. T9, T19, T20
+and T24 are the cleanest: translated cyclers only, short transients.
