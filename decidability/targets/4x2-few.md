@@ -51,7 +51,13 @@ and `y1 y0` before it `0 0`; the odd run of 1s then sends a new left walk back f
 
 **Chains [ran].** Over all gap lists up to 5 gaps of at most 7 and every 18-cell word: at most
 three passes, e.g. `(5, 2, 1, 1) → (1, 3, 3, 1, 1) → (1, 1, 2, 1, 2) → (1, 2, 1, 2)` (glider).
-Whether three is a bound is [open]; longer lists are running.
+On 1,500 random lists of 4 to 10 gaps, again at most three, always through the same shape:
+`v1 = (1, x, …)`, `v2 = (1, 1, 2, 1, 2, …)` or `(1, c+2, …)`, then the glider
+(`(7, 9, 3, 7) → (1, 3, 1, 10, 3, 7) → (1, 1, 2, 1, 2, 2, 1, 2, 6, 1, 1) → (1, 2, 1, 2, 5, …)`).
+So the visit chain looks bounded by three [ran], and `hE` would be three pass lemmas with no
+measure, but the first pass reads arbitrarily deep (the even-gap prefixes and the D-walk's
+zigzags, 120 rule families), and no additive potential over gaps exists (`lpgap.py 12`:
+the LP is infeasible), so the sides cannot simply count one either.
 
 ## #9 `---1LB_1LC0RD_0LC1LA_0RB1RD`, exempt `B:.*0[0]`
 
@@ -109,7 +115,8 @@ new B-phase. So over a gap the B-phase strides in threes, leaving the trail `(1 
   `(3, odd, …)` closes; `(6, 1, g, g', R) → (g+6, g'+4, R)`, `(3k, 1, g, g', R) →
   (1, 2^(k-3), g+7, g'+4, R)` for `k ≥ 3`; `(3k, 3, …)` escapes right, `(3k, 5, …)` halts.
 - `(3k+2, 1, g, g', R) → (g+2, g'+4, R)` for `k = 0`, `(1, 2^(k-1), g+3, g'+4, R)` for `k ≥ 1`;
-  other `(3k+2, g2, …)` halt (those read above; parities of `g`, `g'` matter in places).
+  other `(3k+2, g2, …)` halt. The `3k` and `3k+2` rows are read off tables with `g = 5`,
+  `g' = 7` (`gaps5.py`); other parities of `g`, `g'` give other cases (`(2, 1, 0) ` closes).
 
 So a return whose first gap is 1 (mod 3) halts next, and the others come from the few cases
 with a short first gap, each of which removes one or two 1s. **A potential [ran]:** at every
