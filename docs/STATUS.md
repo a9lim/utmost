@@ -643,6 +643,21 @@ Logs: [`decidability/targets/4x2-structure.md`](../decidability/targets/4x2-stru
   visit times are not weighted-automaton functions (Hankel ranks grow), so
   what is left is a hand proof of the recursion per machine, as for
   `CounterC`. Nothing Collatz-like: no residue branching.
+- **H4 and H1 by rounds** ([`4x2-halter-rounds.md`](../decidability/targets/4x2-halter-rounds.md)):
+  neither closed; both need a hand macro proof. H4
+  `0LB---_1LC1LB_1RD0RD_1LA1RC` with its right part empty is a word system
+  on δ, the XOR of neighbouring cells of the reversed left part: with `c`
+  the number of leading 0s of δ, `c` even is a step Z that raises the block
+  `j` by one, `c` odd and `j` even a step S that visits the right end and
+  resets `j`, and `c` odd with `j` odd the halt. After a sweep with block at
+  least 16 the next two phases have 5 and 12 Z's whatever follows, so the
+  run halts; exhaustive starts up to 20 cells make at most 10 right and 8
+  left visits, and the right-visit count is not regular. H1
+  `---0LB_1LC1LB_1RD0RA_1LB0RC` bounces in pairs 9 steps apart, each eating
+  junk and leaving a processed part of period 9 for that junk (other junk,
+  other periods). Descent over windows or the bounce lane's stretch
+  automata, and `--refine` by the processed language, all leave a cycle or
+  40 to 55 transitions.
 - **Next steps:**
   1. Settle the holes (282 in the class theorem, 108 once the 174 of the
      refine, counted-run, tail, growth, escape, everywhere, sweep, counter,
