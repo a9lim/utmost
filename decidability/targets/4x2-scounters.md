@@ -1,0 +1,131 @@
+# (4, 2): the S-counters M1, M3 to M7, by hand (2026-12-29)
+
+One of about seven parallel lanes. The slice: six of the seven T-side counters
+of `4x2-content.md` §1, all group AT with the counter on the left (deeper is
+`L`; tails with no `00`, M4 with no `000`):
+
+| # | machine | exempt rank (`4x2-aside-exempt.tsv`) |
+|---|---|---|
+| M1 | `---1LB_1RC0LB_0RB0LD_1LA0LD` | left frontier exempt: rank |
+| M3 | `---1LB_1RC0LD_0RB1RC_1LA0LB` | none (335 / 33 / 33 left) |
+| M4 | `0LA1LB_1RC0LA_1RB0RD_0RB---` | left frontier exempt: rank |
+| M5 | `---0LB_1RC0LD_1RB0RB_0LA1LB` | left frontier exempt: rank |
+| M6 | `---1LB_1LA0LC_1RD0LC_0RC0LA` | left frontier exempt: rank |
+| M7 | `---1LB_1LA1RC_1RD0LC_0RC0LA` | left frontier exempt: rank |
+
+M2 is the m2chain lane's (`4x2-tcounters.md`). Probes in
+`../docket4x2/scounters/`.
+
+Marks: [ran] measured, [hand] by inspection or argument, [lean] in Lean,
+[open], [dead].
+
+## Collatz watch
+
+Nothing Collatz-like so far.
+
+## Log
+
+### 1. The lex lemma holds on all six, by the table [hand, ran]
+
+`lexprobe.py SPEC L N dn` simulates a left visit cell by cell and snapshots
+the tail at every turn from moving deeper to moving near-ward (a `dn` turn),
+then compares consecutive snapshots at their nearest differing cell. On every
+word to 12 cells, every visit state, all six machines: every such change is
+`1 -> 0` (M1 A 2,994, D 3,867; M3 A 1,018, B 987, D 1,628; M4 A 14,970,
+B 7,652; M5 A 69, B 174, D 390; M6 A 3,602, B 2,619; M7 A 2,549, B 3,120;
+the remaining visit state of each is the successor and has no round). With
+snapshots at the other turn (`nd`), M1, M4 and M5 are still all `1 -> 0`,
+while M3, M6 and M7 mix.
+
+**Why [hand].** Between two consecutive `dn` turns the head sweeps near-ward
+to some cell `p`, turns there (an `nd` turn) and sweeps deeper to the next
+`dn` turn. Nothing nearer than `p` is touched and `p` is touched once, so the
+round's nearest change is the write of the `nd`-turning transition at `p`.
+An `nd` turn is a deep-moving (`L`) transition of a state entered by a
+near-ward (`R`) move. On the six they are:
+
+- M1: `B1 -> 0LB`, `C1 -> 0LD` (R-entered: `B`, `C`);
+- M3: `B1 -> 0LD` (`C` never turns: `C0 -> 0RB`, `C1 -> 1RC`);
+- M4: `B1 -> 0LA` (`C`, `D` only move right or halt);
+- M5: `B1 -> 0LD` (`C` only moves right);
+- M6: `C1 -> 0LC`, `D1 -> 0LA`;
+- M7: `C1 -> 0LC`, `D1 -> 0LA`.
+
+Every one rewrites a 1 as 0. So **the tail, read near end first with 1 above
+0, falls strictly at every round**, and a visit whose tail stays within `G`
+cells has fewer than `2^(G+1)` rounds of at most `2G + 2` steps each: it
+ends (comes back or halts) unless its growth is unbounded. (On M2, mirrored,
+the one `nd` turn writes 0 -> 1 and the order is the other one, which is
+`4x2-tcounters.md` §3.)
+
+This is a table fact, so it costs nothing in Lean beyond the visit's own
+definition. It says no more than the cell-process argument the content and
+nested lanes already had (each cell process makes boundedly many sub-visits,
+so an infinite visit tree has unbounded depth, by König); either way a left
+visit runs for ever iff its tail grows without bound, and the whole question
+is the growth.
+
+### 2. The whole machine is a run of left visits, each paid for by a 1 on the right [hand]
+
+On all six the right side is a plain sweep. Its transitions (`R` moves, and
+the left turns of the states they enter):
+
+- M1: `B0 -> 1RC`, `C0 -> 0RB`; turns `B1 -> 0LB`, `C1 -> 0LD`.
+- M3: `B0 -> 1RC`, `C0 -> 0RB`, `C1 -> 1RC`; turn `B1 -> 0LD`.
+- M4: `B0 -> 1RC`, `C0 -> 1RB`, `C1 -> 0RD`, `D0 -> 0RB`; turn `B1 -> 0LA`, halt `D1`.
+- M5: `B0 -> 1RC`, `C0 -> 1RB`, `C1 -> 0RB`; turn `B1 -> 0LD`.
+- M6: `C0 -> 1RD`, `D0 -> 0RC`; turns `C1 -> 0LC`, `D1 -> 0LA`.
+- M7: `C0 -> 1RD`, `D0 -> 0RC`; turns `C1 -> 0LC`, `D1 -> 0LA` (and `B1 -> 1RC`
+  from a left-entered state, inside left visits).
+
+So a head moving right only writes behind itself, turns left only on a 1 that
+it rewrites as 0, and over blanks runs right for ever (the closed set's
+sweeper). Every turn starts a left visit on everything left of the turning
+cell `y`; when that visit comes back the head is on `y`, now 0, in a state
+that moves right on 0 (checked on each table: every state a left visit
+returns in moves right on 0). So the cells right of `y` are the original
+right part, untouched, and **each left visit after the first consumes a 1 of
+the original right part**. Any configuration is a left visit in its state on
+(head cell, left part), so from every configuration the run is: at most
+(number of 1s right of the head) + 1 left visits, each separated by a right
+sweep, then the right blank (escape), or a halt (`A0`, or M4's `D1` on the
+right), or a left visit that never ends. **The machine is decided by
+"simulate until it halts or a sweeping state stands on the right blank" (plus
+M4's left escape, `A` on the left blank) as soon as every left visit ends.**
+For the exempt rank the same fact is `hE`: with the left frontier exempt,
+only left visits can come back to it, and each does so finitely often iff it
+ends.
+
+### 3. Growth, and three of the six have left visits that never end [ran]
+
+`growth.c SPEC N0 N1 [lang]`: every word of n cells (last cell 1), every
+visit state, the most cells past the word the head reaches (fuel 2M steps,
+"esc" = 500 cells past the word). All words, then no-`00` (M4 no-`000`):
+
+| | n = 8 | 12 | 16 | 20 | 22 | no-00, n = 24 to 30 |
+|---|---|---|---|---|---|---|
+| M1 | 4 | 6 | 6 | 7 | | |
+| M3 | 3 | 3 | 6 | 6 | | |
+| M4 | 2 | 2 | 4 | 4 | 4 (6 at 23) | 6 (to 27, no-000) |
+| M5 | 4 | 4 | 4 | 4 | 6 | 6 |
+| M6 | 3 | 5 | 7 | 9 | | |
+| M7 | 3 | 4 | 6 | 10 | | |
+
+No machine's growth is bounded by a constant; all climb slowly.
+
+**M3, M6 and M7 have left visits that run for ever**, as translated cyclers
+going deeper (`esc.py SPEC Q N`): M3 `A` on `1101010111` (near cell first)
+is a cycler of 25 steps a cell with the far window `0110001100000`
+repeating; M6 `A` on `1011101010111101`, 79 steps a cell; M7 `B` on
+`01011110101011`, 133 steps a cell. They are in the no-`00` language
+(M3 has 2 at n = 10, 50 to 75 per state at n = 20; M6 13 and 12 at n = 20;
+M7 14 and 37). So on those three, "every left visit ends" is false, the
+machine has non-halting runs that grow to the left, and a proof needs a
+description of the cyclers (or a closed set holding them) besides
+termination of the rest. The evtc closed sets of `4x2-aside-exempt.tsv` rank
+M6 and M7 with the left frontier exempt, so their `hE` would have to include
+"every left frontier configuration halts or reaches one of these cyclers'
+closed-set classes". M1, M4 (whose only non-returning visits are `A` running
+over the far blank, `A0 -> 0LA`) and M5 had none to 20-22 cells.
+
+So the order to try is M5, M1, M4 (visits that end), then M3/M6/M7.
