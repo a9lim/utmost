@@ -13,15 +13,74 @@ close-packed chars.
 Scripts: [`scripts/rule110/spacing/`](scripts/rule110/spacing/).
 Marks: **[ran]**, **[hand]**, **[read]**, **[open]**, **[dead]**.
 
-## Where it stands (2026-12-29, in progress)
+## Where it stands (2026-12-29)
 
-- **The near field is one or two spacings wide [ran, exact CA].** Two
-  `Ebar`s are a stable pair from 16–21 cells apart (by `d`), and from
-  there on a single `A` at any class does exactly what two isolated
-  crossings do, with one exception: `d = 35` at its tightest stable
-  spacing (17.3 cells), where an `X`-class `A` (10 or 80) destroys the
-  pair.
-- (more below as it lands)
+**The answer is yes, but not where the tag lane looked.** Near-field
+chemistry, meaning collisions that aren't isolated, is almost absent: one
+pair configuration in the `X` world. Spacing is read instead by ordinary
+isolated two-body collisions, through the slow remnant a read leaves. A
+uniform stream of single `A`s runs a sustained, clean read point on a
+unary tape, and its output depends on the spacing. Two claims from the tag
+and map notes fall with this: "an isolated two-body read can't see
+spacing" and "every read leaves a remnant". Route (a) is still not
+universal, for a different reason: every read emits at most as many data
+as it consumes chars, so the hard-wired queue can't grow.
+
+- **The near field is one spacing wide in the `X` world [ran, exact CA,
+  6,000+ runs].** Two `Ebar`s are a stable pair from 16–21 cells (by `d`)
+  and stay stable in triples. Against those, a single `A` at any class
+  does what isolated crossings do, except at `(d, L) = (35, 259)` (17.3
+  cells, the tightest stable 35). There an `X` datum destroys the pair
+  and three `A`s leave right, plus a `B~w2` going left: a datum tripler.
+  Triples add nothing beyond that pair: all 82 `NEAR` triples contain it,
+  and the 200 other `X`-world triples compose. Two `A`s compose from 20
+  cells apart. The other disagreements are the clean model predicting
+  its own breakdown (products landing closer than a stable pair, the tag
+  lane's `Y`-world closing up). The tripler needs a written 35, which no
+  catalog blank gives an `X` datum.
+- **Slow remnants see spacing [ran, catalog + hand].** Moving the next
+  char by the `A` period `(3, 2)` changes no `A` class, but it steps its
+  class against a `D` remnant with order 10, against a `C` with order 4,
+  and against an `F` with order 2. Most of those collisions annihilate
+  both objects: 6 of 10 `D1` classes, 8 of 10 `D2`, 2 of 4 `C1`. Only
+  `A`s go right and `B`s left. The tag lane's closure checked `A`-family
+  packets hitting loop objects, not loop objects meeting the next char.
+- **A read gadget [ran, exact CA = clean model cell for cell].**
+  - *Inputs.* Single `A` leaders at gap `g ≡ 18 (mod 84)`, opening on a
+    char at class 38 or 52; a unary tape (`d = 21`) read in pairs.
+    `g ≡ 18` is the one leader class with no permanent ghost [hand].
+  - *Mechanism.* Three leaders take char 1 to `D1`. The `D1` meets char 2
+    and reads the within-pair separation mod 10.
+  - *Outputs* (class 38, separations 32–190 cells). `n ≡ 5, 7, 9 (mod
+    10)` give `Bbar` or `B~w4`: both chars gone, 7 leaders used, no data.
+    `n ≡ 6` gives `B Bbar A`: both chars gone, 8 leaders used, 2 data in
+    state `X`, which cross the rest of the tape. Either way the next
+    pair opens at class 38 again.
+  - *Conditions.* The other six `n` classes jam (`F C2`) or start an
+    `A~w4` wave. Past ~190 cells the remnant at contact moves round the
+    loop (`C2`, `C1`, `F`, then `D1` again), each band with its own
+    period and good routes. The spacing between pairs doesn't enter.
+  - Checked on six words of up to 12 pairs with random gaps between
+    pairs (32–130 cells): every char consumed, nothing left over, data
+    exactly at the `1`s.
+- **Every read leaves a remnant: false [ran].** False in the clean model
+  (the gadget above) and also for close-packed chars (the tripler;
+  `A2s + (21, 273)` at class 34 gives two `A`s and nothing else; tight
+  non-pairs decay to `B + 2A`).
+- **What's left [hand + open].**
+  - Every good route seen (`g ≡ 18`, both opening classes, all bands)
+    emits 0 or 2 data per pair. With one char written per datum, a `1`
+    writes one pair and a `0` nothing, so the hard-wired tag system's
+    queue never grows. A plain `A` emitted by a remnant–char collision is
+    at most one per collision [ran, catalog], and leaders pass at most
+    twice after an imprint [hand]. A route with 3 or more data hasn't
+    been seen.
+  - Growth needs one of: a route with ≥ 3 data; a write of two chars per
+    datum (`A + E3 → Ebar A` keeps the datum, but `E3` writes 77 or 7,
+    which kill or flip `X` data; that is the blank lane's question); a
+    writable tight 35-pair for the tripler; or leader words with
+    structure (period 2 or more), the program in the leaders rather than
+    the chemistry.
 
 ## Method
 
@@ -140,3 +199,35 @@ Marks: **[ran]**, **[hand]**, **[read]**, **[open]**, **[dead]**.
   route the emitted `A` and the next leader both cross the rest of the
   tape at class 80. The spacing between pairs doesn't enter. Opening at
   class 52 gives the same table shifted by 3 in `n`.
+- **Every leader gap class mod 84 [ran, `routes.py`, `out_routes_wide.txt`;
+  12 gaps × 6 opening classes × 10 separations].** Only `g ≡ 18`
+  (438, 606, 690) has good routes. Each of them gives the same table as
+  606 at opening classes 38 and 52, while the crossing opening classes
+  (10, 24, 66, 80) pass 1–3 leaders and then open at 38 or 52.
+  `g ≡ 4` (760) has exact routes that open the next pair at the other
+  class (38 → 52), so it may be a two-state reader; not followed.
+- **Long separations [ran, `out_routes_606_far.txt`].** At `g = 606` the
+  remnant char 2 meets depends on how many leaders reach char 1 first:
+  `D1` up to 190 cells, then `C2` (195–273, period 4: `B~w10` good, 0
+  data), `C1` (276–357, period 4: `B B~w2 A` good with 2 data, `A~w2`
+  sometimes good with 0), `F` (354–393, period 2: nothing good), then
+  `D1` again from 393 cells.
+- **Long tapes [ran, `longtape.py`].** Words `0110100111`, `1111111111`,
+  `0000000000`, `1010010110`, `0011101100`, `111000111000` (`1` = within-pair
+  `n = 6`, `0` = 5, 7, 9 in turn, gaps between pairs random in
+  32–130 cells): exact CA = clean model cell for cell, every char
+  consumed, nothing left. The two data of a `1` reach the far end about
+  1,255 steps apart (the emitted `A`, then one leader).
+- **The `A~w4` wave [ran, `multi.py`].** `n ≡ 1 (mod 10)`: the composite
+  turns char 3 into `D1` with no leader, that `D1` reads char 4, and the
+  read point is back at class 38 after 7 leaders and 4 chars, with one
+  datum through. `n ≡ 2, 4` instead leave `C1`/`F` debris that jams.
+- **Ebar triples [ran, `triples.py`, `out_triples.txt`; 5,766 runs].**
+  Every triple of stable gaps up to 32 cells is stable. 4,346 compose,
+  1,338 are `unstable-out`, and 82 are `NEAR`, all containing the
+  `(35, 259)` pair. With `(35, 259)` first and a 21 after it, an `X`
+  datum gives `B~w2` plus three `A`s that cross the third char.
+- **Close `A` pairs [ran, `apairs.py`, `out_apairs.txt`].** Two `A`s
+  against a single char and against six `X`-world pairs: `NEAR` only at
+  `g ≤ 60` (20 cells), where the second `A` enters the first collision
+  before it settles (`E1` in place of `E2 + A`).
