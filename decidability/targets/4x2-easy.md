@@ -2,8 +2,8 @@
 
 The easy lane. Targets from the narrow survey (`4x2-narrow.md` §4,
 `../data/4x2-narrow-exempt.tsv`): #2 `1LB---_1RC0LD_1LD0RD_1LA0RC`, then #6
-`1LA0LB_0LC---_0RA1RD_0RD0RC`, then #3 `---1LB_0RC1RD_1RB1RC_1LA0LD`. Each is an emitted
-exempt rank plus a hand proof of `hE`. Modules under `lean/Decidability/M4N2/Narrow/`, batch
+`1LA0LB_0LC---_0RA1RD_0RD0RC`, then #3 `---1LB_0RC1RD_1RB1RC_1LA0LD`. #2 is an emitted
+exempt rank plus a hand proof of `hE`; #6 turned out to need none (§4). Modules under `lean/Decidability/M4N2/Narrow/`, batch
 root `lean/NarrowBatch.lean`, rows in `../data/4x2-narrow-proved.tsv`. Scratch scripts are in
 the lane's scratchpad (`sim.py`, `sym.py`: a simulator on Lean's zipper with symbolic tails,
 which prints the exact tape each `rfl` run lemma has to state).
@@ -96,19 +96,60 @@ needs a measure.
   the separator and turns, and a zigzag follows (a short left sweep that restarts the walk
   one cell on, or for a block of 3 carries on left). At the right end: phase `D` is the
   cycler `D:.*[0]`, phase `C` is the next visit, two cells right of the last.
-- The visit map, tabulated (`gmap6.py`): `[p, 1, X] → [p', 3, X]` with `X` untouched, where
-  for even gaps `g_i = 2m_i` the image is `[2, 1^{m_1-1}, 2, 1^{m_2-1}, …, 2, 1^{m_j-1}]`; odd
-  gaps pair up through the zigzags (`[g_1 odd, g_2 odd ≥ 5]` visits, `[even, odd]` closes,
-  a gap of 3 sends the sweep on into `X`).
+- The visit map, tabulated (`gmap6.py`): for a prefix of even gaps `g_i = 2m_i` before the
+  first 1-gap, `[p, 1, X] → [2, 1^{m_1-1}, …, 2, 1^{m_j-1}, 3, X]`; odd gaps pair up through
+  the zigzags (`[g_1 odd, g_2 odd ≥ 5]` visits, `[even, odd]` closes). `X` is not untouched
+  in general: a block of 3 sends a sweep back past the walk's start into `X`.
 
-**A potential (LP, then checked).** `lp6b.py`: nonnegative weights on the gap values for which
-every observed visit lowers `Φ = W₁(g_1) + Σ_{i≥2} W(g_i)`. The least such, doubled:
-`W(0) = 0, W(1) = 2, W(2) = W(3) = 0`, `W(g) = g - 2` for even `g ≥ 4`, `g - 4` for odd
-`g ≥ 5`; for the first gap `W₁(0) = 2, W₁(1) = 0`, otherwise the same. `Φ` falls on every
-visit over all words of 16 cells (19,970 visits) and on 20,000 periodic words with chains
-up to 10 visits (25,040 visits), none failing (`pot6.py`, `pot6b.py`). In the even case the
-drop is exact: the `1 → 3` at the end pays 2, and each `2m → 2, 1^{m-1}` trades `2m - 2`
-for `2(m-1)`.
+**A potential over visits (LP, then checked).** `lp6b.py`: nonnegative weights on the gap
+values for which every observed visit lowers `Φ = W₁(g_1) + Σ_{i≥2} W(g_i)`. The least such,
+doubled: `W(0) = 0, W(1) = 2, W(2) = W(3) = 0`, `W(g) = g - 2` for even `g ≥ 4`, `g - 4` for
+odd `g ≥ 5`; for the first gap `W₁(0) = 2, W₁(1) = 0`, otherwise the same. `Φ` falls on every
+visit over all words of 16 cells (19,970 visits) and on 20,000 periodic words with chains up
+to 10 visits (25,040 visits), none failing (`pot6.py`, `pot6b.py`).
 
-So `hE` for #6 is an induction on `Φ` over the visit map. What a Lean proof needs is the
-visit map itself with its zigzags, which is the bulk; §4 has where that went.
+**The macro step, in closed form [ran].** The unit that makes a clean induction is not the
+visit but the *sweep start*: `A` right after `D` read a 1 and `C` a 0 (the walk turning). A
+visit is the sweep start with nothing to its right. At a sweep start write the cells from the
+head leftward as gaps `g_1, g_2, …` (head included) and the right side as runs of 1s
+`b_1, b_2, …` separated by single 0s (a run of 0 is two 0s in a row). Then (`macro6.py`):
+- the sweep passes `g_2, …, g_j ≥ 2` and halts at a 0-gap, ends in the cycler past the last 1,
+  or at the first 1-gap `g_{j+1} = 1` turns into a walk over the runs
+  `B = [g_j, …, g_2, g_1 + b_1, b_2, …]`;
+- the walk crosses even runs; no odd run is the cycler `D:.*[0]`; at the first odd run
+  `c = B_i` the next sweep starts, with right side `[B_{i+1} - 1, B_{i+2}, …]` (head on the 1
+  that begins `B_{i+1}`), or `[B_{i+2}, …]` (head on a 0) when `B_{i+1}` is 0 or absent;
+- the new left word is `h 0 0 (10)^{(c-1)/2} 0 (10)^{B_{i-1}/2} … 0 (10)^{B_1/2} 0 0 1`
+  followed by `g_{j+2}, …`: every run before `c` becomes a string of 1-gaps.
+
+This matches the simulator on all 44,890 sweep starts from words of up to 14 cells and on
+9,189 more from random gap words, none failing. Over these steps an additive potential (one
+weight per gap value, the first gap's apart, one per run value, the first run's apart) exists
+on every sample tried (MILP `milpm.py`: about twice the length, with corrections for the
+small values and for parity), but no simple one: `W = V` with the first weights tied too is
+infeasible. A hand proof would be this step as list lemmas plus that potential, about three
+times #2's size.
+
+### 4. #6 closed in Lean, by an ordinary rank over run-parsing sides [ran, lean]
+
+The macro step says what a rank needs to read: the lengths of the 0-runs on the left and of
+the 1-runs on the right, by class (0, 1, 2, 3, even `≥ 4`, odd `≥ 5`), each relative to the
+head. Side automata that parse exactly that (left, from the far end: blank so far, or the
+0-run since the last 1 by class, 7 states; right: blank so far, one 0 or more after a run, or
+the 1-run in progress by class, 8 states), given to `utmost rank --sweep` through
+`UTMOST_RANK_SIDES` with evtc's closed set and nothing exempt: **19 levels, 754 class
+transitions, 3.2 s, 35 MB, 10.5 KB of Lean.** No exemption and no hand proof. (Run-length
+sides on both sides, as in the first try, leave 569 transitions after the LP; the right side
+has to parse runs of 1s.) The emitted block reproduces byte for byte from the command in the
+module's header.
+
+- Module `lean/Decidability/M4N2/Narrow/N6.lean`: the emitted block, `decider` =
+  `Rank.decide machineClosed machineRank machine`, `code_eq : machine.code = 3745612098` by
+  `decide +kernel`, `decided` for `TM.ofCode 4 2 3745612098`.
+- `NarrowBatch` imports it; row in `../data/4x2-narrow-proved.tsv`.
+- `lockf -k .git/heavy-build.lock lake build NarrowBatch`: 18 jobs, 3.7 s wall, 1.27 GB peak
+  resident; `N2.decided` and `N6.decided` both on `[propext, Quot.sound]`.
+
+The lesson may carry: when the exempt rank's `hE` turns out to need a measure over run
+lengths, side automata that parse those runs may let the sweep find the whole rank, as H5's
+counter parse did (`4x2-frontier.md` §5). Here it took no LP at all.
