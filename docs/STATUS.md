@@ -183,7 +183,7 @@ finite tape. It rests on `propext` and `Quot.sound`.
     [`4x2-enumeration.md`](../decidability/targets/4x2-enumeration.md)).
   - `M4N2Class` states the class theorem outright once no hole is left.
 
-### Holes closed since the last fold-in: 180 of 282
+### Holes closed since the last fold-in: 181 of 282
 
 Each batch is an emitted library, gitignored under `lean/Generated/`, and
 checked on the Mac by `lake build <Batch>`. Every `_decided` theorem in it
@@ -207,21 +207,22 @@ rests on `propext` and `Quot.sound`. Its machines are listed in
 | `HaltersBatch` | 2 | H3 by a rank with an exempt frontier; H4 halts from everywhere, by hand | [`4x2-halters.md`](../decidability/targets/4x2-halters.md), [`4x2-h4.md`](../decidability/targets/4x2-h4.md) |
 | `BounceBatch` | 4 | Side automata that read alternating stretches | [`4x2-bounce.md`](../decidability/targets/4x2-bounce.md) |
 | `ExtentSegBatch` | 1 | Run classes that see the near run's parity | [`4x2-twoseg.md`](../decidability/targets/4x2-twoseg.md) |
+| `FrontierBatch` | 1 | H5: a rank one of whose levels is the binary counter the machine runs, read by side automata that parse its digits | [`4x2-frontier.md`](../decidability/targets/4x2-frontier.md) |
 | jobe | 3 | The restored search; certificates in `~/scratch/utmost-old/oldrank-certs.txt` | [`4x2-neither.md`](../decidability/targets/4x2-neither.md) |
 
-The batches overlap: the 204 rows of the batch TSVs cover 177 distinct
-holes, and the three from jobe make 180. The fold-in on jobe waits for the
+The batches overlap: the 205 rows of the batch TSVs cover 178 distinct
+holes, and the three from jobe make 181. The fold-in on jobe waits for the
 next free stretch there.
 
-### The 102 left (`data/4x2-holes-left.tsv`)
+### The 101 left (`data/4x2-holes-left.tsv`)
 
-By group (`4x2-holes-groups.tsv`) they are N 36, AT 40, A 15 and T 11.
+By group (`4x2-holes-groups.tsv`) they are N 36, AT 40, A 14 and T 11.
 
 - **Only the frontier** ([`4x2-aside2.md`](../decidability/targets/4x2-aside2.md),
   [`4x2-flat.md`](../decidability/targets/4x2-flat.md)).
-  - On 66 holes, a rank goes through over the machine's `evtc` closed set
+  - On 65 holes, a rank goes through over the machine's `evtc` closed set
     once the configurations at one or both ends of the tape are exempt
-    (`machineDecidedBy_of_rank_exempt`). That is 43 of the 55 A and AT holes
+    (`machineDecidedBy_of_rank_exempt`). That is 42 of the 54 A and AT holes
     and 23 of the 47 N and T holes. Per machine: `4x2-aside-exempt.tsv` and
     `4x2-nt-exempt.tsv`.
   - What is missing there is the hypothesis `hE` alone: the frontier is
@@ -256,14 +257,22 @@ By group (`4x2-holes-groups.tsv`) they are N 36, AT 40, A 15 and T 11.
     [`4x2-guess.md`](../decidability/targets/4x2-guess.md)).
   - The three period-2 defect movers rank once a frontier is exempt
     ([`4x2-movers.md`](../decidability/targets/4x2-movers.md)).
-- **The four halters left**
+- **The three halters left**
   ([`4x2-halters.md`](../decidability/targets/4x2-halters.md),
-  [`4x2-halter-rounds.md`](../decidability/targets/4x2-halter-rounds.md)).
-  - These machines halt from every start sampled. H1,
-    `---0LB_1LC1LB_1RD0RA_1LB0RC`, bounces in pairs and leaves a processed
-    part whose period depends on the junk it ate.
-  - `---0LB_1LC1RB_0LD1RD_1LA0RB` is a binary counter that runs 170.6M steps
-    from a start of span 63.
+  [`4x2-halter-rounds.md`](../decidability/targets/4x2-halter-rounds.md),
+  [`4x2-frontier.md`](../decidability/targets/4x2-frontier.md)).
+  - These machines halt from every start sampled.
+  - H1, `---0LB_1LC1LB_1RD0RA_1LB0RC`, bounces in pairs and leaves a
+    processed part whose period depends on the junk it ate.
+  - On H2 the visits left grow linearly, and the exact potential is not
+    rational on the left half.
+  - H6 looks like H5 with other tokens: pairs of two-cell digits on the
+    left, `011` blocks on the right.
+  - H5, a binary counter, was closed by writing a side automaton by hand
+    that parses its digits. With that, the LP finds a level that counts the
+    counter's value, and the rank goes through with no exempt set. The sweep,
+    LP, Rust and Lean steps are generic, but each parse is written per
+    machine.
 - **Unbounded growth (category d).** On these T and AT sides, a later
   sub-visit follows unbounded growth, or the table's bound pumps around a
   cycle. No bound stored per key carries the link from one sub-visit to the
