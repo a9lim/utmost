@@ -153,3 +153,26 @@ module's header.
 The lesson may carry: when the exempt rank's `hE` turns out to need a measure over run
 lengths, side automata that parse those runs may let the sweep find the whole rank, as H5's
 counter parse did (`4x2-frontier.md` §5). Here it took no LP at all.
+
+### 5. #3 closed the same way [ran, lean]
+
+`---1LB_0RC1RD_1RB1RC_1LA0LD` (code 252,724,299), the binary increment whose visits grow
+(`4x2-narrow.md` §4). The same parse, with the run classes chosen per side and symbol, over
+evtc's closed set (`B:.*[0]`, `C:.*[0]`) and nothing exempt. A grid of 25 side pairs
+(`0=K.P` per symbol, K exact lengths then the tail mod P; `../docket4x2/runsides.py`):
+
+- left 1-runs `1, 2, 3, even, odd` and 0-runs `1, ≥ 2` (`--L 0=1.1,1=3.2`), right 0-runs
+  `1..4, even, odd` and 1-runs `1, ≥ 2` (`--R 0=4.2,1=1.1`): **13 levels, 8 × 9 sides, 1.3 s,
+  36 MB, 10.2 KB of Lean**; the module's choice.
+- also ranking: `L 1=3.2` with `R 1=3.2` (13 levels, 4.5 s); `L 0=3.2,1=3.2` with
+  `R 0=4.2` or `R 1=3.2`; `L 0=4.2` with `R 0=3.2,1=3.2` (14 levels).
+- the other 19 pairs leave 7 to 178 class transitions.
+
+So the carry runs (1s on the left, where `D` increments) and the 0-runs on the right are what
+the rank reads. Module `lean/Decidability/M4N2/Narrow/N3.lean`, in `NarrowBatch`; row in
+`../data/4x2-narrow-proved.tsv`. `lake build NarrowBatch` (N2, N3, N6): 19 jobs, 3.2 s wall,
+1.30 GB peak resident, all three `decided` on `[propext, Quot.sound]`.
+
+`../docket4x2/runsides.py MACHINE` with `--L`/`--R` is the tool: it builds the parse, takes
+evtc's closed set, and runs the sweep; with `--lean` it prints the emitted block, which for
+#3 and #6 is byte for byte the modules'.
