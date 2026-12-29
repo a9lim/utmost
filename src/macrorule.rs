@@ -146,6 +146,9 @@ pub fn look(sigma: &[Exp], i: usize) -> Exp {
 pub enum Seg {
     Cell(u8),
     Run(Vec<u8>, Exp),
+    /// A star: any concatenation of the tokens, token `i` occurring `counts[i]` times. No step
+    /// reads into it; a proof splits it on its first token. Instances spell it in token order.
+    Star(Vec<Vec<u8>>, Vec<Exp>),
 }
 
 impl Seg {
@@ -153,10 +156,15 @@ impl Seg {
         match self {
             Seg::Cell(a) => Seg::Cell(*a),
             Seg::Run(u, e) => Seg::Run(u.clone(), e.subst(sigma)),
+            Seg::Star(ts, es) => Seg::Star(ts.clone(), es.iter().map(|e| e.subst(sigma)).collect()),
         }
     }
     fn is_empty_run(&self) -> bool {
-        matches!(self, Seg::Run(u, e) if u.is_empty() || e.is_zero())
+        match self {
+            Seg::Run(u, e) => u.is_empty() || e.is_zero(),
+            Seg::Star(_, es) => es.iter().all(|e| e.is_zero()),
+            Seg::Cell(_) => false,
+        }
     }
 }
 
@@ -167,6 +175,10 @@ pub struct Side {
 }
 
 impl Side {
+    /// The side with `sigma` substituted for its variables.
+    pub fn subst_pub(&self, sigma: &[Exp]) -> Side {
+        self.subst(sigma)
+    }
     fn subst(&self, sigma: &[Exp]) -> Side {
         Side {
             segs: self.segs.iter().map(|s| s.subst(sigma)).collect(),
@@ -195,14 +207,27 @@ impl Side {
                         out.extend_from_slice(u);
                     }
                 }
+                Seg::Star(ts, es) => {
+                    for (u, e) in ts.iter().zip(es) {
+                        for _ in 0..e.eval(nu) {
+                            out.extend_from_slice(u);
+                        }
+                    }
+                }
             }
         }
         out
     }
     fn vars(&self, out: &mut usize) {
         for s in &self.segs {
-            if let Seg::Run(_, e) = s {
-                *out = (*out).max(e.a.len());
+            match s {
+                Seg::Run(_, e) => *out = (*out).max(e.a.len()),
+                Seg::Star(_, es) => {
+                    for e in es {
+                        *out = (*out).max(e.a.len());
+                    }
+                }
+                Seg::Cell(_) => {}
             }
         }
     }
@@ -248,6 +273,10 @@ pub struct Rule {
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum Step {
     Micro(u64),
+    /// At segment `i` of a side: 0 `(u)^(e+1) → u (u)^e`, 1 `(u)^(e+1) → (u)^e u`,
+    /// 2 `u (u)^e → (u)^(e+1)` and 3 `(u)^e u → (u)^(e+1)` (`k = |u|` where the cells come first),
+    /// 4 `u → (u)^1` (`k` cells), 5 `(u)^e (u)^f → (u)^(e+f)`, 6 `x (w x)^e → (x w)^e x`
+    /// (`k = |x|`), 7 drop a run that is empty at every value.
     Reshape {
         right: bool,
         op: u8,
@@ -258,6 +287,98 @@ pub enum Step {
     IterR(usize),
     IterL(usize),
     SelfApp(Vec<Exp>),
+    /// A star reshape at segment `i` of a side.
+    Star {
+        right: bool,
+        i: usize,
+        op: StarOp,
+    },
+}
+
+/// Reshapes of a star `{w_0 … w_k}` at segment `i`.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub enum StarOp {
+    /// Insert an empty star over these tokens.
+    New(Vec<Vec<u8>>),
+    /// `w_t` (as cells) then the star: one more `w_t`.
+    Cells(usize),
+    /// `(w_t)^f` then the star: `f` more `w_t`.
+    Run(usize),
+    /// The star over a superset of its tokens (new tokens count 0).
+    Widen(Vec<Vec<u8>>),
+}
+
+/// Apply a star reshape to the segments of one side.
+pub fn star_at(op: &StarOp, i: usize, ss: &[Seg]) -> Option<Vec<Seg>> {
+    let mut out = ss[..i.min(ss.len())].to_vec();
+    match op {
+        StarOp::New(ts) => {
+            if i > ss.len() {
+                return None;
+            }
+            out.push(Seg::Star(ts.clone(), vec![Exp::konst(0); ts.len()]));
+            out.extend_from_slice(&ss[i..]);
+        }
+        StarOp::Cells(t) => {
+            let rest = &ss[i..];
+            let (ts, es) = rest.iter().find_map(|x| match x {
+                Seg::Star(ts, es) => Some((ts, es)),
+                _ => None,
+            })?;
+            let w = ts.get(*t)?;
+            let (x, after) = take_cells(w.len(), rest)?;
+            if x != *w {
+                return None;
+            }
+            let Some(Seg::Star(ts2, _)) = after.first() else {
+                return None;
+            };
+            if ts2 != ts {
+                return None;
+            }
+            let mut es = es.clone();
+            es[*t] = es[*t].plus(1);
+            out.push(Seg::Star(ts.clone(), es));
+            out.extend_from_slice(&after[1..]);
+        }
+        StarOp::Run(t) => match (ss.get(i), ss.get(i + 1)) {
+            (Some(Seg::Run(u, f)), Some(Seg::Star(ts, es))) if ts.get(*t) == Some(u) => {
+                let mut es = es.clone();
+                es[*t] = es[*t].add(f);
+                out.push(Seg::Star(ts.clone(), es));
+                out.extend_from_slice(&ss[i + 2..]);
+            }
+            _ => return None,
+        },
+        StarOp::Widen(ts2) => match ss.get(i) {
+            Some(Seg::Star(ts, es)) => {
+                let mut es2 = vec![Exp::konst(0); ts2.len()];
+                for (u, e) in ts.iter().zip(es) {
+                    let j = ts2.iter().position(|v| v == u)?;
+                    es2[j] = e.clone();
+                }
+                out.push(Seg::Star(ts2.clone(), es2));
+                out.extend_from_slice(&ss[i + 1..]);
+            }
+            _ => return None,
+        },
+    }
+    Some(out)
+}
+
+fn star_step(right: bool, i: usize, op: &StarOp, c: &SCfg) -> Res {
+    let s = if right { &c.r } else { &c.l };
+    let Some(segs) = star_at(op, i, &s.segs) else {
+        return Res::Stuck;
+    };
+    let side = Side { segs, free: s.free };
+    let mut d = c.clone();
+    if right {
+        d.r = side;
+    } else {
+        d.l = side;
+    }
+    Res::Run(d)
 }
 
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -295,6 +416,13 @@ pub fn head_cell(segs: &[Seg], free: bool) -> Option<(u8, Vec<Seg>)> {
                 out.extend_from_slice(&segs[1..]);
                 Some((u[0], out))
             } else if e.a.is_empty() {
+                head_cell(&segs[1..], free)
+            } else {
+                None
+            }
+        }
+        Some(Seg::Star(_, es)) => {
+            if es.iter().all(|e| e.is_zero()) {
                 head_cell(&segs[1..], free)
             } else {
                 None
@@ -413,11 +541,40 @@ fn reshape_here(op: u8, k: usize, ss: &[Seg]) -> Option<Vec<Seg>> {
                 None
             }
         }
+        (4, _) => {
+            let (u, rest) = take_cells(k, ss)?;
+            let mut out = vec![Seg::Run(u, Exp::konst(1))];
+            out.extend_from_slice(rest);
+            Some(out)
+        }
+        (5, Some(Seg::Run(u, e))) => match ss.get(1) {
+            Some(Seg::Run(v, f)) if v == u => {
+                let mut out = vec![Seg::Run(u.clone(), e.add(f))];
+                out.extend_from_slice(&ss[2..]);
+                Some(out)
+            }
+            _ => None,
+        },
+        (6, _) => {
+            let (x, rest) = take_cells(k, ss)?;
+            match rest.first() {
+                Some(Seg::Run(v, e)) if v.len() >= k && v.ends_with(&x) => {
+                    let mut w = x.clone();
+                    w.extend_from_slice(&v[..v.len() - k]);
+                    let mut out = vec![Seg::Run(w, e.clone())];
+                    out.extend(x.iter().map(|&a| Seg::Cell(a)));
+                    out.extend_from_slice(&rest[1..]);
+                    Some(out)
+                }
+                _ => None,
+            }
+        }
+        (7, Some(Seg::Run(u, e))) if u.is_empty() || e.is_zero() => Some(ss[1..].to_vec()),
         _ => None,
     }
 }
 
-fn reshape_at(op: u8, k: usize, i: usize, ss: &[Seg]) -> Option<Vec<Seg>> {
+pub fn reshape_at(op: u8, k: usize, i: usize, ss: &[Seg]) -> Option<Vec<Seg>> {
     if i > ss.len() {
         return None;
     }
@@ -633,6 +790,7 @@ pub fn step1(m: &Machine, rs: &[Rule], selfr: Option<(&Rule, usize)>, c: &SCfg, 
             Some((r, k)) if look(sigma, k) == Exp::var(k) => apply_rule(r, sigma, c),
             _ => Res::Stuck,
         },
+        Step::Star { right, i, op } => star_step(*right, *i, op, c),
     }
 }
 
@@ -721,6 +879,8 @@ pub enum Why {
     Tail(bool),
     /// It needs a cell of a run on that side whose exponent may be 0.
     Run(bool, Exp),
+    /// It needs a cell of this star on that side.
+    Star(bool, Seg),
     /// The step bound.
     Fuel,
 }
@@ -750,6 +910,12 @@ fn head_why(segs: &[Seg], free: bool, right: bool) -> Why {
                     continue;
                 }
                 return Why::Run(right, e.clone());
+            }
+            Seg::Star(ts, es) => {
+                if es.iter().all(|e| e.is_zero()) {
+                    continue;
+                }
+                return Why::Star(right, Seg::Star(ts.clone(), es.clone()));
             }
         }
     }
@@ -949,6 +1115,8 @@ pub struct Case {
     pub steps: Vec<Step>,
     /// The rule proved for the case, if it ended in a halt or a stop.
     pub rule: Option<usize>,
+    /// The start's variables in terms of the case's: the exponent splits along the way.
+    pub sigma: Vec<Exp>,
 }
 
 /// Options of [`prove`].
@@ -982,14 +1150,17 @@ pub fn prove(
     opt: &Prove,
 ) -> Vec<Case> {
     let mut out = vec![];
-    let _ = prove_rec(m, book, start.clone(), stop, opt, 0, &mut out);
+    let sigma = (0..start.nvars()).map(Exp::var).collect();
+    let _ = prove_rec(m, book, start.clone(), sigma, stop, opt, 0, &mut out);
     out
 }
 
+#[allow(clippy::too_many_arguments)]
 fn prove_rec(
     m: &Machine,
     book: &mut Book,
     lhs: SCfg,
+    sigma: Vec<Exp>,
     stop: &dyn Fn(&SCfg) -> bool,
     opt: &Prove,
     depth: usize,
@@ -1023,6 +1194,7 @@ fn prove_rec(
                     end,
                     steps,
                     rule: j,
+                    sigma,
                 },
             )
         }
@@ -1035,6 +1207,7 @@ fn prove_rec(
                         end,
                         steps,
                         rule: None,
+                        sigma: sigma.clone(),
                     },
                 )
             };
@@ -1046,25 +1219,102 @@ fn prove_rec(
                     let Some(v) = e.first_var() else {
                         return stuck(out, lhs, end.clone(), steps);
                     };
-                    let z = prove_rec(
-                        m,
-                        book,
-                        lhs.subst(&at_sub(v, Exp::konst(0))),
-                        stop,
-                        opt,
-                        depth + 1,
-                        out,
-                    );
-                    let s = prove_rec(
-                        m,
-                        book,
-                        lhs.subst(&at_sub(v, Exp::var(v).succ())),
-                        stop,
-                        opt,
-                        depth + 1,
-                        out,
-                    );
+                    let s0 = at_sub(v, Exp::konst(0));
+                    let s1 = at_sub(v, Exp::var(v).succ());
+                    let sub = |t: &[Exp]| sigma.iter().map(|e| e.subst(t)).collect::<Vec<_>>();
+                    let z = prove_rec(m, book, lhs.subst(&s0), sub(&s0), stop, opt, depth + 1, out);
+                    let s = prove_rec(m, book, lhs.subst(&s1), sub(&s1), stop, opt, depth + 1, out);
                     Tree::Var(v, Box::new(z), Box::new(s))
+                }
+                Why::Star(right, star) => {
+                    let right = *right;
+                    let Seg::Star(ts, es) = star else {
+                        unreachable!()
+                    };
+                    let side = if right { &lhs.r } else { &lhs.l };
+                    let Some(at) = side.segs.iter().position(|x| x == star) else {
+                        return stuck(out, lhs, end.clone(), steps);
+                    };
+                    let put = |c: &SCfg, segs: Vec<Seg>| {
+                        let mut c = c.clone();
+                        if right {
+                            c.r.segs = segs;
+                        } else {
+                            c.l.segs = segs;
+                        }
+                        c
+                    };
+                    let sub = |t: &[Exp]| sigma.iter().map(|e| e.subst(t)).collect::<Vec<_>>();
+                    let nv = lhs.nvars();
+                    let ident: Vec<Exp> = (0..nv).map(Exp::var).collect();
+                    // empty: every count 0
+                    let empty = if es.iter().all(|e| e.c == 0) {
+                        let mut s0 = ident.clone();
+                        for e in es {
+                            for (v, &a) in e.a.iter().enumerate() {
+                                if a > 0 {
+                                    s0[v] = Exp::konst(0);
+                                }
+                            }
+                        }
+                        let c0 = lhs.subst(&s0);
+                        let mut segs = if right {
+                            c0.r.segs.clone()
+                        } else {
+                            c0.l.segs.clone()
+                        };
+                        segs.remove(at);
+                        Some(Box::new(prove_rec(
+                            m,
+                            book,
+                            put(&c0, segs),
+                            sub(&s0),
+                            stop,
+                            opt,
+                            depth + 1,
+                            out,
+                        )))
+                    } else {
+                        None
+                    };
+                    let mut kids = vec![];
+                    for (t, w) in ts.iter().enumerate() {
+                        let e = &es[t];
+                        let s1 = if e.c > 0 {
+                            ident.clone()
+                        } else {
+                            match e.first_var() {
+                                Some(v) if e.a.iter().filter(|&&x| x != 0).count() == 1 => {
+                                    at_sub(v, Exp::var(v).succ())
+                                }
+                                _ => return stuck(out, lhs, end.clone(), steps),
+                            }
+                        };
+                        let c1 = lhs.subst(&s1);
+                        let mut segs = if right {
+                            c1.r.segs.clone()
+                        } else {
+                            c1.l.segs.clone()
+                        };
+                        let Seg::Star(ts1, mut es1) = segs[at].clone() else {
+                            unreachable!()
+                        };
+                        es1[t] = es1[t].pred();
+                        let mut new: Vec<Seg> = w.iter().map(|&a| Seg::Cell(a)).collect();
+                        new.push(Seg::Star(ts1, es1));
+                        segs.splice(at..at + 1, new);
+                        kids.push(prove_rec(
+                            m,
+                            book,
+                            put(&c1, segs),
+                            sub(&s1),
+                            stop,
+                            opt,
+                            depth + 1,
+                            out,
+                        ));
+                    }
+                    Tree::Star(right, empty, kids)
                 }
                 Why::Tail(right) if opt.split_tails => {
                     let right = *right;
@@ -1082,13 +1332,31 @@ fn prove_rec(
                         segs: s0.segs.clone(),
                         free: false,
                     };
-                    let b = prove_rec(m, book, put(&lhs, blank), stop, opt, depth + 1, out);
+                    let b = prove_rec(
+                        m,
+                        book,
+                        put(&lhs, blank),
+                        sigma.clone(),
+                        stop,
+                        opt,
+                        depth + 1,
+                        out,
+                    );
                     let mut kids = vec![];
                     for a in 0..m.symbols {
                         let mut segs = s0.segs.clone();
                         segs.push(Seg::Cell(a));
                         let s1 = Side { segs, free: true };
-                        kids.push(prove_rec(m, book, put(&lhs, s1), stop, opt, depth + 1, out));
+                        kids.push(prove_rec(
+                            m,
+                            book,
+                            put(&lhs, s1),
+                            sigma.clone(),
+                            stop,
+                            opt,
+                            depth + 1,
+                            out,
+                        ));
                     }
                     Tree::Tail(right, Box::new(b), kids)
                 }
@@ -1106,6 +1374,8 @@ pub enum Tree {
     Var(usize, Box<Tree>, Box<Tree>),
     /// The blank end, then one more cell of each symbol in turn.
     Tail(bool, Box<Tree>, Vec<Tree>),
+    /// A star on that side: empty (if it can be), then starting with each token in turn.
+    Star(bool, Option<Box<Tree>>, Vec<Tree>),
 }
 
 /// [`prove`] and the split tree of its cases.
@@ -1117,7 +1387,8 @@ pub fn prove_tree(
     opt: &Prove,
 ) -> (Vec<Case>, Tree) {
     let mut out = vec![];
-    let t = prove_rec(m, book, start.clone(), stop, opt, 0, &mut out);
+    let sigma = (0..start.nvars()).map(Exp::var).collect();
+    let t = prove_rec(m, book, start.clone(), sigma, stop, opt, 0, &mut out);
     (out, t)
 }
 
@@ -1147,6 +1418,71 @@ fn trim(v: &[u8]) -> &[u8] {
 
 /// Whether the machine, run from the instance of `r.lhs`, reaches the instance of `r.rhs`
 /// (tapes equal up to trailing blanks) or halts as `r` says, within `max` steps.
+/// Whether the concrete side `cells` (nearest first, blank beyond) is an instance of the
+/// segments at `nu` with some word for each star, then `tail` if `free`.
+fn side_is(segs: &[Seg], nu: &[u64], free: bool, tail: &[u8], cells: &[u8], i: usize) -> bool {
+    let at = |j: usize| cells.get(j).copied().unwrap_or(0);
+    let word_at = |u: &[u8], j: usize| u.iter().enumerate().all(|(k, &a)| at(j + k) == a);
+    match segs.split_first() {
+        None => {
+            let rest = cells.get(i..).unwrap_or(&[]);
+            if free {
+                trim(rest) == trim(tail)
+            } else {
+                rest.iter().all(|&a| a == 0)
+            }
+        }
+        Some((Seg::Cell(a), more)) => at(i) == *a && side_is(more, nu, free, tail, cells, i + 1),
+        Some((Seg::Run(u, e), more)) => {
+            let k = e.eval(nu) as usize;
+            (0..k).all(|c| word_at(u, i + c * u.len()))
+                && side_is(more, nu, free, tail, cells, i + k * u.len())
+        }
+        Some((Seg::Star(ts, es), more)) => {
+            #[allow(clippy::too_many_arguments)]
+            fn go(
+                ts: &[Vec<u8>],
+                left: &mut Vec<u64>,
+                more: &[Seg],
+                nu: &[u64],
+                free: bool,
+                tail: &[u8],
+                cells: &[u8],
+                i: usize,
+            ) -> bool {
+                if left.iter().all(|&c| c == 0) {
+                    return side_is(more, nu, free, tail, cells, i);
+                }
+                for t in 0..ts.len() {
+                    let w = &ts[t];
+                    if left[t] > 0
+                        && w.iter()
+                            .enumerate()
+                            .all(|(k, &a)| cells.get(i + k).copied().unwrap_or(0) == a)
+                    {
+                        left[t] -= 1;
+                        let ok = go(ts, left, more, nu, free, tail, cells, i + w.len());
+                        left[t] += 1;
+                        if ok {
+                            return true;
+                        }
+                    }
+                }
+                false
+            }
+            let mut left: Vec<u64> = es.iter().map(|e| e.eval(nu)).collect();
+            go(ts, &mut left, more, nu, free, tail, cells, i)
+        }
+    }
+}
+
+fn has_star(c: &SCfg) -> bool {
+    c.l.segs
+        .iter()
+        .chain(&c.r.segs)
+        .any(|s| matches!(s, Seg::Star(..)))
+}
+
 pub fn concrete_holds(m: &Machine, r: &Rule, nu: &[u64], tl: &[u8], tr: &[u8], max: u64) -> bool {
     let (mut q, mut l, mut rr) = instance(&r.lhs, nu, tl, tr);
     let target = r
@@ -1154,8 +1490,16 @@ pub fn concrete_holds(m: &Machine, r: &Rule, nu: &[u64], tl: &[u8], tr: &[u8], m
         .as_ref()
         .map(|d| instance(d, nu, tl, tr))
         .map(|(q, l, r)| (q, trim(&l).to_vec(), trim(&r).to_vec()));
+    let starred = r.rhs.as_ref().filter(|d| has_star(d));
     for _ in 0..=max {
-        if let Some((tq, tl2, tr2)) = &target {
+        if let Some(d) = starred {
+            if q == d.q
+                && side_is(&d.l.segs, nu, d.l.free, tl, &l, 0)
+                && side_is(&d.r.segs, nu, d.r.free, tr, &rr, 0)
+            {
+                return true;
+            }
+        } else if let Some((tq, tl2, tr2)) = &target {
             if q == *tq && trim(&l) == tl2.as_slice() && trim(&rr) == tr2.as_slice() {
                 return true;
             }
@@ -1227,6 +1571,12 @@ fn segs_text(segs: &[Seg], names: &[String]) -> Vec<String> {
                         format!("{base}^{ex}")
                     },
                 );
+            }
+            Seg::Star(ts, es) => {
+                flush(&mut run, &mut out);
+                let toks: Vec<String> = ts.iter().map(|u| word_text(u).replace(' ', "")).collect();
+                let cs: Vec<String> = es.iter().map(|e| e.text(names)).collect();
+                out.push(format!("{{{}}}^({})", toks.join("|"), cs.join(",")));
             }
         }
     }
@@ -1579,6 +1929,7 @@ fn lean_segs(segs: &[Seg]) -> String {
         .map(|s| match s {
             Seg::Cell(a) => format!(".cell {a}"),
             Seg::Run(u, e) => format!(".run {} {}", lean_word(u), e.lean()),
+            Seg::Star(..) => "sorry /- star segments have no Lean form yet -/".into(),
         })
         .collect();
     format!("[{}]", parts.join(", "))
@@ -1607,6 +1958,7 @@ fn lean_step(s: &Step) -> String {
         Step::IterR(j) => format!(".iterR {j}"),
         Step::IterL(j) => format!(".iterL {j}"),
         Step::SelfApp(s) => format!(".self {}", lean_subst(s)),
+        Step::Star { .. } => "sorry /- star steps have no Lean form yet -/".into(),
     }
 }
 

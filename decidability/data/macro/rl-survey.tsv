@@ -1,0 +1,79 @@
+# utmost macro-graph on rows 1-25 of 4x2-narrow-exempt.tsv (rl lane, 2026-12-29; 4x2-macro.md section 9), in a 13-minute budget:
+# opt cell = defaults, rl3 = --fold 4 --keep-closed 2, rl5 = the same with --window 5; 15 s a build (--max-nodes 400, --validate 20),
+# then utmost ltg (20 s). ltg RANK = a lexicographic linear ranking found; no = left_edges unranked; source as in survey.tsv.
+rank	machine	still_open	source	opt	nodes	edges	open	valfail	build_s	ltg	left_edges	ltg_s
+1	---0LB_1RC1LC_0RD0LD_1LA1RD	True	pattern	cell	4	102	0	0	0.2	no	82	0.0
+1	---0LB_1RC1LC_0RD0LD_1LA1RD	True	pattern	rl3	19	56	6	9	0.2	no	48	0.0
+1	---0LB_1RC1LC_0RD0LD_1LA1RD	True	pattern	rl5	74	191	15	18	0.2	no	133	0.0
+2	1LB---_1RC0LD_1LD0RD_1LA0RC	False	closed	cell	7	141	0	0	0.0	no	97	0.0
+2	1LB---_1RC0LD_1LD0RD_1LA0RC	False	closed	rl3	117	393	0	0	0.1	timeout	?	20.0
+2	1LB---_1RC0LD_1LD0RD_1LA0RC	False	closed	rl5	342	1073	0	0	5.1	timeout	?	20.0
+3	---1LB_0RC1RD_1RB1RC_1LA0LD	False	pattern	cell	17	141	0	0	2.2	no	133	0.2
+3	---1LB_0RC1RD_1RB1RC_1LA0LD	False	pattern	rl3	timeout
+3	---1LB_0RC1RD_1RB1RC_1LA0LD	False	pattern	rl5	timeout
+4	1LB---_1LC0LA_1LB0RD_0RB1RC	False	closed	cell	9	75	0	0	0.0	no	19	0.0
+4	1LB---_1LC0LA_1LB0RD_0RB1RC	False	closed	rl3	19	149	2	3	0.0	no	103	0.0
+4	1LB---_1LC0LA_1LB0RD_0RB1RC	False	closed	rl5	196	1022	2	0	2.2	timeout	?	20.0
+5	1LA0LB_1RC0LA_0RD1RA_1RB---	True	pattern	cell	15	101	0	0	5.9	no	78	0.0
+5	1LA0LB_1RC0LA_0RD1RA_1RB---	True	pattern	rl3	timeout
+5	1LA0LB_1RC0LA_0RD1RA_1RB---	True	pattern	rl5	timeout
+6	1LA0LB_0LC---_0RA1RD_0RD0RC	False	pattern	cell	17	135	0	0	11.1	no	123	2.6
+6	1LA0LB_0LC---_0RA1RD_0RD0RC	False	pattern	rl3	timeout
+6	1LA0LB_0LC---_0RA1RD_0RD0RC	False	pattern	rl5	timeout
+7	---0LB_1LB0LC_1LA0RD_1RD1RC	True	closed	cell	9	83	0	0	0.0	no	55	0.0
+7	---0LB_1LB0LC_1LA0RD_1RD1RC	True	closed	rl3	20	150	0	0	0.0	no	104	0.0
+7	---0LB_1LB0LC_1LA0RD_1RD1RC	True	closed	rl5	73	337	6	0	0.1	no	29	0.5
+8	---1LB_1LC0RD_1LA0LC_1RD1RB	True	pattern	cell	19	161	0	0	3.5	timeout	?	20.0
+8	---1LB_1LC0RD_1LA0LC_1RD1RB	True	pattern	rl3	34	178	2	0	4.4	no	51	0.0
+8	---1LB_1LC0RD_1LA0LC_1RD1RB	True	pattern	rl5	timeout
+9	---1LB_1LC0RD_0LC1LA_0RB1RD	False	closed	cell	12	82	0	0	0.0	no	60	0.0
+9	---1LB_1LC0RD_0LC1LA_0RB1RD	False	closed	rl3	12	82	0	0	0.0	no	22	0.0
+9	---1LB_1LC0RD_0LC1LA_0RB1RD	False	closed	rl5	49	158	0	0	0.0	no	111	0.0
+10	0LA1LB_1RC0LA_1RB0RD_0RB---	True	closed	cell	5	31	0	0	0.0	no	22	0.0
+10	0LA1LB_1RC0LA_1RB0RD_0RB---	True	closed	rl3	5	39	0	0	0.0	no	28	0.0
+10	0LA1LB_1RC0LA_1RB0RD_0RB---	True	closed	rl5	5	39	0	0	0.0	no	28	0.0
+11	---0LB_1RC0LD_1RB0RC_0LC1LA	True	pattern	cell	12	114	0	0	13.2	no	40	0.0
+11	---0LB_1RC0LD_1RB0RC_0LC1LA	True	pattern	rl3	timeout
+11	---0LB_1RC0LD_1RB0RC_0LC1LA	True	pattern	rl5	timeout
+12	0LB---_1LC0RD_1LB0LA_1LC1RB	True	pattern	cell	14	122	0	0	13.0	no	113	0.8
+12	0LB---_1LC0RD_1LB0LA_1LC1RB	True	pattern	rl3	timeout
+12	0LB---_1LC0RD_1LB0LA_1LC1RB	True	pattern	rl5	timeout
+13	---1LB_1LC1RD_1LD0LB_1LA0RB	True	pattern	cell	15	125	0	0	0.4	no	80	0.1
+13	---1LB_1LC1RD_1LD0LB_1LA0RB	True	pattern	rl3	41	317	10	0	0.6	timeout	?	20.0
+13	---1LB_1LC1RD_1LD0LB_1LA0RB	True	pattern	rl5	timeout
+14	1LA0RB_1LC1RA_0LD---_0LA0LC	True	pattern	cell	20	138	0	0	12.0	timeout	?	20.0
+14	1LA0RB_1LC1RA_0LD---_0LA0LC	True	pattern	rl3	timeout
+14	1LA0RB_1LC1RA_0LD---_0LA0LC	True	pattern	rl5	timeout
+15	---0LB_0LC1LC_1RD0LA_1RC0RD	True	closed	cell	9	127	0	0	0.0	no	64	0.0
+15	---0LB_0LC1LC_1RD0LA_1RC0RD	True	closed	rl3	26	93	0	0	0.0	no	57	0.0
+15	---0LB_0LC1LC_1RD0LA_1RC0RD	True	closed	rl5	54	201	0	0	0.0	no	130	0.1
+16	0LA0LB_1RB0RC_0RD---_1LA1RA	True	closed	cell	4	54	0	0	0.0	no	40	0.0
+16	0LA0LB_1RB0RC_0RD---_1LA1RA	True	closed	rl3	31	125	0	0	0.0	no	93	0.0
+16	0LA0LB_1RB0RC_0RD---_1LA1RA	True	closed	rl5	75	190	0	0	0.1	no	151	0.0
+17	0LB---_1LC0RD_1RD0LD_1LA0RB	True	pattern	cell	23	151	0	0	2.8	timeout	?	20.0
+17	0LB---_1LC0RD_1RD0LD_1LA0RB	True	pattern	rl3	timeout
+17	0LB---_1LC0RD_1RD0LD_1LA0RB	True	pattern	rl5	timeout
+18	---1LB_1RC0LB_0RB0LD_1LA1LD	True	pattern	cell	12	128	0	0	13.5	no	70	0.0
+18	---1LB_1RC0LB_0RB0LD_1LA1LD	True	pattern	rl3	timeout
+18	---1LB_1RC0LB_0RB0LD_1LA1LD	True	pattern	rl5	timeout
+19	---1LB_1RC0LB_0RB0LD_1LA0LD	True	pattern	cell	12	124	0	0	13.2	no	69	0.0
+19	---1LB_1RC0LB_0RB0LD_1LA0LD	True	pattern	rl3	timeout
+19	---1LB_1RC0LB_0RB0LD_1LA0LD	True	pattern	rl5	timeout
+20	---1LB_0RC1RD_1RB0LC_1LA0LD	True	pattern	cell	11	129	0	0	1.7	no	23	0.1
+20	---1LB_0RC1RD_1RB0LC_1LA0LD	True	pattern	rl3	timeout
+20	---1LB_0RC1RD_1RB0LC_1LA0LD	True	pattern	rl5	timeout
+21	---0LB_1RC0LD_1RB0RB_0LA1LB	True	pattern	cell	8	102	0	0	12.8	no	89	0.0
+21	---0LB_1RC0LD_1RB0RB_0LA1LB	True	pattern	rl3	timeout
+21	---0LB_1RC0LD_1RB0RB_0LA1LB	True	pattern	rl5	timeout
+22	1LA0LB_0LC---_1LA0RD_0RD1RC	True	pattern	cell	timeout
+22	1LA0LB_0LC---_1LA0RD_0RD1RC	True	pattern	rl3	timeout
+22	1LA0LB_0LC---_1LA0RD_0RD1RC	True	pattern	rl5	timeout
+23	---0LB_1LC1RD_1RD1LD_1LA0RB	True	pattern	cell	15	157	0	0	1.1	timeout	?	20.0
+23	---0LB_1LC1RD_1RD1LD_1LA0RB	True	pattern	rl3	timeout
+23	---0LB_1LC1RD_1RD1LD_1LA0RB	True	pattern	rl5	timeout
+24	1LB---_0RC0LD_1RB0LA_0LC0RC	True	pattern	cell	8	96	0	0	12.4	no	94	0.0
+24	1LB---_0RC0LD_1RB0LA_0LC0RC	True	pattern	rl3	timeout
+24	1LB---_0RC0LD_1RB0LA_0LC0RC	True	pattern	rl5	timeout
+25	---0LB_0LC1LB_1LA0RD_1RD1RC	True	pattern	cell	19	177	0	0	0.3	timeout	?	20.0
+25	---0LB_0LC1LB_1LA0RD_1RD1RC	True	pattern	rl3	timeout
+25	---0LB_0LC1LB_1LA0RD_1RD1RC	True	pattern	rl5	timeout
