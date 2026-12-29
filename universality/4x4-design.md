@@ -15,6 +15,42 @@ Scripts: [`scripts/design44/`](scripts/design44/).
 Marks: **[ran]**, **[hand]**, **[read]**, **[lean]**, **[open]**, **[dead]**
 (with the point where).
 
+## Summary (end of lane)
+
+No cell moves. What the lane found:
+
+1. **Where the four entries go (section 1).** `PQ54`'s system takes 19
+   jobs (20 with upstream's tokens) and the `(4, 5)`'s 20, none spare; the
+   only freeing either table allows is `PQ54`'s trailing `x` (section 1.3).
+2. **The `(4, 4)` register families (sections 2, 3).** A middle-of-tape
+   delete is either a shift (the difference pair, `PQ54`) or a neutral cell
+   (`x`). With `x`, fourteen entries are forced (register read 4, gap 2,
+   delete 4, return 4), and the two chain entries are all that's left, so
+   every such table runs `IPQ44`'s integrating queue. The shift family
+   can't delete at all (bit cells are permanent), the toggle needs five
+   symbols, and a walking register needs five states. `x` walls in the
+   tokens give counters with no residue read. **[hand]**
+3. **`R110T35` (section 4) [ran].** Rule 110 at `(3, 5)`: `R110F`'s return
+   folded into `A` by phase symbols, 11 entries for the simulation and 3 for
+   `R110H6`'s `1 0 1` test, `0RA3RA4RB1LA2LA_2LC4RA4RC1LA---_2LA4RA3RC---2LB`,
+   exact against Rule 110 for 68,000 rounds. The event turned out to be
+   vacuous the same afternoon (every row with a wall ends `1 0 1`,
+   `rule110-engine.md` 1), so there is no conditional result; the layout
+   and its four free `b` entries went to the detector lane.
+4. **One-sweep rounds (section 5).** At `(4, 4)` they are a three-state
+   transducer plus a plain return. The cell's three candidate tables,
+   `IPQ44`, `R110H4` and `M4N4`, are all of this shape. Binary tag still
+   needs a third command kind here, and universal Collatz maps need far more
+   carry states.
+5. **`(6, 3)`, `(3, 6)` (section 6).** Both are four entries short of the
+   best known three-symbol and three-state tables (which are one short of
+   a halt at 21), and the parity queue's 19 jobs rule out any recut. The
+   phase fold carries `IPQ44` only to `(3, 7)`.
+
+Open: `IPQ44`'s system (`4x4-3x5.md`'s open core); a system cheaper than
+the parity queue for a register; a halting event that a sweep can read on
+an ether-class Rule 110 wall within the free entries of `R110T35`'s layout.
+
 ## Log
 
 - Read `5x4-architectures.md`, `4x4-3x5.md`, `register-transfer.md`,
