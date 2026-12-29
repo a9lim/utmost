@@ -130,3 +130,46 @@ How far the bare walk is from working: with the acceptance lowered to a
 quarter of the words (`readers 0 10 120 1 0.25`), 4,970 tables complete
 and the best gives 4 of the 16 period-4 programs, 3 of the 8 of period 3,
 2 of the 32 of period 5. Nothing is near.
+
+### 3. The marker's double zero, granted a clean reader **[hand]**
+
+Suppose a clean reader existed. The bare walk turns at every `0 0` it
+meets, so `M0` can be the bare turn only if the walk never meets a double
+zero other than the left end. On the `(13, 2)`'s queue `(1|01)*` the walk
+after a push crosses the marker, and the front is `0` whenever the last
+pop took a `1` with a word `0 1` behind it: `1 0 0 1` at the marker. Who
+could pay for it, entry by entry:
+
+- *The walk.* `M0 = 1LF` and a look one cell further is the `(13, 2)`'s
+  `F`: the state the clean reader was meant to free. Without the
+  delimiter row `F` still has `F0` (the turn) and `F1` (the marker
+  repair), so the clean reader frees nothing here; twelve states would be
+  `U V W X L M F A B I D J` and `P` has no state, as before.
+- *The push walk on the way in.* `A0` reads the marker as a zero and `B0`
+  the front `0`; both entries are also the walk's count on data zeros and
+  the end, so neither can write a mark that only the marker gets.
+- *The pop on the way out.* After `J1 = 0LL` (front `1` becomes the
+  marker) the pop goes home leftward and never sees the next cell. To
+  forbid a front `0` it would have to look at it (a state) and then
+  rewrite two cells (another).
+- *The separator `0 1`* (`sep12`, `12x2-2x12-design.md` §3). A clean
+  reader frees `sep12`'s `Z0` (its only job there is the delimiter fix),
+  which gives `U V W X Z K L M A B I D` with one entry spare. The halt
+  needs two: the empty queue `0 1 0 0` and a front `0`, `0 1 0 1`, part
+  one cell after `K`, so a look `P` (`P1` to go home, `P0` the halt) is
+  two entries, and `Z0` is read only when the fixed `1` is missing, which
+  the layout never shows (the empty pop moves the separator into the
+  blank and keeps it). Making the empty queue lose its fixed `1` would
+  need `K0` to write `1` on a front `0` and `0` on a blank, the same entry.
+  One short, and the push end, which runs through `D0 Z1 K0`, would also
+  halt (`12x2-2x12-design.md` §4).
+- *Letters `1`, `1 0`* (`T12a`'s queue, front always `1`). The pop of a
+  `1 0` writes the marker on the letter's `1` and has to put it back once
+  it sees the `0`; `T12a` does that with `M0 = 1LF`, `F1 = 1LL`, which is
+  `F` again. And on that shape the push end runs CQ, not the parity queue
+  (`cheap-queue.md` §3).
+
+So on the layouts known so far the marker's double zero costs one entry
+whatever the reader does, and the door of `12x2.md` §3 needs two savings
+(the reader and the marker), not one. Section 2 asks whether the first
+exists at all.
