@@ -1,0 +1,27 @@
+c1=38 n=132 F+Ebar->B~w2#5.A             data a9             opener ('c1*', 52)  clean False exact False
+c1=38 n=133 F+Ebar->Ebar.F               data                opener None         clean False exact False
+c1=38 n=134 D1+Ebar->F.C2                data                opener None         clean False exact False
+c1=38 n=135 D1+Ebar->B~w4#13             data a14,a16,a17    opener ('a15', 38)  clean True exact False
+c1=38 n=136 D1+Ebar->F.C2                data                opener None         clean False exact False
+c1=38 n=137 D1+Ebar->A~w4#6              data                opener None         clean True exact False
+c1=38 n=138 D1+Ebar->A~w4#6              data                opener None         clean False exact False
+c1=38 n=139 D1+Ebar->F.C2                data                opener None         clean False exact False
+c1=38 n=140 D1+Ebar->A~w4#15             data                opener None         clean True exact False
+c1=38 n=141 D1+Ebar->Bbar                data a14,a16,a17    opener ('a15', 38)  clean True exact False
+c1=38 n=142 D1+Ebar->B.Bbar.A            data c1*,a16,a17    opener ('a15', 38)  clean True exact True
+c1=38 n=143 D1+Ebar->Bbar                data a14,a16,a17    opener ('a15', 38)  clean True exact True
+c1=38 n=144 D1+Ebar->F.C2                data                opener None         clean False exact False
+c1=38 n=145 D1+Ebar->B~w4#13             data a14,a16,a17    opener ('a15', 38)  clean True exact True
+c1=38 n=146 D1+Ebar->F.C2                data                opener None         clean False exact False
+c1=38 n=147 D1+Ebar->A~w4#6              data                opener None         clean True exact True
+c1=38 n=148 D1+Ebar->A~w4#6              data                opener None         clean True exact False
+c1=38 n=149 D1+Ebar->F.C2                data                opener None         clean False exact False
+c1=38 n=150 D1+Ebar->A~w4#15             data                opener None         clean False exact False
+c1=38 n=151 D1+Ebar->Bbar                data a14,a16,a17    opener ('a15', 38)  clean True exact True
+c1=38 n=152 D1+Ebar->B.Bbar.A            data c1*,a16,a17    opener ('a15', 38)  clean True exact True
+c1=38 n=153 D1+Ebar->Bbar                data a14,a16,a17    opener ('a15', 38)  clean True exact True
+c1=38 n=154 D1+Ebar->F.C2                data                opener None         clean False exact False
+c1=38 n=155 D1+Ebar->B~w4#13             data a14,a16,a17    opener ('a15', 38)  clean True exact True
+c1=38 n=156 D1+Ebar->F.C2                data                opener None         clean False exact False
+c1=38 n=157 D1+Ebar->A~w4#6              data                opener None         clean True exact True
+c1=38 n=158 D1+Ebar->A~w4#6              data                opener None         clean False exact False

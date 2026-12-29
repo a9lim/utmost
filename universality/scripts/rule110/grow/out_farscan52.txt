@@ -1,0 +1,182 @@
+c1=52 n=  0 D1+Ebar->Bbar                data 0                          opener ('a7', 52)   exact False
+c1=52 n=  2 D1+Ebar->B~w4#7              data 0                          opener ('a7', 52)   exact True  GOOD
+c1=52 n=  8 D1+Ebar->Bbar                data 0                          opener ('a7', 52)   exact True  GOOD
+c1=52 n=  9 D1+Ebar->B.Bbar.A            data 2 c1*@80,a8@10             opener ('a9', 52)   exact True  GOOD
+c1=52 n= 10 D1+Ebar->Bbar                data 0                          opener ('a7', 52)   exact True  GOOD
+c1=52 n= 12 D1+Ebar->B~w4#7              data 0                          opener ('a7', 52)   exact True  GOOD
+c1=52 n= 18 D1+Ebar->Bbar                data 0                          opener ('a7', 52)   exact True  GOOD
+c1=52 n= 19 D1+Ebar->B.Bbar.A            data 2 c1*@80,a8@10             opener ('a9', 52)   exact True  GOOD
+c1=52 n= 20 D1+Ebar->Bbar                data 0                          opener ('a7', 52)   exact True  GOOD
+c1=52 n= 22 D1+Ebar->B~w4#7              data 0                          opener ('a7', 52)   exact True  GOOD
+c1=52 n= 28 D1+Ebar->Bbar                data 0                          opener ('a7', 52)   exact True  GOOD
+c1=52 n= 29 D1+Ebar->B.Bbar.A            data 2 c1*@80,a8@10             opener ('a9', 52)   exact True  GOOD
+c1=52 n= 30 D1+Ebar->Bbar                data 0                          opener ('a7', 52)   exact True  GOOD
+c1=52 n= 32 D1+Ebar->B~w4#7              data 0                          opener ('a7', 52)   exact True  GOOD
+c1=52 n= 38 D1+Ebar->Bbar                data 0                          opener ('a7', 52)   exact True  GOOD
+c1=52 n= 39 D1+Ebar->B.Bbar.A            data 2 c1*@80,a8@10             opener ('a9', 52)   exact True  GOOD
+c1=52 n= 40 D1+Ebar->Bbar                data 0                          opener ('a7', 52)   exact True  GOOD
+c1=52 n= 42 D1+Ebar->B~w4#7              data 0                          opener ('a7', 52)   exact True  GOOD
+c1=52 n= 48 D1+Ebar->Bbar                data 0                          opener ('a7', 52)   exact True  GOOD
+c1=52 n= 49 D1+Ebar->B.Bbar.A            data 2 c1*@80,a8@10             opener ('a9', 52)   exact True  GOOD
+c1=52 n= 50 D1+Ebar->Bbar                data 0                          opener ('a7', 52)   exact True  GOOD
+c1=52 n= 52 D1+Ebar->B~w4#7              data 0                          opener ('a7', 52)   exact True  GOOD
+c1=52 n= 58 D1+Ebar->Bbar                data 0                          opener ('a7', 52)   exact True  GOOD
+c1=52 n= 59 D1+Ebar->B.Bbar.A            data 2 c1*@80,a8@10             opener ('a9', 52)   exact True  GOOD
+c1=52 n= 60 D1+Ebar->Bbar                data 0                          opener ('a7', 52)   exact True  GOOD
+c1=52 n= 62 D1+Ebar->B~w4#7              data 0                          opener ('a7', 52)   exact False
+c1=52 n= 64 C2+Ebar->B~w10#9             data 0                          opener ('a7', 52)   exact True  GOOD
+c1=52 n= 65 C2+Ebar->Bbar~w2#11.B~w2#6.A data 3 c1*@80,a4@80,a4@80       opener None         exact False
+c1=52 n= 68 C2+Ebar->B~w10#9             data 0                          opener ('a7', 52)   exact True  GOOD
+c1=52 n= 69 C2+Ebar->Bbar~w2#11.B~w2#6.A data 3 c1*@80,a4@80,a4@80       opener None         exact False
+c1=52 n= 72 C2+Ebar->B~w10#9             data 0                          opener ('a7', 52)   exact True  GOOD
+c1=52 n= 73 C2+Ebar->Bbar~w2#11.B~w2#6.A data 3 c1*@80,a4@80,a4@80       opener None         exact False
+c1=52 n= 76 C2+Ebar->B~w10#9             data 0                          opener ('a7', 52)   exact True  GOOD
+c1=52 n= 77 C2+Ebar->Bbar~w2#11.B~w2#6.A data 3 c1*@80,a4@80,a4@80       opener None         exact False
+c1=52 n= 80 C2+Ebar->B~w10#9             data 0                          opener ('a7', 52)   exact True  GOOD
+c1=52 n= 81 C2+Ebar->Bbar~w2#11.B~w2#6.A data 3 c1*@80,a4@80,a4@80       opener None         exact False
+c1=52 n= 84 C2+Ebar->B~w10#9             data 0                          opener ('a7', 52)   exact True  GOOD
+c1=52 n= 85 C2+Ebar->Bbar~w2#11.B~w2#6.A data 3 c1*@80,a4@80,a4@80       opener None         exact False
+c1=52 n= 88 C2+Ebar->B~w10#9             data 0                          opener ('a7', 52)   exact True  GOOD
+c1=52 n= 89 C2+Ebar->Bbar~w2#11.B~w2#6.A data 3 c1*@80,a4@80,a4@80       opener None         exact False
+c1=52 n= 95 C1+Ebar->B.B~w2#6.A          data 2 c1*@80,a8@10             opener ('a9', 52)   exact True  GOOD
+c1=52 n= 99 C1+Ebar->B.B~w2#6.A          data 2 c1*@80,a8@10             opener ('a9', 52)   exact True  GOOD
+c1=52 n=103 C1+Ebar->B.B~w2#6.A          data 2 c1*@80,a8@10             opener ('a9', 52)   exact True  GOOD
+c1=52 n=107 C1+Ebar->B.B~w2#6.A          data 2 c1*@80,a8@10             opener ('a9', 52)   exact True  GOOD
+c1=52 n=111 C1+Ebar->B.B~w2#6.A          data 2 c1*@80,a8@10             opener ('a9', 52)   exact True  GOOD
+c1=52 n=115 C1+Ebar->B.B~w2#6.A          data 2 c1*@80,a8@10             opener ('a9', 52)   exact True  GOOD
+c1=52 n=119 C1+Ebar->B.B~w2#6.A          data 2 c1*@80,a8@10             opener ('a9', 52)   exact True  GOOD
+c1=52 n=135 D1+Ebar->B.Bbar.A            data 1 c1*@80                   opener ('a15', 52)  exact False
+c1=52 n=136 D1+Ebar->Bbar                data 1 a14@10                   opener ('a15', 52)  exact False
+c1=52 n=138 D1+Ebar->B~w4#7              data 1 a14@10                   opener ('a15', 52)  exact False
+c1=52 n=144 D1+Ebar->Bbar                data 1 a14@10                   opener ('a15', 52)  exact True  GOOD
+c1=52 n=145 D1+Ebar->B.Bbar.A            data 1 c1*@80                   opener ('a15', 52)  exact True  GOOD
+c1=52 n=146 D1+Ebar->Bbar                data 1 a14@10                   opener ('a15', 52)  exact True  GOOD
+c1=52 n=148 D1+Ebar->B~w4#7              data 1 a14@10                   opener ('a15', 52)  exact True  GOOD
+c1=52 n=154 D1+Ebar->Bbar                data 1 a14@10                   opener ('a15', 52)  exact True  GOOD
+c1=52 n=155 D1+Ebar->B.Bbar.A            data 1 c1*@80                   opener ('a15', 52)  exact True  GOOD
+c1=52 n=156 D1+Ebar->Bbar                data 1 a14@10                   opener ('a15', 52)  exact True  GOOD
+c1=52 n=158 D1+Ebar->B~w4#7              data 1 a14@10                   opener ('a15', 52)  exact True  GOOD
+c1=52 n=164 D1+Ebar->Bbar                data 1 a14@10                   opener ('a15', 52)  exact True  GOOD
+c1=52 n=165 D1+Ebar->B.Bbar.A            data 1 c1*@80                   opener ('a15', 52)  exact True  GOOD
+c1=52 n=166 D1+Ebar->Bbar                data 1 a14@10                   opener ('a15', 52)  exact True  GOOD
+c1=52 n=168 D1+Ebar->B~w4#7              data 1 a14@10                   opener ('a15', 52)  exact True  GOOD
+c1=52 n=174 D1+Ebar->Bbar                data 1 a14@10                   opener ('a15', 52)  exact True  GOOD
+c1=52 n=175 D1+Ebar->B.Bbar.A            data 1 c1*@80                   opener ('a15', 52)  exact True  GOOD
+c1=52 n=176 D1+Ebar->Bbar                data 1 a14@10                   opener ('a15', 52)  exact True  GOOD
+c1=52 n=178 D1+Ebar->B~w4#7              data 1 a14@10                   opener ('a15', 52)  exact True  GOOD
+c1=52 n=184 D1+Ebar->Bbar                data 1 a14@10                   opener ('a15', 52)  exact True  GOOD
+c1=52 n=185 D1+Ebar->B.Bbar.A            data 1 c1*@80                   opener ('a15', 52)  exact True  GOOD
+c1=52 n=186 D1+Ebar->Bbar                data 1 a14@10                   opener ('a15', 52)  exact True  GOOD
+c1=52 n=188 D1+Ebar->B~w4#7              data 1 a14@10                   opener ('a15', 52)  exact True  GOOD
+c1=52 n=194 D1+Ebar->Bbar                data 1 a14@10                   opener ('a15', 52)  exact False
+c1=52 n=195 D1+Ebar->B.Bbar.A            data 1 c1*@80                   opener ('a15', 52)  exact True  GOOD
+c1=52 n=196 D1+Ebar->Bbar                data 1 a14@10                   opener ('a15', 52)  exact True  GOOD
+c1=52 n=198 D1+Ebar->B~w4#7              data 1 a14@10                   opener ('a15', 52)  exact True  GOOD
+c1=52 n=203 C2+Ebar->B~w10#9             data 1 a14@10                   opener ('a15', 52)  exact True  GOOD
+c1=52 n=207 C2+Ebar->B~w10#9             data 1 a14@10                   opener ('a15', 52)  exact False
+c1=52 n=211 C2+Ebar->B~w10#9             data 1 a14@10                   opener ('a15', 52)  exact False
+c1=52 n=215 C2+Ebar->B~w10#9             data 1 a14@10                   opener ('a15', 52)  exact True  GOOD
+c1=52 n=219 C2+Ebar->B~w10#9             data 1 a14@10                   opener ('a15', 52)  exact True  GOOD
+c1=52 n=223 C2+Ebar->B~w10#9             data 1 a14@10                   opener ('a15', 52)  exact True  GOOD
+c1=52 n=227 C2+Ebar->B~w10#9             data 1 a14@10                   opener ('a15', 52)  exact True  GOOD
+c1=52 n=234 C1+Ebar->B.B~w2#6.A          data 1 c1*@80                   opener ('a15', 52)  exact True  GOOD
+c1=52 n=238 C1+Ebar->B.B~w2#6.A          data 1 c1*@80                   opener ('a15', 52)  exact True  GOOD
+c1=52 n=242 C1+Ebar->B.B~w2#6.A          data 1 c1*@80                   opener ('a15', 52)  exact True  GOOD
+c1=52 n=246 C1+Ebar->B.B~w2#6.A          data 1 c1*@80                   opener ('a15', 52)  exact True  GOOD
+c1=52 n=250 C1+Ebar->B.B~w2#6.A          data 1 c1*@80                   opener ('a15', 52)  exact True  GOOD
+c1=52 n=254 C1+Ebar->B.B~w2#6.A          data 1 c1*@80                   opener ('a15', 52)  exact True  GOOD
+c1=52 n=256 C1+Ebar->Ebar.C1             data 0                          opener ('a21', 52)  exact False
+c1=52 n=258 C1+Ebar->B.B~w2#6.A          data 1 c1*@80                   opener ('a15', 52)  exact True  GOOD
+c1=52 n=274 D1+Ebar->B~w4#7              data 0                          opener ('a21', 52)  exact False
+c1=52 n=280 D1+Ebar->Bbar                data 0                          opener ('a21', 52)  exact False
+c1=52 n=281 D1+Ebar->B.Bbar.A            data 2 c1*@80,a22@10            opener ('a23', 52)  exact False
+c1=52 n=282 D1+Ebar->Bbar                data 0                          opener ('a21', 52)  exact False
+c1=52 n=284 D1+Ebar->B~w4#7              data 0                          opener ('a21', 52)  exact True  GOOD
+c1=52 n=290 D1+Ebar->Bbar                data 0                          opener ('a21', 52)  exact True  GOOD
+c1=52 n=291 D1+Ebar->B.Bbar.A            data 2 c1*@80,a22@10            opener ('a23', 52)  exact True  GOOD
+c1=52 n=292 D1+Ebar->Bbar                data 0                          opener ('a21', 52)  exact True  GOOD
+c1=52 n=294 D1+Ebar->B~w4#7              data 0                          opener ('a21', 52)  exact True  GOOD
+c1=52 n=300 D1+Ebar->Bbar                data 0                          opener ('a21', 52)  exact True  GOOD
+c1=52 n=301 D1+Ebar->B.Bbar.A            data 2 c1*@80,a22@10            opener ('a23', 52)  exact True  GOOD
+c1=52 n=302 D1+Ebar->Bbar                data 0                          opener ('a21', 52)  exact True  GOOD
+c1=52 n=304 D1+Ebar->B~w4#7              data 0                          opener ('a21', 52)  exact True  GOOD
+c1=52 n=310 D1+Ebar->Bbar                data 0                          opener ('a21', 52)  exact True  GOOD
+c1=52 n=311 D1+Ebar->B.Bbar.A            data 2 c1*@80,a22@10            opener ('a23', 52)  exact True  GOOD
+c1=52 n=312 D1+Ebar->Bbar                data 0                          opener ('a21', 52)  exact True  GOOD
+c1=52 n=314 D1+Ebar->B~w4#7              data 0                          opener ('a21', 52)  exact True  GOOD
+c1=52 n=320 D1+Ebar->Bbar                data 0                          opener ('a21', 52)  exact True  GOOD
+c1=52 n=321 D1+Ebar->B.Bbar.A            data 2 c1*@80,a22@10            opener ('a23', 52)  exact True  GOOD
+c1=52 n=322 D1+Ebar->Bbar                data 0                          opener ('a21', 52)  exact True  GOOD
+c1=52 n=324 D1+Ebar->B~w4#7              data 0                          opener ('a21', 52)  exact True  GOOD
+c1=52 n=330 D1+Ebar->Bbar                data 0                          opener ('a21', 52)  exact True  GOOD
+c1=52 n=331 D1+Ebar->B.Bbar.A            data 2 c1*@80,a22@10            opener ('a23', 52)  exact True  GOOD
+c1=52 n=332 D1+Ebar->Bbar                data 0                          opener ('a21', 52)  exact True  GOOD
+c1=52 n=334 D1+Ebar->B~w4#7              data 0                          opener ('a21', 52)  exact True  GOOD
+c1=52 n=340 D1+Ebar->Bbar                data 0                          opener ('a21', 52)  exact True  GOOD
+c1=52 n=341 D1+Ebar->B.Bbar.A            data 2 c1*@80,a22@10            opener ('a23', 52)  exact True  GOOD
+c1=52 n=342 D1+Ebar->Bbar                data 0                          opener ('a21', 52)  exact True  GOOD
+c1=52 n=344 D1+Ebar->B~w4#7              data 0                          opener ('a21', 52)  exact False
+c1=52 n=346 C2+Ebar->B~w10#9             data 0                          opener ('a21', 52)  exact True  GOOD
+c1=52 n=347 C2+Ebar->Bbar~w2#11.B~w2#6.A data 3 c1*@80,a18@80,a18@80     opener None         exact False
+c1=52 n=350 C2+Ebar->B~w10#9             data 0                          opener ('a21', 52)  exact True  GOOD
+c1=52 n=351 C2+Ebar->Bbar~w2#11.B~w2#6.A data 3 c1*@80,a18@80,a18@80     opener None         exact False
+c1=52 n=354 C2+Ebar->B~w10#9             data 0                          opener ('a21', 52)  exact True  GOOD
+c1=52 n=355 C2+Ebar->Bbar~w2#11.B~w2#6.A data 3 c1*@80,a18@80,a18@80     opener None         exact False
+c1=52 n=358 C2+Ebar->B~w10#9             data 0                          opener ('a21', 52)  exact True  GOOD
+c1=52 n=359 C2+Ebar->Bbar~w2#11.B~w2#6.A data 3 c1*@80,a18@80,a18@80     opener None         exact False
+c1=52 n=362 C2+Ebar->B~w10#9             data 0                          opener ('a21', 52)  exact True  GOOD
+c1=52 n=363 C2+Ebar->Bbar~w2#11.B~w2#6.A data 3 c1*@80,a18@80,a18@80     opener None         exact False
+c1=52 n=366 C2+Ebar->B~w10#9             data 0                          opener ('a21', 52)  exact True  GOOD
+c1=52 n=367 C2+Ebar->Bbar~w2#11.B~w2#6.A data 3 c1*@80,a18@80,a18@80     opener None         exact False
+c1=52 n=370 C2+Ebar->B~w10#9             data 0                          opener ('a21', 52)  exact True  GOOD
+c1=52 n=371 C2+Ebar->Bbar~w2#11.B~w2#6.A data 3 c1*@80,a18@80,a18@80     opener None         exact False
+c1=52 n=377 C1+Ebar->B.B~w2#6.A          data 2 c1*@80,a22@10            opener ('a23', 52)  exact True  GOOD
+c1=52 n=381 C1+Ebar->B.B~w2#6.A          data 2 c1*@80,a22@10            opener ('a23', 52)  exact True  GOOD
+c1=52 n=385 C1+Ebar->B.B~w2#6.A          data 2 c1*@80,a22@10            opener ('a23', 52)  exact True  GOOD
+c1=52 n=389 C1+Ebar->B.B~w2#6.A          data 2 c1*@80,a22@10            opener ('a23', 52)  exact True  GOOD
+c1=52 n=393 C1+Ebar->B.B~w2#6.A          data 2 c1*@80,a22@10            opener ('a23', 52)  exact True  GOOD
+c1=52 n=397 C1+Ebar->B.B~w2#6.A          data 2 c1*@80,a22@10            opener ('a23', 52)  exact True  GOOD
+c1=52 n=401 C1+Ebar->B.B~w2#6.A          data 2 c1*@80,a22@10            opener ('a23', 52)  exact True  GOOD
+c1=52 n=417 D1+Ebar->B.Bbar.A            data 1 c1*@80                   opener ('a29', 52)  exact False
+c1=52 n=418 D1+Ebar->Bbar                data 1 a28@10                   opener ('a29', 52)  exact False
+c1=52 n=420 D1+Ebar->B~w4#7              data 1 a28@10                   opener ('a29', 52)  exact False
+c1=52 n=426 D1+Ebar->Bbar                data 1 a28@10                   opener ('a29', 52)  exact True  GOOD
+c1=52 n=427 D1+Ebar->B.Bbar.A            data 1 c1*@80                   opener ('a29', 52)  exact True  GOOD
+c1=52 n=428 D1+Ebar->Bbar                data 1 a28@10                   opener ('a29', 52)  exact True  GOOD
+c1=52 n=430 D1+Ebar->B~w4#7              data 1 a28@10                   opener ('a29', 52)  exact True  GOOD
+c1=52 n=436 D1+Ebar->Bbar                data 1 a28@10                   opener ('a29', 52)  exact True  GOOD
+c1=52 n=437 D1+Ebar->B.Bbar.A            data 1 c1*@80                   opener ('a29', 52)  exact True  GOOD
+c1=52 n=438 D1+Ebar->Bbar                data 1 a28@10                   opener ('a29', 52)  exact True  GOOD
+c1=52 n=440 D1+Ebar->B~w4#7              data 1 a28@10                   opener ('a29', 52)  exact True  GOOD
+c1=52 n=446 D1+Ebar->Bbar                data 1 a28@10                   opener ('a29', 52)  exact True  GOOD
+c1=52 n=447 D1+Ebar->B.Bbar.A            data 1 c1*@80                   opener ('a29', 52)  exact True  GOOD
+c1=52 n=448 D1+Ebar->Bbar                data 1 a28@10                   opener ('a29', 52)  exact True  GOOD
+c1=52 n=450 D1+Ebar->B~w4#7              data 1 a28@10                   opener ('a29', 52)  exact True  GOOD
+c1=52 n=456 D1+Ebar->Bbar                data 1 a28@10                   opener ('a29', 52)  exact True  GOOD
+c1=52 n=457 D1+Ebar->B.Bbar.A            data 1 c1*@80                   opener ('a29', 52)  exact True  GOOD
+c1=52 n=458 D1+Ebar->Bbar                data 1 a28@10                   opener ('a29', 52)  exact True  GOOD
+c1=52 n=460 D1+Ebar->B~w4#7              data 1 a28@10                   opener ('a29', 52)  exact True  GOOD
+c1=52 n=466 D1+Ebar->Bbar                data 1 a28@10                   opener ('a29', 52)  exact True  GOOD
+c1=52 n=467 D1+Ebar->B.Bbar.A            data 1 c1*@80                   opener ('a29', 52)  exact True  GOOD
+c1=52 n=468 D1+Ebar->Bbar                data 1 a28@10                   opener ('a29', 52)  exact True  GOOD
+c1=52 n=470 D1+Ebar->B~w4#7              data 1 a28@10                   opener ('a29', 52)  exact True  GOOD
+c1=52 n=476 D1+Ebar->Bbar                data 1 a28@10                   opener ('a29', 52)  exact False
+c1=52 n=477 D1+Ebar->B.Bbar.A            data 1 c1*@80                   opener ('a29', 52)  exact True  GOOD
+c1=52 n=478 D1+Ebar->Bbar                data 1 a28@10                   opener ('a29', 52)  exact True  GOOD
+c1=52 n=480 D1+Ebar->B~w4#7              data 1 a28@10                   opener ('a29', 52)  exact True  GOOD
+c1=52 n=485 C2+Ebar->B~w10#9             data 1 a28@10                   opener ('a29', 52)  exact True  GOOD
+c1=52 n=489 C2+Ebar->B~w10#9             data 1 a28@10                   opener ('a29', 52)  exact False
+c1=52 n=493 C2+Ebar->B~w10#9             data 1 a28@10                   opener ('a29', 52)  exact False
+c1=52 n=497 C2+Ebar->B~w10#9             data 1 a28@10                   opener ('a29', 52)  exact True  GOOD
+c1=52 n=501 C2+Ebar->B~w10#9             data 1 a28@10                   opener ('a29', 52)  exact True  GOOD
+c1=52 n=505 C2+Ebar->B~w10#9             data 1 a28@10                   opener ('a29', 52)  exact True  GOOD
+c1=52 n=509 C2+Ebar->B~w10#9             data 1 a28@10                   opener ('a29', 52)  exact True  GOOD
+c1=52 n=516 C1+Ebar->B.B~w2#6.A          data 1 c1*@80                   opener ('a29', 52)  exact True  GOOD
+c1=52 n=520 C1+Ebar->B.B~w2#6.A          data 1 c1*@80                   opener ('a29', 52)  exact True  GOOD
+c1=52 n=524 C1+Ebar->B.B~w2#6.A          data 1 c1*@80                   opener ('a29', 52)  exact True  GOOD
+c1=52 n=528 C1+Ebar->B.B~w2#6.A          data 1 c1*@80                   opener ('a29', 52)  exact True  GOOD
+c1=52 n=532 C1+Ebar->B.B~w2#6.A          data 1 c1*@80                   opener ('a29', 52)  exact True  GOOD
+c1=52 n=536 C1+Ebar->B.B~w2#6.A          data 1 c1*@80                   opener ('a29', 52)  exact True  GOOD
+c1=52 n=538 C1+Ebar->Ebar.C1             data 0                          opener ('a35', 52)  exact False
+c1=52 n=540 C1+Ebar->B.B~w2#6.A          data 1 c1*@80                   opener ('a29', 52)  exact True  GOOD
+c1=52 n=556 D1+Ebar->B~w4#7              data 0                          opener ('a35', 52)  exact False

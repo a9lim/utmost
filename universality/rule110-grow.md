@@ -39,12 +39,19 @@ Marks: **[ran]**, **[hand]**, **[read]**, **[open]**, **[dead]**.
     opener `a15` at 38).
   - a read that emits one `A` re-imprints the next char: `Q` becomes
     `eps(c_A) + 35 − G`, where `c_A` is the `A`'s class there and `G` its
-    phase gap to the first leader the exhaust spares. A band shift adds 7
-    leaders to both, so `(c_A, G mod 84)` is fixed per route. Both
-    `A`-emitting routes seen (`D1`: `B Bbar A`; `C1`: `B B~w2 A`) have
+    phase gap to the first leader the exhaust spares. In band 0 both
+    `A`-emitting routes (`D1`: `B Bbar A`; `C1`: `B B~w2 A`) have
     `c_A = 80`, `G ≡ 60`, so `Q = 80`: one crossing, then 38.
+  - *Correction (later the same day, from the far scan below):* I first
+    wrote that a band shift keeps `(c_A, G mod 84)` fixed. It doesn't. A
+    band shift moves the remnant by seven leader periods but the char it
+    meets by whole `A` periods, so the same collision class recurs
+    translated by a vector whose phase is `7 · 606 + 14m`, and only
+    `c_A` survives (the emitted `A` is an `X` datum, 80 at char 3). The
+    leaders move 42 against char 3 per band, so `Q` after a 1-read is 80
+    in even bands and 38 in odd ones.
   - So in the clean model at `g ≡ 18` data per pair is 0, 1 or 2, and a
-    third datum needs an `A`-emitting route with `G ≡ 74` (`Q = 66`).
+    third datum needs an `A`-emitting route that leaves `Q = 66`.
 - **The `C2` band's unsettled `?w4 A` settles [ran, `grow/trace.py`].**
   At `n = 71` (opening 38) the exact CA turns it into a `B~w10` going
   left and one `A` going right; one leader crosses after it and the next
@@ -84,3 +91,89 @@ Marks: **[ran]**, **[hand]**, **[read]**, **[open]**, **[dead]**.
   the `D1`'s world line sees a char's position: an `A`-made event moved
   by a whole number of `A` periods is the same `A` instance, so the gap to
   the next production (`a8` to the next pair's `c*`) doesn't depend on `n`.
+- **Written separations all have one parity [hand + ran, `grow/wmap.py`].**
+  Data phases at the writer are locked mod 84 by the tape (each crosses
+  the last char at 80), so with blanks at a uniform spacing `V_B` every
+  datum meets its blank in the same class, and its written char is that
+  blank's instance translated by a whole number `k` of `F` periods
+  `(36, −4)`, which is `(6, 4)`, two `A` periods, against the `Ebar`
+  lattice. So every written separation is `L(V_B) − 78 + 84 Δk`: all `n`
+  the same parity, fixed by `V_B`. Exact runs: blanks `(0, 57)` give
+  `n' = 100, 164, 98` (even); widening the spacing by one ether vector
+  `(3, 2)` (same phase step) gives `101, 165, 99, 195`, then `102, …`,
+  `103, …`. The 38-reader's 1 is even (`n ≡ 6`) and its 0s odd (`5, 7,
+  9`), so on written material a one-state reader sees only 1-type pairs
+  (and jams on `n ≡ 0, 2, 4, 8`) or only 0-type ones. The 52-reader has
+  the opposite parities (1 at `n ≡ 9`, 0s at `8, 0, 2`), but nothing at
+  `g ≡ 18` moves `Q` between the two worlds (below).
+- **Each intervening 0-read adds 100 to the next production's gap [ran,
+  `grow/wmap.py 6,25,5,25,16,25,7`].** The gap from a 1-read's last datum
+  to the next 1-read's first goes from 62 to 164 across one 0-read (7
+  leaders, 2 chars: phase `4242 − 42 = 50 · 84`, so `Δk = 50`, `n` + 100,
+  plus 2 from the next pair's `j = 1`). The reader skips that gap, so the
+  count is written and never read.
+- **Four bands, both opening classes, every good route [ran,
+  `grow/farscan.py`; `out_farscan.txt` (38), `out_farscan52.txt` (52)].**
+  `n = 0..560` (to about 1,570 cells), clean model first, exact check on
+  every clean route whose next pair opens at the same class. 288 good
+  routes, exact = clean on all of them:
+
+  | band (about `n`) | 0-reads (`Bbar`, `B~w4`, `C2`'s `B~w10`) | 1-reads (`D1`'s `B Bbar A`, `C1`'s `B B~w2 A`) |
+  |---|---|---|
+  | 0 (to 120) | 0 data | 2 (`c*` at 80, then one leader) |
+  | 1 (140–260) | 1 (a leader at 80) | 1 (`c*` at 80, the next leader opens) |
+  | 2 (285–400) | 0 | 2 |
+  | 3 (425–540) | 1 | 1 |
+
+  Opening 52 is the same with the leader crossing at 10. No good route
+  has 3 data, and no clean route at all puts a leader at 66 except
+  `F + Ebar → G1 A~w12` (`n = 263, 269, 545, 551`), whose `A~w12`
+  crosses two chars and is absorbed by the third: a jam.
+- **Why `Q` never reaches 66 [hand, from the table].** Every move of `Q`
+  is a multiple of 42: 0-reads by width (above), 1-reads because in every
+  `A`-emitting route the emitted `A` sits on the leader grid mod 42
+  (`G ≡ 60` or `18`). So the 38-world visits `{38, 80}` and the 52-world
+  `{52, 10}`; a streak of two needs 66 (or 24), 28 away. The mod-42 lock
+  is observed in all four routes over four bands, not derived; `B`, `C`
+  and `D` phases are only defined mod 14, so it isn't an ether invariant.
+- **`g ≡ 4` can't hold a read point [hand + read, `out_routes_wide.txt`].**
+  At `g ≡ 4` a crossing at 24 or 80 is followed by absorption at 52, and
+  10 and 66 map to each other: a ghost, crossed by every later leader.
+  It drifts by `η(66) − η(24) = −84` (5.6 cells) per two leaders, away
+  from char 2, so nothing ever closes it. So at most one crossing per
+  read, at most 2 data per pair. In the exact sweep at `g = 760` the
+  good routes from 38 open the next pair at 52, and from 52 (where the
+  remnant is a `C3`) every route floods (a ghost, 17 data) or jams.
+  The "two-state reader" goes one step and dies [dead].
+- **`E3` writes are fatal [ran, `grow/e3.py`].** An `X` datum that has
+  just crossed a char meets an `E3`: class 10 gives `Ebar A` with the new
+  char at `d = 77`, class 24 `Ebar A` at `d = 7`, class 38 an `E2`. The
+  surviving `A` is in the imprint relation with the new char, so it does
+  write a second char. But the next `X` datum dies at a 77, and turns a 7
+  into a 63 (going `Y`), at which every later `X` datum dies. `F` and
+  `E`-speed blanks can't share a uniform stream either (an `E`-speed blank
+  overtakes an `F` at 7/45 cells per step) [dead].
+- **The tight 35-pair wrecks the tape on its left [ran,
+  `grow/tripmid.py 3 2 3000`].** With three 21-chars before it, one `X`
+  datum fires it (three `A`s go right, as in the spacing lane), and its
+  `B~w2` turns the char on its left into an `A~w4` cascade; by 3,000
+  steps the left part holds `E2`, `E1` and `F` junk at irregular
+  spacing. So the tripler only works as the first pair of the tape,
+  which is the read point, and it can't get there: every `X` datum
+  emitted after it is written fires it. No blank writes a 35 for an `X`
+  datum anyway (tag lane) [dead].
+- **A `B` from the right does make data without eating chars, but not
+  usefully [ran, `grow/bwave.py`, swap `catalog.py Ebar B`].** `Ebar + B →
+  B~w10 Ebar A~w12` in both classes: the char survives (moved by
+  `(13, 14)`) and two `A`s' worth go right, the finite lane's
+  multiplier. One `B` sent into a 9-char tape gives 4 data and leaves the
+  tape at gaps 155, 81, 105, 77, 105, 45, 44 (from 85 each) with a `?w8`
+  in it. `Bbar` from the right turns the char into `E1` and `C2`.
+- **Leader words of period 2 or more lift the streak cap [hand,
+  `grow/streaks.py`].** Over every necklace of gap classes (`≡ 4 mod 14`),
+  the longest crossing streak with no ghost is 2 for period 1 (only
+  `g ≡ 18`), 5 for period 2 (`(60, 74)`), 7 for period 3, 9 for period 4.
+  The gun's own streams don't qualify: the pristine stream (`46`) has the
+  ghost `10 ↔ 24`, and the escorted one, `(60, 32)` (supply lane's
+  `γ = (1, 5)`), has `24 ↔ 80`, which is the escort itself. Arithmetic
+  only: the remnant chemistry for such words hasn't been run.

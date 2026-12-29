@@ -50,7 +50,7 @@ def inst_with_phi(name, p, xmin, t0):
     return w
 
 
-def blanks(last, cB, nB, gap_cells, t0, first_gap=60, name='F'):
+def blanks(last, cB, nB, gap_cells, t0, first_gap=60, name='F', s=0):
     """nB blanks after the Ebar instance `last`: blank 0 at class cB against
     an X datum leaving `last`, then each next blank at phi + sF with
     sF = 81 (mod 84) so every datum meets its blank at cB, gap_cells apart
@@ -64,16 +64,49 @@ def blanks(last, cB, nB, gap_cells, t0, first_gap=60, name='F'):
     v0 = inst_with_phi(name, p0, b + first_gap, t0)
     out = [(name, v0)]
     for k in range(1, nB):
-        v = (v0[0], v0[1] + k * gap_cells)
+        # spacing vector (0, gap) + s (3, 2): same phase step, s ether steps wider
+        v = (v0[0] + 3 * s * k, v0[1] + k * (gap_cells + 2 * s))
         out.append((name, st.canon(name, v)))
     return out
 
 
-def cycle_items(g, c1, K, Ls, cB=38, nB=12, gap_cells=57, t0=None):
-    items = readpt.tape_items(g, c1, K, Ls)
+def cycle_items(g, c1, K, Ls, cB=38, nB=12, gap_cells=57, t0=None, s=0):
+    items = tape_items(g, c1, K, Ls)
     t0 = t0 if t0 is not None else max(v[0] for n, v in items)
     last = items[-1][1]
-    return items + blanks(last, cB, nB, gap_cells, t0), t0
+    return items + blanks(last, cB, nB, gap_cells, t0, s=s), t0
+
+
+def pair_vector(d, L):
+    """Ebar2 - Ebar1 with phase difference d and separation L (15ths of a
+    cell), wt in [0, 30), ether-consistent; None if there is none."""
+    for wt in range(30):
+        if (L - 4 * wt) % 15:
+            continue
+        wx = (L - 4 * wt) // 15
+        if (wx + 4 * wt - 7) % 14:
+            continue
+        if phi((wt, wx)) % 84 == d:
+            return (wt, wx)
+    return None
+
+
+def tape_items(g, c1, K, Ls, ds=None, back=210):
+    """readpt.tape_items without its range limit on L."""
+    v1 = (0, 0)
+    vA0 = slib.A_for_class(c1, v1, back=back)
+    p0 = slib.phi(vA0)
+    As = [('A', slib.A_at(p0 + k * g)) for k in range(K - 1, -1, -1)]
+    chars = [('Ebar', v1)]
+    v = v1
+    ds = ds or [21] * len(Ls)
+    for L, d in zip(Ls, ds):
+        w = pair_vector(d, L)
+        if w is None:
+            raise ValueError('no (d, L) = (%d, %d)' % (d, L))
+        v = st.canon('Ebar', (v[0] + w[0], v[1] + w[1]))
+        chars.append(('Ebar', v))
+    return As + chars
 
 
 def run(items, T, t0=None):
