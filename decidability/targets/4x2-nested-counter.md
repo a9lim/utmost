@@ -594,3 +594,83 @@ module beside `NestedAT2.lean` (or two, O1 and O2):
    certificates C1–C4 as `decide +kernel` over an abstract `T`), and termination by the binary
    value of the padded `U` under a fixed length bound. This is the larger half.
 6. `decided : MachineDecidedBy (TM.ofCode 4 2 3757614821) (decider stops_all)` and the TSV row.
+
+## AT2 in Lean (2026-12-29, second lane)
+
+Notes from the formalization lane, appended as it goes.
+
+**The kernel is the constraint** [ran]. `decide +kernel` evaluates at roughly 60k simple function
+calls per second here (a plain `Nat` loop of 200k iterations: 3.2 s). neon's suffix abstraction,
+ported to nearest-first lists (`scratchpad/at2lean/absnf.py`, identical to `prove_o2.abs_F`/`abs_G`
+on 20,000 random patterns), makes 203k nested `abs_F(… 0 0 1)` calls over the whole O1 proof
+without a memo and 36k distinct ones with a global memo; its first Stage 1 funnel alone
+(`0^6 100111`, 22 steps, at most 109 patterns wide) has 4,545. In the kernel that funnel took
+49 s with sets as lists of `Nat`-coded patterns and 28 s with sets as binary tries (prefix-closed
+sets, so pruning is free), so the whole O1 proof by neon's closures would be ~20-40 CPU-minutes.
+Two things cut it: closing each stage's patterns as one union instead of one closure per pattern
+(Theorem A: 319 closures and 141k nested calls become one closure and 19k, 8.8k with a memo), and
+a memo threaded through the computation (`fib` with a threaded association list evaluates in
+linear time in the kernel, so the kernel does share). `Nat.log2` is not accelerated in the
+kernel (a loop calling it ran for minutes), so codes avoid it. A set-at-a-time abstraction on
+tries without neon's truncation blows up: the nested call `F(F(·))` makes the work grow like
+`1.47^depth`.
+
+**The 1-ending half is proved in Lean** [ran, 2026-12-29]. `stops_one : ∀ x, Stops (true :: x)`
+(`lean/Decidability/M4N2/Counters/NestedAT2O1.lean`), axioms `[propext, Quot.sound]`. The pieces:
+
+- `NestedAT2Word.lean`: `F`, `G` as total functions (`fg` with fuel `|w| + 1`, enough by
+  `fg_total`; more fuel changes nothing, `fg_succ`), the six rules as `@[simp]` equations, `Res`
+  as a monad, and `stops_tB`/`stops_g0` (a `T` or `G_0` at the near end does not change whether
+  the orbit stops; the `G_0` clock is six visits, then the visit passes to the word behind it).
+- `NestedAT2Abs.lean`: neon's abstraction on tries, `ab`, with soundness `ab_sound` (the claim
+  `FC b p S`: every value of the map on a word starting with `p` is covered by `S`). The base
+  images (`BF0` … `BG2`) are proved by one induction on the length (`base_all`), and Lemmas 1/2
+  (`F` never writes `1^k 0 1` or `1^k 0001`) by another (`F_not_bad`). `closeT T k cur K` is the
+  closure check, cutting every pattern to `T` cells after each step; `closeT_sound` turns `true`
+  into "every word covered by `cur` stops, given `K`".
+- Truncating the patterns of the closure itself (not only the nested ones, which neon already
+  cuts to `|y| + 2`) is what makes the kernel affordable: Stage 1's first funnel drops from 37,784
+  distinct abstraction calls to 5,280 at 23 cells (the core has 23), and from 27 s to 3.6 s in
+  the kernel. A memo threaded through the abstraction does not pay here: the patterns are long
+  (20-50 cells) and almost never repeat (37,784 distinct calls out of 44,910), and the trie
+  lookups made the check slower (43 s against 27 s).
+- With truncation every identity but one becomes a direct closure. `0^5 1 00 111` (Theorem C)
+  closes on its own at 28 cells (69.6k calls), so Theorem A, Corollary B and the map `H` are not
+  needed; Corollary B's `0^6 1 00 111 00 1 00 1` then closes in 3 steps, and Links 1-6 (including
+  Link 6, from the pattern `1`) close in at most 9 steps each. Only `0^7 1` keeps its identity
+  `F^2(X 0^7 1) = G^3(X) 000 1 00 111` (`id_g71`, proved by `simp` with the rules, `X` unknown):
+  its direct closure costs 408k calls, more than all the others together. The image of `G^3`
+  comes from the abstraction (`g3_sub`).
+- The chain is 18 patterns (`NestedAT2O1Data.lean`); the checks sit in four modules
+  (`NestedAT2O1Ca` … `Cd`) so Lake runs them in parallel: 108 CPU-s, 73 s wall on the M5 Max, the
+  largest `0^5 1 00 111` at 73 s. The interpreter (`#eval`) runs all of them in under a second.
+
+**The 0-ending half, and AT2 decided** [ran, 2026-12-29]. `NestedAT2.stops_all : ∀ w, Stops w`
+(`NestedAT2O2.lean`) and `NestedAT2Decided.decided : MachineDecidedBy (TM.ofCode 4 2 3757614821)
+NestedAT2Decided.decider`, axioms `[propext, Quot.sound]`; row in
+`decidability/data/4x2-nested-proved.tsv`. `lake build NestedBatch` from scratch for the AT2
+modules: 190 CPU-s, 76 s wall. The proof of the 0-ending half differs from neon's in two places,
+both simplifications:
+
+- **No lexicographic order.** neon's termination is `|U|` with ties broken by lexicographic
+  order, after an excursion of height at most 4. Requiring instead that every excursion end
+  strictly shorter (`|U'| < |U|`) still closes, with more splitting of `U`'s pattern: 83 patterns
+  for class `(t - 3) mod 6 = 1` and 48 for `= 3` (3 for every other class), patterns of at most 20
+  cells (`decidability/docket4x2/at2/lean_gen.py o2`, which also emits `NestedAT2O2Data.lean`;
+  `lean_gen.py o1` recomputes the O1 chain). So the induction is on `|U|` alone, and the lemmas
+  "`F` and `G` lower" are not needed. Every short word where the split stops (82 and 47 of them)
+  halts at once: its class's word is `.stop`.
+- **Excursions are followed in the kernel**, not case by case. `NestedAT2Big.lean` proves the
+  big step for any `X` by evaluating the rules (`F(U 0^t) = X 00 1^(t-1) 00`; `00 1^r 00 → Z(r-2)
+  T`; five visits take `Z(m+6)` to `Z(m) G_0 T`; the six bases), so the orbit of `U 0^t` stops if
+  the class's word (`X 0^k` or `F(X) 0^k`) does (`stops_big`). `NestedAT2Exc.lean` follows sets
+  of abstract states (class, height above the start, patterns of `U`) layer by layer with the
+  suffix abstraction (`exc`), and `exc_sound` turns a `true` into "every word of the states stops,
+  given every shorter `U` does". The two heavy classes take 40 s and 35 s in the kernel; the
+  other six, the splits and the short words take 2 s together. neon's hand subcases (2a/2b/2c)
+  and certificates C1-C4 are subsumed.
+
+No gap in the paper proof showed up; the Lean proof uses its architecture (suffix abstraction,
+truncation of nested results, the mod-6 collapse, the bounded excursion) and replaces the
+pieces that were hard to formalize (Theorem A's identities, the map `H`, the lex order) by
+kernel checks that turned out cheap once the closure's own patterns are truncated.
