@@ -109,7 +109,7 @@ The same thing in cells [hand]: the only nested case of `E` is
   `A` and `D` visits): the most a visit lengthens a word is 1 at 10 cells, 2
   at 12, 3 at 18, 4 at 22 to 34, 5 at 36 to 38 (first 5:
   `D` on `111111111101111010101011111111111010`, far end first). Random words
-  (`nested/rnd.c`, 3 million visits at 40 to 128 cells, half of them biased
+  (`nested/rnd.c`, 12.4 million visits on 6.2 million words of 40 to 128 cells, half biased
   to 1s): growth 5 at 40 and 64 cells, never 6; every visit ends, the
   slowest in 4,372 steps at 128 cells. So no constant bounds growth, and
   `len + bounded P` cannot be a measure.
@@ -150,7 +150,7 @@ positive cycle.
   passes every no-`00` word in order, so it is eventually constant; a measure
   has to charge `B`'s output to the edge it feeds, not bound it once for all.
 - The near-end side fails too: "room to the top of the length class"
-  rises on 16 of 2,270 call edges at 14 cells (`nested/room.py`), always at
+  rises on 16 of 2,272 call edges at 14 cells (`nested/room.py`), always at
   an overflow.
 
 ### 6. The cell chain and the `E` loop [hand], [ran]
