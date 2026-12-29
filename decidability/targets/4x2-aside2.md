@@ -118,3 +118,38 @@ left extension (a new cell weighs at least 1) in the same step, and the
 extensions are bounded only by the halt two returns later, so an additive
 weight cannot see the budget.
 
+### 5. The kind-2 round map, exactly, and where a rank has to pay [hand, ran]
+
+On `---0LB_1LB0LC_1LA0RD_1RD1RC` every left turn is `C[1] 0 0 1 Y` with
+the head on the leftmost cell of its stretch, and one round is:
+
+- `C1 -> 0RD` and `D0, D0, D1` turn `1001` into `0111` and enter `Y` in C.
+- The D/C sweep from C passes blocks `1 0^m 1` (writing `0 1^m 1`) and turns
+  at the first C on 0 (writing 1, then A on the block's last cell).
+- The B/C/A sweep back (B turns 0s into 1s, flips at a 1 into C, C needs 0,
+  A needs 1) ends at the next left turn one cell to the right.
+
+If `Y` starts with 0 the round is short and `Y -> Y[1:]` exactly; otherwise
+it is longer, and a left sweep can stop early behind a `111 0`, run inner
+rounds there and sweep back later (`rounds.py`). The right end moves only
+when the D/C sweep passes the whole remaining word: `Y in (1 0* 1)*` ends
+in C on the blank (`C0 -> 1LA`: the end grows by one), and
+`(1 0* 1)* 1 0*` ends in D (the glider). Runs that halt grow the right end
+0, 1 or 2 times (985, 70 and 1 of 1,056 halting runs from 24-cell words,
+`ext.py`), early (round 0 to 2 mostly), and after an extension the next
+left turns read `C[1]0101`, `C[1]0010011`, `C[1]001011`, ... (`ext2.py`).
+
+So a rank is "|Y|, then the phase" except at the extension rounds, and
+those need a level above `|Y|` that falls there and never rises: a class
+constant `[the word is not yet processed]` for a regular set P of processed
+words that an extension round lands in, that rounds keep, and on which only
+the glider (in N) extends. The leftover sweep-rank transitions over the
+evtc set (19 with the window) are exactly the two turns (`C[1]` left and
+`D[1] -> C[0]` right), so it is the turns that have nothing to fall on.
+Finding P is the open step [open]; a closed form for the processed words
+would also say why the walk ends within 2 steps.
+
+`decidability/docket4x2/famtc.py` (committed) writes the family closed set
+of section 1 for the 1LC0LC sibling, where the same analysis applies with
+the family's `(01101)^j` as the words that extend every round.
+
