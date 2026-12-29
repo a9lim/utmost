@@ -1,0 +1,61 @@
+# The 53 N/T holes of 4x2-holes-left.tsv (65451f0): a rank over the machine's evtc closed set
+# (decidability/docket4x2/evtc.py, defaults), --sweep, 20 s (jobe, docket4x2/aside/tcsweep.py), with the right
+# frontier ABCD:.*[0] exempt, the left frontier ABCD:[0].* exempt, or both: "rank", the class transitions left,
+# or "noclosed" (the evtc set fails its closure check, so no rank is tried). Then, for every machine that ranks
+# with any of the three (here including those that rank only with both, unlike 4x2-aside-exempt.tsv), the most
+# visits to each frontier over halting runs from every start of span L = 6, 8, 10, 12 (fvp.c of
+# decidability/docket4x2/halters/, cap 20,000). decidability/targets/4x2-flat.md, section 1.
+machine	group	exempt_right	exempt_left	exempt_both	left_visits	right_visits
+---0LB_1LC0LC_1RD0LA_1RB0RB	N	noclosed	noclosed	noclosed	-	-
+---0LB_1LC1LB_1RD0RA_1LB0RC	N	5	5	rank	15,20,20,24	11,12,14,16
+---0LB_1LC1RD_1LA1LD_1RB0RB	N	3948	8120	3549	-	-
+---0LB_1LC1RD_1RD0LA_1RB0RB	N	noclosed	noclosed	noclosed	-	-
+---0LB_1LC1RD_1RD1LD_1LA0RB	N	36	43	rank	4,4,4,4	2,3,3,4
+---0LB_1RB0RC_1LD1RC_0LB0LA	N	rank	7	rank	18,18,18,21	12,13,15,16
+---0LB_1RC0LC_1RD1LD_1LA0RB	N	635	557	494	-	-
+---0LB_1RC0LD_1LA0RB_1RD0LC	N	42	55	38	-	-
+---0LB_1RC1LC_0RD0LD_1LA1RD	N	83	rank	rank	9,12,12,14	5,5,5,5
+---0LB_1RC1LC_1RD0LA_1LC0RB	N	noclosed	noclosed	noclosed	-	-
+---0LB_1RC1LC_1RD1LA_1LB0RD	N	rank	12	rank	5,6,6,6	16,32,32,64
+---0LB_1RC1LD_1LA0RB_1RC0LC	N	noclosed	noclosed	noclosed	-	-
+---0LB_1RC1LD_1LA0RB_1RC1LC	N	rank	11	rank	4,4,4,4	8,14,16,22
+---0LB_1RC1LD_1LA0RD_1RC1RA	N	16	8	rank	6,8,10,12	9,9,9,9
+---0LB_1RC1RD_0RC1RB_1LA0LD	T	42	59	41	-	-
+---1LB_0RC1RD_1RB0LC_1LA0LD	T	7	8	rank	6,6,6,6	1,2,2,2
+---1LB_0RC1RD_1RB1RC_1LA0LD	T	5	6	rank	5,5,5,5	2,2,2,3
+---1LB_1LC1RD_1RA0LD_1LA0RB	N	10	13	rank	8,10,14,16	4,5,5,6
+---1LB_1LC1RD_1RD0LD_1LA0RB	N	7	11	rank	9,10,14,17	5,6,6,7
+---1LB_1RC1LC_0LA1RD_1RB0RB	N	noclosed	noclosed	noclosed	-	-
+0LA0LB_1RB0RC_0RD---_1LA0RB	T	5	4	rank	2,3,4,4	2,4,8,12
+0LA0LB_1RB0RC_0RD---_1LA1RA	T	6	8	rank	2,3,4,5	2,4,5,7
+0LA1LB_1RC0LA_0LA0RD_1RB---	N	noclosed	noclosed	noclosed	-	-
+0LA1LB_1RC0LC_0LA0RD_1RB---	N	noclosed	noclosed	noclosed	-	-
+0LA1LB_1RC1LA_1RD0RB_1LB---	N	rank	5	rank	3,4,5,6	6,9,9,12
+0LA1LB_1RC1LA_1RD0RB_1RA---	N	rank	6	rank	3,3,5,5	8,12,12,16
+0LA1RB_1LC1RC_1RD0LC_0RA---	N	19	rank	rank	2,6,7,14	5,10,10,15
+0LB---_0LC0RD_1LD1LB_1RB1LA	N	324	311	304	-	-
+0LB---_0RC1LC_1RD0LA_1LC0RB	N	noclosed	noclosed	noclosed	-	-
+0LB---_0RC1LC_1RD1LD_1LA0RD	N	rank	13	rank	5,9,9,13	4,6,7,14
+0LB---_1LC0RD_1LD0LD_1RB1LA	N	noclosed	noclosed	noclosed	-	-
+0LB---_1LC0RD_1RB0LD_1RB0RA	N	noclosed	noclosed	noclosed	-	-
+0LB---_1LC0RD_1RB0LD_1RB1LA	N	noclosed	noclosed	noclosed	-	-
+0LB---_1LC0RD_1RD0LD_1LA0RB	T	99	75	rank	10,11,11,11	4,5,5,5
+0LB---_1LC1LB_1RD0RD_1LA1RC	N	5	5	rank	16,18,18,18	8,10,10,10
+0LB---_1LC1LB_1RD1LA_1RB0RD	N	noclosed	noclosed	noclosed	-	-
+0LB---_1RC0LC_0RD0RA_1LA1RB	N	1227	2516	2500	-	-
+0LB---_1RC1LC_1RD0LD_1LA0RD	N	14	10	rank	4,7,9,10	4,8,14,18
+1LA0LB_0LC---_0RA1RD_0RD0RC	T	rank	8	rank	0,0,0,0	4,7,7,7
+1LA0LB_0LC---_0RA1RD_1LD0RC	T	94	104	76	-	-
+1LA0LB_0LC---_0RD0RA_1RC0RC	T	5	7	4	-	-
+1LA1LB_1RC0RC_1LD0RB_0LA---	N	2	124	rank	1,1,1,1	5,6,6,7
+1LB---_0LC0LB_0RD1RA_1RC1RD	N	4	rank	rank	10,15,21,27	2,3,4,4
+1LB---_0RC0LD_0RD1RC_1LA0LB	N	324	253	253	-	-
+1LB---_0RC0LD_1RB0LA_0LC0RC	T	10	rank	rank	0,0,0,0	2,4,6,8
+1LB---_0RC0LD_1RB1RA_0LB0LC	N	noclosed	noclosed	noclosed	-	-
+1LB---_1LC0RC_0RD0LA_0RB1RB	T	12	19	12	-	-
+1LB---_1LC0RC_0RD0LA_0RC1RB	N	noclosed	noclosed	noclosed	-	-
+1LB---_1RC0LB_1LD0RB_0LA0LC	N	234	225	224	-	-
+1LB---_1RC0LB_1LD0RB_1LA0LC	N	2979	2832	3009	-	-
+1LB---_1RC0LD_1LD0RD_1LA0RC	N	rank	11	rank	9,12,13,16	8,8,8,8
+1LB---_1RC0RB_1LD1LC_1RB0LA	N	3140	3360	3371	-	-
+1LB---_1RC1LD_0RD0RC_1LA0LB	N	4343	3827	3862	-	-
