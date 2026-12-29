@@ -74,8 +74,8 @@ machines only need a simulation proof against an intermediate model:
   entries without a halt at `(3, 7)` and `(7, 3)` (`T37PQ`, `FH73`).
 - **Other paradigm directions:** Unary / modular-affine / FRACTRAN-like
   systems (given Madison's compact unary `3x+1` machines at `(7, 2)`,
-  `(4, 3)`, `(3, 4)`, `(2, 7)`), binary tag systems (e.g., Halava & Salo
-  `arXiv:2612.09469`), or finite-tape strongly universal 1D CAs.
+  `(4, 3)`, `(3, 4)`, `(2, 7)`), binary tag systems (Halava & Salo
+  `arXiv:2612.09469`; costed and retired in `binary-tag.md`), or finite-tape strongly universal 1D CAs.
 
 Fuzz-testing candidate machines and encoders against hundreds of random
 systems via `utmost` or Python scripts under `scripts/` before formalizing
@@ -109,6 +109,9 @@ catches encoding edge cases early.
 - [`12x2-2x12-ideas.md`](12x2-2x12-ideas.md) — Why every twelve-state halt
   on the parity queue is decidable, single-arrival far ends at `(2, 12)`, a
   second `(2, 13)` table.
+- [`binary-tag.md`](binary-tag.md) — Neary's and Halava–Salo's binary tag
+  systems as an intermediate model: three views (one is cyclic tag with the
+  deletion as program length), costed against the walls and retired.
 - [`collatz-route.md`](collatz-route.md) — Collatz, FRACTRAN and counter
   machines against the frontier, and a `(15, 11)` machine for generalized
   Collatz functions.

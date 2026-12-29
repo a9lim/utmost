@@ -219,6 +219,9 @@ are still open:
 3. Binary tag systems as the intermediate model: Neary, STACS 2015 (`b → b`,
    `c → u`, deletion number 4p or 10p), and Halava and Salo, arXiv:2612.09469,
    "guarded" binary tag systems (halting by the word shrinking to `b`).
+   *Explored 2026-12-28 in [`../binary-tag.md`](../binary-tag.md): the
+   deletion becomes a cyclic tag program, and one letter controlling an
+   arbitrary appendant needs a third command kind; retired.*
 4. Machines that do not shuttle: in-place sweeps, iterated transducers, a
    driven automaton with a self-made background.
 5. A fixed number of unbounded numbers: counters, FRACTRAN, Collatz-like maps

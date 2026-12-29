@@ -125,3 +125,12 @@ inverse), `check_backward.py` checks it against forward runs,
 `survey16.py` runs it on every length-16 program with 6 or 7 pushes (1 s),
 `ray.py` checks a halting family under a program that drifts up, and
 `residuals.py` counts residuals of a halting set. Each runs in seconds.
+
+## `bintag/`
+
+The bench behind [`../binary-tag.md`](../binary-tag.md): `bintag.py` runs a
+binary tag system as letters, as chunks and as its phase queue and checks
+the views against each other, builds Neary's `u` (STACS 2015, Table 1) from a
+cyclic tag program and checks it against a cyclic tag reference; `growth.py`
+measures how long Neary's word gets per simulated step. Each runs in under a
+second.
