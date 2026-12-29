@@ -185,3 +185,74 @@ with upstream's parity queue on every record halt on every push (on 6 to
 completes. No single edit removes the integration, as
 `5x4-architectures.md` section 5 says: undoing it is the job of `PQ54`'s
 difference states, a whole state more.
+
+### 7. State merges **[ran]** **[dead]**
+
+A way to free a whole row rather than one entry: send every transition
+into state X to state Y (`merge.py`), so the table runs on one state fewer
+and X's row is free for the halt. Over `FOLD`, `FH73`, `G37`, `X37`,
+`T37PQ` (42 merges at `(7, 3)`, 6 at `(3, 7)`), 15, 13, 4, 4 and 4 keep
+the layout; the ones whose records all agree with the parent's system
+(`FOLD` `B → A`, `FH73` `B → A`, `G37` `C → B`, and the `E`/`F`/`G → C`
+family) deliver a constant command stream: the merged carry state stops
+the register's prefix XOR, so every trip brings the same command (or no
+trip completes). Nothing there for `(6, 3)` or `(3, 6)`.
+
+### 8. `(12, 2)`: the 22 halt-free tables **[ran]**
+
+`layouts.L122` is the layout of the `(13, 2)` (`12x2.md` 0.2): pairs `1 b`
+of ais523's register, the delimiter, the gap of ones, the marker and the
+queue. The turn is a blank left of everything written so far (`tmcore`'s
+moving-left mode: each command leaves a neutral pair `1 0` at the left
+end), and the command is the state the reader leaves in (`U` push, `W`
+pop). Two things the bench needed: programs in upstream's discipline
+(every push after a pop; pushes back to back break most of the 22 tables,
+which is fine since compiled programs never do it), and the decoder's
+right edge taken from the initial word, not the head (the first version
+cut the word's last cells and looked like a 3% disagreement with the
+parity queue).
+
+With that, all 22 tables run upstream's parity queue on every command of
+300 instances (10,836 nonempty queues, or 10,733 for `T09`/`T19`, whose
+first push takes a different route; all 24 entries read), and
+`infer.py` reads it as `PQ` keyed by the parity of the zeros. A pop of the
+empty queue leaves it empty, as `12x2.md` 0.2 says.
+
+The neighbourhood is the union over the 22 tables of every halt and every
+halt plus one more edit, deduplicated: 514,889 tables, run on jobe in six
+shards (`nbhd.py T00 --two --union T00,...,T21 --shard i/6`, 120 full
+instances each).
+
+### 9. Every legit group that halts only near the empty queue, by eye **[hand]** **[dead]**
+
+The hit test asks for agreement with a reference, which would miss a
+neighbour that runs some other system with a good halt. So over every
+output file, the legit groups whose halts all came on queues of at most
+two cells, whatever their system:
+
+- **Systems with no information in the queue.** Most of them (`FH73`
+  swaps, `N1`/`N0`/`M1`/`M0` with `(D, 0) = 0RE`) never append, or append
+  one fixed letter whatever the front says; several never halt at all in
+  the 300 instances.
+- **`X37` with `(B, 0) = ---`, `(B, 5) = 5RA`** (and `6RA`):
+  `0RB1LA2LA5LA6LA3LA4LA_---1RB2RC5RB6RB5RA4RC_3LA2RC1RB5RC6RC5RA5LA`.
+  The bit queue with "append on a front 1" turned into a delete, halting
+  exactly when the queue empties. Only `1` is ever appended, so the zeros
+  are finitely many and every run ends in a queue of ones that drains:
+  decidable. `G37`'s matching group (`(B, 6) = 5RA`) is the same with the
+  letters exchanged.
+- **`FOLD` with `(E, 0) = ---`, `(F, 1) = 0RE`** (or `0LC`):
+  `0RC1LA2LB_0RD2LB1LA_0RE1RC2RC_1RF1RD2RD_---1RD2LG_2LG0RE0LA_0LA1LG2LG`.
+  Grill Tag with command 1 on a front `0` looking one cell further:
+  `0 0` deletes and appends `0 1`, `0 1` deletes, a lone `0` halts. Every
+  append is the block `0 1`, so once the initial word is consumed the
+  queue is `(0 1)^n` with the program's phase: a one-counter machine,
+  decidable.
+- **`IPQ44`'s 96 legit groups** were run against upstream's parity queue
+  and `IPQ44`'s own integrating system record by record: 3 agree with the
+  parity queue on all their records, and they halt on every push (queues
+  up to 8 cells: the push never completes); 12 are `IPQ44` itself with an
+  unread entry changed; the other 81 agree with neither.
+
+So nothing at distance more than zero hides a universal system with a
+rare halt either.
