@@ -13,15 +13,19 @@ Tools in `../docket4x2/narrow/`; data in `../data/4x2-narrow-exempt.tsv`.
 ## Ranking (easiest first)
 
 All 66 run (T12 not: its base rank alone takes 296 s). The full order, with columns, is
-`../data/4x2-narrow-exempt.tsv`. The order sorts first by tier: bounded (at most 5 visits to the
-exemption at every word length tried, no run past 5,000 steps), then growing (visits grow with
-the word), then long (some 16-cell word runs past 5,000 steps), then M3's wall. Within the
-bounded tier it sorts by the read tree's growth per cell, and in the other tiers by visits. [ran]
+`../data/4x2-narrow-exempt.tsv`. The order sorts first by tier: few (at most 5 visits to the exemption
+on random words of 16 to 64 cells, and no run past 5,000 steps), then growing (visits grow with
+the word), then long (some 16-cell word runs past 5,000 steps), then M3's wall. Within the first
+tier it sorts by the read tree's growth per cell, and in the other tiers by visits. [ran]
 
-**Bounded, 21 machines.** `hE` here is a bounded number of passes over the word: no measure on
-the visits, but each pass is an induction over a block language.
+**Few visits, 21 machines.** "Few" is not a bound. Counting over every word of 18 cells (17
+free; the `ex18` column in the TSV), most of these machines still creep up, by one or two visits
+over the exhaustive 12-cell count, and `---0LB_0LC1LC_1RD0LA_1RC0RD` reaches 8. Only #2 (3
+visits at 8, 10, 12 and 18 cells) and m4's #10 (3) hold still. #3's visits are unbounded on a
+thin language (§4). So in this tier `hE` is a pass over a block language. The pass returns
+seldom, and its return words form a thin language, which still needs a measure.
 
-| # | machine | narrowest | visits | growth | families | reading |
+| # | machine | narrowest | visits (random) | growth | families | reading |
 |---|---|---|---|---|---|---|
 | 1 | `---0LB_1RC1LC_0RD0LD_1LA1RD` | `B:[0]011.*` | 4 | 1.31 | 115 | left frontier; reads a 0-run at 11 steps a cell, 1s branch into bounces |
 | 2 | `1LB---_1RC0LD_1LD0RD_1LA0RC` | `C:.*000100[0] D:.*0^18 1[0]` | 3 | 1.44 | 29 | [hand] a pass over 3-blocks {000, 001, 101}, §4 |
@@ -52,10 +56,12 @@ Their `hE` holds an unbounded counter or bouncer, which is the problem the dedic
 
 **Wall** (#66): M3, exempt at a `00` wall, which the probes don't model.
 
-What to take from it [hand]: the easiest `hE`s are #2, #3 and #6. Each is a single left pass
-over a block language plus a short return, two or three visits, and 20 to 60 rule families. Each
-is still more than S1 was: S1 had one pass and a residue split, and these have two languages and
-a bounded iteration. #3 is the smallest (§4). No exemption in the group is a finite case split.
+What to take from it [hand]: the easiest `hE`s are #2, #3 and #6. Each is a left pass over a
+block language with a short return, and has 20 to 60 rule families. Each is still more than S1
+was: S1 had one pass and a residue split, and these have two languages and an iteration. Over
+every word of 18 cells, #2 is the only one whose visit count holds still, which makes it the best
+first target. #3 has the smallest rule set and a potential that settles each segment, but its
+visits grow (§4). No exemption in the group is a finite case split.
 
 ## Collatz watch
 
@@ -122,14 +128,14 @@ What they show across the 66 [ran]:
   halts at once, `D:.*1[0]` on `1LB---_1RC0LD_1LD0RD_1LA0RC` in two steps): every `hE` has
   branches that read arbitrarily deep, so every proof needs at least one pass lemma by induction,
   as S1's `prop` and `sweep`.
-- **Visits split the group in three.** 25 machines have at most 3 to 7 visits at every length
-  tried (random words of 64 cells included): the frontier map is iterated a bounded number of
-  times, so no measure on the iteration is needed, only the passes. 16 have visits that grow
+- **Visits split the group in three.** 25 machines have at most 3 to 7 visits on random words
+  of up to 64 cells. Counting over every word of 18 cells mostly adds one or two more (§1), so
+  even these iterate the frontier map a slowly growing number of times. 16 have visits that grow
   with the word, up to 10 to 30 (counters and bouncers eating junk, S3 and S4 among them). 24 run
   past 5,000 steps from some 16-cell word with 20 to 150 visits (the counters of the `nested`
   family and the h6s kind, the bouncers2 bouncers, S2): their `hE` is a counter or a bouncer
   over unbounded rounds, the same problem the dedicated lanes are on.
-- **Branch growth ranks the passes.** On the bounded-visit machines the growth per cell runs from
+- **Branch growth ranks the passes.** On the few-visit machines the growth per cell runs from
   1.44 (`1LB---_1RC0LD_1LD0RD_1LA0RC`) to 2.0 (`1LB---_0RC0LD_1RB0LA_0LC0RC`, where every word is
   read through): the lower it is, the smaller the language the pass reads and the fewer end cases.
 
@@ -170,9 +176,13 @@ either way.
   - B on `0` writes `0` and becomes C (`B0 = 0RC`); B on `1` goes right as D (`B1 = 1RD`).
 - That D either goes left again (`D1`, a short inner pass) or comes back to the frontier for a
   second visit. C past the last `1` is the cycler.
-- Probes: at most 2 visits and 113 steps from 64 cells; the read tree grows 1.56 a cell; about
-  20 rule families. A proof needs a pass lemma over `(1 | 011)*`, a walk lemma over the
-  rewritten blocks, and the inner bounces. That is about two S1-sized pieces.
+- On random words of 64 cells: at most 2 visits and 113 steps. The read tree grows 1.56 a
+  cell, with about 20 rule families. Over all words the visits grow (below).
+- A proof needs:
+  - a pass lemma over `(1 | 011)*`;
+  - a walk lemma over the rewritten blocks with their inner bounces, or the potential below in
+    place of both;
+  - a measure on the visits.
 
 A potential for #3 [hand, ran]. Read the tape as a binary fraction with the most significant
 digit on the left, `V = sum c_i 2^-i`, and give D a pending carry of `2^-p` at its position
@@ -184,11 +194,20 @@ and A and turns B), `Phi` bounds the run with no block language at all. 436,422 
 random configurations in every state agree, with `Phi` exact in rationals. It does not bound the
 visits: each visit moves the frontier one cell right, and the rises shrink with it.
 
-So what a proof of #3 needs is the visit map itself. Exhaustively over 15 free cells, 16,384
-words, there are at most 2 visits; 8 words reach 2. Every visit after the first has `c1 = c2 = 1`
-(the segment enters the visit as `C0` at `F-1`, then `B1` at `F`). The open step is a regular
-description of the words that come back, together with the fact that their images do not come
-back again.
+So what a proof of #3 needs is the visit map itself, and it does not stop at two.
+`tchain.py 22` counts the returns to the outer frontier over all 2M words up to 22 cells, in
+4.5 s: 109,068 words return once, 1,094 twice and 10 three times. The first word to return three
+times has 19 cells: `1110101111010111101 -> 11011101111010111101 -> 111011011101110111101 ->
+1101101101101101110111`. So the returns grow by about one per 7 cells, inside a thin language
+that random words of 64 cells never hit.
+
+The commonest return rewrites a prefix: `111010 u -> 1101110 u`, nearest first, with `u` unread.
+The next segment then reads `u` with D from `c7`. To its right are the rewritten tokens
+`0 | 001 | 001`, the tokens every pass leaves behind. Every visit after the first has
+`c1 = c2 = 1`. So `hE` for #3 is an induction over visits with a measure on the unread suffix,
+where each return consumes a piece of `u`. The potential settles each segment, and the language
+of return words is the open part. Taken over its visits, #3 is a counter on a thin language,
+nearer the growing tier than its random counts said.
 
 **#2 `1LB---_1RC0LD_1LD0RD_1LA0RC`, `C:.*[0] D:.*1[0]`** (first pass; the regrown
 `C:.*000100[0]` leaves the same structure).
@@ -216,8 +235,11 @@ back again.
 
 ### 5. What is open
 
-- No closure was attempted: the survey took the lane's time. #3 is the next target. Its proof
-  plan is the three lemmas in §4, on S1's template.
+- No closure was attempted.
+  - #2 is the first target: its visits hold at 3 over all words of 18 cells, and its pass reads
+    one block language.
+  - #3 is next: the potential settles its segments, but its visit language is still open.
+  - Both are bigger than S1. §4 has the plan for each.
 - T12 was not narrowed.
 - M3's wall exemption was narrowed (`B:.*010[0].*`, 18 levels, 150 classes) but not probed.
 - The probe descriptions in the TSV marked `[probes]` are read off rule counts, not by hand.
