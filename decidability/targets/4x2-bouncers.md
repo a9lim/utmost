@@ -252,3 +252,36 @@ left with `.*1[0]1.*`, 2,262 with a two-cell window, 30 s). This is where
 a bouncer family with a bounce as a macro step would start: the state at
 a far turn is `(block)^k` plus a garbage word, and the family's measure
 is that defect count.
+
+### 9. Against the prior-art scout's two notes [ran, summary]
+
+- **The BBB(4) Collatz machine** `1RB1LD_1RC1RB_1LC1LA_0RC0RD` (Ligocki;
+  `universality/prior-art-2026.md`). Distance from each of the 210 holes
+  to it, in entries that differ, minimised over all 24 relabellings of
+  the states and the mirror: one hole at 3 (`1LA1LB_1RC0LB_0RD1RC_0RA---`,
+  no longer open on main), six at 4 (three open:
+  `---1LB_1LC0RB_1LD1RC_1LB1LA`, `---1LB_1LC0RB_1LD1RC_1RD1LA`,
+  `1LB---_1RC0RB_1LD1RA_0LC0LD`), the rest at 5 to 7 of 8. No open hole
+  is one or two entries from it.
+- **Counters left.** Besides the two of section 6, the other two
+  counter-like N holes are binary counters too:
+  `1LB---_0RC0RA_1RB1LD_1RC0LD` (right records `1 (10)^k [0]`, left
+  `[0] (0)^(2k+1) 1`, time doubling) and `1LB---_0RC0LD_0RD1RC_1LA0LB`
+  (`0 (1)^(2k) [0]` growing right, time doubling a record pair). Ordinary
+  ranks with the one-cell window close `0LB---_1RC1LB_0LD1RD_1RA0RC` and
+  `1LB---_0RC0RA_1RB1LD_1RC0LD` in 4 s each (pass 3), where the sweep
+  search had stopped at 14 and 17 left. The level the rank uses for the
+  carry is whatever the solver found; I have not read it.
+- **Yokoyama's reversible (4, 2)** (`yokoyama-lab/small-machine-zoo`
+  a5f5344, `docs/four-state-two-symbol-proof.md`, read; the certificate
+  modules not read). Same raw material as `Utmost/Rank.lean`, automata on
+  the two half-tapes, used differently. Their potential does not increase
+  until the machine halts or reaches a situation it never leaves, and is
+  used to bound the tape, so halting is then decided over finitely many
+  configurations. Ours is a lexicographic list of weighted automata that
+  strictly falls on every step outside the closed set, so it bounds the
+  remaining run directly. Their 20 hardest normal forms take
+  *nondeterministic* automata (`Annot.lean`). That is the same move as
+  the boundary-guessing count of section 8, which a weighted automaton over ℕ
+  expresses as a sum over runs, so the clean bouncers may want what their
+  hardest 20 needed.
