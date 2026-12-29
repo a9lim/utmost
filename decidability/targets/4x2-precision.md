@@ -190,3 +190,62 @@ The wide sweep (`sweep2.py` on jobe) also passes, with no listed key, on
 `---1LB_0LA1LC_1RC1RD_1LA0RC` R (tail DFA, K = 3, sim 3) and
 `---1LB_1LC0LC_0RD1LB_0RA1RD` L (tail DFA, K = 3, 1s, vw): `tailcert`'s
 configurations start at K = 5, and K = 3 is what these need.
+
+### 7. The A sides: the walk, not the visits [probe]
+
+`esccert.py --search` on the 89 open A/AT sides of `4x2-mac-growth.tsv`
+(jobe, 4 processes, 40 s a side, extcert's candidates at K = 3, 5, weights
+none, 0s, 1s, with and without `vw`): **no pass**. 87 fail in A, the walk
+over blanks: a cycle outside the glider without weights, a ranked cycle
+that loses no weight or an unbounded step with them. V' passes on nearly all
+of them; the listed keys do not help, since the walk's trouble is its own
+precision, not a visit that never comes back.
+
+`---0LB_1LC0LC_1LA0RD_1RD1RC` L (walks of at most 1 round in the growth
+table) at K = 5, `$`/`+` classes: 37 walk nodes, 29 in the glider, and the
+cycle outside it is a self-loop `C:10101|+ -> C:10101|+`. Concretely, of
+the rounds from C over blanks on `10101 u` (u up to 11 cells) 2771 halt, 1255
+go to `D:01101...` (which glides: D writes 1s and runs right), 64 come back
+to `C:10101...`, 5 to `D:01011...`. The C to C rounds are a zigzag on top
+that rewrites `10101 0 10111` as `10101 10111` (one cell shorter), but the
+extent also grows by 1 on most of them (121 of 132 at u up to 12 cells:
+`101010101111 -> 1010110111001`), so neither the extent, the 0s nor the 1s
+fall: weights `ext`, `zeros`, `ones`, `(1, 2)`, `(2, 1)` at K = 3, 5, 7 all
+fail. What bounds these walks is structural (the pattern under the zigzag),
+and the A abstraction would need either classes that see it or a measure
+read from the top of the word rather than past the prefix. Not tried
+further.
+
+### 8. All 420 sides of the 210 holes, and the batch [done]
+
+`sweep2.py` (the T and N lists, 276 sides; the prototype of `esccert.py
+--search`, the same tries without the second analysis) and `esccert.py
+--search` (the 89 A sides, then the 55 sides of the holes on neither list) on jobe, each
+side with the tail DFA (sim = K) and extcert's candidates, K = 3, 5,
+weights none / 0s / 1s, with and without `vw`, 15 s a try, 40 s a side:
+passes on **17 machines** (A 10, N 6, AT 1), one side each in
+`decidability/data/4x2-escape-pass.tsv`:
+
+- 10 A machines on the side that is *not* their A side: the visits of that
+  side, which the earlier families failed on, pass once keys without
+  outcomes are let through (6 or 8 listed keys each, K = 3, a learnt
+  candidate DFA), and the walk over blanks passes there as well. The A
+  sides of the same machines still fail in A.
+- 6 N machines, 4 of them with no listed key at all, at K = 3 with the tail
+  DFA (`tailcert` starts at K = 5) or K = 3, 5 with weights on a candidate.
+- the AT machine `---0LB_1LC1LB_1LA0RD_1RD1RC` (section 4).
+
+All 17 kernel-checked: `lake build ExtentEscBatch` (three parts, 32 s wall on
+the Mac, 67 CPU-s), every `_decided` theorem on `propext` and `Quot.sound`;
+the theorems are `decidability/data/4x2-escape-proved.tsv`. The first of them
+is also `Decidability/ExtentEscSamples.lean`, in the default build.
+
+What is left of the 210, by group and the most common verdict of the last
+tries on each side (a side counts once): 193 machines, N 104, AT 44, A 34,
+T 11. A in the walk (ranked or not): 157 sides; a sub-visit after unbounded
+growth: 86; a visit on a tail that leaves a word that is not one: 55; a
+cycle in the visit cell graph: 74; timeouts and budget: 13; a call cycle
+without descent that the exemption does not lift: 1. Category a has one
+side left (`---0LB_1LC0LC_1LA0RD_1RD1RC` R, section 5); the `(10111)^k`
+pushing of its sibling `---0LB_1LC1LB_1LA0RD_1RD1RC` is what the exemption
+handles.

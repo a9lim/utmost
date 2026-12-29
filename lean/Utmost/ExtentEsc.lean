@@ -714,7 +714,6 @@ theorem cellAt (h : checkL M c E = true) (q : Fin m) (x : Fin n) (L R : List (Fi
 
 /-! ## The walk -/
 
-
 /-- Where the decider stops: an escape, the start of a visit on a word whose
     full key is listed, or the glider. -/
 def stopE (c : Extent.Cert m n) (E : BT (Fin m × AW n)) (q : Fin m) (t : Tape n) : Bool :=
@@ -722,7 +721,7 @@ def stopE (c : Extent.Cert m n) (E : BT (Fin m × AW n)) (q : Fin m) (t : Tape n
 
 variable (M c E)
 
-/-- The run from `s` halts, escapes or meets the glider. -/
+/-- The run from `s` halts, escapes (`escE`) or meets the glider. -/
 abbrev Settles (s : Config m n) : Prop := Rank.Reaches M (stopAt (stopE c E)) s
 
 variable {M c E}
