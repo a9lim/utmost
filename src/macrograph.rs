@@ -13,7 +13,7 @@
 use std::fmt::Write as _;
 
 use crate::macrorule::{
-    self, head_cell, Book, Cert, Drive, End, Exp, Prove, Rule, SCfg, Seg, Side, Step,
+    self, head_cell, Book, Cert, Drive, End, Exp, Prove, Rule, SCfg, Seg, Side, StarOp, Step,
 };
 use crate::tm::Machine;
 
@@ -157,6 +157,25 @@ impl Closed {
                             }
                             s = u;
                         }
+                    }
+                }
+                Seg::Star(ts, _) => {
+                    // every class some sequence of tokens can reach (a superset)
+                    loop {
+                        let mut u = s.clone();
+                        for w in ts {
+                            let mut t = s.clone();
+                            for &x in w.iter().rev() {
+                                t = apply(&t, x);
+                            }
+                            for (a, b) in u.iter_mut().zip(&t) {
+                                *a = *a || *b;
+                            }
+                        }
+                        if u == s {
+                            break;
+                        }
+                        s = u;
                     }
                 }
             }
@@ -305,7 +324,7 @@ impl Fit {
                 .map(|s| match s {
                     Seg::Cell(_) => 1,
                     Seg::Run(u, e) if e.is_const() => u.len() as u64 * e.c,
-                    Seg::Run(..) => 1000,
+                    Seg::Run(..) | Seg::Star(..) => 1000,
                 })
                 .sum()
         };
@@ -329,6 +348,96 @@ fn reshape_rec(
             true
         }
         None => false,
+    }
+}
+
+/// Reshape a star at segment `i` by `op`, recording the step.
+fn star_rec(cur: &mut Vec<Seg>, steps: &mut Vec<Step>, right: bool, i: usize, op: StarOp) -> bool {
+    match macrorule::star_at(&op, i, cur) {
+        Some(x) => {
+            *cur = x;
+            steps.push(Step::Star { right, i, op });
+            true
+        }
+        None => false,
+    }
+}
+
+/// Bring the tokens at `pos` (cells spelling a token, runs of a token) and a star after them
+/// into one star over `ts`, leaving cells for `rem`, the pattern's cells after its star.
+/// Returns the star's counts.
+fn absorb_star(
+    cur: &mut Vec<Seg>,
+    steps: &mut Vec<Step>,
+    right: bool,
+    pos: usize,
+    ts: &[Vec<u8>],
+    rem: &[u8],
+) -> Option<Vec<Exp>> {
+    // tokens from `pos`, greedily, longest first: (token, is a run, position after)
+    let mut items: Vec<(usize, bool, usize)> = vec![];
+    let mut j = pos;
+    loop {
+        match cur.get(j) {
+            Some(Seg::Run(u, _)) => match ts.iter().position(|w| w == u) {
+                Some(t) => {
+                    j += 1;
+                    items.push((t, true, j));
+                }
+                None => break,
+            },
+            Some(Seg::Cell(_)) => {
+                let mut best: Option<(usize, usize)> = None;
+                for (t, w) in ts.iter().enumerate() {
+                    if !w.is_empty()
+                        && cells_at(cur, j, w.len()).as_ref() == Some(w)
+                        && best.is_none_or(|b| w.len() > b.1)
+                    {
+                        best = Some((t, w.len()));
+                    }
+                }
+                match best {
+                    Some((t, k)) => {
+                        j += k;
+                        items.push((t, false, j));
+                    }
+                    None => break,
+                }
+            }
+            _ => break,
+        }
+    }
+    let own = matches!(cur.get(j), Some(Seg::Star(cts, _)) if cts.iter().all(|u| ts.contains(u)));
+    if own {
+        if let Some(Seg::Star(cts, _)) = cur.get(j) {
+            if cts.as_slice() != ts {
+                star_rec(cur, steps, right, j, StarOp::Widen(ts.to_vec()));
+            }
+        }
+    } else {
+        // as many tokens as leave the pattern's cells after the star
+        while !rem.is_empty() {
+            let at = items.last().map_or(pos, |x| x.2);
+            if cells_at(cur, at, rem.len()).as_deref() == Some(rem) {
+                break;
+            }
+            items.pop()?;
+        }
+        j = items.last().map_or(pos, |x| x.2);
+        star_rec(cur, steps, right, j, StarOp::New(ts.to_vec()));
+    }
+    for &(t, run, _) in items.iter().rev() {
+        if run {
+            j -= 1;
+            star_rec(cur, steps, right, j, StarOp::Run(t));
+        } else {
+            j -= ts[t].len();
+            star_rec(cur, steps, right, j, StarOp::Cells(t));
+        }
+    }
+    match cur.get(pos) {
+        Some(Seg::Star(_, es)) => Some(es.clone()),
+        _ => None,
     }
 }
 
@@ -364,8 +473,32 @@ fn fit_side(
         }
     }
     let mut pos = 0;
-    for ps in &p.segs {
+    for (pi, ps) in p.segs.iter().enumerate() {
         match ps {
+            Seg::Star(ts, pes) => {
+                let vars: Vec<usize> = pes
+                    .iter()
+                    .map(|e| match node_var(e) {
+                        Some((v, 0)) => Some(v),
+                        _ => None,
+                    })
+                    .collect::<Option<_>>()?;
+                let rem: Vec<u8> = p.segs[pi + 1..]
+                    .iter()
+                    .map(|x| match x {
+                        Seg::Cell(a) => Some(*a),
+                        _ => None,
+                    })
+                    .collect::<Option<_>>()?;
+                let es = absorb_star(&mut cur, steps, right, pos, ts, &rem)?;
+                for (t, v) in vars.iter().enumerate() {
+                    if binds[*v].as_ref().is_some_and(|x| *x != es[t]) {
+                        return None;
+                    }
+                    binds[*v] = Some(es[t].clone());
+                }
+                pos += 1;
+            }
             Seg::Cell(a) => {
                 match cur.get(pos)? {
                     Seg::Cell(b) if b == a => {}
@@ -555,15 +688,29 @@ fn generalize(d: &SCfg, opt: &Build, min: usize) -> SCfg {
         } else {
             normalize(&segs)
         };
-        let free = s.free || segs.len() > opt.window;
+        // the window, stretched to keep every star
+        let w = segs
+            .iter()
+            .rposition(|x| matches!(x, Seg::Star(..)))
+            .map_or(opt.window, |k| opt.window.max(k + 1));
+        let free = s.free || segs.len() > w;
         let segs = segs
             .into_iter()
-            .take(opt.window)
+            .take(w)
             .map(|x| match x {
                 Seg::Run(u, e) => {
                     let v = Exp::var(next).plus(e.c.min(1));
                     next += 1;
                     Seg::Run(u, v)
+                }
+                Seg::Star(ts, _) => {
+                    let es = (0..ts.len())
+                        .map(|_| {
+                            next += 1;
+                            Exp::var(next - 1)
+                        })
+                        .collect();
+                    Seg::Star(ts, es)
                 }
                 c => c,
             })
@@ -584,6 +731,7 @@ fn shape(p: &SCfg) -> SCfg {
             .iter()
             .map(|x| match x {
                 Seg::Run(u, _) => Seg::Run(u.clone(), Exp::konst(0)),
+                Seg::Star(..) => Seg::Star(vec![], vec![]),
                 c => c.clone(),
             })
             .collect(),
@@ -596,9 +744,11 @@ fn shape(p: &SCfg) -> SCfg {
     }
 }
 
-/// `a` with each run's constant lowered to `b`'s where `b`'s is smaller.
+/// `a` with each run's constant lowered to `b`'s where `b`'s is smaller, and each star over
+/// the tokens of both (new tokens on fresh variables).
 fn widen(a: &SCfg, b: &SCfg) -> SCfg {
-    let f = |x: &Side, y: &Side| Side {
+    let mut next = a.nvars();
+    let mut f = |x: &Side, y: &Side| Side {
         segs: x
             .segs
             .iter()
@@ -611,16 +761,116 @@ fn widen(a: &SCfg, b: &SCfg) -> SCfg {
                         a: e.a.clone(),
                     },
                 ),
+                (Seg::Star(ta, ea), Seg::Star(tb, _)) => {
+                    let (mut ts, mut es) = (ta.clone(), ea.clone());
+                    for w in tb {
+                        if !ts.contains(w) {
+                            ts.push(w.clone());
+                            es.push(Exp::var(next));
+                            next += 1;
+                        }
+                    }
+                    Seg::Star(ts, es)
+                }
                 (c, _) => c.clone(),
             })
             .collect(),
         free: x.free,
     };
-    SCfg {
-        q: a.q,
-        l: f(&a.l, &b.l),
-        r: f(&a.r, &b.r),
+    let l = f(&a.l, &b.l);
+    let r = f(&a.r, &b.r);
+    SCfg { q: a.q, l, r }
+}
+
+/// Whether `w` is a concatenation of the tokens.
+fn parses(w: &[u8], ts: &[Vec<u8>]) -> bool {
+    let mut ok = vec![false; w.len() + 1];
+    ok[0] = true;
+    for i in 0..w.len() {
+        if ok[i] {
+            for t in ts {
+                if !t.is_empty() && w[i..].starts_with(t) {
+                    ok[i + t.len()] = true;
+                }
+            }
+        }
     }
+    ok[w.len()]
+}
+
+/// Node `p` with a star where its own case's end `c` has a word `p` lacks: a node's
+/// self-loop writes one token a round, and the star keeps them apart from its tails. On a side
+/// that has a star, a word before the end's star that is not a token becomes one.
+fn star_node(p: &SCfg, c: &SCfg, kmax: usize) -> Option<SCfg> {
+    if p.q != c.q {
+        return None;
+    }
+    let cells = |x: &[Seg]| -> Option<Vec<u8>> {
+        x.iter()
+            .map(|s| match s {
+                Seg::Cell(a) => Some(*a),
+                _ => None,
+            })
+            .collect()
+    };
+    for right in [true, false] {
+        let (ps, cs) = if right { (&p.r, &c.r) } else { (&p.l, &c.l) };
+        let cseg: Vec<Seg> = cs
+            .segs
+            .iter()
+            .filter(|x| !matches!(x, Seg::Run(u, e) if u.is_empty() || e.is_zero()))
+            .cloned()
+            .collect();
+        let pseg = &ps.segs;
+        let a = pseg.iter().zip(&cseg).take_while(|(x, y)| x == y).count();
+        let mut q = p.clone();
+        let side = if right { &mut q.r } else { &mut q.l };
+        if let Some(k) = pseg.iter().position(|x| matches!(x, Seg::Star(..))) {
+            // a word before the end's own star, not a token yet
+            let Some(jc) = cseg.iter().position(|x| matches!(x, Seg::Star(..))) else {
+                continue;
+            };
+            if a < k || jc <= k {
+                continue;
+            }
+            let Some(w) = cells(&cseg[k..jc]) else {
+                continue;
+            };
+            let Seg::Star(ts, es) = &mut side.segs[k] else {
+                unreachable!()
+            };
+            if w.len() > kmax || parses(&w, ts) {
+                continue;
+            }
+            ts.push(w);
+            es.push(Exp::var(p.nvars()));
+        } else {
+            let tail = pseg.len() - a;
+            if cseg.len() <= pseg.len() || (ps.free && tail > 0) {
+                continue;
+            }
+            let end = if ps.free {
+                cseg.len()
+            } else {
+                cseg.len() - tail
+            };
+            if cseg[end..] != pseg[a..] {
+                continue;
+            }
+            let Some(w) = cells(&cseg[a..end]) else {
+                continue;
+            };
+            if w.is_empty() || w.len() > kmax {
+                continue;
+            }
+            side.segs
+                .insert(a, Seg::Star(vec![w], vec![Exp::var(p.nvars())]));
+        }
+        if fit(&q, c).is_some() {
+            return Some(q);
+        }
+    }
+    None
 }
 
 /* ---------- Graphs ---------- */
@@ -688,6 +938,8 @@ pub struct Build {
     /// to `fold` cells, at least three copies) and generalized.
     pub samples: usize,
     pub sample_steps: u64,
+    /// Star segments from self-loops, over tokens of up to this many cells (0: none).
+    pub stars: usize,
 }
 
 impl Default for Build {
@@ -703,6 +955,7 @@ impl Default for Build {
             max_restarts: 50,
             samples: 0,
             sample_steps: 2000,
+            stars: 0,
         }
     }
 }
@@ -715,11 +968,15 @@ impl Build {
                 .map(|s| match s {
                     Seg::Cell(_) => 1,
                     Seg::Run(u, e) if e.is_const() => u.len() as u64 * e.c,
-                    Seg::Run(..) => 1000,
+                    Seg::Run(..) | Seg::Star(..) => 1000,
                 })
                 .sum()
         };
         for (cs, ps, x) in [(&d.l, &p.l, &f.extra_l), (&d.r, &p.r, &f.extra_r)] {
+            if self.stars > 0 && x.iter().any(|s| matches!(s, Seg::Star(..))) {
+                // a star keeps a pass's output apart from the tail; spilling it undoes that
+                return false;
+            }
             let k = cells(x);
             if !cs.free && ps.free && self.keep_closed > 0 && k >= self.keep_closed as u64 {
                 return false;
@@ -978,6 +1235,12 @@ fn build_once(
                     continue;
                 }
             };
+            if opt.stars > 0 {
+                if let Some(q) = star_node(&g.nodes[i], &c, opt.stars) {
+                    g.nodes[i] = q;
+                    return Built::Widen(i, g.nodes);
+                }
+            }
             // An accepted fit to a node, else a new node (or a widened old one).
             let mut hit = best_fit(&g.nodes, &c).filter(|(k, f)| opt.accepts(f, &c, &g.nodes[*k]));
             if hit.is_none() {
@@ -1055,7 +1318,31 @@ fn relabel(t: &macrorule::Tree, edge_of: &[Option<usize>]) -> Option<macrorule::
                 .map(|k| relabel(k, edge_of))
                 .collect::<Option<Vec<_>>>()?,
         ),
+        Tree::Star(r, b, ks) => Tree::Star(
+            *r,
+            match b {
+                Some(b) => Some(Box::new(relabel(b, edge_of)?)),
+                None => None,
+            },
+            ks.iter()
+                .map(|k| relabel(k, edge_of))
+                .collect::<Option<Vec<_>>>()?,
+        ),
     })
+}
+
+/// `a - b`, if every coefficient and the constant of `b` are at most `a`'s.
+fn exp_sub(a: &Exp, b: &Exp) -> Option<Exp> {
+    let k = a.a.len().max(b.a.len());
+    let at = |v: &[u64], i: usize| v.get(i).copied().unwrap_or(0);
+    let mut c = Exp::konst(a.c.checked_sub(b.c)?);
+    c.a = (0..k)
+        .map(|i| at(&a.a, i).checked_sub(at(&b.a, i)))
+        .collect::<Option<Vec<_>>>()?;
+    while c.a.last() == Some(&0) {
+        c.a.pop();
+    }
+    Some(c)
 }
 
 /// The symbol counts of segments, affine in the variables: per symbol `(constant, coefficients)`.
@@ -1067,6 +1354,13 @@ fn seg_counts(segs: &[Seg], n: usize) -> Vec<Exp> {
             Seg::Run(u, e) => {
                 for &a in u {
                     c[a as usize] = c[a as usize].add(e);
+                }
+            }
+            Seg::Star(ts, es) => {
+                for (u, e) in ts.iter().zip(es) {
+                    for &a in u {
+                        c[a as usize] = c[a as usize].add(e);
+                    }
                 }
             }
         }
@@ -1148,7 +1442,14 @@ impl Graph {
                 (&src.l, &dst.l, &e.case.l, extra_l, 'a'),
                 (&src.r, &dst.r, &e.case.r, extra_r, 'b'),
             ] {
-                let pre = seg_counts(&cs.segs[sp.segs.len()..], n);
+                // the cells the case took from the source's tail: its counts less the source's
+                let whole = seg_counts(&cs.segs, n);
+                let own = seg_counts(&sp.subst_pub(&e.sigma).segs, n);
+                let pre: Vec<Exp> = whole
+                    .iter()
+                    .zip(&own)
+                    .map(|(w, o)| exp_sub(w, o).expect("a case extends its node"))
+                    .collect();
                 let ex = seg_counts(extra, n);
                 for a in 0..n {
                     let var = format!("{v}{a}");
@@ -1243,20 +1544,11 @@ fn invert_sigma(sigma: &[Exp], nu: &[u64]) -> Option<Vec<u64>> {
     Some(y)
 }
 
-/// The tail of a case side, given the concrete side of the node's instance (pattern cells and
-/// tail): the case's cells past the node's pattern must start the tail.
-fn case_tail(node: &Side, case: &Side, tail: &[u8]) -> Option<Vec<u8>> {
-    let pre: Vec<u8> = case.segs[node.segs.len()..]
-        .iter()
-        .map(|s| match s {
-            Seg::Cell(a) => *a,
-            _ => u8::MAX,
-        })
-        .collect();
-    if !tail.starts_with(&pre) {
-        return None;
-    }
-    let rest = &tail[pre.len()..];
+/// The tail of a case side at the case's variables `y`, given the whole concrete side of the
+/// node's instance (its pattern's cells, then its tail): the case's cells must start it.
+fn case_rest(case: &Side, y: &[u64], whole: &[u8]) -> Option<Vec<u8>> {
+    let pre = case.cells(y);
+    let rest = whole.strip_prefix(pre.as_slice())?;
     if case.free {
         Some(rest.to_vec())
     } else if rest.is_empty() {
@@ -1299,86 +1591,96 @@ impl Graph {
                 };
                 let tl = gen(node.l.free, &mut rnd);
                 let tr = gen(node.r.free, &mut rnd);
+                let mut wl = node.l.cells(&nu);
+                wl.extend(&tl);
+                let mut wr = node.r.cells(&nu);
+                wr.extend(&tr);
                 let hits: Vec<Hit> = edges
                     .iter()
                     .filter_map(|e| {
-                        Some((
-                            *e,
-                            invert_sigma(&e.sigma, &nu)?,
-                            case_tail(&node.l, &e.case.l, &tl)?,
-                            case_tail(&node.r, &e.case.r, &tr)?,
-                        ))
+                        let y = invert_sigma(&e.sigma, &nu)?;
+                        let cl = case_rest(&e.case.l, &y, &wl)?;
+                        let cr = case_rest(&e.case.r, &y, &wr)?;
+                        Some((*e, y, cl, cr))
                     })
                     .collect();
                 if hits.is_empty() && self.open.iter().any(|o| o.0 == i) {
                     // most likely an instance of one of this node's open cases
                     continue;
                 }
-                if hits.len() != 1 {
+                let starred = node
+                    .l
+                    .segs
+                    .iter()
+                    .chain(&node.r.segs)
+                    .any(|x| matches!(x, Seg::Star(..)));
+                if hits.is_empty() || hits.len() > 1 && !starred {
                     bad.push(format!(
                         "N{i} at {nu:?} tails {tl:?} {tr:?}: {} cases match",
                         hits.len()
                     ));
                     continue;
                 }
-                let (e, y, cl, cr) = &hits[0];
-                let rule = &self.book.rules[e.rule].0;
-                // the case is the node's instance
-                if macrorule::instance(&e.case, y, cl, cr)
-                    != macrorule::instance(node, &nu, &tl, &tr)
-                {
-                    bad.push(format!(
-                        "N{i} at {nu:?}: case {} is not the instance",
-                        e.case.text(&[])
-                    ));
-                    continue;
-                }
-                let ok = match &e.exit {
-                    Exit::Halt => macrorule::concrete_holds(m, rule, y, cl, cr, 1_000_000),
-                    Exit::Marked => {
-                        let d = rule.rhs.as_ref().unwrap();
-                        let (q, l, r) = macrorule::instance(d, y, cl, cr);
-                        macrorule::concrete_holds(m, rule, y, cl, cr, 1_000_000)
-                            && closed.is_some_and(|a| a.contains(q, &l, &r))
+                // with stars, tokens can spell one tape in two ways: every case it matches holds
+                for (e, y, cl, cr) in &hits {
+                    let rule = &self.book.rules[e.rule].0;
+                    // the case is the node's instance
+                    if macrorule::instance(&e.case, y, cl, cr)
+                        != macrorule::instance(node, &nu, &tl, &tr)
+                    {
+                        bad.push(format!(
+                            "N{i} at {nu:?}: case {} is not the instance",
+                            e.case.text(&[])
+                        ));
+                        continue;
                     }
-                    Exit::Node {
-                        j,
-                        tau,
-                        extra_l,
-                        extra_r,
-                    } => {
-                        let dst = &self.nodes[*j];
-                        let d = rule.rhs.as_ref().unwrap();
-                        let ex = |x: &[Seg]| {
-                            Side {
-                                segs: x.to_vec(),
-                                free: false,
+                    let ok = match &e.exit {
+                        Exit::Halt => macrorule::concrete_holds(m, rule, y, cl, cr, 1_000_000),
+                        Exit::Marked => {
+                            let d = rule.rhs.as_ref().unwrap();
+                            let (q, l, r) = macrorule::instance(d, y, cl, cr);
+                            macrorule::concrete_holds(m, rule, y, cl, cr, 1_000_000)
+                                && closed.is_some_and(|a| a.contains(q, &l, &r))
+                        }
+                        Exit::Node {
+                            j,
+                            tau,
+                            extra_l,
+                            extra_r,
+                        } => {
+                            let dst = &self.nodes[*j];
+                            let d = rule.rhs.as_ref().unwrap();
+                            let ex = |x: &[Seg]| {
+                                Side {
+                                    segs: x.to_vec(),
+                                    free: false,
+                                }
+                                .cells(y)
+                            };
+                            let mut nl = ex(extra_l);
+                            if d.l.free {
+                                nl.extend(cl);
                             }
-                            .cells(y)
-                        };
-                        let mut nl = ex(extra_l);
-                        if d.l.free {
-                            nl.extend(cl);
+                            let mut nr = ex(extra_r);
+                            if d.r.free {
+                                nr.extend(cr);
+                            }
+                            let tv: Vec<u64> = tau.iter().map(|t| t.eval(y)).collect();
+                            let target = macrorule::instance(dst, &tv, &nl, &nr);
+                            let got = macrorule::instance(d, y, cl, cr);
+                            let shape_ok =
+                                (dst.l.free || nl.is_empty()) && (dst.r.free || nr.is_empty());
+                            shape_ok
+                                && target == got
+                                && macrorule::concrete_holds(m, rule, y, cl, cr, 1_000_000)
                         }
-                        let mut nr = ex(extra_r);
-                        if d.r.free {
-                            nr.extend(cr);
-                        }
-                        let tv: Vec<u64> = tau.iter().map(|t| t.eval(y)).collect();
-                        let target = macrorule::instance(dst, &tv, &nl, &nr);
-                        let got = macrorule::instance(d, y, cl, cr);
-                        let shape_ok =
-                            (dst.l.free || nl.is_empty()) && (dst.r.free || nr.is_empty());
-                        shape_ok
-                            && target == got
-                            && macrorule::concrete_holds(m, rule, y, cl, cr, 1_000_000)
+                    };
+                    if !ok {
+                        bad.push(format!(
+                            "N{i} at {nu:?} tails {tl:?} {tr:?}: exit {:?} fails",
+                            e.exit
+                        ));
                     }
-                };
-                if !ok {
-                    bad.push(format!(
-                        "N{i} at {nu:?} tails {tl:?} {tr:?}: exit {:?} fails",
-                        e.exit
-                    ));
                 }
             }
         }
@@ -1428,6 +1730,7 @@ fn lean_tree(t: &macrorule::Tree) -> Result<String, String> {
     Ok(match t {
         Tree::Leaf(e) => format!(".leaf {e}"),
         Tree::Var(..) => return Err("exponent splits are not in Utmost.MacroGraph".into()),
+        Tree::Star(..) => return Err("star splits are not in Utmost.MacroGraph".into()),
         Tree::Tail(r, b, ks) => {
             let mut chain = ".done".to_string();
             for k in ks.iter().rev() {
@@ -1442,6 +1745,15 @@ impl Graph {
     /// A Lean module checking the graph: the machine, the closed set and exempt marks, the
     /// graph, and `graph_check : graph.check machine closed exempt = true`.
     pub fn emit_lean(&self, m: &Machine, a: &Closed, ns: &str) -> Result<String, String> {
+        let starred = |c: &SCfg| {
+            c.l.segs
+                .iter()
+                .chain(&c.r.segs)
+                .any(|x| matches!(x, Seg::Star(..)))
+        };
+        if self.nodes.iter().any(starred) {
+            return Err("star segments are not in Utmost.Macro yet".into());
+        }
         let (mm, n) = (m.states, m.symbols);
         let mut out = format!("import Utmost.MacroGraph\n\nnamespace {ns}\n\n");
         out.push_str(&crate::emit::emit_lean(m, "machine"));
@@ -1532,7 +1844,8 @@ impl Graph {
 const USAGE: &str = "usage: utmost macro-graph <SPEC> [--closed <LEAN FILE>] [--from <CFG>]...
                      [--window <W>] [--depth <D>] [--max-nodes <N>] [--forced <K>]
                      [--fold <K>] [--keep-closed <K>] [--max-extra <K>]
-                     [--sample <K>] [--sample-steps <T>]
+                     [--sample <K>] [--sample-steps <T>] [--stars <K>]
+                     [--max-restarts <K>]
                      [--ltg <FILE>] [--lean <FILE>] [--verbose] [--validate <K>]
 Builds a macro graph from the start nodes: --from configurations, else one node per exempt
 class of the closed set in the Lean file (Mitm.ofTables and marksOfBits), its forced cells
@@ -1540,7 +1853,10 @@ up to K (default 4) on each side.
 Run-length nodes: --fold K folds repeated words of up to K cells into runs `(u)^(x+1)` in new
 nodes (the window then counts segments); --keep-closed K makes a new node of a configuration
 rather than spill K or more cells of a blank-ended side into a tail; --max-extra K the same for
-more than K cells onto a free tail.";
+more than K cells onto a free tail.
+Star segments (experimental, no Lean form yet): --stars K puts a star `{w1|w2|...}^(counts)`
+where a node's own case writes a word of up to K cells, so what a pass writes stays apart from
+its tails up to token order; --sample K seeds nodes from concrete runs.";
 
 pub fn run_cli(args: &[String]) -> Result<(), String> {
     let spec = args.first().ok_or(USAGE)?;
@@ -1587,6 +1903,14 @@ pub fn run_cli(args: &[String]) -> Result<(), String> {
             }
             "--keep-closed" => {
                 opt.keep_closed = val(i + 1)?.parse().map_err(|_| "bad --keep-closed")?;
+                i += 1;
+            }
+            "--max-restarts" => {
+                opt.max_restarts = val(i + 1)?.parse().map_err(|_| "bad --max-restarts")?;
+                i += 1;
+            }
+            "--stars" => {
+                opt.stars = val(i + 1)?.parse().map_err(|_| "bad --stars")?;
                 i += 1;
             }
             "--sample" => {
@@ -1729,6 +2053,23 @@ mod tests {
             g.ltg(2).lines().filter(|l| l.contains("->")).count(),
             nodes_edges
         );
+    }
+
+    #[test]
+    fn t26_star_graph_validates() {
+        let m = Machine::parse_standard("1LB---_1RC0RB_1LD1LC_1RB0LA").unwrap();
+        let start = macrorule::parse_cfg("… C 0 1 …", m.symbols, &mut vec![]).unwrap();
+        let opt = Build {
+            stars: 8,
+            depth: 2,
+            max_nodes: 40,
+            ..Build::default()
+        };
+        let g = build(&m, None, vec![start], &opt);
+        let star = |s: &Side| s.segs.iter().any(|x| matches!(x, Seg::Star(..)));
+        assert!(g.nodes.iter().any(|d| star(&d.l) && star(&d.r)), "no stars");
+        assert!(macrorule::check_rules(&m, &g.book.rules));
+        assert!(g.validate(&m, None, 60, 5).is_empty());
     }
 
     #[test]
