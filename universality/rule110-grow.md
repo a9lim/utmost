@@ -16,7 +16,59 @@ Marks: **[ran]**, **[hand]**, **[read]**, **[open]**, **[dead]**.
 
 ## Where it stands (2026-12-29)
 
-(in progress)
+**Nothing grows.** The spacing reader at `g ≡ 18` takes two chars per
+pair and emits 0, 1 or 2 data, and each datum writes one char, so the
+queue never grows. It keeps its length only when every pair is a 1-read
+in an even band. Each of the four ways out is closed:
+
+1. **A read with 3 or more data [dead; ran over four bands and both
+   opening classes, hand for the mechanism].** `farscan.py` covers
+   `n = 0..560` at openings 38 and 52. It finds 288 good routes, with
+   the exact CA matching the clean model on every one, and none has
+   more than two data. In an even band a 1-read gives 2 data and a
+   0-read 0. In an odd band both give 1. The mechanism is the
+   `Q`-automaton below. Two crossings in a row need `Q = 66`, and every
+   move of `Q` seen so far is a multiple of 42, so `Q` stays in
+   `{38, 80}` or `{52, 10}`. That lock is observed, not derived. The
+   one clean route that puts a leader at 66 is a jam.
+2. **Two chars per datum [dead; ran].** `E3` writes a 7 or a 77. Later
+   `X` data die at the 77, or turn the 7 into a 63 and die after that.
+   No other left-mover in the library keeps the datum beside a new
+   `Ebar`.
+3. **The tight 35-pair [dead; ran].** The first `X` datum fires it, and
+   its `B~w2` wrecks the chars to its left. No blank writes a 35.
+4. **`g ≡ 4` [dead; hand, plus the exact sweep at `g = 760`].** Classes
+   10 and 66 form a permanent ghost, so a read gets at most one
+   crossing. Opening 38 hands over to 52, and every route from 52 floods
+   or jams.
+
+**New on the write side [ran]:**
+
+- A whole read-and-write cycle is verified exactly.
+- The write map is `n' = 100 + s − 12j − 2m`, which contracts with
+  slope `−1/5`.
+- Under uniform `F` blanks, every written separation has the parity the
+  blank spacing sets. A one-state reader therefore sees only 1s, or only
+  0s, on written material.
+- Each 0-read in between adds 100 to the next production's gap.
+
+**What's left [open]:**
+
+- **Non-uniform leader words.** By arithmetic, period 2 allows streaks
+  of up to 5 crossings with no ghost, for example `(60, 74)`. The gun's
+  own streams don't qualify: the pristine stream (46) and the escorted
+  one `(60, 32)` both have ghosts. Data that cross at 10 or 66 arrive at
+  the writer in new states (`eps` 35 and 63), so the writer's phase lock
+  and the tag lane's write table would both need redoing. Nothing has
+  been run, and no source of such a word is known.
+- **Chemistry beyond two bodies.** The `B` multiplier
+  (`Ebar + B → B~w10 Ebar A~w12`) is the one place data come out
+  without a char being eaten. One `B` sent into a 9-char tape makes 4
+  data and leaves irregular gaps and a `?w8`, so this is growth without
+  control.
+- **Non-clean jams.** Some read 3 data from 2 chars partway through the
+  event, but over the whole event they eat as many chars as they emit.
+  For example `(38, 137)` ends at 4 data for 4 chars.
 
 ## Log (appended as work proceeds)
 
@@ -106,6 +158,16 @@ Marks: **[ran]**, **[hand]**, **[read]**, **[open]**, **[dead]**.
   (and jams on `n ≡ 0, 2, 4, 8`) or only 0-type ones. The 52-reader has
   the opposite parities (1 at `n ≡ 9`, 0s at `8, 0, 2`), but nothing at
   `g ≡ 18` moves `Q` between the two worlds (below).
+- **The write map [ran, `grow/wmap.py`, three blank gaps, read `n` in
+  both orders].** A 1-read at `n = 6 + 10m` writes its pair at
+  `n' = 100 + s − 12j − 2m`, where `s` widens the blank spacing by `s`
+  ether vectors and `j` narrows the blank gap by `28j` cells (gaps 85,
+  57, 29 give `n' = 112, 100, 88` at `n = 6`); the between gap is
+  `62 + 2m'` for the next pair's `m'`. So the writer records the read
+  separation's quotient, contracted by `−1/5`. An all-1 tape would have
+  an attracting fixed separation, but for the `D1` 1-route (`m ≤ 5`) it
+  needs `s − 12j = 12m − 94`, which puts the blanks under about 6 cells
+  apart; not run.
 - **Each intervening 0-read adds 100 to the next production's gap [ran,
   `grow/wmap.py 6,25,5,25,16,25,7`].** The gap from a 1-read's last datum
   to the next 1-read's first goes from 62 to 164 across one 0-read (7
@@ -152,7 +214,12 @@ Marks: **[ran]**, **[hand]**, **[read]**, **[open]**, **[dead]**.
   write a second char. But the next `X` datum dies at a 77, and turns a 7
   into a 63 (going `Y`), at which every later `X` datum dies. `F` and
   `E`-speed blanks can't share a uniform stream either (an `E`-speed blank
-  overtakes an `F` at 7/45 cells per step) [dead].
+  overtakes an `F` at 7/45 cells per step) [dead]. The other left-movers
+  in the library don't help either (swap `catalog.py`): `A + B` leaves
+  nothing, `A + Bbar` a `B~w10`, `A + E1` a `D1` or `C3`, `A + E2` an `E1`,
+  and `A + G1` either passes (`G1 A`), dies (`Ebar C1`, `C3 D2`, `B~w2`)
+  or leaves `F C1 A`. Only `F`, `E3` and `E4` keep the datum beside a new
+  `Ebar`.
 - **The tight 35-pair wrecks the tape on its left [ran,
   `grow/tripmid.py 3 2 3000`].** With three 21-chars before it, one `X`
   datum fires it (three `A`s go right, as in the spacing lane), and its
