@@ -404,3 +404,43 @@ A pitfall met on the way: a function that recurses on the second argument in
 one clause and the first in another (`eqL` as first written) is compiled by
 well-founded recursion, and `decide +kernel` then reports "did not reduce"
 with no hint of where. Every function the executor calls is structural now.
+
+### 2. Rust: `utmost macro` and `utmost macro-graph` [rust]
+
+`src/macrorule.rs` mirrors `Macro.lean`'s executor step for step (`check_rules` here passes iff
+`checkRules` passes in the kernel), and adds a prover: `drive` runs a symbolic configuration
+forward, recording the certificate and building and proving a crossing rule whenever the head
+meets a run (`iterR`/`iterL`). `prove` splits exponents (`x ↦ 0 | x+1`) and tails
+(`$ | 0 … | 1 …`) where the run depends on them. `utmost macro SPEC --from CFG --stop ANCHOR
+--lean NAME` prints the rules and a Lean module. Its T26 output
+(`lean/Utmost/MacroTest/T26gen.lean`, the right pass over `(0 1)^x 1^y` and the left pass over
+`1^x`) checks by `decide +kernel`, axioms `[propext, Quot.sound]`.
+
+**The finding: node graphs over free tails close where segment rules can't.**
+`src/macrograph.rs`. A node is a state and fixed cells around the head, each side a free tail
+or the blank end. Each case of a node (split on its tails' next cells) runs until one of:
+- it halts;
+- every instance is in the closed set (checked over all classes the free tails can take);
+- it is an instance of a node, the cells past that node's pattern going onto its tails.
+
+A pass over any token word is then a self-loop at one node, with no word variables or v2
+segments needed. Start nodes come from the exempt marks themselves: for each marked class
+tuple, the cells every half-tape of that class must start with (forced prefixes of the side
+automata).
+
+| hole | start node | window | nodes | edges | halt | closed set | to nodes | open |
+|---|---|---|---|---|---|---|---|---|
+| T26 (closed) | `… C 0 1 …` | 3 | 4 | 82 | 1 | 13 | 68 | 0 |
+| #34 (open) | `… B 0 1 1 …` | 3 | 3 | 77 | 3 | 20 | 54 | 0 |
+| #34 | | 5 | 5 | 91 | 3 | 24 | 64 | 0 |
+
+`--validate 3000`: for 3,000 random instances of every node, exactly one case matches, and the
+concrete run does what its exit says (closed set by direct automaton evaluation). 0 failures
+on both.
+
+What is left for `hE` is that every path through node edges is finite. The quantities are the
+symbol counts of each free tail; an edge maps them affinely (`+const`, the case's cells off the
+source and the extras onto the target). `decidability/data/macro/{t26,n34,n34-w5}.ltg` hold
+these graphs in the termination lane's LTG text form, sent to that lane 2026-12-29. #34's hand
+measure has a bigram term (`16·#00`); if unigram counts don't rank it, bigram quantities or a
+wider window are the next things to try.
