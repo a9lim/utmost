@@ -424,9 +424,57 @@ pub fn show(g: &Graph, stages: &[Stage]) -> String {
     out
 }
 
-/// `utmost ltg FILE`.
+/// The graph and a certificate as a Lean module over `Utmost.Ltg`, with the
+/// check by `decide +kernel`.
+pub fn lean(g: &Graph, stages: &[Stage], ns: &str, source: &str) -> String {
+    let mut out = String::new();
+    let aff = |a: &Aff| {
+        let mut co = a.a.clone();
+        while co.last() == Some(&0) {
+            co.pop();
+        }
+        format!("⟨{}, {:?}⟩", a.c, co)
+    };
+    let _ = writeln!(out, "import Utmost.Ltg\n");
+    let _ = writeln!(out, "/-! Emitted by `utmost ltg --lean` from `{source}`. -/\n");
+    let _ = writeln!(out, "namespace {ns}\n\nopen Utmost.Ltg\n");
+    let _ = writeln!(out, "/-- Nodes: {}. -/", g.nodes.iter().enumerate().map(|(i, n)| format!("{i} {n}")).collect::<Vec<_>>().join(", "));
+    let _ = writeln!(out, "def graph : List Edge := [");
+    for (i, e) in g.edges.iter().enumerate() {
+        let sep = if i + 1 < g.edges.len() { "," } else { "" };
+        let _ = writeln!(
+            out,
+            "  ⟨{}, [{}], {}, [{}]⟩{sep}  -- {}",
+            e.src,
+            e.sargs.iter().map(aff).collect::<Vec<_>>().join(", "),
+            e.dst,
+            e.dargs.iter().map(aff).collect::<Vec<_>>().join(", "),
+            g.show_edge(e)
+        );
+    }
+    let _ = writeln!(out, "]\n\ndef ranks : List Rk := [");
+    for (k, st) in stages.iter().enumerate() {
+        let sep = if k + 1 < stages.len() { "," } else { "" };
+        let _ = writeln!(out, "  ⟨{:?}, {:?}⟩{sep}", st.rank.w, st.rank.b);
+    }
+    let mut stage_of = vec![0usize; g.edges.len()];
+    for (k, st) in stages.iter().enumerate() {
+        for &e in &st.strict {
+            stage_of[e] = k;
+        }
+    }
+    let _ = writeln!(out, "]\n\ndef stageOf : List Nat := {:?}\n", stage_of);
+    let _ = writeln!(out, "theorem graph_check : check graph ranks stageOf = true := by decide +kernel\n");
+    let _ = writeln!(out, "/-- No path of `graph` is infinite. -/");
+    let _ = writeln!(out, "theorem graph_wf : WellFounded (fun t s => Step graph s t) := wf_of_check graph_check\n");
+    let _ = writeln!(out, "end {ns}");
+    out
+}
+
+/// `utmost ltg FILE [--lean NAMESPACE]`.
 pub fn run_cmd(args: &[String]) -> Result<(), String> {
-    let file = args.first().ok_or("usage: utmost ltg FILE")?;
+    let file = args.first().ok_or("usage: utmost ltg FILE [--lean NAMESPACE]")?;
+    let lean_ns = args.iter().position(|a| a == "--lean").and_then(|i| args.get(i + 1)).cloned();
     let text = std::fs::read_to_string(file).map_err(|e| format!("{file}: {e}"))?;
     let g = Graph::parse(&text)?;
     let t0 = std::time::Instant::now();
@@ -434,6 +482,11 @@ pub fn run_cmd(args: &[String]) -> Result<(), String> {
     print!("{}", show(&g, &stages));
     if left.is_empty() {
         check(&g, &stages)?;
+        if let Some(ns) = &lean_ns {
+            let path = format!("{}.lean", ns.replace('.', "_"));
+            std::fs::write(&path, lean(&g, &stages, ns, file)).map_err(|e| format!("{path}: {e}"))?;
+            println!("wrote {path}");
+        }
         println!(
             "terminating: {} nodes, {} edges, {} stages, checked exactly, {:.3} s",
             g.nodes.len(),
