@@ -464,3 +464,56 @@ ones have two phases: a run of 1s on the right is eaten one 1 every two bounces 
 region grows on the left. After that, walls and early left turns appear, and the machine halts
 several bounces later. Nothing Collatz-like: the counter is mod 3 over runs whose length the
 previous pass fixed, and no orbit grows without bound except the clean one.
+
+## 15. T3: the bounce on runs and gaps, and what is open [hand, ran, open]
+
+**The better reduction.** `A:.*[1].*` ranks with 6 levels in 0.06 s over 14 x 18 classes, and
+every left class is exempt on `A1`, so `hE` is exactly `forall l r, Al1 l r` (`G 0 <l, 1, r>`).
+Since the left pass from any `A` on a 1 ends at a left turn or halts (structural recursion on
+`l`), this is the left-turn statement `forall l w, Z l w` and nothing more. The emitted part is
+17.7 KB and checks in 4 s and 1.3 GB (`A:.*0[1].*` is 61 KB, 29 levels).
+
+**Junk.** The left pass never crosses a `0 0` in its left list (at `0 0`, remainder 0 or 1 turns,
+2 halts), and the right pass never crosses a gap of 3 or more: it turns there and leaves
+`1 0 1` for `0 0 0`, so a gap `z` becomes gaps `1, z - 3`. So cells beyond the first `0 0` on the
+left and the first long gap on the right are touched only at the frontier, a few cells a bounce,
+as in T16. A turn at remainder 0 or 1 at a `0 0` on the left breaks it (one or both 0s become 1s),
+which is how the left junk gets eaten.
+
+**The interior bounce** [ran]: state `(rho, gam)` at a left turn `Z`. `rho` is the left runs of
+1s, nearest first, separated by single 0s, blank beyond. `gam` is the gaps of the right word
+`1 0^g1 1 0^g2 1 ...`, each 0, 1 or 2, blank beyond. One bounce:
+
+1. The right pass reads `gam` up to its first 0 (a wall) or its end:
+   `tau = 1^n0 2 1^n1 2 ... 2 1^nm`.
+2. It leaves runs `R0 = rho_1 + 2 + 2 n0` (the `1 1` behind `D` joins the first left run) and
+   `Rj = 2 + 2 nj`. The left list is then `Rm, ..., R0, rho_2, ...`.
+3. The left pass starts with `c = Rm`. Each run gives `2^(c div 3)` and:
+   - `c mod 3 = 0` turns at the 0 left of the run; the runs beyond are the new `rho`;
+   - `1` puts a gap 1 in front, and `c` becomes the next run;
+   - `2` puts gaps `0 2` in front (a wall), and `c` becomes the next run minus 1, halting if
+     there is no next run.
+
+   At the end of the list a remainder 1 turns at the blank, giving `rho = []`.
+4. The new `gam` is the runs' gaps, left to right. After them come `[1]` if the right pass reached
+   the end, or `gam` past the wall if it stopped there. The wall is gone: the left pass's last
+   gap takes its place.
+
+`t3rg.py` checks this against the macro model on 20,000 random interior states. With blank sides
+(`rho = []`, `gam` over 1, 2) exactly one word of each odd length becomes clean, `(1 2)^k 1`
+(the clean bouncer: runs of 4, `c = 4` gives `1 2`). All the others halt, the slowest in
+`2n + 7` bounces (`t3interior.py`, every word to 14 gaps; slowest `111 2^j 1122`).
+
+**Open: a measure for the interior.** The orbits are linear, but no single statistic falls every
+bounce. Left runs are eaten one per bounce while the right pass is stopped by a wall the previous
+left pass made, and the right word grows by `2` a bounce meanwhile (`t3gaps.py 1 11111111 30`;
+`111222221122` in `t3interior.py`). A measure probably needs the walls and the left runs
+lexicographically before the gap word, with the clean prefix riding as T16's `C` blocks did. The
+Lean side, once there is one, is T16's shape:
+
+- step lemmas and views;
+- the left pass as structural recursion on the left list (rules of section 14);
+- the right pass in continuation form over gaps;
+- the run/gap abstraction as a relation;
+- the junk inductions;
+- the interior measure, with the clean bouncer's classes closed by `decide`.
