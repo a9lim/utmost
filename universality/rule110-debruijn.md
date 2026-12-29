@@ -16,7 +16,63 @@ Marks: **[ran]**, **[hand]**, **[read]**, **[open]**, **[dead]**.
 
 ## Where it stands (2026-12-29)
 
-(in progress)
+- **Slow gliders: none with period up to `(37, -8)`, and none at
+  `(41, -10)` [ran].** Every slow-window period below 29 was already empty
+  (literature lane). Here `(29, -4)`, `(32, -2)`, `(33, -6)`, `(37, -8)`
+  and `(41, -10)` are closed by complete searches. Each one ends `NONE`:
+  every path off the sources dies without reaching ether. `(36, -4)` holds
+  Cook's `F`, which the same engine finds. So a glider slower than the gun
+  (lab speed in `(-20/77, 0)`) has one of the periods `(39, -2)`,
+  `(40, -6)`, `(43, -4)`, `(44, -8)`, `(46, -2)`, `(47, -6)`,
+  `(48, -10)`, ... These are estimated at 0.5 to 9 hours each on the Mac,
+  except `(46, -2)` at about a week (jobs below).
+- **A new periodic background at `(32, -2)` [ran].** It is a 122-cell row
+  `X` with `F^4 = shift by 15 (mod 122)`, so its lattice holds `(32, -2)`,
+  `(28, -17)` and `(36, 13)`. It contains no full ether period. A row
+  `ether | X^inf` exists (checked by simulation), and right of `X` only
+  `X` can follow. This is what made `(32, -2)`'s tree infinite. The
+  certificate for `(32, -2)` puts `X`'s four time phases in the source set.
+  Whether `X` is in McIntosh's or Martinez's catalogues of Rule 110
+  backgrounds is **[open]**.
+- **Stationary guns: none emitting `A`- or `B`-family streams for
+  `P <= 36` [ran].** For every `P <= 36`, no `(P, 0)`-periodic row has an
+  `A`-family stream on its right (any packing: staircase, compact `A^n`,
+  `(0111)^k`) with anything else on its left. Likewise no row has a
+  `B`-family stream on its left with anything but the `(0, 9)` boundary
+  into the 12-cell non-ether background on its right. That is 141 stream
+  rings, all certified. At `P = 7` the stronger one-sided statement holds:
+  besides ether's excursions and the zero wall, right of ether there are
+  only 13 backgrounds and left of it only 12. All 25 are stationary, with
+  first symmetry `(7, 0)`, and both lists are certified. So at `P = 7` no
+  gun has ether on either side. `P = 37` has 18 rings and an estimated
+  `8.2 x 10^11` paths, about 1.5 hours.
+- **Engines [ran].** `dbd.c` is the main engine. It is a DFS tree search
+  with no visited set, complete because the reachable diagrams are trees
+  (paths = nodes on every null control), at about `1.6-2.4 x 10^8` paths/s
+  on 8 threads in tens of MB. It has heavy-root splitting, background
+  discovery (Brent's cycle detection with depth-fixed checkpoints) and
+  `--via` controls. The controls are rerun after every change: `A`, `B`,
+  `C`, `D`, `A^2`, `Bbar`, `E` hits; `F` via its own roots at `(36, -4)`;
+  the null counts of `(11, -2)` ... `(26, -6)` reproduced exactly, also
+  under forced splitting. Every hit was re-checked by plain simulation
+  (`verify.py`). The gun results were rerun on the committed engine with
+  identical outcomes.
+- **Jobs left, each over the Mac's 15-minute line (a9's OK, or jobe):**
+  - Slow gliders, from Knuth estimates at `1.6 x 10^8` paths/s (and
+    estimates can run 4x low): `(40, -6)` `3.0 x 10^11` paths, about 30
+    min; `(44, -8)` `7.6 x 10^11`, 80 min; `(39, -2)` `1.3 x 10^12`, 2.3 h;
+    `(48, -10)` `3.2 x 10^12`, 5.5 h; `(43, -4)` `4.5 x 10^12`, 8 h;
+    `(47, -6)` `1.5 x 10^13`, 26 h; `(46, -2)` `1.1 x 10^14`, about a week.
+  - Guns: `P = 37` about 1.5 h; the trees grow roughly 50x from 36 to 37,
+    so `P >= 38` is a jobe question.
+  - Command: `dbdw p d ether ether --threads N --find-backgrounds`. Any
+    backgrounds found go into the source set for a final certificate run.
+- **[open]**: one-sided lists at `(14, 0)` and up don't close. Right of
+  ether there sits a positive-entropy family of stationary `C`-type
+  backgrounds (72 found before the depth cut, all with first symmetry
+  `(7, 0)`), so "everything right of ether" is not a finite list there,
+  and guns emitting other families (`D`, `E`, ...) would need their own
+  stream rings, as `A` and `B` got here.
 
 ## Log (appended as work proceeds)
 
@@ -119,9 +175,9 @@ Marks: **[ran]**, **[hand]**, **[read]**, **[open]**, **[dead]**.
 - **Stationary guns emitting `A`- or `B`-family streams: none for
   `P <= 36` [ran]** (`guns.py --rings`, `rings.c`, `dbd`). For every `P`
   from 7 to 36, every `(3, 2)`-and-`(P, 0)`-periodic ring (one per stream,
-  zeros and ether left out; 1 to 17 a period, 182 in all) was searched
-  leftward with `dbd --back`, and every `(4, -2)`-and-`(P, 0)`-periodic ring
-  (1 or 2 a period where any exist, 13 in all) rightward. All `NONE`
+  zeros and ether left out; 1 to 17 a period from `P = 8`, 130 in all) was
+  searched leftward with `dbd --back`, and every `(4, -2)`-and-`(P, 0)`-periodic
+  ring (at `P = 9, 16, 18, 23, 25, 27, 30, 32, 34, 36`, 11 in all) rightward. All `NONE`
   except the dense `B` background `111110101110011000` at `P = 9, 18, 27,
   36`, where the paths that don't die all enter the 12-cell background
   `011000001110` (9 entry steps each time, with its 9 time phases as a quiet
@@ -193,3 +249,30 @@ Marks: **[ran]**, **[hand]**, **[read]**, **[open]**, **[dead]**.
   `(27, 0)` it finds the 12-cell background's three rings; at `(32, -2)`
   with `X` alone in `SRC` it found `X`'s other three time phases (each
   checked as a rotation of `F^t(X)`).
+- **Gun searches rerun on the committed engine [ran]**: `guns.py 7 36
+  --rings` on the current `dbd.c`, all 141 outcomes identical to the first
+  runs (largest tree again 8,894,085,052 paths). The first runs' tally of
+  "182 and 13 rings" in an earlier entry was a miscount; it is 130 `A`
+  rings and 11 `B` rings, corrected above.
+- **`(36, -4)` positive control [ran]**: the whole tree is too big for the
+  Mac (Knuth estimate `8 x 10^11`; a plain run spent 3 minutes in heavy
+  roots). Restricting the roots and splits to windows of Cook's `F` row
+  (`--via`, from `st.py`), the search finds `F` (146-cell witness, periodic
+  over 2 periods by `verify.py`).
+- **`(37, -8)`: no localized structure [ran]** (10,536,138,931 paths, all
+  ending, deepest 63 below the prefix, 57 s, 65 MB, no background found).
+- **`(41, -10)`: no localized structure [ran]** (20,616,503,833 paths,
+  deepest 35, 128 s, 70 MB, no background; Knuth's estimate `2.06 x 10^10`
+  was right this time).
+- **Estimates for the rest of the window [ran]** (Knuth, 10^6 walks):
+  `(39, -2)` `1.31 x 10^12`, `(40, -6)` `2.97 x 10^11`, `(43, -4)`
+  `4.48 x 10^12`, `(44, -8)` `7.56 x 10^11`, `(46, -2)` `1.15 x 10^14`,
+  `(47, -6)` `1.52 x 10^13`, `(48, -10)` `3.16 x 10^12` paths. Guns at
+  `P = 37`: 18 rings, `8.2 x 10^11` (the largest ring `6.4 x 10^11`).
+- **One-sided lists at `(7, 0)` [ran]**: `--find-backgrounds --returns-ok
+  --zero-dead` from ether finds 13 backgrounds rightward and 12 leftward,
+  each with first symmetry `(7, 0)` (no smaller time step with any shift).
+  Rerun with them in the source set: `NONE` both ways (7,900 and 28,759
+  paths). At `(14, 0)` the same search finds 72 and is still going at the
+  depth cut (48 M paths past depth 40,000): stationary `C`-type trains of
+  positive entropy.
