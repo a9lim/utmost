@@ -340,10 +340,13 @@ fall on the three call edges (`00x -> x`, `0 1^k 0 x -> x`, and the nest
 - run-length and far-end one-hot features, same story;
 - lexicographic pairs `(#1-runs, |w|)`, `(#1, |w|)`, `(#0, |w|)`,
   `(#11 + #isolated 0, |w|)`, `(#0-runs, |w|)`;
-- a conserved fuel: landings `L(x) = G(x) - 2` obey `L <= 1 + #1-runs(x)` and
-  `L <= 1 + #11 + #isolated-0` on every word tested (exhaustive to 18,
-  4,500 random to 300), but `L + fuel(F(x)) - fuel(x)` reaches 3 (fuel is
-  made at the far end, e.g. `0^12 1001`).
+- a conserved fuel: landings `L(x) = G(x) - 2` obey `L <= 1 + #1-runs(x)`
+  on every word tested (exhaustive to 18, 4,500 random to 300; 7.9 has it
+  to more cells), but `L + fuel(F(x)) - fuel(x)` reaches 3 (fuel is made at
+  the far end, e.g. `0^12 1001`). The other bound I had,
+  `L <= 1 + #11 + #isolated-0`, is false one cell past my exhaustive range:
+  `x = 0^3 1 0^11 1 0^2 1` (19 cells, no `11`, no isolated 0) has `L = 2`
+  (7.9).
 
 **What an infinite computation needs** [hand]: along an infinite call path
 the depth rises by at least 2 per step while the far end moves only by the
@@ -385,7 +388,7 @@ the last 1 and escapes; the next round stops short of the far end or ends
 the visit. Two landings always have at least one round between them, and
 that round has to change the far end's last zero run (a leaf at the second
 to last 1, `1001 -> 100101`). It also shows the only way through a region
-twice without a nest: the passes needs all `k_j` odd, and a second
+twice without a nest: the pass after a landing needs all `k_j` odd, and a second
 nest-free pass needs all `k_j = 1`, the sea `0 (100)^*`, which a pass leaves
 unchanged.
 
@@ -414,3 +417,58 @@ Measures tried in this view [ran, dead]: no round-level potential
 length 6) is non-increasing over rounds with each cell weighted positive
 (`roundlp2.py`-style LP, 455 rounds), the same verdict as section 4's
 pattern-count LPs.
+
+### 7.9 Two bounds that would close M2, and a second read [ran, read, open]
+
+A consult with Gemini (`neon`, 2026-12-29, given `m2F.py` and 7.2-7.5)
+came back with no proof, some obstructions and one conjecture. What I
+checked myself is marked; the rest is its report.
+
+- **Termination is a bound on the far end** [hand]. Every call starts at
+  least 2 cells right of its caller (`p + 2` or `p + k + 2`), so if the last
+  1 stays left of `M` the call tree has depth at most `M / 2` and at most
+  `2^{M/2 + 1}` calls. The same as section 3's lex argument, with no machine.
+- **Lifting `G` by one** [ran, mine]: for `u = 0^{a_1} 1 0^{a_2} 1 ... 0^{a_m}
+  1 00 1` (`a_1 >= 1`, other `a_j >= 2`), `lift(u) = 00 (0 1^{a_1} 0)
+  (0 1^{a_2 - 1} 0) ... (0 1^{a_m - 1} 0) 1` is one cell longer with
+  `F(lift(u)) = (D, 00 F(u))`, so `G` goes up by one. On a 119-cell word with
+  `G = 6` (zero runs `4 17 9 8 4 17 4 3 13 3 16 6 2`, single 1s) it gives
+  `G = 7` at 120 cells, and `0000 lift(...)` has a nest `124 -> 127`: one
+  nest step can grow the word by 3. The lift doesn't iterate (its output has
+  `11`s).
+- **Window measures are dead by certificate** [read]: an exact nonnegative
+  combination of three nest edges (lengths `3 -> 2`, `22 -> 22`, `84 -> 85`)
+  cancels every count of width at most 2, and one of five edges cancels every
+  count of width at most 3, so no linear measure in those counts falls on
+  all nests, with or without positivity. Any `sum c_j r^j` over the 1s
+  (any `r > 0`) fails on the single nest `0^15 1101 -> 0000 (100)^5 1`.
+- **`L <= 1 + #11 + #isolated-0` is false** [ran, mine]: `0^3 1 0^11 1 0^2 1`
+  (19 cells) has `L = 2` with neither (7.5 corrected).
+
+**Conjecture C1 (growth is paid by 1-runs).** A `B` or `C` visit on `w`
+never writes a 1 more than `1 + #1-runs(w)` cells past `w`'s far end. [ran]
+Exhaustive to 27 cells on the Mac and 32 on jobe (`m2maxL.c` prints the max
+of growth minus 1-runs). The excess 1 is reached only on `0^k 1101`-like
+words (`k >= 13`) and the `...1^r 0 1` / `...1^r 01101` families; every
+extremal word of 7.6 has growth equal to its 1-run count. C1 with section
+3 decides M2: the visit lives on `|w| + 1 + #1-runs(w)` cells and falls in
+lex order. It isn't a per-round potential: `|w| + #1-runs` rises in a third
+of rounds.
+
+**Conjecture C2 (Gemini's: depth is at most half the length).** Every path
+of `F(x)`'s call tree has at most `ceil(|x| / 2)` calls before its leaf, the
+depth of the bare chain `0^{|x|-1} 1`. [ran: exhaustive to 17 here, 18 in
+the consult, and a beam search to 160 there.] Writing `d` for depth and
+`s(w) = |w| - 2 d(w) - 1` for the slack, C2 says `s >= 0`, and in
+`F(00y) = (D, 00 F(u))` the slack is `min(s(y), s(u) - L(y))`, while a token
+`0 1^k 0` adds `k`. So C2 reads: along every path, the nests' landings are
+paid for by the 1s of the `0 1^k 0` tokens the path passes (the sea's
+`0 1 0` pays 1 each). The only step an induction on length can't do is
+`s(u) >= L(y)` for `F(y) = 10u` with `L(y) >= 1`; it holds on every `y` to
+16 cells, with no relation between `s(u)` and `s(y)` (their difference
+ranges over `-14 .. 10`), so a proof has to describe the outputs `u`
+themselves, McCarthy-91 style.
+
+Also seen there [read]: growing nests (`L(y) >= 3`) never followed one
+another on a path in any test, and two `L = 2` nests in a row do occur
+(`00 0 1^5 0 00 1^6 000 1^6 01`, 28 cells).
