@@ -1,0 +1,1 @@
+python3 survey.py 11 > survey11.tsv  2.60s user 0.04s system 99% cpu 2.660 total
