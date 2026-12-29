@@ -96,3 +96,55 @@ unit-free part of the run, which is fixed by the sector `(X0, S0, p0)`
 plus a conserved, bounded number of units: two runs of one sector stay
 within `l1` distance `X0 · S0` of each other for as long as both live.
 Walls are where that leaves to look.
+
+## 3. The stream is the orbit of a region under one bijection (any mean) **[hand, ran]**
+
+Section 2 is the shadow of a stronger fact, which holds at every mean.
+Draw the stream as in `7x3-variants.md` section 5 (the `m`-th `t` is the
+point `(m, A(m))`) and let `R = {(x, y) : x ≥ 1, y < A(x)}` be the region
+under the path. With
+
+    Ψ(x, y) = (X0 + Q(x) − y,  S0 + x − 1),
+
+a bijection of `Z²` that depends only on the program, `p0`, `X0` and `S0`,
+`Ψ` maps column `x` of `R` onto row `S0 + x − 1` of `R`: the cell
+`(x, A(x) − j)` goes to `(T(x) + j, S0 + x − 1)`, `T(x) = D(x)` the `t`
+written by the end of emission `x`, and the cells right of `T(x)` in that
+row are exactly those under the path (the `(S0 + x)`-th `s` is the one
+closing emission `x`). So, while the run lives,
+
+    R = L ⊔ Ψ(L) ⊔ Ψ²(L) ⊔ …,
+    L = R ∩ {y < S0} = {1 ≤ x ≤ X0, y < A0(x)} ∪ {x > X0, y < S0},
+
+and a cell is under the path iff its backward `Ψ`-orbit, followed until it
+drops below height `S0`, lands in `L`. Nothing in this is a simulation:
+`A(X)` for any `X` is a search over backward orbits whose length is the
+generation of `X`. `scripts/v37b/region.py` compares the membership test
+with the simulated stream on random programs of any mean (`P ≤ 8`, entries
+`≤ 5`) at the 71,049 cells within two of the path whose orbits use only
+groups the run read (64,353 under, 6,696 over), and on the 17.9 million
+cells of the boxes below them; no disagreement.
+
+What it says.
+
+- **`V37b` is linear except for the halt.** The run is a fixed set, the
+  forward orbit of `L` under a fixed lattice bijection, read until the
+  first place where it stops being a staircase with steps `a ≤ q`. (`Ψ`
+  carries the moves `down` to `right` and `left one, down q_x` to `down`,
+  and that second fact is the halt test of every generation.) No part of
+  the dynamics feeds back into the geometry.
+- **Superposition.** Two words of one sector have `L` and `L'` differing
+  in the finitely many cells between their initial paths, so their regions
+  differ by the `Ψ`-orbits of those cells, each one independent of the
+  rest. The units of section 2 are those cells as they cross the path.
+  Every run of a sector is one background region plus at most `X0 · S0`
+  point orbits.
+- **At mean 2 the orbits are explicit.** With `u = x − y`, `Ψ` is the
+  integer standard map `u' = u + f(x)`, `x' = x + u' + S0 − 1`,
+  `f(x) = Q(x) − 2x + X0 − S0 + 1`, `f` periodic mod `P`. Mod `P` it is a
+  permutation of `Z_P²`, so on each of its cycles the orbit is a
+  quasi-polynomial in the generation (linear in `u`, quadratic in `x` when
+  the cycle's kick sum is nonzero). That is `P | σ` (the finite carry of
+  `v37b-medium.md` section 3) in its exact form. At a Collatz-like map the
+  linear part changes with the residue; here it never does, so each orbit
+  carries no information beyond its cycle and its start.
