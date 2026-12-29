@@ -224,3 +224,23 @@ to see by itself that a frontier class cannot recur, and on the traced runs
 the left frontier of M3 recurs with the word next to it rewritten each time
 (`B[0]110110111`, `B[0]0000110111`, `B[0]10100000111`, `B[0]00010101001`,
 then `D[0]`, `A[0]` and the halt), which a fixed window cannot follow.
+
+Two more automata families, same result on the three most bounded right
+walkers (`0LB---_1LC0RD_1LB0LA_1LC1RB` R at most 3 over 200,000 random
+starts of span 16 to 64, kind 2 R at most 3, `0LB---_1LC1RD_1LA0RD_1RB0RC`
+R at most 23): near cells on the left with far cells on the right (0/4 4/0
+to 0/8 8/0, the walk zone kept on both sides of the head), and windows
+times capped counts of the four 2-cell factors (`FC=1, 2`, a locally
+threshold testable abstraction). The shortest bad cycle (`CYCLE=1 fprod`)
+shows why: on `0LB---_1LC0RD_1LB0LA_1LC1RB` at 2/3 3/3 the left half
+`11000` (exact) gets a 0 written onto it and becomes the long state `11~000`
+(far 2, near 3), and the step back left out of `11~000` may land on the
+exact `11100`, as `111000` also abstracts to `11~000`. The abstraction
+writes a 1 that the run never wrote, and the walk then returns to the
+frontier. Any family that forgets the middle of the walk zone does this
+once the zone outgrows it, and the zone here is the input's garbage, of
+any length. What would bound the visits is a regular invariant of the
+whole half-tape the walk leaves behind (for this machine: the right sweep
+reaches the end only over a solid run of `1`s, and leaves `0101...`
+behind), so learned automata (the zigzag lane's `learn.py`, Myhill-Nerode
+on observed frontier visits) or a hand invariant are the next try [open].
