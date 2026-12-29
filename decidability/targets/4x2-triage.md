@@ -431,11 +431,27 @@ the `(0001)^k` body eats into a `(0011)^j` region on its right
 enters the set has to cross the exempt frontier infinitely often, so with
 this set hE is false as it stands.
 
-The fix is a closed set holding both bouncers. `noclosed/bclosed.py`
-(blocks `0001 1000 0011 1001 1100 0110`, span-7 seeds, 1,573 patterns)
-does not close, and `complete.py` is running on it [open]. If it closes,
-the right-exempt rank should follow. T14 then sits in the hE group with a
-two-bouncer closed set. Promising.
+**Correction, span 7.** With `--max-span 7` the learnt set (17x50) settles
+every start up to span 7, `A:110110[0]` included, and the right-exempt
+rank goes through as before: 16 levels in 0.78 s, with the exempt audit
+to span 7 passing (256 starts: 100 halt, 156 enter). So the two runs above
+are one bouncer, and the learnt set holds it in some of its phases. At
+span 8 no candidate settles, even with `--splits 16` or `--max-states
+200`.
+
+The span-8 starts that escape (`A:1111000[0]`, `A:110110[0]0`) run the
+same bouncer. It has four head-block forms, `1^6`, `11 0^4 1`, `11 0^8`
+and `1^4 0^4`, in front of `(1000)^n` or `(0001)^n`. Its sweeps rewrite
+the body through `(1001)`, `(0110)`, `(1100)` and `(0011)`. A learnt set
+covers some (form, residue) pairs and not others.
+
+Two cheap tries fail. `noclosed/bclosed.py` (blocks
+`0001 1000 0011 1001 1100 0110`, span-7 seeds) gives 1,573 patterns that
+don't close, and `complete.py` didn't finish on them in 300 s. The way
+through is a bouncer closed set written from the orbit by hand: the four
+head forms times the body encodings, with `(1000)*` and its rotations as
+the body [open]. With that set, T14 should be an `hE` machine with the
+right frontier, as the learnt-set rank shows. Promising.
 
 ## T15 `0LB---_1RC0LC_0RD0LA_1LA0RC` (A): a binary counter growing left [ran]
 
