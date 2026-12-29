@@ -84,3 +84,92 @@ turns on the first 0 (`B0 0LC`). So the run rules above do not carry over to H2 
 So H6's counter level would need hypothesis coordinates for how the right part caps the
 left (whether a wall or a lossy carry will come), and I have not found their form. [open]
 
+### 3. H6's sibling `---1LB_1LB0LC_1LA0RD_1RC1RD` [ran]
+
+Same C and D rows as H6, and `B0 1LB` in place of `1LA`: B fills a whole 0-run with 1s
+going left, so a B that meets the left blank runs forever (the closed set is not empty,
+unlike H6's). At D-visits it is a lossy run counter like H6 (worst start of 1^22: 3187 steps).
+The near end grows a tail `2 _ 2 _ ... _ 2 _ 1` by one run every two visits (a unary clock),
+and the turning point walks left through short runs: `3 _ 3 -> 3 __ 1 _ 2 -> 1 _ 1 _ 4 _ 2
+-> 1 _ 1 _ 1 _ 1 _ 2 _ 2`, with the far runs (`13`, `10`, ...) losing 2 or 3 at each long
+carry. `--sweep` leaves 8 class transitions (H6: 5). I have not written its run rules; they
+look like H6's with the empty run `__` as the wall.
+
+### 4. Triage of the 65 exempt-rankable holes [ran]
+
+`triage.tsv` (scratch) has the 65 holes of `4x2-holes-left.tsv` that rank with an exempt
+frontier, 11 marked as held by other lanes. For the others, `c/fvis` counts right-frontier
+visits until halt from every word of up to 16 cells and every state (cap 20 000 steps), and
+`c/hank.py` takes Hankel ranks of the counts over the 3/13 .. 13/3 splits.
+
+- **Hankel ranks are unreliable where some starts never halt.** A column with a
+  non-halting entry has to be dropped, and with a non-empty closed set that leaves too few
+  (`hank.py` gave rank 1 for many). Restricting rows and then columns to halting entries
+  (`hank2.py`) is better. The N machine below gives D: 12, C: 11, B: 4, A: 1.
+- **Few non-halting words** (of 2^16): H6 (0), `---0LB_1RC1LD_1LA0RD_1RC1RA` (3),
+  `1LB---_1RC0LD_1LD0RD_1LA0RC` (1401), `---0LB_1RC1LC_1RD1LA_1LB0RD` (2203),
+  `0LB---_1LC1RD_1LA0RD_1RB0RC` (6109).
+
+**`---0LB_1RC1LC_1RD1LA_1LB0RD` is a clean positional binary counter** [ran, hand]. Its
+worst start is `C:1001001001000[0]` (128 D-visits, halts at step 22 948). In run lengths at
+every other D-visit:
+
+```
+1 2 1 2 11111 1 11 1 11 4 11 1 11 10 1111        fuel 1.. 1.. | header 11111. | digits 11.11 | acc
+1 2 11111 1 11 1 11 4 11 1 11 10 111111 11 1111
+1 2 11111 1 111111 5 11 1 11 12 11 1 11 26 1111
+11111 1 111111 5 111111 13 111111 29 1111        all set
+1111 1 11 2 11 1 11 6 11 1 11 14 11 1 11 30 1111 new top digit (fuel exhausted)
+```
+
+- **The digits.** `11.11` is 0 and `111111` is 1, least significant at the right. The
+  last gap before the accumulator `1111` grows by one per increment, as a clock. The other
+  gaps follow `g' = 2g + 2` from the top (1, 4, 10, 22 when unset; a set digit is a cell
+  wider, so its gap is one more).
+- **The fuel and the header.** Fuel is the isolated 1s `1..` at the far left; one is used up
+  each time the counter overflows and gains a digit. The header between fuel and digits
+  cycles through four shapes (`11111.`, `1111.11..`, `11111111...`, `1.1111.11..`).
+- **One increment.** The visit pair `11..[D]` then `1111.[D]` is 7 steps apart. Then:
+  - **The carry.** It walks left through the gap one cell per 7 steps (`1.[D.]`), filling
+    it with 1s. It turns each set digit it passes into `11.11` and sets the first unset one.
+  - **The sweep.** `D1 0RD` then erases the filled gaps going right, and the `11.11`
+    digits stay.
+
+A level for it needs, as in H5:
+- a left value `v <- 2v + [unset]` per digit;
+- on the right, `p = 2^(digits)` and `rr`, the unset digits' weight;
+- `W` choosing whether the digits right of the head count as set (during the carry) or
+  unset (during the sweep);
+- a level for the fuel count above.
+
+I have not written that parse. The mid-carry right part (`1^m` filled gaps, the converted
+digits, `.1..` left of the accumulator) and the four header shapes make it larger than
+H5's. [open]
+
+**Family `1LA0LB_?LC0RD_?LA---_0RB1RD`** (four holes). Visit counts at the worst starts
+are 597, 45, 58 and 339 (`1LA0LB_1LC0RD_1LA---_0RB1RD` from `A:1011101111001[0]`).
+- The traced member is a nested counter, not a binary one: the far tail `..1..1` gains a
+  block per outer increment, an inner run `11111` loses 2 cells per visit, and the levels sit
+  between growing gaps.
+- About 70k of 262k starts don't halt, so the closed sets are sizable.
+
+**Plain LP levels after `--sweep`** [ran]. 18 of the triage holes went through the sweep
+(40 s), then `lplevels.py` with `ones,states` and with `ones,states,part,marks`. No rank
+for any; the sweep leaves 5 to 67 class transitions (H6 5, the sibling 8). The counters
+need features that grow exponentially, which `std_feats` doesn't have.
+
+### 5. A Hankel route to features, and why it stalls [ran]
+
+The hope was features from traces: build the minimal weighted automaton of the visit count
+from a Hankel block (`posrep.py`/`posrep2.py`; exact, checked on random words), close the
+cone of its rows or columns to get a nonnegative realization, and use those coordinates as
+side features in `lplevels.py`.
+- For H6 the cone does not close (§2).
+- For the N machine the minimal rep (rank 12, 0 of 2690 halting words off) is only pinned
+  down on halting words. The values it gives non-halting words are an artefact of the
+  basis, and the cone tests fail on them: 2 of 116 seeds are nonnegative on all short
+  prefixes. Restricting to prefixes all of whose short extensions halt leaves only the
+  empty word.
+- A nonnegative realization of a partial function has to choose its extension to the
+  closed set, which a Hankel block doesn't see. [dead in that form]
+
