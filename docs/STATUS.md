@@ -192,7 +192,7 @@ finite tape. It rests on `propext` and `Quot.sound`.
     [`4x2-enumeration.md`](../decidability/targets/4x2-enumeration.md)).
   - `M4N2Class` states the class theorem outright once no hole is left.
 
-### Holes closed since the last fold-in: 190 of 282
+### Holes closed since the last fold-in: 191 of 282
 
 Each batch is an emitted library, gitignored under `lean/Generated/`, and
 checked on the Mac by `lake build <Batch>`. Every `_decided` theorem in it
@@ -219,24 +219,24 @@ rests on `propext` and `Quot.sound`. Its machines are listed in
 | `MoversBatch` | 3 | The three period-2 defect movers, by ordinary ranks over side automata that remember the last few tokens of each half-tape (runs and gaps by length class, older ones by parity) | [`4x2-movers2.md`](../decidability/targets/4x2-movers2.md) |
 | `FrontierBatch` | 1 | H5: a rank one of whose levels is the binary counter the machine runs, read by side automata that parse its digits | [`4x2-frontier.md`](../decidability/targets/4x2-frontier.md) |
 | `H6sBatch` | 1 | H6's sibling: an exempt rank, then by hand an inert prefix and a finite table of callee classes | [`4x2-h6s.md`](../decidability/targets/4x2-h6s.md) |
-| `SeasBatch` | 1 | S1, a lone mark in a sea of one symbol: a rank with the left frontier exempt over a hand closed set, and by hand an induction on the marks left | [`4x2-seas.md`](../decidability/targets/4x2-seas.md) |
+| `SeasBatch` | 2 | S1 and S4, a lone mark in a sea of one symbol: a rank with a frontier exempt, and by hand the bounce map with an induction (on the marks left for S1, on the length to the last 1 for S4) | [`4x2-seas.md`](../decidability/targets/4x2-seas.md) |
 | `BinCounterBatch` | 1 | The N binary counter: a rank with blanks exempt, then by hand a glider cycle and an abstract machine on five parts whose lex measure falls each step | [`4x2-bincounter.md`](../decidability/targets/4x2-bincounter.md) |
 | jobe | 3 | The restored search; certificates in `~/scratch/utmost-old/oldrank-certs.txt` | [`4x2-neither.md`](../decidability/targets/4x2-neither.md) |
 
-The batches overlap: the 214 rows of the batch TSVs cover 187 distinct
-holes, and the three from jobe make 190. The fold-in on jobe waits for the
+The batches overlap: the 215 rows of the batch TSVs cover 188 distinct
+holes, and the three from jobe make 191. The fold-in on jobe waits for the
 next free stretch there.
 
-### The 92 left (`data/4x2-holes-left.tsv`)
+### The 91 left (`data/4x2-holes-left.tsv`)
 
-By group (`4x2-holes-groups.tsv`) they are N 30, AT 39, A 12 and T 11.
+By group (`4x2-holes-groups.tsv`) they are N 29, AT 39, A 12 and T 11.
 
 - **Only the frontier** ([`4x2-aside2.md`](../decidability/targets/4x2-aside2.md),
   [`4x2-flat.md`](../decidability/targets/4x2-flat.md)).
-  - On 66 holes, a rank goes through over the machine's `evtc` closed set
+  - On 65 holes, a rank goes through over the machine's `evtc` closed set
     once the configurations at one or both ends of the tape are exempt
     (`machineDecidedBy_of_rank_exempt`). That is 39 of the 51 A and AT
-    holes, 18 N and T holes, and 9 of the 10 holes left with no `evtc`
+    holes, 18 N and T holes, and 8 of the 9 holes left with no `evtc`
     closed set. Per machine: `4x2-aside-exempt.tsv`, `4x2-nt-exempt.tsv` and
     `4x2-noclosed-exempt.tsv`, with three changes from the triage and glider
     lanes: M3 joins with its `00` walls exempt, M6 and M7 leave (their sets
@@ -269,7 +269,7 @@ By group (`4x2-holes-groups.tsv`) they are N 30, AT 39, A 12 and T 11.
       a fresh epoch over a buffer, and the buffers are not finitely many.
 - **No `evtc` closed set**
   ([`4x2-noclosed.md`](../decidability/targets/4x2-noclosed.md)).
-  - On 11 N holes (10 still open), `evtc` collects only the translated cyclers, and the
+  - On 11 N holes (9 still open), `evtc` collects only the translated cyclers, and the
     exempt audit meets a bouncer outside them. All 11 are bouncers plus
     cyclers.
   - With `utmost rank`'s learnt closed set, or two built by hand or from
@@ -288,11 +288,18 @@ By group (`4x2-holes-groups.tsv`) they are N 30, AT 39, A 12 and T 11.
       bounce, and two marks that meet annihilate, so an induction on the 1s
       left proves `hE`. A 21-pattern hand closed set keeps the rank small
       (8.7 KB, 2.8 s; the learnt set's 338 KB rank ran out of heartbeats).
-    - S4 `0LB---_1LC1LB_1RD1LA_1RB0RD` ranks with only `B:.*01[0]` exempt,
-      so its `hE` is one exact bounce map on block words, but no measure for
-      it is found (lengths, factor-count potentials, parse tokens and
-      `(|r|, b)` all fail). S2 needs its right half, the junk-eating
-      process; S3 an infinite family of near-end rewrites.
+    - S4 `0LB---_1LC1LB_1RD1LA_1RB0RD` is closed in `SeasBatch` too
+      ([`4x2-seas2.md`](../decidability/targets/4x2-seas2.md)). With only
+      `B:.*01[0]` exempt, one bounce parses the word into units `000` and
+      `1^a 010` up to a terminal `1^(b+1) 00`. A bounce that ends inside
+      the word shortens it by a cell; one that runs past the end lengthens
+      it, but lands in a small language whose first bounces are forced and
+      reach a word two cells shorter or settle.
+    - S2 `1LB---_0RC0LD_1RB1RA_0LB0LC` is reduced in Lean to its right half
+      (`decided_of_rightHalf`, over an 8-pattern hand closed set). The left
+      half is proved. On the right, `(junk, blanks)` falls except on stray
+      words that reach the cycler, and the visit map on arbitrary junk isn't
+      local. S3 needs an infinite family of near-end rewrites written down.
     - Trying a narrower `--exempt` before proving anything takes seconds
       and can shrink `hE` to a single frontier map, as on S4.
     - A processed-versus-garbage count read from the far ends cannot be
