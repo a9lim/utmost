@@ -752,7 +752,18 @@ By group (`4x2-holes-groups.tsv`) they are N 11, AT 35, A 10 and T 7.
      fell at every such sweep, but rises in 305 of 63,000 single steps,
      chiefly when writing a new top raises every zone at once. A Descent
      variant that takes a weighted level, weak at every step and strict
-     between any two frontier visits, would fit what holds.
+     between any two frontier visits, would fit what holds. The counters7
+     lane (same file) read T10 as macro steps (`A` walks left to the
+     nearest 1; `B` then skips `1`, clears the middle of `010`, sets the
+     second cell of `00`, halts on `011`), showed walls are permanent,
+     and pinned the three transitions to one crossing: a pass clearing
+     its top 1 as the middle of a `010`. So `hE` is that a run outside
+     the closed set makes that crossing finitely often (at most 2 in
+     every sample). `F` dips and recovers inside the crossing's period,
+     and no bounded count for `Descent.lean` exists over the side
+     automata tried (the exempt transitions sit in one strongly connected
+     block), so what's left is the period lemma by hand or a level that
+     knows mid-pass where the new top lands.
   5. Seven crawlers whose leftovers sit at one right-end word (T1, T4, T5,
      T8, T17, T18, T27) ([`4x2-crawlers.md`](../decidability/targets/4x2-crawlers.md)).
      All are bouncers whose passes crawl, rewriting the tape between a
