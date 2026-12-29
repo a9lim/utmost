@@ -351,3 +351,21 @@ simulation on families (`rules*.py` in the scratch dir):
   
   This is several times N37's hand part, because here the state is a word of runs, not two
   counters. The missing second coordinate is what to settle before writing any of it.
+
+### 15. #29, #23: read, not pursued [ran, open]
+
+- **#29** `---0LB_1RC0LD_0RB1RB_1LB0LA` is a bouncer over the closed set `B:.*[0]`, `C:.*[0]`.
+  - The right pass (`B`/`C` alternating) fills every other cell with 1 until `B` meets a 1.
+  - The left pass (`D`/`B`, then `A` after a `D` on 1) swaps pairs, and `A` on 0 halts.
+  - Left-end visits alternate between a `(10)^a` prefix and a `0^z` prefix
+    (`10101010 000001001001 → 0^9 101010001001 → (10)^5 1001010001001`). The raw suffix is
+    eaten from the left, and a common suffix survives each visit.
+  - Over 3,000 random words to 20 cells the visit word grew by 1 or 2 cells in 97% of visits
+    (`g29.py`), and the longest visit chain at 30 cells is 12.
+  - With `B:[0]0.*` exempt the rank leaves 5 (narrow-exempt TSV). This is the B-series shape
+    (bounce map plus a measure on the raw part), so `BouncersBatch`'s B1/B4/B5 are the
+    templates to read first.
+- **#23** `---0LB_1LC1RD_1RD1LD_1LA0RB` (59 left) and **#28** (15 left) have visit chains of
+  at most 8 and 10 at 30 cells. #28 is #34's twin (§14).
+- **Collatz watch:** none of the four shows a Collatz-like map. #34's and #28's visit map is a
+  run transducer with a Z/2 phase (§13), and #29 is a plain bouncer.
