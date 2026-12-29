@@ -97,3 +97,59 @@ when some ordinary run reads it.
    so is `M3`'s `D`. A packed state has no idle entry, so **a free halt
    needs an odd number of one-entry jobs, with the halt's detector the one
    left unpaired.**
+8. **Borrowed entry** (Madison's `(7, 2)`, seen with `ctx.py` [ran]): the
+   halting configuration does not need its own entry at the point where it
+   first differs. In her table `B` is entered from `A1` (the kept cell,
+   always a `1`: 2,532 reads for `n = 2..40`, and a `0` only 37 times, once
+   a run, at `S(1)`) and from `E1` (the tripling extension, `0` or `1`).
+   At `S(1)` the `A1 -> B` context reads `0` and so runs the extension's
+   entry `B0` in the wrong place; `F`, which `B0` always enters and which
+   ordinarily reads the block's first `1`, finds a blank. So the halt sits
+   one step after the divergence, in the first one-entry state on the path
+   of the borrowed job.
+9. **A repair that does the lookahead** (the cheap-queue lane's `T12a`,
+   `cheap-queue.md` §2, in main): the queue in `(1 | 1 0)*` makes the front
+   cell non-blank unless the queue is empty, so the pop's front state `J`
+   is a one-entry state (`J1`) and `J0` is the halt; and the return walk's
+   double-zero repair (`F1 = 1LL`) also finishes the pop, so the
+   `(13, 2)`'s lookahead `P` goes away. Twelve states, 23 instructions and
+   the halt. The price fell on the system: with two symbols the two parity
+   paths of the push differ by one inserted cell, which changes either the
+   letter count or the `c` parity and never both, so the queue it runs
+   (CQ) integrates and looks like a fair coin. That lane's note has the
+   argument; it is the clearest case of a free halt bought by changing what
+   is computed.
+
+### 3. The one-short tables, by this account [ran]
+
+`ctx.py` on the fifteen `(6, 2)` simulators (`n = 2..40`, their own
+conventions) and `sep12ctx.py` on `sep12` (300 instances of `sep12.py`'s
+bench):
+
+- **No one-entry job at all** in `M1` and the twelve `OFFSET +1`
+  simulators: every state has some entering transition after which it
+  reads both symbols.
+- **One packed state** in `M2` (`E`: from `C0` it always reads the `1`
+  that `A0` wrote two steps earlier, from `D1` always a `0`) and in `M3`
+  (`D`: from `C0` always `1`, from `E1` always `0`). Two one-entry jobs
+  each, paired, so nothing idle.
+- **Halving plus tripling is twelve every time** (`cores.py`: entries read
+  on even segments `S(2k) -> S(k)`, `k >= 2`, against those read only on
+  odd ones): 8 + 4 in thirteen tables, 9 + 3 in `M2` and `M3`. A richer
+  halving core makes tripling cheaper by exactly what it costs.
+- **No borrowed route at depth one**: the segments from values 1 and 2 of
+  `M1`, `M2`, `M3` produce no (state, entering transition, symbol) triple
+  that the segments from values 3 to 199 do not (`segctx.py`). So even a
+  seventh state splitting one transition would not isolate the end in one
+  step for these three; Madison's table does it because `A1 -> B` is
+  one-entry in ordinary use.
+- **`sep12`**: `Z` is packed (`U0 -> Z` reads `0`, `D0 -> Z` reads `1`),
+  `K` is blind (`K0 = K1 = 1LL`, its read is irrelevant), and every other
+  state branches. The push end reaches `K0` exactly as the empty pop does
+  (`12x2-2x12-design.md` §4). Superseded for `(12, 2)` by `T12a` above.
+
+So none of the one-short tables has an odd one-entry job, which is what a
+free halt needs on two symbols, and the simulators show why it is hard to
+get one at `(6, 2)`: every state of the halving round is a genuine branch
+(walk over ones and stop, or alternate for parity), and tripling's extra
+entries are spent on a state that branches too.
