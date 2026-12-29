@@ -161,3 +161,83 @@ width tried (`m2closure.py`, `W = 2..6`): the tail `1....1` (`f0 - 3` on),
 which a leaf on a far `111` makes, nests past `f0` under many contexts, and
 real runs escape there instead. So a proof of C3 needs the left context too,
 like C1.
+
+**Refinement C3'** [hand]. Escape ends the whole visit, so a nest past `f0`
+that escapes before making a nest of its own is harmless: its subtree up to the
+escape is a single chain of first children, each called before any write, on a
+fixed finite tape. C3' says every nest starting past `f0` escapes before making
+any further nest (`m2harm.py`), and C3' already decides M2, by the same path
+argument. The adversary of `m2advc3h.py` (calls left of `f0 - 1` after a 0,
+six rounds) makes **no** harmful nest on any tail of 4 to 8 cells, where it made
+many counting harmless ones.
+
+### 6. The adversary closure is sound, and unbounded [ran, dead]
+
+Why the adversary models real visits: take `s = f0 - W`. A call at a position
+`>= s - CL` whose parent starts left of `s - CL` is either the child of a 00
+token (so it is at `s - CL` or `s - CL + 1`) or the child of a token whose run
+of 1s covers `[s - CL, c - 2]`. That parent's later writes reach the tail only
+as the zeroing of `[s, c - 3]`, which a call at 0 of the context `0111` does
+too; grandparents write left of their child. So every change to the cells from
+`s` on is a complete call `F` at a position `j` of some context of length at
+most `CL` (`j = 0` or a 0 before it), with writes left of `s` clipped. This is
+exactly `m2close2.py`'s move set.
+
+Started from every word of `W + 1` cells ending in 1 (all real initial
+tails), at `W = 2`, `CL = 4`: the set grows by about 25% a round, the longest
+tail by about one cell every two rounds (20,568 tails of up to 20 cells after 27
+rounds), and harmful nests past `f0` appear from round 4 on, e.g. tail
+`1..1..1` (from `f0 - 2`, so grown by 4) with context `001` and a call at 0.
+`1..1..1` also occurs in real runs (§5 census), so the left context is what
+saves them. This is §3's game again: a context-free adversary regrows the far
+end without bound and then nests wherever it likes. **A proof of C3 or C3'
+has to bound what the near part can send, like C1.** [dead]
+
+### 7. Termination as a one-step condition, and the orders that fail [hand, ran]
+
+Well-founded induction on words: `F(x)` makes direct calls only on proper
+suffixes of `x` (parse sub-calls, called before any write) and, for `x = 00y`
+with `y` A-type, the nest `F(A(y))`. So **M2's right visits all terminate iff
+some well-founded order on words puts proper suffixes below the word and
+`A(y)` below `00y`** for every A-type `y` (the call graph is then well-founded;
+conversely the call-tree height is such an order). No growth bound is needed
+beyond what the order encodes.
+
+- **Length then tie-break needs `L(y) <= 2`. False** (`m2L.py`): over A-type
+  `y` to 18 cells `L` is -3, -2, 0, 1, 2 or 3 (3 first at
+  `0^13 11 0 1`, two words), and on random words `L = 4` once
+  (`0^32 1^12 0 11 0 1`). For `L = 2` (571 words to 18) no lexicographic
+  tie-break works either: near-first splits 303/268 both ways; far-first with
+  1 above 0 has `A(y) < 00y` on 570 of 571, the one exception being where
+  it fails.
+- **Excess census** (`m2excess.py`, every word to 16 cells): every non-root
+  call of `F(x)` is on a word of at most `|x| - 2` cells, except the nest at
+  position 2, which has `|x| - 1` cells (234 words) or `|x|` (42). So the
+  strong induction on length fails only through the first nest, and then
+  through its own first child once `L(y) = 4`.
+- **Core length** (cells from the first 1) then length (`m2core.py`): fails
+  badly. `A(0^a t)` turns the leading zeros into a sea
+  `..1...1..1..1.1..1..1..`, so the core grows by up to 50 cells while the
+  length barely moves. The fuel is the near zero runs, as §7.9 of
+  `4x2-tcounters.md` found; but a count of leading zeros cannot sit in the
+  order, since a token can be followed by a long zero run (`0 1^k 0 0^a ...`
+  has a suffix with `a` leading zeros).
+- **Multiset of zero-run lengths** (Dershowitz-Manna, [hand]): suffixes go
+  down, and `A` replaces the leading run by many short sea gaps, which is a
+  decrease, but a token landing turns a passed run `1^k` into a zero run of
+  `k + 1`, larger than anything in `00y` when `y = 010 0 1^k 0 1`. That word
+  has `L = 1`, so a lexicographic pair (length, multiset) fails only where
+  `L >= 2` and a landing passes a run longer than the leading zeros. [open]
+  whether those coexist; it is the cheapest order still standing.
+
+### 8. Where M2 stands [open]
+
+Every reformulation lands on the same gap: what the near zeros can send to
+the far end. C1 (growth), C3/C3' (where nests start) and the order of §7
+are equivalent in strength for termination, and each is false or unprovable
+without the left context. The particle picture of §2 is the most promising
+mechanism: pulses move only the nearest defect (it stops the parse), so
+defects shield the ones in front, and each pulse cycle costs 4 leading zeros.
+A proof would bound landings by the defects that ever reach the far end while
+first in line. The input's own structure between the source and the far end
+(not a sea) is what such a ledger has to absorb.
