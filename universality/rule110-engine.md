@@ -103,3 +103,25 @@ much as it needs engines. A Lean proof of `Universal ends101 → False`
 would need the forcing lemma (27 finite cases), the column induction, and
 the front's power-of-two periods. **[open]** as Lean; the argument above is
 complete as a hand proof with exhaustive checks.
+- 2026-12-28, coordinator's prior-art pointers, read here **[read + ran]**:
+  Hajizadeh–Lawrence, arXiv:2612.35115 §9 (opened, HTML): Cook's gun from
+  Martínez et al.'s triple collision `D1(C,f3_1) e^a C1(A,f1_1) e^b
+  Ebar(B,f1_1)`; of `a, b ∈ 1..6` only `(1, 1)` and `(4, 5)` build it.
+  `triple.py` reproduces exactly that (local `(77, -20)` periodicity:
+  runs of 1,281 and 1,038 cells for those two, ≤ 74 for the other 34).
+  So the gun is a part one can assemble from three gliders, if something
+  delivers a `D1` from the left and an `Ebar` from the right onto a parked
+  `C1` at the right spacing. Castronuovo–Dennunzio–Margara,
+  arXiv:2610.34096 Question 5.8 (opened, PDF): a finite context whose 0 and
+  1 evolutions differ by exactly one glider; their 400 random contexts
+  found none. Adjacent to the halting channel (a bit-controlled glider),
+  not used yet. My own Gemini scan (`gm-20261228-184322-eddf`, Martínez et
+  al.'s five Rule 110 papers, McIntosh's notes, NKS) agrees with the
+  scout: no second gun, no reflector, no stationary oscillator beyond the
+  `C`s; Martínez's "black holes", "eaters", "fuses" and "flip-flops"
+  (JCA 2007 §5) are single-use or fed by periodic streams.
+- 2026-12-28: P3 result checked independently by main and merged; main
+  asked this lane to switch from engines to the detector question (is
+  there a halting event a sweeping machine can detect at an open cell?).
+
+## 2. The detector question (from 2026-12-28, main's redirect)
