@@ -48,3 +48,55 @@ Marks: **[ran]**, **[hand]**, **[read]**, **[open]**, **[dead]**.
   width of the gliders emitted per period: for `2^j = 32`, `96 ≡ 12`, two
   `A`s' worth (an `A` is 6): one `A^2`, or two `A`s, per 32 steps, not one
   `A`. To be checked.
+- Tools [ran]: `r110.py` (big-int stepping; ether phases; defects as
+  boundaries between ether patches, width with Cook's sign, checked by an
+  `A` and a `B` annihilating), `gliders.py` (small gliders by insertion),
+  `front.py`, `survey.py`, `track.py`, `attractors.py`, `classify.py`.
+  A first defect finder that counted uncovered cells hid narrow gliders
+  sitting on a seam (zero uncovered cells); the patch-boundary version
+  does not.
+
+## 1. The front has exactly six eventual states [ran + hand]
+
+`attractors.py` builds the front's eventual state depth by depth from the
+recurrence above. With the two inputs periodic of period `P` (a common time
+origin), a depth is **forced** if a `set 1` occurs in the period (one
+sequence, period `P`), a **doubling** if not and the number of `not`s is odd
+(period `2P`; the two starting values differ by a shift of `P`, which fixes
+every shallower depth, so it is only a choice of time origin), or **free**
+if not and the number is even (two complementary sequences: two genuinely
+different states). Depths 2, 3, 5, 7 double (period 16), and then:
+
+| state | free depths (choice) | period | deep pattern (lab) | certificate `(o0, K, τ)` |
+|---|---|---|---|---|
+| 0 | 38: 0, 40: 0, 41: 0 | 32 | non-ether background moving at `−1/2` | (135, 2, 4) |
+| 1 | 38: 0, 40: 0, 41: 1, 48: 0 | 32 | same kind | (261, 2, 4) |
+| 2 | 38: 0, 40: 0, 41: 1, 48: 1 | 32 | same kind | (217, 2, 4) |
+| 3 | 38: 0, 40: 1 | 32 | **ether + one `A^2` (width 12) per 32 steps**, defects 12–14 cells | (70, 5, 3) |
+| 4 | 38: 1, 40: 0 | 32 | **ether + one width-12 pair per 32 steps**, defects 17–18 cells | (123, 5, 3) |
+| 5 | 38: 1, 40: 1 | 64 | a few defects, then a background moving at `−1/2` | (383, 2, 4) |
+
+No free or doubling depth occurs past 48 on any branch to depth 20,000
+(4 s). The certificate makes that a proof rather than a run: from depth
+`o0` on every depth is forced and `S[o + K](t) = S[o](t − τ)` holds at
+`o0` and `o0 + 1`; a forced depth is a function of the two above it, so
+the relation propagates to every deeper depth, and the state is known at
+all depths. The deep pattern moves `K` deeper per `τ` steps in the front's
+frame, lab velocity `K/τ − 1`: `+2/3` (the `A` line `(3, 2)`) for states
+3 and 4, `−1/2` (the `B` line `(4, −2)`) for the rest.
+
+So the brief's "front on zeros makes a non-ether period-32/64 pattern" and
+"front against ether lays ether and `A`s" are the same object seen from two
+seeds: a single 1 on zeros reaches an `A`-stream state too (`front.py 4000
+400 zeros 1`: ether behind the front, a width-12 defect every 32 steps,
+moving at `2/3`). The `−1/2` states lay down no ether.
+
+**What reaches the data.** In states 3 and 4 the front's stream is the only
+thing it sends right: one width-12 object (two `A`s) per 32 steps, i.e.
+spacing `32 · 5/3 = 160/3` cells (gaps 53, 52, 55 repeating) and one
+arrival every 80 steps at a fixed cell. In states 0, 1, 2, 5 the front
+sends nothing right at all: its pattern moves left at `1/2`, so it never
+leaves the half-line `x < −t/2`, and what the data sees from the left is
+whatever the seed put between, plus the far edge of that background,
+an interface receding at `1/2` (looked at below). No state emits single
+`A`s, `A^4`s, or anything other than the width-12 pair.
