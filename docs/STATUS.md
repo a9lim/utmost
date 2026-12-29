@@ -264,6 +264,16 @@ By group (`4x2-holes-groups.tsv`) they are N 24, AT 39, A 11 and T 9.
     over the other 85 holes at 5 s a try ranked none (153 of 156 tries ran
     out of time, `4x2-runsides-survey.tsv`); the full grid, 25 pairs at
     30 s, is written for jobe (`4x2-easy.md` §6).
+  - The next six by rank (#1, #4, #5, #9, #11, #12) are read by hand and
+    none is closed ([`4x2-few.md`](../decidability/targets/4x2-few.md));
+    653 run-length side tries rank none, the nearest leaving 18. #9
+    `---1LB_1LC0RD_0LC1LA_0RB1RD` has a 4-level exempt rank, and three
+    invariants checked to 15 cells (every turn left of the start, 1s only
+    at even offsets right of it, the tape falling lexicographically at each
+    turn) make the cells left of the start a falling number. #5
+    `1LA0LB_1RC0LA_0RD1RA_1RB---` has a pass map on gap lists and a
+    count of 1s that falls at 4,654 of 4,656 visits. #12's chains are at
+    most three passes, but its first pass reads arbitrarily deep.
   - Token side automata, which closed the three defect movers, rank no
     other open hole (176 tries over all of them, `4x2-tokens-survey.tsv`).
     The nearest misses are H6 before its hand proof (15–17 left) and
