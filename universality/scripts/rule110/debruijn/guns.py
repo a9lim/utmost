@@ -21,6 +21,11 @@ by simulation) and asks dbd:
     rightward.
 
 python3 -I guns.py Pmin Pmax [--threads T] [--only A|B] [--dry]
+    single-glider streams (one per increment necklace), as above
+python3 -I guns.py Pmin Pmax --rings [--threads T] [--only A|B] [--dry]
+    every stream of the family: all rings invariant under the glider's
+    period and (P, 0) (rings.c), compact packings and non-ether backgrounds
+    of the family included
 """
 import os
 import subprocess
@@ -63,6 +68,49 @@ def run(P, word, back, threads):
     lines = [l for l in r.stdout.splitlines() if l.startswith(('RESULT', 'HIT', 'DEEP'))]
     return lines, time.time() - t
 
+
+def family_rings(P, g):
+    """All rings of the glider family g ('A': (3, 2), 'B': (4, -2)) that are
+    (P, 0)-periodic, one per stream (rings.c), zeros and pure ether left
+    out."""
+    from math import gcd
+    gp, gd = (3, 2) if g == 'A' else (4, -2)
+    S = 2 * P // gcd(P, 3) if g == 'A' else 2 * P // gcd(P, 4)
+    r = subprocess.run([os.path.join(BIN, 'rings'), str(gp), str(gd), str(P), str(S)],
+                       capture_output=True, text=True)
+    out = []
+    ES2 = ES * 20
+    for line in r.stdout.split():
+        if set(line) <= {'0'}:
+            continue
+        if len(line) % 14 == 0 and line in ES2:
+            continue   # ether itself
+        out.append(line)
+    return out
+
+
+ES = '00010011011111'
+
+
+def main_rings(P0, P1, threads, only, dry):
+    for P in range(P0, P1 + 1):
+        for g, back in (('A', True), ('B', False)):
+            if only and g != only:
+                continue
+            for ring in family_rings(P, g):
+                if dry:
+                    print('P=%d %s ring %s' % (P, g, ring), flush=True)
+                    continue
+                lines, dt = run(P, ring, back, threads)
+                print('P=%d %s ring %s: %s [%.1f s]' % (P, g, ring, ' | '.join(lines), dt), flush=True)
+
+
+if __name__ == '__main__' and '--rings' in sys.argv:
+    a = sys.argv[1:]
+    threads = int(a[a.index('--threads') + 1]) if '--threads' in a else 8
+    only = a[a.index('--only') + 1] if '--only' in a else None
+    main_rings(int(a[0]), int(a[1]), threads, only, '--dry' in a)
+    sys.exit(0)
 
 if __name__ == '__main__':
     a = sys.argv[1:]
