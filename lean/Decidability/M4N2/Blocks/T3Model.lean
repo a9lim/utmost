@@ -1221,6 +1221,186 @@ theorem pos_next {L : List Nat} {R : List Gp} {L' : List Nat} {R' : List Gp} (hp
     (h : next L R = some (L', R')) : Pos L' :=
   pos_lp 0 _ _ L' R' (pos_rp L R hp) h
 
+/-! ## Odd runs
+
+Odd runs come only from the start: a pass writes even runs. A left turn with odd runs is
+compared with its proxy, the even list with the far side from the first odd run on replaced by a
+single stand-in run; the two agree until a pass reaches the stand-in, and that pass consumes the
+first odd run. -/
+
+def oddc : List Nat → Nat
+  | [] => 0
+  | r :: L => (if r % 2 = 1 then 1 else 0) + oddc L
+
+theorem oddc_bump (L : List Nat) : oddc (bump L) = oddc L := by
+  cases L with
+  | nil => rfl
+  | cons r L => simp only [bump, oddc, show (r + 2) % 2 = r % 2 by omega]
+
+theorem oddc_drop_le : ∀ (n : Nat) (L : List Nat), oddc (L.drop n) ≤ oddc L
+  | 0, _ => Nat.le_refl _
+  | _ + 1, [] => Nat.le_refl _
+  | n + 1, _ :: L => by
+    simp only [List.drop_succ_cons, oddc]
+    have := oddc_drop_le n L
+    omega
+
+theorem pos_drop {L : List Nat} (h : Pos L) (n : Nat) : Pos (L.drop n) :=
+  fun r hr => h r (List.mem_of_mem_drop hr)
+
+theorem evenpos_drop {L : List Nat} (h : EvenPos L) (n : Nat) : EvenPos (L.drop n) :=
+  fun r hr => h r (List.mem_of_mem_drop hr)
+
+/-- A pass leaves the runs past its turn point, the nearest bumped. -/
+theorem lp_suffix : ∀ (c : Nat) (L : List Nat) (acc : List Gp) (L' : List Nat) (R' : List Gp),
+    lp c L acc = some (L', R') → ∃ j, L' = bump (L.drop (j + 1))
+  | 0, [], _, L', R', h => by
+    simp only [lp, Option.some.injEq, Prod.mk.injEq] at h
+    exact ⟨0, by rw [← h.1]; rfl⟩
+  | _ + 1, [], _, _, _, h => by simp [lp] at h
+  | c, r :: L, acc, L', R', h => by
+    simp only [lp] at h
+    split at h
+    · simp only [Option.some.injEq, Prod.mk.injEq] at h
+      exact ⟨0, by rw [← h.1]; rfl⟩
+    · split at h
+      · obtain ⟨j, hj⟩ := lp_suffix 0 L _ L' R' h
+        exact ⟨j + 1, by rw [hj]; rfl⟩
+      · obtain ⟨j, hj⟩ := lp_suffix 1 L _ L' R' h
+        exact ⟨j + 1, by rw [hj]; rfl⟩
+
+theorem evenpos_next {L : List Nat} {R : List Gp} {L' : List Nat} {R' : List Gp}
+    (hE : EvenPos L) (h : next L R = some (L', R')) : EvenPos L' := by
+  obtain ⟨j, hj⟩ := lp_suffix 0 _ _ L' R' h
+  rw [hj]
+  exact evenpos_bump (evenpos_drop (evenpos_rp L R hE) _)
+
+/-- A pass that reaches an odd run consumes it. -/
+theorem real_reach (r : Nat) (O' : List Nat) (hp : Pos (r :: O')) (c : Nat)
+    (acc : List Gp) :
+    lp c (r :: O') acc = none ∨
+      ∃ L'' R'', lp c (r :: O') acc = some (L'', R'') ∧ Pos L'' ∧ oddc L'' ≤ oddc O' := by
+  rcases h : lp c (r :: O') acc with _ | ⟨L'', R''⟩
+  · exact .inl rfl
+  · refine .inr ⟨L'', R'', rfl, ?_, ?_⟩
+    · obtain ⟨j, hj⟩ := lp_suffix c _ acc L'' R'' h
+      rw [hj]
+      exact pos_bump (pos_drop hp _)
+    · obtain ⟨j, hj⟩ := lp_suffix c _ acc L'' R'' h
+      rw [hj, oddc_bump]
+      exact oddc_drop_le j O'
+
+/-- The left pass over a prefix: `inl` if it turns there (what is left of the prefix, what it
+wrote), `inr` if it runs past it (the carry, what it wrote). -/
+def lpo : Nat → List Nat → List Gp → (List Nat × List Gp) ⊕ (Nat × List Gp)
+  | c, [], acc => .inr (c, acc)
+  | c, r :: L, acc =>
+    if (r - c) % 3 = 0 then .inl (L, List.replicate ((r - c) / 3) t ++ acc)
+    else if (r - c) % 3 = 1 then lpo 0 L (o :: (List.replicate ((r - c) / 3) t ++ acc))
+    else lpo 1 L (w :: (List.replicate ((r - c) / 3 + 1) t ++ acc))
+
+theorem lp_append (c : Nat) (A B : List Nat) (acc : List Gp) :
+    lp c (A ++ B) acc = match lpo c A acc with
+      | .inl (rest, acc') => some (bump (rest ++ B), acc')
+      | .inr (c', acc') => lp c' B acc' := by
+  induction A generalizing c acc with
+  | nil => rfl
+  | cons r A ih =>
+    simp only [List.cons_append, lp, lpo]
+    by_cases h0 : (r - c) % 3 = 0
+    · rw [if_pos h0, if_pos h0]
+    rw [if_neg h0, if_neg h0]
+    by_cases h1 : (r - c) % 3 = 1
+    · rw [if_pos h1, if_pos h1]; exact ih 0 _
+    · rw [if_neg h1, if_neg h1]; exact ih 1 _
+
+/-- `Lr` is the proxy `Lp` with its last run, the stand-in, replaced by `O`, whose head is odd. -/
+def Rel (k : Nat) (Lp Lr : List Nat) : Prop :=
+  ∃ D x O, Lp = D ++ [x] ∧ Lr = D ++ O ∧ (∃ r O', O = r :: O' ∧ r % 2 = 1) ∧ Pos O ∧
+    oddc O ≤ k + 1
+
+theorem rel_bump {k : Nat} {Lp Lr : List Nat} (h : Rel k Lp Lr) : Rel k (bump Lp) (bump Lr) := by
+  obtain ⟨D, x, O, rfl, rfl, ⟨r, O', rfl, hodd⟩, hpos, hk⟩ := h
+  cases D with
+  | nil =>
+    refine ⟨[], x + 2, (r + 2) :: O', rfl, rfl, ⟨r + 2, O', rfl, by omega⟩, pos_bump hpos, ?_⟩
+    simp only [oddc] at hk ⊢
+    rw [show (r + 2) % 2 = r % 2 by omega]
+    exact hk
+  | cons d D => exact ⟨(d + 2) :: D, x, r :: O', rfl, rfl, ⟨r, O', rfl, hodd⟩, hpos, hk⟩
+
+theorem rel_two {k : Nat} {Lp Lr : List Nat} (h : Rel k Lp Lr) : Rel k (2 :: Lp) (2 :: Lr) := by
+  obtain ⟨D, x, O, rfl, rfl, ho, hp, hk⟩ := h
+  exact ⟨2 :: D, x, O, rfl, rfl, ho, hp, hk⟩
+
+theorem rp_rel {k : Nat} : ∀ (R : List Gp) {Lp Lr : List Nat}, Rel k Lp Lr →
+    (rp Lp R).2 = (rp Lr R).2 ∧ Rel k (rp Lp R).1 (rp Lr R).1
+  | [], _, _, h => ⟨rfl, h⟩
+  | w :: _, _, _, h => ⟨rfl, h⟩
+  | o :: R, _, _, h => rp_rel R (rel_bump h)
+  | t :: R, _, _, h => rp_rel R (rel_two h)
+
+/-- One bounce of a left turn and its proxy: they agree, or the real pass reached the odd run. -/
+theorem sim {k : Nat} {Lp Lr : List Nat} (hrel : Rel k Lp Lr) (R : List Gp) :
+    (∃ Lp' Lr' R', next Lp R = some (Lp', R') ∧ next Lr R = some (Lr', R') ∧ Rel k Lp' Lr') ∨
+    (next Lr R = none ∨ ∃ Lr' R', next Lr R = some (Lr', R') ∧ Pos Lr' ∧ oddc Lr' ≤ k) := by
+  obtain ⟨h2, hrel1⟩ := rp_rel R hrel
+  obtain ⟨D, x, O, hp, hr, ⟨r, O', rfl, hodd⟩, hpos, hk⟩ := hrel1
+  simp only [next]
+  rw [← h2, hp, hr, lp_append, lp_append]
+  generalize acc0 (rp Lp R).2 = acc
+  rcases lpo 0 D acc with ⟨rest, acc'⟩ | ⟨c', acc'⟩
+  · exact .inl ⟨_, _, _, rfl, rfl, rel_bump ⟨rest, x, r :: O', rfl, rfl, ⟨r, O', rfl, hodd⟩, hpos, hk⟩⟩
+  · refine .inr ?_
+    have hk' : oddc O' ≤ k := by simp only [oddc, hodd, ↓reduceIte] at hk; omega
+    rcases real_reach r O' hpos c' acc' with h | ⟨L'', R'', h, hp', ho⟩
+    · exact .inl h
+    · exact .inr ⟨L'', R'', h, hp', by omega⟩
+
+theorem rp_cleanR : ∀ (k : Nat) (L : List Nat),
+    rp L (cleanR k) = (List.replicate k 4 ++ bump L, [])
+  | 0, _ => rfl
+  | k + 1, L => by
+    show rp (2 :: bump L) (cleanR k) = _
+    rw [rp_cleanR k]
+    simp [bump, List.replicate_succ']
+
+theorem split_odd : ∀ L : List Nat, 0 < oddc L →
+    ∃ D r O', L = D ++ r :: O' ∧ (∀ x ∈ D, x % 2 = 0) ∧ r % 2 = 1
+  | [], h => by simp [oddc] at h
+  | r :: L, h => by
+    by_cases hr : r % 2 = 1
+    · exact ⟨[], r, L, rfl, (fun x hx => by cases hx), hr⟩
+    · have : 0 < oddc L := by simp only [oddc, hr, if_false] at h; omega
+      obtain ⟨D, s, O', rfl, hD, hs⟩ := split_odd L this
+      refine ⟨r :: D, s, O', rfl, fun x hx => ?_, hs⟩
+      simp only [List.mem_cons] at hx
+      rcases hx with rfl | hx
+      · omega
+      · exact hD x hx
+
+theorem oddc_even_append : ∀ (D O : List Nat), (∀ x ∈ D, x % 2 = 0) → oddc (D ++ O) = oddc O
+  | [], _, _ => rfl
+  | d :: D, O, h => by
+    have hd := h d (by simp)
+    simp only [List.cons_append, oddc, show ¬ d % 2 = 1 by omega, if_false, Nat.zero_add]
+    exact oddc_even_append D O (fun x hx => h x (by simp [hx]))
+
+theorem even_of_oddc_zero : ∀ L : List Nat, oddc L = 0 → ∀ x ∈ L, x % 2 = 0
+  | [], _, _, hx => by cases hx
+  | r :: L, h, x, hx => by
+    simp only [oddc] at h
+    have hr : ¬ r % 2 = 1 := fun hr => by simp [hr] at h
+    simp only [hr, if_false, Nat.zero_add] at h
+    simp only [List.mem_cons] at hx
+    rcases hx with rfl | hx
+    · omega
+    · exact even_of_oddc_zero L h x hx
+
+/-- The claim at a proxy left turn: `P` at every real left turn it stands for. -/
+def Qp (P : List Nat → List Gp → Prop) (k : Nat) (Lp : List Nat) (R : List Gp) : Prop :=
+  EvenPos Lp → ∀ Lr, Rel k Lp Lr → P Lr R
+
 /-! ## The theorem -/
 
 /-- Every left turn with positive runs halts or reaches the clean bouncer: any predicate closed
@@ -1230,6 +1410,66 @@ theorem settles {P : List Nat → List Gp → Prop}
     (hh : ∀ L R, next L R = none → P L R)
     (hc : ∀ k, P [2] (cleanR k)) :
     ∀ (L : List Nat) (R : List Gp), Pos L → P L R := by
-  sorry
+  suffices h : ∀ k L R, Pos L → oddc L ≤ k → P L R from fun L R hL => h _ L R hL (Nat.le_refl _)
+  intro k
+  induction k with
+  | zero =>
+    intro L R hL h0
+    have hev := even_of_oddc_zero L (by omega)
+    exact p_of_e (glob hn hh hc R L (fun r hr => ⟨by have := hL r hr; have := hev r hr; omega,
+      hev r hr⟩))
+  | succ k ih =>
+    intro L R hL hk
+    by_cases hk' : oddc L ≤ k
+    · exact ih L R hL hk'
+    obtain ⟨D, r, O', rfl, hD, hr⟩ := split_odd L (by omega)
+    -- the real pass reaching the odd run
+    have reach : ∀ Lr R, (next Lr R = none ∨
+        ∃ Lr' R', next Lr R = some (Lr', R') ∧ Pos Lr' ∧ oddc Lr' ≤ k) → P Lr R := by
+      intro Lr R h
+      rcases h with h | ⟨Lr', R', h, hp, ho⟩
+      · exact hh Lr R h
+      · exact hn Lr R Lr' R' h (ih Lr' R' hp ho)
+    have hnQ : ∀ Lp R Lp' R', next Lp R = some (Lp', R') → Qp P k Lp' R' → Qp P k Lp R := by
+      intro Lp R Lp' R' hnext hQ hE Lr hrel
+      rcases sim hrel R with ⟨Lp'', Lr', R'', h1, h2, hrel'⟩ | hcase
+      · rw [hnext] at h1
+        simp only [Option.some.injEq, Prod.mk.injEq] at h1
+        obtain ⟨h1a, h1b⟩ := h1
+        subst h1a h1b
+        exact hn _ _ _ _ h2 (hQ (evenpos_next hE hnext) _ hrel')
+      · exact reach Lr R hcase
+    have hhQ : ∀ Lp R, next Lp R = none → Qp P k Lp R := by
+      intro Lp R hnone _ Lr hrel
+      rcases sim hrel R with ⟨_, _, _, h1, _, _⟩ | hcase
+      · rw [hnone] at h1; cases h1
+      · exact reach Lr R hcase
+    have hcQ : ∀ k', Qp P k [2] (cleanR k') := by
+      intro k' _ Lr hrel
+      obtain ⟨D', x, O, hp, rfl, ⟨s, O'', rfl, hs⟩, hpos, hko⟩ := hrel
+      obtain rfl : D' = [] := by
+        cases D' with
+        | nil => rfl
+        | cons d D' => simp at hp
+      apply reach
+      have hk'' : oddc O'' ≤ k := by simp only [oddc, hs, ↓reduceIte] at hko; omega
+      simp only [next, rp_cleanR, acc0, List.nil_append]
+      rw [show List.replicate k' 4 ++ bump (s :: O'') = List.replicate k' 4 ++ (s + 2) :: O'' from rfl,
+        lp_dots]
+      rcases real_reach (s + 2) O'' (pos_bump hpos) 0 (otp k' [o]) with
+        h | ⟨L'', R'', h, hp', ho⟩
+      · exact .inl h
+      · exact .inr ⟨L'', R'', h, hp', by omega⟩
+    have hE : EvenPos (D ++ [2]) := by
+      intro x hx
+      simp only [List.mem_append, List.mem_singleton] at hx
+      rcases hx with hx | rfl
+      · exact ⟨by have := hL x (by simp [hx]); have := hD x hx; omega, hD x hx⟩
+      · omega
+    have := p_of_e (glob hnQ hhQ hcQ R (D ++ [2]) hE)
+    refine this hE _ ⟨D, 2, r :: O', rfl, rfl, ⟨r, O', rfl, hr⟩,
+      fun x hx => hL x (by simp [hx]), ?_⟩
+    rw [← oddc_even_append D (r :: O') hD]
+    exact hk
 
 end Decidability.M4N2.Blocks.T3Model
