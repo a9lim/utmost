@@ -12,7 +12,48 @@ Marks: **[ran]**, **[hand]**, **[read]**, **[open]**, **[dead]**.
 
 ## Where it stands (2026-12-29)
 
-(in progress; see the log)
+**Route (a) fails at the write step in the clean model [dead], and its
+read step has an obstruction of its own.** The map's `F`-blank question
+has a crisp answer, and it is no.
+
+- **Crossing a tape is a two-state transducer [ran, exact CA].** After
+  any crossing an Ebar sits at a fixed offset from the A that crossed it
+  (the imprint lemma), so a tape is its word of phase differences `d`, and
+  an A carries one bit of state, `X` or `Y`. `X` A's cross `{21, 35}*`
+  and `Y` A's cross `{21, 63}*`, each as the identity.
+- **Only the `X` world is rigid [ran].** Classes 10 and 80 move a char
+  +78 in the tape frame; 24 and 66 move it −62 and −146. So a `Y` tape
+  holding both 21 and 63 closes up 5.6 cells per crossing (exact CA: it
+  breaks after 24 crossings from 160-cell spacing), and the only
+  two-symbol tape that lasts is `{21, 35}` under `X` A's.
+- **Blanks write one rigid symbol [ran, model = exact CA].** What a later
+  A sees is the new char's phase against the *writer*, not the blank.
+  There `A + F` has three offsets, not four (`d` = 7, 21, 77), and an `X`
+  datum keeps only the 21. `E4` gives an `X` world nothing. In the `Y`
+  world `E4` does write two symbols, so the map's "mixed `E4` tapes can't
+  be crossed" is wrong as stated, but those tapes drift apart and fail.
+  No catalog blank (`F`, `E3`–`E8`, `G1`, `Bbar`) writes a fresh 35, the
+  second `X` symbol. The data have to be single A's: compact `A^4`
+  doesn't come out as itself, and staircases don't cross.
+- **So the hard-wired tag system is unary.** With uniform leaders, every
+  write is the same symbol; one symbol, or one marker at a time, gives
+  affine dynamics.
+- **And the read point can't delete a char [ran, catalog closure].**
+  Every A-family hit on a tape char leaves a loop object
+  (`Ebar → E2 → E1 → D1/C3 → C2 → C1 → F → Ebar`). Only A's and
+  `B`-family or `G1` left-movers leave, so a FIFO read leaves a remnant
+  behind every time, at best a transparent ghost. This holds for the
+  swap layout as a whole, not just route (a).
+- **What's left [open].** The `X` tape keeps its spacing exactly, and
+  `F` writes record the data's timing in it. So information can sit in
+  spacing, but only chemistry beyond isolated two-body collisions could
+  read it: Ebar clusters whose crossing depends on their spacing, or reads
+  that touch two chars at once. That is a search for new composite
+  objects, with no evidence for or against yet.
+- **Not done here.** Step 3 (a uniform `F` source, the `B`-to-blank
+  converter) moved to the r110blank lane. Given the above, an `F` source
+  would feed a unary tape. It still matters as an engine, but not for
+  this route.
 
 ## Log (appended as work proceeds)
 
@@ -98,3 +139,49 @@ Marks: **[ran]**, **[hand]**, **[read]**, **[open]**, **[dead]**.
   The map's `E4` argument (`S ∩ (S + 18) = ∅`) used the blank frame and
   assumed a crossing leaves the tape's phases alone; mixed `E4` tapes are
   in fact crossable in the `Y` world, and what kills them is drift.
+- **Data are single A's [ran, `tag/packets.py`, `out_packets_A4.txt`;
+  swap lane for the staircases].** Staircase `A^2`–`A^4` cross no Ebar.
+  Compact `A^4` crosses in classes 12 and 40, but comes out as another
+  A-family object (`A~w10`), and moves the char by −136 or −66, so it is
+  neither a repeatable datum nor rigid. It never turns an `F` into a lone
+  Ebar: it gives `D1` (3 classes), `F` plus three A's, `B C2`, or `E2`
+  plus two A's.
+- **No catalog blank writes a second rigid symbol [ran, `tag/blanks.py`,
+  `out_blanks.txt`].** Over `F`, `E3`–`E8`, `G1` and `Bbar` in every
+  class, the lone-Ebar writes in the writer's frame are `d ∈ {7, 21, 63,
+  77}`; an `X` datum needs a fresh 35 (or 49, which it turns into 21) for
+  a second symbol. `E5`'s `B + Ebar` writes become 63 or 77 for an `X`
+  datum once the `B` has eaten the next one; `G1`'s two lone-Ebar classes
+  give 21 plus a stray `C1`.
+- **The read point can't delete a char [ran, `tag/closure.py`,
+  `out_closure.txt`; hand].** The receiver loop `{Ebar, E1–E4, C1–C3, D1,
+  D2, F}` is closed under isolated collisions with every A-family packet
+  (`A`, `A2s`, `A3s`, `A4s`, `A4`; every class): each outcome leaves at
+  least one loop object, and what escapes is passing A's and left-moving
+  `B`, `Bbar` or (twice) `G1`. Every loop object is E-speed or slower, so
+  in the tape frame a char's remnant stays put or drifts right into the
+  next char; it never leaves. A FIFO read in the clean model therefore
+  leaves a remnant per read. The best a remnant can do is end as a
+  transparent Ebar, a ghost the later A's cross, and after a ghost every
+  A is in `X` or `Y`, which can't tell 21 from 35 without dying
+  downstream (table: no row has an `X` survivor beside a death on
+  `{21, 35}`).
+- **What the reactions implement, then [hand, from the items above].**
+  Uniform leaders mean the set of crosser states is fixed by chemistry,
+  so the tape lives in one world. In `X` every write is 21; in `Y` every
+  `F` write is 21 and `E4`'s two symbols drift. So the queue is unary,
+  and a hard-wired tag system over one symbol, `1 → 1^k`, has trivial
+  dynamics. A single marker doesn't rescue it: a 35 needs a `Y` crosser
+  and then kills every later `Y` one, so a uniform leader either never
+  makes it or breaks on it; and even a queue holding at most one marker
+  under fixed productions iterates an affine map on the count behind the
+  marker.
+- **What the tape does carry: spacing [hand, open].** `X` crossings
+  translate every char by +78, so the spacing between chars is kept for
+  ever, and an `F` write puts the char where its `F` stood at the hit
+  (`F`s recede from the tape at 7/45 in its frame). So the tape records
+  the data's timing exactly. The isolated-collision model can't read it.
+  Chars close enough to interact (Ebar clusters whose crossing table
+  depends on their spacing), or reads that see two chars at once, are
+  the one way left for this route, and that is new chemistry, not a
+  check.
