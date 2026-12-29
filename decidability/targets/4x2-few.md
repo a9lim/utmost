@@ -585,13 +585,20 @@ Over every `(1, k, …)` word to 16 cells (`p12k.py`):
 | `(1, 2j, …)`, `j ≥ 2` | `(1, 2, 1, …)`, always |
 | `(1, 2j + 1, …)`, `j ≥ 2` | `(1, 2, 1, …)`, halt, or leaves |
 
-**So `hE` for #12 is three claims [open, two of them proved].** Rank the exempt
-configurations as level 3 at the start, 2 for `(1, k ≥ 3, …)`, 1 for `(1, 1, …)`, and 0 for the
-glider `(1, 2, …)`, which settles within 14 steps. Each pass must lower the level.
+**The level measure has to see more than `k` [ran].** Two pieces are proved for every word:
+"start → `(1, k ≥ 1, …)`" (the lemma) and "`(1, 2j, …)` → glider" (the even sweep). The table
+above covers only 16 cells, and with long gaps the `(1, 1, …)` row grows.
 
-- The lemma gives "start → level ≤ 2" [hand].
-- The even-`k` sweep gives "`(1, 2j)` → 0" [hand].
-- Open: from `(1, 1, …)` the next exempt word is `(1, 2, …)`, and from `(1, odd ≥ 3, …)` it is
-  `(1, 1, …)` or `(1, 2, …)`. Both read arbitrarily deep, but only through what comes back to
-  the right end past `0 0 1^(k+2) 0 1`. An argument at the right end, with the deep word left
-  arbitrary, looks like the way to close them.
+- **The adversarial right-end check.** `rightend.py` keeps the right end `0 0 1^(k+2) 0 1`
+  exactly and lets the head come back from the deep word in `D` or `B` at any time, which
+  over-approximates every real run. For odd `k = 3..11` every next exempt word it allows is
+  `(1, 2, …)` or `(1, 1, …)`, never `(1, k' ≥ 3, …)`.
+- **For `k = 1` the check allows `(1, 1, …)` again, and real runs do it too.** 823 of 60,000
+  random words `(1, 1, x, deep)` came back to `(1, 1, …)`, e.g. `(1, 1, 9, 1, 1, 0, …) →
+  (1, 1, 2, 1, 2, 2, 2, 5)`. Even `(1, 1, 2, …) → (1, 1, 1, …)` happens (3 of about 2,100
+  random cases).
+- **Chains stay at three returns all the same.** 30,000 random words with gaps up to 13 gave
+  at most 3. The `(1, 1, …)` words that chains actually reach (always `(1, 1, 2, …)`, from
+  `(1, 3, …)`) carry structure from the pass before. As on #11, the measure needs the image of
+  a pass, here only near the right end, and the right-end check with the cells written by the
+  previous pass kept exact is the natural next probe [open].
