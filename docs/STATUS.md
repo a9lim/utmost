@@ -739,10 +739,18 @@ By group (`4x2-holes-groups.tsv`) they are N 13, AT 35, A 11 and T 8.
      closed and non-halting in a scratch module
      (`docket4x2/zigzags3/T13N.lean`); what's left is that every run halts
      or reaches it. Both its sweeps pass through garbage, so T22's
-     locality doesn't carry; after start-up the rightmost wall inside the
-     hull never moves right and drops at least every 19 right turns, but
-     the hull's left end recedes as fast, so a proof likely needs the
-     whole sweep as one step.
+     locality doesn't carry, and the proof takes the whole cycle as one
+     step ([`4x2-zigzags.md`](../decidability/targets/4x2-zigzags.md)
+     §15–16). With walls (adjacent equal cells, typed `00` or `11`) one
+     cycle reduces exactly to six left-sweep events and two right-sweep
+     events (agreeing with the machine on 60,000 random cycles), and
+     walls only move left. A lexicographic measure `(Φ, σ)` falls at
+     every cycle: `Φ` sums `2n` plus a flag per block of adjacent walls,
+     with a correction on the last block, and `σ = Σ 2^(p − L)` over
+     interior walls. It holds on all 7.0 million cycles from states up
+     to span 20 and on 300,000 random ones to span 60, and every term is
+     needed. It is not yet proved by hand; the four cycle types in §16
+     are where a proof would divide.
   7. Block bouncers (T3, T16, T25, T26)
      ([`4x2-block-bouncers.md`](../decidability/targets/4x2-block-bouncers.md)).
      Exempting any one non-halting transition gives a rank on all four, so
