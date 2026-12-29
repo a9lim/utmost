@@ -165,3 +165,21 @@ ether and `W`, 6,000 steps, 30 s) left `W` quiet in 4,998; the other two
 had formed Cook's gun, which walks off left at `20/77` laying `B`s every
 18.5 cells (`gunlook.py`), its `A`s arriving at `W` every 107 steps and
 being absorbed. So the gun arises from junk at about 1 in 2,500 here.
+
+## 5. Looking for a left mirror [ran]
+
+A stationary gun at `W` without a known engine has to be a cavity: `W`
+turns `D` into `F`, so the other end needs a mirror `M` that turns `F` (or
+anything `W`'s reflections make) back into a right-mover and is restored.
+
+- **Single `C`s** (the catalog): no `F + C` gives a `D` or an `A`.
+- **Pairs of `C`s** (`mirror2.py`, 17 s): every type pair, the second `C`
+  at every phase and at three spacings 14 apart, hit by each of `E1 E2 E3
+  Ē F G1 B B4` at every phase and two distances; kept only runs where the
+  pair is found again (same cells up to a time shift of up to 7 and a
+  displacement of up to 28 cells) and a right-mover (`A` or `D` family)
+  leaves. **None.** (2,136 runs restore the pair, all with no right-mover:
+  the left-mover crossed both `C`s.)
+- Naming note: the `(12, -6)` word I first called `Bbar` is in fact
+  `(4, -2)`-periodic, a `B` train; its rows above stand as "`B4`". True `B̄`
+  / `B̂` show up only as `Bb?wN` (period `(12, -6)`, not `(4, -2)`).

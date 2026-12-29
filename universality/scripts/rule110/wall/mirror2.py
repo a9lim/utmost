@@ -19,8 +19,11 @@ for ca in Cs:
                 # reference: the C pair alone, evolved T steps (it is stationary)
                 ref = compose(base + [('wall', 13, T + 60)], lead=int(1.4 * T) + 80)
                 nr = len(ref); xr = int(ref, 2); mr = (1 << (nr + 4)) - 1
-                for t in range(T):
+                refs = []
+                for t in range(T + 8):
                     xr = step(xr, mr)
+                    if t >= T - 8:
+                        refs.append(xr)
                 for X in Xs:
                     for jx in range(SPEC[X][0]):
                         for g2 in (10, 24):
@@ -33,13 +36,19 @@ for ca in Cs:
                             # (positions measured from the left end, which both rows share)
                             L0 = int(1.4 * T) + 80
                             a, b = L0 - 20, L0 + 140
-                            sa = bits(x, n - b, n - a)
-                            sr = bits(xr, nr - b, nr - a)
-                            if sa != sr:
+                            ok = None
+                            wm = (1 << (b - a)) - 1
+                            refw = {((xr2 >> (nr - b)) & wm): tau - 7 for tau, xr2 in enumerate(refs)}
+                            for sh in range(-28, 29):
+                                v = (x >> (n - b + sh)) & wm
+                                if v in refw:
+                                    ok = (sh, refw[v])
+                                    break
+                            if not ok:
                                 continue
                             out = gliders(x, 30, n - int(0.7 * T) - 60)
                             names = [nm[0] for d, nm, w in out]
                             if any(nm[0] in 'AD' for nm in names):
-                                hits.append((ca, cb, jb, g1, X, jx, g2, names))
+                                hits.append((ca, cb, jb, g1, X, jx, g2, ok, names))
                                 print(hits[-1], flush=True)
 print(len(hits), 'hits')
