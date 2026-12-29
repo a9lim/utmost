@@ -31,7 +31,7 @@ with the counters than here [open].
 The triage's reduction (`4x2-triage.md`, "Learnt closed sets") was: `utmost rank`'s own learnt
 set (span-6 audit) ranks each of T9, T19, T20, T24 with the right frontier exempt, so each is
 a rank plus `hE`. The premise left open was whether the learnt set holds the long cyclers. It
-doesn't, on any of the four. `mitm.py LEAN MACHINE visits L` (scratchpad) reads the emitted
+doesn't, on any of the four. `mitm.py LEAN MACHINE visits L` (`docket4x2/family2/`) reads the emitted
 `machineClosed` and `machineExempt`, runs every exempt configuration with an `L`-cell left word,
 and checks membership the way Lean's `Mitm.inN` does (left word folded from the far end):
 
