@@ -133,7 +133,7 @@ induction on the junk. The phase rules above would be its run lemmas, each one `
 symbolic tails, as in N2. Not written [open]. Ordinary ranks over evtc with bouncer side
 automata (`bdom.py` `b100.1.3.f`, `b100.2.3.f`, `b001.1.3.f`, `b1.1.3.f`, `b10.1.3.f`
 through `UTMOST_RANK_SIDES`, 30 s each, nothing exempt) leave 288 to 39,288 on T20. That is
-worse than evtc's own sides (108) [dead].
+worse than evtc's own sides (108). On T19 the same sides leave 237 to 50,849 [dead].
 
 T19's E (`C:.*01[0]1`, §2) is the same moment seen from the glider's side. The table in §2 and
 the visit chain of §2's example (left words `1 0^3 1 0 1`, `1 0^5 1`, `1 0 1 0^3 1`,
