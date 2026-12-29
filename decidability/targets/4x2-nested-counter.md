@@ -195,5 +195,38 @@ of length 4–7; `nested2/fbar.py` asserts `ν(call) < ν(Q)` at every call and 
 with 0 failures on all 3,510 lists of length ≤ 4 with entries ≤ 8 and on 1,221,776 random lists of
 length ≤ 9 with entries up to 21 (269,570,613 calls). The structural `step` of
 `lean/Decidability/M4N2/Counters/NestedShift.lean` agrees with `enc.estep` on 400 random lists
-(`#eval`). The hand proof is being formalized there (`terminates : ∀ e, Valid e → Acc Succ e`);
-`Nested.lean` gets the bridge from words to run-length lists.
+(`#eval`). The hand proof is formalized there (`terminates : ∀ e, Valid e → Acc Succ e`, below).
+
+## 7. The A member decided [lean]
+
+`Decidability.M4N2.Counters.Nested.decided : MachineDecidedBy (TM.ofCode 4 2 3757654125) decider`,
+axioms `[propext, Quot.sound]`, Lake target `NestedBatch` (row in
+`decidability/data/4x2-nested-proved.tsv`). From scratch `NestedShift.lean` takes 24 s wall
+(55 CPU-s, 2.7 GB peak RSS, nearly all `omega`) and `Nested.lean` 0.7 s (0.55 GB).
+
+- **`NestedShift.lean`** (a subagent's formalization of §6; its notes are
+  `nested2/lean-shift-notes.md`). `F`, `G` and `Fbar` are relations on actual runs (`Star`, `Ev`,
+  `EvB`), not partial functions; the gap-two list carries a trailing gap and run of one, so no
+  trimming of trailing 1s is needed, and the `{1, 5}` quotient is built into `EvB` ("every positive
+  list that trims to `Q` closes, with `m` left vanishes, to one that trims to `Q'`"). The measure is
+  `sg = s + 2` in `Nat`, induction nested on `(sg, head)`. Nothing in the hand proof was wrong; it
+  uses determinism of `Fbar` silently (proved as `evb_det`), and `k = 1` needs no separate base
+  case. `omega` pulls in `Classical.choice` on implications and conjunctions; a local `omega_d`
+  rewrites those with `Decidable.*` lemmas first. `omega` with fifteen or so implication
+  hypotheses blows up (reported as `timeout at isDefEq`); explicit case lemmas fixed that.
+- **The bridge in `Nested.lean`.** `word e` spells a run-length list. `snoc_word`: every word ending
+  in `1` is blanks then `word e` with `e` valid (every successor under `Next` ends in `1`). `fwd`:
+  `step e = next e' lv` gives `Next ((if lv then 0 0 0) ++ word e') (word e)`; `next_prefix`
+  carries it under any prefix. `turn_unique` (the walk's reading of a half-tape stops in one
+  place) gives `next_det` and, with `halt_word` and `closed_word`, that halting and closed lists'
+  words have no successor. `acc_word` then follows by induction on `terminates`, and `next_wf`.
+- **Run-length side automata** (`runsides.py` from main, nothing exempt) [ran, dead at these
+  pairs]: six `(L, R)` pairs on each of the three members, 60 s each (`0=2.1,1=2.2 / 0=1.1,1=2.2`,
+  `0=3.1,1=3.2 / 0=2.1,1=3.2`, `0=2.1,1=4.4 / 0=2.1,1=2.1`, `0=4.2,1=2.2 / 0=1.1,1=3.2`,
+  `0=3.2,1=3.2 / 0=3.2,1=3.2`, `0=5.1,1=1.2 / 0=2.1,1=1.2`): no rank, with 55–116 class transitions
+  left for AT1 and AT2 and 18–41 for the A member.
+
+**AT1 and AT2 stay open.** Their rules are not the A member's (§4: AT2's walk writes `0 1` at the
+frontier turn, AT1's zigzags), so `NestedShift` doesn't apply as is; the counts from `1^n` (§4)
+grow like `2n` for AT1 and `6^{n/6}` for AT2. A run-length form and a consult like §6's would be
+the next step for each.

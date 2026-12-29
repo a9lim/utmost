@@ -277,10 +277,10 @@ name = "ExtendBatch"
 [[lean_lib]]
 name = "BinCounterBatch"
 
-# The family `1LA0LB_?LC0RD_?LA---_0RB1RD` (`decidability/targets/4x2-nested-counter.md`): a
-# rank with the right frontier exempt, and the frontier reduced to a rule on words whose
-# termination is open (`decided_of_terminates` takes it as a hypothesis). `NestedBatch.lean`
-# imports `Decidability/M4N2/Counters/Nested.lean`. Not a default target.
+# The family `1LA0LB_?LC0RD_?LA---_0RB1RD` (`decidability/targets/4x2-nested-counter.md`):
+# `1LA0LB_1LC0RD_1LA---_0RB1RD` decided by a rank with the right frontier exempt and a
+# termination proof of its rule on run-length lists (`Decidability/M4N2/Counters/Nested.lean`,
+# `NestedShift.lean`); rows in `decidability/data/4x2-nested-proved.tsv`. Not a default target.
 [[lean_lib]]
 name = "NestedBatch"
 

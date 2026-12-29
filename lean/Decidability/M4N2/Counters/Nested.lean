@@ -1,8 +1,9 @@
 import Utmost.Exempt
 import Utmost.Cell
+import Decidability.M4N2.Counters.NestedShift
 
 /-!
-# `1LA0LB_1LC0RD_1LA---_0RB1RD`: the nested counter, reduced to a rule on words
+# `1LA0LB_1LC0RD_1LA---_0RB1RD`: the nested counter, decided
 
 A hole of `(4, 2)` (code 3,757,654,125, group A of `decidability/data/4x2-aside-exempt.tsv`).
 `A`: 0 → 1LA, 1 → 0LB. `B`: 0 → 1LC, 1 → 0RD. `C`: 0 → 1LA, 1 halts. `D`: 0 → 0RB, 1 → 1RD.
@@ -19,16 +20,15 @@ utmost rank '1LA0LB_1LC0RD_1LA---_0RB1RD' --sweep --exempt 'ABCD:.*[0]' --lean m
 
 unchanged.
 
-**What is proved here.** Every frontier configuration halts, enters the closed set, or reaches
-a visit in `D` to the right frontier, and from one `D` visit the machine halts, enters the
-closed set, or reaches the next, whose word (the tape in tape order, at the visit) is given by
-the rule `Next`: `v 1 1 y ↦ v 0 0 0 g(y) 1`, where `y` is a word over the tokens `0` and
-`0 0 1` and `g` sends them to `1` and `1 0 0`. So the hole is decided as soon as `Next` has no
-infinite chain: `decided_of_terminates`.
-
-**What is open.** That hypothesis. The notes (§2–§4) have the rule in run-length form (the
-"shift"), a potential that falls by exactly one at every step but a merge into an odd gap, an
-argument that no local product potential works, and exact counts.
+**The proof.** Every frontier configuration halts, enters the closed set, or reaches a visit
+in `D` to the right frontier, and from one `D` visit the machine halts, enters the closed set, or
+reaches the next, whose word (the tape in tape order, at the visit) is given by the rule `Next`:
+`v 1 1 y ↦ v 0 0 0 g(y) 1`, where `y` is a word over the tokens `0` and `0 0 1` and `g` sends
+them to `1` and `1 0 0` (`visit`, `ends`, `frontier`). In run-length form `Next` is
+`NestedShift.step` (`word`, `fwd`, with `turn_unique` for its uniqueness), and
+`NestedShift.terminates` says that rule has no infinite chain, by a nested recursion on
+run-length lists with a lexicographic measure (the proof is Gemini's, from a consult; see
+`NestedShift.lean`). So `Next` has none (`next_wf`), and the hole is decided (`decided`).
 -/
 
 namespace Decidability.M4N2.Counters.Nested
@@ -403,6 +403,370 @@ theorem frontier (hT : ∀ w, Acc Next w) (q : Fin 4) (l : List (Fin 2)) (j : Na
     have := settles_dv hT l.reverse
     rwa [List.reverse_reverse] at this
 
+/-! ## The rule in run-length form
+
+`NestedShift.step` is `Next` on run-length lists: `word e` spells `r₀ :: g₀ :: r₁ :: …` as
+`1^{r₀} 0^{g₀+1} 1^{r₁} …`. Every word that ends in a `1` is blanks and then `word e` for a
+list `e` with `NestedShift.Valid e`; every successor ends in a `1`; and the successor of
+`0^c word e` is `0^c word e'` (`0^{c+3} word e'` after a left vanish) for `step e = next e' lv`.
+Since the walk's reading of a word is unique (`turn_unique`), that is its only successor, and a
+word whose list halts or closes has none. So `NestedShift.terminates` gives `next_wf`. -/
+
+open NestedShift (Valid Succ Out)
+
+/-- A run-length list as a word, in tape order. -/
+def word : List Nat → List (Fin 2)
+  | [] => []
+  | [r] => ones r
+  | r :: g :: e => ones r ++ zeros (g + 1) ++ word e
+
+/-- The walk's tokens, read from the right (`(flat zs).reverse = rflat zs.reverse`). -/
+def rflat : List Bool → List (Fin 2)
+  | [] => []
+  | false :: zs => O :: rflat zs
+  | true :: zs => I :: O :: O :: rflat zs
+
+theorem rflat_append (ys zs : List Bool) : rflat (ys ++ zs) = rflat ys ++ rflat zs := by
+  induction ys with
+  | nil => rfl
+  | cons y ys ih => cases y <;> simp [rflat, ih]
+
+theorem flat_reverse (zs : List Bool) : (flat zs).reverse = rflat zs.reverse := by
+  induction zs with
+  | nil => rfl
+  | cons z zs ih => cases z <;> simp [flat, rflat_append, rflat, ih]
+
+/-- Where the walk can stop: at a turn `1 1`, at a halt `1 0 1`, or off the far end. -/
+def Stop (T : List (Fin 2)) : Prop :=
+  (∃ v, T = I :: I :: v) ∨ (∃ v, T = I :: O :: I :: v) ∨ T = [] ∨ T = [I] ∨ T = [I, O]
+
+/-- The walk reads a half-tape one way: a turn after the tokens `y₁` is the only stop. -/
+theorem turn_unique : ∀ (y₁ y₂ : List Bool) (v₁ T : List (Fin 2)),
+    rflat y₁ ++ I :: I :: v₁ = rflat y₂ ++ T → Stop T → y₁ = y₂ ∧ T = I :: I :: v₁
+  | [], [], v₁, T, h, _ => ⟨rfl, h.symm⟩
+  | [], false :: _, _, _, h, _ => by simp [rflat] at h
+  | [], true :: _, _, _, h, _ => by simp [rflat] at h
+  | false :: _, [], _, T, h, hT => by
+    rcases hT with ⟨v, rfl⟩ | ⟨v, rfl⟩ | rfl | rfl | rfl <;> simp [rflat] at h
+  | false :: y₁, false :: y₂, v₁, T, h, hT => by
+    simp only [rflat, List.cons_append, List.cons.injEq, true_and] at h
+    obtain ⟨e, hT'⟩ := turn_unique y₁ y₂ v₁ T h hT
+    exact ⟨by rw [e], hT'⟩
+  | false :: _, true :: _, _, _, h, _ => by simp [rflat] at h
+  | true :: _, [], _, T, h, hT => by
+    rcases hT with ⟨v, rfl⟩ | ⟨v, rfl⟩ | rfl | rfl | rfl <;> simp [rflat] at h
+  | true :: _, false :: _, _, _, h, _ => by simp [rflat] at h
+  | true :: y₁, true :: y₂, v₁, T, h, hT => by
+    simp only [rflat, List.cons_append, List.cons.injEq, true_and] at h
+    obtain ⟨e, hT'⟩ := turn_unique y₁ y₂ v₁ T h hT
+    exact ⟨by rw [e], hT'⟩
+
+theorem rev_turn (v : List (Fin 2)) (zs : List Bool) :
+    (v ++ I :: I :: flat zs).reverse = rflat zs.reverse ++ I :: I :: v.reverse := by
+  simp [flat_reverse]
+
+theorem next_det {w w₁ w₂ : List (Fin 2)} (h₁ : Next w₁ w) (h₂ : Next w₂ w) : w₁ = w₂ := by
+  obtain ⟨v₁, z₁, e₁, rfl⟩ := h₁
+  obtain ⟨v₂, z₂, e₂, rfl⟩ := h₂
+  have h := congrArg List.reverse (e₁.symm.trans e₂)
+  rw [rev_turn, rev_turn] at h
+  obtain ⟨hz, hv⟩ := turn_unique _ _ _ _ h (Or.inl ⟨_, rfl⟩)
+  have hz' : z₁ = z₂ := by simpa using congrArg List.reverse hz
+  have hv' : v₁ = v₂ := by
+    simp only [List.cons.injEq, true_and] at hv
+    simpa using congrArg List.reverse hv.symm
+  subst hz' hv'; rfl
+
+/-- A word whose reading stops anywhere but a turn has no successor. -/
+theorem no_next {w w' : List (Fin 2)} {y : List Bool} {T : List (Fin 2)}
+    (hw : w.reverse = rflat y ++ T) (hT : Stop T) (hne : ∀ v, T ≠ I :: I :: v) : ¬ Next w' w := by
+  rintro ⟨v, zs, rfl, -⟩
+  rw [rev_turn] at hw
+  exact hne _ (turn_unique _ _ _ _ hw hT).2
+
+theorem next_prefix {w w' : List (Fin 2)} (u : List (Fin 2)) (h : Next w' w) :
+    Next (u ++ w') (u ++ w) := by
+  obtain ⟨v, zs, rfl, rfl⟩ := h
+  exact ⟨u ++ v, zs, by simp, by simp⟩
+
+theorem zeros_add (a b : Nat) : zeros a ++ zeros b = zeros (a + b) :=
+  List.replicate_append_replicate
+
+theorem rep_snoc (a : Fin 2) (n : Nat) (u : List (Fin 2)) :
+    List.replicate (n + 1) a ++ u = List.replicate n a ++ a :: u := by
+  induction n with
+  | zero => rfl
+  | succ n ih =>
+    show a :: (List.replicate (n + 1) a ++ u) = a :: (List.replicate n a ++ a :: u)
+    rw [ih]
+
+theorem flat_zeros : ∀ c : Nat, flat (List.replicate c false) = zeros c
+  | 0 => rfl
+  | c + 1 => by simp [flat, flat_zeros c, List.replicate_succ]
+
+theorem gw_append (zs ws : List Bool) : gw (zs ++ ws) = gw zs ++ gw ws := by
+  induction zs with
+  | nil => rfl
+  | cons z zs ih => cases z <;> simp [gw, ih]
+
+theorem gw_ones : ∀ c : Nat, gw (List.replicate c false) = ones c
+  | 0 => rfl
+  | c + 1 => by simp [gw, gw_ones c, List.replicate_succ]
+
+theorem step_one_closed {r : Nat} (hr : 1 ≤ r) (h : NestedShift.step [r] = .closed) : r = 1 := by
+  simp only [NestedShift.step] at h
+  split at h
+  · cases h
+  · split at h
+    · cases h
+    · omega
+
+theorem step_cons_closed {r g : Nat} {e : List Nat} (hr : 1 ≤ r)
+    (h : NestedShift.step (r :: g :: e) = .closed) : NestedShift.step e = .closed ∧ 1 ≤ g ∧ r = 1 := by
+  simp only [NestedShift.step] at h
+  cases hs : NestedShift.step e with
+  | halt => simp [hs] at h
+  | next e' lv => cases lv <;> simp [hs] at h
+  | closed =>
+    simp only [hs] at h
+    split at h
+    · cases h
+    · split at h
+      · cases h
+      · split at h
+        · cases h
+        · exact ⟨rfl, by omega, by omega⟩
+
+/-- The word after a gap of `g₀ + 2` cells and a closed list, as tokens, and what the rule's `g`
+    makes of them. -/
+theorem vanish_word (g₀ : Nat) (t : List Nat) (zs : List Bool) (hw : word (1 :: t) = I :: flat zs)
+    (hgw : gw zs ++ [I] = word (t ++ [1])) :
+    List.replicate (g₀ + 1 + 1) O ++ word (1 :: t) = flat (List.replicate g₀ false ++ true :: zs) ∧
+    gw (List.replicate g₀ false ++ true :: zs) ++ [I] = word ((g₀ + 1) :: 1 :: t ++ [1]) := by
+  constructor
+  · rw [hw, rep_snoc, rep_snoc]
+    simp [flat_append, flat_zeros, flat]
+  · show _ = List.replicate (g₀ + 1) I ++ List.replicate (1 + 1) O ++ word (t ++ [1])
+    rw [← hgw, gw_append, gw_ones]
+    simp only [gw, List.append_assoc]
+    rw [rep_snoc]
+    rfl
+
+/-- A closed list starts with a run of one, its word is a `1` and then tokens, and the rule's `g`
+    turns those into the word of what follows a vanish. -/
+theorem closed_word : ∀ {e : List Nat}, Valid e → NestedShift.step e = .closed →
+    ∃ t zs, e = 1 :: t ∧ word e = I :: flat zs ∧ gw zs ++ [I] = word (t ++ [1]) ∧
+      ∀ g, 1 ≤ g → Valid (g :: e ++ [1])
+  | _, .one r hr, h => by
+    have hr1 := step_one_closed hr h
+    subst hr1
+    exact ⟨[], [], rfl, rfl, rfl, fun g hg => .cons g 1 [1] hg (.one 1 (Nat.le_refl _))⟩
+  | _, .cons r g e hr hv, h => by
+    obtain ⟨hs, hg, rfl⟩ := step_cons_closed hr h
+    obtain ⟨t, zs, rfl, hw, hgw, hval⟩ := closed_word hv hs
+    obtain ⟨g₀, rfl⟩ : ∃ g₀, g = g₀ + 1 := ⟨g - 1, by omega⟩
+    obtain ⟨h₁, h₂⟩ := vanish_word g₀ t zs hw hgw
+    refine ⟨(g₀ + 1) :: 1 :: t, List.replicate g₀ false ++ true :: zs, rfl, ?_, h₂, ?_⟩
+    · show [I] ++ List.replicate (g₀ + 1 + 1) O ++ word (1 :: t) = _
+      rw [List.append_assoc, h₁]; rfl
+    · intro g' hg'
+      exact .cons g' 1 _ hg' (hval _ (by omega))
+
+/-- Successors of valid lists are valid. -/
+theorem valid_step : ∀ {e e' : List Nat} {lv : Bool}, Valid e → NestedShift.step e = .next e' lv → Valid e'
+  | _, e', lv, .one r hr, h => by
+    simp only [NestedShift.step] at h
+    split at h
+    · cases h; exact .cons _ 2 [1] (by omega) (.one 1 (Nat.le_refl _))
+    · split at h
+      · cases h; exact .one 1 (Nat.le_refl _)
+      · cases h
+  | _, e', lv, .cons r g e hr hv, h => by
+    simp only [NestedShift.step] at h
+    cases hs : NestedShift.step e with
+    | halt => simp [hs] at h
+    | next e₁ lv₁ =>
+      have := valid_step hv hs
+      cases lv₁ <;> simp [hs] at h <;> obtain ⟨rfl, rfl⟩ := h <;> exact .cons _ _ _ hr this
+    | closed =>
+      obtain ⟨t, zs, rfl, -, -, hval⟩ := closed_word hv hs
+      simp only [hs] at h
+      split at h
+      · cases h
+      · split at h
+        · cases h; exact .cons _ 2 _ (by omega) (hval g (by omega))
+        · split at h
+          · cases h; exact hval g (by omega)
+          · cases h
+
+/-- One application of the rule is one `D` visit to the next (after a left vanish, with three
+    more blanks in front). -/
+theorem fwd : ∀ {e e' : List Nat} {lv : Bool}, Valid e → NestedShift.step e = .next e' lv →
+    Next ((if lv then zeros 3 else []) ++ word e') (word e)
+  | _, e', lv, .one r hr, h => by
+    simp only [NestedShift.step] at h
+    split at h
+    · cases h
+      obtain ⟨r₀, rfl⟩ : ∃ r₀, r = r₀ + 2 := ⟨r - 2, by omega⟩
+      refine ⟨ones r₀, [], ?_, ?_⟩
+      · show List.replicate (r₀ + 1 + 1) I = _
+        rw [← List.append_nil (List.replicate (r₀ + 1 + 1) I), rep_snoc, rep_snoc]; rfl
+      · show List.replicate (r₀ + 2 - 2) I ++ List.replicate (2 + 1) O ++ List.replicate 1 I = _
+        simp [gw]
+    · split at h
+      · cases h
+        rename_i h2
+        subst h2
+        exact ⟨[], [], rfl, rfl⟩
+      · cases h
+  | _, e', lv, .cons r g e hr hv, h => by
+    simp only [NestedShift.step] at h
+    cases hs : NestedShift.step e with
+    | halt => simp [hs] at h
+    | next e₁ lv₁ =>
+      have ih := fwd hv hs
+      cases lv₁ <;> simp [hs] at h <;> obtain ⟨rfl, rfl⟩ := h
+      · simpa [word, List.append_assoc] using next_prefix (ones r ++ zeros (g + 1)) ih
+      · have := next_prefix (ones r ++ zeros (g + 1)) (ih : Next (zeros 3 ++ word e₁) (word e))
+        have e3 : ones r ++ zeros (g + 1) ++ (zeros 3 ++ word e₁) = word (r :: (g + 3) :: e₁) := by
+          show _ = ones r ++ zeros (g + 3 + 1) ++ word e₁
+          rw [show g + 3 + 1 = g + 1 + 3 by omega, ← zeros_add (g + 1) 3]
+          simp only [List.append_assoc]
+        show Next ([] ++ word (r :: (g + 3) :: e₁)) (ones r ++ zeros (g + 1) ++ word e)
+        rw [List.nil_append, ← e3]
+        exact this
+    | closed =>
+      obtain ⟨t, zs, rfl, hw, hgw, -⟩ := closed_word hv hs
+      simp only [hs] at h
+      split at h
+      · cases h
+      · rename_i hg
+        obtain ⟨g₀, rfl⟩ : ∃ g₀, g = g₀ + 1 := ⟨g - 1, by omega⟩
+        obtain ⟨h₁, h₂⟩ := vanish_word g₀ t zs hw hgw
+        have hword : word (r :: (g₀ + 1) :: 1 :: t) =
+            ones r ++ flat (List.replicate g₀ false ++ true :: zs) := by
+          show ones r ++ List.replicate (g₀ + 1 + 1) O ++ word (1 :: t) = _
+          rw [List.append_assoc, h₁]
+        split at h
+        · cases h
+          obtain ⟨r₀, rfl⟩ : ∃ r₀, r = r₀ + 2 := ⟨r - 2, by omega⟩
+          refine ⟨ones r₀, List.replicate g₀ false ++ true :: zs, ?_, ?_⟩
+          · rw [hword]
+            show List.replicate (r₀ + 1 + 1) I ++ _ = _
+            rw [rep_snoc, rep_snoc]
+          · show List.replicate (r₀ + 2 - 2) I ++ List.replicate (2 + 1) O ++
+              word ((g₀ + 1) :: 1 :: t ++ [1]) = _
+            rw [← h₂, Nat.add_sub_cancel]
+            simp [List.append_assoc]
+        · split at h
+          · cases h
+            rename_i h2
+            subst h2
+            refine ⟨[], List.replicate g₀ false ++ true :: zs, ?_, ?_⟩
+            · rw [hword]; rfl
+            · show zeros 3 ++ word ((g₀ + 1) :: 1 :: t ++ [1]) = _
+              rw [← h₂]; rfl
+          · cases h
+
+/-- A list that halts has a `1 0 1` where the walk stops. -/
+theorem halt_word : ∀ {e : List Nat}, Valid e → NestedShift.step e = .halt →
+    ∃ v zs, word e = v ++ I :: O :: I :: flat zs
+  | _, .one r hr, h => by
+    simp only [NestedShift.step] at h
+    split at h
+    · cases h
+    · split at h <;> cases h
+  | _, .cons r g e hr hv, h => by
+    simp only [NestedShift.step] at h
+    cases hs : NestedShift.step e with
+    | halt =>
+      obtain ⟨v, zs, hw⟩ := halt_word hv hs
+      exact ⟨ones r ++ zeros (g + 1) ++ v, zs, by simp [word, hw, List.append_assoc]⟩
+    | next e₁ lv => cases lv <;> simp [hs] at h
+    | closed =>
+      obtain ⟨t, zs, rfl, hw, -, -⟩ := closed_word hv hs
+      simp only [hs] at h
+      split at h
+      · rename_i hg
+        subst hg
+        obtain ⟨r₀, rfl⟩ : ∃ r₀, r = r₀ + 1 := ⟨r - 1, by omega⟩
+        refine ⟨ones r₀, zs, ?_⟩
+        show List.replicate (r₀ + 1) I ++ List.replicate (0 + 1) O ++ word (1 :: t) = _
+        rw [hw, List.append_assoc, rep_snoc]
+        rfl
+      · split at h
+        · cases h
+        · split at h <;> cases h
+
+theorem no_next_halt {e : List Nat} (hv : Valid e) (hs : NestedShift.step e = .halt) (c : Nat)
+    (w' : List (Fin 2)) : ¬ Next w' (zeros c ++ word e) := by
+  obtain ⟨v, zs, hw⟩ := halt_word hv hs
+  refine no_next (y := zs.reverse) (T := I :: O :: I :: (zeros c ++ v).reverse) ?_
+    (Or.inr (Or.inl ⟨_, rfl⟩)) (fun v h => by simp at h)
+  rw [hw]
+  simp [flat_reverse]
+
+theorem no_next_closed {e : List Nat} (hv : Valid e) (hs : NestedShift.step e = .closed) (c : Nat)
+    (w' : List (Fin 2)) : ¬ Next w' (zeros c ++ word e) := by
+  obtain ⟨t, zs, -, hw, -, -⟩ := closed_word hv hs
+  rw [hw]
+  match c with
+  | 0 =>
+    exact no_next (y := zs.reverse) (T := [I]) (by simp [flat_reverse])
+      (Or.inr (Or.inr (Or.inr (Or.inl rfl)))) (fun v h => by simp at h)
+  | 1 =>
+    exact no_next (y := zs.reverse) (T := [I, O]) (by simp [flat_reverse])
+      (Or.inr (Or.inr (Or.inr (Or.inr rfl)))) (fun v h => by simp at h)
+  | c + 2 =>
+    have e : List.replicate (c + 1 + 1) O ++ I :: flat zs =
+        flat (List.replicate c false ++ true :: zs) := by
+      rw [rep_snoc, rep_snoc]; simp [flat_append, flat_zeros, flat]
+    exact no_next (y := (List.replicate c false ++ true :: zs).reverse) (T := [])
+      (by rw [show zeros (c + 2) = List.replicate (c + 1 + 1) O from rfl, e, flat_reverse]; simp)
+      (Or.inr (Or.inr (Or.inl rfl))) (fun v h => by simp at h)
+
+/-- Every word ending in a `1` is blanks and then the word of a valid list. -/
+theorem snoc_word : ∀ x : List (Fin 2), ∃ c e, Valid e ∧ x ++ [I] = zeros c ++ word e
+  | [] => ⟨0, [1], .one 1 (Nat.le_refl _), rfl⟩
+  | b :: x => by
+    obtain ⟨c, e, hv, h⟩ := snoc_word x
+    match b, c, e, hv with
+    | ⟨0, _⟩, c, e, hv => exact ⟨c + 1, e, hv, by simp [h]; rfl⟩
+    | ⟨1, _⟩, c + 1, e, hv =>
+      exact ⟨0, 1 :: c :: e, .cons 1 c e (Nat.le_refl _) hv, by simp [h, word]⟩
+    | ⟨1, _⟩, 0, _, .one r hr =>
+      exact ⟨0, [r + 1], .one _ (by omega), by simp [h, word]; rfl⟩
+    | ⟨1, _⟩, 0, _, .cons r g e hr hv =>
+      exact ⟨0, (r + 1) :: g :: e, .cons _ _ _ (by omega) hv, by simp [h, word]; rfl⟩
+
+theorem acc_word {e : List Nat} (hv : Valid e) : ∀ c, Acc Next (zeros c ++ word e) := by
+  have ha := NestedShift.terminates e hv
+  revert hv
+  induction ha with
+  | intro e _ ih =>
+    intro hv c
+    refine ⟨_, fun w' hw' => ?_⟩
+    cases hs : NestedShift.step e with
+    | halt => exact absurd hw' (no_next_halt hv hs c w')
+    | closed => exact absurd hw' (no_next_closed hv hs c w')
+    | next e' lv =>
+      have hf := next_prefix (zeros c) (fwd hv hs)
+      have := next_det hw' hf
+      subst this
+      have hv' := valid_step hv hs
+      cases lv
+      · exact ih e' ⟨false, hs⟩ hv' c
+      · have := ih e' ⟨true, hs⟩ hv' (c + 3)
+        rwa [← zeros_add, List.append_assoc] at this
+
+/-- `Next` has no infinite chain. -/
+theorem next_wf (w : List (Fin 2)) : Acc Next w := by
+  refine ⟨_, fun w' hw' => ?_⟩
+  obtain ⟨v, zs, -, rfl⟩ := hw'
+  obtain ⟨c, e, hv, h⟩ := snoc_word (v ++ O :: O :: O :: gw zs)
+  rw [h]
+  exact acc_word hv c
+
 /-! ## The decider -/
 
 /-- The right half-tapes of class 0 are the blank ones. -/
@@ -448,12 +812,18 @@ theorem exempt_settles (hT : ∀ w, Acc Next w) (q : Fin 4) (t : Tape 2)
     `decidability/data/4x2-holes.tsv`. -/
 theorem code_eq : machine.code = 3757654125 := by decide +kernel
 
-/-- The hole is decided once the rule `Next` on words has no infinite chain. -/
-theorem decided_of_terminates (hT : ∀ w, Acc Next w) :
-    MachineDecidedBy (TM.ofCode 4 2 3757654125)
-      (Rank.decideOfReaches machineClosed machine
-        (Rank.reaches_of_check_exempt machineClosed_check machineRank_check (exempt_settles hT))) := by
+/-- Run `machine` until it halts or enters the closed set. -/
+def decider : Fin 4 → Tape 2 → Bool :=
+  Rank.decideOfReaches machineClosed machine
+    (Rank.reaches_of_check_exempt machineClosed_check machineRank_check (exempt_settles next_wf))
+
+/-- `1LA0LB_1LC0RD_1LA---_0RB1RD` halts from a configuration exactly when `decider` says so. -/
+theorem decided_table : MachineDecidedBy machine decider :=
+  machine_decided_of_exempt (exempt_settles next_wf)
+
+/-- The same theorem for the machine of the hole's code. -/
+theorem decided : MachineDecidedBy (TM.ofCode 4 2 3757654125) decider := by
   rw [← code_eq, TM.ofCode_code]
-  exact machine_decided_of_exempt (exempt_settles hT)
+  exact decided_table
 
 end Decidability.M4N2.Counters.Nested
