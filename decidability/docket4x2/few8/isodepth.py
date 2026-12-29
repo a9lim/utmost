@@ -15,14 +15,15 @@ def first_pass(T, PAD=600, maxsteps=400000):
         tape[p]=a[0]; p+=a[1]; q=a[2]; lo=min(lo,p)
         if p>len(tape)-70: return ('R',p0-lo,None)
     return ('run',None,None)
-n=int(sys.argv[1]); suf=[int(c) for c in sys.argv[2]]
-C=Counter(); D=Counter(); NV=Counter()
-for m in range(0,n+1):
-    for bits in itertools.product((0,1),repeat=m):
-        T=list(bits)+suf
-        if any(T[i]==1 and T[i+1]==1 for i in range(len(T)-1)): continue
-        r=first_pass(T); C[r[0]]+=1
-        if r[1] is not None: D[(r[0],r[1])]+=1
-        if r[0]=='V': NV[r[2]]+=1
-print(C); print(sorted(D.items()))
-for k,v in sorted(NV.items(), key=lambda kv:-kv[1])[:30]: print(v,k)
+if __name__=="__main__":
+    n=int(sys.argv[1]); suf=[int(c) for c in sys.argv[2]]
+    C=Counter(); D=Counter(); NV=Counter()
+    for m in range(0,n+1):
+        for bits in itertools.product((0,1),repeat=m):
+            T=list(bits)+suf
+            if any(T[i]==1 and T[i+1]==1 for i in range(len(T)-1)): continue
+            r=first_pass(T); C[r[0]]+=1
+            if r[1] is not None: D[(r[0],r[1])]+=1
+            if r[0]=='V': NV[r[2]]+=1
+    print(C); print(sorted(D.items()))
+    for k,v in sorted(NV.items(), key=lambda kv:-kv[1])[:30]: print(v,k)

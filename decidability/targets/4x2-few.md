@@ -760,7 +760,13 @@ Checks (`wall2.py`, `wall3.py`): every isolated-1 `T` to 20 cells ending `0101` 
 `01` (outcomes: the wall, the glider, the right-runner, never a fourth visit), and 8,000 random
 isolated-1 `T` to 400 cells. Some do return first (`T = 101010001000101`, 170 of 17,709), always
 to `(1, 1, 1, 2, 1, 2, g ≥ 2, …)` (`isodepth.py`), and the pass from there reaches the wall or
-the glider. Without the isolated-1 condition the lemma is false (1,720 of 6,763 tapes to 16
+the glider. By gap lists (`isorule1.py`, `isov.py`: every `(1, odd, …)` of up to 8 gaps, each 1 to 5),
+the first pass on an isolated-1 tape reaches the wall (53,048), the glider (3,063), the
+right-runner (946), or returns once (1,536): to T0 `(1, 1, 2, 1, 2, …)`, which enters the glider,
+or to `(1, 1, 1, 2, 1, 2, …)`, `(1, 1, 1, 1, 2, 1, 2, …)` or `(1, 1, 1, 1, 1, 2, 1, …)`, whose
+passes reach the wall or the right-runner. So a hand proof has three parts: the pass on an
+isolated-1 tape lands in that list, T0 (done, 75 steps), and those three shapes.
+Without the isolated-1 condition the lemma is false (1,720 of 6,763 tapes to 16
 cells return to a non-glider visit first), so the condition is doing the work. Data on real
 chains agrees: every pass that returns to a non-glider visit goes at least as deep as the pass
 before it (`lodesc.py`, 116 of 116; the exceptions all end in the glider or the right-runner).
@@ -778,8 +784,7 @@ new check.
 The first lemma needs only this of a table (left version): every state entered by a left move
 has its 0-transition moving left (or halting) and its 1-transition, if it moves right, writing
 0. The mirror for passes to the right swaps the sides. `lowcell.py` finds it on one side for 30
-of the 69 holes left (13 left, 17 right), #12, #11, both T20 tables and
-`1LB---_1LC0RD_0LB1LA_1RB0RB` among them; #1 and #5 fail it. Where it holds, any stretch of the
+of the 69 holes left (13 left, 17 right), #12, #11 and T20 among them; #1 and #5 fail it. Where it holds, any stretch of the
 run that starts and ends inside its extreme cell erases a 1 there and reads nothing beyond, so
 visit chains fall in the lexicographic order read from the far end, and a chain is finite as
 soon as the passes keep coming back below a fixed cell. The second lemma (what the last
