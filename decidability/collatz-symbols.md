@@ -190,5 +190,5 @@ all empty [ran]:
 - `(3, 3)` merge family, full enumeration, input `1^(n−1)` (`x = v − 1`,
   where the empty block is the natural halt), strict: empty with the head
   on the first cell (1.106G nodes) and on the blank left (0.971G) [ran,
-  jobe, 8 shares each, ~15 min a share]. The same with `1^n` and under
-  `HALTK = 8` are running.
+  jobe, 8 shares each, ~15 min a share]. Under `HALTK = 8`, head on the
+  first cell: empty, 1.150G nodes [ran, jobe]. `1^n` is running.
