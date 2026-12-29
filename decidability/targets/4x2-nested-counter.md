@@ -240,3 +240,29 @@ frontier cycle of AT1 or AT2 can hold several walks (the sweep restarts the walk
 the A member's D-to-D rule has no direct analogue; from `1^9 0 0`, AT2's cycles hold 1–5 walks and
 AT1's 1–9. Two Gemini consults (same shape as §6: find a macro rule, then a termination proof)
 were started on 2026-12-29 with prompts in the session scratchpad.
+
+## 9. AT2 does not settle: a translated cycler (neon) [ran]
+
+The AT2 consult (`nested2/consult-neon-at2.md`) found that `hE` is false for AT2.
+`CORE = 1^6 0^7 1 0^3 1 0^2 1^3` (23 cells). From D on the blank right of `u ++ CORE`, for any `u`,
+AT2 reaches `u ++ 0^3 1^17 ++ CORE` with D on the blank to its right after 976 steps (10 frontier
+visits), never reading left of `CORE`. Checked here by direct simulation, for four prefixes and for
+five consecutive cycles from `CORE`. The shortest words that reach it are 14 cells from D
+(`11111100000011`, `11111100110001`) and 13 from A [read]; my exhaustive check (§8) stopped at 12.
+
+neon's other results [read; the checks marked ran were repeated here]:
+- **Walk to walk.** The macro rule goes walk to walk, with a D turnaround (`0 0 → 0 1`) at the
+  frontier or mid-tape.
+- **`T = 00100` is neutral.** `dv(w ++ T) = dv(w) ++ T` [ran, 1,500 random words].
+- **`G = 00 1^7 00` divides by six.** `dv^6(w ++ G) = dv(w) ++ G ++ T^2` [ran, 1,500 words]. The
+  general lemma is `dv(w ++ 0 0 1 0^m) = dv(w) ++ 0 0 1^{m-1} 0 0`, and it explains the `6^{n/6}`
+  counts from `1^n 0 0`.
+- **Orbits that are not translated cyclers.** `CORE ++ G^d` diverges while growing in `d + 1`
+  zones (CORE ++ G: 180 visits without settling [ran]).
+- **A proposed closed set.** neon proposes `D:.*CORE(T|G)*[0]` as a non-halting regular set to add
+  to the closed set. Its conjecture [open]: under the frontier map with trailing `T`/`G` stripped,
+  every word reaches halt, closed, or `.*CORE`. It tested every word of up to 20 cells and 200k
+  random words.
+
+So AT2 needs a new certificate: a closed set that includes the cycler family (and the `G`
+orbits, which no translated-cycler rule covers), then a rank or a proof over it.
