@@ -150,3 +150,43 @@ culprit is real: with nothing below, `C: 0^10 10` bounces to `B: (01)^6`
 but `C: 0^14 10` escapes, so a run of the last round depends on the 0-run
 mod 6 (the macro lane's `(a + 3j) mod 6`). Run classes counting the 0-run
 mod 6 and the blocks mod 2 (20 classes) still leave cycles at K = 3..6.
+
+The prototype passes none of the 78 sides (`fsweep.py`, D1 and one- and
+two-cell bottom classes, K = 2..6, four weights; one apparent pass was a
+bug in its cycle check, which missed zero-weight self-loops). [ran, dead
+for now]
+
+### 5. Main's hole list of 2026-12-28: 75 of my sides left [read]
+
+The sweep batch closed `---1LB_0LC0LD_1RD1RC_1LA0RC`,
+`---1LB_1LC0RB_1LD1LA_1LC1RD` and `0LB---_1LC0LB_1RD0LA_0RC0RD`; the other
+75 sides (75 machines) are still holes.
+
+### 6. The walk's residue, read by the rank: a pattern closes the bouncers [ran]
+
+The macro lane's diagnosis of `---0LB_1RC1LA_1RD0LC_1RB1LC` R
+(`4x2-macro.md` section 1) is that the round's fate depends on `(a + 3j)
+mod 6` for `C: 0^a (10)^j 1 ...`, a residue no one-run class sees. A rank
+can see it if its side automata do: `--refine` with the right half (the
+side the walk reads, nearest cell first) `(000000)*(1010)*1.*` gives side
+automata that know the 0-run next to the head mod 6 and the `(10)` blocks
+after it mod 2, read from the far end (the maximal suffix of that shape
+is a deterministic property). With that one pattern `utmost rank` finds
+and checks a rank, 6 to 23 s on the Mac, for six of the eight `1RC1LA` /
+`1RC1LB` bouncer sides:
+
+```
+---0LB_1RC1LA_1RD0LC_1RB1LC   18 levels   14 s
+---0LB_1RC1LA_1RD0LC_1RB1RB   16 levels   16 s
+---0LB_1RC1LA_1RD0LD_1RB0LD    9 levels   15 s
+---0LB_1RC1LA_1RD0RB_1RB0LD   23 levels   13 s
+---0LB_1RC1LA_1RD1LD_1RB0LD   13 levels   23 s
+---0LB_1RC1LB_1RD0RA_1RB0LD   12 levels    7 s
+```
+
+So the walk family was the wrong shape for these, and the rank family
+had the right shape with the wrong automata: the windows (one to three
+cells) do not count a run mod 6. `blocks.py` (scratch) reads the shape
+`X^a B^j Z` most common near the head in real walks of each side and
+writes patterns `(X^M)*(BB)*Z.*` (M = 6, 4), mirrored for L sides; a pass
+over all 75 with those runs on jobe (`~/scratch/walka`).
