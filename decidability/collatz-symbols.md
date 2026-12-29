@@ -96,3 +96,26 @@ all empty [ran]:
   `B3 → 1LB` and the new gap `A3 → 0LB` fixed, the other eight entries
   free: empty, 224M nodes (13 min). With a separator (`A3 → 4LB`,
   `B4 → 1LA`) and seven free: empty, 25M nodes [ran].
+- Same bounce-only seed with `x = v + 1` (`1^(n+1)`): stopped at 386M
+  nodes (14 min, the Mac's share) with nothing; to be finished on jobe.
+- A floor-halving design for `x = v − 1` with a right terminator (input
+  `1^(n−1) 2`, `merge.c`'s `TERM=2`): `A1 → 4RB` marks the left unit, `B1 →
+  3RB` walks right, `B2 → 0LA` eats the terminator, `A3 → 2LB` puts it back
+  one cell in (the unpaired unit is what gets dropped, so the result is
+  `floor`), `B3 → 1LB` walks back, `B4 → 3RA` keeps the mark as a 3. The
+  half collects on the left as 3s. Seeded at `(2, 6)` and `(2, 5)` with
+  those entries fixed, inputs `1^(n−1)`, `1^n`, `1^(n+1)`: empty, 15k–8.2M
+  nodes [ran, dead]. The near misses that survive the small tests
+  (`NEAR=12`, e.g. `5LB4RB3RA2LB5LB1RZ_4RA3RB0LA1LB3RA0LA`) halt on every
+  input (`forms.py`: n = 1 … 12 all halt), so the merge test passes them
+  only while the orbit max is small, and they die at n = 17 or 24 for any
+  budget.
+- Where the four Madison machines spend entries [read]: `(4, 3)` uses all
+  twelve (eleven moves and the halt); `(3, 4)` ten moves, the halt and one
+  unread entry (`B3`); `(2, 7)` twelve moves, the halt and one unread
+  (`A6`). Her `(3, 4)` restricted to the symbols 0–2 is nine moves, every
+  entry of a `(3, 3)` table: the symbol 3 is only the left-end marker
+  (blank → 3 → 1 → 2) and the halt. So at `(3, 3)` the parity sweep fits
+  exactly and the marker and the halt are what's missing, the same shape
+  as the `(2, 5)` simulator above (nine moves, the halt has no reachable
+  entry) and the sibling lane's eleven twelve-move `(6, 2)` simulators.
