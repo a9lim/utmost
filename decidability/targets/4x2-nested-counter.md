@@ -361,3 +361,22 @@ without a `1 0 1` is in it. That holds `CORE`, `CORE ++ T` and `CORE ++ G`, but 
 enters the closed set`. The audit to span 16 passed only because the shortest such start is 17
 cells. A closed set for AT2 has to hold `.* CORE (T|G)*` with every prefix, as neon's regular set
 does.
+
+**The floor reduction** [hand; ran on 1,351 random words, 0 mismatches]. The head crosses a cell
+holding 1 leftward only by `A1 → 0LB`, and then `B0 → 1LC` and `C1` halts if the next cell is 1.
+So the head never passes the right `1` of a `1 0 1` going left without halting. For `w = u 101 x`
+with that `1 0 1` the rightmost one (so `x` has none), the run of `w` is the run of `x` alone
+(blanks to its left) until `x`'s head first reaches cell `-1` (its *edge*), in the same steps and
+state. Edge in `A`: `w` halts. Edge in `B` (from `A1 → 0LB` on `x[0]`): `B` reads the floor's
+right `1`, writes 0 and goes right in `D`, and the next floor is strictly further left. Edge
+never reached: `w` never halts. Since 101-free words never halt (the learnt set, Lean-checked),
+everything lives in the 101-free world, where "closed" means "reaches the edge". neon's
+conjecture there is (**): every configuration with no `1 0 1` left of the head reaches its edge or
+enters `.* CORE (T|G)*`.
+
+Exhaustive over 101-free words with a leading 1 to 18 cells (`fm.py`, `strip.py` in
+`docket4x2/at2/`) [ran]: every word reaches its edge or passes 3,000 visits; the latter are 2, 5,
+53, 167, 486 words at lengths 14–18, all ending in `CORE` once `T`/`G` are stripped. With `T`/`G`
+stripped the most visits to the edge are 0, 0, 1, 1, 4, 4, 7, 7, 15, 15, 18, 18, 26, 28, 29, 34,
+37, 44 for lengths 1–18 (about linear), and the stripped word grows by up to 62 cells on the way.
+A follow-up consult with neon on (**) is in flight (`nested2/consult-neon-at2b.md` when it lands).
