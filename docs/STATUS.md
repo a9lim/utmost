@@ -501,6 +501,19 @@ Logs: [`decidability/targets/4x2-structure.md`](../decidability/targets/4x2-stru
   superlinear space, and 4 halt in linear space but have no potential over
   about 25 automaton shapes (`data/4x2-span-survey.tsv`), so the family
   reaches little further.
+- **Category d** ([`4x2-catd.md`](../decidability/targets/4x2-catd.md)):
+  no closures. The tail DFAs are exact (closure to 18 cells) on 35 of the
+  37 sides, so the classes are right; what fails is the bound on growth.
+  On `1LA0LB_0LC---_0RA1RD_0RD0RC` R growth is unbounded and a later
+  sub-visit can be on a word as long as its parent's (what falls is the
+  content, not the length). On 17 sides real growth before a later
+  sub-visit is at most 2, but a cycle of keys pumps the table's bound, and
+  no bound stored per key (caps, budgets of either sign, additive weights,
+  an LP over them) carries the link between the first sub-visit's effect
+  and the second's. Crossing sequences grow on 33 of 34, which rules out a
+  measure-free route. What would take them: keys that remember what a
+  growing first visit left, or an induction on word length whose
+  hypothesis includes the growth bound.
 - **Next steps:**
   1. Settle the holes (282 in the class theorem, 132 once the 150 of the
      refine, counted-run, tail, growth, escape, everywhere, sweep, counter,
