@@ -192,7 +192,7 @@ finite tape. It rests on `propext` and `Quot.sound`.
     [`4x2-enumeration.md`](../decidability/targets/4x2-enumeration.md)).
   - `M4N2Class` states the class theorem outright once no hole is left.
 
-### Holes closed since the last fold-in: 201 of 282
+### Holes closed since the last fold-in: 202 of 282
 
 Each batch is an emitted library, gitignored under `lean/Generated/`, and
 checked on the Mac by `lake build <Batch>`. Every `_decided` theorem in it
@@ -220,19 +220,20 @@ rests on `propext` and `Quot.sound`. Its machines are listed in
 | `FrontierBatch` | 1 | H5: a rank one of whose levels is the binary counter the machine runs, read by side automata that parse its digits | [`4x2-frontier.md`](../decidability/targets/4x2-frontier.md) |
 | `NarrowBatch` | 3 | Two by ordinary ranks over side automata that parse run lengths by class; one by hand in three rounds | [`4x2-easy.md`](../decidability/targets/4x2-easy.md) |
 | `NestedBatch` | 1 | A nested binary counter: an exempt rank, then the `D` visits as a shift rule on run-length lists that terminates by a lexicographic recursion | [`4x2-nested-counter.md`](../decidability/targets/4x2-nested-counter.md) |
+| `Counters3Batch` | 1 | A binary counter that pairs its digits: an ordinary rank over a hand closed set and run-length sides | [`4x2-counters4.md`](../decidability/targets/4x2-counters4.md) |
 | `BouncersBatch` | 5 | Bouncers that eat garbage: an exempt rank, then by hand the bounce map in zero counts and a measure with the inert units stripped | [`4x2-bouncers2.md`](../decidability/targets/4x2-bouncers2.md), [`4x2-bouncers3.md`](../decidability/targets/4x2-bouncers3.md) |
 | `H6sBatch` | 1 | H6's sibling: an exempt rank, then by hand an inert prefix and a finite table of callee classes | [`4x2-h6s.md`](../decidability/targets/4x2-h6s.md) |
 | `SeasBatch` | 3 | S1, S2 and S4, marks in a sea of one symbol: a rank with a frontier exempt, and by hand the bounce map with an induction (on the marks left for S1, on the length to the last 1 for S4, on junk and defects for S2) | [`4x2-seas.md`](../decidability/targets/4x2-seas.md) |
 | `BinCounterBatch` | 1 | The N binary counter: a rank with blanks exempt, then by hand a glider cycle and an abstract machine on five parts whose lex measure falls each step | [`4x2-bincounter.md`](../decidability/targets/4x2-bincounter.md) |
 | jobe | 3 | The restored search; certificates in `~/scratch/utmost-old/oldrank-certs.txt` | [`4x2-neither.md`](../decidability/targets/4x2-neither.md) |
 
-The batches overlap: the 225 rows of the batch TSVs cover 198 distinct
-holes, and the three from jobe make 201. The fold-in on jobe waits for the
+The batches overlap: the 226 rows of the batch TSVs cover 199 distinct
+holes, and the three from jobe make 202. The fold-in on jobe waits for the
 next free stretch there.
 
-### The 81 left (`data/4x2-holes-left.tsv`)
+### The 80 left (`data/4x2-holes-left.tsv`)
 
-By group (`4x2-holes-groups.tsv`) they are N 22, AT 39, A 11 and T 9.
+By group (`4x2-holes-groups.tsv`) they are N 21, AT 39, A 11 and T 9.
 
 - **Only the frontier** ([`4x2-aside2.md`](../decidability/targets/4x2-aside2.md),
   [`4x2-flat.md`](../decidability/targets/4x2-flat.md)).
@@ -473,7 +474,7 @@ By group (`4x2-holes-groups.tsv`) they are N 22, AT 39, A 11 and T 9.
     closed set (`utmost rank --closed-start`, which covers its `00100` and
     `00111111100` tails too), AT2 ranks with the right frontier exempt in
     4 levels, so it is back to an `hE` over the larger set.
-- **The 26 outside that group, by family**
+- **The 25 outside that group, by family**
   ([`4x2-triage.md`](../decidability/targets/4x2-triage.md), read by hand,
   most promising first). Every one is a translated cycler, glider, bouncer
   or binary counter as far as the traces reach.
@@ -484,14 +485,20 @@ By group (`4x2-holes-groups.tsv`) they are N 22, AT 39, A 11 and T 9.
      learnt set ranks with the right frontier exempt: T2, T9, T19, T20, T24.
      Whether each learnt set holds the long cyclers is unchecked.
   3. A drifting bouncer, T14, that the learnt set holds in some phases.
-  4. Binary counters ([`4x2-counters3.md`](../decidability/targets/4x2-counters3.md)):
-     T10 `0LA1LB_0RC1RB_1LA0RD_0RB---`, T21 `1LB---_0RC0LD_0RD1RC_1LA0LB`,
-     T15. T10's hand closed set holds (5,000 starts); T21's, eight patterns
-     written by hand, cuts its plain rank's leftovers from 294–836 to 17. On
-     both, what blocks a counter level is an overflow off the right edge
-     outside the closed set, and it happens at most once per run (after it,
-     a new header forms first). The level above the counter that would pay
-     for it isn't built.
+  4. Binary counters ([`4x2-counters3.md`](../decidability/targets/4x2-counters3.md),
+     [`4x2-counters4.md`](../decidability/targets/4x2-counters4.md)).
+     T21 `1LB---_0RC0LD_0RD1RC_1LA0LB` is closed in `Counters3Batch` by an
+     ordinary rank with nothing exempt (16 levels, 2.9 s), over an
+     eight-pattern hand closed set and run-length sides. T10
+     `0LA1LB_0RC1RB_1LA0RD_0RB---` and T15 `0LB---_1RC0LC_0RD0LA_1LA0RC`
+     are open, each leaving about 125 transitions with no strict level.
+     T15 now has a 145-pattern closed set (a clean counter, a translated
+     cycler, and engines that fall into one), and its leftovers all have
+     junk left of the header: such a counter counts like the clean one
+     until the carry reaches the junk, so a halting run can count through
+     `2^n` steps outside any closed set. Both need a counter level built by
+     hand, over the value since the last break (T15) or the width above
+     the lowest fragile run (T10).
   5. Seven crawlers whose leftovers sit at one right-end word (T1, T4, T5,
      T8, T17, T18, T27) ([`4x2-crawlers.md`](../decidability/targets/4x2-crawlers.md)).
      All are bouncers whose passes crawl, rewriting the tape between a
