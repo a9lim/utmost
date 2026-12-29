@@ -236,16 +236,16 @@ By group (`4x2-holes-groups.tsv`) they are N 22, AT 39, A 11 and T 9.
 
 - **Only the frontier** ([`4x2-aside2.md`](../decidability/targets/4x2-aside2.md),
   [`4x2-flat.md`](../decidability/targets/4x2-flat.md)).
-  - On 54 holes, a rank goes through over a closed set once the
+  - On 55 holes, a rank goes through over a closed set once the
     configurations at one or both ends of the tape are exempt
-    (`machineDecidedBy_of_rank_exempt`). That is 37 of the 50 A and AT
+    (`machineDecidedBy_of_rank_exempt`). That is 38 of the 50 A and AT
     holes and 17 of the 31 N and T holes; 2 of the N holes need a hand
     closed set in place of `evtc`'s. Per machine: `4x2-aside-exempt.tsv`,
     `4x2-nt-exempt.tsv` and
     `4x2-noclosed-exempt.tsv`, with four changes from the triage, glider and
     nested lanes: M3 joins with its `00` walls exempt, M6 and M7 leave (their
-    sets lack their gliders), AT2 `1LA0LB_1LC0RD_0LA---_0RB1RD` leaves (its
-    set lacks a translated cycler), and T12 `0LB---_0LC0RC_0RD1LA_1RB0RD` joins over
+    sets lack their gliders), AT2 `1LA0LB_1LC0RD_0LA---_0RB1RD` moves to `evtc`
+    plus the learnt closure of its translated cycler, and T12 `0LB---_0LC0RC_0RD1LA_1RB0RD` joins over
     `evtc` plus its 381-step glider (73 levels, audited to span 10).
   - What is missing there is the hypothesis `hE` alone: the frontier is
     visited only finitely often.
@@ -469,7 +469,10 @@ By group (`4x2-holes-groups.tsv`) they are N 22, AT 39, A 11 and T 9.
     word 20 cells further right after `000 1^17`, without reading left of
     it, a translated cycler missing from its closed set (checked here on
     four prefixes). Two right-tail commutators explain its `6^(n/6)` visit
-    counts; a closed set with the cycler and its tails added is the route.
+    counts. With the learnt closure of that configuration added to the
+    closed set (`utmost rank --closed-start`, which covers its `00100` and
+    `00111111100` tails too), AT2 ranks with the right frontier exempt in
+    4 levels, so it is back to an `hE` over the larger set.
 - **The 26 outside that group, by family**
   ([`4x2-triage.md`](../decidability/targets/4x2-triage.md), read by hand,
   most promising first). Every one is a translated cycler, glider, bouncer
