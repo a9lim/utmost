@@ -85,9 +85,11 @@ object the catalog lacks:
   **[open]**
 - *A cavity loop* (Durand-Lose's template): a signal bouncing between two
   restored reflectors, emitting at each bounce. Two guns at one speed
-  give a restored hole-to-`B` mirror at fixed distance (see the log), but
-  the cavity has no output port, since nothing inside modulates either
-  gun. The other mirrors examined emit nothing leftward: the eaters `E3`,
+  make a cavity whose only state is where their streams meet, a frozen
+  counter that a hole moves once and that nothing circulates in, and it
+  has no port, since each gun is shielded by its own two streams
+  ([`rule110-cavity.md`](rule110-cavity.md); this corrects the reading as
+  a restored hole-to-`B` mirror in the log). The other mirrors examined emit nothing leftward: the eaters `E3`,
   `E5`, `E8`, `F4`, the `C2`-loop plugs hit from the right
   (`reflect_survey.py`), locked escorts; and no passive stationary mirror
   was found (wall lane: two-`C` mirrors, random cavities, SAT for
@@ -269,12 +271,12 @@ front's eaters live in the `A^5` stream). **[open]**
     divider in the gun's stream, or a gun whose emission can be
     modulated, would do as well.
   - *Two guns at the same speed form a shielded cavity* (wall lane: a
-    phalanx; `A + B` annihilate in every placement). Read as a mirror: a
-    hole cut in gun 1's internal `A` stream lets one of gun 2's `B`s
-    through, so the cavity returns holes as `B`s and is restored with no
-    help. The cavity has fixed width, so it is a finite-state box, and
-    nothing in it modulates either gun's outputs (`A`s right, `B`s left),
-    so by itself it is a store without an output port.
+    phalanx; `A + B` annihilate in every placement). *Corrected by the
+    cavity lane* ([`rule110-cavity.md`](rule110-cavity.md)): a hole doesn't
+    circulate. It moves the streams' meeting point 14.69 cells toward the
+    gun that lost the glider and is absorbed there, and no `B` comes back.
+    The cavity holds one integer, set by start-up and then frozen, and
+    nothing in it modulates either gun's outputs (`A`s right, `B`s left).
   - *Surfing.* Universality with all motion outward in the gun frame is
     possible in principle (a one-way CA is a sheared ordinary CA); it
     needs a persistent object in the gun's stream with lab speed strictly

@@ -832,7 +832,12 @@ a halt would need one more entry.
       programs die at the front or the wall.
     - What is missing is a programmable periodic source: a payload of
       period above 2, a glider that delays one emission without killing the
-      gun, or a cavity between two guns with an output port. A Gemini
+      gun, or a cavity between two guns with an output port. The cavity
+      turns out to be a frozen counter: a hole moves the streams' meeting
+      point once and nothing circulates, and each gun is shielded by its
+      own streams, so no port exists in the clean model; junk ahead of a
+      gun moves it once (11 of 20,000)
+      ([`rule110-cavity.md`](../universality/rule110-cavity.md)). A Gemini
       literature search found no construction and no impossibility result.
     - Why the gun's stream holds none of the known objects
       ([`rule110-supply.md`](../universality/rule110-supply.md)). When every

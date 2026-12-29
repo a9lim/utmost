@@ -239,6 +239,9 @@ catches encoding edge cases early.
 - [`rule110-dress.md`](rule110-dress.md) — Dressings of Cook's gun: its
   core is rigid, a `B` from behind deletes one `A`, and the two streams
   decouple, so a modulated gun is a payload divider and nothing more.
+- [`rule110-cavity.md`](rule110-cavity.md) — The two-gun cavity is a
+  frozen counter, not a delay line, and each gun's own streams shield it,
+  so it has no port; junk ahead can move a live gun once.
 - [`rule110-map.md`](rule110-map.md) — One dependency map for
   `Universal eventD`: every open entry is supply; valves, the crossing
   principle and two power regimes; no powered reflector in the clean
