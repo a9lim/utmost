@@ -13,8 +13,10 @@ Probe scripts: `../docket4x2/zigzags/` (cited below as `zz/`).
 
 ## Status
 
-T23 is proved in Lean (`ZigzagsBatch`, `lean/Decidability/M4N2/Zigzags/T23.lean`, §9). T22 and
-T13 have the same kind of lexicographic measure but no length bound yet (§6, §7).
+T23 and T22 are proved in Lean (`ZigzagsBatch`, `lean/Decidability/M4N2/Zigzags/T23.lean` §9,
+`T22.lean` §12). T22 needed no length bound: after its first growth the measure is the cells a
+round has yet to read (§11). T13 has the same kind of lexicographic measure, still without a
+length bound (§7).
 
 ## Collatz watch
 
@@ -318,4 +320,91 @@ extent (20,000 phases of span up to 30; 2.43 times over 4,000 of span up to 60),
 1,163 cycles a phase (`bound22.py`). Every phase halted or ended; no Collatz-like behaviour.
 What is left is a proof of a linear bound like this, or a measure on rounds that sees the
 nesting. With it, T22 would follow as T23 does: the lexicographic rise of §6 below that bound.
+
+
+## 11. T22: after the first growth a round never reads past its own turn (zigzags3 lane) [hand, ran]
+
+Scripts `../docket4x2/zigzags3/` (cited as `zz3/`): `t22.py` (helpers), `roundmodel.py` (the
+round map below, checked against the machine), `roundcheck.py`.
+
+**No length bound is needed.** Call a configuration *clean* when `A` is on a slot with only `0 1`
+then blanks to its right, and `L = x ++ 1 1 ++ L'` (`x` between the slot and the barrier). The
+left sweep parses `x = tokL ts ++ 0 0 ++ x₂` (or reaches the barrier, or halts). Claim: the run
+from `clean(x)` reaches `clean(tokL ts₂ ++ x₂)` for an explicit `ts₂`, never reading `x₂` on the
+way. So after the first growth a phase is a sequence of *rounds*, each consuming the part of `x`
+up to its first `0 0` and leaving fresh tokens in its place, and the outer measure is `|x₂|`,
+which falls by at least 2 a round, as in T23's `main` with the barrier. The extent grows a few
+cells a round; nothing bounds it in advance and nothing has to.
+
+The round, by the shape of `ts` (`forms`, eats isolated):
+
+- (a) `ts = blk^k`: the clean growth, `x₂' = tokL blk^(k+1)` (one cycle).
+- (b) `ts = eat blk^k`: one cycle to `0 0 0 0 (010)^(k+1) x₂` (the right sweep reads `0 0 1` then
+  four blanks, `tb`), then two clean growths: `ts₂ = blk^(k+3)`.
+- (c) `ts = pre ++ [blk, eat] ++ blk^m` (case (i)): the break leaves `L = 0 0 ++ Y`,
+  `Y = (010)^(m+1) x₂`, `R = 0 ψ(pre) 0 1`. The wall is then read from the end of `pre`
+  (nearest the break) by a two-mode transducer, `L = 0 0 Y` (normal) or `1 0 0 Y` (eat mode),
+  each step prepending tokens to `Y`:
+
+  | mode | wall reads | cycles | prepends | mode after |
+  | --- | --- | --- | --- | --- |
+  | normal | `blk` | 1 (`001→000`, `t1`) | `blk` | normal |
+  | normal | `eat` then `blk` | 1 (`0001→0010`, `t1`) | `blk` | eat |
+  | eat | `blk` | 1 (eat, turn, `0001→0010`, `t1`) | `blk` | eat |
+  | eat | `eat` then `blk` | 2 (`tb`, then `011→010`, `t1`) | `eat blk` | eat |
+
+  and it ends, with `R = 0 1`, in `E1 = 0 0 0 0 0 1 0` (normal, wall empty), `E2 = 0 0 1 0 0 0 1 0`
+  (normal with a last `eat`, or eat mode with the wall empty) or `E3 = 0 0 1 0 0 1 0 1 0` (eat
+  mode, a last `eat`). These resolve in a few rounds of their own to `blk^3`, `blk^5` and
+  `blk^4 eat blk` before `Y`. So `ts₂ = res ++ out ++ blk^(m+1)`.
+
+Checked: the round map against the machine on 20,000 random clean states (6,297 (a), 5,972 (b),
+4,477 (c), every target clean state reached; `zz3/roundmodel.py`), and iterated to the end of
+the phase on 5,000 more, outcomes identical and at most `|x| / 2` rounds (`zz3/roundcheck.py`).
+
+The "nested rounds" of §10 are the endpieces: `E2` and `E3` hold a `blk eat` that breaks again,
+one or two rounds right of the round's own break, and then resolve. The 741 shapes are the many
+token lists `out` a wall can leave; every one is a token list, so the next round's left sweep
+reads straight through it into `x₂`.
+
+**Before the first growth** nothing changes from §10: T23's `pre` measure (`2^K − val K w`, the
+extent `≤ K`) carries over once the right sweep has the three new tokens, and the cycles of a wall
+in this stage are just more `pre` cycles. A `tb` past the last 1 is a growth like a `t0` there,
+and both leave `R = 0 1`, a clean configuration. So the Lean proof is T23's with `clean` and
+`glider` replaced by the round induction on `|x₂|`, an inner induction on the wall, and the
+three endpieces.
+
+## 12. T22 in Lean (zigzags3 lane, 2026-12-29) [lean, ran]
+
+`lean/Decidability/M4N2/Zigzags/T22.lean`, in `ZigzagsBatch`, with its row in
+`../data/4x2-zigzags-proved.tsv`. `decided : MachineDecidedBy (TM.ofCode 4 2 4119629513) decider`,
+`code_eq : machine.code = 4119629513` (the code of line 238 of `../data/4x2-holes.tsv`), axioms
+`[propext, Quot.sound]`. `lake build ZigzagsBatch`: 19 jobs, T22's module 0.9 s, about 560 MB
+peak. The decider, `#eval`ed on 300 random configurations, agrees with a plain 2,000,000-step
+simulation on every one (139 halt; `zz3/` scratch, not kept).
+
+The stopping set is `Q` alone (T22 has no escape: `D0 → 0RB` turns back on blanks), so `N_step`
+is T23's without the escape disjunct. The proof follows §11:
+
+- **Right sweep.** `RT` has three passing tokens (`0 1 1`, `0 0 1`, `0 0 0 1`, written back as
+  `0 1 0`, `0 0 0`, `0 0 1 0`); `rparse` stops at a `1` (`t1`), at `0 1 0` with a blank after it
+  (`t0`) or at four blanks (`Z4`, `tb`: seven steps, `A` on the second blank and a 1 on the
+  fourth). The primed steps `cr0'`, `dr0'`, `br0'` read a blank past the end of a list.
+- **Cycles.** `cyc_a` and `cyc_b` are T23's; `cyc_c` (the break) ends with `A` on a slot,
+  `L = 0 0 (010)^(m+1) Y`, `R = 0 ψ(pre) R`. `grow` is a clean growth.
+- **The wall.** `Hy L Y` says every clean configuration `tokL ts ++ Y` reaches the end; `hy_pre`
+  moves tokens into `Y`. `wall` proves both modes at once, by induction on the length of `pre`
+  read from its end (`List.eq_nil_or_concat`, `iso_mid` for the block before an eat): the four
+  steps `ws_nb`, `ws_ne`, `ws_eb`, `ws_ee` and the three ends `wend0`, `wend1`, `wend2`, which
+  leave `E1`, `E2`, `E3`, resolved by `res1`, `res2`, `res3` (two growths; a growth, a break
+  with nothing before it and `res1`).
+- **Rounds.** `post` is the induction on `|x|` with `ts` free: barrier → `pend`, halt → `phalt`,
+  (a) one `grow`, (b) `cyc_b`, `0 0 1` and `tb`, two `grow`s, (c) `cyc_c` then `wall` with
+  `Y = (010)^(m+1) x₂`, its `Hy` from the induction hypothesis.
+- **Before the first growth.** `rtail` and `pre` are T23's with the escape and `cleanForm` gone:
+  a `t0` or `tb` past the last 1 goes to `post` with `ts = []`; a `tb` before it is one more
+  `pre` cycle with `S = 0 :: chi ss [] ++ U ++ [0]`, `Rn = 1 :: T`, and its extent comes out
+  exactly at the bound. In case (b) the right sweep starts on `0 0 R` (D0 now goes to `B`).
+- **The rest.** `right_any` is shorter than T23's: `B` on blanks writes a 1 and turns on it within
+  six steps (`br_nil`), so every right-moving state reaches `A` on a slot or a halt.
 
