@@ -223,3 +223,77 @@ to 14 cells (1,833 bounce pairs, every one 0 -> 1); `growlc.py`,
 `nestcall.py`, `tgrowth.py`, `farend.py` the D-map form of the chain;
 `lpq.py`, `lpround*.py`, `lpcall*.py`, `calledges.py`, `edgechk.c` the dead
 LPs.
+
+## M2, second lane (2026-12-28 night)
+
+Probes added under `../docket4x2/tcounters/`, prefixed `m2`: `m2mac.py`
+(the visit in block form below, equal to `m2v.py` on every word to 14 cells
+in `B`, `C`, `D`), `m2F.py` (the closed recursion of 7.2, equal to the
+machine's `beta(00x)` on every `x` to 16 cells), `m2ch.py`, `m2Ft.py`,
+`m2chrnd.py` (chains and leaf logs under that recursion).
+
+### 7.1 The right sweep pairs zeros [hand, ran]
+
+After a bounce at `s` (`c_{s-2} c_{s-1} c_s = 1 1 0`) the sweep is `B` at `s`
+reading 0. Reading `B` as the start of a block, a sweep is a parse into
+blocks `0 1^k 0 -> 1^k 0 1` (`B` on 0 goes on as `C`; `C` shifts a run of 1s
+one cell left and writes 1 on the next 0). In zeros: pair the zeros from `s`
+on, `(z1, z2), (z3, z4), ...`; each pair becomes one zero at `z_{2j} - 1`, all
+else in between becomes 1, and the sweep goes on while `z_{2j+1} = z_{2j} + 1`.
+At the first `j` with a gap, `B` stands on a 1 at `i = z_{2j} + 1` and turns.
+Every left sweep starts on a 0 (the last block's zero at `i - 2`), and the
+cell left of it always holds 1, so `A` never halts inside a visit (section 1).
+Through the fresh region (1-runs with single zeros between), the left sweep
+turns each run of length >= 2 followed by its zero, `1^r 0`, into `0^r 1`,
+and bounces at the first run of length 1.
+
+### 7.2 The whole visit is one recursion on one function [hand, ran]
+
+With `F(x) = beta(00x)` (section 5's `f`) and words near-first, stripped:
+
+    F(e)        = escape            F(0 1^k)      = escape  (k >= 1)
+    F(1)        = (A, 1001)         F(0 1^k 0 x)  = (A, 10 0^k F(x))   (k >= 1)
+    F(10y)      = (A, 1001y)        F(00x)        = (A, 10 F(x))        if F(x) is D-type
+    F(11y)      = (A, 1000y)        F(00x)        = (D, 00 F(u))        if F(x) = (A, 10u)
+
+(writing `F(x)` for its word where it's a word). Derived from section 1 by
+`postC^2(A, v) = postC^2(D, v) = (D, 00v)` and `postC(B, 11y) = (D, 001y)`;
+the case `F(0 1^k 0 x)` is uniform in `k` and in the type of `F(x)`. Every
+`beta` and `gamma` visit is a base case or `postC^k` of an `F` (section 5), so
+M2's right visits all end iff `F` terminates on every word. `m2F.py` checks
+it against the machine on every word to 16 cells (0 mismatches).
+
+Consequences:
+
+- **The parse.** `F` reads `x` left to right as tokens `00` and `0 1^k 0`
+  until a token boundary meets a 1 (the leaf) or the word runs out inside a
+  token (escape). In run lengths `x = 0^{a1} 1^{b1} 0^{a2} 1^{b2} ...`, the
+  parse passes 1-run 1 iff `a1` is odd and 1-run `j >= 2` iff `aj` is even;
+  the leaf is the first 1-run not passed, and the call escapes iff every run
+  is passed. Types: `A` at the leaf and before every `0 1^k 0` token, flipping
+  at each `00`, so inside a zero run the `00` tokens nest at the first,
+  third, ... from the right.
+- **Growth is a count of landings.** With `G(x) = |F(x)| - |x|`: `G(1) = 3`,
+  `G(11) = -1`, other leaves 2, tokens pass `G` through, and a nest has
+  `G(00x) = G(x) + G(u) - 2`. Unrolled over the computation tree,
+  `G(x) - 2 = #(leaf calls F(1)) - 3 #(leaf calls F(11))`: every unit of
+  growth is a call whose parse lands on the word's last cell, a lone 1.
+- **The chain** is `u_0 = y`, `u_{j+1} = F(x_j)[2:]` while `u_j = 00 x_j`
+  with `F(x_j)` A-type, `|u_{j+1}| = |u_j| + G(x_j) - 4`, and
+  `F(y) = (00)^J F(u_J)`. Section 5's `h_j` is `G(x_j) - 2`.
+
+### 7.3 Section 5's pair condition is false at 140 cells [ran]
+
+`G` is unbounded: max `G` is 3 to 6 cells, 4 to 14, 5 to at least 20, and
+random search finds `G = 6` (`0^7 1 0^4 111 0 1 0 1 0^8 11 0 1`, 31 cells,
+D-type: three landings from the far `1101` and one from the `111.1.1` group).
+On chains (`m2chrnd.py 2 200 20000`) one random word of 142 cells has a chain
+step with `G = 6` (`h = 4`), so `|u_1| = |u_0| + 2`:
+
+    y = 0^10 1 0 111 000 1111 0^7 1 0^12 1111 0^13 11 0^6 11 0^6 11 0^5 1111 00 11111 0 1111 00 111 0 11 0000 11111 0^7 11 0 1 0^6 11 0000 1 00 1
+
+The chain ends there (`u_1 = 00x'` with `F(x')` D-type), so the visit ends,
+but `F(y)` then needs `F(x')` with `|x'| = |y|`: strong induction on length,
+with or without the pair condition, doesn't cover it. So no bound on `h`
+makes the chain argument close; the measure has to see more than length.
+[dead: section 5's condition as the route]
