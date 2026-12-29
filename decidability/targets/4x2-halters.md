@@ -134,3 +134,69 @@ lists them; the proof is then `rfl` on a handful of tape shapes). For H1, H2,
 H4, H5, H6, exempting every such frontier pattern at once (21 to 54 of them)
 leaves 54, 43, 4 to 18, 22 and 5 transitions: their frontier steps that the
 rank cannot pay for are followed by more than a few steps.
+
+### 3. Which frontier exemptions let a rank through, and how often runs visit them [ran]
+
+`exsearch.py SPEC maxw single|pairs` in the scratchpad tries every pattern
+`Q:[s]w.*` / `Q:.*w[s]` (`|w| <= maxw`) as the only exemption, or every pair
+of a left one and a right one, with `--sweep` and 20 s each. `ABCD:.*[.]`
+means the head anywhere with only blanks to its right (whatever it reads).
+
+| | one pattern enough | the patterns found | rank with `ABCD:.*[.]` | with `ABCD:[.].*` |
+|---|---|---|---|---|
+| H1 | no: a pair | left `A:[1]`, `B:[0]`, `C:[0]`, `C:[1]` or `ABCD:[0]`, with right `C:.*[0]`, `D:.*[0]` or `D:.*[1]` | 5 left | 5 left |
+| H2 | right | `C:.*[0]`, `C:.*1[0]`, `D:.*[0]`, `D:.*1[0]`, `D:.*[1]`, `ABCD:.*[0]` | 3 levels | 3 left |
+| H3 | left | `C:[0].*` (the one used, section 2), `B:[0].*`, `B:[0]10.*`, `BC:[0].*` | | |
+| H4 | no: a pair | left `B:[0]`, `B:[1]`, `C:[0]` or `ABCD:[0]`, with right `C:.*[1]` or `D:.*[0]` | 5 left | 4 left |
+| H5 | right | `B:.*[0]`, `B:.*0[0]`, `B:.*1[0]`, `B:.*10[0]`, `B:.*[1]`, `D:.*[1]`, `D:.*1[1]` | 7 levels | 5 left |
+| H6 | right | `C:.*[0]`, `C:.*11[0]`, `D:.*[0]`, `D:.*01[0]`, `D:.*[1]`, `D:.*10[1]` | 5 levels | 3 left |
+
+So for every one of the six, nothing in the middle of the tape blocks the
+rank; it is the steps at one end, or both, where the tape grows. A short
+context (`|w| <= 3`, or a window of up to 3 cells on the far side: `ABCD:.*[.].?.?.?`)
+changes nothing for H1 or H4.
+
+How often a run visits the exempt set decides what can prove `hE`. `fvp.c`
+counts it exactly, over every start of span L (or random starts):
+
+- H1: right `C:.*[0]` at most 4 (L = 6 to 18 exhaustive, random to 48);
+  left `A:[1].*` up to L (7, 10, 14, 16, 18 at L = 6 to 18). The left visits
+  come in pairs (`B:[0]`, then `C:[0]`), one pair for each gap of `0000` the
+  run fills, so they grow with the tape.
+- H2: right `C:.*[0]`, `D:.*[1]`, `D:.*[0]`: 3, 4, 5 at L = 8, 12, 16, one
+  for every few cells (the docket's CounterC: the counter takes a blank at
+  the end at each).
+- H4: left `B:[0].*` and right `D:.*[0]`, at most 10 each: exhaustive to
+  L = 18 (8, 8, 9, 10, 10 and 7, 8, 10, 10, 10), and 200,000 random starts
+  each at L = 24, 32, 64 and 128 (at most 10 and 10). Bounded, as far as
+  this sees. The macro of section 0 shows why the left visits come in pairs:
+  each zigzag phase ends when its solid block reaches the left end, and
+  after a few phases the tape is solid and the run halts.
+- H5: right `B:.*[0]` 8, 32, 64 at L = 8, 12, 16. H6: right `ABCD:.*[0]`
+  16, 54, 150. Exponential, as the counters they are.
+
+H4 is the one where `Utmost/Descent.lean` could apply (a count of frontier
+visits that never rises and falls at each). `fcount B` (both frontiers marked)
+over window automata (the far K and near J cells of each half-tape) finds
+bad cycles through marked classes at every size tried, K/J from 0/1 to 5/5
+(1,536 x 1,536 side states, 18.9M classes, 14 bad components) [dead]. A
+window doesn't see what bounds the visits; the phases of the macro (solid
+blocks and alternating blocks) are what an automaton for it would track.
+
+For H1, H2, H5, H6 the visits are unbounded, so a Descent count can't exist,
+and since a rank with those configurations exempt exists, what is missing is
+exactly a potential that pays for the steps that lengthen the tape. With the
+default shapes and with `--shapes '1:8,2:4,3:4,4:3,5:2,6:2'` (60 to 120 s)
+the search finds none: no level of those shapes is weak on every step and
+strict on a frontier step. A proof of `hE` for these is a hand argument about
+what the run does between visits, the kind the docket plans for CounterC
+(`FrontierHalts`, section "Counters, the bouncer and the glider").
+
+### Collatz watch, end of lane
+
+Nothing met the stop condition. H5 and H6 are exponential, but they behave
+like binary counters (H5's blocks of `1`s take lengths 1, 1, 2, 1, 4, 1, 8,
+1, 16; its extents on `C:(110)^k11[1]` grow as 2^(k+2) + 3), which have a
+monotone measure, the count; no round map was seen to expand on some classes
+and contract on others. H1 to H4 halt within a few thousand steps from every
+start of span up to 20 or random start of span up to 63.
