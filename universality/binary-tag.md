@@ -179,9 +179,9 @@ open cell has 24 entries or fewer.
 
 | cell | wall now (best system) | binary tag through 3.1 |
 |---|---|---|
-| `(12, 2)` | parity queue: 26 jobs for 24 entries, the halt 2 entries short ([`12x2.md`](12x2.md)) | needs a front letter, which the parity queue drops; the two-symbol machine with one is the `(14, 2)` at 28 entries, and the third command comes on top |
+| `(12, 2)` | parity queue: 26 jobs for 24 entries, the halt 2 entries short ([`12x2.md`](12x2.md)) | needs a front letter, which the parity queue drops; the cheapest known two-symbol machine with one is the `(14, 2)` at 28 entries, and the third command (a register state, 2 entries) comes on top: about 6 short |
 | `(2, 12)` | Grill Tag: 26 jobs for 24 entries, 1 symbol short ([`grill/recut-2x12.md`](grill/recut-2x12.md)) | Grill Tag's gate plus a third command: at least 1 symbol more, so at least 2 short |
-| `(7, 3)`, `(3, 7)` | Grill Tag, bit queue, parity queue: 21 entries and no halt, 1 short | the same plus a state or a symbol: at least 3 short in entries |
+| `(7, 3)`, `(3, 7)` | Grill Tag, bit queue, parity queue: 21 entries and no halt, 1 short | the same plus a state or a symbol (3 entries each, no entry is spare in these tables): about 4 short |
 | `(4, 4)` | the `(5, 4)`'s 20 entries; `IPQ44` 15 + halt on a modified parity queue | parity queue again: no front letter |
 
 **Verdict.** Binary tag systems change the program, not the machine. In
@@ -240,10 +240,12 @@ Retired, with the reason on the page. **[hand, on the bench of section 2]**
   against the two of Grill Tag, the bit queue and the parity queue (3.1), or a
   ruler and a marked copy without a register (3.3, 25 to 33 entries before
   symbols).
-- Against the walls: at least two symbols short at `(2, 12)`, at least 6
-  entries short at `(12, 2)` (the `(14, 2)`'s front letter plus a command),
-  at least 3 entries short at `(7, 3)` and `(3, 7)`, and nothing at `(4, 4)`,
-  whose parity-queue architecture has no front letter (3.4).
+- Against the walls, on the architectures known here: about two symbols
+  short at `(2, 12)`, about 6 entries short at `(12, 2)` (the `(14, 2)`'s
+  front letter plus a command), about 4 entries short at `(7, 3)` and
+  `(3, 7)`, and no fit at `(4, 4)`, whose parity-queue architecture has no
+  front letter (3.4). These are counts of jobs on known layouts, not lower
+  bounds over all tables.
 - Two by-products: the bench (three views, Neary's `u` from Table 1, both
   checked), and the observation that Neary's systems are the missing prior
   art for "a 0 at a live entry writes output", with the reason it doesn't
