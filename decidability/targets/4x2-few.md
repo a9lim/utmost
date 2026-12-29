@@ -432,3 +432,57 @@ The run is an alternation of two sweeps, with no other behaviour:
 - A bounce onto a 1 is the glider (`1 0001 → 0001 0`, nine steps, an R-sweep of four cells and an
   L-sweep of three); a bounce onto a 0 followed by `0001` is a *launch*, an R-sweep that starts
   like the visit. A visit is a launch with blank left.
+
+### #11: the pass as signals between separators [hand, ran]
+
+Write a launch at `x` (`C` on a 0, then `000 1`) with a 1-run of length `a` left of `x` bounded by
+a 0 at `y` (`a = 0`, `y = x - 1` for a visit), and its word as separators `S_0 = x + 4`, `S_1`,
+… with gaps `g_1, g_2, …` (`Z_j` the gap left of `S_j`; `Z_0` is the four cells `x..x+3` plus the
+`a`-run). The R-sweep complements to `S_k`, `g_k` the first odd gap, and from then on the run is
+a **signal moving left one separator at a time**, of three kinds, with the cells right of it
+in a fixed form:
+
+- `B_j` (`B` writes 1 at `S_j`; right of `S_j`: `0 1 (001)^m X`): sweeps `S_j + 1`, `S_j`, `Z_j`,
+  `L = g_j + 2`: `g_j ≡ 0 (6)` → `B_{j-1}`, `≡ 4` → `D_{j-1}`, `≡ 2` → halt.
+- `D_j` (`D` on the 0 at `S_j`; right: `(001)^n X`): the glider eats `Z_j` → `Lch_{j-1}` with
+  right `0001 0^{g_j} (001)^{n-1} X`.
+- `Lch_j` (a launch at `S_j` with context `Z_j`): recursively a launch with `a = g_j`; it comes
+  back at its own `S_0' = S_j + 4` as `D'` (glider eats `4 + g_j` → `Lch_{j-1}`), `B'`
+  (`L = 6 + g_j`: `g_j ≡ 0` → `D_{j-1}`, `≡ 2` → `B_{j-1}`, `≡ 4` → halt), or `Lch'` (a launch at
+  `S_j + 4` with context `4 + g_j`).
+- The first signal, from the L-sweep over `Z_k`: `g_k ≡ 1 (6)` halt, `≡ 3` → `D_{k-1}`,
+  `≡ 5` → `B_{k-1}`. `X` is always `0 (001)^{m_1} 0 (001)^{m_2} … 0 U`, `U` the cells right of
+  `S_k` untouched.
+- For `j = 0` the run is `Z_0` (`4 + a` cells) and the signal lands at `y`.
+
+Checked against the TM on the traces of `signals.py` (sweeps and compressed gliders).
+
+**When a visit returns.** At the visit (`a = 0`) the signal at `S_0` decides: `D_0` → visit at
+`s − 1`; `B_0` → `L = 6` → `D` at `s − 1` → visit at `s − 2`; `Lch_0` → a *tower*: a launch at
+`s + 4` with context 4, which comes back at `s + 8` and so on; level `ℓ` (launch at `s + 4ℓ`,
+context `4ℓ`) returns `D` → visit at `s − 1` (first gap `≥ 5 + 4ℓ`, `6 + 4ℓ` mostly), `B` →
+`L = 6 + 4ℓ`: `ℓ ≡ 0 (3)` visit at `s − 2` (word `(2^{(2+4ℓ)/3}, 3, …)`), `ℓ ≡ 1` halt,
+`ℓ ≡ 2` the left cycler; `Lch` → level `ℓ + 1`. So every return is one or two cells left, and
+the next word starts with a long even gap (`6, 10, 14, …`) or with 2s and a 3.
+
+**`(2, 3, …)` in closed form.** `V(2, 3, g_3, R)`: `D_1`, glider over `Z_1`, launch at `S_0`
+with context 4 and word `(3 + g_3, R)`: `g_3 ≡ 0 (6)` returns at `s − 1` (`(2,3,0,c,R) → (c+9,R)`,
+`(2,3,6m,c,R) → (10, 2^{2m−1}, c+1, R)`), `g_3 ≡ 2, 4 (6)` halts, `g_3` odd goes on into `R`. In
+particular `(2, 3, 2, …)`, the shape every long chain ends in, always halts.
+
+### #11: windows at a fixed cell [ran]
+
+With `f_0 = 0` the first frontier, the cells `[f_k, 9)` at visit `k ≥ 1` take only 14 values
+over every word to 18 free cells and 16 over 20,000 random words of 60 (`windows.py`), and the
+graph of their transitions is a DAG of depth 6 (`wgraph.py`); every pass after the first reaches
+cell 9 (the first reaches 8). Each window is a long first gap (`0000 1 0^m` to the edge), `(6, …)`
+or `(2, 3, …)`, and in each the R-sweep or the first sub-launch crosses cell 9, except
+`(2, 3, 2, …)` at depth `≤ −4`, which halts.
+
+**Why this is not yet a proof [dead, two ways].** The windows' successors depend on what comes
+back from right of cell 9. (1) An adversary that may return the head at cell 8 in any state at
+any time (`winmach.py`) drives the frontier left without bound, and by depth −20 it reaches
+windows such as `(6, 2, 2, 3, 2, …)` that return without crossing 9. (2) A fresh random right
+part at every pass (`wlemma.py`, `wclosure.py`) also lets the frontier drift (windows to −15 and
+beyond), though every pass after the first still crossed 9 in that test. What keeps real chains
+short is that the right part is used up: a model of the right part has to remember it.
