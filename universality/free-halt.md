@@ -177,3 +177,62 @@ entries are spent on a state that branches too.
   values >= 2), with the detector `F` already in place. So the fifteen are
   not one state from a halt, they are three or more, which matches the
   count: nothing in them is idle, and their ends are not local.
+
+### 4. What a design needs, and where the one-short tables stand [hand]
+
+**The answer to the question.** A `(state, symbol)` pair is read only at
+the end when (a) some state's ordinary reads of that symbol are excluded
+by an invariant, and (b) the end breaks the invariant at that state, and
+(c) no ordinary event breaks it too. With three or more symbols (a) is the
+default, because a state working in one region never meets the next
+region's symbols, so the work is in (b): a region that becomes empty, as in
+seven of the nine records. With two symbols (a) is the whole difficulty:
+it needs a one-entry state, and optimized tables have none spare, because
+they pack one-entry jobs in pairs (trick 7). Condition (c) is where `sep12`
+and the `(4, 5)` differ: `sep12`'s push end is an impostor of the empty pop
+that no single split removes (the two share `D0 Z1 K0` and differ only
+left of `D`, so a split would need three states), the `(13, 2)` removes its
+impostor by writing first (trick 4), and the `(4, 5)` keeps its impostor
+and compiles around it (trick 6).
+
+**What the halt costs, by the depth of the end.** Zero when a one-entry
+state is already on the end's path (Madison's `F`, `T12a`'s `J`, and every
+many-symbol record); one state when the end differs from ordinary use in
+the cell that one transition lands on (a split, the `(13, 2)`'s `P`); a
+split per step beyond that. The fifteen `(6, 2)` simulators are at depth 3
+or more, or never (section 3), so their distance to a halt is two states or
+more, not one.
+
+**`(6, 2)`, `3x+1`.** A halting table there is an exact simulator in 11
+entries plus a one-entry detector, or 12 entries with a free detector,
+which is the same thing. Every simulator known uses 12 (halving + tripling
+= 8 + 4 or 9 + 3, never less), the S-chain searches of `collatz-below.md`
+leave no halting table in the covered space, and I see no ingredient in
+the records that saves the entry: Madison's free halt rides on a skip
+state (`F`) whose existence is the price of her two-sweep tripling, so her
+table spends 13 on simulation to get the halt for free, where `M1` spends
+12 and has none. Two families I priced by hand and did not run:
+
+- *A dedicated round-start state* (`A1` only, `A0` the halt, with the value
+  stored as `1^(v-1)` so that value 1 is the empty block and the start's
+  first read is the test, which is `T12a`'s pattern). The return then has
+  to land exactly on the block's first cell. Madison's halving gets its
+  parity for one entry by merging the round start with the refill
+  (`A0 = 1LE`, `A1 = 0RB`); unmerged, the refill needs both its states
+  plus a bounce back onto the first cell, and halving alone comes to about
+  12 entries before tripling. Over budget by the count. A seeded run of
+  `schain.c` (`A0` fixed as the halt) takes 80 s at five states (227 M
+  nodes, nothing) and would take about four CPU-hours per convention at
+  six [ran at five; six not run, jobe full tonight].
+- *Tripling at the right frontier*: the cells past the right block are
+  always blank, so a state that writes there is a natural one-entry state
+  on `0`. But the walk over the right block that reaches the frontier has
+  to carry the mode (halving writes nothing there), which costs two
+  two-way walker states, more than the entry it frees.
+
+Not covered and left open: six-state halving cores of 9 or 10 entries in
+the conventions other than `1^v` with the head on the block (where twelve
+of the fifteen simulators live); the 8 + 4 / 9 + 3 pattern says a core of
+9 would need a tripling increment of 2 to leave room, which no table has
+shown. Non-unary encodings and rest forms with persistent marks are open
+too, and I have no candidate in them.
