@@ -952,3 +952,142 @@ visit chains fall in the lexicographic order read from the far end, and a chain 
 soon as the passes keep coming back below a fixed cell. The second lemma (what the last
 departures leave behind) is a small automaton over the right-moving transitions and could be
 computed per machine the same way; for #12 it is "no `11`".
+
+## lowcell lane (2026-12-29): the low-cell lemma in Lean, then #12
+
+### The general lemma [lean]
+
+`lean/Utmost/LowCell.lean` (default build, imports only `Utmost.Position`; all theorems on
+`[propext, Quot.sound]`). Positions are `PConf`'s.
+
+- `Cond M` (left version, decidable): a state some move to the left leads to moves right only on
+  a non-blank, and then writes the blank. `CondR M := Cond M.reflect` is the right version.
+- `Pass M c t lo`: `t` non-halting steps from `c`, `lo` the lowest cell reached, the start and
+  the end right of it. `lowest`: `c.f lo` is non-blank, it is blank at the end, it is visited
+  exactly once, and no cell left of `lo` changes. `lowest_right` is the mirror (`PassR`).
+- `IsoCond M` (decidable): a move right writing a non-blank enters a state whose moves right
+  write the blank. `isolated`: at the end of any stretch, a non-blank at `x` (a cell the head
+  has been at or left of, with `x + 1` left of the head) is followed by a blank. For #12 this
+  is "no `11` between the lowest cell and the head". `isolated_right` is the mirror.
+- `window f b k`: cells `b .. b+k-1` read as a base-`n` number, `b` most significant.
+  `window_falls`: if nothing left of `b` is non-blank at the start of a pass, then `b ≤ lo`,
+  and for `lo < z` the window `[b, z)` falls; nothing left of `b` becomes non-blank.
+- `descent` (and `descent_right`): with `P` a visit predicate and `S` a "settles" predicate
+  that a run inherits from any later point, if every visit with nothing non-blank left of `b`
+  settles or makes a `Pass` with `lo < z` ending at a visit, every such visit settles. This is
+  the statement for "passes keep coming back below a fixed cell".
+- `iter_ofTape`: the positional run follows the zipper run while it does not halt, for moving
+  between `Rank.Reaches` statements and `PConf` ones.
+
+On #12 `Cond` and `IsoCond` hold by `decide` and `CondR` fails, as `lowcell.py` says.
+
+### #12: the isolated-1 visits never halt, by a closed set [ran]
+
+`Mitm::forward_closure` (`src/regular.rs`): the least set of classes holding a pattern's classes
+and closed under the class step except into the closed set. With `UTMOST_RANK_WITHIN=1` the
+`--exempt` patterns of `utmost rank` are read as such a start set, and the classes outside its
+closure are exempted, so the rank has to fall only within the closure (an experiment, not
+emitted as Lean yet). For #12 over evtc's 26 patterns:
+
+```bash
+UTMOST_RANK_WITHIN=1 utmost rank 0LB---_1LC0RD_1LB0LA_1LC1RB --sweep --closed @few8/c12.txt \
+  --exempt 'B:(0|10)*(1|)01[0]'
+# within: 388 classes reached (367 outside the closed set); joined set passes its check
+```
+
+So the visits whose whole left part is isolated-1, blank beyond (the blank-`U` case of the wall
+lemma), lie in a closed set of 388 classes over the 26x11 side automata that passes
+`Mitm.check`: **their runs never halt**. Every start configuration of the closure to span 12
+that is outside the closed set (27,467) enters it within 100,000 steps
+(`UTMOST_RANK_WITHIN_AUDIT=12`). The wall lemma needs more, that the run enters the closed set
+(the glider, the right-runner, or blank-left `B:[0].*`/`C:[0].*` when it gets to the wall), and
+the rank within the closure is not found: 81 transitions left at the default effort, 65 with
+shapes to `5:1` and 20M conflicts (188 s), and none with the four few8 refines.
+
+At the class level the closure does not separate visits: from the visit classes of the start
+set the run reaches exactly the same visit classes again (`UTMOST_RANK_CHAIN=PATTERN`, round
+after round), with windows of 4 to 8 cells on either side as well (`UTMOST_RANK_WINDOW=L,R`;
+up to 257x266 side states, 32,990 classes). The real chains have at most two returns, to the
+four shapes above, so what tells a return apart is not in the cells next to the head.
+
+### #12: a potential that falls at every step, and what is left of the wall lemma [hand, ran]
+
+**The potential.** As for #9 (few3 lane), put `Psi = sum_i f(i) 2^-i - kappa(q) 2^-p` with
+`kappa = (A 1, B 6/5, C 5/4, D 1/2)`. A step `(q, s) -> (w, d, q')` at `p` changes `Psi` by
+`2^-p ((w - s) + kappa(q) - kappa(q') 2^-d)`, and the seven brackets are
+`A0 -7/5, B0 -3/10, B1 -1/20, C0 -3/20, C1 -7/4, D0 -1, D1 -1/10` (exact, checked in
+rationals). So every step lowers `Psi` by at least `2^-p / 20`, on every configuration, with no
+invariant. While the head stays at or right of a cell `z`, `Psi >= -(5/4) 2^-z`, so
+`sum_t 2^-p_t <= 20 (Psi_0 + (5/4) 2^-z)`: each cell is visited finitely often, and a run that
+neither halts nor reaches `z` drifts right for good (`p_t -> infinity`). The constraints are
+seven linear inequalities in the four `kappa`s; the box of solutions is small (with base 2,
+`kappa_B < 4/3` is forced).
+
+**Drift gives a left-end configuration.** In a drifting run every cell `x` has a last visit,
+left by a right move, so by `B1 -> 0RD` or `D1 -> 1RB`. After `D1` at `x` the head is in `B`
+at `x + 1` and must read 1 (else `B0 -> 1LC` brings it back to `x`), so some `x` is left last by
+`B1`. Then the head is in `D` at `y = x + 1` and never again at or left of `x`: `D` must read 1
+(`D0` goes back to `x`), then `B` at `y + 1` must read 1 (`B0 -> 1LC`, `C1 -> 0LA` goes back).
+Replace everything left of `y` by blanks: the configuration is in `D:[1]1.*` (`D` at the left end
+of the tape on `1 1`), its run is the drifting run's on the cells `>= y`, and it never reaches
+`y - 1`. If it enters the closed set, the drifting run does too: every left part of evtc's
+patterns except `B:[0].*` and `C:[0].*` begins with `.*` and has at most one 0 beyond its last 1
+(all 24 read off `few8/c12.txt`), so it lies in the cells `>= y - 1`, and cell `y - 1` is 0 in
+both runs (`B1` wrote it); `B:[0].*` or `C:[0].*` would walk the head left over blanks to
+`y - 1`.
+
+**What this leaves.** Call **Claim N**: every configuration `D:[1]1.*` (blank left) halts or
+enters the closed set. Claim N gives the wall lemma for every `T` (the isolated-1 condition is
+not needed), and more: for any configuration take `z` left of the head and of every non-blank;
+the run halts, drifts (and then enters the closed set by Claim N), or reaches `z`, where it is in
+a state entered by a left move (`A`, `B` or `C`) on a blank with blanks to its left, which is
+`B:[0].*` or `C:[0].*` within a step. So with Claim N **every configuration of #12 halts or
+enters evtc's 26 patterns**, and `machineDecidedBy_of_reaches` decides #12 with no rank and no
+exempt set.
+
+Claim N on data [ran]: every `D:[1]1R` with `|R|` to 18 (262,144 configurations) enters the
+closed set, none halts, the slowest in 418 steps; random `R` of 30, 60 and 120 cells likewise
+(at most 641 steps). The run eats `R` from the left: `D1 -> 1RB`, `B1 -> 0RD` turn `11` into
+`10`, `D` on a 0 after `1 0` steps through it (`10[D0]x -> 010[Dx]`, the right-runner's step),
+and `B` on a 0 sends a left walk back over what it has written, which reaches the left end
+(blank, closed) or turns.
+
+Claim N's own runs: since a run from `D:[1]1.*` starts at its left end, the isolated-1 lemma
+(`LowCell.isolated` with `lo` the start) says the cells from the left end up to the head never
+hold `11`. Over evtc's automata times the no-11 automaton (`--refine 'B:(0|10)*(1|)[0].*'`) the
+forward closure of `D:[1]1.*` has 404 classes and passes `Mitm.check` (without the refinement it
+reaches a halting class): **no run from `D:[1]1.*` halts**. The rank within that closure is not
+found (72 transitions left, default effort). Claim N by induction on `|R|` works when the drifting
+run never comes back to its start cell (the next left-end configuration is `D:[1]1R[2:]`), and in
+the cycles seen in the data (`[B1]1111010001101 -> [B1]111101001101 -> ...`, `R` shrinking by one
+a cycle), but not when the run extends the frontier before the next left-end configuration.
+
+Data on Claim N's chains [ran] (`docket4x2/lowcell/`: `nret.py`, `nret2.py`, `exc.py`,
+`dstat.py`, `dstart.py`; `potential.py` checks the seven brackets): in the drifting runs
+from `D:[1]1R` the left-end configurations come at `y_1 < y_2 < ...` with steps of 1 or 2, and
+the length `F - y` of what is right of them (`F` the last 1) changes by `-2`, `-1` or `0`, never
+up (10,602 steps over 3,000 runs of `|R| = 26`); it settles at 1 (the right-runner) or 5 (the
+glider). The excursion from `y + 2` back to `y` extends the frontier by at most one cell (14 of
+2,970), and has 1 turn in three quarters of runs but up to 61 turns. A typical chain is a gadget
+that eats a run of 0s one cell a cycle (`[B1]1111010000110100 -> [B1]1111010001101 ->
+[B1]111101001101 -> ...`). So Claim N looks like induction on `F - y` with something finer for
+the steps that keep it, which needs the excursion understood. The rank within the closure of
+`D:[1]1.*` (no-11 refine, and the ten run-length side pairs of `runsk.py` with `kL, kR` to 3) is
+not found; the measure the data shows, `F - y`, is not visible to the rank, since `y` is where a
+left end would be, not a mark on the tape.
+
+### Where this leaves #12 (lowcell lane)
+
+- Lean: `Utmost.LowCell` (default build) has the low-cell lemma, the isolated-1 lemma, the
+  window descent and both mirror versions, on `[propext, Quot.sound]`; `Cond` and `IsoCond` hold
+  for #12 by `decide`. Nothing #12-specific is in Lean.
+- The wall lemma, in its isolated-1 form and without it, follows from Claim N; with the
+  potential, Claim N decides #12 outright over evtc's 26 patterns, by
+  `machineDecidedBy_of_reaches`, no rank needed.
+- A Lean proof along these lines has two costs worth knowing in advance. The drift step argues
+  from a run's infinite future (the last visit of a cell), so the proof that every run reaches
+  the closed set comes out classical (`Classical.choice` in `decided`) unless the potential is
+  turned into explicit bounds. And the transfer from the blank-left run back to the real one is
+  a statement about the closed set's left automaton (left words that end in a 0 and agree up to
+  it reach states that the patterns treat alike), which `decide` can check on the product of the
+  automaton with itself.

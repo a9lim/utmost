@@ -90,6 +90,16 @@ non-default targets in `lakefile.toml`.
   root import, so adding it rebuilds nothing; certificates come from
   `decidability/docket4x2/spancert.py` (an LP over class transitions), in
   the target `SpanBatch`.
+- `LowCell.lean` — the lowest cell of a stretch, on `PConf`: under a
+  decidable table condition (`Cond`: a state some left move leads to moves
+  right only on a non-blank and writes the blank there), a stretch that
+  starts and ends right of its lowest cell erased a non-blank there, visited
+  it once and left everything further left alone (`lowest`); with `IsoCond`
+  every non-blank it passed over is followed by a blank (`isolated`); and a
+  chain of such stretches below a fixed cell is finite, since the cells from
+  a blank boundary up to it fall as a number (`window_falls`, `descent`).
+  Mirror versions by reflection (`lowest_right`, `isolated_right`,
+  `descent_right`). Notes: `decidability/targets/4x2-few.md`, lowcell lane.
 
 ### Universality bridges (`Utmost/`)
 

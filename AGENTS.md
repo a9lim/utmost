@@ -50,7 +50,7 @@ Standalone Lean 4 (`lean/lean-toolchain`, `v4.32.2`), with no Mathlib
 dependency and zero `sorry`.
 
 - **Default build:** `cd lean && lake build` checks `Utmost`, `Decidability`,
-  and `Universality` (204 jobs, ~8–9 CPU-minutes from scratch on Linux).
+  and `Universality` (205 jobs, ~8–9 CPU-minutes from scratch on Linux).
 - **Axioms and computability:** Executable deciders (`DecidedBy`) and UTM
   encoders (`UniformUTMWitness`, `StandardUTMWitness`) are computable
   (`propext` and `Quot.sound` only); proofs occasionally use
@@ -111,7 +111,7 @@ our `(5, 4)` machine's simulation of the same parity queue, proved in
 The Rust crate (`utmost` on crates.io) has zero external dependencies and
 packs only `src/`, `Cargo.toml`, `README.md`, and `LICENSE`.
 
-- `cargo test --release` runs 108 tests including differential testing of the
+- `cargo test --release` runs 109 tests including differential testing of the
   fast simulator (`machine.rs`) against the naive spec (`reference.rs`),
   symmetry enumeration, certificate search/checkers, and benchmark UTMs. One
   test checks `utmost table` (`frontier_mark` in `src/main.rs`) cell-for-cell
