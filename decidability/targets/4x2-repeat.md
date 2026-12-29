@@ -66,3 +66,14 @@ pair, and as all pairs at measure `μ` have extent at most `μ` (`B ≥ 1`), the
 number of such pairs not in `C` falls. Bad with the visit's pair maps back to
 a nested repeat of the visit; bad with `C` or a nested repeat maps up as it
 is.
+
+**Item (2) widened (coordinator, 2026-12-28).** The category-d lane
+(`4x2-catd.md` §3–6 in main) found that on its 17 sides the real growth
+before a later sub-visit is at most 2, but Extent's table hits the cap on
+every one because a cycle of keys pumps the bound (for example, on
+`---1LB_1RC0LB_0RB0LD_1LA0LD` L, D asks A and then B or D, and A asks B and
+then B or D). Caps, budgets, additive weights and an LP over budgets keyed by
+the top 2 to 4 cells all fail. One way through is keys for the second
+sub-visit that remember what the first left, which is item (2) here, so those
+17 sides are in scope (`docket4x2/catd/sides.tsv`). A separate lane takes
+the induction-with-growth-bound route.
