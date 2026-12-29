@@ -7,9 +7,31 @@ the other recursive counters of the `hE` group have an inert part that makes the
 M4 `0LA1LB_1RC0LA_1RB0RD_0RB---` (`4x2-m4.md`), M2 `---1LB_0RC1RD_1RB0LC_1LA0LD`
 (`4x2-tcounters.md`, `4x2-growth.md`), M1 `---1LB_1RC0LB_0RB0LD_1LA0LD` (`4x2-scounters.md`).
 
-Marks: [ran], [hand], [read], [lean], [open], [dead]. Probes in
-`/private/tmp/claude-501/s/108434598446/scratchpad/inert/` (copied to `../docket4x2/inert/` at
-the end).
+Marks: [ran], [hand], [read], [lean], [open], [dead]. Probes in `../docket4x2/inert/` (Python,
+seconds each; `a4.py`, `m2.py`, `m1.py` are the three recursions, memoised, run in a thread with
+a big stack).
+
+## Where it stands
+
+No closure. None of the three is finite-state modulo an inert part in H6s's sense, and the
+reasons differ:
+
+- **M4** has no inert part at all: the only transparent near words are `0^n` (§2), the only
+  unread far parts are tails behind short even blocks that the next `1` in front unblocks (§5),
+  and the stack of pending frames above the far end is never re-read but sends the next train
+  event from anywhere in it (§6). Its return state has 605 prefix classes by 13 cells, growing
+  1.6x a cell, against 10 for H6s (§4). §5 is a cleaner form of the recursion, one function
+  `H` on tails with blocks `1^k 0 0 1`, checked to 16 cells.
+- **M2** has a large inert language (every `0 1^k 0` token and products of them, the sea
+  among them) and a syntactic type, so stripping is easy; what stays infinite is escape (§8),
+  i.e. which parses run off the far end, the open question of `4x2-growth.md` §5-6.
+- **M1** is like M4: only `1^n` is transparent, classes grow (§9).
+
+For the narrow exemption `B:[0]10.*` that ranks M4 (`4x2-narrow-exempt.tsv`): every far-end hit
+of a left visit is that configuration (a frame's cell above it is always 0: skipped, zeroed by a
+`C` or `D` step, zeroed by the parent frame before the sub-call, or the visit's turning cell),
+so its `hE` is "finitely many hits", the same obligation as the frontier exemption's, as the
+h6s lane found for its `C:.*1011[0]`.
 
 ## Collatz watch
 
@@ -61,6 +83,9 @@ already at the size of `4x2-h6s.md` §2's 22-state automaton once its inert pref
 M4's prefix count by state (`mn2.py pre 8 13 s`) is 1, 2, 4, 7, 11, 16, 24, 37, 58, 92, 147,
 235, 378, 605 at 0-13 cells, growing about 1.6x a cell. If an inert language as regular as
 `(0 | 1 1)*` and a finite core decided the state, this count would level off at the core's size.
+
+Merging escape and glider into one terminal outcome changes nothing (`mn3.py`: prefix 605 at 13
+cells, suffix 1,053 at 14 with 6-cell contexts), so the classes are in `B / C / D` themselves.
 
 One-parameter families do level off: `u^n v` for random short `u`, `v` (`famsearch.py`, 300
 families, `n < 50`) and `1^a 0 0 1`, `1^a 0 0 1 1`, `1^a 0 0 1^a` (`fam1.py`, `a < 90`) are all
