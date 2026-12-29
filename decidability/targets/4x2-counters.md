@@ -210,7 +210,11 @@ learnt automata and `--refine` give only far-end readers (`src/pattern.rs`,
 `side`: the smallest automaton, reading from the far end). A weighted level
 could carry the three phases itself (dimension 6 for a three-cell binary
 digit); `--shapes 6:2`, `4:2,5:2,6:2` with no refinement stop at the first
-level, the solver's 50,000 conflicts for a first level running out.
+level, the solver's 50,000 conflicts for a first level running out. Nor
+do patterns that pin only a prefix by the head and take anything past it
+(`.*[.](11.)*111(10)*1.*`, `.*[.](11.)*111.*`, `.*[.](11.)*0.*`, with and
+without digits on the left: 21 to 83 transitions left), which give a
+far-end reader the parses of the prefix.
 
 On jobe (`~/scratch/counters`, booked in NOW.md): the same sweep, 20 s a
 try, over the 53 machines of the other two sources (the 41 of category d
