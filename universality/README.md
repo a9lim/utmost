@@ -239,6 +239,9 @@ catches encoding edge cases early.
 - [`rule110-dress.md`](rule110-dress.md) — Dressings of Cook's gun: its
   core is rigid, a `B` from behind deletes one `A`, and the two streams
   decouple, so a modulated gun is a payload divider and nothing more.
+- [`rule110-spacing.md`](rule110-spacing.md) — Gap-dependent chemistry:
+  stable `Ebar` pairs compose, one tight pair triples a datum, and a
+  remnant reads spacing mod 10 cleanly; the queue can't grow yet.
 - [`rule110-tag.md`](rule110-tag.md) — The swap layout's hard-wired tag
   route: crossing is a two-state transducer, `F` writes give one lasting
   symbol (unary), and no read from the left deletes a character.

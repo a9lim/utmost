@@ -910,6 +910,20 @@ a halt would need one more entry.
     under every `A`-family packet, so every read leaves a remnant. What's
     left is spacing: X crossings keep it exactly and `F` writes record
     timing in it, but reading it needs composite chemistry.
+  - Spacing can be read, and reads can leave nothing behind
+    ([`rule110-spacing.md`](../universality/rule110-spacing.md)); this
+    corrects the remnant claim above and the map's. An `A` can't see a
+    gap, but a slow remnant meeting the next character can: three
+    leaders at gap `≡ 18 (mod 84)` turn a character into a `D1`, and the
+    `D1` against the next character reads their separation mod 10. In four
+    of the ten classes both characters vanish with nothing left, emitting
+    0 or 2 data that cross the rest of the tape, and the next pair opens
+    in the same state (exact CA matches the clean model on random words of
+    up to 12 pairs). The obstruction is now growth: every working read
+    emits at most as many data as it consumes characters, so the queue
+    never grows. Ways past it: a read route with three or more data, a
+    write of two characters per datum, a write of the tight 35-pair (an
+    `X` datum on it triples), or the untested leader gap `≡ 4`.
   - The swap layout's right end has no blank source in the clean model
     ([`rule110-blank.md`](../universality/rule110-blank.md)). In the gun's
     frame an `F` drifts toward the gun and kills it, and no `X + B`
