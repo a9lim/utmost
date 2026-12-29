@@ -59,3 +59,62 @@ The A/AT lanes ranked over learnt closed sets; the everywhere lane tried
 `evtc` sets only on group N. So a first probe: ranks over evtc closed sets on
 the 46, plain and `--sweep`, with and without the nearest-cell window.
 
+### 2. Generic refinements over the evtc closed sets: nothing [ran, dead]
+
+`tcsweep.py` (scratch): the 46 machines, each over its evtc closed set
+(`--closed`), with no refinement and with the nearest-cell window, plain and
+`--sweep`, 15 s a try on the Mac. No rank. Left at the last try: 3 to 18
+transitions on 30 of them (for example `---1LB_1LA0LC_1LA0RD_1RC1RD` 3,
+`---0LB_1RC0LD_0RB1RB_1LB0LA` 5, `1LA0LB_0LC---_1LA0RD_0RD1RC` 5,
+`1LA1LB_0LC---_1LA0RD_0RC1RC` 5, `---0LB_1RC0LD_1RB0RB_0LA1LB` 6), hundreds
+on the rest. The evtc sets are tiny (1 x 2 to 5 x 5 side states), so they
+give the levels nothing to read; what is close is the class graph, not the
+rank. The counters lane's 15 digit blocks on both sides over the evtc set
+(`digsweep.py`, 12 s a try) on the four kind-1 machines: no rank, 12 and 13
+left at best on the two `---1LB_1L.0LC_1LA0RD_1RC1RD` (both with
+`A:(011)*[.].*`, the shift region's block). Sweep languages as refinements
+on `---0LB_1LB0LC_1LA0RD_1RD1RC` (the D sweep passes `(0|11)*`, the B sweep
+`(0|101)*` leftward): 27 to 232 left.
+
+### 3. What the kind-2 and kind-3 runs are [hand, ran]
+
+- `---0LB_1LB0LC_1LA0RD_1RD1RC` (and its 1LC0LC sibling): at every left
+  turn the head is `C[1]` on the first cell of `W = 1001 Y`, and each round
+  (a D/C sweep right to the first `10` of its parse, a B/C/A sweep back)
+  shortens `Y` by one cell from the left: the left end of the support moves
+  right one cell a round (`rounds.py`, scratch). Rounds nest: a left sweep
+  can turn early behind a `111 0` marker, run inner rounds there, and later
+  sweep back to the left end. The right end grows only when a D/C sweep
+  passes the whole word ending in C (`C0 -> 1LA` on the blank), which the
+  walks lane counts as walk steps, at most 2 outside the glider. So the
+  support length falls a round except on those rounds, and the rank wants
+  "support length, then rounds of the inner bouncer, then the phase", with
+  the exception paid for by something no side automaton has yet.
+- `---0LB_1RC0LD_1RB0RB_0LA1LB` is a walker on B: on 0 it writes 1, flips
+  the next cell (C) and moves 2 right; on 1 it writes 0 and moves 2 left if
+  the cell before is 1 (D), 3 left if the cells before are 0 1 (D, A, which
+  zeroes the third), and halts on 0 0. That is a rotor walk (each cell
+  sends the walker right on 0 and left on 1, then toggles) with a parity
+  shift on the 3-steps and a halt at the left end: arriving in B on the
+  leftmost nonblank cell when it holds 1 halts, so the walk over blanks
+  (left extensions, at most 5 seen) ends at the second return. Walk steps
+  leave an alternating prefix (`(10)*` at the left end after two or three
+  steps, `walkm3b.py`). A pure rotor walk extends its left end once a
+  bounce, so the bound of 5 comes from the halt, not from the rotor order.
+
+### 4. Space instead of time: Span with a closed set [ran, dead so far]
+
+Every kind-2/3 side above stays within a few cells of its input unless it
+glides (the span survey's x column: 2 for `---0LB_1LB0LC_...`, 6 for
+`---0LB_1RC0LD_...`), and `Utmost/Span.lean` already takes a closed set N
+(`A.inN`), though `spancert.py` only emits empty ones. `spanN2.py` (scratch)
+is spancert's LP with N given as patterns of the evtc shape (`.*u` / exact
+`v` on each side) over automata that know the W cells nearest the head and
+the count of cells up to W: on `---0LB_1LB0LC_1LA0RD_1RD1RC` with its evtc
+set, no potential at W = 3, 4, 5 (exact: the LP covers every class
+transition). On `---0LB_1RC0LD_1RB0RB_0LA1LB` with the glider marks only,
+none for spancert's feature sets either. A potential has to pay for each
+left extension (a new cell weighs at least 1) in the same step, and the
+extensions are bounded only by the halt two returns later, so an additive
+weight cannot see the budget.
+
