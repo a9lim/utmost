@@ -258,3 +258,11 @@ the other framings of `tasks26.py` (prefixes that are `Q` symbols,
 suffixes in the blank-in-`Q` cases, the head one cell left), 312 in all
 against the 27 here; and `(2, 7)`, where eight free entries make it about
 a thousand times bigger.
+- Compute note: a first `tern2` positive-control run, started before the
+  test-order fix, spun in `ht_find` (a target test not yet run had an
+  all-stale hash table) for about 28 minutes on the Mac until killed by
+  pid; my earlier `pkill` pattern had named the absolute path and missed
+  it. Its result is not used. The `NEAR=7` listing of the case blank =
+  `Q[1]`, `c = 0`, fence `P[0]` framing finished: seven near misses, the
+  deepest failing at `n = 20` (above) and `n = 12`
+  (`0RB0RA0RB4RA5LA1RZ_4LB4RB5RA5RB2RA4LA`), the rest at `n = 10`.
