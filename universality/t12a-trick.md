@@ -65,8 +65,8 @@ fail to come back to the turn, or break the layout are counted apart
 | | `(B,_) = 3LA` | end 100% | |
 | | `(C,_) = 4LA` | end 100% | |
 
-and every non-blank entry of both is read on queues of every length (as
-`near-miss.md` section 2 found with `rare.py`). `FOLD`, `G37` and `X37` show
+and every non-blank entry of both is read on short and long queues alike
+(as `near-miss.md` section 2 found with `rare.py`). `FOLD`, `G37` and `X37` show
 the same pattern for their blank columns: at `(7, 3)` the carriers' blank
 entries are read at the separator and at the end, the follow-up states'
 blank entries one past the end; at `(3, 7)` `(A,_)` is the turn and `(B,_)`,
@@ -88,9 +88,9 @@ cell to the left. Moving `(X,_)` left first does not help: the two cases
 then differ only in the cell to the left (a popped zero against the queue's
 last cell), and splitting the two paths there and bringing the pop back to
 the front costs states the table doesn't have. The other ways out cost
-more than one entry: if the queue walk had its own two states, the walk,
-its appends, the front change and the return would come to about 27
-entries.
+more than one entry: with two states of its own for the queue walk, the
+table comes to about 27 entries (register 10, separator 2, walk 4, appends
+3, front change 2, pop and halt 3, return 3).
 
 This doesn't depend on how the letters are encoded, which is why a
 re-encoding can't help. Whatever the code, the queue ends in a blank, the
