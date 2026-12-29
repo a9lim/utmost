@@ -277,4 +277,73 @@ theorem sr : ∀ (I L : List Sym), (∀ B, body I = some B → HaltsFrom machine
   | [1], L, _ => halt_of (n := 1) rfl
   | 1 :: 0 :: _, L, _ => halt_of (n := 1) rfl
 
+/-! ## Marches and passes -/
+
+/-- A march state: `C` reading `1 1`, with `0 e` (`b = false`, `Y = e :: _`) or `1 1`
+    (`b = true`) after them and `J` to the left. -/
+def mst : Bool → List Sym → List Sym → Tape 2
+  | false, J, Y => ⟨J, 1, 1 :: 0 :: Y⟩
+  | true, J, Y => ⟨J, 1, 1 :: 1 :: 1 :: Y⟩
+
+/-- A turn: `C` on the first cell of `I` with `1 0 1 0` just left of it and `J` beyond. -/
+def Turn (J I : List Sym) : Tape 2 := S0 (1 :: J) I
+
+/-- The march over `J` (read leftwards) from a march state: the turn it reaches. It turns at
+    the first `0 0`; a blank reads as `0`. -/
+def march : Bool → List Sym → List Sym → List Sym × List Sym
+  | false, [], Y => ([], 1 :: Y)
+  | false, 1 :: J, Y => march false J (0 :: Y)
+  | false, 0 :: J, Y => march true J Y
+  | true, [], Y => ([], 1 :: Y)
+  | true, 1 :: J, Y => march false J (1 :: 1 :: Y)
+  | true, 0 :: J, Y => (J, 1 :: Y)
+
+theorem march_sound : ∀ (b : Bool) (J Y : List Sym),
+    HaltsFrom machine 2 (Turn (march b J Y).1 (march b J Y).2) → HaltsFrom machine 2 (mst b J Y)
+  | false, [], Y, H => reach (n := 6) rfl H
+  | false, 1 :: J, Y, H => reach (n := 1) rfl (march_sound false J (0 :: Y) H)
+  | false, 0 :: J, Y, H => reach (n := 3) rfl (march_sound true J Y H)
+  | true, [], Y, H => reach (n := 3) rfl H
+  | true, 1 :: J, Y, H => reach (n := 1) rfl (march_sound false J (1 :: 1 :: Y) H)
+  | true, 0 :: J, Y, H => reach (n := 3) rfl H
+
+/-- The march eats `J`: what is left is empty or shorter. -/
+theorem march_len : ∀ (b : Bool) (J Y : List Sym),
+    (march b J Y).1 = [] ∨ (march b J Y).1.length < J.length
+  | false, [], _ => Or.inl rfl
+  | false, 1 :: J, Y => by
+    rcases march_len false J (0 :: Y) with h | h
+    · exact Or.inl h
+    · exact Or.inr (by simp only [march, List.length_cons]; omega)
+  | false, 0 :: J, Y => by
+    rcases march_len true J Y with h | h
+    · exact Or.inl h
+    · exact Or.inr (by simp only [march, List.length_cons]; omega)
+  | true, [], _ => Or.inl rfl
+  | true, 1 :: J, Y => by
+    rcases march_len false J (1 :: 1 :: Y) with h | h
+    · exact Or.inl h
+    · exact Or.inr (by simp only [march, List.length_cons]; omega)
+  | true, 0 :: J, _ => Or.inr (by simp [march])
+
+/-- A pass: from a turn, sweep and return, then march over `J`. -/
+theorem pass (J I : List Sym)
+    (H : ∀ B, body I = some B → HaltsFrom machine 2 (Turn (march false J B).1 (march false J B).2)) :
+    HaltsFrom machine 2 (Turn J I) :=
+  sr I (1 :: J) fun B hB => reach (n := 1) rfl (march_sound false J B (H B hB))
+
+/-- Turns halt, given that clean turns `Turn [] (1 :: B)` do. -/
+theorem turn_halts (clean : ∀ B, HaltsFrom machine 2 (Turn [] (1 :: B))) :
+    ∀ J I, HaltsFrom machine 2 (Turn J I) := by
+  have clean' : ∀ I, HaltsFrom machine 2 (Turn [] I) := fun I => pass [] I fun B _ => clean B
+  suffices ∀ n J I, J.length = n → HaltsFrom machine 2 (Turn J I) from fun J I => this _ J I rfl
+  intro n
+  induction n using Nat.strongRecOn with
+  | ind n ih =>
+    intro J I hJ
+    refine pass J I fun B _ => ?_
+    rcases march_len false J B with h | h
+    · rw [h]; exact clean' _
+    · exact ih _ (hJ ▸ h) _ _ rfl
+
 end Decidability.M4N2.Halters.H1
