@@ -216,6 +216,11 @@ push harder than their inputs.
 divider: the first objects knock the pair out as an `A`-speed object of
 width 10 or 12, and the stream then flows past unobstructed.
 
+**Every third stage tried fails [ran].** Fed by `F4` (state 4, `C2@200,
+C2@1500`, third glider at 4000), each of `C1 C3 D1 D2 E Ebar F G Bbar`
+either is destroyed by `F4`'s output or catches `F4`; by `t = 80,000` only
+`E5` and debris are left in every case (`longrun.py`).
+
 ## 3. What a left side made from the front would still need [hand]
 
 The pieces found, and the gaps between them and Cook's left side:
@@ -258,8 +263,3 @@ is ruled out; both are searches over small glider combinations with a
 finite periodicity check as the acceptance test. With the front in a null
 state (0, 2, 5) the left side is clean ether forever, and the whole left
 supply would have to be an interior gun moving left, a harder object.
-
-**Every third stage tried fails [ran].** Fed by `F4` (state 4, `C2@200,
-C2@1500`, third glider at 4000), each of `C1 C3 D1 D2 E Ebar F G Bbar`
-either is destroyed by `F4`'s output or catches `F4`; by `t = 80,000` only
-`E5` and debris are left in every case (`longrun.py`).
