@@ -602,3 +602,14 @@ above covers only 16 cells, and with long gaps the `(1, 1, …)` row grows.
   `(1, 3, …)`) carry structure from the pass before. As on #11, the measure needs the image of
   a pass, here only near the right end, and the right-end check with the cells written by the
   previous pass kept exact is the natural next probe [open].
+
+**A clean rewrite for the macro and termination lanes [hand, ran].** #12, for `j ≥ 1` and
+any left part `X`, in tape order with the blank right half-tape implied:
+
+    B on the blank right of   X 1 0^(2j) 1 0 1
+      -> after 15 + 4j steps, B on the blank right of   X 0 (1 0)^j 0 1 0 1
+
+The head ends one cell right of where it started, and `X` is never read (the walk bounces on
+the 1 right of it). `j = 1` is the glider (19 steps a cell). The run takes 6 opening steps, `2j`
+filling the zeros, a bounce, `2j + 2` sweeping back, and 6 turning at the end. Simulation
+checked `j = 1..8` with 50 random `X` each.
