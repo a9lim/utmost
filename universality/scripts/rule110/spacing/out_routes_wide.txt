@@ -1,0 +1,704 @@
+g= 438 c1=10 L=  903 A+Ebar->Ebar.A             data=1 a0           opener=None         DIFF
+g= 438 c1=10 L=  945 A+Ebar->Ebar.A             data=1 a0           opener=None         DIFF
+g= 438 c1=10 L=  987 A+Ebar->Ebar.A             data=1 a0           opener=None         exact
+g= 438 c1=10 L= 1029 A+Ebar->Ebar.A             data=1 a0           opener=('a8', 52)   exact
+g= 438 c1=10 L= 1071 A+Ebar->Ebar.A             data=3 a0,c1*,a9    opener=('a10', 52)  exact
+g= 438 c1=10 L= 1113 A+Ebar->Ebar.A             data=1 a0           opener=('a8', 52)   exact
+g= 438 c1=10 L= 1155 A+Ebar->Ebar.A             data=1 a0           opener=None         DIFF
+g= 438 c1=10 L= 1197 A+Ebar->Ebar.A             data=1 a0           opener=('a8', 52)   exact
+g= 438 c1=10 L= 1239 A+Ebar->Ebar.A             data=1 a0           opener=None         DIFF
+g= 438 c1=10 L= 1281 A+Ebar->Ebar.A             data=1 a0           opener=None         exact
+g= 438 c1=24 L=  903 A+Ebar->Ebar.A             data=1 a0           opener=('a8', 38)   exact
+g= 438 c1=24 L=  945 A+Ebar->Ebar.A             data=3 a0,c1*,a9    opener=('a10', 38)  exact
+g= 438 c1=24 L=  987 A+Ebar->Ebar.A             data=1 a0           opener=('a8', 38)   exact
+g= 438 c1=24 L= 1029 A+Ebar->Ebar.A             data=1 a0           opener=None         DIFF
+g= 438 c1=24 L= 1071 A+Ebar->Ebar.A             data=1 a0           opener=('a8', 38)   exact
+g= 438 c1=24 L= 1113 A+Ebar->Ebar.A             data=1 a0           opener=None         DIFF
+g= 438 c1=24 L= 1155 A+Ebar->Ebar.A             data=1 a0           opener=None         exact
+g= 438 c1=24 L= 1197 A+Ebar->Ebar.A             data=1 a0           opener=None         DIFF
+g= 438 c1=24 L= 1239 A+Ebar->Ebar.A             data=1 a0           opener=None         DIFF
+g= 438 c1=24 L= 1281 A+Ebar->Ebar.A             data=1 a0           opener=None         DIFF
+g= 438 c1=38 L=  903 D1+Ebar->Bbar              data=0              opener=('a7', 38)   exact  GOOD
+g= 438 c1=38 L=  945 D1+Ebar->B.Bbar.A          data=2 c1*,a8       opener=('a9', 38)   exact  GOOD
+g= 438 c1=38 L=  987 D1+Ebar->Bbar              data=0              opener=('a7', 38)   exact  GOOD
+g= 438 c1=38 L= 1029 D1+Ebar->F.C2              data=0              opener=None         DIFF
+g= 438 c1=38 L= 1071 D1+Ebar->B~w4#17           data=0              opener=('a7', 38)   exact  GOOD
+g= 438 c1=38 L= 1113 D1+Ebar->F.C2              data=0              opener=None         DIFF
+g= 438 c1=38 L= 1155 D1+Ebar->A~w4#5            data=0              opener=None         exact
+g= 438 c1=38 L= 1197 D1+Ebar->A~w4#5            data=0              opener=None         DIFF
+g= 438 c1=38 L= 1239 D1+Ebar->F.C2              data=0              opener=None         DIFF
+g= 438 c1=38 L= 1281 D1+Ebar->A~w4#15           data=0              opener=None         DIFF
+g= 438 c1=52 L=  903 D1+Ebar->A~w4#5            data=0              opener=None         DIFF
+g= 438 c1=52 L=  945 D1+Ebar->F.C2              data=0              opener=None         DIFF
+g= 438 c1=52 L=  987 D1+Ebar->A~w4#15           data=0              opener=None         exact
+g= 438 c1=52 L= 1029 D1+Ebar->Bbar              data=0              opener=('a7', 52)   exact  GOOD
+g= 438 c1=52 L= 1071 D1+Ebar->B.Bbar.A          data=2 c1*,a8       opener=('a9', 52)   exact  GOOD
+g= 438 c1=52 L= 1113 D1+Ebar->Bbar              data=0              opener=('a7', 52)   exact  GOOD
+g= 438 c1=52 L= 1155 D1+Ebar->F.C2              data=0              opener=None         DIFF
+g= 438 c1=52 L= 1197 D1+Ebar->B~w4#17           data=0              opener=('a7', 52)   exact  GOOD
+g= 438 c1=52 L= 1239 D1+Ebar->F.C2              data=0              opener=None         DIFF
+g= 438 c1=52 L= 1281 D1+Ebar->A~w4#5            data=0              opener=None         exact
+g= 438 c1=66 L=  903 A+Ebar->Ebar.A             data=2 a0,a1        opener=('a9', 38)   exact
+g= 438 c1=66 L=  945 A+Ebar->Ebar.A             data=2 a0,a1        opener=None         DIFF
+g= 438 c1=66 L=  987 A+Ebar->Ebar.A             data=2 a0,a1        opener=('a9', 38)   exact
+g= 438 c1=66 L= 1029 A+Ebar->Ebar.A             data=2 a0,a1        opener=None         DIFF
+g= 438 c1=66 L= 1071 A+Ebar->Ebar.A             data=2 a0,a1        opener=None         DIFF
+g= 438 c1=66 L= 1113 A+Ebar->Ebar.A             data=2 a0,a1        opener=None         DIFF
+g= 438 c1=66 L= 1155 A+Ebar->Ebar.A             data=2 a0,a1        opener=None         DIFF
+g= 438 c1=66 L= 1197 A+Ebar->Ebar.A             data=2 a0,a1        opener=None         DIFF
+g= 438 c1=66 L= 1239 A+Ebar->Ebar.A             data=2 a0,a1        opener=('a9', 38)   exact
+g= 438 c1=66 L= 1281 A+Ebar->Ebar.A             data=4 a0,a1,c1*,a10 opener=('a11', 38)  exact
+g= 438 c1=80 L=  903 A+Ebar->Ebar.A             data=1 a0           opener=('a8', 38)   exact
+g= 438 c1=80 L=  945 A+Ebar->Ebar.A             data=3 a0,c1*,a9    opener=('a10', 38)  exact
+g= 438 c1=80 L=  987 A+Ebar->Ebar.A             data=1 a0           opener=('a8', 38)   exact
+g= 438 c1=80 L= 1029 A+Ebar->Ebar.A             data=1 a0           opener=None         DIFF
+g= 438 c1=80 L= 1071 A+Ebar->Ebar.A             data=1 a0           opener=('a8', 38)   exact
+g= 438 c1=80 L= 1113 A+Ebar->Ebar.A             data=1 a0           opener=None         DIFF
+g= 438 c1=80 L= 1155 A+Ebar->Ebar.A             data=1 a0           opener=None         exact
+g= 438 c1=80 L= 1197 A+Ebar->Ebar.A             data=1 a0           opener=None         DIFF
+g= 438 c1=80 L= 1239 A+Ebar->Ebar.A             data=1 a0           opener=None         DIFF
+g= 438 c1=80 L= 1281 A+Ebar->Ebar.A             data=1 a0           opener=None         DIFF
+g= 452 c1=10 L=  903 A+Ebar->Ebar.A             data=2 a0,c1*       opener=('a9', 52)   exact
+g= 452 c1=10 L=  945 A+Ebar->Ebar.A             data=17 a0,a8,a9,a10,a11,a12,a13,a14,a15,a16,a17,a18,a19,a20,a21,a22,a23 opener=None         exact
+g= 452 c1=10 L=  987 A+Ebar->Ebar.A             data=1 a0           opener=None         DIFF
+g= 452 c1=10 L= 1029 A+Ebar->Ebar.A             data=17 a0,a8,a9,a10,a11,a12,a13,a14,a15,a16,a17,a18,a19,a20,a21,a22,a23 opener=None         exact
+g= 452 c1=10 L= 1071 A+Ebar->Ebar.A             data=1 a0           opener=None         DIFF
+g= 452 c1=10 L= 1113 A+Ebar->Ebar.A             data=1 a0           opener=None         DIFF
+g= 452 c1=10 L= 1155 A+Ebar->Ebar.A             data=1 a0           opener=None         DIFF
+g= 452 c1=10 L= 1197 A+Ebar->Ebar.A             data=1 a0           opener=None         DIFF
+g= 452 c1=10 L= 1239 A+Ebar->Ebar.A             data=1 a0           opener=None         exact
+g= 452 c1=10 L= 1281 A+Ebar->Ebar.A             data=17 a0,a8,a9,a10,a11,a12,a13,a14,a15,a16,a17,a18,a19,a20,a21,a22,a23 opener=None         exact
+g= 452 c1=24 L=  903 A+Ebar->Ebar.A             data=24 a0,a1,a2,a3,a4,a5,a6,a7,a8,a9,a10,a11,a12,a13,a14,a15,a16,a17,a18,a19,a20,a21,a22,a23 opener=None         exact
+g= 452 c1=24 L=  945 A+Ebar->Ebar.A             data=24 a0,a1,a2,a3,a4,a5,a6,a7,a8,a9,a10,a11,a12,a13,a14,a15,a16,a17,a18,a19,a20,a21,a22,a23 opener=None         exact
+g= 452 c1=24 L=  987 A+Ebar->Ebar.A             data=24 a0,a1,a2,a3,a4,a5,a6,a7,a8,a9,a10,a11,a12,a13,a14,a15,a16,a17,a18,a19,a20,a21,a22,a23 opener=None         exact
+g= 452 c1=24 L= 1029 A+Ebar->Ebar.A             data=24 a0,a1,a2,a3,a4,a5,a6,a7,a8,a9,a10,a11,a12,a13,a14,a15,a16,a17,a18,a19,a20,a21,a22,a23 opener=None         exact
+g= 452 c1=24 L= 1071 A+Ebar->Ebar.A             data=24 a0,a1,a2,a3,a4,a5,a6,a7,a8,a9,a10,a11,a12,a13,a14,a15,a16,a17,a18,a19,a20,a21,a22,a23 opener=None         exact
+g= 452 c1=24 L= 1113 A+Ebar->Ebar.A             data=24 a0,a1,a2,a3,a4,a5,a6,a7,a8,a9,a10,a11,a12,a13,a14,a15,a16,a17,a18,a19,a20,a21,a22,a23 opener=None         exact
+g= 452 c1=24 L= 1155 A+Ebar->Ebar.A             data=24 a0,a1,a2,a3,a4,a5,a6,a7,a8,a9,a10,a11,a12,a13,a14,a15,a16,a17,a18,a19,a20,a21,a22,a23 opener=None         exact
+g= 452 c1=24 L= 1197 A+Ebar->Ebar.A             data=24 a0,a1,a2,a3,a4,a5,a6,a7,a8,a9,a10,a11,a12,a13,a14,a15,a16,a17,a18,a19,a20,a21,a22,a23 opener=None         exact
+g= 452 c1=24 L= 1239 A+Ebar->Ebar.A             data=24 a0,a1,a2,a3,a4,a5,a6,a7,a8,a9,a10,a11,a12,a13,a14,a15,a16,a17,a18,a19,a20,a21,a22,a23 opener=None         exact
+g= 452 c1=24 L= 1281 A+Ebar->Ebar.A             data=24 a0,a1,a2,a3,a4,a5,a6,a7,a8,a9,a10,a11,a12,a13,a14,a15,a16,a17,a18,a19,a20,a21,a22,a23 opener=None         exact
+g= 452 c1=38 L=  903 D1+Ebar->B.Bbar.A          data=1 c1*          opener=('a8', 52)   exact
+g= 452 c1=38 L=  945 D1+Ebar->Bbar              data=17 a7,a8,a9,a10,a11,a12,a13,a14,a15,a16,a17,a18,a19,a20,a21,a22,a23 opener=None         exact
+g= 452 c1=38 L=  987 D1+Ebar->F.C2              data=0              opener=None         DIFF
+g= 452 c1=38 L= 1029 D1+Ebar->B~w4#17           data=17 a7,a8,a9,a10,a11,a12,a13,a14,a15,a16,a17,a18,a19,a20,a21,a22,a23 opener=None         exact
+g= 452 c1=38 L= 1071 D1+Ebar->F.C2              data=0              opener=None         DIFF
+g= 452 c1=38 L= 1113 D1+Ebar->A~w4#5            data=0              opener=None         DIFF
+g= 452 c1=38 L= 1155 D1+Ebar->A~w4#5            data=0              opener=None         DIFF
+g= 452 c1=38 L= 1197 D1+Ebar->F.C2              data=0              opener=None         DIFF
+g= 452 c1=38 L= 1239 D1+Ebar->A~w4#15           data=0              opener=None         exact
+g= 452 c1=38 L= 1281 D1+Ebar->Bbar              data=17 a7,a8,a9,a10,a11,a12,a13,a14,a15,a16,a17,a18,a19,a20,a21,a22,a23 opener=None         exact
+g= 452 c1=52 L=  903 C3+Ebar->Bbar              data=0              opener=('a7', 38)   exact
+g= 452 c1=52 L=  945 C3+Ebar->C~w4#27           data=0              opener=None         exact
+g= 452 c1=52 L=  987 C2+Ebar->B~w10#22          data=0              opener=('a7', 38)   exact
+g= 452 c1=52 L= 1029 C2+Ebar->?w4.A             data=0              opener=None         DIFF
+g= 452 c1=52 L= 1071 C2+Ebar->Ebar.C2           data=0              opener=None         DIFF
+g= 452 c1=52 L= 1113 C2+Ebar->F.C1              data=0              opener=None         exact
+g= 452 c1=52 L= 1155 C2+Ebar->B~w10#22          data=0              opener=('a7', 38)   exact
+g= 452 c1=52 L= 1197 C2+Ebar->?w4.A             data=0              opener=None         DIFF
+g= 452 c1=52 L= 1239 C2+Ebar->Ebar.C2           data=0              opener=None         exact
+g= 452 c1=52 L= 1281 C2+Ebar->F.C1              data=0              opener=None         exact
+g= 452 c1=66 L=  903 A+Ebar->Ebar.A             data=24 a0,a1,a2,a3,a4,a5,a6,a7,a8,a9,a10,a11,a12,a13,a14,a15,a16,a17,a18,a19,a20,a21,a22,a23 opener=None         exact
+g= 452 c1=66 L=  945 A+Ebar->Ebar.A             data=24 a0,a1,a2,a3,a4,a5,a6,a7,a8,a9,a10,a11,a12,a13,a14,a15,a16,a17,a18,a19,a20,a21,a22,a23 opener=None         exact
+g= 452 c1=66 L=  987 A+Ebar->Ebar.A             data=24 a0,a1,a2,a3,a4,a5,a6,a7,a8,a9,a10,a11,a12,a13,a14,a15,a16,a17,a18,a19,a20,a21,a22,a23 opener=None         exact
+g= 452 c1=66 L= 1029 A+Ebar->Ebar.A             data=24 a0,a1,a2,a3,a4,a5,a6,a7,a8,a9,a10,a11,a12,a13,a14,a15,a16,a17,a18,a19,a20,a21,a22,a23 opener=None         exact
+g= 452 c1=66 L= 1071 A+Ebar->Ebar.A             data=24 a0,a1,a2,a3,a4,a5,a6,a7,a8,a9,a10,a11,a12,a13,a14,a15,a16,a17,a18,a19,a20,a21,a22,a23 opener=None         exact
+g= 452 c1=66 L= 1113 A+Ebar->Ebar.A             data=24 a0,a1,a2,a3,a4,a5,a6,a7,a8,a9,a10,a11,a12,a13,a14,a15,a16,a17,a18,a19,a20,a21,a22,a23 opener=None         exact
+g= 452 c1=66 L= 1155 A+Ebar->Ebar.A             data=24 a0,a1,a2,a3,a4,a5,a6,a7,a8,a9,a10,a11,a12,a13,a14,a15,a16,a17,a18,a19,a20,a21,a22,a23 opener=None         exact
+g= 452 c1=66 L= 1197 A+Ebar->Ebar.A             data=24 a0,a1,a2,a3,a4,a5,a6,a7,a8,a9,a10,a11,a12,a13,a14,a15,a16,a17,a18,a19,a20,a21,a22,a23 opener=None         exact
+g= 452 c1=66 L= 1239 A+Ebar->Ebar.A             data=24 a0,a1,a2,a3,a4,a5,a6,a7,a8,a9,a10,a11,a12,a13,a14,a15,a16,a17,a18,a19,a20,a21,a22,a23 opener=None         exact
+g= 452 c1=66 L= 1281 A+Ebar->Ebar.A             data=24 a0,a1,a2,a3,a4,a5,a6,a7,a8,a9,a10,a11,a12,a13,a14,a15,a16,a17,a18,a19,a20,a21,a22,a23 opener=None         exact
+g= 452 c1=80 L=  903 A+Ebar->Ebar.A             data=24 a0,a1,a2,a3,a4,a5,a6,a7,a8,a9,a10,a11,a12,a13,a14,a15,a16,a17,a18,a19,a20,a21,a22,a23 opener=None         exact
+g= 452 c1=80 L=  945 A+Ebar->Ebar.A             data=24 a0,a1,a2,a3,a4,a5,a6,a7,a8,a9,a10,a11,a12,a13,a14,a15,a16,a17,a18,a19,a20,a21,a22,a23 opener=None         exact
+g= 452 c1=80 L=  987 A+Ebar->Ebar.A             data=24 a0,a1,a2,a3,a4,a5,a6,a7,a8,a9,a10,a11,a12,a13,a14,a15,a16,a17,a18,a19,a20,a21,a22,a23 opener=None         exact
+g= 452 c1=80 L= 1029 A+Ebar->Ebar.A             data=24 a0,a1,a2,a3,a4,a5,a6,a7,a8,a9,a10,a11,a12,a13,a14,a15,a16,a17,a18,a19,a20,a21,a22,a23 opener=None         exact
+g= 452 c1=80 L= 1071 A+Ebar->Ebar.A             data=24 a0,a1,a2,a3,a4,a5,a6,a7,a8,a9,a10,a11,a12,a13,a14,a15,a16,a17,a18,a19,a20,a21,a22,a23 opener=None         exact
+g= 452 c1=80 L= 1113 A+Ebar->Ebar.A             data=24 a0,a1,a2,a3,a4,a5,a6,a7,a8,a9,a10,a11,a12,a13,a14,a15,a16,a17,a18,a19,a20,a21,a22,a23 opener=None         exact
+g= 452 c1=80 L= 1155 A+Ebar->Ebar.A             data=24 a0,a1,a2,a3,a4,a5,a6,a7,a8,a9,a10,a11,a12,a13,a14,a15,a16,a17,a18,a19,a20,a21,a22,a23 opener=None         exact
+g= 452 c1=80 L= 1197 A+Ebar->Ebar.A             data=24 a0,a1,a2,a3,a4,a5,a6,a7,a8,a9,a10,a11,a12,a13,a14,a15,a16,a17,a18,a19,a20,a21,a22,a23 opener=None         exact
+g= 452 c1=80 L= 1239 A+Ebar->Ebar.A             data=24 a0,a1,a2,a3,a4,a5,a6,a7,a8,a9,a10,a11,a12,a13,a14,a15,a16,a17,a18,a19,a20,a21,a22,a23 opener=None         exact
+g= 452 c1=80 L= 1281 A+Ebar->Ebar.A             data=24 a0,a1,a2,a3,a4,a5,a6,a7,a8,a9,a10,a11,a12,a13,a14,a15,a16,a17,a18,a19,a20,a21,a22,a23 opener=None         exact
+g= 466 c1=10 L=  903 A+Ebar->Ebar.A             data=24 a0,a1,a2,a3,a4,a5,a6,a7,a8,a9,a10,a11,a12,a13,a14,a15,a16,a17,a18,a19,a20,a21,a22,a23 opener=None         exact
+g= 466 c1=10 L=  945 A+Ebar->Ebar.A             data=24 a0,a1,a2,a3,a4,a5,a6,a7,a8,a9,a10,a11,a12,a13,a14,a15,a16,a17,a18,a19,a20,a21,a22,a23 opener=None         exact
+g= 466 c1=10 L=  987 A+Ebar->Ebar.A             data=24 a0,a1,a2,a3,a4,a5,a6,a7,a8,a9,a10,a11,a12,a13,a14,a15,a16,a17,a18,a19,a20,a21,a22,a23 opener=None         exact
+g= 466 c1=10 L= 1029 A+Ebar->Ebar.A             data=24 a0,a1,a2,a3,a4,a5,a6,a7,a8,a9,a10,a11,a12,a13,a14,a15,a16,a17,a18,a19,a20,a21,a22,a23 opener=None         exact
+g= 466 c1=10 L= 1071 A+Ebar->Ebar.A             data=24 a0,a1,a2,a3,a4,a5,a6,a7,a8,a9,a10,a11,a12,a13,a14,a15,a16,a17,a18,a19,a20,a21,a22,a23 opener=None         exact
+g= 466 c1=10 L= 1113 A+Ebar->Ebar.A             data=24 a0,a1,a2,a3,a4,a5,a6,a7,a8,a9,a10,a11,a12,a13,a14,a15,a16,a17,a18,a19,a20,a21,a22,a23 opener=None         exact
+g= 466 c1=10 L= 1155 A+Ebar->Ebar.A             data=24 a0,a1,a2,a3,a4,a5,a6,a7,a8,a9,a10,a11,a12,a13,a14,a15,a16,a17,a18,a19,a20,a21,a22,a23 opener=None         exact
+g= 466 c1=10 L= 1197 A+Ebar->Ebar.A             data=24 a0,a1,a2,a3,a4,a5,a6,a7,a8,a9,a10,a11,a12,a13,a14,a15,a16,a17,a18,a19,a20,a21,a22,a23 opener=None         exact
+g= 466 c1=10 L= 1239 A+Ebar->Ebar.A             data=24 a0,a1,a2,a3,a4,a5,a6,a7,a8,a9,a10,a11,a12,a13,a14,a15,a16,a17,a18,a19,a20,a21,a22,a23 opener=None         exact
+g= 466 c1=10 L= 1281 A+Ebar->Ebar.A             data=24 a0,a1,a2,a3,a4,a5,a6,a7,a8,a9,a10,a11,a12,a13,a14,a15,a16,a17,a18,a19,a20,a21,a22,a23 opener=None         exact
+g= 466 c1=24 L=  903 A+Ebar->Ebar.A             data=24 a0,a1,a2,a3,a4,a5,a6,a7,a8,a9,a10,a11,a12,a13,a14,a15,a16,a17,a18,a19,a20,a21,a22,a23 opener=None         exact
+g= 466 c1=24 L=  945 A+Ebar->Ebar.A             data=24 a0,a1,a2,a3,a4,a5,a6,a7,a8,a9,a10,a11,a12,a13,a14,a15,a16,a17,a18,a19,a20,a21,a22,a23 opener=None         exact
+g= 466 c1=24 L=  987 A+Ebar->Ebar.A             data=24 a0,a1,a2,a3,a4,a5,a6,a7,a8,a9,a10,a11,a12,a13,a14,a15,a16,a17,a18,a19,a20,a21,a22,a23 opener=None         exact
+g= 466 c1=24 L= 1029 A+Ebar->Ebar.A             data=24 a0,a1,a2,a3,a4,a5,a6,a7,a8,a9,a10,a11,a12,a13,a14,a15,a16,a17,a18,a19,a20,a21,a22,a23 opener=None         exact
+g= 466 c1=24 L= 1071 A+Ebar->Ebar.A             data=24 a0,a1,a2,a3,a4,a5,a6,a7,a8,a9,a10,a11,a12,a13,a14,a15,a16,a17,a18,a19,a20,a21,a22,a23 opener=None         exact
+g= 466 c1=24 L= 1113 A+Ebar->Ebar.A             data=24 a0,a1,a2,a3,a4,a5,a6,a7,a8,a9,a10,a11,a12,a13,a14,a15,a16,a17,a18,a19,a20,a21,a22,a23 opener=None         exact
+g= 466 c1=24 L= 1155 A+Ebar->Ebar.A             data=24 a0,a1,a2,a3,a4,a5,a6,a7,a8,a9,a10,a11,a12,a13,a14,a15,a16,a17,a18,a19,a20,a21,a22,a23 opener=None         exact
+g= 466 c1=24 L= 1197 A+Ebar->Ebar.A             data=24 a0,a1,a2,a3,a4,a5,a6,a7,a8,a9,a10,a11,a12,a13,a14,a15,a16,a17,a18,a19,a20,a21,a22,a23 opener=None         exact
+g= 466 c1=24 L= 1239 A+Ebar->Ebar.A             data=24 a0,a1,a2,a3,a4,a5,a6,a7,a8,a9,a10,a11,a12,a13,a14,a15,a16,a17,a18,a19,a20,a21,a22,a23 opener=None         exact
+g= 466 c1=24 L= 1281 A+Ebar->Ebar.A             data=24 a0,a1,a2,a3,a4,a5,a6,a7,a8,a9,a10,a11,a12,a13,a14,a15,a16,a17,a18,a19,a20,a21,a22,a23 opener=None         exact
+g= 466 c1=38 L=  903 D1+Ebar->A~w4#5            data=0              opener=None         exact
+g= 466 c1=38 L=  945 D1+Ebar->A~w4#5            data=0              opener=None         exact
+g= 466 c1=38 L=  987 D1+Ebar->F.C2              data=0              opener=None         DIFF
+g= 466 c1=38 L= 1029 D1+Ebar->A~w4#15           data=0              opener=None         exact
+g= 466 c1=38 L= 1071 D1+Ebar->Bbar              data=17 a7,a8,a9,a10,a11,a12,a13,a14,a15,a16,a17,a18,a19,a20,a21,a22,a23 opener=None         exact
+g= 466 c1=38 L= 1113 D1+Ebar->B.Bbar.A          data=17 c1*,a8,a9,a10,a11,a12,a13,a14,a15,a16,a17,a18,a19,a20,a21,a22,a23 opener=None         exact
+g= 466 c1=38 L= 1155 D1+Ebar->Bbar              data=17 a7,a8,a9,a10,a11,a12,a13,a14,a15,a16,a17,a18,a19,a20,a21,a22,a23 opener=None         exact
+g= 466 c1=38 L= 1197 D1+Ebar->F.C2              data=0              opener=None         DIFF
+g= 466 c1=38 L= 1239 D1+Ebar->B~w4#17           data=17 a7,a8,a9,a10,a11,a12,a13,a14,a15,a16,a17,a18,a19,a20,a21,a22,a23 opener=None         exact
+g= 466 c1=38 L= 1281 D1+Ebar->F.C2              data=0              opener=None         DIFF
+g= 466 c1=52 L=  903 C3+Ebar->B~w4#28           data=17 a7,a8,a9,a10,a11,a12,a13,a14,a15,a16,a17,a18,a19,a20,a21,a22,a23 opener=None         exact
+g= 466 c1=52 L=  945 C3+Ebar->F.C2              data=0              opener=None         exact
+g= 466 c1=52 L=  987 C3+Ebar->Bbar              data=17 a7,a8,a9,a10,a11,a12,a13,a14,a15,a16,a17,a18,a19,a20,a21,a22,a23 opener=None         DIFF
+g= 466 c1=52 L= 1029 C2+Ebar->F.C1              data=0              opener=None         DIFF
+g= 466 c1=52 L= 1071 C2+Ebar->B~w10#22          data=17 a7,a8,a9,a10,a11,a12,a13,a14,a15,a16,a17,a18,a19,a20,a21,a22,a23 opener=None         DIFF
+g= 466 c1=52 L= 1113 C2+Ebar->?w4.A             data=0              opener=None         DIFF
+g= 466 c1=52 L= 1155 C2+Ebar->Ebar.C2           data=0              opener=None         exact
+g= 466 c1=52 L= 1197 C2+Ebar->F.C1              data=0              opener=None         exact
+g= 466 c1=52 L= 1239 C2+Ebar->B~w10#22          data=17 a7,a8,a9,a10,a11,a12,a13,a14,a15,a16,a17,a18,a19,a20,a21,a22,a23 opener=None         exact
+g= 466 c1=52 L= 1281 C2+Ebar->?w4.A             data=0              opener=None         DIFF
+g= 466 c1=66 L=  903 A+Ebar->Ebar.A             data=17 a0,a8,a9,a10,a11,a12,a13,a14,a15,a16,a17,a18,a19,a20,a21,a22,a23 opener=None         DIFF
+g= 466 c1=66 L=  945 A+Ebar->Ebar.A             data=1 a0           opener=None         DIFF
+g= 466 c1=66 L=  987 A+Ebar->Ebar.A             data=17 a0,a8,a9,a10,a11,a12,a13,a14,a15,a16,a17,a18,a19,a20,a21,a22,a23 opener=None         DIFF
+g= 466 c1=66 L= 1029 A+Ebar->Ebar.A             data=1 a0           opener=None         DIFF
+g= 466 c1=66 L= 1071 A+Ebar->Ebar.A             data=1 a0           opener=None         exact
+g= 466 c1=66 L= 1113 A+Ebar->Ebar.A             data=1 a0           opener=None         exact
+g= 466 c1=66 L= 1155 A+Ebar->Ebar.A             data=17 a0,a8,a9,a10,a11,a12,a13,a14,a15,a16,a17,a18,a19,a20,a21,a22,a23 opener=None         exact
+g= 466 c1=66 L= 1197 A+Ebar->Ebar.A             data=1 a0           opener=None         DIFF
+g= 466 c1=66 L= 1239 A+Ebar->Ebar.A             data=1 a0           opener=None         exact
+g= 466 c1=66 L= 1281 A+Ebar->Ebar.A             data=1 a0           opener=None         exact
+g= 466 c1=80 L=  903 A+Ebar->Ebar.A             data=24 a0,a1,a2,a3,a4,a5,a6,a7,a8,a9,a10,a11,a12,a13,a14,a15,a16,a17,a18,a19,a20,a21,a22,a23 opener=None         exact
+g= 466 c1=80 L=  945 A+Ebar->Ebar.A             data=24 a0,a1,a2,a3,a4,a5,a6,a7,a8,a9,a10,a11,a12,a13,a14,a15,a16,a17,a18,a19,a20,a21,a22,a23 opener=None         exact
+g= 466 c1=80 L=  987 A+Ebar->Ebar.A             data=24 a0,a1,a2,a3,a4,a5,a6,a7,a8,a9,a10,a11,a12,a13,a14,a15,a16,a17,a18,a19,a20,a21,a22,a23 opener=None         exact
+g= 466 c1=80 L= 1029 A+Ebar->Ebar.A             data=24 a0,a1,a2,a3,a4,a5,a6,a7,a8,a9,a10,a11,a12,a13,a14,a15,a16,a17,a18,a19,a20,a21,a22,a23 opener=None         exact
+g= 466 c1=80 L= 1071 A+Ebar->Ebar.A             data=24 a0,a1,a2,a3,a4,a5,a6,a7,a8,a9,a10,a11,a12,a13,a14,a15,a16,a17,a18,a19,a20,a21,a22,a23 opener=None         exact
+g= 466 c1=80 L= 1113 A+Ebar->Ebar.A             data=24 a0,a1,a2,a3,a4,a5,a6,a7,a8,a9,a10,a11,a12,a13,a14,a15,a16,a17,a18,a19,a20,a21,a22,a23 opener=None         exact
+g= 466 c1=80 L= 1155 A+Ebar->Ebar.A             data=24 a0,a1,a2,a3,a4,a5,a6,a7,a8,a9,a10,a11,a12,a13,a14,a15,a16,a17,a18,a19,a20,a21,a22,a23 opener=None         exact
+g= 466 c1=80 L= 1197 A+Ebar->Ebar.A             data=24 a0,a1,a2,a3,a4,a5,a6,a7,a8,a9,a10,a11,a12,a13,a14,a15,a16,a17,a18,a19,a20,a21,a22,a23 opener=None         exact
+g= 466 c1=80 L= 1239 A+Ebar->Ebar.A             data=24 a0,a1,a2,a3,a4,a5,a6,a7,a8,a9,a10,a11,a12,a13,a14,a15,a16,a17,a18,a19,a20,a21,a22,a23 opener=None         exact
+g= 466 c1=80 L= 1281 A+Ebar->Ebar.A             data=24 a0,a1,a2,a3,a4,a5,a6,a7,a8,a9,a10,a11,a12,a13,a14,a15,a16,a17,a18,a19,a20,a21,a22,a23 opener=None         exact
+g= 480 c1=10 L=  903 A+Ebar->Ebar.A             data=24 a0,a1,a2,a3,a4,a5,a6,a7,a8,a9,a10,a11,a12,a13,a14,a15,a16,a17,a18,a19,a20,a21,a22,a23 opener=None         exact
+g= 480 c1=10 L=  945 A+Ebar->Ebar.A             data=24 a0,a1,a2,a3,a4,a5,a6,a7,a8,a9,a10,a11,a12,a13,a14,a15,a16,a17,a18,a19,a20,a21,a22,a23 opener=None         exact
+g= 480 c1=10 L=  987 A+Ebar->Ebar.A             data=24 a0,a1,a2,a3,a4,a5,a6,a7,a8,a9,a10,a11,a12,a13,a14,a15,a16,a17,a18,a19,a20,a21,a22,a23 opener=None         exact
+g= 480 c1=10 L= 1029 A+Ebar->Ebar.A             data=24 a0,a1,a2,a3,a4,a5,a6,a7,a8,a9,a10,a11,a12,a13,a14,a15,a16,a17,a18,a19,a20,a21,a22,a23 opener=None         exact
+g= 480 c1=10 L= 1071 A+Ebar->Ebar.A             data=24 a0,a1,a2,a3,a4,a5,a6,a7,a8,a9,a10,a11,a12,a13,a14,a15,a16,a17,a18,a19,a20,a21,a22,a23 opener=None         exact
+g= 480 c1=10 L= 1113 A+Ebar->Ebar.A             data=24 a0,a1,a2,a3,a4,a5,a6,a7,a8,a9,a10,a11,a12,a13,a14,a15,a16,a17,a18,a19,a20,a21,a22,a23 opener=None         exact
+g= 480 c1=10 L= 1155 A+Ebar->Ebar.A             data=24 a0,a1,a2,a3,a4,a5,a6,a7,a8,a9,a10,a11,a12,a13,a14,a15,a16,a17,a18,a19,a20,a21,a22,a23 opener=None         exact
+g= 480 c1=10 L= 1197 A+Ebar->Ebar.A             data=24 a0,a1,a2,a3,a4,a5,a6,a7,a8,a9,a10,a11,a12,a13,a14,a15,a16,a17,a18,a19,a20,a21,a22,a23 opener=None         exact
+g= 480 c1=10 L= 1239 A+Ebar->Ebar.A             data=24 a0,a1,a2,a3,a4,a5,a6,a7,a8,a9,a10,a11,a12,a13,a14,a15,a16,a17,a18,a19,a20,a21,a22,a23 opener=None         exact
+g= 480 c1=10 L= 1281 A+Ebar->Ebar.A             data=24 a0,a1,a2,a3,a4,a5,a6,a7,a8,a9,a10,a11,a12,a13,a14,a15,a16,a17,a18,a19,a20,a21,a22,a23 opener=None         exact
+g= 480 c1=24 L=  903 A+Ebar->Ebar.A             data=24 a0,a1,a2,a3,a4,a5,a6,a7,a8,a9,a10,a11,a12,a13,a14,a15,a16,a17,a18,a19,a20,a21,a22,a23 opener=None         exact
+g= 480 c1=24 L=  945 A+Ebar->Ebar.A             data=24 a0,a1,a2,a3,a4,a5,a6,a7,a8,a9,a10,a11,a12,a13,a14,a15,a16,a17,a18,a19,a20,a21,a22,a23 opener=None         exact
+g= 480 c1=24 L=  987 A+Ebar->Ebar.A             data=24 a0,a1,a2,a3,a4,a5,a6,a7,a8,a9,a10,a11,a12,a13,a14,a15,a16,a17,a18,a19,a20,a21,a22,a23 opener=None         exact
+g= 480 c1=24 L= 1029 A+Ebar->Ebar.A             data=24 a0,a1,a2,a3,a4,a5,a6,a7,a8,a9,a10,a11,a12,a13,a14,a15,a16,a17,a18,a19,a20,a21,a22,a23 opener=None         exact
+g= 480 c1=24 L= 1071 A+Ebar->Ebar.A             data=24 a0,a1,a2,a3,a4,a5,a6,a7,a8,a9,a10,a11,a12,a13,a14,a15,a16,a17,a18,a19,a20,a21,a22,a23 opener=None         exact
+g= 480 c1=24 L= 1113 A+Ebar->Ebar.A             data=24 a0,a1,a2,a3,a4,a5,a6,a7,a8,a9,a10,a11,a12,a13,a14,a15,a16,a17,a18,a19,a20,a21,a22,a23 opener=None         exact
+g= 480 c1=24 L= 1155 A+Ebar->Ebar.A             data=24 a0,a1,a2,a3,a4,a5,a6,a7,a8,a9,a10,a11,a12,a13,a14,a15,a16,a17,a18,a19,a20,a21,a22,a23 opener=None         exact
+g= 480 c1=24 L= 1197 A+Ebar->Ebar.A             data=24 a0,a1,a2,a3,a4,a5,a6,a7,a8,a9,a10,a11,a12,a13,a14,a15,a16,a17,a18,a19,a20,a21,a22,a23 opener=None         exact
+g= 480 c1=24 L= 1239 A+Ebar->Ebar.A             data=24 a0,a1,a2,a3,a4,a5,a6,a7,a8,a9,a10,a11,a12,a13,a14,a15,a16,a17,a18,a19,a20,a21,a22,a23 opener=None         exact
+g= 480 c1=24 L= 1281 A+Ebar->Ebar.A             data=24 a0,a1,a2,a3,a4,a5,a6,a7,a8,a9,a10,a11,a12,a13,a14,a15,a16,a17,a18,a19,a20,a21,a22,a23 opener=None         exact
+g= 480 c1=38 L=  903 D1+Ebar->Bbar              data=17 a7,a8,a9,a10,a11,a12,a13,a14,a15,a16,a17,a18,a19,a20,a21,a22,a23 opener=None         exact
+g= 480 c1=38 L=  945 D1+Ebar->B.Bbar.A          data=17 c1*,a8,a9,a10,a11,a12,a13,a14,a15,a16,a17,a18,a19,a20,a21,a22,a23 opener=None         exact
+g= 480 c1=38 L=  987 D1+Ebar->Bbar              data=17 a7,a8,a9,a10,a11,a12,a13,a14,a15,a16,a17,a18,a19,a20,a21,a22,a23 opener=None         exact
+g= 480 c1=38 L= 1029 D1+Ebar->F.C2              data=0              opener=None         DIFF
+g= 480 c1=38 L= 1071 D1+Ebar->B~w4#17           data=17 a7,a8,a9,a10,a11,a12,a13,a14,a15,a16,a17,a18,a19,a20,a21,a22,a23 opener=None         exact
+g= 480 c1=38 L= 1113 D1+Ebar->F.C2              data=0              opener=None         DIFF
+g= 480 c1=38 L= 1155 D1+Ebar->A~w4#5            data=0              opener=None         DIFF
+g= 480 c1=38 L= 1197 D1+Ebar->A~w4#5            data=0              opener=None         DIFF
+g= 480 c1=38 L= 1239 D1+Ebar->F.C2              data=0              opener=None         DIFF
+g= 480 c1=38 L= 1281 D1+Ebar->A~w4#15           data=0              opener=None         exact
+g= 480 c1=52 L=  903 D1+Ebar->A~w4#5            data=0              opener=None         DIFF
+g= 480 c1=52 L=  945 D1+Ebar->F.C2              data=0              opener=None         DIFF
+g= 480 c1=52 L=  987 D1+Ebar->A~w4#15           data=0              opener=None         exact
+g= 480 c1=52 L= 1029 D1+Ebar->Bbar              data=17 a7,a8,a9,a10,a11,a12,a13,a14,a15,a16,a17,a18,a19,a20,a21,a22,a23 opener=None         exact
+g= 480 c1=52 L= 1071 D1+Ebar->B.Bbar.A          data=17 c1*,a8,a9,a10,a11,a12,a13,a14,a15,a16,a17,a18,a19,a20,a21,a22,a23 opener=None         exact
+g= 480 c1=52 L= 1113 D1+Ebar->Bbar              data=17 a7,a8,a9,a10,a11,a12,a13,a14,a15,a16,a17,a18,a19,a20,a21,a22,a23 opener=None         exact
+g= 480 c1=52 L= 1155 D1+Ebar->F.C2              data=0              opener=None         exact
+g= 480 c1=52 L= 1197 D1+Ebar->B~w4#17           data=17 a7,a8,a9,a10,a11,a12,a13,a14,a15,a16,a17,a18,a19,a20,a21,a22,a23 opener=None         exact
+g= 480 c1=52 L= 1239 D1+Ebar->F.C2              data=0              opener=None         DIFF
+g= 480 c1=52 L= 1281 D1+Ebar->A~w4#5            data=0              opener=None         exact
+g= 480 c1=66 L=  903 A+Ebar->Ebar.A             data=17 a0,a8,a9,a10,a11,a12,a13,a14,a15,a16,a17,a18,a19,a20,a21,a22,a23 opener=None         exact
+g= 480 c1=66 L=  945 A+Ebar->Ebar.A             data=1 a0           opener=None         DIFF
+g= 480 c1=66 L=  987 A+Ebar->Ebar.A             data=17 a0,a8,a9,a10,a11,a12,a13,a14,a15,a16,a17,a18,a19,a20,a21,a22,a23 opener=None         exact
+g= 480 c1=66 L= 1029 A+Ebar->Ebar.A             data=1 a0           opener=None         DIFF
+g= 480 c1=66 L= 1071 A+Ebar->Ebar.A             data=1 a0           opener=None         DIFF
+g= 480 c1=66 L= 1113 A+Ebar->Ebar.A             data=1 a0           opener=None         DIFF
+g= 480 c1=66 L= 1155 A+Ebar->Ebar.A             data=1 a0           opener=None         DIFF
+g= 480 c1=66 L= 1197 A+Ebar->Ebar.A             data=1 a0           opener=None         exact
+g= 480 c1=66 L= 1239 A+Ebar->Ebar.A             data=17 a0,a8,a9,a10,a11,a12,a13,a14,a15,a16,a17,a18,a19,a20,a21,a22,a23 opener=None         exact
+g= 480 c1=66 L= 1281 A+Ebar->Ebar.A             data=17 a0,c1*,a9,a10,a11,a12,a13,a14,a15,a16,a17,a18,a19,a20,a21,a22,a23 opener=None         exact
+g= 480 c1=80 L=  903 A+Ebar->Ebar.A             data=24 a0,a1,a2,a3,a4,a5,a6,a7,a8,a9,a10,a11,a12,a13,a14,a15,a16,a17,a18,a19,a20,a21,a22,a23 opener=None         exact
+g= 480 c1=80 L=  945 A+Ebar->Ebar.A             data=24 a0,a1,a2,a3,a4,a5,a6,a7,a8,a9,a10,a11,a12,a13,a14,a15,a16,a17,a18,a19,a20,a21,a22,a23 opener=None         exact
+g= 480 c1=80 L=  987 A+Ebar->Ebar.A             data=24 a0,a1,a2,a3,a4,a5,a6,a7,a8,a9,a10,a11,a12,a13,a14,a15,a16,a17,a18,a19,a20,a21,a22,a23 opener=None         exact
+g= 480 c1=80 L= 1029 A+Ebar->Ebar.A             data=24 a0,a1,a2,a3,a4,a5,a6,a7,a8,a9,a10,a11,a12,a13,a14,a15,a16,a17,a18,a19,a20,a21,a22,a23 opener=None         exact
+g= 480 c1=80 L= 1071 A+Ebar->Ebar.A             data=24 a0,a1,a2,a3,a4,a5,a6,a7,a8,a9,a10,a11,a12,a13,a14,a15,a16,a17,a18,a19,a20,a21,a22,a23 opener=None         exact
+g= 480 c1=80 L= 1113 A+Ebar->Ebar.A             data=24 a0,a1,a2,a3,a4,a5,a6,a7,a8,a9,a10,a11,a12,a13,a14,a15,a16,a17,a18,a19,a20,a21,a22,a23 opener=None         exact
+g= 480 c1=80 L= 1155 A+Ebar->Ebar.A             data=24 a0,a1,a2,a3,a4,a5,a6,a7,a8,a9,a10,a11,a12,a13,a14,a15,a16,a17,a18,a19,a20,a21,a22,a23 opener=None         exact
+g= 480 c1=80 L= 1197 A+Ebar->Ebar.A             data=24 a0,a1,a2,a3,a4,a5,a6,a7,a8,a9,a10,a11,a12,a13,a14,a15,a16,a17,a18,a19,a20,a21,a22,a23 opener=None         exact
+g= 480 c1=80 L= 1239 A+Ebar->Ebar.A             data=24 a0,a1,a2,a3,a4,a5,a6,a7,a8,a9,a10,a11,a12,a13,a14,a15,a16,a17,a18,a19,a20,a21,a22,a23 opener=None         exact
+g= 480 c1=80 L= 1281 A+Ebar->Ebar.A             data=24 a0,a1,a2,a3,a4,a5,a6,a7,a8,a9,a10,a11,a12,a13,a14,a15,a16,a17,a18,a19,a20,a21,a22,a23 opener=None         exact
+g= 494 c1=10 L=  903 A+Ebar->Ebar.A             data=24 a0,a1,a2,a3,a4,a5,a6,a7,a8,a9,a10,a11,a12,a13,a14,a15,a16,a17,a18,a19,a20,a21,a22,a23 opener=None         exact
+g= 494 c1=10 L=  945 A+Ebar->Ebar.A             data=24 a0,a1,a2,a3,a4,a5,a6,a7,a8,a9,a10,a11,a12,a13,a14,a15,a16,a17,a18,a19,a20,a21,a22,a23 opener=None         exact
+g= 494 c1=10 L=  987 A+Ebar->Ebar.A             data=24 a0,a1,a2,a3,a4,a5,a6,a7,a8,a9,a10,a11,a12,a13,a14,a15,a16,a17,a18,a19,a20,a21,a22,a23 opener=None         exact
+g= 494 c1=10 L= 1029 A+Ebar->Ebar.A             data=24 a0,a1,a2,a3,a4,a5,a6,a7,a8,a9,a10,a11,a12,a13,a14,a15,a16,a17,a18,a19,a20,a21,a22,a23 opener=None         exact
+g= 494 c1=10 L= 1071 A+Ebar->Ebar.A             data=24 a0,a1,a2,a3,a4,a5,a6,a7,a8,a9,a10,a11,a12,a13,a14,a15,a16,a17,a18,a19,a20,a21,a22,a23 opener=None         exact
+g= 494 c1=10 L= 1113 A+Ebar->Ebar.A             data=24 a0,a1,a2,a3,a4,a5,a6,a7,a8,a9,a10,a11,a12,a13,a14,a15,a16,a17,a18,a19,a20,a21,a22,a23 opener=None         exact
+g= 494 c1=10 L= 1155 A+Ebar->Ebar.A             data=24 a0,a1,a2,a3,a4,a5,a6,a7,a8,a9,a10,a11,a12,a13,a14,a15,a16,a17,a18,a19,a20,a21,a22,a23 opener=None         exact
+g= 494 c1=10 L= 1197 A+Ebar->Ebar.A             data=24 a0,a1,a2,a3,a4,a5,a6,a7,a8,a9,a10,a11,a12,a13,a14,a15,a16,a17,a18,a19,a20,a21,a22,a23 opener=None         exact
+g= 494 c1=10 L= 1239 A+Ebar->Ebar.A             data=24 a0,a1,a2,a3,a4,a5,a6,a7,a8,a9,a10,a11,a12,a13,a14,a15,a16,a17,a18,a19,a20,a21,a22,a23 opener=None         exact
+g= 494 c1=10 L= 1281 A+Ebar->Ebar.A             data=24 a0,a1,a2,a3,a4,a5,a6,a7,a8,a9,a10,a11,a12,a13,a14,a15,a16,a17,a18,a19,a20,a21,a22,a23 opener=None         exact
+g= 494 c1=24 L=  903 A+Ebar->Ebar.A             data=24 a0,a1,a2,a3,a4,a5,a6,a7,a8,a9,a10,a11,a12,a13,a14,a15,a16,a17,a18,a19,a20,a21,a22,a23 opener=None         exact
+g= 494 c1=24 L=  945 A+Ebar->Ebar.A             data=24 a0,a1,a2,a3,a4,a5,a6,a7,a8,a9,a10,a11,a12,a13,a14,a15,a16,a17,a18,a19,a20,a21,a22,a23 opener=None         exact
+g= 494 c1=24 L=  987 A+Ebar->Ebar.A             data=24 a0,a1,a2,a3,a4,a5,a6,a7,a8,a9,a10,a11,a12,a13,a14,a15,a16,a17,a18,a19,a20,a21,a22,a23 opener=None         exact
+g= 494 c1=24 L= 1029 A+Ebar->Ebar.A             data=24 a0,a1,a2,a3,a4,a5,a6,a7,a8,a9,a10,a11,a12,a13,a14,a15,a16,a17,a18,a19,a20,a21,a22,a23 opener=None         exact
+g= 494 c1=24 L= 1071 A+Ebar->Ebar.A             data=24 a0,a1,a2,a3,a4,a5,a6,a7,a8,a9,a10,a11,a12,a13,a14,a15,a16,a17,a18,a19,a20,a21,a22,a23 opener=None         exact
+g= 494 c1=24 L= 1113 A+Ebar->Ebar.A             data=24 a0,a1,a2,a3,a4,a5,a6,a7,a8,a9,a10,a11,a12,a13,a14,a15,a16,a17,a18,a19,a20,a21,a22,a23 opener=None         exact
+g= 494 c1=24 L= 1155 A+Ebar->Ebar.A             data=24 a0,a1,a2,a3,a4,a5,a6,a7,a8,a9,a10,a11,a12,a13,a14,a15,a16,a17,a18,a19,a20,a21,a22,a23 opener=None         exact
+g= 494 c1=24 L= 1197 A+Ebar->Ebar.A             data=24 a0,a1,a2,a3,a4,a5,a6,a7,a8,a9,a10,a11,a12,a13,a14,a15,a16,a17,a18,a19,a20,a21,a22,a23 opener=None         exact
+g= 494 c1=24 L= 1239 A+Ebar->Ebar.A             data=24 a0,a1,a2,a3,a4,a5,a6,a7,a8,a9,a10,a11,a12,a13,a14,a15,a16,a17,a18,a19,a20,a21,a22,a23 opener=None         exact
+g= 494 c1=24 L= 1281 A+Ebar->Ebar.A             data=24 a0,a1,a2,a3,a4,a5,a6,a7,a8,a9,a10,a11,a12,a13,a14,a15,a16,a17,a18,a19,a20,a21,a22,a23 opener=None         exact
+g= 494 c1=38 L=  903 D1+Ebar->B.Bbar.A          data=1 c1*          opener=('a8', 52)   exact
+g= 494 c1=38 L=  945 D1+Ebar->Bbar              data=17 a7,a8,a9,a10,a11,a12,a13,a14,a15,a16,a17,a18,a19,a20,a21,a22,a23 opener=None         exact
+g= 494 c1=38 L=  987 D1+Ebar->F.C2              data=0              opener=None         exact
+g= 494 c1=38 L= 1029 D1+Ebar->B~w4#17           data=17 a7,a8,a9,a10,a11,a12,a13,a14,a15,a16,a17,a18,a19,a20,a21,a22,a23 opener=None         exact
+g= 494 c1=38 L= 1071 D1+Ebar->F.C2              data=0              opener=None         DIFF
+g= 494 c1=38 L= 1113 D1+Ebar->A~w4#5            data=0              opener=None         exact
+g= 494 c1=38 L= 1155 D1+Ebar->A~w4#5            data=0              opener=None         DIFF
+g= 494 c1=38 L= 1197 D1+Ebar->F.C2              data=0              opener=None         DIFF
+g= 494 c1=38 L= 1239 D1+Ebar->A~w4#15           data=0              opener=None         exact
+g= 494 c1=38 L= 1281 D1+Ebar->Bbar              data=17 a7,a8,a9,a10,a11,a12,a13,a14,a15,a16,a17,a18,a19,a20,a21,a22,a23 opener=None         exact
+g= 494 c1=52 L=  903 C3+Ebar->Bbar              data=17 a7,a8,a9,a10,a11,a12,a13,a14,a15,a16,a17,a18,a19,a20,a21,a22,a23 opener=None         exact
+g= 494 c1=52 L=  945 C3+Ebar->C~w4#27           data=0              opener=None         exact
+g= 494 c1=52 L=  987 C3+Ebar->B~w4#28           data=17 a7,a8,a9,a10,a11,a12,a13,a14,a15,a16,a17,a18,a19,a20,a21,a22,a23 opener=None         exact
+g= 494 c1=52 L= 1029 C3+Ebar->F.C2              data=0              opener=None         DIFF
+g= 494 c1=52 L= 1071 C2+Ebar->Ebar.C2           data=0              opener=None         DIFF
+g= 494 c1=52 L= 1113 C2+Ebar->F.C1              data=0              opener=None         DIFF
+g= 494 c1=52 L= 1155 C2+Ebar->B~w10#22          data=17 a7,a8,a9,a10,a11,a12,a13,a14,a15,a16,a17,a18,a19,a20,a21,a22,a23 opener=None         DIFF
+g= 494 c1=52 L= 1197 C2+Ebar->?w4.A             data=0              opener=None         DIFF
+g= 494 c1=52 L= 1239 C2+Ebar->Ebar.C2           data=0              opener=None         exact
+g= 494 c1=52 L= 1281 C2+Ebar->F.C1              data=0              opener=None         exact
+g= 494 c1=66 L=  903 A+Ebar->Ebar.A             data=24 a0,a1,a2,a3,a4,a5,a6,a7,a8,a9,a10,a11,a12,a13,a14,a15,a16,a17,a18,a19,a20,a21,a22,a23 opener=None         exact
+g= 494 c1=66 L=  945 A+Ebar->Ebar.A             data=24 a0,a1,a2,a3,a4,a5,a6,a7,a8,a9,a10,a11,a12,a13,a14,a15,a16,a17,a18,a19,a20,a21,a22,a23 opener=None         exact
+g= 494 c1=66 L=  987 A+Ebar->Ebar.A             data=24 a0,a1,a2,a3,a4,a5,a6,a7,a8,a9,a10,a11,a12,a13,a14,a15,a16,a17,a18,a19,a20,a21,a22,a23 opener=None         exact
+g= 494 c1=66 L= 1029 A+Ebar->Ebar.A             data=24 a0,a1,a2,a3,a4,a5,a6,a7,a8,a9,a10,a11,a12,a13,a14,a15,a16,a17,a18,a19,a20,a21,a22,a23 opener=None         exact
+g= 494 c1=66 L= 1071 A+Ebar->Ebar.A             data=24 a0,a1,a2,a3,a4,a5,a6,a7,a8,a9,a10,a11,a12,a13,a14,a15,a16,a17,a18,a19,a20,a21,a22,a23 opener=None         exact
+g= 494 c1=66 L= 1113 A+Ebar->Ebar.A             data=24 a0,a1,a2,a3,a4,a5,a6,a7,a8,a9,a10,a11,a12,a13,a14,a15,a16,a17,a18,a19,a20,a21,a22,a23 opener=None         exact
+g= 494 c1=66 L= 1155 A+Ebar->Ebar.A             data=24 a0,a1,a2,a3,a4,a5,a6,a7,a8,a9,a10,a11,a12,a13,a14,a15,a16,a17,a18,a19,a20,a21,a22,a23 opener=None         exact
+g= 494 c1=66 L= 1197 A+Ebar->Ebar.A             data=24 a0,a1,a2,a3,a4,a5,a6,a7,a8,a9,a10,a11,a12,a13,a14,a15,a16,a17,a18,a19,a20,a21,a22,a23 opener=None         exact
+g= 494 c1=66 L= 1239 A+Ebar->Ebar.A             data=24 a0,a1,a2,a3,a4,a5,a6,a7,a8,a9,a10,a11,a12,a13,a14,a15,a16,a17,a18,a19,a20,a21,a22,a23 opener=None         exact
+g= 494 c1=66 L= 1281 A+Ebar->Ebar.A             data=24 a0,a1,a2,a3,a4,a5,a6,a7,a8,a9,a10,a11,a12,a13,a14,a15,a16,a17,a18,a19,a20,a21,a22,a23 opener=None         exact
+g= 494 c1=80 L=  903 A+Ebar->Ebar.A             data=24 a0,a1,a2,a3,a4,a5,a6,a7,a8,a9,a10,a11,a12,a13,a14,a15,a16,a17,a18,a19,a20,a21,a22,a23 opener=None         exact
+g= 494 c1=80 L=  945 A+Ebar->Ebar.A             data=24 a0,a1,a2,a3,a4,a5,a6,a7,a8,a9,a10,a11,a12,a13,a14,a15,a16,a17,a18,a19,a20,a21,a22,a23 opener=None         exact
+g= 494 c1=80 L=  987 A+Ebar->Ebar.A             data=24 a0,a1,a2,a3,a4,a5,a6,a7,a8,a9,a10,a11,a12,a13,a14,a15,a16,a17,a18,a19,a20,a21,a22,a23 opener=None         exact
+g= 494 c1=80 L= 1029 A+Ebar->Ebar.A             data=24 a0,a1,a2,a3,a4,a5,a6,a7,a8,a9,a10,a11,a12,a13,a14,a15,a16,a17,a18,a19,a20,a21,a22,a23 opener=None         exact
+g= 494 c1=80 L= 1071 A+Ebar->Ebar.A             data=24 a0,a1,a2,a3,a4,a5,a6,a7,a8,a9,a10,a11,a12,a13,a14,a15,a16,a17,a18,a19,a20,a21,a22,a23 opener=None         exact
+g= 494 c1=80 L= 1113 A+Ebar->Ebar.A             data=24 a0,a1,a2,a3,a4,a5,a6,a7,a8,a9,a10,a11,a12,a13,a14,a15,a16,a17,a18,a19,a20,a21,a22,a23 opener=None         exact
+g= 494 c1=80 L= 1155 A+Ebar->Ebar.A             data=24 a0,a1,a2,a3,a4,a5,a6,a7,a8,a9,a10,a11,a12,a13,a14,a15,a16,a17,a18,a19,a20,a21,a22,a23 opener=None         exact
+g= 494 c1=80 L= 1197 A+Ebar->Ebar.A             data=24 a0,a1,a2,a3,a4,a5,a6,a7,a8,a9,a10,a11,a12,a13,a14,a15,a16,a17,a18,a19,a20,a21,a22,a23 opener=None         exact
+g= 494 c1=80 L= 1239 A+Ebar->Ebar.A             data=24 a0,a1,a2,a3,a4,a5,a6,a7,a8,a9,a10,a11,a12,a13,a14,a15,a16,a17,a18,a19,a20,a21,a22,a23 opener=None         exact
+g= 494 c1=80 L= 1281 A+Ebar->Ebar.A             data=24 a0,a1,a2,a3,a4,a5,a6,a7,a8,a9,a10,a11,a12,a13,a14,a15,a16,a17,a18,a19,a20,a21,a22,a23 opener=None         exact
+g= 508 c1=10 L=  903 A+Ebar->Ebar.A             data=24 a0,a1,a2,a3,a4,a5,a6,a7,a8,a9,a10,a11,a12,a13,a14,a15,a16,a17,a18,a19,a20,a21,a22,a23 opener=None         exact
+g= 508 c1=10 L=  945 A+Ebar->Ebar.A             data=24 a0,a1,a2,a3,a4,a5,a6,a7,a8,a9,a10,a11,a12,a13,a14,a15,a16,a17,a18,a19,a20,a21,a22,a23 opener=None         exact
+g= 508 c1=10 L=  987 A+Ebar->Ebar.A             data=24 a0,a1,a2,a3,a4,a5,a6,a7,a8,a9,a10,a11,a12,a13,a14,a15,a16,a17,a18,a19,a20,a21,a22,a23 opener=None         exact
+g= 508 c1=10 L= 1029 A+Ebar->Ebar.A             data=24 a0,a1,a2,a3,a4,a5,a6,a7,a8,a9,a10,a11,a12,a13,a14,a15,a16,a17,a18,a19,a20,a21,a22,a23 opener=None         exact
+g= 508 c1=10 L= 1071 A+Ebar->Ebar.A             data=24 a0,a1,a2,a3,a4,a5,a6,a7,a8,a9,a10,a11,a12,a13,a14,a15,a16,a17,a18,a19,a20,a21,a22,a23 opener=None         exact
+g= 508 c1=10 L= 1113 A+Ebar->Ebar.A             data=24 a0,a1,a2,a3,a4,a5,a6,a7,a8,a9,a10,a11,a12,a13,a14,a15,a16,a17,a18,a19,a20,a21,a22,a23 opener=None         exact
+g= 508 c1=10 L= 1155 A+Ebar->Ebar.A             data=24 a0,a1,a2,a3,a4,a5,a6,a7,a8,a9,a10,a11,a12,a13,a14,a15,a16,a17,a18,a19,a20,a21,a22,a23 opener=None         exact
+g= 508 c1=10 L= 1197 A+Ebar->Ebar.A             data=24 a0,a1,a2,a3,a4,a5,a6,a7,a8,a9,a10,a11,a12,a13,a14,a15,a16,a17,a18,a19,a20,a21,a22,a23 opener=None         exact
+g= 508 c1=10 L= 1239 A+Ebar->Ebar.A             data=24 a0,a1,a2,a3,a4,a5,a6,a7,a8,a9,a10,a11,a12,a13,a14,a15,a16,a17,a18,a19,a20,a21,a22,a23 opener=None         exact
+g= 508 c1=10 L= 1281 A+Ebar->Ebar.A             data=24 a0,a1,a2,a3,a4,a5,a6,a7,a8,a9,a10,a11,a12,a13,a14,a15,a16,a17,a18,a19,a20,a21,a22,a23 opener=None         exact
+g= 508 c1=24 L=  903 A+Ebar->Ebar.A             data=17 a0,a8,a9,a10,a11,a12,a13,a14,a15,a16,a17,a18,a19,a20,a21,a22,a23 opener=None         exact
+g= 508 c1=24 L=  945 A+Ebar->Ebar.A             data=1 a0           opener=None         DIFF
+g= 508 c1=24 L=  987 A+Ebar->Ebar.A             data=17 a0,a8,a9,a10,a11,a12,a13,a14,a15,a16,a17,a18,a19,a20,a21,a22,a23 opener=None         exact
+g= 508 c1=24 L= 1029 A+Ebar->Ebar.A             data=1 a0           opener=None         DIFF
+g= 508 c1=24 L= 1071 A+Ebar->Ebar.A             data=17 a0,a8,a9,a10,a11,a12,a13,a14,a15,a16,a17,a18,a19,a20,a21,a22,a23 opener=None         exact
+g= 508 c1=24 L= 1113 A+Ebar->Ebar.A             data=1 a0           opener=None         DIFF
+g= 508 c1=24 L= 1155 A+Ebar->Ebar.A             data=1 a0           opener=None         DIFF
+g= 508 c1=24 L= 1197 A+Ebar->Ebar.A             data=1 a0           opener=None         exact
+g= 508 c1=24 L= 1239 A+Ebar->Ebar.A             data=17 a0,a8,a9,a10,a11,a12,a13,a14,a15,a16,a17,a18,a19,a20,a21,a22,a23 opener=None         exact
+g= 508 c1=24 L= 1281 A+Ebar->Ebar.A             data=1 a0           opener=None         DIFF
+g= 508 c1=38 L=  903 D1+Ebar->A~w4#5            data=0              opener=None         DIFF
+g= 508 c1=38 L=  945 D1+Ebar->A~w4#5            data=0              opener=None         exact
+g= 508 c1=38 L=  987 D1+Ebar->F.C2              data=0              opener=None         DIFF
+g= 508 c1=38 L= 1029 D1+Ebar->A~w4#15           data=0              opener=None         DIFF
+g= 508 c1=38 L= 1071 D1+Ebar->Bbar              data=0              opener=('a7', 52)   DIFF
+g= 508 c1=38 L= 1113 D1+Ebar->B.Bbar.A          data=2 c1*,a8       opener=('a9', 52)   exact
+g= 508 c1=38 L= 1155 D1+Ebar->Bbar              data=0              opener=('a7', 52)   DIFF
+g= 508 c1=38 L= 1197 D1+Ebar->F.C2              data=0              opener=None         DIFF
+g= 508 c1=38 L= 1239 D1+Ebar->B~w4#17           data=0              opener=('a7', 52)   DIFF
+g= 508 c1=38 L= 1281 D1+Ebar->F.C2              data=0              opener=None         DIFF
+g= 508 c1=52 L=  903 C3+Ebar->B~w4#28           data=17 a7,a8,a9,a10,a11,a12,a13,a14,a15,a16,a17,a18,a19,a20,a21,a22,a23 opener=None         exact
+g= 508 c1=52 L=  945 C3+Ebar->F.C2              data=0              opener=None         DIFF
+g= 508 c1=52 L=  987 C3+Ebar->Bbar              data=17 a7,a8,a9,a10,a11,a12,a13,a14,a15,a16,a17,a18,a19,a20,a21,a22,a23 opener=None         exact
+g= 508 c1=52 L= 1029 C3+Ebar->C~w4#27           data=0              opener=None         DIFF
+g= 508 c1=52 L= 1071 C3+Ebar->B~w4#28           data=17 a7,a8,a9,a10,a11,a12,a13,a14,a15,a16,a17,a18,a19,a20,a21,a22,a23 opener=None         exact
+g= 508 c1=52 L= 1113 C2+Ebar->?w4.A             data=0              opener=None         DIFF
+g= 508 c1=52 L= 1155 C2+Ebar->Ebar.C2           data=0              opener=None         DIFF
+g= 508 c1=52 L= 1197 C2+Ebar->F.C1              data=0              opener=None         exact
+g= 508 c1=52 L= 1239 C2+Ebar->B~w10#22          data=17 a7,a8,a9,a10,a11,a12,a13,a14,a15,a16,a17,a18,a19,a20,a21,a22,a23 opener=None         exact
+g= 508 c1=52 L= 1281 C2+Ebar->?w4.A             data=0              opener=None         DIFF
+g= 508 c1=66 L=  903 A+Ebar->Ebar.A             data=24 a0,a1,a2,a3,a4,a5,a6,a7,a8,a9,a10,a11,a12,a13,a14,a15,a16,a17,a18,a19,a20,a21,a22,a23 opener=None         exact
+g= 508 c1=66 L=  945 A+Ebar->Ebar.A             data=24 a0,a1,a2,a3,a4,a5,a6,a7,a8,a9,a10,a11,a12,a13,a14,a15,a16,a17,a18,a19,a20,a21,a22,a23 opener=None         exact
+g= 508 c1=66 L=  987 A+Ebar->Ebar.A             data=24 a0,a1,a2,a3,a4,a5,a6,a7,a8,a9,a10,a11,a12,a13,a14,a15,a16,a17,a18,a19,a20,a21,a22,a23 opener=None         exact
+g= 508 c1=66 L= 1029 A+Ebar->Ebar.A             data=24 a0,a1,a2,a3,a4,a5,a6,a7,a8,a9,a10,a11,a12,a13,a14,a15,a16,a17,a18,a19,a20,a21,a22,a23 opener=None         exact
+g= 508 c1=66 L= 1071 A+Ebar->Ebar.A             data=24 a0,a1,a2,a3,a4,a5,a6,a7,a8,a9,a10,a11,a12,a13,a14,a15,a16,a17,a18,a19,a20,a21,a22,a23 opener=None         exact
+g= 508 c1=66 L= 1113 A+Ebar->Ebar.A             data=24 a0,a1,a2,a3,a4,a5,a6,a7,a8,a9,a10,a11,a12,a13,a14,a15,a16,a17,a18,a19,a20,a21,a22,a23 opener=None         exact
+g= 508 c1=66 L= 1155 A+Ebar->Ebar.A             data=24 a0,a1,a2,a3,a4,a5,a6,a7,a8,a9,a10,a11,a12,a13,a14,a15,a16,a17,a18,a19,a20,a21,a22,a23 opener=None         exact
+g= 508 c1=66 L= 1197 A+Ebar->Ebar.A             data=24 a0,a1,a2,a3,a4,a5,a6,a7,a8,a9,a10,a11,a12,a13,a14,a15,a16,a17,a18,a19,a20,a21,a22,a23 opener=None         exact
+g= 508 c1=66 L= 1239 A+Ebar->Ebar.A             data=24 a0,a1,a2,a3,a4,a5,a6,a7,a8,a9,a10,a11,a12,a13,a14,a15,a16,a17,a18,a19,a20,a21,a22,a23 opener=None         exact
+g= 508 c1=66 L= 1281 A+Ebar->Ebar.A             data=24 a0,a1,a2,a3,a4,a5,a6,a7,a8,a9,a10,a11,a12,a13,a14,a15,a16,a17,a18,a19,a20,a21,a22,a23 opener=None         exact
+g= 508 c1=80 L=  903 A+Ebar->Ebar.A             data=17 a0,a8,a9,a10,a11,a12,a13,a14,a15,a16,a17,a18,a19,a20,a21,a22,a23 opener=None         exact
+g= 508 c1=80 L=  945 A+Ebar->Ebar.A             data=1 a0           opener=None         DIFF
+g= 508 c1=80 L=  987 A+Ebar->Ebar.A             data=17 a0,a8,a9,a10,a11,a12,a13,a14,a15,a16,a17,a18,a19,a20,a21,a22,a23 opener=None         exact
+g= 508 c1=80 L= 1029 A+Ebar->Ebar.A             data=1 a0           opener=None         DIFF
+g= 508 c1=80 L= 1071 A+Ebar->Ebar.A             data=17 a0,a8,a9,a10,a11,a12,a13,a14,a15,a16,a17,a18,a19,a20,a21,a22,a23 opener=None         exact
+g= 508 c1=80 L= 1113 A+Ebar->Ebar.A             data=1 a0           opener=None         DIFF
+g= 508 c1=80 L= 1155 A+Ebar->Ebar.A             data=1 a0           opener=None         DIFF
+g= 508 c1=80 L= 1197 A+Ebar->Ebar.A             data=1 a0           opener=None         exact
+g= 508 c1=80 L= 1239 A+Ebar->Ebar.A             data=17 a0,a8,a9,a10,a11,a12,a13,a14,a15,a16,a17,a18,a19,a20,a21,a22,a23 opener=None         exact
+g= 508 c1=80 L= 1281 A+Ebar->Ebar.A             data=1 a0           opener=None         DIFF
+g= 690 c1=10 L=  903 A+Ebar->Ebar.A             data=1 a0           opener=None         DIFF
+g= 690 c1=10 L=  945 A+Ebar->Ebar.A             data=1 a0           opener=None         DIFF
+g= 690 c1=10 L=  987 A+Ebar->Ebar.A             data=1 a0           opener=None         DIFF
+g= 690 c1=10 L= 1029 A+Ebar->Ebar.A             data=1 a0           opener=('a8', 52)   exact
+g= 690 c1=10 L= 1071 A+Ebar->Ebar.A             data=3 a0,c1*,a9    opener=('a10', 52)  exact
+g= 690 c1=10 L= 1113 A+Ebar->Ebar.A             data=1 a0           opener=('a8', 52)   exact
+g= 690 c1=10 L= 1155 A+Ebar->Ebar.A             data=1 a0           opener=None         DIFF
+g= 690 c1=10 L= 1197 A+Ebar->Ebar.A             data=1 a0           opener=('a8', 52)   exact
+g= 690 c1=10 L= 1239 A+Ebar->Ebar.A             data=1 a0           opener=None         DIFF
+g= 690 c1=10 L= 1281 A+Ebar->Ebar.A             data=1 a0           opener=None         exact
+g= 690 c1=24 L=  903 A+Ebar->Ebar.A             data=1 a0           opener=('a8', 38)   exact
+g= 690 c1=24 L=  945 A+Ebar->Ebar.A             data=3 a0,c1*,a9    opener=('a10', 38)  exact
+g= 690 c1=24 L=  987 A+Ebar->Ebar.A             data=1 a0           opener=('a8', 38)   exact
+g= 690 c1=24 L= 1029 A+Ebar->Ebar.A             data=1 a0           opener=None         DIFF
+g= 690 c1=24 L= 1071 A+Ebar->Ebar.A             data=1 a0           opener=('a8', 38)   exact
+g= 690 c1=24 L= 1113 A+Ebar->Ebar.A             data=1 a0           opener=None         DIFF
+g= 690 c1=24 L= 1155 A+Ebar->Ebar.A             data=1 a0           opener=None         exact
+g= 690 c1=24 L= 1197 A+Ebar->Ebar.A             data=1 a0           opener=None         exact
+g= 690 c1=24 L= 1239 A+Ebar->Ebar.A             data=1 a0           opener=None         DIFF
+g= 690 c1=24 L= 1281 A+Ebar->Ebar.A             data=1 a0           opener=None         DIFF
+g= 690 c1=38 L=  903 D1+Ebar->Bbar              data=0              opener=('a7', 38)   exact  GOOD
+g= 690 c1=38 L=  945 D1+Ebar->B.Bbar.A          data=2 c1*,a8       opener=('a9', 38)   exact  GOOD
+g= 690 c1=38 L=  987 D1+Ebar->Bbar              data=0              opener=('a7', 38)   exact  GOOD
+g= 690 c1=38 L= 1029 D1+Ebar->F.C2              data=0              opener=None         DIFF
+g= 690 c1=38 L= 1071 D1+Ebar->B~w4#17           data=0              opener=('a7', 38)   exact  GOOD
+g= 690 c1=38 L= 1113 D1+Ebar->F.C2              data=0              opener=None         DIFF
+g= 690 c1=38 L= 1155 D1+Ebar->A~w4#5            data=0              opener=None         exact
+g= 690 c1=38 L= 1197 D1+Ebar->A~w4#5            data=0              opener=None         DIFF
+g= 690 c1=38 L= 1239 D1+Ebar->F.C2              data=0              opener=None         DIFF
+g= 690 c1=38 L= 1281 D1+Ebar->A~w4#15           data=0              opener=None         DIFF
+g= 690 c1=52 L=  903 D1+Ebar->A~w4#5            data=0              opener=None         DIFF
+g= 690 c1=52 L=  945 D1+Ebar->F.C2              data=0              opener=None         DIFF
+g= 690 c1=52 L=  987 D1+Ebar->A~w4#15           data=0              opener=None         DIFF
+g= 690 c1=52 L= 1029 D1+Ebar->Bbar              data=0              opener=('a7', 52)   exact  GOOD
+g= 690 c1=52 L= 1071 D1+Ebar->B.Bbar.A          data=2 c1*,a8       opener=('a9', 52)   exact  GOOD
+g= 690 c1=52 L= 1113 D1+Ebar->Bbar              data=0              opener=('a7', 52)   exact  GOOD
+g= 690 c1=52 L= 1155 D1+Ebar->F.C2              data=0              opener=None         DIFF
+g= 690 c1=52 L= 1197 D1+Ebar->B~w4#17           data=0              opener=('a7', 52)   exact  GOOD
+g= 690 c1=52 L= 1239 D1+Ebar->F.C2              data=0              opener=None         DIFF
+g= 690 c1=52 L= 1281 D1+Ebar->A~w4#5            data=0              opener=None         exact
+g= 690 c1=66 L=  903 A+Ebar->Ebar.A             data=2 a0,a1        opener=('a9', 38)   exact
+g= 690 c1=66 L=  945 A+Ebar->Ebar.A             data=2 a0,a1        opener=None         DIFF
+g= 690 c1=66 L=  987 A+Ebar->Ebar.A             data=2 a0,a1        opener=('a9', 38)   exact
+g= 690 c1=66 L= 1029 A+Ebar->Ebar.A             data=2 a0,a1        opener=None         DIFF
+g= 690 c1=66 L= 1071 A+Ebar->Ebar.A             data=2 a0,a1        opener=None         exact
+g= 690 c1=66 L= 1113 A+Ebar->Ebar.A             data=2 a0,a1        opener=None         exact
+g= 690 c1=66 L= 1155 A+Ebar->Ebar.A             data=2 a0,a1        opener=None         DIFF
+g= 690 c1=66 L= 1197 A+Ebar->Ebar.A             data=2 a0,a1        opener=None         DIFF
+g= 690 c1=66 L= 1239 A+Ebar->Ebar.A             data=2 a0,a1        opener=('a9', 38)   exact
+g= 690 c1=66 L= 1281 A+Ebar->Ebar.A             data=4 a0,a1,c1*,a10 opener=('a11', 38)  exact
+g= 690 c1=80 L=  903 A+Ebar->Ebar.A             data=1 a0           opener=('a8', 38)   exact
+g= 690 c1=80 L=  945 A+Ebar->Ebar.A             data=3 a0,c1*,a9    opener=('a10', 38)  exact
+g= 690 c1=80 L=  987 A+Ebar->Ebar.A             data=1 a0           opener=('a8', 38)   exact
+g= 690 c1=80 L= 1029 A+Ebar->Ebar.A             data=1 a0           opener=None         DIFF
+g= 690 c1=80 L= 1071 A+Ebar->Ebar.A             data=1 a0           opener=('a8', 38)   exact
+g= 690 c1=80 L= 1113 A+Ebar->Ebar.A             data=1 a0           opener=None         DIFF
+g= 690 c1=80 L= 1155 A+Ebar->Ebar.A             data=1 a0           opener=None         exact
+g= 690 c1=80 L= 1197 A+Ebar->Ebar.A             data=1 a0           opener=None         exact
+g= 690 c1=80 L= 1239 A+Ebar->Ebar.A             data=1 a0           opener=None         DIFF
+g= 690 c1=80 L= 1281 A+Ebar->Ebar.A             data=1 a0           opener=None         DIFF
+g= 704 c1=10 L=  903 A+Ebar->Ebar.A             data=2 a0,c1*       opener=('a9', 52)   exact
+g= 704 c1=10 L=  945 A+Ebar->Ebar.A             data=17 a0,a8,a9,a10,a11,a12,a13,a14,a15,a16,a17,a18,a19,a20,a21,a22,a23 opener=None         exact
+g= 704 c1=10 L=  987 A+Ebar->Ebar.A             data=1 a0           opener=None         DIFF
+g= 704 c1=10 L= 1029 A+Ebar->Ebar.A             data=17 a0,a8,a9,a10,a11,a12,a13,a14,a15,a16,a17,a18,a19,a20,a21,a22,a23 opener=None         exact
+g= 704 c1=10 L= 1071 A+Ebar->Ebar.A             data=1 a0           opener=None         DIFF
+g= 704 c1=10 L= 1113 A+Ebar->Ebar.A             data=1 a0           opener=None         exact
+g= 704 c1=10 L= 1155 A+Ebar->Ebar.A             data=1 a0           opener=None         DIFF
+g= 704 c1=10 L= 1197 A+Ebar->Ebar.A             data=1 a0           opener=None         DIFF
+g= 704 c1=10 L= 1239 A+Ebar->Ebar.A             data=1 a0           opener=None         DIFF
+g= 704 c1=10 L= 1281 A+Ebar->Ebar.A             data=17 a0,a8,a9,a10,a11,a12,a13,a14,a15,a16,a17,a18,a19,a20,a21,a22,a23 opener=None         exact
+g= 704 c1=24 L=  903 A+Ebar->Ebar.A             data=24 a0,a1,a2,a3,a4,a5,a6,a7,a8,a9,a10,a11,a12,a13,a14,a15,a16,a17,a18,a19,a20,a21,a22,a23 opener=None         exact
+g= 704 c1=24 L=  945 A+Ebar->Ebar.A             data=24 a0,a1,a2,a3,a4,a5,a6,a7,a8,a9,a10,a11,a12,a13,a14,a15,a16,a17,a18,a19,a20,a21,a22,a23 opener=None         exact
+g= 704 c1=24 L=  987 A+Ebar->Ebar.A             data=24 a0,a1,a2,a3,a4,a5,a6,a7,a8,a9,a10,a11,a12,a13,a14,a15,a16,a17,a18,a19,a20,a21,a22,a23 opener=None         exact
+g= 704 c1=24 L= 1029 A+Ebar->Ebar.A             data=24 a0,a1,a2,a3,a4,a5,a6,a7,a8,a9,a10,a11,a12,a13,a14,a15,a16,a17,a18,a19,a20,a21,a22,a23 opener=None         exact
+g= 704 c1=24 L= 1071 A+Ebar->Ebar.A             data=24 a0,a1,a2,a3,a4,a5,a6,a7,a8,a9,a10,a11,a12,a13,a14,a15,a16,a17,a18,a19,a20,a21,a22,a23 opener=None         exact
+g= 704 c1=24 L= 1113 A+Ebar->Ebar.A             data=24 a0,a1,a2,a3,a4,a5,a6,a7,a8,a9,a10,a11,a12,a13,a14,a15,a16,a17,a18,a19,a20,a21,a22,a23 opener=None         exact
+g= 704 c1=24 L= 1155 A+Ebar->Ebar.A             data=24 a0,a1,a2,a3,a4,a5,a6,a7,a8,a9,a10,a11,a12,a13,a14,a15,a16,a17,a18,a19,a20,a21,a22,a23 opener=None         exact
+g= 704 c1=24 L= 1197 A+Ebar->Ebar.A             data=24 a0,a1,a2,a3,a4,a5,a6,a7,a8,a9,a10,a11,a12,a13,a14,a15,a16,a17,a18,a19,a20,a21,a22,a23 opener=None         exact
+g= 704 c1=24 L= 1239 A+Ebar->Ebar.A             data=24 a0,a1,a2,a3,a4,a5,a6,a7,a8,a9,a10,a11,a12,a13,a14,a15,a16,a17,a18,a19,a20,a21,a22,a23 opener=None         exact
+g= 704 c1=24 L= 1281 A+Ebar->Ebar.A             data=24 a0,a1,a2,a3,a4,a5,a6,a7,a8,a9,a10,a11,a12,a13,a14,a15,a16,a17,a18,a19,a20,a21,a22,a23 opener=None         exact
+g= 704 c1=38 L=  903 D1+Ebar->B.Bbar.A          data=1 c1*          opener=('a8', 52)   exact
+g= 704 c1=38 L=  945 D1+Ebar->Bbar              data=17 a7,a8,a9,a10,a11,a12,a13,a14,a15,a16,a17,a18,a19,a20,a21,a22,a23 opener=None         exact
+g= 704 c1=38 L=  987 D1+Ebar->F.C2              data=0              opener=None         DIFF
+g= 704 c1=38 L= 1029 D1+Ebar->B~w4#17           data=17 a7,a8,a9,a10,a11,a12,a13,a14,a15,a16,a17,a18,a19,a20,a21,a22,a23 opener=None         exact
+g= 704 c1=38 L= 1071 D1+Ebar->F.C2              data=0              opener=None         DIFF
+g= 704 c1=38 L= 1113 D1+Ebar->A~w4#5            data=0              opener=None         exact
+g= 704 c1=38 L= 1155 D1+Ebar->A~w4#5            data=0              opener=None         DIFF
+g= 704 c1=38 L= 1197 D1+Ebar->F.C2              data=0              opener=None         DIFF
+g= 704 c1=38 L= 1239 D1+Ebar->A~w4#15           data=0              opener=None         DIFF
+g= 704 c1=38 L= 1281 D1+Ebar->Bbar              data=17 a7,a8,a9,a10,a11,a12,a13,a14,a15,a16,a17,a18,a19,a20,a21,a22,a23 opener=None         exact
+g= 704 c1=52 L=  903 C3+Ebar->Bbar              data=0              opener=('a7', 38)   exact
+g= 704 c1=52 L=  945 C3+Ebar->C~w4#27           data=0              opener=None         exact
+g= 704 c1=52 L=  987 C3+Ebar->B~w4#28           data=0              opener=('a7', 38)   exact
+g= 704 c1=52 L= 1029 C3+Ebar->F.C2              data=0              opener=None         DIFF
+g= 704 c1=52 L= 1071 C3+Ebar->Bbar              data=0              opener=('a7', 38)   exact
+g= 704 c1=52 L= 1113 C3+Ebar->C~w4#27           data=0              opener=None         exact
+g= 704 c1=52 L= 1155 C3+Ebar->B~w4#28           data=0              opener=('a7', 38)   exact
+g= 704 c1=52 L= 1197 C3+Ebar->F.C2              data=0              opener=None         DIFF
+g= 704 c1=52 L= 1239 C3+Ebar->Bbar              data=0              opener=('a7', 38)   exact
+g= 704 c1=52 L= 1281 C3+Ebar->C~w4#27           data=0              opener=None         exact
+g= 704 c1=66 L=  903 A+Ebar->Ebar.A             data=24 a0,a1,a2,a3,a4,a5,a6,a7,a8,a9,a10,a11,a12,a13,a14,a15,a16,a17,a18,a19,a20,a21,a22,a23 opener=None         exact
+g= 704 c1=66 L=  945 A+Ebar->Ebar.A             data=24 a0,a1,a2,a3,a4,a5,a6,a7,a8,a9,a10,a11,a12,a13,a14,a15,a16,a17,a18,a19,a20,a21,a22,a23 opener=None         exact
+g= 704 c1=66 L=  987 A+Ebar->Ebar.A             data=24 a0,a1,a2,a3,a4,a5,a6,a7,a8,a9,a10,a11,a12,a13,a14,a15,a16,a17,a18,a19,a20,a21,a22,a23 opener=None         exact
+g= 704 c1=66 L= 1029 A+Ebar->Ebar.A             data=24 a0,a1,a2,a3,a4,a5,a6,a7,a8,a9,a10,a11,a12,a13,a14,a15,a16,a17,a18,a19,a20,a21,a22,a23 opener=None         exact
+g= 704 c1=66 L= 1071 A+Ebar->Ebar.A             data=24 a0,a1,a2,a3,a4,a5,a6,a7,a8,a9,a10,a11,a12,a13,a14,a15,a16,a17,a18,a19,a20,a21,a22,a23 opener=None         exact
+g= 704 c1=66 L= 1113 A+Ebar->Ebar.A             data=24 a0,a1,a2,a3,a4,a5,a6,a7,a8,a9,a10,a11,a12,a13,a14,a15,a16,a17,a18,a19,a20,a21,a22,a23 opener=None         exact
+g= 704 c1=66 L= 1155 A+Ebar->Ebar.A             data=24 a0,a1,a2,a3,a4,a5,a6,a7,a8,a9,a10,a11,a12,a13,a14,a15,a16,a17,a18,a19,a20,a21,a22,a23 opener=None         exact
+g= 704 c1=66 L= 1197 A+Ebar->Ebar.A             data=24 a0,a1,a2,a3,a4,a5,a6,a7,a8,a9,a10,a11,a12,a13,a14,a15,a16,a17,a18,a19,a20,a21,a22,a23 opener=None         exact
+g= 704 c1=66 L= 1239 A+Ebar->Ebar.A             data=24 a0,a1,a2,a3,a4,a5,a6,a7,a8,a9,a10,a11,a12,a13,a14,a15,a16,a17,a18,a19,a20,a21,a22,a23 opener=None         exact
+g= 704 c1=66 L= 1281 A+Ebar->Ebar.A             data=24 a0,a1,a2,a3,a4,a5,a6,a7,a8,a9,a10,a11,a12,a13,a14,a15,a16,a17,a18,a19,a20,a21,a22,a23 opener=None         exact
+g= 704 c1=80 L=  903 A+Ebar->Ebar.A             data=24 a0,a1,a2,a3,a4,a5,a6,a7,a8,a9,a10,a11,a12,a13,a14,a15,a16,a17,a18,a19,a20,a21,a22,a23 opener=None         exact
+g= 704 c1=80 L=  945 A+Ebar->Ebar.A             data=24 a0,a1,a2,a3,a4,a5,a6,a7,a8,a9,a10,a11,a12,a13,a14,a15,a16,a17,a18,a19,a20,a21,a22,a23 opener=None         exact
+g= 704 c1=80 L=  987 A+Ebar->Ebar.A             data=24 a0,a1,a2,a3,a4,a5,a6,a7,a8,a9,a10,a11,a12,a13,a14,a15,a16,a17,a18,a19,a20,a21,a22,a23 opener=None         exact
+g= 704 c1=80 L= 1029 A+Ebar->Ebar.A             data=24 a0,a1,a2,a3,a4,a5,a6,a7,a8,a9,a10,a11,a12,a13,a14,a15,a16,a17,a18,a19,a20,a21,a22,a23 opener=None         exact
+g= 704 c1=80 L= 1071 A+Ebar->Ebar.A             data=24 a0,a1,a2,a3,a4,a5,a6,a7,a8,a9,a10,a11,a12,a13,a14,a15,a16,a17,a18,a19,a20,a21,a22,a23 opener=None         exact
+g= 704 c1=80 L= 1113 A+Ebar->Ebar.A             data=24 a0,a1,a2,a3,a4,a5,a6,a7,a8,a9,a10,a11,a12,a13,a14,a15,a16,a17,a18,a19,a20,a21,a22,a23 opener=None         exact
+g= 704 c1=80 L= 1155 A+Ebar->Ebar.A             data=24 a0,a1,a2,a3,a4,a5,a6,a7,a8,a9,a10,a11,a12,a13,a14,a15,a16,a17,a18,a19,a20,a21,a22,a23 opener=None         exact
+g= 704 c1=80 L= 1197 A+Ebar->Ebar.A             data=24 a0,a1,a2,a3,a4,a5,a6,a7,a8,a9,a10,a11,a12,a13,a14,a15,a16,a17,a18,a19,a20,a21,a22,a23 opener=None         exact
+g= 704 c1=80 L= 1239 A+Ebar->Ebar.A             data=24 a0,a1,a2,a3,a4,a5,a6,a7,a8,a9,a10,a11,a12,a13,a14,a15,a16,a17,a18,a19,a20,a21,a22,a23 opener=None         exact
+g= 704 c1=80 L= 1281 A+Ebar->Ebar.A             data=24 a0,a1,a2,a3,a4,a5,a6,a7,a8,a9,a10,a11,a12,a13,a14,a15,a16,a17,a18,a19,a20,a21,a22,a23 opener=None         exact
+g= 718 c1=10 L=  903 A+Ebar->Ebar.A             data=24 a0,a1,a2,a3,a4,a5,a6,a7,a8,a9,a10,a11,a12,a13,a14,a15,a16,a17,a18,a19,a20,a21,a22,a23 opener=None         exact
+g= 718 c1=10 L=  945 A+Ebar->Ebar.A             data=24 a0,a1,a2,a3,a4,a5,a6,a7,a8,a9,a10,a11,a12,a13,a14,a15,a16,a17,a18,a19,a20,a21,a22,a23 opener=None         exact
+g= 718 c1=10 L=  987 A+Ebar->Ebar.A             data=24 a0,a1,a2,a3,a4,a5,a6,a7,a8,a9,a10,a11,a12,a13,a14,a15,a16,a17,a18,a19,a20,a21,a22,a23 opener=None         exact
+g= 718 c1=10 L= 1029 A+Ebar->Ebar.A             data=24 a0,a1,a2,a3,a4,a5,a6,a7,a8,a9,a10,a11,a12,a13,a14,a15,a16,a17,a18,a19,a20,a21,a22,a23 opener=None         exact
+g= 718 c1=10 L= 1071 A+Ebar->Ebar.A             data=24 a0,a1,a2,a3,a4,a5,a6,a7,a8,a9,a10,a11,a12,a13,a14,a15,a16,a17,a18,a19,a20,a21,a22,a23 opener=None         exact
+g= 718 c1=10 L= 1113 A+Ebar->Ebar.A             data=24 a0,a1,a2,a3,a4,a5,a6,a7,a8,a9,a10,a11,a12,a13,a14,a15,a16,a17,a18,a19,a20,a21,a22,a23 opener=None         exact
+g= 718 c1=10 L= 1155 A+Ebar->Ebar.A             data=24 a0,a1,a2,a3,a4,a5,a6,a7,a8,a9,a10,a11,a12,a13,a14,a15,a16,a17,a18,a19,a20,a21,a22,a23 opener=None         exact
+g= 718 c1=10 L= 1197 A+Ebar->Ebar.A             data=24 a0,a1,a2,a3,a4,a5,a6,a7,a8,a9,a10,a11,a12,a13,a14,a15,a16,a17,a18,a19,a20,a21,a22,a23 opener=None         exact
+g= 718 c1=10 L= 1239 A+Ebar->Ebar.A             data=24 a0,a1,a2,a3,a4,a5,a6,a7,a8,a9,a10,a11,a12,a13,a14,a15,a16,a17,a18,a19,a20,a21,a22,a23 opener=None         exact
+g= 718 c1=10 L= 1281 A+Ebar->Ebar.A             data=24 a0,a1,a2,a3,a4,a5,a6,a7,a8,a9,a10,a11,a12,a13,a14,a15,a16,a17,a18,a19,a20,a21,a22,a23 opener=None         exact
+g= 718 c1=24 L=  903 A+Ebar->Ebar.A             data=24 a0,a1,a2,a3,a4,a5,a6,a7,a8,a9,a10,a11,a12,a13,a14,a15,a16,a17,a18,a19,a20,a21,a22,a23 opener=None         exact
+g= 718 c1=24 L=  945 A+Ebar->Ebar.A             data=24 a0,a1,a2,a3,a4,a5,a6,a7,a8,a9,a10,a11,a12,a13,a14,a15,a16,a17,a18,a19,a20,a21,a22,a23 opener=None         exact
+g= 718 c1=24 L=  987 A+Ebar->Ebar.A             data=24 a0,a1,a2,a3,a4,a5,a6,a7,a8,a9,a10,a11,a12,a13,a14,a15,a16,a17,a18,a19,a20,a21,a22,a23 opener=None         exact
+g= 718 c1=24 L= 1029 A+Ebar->Ebar.A             data=24 a0,a1,a2,a3,a4,a5,a6,a7,a8,a9,a10,a11,a12,a13,a14,a15,a16,a17,a18,a19,a20,a21,a22,a23 opener=None         exact
+g= 718 c1=24 L= 1071 A+Ebar->Ebar.A             data=24 a0,a1,a2,a3,a4,a5,a6,a7,a8,a9,a10,a11,a12,a13,a14,a15,a16,a17,a18,a19,a20,a21,a22,a23 opener=None         exact
+g= 718 c1=24 L= 1113 A+Ebar->Ebar.A             data=24 a0,a1,a2,a3,a4,a5,a6,a7,a8,a9,a10,a11,a12,a13,a14,a15,a16,a17,a18,a19,a20,a21,a22,a23 opener=None         exact
+g= 718 c1=24 L= 1155 A+Ebar->Ebar.A             data=24 a0,a1,a2,a3,a4,a5,a6,a7,a8,a9,a10,a11,a12,a13,a14,a15,a16,a17,a18,a19,a20,a21,a22,a23 opener=None         exact
+g= 718 c1=24 L= 1197 A+Ebar->Ebar.A             data=24 a0,a1,a2,a3,a4,a5,a6,a7,a8,a9,a10,a11,a12,a13,a14,a15,a16,a17,a18,a19,a20,a21,a22,a23 opener=None         exact
+g= 718 c1=24 L= 1239 A+Ebar->Ebar.A             data=24 a0,a1,a2,a3,a4,a5,a6,a7,a8,a9,a10,a11,a12,a13,a14,a15,a16,a17,a18,a19,a20,a21,a22,a23 opener=None         exact
+g= 718 c1=24 L= 1281 A+Ebar->Ebar.A             data=24 a0,a1,a2,a3,a4,a5,a6,a7,a8,a9,a10,a11,a12,a13,a14,a15,a16,a17,a18,a19,a20,a21,a22,a23 opener=None         exact
+g= 718 c1=38 L=  903 D1+Ebar->A~w4#5            data=0              opener=None         exact
+g= 718 c1=38 L=  945 D1+Ebar->A~w4#5            data=0              opener=None         exact
+g= 718 c1=38 L=  987 D1+Ebar->F.C2              data=0              opener=None         DIFF
+g= 718 c1=38 L= 1029 D1+Ebar->A~w4#15           data=0              opener=None         DIFF
+g= 718 c1=38 L= 1071 D1+Ebar->Bbar              data=17 a7,a8,a9,a10,a11,a12,a13,a14,a15,a16,a17,a18,a19,a20,a21,a22,a23 opener=None         exact
+g= 718 c1=38 L= 1113 D1+Ebar->B.Bbar.A          data=17 c1*,a8,a9,a10,a11,a12,a13,a14,a15,a16,a17,a18,a19,a20,a21,a22,a23 opener=None         exact
+g= 718 c1=38 L= 1155 D1+Ebar->Bbar              data=17 a7,a8,a9,a10,a11,a12,a13,a14,a15,a16,a17,a18,a19,a20,a21,a22,a23 opener=None         exact
+g= 718 c1=38 L= 1197 D1+Ebar->F.C2              data=0              opener=None         exact
+g= 718 c1=38 L= 1239 D1+Ebar->B~w4#17           data=17 a7,a8,a9,a10,a11,a12,a13,a14,a15,a16,a17,a18,a19,a20,a21,a22,a23 opener=None         exact
+g= 718 c1=38 L= 1281 D1+Ebar->F.C2              data=0              opener=None         DIFF
+g= 718 c1=52 L=  903 C3+Ebar->B~w4#28           data=17 a7,a8,a9,a10,a11,a12,a13,a14,a15,a16,a17,a18,a19,a20,a21,a22,a23 opener=None         exact
+g= 718 c1=52 L=  945 C3+Ebar->F.C2              data=0              opener=None         DIFF
+g= 718 c1=52 L=  987 C3+Ebar->Bbar              data=17 a7,a8,a9,a10,a11,a12,a13,a14,a15,a16,a17,a18,a19,a20,a21,a22,a23 opener=None         exact
+g= 718 c1=52 L= 1029 C3+Ebar->C~w4#27           data=0              opener=None         DIFF
+g= 718 c1=52 L= 1071 C3+Ebar->B~w4#28           data=17 a7,a8,a9,a10,a11,a12,a13,a14,a15,a16,a17,a18,a19,a20,a21,a22,a23 opener=None         exact
+g= 718 c1=52 L= 1113 C3+Ebar->F.C2              data=0              opener=None         DIFF
+g= 718 c1=52 L= 1155 C3+Ebar->Bbar              data=17 a7,a8,a9,a10,a11,a12,a13,a14,a15,a16,a17,a18,a19,a20,a21,a22,a23 opener=None         exact
+g= 718 c1=52 L= 1197 C3+Ebar->C~w4#27           data=0              opener=None         exact
+g= 718 c1=52 L= 1239 C3+Ebar->B~w4#28           data=17 a7,a8,a9,a10,a11,a12,a13,a14,a15,a16,a17,a18,a19,a20,a21,a22,a23 opener=None         exact
+g= 718 c1=52 L= 1281 C3+Ebar->F.C2              data=0              opener=None         DIFF
+g= 718 c1=66 L=  903 A+Ebar->Ebar.A             data=17 a0,a8,a9,a10,a11,a12,a13,a14,a15,a16,a17,a18,a19,a20,a21,a22,a23 opener=None         exact
+g= 718 c1=66 L=  945 A+Ebar->Ebar.A             data=1 a0           opener=None         DIFF
+g= 718 c1=66 L=  987 A+Ebar->Ebar.A             data=17 a0,a8,a9,a10,a11,a12,a13,a14,a15,a16,a17,a18,a19,a20,a21,a22,a23 opener=None         exact
+g= 718 c1=66 L= 1029 A+Ebar->Ebar.A             data=1 a0           opener=None         DIFF
+g= 718 c1=66 L= 1071 A+Ebar->Ebar.A             data=17 a0,a8,a9,a10,a11,a12,a13,a14,a15,a16,a17,a18,a19,a20,a21,a22,a23 opener=None         exact
+g= 718 c1=66 L= 1113 A+Ebar->Ebar.A             data=1 a0           opener=None         exact
+g= 718 c1=66 L= 1155 A+Ebar->Ebar.A             data=17 a0,a8,a9,a10,a11,a12,a13,a14,a15,a16,a17,a18,a19,a20,a21,a22,a23 opener=None         exact
+g= 718 c1=66 L= 1197 A+Ebar->Ebar.A             data=1 a0           opener=None         DIFF
+g= 718 c1=66 L= 1239 A+Ebar->Ebar.A             data=17 a0,a8,a9,a10,a11,a12,a13,a14,a15,a16,a17,a18,a19,a20,a21,a22,a23 opener=None         exact
+g= 718 c1=66 L= 1281 A+Ebar->Ebar.A             data=1 a0           opener=None         exact
+g= 718 c1=80 L=  903 A+Ebar->Ebar.A             data=24 a0,a1,a2,a3,a4,a5,a6,a7,a8,a9,a10,a11,a12,a13,a14,a15,a16,a17,a18,a19,a20,a21,a22,a23 opener=None         exact
+g= 718 c1=80 L=  945 A+Ebar->Ebar.A             data=24 a0,a1,a2,a3,a4,a5,a6,a7,a8,a9,a10,a11,a12,a13,a14,a15,a16,a17,a18,a19,a20,a21,a22,a23 opener=None         exact
+g= 718 c1=80 L=  987 A+Ebar->Ebar.A             data=24 a0,a1,a2,a3,a4,a5,a6,a7,a8,a9,a10,a11,a12,a13,a14,a15,a16,a17,a18,a19,a20,a21,a22,a23 opener=None         exact
+g= 718 c1=80 L= 1029 A+Ebar->Ebar.A             data=24 a0,a1,a2,a3,a4,a5,a6,a7,a8,a9,a10,a11,a12,a13,a14,a15,a16,a17,a18,a19,a20,a21,a22,a23 opener=None         exact
+g= 718 c1=80 L= 1071 A+Ebar->Ebar.A             data=24 a0,a1,a2,a3,a4,a5,a6,a7,a8,a9,a10,a11,a12,a13,a14,a15,a16,a17,a18,a19,a20,a21,a22,a23 opener=None         exact
+g= 718 c1=80 L= 1113 A+Ebar->Ebar.A             data=24 a0,a1,a2,a3,a4,a5,a6,a7,a8,a9,a10,a11,a12,a13,a14,a15,a16,a17,a18,a19,a20,a21,a22,a23 opener=None         exact
+g= 718 c1=80 L= 1155 A+Ebar->Ebar.A             data=24 a0,a1,a2,a3,a4,a5,a6,a7,a8,a9,a10,a11,a12,a13,a14,a15,a16,a17,a18,a19,a20,a21,a22,a23 opener=None         exact
+g= 718 c1=80 L= 1197 A+Ebar->Ebar.A             data=24 a0,a1,a2,a3,a4,a5,a6,a7,a8,a9,a10,a11,a12,a13,a14,a15,a16,a17,a18,a19,a20,a21,a22,a23 opener=None         exact
+g= 718 c1=80 L= 1239 A+Ebar->Ebar.A             data=24 a0,a1,a2,a3,a4,a5,a6,a7,a8,a9,a10,a11,a12,a13,a14,a15,a16,a17,a18,a19,a20,a21,a22,a23 opener=None         exact
+g= 718 c1=80 L= 1281 A+Ebar->Ebar.A             data=24 a0,a1,a2,a3,a4,a5,a6,a7,a8,a9,a10,a11,a12,a13,a14,a15,a16,a17,a18,a19,a20,a21,a22,a23 opener=None         exact
+g= 732 c1=10 L=  903 A+Ebar->Ebar.A             data=24 a0,a1,a2,a3,a4,a5,a6,a7,a8,a9,a10,a11,a12,a13,a14,a15,a16,a17,a18,a19,a20,a21,a22,a23 opener=None         exact
+g= 732 c1=10 L=  945 A+Ebar->Ebar.A             data=24 a0,a1,a2,a3,a4,a5,a6,a7,a8,a9,a10,a11,a12,a13,a14,a15,a16,a17,a18,a19,a20,a21,a22,a23 opener=None         exact
+g= 732 c1=10 L=  987 A+Ebar->Ebar.A             data=24 a0,a1,a2,a3,a4,a5,a6,a7,a8,a9,a10,a11,a12,a13,a14,a15,a16,a17,a18,a19,a20,a21,a22,a23 opener=None         exact
+g= 732 c1=10 L= 1029 A+Ebar->Ebar.A             data=24 a0,a1,a2,a3,a4,a5,a6,a7,a8,a9,a10,a11,a12,a13,a14,a15,a16,a17,a18,a19,a20,a21,a22,a23 opener=None         exact
+g= 732 c1=10 L= 1071 A+Ebar->Ebar.A             data=24 a0,a1,a2,a3,a4,a5,a6,a7,a8,a9,a10,a11,a12,a13,a14,a15,a16,a17,a18,a19,a20,a21,a22,a23 opener=None         exact
+g= 732 c1=10 L= 1113 A+Ebar->Ebar.A             data=24 a0,a1,a2,a3,a4,a5,a6,a7,a8,a9,a10,a11,a12,a13,a14,a15,a16,a17,a18,a19,a20,a21,a22,a23 opener=None         exact
+g= 732 c1=10 L= 1155 A+Ebar->Ebar.A             data=24 a0,a1,a2,a3,a4,a5,a6,a7,a8,a9,a10,a11,a12,a13,a14,a15,a16,a17,a18,a19,a20,a21,a22,a23 opener=None         exact
+g= 732 c1=10 L= 1197 A+Ebar->Ebar.A             data=24 a0,a1,a2,a3,a4,a5,a6,a7,a8,a9,a10,a11,a12,a13,a14,a15,a16,a17,a18,a19,a20,a21,a22,a23 opener=None         exact
+g= 732 c1=10 L= 1239 A+Ebar->Ebar.A             data=24 a0,a1,a2,a3,a4,a5,a6,a7,a8,a9,a10,a11,a12,a13,a14,a15,a16,a17,a18,a19,a20,a21,a22,a23 opener=None         exact
+g= 732 c1=10 L= 1281 A+Ebar->Ebar.A             data=24 a0,a1,a2,a3,a4,a5,a6,a7,a8,a9,a10,a11,a12,a13,a14,a15,a16,a17,a18,a19,a20,a21,a22,a23 opener=None         exact
+g= 732 c1=24 L=  903 A+Ebar->Ebar.A             data=24 a0,a1,a2,a3,a4,a5,a6,a7,a8,a9,a10,a11,a12,a13,a14,a15,a16,a17,a18,a19,a20,a21,a22,a23 opener=None         exact
+g= 732 c1=24 L=  945 A+Ebar->Ebar.A             data=24 a0,a1,a2,a3,a4,a5,a6,a7,a8,a9,a10,a11,a12,a13,a14,a15,a16,a17,a18,a19,a20,a21,a22,a23 opener=None         exact
+g= 732 c1=24 L=  987 A+Ebar->Ebar.A             data=24 a0,a1,a2,a3,a4,a5,a6,a7,a8,a9,a10,a11,a12,a13,a14,a15,a16,a17,a18,a19,a20,a21,a22,a23 opener=None         exact
+g= 732 c1=24 L= 1029 A+Ebar->Ebar.A             data=24 a0,a1,a2,a3,a4,a5,a6,a7,a8,a9,a10,a11,a12,a13,a14,a15,a16,a17,a18,a19,a20,a21,a22,a23 opener=None         exact
+g= 732 c1=24 L= 1071 A+Ebar->Ebar.A             data=24 a0,a1,a2,a3,a4,a5,a6,a7,a8,a9,a10,a11,a12,a13,a14,a15,a16,a17,a18,a19,a20,a21,a22,a23 opener=None         exact
+g= 732 c1=24 L= 1113 A+Ebar->Ebar.A             data=24 a0,a1,a2,a3,a4,a5,a6,a7,a8,a9,a10,a11,a12,a13,a14,a15,a16,a17,a18,a19,a20,a21,a22,a23 opener=None         exact
+g= 732 c1=24 L= 1155 A+Ebar->Ebar.A             data=24 a0,a1,a2,a3,a4,a5,a6,a7,a8,a9,a10,a11,a12,a13,a14,a15,a16,a17,a18,a19,a20,a21,a22,a23 opener=None         exact
+g= 732 c1=24 L= 1197 A+Ebar->Ebar.A             data=24 a0,a1,a2,a3,a4,a5,a6,a7,a8,a9,a10,a11,a12,a13,a14,a15,a16,a17,a18,a19,a20,a21,a22,a23 opener=None         exact
+g= 732 c1=24 L= 1239 A+Ebar->Ebar.A             data=24 a0,a1,a2,a3,a4,a5,a6,a7,a8,a9,a10,a11,a12,a13,a14,a15,a16,a17,a18,a19,a20,a21,a22,a23 opener=None         exact
+g= 732 c1=24 L= 1281 A+Ebar->Ebar.A             data=24 a0,a1,a2,a3,a4,a5,a6,a7,a8,a9,a10,a11,a12,a13,a14,a15,a16,a17,a18,a19,a20,a21,a22,a23 opener=None         exact
+g= 732 c1=38 L=  903 D1+Ebar->Bbar              data=17 a7,a8,a9,a10,a11,a12,a13,a14,a15,a16,a17,a18,a19,a20,a21,a22,a23 opener=None         exact
+g= 732 c1=38 L=  945 D1+Ebar->B.Bbar.A          data=17 c1*,a8,a9,a10,a11,a12,a13,a14,a15,a16,a17,a18,a19,a20,a21,a22,a23 opener=None         exact
+g= 732 c1=38 L=  987 D1+Ebar->Bbar              data=17 a7,a8,a9,a10,a11,a12,a13,a14,a15,a16,a17,a18,a19,a20,a21,a22,a23 opener=None         exact
+g= 732 c1=38 L= 1029 D1+Ebar->F.C2              data=0              opener=None         DIFF
+g= 732 c1=38 L= 1071 D1+Ebar->B~w4#17           data=17 a7,a8,a9,a10,a11,a12,a13,a14,a15,a16,a17,a18,a19,a20,a21,a22,a23 opener=None         exact
+g= 732 c1=38 L= 1113 D1+Ebar->F.C2              data=0              opener=None         DIFF
+g= 732 c1=38 L= 1155 D1+Ebar->A~w4#5            data=0              opener=None         exact
+g= 732 c1=38 L= 1197 D1+Ebar->A~w4#5            data=0              opener=None         exact
+g= 732 c1=38 L= 1239 D1+Ebar->F.C2              data=0              opener=None         DIFF
+g= 732 c1=38 L= 1281 D1+Ebar->A~w4#15           data=0              opener=None         DIFF
+g= 732 c1=52 L=  903 D1+Ebar->A~w4#5            data=0              opener=None         DIFF
+g= 732 c1=52 L=  945 D1+Ebar->F.C2              data=0              opener=None         DIFF
+g= 732 c1=52 L=  987 D1+Ebar->A~w4#15           data=0              opener=None         exact
+g= 732 c1=52 L= 1029 D1+Ebar->Bbar              data=17 a7,a8,a9,a10,a11,a12,a13,a14,a15,a16,a17,a18,a19,a20,a21,a22,a23 opener=None         exact
+g= 732 c1=52 L= 1071 D1+Ebar->B.Bbar.A          data=17 c1*,a8,a9,a10,a11,a12,a13,a14,a15,a16,a17,a18,a19,a20,a21,a22,a23 opener=None         exact
+g= 732 c1=52 L= 1113 D1+Ebar->Bbar              data=17 a7,a8,a9,a10,a11,a12,a13,a14,a15,a16,a17,a18,a19,a20,a21,a22,a23 opener=None         exact
+g= 732 c1=52 L= 1155 D1+Ebar->F.C2              data=0              opener=None         DIFF
+g= 732 c1=52 L= 1197 D1+Ebar->B~w4#17           data=17 a7,a8,a9,a10,a11,a12,a13,a14,a15,a16,a17,a18,a19,a20,a21,a22,a23 opener=None         exact
+g= 732 c1=52 L= 1239 D1+Ebar->F.C2              data=0              opener=None         DIFF
+g= 732 c1=52 L= 1281 D1+Ebar->A~w4#5            data=0              opener=None         exact
+g= 732 c1=66 L=  903 A+Ebar->Ebar.A             data=17 a0,a8,a9,a10,a11,a12,a13,a14,a15,a16,a17,a18,a19,a20,a21,a22,a23 opener=None         exact
+g= 732 c1=66 L=  945 A+Ebar->Ebar.A             data=1 a0           opener=None         DIFF
+g= 732 c1=66 L=  987 A+Ebar->Ebar.A             data=17 a0,a8,a9,a10,a11,a12,a13,a14,a15,a16,a17,a18,a19,a20,a21,a22,a23 opener=None         exact
+g= 732 c1=66 L= 1029 A+Ebar->Ebar.A             data=1 a0           opener=None         DIFF
+g= 732 c1=66 L= 1071 A+Ebar->Ebar.A             data=1 a0           opener=None         exact
+g= 732 c1=66 L= 1113 A+Ebar->Ebar.A             data=1 a0           opener=None         DIFF
+g= 732 c1=66 L= 1155 A+Ebar->Ebar.A             data=1 a0           opener=None         DIFF
+g= 732 c1=66 L= 1197 A+Ebar->Ebar.A             data=1 a0           opener=None         DIFF
+g= 732 c1=66 L= 1239 A+Ebar->Ebar.A             data=17 a0,a8,a9,a10,a11,a12,a13,a14,a15,a16,a17,a18,a19,a20,a21,a22,a23 opener=None         exact
+g= 732 c1=66 L= 1281 A+Ebar->Ebar.A             data=17 a0,c1*,a9,a10,a11,a12,a13,a14,a15,a16,a17,a18,a19,a20,a21,a22,a23 opener=None         exact
+g= 732 c1=80 L=  903 A+Ebar->Ebar.A             data=24 a0,a1,a2,a3,a4,a5,a6,a7,a8,a9,a10,a11,a12,a13,a14,a15,a16,a17,a18,a19,a20,a21,a22,a23 opener=None         exact
+g= 732 c1=80 L=  945 A+Ebar->Ebar.A             data=24 a0,a1,a2,a3,a4,a5,a6,a7,a8,a9,a10,a11,a12,a13,a14,a15,a16,a17,a18,a19,a20,a21,a22,a23 opener=None         exact
+g= 732 c1=80 L=  987 A+Ebar->Ebar.A             data=24 a0,a1,a2,a3,a4,a5,a6,a7,a8,a9,a10,a11,a12,a13,a14,a15,a16,a17,a18,a19,a20,a21,a22,a23 opener=None         exact
+g= 732 c1=80 L= 1029 A+Ebar->Ebar.A             data=24 a0,a1,a2,a3,a4,a5,a6,a7,a8,a9,a10,a11,a12,a13,a14,a15,a16,a17,a18,a19,a20,a21,a22,a23 opener=None         exact
+g= 732 c1=80 L= 1071 A+Ebar->Ebar.A             data=24 a0,a1,a2,a3,a4,a5,a6,a7,a8,a9,a10,a11,a12,a13,a14,a15,a16,a17,a18,a19,a20,a21,a22,a23 opener=None         exact
+g= 732 c1=80 L= 1113 A+Ebar->Ebar.A             data=24 a0,a1,a2,a3,a4,a5,a6,a7,a8,a9,a10,a11,a12,a13,a14,a15,a16,a17,a18,a19,a20,a21,a22,a23 opener=None         exact
+g= 732 c1=80 L= 1155 A+Ebar->Ebar.A             data=24 a0,a1,a2,a3,a4,a5,a6,a7,a8,a9,a10,a11,a12,a13,a14,a15,a16,a17,a18,a19,a20,a21,a22,a23 opener=None         exact
+g= 732 c1=80 L= 1197 A+Ebar->Ebar.A             data=24 a0,a1,a2,a3,a4,a5,a6,a7,a8,a9,a10,a11,a12,a13,a14,a15,a16,a17,a18,a19,a20,a21,a22,a23 opener=None         exact
+g= 732 c1=80 L= 1239 A+Ebar->Ebar.A             data=24 a0,a1,a2,a3,a4,a5,a6,a7,a8,a9,a10,a11,a12,a13,a14,a15,a16,a17,a18,a19,a20,a21,a22,a23 opener=None         exact
+g= 732 c1=80 L= 1281 A+Ebar->Ebar.A             data=24 a0,a1,a2,a3,a4,a5,a6,a7,a8,a9,a10,a11,a12,a13,a14,a15,a16,a17,a18,a19,a20,a21,a22,a23 opener=None         exact
+g= 746 c1=10 L=  903 A+Ebar->Ebar.A             data=24 a0,a1,a2,a3,a4,a5,a6,a7,a8,a9,a10,a11,a12,a13,a14,a15,a16,a17,a18,a19,a20,a21,a22,a23 opener=None         exact
+g= 746 c1=10 L=  945 A+Ebar->Ebar.A             data=24 a0,a1,a2,a3,a4,a5,a6,a7,a8,a9,a10,a11,a12,a13,a14,a15,a16,a17,a18,a19,a20,a21,a22,a23 opener=None         exact
+g= 746 c1=10 L=  987 A+Ebar->Ebar.A             data=24 a0,a1,a2,a3,a4,a5,a6,a7,a8,a9,a10,a11,a12,a13,a14,a15,a16,a17,a18,a19,a20,a21,a22,a23 opener=None         exact
+g= 746 c1=10 L= 1029 A+Ebar->Ebar.A             data=24 a0,a1,a2,a3,a4,a5,a6,a7,a8,a9,a10,a11,a12,a13,a14,a15,a16,a17,a18,a19,a20,a21,a22,a23 opener=None         exact
+g= 746 c1=10 L= 1071 A+Ebar->Ebar.A             data=24 a0,a1,a2,a3,a4,a5,a6,a7,a8,a9,a10,a11,a12,a13,a14,a15,a16,a17,a18,a19,a20,a21,a22,a23 opener=None         exact
+g= 746 c1=10 L= 1113 A+Ebar->Ebar.A             data=24 a0,a1,a2,a3,a4,a5,a6,a7,a8,a9,a10,a11,a12,a13,a14,a15,a16,a17,a18,a19,a20,a21,a22,a23 opener=None         exact
+g= 746 c1=10 L= 1155 A+Ebar->Ebar.A             data=24 a0,a1,a2,a3,a4,a5,a6,a7,a8,a9,a10,a11,a12,a13,a14,a15,a16,a17,a18,a19,a20,a21,a22,a23 opener=None         exact
+g= 746 c1=10 L= 1197 A+Ebar->Ebar.A             data=24 a0,a1,a2,a3,a4,a5,a6,a7,a8,a9,a10,a11,a12,a13,a14,a15,a16,a17,a18,a19,a20,a21,a22,a23 opener=None         exact
+g= 746 c1=10 L= 1239 A+Ebar->Ebar.A             data=24 a0,a1,a2,a3,a4,a5,a6,a7,a8,a9,a10,a11,a12,a13,a14,a15,a16,a17,a18,a19,a20,a21,a22,a23 opener=None         exact
+g= 746 c1=10 L= 1281 A+Ebar->Ebar.A             data=24 a0,a1,a2,a3,a4,a5,a6,a7,a8,a9,a10,a11,a12,a13,a14,a15,a16,a17,a18,a19,a20,a21,a22,a23 opener=None         exact
+g= 746 c1=24 L=  903 A+Ebar->Ebar.A             data=24 a0,a1,a2,a3,a4,a5,a6,a7,a8,a9,a10,a11,a12,a13,a14,a15,a16,a17,a18,a19,a20,a21,a22,a23 opener=None         exact
+g= 746 c1=24 L=  945 A+Ebar->Ebar.A             data=24 a0,a1,a2,a3,a4,a5,a6,a7,a8,a9,a10,a11,a12,a13,a14,a15,a16,a17,a18,a19,a20,a21,a22,a23 opener=None         exact
+g= 746 c1=24 L=  987 A+Ebar->Ebar.A             data=24 a0,a1,a2,a3,a4,a5,a6,a7,a8,a9,a10,a11,a12,a13,a14,a15,a16,a17,a18,a19,a20,a21,a22,a23 opener=None         exact
+g= 746 c1=24 L= 1029 A+Ebar->Ebar.A             data=24 a0,a1,a2,a3,a4,a5,a6,a7,a8,a9,a10,a11,a12,a13,a14,a15,a16,a17,a18,a19,a20,a21,a22,a23 opener=None         exact
+g= 746 c1=24 L= 1071 A+Ebar->Ebar.A             data=24 a0,a1,a2,a3,a4,a5,a6,a7,a8,a9,a10,a11,a12,a13,a14,a15,a16,a17,a18,a19,a20,a21,a22,a23 opener=None         exact
+g= 746 c1=24 L= 1113 A+Ebar->Ebar.A             data=24 a0,a1,a2,a3,a4,a5,a6,a7,a8,a9,a10,a11,a12,a13,a14,a15,a16,a17,a18,a19,a20,a21,a22,a23 opener=None         exact
+g= 746 c1=24 L= 1155 A+Ebar->Ebar.A             data=24 a0,a1,a2,a3,a4,a5,a6,a7,a8,a9,a10,a11,a12,a13,a14,a15,a16,a17,a18,a19,a20,a21,a22,a23 opener=None         exact
+g= 746 c1=24 L= 1197 A+Ebar->Ebar.A             data=24 a0,a1,a2,a3,a4,a5,a6,a7,a8,a9,a10,a11,a12,a13,a14,a15,a16,a17,a18,a19,a20,a21,a22,a23 opener=None         exact
+g= 746 c1=24 L= 1239 A+Ebar->Ebar.A             data=24 a0,a1,a2,a3,a4,a5,a6,a7,a8,a9,a10,a11,a12,a13,a14,a15,a16,a17,a18,a19,a20,a21,a22,a23 opener=None         exact
+g= 746 c1=24 L= 1281 A+Ebar->Ebar.A             data=24 a0,a1,a2,a3,a4,a5,a6,a7,a8,a9,a10,a11,a12,a13,a14,a15,a16,a17,a18,a19,a20,a21,a22,a23 opener=None         exact
+g= 746 c1=38 L=  903 D1+Ebar->B.Bbar.A          data=1 c1*          opener=('a8', 52)   exact
+g= 746 c1=38 L=  945 D1+Ebar->Bbar              data=17 a7,a8,a9,a10,a11,a12,a13,a14,a15,a16,a17,a18,a19,a20,a21,a22,a23 opener=None         exact
+g= 746 c1=38 L=  987 D1+Ebar->F.C2              data=0              opener=None         DIFF
+g= 746 c1=38 L= 1029 D1+Ebar->B~w4#17           data=17 a7,a8,a9,a10,a11,a12,a13,a14,a15,a16,a17,a18,a19,a20,a21,a22,a23 opener=None         exact
+g= 746 c1=38 L= 1071 D1+Ebar->F.C2              data=0              opener=None         DIFF
+g= 746 c1=38 L= 1113 D1+Ebar->A~w4#5            data=0              opener=None         exact
+g= 746 c1=38 L= 1155 D1+Ebar->A~w4#5            data=0              opener=None         exact
+g= 746 c1=38 L= 1197 D1+Ebar->F.C2              data=0              opener=None         DIFF
+g= 746 c1=38 L= 1239 D1+Ebar->A~w4#15           data=0              opener=None         DIFF
+g= 746 c1=38 L= 1281 D1+Ebar->Bbar              data=17 a7,a8,a9,a10,a11,a12,a13,a14,a15,a16,a17,a18,a19,a20,a21,a22,a23 opener=None         exact
+g= 746 c1=52 L=  903 C3+Ebar->Bbar              data=17 a7,a8,a9,a10,a11,a12,a13,a14,a15,a16,a17,a18,a19,a20,a21,a22,a23 opener=None         exact
+g= 746 c1=52 L=  945 C3+Ebar->C~w4#27           data=0              opener=None         exact
+g= 746 c1=52 L=  987 C3+Ebar->B~w4#28           data=17 a7,a8,a9,a10,a11,a12,a13,a14,a15,a16,a17,a18,a19,a20,a21,a22,a23 opener=None         exact
+g= 746 c1=52 L= 1029 C3+Ebar->F.C2              data=0              opener=None         DIFF
+g= 746 c1=52 L= 1071 C3+Ebar->Bbar              data=17 a7,a8,a9,a10,a11,a12,a13,a14,a15,a16,a17,a18,a19,a20,a21,a22,a23 opener=None         exact
+g= 746 c1=52 L= 1113 C3+Ebar->C~w4#27           data=0              opener=None         exact
+g= 746 c1=52 L= 1155 C3+Ebar->B~w4#28           data=17 a7,a8,a9,a10,a11,a12,a13,a14,a15,a16,a17,a18,a19,a20,a21,a22,a23 opener=None         exact
+g= 746 c1=52 L= 1197 C3+Ebar->F.C2              data=0              opener=None         DIFF
+g= 746 c1=52 L= 1239 C3+Ebar->Bbar              data=17 a7,a8,a9,a10,a11,a12,a13,a14,a15,a16,a17,a18,a19,a20,a21,a22,a23 opener=None         exact
+g= 746 c1=52 L= 1281 C3+Ebar->C~w4#27           data=0              opener=None         exact
+g= 746 c1=66 L=  903 A+Ebar->Ebar.A             data=24 a0,a1,a2,a3,a4,a5,a6,a7,a8,a9,a10,a11,a12,a13,a14,a15,a16,a17,a18,a19,a20,a21,a22,a23 opener=None         exact
+g= 746 c1=66 L=  945 A+Ebar->Ebar.A             data=24 a0,a1,a2,a3,a4,a5,a6,a7,a8,a9,a10,a11,a12,a13,a14,a15,a16,a17,a18,a19,a20,a21,a22,a23 opener=None         exact
+g= 746 c1=66 L=  987 A+Ebar->Ebar.A             data=24 a0,a1,a2,a3,a4,a5,a6,a7,a8,a9,a10,a11,a12,a13,a14,a15,a16,a17,a18,a19,a20,a21,a22,a23 opener=None         exact
+g= 746 c1=66 L= 1029 A+Ebar->Ebar.A             data=24 a0,a1,a2,a3,a4,a5,a6,a7,a8,a9,a10,a11,a12,a13,a14,a15,a16,a17,a18,a19,a20,a21,a22,a23 opener=None         exact
+g= 746 c1=66 L= 1071 A+Ebar->Ebar.A             data=24 a0,a1,a2,a3,a4,a5,a6,a7,a8,a9,a10,a11,a12,a13,a14,a15,a16,a17,a18,a19,a20,a21,a22,a23 opener=None         exact
+g= 746 c1=66 L= 1113 A+Ebar->Ebar.A             data=24 a0,a1,a2,a3,a4,a5,a6,a7,a8,a9,a10,a11,a12,a13,a14,a15,a16,a17,a18,a19,a20,a21,a22,a23 opener=None         exact
+g= 746 c1=66 L= 1155 A+Ebar->Ebar.A             data=24 a0,a1,a2,a3,a4,a5,a6,a7,a8,a9,a10,a11,a12,a13,a14,a15,a16,a17,a18,a19,a20,a21,a22,a23 opener=None         exact
+g= 746 c1=66 L= 1197 A+Ebar->Ebar.A             data=24 a0,a1,a2,a3,a4,a5,a6,a7,a8,a9,a10,a11,a12,a13,a14,a15,a16,a17,a18,a19,a20,a21,a22,a23 opener=None         exact
+g= 746 c1=66 L= 1239 A+Ebar->Ebar.A             data=24 a0,a1,a2,a3,a4,a5,a6,a7,a8,a9,a10,a11,a12,a13,a14,a15,a16,a17,a18,a19,a20,a21,a22,a23 opener=None         exact
+g= 746 c1=66 L= 1281 A+Ebar->Ebar.A             data=24 a0,a1,a2,a3,a4,a5,a6,a7,a8,a9,a10,a11,a12,a13,a14,a15,a16,a17,a18,a19,a20,a21,a22,a23 opener=None         exact
+g= 746 c1=80 L=  903 A+Ebar->Ebar.A             data=24 a0,a1,a2,a3,a4,a5,a6,a7,a8,a9,a10,a11,a12,a13,a14,a15,a16,a17,a18,a19,a20,a21,a22,a23 opener=None         exact
+g= 746 c1=80 L=  945 A+Ebar->Ebar.A             data=24 a0,a1,a2,a3,a4,a5,a6,a7,a8,a9,a10,a11,a12,a13,a14,a15,a16,a17,a18,a19,a20,a21,a22,a23 opener=None         exact
+g= 746 c1=80 L=  987 A+Ebar->Ebar.A             data=24 a0,a1,a2,a3,a4,a5,a6,a7,a8,a9,a10,a11,a12,a13,a14,a15,a16,a17,a18,a19,a20,a21,a22,a23 opener=None         exact
+g= 746 c1=80 L= 1029 A+Ebar->Ebar.A             data=24 a0,a1,a2,a3,a4,a5,a6,a7,a8,a9,a10,a11,a12,a13,a14,a15,a16,a17,a18,a19,a20,a21,a22,a23 opener=None         exact
+g= 746 c1=80 L= 1071 A+Ebar->Ebar.A             data=24 a0,a1,a2,a3,a4,a5,a6,a7,a8,a9,a10,a11,a12,a13,a14,a15,a16,a17,a18,a19,a20,a21,a22,a23 opener=None         exact
+g= 746 c1=80 L= 1113 A+Ebar->Ebar.A             data=24 a0,a1,a2,a3,a4,a5,a6,a7,a8,a9,a10,a11,a12,a13,a14,a15,a16,a17,a18,a19,a20,a21,a22,a23 opener=None         exact
+g= 746 c1=80 L= 1155 A+Ebar->Ebar.A             data=24 a0,a1,a2,a3,a4,a5,a6,a7,a8,a9,a10,a11,a12,a13,a14,a15,a16,a17,a18,a19,a20,a21,a22,a23 opener=None         exact
+g= 746 c1=80 L= 1197 A+Ebar->Ebar.A             data=24 a0,a1,a2,a3,a4,a5,a6,a7,a8,a9,a10,a11,a12,a13,a14,a15,a16,a17,a18,a19,a20,a21,a22,a23 opener=None         exact
+g= 746 c1=80 L= 1239 A+Ebar->Ebar.A             data=24 a0,a1,a2,a3,a4,a5,a6,a7,a8,a9,a10,a11,a12,a13,a14,a15,a16,a17,a18,a19,a20,a21,a22,a23 opener=None         exact
+g= 746 c1=80 L= 1281 A+Ebar->Ebar.A             data=24 a0,a1,a2,a3,a4,a5,a6,a7,a8,a9,a10,a11,a12,a13,a14,a15,a16,a17,a18,a19,a20,a21,a22,a23 opener=None         exact
+g= 760 c1=10 L=  903 A+Ebar->Ebar.A             data=24 a0,a1,a2,a3,a4,a5,a6,a7,a8,a9,a10,a11,a12,a13,a14,a15,a16,a17,a18,a19,a20,a21,a22,a23 opener=None         exact
+g= 760 c1=10 L=  945 A+Ebar->Ebar.A             data=24 a0,a1,a2,a3,a4,a5,a6,a7,a8,a9,a10,a11,a12,a13,a14,a15,a16,a17,a18,a19,a20,a21,a22,a23 opener=None         exact
+g= 760 c1=10 L=  987 A+Ebar->Ebar.A             data=24 a0,a1,a2,a3,a4,a5,a6,a7,a8,a9,a10,a11,a12,a13,a14,a15,a16,a17,a18,a19,a20,a21,a22,a23 opener=None         exact
+g= 760 c1=10 L= 1029 A+Ebar->Ebar.A             data=24 a0,a1,a2,a3,a4,a5,a6,a7,a8,a9,a10,a11,a12,a13,a14,a15,a16,a17,a18,a19,a20,a21,a22,a23 opener=None         exact
+g= 760 c1=10 L= 1071 A+Ebar->Ebar.A             data=24 a0,a1,a2,a3,a4,a5,a6,a7,a8,a9,a10,a11,a12,a13,a14,a15,a16,a17,a18,a19,a20,a21,a22,a23 opener=None         exact
+g= 760 c1=10 L= 1113 A+Ebar->Ebar.A             data=24 a0,a1,a2,a3,a4,a5,a6,a7,a8,a9,a10,a11,a12,a13,a14,a15,a16,a17,a18,a19,a20,a21,a22,a23 opener=None         exact
+g= 760 c1=10 L= 1155 A+Ebar->Ebar.A             data=24 a0,a1,a2,a3,a4,a5,a6,a7,a8,a9,a10,a11,a12,a13,a14,a15,a16,a17,a18,a19,a20,a21,a22,a23 opener=None         exact
+g= 760 c1=10 L= 1197 A+Ebar->Ebar.A             data=24 a0,a1,a2,a3,a4,a5,a6,a7,a8,a9,a10,a11,a12,a13,a14,a15,a16,a17,a18,a19,a20,a21,a22,a23 opener=None         exact
+g= 760 c1=10 L= 1239 A+Ebar->Ebar.A             data=24 a0,a1,a2,a3,a4,a5,a6,a7,a8,a9,a10,a11,a12,a13,a14,a15,a16,a17,a18,a19,a20,a21,a22,a23 opener=None         exact
+g= 760 c1=10 L= 1281 A+Ebar->Ebar.A             data=24 a0,a1,a2,a3,a4,a5,a6,a7,a8,a9,a10,a11,a12,a13,a14,a15,a16,a17,a18,a19,a20,a21,a22,a23 opener=None         exact
+g= 760 c1=24 L=  903 A+Ebar->Ebar.A             data=17 a0,a8,a9,a10,a11,a12,a13,a14,a15,a16,a17,a18,a19,a20,a21,a22,a23 opener=None         exact
+g= 760 c1=24 L=  945 A+Ebar->Ebar.A             data=1 a0           opener=None         DIFF
+g= 760 c1=24 L=  987 A+Ebar->Ebar.A             data=17 a0,a8,a9,a10,a11,a12,a13,a14,a15,a16,a17,a18,a19,a20,a21,a22,a23 opener=None         exact
+g= 760 c1=24 L= 1029 A+Ebar->Ebar.A             data=1 a0           opener=None         DIFF
+g= 760 c1=24 L= 1071 A+Ebar->Ebar.A             data=17 a0,a8,a9,a10,a11,a12,a13,a14,a15,a16,a17,a18,a19,a20,a21,a22,a23 opener=None         exact
+g= 760 c1=24 L= 1113 A+Ebar->Ebar.A             data=1 a0           opener=None         DIFF
+g= 760 c1=24 L= 1155 A+Ebar->Ebar.A             data=17 a0,a8,a9,a10,a11,a12,a13,a14,a15,a16,a17,a18,a19,a20,a21,a22,a23 opener=None         exact
+g= 760 c1=24 L= 1197 A+Ebar->Ebar.A             data=1 a0           opener=None         exact
+g= 760 c1=24 L= 1239 A+Ebar->Ebar.A             data=17 a0,a8,a9,a10,a11,a12,a13,a14,a15,a16,a17,a18,a19,a20,a21,a22,a23 opener=None         exact
+g= 760 c1=24 L= 1281 A+Ebar->Ebar.A             data=1 a0           opener=None         DIFF
+g= 760 c1=38 L=  903 D1+Ebar->A~w4#5            data=0              opener=None         exact
+g= 760 c1=38 L=  945 D1+Ebar->A~w4#5            data=0              opener=None         exact
+g= 760 c1=38 L=  987 D1+Ebar->F.C2              data=0              opener=None         DIFF
+g= 760 c1=38 L= 1029 D1+Ebar->A~w4#15           data=0              opener=None         exact
+g= 760 c1=38 L= 1071 D1+Ebar->Bbar              data=0              opener=('a7', 52)   exact
+g= 760 c1=38 L= 1113 D1+Ebar->B.Bbar.A          data=2 c1*,a8       opener=('a9', 52)   exact
+g= 760 c1=38 L= 1155 D1+Ebar->Bbar              data=0              opener=('a7', 52)   exact
+g= 760 c1=38 L= 1197 D1+Ebar->F.C2              data=0              opener=None         DIFF
+g= 760 c1=38 L= 1239 D1+Ebar->B~w4#17           data=0              opener=('a7', 52)   exact
+g= 760 c1=38 L= 1281 D1+Ebar->F.C2              data=0              opener=None         DIFF
+g= 760 c1=52 L=  903 C3+Ebar->B~w4#28           data=17 a7,a8,a9,a10,a11,a12,a13,a14,a15,a16,a17,a18,a19,a20,a21,a22,a23 opener=None         exact
+g= 760 c1=52 L=  945 C3+Ebar->F.C2              data=0              opener=None         DIFF
+g= 760 c1=52 L=  987 C3+Ebar->Bbar              data=17 a7,a8,a9,a10,a11,a12,a13,a14,a15,a16,a17,a18,a19,a20,a21,a22,a23 opener=None         exact
+g= 760 c1=52 L= 1029 C3+Ebar->C~w4#27           data=0              opener=None         DIFF
+g= 760 c1=52 L= 1071 C3+Ebar->B~w4#28           data=17 a7,a8,a9,a10,a11,a12,a13,a14,a15,a16,a17,a18,a19,a20,a21,a22,a23 opener=None         exact
+g= 760 c1=52 L= 1113 C3+Ebar->F.C2              data=0              opener=None         DIFF
+g= 760 c1=52 L= 1155 C3+Ebar->Bbar              data=17 a7,a8,a9,a10,a11,a12,a13,a14,a15,a16,a17,a18,a19,a20,a21,a22,a23 opener=None         exact
+g= 760 c1=52 L= 1197 C3+Ebar->C~w4#27           data=0              opener=None         exact
+g= 760 c1=52 L= 1239 C3+Ebar->B~w4#28           data=17 a7,a8,a9,a10,a11,a12,a13,a14,a15,a16,a17,a18,a19,a20,a21,a22,a23 opener=None         exact
+g= 760 c1=52 L= 1281 C3+Ebar->F.C2              data=0              opener=None         DIFF
+g= 760 c1=66 L=  903 A+Ebar->Ebar.A             data=24 a0,a1,a2,a3,a4,a5,a6,a7,a8,a9,a10,a11,a12,a13,a14,a15,a16,a17,a18,a19,a20,a21,a22,a23 opener=None         exact
+g= 760 c1=66 L=  945 A+Ebar->Ebar.A             data=24 a0,a1,a2,a3,a4,a5,a6,a7,a8,a9,a10,a11,a12,a13,a14,a15,a16,a17,a18,a19,a20,a21,a22,a23 opener=None         exact
+g= 760 c1=66 L=  987 A+Ebar->Ebar.A             data=24 a0,a1,a2,a3,a4,a5,a6,a7,a8,a9,a10,a11,a12,a13,a14,a15,a16,a17,a18,a19,a20,a21,a22,a23 opener=None         exact
+g= 760 c1=66 L= 1029 A+Ebar->Ebar.A             data=24 a0,a1,a2,a3,a4,a5,a6,a7,a8,a9,a10,a11,a12,a13,a14,a15,a16,a17,a18,a19,a20,a21,a22,a23 opener=None         exact

@@ -1,0 +1,110 @@
+g= 606 c1=38 L=  273 D1+Ebar->F.C2              data=0              opener=None         exact
+g= 606 c1=38 L=  315 D1+Ebar->A~w4#7            data=0              opener=None         exact
+g= 606 c1=38 L=  357 D1+Ebar->A~w4#7            data=0              opener=None         DIFF
+g= 606 c1=38 L=  399 D1+Ebar->F.C2              data=0              opener=None         DIFF
+g= 606 c1=38 L=  441 D1+Ebar->A~w4#19           data=0              opener=None         DIFF
+g= 606 c1=38 L=  483 D1+Ebar->Bbar              data=0              opener=('a7', 38)   exact  GOOD
+g= 606 c1=38 L=  525 D1+Ebar->B.Bbar.A          data=2 c1*,a8       opener=('a9', 38)   exact  GOOD
+g= 606 c1=38 L=  567 D1+Ebar->Bbar              data=0              opener=('a7', 38)   exact  GOOD
+g= 606 c1=38 L=  609 D1+Ebar->F.C2              data=0              opener=None         exact
+g= 606 c1=38 L=  651 D1+Ebar->B~w4#20           data=0              opener=('a7', 38)   exact  GOOD
+g= 606 c1=38 L=  693 D1+Ebar->F.C2              data=0              opener=None         DIFF
+g= 606 c1=38 L=  735 D1+Ebar->A~w4#7            data=0              opener=None         exact
+g= 606 c1=38 L=  777 D1+Ebar->A~w4#7            data=0              opener=None         exact
+g= 606 c1=38 L=  819 D1+Ebar->F.C2              data=0              opener=None         DIFF
+g= 606 c1=38 L=  861 D1+Ebar->A~w4#19           data=0              opener=None         DIFF
+g= 606 c1=38 L=  903 D1+Ebar->Bbar              data=0              opener=('a7', 38)   exact  GOOD
+g= 606 c1=38 L=  945 D1+Ebar->B.Bbar.A          data=2 c1*,a8       opener=('a9', 38)   exact  GOOD
+g= 606 c1=38 L=  987 D1+Ebar->Bbar              data=0              opener=('a7', 38)   exact  GOOD
+g= 606 c1=38 L= 1029 D1+Ebar->F.C2              data=0              opener=None         exact
+g= 606 c1=38 L= 1071 D1+Ebar->B~w4#20           data=0              opener=('a7', 38)   exact  GOOD
+g= 606 c1=38 L= 1113 D1+Ebar->F.C2              data=0              opener=None         DIFF
+g= 606 c1=38 L= 1155 D1+Ebar->A~w4#7            data=0              opener=None         DIFF
+g= 606 c1=38 L= 1197 D1+Ebar->A~w4#7            data=0              opener=None         exact
+g= 606 c1=38 L= 1239 D1+Ebar->F.C2              data=0              opener=None         DIFF
+g= 606 c1=38 L= 1281 D1+Ebar->A~w4#19           data=0              opener=None         exact
+g= 606 c1=38 L= 1323 D1+Ebar->Bbar              data=0              opener=('a7', 38)   exact  GOOD
+g= 606 c1=38 L= 1365 D1+Ebar->B.Bbar.A          data=2 c1*,a8       opener=('a9', 38)   exact  GOOD
+g= 606 c1=38 L= 1407 D1+Ebar->Bbar              data=0              opener=('a7', 38)   exact  GOOD
+g= 606 c1=38 L= 1449 D1+Ebar->F.C2              data=0              opener=None         DIFF
+g= 606 c1=38 L= 1491 D1+Ebar->B~w4#20           data=0              opener=('a7', 38)   exact  GOOD
+g= 606 c1=38 L= 1533 D1+Ebar->F.C2              data=0              opener=None         DIFF
+g= 606 c1=38 L= 1575 D1+Ebar->A~w4#7            data=0              opener=None         exact
+g= 606 c1=38 L= 1617 D1+Ebar->A~w4#7            data=0              opener=None         exact
+g= 606 c1=38 L= 1659 D1+Ebar->F.C2              data=0              opener=None         DIFF
+g= 606 c1=38 L= 1701 D1+Ebar->A~w4#19           data=0              opener=None         DIFF
+g= 606 c1=38 L= 1743 D1+Ebar->Bbar              data=0              opener=('a7', 38)   exact  GOOD
+g= 606 c1=38 L= 1785 D1+Ebar->B.Bbar.A          data=2 c1*,a8       opener=('a9', 38)   exact  GOOD
+g= 606 c1=38 L= 1827 D1+Ebar->Bbar              data=0              opener=('a7', 38)   exact  GOOD
+g= 606 c1=38 L= 1869 D1+Ebar->F.C2              data=0              opener=None         exact
+g= 606 c1=38 L= 1911 D1+Ebar->B~w4#20           data=0              opener=('a7', 38)   exact  GOOD
+g= 606 c1=38 L= 1953 D1+Ebar->F.C2              data=0              opener=None         DIFF
+g= 606 c1=38 L= 1995 D1+Ebar->A~w4#7            data=0              opener=None         DIFF
+g= 606 c1=38 L= 2037 D1+Ebar->A~w4#7            data=0              opener=None         DIFF
+g= 606 c1=38 L= 2079 D1+Ebar->F.C2              data=0              opener=None         DIFF
+g= 606 c1=38 L= 2121 D1+Ebar->A~w4#19           data=0              opener=None         DIFF
+g= 606 c1=38 L= 2163 D1+Ebar->Bbar              data=0              opener=('a7', 38)   exact  GOOD
+g= 606 c1=38 L= 2205 D1+Ebar->B.Bbar.A          data=2 c1*,a8       opener=('a9', 38)   exact  GOOD
+g= 606 c1=38 L= 2247 D1+Ebar->Bbar              data=0              opener=('a7', 38)   exact  GOOD
+g= 606 c1=38 L= 2289 D1+Ebar->F.C2              data=0              opener=None         exact
+g= 606 c1=38 L= 2331 D1+Ebar->B~w4#20           data=0              opener=('a7', 38)   exact  GOOD
+g= 606 c1=38 L= 2373 D1+Ebar->F.C2              data=0              opener=None         DIFF
+g= 606 c1=38 L= 2415 D1+Ebar->A~w4#7            data=0              opener=None         exact
+g= 606 c1=38 L= 2457 D1+Ebar->A~w4#7            data=0              opener=None         DIFF
+g= 606 c1=38 L= 2499 D1+Ebar->F.C2              data=0              opener=None         DIFF
+g= 606 c1=38 L= 2541 D1+Ebar->A~w4#19           data=0              opener=None         DIFF
+g= 606 c1=52 L=  273 D1+Ebar->Bbar              data=0              opener=('a7', 52)   DIFF
+g= 606 c1=52 L=  315 D1+Ebar->F.C2              data=0              opener=None         exact
+g= 606 c1=52 L=  357 D1+Ebar->B~w4#20           data=0              opener=('a7', 52)   exact  GOOD
+g= 606 c1=52 L=  399 D1+Ebar->F.C2              data=0              opener=None         DIFF
+g= 606 c1=52 L=  441 D1+Ebar->A~w4#7            data=0              opener=None         exact
+g= 606 c1=52 L=  483 D1+Ebar->A~w4#7            data=0              opener=None         DIFF
+g= 606 c1=52 L=  525 D1+Ebar->F.C2              data=0              opener=None         exact
+g= 606 c1=52 L=  567 D1+Ebar->A~w4#19           data=0              opener=None         DIFF
+g= 606 c1=52 L=  609 D1+Ebar->Bbar              data=0              opener=('a7', 52)   exact  GOOD
+g= 606 c1=52 L=  651 D1+Ebar->B.Bbar.A          data=2 c1*,a8       opener=('a9', 52)   exact  GOOD
+g= 606 c1=52 L=  693 D1+Ebar->Bbar              data=0              opener=('a7', 52)   exact  GOOD
+g= 606 c1=52 L=  735 D1+Ebar->F.C2              data=0              opener=None         DIFF
+g= 606 c1=52 L=  777 D1+Ebar->B~w4#20           data=0              opener=('a7', 52)   exact  GOOD
+g= 606 c1=52 L=  819 D1+Ebar->F.C2              data=0              opener=None         DIFF
+g= 606 c1=52 L=  861 D1+Ebar->A~w4#7            data=0              opener=None         exact
+g= 606 c1=52 L=  903 D1+Ebar->A~w4#7            data=0              opener=None         exact
+g= 606 c1=52 L=  945 D1+Ebar->F.C2              data=0              opener=None         exact
+g= 606 c1=52 L=  987 D1+Ebar->A~w4#19           data=0              opener=None         exact
+g= 606 c1=52 L= 1029 D1+Ebar->Bbar              data=0              opener=('a7', 52)   exact  GOOD
+g= 606 c1=52 L= 1071 D1+Ebar->B.Bbar.A          data=2 c1*,a8       opener=('a9', 52)   exact  GOOD
+g= 606 c1=52 L= 1113 D1+Ebar->Bbar              data=0              opener=('a7', 52)   exact  GOOD
+g= 606 c1=52 L= 1155 D1+Ebar->F.C2              data=0              opener=None         DIFF
+g= 606 c1=52 L= 1197 D1+Ebar->B~w4#20           data=0              opener=('a7', 52)   exact  GOOD
+g= 606 c1=52 L= 1239 D1+Ebar->F.C2              data=0              opener=None         DIFF
+g= 606 c1=52 L= 1281 D1+Ebar->A~w4#7            data=0              opener=None         DIFF
+g= 606 c1=52 L= 1323 D1+Ebar->A~w4#7            data=0              opener=None         DIFF
+g= 606 c1=52 L= 1365 D1+Ebar->F.C2              data=0              opener=None         DIFF
+g= 606 c1=52 L= 1407 D1+Ebar->A~w4#19           data=0              opener=None         DIFF
+g= 606 c1=52 L= 1449 D1+Ebar->Bbar              data=0              opener=('a7', 52)   exact  GOOD
+g= 606 c1=52 L= 1491 D1+Ebar->B.Bbar.A          data=2 c1*,a8       opener=('a9', 52)   exact  GOOD
+g= 606 c1=52 L= 1533 D1+Ebar->Bbar              data=0              opener=('a7', 52)   exact  GOOD
+g= 606 c1=52 L= 1575 D1+Ebar->F.C2              data=0              opener=None         DIFF
+g= 606 c1=52 L= 1617 D1+Ebar->B~w4#20           data=0              opener=('a7', 52)   exact  GOOD
+g= 606 c1=52 L= 1659 D1+Ebar->F.C2              data=0              opener=None         DIFF
+g= 606 c1=52 L= 1701 D1+Ebar->A~w4#7            data=0              opener=None         DIFF
+g= 606 c1=52 L= 1743 D1+Ebar->A~w4#7            data=0              opener=None         DIFF
+g= 606 c1=52 L= 1785 D1+Ebar->F.C2              data=0              opener=None         DIFF
+g= 606 c1=52 L= 1827 D1+Ebar->A~w4#19           data=0              opener=None         exact
+g= 606 c1=52 L= 1869 D1+Ebar->Bbar              data=0              opener=('a7', 52)   exact  GOOD
+g= 606 c1=52 L= 1911 D1+Ebar->B.Bbar.A          data=2 c1*,a8       opener=('a9', 52)   exact  GOOD
+g= 606 c1=52 L= 1953 D1+Ebar->Bbar              data=0              opener=('a7', 52)   exact  GOOD
+g= 606 c1=52 L= 1995 D1+Ebar->F.C2              data=0              opener=None         DIFF
+g= 606 c1=52 L= 2037 D1+Ebar->B~w4#20           data=0              opener=('a7', 52)   exact  GOOD
+g= 606 c1=52 L= 2079 D1+Ebar->F.C2              data=0              opener=None         DIFF
+g= 606 c1=52 L= 2121 D1+Ebar->A~w4#7            data=0              opener=None         DIFF
+g= 606 c1=52 L= 2163 D1+Ebar->A~w4#7            data=0              opener=None         DIFF
+g= 606 c1=52 L= 2205 D1+Ebar->F.C2              data=0              opener=None         exact
+g= 606 c1=52 L= 2247 D1+Ebar->A~w4#19           data=0              opener=None         DIFF
+g= 606 c1=52 L= 2289 D1+Ebar->Bbar              data=0              opener=('a7', 52)   exact  GOOD
+g= 606 c1=52 L= 2331 D1+Ebar->B.Bbar.A          data=2 c1*,a8       opener=('a9', 52)   exact  GOOD
+g= 606 c1=52 L= 2373 D1+Ebar->Bbar              data=0              opener=('a7', 52)   exact  GOOD
+g= 606 c1=52 L= 2415 D1+Ebar->F.C2              data=0              opener=None         exact
+g= 606 c1=52 L= 2457 D1+Ebar->B~w4#20           data=0              opener=('a7', 52)   exact  GOOD
+g= 606 c1=52 L= 2499 D1+Ebar->F.C2              data=0              opener=None         exact
+g= 606 c1=52 L= 2541 D1+Ebar->A~w4#7            data=0              opener=None         DIFF
