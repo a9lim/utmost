@@ -614,3 +614,33 @@ linear time in the kernel, so the kernel does share). `Nat.log2` is not accelera
 kernel (a loop calling it ran for minutes), so codes avoid it. A set-at-a-time abstraction on
 tries without neon's truncation blows up: the nested call `F(F(·))` makes the work grow like
 `1.47^depth`.
+
+**The 1-ending half is proved in Lean** [ran, 2026-12-29]. `stops_one : ∀ x, Stops (true :: x)`
+(`lean/Decidability/M4N2/Counters/NestedAT2O1.lean`), axioms `[propext, Quot.sound]`. The pieces:
+
+- `NestedAT2Word.lean`: `F`, `G` as total functions (`fg` with fuel `|w| + 1`, enough by
+  `fg_total`; more fuel changes nothing, `fg_succ`), the six rules as `@[simp]` equations, `Res`
+  as a monad, and `stops_tB`/`stops_g0` (a `T` or `G_0` at the near end does not change whether
+  the orbit stops; the `G_0` clock is six visits, then the visit passes to the word behind it).
+- `NestedAT2Abs.lean`: neon's abstraction on tries, `ab`, with soundness `ab_sound` (the claim
+  `FC b p S`: every value of the map on a word starting with `p` is covered by `S`). The base
+  images (`BF0` … `BG2`) are proved by one induction on the length (`base_all`), and Lemmas 1/2
+  (`F` never writes `1^k 0 1` or `1^k 0001`) by another (`F_not_bad`). `closeT T k cur K` is the
+  closure check, cutting every pattern to `T` cells after each step; `closeT_sound` turns `true`
+  into "every word covered by `cur` stops, given `K`".
+- Truncating the patterns of the closure itself (not only the nested ones, which neon already
+  cuts to `|y| + 2`) is what makes the kernel affordable: Stage 1's first funnel drops from 37,784
+  distinct abstraction calls to 5,280 at 23 cells (the core has 23), and from 27 s to 3.6 s in
+  the kernel. A memo threaded through the abstraction does not pay here: the patterns are long
+  (20-50 cells) and almost never repeat (37,784 distinct calls out of 44,910), and the trie
+  lookups made the check slower (43 s against 27 s).
+- With truncation every identity but one becomes a direct closure. `0^5 1 00 111` (Theorem C)
+  closes on its own at 28 cells (69.6k calls), so Theorem A, Corollary B and the map `H` are not
+  needed; Corollary B's `0^6 1 00 111 00 1 00 1` then closes in 3 steps, and Links 1-6 (including
+  Link 6, from the pattern `1`) close in at most 9 steps each. Only `0^7 1` keeps its identity
+  `F^2(X 0^7 1) = G^3(X) 000 1 00 111` (`id_g71`, proved by `simp` with the rules, `X` unknown):
+  its direct closure costs 408k calls, more than all the others together. The image of `G^3`
+  comes from the abstraction (`g3_sub`).
+- The chain is 18 patterns (`NestedAT2O1Data.lean`); the checks sit in four modules
+  (`NestedAT2O1Ca` … `Cd`) so Lake runs them in parallel: 108 CPU-s, 73 s wall on the M5 Max, the
+  largest `0^5 1 00 111` at 73 s. The interpreter (`#eval`) runs all of them in under a second.
