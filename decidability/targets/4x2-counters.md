@@ -178,10 +178,21 @@ says so.
 **In Lean.** `cntrank.py --emit CERTS PROVED lean` runs `utmost rank 4 2
 --certs CERTS --split-out PROVED --lean Generated.M4N2Counter` and writes
 `lean/CounterBatch.lean`; Lake target `CounterBatch` (lakefile, beside
-`RefineBatch`). The five (`../data/4x2-counter-certs.txt`,
-`../data/4x2-counter-proved.tsv`): 47 jobs, a few seconds on the Mac;
-`#print axioms` on each `decided` gives `[propext, Quot.sound]`. No new
-Lean: ordinary `Utmost/Rank.lean` certificates.
+`RefineBatch`). All five built (47 jobs, a few seconds on the Mac), and
+`#print axioms` on each `decided` gave `[propext, Quot.sound]`. By the time
+they were done, main's hole list (138 left) had three of them closed by
+other batches: `---1LB_1LC0LC_0RD1LB_0RA1RD` (ExtentEsc and
+EverywhereTail), `0LB---_1RC1LB_0LD1RD_1RA0RC` and
+`1LB---_0RC0RA_1RB1LD_1RC0LD` (the sweep lane, with the same certificates'
+split codes, found by the ordinary search over a one- or two-cell window).
+So the batch keeps the two still open there,
+`0LA1RB_1RC0RA_0LD---_1RA1LD` and `0LB---_0LC0RD_1RD1LC_1LA1RB`
+(`../data/4x2-counter-certs.txt`, `../data/4x2-counter-proved.tsv`; 26
+jobs, axioms `[propext, Quot.sound]` on both). No new Lean: ordinary
+`Utmost/Rank.lean` certificates. Of the three below, the countdown
+`1LA0LB_1LC---_0RD1RD_0LA0RC` is closed in main by ExtentEsc and
+EverywhereTail (its runs that never come back are what the escape family
+exempts).
 
 **The three left, and why the digit patterns miss them** [ran, hand]:
 

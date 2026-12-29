@@ -1,8 +1,5 @@
-import Generated.M4N2Counter.Split257286975
 import Generated.M4N2Counter.Split769999984
 import Generated.M4N2Counter.Split825687039
-import Generated.M4N2Counter.Split842834915
-import Generated.M4N2Counter.Split4113815843
 
 /-!
 Root of the Lake target `CounterBatch`: the holes of
