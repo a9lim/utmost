@@ -27,6 +27,110 @@ on `(3, 2)`, so `phi(G_j)` is an exact integer. Ether consistency forces
 pristine gun stream is `gamma = 0` and the source lane's gap class is
 `k = 2 - gamma (mod 6)`.
 
+## Where it stands (2026-12-29)
+
+No programmable source. What this lane leaves is a reason the gun's
+stream can't hold one with the objects Rule 110 is known to have, the
+place where the reason stops, and the exact size of what would be needed.
+
+**1. The clean-collision model is closed [hand + ran].** Call a payload
+*clean* when its objects are far enough apart that every `A` meets one
+settled glider at a time (the swap catalog's isolated two-body
+collisions; in practice about 50 cells, where the program lane saw
+escorts coexist). Then:
+
+- The escort is period 2 by arithmetic. `A + Ebar` classes are
+  `phi(v_Ebar - w_A) mod 84`; a crossing moves the class by
+  `phi(delta) - phi(G)`, so with `phi(G) = 46 + 14 gamma` the `Ebar` map
+  is `k -> k - 1 - gamma` (`k = 1, 4`), `k -> k + 1 - gamma` (`k = 0, 5`),
+  `k = 2, 3` absorbed. On the pristine stream (`gamma = 0`) its only live
+  cycle is `1 <-> 0`, with zero drift (`eta = 4t + 15x` gives
+  `-62 + 78 = 2 eta(g)`). The `A`s leave it alternating
+  `gamma = (1, 5)`, gap classes `k = (1, 3)`. On that stream the only live
+  cycle shifts every `A` by the same amount: transparent.
+- Every object becomes that escort or vanishes. `cascade.py` runs every
+  `(glider, class)` start (`Ebar`, `E1`–`E3`, `C1`–`C3`, `D1`, `D2`, `F`,
+  `G1`, `Bbar`; 38 starts) through the catalog with splits followed: 32
+  end as escorts, 6 vanish; downstream of an escort, 32 are transparent,
+  6 vanish.
+- **So, in the clean model, a gun-borne payload is a stateless filter, the
+  stream at any point right of a live gun is the pristine `k = 2` stream
+  or the escorted `(1, 3)` stream (up to translation), and no object stays
+  anywhere but in the gun's frame** (everything placed at the wall
+  becomes an escort and leaves at `-20/77`). A live gun lights the wall
+  for ever with a stream no `C2` plugs; the class arithmetic below says no
+  period-2 stream from the gun could be plugged anyway.
+- The same closure over every uniform single-`A` train (all 18 classes mod
+  252, which covers the front's converters' outputs) never reaches a
+  pluggable stream and never makes a period above 2: `k = 1` and `k = 5`
+  admit dividers (`E8`, 8 to 1; a two-loop tandem, 64 to 1) that keep the
+  class odd, `k = 3` is transparent, `k = 2` doubles to `(3, 1)`, which is
+  a fixed point. Over all words of 1 or 2 increments no clean stage maps
+  non-pluggable to pluggable.
+- What the clean model can do is convert once period 3 exists: 3,510
+  (word, start) pairs among the 1,938 period-3 words are clean
+  divide-by-15s to a uniform `k = 4` or `k = 0` train, and three of their
+  necklaces, `(0, 2, 4)`, `(3, 5, 4)`, `(3, 4, 5)`, satisfy the gun's
+  constraint below. **The barrier is exactly making period 3.**
+
+**2. Class arithmetic for any transparent gun-frame payload [hand].**
+Over one output period of `p` gun periods with `m` single `A`s,
+`m = p (mod 7)` and `sum gamma' = 5 (p - m)/7 (mod 6)`; for a transparent
+payload `sum k = 2p (mod 6)`. With the source lane's pair table: no
+pluggable necklace at `p = 1, 2`; at `p = 3` exactly `(0)`, `(4)`,
+`(0, 1, 5)`, `(0, 5, 1)`.
+
+**3. Where the model stops, and what was checked beyond it [ran].**
+Outside the clean model are bound states (gliders close enough to act
+together on one `A`) and objects not in the catalog.
+
+- SAT (`gunsat.py`): no gun-frame object of period 3 or 4 (output not of
+  a smaller period) fits in 31 cells (UNSAT, 551 s and 662 s); no object of
+  25 cells moves through the gun's stream at any lab speed from `-0.43` to
+  `+0.03` with `b = 1` or `b = 2` crossings per period, the wall excepted.
+  The escort itself needs about 25 cells, so these windows hold
+  escort-sized things, not bound pairs (about 50).
+- Random bits: 4,000 near-field seeds (0–40 cells behind the gun's core,
+  the only place a `B` can reach the gun before an `A` meets it) and 8,000
+  far-field seeds (150–400 cells): gun-frame periods 1, 2, or a dead gun.
+- Gliders ahead of the gun, every phase, gaps to 340: all kill it except
+  `G1` (stream unchanged) and `Bbar` (absorbed).
+
+**4. Read on the four routes.**
+
+- *Divider in the gun's stream:* closed for clean payloads (stateless) and
+  for compact ones up to 31 cells at periods 3 and 4. Open: bound states
+  of 30–60 cells, and objects outside the catalog.
+- *Modulated gun:* from behind only the near field can reach it (a `B`
+  within about 20 cells of the core; nothing else outruns the stream), and
+  4,000 near-field seeds never modulated it. From ahead, every single
+  glider kills it or leaves it alone. Open: multi-glider dressings.
+- *Cavity with an output port:* not tested here beyond the ahead census
+  (an `Ebar` ahead is the cavity-shaped dressing; it kills the gun). The
+  program lane's two-gun phalanx has no port.
+- *Slow mover (lab speed in `(-20/77, 0)`):* none in the clean model
+  (every object locks with zero drift or dies), none of 25 cells (SAT).
+
+**5. What would settle more [open].** For jobe, when it's quiet:
+
+- The source lane's `n = 2` converters of the front's stream
+  (`(0, 0, 5)`, the one slot where a pluggable necklace meets the class
+  relation at the smallest period): `cd
+  ~/scratch/utmost-source/rule110/source && setsid -f nohup nice -n 12
+  ~/scratch/utmost-source/venv/bin/python census.py 50 3000000 21
+  2:11:31:1 > ~/scratch/utmost-source/n2_3M.txt 2>&1`. 21 instances, one
+  per worker, each capped at 3M conflicts (the source lane's 1.5M took
+  about 4 minutes on the Mac), so about 10–15 minutes wall and 4 CPU-hours,
+  under 0.5 GB each. Unknowns again at 30M (about 1.5 hours each).
+- Pushing the gun-frame bound past escort size: copy
+  `universality/scripts/rule110/` to `~/scratch/utmost-supply/rule110/`,
+  then in `supply/`: `for b in 3 4; do for w in 36 40; do setsid -f nohup
+  nice -n 12 timeout 3600 ~/scratch/utmost-source/venv/bin/python
+  gunsat.py $b 0 $w --minper --solver cadical195 >
+  ~/scratch/utmost-supply/b${b}w${w}.txt 2>&1; done; done` (four
+  instances, an hour each at most, under 1 GB). Worth less than the first:
+  a bound pair of escorts needs about 50 cells.
+
 ## Log (appended as work proceeds)
 
 - Read `lanes-common.md`, `rule110-program.md`, `rule110-source.md`, the
@@ -172,3 +276,17 @@ pristine gun stream is `gamma = 0` and the source lane's gap class is
     gun's `sum gamma = 0`, so a transparent period-3 modifier of the gun's
     stream landing on it, followed by a clean divide-by-15, would be a
     pluggable source.
+- **Far-field random seeds [ran]** (`near.py 20000.. 8000 150 400 8 40`,
+  about 13 CPU-minutes): random bits, widths 8–40, written 150–400 cells
+  behind the gun's core, gun-frame period after 15,400 steps: 1 (3,618)
+  or 2 (4,382), the gun alive in all 8,000. Nothing else.
+- **Which period-3 streams one clean stage makes pluggable, by engine
+  [hand, from the `allwords 3` hits].** The hit necklaces are `(0, 2, 4)`,
+  `(2, 4, 4)`, `(3, 5, 4)`, `(3, 4, 5)` and `(1, 4, 5)` (each in three
+  rotations). A transparent period-3 payload on the gun's stream needs
+  `sum k = 0 (mod 6)`: `(0, 2, 4)`, `(3, 5, 4)` and `(3, 4, 5)` qualify. A
+  converter of the front's stream with `m = 3` needs `30 + 14K = 8n
+  (mod 84)`, so `K` odd; none of the five has odd `K`, so on the front's
+  side the direct targets stay the source lane's pluggable necklaces
+  (`(0, 0, 5)` at `n = 2`). `T3`'s `(4, 4, 3)` (`K = 5`) goes to `(5)`
+  eating 14 of 15 and then to `(3)`, as the source lane found.
