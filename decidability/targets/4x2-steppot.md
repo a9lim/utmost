@@ -165,3 +165,22 @@ It is useful where a second argument says the run keeps coming back to the heavy
 - The six with none (T4, #16, #31, T11, T12, T13) have, by Farkas, a nonnegative combination of
   transitions that cycles its states while moving toward the heavy end at no cost, on both
   sides.
+
+**Crossed with the frontier [ran].** For the 47 open holes in `../data/4x2-narrow-exempt.tsv`,
+the side of the narrowest exemption (a pattern ending `[0]` is a right frontier, one starting
+`[0]` a left frontier) against the potential's heavy side:
+
+- **Heavy side opposite the frontier, the #9 shape (37):** #1, #7, #8, #10, #11, #12, #13, #14,
+  #15, #17, #18, #19, #20, #21, #22, #23, #24, #25, #26, #28, #29, #30, #33, #34, #36, #38, #40,
+  #42, #44, #50, #53, #54, #55, #56, #62, #63, #65 (#15, #17, #20, #23, #28, #30, #34, #36, #50
+  have exemptions on both sides, so one of their two frontiers is on the heavy side). Here
+  drifting means escaping toward the frontier, and `hE` follows once every pass between two
+  frontier visits reaches a fixed window `[z, z + L]` at the heavy end while the run stays on
+  the heavy end's far side of `z`: each such pass spends a step in the window, so there are at
+  most `bound C L` of them (`low_le`). For the `Cond` ones among them (#7, #8, #12, #14, #22,
+  #25, #26, #44, #63, #65 on the left; #10, #11, #18, #19, #21, #24, #29, #33, #38, #40, #42,
+  #54, #56 on the right) the heavy end's far side is fixed by `Cond` itself, as in §6's first
+  bullet.
+- **Potential only on the frontier's side, the #5 shape (6):** #5, #27, #43, #48, #49, #57.
+  Heavy toward a frontier that moves, nothing bounds it below; few3 found this dead for #5.
+- **None:** #16, #31, #67; #66's exemption is not at an end of the tape.
