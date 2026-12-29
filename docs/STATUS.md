@@ -1008,6 +1008,18 @@ a halt would need one more entry.
     symbol. Left open: leader streams of period 2 or more (no source
     known) and the `B` multiplier `Ebar + B → B~w10 Ebar A~w12`, the one
     place data appear without a character eaten.
+  - The multiplier doesn't make a ROM
+    ([`rule110-rom.md`](../universality/rule110-rom.md)). Against `Ebar`
+    the `B` family keeps the character only along one chain, `B → Bw10 →
+    (B Bbar) → Bw10 …`, which emits a compact `A³` every second
+    character, and `A³` crosses an `Ebar` in no class, so a clean pass
+    reads at most two characters from a lone `B` (four over all 301
+    packets tried). Every pass moves the characters it reads, so no tape
+    is restored (a two-character tape closes up by at least 14 units a
+    pass). And `A^m + B^n` cancels unit for unit in every class, so data
+    spent on the `B` stream never get past its source. By-products: a
+    `B → A` reflector (pair `(245, 49)`, one character left in place) and
+    a catalyst that passes `Bw10` unchanged while emitting 7 `A` units.
   - The swap layout's right end has no blank source in the clean model
     ([`rule110-blank.md`](../universality/rule110-blank.md)). In the gun's
     frame an `F` drifts toward the gun and kills it, and no `X + B`
