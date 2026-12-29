@@ -109,7 +109,7 @@ does.
   with the meeting point walked past it (gun 2 started 24 or more periods
   early): gun 2's `B`s reach the escort first, the two streams meet in a
   composite that absorbs both and drifts right at about 0.036 cells per
-  step, and gun 2 dies (nine of nine runs to 30,000 steps). With the meeting
+  step, and gun 2 dies (eight of eight runs to 30,000 steps). With the meeting
   point right of the escort (`n <= 22`), period 2 for ever.
 - *Junk ahead of a gun can displace it, once.* Random bits (widths 6–30)
   written within 40 cells ahead of a gun leave a live, displaced gun in 11
@@ -120,8 +120,8 @@ does.
   (30,000 trials) the junk never does this. So a modulated gun exists as a
   one-shot event (the supply lane's route 2), but only from material
   already in the front near field. No single glider does it, at any phase,
-  on either side (about 700,000 placements), and neither do pairs of `F`
-  and `Ebar` ahead (about 69,000).
+  on either side (about 870,000 placements), and neither do pairs of `F`
+  and `Ebar` ahead (about 70,000).
 - *A blind spot in the earlier census.* `near.py`'s window test is anchored
   on the unperturbed gun, so it counts a displaced live gun as period 1,
   the same as an untouched one. The scans here check place and phase
@@ -205,7 +205,7 @@ is the supply problem again, one level down.
   so gun 2's `B`s reach it before gun 1's `A`s. The two meet in a composite
   that absorbs both streams (`?w11`, `E~w5`, `?w9`, `?w7` in turn), drifts
   right at about 0.036 cells per step in the gun frame, and kills gun 2
-  (dead by step 30,000 in all nine runs). Gun 1 is untouched and its `A`s
+  (dead by step 30,000 in all eight runs). Gun 1 is untouched and its `A`s
   then run out through the cavity. So the counter can be compared with a
   stored position, but the comparison comes out once, as a gun's death.
 - **Junk next to a gun can displace it, from ahead only [ran]**
