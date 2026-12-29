@@ -272,7 +272,7 @@ theorem m_t2e {E : Nat} (L : List Sym) (hE : L.length + 3 ≤ E) :
   (reach_one (q' := 0) (t' := ⟨0 :: L, 0, [1, 1]⟩) rfl (by lenb))
 
 /-- `T0`: `C` on a 0 before `0 1 1`, after a run of length `≡ 0`. -/
-theorem m_t0 {E : Nat} (L r : List Sym) (hE : L.length + r.length + 4 ≤ E) :
+theorem m_t0 {E : Nat} (L r : List Sym) (hE : L.length + r.length + 3 ≤ E) :
     Reach E (Z L (0 :: 1 :: 1 :: r)) (Al (0 :: L) (1 :: 1 :: 0 :: r)) :=
   (reach_one (q' := 3) (t' := ⟨0 :: L, 0, 1 :: 1 :: r⟩) rfl (by lenb)).trans <|
   (reach_one (q' := 2) (t' := ⟨1 :: 0 :: L, 1, 1 :: r⟩) rfl (by lenb)).trans <|
@@ -506,5 +506,353 @@ theorem apass_turn {E : Nat} : ∀ (l R : List Sym) (S : List Sym) (ts : List Bo
                 · show S.length + 3 + (psi ts' (1 :: 1 :: 0 :: R)).length = _
                   rw [hl]; simp only [List.length_cons]; omega
         · rw [apass_one_one] at h; cases h
+
+/-! ## Runs
+
+`runs as` is the word `1^{a₁} 0 1^{a₂} 0 … 0 1^{aₙ}`. -/
+
+def ones (k : Nat) : List Sym := List.replicate k 1
+
+def runs : List Nat → List Sym
+  | [] => []
+  | [a] => ones a
+  | a :: b :: rs => ones a ++ 0 :: runs (b :: rs)
+
+theorem ones_shift : ∀ (n : Nat) (X : List Sym), ones (n + 1) ++ X = ones n ++ 1 :: X
+  | 0, _ => rfl
+  | n + 1, X => by
+    show 1 :: (ones (n + 1) ++ X) = 1 :: (ones n ++ 1 :: X)
+    rw [ones_shift n X]
+
+theorem ones_len (n : Nat) : (ones n).length = n := List.length_replicate
+
+/-- A word whose first run is `a ≥ 2` starts with `1 1`. -/
+theorem runs_two : ∀ (a : Nat) (rs : List Nat), runs ((a + 2) :: rs) = 1 :: 1 :: runs (a :: rs)
+  | _, [] => rfl
+  | _, _ :: _ => rfl
+
+theorem one_runs : ∀ (a : Nat) (rs : List Nat), 1 :: runs (a :: rs) = runs ((a + 1) :: rs)
+  | _, [] => rfl
+  | _, _ :: _ => rfl
+
+/-- A word whose first run is `3k + c`, cut after `3k` cells. -/
+theorem runs_split (k c : Nat) : ∀ (rs : List Nat),
+    runs ((3 * k + c) :: rs) = ones (3 * k) ++ runs (c :: rs)
+  | [] => by
+    show ones (3 * k + c) = ones (3 * k) ++ ones c
+    simp only [ones]
+    induction c with
+    | zero => simp
+    | succ c ih =>
+      rw [show 3 * k + (c + 1) = (3 * k + c) + 1 by omega, List.replicate_succ', ih,
+        List.replicate_succ', List.append_assoc]
+  | b :: rs => by
+    show ones (3 * k + c) ++ 0 :: runs (b :: rs) = ones (3 * k) ++ (ones c ++ 0 :: runs (b :: rs))
+    rw [← List.append_assoc]
+    congr 1
+    simp only [ones]
+    induction c with
+    | zero => simp
+    | succ c ih =>
+      rw [show 3 * k + (c + 1) = (3 * k + c) + 1 by omega, List.replicate_succ', ih,
+        List.replicate_succ', List.append_assoc]
+
+theorem runs_len_cons2 (a b : Nat) (rs : List Nat) :
+    (runs (a :: b :: rs)).length = a + 1 + (runs (b :: rs)).length := by
+  show (ones a ++ 0 :: runs (b :: rs)).length = _
+  simp only [List.length_append, List.length_cons, ones_len]; omega
+
+/-! ## The right pass
+
+From `Z` on the cell before a run, `C` reads three 1s at a time (`m_tok`, written back as
+`0 1 0`) and then what is left of the run: one 1 and a 0, which it passes (`m_one`); two 1s,
+`T2`, which turn it (`m_t2`, `m_t2e`); or none, and then the next run: two 1s turn it
+(`T0`, `m_t0`) and a single 1 turns it one cell later (`T0′`, `m_t0'`, `m_t0'e`). A run of
+`3k + 1` leaves `blk k` behind it, the pair `3 0` leaves `pairblk`. -/
+
+def T : Nat → List Sym
+  | 0 => []
+  | k + 1 => 1 :: 0 :: 0 :: T k
+
+theorem T_comm : ∀ (k : Nat) (L : List Sym), T k ++ 1 :: 0 :: 0 :: L = 1 :: 0 :: 0 :: (T k ++ L)
+  | 0, _ => rfl
+  | k + 1, L => by
+    show 1 :: 0 :: 0 :: (T k ++ 1 :: 0 :: 0 :: L) = 1 :: 0 :: 0 :: (1 :: 0 :: 0 :: (T k ++ L))
+    rw [T_comm k L]
+
+theorem T_len : ∀ k, (T k).length = 3 * k
+  | 0 => rfl
+  | k + 1 => by
+    show (T k).length + 1 + 1 + 1 = 3 * (k + 1)
+    rw [T_len k]; omega
+
+def blk (k : Nat) : List Sym := 0 :: 0 :: T k
+
+def pairblk : List Sym := [1, 0, 1, 0, 0]
+
+/-- What the right pass leaves on the left: the cells before the canonical cell, then the blocks of
+    the runs it passed. -/
+inductive BL : List Sym → Prop
+  | base (S : List Sym) : BL (1 :: 0 :: S)
+  | blk (k : Nat) {l : List Sym} : BL l → BL (blk k ++ l)
+  | pair {l : List Sym} : BL l → BL (pairblk ++ l)
+
+/-- `c` is `c'`, or reaches it. -/
+def Reach0 (E : Nat) (c c' : Config 4 2) : Prop := c = c' ∨ Reach E c c'
+
+theorem Reach0.trans {E : Nat} {c c' c'' : Config 4 2} (h1 : Reach0 E c c') (h2 : Reach E c' c'') :
+    Reach E c c'' := by
+  rcases h1 with rfl | h1
+  · exact h2
+  · exact h1.trans h2
+
+theorem m_toks {E : Nat} : ∀ (k : Nat) (L r : List Sym), L.length + 3 * k + r.length ≤ E →
+    Reach0 E (Z L (ones (3 * k) ++ r)) (Z (T k ++ L) r)
+  | 0, _, _, _ => Or.inl rfl
+  | k + 1, L, r, hE => by
+    have h1 : Reach E (Z L (ones (3 * (k + 1)) ++ r)) (Z (1 :: 0 :: 0 :: L) (ones (3 * k) ++ r)) :=
+      m_tok (E := E) L (ones (3 * k) ++ r) (by simp only [List.length_append, ones_len] at *; omega)
+    have h2 := m_toks (E := E) k (1 :: 0 :: 0 :: L) r (by simp only [List.length_cons] at *; omega)
+    rw [T_comm] at h2
+    right
+    show Reach E _ (Z (1 :: 0 :: 0 :: (T k ++ L)) r)
+    rcases h2 with h2 | h2
+    · rw [← h2]; exact h1
+    · exact h1.trans h2
+
+inductive CEnd
+  | esc
+  | t2 (k : Nat) (rest : List Nat)
+  | t0 (k b : Nat) (rest : List Nat)
+  | t0' (k : Nat) (rest : List Nat)
+
+/-- Where the right pass over `runs as` ends, and the runs it passes on the way. -/
+def cpass : List Nat → List Nat × CEnd
+  | [] => ([], .esc)
+  | [a] => ([], if a % 3 = 2 then .t2 (a / 3) [] else .esc)
+  | a :: b :: rest =>
+    if a % 3 = 1 then
+      ((a :: (cpass (b :: rest)).1), (cpass (b :: rest)).2)
+    else if a % 3 = 2 then ([], .t2 (a / 3) (b :: rest))
+    else if b = 1 then ([], .t0' (a / 3 - 1) rest)
+    else ([], .t0 (a / 3 - 1) b rest)
+
+def AllPos (l : List Nat) : Prop := ∀ a, a ∈ l → 1 ≤ a
+
+theorem AllPos.tail {a : Nat} {l : List Nat} (h : AllPos (a :: l)) : AllPos l :=
+  fun x hx => h x (List.mem_cons_of_mem a hx)
+
+theorem AllPos.head {a : Nat} {l : List Nat} (h : AllPos (a :: l)) : 1 ≤ a :=
+  h a List.mem_cons_self
+
+theorem nh_of_reach0 {E : Nat} {c c' : Config 4 2} (h : Reach0 E c c') (hc' : ¬ Halts machine c') :
+    ¬ Halts machine c := by
+  rcases h with rfl | h
+  · exact hc'
+  · exact not_halts_of_reach h hc'
+
+theorem cpass_nil : cpass [] = ([], .esc) := rfl
+
+theorem cpass_single (a : Nat) : cpass [a] = ([], if a % 3 = 2 then .t2 (a / 3) [] else .esc) := by
+  rw [cpass.eq_def]
+
+theorem cpass_pass {a b : Nat} {rest : List Nat} (ha : a % 3 = 1) :
+    cpass (a :: b :: rest) = (a :: (cpass (b :: rest)).1, (cpass (b :: rest)).2) := by
+  rw [cpass.eq_def]; simp [ha]
+
+theorem cpass_t2 {a b : Nat} {rest : List Nat} (ha : a % 3 = 2) :
+    cpass (a :: b :: rest) = ([], .t2 (a / 3) (b :: rest)) := by
+  rw [cpass.eq_def]; simp [ha]
+
+theorem cpass_t0' {a : Nat} {rest : List Nat} (ha : a % 3 = 0) :
+    cpass (a :: 1 :: rest) = ([], .t0' (a / 3 - 1) rest) := by
+  rw [cpass.eq_def]; simp [ha]
+
+theorem cpass_t0 {a b : Nat} {rest : List Nat} (ha : a % 3 = 0) (hb : b ≠ 1) :
+    cpass (a :: b :: rest) = ([], .t0 (a / 3 - 1) b rest) := by
+  rw [cpass.eq_def]; simp [ha, hb]
+
+/-- What the right pass does, by its outcome. -/
+def CSpec (Lb : List Sym) (bs : List Nat) : List Nat × CEnd → Prop
+  | (_, .esc) => ¬ Halts machine (Z Lb (runs bs))
+  | (pre, .t2 k rest) => bs = pre ++ (3 * k + 2) :: rest ∧ (∀ p, p ∈ pre → p % 3 = 1) ∧
+      ∃ Lb', BL Lb' ∧
+        (blk k ++ Lb').length + (runs rest).length + 1 =
+          Lb.length + (runs bs).length + (if rest = [] then 1 else 0) ∧
+        ∀ E, Lb.length + (runs bs).length + (if rest = [] then 1 else 0) ≤ E →
+          Reach E (Z Lb (runs bs)) (Al (blk k ++ Lb') (1 :: 1 :: runs rest))
+  | (pre, .t0 k b rest) => bs = pre ++ (3 * k + 3) :: b :: rest ∧ 2 ≤ b ∧
+      (∀ p, p ∈ pre → p % 3 = 1) ∧
+      ∃ S', S'.length + 2 + (runs (3 :: (b - 2) :: rest)).length = Lb.length + (runs bs).length ∧
+        ∀ E, Lb.length + (runs bs).length ≤ E →
+          Reach E (Z Lb (runs bs)) (Can S' (runs (3 :: (b - 2) :: rest)))
+  | (pre, .t0' k rest) => bs = pre ++ (3 * k + 3) :: 1 :: rest ∧ (∀ p, p ∈ pre → p % 3 = 1) ∧
+      ∃ Lb', BL Lb' ∧
+        (blk k ++ Lb').length + 4 + (runs rest).length =
+          Lb.length + (runs bs).length + (if rest = [] then 1 else 0) ∧
+        ∀ E, Lb.length + (runs bs).length + (if rest = [] then 1 else 0) ≤ E →
+          Reach E (Z Lb (runs bs)) (Al (1 :: 0 :: 1 :: (blk k ++ Lb')) (1 :: 1 :: runs rest))
+
+/-- `T0`, with the left pass after it: it turns at once. -/
+theorem m_t0_full {E : Nat} (k : Nat) (L r : List Sym) (hE : (T (k + 1)).length + L.length + r.length + 3 ≤ E) :
+    Reach E (Z (T (k + 1) ++ L) (0 :: 1 :: 1 :: r)) (Can (T k ++ L) (1 :: 1 :: 1 :: 0 :: r)) := by
+  have h1 := m_t0 (E := E) (T (k + 1) ++ L) r (by simp only [List.length_append] at *; omega)
+  have hA : apass (0 :: (T (k + 1) ++ L)) = .turn (T k ++ L) [false] := by
+    show apass (0 :: 1 :: 0 :: 0 :: (T k ++ L)) = _
+    rw [apass_zero, apass_a4]; rfl
+  obtain ⟨h2, _⟩ := apass_turn (E := E) (0 :: (T (k + 1) ++ L)) (1 :: 1 :: 0 :: r) (T k ++ L) [false]
+    (by simp only [List.length_cons, List.length_append] at *; omega) hA
+  exact h1.trans h2
+
+theorem cpass_spec : ∀ (bs : List Nat) (Lb : List Sym), AllPos bs → BL Lb → CSpec Lb bs (cpass bs)
+  | [], Lb, _, _ => by
+    rw [cpass_nil]; exact nh_C0 Lb
+  | [a], Lb, hp, hL => by
+    rw [cpass_single]
+    have h3 : a % 3 = 0 ∨ a % 3 = 1 ∨ a % 3 = 2 := by omega
+    rcases h3 with h3 | h3 | h3
+    · rw [if_neg (by omega)]
+      obtain ⟨k, rfl⟩ : ∃ k, a = 3 * k := ⟨a / 3, by omega⟩
+      have e : runs [3 * k] = ones (3 * k) ++ [] := by
+        rw [List.append_nil]; rfl
+      show ¬ Halts machine (Z Lb (runs [3 * k]))
+      rw [e]
+      exact nh_of_reach0 (m_toks (E := Lb.length + 3 * k) k Lb [] (by simp)) (nh_C0 _)
+    · rw [if_neg (by omega)]
+      obtain ⟨k, rfl⟩ : ∃ k, a = 3 * k + 1 := ⟨a / 3, by omega⟩
+      show ¬ Halts machine (Z Lb (runs [3 * k + 1]))
+      rw [runs_split]
+      exact nh_of_reach0 (m_toks (E := Lb.length + 3 * k + 1) k Lb [1] (by simp))
+        (nh_one_end _)
+    · rw [if_pos h3]
+      obtain ⟨k, rfl⟩ : ∃ k, a = 3 * k + 2 := ⟨a / 3, by omega⟩
+      have hk : (3 * k + 2) / 3 = k := by omega
+      rw [hk]
+      refine ⟨rfl, fun p hp => absurd hp (List.not_mem_nil), Lb, hL, ?_, fun E hE => ?_⟩
+      · simp only [blk, List.length_append, List.length_cons, T_len, runs, ones_len,
+          List.length_nil, if_pos]
+        omega
+      · simp only [if_pos] at hE
+        have e : runs [3 * k + 2] = ones (3 * k) ++ [1, 1] := by rw [runs_split]; rfl
+        rw [e]
+        have hlen : (runs [3 * k + 2]).length = 3 * k + 2 := ones_len _
+        exact (m_toks (E := E) k Lb [1, 1] (by simp only [List.length_cons, List.length_nil]; omega)).trans
+          (m_t2e (E := E) (T k ++ Lb) (by simp only [List.length_append, T_len]; omega))
+  | a :: b :: rest, Lb, hp, hL => by
+    have h3 : a % 3 = 0 ∨ a % 3 = 1 ∨ a % 3 = 2 := by omega
+    have hlen := runs_len_cons2 a b rest
+    rcases h3 with h3 | h3 | h3
+    · -- a run of length `≡ 0`: `T0` or `T0′`
+      have ha := hp.head
+      obtain ⟨k, rfl⟩ : ∃ k, a = 3 * (k + 1) := ⟨a / 3 - 1, by omega⟩
+      have hk : 3 * (k + 1) / 3 - 1 = k := by omega
+      have e0 : runs (3 * (k + 1) :: b :: rest) = ones (3 * (k + 1)) ++ 0 :: runs (b :: rest) := rfl
+      have htok := m_toks (E := Lb.length + (runs (3 * (k + 1) :: b :: rest)).length + 1) (k + 1) Lb
+        (0 :: runs (b :: rest)) (by rw [hlen]; simp only [List.length_cons]; omega)
+      by_cases hb : b = 1
+      · subst hb
+        rw [cpass_t0' h3, hk]
+        refine ⟨rfl, fun p hp => absurd hp (List.not_mem_nil), Lb, hL, ?_, fun E hE => ?_⟩
+        · rw [hlen]
+          cases rest with
+          | nil => simp [blk, T_len, runs, ones]; omega
+          | cons c rest =>
+            simp only [blk, List.length_append, List.length_cons, T_len, runs,
+              ones_len, reduceCtorEq, if_false]
+            omega
+        · rw [e0]
+          have htok' := m_toks (E := E) (k + 1) Lb (0 :: runs (1 :: rest))
+            (by rw [hlen] at hE; split at hE <;> simp only [List.length_cons] <;> omega)
+          refine htok'.trans ?_
+          cases rest with
+          | nil =>
+            exact m_t0'e (E := E) (T (k + 1) ++ Lb)
+              (by simp only [List.length_append, T_len]; rw [hlen] at hE; simp [runs, ones] at hE; omega)
+          | cons c rest =>
+            exact m_t0' (E := E) (T (k + 1) ++ Lb) (runs (c :: rest))
+              (by simp only [List.length_append, T_len]; rw [hlen] at hE
+                  simp only [runs_len_cons2, reduceCtorEq, if_false] at hE; omega)
+      · rw [cpass_t0 h3 hb, hk]
+        have hb2 : 2 ≤ b := by have := hp.tail.head; omega
+        obtain ⟨b', rfl⟩ : ∃ b', b = b' + 2 := ⟨b - 2, by omega⟩
+        have hb' : b' + 2 - 2 = b' := by omega
+        dsimp only [CSpec]
+        rw [hb']
+        refine ⟨rfl, hb2, fun p hp => absurd hp (List.not_mem_nil), T k ++ Lb, ?_, fun E hE => ?_⟩
+        · rw [hlen, runs_len_cons2, runs_two]
+          simp only [List.length_append, List.length_cons, T_len]
+          omega
+        · rw [e0, runs_two]
+          have htok' := m_toks (E := E) (k + 1) Lb (0 :: 1 :: 1 :: runs (b' :: rest))
+            (by rw [hlen, runs_two] at hE; simp only [List.length_cons] at *; omega)
+          refine htok'.trans ?_
+          have := m_t0_full (E := E) k Lb (runs (b' :: rest))
+            (by rw [hlen, runs_two] at hE; simp only [List.length_cons, T_len] at *; omega)
+          exact this
+    · -- a run of length `≡ 1`: passed
+      have hc := cpass_pass (b := b) (rest := rest) h3
+      obtain ⟨k, rfl⟩ : ∃ k, a = 3 * k + 1 := ⟨a / 3, by omega⟩
+      have hk : (3 * k + 1) / 3 = k := by omega
+      have ih := cpass_spec (b :: rest) (blk k ++ Lb) hp.tail (BL.blk k hL)
+      have e : runs ((3 * k + 1) :: b :: rest) = ones (3 * k) ++ 1 :: 0 :: runs (b :: rest) := by
+        rw [runs_split]; rfl
+      have hstep : ∀ E, Lb.length + (runs ((3 * k + 1) :: b :: rest)).length ≤ E →
+          Reach E (Z Lb (runs ((3 * k + 1) :: b :: rest))) (Z (blk k ++ Lb) (runs (b :: rest))) := by
+        intro E hE
+        rw [e]
+        exact (m_toks (E := E) k Lb (1 :: 0 :: runs (b :: rest))
+          (by rw [hlen] at hE; simp only [List.length_cons] at *; omega)).trans
+          (m_one (E := E) (T k ++ Lb) (runs (b :: rest))
+            (by rw [hlen] at hE; simp only [List.length_append, T_len] at *; omega))
+      have hl2 : (blk k ++ Lb).length + (runs (b :: rest)).length =
+          Lb.length + (runs ((3 * k + 1) :: b :: rest)).length := by
+        rw [hlen]; simp only [blk, List.length_append, List.length_cons, T_len]; omega
+      rw [hc]
+      rcases hr : cpass (b :: rest) with ⟨pre, r⟩
+      rw [hr] at ih
+      cases r with
+      | esc =>
+        exact nh_of_reach0 (Or.inr (hstep _ (Nat.le_refl _))) ih
+      | t2 k' rest' =>
+        obtain ⟨hbs, hpre, Lb', hL', hl', hR⟩ := ih
+        refine ⟨by rw [hbs]; rfl, ?_, Lb', hL', by rw [hl', hl2], fun E hE => ?_⟩
+        · intro p hp'
+          rcases List.mem_cons.mp hp' with rfl | hp'
+          · omega
+          · exact hpre p hp'
+        · exact (hstep E (by omega)).trans (hR E (by rw [hl2]; exact hE))
+      | t0 k' b' rest' =>
+        obtain ⟨hbs, hb', hpre, S', hl', hR⟩ := ih
+        refine ⟨by rw [hbs]; rfl, hb', ?_, S', by rw [hl', hl2], fun E hE => ?_⟩
+        · intro p hp'
+          rcases List.mem_cons.mp hp' with rfl | hp'
+          · omega
+          · exact hpre p hp'
+        · exact (hstep E hE).trans (hR E (by rw [hl2]; exact hE))
+      | t0' k' rest' =>
+        obtain ⟨hbs, hpre, Lb', hL', hl', hR⟩ := ih
+        refine ⟨by rw [hbs]; rfl, ?_, Lb', hL', by rw [hl', hl2], fun E hE => ?_⟩
+        · intro p hp'
+          rcases List.mem_cons.mp hp' with rfl | hp'
+          · omega
+          · exact hpre p hp'
+        · exact (hstep E (by omega)).trans (hR E (by rw [hl2]; exact hE))
+    · -- a run of length `≡ 2`: `T2`
+      rw [cpass_t2 h3]
+      obtain ⟨k, rfl⟩ : ∃ k, a = 3 * k + 2 := ⟨a / 3, by omega⟩
+      have hk : (3 * k + 2) / 3 = k := by omega
+      rw [hk]
+      refine ⟨rfl, fun p hp => absurd hp (List.not_mem_nil), Lb, hL, ?_, fun E hE => ?_⟩
+      · rw [hlen]
+        simp only [blk, List.length_append, List.length_cons, T_len, reduceCtorEq, if_false]
+        omega
+      · simp only [reduceCtorEq, if_false] at hE
+        have e : runs ((3 * k + 2) :: b :: rest) = ones (3 * k) ++ 1 :: 1 :: 0 :: runs (b :: rest) := by
+          rw [runs_split]; rfl
+        rw [e]
+        exact (m_toks (E := E) k Lb (1 :: 1 :: 0 :: runs (b :: rest))
+          (by rw [hlen] at hE; simp only [List.length_cons] at *; omega)).trans
+          (m_t2 (E := E) (T k ++ Lb) (runs (b :: rest))
+            (by rw [hlen] at hE; simp only [List.length_append, T_len] at *; omega))
 
 end Decidability.M4N2.Crawlers.T18
