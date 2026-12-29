@@ -1,0 +1,520 @@
+C1 1 25 24 4 dead [] right-period 7 ahead: ?w13 Ebar
+D1 1 23 298 3 dead [] right-period 7 ahead: ?w10 ?w10 ?w10 ?w10 Ebar
+D1 3 2 44 27 dead [] right-period 7 ahead: 
+C2 0 15 46 35 dead [] right-period 7 ahead: ?w10 ?w10 ?w10 ?w8
+C2 0 36 63 14 dead [] right-period 7 ahead: B ?w4
+A 2 37 31 36 pristine [(0, 0)] right-period 1 ahead: B B B B B B B B B B B B
+D2 6 3 113 2 dead [] right-period 7 ahead: ?w5
+D1 2 18 214 9 dead [] right-period 7 ahead: G1 ?w7 Ebar
+D1 1 36 157 35 dead [] right-period 7 ahead: ?w3
+A 0 6 297 36 pristine [(0, 0)] right-period 1 ahead: B B B B B B B B B B B B
+A 0 23 49 35 pristine [(0, 0)] right-period 1 ahead: B B B B B B B B B B B B
+G1 4 36 30 39 pristine [(0, 0)] right-period 1 ahead: B B B B B B B B B B B B
+Ebar 15 34 218 49 dead [] right-period 7 ahead: B B B B B ?w10 B ?w3
+C1 3 37 232 23 dead [] right-period 7 ahead: ?w5 Ebar
+F 15 11 124 5 dead [] right-period 7 ahead: ?w0 ?w7 Ebar
+D2 4 33 253 56 dead [] right-period 7 ahead: ?w9 Ebar
+C1 5 28 147 38 dead [] right-period 7 ahead: ?w3 Ebar
+E2 1 32 214 10 dead [] right-period None ahead: ?w7
+Bbar 5 9 250 26 pristine [(0, 0)] right-period 1 ahead: B B B B B B B B B B B B
+E1 10 4 285 36 pristine [(0, 0)] right-period None ahead: 
+Bbar 5 21 179 38 pristine [(0, 0)] right-period 1 ahead: B B B B B B B B B B B B
+C3 4 29 35 53 dead [] right-period 7 ahead: ?w3 Ebar
+E2 4 30 33 3 dead [] right-period 7 ahead: ?w1 Ebar
+G1 19 41 295 43 pristine [(0, 0)] right-period 1 ahead: B B B B B B B B B B B B
+C3 2 24 177 1 dead [] right-period 7 ahead: ?w10 ?w10 ?w10 ?w10 B
+C3 2 10 59 31 dead [] right-period 7 ahead: ?w7 Ebar
+E1 3 18 66 47 dead [] right-period 7 ahead: ?w1
+Ebar 12 25 254 5 dead [] right-period 7 ahead: B ?w10 ?w10 ?w10 ?w10 ?w10 ?w10 ?w10 ?w10 ?w10 ?w10 ?w0
+E3 7 25 281 17 dead [] right-period None ahead: ?w9
+E3 13 27 281 17 dead [] right-period 7 ahead: ?w13
+G1 26 22 194 14 pristine [(0, 0)] right-period 1 ahead: B B B B B B B B B B B B
+E3 1 11 77 14 dead [] right-period 7 ahead: ?w7
+A 0 0 248 53 pristine [(0, 0)] right-period 1 ahead: B B B B B B B B B B B B
+D2 2 16 144 0 dead [] right-period 7 ahead: ?w9 Ebar
+E3 6 34 189 39 dead [] right-period None ahead: ?w7
+D2 5 8 263 39 dead [] right-period 7 ahead: ?w7
+A 2 3 233 57 dead [] right-period 7 ahead: Ebar ?w13 Ebar
+Bbar 10 35 200 25 pristine [(0, 0)] right-period 1 ahead: B B B B B B B B B B B B
+C2 3 6 246 40 dead [] right-period 7 ahead: ?w1 Ebar
+C2 0 12 34 13 dead [] right-period 7 ahead: ?w10 ?w2 G1
+C3 1 7 174 38 dead [] right-period 7 ahead: ?w10 ?w10 ?w10 Ebar
+E1 1 0 290 9 dead [] right-period 7 ahead: ?w7
+D1 1 23 13 4 dead [] right-period 7 ahead: Bbar
+Ebar 19 24 76 40 dead [] right-period 7 ahead: ?w10 B ?w3 Ebar
+F 22 38 186 30 dead [] right-period 7 ahead: Ebar E2 ?w9 Ebar
+E2 1 31 238 30 dead [] right-period None ahead: ?w1
+C3 2 5 73 6 dead [] right-period 7 ahead: ?w3 Ebar
+G1 21 16 245 53 pristine [(0, 0)] right-period 1 ahead: B B B B B B B B B B B B
+G1 10 33 11 13 pristine [(0, 0)] right-period 1 ahead: B B B B B B B B B B B B
+D1 5 9 278 58 dead [] right-period 7 ahead: ?w10 ?w10 ?w10 ?w10 ?w10 ?w2 G1
+E1 12 33 152 41 dead [] right-period 7 ahead: ?w3 Ebar E1 Ebar ?w11
+E2 11 16 265 23 dead [] right-period None ahead: ?w3
+E3 5 14 272 34 dead [] right-period None ahead: 
+Bbar 8 21 114 39 pristine [(0, 0)] right-period 1 ahead: B B B B B B B B B B B B
+Bbar 3 15 205 47 pristine [(0, 0)] right-period 1 ahead: B B B B B B B B B B B B
+Bbar 3 12 265 31 pristine [(0, 0)] right-period 1 ahead: B B B B B B B B B B B B
+C1 5 1 14 50 dead [] right-period 7 ahead: ?w3 Ebar
+F 30 16 99 44 dead [] right-period 7 ahead: ?w10 ?w10 ?w10 ?w10
+D2 5 28 178 23 dead [] right-period 7 ahead: ?w10 ?w10 ?w10 B Ebar
+E2 3 6 116 30 dead [] right-period 7 ahead: ?w5
+Ebar 10 13 247 39 dead [] right-period None ahead: B ?w10 ?w8 B B B G1 ?w3
+D2 0 30 176 51 dead [] right-period 7 ahead: ?w3 Ebar
+A 0 7 198 50 dead [] right-period 7 ahead: Ebar ?w9 Ebar
+G1 12 30 91 27 pristine [(0, 0)] right-period 1 ahead: B B B B B B B B B B B B
+Bbar 10 21 44 51 pristine [(0, 0)] right-period 1 ahead: B B B B B B B B B B B B
+G1 25 29 205 47 pristine [(0, 0)] right-period 1 ahead: B B B B B B B B B B B B
+E2 11 10 87 8 dead [] right-period 7 ahead: ?w1 Ebar
+E1 2 37 238 51 dead [] right-period None ahead: ?w1
+A 0 39 242 42 dead [] right-period 7 ahead: Ebar Ebar
+C1 1 35 280 8 dead [] right-period 7 ahead: ?w11 Ebar
+E1 0 41 52 33 dead [] right-period 7 ahead: ?w13 Ebar
+G1 8 27 99 52 pristine [(0, 0)] right-period 1 ahead: B B B B B B B B B B B B
+Ebar 0 16 108 18 dead [] right-period 7 ahead: B ?w4 E1 ?w9 ?w3 Ebar
+D1 3 37 166 16 dead [] right-period 7 ahead: ?w1 Ebar
+D1 6 8 31 58 dead [] right-period 7 ahead: B ?w4
+G1 22 29 298 52 pristine [(0, 0)] right-period 1 ahead: B B B B B B B B B B B B
+D1 6 32 66 34 dead [] right-period 7 ahead: B ?w2
+E3 8 32 9 55 dead [] right-period 7 ahead: ?w7 Ebar
+C3 6 11 2 49 dead [] right-period 7 ahead: ?w11 Ebar
+Bbar 2 11 72 30 pristine [(0, 0)] right-period 1 ahead: B B B B B B B B B B B B
+D2 1 35 31 20 dead [] right-period 7 ahead: 
+A 2 33 284 30 dead [] right-period 7 ahead: Ebar ?w9
+Bbar 1 35 29 15 pristine [(0, 0)] right-period 1 ahead: B B B B B B B B B B B B
+Ebar 8 2 50 32 dead [] right-period 7 ahead: ?w10 B ?w9 Ebar
+C3 4 1 32 28 dead [] right-period 7 ahead: ?w1 Ebar
+C1 4 32 262 12 dead [] right-period 7 ahead: ?w7 Ebar
+G1 17 28 260 34 pristine [(0, 0)] right-period 1 ahead: B B B B B B B B B B B B
+Bbar 7 32 126 44 pristine [(0, 0)] right-period 1 ahead: B B B B B B B B B B B B
+D1 4 35 103 53 dead [] right-period 7 ahead: ?w5 Ebar
+C3 1 26 62 25 dead [] right-period 7 ahead: ?w10 ?w2
+C3 2 4 123 27 dead [] right-period 7 ahead: 
+E2 3 19 62 57 dead [] right-period 7 ahead: ?w9
+Bbar 2 41 187 9 pristine [(0, 0)] right-period 1 ahead: B B B B B B B B B B B B
+F 8 29 112 47 dead [] right-period 7 ahead: Ebar ?w6
+E2 6 31 83 42 dead [] right-period 7 ahead: ?w3
+Ebar 5 27 263 25 dead [] right-period None ahead: B ?w4 B B Ebar Ebar ?w1
+C1 3 12 182 20 dead [] right-period 7 ahead: ?w13
+E2 11 23 9 21 dead [] right-period 7 ahead: ?w11 Ebar
+D1 7 28 9 24 dead [] right-period 7 ahead: ?w1 Ebar
+C1 4 39 151 32 dead [] right-period 7 ahead: ?w9 Ebar
+E2 1 14 53 5 dead [] right-period 7 ahead: ?w3 Ebar
+F 17 2 92 17 dead [] right-period 7 ahead: ?w7 Ebar
+Bbar 2 27 132 25 pristine [(0, 0)] right-period 1 ahead: B B B B B B B B B B B B
+E3 8 32 292 31 dead [] right-period None ahead: 
+G1 20 5 142 3 pristine [(0, 0)] right-period 1 ahead: B B B B B B B B B B B B
+Bbar 11 11 217 57 pristine [(0, 0)] right-period 1 ahead: B B B B B B B B B B B B
+E2 4 1 45 51 dead [] right-period 7 ahead: ?w7 Ebar
+F 5 38 113 4 dead [] right-period 7 ahead: ?w1 Ebar
+F 7 29 5 21 dead [] right-period 7 ahead: ?w9
+D1 6 17 66 2 dead [] right-period 7 ahead: G1
+D1 3 7 82 16 dead [] right-period 7 ahead: G1 ?w11 Ebar
+E1 2 12 159 40 dead [] right-period 7 ahead: ?w1
+F 33 13 148 28 dead [] right-period 7 ahead: ?w0 ?w1 Ebar
+D1 2 17 177 51 dead [] right-period 7 ahead: ?w13 Ebar
+E1 4 2 7 1 dead [] right-period 7 ahead: ?w5 Ebar
+G1 32 35 97 32 pristine [(0, 0)] right-period 1 ahead: B B B B B B B B B B B B
+C3 1 28 54 42 dead [] right-period 7 ahead: ?w7 Ebar
+A 1 31 279 53 pristine [(0, 0)] right-period 1 ahead: B B B B B B B B B B B B
+C2 4 19 110 14 dead [] right-period 7 ahead: ?w7 Ebar
+C1 1 40 71 25 dead [] right-period 7 ahead: B ?w9
+C1 0 8 7 4 dead [] right-period 7 ahead: ?w1 Ebar
+A 2 16 220 10 pristine [(0, 0)] right-period 1 ahead: B B B B B B B B B B B B
+E1 1 24 259 42 dead [] right-period 7 ahead: ?w5
+F 15 18 23 29 dead [] right-period 7 ahead: ?w5 Ebar
+E3 2 17 228 0 dead [] right-period 7 ahead: ?w11
+F 23 21 280 20 dead [] right-period 7 ahead: ?w8 ?w7
+Ebar 1 19 111 22 dead [] right-period 7 ahead: B ?w4 E1 ?w12
+E3 0 21 195 5 dead [] right-period 7 ahead: ?w9
+C3 2 32 102 15 dead [] right-period 7 ahead: ?w0 ?w1 Ebar
+D1 0 5 135 52 dead [] right-period 7 ahead: ?w3
+E2 2 25 21 25 dead [] right-period 7 ahead: ?w11 Ebar
+E1 4 19 119 5 dead [] right-period 7 ahead: ?w13
+D2 8 9 199 48 dead [] right-period 7 ahead: ?w11 Ebar
+C1 5 31 76 18 dead [] right-period 7 ahead: ?w7 Ebar
+G1 39 41 74 2 pristine [(0, 0)] right-period 1 ahead: B B B B B B B B B B B B
+G1 32 40 219 46 pristine [(0, 0)] right-period 1 ahead: B B B B B B B B B B B B
+G1 32 8 268 48 pristine [(0, 0)] right-period 1 ahead: B B B B B B B B B B B B
+D1 9 1 299 51 dead [] right-period 7 ahead: G1 ?w3 Ebar
+G1 41 14 43 1 pristine [(0, 0)] right-period 1 ahead: B B B B B B B B B B B B
+E1 2 40 184 6 dead [] right-period 7 ahead: ?w13
+C2 6 28 285 3 dead [] right-period 7 ahead: ?w11 Ebar
+A 0 40 272 43 pristine [(0, 0)] right-period 1 ahead: B B B B B B B B B B B B
+Ebar 15 16 1 29 dead [] right-period 7 ahead: ?w13 Ebar
+Bbar 1 32 274 5 pristine [(0, 0)] right-period 1 ahead: B B B B B B B B B B B B
+A 2 4 242 16 pristine [(0, 0)] right-period 1 ahead: B B B B B B B B B B B B
+Bbar 1 16 120 46 pristine [(0, 0)] right-period 1 ahead: B B B B B B B B B B B B
+Bbar 3 14 235 31 pristine [(0, 0)] right-period 1 ahead: B B B B B B B B B B B B
+C2 0 30 147 49 dead [] right-period 7 ahead: ?w3 Ebar
+E1 9 40 101 4 dead [] right-period 7 ahead: ?w11
+D2 2 21 130 41 dead [] right-period 7 ahead: ?w11 Ebar
+G1 19 39 290 8 pristine [(0, 0)] right-period 1 ahead: B B B B B B B B B B B B
+E1 7 3 248 17 dead [] right-period 7 ahead: ?w13
+A 0 13 250 18 pristine [(0, 0)] right-period 1 ahead: B B B B B B B B B B B B
+G1 33 18 237 29 pristine [(0, 0)] right-period 1 ahead: B B B B B B B B B B B B
+C3 6 7 281 12 dead [] right-period 7 ahead: ?w7 Ebar
+F 5 30 8 18 dead [] right-period 7 ahead: Ebar Ebar
+C3 0 32 230 17 dead [] right-period 7 ahead: ?w10 ?w10 ?w10
+C2 1 13 38 37 dead [] right-period 7 ahead: ?w9 Ebar
+E2 2 33 134 23 dead [] right-period 7 ahead: ?w9
+E3 9 40 260 17 dead [] right-period None ahead: ?w11
+E2 11 23 118 31 dead [] right-period 7 ahead: ?w7
+C3 3 1 81 0 dead [] right-period 7 ahead: ?w13
+C3 5 28 207 19 dead [] right-period 7 ahead: ?w13
+G1 9 26 176 24 pristine [(0, 0)] right-period 1 ahead: B B B B B B B B B B B B
+C1 0 21 0 20 dead [] right-period 7 ahead: ?w11 Ebar
+Bbar 5 25 61 59 pristine [(0, 0)] right-period 1 ahead: B B B B B B B B B B B B
+Ebar 22 0 148 16 dead [] right-period 7 ahead: B ?w10 ?w8 ?w11 E2 ?w9 Ebar
+C1 0 25 199 55 dead [] right-period 7 ahead: ?w3
+D2 1 23 219 48 dead [] right-period 7 ahead: ?w1 Ebar
+F 3 17 52 3 dead [] right-period 7 ahead: ?w7 Ebar
+A 1 40 76 15 dead [] right-period 7 ahead: ?w0 Ebar
+F 27 32 161 12 dead [] right-period 7 ahead: ?w5
+Bbar 5 27 14 51 pristine [(0, 0)] right-period 1 ahead: B B B B B B B B B B B B
+Bbar 10 25 283 35 pristine [(0, 0)] right-period 1 ahead: B B B B B B B B B B B B
+Ebar 23 5 25 59 dead [] right-period 7 ahead: ?w5 Ebar
+G1 26 28 70 41 pristine [(0, 0)] right-period 1 ahead: B B B B B B B B B B B B
+F 31 3 281 8 dead [] right-period 7 ahead: ?w10 B B Bbar ?w10 B ?w7 Ebar
+E3 7 26 175 18 dead [] right-period 7 ahead: ?w9
+F 16 41 133 25 dead [] right-period 7 ahead: ?w13 Ebar
+A 0 19 247 35 pristine [(0, 0)] right-period 1 ahead: B B B B B B B B B B B B
+A 1 7 85 41 pristine [(0, 0)] right-period 1 ahead: B B B B B B B B B B B B
+E3 1 13 256 57 dead [] right-period None ahead: ?w5
+Bbar 7 35 112 28 pristine [(0, 0)] right-period 1 ahead: B B B B B B B B B B B B
+C1 6 28 218 8 dead [] right-period 7 ahead: ?w10 ?w10 ?w10 ?w10 ?w10 Ebar Ebar
+D1 3 15 46 11 dead [] right-period 7 ahead: ?w13 Ebar
+C1 4 5 163 15 dead [] right-period 7 ahead: G1 ?w3 Ebar
+C1 2 36 103 56 dead [] right-period 7 ahead: ?w10 ?w10 ?w10 ?w10
+E1 11 26 196 26 dead [] right-period 7 ahead: E3 E3 ?w3
+G1 33 13 192 17 pristine [(0, 0)] right-period 1 ahead: B B B B B B B B B B B B
+C1 6 3 255 17 dead [] right-period 7 ahead: Ebar Ebar ?w9
+D2 5 8 257 33 dead [] right-period 7 ahead: ?w11 Ebar
+A 0 5 138 57 pristine [(0, 0)] right-period 1 ahead: B B B B B B B B B B B B
+Ebar 12 25 228 27 dead [] right-period 7 ahead: B B B B B ?w9
+F 1 8 16 27 dead [] right-period 7 ahead: Ebar
+G1 30 37 250 0 pristine [(0, 0)] right-period 1 ahead: B B B B B B B B B B B B
+E2 6 33 239 28 dead [] right-period 7 ahead: ?w9
+Ebar 25 6 114 9 dead [] right-period 7 ahead: ?w10 B B ?w2 ?w1 Ebar
+E3 8 6 234 5 dead [] right-period None ahead: ?w11
+D1 0 0 64 14 dead [] right-period 7 ahead: ?w9 Ebar
+D2 0 41 155 8 dead [] right-period 7 ahead: ?w7 Ebar
+A 1 33 223 44 pristine [(0, 0)] right-period 1 ahead: B B B B B B B B B B B B
+Bbar 1 6 36 19 pristine [(0, 0)] right-period 1 ahead: B B B B B B B B B B B B
+D1 9 12 198 16 dead [] right-period 7 ahead: ?w10 ?w8
+Ebar 25 38 0 0 dead [] right-period 7 ahead: ?w10 B ?w3 Ebar
+D1 4 29 142 20 dead [] right-period 7 ahead: ?w9
+A 0 30 269 15 pristine [(0, 0)] right-period 1 ahead: B B B B B B B B B B B B
+D1 3 1 210 45 dead [] right-period 7 ahead: ?w5 Ebar
+A 1 3 11 12 pristine [(0, 0)] right-period 1 ahead: B B B B B B B B B B B B
+C3 5 41 215 5 dead [] right-period 7 ahead: ?w10 ?w10 ?w10 ?w10 ?w2 G1
+F 14 27 189 14 dead [] right-period 7 ahead: ?w3 Ebar
+C3 0 21 215 23 dead [] right-period 7 ahead: ?w9 Ebar
+A 1 12 3 51 pristine [(0, 0)] right-period 1 ahead: B B B B B B B B B B B B
+F 32 4 105 31 dead [] right-period 7 ahead: ?w10 ?w10 ?w10 ?w10 ?w2 Bbar
+Ebar 9 12 118 29 dead [] right-period 7 ahead: B ?w4 E1 Ebar ?w7 Ebar
+Ebar 8 18 55 39 dead [] right-period 7 ahead: ?w4 B ?w13
+C3 4 11 114 31 dead [] right-period 7 ahead: ?w11
+C2 5 3 74 59 dead [] right-period 7 ahead: ?w3
+C2 0 13 12 38 dead [] right-period 7 ahead: ?w10 ?w0
+E3 6 3 30 11 dead [] right-period 7 ahead: ?w9 Ebar
+C2 3 20 57 5 dead [] right-period 7 ahead: ?w10 ?w10 ?w10 Ebar
+E3 5 12 94 41 dead [] right-period 7 ahead: ?w3
+D1 7 2 159 42 dead [] right-period 7 ahead: ?w11 Ebar
+G1 24 23 169 28 pristine [(0, 0)] right-period 1 ahead: B B B B B B B B B B B B
+E3 1 0 40 17 dead [] right-period 7 ahead: ?w13
+E2 5 26 63 35 dead [] right-period 7 ahead: ?w13 Ebar
+Bbar 3 24 182 49 pristine [(0, 0)] right-period 1 ahead: B B B B B B B B B B B B
+F 27 5 25 45 dead [] right-period 7 ahead: ?w5 Ebar
+C3 1 23 277 58 dead [] right-period 7 ahead: ?w5 Ebar
+C3 1 20 186 47 dead [] right-period 7 ahead: ?w7 Ebar
+C3 0 40 210 15 dead [] right-period 7 ahead: ?w13 Ebar
+Bbar 10 25 20 24 pristine [(0, 0)] right-period 1 ahead: B B B B B B B B B B B B
+E1 7 4 31 16 dead [] right-period 7 ahead: ?w5
+Ebar 23 4 173 23 dead [] right-period 7 ahead: ?w10 B Bbar ?w10 ?w10 ?w10 ?w10 ?w10 ?w10 ?w10 ?w10 ?w8
+F 21 39 22 16 dead [] right-period 7 ahead: B G1
+G1 20 17 152 0 pristine [(0, 0)] right-period 1 ahead: B B B B B B B B B B B B
+G1 38 40 33 1 pristine [(0, 0)] right-period 1 ahead: B B B B B B B B B B B B
+Ebar 3 30 238 49 dead [] right-period 7 ahead: ?w10 ?w10 ?w10 ?w10 ?w10 ?w10 ?w10 ?w10 ?w10 ?w10 ?w10 ?w0
+C2 6 16 220 52 dead [] right-period 7 ahead: ?w5 Ebar
+C3 1 31 93 0 dead [] right-period 7 ahead: ?w13
+Bbar 11 19 77 38 pristine [(0, 0)] right-period 1 ahead: B B B B B B B B B B B B
+Ebar 10 20 235 23 dead [] right-period None ahead: B ?w10 ?w8 B B B G1 ?w5
+Bbar 9 5 262 12 pristine [(0, 0)] right-period 1 ahead: B B B B B B B B B B B B
+C2 6 10 126 26 dead [] right-period 7 ahead: ?w9
+E2 10 2 246 35 dead [] right-period None ahead: ?w11
+D1 5 10 218 56 dead [] right-period 7 ahead: ?w10 ?w10 ?w12 B Ebar
+E2 1 16 43 13 dead [] right-period 7 ahead: ?w5 Ebar
+E2 6 31 228 11 dead [] right-period 7 ahead: ?w1
+Ebar 4 26 235 39 dead [] right-period None ahead: B ?w10 ?w8 B B B G1 ?w1
+A 0 34 62 49 dead [] right-period 7 ahead: Ebar
+F 18 17 290 17 dead [] right-period 7 ahead: ?w0 ?w13 Ebar
+C1 2 16 101 28 dead [] right-period 7 ahead: ?w10 ?w10 ?w10 ?w8
+Ebar 5 15 120 9 dead [] right-period 7 ahead: B ?w10 ?w8 ?w11
+F 12 20 33 25 dead [] right-period 7 ahead: ?w10 ?w10 ?w10
+F 15 32 269 14 dead [] right-period 7 ahead: ?w1 Ebar
+A 0 41 237 2 pristine [(0, 0)] right-period 1 ahead: B B B B B B B B B B B B
+E2 0 30 118 53 dead [] right-period 7 ahead: ?w7
+C3 2 2 150 14 dead [] right-period 7 ahead: ?w3 Ebar
+E2 0 12 298 12 dead [] right-period None ahead: ?w3
+E2 5 32 91 28 dead [] right-period 7 ahead: ?w9
+D2 4 0 54 40 dead [] right-period 7 ahead: ?w10 ?w10 B
+D2 9 22 111 2 dead [] right-period 7 ahead: B Bbar
+C1 2 9 22 13 dead [] right-period 7 ahead: ?w1 Ebar
+F 2 38 104 52 dead [] right-period 7 ahead: Ebar E1 ?w3
+E1 13 20 209 43 dead [] right-period None ahead: ?w7
+C1 1 39 159 4 dead [] right-period 7 ahead: ?w10 ?w1 Ebar
+Ebar 1 31 280 30 dead [] right-period 7 ahead: B ?w10 ?w8 B B ?w10 B Bbar B G1 ?w4
+E2 6 6 202 42 dead [] right-period 7 ahead: ?w1
+D1 2 40 273 5 dead [] right-period 7 ahead: ?w1 Ebar
+A 0 25 138 26 dead [] right-period 7 ahead: Ebar ?w13
+F 19 26 26 19 dead [] right-period 7 ahead: ?w11 Ebar
+G1 36 22 212 26 pristine [(0, 0)] right-period 1 ahead: B B B B B B B B B B B B
+E1 13 23 100 25 dead [] right-period 7 ahead: ?w11
+G1 25 13 3 27 pristine [(0, 0)] right-period 1 ahead: B B B B B B B B B B B B
+E3 6 7 46 25 dead [] right-period 7 ahead: ?w3 Ebar
+D2 5 29 83 8 dead [] right-period 7 ahead: ?w5 Ebar
+E1 0 35 72 41 dead [] right-period 7 ahead: ?w9 Ebar
+Bbar 6 5 293 39 pristine [(0, 0)] right-period 1 ahead: B B B B B B B B B B B B
+C1 5 32 87 9 dead [] right-period 7 ahead: ?w0 G1
+C1 2 10 266 10 dead [] right-period 7 ahead: ?w9 Ebar ?w12
+E2 1 24 251 48 dead [] right-period None ahead: ?w11
+Bbar 3 19 64 53 pristine [(0, 0)] right-period 1 ahead: B B B B B B B B B B B B
+E1 14 30 161 3 dead [] right-period 7 ahead: ?w11
+D2 6 5 82 40 dead [] right-period 7 ahead: ?w10 ?w10
+Bbar 3 39 207 39 pristine [(0, 0)] right-period 1 ahead: B B B B B B B B B B B B
+Ebar 26 30 93 36 dead [] right-period 7 ahead: B ?w4 B ?w11 Ebar
+Ebar 1 25 265 10 dead [] right-period None ahead: B ?w4 B B ?w10 B ?w0
+C2 2 7 76 15 dead [] right-period 7 ahead: ?w5 Ebar
+G1 12 2 287 53 pristine [(0, 0)] right-period 1 ahead: B B B B B B B B B B B B
+Bbar 10 2 165 7 pristine [(0, 0)] right-period 1 ahead: B B B B B B B B B B B B
+C2 4 29 281 54 dead [] right-period 7 ahead: ?w7 Ebar
+A 1 41 215 19 dead [] right-period 7 ahead: Ebar ?w5 Ebar
+D2 3 27 199 42 dead [] right-period 7 ahead: ?w9 Ebar
+C1 3 32 224 11 dead [] right-period 7 ahead: ?w10 ?w10 ?w10 ?w10 ?w10 Ebar
+E1 0 39 250 29 pristine [(0, 0)] right-period None ahead: 
+Ebar 14 39 234 53 dead [] right-period 7 ahead: B B B B B ?w10 B ?w9
+E3 12 30 204 6 dead [] right-period 7 ahead: ?w1
+E2 2 22 220 23 dead [] right-period None ahead: ?w11
+E2 12 28 258 32 dead [] right-period None ahead: ?w9
+A 0 2 66 5 pristine [(0, 0)] right-period 1 ahead: B B B B B B B B B B B B
+G1 20 32 40 3 pristine [(0, 0)] right-period 1 ahead: B B B B B B B B B B B B
+Bbar 8 24 69 1 pristine [(0, 0)] right-period 1 ahead: B B B B B B B B B B B B
+E2 9 7 99 8 dead [] right-period 7 ahead: ?w1
+C3 2 10 113 4 dead [] right-period 7 ahead: ?w5 Ebar
+C1 4 16 81 20 dead [] right-period 7 ahead: ?w1 Ebar
+D2 4 29 73 16 dead [] right-period 7 ahead: ?w3 Ebar
+D1 7 13 134 39 dead [] right-period 7 ahead: ?w13 Ebar
+D1 3 20 190 2 dead [] right-period 7 ahead: ?w9 Ebar
+Ebar 5 25 82 40 dead [] right-period 7 ahead: B ?w4 ?w2 ?w10 ?w10 ?w10 ?w10 ?w10 ?w10 ?w10 ?w10 Ebar
+F 20 24 86 50 dead [] right-period 7 ahead: ?w3
+Bbar 4 7 271 3 pristine [(0, 0)] right-period 1 ahead: B B B B B B B B B B B B
+A 1 28 284 33 dead [] right-period 7 ahead: B Bbar ?w10 ?w10 ?w10 Ebar
+D2 1 16 274 40 dead [] right-period 7 ahead: ?w1 Ebar
+C2 5 23 135 24 dead [] right-period 7 ahead: ?w9 Ebar
+C1 4 9 184 21 dead [] right-period 7 ahead: ?w1 Ebar
+Bbar 1 28 117 11 pristine [(0, 0)] right-period 1 ahead: B B B B B B B B B B B B
+D2 0 18 264 16 dead [] right-period 7 ahead: ?w10 B B
+F 20 0 17 14 dead [] right-period 7 ahead: ?w10 ?w10 ?w2 G1
+E3 4 39 221 26 dead [] right-period 7 ahead: ?w9
+D1 5 3 67 31 dead [] right-period 7 ahead: ?w1
+Ebar 19 41 23 1 dead [] right-period 7 ahead: ?w2 ?w11 Ebar
+E1 0 36 181 19 dead [] right-period 7 ahead: E3 Ebar Ebar E2
+E2 8 22 273 14 dead [] right-period None ahead: ?w7
+C2 4 19 68 13 dead [] right-period 7 ahead: ?w10 ?w10 ?w12 B Ebar
+C1 4 30 81 8 dead [] right-period 7 ahead: ?w3
+E1 14 15 76 28 dead [] right-period 7 ahead: ?w9 Ebar
+E2 1 40 74 55 dead [] right-period 7 ahead: ?w9
+A 1 25 135 0 pristine [(0, 0)] right-period 1 ahead: B B B B B B B B B B B B
+E1 10 35 179 38 dead [] right-period None ahead: ?w3
+A 2 28 265 46 pristine [(0, 0)] right-period 1 ahead: B B B B B B B B B B B B
+C3 1 10 0 2 dead [] right-period 7 ahead: G1 ?w13 Ebar
+E1 8 1 207 11 dead [] right-period 7 ahead: ?w13
+Ebar 5 3 53 0 dead [] right-period 7 ahead: B ?w10 Ebar Ebar ?w11
+D2 8 12 72 26 dead [] right-period 7 ahead: ?w5
+Ebar 16 38 259 41 dead [] right-period 7 ahead: B ?w10 ?w8 B B ?w10 Ebar ?w5 Ebar
+A 1 39 89 32 pristine [(0, 0)] right-period 1 ahead: B B B B B B B B B B B B
+F 4 19 24 56 dead [] right-period 7 ahead: ?w11 Ebar
+G1 30 34 3 24 pristine [(0, 0)] right-period 1 ahead: B B B B B B B B B B B B
+C2 5 29 41 47 dead [] right-period 7 ahead: Ebar Ebar ?w7
+A 1 11 115 6 dead [] right-period 7 ahead: Ebar ?w11 Ebar
+F 14 41 19 7 dead [] right-period 7 ahead: ?w10 ?w12 ?w10
+C1 5 16 26 17 dead [] right-period 7 ahead: B ?w2
+A 2 27 267 16 dead [] right-period 7 ahead: Ebar ?w7 Ebar
+F 13 5 259 0 dead [] right-period 7 ahead: ?w2 Ebar
+E3 4 15 103 10 dead [] right-period 7 ahead: ?w1
+G1 20 12 199 21 pristine [(0, 0)] right-period 1 ahead: B B B B B B B B B B B B
+D2 3 24 274 30 dead [] right-period 7 ahead: ?w13 Ebar
+C3 6 33 3 54 dead [] right-period 7 ahead: ?w10 ?w10 Bbar
+E1 6 14 292 56 dead [] right-period None ahead: 
+F 13 25 299 4 dead [] right-period 7 ahead: ?w1
+D2 2 9 16 1 dead [] right-period 7 ahead: Ebar E1
+E2 1 39 82 22 dead [] right-period 7 ahead: ?w11 Ebar
+E3 11 1 15 2 dead [] right-period 7 ahead: ?w11 Ebar
+E3 11 41 21 44 dead [] right-period 7 ahead: ?w3 Ebar
+E2 11 2 33 54 dead [] right-period 7 ahead: ?w3 Ebar
+D2 5 12 273 57 dead [] right-period 7 ahead: ?w1 Ebar
+A 0 24 54 15 dead [] right-period 7 ahead: E1
+Ebar 6 7 17 2 dead [] right-period 7 ahead: ?w1
+Bbar 10 5 147 30 pristine [(0, 0)] right-period 1 ahead: B B B B B B B B B B B B
+E2 2 6 104 18 dead [] right-period 7 ahead: ?w13 Ebar
+C1 2 27 133 1 dead [] right-period 7 ahead: ?w13 Ebar
+C1 2 18 24 45 dead [] right-period 7 ahead: ?w9
+Bbar 5 20 257 30 pristine [(0, 0)] right-period 1 ahead: B B B B B B B B B B B B
+F 1 26 15 27 dead [] right-period 7 ahead: Ebar
+D1 1 22 240 45 dead [] right-period 7 ahead: ?w13
+E1 8 36 110 45 dead [] right-period 7 ahead: ?w11
+E2 9 18 87 27 dead [] right-period 7 ahead: ?w1
+E1 8 12 147 48 dead [] right-period 7 ahead: ?w3
+Bbar 0 0 178 31 pristine [(0, 0)] right-period 1 ahead: B B B B B B B B B B B B
+E2 7 11 253 37 dead [] right-period None ahead: ?w1
+C1 6 32 133 36 dead [] right-period 7 ahead: ?w11
+E3 4 13 118 31 dead [] right-period 7 ahead: ?w9
+E3 1 40 41 31 dead [] right-period 7 ahead: ?w9
+Bbar 11 35 53 40 pristine [(0, 0)] right-period 1 ahead: B B B B B B B B B B B B
+C1 2 6 205 59 dead [] right-period 7 ahead: B ?w5 Ebar
+C2 5 5 216 56 dead [] right-period 7 ahead: ?w13
+A 0 23 105 19 pristine [(0, 0)] right-period 1 ahead: B B B B B B B B B B B B
+F 27 34 256 10 dead [] right-period 7 ahead: ?w0 Ebar
+C2 5 14 235 8 dead [] right-period 7 ahead: ?w10 B ?w5
+D1 9 38 17 22 dead [] right-period 7 ahead: Ebar Ebar
+D2 5 33 79 55 dead [] right-period 7 ahead: ?w11
+C3 5 35 165 10 dead [] right-period 7 ahead: ?w11 Ebar
+C3 3 16 296 14 dead [] right-period 7 ahead: ?w10 B ?w5 Ebar
+E3 5 29 121 32 dead [] right-period 7 ahead: ?w1
+Ebar 8 19 79 46 dead [] right-period 7 ahead: ?w4 B ?w10 B ?w7 Ebar
+E3 3 20 267 22 dead [] right-period None ahead: 
+E3 3 20 96 16 dead [] right-period 7 ahead: ?w5 Ebar
+G1 6 10 52 12 pristine [(0, 0)] right-period 1 ahead: B B B B B B B B B B B B
+C2 1 9 154 46 dead [] right-period 7 ahead: ?w10 ?w10 ?w10 ?w10 ?w10 G1
+F 27 17 100 6 dead [] right-period 7 ahead: Ebar Ebar ?w11 Ebar
+A 0 17 105 56 pristine [(0, 0)] right-period 1 ahead: B B B B B B B B B B B B
+C2 3 2 6 25 dead [] right-period 7 ahead: ?w1 Ebar
+Bbar 6 14 256 40 pristine [(0, 0)] right-period 1 ahead: B B B B B B B B B B B B
+F 29 1 72 16 dead [] right-period 7 ahead: ?w3
+D2 6 0 124 58 dead [] right-period 7 ahead: ?w1 Ebar
+C2 5 36 215 54 dead [] right-period 7 ahead: ?w1
+Ebar 21 41 298 54 dead [] right-period 7 ahead: ?w10 ?w10 ?w10 ?w10 ?w10 ?w10 ?w10 ?w10 ?w10 ?w10 ?w10 Ebar
+Ebar 21 11 63 29 dead [] right-period 7 ahead: B ?w10 ?w10 B ?w9 Ebar
+C2 2 16 50 57 dead [] right-period 7 ahead: E1
+C2 1 25 80 16 dead [] right-period 7 ahead: ?w12 ?w0 Ebar E1
+C2 3 29 10 39 dead [] right-period 7 ahead: ?w7 Ebar
+C2 4 11 167 49 dead [] right-period 7 ahead: ?w10 ?w10 ?w10 ?w10 ?w10 ?w10 ?w10
+E1 6 31 54 2 dead [] right-period 7 ahead: ?w11
+F 34 13 82 45 dead [] right-period 7 ahead: ?w13
+Bbar 3 33 178 6 pristine [(0, 0)] right-period 1 ahead: B B B B B B B B B B B B
+D2 7 34 104 45 dead [] right-period 7 ahead: ?w10 ?w10 ?w10 ?w8
+C3 4 1 189 33 dead [] right-period 7 ahead: ?w1 Ebar
+C1 3 29 107 43 dead [] right-period 7 ahead: ?w11 Ebar
+E3 6 32 62 46 dead [] right-period 7 ahead: ?w11 Ebar
+D2 5 40 28 16 dead [] right-period 7 ahead: G1 ?w7 Ebar
+F 24 25 31 0 dead [] right-period 7 ahead: 
+E2 6 26 180 37 dead [] right-period 7 ahead: ?w5
+F 6 14 155 47 dead [] right-period 7 ahead: ?w10 ?w10 ?w10 ?w10 ?w10 Bbar
+C2 4 14 200 29 dead [] right-period 7 ahead: ?w8 B ?w12 ?w0 ?w9
+Ebar 5 8 35 51 dead [] right-period 7 ahead: ?w13 Ebar
+Bbar 10 12 240 41 pristine [(0, 0)] right-period 1 ahead: B B B B B B B B B B B B
+D1 3 9 180 42 dead [] right-period 7 ahead: ?w3 Ebar
+A 1 29 150 48 dead [] right-period 7 ahead: ?w9 ?w1
+D1 2 30 181 50 dead [] right-period 7 ahead: ?w10 ?w12 B Ebar
+Ebar 8 24 129 27 dead [] right-period 7 ahead: B ?w4 ?w1 E2 ?w13 Ebar
+A 0 30 1 51 dead [] right-period 7 ahead: Ebar
+G1 17 22 125 41 pristine [(0, 0)] right-period 1 ahead: B B B B B B B B B B B B
+F 20 30 248 27 dead [] right-period 7 ahead: ?w10 B ?w13 Ebar
+D2 1 23 78 59 dead [] right-period 7 ahead: ?w10 ?w10 ?w12 B Ebar
+F 24 3 43 52 dead [] right-period 7 ahead: ?w11 Ebar
+D2 5 8 271 53 dead [] right-period 7 ahead: ?w11
+C1 5 37 7 42 dead [] right-period 7 ahead: ?w10 ?w10 ?w0
+E1 3 4 150 16 dead [] right-period 7 ahead: ?w1
+D2 1 37 73 54 dead [] right-period 7 ahead: ?w1 Ebar
+Ebar 5 28 177 50 dead [] right-period 7 ahead: ?w10 B B B ?w5
+E3 3 25 273 10 dead [] right-period None ahead: ?w7
+D2 9 5 280 50 dead [] right-period 7 ahead: ?w7 Ebar
+A 1 12 253 44 pristine [(0, 0)] right-period 1 ahead: B B B B B B B B B B B B
+Ebar 16 5 224 42 dead [] right-period 7 ahead: B B B B B ?w10 B ?w13
+E2 8 7 135 26 dead [] right-period 7 ahead: ?w11
+Ebar 26 8 242 31 dead [] right-period 7 ahead: B ?w4 B B B ?w2 ?w1
+D1 0 30 239 57 dead [] right-period 7 ahead: ?w1 Ebar
+E3 11 31 126 31 dead [] right-period 7 ahead: ?w3
+E3 8 38 3 10 dead [] right-period 7 ahead: ?w3 Ebar
+C1 3 36 254 42 dead [] right-period 7 ahead: ?w10 ?w10 ?w10 ?w10 ?w10 ?w10
+F 29 23 218 26 dead [] right-period 7 ahead: ?w1
+A 0 11 184 40 pristine [(0, 0)] right-period 1 ahead: B B B B B B B B B B B B
+A 0 1 23 43 dead [] right-period 7 ahead: ?w9
+G1 21 6 261 30 pristine [(0, 0)] right-period 1 ahead: B B B B B B B B B B B B
+C3 6 9 17 13 dead [] right-period 7 ahead: ?w1 Ebar
+G1 26 40 64 21 pristine [(0, 0)] right-period 1 ahead: B B B B B B B B B B B B
+E2 13 23 174 30 dead [] right-period 7 ahead: ?w3
+Bbar 8 35 107 18 pristine [(0, 0)] right-period 1 ahead: B B B B B B B B B B B B
+C2 2 27 128 35 dead [] right-period 7 ahead: ?w10 ?w10 ?w10 ?w10 ?w10 ?w8
+E1 13 18 149 22 dead [] right-period 7 ahead: ?w1
+C3 3 21 257 17 dead [] right-period 7 ahead: ?w1
+D1 5 13 252 50 dead [] right-period 7 ahead: ?w0 ?w11
+E2 5 12 162 45 dead [] right-period 7 ahead: ?w9
+F 8 37 44 50 dead [] right-period 7 ahead: E1 Ebar ?w5 Ebar
+E1 6 35 207 34 dead [] right-period None ahead: ?w5
+D2 0 25 153 6 dead [] right-period 7 ahead: ?w11 Ebar
+E1 0 12 243 38 pristine [(0, 0)] right-period None ahead: 
+Bbar 10 3 256 58 pristine [(0, 0)] right-period 1 ahead: B B B B B B B B B B B B
+D1 9 24 75 40 dead [] right-period 7 ahead: ?w10 ?w10
+A 2 38 42 13 dead [] right-period 7 ahead: E2
+E1 10 40 234 40 dead [] right-period 7 ahead: E3 Ebar ?w12 ?w7
+Bbar 2 6 92 55 pristine [(0, 0)] right-period 1 ahead: B B B B B B B B B B B B
+E1 6 6 6 23 dead [] right-period 7 ahead: ?w10 Ebar
+E3 12 19 287 45 dead [] right-period None ahead: 
+F 19 11 215 2 dead [] right-period 7 ahead: B ?w8 ?w7 Ebar
+C1 0 27 289 41 dead [] right-period None ahead: ?w3
+D2 0 31 290 33 dead [] right-period 7 ahead: ?w3 Ebar
+E1 13 7 215 36 dead [] right-period 7 ahead: ?w5 Ebar
+G1 25 28 34 0 pristine [(0, 0)] right-period 1 ahead: B B B B B B B B B B B B
+A 1 38 79 30 dead [] right-period 7 ahead: Ebar ?w13 Ebar
+Bbar 6 35 52 5 pristine [(0, 0)] right-period 1 ahead: B B B B B B B B B B B B
+A 1 13 77 40 dead [] right-period 7 ahead: ?w9 E2
+E1 6 0 4 43 dead [] right-period 7 ahead: Ebar Ebar ?w1 Ebar
+A 0 5 111 55 pristine [(0, 0)] right-period 1 ahead: B B B B B B B B B B B B
+E2 2 30 9 17 dead [] right-period 7 ahead: ?w13 Ebar
+G1 36 15 230 46 pristine [(0, 0)] right-period 1 ahead: B B B B B B B B B B B B
+G1 11 3 187 49 pristine [(0, 0)] right-period 1 ahead: B B B B B B B B B B B B
+G1 9 5 150 40 pristine [(0, 0)] right-period 1 ahead: B B B B B B B B B B B B
+D1 7 29 130 58 dead [] right-period 7 ahead: ?w10 ?w10 ?w10 ?w10 Ebar Ebar
+E1 11 2 5 3 dead [] right-period 7 ahead: Ebar E1
+E1 14 41 40 24 dead [] right-period 7 ahead: E1 Ebar
+F 19 38 84 55 dead [] right-period 7 ahead: ?w5 Ebar
+C3 4 3 161 23 dead [] right-period 7 ahead: ?w9 Ebar
+D2 7 30 85 9 dead [] right-period 7 ahead: B B
+Bbar 1 23 83 40 pristine [(0, 0)] right-period 1 ahead: B B B B B B B B B B B B
+Bbar 6 30 197 49 pristine [(0, 0)] right-period 1 ahead: B B B B B B B B B B B B
+Bbar 7 17 290 21 pristine [(0, 0)] right-period 1 ahead: B B B B B B B B B B B B
+F 17 3 170 55 dead [] right-period 7 ahead: ?w13 Ebar
+D2 0 9 158 37 dead [] right-period 7 ahead: ?w10 ?w10 ?w10 Ebar Ebar
+C2 1 24 198 43 dead [] right-period 7 ahead: ?w9 Ebar
+C2 4 14 231 18 dead [] right-period 7 ahead: ?w11 Ebar
+G1 0 20 134 17 pristine [(0, 0)] right-period 1 ahead: B B B B B B B B B B B B
+C2 1 37 21 18 dead [] right-period 7 ahead: ?w10 ?w10 ?w0
+E3 12 36 75 17 dead [] right-period 7 ahead: ?w5 Ebar
+Bbar 8 31 177 34 pristine [(0, 0)] right-period 1 ahead: B B B B B B B B B B B B
+E2 8 35 248 51 dead [] right-period None ahead: 
+C2 1 14 158 38 dead [] right-period 7 ahead: ?w9 Ebar
+E1 10 25 238 45 dead [] right-period 7 ahead: E3 Ebar ?w1
+Ebar 29 16 4 50 dead [] right-period 7 ahead: ?w9
+C2 3 34 44 34 dead [] right-period 7 ahead: Ebar Ebar ?w11 Ebar
+Bbar 5 4 119 25 pristine [(0, 0)] right-period 1 ahead: B B B B B B B B B B B B
+== ('A', 'dead', 7) 18
+== ('A', 'pristine', 1) 26
+== ('Bbar', 'pristine', 1) 48
+== ('C1', 'dead', 7) 34
+== ('C1', 'dead', None) 1
+== ('C2', 'dead', 7) 34
+== ('C3', 'dead', 7) 32
+== ('D1', 'dead', 7) 35
+== ('D2', 'dead', 7) 36
+== ('E1', 'dead', 7) 31
+== ('E1', 'dead', None) 5
+== ('E1', 'pristine', None) 3
+== ('E2', 'dead', 7) 29
+== ('E2', 'dead', None) 11
+== ('E3', 'dead', 7) 23
+== ('E3', 'dead', None) 10
+== ('Ebar', 'dead', 7) 34
+== ('Ebar', 'dead', None) 5
+== ('F', 'dead', 7) 45
+== ('G1', 'pristine', 1) 40

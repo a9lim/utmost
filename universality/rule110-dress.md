@@ -67,3 +67,20 @@ and the source lane's `srclib.py`). Marks: **[ran]**, **[hand]**, **[read]**,
   distances 0–28. **No shifted gun, no second gun, no live gun-frame
   period above 2.** Outcomes are dead, or the gun at `(0, 0)` with
   period 1, 2 or a growing `G^n` (period undefined).
+- **The `G^n` scaffold dies or stays silent [ran]** (`scaffold.py 500 7
+  15000`, `out_scaffold.txt`, 38 s): `G1` 0–60 cells ahead of the gun, a
+  second glider `Y` 0–300 cells beyond it (random phases), 15,000 steps,
+  the lead made 1.6 times the run so the left front's `A` stream never
+  reaches the `G^n`. The `G^n` catches every `Y` slower than `-1/3`. With
+  `Y` any of `C1 C2 C3 D1 D2 E1 E2 E3 Ebar F` the gun is dead (342 of 351)
+  or still alive with an `E`-family accumulator growing toward it (3 `E1`
+  runs, period undefined): the meeting turns the `G^n` into an `E`-family
+  object, which then eats the `B`s still in flight and every later one,
+  drifting away at only `8/1155` while it grows, and backs into the gun
+  (traced: `E3` at 199 cells, `G^n + E3 -> E`-family at step 2,772, gun
+  dead at step 8,316). With `Y = A` (26 of 44), `G1` (40 of 40) or `Bbar`
+  (48 of 48) the gun lives, and in every one of those 114 runs its `A`
+  stream is pristine (gun-frame period 1 right of the core). With
+  `Y = G1` or `A` the `G^n` is destroyed and the `B` stream flows freely
+  again. Nothing comes back from beyond the `G^n` except, in the fatal
+  cases, the accumulator.
