@@ -108,9 +108,10 @@ Where a mark cites a sibling note, the status is that note's.
   every later `A`, so such a catalyst shows as an object list that grows
   without bound. Over every single-object start (12 glider types, every
   class; 38 starts) on every ether-consistent periodic `A` word of 1, 2, 3
-  or 4 increments mod 252 (18, 153, 1,938, 26,163 words; 994,194 runs):
-  cycles 837,211, nothing left 182,044, pure absorbers 55,081... and
-  **no run grows**. (Counts by `n`: 411/114/159, 3,821/978/1,015,
+  or 4 increments mod 252 (18, 153, 1,938, 26,163 words; 1,074,336 runs):
+  837,211 end in a cycle (the object persists or is eaten, `A`s leave to
+  the right), 182,044 leave nothing, 55,081 are pure absorbers, and **no
+  run grows**. (Counts by `n`: 411/114/159, 3,821/978/1,015,
   54,457/12,438/6,749, 778,522/168,514/47,158.) So the reflector, if it
   exists, is a bound state, an object outside the catalog, or fed by
   something other than single `A`s (the front's `A^5`, `E5`'s `A^2` pairs).
