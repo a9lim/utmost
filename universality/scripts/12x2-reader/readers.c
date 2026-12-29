@@ -3,10 +3,7 @@
 // double zero. Notes: ../../12x2-reader.md sections 1-2.
 //
 //   cc -O2 -o readers readers.c
-//   ./readers <mode> [maxlen] [seconds] [rightonly] [fraction]
-//
-// fraction (default 1): accept a table when it gives this fraction of the
-// 2^N words for some N; below 1 it lists the near misses.
+//   ./readers <mode> [maxlen] [seconds] [rightonly] [fraction] [only4] [budget] [maxleft] [plain] [turnw]
 //
 // mode 0 (main): walk L0 = 0LM, L1 = 1LL, M1 = 1LL; the turn M0 is searched.
 // mode 1 (control): the walk of the (13, 2) with F1 = 1LL (no repair):
@@ -14,8 +11,17 @@
 //   (U V W X) must come out of this mode.
 // mode 2: as mode 0, but the walk is L M N turning at 0 0 0 (N0 searched,
 //   M0 = 0LN, N1 = 1LL): a second control, another way to pay for F.
+// maxlen (10): probes are all strings of length 1..maxlen with a leading 1.
+// rightonly (0): 1 = every reader entry and the turn move right.
+// fraction (1): accept a table when it gives this fraction of the 2^N words
+//   for some N; below 1 it lists the near misses.
+// only4 (0): judge by period 4 alone (prunes harder).
+// budget (12): a cycle may take budget * (register extent + 4) + 60 steps.
+// maxleft (8): at most this many of the eight reader entries move left.
+// plain (0): 1 = the turn moves right and no reader entry goes into L or M.
+// turnw (-1): 0 or 1 fixes the turn's written symbol (to split a run).
 //
-// A probe is a register string r (first cell 1, length 1..maxlen) on
+// A probe is a register string r on
 //     blank  r  0  1 1 1 ...          (delimiter at DELTA, gap after it)
 // started in L on the gap's first cell. One cycle: L, M walk left, the turn
 // starts the reader, the reader leaves by an exit:
@@ -33,7 +39,8 @@
 // are dropped (they are not registers of this reader); the branch is cut
 // when the succeeded words plus the undetermined probes cannot reach 2^N
 // for any N. Reader states are named in order of first use; the turn goes
-// to state 0.
+// to state 0. A probe that blocks on an undefined entry is kept as it
+// stands and resumed in the children.
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -54,30 +61,35 @@
 #define TURN 8
 #define MAXP 4096
 
+typedef struct {
+    unsigned char t[TL];
+    short head, st, c, lo;
+    int steps;
+    unsigned char seq[K];
+} Pr;
+
 static int mode, maxlen = 10, rightonly = 0, need3 = 8, need4 = 16, need5 = 32;
+static int only4 = 0, budget_mul = 12, maxleft = 8, nleft = 0, plain = 0, turnw = -1;
 static int table[NENT];           // -1 undefined; else w | dir<<1 | next<<2
-static int nprobe;
-static unsigned short probe[MAXP]; static unsigned char plen[MAXP];
 static long long nodes, accepted, complete_tables;
 static int best4, best3, best5;
 static double deadline; static int timed_out;
+static int depth, pathi[16], pathe[16];
 
 static double now(void) { struct timespec t; clock_gettime(CLOCK_MONOTONIC, &t); return t.tv_sec + 1e-9 * t.tv_nsec; }
 
 enum { FAIL = 0, OK = 1, NEED = 2 };
 
-// returns OK with seq filled, FAIL, or NEED with *need set
-static int run(int p, int *need, unsigned char *seq) {
-    unsigned char t[TL];
-    memset(t, 0, sizeof t);
-    int len = plen[p];
-    for (int i = 0; i < len; i++) t[DELTA - len + i] = (probe[p] >> (len - 1 - i)) & 1;
-    t[DELTA] = 0;
-    for (int i = DELTA + 1; i < TL; i++) t[i] = 1;
-    int lo = DELTA - len;               // leftmost cell that may be nonblank
-    int head = DELTA + 1, st = SL;
-    for (int c = 0; c < K; c++) {
-        int budget = 12 * (DELTA - lo + 4) + 60, steps = 0;
+// loop detection within a cycle: (cell, state) seen again with no cell
+// changed since is a loop
+static unsigned vis_id[TL][7], vis_w[TL][7], sweep_id;
+
+static int run(Pr *p, int *need) {
+    unsigned char *t = p->t;
+    int head = p->head, st = p->st, lo = p->lo, steps = p->steps;
+    unsigned writes = 0; sweep_id++;
+    for (; p->c < K; p->c++) {
+        int budget = budget_mul * (DELTA - lo + 4) + 60;
         for (;;) {
             if (head < 4) return FAIL;
             if (st < NR && head > DELTA) return FAIL;
@@ -87,23 +99,28 @@ static int run(int p, int *need, unsigned char *seq) {
                 if (s) e = 1 | 0 << 1 | SL << 2;
                 else if (mode == 1) e = 1 | 0 << 1 | SF << 2;          // M0 = 1LF
                 else if (mode == 2) e = 0 | 0 << 1 | SF << 2;          // M0 = 0LN
-                else { e = table[TURN]; if (e < 0) { *need = TURN; return NEED; } }
+                else e = table[TURN];
+                if (e < 0) { *need = TURN; goto block; }
             } else if (st == SF) {
                 if (s) e = 1 | 0 << 1 | SL << 2;                       // F1 / N1 = 1LL
-                else { e = table[TURN]; if (e < 0) { *need = TURN; return NEED; } }
+                else e = table[TURN];
+                if (e < 0) { *need = TURN; goto block; }
             } else {
                 e = table[2 * st + s];
-                if (e < 0) { *need = 2 * st + s; return NEED; }
+                if (e < 0) { *need = 2 * st + s; goto block; }
             }
+            if (vis_id[head][st] == sweep_id && vis_w[head][st] == writes) return FAIL;
+            vis_id[head][st] = sweep_id; vis_w[head][st] = writes;
             int w = e & 1, dir = (e >> 1) & 1, nx = e >> 2;
+            if (t[head] != w) writes++;
             t[head] = w;
             if (w && head < lo) lo = head;
             head += dir ? 1 : -1;
             if (nx >= PA) {
                 if (nx == PB) { if (head != DELTA || t[DELTA] != 0) return FAIL; }
                 else if (head != DELTA + 1) return FAIL;
-                seq[c] = (nx == PD);
-                head = DELTA + 1; st = SL;
+                p->seq[p->c] = (nx == PD);
+                head = DELTA + 1; st = SL; steps = 0; writes = 0; sweep_id++;
                 break;
             }
             st = nx;
@@ -111,6 +128,9 @@ static int run(int p, int *need, unsigned char *seq) {
         }
     }
     return OK;
+block:
+    p->head = head; p->st = st; p->lo = lo; p->steps = steps;
+    return NEED;
 }
 
 static int periodic_word(const unsigned char *seq, int N) {
@@ -139,77 +159,82 @@ static void print_table(FILE *f) {
     fprintf(f, "  turn %s", o);
 }
 
-static void search(int *und, int nund, int named, unsigned *S3, unsigned *S4, unsigned *S5) {
+static void search(Pr *und, int nund, int named, unsigned S3, unsigned S4, unsigned S5) {
     nodes++;
-    if ((nodes & 0xfff) == 0 && now() > deadline) { timed_out = 1; return; }
+    if ((nodes & 0xfff) == 0 && now() > deadline) timed_out = 1;
     if (timed_out) return;
-    unsigned s3 = S3[0], s4[1] = {S4[0]};
-    unsigned s5 = S5[0];
-    (void)s4;
-    unsigned char seq[K];
     int needcount[NENT] = {0};
-    int *nu = malloc(sizeof(int) * (nund + 1)); int nn = 0;
-    unsigned S3n = s3, S4n = S4[0], S5n = s5;
+    int nn = 0;
+    // run every undetermined probe on; the blocked ones are compacted to the front
     for (int i = 0; i < nund; i++) {
-        int need, r = run(und[i], &need, seq);
-        if (r == NEED) { nu[nn++] = und[i]; needcount[need]++; }
+        int need, r = run(&und[i], &need);
+        if (r == NEED) { if (nn != i) und[nn] = und[i]; nn++; needcount[need]++; }
         else if (r == OK) {
             int w;
-            if ((w = periodic_word(seq, 3)) >= 0) S3n |= 1u << w;
-            if ((w = periodic_word(seq, 4)) >= 0) S4n |= 1u << w;
-            if ((w = periodic_word(seq, 5)) >= 0) S5n |= 1u << w;
+            if ((w = periodic_word(und[i].seq, 3)) >= 0) S3 |= 1u << w;
+            if ((w = periodic_word(und[i].seq, 4)) >= 0) S4 |= 1u << w;
+            if ((w = periodic_word(und[i].seq, 5)) >= 0) S5 |= 1u << w;
         }
     }
-    int c3 = __builtin_popcount(S3n), c4 = __builtin_popcount(S4n), c5 = __builtin_popcount(S5n);
-    if (c3 + nn < need3 && c4 + nn < need4 && c5 + nn < need5) { free(nu); return; }
+    int c3 = __builtin_popcount(S3), c4 = __builtin_popcount(S4), c5 = __builtin_popcount(S5);
+    if ((only4 || (c3 + nn < need3 && c5 + nn < need5)) && c4 + nn < need4) return;
     if (nn == 0) {
         complete_tables++;
         if (c4 > best4) best4 = c4;
         if (c3 > best3) best3 = c3;
         if (c5 > best5) best5 = c5;
-        if (c3 >= need3 || c4 >= need4 || c5 >= need5) {
+        if (c4 >= need4 || (!only4 && (c3 >= need3 || c5 >= need5))) {
             accepted++;
             printf("FOUND "); print_table(stdout);
             printf("   period3 %d/8 period4 %d/16 period5 %d/32\n", c3, c4, c5);
             fflush(stdout);
         }
-        free(nu); return;
+        return;
     }
     int bi = -1, bc = -1;
     for (int k = 0; k < NENT; k++) if (needcount[k] > bc) { bc = needcount[k]; bi = k; }
-    // choices for entry bi
+    int myd = depth++;
+    if (myd < 16) { pathi[myd] = 0; pathe[myd] = bi; }
+    Pr *child = malloc(sizeof(Pr) * nn);
     for (int w = 0; w < 2; w++) for (int dir = 0; dir < 2; dir++) {
-        int maxnx;
         if (bi == TURN) {
-            int e = w | dir << 1 | 0 << 2;      // the turn starts state 0
-            if (rightonly && !dir) continue;
-            table[bi] = e;
-            search(nu, nn, named < 1 ? 1 : named, &S3n, &S4n, &S5n);
+            if ((rightonly || plain) && !dir) continue;
+            if (turnw >= 0 && w != turnw) continue;
+            table[bi] = w | dir << 1 | 0 << 2;      // the turn starts state 0
+            memcpy(child, und, sizeof(Pr) * nn);
+            search(child, nn, named < 1 ? 1 : named, S3, S4, S5);
             table[bi] = -1;
+            if (timed_out) goto out;
+            if (myd < 16) pathi[myd]++;
             continue;
         }
-        maxnx = named < NR ? named : NR - 1;     // a new state is the lowest unnamed
-        for (int nx = 0; nx <= SM + 3; nx++) {
+        int maxnx = named < NR ? named : NR - 1;     // a new state is the lowest unnamed
+        for (int nx = 0; nx <= NR + 4; nx++) {
             int code;
-            if (nx <= maxnx) code = nx;
-            else if (nx < NR) continue;
+            if (nx < NR) { if (nx > maxnx) continue; code = nx; }
             else if (nx == NR) code = SL;
             else if (nx == NR + 1) code = SM;
             else if (nx == NR + 2) code = PA;
             else if (nx == NR + 3) code = PB;
-            else if (nx == NR + 4) code = PD;
-            else continue;
+            else code = PD;
             if (code >= PA && !dir) continue;   // exits move right
             if (rightonly && !dir) continue;
-            if (rightonly && (code == SL || code == SM)) continue;
+            if ((rightonly || plain) && (code == SL || code == SM)) continue;
+            if (!dir && nleft >= maxleft) continue;
             table[bi] = w | dir << 1 | code << 2;
+            nleft += !dir;
             int nnamed = (code < NR && code + 1 > named) ? code + 1 : named;
-            search(nu, nn, nnamed, &S3n, &S4n, &S5n);
+            memcpy(child, und, sizeof(Pr) * nn);
+            search(child, nn, nnamed, S3, S4, S5);
             table[bi] = -1;
-            if (timed_out) { free(nu); return; }
+            nleft -= !dir;
+            if (timed_out) goto out;
+            if (myd < 16) pathi[myd]++;
         }
     }
-    free(nu);
+out:
+    free(child);
+    depth--;
 }
 
 int main(int argc, char **argv) {
@@ -218,16 +243,31 @@ int main(int argc, char **argv) {
     double secs = argc > 3 ? atof(argv[3]) : 300;
     rightonly = argc > 4 ? atoi(argv[4]) : 0;
     if (argc > 5) { double f = atof(argv[5]); need3 = (int)(f * 8 + 0.999); need4 = (int)(f * 16 + 0.999); need5 = (int)(f * 32 + 0.999); }
+    only4 = argc > 6 ? atoi(argv[6]) : 0;
+    budget_mul = argc > 7 ? atoi(argv[7]) : 12;
+    maxleft = argc > 8 ? atoi(argv[8]) : 8;
+    plain = argc > 9 ? atoi(argv[9]) : 0;
+    turnw = argc > 10 ? atoi(argv[10]) : -1;
+    int np = 0;
+    Pr *und = malloc(sizeof(Pr) * MAXP);
     for (int len = 1; len <= maxlen; len++)
-        for (int v = 1 << (len - 1); v < (1 << len); v++) { probe[nprobe] = v; plen[nprobe] = len; nprobe++; }
+        for (int v = 1 << (len - 1); v < (1 << len); v++) {
+            Pr *p = &und[np++];
+            memset(p, 0, sizeof *p);
+            for (int i = 0; i < len; i++) p->t[DELTA - len + i] = (v >> (len - 1 - i)) & 1;
+            for (int i = DELTA + 1; i < TL; i++) p->t[i] = 1;
+            p->head = DELTA + 1; p->st = SL; p->c = 0; p->lo = DELTA - len; p->steps = 0;
+        }
     for (int k = 0; k < NENT; k++) table[k] = -1;
-    int *und = malloc(sizeof(int) * nprobe);
-    for (int i = 0; i < nprobe; i++) und[i] = i;
-    unsigned z3 = 0, z4 = 0, z5 = 0;
     deadline = now() + secs;
     double t0 = now();
-    // the turn is the first entry any probe reads; named = 0 until it is set
-    search(und, nprobe, 0, &z3, &z4, &z5);
+    search(und, np, 0, 0, 0, 0);
+    if (timed_out) {
+        printf("stopped inside: ");
+        for (int d = 0; d < 6; d++) printf("[entry %d, branch %d] ", pathe[d], pathi[d]);
+        printf("\n");
+    }
+    printf("maxleft %d budget %d only4 %d plain %d turnw %d; ", maxleft, budget_mul, only4, plain, turnw);
     printf("mode %d maxlen %d rightonly %d: %s, %lld nodes, %lld complete tables, %lld accepted, best period3 %d/8 period4 %d/16 period5 %d/32, %.1f s\n",
            mode, maxlen, rightonly, timed_out ? "TIMED OUT" : "complete", nodes, complete_tables, accepted, best3, best4, best5, now() - t0);
     return 0;

@@ -131,6 +131,40 @@ quarter of the words (`readers 0 10 120 1 0.25`), 4,970 tables complete
 and the best gives 4 of the 16 period-4 programs, 3 of the 8 of period 3,
 2 of the 32 of period 5. Nothing is near.
 
+### 2.3 Readers that step back **[ran]**
+
+The cheapest clean exit known is `sep12`'s: `U0 = 0LZ` steps back onto
+`v_n`, `Z0 = 1RB` writes it to `1` and enters the push walk on the
+delimiter. That is ais523's eight entries and a ninth, `Z0`, in a fifth
+state. The question for twelve states is whether a step back fits in
+eight, so the search was widened to left moves.
+
+Controls first ([`evalreader.py`](scripts/12x2-reader/evalreader.py), the
+same rules in Python, any number of states):
+
+| reader | walk | registers that run 22 cycles | period-4 words |
+|---|---|---|---|
+| ais523's | `(13, 2)`'s with `F1 = 1LL` | 162 | 16 / 16 |
+| ais523's | bare, `M0 = 0RV` | 86 | 1 / 16 |
+| ais523's + `Z0 = 1RB` (five states) | bare, `M0 = 0RV` | 136 | 16 / 16 |
+
+So the bare-walk rules accept a clean reader when one is there, and the
+eight-entry search below is a fair test of whether one fits in four
+states.
+
+`readers.c` now resumes each probe from where it blocked (2.4 times
+faster on the runs of 2.2, same counts) and detects a cycle that revisits
+a cell in the same state with nothing written since. Arguments
+`maxleft` (how many of the eight entries may move left) and `plain` (the
+turn moves right, and no reader entry goes into `L` or `M` mid-sweep).
+
+| run | result |
+|---|---|
+| bare walk, `maxleft 1`, plain, turn writing `0` | complete, 18.1M nodes, 48 s, none |
+| the same, turn writing `1` | complete, 17.8M nodes, 52 s, none |
+
+So no four-state reader with one left-moving entry exits cleanly.
+
 ### 3. The marker's double zero, granted a clean reader **[hand]**
 
 Suppose a clean reader existed. The bare walk turns at every `0 0` it
