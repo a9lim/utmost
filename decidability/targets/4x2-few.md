@@ -230,3 +230,25 @@ step, windows `w <= 4`, `c <= 2`, a grid of `lam` both ways.
   the frontier `p`; only `A1`/`B1` can erase it, and both move to `p - 1`, where every cell to the
   left is still blank, so the run is there either exempt again (`B`) or in the closed cycler
   (`A`). Until then the head stays at or right of `p`.
+
+### #5: the visit word falls read from its far end [ran], not yet a measure [open]
+
+Scratch `rlex5.py`, `long5.py`. Read the word at a visit as a binary number with its **far
+(right) end most significant**, in absolute cells (the far end never moves). At every one of
+9,012 consecutive visit pairs (every word to 14 cells, 3,000 random words to 50) the highest
+cell that differs went **1 → 0**, so the number falls at every visit, both exceptions to the
+count of 1s included (`(6, 3, 18, 10, 1, 7) → (5, 6, 2, 2, 2, 2, 12, 5, 7)`: the 1 at 41 goes,
+the far ones stay). The highest difference sits 2, 5, 7 or 8+ cells right of the current
+frontier and never left of the first frontier + 2.
+
+This is not well founded by itself: the word gains a cell on the left at every visit, and
+read from the right `1 > 01 > 001 > …` descends forever (a highest 1 that steps left with the
+frontier, a left-moving glider). What would close it is either that the highest difference
+never falls left of the first frontier (then the cells from the first frontier rightwards fall
+in a finite order), or a count that falls alongside. Both need the pass itself: the right
+phase strides `00 → 101` and ends at `B` on a 1 (absorbs it, restarts one cell on), `01`
+(halt), `10` (`→ 001`, eraser `A`, and with `0001` ahead the glider `B 0001 → 1 B 0001`, a cell
+per 9 steps), or `11` (`→ 000`, eraser `B`); the eraser `B` turns each trail triple `101`
+into `010` and stays `B`, the eraser `A` stops on the triple's 0 and restarts the right phase.
+A count potential with windows (λ = 1, `phi >= 0`, non-increasing at every step, falling at
+the frontier step; `potcount.py`) is infeasible up to `w = 4, c = 2`, observed windows only.
