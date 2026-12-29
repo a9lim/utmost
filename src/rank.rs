@@ -968,6 +968,8 @@ pub struct Effort {
     /// When set, the search stops asking for levels once this moment has
     /// passed and returns what it has, as when a budget runs out.
     pub deadline: Option<std::time::Instant>,
+    /// Search a sweep rank ([`search_sweep`]) in place of an ordinary one.
+    pub sweep: bool,
 }
 
 impl Effort {
@@ -988,6 +990,7 @@ impl Default for Effort {
             total_conflicts: 2_000_000,
             max_levels: 400,
             deadline: None,
+            sweep: false,
         }
     }
 }
@@ -1010,7 +1013,8 @@ pub struct Found {
     pub removed: Vec<usize>,
     /// Class transitions outside the marked set.
     pub transitions: usize,
-    /// Transitions no level is strict on; the rank is complete when `0`.
+    /// Transitions no level is strict on (for a sweep rank, those of them
+    /// that need a strict level); the rank is complete when `0`.
     pub remaining: usize,
     /// Solver conflicts spent.
     pub conflicts: u64,
@@ -1100,7 +1104,7 @@ fn solved_level(
 /// transition and strict on as many as it can manage. The search ends when no
 /// transition is left, or no shape gives a level, or a budget runs out.
 pub fn search(c: &Mitm, table: &Table, effort: &Effort) -> Found {
-    if std::env::var_os("UTMOST_RANK_SWEEP").is_some() {
+    if effort.sweep {
         return search_sweep(c, table, effort);
     }
     let all = transitions(c, table);
@@ -1194,7 +1198,8 @@ pub fn frontier_level(c: &Mitm, table: &Table) -> Level {
     for a in 0..kl {
         for q in 0..m {
             for s in 0..n {
-                let Action::Step { dir, .. } = Table::decode(table.m, table.cells[q * n + s]) else {
+                let Action::Step { dir, .. } = Table::decode(table.m, table.cells[q * n + s])
+                else {
                     continue;
                 };
                 for b in 0..kr {
@@ -1202,11 +1207,19 @@ pub fn frontier_level(c: &Mitm, table: &Table) -> Level {
                     let w = &mut lv.w[off..off + 9];
                     match dir {
                         Dir::Right => {
-                            let row = if s == 0 && b == 0 { [0, 1, 1] } else { [1, 0, 1] };
+                            let row = if s == 0 && b == 0 {
+                                [0, 1, 1]
+                            } else {
+                                [1, 0, 1]
+                            };
                             w[0..3].copy_from_slice(&row);
                         }
                         Dir::Left => {
-                            let col = if s == 0 && a == 0 { [0, 1, 1] } else { [1, 0, 1] };
+                            let col = if s == 0 && a == 0 {
+                                [0, 1, 1]
+                            } else {
+                                [1, 0, 1]
+                            };
                             for i in 0..3 {
                                 w[i * 3] = col[i];
                             }
@@ -1225,8 +1238,11 @@ pub fn frontier_level(c: &Mitm, table: &Table) -> Level {
 pub fn search_sweep(c: &Mitm, table: &Table, effort: &Effort) -> Found {
     let all = transitions(c, table);
     let mut live = all.clone();
-    let need: std::collections::HashSet<Transition> =
-        all.iter().copied().filter(|t| !sweep_ok(c, table, t)).collect();
+    let need: std::collections::HashSet<Transition> = all
+        .iter()
+        .copied()
+        .filter(|t| !sweep_ok(c, table, t))
+        .collect();
     let required = |live: &[Transition]| live.iter().filter(|t| need.contains(t)).count();
     let mut levels: Vec<Level> = Vec::new();
     let mut origins: Vec<Origin> = Vec::new();
@@ -1240,7 +1256,10 @@ pub fn search_sweep(c: &Mitm, table: &Table, effort: &Effort) -> Found {
     while required(&live) > 0 && levels.len() < effort.max_levels && !effort.out_of_time() {
         let mut got = free_level(c, &live).map(|l| (l, Origin::Free));
         if let Some((l, _)) = &got {
-            if !live.iter().any(|t| need.contains(t) && l.fall(t) == Fall::Strict) {
+            if !live
+                .iter()
+                .any(|t| need.contains(t) && l.fall(t) == Fall::Strict)
+            {
                 got = None;
             }
         }
@@ -1257,6 +1276,7 @@ pub fn search_sweep(c: &Mitm, table: &Table, effort: &Effort) -> Found {
         }
         let Some((level, origin)) = got else { break };
         let before = required(&live);
+        let live_before = live.len();
         live.retain(|t| level.fall(t) != Fall::Strict);
         let after = required(&live);
         eprintln!(
@@ -1268,7 +1288,7 @@ pub fn search_sweep(c: &Mitm, table: &Table, effort: &Effort) -> Found {
         );
         levels.push(level);
         origins.push(origin);
-        removed.push(before - after);
+        removed.push(live_before - live.len());
         if after == before {
             break;
         }
@@ -1279,7 +1299,10 @@ pub fn search_sweep(c: &Mitm, table: &Table, effort: &Effort) -> Found {
         let f = frontier_level(c, table);
         let before = live.len();
         live.retain(|t| f.fall(t) != Fall::Strict);
-        assert!(live.is_empty(), "the frontier level leaves a sweep transition");
+        assert!(
+            live.is_empty(),
+            "the frontier level leaves a sweep transition"
+        );
         levels.push(f);
         origins.push(Origin::Free);
         removed.push(before);
@@ -1288,7 +1311,7 @@ pub fn search_sweep(c: &Mitm, table: &Table, effort: &Effort) -> Found {
         levels,
         origins,
         removed,
-        transitions: need.len(),
+        transitions: all.len(),
         remaining,
         conflicts: spent,
     };
