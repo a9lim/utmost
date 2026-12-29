@@ -62,3 +62,19 @@ Marks: **[ran]**, **[hand]**, **[read]**, **[lean]**, **[open]**, **[dead]**.
   Steiglitz's soliton universality needs no internal mirrors but uses
   time-gated input beams. Margenstern 2013's 11-state CA is strongly
   universal by adding states, which is not an option here.
+- **A driven plug is not a reflector [ran]** (`program/reflect_survey.py
+  4 100 300 12000 Ebar,E1,E2,E3,F,B,G1 400,470,540`, 50 s; class `k = 4`
+  single-`A` train, spacing 100, plugged by a `C2`; the left-mover at every
+  phase and three distances). No run emits a right-mover. The plug
+  survives the hit (right side still dark) in 32/90 `Ebar`, 7/45 `E1`,
+  8/45 `E2`, 9/45 `E3`, 82/108 `F`, 7/12 `B`, 59/126 `G1` runs, and is
+  killed in most of the rest (the debris leaves right as `A^n` and the
+  train flows). So the self-repair of eaters (any slow debris becomes the
+  eater again) makes a plug a reusable absorber of left-movers, but not a
+  mirror.
+- **Two tokens in one train [ran]** (`program/tokens.py`). Two `C2`s fed by
+  a leaking-class single-`A` train (`k = 2` or `3`, spacing about 100) form
+  a bound pair of `E`-family tokens that absorbs the whole train and
+  recedes at about 0.30 (`k = 3`) or 0.26 (`k = 2`). Their separation is
+  set by the starting gap (`k = 3`: gaps 60, 200, 300, 500, 800 give 245,
+  449, 594, 883, 1329) and drifts by a few percent per 10^4 steps.
