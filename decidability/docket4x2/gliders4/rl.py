@@ -1,3 +1,5 @@
+import os as _os, sys as _sys
+_sys.path.insert(0, _os.path.join(_os.path.dirname(_os.path.abspath(__file__)), '..', 'gliders3'))
 # run-length display of L: compress runs of 1s as 1^n
 def rl(L):
     out=[]; i=0

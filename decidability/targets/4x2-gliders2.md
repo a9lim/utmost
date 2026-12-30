@@ -432,3 +432,43 @@ the visit count barely moving, the counts look like a slowly growing function of
 (gaps and pair runs matter through their residues mod 2 and 4: over `(1, 3, 4, 2j, 1^p, 2,
 1^11, 2)` the number of visits before new input is periodic in `j` and `p` mod 4 except at a
 few resonant pairs, 3 at `(8, 10)` and 5 at `(12, 10)`).
+
+### 16. T19's streaks reach 4 [ran]
+
+`gl4/famsearch.py t19` (40,000 random read prefixes built from runs of `1`s and gaps to 30,
+streaks by `streak.py`'s definition through `gl4/streak1.py`) finds a streak of 4 ending in the
+wall cycler from `(1^19, 4, 1, 8)` (54 cells), and a streak of 2 ending by reading new input
+from a 100-cell prefix; the exhaustive count at 27 cells (§10) already had `(2, S)` twice,
+smallest `(1^7, 2, 0, 2, 6)`. The 4-streak, E visit by E visit (`gl4/phi19.py`):
+
+```
+start  1^19 4 1 8 S
+E      1 38 3 4 1^2 S
+E      1 2 3 37 2 2 1 S
+E      1^2 5 3 4 1 2 1 5 4 3 3 3 2 2 S       (126 turns)
+E      1 5 1 4 4 1 2 1 5 4 3 3 3 2 2 S
+E      1 3 1 2 4 4 1 2 1 5 4 3 3 3 2 2 S     then cyc
+```
+
+The E-visit beam (`gl4/beam_t19.py 3000 30 30`) reaches 5 visits after the start, from
+`(1, 10, 1, 16, 19, 19)` (59 cells), the same shape: a long first excursion, then `(1, 5, …)`,
+`(1, 3, 1, 2, …)` and the cycler. A streak beam with gaps to 50 (`gl4/beam3.py t19 1500 50`)
+finds nothing past 2. So T19 has no streak bound of 2 either, though its long streaks seen so far
+all end at the cycler.
+
+### 17. Where this leaves the two lemmas [open]
+
+No proof. What the lane established:
+
+- closed-search from the machines' own exempt moments can't work (§11), so the lemmas are needed;
+- constant streak bounds are false for both machines (§12, §16), which retires §9's plan;
+- an infinite run would be either a translated cycler of the macro system or a wake carrying
+  ever longer streaks inside a re-read block (§14), and the first isn't seen to 80-cell fronts;
+- the excursion is a recursion of counters whose calls all end (§13); the open part is the
+  top-level loop, one E1 per cut.
+
+What looks most promising to me: an ordinal on the Sub call tree rather than on the tape, since
+the tape orders tried (bottom-first lex, the counts in §11's quant/pq probes) either aren't well
+founded or aren't monotone. The resonances in §15 (visit counts periodic in gaps mod 4 except at
+a few points) suggest an invariant mod 4 on the `(1, 3, 4, 2j, 1^p, …)` wakes that a hand
+analysis of that one family could find.

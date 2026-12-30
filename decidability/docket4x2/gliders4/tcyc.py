@@ -1,3 +1,5 @@
+import os as _os, sys as _sys
+_sys.path.insert(0, _os.path.join(_os.path.dirname(_os.path.abspath(__file__)), '..', 'gliders3'))
 # search for translated cyclers of T20's macro system: E starts F + [S], S symbolic (bumped, never read)
 import random, sys
 from t20stk import step

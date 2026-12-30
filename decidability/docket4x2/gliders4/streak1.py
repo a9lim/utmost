@@ -1,4 +1,7 @@
 """Streak of one read prefix, by streak.py's definition (gliders3).  python3 streak1.py t20|t19 P R0"""
+import os as _os, sys as _sys
+_sys.path.insert(0, _os.path.join(_os.path.dirname(_os.path.abspath(__file__)), '..', 'gliders3'))
+
 import sys
 from streak import excursion, S0
 def streak_of(machine, P, R0):
