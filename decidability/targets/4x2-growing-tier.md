@@ -395,8 +395,9 @@ closed set and a rank, of 10, 12 or 16 levels.
 from a random tape) gave no rank, #24's included. From the exempt patterns of the
 `*-exempt.tsv` files (46 of the 63 have one; five starts a pattern from `pstarts.py`, search
 bound 8, evtc's set, 10 s a try, 7 minutes on 8 cores), only #24 ranked: 124 tries found no
-closed set over at most 8 states holding the start, 25 found one but no rank. So #24 is the
-case where the visits themselves never halt; for the rest hE is a statement about halting.
+closed set over at most 8 states holding the start, 25 found one but no rank. So among the
+holes left, #24 is the one where a small closed set holds the visits; for the rest, at this
+effort, hE still needs its own argument (a failed search at 8 states shows no more than that).
 
 **What the earlier sections are still for.** The step potential (6.2), the excursion
 calculus (6.3, 6.4) and the `d = 0` mechanism (6.5) explain why the visits chain; 7.1 and 7.2
