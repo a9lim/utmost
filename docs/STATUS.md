@@ -826,7 +826,15 @@ By group (`4x2-holes-groups.tsv`) they are N 11, AT 35, A 10 and T 7.
      the left part are carries), suggesting `len + O(log len)`. Between
      canonical configurations the tape falls lexicographically (by hand),
      so a bound follows once a stretch of rounds that never reads the
-     initial word grows at most once; that lemma is open. Adversarial
+     initial word grows at most once; that lemma is open. The crawlers6
+     lane (§18) replaced it with (P): after the first visit right of the
+     start's last 1 `R0`, every canonical point of a halting run lies at
+     or left of `R0 − 4`, which makes the word on `[lo, R0]` fall each
+     round, so `W = len + 2^(len+1) + 2`. (P) held on 33.8M lazy halting
+     leaves and 4.3M random starts, with a margin that widens per growth,
+     but depends on run parities far to the left, so a proof needs a
+     whole-tape invariant (regular stack and tail) or the counter theory,
+     in which defects merge binary-style. Adversarial
      probes of T4, T5, T8 and T27 (`4x2-crawlers.md` §4) show each side's
      overshoot growing with the other side's length, so the `SpanBound`
      route for them also needs a `W` that grows with the start. Of the other open
