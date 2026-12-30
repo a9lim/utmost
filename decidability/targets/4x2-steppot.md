@@ -353,3 +353,45 @@ What turns this into a closed hole: the lemma for every word (the induction), th
 (the region is frozen while the head is at `≤ P`, `LowCell.frame_from`; an excursion begins
 with a right move from `P` and ends at the first return, so by strong induction on time the
 region at each return is in the language). The bridge is bookkeeping; the lemma is the content.
+
+### 7.8 The same shape on 20 holes: a wall lemma with a 3-factor invariant [ran, open]
+
+`../docket4x2/steppot2/kinv.py MACHINE SIDE -k K -test 16`: take the frontier-side closure of
+§7.3 to 16 cells, read off its padded `K`-factors, and check the `K`-testable language they
+define on every one of its words up to 16 cells, every entry state: each excursion has to come
+back with a word of the language, halt, or enter a free-ended pattern of the closed set (runs
+to 200,000 steps or 76 cells). Columns `kinv_*` of `../data/4x2-heavy-region.tsv`. On 20 of
+the 26 pairs whose heavy side is free (§7.4) a 3-factor language passes (#26 needs 4); 20 s
+for all at 12 cells, 74 s at 16. The languages, by forbidden factor (`^` the start):
+
+| invariant | holes (frontier side) |
+|---|---|
+| every word | #8 (R), #11 (L), #14 (R), #40 (L), #44 (R) |
+| no `000` | #7 (R), #10 (L), #22 (R), #25 (R); #26 (R) with a 4-factor refinement |
+| no `00` (isolated 0s) | #18, #19, #21, #29, #33, #42 (L), #62 (R) |
+| no `00`, no `01` at the end | #13 (R) |
+| no `00`, no `010` | #15 (L) |
+| no `00`, no `010`, no `01` at the end: `(1\|011)*` | #63 (R) |
+
+They fail (excursions that run off past 60 cells, perhaps long ones that come back later) on
+#38, #53, #54, #55, #56, #65, the long tier.
+
+**What it means.** For each of the 20, take any configuration, `P` the tape's end on the
+frontier side: the region beyond `P` starts blank, which is in the language, and changes only by
+excursions; if the *wall lemma* holds, "from a word of the language beyond a wall, entered in
+any state a move toward it enters, the machine comes back to the wall with a word of the
+language, or halts, or enters the closed set", then every excursion returns, `hret` holds, and
+`reaches_left_walk` (or `reaches_right_walk`) settles the run with the heavy side's walkers
+(§7.4). So all 20 would be decided by simulation until halt or the closed set, with **no rank**,
+as #63 is in `Heavy/H63.lean`. On the "every word" five the lemma has no invariant at all, and it
+says only that an excursion cannot drift away from the wall for ever outside the closed set:
+inside an excursion the potential again caps the steps near the wall, so the one way to fail is
+to run off toward the frontier side.
+
+**What is open.** The wall lemma for every length, for any one of them; it is a one-sided
+statement with a fixed regular invariant, which makes it a smaller target than `hE` (a
+structural induction over the word, as #9's counter lemma `inc` is), and the bridge from it to
+`Returns` (§7.7). Crossing counts inside excursions grow with the word on #8, #11, #13, #14,
+#44, #62, #63 (up to 14 to 256 at 14 cells), so Hennie-style bounded-crossing arguments do not
+apply; on #26 they stay at 7 (8 to 14 cells), the one place a finite crossing-sequence check
+might prove the lemma.
