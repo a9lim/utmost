@@ -470,6 +470,7 @@ const USAGE: &str = "usage: utmost rank <SPEC> | <M> <N> [--from FILE] [--out FI
                    [--family-term TERM]
                    [--family-import MODULE]... [--proved FILE]... [--allow-missing]
                    [--exempt PATTERN]... [--refine PATTERN]... [--closed PATTERN]...
+                   [--closed-start CONFIG]... [--closed-search CONFIG:K]...
                    [--time-limit SECONDS] [--split-out FILE] [--sweep]
 
 Find a closed regular set of configurations that never halt (as `utmost
@@ -504,7 +505,9 @@ the certificate is an ordinary one. --closed (one machine only, may be
 repeated) gives the closed set itself, the union of the patterns, in place of
 the searched ones; it has to pass its check. --closed-start CONFIG (one machine
 only, may be repeated) adds the least local closed set containing CONFIG, as
-`utmost closed --start` finds it. With one machine, --certs-out appends its
+`utmost closed --start` finds it, and --closed-search CONFIG:K the closed set
+`utmost closed --start CONFIG --search K` finds, the greatest one over the
+smallest side automaton of at most K states that holds CONFIG. With one machine, --certs-out appends its
 certificate, if a rank is found, in the format --certs reads. For a class, do
 so for every machine with a halting transition (every K-th with --sample, the
 I-th of K parts with --slice) and report the counts; --out lists the machines
@@ -684,6 +687,9 @@ pub fn run(args: &[String]) -> Result<(), String> {
                 None => closed.push(val.clone()),
             },
             "--closed-start" => closed_starts.push(val.clone()),
+            // `--closed-search CONFIG:K` adds the closed set `utmost closed --start CONFIG
+            // --search K` finds (kept with the starts, told apart by the suffix).
+            "--closed-search" => closed_starts.push(format!("search:{val}")),
             "--time-limit" => {
                 time_limit = Some(
                     val.parse::<f64>()
@@ -1471,6 +1477,28 @@ fn one(
     // `--closed-start` adds, for each start, the least local closed set containing it
     // (window 1 to 8, the first that holds no halting class), as `utmost closed` finds.
     for text in closed_starts {
+        if let Some(rest) = text.strip_prefix("search:") {
+            let (cfg, bound) = rest
+                .rsplit_once(':')
+                .and_then(|(c, b)| Some((c, b.parse::<usize>().ok()?)))
+                .ok_or_else(|| format!("--closed-search: cannot read '{rest}' (CONFIG:BOUND)"))?;
+            let st = crate::survey::Start::parse(cfg)
+                .ok_or_else(|| format!("--closed-search: cannot read '{cfg}'"))?;
+            let mut limits = crate::search::Limits::new(bound);
+            limits.max_derived = MAX_DERIVED_STATES;
+            let cells = &st.cells[..st.span as usize];
+            let report =
+                crate::search::search(table, st.state as usize, cells, st.head as usize, &limits);
+            let c = report
+                .found
+                .ok_or_else(|| format!("--closed-search: no closed set found for {cfg}"))?
+                .cert;
+            closed_given = Some(match closed_given {
+                None => c,
+                Some(g) => decide::union(&g, &c),
+            });
+            continue;
+        }
         let st = crate::survey::Start::parse(text)
             .ok_or_else(|| format!("--closed-start: cannot read '{text}'"))?;
         let cells = &st.cells[..st.span as usize];

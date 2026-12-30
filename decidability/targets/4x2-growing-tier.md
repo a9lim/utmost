@@ -358,3 +358,38 @@ Every visit from `0^5 1 0 · P · X` with `P` in that shape and `g0 = 3` settles
 visit, for every `X` up to 9 cells and `P` with up to two inner gaps up to 12 (`safex.py`), and on
 200,000 random samples (`safetest.py`). With `g0 = 5` the only failures are `P = 000001 0^f`
 (`f` = 2, 3) and `P = 000001 0001 0`, shapes the data never produce.
+
+### 7.3 Closed: the visits never halt, and a closed set over four right states says so [ran, kernel-checked]
+
+#24 is decided in `GrowingBatch` by `lean/Decidability/M4N2/Growing/G24.lean`, an ordinary
+rank with nothing exempt (axioms `propext`, `Quot.sound`; `code_eq` 4,113,728,942; the module
+builds in 4 s). (I'') and the shape of `P` are not needed after all.
+
+**The idea.** hE asks that every visit halt or enter the closed set, and the stretches after a
+visit had never been seen to halt (7.1, and 6.6's samples end in the right runner). So the
+cheaper claim is that visits never halt, if a regular set can carry it. `utmost closed --start
+CFG --search 10`, from the configuration two steps after a `d = 0` visit
+(`C:10[0]1000010000000100010000100111`, `k = 1`, tape as 6.5 leaves it), finds the greatest
+closed set over a right automaton of 4 states (left derived, 28 states, 364 of 896 classes
+marked) that holds it. Its right automaton reads the nearest cells right of the head (read
+from the far end): `1…`, `01…`, `11…` or `001…`, and the rest (blank, `0+11…`, `000+1…`).
+Its left automaton, minimized against the marking, has 23 classes, one of them dead; class 0
+(blank left, any number of 0s) is marked for every head state but `A` on a 1, at every right
+state. So the set holds **every configuration whose left half-tape is blank** (and isn't `A`
+on a 1), whatever the right, which takes in every visit `C:[0]001000.*`. Sampled from such
+starts, `C` reading a 1 always has a 0 to its left, and `D` reading a 0 (about to step left
+into `C`) never has `11` to its left; the 23 classes are the exact form of that.
+
+**The rank.** Over the union of evtc's set and this one, `utmost rank --sweep` finds an
+ordinary rank of twelve levels (dimensions `[1,2,1,2,1,2,1,2,1,2,2,3]`) in 0.6 s. The search
+needed a new flag, `--closed-search CONFIG:K` (`src/rank_cmd.rs`), which adds the closed set
+`utmost closed --start CONFIG --search K` finds to the given one; the command line is in the
+module's docstring. Shorter starts (`C:[0]001000`, `C:10[0]10000100001`) find a 3 × 7 set that
+doesn't help: the search returns the smallest automaton that holds the start, and a short
+start is held by one too coarse to contain the visits.
+
+**What the earlier sections are still for.** The step potential (6.2), the excursion
+calculus (6.3, 6.4) and the `d = 0` mechanism (6.5) explain why the visits chain; 7.1 and 7.2
+are true statements about those chains, but the closure goes around them. A hand proof that a
+blank-left configuration never halts would be the human-scale version of the 23 classes; it
+isn't written.
