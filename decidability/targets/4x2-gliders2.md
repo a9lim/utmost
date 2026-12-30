@@ -314,3 +314,13 @@ support that every run ends, that the wall moves few times, and that the excursi
 wake are few. Either a constant streak bound or a quantity on wakes that returning excursions
 lower would do; the T19 form is the simpler place to look for one: one rule on each side, the
 conveyors and the counter above, and odd `k` at the wall already disposed of.
+
+## gliders4 lane (2026-12-29): a measure for MacroE0, MacroE1, MacroE
+
+The third lane on T20 and T19's macro lemmas. Scratch scripts in the lane's scratchpad
+(`gl4/`); kept ones go to `decidability/docket4x2/gliders4/`.
+
+### 11. Cheap tries first [ran]
+
+- `--closed-search` from T20's own E moments (B one short of the wall, a few steps on, starts
+  that don't halt in 20,000 steps), over evtc's set: see below.
