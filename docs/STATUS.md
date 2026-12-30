@@ -684,11 +684,12 @@ By group (`4x2-holes-groups.tsv`) they are N 11, AT 33, A 10 and T 6.
   but no measure on the blank's crossing sequences is known. #42's
   excursions are four mutually recursive functions of the same nested
   shape.
-  #21 and #29 are decided in `HeavyBatch` given one depth claim each
-  (`decided_of_depth`): an excursion stays within 4 (#21) or 12 (#29)
-  cells past the word until it halts or returns, true on every word to
-  16 cells and 3,000 random words to 300 cells, flat from 6 and 10
-  cells on. `Heavy/Depth.lean` turns any such depth bound plus a
+  #21 and #29 are decided in `HeavyBatch` given a depth claim each
+  (`decided_of_depth`), but both claims as stated are false: #21's
+  bound of 4 fails at 21 cells (`111101110111011110101` in D reaches
+  L+5) and #29's of 12 at 22 cells (L+13). Depth grows with the word
+  (#21: 3 to 20 cells, then 5; #29: 12 to 21, then 13), so a proof needs
+  a bound that grows with the tape, which `exc_of_depth` accepts. `Heavy/Depth.lean` turns any such depth bound plus a
   frontier-side step potential into `Wall.hret_of_exc`'s hypothesis.
   #21's excursions are a short recursion (exact on 24,573 excursions)
   and #29's a rotor walk on 2-bit digits; neither has a measure yet.
