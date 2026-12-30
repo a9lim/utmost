@@ -98,7 +98,7 @@ on there are dangerous left parts without it (`arrive.py`).
 
 **Longer scans.**
 - #29 stays at 13 from 22 to 31 cells.
-- #21 stays at 5 from 21 to 29 cells; the run to 32 cells is in §7 if it finished.
+- #21 stays at 5 from 21 to 32 cells.
 
 **#7 is in the same position (coordinator's question).** The scan was `tmw.c`
 (`../docket4x2/depth/wallscan.c`) on the unreflected table `---0LB_1LB0LC_1LA0RD_1RD1RC`, with
