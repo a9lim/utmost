@@ -687,7 +687,7 @@ Sequences seen there: `I`, `O`, `K`, `F`, `IK`, `IF`, `OF`, `OK`. Larger and exh
 (section 4) add `KF` and `KK`, so "one proper crossing and no more" is false; what survives is
 that nothing comes after an `F`.
 
-### 4. Exhaustive counts in the gap model: no fixed bound [ran]
+### 4. Exhaustive counts in the gap model: K then F, at most [ran]
 
 `gcross.py` runs the gap model (section 1) from a B-start and stops at the first crossing in A
 (every B-crossing, and every C-crossing whose kept 1s below the old top are a wall `q` with
