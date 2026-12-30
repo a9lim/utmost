@@ -322,5 +322,32 @@ The third lane on T20 and T19's macro lemmas. Scratch scripts in the lane's scra
 
 ### 11. Cheap tries first [ran]
 
-- `--closed-search` from T20's own E moments (B one short of the wall, a few steps on, starts
-  that don't halt in 20,000 steps), over evtc's set: see below.
+- `--closed-search` from T20's own E moments, over evtc's set [ran, dead]: twelve starts taken
+  0, 3 and 8 steps after an E visit (`B` one short of the wall) whose runs don't halt in 20,000
+  steps, search bounds 8 and 10: every try leaves the same 171 class transitions (evtc alone
+  leaves 177). Expected: E visits do halt from some inputs, so no closed set holds them all,
+  and what the search adds is already near evtc's cyclers.
+
+### 12. Streaks are not bounded by 2 [ran]
+
+A beam search over inputs (`gl4/beam.py`: extend the read prefix gap by gap, keep the runs
+with the most E visits) finds 9 E visits from the 50-cell input `E1 | 7 12 9 6 6 4` (gaps
+nearest first), past the 7 that the exhaustive search sees at 24 and 28 cells; large gaps
+are what the exhaustive search couldn't reach. Its excursion from the E1 visit
+`(1, 7, 4, 2, 2, 5, 2, 2, 1, 1, 1, 2, 7, 4)` reads exactly that prefix (55 cells) and is
+followed by **five** excursions that stay inside the wake before the wall cycler, by
+`streak.py`'s own definition (`gl4/streak1.py t20 '[1,7,4,2,2,5,2,2,1,1,1,2,7,4]' '[]'`):
+
+```
+[]  1 3 4 3 9 2 3 2 1 3 6 2 2 | S
+[]  1 3 4 2 11 2 3 2 1 3 6 2 2 | S
+[0] 1 3 4 2 2 2 1 1 3 3 2 1 3 6 2 2 | S
+[]  1 1 4 1 1 7 2 1 7 2 1 3 6 2 2 | S
+[]  1 6 2 1 7 2 1 7 2 1 3 6 2 2 | S
+[]  1 4 1 3 1 7 2 1 7 2 1 3 6 2 2 | S    -> cyc
+```
+
+The last three are the quick approach to the cycler (`(1, 1, 4, ...) -> (1, 6, ...) ->
+(1, 4, ...)`), but three non-trivial excursions return inside one wake. So the streak bound
+`B = 2` of §9 fails for streaks ending in `cyc` at 55 cells; whether it fails for streaks
+that end by reading new input is checked next.
