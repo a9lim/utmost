@@ -400,3 +400,42 @@ structural induction over the word, as #9's counter lemma `inc` is), and the bri
 #44, #62, #63 (up to 14 to 256 at 14 cells), so Hennie-style bounded-crossing arguments do not
 apply; on #26 they stay at 7 (8 to 14 cells), the one place a finite crossing-sequence check
 might prove the lemma.
+
+## 9. The isolated-0s group: wall lemmas for #18, #19, #21, #29, #33, #42 (heavy4 lane, 2026-12-29)
+
+The group of §7.8 whose frontier-side invariant is "no `00`": #18, #19, #21, #29, #33, #42 (left
+frontier, heavy right, `LowCell.CondR`) and #62 (right frontier; left to heavy3 for now). Tools in
+`../docket4x2/heavy4/`; all of them take `MACHINE SIDE` as `kinv.py` does (`L` reflects, so the
+region is right of the wall at cell 0 and an excursion starts at cell 1).
+
+### 9.1 What the excursions look like [ran]
+
+- `kinv.py -k 3 -test 12 -grow 12` on the six: every excursion from every no-`00` word up to 12
+  cells exits or halts; none ends in the closed set. #62 likewise (`R`).
+- **No invariant is needed for termination.** `allw.py` (every word up to 12 cells, `00`s
+  allowed), `randw.py` (3,000 random words up to 200 cells, densities 1/2 and 0.85) and
+  `anyconf.py` (20,000 random configurations: any state, any head cell, any contents up to 120
+  cells) on all six: every run halts or reaches the wall. The slowest took 1,931 to 5,439 steps.
+  So the claim to prove can be the uniform one: **the machine with a wall on its heavy side
+  halts or reaches the wall from every configuration**, i.e. every run of the hole halts or moves
+  past every cell on its heavy side. With the heavy side's walkers settling (§7.4) that decides
+  the hole by itself, without `hret`'s bookkeeping or the step potential.
+- Crossing counts inside excursions grow with the word (`cross.py`: 13 to 71 at 14 cells), and
+  so does the overshoot past the word's end (`span.py`: #18 2 → 6 over 0 → 16 cells, #33 and #42
+  2 → 14 and 3 → 11), so neither a Hennie argument nor a constant fence applies.
+- Steps per excursion (`probe.py -stats`): #18 linear (about 11 a cell, a unit that marches one
+  cell toward the wall per 8 turns), #19, #21, #42 faster than linear, #33 fastest (819 steps at
+  14 cells), #29 flat near 160 at 12 and 14 cells.
+- All six also have a step potential on the *frontier* side (survey, `c = -1`: weights on the 0s),
+  so a run that stays in a window settles from either end; what neither potential bounds is a
+  run that keeps extending the frontier.
+
+### 9.2 A rank for the wall machine [ran, dead so far]
+
+The wall machine of #18 (`---1LB---_1RC0LB---_0RB0LD---_1LA1LD---`, symbol 2 the wall, reading it
+halts), with the configurations that have no wall on the heavy side or one on the frontier side
+exempt (`ABCD:.*[.](0|1)*`, `ABCD:.*2.*[.].*`): `utmost rank` finds no rank over its own closed
+set, over windows of 1 to 3 cells per side (`wsides.py`, through `UTMOST_RANK_SIDES`), or over
+run-length sides (`rsides.py`, runs by length exact to 2-3 then mod 2), with or without
+`--sweep`; 50 to 470 class transitions left. Not pursued further: the measure has to be read
+off the machine.
