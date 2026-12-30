@@ -5,7 +5,6 @@ decidability/structure/leantests/lake-manifest.json
 lean/Generated/
 *.olean
 *.ilean
-*.c
 *.o
 __pycache__/
 .DS_Store

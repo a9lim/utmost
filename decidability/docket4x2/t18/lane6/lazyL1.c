@@ -1,0 +1,58 @@
+// Lazy DFS over S for Can S [runs]; checks (L1) at every halting leaf:
+// for each round r, the rounds in (r, r') with r' = first later round with d <= d_r contain <= 1 growth round.
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+#define OFF 400
+#define SZ 640
+#define MS 256
+static int W[4][2]={{1,0},{0,0},{0,1},{1,0}}, D[4][2]={{-1,-1},{-1,0},{1,1},{-1,1}}, Q[4][2]={{0,1},{2,-1},{0,3},{3,2}};
+typedef struct { unsigned char t[SZ], snap[SZ]; int pos,q,hi,lo,nset; long st; int hq[8],hs[8]; long hc; int grew,bad,ng; int sd[MS], sc[MS], sp; } St;
+int LS, hi0, q0; long fuel; long nodes=0, leaves=0, viol=0, multi=0; int maxg=0; long gcount[20]; int maxcnt=0;
+unsigned char Sbuf[SZ];
+static void endround(St*s){
+  int d=1<<30; for(int i=s->lo;i<=s->hi;i++) if(s->t[i]!=s->snap[i]){d=i;break;}
+  while(s->sp>0 && s->sd[s->sp-1]>=d){ s->sp--; if(s->sc[s->sp]>=2) s->bad=1; }
+  if(s->grew){ s->ng++; for(int i=0;i<s->sp;i++){ s->sc[i]++; if(s->sc[i]>maxcnt) maxcnt=s->sc[i]; } }
+  if(s->sp<MS){ s->sd[s->sp]=d; s->sc[s->sp]=0; s->sp++; }
+  memcpy(s->snap,s->t,SZ); s->grew=0;
+}
+void dfs(St*s){
+  nodes++;
+  while(s->st<fuel){
+    int pos=s->pos;
+    int idx=q0-3-pos;
+    if(idx>=s->nset){
+      if(idx>=LS) return;
+      for(int v=0;v<2;v++){ St*c=malloc(sizeof(St)); *c=*s; c->t[pos]=v; c->snap[pos]=v; Sbuf[idx]=v; c->nset=idx+1; dfs(c); free(c);} 
+      return;
+    }
+    int x=s->t[pos];
+    int iscan=0;
+    if(s->q==2&&x==1&&s->hc>=8){
+      int i8=(s->hc-8)&7,i7=(s->hc-7)&7,i6=(s->hc-6)&7;
+      if(s->hq[i8]==0&&s->hs[i8]==1&&s->hq[i7]==1&&s->hs[i7]==0&&s->hq[i6]==2&&s->hs[i6]==1) iscan=1;
+    }
+    int ishalt=(s->q==1&&x==1);
+    if(iscan||ishalt) endround(s);
+    if(ishalt){ for(int i=0;i<s->sp;i++) if(s->sc[i]>=2) s->bad=1;
+      leaves++; gcount[s->ng<19?s->ng:19]++; if(s->ng>=2) multi++; if(s->ng>maxg){maxg=s->ng;}
+      if(s->bad){viol++; if(viol<=5){printf("L1 VIOL S=");for(int i=0;i<s->nset;i++)printf("%d",Sbuf[i]);printf(" ng=%d\n",s->ng);}} return; }
+    int nq=Q[s->q][x]; s->t[pos]=W[s->q][x]; s->hq[s->hc&7]=s->q; s->hs[s->hc&7]=x; s->hc++;
+    s->pos+=D[s->q][x]; s->q=nq; s->st++;
+    if(s->pos>s->hi){ s->hi=s->pos; s->grew=1; }
+    if(s->pos<s->lo) s->lo=s->pos;
+    if(s->pos>SZ-4) return;
+    if(s->hi-hi0>40) return;
+  }
+}
+int main(int argc,char**argv){
+  LS=atoi(argv[1]); fuel=atol(argv[2]);
+  St*s=calloc(1,sizeof(St)); q0=OFF;
+  int p=q0; for(int i=3;i<argc;i++){ int r=atoi(argv[i]); for(int k=0;k<r;k++) s->t[p++]=1; if(i<argc-1) p++; }
+  hi0=p-1; s->hi=hi0; s->lo=q0-3-LS; s->pos=q0; s->q=2; s->nset=0;
+  memcpy(s->snap,s->t,SZ);
+  dfs(s);
+  printf("nodes %ld leaves %ld multi %ld L1viol %ld maxg %d  by growths:",nodes,leaves,multi,viol,maxg);
+  for(int i=0;i<6;i++) printf(" %ld",gcount[i]); printf("\n");
+}
