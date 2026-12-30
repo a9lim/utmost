@@ -113,6 +113,14 @@ non-default targets in `lakefile.toml`.
   examples for #12 and #24 of `(4, 2)`. Certificates for the open holes come
   from `decidability/docket4x2/steppot/emit.py`. Notes:
   `decidability/targets/4x2-steppot.md`.
+- `HeavyReturn.lean` — what a step potential settles: a run that stays at
+  cells `≥ z` and comes back to `≤ P` after every time it is right of `P`
+  halts or settles (`stops_left`, `reaches_left`, and mirrors), since at most
+  `bound C (P - z)` of its steps are at `≤ P`. `reaches_left_walk` /
+  `reaches_right_walk` replace the confinement by "walkers off the tape's
+  heavy end settle", leaving `hE` as a statement about positions only.
+  Worked case: #7 of `(4, 2)` in `HeavyBatch`. Notes:
+  `decidability/targets/4x2-steppot.md` §7.
 
 ### Universality bridges (`Utmost/`)
 

@@ -21,6 +21,7 @@ import Utmost.Pigeonhole
 import Utmost.Position
 import Utmost.LowCell
 import Utmost.StepPotential
+import Utmost.HeavyReturn
 import Utmost.Crossing
 import Utmost.Window
 import Utmost.FirstVisit

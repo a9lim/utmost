@@ -1,0 +1,47 @@
+# The heavy side of the #9-shape holes (steppot2 lane, 2026-12-29; decidability/targets/4x2-steppot.md §7.3-7.4).
+# One row per (hole, frontier side) of the open holes whose step potential is heavy opposite the frontier (#12, #24 left to their lanes).
+# heavy_region: the closure of the region beyond the tape's heavy end (decidability/docket4x2/steppot2/region.py MACHINE HEAVYSIDE
+#   -W 2000 -K 200 -N 20000): words the region can hold, starting blank, every excursion into it entered in every state a move
+#   toward it enters, an excursion ending in a halt or a free-ended pattern of evtc's closed set. FINITE with heavy_words = 1:
+#   a run that steps off the heavy end never comes back (halts within heavy_furthest cells, or is a closed walker), which is
+#   the hypothesis `hwalk` of Utmost.HeavyReturn.reaches_left_walk / reaches_right_walk. OPEN: past 2000 words.
+# cond_heavy: LowCell.Cond toward the heavy side (Cond for heavy L, CondR for heavy R).
+# frontier_*16: the same closure on the frontier side, cut at 16 cells (advx.py MACHINE FRONTIERSIDE -maxlen 16): words kept,
+#   words dropped for length (so the closure is infinite when > 0), and excursions that do not come back (runs 'far' past 56 cells).
+#	machine	frontier	heavy	cond_heavy	heavy_region	heavy_words	heavy_furthest	frontier_words16	frontier_dropped16	frontier_fails16
+#1	---0LB_1RC1LC_0RD0LD_1LA1RD	L	R	N	OPEN	2001	19	86	3	0
+#7	---0LB_1LB0LC_1LA0RD_1RD1RC	R	L	Y	FINITE	1	2	23249	345	0
+#8	---1LB_1LC0RD_1LA0LC_1RD1RB	R	L	Y	FINITE	1	3	65536	4698	0
+#10	0LA1LB_1RC0LA_1RB0RD_0RB---	L	R	Y	FINITE	1	2	23249	1396	0
+#11	---0LB_1RC0LD_1RB0RC_0LC1LA	L	R	Y	FINITE	1	1	528	9	0
+#13	---1LB_1LC1RD_1LD0LB_1LA0RB	R	L	N	FINITE	1	4	206	8	0
+#14	1LA0RB_1LC1RA_0LD---_0LA0LC	R	L	Y	FINITE	1	3	65536	1137	0
+#15	---0LB_0LC1LC_1RD0LA_1RC0RD	R	L	N	OPEN	2001	30	1	0	0
+#15	---0LB_0LC1LC_1RD0LA_1RC0RD	L	R	Y	FINITE	1	1	1276	53	0
+#17	0LB---_1LC0RD_1RD0LD_1LA0RB	L	R	N	OPEN	2001	28	4336	130	0
+#18	---1LB_1RC0LB_0RB0LD_1LA1LD	L	R	Y	FINITE	1	1	4180	247	0
+#19	---1LB_1RC0LB_0RB0LD_1LA0LD	L	R	Y	FINITE	1	1	4180	156	0
+#20	---1LB_0RC1RD_1RB0LC_1LA0LD	R	L	N	OPEN	2001	27	65536	884	0
+#21	---0LB_1RC0LD_1RB0RB_0LA1LB	L	R	Y	FINITE	1	1	4180	210	0
+#22	1LA0LB_0LC---_1LA0RD_0RD1RC	R	L	Y	FINITE	1	3	23249	1911	0
+#23	---0LB_1LC1RD_1RD1LD_1LA0RB	L	R	N	OPEN	2001	30	65536	983	0
+#25	---0LB_0LC1LB_1LA0RD_1RD1RC	R	L	Y	FINITE	1	3	3517	248	0
+#26	0LA0LB_1LA0RC_1RD---_1RB0RD	R	L	Y	FINITE	1	2	100	28	0
+#28	---1LB_1LC1RD_1RA0LD_1LA0RB	L	R	N	OPEN	2001	71	60	3	0
+#29	---0LB_1RC0LD_0RB1RB_1LB0LA	L	R	Y	FINITE	1	1	4180	246	0
+#30	0LA0LB_1RB0RC_0RD---_1LA0RB	L	R	N	OPEN	2001	32	476	1	0
+#33	---1LB_1LA1LC_1RD0LC_0RC0LA	L	R	Y	FINITE	1	1	4180	361	0
+#34	---1LB_1LC1RD_1RD0LD_1LA0RB	L	R	N	OPEN	2001	71	60	3	0
+#36	---0LB_1RC1LD_1LA0RD_1RC1RA	R	L	N	OPEN	2001	201	260	2	0
+#38	---1LB_1RC0LD_0RB0LD_1LA0LB	L	R	Y	FINITE	1	1	4180	380	142
+#40	1LB---_0LC1LC_1RD0LA_0RC0RD	L	R	Y	FINITE	1	1	41810	1328	0
+#42	0LB---_0RC0LD_1RB0LA_1LB0LC	L	R	Y	FINITE	1	1	4180	390	0
+#44	0LA1LB_1LA0RC_0RD1RC_0RB---	R	L	Y	FINITE	1	2	65536	3624	0
+#50	0LB---_1RC1LC_1RD0LD_1LA0RD	L	R	N	OPEN	2001	201	214	6	0
+#53	0LB---_0RC0LC_1LA0RD_1LB1RD	R	L	N	FINITE	1	2	388	102	0
+#54	0LB---_0LC1LA_1RD0LA_0RC0RD	L	R	Y	FINITE	1	1	36	12	0
+#55	1LA0LB_0LC0RD_0RA---_0RB1RD	R	L	N	FINITE	1	2	66	35	0
+#56	---0LB_1RB0RC_0RA0LD_1LC1LD	L	R	Y	FINITE	1	2	70	36	0
+#62	0LB---_1LC0RD_0LD1LA_0RB1RB	R	L	N	FINITE	1	2	66	19	0
+#63	1LA1LB_0LC---_1LA0RD_0RC1RC	R	L	Y	FINITE	1	3	45	15	0
+#65	0LA0LB_1LA0RC_1RD---_1RB0RB	R	L	Y	FINITE	1	2	24071	71	9

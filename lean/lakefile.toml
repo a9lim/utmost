@@ -308,6 +308,14 @@ name = "Bouncers2Batch"
 [[lean_lib]]
 name = "ExtendBatch"
 
+# Holes of (4, 2) whose step potential is heavy opposite their frontier
+# (`decidability/targets/4x2-steppot.md` §7), reduced with `Utmost.HeavyReturn` to excursions that
+# come back. `HeavyBatch.lean` imports the modules under `Decidability/M4N2/Heavy/`, which are in
+# the repository. For now it holds #7's reduction, with the return claim open. Not a default
+# target.
+[[lean_lib]]
+name = "HeavyBatch"
+
 # Holes of (4, 2) that run a binary counter (`decidability/targets/4x2-bincounter.md`): a rank
 # with the right frontier exempt, and a hand proof that the frontier settles.
 # `BinCounterBatch.lean` imports the modules under `Decidability/M4N2/Counters/`, which are in

@@ -232,3 +232,88 @@ at all; the exempt rank is not needed for this configuration either. Per machine
    back to `≤ P` or settles. The region right of `P` was blank at the start and every symbol
    in it was written by earlier excursions, so this is a property of the words the machine
    writes there, entered from the left in a state that some right move enters.
+
+### 7.3 The region right of `P`: small in runs, not small on its own [ran, dead]
+
+Tools in `../docket4x2/steppot2/`: `exc.py` lists the excursions of real runs (entry state,
+region word before and after), `region.py` closes the region under excursions entered in every
+state some right move enters (any old tape may feed any of them), `advx.py` asks whether every
+excursion from every word of that closure, up to a length, comes back. `SIDE L` reflects first.
+
+- **In runs the region stays tiny** (`exc.py`, 1,000 runs at 16, 64 and 128 cells after the
+  frontier context): distinct entry words #20 2 (every excursion one step), #7 2–4 (≤ 3 steps),
+  #30 2–3, #13 4–6, #8 3–5, #14 4–6, #10 6–7, #36 6, #22 6–8, #11 7–17. The frontier stays
+  within a few cells of where the run first met it.
+- **Alone it is not** (`region.py`): the closure under every entry state is finite only on #1's
+  frontier side (99 words, 23 cells) and #15's right side (the blank word). Everywhere else it
+  passes 200 words, and with 1 to 6 cells of the old tape left of `P` added to the state
+  (`regk.py`, scratch) on #20, #7, #8, #13, #22, #30 it still does. So what keeps the real
+  region small is the order in which the old tape feeds entry states, not the region itself,
+  and a certificate for (2) of §7.2 that treats the old tape as free cannot exist [dead].
+- **Every excursion of the closure comes back, up to 16 cells** (`advx.py -maxlen 16`): no
+  excursion runs off on 34 of the 36 (hole, side) pairs; #38 (142) and #65 (9) have ones that
+  leave as translated cyclers. The closures are infinite (words dropped at 16 cells on all but
+  #15's right side), and thin on #1 (86 words), #26 (100), #28 and #34 (60), #54 (36), #55
+  (66), #56 (70), #62 (66), #63 (45). #63's words up to 20 cells all lie in `(1|011)*`.
+
+### 7.4 The heavy side is free on 26 pairs [ran]
+
+`../data/4x2-heavy-region.tsv`: the same closure on the *heavy* side (beyond the tape's heavy
+end) is the blank word alone on 26 (hole, frontier) pairs, #7, #8, #10, #11, #13, #14, #15
+(left frontier), #18, #19, #21, #22, #25, #26, #29, #33, #38, #40, #42, #44, #53, #54, #55, #56,
+#62, #63, #65: a run that steps off its heavy end never comes back. It halts within 1 to 4
+cells or is one of the closed set's walkers (`B:[0].*` on #7, `A:[0].*` on #14, #22, #44, a
+`B`/`C` or `C`/`D` pair on the CondR holes). 22 of them have the low-cell condition toward that side, where
+this is forced; #13, #53, #55, #62 have it without. The heavy side is open (more than 2,000
+words) on #1, #15 (right frontier), #17, #20, #23, #28, #30, #34, #36, #50.
+
+So on those 26 pairs (1) of §7.2 is mechanical, and `hE` is (2) alone.
+
+### 7.5 In Lean: `Utmost/HeavyReturn.lean` [lean]
+
+Default build (imported by `Utmost.lean`; 207 jobs, 60 s wall on the M5 Max), axioms
+`[propext, Quot.sound]` for every theorem.
+
+- `stops_of_count`: the counting argument by itself, constructive. `D i` "done by time `i`"
+  (decidable), `G i` "time `i` counts"; if at most `B` times count while the run is not done,
+  and after every uncounted time a counted one or the end comes, the run is done.
+- `stops_left`, `stops_right` (on `PConf`): a certificate valid for `M` (or `M.reflect`), the
+  run at cells `≥ z` (or `≤ z`) until done, and every time right of `P` (left of `P`)
+  followed by one at `≤ P` (`≥ P`) or the end: done. `bound C (P - z)` steps at the most at
+  `≤ P`, so the returns cannot go on.
+- `reaches_left`, `reaches_right`: the same for the zipper run with "done" the decider's
+  `Rank.settled A`, which is the form of `hE`; `reaches_left_of_cond`, `reaches_right_of_condR`
+  take the low-cell certificate.
+- `reaches_left_walk`, `reaches_right_walk`: (1) replaced by `hwalk`, "every state a move toward
+  the heavy side enters, on a blank with nothing beyond, reaches the stopping set", with `z`
+  the tape's own end. The first time a run leaves its tape's end it is exactly such a walker
+  (for every table: the cell it lands on and everything beyond are untouched blanks), and
+  `Rank.reaches_settled_congr` moves the walker's settling onto the real tape. What remains is
+  `hret`, positions only: until the run settles or leaves its tape, whenever the head is right
+  of `P` it is at `≤ P` again later.
+
+**#7 as the worked case** (`lean/Decidability/M4N2/Heavy/H7.lean`, root `lean/HeavyBatch.lean`,
+`lean_lib HeavyBatch`, 20 jobs, about a second): the extend
+lane's `FrontierSettles` (`Extend/Kind2.lean`) follows from `Returns L k`, "some `P` such that
+every excursion right of `P` from `C:[L][0]0^k` comes back", by `reaches_left_walk` with the
+low-cell certificate (`cond : LowCell.Cond machine := by decide`) and `walkers` (A on a blank
+halts, C writes a 1 and halts in A, B is the closed `B:[0].*`; `rfl` and one `decide +kernel`
+over the five right classes). `decided_of_returns` decides #7 from `∀ L k, Returns L k`, which
+is open. Axioms `[propext, Quot.sound]`. Every pair of §7.4 takes the same few lines once its
+exempt rank is emitted, as Kind2's is (an LP certificate from `steppot/emit.py` in place of
+the low-cell one on #13, #53, #55, #62).
+
+### 7.6 What is left [open]
+
+(2) for any one machine, on every word the run writes. The probes (§7.1, §7.3) say it holds on
+the 22 holes whose passes all come back past `P`, but no region-only argument gives it (§7.3),
+so a proof has to carry what the old tape feeds the region, as #9's counter invariant did for
+#9 and as #15's three-round hand proof would (`4x2-few2.md` §14). On the fuelled `3/2` machines
+of `4x2-open.md` §4–5 (#7, #8, #10, #13, #14, #15, #23, #26, #28, #36) the region right of
+`P` is the multiplier's working space and the heavy side the fuel, so (2) is "a multiplication
+round ends", which `4x2-open.md` derives by hand for one configuration family per machine and
+not for every word a run writes. Candidates with the smallest closures: #63, #54, #26, #62
+(heavy side free, frontier closures under 100 words at 16 cells), and #13 (heavy side halts
+within 4 cells, 206 words). The long-tier holes, where most passes stay right of `P` (#38,
+#53–#56, #65), would need (2) for some `P` far behind the frontier, if at all. Nothing
+Collatz-like beyond the fuelled `3/2` rules already in `4x2-open.md`.
