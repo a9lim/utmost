@@ -48,3 +48,21 @@ again a token state over an orbit word of the tail, using at most 3 tail excursi
 word's length leaves only the blank, whose orbit stays in `{τ3, τ2}*` over the blank, all `C`,
 one tail step per step: induction on the number of steps, as #44's `orbit_blank`.
 
+### 1.x In Lean [built]
+
+`lean/Decidability/M4N2/Heavy/H40.lean`, in `HeavyBatch`: `H40.decided :
+MachineDecidedBy (TM.ofCode 4 2 4108644056) H40.decider`, axioms `[propext, Quot.sound]`,
+`code_eq : machine.reflect.code = 4108644056`. Row in `decidability/data/4x2-heavy-proved.tsv`.
+
+The proof is the plan above, with two adjustments found while writing it:
+- `Orb N x` carries the choice of continuation (after a `C`-return with `0 v`: `0 v` or `v`;
+  after a `D`-return with `d`: `d` or `0 d`), which is exactly what a parent block can hand to `A`
+  next. With it the four block lemmas (`tokens`) go through jointly by induction on `N`, at
+  budget `3 N` on the tail; no lemma needs the parent's context.
+- The blank needs its own orbit (`OC`, all returns in `C`), since it is its own tail; there the
+  blocks `0 0 0 1`, `0 0 1` use one tail excursion per excursion.
+`orbit` is strong induction on the length, splitting on the first four cells by `hd0`; `out_A`
+is `Orb 1`, and `out_B`, `out_C` follow by the one-cell rules. The compiled decider agrees with
+a direct simulation of the original table on all 1,800 configurations with at most 3 cells
+each side (526 halt).
+
