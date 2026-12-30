@@ -622,8 +622,8 @@ weight 208 on the 0s; #29 base 2, `κ = (-10, -10, -4, -10)`, weight 9).
   region behind the zone can send, and needs the region's structure.
 - **A closed set for a danger machine** would prove `Depth` mechanically: #21 with the word's 0s
   as a symbol `Z`, a true blank that halts ("danger"), a wall that hands over to an escape state
-  (`heavy4/../` scratch spec `---2RB2LE3LE_---2RD1LC3LE_---2LB1LB3LE_---1RB2RA3LE_0LE1LE2LE3LE`,
-  5 states, 4 symbols), and a Mitm set holding every start `B:W[x]w Z^K`. `utmost closed` takes 16
+  (`---2RB2LE3LE_---2RD1LC3LE_---2LB1LB3LE_---1RB2RA3LE_0LE1LE2LE3LE`, reflected, symbol 2 `Z`,
+  3 the wall, `E` the escape; 5 states, 4 symbols), and a Mitm set holding every start `B:W[x]w Z^K`. `utmost closed` takes 16
   table cells at most (`enumerate::MAX_CELLS`); raised locally to 32, window sides of depth 3 to 5
   need a derived side of more than 256 states, and the learned sides overrun other fixed arrays.
   The start family is infinite, so the search would also need a membership check over the
@@ -636,7 +636,7 @@ weight 208 on the 0s; #29 base 2, `κ = (-10, -10, -4, -10)`, weight 9).
   `E_D(w)` behind `11` if `E_B(v) = (B, w)`; `E_D(00v)` halts, `E_D(01v) = E_B(v)` behind `11`. The
   nested call `E_D(1v) → E_D(v')` is the only one off the tail; `v'` against `1v` is longer by 1,
   equal or shorter, and neither lexicographic order nor a value in base ±2, ±3, ±φ or √2 falls
-  on it (`r21m.py`/`r21v.py`-style checks, to 14 cells). A counter reading as for #44 is the
+  on it (`heavy4/r21.py` checks the recursion, `r21m.py` and `r21v.py` the orders, to 14 and 10 cells). A counter reading as for #44 is the
   likely route; not found.
 - **#29 in pairs** (`p29rot.py`): on `B` alone, pairing the cells from the pointer's parity, a pair
   `(x, y)` is the digit `x + 2y` and every step adds 1 to the pointer's digit, moving left on a
