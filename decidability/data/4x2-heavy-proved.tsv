@@ -3,3 +3,4 @@
 # theorems for `enum emit … proved=`: the modules are in the repository under
 # lean/Decidability/M4N2/Heavy/, built by `lake build HeavyBatch` (decidability/targets/4x2-steppot.md §7-8).
 0LA1LB_1LA0RC_0RD1RC_0RB---	Decidability.M4N2.Heavy.H44.decider	Decidability.M4N2.Heavy.H44.decided	Decidability.M4N2.Heavy.H44
+---1LB_1RC0LB_0RB0LD_1LA1LD	Decidability.M4N2.Heavy.H18.decider	Decidability.M4N2.Heavy.H18.decided	Decidability.M4N2.Heavy.H18

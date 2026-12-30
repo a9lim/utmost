@@ -3,6 +3,7 @@ import Decidability.M4N2.Heavy.H63
 import Decidability.M4N2.Heavy.H44
 import Decidability.M4N2.Heavy.H21
 import Decidability.M4N2.Heavy.H29
+import Decidability.M4N2.Heavy.H18
 
 /-!
 Root of the Lake target `HeavyBatch`: holes of `(4, 2)` whose step potential is heavy opposite
@@ -19,6 +20,10 @@ their frontier, reduced with `Utmost.HeavyReturn` (`decidability/targets/4x2-ste
   `Depth` (every excursion, on any word, keeps within 4 and 12 cells past the word), which is
   open; the step potential on the frontier side turns that safety claim into the excursions'
   return (`Heavy/Depth.lean`), and `Heavy/Wall.lean` does the rest (§9).
+- #18, `---1LB_1RC0LB_0RB0LD_1LA1LD`: **decided** (`H18.decided`), with no rank: every excursion,
+  on any word, halts or comes back (`H18.exc`), by a strong induction on length over the
+  excursions' recursion in lazy Fibonacci numeration (`decidability/targets/4x2-heavy-fib.md`
+  §2).
 The modules are in the repository, under `Decidability/M4N2/Heavy/`.
 -/
 
@@ -37,3 +42,6 @@ The modules are in the repository, under `Decidability/M4N2/Heavy/`.
 #print axioms Decidability.M4N2.Heavy.H21.code_eq
 #print axioms Decidability.M4N2.Heavy.H29.decided_of_depth
 #print axioms Decidability.M4N2.Heavy.H29.code_eq
+#print axioms Decidability.M4N2.Heavy.H18.exc
+#print axioms Decidability.M4N2.Heavy.H18.decided
+#print axioms Decidability.M4N2.Heavy.H18.code_eq

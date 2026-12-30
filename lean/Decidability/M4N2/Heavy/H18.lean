@@ -779,4 +779,351 @@ theorem stepA {N : Nat} (hA : AP N) (hB : BP N) : AP (N + 1) := by
       obtain ⟨o, hgn, hc⟩ := chain hA hB (m := k + 2) (by omega) hz hzl h1' hg1
       exact ⟨o, hcore o hgn, fun r e => good_chain hk hx2ne hg1 (hc r e)⟩
 
+/-! ### Claim B: `E_D(K ++ S)` halts -/
+
+/-- `10101 W`. -/
+def z1 (W : List Sym) : List Sym := 1 :: 0 :: 1 :: 0 :: 1 :: W
+
+theorem ed_z1 (W : List Sym) {o : Option (List Sym)} (h : Gn 3 (some (1 :: 1 :: W)) o) :
+    Ev sD (z1 W) o :=
+  ed_core (k := 1) (x := 0 :: 1 :: 0 :: 1 :: W) rfl rfl h
+
+theorem ed_z0 (S : List Sym) {o : Option (List Sym)} (h : Gn 3 (some (z1 S)) o) :
+    Ev sD (1 :: 0 :: 1 :: 1 :: 1 :: 1 :: 1 :: 0 :: S) o :=
+  ed_core (k := 1) (x := 0 :: 1 :: 1 :: 1 :: 1 :: 1 :: 0 :: S) rfl rfl h
+
+theorem ed_K (S : List Sym) {o : Option (List Sym)}
+    (h : Gn 3 (some (1 :: 0 :: 1 :: 1 :: 1 :: 1 :: 1 :: 0 :: S)) o) : Ev sD (K ++ S) o :=
+  ed_core (k := 1) (x := 0 :: 1 :: 1 :: 1 :: 0 :: 1 :: 1 :: 1 :: 1 :: 0 :: S) rfl rfl h
+
+/-- An outcome of `E_D` on a word starting with 1 that makes the next two `G`s halt. -/
+def Bad (o : Option (List Sym)) : Prop :=
+  o = none ∨ ∃ S1, o = some (P4 ++ S1) ∧ Ev sD (K ++ S1) none
+
+theorem bad_gn {v : List Sym} {o : Option (List Sym)} (hv : hd0 v = 1) (h : Ev sD v o)
+    (hb : Bad o) (k : Nat) : Gn (k + 2) (some v) none := by
+  rcases hb with rfl | ⟨S1, rfl, hK⟩
+  · exact gn_first (Gs.one hv h) (gn_none (k + 1))
+  · have g1 : Gs (some v) (some (K ++ S1)) := Gs.one hv h
+    exact gn_first g1 (gn_first (Gs.one rfl hK) (gn_none k))
+
+theorem red_bad {S : List Sym} {o : Option (List Sym)} (h : Ev sD (z1 S) o) (hb : Bad o) :
+    Ev sD (K ++ S) none :=
+  ed_K S (bad_gn rfl (ed_z0 S (bad_gn rfl h hb 1)) (Or.inl rfl) 1)
+
+theorem red_P1 {S T : List Sym} (h : Ev sD (z1 S) (some (P1 ++ T)))
+    (hT : Ev sD (K ++ T) none) : Ev sD (K ++ S) none := by
+  have g1 : Gs (some (z1 S)) (some (0 :: (P1 ++ T))) := Gs.one rfl h
+  have hz0 : Ev sD (1 :: 0 :: 1 :: 1 :: 1 :: 1 :: 1 :: 0 :: S) (some (P4 ++ T)) :=
+    ed_z0 S (gn_first g1 (gn_zero 2 (P1 ++ T)))
+  exact ed_K S (bad_gn rfl hz0 (Or.inr ⟨T, rfl, hT⟩) 1)
+
+/-- **The block `Hh`** passes through: a bad outcome on `W` makes `Hh ++ W` halt. -/
+theorem hom_bad {W : List Sym} {o : Option (List Sym)} (h : Ev sD (z1 W) o) (hb : Bad o) :
+    Ev sD (z1 (Hh ++ W)) none := by
+  have hE : Ev sD (1 :: 1 :: (Hh ++ W)) none :=
+    ed_core (k := 4) (x := 0 :: 1 :: 1 :: 1 :: 1 :: 1 :: 0 :: W) rfl rfl (bad_gn rfl h hb 4)
+  exact ed_z1 (Hh ++ W) (gn_first (Gs.one rfl hE) (gn_none 2))
+
+/-- **The block `Hh`** passes through: `E_D(z1 W) = 1011110 T` gives `1011110 Hh T` on
+    `Hh ++ W`. -/
+theorem hom_P1 {W T : List Sym} (h : Ev sD (z1 W) (some (P1 ++ T))) :
+    Ev sD (z1 (Hh ++ W)) (some (P1 ++ (Hh ++ T))) := by
+  have g1 : Gs (some (z1 W)) (some (0 :: (P1 ++ T))) := Gs.one rfl h
+  have hE : Ev sD (1 :: 1 :: (Hh ++ W)) (some (0 :: (ones 5 ++ (P1 ++ T)))) :=
+    ed_core (k := 4) (x := 0 :: 1 :: 1 :: 1 :: 1 :: 1 :: 0 :: W) rfl rfl
+      (gn_first g1 (gn_zero 5 (P1 ++ T)))
+  have g2 : Gs (some (1 :: 1 :: (Hh ++ W)))
+      (some (1 :: 0 :: (ones (2 * 1 + 4) ++ (0 :: (ones 4 ++ (0 :: T)))))) := Gs.one rfl hE
+  exact ed_z1 (Hh ++ W) (gn_first g2 (loop 1 (x1 := 0 :: (ones 4 ++ (0 :: T))) rfl 1))
+
+/-- `Hh^i`. -/
+def hpow : Nat → List Sym
+  | 0 => []
+  | i + 1 => Hh ++ hpow i
+
+theorem hpow_succ (i : Nat) (X : List Sym) : hpow (i + 1) ++ X = Hh ++ (hpow i ++ X) :=
+  List.append_assoc _ _ _
+
+theorem hpow_add : ∀ (i i' : Nat) (X : List Sym), hpow i ++ (hpow i' ++ X) = hpow (i + i') ++ X
+  | 0, _, _ => by rw [Nat.zero_add]; rfl
+  | i + 1, i', X => by
+    rw [show i + 1 + i' = (i + i') + 1 by omega, hpow_succ, hpow_succ, hpow_add i i' X]
+
+theorem hpow_length : ∀ i : Nat, (hpow i).length = 9 * i
+  | 0 => rfl
+  | i + 1 => by
+    show (Hh ++ hpow i).length = _
+    rw [List.length_append, hpow_length i]
+    show 9 + 9 * i = 9 * (i + 1)
+    omega
+
+theorem hom_pow_bad (S0 : List Sym) {o : Option (List Sym)} (h : Ev sD (z1 S0) o) (hb : Bad o) :
+    ∀ i : Nat, ∃ o', Ev sD (z1 (hpow i ++ S0)) o' ∧ Bad o'
+  | 0 => ⟨o, h, hb⟩
+  | i + 1 => by
+    obtain ⟨o', h', hb'⟩ := hom_pow_bad S0 h hb i
+    refine ⟨none, ?_, Or.inl rfl⟩
+    rw [hpow_succ]
+    exact hom_bad h' hb'
+
+theorem hom_pow_P1 (S0 T0 : List Sym) (h : Ev sD (z1 S0) (some (P1 ++ T0))) :
+    ∀ i : Nat, Ev sD (z1 (hpow i ++ S0)) (some (P1 ++ (hpow i ++ T0)))
+  | 0 => h
+  | i + 1 => by
+    rw [hpow_succ, hpow_succ]
+    exact hom_P1 (hom_pow_P1 S0 T0 h i)
+
+/-- Every word is `Hh^i` followed by a word not starting with `Hh`. -/
+theorem peel_ex : ∀ (n : Nat) (S : List Sym), S.length ≤ n →
+    ∃ i S0, S = hpow i ++ S0 ∧ S0.take 9 ≠ Hh
+  | 0, S, h => by
+    have e : S = [] := List.eq_nil_of_length_eq_zero (by omega)
+    subst e
+    exact ⟨0, [], rfl, by decide⟩
+  | n + 1, S, h => by
+    cases hd : decide (S.take 9 = Hh) with
+    | false => exact ⟨0, S, rfl, of_decide_eq_false hd⟩
+    | true =>
+      have e : S = Hh ++ S.drop 9 := by rw [← of_decide_eq_true hd, List.take_append_drop]
+      have hl : (S.drop 9).length ≤ n := by
+        have := congrArg List.length e
+        simp only [List.length_append, Hh, List.length_cons, List.length_nil] at this
+        omega
+      obtain ⟨i, S0, e0, h0⟩ := peel_ex n (S.drop 9) hl
+      refine ⟨i + 1, S0, ?_, h0⟩
+      rw [hpow_succ, ← e0]
+      exact e
+
+/-- The measure's second part, from the leading 1s. -/
+def rank (X : List Sym) : Nat :=
+  if (lead X).1 = 2 then 1 else if (lead X).1 % 2 = 0 ∧ 4 ≤ (lead X).1 then 2 else 3
+
+theorem rank_le (X : List Sym) : rank X ≤ 3 := by
+  unfold rank
+  split
+  · omega
+  · split <;> omega
+
+theorem rank_two {X : List Sym} (h : (lead X).1 = 2) : rank X = 1 := by
+  unfold rank; rw [if_pos h]
+
+theorem rank_even {X : List Sym} {q : Nat} (h : (lead X).1 = 2 * q) (hq : 2 ≤ q) :
+    rank X = 2 := by
+  unfold rank
+  rw [if_neg (by omega), if_pos ⟨by omega, by omega⟩]
+
+theorem rank_three {X : List Sym} (h : (lead X).1 % 2 = 1 ∨ (lead X).1 = 0) : rank X = 3 := by
+  unfold rank
+  rw [if_neg (by omega), if_neg (fun h' => by have := h'.1; have := h'.2; omega)]
+
+/-- What `E_D` does on `10101 W`: something bad, or `1011110 T` with `T` smaller than `W`. -/
+def Outc (W : List Sym) : Prop :=
+  ∃ o, Ev sD (z1 W) o ∧ (Bad o ∨ ∃ T, o = some (P1 ++ T) ∧
+    (T.length < W.length ∨ (T.length = W.length ∧ (rank T < rank W ∨ ∃ W', T = Hh ++ W'))))
+
+theorem lead11 (W : List Sym) : (lead (1 :: 1 :: W)).1 = (lead W).1 + 2 := rfl
+
+theorem outc {N : Nat} (hA : AP N) (hB : BP N) (W : List Sym) (hW : W.length + 6 ≤ N) :
+    Outc W := by
+  obtain ⟨o1, h1, hg1⟩ := hA (1 :: 1 :: W) rfl (by simp only [List.length_cons]; omega)
+  obtain ⟨o, hgn, hc⟩ := chain hA hB (m := 3) (by decide) (z0 := 1 :: 1 :: W) rfl
+    (by simp only [List.length_cons]; omega) h1 hg1
+  refine ⟨o, ed_z1 W hgn, ?_⟩
+  cases o with
+  | none => exact Or.inl (Or.inl rfl)
+  | some r =>
+    rcases hc r rfl with ⟨S1, rfl, rfl⟩ | ⟨q, x1, rfl, hx1, hx1n, rfl⟩
+    · have hl := (hg1 _ rfl).1
+      refine Or.inl (Or.inr ⟨S1, rfl, hB S1 ?_⟩)
+      simp only [List.length_cons, List.length_append, P1, List.length_nil] at hl
+      omega
+    · refine Or.inr ⟨1 :: (alt q ++ (1 :: x1.tail)), rfl, ?_⟩
+      obtain ⟨hlen, _, hG3, _⟩ := hg1 _ rfl
+      cases x1 with
+      | nil =>
+        rcases hx1n rfl with h | ⟨h, he⟩
+        · refine Or.inl ?_
+          simp only [List.length_cons, List.length_append, ones_length, alt_length,
+            List.tail_nil, List.length_nil] at h ⊢
+          omega
+        · have hle := congrArg List.length he
+          simp only [List.length_cons, List.length_append, ones_length, alt_length,
+            List.tail_nil, List.length_nil] at h hle ⊢
+          rw [lead11] at hle
+          refine Or.inr ⟨by omega, Or.inl ?_⟩
+          have hT : rank (1 :: (alt q ++ [1])) = 1 := by
+            apply rank_two
+            cases q with
+            | zero => rfl
+            | succ q' => exact lead_of (a := 2) (x := 0 :: (alt q' ++ [1])) rfl
+          rw [hT, rank_three (Or.inl (by omega))]
+          decide
+      | cons y ys =>
+        simp only [List.length_cons, List.length_append, ones_length, alt_length,
+          List.tail_cons] at hlen ⊢
+        rcases Nat.lt_or_ge (2 * q + 1 + 1 + ys.length) W.length with hlt | hge
+        · exact Or.inl (by omega)
+        · refine Or.inr ⟨by omega, ?_⟩
+          obtain ⟨W', hW'⟩ := hG3 rfl (by
+            simp only [List.length_cons, List.length_append, ones_length]; omega)
+          rw [lead11] at hW'
+          have e1 := (List.cons.inj hW').2
+          rw [show (lead W).1 + 2 + 2 = (lead W).1 + 4 by omega] at e1
+          obtain ⟨ha, hx⟩ := lead_unique _ _ e1 hx1 rfl
+          have hys : ys = 1 :: 1 :: 1 :: 1 :: 0 :: W' := (List.cons.inj hx).2
+          subst hys
+          rcases q with _ | _ | q'
+          · -- `q = 0`: `T = 1^6 0 W'`
+            refine Or.inl ?_
+            have hT : rank (1 :: (alt 0 ++ (1 :: 1 :: 1 :: 1 :: 1 :: 0 :: W'))) = 2 :=
+              rank_even (q := 3) (lead_of (a := 6) (x := 0 :: W') rfl) (by decide)
+            rw [hT, rank_three (Or.inr (by omega))]
+            decide
+          · -- `q = 1`: `T = Hh W'`
+            exact Or.inr ⟨W', rfl⟩
+          · -- `q ≥ 2`: `T = 11010…`
+            refine Or.inl ?_
+            have hT : rank (1 :: (alt (q' + 2) ++ (1 :: 1 :: 1 :: 1 :: 1 :: 0 :: W'))) = 1 :=
+              rank_two (lead_of (a := 2)
+                (x := 0 :: 1 :: 0 :: (alt q' ++ (1 :: 1 :: 1 :: 1 :: 1 :: 0 :: W'))) rfl)
+            rw [hT, rank_even (q := q' + 2) (by omega) (by omega)]
+            decide
+
+theorem stepB {N : Nat} (hA : AP N) (hB : BP N) : BP (N + 1) := by
+  have key : ∀ (n i : Nat) (S0 : List Sym), S0.take 9 ≠ Hh → 4 * S0.length + rank S0 < n →
+      (hpow i ++ S0).length + 6 ≤ N → Ev sD (K ++ (hpow i ++ S0)) none := by
+    intro n
+    induction n with
+    | zero => intro _ _ _ h; exact absurd h (Nat.not_lt_zero _)
+    | succ n ih =>
+      intro i S0 hS0 hmu hlen
+      have hl0 : S0.length ≤ (hpow i ++ S0).length := by
+        simp only [List.length_append]; omega
+      obtain ⟨o, h, hout⟩ := outc hA hB S0 (by omega)
+      rcases hout with hb | ⟨T0, rfl, hshr⟩
+      · obtain ⟨o', h', hb'⟩ := hom_pow_bad S0 h hb i
+        exact red_bad h' hb'
+      · refine red_P1 (hom_pow_P1 S0 T0 h i) ?_
+        obtain ⟨i', T0', e', h0'⟩ := peel_ex _ T0 (Nat.le_refl _)
+        have hT : T0.length ≤ S0.length := by rcases hshr with h | ⟨h, _⟩ <;> omega
+        have lT := congrArg List.length e'
+        simp only [List.length_append, hpow_length] at lT
+        rw [e', hpow_add]
+        have r1 := rank_le T0'
+        refine ih (i + i') T0' h0' ?_ ?_
+        · rcases Nat.eq_zero_or_pos i' with hi | hi
+          · subst hi
+            have eT : T0 = T0' := e'
+            subst eT
+            rcases hshr with h | ⟨h, h' | ⟨W', rfl⟩⟩
+            · omega
+            · omega
+            · exact (h0' rfl).elim
+          · omega
+        · simp only [List.length_append, hpow_length] at hlen ⊢
+          omega
+  intro S hS
+  obtain ⟨i, S0, rfl, h0⟩ := peel_ex _ S (Nat.le_refl _)
+  exact key _ i S0 h0 (Nat.lt_succ_self _) (by omega)
+
+/-! ### Both claims, and every excursion -/
+
+theorem both : ∀ N : Nat, AP N ∧ BP N
+  | 0 => ⟨fun _ _ h => absurd h (Nat.not_lt_zero _), fun _ h => absurd h (Nat.not_lt_zero _)⟩
+  | N + 1 =>
+    have h := both N
+    ⟨stepA h.1 h.2, stepB h.1 h.2⟩
+
+theorem ed_one (w : List Sym) (h : hd0 w = 1) : ∃ o, Ev sD w o := by
+  obtain ⟨o, ho, _⟩ := (both (w.length + 1)).1 w h (Nat.lt_succ_self _)
+  exact ⟨o, ho⟩
+
+theorem gs_total : ∀ o₁ : Option (List Sym), ∃ o, Gs o₁ o
+  | none => ⟨none, Gs.halt⟩
+  | some v => by
+    rcases sym_cases (hd0 v) with h | h
+    · exact ⟨_, Gs.zero h⟩
+    · obtain ⟨o, ho⟩ := ed_one v h
+      exact ⟨_, Gs.one h ho⟩
+
+theorem ea_all (u : List Sym) : ∃ o, Ev sA u o := by
+  rcases sym_cases (hd0 u) with h | h
+  · exact ⟨none, ev_A0 h⟩
+  · obtain ⟨o, ho⟩ := gs_total (some (inc u.tail))
+    exact ⟨o, ev_A1 h ho⟩
+
+theorem ed_all (u : List Sym) : ∃ o, Ev sD u o := by
+  rcases sym_cases (hd0 u) with h | h
+  · obtain ⟨o₁, h₁⟩ := ea_all u.tail
+    obtain ⟨o, ho⟩ := gs_total o₁
+    exact ⟨o, ev_D0 h h₁ ho⟩
+  · exact ed_one u h
+
+/-- From every state a right move enters, on any tape, the run halts or comes back left of its
+    start. -/
+theorem exc (q : Fin 4) (p : Int) (t : Tape 2) (hq : HeavyReturn.EnteredR machine q) :
+    ∃ k, PConf.halting machine (PConf.iter machine k (PConf.ofTape q p t)) ∨
+      (PConf.iter machine k (PConf.ofTape q p t)).p < p := by
+  obtain ⟨l, x, r⟩ := t
+  have hC : ¬ HeavyReturn.EnteredR machine sC := by decide
+  have ev : ∀ {X : Fin 4} {o : Option (List Sym)}, Ev X (x :: r) o →
+      ∃ k, PConf.halting machine (PConf.iter machine k (PConf.ofTape X p ⟨l, x, r⟩)) ∨
+        (PConf.iter machine k (PConf.ofTape X p ⟨l, x, r⟩)).p < p := by
+    intro X o h
+    cases o with
+    | none => exact exc_of_HP ((h : Hlt X (x :: r)) l p)
+    | some v => exact exc_of_RP ((h : Ret X (x :: r) (ex v) v) l p)
+  match q, hq with
+  | ⟨0, _⟩, _ =>
+    obtain ⟨o, h⟩ := ea_all (x :: r)
+    exact ev h
+  | ⟨1, _⟩, _ => exact ev (ev_B (x :: r))
+  | ⟨2, _⟩, hq => exact absurd hq hC
+  | ⟨3, _⟩, _ =>
+    obtain ⟨o, h⟩ := ed_all (x :: r)
+    exact ev h
+
+/-! ## The decider -/
+
+/-- From `(q, t)` with the head on cell `0`: until the run settles or leaves the tape's left end,
+    whenever the head is right of the tape's right end `P` it comes back to `≤ P`. -/
+def Returns (q : Fin 4) (t : Tape 2) : Prop :=
+  ∀ i,
+    (∀ j, j ≤ i → Rank.settled machineClosed (run machine j (.running q t)) = false) →
+    (∀ j, j ≤ i → 0 - ((t.left.length : Nat) : Int) ≤
+      (PConf.iter machine j (PConf.ofTape q 0 t)).p) →
+    ((t.right.length : Nat) : Int) < (PConf.iter machine i (PConf.ofTape q 0 t)).p →
+    ∃ k, i < k ∧ (Rank.settled machineClosed (run machine k (.running q t)) = true ∨
+      (PConf.iter machine k (PConf.ofTape q 0 t)).p ≤ ((t.right.length : Nat) : Int))
+
+theorem returns (q : Fin 4) (t : Tape 2) : Returns q t :=
+  hret_of_exc exc (by omega)
+
+/-- Every configuration halts or enters the closed set. -/
+theorem reaches : ∀ c, Rank.Reaches machine (Rank.settled machineClosed) c
+  | .halted _ => ⟨0, rfl⟩
+  | .running q t => HeavyReturn.reaches_left_walk (StepPotential.valid_of_cond cond) hwf walkers
+      (p := 0) (P := ((t.right.length : Nat) : Int)) (returns q t)
+
+/-- Run the reflected table until it halts or enters the closed set. -/
+def deciderR : Fin 4 → Tape 2 → Bool :=
+  Rank.decideOfReaches machineClosed machine reaches
+
+/-- `---1RB_1LC0RB_0LB0RD_1RA1RD` halts from a configuration exactly when `deciderR` says so. -/
+theorem decided_table : MachineDecidedBy machine deciderR :=
+  machineDecidedBy_of_reaches machineClosed_check _
+
+/-- `machine` turned around is the table of code 262,871,386, the hole's code in
+    `decidability/data/4x2-holes.tsv`. -/
+theorem code_eq : machine.reflect.code = 262871386 := by decide +kernel
+
+/-- The hole's decider: `deciderR` on the reflected tape. -/
+def decider (q : Fin 4) (t : Tape 2) : Bool := deciderR q t.reflect
+
+/-- `---1LB_1RC0LB_0RB0LD_1LA1LD` halts from a configuration exactly when `decider` says so. -/
+theorem decided : MachineDecidedBy (TM.ofCode 4 2 262871386) decider := by
+  rw [← code_eq, TM.ofCode_code]
+  exact machineDecidedBy_reflect decided_table
+
 end Decidability.M4N2.Heavy.H18
