@@ -1,5 +1,6 @@
 import Decidability.M4N2.Heavy.H7
 import Decidability.M4N2.Heavy.H63
+import Decidability.M4N2.Heavy.H44
 
 /-!
 Root of the Lake target `HeavyBatch`: holes of `(4, 2)` whose step potential is heavy opposite
@@ -8,7 +9,10 @@ their frontier, reduced with `Utmost.HeavyReturn` (`decidability/targets/4x2-ste
   come back (`Returns`), which is open.
 - #63, `1LA1LB_0LC---_1LA0RD_0RC1RC`: decided by its closed set alone, no rank, given `Returns`
   (excursions right of the tape's end come back), which is open; the region lemma behind it is
-  in `decidability/targets/4x2-steppot.md` §7.7. No machine here is decided yet.
+  in `decidability/targets/4x2-steppot.md` §7.7.
+- #44, `0LA1LB_1LA0RC_0RD1RC_0RB---`: **decided** (`H44.decided`), with no rank: every excursion
+  right of the tape's end, on any word, halts or comes back (`H44.exc`, a counter with
+  multipliers, §8.3-8.4), which `Heavy/Wall.lean` turns into `hret`.
 The modules are in the repository, under `Decidability/M4N2/Heavy/`.
 -/
 
@@ -18,3 +22,7 @@ The modules are in the repository, under `Decidability/M4N2/Heavy/`.
 #print axioms Decidability.M4N2.Heavy.H63.walkers
 #print axioms Decidability.M4N2.Heavy.H63.decided_of_returns
 #print axioms Decidability.M4N2.Heavy.H63.code_eq
+#print axioms Decidability.M4N2.Heavy.Wall.hret_of_exc
+#print axioms Decidability.M4N2.Heavy.H44.exc
+#print axioms Decidability.M4N2.Heavy.H44.decided
+#print axioms Decidability.M4N2.Heavy.H44.code_eq

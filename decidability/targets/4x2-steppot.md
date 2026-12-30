@@ -459,3 +459,32 @@ being good for every number of steps, and on the blank tail by induction on the 
 steps (`N` steps carry `⌊N/2⌋`). Checked against the TM on every word to 14 cells and 3,000
 random words to 40 (`f`'s law and termination) [ran]. Collatz-like it is not: it is a counter.
 Lean in §8.4.
+
+### 8.4 #44 decided in Lean [lean]
+
+`lean/Decidability/M4N2/Heavy/H44.lean` (in `HeavyBatch`; the batch builds in seconds, H44 itself
+under a second of elaboration), `H44.decided : MachineDecidedBy (TM.ofCode 4 2 665121464)
+decider`, `code_eq` 665,121,464 as in `4x2-holes.tsv`, axioms `[propext, Quot.sound]`; row in
+`../data/4x2-heavy-proved.tsv`. The decider simulates until a halt or the closed set, which is
+the walker alone (`A` on a blank, blank left half: a hand-made `Mitm.ofTables 4 2 2 1`; `utmost
+closed` returns an empty set for #44). No rank.
+
+- `Heavy/Wall.lean`, machine-independent: `RP` / `HP` (reach with positions, through
+  `PConf.iter` of zippers; single steps `RP.stepL`, `RP.stepR`, `HP.of_halt`, `RP.trans`), and
+  `hret_of_exc`: if from every state a right move enters (`EnteredR`), on any zipper, the run
+  reaches a halting instruction or a cell left of its start, then `hret` of
+  `reaches_left_walk` holds for any `p ≤ P` (last time at `≤ P` before `i`, the step after it
+  moved right, the run from there comes back). So for holes whose excursions come back on
+  every word, the wall lemma is all there is; for holes with a region language it needs the
+  invariant threaded in (heavy5's `Utmost/WallReturn.lean` takes a list beyond the wall).
+- `H44`: `Ret X u s u'` (`X` on `u`'s first cell, any left half `l`, comes back to `p - 1` in
+  `s` with `u'`), `Hlt X u`; composition lemmas `ret_L`, `ret_RL`, `ret_RRL`, `hlt_*`; the
+  tokens `tokH`, `tokZ`, `tokO`; `Adv N r o` (N excursions in `C`, or a halt among them) with
+  `adv_split`; `ones_law` (`C` on `1^k r` is `Nk k` excursions of `r`); `orbit_token`,
+  `orbit_bin`, `orbit_blank`, `orbit` (strong induction on the word's length, and on the step
+  count for the blank word); `out_B`, `out_C`, `out_D`, `exc`; then `returns`, `reaches`
+  (`reaches_left_walk` with `LowCell.Cond`), `decided`.
+
+Of the other 19 shape holes, the "every word" ones (#8, #11, #14, #40) have no constant depth
+either (overshoot over all words 4 → 5, 2 → 3, ... from 11 to 15 cells), so their wall lemmas
+need the same kind of arithmetic reading as #44's.
