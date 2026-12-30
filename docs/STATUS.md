@@ -789,7 +789,14 @@ By group (`4x2-holes-groups.tsv`) they are N 11, AT 35, A 10 and T 6.
      and no bounded count for `Descent.lean` exists over the side
      automata tried (the exempt transitions sit in one strongly connected
      block), so what's left is the period lemma by hand or a level that
-     knows mid-pass where the new top lands.
+     knows mid-pass where the new top lands. The counters8 lane gave an
+     exact gap model (a two-phase walk over the 1s) and counted crossings
+     outside the closed set exhaustively: at most 2 over 50.3M starts in
+     `[0, 23)`, and at most 2 more after any E-configuration (15.7M
+     shapes); a climber crossing followed by a wall-started one is the
+     only way to get the second. So a fixed-level certificate works if
+     "at most two more" is a theorem, which it isn't yet; otherwise hE
+     needs a `T13`-sized hand proof.
   5. Seven crawlers whose leftovers sit at one right-end word (T1, T4, T5,
      T8, T17, T18, T27) ([`4x2-crawlers.md`](../decidability/targets/4x2-crawlers.md)).
      All are bouncers whose passes crawl, rewriting the tape between a
