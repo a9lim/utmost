@@ -696,9 +696,12 @@ By group (`4x2-holes-groups.tsv`) they are N 11, AT 33, A 10 and T 6.
   #7 is decided given `Wall000` (`decided_of_wall000`, through
   `reaches_left_wall` with no rank): an excursion from a word with no
   `000` comes back with such a word or settles. With #7's reflected
-  potential (`validR`) that comes down to a depth-2 bound at the tail.
-  On no-`000` words, depth past the last 1 is 2 on #7 and 4 on #10 to
-  22 cells and on random words to 250; #25 7, #22 8, #15 3. The
+  potential (`validR`) that comes down to a depth bound at the tail.
+  That bound is not constant: on no-`000` words it is 1 to 9 cells, 2
+  to 27, and 3 from 28 (`0011110011011011110011011111` entered in D
+  reaches 3 past the last 1, then halts), so it needs one that grows
+  with the word. heavy5's other depths (#10 4, #25 7, #22 8, #15 3, to
+  22 cells) rest on the same kind of evidence. The
   languages can't shrink: from blank, excursions reach every no-`000`
   word on #7, #10 and #22 (tribonacci counts).
 - **Tooling toward `hE`**
