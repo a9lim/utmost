@@ -386,7 +386,17 @@ needed a new flag, `--closed-search CONFIG:K` (`src/rank_cmd.rs`), which adds th
 `utmost closed --start CONFIG --search K` finds to the given one; the command line is in the
 module's docstring. Shorter starts (`C:[0]001000`, `C:10[0]10000100001`) find a 3 × 7 set that
 doesn't help: the search returns the smallest automaton that holds the start, and a short
-start is held by one too coarse to contain the visits.
+start is held by one too coarse to contain the visits. A visit run a few steps does: all six
+starts `tier/pstarts.py` drew from `C:[0]001000.*` (0 to 8 steps after a visit) gave a
+closed set and a rank, of 10, 12 or 16 levels.
+
+**The same move on the other holes [ran, negative].** Over the 63 holes of
+`4x2-holes-left.tsv`, six random mid-run starts each (configurations 30 to 600 steps into a run
+from a random tape) gave no rank, #24's included. From the exempt patterns of the
+`*-exempt.tsv` files (46 of the 63 have one; five starts a pattern from `pstarts.py`, search
+bound 8, evtc's set, 10 s a try, 7 minutes on 8 cores), only #24 ranked: 124 tries found no
+closed set over at most 8 states holding the start, 25 found one but no rank. So #24 is the
+case where the visits themselves never halt; for the rest hE is a statement about halting.
 
 **What the earlier sections are still for.** The step potential (6.2), the excursion
 calculus (6.3, 6.4) and the `d = 0` mechanism (6.5) explain why the visits chain; 7.1 and 7.2
