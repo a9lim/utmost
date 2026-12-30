@@ -1,5 +1,7 @@
 import Decidability.M4N2.Extend.Kind2
 import Utmost.HeavyReturn
+import Utmost.WallReturn
+import Utmost.Cell
 
 /-!
 # `---0LB_1LB0LC_1LA0RD_1RD1RC` (#7): its frontier, reduced to excursions that come back
@@ -19,6 +21,18 @@ The two other parts of `reaches_left_walk` are mechanical here:
   in `A`, and `B` on a blank with nothing to its left is the closed pattern `B:[0].*`.
 
 `Returns` is open; `decidability/targets/4x2-steppot.md` §7 has the probes.
+
+**The same through `Utmost.WallReturn`** (`decided_of_wall`): the hypothesis becomes one lemma per
+excursion past the tape's right end, from any word (`Wall`, the language being every word):
+the run comes back to the wall, halts, or enters the closed set. This route skips the rank and
+`FrontierSettles`. Probes (`4x2-steppot.md` §10): on every word up to 18 cells an excursion that
+comes back or halts goes at most 2 cells past the word's last 1, but a 30-cell word with
+`000000` gets 3; on words with no `000` before their last 1, the depth stays 2 (every word to
+22 cells, 15,000 random ones to 250), and excursions keep that language. So `Wall000`, the
+lemma over those words only (`decided_of_wall000`), is the likelier target. The runs that
+leave are the `D` glider and the cycler `C:.*111[0]`, both in the closed set. A proof would pair that depth
+bound with the potential for the mirror image (`certR`, `validR`), which bounds the steps an
+excursion confined to a window can take (`StepPotential.high_le`).
 -/
 
 namespace Decidability.M4N2.Heavy.H7
@@ -73,5 +87,63 @@ theorem decided_of_returns (h : ∀ L k, Returns L k) :
         (Rank.reaches_of_check_exempt machineClosed_check machineRank_check
           (exempt_settles (frontierSettles_of_returns h)))) :=
   decided_of_frontier (frontierSettles_of_returns h)
+
+/-- #7's potential for the mirror image (weights growing rightwards): base 3, weight 3 on a
+    blank and 0 on a 1, `kappa = (5, 3, -1, -2)`. -/
+def certR : StepPotential.Cert 4 2 where
+  b := 3
+  phi s := if s.val = 0 then 3 else 0
+  kappa q := [(5 : Int), 3, -1, -2].getD q.val 0
+  phiMax := 3
+  kMax := 5
+
+theorem validR : StepPotential.Valid certR machine.reflect := by decide
+
+/-- **The open hypothesis, as one lemma per excursion.** From `C` or `D` on the first cell of
+    any region word right of a wall, the run stays right of the wall until it settles or comes
+    back onto it. -/
+def Wall : Prop := WallReturn.WallR machine machineClosed (fun _ => True)
+
+/-- Given `Wall`, every configuration halts or enters the closed set. -/
+theorem reaches_of_wall (h : Wall) :
+    ∀ c, Rank.Reaches machine (Rank.settled machineClosed) c :=
+  WallReturn.reaches_left_wall (StepPotential.valid_of_cond cond) hwf walkers trivial
+    (fun _ _ _ _ => trivial) h
+
+/-- Given `Wall`, running `machine` until it halts or enters the closed set decides it. -/
+theorem decided_of_wall (h : Wall) :
+    MachineDecidedBy machine (Rank.decideOfReaches machineClosed machine (reaches_of_wall h)) :=
+  machineDecidedBy_of_reaches machineClosed_check _
+
+/-- Words with no `000` before their last 1: any three blanks in a row are followed by blanks
+    only. -/
+def No000 (w : List (Fin 2)) : Prop :=
+  ∀ i, w.getD i 0 = 0 → w.getD (i + 1) 0 = 0 → w.getD (i + 2) 0 = 0 → ∀ j, i ≤ j → w.getD j 0 = 0
+
+theorem no000_nil : No000 [] := fun _ _ _ _ j _ => List.getD_nil
+
+theorem no000_stable : WallReturn.BlankStable No000 := by
+  intro w w' hs h i h0 h1 h2 j hj
+  have e : ∀ k, w.getD k 0 = w'.getD k 0 := hs
+  rw [← e] at h0 h1 h2 ⊢
+  exact h i h0 h1 h2 j hj
+
+/-- **The open hypothesis over no-`000` words**: `Wall` with the region words restricted to
+    `No000`, both going in and coming back. -/
+def Wall000 : Prop := WallReturn.WallR machine machineClosed No000
+
+theorem reaches_of_wall000 (h : Wall000) :
+    ∀ c, Rank.Reaches machine (Rank.settled machineClosed) c :=
+  WallReturn.reaches_left_wall (StepPotential.valid_of_cond cond) hwf walkers no000_nil
+    no000_stable h
+
+theorem decided_of_wall000 (h : Wall000) :
+    MachineDecidedBy machine
+      (Rank.decideOfReaches machineClosed machine (reaches_of_wall000 h)) :=
+  machineDecidedBy_of_reaches machineClosed_check _
+
+/-- `machine` is the table of code 62,771,087, the hole's code in
+    `decidability/data/4x2-holes.tsv`. -/
+theorem code_eq : machine.code = 62771087 := by decide +kernel
 
 end Decidability.M4N2.Heavy.H7
