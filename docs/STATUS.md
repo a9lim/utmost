@@ -677,6 +677,14 @@ By group (`4x2-holes-groups.tsv`) they are N 11, AT 34, A 10 and T 6.
   frontier-side step potential into `Wall.hret_of_exc`'s hypothesis.
   #21's excursions are a short recursion (exact on 24,573 excursions)
   and #29's a rotor walk on 2-bit digits; neither has a measure yet.
+  #7 is decided given `Wall000` (`decided_of_wall000`, through
+  `reaches_left_wall` with no rank): an excursion from a word with no
+  `000` comes back with such a word or settles. With #7's reflected
+  potential (`validR`) that comes down to a depth-2 bound at the tail.
+  On no-`000` words, depth past the last 1 is 2 on #7 and 4 on #10 to
+  22 cells and on random words to 250; #25 7, #22 8, #15 3. The
+  languages can't shrink: from blank, excursions reach every no-`000`
+  word on #7, #10 and #22 (tribonacci counts).
 - **Tooling toward `hE`**
   ([`4x2-termination.md`](../decidability/targets/4x2-termination.md),
   [`4x2-macro.md`](../decidability/targets/4x2-macro.md)). Hand proofs
