@@ -1358,8 +1358,9 @@ The second growth is made by **context-free gadgets**: stacks `X` such that the 
 (`gadget.c`: 498 distinct tops to 20 frames). At that growth the top is mostly
 `(ab)^r ba b^m`. From `(Y (ab)^r ba b^m, B, 1101)` the run is forced for a while:
 
-- `m` odd: the right-runner (`m = 3 mod 4`) or the glider (`m = 1 mod 4`) for every `Y`, no
-  growth;
+- `m` odd and `r >= 2`: the right-runner (`m = 3 mod 4`) or the glider (`m = 1 mod 4`) for
+  every `Y`, no growth (`testtop.c`, every `Y` to 16 frames; at `r = 1` some `Y` return, at
+  `r = 0` some grow);
 - `m` even: it reaches `(Y, B, (001)^(r+2) 1101 1 (1101)^(m/2 - 1))` [hand, checked]: the
   wave eats `b^m` into `(1101)^(m/2)`, relaunches at `ba`, the particle bounces at the second
   `1101`, and the wave eats `(ab)^(r+2)` into `(001)^(r+2)`.
