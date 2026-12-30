@@ -36,3 +36,29 @@ nested call. `flag(1^k 0 r)` (output starts with 0) iff `k mod 4 ∈ {2,3}`, ind
 - **Non-termination would need the head to run off to the right [hand]:** the liminf of the active
   position is visited at most twice by any one call (on entry and on the return of its one non-tail
   call), so an infinite run has a spine of pending frames going to infinity.
+
+## 2. #63 in block form, and why it is hard [hand, ran]
+
+On `(1|011)*` words in blocks `a = 1`, `b = 011` (`nest/m63.py` helpers), with `H(y) = aa·c(aa·y)`:
+
+- `c(ε) = a`, `c(a) = aaa`, `c(b r) = aaa r`, `c(ab r) = aa·c(aa r)`, `c(aa r) = b x` if `c(r) = a x`,
+  `aaa·c(aa y)` if `c(r) = b y`.
+- `H(a^{2k} b r) = P_k·H^{⌈k/2⌉}(aa r)`, `H(a^{2k+1} b r) = P_k·H^{⌈k/2⌉}(a·c(aa r))`,
+  `H(a^{2k}) = P_k·H^{⌈k/2⌉}(ε)`, `H(a^{2k+1}) = P_k·H^{⌈k/2⌉}(aa)`, with `P_k = aab` (k even), `aaa` (k odd).
+
+So `H` on a word with leading `a`-run `L` iterates `H` about `L/4` times on the word behind the first
+`b`: a fast-growing-hierarchy shape, but the outputs' leading runs merge into the caller's run (the
+`aaa` prefix has no `b` after it), so neither the number of `b`s nor the length nor lexicographic
+order (either end) falls along the nested calls. Polynomial interpretations of the TRS
+`c(0x)→1x, c(10x)→11c(x), c(11x)→h(c(x)), h(1y)→011y, h(0y)→111c(y)` fail (linear `[c]` needs slope
+`>2` from rule 2 and `<1` from the nested rule).
+
+Growth is tame [ran]: `|c(w)| ≤ ~4.3|w|` on every family tried (single runs to 3,200 cells: 2.74|w|;
+`[17]^60`: 4.28|w|), steps about `0.84 n²` on `1^n`, the head never past the output's last cell. No
+runaway on any family, so no constructive break; the lemma looks true and its proof needs an ordinal-ish
+measure I have not found.
+
+**A frontier-side step potential exists for #63 [hand]:** base 2, weight 3 on a 0 and 0 on a 1, `κ =
+(A 1, B 0, C −2, D −3)`, weights growing toward the frontier; every bracket is negative (A0 −3.5, A1 −1,
+B0 −1, C0 −0.5, C1 −1, D0/D1 −1, in units of `2^p`). So `Heavy/Depth.lean`'s `exc_of_depth` applies:
+a depth bound per excursion (not a constant) would do.
