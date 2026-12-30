@@ -706,14 +706,24 @@ start), `K` (climber continuation), `O` (other).
   more crossings outside A, and two only as `KF` (8 starts). One at TM level:
   `D:110001010100000101000000[0]`, right blank, is outside A and C-crosses outside A twice
   more (`ctype2.py`), three in all.
+- `topwall.py 23 5 10`: the same over a floor (`{0, 1}` in `J`, `J` in `[0, 23)`, 12.6M
+  starts): 445,830 `K`, 119,002 `F`, 58 `KF`, nothing longer. So after an E-configuration the
+  words seen are `K`, `F`, `KF`: never `KK` and never a third (`KK` above needs a climber
+  already in flight at the start).
 - `eclimb.py` (hill-climb over E-configurations to span 34, 5 minutes): two more at most.
 
-So hE is not "at most one more crossing". A bound of the form "at most `k` more", which is what
-indicator levels `J_0 ⊂ J_1 ⊂ ...` or `Descent.lean`'s class count `g` would certify, needs a
-fixed `k`, and the `K` crossings stack: each leaves a block at the top (`1 0 1`,
-`1 0 0 0 0 1`, `1 0 0 0 1 0 1`), the next climber from below meets that block, and longer junk
-makes longer `K` chains before the `F`. Nothing seen rules out `k` growing with the junk;
-section 5 of counters6 (`F` at wall moments) is the measure that pays for any number.
+So hE is not "at most one more crossing"; on everything run it is "at most two more, `K` then
+`F`". How the second comes about (`gtrace.py 0,1,5,7,9,15,17,26 17`): the climber that makes the
+`K` is born from the topmost zone of a wall-started overflow that kept other zones below it;
+those zones are later eaten up the clean stretch and stack under the new top block at gap 2,
+building `1 0 1 0 1 0 1`, and the overflow that finally passes the stack keeps its phase-0
+cells, an `F` outside A. A climber that merges with the bottom of such a stack (even distance)
+would be a second `K`; that was not seen after an E-configuration, but it is how `KK` arises
+from starts with a climber in flight. Whether "two more" is a theorem or an artefact of spans
+up to 23 is open. If it is a theorem, indicator levels `J_0 ⊂ J_1 ⊂ J_2` (or `Descent.lean`'s
+`g` with values 0 to 2) could carry hE over side automata that see the stacks; if stacks of
+any height can each be passed by a `K`, only an unbounded measure (counters6's `F` at wall
+moments) can.
 
 ### 5. What a hand proof would use [hand]
 
@@ -742,9 +752,10 @@ at every crossing on 66,000 pairs.
 
 ### 6. Where this leaves the Lean side [hand]
 
-- Any certificate with finitely many classes counts E-visits by a bounded number, so if
-  `K` chains grow with the junk (section 4 suggests it and nothing here bounds them), neither
-  indicator levels nor `Descent.lean` can carry hE; a measure with unbounded values can.
+- Any certificate with finitely many classes bounds E-visits by a constant, so indicator
+  levels or `Descent.lean` carry hE only if the "two more" of section 4 is a theorem, and then
+  only over side automata that track the stacks under the top block exactly (counters7 found
+  the E-transitions in one giant SCC for every window and reach-bit pair tried).
 - The cheapest unbounded shape is a computable `mu` on configurations, non-rising at every
   step outside A and falling at the three E-transitions: then `Rank.reaches_of_exempt` with
   `stop_k = settled A || mu < k || mu > k` and induction on `k` gives hE with no run analysis.
