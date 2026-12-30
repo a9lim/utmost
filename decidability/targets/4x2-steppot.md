@@ -376,6 +376,11 @@ for all at 12 cells, 74 s at 16. The languages, by forbidden factor (`^` the sta
 They fail (excursions that run off past 60 cells, perhaps long ones that come back later) on
 #38, #53, #54, #55, #56, #65, the long tier.
 
+Random configurations agree (150 per hole, random state, head and tape of 8 to 24 cells, up to
+300,000 steps): on all 20 every run halts or enters evtc's closed set, the slowest after 2,650
+steps (#62). That is what "no rank needed" predicts, though random short tapes are the easy
+part.
+
 **What it means.** For each of the 20, take any configuration, `P` the tape's end on the
 frontier side: the region beyond `P` starts blank, which is in the language, and changes only by
 excursions; if the *wall lemma* holds, "from a word of the language beyond a wall, entered in
