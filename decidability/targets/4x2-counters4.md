@@ -636,3 +636,52 @@ crossing, from the sweep start / from the top wall).
 Scripts in `../docket4x2/counters8/`. Goal: T10 decided in Lean (route (a) of counters7 §5:
 a word model of the macro steps, a period lemma, `hE` or a hand proof outright).
 
+### 1. T10 in gaps: a parse is a two-phase walk over the 1s [hand, ran]
+
+Write the tape as its set `S` of 1-cells. A macro step starts at a *B-start* `s` in `S` (the 1
+`A` found; `B` is on `s - 1`). It is a walk over the 1s upward with a phase:
+
+- start: phase 0 at `s - 1` if `s - 1` is a 1 (a *wall start*), else phase 1 at `s`;
+- phase 0 at `p` keeps `p`; to the next 1 at gap `g`: `g = 1` phase 0, `g = 2` phase 1,
+  `g >= 3` stop and set `p + 2`;
+- phase 1 at `p` clears `p`; `g = 1` halts (`011`), `g = 2` phase 0, `g = 3` phase 1,
+  `g >= 4` stop and set `p + 3`;
+- past the top 1 the gap is infinite (phase 0 there is a B-crossing, phase 1 a C-crossing);
+- the next B-start is the highest 1 the walk kept, or if it kept none, the highest 1 below its
+  first cell (none: `A` walks off for ever).
+
+`counters8/gaps.py` is this model; it agrees with the step simulator (`msim.py`) on 3,000 random
+tapes. Two facts follow at once. After a macro step the gap above the next B-start is 2 (the
+walk ended in phase 0 at it) or at least 4, so a phase-1 start that goes further than one gap is
+a *climber continuation* (clear `s`, keep `s + 2`, go on). And climbers are born only at a
+*shift*: a walk in phase 1 at `p - 2`, gap 2 to a 1 `p` (phase 0), gap at least 3 above it.
+
+### 2. Fresh configurations never C-cross outside A [ran, hand sketch]
+
+Call a configuration *fresh* if, above a wall `(w - 1, w)`, the 1s are clock digits at
+`w + 2 + 3k` (any values, `k < a0`), then zones `z1 < ... < zm`, then the top `t`, with
+`z1 - w`, `z(i+1) - zi` congruent to 1 mod 3 and at least 4 and `t - zm` congruent to 2 mod 3.
+A floor-started C-crossing leaves exactly this once its walk-back has eaten each kept 1 three
+cells up (no zones: the clean counter, in A).
+
+`fresh.py` (TM level, 2,800 fresh starts, up to 12 units): no C-crossing outside A, ever; the run
+enters A or halts. `seqs.py` (gap model) shows why: the clock counts until its carry reaches `z1`
+in phase 0; that is a shift, and the climber from `z1` meets the next 1 `u` (`z2`, or `t` when
+`m = 1`) two cells a round, so
+
+- `u - z1` odd: a wall forms at `u`; it is the new floor and above it the configuration is fresh
+  with `m - 2` zones (`Z Z+7 Z+10 D+8 -> Z D+8`);
+- `u - z1` even, `u = z2`: the two zones merge into `X D+2` (a 1 on the check cell of a unit and
+  a digit two above), and the clock's carry halts on the `X` before anything passes it;
+- `u = t`: a wall at the top (then a B-crossing, in A) or a merge with the top, a C-crossing
+  whose left half is the wall, cleared units and `1 0 0`, in A (`D:.*11(000)*100[0]`).
+
+So by induction on `m` a fresh configuration halts or enters A with every C-crossing in A.
+
+### 3. Crossings outside A, by kind [ran]
+
+`ctype2.py` (30,000 random starts, span to 30) sorts every C-crossing outside A by its walk's
+start: `F` a wall start, `K` a climber continuation, `O` another phase-1 start (possible only
+while the initial configuration's first parse is unfinished), `I` the initial parse itself.
+Sequences seen: `I`, `O`, `K`, `F`, `IK`, `IF`, `OF`, `OK`, and nothing else: never two of `K`/`F`
+in one run, and nothing after an `F` (which leaves a fresh configuration, section 2).
