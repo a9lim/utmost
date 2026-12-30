@@ -24,7 +24,7 @@ Last updated: 2026-12-28.
   `U★`, `(4, 5)` `U✓`, `(3, 8)` `U★`, `(2, 13)` `U✓`. All 138 universal
   cells of the square are Lean-verified or implied by one.
 - **Builds:**
-  - `cd lean && lake build`: 206 jobs, no Mathlib, no `sorry`.
+  - `cd lean && lake build`: 207 jobs, no Mathlib, no `sorry`.
   - `cd lean-upstream && lake exe cache get && lake build`: 2,699 jobs with
     Mathlib. This checks `(13, 2)` by its author's proof and joins `(5, 4)`
     to that proof.
@@ -634,6 +634,17 @@ By group (`4x2-holes-groups.tsv`) they are N 11, AT 35, A 10 and T 7.
   the light end: 37 of the 47 holes with an exempt frontier have it
   heavy on the side opposite their frontier, #9's shape, where `hE`
   follows once passes keep returning to a window at the heavy end.
+  `lean/Utmost/HeavyReturn.lean` (default build) is that route: a run
+  that keeps returning to `≤ P` settles (`stops_of_count`,
+  `reaches_left`/`_right`, `_walk` variants that need only "walkers off
+  the heavy end settle" plus a positions-only return hypothesis). In
+  `HeavyBatch`, #63 is decided by its closed set alone and #7 by its
+  frontier lemma, each given one wall lemma (#63's: an excursion past the
+  tape's right end from a word of `(1|011)*` comes back with such a word,
+  true on all 3,744 cases to 18 cells). On 20 holes a regular invariant
+  by forbidden 3-cell patterns is closed under frontier-side excursions
+  for every word to 16 cells (`4x2-heavy-region.tsv`, `4x2-steppot.md`
+  §7), so each is one wall lemma from closing with no rank.
 - **Tooling toward `hE`**
   ([`4x2-termination.md`](../decidability/targets/4x2-termination.md),
   [`4x2-macro.md`](../decidability/targets/4x2-macro.md)). Hand proofs
