@@ -1,0 +1,5 @@
+# Holes of (4, 2) decided through Utmost.HeavyReturn (a step potential heavy opposite the
+# frontier, walkers off the heavy end, and excursions beyond the frontier end that come back), as
+# theorems for `enum emit … proved=`: the modules are in the repository under
+# lean/Decidability/M4N2/Heavy/, built by `lake build HeavyBatch` (decidability/targets/4x2-steppot.md §7-8).
+0LA1LB_1LA0RC_0RD1RC_0RB---	Decidability.M4N2.Heavy.H44.decider	Decidability.M4N2.Heavy.H44.decided	Decidability.M4N2.Heavy.H44

@@ -400,3 +400,121 @@ structural induction over the word, as #9's counter lemma `inc` is), and the bri
 #44, #62, #63 (up to 14 to 256 at 14 cells), so Hennie-style bounded-crossing arguments do not
 apply; on #26 they stay at 7 (8 to 14 cells), the one place a finite crossing-sequence check
 might prove the lemma.
+
+## 8. Wall lemmas (wall lane, 2026-12-29)
+
+Tools in `../docket4x2/wall/` (Python over the steppot2 helpers; `list20.txt` is the 20 holes of
+§7.8 with their frontier sides). `probe.py`, `trace.py`, `steps.py`, `turns.py`: excursions over
+the kinv words; `clos.py`, `closgraph.py`, `closturns.py`, `subx.py`: the same over the closure
+of the blank word (every word an excursion can leave, from blank, under every entry state);
+`kturns.py`: k-testable languages of the closure with turn counts; `absint.py`, `congr.py`,
+`bisim.py`: abstractions (dead, below).
+
+### 8.1 No constant bound [ran]
+
+- **Overshoot** (furthest cell minus the word's length) grows with the word on every one of the
+  20, over the kinv words (n = 15: #13 2, #14 3, #10 5, #22 6) and over the closure words too
+  (`clos.py -M 18`: #7 3, #8 6, #10 5, #14 4, #25 7, #29 12, #33 14, #40 24, #44 30; #63
+  reaches 11 at 60 cells, `clos63`). Only #26 (5) and #13 (2) look bounded to 18 cells. So
+  summaries with a constant overshoot `C` cannot close, and `absint.py` (least fixpoint of
+  excursion summaries keyed by a k-cell context and a far type) diverges on #13 at K = 2..6:
+  a far type lets the abstracted prefix act adversarially (as in few2b §13-14) [dead].
+- **Exact behaviours look infinite-index**: depth-d bisimulation classes of #13's words grow
+  with d (11 at d = 0, then 51 .. 786) [dead].
+- **Turns per excursion** over the closure (`closturns.py`, to 16 cells): bounded only on #26
+  (at most 4 to 26 cells, crossings at most 5); slow on #15 (6), #63 (17 to 19 at 26-30 cells);
+  linear on #7, #8, #10, #11, #18, #21, #22, #33, #40, #42; 2^k on #44 (a binary counter).
+- **Sub-excursions** (`subx.py`): within one excursion from cell `p`, the head goes on to
+  `p + 1` at most twice on all 20 but #62 (three times), as the step potential allows. So every
+  excursion is a recursion with at most two calls one cell further, and termination is a
+  property of that recursion's arithmetic, not of a finite abstraction.
+
+### 8.2 #63's recursion [hand]
+
+`E_C`, `E_D` the excursion from cell `p` entered in `C`, `D`, results (exit state, new word
+from `p`): `E_C(0u) = (A, 1u)`; `E_C(1u) = (A, 1u')` or `(C, 0u')` as `E_D(u) = (A, u')` or
+`(B, u')`; `E_D(0u) = (A, 1·E_C(u))`; `E_D(1u) = (B, 1u')` if `E_C(u) = (A, u')`, else (u =
+`11v`, `E_C(v) = (A, v')`) `E_D(111v) = (A, 11·c·E_D(E_C(v)))`. `E_C` never returns `B`, so no
+excursion of #63 halts on any word; but `E_D(1^k)` grows the word by up to 10 cells at 15, and
+no linear numeration makes `E_C`, `E_D` increments (exact rational check, all words and
+`(1|011)*` words to 12-14 cells) [ran]. The composition `E_D(E_C(·))` at one level is what makes
+it hard. Open.
+
+### 8.3 #44 is a counter with multipliers, and every excursion comes back [hand, ran]
+
+`0LA1LB_1LA0RC_0RD1RC_0RB---`, frontier right. Entered by a right move: `B`, `C`, `D`. With `f =
+E_C`: `E_B(0u) = (A, 1u)`, `E_B(1u) = (A, c·u')` for `f(u) = (s, u')` (`c` = 1 iff `s = B`),
+`E_D(0u) = (A, 0·E_B(u))`, `E_D(1u)` halts. And `f` reads tokens `1`, `Z = 000`, `O = 001`,
+`H = 01`:
+- `f(Zr) = (A, Or)`, `f(Hr)` halts, `f(Or) = (A, 00c·u')` for `f(r) = (s, u')`;
+- `f(1^k r)`, `r` starting with 0: `(A or B as k is even or odd, 1^k r_N)` with `N = 2^⌊k/2⌋`
+  and `r_N` the `N`-th word of `r`'s orbit under `f` (induction on k: `f(1u)` calls `f(u)`, and
+  calls `f` once more on its result when it returned `B`).
+
+So a word is a mixed-radix counter: level `i` is a digit `Z`/`O` followed by `1^{k_i}`; a step at
+a level `O` carries `2^⌊k_i/2⌋` steps into the next level (and the digit stays `O` when `k_i` is
+odd), the blank tail is a plain binary counter, and an `H` halts when a carry reaches it.
+Termination for every word: by induction on the word's length, the orbit of a shorter tail
+being good for every number of steps, and on the blank tail by induction on the number of
+steps (`N` steps carry `⌊N/2⌋`). Checked against the TM on every word to 14 cells and 3,000
+random words to 40 (`f`'s law and termination) [ran]. Collatz-like it is not: it is a counter.
+Lean in §8.4.
+
+### 8.4 #44 decided in Lean [lean]
+
+`lean/Decidability/M4N2/Heavy/H44.lean` (in `HeavyBatch`; the batch builds in seconds, H44 itself
+under a second of elaboration), `H44.decided : MachineDecidedBy (TM.ofCode 4 2 665121464)
+decider`, `code_eq` 665,121,464 as in `4x2-holes.tsv`, axioms `[propext, Quot.sound]`; row in
+`../data/4x2-heavy-proved.tsv`. The decider simulates until a halt or the closed set, which is
+the walker alone (`A` on a blank, blank left half: a hand-made `Mitm.ofTables 4 2 2 1`; `utmost
+closed` returns an empty set for #44). No rank.
+
+- `Heavy/Wall.lean`, machine-independent: `RP` / `HP` (reach with positions, through
+  `PConf.iter` of zippers; single steps `RP.stepL`, `RP.stepR`, `HP.of_halt`, `RP.trans`), and
+  `hret_of_exc`: if from every state a right move enters (`EnteredR`), on any zipper, the run
+  reaches a halting instruction or a cell left of its start, then `hret` of
+  `reaches_left_walk` holds for any `p ≤ P` (last time at `≤ P` before `i`, the step after it
+  moved right, the run from there comes back). So for holes whose excursions come back on
+  every word, the wall lemma is all there is; for holes with a region language it needs the
+  invariant threaded in (heavy5's `Utmost/WallReturn.lean` takes a list beyond the wall).
+- `H44`: `Ret X u s u'` (`X` on `u`'s first cell, any left half `l`, comes back to `p - 1` in
+  `s` with `u'`), `Hlt X u`; composition lemmas `ret_L`, `ret_RL`, `ret_RRL`, `hlt_*`; the
+  tokens `tokH`, `tokZ`, `tokO`; `Adv N r o` (N excursions in `C`, or a halt among them) with
+  `adv_split`; `ones_law` (`C` on `1^k r` is `Nk k` excursions of `r`); `orbit_token`,
+  `orbit_bin`, `orbit_blank`, `orbit` (strong induction on the word's length, and on the step
+  count for the blank word); `out_B`, `out_C`, `out_D`, `exc`; then `returns`, `reaches`
+  (`reaches_left_walk` with `LowCell.Cond`), `decided`.
+
+Of the other 19 shape holes, the "every word" ones (#8, #11, #14, #40) have no constant depth
+either (overshoot over all words 4 → 5, 2 → 3, ... from 11 to 15 cells), so their wall lemmas
+need the same kind of arithmetic reading as #44's.
+
+### 8.5 Which other holes might go the way of #44 [ran, hand]
+
+**Excursions on every word, not just the region's** (TM, all words to 10 cells, every entry
+state, 20,000 steps or 60 cells past the word): only come back or halt on #18, #19, #21, #29,
+#33, #40, #42, #44, #62, #63 (#62 and #63 never halt); the other ten have runaway excursions
+(gliders, which need the closed set inside the wall lemma) on some words: #7 964 of 4,094, #8 494,
+#10 757, #11 85, #13 153, #14 260, #15 67, #22 505, #25 644, #26 128. On the ten, `Heavy/Wall.lean`
+applies as it stands once "every excursion halts or comes back" is proved; #21 and #29 have
+constant depth (heavy4), so a danger-machine closed set may do it mechanically.
+
+- **#40** (`1RB---_0RC1RC_1LD0RA_0LC0LD` reflected): from blank under one entry state the orbit is
+  unary, `(0001)^k`, `01(0001)^k`, `1(0001)^k`. The right sweep eats triples `0x1 → 1x0`
+  (`A` on a 1 halts), turns on `0x0`, and the left sweep's right turns realign the triples by
+  two cells, so tokens shift. Recursion: `E_A(1u)` halts, `E_A(0u) = Q1(E_B(u))`, `E_B(xu) =
+  Qx(E_C(u))`, `E_C(0u) = (D, 1u)`, `E_C(1u) = Q0(E_A(u))`, with `Q0` flipping the flag (`C`
+  writes 1, `D` 0) and `Q1(C, v) = Q0(E_A(v))`, `Q1(D, v) = (D, 0v)`: the nesting is `E_A(0u)`
+  through `E_B` back into `E_A` on its result, as #44's `f(1u)`. Not read further.
+- **#18, #19, #33** share the orbit from blank (`1, 01, 11, 101, 011, 111, 0101, ...`: Fibonacci
+  counts per length, the no-`00` words). On #18, in blocks `a = 1`, `b = 01`: `E_B` is a single
+  sweep (`E_B(bv) = (C, aav)`, `E_B(av)` flips the flag of `E_B(v)` and writes it), `E_A(bv)`
+  halts, `E_A(av) = A1(E_B(v))`, `E_D(av) = A1(E_D(v))`, `E_D(bv) = A1(A1(E_B(v)))`, `E_D(ε)`
+  halts, with `A1(B, w) = A0(E_B(w))`, `A1(C, w) = A0(E_D(w))`. On no-`00` words the results stay
+  no-`00` and grow by at most 1 (`B`) or 2 (`A`, `D`) cells (to 14 cells); on other words they
+  can grow more. A length measure almost works; the nested `E_D` call can see one cell more than
+  its caller. Those three need the region invariant, so they would go through heavy5's
+  `Utmost/WallReturn.lean` rather than `Wall.lean`.
+- **#63** (§8.2): never halts in an excursion on any word to 16 cells, so it needs no language
+  either, but its `E_D(111v) = 11·c·E_D(E_C(v))` composition grows words by up to 10 cells at
+  15; open.
