@@ -24,7 +24,7 @@ Last updated: 2026-12-28.
   `U★`, `(4, 5)` `U✓`, `(3, 8)` `U★`, `(2, 13)` `U✓`. All 138 universal
   cells of the square are Lean-verified or implied by one.
 - **Builds:**
-  - `cd lean && lake build`: 207 jobs, no Mathlib, no `sorry`.
+  - `cd lean && lake build`: 208 jobs, no Mathlib, no `sorry`.
   - `cd lean-upstream && lake exe cache get && lake build`: 2,699 jobs with
     Mathlib. This checks `(13, 2)` by its author's proof and joins `(5, 4)`
     to that proof.
@@ -654,7 +654,12 @@ By group (`4x2-holes-groups.tsv`) they are N 11, AT 34, A 10 and T 6.
   true on all 3,744 cases to 18 cells). On 20 holes a regular invariant
   by forbidden 3-cell patterns is closed under frontier-side excursions
   for every word to 16 cells (`4x2-heavy-region.tsv`, `4x2-steppot.md`
-  §7), so each is one wall lemma from closing with no rank. #44 is
+  §7), so each is one wall lemma from closing with no rank.
+  `lean/Utmost/WallReturn.lean` (default build) is the shared bridge:
+  `WallR`/`WallL` state one excursion's lemma over a region language
+  `Lang` (it stays beyond the wall, then has settled or is back on the
+  wall with its word in `Lang`), and `reaches_left_wall`/`_right_wall`
+  turn it into `Rank.Reaches`. #44 is
   closed that way (`Heavy/H44.lean`, no rank, closed set `A` on blank
   with a blank left half): its `C` excursion reads tokens (`01` halts,
   `000` → `001`, `001` recurses), a run of `k` ones runs the word behind
