@@ -885,3 +885,73 @@ come.
     distance would not break Q. Either is a search target (a stream-fed
     SAT/de Bruijn search for a periodic object emitting `Ebar`s in a
     crossing class) rather than a catalogue question **[open]**.
+- **The 26th capped seed, `H Ebar Bhat`, is not settled [ran, open].**
+  The memoised search's cut branches shrink with depth but don't run out
+  inside a run's budget: 512,752 nodes with 40,527 branches cut at depth
+  80, 813,821 nodes with 14,989 cut at depth 110 (137 s), and depth 170
+  unfinished after 12 minutes at 12.6 GB. Only 10 and 16 of the cut
+  branches end in the `C3` cavity (last 9 words all holding a cavity
+  word, `memo.py`'s `TAIL` test). The others are cascades: `H` sheds
+  `B_w10n7`, `Bbar_w10n19`, `D1`, `F`, `C1` and `A`s, the `Ebar`s that
+  come out of `A + F` run down through the debris, and no word repeats
+  (no exact cycle; one such path is in the run log). `memo2.py`, which
+  also strips the never-again-interacting ends (`B` family on the left,
+  `A` family on the right, the extreme speeds `-1/2` and `2/3`) and keys
+  nodes by the image of their coset in the remaining objects' world
+  lines, merges almost nothing here (512,310 nodes at depth 80), so the
+  growth is in the middle of the row. Settling it needs a longer run
+  (depth about 200, likely 20–40 minutes and 20+ GB) or a time-ordered
+  search, which would cut the any-order explosion at its source. 25 of 26
+  are complete; the cavity finishes at every placement.
+- **The 15 `B` rules: four more certificate forms, none bounds them [ran,
+  dead].** All on the marked T2 + `Bbar_w10n19` (1,500 rules, base, fam,
+  comp1 and compfam catalogues).
+  - *Adjacent-pair terms* (`qeve/adj.py`): `Phi = sum e + sum_{g<h} w +
+    sum_{adjacent} a`, with the left boundary a type and `W` at the right
+    end, own rows carrying free in/out terms shared by key (4,147
+    variables, 120,364 rows after deduplication). `Phi` (every rule
+    non-increasing, `B` strict) is infeasible. A Farkas certificate for
+    `F + E1` alone (`qeve/adjcert.py`) has 242 rows, total weight 17.4,
+    fractional, centred on `C1 + Bbar_w10n19 -> E1`, `F + E1 ->
+    Bbar_w10n19 F C2 A`, `A + C2 -> C1` and `A + C1 -> F`.
+    Lexicographic levels (`qeve/adjlex.py`): level 1 ranks 445 rules,
+    each level checked exactly (pairs alone ranked 390), level 2 ranks
+    none, a core of 1,047 is left. The elastic version (every rule strict,
+    slack bought per rule) did not finish in 13 minutes.
+  - *Matrix interpretations* (`utmost srs` on the marked type-level system:
+    901 rules, 12 `B` shapes, 3 cycle shapes; dimensions 1–3, 1–2 bits):
+    the first stage removes 216 rules, later stages none, 685 left (87 s).
+  - *A second mark for the `G1` cavity* (`adj.py --g1`). `G1 A_w4n12 Ebar
+    ->+ G1 A_w4n12 Ebar` is a type-level cycle through an unmarked `B`
+    rule (`A_w4n12 + Ebar -> Bbar_w10n19 F`), so it alone stops that rule
+    being strict; under exact phases it is no loop (`G1 A_w4n12 Ebar`
+    finishes in at most 4 events at every placement, `G1 Bbar_w10n19 F` in
+    6). Marking it changes nothing that matters: the pairs-only elastic
+    blocking set grows from 15 to 28 rules, the extra ones its own marked
+    copies.
+  - *The messenger eliminated* (`qeve/fuse.py`). `Bbar_w10n19` is a pure
+    messenger: fastest left-mover, crossed by nothing, always the leftmost
+    product of its birth rule, never among the products of a rule it
+    enters. So each one has one birth `M = P Q -> b R` and at most one
+    death `D = Y b -> Y'`, and since the row on either side of a
+    travelling `b` evolves independently, any time-ordered history can be
+    relinearised with `M` just before `D`, where `Y` and `P` are adjacent.
+    The history is then one of a `b`-free system with three-body events
+    `Y P Q -> Y' R` (16 makers × 108 killers, 864 fused rules) and escapes
+    `P Q -> R`, with at most twice the events **[hand]**. An order-2
+    potential on that system (2,256 rules, 98,898 rows) is infeasible too,
+    and the elastic blocking set spreads over 242 rules, T2 rules among
+    them (113 s).
+  - *What blocks, read physically [hand].* The obstruction in every form
+    is the `C1`/`F`/`E1`/`C2` cluster. `F + E1` sends a `b` left and
+    leaves `F C2 A`; the `b` turns a `C1` further left into an `E1`; for
+    that to repeat, a `C2` has to become a `C1` again, which takes an `A`
+    from its left, and the `F` just left of the `C2` stops every `A` (`A +
+    F -> Ebar`). As multisets the four rules close up exactly (`C1 b F A
+    -> b F C1 A`), so order 0 can't see the difference, and order 2 sees
+    "`A` left of `C2`" whether or not an `F` stands between. A certificate
+    that works has to see the wall: an order-3 term on (`A`, `F`, `C2`) in
+    that order, which `lp3.py` supports but at 42 types is about `10^7`
+    rows here, or a sweep argument on the leftward `b` cascade (each step
+    moves left and consumes a `C1` or an `F`). Q1 for T2 + `Bbar_w10n19`
+    stays at the reduction **[open]**.
