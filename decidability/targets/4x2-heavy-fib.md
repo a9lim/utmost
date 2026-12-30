@@ -120,7 +120,7 @@ and `h19.py` (#19's `z46` returns at 51 cells from 46, the stated output; #33's
   (`G^{2t}(1 Q_B U) = 1 Q_B 1^{2t} U`), so the chain does not collapse the way #18's does.
 - Both keep a strict step potential with ratio 1/3 on bounded tapes (no cycling), and a
   Fibonacci conservation law (#19: only `D0` adds value, `D1` removes; #33: `B0`, `B1` add).
-  On #19 `H` is no simple function of the lazy-Fibonacci value: returns are sparse (19 of the 70
+  On #19 `H` is no simple function of the lazy-Fibonacci value: returns are sparse (17 of the 70
   smallest words starting with 1), and both grow and add value. Nothing seen looks
   Collatz-like: the pumps and conveyors are exact block identities, not an arithmetic map with
   mixing.
