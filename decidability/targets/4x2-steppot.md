@@ -456,3 +456,90 @@ Every step of these five belongs to a move of one pivot state, as for #7 in
 The walls make one difference from the frontier problems the extend and few2 lanes met: the
 cells beyond the wall are never read during an excursion, so there is no junk. The old tape
 enters only through the region word, which is in the language.
+
+### 10.3 The bridge: `Utmost/WallReturn.lean` [lean]
+
+The bookkeeping of §7.7, done once for every hole of this shape (on main since 0e1bbc06, in the
+default build). The lemma per excursion is stated on zippers, the way macro moves are proved:
+
+- `WallR M A Lang`: from `q` (some move right enters it) on the first cell `h` of a region word
+  `h :: r` with `Lang (h :: r)`, the wall cell `a` and everything beyond it `L` arbitrary, there
+  is a `k` with the left half `X ++ a :: L` before `k`, and at `k` the run has settled (halted or
+  in `A`, which covers the runaway walkers heavy3 found inside excursions) or is back on the wall,
+  `⟨L, a, r'⟩` with `Lang r'`. `WallL` is the mirror.
+- `reaches_left_wall hC hwf hwalk (h0 : Lang []) (hS : BlankStable Lang) hW : ∀ c, Reaches`, and
+  `reaches_right_wall` from a certificate for `M.reflect`. `hret_left`/`hret_right` give the bare
+  `hret` for any `P` at or past the head with blank cells beyond, for `Returns`-style
+  hypotheses.
+- Inside: positions follow the zipper (`track`: while the head stays at or right of the tape's
+  left end its cell is that end plus the left half's length; `track_ne` from an excursion's
+  start), `exc` reads one excursion, `inv` is the induction over time (the region is in `Lang` at
+  every time the head is at `≤ P`), all `[propext, Quot.sound]`. With `Lang = fun _ => True` it
+  contains heavy3's `Heavy/Wall.lean` `hret_of_exc` and adds the settled outcome.
+
+### 10.4 #7 through the bridge [lean, open]
+
+`Heavy/H7.lean` now also has `Wall := WallR machine machineClosed (fun _ => True)` and
+`decided_of_wall : Wall → MachineDecidedBy machine …` (through `reaches_left_wall`, no rank, no
+`FrontierSettles`), `code_eq : machine.code = 62771087`, and the potential for the mirror image,
+`certR` (base 3, weight 3 on a blank and 0 on a 1, `kappa = (5, 3, -1, -2)`, `validR` by
+`decide`; `../docket4x2/heavy5/cert.py` solves the integer LP). `validR` with
+`StepPotential.high_le` bounds the steps of an excursion confined to `[1, z]` by `bound certR z`,
+so `Wall` is equivalent to a depth bound: an excursion that does not settle stays within a
+bounded number of cells. `HeavyBatch` 24 jobs, `[propext, Quot.sound]`.
+
+### 10.5 Depth per excursion, and which words occur [ran]
+
+Depth is the furthest cell past the word's last 1 over the excursions that come back or halt
+(`depth.py`; the ones that run off are checked against evtc's set and are all closed):
+
+| hole | every word | language words |
+|---|---|---|
+| #7 | 2, flat from 8 to 18 cells | 2, to 22 cells |
+| #10 | 4 (13 to 15 cells) | 4, to 22 cells |
+| #22 | 6 (12 to 15) | 8 at 20 (`1^k 0111`, `k` even, 16 to 38: 8) |
+| #25 | 8 (13 to 15) | 7, 19 to 22 |
+| #15 | 3 from 14 | 2 to 21, 3 at 22 |
+
+So #7 and #10 look like constant depth on every word, the case heavy4's split (liveness from
+the frontier-side potential, safety from a depth bound) is made for, while #22, #25 and #15 grow
+slowly, against heavy3's finding that the overshoot grows on all 20 (it counts the runaways). On
+#7 the runaways are the `D` glider and the cycler `C:.*111[0]`: `1001001001` from `C` turns into
+`111[0] <-> [1]00100` gliding right.
+
+From the blank region, excursions with any entry state reach every no-`000` word on #7, #10 and
+#22 (counts 1, 1, 2, 4, 7, 13, 24, …, tribonacci, `reach.py`), so their languages are as small as
+they can be; on #25 (1, 1, 2, 4, 6, 8, 12, 21, 35, 53, …) and #15 (1, 1, 2, 3, 4, 6, 9, 13, 19, 28,
+… = `a(n-1) + a(n-3)`, exactly its 3-factor language) fewer.
+
+### 10.6 Dead ends [dead]
+
+- **Walled ranks.** `utmost rank` on the machine with a third symbol, a wall that halts, and
+  `--exempt 'ABCD:(0|1)*[.].*'`: NO RANK on all five (#7 13 levels, 132 s, 1.3 GB; #10 41
+  levels, 115 s, 3.1 GB; #15 22 levels, 90 s; #22 2 levels; #25 none, 30 s).
+- **A danger machine for #7** (heavy4's safety route): symbols `0 1 W X`, `X` three cells past
+  the last 1, the wall and the real halt sent to a sink, `D` on `X` to the sink (the `D` glider),
+  `C` on `X` to a three-state check of `111` on its left (the cycler) that halts otherwise. That is
+  8 states by 4 symbols, 32 table cells; `utmost closed` takes at most 16
+  (`MAX_CELLS`, `src/enumerate.rs`), and with only 4 states there is no sink that leaves the
+  machine's own moves alone. Not tried; it needs the tool widened first.
+
+### 10.7 What #7's wall lemma needs [hand, open]
+
+Every excursion is a sequence of sweeps by two transducers (`4x2-extend.md` §1, §3). Rightward,
+from `D`: `0 -> 1` stays `D`, a 1 is kept and passes to `C`, `C` zeroes a 1 and passes to `D`, and
+`C` on a 0 turns. So it stops at the first 0 after an odd 1-run, and reaches the end in `C` (an
+extension) only if every 1-run before the last is even. Leftward, from `C` on a 0: `C 0 -> A`
+(writes 1), `A 1 -> B` (writes 0), `A 0` halts, `B 0 -> B` (writes 1), `B 1 -> C` (writes 0),
+and `C` on a 1 turns. At the end, a right jump onto the last 1 with gap `a`:
+
+- `a >= 2`: `0 1^a 1 [0]` is the cycler at once, in the closed set;
+- `a = 1`: the left jump leaves the tail `1 0 0 1`, and the next jump onto its last 1 has gap 2;
+- `a = 0`: it leaves `1^k 0 1`, `k >= 1`, and the next jump onto the end has gap 1, then
+  `1 0 0 1`.
+
+So two extensions are easy to get and a third needs a gap below 2 onto a tail that was
+`1 0 0 1`, which means a sweep has rewritten the tail in between (a left sweep turning the `0 0`
+into `1 1`, or a right sweep leaving `1 0 1`). The depth bound is the statement that this never
+happens outside the closed set. A proof would be an invariant on the last four or five cells,
+under the sweeps that cross them, plus `validR` for liveness. Not done.
