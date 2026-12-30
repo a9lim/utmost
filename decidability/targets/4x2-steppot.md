@@ -557,3 +557,92 @@ set, over windows of 1 to 3 cells per side (`wsides.py`, through `UTMOST_RANK_SI
 run-length sides (`rsides.py`, runs by length exact to 2-3 then mod 2), with or without
 `--sweep`; 50 to 470 class transitions left. Not pursued further: the measure has to be read
 off the machine.
+
+### 9.3 What the families and termination provers say [ran, dead]
+
+- **Extent and ExtentLex** (`extcert.py -K7`, `lexcert.py … L K dfa2|dfa3 ones`, K 3, 5, 7) on
+  #18, #21, #29: extent fails V' on "a sub-visit after unbounded growth on a `+` word"; the
+  second stratification fails on "the weight may rise on a cycle".
+- **String rewriting.** The macro system of #18 (`heavy4/m18.srs`, 18 rules, `L` the hole that
+  walks toward the wall, exact against the machine on all words to 13 cells, `srsrun.py`) and
+  #29's pointer system (`heavy4/m29.srs`, 11 rules) have no matrix-interpretation certificate in
+  `utmost srs`'s shapes (#18: 8 of 18 rules removed, a 10-rule core; #29: none removed). Those
+  certificates prove termination on every string, which is more than an excursion needs.
+- **Sub-excursions** (`subexc.py`, #18): after the first block (`1` or `01`) an excursion makes
+  at most 4 sub-excursions into the rest, in finitely many patterns, but a later sub-excursion
+  can run on a rest 1 to 2 cells longer (`growth.py`: the most a later entry's rest or the exit
+  word grows over `|w|`, to 14 cells: #18 2/2, #19 1/2, #21 2/2, #29 7/7, #33 5/5, #42 6/8), so
+  induction on length alone does not close. Heavy3's recursion for #18 (§8.5) is the sharper form.
+
+### 9.4 The split: return = depth (safety) + the frontier potential (liveness) [ran, lean]
+
+The frontier-side step potential (§9.1) caps the steps an excursion takes while it stays within
+`z` cells (`HeavyReturn.stops_right`). So "every excursion halts or comes back" follows from
+"every excursion keeps within some depth", a statement about where the head goes with no claim
+that the run ends (`lean/Decidability/M4N2/Heavy/Depth.lean`, `exc_of_depth`, 10 lines). Since
+heavy3's `Heavy/Wall.lean` takes excursions on *any* tape, a constant depth on every word is all a
+hole needs.
+
+**Depth on every word** (`heavy4/entryall.py`: every entry state, every word to 16 cells, `00`s
+allowed; the most cells past the word's last 1, then the most steps):
+
+| hole | 4 | 8 | 10 | 12 | 14 | 16 | random to 300 cells (`entryrand.py`, 3,000 words) |
+|---|---|---|---|---|---|---|---|
+| #21 | 3 | 4 | 4 | 4 | 4 | 4 (272 steps) | 4 (5,752 steps) |
+| #29 | 3 | 7 | 12 | 12 | 12 | 12 (214 steps) | 12 (816 steps) |
+| #18 | 4 | 4 | 5 | 5 | 6 | 6 | |
+| #19 | 4 | 4 | 5 | 6 | 6 | 6 | |
+| #33 | 3 | 4 | 5 | 8 | 13 | 14 | |
+| #42 | 4 | 7 | 8 | 11 | 13 | 15 | |
+
+#21 and #29 have a **constant** depth (flat from 6 and 10 cells on; #29's no-`00` words stay at 12
+to 22 cells, `p29far.py`); the other four grow, #33 and #42 about linearly. From *any*
+configuration (any state, any head cell, `overall.py`) the depth grows on all six (#21: 5 at 3 to
+8 cells, 6 at 9 to 12), so the constant bound is a property of excursions entered from the wall.
+
+**In Lean** (`HeavyBatch`, built, axioms `[propext, Quot.sound]`): `Heavy/H21.lean` and
+`Heavy/H29.lean` decide the holes given `Depth` (`decided_of_depth : Depth → MachineDecidedBy
+(TM.ofCode 4 2 69977620) …`, and 69940772 for #29; `code_eq` by `decide +kernel` on the reflected
+table turned back). Each works with the reflected table (frontier on the right), so H44's route
+applies: `LowCell.Cond`, the walkers `B`/`C` writing leftward for ever as a two-class closed set,
+`Wall.hret_of_exc`, then `machineDecidedBy_reflect`. `Depth` is: from every state a right move
+enters, on any tape, until the run halts or steps left of its start, the head stays within 4
+(#21) or 12 (#29) cells past the tape's right end. The frontier certificates are
+`steppot/emit.py`'s side-`L`, sign-`-1` ones (#21 base 3, `κ = (-51, -99, 213, -115)`, tape
+weight 208 on the 0s; #29 base 2, `κ = (-10, -10, -4, -10)`, weight 9).
+
+### 9.5 Toward `Depth` [ran, open]
+
+- **A local fence fails.** The frontier zone (the last 3 cells of the word and 5 past it) holds
+  only 28 contents in every #21 excursion to 15 cells (`zone.py`; 27 ways of entering it,
+  saturated from 13 cells). But under *arbitrary* returns from the left (any state a right move
+  enters), the zone's contents grow without bound (`margin.py`, zones of 1 to 6 cells), and the
+  state a visit from the zone comes back in is not a function of the zone and the exit state
+  (`zoneret.py`: 12 of 22 keys have two or more). So the constant depth depends on what the
+  region behind the zone can send, and needs the region's structure.
+- **A closed set for a danger machine** would prove `Depth` mechanically: #21 with the word's 0s
+  as a symbol `Z`, a true blank that halts ("danger"), a wall that hands over to an escape state
+  (`heavy4/../` scratch spec `---2RB2LE3LE_---2RD1LC3LE_---2LB1LB3LE_---1RB2RA3LE_0LE1LE2LE3LE`,
+  5 states, 4 symbols), and a Mitm set holding every start `B:W[x]w Z^K`. `utmost closed` takes 16
+  table cells at most (`enumerate::MAX_CELLS`); raised locally to 32, window sides of depth 3 to 5
+  need a derived side of more than 256 states, and the learned sides overrun other fixed arrays.
+  The start family is infinite, so the search would also need a membership check over the
+  words; neither exists yet.
+- **#21 as a recursion** (exact on all 24,573 excursions to 12 cells; the docstring of
+  `Heavy/H21.lean` has it): `E_A(0v)` halts, `E_A(1v) = σ E_B(v)`, `E_B(0v) = (C, 1v)`,
+  `E_B(1v) = σ E_D(v)`, `E_D(0v) = σ E_A(v)`, `E_D(1v) = (B, 0v')` if `E_B(v) = (C, v')`, else
+  `σ E_D(v')` with `(B, v') = E_B(v)`; `σ(s, w) = (s̄, 1w)`. Composed: `E_B(100v)` halts,
+  `E_B(101v) = (s̄, 111w)` for `(s, w) = E_B(v)`, `E_B(11v) = (C, 10w)` if `E_B(v) = (C, w)` and
+  `E_D(w)` behind `11` if `E_B(v) = (B, w)`; `E_D(00v)` halts, `E_D(01v) = E_B(v)` behind `11`. The
+  nested call `E_D(1v) → E_D(v')` is the only one off the tail; `v'` against `1v` is longer by 1,
+  equal or shorter, and neither lexicographic order nor a value in base ±2, ±3, ±φ or √2 falls
+  on it (`r21m.py`/`r21v.py`-style checks, to 14 cells). A counter reading as for #44 is the
+  likely route; not found.
+- **#29 in pairs** (`p29rot.py`): on `B` alone, pairing the cells from the pointer's parity, a pair
+  `(x, y)` is the digit `x + 2y` and every step adds 1 to the pointer's digit, moving left on a
+  new 1 or 3 and right on a new 2 (a rotor walk with cycle L, R, L, stop). So between the `111`
+  steps (which zero three cells and shift the pairing by one) each pair boundary is crossed
+  rightward at most once and the frontier moves at most one pair. Plain lexicographic order on
+  the tape at successive `111` steps falls 2,619 times and rises 353 times in 3,000 random runs.
+  The open part is the measure across the shifts.
+- Nothing Collatz-like: every excursion probed ends, and the slow ones are counters.
