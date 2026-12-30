@@ -675,7 +675,15 @@ By group (`4x2-holes-groups.tsv`) they are N 11, AT 33, A 10 and T 6.
   through by induction on `N` with budget `3N`, then on length. #62's
   words all reduce to the blank's own orbit (`P · (0111)^k 011`), where
   one excursion slides the whole `0111` train a cell deeper and no
-  weighted count falls; its run laws by residue are what's left.
+  weighted count falls; its run laws by residue are what's left. #63
+  stops at the same place (`4x2-heavy-nest.md`): two tail calls per
+  visit give the block lemma, so everything reduces to the closure of
+  the blank under its excursions, which has unbounded families (digit
+  form: counts of `1` between `011`s, four rules; the blank is all
+  digits −2). Output stays under ~4.3× the input on every family tried,
+  but no measure on the blank's crossing sequences is known. #42's
+  excursions are four mutually recursive functions of the same nested
+  shape.
   #21 and #29 are decided in `HeavyBatch` given one depth claim each
   (`decided_of_depth`): an excursion stays within 4 (#21) or 12 (#29)
   cells past the word until it halts or returns, true on every word to
