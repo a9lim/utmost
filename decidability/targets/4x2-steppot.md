@@ -481,7 +481,8 @@ default build). The lemma per excursion is stated on zippers, the way macro move
 
 `Heavy/H7.lean` now also has `Wall := WallR machine machineClosed (fun _ => True)` and
 `decided_of_wall : Wall → MachineDecidedBy machine …` (through `reaches_left_wall`, no rank, no
-`FrontierSettles`), `code_eq : machine.code = 62771087`, and the potential for the mirror image,
+`FrontierSettles`), the same over no-`000` words (`No000`, `Wall000`, `decided_of_wall000`, the
+likelier target after §10.5), `code_eq : machine.code = 62771087`, and the potential for the mirror image,
 `certR` (base 3, weight 3 on a blank and 0 on a 1, `kappa = (5, 3, -1, -2)`, `validR` by
 `decide`; `../docket4x2/heavy5/cert.py` solves the integer LP). `validR` with
 `StepPotential.high_le` bounds the steps of an excursion confined to `[1, z]` by `bound certR z`,
@@ -495,13 +496,15 @@ Depth is the furthest cell past the word's last 1 over the excursions that come 
 
 | hole | every word | language words |
 |---|---|---|
-| #7 | 2, flat from 8 to 18 cells | 2, to 22 cells |
-| #10 | 4 (13 to 15 cells) | 4, to 22 cells |
+| #7 | 2, flat from 8 to 18 cells; 3 on a 30-cell word with `000000` | 2, to 22 cells and on 15,000 random to 250 |
+| #10 | 4 (13 to 15 cells; 8,000 random to 200) | 4, to 22 cells and on 8,000 random to 250 |
 | #22 | 6 (12 to 15) | 8 at 20 (`1^k 0111`, `k` even, 16 to 38: 8) |
 | #25 | 8 (13 to 15) | 7, 19 to 22 |
 | #15 | 3 from 14 | 2 to 21, 3 at 22 |
 
-So #7 and #10 look like constant depth on every word, the case heavy4's split (liveness from
+(`depthL.py` draws random language words from their blocks.) So #7 and #10 look like constant
+depth on their languages (not on every word: #7's `001001000000101001000100000111` from `D`
+reaches 3), the case heavy4's split (liveness from
 the frontier-side potential, safety from a depth bound) is made for, while #22, #25 and #15 grow
 slowly, against heavy3's finding that the overshoot grows on all 20 (it counts the runaways). On
 #7 the runaways are the `D` glider and the cycler `C:.*111[0]`: `1001001001` from `C` turns into

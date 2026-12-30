@@ -26,8 +26,11 @@ The two other parts of `reaches_left_walk` are mechanical here:
 excursion past the tape's right end, from any word (`Wall`, the language being every word):
 the run comes back to the wall, halts, or enters the closed set. This route skips the rank and
 `FrontierSettles`. Probes (`4x2-steppot.md` §10): on every word up to 18 cells an excursion that
-comes back or halts goes at most 2 cells past the word's last 1; the ones that run off are the
-`D` glider and the cycler `C:.*111[0]`, both in the closed set. A proof would pair that depth
+comes back or halts goes at most 2 cells past the word's last 1, but a 30-cell word with
+`000000` gets 3; on words with no `000` before their last 1, the depth stays 2 (every word to
+22 cells, 15,000 random ones to 250), and excursions keep that language. So `Wall000`, the
+lemma over those words only (`decided_of_wall000`), is the likelier target. The runs that
+leave are the `D` glider and the cycler `C:.*111[0]`, both in the closed set. A proof would pair that depth
 bound with the potential for the mirror image (`certR`, `validR`), which bounds the steps an
 excursion confined to a window can take (`StepPotential.high_le`).
 -/
@@ -110,6 +113,33 @@ theorem reaches_of_wall (h : Wall) :
 /-- Given `Wall`, running `machine` until it halts or enters the closed set decides it. -/
 theorem decided_of_wall (h : Wall) :
     MachineDecidedBy machine (Rank.decideOfReaches machineClosed machine (reaches_of_wall h)) :=
+  machineDecidedBy_of_reaches machineClosed_check _
+
+/-- Words with no `000` before their last 1: any three blanks in a row are followed by blanks
+    only. -/
+def No000 (w : List (Fin 2)) : Prop :=
+  ∀ i, w.getD i 0 = 0 → w.getD (i + 1) 0 = 0 → w.getD (i + 2) 0 = 0 → ∀ j, i ≤ j → w.getD j 0 = 0
+
+theorem no000_nil : No000 [] := fun _ _ _ _ j _ => List.getD_nil
+
+theorem no000_stable : WallReturn.BlankStable No000 := by
+  intro w w' hs h i h0 h1 h2 j hj
+  have e : ∀ k, w.getD k 0 = w'.getD k 0 := hs
+  rw [← e] at h0 h1 h2 ⊢
+  exact h i h0 h1 h2 j hj
+
+/-- **The open hypothesis over no-`000` words**: `Wall` with the region words restricted to
+    `No000`, both going in and coming back. -/
+def Wall000 : Prop := WallReturn.WallR machine machineClosed No000
+
+theorem reaches_of_wall000 (h : Wall000) :
+    ∀ c, Rank.Reaches machine (Rank.settled machineClosed) c :=
+  WallReturn.reaches_left_wall (StepPotential.valid_of_cond cond) hwf walkers no000_nil
+    no000_stable h
+
+theorem decided_of_wall000 (h : Wall000) :
+    MachineDecidedBy machine
+      (Rank.decideOfReaches machineClosed machine (reaches_of_wall000 h)) :=
   machineDecidedBy_of_reaches machineClosed_check _
 
 /-- `machine` is the table of code 62,771,087, the hole's code in

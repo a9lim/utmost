@@ -17,6 +17,7 @@ The modules are in the repository, under `Decidability/M4N2/Heavy/`.
 #print axioms Decidability.M4N2.Heavy.H7.frontierSettles_of_returns
 #print axioms Decidability.M4N2.Heavy.H7.decided_of_returns
 #print axioms Decidability.M4N2.Heavy.H7.decided_of_wall
+#print axioms Decidability.M4N2.Heavy.H7.decided_of_wall000
 #print axioms Decidability.M4N2.Heavy.H7.validR
 #print axioms Decidability.M4N2.Heavy.H7.code_eq
 #print axioms Decidability.M4N2.Heavy.H63.walkers
