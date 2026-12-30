@@ -3,7 +3,7 @@ import Decidability.M4N2.Heavy.Depth
 import Utmost.Cell
 
 /-!
-# `---0LB_1RC0LD_1RB0RB_0LA1LB` (#21): decided by simulation, given that its excursions keep within 4 cells
+# `---0LB_1RC0LD_1RB0RB_0LA1LB` (#21): decided by simulation, given that its excursions stay bounded
 
 A hole of `(4, 2)` (`decidability/data/4x2-holes.tsv`, code 69,977,620), with its frontier on the
 left and its step potential heavy on the right. This module works with the reflected table
@@ -15,11 +15,14 @@ the walkers off the left end (`B` on a blank writes a 1 and steps left into `C`,
 `hret`, which `Wall.hret_of_exc` gets from `exc_of_depth`: from every state a right move enters,
 on any tape, the run halts or comes back left of its start. That in turn follows, by the step
 potential on the frontier side (`frontierCert`, `Depth.exc_of_depth`), from `Depth`: until it
-halts or comes back, the excursion stays within 4 cells past the tape's right end.
+halts or comes back, the excursion stays left of some cell.
 
-**`Depth` is open** (`decidability/targets/4x2-steppot.md` §9). From every entry state on every word to 16 cells (`00`s allowed), and on 3,000 random words to
-300 cells, the head never goes more than 4 cells past the word's last 1 (`heavy4/entryall.py`,
-`heavy4/entryrand.py`); the excursions themselves take up to thousands of steps.
+**`Depth` is open, and no constant bound holds** (`decidability/targets/4x2-heavy-depth.md` §6).
+An earlier form of `Depth` bounded the excursion by 4 cells past the tape's right end, which
+is false: on the reflected table, `111101110111011110101` (21 cells) entered in `D` reaches 5 cells past it before halting. Over every word ending in 1
+and every entry state (the most is 3 cells past the word on every word to 20 cells and 5 from 21 to 29 cells, `docket4x2/depth/depthscan.c`), the depth
+grows slowly with the word, like a counter's digit count, so the hypothesis now asks only for
+some bound per start, which is what `Depth.exc_of_depth` takes.
 
 **The excursions.** `A`: 0 halts, 1 → 0RB. `B`: 0 → 1LC, 1 → 0RD. `C`: 0 → 1LB, 1 → 0LB (it flips the cell).
 `D`: 0 → 0RA, 1 → 1RB (reflected). As a recursion on the word right of the start, with `σ(s, w) =
@@ -101,14 +104,14 @@ def frontierCert : StepPotential.Cert 4 2 where
 
 theorem frontier_valid : StepPotential.Valid frontierCert machine.reflect := by decide
 
-/-- **The open hypothesis.** From every state a right move enters, on any tape, until the run
-    halts or steps left of its start, the head stays within 4 cells past the tape's right
-    end. -/
+/-- **The open hypothesis.** From every state a right move enters, on any tape, there is a cell
+    the head stays at or left of until the run halts or steps left of its start. No constant
+    distance past the tape's right end works (see the module docstring). -/
 def Depth : Prop :=
-  ∀ (q : Fin 4) (p : Int) (t : Tape 2), HeavyReturn.EnteredR machine q →
+  ∀ (q : Fin 4) (p : Int) (t : Tape 2), HeavyReturn.EnteredR machine q → ∃ z : Int,
     ∀ s, (∀ j, j ≤ s → ¬ PConf.halting machine (PConf.iter machine j (PConf.ofTape q p t)) ∧
         p ≤ (PConf.iter machine j (PConf.ofTape q p t)).p) →
-      (PConf.iter machine s (PConf.ofTape q p t)).p ≤ p + t.right.length + 4
+      (PConf.iter machine s (PConf.ofTape q p t)).p ≤ z
 
 /-- Given `Depth`: from every state a right move enters, on any tape, the run halts or comes
     back left of its start. -/
@@ -116,7 +119,8 @@ theorem exc_of_depth (hD : Depth) (q : Fin 4) (p : Int) (t : Tape 2)
     (hq : HeavyReturn.EnteredR machine q) :
     ∃ k, PConf.halting machine (PConf.iter machine k (PConf.ofTape q p t)) ∨
       (PConf.iter machine k (PConf.ofTape q p t)).p < p :=
-  Depth.exc_of_depth frontier_valid (PConf.ofTape q p t) _ (hD q p t hq)
+  let ⟨z, hz⟩ := hD q p t hq
+  Depth.exc_of_depth frontier_valid (PConf.ofTape q p t) z hz
 
 /-! ## The decider -/
 
