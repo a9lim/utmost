@@ -832,3 +832,56 @@ come.
   what it leaves either moves right for good or is an object in the
   upstream engine's stream, which reaches that engine (an arrival there)
   **[ran, 111 of 111; hand, the restatement]**.
+- **What a persistent left-sender would have to be [hand, on the ran facts
+  of the switch and Q1-past-T2 lanes].** Let `C` be a converter (`E3` at
+  `vC = -6/71`, `(5)` at `-14/139`) and `R` something in its stream that
+  keeps sending signals back to it.
+  - *What it sends.* Through a stream of single `A`s only `Ebar` (4 of 6
+    classes) and `G1` (1 of 9, and it turns into an `Ebar` at its first
+    `A`) cross; `B`-family objects die by their fourth `A`. So `R` sends
+    `Ebar`s, in a crossing class, or objects that become stream objects
+    and arrive themselves.
+  - *How fast it goes.* `R` is hit by every `A` of the stream, so `vR <
+    2/3`. If `vR < vC` on average `R` reaches `C` and is used up: that is
+    the eaters, `lam = 91/96` (`E8`, `vR = -154/1689`) and `13/16` (`vR =
+    -686/5371`), and every receiver-loop object. So `vR >= vC`, `lam >=
+    1`.
+  - *What powers it.* After a finite row's transient, nothing to the right
+    of `R` can feed it for ever except an engine or gun there (S1/S7, the
+    supply problem). So `R` is driven by `C`'s stream alone, and since its
+    `Ebar`s rewrite `C`, the closed system is `C`, `R` and what lies
+    between, driven by the front's periodic raw stream. Split what still
+    interacts (its core) from the debris that has left for good (right-
+    moving `A`-family, and `Ebar`s that have arrived). If the core stays
+    bounded in width, it takes finitely many states up to translation
+    against a periodic input, so it is eventually periodic: `C` and `R`
+    together are one engine, with internal feedback. That is a powered
+    reflector (map A2). Q's chain still holds with the two merged into one
+    engine; only Q3's last clause, read engine by engine, fails. If the
+    core grows without bound, some part of it recedes from `C` while
+    signals still pass between them, so it is a cavity with `lam > 1`
+    (Q2's case, where survival is a residue-orbit question). That second
+    case is the counterexample to Q.
+  - *Catalogued objects.* A catalogued glider in a uniform stream has a
+    state of (type, class against the stream), finitely many, and the
+    `A`-hit map on these states is deterministic, so every orbit ends or
+    is eventually periodic. The orbits are known: everything falls into the
+    receiver loop `{Ebar, E1–E4, C1–C3, D1, D2, F}` (closed under `A`-hits,
+    tag lane) or vanishes, the `B` family by its fourth `A`, `G1` at its
+    first. The periodic orbits are the two eaters, which send nothing back
+    and approach. No catalogued glider is a left-sender, and none of the
+    1,074,336 single-glider and 652,992 far-pair runs on periodic `A` words
+    of up to 4 (pairs: 2) increments shed left-movers for ever (A2); the
+    five restored compound reflectors bounce the wrong data (A2's row).
+    `T3`'s stream has receding eaters, the one place `vR > vC` was seen,
+    but they send nothing back and `T3` showed no port.
+  - *So* a left-sender that would break Q is an uncatalogued object that
+    recedes from its converter, is fed by the stream, and sends crossing
+    `Ebar`s back for ever, without being killed by the rewrites its own
+    `Ebar`s cause (an arrival kills `E3` in 27 of 29 states and switches it
+    in 2; far `Ebar`s switch `(5)` back in 30 of 30). The stream it is fed
+    by changes with every write, so it has to survive `E3`'s, `(5)`'s and
+    the raw stream's spacings in turn. A powered reflector that keeps its
+    distance would not break Q. Either is a search target (a stream-fed
+    SAT/de Bruijn search for a periodic object emitting `Ebar`s in a
+    crossing class) rather than a catalogue question **[open]**.

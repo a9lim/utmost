@@ -285,7 +285,7 @@ if __name__ == '__main__':
     names = {r[0] for r in rules}
     missing = [h for h in B_HEADS if h not in names]
     assert not missing, missing
-    var, rows, free, own = build(rules)
+    var, rows, free, own = build(rules, adjacent="--pairs" not in sys.argv)
     print('%d rules (%d in the marked cycle), %d vars, %d rows' % (len(rules), len(cyc), len(var), len(rows)),
           flush=True)
     if mode == 'elastic':
