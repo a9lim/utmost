@@ -118,3 +118,27 @@ refute `Wall000`.
 **The Lean change.** `Depth` in `H21.lean` and `H29.lean` now asks for some bound per start,
 `∃ z, … ≤ z`, which is what `Depth.exc_of_depth` takes. The constant is gone and the docstrings
 say why. `decided_of_depth` keeps its name and shape.
+
+## 7. Where this leaves #21 and #29 [synthesis]
+
+`Depth`, in its `∃ z` form, now says just that every excursion stays bounded. With the frontier
+potential, that amounts to "every excursion halts or comes back", the whole problem. The depth
+grows by a cell or a few at word lengths that roughly double: #29 at 4, 5, 10 and 22 cells; #21
+at 4, 6 and 21. That pattern looks like the digit count of a counter whose value grows with the
+word. A proof therefore needs a counter reading, as #44 had (§8.3-8.4 of `4x2-steppot.md`), not
+a fence.
+
+What this lane ruled out for #21, all in §3-§5:
+- exact crossing-sequence fixpoints, forward and backward;
+- pushdown `post*` with an exact right stack and a `k`-suffix left DFA, which is in danger for
+  every `k` up to 12, and fake danger now looks expected, since real danger exists past 20 cells;
+- linear value readings of the calls: a least-squares fit over all 9-cell words leaves only the
+  trivial solution, so no weights make a call's effect constant (`sem.py`, `fitw.py`, scratch).
+
+Leads:
+- **#29.** In the pair picture of §9.5 in `4x2-steppot.md`, the `111` shifts come in rightward
+  cascades three cells apart (`p29rot.py` on the 22-cell counterexample: shifts at 2, 9, 12,
+  ..., 20, then 5, 8, ..., 23, then 10, 13, ..., 25). Each cascade is a carry that ends by
+  extending the frontier. Counting cascades against the word's 1s would be the natural measure.
+- **#21.** The tape shape of §4 (no `11` left of the head, no `00` in the visited right part)
+  holds on every excursion and is the obvious frame for a counter.
