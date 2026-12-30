@@ -799,3 +799,36 @@ come.
   nodes, longest 87 and 82 events). Their branches past 80 are long
   cascades, not loops: `H H G1`'s passes through two turns of a `C3`
   cavity at depth 61–66 and then runs down through `B`-family debris.
+- **`F4`'s port, every arrival state followed out [ran]**
+  (`qeve/f4follow.py`, `qeve/f4batch.py`, on the Q1-past-T2 lane's 111
+  arrival states, `q3/f4_check.txt`; 300,000 steps for the 10 it left
+  undecided and every fourth of the 101 it called dead, 200,000 for the
+  other 75; 23 CPU-minutes in all, in three runs). In all 111 `F4` is dead
+  and the final picture is `E5` and its pair stream (`A~w12#1`, gaps
+  96/169/174) through the whole window, with only right-moving debris
+  beyond. `F4` is not rebuilt in any. In 101 `E5` is untouched (its place
+  matches the control's to the cell). In 10 (`mu ≡ 188/21`, `1952/21`,
+  `1973/21` of the undecided, `1868/21` of the sample, six of the rest)
+  `E5` itself is killed and regrown:
+  - the debris of the arrival builds a converter `X` just behind `E5`
+    that turns `E5`'s pairs into the `(5)` word (single `A`s at
+    532/533/535), with a `C1`/`E2` eater dividing that by 8 (the 4,265
+    gaps the earlier lane saw);
+  - `X` moves at about `-0.158` (from its place at 135,000 and 150,000
+    steps), faster left than `E5` at `-0.139`, so it runs into `E5` at
+    about 155,000 steps; the front's raw stream then flows past `E5`'s
+    place (165,000) and a new `E5` forms from the debris by 180,000, about
+    4,800 cells right of the control's;
+  - from there it is `E5` and pairs, to 400,000 steps in the one run that
+    long (`mu ≡ 188/21`).
+  So Q3(c) holds at `F4` over its whole far field: what an arrival leaves
+  in the stream either leaves right or reaches the engine upstream. The
+  new fact is the direction: Q3(b) as restated (an arrival kills, leaves or
+  swaps the engine, "sending only right-moving debris") is wrong at `F4`,
+  since 10 of 111 arrivals leave an engine that moves upstream into `E5`.
+  The cascade still runs one way, toward the front, and ends there, since
+  the lit front regrows its first converter from whatever reaches it.
+  Q3(b) should read: an arrival kills, leaves or swaps the engine, and
+  what it leaves either moves right for good or is an object in the
+  upstream engine's stream, which reaches that engine (an arrival there)
+  **[ran, 111 of 111; hand, the restatement]**.

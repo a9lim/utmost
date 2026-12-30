@@ -57,10 +57,54 @@ B_HEADS = [
 LEFT = '^'
 
 
-def load(pk):
+def load(pk, g1=False):
     rules0 = lexcore.model_rules(pk, lexcore.T2 + ['Bbar_w10n19'])
     rules, cyc = marked.lift(rules0)
+    if g1:
+        rules, cyc2 = lift_g1(rules)
+        cyc = cyc | cyc2
     return rules, cyc
+
+
+G1MARK = {'A': 'A^', 'A_w4n12': 'A_w4n12^', 'F': 'F^', 'Ebar': 'Ebar^', 'Bbar_w10n19': 'Bbar_w10n19^'}
+
+
+def lift_g1(rules):
+    """A second provenance mark for the G1 cavity
+        G1 A_w4n12 Ebar -> G1 Bbar_w10n19 F -> G1 A_w4n12 A F -> G1 A_w4n12 Ebar,
+    whose every turn fires an unmarked A_w4n12 + Ebar (a B rule): G1 + any
+    Bbar_w10n19 emits A_w4n12^ and A^; A_w4n12^ + any Ebar emits
+    Bbar_w10n19^ and F^; A^ + F^ emits Ebar^.  A ^ input of any other rule
+    acts as its unmarked type, with unmarked products.  The ^ cycle is
+    G1 + Bbar_w10n19^, A^ + F^, A_w4n12^ + Ebar^."""
+    out, cyc = [], set()
+    for name, x, y, prods in rules:
+        bx = marked.UNMARK.get(x, x)
+        by = marked.UNMARK.get(y, y)
+        xs = [x] + ([G1MARK[x]] if x in G1MARK else [])
+        ys = [y] + ([G1MARK[y]] if y in G1MARK else [])
+        for xx in xs:
+            for yy in ys:
+                p = list(prods)
+                core = (bx, by, tuple(marked.UNMARK.get(q, q) for q in prods))
+                if xx == 'G1' and by == 'Bbar_w10n19' and core[2] == ('G1', 'A_w4n12', 'A'):
+                    p = ['G1', 'A_w4n12^', 'A^']
+                elif xx == 'A_w4n12^' and by == 'Ebar' and core[2] == ('Bbar_w10n19', 'F'):
+                    p = ['Bbar_w10n19^', 'F^']
+                elif xx == 'A^' and yy == 'F^' and core[2] == ('Ebar',):
+                    p = ['Ebar^']
+                elif xx != x or yy != y:
+                    # a ^ input elsewhere: same products as the unmarked rule
+                    p = list(prods)
+                nm = name if (xx == x and yy == y and p == list(prods)) else '%s {%s %s}' % (name, xx, yy)
+                if p != list(prods) and xx == x and yy == y:
+                    nm = '%s {->^}' % name
+                out.append((nm, xx, yy, p))
+                if (xx == 'G1' and yy == 'Bbar_w10n19^' and p[1:] == ['A_w4n12^', 'A^']) or \
+                   (xx == 'A_w4n12^' and yy == 'Ebar^' and p == ['Bbar_w10n19^', 'F^']) or \
+                   (xx == 'A^' and yy == 'F^' and p == ['Ebar^']):
+                    cyc.add(nm)
+    return out, cyc
 
 
 def build(rules, adjacent=True):
@@ -235,14 +279,61 @@ def farkas(var, rows, rhs, free, target_rows):
 
 if __name__ == '__main__':
     mode = sys.argv[1]
-    pk = sys.argv[2:]
-    rules, cyc = load(pk)
+    g1 = '--g1' in sys.argv
+    pk = [a for a in sys.argv[2:] if not a.startswith('--')]
+    rules, cyc = load(pk, g1)
     names = {r[0] for r in rules}
     missing = [h for h in B_HEADS if h not in names]
     assert not missing, missing
     var, rows, free, own = build(rules)
     print('%d rules (%d in the marked cycle), %d vars, %d rows' % (len(rules), len(cyc), len(var), len(rows)),
           flush=True)
+    if mode == 'elastic':
+        # every rule strict except the cycles (non-increasing); rules outside
+        # T2 may buy slack t_r on all their rows; minimise sum t_r: the
+        # rules left with t_r > 0 are what a Phi of this form can't rank
+        t2 = {r[0] for r in lexcore.model_rules(pk, lexcore.T2)}
+        cand = sorted({r[0] for r in rules} - t2 - cyc)
+        ci = {n: i for i, n in enumerate(cand)}
+        nv = len(var)
+        I, J, V, b = [], [], [], []
+        k = 0
+        for co, r, lab, nm in rows:
+            if lab[0] == 'S':
+                n = lab[1]
+                rhs = 0 if n in cyc else -1
+                reps = [n] if n in ci else [None]
+            elif lab[0] in ('A', 'B'):
+                rhs, reps = 0, [None]
+            else:
+                rhs = 0
+                reps = sorted(nm) if nm and nm <= set(ci) else [None]
+            for n in reps:
+                for kk, v in co.items():
+                    I.append(k); J.append(var[kk]); V.append(v)
+                if n is not None:
+                    I.append(k); J.append(nv + ci[n]); V.append(-1.0)
+                b.append(rhs)
+                k += 1
+        A = coo_matrix((V, (I, J)), shape=(k, nv + len(cand))).tocsr()
+        c = np.zeros(nv + len(cand))
+        bounds = []
+        for kk, j in sorted(var.items(), key=lambda t: t[1]):
+            if kk in free:
+                bounds.append((None, None))
+            else:
+                bounds.append((0, None))
+                c[j] = 1e-6
+        c[nv:] = 1.0
+        bounds += [(0, None)] * len(cand)
+        print('elastic LP: %d rows, %d candidates' % (k, len(cand)), flush=True)
+        res = linprog(c, A_ub=A, b_ub=np.array(b, dtype=float), bounds=bounds, method='highs')
+        print(res.message)
+        if res.status == 0:
+            sl = sorted(((res.x[nv + i], n) for n, i in ci.items() if res.x[nv + i] > 1e-7), reverse=True)
+            print('blocking set (%d), slack sum %.3f:' % (len(sl), sum(t for t, _ in sl)))
+            for t, n in sl:
+                print('   t = %8.3f  %s' % (t, n))
     if mode in ('full', 'phi'):
         rhs = []
         for co, r, lab, _n in rows:

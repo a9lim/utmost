@@ -17,7 +17,9 @@ A node already on the DFS stack would be an exact cycle (an infinite
 derivation); none is expected, since an event moves its products forward
 in time, but it is checked.  Branches deeper than MAXD are cut and
 reported, as in sweep3.py (the C3 cavity's tree is infinite along one
-nested chain of cosets).
+nested chain of cosets).  A cut branch counts as the cavity when its last
+TAIL words all hold one of the cavity's three words; the verdict is
+`cavity` only when every cut branch is.
 
     python3 -I memo.py CAP MAXD OUT.tsv 'W1 W2 W3' ['W1 W2 W3' ...] -- BASE.pkl COMP.pkl ...
     python3 -I memo.py CAP MAXD OUT.tsv @capped SWEEP.tsv -- BASE.pkl ...   (the seeds marked capped there)
@@ -34,6 +36,7 @@ import wl                     # noqa: E402
 import symb                   # noqa: E402
 
 sys.setrecursionlimit(100000)
+TAIL = 9                      # a cut branch is the cavity when its last TAIL words all hold it
 CAV = ('C3 A_w4n12 Ebar', 'C3 Bbar_w10n19 F', 'C3 A_w4n12 A F',
        'G1 A_w4n12 Ebar', 'G1 Bbar_w10n19 F', 'G1 A_w4n12 A F')
 
@@ -132,7 +135,7 @@ def explore(sy, word, cap, maxd):
     root, rkey = Node(list(word), (0,) * k, eye).canon()
     longest = {}                 # key -> longest derivation from it (None while on stack)
     stats = dict(nodes=0, capped=False, cycle=False, deep=0, deep_path=None, exits=Counter(),
-                 ends=Counter())
+                 ends=Counter(), deep_cav=0, deep_other=0, other_path=None)
     path = []
 
     def go(nd, key, d):
@@ -148,7 +151,13 @@ def explore(sy, word, cap, maxd):
         path[d:] = [' '.join(o.n for o in nd.objs)]
         if d >= maxd:
             stats['deep'] += 1
-            stats['deep_path'] = stats['deep_path'] or list(path)
+            tail = path[max(0, d - TAIL + 1):d + 1]
+            if len(tail) == TAIL and all(any(c in wd for c in CAV) for wd in tail):
+                stats['deep_cav'] += 1
+            else:
+                stats['deep_other'] += 1
+                stats['other_path'] = stats['other_path'] or list(path[:d + 1])
+            stats['deep_path'] = stats['deep_path'] or list(path[:d + 1])
             return 0
         longest[key] = None
         best = 0
@@ -193,15 +202,13 @@ if __name__ == '__main__':
             t0 = time.time()
             word = symb.seed_free(m, seed.split())
             r = explore(sy, word, cap, maxd)
-            if r['deep_path']:
-                inside = sum(any(c in wd for c in CAV) for wd in r['deep_path'])
-                tag = 'cavity' if inside >= 2 * len(r['deep_path']) // 3 else 'deep'
-            else:
-                tag = None
+            tag = None
+            if r['deep']:
+                tag = 'cavity' if not r['deep_other'] else 'deep'
             verdict = 'cycle' if r['cycle'] else 'capped' if r['capped'] else tag or 'complete'
             ex = ','.join('%s+%s:%d' % (a, b, c) for (a, b), c in r['exits'].most_common(6))
-            line = '%s\t%d\t%d\t%s\t%s\t%.0fs' % (seed, r['nodes'], r['longest'], ex or '-', verdict,
-                                                 time.time() - t0)
+            line = '%s\t%d\t%d\t%s\t%s\t%.0fs\tcut %d (cavity %d)' % (
+                seed, r['nodes'], r['longest'], ex or '-', verdict, time.time() - t0, r['deep'], r['deep_cav'])
             print(line, flush=True)
             f.write(line + '\n')
             f.flush()
