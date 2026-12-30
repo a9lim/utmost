@@ -1,0 +1,22 @@
+# #18 ---1LB_1RC0LB_0RB0LD_1LA1LD reflected (---1RB_1LC0RB_0LB0RD_1RA1RD), the wall machine's
+# excursions as macro rules (4x2-steppot.md §9). W the wall, E the blank end, X exit, H halt.
+# L: the left phase, standing for the hole (a 0 cell) with B about to read the cell left of it.
+# A, B, D: the machine's states, reading the cell to their right.
+1 L -> L 1
+0 0 L -> L 1 0
+1 0 L -> 0 1 1 A
+W L -> W X 0
+W 0 L -> W X 1 0
+A 0 -> H
+A E -> H
+A 1 -> 1 B
+B 1 -> 0 B
+0 B 0 -> L 1
+0 B E -> L 1 E
+1 B 0 -> 0 D 1
+1 B E -> 0 D 1 E
+W B 0 -> W X 1
+W B E -> W X 1 E
+D 1 -> 1 D
+D 0 -> 1 A
+D E -> 1 A E
