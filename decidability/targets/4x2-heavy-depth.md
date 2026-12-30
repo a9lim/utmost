@@ -95,3 +95,26 @@ excursion stays bounded".
 Consequences for §2 to §5: the seven crossing sequences of §2 were exact only to 13 cells.
 The suffix pattern `00100` from first-arrival analysis was a 12-cell artefact too: from 18 cells
 on there are dangerous left parts without it (`arrive.py`).
+
+**Longer scans.**
+- #29 stays at 13 from 22 to 31 cells.
+- #21 stays at 5 from 21 to 29 cells; the run to 32 cells is in §7 if it finished.
+
+**#7 is in the same position (coordinator's question).** The scan was `tmw.c`
+(`../docket4x2/depth/wallscan.c`) on the unreflected table `---0LB_1LB0LC_1LA0RD_1RD1RC`, with
+these settings:
+- every no-`000` word ending in 1, entered in `C` or `D` on cell 1 with the wall at cell 0;
+- the `D` glider (`D` on a blank with only blanks to its right) is detected exactly and left out.
+
+Results:
+- **Depth over the runs that halt or come back:** 1 to 9 cells, then 2 from 10 to 27, then
+  **3 from 28 to 30** (53.8M words at 30).
+- **The first counterexample:** `0011110011011011110011011111`, entered in `D`, reaches 3 cells
+  past the word's last 1. It then halts inside the word after 367 steps; Python confirms it.
+
+This refutes the depth-2 tail invariant that heavy5's route to `Wall000` used. It does not
+refute `Wall000`.
+
+**The Lean change.** `Depth` in `H21.lean` and `H29.lean` now asks for some bound per start,
+`∃ z, … ≤ z`, which is what `Depth.exc_of_depth` takes. The constant is gone and the docstrings
+say why. `decided_of_depth` keeps its name and shape.

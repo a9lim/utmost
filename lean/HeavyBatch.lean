@@ -16,9 +16,11 @@ their frontier, reduced with `Utmost.HeavyReturn` (`decidability/targets/4x2-ste
   right of the tape's end, on any word, halts or comes back (`H44.exc`, a counter with
   multipliers, §8.3-8.4), which `Heavy/Wall.lean` turns into `hret`.
 - #21, `---0LB_1RC0LD_1RB0RB_0LA1LB`, and #29, `---0LB_1RC0LD_0RB1RB_1LB0LA`: decided given
-  `Depth` (every excursion, on any word, keeps within 4 and 12 cells past the word), which is
-  open; the step potential on the frontier side turns that safety claim into the excursions'
-  return (`Heavy/Depth.lean`), and `Heavy/Wall.lean` does the rest (§9).
+  `Depth` (every excursion, on any word, stays left of some cell), which is open; the step
+  potential on the frontier side turns that bound into the excursions' return
+  (`Heavy/Depth.lean`), and `Heavy/Wall.lean` does the rest (§9). No constant distance past the
+  word bounds them: #21 goes 5 cells past a 21-cell word and #29 13 past a 22-cell one
+  (`decidability/targets/4x2-heavy-depth.md` §6).
 The modules are in the repository, under `Decidability/M4N2/Heavy/`.
 -/
 
