@@ -488,3 +488,33 @@ closed` returns an empty set for #44). No rank.
 Of the other 19 shape holes, the "every word" ones (#8, #11, #14, #40) have no constant depth
 either (overshoot over all words 4 → 5, 2 → 3, ... from 11 to 15 cells), so their wall lemmas
 need the same kind of arithmetic reading as #44's.
+
+### 8.5 Which other holes might go the way of #44 [ran, hand]
+
+**Excursions on every word, not just the region's** (TM, all words to 10 cells, every entry
+state, 20,000 steps or 60 cells past the word): only come back or halt on #18, #19, #21, #29,
+#33, #40, #42, #44, #62, #63 (#62 and #63 never halt); the other ten have runaway excursions
+(gliders, which need the closed set inside the wall lemma) on some words: #7 964 of 4,094, #8 494,
+#10 757, #11 85, #13 153, #14 260, #15 67, #22 505, #25 644, #26 128. On the ten, `Heavy/Wall.lean`
+applies as it stands once "every excursion halts or comes back" is proved; #21 and #29 have
+constant depth (heavy4), so a danger-machine closed set may do it mechanically.
+
+- **#40** (`1RB---_0RC1RC_1LD0RA_0LC0LD` reflected): from blank under one entry state the orbit is
+  unary, `(0001)^k`, `01(0001)^k`, `1(0001)^k`. The right sweep eats triples `0x1 → 1x0`
+  (`A` on a 1 halts), turns on `0x0`, and the left sweep's right turns realign the triples by
+  two cells, so tokens shift. Recursion: `E_A(1u)` halts, `E_A(0u) = Q1(E_B(u))`, `E_B(xu) =
+  Qx(E_C(u))`, `E_C(0u) = (D, 1u)`, `E_C(1u) = Q0(E_A(u))`, with `Q0` flipping the flag (`C`
+  writes 1, `D` 0) and `Q1(C, v) = Q0(E_A(v))`, `Q1(D, v) = (D, 0v)`: the nesting is `E_A(0u)`
+  through `E_B` back into `E_A` on its result, as #44's `f(1u)`. Not read further.
+- **#18, #19, #33** share the orbit from blank (`1, 01, 11, 101, 011, 111, 0101, ...`: Fibonacci
+  counts per length, the no-`00` words). On #18, in blocks `a = 1`, `b = 01`: `E_B` is a single
+  sweep (`E_B(bv) = (C, aav)`, `E_B(av)` flips the flag of `E_B(v)` and writes it), `E_A(bv)`
+  halts, `E_A(av) = A1(E_B(v))`, `E_D(av) = A1(E_D(v))`, `E_D(bv) = A1(A1(E_B(v)))`, `E_D(ε)`
+  halts, with `A1(B, w) = A0(E_B(w))`, `A1(C, w) = A0(E_D(w))`. On no-`00` words the results stay
+  no-`00` and grow by at most 1 (`B`) or 2 (`A`, `D`) cells (to 14 cells); on other words they
+  can grow more. A length measure almost works; the nested `E_D` call can see one cell more than
+  its caller. Those three need the region invariant, so they would go through heavy5's
+  `Utmost/WallReturn.lean` rather than `Wall.lean`.
+- **#63** (§8.2): never halts in an excursion on any word to 16 cells, so it needs no language
+  either, but its `E_D(111v) = 11·c·E_D(E_C(v))` composition grows words by up to 10 cells at
+  15; open.
