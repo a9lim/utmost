@@ -1139,8 +1139,21 @@ arrival states per engine; an arrival kills, leaves, or swaps the engine
 from a finite list, sending only right-moving debris; every object in its
 stream reaches it, vanishes, leaves right or settles into an engine that
 sends no left-mover. With Q1 and Q2 that gives finitely many port events
-per row, and Q stands. Open: `F4`'s port against the last clause, bound
-states made from junk, and a persistent left-sender (A2 in another form).
+per row, and Q stands. Since then ("Q, evening" in `rule110-finite.md`):
+`F4` dies in all 111 of its arrival states and is never rebuilt, so the
+last clause holds there, but in 10 of them the debris builds a converter
+that catches the next engine upstream, so the second clause becomes
+"leaves right for good or arrives upstream", a cascade that still ends
+at the front. A persistent left-sender at bounded distance from its
+converter is one engine with internal feedback (A2), which Q survives;
+only one moving away while signals still pass would refute Q, and no
+catalogued object can be either, since in a uniform stream a glider's
+state is finite and every orbit falls into the two approaching eaters.
+That leaves an uncatalogued stream-fed object as a search target. 25 of
+the 26 capped three-glider seeds finish under a memoised search (`H
+Ebar Bhat` is open), and the 15 B rules resist four more certificate
+forms; what blocks is an `F` between an `A` and a `C2`, which pair terms
+can't see.
 
 - **The halting event.** The event is `eventD`: a `D` glider reaching the
   ether's period-7 wall, seen as a row ending `0 1 1` whose next row's
