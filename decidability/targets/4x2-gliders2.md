@@ -365,3 +365,70 @@ So T20's streaks grow with the input, like T19's: no constant `B` works, and the
 "`B = 2` gives `3(n + 1)` excursions" has a false premise. The wakes that carry long streaks
 are runs of pairs (`1^p`) between small even gaps under the top `(1, 3, 4, 2j)`. What a proof
 needs is a quantity on wakes that returning excursions lower, not a count.
+
+### 13. The excursion as a recursion of counters [hand, ran]
+
+The R stack of T20's two-stack form is a stack of counters, and a run between two E visits is
+a recursion over them. At a turn with `R = (r, ρ)`, `r` is the active counter: an E step
+decrements it (`r ≥ 1`: the turn moves one cell right into its zeros) or, at `r = 0`, pops
+`(0, ρ_1)` and moves `ρ_1 + 1` into `L`; an O step pushes `2m` above it. Below the active
+counter nothing is ever decremented, so an entry below the top leaves `R` either as the active
+counter, exhausted, or as the second of a popped pair, transferred whole. Hence:
+
+```
+Sub(L, r):                      a turn with counter r on top, ρ below (untouched here)
+  for c = r, r-1, ..., 0:       the turn is at x0 + (r - c)
+    halt or left: the fate
+    O step: res = Sub(L', 2m)   a child with counter 2m, 2m + 1 cells to the left
+            res = α: return β   the child ran out, so this counter is transferred (pop (0, r))
+            res = β: next c     the child was cut short, and this counter counts down
+    E step: next c
+  return α                      this counter ran out; the caller's next one is transferred
+```
+
+`L` is threaded through: an E iteration rewrites `L`'s top as §8 says, and each `β` return
+puts `r + 1` on `L` under the final `1`. A call completes (`α`) iff none of its children
+completes, and is cut (`β`) iff one does. Inside an excursion the stack height is at most the
+width, which is fixed, so every call ends: that is §9's "each excursion is finite" again. At
+the top, from E1 (`R = ()`), the first O step starts `Sub(·, 2m)`: it is cut (`β`) when a
+child completes, which is the next E1, with `L = (1, 2m + 1, …)`; its last iteration (`c = 0`)
+is the E0 visit; if it completes the run ends in the glider. From the second E1 on, the top
+call is `Sub(·, 2)` almost always, since `(1, 2m + 1, …)` at E1 pushes 2: the E1 visits of a
+run are mostly `(1, 3, Z)`, `(1, 3, 4, …)` most of all.
+
+So `MacroE0`/`MacroE1` say: the top-level loop "E1, then `Sub(·, 2)`, cut by a completing
+child, then E1" runs finitely often. What would bound it is a quantity on `Z` that each cut
+lowers. Bottom-first lexicographic order on `L` (gap entries read from the far end, a larger
+entry counting as smaller) does fall at every excursion, since the read prefix is rewritten
+and the entry under it bumped, but it isn't well founded once entries can grow without bound,
+and the wall cycler `(1, 4, g) → (1, 4, g + 1)` is exactly such a chain.
+
+### 14. What an infinite run would have to look like [hand]
+
+Cells freeze from the left in any run (§4), so in an infinite one let `q` be the deepest gap
+entry bumped infinitely often: everything under it is eventually fixed, `q` grows without
+bound, and every bump of `q` is an excursion that reads the whole block `F` above it. Between
+bumps the excursions stay inside `F`. A bump by `δ` narrows `F` by `δ - [the excursion ends at
+E1]`; an E1 inside `F` widens it by one. If `F`'s width is bounded along the bumps, some `F`
+repeats and the run is a translated cycler of the macro system; if not, the streaks inside `F`
+grow without bound. So `MacroE0`/`MacroE1` come down to (A) the wall cycler is the only
+translated cycler of the macro system and (B) no wake carries ever longer streaks inside a
+block that keeps being re-read. Neither is proved.
+
+- (A) on data [ran]: `gl4/tcyc.py`, 20,000 random fronts of 10 to 80 cells (E1 and E0
+  starts, the rest a symbolic sentinel that may be bumped but not read): none returns to an
+  E visit with the same block above a bumped sentinel; 9,063 end in the glider, 7,151 in the
+  wall cycler, 3,786 read the sentinel. `dfs.py` to 28 cells would have looped on any
+  translated cycler that fits, and didn't.
+- (B) is where §12's streaks live: they grow (3 at 136 cells, 4 at 84) but each ends.
+
+### 15. The E-visit count grows slowly [ran]
+
+Most E visits in a run, T20: 7 by exhaustion at 24 and 28 cells; 9 by beam search
+(`gl4/beam.py`, gaps to 16) from `E1 | 7 12 9 6 6 4` (50 cells); a beam with gaps to 40 found
+no more than 8. T19 (`gl4/beam_t19.py`, gaps to 30): at most 5 visits after the start (59
+cells), within the 6 the exhaustive search sees to 28. With the in-wake streaks unbounded but
+the visit count barely moving, the counts look like a slowly growing function of the input
+(gaps and pair runs matter through their residues mod 2 and 4: over `(1, 3, 4, 2j, 1^p, 2,
+1^11, 2)` the number of visits before new input is periodic in `j` and `p` mod 4 except at a
+few resonant pairs, 3 at `(8, 10)` and 5 at `(12, 10)`).
