@@ -317,3 +317,39 @@ not for every word a run writes. Candidates with the smallest closures: #63, #54
 within 4 cells, 206 words). The long-tier holes, where most passes stay right of `P` (#38,
 #53–#56, #65), would need (2) for some `P` far behind the frontier, if at all. Nothing
 Collatz-like beyond the fuelled `3/2` rules already in `4x2-open.md`.
+
+### 7.7 #63: one region lemma from decided, with no rank [ran, lean, open]
+
+#63 `1LA1LB_0LC---_1LA0RD_0RC1RC` (long tier, `C:.*[0]` frontier). Unlike the other holes
+of §7.3 its region right of `P` has a regular invariant that does not care what feeds it:
+
+- **The lemma [ran].** Over every word `w` of `(1|011)*` up to 18 cells, an excursion entered at
+  cell 1 in `C` or in `D` (the only states a right move enters) always comes back to cell 0, never
+  halts, and leaves a word of `(1|011)*`: all 3,744 cases. The blank word is in the language, so
+  by induction over excursions the region right of the tape's right end `P` always holds a word
+  of `(1|011)*` and every excursion returns, from every configuration whatever its tape: `hret`
+  with `P` the tape's end.
+- **The excursion in macro steps [hand].** `D` steps right keeping its cell, so the excursion
+  is a cursor `C` at `x`: on a 1, erase it and hop to `x + 2`; on a 0, write 1 and let `A` turn
+  the 0s left of `x` into 1s up to the first 1, at `k`; then `B` at `k - 1` halts on a 1 and on a
+  0 sends `C` to `k - 2`. It exits at cell 0 in `A` (no 1 left of `x`), `B` (`k = 1`) or `C`
+  (`k = 2`). The hops read every other cell, so parity and the `011` blocks interact: `C` on
+  `1^a` exits with `111`, `011`, `011 1 1`, `111 011`, `1^6 011`, `011 1 1 011`, … for
+  `a = 1 … 6`. A proof by hand needs the invariant inside an excursion; not done.
+- **Everything else is in Lean** (`lean/Decidability/M4N2/Heavy/H63.lean`, in `HeavyBatch`):
+  the closed set from `utmost closed` (6 × 5 classes, holding `A:[0].*`), `LowCell.Cond`, the
+  walkers (`A` is closed on a blank with nothing to its left, `B` gets there in two steps and
+  `C` in one), and `decided_of_returns : (∀ q t, Returns q t) → MachineDecidedBy machine …`
+  through `machineDecidedBy_of_reaches`, no rank at all; `code_eq : machine.code =
+  3938729981`, `decided_code_of_returns` for `TM.ofCode 4 2 3938729981`. Axioms `[propext,
+  Quot.sound]`; `lake build HeavyBatch` 23 jobs. `Returns q t` is `hret` of
+  `reaches_left_walk` for `(q, t)`, head on cell 0, `P` the right end.
+- **Simulation agrees [ran]:** 12,000 random configurations (random state, head and tape of 8 to
+  64 cells, up to 2·10^6 steps) all halt (7,616) or reach `A:[0].*` (4,384), the slowest at
+  35,091 steps (64 cells).
+
+What turns this into a closed hole: the lemma for every word (the induction), then a zipper or
+`PConf` bridge from "every excursion from a `(1|011)*` region returns with one" to `Returns`
+(the region is frozen while the head is at `≤ P`, `LowCell.frame_from`; an excursion begins
+with a right move from `P` and ends at the first return, so by strong induction on time the
+region at each return is in the language). The bridge is bookkeeping; the lemma is the content.
