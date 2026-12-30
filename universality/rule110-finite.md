@@ -903,6 +903,13 @@ come.
   (depth about 200, likely 20–40 minutes and 20+ GB) or a time-ordered
   search, which would cut the any-order explosion at its source. 25 of 26
   are complete; the cavity finishes at every placement.
+  A longer run (2026-12-29 evening, with a9's OK) didn't settle it
+  either: `memo.py 15000000 260 … 'H Ebar Bhat' -- base.pkl comp1.pkl`
+  grew at a steady ~1 GB of resident memory a minute, with no sign of
+  levelling off, and was stopped by its watchdog at 70 GB after 72
+  minutes, before the node cap and before reporting (`memo.py` prints
+  only at a seed's end). So the any-order DAG is too big to walk here,
+  and the time-ordered search is the way to settle this seed.
 - **The 15 `B` rules: four more certificate forms, none bounds them [ran,
   dead].** All on the marked T2 + `Bbar_w10n19` (1,500 rules, base, fam,
   comp1 and compfam catalogues).
