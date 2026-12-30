@@ -79,9 +79,48 @@ each length without counting steps (neon's version inducts on the derivation).
 A and B go together by strong induction on length (B at `|S| + 6 = N` uses A below `N`; A uses B
 below). Checked (`chk18.py`): A's claims on every word starting with 1 to 19 cells (58,879
 returning calls) and B for every `S` to 15 cells. `E_A(1v) = G(inc v)` and `E_D(0v) = G(E_A v)`
-then end too. In Lean: `lean/Decidability/M4N2/Heavy/H18.lean`.
+then end too.
+
+**In Lean** [proved, built]: `lean/Decidability/M4N2/Heavy/H18.lean`, `H18.decided :
+MachineDecidedBy (TM.ofCode 4 2 262871386) H18.decider` in `HeavyBatch`, axioms `propext`,
+`Quot.sound`; row in `../data/4x2-heavy-proved.tsv`. Two things the formalization changed:
+
+- A's clause for a blank `x1` is `|r| ≤ |w|`, or `|r| = |w| + 1` with `w = 1^k 011` (case 1 with
+  `x2` blank). The weaker `|r| ≤ |w| + 1` misses a case of B: `E_D(11 S0) = 0 1^{2q+4}` with
+  `S0 = 1^{2q-1} 011` gives `T = 1 (10)^q 1`, as long as `S0`. The measure still falls there
+  (rank 3 to rank 1), but only the stronger clause says so.
+- B runs over `S = Hh^i ++ S0` with `S0.take 9 ≠ Hh`, by induction on a bound for
+  `4|S0| + rank S0`, rank 1 / 2 / 3 for a lead of 2 / even ≥ 4 / otherwise. One lemma
+  (`outc`) reads `E_D(10101 W)` off the chain on `11 W`: bad (it, or `0111011110 S1` with
+  `K ++ S1` halting), or `1011110 T` with `T` shorter than `W`, or as long with a lower rank or
+  starting with `Hh`. Exact-list check of both (`../docket4x2/fib/exact18.py`): every word to 20 cells.
+  Python's `trim` hides the first point, since lengths in Lean count trailing blanks.
 
 Neon also notes a Fibonacci conservation law: with cell weights `F_{p+1}` and head terms
 `h_B(p) = w_{p+1}`, `h_C = w_p`, `h_A = w_{p+2}`, `h_D = 2 w_{p-1}`, five of the seven
 transitions keep `V + h` fixed and only `D0`, `D1` add value. Halting excursions can still run
 far past the word (a 66-cell word reaching 9 cells past it).
+
+## 3. #19 and #33: not by #18's argument [neon, checked]
+
+Neon's second consult (thread `fib18`, 2026-12-29), its witnesses spot-checked here on `rec.py`
+and `h19.py` (#19's `z46` returns at 51 cells from 46, the stated output; #33's
+`EA(w43)` is 52 cells from 43, as stated; #33's pump `EA(P_A U) = Q_A U`,
+`EA(P_B U) = Q_B U` holds on five suffixes):
+
+- **#19**: `H(1^{2m} 0 1 v) = 0 1 H(1 1 (01)^{m-1} H(inc v))` is a nested recursion, and the
+  outer argument is longer than `z` on returning calls (`+1` at 41 and 46 cells) and halting
+  ones (`+3`). Growth `|H z| - |z|` reaches 5 by 46 cells. No `00`-free prefix of 13 cells or
+  fewer kills every word, and linear `k`-gram measures fail on long words. Lemma 0 carries over
+  (`H((10)^j 1)` halts). Neon's guess, unverified: an induction over `H` unrolled twice, tracking
+  `(01)^p` prefixes, rather than raw length.
+- **#33**: everything breaks at once. Growth reaches 9 (43 cells), a returning call two levels
+  down is longer than the word, and steps grow at least quadratically (7,266 steps on a 59-cell
+  word). An exact period-2 pump inside `G^m` adds `11` every two `G`s
+  (`G^{2t}(1 Q_B U) = 1 Q_B 1^{2t} U`), so the chain does not collapse the way #18's does.
+- Both keep a strict step potential with ratio 1/3 on bounded tapes (no cycling), and a
+  Fibonacci conservation law (#19: only `D0` adds value, `D1` removes; #33: `B0`, `B1` add).
+  On #19 `H` is no simple function of the lazy-Fibonacci value: returns are sparse (19 of the 70
+  smallest words starting with 1), and both grow and add value. Nothing seen looks
+  Collatz-like: the pumps and conveyors are exact block identities, not an arithmetic map with
+  mixing.
