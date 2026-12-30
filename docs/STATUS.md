@@ -192,7 +192,7 @@ finite tape. It rests on `propext` and `Quot.sound`.
     [`4x2-enumeration.md`](../decidability/targets/4x2-enumeration.md)).
   - `M4N2Class` states the class theorem outright once no hole is left.
 
-### Holes closed since the last fold-in: 219 of 282
+### Holes closed since the last fold-in: 221 of 282
 
 Each batch is an emitted library, gitignored under `lean/Generated/`, and
 checked on the Mac by `lake build <Batch>`. Every `_decided` theorem in it
@@ -226,8 +226,9 @@ rests on `propext` and `Quot.sound`. Its machines are listed in
 | `Few2Batch` | 0 | #15 and #16 reduced to their frontiers' maps (`decided_of_frontier`, `decided_of_frontiers`) | [`4x2-few2.md`](../decidability/targets/4x2-few2.md) |
 | `GlidersBatch` | 0 | T20 and T19 reduced to lemmas on bit lists (`MacroE0`, `MacroE1`; `MacroE`) | [`4x2-gliders2.md`](../decidability/targets/4x2-gliders2.md) |
 | `BlocksBatch` | 4 | T26, T25, T16 and T3, by exact bounce maps on gaps and measures that fall per bounce (T3 by nested structural inductions over its run model) | [`4x2-block-bouncers.md`](../decidability/targets/4x2-block-bouncers.md) |
-| `GrowingBatch` | 1 | #39 of the growing tier, over a 12-level exempt rank, by its visit map in closed form and `2·len + bonus(first token)` | [`4x2-growing-tier.md`](../decidability/targets/4x2-growing-tier.md) |
+| `GrowingBatch` | 2 | #39 of the growing tier, over a 12-level exempt rank, by its visit map in closed form and `2·len + bonus(first token)`; #24 by an ordinary 12-level rank over a closed set found from a mid-run start (`utmost rank --closed-search`) | [`4x2-growing-tier.md`](../decidability/targets/4x2-growing-tier.md) |
 | `ZigzagsBatch` | 3 | T23, T22 and T13, over a stopping set given as a predicate, by a falling measure per stage of each phase (T13 by a lexicographic `(Φ, σ)` per cycle of its wall model) | [`4x2-zigzags.md`](../decidability/targets/4x2-zigzags.md) |
+| `HeavyBatch` | 1 | #44, with no rank, by `Utmost/HeavyReturn.lean` over a closed set of one class and a wall lemma (its excursions are a mixed-radix counter); #63 and #7 reduced to their wall lemmas | [`4x2-steppot.md`](../decidability/targets/4x2-steppot.md) |
 | `Bouncers2Batch` | 1 | The sibling: a bounce as a two-outcome recursion, and a measure from two lemmas on it | [`4x2-bouncers4.md`](../decidability/targets/4x2-bouncers4.md) |
 | `FewBatch` | 2 | #9, a binary number that falls (a potential that drops at every step, with the frontier exempt); #4, one 1 cleared per visit | [`4x2-few.md`](../decidability/targets/4x2-few.md) |
 | `Narrow2Batch` | 1 | #37: an exempt rank over run-length sides, and by hand the two-run visits as base-3 arithmetic | [`4x2-growing.md`](../decidability/targets/4x2-growing.md) |
@@ -237,20 +238,20 @@ rests on `propext` and `Quot.sound`. Its machines are listed in
 | `BinCounterBatch` | 1 | The N binary counter: a rank with blanks exempt, then by hand a glider cycle and an abstract machine on five parts whose lex measure falls each step | [`4x2-bincounter.md`](../decidability/targets/4x2-bincounter.md) |
 | jobe | 3 | The restored search; certificates in `~/scratch/utmost-old/oldrank-certs.txt` | [`4x2-neither.md`](../decidability/targets/4x2-neither.md) |
 
-The batches overlap: the 243 rows of the batch TSVs cover 216 distinct
-holes, and the three from jobe make 219. The fold-in on jobe waits for the
+The batches overlap: the 245 rows of the batch TSVs cover 218 distinct
+holes, and the three from jobe make 221. The fold-in on jobe waits for the
 next free stretch there.
 
-### The 63 left (`data/4x2-holes-left.tsv`)
+### The 61 left (`data/4x2-holes-left.tsv`)
 
-By group (`4x2-holes-groups.tsv`) they are N 11, AT 35, A 10 and T 7.
+By group (`4x2-holes-groups.tsv`) they are N 11, AT 34, A 10 and T 6.
 
 - **Only the frontier** ([`4x2-aside2.md`](../decidability/targets/4x2-aside2.md),
   [`4x2-flat.md`](../decidability/targets/4x2-flat.md)).
-  - On 47 holes, a rank goes through over a closed set once the
+  - On 45 holes, a rank goes through over a closed set once the
     configurations at one or both ends of the tape are exempt
-    (`machineDecidedBy_of_rank_exempt`). That is 34 of the 45 A and AT
-    holes and 13 of the 18 N and T holes. Per machine: `4x2-aside-exempt.tsv`,
+    (`machineDecidedBy_of_rank_exempt`). That is 33 of the 44 A and AT
+    holes and 12 of the 17 N and T holes. Per machine: `4x2-aside-exempt.tsv`,
     `4x2-nt-exempt.tsv` and
     `4x2-noclosed-exempt.tsv`, with four changes from the triage, glider and
     nested lanes: M3 joins with its `00` walls exempt, M6 and M7 leave (their
@@ -355,8 +356,17 @@ By group (`4x2-holes-groups.tsv`) they are N 11, AT 35, A 10 and T 7.
     finishes, and it reduces to two lemmas about finished calls (a call
     that returns in `C` after growing the frontier once doesn't grow it
     on relaunch, and its relaunch's first inner call doesn't either,
-    except at the glider), both true on every input to 16 cells; proving
-    them needs the parity of the runs of 1s the wave rebuilds. #1 and #5 return at most 4 times at 20–80 cells. #1 ranks (59
+    except at the glider), both true on every input to 16 cells. Both
+    are false (claimN2 lane): `G(111100110000110000111)` (21 cells)
+    returns in `B` having grown the frontier twice, and a 58-cell word
+    grows it three times (2,967 steps), so no constant growth bound is in
+    sight and exhaustive checks to ~24 cells aren't evidence here. `G` is
+    a stack machine (frames `0` and `10`; a particle and a three-state
+    wave, both parity scanners), and an order on stacks read from the
+    bottom falls at every step, so *any* bound on total growth in terms
+    of the input proves Claim N. The remaining candidate is a floor lemma
+    (the lowest stack height strictly falls between growths), weakly
+    supported. #1 and #5 return at most 4 times at 20–80 cells. #1 ranks (59
     levels, 4.9 s) with only five visit classes exempt,
     `B:[0]011(01101010|01101101|1010101|10110101|10110110).*`; two enter
     the closed set at once, one maps to another in 74 steps without
@@ -644,7 +654,16 @@ By group (`4x2-holes-groups.tsv`) they are N 11, AT 35, A 10 and T 7.
   true on all 3,744 cases to 18 cells). On 20 holes a regular invariant
   by forbidden 3-cell patterns is closed under frontier-side excursions
   for every word to 16 cells (`4x2-heavy-region.tsv`, `4x2-steppot.md`
-  §7), so each is one wall lemma from closing with no rank.
+  §7), so each is one wall lemma from closing with no rank. #44 is
+  closed that way (`Heavy/H44.lean`, no rank, closed set `A` on blank
+  with a blank left half): its `C` excursion reads tokens (`01` halts,
+  `000` → `001`, `001` recurses), a run of `k` ones runs the word behind
+  it 2^⌊k/2⌋ times, so a word is a mixed-radix counter and excursions
+  return by induction on length. Overshoot grows on all 20, so no
+  constant depth bound or finite abstraction proves the others; ten of
+  them (#7, #8, #10, #11, #13, #14, #15, #22, #25, #26) have runaway
+  gliders inside excursions on some words. #40 is nearest #44's shape;
+  #18, #19, #33 count in Fibonacci numeration over words with no `00`.
 - **Tooling toward `hE`**
   ([`4x2-termination.md`](../decidability/targets/4x2-termination.md),
   [`4x2-macro.md`](../decidability/targets/4x2-macro.md)). Hand proofs
@@ -696,8 +715,14 @@ By group (`4x2-holes-groups.tsv`) they are N 11, AT 35, A 10 and T 7.
   remaining word by at least 3. So `hE` follows from one claim (I'):
   after a `d = 0` visit the next stretch stays at or right of the new
   block end minus 5. It held on 45,000 random chains to 100 cells, but
-  sparseness of what that visit leaves isn't enough to prove it; it needs
-  the three nested excursions that produce it. Abstractions that turn the
+  sparseness of what that visit leaves isn't enough to prove it. (I')
+  turned out false (a stretch dips to `t − 9`) and unneeded: #24 is
+  closed in `GrowingBatch` by an ordinary 12-level rank over evtc's set
+  joined with a non-halting closed set found from a start two steps
+  after a `d = 0` visit. That set holds every blank-left configuration
+  except A on a 1, so visits never halt (`utmost rank --closed-search
+  CONFIG:K`, new). The same move, tried from mid-run and exempt-pattern
+  starts on all 63 holes then open, ranked only #24. Abstractions that turn the
   cells pushed onto a tail into plain counts have pumping cycles, so no
   measure of any shape exists on them; the macro lane is keeping that
   context.
@@ -774,7 +799,14 @@ By group (`4x2-holes-groups.tsv`) they are N 11, AT 35, A 10 and T 7.
      and no bounded count for `Descent.lean` exists over the side
      automata tried (the exempt transitions sit in one strongly connected
      block), so what's left is the period lemma by hand or a level that
-     knows mid-pass where the new top lands.
+     knows mid-pass where the new top lands. The counters8 lane gave an
+     exact gap model (a two-phase walk over the 1s) and counted crossings
+     outside the closed set exhaustively: at most 2 over 50.3M starts in
+     `[0, 23)`, and at most 2 more after any E-configuration (15.7M
+     shapes); a climber crossing followed by a wall-started one is the
+     only way to get the second. So a fixed-level certificate works if
+     "at most two more" is a theorem, which it isn't yet; otherwise hE
+     needs a `T13`-sized hand proof.
   5. Seven crawlers whose leftovers sit at one right-end word (T1, T4, T5,
      T8, T17, T18, T27) ([`4x2-crawlers.md`](../decidability/targets/4x2-crawlers.md)).
      All are bouncers whose passes crawl, rewriting the tape between a
@@ -1117,8 +1149,21 @@ arrival states per engine; an arrival kills, leaves, or swaps the engine
 from a finite list, sending only right-moving debris; every object in its
 stream reaches it, vanishes, leaves right or settles into an engine that
 sends no left-mover. With Q1 and Q2 that gives finitely many port events
-per row, and Q stands. Open: `F4`'s port against the last clause, bound
-states made from junk, and a persistent left-sender (A2 in another form).
+per row, and Q stands. Since then ("Q, evening" in `rule110-finite.md`):
+`F4` dies in all 111 of its arrival states and is never rebuilt, so the
+last clause holds there, but in 10 of them the debris builds a converter
+that catches the next engine upstream, so the second clause becomes
+"leaves right for good or arrives upstream", a cascade that still ends
+at the front. A persistent left-sender at bounded distance from its
+converter is one engine with internal feedback (A2), which Q survives;
+only one moving away while signals still pass would refute Q, and no
+catalogued object can be either, since in a uniform stream a glider's
+state is finite and every orbit falls into the two approaching eaters.
+That leaves an uncatalogued stream-fed object as a search target. 25 of
+the 26 capped three-glider seeds finish under a memoised search (`H
+Ebar Bhat` is open), and the 15 B rules resist four more certificate
+forms; what blocks is an `F` between an `A` and a `C2`, which pair terms
+can't see.
 
 - **The halting event.** The event is `eventD`: a `D` glider reaching the
   ether's period-7 wall, seen as a row ending `0 1 1` whose next row's

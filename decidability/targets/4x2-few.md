@@ -1265,3 +1265,159 @@ Without relaunches, the `B`-growth outputs are exactly `X 1101` with `X` in
 - from `C`: `post0` goes to `B` with `1`.
 
 Relaunches add the outputs whose end was bounced after the growth, such as `...111011`.
+
+## claimN2 lane (2026-12-29): K and K', then #12 in Lean
+
+Scratch scripts go to `../docket4x2/claimN2/`. Starting from the claimN lane's recursion `G`.
+
+**A restatement used below [hand].** `comb(C, 1w') = post0(G(w')) = G(0w')`, so for the
+outer call `G(11u)` a `C` return of `G(u)` with output `1w'` turns the call into `G(0w')`
+at the same cell: the word `11u` is rewritten to `0w'`, of length `|11u| + g`.
+
+### L1 and K' are false; the growth bound to aim for is two [ran]
+
+The claimN lane's checks stopped at 14-16 cells. `am.c` (an abstract stack machine for `G`,
+below, enumerating every `v` by length) finds the first return that grows twice at 21 cells:
+`G(111100110000110000111) = (B, 1100100100100100100111011)`, growth 2, confirmed on the
+machine itself by `claimN/gcn.py` (return in `B`, frontier 22 -> 24, 383 steps). So L1 fails,
+hence K' fails somewhere inside that run, and the strong induction of the section above does
+not go through as stated. What does hold on everything run:
+
+- every `v` to 24 cells (2^23 words each length): total growth at most 2, never 3;
+- returns grow at most twice (1 at 21 cells, 3 at 22, 15 at 23, 34 at 24);
+- from the configuration right after any growth, with an arbitrary stack below (all stacks to
+  20 frames, `fromZ.py`), at most one further growth.
+
+The last line is the statement to prove (**G2** below): it gives total growth at most 2 for
+every run, so positions stay below `F_0 + 2`, and the run then terminates by a lexicographic
+measure on the stack (below), with no K, K' or L1.
+
+**The abstract machine [hand, ran].** The tape from `y` is a stack of frames `a = 0` (a
+`post0` frame) and `b = 10` (a `comb` frame), then either the particle `11` and an input
+word `x`, or a wave in state `A`/`B`/`C` and an output word `w`. Particle: `x = 0x'` pushes
+`a`; `x = 11x'` pushes `b`; `x = 10x'` bounces into `(B, 1101x')`; `x = 1` grows into
+`(B, 1101)`; `x = ε` and `x = 1101` are the two cuts. Wave, popping the top frame: on `a`,
+`A -> B` writing `0`, `B -> C` writing `1`, `C -> B` writing `1`; on `b`, `A -> B` writing
+`11`, `B -> A` writing `01`, and `C` relaunches: the frame becomes `a` and the particle reads
+`w[1:]`. On an empty stack the wave returns. `am.py` matches `rec.py`'s `G` (state, output and
+growth) on every `v` to 14 cells. From `B` the wave eats frame pairs from the top: `aa -> 11`,
+`ab -> 001`, `bb -> 1101` (back in `B`), and `ba` relaunches, turning `ba` into `a` with the
+particle reading the output so far.
+
+**Termination from a growth bound [hand].** Order configurations by the stack word with a
+marker on top, letters ordered `wave < a < b < particle`, compared lexicographically from the
+bottom. A push replaces the particle marker by a frame (falls), a pop replaces a frame by the
+wave marker (falls), a bounce or growth turns the particle marker into the wave marker
+(falls), and a relaunch turns the top `ba` into `a` (falls at the `b`). The stack never holds
+more than `L` cells, `L` the tape length from `y`, so with `L` bounded the order is
+well-founded (a number below `4^(L+1)`).
+
+### Both halves of the machine are parity scanners [hand, ran]
+
+Read in runs, the particle and the wave each do one simple thing.
+
+- **The particle bounces at the first odd run of 1s of its input.** It reads a `0` as `a` and
+  a pair `11` as `b`, so it passes a run of 1s of even length whole (it always enters a run
+  aligned: after a `0`, or at the start of its input) and bounces at the last 1 of the first
+  odd run, the `1 0` there becoming `0 1`. If every run but the last is even it reaches the
+  end: the last run even is the right-runner, odd is growth, and the last runs `2^+, 0, 1`
+  entered at the `11 0 1` are the glider cut. Hence **growth happens exactly when some
+  particle's input has all its runs of 1s even except the last, which is odd** (and the
+  ending is not `1^even 0 1`).
+- **The `B` wave passes a stack segment exactly when its two counts agree mod 2.** Write the
+  stack from the top as segments `0^z (10)^h` (a run of `z` frames `a`, then `h` frames `b`
+  above it). From `B` the wave eats `(10)^h` in pairs and then the `0`s in pairs; it comes
+  out of the segment in `B` iff `z ≡ h (mod 2)`, writing `(11)^⌊z/2⌋ [001 if h odd]
+  (1101)^⌊h/2⌋`, and otherwise relaunches at the segment's bottom `0` against the `b` below it
+  (or returns in `C`/`A` at the stack bottom).
+- **The relaunched particle re-reading those outputs** passes a segment `(z even, h = 0)`
+  (pushing `b^(z/2)`), turns from aligned to offset on one segment with `h ∈ {1, 2}`, and
+  bounces at the next segment with `h ≥ 1` (or at the first with `h ≥ 3`). In blocks:
+  aligned `11 -> b`, `001 -> aa` then offset, `1101 -> ba` then offset; offset `11 -> b`,
+  `001 ->` bounce, `1101 -> b` then bounce.
+
+**The end region after a growth [hand, ran].** The tape ends `1101 1^j` (`j = 0` right after
+the growth). A particle reaching it aligned passes: `j = 0` is the glider, `j` odd the
+right-runner, `j` even `>= 2` a growth. One reaching it offset bounces there and `j` grows by
+one. So a further growth needs two offset arrivals and then an aligned one, each by a
+particle whose whole input before the end region has even runs of 1s ("long passes").
+A family where `j` climbs without bound and nothing grows: from `Z = bbbbaaaab` the end
+region `001 1101 1^j` is met aligned at the `00` again and again, each time offset at the
+`1101` (`viz.py`).
+
+**Crawlers [hand, ran].** `(…a, particle, 1101 0 Y) -> (…aa, particle, 1101 Y)` in one
+bounce and one relaunch: a `1101` head eats the 0s ahead of it one cell at a time. The glider
+is a crawler at the end of the tape. Both second growths traced (`Z = bbbaabaa`,
+`bbaabaaaabaaaab`) are a crawler meeting `1101 · 1^(odd) 0 1^k` with `k` odd: the head's last
+1 joins the odd run into an even one, and the particle passes to the end.
+
+### G2 is false too: three growths at 58 cells [ran]
+
+The second growth is made by **context-free gadgets**: stacks `X` such that the run from
+`(Y X, B, 1101)` reaches its next growth without ever popping into `Y`, so `Y` is arbitrary
+(`gadget.c`: 498 distinct tops to 20 frames). At that growth the top is mostly
+`(ab)^r ba b^m`. From `(Y (ab)^r ba b^m, B, 1101)` the run is forced for a while:
+
+- `m` odd and `r >= 2`: the right-runner (`m = 3 mod 4`) or the glider (`m = 1 mod 4`) for
+  every `Y`, no growth (`testtop.c`, every `Y` to 16 frames; at `r = 1` some `Y` return, at
+  `r = 0` some grow);
+- `m` even: it reaches `(Y, B, (001)^(r+2) 1101 1 (1101)^(m/2 - 1))` [hand, checked]: the
+  wave eats `b^m` into `(1101)^(m/2)`, relaunches at `ba`, the particle bounces at the second
+  `1101`, and the wave eats `(ab)^(r+2)` into `(001)^(r+2)`.
+
+So everything rests on how the "barrier" `(001)^s` before the end erodes under an arbitrary
+`Y`, and it is not monotone in `s` (`barrier2.c`, every `Y` to 21 frames, end `11011`): growth
+from some `Y` at `s = 5` (2,989 of them) and `s = 7` (2), none at `s = 6`. The gadget
+`X = bbabbaaaabaaaab` (bottom to top) leaves `(ab)^5 ba bb`, i.e. `s = 7`, and with
+`Y = bbbbbbabbbbbbbaabbaaa` below it the run from `(Y X, B, 1101)` grows twice more.
+
+On the machine (`claimN/gcn.py`): `v` = the 58 cells
+`1111111111110111111111111110011110001111011110000110000111` (the particle pushes `Y X` and
+grows), the run from `E(0)` over `1 1 v` returns in `C` after 2,967 steps with the frontier
+59 -> 62. **Total growth 3**, past the "at most two" that held on every `v` to 24 cells and
+every stack to 24 frames: the exhaustive checks were simply too short for a 36-frame stack.
+
+What this means for Claim N: any bound on total growth in terms of the input still closes it
+by the lexicographic measure, but no constant bound does, as far as anything seen says. The
+open question becomes whether gadgets chain (each growth consuming fresh stack below, so that
+growth is bounded by something like `|v| / c`), or whether some run grows without bound.
+
+### What is left of the growth bound [hand, ran, open]
+
+**A bound that would still do, the floor lemma [hand].** In a run, let `h_i` be the lowest
+stack height between growth `i` and growth `i + 1` (`i >= 1`, counting from the first growth
+of `G(v)`). Below `h_i` nothing is touched in that stretch, so the stack at growth `i + 1` is
+`S_i[:h_i] U` with `U` built entirely in the stretch. *Floor lemma*: if a stretch pops all the
+way down to its floor and ends in a growth, the next stretch goes below that floor before it
+can grow again; that is, `h_(i+1) < h_i` whenever stretch `i + 1` ends in a growth. Then the
+number of growths is at most `h_1 + 2 <= |S_1| + 2`, and the lexicographic measure finishes
+termination. It holds on everything run (`floor.c`: every stack to 22 frames, 400,000 random
+stacks of 60 and 300 frames, and the 36-frame stack above, `h = 21, 0`), **but that is weak
+evidence**: runs with two further growths are so rare that the random runs contain none and the
+exhaustive ones none below 36 frames.
+
+Two reasons to doubt it. At a floor the last pop is a `C` relaunch, after which the stretch is
+exactly `G(x)` on the relaunched word `x`, with the floor as `G`'s empty stack. So the floor
+lemma says such a `G(x)` grows once and then returns: L1 restricted to the `x` that arise there,
+whose ends have the post-growth shape `1^J 0 1^k` (`J >= 2`). The 21-cell L1 counterexample
+ends `00111`, which is not of that shape, so it does not refute the lemma, but nothing rules out
+another one that is.
+
+**No context-free chains [ran].** `chain.c`: for every stack `T` to 22 frames, if
+`(? T, B, 1101)` grows without touching `?`, the next stretch from its result touches `?` before
+growing (no chain of two). The searches for a fourth growth find nothing. Below the 36-frame
+example's return (`(?, C, w)`, `|w| = 63`) there are no growths with up to 24 unknown frames
+(`lazyc.c`, 2^24 branches, all still descending at the depth cap). Nothing seen grows four
+times, and nothing seen runs forever; every run tested returns or reaches the two cuts.
+
+**A closed regular set for the leveled AM [ran, dead at these sizes].** `ctl/ctl.py` has CTL
+over (stack, control with a level bit, right word). The left automaton is the top `K_L` frames;
+the right is the first `K_R` cells, the last `T` runs of the word (lengths exact to a cap, then
+mod 2) and exact words to 4 cells. At `(4,4,3,3)` and `(8,6,4,4)` it reaches a level-1 growth.
+The failure is structural. What forbids a third growth is in the stack:
+- the shape `(ab)^r ba b^m` at a growth, with `m` unbounded;
+- `r` large enough when `m` is even;
+- for `s = 7`, the arrangement of the stack below the barrier.
+
+A window keeps none of these, and given G2's failure there is no fixed growth level to separate
+anyway.

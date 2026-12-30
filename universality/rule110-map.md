@@ -121,7 +121,9 @@ Where a mark cites a lane, the status is that lane's.
     first port found and is worked by the signal reflectors send back, and
     the impossibility side, Q1 past T2: the `C3` cavity settles and a
     marked potential handles it, leaving 15 `Bbar_w10n19` rules that no
-    order-2 potential bounds.
+    certificate tried bounds (order 2, adjacency terms, matrix
+    interpretations, the messenger eliminated). What blocks is an `F`
+    walling `A`s off from a `C2`, which needs an order-3 term or a sweep.
 - **How sure.**
   - Firm that no construction exists from the known objects (the front and
     its converters, Cook's gun, the catalog gliders and clean collisions).
@@ -272,15 +274,20 @@ that grows.
     switched it to `E3` **[ran, sampled]**. (Earlier: 11 of 24 fall back
     to `E3`, 13 absorbed downstream, read at shorter times.)
   - `F4` (behind `E5` in state 4): 111 arrival states (102 crossing).
-    About 100 kill it, `E5`'s pairs then flowing through its place. In 3
-    of the 10 undecided at 24,000 steps the debris builds a different
-    second stage: a converter behind `E5` turning its pairs into the `(5)`
-    word, and an `E2` dividing that by 8 near `F4`'s place (followed to
-    120,000 steps once) **[ran, fates sampled]**.
+    All 111 kill it, `E5`'s pairs then flowing through its place, and
+    none rebuilds it (each followed to 200,000–300,000 steps) **[ran,
+    complete over arrival states]**. In 10 the debris builds a second
+    stage behind `E5`: a converter turning its pairs into the `(5)` word,
+    with an `E2` dividing that by 8. It moves left at about `0.158`,
+    faster than `E5`'s `0.139`, so it runs into `E5` near 155,000 steps
+    and kills it; the raw stream flows past and a new `E5` forms by
+    180,000, about 4,800 cells right of the old one's place
+    (`rule110-finite.md`, "Q, evening").
   - `P4` is not an engine (§2.3) **[ran]**.
 - *So* the lit front's converter is a two-state register that far `Ebar`s
   write: `E3 -> (5)` in 2 of 29 states, `(5) -> E3` in every state
-  sampled. `F4`'s far field also steers what stands behind it. Engines do
+  sampled. `F4`'s far field reaches the engine behind it, but only as an
+  arrival there, which the front repairs. Engines do
   have ports, and the one signal that works them, `Ebar`, is the one a
   left-fed reflector sends back (§2.2).
 - *Using the port (switch lane) [ran; hand].*
@@ -476,13 +483,26 @@ many steps of Rule 110.
    - *Holds:* proved for clean-T1 rows (§2.8) **[ran, exact certificate]**.
      Also for clean-T2 rows. In the compound model every three-glider seed
      settles at every placement (in the any-order isolated-event model),
-     through the `C3` cavity in 56 of them, apart from 26 left unfinished
-     at the node cap **[ran, exact]**. For T2 + `Bbar_w10n19` (the
+     through the `C3` cavity in 56 of them, except `H Ebar Bhat`: of the
+     26 the tree search left at its cap, a memoised search finishes 25,
+     and the last one's unfinished branches shrink with depth (40,527 at
+     depth 80, 14,989 at 110) without running out in a run's budget; they
+     are cascades of `H`'s debris, not loops **[ran, exact; open]**. For
+     T2 + `Bbar_w10n19` (the
      smallest model with the cavity) Q1 reduces exactly to finitely many
      events of 15 rules that make or destroy `Bbar_w10n19` outside the
      cavity: with the cavity's objects marked, an order-2 potential ranks
      everything else, and each cavity turns `v_3(w_0 - 11) + O(1)` times
-     **[ran, exact]**. No order-2 potential bounds the 15 **[ran]**.
+     **[ran, exact]**. No certificate tried bounds the 15 **[ran]**:
+     order 2, order 2 with adjacent-pair terms (lexicographic levels stop
+     at 445 rules), matrix interpretations of dimension up to 3, and
+     order 2 on the system with `Bbar_w10n19` eliminated. That last one is
+     exact because `Bbar_w10n19` is a pure messenger (one birth, at most
+     one death, nothing crosses it), so each birth fuses with its death
+     into a three-body event **[hand]**. The obstruction in every form is
+     an `F` standing between a `C2` and the `A` that would turn it back
+     into a `C1`, which pair terms can't see; an order-3 term or a sweep
+     along the leftward `Bbar_w10n19` cascade might **[hand; open]**.
    - *Refuted by:* a clean ping-pong (A7) or a three-body engine (A8). A
      ping-pong with turn ratio `p/q` runs at most `v_q` of its first gap
      turns, so only integer ratios can run for ever; the catalogue's are
@@ -503,31 +523,50 @@ many steps of Rule 110.
    it except to kill it.
    - *Fails as stated* **[ran]**: a far `Ebar` switches `E3` to the `(5)`
      emitter in 2 of its 29 arrival states, and switches `(5)` back to
-     `E3` in every state sampled; at `F4` some arrivals rebuild a
-     different second stage (§2.5). The gun, `E5` and `T3` have no port
-     found.
+     `E3` in every state sampled. At `F4` every arrival kills it, and in
+     10 of 111 the debris runs upstream into `E5` (§2.5). The gun, `E5`
+     and `T3` have no port found.
    - *Corrected: Q3, ports are worked finitely often.* (a) Each engine has
      finitely many far-field arrival states (§2.5) **[hand; ran]**. (b) An
      arrival kills the engine, leaves it alone, or replaces it with one
      from a finite list (`E3`, `(5)`, the raw stream for the lit front's
-     converter) and sends nothing back. Only right-moving `A`-family
-     debris comes out **[ran, the switch traces]**. (c) Every object in the
-     engine's stream reaches the engine, vanishes, leaves right, or
-     settles as an engine that never sends a left-mover **[ran, sampled,
-     for `E3` and `(5)`]**. With Q1 and Q2, (a)–(c) give finitely many
-     port events per row, and the feed-forward step resumes after the last
-     one **[hand]**.
+     converter). What it leaves either moves right for good or sits in the
+     upstream engine's stream and reaches that engine, an arrival there
+     **[ran, the switch traces; `F4`, all 111 states]**. At `E3` and `(5)`
+     only right-moving `A`-family debris comes out; at `F4`, in 10 states,
+     a new converter forms behind `E5`, outruns it leftward and kills it,
+     and the front regrows `E5`. So the cascade runs toward the front and
+     ends there. (c) Every object in the engine's stream reaches the
+     engine, vanishes, leaves right, or settles as an engine that never
+     sends a left-mover **[ran, sampled, for `E3` and `(5)`; `F4`,
+     complete over arrival states]**. With Q1 and Q2, (a)–(c) give
+     finitely many port events per row, and the feed-forward step resumes
+     after the last one **[hand]**.
    - *How the corrected form could fail.* (c) would fail through a
-     persistent left-sender in some engine's stream: a powered reflector
-     (A2), or an eater that answers each change of stream with an `Ebar`
-     and recedes no faster than the engine. Loops through `E3`'s and
+     persistent left-sender `R` in some engine's stream: something fed by
+     the stream that sends crossing `Ebar`s back for ever and moves left
+     no faster than its engine `C` (`vR >= vC`; faster and it arrives).
+     After a row's transient only an engine or gun to its right could feed
+     it otherwise (S1/S7), so `C`, `R` and what lies between are one system
+     driven by the front's periodic stream. If what still interacts stays
+     bounded in width, it is eventually periodic, and `C` and `R` are one
+     engine with internal feedback (a powered reflector, A2). That breaks
+     Q3 engine by engine but not Q. If it grows, `R` moves away from `C`
+     (`lam > 1`) while signals still pass, which is the counterexample to
+     Q; it also has to survive its own writes, which switch or kill `C`
+     and so change the stream that feeds it. No catalogued object is
+     either: in a uniform stream a glider's state is its type and class,
+     finitely many, every orbit falls into the receiver loop or vanishes,
+     and the loop's periodic orbits are the two eaters, which send nothing
+     back and approach **[hand, on ran facts; `rule110-finite.md`, "Q,
+     evening"]**. Loops through `E3`'s and
      `(5)`'s eaters close (ratio `91/96`, `13/16`). An element at rest would
      open them (`7/4`, `11/6`). Then which residue each write lands in
      depends on lifetimes mod 3 and 10, and only 2 of 12 write, so whether
      the loop ever ends becomes a Mahler/Collatz-type orbit question rather
      than a finite check **[hand; speculation]**. Fixed-distance loops are
-     finite-state and so eventually periodic **[hand]**. `F4`'s port (§2.5)
-     hasn't been checked against (c) **[open]**.
+     finite-state and so eventually periodic **[hand]**. `F4`'s port
+     satisfies (c) over all 111 of its arrival states **[ran]**.
 4. **Q4, engines stay bounded.** No engine's near field grows for ever.
    - *Holds:* gun payloads are period ≤ 2 in the clean model and SAT-bounded
      beyond it (S5); no breeder among junk-made converters (S9); the
@@ -598,6 +637,9 @@ The gaps, named:
 5. Every `Ebar` arriving at `E3` from its far field kills it or switches
    it to the `(5)` emitter (27 and 2 of its 29 arrival states) **[ran,
    complete over arrival states; hand, the lemma]**.
+   Every arrival at `F4` kills it, and what it leaves either leaves
+   right or reaches `E5` as an arrival there, which the front repairs
+   (111 of 111 arrival states) **[ran]**.
    A `G1` in a finite row writes the switch, and its own `C1` eater
    writes it back. In `E3`'s and `(5)`'s streams every catalog object's
    product arrives or vanishes, so each reflector writes once **[ran,
@@ -642,11 +684,16 @@ The gaps, named:
      T2 + `Bbar_w10n19` reduced exactly to 15 `Bbar_w10n19` rules; the
      closed form of a turn (`w - w* -> lam (w - w*)`) and the catalogue's
      ratios, so no other ping-pong is waiting.
-   - Left: a bound on the 15, which needs an order-sensitive measure (the
-     LP obstruction is a fractional combination that doesn't close as
-     words); then the compound model's other types. The 26 capped
-     three-seeds and the 95-rule core of base plus `B_w2n8` are the other
-     loose ends **[open]**.
+   - Done in the Q-evening lane: 25 of the 26 capped three-seeds
+     finished by a memoised search; four more certificate forms for the 15
+     (adjacency terms, matrix interpretations, a `G1`-cavity mark, the
+     messenger eliminated), all blocked by the same `F` wall.
+   - Left: a bound on the 15, which needs a measure that sees an `F`
+     between an `A` and a `C2` (an order-3 term, about `10^7` rows at
+     these 42 types, or a sweep along the leftward `Bbar_w10n19`
+     cascade); then the compound model's other types. `H Ebar Bhat`
+     (a longer memoised run, or a time-ordered search) and the 95-rule
+     core of base plus `B_w2n8` are the other loose ends **[open]**.
    - It is the cheapest impossibility-shaped piece and needs no long run.
      The termination tools (TTT2, AProVE, Matchbox) aren't installed.
 3. **The `E3`/`(5)` switch (Q3): used, and it settles.**
@@ -656,13 +703,15 @@ The gaps, named:
    - It also showed both streams use up whatever enters them, so a row
      writes the register finitely often (corrected Q3, §4.1).
    - What's left is the one element that would keep a loop going, a
-     persistent left-sender receding no faster than its converter. It is
-     the A2 powered reflector in another guise, and a search target rather
-     than a reasoning one.
-   - Smaller loose ends:
-     - `F4`'s port against Q3(c).
-     - Whether non-catalog debris (junk-made bound states) in `E3`'s or
-       `(5)`'s stream can stay put.
+     persistent left-sender moving left no faster than its converter. At
+     a fixed distance it would merge with its converter into one engine
+     (Q survives); only one that moves away while staying fed would refute
+     Q (§4.1). No catalogued object is one, so it is a search target (a
+     stream-fed search for a periodic object emitting `Ebar`s in a
+     crossing class) rather than a reasoning one.
+   - `F4`'s port satisfies Q3(c) (all 111 arrival states).
+   - Smaller loose end: whether non-catalog debris (junk-made bound
+     states) in `E3`'s or `(5)`'s stream can stay put.
 4. **Wide gun payloads and wide converters (S2, S5).** SAT at widths 28–31
    on jobe (the conv lane lists the instances). A period-3 payload is
    "exactly the barrier" (supply). Even found, it lives in the gun's wake,

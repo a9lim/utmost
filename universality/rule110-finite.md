@@ -773,3 +773,185 @@ other than eventually periodic. Scripts in
   Conway's generalized Collatz maps. No finite check settles that in
   general. The `C3` cavity is the exact one-branch case (it dies by the
   valuation); a tolerant register would be many-branch.
+
+## Q, evening (2026-12-29)
+
+A lane on the parts of Q that reasoning can settle: a bound on the 15 `B`
+rules (Q1 for T2 + `Bbar_w10n19`), the 26 capped three-seeds, `F4`'s port
+against Q3(c), and the persistent left-sender. Scripts in
+[`scripts/rule110/qeve/`](scripts/rule110/qeve/). Findings appended as they
+come.
+
+- **The capped three-seeds, memoised [ran, exact]** (`qeve/memo.py`). The
+  symbolic search of `sweep3.py` walks a tree, so `k` independent events
+  are walked in all `k!` orders. `memo.py` keys each node by its
+  configuration and its coset of placements in a canonical form (column
+  Hermite basis of the coset's lattice in the seed's parameters, reduced
+  representative, objects rewritten in the new coordinates) and expands it
+  once, so the derivations form a DAG; a node met again on the DFS stack
+  would be an exact cycle (none occurs). Checked against the tree on
+  complete seeds: same longest derivation (`H G1 E1` 29, `C2 F H` 22, `C1 F
+  F` 9), with 1,951 DAG nodes where the tree had 93,685. On the 26 seeds
+  `sweep3.py` left at its cap of `10^5` tree nodes (compound model,
+  `base.pkl comp1.pkl`, every placement, every order): 23 complete at
+  depth cap 80 within 2 s each (448–37,929 nodes, longest 18–48 events);
+  `H H G1` and `H Bhat H` complete at depth cap 200 (58,932 and 165,336
+  nodes, longest 87 and 82 events). Their branches past 80 are long
+  cascades, not loops: `H H G1`'s passes through two turns of a `C3`
+  cavity at depth 61–66 and then runs down through `B`-family debris.
+- **`F4`'s port, every arrival state followed out [ran]**
+  (`qeve/f4follow.py`, `qeve/f4batch.py`, on the Q1-past-T2 lane's 111
+  arrival states, `q3/f4_check.txt`; 300,000 steps for the 10 it left
+  undecided and every fourth of the 101 it called dead, 200,000 for the
+  other 75; 23 CPU-minutes in all, in three runs). In all 111 `F4` is dead
+  and the final picture is `E5` and its pair stream (`A~w12#1`, gaps
+  96/169/174) through the whole window, with only right-moving debris
+  beyond. `F4` is not rebuilt in any. In 101 `E5` is untouched (its place
+  matches the control's to the cell). In 10 (`mu ≡ 188/21`, `1952/21`,
+  `1973/21` of the undecided, `1868/21` of the sample, six of the rest)
+  `E5` itself is killed and regrown:
+  - the debris of the arrival builds a converter `X` just behind `E5`
+    that turns `E5`'s pairs into the `(5)` word (single `A`s at
+    532/533/535), with a `C1`/`E2` eater dividing that by 8 (the 4,265
+    gaps the earlier lane saw);
+  - `X` moves at about `-0.158` (from its place at 135,000 and 150,000
+    steps), faster left than `E5` at `-0.139`, so it runs into `E5` at
+    about 155,000 steps; the front's raw stream then flows past `E5`'s
+    place (165,000) and a new `E5` forms from the debris by 180,000, about
+    4,800 cells right of the control's;
+  - from there it is `E5` and pairs, to 400,000 steps in the one run that
+    long (`mu ≡ 188/21`).
+  So Q3(c) holds at `F4` over its whole far field: what an arrival leaves
+  in the stream either leaves right or reaches the engine upstream. The
+  new fact is the direction: Q3(b) as restated (an arrival kills, leaves or
+  swaps the engine, "sending only right-moving debris") is wrong at `F4`,
+  since 10 of 111 arrivals leave an engine that moves upstream into `E5`.
+  The cascade still runs one way, toward the front, and ends there, since
+  the lit front regrows its first converter from whatever reaches it.
+  Q3(b) should read: an arrival kills, leaves or swaps the engine, and
+  what it leaves either moves right for good or is an object in the
+  upstream engine's stream, which reaches that engine (an arrival there)
+  **[ran, 111 of 111; hand, the restatement]**.
+- **What a persistent left-sender would have to be [hand, on the ran facts
+  of the switch and Q1-past-T2 lanes].** Let `C` be a converter (`E3` at
+  `vC = -6/71`, `(5)` at `-14/139`) and `R` something in its stream that
+  keeps sending signals back to it.
+  - *What it sends.* Through a stream of single `A`s only `Ebar` (4 of 6
+    classes) and `G1` (1 of 9, and it turns into an `Ebar` at its first
+    `A`) cross; `B`-family objects die by their fourth `A`. So `R` sends
+    `Ebar`s, in a crossing class, or objects that become stream objects
+    and arrive themselves.
+  - *How fast it goes.* `R` is hit by every `A` of the stream, so `vR <
+    2/3`. If `vR < vC` on average `R` reaches `C` and is used up: that is
+    the eaters, `lam = 91/96` (`E8`, `vR = -154/1689`) and `13/16` (`vR =
+    -686/5371`), and every receiver-loop object. So `vR >= vC`, `lam >=
+    1`.
+  - *What powers it.* After a finite row's transient, nothing to the right
+    of `R` can feed it for ever except an engine or gun there (S1/S7, the
+    supply problem). So `R` is driven by `C`'s stream alone, and since its
+    `Ebar`s rewrite `C`, the closed system is `C`, `R` and what lies
+    between, driven by the front's periodic raw stream. Split what still
+    interacts (its core) from the debris that has left for good (right-
+    moving `A`-family, and `Ebar`s that have arrived). If the core stays
+    bounded in width, it takes finitely many states up to translation
+    against a periodic input, so it is eventually periodic: `C` and `R`
+    together are one engine, with internal feedback. That is a powered
+    reflector (map A2). Q's chain still holds with the two merged into one
+    engine; only Q3's last clause, read engine by engine, fails. If the
+    core grows without bound, some part of it recedes from `C` while
+    signals still pass between them, so it is a cavity with `lam > 1`
+    (Q2's case, where survival is a residue-orbit question). That second
+    case is the counterexample to Q.
+  - *Catalogued objects.* A catalogued glider in a uniform stream has a
+    state of (type, class against the stream), finitely many, and the
+    `A`-hit map on these states is deterministic, so every orbit ends or
+    is eventually periodic. The orbits are known: everything falls into the
+    receiver loop `{Ebar, E1–E4, C1–C3, D1, D2, F}` (closed under `A`-hits,
+    tag lane) or vanishes, the `B` family by its fourth `A`, `G1` at its
+    first. The periodic orbits are the two eaters, which send nothing back
+    and approach. No catalogued glider is a left-sender, and none of the
+    1,074,336 single-glider and 652,992 far-pair runs on periodic `A` words
+    of up to 4 (pairs: 2) increments shed left-movers for ever (A2); the
+    five restored compound reflectors bounce the wrong data (A2's row).
+    `T3`'s stream has receding eaters, the one place `vR > vC` was seen,
+    but they send nothing back and `T3` showed no port.
+  - *So* a left-sender that would break Q is an uncatalogued object that
+    recedes from its converter, is fed by the stream, and sends crossing
+    `Ebar`s back for ever, without being killed by the rewrites its own
+    `Ebar`s cause (an arrival kills `E3` in 27 of 29 states and switches it
+    in 2; far `Ebar`s switch `(5)` back in 30 of 30). The stream it is fed
+    by changes with every write, so it has to survive `E3`'s, `(5)`'s and
+    the raw stream's spacings in turn. A powered reflector that keeps its
+    distance would not break Q. Either is a search target (a stream-fed
+    SAT/de Bruijn search for a periodic object emitting `Ebar`s in a
+    crossing class) rather than a catalogue question **[open]**.
+- **The 26th capped seed, `H Ebar Bhat`, is not settled [ran, open].**
+  The memoised search's cut branches shrink with depth but don't run out
+  inside a run's budget: 512,752 nodes with 40,527 branches cut at depth
+  80, 813,821 nodes with 14,989 cut at depth 110 (137 s), and depth 170
+  unfinished after 12 minutes at 12.6 GB. Only 10 and 16 of the cut
+  branches end in the `C3` cavity (last 9 words all holding a cavity
+  word, `memo.py`'s `TAIL` test). The others are cascades: `H` sheds
+  `B_w10n7`, `Bbar_w10n19`, `D1`, `F`, `C1` and `A`s, the `Ebar`s that
+  come out of `A + F` run down through the debris, and no word repeats
+  (no exact cycle; one such path is in the run log). `memo2.py`, which
+  also strips the never-again-interacting ends (`B` family on the left,
+  `A` family on the right, the extreme speeds `-1/2` and `2/3`) and keys
+  nodes by the image of their coset in the remaining objects' world
+  lines, merges almost nothing here (512,310 nodes at depth 80), so the
+  growth is in the middle of the row. Settling it needs a longer run
+  (depth about 200, likely 20–40 minutes and 20+ GB) or a time-ordered
+  search, which would cut the any-order explosion at its source. 25 of 26
+  are complete; the cavity finishes at every placement.
+- **The 15 `B` rules: four more certificate forms, none bounds them [ran,
+  dead].** All on the marked T2 + `Bbar_w10n19` (1,500 rules, base, fam,
+  comp1 and compfam catalogues).
+  - *Adjacent-pair terms* (`qeve/adj.py`): `Phi = sum e + sum_{g<h} w +
+    sum_{adjacent} a`, with the left boundary a type and `W` at the right
+    end, own rows carrying free in/out terms shared by key (4,147
+    variables, 120,364 rows after deduplication). `Phi` (every rule
+    non-increasing, `B` strict) is infeasible. A Farkas certificate for
+    `F + E1` alone (`qeve/adjcert.py`) has 242 rows, total weight 17.4,
+    fractional, centred on `C1 + Bbar_w10n19 -> E1`, `F + E1 ->
+    Bbar_w10n19 F C2 A`, `A + C2 -> C1` and `A + C1 -> F`.
+    Lexicographic levels (`qeve/adjlex.py`): level 1 ranks 445 rules,
+    each level checked exactly (pairs alone ranked 390), level 2 ranks
+    none, a core of 1,047 is left. The elastic version (every rule strict,
+    slack bought per rule) did not finish in 13 minutes.
+  - *Matrix interpretations* (`utmost srs` on the marked type-level system:
+    901 rules, 12 `B` shapes, 3 cycle shapes; dimensions 1–3, 1–2 bits):
+    the first stage removes 216 rules, later stages none, 685 left (87 s).
+  - *A second mark for the `G1` cavity* (`adj.py --g1`). `G1 A_w4n12 Ebar
+    ->+ G1 A_w4n12 Ebar` is a type-level cycle through an unmarked `B`
+    rule (`A_w4n12 + Ebar -> Bbar_w10n19 F`), so it alone stops that rule
+    being strict; under exact phases it is no loop (`G1 A_w4n12 Ebar`
+    finishes in at most 4 events at every placement, `G1 Bbar_w10n19 F` in
+    6). Marking it changes nothing that matters: the pairs-only elastic
+    blocking set grows from 15 to 28 rules, the extra ones its own marked
+    copies.
+  - *The messenger eliminated* (`qeve/fuse.py`). `Bbar_w10n19` is a pure
+    messenger: fastest left-mover, crossed by nothing, always the leftmost
+    product of its birth rule, never among the products of a rule it
+    enters. So each one has one birth `M = P Q -> b R` and at most one
+    death `D = Y b -> Y'`, and since the row on either side of a
+    travelling `b` evolves independently, any time-ordered history can be
+    relinearised with `M` just before `D`, where `Y` and `P` are adjacent.
+    The history is then one of a `b`-free system with three-body events
+    `Y P Q -> Y' R` (16 makers × 108 killers, 864 fused rules) and escapes
+    `P Q -> R`, with at most twice the events **[hand]**. An order-2
+    potential on that system (2,256 rules, 98,898 rows) is infeasible too,
+    and the elastic blocking set spreads over 242 rules, T2 rules among
+    them (113 s).
+  - *What blocks, read physically [hand].* The obstruction in every form
+    is the `C1`/`F`/`E1`/`C2` cluster. `F + E1` sends a `b` left and
+    leaves `F C2 A`; the `b` turns a `C1` further left into an `E1`; for
+    that to repeat, a `C2` has to become a `C1` again, which takes an `A`
+    from its left, and the `F` just left of the `C2` stops every `A` (`A +
+    F -> Ebar`). As multisets three of the four close up exactly (`C1 b F
+    A -> b F C1 A`), so order 0 can't see the difference, and order 2 sees
+    "`A` left of `C2`" whether or not an `F` stands between. A certificate
+    that works has to see the wall: an order-3 term on (`A`, `F`, `C2`) in
+    that order, which `lp3.py` supports but at 42 types is about `10^7`
+    rows here, or a sweep argument on the leftward `b` cascade (each step
+    moves left and consumes a `C1` or an `F`). Q1 for T2 + `Bbar_w10n19`
+    stays at the reduction **[open]**.
