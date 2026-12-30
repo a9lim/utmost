@@ -1380,3 +1380,43 @@ What this means for Claim N: any bound on total growth in terms of the input sti
 by the lexicographic measure, but no constant bound does, as far as anything seen says. The
 open question becomes whether gadgets chain (each growth consuming fresh stack below, so that
 growth is bounded by something like `|v| / c`), or whether some run grows without bound.
+
+### What is left of the growth bound [hand, ran, open]
+
+**A bound that would still do, the floor lemma [hand].** In a run, let `h_i` be the lowest
+stack height between growth `i` and growth `i + 1` (`i >= 1`, counting from the first growth
+of `G(v)`). Below `h_i` nothing is touched in that stretch, so the stack at growth `i + 1` is
+`S_i[:h_i] U` with `U` built entirely in the stretch. *Floor lemma*: if a stretch pops all the
+way down to its floor and ends in a growth, the next stretch goes below that floor before it
+can grow again; that is, `h_(i+1) < h_i` whenever stretch `i + 1` ends in a growth. Then the
+number of growths is at most `h_1 + 2 <= |S_1| + 2`, and the lexicographic measure finishes
+termination. It holds on everything run (`floor.c`: every stack to 22 frames, 400,000 random
+stacks of 60 and 300 frames, and the 36-frame stack above, `h = 21, 0`), **but that is weak
+evidence**: runs with two further growths are so rare that the random runs contain none and the
+exhaustive ones none below 36 frames.
+
+Two reasons to doubt it. At a floor the last pop is a `C` relaunch, after which the stretch is
+exactly `G(x)` on the relaunched word `x`, with the floor as `G`'s empty stack. So the floor
+lemma says such a `G(x)` grows once and then returns: L1 restricted to the `x` that arise there,
+whose ends have the post-growth shape `1^J 0 1^k` (`J >= 2`). The 21-cell L1 counterexample
+ends `00111`, which is not of that shape, so it does not refute the lemma, but nothing rules out
+another one that is.
+
+**No context-free chains [ran].** `chain.c`: for every stack `T` to 22 frames, if
+`(? T, B, 1101)` grows without touching `?`, the next stretch from its result touches `?` before
+growing (no chain of two). The searches for a fourth growth find nothing. Below the 36-frame
+example's return (`(?, C, w)`, `|w| = 63`) there are no growths with up to 24 unknown frames
+(`lazyc.c`, 2^24 branches, all still descending at the depth cap). Nothing seen grows four
+times, and nothing seen runs forever; every run tested returns or reaches the two cuts.
+
+**A closed regular set for the leveled AM [ran, dead at these sizes].** `ctl/ctl.py` has CTL
+over (stack, control with a level bit, right word). The left automaton is the top `K_L` frames;
+the right is the first `K_R` cells, the last `T` runs of the word (lengths exact to a cap, then
+mod 2) and exact words to 4 cells. At `(4,4,3,3)` and `(8,6,4,4)` it reaches a level-1 growth.
+The failure is structural. What forbids a third growth is in the stack:
+- the shape `(ab)^r ba b^m` at a growth, with `m` unbounded;
+- `r` large enough when `m` is even;
+- for `s = 7`, the arrangement of the stack below the barrier.
+
+A window keeps none of these, and given G2's failure there is no fixed growth level to separate
+anyway.
