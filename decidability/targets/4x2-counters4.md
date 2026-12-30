@@ -630,3 +630,143 @@ Scripts: `reach.py` (sweep + `F` level + lex level over reach-bit sides), `scc.p
 (`F`, `F` with pending eats, step by step), `fwall.py` (`F` at wall moments around crossings),
 `macro.py` (sweep starts and crossings of one run), `post.py`/`ejunk.py` (the tape at each
 crossing, from the sweep start / from the top wall).
+
+## counters8 lane (2026-12-29): T10 by hand
+
+Scripts in `../docket4x2/counters8/`. Goal: T10 decided in Lean (route (a) of counters7 §5:
+a word model of the macro steps, a period lemma, `hE` or a hand proof outright).
+
+### 1. T10 in gaps: a parse is a two-phase walk over the 1s [hand, ran]
+
+Write the tape as its set `S` of 1-cells. A macro step starts at a *B-start* `s` in `S` (the 1
+`A` found; `B` is on `s - 1`). It is a walk over the 1s upward with a phase:
+
+- start: phase 0 at `s - 1` if `s - 1` is a 1 (a *wall start*), else phase 1 at `s`;
+- phase 0 at `p` keeps `p`; to the next 1 at gap `g`: `g = 1` phase 0, `g = 2` phase 1,
+  `g >= 3` stop and set `p + 2`;
+- phase 1 at `p` clears `p`; `g = 1` halts (`011`), `g = 2` phase 0, `g = 3` phase 1,
+  `g >= 4` stop and set `p + 3`;
+- past the top 1 the gap is infinite (phase 0 there is a B-crossing, phase 1 a C-crossing);
+- the next B-start is the highest 1 the walk kept, or if it kept none, the highest 1 below its
+  first cell (none: `A` walks off for ever).
+
+`counters8/gaps.py` is this model; it agrees with the step simulator (`msim.py`) on 3,000 random
+tapes. Two facts follow at once. After a macro step the gap above the next B-start is 2 (the
+walk ended in phase 0 at it) or at least 4, so a phase-1 start that goes further than one gap is
+a *climber continuation* (clear `s`, keep `s + 2`, go on). And climbers are born only at a
+*shift*: a walk in phase 1 at `p - 2`, gap 2 to a 1 `p` (phase 0), gap at least 3 above it.
+
+### 2. Fresh configurations never C-cross outside A [ran, hand sketch]
+
+Call a configuration *fresh* if, above a wall `(w - 1, w)`, the 1s are clock digits at
+`w + 2 + 3k` (any values, `k < a0`), then zones `z1 < ... < zm`, then the top `t`, with
+`z1 - w`, `z(i+1) - zi` congruent to 1 mod 3 and at least 4 and `t - zm` congruent to 2 mod 3.
+A floor-started C-crossing leaves exactly this once its walk-back has eaten each kept 1 three
+cells up (no zones: the clean counter, in A).
+
+`fresh.py` (TM level, 2,800 fresh starts, up to 12 units): no C-crossing outside A, ever; the run
+enters A or halts. `seqs.py` (gap model) shows why: the clock counts until its carry reaches `z1`
+in phase 0; that is a shift, and the climber from `z1` meets the next 1 `u` (`z2`, or `t` when
+`m = 1`) two cells a round, so
+
+- `u - z1` odd: a wall forms at `u`; it is the new floor and above it the configuration is fresh
+  with `m - 2` zones (`Z Z+7 Z+10 D+8 -> Z D+8`);
+- `u - z1` even, `u = z2`: the two zones merge into `X D+2` (a 1 on the check cell of a unit and
+  a digit two above), and the clock's carry halts on the `X` before anything passes it;
+- `u = t`: a wall at the top (then a B-crossing, in A) or a merge with the top, a C-crossing
+  whose left half is the wall, cleared units and `1 0 0`, in A (`D:.*11(000)*100[0]`).
+
+So by induction on `m` a fresh configuration halts or enters A with every C-crossing in A.
+
+### 3. Crossings outside A, by kind [ran]
+
+`ctype2.py` (30,000 random starts, span to 30) sorts every C-crossing outside A by its walk's
+start: `F` a wall start, `K` a climber continuation, `O` another phase-1 start (possible only
+while the initial configuration's first parse is unfinished), `I` the initial parse itself.
+Sequences seen there: `I`, `O`, `K`, `F`, `IK`, `IF`, `OF`, `OK`. Larger and exhaustive runs
+(section 4) add `KF` and `KK`, so "one proper crossing and no more" is false; what survives is
+that nothing comes after an `F`.
+
+### 4. Exhaustive counts in the gap model: K then F, at most [ran]
+
+`gcross.py` runs the gap model (section 1) from a B-start and stops at the first crossing in A
+(every B-crossing, and every C-crossing whose kept 1s below the old top are a wall `q` with
+`x - q = 2 mod 3`, or `x - 2` above such a wall with `(x - 2) - q = 1 mod 3`), a halt, or the
+walk off the left. Crossings outside A are labelled `I` (the first macro step), `F` (wall
+start), `K` (climber continuation), `O` (other).
+
+- `exh.py 23`: every `S` in `[0, 23)` containing 0, every B-start in `S` (50.3M starts):
+  48,259,629 never cross outside A, 1,998,651 once, 73,368 twice, none three times. The
+  two-crossing words are `IK`, `IF`, `KF`, `KK`. Smallest `KF`: `S = {0,1,5,7,9,11,17}` from 9
+  (TM: `B` on cell 8, the same tape; `ctype2.py` agrees). There the start is a climber already
+  in flight over junk; it reaches the top (`K`), and the junk below then grows up to the new
+  top block and crosses with zones (`F`).
+- `topblock.py 19 5 16 0`: every E-configuration shape (junk `J` in `[0, 19)`, the new top
+  `g = 5..16` above `max J`, `A` just walked down to `max J`; 3.1M starts) makes at most two
+  more crossings outside A, and two only as `KF` (8 starts). One at TM level:
+  `D:110001010100000101000000[0]`, right blank, is outside A and C-crosses outside A twice
+  more (`ctype2.py`), three in all.
+- `topwall.py 23 5 10`: the same over a floor (`{0, 1}` in `J`, `J` in `[0, 23)`, 12.6M
+  starts): 445,830 `K`, 119,002 `F`, 58 `KF`, nothing longer. So after an E-configuration the
+  words seen are `K`, `F`, `KF`: never `KK` and never a third (`KK` above needs a climber
+  already in flight at the start).
+- `eclimb.py` (hill-climb over E-configurations to span 34, 5 minutes): two more at most.
+
+So hE is not "at most one more crossing"; on everything run it is "at most two more, `K` then
+`F`". How the second comes about (`gtrace.py 0,1,5,7,9,15,17,26 17`): the climber that makes the
+`K` is born from the topmost zone of a wall-started overflow that kept other zones below it;
+those zones are later eaten up the clean stretch and stack under the new top block at gap 2,
+building `1 0 1 0 1 0 1`, and the overflow that finally passes the stack keeps its phase-0
+cells, an `F` outside A. A climber that merges with the bottom of such a stack (even distance)
+would be a second `K`; that was not seen after an E-configuration, but it is how `KK` arises
+from starts with a climber in flight. Whether "two more" is a theorem or an artefact of spans
+up to 23 is open. If it is a theorem, indicator levels `J_0 ⊂ J_1 ⊂ J_2` (or `Descent.lean`'s
+`g` with values 0 to 2) could carry hE over side automata that see the stacks; if stacks of
+any height can each be passed by a `K`, only an unbounded measure (counters6's `F` at wall
+moments) can.
+
+### 5. What a hand proof would use [hand]
+
+- **Blocks.** A parse stops in any clean stretch of 3 cells after phase 0 or 4 after phase 1,
+  and the walk only goes down. So a lower part below such a gap runs exactly as T10 run on it
+  alone, until its own top crossings (relative to its own top) bring it within reach of the
+  part above. The upper part is then reached only through a parse that enters it from that
+  last gap, in phase 0 at gap 1 or 2 or in phase 1 at gap 1 to 3.
+- **Clean lower part meets a top block.** With a floor wall `q` and only clock digits above it,
+  the overflow that reaches a lone top `t` is in A (C-crossing, `t = q + 2 mod 3`; B-crossing,
+  `t = q + 1`) or halts (`t = q`, the digit at `t - 1`); one that reaches a top block
+  `1 0 1` at `(t, t + 2)` is in A for `t = q + 1, q + 2` and halts for `t = q`. Every residue
+  is safe. A single zone below either block is safe as well (the climber from it walls at the
+  block or merges and B-crosses), except a lone top at even distance from the zone and
+  `t != q mod 3`: a merge that clears `t` and C-crosses outside A. Fresh configurations have
+  `t = q mod 3` there, which is section 2's lemma.
+- **After F.** An `F` crossing's walk back leaves a fresh configuration relative to the topmost
+  wall (kept wall cells above the floor only move the floor up), so section 2 applies: no run
+  has anything after an `F`, in every count above.
+
+What is still missing is a bound on `K` chains, which is the period lemma of counters7 in
+another dress. `K` crossings are made by climbers born from the clock's overflow into the
+topmost zone, so a measure on zones and top blocks at wall moments (counters6's `F`) is the
+natural candidate; counters7 section 3 already has `F` non-rising at wall moments and falling
+at every crossing on 66,000 pairs.
+
+### 6. Where this leaves the Lean side [hand]
+
+- Any certificate with finitely many classes bounds E-visits by a constant, so indicator
+  levels or `Descent.lean` carry hE only if the "two more" of section 4 is a theorem, and then
+  only over side automata that track the stacks under the top block exactly (counters7 found
+  the E-transitions in one giant SCC for every window and reach-bit pair tried).
+- The cheapest unbounded shape is a computable `mu` on configurations, non-rising at every
+  step outside A and falling at the three E-transitions: then `Rank.reaches_of_exempt` with
+  `stop_k = settled A || mu < k || mu > k` and induction on `k` gives hE with no run analysis.
+  No such `mu` is known; `F` rises by the number of zones at the `C0` that sets a new top
+  (counters6 section 6), so it needs the coming crossing priced in before it happens.
+- Otherwise hE is a hand proof at macro level (gap model, the block lemma, the fresh lemma, a
+  `K`-chain bound), joined to the TM by macro-step lemmas in the style of `T3Model.lean` and
+  `T13.lean` (1,500 to 2,000 lines each). Not started in this lane.
+
+Scripts: `gaps.py` (the gap model), `gcross.py` (crossings by kind, stopping at A), `exh.py`
+(exhaustive starts), `topblock.py` (junk below a top block, E-configurations), `eclimb.py`,
+`gtrace.py` (gap words of one run), `fresh.py`/`freshgaps.py`/`seqs.py` (fresh
+configurations), `ctype.py`/`ctype2.py` (TM-level crossing kinds), `vtype.py`/`structs.py`
+(virtual types above the floor).
