@@ -63,3 +63,35 @@ Only `D→` ever writes a 1. The start is `NOT(word)` followed by a sea of 1s (t
 so the frontier is the first uncleared 1 of the sea and moves one cell per `B→` that reaches
 it. The visited region has no `11` (§4 on both sides). The leftward pass skips every other
 cell and turns at the first 1 in a `B←` slot.
+
+## 6. Both `Depth` claims are false: the depth grows [ran]
+
+`../docket4x2/depth/depthscan.c` (`cc -O2 -o depthscan depthscan.c`, then
+`./depthscan TABLE L0 L1`) runs every entry state on every word of length `L` ending in 1 and
+records the farthest cell of a **non-halting** configuration past the word's end, which is what
+`Depth` bounds. The table is the reflected one, as in `H21.lean` and `H29.lean`.
+
+| L | 1-3 | 4 | 5 | 6-9 | 10-20 | 21 | 22-26 | 27-29 |
+|---|---|---|---|---|---|---|---|---|
+| #21 (`+4` claimed) | 1 | 2 | 2 | 3 | 3 | **5** | 5 | 5 |
+| #29 (`+12` claimed) | 2 | 3 | 7 | 7 | 12 | 12 | **13** | |
+
+Counterexamples, checked again by a plain Python simulation of the same tables. Both start
+with the head at `p` = cell 1 and `t.right` = the rest of the word, so the bound is `L + 4` or
+`L + 12`.
+- **#21:** `111101110111011110101` (21 cells), entered in `D`. It reaches `L+5` in `D`, which is
+  not halting, and halts at `L+6` after 426 steps.
+- **#29:** `0111101011110000101001` (22 cells), entered in `D`. It reaches `L+13` and halts after
+  353 steps.
+
+`decided_of_depth` in both modules is therefore vacuous. The earlier "flat" reading (§9.4 of
+`4x2-steppot.md`) came from exhaustive runs to 16 cells and from random words, and those miss
+the rare words that push further. The jumps fall at about 5, 10 and 22 cells for #29 and at 21
+for #21. That looks like a counter whose digit count grows with the word, so a proof has to
+bound the depth by a function of the tape rather than by a constant. `Depth.exc_of_depth`
+already accepts any bound per configuration, which reduces the question back to "every
+excursion stays bounded".
+
+Consequences for §2 to §5: the seven crossing sequences of §2 were exact only to 13 cells.
+The suffix pattern `00100` from first-arrival analysis was a 12-cell artefact too: from 18 cells
+on there are dangerous left parts without it (`arrive.py`).
