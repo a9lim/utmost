@@ -400,3 +400,62 @@ structural induction over the word, as #9's counter lemma `inc` is), and the bri
 #44, #62, #63 (up to 14 to 256 at 14 cells), so Hennie-style bounded-crossing arguments do not
 apply; on #26 they stay at 7 (8 to 14 cells), the one place a finite crossing-sequence check
 might prove the lemma.
+
+## 8. Wall lemmas (wall lane, 2026-12-29)
+
+Tools in `../docket4x2/wall/` (Python over the steppot2 helpers; `list20.txt` is the 20 holes of
+§7.8 with their frontier sides). `probe.py`, `trace.py`, `steps.py`, `turns.py`: excursions over
+the kinv words; `clos.py`, `closgraph.py`, `closturns.py`, `subx.py`: the same over the closure
+of the blank word (every word an excursion can leave, from blank, under every entry state);
+`kturns.py`: k-testable languages of the closure with turn counts; `absint.py`, `congr.py`,
+`bisim.py`: abstractions (dead, below).
+
+### 8.1 No constant bound [ran]
+
+- **Overshoot** (furthest cell minus the word's length) grows with the word on every one of the
+  20, over the kinv words (n = 15: #13 2, #14 3, #10 5, #22 6) and over the closure words too
+  (`clos.py -M 18`: #7 3, #8 6, #10 5, #14 4, #25 7, #29 12, #33 14, #40 24, #44 30; #63
+  reaches 11 at 60 cells, `clos63`). Only #26 (5) and #13 (2) look bounded to 18 cells. So
+  summaries with a constant overshoot `C` cannot close, and `absint.py` (least fixpoint of
+  excursion summaries keyed by a k-cell context and a far type) diverges on #13 at K = 2..6:
+  a far type lets the abstracted prefix act adversarially (as in few2b §13-14) [dead].
+- **Exact behaviours look infinite-index**: depth-d bisimulation classes of #13's words grow
+  with d (11 at d = 0, then 51 .. 786) [dead].
+- **Turns per excursion** over the closure (`closturns.py`, to 16 cells): bounded only on #26
+  (at most 4 to 26 cells, crossings at most 5); slow on #15 (6), #63 (17 to 19 at 26-30 cells);
+  linear on #7, #8, #10, #11, #18, #21, #22, #33, #40, #42; 2^k on #44 (a binary counter).
+- **Sub-excursions** (`subx.py`): within one excursion from cell `p`, the head goes on to
+  `p + 1` at most twice on all 20 but #62 (three times), as the step potential allows. So every
+  excursion is a recursion with at most two calls one cell further, and termination is a
+  property of that recursion's arithmetic, not of a finite abstraction.
+
+### 8.2 #63's recursion [hand]
+
+`E_C`, `E_D` the excursion from cell `p` entered in `C`, `D`, results (exit state, new word
+from `p`): `E_C(0u) = (A, 1u)`; `E_C(1u) = (A, 1u')` or `(C, 0u')` as `E_D(u) = (A, u')` or
+`(B, u')`; `E_D(0u) = (A, 1·E_C(u))`; `E_D(1u) = (B, 1u')` if `E_C(u) = (A, u')`, else (u =
+`11v`, `E_C(v) = (A, v')`) `E_D(111v) = (A, 11·c·E_D(E_C(v)))`. `E_C` never returns `B`, so no
+excursion of #63 halts on any word; but `E_D(1^k)` grows the word by up to 10 cells at 15, and
+no linear numeration makes `E_C`, `E_D` increments (exact rational check, all words and
+`(1|011)*` words to 12-14 cells) [ran]. The composition `E_D(E_C(·))` at one level is what makes
+it hard. Open.
+
+### 8.3 #44 is a counter with multipliers, and every excursion comes back [hand, ran]
+
+`0LA1LB_1LA0RC_0RD1RC_0RB---`, frontier right. Entered by a right move: `B`, `C`, `D`. With `f =
+E_C`: `E_B(0u) = (A, 1u)`, `E_B(1u) = (A, c·u')` for `f(u) = (s, u')` (`c` = 1 iff `s = B`),
+`E_D(0u) = (A, 0·E_B(u))`, `E_D(1u)` halts. And `f` reads tokens `1`, `Z = 000`, `O = 001`,
+`H = 01`:
+- `f(Zr) = (A, Or)`, `f(Hr)` halts, `f(Or) = (A, 00c·u')` for `f(r) = (s, u')`;
+- `f(1^k r)`, `r` starting with 0: `(A or B as k is even or odd, 1^k r_N)` with `N = 2^⌊k/2⌋`
+  and `r_N` the `N`-th word of `r`'s orbit under `f` (induction on k: `f(1u)` calls `f(u)`, and
+  calls `f` once more on its result when it returned `B`).
+
+So a word is a mixed-radix counter: level `i` is a digit `Z`/`O` followed by `1^{k_i}`; a step at
+a level `O` carries `2^⌊k_i/2⌋` steps into the next level (and the digit stays `O` when `k_i` is
+odd), the blank tail is a plain binary counter, and an `H` halts when a carry reaches it.
+Termination for every word: by induction on the word's length, the orbit of a shorter tail
+being good for every number of steps, and on the blank tail by induction on the number of
+steps (`N` steps carry `⌊N/2⌋`). Checked against the TM on every word to 14 cells and 3,000
+random words to 40 (`f`'s law and termination) [ran]. Collatz-like it is not: it is a counter.
+Lean in §8.4.
