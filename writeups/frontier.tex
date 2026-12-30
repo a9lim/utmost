@@ -25,6 +25,36 @@ Universal $(3, 8)$, $(8, 3)$, and $(2, 14)$ Machines and a Proof of the Decidabi
 \begin{document}
 \maketitle
 
+\begin{quote}\small
+\noindent\emph{Live frontier note (December 2026).}  The small Turing machine
+frontier is moving quickly, and this writeup is a snapshot of the $(3,8)$,
+$(8,3)$, $(2,14)$, and $(2,3)$ results.  Subsequent work has already narrowed
+the open gap from $33$ cells to $28$: haskallcurry constructed and formalized
+standard universal machines at $(2,13)$, $(4,5)$ (at $20$ table entries,
+breaking the product-$24$ barrier), $(14,2)$, and $(13,2)$, and we
+constructed and Lean-verified a $(5,4)$ machine ($19$ instructions and a
+halt, tying $(4,5)$ at $20$ entries and dominating Neary and Woods's
+$(6,4)$).  All are verified in Lean in the \texttt{utmost} repository, moving
+the active standard universal antichain to the symmetric set $(13,2)$,
+$(8,3)$, $(5,4)$, $(4,5)$, $(3,8)$, and $(2,13)$ (leaving every universal
+cell in $[2,14]^2$ Lean-verified or implied by one).  Inside the gap,
+Madison's four unary halting $3x+1$ machines at $(7,2)$, $(4,3)$, $(3,4)$,
+and $(2,7)$ form the minimal halting $3x+1$ antichain (all Lean-proved in
+\texttt{utmost}), and $\mathrm{TM}(4,2)$ has been decided in Lean except on
+$61$ remaining tables.  For the live $[2,14]^2$ table and proofs, see
+\url{https://github.com/a9lim/utmost}.
+
+\medskip\noindent\emph{Revision note (December 25, 2026).}  An earlier
+version of this writeup mistakenly claimed that our $(2,17)$ modification of
+Rogozhin's $(2,18)$ machine was the smallest known two-state standard
+universal Turing machine.  In fact, ais523 (Alex Smith) had already posted a
+$(2,14)$ standard universal machine on Code Golf Stack Exchange three years
+earlier (September 2023), which our initial literature search missed.  This
+revised version focuses on our formalization of ais523's $(2,14)$ machine,
+our new $(3,8)$ and $(8,3)$ universal machines built on its architecture, and
+our decidability proof for $\mathrm{TM}(2,3)$.
+\end{quote}
+
 \begin{abstract}
 We compress the gap between decidable and standard universal single-tape
 deterministic Turing machines (finite-support initial tape on a blank
@@ -61,36 +91,6 @@ the $604{,}999$ orbits have no halting transition, $139{,}471$ pass by two
 general structural families, $91{,}117$ are settled by a regular closed
 non-halting attractor together with a lexicographic weighted-automaton rank
 outside it, and the remaining $11$ machines are decided individually.
-
-\medskip\noindent
-\emph{Revision note.}  An earlier version of this writeup mistakenly claimed
-that our $(2,17)$ modification of Rogozhin's $(2,18)$ machine was the
-smallest known two-state standard universal Turing machine.  In fact,
-ais523 (Alex Smith) had already posted a $(2,14)$ standard universal machine
-on Code Golf Stack Exchange three years earlier (September 2023), which our
-initial literature search missed.  This revised version focuses on our
-formalization of ais523's $(2,14)$ machine, our new $(3,8)$ and $(8,3)$
-universal machines built on its architecture, and our decidability proof for
-$\mathrm{TM}(2,3)$.
-
-\medskip\noindent
-\emph{Live frontier note (December 2026).}  The small Turing machine frontier
-is moving quickly, and this writeup is a snapshot of the $(3,8)$, $(8,3)$,
-$(2,14)$, and $(2,3)$ results.  Subsequent work has already narrowed the open
-gap from $33$ cells to $28$: haskallcurry constructed and formalized standard
-universal machines at $(2,13)$, $(4,5)$ (at $20$ table entries, breaking the
-product-$24$ barrier), $(14,2)$, and $(13,2)$, and we constructed and
-Lean-verified a $(5,4)$ machine ($19$ instructions and a halt, tying $(4,5)$
-at $20$ entries and dominating Neary and Woods's $(6,4)$).  All are verified
-in Lean in the \texttt{utmost} repository, moving the active standard
-universal antichain to the symmetric set $(13,2)$, $(8,3)$, $(5,4)$, $(4,5)$,
-$(3,8)$, and $(2,13)$ (leaving every universal cell in $[2,14]^2$
-Lean-verified or implied by one).  Inside the gap, Madison's four unary
-halting $3x+1$ machines at $(7,2)$, $(4,3)$, $(3,4)$, and $(2,7)$ form the
-minimal halting $3x+1$ antichain (all Lean-proved in \texttt{utmost}), and
-$\mathrm{TM}(4,2)$ has been decided in Lean up to $440$ listed tables.  For
-the live $[2,14]^2$ table and proofs, see
-\url{https://github.com/a9lim/utmost}.
 \end{abstract}
 
 \section{Introduction}
@@ -1589,8 +1589,8 @@ antichain at the symmetric set $(13,2)$, $(8,3)$, $(5,4)$, $(4,5)$, $(3,8)$,
 and $(2,13)$ with all $138$ universal cells in $[2,14]^2$ Lean-verified or
 implied.  Inside the gap, Madison's four unary halting $3x+1$ machines at
 $(7,2)$, $(4,3)$, $(3,4)$, and $(2,7)$ have been Lean-verified as the active
-halting $3x+1$ antichain, and $(4,2)$ is decided in Lean up to $440$ listed
-tables.  The live $[2,14]^2$ frontier table is maintained at
+halting $3x+1$ antichain, and $(4,2)$ is decided in Lean except on $61$
+remaining tables.  The live $[2,14]^2$ frontier table is maintained at
 \url{https://github.com/a9lim/utmost}.
 
 \subsection{Verification boundaries}
