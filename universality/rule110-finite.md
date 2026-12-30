@@ -782,3 +782,20 @@ against Q3(c), and the persistent left-sender. Scripts in
 [`scripts/rule110/qeve/`](scripts/rule110/qeve/). Findings appended as they
 come.
 
+- **The capped three-seeds, memoised [ran, exact]** (`qeve/memo.py`). The
+  symbolic search of `sweep3.py` walks a tree, so `k` independent events
+  are walked in all `k!` orders. `memo.py` keys each node by its
+  configuration and its coset of placements in a canonical form (column
+  Hermite basis of the coset's lattice in the seed's parameters, reduced
+  representative, objects rewritten in the new coordinates) and expands it
+  once, so the derivations form a DAG; a node met again on the DFS stack
+  would be an exact cycle (none occurs). Checked against the tree on
+  complete seeds: same longest derivation (`H G1 E1` 29, `C2 F H` 22, `C1 F
+  F` 9), with 1,951 DAG nodes where the tree had 93,685. On the 26 seeds
+  `sweep3.py` left at its cap of `10^5` tree nodes (compound model,
+  `base.pkl comp1.pkl`, every placement, every order): 23 complete at
+  depth cap 80 within 2 s each (448–37,929 nodes, longest 18–48 events);
+  `H H G1` and `H Bhat H` complete at depth cap 200 (58,932 and 165,336
+  nodes, longest 87 and 82 events). Their branches past 80 are long
+  cascades, not loops: `H H G1`'s passes through two turns of a `C3`
+  cavity at depth 61–66 and then runs down through `B`-family debris.
