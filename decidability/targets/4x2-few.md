@@ -1311,3 +1311,42 @@ wave marker (falls), a bounce or growth turns the particle marker into the wave 
 (falls), and a relaunch turns the top `ba` into `a` (falls at the `b`). The stack never holds
 more than `L` cells, `L` the tape length from `y`, so with `L` bounded the order is
 well-founded (a number below `4^(L+1)`).
+
+### Both halves of the machine are parity scanners [hand, ran]
+
+Read in runs, the particle and the wave each do one simple thing.
+
+- **The particle bounces at the first odd run of 1s of its input.** It reads a `0` as `a` and
+  a pair `11` as `b`, so it passes a run of 1s of even length whole (it always enters a run
+  aligned: after a `0`, or at the start of its input) and bounces at the last 1 of the first
+  odd run, the `1 0` there becoming `0 1`. If every run but the last is even it reaches the
+  end: the last run even is the right-runner, odd is growth, and the last runs `2^+, 0, 1`
+  entered at the `11 0 1` are the glider cut. Hence **growth happens exactly when some
+  particle's input has all its runs of 1s even except the last, which is odd** (and the
+  ending is not `1^even 0 1`).
+- **The `B` wave passes a stack segment exactly when its two counts agree mod 2.** Write the
+  stack from the top as segments `0^z (10)^h` (a run of `z` frames `a`, then `h` frames `b`
+  above it). From `B` the wave eats `(10)^h` in pairs and then the `0`s in pairs; it comes
+  out of the segment in `B` iff `z ≡ h (mod 2)`, writing `(11)^⌊z/2⌋ [001 if h odd]
+  (1101)^⌊h/2⌋`, and otherwise relaunches at the segment's bottom `0` against the `b` below it
+  (or returns in `C`/`A` at the stack bottom).
+- **The relaunched particle re-reading those outputs** passes a segment `(z even, h = 0)`
+  (pushing `b^(z/2)`), turns from aligned to offset on one segment with `h ∈ {1, 2}`, and
+  bounces at the next segment with `h ≥ 1` (or at the first with `h ≥ 3`). In blocks:
+  aligned `11 -> b`, `001 -> aa` then offset, `1101 -> ba` then offset; offset `11 -> b`,
+  `001 ->` bounce, `1101 -> b` then bounce.
+
+**The end region after a growth [hand, ran].** The tape ends `1101 1^j` (`j = 0` right after
+the growth). A particle reaching it aligned passes: `j = 0` is the glider, `j` odd the
+right-runner, `j` even `>= 2` a growth. One reaching it offset bounces there and `j` grows by
+one. So a further growth needs two offset arrivals and then an aligned one, each by a
+particle whose whole input before the end region has even runs of 1s ("long passes").
+A family where `j` climbs without bound and nothing grows: from `Z = bbbbaaaab` the end
+region `001 1101 1^j` is met aligned at the `00` again and again, each time offset at the
+`1101` (`viz.py`).
+
+**Crawlers [hand, ran].** `(…a, particle, 1101 0 Y) -> (…aa, particle, 1101 Y)` in one
+bounce and one relaunch: a `1101` head eats the 0s ahead of it one cell at a time. The glider
+is a crawler at the end of the tape. Both second growths traced (`Z = bbbaabaa`,
+`bbaabaaaabaaaab`) are a crawler meeting `1101 · 1^(odd) 0 1^k` with `k` odd: the head's last
+1 joins the odd run into an even one, and the particle passes to the end.
