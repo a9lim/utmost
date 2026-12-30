@@ -947,8 +947,8 @@ come.
     leaves `F C2 A`; the `b` turns a `C1` further left into an `E1`; for
     that to repeat, a `C2` has to become a `C1` again, which takes an `A`
     from its left, and the `F` just left of the `C2` stops every `A` (`A +
-    F -> Ebar`). As multisets the four rules close up exactly (`C1 b F A
-    -> b F C1 A`), so order 0 can't see the difference, and order 2 sees
+    F -> Ebar`). As multisets three of the four close up exactly (`C1 b F
+    A -> b F C1 A`), so order 0 can't see the difference, and order 2 sees
     "`A` left of `C2`" whether or not an `F` stands between. A certificate
     that works has to see the wall: an order-3 term on (`A`, `F`, `C2`) in
     that order, which `lp3.py` supports but at 42 types is about `10^7`
