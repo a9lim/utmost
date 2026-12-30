@@ -759,6 +759,12 @@ By group (`4x2-holes-groups.tsv`) they are N 11, AT 34, A 10 and T 6.
      cells), a run from `n` entries has at most `3(n + 1)` excursions,
      which proves `MacroE0` and `MacroE1`; what excursions leave behind
      grows about 1.5× per cell, so that claim needs a description of it.
+     That claim is false (gliders4 lane): constructive search found T20
+     streaks of 4 and 5 (68 and 55 cells) and a T19 streak of 4 (54
+     cells), so no constant streak bound exists. Every call inside one
+     excursion ends, so both lemmas reduce to finiteness of the
+     top-level loop; bottom-first lex order falls there but isn't well
+     founded, and an ordinal on the call tree is the remaining idea.
      T19's streak grows to 3 at 24 cells and needs another measure. T2's transient is a
      regular counter (record gaps in equal pairs that quadruple), nearer
      the counters.
