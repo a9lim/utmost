@@ -400,3 +400,59 @@ structural induction over the word, as #9's counter lemma `inc` is), and the bri
 #44, #62, #63 (up to 14 to 256 at 14 cells), so Hennie-style bounded-crossing arguments do not
 apply; on #26 they stay at 7 (8 to 14 cells), the one place a finite crossing-sequence check
 might prove the lemma.
+
+## 10. The no-`000` group: #7, #10, #22, #25 and #15 (heavy5 lane, 2026-12-29)
+
+The lane's piece: the wall lemma of §7.8 for the holes whose frontier-side invariant is "no
+`000`" (#7, #10, #22, #25) and #15 (no `00`, no `010`). Probe scripts in
+`../docket4x2/heavy5/` (`exc.py` one excursion, `exhL.py` every word of a K-testable
+language, `brk.py` structured and random attempts to break the lemma, `cjump.py` an
+excursion printed at the pivot state, `allw.py` every word, `grow3.py` long random words). All
+in the frontier-right picture (`SIDE L` reflects), wall at cell 0, region from cell 1.
+
+### 10.1 Probes [ran]
+
+- **Excursions are short and local on random words.** Mean 7 to 30 steps at every length up to
+  640 cells (`grow3.py`, words drawn from the language's blocks), most reading only a few cells
+  next to the wall; #10's longest grow linearly (20,708 steps at 640 cells), the others stay
+  under 600 steps.
+- **Extensions inside one excursion grow, slowly.** Exhaustive over the language (`exhL.py`):
+  the most fresh cells written past the word's end in one excursion is 3 on #7 (7 to 13
+  cells), 4 on #10 at 13, 6 on #22 at 12 to 19 and 8 at 20 (`1^16 0111`), 7 on #25 at 13, and
+  3 on #15 to 26 cells. Longest exits: #22 343 steps at 20 cells, #15 143 at 26.
+- **Termination needs no invariant up to 10 cells.** From every word of up to 10 cells, not
+  only the language's, and every entry state, each excursion exits, halts or enters evtc's
+  closed set on all five (`allw.py`). The invariant is what keeps the region's words in a
+  language a proof can describe, not what makes excursions end.
+- **Attempts to break the lemma [ran, none found].** Periodic words built from up to three
+  pieces of `1, 11, 111, 01, 011, 0111, 001, ..., 1100`, repeated up to 7 times (to about 80
+  cells), and 8,000 random block words of 30 to 250 cells per machine: every excursion exits
+  with a word of the language, halts, or runs off as a closed pattern (`brk.py`; the far runs
+  re-checked against evtc's set out to 400 cells). #22 never halts inside the region.
+
+### 10.2 The excursions read through one state [hand, checked by `cjump.py`]
+
+Every step of these five belongs to a move of one pivot state, as for #7 in
+`4x2-extend.md` §3. Head in brackets, tape order, frontier-right picture:
+
+- **#7** `---0LB_1LB0LC_1LA0RD_1RD1RC` (pivot `C`): right jump `[1] 0^a 1 -> 0 1^a 1 [.]`
+  (`D` runs off on blanks: the closed `D:.*[0]`), left jump `1 0^a 1 [0] -> [.] 0 1^a 0 1`,
+  halt on `0 [0]`. **#25** `---0LB_0LC1LB_1LA0RD_1RD1RC` has the same right jump; its left jump
+  is `0 1^a 1 [0] -> [.] 0 1^a 0 1` (`B` keeps 1s, stops on a 0), halt on `0 [0]`.
+- **#22** `1LA0LB_0LC---_1LA0RD_0RD1RC` (pivot `C`): right jump `[1] 0^a 1 -> 0 0^a 1 [.]`
+  (`D` keeps the 0s), left jump `0 1 0^a [0] -> [.] 0 0 1^a 1`, halt on `1 1 0^a [0]`.
+  **#10** (reflected `0RA1RB_1LC0RA_1LB0LD_0LB---`, states renamed `A->D, B->C, C->A, D->B`)
+  differs from #22 in one entry, `A0 = 1LC`: its left phase alternates `A`/`C` over 0s.
+- **#15** (reflected `---0RB_0RC1RC_1LD0RA_1LC0LD`, pivot `C`): hop `[1] 1 z -> 0 0 z [.]`
+  (halt on `[1] 0`), jump `0 1^a [0] -> [.] 1 0^a 1`. In two-stack form (half-tapes outward from
+  `C`) the hops pop `1 z` from the right and push `z 0 0`, the jumps pop `1^a 0` from the left
+  and push `1 0^a 1`. Entering at cell 1 in `A`, `B`, `C` is a hop that began at cell 0, -1,
+  -2; exits are a jump whose `D` walks onto the wall (`D`) or whose `C` lands on it (`C`).
+  Leftward from a turn the jumps read the hops' kept cells `z` as a two-state scan: in state 1,
+  `z = 1` leaves the block `1 1 0` and stays, `z = 0` leaves `1 1 1` and goes to state 3; in
+  state 3, `z = 0` leaves `1 1 1` and goes back to state 1, `z = 1` turns right and hops on, two
+  cells out of the old alignment.
+
+The walls make one difference from the frontier problems the extend and few2 lanes met: the
+cells beyond the wall are never read during an excursion, so there is no junk. The old tape
+enters only through the region word, which is in the language.
