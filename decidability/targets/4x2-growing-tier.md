@@ -329,3 +329,32 @@ stretch's first excursion is `SW(s + 5)` on `O_c[4:] X`, so there are three nest
 on overlapping cells. The black-box abstraction of §6.4 is too coarse for this, and so is the
 sparse prefix. What's missing is a theory of `SW` on `sparse . X` inputs (gap residues mod 4
 and the left phase through `(10)*` chains), and that is where #24 stands.
+
+## 7. #24, third look (2026-12-29): what (I') should say, and the shape of `P`
+
+Scripts in `../docket4x2/growing/t24/` (`walk7.py` is the C-walk with a step function that
+returns the next cell or the reason it stopped).
+
+### 7.1 (I') as stated is false; its conclusion survives [ran]
+
+The next stretch after a `d = 0` visit can go below `t - 5`. From `k = 3` and
+`R = 010100000010101111100000001110001010100011` the `d = 0` visit has
+`R' = 00000100001000101111100000001110001010100011`, and the stretch from it reaches `t - 9`
+(two blocks down into the wall) before ending in the right runner, with no visit
+(`lowdip.py`). On 300,000 random chains (words to 44 cells, `R` starting `01`) the lowest
+cells after a `d = 0` visit were `t`, `t - 4`, `t - 5` and once `t - 9`, and never a visit. So
+the claim hE needs is the weaker **(I'')**: *no visit follows a `d = 0` visit*. A proof that
+watches the lowest cell won't work; it has to show the wall never cascades.
+
+### 7.2 The read part of `R'` [ran]
+
+Write a `d = 0` visit's word as `R' = 0^5 1 0 · P · X`, with `P` the cells the previous stretch
+read (up to its highest cell) and `X` unread. On 6,893 sampled `d = 0` visits:
+
+- `P` is sparse, `0^{g0} 1 (0^{g_i} 1)* 0^f` with `g_i >= 3` and `f` in `{1, 2, 3}`.
+- `g0` is 3 (6,802 times) or 5 (91). When it is 5 the next gap is 4 (all but one) or 6.
+
+Every visit from `0^5 1 0 · P · X` with `P` in that shape and `g0 = 3` settles with no further
+visit, for every `X` up to 9 cells and `P` with up to two inner gaps up to 12 (`safex.py`), and on
+200,000 random samples (`safetest.py`). With `g0 = 5` the only failures are `P = 000001 0^f`
+(`f` = 2, 3) and `P = 000001 0001 0`, shapes the data never produce.
