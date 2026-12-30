@@ -669,6 +669,14 @@ By group (`4x2-holes-groups.tsv`) they are N 11, AT 34, A 10 and T 6.
   them (#7, #8, #10, #11, #13, #14, #15, #22, #25, #26) have runaway
   gliders inside excursions on some words. #40 is nearest #44's shape;
   #18, #19, #33 count in Fibonacci numeration over words with no `00`.
+  #21 and #29 are decided in `HeavyBatch` given one depth claim each
+  (`decided_of_depth`): an excursion stays within 4 (#21) or 12 (#29)
+  cells past the word until it halts or returns, true on every word to
+  16 cells and 3,000 random words to 300 cells, flat from 6 and 10
+  cells on. `Heavy/Depth.lean` turns any such depth bound plus a
+  frontier-side step potential into `Wall.hret_of_exc`'s hypothesis.
+  #21's excursions are a short recursion (exact on 24,573 excursions)
+  and #29's a rotor walk on 2-bit digits; neither has a measure yet.
 - **Tooling toward `hE`**
   ([`4x2-termination.md`](../decidability/targets/4x2-termination.md),
   [`4x2-macro.md`](../decidability/targets/4x2-macro.md)). Hand proofs
