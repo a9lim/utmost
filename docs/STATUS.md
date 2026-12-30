@@ -355,8 +355,17 @@ By group (`4x2-holes-groups.tsv`) they are N 11, AT 35, A 10 and T 7.
     finishes, and it reduces to two lemmas about finished calls (a call
     that returns in `C` after growing the frontier once doesn't grow it
     on relaunch, and its relaunch's first inner call doesn't either,
-    except at the glider), both true on every input to 16 cells; proving
-    them needs the parity of the runs of 1s the wave rebuilds. #1 and #5 return at most 4 times at 20–80 cells. #1 ranks (59
+    except at the glider), both true on every input to 16 cells. Both
+    are false (claimN2 lane): `G(111100110000110000111)` (21 cells)
+    returns in `B` having grown the frontier twice, and a 58-cell word
+    grows it three times (2,967 steps), so no constant growth bound is in
+    sight and exhaustive checks to ~24 cells aren't evidence here. `G` is
+    a stack machine (frames `0` and `10`; a particle and a three-state
+    wave, both parity scanners), and an order on stacks read from the
+    bottom falls at every step, so *any* bound on total growth in terms
+    of the input proves Claim N. The remaining candidate is a floor lemma
+    (the lowest stack height strictly falls between growths), weakly
+    supported. #1 and #5 return at most 4 times at 20–80 cells. #1 ranks (59
     levels, 4.9 s) with only five visit classes exempt,
     `B:[0]011(01101010|01101101|1010101|10110101|10110110).*`; two enter
     the closed set at once, one maps to another in 74 steps without
