@@ -66,3 +66,54 @@ is `Orb 1`, and `out_B`, `out_C` follow by the one-cell rules. The compiled deci
 a direct simulation of the original table on all 1,800 configurations with at most 3 cells
 each side (526 halt).
 
+
+## 2. #62: `0LB---_1LC0RD_0LD1LA_0RB1RB`, frontier R [ran, hand]
+
+Scripts in the lane's scratch (`r62.py` the recursion, `depth*.py` counts by depth, `clos.py`,
+`rle.py`, `lang.py` the blank's closure); summarized here.
+
+**Recursion.** `A`: 0 → 0LB, 1 halts. `B`: 0 → 1LC, 1 → 0RD. `C`: 0 → 0LD, 1 → 1LA. `D`: 0 → 0RB,
+1 → 1RB. A right move enters `B` or `D`; an excursion at cell `p` is a run of sub-excursions at
+`p + 1` on the evolving tail. Checked against the TM on every word up to 12 cells, both entries
+(16,382 cases, 0 mismatches).
+
+**Exit shapes (structural, no induction).** The exit is fixed by the state at `p`: `A` on 0
+exits `B` writing 0, `B` on 0 exits `C` writing 1, `C` on 0 exits `D` writing 0, `C` on 1 exits
+`A` writing 1. So a return in `B` or `D` leaves a 0 on its first cell, in `A` or `C` a 1, and
+`E_B` on a `0…` word is immediate, `(C, 1 u)`. Then:
+- `E_B` never exits `A` (its cell holds 0 from the first step on, or it is immediate).
+- `E_D(0 u)` exits `C` or `D` only (the cell stays 0 until the exit).
+- `E_D(1 u)` exits `A` or `D` only.
+- **No excursion halts on any word**: `A` reaches a cell only by a `D`-sub's return, and a
+  `D`-sub runs only after `B` on 1 wrote a 0.
+- The chains at one cell, with `·` an immediate `E_B` on a `0…` word: `B0`: none. `B1`: `D`-sub
+  → `A`: exit `B`; → `C`: exit `D`; → `D`: `·`, exit `D`. `D0`: `B`-sub → `B`: exit `C`; → `C`:
+  exit `D`; → `D`: `·`, exit `D`. `D1`: `B`-sub → `C`: exit `A`; → `D`: `·`, exit `A`; → `B`:
+  `D`-sub on the `0…` result → `C`: exit `D`; → `D`: `·`, exit `D`. At most three sub-excursions,
+  at most two that recurse.
+
+**So every word but the blank is easy**: `Orb (3 N) u → Orb N (y :: u)` (an orbit carrying the
+exit shapes, with the `B`-component on `0…` words forced to `(C, 1 u)`), and strong induction on
+the length reduces everything to the blank's own orbit, `Orb N []` for all `N`, with arbitrary
+entries. That is the whole difficulty.
+
+**The blank [ran].** Unlike #44's (a binary counter: `N` excursions on `000` use `⌊N/2⌋` of the
+tail) and #40's (one tail excursion per excursion on all-`C` blocks), #62's blank orbit spreads:
+- `N` top-level excursions reach depth about `2.5 N`; the per-depth maximum count rises to about
+  `2.4 N` around depth `N` and then falls by one per cell.
+- Counting only excursions that recurse (not `B` on `0…`), the maximum at depth 1 is `N - 1`, but
+  per entry sequence the count can rise with depth by up to about `N / 3` (e.g. `BDDBBBBBBBBB`),
+  so no count, weighted by entry type, decreases from one cell to the next.
+- The closure of the blank (52 words to 14 cells, 124 to 22, all with isolated 0s) has the shape
+  `P · (0 111)^k 0 11`: a train of `0111` blocks ending in `011`, behind a prefix `P` of runs
+  (`[0] 1^a`, `[0] 1^a 0 1^b`, with `b` in 4, 5, 6, 7, 9, 10, 13, …, and `4`-runs). `E_D` on the
+  train itself is a traversal that shifts it one cell deeper: `E_D(T_k) = (C, 1 T_k)`, by
+  induction on `k` through one `E_D` call per block (`E_D(0111 r)` calls `E_B(111 r)`,
+  `E_D(11 r)`, `E_B(1 r)`, `E_D(r)`, the last returning `(C, 1 r)`). Long leading runs turn into
+  several new blocks at once (`1^13 T_8 → 0 11 0 1111 0 1111 T_10`), so the train grows at its
+  deep end by up to 2 blocks per top-level excursion.
+So a proof for #62 needs the blank's orbit described exactly, a closed language of prefixes in
+front of the train with a law for each (prefix, entry), as heavy4 did for #21's families. Not
+attempted in Lean yet.
+
+Collatz watch for #62: nothing Collatz-like; the blank's orbit is linear (depth about `2.5 N`).
