@@ -349,5 +349,19 @@ followed by **five** excursions that stay inside the wake before the wall cycler
 
 The last three are the quick approach to the cycler (`(1, 1, 4, ...) -> (1, 6, ...) ->
 (1, 4, ...)`), but three non-trivial excursions return inside one wake. So the streak bound
-`B = 2` of §9 fails for streaks ending in `cyc` at 55 cells; whether it fails for streaks
-that end by reading new input is checked next.
+`B = 2` of §9 fails for streaks ending in `cyc` at 55 cells.
+
+It fails for streaks that end by reading new input too. `gl4/beam3.py` (the same beam, a run's
+streaks counted as E visits between reads of the unread rest as `k`; bumping it is free, as in
+`streak.py`) finds, checked with `streak.py`'s own definition (`gl4/verify.py`):
+
+- streak 3 ending in `S` from the E1 read prefix
+  `P = (1, 3, 4, 14, 2, 1^14, 2, 1^9, 29, 27)` (31 entries, 136 cells), and from
+  `(1, 3, 4, 14, 2, 1^14, 13)` (71 cells);
+- streak 4 ending in `S` from `P = (1, 3, 4, 24, 1^10, 2, 1^11, 2)` (84 cells), and from
+  `(1, 3, 4, 24, 1^10, 2, 1^3, 2)` (68 cells) in the family `(1, 3, 4, 2j, 1^p, 2, 1^q, 2)`.
+
+So T20's streaks grow with the input, like T19's: no constant `B` works, and the reduction
+"`B = 2` gives `3(n + 1)` excursions" has a false premise. The wakes that carry long streaks
+are runs of pairs (`1^p`) between small even gaps under the top `(1, 3, 4, 2j)`. What a proof
+needs is a quantity on wakes that returning excursions lower, not a count.
