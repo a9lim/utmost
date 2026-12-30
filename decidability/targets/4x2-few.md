@@ -1350,3 +1350,33 @@ bounce and one relaunch: a `1101` head eats the 0s ahead of it one cell at a tim
 is a crawler at the end of the tape. Both second growths traced (`Z = bbbaabaa`,
 `bbaabaaaabaaaab`) are a crawler meeting `1101 · 1^(odd) 0 1^k` with `k` odd: the head's last
 1 joins the odd run into an even one, and the particle passes to the end.
+
+### G2 is false too: three growths at 58 cells [ran]
+
+The second growth is made by **context-free gadgets**: stacks `X` such that the run from
+`(Y X, B, 1101)` reaches its next growth without ever popping into `Y`, so `Y` is arbitrary
+(`gadget.c`: 498 distinct tops to 20 frames). At that growth the top is mostly
+`(ab)^r ba b^m`. From `(Y (ab)^r ba b^m, B, 1101)` the run is forced for a while:
+
+- `m` odd: the right-runner (`m = 3 mod 4`) or the glider (`m = 1 mod 4`) for every `Y`, no
+  growth;
+- `m` even: it reaches `(Y, B, (001)^(r+2) 1101 1 (1101)^(m/2 - 1))` [hand, checked]: the
+  wave eats `b^m` into `(1101)^(m/2)`, relaunches at `ba`, the particle bounces at the second
+  `1101`, and the wave eats `(ab)^(r+2)` into `(001)^(r+2)`.
+
+So everything rests on how the "barrier" `(001)^s` before the end erodes under an arbitrary
+`Y`, and it is not monotone in `s` (`barrier2.c`, every `Y` to 21 frames, end `11011`): growth
+from some `Y` at `s = 5` (2,989 of them) and `s = 7` (2), none at `s = 6`. The gadget
+`X = bbabbaaaabaaaab` (bottom to top) leaves `(ab)^5 ba bb`, i.e. `s = 7`, and with
+`Y = bbbbbbabbbbbbbaabbaaa` below it the run from `(Y X, B, 1101)` grows twice more.
+
+On the machine (`claimN/gcn.py`): `v` = the 58 cells
+`1111111111110111111111111110011110001111011110000110000111` (the particle pushes `Y X` and
+grows), the run from `E(0)` over `1 1 v` returns in `C` after 2,967 steps with the frontier
+59 -> 62. **Total growth 3**, past the "at most two" that held on every `v` to 24 cells and
+every stack to 24 frames: the exhaustive checks were simply too short for a 36-frame stack.
+
+What this means for Claim N: any bound on total growth in terms of the input still closes it
+by the lexicographic measure, but no constant bound does, as far as anything seen says. The
+open question becomes whether gadgets chain (each growth consuming fresh stack below, so that
+growth is bounded by something like `|v| / c`), or whether some run grows without bound.
