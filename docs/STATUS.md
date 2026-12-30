@@ -192,7 +192,7 @@ finite tape. It rests on `propext` and `Quot.sound`.
     [`4x2-enumeration.md`](../decidability/targets/4x2-enumeration.md)).
   - `M4N2Class` states the class theorem outright once no hole is left.
 
-### Holes closed since the last fold-in: 221 of 282
+### Holes closed since the last fold-in: 222 of 282
 
 Each batch is an emitted library, gitignored under `lean/Generated/`, and
 checked on the Mac by `lake build <Batch>`. Every `_decided` theorem in it
@@ -228,7 +228,7 @@ rests on `propext` and `Quot.sound`. Its machines are listed in
 | `BlocksBatch` | 4 | T26, T25, T16 and T3, by exact bounce maps on gaps and measures that fall per bounce (T3 by nested structural inductions over its run model) | [`4x2-block-bouncers.md`](../decidability/targets/4x2-block-bouncers.md) |
 | `GrowingBatch` | 2 | #39 of the growing tier, over a 12-level exempt rank, by its visit map in closed form and `2·len + bonus(first token)`; #24 by an ordinary 12-level rank over a closed set found from a mid-run start (`utmost rank --closed-search`) | [`4x2-growing-tier.md`](../decidability/targets/4x2-growing-tier.md) |
 | `ZigzagsBatch` | 3 | T23, T22 and T13, over a stopping set given as a predicate, by a falling measure per stage of each phase (T13 by a lexicographic `(Φ, σ)` per cycle of its wall model) | [`4x2-zigzags.md`](../decidability/targets/4x2-zigzags.md) |
-| `HeavyBatch` | 1 | #44, with no rank, by `Utmost/HeavyReturn.lean` over a closed set of one class and a wall lemma (its excursions are a mixed-radix counter); #63 and #7 reduced to their wall lemmas | [`4x2-steppot.md`](../decidability/targets/4x2-steppot.md) |
+| `HeavyBatch` | 2 | #44 and #40, with no rank, by `Utmost/HeavyReturn.lean` over a closed set of one class and a wall lemma (its excursions are a mixed-radix counter); #63 and #7 reduced to their wall lemmas | [`4x2-steppot.md`](../decidability/targets/4x2-steppot.md) |
 | `Bouncers2Batch` | 1 | The sibling: a bounce as a two-outcome recursion, and a measure from two lemmas on it | [`4x2-bouncers4.md`](../decidability/targets/4x2-bouncers4.md) |
 | `FewBatch` | 2 | #9, a binary number that falls (a potential that drops at every step, with the frontier exempt); #4, one 1 cleared per visit | [`4x2-few.md`](../decidability/targets/4x2-few.md) |
 | `Narrow2Batch` | 1 | #37: an exempt rank over run-length sides, and by hand the two-run visits as base-3 arithmetic | [`4x2-growing.md`](../decidability/targets/4x2-growing.md) |
@@ -238,19 +238,19 @@ rests on `propext` and `Quot.sound`. Its machines are listed in
 | `BinCounterBatch` | 1 | The N binary counter: a rank with blanks exempt, then by hand a glider cycle and an abstract machine on five parts whose lex measure falls each step | [`4x2-bincounter.md`](../decidability/targets/4x2-bincounter.md) |
 | jobe | 3 | The restored search; certificates in `~/scratch/utmost-old/oldrank-certs.txt` | [`4x2-neither.md`](../decidability/targets/4x2-neither.md) |
 
-The batches overlap: the 245 rows of the batch TSVs cover 218 distinct
-holes, and the three from jobe make 221. The fold-in on jobe waits for the
+The batches overlap: the 246 rows of the batch TSVs cover 219 distinct
+holes, and the three from jobe make 222. The fold-in on jobe waits for the
 next free stretch there.
 
-### The 61 left (`data/4x2-holes-left.tsv`)
+### The 60 left (`data/4x2-holes-left.tsv`)
 
-By group (`4x2-holes-groups.tsv`) they are N 11, AT 34, A 10 and T 6.
+By group (`4x2-holes-groups.tsv`) they are N 11, AT 33, A 10 and T 6.
 
 - **Only the frontier** ([`4x2-aside2.md`](../decidability/targets/4x2-aside2.md),
   [`4x2-flat.md`](../decidability/targets/4x2-flat.md)).
-  - On 45 holes, a rank goes through over a closed set once the
+  - On 44 holes, a rank goes through over a closed set once the
     configurations at one or both ends of the tape are exempt
-    (`machineDecidedBy_of_rank_exempt`). That is 33 of the 44 A and AT
+    (`machineDecidedBy_of_rank_exempt`). That is 32 of the 43 A and AT
     holes and 12 of the 17 N and T holes. Per machine: `4x2-aside-exempt.tsv`,
     `4x2-nt-exempt.tsv` and
     `4x2-noclosed-exempt.tsv`, with four changes from the triage, glider and
@@ -669,6 +669,13 @@ By group (`4x2-holes-groups.tsv`) they are N 11, AT 34, A 10 and T 6.
   them (#7, #8, #10, #11, #13, #14, #15, #22, #25, #26) have runaway
   gliders inside excursions on some words. #40 is nearest #44's shape;
   #18, #19, #33 count in Fibonacci numeration over words with no `00`.
+  #40 is closed the same way (`Heavy/H40.lean`): `A` reads the word in
+  blocks `0001`, `001`, `011`, `010`, `1` (halts) and `0000` (→ `0001`),
+  each using at most three excursions of its tail, so the block lemmas go
+  through by induction on `N` with budget `3N`, then on length. #62's
+  words all reduce to the blank's own orbit (`P · (0111)^k 011`), where
+  one excursion slides the whole `0111` train a cell deeper and no
+  weighted count falls; its run laws by residue are what's left.
   #21 and #29 are decided in `HeavyBatch` given one depth claim each
   (`decided_of_depth`): an excursion stays within 4 (#21) or 12 (#29)
   cells past the word until it halts or returns, true on every word to
