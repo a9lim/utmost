@@ -117,3 +117,34 @@ front of the train with a law for each (prefix, entry), as heavy4 did for #21's 
 attempted in Lean yet.
 
 Collatz watch for #62: nothing Collatz-like; the blank's orbit is linear (depth about `2.5 N`).
+
+### 2.1 Why the blank resists a count, and what a proof needs [ran]
+
+- **No local measure decreases with depth.** An LP over every entry sequence up to 10 for a
+  weighting of excursions by type (entry state and the next 1, 2 or 3 symbols) that strictly
+  drops from each depth to the next is infeasible for all three widths. The reason is the
+  train: a traversal `E_D(T_k) = (C, 1 T_k)` passes every cell of it once, so counts are flat
+  along the train and fall only at its end. There termination is the train's finiteness
+  (induction on `k`, the block law `E_D(0111 r) = (C, 1011 v)` when `E_D(r) = (C, v)`), not a
+  count.
+- **The reduction is not progress by itself.** The real runs need excursions only into regions
+  that started blank (`hret` beyond the tape's right end), so "every word, given the blank's
+  orbit" (the one-cell lemma above) is equivalent in content to the open claim. Not worth a
+  Lean module on its own.
+- **The prefix side is a transduction.** One excursion on `1^a T_6` turns the run into mixed
+  runs by what looks like residue classes of `a` (`a = 12`, `B`: `0 1^5 0 1^7 0 111 T_6`;
+  `a = 13`, `B`: `0 11 0 1111 0 1111 0 111 0 111 T_6`; `a = 18`, `B`: `0 1111 0 1111 0 1^9 0 111
+  0 111 T_6`), consistent with the precision lane's `1^n` reading (`4x2-precision.md`, linear by
+  `n mod 8`, about `2.6 n` cells out).
+
+**What is left for #62.** The blank's orbit described exactly: the run laws `E_X(1^a r)`,
+`E_X(0 1^a r)` in front of the train (by residue of `a`, as H44's `ones_law` did for #44), the
+train's traversal laws, and the closure of the prefix language they generate, with each law
+checked to send the language into itself. The walkers also need a small variant of
+`reaches_left_walk`: #62 lacks `LowCell.Cond`, and with the side-L certificate from `steppot/emit.py`
+(base 2, weight 27 on a 1, kappa `[-67, -34, -31, -16]`, `Valid` by `decide`) the natural closed
+set is `B`, `C` on a blank and `D` on a blank followed by a 0, all with a blank left half
+(`Mitm.ofTables 4 2 2 2 [0, 1, 1, 1] [0, 1, 0, 1] 4912`, the right class remembering the first
+symbol). `D` on a blank with `1 …` to its right is not a walker, but no left move produces it
+(`C` on 0 writes the 0 that `D` then reads), so the variant's `hwalk` would carry the symbol
+the entering move wrote.
