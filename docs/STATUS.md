@@ -313,6 +313,11 @@ By group (`4x2-holes-groups.tsv`) they are N 7, AT 26, A 10 and T 3.
     set a new rightmost reach come in a row (observed `K = 2` on every
     word to 18 free cells and 200,000 random ones); each such pass is one
     of about a dozen clean rewrites of the prefix up to the first odd gap.
+    A separate Lean reduction in `FewBatch` scans from the other end.
+    With X = 11, Y = 011 and p any string of XXX and XYX blocks,
+    `F11.code_decided_of_tail` needs only totality of a recursion on
+    p Y Xⁿ Y w. The cases p and p Y Xⁿ are proved for all p and n
+    ([left scans](../decidability/targets/4x2-few.md#11-from-the-left-lean-reduction-open)).
     On #12 the rightmost 1 never decreases after the first step (by hand),
     so every visit word starts `(1, k ≥ 1, …)`, and `X 1 0^(2j) 1 0 1`
     becomes `X 0 (1 0)^j 0 1 0 1` in `15 + 4j` steps without reading `X`,

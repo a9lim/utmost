@@ -1545,3 +1545,75 @@ At j = 1, 3 or 4 a long tail (n ≥ 14) stops by the pure-run lemma.
 Finally induct on the unprocessed right cells for arbitrary states
 and tapes. `lake build FewBatch` checks the decider and theorem
 `F1.decided`, both on `propext` and `Quot.sound` alone.
+
+## #11 from the left [Lean reduction, open]
+
+`---0LB_1RC0LD_1RB0RC_0LC1LA`, code 69977942.
+`lean/Decidability/M4N2/Few/F11/` in `FewBatch`.
+This approach needs neither a step potential nor the proposed
+bound on non-record passes.
+
+**Scan.** Read the left half nearest first. Start G(w) in D on
+11w with an arbitrary right half. Return in B or C on that
+unchanged right half, with the new left word x. Stop means a
+halt or one of two escapes. D on 11 with only blanks beyond
+drifts one cell left every five steps, adding a zero to the right.
+B and C run right across blanks.
+
+Write z for prepending 1 and interchanging B and C. All operators
+preserve stop. Directly from the machine,
+
+    G(ε), G(11), G(110w)     stop
+    G(1), G(10)              C 01111
+    G(100w)                  C 01111w
+    G(0w)                    z G(w)
+    G(101w)                  z G(10w)
+    G(111w)                  t G(w)
+
+where t(C x) = C 011x and t(B x) = z G(x). These are
+`Scan.lean` and `Tape.lean`. Totality of G gives the decider by
+induction on the unexamined right cells in B and C (`Decided.lean`).
+
+**Two letters.** Write X for 11, Y for 011, and [w] for the bit
+expansion of a word in X,Y. Use S(w) = G(1[w]). A C return on
+x now denotes C [x], and a B return on x denotes B 1[x]. In
+this notation the two operators are
+
+    Z(C x) = B x             T(C x) = C Yx
+    Z(B x) = C Xx            T(B x) = Z S(x).
+
+Let V insert XX after the first Y, appending YX if there is no Y.
+The complete recursion in `Digits.lean` (with U = T S) is
+
+    S(ε)       = C YX
+    S(Yw)      = C X V(w)
+    S(XXXw)    = T T S(w)
+    S(XYXw)    = T Z T S(w)
+
+with stop on every other input. For arbitrary words G(w), induct
+on length, keeping the invariant that a return is of length
+at most |w|+2 or is in the two-letter language above. The only
+nested call G(x), in G(111w), then either has shorter input or
+is an S call. This is `total_of_digits` in `Total.lean`.
+
+**Two infinite families proved.** Write p for any concatenation
+of XXX and XYX. Theorems `end_empty` and `end_run` in `Tail.lean`
+settle S(p) and S(p Y Xⁿ) for every p and n. The possible C
+returns in the invariant are Xⁿ YX, YY Xⁿ YX, and Y i Y v with
+i either letter. A B return on x either has S(x) stopping or
+has S(x) = C Yv and S(X V(v)) stopping. The latter case closes
+under both operations since TT gives B X V(v) and TZT gives
+C YXYv. The two ways to get such a B from C require checking
+Xᵐ YXXX and XYXXY Xⁿ YX. Only positive multiples of three for
+m and n = 1 respectively can return in these checks.
+
+**Remaining obligation.** `TailTotal` asks for a finite derivation
+of S(p Y Xⁿ Y w) for all p, n and w. A nested call can extend
+the tape even when the first scan does not. For example, with
+X written 1 and Y written 0, S(10110101100) returns B on
+00111011111101. The first call S(10101100) returns B on
+1111011110 without growth, then S(1111011110) extends the tape
+by three cells (`nested_growth`). The two families alone do not close
+the induction. `code_decided_of_tail` takes just `TailTotal`
+and decides all starting tapes and states. The conditional decider,
+the tail reduction and `end_run` use only `propext` and `Quot.sound`.
