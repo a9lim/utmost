@@ -1,3 +1,4 @@
+import Decidability.M4N2.Gliders.M3.Example
 import Decidability.M4N2.Gliders.Scan.Odd
 import Decidability.M4N2.Gliders.T2.Decided
 import Decidability.M4N2.Gliders.T9.Decided
@@ -8,6 +9,9 @@ import Decidability.M4N2.Gliders.T19
 
 /-!
 Root of the Lake target `GlidersBatch` for `(4, 2)` gliders.
+
+M3 (#66) reduces to normal words without 111 after cutting a
+50-step drift. A clean input admits ten returns (§23).
 
 T2 is decided by four left scan modes and a nine-state weight
 for the return to a blank right edge (§22).
@@ -71,3 +75,11 @@ includes a second translated cycle for #14, with 438 steps per period.
 #print axioms Decidability.M4N2.Gliders.T2.code_eq
 #print axioms Decidability.M4N2.Gliders.T2.decider
 #print axioms Decidability.M4N2.Gliders.T2.decided
+
+#print axioms Decidability.M4N2.Gliders.M3.period
+#print axioms Decidability.M4N2.Gliders.M3.perpetual_sound
+#print axioms Decidability.M4N2.Gliders.M3.total
+#print axioms Decidability.M4N2.Gliders.M3.project
+#print axioms Decidability.M4N2.Gliders.M3.decider
+#print axioms Decidability.M4N2.Gliders.M3.decided_of_clean
+#print axioms Decidability.M4N2.Gliders.M3.ten

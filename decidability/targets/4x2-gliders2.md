@@ -787,3 +787,49 @@ only `propext` and `Quot.sound`. All 6,152 starts through seven
 cells agreed with a 1,500-step simulation. There were 4,158
 halts, the longest in 111 steps. This closes the last hole in
 group A.
+
+## 23. M3 right scans and triples
+
+[lean] [open] M3 (#66) `---1LB_1RC0LD_0RB1RC_1LA0LB`, code
+263041597. The [scan](../../lean/Decidability/M4N2/Gliders/M3/Scan.lean)
+starts just after B crosses a zero to the right. It works on the
+remaining right word w, nearest cell first, with arbitrary tape to
+the left of that zero. Write b(x) or d(x) for a return to the
+untouched left half with x on the right. S toggles the tag and
+prepends 0 to the word.
+
+```
+G(01x) = b(110x)
+G(1x)  = S G(x)
+G(00x) = b(11y)     if G(x) = d(y)
+G(00x) = S G(y)     if G(x) = b(y)
+```
+
+On an empty word or a single 0 the machine escapes right. Every
+successful scan returns a word of length |w|+1. Both recursive
+calls on 00x therefore have shorter inputs. Every b return has
+form (00)^k 110v. A d return has one extra initial zero.
+
+At the blank left edge D halts via A and B repeats on the returned
+word. Other left contexts reduce to this case by induction on
+their length. Two 25-step identities on the right word in B at
+that edge cut the drift for every suffix v.
+
+```
+001100011v → 1100000110v → 001100011 00v
+```
+
+Count overlapping occurrences of 111. A scan never increases this
+count. For equal counts, the same scan rule works on the words
+cut immediately before their first triple. In the 01 case equality
+ensures 1x does not start with a triple. In the third case y starts
+with 0. In the last case both calls preserve the count.
+
+The [reduction](../../lean/Decidability/M4N2/Gliders/M3/Clean.lean)
+first inducts on this count, then on accessibility of the cut word.
+It remains to prove `CleanTermination`, accessibility under b returns
+outside the drift for words (00)^k 110v containing no 111. The
+[example](../../lean/Decidability/M4N2/Gliders/M3/Example.lean)
+certifies ten successive such returns followed by d on a 73-bit input.
+`lake build GlidersBatch` checks the conditional decider and the
+example with only `propext` and `Quot.sound`.

@@ -225,7 +225,7 @@ from checked-in certificates. The decider theorems use `propext` and
 | `Counters3Batch` | 2 | T21 by an ordinary rank over a hand closed set and run-length sides. T10 by a carry through all low digits and a three-bit tie break | [`4x2-counters4.md`](../decidability/targets/4x2-counters4.md) |
 | `Few6Batch` | 1 | #17 by a nine-state cost on nested scans and parity at the left end | [`4x2-few6.md`](../decidability/targets/4x2-few6.md) |
 | `Few2Batch` | 2 | #16 by counting even gaps and bounding nested scans, #15 by counting retries and tracing successive returns | [`4x2-few2.md`](../decidability/targets/4x2-few2.md) |
-| `GlidersBatch` | 4 | T2 by a nine-state weight on paired jumps, T9 by an 89-state weight and a 41-step cycle, T11 and T12 by a shared return transducer. T20, T19 and #14 reduced to a word recursion (`Scan.Remaining`), also T20 and T19 to macro steps. T24 reduced to returns on digits 0 and 10 | [`4x2-gliders2.md`](../decidability/targets/4x2-gliders2.md) |
+| `GlidersBatch` | 4 | T2 by a nine-state weight on paired jumps, T9 by an 89-state weight and a 41-step cycle, T11 and T12 by a shared return transducer. T20, T19 and #14 reduced to a word recursion (`Scan.Remaining`), also T20 and T19 to macro steps. T24 reduced to returns on digits 0 and 10, M3 to normal words without 111 | [`4x2-gliders2.md`](../decidability/targets/4x2-gliders2.md) |
 | `BlocksBatch` | 4 | T26, T25, T16 and T3, by exact bounce maps on gaps and measures that fall per bounce (T3 by nested structural inductions over its run model) | [`4x2-block-bouncers.md`](../decidability/targets/4x2-block-bouncers.md) |
 | `GrowingBatch` | 2 | #39 of the growing tier, over a 12-level exempt rank, by its visit map in closed form and `2·len + bonus(first token)`; #24 by an ordinary 12-level rank over a closed set found from a mid-run start (`utmost rank --closed-search`) | [`4x2-growing-tier.md`](../decidability/targets/4x2-growing-tier.md) |
 | `ZigzagsBatch` | 4 | T23, T22 and T13, over a stopping set given as a predicate, by a falling measure per stage of each phase (T13 by a lexicographic `(Φ, σ)` per cycle of its wall model), and T14 by stripping 1000 blocks | [`4x2-zigzags.md`](../decidability/targets/4x2-zigzags.md) |
@@ -609,6 +609,10 @@ By group (`4x2-holes-groups.tsv`) they are N 1, AT 21, A 0 and T 2.
       - M3's and M4's gliders are already in their `evtc` sets. M4 ranks
         with the left frontier exempt, and M3 now ranks with the cells next
         to a `00` exempt, since on M3 a `00` wears down like the frontier.
+      - For M3, [§23](../decidability/targets/4x2-gliders2.md#23-m3-right-scans-and-triples)
+        gives a separate Lean reduction to iteration on words beginning
+        with an even number of zeros followed by 110 and containing no
+        111. This cuts the 50-step glider and proves each scan total.
       - M6's and M7's `evtc` sets hold only right sweepers, so their exempt
         ranks rest on an `hE` that is false: each glider visits the left
         frontier once per period. M7's gliders are one regular family
