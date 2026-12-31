@@ -6,6 +6,8 @@ import Decidability.M4N2.Narrow.N31.Decided
 import Decidability.M4N2.Narrow.N34Decided
 import Decidability.M4N2.Narrow.N36.Decided
 import Decidability.M4N2.Narrow.N37
+import Decidability.M4N2.Narrow.N43.Exact
+import Decidability.M4N2.Narrow.N43.Witness
 import Decidability.M4N2.Narrow.N48.Decided
 import Decidability.M4N2.Narrow.N49.Decided
 import Decidability.M4N2.Narrow.N50.Decided
@@ -29,7 +31,10 @@ stripping pairs and a bound on restarts. `N27.Decided` proves that at most five 
 returns preserve the number of odd runs. `N30.Decided` uses the first even gap
 and a separate induction for odd gaps. `N31.Decided` uses a weighted automaton on
 alternating stretches. `N36.Decided` uses one six-state weight both for nested
-scans and, with a final bonus, for pairs of returns. `N48.Decided` and `N49.Decided` share a proof by stripping
+scans and, with a final bonus, for pairs of returns.
+`N43.Exact` reduces the remaining iteration to jumps on digits.
+`N43.Witness` certifies 25 consecutive jumps. This case is still open.
+`N48.Decided` and `N49.Decided` share a proof by stripping
 a growing gap and following the passes of the suffix.
 `N50.Decided` reads 011 in one operation to bound a stack of nested calls.
 `N53.Decided` verifies a finite prefix cover leading to a repeating 49-bit prefix.
@@ -39,7 +44,7 @@ of a repeating family. `N55.Decided` bounds a weight on finite compositions of p
 on the input word. `N57.Decided` uses stabilization of inverse images
 after 84 passes. `N65.Decided` handles a family of gliders
 with arbitrarily many repeated blocks. The modules are in the repository, under
-`Decidability/M4N2/Narrow/`; their theorems are listed in
+`Decidability/M4N2/Narrow/`; the unconditional theorems are listed in
 `decidability/data/4x2-narrow2-proved.tsv`.
 -/
 
@@ -118,3 +123,14 @@ with arbitrarily many repeated blocks. The modules are in the repository, under
 #print axioms Decidability.M4N2.Narrow.N57.decided
 #print axioms Decidability.M4N2.Narrow.N65.decider
 #print axioms Decidability.M4N2.Narrow.N65.decided
+
+#print axioms Decidability.M4N2.Narrow.N43.perpetual_sound
+#print axioms Decidability.M4N2.Narrow.N43.total
+#print axioms Decidability.M4N2.Narrow.N43.decider
+#print axioms Decidability.M4N2.Narrow.N43.decided_of_digits
+#print axioms Decidability.M4N2.Narrow.N43.remaining_iff
+#print axioms Decidability.M4N2.Narrow.N43.change
+#print axioms Decidability.M4N2.Narrow.N43.grow
+#print axioms Decidability.M4N2.Narrow.N43.shorter
+#print axioms Decidability.M4N2.Narrow.N43.wall_step
+#print axioms Decidability.M4N2.Narrow.N43.twentyFive

@@ -1407,3 +1407,66 @@ and B goes to C or D in one step.
 
 Build with `cd lean && lake build Narrow2Batch`. The decider and
 its correctness theorem use only `propext` and `Quot.sound`.
+
+## 35. #43 reduced to jumps on digits
+
+[lean] [open] `---1LB_0LA1RC_1RD0LC_0RC1LA`, code 244127965.
+Files in [N43](../../lean/Decidability/M4N2/Narrow/N43/).
+
+**The scan.** D(w) starts in C on a zero with right half 0w.
+A return reads the first untouched left cell. Write b(x) for a
+return in B with 101x on the right, and c(x) for C with 0x there.
+Write H(b(x)) = 001x and H(c(x)) = 0x. Then
+
+```
+D(01x) = b(1x)
+D(1x)  = c(H(D(x)))
+D(00x) = b(01y)        if D(x) = b(y)
+D(00x) = c(H(D(y)))    if D(x) = c(y).
+```
+
+D on the empty word or a single zero escapes right. The length
+of H(D(x)) is |x|+2 on every successful return, so both calls
+in the nested rule are smaller. Induction on the remaining left
+half suffices until reaching blank tape on the left. There b
+halts via A and c(y) restarts on y, which begins with 00.
+
+**The open problem.** Drop the initial 00 of a restart word.
+Keep the leading zeros and the first 1. In the rest encode 1 as
+digit 0 and 01 as digit 1. On a lone 0 cut the word just before
+that cell. The [projection](../../lean/Decidability/M4N2/Narrow/N43/Digits.lean)
+counts all such unpaired zeros in the tail. Each restart either
+lowers that count or acts on the cut word by A below. Conversely
+[every digit jump lifts](../../lean/Decidability/M4N2/Narrow/N43/Exact.lean)
+to a restart without unpaired zeros.
+
+```
+F(1x)  = 10x           F(0x)  = 0 F(x)
+D'(1x) = 0x            D'(00x) = 1 D'(x)
+S(x)   = 0 A(x)        S(0x)   = 11 D'(x)
+A(1x)  = S(F(x))       A(00x)  = S(A(x))
+```
+
+S takes the first rule on an even number of leading zeros and
+the second on an odd number. A missing result ends the iteration.
+The goal `DigitTermination` is accessibility on every finite digit
+word for the relation A(x) = y, written `Jump y x`.
+
+**Two constraints.** [Prefix.lean](../../lean/Decidability/M4N2/Narrow/N43/Prefix.lean)
+proves that every jump has form p1u → q00u with 1 occurring in q.
+Give 0 weight one and 1 weight two. Then q is one unit lighter
+than p1, and the whole word grows by one unit. The rightmost
+changed digit, read from the unchanged suffix, goes from 1 to 0.
+This alone leaves open a descent with unbounded length.
+
+[Witness.lean](../../lean/Decidability/M4N2/Narrow/N43/Witness.lean)
+certifies 25 consecutive jumps on 95 digits. The 14 checkpoints
+split 66,264 steps of the derivation checker. Each equality is
+checked by the kernel. Build with `cd lean && lake build Narrow2Batch`.
+The conditional decider and proofs use only `propext` and `Quot.sound`.
+
+[ran] As an independent check, start in C over a blank, left
+empty, with `000` followed by `expand witness` on the right
+(138 cells including the three zeros). Direct simulation matches
+the initial visit and all 25 restarts cell for cell, then halts
+at step 202,662 including the halting transition.
