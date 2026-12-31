@@ -151,3 +151,54 @@ growth more than three times. That is the conveyor theory of `4x2-t18.md` §3, m
 right end.
 
 **Collatz watch:** nothing Collatz-like in any of the seven.
+
+## T1 by pairs of passes
+
+**Decided in Lean.** On `---0LB_1LC1RD_1LA1LD_1RB0RB`, start B on 0 with
+`01w` to the left, nearest cell first. A pass returns to the right in B with
+`01F(w)` on the left, or halts. The rules below follow by composing the
+returns with the fixed steps between them. A missing case halts, as does
+any expression with a halting subcall.
+
+```
+F(1w)   = 11w
+F(01)   = 0111
+F(010w) = 0111w
+F(011w) = 01 F(0w)
+F(001w) = 01 F(F(w))
+```
+
+To prove all calls finish, keep the first two passes together. Write
+`F(0w) = 01 Q(w)` and `F²(0w) = 01 H(w)`. The equations expand as follows.
+
+| w | Q(w) | H(w) |
+|---|---|---|
+| 1 | 11 | 0111 |
+| 10v | 11v | 01 Q(1v) |
+| 11v | 01 Q(v) | 111 Q(v) |
+| 010v | 01 H(v) | 111 H(v) |
+| 011v | 111v | 0101 Q(v) |
+
+Each call on the right is on a shorter argument. The table gives a first
+result even when the second halts. Both results start with a bit and a 1.
+Q adds at most two letters and H at most three. In particular a word
+starting with 0 halts or reaches `0101 b1 u` in one or two passes with
+`|u| + 1` strictly less than the original length.
+
+At the blank right end, a return launches the next pass. Let
+`W = 010101`, `V = 0111101`. Then `F(Ww) = Vw` and `F(Vw) = W F²(w)`.
+Thus `(W|V)* 1 Σ*` admits passes forever. A finite derivation of halting
+or reaching this language on w lifts to Ww, including if the second of a
+pair of passes halts. This takes care of `b = 0` above. For `b = 1`, two
+passes give `W F(0u)`, so lift the derivation for `0u` after its first
+pass. These are precisely the two shorter arguments needed for induction.
+
+A B on 0 with an arbitrary left word halts or returns with prefix 01.
+A B on 1 and either D step right immediately. Induction on the remaining
+right word and the initial steps of A and C give all starting configurations.
+
+Checked by `lake build CrawlersBatch`, modules in
+[`Crawlers/T1`](../../lean/Decidability/M4N2/Crawlers/T1/). The decider
+and theorem use only `propext` and `Quot.sound`. On all 6,152 starts
+through seven cells the decider agreed with 1,500-step simulation.
+5,074 halted, the longest in 271 steps.
