@@ -396,9 +396,10 @@ name = "FewBatch"
 [[lean_lib]]
 name = "Narrow2Batch"
 
-# The gliders2 lane's holes of (4, 2), T20 and T19 (`decidability/targets/4x2-gliders2.md`):
-# ranks over evtc's closed set with the wall exempt. `GlidersBatch.lean` imports the modules
-# under `Decidability/M4N2/Gliders/`, which are in the repository. Not a default target.
+# T20, T19 and #14 (`decidability/targets/4x2-gliders2.md`). Ranks with the wall
+# exempt for the first two, a word recursion for all three. `GlidersBatch.lean`
+# imports `Decidability/M4N2/Gliders/` and the longer cycle for #14 from
+# `Decidability/M4N2/Few2/F14/`. Not a default target.
 [[lean_lib]]
 name = "GlidersBatch"
 

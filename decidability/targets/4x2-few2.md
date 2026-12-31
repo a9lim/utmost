@@ -21,7 +21,8 @@ Marks: [ran], [hand], [read], [lean], [open], [dead].
 
 - #8, #13: frontier visits grow with the word (§3), so a proof needs a measure; the visit
   maps (§3, §10) are many short rules, no S1-sized family yet.
-- #14: visits grow slowly (2, 3, 4 at 12, 16, 20 cells); nothing tried beyond the grids.
+- #14 has a second translated cycle and shares a Lean reduction with T20 and T19
+  ([`4x2-gliders2.md`](4x2-gliders2.md) §18).
 - #15 is reduced to `C:[0]100.*` (§9), then closed by scanning to the left (§17).
 - #16 had at most five visits in the survey (§3) and a six-case walk (§8).
   The proof works directly on all finite inputs without a bound on visits.

@@ -472,3 +472,79 @@ the tape orders tried (bottom-first lex, the counts in §11's quant/pq probes) e
 founded or aren't monotone. The resonances in §15 (visit counts periodic in gaps mod 4 except at
 a few points) suggest an invariant mod 4 on the `(1, 3, 4, 2j, 1^p, …)` wakes that a hand
 analysis of that one family could find.
+
+### 18. One word recursion for T19, T20 and #14 [lean, open, 2026-12-31]
+
+[`Gliders/Scan/`](../../lean/Decidability/M4N2/Gliders/Scan/) gives
+a common sufficient condition for all three holes. It uses no rank.
+The only difference between the tables is D on 0, and the only
+differences in the recursion are a pair of bits `P` and the stopping
+words.
+
+| Table | Code | D on 0 | P | Short cycle |
+| --- | ---: | --- | --- | --- |
+| #14 | 3854597343 | 0LA | 00 | 11100001 |
+| T20 | 3854597479 | 1LA | 10 | 1110001 |
+| T19 | 3854597411 | 0RA | 11 | 111001 |
+
+**A second cycle for #14.** With B on the first bit of each word
+and blanks beyond the last, the following are exact simulations.
+The left tape is arbitrary and each arrow adds a blank on the left.
+
+    11111000010010000100010001    → 405 steps
+    111000000100010000100010001   →  33 steps
+    11111000010010000100010001
+
+Thus the pattern moves two cells right in 438 steps, forever.
+[`Few2/F14/Glider.lean`](../../lean/Decidability/M4N2/Few2/F14/Glider.lean)
+checks both arrows by `Margin.vrun` and proves nonhalting on the
+whole family. The usual short cycle takes 25 steps per cell on
+#14, 21 on T20 and 19 on T19. Adding the long cycle's phases to
+evtc gives 219 × 150 side states for #14. A five-second sweep rank
+left 72,982 class transitions [ran].
+
+**The scan.** Start in B on the first cell of `w`, with 0 immediately
+to its left and an arbitrary word beyond that. A stop is a certified
+escape. A live result is a return across that 0 to the next cell on
+the left, either in A with right word `x` or in D with right word
+`0x`. Call the results `a(x)` and `d(x)` respectively. A further
+zero on the left turns either of them into an A return with word
+`L(a(x)) = 1x` or `L(d(x)) = P x`.
+
+Write `U` for the scan. The following are the constructors of
+`Scan.Eval`, with stops propagated from either call. The short
+cycle and the first word of the long cycle for #14 can stop directly.
+
+    U(empty)         = d(1)
+    U(0v)            = d(1v)
+    U(1 0^k)         = stop
+    U(11v)           = d(00x)              if U(v) = d(x)
+    U(1 0^(k+1) 1v)  = a(1^k P 00x)       if U(v) = d(x)
+    U(1 0^k 1v)      = a(1^k L(U(x)))     if U(v) = a(x)
+
+The last rule is the nested call. Two ones separated by `k` zeros
+leave `0^k 10` in tape order. The return across the last 0 in A
+therefore starts a fresh scan on `x`. The unprocessed left word
+gets shorter with each completed return. At the left end all
+three left-moving cases escape. `Scan.code_decided` turns totality
+of `U` into a decider on all tapes in all four states.
+
+**Where to prove totality.** A D return has `|x| ≤ |w|` unless
+`x = 0^(2n) 1`. Define a family of words inductively.
+
+- Include every `1^k P 0^(2n) 1`.
+- From any word `x` already included and any live result of `U(x)`,
+  include `1^k L(U(x))` for each `k`.
+
+An A return has `|x| ≤ |w|+1` or belongs to this family
+(`Scan.a_bound`). In the nested rule the original input has at least
+two more cells than `v`, so the second call is on a shorter word
+or on a member of the family. For words with an even leading run
+of ones the fourth rule iterates down to a D return. If an odd
+initial run is followed only by blanks the scan stops.
+
+It remains to show that **each word in the family with an odd initial
+run of ones followed by a positive gap and another one** has some
+finite evaluation. This is `Scan.Remaining`. The implication
+`Scan.decided_of_remaining` and the decider use only `propext` and
+`Quot.sound`. All three instances are still open.
