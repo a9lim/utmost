@@ -1153,3 +1153,42 @@ that cell. Every other starting state reaches B or halts in
 bounded time. Run `cd lean && lake build Narrow2Batch`.
 The decider, correctness proof and sharpness theorem depend
 only on `propext` and `Quot.sound`.
+
+## 30. #49 decided by ignoring a growing gap [Lean]
+
+`0LB---_0RC1LC_1RD1LD_1LA0RD`, code 831617313.
+Start in A reading 0 with word w to its left, nearest cell
+first. A pass returns to the cell on the right in D with a
+new left word F(w), halts, or escapes. In particular with
+w = 1 alone, five steps restore the start with an extra 1 on
+the right. The return rules, with stops propagated, are
+
+```
+F(ε)       = 10
+F(0w)      = 10w
+F(10w)     = 0 F(1w)
+F(111w)    = 0100w
+F(1100w)   = 0100 F(w)
+F(1101w)   halts
+```
+
+Trailing blanks may be implicit. In particular 11 and 110
+act as 1100. At D on a blank with `0w` to the left, the
+machine writes 1 and launches this pass on w. The waiting
+1 gives a new visit with `0F(w)` to the left.
+
+Write B(n,w) = `1 0^n 100 w`. The crucial equation is
+F²(B(n,w)) = B(n+1,F(w)). Thus a finite sequence of passes
+ending in a stop on w gives such a sequence on B(n,w) for
+**every** n. This is `through` in `N49/Decided.lean`.
+Also F²(`1 0^n 11 w`) = B(n+1,w). Now induct on the input
+word w, proving the result for w and for all `1 0^n w`
+together. The two equations handle the recursive cases,
+even though the gap grows each time.
+
+`Narrow/DScan/` contains the common tape lemmas for #49
+and #50. Once the passes end on all words, D on an arbitrary
+right half is handled by induction on its length. Every other
+state reaches D or halts in at most three steps. Run
+`cd lean && lake build Narrow2Batch`. The decider and proof
+use only `propext` and `Quot.sound`.
