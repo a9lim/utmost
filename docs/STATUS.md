@@ -646,7 +646,11 @@ By group (`4x2-holes-groups.tsv`) they are N 1, AT 21, A 0 and T 1.
         entry into them at the left edge. A shared right scan of M6, M7
         and #33 gives new reductions independent of the exempt ranks.
         For M6 and M7 it remains to prove termination of a word iteration
-        outside the recognized sets.
+        outside the recognized sets. For M7,
+        [§25](../decidability/targets/4x2-gliders2.md#25-two-odd-runs-on-m7)
+        proves that two runs of ones must be odd, bounds consecutive
+        returns in a four-parameter family by seven and reduces the
+        question to two remaining forms.
       - On M4 ([`4x2-m4.md`](../decidability/targets/4x2-m4.md);
         `M4Batch` holds the emitted exempt rank, with `hE` open), a call is
         a march of frames that only move deeper, and every returning call

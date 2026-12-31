@@ -27,17 +27,21 @@ theorem third (x) : inner (O :: O :: O :: I :: x) (O :: B x) := .odd 1 _
 theorem promote {x y} (p : twice (T x) y) : twice (T (I :: x)) (O :: y) :=
   .two (first x).inc p.inner
 
-theorem block (j x) :
-    twice (T (O :: tail j x)) (O :: B (tail j (O :: x))) := by
-  have p := (first x).shift (2*j)
-  have e : zeros (2*j) (O :: H x) = zeros (2*j+1) (H x) := by
+theorem through (j) {v w} (r : inner (O :: v) (O :: I :: w)) :
+    twice (T (O :: ones (2*j+1) (O :: v))) (O :: B (ones (2*j+1) (O :: w))) := by
+  have p := r.shift (2*j)
+  have e : zeros (2*j) (O :: I :: w) = zeros (2*j+1) (I :: w) := by
     rw [show 2*j+1 = 1+2*j by omega, zeros_add]
     rfl
   rw [e] at p
-  have h : twice (ones (2*j) (O :: I :: x))
-      (O :: ones (2*j+2) (O :: T x)) :=
+  have h : twice (ones (2*j) (O :: v))
+      (O :: ones (2*j+2) (O :: w)) :=
     .two p (.odd j _)
   exact .two h.inner.inc (third _)
+
+theorem block (j x) :
+    twice (T (O :: tail j x)) (O :: B (tail j (O :: x))) :=
+  through j (first x)
 
 theorem returns (j x) : R turn (key j x) (key j (O :: x)) := by
   have f := promote (promote (block j x))

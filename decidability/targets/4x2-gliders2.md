@@ -925,3 +925,80 @@ the periods on four suffixes per instance, with j through 27 on
 M7 and j through 18 and a through 9 on the aligned M6 family.
 Build with `cd lean && lake build GlidersBatch`. The axiom checks
 use at most `propext` and `Quot.sound`.
+
+## 25. Two odd runs on M7
+
+Work in `lean/Decidability/M4N2/Gliders/M7/`. When a frontier word
+beginning in 00 returns and the next word returns as well, the
+intermediate word has the form
+
+    W(a,b,i,j,t) = 0^(2a+2) E(b) D(i) D(j) t
+    E(b) = 1^(2b+2) 0
+    D(i) = 1^(2i+1) 0.
+
+All four parameters are nonnegative. The odd runs in D(i), D(j)
+come from the odd rule for J. On computing R(00w), either R(w)
+has an odd number of leading zeros and J turns the even run
+into an odd run, or R(w) itself has a positive even number of
+leading zeros and R(00w) = 0 R(R(w)). The latter case recurses
+with one fewer output zero. In the first case, if w already
+begins with 00 or E(b), the odd-leading output of R(w) supplies
+another odd run. This gives `two_odd` in `OddPair.lean`.
+By §24 all sufficiently late words on a continuing orbit start
+in 00, so the restriction applies throughout the orbit after
+the initial returns.
+
+On W, the next return has the following exact factorization,
+including the condition that all the operations are defined
+(`factors_iff` in `Factor.lean`).
+
+    J^a(0 J^b(0^(2i) J(00 J(0^(2j) J(0t)))))
+
+In particular t must contain a one. Call a word covered when
+it has the form W(0,b,i,j,0^(2m) 1 x). Its last zero run,
+including the delimiter of D(j), has odd length. These are all
+the returns on covered inputs, with V = D(j) D(m) x.
+
+    b = 0      0^(2i+2) E(1) V
+    b = 1      00 E(i) D(1) V
+    b = k+2    00 E(0) (10)^k D(i) D(1) V
+
+The proof in `Runs.lean` uses the promotion identity of §24.
+The second and third outputs are always covered. Away from the
+glider, at most **seven** consecutive returns can have covered
+inputs. For the proof set C(0..3) = 2,1,4,4 and C(n) = 5 for
+n ≥ 4. The following positive height strictly decreases whenever
+both the input and the output are covered and outside the glider.
+
+    b = 0, i = 0     C(j)+1
+    b = 0, i > 0     1
+    b = 1            C(i)
+    b = 2            3
+    b = 3            C(i)+2
+    b ≥ 4            4
+
+The bound is attained on W(0,3,4,0,1 x) for arbitrary x
+(`Seven.lean`). Direct simulation from the left frontier
+with word `001111111101111111110101`, with and without extra
+suffixes, visited the next seven frontiers at steps 305, 422,
+687, 880, 949, 1038 and 1147. The simulator also agreed with
+the factorization on 16,384 inputs and the three explicit
+returns on 5,400 covered inputs.
+
+`Cross` skips the covered stretches. It goes from an uncovered
+word to the next uncovered word by one to eight returns. If
+R(00w) can itself return, then R(w) must return to a word
+with an odd number of leading zeros. This is impossible when
+w and R(w) are both covered. Stripping further initial pairs of
+zeros preserves the existence of two returns (`can_strip`).
+It follows that the only starting forms needed for accessibility
+of Cross are
+
+    W(a,b,i,j,0^(2m+1) 1 x)
+    W(a+1,0,i,j,0^(2m) 1 x).
+
+The first has a positive even final zero run. The second has
+an odd final zero run, at least four initial zeros and exactly
+two ones in the first run. `Cases.lean` proves `residual_iff`
+and `decided_of_residual`. Accessibility on these two forms
+remains open. Build with `cd lean && lake build GlidersBatch`.
