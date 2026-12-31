@@ -10,34 +10,36 @@ protected suffix then gives the same bound on the composite.
 
 namespace Decidability.M4N2.Few2.F16
 
+open Decidability.M4N2.GapScan
+
 inductive Scan (w : Gaps) : Prop where
-  | stop : Stops (G w) → Scan w
+  | stop : Stops lastAction (G w) → Scan w
   | back {x} : G w ⟹ A x → Pos x → Bound w x → Scan w
 
 variable {w x : Gaps}
 
-theorem To.even (r : G w ⟹ A x) (p : Pos x) (j : Nat) :
+theorem even_return (r : G w ⟹ A x) (p : Pos x) (j : Nat) :
     G (1 :: (2*j+2) :: w) ⟹ A (2 :: pref (j+1) x) := by
   have h := (G_pair (2*j+1) w).trans (r.supply _).T
   rw [show 2*j+1+3 = 2*(j+2) by omega] at h
   exact h.trans ((supply_even (j+2) p).T.trans (T_A _ _))
 
-theorem To.odd (r : G w ⟹ A x) (p : Pos x) (j : Nat) :
-    G (1 :: (2*j+1) :: w) ⟹ F16.supply 4 (G (pref j x)) := by
+theorem odd_return (r : G w ⟹ A x) (p : Pos x) (j : Nat) :
+    G (1 :: (2*j+1) :: w) ⟹ GapScan.supply 4 (G (pref j x)) := by
   have h := (G_pair (2*j) w).trans (r.supply _).T
   rw [show 2*j+3 = 2*(j+1)+1 by omega] at h
   exact h.trans ((supply_odd (j+1) p).T.trans (T_B_one _))
 
-theorem unit_stop (j : Nat) : Stops (G (pref (j+1) [])) := by
+theorem unit_stop (j : Nat) : Stops lastAction (G (pref (j+1) [])) := by
   match j with
   | 0 => exact G_one
-  | 1 => exact (G_nil.odd ⟨0, [], rfl⟩ 0).stop (G_one.supply 4)
+  | 1 => exact (odd_return G_nil ⟨0, [], rfl⟩ 0).stop (G_one.supply 4)
   | j+2 => exact (G_pair 0 _).stop ((unit_stop j).supply 3).T
 
 theorem scan_even (j) (h : Scan w) : Scan (1 :: (2*j+2) :: w) := by
   cases h with
   | stop s => exact .stop ((G_pair (2*j+1) _).stop (s.supply _).T)
-  | back r p l => exact .back (r.even p j) ⟨1, _, rfl⟩ (l.even j)
+  | back r p l => exact .back (even_return r p j) ⟨1, _, rfl⟩ (l.even j)
 
 theorem scan_odd (j) (ih : ∀ x, Smaller x (1 :: (2*j+1) :: w) → Scan x) :
     Scan (1 :: (2*j+1) :: w) := by
@@ -48,7 +50,7 @@ theorem scan_odd (j) (ih : ∀ x, Smaller x (1 :: (2*j+1) :: w) → Scan x) :
       induction j with
       | zero => rfl
       | succ j ih => rw [pref, ih]; rfl
-    have r := G_nil.odd ⟨0, [], rfl⟩ j
+    have r := odd_return G_nil ⟨0, [], rfl⟩ j
     rw [h] at r
     exact .stop (r.stop ((unit_stop j).supply 4))
   | cons k w =>
@@ -56,7 +58,7 @@ theorem scan_odd (j) (ih : ∀ x, Smaller x (1 :: (2*j+1) :: w) → Scan x) :
     cases hw with
     | stop s => exact .stop ((G_pair (2*j) _).stop (s.supply _).T)
     | @back x r p l =>
-      have u := r.odd p j
+      have u := odd_return r p j
       cases ih _ (l.next j) with
       | stop s => exact .stop (u.stop (s.supply 4))
       | back t q b =>

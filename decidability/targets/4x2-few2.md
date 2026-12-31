@@ -353,6 +353,8 @@ a frontier visit a carry off the far end).
 
 For `0LA0LB_1RB0RC_0RD---_1LA1RA` use the reduction of §15. The
 proof is under [`Few2/F16/`](../../lean/Decidability/M4N2/Few2/F16/).
+The scan setup and the argument from total scans to both frontiers
+are shared with #30 in [`GapScan/`](../../lean/Decidability/M4N2/GapScan/).
 
 **A scan.** Encode the right word as a list of gaps. Each entry
 `k` means `0^k 1`. Omit trailing blanks. Let `p` denote a gap of

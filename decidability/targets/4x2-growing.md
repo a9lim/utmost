@@ -607,3 +607,69 @@ families enter a scan or a return in at most three steps.
 `lake build Narrow2Batch` checks the decider and correctness theorem
 `N23.decided` at code 65312136, both using only `propext` and
 `Quot.sound`.
+
+### 21. #30 decided by a cost through the first even gap [lean, 2026-12-31]
+
+`0LA0LB_1RB0RC_0RD---_1LA0RB` differs from #16 only on D reading
+1. The proof in [`Narrow/N30/`](../../lean/Decidability/M4N2/Narrow/N30/)
+uses the same [scan setup](4x2-few2.md#16-16-decided-by-counting-even-gaps-lean-2026-12-31).
+A gap `k` means `0^k 1`. Omit trailing blanks and write `p` for 1
+and `d` for 3. B on a 1 with gaps `w` to its right can return in A
+on the preceding cell with a blank followed by `G(w)` on its right.
+A halt or escape in any call settles the whole scan.
+
+B now replaces `101` by three blanks and continues right in B.
+On the way back the three blanks can trigger two further scans.
+
+    G(empty)        = p
+    G(0,w)          = done
+    G(k+2,w)        = p,k,w
+    G(p)            = done
+    G(p,0,w)        = add3(G(w))
+    G(p,2j+2,w)     = 4,p^j,G(w)
+    G(p,2j+3,w)     = d,p,G(p^j,G(w))
+    G(p,p,w)        = d,p,p^j,G(x)       if G(w) = 2j+1,x
+                    = 2,p,G(p^j,G(x))    if G(w) = 2j,x
+
+Here `add3` increases the first gap by three. Every live result
+starts with a positive gap.
+
+**Odd gaps.** On words of odd gaps, define `K` by
+`G(p,w) = d,p,K(w)` on a live return. Induct on the sum of
+`max(k−3,0)` over all gaps, then on the number of gaps. A live
+`K` strictly decreases a positive sum. At sum zero only `p,d` occur.
+
+    K(empty) = K(d) = done       K(p)     = p
+    K(p,d,w) = d,p,K(w)          K(d,p,w) = p,p,p,K(w)
+    K(d,d,w) = d,p,K(p,w)        K(p,p,w) = p,d,p,K(K(w))
+
+The last rule needs a guarantee about the second call. Prove that
+every live result `x` at sum zero is stable, meaning `K(p,x)` settles
+and `K(x)` settles or yields `p^(3j+1)`. The base is `p`. Prepending
+`d,p` or `p,p,p` preserves stability, and `p,d,p,p^(3j+1)` is stable.
+The checks use that `K(p^n)` settles for `n = 2` and for `n ≥ 4`.
+
+**At least one even gap.** Induct on the number of even gaps, then
+a cost, then the number of gaps. Read the tape in pairs `00` and
+`01` up to the first unmatched 1, which ends the first even gap.
+Encode these pairs as 1 and 0 respectively. The cost is the number
+of pairs plus two, with the two waived for words ending in `11`,
+`000` or `0001`, and for the three exact words `01`, `00` and `001`.
+
+A scan cannot increase the even count. When it preserves a positive
+count it cannot increase the cost either. For example, in the last
+rule a leading even gap in the result of `G(w)` puts the remaining
+calls at lower count. If instead `w` starts with `p` and the count
+is preserved with an odd leading gap, the result must be `d,p,y`
+and the second gap of `w` is positive. Dropping `d` saves at least
+two units of cost. The two initial units in `p,p,w` contribute two
+more, enough for the final prefix `d,p,p`. If `w` starts with
+`k+2`, the nested argument `k,...` saves three units except at
+`k = 0,2`, where the call can be evaluated directly.
+
+The shared [`GapScan/Frontiers.lean`](../../lean/Decidability/M4N2/GapScan/Frontiers.lean)
+turns total scans into settlement on all tapes in A and B by induction
+on the left word. C and D halt or reach A or B in at most two steps.
+This needs only the blank half-tapes in the two escaping states as a
+closed set. `lake build Narrow2Batch` checks `N30.decided` at code
+479115919 and its decider, both with only `propext` and `Quot.sound`.

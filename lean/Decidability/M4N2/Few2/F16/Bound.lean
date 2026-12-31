@@ -11,27 +11,11 @@ number of unit gaps supplied at the front.
 
 namespace Decidability.M4N2.Few2.F16
 
-def count : Gaps → Nat
-  | [] => 0
-  | k :: w => (if k % 2 = 0 then 1 else 0) + count w
+open Decidability.M4N2.GapScan
 
 def span : Gaps → Nat
   | [] => 0
   | k :: w => k + 1 + span w
-
-@[simp] theorem count_nil : count [] = 0 := rfl
-@[simp] theorem count_zero (w) : count (0 :: w) = 1 + count w := rfl
-@[simp] theorem count_one (w) : count (1 :: w) = count w := by simp [count]
-@[simp] theorem count_two (w) : count (2 :: w) = 1 + count w := rfl
-@[simp] theorem count_three (w) : count (3 :: w) = count w := by simp [count]
-@[simp] theorem count_add (k w) : count ((k+2) :: w) = count (k :: w) := by
-  simp [count]
-@[simp] theorem count_even (j w) : count ((2*j) :: w) = 1 + count w := by
-  simp [count]
-@[simp] theorem count_odd (j w) : count ((2*j+1) :: w) = count w := by
-  simp [count, Nat.add_mod]
-@[simp] theorem count_pref (j w) : count (pref j w) = count w := by
-  induction j <;> simp_all [pref]
 
 @[simp] theorem span_pref (j w) : span (pref j w) = 2*j + span w := by
   induction j with
@@ -55,7 +39,7 @@ variable {w x y : Gaps} {k : Nat}
 
 theorem Safe.one (h : Safe x) : Safe (1 :: x) := .cons h (.inr rfl)
 
-theorem Safe.pref (h : Safe x) (j) : Safe (F16.pref j x) := by
+theorem Safe.pref (h : Safe x) (j) : Safe (GapScan.pref j x) := by
   induction j with
   | zero => exact h
   | succ j ih => exact ih.one

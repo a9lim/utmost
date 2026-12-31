@@ -1,4 +1,5 @@
 import Decidability.M4N2.Narrow.N23.Decided
+import Decidability.M4N2.Narrow.N30.Decided
 import Decidability.M4N2.Narrow.N34Decided
 import Decidability.M4N2.Narrow.N37
 
@@ -10,13 +11,16 @@ with the two-run frontier exempt (`Utmost/Exempt.lean`), and a hand proof that e
 configuration halts, through a map on base-3 digits. `N34Decided` proves that #34's
 nested scans terminate and the sequence of visits descends, and applies #28's simulation
 to the resulting decider. `N23.Decided` uses a trace of nested calls to bound
-the weight of successive words at the left end. The modules are in the repository, under
+the weight of successive words at the left end. `N30.Decided` uses the first even gap
+and a separate induction for odd gaps. The modules are in the repository, under
 `Decidability/M4N2/Narrow/`; their theorems are listed in
 `decidability/data/4x2-narrow2-proved.tsv`.
 -/
 
 #print axioms Decidability.M4N2.Narrow.N23.decider
 #print axioms Decidability.M4N2.Narrow.N23.decided
+#print axioms Decidability.M4N2.Narrow.N30.decider
+#print axioms Decidability.M4N2.Narrow.N30.decided
 #print axioms Decidability.M4N2.Narrow.N37.decided
 #print axioms Decidability.M4N2.Narrow.N34.decider
 #print axioms Decidability.M4N2.Narrow.N34.decided
