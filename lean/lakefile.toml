@@ -374,6 +374,11 @@ name = "Counters3Batch"
 [[lean_lib]]
 name = "Counters4Batch"
 
+# The few6 lane of the narrow survey, beginning with #17 by a weighted scan
+# (`decidability/targets/4x2-few6.md`). Sources in `Decidability/M4N2/Few6/`.
+[[lean_lib]]
+name = "Few6Batch"
+
 # The few2 lane's holes of (4, 2), the narrow survey's "few visits" tier
 # (`decidability/targets/4x2-few2.md`). `Few2Batch.lean` imports the modules under
 # `Decidability/M4N2/Few2/`, which are in the repository. Not a default target.

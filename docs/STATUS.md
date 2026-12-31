@@ -192,7 +192,7 @@ finite tape. It rests on `propext` and `Quot.sound`.
     [`4x2-enumeration.md`](../decidability/targets/4x2-enumeration.md)).
   - `M4N2Class` states the class theorem outright once no hole is left.
 
-### Holes closed since the last fold-in: 229 of 282
+### Holes closed since the last fold-in: 230 of 282
 
 Each batch is checked by `lake build <Batch>`. Some proofs are stored as
 Lean files and others are emitted into the gitignored `lean/Generated/`
@@ -223,6 +223,7 @@ from checked-in certificates. The decider theorems use `propext` and
 | `CrawlersBatch` | 1 | T18, a crawler, by a bound on how far halting runs reach (`Utmost/SpanBound.lean`, `len t + 3` cells): run-length pass rules and a potential that never rises over a round | [`4x2-t18.md`](../decidability/targets/4x2-t18.md) |
 | `Counters4Batch` | 1 | T15, a binary counter, by an ordinary 22-level rank over a hand closed set with nothing exempt; a three-cell left window and LP counter features | [`4x2-counters4.md`](../decidability/targets/4x2-counters4.md) |
 | `Counters3Batch` | 1 | A binary counter that pairs its digits: an ordinary rank over a hand closed set and run-length sides | [`4x2-counters4.md`](../decidability/targets/4x2-counters4.md) |
+| `Few6Batch` | 1 | #17 by a nine-state cost on nested scans and parity at the left end | [`4x2-few6.md`](../decidability/targets/4x2-few6.md) |
 | `Few2Batch` | 2 | #16 by counting even gaps and bounding nested scans, #15 by counting retries and tracing successive returns | [`4x2-few2.md`](../decidability/targets/4x2-few2.md) |
 | `GlidersBatch` | 0 | T20, T19 and #14 reduced to a word recursion (`Scan.Remaining`), also T20 and T19 to macro steps | [`4x2-gliders2.md`](../decidability/targets/4x2-gliders2.md) |
 | `BlocksBatch` | 4 | T26, T25, T16 and T3, by exact bounce maps on gaps and measures that fall per bounce (T3 by nested structural inductions over its run model) | [`4x2-block-bouncers.md`](../decidability/targets/4x2-block-bouncers.md) |
@@ -237,20 +238,20 @@ from checked-in certificates. The decider theorems use `propext` and
 | `SeasBatch` | 4 | S1, S2, S3 and S4, marks in a sea of one symbol: a rank with a frontier exempt, and by hand the bounce map with an induction (on the marks left for S1, on the length to the last 1 for S4, on junk and defects for S2, on the wall word for S3) | [`4x2-seas.md`](../decidability/targets/4x2-seas.md) |
 | `BinCounterBatch` | 1 | The N binary counter: a rank with blanks exempt, then by hand a glider cycle and an abstract machine on five parts whose lex measure falls each step | [`4x2-bincounter.md`](../decidability/targets/4x2-bincounter.md) |
 
-The 256 batch rows cover 229 distinct holes. These include the three
+The 257 batch rows cover 230 distinct holes. These include the three
 ranks originally found on jobe, now reproduced in `RefineBatch`. The
 fold-in into the large enumeration on jobe remains pending.
 
-### The 53 left (`data/4x2-holes-left.tsv`)
+### The 52 left (`data/4x2-holes-left.tsv`)
 
-By group (`4x2-holes-groups.tsv`) they are N 8, AT 31, A 10 and T 4.
+By group (`4x2-holes-groups.tsv`) they are N 8, AT 31, A 10 and T 3.
 
 - **Only the frontier** ([`4x2-aside2.md`](../decidability/targets/4x2-aside2.md),
   [`4x2-flat.md`](../decidability/targets/4x2-flat.md)).
-  - On 37 holes, a rank goes through over a closed set once the
+  - On 36 holes, a rank goes through over a closed set once the
     configurations at one or both ends of the tape are exempt
     (`machineDecidedBy_of_rank_exempt`). That is 30 of the 41 A and AT
-    holes and 7 of the 12 N and T holes. Per machine: `4x2-aside-exempt.tsv`,
+    holes and 6 of the 11 N and T holes. Per machine: `4x2-aside-exempt.tsv`,
     `4x2-nt-exempt.tsv` and
     `4x2-noclosed-exempt.tsv`, with four changes from the triage, glider and
     nested lanes: M3 joins with its `00` walls exempt, M6 and M7 leave (their
@@ -263,7 +264,7 @@ By group (`4x2-holes-groups.tsv`) they are N 8, AT 31, A 10 and T 4.
     `4x2-narrow-exempt.tsv`, ranked easiest first): every one of them but
     T12 still ranks with a narrower exemption, 29 under a single state's
     pattern. No `hE` is a finite case split: each reads arbitrarily deep
-    and needs a pass lemma. By probes, 13 make few visits, 10 make a
+    and needs a pass lemma. By probes, 12 make few visits, 10 make a
     growing number, and 12 have runs past 5,000 steps from 16 cells.
     The wall of M3 and the glider of T12 are counted separately.
   - Three of the easiest are closed in `NarrowBatch`
@@ -374,7 +375,7 @@ By group (`4x2-holes-groups.tsv`) they are N 8, AT 31, A 10 and T 4.
     long passes (`1010101`, `01101010`) leave behind, the same wall as
     #11, #12, T20 and T22.
   - Of #8, #13–#16, two are closed in `Few2Batch`
-    ([`4x2-few2.md`](../decidability/targets/4x2-few2.md) §§16–17).
+    ([`4x2-few2.md`](../decidability/targets/4x2-few2.md) §§16–18).
     #15 `---0LB_0LC1LC_1RD0LA_1RC0RD` uses run-length sides with only
     `C:[0]100.*` exempt. Charge two cells per retry of a left scan.
     If the resulting cost exceeds the input length, the output lies
@@ -384,6 +385,14 @@ By group (`4x2-holes-groups.tsv`) they are N 8, AT 31, A 10 and T 4.
     hypotheses of `decided_of_frontiers`. At a fixed count of even
     gaps a right scan grows by at most two cells. A scan that grows
     leaves a suffix that rules out growth of the second nested scan.
+    #13 `---1LB_1LC1RD_1LD0LB_1LA0RB` remains open. Its reduction
+    leaves one termination problem on two blocks. Only scans preserving
+    the number of adjacent ones need to be considered.
+  - #17 `0LB---_1LC0RD_1RD0LD_1LA0RB` is closed in `Few6Batch`
+    ([`4x2-few6.md`](../decidability/targets/4x2-few6.md) §1).
+    A nine-state weighted automaton measures the cost of the right
+    word. The decrease on return pays for a second scan. At the left
+    end parity limits the number of retries to one.
   - Of the growing tier, #37 `---0LB_1RB0RC_1LD1RC_0LB0LA` is closed in
     `Narrow2Batch` ([`4x2-growing.md`](../decidability/targets/4x2-growing.md)).
     Its step between visits on the list of 1-runs is closed-form (by the
