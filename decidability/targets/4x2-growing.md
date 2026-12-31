@@ -1280,3 +1280,69 @@ reaches B or escapes. State D halts or goes to A.
 `N48/Decided.lean` and `N49/Decided.lean` both use
 `Growing.total`. Run `cd lean && lake build Narrow2Batch`.
 Both deciders and proofs use only `propext` and `Quot.sound`.
+
+## 33. #53 decided by a prefix cover and a growing wall [Lean]
+
+`0LB---_0RC0LC_1LA0RD_1LB1RD`, code 830913623.
+At D on a blank with blank right half, read the left word
+nearest first. A leading 0 leads to repeated growth by zeros.
+A leading 1 launches a pass T on the rest of the word w.
+A successful return gives the next visit with left word 1T(w).
+
+### The pass
+
+T starts in B on a 1, R in A on a 0. Both act on the word to
+their left and return in D. F starts in B on the first cell of
+its nonempty input with an extra 1 waiting on the right, and
+includes crossing that 1 on the return. The successful cases are
+
+```
+T(1w)    = 00w              F(0w) = 00w
+T(000w)  = 100 R(w)         F(1w) = 1 T(w)
+T(001w)  = 1 T(F(T(w)))     R(0w) = 1 R(w)
+                            R(1w) = F(T(w))
+```
+
+Every operation adds exactly one bit on success. In the nested
+case T(001w) the final call acts on a word one bit shorter than
+the input. Induction on length shows that a scan returns, halts,
+or reaches A on blank with nothing further left, which repeats
+after three steps. `N53/Stream.lean` presents the rules one bit
+at a time using two more operations U(w) = T(0w), K(w) = T(00w).
+`Tape.lean` and `Total.lean` realize them on the machine.
+
+### The repeating prefix
+
+Let p = `0000100010010010011111001100000010001000011111111`
+and z = `1001110000111000`. Then T¹⁶(pw) = pzw for every w.
+`Wall.lean` proves this by running the prefix evaluator on 16
+pending T operations. They finish before reaching w. This
+proves nonhalting for a visit on 1pw.
+
+### Reaching it
+
+Every continuing sequence of T passes reaches a word beginning
+with p. The generator `decidability/docket4x2/growing/n53.py`
+found a cover of 564 prefixes, ordered from p to the empty word.
+Each is a sufficient condition for reaching p or running out of
+successful passes. Each row after the first gives up to four
+earlier prefixes that cover every possible output of a pass
+on any extension of the row's word.
+
+The checker evaluates the known input prefix, giving an output
+prefix and a residual stack. If the output is still too short
+to hit one of the earlier prefixes it checks both values of
+the next input bit. A nonempty stack cannot succeed on empty
+input. To bound the search the checker keeps only the last
+seven operations of a residual stack, since every result of
+the full stack is a possible result of that suffix on some
+input. Failure to establish coverage within 13 splits rejects
+the row. Exhausting the prefix evaluator's fuel also rejects it.
+`Stream.lean` proves correctness of the evaluator, `Cover.lean`
+that of the row test. `Data.lean` checks the packed certificate
+by `decide +kernel` in groups of 16 rows.
+
+Induction on the unexamined right half gives the other starts
+in D. The two scans and the transitions into them cover A, B,
+and C. Build with `cd lean && lake build Narrow2Batch`. The
+decider and correctness theorem use only `propext` and `Quot.sound`.
