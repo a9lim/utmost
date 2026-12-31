@@ -927,3 +927,69 @@ the unprocessed left word extends the frontier proof to all starts.
 `propext` and `Quot.sound`. On all 6,152 choices of state, head and
 words of lengths 1 to 7, the decider agreed with direct simulation
 for 1,500 steps (2,211 halts, longest halt 30 steps).
+
+## 27. #56, twelve contexts for two pass iterations [lean]
+
+`---0LB_1RB0RC_0RA0LD_1LC1LD` (68,763,703) is decided by
+`Decidability.M4N2.Narrow.N56.decided` in
+[`Narrow/N56/`](../../lean/Decidability/M4N2/Narrow/N56/).
+The counter observed in [`4x2-macro.md`](4x2-macro.md) under Collatz watch can take
+many visits to reach the next block of input. The induction below
+consumes the original word independently of the visit count.
+
+**Pass.** Enter B on a right word w, with a 1 immediately before
+it. A return in C or D on this 1 takes one more step to D, writing
+0 or 1 respectively. Include that bit in the result f(w). Left
+of the 1 the tape is untouched. The only defined cases are
+
+```
+f(0w)   = 1 f(w)
+f(101w) = 011 f(w)
+f(11w)  = 010 w.
+```
+
+Propagate undefinedness through all operations. An undefined pass
+halts or enters B on the blank right end. At B on a blank left
+end with w on the right, one step sets up this pass. On return
+D takes three steps back to B there with `0 f(w)` on the right.
+The following returns thus iterate `t(v) = 1 f(v)` after stripping
+that first 0.
+
+**Two iterations.** Write X(w), Y(w) for termination of iterating
+f and t respectively. The three key implications are
+
+```
+Y(w) → Y(101w)       t(101w)  = 101 t(w)
+Y(w) → X(011w)       f²(011w) = 011 t(w)
+X(w) → Y(0w)         t²(0w)   = 1010 f(w).
+```
+
+Each follows by induction on the terminating iteration to the
+left, using the first implication in the third. They replace
+unbounded stacks of `101` and `011` blocks. For instance X(111w)
+reduces in two steps to X(101 t(w)), hence it suffices to know
+Y(f(t(w))).
+
+Read a context from the inside out, with a bit denoting a prepend
+and f denoting the pass. For instance `Yf1f` is Y(f(t(w))).
+The following twelve contexts suffice for a joint strong induction
+on the length of w (`Contexts.lean`, `Safe`).
+
+```
+X   Y   X1f   Yf   Yf1f   X11f   X10f
+Yf1ff   Yff   Yf1f1f   Yf1fff   Yf1ff1f
+```
+
+Split the input into 0, 100, 101, 110 and 111 prefixes and the
+shorter boundary cases. The pass rules and the three implications
+give instances on shorter suffixes. Three other contexts from the
+calculation disappear because f(1w) always starts with 0 when
+defined, so `X11f1` and `X10f1` hold unconditionally.
+
+Finally induct on the unprocessed left word. The pass supplies
+the B-on-0 case. C on 0 either halts through A or returns to B
+on that 0. This gives all states and finite tapes.
+`lake build Narrow2Batch` checks the executable and proof with only
+`propext` and `Quot.sound`. On all 6,152 choices of state, head and
+words of lengths 1 to 7, the decider agreed with direct simulation
+for 1,500 steps (4,322 halts, longest halt 346 steps).
