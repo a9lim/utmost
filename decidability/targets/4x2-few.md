@@ -1495,3 +1495,53 @@ the first return with empty t. In particular `R(Y^5 XYXYYXX)` is
 calculation on any input with the first return. By uniqueness of
 `Run`, no fixed initial run of Ys forces a stop (`YPump.no_cutoff`).
 These are separate finite inputs. This leaves totality open.
+
+## #1 decided by left scans from the right end [lean]
+
+`---0LB_1RC1LC_0RD0LD_1LA1RD`, code 70532353. The proof in
+`lean/Decidability/M4N2/Few/F1/` uses the closed set from
+`../docket4x2/few6/c1.txt`. It does not need the rank with the five
+classes of left visits exempt, or a bound on the number of such visits.
+
+Write left words nearest first. Two scans return to the first
+unprocessed right cell in D. With r the unprocessed right half,
+a(w) starts in A on 1w with right half r, and returns with left
+word x. The scan e(w) starts in C on w with right half 10r and
+returns with left word 1x. Store x in each case.
+
+    a(ε) = e(ε) = 01             a(0w) = e(0w) = 01w
+    a(1w) = 1 e(w)
+    e(11w) = 1 e(a(w))          e(101w) = 1 e(a(a(w)))
+
+A stop propagates out of a composition. The remaining cases
+e(1), e(10) and e(100w) halt. Cut off e(1011) at the glider
+`B:[0]011010.*` reached in eight steps. `Scan.sound` checks the rules
+on actual configurations with arbitrary r.
+
+Let m be the number of zeros with a minimum of one and k the number
+of leading ones. **Every e scan finishes**, and on return the mass
+m cannot rise. At equal mass the new leading length is at most
+
+    max(2,k)     if m = 1 and 1 ≤ k ≤ 4
+    k − 1        otherwise, with subtraction truncated at zero.
+
+Induct on (m,k). In e(111w) = 1 e(1 e(w)), the first subcall can
+add at most one leading 1 on a tie, so even the second call has
+smaller measure. The displayed bound composes across these two
+calls (`limit_three`). In e(101w) a zero is used up. As long as w
+has a zero, all three subcalls have strictly smaller mass. Otherwise
+w is a pure run. For n ≥ 12, e(1ⁿ) stops, by the 111 rule and
+the cases 12, 13 and 14. Consequently e(101 1ⁿ) stops for n ≥ 13.
+A proof-producing evaluator checks the three base cases and the
+thirteen remaining long calls.
+
+**The same measure settles the right frontier.** D on the blank
+with left word 11w calls e(w). A return with x restores that
+frontier with 11x. Zero leading length is in the closed set. For the
+exceptions to descent it suffices to check 1ʲ and 1ʲ 0 1ⁿ for
+j from 1 to 4. At j = 2 a single scan gives j = 1 and n + 2.
+At j = 1, 3 or 4 a long tail (n ≥ 14) stops by the pure-run lemma.
+`Frontier.lean` checks the short tails and pure words in the kernel.
+Finally induct on the unprocessed right cells for arbitrary states
+and tapes. `lake build FewBatch` checks the decider and theorem
+`F1.decided`, both on `propext` and `Quot.sound` alone.

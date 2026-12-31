@@ -385,9 +385,9 @@ name = "Few6Batch"
 [[lean_lib]]
 name = "Few2Batch"
 
-# Holes of (4, 2) from the few-visit lane (`decidability/targets/4x2-few.md`): ranks with the
-# frontier exempt, and hand proofs that the exempt configurations settle (F9, by a potential
-# that falls at every step). `FewBatch.lean` imports the modules under `Decidability/M4N2/Few/`,
+# Holes of (4, 2) from the few-visit lane (`decidability/targets/4x2-few.md`). F9 and F4
+# use exempt ranks, F1 uses left scans and two nested inductions.
+# `FewBatch.lean` imports the modules under `Decidability/M4N2/Few/`,
 # which are in the repository; their theorems are listed in
 # `decidability/data/4x2-few-proved.tsv`. Not a default target.
 [[lean_lib]]
