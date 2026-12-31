@@ -406,7 +406,11 @@ transient crawls left and then right, rewriting into `(1100)^k`, `1^k` and
 `(01)^k`. Leftovers number 733 with both frontiers exempt, over many right
 states (`A:11000[0]1101 -> B`). Too spread out for a one-word exemption.
 
-## T14 `0LB---_0RC0LC_1LA0RD_0RB1RD` (A): drifting bouncers; a learnt set ranks with the right frontier exempt [ran]
+## T14 `0LB---_0RC0LC_1LA0RD_0RB1RD` (A), drifting bouncer [Lean, decided]
+
+**Update.** [The proof in §19 of 4x2-zigzags.md](4x2-zigzags.md#19-t14-by-stripping-1000-blocks-lean-decided)
+works directly on right-end visits. It covers the span-8 starts below
+and arbitrary suffixes beyond the bouncer.
 
 The exempt audit over evtc fails at `D:11110[0]`. From there the run is a
 bouncer that drifts right. Its body `(1000)^k` (or `(0001)^k`) grows. A

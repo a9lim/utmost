@@ -799,3 +799,62 @@ in the hypotheses) pulls in `Classical.choice`, as does `omega` given a negated 
 `if`s first (`ite_and'`) avoid both. `simp +arith` on an inequality goal does too, on an equation
 it doesn't, hence the `sig_*` equations.
 
+
+## 19. T14 by stripping 1000 blocks [Lean, decided]
+
+`0LB---_0RC0LC_1LA0RD_0RB1RD`, code 830913555, has the drifting
+bouncer of family 3 in [4x2-triage.md](4x2-triage.md). The proof
+in `Decidability/M4N2/Zigzags/T14/` follows the visits to B on
+blank tape at the right end. Words on the left are nearest first.
+
+**Two scans.** T(w) starts in B on a 1 with left word w, and returns
+in B with left word 0T(w). U(w) starts in A on a 0 with left word w
+and a 1 waiting on the right, and returns in D with left word U(w).
+In both cases the remaining right word is arbitrary.
+
+```
+T(1w)  = 0w           U(0w) = 1U(w)
+T(00w) = U(w)         U(1w) = 000T(w)
+```
+
+The other cases halt or reach A on 0 with empty left half, a
+left-moving glider. Every call uses a shorter word. T preserves
+length and U adds two cells.
+
+**The visits.** From B on blank with left word w the next such
+visit has left word 0U(w), if the scan returns. A word beginning
+with 0 gives one beginning with 01, which in turn gives one beginning
+with 01000. From 01000x the next visit has word 01000H(x), with
+H(x) = 1U(x). In particular H(1000x) = 1000H(x), so all the leading
+1000 blocks of x can be carried through any number of visits.
+
+After ignoring those blocks, one or two visits add another block
+and make the following change to the remaining word, if successful.
+
+```
+1w             → T(w)                 one visit
+0^(k+1) 1w     → 0 1^k 000 T(w)       two visits, k ≥ 0
+```
+
+**The marker.** The second rule gives the two steps
+
+```
+01111w → 0000011w → 01111 0000w.
+```
+
+Thus four visits add two 1000 blocks before 01111 and four zeros
+after it, for any suffix w. This proves nonhalting on the entire
+family. It includes the eventual behavior from the two span-8
+starts `A:1111000[0]` and `A:110110[0]0` of the triage.
+
+To see why these stopping cases suffice, a run of at least five
+zeros before the first 1 leads to 01111. A word starting 011
+leads to five zeros. That handles a run of at least four zeros,
+which gives 011. Now 01 gives four zeros, so every initial zero
+is covered. A word with no 1 reaches the left glider. The only
+remaining case is 1w, and T(w) is strictly shorter than 1w.
+
+Induction on the unprocessed right half covers arbitrary starts
+in B, C and D. From A the machine halts or goes to B. Build with
+`cd lean && lake build ZigzagsBatch`. The decider and correctness
+theorem depend only on `propext` and `Quot.sound`.
