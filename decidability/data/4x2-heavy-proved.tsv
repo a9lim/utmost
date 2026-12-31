@@ -1,8 +1,9 @@
 # Holes of (4, 2) with a step potential heavy opposite the frontier, decided by
-# Utmost.HeavyReturn or a direct proof of the exempt frontier (#7), as
+# Utmost.HeavyReturn or direct proofs of the frontier (#7 and #29), as
 # theorems for `enum emit … proved=`: the modules are in the repository under
-# lean/Decidability/M4N2/Heavy/, built by `lake build HeavyBatch` (decidability/targets/4x2-steppot.md §7-11).
+# lean/Decidability/M4N2/Heavy/, built by `lake build HeavyBatch` (decidability/targets/4x2-steppot.md §7-13).
 0LA1LB_1LA0RC_0RD1RC_0RB---	Decidability.M4N2.Heavy.H44.decider	Decidability.M4N2.Heavy.H44.decided	Decidability.M4N2.Heavy.H44
 1LB---_0LC1LC_1RD0LA_0RC0RD	Decidability.M4N2.Heavy.H40.decider	Decidability.M4N2.Heavy.H40.decided	Decidability.M4N2.Heavy.H40
 ---1LB_1RC0LB_0RB0LD_1LA1LD	Decidability.M4N2.Heavy.H18.decider	Decidability.M4N2.Heavy.H18.decided	Decidability.M4N2.Heavy.H18
 ---0LB_1LB0LC_1LA0RD_1RD1RC	Decidability.M4N2.Heavy.H7.decider	Decidability.M4N2.Heavy.H7.decided	Decidability.M4N2.Heavy.H7.Decided
+---0LB_1RC0LD_0RB1RB_1LB0LA	Decidability.M4N2.Heavy.H29.decider	Decidability.M4N2.Heavy.H29.decided	Decidability.M4N2.Heavy.H29.Decided

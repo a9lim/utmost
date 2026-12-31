@@ -3,7 +3,7 @@ import Decidability.M4N2.Heavy.H25.Decided
 import Decidability.M4N2.Heavy.H63
 import Decidability.M4N2.Heavy.H44
 import Decidability.M4N2.Heavy.H21
-import Decidability.M4N2.Heavy.H29
+import Decidability.M4N2.Heavy.H29.Decided
 import Decidability.M4N2.Heavy.H40
 import Decidability.M4N2.Heavy.H18
 
@@ -20,20 +20,16 @@ their frontier, including reductions with `Utmost.HeavyReturn` (`decidability/ta
 - #44, `0LA1LB_1LA0RC_0RD1RC_0RB---`: **decided** (`H44.decided`), with no rank: every excursion
   right of the tape's end, on any word, halts or comes back (`H44.exc`, a counter with
   multipliers, §8.3-8.4), which `Heavy/Wall.lean` turns into `hret`.
-- #21, `---0LB_1RC0LD_1RB0RB_0LA1LB`, and #29, `---0LB_1RC0LD_0RB1RB_1LB0LA`: decided given
-  `Depth` (every excursion, on any word, stays left of some cell), which is open; the step
-  potential on the frontier side turns that bound into the excursions' return
-  (`Heavy/Depth.lean`), and `Heavy/Wall.lean` does the rest (§9). No constant distance past the
-  word bounds them: #21 goes 5 cells past a 21-cell word and #29 13 past a 22-cell one
-  (`decidability/targets/4x2-heavy-depth.md` §6).
+- #21, `---0LB_1RC0LD_1RB0RB_0LA1LB`: reduced to `Depth` (every excursion on any word stays
+  left of some cell). The step potential on the frontier side turns this bound into the
+  excursions' return (`Heavy/Depth.lean`), and `Heavy/Wall.lean` does the rest (§9).
+- #29, `---0LB_1RC0LD_0RB1RB_1LB0LA`: **decided** (`H29.decided`). Right scans allow at
+  most seven consecutive restarts preserving the number of adjacent 11s (§13).
 - #40, `1LB---_0LC1LC_1RD0LA_0RC0RD`: **decided** (`H40.decided`), with no rank: every excursion
   of the reflected table, on any word, halts or comes back (`H40.exc`). `A` reads the word in
   blocks (`0 0 0 1`, `0 0 1`, `0 1 1`, `0 1 0`), each using at most three excursions of its tail per
   excursion of its own, so the orbit of every word is defined by induction on its length
   (`decidability/targets/4x2-heavy-counter.md` §1).
-  `Depth` (every excursion, on any word, keeps within 4 and 12 cells past the word), which is
-  open; the step potential on the frontier side turns that safety claim into the excursions'
-  return (`Heavy/Depth.lean`), and `Heavy/Wall.lean` does the rest (§9).
 - #18, `---1LB_1RC0LB_0RB0LD_1LA1LD`: **decided** (`H18.decided`), with no rank: every excursion,
   on any word, halts or comes back (`H18.exc`), by a strong induction on length over the
   excursions' recursion in lazy Fibonacci numeration (`decidability/targets/4x2-heavy-fib.md`
@@ -62,6 +58,10 @@ The modules are in the repository, under `Decidability/M4N2/Heavy/`.
 #print axioms Decidability.M4N2.Heavy.H21.code_eq
 #print axioms Decidability.M4N2.Heavy.H29.decided_of_depth
 #print axioms Decidability.M4N2.Heavy.H29.code_eq
+#print axioms Decidability.M4N2.Heavy.H29.Clean.budget
+#print axioms Decidability.M4N2.Heavy.H29.Scan.cert
+#print axioms Decidability.M4N2.Heavy.H29.decider
+#print axioms Decidability.M4N2.Heavy.H29.decided
 #print axioms Decidability.M4N2.Heavy.H40.exc
 #print axioms Decidability.M4N2.Heavy.H40.decided
 #print axioms Decidability.M4N2.Heavy.H40.code_eq

@@ -10,6 +10,9 @@ left and its step potential heavy on the right. This module works with the refle
 `---0RB_1LC0RD_0LB1LB_1RB0RA` (`machine`), whose frontier is on the right as in `Heavy/H44.lean`, and
 turns the result around with `machineDecidedBy_reflect` (`decided_of_depth`).
 
+The unconditional proof in `Heavy/H29/Decided.lean` uses right scans of the original table.
+It reuses the table and code equality here and bypasses the depth hypothesis.
+
 **The reduction.** `Utmost.HeavyReturn.reaches_left_walk` with the low-cell certificate (`cond`),
 the walkers off the left end (`B` on a blank writes a 1 and steps left into `C`, and `C` on a blank keeps it and steps left into `B`, for ever: the closed set `machineClosed`), and
 `hret`, which `Wall.hret_of_exc` gets from `exc_of_depth`: from every state a right move enters,

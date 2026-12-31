@@ -1,6 +1,9 @@
 # `Depth` for #21 and #29 (heavy-depth lane, 2026-12-29)
 
-The claim (`lean/Decidability/M4N2/Heavy/H21.lean`, `H29.lean`, `Depth`): from every state a right
+**Update.** #29 is decided by a direct right scan on the original table
+([`4x2-steppot.md`](4x2-steppot.md) §13). The bounds below concern the earlier approach.
+
+The original claim (`lean/Decidability/M4N2/Heavy/H21.lean`, `H29.lean`, `Depth`): from every state a right
 move enters, on any tape, until the run halts or steps left of its start, the head stays within
 `p + t.right.length + 4` (#21) or `+ 12` (#29). Both modules work on the reflected table
 (frontier on the right). Background in §9 of `4x2-steppot.md`. Scratch scripts for this lane are

@@ -311,7 +311,7 @@ name = "ExtendBatch"
 # Holes of (4, 2) whose step potential is heavy opposite their frontier
 # (`decidability/targets/4x2-steppot.md` §7), reduced with `Utmost.HeavyReturn` to excursions that
 # come back. `HeavyBatch.lean` imports the modules under `Decidability/M4N2/Heavy/`, which are in
-# the repository: #7's and #63's reductions, with the return claim open, and #44 decided (rows
+# the repository. #7, #18, #29, #40 and #44 are decided (rows
 # in `decidability/data/4x2-heavy-proved.tsv`). Not a default target.
 [[lean_lib]]
 name = "HeavyBatch"

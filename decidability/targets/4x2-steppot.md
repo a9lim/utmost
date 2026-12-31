@@ -917,3 +917,78 @@ the visit with left word 1w has visits at steps 0, 7, 18, 139,
 146, 289, 330, 337 and 348. Abstracting each B and E input and
 return by its first 13 bits still leaves cycles. The example gives
 a lower bound on visits, with no upper bound asserted.
+
+## 13. #29 by counting adjacent 11s [Lean, decided]
+
+`---0LB_1RC0LD_0RB1RB_1LB0LA`, code 69940772, is decided for all
+starting states and finite tapes in `Heavy/H29/Decided.lean`. Work
+on the original table. The proof does not need the earlier depth
+hypothesis in `Heavy/H29.lean`. The bound of 12 cells past the end
+of the word on the reflected table still fails at 22 cells.
+
+**The right scan.** Start in B on 0w and write q(x) for a return to
+the first unprocessed cell on the left in q, with right word 0x.
+The other outcomes are halting and the B,C walk off the blank right
+end. Write L = 0, K = 10, S = LL and let T cycle D → B → A → D.
+With stops propagated and omitted cases stopping, the rules are
+
+```
+P(01w) = D(Kw)
+P(11w) = B(Sw)
+P(Kw)  = (Tq)(Sx)       if P(w) = q(x)
+P(Sw)  = D(Kx)          if P(w) = D(x)
+       = (T⁻¹q)(Ly)     if P(w) = B(x) and P(Lx) = q(y).
+```
+
+A return preserves length. Even the second call on Lx is shorter
+than Sw. The number of adjacent 11s in x is at most that in w,
+strictly less for 11w and 011w. Append one spare blank to both
+words when recording a return which preserves the count. The only
+base case needed there is now P(LKw) = D(KLw).
+
+**Two output forms.** For returns preserving the count, the possible
+state and word are contained in the following two families with
+arbitrary v and nonnegative h, j, k.
+
+```
+T^h D    S^h K^(j+1) L v
+T^h A    S^h L K^(3k+2) L K^j L v
+```
+
+To see the constraint in the second line, consider the nested call
+on Lx after B. In the first family h = 3k+1, so that call gives
+D(K^(3k+2) L K^j L v). Turning D back one step and prepending L
+gives the second family with h = 0. In the second family a B has
+h = 3m+2. Then Lx starts with at least three S blocks, followed
+by K^(3k+2) and an L. In the restricted rules an L can only
+return D or A, and the 3k+2 turns send those to A or B. Two S
+blocks require a D underneath them. This rules out the nested
+return. Formally, `Clean` only allows a D from the nested call.
+`Clean.shape` proves the two forms and `Scan.cert` proves by
+induction that the restriction holds on every count-preserving
+return, using the result for both shorter calls.
+
+**The frontier.** On blank left, A halts, B restarts on Lx and D
+on Kx. At most seven consecutive restarts preserve the count.
+
+- A B with x = S^(3k+1) K³ v allows at most two further restarts.
+  They are both D. The next scan would need a D from KLKv,
+  which gives B.
+- A D with x starting with at least three S blocks can only
+  continue via a B of the preceding kind. This costs at most
+  four restarts counting that D.
+- Any B that continues goes to the nested D form above. Its next
+  scan starts with 3k+3 K digits and an L, giving A or a D
+  covered by the four-restart bound. This costs at most six.
+- An arbitrary D needs at most one more. Initial S blocks force
+  B on continuation, using the second family if there is just
+  one. Otherwise the restart begins with at least two K digits
+  and an L. A D result requires at least three K digits and is
+  covered by the four-restart bound.
+
+`Clean.budget` checks the bound. The word `10001000010` attains
+seven with D B D D B D D (`¬ Ready 6` in `Decided.lean`). Thus
+eight times the pair count plus the remaining allowance decreases
+at each restart. Induction on the unprocessed left half settles
+all other starts. Run `cd lean && lake build HeavyBatch`. The
+decider and theorem use only `propext` and `Quot.sound`.
