@@ -1,4 +1,4 @@
-import Decidability.M4N2.Heavy.H7
+import Decidability.M4N2.Heavy.H7.Decided
 import Decidability.M4N2.Heavy.H63
 import Decidability.M4N2.Heavy.H44
 import Decidability.M4N2.Heavy.H21
@@ -8,10 +8,9 @@ import Decidability.M4N2.Heavy.H18
 
 /-!
 Root of the Lake target `HeavyBatch`: holes of `(4, 2)` whose step potential is heavy opposite
-their frontier, reduced with `Utmost.HeavyReturn` (`decidability/targets/4x2-steppot.md` §7).
-- #7, `---0LB_1LB0LC_1LA0RD_1RD1RC`: the extend lane's frontier claim reduced to excursions that
-  come back (`Returns`), and through `Utmost.WallReturn` to one lemma per excursion from any word
-  (`Wall`, `decided_of_wall`); both open.
+their frontier, including reductions with `Utmost.HeavyReturn` (`decidability/targets/4x2-steppot.md` §7).
+- #7, `---0LB_1LB0LC_1LA0RD_1RD1RC`: **decided** (`H7.decided`). A weighted scan on three
+  letters settles the extend lane's frontier claim directly (§11).
 - #63, `1LA1LB_0LC---_1LA0RD_0RC1RC`: decided by its closed set alone, no rank, given `Returns`
   (excursions right of the tape's end come back), which is open; the region lemma behind it is
   in `decidability/targets/4x2-steppot.md` §7.7.
@@ -39,6 +38,8 @@ their frontier, reduced with `Utmost.HeavyReturn` (`decidability/targets/4x2-ste
 The modules are in the repository, under `Decidability/M4N2/Heavy/`.
 -/
 
+#print axioms Decidability.M4N2.Heavy.H7.decider
+#print axioms Decidability.M4N2.Heavy.H7.decided
 #print axioms Decidability.M4N2.Heavy.H7.walkers
 #print axioms Decidability.M4N2.Heavy.H7.frontierSettles_of_returns
 #print axioms Decidability.M4N2.Heavy.H7.decided_of_returns

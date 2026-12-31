@@ -791,3 +791,76 @@ So two extensions are easy to get and a third needs a gap below 2 onto a tail th
 into `1 1`, or a right sweep leaving `1 0 1`). The depth bound is the statement that this never
 happens outside the closed set. A proof would be an invariant on the last four or five cells,
 under the sweeps that cross them, plus `validR` for liveness. Not done.
+
+## 11. #7 by a weighted scan on three letters [Lean, closed]
+
+`---0LB_1LB0LC_1LA0RD_1RD1RC`, code 62771087, is decided for all
+states and finite tapes by `Decidability.M4N2.Heavy.H7.decided`.
+The rank in `Extend/Kind2.lean` leaves C on a blank with only blanks
+to its right. This is a useful starting point for the proof, because
+the word to the right starts empty. We can maintain a word over
+`X = 1`, `Y = 01`, `Z = 001` throughout the scans. There is no bound
+on excursions assumed here. In particular the depth-2 conjecture of
+§10.7 fails on the word `0011110011011011110011011111` entered in D.
+
+### 11.1 The recursive calls
+
+Start D at the first bit of a word, with an arbitrary left half.
+The scan can settle or reach A, B or C on the nearest cell to the left.
+A halts on a zero, and every pending recursive call supplies such a
+zero. A B return records the whole word. A C return starts with Y or Z,
+and the two phases `cy`, `cz` record the word after that letter.
+Define an auxiliary scan `V(w) = D(Z X w)`.
+
+* D on the empty word glides. D on Z alone reaches the cycler. On X,
+  XY or XZ the scan returns in B with Y, YX or YY respectively. On Y,
+  YY or YZ it returns in C with Z, ZX or ZY. The two-letter cases here
+  leave any remaining suffix alone.
+* XX and YX first run D on the remaining word. For XX a B return
+  becomes C and a C return becomes B, each with Y prepended. For YX
+  a C return stays C with Z prepended. A B return with word `z`
+  restarts D on `Y z`.
+* ZX, ZY and ZZ run V on the remaining word and prepend zero, one or
+  two copies of X to its B result. V itself first runs D on its input.
+  A C return with `Y z` or `Z z` restarts V on `z` and prepends two
+  or three copies of X to its B result. A B return with `z` restarts
+  D on `Y z`, just as for YX.
+
+`Heavy/H7/Rules.lean` gives the return rules, `Tape.lean` their
+realization in individual steps. The cases ending in A or in the
+closed set are handled in `Total.lean`.
+
+### 11.2 Two termination arguments
+
+The restart on `Y z` can increase the cost. Every B return from D
+either starts with Y or has the form `X^n Y Z t`. This follows by
+induction on the return rules, with the stronger second form for V.
+In the first case YY returns immediately. In the second, for positive
+`n`, YX calls D on `X^(n-1) Y Z t`. Pairs of X reduce this to YZ or
+XYZ. Every B result along that chain starts with Y, so even a further
+restart now has the immediate YY case. This proves `finishB` by
+induction on the initial X run, independently of the cost.
+
+For the other calls, `Cost.lean` gives a 23-state automaton reading
+from the right, with a nonnegative integer weight per transition.
+It was found by starting with the first four letters padded by Z,
+merging states and solving linear inequalities for the weights and
+the change in cost for each possible return. The Lean proof checks
+the resulting numbers directly. A five-bit field for each phase and
+pair of input and output states is either zero (this combination is
+excluded) or a credit `c` giving
+
+```
+cost(output) + c ≤ cost(input) + 15.
+```
+
+`Bounds.lean` proves this invariant by induction on the return rules.
+Both C phases have credit greater than 15, so V can restart on the
+shortened return word. Removing any of XX, YX, ZX, ZY, ZZ also
+strictly decreases cost. Strong induction first proves D total at
+the current cost, then V total there. Finally `Decided.lean` processes
+the arbitrary left half by induction, calling the scan at C on a 1
+with a zero waiting on its left. This proves `FrontierSettles`.
+
+Run `cd lean && lake build HeavyBatch ExtendBatch`. The decider and
+its correctness theorem use only `propext` and `Quot.sound`.

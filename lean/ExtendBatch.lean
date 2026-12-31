@@ -5,7 +5,7 @@ Root of the Lake target `ExtendBatch`: the extend lane's `(4, 2)` holes whose ru
 tape a bounded number of times (`decidability/targets/4x2-extend.md`).
 - Kind 2, `---0LB_1LB0LC_1LA0RD_1RD1RC`: a reduction to its right frontier (a rank with `C` on
   the frontier exempt), the C-walker's two jumps, and the commonest last frontier. The frontier
-  claim itself (`FrontierSettles`) is open, so no machine here is decided yet.
+  claim (`FrontierSettles`) is proved in `HeavyBatch` by `Decidability.M4N2.Heavy.H7.frontier`.
 The modules are in the repository, under `Decidability/M4N2/Extend/`.
 -/
 

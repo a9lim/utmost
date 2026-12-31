@@ -20,7 +20,8 @@ The two other parts of `reaches_left_walk` are mechanical here:
 - the walkers off the left end settle: `A` on a blank halts, `C` on a blank writes a 1 and halts
   in `A`, and `B` on a blank with nothing to its left is the closed pattern `B:[0].*`.
 
-`Returns` is open; `decidability/targets/4x2-steppot.md` §7 has the probes.
+`H7/Decided.lean` proves `FrontierSettles` directly, independently of `Returns` and the wall
+lemmas below. See `decidability/targets/4x2-steppot.md` §11 for that proof and §7 for the probes.
 
 **The same through `Utmost.WallReturn`** (`decided_of_wall`): the hypothesis becomes one lemma per
 excursion past the tape's right end, from any word (`Wall`, the language being every word):
@@ -28,8 +29,9 @@ the run comes back to the wall, halts, or enters the closed set. This route skip
 `FrontierSettles`. Probes (`4x2-steppot.md` §10): on every word up to 18 cells an excursion that
 comes back or halts goes at most 2 cells past the word's last 1, but a 30-cell word with
 `000000` gets 3; on words with no `000` before their last 1, the depth stays 2 (every word to
-22 cells, 15,000 random ones to 250), and excursions keep that language. So `Wall000`, the
-lemma over those words only (`decided_of_wall000`), is the likelier target. The runs that
+22 cells, 15,000 random ones to 250), and excursions keep that language. A later example
+reached depth 3 even in that language (§10). `Wall000` is the lemma over those words only
+(`decided_of_wall000`). The runs that
 leave are the `D` glider and the cycler `C:.*111[0]`, both in the closed set. A proof would pair that depth
 bound with the potential for the mirror image (`certR`, `validR`), which bounds the steps an
 excursion confined to a window can take (`StepPotential.high_le`).
@@ -120,7 +122,7 @@ theorem decided_of_wall (h : Wall) :
 def No000 (w : List (Fin 2)) : Prop :=
   ∀ i, w.getD i 0 = 0 → w.getD (i + 1) 0 = 0 → w.getD (i + 2) 0 = 0 → ∀ j, i ≤ j → w.getD j 0 = 0
 
-theorem no000_nil : No000 [] := fun _ _ _ _ j _ => List.getD_nil
+theorem no000_nil : No000 [] := fun _ _ _ _ _ _ => List.getD_nil
 
 theorem no000_stable : WallReturn.BlankStable No000 := by
   intro w w' hs h i h0 h1 h2 j hj

@@ -7,11 +7,11 @@ A hole of `(4, 2)` (kind 2 of `decidability/targets/4x2-flat.md`, group AT of
 `decidability/data/4x2-aside-exempt.tsv`). `A`: 0 halts, 1 → 0LB. `B`: 0 → 1LB,
 1 → 0LC. `C`: 0 → 1LA, 1 → 0RD. `D`: 0 → 1RD, 1 → 1RC.
 
-**This module does not decide the machine.** It proves a reduction: if `C` on a blank with
+This module proves a reduction. If `C` on a blank with
 only blanks to its right reaches a halt or the closed set, whatever lies to its left
 (`FrontierSettles`), then running the machine until it halts or enters the closed set decides
-it (`decided_of_frontier`). The hypothesis is open; `decidability/targets/4x2-extend.md` has
-the evidence and the plan.
+it (`decided_of_frontier`). `Heavy/H7/Decided.lean` proves this hypothesis and assembles
+the decider. See `decidability/targets/4x2-steppot.md` §11.
 
 **The certificate.** The closed set is the evtc set of nine patterns: the `D` glider, the `B`
 glider, and the seven phases of the period-7 cycler `C:.*111[0]`, a `111` walking right on
@@ -105,7 +105,7 @@ abbrev zeros (k : Nat) : List (Fin 2) := List.replicate k O
 /-- `k` ones. -/
 abbrev ones (k : Nat) : List (Fin 2) := List.replicate k I
 
-/-- The open hypothesis: from `C` on a blank with only blanks to its right, whatever is to its
+/-- The frontier hypothesis: from `C` on a blank with only blanks to its right, whatever is to its
     left, the machine halts or enters the closed set. -/
 def FrontierSettles : Prop :=
   ∀ (L : List (Fin 2)) (k : Nat),
