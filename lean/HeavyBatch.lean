@@ -1,5 +1,6 @@
 import Decidability.M4N2.Heavy.H7.Decided
 import Decidability.M4N2.Heavy.H25.Decided
+import Decidability.M4N2.Heavy.H62.Decided
 import Decidability.M4N2.Heavy.H63.Decided
 import Decidability.M4N2.Heavy.H44
 import Decidability.M4N2.Heavy.H21
@@ -14,6 +15,9 @@ their frontier, including reductions with `Utmost.HeavyReturn` (`decidability/ta
   letters settles the extend lane's frontier claim directly (§11).
 - #25, `---0LB_0LC1LB_1LA0RD_1RD1RC`: reduced to termination of the three-visit map
   `P R P` on words (`H25.decided_of_termination`, §12).
+- #62, `0LB---_1LC0RD_0LD1LA_0RB1RB`: **decided** (`H62.decided`). A language of words with
+  two repeated blocks is stable under both right excursions and contains the blank
+  (`decidability/targets/4x2-heavy-counter.md` §2.2).
 - #63, `1LA1LB_0LC---_1LA0RD_0RC1RC`: reduced to iteration of a three-letter transduction
   (`H63.decided_of_digits`, §14). The earlier reduction via `Returns` is in §7.7.
 - #44, `0LA1LB_1LA0RC_0RD1RC_0RB---`: **decided** (`H44.decided`), with no rank: every excursion
@@ -45,6 +49,10 @@ The modules are in the repository, under `Decidability/M4N2/Heavy/`.
 #print axioms Decidability.M4N2.Heavy.H7.decided_of_wall000
 #print axioms Decidability.M4N2.Heavy.H7.validR
 #print axioms Decidability.M4N2.Heavy.H7.code_eq
+#print axioms Decidability.M4N2.Heavy.H62.scans
+#print axioms Decidability.M4N2.Heavy.H62.code_eq
+#print axioms Decidability.M4N2.Heavy.H62.decider
+#print axioms Decidability.M4N2.Heavy.H62.decided
 #print axioms Decidability.M4N2.Heavy.H63.walkers
 #print axioms Decidability.M4N2.Heavy.H63.decided_of_returns
 #print axioms Decidability.M4N2.Heavy.H63.code_eq

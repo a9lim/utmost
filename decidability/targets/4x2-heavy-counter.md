@@ -67,7 +67,7 @@ a direct simulation of the original table on all 1,800 configurations with at mo
 each side (526 halt).
 
 
-## 2. #62: `0LB---_1LC0RD_0LD1LA_0RB1RB`, frontier R [ran, hand]
+## 2. #62: `0LB---_1LC0RD_0LD1LA_0RB1RB`, frontier R [decided in §2.2]
 
 Scripts in the lane's scratch (`r62.py` the recursion, `depth*.py` counts by depth, `clos.py`,
 `rle.py`, `lang.py` the blank's closure); summarized here.
@@ -112,9 +112,9 @@ tail) and #40's (one tail excursion per excursion on all-`C` blocks), #62's blan
   `E_D(11 r)`, `E_B(1 r)`, `E_D(r)`, the last returning `(C, 1 r)`). Long leading runs turn into
   several new blocks at once (`1^13 T_8 → 0 11 0 1111 0 1111 T_10`), so the train grows at its
   deep end by up to 2 blocks per top-level excursion.
-So a proof for #62 needs the blank's orbit described exactly, a closed language of prefixes in
+A sufficient condition for #62 is a closed language of prefixes in
 front of the train with a law for each (prefix, entry), as heavy4 did for #21's families. Not
-attempted in Lean yet.
+attempted in the first pass. See §2.2 for the proof.
 
 Collatz watch for #62: nothing Collatz-like; the blank's orbit is linear (depth about `2.5 N`).
 
@@ -137,7 +137,7 @@ Collatz watch for #62: nothing Collatz-like; the blank's orbit is linear (depth 
   0 111 T_6`), consistent with the precision lane's `1^n` reading (`4x2-precision.md`, linear by
   `n mod 8`, about `2.6 n` cells out).
 
-**What is left for #62.** The blank's orbit described exactly: the run laws `E_X(1^a r)`,
+**The earlier plan for #62.** The blank's orbit described exactly: the run laws `E_X(1^a r)`,
 `E_X(0 1^a r)` in front of the train (by residue of `a`, as H44's `ones_law` did for #44), the
 train's traversal laws, and the closure of the prefix language they generate, with each law
 checked to send the language into itself. The walkers also need a small variant of
@@ -148,3 +148,73 @@ set is `B`, `C` on a blank and `D` on a blank followed by a 0, all with a blank 
 symbol). `D` on a blank with `1 …` to its right is not a walker, but no left move produces it
 (`C` on 0 writes the 0 that `D` then reads), so the variant's `hwalk` would carry the symbol
 the entering move wrote.
+
+### 2.2. #62 decided by a language with two repeated blocks [Lean]
+
+`Decidability.M4N2.Heavy.H62.decided` decides code 836,986,310 from
+every state on any finite tape. The modules are under
+`lean/Decidability/M4N2/Heavy/H62/`. Build with `lake build HeavyBatch`
+in `lean/`. The theorem and the executable decider use only `propext`
+and `Quot.sound`.
+
+**One recursion.** In `Scan.lean`, write `F(w) = q x` for the excursion
+entering in D and returning one cell left in q, leaving `1x` if q is
+A or C and `0x` if q is D. B on 0 returns with that 0 changed to a 1.
+B on `1w` leaves `01x` if `F(w) = q x`. The rules of F are
+proved on actual configurations by `F.sound` in `Tape.lean`.
+
+| Input | Condition | Result |
+|---|---|---|
+| empty, 0, 1 | | D 1, D 1, A 1 respectively |
+| `00w`, `10w` | | D `1w`, A `1w` respectively |
+| `01w` | `F(w) = A x` | C `01x` |
+| `01w` | `F(w) = C x` or `D x` | D `11x` |
+| `11w` | `F(w) = C x` or `D x` | A `11x` |
+| `11w` | `F(w) = A x`, `F(01x) = q y` | D `1y` |
+
+If S is stable under both excursions, then whenever `w` belongs to S
+and its D excursion leaves `0x`, a B excursion takes that to `1x` in S.
+Thus in every case the stripped result x can be used as `1x` in S.
+This gives `Stable.more`, stability of the words `iw` with `w` in S and
+i arbitrary. In particular the nested call on `01x` in the last row
+is allowed because `01x` is the output of B on `1w`. Induction on
+length now needs only a stable language containing the empty word.
+
+**Closing the blank.** Let `T(n) = (0111)^n 011`, `L = 01111`,
+`Z(0) = ε`, `Z(7) = 0 1^7`, `Z(13) = 0 1^13`. The key laws in
+`Blocks.lean` are `F(T(n)) = C T(n)` and
+
+```
+F(111 L^(k+1)       T(n)) = D 1 L^k     Z(7)  T(n)
+F(111 L^(k+1) Z(7)  T(n)) = D 1 L^k     Z(13) T(n+1)
+F(111 L^(k+1) Z(13) T(n)) = D 1 L^(k+4)       T(n+2).
+```
+
+All three follow from the same induction. If `F(111z) = D y`, then
+`F(111 L z) = D 10111 y` by the last rule, since `F(1 L z) = A 11111 z`
+and `F(11111 z) = A 11 y`. The three bases `end0`, `end7`, `end13`
+are finite derivations using the train law.
+
+`Orbit.lean` contains 11 individual words, 284 families `p T(n)`, and
+51 families `p L^(k+3) Z(j) T(n)`. From the empty word, repeatedly
+take each return, generalize the trailing train and any sequence of
+at least three L blocks just before one of the three endings, and add
+the family to the work list. Split a parameter into zero and successor
+if needed to apply a law or exhibit membership of a return. This gives
+397 cases for both entries together. Every one has a proof term with
+the remaining parameters universally quantified. The language can
+overestimate the words reachable from the blank.
+
+To regenerate the module from the repository root, run
+`python3 decidability/docket4x2/heavy5/h62.py`. The generator is outside
+the proof. Lean checks the derivations, both membership proofs and
+exhaustiveness of the cases.
+
+**Going left.** `Decided.lean` inducts directly on the unexamined left
+word. D entered from the right has a 0 next to it on the right, which
+suffices for the closed set from §2.1. B on 1 replaces it with 0 and
+runs D on the right word. This returns by the language argument and
+the newly written 0 is easy to cross. Initial D with unrestricted
+right word is itself just a D excursion. As a separate check, on all
+6,152 choices of state, head and words of lengths 1 to 7, the decider
+agreed with a plain 400-step run (2,463 halts, longest halt 72 steps).
