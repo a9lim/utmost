@@ -393,7 +393,10 @@ By group (`4x2-holes-groups.tsv`) they are N 1, AT 21, A 0 and T 2.
     leaves a suffix that rules out growth of the second nested scan.
     #13 `---1LB_1LC1RD_1LD0LB_1LA0RB` remains open. Its reduction
     leaves one termination problem on two blocks. Only scans preserving
-    the number of adjacent ones need to be considered.
+    the number of adjacent ones need to be considered. In Lean, finite
+    restart chains correspond exactly to stacks of seven kinds of
+    request. A 70-cell payload admits seven restarts followed by a B
+    return on every suffix ([`4x2-few2.md`](../decidability/targets/4x2-few2.md) §19).
   - #17 `0LB---_1LC0RD_1RD0LD_1LA0RB` is closed in `Few6Batch`
     ([`4x2-few6.md`](../decidability/targets/4x2-few6.md) §1).
     A nine-state weighted automaton measures the cost of the right

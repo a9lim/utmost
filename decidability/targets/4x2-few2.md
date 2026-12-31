@@ -529,3 +529,66 @@ F(p w)     = b(p p y)  if F(w) = d(x) and F(p x) = d(y).
 which turns that hypothesis into a decider on all states and finite
 tapes. The proof uses the evtc closed set and no rank certificate.
 #13 stays in the open inventory.
+
+### 19. #13, composing restarts before choosing the word [lean, open]
+
+In §18 take out the initial `pp` after the first restart. A step
+`E(w) = x` now means `F(pp w) = d(x)`. The input of the next step
+has one more cell. Instead of running E repeatedly on w, form the
+set of pending requests for n steps independently of w.
+
+**Products.** In `Few2/F13/Requests.lean`, read operations rightmost
+first. Lowercase z and p prepend a block (weight 1 and 2). Capital
+B and D require the specified F return and give its payload.
+H = Dp, I = Bz, J = Dz, U = Bzz and V = Dzz. Whenever a request
+succeeds it removes a fixed number of cells.
+
+```
+request    B D H I J U V
+cost       2 3 1 1 2 0 1
+```
+
+By §18, E = Hp has two alternatives, `zppHD` and `pppHDH`.
+Start layer 0 with the empty product. To go from a product s to the
+next layer, append either alternative on the right. Discard exposed
+lowercase letters at the left. Pass a lowercase letter across an
+adjacent request by these rules until only requests remain.
+
+```
+Bz → I              Bp → ppHD
+Dz → J              Dp → H
+Hz → zI | pppHDJ    Hp → zppHD | pppHDH
+Iz → U              Ip → z
+Jz → V              Jp fails
+Uz fails            Up → ppB
+Vz fails            Vp → ppD
+```
+
+Only finite successful rewrites contribute to the next layer.
+`Rules.lean` checks both directions of the local rules.
+`Normalize.lean` proves that every successful execution admits
+a normalization. Give eight units to each node in the derivation of
+a return, plus three to B and D, two to H, I and J, one to U and V,
+and one per lowercase letter. An applicable choice always exists
+that strictly decreases this budget. Conversely every completed
+rewrite lifts a successful execution back to the original product.
+
+**Exact criterion.** `Layers.lean` proves `chain_iff`. The first n
+steps of E exist on w iff some product in layer n runs on w. Hence
+`AllFinish` is equivalent to every w missing some layer
+(`missing_iff`). In particular, it suffices to show that for every
+m some layer contains only products of cost greater than m
+(`code_decided_of_escape`). Apply this with the weight of w.
+This sufficient condition on layers is open.
+
+**Example.** Inverting the rules led to the 70-cell payload
+`ppzpppzppzppzppzppzpzppzppzpzppzppzppzpzpp`. `Check.lean` gives
+a test for one return, sound at any fuel and complete above the
+weight of the input. `Example.lean` checks exactly seven E steps,
+then a B return. The block derivations embed in the machine with
+any further left suffix. From D on the blank with left word
+`ppp` followed by this payload, an independent simulation first
+reaches each successive new cell on the right in D at steps
+261, 350, 1319, 2024, 2601, 3034 and 3131, then in B at 3184.
+Lean checks the route and settlement. The step numbers are from
+simulation. `cd lean && lake build Few2Batch` checks these results.
