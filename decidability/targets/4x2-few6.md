@@ -147,3 +147,65 @@ whether the growth of a single successful call is bounded.
 
 `cd lean && lake build Few6Batch` checks the reduction, block lemmas and
 growth witnesses. #19 remains off the proved list.
+
+### 3. #20 (M2) decided by a two-state cost [lean, 2027-01-01]
+
+`---1LB_0RC1RD_1RB0LC_1LA0LD` (252720831), in
+[`Few6/F20/`](../../lean/Decidability/M4N2/Few6/F20/).
+The right visits in [`4x2-tcounters.md`](4x2-tcounters.md) have
+a nested call that can grow even on a long chain. Scanning left
+instead gives a rank for every call and a second rank for restarts
+at the right boundary. The growth conjectures in [`4x2-growth.md`](4x2-growth.md)
+are independent of this proof.
+
+**The scan.** Read the left word nearest first, including the cell
+under the head. X prepends 1, Y prepends 01, E = YXY and L = XXXY.
+Start in D. The modes f, j and h have respectively ε, 01 and 1
+pending before the unexamined right half. A return past the pending
+bits in C, B or D leaves 01v, 101v or 1101v respectively on the
+left. Write C(v), B(v) and D(v) for these returns.
+
+On ε, 0 and 00w, f halts. On Y alone and Y0w it returns C(X)
+and C(Xw) respectively, in nine steps. The remaining rules first
+run f(w), then use the indicated column. The D column gives
+another call whose result is the result of the whole rule.
+
+| Request | C(v) | B(v) | D(v) |
+| --- | --- | --- | --- |
+| f(Xw) | B(v) | C(Yv) | f(Ev) |
+| f(YXw) | C(XYv) | D(Yv) | j(Ev) |
+| j(w) | D(v) | C(XYv) | h(Ev) |
+| h(w) | C(Xv) | D(v) | f(Lv) |
+
+For example, the first two rules leave 0 and 001 pending for the
+first call. When it returns in D, the scanned 0 and 1101v on its
+left already form Ev. `Tape.lean` checks each row on the machine.
+
+**The cost.** The color of w is the parity of its initial run of
+ones. Start at cost zero on ε. Prepending X costs 2 on even w
+and 3 on odd w. Prepending Y costs 5 on even w and 0 on odd w.
+An unpaired 0 costs nothing. Mode j adds 3 on even w and 2 on
+odd w. Mode h adds 4 and 2. Mode f is free.
+
+`Cost.lean` gives 36 lower bounds for the difference between the
+request cost and the cost of the payload v, indexed by mode, return
+state and the two colors. `Rules.lean` checks both that every call
+costs strictly less than the parent and that combining the bounds
+of the calls gives the bound for the parent. `Total.lean` then
+proves termination by strong induction on the request cost.
+
+**The wall.** A return D(x) onto the blank right end starts f(Ex).
+If this returns D(y), the difference between the cost of Ex and
+that of y is at least 10 for even y and 5 for odd y. Prepending E
+costs 7 on even x and 2 on odd x. Give x an extra 3 for even parity
+and the resulting cost falls by at least 1 in all four cases.
+B and C run right forever on blanks. With more data on the right,
+induct on that data. C can first move left across a run of ones,
+leaving zeros, which B and C both cross to the right.
+
+`F20.decider` and `F20.decided` use only `propext` and `Quot.sound`.
+Direct simulation to 1,200 steps agreed on all 14,344 starts
+through eight cells, of which 8,154 halted. Starting in B on
+00 followed by the 142-cell counterexample to the length argument
+in `4x2-tcounters.md` §7.3 with blank left, the decider reports
+halting and the machine takes 9,247 steps.

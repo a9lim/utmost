@@ -1,5 +1,8 @@
 # (4, 2): growth bounds for the T-side counters M2 and M1 (2026-12-29)
 
+**Update.** M2 (#20) is now [decided in Lean](4x2-few6.md#3-20-m2-decided-by-a-two-state-cost-lean-2027-01-01)
+by a leftward scan. The rightward growth questions below are separate.
+
 One of several parallel lanes. The piece: M2 `---1LB_0RC1RD_1RB0LC_1LA0LD`
 (right side) and M1 `---1LB_1RC0LB_0RB0LD_1LA0LD` (left side), whose visits
 fall lexicographically, so that each is decided once every visit's growth past

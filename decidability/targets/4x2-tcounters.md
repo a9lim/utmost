@@ -1,5 +1,8 @@
 # (4, 2): the T-side counters M2 to M7, by hand (2026-12-28)
 
+**Update.** M2 (#20) is now [decided in Lean](4x2-few6.md#3-20-m2-decided-by-a-two-state-cost-lean-2027-01-01)
+by a leftward scan. The rightward growth questions below are separate.
+
 One of about ten parallel lanes. The slice: the content lane's counters other
 than M1 (`4x2-content.md` §1; M1 is the nested lane's, `4x2-nested.md`), M2
 first. Probes in `../docket4x2/tcounters/`.

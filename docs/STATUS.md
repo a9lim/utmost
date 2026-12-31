@@ -192,7 +192,7 @@ finite tape. It rests on `propext` and `Quot.sound`.
     [`4x2-enumeration.md`](../decidability/targets/4x2-enumeration.md)).
   - `M4N2Class` states the class theorem outright once no hole is left.
 
-### Holes closed since the last fold-in: 258 of 282
+### Holes closed since the last fold-in: 259 of 282
 
 Each batch is checked by `lake build <Batch>`. Some proofs are stored as
 Lean files and others are emitted into the gitignored `lean/Generated/`
@@ -223,7 +223,7 @@ from checked-in certificates. The decider theorems use `propext` and
 | `CrawlersBatch` | 5 | T18 by a span bound on halting runs, T1 by removing prefixes, T5 by a weighted automaton and a height on returns, T27 by two return languages, T8 by three leftward scans | [T18](../decidability/targets/4x2-t18.md), [T1, T5 and T27](../decidability/targets/4x2-crawlers2.md#t1-by-pairs-of-passes) |
 | `Counters4Batch` | 1 | T15, a binary counter, by an ordinary 22-level rank over a hand closed set with nothing exempt; a three-cell left window and LP counter features | [`4x2-counters4.md`](../decidability/targets/4x2-counters4.md) |
 | `Counters3Batch` | 2 | T21 by an ordinary rank over a hand closed set and run-length sides. T10 by a carry through all low digits and a three-bit tie break | [`4x2-counters4.md`](../decidability/targets/4x2-counters4.md) |
-| `Few6Batch` | 1 | #17 by a nine-state cost and left-end parity. #19 reduced to two letters | [`4x2-few6.md`](../decidability/targets/4x2-few6.md) |
+| `Few6Batch` | 2 | #17 by a nine-state cost and left-end parity, #20 by a two-state cost on the left word. #19 reduced to two letters | [`4x2-few6.md`](../decidability/targets/4x2-few6.md) |
 | `Few2Batch` | 2 | #16 by counting even gaps and bounding nested scans, #15 by counting retries and tracing successive returns | [`4x2-few2.md`](../decidability/targets/4x2-few2.md) |
 | `GlidersBatch` | 4 | T2 by a nine-state weight on paired jumps, T9 by an 89-state weight and a 41-step cycle, T11 and T12 by a shared return transducer. T20, T19 and #14 reduced to a word recursion (`Scan.Remaining`), also T20 and T19 to macro steps. T24 reduced to returns on digits 0 and 10, M3 to normal words without 111 | [`4x2-gliders2.md`](../decidability/targets/4x2-gliders2.md) |
 | `BlocksBatch` | 4 | T26, T25, T16 and T3, by exact bounce maps on gaps and measures that fall per bounce (T3 by nested structural inductions over its run model) | [`4x2-block-bouncers.md`](../decidability/targets/4x2-block-bouncers.md) |
@@ -238,20 +238,20 @@ from checked-in certificates. The decider theorems use `propext` and
 | `SeasBatch` | 4 | S1, S2, S3 and S4, marks in a sea of one symbol: a rank with a frontier exempt, and by hand the bounce map with an induction (on the marks left for S1, on the length to the last 1 for S4, on junk and defects for S2, on the wall word for S3) | [`4x2-seas.md`](../decidability/targets/4x2-seas.md) |
 | `BinCounterBatch` | 1 | The N binary counter: a rank with blanks exempt, then by hand a glider cycle and an abstract machine on five parts whose lex measure falls each step | [`4x2-bincounter.md`](../decidability/targets/4x2-bincounter.md) |
 
-The 285 batch rows cover 258 distinct holes. These include the three
+The 286 batch rows cover 259 distinct holes. These include the three
 ranks originally found on jobe, now reproduced in `RefineBatch`. The
 fold-in into the large enumeration on jobe remains pending.
 
-### The 24 left (`data/4x2-holes-left.tsv`)
+### The 23 left (`data/4x2-holes-left.tsv`)
 
-By group (`4x2-holes-groups.tsv`) they are N 1, AT 21, A 0 and T 2.
+By group (`4x2-holes-groups.tsv`) they are N 1, AT 21, A 0 and T 1.
 
 - **Only the frontier** ([`4x2-aside2.md`](../decidability/targets/4x2-aside2.md),
   [`4x2-flat.md`](../decidability/targets/4x2-flat.md)).
-  - On 17 holes, a rank goes through over a closed set once the
+  - On 16 holes, a rank goes through over a closed set once the
     configurations at one or both ends of the tape are exempt
     (`machineDecidedBy_of_rank_exempt`). That is 16 of the 21 A and AT
-    holes and 1 of the 3 N and T holes. Per machine: `4x2-aside-exempt.tsv`,
+    holes and 0 of the 2 N and T holes. Per machine: `4x2-aside-exempt.tsv`,
     `4x2-nt-exempt.tsv` and
     `4x2-noclosed-exempt.tsv`, with four changes from the triage, glider and
     nested lanes: M3 joins with its `00` walls exempt, M6 and M7 leave (their
@@ -262,10 +262,10 @@ By group (`4x2-holes-groups.tsv`) they are N 1, AT 21, A 0 and T 2.
   - What is missing there is the hypothesis `hE` alone: the frontier is
     visited only finitely often.
   - Narrowed ([`4x2-narrow.md`](../decidability/targets/4x2-narrow.md),
-    `4x2-narrow-exempt.tsv`, ranked easiest first): all 17
+    `4x2-narrow-exempt.tsv`, ranked easiest first): all 16
     rank with a narrower exemption, 15 under a single state's
     pattern. No `hE` is a finite case split: each reads arbitrarily deep
-    and needs a pass lemma. By probes, 10 make few visits, 5 make a
+    and needs a pass lemma. By probes, 9 make few visits, 5 make a
     growing number, and 1 has runs past 5,000 steps from 16 cells.
     The wall of M3 is counted separately.
   - Three of the easiest are closed in `NarrowBatch`
@@ -588,18 +588,24 @@ By group (`4x2-holes-groups.tsv`) they are N 1, AT 21, A 0 and T 2.
   - On M1, `---1LB_1RC0LB_0RB0LD_1LA0LD`, the recursion nests in the shape of
     McCarthy's 91 (`F[a,s] = inc₁ F inc₁ F[a−2,s]`); a visit ends iff its
     tree is finite.
-  - M2, `---1LB_0RC1RD_1RB0LC_1LA0LD`, comes down to one inequality
-    ([`4x2-tcounters.md`](../decidability/targets/4x2-tcounters.md)).
+  - M2 (#20), `---1LB_0RC1RD_1RB0LC_1LA0LD`, is decided in `Few6Batch`
+    ([`4x2-few6.md`](../decidability/targets/4x2-few6.md) §3).
+    Scan left in D. The parity of the first run of ones determines
+    the weights of prepended 1 and 01 blocks. The scan has three modes
+    for the bits pending on the right. At the blank right end, an extra
+    three for even parity makes the same cost fall on every restart.
+    The earlier rightward approach
+    ([`4x2-tcounters.md`](../decidability/targets/4x2-tcounters.md))
+    led to separate growth questions.
     - Its tape falls lexicographically at every bounce, so a visit ends iff
       its growth is bounded.
     - The nesting is one chain, along which growth adds.
     - The visit closes up as one recursion `F(x) = β(00x)` whose only nested
-      case is `F(00x) = (D, 00 F(u))` when `F(x) = (A, 10u)`. M2 is decided
-      once `F` terminates on every word.
+      case is `F(00x) = (D, 00 F(u))` when `F(x) = (A, 10u)`.
     - `F` terminates on every word to 32 cells (every visit to 34 cells
       ends, on jobe). The pair condition that strong induction on length
       needed is false: a 142-cell word grows by 2 in one chain step.
-    - Either of two conjectures would close it. C1: a visit never writes
+    - Two sufficient conditions were proposed. Under C1 a visit never writes
       past its far end by more than 1 + its number of 1-runs (exhaustive to
       34 cells). C2: depth is at most half the length (to 18 cells, and a
       search to 160). Every linear measure in counts of width ≤ 3 is ruled
@@ -610,7 +616,7 @@ By group (`4x2-holes-groups.tsv`) they are N 1, AT 21, A 0 and T 2.
       defect and pushes it one step, and the nearest defect shields the
       rest, which is why growth saturates. A hill-climb over words to 120
       cells never beat C1 by 2.
-    - A third target, C3, would also close it: every nest call starts at or
+    - A third target, C3, asks whether every nest call starts at or
       left of the input's last 1 (every word to 17 cells, 20,000 random
       words to about 190). It needs the near part of the tape: an adversary
       that may call from any left context reaches harmful nests by round 4.
