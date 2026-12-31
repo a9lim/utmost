@@ -1,6 +1,7 @@
 import Decidability.M4N2.Gliders.Scan.Odd
 import Decidability.M4N2.Gliders.T9.Decided
 import Decidability.M4N2.Gliders.T11T12.Decided
+import Decidability.M4N2.Gliders.T24.Example
 import Decidability.M4N2.Gliders.T20
 import Decidability.M4N2.Gliders.T19
 
@@ -15,6 +16,9 @@ final bonuses. A 41-step cycle handles the one exception (§19 of
 T11 and T12 share two scans and a return transducer at the
 right frontier. The number of returns is either at most 14 or
 infinite (§20 of `decidability/targets/4x2-gliders2.md`).
+
+T24 reduces to accessibility on words over 0 and 10 by counting
+unpaired ones. A run of eight returns survives the reduction (§21).
 
 T20, T19 and #14 have a `11` glider through zero runs.
 T20 and T19 each have a rank over
@@ -50,3 +54,9 @@ includes a second translated cycle for #14, with 438 steps per period.
 
 #print axioms Decidability.M4N2.Gliders.T12.decider
 #print axioms Decidability.M4N2.Gliders.T12.decided
+
+#print axioms Decidability.M4N2.Gliders.T24.perpetual_sound
+#print axioms Decidability.M4N2.Gliders.T24.total
+#print axioms Decidability.M4N2.Gliders.T24.decider
+#print axioms Decidability.M4N2.Gliders.T24.decided_of_digits
+#print axioms Decidability.M4N2.Gliders.T24.eight

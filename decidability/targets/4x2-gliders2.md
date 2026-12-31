@@ -667,3 +667,56 @@ using only `propext` and `Quot.sound`. Against a 1,500-step
 simulation through seven cells, all 6,152 starts agreed for each
 machine. T11 halted on 2,009 of them, the longest in 79 steps.
 T12 halted on 2,013, the longest in 70 steps.
+
+### 21. T24 by removing unpaired ones [Lean reduction] [open]
+
+T24 is `1LB---_1LC0RD_0LB1LA_1RB0RB`, code 4119685996. Both
+tape halves are nearest first. The [left scan](../../lean/Decidability/M4N2/Gliders/T24/Scan.lean)
+L(w) starts in B reading w. A return b(x) is B at the next
+unread right cell with 00x on the left. A return d(x) is D at
+that cell with 0x on the left. T, S, V consume 01, 1, 111
+respectively. The successful cases are
+
+```
+L(1w)    = d(w)             L(00w) = T L(w)
+L(010w)  = V L(w)
+T d(x)   = d(10x)           T b(x) = S T L(0x)
+S d(x)   = b(x)             S b(x) = d(00x)
+V d(x)   = b(00x)           V b(x) = d(0000x)
+```
+
+All individual scans terminate or reach a detected drift. Count the
+left cells of a return, including its 00 or 0. L stays within its
+input length and T adds at most two. In the nested branch T b(x)
+has input length |x|+2, and both inner calls have input length at
+most |x|+1. Induction on the number of unread right cells handles
+arbitrary right halves.
+
+At the blank right edge iterate b(x) → T L(0x) or d(x) → V L(x).
+Cut b(10101w) and d(1010w) immediately. In 23 and 21 steps
+respectively the same configurations recur with w replaced by 0w
+and 100w. In a direct trace the start
+b(101101101011011010010101010110101101101011) takes nine returns
+and 2,349 machine steps to get to the D drift.
+
+Count the ones followed by a one or the end of the word. The count
+never rises, since all added prefixes end in zero. If it stays
+constant, each use of the first rule consumed a 1 followed by a 0.
+Then the whole derivation projects to the maximal prefix of blocks
+0 and 10. Write digits 0 and 1 for these two blocks. The only
+changed rules in this notation are
+
+```
+L(1w) = d(0w)       L(01w) = V L(w)       T d(x) = d(1x)
+```
+
+The cuts become b(111w) and d(11w). The remaining goal
+[`T24.DigitTermination`](../../lean/Decidability/M4N2/Gliders/T24/Digits.lean)
+asks for accessibility of every tagged digit word under these returns.
+Induction first on the count, then on accessibility of the projected
+prefix, proves that this suffices for the machine on all tapes.
+[`eight`](../../lean/Decidability/M4N2/Gliders/T24/Example.lean)
+certifies eight successive returns on the digit word
+d(101001111000000101000000101) before a drift. No uniform cap is
+known. `lake build GlidersBatch` checked the reduction, including
+`decided_of_digits`, using only `propext` and `Quot.sound`.

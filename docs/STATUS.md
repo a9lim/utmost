@@ -225,7 +225,7 @@ from checked-in certificates. The decider theorems use `propext` and
 | `Counters3Batch` | 1 | A binary counter that pairs its digits: an ordinary rank over a hand closed set and run-length sides | [`4x2-counters4.md`](../decidability/targets/4x2-counters4.md) |
 | `Few6Batch` | 1 | #17 by a nine-state cost on nested scans and parity at the left end | [`4x2-few6.md`](../decidability/targets/4x2-few6.md) |
 | `Few2Batch` | 2 | #16 by counting even gaps and bounding nested scans, #15 by counting retries and tracing successive returns | [`4x2-few2.md`](../decidability/targets/4x2-few2.md) |
-| `GlidersBatch` | 3 | T9 by an 89-state weight and a 41-step cycle, T11 and T12 by a shared return transducer. T20, T19 and #14 reduced to a word recursion (`Scan.Remaining`), also T20 and T19 to macro steps | [`4x2-gliders2.md`](../decidability/targets/4x2-gliders2.md) |
+| `GlidersBatch` | 3 | T9 by an 89-state weight and a 41-step cycle, T11 and T12 by a shared return transducer. T20, T19 and #14 reduced to a word recursion (`Scan.Remaining`), also T20 and T19 to macro steps. T24 reduced to returns on digits 0 and 10 | [`4x2-gliders2.md`](../decidability/targets/4x2-gliders2.md) |
 | `BlocksBatch` | 4 | T26, T25, T16 and T3, by exact bounce maps on gaps and measures that fall per bounce (T3 by nested structural inductions over its run model) | [`4x2-block-bouncers.md`](../decidability/targets/4x2-block-bouncers.md) |
 | `GrowingBatch` | 2 | #39 of the growing tier, over a 12-level exempt rank, by its visit map in closed form and `2·len + bonus(first token)`; #24 by an ordinary 12-level rank over a closed set found from a mid-run start (`utmost rank --closed-search`) | [`4x2-growing-tier.md`](../decidability/targets/4x2-growing-tier.md) |
 | `ZigzagsBatch` | 4 | T23, T22 and T13, over a stopping set given as a predicate, by a falling measure per stage of each phase (T13 by a lexicographic `(Φ, σ)` per cycle of its wall model), and T14 by stripping 1000 blocks | [`4x2-zigzags.md`](../decidability/targets/4x2-zigzags.md) |
@@ -887,6 +887,11 @@ By group (`4x2-holes-groups.tsv`) they are N 1, AT 21, A 2 and T 2.
      excursion ends, so both lemmas reduce to finiteness of the
      top-level loop; bottom-first lex order falls there but isn't well
      founded, and an ordinal on the call tree is the remaining idea.
+     T24 reduces to accessibility of individual tagged digit words.
+     The left scans terminate by length, and counting unpaired ones
+     lets the proof restrict to blocks 0 and 10. Eight returns are
+     possible even there
+     ([reduction](../decidability/targets/4x2-gliders2.md#21-t24-by-removing-unpaired-ones-lean-reduction-open)).
      A second reduction in `GlidersBatch` covers T20, T19 and #14
      ([`4x2-gliders2.md`](../decidability/targets/4x2-gliders2.md) §18).
      A scan of one word returns in A or D or enters a certified cycle.
