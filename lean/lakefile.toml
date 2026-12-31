@@ -404,7 +404,8 @@ name = "Narrow2Batch"
 # T20, T19 and #14 (`decidability/targets/4x2-gliders2.md`). Ranks with the wall
 # exempt for the first two, a word recursion for all three. `GlidersBatch.lean`
 # imports `Decidability/M4N2/Gliders/` and the longer cycle for #14 from
-# `Decidability/M4N2/Few2/F14/`. It also decides T9 with a pair of right scans
+# `Decidability/M4N2/Few2/F14/`. It also decides T9 with a pair of right scans,
+# T11 and T12 with one shared transducer
 # (`decidability/data/4x2-gliders-proved.tsv`). Not a default target.
 [[lean_lib]]
 name = "GlidersBatch"

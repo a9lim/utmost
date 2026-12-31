@@ -611,3 +611,59 @@ with the return inequalities. Induction on the left word handles
 the rest of the computation. A, B and C consume one cell at a time
 unless C on 1 launches a scan. D simply steps to C. The decider
 and correctness theorem depend only on `propext` and `Quot.sound`.
+
+### 20. T11 and T12 by counting returns [Lean, decided]
+
+T11 `0LB---_0LC0RC_0RD1LA_1RB0RB` and T12 (#67)
+`0LB---_0LC0RC_0RD1LA_1RB0RD` differ only at D on 1. The
+[shared proof](../../lean/Decidability/M4N2/Gliders/T11T12/Decided.lean)
+starts with two right scans G and J. Both tape words are nearest
+first. G(w) reads w in B with 10 on the left. J(w) reads w in
+the target of D on 1, with 0 on the left. The two returns b(x)
+and c(x) read the next left cell in B and C respectively, with
+01x and 0x on the right.
+
+Before reaching the blank end, J has budget |w| and G has
+|w|+1. A b(x) return costs |x|+1, a c(x) costs |x|, and x
+starts with 0. For example G(100w) runs G(w) with 010 pending.
+This block changes b(x) to b(001x). On c(x) it launches J(x)
+with 000 pending. The budget of G(w) bounds |x|, so the new
+scan has strictly smaller budget than G(100w). Each pending 0
+changes b(x) to c(01x) or c(x) to b(x).
+
+The other outcome of either scan is b(0) with a stack of
+s = 0 and u = 010 pending. Here a pass either consumes the
+stack or reaches another b(0) with a new stack in a positive
+number of steps. The [transducer](../../lean/Decidability/M4N2/Gliders/T11T12/Pass.lean)
+works in two modes, starting at b(0x) and c(010x). Its results
+are exit, a(v) for G(10x) with v pending, and b(v) for G(x)
+with suv pending. At empty x these requests lead back to b(0)
+with uv and suv pending respectively.
+
+Read the stack from the far end. Label each word by how many
+passes return, capped at 15. To compute the next approximation,
+keep the current DFA state together with the two pass results
+on the part read so far, replacing each result's stack by its
+DFA state. An exit has count 0. A return has count one more
+than that of the new stack, up to the cap. Minimize after
+each round. The [generator](../docket4x2/gliders2/t11t12.py)
+finds 1,783 DFA states and 8,679 triples witnessing closure.
+[Lean](../../lean/Decidability/M4N2/Gliders/T11T12/Count.lean)
+checks both transitions of every triple, the initial triple,
+and the count equation. Crucially, a return to a stack of
+count 14 fails the check. Thus count 15 always leads back to
+15, and every smaller count decreases on a return. The finite
+bound is sharp on ssuuusu.
+
+The decider recognizes these infinite stacks on any prefix of
+the left tape and also the six-step left drift. In particular
+`C:111001111[0]` reaches the same infinite stack `uususususu`
+in 710 steps on T11 and 628 on T12.
+`long_glider` checks both starts. Induction on the remaining
+left word finishes the proof for arbitrary states and tapes.
+
+`lake build GlidersBatch` checked both executables and proofs
+using only `propext` and `Quot.sound`. Against a 1,500-step
+simulation through seven cells, all 6,152 starts agreed for each
+machine. T11 halted on 2,009 of them, the longest in 79 steps.
+T12 halted on 2,013, the longest in 70 steps.

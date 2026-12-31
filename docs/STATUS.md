@@ -192,7 +192,7 @@ finite tape. It rests on `propext` and `Quot.sound`.
     [`4x2-enumeration.md`](../decidability/targets/4x2-enumeration.md)).
   - `M4N2Class` states the class theorem outright once no hole is left.
 
-### Holes closed since the last fold-in: 254 of 282
+### Holes closed since the last fold-in: 256 of 282
 
 Each batch is checked by `lake build <Batch>`. Some proofs are stored as
 Lean files and others are emitted into the gitignored `lean/Generated/`
@@ -225,7 +225,7 @@ from checked-in certificates. The decider theorems use `propext` and
 | `Counters3Batch` | 1 | A binary counter that pairs its digits: an ordinary rank over a hand closed set and run-length sides | [`4x2-counters4.md`](../decidability/targets/4x2-counters4.md) |
 | `Few6Batch` | 1 | #17 by a nine-state cost on nested scans and parity at the left end | [`4x2-few6.md`](../decidability/targets/4x2-few6.md) |
 | `Few2Batch` | 2 | #16 by counting even gaps and bounding nested scans, #15 by counting retries and tracing successive returns | [`4x2-few2.md`](../decidability/targets/4x2-few2.md) |
-| `GlidersBatch` | 1 | T9 by an 89-state weight and a 41-step cycle. T20, T19 and #14 reduced to a word recursion (`Scan.Remaining`), also T20 and T19 to macro steps | [`4x2-gliders2.md`](../decidability/targets/4x2-gliders2.md) |
+| `GlidersBatch` | 3 | T9 by an 89-state weight and a 41-step cycle, T11 and T12 by a shared return transducer. T20, T19 and #14 reduced to a word recursion (`Scan.Remaining`), also T20 and T19 to macro steps | [`4x2-gliders2.md`](../decidability/targets/4x2-gliders2.md) |
 | `BlocksBatch` | 4 | T26, T25, T16 and T3, by exact bounce maps on gaps and measures that fall per bounce (T3 by nested structural inductions over its run model) | [`4x2-block-bouncers.md`](../decidability/targets/4x2-block-bouncers.md) |
 | `GrowingBatch` | 2 | #39 of the growing tier, over a 12-level exempt rank, by its visit map in closed form and `2·len + bonus(first token)`; #24 by an ordinary 12-level rank over a closed set found from a mid-run start (`utmost rank --closed-search`) | [`4x2-growing-tier.md`](../decidability/targets/4x2-growing-tier.md) |
 | `ZigzagsBatch` | 4 | T23, T22 and T13, over a stopping set given as a predicate, by a falling measure per stage of each phase (T13 by a lexicographic `(Φ, σ)` per cycle of its wall model), and T14 by stripping 1000 blocks | [`4x2-zigzags.md`](../decidability/targets/4x2-zigzags.md) |
@@ -238,19 +238,19 @@ from checked-in certificates. The decider theorems use `propext` and
 | `SeasBatch` | 4 | S1, S2, S3 and S4, marks in a sea of one symbol: a rank with a frontier exempt, and by hand the bounce map with an induction (on the marks left for S1, on the length to the last 1 for S4, on junk and defects for S2, on the wall word for S3) | [`4x2-seas.md`](../decidability/targets/4x2-seas.md) |
 | `BinCounterBatch` | 1 | The N binary counter: a rank with blanks exempt, then by hand a glider cycle and an abstract machine on five parts whose lex measure falls each step | [`4x2-bincounter.md`](../decidability/targets/4x2-bincounter.md) |
 
-The 281 batch rows cover 254 distinct holes. These include the three
+The 283 batch rows cover 256 distinct holes. These include the three
 ranks originally found on jobe, now reproduced in `RefineBatch`. The
 fold-in into the large enumeration on jobe remains pending.
 
-### The 28 left (`data/4x2-holes-left.tsv`)
+### The 26 left (`data/4x2-holes-left.tsv`)
 
-By group (`4x2-holes-groups.tsv`) they are N 1, AT 21, A 4 and T 2.
+By group (`4x2-holes-groups.tsv`) they are N 1, AT 21, A 2 and T 2.
 
 - **Only the frontier** ([`4x2-aside2.md`](../decidability/targets/4x2-aside2.md),
   [`4x2-flat.md`](../decidability/targets/4x2-flat.md)).
-  - On 18 holes, a rank goes through over a closed set once the
+  - On 17 holes, a rank goes through over a closed set once the
     configurations at one or both ends of the tape are exempt
-    (`machineDecidedBy_of_rank_exempt`). That is 17 of the 25 A and AT
+    (`machineDecidedBy_of_rank_exempt`). That is 16 of the 23 A and AT
     holes and 1 of the 3 N and T holes. Per machine: `4x2-aside-exempt.tsv`,
     `4x2-nt-exempt.tsv` and
     `4x2-noclosed-exempt.tsv`, with four changes from the triage, glider and
@@ -258,15 +258,16 @@ By group (`4x2-holes-groups.tsv`) they are N 1, AT 21, A 4 and T 2.
     sets lack their gliders), AT2 `1LA0LB_1LC0RD_0LA---_0RB1RD` moves to `evtc`
     plus the learnt closure of its translated cycler, and T12 `0LB---_0LC0RC_0RD1LA_1RB0RD` joins over
     `evtc` plus its 381-step glider (73 levels, audited to span 10).
+    T12 has since been decided directly with T11.
   - What is missing there is the hypothesis `hE` alone: the frontier is
     visited only finitely often.
   - Narrowed ([`4x2-narrow.md`](../decidability/targets/4x2-narrow.md),
-    `4x2-narrow-exempt.tsv`, ranked easiest first): every one of them but
-    T12 still ranks with a narrower exemption, 15 under a single state's
+    `4x2-narrow-exempt.tsv`, ranked easiest first): all 17
+    rank with a narrower exemption, 15 under a single state's
     pattern. No `hE` is a finite case split: each reads arbitrarily deep
     and needs a pass lemma. By probes, 10 make few visits, 5 make a
     growing number, and 1 has runs past 5,000 steps from 16 cells.
-    The wall of M3 and the glider of T12 are counted separately.
+    The wall of M3 is counted separately.
   - Three of the easiest are closed in `NarrowBatch`
     ([`4x2-easy.md`](../decidability/targets/4x2-easy.md)).
     `1LB---_1RC0LD_1LD0RD_1LA0RC` by hand, in three rounds with no measure.
@@ -845,15 +846,17 @@ By group (`4x2-holes-groups.tsv`) they are N 1, AT 21, A 4 and T 2.
   cells pushed onto a tail into plain counts have pumping cycles, so no
   measure of any shape exists on them; the macro lane is keeping that
   context.
-- **The 10 outside that group, by family**
+- **The 9 outside that group, by family**
   ([`4x2-triage.md`](../decidability/targets/4x2-triage.md), read by hand,
   most promising first). Every one is a translated cycler, glider, bouncer
   or binary counter as far as the traces reach.
-  1. A long glider missing from the closed set: T11
-     `0LB---_0LC0RC_0RD1LA_1RB0RB` (T12's sibling, 1,530 left at 450 s),
-     M6, M7. Over its learnt closed set with only state-`ABCD` 0-ends
-     exempt, a 2-hour sweep on jobe reached 109 levels and stopped with
-     no rank, 2,282 class transitions still unpaid.
+  1. Long gliders missing from the closed sets of M6 and M7.
+     The siblings T11 and T12 (#67) are now closed in
+     `GlidersBatch`. The two right scans lead to a transducer on
+     blocks 0 and 010. At the right frontier either there are at
+     most 14 returns or they continue forever. A single DFA with
+     1,783 states distinguishes the cases for both machines
+     ([proof](../decidability/targets/4x2-gliders2.md#20-t11-and-t12-by-counting-returns-lean-decided)).
   2. Translated cyclers behind short transients: T2, T9, T19, T20, T24
      ([`4x2-family2.md`](../decidability/targets/4x2-family2.md)). The
      rank's learnt sets don't hold the cyclers once junk lies beyond what

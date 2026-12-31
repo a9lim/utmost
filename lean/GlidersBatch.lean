@@ -1,5 +1,6 @@
 import Decidability.M4N2.Gliders.Scan.Odd
 import Decidability.M4N2.Gliders.T9.Decided
+import Decidability.M4N2.Gliders.T11T12.Decided
 import Decidability.M4N2.Gliders.T20
 import Decidability.M4N2.Gliders.T19
 
@@ -8,8 +9,12 @@ Root of the Lake target `GlidersBatch` for `(4, 2)` gliders.
 
 T9 is decided by two right scans with a common weight and different
 final bonuses. A 41-step cycle handles the one exception (§19 of
-`decidability/targets/4x2-gliders2.md`). Its theorem is listed in
+`decidability/targets/4x2-gliders2.md`). The decided machines are listed in
 `decidability/data/4x2-gliders-proved.tsv`.
+
+T11 and T12 share two scans and a return transducer at the
+right frontier. The number of returns is either at most 14 or
+infinite (§20 of `decidability/targets/4x2-gliders2.md`).
 
 T20, T19 and #14 have a `11` glider through zero runs.
 T20 and T19 each have a rank over
@@ -38,3 +43,10 @@ includes a second translated cycle for #14, with 438 steps per period.
 #print axioms Decidability.M4N2.Gliders.T9.code_eq
 #print axioms Decidability.M4N2.Gliders.T9.decider
 #print axioms Decidability.M4N2.Gliders.T9.decided
+
+#print axioms Decidability.M4N2.Gliders.T11T12.long_glider
+#print axioms Decidability.M4N2.Gliders.T11.decider
+#print axioms Decidability.M4N2.Gliders.T11.decided
+
+#print axioms Decidability.M4N2.Gliders.T12.decider
+#print axioms Decidability.M4N2.Gliders.T12.decided
