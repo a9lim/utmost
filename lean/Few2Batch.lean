@@ -1,9 +1,12 @@
+import Decidability.M4N2.Few2.F13.Decided
 import Decidability.M4N2.Few2.F15.Decided
 import Decidability.M4N2.Few2.F16.Decided
 
 /-!
 Root of the Lake target `Few2Batch`: holes of `(4, 2)` from the few2 lanes
 (`decidability/targets/4x2-few2.md`), the narrow survey's "few visits" tier.
+- `---1LB_1LC1RD_1LD0LB_1LA0RB` (code 258,390,146, #13) is reduced to
+  termination of a five-rule recursion on the two blocks 0 and 10. It remains open.
 - `---0LB_0LC1LC_1RD0LA_1RC0RD` (code 53,532,600, #15) is decided by a rank
   with one frontier exempt, and left scans which count retries and keep a trace of
   successive returns through the first retry.
@@ -14,6 +17,8 @@ Root of the Lake target `Few2Batch`: holes of `(4, 2)` from the few2 lanes
 The modules are in the repository, under `Decidability/M4N2/Few2/`.
 -/
 
+#print axioms Decidability.M4N2.Few2.F13.decider
+#print axioms Decidability.M4N2.Few2.F13.code_decided_of_blocks
 #print axioms Decidability.M4N2.Few2.F15.decider
 #print axioms Decidability.M4N2.Few2.F15.decided
 #print axioms Decidability.M4N2.Few2.F16.decider

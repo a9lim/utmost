@@ -489,3 +489,43 @@ that cell to the right. Both escape on a blank half-tape. This
 settles the frontier and `decided_of_frontier` applies.
 `lake build Few2Batch` checks `F15.decided` at code 53532600 and
 its decider with only `propext` and `Quot.sound`.
+
+### 18. #13 reduced to a recursion on two blocks [lean, 2026-12-31]
+
+For `---1LB_1LC1RD_1LD0LB_1LA0RB` (258390146) use the left word,
+nearest first. Start on a zero in B. A scan that returns one cell
+to its right comes back in B with left word `010 x`, denoted
+`b(x)`, or in D with left word `1010 x`, denoted `d(x)`.
+In the former case the length of x is two less than the input
+length, in the latter three less. In particular every single
+scan terminates. The nested call on a D return uses `10 x`,
+one cell shorter than the input of the first call.
+
+Induct on the right half-tape. At its end, B with left word
+`010 x` on a blank is in the checked closed set. For D with
+left word `10 w` on a blank the first two steps launch the
+scan on w with two ones to its right. Crossing them after a
+B return settles immediately. After a D return the new w
+is `1010 x`, one cell longer than before.
+
+The number of adjacent pairs `11` in w never increases on a
+restart, and parsing any such pair during the scan drops the
+count. For equal counts, parse until the first pair using
+`z = 0` and `p = 10`, with one virtual final blank. Write F
+for the resulting return relation. The complete rules needed
+in that case are
+
+```
+F(z p w)   = b(z w)
+F(z z p w) = q(p p x)  if F(w) = q(x) for q in {b, d}
+F(p w)     = d(z x)    if F(w) = b(x)
+F(p w)     = d(p y)    if F(w) = d(x) and F(p x) = b(y)
+F(p w)     = b(p p y)  if F(w) = d(x) and F(p x) = d(y).
+```
+
+**Remaining problem.** Prove termination of `w → p p x` whenever
+`F(w) = d(x)`. The inductive statement is `F13.AllFinish`.
+`lake build Few2Batch` checks `F13.code_decided_of_blocks`,
+which turns that hypothesis into a decider on all states and finite
+tapes. The proof uses the evtc closed set and no rank certificate.
+#13 stays in the open inventory.
