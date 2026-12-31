@@ -411,9 +411,9 @@ name = "GlidersBatch"
 name = "BlocksBatch"
 
 # Two holes of (4, 2) from the growing tier, #34 and its twin #28 (`decidability/targets/4x2-growing.md`
-# §18), reduced but not yet decided: a rank with the left-end visits exempt, and #28 decided from any
-# decider of #34. `Growing34.lean` imports the modules under `Decidability/M4N2/Narrow/`; no proved TSV
-# lists them yet. Not a default target.
+# §18–19), decided by nested scans and a descent between left-end visits. Also in
+# `Narrow2Batch` with rows in `decidability/data/4x2-narrow2-proved.tsv`.
+# Not a default target.
 [[lean_lib]]
 name = "Growing34"
 

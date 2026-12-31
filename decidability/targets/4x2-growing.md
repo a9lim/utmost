@@ -468,3 +468,57 @@ How much `mu2` can rise at a visit that loses a `00` is not bounded by anything 
 - **The stepwise route is closed off for now.** `lplevels.py` over the partial rank with
   nothing exempt (12 transitions left: `B` on 1 in the right pass and `C` on 0 at the turn)
   finds no level with features `ones`, `pairs`, `states`, `part` or `marks`. [ran]
+
+### 19. #34 and #28 decided by two descents [lean, 2026-12-31]
+
+The extra 1 of a long token in §18 is enough to express the whole
+recursion. In `Narrow/N34Scan.lean`, let `S(w)` start in B on the
+first letter of `w`, with `10` immediately to the left. The result is
+`done` if we have settled, or the phase and the remaining right word on
+return to that 0. Write `b(v)` for B with `11v` on the right, and `d(v)`
+for D with `0111v` on the right. Crossing a token applies `pop`, sending
+`b(v)` to `d(v)` and `d(v)` to `b(0111v)`. All operations propagate `done`.
+
+    S(empty) = done             S(1)    = b(empty)
+    S(10v)   = b(v)             S(11w)  = pop(S(w))
+    S(0w)    = b(111v)          if S(w) = d(v)
+             = pop(S(1v))       if S(w) = b(v)
+
+`Scan.sound` proves the rules with the rest of the left tape arbitrary.
+For the last rule the first three steps extend the token by one 1.
+Returning in B to that extended token launches a scan on `111v` in
+six steps, which accounts for the extra `pop`.
+
+**Inner descent.** Write `z(w)` for the number of occurrences of `00`,
+including overlaps. `scan_total` proves existence by induction on
+`(z(w), |w|)` together with the following bound. A returned word `v` has
+`z(v) ≤ z(w)`, and in case of equality its length is at most `|w|` in B
+and `|w| − 2` in D. The key case is the nested call on `1v` in the last
+rule. If `v` is empty or starts with 0 the call is immediate. Otherwise
+either `w` starts with 0, so that one pair was lost, or `w` starts with
+1 and returned `b(v)` with `v` starting with 1. Only a turn can do
+that, hence `w = 10v`. The two saved cells pay for the `pop`.
+
+**Outer descent.** From a visit on `110Y`, only `S(0Y) = b(v)` returns to
+a visit, on `110 111v`. Inserting `1111110` at the front of `Y` preserves
+the phase and inserts the same block in front of the new suffix
+(`Scan.inert`). `N34Decided.lean` proves settling for all numbers of
+such blocks at once by induction on `(z(0Y), 2|Y| + credit(Y))`. The
+credits for initial runs 1, 2 and 3 followed by a zero are 14, 9 and 5,
+respectively, and zero otherwise.
+
+- A leading 0 loses a pair. With one 1 the nested call leaves a run of
+  three and the suffix grows by at most four cells if the pair count stays.
+- With two 1s the new suffix starts with six and can gain at most four
+  cells. With three followed by a zero the turn gains two cells. Three
+  alone give six alone, which settle.
+- With at least four 1s, the first two pairs apply `pop` twice, so we
+  can set aside another `1111110`. At equal pair count this saves at
+  least three cells, and the remaining suffix starts with three 1s,
+  so its credit is at most five.
+
+The 12-level rank of §18 now gives `N34.decided`, and the detour
+simulation gives `N28.decided`. Both deciders and both correctness
+theorems use only `propext` and `Quot.sound`. Check with
+`cd lean && lake build Narrow2Batch`. The two rows for the class build
+are in `4x2-narrow2-proved.tsv`.

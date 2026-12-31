@@ -27,9 +27,8 @@ python3 decidability/docket4x2/runsides.py --L 0=2.1,1=2.2 --R 0=2.1,1=2.2 \
 unchanged: evtc's closed set (`B:.*0[0]`, `C:.*[0]1`, `D:.*1[1]`), the left-end visits on words that start `110` exempt, and a 12-level rank over
 side automata that read runs of 0s as 1, 2 or longer and runs of 1s as 1, 2 or longer by
 parity; it falls at every step between configurations outside both. So the machine is decided once every left-end visit `B:[0]110…` is shown to halt
-or reach the closed set (`hE`). What `hE` needs: `V = 2|Y| + c(y₁) + 16·#00` falls from each
-left-end visit to the next (`4x2-growing.md` §16–17, 67,023 visits, no failure), and the visit
-map itself, a recursion over tokens (§18).
+or reach the closed set (`hE`). This is proved in
+`N34Scan` and `N34Decided` (`4x2-growing.md` §19).
 -/
 
 namespace Decidability.M4N2.Narrow.N34

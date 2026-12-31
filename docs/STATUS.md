@@ -192,7 +192,7 @@ finite tape. It rests on `propext` and `Quot.sound`.
     [`4x2-enumeration.md`](../decidability/targets/4x2-enumeration.md)).
   - `M4N2Class` states the class theorem outright once no hole is left.
 
-### Holes closed since the last fold-in: 223 of 282
+### Holes closed since the last fold-in: 225 of 282
 
 Each batch is an emitted library, gitignored under `lean/Generated/`, and
 checked on the Mac by `lake build <Batch>`. Every `_decided` theorem in it
@@ -231,27 +231,27 @@ rests on `propext` and `Quot.sound`. Its machines are listed in
 | `HeavyBatch` | 3 | #44, #40 and #18, with no rank, by `Utmost/HeavyReturn.lean` over a closed set of one class and a wall lemma (its excursions are a mixed-radix counter); #63 and #7 reduced to their wall lemmas | [`4x2-steppot.md`](../decidability/targets/4x2-steppot.md) |
 | `Bouncers2Batch` | 1 | The sibling: a bounce as a two-outcome recursion, and a measure from two lemmas on it | [`4x2-bouncers4.md`](../decidability/targets/4x2-bouncers4.md) |
 | `FewBatch` | 2 | #9, a binary number that falls (a potential that drops at every step, with the frontier exempt); #4, one 1 cleared per visit | [`4x2-few.md`](../decidability/targets/4x2-few.md) |
-| `Narrow2Batch` | 1 | #37: an exempt rank over run-length sides, and by hand the two-run visits as base-3 arithmetic | [`4x2-growing.md`](../decidability/targets/4x2-growing.md) |
+| `Narrow2Batch` | 3 | #37 by base-3 arithmetic, #34 and #28 by nested scans and a descent on words | [`4x2-growing.md`](../decidability/targets/4x2-growing.md) |
 | `BouncersBatch` | 5 | Bouncers that eat garbage: an exempt rank, then by hand the bounce map in zero counts and a measure with the inert units stripped | [`4x2-bouncers2.md`](../decidability/targets/4x2-bouncers2.md), [`4x2-bouncers3.md`](../decidability/targets/4x2-bouncers3.md) |
 | `H6sBatch` | 1 | H6's sibling: an exempt rank, then by hand an inert prefix and a finite table of callee classes | [`4x2-h6s.md`](../decidability/targets/4x2-h6s.md) |
 | `SeasBatch` | 4 | S1, S2, S3 and S4, marks in a sea of one symbol: a rank with a frontier exempt, and by hand the bounce map with an induction (on the marks left for S1, on the length to the last 1 for S4, on junk and defects for S2, on the wall word for S3) | [`4x2-seas.md`](../decidability/targets/4x2-seas.md) |
 | `BinCounterBatch` | 1 | The N binary counter: a rank with blanks exempt, then by hand a glider cycle and an abstract machine on five parts whose lex measure falls each step | [`4x2-bincounter.md`](../decidability/targets/4x2-bincounter.md) |
 | jobe | 3 | The restored search; certificates in `~/scratch/utmost-old/oldrank-certs.txt` | [`4x2-neither.md`](../decidability/targets/4x2-neither.md) |
 
-The batches overlap: the 247 rows of the batch TSVs cover 220 distinct
-holes, and the three from jobe make 223. The fold-in on jobe waits for the
+The batches overlap: the 249 rows of the batch TSVs cover 222 distinct
+holes, and the three from jobe make 225. The fold-in on jobe waits for the
 next free stretch there.
 
-### The 59 left (`data/4x2-holes-left.tsv`)
+### The 57 left (`data/4x2-holes-left.tsv`)
 
-By group (`4x2-holes-groups.tsv`) they are N 11, AT 32, A 10 and T 6.
+By group (`4x2-holes-groups.tsv`) they are N 9, AT 32, A 10 and T 6.
 
 - **Only the frontier** ([`4x2-aside2.md`](../decidability/targets/4x2-aside2.md),
   [`4x2-flat.md`](../decidability/targets/4x2-flat.md)).
-  - On 43 holes, a rank goes through over a closed set once the
+  - On 41 holes, a rank goes through over a closed set once the
     configurations at one or both ends of the tape are exempt
     (`machineDecidedBy_of_rank_exempt`). That is 31 of the 42 A and AT
-    holes and 12 of the 17 N and T holes. Per machine: `4x2-aside-exempt.tsv`,
+    holes and 10 of the 15 N and T holes. Per machine: `4x2-aside-exempt.tsv`,
     `4x2-nt-exempt.tsv` and
     `4x2-noclosed-exempt.tsv`, with four changes from the triage, glider and
     nested lanes: M3 joins with its `00` walls exempt, M6 and M7 leave (their
@@ -393,20 +393,15 @@ By group (`4x2-holes-groups.tsv`) they are N 11, AT 32, A 10 and T 6.
     last run mod 3, checked on all words to 14 cells); with the two-run
     words exempt, run-length sides give a 21-level rank, and by hand
     those visits are base-3 arithmetic on the second run that ends when a
-    digit sticks. Seven more have a first reading and rank under no side
-    pair tried; #34 `---1LB_1LC1RD_1RD0LD_1LA0RB` is nearest. Its
-    left-end visit map is a run transducer with a mod-2 phase (exact on
-    640 clean words), and with `D:(1|01)*10101[0]` and `B:[0]110.*`
-    exempt it ranks in 12 levels with `B:[0]110.*` alone (`Growing34`,
-    which reduces it in Lean to `hE`). `V = 2|Y| + c(y₁) + 16·#00` on a
-    visit word `[2, 6^k] ++ Y` falls at every left-end visit (67,023
-    visits, no failure), but the visit map nests: tokens `1^j 0` with
-    `j ≥ 3` start excursions that are visits of their own, so a Lean `hE`
-    needs the token lemmas, the nested excursions in closed form and
-    induction on `V`. #28 is its twin, and `N28.decided_of` in Lean turns
-    any decider of #34 into one of #28 (C on 0 always has a 1 to its
-    right after the first step, where #28 takes three steps to #34's
-    one).
+    digit sticks. #34 `---1LB_1LC1RD_1RD0LD_1LA0RB` and #28
+    `---1LB_1LC1RD_1RA0LD_1LA0RB` are now closed there too
+    ([`4x2-growing.md`](../decidability/targets/4x2-growing.md) §19).
+    #34 has a 12-level rank with only `B:[0]110.*` exempt. Each nested
+    scan terminates by counting adjacent zero pairs, then cells. The
+    visits themselves preserve any leading blocks `1111110` after the
+    `110`. Past them the same pair count, then twice the length plus
+    a credit for short initial runs, give a second descent. #28 follows
+    from #34 by a three-step simulation at C on 0.
   - Token side automata, which closed the three defect movers, rank no
     other open hole (176 tries over all of them, `4x2-tokens-survey.tsv`).
     The nearest misses are H6 before its hand proof (15–17 left) and
