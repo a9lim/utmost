@@ -1421,3 +1421,58 @@ The failure is structural. What forbids a third growth is in the stack:
 
 A window keeps none of these, and given G2's failure there is no fixed growth level to separate
 anyway.
+
+## #5 reduced to three returns and a counter [lean, open]
+
+`lean/Decidability/M4N2/Few/F5/`, checked by `lake build FewBatch`.
+For `1LA0LB_1RC0LA_0RD1RA_1RB---` (code 3,762,747,870) the theorem
+`code_decided_of_total` reduces *all* starts to totality of `Run` in
+`Runs.lean`. The termination claim is open.
+
+Scan left in A with the left word nearest first, including the cell
+under the head. On reaching the first unprocessed right cell, the
+return forms are A with left word `11101 x`, B with `101 x`, C with
+`1101 x` and D with `01 x`. In the A case, record a potential continuation
+on `1 x` and count one. A series ends with a stop or with one of
+`b(k,x)`, `c(k,x)`, `d(k,x)`, where k counts these continuations.
+The series stores the actual first return too. We need that return
+when the next right cell is zero. At a blank right end the four return
+forms all belong to the checked closed set.
+
+Let X denote the bit 1 and Y the block 101. Write R(w) for the series
+on `1 w` with w in these letters. A frame P has the following action.
+
+```
+P d(k,x) = c(k,x)
+P c(k,x) = b(k,Yx)
+P b(k,x) = d(k,Yx)
+```
+
+A stop propagates through all frames. Incrementing the counter is
+written I. The complete recursion is
+
+```
+R(empty) = d(0,empty)
+R(X)     = stop
+R(XYw)   = c(0,Xw)
+R(XXw)   = P R(w)
+R(Yw)    = stop                      if R(w) = stop or d(k,x)
+         = P^(2k+1) b(0,Xx)          if R(w) = b(k,x)
+         = P^(2k+1) I R(x)           if R(w) = c(k,x)
+```
+
+Only the last line makes a second call. The two letters suffice because
+the same computation can be replayed with an arbitrary suffix up to
+its first use. When the added suffix begins with a zero, R(empty)
+and R(X) enter the previously handled region of words. The proof in
+`Region.lean` adds any finite suffix one bit at a time.
+
+`Frontier.lean` proves a further equivalence, `total_iff`. Weight X by 1
+and Y by 3. The size of an answer is the weight of x plus 4k plus
+2, 3 or 1 for b, c or d respectively. Until the first empty-word rule
+this size is at most the weight of the input. That gives strict descent
+in the second call. For everything else, start at d(0,empty) and close
+under P, PI and the returning Y rules above. PI is needed when growth
+occurs in a second call. It now suffices to prove that every c(k,x)
+generated this way admits a run on x. Neither a fixed limit on the
+counter nor a fixed bound on growth is assumed.
