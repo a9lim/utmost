@@ -16,17 +16,16 @@ Marks: [ran], [hand], [read], [lean], [open], [dead].
 
 ## Where it stands
 
-None of the five is decided. #15 is reduced in Lean to one frontier,
-`C:[0]100.*` (`lean/Decidability/M4N2/Few2/F15.lean`, §9); the other four are where the
-narrow survey left them, with what was learnt about each below. No row in
-`../data/4x2-few2-proved.tsv` yet, since nothing is proved outright.
+#16 is decided in `Few2Batch` by a bound on nested scans (§16). Its row is in
+`../data/4x2-few2-proved.tsv`. #15 is reduced in Lean to one frontier,
+`C:[0]100.*` (`lean/Decidability/M4N2/Few2/F15.lean`, §9).
 
 - #8, #13: frontier visits grow with the word (§3), so a proof needs a measure; the visit
   maps (§3, §10) are many short rules, no S1-sized family yet.
 - #14: visits grow slowly (2, 3, 4 at 12, 16, 20 cells); nothing tried beyond the grids.
 - #15: one return to `C:[0]100.*` at most (§7); reduced to that frontier (§9).
-- #16: five visits at most (§3), a six-case walk (§8); a bounded-rounds proof in the N2
-  style looks possible but long.
+- #16 had at most five visits in the survey (§3) and a six-case walk (§8).
+  The proof works directly on all finite inputs without a bound on visits.
 
 ## Collatz watch
 
@@ -349,3 +348,65 @@ again. So, as on #15, the bound on visits is not carried by a window on the unpr
 side: it is the processed region's length against the counter that the passes increment
 (growth-induction §3 reads this side as a binary counter, visits adding small constants,
 a frontier visit a carry off the far end).
+
+### 16. #16 decided by counting even gaps [lean, 2026-12-31]
+
+For `0LA0LB_1RB0RC_0RD---_1LA1RA` use the reduction of §15. The
+proof is under [`Few2/F16/`](../../lean/Decidability/M4N2/Few2/F16/).
+
+**A scan.** Encode the right word as a list of gaps. Each entry
+`k` means `0^k 1`. Omit trailing blanks. Let `p` denote a gap of
+one, the word `01`. Write `G(w) = x` when B on a 1 with right word
+`w` returns to the preceding cell in A with right word a blank
+followed by `x`. The rest of the left tape is arbitrary. A scan can
+also halt or enter the closed set, ending all enclosing calls.
+Commas below separate gaps, with `w` standing for an arbitrary tail.
+
+    G(empty)         = p
+    G(0,w)           = done
+    G(k+2,w)         = 1,k,w
+    G(1)             = done
+    G(1,0)           = 3
+    G(1,0,0,w)       = add2(G(1,w))
+    G(1,0,k+1,w)     = 3,k,w
+    G(1,2j+2,w)      = 2,p^(j+1),G(w)
+    G(1,2j+1,w)      = 1,1,G(p^j,G(w))
+
+Here `add2` increases the first gap by two. Every live result
+starts with a positive gap. The last two rules come from crossing
+the string of 1s that B writes on the way out. Each pair of 1s
+prepends a unit gap on the way back. In the last rule the unpaired
+1 causes a second scan.
+
+**Why two calls fit.** Let `n` count even gaps (including 0), and
+`s` be the length in cells. Call a word protected if the last even
+gap is 0 followed only by unit gaps, or 2 followed by a nonempty
+string of unit gaps. With no even gap require a nonempty string of
+units. A protected word stays protected when units are added in front.
+
+Induct on `(n,s)` for termination and the following simultaneous
+bound. The even count never increases. At equal count the scan adds
+at most two cells. If it adds any, its output is protected. If its
+input is protected, its output is protected and it cannot add cells.
+
+- In `1,0,k+1,w` the count drops by two if `k` is odd. At equal count
+  the even gap moves one place to the right. When the 0 was the last
+  even gap of a protected word, `k+1` was a unit, so the new gap
+  is again 0.
+- In `1,2j+2,w` growth in the inner call leaves exactly the suffix
+  needed to put a 2 and `j+1` units in front.
+- In `1,2j+1,w` the second argument at equal count has at most
+  `s(w) + 2 + 2j` cells, two fewer than the input. If the first
+  call grew, the second has a protected input. Otherwise the second
+  has the full allowance of two. When `w` is empty the second call
+  on a nonempty string of units settles.
+
+**Both frontiers.** The right frontier enters an A return in four
+steps. At the left frontier we can run the scan on the first 1 after
+the initial blanks. For any return, reading one more left symbol
+gives another return or settles. With only blanks left, A is in the
+closed set. B can give one more B return with a leading unit gap,
+which goes to A or settles. This proves `right` and `left` for
+`decided_of_frontiers`. Check with `cd lean && lake build Few2Batch`.
+Both the decider and `F16.decided` at code 479115926 use only
+`propext` and `Quot.sound`.

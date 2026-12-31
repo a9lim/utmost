@@ -8,7 +8,7 @@ A hole of `(4, 2)` (`decidability/data/4x2-holes.tsv`, code 479,115,926), #16 of
 survey's "few visits" tier (`decidability/targets/4x2-few2.md`). `A`: x → 0, L, then `A` on
 a 0 and `B` on a 1. `B`: 0 → 1RB, 1 → 0RC. `C`: 0 → 0RD, 1 halts. `D`: 0 → 1LA, 1 → 1RA.
 
-**This module does not decide the machine.** It proves a reduction: if every configuration
+`F16/Decided.lean` proves both hypotheses of this reduction. If every configuration
 with `C` on a blank, a blank to its left and only blanks to its right, and every one with `B`
 on a blank and only blanks to its left, halts or enters the closed set, then the machine is
 decided by running it until one of the two happens.
@@ -20,8 +20,7 @@ is 0 on a blank half-tape, 1 when the cell next to the head is a 1, 2 when it is
 further out; the right one is 0 on a blank half-tape and 1 otherwise. So the exempt classes
 are the two frontiers exactly (`machineExempt_spec`).
 
-What the two hypotheses need is a statement about the passes between frontier visits, at most
-five of them over every word measured (notes §3, §8, §15).
+The proof uses the parity of the gaps between ones (notes §16).
 -/
 
 namespace Decidability.M4N2.Few2.F16

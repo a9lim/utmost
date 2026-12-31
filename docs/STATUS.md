@@ -192,7 +192,7 @@ finite tape. It rests on `propext` and `Quot.sound`.
     [`4x2-enumeration.md`](../decidability/targets/4x2-enumeration.md)).
   - `M4N2Class` states the class theorem outright once no hole is left.
 
-### Holes closed since the last fold-in: 226 of 282
+### Holes closed since the last fold-in: 227 of 282
 
 Each batch is checked by `lake build <Batch>`. Some proofs are stored as
 Lean files and others are emitted into the gitignored `lean/Generated/`
@@ -223,7 +223,7 @@ from checked-in certificates. The decider theorems use `propext` and
 | `CrawlersBatch` | 1 | T18, a crawler, by a bound on how far halting runs reach (`Utmost/SpanBound.lean`, `len t + 3` cells): run-length pass rules and a potential that never rises over a round | [`4x2-t18.md`](../decidability/targets/4x2-t18.md) |
 | `Counters4Batch` | 1 | T15, a binary counter, by an ordinary 22-level rank over a hand closed set with nothing exempt; a three-cell left window and LP counter features | [`4x2-counters4.md`](../decidability/targets/4x2-counters4.md) |
 | `Counters3Batch` | 1 | A binary counter that pairs its digits: an ordinary rank over a hand closed set and run-length sides | [`4x2-counters4.md`](../decidability/targets/4x2-counters4.md) |
-| `Few2Batch` | 0 | #15 and #16 reduced to their frontiers' maps (`decided_of_frontier`, `decided_of_frontiers`) | [`4x2-few2.md`](../decidability/targets/4x2-few2.md) |
+| `Few2Batch` | 1 | #16 by counting even gaps and bounding nested scans, #15 reduced to a frontier map | [`4x2-few2.md`](../decidability/targets/4x2-few2.md) |
 | `GlidersBatch` | 0 | T20 and T19 reduced to lemmas on bit lists (`MacroE0`, `MacroE1`; `MacroE`) | [`4x2-gliders2.md`](../decidability/targets/4x2-gliders2.md) |
 | `BlocksBatch` | 4 | T26, T25, T16 and T3, by exact bounce maps on gaps and measures that fall per bounce (T3 by nested structural inductions over its run model) | [`4x2-block-bouncers.md`](../decidability/targets/4x2-block-bouncers.md) |
 | `GrowingBatch` | 2 | #39 of the growing tier, over a 12-level exempt rank, by its visit map in closed form and `2·len + bonus(first token)`; #24 by an ordinary 12-level rank over a closed set found from a mid-run start (`utmost rank --closed-search`) | [`4x2-growing-tier.md`](../decidability/targets/4x2-growing-tier.md) |
@@ -237,20 +237,20 @@ from checked-in certificates. The decider theorems use `propext` and
 | `SeasBatch` | 4 | S1, S2, S3 and S4, marks in a sea of one symbol: a rank with a frontier exempt, and by hand the bounce map with an induction (on the marks left for S1, on the length to the last 1 for S4, on junk and defects for S2, on the wall word for S3) | [`4x2-seas.md`](../decidability/targets/4x2-seas.md) |
 | `BinCounterBatch` | 1 | The N binary counter: a rank with blanks exempt, then by hand a glider cycle and an abstract machine on five parts whose lex measure falls each step | [`4x2-bincounter.md`](../decidability/targets/4x2-bincounter.md) |
 
-The 253 batch rows cover 226 distinct holes. These include the three
+The 254 batch rows cover 227 distinct holes. These include the three
 ranks originally found on jobe, now reproduced in `RefineBatch`. The
 fold-in into the large enumeration on jobe remains pending.
 
-### The 56 left (`data/4x2-holes-left.tsv`)
+### The 55 left (`data/4x2-holes-left.tsv`)
 
-By group (`4x2-holes-groups.tsv`) they are N 8, AT 32, A 10 and T 6.
+By group (`4x2-holes-groups.tsv`) they are N 8, AT 32, A 10 and T 5.
 
 - **Only the frontier** ([`4x2-aside2.md`](../decidability/targets/4x2-aside2.md),
   [`4x2-flat.md`](../decidability/targets/4x2-flat.md)).
-  - On 40 holes, a rank goes through over a closed set once the
+  - On 39 holes, a rank goes through over a closed set once the
     configurations at one or both ends of the tape are exempt
     (`machineDecidedBy_of_rank_exempt`). That is 31 of the 42 A and AT
-    holes and 9 of the 14 N and T holes. Per machine: `4x2-aside-exempt.tsv`,
+    holes and 8 of the 13 N and T holes. Per machine: `4x2-aside-exempt.tsv`,
     `4x2-nt-exempt.tsv` and
     `4x2-noclosed-exempt.tsv`, with four changes from the triage, glider and
     nested lanes: M3 joins with its `00` walls exempt, M6 and M7 leave (their
@@ -261,10 +261,11 @@ By group (`4x2-holes-groups.tsv`) they are N 8, AT 32, A 10 and T 6.
     visited only finitely often.
   - Narrowed ([`4x2-narrow.md`](../decidability/targets/4x2-narrow.md),
     `4x2-narrow-exempt.tsv`, ranked easiest first): every one of them but
-    T12 still ranks with a narrower exemption, 38 under a single state's
+    T12 still ranks with a narrower exemption, 29 under a single state's
     pattern. No `hE` is a finite case split: each reads arbitrarily deep
-    and needs a pass lemma. By probes, 21 make few visits, 21 make a
-    growing number, and 23 have runs past 5,000 steps from 16 cells.
+    and needs a pass lemma. By probes, 14 make few visits, 11 make a
+    growing number, and 12 have runs past 5,000 steps from 16 cells.
+    The wall of M3 and the glider of T12 are counted separately.
   - Three of the easiest are closed in `NarrowBatch`
     ([`4x2-easy.md`](../decidability/targets/4x2-easy.md)).
     `1LB---_1RC0LD_1LD0RD_1LA0RC` by hand, in three rounds with no measure.
@@ -372,15 +373,15 @@ By group (`4x2-holes-groups.tsv`) they are N 8, AT 32, A 10 and T 6.
     reading its tail, and `hE` needs a description of the tails the two
     long passes (`1010101`, `01101010`) leave behind, the same wall as
     #11, #12, T20 and T22.
-  - Of #8, #13–#16 none is closed ([`4x2-few2.md`](../decidability/targets/4x2-few2.md)).
+  - Of #8, #13–#16, #16 is closed ([`4x2-few2.md`](../decidability/targets/4x2-few2.md)).
     #15 `---0LB_0LC1LC_1RD0LA_1RC0RD` is reduced in Lean (`Few2Batch`,
     `decided_of_frontier`) to one map: run-length sides rank it with only
     `C:[0]100.*` exempt, and every such configuration over all 18-cell
-    words returns to the frontier at most once. #16 has a six-case macro
-    walk checked on 30,000 configurations and at most five visits, so a
-    bounded-rounds proof like #2's looks feasible but long. #16 is now
-    reduced in Lean too (`decided_of_frontiers`, one hypothesis per
-    frontier). On #15, returns go at most two deep: first returns land on
+    words returns to the frontier at most once. #16 `0LA0LB_1RB0RC_0RD---_1LA1RA`
+    is decided by proving both hypotheses of `decided_of_frontiers`.
+    At a fixed count of even gaps a right scan grows by at most two
+    cells. A scan that grows leaves a suffix that rules out growth of
+    the second nested scan (§16). On #15, returns go at most two deep: first returns land on
     ten block words over `100`/`000`, second returns on `(100)^{≥8}…`,
     and from there nothing returns (900,000 random continuations). Both
     depend on what the walk leaves on unsettled cells: abstractions that

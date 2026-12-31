@@ -1,5 +1,5 @@
 import Decidability.M4N2.Few2.F15
-import Decidability.M4N2.Few2.F16
+import Decidability.M4N2.Few2.F16.Decided
 
 /-!
 Root of the Lake target `Few2Batch`: holes of `(4, 2)` from the few2 lanes
@@ -8,12 +8,13 @@ Root of the Lake target `Few2Batch`: holes of `(4, 2)` from the few2 lanes
   over run-class side automata with one exempt class, `C:[0]100.*`, decides the machine given
   that every configuration of that class halts or enters the closed set
   (`Decidability.M4N2.Few2.F15.decided_of_frontier`).
-- `0LA0LB_1RB0RC_0RD---_1LA1RA` (code 479,115,926, #16): a reduction, not a decision. evtc's
-  closed set and a rank with the two frontiers `C:.*0[0]` and `B:[0].*` exempt decide the
-  machine given that every configuration of either halts or enters the closed set
-  (`Decidability.M4N2.Few2.F16.decided_of_frontiers`).
+- `0LA0LB_1RB0RC_0RD---_1LA1RA` (code 479,115,926, #16) is decided by a rank
+  with the two frontiers `C:.*0[0]` and `B:[0].*` exempt and a proof that a nested
+  scan with unchanged even-gap count grows by at most two cells. The row is in
+  `decidability/data/4x2-few2-proved.tsv`.
 The modules are in the repository, under `Decidability/M4N2/Few2/`.
 -/
 
 #print axioms Decidability.M4N2.Few2.F15.decided_of_frontier
-#print axioms Decidability.M4N2.Few2.F16.decided_of_frontiers
+#print axioms Decidability.M4N2.Few2.F16.decider
+#print axioms Decidability.M4N2.Few2.F16.decided
