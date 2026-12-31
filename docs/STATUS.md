@@ -192,7 +192,7 @@ finite tape. It rests on `propext` and `Quot.sound`.
     [`4x2-enumeration.md`](../decidability/targets/4x2-enumeration.md)).
   - `M4N2Class` states the class theorem outright once no hole is left.
 
-### Holes closed since the last fold-in: 232 of 282
+### Holes closed since the last fold-in: 233 of 282
 
 Each batch is checked by `lake build <Batch>`. Some proofs are stored as
 Lean files and others are emitted into the gitignored `lean/Generated/`
@@ -232,25 +232,25 @@ from checked-in certificates. The decider theorems use `propext` and
 | `HeavyBatch` | 4 | #44, #40 and #18 by wall lemmas and `Utmost/HeavyReturn.lean`, #7 by a weighted scan over three letters. #63 reduced to its wall lemma | [`4x2-steppot.md`](../decidability/targets/4x2-steppot.md) |
 | `Bouncers2Batch` | 1 | The sibling: a bounce as a two-outcome recursion, and a measure from two lemmas on it | [`4x2-bouncers4.md`](../decidability/targets/4x2-bouncers4.md) |
 | `FewBatch` | 3 | #9 by a binary potential, #4 by clearing one 1 per visit, #1 by counting zeros and leading ones in left scans | [`4x2-few.md`](../decidability/targets/4x2-few.md) |
-| `Narrow2Batch` | 5 | #37 by base-3 arithmetic, #34, #28 and #23 by nested scans and descents on words, #30 by the first even gap | [`4x2-growing.md`](../decidability/targets/4x2-growing.md) |
+| `Narrow2Batch` | 6 | #37 by base-3 arithmetic, #34, #28 and #23 by nested scans and descents on words, #30 by the first even gap, #26 by binary descent and a bound on restarts | [`4x2-growing.md`](../decidability/targets/4x2-growing.md) |
 | `BouncersBatch` | 5 | Bouncers that eat garbage: an exempt rank, then by hand the bounce map in zero counts and a measure with the inert units stripped | [`4x2-bouncers2.md`](../decidability/targets/4x2-bouncers2.md), [`4x2-bouncers3.md`](../decidability/targets/4x2-bouncers3.md) |
 | `H6sBatch` | 1 | H6's sibling: an exempt rank, then by hand an inert prefix and a finite table of callee classes | [`4x2-h6s.md`](../decidability/targets/4x2-h6s.md) |
 | `SeasBatch` | 4 | S1, S2, S3 and S4, marks in a sea of one symbol: a rank with a frontier exempt, and by hand the bounce map with an induction (on the marks left for S1, on the length to the last 1 for S4, on junk and defects for S2, on the wall word for S3) | [`4x2-seas.md`](../decidability/targets/4x2-seas.md) |
 | `BinCounterBatch` | 1 | The N binary counter: a rank with blanks exempt, then by hand a glider cycle and an abstract machine on five parts whose lex measure falls each step | [`4x2-bincounter.md`](../decidability/targets/4x2-bincounter.md) |
 
-The 259 batch rows cover 232 distinct holes. These include the three
+The 260 batch rows cover 233 distinct holes. These include the three
 ranks originally found on jobe, now reproduced in `RefineBatch`. The
 fold-in into the large enumeration on jobe remains pending.
 
-### The 50 left (`data/4x2-holes-left.tsv`)
+### The 49 left (`data/4x2-holes-left.tsv`)
 
-By group (`4x2-holes-groups.tsv`) they are N 7, AT 30, A 10 and T 3.
+By group (`4x2-holes-groups.tsv`) they are N 7, AT 29, A 10 and T 3.
 
 - **Only the frontier** ([`4x2-aside2.md`](../decidability/targets/4x2-aside2.md),
   [`4x2-flat.md`](../decidability/targets/4x2-flat.md)).
-  - On 34 holes, a rank goes through over a closed set once the
+  - On 33 holes, a rank goes through over a closed set once the
     configurations at one or both ends of the tape are exempt
-    (`machineDecidedBy_of_rank_exempt`). That is 29 of the 40 A and AT
+    (`machineDecidedBy_of_rank_exempt`). That is 28 of the 39 A and AT
     holes and 5 of the 10 N and T holes. Per machine: `4x2-aside-exempt.tsv`,
     `4x2-nt-exempt.tsv` and
     `4x2-noclosed-exempt.tsv`, with four changes from the triage, glider and
@@ -264,7 +264,7 @@ By group (`4x2-holes-groups.tsv`) they are N 7, AT 30, A 10 and T 3.
     `4x2-narrow-exempt.tsv`, ranked easiest first): every one of them but
     T12 still ranks with a narrower exemption, 27 under a single state's
     pattern. No `hE` is a finite case split: each reads arbitrarily deep
-    and needs a pass lemma. By probes, 10 make few visits, 10 make a
+    and needs a pass lemma. By probes, 10 make few visits, 9 make a
     growing number, and 12 have runs past 5,000 steps from 16 cells.
     The wall of M3 and the glider of T12 are counted separately.
   - Three of the easiest are closed in `NarrowBatch`
@@ -417,6 +417,10 @@ By group (`4x2-holes-groups.tsv`) they are N 7, AT 30, A 10 and T 3.
     of even gaps. At fixed positive count a cost through the first
     even gap controls nested calls. At zero count a separate
     induction reduces the problem to gaps of one and three.
+    #26 `0LA0LB_1LA0RC_1RD---_1RB0RD` is closed in §22. A left scan
+    decreases a binary value. At the right end, stripping leading
+    copies of `10` preserves the descent except on one kind of restart,
+    which can repeat only once before a forced stop or glider.
   - Token side automata, which closed the three defect movers, rank no
     other open hole (176 tries over all of them, `4x2-tokens-survey.tsv`).
     The nearest misses are H6 before its hand proof (15–17 left) and

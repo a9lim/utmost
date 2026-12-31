@@ -673,3 +673,54 @@ on the left word. C and D halt or reach A or B in at most two steps.
 This needs only the blank half-tapes in the two escaping states as a
 closed set. `lake build Narrow2Batch` checks `N30.decided` at code
 479115919 and its decider, both with only `propext` and `Quot.sound`.
+
+## 22. #26, a binary descent after stripping pairs [lean]
+
+`0LA0LB_1LA0RC_1RD---_1RB0RD`, code 472056025. The proof is in
+[`Narrow/N26/`](../../lean/Decidability/M4N2/Narrow/N26/).
+
+Read the left half nearest first. Write P = 10 and R = 110. A scan
+starts in A on the word w with an arbitrary right half. The first
+return to that half gives a state b, c or d and the new word x.
+A stop includes an escape into the left blanks. The rules are
+
+- `11w → d Pw`. On `Pw` scan w, exchange b and d, and prefix P to
+  the output. A c return stops.
+- On `0w` scan w. A d or c return with x gives b or d respectively
+  with `1x`. On b with x scan x again. A b or d return with y gives
+  c or d respectively with `0y`. A c return stops.
+- Empty and singleton 1 stop. Stops propagate.
+
+Take the nearest bit as least significant with a final sentinel 1.
+Every return strictly decreases this binary number. The rule with
+two calls thus terminates too.
+
+At B on the right blank, a d return with x restarts on Px. A b
+return with x gives Rx and then `PP0x`. Here x starts with 1. If x
+returns d the next b turn gives `PP0PP11…`, in the verified closed
+set. The only other continuing case has two more scans on x and its
+output, returning b and d in order. With z the final output, the new
+word is `PPP0z` and z starts with P.
+
+Consider `P^m 0t` with t starting in 1 for even m and P for odd m.
+Induct on the binary value of t alone. For even m a d on t leads
+to the glider. A b,d pair on t gives `P^(m+1) 0t₂`, with t₂ the
+second output. For odd m a d on t has output Pu with u starting
+in 1. Two visits give `P^(m+3) 0u`. Both changes decrease the value.
+
+The exceptional case is odd m and b on t. Applying the restart
+rule above forces **b,d,b,d,d** on t and successive outputs. The
+last output is Pu with u starting in 1. The next word is
+`PPP0 P^m R u`. To repeat this case the first two scans on
+`P^m R u` force a b,d pair on u. The third and fourth leave
+`P^(m+2) 0s` for s starting in 1. The fifth gives `P^(m+2) R v`.
+We now have `PPP0 PPP R P^(m+1) R v`. The inner `P^(m+1) R v`
+returns d since m+1 is even, forcing a second b where d was needed.
+This proves the bound independently of the depth of the stacks.
+
+All b restarts are now settled. On arbitrary `P^m w`, a d restart
+only adds a P to the stack and decreases the value of w. Finally
+induct on the unprocessed right half. B on 0 launches a scan with
+a 1 waiting, and B, C and D on 1 all advance or halt.
+`lake build Narrow2Batch` checks `N26.decider` and `N26.decided`
+for all states and finite tapes with only `propext` and `Quot.sound`.
