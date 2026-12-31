@@ -5,6 +5,8 @@ import Decidability.M4N2.Few.F5.Decided
 import Decidability.M4N2.Few.F5.Frontier
 import Decidability.M4N2.Few.F5.YPump
 import Decidability.M4N2.Few.F11.Decided
+import Decidability.M4N2.Few.F12.Total
+import Decidability.M4N2.Few.F12.Example
 
 /-!
 Root of the Lake target `FewBatch`: holes of `(4, 2)` from the few-visit lane
@@ -13,7 +15,8 @@ a count that falls at every visit (the 1s on alternate cells left of the frontie
 `F1` uses two nested inductions on zeros and leading ones for scans from the other end.
 All three are in `decidability/data/4x2-few-proved.tsv`.
 F5 and F11 give conditional reductions of #5 and #11
-to recursions on two letters. Both machines remain open.
+to recursions on two letters. F12 reduces #12 to iteration on
+isolated ones. These three machines remain open.
 -/
 
 #print axioms Decidability.M4N2.Few.F1.decider
@@ -30,3 +33,8 @@ to recursions on two letters. Both machines remain open.
 #print axioms Decidability.M4N2.Few.F11.end_run
 #print axioms Decidability.M4N2.Few.F11.nested_growth
 #print axioms Decidability.M4N2.Few.F11.code_decided_of_tail
+#print axioms Decidability.M4N2.Few.F12.deciderOfTermination
+#print axioms Decidability.M4N2.Few.F12.code_decided_of_termination
+#print axioms Decidability.M4N2.Few.F12.grow_iff
+#print axioms Decidability.M4N2.Few.F12.Next.mass_eq
+#print axioms Decidability.M4N2.Few.F12.Example.twice

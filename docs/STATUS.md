@@ -374,6 +374,12 @@ By group (`4x2-holes-groups.tsv`) they are N 1, AT 21, A 0 and T 2.
     of the input proves Claim N. The remaining candidate is a floor lemma
     (the lowest stack height strictly falls between growths), weakly
     supported.
+    A [Lean reduction of #12](../decidability/targets/4x2-few.md#12-on-isolated-commands-lean-reduction-open)
+    now gives one exact iteration on the isolated part of the left
+    tape, written in T = 0 and R = 10. The scan always terminates.
+    Each growth adds one cell and two consecutive growths are
+    verified on a 36-command prefix. `F12.code_decided_of_termination`
+    needs only well-foundedness of the growth relation.
     #1 `---0LB_1RC1LC_0RD0LD_1LA1RD` is closed in `FewBatch`.
     Scanning left from the right frontier gives a recursion measured by
     the count of zeros (with a minimum of one) then the leading ones.

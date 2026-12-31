@@ -1617,3 +1617,69 @@ by three cells (`nested_growth`). The two families alone do not close
 the induction. `code_decided_of_tail` takes just `TailTotal`
 and decides all starting tapes and states. The conditional decider,
 the tail reduction and `end_run` use only `propext` and `Quot.sound`.
+
+## #12 on isolated commands [Lean reduction, open]
+
+`lean/Decidability/M4N2/Few/F12/` in `FewBatch`. The machine is
+`0LB---_1LC0RD_1LB0LA_1LC1RB` (code 837,013,561). This turns
+the stack in the Claim N analysis into a word iteration. Its one
+remaining obligation is `WellFounded Next`.
+
+Read the left part nearest first in commands T = 0 and R = 10,
+with arbitrary tape farther left. Write C(k,w) for C scanning the
+first cell of k with 1w to the right, and F(k,w), f(k,w) for B on
+the first bit of 111w, 1111w respectively with k on the left.
+A scan G(k) from C(k,w) returns F or f on some t with the same w,
+or exhausts the commands. Write the three outputs F(t), f(t), E.
+Set P(F t) = F(Rt), P(f t) = f(Rt), A(F t) = f(t), A(f t) = F(Rt).
+All operators propagate E.
+
+    G(ε) = G(T) = G(R) = E
+    G(TRk) = F(Tk)
+    G(TTk) = P(G(k))
+    G(RRk) = f(TRt)      if G(k) = F(t)
+           = A(G(RRRt))  if G(k) = f(t)
+    G(RTk) = f(TTt)      if G(k) = F(t)
+           = f(Tv)       if G(k) = f(t) and G(RRt) = F(v)
+           = A(G(RRv))   if G(k) = f(t) and G(RRt) = f(v)
+
+Every F return loses two cells and every f return loses three.
+All calls, including the third in the RT rule, have smaller input
+mass (T weighs one and R two). `Scan.cost` and `total` prove this
+by induction, `Scan.sound` realizes the returns on tape, and
+`scan_iff` gives the executable evaluator.
+
+**The growth rule.** Put V = 1101. At the wall C(k,V), there is
+one successor u if G(k) = f(t) and G(RRRt) = F(u). Otherwise
+there is none. This is `grow_iff`. The first return reaches f(t,V),
+which takes 13 steps to C(Rt,V1). Two R commands prepend V, so
+the second scan applies with a single data bit 1. Its F return
+puts B on 1111, giving C(u,V) after 11 steps. Thus `Next.reaches`
+works with any untouched left part and `Next.mass_eq` gives
+mass(u) = mass(k) + 1. The other outcomes exhaust the stack or
+give B on 111 or 1111101 followed by blanks. These two runs drift
+one cell right in 5 or 19 steps, respectively.
+
+**A verified example.** The following words of mass 57, 58 and
+59 give two consecutive growths from the wall. Counting the
+growth that enters the wall gives three in the convention of
+Claim N above.
+
+    RTTTTRTTTTRRTRRTRTTRRTRTRRRRRTRRRRRR
+    RRTRRTRTRTRTRTTRTTRRTRTRRRRRTRRRRRR
+    RRRRRRTRRTRTRTRTRTTRTTRTRTRRTRRTRTTTTTT
+
+`Example.twice` proves both visits for every common command
+suffix and any tape to its left. Without a suffix the last scan
+exhausts its commands. A separate simulation from the first wall
+reached the next two after 267 and 2,346 steps and crossed the
+left boundary after 2,781.
+
+**All starts.** Off the wall, F(k,0w) moves to F(Tk,w),
+F(k,11w) to F(Rk,w), and F(k,10w) to C(k,Vw). The same two
+scans as at the wall suffice in the last case, now resuming on w.
+Induct on the right data with F and f together, then on the
+arbitrary left part for the three ways a scan may exhaust its
+commands. `code_decided_of_termination` gives the conditional
+decider for every tape and state. The reduction and example
+use only `propext` and `Quot.sound`.
