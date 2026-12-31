@@ -393,9 +393,9 @@ name = "Few2Batch"
 [[lean_lib]]
 name = "FewBatch"
 
-# Holes of (4, 2) from the narrow survey's growing tier (`decidability/targets/4x2-growing.md`):
-# base-3 arithmetic (N37) or nested scans (N34, N28, N23, N30), with an exempt rank
-# except for N30. `Narrow2Batch.lean` imports the modules under
+# Holes of (4, 2) from the narrow survey (`decidability/targets/4x2-growing.md`):
+# base-3 arithmetic (N37) or nested scans (N34, N28, N23, N30, N26, N65), with an exempt rank
+# except for N30, N26 and N65. `Narrow2Batch.lean` imports the modules under
 # `Decidability/M4N2/Narrow/`, which are in the repository; their theorems are listed in
 # `decidability/data/4x2-narrow2-proved.tsv`. Not a default target.
 [[lean_lib]]

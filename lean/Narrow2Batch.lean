@@ -3,9 +3,10 @@ import Decidability.M4N2.Narrow.N26.Decided
 import Decidability.M4N2.Narrow.N30.Decided
 import Decidability.M4N2.Narrow.N34Decided
 import Decidability.M4N2.Narrow.N37
+import Decidability.M4N2.Narrow.N65.Decided
 
 /-!
-Root of the Lake target `Narrow2Batch`: holes of `(4, 2)` from the narrow survey's growing tier
+Root of the Lake target `Narrow2Batch`: holes of `(4, 2)` from the narrow survey
 (`decidability/targets/4x2-narrow.md`, `4x2-growing.md`), whose frontier visits grow with the
 word. `N37` is decided by a closed set, a rank over side automata that parse runs of 1s mod 3
 with the two-run frontier exempt (`Utmost/Exempt.lean`), and a hand proof that every exempt
@@ -14,7 +15,8 @@ nested scans terminate and the sequence of visits descends, and applies #28's si
 to the resulting decider. `N23.Decided` uses a trace of nested calls to bound
 the weight of successive words at the left end. `N26.Decided` uses binary descent after
 stripping pairs and a bound on restarts. `N30.Decided` uses the first even gap
-and a separate induction for odd gaps. The modules are in the repository, under
+and a separate induction for odd gaps. `N65.Decided` handles a family of gliders
+with arbitrarily many repeated blocks. The modules are in the repository, under
 `Decidability/M4N2/Narrow/`; their theorems are listed in
 `decidability/data/4x2-narrow2-proved.tsv`.
 -/
@@ -30,3 +32,5 @@ and a separate induction for odd gaps. The modules are in the repository, under
 #print axioms Decidability.M4N2.Narrow.N34.decided
 #print axioms Decidability.M4N2.Narrow.N28.decide28
 #print axioms Decidability.M4N2.Narrow.N28.decided
+#print axioms Decidability.M4N2.Narrow.N65.decider
+#print axioms Decidability.M4N2.Narrow.N65.decided

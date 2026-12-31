@@ -724,3 +724,66 @@ induct on the unprocessed right half. B on 0 launches a scan with
 a 1 waiting, and B, C and D on 1 all advance or halt.
 `lake build Narrow2Batch` checks `N26.decider` and `N26.decided`
 for all states and finite tapes with only `propext` and `Quot.sound`.
+
+## 23. #65, gliders with an arbitrary number of blocks [lean]
+
+The long-tier sibling of #26, `0LA0LB_1LA0RC_1RD---_1RB0RB`,
+code 472056023, changes only D on 1. See
+[`Narrow/N65/`](../../lean/Decidability/M4N2/Narrow/N65/).
+
+Again take the left word nearest first. Write P = 10, R = 110,
+S = 010 and T = 0100. A B block is any word starting with R or S.
+Let A(w) be the result of a left scan. The possible returns have
+the forms b v, c 0v and d Px, with v a B block. The scan on 11w
+gives d Pw. To scan 0w or Pw apply J or JK respectively to A(w).
+
+- K processes a waiting 1. It sends b v to c 0v, d Px to b Sx
+  and c 0v to a stop.
+- J processes a waiting 0. It sends c 0v to d Pv, d Px to b Rx
+  and b v to K applied to A(v).
+
+As in #26, the binary number with a sentinel 1 strictly decreases on
+every return. Both nested calls terminate by the same induction.
+At B on blank, b v restarts on Rv, d Px on Sx, and c halts.
+
+**Nonhalting.** Any RR prefix returns to another RR prefix. For the
+second family, if A(0x) = b v, the rules give
+
+    A(0Tx) = b Tv,       A(SRx) = d PRv.
+
+In particular, A(011w) = b Rw. A frontier word `SR T^k 11w`
+therefore returns to `SR T^k 110w`. The decider recognizes both
+families plus the left escape. `Glider.lean` proves that every
+configuration accepted by this test runs forever.
+
+**Prefix control.** Write G for a word Rv with v a B block, and
+call v clean if A(v) cannot return c. `Prefix.lean` proves three
+statements together by induction on the length of x in A(Sx).
+
+- For arbitrary x, the possible non-stop returns are b G, b SG,
+  c 0SG, d PG and d PSG.
+- For x = G only c 0SG and d PG remain.
+- For x = SG only b SG remains.
+
+In the b SG returns and the second statement's d PG the block
+inside the output G is clean. For clean v, A(SRv) stops or gives
+d PG. This also settles b SG restarts, since the next two visits
+give TSG and a return in B starting with R then feeds the RR glider.
+
+**Descent.** At SRx the only case needing recursion is A(0x) = b v,
+which replaces x by v. The displayed equations carry this step through
+k leading copies of T. If A(0x) cannot return b, induction on k suffices.
+Indeed A(Tx) cannot be b G, since that requires b on 0x. The other
+prefix cases end the run, feed a glider, or reduce to k−1 blocks.
+
+It remains to consider `SR T^k x` for every k by induction on the
+length of x. A d return on x gives a glider, and c or stop precludes
+b on 0x. A b return with Ry changes (k,x) to (k+1,y), cutting three
+cells from x. A b return with Sy invokes A(Sy). Only d PG and d PSG
+can cause another b on 0x, replacing x by SG or SSG. The last two
+prefix statements settle those cases. This closes all SR words,
+then all S words and all right-frontier visits. Induction on the
+unprocessed right half gives the theorem on arbitrary finite tapes.
+
+`lake build Narrow2Batch` checks `N65.decider` and `N65.decided`
+with only `propext` and `Quot.sound`.
