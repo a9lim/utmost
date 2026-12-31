@@ -1,6 +1,7 @@
 import Decidability.M4N2.Narrow.N23.Decided
 import Decidability.M4N2.Narrow.N26.Decided
 import Decidability.M4N2.Narrow.N30.Decided
+import Decidability.M4N2.Narrow.N31.Decided
 import Decidability.M4N2.Narrow.N34Decided
 import Decidability.M4N2.Narrow.N37
 import Decidability.M4N2.Narrow.N65.Decided
@@ -15,7 +16,8 @@ nested scans terminate and the sequence of visits descends, and applies #28's si
 to the resulting decider. `N23.Decided` uses a trace of nested calls to bound
 the weight of successive words at the left end. `N26.Decided` uses binary descent after
 stripping pairs and a bound on restarts. `N30.Decided` uses the first even gap
-and a separate induction for odd gaps. `N65.Decided` handles a family of gliders
+and a separate induction for odd gaps. `N31.Decided` uses a weighted automaton on
+alternating stretches. `N65.Decided` handles a family of gliders
 with arbitrarily many repeated blocks. The modules are in the repository, under
 `Decidability/M4N2/Narrow/`; their theorems are listed in
 `decidability/data/4x2-narrow2-proved.tsv`.
@@ -27,6 +29,8 @@ with arbitrarily many repeated blocks. The modules are in the repository, under
 #print axioms Decidability.M4N2.Narrow.N26.decided
 #print axioms Decidability.M4N2.Narrow.N30.decider
 #print axioms Decidability.M4N2.Narrow.N30.decided
+#print axioms Decidability.M4N2.Narrow.N31.decider
+#print axioms Decidability.M4N2.Narrow.N31.decided
 #print axioms Decidability.M4N2.Narrow.N37.decided
 #print axioms Decidability.M4N2.Narrow.N34.decider
 #print axioms Decidability.M4N2.Narrow.N34.decided

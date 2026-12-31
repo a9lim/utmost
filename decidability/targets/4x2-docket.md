@@ -737,7 +737,7 @@ table or from traces), **guess**.
 | 2 | `---1LB_0LC1LD_0RD0LA_1RC0LD` | 23 by 13 | open |
 | 3 | `0LA0RB_1RA1LC_0LD---_1LB0LD` | 205 by 18 | open |
 | 4 | `---1LB_1LC0LB_1RD0LA_0RD1RC` | 1 by 3 | open: reduced to one nested recursion ([`4x2-zigzag4.md`](4x2-zigzag4.md)) |
-| 5 | `0LA0RB_1RA0LC_1LD---_1LB0LD` | 2 by 6 | open: reduced to one nested recursion ([`4x2-zigzag5.md`](4x2-zigzag5.md)) |
+| 5 | `0LA0RB_1RA0LC_1LD---_1LB0LD` | 2 by 6 | closed by right scans and a weighted automaton ([`4x2-zigzag5.md`](4x2-zigzag5.md) §4) |
 | 6 | `---0LB_1LC1RD_1LA1LC_1RB0RB` | 5 by 6 | decided (lean; [`4x2-zigzag6.md`](4x2-zigzag6.md)) |
 | 7 | `0LB1LC_1LA0RD_1LB---_1RB0RB` | 43 by 29 | open: visits end, glider found, walk resolves in 9 steps (run) ([`4x2-zigzag7.md`](4x2-zigzag7.md)) |
 | 8 | `---0LB_0LC1RC_1LA0RD_1RD1RC` | (not needed) | decided (lean) |

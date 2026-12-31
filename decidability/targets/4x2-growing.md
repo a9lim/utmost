@@ -787,3 +787,10 @@ unprocessed right half gives the theorem on arbitrary finite tapes.
 
 `lake build Narrow2Batch` checks `N65.decider` and `N65.decided`
 with only `propext` and `Quot.sound`.
+
+## 24. #31, a cost on alternating stretches [lean]
+
+The fifth zigzag, `0LA0RB_1RA0LC_1LD---_1LB0LD`, is decided for all
+states and finite tapes. See [`4x2-zigzag5.md`](4x2-zigzag5.md) §4
+for the scan rules, cost and proof, and
+[`Narrow/N31/`](../../lean/Decidability/M4N2/Narrow/N31/) for the Lean modules.
