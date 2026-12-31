@@ -223,3 +223,30 @@ format `--certs` reads, which is what the class run's `certs=` takes.
   Landing what they find: `decidability/docket4x2/collect.py OUT DIRS...` (one line a machine) into
   `4x2-refine-certs.txt`, then `refine.py --emit ...` and `lake build
   RefineBatch`.
+
+### 7. Reproducing the three remaining ranks from jobe [kernel, 2026-12-31]
+
+Subtracting the batch rows and the open list from the 282 holes left
+exactly three machines. The search from §6, rebuilt from `e20d855`, found
+certificates for all three locally. Each was run with one machine per
+input file and `rank 4 2 --from FILE --threads 1 --time-limit 480
+--certs-out CERT`. The current Rust checker validated the resulting
+certificates and emitted them for Lean.
+
+| Machine | Code | Side states | Levels |
+|---|---:|---:|---:|
+| `---1LB_1RC0LA_1RD1LC_1RB0LD` | 262839095 | 100 × 31 | 26 |
+| `0LA0LB_1RC0RD_0RB1RB_1LA---` | 480613511 | 12 × 47 | 34 |
+| `0LA0RB_1LC0RA_1LD---_1LB1RD` | 571259261 | 42 × 44 | 66 |
+
+The certificates are in `4x2-refine-certs.txt` and their theorem rows
+in `4x2-refine-proved.tsv`. Each decider and correctness theorem checks
+with `propext` and `Quot.sound`. This brings `RefineBatch` to 37 and
+removes the need for a separate certificate file on jobe at fold-in.
+The open count is unchanged.
+
+```sh
+cargo build --release
+python3 decidability/docket4x2/refine.py --emit decidability/data/4x2-refine-certs.txt decidability/data/4x2-refine-proved.tsv lean
+cd lean && lake build RefineBatch
+```

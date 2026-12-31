@@ -194,14 +194,14 @@ finite tape. It rests on `propext` and `Quot.sound`.
 
 ### Holes closed since the last fold-in: 225 of 282
 
-Each batch is an emitted library, gitignored under `lean/Generated/`, and
-checked on the Mac by `lake build <Batch>`. Every `_decided` theorem in it
-rests on `propext` and `Quot.sound`. Its machines are listed in
-`data/4x2-<name>-proved.tsv`.
+Each batch is checked by `lake build <Batch>`. Some proofs are stored as
+Lean files and others are emitted into the gitignored `lean/Generated/`
+from checked-in certificates. The decider theorems use `propext` and
+`Quot.sound`. The machines are listed in `data/4x2-<name>-proved.tsv`.
 
 | Batch | Holes | What it takes | Notes |
 |---|---:|---|---|
-| `RefineBatch` | 34 | Restored rank search; refined closed sets; closed sets from runs | [`4x2-neither.md`](../decidability/targets/4x2-neither.md) |
+| `RefineBatch` | 37 | Restored rank search; refined closed sets; closed sets from runs | [`4x2-neither.md`](../decidability/targets/4x2-neither.md) |
 | `ExtentMacBatch` | 21 | Runs counted mod 2–6, times exact tails | [`4x2-macro.md`](../decidability/targets/4x2-macro.md) |
 | `ExtentTailBatch`, `ExtentGrowBatch` | 13, 4 | The tail language as classes | [`4x2-toprun.md`](../decidability/targets/4x2-toprun.md) |
 | `ExtentEscBatch` | 17 | Keys with no outcomes: visits that never come back | [`4x2-precision.md`](../decidability/targets/4x2-precision.md) |
@@ -236,11 +236,10 @@ rests on `propext` and `Quot.sound`. Its machines are listed in
 | `H6sBatch` | 1 | H6's sibling: an exempt rank, then by hand an inert prefix and a finite table of callee classes | [`4x2-h6s.md`](../decidability/targets/4x2-h6s.md) |
 | `SeasBatch` | 4 | S1, S2, S3 and S4, marks in a sea of one symbol: a rank with a frontier exempt, and by hand the bounce map with an induction (on the marks left for S1, on the length to the last 1 for S4, on junk and defects for S2, on the wall word for S3) | [`4x2-seas.md`](../decidability/targets/4x2-seas.md) |
 | `BinCounterBatch` | 1 | The N binary counter: a rank with blanks exempt, then by hand a glider cycle and an abstract machine on five parts whose lex measure falls each step | [`4x2-bincounter.md`](../decidability/targets/4x2-bincounter.md) |
-| jobe | 3 | The restored search; certificates in `~/scratch/utmost-old/oldrank-certs.txt` | [`4x2-neither.md`](../decidability/targets/4x2-neither.md) |
 
-The batches overlap: the 249 rows of the batch TSVs cover 222 distinct
-holes, and the three from jobe make 225. The fold-in on jobe waits for the
-next free stretch there.
+The 252 batch rows cover 225 distinct holes. These include the three
+ranks originally found on jobe, now reproduced in `RefineBatch`. The
+fold-in into the large enumeration on jobe remains pending.
 
 ### The 57 left (`data/4x2-holes-left.tsv`)
 
