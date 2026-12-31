@@ -522,3 +522,88 @@ simulation gives `N28.decided`. Both deciders and both correctness
 theorems use only `propext` and `Quot.sound`. Check with
 `cd lean && lake build Narrow2Batch`. The two rows for the class build
 are in `4x2-narrow2-proved.tsv`.
+
+### 20. #23 decided by bounding a chain of nested calls [lean, 2026-12-31]
+
+For `---0LB_1LC1RD_1RD1LD_1LA0RB`, the 12-level rank over the
+14-pattern closed set from `evtc.py` leaves `D:.*10101[0]` and
+`B:[0].*` exempt. The proof under
+[`Narrow/N23/`](../../lean/Decidability/M4N2/Narrow/N23/) handles
+both by working with an arbitrary unread word on the left.
+
+**The four returns.** Start `F(w)` in B on the first cell of `w`
+just right of a blank. Returns A, B, C and D are on the next unread
+cell on the left in the indicated state. Their right words for a
+payload `v` are respectively `11101v`, `01v`, `101v` and `1101v`.
+Let T and U supply a 0 or a 1 as the next unread cell. Write
+`R = TU`, `P(w) = F(1w)`, `E(w) = U²P(w)` and `H(w) = TE(w)`.
+Here `[k]` denotes `1^k 01`, with `t, a, d, b` short for
+`[2], [3], [4], [5]`. The rules in `Scan.lean` are reaches
+between configurations, with `done` meaning halt or enter the closed set.
+
+    F(empty) → done       F(1)   → C(empty)     F(10v) → C(v)
+    F(11v)   → R F(v)     F(0v)  → U F(v)       H(empty) → done
+
+    T A(v) → done         T B(v) → C(v)         T C(v) → E(v)   T D(v) → A(v)
+    U A(v) → B(tv)        U B(v) → B(1v)        U C(v) → D(v)   U D(v) → H(v)
+
+**Two ways to continue.** Write `G(w) = E(aw)`. Its live exit
+is `B(ax)`. At the blank left end `C(aw)` therefore leads through
+`G(w)` and `B(ax)` to `C(ax)`. Inside a scan, though, if `H(y)`
+leads to `B(aw)` then `G(y)` leads to `G(11w)`. Thus we need to
+bound a whole chain in which every output is prefixed by `11` before
+the next call.
+
+A `Trace z m w` in `Trace.lean` records a finite chain from `G(w)`.
+The output `x` at index `i` (starting at 0) has fewer than `z`
+adjacent pairs of zeros, or exactly `z` pairs and weight at most
+`m − 2i`. Count overlaps and include a final explicit zero paired
+with the first implicit blank. Two useful operations are proved on
+these chains.
+
+- If `H(y)` leads to `G(w)`, discard the first entry of the trace
+  for `w` to get one for `y`, at budget `m − 2`. Two such operations
+  take a trace for `111x` to one for `btx`.
+- Transform a trace for `11x` into one for `bdx` by prefixing
+  **each output** by `ad`. This costs just two units in the initial
+  budget. In fact `H(dx)` leads to `G(11x)`, and when the latter
+  returns `B(ay)`, `H(bdx)` leads to `C(ady)`. So `G(bdx)`
+  returns `B(aady)`, with next argument `11ady = bdy`.
+
+**The induction.** Parse blocks `[k]` followed by a final run of ones.
+The table gives the first block's contribution to three costs. Later
+blocks contribute their ordinary weight in all three. Four extra ones
+add three to each column's entries once `k ≥ 4`, since crossing two
+more pairs sends A or C back to itself with `t` prepended to the payload.
+
+| First block | [0] | [1] | [2] | [3] | [4] | [5] | [6] | [7] |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Weight W | 4 | 6 | 3 | 0 | 2 | 4 | 6 | 3 |
+| Induction cost M | 4 | 4 | 3 | 0 | 0 | 0 | 2 | 2 |
+| Trace budget L | 8 | 5 | 7 | 4 | 1 | 3 | 5 | 2 |
+
+The final run has weights `0,0,1,1` repeated with increments of three.
+See `Weight.lean` for its other costs. A zero followed by a blank lets
+us appeal to the induction hypothesis for fewer pairs.
+
+Induct on the pair count `z` of `w`, then `M(w)`, then length with
+a leading `[7]` given first place in ties (needed for the call from
+`[9]`). The report for `H(w)` is either `done` or one of the following.
+In both the output has at most `z` pairs and its weight bound is
+required only at equality.
+
+- `C(x)` with `x` starting with `a` or `b`, weight at most `W(w) − 1`
+  and a trace for `11x` at budget `L(w) − 2`.
+- `B(ay)` with `y` of weight at most `W(w) + 1` and a trace for
+  `11y` at budget `W(w) − 1`.
+
+Thus `G(w)` settles or yields an output of strictly smaller
+`(z, W)`, and has a trace at budget `L(w)`. The first property
+proves descent at the blank left end. For the other inputs,
+`Returns.lean` classifies arbitrary scans using the reports, and
+`Decided.lean` inducts on the remaining left word. The two exempt
+families enter a scan or a return in at most three steps.
+
+`lake build Narrow2Batch` checks the decider and correctness theorem
+`N23.decided` at code 65312136, both using only `propext` and
+`Quot.sound`.
