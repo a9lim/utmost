@@ -1192,3 +1192,62 @@ right half is handled by induction on its length. Every other
 state reaches D or halts in at most three steps. Run
 `cd lean && lake build Narrow2Batch`. The decider and proof
 use only `propext` and `Quot.sound`.
+
+## 31. #50 decided by reading 011 as one block [Lean]
+
+`0LB---_1RC1LC_1RD0LD_1LA0RD`, code 842973857.
+Use the same D frontier and A scan F as in §30. The changes
+at B0 and C1 produce a double call. Write T(w) = F(1w).
+
+```
+F(ε)    = 11             F(0w)  = 11w
+F(11w)  = 011 E(w)       T(0w)  = 0 T(w)
+E(1w)   = F(w)           E(00w) = F(F(w))
+```
+
+E stops on ε, 0 and 01w. In addition to the five-step
+escape of §30, F on 11 alone repeats after nine steps with
+an extra 110 on the right. All these relations are proved
+on the tape in `Narrow/DScan/Pass.lean` and `N50/Rules.lean`.
+
+### Two tests
+
+A(w) asks that iteration of F on w eventually stop. B(w)
+asks the same for T. The induction principles behind them
+are `Done` and `Again`. From B(w) one gets A(1111w), since
+two passes on 1111w give 1111T(w). Conversely A(w) gives
+B(0ⁿ11w) for all n, since T sends that word to 0ⁿ⁺¹11F(w).
+
+Starting with A or B, append operations F, T, E and Q, where
+Q(w) = E(0w). The rightmost operation runs first. A stop
+satisfies every remaining test. For a stack P let Z(P), J(P)
+and K(P) be sufficient tests on w for P to accept 0w, 11w
+and 011w respectively. The following table gives examples.
+
+| P | Z(P) | J(P) | K(P) |
+| --- | --- | --- | --- |
+| A | BE | BE | B |
+| B | B | A | A |
+| SF | J(S) | K(S)E | L(S) |
+| ST | Z(S)T | K(S)F | K(Z(S))F |
+| SE | SQ | ST | always |
+| SQ | SFF | always | L(S)E |
+
+Here L(S) = K(SF) tests S on 1111w. In particular
+L(SF) = K(S)T, L(ST) = K(K(S))E and L(SE) = K(S)F.
+The remaining L cases are immediate from the rules above.
+
+Give A, F, Q cost 1, T cost 2, and the rest cost 0. Z and K
+add at most 1, J and L at most 2. Reading 011 by Z then J
+would give a bound of 3, too large for the nested calls. The
+direct rules prove the bound of 1 in a joint induction on
+twice the stack cost, plus 1 for L (`N50/Stack.lean`).
+
+Finally remove one letter at a time for every stack. The
+single 1 uses the same rules without needing a cost bound.
+The empty input needs a separate induction as F(ε) = 11.
+On 11 only a pending T needs another test on 11, and K
+leaves it with strictly smaller cost. This proves termination
+for every stack, hence A on every word. Build with
+`cd lean && lake build Narrow2Batch`. The decider and proofs
+use only `propext` and `Quot.sound`.
