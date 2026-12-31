@@ -223,7 +223,7 @@ from checked-in certificates. The decider theorems use `propext` and
 | `CrawlersBatch` | 5 | T18 by a span bound on halting runs, T1 by removing prefixes, T5 by a weighted automaton and a height on returns, T27 by two return languages, T8 by three leftward scans | [T18](../decidability/targets/4x2-t18.md), [T1, T5 and T27](../decidability/targets/4x2-crawlers2.md#t1-by-pairs-of-passes) |
 | `Counters4Batch` | 1 | T15, a binary counter, by an ordinary 22-level rank over a hand closed set with nothing exempt; a three-cell left window and LP counter features | [`4x2-counters4.md`](../decidability/targets/4x2-counters4.md) |
 | `Counters3Batch` | 2 | T21 by an ordinary rank over a hand closed set and run-length sides. T10 by a carry through all low digits and a three-bit tie break | [`4x2-counters4.md`](../decidability/targets/4x2-counters4.md) |
-| `Few6Batch` | 1 | #17 by a nine-state cost on nested scans and parity at the left end | [`4x2-few6.md`](../decidability/targets/4x2-few6.md) |
+| `Few6Batch` | 1 | #17 by a nine-state cost and left-end parity. #19 reduced to two letters | [`4x2-few6.md`](../decidability/targets/4x2-few6.md) |
 | `Few2Batch` | 2 | #16 by counting even gaps and bounding nested scans, #15 by counting retries and tracing successive returns | [`4x2-few2.md`](../decidability/targets/4x2-few2.md) |
 | `GlidersBatch` | 4 | T2 by a nine-state weight on paired jumps, T9 by an 89-state weight and a 41-step cycle, T11 and T12 by a shared return transducer. T20, T19 and #14 reduced to a word recursion (`Scan.Remaining`), also T20 and T19 to macro steps. T24 reduced to returns on digits 0 and 10, M3 to normal words without 111 | [`4x2-gliders2.md`](../decidability/targets/4x2-gliders2.md) |
 | `BlocksBatch` | 4 | T26, T25, T16 and T3, by exact bounce maps on gaps and measures that fall per bounce (T3 by nested structural inductions over its run model) | [`4x2-block-bouncers.md`](../decidability/targets/4x2-block-bouncers.md) |
@@ -755,6 +755,11 @@ By group (`4x2-holes-groups.tsv`) they are N 1, AT 21, A 0 and T 2.
   and forced a stronger clause. #18's argument doesn't carry to #19 (a
   nested recursion whose outer argument grows) or #33 (growth +9 at 43
   cells, a period-2 pump inside the chain), `4x2-heavy-fib.md` §3.
+  #19 now reduces in Lean to totality of a recursion on `X = 1` and
+  `Y = 01`. A block `YXYY` swaps two operations on the suffix.
+  This transports the known five-cell growth to arbitrarily long
+  inputs, with a recursive call three cells larger than its parent
+  ([`4x2-few6.md`](../decidability/targets/4x2-few6.md) §2).
   #40 is closed the same way (`Heavy/H40.lean`): `A` reads the word in
   blocks `0001`, `001`, `011`, `010`, `1` (halts) and `0000` (→ `0001`),
   each using at most three excursions of its tail, so the block lemmas go

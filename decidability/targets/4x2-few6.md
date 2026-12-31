@@ -87,3 +87,63 @@ All four initial states reduce to these cases.
 
 `cd lean && lake build Few6Batch` checks the decider and
 `F17.decided` with only `propext` and `Quot.sound`.
+
+### 2. #19 (M1) reduced to a two-letter recursion [lean, open]
+
+`Few6/F19/` uses the left tape, nearest cell first. Start in B moving
+left with two ones waiting on the right. A successful return across both
+ones is in B with `01` followed by the answer on the left. Write F for
+this operation. The other outcome is settlement (a halt or the known
+infinite right scan). A D visit on `01w` enters precisely F(w).
+
+**Pure words.** With X = 1, Y = 01, the rules of `Run.lean` are
+
+```
+F(X^(2n+1))      = XX Y^n
+F(X^(2n+1) Y w)  = XX Y^n X w
+F(X^(2n+2) Y w)  = XY F(Y^n X w)
+F(Y X^(2n+1) Y w) = X Y^(n+2) F(w)
+F(Y X^(2n) Y w)   = Y F(Y^(n+1) F(w))
+```
+
+Even powers of X (including the empty word) and `Y X^n` settle.
+Settlement in a child settles the parent. Only the first rule adds a
+cell directly, and the last rule can combine growth in both children.
+
+**Reduction for all tapes.** `Tail.lean` inducts on the length of an
+arbitrary raw suffix after a pure prefix. Extending a pure derivation
+either leaves the suffix alone or uses its first cell. In the latter
+case the induction hypothesis applies from then on, independently of
+the length of the pure word. This gives `allPass` from totality on pure
+words. To finish, consume right cells by induction, handling leftward
+B and D scans with any number of extra zeros on the right. On reaching
+the blank right end, B and C run forever. `decided_of_total` takes just
+the totality assumption.
+
+**Passing operations through blocks.** Put J(w) = F(Yw), V(w) = Y F(w).
+A plan is a finite list of these operations in execution order. Call
+a word safe if every plan on it has a derivation. Then Y preserves
+safety by `J(Yw) = V(V(w))` and `V(Yw) = Y J(w)`. Totality is equivalent
+to safety of every word beginning in X (`starts_iff`).
+
+Writing T = XYY, a plan on `Y^k T w`, k positive, preserves a positive
+run of Y followed by T, and passes a computable plan to w unless it
+settles. In detail, `J(Y^k T w) = Y^h(k) T p(k)(w)`, also for k zero.
+Here h starts 0,1,1 and is 2 thereafter. The plans p start [J], [V],
+with `p(k+2) = p(k) ++ p(h(k))`. The two-child rule proves this by
+induction. V follows by removing the first Y and replacing it on exit.
+For k = 1 the block `YT` passes J as V and V as J. This works through
+any number of copies (`trains`).
+
+**Growth.** The 36-cell D example in [`4x2-nested.md`](4x2-nested.md)
+§4 gives an F input of weight 34 returning weight 39. Insert 2n+1
+copies of YT between the leading Y of J and this input. The swaps
+turn J into V, giving five cells of growth for every n. Use the
+resulting call as the first child of the two-child rule with exponent
+zero. `longer` and `largerCall` certify in the machine that the parent
+has 47+14n cells and reaches a second child of 50+14n cells for every
+right suffix. This defeats induction on length alone. It leaves open
+whether the growth of a single successful call is bounded.
+
+`cd lean && lake build Few6Batch` checks the reduction, block lemmas and
+growth witnesses. #19 remains off the proved list.

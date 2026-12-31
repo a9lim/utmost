@@ -12,11 +12,11 @@ Marks: [ran] measured, [hand] by inspection or argument, [lean] in Lean,
 ## Where it stands
 
 M1's left visits: exact arithmetic and segment calculus [ran], no
-termination argument [open]. The argument has to cope with growth that is
-unbounded but slow (4 cells up to 34, 5 from 36; section 4), which rules
-out length plus a bounded correction, and with the far end being counted
-round by `B`, which rules out every far-end potential (section 5). No Lean
-module, no batch. M2 started (section 8): a different protocol, also open.
+termination argument [open]. Growth reaches 4 cells up to 34, 5 from 36
+(section 4). The far end is counted round by `B` (section 5).
+[`4x2-few6.md`](4x2-few6.md) §2 gives a Lean reduction of M1 (#19)
+and a family with five cells of growth at arbitrarily large lengths
+[lean]. Unbounded growth remains conjectural.
 
 ## Collatz watch
 
@@ -103,7 +103,7 @@ The same thing in cells [hand]: the only nested case of `E` is
   fails at growth (the parse realigns when the far end moves).
 - Value (and rank) rise under every visit; growth is the far-end carry.
 
-### 4. Growth is unbounded but slow; the far end is a buffer [ran]
+### 4. Growth reaches five cells; the far end is a buffer [ran]
 
 - **Growth by length**, exhaustive over no-`00` words (`nested/maxg2.c`,
   `A` and `D` visits): the most a visit lengthens a word is 1 at 10 cells, 2
@@ -111,8 +111,8 @@ The same thing in cells [hand]: the only nested case of `E` is
   `D` on `111111111101111010101011111111111010`, far end first). Random words
   (`nested/rnd.c`, 12.4 million visits on 6.2 million words of 40 to 128 cells, half biased
   to 1s): growth 5 at 40 and 64 cells, never 6; every visit ends, the
-  slowest in 4,372 steps at 128 cells. So no constant bounds growth, and
-  `len + bounded P` cannot be a measure.
+  slowest in 4,372 steps at 128 cells. Unbounded growth, if proved,
+  would rule out a uniform return bound by `len + bounded P`.
 - **Commands per cell** (`nested/maxw.c`): the most commands that reach one
   depth grows with length (8 at 16 cells, 12 at 20, 14 at 24, 19 at 28), so
   the command words entering a cell are not drawn from a finite set.
