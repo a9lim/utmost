@@ -229,7 +229,7 @@ from checked-in certificates. The decider theorems use `propext` and
 | `BlocksBatch` | 4 | T26, T25, T16 and T3, by exact bounce maps on gaps and measures that fall per bounce (T3 by nested structural inductions over its run model) | [`4x2-block-bouncers.md`](../decidability/targets/4x2-block-bouncers.md) |
 | `GrowingBatch` | 2 | #39 of the growing tier, over a 12-level exempt rank, by its visit map in closed form and `2·len + bonus(first token)`; #24 by an ordinary 12-level rank over a closed set found from a mid-run start (`utmost rank --closed-search`) | [`4x2-growing-tier.md`](../decidability/targets/4x2-growing-tier.md) |
 | `ZigzagsBatch` | 3 | T23, T22 and T13, over a stopping set given as a predicate, by a falling measure per stage of each phase (T13 by a lexicographic `(Φ, σ)` per cycle of its wall model) | [`4x2-zigzags.md`](../decidability/targets/4x2-zigzags.md) |
-| `HeavyBatch` | 5 | #44, #40 and #18 by wall lemmas and `Utmost/HeavyReturn.lean`, #7 by a weighted scan over three letters, #29 by counting adjacent 11s and bounding restarts. #63 reduced to its wall lemma | [`4x2-steppot.md`](../decidability/targets/4x2-steppot.md) |
+| `HeavyBatch` | 5 | #44, #40 and #18 by wall lemmas and `Utmost/HeavyReturn.lean`, #7 by a weighted scan over three letters, #29 by counting adjacent 11s and bounding restarts. #63 reduced to a three-letter transduction | [`4x2-steppot.md`](../decidability/targets/4x2-steppot.md) |
 | `Bouncers2Batch` | 1 | The sibling: a bounce as a two-outcome recursion, and a measure from two lemmas on it | [`4x2-bouncers4.md`](../decidability/targets/4x2-bouncers4.md) |
 | `FewBatch` | 3 | #9 by a binary potential, #4 by clearing one 1 per visit, #1 by counting zeros and leading ones in left scans | [`4x2-few.md`](../decidability/targets/4x2-few.md) |
 | `Narrow2Batch` | 8 | #37 by base-3 arithmetic, #34, #28 and #23 by nested scans and descents on words, #30 by the first even gap, #26 by binary descent and a bound on restarts, #65 by stripping blocks and recognizing gliders, #31 by a 12-state cost | [`4x2-growing.md`](../decidability/targets/4x2-growing.md) |
@@ -674,7 +674,11 @@ By group (`4x2-holes-groups.tsv`) they are N 7, AT 26, A 10 and T 3.
   the heavy end settle" plus a positions-only return hypothesis). In
   `HeavyBatch`, #63 is decided by its closed set alone given one wall
   lemma (an excursion past the tape's right end from a word of `(1|011)*`
-  comes back with such a word, true on all 3,744 cases to 18 cells). On 20 holes a regular invariant
+  comes back with such a word, true on all 3,744 cases to 18 cells).
+  A second reduction, `H63.decided_of_digits`, needs only termination
+  of a two-mode transduction on finite words over three letters
+  ([`4x2-steppot.md`](../decidability/targets/4x2-steppot.md) §14).
+  On 20 holes a regular invariant
   by forbidden 3-cell patterns is closed under frontier-side excursions
   for every word to 16 cells (`4x2-heavy-region.tsv`, `4x2-steppot.md`
   §7), so each is one wall lemma from closing with no rank.

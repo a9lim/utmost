@@ -1,6 +1,6 @@
 import Decidability.M4N2.Heavy.H7.Decided
 import Decidability.M4N2.Heavy.H25.Decided
-import Decidability.M4N2.Heavy.H63
+import Decidability.M4N2.Heavy.H63.Decided
 import Decidability.M4N2.Heavy.H44
 import Decidability.M4N2.Heavy.H21
 import Decidability.M4N2.Heavy.H29.Decided
@@ -14,9 +14,8 @@ their frontier, including reductions with `Utmost.HeavyReturn` (`decidability/ta
   letters settles the extend lane's frontier claim directly (§11).
 - #25, `---0LB_0LC1LB_1LA0RD_1RD1RC`: reduced to termination of the three-visit map
   `P R P` on words (`H25.decided_of_termination`, §12).
-- #63, `1LA1LB_0LC---_1LA0RD_0RC1RC`: decided by its closed set alone, no rank, given `Returns`
-  (excursions right of the tape's end come back), which is open; the region lemma behind it is
-  in `decidability/targets/4x2-steppot.md` §7.7.
+- #63, `1LA1LB_0LC---_1LA0RD_0RC1RC`: reduced to iteration of a three-letter transduction
+  (`H63.decided_of_digits`, §14). The earlier reduction via `Returns` is in §7.7.
 - #44, `0LA1LB_1LA0RC_0RD1RC_0RB---`: **decided** (`H44.decided`), with no rank: every excursion
   right of the tape's end, on any word, halts or comes back (`H44.exc`, a counter with
   multipliers, §8.3-8.4), which `Heavy/Wall.lean` turns into `hret`.
@@ -49,6 +48,10 @@ The modules are in the repository, under `Decidability/M4N2/Heavy/`.
 #print axioms Decidability.M4N2.Heavy.H63.walkers
 #print axioms Decidability.M4N2.Heavy.H63.decided_of_returns
 #print axioms Decidability.M4N2.Heavy.H63.code_eq
+#print axioms Decidability.M4N2.Heavy.H63.Scan.pass
+#print axioms Decidability.M4N2.Heavy.H63.termination_iff_digits
+#print axioms Decidability.M4N2.Heavy.H63.decideWith
+#print axioms Decidability.M4N2.Heavy.H63.decided_of_digits
 #print axioms Decidability.M4N2.Heavy.Wall.hret_of_exc
 #print axioms Decidability.M4N2.Heavy.H44.exc
 #print axioms Decidability.M4N2.Heavy.H44.decided

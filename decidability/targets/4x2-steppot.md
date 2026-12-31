@@ -992,3 +992,91 @@ eight times the pair count plus the remaining allowance decreases
 at each restart. Induction on the unprocessed left half settles
 all other starts. Run `cd lean && lake build HeavyBatch`. The
 decider and theorem use only `propext` and `Quot.sound`.
+
+## 14. #63 reduced to a three-letter transduction [Lean, open]
+
+For `1LA1LB_0LC---_1LA0RD_0RC1RC`, code 3938729981,
+`Heavy/H63/Decided.lean` proves `decided_of_digits` for every
+starting state and finite tape. The one hypothesis is termination
+of the following map F on **all finite words over h, i, j**.
+Read from the left. A missing case ends the iteration. R is a
+second mode within a single application of F.
+
+```
+F(i v)   = h v
+F(j v)   = j F(v)
+F(h v)   = i h R(v)
+F(h h v) = j i i R(v)
+
+R(h h v) = i i i R(v)
+R(i v)   = F(v)
+R(j v)   = i F(v)
+```
+
+The two rules starting with h have disjoint domains since R
+requires an even initial run of h before an i or j. One pass
+always finishes. The question is whether every orbit runs out
+of passes. Leading j's can be discarded between passes.
+`Digits.lean` names the relation `Move main` and the hypothesis
+`DigitTermination`. For example the first five steps on `iiiiii` are
+
+```
+iiiiii → hiiiii → ihhiii → hhhiii → ihiiihi → hhiiihi
+```
+
+**Tape reduction.** Write K = 10, L = 0, H = 000 and J = 0010.
+Start in A, with word w including the current cell, nearest
+first. Record the first return to the arbitrary right tape as
+D(x) for left word 0x and C(x) for 10x. Recursion is on length,
+since both returns preserve the length including those prefixes.
+Stops propagate. The other rules are
+
+```
+A(Lw)   = M A(w)            M D(x) = C(x),  M C(x) = D(Kx)
+A(K1w)  = D(00w)
+A(KLw)  = D(Jx)             if A(w) = C(x)
+        = D(Ky)             if A(w) = D(x), A(Kx) = D(y).
+```
+
+At the frontier C faces a blank right half and writes a 1
+before calling A. On D(x) the next visit has left word Kx.
+On C(x) it has Jx. An A scan of Jx, if it returns, returns
+in D. This leaves only visits on Kw, which go to Kx if
+A(Kw) = D(x). Induction on the unexamined right half covers
+all other starts.
+
+**Eliminating the nested call.** The map taking w to x at
+those visits satisfies `Pass` in `Pass.lean`. With n ≥ 0,
+
+```
+P(1w)              = 00w
+P(0Kw)             = K P(P(w))
+P(0^(2n+2) K w)    = J K^n P(w)
+P(0^(2n+3) K w)    = K H K^n P(w).
+```
+
+Count gaps congruent to 1 modulo 3 immediately before a 1.
+Start the counter at zero and reset to −1 after each 1, so the
+zero in K is excluded. No rule increases this count. The second
+rule decreases it strictly, as does each other rule consuming an
+exceptional gap. Therefore it suffices to prove termination for
+`Flat`, the subrelation omitting those cases. This descent also
+handles adjacent 1s.
+
+**Why three letters suffice.** A Flat step replaces a prefix p
+by q, copying the entire remaining suffix. The output prefix q
+with one blank appended belongs to `((J|KH)K*)*H`. Termination on
+these words implies termination on q alone, since a step still
+works with any suffix appended. Now start with a prefix already
+known to terminate (initially empty). Steps reading within it
+are covered by accessibility of the prefix. A step reading past
+it gives another terminating prefix q and shortens the remaining
+suffix. This proves `termination_iff` in `Prefix.lean`.
+
+All the emitted words with that blank are over H, K, J. On this
+language, encoding h as H, i as K and j as J gives exactly the
+two modes above (`termination_iff_digits`). R reads 2n zeros
+followed by K, with n ≢ 2 modulo 3, and emits n copies of K
+before resuming F. Build with `cd lean && lake build HeavyBatch`.
+Both the equivalence and the conditional decider use only
+`propext` and `Quot.sound`.

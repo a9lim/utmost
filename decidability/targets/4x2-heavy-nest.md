@@ -1,5 +1,7 @@
 # The nest lane: #63 and #42 (heavy-nest, 2026-12-29)
 
+**Update.** The left scan in [`4x2-steppot.md`](4x2-steppot.md) §14 reduces #63 to iteration of a three-letter transduction in Lean.
+
 Lane notes, appended as I go. #63 `1LA1LB_0LC---_1LA0RD_0RC1RC` (frontier right, `C:.*[0]`),
 #42 (isolated-0s group, frontier left). Route: `Utmost/WallReturn.lean` (`WallR`, `reaches_left_wall`)
 over `Heavy/H63.lean`'s closed set and walkers. Tools in `../docket4x2/nest/`.
