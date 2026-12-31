@@ -867,3 +867,63 @@ checks the executable and proof with only `propext` and `Quot.sound`.
 On all 6,152 choices of state, head and words of lengths 1 to 7, the
 decider agreed with direct simulation for 800 steps (2,693 halts,
 longest halt 240 steps).
+
+## 26. #54, a growing family behind repeated 10000 blocks [lean]
+
+`0LB---_0LC1LA_1RD0LA_0RC0RD` (825,767,630) is decided by
+`Decidability.M4N2.Narrow.N54.decided` in
+[`Narrow/N54/`](../../lean/Decidability/M4N2/Narrow/N54/).
+The right scans can be arbitrarily deep. The frontier calculation
+below uses the same law behind any number of leading `10000` blocks.
+
+**Scan.** Let D(w) denote the excursion on the right word w from
+its first cell in D until it halts, escapes right, or crosses one
+cell to the left. The first two outcomes are stop. Write a(x), b(x),
+c(x) for exits in A with x, in B with 0x and in C with 00x. Define
+E(w) to be 10x on a b(x) exit and 000x on a c(x) exit. Leave E
+undefined on stop and a. The scan rules are
+
+| Input | Result |
+|---|---|
+| empty or 0 | stop |
+| 01w | b(0w) |
+| 00w | b(E(w)) if E(w) exists, else stop |
+| 1w with D(w) = stop | stop |
+| 1w with D(w) = a(x) | b(x) |
+| 1w with D(w) = b(x) | c(x) |
+| 1w with D(w) = c(x) | a(E(00x)) if E(00x) exists, else stop |
+
+The length of every return including its omitted zeros equals
+the input length. In particular the last rule's call on 00x is
+shorter. This gives totality by induction on length.
+
+**Left frontier.** From A at a blank left end with w to its right,
+three steps start D(00w) with a 1 waiting on the left. This either
+settles or brings the head back to A at the blank left end with
+`H(w) = 10 E(w)`. For `M = 10000`, `H(Mw) = M H(w)`, including
+simultaneous undefinedness. We may therefore strip any number of
+M blocks. A c(x) exit gives H(w) = Mx, shortening the remaining
+word by two. A b(x) exit gives H(w) = 1010x, then H²(w) = M00x.
+
+For inputs beginning 00 the same two-visit law gives
+`H²(00w) = M00 E(w)` whenever the first visit continues. So we
+only have to understand iterations of E. Each step gives 10x
+or 000x. A word 10x goes to 000y if D(0x) = b(y), and otherwise
+stops. On 000x, two steps give 00000y if D(0x) = b(y), and
+otherwise the word stops. On 00000x, two steps give 0000010y
+under that same condition. This is the marker. In particular
+
+```
+E²(000001v) = 00000100v
+H⁴(M^k 00000001v) = M^(k+2) 0000000100v.
+```
+
+The latter law (`glide`) proves nonhalting on the marker for
+every k and v. The decider recognizes these words in A at the blank
+left end and the escape in D at a blank right end. Induction over
+the unprocessed left word extends the frontier proof to all starts.
+
+`lake build Narrow2Batch` checks the executable and proof with only
+`propext` and `Quot.sound`. On all 6,152 choices of state, head and
+words of lengths 1 to 7, the decider agreed with direct simulation
+for 1,500 steps (2,211 halts, longest halt 30 steps).

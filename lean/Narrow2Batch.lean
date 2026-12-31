@@ -5,6 +5,7 @@ import Decidability.M4N2.Narrow.N30.Decided
 import Decidability.M4N2.Narrow.N31.Decided
 import Decidability.M4N2.Narrow.N34Decided
 import Decidability.M4N2.Narrow.N37
+import Decidability.M4N2.Narrow.N54.Decided
 import Decidability.M4N2.Narrow.N65.Decided
 
 /-!
@@ -19,7 +20,8 @@ the weight of successive words at the left end. `N26.Decided` uses binary descen
 stripping pairs and a bound on restarts. `N27.Decided` proves that at most five consecutive
 returns preserve the number of odd runs. `N30.Decided` uses the first even gap
 and a separate induction for odd gaps. `N31.Decided` uses a weighted automaton on
-alternating stretches. `N65.Decided` handles a family of gliders
+alternating stretches. `N54.Decided` strips copies of `10000` and proves the growth law
+of a repeating family. `N65.Decided` handles a family of gliders
 with arbitrarily many repeated blocks. The modules are in the repository, under
 `Decidability/M4N2/Narrow/`; their theorems are listed in
 `decidability/data/4x2-narrow2-proved.tsv`.
@@ -44,5 +46,11 @@ with arbitrarily many repeated blocks. The modules are in the repository, under
 #print axioms Decidability.M4N2.Narrow.N34.decided
 #print axioms Decidability.M4N2.Narrow.N28.decide28
 #print axioms Decidability.M4N2.Narrow.N28.decided
+#print axioms Decidability.M4N2.Narrow.N54.glide
+#print axioms Decidability.M4N2.Narrow.N54.perpetual_sound
+#print axioms Decidability.M4N2.Narrow.N54.frontier
+#print axioms Decidability.M4N2.Narrow.N54.code_eq
+#print axioms Decidability.M4N2.Narrow.N54.decider
+#print axioms Decidability.M4N2.Narrow.N54.decided
 #print axioms Decidability.M4N2.Narrow.N65.decider
 #print axioms Decidability.M4N2.Narrow.N65.decided
