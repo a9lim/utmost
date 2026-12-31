@@ -993,3 +993,79 @@ on that 0. This gives all states and finite tapes.
 `propext` and `Quot.sound`. On all 6,152 choices of state, head and
 words of lengths 1 to 7, the decider agreed with direct simulation
 for 1,500 steps (4,322 halts, longest halt 346 steps).
+
+## 28. #55, a weight on arbitrary pass contexts [lean]
+
+`1LA0LB_0LC0RD_0RA---_0RB1RD` (3,746,275,617) is decided by
+`Decidability.M4N2.Narrow.N55.decided` in
+[`Narrow/N55/`](../../lean/Decidability/M4N2/Narrow/N55/).
+Here the same approach as §27 closes an infinite set of contexts.
+
+**Pass.** Read the left word nearest first, with A on the first
+symbol and a 1 waiting on the right. A return in B or D over that
+1 writes 0 or 1 and moves right to D. Including the bit just written,
+the pass is
+
+```
+f(0w)   = 1 f(w)
+f(100w) = 001 f(w)
+f(11w)  = 000 w.
+```
+
+All other cases halt or enter A on the blank left end. At A on a
+blank right end, w becomes `0 f(w)`. After the first pass we may
+strip that 0 and iterate `t(w) = 1 f(w)`. As in §27, let X and Y
+denote termination of the f and t iterations. Three useful laws are
+
+```
+Y(w) → Y(100w)       t(100w)  = 100 t(w)
+Y(w) → X(000w)       f²(000w) = 000 t(w)
+X(w) → Y(0w)         t²(0w)   = 1000 f(w).
+```
+
+**Contexts.** Write P for X or Y followed by any finite string
+of f and t, applied right to left. We want `P(w)` for every P.
+For example `Yft(w)` means Y(f(t(w))). To remove the three possible
+input blocks 0, 11, 100, find contexts A(P), B(P), C(P) such that
+
+```
+A(P)(w) → P(0w)     B(P)(w) → P(11w)     C(P)(w) → P(100w).
+```
+
+Here A, B and C give sufficient contexts and may admit several
+choices. Directly from the pass rules and the three laws above,
+
+```
+A(X) = Xt     B(X) = Y    C(X) = Yft
+A(Y) = X      B(Y) = X    C(Y) = Y
+A(Pf) = Pt    B(Pf) = A³(P)      C(Pf) = A²(P)t
+A(Pt) = B(P)f B(Pt) = A(C(P))   C(Pt) = C(P)t.
+```
+
+**Weight.** For either j in {f,t}, `A²(Pj) = B(P)j`. Substitution
+gives three rules that only need B.
+
+```
+B(Pff)          = B(P)t
+B(Ptf)          = B²(P)f
+B(Pjf t^(n+1))  = B(B(P)j t^n)f.
+```
+
+Give f weight 1 and t weight 2. B never increases the weight.
+In the last rule the inner calculation on P cannot increase its
+weight by induction, so the input of the outer calculation is
+lighter than the original by at least 3. Appending f still leaves
+a saving. The first rule can preserve weight and the second saves
+at least 2. At the base use `Xf = X` and `Yt = Y`. In particular
+`B(X t^(n+1)) = B(Yf t^n)f`, and `B(Yf t^(n+1)) = B(X t^(n+1))f`,
+both using shorter calculations. This proves `pair` by strong
+induction on weight. A and C follow directly.
+
+Now induct on the input word, universally over contexts. Removing
+a block leaves a shorter word with a finite context. This proves
+`safe`. On the machine, induction on the unprocessed right half
+then gives the decision theorem for arbitrary states and tapes.
+`lake build Narrow2Batch` checks the executable and proof with only
+`propext` and `Quot.sound`. On all 6,152 choices of state, head and
+words of lengths 1 to 7, the decider agreed with direct simulation
+for 2,500 steps (1,919 halts, longest halt 76 steps).
