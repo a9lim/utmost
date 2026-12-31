@@ -272,8 +272,8 @@ name = "SeasBatch"
 
 # The (4, 2) hole M4, `0LA1LB_1RC0LA_1RB0RD_0RB---`, an S-counter whose left visits are one
 # recursion on `A` (`decidability/targets/4x2-m4.md`). `M4Batch.lean` imports
-# `Decidability/M4N2/Counters/M4.lean`, which is in the repository: for now the left-exempt rank
-# over evtc's closed set, with `hE` (every left visit ends) open. Not a default target.
+# the left-exempt rank in `Decidability/M4N2/Counters/M4.lean` and the reduction to two
+# iterations by right scans in the M4 subdirectory. Not a default target.
 [[lean_lib]]
 name = "M4Batch"
 

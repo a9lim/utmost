@@ -574,7 +574,9 @@ By group (`4x2-holes-groups.tsv`) they are N 8, AT 30, A 10 and T 3.
         `1 1 0^a 1` at the last 1: `a = 0` gives 2, odd `a` gives 1, even
         `a ≥ 2` is the glider. Every word to 33 cells grows by at most 6,
         and every visit seen has one train of at most three far frames.
-        That train bound would give `hE`.
+        That train bound would give `hE`. A separate Lean reduction in
+        `M4Batch` (§8) uses right scans and needs only termination of two
+        iterations on a word and a counter in {0,1}. Both are open.
       - None of M4, M2 and M1 is finite-state with an inert part stripped,
         as H6's sibling was ([`4x2-inert.md`](../decidability/targets/4x2-inert.md)).
         They build each result from the far end, so every re-read starts on
