@@ -315,3 +315,47 @@ word now covers every start.
 only `propext` and `Quot.sound`. All 6,152 starts through seven cells
 agreed with a 1,500-step simulation. 2,014 halted, the longest in
 169 steps.
+
+## T8 by three leftward scans
+
+`---1LB_1RC1LD_1RD0RB_0LA0LB`, code 263756158.
+[Lean proof](../../lean/Decidability/M4N2/Crawlers/T8/Decided.lean).
+
+Read both words nearest first. Write B(w,r) for state B on the
+first bit of w with r on the right, and use an implicit blank
+when w is empty. The three scans start as follows.
+
+```
+F(w) = B(1w,r)    J(w) = B(w,01r)    P(w) = B(w,10101r)
+```
+
+A scan either halts, enters a known drift or returns to the first
+bit of r. A return has tag b, c or d according as the state and
+left word are B 0101x, C 10101x or D 110101x. P can only return b.
+For instance F(1w) runs J(w). J(1w) runs F(w) with 01 pending.
+A b return becomes b(01x), a d becomes b(0111x), and a c launches
+P(x) with 00 pending. If P returns b(y), these zeros turn it
+into d(y).
+
+The [eight colors](../../lean/Decidability/M4N2/Crawlers/T8/Check.lean)
+store the nearest three bits padded with blanks. Each new bit costs
+one or two units depending on its value and the color behind it.
+The first recursive call removes a nonempty prefix. The return
+table gives a credit for each allowed combination of mode, tag and
+input and output colors. If the credit is k, the output cost is
+at most the input cost plus 3 minus k. At each nested call the
+prefix cost plus the credit exceeds 3. Lean checks both the strict
+decrease and the production of a valid return entry in every rule.
+
+At a return, process one right bit. Only d on 1 can call a scan,
+and that is P with two zeros pending. Thus the unread right word
+strictly shortens. At the end d(x) advances to d(11x) in 18 steps.
+At the other end J on the empty word pushes an extra zero behind
+the pending 01 in five steps. The decider recognizes these two
+infinite runs. Before the first scan, induction on the left word
+and inspection of two right bits cover all remaining starts.
+
+`lake build CrawlersBatch` checked the executable and proof using
+only `propext` and `Quot.sound`. All 6,152 starts through seven cells
+agreed with a 1,500-step simulation. 3,740 halted, the longest in
+39 steps.

@@ -2,6 +2,7 @@ import Decidability.M4N2.Crawlers.T18
 import Decidability.M4N2.Crawlers.T1.Decided
 import Decidability.M4N2.Crawlers.T5.Decided
 import Decidability.M4N2.Crawlers.T27.Decided
+import Decidability.M4N2.Crawlers.T8.Decided
 
 /-!
 # Crawlers of (4, 2)
@@ -16,6 +17,8 @@ import Decidability.M4N2.Crawlers.T27.Decided
   A height on its 49 states bounds returns at the left end.
 - T27, `1LB---_1RC1LD_0RD0RC_1LA0LB`. A left scan preserves two return languages.
   At the right end a repeated visit removes two copies of 11000.
+- T8, `---1LB_1RC1LD_1RD0RB_0LA0LB`. An eight-state weighted automaton bounds three leftward scans.
+  Each return consumes another right cell or starts a drift.
 
 See `decidability/targets/4x2-t18.md` and `decidability/targets/4x2-crawlers2.md`.
 The theorems are listed in `decidability/data/4x2-crawlers-proved.tsv`.
@@ -28,3 +31,5 @@ The theorems are listed in `decidability/data/4x2-crawlers-proved.tsv`.
 #print axioms Decidability.M4N2.Crawlers.T5.decided
 #print axioms Decidability.M4N2.Crawlers.T27.decider
 #print axioms Decidability.M4N2.Crawlers.T27.decided
+#print axioms Decidability.M4N2.Crawlers.T8.decider
+#print axioms Decidability.M4N2.Crawlers.T8.decided
