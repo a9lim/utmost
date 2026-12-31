@@ -1,4 +1,6 @@
 import Decidability.M4N2.Gliders.M3.Example
+import Decidability.M4N2.Gliders.M6.Cut
+import Decidability.M4N2.Gliders.M7.Cut
 import Decidability.M4N2.Gliders.Scan.Odd
 import Decidability.M4N2.Gliders.T2.Decided
 import Decidability.M4N2.Gliders.T9.Decided
@@ -12,6 +14,11 @@ Root of the Lake target `GlidersBatch` for `(4, 2)` gliders.
 
 M3 (#66) reduces to normal words without 111 after cutting a
 50-step drift. A clean input admits ten returns (§23).
+
+M6 and M7 reduce to powers of one word operation each. The two
+parameterized glider families are recognized at the blank left
+edge, including the two-parameter drifts of M6. The underlying
+scan also proves a reduction for #33 (§24).
 
 T2 is decided by four left scan modes and a nine-state weight
 for the return to a blank right edge (§22).
@@ -83,3 +90,29 @@ includes a second translated cycle for #14, with 438 steps per period.
 #print axioms Decidability.M4N2.Gliders.M3.decider
 #print axioms Decidability.M4N2.Gliders.M3.decided_of_clean
 #print axioms Decidability.M4N2.Gliders.M3.ten
+
+#print axioms Decidability.M4N2.CDScan.Eval.sound
+#print axioms Decidability.M4N2.CDScan.total
+#print axioms Decidability.M4N2.CDScan.Return.sound
+#print axioms Decidability.M4N2.CDScan.decided33
+#print axioms Decidability.M4N2.CDScan.r_iff
+#print axioms Decidability.M4N2.CDScan.power_iff
+#print axioms Decidability.M4N2.CDScan.frames_iff
+
+#print axioms Decidability.M4N2.Gliders.M6.runPairs
+#print axioms Decidability.M4N2.Gliders.M6.pair_sound
+#print axioms Decidability.M4N2.Gliders.M6.drift
+#print axioms Decidability.M4N2.Gliders.M6.forever
+#print axioms Decidability.M4N2.Gliders.M6.basin
+#print axioms Decidability.M4N2.Gliders.M6.glide_iff
+#print axioms Decidability.M4N2.Gliders.M6.sound
+#print axioms Decidability.M4N2.Gliders.M6.decider
+#print axioms Decidability.M4N2.Gliders.M6.decided_of_termination
+
+#print axioms Decidability.M4N2.Gliders.M7.returns
+#print axioms Decidability.M4N2.Gliders.M7.drift
+#print axioms Decidability.M4N2.Gliders.M7.forever
+#print axioms Decidability.M4N2.Gliders.M7.glide_iff
+#print axioms Decidability.M4N2.Gliders.M7.sound
+#print axioms Decidability.M4N2.Gliders.M7.decider
+#print axioms Decidability.M4N2.Gliders.M7.decided_of_termination

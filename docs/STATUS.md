@@ -641,8 +641,12 @@ By group (`4x2-holes-groups.tsv`) they are N 1, AT 21, A 0 and T 1.
         (`C:[0]000 1111 0 111 0 1^j 0 1 0`, j odd); M6's are a
         two-parameter family whose period is quadratic in its size. Over
         the larger sets the exempt rank search fails.
-      - On all four, what is left is "every left visit that doesn't become
-        a glider ends", which needs a growth bound, as on M1 and M5.
+      - [§24](../decidability/targets/4x2-gliders2.md#24-m6-and-m7-by-powers-of-one-operation)
+        proves both families for arbitrary suffixes in Lean and recognizes
+        entry into them at the left edge. A shared right scan of M6, M7
+        and #33 gives new reductions independent of the exempt ranks.
+        For M6 and M7 it remains to prove termination of a word iteration
+        outside the recognized sets.
       - On M4 ([`4x2-m4.md`](../decidability/targets/4x2-m4.md);
         `M4Batch` holds the emitted exempt rank, with `hE` open), a call is
         a march of frames that only move deeper, and every returning call

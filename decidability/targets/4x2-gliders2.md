@@ -833,3 +833,95 @@ outside the drift for words (00)^k 110v containing no 111. The
 certifies ten successive such returns followed by d on a 73-bit input.
 `lake build GlidersBatch` checks the conditional decider and the
 example with only `propext` and `Quot.sound`.
+
+## 24. M6 and M7 by powers of one operation
+
+[Lean reduction, open] [`CDScan/`](../../lean/Decidability/M4N2/CDScan/),
+[`Gliders/M6/`](../../lean/Decidability/M4N2/Gliders/M6/),
+[`Gliders/M7/`](../../lean/Decidability/M4N2/Gliders/M7/).
+The two families in [`4x2-gliders.md`](4x2-gliders.md) §§3,5
+can be cut at the blank left edge. No description of the set of
+intermediate tapes during a period is needed.
+
+| machine | standard table | B1 | code |
+|---|---|---|---|
+| #33 | `---1LB_1LA1LC_1RD0LC_0RC0LA` | 1LC | 255152729 |
+| M6 | `---1LB_1LA0LC_1RD0LC_0RC0LA` | 0LC | 254484561 |
+| M7 | `---1LB_1LA1RC_1RD0LC_0RC0LA` | 1RC | 255486813 |
+
+The three machines agree off B1. Scan 0w in D until the first
+crossing of the starting cell to the left. The result is A with
+right word x, B with 1x, or C with x. The full right word has
+length |w|+1. The nested call made after an initial 00 takes an
+input of length |w|−1. Every scan finishes or reaches the
+rightward walk on blanks (`CDScan.total`).
+
+The frontier is C on a blank with no cells to the left and 0w
+to the right. It writes 1 and starts the scan. C results start
+a new visit. On M6 and M7, B results also start a new visit.
+The rest halt. Induction on the unexamined left half handles
+arbitrary starts. Thus #33 reduces to termination of the C
+iteration (`decided33`).
+
+### The word operations
+
+On M6 and M7 let R(w) be the next frontier word and J(w) = R(1w).
+Put i = 1 for M6 and i = 0 for M7. The following rules give
+exactly the successful returns, writing powers for iteration.
+
+    R(0^(2k) 1 x)   = J^(k+1)(x)
+    J(0^(2k+1) 1 x) = i 1^(2k+2) 0 x
+    J(x)             = 0 R(x)           when R(x) exists
+
+`r_iff` and `power_iff` prove both directions. Each R adds one
+cell. Between consecutive returns the word has shape
+`0^(2k) 1^(2n+3) 0 x` on M6 and `0^(2k+2) 1^(2n+2) 0 x` on M7
+(`frames_iff`).
+
+### M7
+
+For every positive odd j, let W be `00 1111 0 111 0 1^j 01`.
+Then R(W x) = W 0 x for every x. In `M7/Drift.lean`, the identity
+J²(101x) = 0 J²(10x) moves two ones out of the way. The odd
+rule evaluates the remaining variable run. The guard checks the
+fixed prefix, the parity of j and the final 01.
+
+### M6
+
+Fix a positive even j and put
+
+    V(b,x)   = (10)^b 1110 1^j 01 x
+    W(k,b,x) = 0^k 1110 V(b,x).
+
+For all nonnegative r, a and arbitrary x, with b = a+r,
+
+    R(W(4r+4,2a,x))    = 1^(2b+5) 01 V(b,10x)
+    R²(W(4r+4,2a,x))   = W(2b+4,b,10x).
+
+In particular r = a gives a drift by two cells. Whenever b is
+even the second word is already in this family with parameter
+b/2. The guard detects this entire set by counting blocks of
+0000 and 1010, then testing the final run and delimiter
+(`M6.glide_iff`).
+
+The proof uses J²(0101 x) = 0000 J²(x), and
+J²(1101 x) = 0 J²(110 x). On a block
+`0^(2k+1) 11 (10)^a s`, two applications of J increase both k
+and a by one. Together these give the inner calculation
+(`M6.runPairs`)
+
+    J²(110 V(2a,x)) = 0^(2a+3) 11 V(a,10x).
+
+Another 2r applications increase both counts, then a single J
+finishes the first return. `M6.pair_sound` realizes the pair of
+returns on the actual machine.
+
+Both guards are executable. `decided_of_termination` in each
+namespace asks for accessibility of R outside the guard on the
+indicated shapes. These two hypotheses remain open. Direct
+simulation agreed with the frontier return rules on all 8,191
+words through 12 bits for each of #33, M6 and M7. It also checked
+the periods on four suffixes per instance, with j through 27 on
+M7 and j through 18 and a through 9 on the aligned M6 family.
+Build with `cd lean && lake build GlidersBatch`. The axiom checks
+use at most `propext` and `Quot.sound`.
