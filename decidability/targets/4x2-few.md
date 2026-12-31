@@ -1476,3 +1476,22 @@ under P, PI and the returning Y rules above. PI is needed when growth
 occurs in a second call. It now suffices to prove that every c(k,x)
 generated this way admits a run on x. Neither a fixed limit on the
 counter nor a fixed bound on growth is assumed.
+
+### #5 has returning words with arbitrarily many leading Ys [Lean]
+
+`Few/F5/YPump.lean` checks the following three returns with the same
+arbitrary suffix t. Each arrow prepends one Y to the *input* of R.
+
+```
+  b(2, YYY t)
+→ c(0, YYY X YYY t)
+→ c(1, YXYYXYXY t)
+→ b(2, YYY XXYXY t).
+```
+
+The suffix grows by XXYXY each round. The word `Y XYXYYXX` gives
+the first return with empty t. In particular `R(Y^5 XYXYYXX)` is
+`c(0, YYY X YYY XXYXY)`. The theorem `YPump.cycle` iterates the
+calculation on any input with the first return. By uniqueness of
+`Run`, no fixed initial run of Ys forces a stop (`YPump.no_cutoff`).
+These are separate finite inputs. This leaves totality open.
