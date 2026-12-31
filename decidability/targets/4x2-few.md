@@ -1683,3 +1683,38 @@ arbitrary left part for the three ways a scan may exhaust its
 commands. `code_decided_of_termination` gives the conditional
 decider for every tape and state. The reduction and example
 use only `propext` and `Quot.sound`.
+
+### Which outputs can grow again [Lean]
+
+There is also a single-scan test, `next_iff`. Growth from k to u
+is equivalent to G(RRk) = f(u) with u starting in R. Every growth
+output starts Rⁱ TRR with i positive, followed by either TR and
+arbitrary commands or a shorter growth output (`Next.shape`).
+Indeed a three-bit return on Rk comes from A in one of the nested
+rules. Its stack is R followed by a four-bit return on some RRz,
+so that remainder starts TR or comes from growth. Apply this to
+the last non-nested RR rule inside G(RRRt). The remaining A
+operations prepend only Rs.
+
+For every suffix w and odd i, Rⁱ TRR TR w has no successor
+(`odd_stop`). G(R TRR TR w) = F(RTR TTT w). Each further pair
+of Rs alternates between F(RTR x) and f(TR RTR x), possibly
+changing x. The F case goes to the glider, and in the f case
+the second scan gives the runner. `termination_iff` leaves the
+even i case and the nested case. The latter is necessary in
+the description of the image. For example,
+
+    RTTTTTTRTRTRTTTTRRTRRTRTTRRTRTRRRRRTRRRRRR
+
+grows to RTRR followed by the mass-59 output above. It has eight
+Rs between its first two Ts (`Example.nested_grow`), a shape
+missed by the early short searches.
+
+**Another sufficient condition.** `Floor` in `Floor.lean` says
+that when k grows to u and dropping the last command of k
+prevents growth, u alone cannot grow. Given that claim,
+`Floor.termination` proves termination by induction on the
+number of untouched commands. The proof splits off the shortest
+prefix giving each growth, using `Next.append` for the common
+suffix. `code_decided_of_floor` takes just this claim. The claim
+itself remains open.

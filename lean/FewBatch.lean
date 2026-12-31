@@ -5,7 +5,7 @@ import Decidability.M4N2.Few.F5.Decided
 import Decidability.M4N2.Few.F5.Frontier
 import Decidability.M4N2.Few.F5.YPump
 import Decidability.M4N2.Few.F11.Decided
-import Decidability.M4N2.Few.F12.Total
+import Decidability.M4N2.Few.F12.Floor
 import Decidability.M4N2.Few.F12.Example
 
 /-!
@@ -38,3 +38,8 @@ isolated ones. These three machines remain open.
 #print axioms Decidability.M4N2.Few.F12.grow_iff
 #print axioms Decidability.M4N2.Few.F12.Next.mass_eq
 #print axioms Decidability.M4N2.Few.F12.Example.twice
+#print axioms Decidability.M4N2.Few.F12.Next.shape
+#print axioms Decidability.M4N2.Few.F12.odd_stop
+#print axioms Decidability.M4N2.Few.F12.Example.nested_grow
+#print axioms Decidability.M4N2.Few.F12.termination_iff
+#print axioms Decidability.M4N2.Few.F12.code_decided_of_floor
