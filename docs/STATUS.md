@@ -794,8 +794,12 @@ By group (`4x2-holes-groups.tsv`) they are N 1, AT 21, A 0 and T 1.
   length and never increases the number of adjacent 11s. There can
   be at most seven consecutive restarts with that count unchanged
   ([`4x2-steppot.md`](../decidability/targets/4x2-steppot.md) §13).
-  #21 still has a reduction in `HeavyBatch` given a depth bound
-  per start (`decided_of_depth`). The earlier constant bound of 4
+  #21 has total right scans. The remaining problem is termination of
+  a two-digit map on words after a leading Y, with one or two B
+  returns per round (`Heavy/H21/Rounds.lean`, [§16](../decidability/targets/4x2-steppot.md#16-21-on-two-digits-lean-reduction-open)).
+  Five consecutive B returns occur on a 30-cell input.
+  The older reduction assumes a depth bound per start
+  (`decided_of_depth`). The earlier constant bound of 4
   fails at 21 cells (`111101110111011110101` in D reaches L+5).
   `Heavy/Depth.lean` turns any such bound plus a frontier-side step
   potential into `Wall.hret_of_exc`'s hypothesis. #21's excursions are

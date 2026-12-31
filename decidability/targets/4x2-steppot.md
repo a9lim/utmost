@@ -1145,3 +1145,53 @@ arbitrarily many prepended h's admit no pass. Taking the empty
 stack proves termination. Build with `cd lean && lake build HeavyBatch`.
 The termination proof, executable and correctness theorem depend
 only on `propext` and `Quot.sound`.
+
+## 16. #21 on two digits [Lean reduction, open]
+
+`---0LB_1RC0LD_1RB0RB_0LA1LB`, code 69977620.
+[`Heavy/H21/`](../../lean/Decidability/M4N2/Heavy/H21/) uses the
+original orientation. Start B on the zero of `0w`. A scan goes
+off the right end in B or C, or crosses the starting cell to the
+left in B with right word x or D with right word 0x. The B payload
+has length |w|+1 and the D payload has length |w|. Even the second
+call in the nested rule uses an input shorter than w. On a blank
+left half a D return halts and a B return restarts on x. Induction
+on the unexamined left half handles other starts.
+
+Count overlapping pairs of ones in w. No return increases this
+count. For equal counts, parse until the first 11, using X for 0
+and Y for 10, with one extra blank at the end. Write B(s) or D(s)
+for the payload of the corresponding return on digits. Each is
+partial. The following rules give all digit returns.
+
+    D(XY s) = YX s
+    Q(XX s) = Y Q(s)                  Q = B or D
+    B(Y s)  = XXX D(s)
+    D(Y s)  = B(B(s))
+    B(Y s)  = Y D(B(s))
+
+Every digit derivation lifts to a real scan with any additional
+suffix. Thus termination of B iteration is equivalent to termination
+of the physical restart relation (`termination_iff`).
+
+Every B payload starts with Y or XXX. In the latter case the rest
+has D shape, so a further B is possible only if the word starts
+with six X's. Three XX rules then give a Y prefix. On words Y s
+the first return to a Y prefix, with that Y stripped, is
+
+    s → u       if D(B(s)) = u
+    s → YY u    if D(s) = XXX t and B(t) = u.
+
+These are one and two restarts respectively (`Round.jumps`).
+It suffices to prove accessibility for s with Y s of B shape
+(`Remaining`, `remaining_iff`, `decided_of_rounds`). Each round
+increases physical length by one or two, so length alone cannot
+give this descent.
+
+`Example.five` checks five B returns starting from the 21 digits
+`000010101101010110001` (0 for X, 1 for Y). The 30-cell encoding
+works before every suffix. On the blank background direct simulation
+finds the returns at steps 17, 42, 195, 420 and 793. The last return
+reaches the closed rightward walk 91 steps later, proved in Lean
+(`Example.never_halts`). No upper bound of five is assumed.
+Build with `cd lean && lake build HeavyBatch`.

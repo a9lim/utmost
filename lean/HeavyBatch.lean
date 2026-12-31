@@ -3,7 +3,7 @@ import Decidability.M4N2.Heavy.H25.Decided
 import Decidability.M4N2.Heavy.H62.Decided
 import Decidability.M4N2.Heavy.H63.Decided
 import Decidability.M4N2.Heavy.H44
-import Decidability.M4N2.Heavy.H21
+import Decidability.M4N2.Heavy.H21.Example
 import Decidability.M4N2.Heavy.H29.Decided
 import Decidability.M4N2.Heavy.H40
 import Decidability.M4N2.Heavy.H18
@@ -23,9 +23,8 @@ their frontier, including reductions with `Utmost.HeavyReturn` (`decidability/ta
 - #44, `0LA1LB_1LA0RC_0RD1RC_0RB---`: **decided** (`H44.decided`), with no rank: every excursion
   right of the tape's end, on any word, halts or comes back (`H44.exc`, a counter with
   multipliers, §8.3-8.4), which `Heavy/Wall.lean` turns into `hret`.
-- #21, `---0LB_1RC0LD_1RB0RB_0LA1LB`: reduced to `Depth` (every excursion on any word stays
-  left of some cell). The step potential on the frontier side turns this bound into the
-  excursions' return (`Heavy/Depth.lean`), and `Heavy/Wall.lean` does the rest (§9).
+- #21, `---0LB_1RC0LD_1RB0RB_0LA1LB`: reduced to the first return map on two digits
+  (`H21.decided_of_rounds`, §16). The earlier depth criterion remains available (§9).
 - #29, `---0LB_1RC0LD_0RB1RB_1LB0LA`: **decided** (`H29.decided`). Right scans allow at
   most seven consecutive restarts preserving the number of adjacent 11s (§13).
 - #40, `1LB---_0LC1LC_1RD0LA_0RC0RD`: **decided** (`H40.decided`), with no rank: every excursion
@@ -69,6 +68,16 @@ The modules are in the repository, under `Decidability/M4N2/Heavy/`.
 #print axioms Decidability.M4N2.Heavy.H44.code_eq
 #print axioms Decidability.M4N2.Heavy.Depth.exc_of_depth
 #print axioms Decidability.M4N2.Heavy.H21.decided_of_depth
+#print axioms Decidability.M4N2.Heavy.H21.scans
+#print axioms Decidability.M4N2.Heavy.H21.Scan.cert
+#print axioms Decidability.M4N2.Heavy.H21.termination_iff
+#print axioms Decidability.M4N2.Heavy.H21.round_sound
+#print axioms Decidability.M4N2.Heavy.H21.remaining_iff
+#print axioms Decidability.M4N2.Heavy.H21.deciderOfRounds
+#print axioms Decidability.M4N2.Heavy.H21.decided_of_rounds
+#print axioms Decidability.M4N2.Heavy.H21.Example.five
+#print axioms Decidability.M4N2.Heavy.H21.Example.reaches
+#print axioms Decidability.M4N2.Heavy.H21.Example.never_halts
 #print axioms Decidability.M4N2.Heavy.H21.code_eq
 #print axioms Decidability.M4N2.Heavy.H29.decided_of_depth
 #print axioms Decidability.M4N2.Heavy.H29.code_eq
