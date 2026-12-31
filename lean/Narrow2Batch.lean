@@ -4,6 +4,7 @@ import Decidability.M4N2.Narrow.N27.Decided
 import Decidability.M4N2.Narrow.N30.Decided
 import Decidability.M4N2.Narrow.N31.Decided
 import Decidability.M4N2.Narrow.N34Decided
+import Decidability.M4N2.Narrow.N36.Decided
 import Decidability.M4N2.Narrow.N37
 import Decidability.M4N2.Narrow.N48.Decided
 import Decidability.M4N2.Narrow.N49.Decided
@@ -27,7 +28,8 @@ the weight of successive words at the left end. `N26.Decided` uses binary descen
 stripping pairs and a bound on restarts. `N27.Decided` proves that at most five consecutive
 returns preserve the number of odd runs. `N30.Decided` uses the first even gap
 and a separate induction for odd gaps. `N31.Decided` uses a weighted automaton on
-alternating stretches. `N48.Decided` and `N49.Decided` share a proof by stripping
+alternating stretches. `N36.Decided` uses one six-state weight both for nested
+scans and, with a final bonus, for pairs of returns. `N48.Decided` and `N49.Decided` share a proof by stripping
 a growing gap and following the passes of the suffix.
 `N50.Decided` reads 011 in one operation to bound a stack of nested calls.
 `N53.Decided` verifies a finite prefix cover leading to a repeating 49-bit prefix.
@@ -55,6 +57,15 @@ with arbitrarily many repeated blocks. The modules are in the repository, under
 #print axioms Decidability.M4N2.Narrow.N30.decided
 #print axioms Decidability.M4N2.Narrow.N31.decider
 #print axioms Decidability.M4N2.Narrow.N31.decided
+#print axioms Decidability.M4N2.Narrow.N36.Scan.bound
+#print axioms Decidability.M4N2.Narrow.N36.Scan.drop
+#print axioms Decidability.M4N2.Narrow.N36.scans
+#print axioms Decidability.M4N2.Narrow.N36.visits
+#print axioms Decidability.M4N2.Narrow.N36.perpetual_sound
+#print axioms Decidability.M4N2.Narrow.N36.frontier
+#print axioms Decidability.M4N2.Narrow.N36.code_eq
+#print axioms Decidability.M4N2.Narrow.N36.decider
+#print axioms Decidability.M4N2.Narrow.N36.decided
 #print axioms Decidability.M4N2.Narrow.N37.decided
 #print axioms Decidability.M4N2.Narrow.N34.decider
 #print axioms Decidability.M4N2.Narrow.N34.decided

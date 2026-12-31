@@ -1346,3 +1346,64 @@ Induction on the unexamined right half gives the other starts
 in D. The two scans and the transitions into them cover A, B,
 and C. Build with `cd lean && lake build Narrow2Batch`. The
 decider and correctness theorem use only `propext` and `Quot.sound`.
+
+## 34. #36 by a six-state weight on pairs of returns [Lean, decided]
+
+`---0LB_1RC1LD_1LA0RD_1RC1RA`, code 70622042. The proof in
+`Decidability/M4N2/Narrow/N36/` works for every state and finite tape.
+Write the left word nearest first and put P(x) = 101x.
+
+**The scan.** Start in A on 11w, counting the current cell. At the
+first unprocessed cell on the right, the possible exits are C with
+left word 101x, D with 0101x and A with 10101x. Denote them c(x),
+d(x) and a(x). Processing a waiting 1 gives the operation T below.
+The scan F also has a stopping outcome, propagated by T.
+
+```
+T c(x) = d(x)       T d(x) = a(x)       T a(x) = c(P(x))
+
+F(ε)  = c(ε)        F(0w) = c(w)
+F(1w) = stop        if F(w) stops or gives a(x)
+      = c(01x)      if F(w) = d(x)
+      = T² F(x)     if F(w) = c(x).
+```
+
+Indeed A on 111w takes three steps to A on 11w with a 0 waiting
+on the right. C on that 0 with left word 101x takes four steps to
+A on 11x with two 1s waiting. This gives the nested rule. In general
+from A on 1w each leading 0 of w takes three steps and leaves a 1
+waiting. Reaching the blank left end this way gives a glider.
+
+**The weight.** Read w from its far end starting in color 0, adding
+the indicated weight for each bit. Write W(w) for the sum and
+M(w) for the sum with the bonus for the final color.
+
+```
+color       0  1  2  3  4  5
+next on 0   0  0  3  0  0  0
+next on 1   1  2  4  5  4  2
+add on 0    0  5  0  0  0  0
+add on 1    1  1  1  1  1  2
+bonus       8  0  3  3  0  0
+```
+
+For F(w) = q(x) the entry of `credit` in
+`Cost.lean` at q and the two colors is positive and bounds
+W(x) − W(w) by 5 minus the entry. Lean checks the inequalities
+for the rules on all colors. The entries for c are at least 5
+whenever positive, so W(x) ≤ W(w) on a c return. Both calls in
+F(1w) therefore have smaller weight than 1w. Two c returns
+F(w) = c(x), F(x) = c(y) satisfy M(P(y)) < M(w), by the bonus
+inequality `drop_check`.
+
+**The right end.** On blank tape a(x) halts immediately and d(x)
+halts in thirteen steps. From c(w) on blank the next outcome is
+T² F(w), so the only further c visit comes from F(w) = d(x) and
+is c(P(x)). From c(P(x)) the rules give the next c visit only if
+F(x) = c(y) and F(y) = c(z). It is c(P(P(z))), which replaces x
+by P(z) and strictly decreases M. This settles the right end.
+Induction on the unprocessed right half then covers A, C and D,
+and B goes to C or D in one step.
+
+Build with `cd lean && lake build Narrow2Batch`. The decider and
+its correctness theorem use only `propext` and `Quot.sound`.
