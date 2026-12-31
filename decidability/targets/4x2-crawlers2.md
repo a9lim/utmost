@@ -254,3 +254,64 @@ word gives all starts. `lake build CrawlersBatch` checked the proof and
 executable with only `propext` and `Quot.sound`. All 6,152 starts through
 seven cells agreed with a 1,500-step simulation. 2,344 halted, the
 longest in 49 steps.
+
+## T27 by two return languages
+
+`1LB---_1RC1LD_0RD0RC_1LA0LB`, code 4125728319. Write both words
+nearest cell first. F(w) starts in B on the first bit of w. Returns
+C(x) and D(x) read the next right bit in C with x to the left, or
+in D with 0x to the left. A pending U puts 01 to the right, V puts
+111 there and L is the right word 11 followed by blanks.
+
+```
+F(0w)   = C(1w)          U C(x) = D(1x)     V C(x) = C(000x)
+F(11w)  = U F(w)         U D(x) = V F(x)    V D(x) = D(111x)
+F(100w) = V F(w)         F(101w) halts
+```
+
+On an empty right word D(x) starts F(x) with L pending. With L
+pending, C(x) reaches D(00x) on a blank right word and D(x) starts
+F(11x), again with L pending. Three exact drift identities suffice
+for the stop test. At a blank right end D(00x) becomes D(0010x)
+in 6 steps and D(111000x) becomes D(1110001x) in 21. At the left
+end F(1111111101) repeats with one extra V in 77 steps.
+
+Induct on the unexamined suffix e. A request to read e can have
+nothing, 1 or 10 buffered. For a nonempty e those three requests
+reduce to the induction hypothesis after consuming a bit. At the
+actual end calculate the effect of implicit blanks. Use the same
+two languages throughout, beginning with C(1e). Here x is arbitrary,
+A is the prefix 1000000, B is eight ones followed by four zeros,
+P is 1000 and H is 11000.
+
+```
+K = H* (1e | 11e | 111e | 000x | P x)
+C = 1e | 0001e | 000000 K
+D = (111)* (11e | 10001e | A K | 1111111101e | B K)
+```
+
+V preserves the languages immediately. For U the only work is on a
+D return, when F scans the word again. Extra pairs of leading ones
+each leave a U pending. The crucial case F(B x) reduces to T(x),
+which is F(x) with UVUUV pending, innermost move last. T(H x)
+reduces to T(x) with an extra UV outside. T on K ends the computation,
+requests e or gives D on one of the following words.
+
+```
+A 000x       B 000x       111 A H^n P x
+```
+
+[`Orbit.lean`](../../lean/Decidability/M4N2/Crawlers/T27/Orbit.lean)
+enlarges these families just enough to close them under U. They
+are all solved with L pending. In particular at the right end
+D(B H^(n+2) P x) with L pending reaches D(B H^n P y) with L
+pending, where y = 11000010001x. The length of the tape can grow
+even as this counter falls. The cases n = 0 and 1 reduce to the
+other families. The same F calculation therefore proves both the
+U rule and the right-end restart. Induction on the initial right
+word now covers every start.
+
+`lake build CrawlersBatch` checked the executable and proof using
+only `propext` and `Quot.sound`. All 6,152 starts through seven cells
+agreed with a 1,500-step simulation. 2,014 halted, the longest in
+169 steps.

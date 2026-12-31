@@ -1,6 +1,7 @@
 import Decidability.M4N2.Crawlers.T18
 import Decidability.M4N2.Crawlers.T1.Decided
 import Decidability.M4N2.Crawlers.T5.Decided
+import Decidability.M4N2.Crawlers.T27.Decided
 
 /-!
 # Crawlers of (4, 2)
@@ -13,6 +14,8 @@ import Decidability.M4N2.Crawlers.T5.Decided
   through either of two prefixes. Every word starting with 0 halts or reduces to a shorter word.
 - T5, `---0LB_1RC1RD_0RC1RB_1LA0LD`. Four scans terminate by a weighted automaton.
   A height on its 49 states bounds returns at the left end.
+- T27, `1LB---_1RC1LD_0RD0RC_1LA0LB`. A left scan preserves two return languages.
+  At the right end a repeated visit removes two copies of 11000.
 
 See `decidability/targets/4x2-t18.md` and `decidability/targets/4x2-crawlers2.md`.
 The theorems are listed in `decidability/data/4x2-crawlers-proved.tsv`.
@@ -23,3 +26,5 @@ The theorems are listed in `decidability/data/4x2-crawlers-proved.tsv`.
 #print axioms Decidability.M4N2.Crawlers.T1.decided
 #print axioms Decidability.M4N2.Crawlers.T5.decider
 #print axioms Decidability.M4N2.Crawlers.T5.decided
+#print axioms Decidability.M4N2.Crawlers.T27.decider
+#print axioms Decidability.M4N2.Crawlers.T27.decided
