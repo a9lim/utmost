@@ -123,7 +123,7 @@ On #34 the 9 left (`UTMOST_RANK_DUMP`) are a loop through `B:10[0]11`, `C:1[1]11
 hundred steps, so nothing is missing from the closed set. Exempting `B:[0].*` alone or
 `D:.*[0]` alone with that pair leaves 8; on #23 62.
 
-### 4. #27 `0LB---_1LC1RD_1LA0RD_1RB0RC`: block building [read, ran]
+### 4. #27 `0LB---_1LC1RD_1LA0RD_1RB0RC`: block building [decided in §25]
 
 `A`: 0 → 0LB, 1 halts. `B`: 0 → 1LC, 1 → 1RD. `C`: 0 → 1LA, 1 → 0RD. `D`: 0 → 1RB,
 1 → 0RC. Frontier `C:.*0[0]`. From the frontier `C`, `A`, `B` walk left over the 0-run next to
@@ -794,3 +794,76 @@ The fifth zigzag, `0LA0RB_1RA0LC_1LD---_1LB0LD`, is decided for all
 states and finite tapes. See [`4x2-zigzag5.md`](4x2-zigzag5.md) §4
 for the scan rules, cost and proof, and
 [`Narrow/N31/`](../../lean/Decidability/M4N2/Narrow/N31/) for the Lean modules.
+
+## 25. #27, odd runs and five restarts [lean]
+
+`0LB---_1LC1RD_1LA0RD_1RB0RC` (code 837,678,883) is decided for
+every state and finite tape by `Decidability.M4N2.Narrow.N27.decided`.
+The proof is in [`Narrow/N27/`](../../lean/Decidability/M4N2/Narrow/N27/).
+It replaces the frontier analysis in §4 by a leftward scan.
+
+**Scan.** Read the left word nearest first, including the head. Let
+F(w) be C on `00w` until it settles (halts or enters the blank
+left walker in A, B or C) or crosses to the first cell to the right.
+Write d(x) for a return in D with x on the left and c(x) for a
+return in C with `0x` on the left. With a 1 waiting, a further
+step gives the operation J, taking d(x) to c(x), c(x) to d(00x)
+and stop to stop.
+
+| w | F(w) |
+|---|---|
+| empty, 0, 00, 01, 001v | stop |
+| 1v | d(111v) |
+| 010v | J F(00v) |
+| 011v | J² F(0v) |
+| 000v with F(v) = stop | stop |
+| 000v with F(v) = c(x) | d(1100x) |
+| 000v with F(v) = d(x) | J F(x) |
+
+In the last three rows, crossing the first three zeros writes
+`101` on the right. A d(x) return over the first 1 sets up
+the scan on `00x`, leaving one 1 waiting. In a d(x) return from v
+the length of x is `|v|+2`, in a c(x) return it is `|v|+1`. Thus
+all recursive calls are shorter. The rules are realized in
+`Scan.sound` and totality is `scans`.
+
+**Right frontier.** With the right half empty, c(x) restarts F on x.
+A d(x) return takes four more steps to C on a fresh blank with
+`00x` on the left. Counting the fresh blank, the restart input is
+`0x`. Compare this restart with the previous input by counting
+odd-length runs of either bit after discarding all leading zeros.
+Both normalized results x have an even number of leading zeros.
+Prepending 00 keeps the cost, and prepending 11 adds the parity
+of the leading zeros. These facts give `Scan.cert` by induction.
+The count never increases and the equal-cost rules are exactly
+
+```
+1v   → d(111v)
+011v → c(00x)      if 0v → c(x)
+000v → c(11x)      if  v → d(x)
+000v → d(1100x)    if  v → c(x).
+```
+
+For example, in the nested rule, equality forces both calls to
+preserve the count. The first is a d exit and hence x begins in 11.
+So F(x) just prepends 11, and J changes d to c. Conversely
+`Clean.realize` proves that every derivation here is an actual
+scan at equal cost.
+
+The rules force an odd number of leading zeros on inputs exiting
+in C and an even number on inputs exiting in D. After C, the next
+equal-cost exit must therefore be D. After D, the restart begins
+`011`, forcing the second rule. Its restart begins `00` and has an
+even number of leading zeros, forcing the fourth rule. That gives
+`01100…`, then `0011…`, where the rules end. The upper bound
+of five (C D C D C) is attained on nine zeros followed by a 1
+(`sharp`). Six times the run count plus the remaining allowance
+of equal-cost moves decreases strictly.
+
+Induction on the unexamined right word now handles arbitrary starts.
+In particular B on 0 launches C with a 1 waiting, so one further
+step after a return consumes that cell. `lake build Narrow2Batch`
+checks the executable and proof with only `propext` and `Quot.sound`.
+On all 6,152 choices of state, head and words of lengths 1 to 7, the
+decider agreed with direct simulation for 800 steps (2,693 halts,
+longest halt 240 steps).
