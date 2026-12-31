@@ -202,3 +202,55 @@ Checked by `lake build CrawlersBatch`, modules in
 and theorem use only `propext` and `Quot.sound`. On all 6,152 starts
 through seven cells the decider agreed with 1,500-step simulation.
 5,074 halted, the longest in 271 steps.
+
+## T5 by four rightward scans
+
+**Decided in Lean.** On `---0LB_1RC1RD_0RC1RB_1LA0LD` two escapes
+are enough. C on a blank right half runs to the right forever. B on
+1 with 101 on its left, nearest cell first, and blanks on the right
+comes back after nine steps with 1011 in place of 101.
+
+F scans the right word in B. Its returns are B with 01x waiting on
+the right, written b(x), and D with 00x waiting, written d(x).
+G starts in C with a 0 on the left. T starts in B with 10 on the
+left. Both return with a bit tag and a word x. Tag 0 means A
+with 10x waiting and tag 1 means B with 01x waiting. The tag is
+exactly the bit prepended to x on crossing one more left-hand 1 in
+these states. The auxiliary scan A starts at B on 1 with 101 on the
+left and w on the right. It returns b(x), abbreviated to x below.
+
+```
+F(1)    = b(ε)               A(1w) = 000w
+F(10w)  = b(w)               A(0w) = 1 A(w)
+F(11w)  = d(w)
+F(01w)  = b(11x) if F(w) = b(x), d(00x) if F(w) = d(x)
+F(00w)  = b(ix)  if G(w) = (i,x)
+
+T(w)    = (0,00x) if F(w) = d(x), (1,A(x)) if F(w) = b(x)
+G(1w)   = T(w)
+G(0w)   = (1,iy)  if G(w) = (1,x) and T(x) = (i,y)
+```
+
+A missing return means a halt or one of the escapes. To find the
+certificate, first use the first two bits, distinguishing shorter
+words, to bound the change in weight for each scan and return tag.
+Charge each scan the weight of the input plus a bonus for the
+scan and input color. Each recursive call must be strictly cheaper,
+including the calls of A and T on a previous result. These are linear
+constraints once the possible input and output colors have been
+closed under the rules.
+
+At the left end a B return with 01w waiting launches T(w). A return
+(i,x) then gives the same problem on ix. Tracking eleven initial bits
+with blank padding makes this return graph acyclic. Removing unnecessary
+prefix tests, merging states while retaining acyclicity and combining
+with the first two bits gives 49 states. Their heights are at most
+eight. The two decreases handle different recursions, so one scan can
+still increase the length of the right word.
+
+[`Crawlers/T5/Check.lean`](../../lean/Decidability/M4N2/Crawlers/T5/Check.lean)
+checks both arguments in the kernel. Induction on the remaining left
+word gives all starts. `lake build CrawlersBatch` checked the proof and
+executable with only `propext` and `Quot.sound`. All 6,152 starts through
+seven cells agreed with a 1,500-step simulation. 2,344 halted, the
+longest in 49 steps.

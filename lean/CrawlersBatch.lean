@@ -1,5 +1,6 @@
 import Decidability.M4N2.Crawlers.T18
 import Decidability.M4N2.Crawlers.T1.Decided
+import Decidability.M4N2.Crawlers.T5.Decided
 
 /-!
 # Crawlers of (4, 2)
@@ -10,6 +11,8 @@ import Decidability.M4N2.Crawlers.T1.Decided
   on it bounds every halting run to three cells more than its start.
 - T1, `---0LB_1LC1RD_1LA1LD_1RB0RB`. At the right end a pair of passes advances the suffix
   through either of two prefixes. Every word starting with 0 halts or reduces to a shorter word.
+- T5, `---0LB_1RC1RD_0RC1RB_1LA0LD`. Four scans terminate by a weighted automaton.
+  A height on its 49 states bounds returns at the left end.
 
 See `decidability/targets/4x2-t18.md` and `decidability/targets/4x2-crawlers2.md`.
 The theorems are listed in `decidability/data/4x2-crawlers-proved.tsv`.
@@ -18,3 +21,5 @@ The theorems are listed in `decidability/data/4x2-crawlers-proved.tsv`.
 #print axioms Decidability.M4N2.Crawlers.T18.decided
 #print axioms Decidability.M4N2.Crawlers.T1.decider
 #print axioms Decidability.M4N2.Crawlers.T1.decided
+#print axioms Decidability.M4N2.Crawlers.T5.decider
+#print axioms Decidability.M4N2.Crawlers.T5.decided
