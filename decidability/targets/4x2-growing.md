@@ -1470,3 +1470,87 @@ empty, with `000` followed by `expand witness` on the right
 (138 cells including the three zeros). Direct simulation matches
 the initial visit and all 25 restarts cell for cell, then halts
 at step 202,662 including the halting transition.
+
+## 36. #38, pairs of returns on three digits
+
+[proved in Lean, reduction] `---1LB_1RC0LD_0RB0LD_1LA0LB`,
+code 263038418. The remaining question is termination of one
+iteration. No bound on the number of returns is assumed.
+
+**One return.** [BDScan](../../lean/Decidability/M4N2/BDScan)
+handles #38 and #19 together. Start B on 0, with right word w,
+and follow the scan until it moves left across that cell in B or D.
+On #38 the rules for the return R are
+
+```
+R(1w)  = B 00w
+R(01w) = B 110w
+R(00w) = B 11x     if R(w) = D x
+       = flip(q) 0y if R(w) = B x and R(x) = q y.
+```
+
+Every return adds one cell, so the nested call on x is smaller
+than the call on 00w. An empty word or a lone zero reaches the
+infinite rightward scan. At a blank left edge D halts via A.
+B restarts, except that we can stop on `00110001w`. In 27 steps
+this returns to B at the blank left edge with `001100010w`.
+Away from the blank edge a return consumes a left cell.
+These arguments cover all states and all finite tapes.
+
+**Two returns.** [Pair.lean](../../lean/Decidability/M4N2/Narrow/N38/Pair.lean)
+encodes R(00w) by three outcomes W(w). These correspondences go
+both ways.
+
+| W(w) | R(00w) |
+| --- | --- |
+| go z | D 0z |
+| high z | B 110z |
+| low z | B 00z |
+
+In particular, W(w) = go z iff R(w) = B y and R(y) = B z for
+some y. [Wall.lean](../../lean/Decidability/M4N2/Narrow/N38/Wall.lean)
+proves that pairing preserves accessibility even if the drift
+prefix first occurs halfway through a pair.
+
+**Three digits.** [Clean.lean](../../lean/Decidability/M4N2/Narrow/N38/Clean.lean)
+counts overlapping occurrences of 111. W never increases the count.
+If it stays equal, cutting before the first triple commutes with
+W. Induct on the count and then on accessibility of the cut word.
+After appending one blank, a word with no triples is a sequence of
+the digits 0, 1, 2 denoting 0, 10, 110. Appending that blank commutes
+with every successful W and cannot introduce the drift prefix.
+
+[Digits.lean](../../lean/Decidability/M4N2/Narrow/N38/Digits.lean)
+proves both directions of the digit rules. In the following display
+A = 00, B = 2 and D = 001 are strings of **digits**. Raising the
+first digit by one applies K to the result.
+
+```
+K(go z)   = low z
+K(high z) = go Bz
+K(low z)  = go Az
+
+E(01w) = go D0w
+E(02w) = go D1w
+E(1w)  = K(E(0w))
+E(2w)  = K(E(1w))
+E(00w) = high z    if E(w) = go z
+       = go Dz     if E(w) = high z
+       = K(E(z))   if E(w) = low z.
+```
+
+Only go z continues, replacing the whole word by z. Stop before a
+step on a word whose bit encoding starts with `00110001`. This
+includes both digit prefixes `002001` and `002002`.
+[Exact.lean](../../lean/Decidability/M4N2/Narrow/N38/Exact.lean)
+reduces the open goal to `DigitTermination` on (A|B)* D followed
+by an arbitrary digit word. Every step on digits lifts to a pair
+of real returns.
+
+**A lower bound.** [Example.lean](../../lean/Decidability/M4N2/Narrow/N38/Example.lean)
+certifies 12 paired returns from `02122012011`, including 11
+from a normal word, then a D return. The corresponding 23-bit
+word `01101011011001011001010` to the right of B on a blank
+with empty left tape halts on step 1,505. The kernel checks the
+return derivation and the time independently. Build with
+`cd lean && lake build Narrow2Batch`.

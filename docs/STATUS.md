@@ -232,7 +232,7 @@ from checked-in certificates. The decider theorems use `propext` and
 | `HeavyBatch` | 7 | #44, #40 and #18 by wall lemmas and `Utmost/HeavyReturn.lean`, #7 by a weighted scan over three letters, #29 by counting adjacent 11s and bounding restarts, #62 by two repeated blocks, #63 by a stack of pending passes over three letters | [`4x2-steppot.md`](../decidability/targets/4x2-steppot.md), [`4x2-heavy-counter.md`](../decidability/targets/4x2-heavy-counter.md) |
 | `Bouncers2Batch` | 1 | The sibling: a bounce as a two-outcome recursion, and a measure from two lemmas on it | [`4x2-bouncers4.md`](../decidability/targets/4x2-bouncers4.md) |
 | `FewBatch` | 3 | #9 by a binary potential, #4 by clearing one 1 per visit, #1 by counting zeros and leading ones in left scans | [`4x2-few.md`](../decidability/targets/4x2-few.md) |
-| `Narrow2Batch` | 18 | #37 by base-3 arithmetic, #34, #28 and #23 by nested scans and descents on words, #30 by the first even gap, #26 by binary descent and a bound on restarts, #65 by stripping blocks and recognizing gliders, #31 by a 12-state cost, #27 by counting odd runs, #54 by removing repeated 10000 blocks, #56 by twelve pass contexts, #55 by a weight on arbitrary contexts, #57 by a fixed point at 84 passes, #48 and #49 by stripping a growing gap, #50 by reading 011 as a block, #53 by a 564-prefix cover, #36 by a six-state scan weight. #43 reduced to jumps on digits | [`4x2-growing.md`](../decidability/targets/4x2-growing.md) |
+| `Narrow2Batch` | 18 | #37 by base-3 arithmetic, #34, #28 and #23 by nested scans and descents on words, #30 by the first even gap, #26 by binary descent and a bound on restarts, #65 by stripping blocks and recognizing gliders, #31 by a 12-state cost, #27 by counting odd runs, #54 by removing repeated 10000 blocks, #56 by twelve pass contexts, #55 by a weight on arbitrary contexts, #57 by a fixed point at 84 passes, #48 and #49 by stripping a growing gap, #50 by reading 011 as a block, #53 by a 564-prefix cover, #36 by a six-state scan weight. #43 reduced to jumps on digits and #38 to paired returns on three digits | [`4x2-growing.md`](../decidability/targets/4x2-growing.md) |
 | `BouncersBatch` | 5 | Bouncers that eat garbage: an exempt rank, then by hand the bounce map in zero counts and a measure with the inert units stripped | [`4x2-bouncers2.md`](../decidability/targets/4x2-bouncers2.md), [`4x2-bouncers3.md`](../decidability/targets/4x2-bouncers3.md) |
 | `H6sBatch` | 1 | H6's sibling: an exempt rank, then by hand an inert prefix and a finite table of callee classes | [`4x2-h6s.md`](../decidability/targets/4x2-h6s.md) |
 | `SeasBatch` | 4 | S1, S2, S3 and S4, marks in a sea of one symbol: a rank with a frontier exempt, and by hand the bounce map with an induction (on the marks left for S1, on the length to the last 1 for S4, on junk and defects for S2, on the wall word for S3) | [`4x2-seas.md`](../decidability/targets/4x2-seas.md) |
@@ -471,6 +471,9 @@ By group (`4x2-holes-groups.tsv`) they are N 1, AT 21, A 0 and T 2.
     digits in §35. Every jump replaces a prefix p1 by q00 and adds
     exactly one unit of weight. A 95-digit word admits 25 jumps.
     Termination of this iteration remains open.
+    #38 `---1LB_1RC0LD_0RB0LD_1LA0LB` is reduced to paired returns
+    on three digits in §36. A 23-bit word makes 24 returns and
+    halts in 1,505 steps. The general iteration is still open.
   - Token side automata, which closed the three defect movers, rank no
     other open hole (176 tries over all of them, `4x2-tokens-survey.tsv`).
     The nearest misses are H6 before its hand proof (15–17 left) and

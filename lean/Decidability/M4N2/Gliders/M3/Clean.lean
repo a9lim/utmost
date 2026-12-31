@@ -1,3 +1,4 @@
+import Decidability.M4N2.Triples
 import Decidability.M4N2.Gliders.M3.Reduction
 
 /-!
@@ -12,49 +13,7 @@ namespace Decidability.M4N2.Gliders.M3
 
 open Utmost Tag
 
-def triple : Word → Bool
-  | 1 :: 1 :: 1 :: _ => true
-  | _ => false
-
-def bad : Word → Nat
-  | [] => 0
-  | i :: x => bad x + (triple (i :: x)).toNat
-
-def cut : Word → Word
-  | [] => []
-  | i :: x => if triple (i :: x) then [] else i :: cut x
-
-theorem suffix (x) : ∃ t, cut x ++ t = x := by
-  induction x with
-  | nil => exact ⟨[],rfl⟩
-  | cons i x ih =>
-    obtain ⟨t,h⟩ := ih
-    rw [cut]
-    split
-    · exact ⟨_,rfl⟩
-    exact ⟨t,congrArg (i :: ·) h⟩
-
-theorem clean (x) : bad (cut x) = 0 := by
-  induction x with
-  | nil => rfl
-  | cons i x ih =>
-    rw [cut]
-    cases h : triple (i :: x) with
-    | true => rfl
-    | false =>
-      have g : triple (i :: cut x) = false := by
-        obtain ⟨t,ht⟩ := suffix x
-        rw [← ht] at h
-        unfold triple
-        split
-        · rename_i he
-          change triple ((i :: cut x) ++ t) = false at h
-          rw [he] at h
-          contradiction
-        · rfl
-      change bad (i :: cut x) = 0
-      rw [bad, ih, g]
-      rfl
+export Decidability.M4N2.Triples (triple bad cut suffix clean)
 
 theorem noGlide {x} (h : glide x = false) : glide (cut x) = false := by
   obtain ⟨t,ht⟩ := suffix x

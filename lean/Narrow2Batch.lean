@@ -6,6 +6,7 @@ import Decidability.M4N2.Narrow.N31.Decided
 import Decidability.M4N2.Narrow.N34Decided
 import Decidability.M4N2.Narrow.N36.Decided
 import Decidability.M4N2.Narrow.N37
+import Decidability.M4N2.Narrow.N38.Example
 import Decidability.M4N2.Narrow.N43.Exact
 import Decidability.M4N2.Narrow.N43.Witness
 import Decidability.M4N2.Narrow.N48.Decided
@@ -32,6 +33,8 @@ returns preserve the number of odd runs. `N30.Decided` uses the first even gap
 and a separate induction for odd gaps. `N31.Decided` uses a weighted automaton on
 alternating stretches. `N36.Decided` uses one six-state weight both for nested
 scans and, with a final bonus, for pairs of returns.
+`N38.Example` gives a reduction to pairs of returns on three digits
+and a witness with 24 returns. The paired iteration is open.
 `N43.Exact` reduces the remaining iteration to jumps on digits.
 `N43.Witness` certifies 25 consecutive jumps. This case is still open.
 `N48.Decided` and `N49.Decided` share a proof by stripping
@@ -134,3 +137,19 @@ with arbitrarily many repeated blocks. The modules are in the repository, under
 #print axioms Decidability.M4N2.Narrow.N43.shorter
 #print axioms Decidability.M4N2.Narrow.N43.wall_step
 #print axioms Decidability.M4N2.Narrow.N43.twentyFive
+
+#print axioms Decidability.M4N2.BDScan.period
+#print axioms Decidability.M4N2.BDScan.perpetual_sound
+#print axioms Decidability.M4N2.BDScan.total
+#print axioms Decidability.M4N2.BDScan.decided19
+#print axioms Decidability.M4N2.BDScan.decided38
+#print axioms Decidability.M4N2.Narrow.N38.paired
+#print axioms Decidability.M4N2.Narrow.N38.project
+#print axioms Decidability.M4N2.Narrow.N38.step_sound
+#print axioms Decidability.M4N2.Narrow.N38.remaining_iff
+#print axioms Decidability.M4N2.Narrow.N38.deciderOfDigits
+#print axioms Decidability.M4N2.Narrow.N38.decided_of_digits
+#print axioms Decidability.M4N2.Narrow.N38.twentyFour
+#print axioms Decidability.M4N2.Narrow.N38.twelve
+#print axioms Decidability.M4N2.Narrow.N38.eleven_normal
+#print axioms Decidability.M4N2.Narrow.N38.time
