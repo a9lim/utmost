@@ -192,7 +192,7 @@ finite tape. It rests on `propext` and `Quot.sound`.
     [`4x2-enumeration.md`](../decidability/targets/4x2-enumeration.md)).
   - `M4N2Class` states the class theorem outright once no hole is left.
 
-### Holes closed since the last fold-in: 256 of 282
+### Holes closed since the last fold-in: 257 of 282
 
 Each batch is checked by `lake build <Batch>`. Some proofs are stored as
 Lean files and others are emitted into the gitignored `lean/Generated/`
@@ -222,7 +222,7 @@ from checked-in certificates. The decider theorems use `propext` and
 | `NestedBatch` | 3 | Nested binary counters: an exempt rank, then the frontier visits as a shift rule or a word recursion that terminates (AT2 by sound abstractions of word endings checked in the kernel) | [`4x2-nested-counter.md`](../decidability/targets/4x2-nested-counter.md) |
 | `CrawlersBatch` | 5 | T18 by a span bound on halting runs, T1 by removing prefixes, T5 by a weighted automaton and a height on returns, T27 by two return languages, T8 by three leftward scans | [T18](../decidability/targets/4x2-t18.md), [T1, T5 and T27](../decidability/targets/4x2-crawlers2.md#t1-by-pairs-of-passes) |
 | `Counters4Batch` | 1 | T15, a binary counter, by an ordinary 22-level rank over a hand closed set with nothing exempt; a three-cell left window and LP counter features | [`4x2-counters4.md`](../decidability/targets/4x2-counters4.md) |
-| `Counters3Batch` | 1 | A binary counter that pairs its digits: an ordinary rank over a hand closed set and run-length sides | [`4x2-counters4.md`](../decidability/targets/4x2-counters4.md) |
+| `Counters3Batch` | 2 | T21 by an ordinary rank over a hand closed set and run-length sides. T10 by a carry through all low digits and a three-bit tie break | [`4x2-counters4.md`](../decidability/targets/4x2-counters4.md) |
 | `Few6Batch` | 1 | #17 by a nine-state cost on nested scans and parity at the left end | [`4x2-few6.md`](../decidability/targets/4x2-few6.md) |
 | `Few2Batch` | 2 | #16 by counting even gaps and bounding nested scans, #15 by counting retries and tracing successive returns | [`4x2-few2.md`](../decidability/targets/4x2-few2.md) |
 | `GlidersBatch` | 3 | T9 by an 89-state weight and a 41-step cycle, T11 and T12 by a shared return transducer. T20, T19 and #14 reduced to a word recursion (`Scan.Remaining`), also T20 and T19 to macro steps. T24 reduced to returns on digits 0 and 10 | [`4x2-gliders2.md`](../decidability/targets/4x2-gliders2.md) |
@@ -238,19 +238,19 @@ from checked-in certificates. The decider theorems use `propext` and
 | `SeasBatch` | 4 | S1, S2, S3 and S4, marks in a sea of one symbol: a rank with a frontier exempt, and by hand the bounce map with an induction (on the marks left for S1, on the length to the last 1 for S4, on junk and defects for S2, on the wall word for S3) | [`4x2-seas.md`](../decidability/targets/4x2-seas.md) |
 | `BinCounterBatch` | 1 | The N binary counter: a rank with blanks exempt, then by hand a glider cycle and an abstract machine on five parts whose lex measure falls each step | [`4x2-bincounter.md`](../decidability/targets/4x2-bincounter.md) |
 
-The 283 batch rows cover 256 distinct holes. These include the three
+The 284 batch rows cover 257 distinct holes. These include the three
 ranks originally found on jobe, now reproduced in `RefineBatch`. The
 fold-in into the large enumeration on jobe remains pending.
 
-### The 26 left (`data/4x2-holes-left.tsv`)
+### The 25 left (`data/4x2-holes-left.tsv`)
 
-By group (`4x2-holes-groups.tsv`) they are N 1, AT 21, A 2 and T 2.
+By group (`4x2-holes-groups.tsv`) they are N 1, AT 21, A 1 and T 2.
 
 - **Only the frontier** ([`4x2-aside2.md`](../decidability/targets/4x2-aside2.md),
   [`4x2-flat.md`](../decidability/targets/4x2-flat.md)).
   - On 17 holes, a rank goes through over a closed set once the
     configurations at one or both ends of the tape are exempt
-    (`machineDecidedBy_of_rank_exempt`). That is 16 of the 23 A and AT
+    (`machineDecidedBy_of_rank_exempt`). That is 16 of the 22 A and AT
     holes and 1 of the 3 N and T holes. Per machine: `4x2-aside-exempt.tsv`,
     `4x2-nt-exempt.tsv` and
     `4x2-noclosed-exempt.tsv`, with four changes from the triage, glider and
@@ -846,7 +846,7 @@ By group (`4x2-holes-groups.tsv`) they are N 1, AT 21, A 2 and T 2.
   cells pushed onto a tail into plain counts have pumping cycles, so no
   measure of any shape exists on them; the macro lane is keeping that
   context.
-- **The 9 outside that group, by family**
+- **The 8 outside that group, by family**
   ([`4x2-triage.md`](../decidability/targets/4x2-triage.md), read by hand,
   most promising first). Every one is a translated cycler, glider, bouncer
   or binary counter as far as the traces reach.
@@ -921,39 +921,14 @@ By group (`4x2-holes-groups.tsv`) they are N 1, AT 21, A 2 and T 2.
      last break and of the segments beyond it; on the right `2^m − 1` by
      run kind), over sides with a three-cell left window, without which
      one 18-step halting run shares classes with a counter. T10
-     `0LA1LB_0RC1RB_1LA0RD_0RB---` is open: a lone 1 among its digits is
-     carried two cells up each round trip, clearing what it passes, and
-     the counter features don't see it. The counters6 lane found a simpler
-     reading (`4x2-counters4.md`, counters6 §1–6): the highest cell an
-     excursion changes always goes 0 → 1 (it is entered from the left and
-     left only by `C0 → 1LA`), so the tape right of the wall, read as one
-     binary number, strictly grows. Its complement as a level, over
-     (seen, nearby cells) sides, makes all but three class transitions
-     strict (12 sweep levels and one LP level); the three are sweeps past
-     the last 1. A frontier potential `F` (per zone, units above it plus
-     its digit) never rose at wall moments over 66,000 sampled pairs and
-     fell at every such sweep, but rises in 305 of 63,000 single steps,
-     chiefly when writing a new top raises every zone at once. A Descent
-     variant that takes a weighted level, weak at every step and strict
-     between any two frontier visits, would fit what holds. The counters7
-     lane (same file) read T10 as macro steps (`A` walks left to the
-     nearest 1; `B` then skips `1`, clears the middle of `010`, sets the
-     second cell of `00`, halts on `011`), showed walls are permanent,
-     and pinned the three transitions to one crossing: a pass clearing
-     its top 1 as the middle of a `010`. So `hE` is that a run outside
-     the closed set makes that crossing finitely often (at most 2 in
-     every sample). `F` dips and recovers inside the crossing's period,
-     and no bounded count for `Descent.lean` exists over the side
-     automata tried (the exempt transitions sit in one strongly connected
-     block), so what's left is the period lemma by hand or a level that
-     knows mid-pass where the new top lands. The counters8 lane gave an
-     exact gap model (a two-phase walk over the 1s) and counted crossings
-     outside the closed set exhaustively: at most 2 over 50.3M starts in
-     `[0, 23)`, and at most 2 more after any E-configuration (15.7M
-     shapes); a climber crossing followed by a wall-started one is the
-     only way to get the second. So a fixed-level certificate works if
-     "at most two more" is a theorem, which it isn't yet; otherwise hE
-     needs a `T13`-sized hand proof.
+     `0LA1LB_0RC1RB_1LA0RD_0RB---` is decided in `Counters3Batch`
+     by a scan with one zero on the left. A carry through any
+     positive number of low digits reduces the problem to the
+     remaining right word. Its length and first three bits give
+     a descent outside two infinite counter families
+     ([proof](../decidability/targets/4x2-counters4.md#t10-by-a-carry-through-the-low-digits-lean-decided)).
+     The three-crossing start from counters8 §4 reaches a moving
+     isolated 1 after 5,724 steps.
   5. Seven crawlers whose leftovers sit at one right-end word (T1, T4, T5,
      T8, T17, T18, T27) ([`4x2-crawlers.md`](../decidability/targets/4x2-crawlers.md)).
      All are bouncers whose passes crawl, rewriting the tape between a

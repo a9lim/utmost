@@ -770,3 +770,79 @@ Scripts: `gaps.py` (the gap model), `gcross.py` (crossings by kind, stopping at 
 `gtrace.py` (gap words of one run), `fresh.py`/`freshgaps.py`/`seqs.py` (fresh
 configurations), `ctype.py`/`ctype2.py` (TM-level crossing kinds), `vtype.py`/`structs.py`
 (virtual types above the floor).
+
+## T10 by a carry through the low digits [Lean decided]
+
+T10 `0LA1LB_0RC1RB_1LA0RD_0RB---` (code 662869287) is decided
+in [Counters/T10](../../lean/Decidability/M4N2/Counters/T10/Decided.lean)
+for all states and finite tapes. The proof bypasses the proposed bound
+on the number of crossings in counters8.
+
+### A scan with one zero on the left
+
+Both tape halves are nearest first. Write H(w) for B with right
+word w and left half 0l, for arbitrary l. Record a return x when
+A reaches l with 00x on its right. The
+[return rules](../../lean/Decidability/M4N2/Counters/T10/Scan.lean)
+are single recursive calls.
+
+```
+Q([]) = Q(0) = 1           Q(00w)  = 1w
+Q(01) = 0001               Q(010w) = 000 Q(w)
+Q(101) = 00101             Q(100w) = 00 Q(1w)
+                           Q(1010w) = 0010 Q(w)
+```
+
+For example H(1010w) goes in four steps to H(w) with 0010l as
+the new context. When that scan returns x, the next twelve steps
+give A on l with 000010x on its right. For H(100w) the 1 moves
+two cells right in eight steps. At the end of the word it keeps
+moving forever. The other cases are a halt or a move through 11
+into a new wall with a shorter right word.
+
+### A wall and its low digits
+
+W(w) is B just to the right of two ones, reading w. Set
+P(k,w) = W((000)^k w). At a wall, 00w becomes 01w, and 010w
+becomes 0000x if Q(w) returns x. Thus a full carry through the
+lowest zero digit replaces w by 0x and restores that digit to
+000. The [carry lemma](../../lean/Decidability/M4N2/Counters/T10/Carry.lean)
+extends this to any positive number of digits by induction,
+using the two calls on 000w and 010w. Even if Q(w) has no
+return, a carry reaches H(w).
+
+Two infinite families follow. P(k,01) reaches P(k+1,01) for
+every k, and P(k,101) reaches P(k+1,101) for positive k.
+W(101) skips a 1 into W(01). The decider recognizes these
+families, the moving isolated 1 and A running off the left.
+
+### Descent on the remaining word
+
+Prove that P(k,w) settles simultaneously for all k and all
+left contexts. [Induct](../../lean/Decidability/M4N2/Counters/T10/Wall.lean)
+on |w|, breaking ties by the prefix in the order 00, 01, 100,
+101. From the scan rules |Q(w)| ≤ |w|+2, and equality requires
+a leading 0 in the result.
+
+- Absorb 000 into k. The cases 001 and 011 lead to a halt.
+- For 010w, absorb the new 000 and continue on 0Q(w). A length
+  tie gives 00 in place of 01.
+- A leading 1 can be skipped at k = 0. For positive k the
+  carry on 1w, if successful, produces 0Q(1w). This begins
+  with 000. Absorb those three cells. From 100v the new
+  remainder Q(1v) begins with 00. From 1010v it is 10Q(v)
+  and begins with 100 in a tie. The only other returning case
+  is the 101 counter.
+
+Before the first wall, A consumes a 0 or restarts B just before
+a 1. In the latter case 11 enters a wall and 01 either halts
+or launches H with the original pair cleared. On return A
+passes the cleared cells. This gives induction on the original
+left word, and B, C and D follow directly.
+
+`lake build Counters3Batch` checked the executable and proof using
+only `propext` and `Quot.sound`. All 6,152 starts through seven
+cells agreed with a 1,500-step simulation, with 2,269 halts
+and a longest halt of 100 steps. The three-crossing example
+`D:110001010100000101000000[0]` from counters8 §4 reaches the
+moving isolated 1 in 5,724 steps. W((000)^6 1011) halts in 742.
