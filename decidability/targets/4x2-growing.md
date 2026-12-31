@@ -1069,3 +1069,87 @@ then gives the decision theorem for arbitrary states and tapes.
 `propext` and `Quot.sound`. On all 6,152 choices of state, head and
 words of lengths 1 to 7, the decider agreed with direct simulation
 for 2,500 steps (1,919 halts, longest halt 76 steps).
+
+## 29. #57 decided by a fixed point at 84 passes [Lean]
+
+`0LB---_1LC1RB_0RD0LD_1LA0RB`, code 837505686. The machine
+can make infinitely many trips to the right end. On a blank
+with nothing further right in state B, read the left half
+nearest first. An empty word or a leading 0 leads to repeated
+growth by zeros. On `1w` a successful pass reaches B at the
+next blank with `1G(w)` on its left. **If 84 such passes
+succeed, every subsequent pass succeeds.** The count is sharp.
+
+### Reducing the tape to a transducer
+
+On the first step B writes 1 and moves left to C. Allow any
+right suffix after that 1. In the following rules G starts in
+C on the first 1 of `1w` and includes crossing the waiting 1
+on its return. A missing case means the machine halts or goes
+on forever within the pass. Stops propagate through calls.
+
+```
+G(1w)    = 00w
+G(001w)  = 100 G(w)
+G(000w)  = 1 L(w)
+
+L(0w)    = 1 L(w)
+L(1w)    = 00 P(w)
+
+P(11w)   = 100 G(w)
+P(10w)   = 1 L(w)
+P(001w)  = 0000 G(w)
+P(000w)  = 00 L(w)
+```
+
+Here P runs G twice. The rules for P follow from the first
+symbol returned by G, so the double call is itself a finite
+transduction. At `0001w` the first four tape steps launch the
+first pass on w. Its return launches the second. At `0000w`
+eleven steps take the machine to `000w` with an extra 1 waiting.
+On three zeros with no remaining word this repeats forever.
+The same escape occurs from zero, one or two zeros alone.
+The other failure, `01w`, reaches A reading 1.
+
+`Narrow/N57/Pass.lean` proves that every input has an outcome
+by induction on the word. `Tape.lean` realizes all three
+modes jointly on the tape.
+
+### Checking the cutoff
+
+Let D₀ be all binary words and Dₙ₊₁ the inverse image of Dₙ
+under G, excluding failed passes. Thus Dₙ is the domain of n
+successive passes. Compute each language by composing the
+transducer with a DFA for the previous one and minimizing.
+D₈₄ = D₈₅. A word in D₈₄ therefore has a successful pass to
+another word in D₈₄, and a word outside it settles within 84
+attempts.
+
+The generator `decidability/docket4x2/growing/n57.py` minimizes
+all 86 DFAs together, retaining one initial state per language.
+This gives 2,557 states and 1,680 rows witnessing the inverse
+images. A row pairs an input state and an output state for a
+mode. Each rule follows its input and output labels from these
+two states. The resulting states must agree when the rest is
+copied, or form another checked pair for the next mode. The
+checker also verifies all failing cases, the universal language
+at root 0 and identical roots for 84 and 85. The generator and
+minimizer are outside the trusted proof. `Check.lean` and
+`Invariant.lean` justify the test, with the packed table checked
+by `decide +kernel` in `Data.lean`.
+
+For w = `1111001101111100111111101`, `sharp` proves membership
+in D₈₃ and nonmembership in D₈₄. Direct simulation from B at
+the blank with `1w` to its left halts on step 6,503. Removing
+the final three bits of w gives a nonhalting instance.
+
+### All starts
+
+`Frontier.lean` proves nonhalting for the two kinds of infinite
+growth at B and for the eleven-step escape. `Decided.lean`
+handles an arbitrary right half by induction. At B each 1
+takes one step to the right and each 0 launches a pass across
+that cell. Every other starting state reaches B or halts in
+bounded time. Run `cd lean && lake build Narrow2Batch`.
+The decider, correctness proof and sharpness theorem depend
+only on `propext` and `Quot.sound`.

@@ -8,6 +8,7 @@ import Decidability.M4N2.Narrow.N37
 import Decidability.M4N2.Narrow.N54.Decided
 import Decidability.M4N2.Narrow.N55.Decided
 import Decidability.M4N2.Narrow.N56.Decided
+import Decidability.M4N2.Narrow.N57.Decided
 import Decidability.M4N2.Narrow.N65.Decided
 
 /-!
@@ -25,7 +26,8 @@ and a separate induction for odd gaps. `N31.Decided` uses a weighted automaton o
 alternating stretches. `N54.Decided` strips copies of `10000` and proves the growth law
 of a repeating family. `N55.Decided` bounds a weight on finite compositions of passes.
 `N56.Decided` proves termination of two iterations by induction
-on the input word. `N65.Decided` handles a family of gliders
+on the input word. `N57.Decided` uses stabilization of inverse images
+after 84 passes. `N65.Decided` handles a family of gliders
 with arbitrarily many repeated blocks. The modules are in the repository, under
 `Decidability/M4N2/Narrow/`; their theorems are listed in
 `decidability/data/4x2-narrow2-proved.tsv`.
@@ -67,5 +69,11 @@ with arbitrarily many repeated blocks. The modules are in the repository, under
 #print axioms Decidability.M4N2.Narrow.N56.code_eq
 #print axioms Decidability.M4N2.Narrow.N56.decider
 #print axioms Decidability.M4N2.Narrow.N56.decided
+#print axioms Decidability.M4N2.Narrow.N57.checked
+#print axioms Decidability.M4N2.Narrow.N57.sharp
+#print axioms Decidability.M4N2.Narrow.N57.infinite_step
+#print axioms Decidability.M4N2.Narrow.N57.code_eq
+#print axioms Decidability.M4N2.Narrow.N57.decider
+#print axioms Decidability.M4N2.Narrow.N57.decided
 #print axioms Decidability.M4N2.Narrow.N65.decider
 #print axioms Decidability.M4N2.Narrow.N65.decided
