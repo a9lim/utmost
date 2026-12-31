@@ -16,14 +16,13 @@ Marks: [ran], [hand], [read], [lean], [open], [dead].
 
 ## Where it stands
 
-#16 is decided in `Few2Batch` by a bound on nested scans (§16). Its row is in
-`../data/4x2-few2-proved.tsv`. #15 is reduced in Lean to one frontier,
-`C:[0]100.*` (`lean/Decidability/M4N2/Few2/F15.lean`, §9).
+#16 and #15 are decided in `Few2Batch` by bounds on nested scans
+(§§16–17). Their rows are in `../data/4x2-few2-proved.tsv`.
 
 - #8, #13: frontier visits grow with the word (§3), so a proof needs a measure; the visit
   maps (§3, §10) are many short rules, no S1-sized family yet.
 - #14: visits grow slowly (2, 3, 4 at 12, 16, 20 cells); nothing tried beyond the grids.
-- #15: one return to `C:[0]100.*` at most (§7); reduced to that frontier (§9).
+- #15 is reduced to `C:[0]100.*` (§9), then closed by scanning to the left (§17).
 - #16 had at most five visits in the survey (§3) and a six-case walk (§8).
   The proof works directly on all finite inputs without a bound on visits.
 
@@ -412,3 +411,80 @@ which goes to A or settles. This proves `right` and `left` for
 `decided_of_frontiers`. Check with `cd lean && lake build Few2Batch`.
 Both the decider and `F16.decided` at code 479115926 use only
 `propext` and `Quot.sound`.
+
+### 17. #15 decided by tracing successive left scans [lean, 2026-12-31]
+
+For `---0LB_0LC1LC_1RD0LA_1RC0RD`, prove `FrontierSettles` from §9
+by looking into the left word. The proof is under
+[`Few2/F15/`](../../lean/Decidability/M4N2/Few2/F15/). It covers
+arbitrary words on both sides, so the counts of visits in §§7, 12
+and 14 play no role.
+
+**The calculation.** Read the left word nearest cell first and write
+`a = 110`, `b = 111`, `H(k) = (11)^k a`. Let `G(w)` start in C on
+the first cell of `w`, with arbitrary right tape. It can stop (halt
+or enter the closed set) or reach the first cell of the right tape
+in D with new left word `x` or in C with new left word `b x`.
+Abbreviate these returns by `D(x)` and `C(x)`. The first gives a
+direct result `T(w) = (0,x)`. For the second, put `100` on the right
+and follow the retry on `1x`. If `T(1x) = (k,y)` then
+`T(w) = (k+1,y)`. A stopped retry ends the calculation. In particular
+`G(11)` returns `C(1)` and the retry on `11` is already in the
+closed class `C:1[1]100.*`.
+
+The point of `100` is that `G(b w)` takes three steps to `G(w)`
+with just this continuation. Each retry adds two blanks on the
+right, which become two ones on the way back. Thus `T(w) = (k,x)`
+gives `G(b w) = D(H(k) x)`. With `a` the three steps leave `000`
+instead. This changes `D(x)` to `C(x)` and `C(x)` to `D(b b x)`.
+Putting these together gives the following rules. A stop propagates
+out of each call.
+
+    T(empty) = (0,1)              T(0w) = (0,1w)
+    T(1), T(10w), T(11), T(a), T(a1), T(a10w) stop
+    T(a0w)   = (k+1,x)            if T(11w) = (k,x)
+    T(b w)   = (0,H(k) x)         if T(w) = (k,x)
+    T(a a w) = (0,b b x)          if T(w) = (0,x)
+             = (1,a H(k) x)       if T(w) = (k+1,x)
+    T(a b w) = (1,a 1 x)          if T(w) = (0,x)
+             = (1,H(j) y)         if T(w) = (k+1,x) and T(H(k) x) = (j,y)
+
+**The trace.** First take words ending at the last 1 (or empty)
+without `00` or `010`. Call them clean. A trace of `w` follows
+successive `T` calls on their outputs while the count is zero, up
+to a stop or a count of one. A word `y` is ready if its trace
+starts with a stop or a count of zero, and `a y` also has a trace.
+
+- From a trace of `w` get traces for `a a w` and `b b w`. On a
+  zero count the prefixes exchange places in the next entry.
+  On count one the first trace ends with count one, and the second
+  continues to a word starting with `a b 10`, which stops.
+- In fact `b b w` is ready since `a b b w` stops or gives count one.
+  Also, if `w` is ready so is `a a w`.
+
+Induction on a clean word gives a stop or one of two reports.
+
+- `(0,x)` with traces of `x` and `a x` and with `1x` ready.
+- `(1,a y)` with `y` ready.
+
+This is why the nested rule closes. For the second report the
+nested input is `a a y`. Either `T(y)` stops, or it gives `(0,z)`
+with a trace of `z`. In the latter case the nested result is
+`(0,b b z)`, hence the final result is `(1,a b b z)` with
+`b b z` ready. The cases for `0w` use that a clean nonempty word
+beginning with 0 is `01` or `011u`.
+
+**All words.** For a return `(k,x)`, prove by induction on input
+length that either `|x| + 2k ≤ |w|` or `0x` is clean. In the
+nested rule on `a b w` the first call gives `(k+1,x)`. When the
+length bound holds the next input `H(k) x` has length at most
+`|w| + 1`, shorter than `a b w`. Otherwise it is clean. Every
+rule preserves cleanliness of the output with a leading 0 when
+the input is clean, so the second case persists.
+
+Finally, induct on the unprocessed right tape. A return in C can
+start a new left scan that includes the next cell, and D crosses
+that cell to the right. Both escape on a blank half-tape. This
+settles the frontier and `decided_of_frontier` applies.
+`lake build Few2Batch` checks `F15.decided` at code 53532600 and
+its decider with only `propext` and `Quot.sound`.

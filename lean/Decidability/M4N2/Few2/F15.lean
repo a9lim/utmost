@@ -8,7 +8,7 @@ A hole of `(4, 2)` (`decidability/data/4x2-holes.tsv`, code 53,532,600), #15 of 
 survey's "few visits" tier (`decidability/targets/4x2-few2.md`). `A`: 0 halts, 1 → 0LB.
 `B`: x → x, L, C. `C`: 0 → 1RD, 1 → 0LA. `D`: 0 → 1RC, 1 → 0RD.
 
-**This module does not decide the machine.** It proves a reduction: if every configuration
+The proof in `F15/Decided.lean` completes the following reduction. If every configuration
 with `C` on a blank, only blanks to its left and `1 0 0` to its right halts or enters the
 closed set (`FrontierSettles`), the machine is decided by the usual simulation
 (`decided_of_frontier`). Under evtc's side automata the narrow survey needed the right
