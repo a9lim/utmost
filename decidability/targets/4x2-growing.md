@@ -1180,7 +1180,7 @@ machine writes 1 and launches this pass on w. The waiting
 Write B(n,w) = `1 0^n 100 w`. The crucial equation is
 F²(B(n,w)) = B(n+1,F(w)). Thus a finite sequence of passes
 ending in a stop on w gives such a sequence on B(n,w) for
-**every** n. This is `through` in `N49/Decided.lean`.
+**every** n. This is `through` in `DScan/Growing.lean`.
 Also F²(`1 0^n 11 w`) = B(n+1,w). Now induct on the input
 word w, proving the result for w and for all `1 0^n w`
 together. The two equations handle the recursive cases,
@@ -1251,3 +1251,32 @@ leaves it with strictly smaller cost. This proves termination
 for every stack, hence A on every word. Build with
 `cd lean && lake build Narrow2Batch`. The decider and proofs
 use only `propext` and `Quot.sound`.
+
+## 32. #48 has the same growing-gap recurrence as #49 [Lean]
+
+`0LA1RB_1LC1RC_1RD0LC_0RA---`, code 765215441.
+This time start in D on 0, with word w on the right and a
+1 waiting on the left. Include crossing that 1 in the scan.
+On return C faces the next cell on the left with **0F(w)**
+on the right. Removing the extra zero gives exactly the
+function of §30. The rules are realized in `N48/Tape.lean`
+for the original transition table.
+
+For instance the 111w case takes 14 steps. In the 1100w
+case, four steps launch the scan on w with 1101 waiting
+beyond its first 1. On a return, ten more steps give the
+result 00100F(w). In the 10w case five steps launch the
+scan on 1w with one additional 1 waiting, so the final
+crossing adds a zero. The same five steps on 1 alone give
+the escape to the right.
+
+The shared induction is in `DScan/Growing.lean`. At C on
+the blank left end with 0w to the right, one step launches
+the scan, so `Finishes w` settles this start. Induct on the
+unprocessed left half for other starts in C. State B reaches
+C in one step. State A scans zeros to the left until it
+reaches B or escapes. State D halts or goes to A.
+
+`N48/Decided.lean` and `N49/Decided.lean` both use
+`Growing.total`. Run `cd lean && lake build Narrow2Batch`.
+Both deciders and proofs use only `propext` and `Quot.sound`.

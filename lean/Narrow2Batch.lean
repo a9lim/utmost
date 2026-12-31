@@ -5,6 +5,7 @@ import Decidability.M4N2.Narrow.N30.Decided
 import Decidability.M4N2.Narrow.N31.Decided
 import Decidability.M4N2.Narrow.N34Decided
 import Decidability.M4N2.Narrow.N37
+import Decidability.M4N2.Narrow.N48.Decided
 import Decidability.M4N2.Narrow.N49.Decided
 import Decidability.M4N2.Narrow.N50.Decided
 import Decidability.M4N2.Narrow.N54.Decided
@@ -25,7 +26,8 @@ the weight of successive words at the left end. `N26.Decided` uses binary descen
 stripping pairs and a bound on restarts. `N27.Decided` proves that at most five consecutive
 returns preserve the number of odd runs. `N30.Decided` uses the first even gap
 and a separate induction for odd gaps. `N31.Decided` uses a weighted automaton on
-alternating stretches. `N49.Decided` strips a growing gap and follows the passes of the suffix.
+alternating stretches. `N48.Decided` and `N49.Decided` share a proof by stripping
+a growing gap and following the passes of the suffix.
 `N50.Decided` reads 011 in one operation to bound a stack of nested calls.
 `N54.Decided` strips copies of `10000` and proves the growth law
 of a repeating family. `N55.Decided` bounds a weight on finite compositions of passes.
@@ -60,9 +62,14 @@ with arbitrarily many repeated blocks. The modules are in the repository, under
 #print axioms Decidability.M4N2.Narrow.N54.perpetual_sound
 #print axioms Decidability.M4N2.Narrow.N54.frontier
 #print axioms Decidability.M4N2.Narrow.N54.code_eq
-#print axioms Decidability.M4N2.Narrow.N49.through
+#print axioms Decidability.M4N2.Narrow.DScan.Growing.through
 #print axioms Decidability.M4N2.Narrow.N49.total
 #print axioms Decidability.M4N2.Narrow.N49.code_eq
+#print axioms Decidability.M4N2.Narrow.N48.returns
+#print axioms Decidability.M4N2.Narrow.N48.frontier
+#print axioms Decidability.M4N2.Narrow.N48.code_eq
+#print axioms Decidability.M4N2.Narrow.N48.decider
+#print axioms Decidability.M4N2.Narrow.N48.decided
 #print axioms Decidability.M4N2.Narrow.N49.decider
 #print axioms Decidability.M4N2.Narrow.N49.decided
 #print axioms Decidability.M4N2.Narrow.N50.blockCost

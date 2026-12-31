@@ -192,7 +192,7 @@ finite tape. It rests on `propext` and `Quot.sound`.
     [`4x2-enumeration.md`](../decidability/targets/4x2-enumeration.md)).
   - `M4N2Class` states the class theorem outright once no hole is left.
 
-### Holes closed since the last fold-in: 245 of 282
+### Holes closed since the last fold-in: 246 of 282
 
 Each batch is checked by `lake build <Batch>`. Some proofs are stored as
 Lean files and others are emitted into the gitignored `lean/Generated/`
@@ -232,26 +232,26 @@ from checked-in certificates. The decider theorems use `propext` and
 | `HeavyBatch` | 7 | #44, #40 and #18 by wall lemmas and `Utmost/HeavyReturn.lean`, #7 by a weighted scan over three letters, #29 by counting adjacent 11s and bounding restarts, #62 by two repeated blocks, #63 by a stack of pending passes over three letters | [`4x2-steppot.md`](../decidability/targets/4x2-steppot.md), [`4x2-heavy-counter.md`](../decidability/targets/4x2-heavy-counter.md) |
 | `Bouncers2Batch` | 1 | The sibling: a bounce as a two-outcome recursion, and a measure from two lemmas on it | [`4x2-bouncers4.md`](../decidability/targets/4x2-bouncers4.md) |
 | `FewBatch` | 3 | #9 by a binary potential, #4 by clearing one 1 per visit, #1 by counting zeros and leading ones in left scans | [`4x2-few.md`](../decidability/targets/4x2-few.md) |
-| `Narrow2Batch` | 15 | #37 by base-3 arithmetic, #34, #28 and #23 by nested scans and descents on words, #30 by the first even gap, #26 by binary descent and a bound on restarts, #65 by stripping blocks and recognizing gliders, #31 by a 12-state cost, #27 by counting odd runs, #54 by removing repeated 10000 blocks, #56 by twelve pass contexts, #55 by a weight on arbitrary contexts, #57 by a fixed point at 84 passes, #49 by stripping a growing gap, #50 by reading 011 as a block | [`4x2-growing.md`](../decidability/targets/4x2-growing.md) |
+| `Narrow2Batch` | 16 | #37 by base-3 arithmetic, #34, #28 and #23 by nested scans and descents on words, #30 by the first even gap, #26 by binary descent and a bound on restarts, #65 by stripping blocks and recognizing gliders, #31 by a 12-state cost, #27 by counting odd runs, #54 by removing repeated 10000 blocks, #56 by twelve pass contexts, #55 by a weight on arbitrary contexts, #57 by a fixed point at 84 passes, #48 and #49 by stripping a growing gap, #50 by reading 011 as a block | [`4x2-growing.md`](../decidability/targets/4x2-growing.md) |
 | `BouncersBatch` | 5 | Bouncers that eat garbage: an exempt rank, then by hand the bounce map in zero counts and a measure with the inert units stripped | [`4x2-bouncers2.md`](../decidability/targets/4x2-bouncers2.md), [`4x2-bouncers3.md`](../decidability/targets/4x2-bouncers3.md) |
 | `H6sBatch` | 1 | H6's sibling: an exempt rank, then by hand an inert prefix and a finite table of callee classes | [`4x2-h6s.md`](../decidability/targets/4x2-h6s.md) |
 | `SeasBatch` | 4 | S1, S2, S3 and S4, marks in a sea of one symbol: a rank with a frontier exempt, and by hand the bounce map with an induction (on the marks left for S1, on the length to the last 1 for S4, on junk and defects for S2, on the wall word for S3) | [`4x2-seas.md`](../decidability/targets/4x2-seas.md) |
 | `BinCounterBatch` | 1 | The N binary counter: a rank with blanks exempt, then by hand a glider cycle and an abstract machine on five parts whose lex measure falls each step | [`4x2-bincounter.md`](../decidability/targets/4x2-bincounter.md) |
 
-The 272 batch rows cover 245 distinct holes. These include the three
+The 273 batch rows cover 246 distinct holes. These include the three
 ranks originally found on jobe, now reproduced in `RefineBatch`. The
 fold-in into the large enumeration on jobe remains pending.
 
-### The 37 left (`data/4x2-holes-left.tsv`)
+### The 36 left (`data/4x2-holes-left.tsv`)
 
-By group (`4x2-holes-groups.tsv`) they are N 5, AT 22, A 7 and T 3.
+By group (`4x2-holes-groups.tsv`) they are N 4, AT 22, A 7 and T 3.
 
 - **Only the frontier** ([`4x2-aside2.md`](../decidability/targets/4x2-aside2.md),
   [`4x2-flat.md`](../decidability/targets/4x2-flat.md)).
-  - On 21 holes, a rank goes through over a closed set once the
+  - On 20 holes, a rank goes through over a closed set once the
     configurations at one or both ends of the tape are exempt
     (`machineDecidedBy_of_rank_exempt`). That is 18 of the 29 A and AT
-    holes and 3 of the 8 N and T holes. Per machine: `4x2-aside-exempt.tsv`,
+    holes and 2 of the 7 N and T holes. Per machine: `4x2-aside-exempt.tsv`,
     `4x2-nt-exempt.tsv` and
     `4x2-noclosed-exempt.tsv`, with four changes from the triage, glider and
     nested lanes: M3 joins with its `00` walls exempt, M6 and M7 leave (their
@@ -262,10 +262,10 @@ By group (`4x2-holes-groups.tsv`) they are N 5, AT 22, A 7 and T 3.
     visited only finitely often.
   - Narrowed ([`4x2-narrow.md`](../decidability/targets/4x2-narrow.md),
     `4x2-narrow-exempt.tsv`, ranked easiest first): every one of them but
-    T12 still ranks with a narrower exemption, 17 under a single state's
+    T12 still ranks with a narrower exemption, 16 under a single state's
     pattern. No `hE` is a finite case split: each reads arbitrarily deep
     and needs a pass lemma. By probes, 10 make few visits, 6 make a
-    growing number, and 3 have runs past 5,000 steps from 16 cells.
+    growing number, and 2 have runs past 5,000 steps from 16 cells.
     The wall of M3 and the glider of T12 are counted separately.
   - Three of the easiest are closed in `NarrowBatch`
     ([`4x2-easy.md`](../decidability/targets/4x2-easy.md)).
@@ -458,6 +458,8 @@ By group (`4x2-holes-groups.tsv`) they are N 5, AT 22, A 7 and T 3.
     #50 `0LB---_1RC1LC_1RD0LD_1LA0RD` is closed in §31. Reading
     011 as one block saves two units in a stack of calls. This
     controls the double recursive pass on the remaining word.
+    #48 `0LA1RB_1LC1RC_1RD0LC_0RA---` is closed in §32. It
+    realizes the same word rules as #49 in the opposite direction.
   - Token side automata, which closed the three defect movers, rank no
     other open hole (176 tries over all of them, `4x2-tokens-survey.tsv`).
     The nearest misses are H6 before its hand proof (15–17 left) and
