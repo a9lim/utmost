@@ -548,3 +548,66 @@ run of ones followed by a positive gap and another one** has some
 finite evaluation. This is `Scan.Remaining`. The implication
 `Scan.decided_of_remaining` and the decider use only `propext` and
 `Quot.sound`. All three instances are still open.
+
+### 19. T9 by right scans and an exact cycle [Lean, decided]
+
+`0LA1LB_0LC---_1LA0RD_1RC0RC`, code 656020725.
+`Decidability.M4N2.Gliders.T9.decided` covers every state and finite tape.
+The proof is in `Gliders/T9/`. Run `cd lean && lake build GlidersBatch`.
+
+**Two scans.** Start in C on the right word w, including the cell
+under the head. On reaching the first unprocessed cell on the left,
+return either in A with right word x, written a(x), or in C with
+right word 01x, written b(x). Let G(w) be the auxiliary scan starting
+in C on 101w with an extra 0 on the left. It returns in A with right
+word G(w). A scan can instead enter a known nonhalting set.
+
+```
+C(ε)   = a(1)          C(0w) = a(1w)          C(1) = b(1)
+C(10w) = b(x)          if C(w) = a(x)
+       = a(G(x))       if C(w) = b(x)
+C(11w) = a(00x)        if C(w) = a(x)
+       = a(0101x)      if C(w) = b(x)
+
+G(ε)   = 0101001
+G(1w)  = 10100x        if C(w) = a(x)
+       = 1010101x      if C(w) = b(x)
+G(0w)  = 0 G(x)        if C(w) = a(x)
+       = 101 G(x)      if C(w) = b(x)
+```
+
+For example C on 10w reaches C on w in two steps, with 10 waiting
+on the left. If C(w) returns b(x), it puts C on 101x with the
+remaining 0 waiting, precisely the start of G(x).
+
+**Cycle.** When the argument of G is exactly `010101011`, take two
+steps to C on `1010101011`. After 41 more steps the right word and
+state are the same and the left word has gained 100 (nearest first).
+The theorem `period` in `Tape.lean` checks this with
+an arbitrary left context. The same predicate detects the left
+escape, A on blank with no further cells to the left.
+
+**Weight.** Read w from its far end starting in color 0, adding a
+weight per transition. The measure is the sum W(w) plus a final
+bonus depending on the color and on the scan, C or G. To find the
+table, track the first nine bits with zero padding and separately
+recognize the exact suffixes of the exceptional word, including
+the empty suffix. This gives 522 colors. Merge colors and solve
+the linear inequalities again, retaining the exact test. The final
+certificate in `Data.lean` has 89 colors and 342 return entries.
+
+A return entry (j, e) in the row for the input color records a
+possible output color j and the inequality W(x) + e ≤ W(w) + 1024.
+The three lists are for a, b and G in that order. In `Check.lean`,
+`First` checks the decrease to the first C call. `Nested` uses that
+call's return entry to check the decrease to G and both entries to
+bound the final result. `stamp_check` verifies that the color used
+to bypass the induction really implies the exact cycle word.
+Lean checks these inequalities on the integer table by kernel
+reduction. The search and rounding are outside the proof.
+
+Induction on the measure proves termination or escape, together
+with the return inequalities. Induction on the left word handles
+the rest of the computation. A, B and C consume one cell at a time
+unless C on 1 launches a scan. D simply steps to C. The decider
+and correctness theorem depend only on `propext` and `Quot.sound`.

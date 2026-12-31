@@ -140,7 +140,11 @@ the visit chain of §2's example (left words `1 0^3 1 0 1`, `1 0^5 1`, `1 0 1 0^
 `1 0 0 1 0^3 1`, `1 0^3 1 0^3 1` at successive visits, one cell further right each time) are
 the same bouncer over junk.
 
-### 4. T9 [ran] [open]
+### 4. T9 [Lean, decided]
+
+**Update.** [The proof in §19 of 4x2-gliders2.md](4x2-gliders2.md#19-t9-by-right-scans-and-an-exact-cycle-lean-decided)
+uses the right half to detect the cycle. It works for all left
+contexts.
 
 Over evtc's 42 patterns with `C:.*[0]` exempt, and with bdom's stretch sides (`1.2`, `1.3`,
 `1.3.f`, `2.2`), 212 to 4,857 are left. Joined to `alternate-left-2` (`UTMOST_RANK_JOIN`, 70 x

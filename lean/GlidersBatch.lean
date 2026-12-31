@@ -1,10 +1,17 @@
 import Decidability.M4N2.Gliders.Scan.Odd
+import Decidability.M4N2.Gliders.T9.Decided
 import Decidability.M4N2.Gliders.T20
 import Decidability.M4N2.Gliders.T19
 
 /-!
-Root of the Lake target `GlidersBatch`: holes of `(4, 2)` whose transients are a `11` glider
-through zero runs (T20 and T19 of `decidability/targets/4x2-triage.md`, and #14).
+Root of the Lake target `GlidersBatch` for `(4, 2)` gliders.
+
+T9 is decided by two right scans with a common weight and different
+final bonuses. A 41-step cycle handles the one exception (§19 of
+`decidability/targets/4x2-gliders2.md`). Its theorem is listed in
+`decidability/data/4x2-gliders-proved.tsv`.
+
+T20, T19 and #14 have a `11` glider through zero runs.
 T20 and T19 each have a rank over
 evtc's closed set with the wall exempt, and the exempt classes are reduced, through the
 machine's macro steps, to a statement about lists of bits: that a macro run from the wall ends
@@ -23,3 +30,11 @@ includes a second translated cycle for #14, with 438 steps per period.
 #print axioms Decidability.M4N2.Few2.F14.never
 #print axioms Decidability.M4N2.Gliders.Scan.decider
 #print axioms Decidability.M4N2.Gliders.Scan.decided_of_remaining
+
+#print axioms Decidability.M4N2.Gliders.T9.period
+#print axioms Decidability.M4N2.Gliders.T9.perpetual_sound
+#print axioms Decidability.M4N2.Gliders.T9.cut_stop
+#print axioms Decidability.M4N2.Gliders.T9.ready
+#print axioms Decidability.M4N2.Gliders.T9.code_eq
+#print axioms Decidability.M4N2.Gliders.T9.decider
+#print axioms Decidability.M4N2.Gliders.T9.decided

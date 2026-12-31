@@ -192,7 +192,7 @@ finite tape. It rests on `propext` and `Quot.sound`.
     [`4x2-enumeration.md`](../decidability/targets/4x2-enumeration.md)).
   - `M4N2Class` states the class theorem outright once no hole is left.
 
-### Holes closed since the last fold-in: 249 of 282
+### Holes closed since the last fold-in: 250 of 282
 
 Each batch is checked by `lake build <Batch>`. Some proofs are stored as
 Lean files and others are emitted into the gitignored `lean/Generated/`
@@ -225,7 +225,7 @@ from checked-in certificates. The decider theorems use `propext` and
 | `Counters3Batch` | 1 | A binary counter that pairs its digits: an ordinary rank over a hand closed set and run-length sides | [`4x2-counters4.md`](../decidability/targets/4x2-counters4.md) |
 | `Few6Batch` | 1 | #17 by a nine-state cost on nested scans and parity at the left end | [`4x2-few6.md`](../decidability/targets/4x2-few6.md) |
 | `Few2Batch` | 2 | #16 by counting even gaps and bounding nested scans, #15 by counting retries and tracing successive returns | [`4x2-few2.md`](../decidability/targets/4x2-few2.md) |
-| `GlidersBatch` | 0 | T20, T19 and #14 reduced to a word recursion (`Scan.Remaining`), also T20 and T19 to macro steps | [`4x2-gliders2.md`](../decidability/targets/4x2-gliders2.md) |
+| `GlidersBatch` | 1 | T9 by an 89-state weight and a 41-step cycle. T20, T19 and #14 reduced to a word recursion (`Scan.Remaining`), also T20 and T19 to macro steps | [`4x2-gliders2.md`](../decidability/targets/4x2-gliders2.md) |
 | `BlocksBatch` | 4 | T26, T25, T16 and T3, by exact bounce maps on gaps and measures that fall per bounce (T3 by nested structural inductions over its run model) | [`4x2-block-bouncers.md`](../decidability/targets/4x2-block-bouncers.md) |
 | `GrowingBatch` | 2 | #39 of the growing tier, over a 12-level exempt rank, by its visit map in closed form and `2·len + bonus(first token)`; #24 by an ordinary 12-level rank over a closed set found from a mid-run start (`utmost rank --closed-search`) | [`4x2-growing-tier.md`](../decidability/targets/4x2-growing-tier.md) |
 | `ZigzagsBatch` | 4 | T23, T22 and T13, over a stopping set given as a predicate, by a falling measure per stage of each phase (T13 by a lexicographic `(Φ, σ)` per cycle of its wall model), and T14 by stripping 1000 blocks | [`4x2-zigzags.md`](../decidability/targets/4x2-zigzags.md) |
@@ -238,19 +238,19 @@ from checked-in certificates. The decider theorems use `propext` and
 | `SeasBatch` | 4 | S1, S2, S3 and S4, marks in a sea of one symbol: a rank with a frontier exempt, and by hand the bounce map with an induction (on the marks left for S1, on the length to the last 1 for S4, on junk and defects for S2, on the wall word for S3) | [`4x2-seas.md`](../decidability/targets/4x2-seas.md) |
 | `BinCounterBatch` | 1 | The N binary counter: a rank with blanks exempt, then by hand a glider cycle and an abstract machine on five parts whose lex measure falls each step | [`4x2-bincounter.md`](../decidability/targets/4x2-bincounter.md) |
 
-The 276 batch rows cover 249 distinct holes. These include the three
+The 277 batch rows cover 250 distinct holes. These include the three
 ranks originally found on jobe, now reproduced in `RefineBatch`. The
 fold-in into the large enumeration on jobe remains pending.
 
-### The 33 left (`data/4x2-holes-left.tsv`)
+### The 32 left (`data/4x2-holes-left.tsv`)
 
-By group (`4x2-holes-groups.tsv`) they are N 3, AT 22, A 5 and T 3.
+By group (`4x2-holes-groups.tsv`) they are N 3, AT 22, A 4 and T 3.
 
 - **Only the frontier** ([`4x2-aside2.md`](../decidability/targets/4x2-aside2.md),
   [`4x2-flat.md`](../decidability/targets/4x2-flat.md)).
   - On 18 holes, a rank goes through over a closed set once the
     configurations at one or both ends of the tape are exempt
-    (`machineDecidedBy_of_rank_exempt`). That is 17 of the 27 A and AT
+    (`machineDecidedBy_of_rank_exempt`). That is 17 of the 26 A and AT
     holes and 1 of the 6 N and T holes. Per machine: `4x2-aside-exempt.tsv`,
     `4x2-nt-exempt.tsv` and
     `4x2-noclosed-exempt.tsv`, with four changes from the triage, glider and
@@ -845,7 +845,7 @@ By group (`4x2-holes-groups.tsv`) they are N 3, AT 22, A 5 and T 3.
   cells pushed onto a tail into plain counts have pumping cycles, so no
   measure of any shape exists on them; the macro lane is keeping that
   context.
-- **The 15 outside that group, by family**
+- **The 14 outside that group, by family**
   ([`4x2-triage.md`](../decidability/targets/4x2-triage.md), read by hand,
   most promising first). Every one is a translated cycler, glider, bouncer
   or binary counter as far as the traces reach.
@@ -891,6 +891,10 @@ By group (`4x2-holes-groups.tsv`) they are N 3, AT 22, A 5 and T 3.
      by visits to the blank end. In that family only odd initial runs
      followed by a positive gap and another 1 need a proof. #14 also
      has a verified second cycle, moving two cells right in 438 steps.
+     T9 `0LA1LB_0LC---_1LA0RD_1RC0RC` is closed in §19. A right
+     scan detects the 41-step translated cycle on one exact word.
+     An 89-state weighted automaton proves every other recursive call
+     decreases the measure.
      T2's transient is a
      regular counter (record gaps in equal pairs that quadruple), nearer
      the counters.
