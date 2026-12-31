@@ -720,3 +720,70 @@ certifies eight successive returns on the digit word
 d(101001111000000101000000101) before a drift. No uniform cap is
 known. `lake build GlidersBatch` checked the reduction, including
 `decided_of_digits`, using only `propext` and `Quot.sound`.
+
+### 22. T2 by a nine-state weight on the return [Lean decided]
+
+T2 `---0LB_1RC0LC_1LA0RD_1LB1RD` (code 69870271) has a long
+counter transient in [the triage](4x2-triage.md). The proof works
+one level above that counter. A single nested scan can already
+take exponentially many machine steps. Only the returns of the
+whole scan need a weight.
+
+Both tape halves are nearest first. Start B on the left word w
+beginning with 1. Its return M(w) is the new left word when D
+reaches the original right half. P(w) starts B with 101w and
+F(w) with 1011w. For Z(w), start B on w with 0, k+2 ones, 0
+pending on the right, for arbitrary k. When it returns the new
+left word is 101, k ones, Z(w). These are all the
+[successful rules](../../lean/Decidability/M4N2/Gliders/T2/Rules.lean).
+
+```
+M(11w)  = 01w          M(101w) = P(w)
+P(0w)   = 101 Z(w)     P(1w)   = F(w)
+F(1w)   = 1 F(w)       F(01w)  = 101 M(P(w))
+Z(0w)   = 1 Z(w)       Z(11w)  = 011w
+Z(101w) = 1 M(P(w))
+```
+
+[Length](../../lean/Decidability/M4N2/Gliders/T2/Total.lean)
+suffices for each scan. P always returns a leading 1 and adds
+exactly three cells. Calling M on that result can require P
+only on an input at most as long as w. That is strictly shorter
+than the outer P input. Unmatched patterns either halt or reach
+B drifting left through blanks.
+
+D handles arbitrary right halves one cell at a time using this
+scan. At the blank right edge a leading 0 on the left makes D
+drift right. Leading 11w becomes 101w. From 101w, two restarts
+give 101 followed by P(w) without its leading 1. This jump
+reduces the number of leading ones of w until a jump gives an
+01 prefix. From there one more jump if needed gives 011.
+On the remaining suffix x, pairs of jumps now implement
+
+```
+K(x) = M(F(x)).
+```
+
+The [weight](../../lean/Decidability/M4N2/Gliders/T2/Weight.lean)
+reads x from the far end, then adds a bonus for the final state.
+The nine states come from merging a five-bit window, fitting
+nonnegative transition weights and a bound on the weight change
+for each mode and pair of endpoint states. Lean checks the bounds
+against all nine scan rules. The two bounds for F and M together
+force a strict drop on K outside color 7. That color forces prefix
+01011. The [cycle proof](../../lean/Decidability/M4N2/Gliders/T2/Stop.lean)
+composes the successful rules twice on an arbitrary suffix.
+
+```
+01011v → 101101011v → 01011 01101011v
+```
+
+Thus D with left prefix 10101101011 at the blank right edge
+keeps going forever. On the minimal example the two K returns
+take 384 Turing steps.
+
+`lake build GlidersBatch` checked the decider and proof using
+only `propext` and `Quot.sound`. All 6,152 starts through seven
+cells agreed with a 1,500-step simulation. There were 4,158
+halts, the longest in 111 steps. This closes the last hole in
+group A.

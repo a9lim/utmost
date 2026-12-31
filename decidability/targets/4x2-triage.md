@@ -266,7 +266,9 @@ right cycler's phases (`A:.*0[1]11`, `B:.*[0]011`, ...).
   `111`) and 4 at `11`: the shuffle next to the right end. What a rank would
   read is the run lengths, which grow; a counter of runs, not of cells.
 
-## T10 `0LA1LB_0RC1RB_1LA0RD_0RB---` (A): a binary counter with digits every third cell [ran, hand]
+## T10 `0LA1LB_0RC1RB_1LA0RD_0RB---` (A): a binary counter with digits every third cell [ran, hand] [Lean decided]
+
+**Update.** [The carry proof](4x2-counters4.md#t10-by-a-carry-through-the-low-digits-lean-decided) removes all low digits and ranks the remaining word by its length and first three bits.
 
 The run from `A:11[0]` is a binary counter. A header `11` stands at the
 left. Digit `i` sits at cell `3i` in a block `0 d 0` (cells `3i-1` to
@@ -356,7 +358,9 @@ The left side automaton can't tell a real header (`11` with aligned
 digits) from a `1` in the garbage. A refinement that reads the header's
 alignment, or a 1s count weighted by position, is the next try [open].
 
-## T2 `---0LB_1RC0LC_1LA0RD_1LB1RD` (A): translated cyclers behind an exponential counter transient [ran]
+## T2 `---0LB_1RC0LC_1LA0RD_1LB1RD` (A): translated cyclers behind an exponential counter transient [ran] [Lean decided]
+
+**Update.** [The proof in §22 of 4x2-gliders2.md](4x2-gliders2.md#22-t2-by-a-nine-state-weight-on-the-return-lean-decided) handles a whole counter scan by length and uses a nine-state weight on paired returns.
 
 evtc finds 390 patterns. The short ones are `B:.*[0]1`, `B:[0]0.*`,
 `C:.*1[1]`, `D:.*0[0]`, `A:[1]1.*` and `C:1[0].*`. Long right-moving ones
