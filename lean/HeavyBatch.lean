@@ -18,8 +18,8 @@ their frontier, including reductions with `Utmost.HeavyReturn` (`decidability/ta
 - #62, `0LB---_1LC0RD_0LD1LA_0RB1RB`: **decided** (`H62.decided`). A language of words with
   two repeated blocks is stable under both right excursions and contains the blank
   (`decidability/targets/4x2-heavy-counter.md` §2.2).
-- #63, `1LA1LB_0LC---_1LA0RD_0RC1RC`: reduced to iteration of a three-letter transduction
-  (`H63.decided_of_digits`, §14). The earlier reduction via `Returns` is in §7.7.
+- #63, `1LA1LB_0LC---_1LA0RD_0RC1RC`: **decided** (`H63.decided`). A stack of pending passes
+  proves termination of the three-letter transduction (§§14–15).
 - #44, `0LA1LB_1LA0RC_0RD1RC_0RB---`: **decided** (`H44.decided`), with no rank: every excursion
   right of the tape's end, on any word, halts or comes back (`H44.exc`, a counter with
   multipliers, §8.3-8.4), which `Heavy/Wall.lean` turns into `hret`.
@@ -60,6 +60,9 @@ The modules are in the repository, under `Decidability/M4N2/Heavy/`.
 #print axioms Decidability.M4N2.Heavy.H63.termination_iff_digits
 #print axioms Decidability.M4N2.Heavy.H63.decideWith
 #print axioms Decidability.M4N2.Heavy.H63.decided_of_digits
+#print axioms Decidability.M4N2.Heavy.H63.Context.termination
+#print axioms Decidability.M4N2.Heavy.H63.decider
+#print axioms Decidability.M4N2.Heavy.H63.decided
 #print axioms Decidability.M4N2.Heavy.Wall.hret_of_exc
 #print axioms Decidability.M4N2.Heavy.H44.exc
 #print axioms Decidability.M4N2.Heavy.H44.decided

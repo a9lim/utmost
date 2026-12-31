@@ -1,8 +1,8 @@
 import Decidability.M4N2.Heavy.H63.Tape
-import Decidability.M4N2.Heavy.H63.Digits
+import Decidability.M4N2.Heavy.H63.Termination
 
 /-!
-# Reduction of #63 to iteration of Flat
+# Deciding #63 by terminating the three-letter process
 
 At the blank right frontier, C writes a 1 before invoking A.
 That waiting 1 sends a D result to the next visit with Kx on
@@ -104,5 +104,11 @@ theorem decided_of_digits (h : DigitTermination) :
     MachineDecidedBy (TM.ofCode 4 2 3938729981)
       (decideWith (termination_iff_digits.mpr h)) :=
   decided_of_termination _
+
+def decider : Fin 4 → Tape 2 → Bool :=
+  decideWith (termination_iff_digits.mpr Context.termination)
+
+theorem decided : MachineDecidedBy (TM.ofCode 4 2 3938729981) decider :=
+  decided_of_digits Context.termination
 
 end Decidability.M4N2.Heavy.H63

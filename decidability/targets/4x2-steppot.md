@@ -318,7 +318,7 @@ within 4 cells, 206 words). The long-tier holes, where most passes stay right of
 #53–#56, #65), would need (2) for some `P` far behind the frontier, if at all. Nothing
 Collatz-like beyond the fuelled `3/2` rules already in `4x2-open.md`.
 
-### 7.7 #63: one region lemma from decided, with no rank [ran, lean, open]
+### 7.7 #63: the original region lemma [ran, Lean, decided separately in §15]
 
 #63 `1LA1LB_0LC---_1LA0RD_0RC1RC` (long tier, `C:.*[0]` frontier). Unlike the other holes
 of §7.3 its region right of `P` has a regular invariant that does not care what feeds it:
@@ -993,7 +993,7 @@ at each restart. Induction on the unprocessed left half settles
 all other starts. Run `cd lean && lake build HeavyBatch`. The
 decider and theorem use only `propext` and `Quot.sound`.
 
-## 14. #63 reduced to a three-letter transduction [Lean, open]
+## 14. #63 reduced to a three-letter transduction [Lean, completed in §15]
 
 For `1LA1LB_0LC---_1LA0RD_0RC1RC`, code 3938729981,
 `Heavy/H63/Decided.lean` proves `decided_of_digits` for every
@@ -1080,3 +1080,68 @@ followed by K, with n ≢ 2 modulo 3, and emits n copies of K
 before resuming F. Build with `cd lean && lake build HeavyBatch`.
 Both the equivalence and the conditional decider use only
 `propext` and `Quot.sound`.
+
+## 15. #63 decided by a stack of pending passes [Lean]
+
+`Heavy/H63/Termination.lean` proves that every finite word in
+§14 admits only finitely many main passes. This discharges the
+last hypothesis of `H63.decided_of_digits` and gives `H63.decided`
+for all states and finite tapes.
+
+**Read one input letter at a time.** A stack P denotes a test on a
+word v. The empty stack ε tests termination of iterating F.
+Appending a on the right tests P on hv. Appending f tests P on
+F(v), succeeding if the pass is undefined. Thus the rightmost
+operation is performed first. Write T(P) and J(P) for stacks whose
+success on v suffices for P on iv and jv respectively. A third
+operation C(P) handles hv when v starts with an even number of h's
+followed by i or j. Here it suffices to pass C(P) on R(v), with
+an undefined R again counting as success.
+
+The rules in `Context.lean` follow by inspecting one pass. Each
+equation specifies a sufficient stack. For example, on hhv with
+v as above the only possible first step is to jiiR(v). This gives
+the rule for C(Pfa).
+
+```
+T(ε)   = a                J(ε)   = ε
+T(Pf)  = Pa               J(Pf)  = J(P)f
+T(Pa)  = C(P)f            J(Pa)  = T(C(P))f
+
+C(ε)   = aa               C(a)   = aaf
+C(Pf)  = T(P)a
+C(Pfa) = T²(J(P))
+C(Paa) = T³(C(P))
+```
+
+**Charge only the suffix.** Give a weight 3 and f weight 1.
+With the full stack weight, the base cases would violate the
+bounds below. Instead allow a zero-cost prefix from these families
+(`Atom` in `Atoms.lean`, k ≥ 0).
+
+```
+X(k) = aaff(af)^k       Y(k) = aaaa(fa)^k
+
+ε, a, aa, aaa, aafa
+X(k), X(k)a, X(k)aa, X(k)aaa, X(1)fa
+Y(k), Y(k+2)f, Y(k+2)a
+```
+
+T adds at most 2, J and C at most 4. For a zero-cost prefix P
+one also checks C(Pa) costs at most 7, since two-symbol rules can
+straddle the boundary. The checks are symbolic in k. In particular
+C(X(k)) = Y(k) and T(Y(k)) = X(k+2) by induction, so the alternating
+part can grow without increasing the charge.
+
+On a stack of cost n the recursion measures for T, J and C are
+2n, 2n+4 and 2n+5 respectively. For instance C(Paa), with P of
+cost m, has measure 2m+17. The last T in its rule gets a stack
+of cost at most m+4+2+2, so even this call has measure at most
+2m+16. The same induction proves the stated output bounds.
+
+Now induct on the input word for every stack with a cost bound.
+For h append a. For i and j use T and J. On empty input even
+arbitrarily many prepended h's admit no pass. Taking the empty
+stack proves termination. Build with `cd lean && lake build HeavyBatch`.
+The termination proof, executable and correctness theorem depend
+only on `propext` and `Quot.sound`.

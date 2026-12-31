@@ -192,7 +192,7 @@ finite tape. It rests on `propext` and `Quot.sound`.
     [`4x2-enumeration.md`](../decidability/targets/4x2-enumeration.md)).
   - `M4N2Class` states the class theorem outright once no hole is left.
 
-### Holes closed since the last fold-in: 241 of 282
+### Holes closed since the last fold-in: 242 of 282
 
 Each batch is checked by `lake build <Batch>`. Some proofs are stored as
 Lean files and others are emitted into the gitignored `lean/Generated/`
@@ -229,7 +229,7 @@ from checked-in certificates. The decider theorems use `propext` and
 | `BlocksBatch` | 4 | T26, T25, T16 and T3, by exact bounce maps on gaps and measures that fall per bounce (T3 by nested structural inductions over its run model) | [`4x2-block-bouncers.md`](../decidability/targets/4x2-block-bouncers.md) |
 | `GrowingBatch` | 2 | #39 of the growing tier, over a 12-level exempt rank, by its visit map in closed form and `2·len + bonus(first token)`; #24 by an ordinary 12-level rank over a closed set found from a mid-run start (`utmost rank --closed-search`) | [`4x2-growing-tier.md`](../decidability/targets/4x2-growing-tier.md) |
 | `ZigzagsBatch` | 3 | T23, T22 and T13, over a stopping set given as a predicate, by a falling measure per stage of each phase (T13 by a lexicographic `(Φ, σ)` per cycle of its wall model) | [`4x2-zigzags.md`](../decidability/targets/4x2-zigzags.md) |
-| `HeavyBatch` | 6 | #44, #40 and #18 by wall lemmas and `Utmost/HeavyReturn.lean`, #7 by a weighted scan over three letters, #29 by counting adjacent 11s and bounding restarts, #62 by two repeated blocks. #63 reduced to a three-letter transduction | [`4x2-steppot.md`](../decidability/targets/4x2-steppot.md), [`4x2-heavy-counter.md`](../decidability/targets/4x2-heavy-counter.md) |
+| `HeavyBatch` | 7 | #44, #40 and #18 by wall lemmas and `Utmost/HeavyReturn.lean`, #7 by a weighted scan over three letters, #29 by counting adjacent 11s and bounding restarts, #62 by two repeated blocks, #63 by a stack of pending passes over three letters | [`4x2-steppot.md`](../decidability/targets/4x2-steppot.md), [`4x2-heavy-counter.md`](../decidability/targets/4x2-heavy-counter.md) |
 | `Bouncers2Batch` | 1 | The sibling: a bounce as a two-outcome recursion, and a measure from two lemmas on it | [`4x2-bouncers4.md`](../decidability/targets/4x2-bouncers4.md) |
 | `FewBatch` | 3 | #9 by a binary potential, #4 by clearing one 1 per visit, #1 by counting zeros and leading ones in left scans | [`4x2-few.md`](../decidability/targets/4x2-few.md) |
 | `Narrow2Batch` | 12 | #37 by base-3 arithmetic, #34, #28 and #23 by nested scans and descents on words, #30 by the first even gap, #26 by binary descent and a bound on restarts, #65 by stripping blocks and recognizing gliders, #31 by a 12-state cost, #27 by counting odd runs, #54 by removing repeated 10000 blocks, #56 by twelve pass contexts, #55 by a weight on arbitrary contexts | [`4x2-growing.md`](../decidability/targets/4x2-growing.md) |
@@ -238,19 +238,19 @@ from checked-in certificates. The decider theorems use `propext` and
 | `SeasBatch` | 4 | S1, S2, S3 and S4, marks in a sea of one symbol: a rank with a frontier exempt, and by hand the bounce map with an induction (on the marks left for S1, on the length to the last 1 for S4, on junk and defects for S2, on the wall word for S3) | [`4x2-seas.md`](../decidability/targets/4x2-seas.md) |
 | `BinCounterBatch` | 1 | The N binary counter: a rank with blanks exempt, then by hand a glider cycle and an abstract machine on five parts whose lex measure falls each step | [`4x2-bincounter.md`](../decidability/targets/4x2-bincounter.md) |
 
-The 268 batch rows cover 241 distinct holes. These include the three
+The 269 batch rows cover 242 distinct holes. These include the three
 ranks originally found on jobe, now reproduced in `RefineBatch`. The
 fold-in into the large enumeration on jobe remains pending.
 
-### The 41 left (`data/4x2-holes-left.tsv`)
+### The 40 left (`data/4x2-holes-left.tsv`)
 
-By group (`4x2-holes-groups.tsv`) they are N 7, AT 23, A 8 and T 3.
+By group (`4x2-holes-groups.tsv`) they are N 7, AT 22, A 8 and T 3.
 
 - **Only the frontier** ([`4x2-aside2.md`](../decidability/targets/4x2-aside2.md),
   [`4x2-flat.md`](../decidability/targets/4x2-flat.md)).
-  - On 25 holes, a rank goes through over a closed set once the
+  - On 24 holes, a rank goes through over a closed set once the
     configurations at one or both ends of the tape are exempt
-    (`machineDecidedBy_of_rank_exempt`). That is 20 of the 31 A and AT
+    (`machineDecidedBy_of_rank_exempt`). That is 19 of the 30 A and AT
     holes and 5 of the 10 N and T holes. Per machine: `4x2-aside-exempt.tsv`,
     `4x2-nt-exempt.tsv` and
     `4x2-noclosed-exempt.tsv`, with four changes from the triage, glider and
@@ -262,10 +262,10 @@ By group (`4x2-holes-groups.tsv`) they are N 7, AT 23, A 8 and T 3.
     visited only finitely often.
   - Narrowed ([`4x2-narrow.md`](../decidability/targets/4x2-narrow.md),
     `4x2-narrow-exempt.tsv`, ranked easiest first): every one of them but
-    T12 still ranks with a narrower exemption, 20 under a single state's
+    T12 still ranks with a narrower exemption, 19 under a single state's
     pattern. No `hE` is a finite case split: each reads arbitrarily deep
     and needs a pass lemma. By probes, 10 make few visits, 6 make a
-    growing number, and 7 have runs past 5,000 steps from 16 cells.
+    growing number, and 6 have runs past 5,000 steps from 16 cells.
     The wall of M3 and the glider of T12 are counted separately.
   - Three of the easiest are closed in `NarrowBatch`
     ([`4x2-easy.md`](../decidability/targets/4x2-easy.md)).
@@ -691,12 +691,13 @@ By group (`4x2-holes-groups.tsv`) they are N 7, AT 23, A 8 and T 3.
   that keeps returning to `≤ P` settles (`stops_of_count`,
   `reaches_left`/`_right`, `_walk` variants that need only "walkers off
   the heavy end settle" plus a positions-only return hypothesis). In
-  `HeavyBatch`, #63 is decided by its closed set alone given one wall
+  `HeavyBatch`, the first proof route for #63 assumes one wall
   lemma (an excursion past the tape's right end from a word of `(1|011)*`
   comes back with such a word, true on all 3,744 cases to 18 cells).
-  A second reduction, `H63.decided_of_digits`, needs only termination
-  of a two-mode transduction on finite words over three letters
-  ([`4x2-steppot.md`](../decidability/targets/4x2-steppot.md) §14).
+  The completed proof `H63.decided` uses the opposite scan direction.
+  A stack of pending passes proves termination of the two-mode
+  transduction on all finite words over three letters
+  ([`4x2-steppot.md`](../decidability/targets/4x2-steppot.md) §§14–15).
   On 20 holes a regular invariant
   by forbidden 3-cell patterns is closed under frontier-side excursions
   for every word to 16 cells (`4x2-heavy-region.tsv`, `4x2-steppot.md`
@@ -733,12 +734,10 @@ By group (`4x2-holes-groups.tsv`) they are N 7, AT 23, A 8 and T 3.
   The two unbounded blocks are `01111` and `0111`. Stability survives
   prepending an arbitrary bit, so both excursions return on every word
   ([`4x2-heavy-counter.md`](../decidability/targets/4x2-heavy-counter.md) §2.2).
-  #63 still needs its blank orbit (`4x2-heavy-nest.md`): two tail calls per
-  visit give the block lemma, so everything reduces to the closure of
-  the blank under its excursions, which has unbounded families (digit
-  form: counts of `1` between `011`s, four rules; the blank is all
-  digits −2). Output stays under ~4.3× the input on every family tried,
-  but no measure on the blank's crossing sequences is known. #42's
+  #63 is closed by left scans (above). The older approach via the
+  blank orbit (`4x2-heavy-nest.md`) gives a block lemma with two tail
+  calls per visit but leaves the closure of the blank unresolved.
+  #42's
   excursions are four mutually recursive functions of the same nested
   shape.
   #29 is closed (`Heavy/H29/Decided.lean`). A right scan preserves
