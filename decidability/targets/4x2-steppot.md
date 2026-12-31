@@ -864,3 +864,56 @@ with a zero waiting on its left. This proves `FrontierSettles`.
 
 Run `cd lean && lake build HeavyBatch ExtendBatch`. The decider and
 its correctness theorem use only `propext` and `Quot.sound`.
+
+## 12. #25 reduced to a three-visit map [Lean, open]
+
+For `---0LB_0LC1LB_1LA0RD_1RD1RC` (code 53416735), the reduction
+`Decidability.M4N2.Heavy.H25.decided_of_termination` in
+`Heavy/H25/Decided.lean` applies to every initial state and finite tape.
+It uses only the closed set `D:.*[0]`. The remaining hypothesis is
+`Termination` in `Heavy/H25/Round.lean`. Run `lake build HeavyBatch`.
+
+**Two left scans.** Write the word nearest first, including the cell
+under the head. B starts in B on w, E in A on 1w. On reaching the first
+unprocessed cell of the arbitrary right tape they return in D with left
+word x (write d(x)) or in C with left word 1x (write c(x)). A scan can
+also stop. Processing a waiting 1 on the right gives
+`T d(x) = c(x)` and `T c(x) = d(01x)`. A stop propagates. The full
+rules, with unlisted cases stopping, are
+
+```
+B(1w)   = T B(w)
+B(01w)  = d(10w)
+B(001w) = d(101x)     if E(w) = c(x)
+        = T E(x)      if E(w) = d(x)
+E(w)    = d(1x)       if B(w) = d(x)
+        = T E(x)      if B(w) = c(x).
+```
+
+Counting the 1 stripped from c(x), B preserves length and E adds one.
+Thus both scans terminate by induction on length, B first at each
+length. `Scan.lean` proves this and `Tape.lean` realizes the rules
+on the tape.
+
+**Visits.** Let P(w) be x when B(0w) = d(x), and R(w) be x when
+E(w) = d(x). A visit to C on blank with left word 1w and blank
+right half starts E(w) with a 1 waiting on the right. A c return
+leads to the D glider. A d return gives the next visit with payload
+R(w). Every R output starts with 11, 101 or 01. From 01w the next
+payload is 110w. From 11w the only possible successor is 101x,
+where B(w) = d(x). Hence a continuing run reaches 101w. From there
+three further visits are possible only along
+
+```
+101w → 01y → 110y → 101z,    y = R(P(w)),   z = P(y).
+```
+
+Each of the three calls increases length by one. It suffices to
+prove well-foundedness of the relation taking w to z. This also
+settles finite right halves by induction on the unprocessed cells.
+
+**Checks.** With w = `01111011111010111011`, the raw run from
+the visit with left word 1w has visits at steps 0, 7, 18, 139,
+146, 289, 330, 337 and 348. Abstracting each B and E input and
+return by its first 13 bits still leaves cycles. The example gives
+a lower bound on visits, with no upper bound asserted.

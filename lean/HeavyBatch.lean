@@ -1,4 +1,5 @@
 import Decidability.M4N2.Heavy.H7.Decided
+import Decidability.M4N2.Heavy.H25.Decided
 import Decidability.M4N2.Heavy.H63
 import Decidability.M4N2.Heavy.H44
 import Decidability.M4N2.Heavy.H21
@@ -11,6 +12,8 @@ Root of the Lake target `HeavyBatch`: holes of `(4, 2)` whose step potential is 
 their frontier, including reductions with `Utmost.HeavyReturn` (`decidability/targets/4x2-steppot.md` §7).
 - #7, `---0LB_1LB0LC_1LA0RD_1RD1RC`: **decided** (`H7.decided`). A weighted scan on three
   letters settles the extend lane's frontier claim directly (§11).
+- #25, `---0LB_0LC1LB_1LA0RD_1RD1RC`: reduced to termination of the three-visit map
+  `P R P` on words (`H25.decided_of_termination`, §12).
 - #63, `1LA1LB_0LC---_1LA0RD_0RC1RC`: decided by its closed set alone, no rank, given `Returns`
   (excursions right of the tape's end come back), which is open; the region lemma behind it is
   in `decidability/targets/4x2-steppot.md` §7.7.
@@ -65,3 +68,6 @@ The modules are in the repository, under `Decidability/M4N2/Heavy/`.
 #print axioms Decidability.M4N2.Heavy.H18.exc
 #print axioms Decidability.M4N2.Heavy.H18.decided
 #print axioms Decidability.M4N2.Heavy.H18.code_eq
+#print axioms Decidability.M4N2.Heavy.H25.scans
+#print axioms Decidability.M4N2.Heavy.H25.decideWith
+#print axioms Decidability.M4N2.Heavy.H25.decided_of_termination
