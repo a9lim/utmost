@@ -1,5 +1,5 @@
-# The 23 holes of Generated.M4N2Core.holes (4x2-holes.tsv, after the third fold-in of 2027-01-01) that no
-# kernel-checked batch takes yet: none is taken, so this is the same list. A batch that closes one adds its
+# The 22 holes of Generated.M4N2Core.holes (4x2-holes.tsv, after the third fold-in of 2027-01-01) that no
+# kernel-checked batch takes yet. A batch that closes one adds its
 # rows to a data/4x2-<name>-proved.tsv and its machine leaves this file; the next fold-in
 # (classrun/foldin.py, stageF.sh) takes it out of 4x2-holes.tsv. Columns: machine, group
 # (4x2-holes-groups.tsv). Per-side categories: 4x2-toprun-open.tsv (T, AT), 4x2-mac-growth.tsv (A, AT).
@@ -20,7 +20,6 @@
 0LB---_0RC0LD_1RB0LA_1LB0LC	AT
 0LB---_1LC0RD_1LB0LA_1LC1RB	AT
 1LA0LB_0LC---_0RA1RD_1LD0RC	T
-1LA0LB_0LC---_1LA0RD_0RD1RC	AT
 1LA0LB_1RC0LA_0RD1RA_1RB---	AT
 1LA0RB_1LC1RA_0LD---_0LA0LC	AT
 1LA0RB_1LC1RA_0LD---_0RA0LC	AT

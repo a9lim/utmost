@@ -1,3 +1,4 @@
+import Decidability.M4N2.Narrow.N22.Decided
 import Decidability.M4N2.Narrow.N23.Decided
 import Decidability.M4N2.Narrow.N26.Decided
 import Decidability.M4N2.Narrow.N27.Decided
@@ -26,7 +27,8 @@ word. `N37` is decided by a closed set, a rank over side automata that parse run
 with the two-run frontier exempt (`Utmost/Exempt.lean`), and a hand proof that every exempt
 configuration halts, through a map on base-3 digits. `N34Decided` proves that #34's
 nested scans terminate and the sequence of visits descends, and applies #28's simulation
-to the resulting decider. `N23.Decided` uses a trace of nested calls to bound
+to the resulting decider. `N22.Decided` proves termination by pairing D and C returns
+and bounding indices of successive probes. `N23.Decided` uses a trace of nested calls to bound
 the weight of successive words at the left end. `N26.Decided` uses binary descent after
 stripping pairs and a bound on restarts. `N27.Decided` proves that at most five consecutive
 returns preserve the number of odd runs. `N30.Decided` uses the first even gap
@@ -52,6 +54,8 @@ with arbitrarily many repeated blocks. The modules are in the repository, under
 `decidability/data/4x2-narrow2-proved.tsv`.
 -/
 
+#print axioms Decidability.M4N2.Narrow.N22.decider
+#print axioms Decidability.M4N2.Narrow.N22.decided
 #print axioms Decidability.M4N2.Narrow.N23.decider
 #print axioms Decidability.M4N2.Narrow.N23.decided
 #print axioms Decidability.M4N2.Narrow.N26.decider
