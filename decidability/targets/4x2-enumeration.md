@@ -453,6 +453,14 @@ machines each have a theorem (as `WalkWBatch` and `ExtentBatch` do) comes
 in by `proved=` without that. A witness the kernel turns down: list its
 machine in a file for `drop=`, and its table is a hole again.
 
+**The batches' theorems** come in the same way, as rows of `proved=`:
+`classrun/stageF.sh` (the third fold-in, §8) builds one proved file of the
+rows of `decidability/data/4x2-*-proved.tsv` on tables of `4x2-holes.tsv`
+(`classrun/foldin.py`), builds their modules, then emits twice at the cuts
+as stage D does. With no change under the chunks since the run, it touches
+only the chunks that hold a hole, and the about 25 that import
+`Decidability.M4N2.Special` or `M4N2Free` when the `Utmost` umbrella moves.
+
 **A sample and the costs.** `step=1000` plans every thousandth table (4 s);
 `calibrate` writes probes for each kind of row and prints a cost file:
 
@@ -838,3 +846,31 @@ Kept as the work went, newest last.
   pieces, `kind_sound`, `checkRoutes_sound`, `decided_of_covered`,
   `gapFree`, `holes_eq`, `covered` and `upTo_chunks` on `[propext,
   Quot.sound]`, `mem_holesOf_of_open` on `[propext]`.
+- **The third fold-in** [R], 2027-01-01, 21:34 to 22:44 jobe time, beside
+  another team's GPU job, as a systemd unit capped at 35 GB and 12 cores at
+  nice 15 (`classrun/stageF.sh`, log `target/run42/stageF.log`): the 259
+  holes that 36 batch files closed (286 rows, one per machine kept), their
+  221 modules and the emitted families they use (18 copied from the Mac,
+  Refine emitted from its certificates, byte-identical to the checked-in
+  rows). jobe was at e59f11b, 1,460 commits back; under the chunks only the
+  `Utmost` umbrella had changed.
+  - The first try ended in nine minutes: 12 family modules at once passed
+    the cap, and systemd stops the unit on an OOM kill by default. Some hand
+    modules are large (`Counters/NestedAT2O1Cc.lean` 14 GB, another 9 GB),
+    so the families now build 6 wide, then 3, then 1, with
+    `OOMPolicy=continue` so a kill fails one module. At 6 three modules were
+    ended (`Bouncers.B5`, `ExtentMac.Part2`, `ExtentTail.Part7`), at 3 all
+    passed: 1,202 jobs, 1,925 s wall at 6 and 259 s at 3.
+  - The emission before the heavy split: 82 holes, the 23 and the 59 heavy
+    certificates not yet split (as stage D's 341 were 282 and 59); the heavy
+    list was stage D's, so `Generated.M4N2Heavy` stayed. The emission:
+    **23 holes**, the 23 of `4x2-holes-left.tsv`, all without a witness;
+    225 chunk files written (292 s and 326 s wall at 12 threads).
+  - The build at 12 ended one chunk at the cap (`Part12581`), 545 s wall;
+    at 6 the rest, "Build completed successfully (16406 jobs)", 165 s.
+    `#print axioms` (`classrun/axioms.lean`): `decidedBy_of_holes`, `c4With`,
+    `Decidability.M4N2.decide`, the `(3, 2)` pieces, `kind_sound`,
+    `checkRoutes_sound`, `decided_of_covered`, `gapFree`, `holes_eq`,
+    `covered` and `upTo_chunks` on `[propext, Quot.sound]`,
+    `mem_holesOf_of_open` on `[propext]`, as at 282. All nine OOM kills of
+    the night were in the unit's own memory group.

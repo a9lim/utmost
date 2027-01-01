@@ -162,7 +162,7 @@ to `(3, 2)`. The notes on how the class came apart are indexed in
 
 `Decidability.M4N2.ByCore.decidedBy_of_holes`
 (`lean/Decidability/M4N2/Holes.lean`) takes any decider that is right on the
-282 tables of `Generated.M4N2Core.holes` (`data/4x2-holes.tsv`). From it, it
+23 tables of `Generated.M4N2Core.holes` (`data/4x2-holes.tsv`). From it, it
 builds a decider right on every `(4, 2)` machine, from every state and every
 finite tape. It rests on `propext` and `Quot.sound`.
 
@@ -190,11 +190,15 @@ finite tape. It rests on `propext` and `Quot.sound`.
   - Its 75 GB of chunk oleans exist only there.
   - Folding in new witnesses rebuilds only the chunks they touch (§7–8 of
     [`4x2-enumeration.md`](../decidability/targets/4x2-enumeration.md)).
+  - The third fold-in (2027-01-01, `classrun/stageF.sh`) took the batches'
+    theorems below as rows, 282 holes to 23: 225 chunk files written,
+    16,406 jobs, under a 35 GB cap beside other work on jobe.
   - `M4N2Class` states the class theorem outright once no hole is left.
 
-### Holes closed since the last fold-in: 259 of 282
+### The batches of the third fold-in: 259 holes
 
-Each batch is checked by `lake build <Batch>`. Some proofs are stored as
+These closed the 259 holes that the fold-in of 2027-01-01 took out of the
+list. Each batch is checked by `lake build <Batch>`. Some proofs are stored as
 Lean files and others are emitted into the gitignored `lean/Generated/`
 from checked-in certificates. The decider theorems use `propext` and
 `Quot.sound`. The machines are listed in `data/4x2-<name>-proved.tsv`.
@@ -239,8 +243,9 @@ from checked-in certificates. The decider theorems use `propext` and
 | `BinCounterBatch` | 1 | The N binary counter: a rank with blanks exempt, then by hand a glider cycle and an abstract machine on five parts whose lex measure falls each step | [`4x2-bincounter.md`](../decidability/targets/4x2-bincounter.md) |
 
 The 286 batch rows cover 259 distinct holes. These include the three
-ranks originally found on jobe, now reproduced in `RefineBatch`. The
-fold-in into the large enumeration on jobe remains pending.
+ranks originally found on jobe, now reproduced in `RefineBatch`. All 259
+are rows of the chunks since the third fold-in; a batch that closes one of
+the 23 goes into `data/4x2-<name>-proved.tsv` the same way, for the next.
 
 ### The 23 left (`data/4x2-holes-left.tsv`)
 
