@@ -119,3 +119,36 @@ has to be cheap, and an `S` can later turn one 0 into `11`, so it has to be expe
 stack-side twin of the emit/pass conflict on words. #63 got past the same kind of wall with its
 zero-cost `Atom`s, two infinite families near the root, so what is left to try is a non-additive
 cost: a weighted automaton on the stack, read from the root.
+
+## 4. #43: eager emission is not even well-founded [ran]
+
+In the eager form (output letters pushed into the tail at once, `S` kept as `Both(A·0, S_odd)`),
+the transport recursion of #43 *cycles*: `T_1(F S S R)` calls itself after two odd-branch
+speculations (`eg43.py` / `dbg43.py`, scratch, on the witness's fourth letter). Each `S_odd`
+speculation emits `11` into the tail before the run's parity is known; the emitted `1`s
+re-enter fresh `S`s that speculate again, and the state comes back with no input consumed.
+`Both(p, q)` is still sound as a predicate, but a definition by this recursion would not be. So
+`S` has to buffer its zeros until the run ends, as #63 buffers `h` in `a p` and resolves the
+parity in `Carry` with `Even`.
+
+With lazy `S` (cells `A, A0, F, S_m, R`, `S_m` = an `S` that has read `m` zeros; `lz43.py`) the
+recursion is well-founded on every input tried, and the stack has a clean shape: `F` on top, a
+list of `S_m` counters, and `A S0 R` at the root for long stretches. After 74 letters of the
+witness:
+
+    F S19 S2 S3 S4 S2 S2 S0 S0 S0 S1 S0 S5 S1 S2 S0 S0 S6 S1 S3 S4 S1 S1 S3 S1 S0 S0 S2 S0 R
+
+An input 0 adds one to the top counter. An input 1 drops `F` and sends `1 0` down: an even
+`S_{2j}` splits into `F S0^{j+1}` and sends one 0 further down, an odd `S_{2j+1}` vanishes and
+sends `1^{j+2} 0` down. So the continuation is a counter whose carries can multiply on the way
+to the root.
+
+**Additive costs still fail with lazy `S` [hand].** Even allowing every `S_m` its own weight and
+a weight `π_l` for a pending letter (the role of #63's offsets `2n, 2n+4, 2n+5`):
+- `R` on 1 gives `F S0 R`, so `w(F) + w(S0) ≤ δ_1`;
+- `S0` on 0 gives `S1`, so `w(S1) ≤ w(S0) + δ_0`;
+- `S1` on 1 sends `1 1 0` down, so `2δ_1 + δ_0 ≤ w(S1) + δ_1`.
+
+Together these give `w(F) ≤ 0`, but `F` on 0 recurses on its tail and must weigh more than 0.
+In words: `101` at the root becomes `1100` (`A(101z) = 1100z`), and a cost that charges the
+letters of the word once cannot also pay for the extra 1 the first jump makes.
