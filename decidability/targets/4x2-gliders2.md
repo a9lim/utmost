@@ -549,6 +549,58 @@ finite evaluation. This is `Scan.Remaining`. The implication
 `Scan.decided_of_remaining` and the decider use only `propext` and
 `Quot.sound`. All three instances are still open.
 
+**T19, two odd gaps and a suffix test [Lean].** Write `H = L ∘ U`
+on live results. A pair of leading ones on a word returning `a(x)`
+changes the result to `a(H(x))`. We propagate a stop at any point.
+Use the following words, with all indices starting at zero.
+
+    O_i(t)       = 0^(2i+1) 1 t
+    B(i,m,t)     = 1^(i+2) 0^(2m+2) 1 t
+    C(n,m,t)     = B(2n+1,m,t)
+
+Every A result has the form `B`. On input of form `B` every A
+result has tail `O_i(O_j(t))`. For the induction keep one
+intermediate fact. If the gap from the first to the second one
+in the input is even, the output in A has either an odd gap in
+its tail or the form `C`. In the nested rule a further D return
+is impossible on `C`, and otherwise adds an odd gap by
+
+    H(B(2i,m,t)) = B(0,i,O_m(t)).
+
+Thus the family generated above consists of runs of ones and
+words `B` whose tails are empty, a single `O_i` on empty, or
+`O_i(O_j(t))`. The first two tails on `C` give stops by induction
+from the wall `111001`. For the last tail, suppose first that
+`U(t) = d(0^(2r) 1 v)`, i.e. the initial run of ones in `t` has
+even length. Write `T = O_i(O_j(t))`, `D = O_j(O_r(v))`.
+
+    U(C(0,0,T))   = a(C(i,1,D))
+    U(C(0,1,T))   = a(C(0,i,O_1(D)))
+    U(C(0,m+2,T)) = a(C(0,0,O_0^m(O_i(O_1(D)))))
+
+In the last two lines the output has at least three odd gaps
+after the even one. Applying the same formulas once gives an H
+result with an even initial run, so every subsequent H is explicit.
+
+It suffices to test `C(n,m,O_i(O_j(t)))` with **an odd initial
+run of ones in t**. Require H to perform any prescribed finite
+number of crossings or reach a stop. When `m = 1` also test the
+variant inserting a single leading one after the first crossing.
+To see why this suffices, induct on the number of crossings for
+`n ≤ 1` or `m = 1`. The last two formulas followed by at least
+one H give an A payload `B(2l,p,u)` with `l ≤ 1` or `p = 1`.
+Crossing this gives `C(l,p,u)`, within the induction. In the first
+formula with one extra pair (`n = 1`), the extra crossing leads to `1 H(C(i,1,D))`.
+This is the variant test if `v` starts with an odd run. Otherwise
+the second formula puts it within the induction for `i = 0`,
+or gives an even initial run for `i > 0`. Finally for arbitrary
+`n` the first formula only needs `n` crossings on `C(i,1,D)`.
+
+[`Scan/T19Tests.lean`](../../lean/Decidability/M4N2/Gliders/Scan/T19Tests.lean)
+proves `tests_iff` (equivalence with scan totality) and
+`decided_of_tests`, both with only `propext` and `Quot.sound`.
+The odd-suffix tests remain open.
+
 ### 19. T9 by right scans and an exact cycle [Lean, decided]
 
 `0LA1LB_0LC---_1LA0RD_1RC0RC`, code 656020725.

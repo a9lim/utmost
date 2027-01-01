@@ -1,7 +1,7 @@
 import Decidability.M4N2.Gliders.M3.Example
 import Decidability.M4N2.Gliders.M6.Cut
 import Decidability.M4N2.Gliders.M7.Cases
-import Decidability.M4N2.Gliders.Scan.Odd
+import Decidability.M4N2.Gliders.Scan.T19Tests
 import Decidability.M4N2.Gliders.T2.Decided
 import Decidability.M4N2.Gliders.T9.Decided
 import Decidability.M4N2.Gliders.T11T12.Decided
@@ -58,6 +58,8 @@ includes a second translated cycle for #14, with 438 steps per period.
 #print axioms Decidability.M4N2.Few2.F14.never
 #print axioms Decidability.M4N2.Gliders.Scan.decider
 #print axioms Decidability.M4N2.Gliders.Scan.decided_of_remaining
+#print axioms Decidability.M4N2.Gliders.Scan.T19.tests_iff
+#print axioms Decidability.M4N2.Gliders.Scan.T19.decided_of_tests
 
 #print axioms Decidability.M4N2.Gliders.T9.period
 #print axioms Decidability.M4N2.Gliders.T9.perpetual_sound
