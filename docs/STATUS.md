@@ -388,6 +388,11 @@ By group (`4x2-holes-groups.tsv`) they are N 1, AT 21, A 0 and T 1.
     runs stop by induction, leaving a small kernel-checked table.
   - Of #8, #13–#16, two are closed in `Few2Batch`
     ([`4x2-few2.md`](../decidability/targets/4x2-few2.md) §§16–18).
+    #8 `---1LB_1LC0RD_1LA0LC_1RD1RB` has Lean reductions from
+    both ends. For the left scan it suffices to prove termination
+    when adding a final 1 turns a halt into a restart. The output
+    ends in an inert 010. A 65-cell example still has eight more
+    restarts after dropping those three cells (§20).
     #15 `---0LB_0LC1LC_1RD0LA_1RC0RD` uses run-length sides with only
     `C:[0]100.*` exempt. Charge two cells per retry of a left scan.
     If the resulting cost exceeds the input length, the output lies

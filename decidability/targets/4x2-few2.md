@@ -19,8 +19,8 @@ Marks: [ran], [hand], [read], [lean], [open], [dead].
 #16 and #15 are decided in `Few2Batch` by bounds on nested scans
 (§§16–17). Their rows are in `../data/4x2-few2-proved.tsv`.
 
-- #8, #13: frontier visits grow with the word (§3), so a proof needs a measure; the visit
-  maps (§3, §10) are many short rules, no S1-sized family yet.
+- #8 and #13 have Lean reductions to word iterations (§§18–20).
+  There are examples with nine and seven restarts respectively.
 - #14 has a second translated cycle and shares a Lean reduction with T20 and T19
   ([`4x2-gliders2.md`](4x2-gliders2.md) §18).
 - #15 is reduced to `C:[0]100.*` (§9), then closed by scanning to the left (§17).
@@ -592,3 +592,90 @@ reaches each successive new cell on the right in D at steps
 261, 350, 1319, 2024, 2601, 3034 and 3131, then in B at 3184.
 Lean checks the route and settlement. The step numbers are from
 simulation. `cd lean && lake build Few2Batch` checks these results.
+
+### 20. #8 from both ends [Lean, open]
+
+`---1LB_1LC0RD_1LA0LC_1RD1RB`, code 257707655. Both
+[reductions](../../lean/Decidability/M4N2/Few2/F8/) cover every starting
+state and every finite tape. Words have their nearest bit first.
+
+**From the right end.** In B on the next blank with left word w, the
+machine writes 1 and starts C on w. Let G(w) describe the first return
+through that word to the right, with tag b or d for the state at the
+crossing. Write X = 010, Y = 101 and Z = 011.
+
+    G(Z w) = d(X w)
+    G(X w) = d(X x)   if G(w) = b(x)
+           = b(Y x)   if G(w) = d(x)
+    G(1 w) = d(1 x)   if G(w) = d(x)
+           = d(0 y)   if G(w) = b(x) and G(x) = b(y)
+           = b(1 y)   if G(w) = b(x) and G(x) = d(y)
+
+Every other case halts. Either return preserves length and decreases
+the binary number with its low bit first (`G.falls`). Both recursive
+calls are thus on shorter words. A b return reads the written 1 and
+walks right in D forever. A d return restarts in B with left word 1x.
+In particular, w = 1ᵃ Z u restarts on 1ᵃ⁺¹ X u after 7 + 2a steps,
+counting all leading ones in a, including the 1 in the pattern of §3.
+For the general start, induct on the remaining right data. All the
+leftward excursions from B are instances of G.
+
+Write w → 1x for a restart. Appending 0 or 01 to w preserves the
+entire tag and appends the same suffix to any returned word. Other
+suffixes also work whenever G(w) returns. Thus the only new case on
+appending a cell is G(w) halting and G(w1) = d(x). In that case x
+ends in X (`G.fresh`). Indeed every return either ends in X or can
+be made leaving the last cell untouched. For the two-call rule, if
+the first output ends in X, extending by 01 and then 0 shows that
+the second output also ends in X.
+
+So it suffices to prove **Fresh**. Whenever G(w) halts and G(w1)
+is d(x X), the restart sequence from 1x is finite. Given that claim,
+accessibility is preserved by appending one cell, by induction on
+accessibility before appending. The fresh case uses the harmless
+suffix X. Induction from the empty word gives all starts
+(`termination_iff`, `code_decided_of_fresh`).
+
+The 65-cell word
+
+    11010110101110100101010101001011010010110100100101010101010101011
+
+takes nine restarts and then halts. Removing the last 1 prevents even
+the first restart. Discarding X after the first still leaves eight
+restarts. The kernel checks all three facts in `Example.lean`.
+Separate direct simulation gives the ninth restart at step 991
+and the halt at step 1052.
+
+**From the left end.** Scan to the right in D on w. A return across
+the starting boundary has state A with 1x on the right, B with 11x
+or C with x, denoted a(x), b(x), c(x). Put L = 0111.
+
+    T(1)    = c(01)
+    T(10 w) = c(01 w)
+    T(11 w) = b(x)    if T(w) = c(x)
+            = c(L x)  if T(w) = b(x)
+    T(0 w)  = b(x)    if T(w) = a(x)
+            = c(0 x)  if T(w) = c(x)
+            = a(L y)  if T(w) = b(x) and T(x) = b(y)
+            = c(111y) if T(w) = b(x) and T(x) = c(y)
+
+The remaining cases, including empty input, settle by halting or
+walking right on blanks. The rules are inductive. Totality means
+every call has a finite derivation. It is equivalent to well-foundedness
+of the calls, and suffices for the decider by induction on the left word
+(`total_iff`, `code_decided_of_total`).
+
+For one kind of nested call the sharp bound is two. Put K(w) = y if
+T(w) = c(111y). The seven classes 000, 10, (010 or 0110), 110, 001,
+111, 0111, padding missing bits with zeros, have respective heights
+1, 0, 2, 0, 0, 0, 1. `Prefix.lean` checks the allowed input and output
+classes by induction on the scan. Each K step decreases height, and
+
+    01101011 → 0111001 → 0011
+
+attains the bound. Specifically T(01111w) calls T(01111y) when
+T(w) = b(1y). Such a link has w = 11u and y = 11v with K(u) = v.
+Thus three consecutive links are impossible (`Link.no_three`).
+Other kinds of calls remain. Neither totality of T nor Fresh is
+proved. The conditional deciders and proofs use only `propext` and
+`Quot.sound`.

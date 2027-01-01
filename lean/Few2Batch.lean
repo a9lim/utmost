@@ -1,3 +1,4 @@
+import Decidability.M4N2.Few2.F8.Example
 import Decidability.M4N2.Few2.F13.Example
 import Decidability.M4N2.Few2.F15.Decided
 import Decidability.M4N2.Few2.F16.Decided
@@ -5,6 +6,10 @@ import Decidability.M4N2.Few2.F16.Decided
 /-!
 Root of the Lake target `Few2Batch`: holes of `(4, 2)` from the few2 lanes
 (`decidability/targets/4x2-few2.md`), the narrow survey's "few visits" tier.
+- `---1LB_1LC0RD_1LA0LC_1RD1RB` (code 257,707,655, #8) has reductions
+  from both sides. A seven-state automaton bounds a chain of nested
+  right scans. The left scan needs termination only when one more
+  cell turns a halt into a restart. This claim remains open.
 - `---1LB_1LC1RD_1LD0LB_1LA0RB` (code 258,390,146, #13) is reduced to
   termination of a five-rule recursion on the two blocks 0 and 10. A stack
   description of all finite restart chains and a seven-restart family
@@ -19,6 +24,17 @@ Root of the Lake target `Few2Batch`: holes of `(4, 2)` from the few2 lanes
 The modules are in the repository, under `Decidability/M4N2/Few2/`.
 -/
 
+#print axioms Decidability.M4N2.Few2.F8.decider
+#print axioms Decidability.M4N2.Few2.F8.code_decided_of_total
+#print axioms Decidability.M4N2.Few2.F8.total_iff
+#print axioms Decidability.M4N2.Few2.F8.Link.no_three
+#print axioms Decidability.M4N2.Few2.F8.sharp
+#print axioms Decidability.M4N2.Few2.F8.wallDecider
+#print axioms Decidability.M4N2.Few2.F8.termination_iff
+#print axioms Decidability.M4N2.Few2.F8.code_decided_of_fresh
+#print axioms Decidability.M4N2.Few2.F8.Example.nine
+#print axioms Decidability.M4N2.Few2.F8.Example.needs_last
+#print axioms Decidability.M4N2.Few2.F8.Example.eight
 #print axioms Decidability.M4N2.Few2.F13.decider
 #print axioms Decidability.M4N2.Few2.F13.code_decided_of_blocks
 #print axioms Decidability.M4N2.Few2.F13.Requests.chain_iff
