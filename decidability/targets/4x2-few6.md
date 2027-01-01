@@ -71,10 +71,13 @@ and the cost of the initial 11, and subtract the costs of the
 1 on the nested call and the ones prefixed to its output.
 Require also `cost(1x) < cost(11w)` for a B or C return.
 
-`F17/Cost.lean` checks the resulting inequalities in the kernel.
-A zero in the credit table excludes a triple. Induction on
-derivations proves the bounds. Induction on cost then proves
-that every scan returns, halts or reaches the closed set.
+`F17/Scan.lean` states the scan rules as a `Utmost.Calls` grammar
+and checks them in the kernel: `linked` replays every rule on the
+machine, `ranked` the inequalities (a zero in the credit table
+excludes a triple), and `paired` the parity facts below. The generic
+`bound` and `total` then prove that every scan returns, halts or
+reaches the closed set (see `4x2-calls.md`; the hand proof this
+replaced had five files and 533 lines).
 
 **Left continuation.** Induct on the remaining left word. On a
 blank left half, A and D returns are in the closed set, and B

@@ -121,6 +121,15 @@ non-default targets in `lakefile.toml`.
   heavy end settle", leaving `hE` as a statement about positions only.
   Worked case: #7 of `(4, 2)` in `HeavyBatch`. Notes:
   `decidability/targets/4x2-steppot.md` §7.
+- `Calls.lean` — a scan's rules as data. `Prog` is a tree of reads, calls
+  (with a context cell list), returns and stops; `Ev` is its meaning on
+  words. `check` walks it with a weighted automaton and a credit table by
+  (phase, input state, answer state): `bound` says every return respects the
+  table, and `total` (strict) says every word has an outcome. `link` replays
+  each rule on the machine with `Macro.microN`, and `settles_or_returns`
+  turns outcomes into `Reaches`. Each check is one `decide +kernel`. Worked
+  case: #17 of `(4, 2)` in `Few6Batch`. Inference and the ranking search:
+  `decidability/docket4x2/calls/`. Notes: `decidability/targets/4x2-calls.md`.
 
 ### Universality bridges (`Utmost/`)
 

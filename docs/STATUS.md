@@ -417,7 +417,11 @@ By group (`4x2-holes-groups.tsv`) they are N 1, AT 21, A 0 and T 1.
     ([`4x2-few6.md`](../decidability/targets/4x2-few6.md) §1).
     A nine-state weighted automaton measures the cost of the right
     word. The decrease on return pays for a second scan. At the left
-    end parity limits the number of retries to one.
+    end parity limits the number of retries to one. Since 2026-12-31 the
+    scan is data: a grammar checked against the machine and ranked by
+    the generic `Utmost.Calls` ([`4x2-calls.md`](../decidability/targets/4x2-calls.md)).
+    Its inference closes a scan grammar on all 23 open holes, but no
+    window or counter automaton ranks the restarts of #21 or #38.
   - Of the growing tier, #37 `---0LB_1RB0RC_1LD1RC_0LB0LA` is closed in
     `Narrow2Batch` ([`4x2-growing.md`](../decidability/targets/4x2-growing.md)).
     Its step between visits on the list of 1-runs is closed-form (by the
