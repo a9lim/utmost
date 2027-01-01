@@ -6,7 +6,9 @@ a cost on a *stack of pending passes* (#63's `Context`/`Atoms`/`Termination`, #5
 weighted stacks of tests, AT2's suffix closure). Does it reach any of the 23 open holes, and
 why or why not?
 
-Marks: [ran], [hand], [read], [lean], [open], [dead].
+Marks: [ran], [hand], [read], [lean], [open], [dead]. The scripts named below are in
+`decidability/docket4x2/stack/` (plain Python; the LPs use `scipy`'s HiGHS; words go in as
+arguments, and #43's witness is `witness` in `Narrow/N43/Example.lean`).
 
 ## 0. What #63's argument is [read]
 
@@ -26,7 +28,7 @@ words over `h, i, j`, and `DigitTermination` is `∀ v, Acc (Move main)⁻¹ v`.
   `2n, 2n+4, 2n+5` that make each nested call fall. The zero-cost `Atom`s (two infinite
   periodic families `X k`, `Y k` that the transports permute) make the bound hold near the root.
 
-So the argument needs the pass to be *streaming*: the effect of a pass on the first letter, and
+#63's pass is *streaming*: the effect of a pass on the first letter, and
 what it leaves pending on the rest, is determined by a bounded prefix. The iteration's
 termination is then one left-to-right reading of the word by a transducer whose state is an
 unbounded stack, and the measure is on the stack, not the word.
@@ -77,7 +79,7 @@ causes, `Y` creates `XXX` in one step and `XX` creates `Y`, which forces
 (`call a/s/f/d`, `cons i`) and the word, a `cons` cell is an output letter waiting for the op
 below it, and `Witness.lean` runs it from `A^25`. With an unbounded root `R` (`R` on a nonempty
 word pushes `call a`), absorbing the input one letter at a time gives the continuation after each
-prefix. On the 95-digit witness (`ev43.py`, scratch): 26 unfoldings of `R` (25 jumps, then a
+prefix. On the 95-digit witness (`ev43.py`): 26 unfoldings of `R` (25 jumps, then a
 stuck pass) and 66,293 machine-free steps; the stack is 93 cells after 73 letters, almost all
 `S` and `cons 0`:
 
@@ -124,7 +126,7 @@ cost: a weighted automaton on the stack, read from the root.
 
 In the eager form (output letters pushed into the tail at once, `S` kept as `Both(A·0, S_odd)`),
 the transport recursion of #43 *cycles*: `T_1(F S S R)` calls itself after two odd-branch
-speculations (`eg43.py` / `dbg43.py`, scratch, on the witness's fourth letter). Each `S_odd`
+speculations (`eg43.py`, `dbg43.py`, on the witness's fourth letter). Each `S_odd`
 speculation emits `11` into the tail before the run's parity is known; the emitted `1`s
 re-enter fresh `S`s that speculate again, and the state comes back with no input consumed.
 `Both(p, q)` is still sound as a predicate, but a definition by this recursion would not be. So
@@ -152,3 +154,105 @@ a weight `π_l` for a pending letter (the role of #63's offsets `2n, 2n+4, 2n+5`
 Together these give `w(F) ≤ 0`, but `F` on 0 recurses on its tail and must weigh more than 0.
 In words: `101` at the root becomes `1100` (`A(101z) = 1100z`), and a cost that charges the
 letters of the word once cannot also pay for the extra 1 the first jump makes.
+
+## 5. #43: window and structured costs on observed recursions [ran, dead]
+
+A cost that ranks the transport recursion has to fall on every recursive call it makes. So
+record the calls: every `T(l', s')` made while computing `T(l, s)` on random words and on the
+witness, and ask an LP for a measure `Φ(l, s) = cost(s) + π_l` that drops by at least 1 along
+each. Failure on observed calls refutes a family; success only makes a candidate.
+
+- **Windows** (`lp43.py`): each cell weighs by itself and the `width - 1` cells below it, with
+  `S_m` read as `S_min(m, K)`.
+  - Width 1 and 2 (K = 8): infeasible.
+  - Width 3, K = 8: feasible on 66,505 calls (989 features) and on 294,957 (1,093), with 734 of
+    989 weights nonzero, no visible pattern and `π_0 = -37`. On 911,074 calls HiGHS stopped
+    without an answer.
+  - Width 3 with K = 4 or K = 2: infeasible on the same 294,957 calls. So the feasible fit lives
+    on telling `S_5 … S_8` apart, where the sample is thin. Read as overfit.
+- **Costs linear in the counters** (`lp43b.py`): `S_m` weighs `α[ctx]·m + β[ctx, m mod 2]`,
+  every other cell `w[type, ctx]`, `ctx` the 0 to 3 cells below abstracted by type, by parity
+  or by type with `m` capped at 3. Infeasible on 93,132 calls at every depth and abstraction
+  run: (0, type), (1, type), (1, parity), (2, type), (2, parity), (2, capped), (3, parity).
+  (3, capped), 540 variables, came back undetermined.
+
+So no cost of bounded context that is linear in the counters ranks the recursion.
+
+## 6. M6/M7: additive costs are pinned to a conserved quantity [hand]
+
+`Gliders` `CDScan`'s `Act` (survey, verbatim): `inner(0^{2k+1} 1 x) = lead · 1^{2k+2} 0 x`
+(`odd`), `inner x = 0 · wall x` (`even`), `wall(1 x) = inner x` (`one`),
+`wall(00 x) = inner(wall x)` (`pair`), with `Jump = wall`. It is #43's shape with two ops:
+`inner` is #43's `S` (a lazy zero counter that splits on parity) and `pair` spawns a new one.
+As a stack with lazy cons cells `c_i` and cell weights `w`:
+
+- `odd` at `k`: `w(I) + (2k+1)δ_0 + δ_1 ≥ δ_lead + (2k+2)δ_1 + δ_0` for every `k`, so
+  `δ_1 ≤ δ_0` and `w(I) ≥ δ_lead + δ_1`;
+- `even`: `w(W) + w(c_0) ≤ w(I)` and `w(c_0) ≥ δ_0`; `one`: `w(I) ≤ w(W) + δ_1`; so
+  `δ_0 = δ_1 =: δ`, `w(I) = w(W) + δ`, `w(c_0) = δ`;
+- `pair`: `w(W) + w(I) ≤ w(W) + 2δ`, so `w(I) ≤ 2δ`; with `odd`, `w(I) = 2δ` and `w(W) = δ`.
+
+Every inequality is tight: the only additive cost is the length of the pending output, which
+every transport conserves (`odd` writes two more letters than it reads, and `I` weighs two).
+The call through a cons cell needs `w(c_0) > δ_0` to fall, so it cannot be ranked, and the
+eager form without cons cells is the one that cycles on #43 (§4). Nothing was run on M6/M7.
+
+## 7. #13: its stack already exists; the open bound is a counter [read, ran, hand]
+
+`Few2/F13/Requests.lean` and `Layers.lean` (`4x2-few2.md` §19) are a stack proof waiting for
+its cost: products of requests `b d h i j u v` with raw blocks `z p` (weights 1 and 2), read
+from the right; layer `n+1` appends a start (`zpphd` or `ppphdh`) to a product of layer `n` and
+normalizes; `chain_iff` says `n` restarts exist on `w` iff some layer-`n` product runs on `w`,
+and `Runs.le` says a running product costs at most the weight of the word. The open hypothesis
+`Escapes` is that layer costs go to infinity.
+
+- **What the cost counts [hand].** `costOf` is an exact invariant of the local rules when a raw
+  counts minus its weight (`b = 2`: `bp → pphd` is `2 - 2 = -4 + 1 + 3`). So a layer step
+  `t ∈ Strip(s ++ a)` has `cost t = cost s - 1 + (weight pushed out at the left end)`: a layer
+  gains cost only by what the new restart's blocks push all the way through the product.
+- **Layer minima [ran]** (`f13c.py`; cost pruning is sound since `cost t ≥ cost s - 1`; a
+  length cap is needed because a mixed product's cost does not bound its length, raws counting
+  negative, and without one even layer 2 at cost ≤ 5 did not finish): layers 1 to 8 have least
+  cost 4, 7, 11, 14, 20, 23, 30, 37, and layer 9 has nothing of cost ≤ 39 (length cap 50).
+  Caps 28, 40 and 60 give the same minima through layer 6. Products beyond the cap could be
+  cheaper, so this is not a bound.
+- **Word side [ran]** (`f13w.py`, every word of weight ≤ 31): the least weight of a word with
+  `n` restarts is 9, 16, 23, 29 for `n = 1 … 4`.
+- **Steps that push nothing out [ran]** (`f13d.py`): at layers 4 to 6, 12 to 19 steps have
+  cost change -1. So cost is not a ranking of single layer steps; layers gain it in bursts.
+- **Additive potentials fail [hand].** Take any weights `φ` on requests and `ρ` on raws with
+  every rewrite `a c → t` non-decreasing (`φ_a + ρ_c ≤ Φ(t)`) and dropping a head raw
+  non-decreasing (`ρ ≤ 0`), and ask each start to add at least 1. The cycle
+  `bz → i`, `iz → u`, `up → ppb` (`b` lets `zzp` through as `pp`) gives `2ρ_z ≤ ρ_p`;
+  `ip → z`, `hz → zi`, `dp → h` bound `φ_i, φ_h, φ_d` by the raws, and the start `zpphd` then
+  needs `ρ_p ≤ 3ρ_z - 1`. Together `ρ_z ≥ 1`, against `ρ_z ≤ 0`. No bound on the weights was
+  used, so this holds for every additive potential, not just `costOf`.
+- **Windows [ran]** (`f13lp.py`, potentials on ready products that must rise by 1 on each
+  observed layer step): letters alone fit 195 steps and fail on 751 and 1,386; pairs and triples
+  fit 1,386 steps with weights at the LP's bounds. The same signature as §5.
+
+## 8. What this says, and what looks most promising
+
+Nothing closed; no Lean was written. The three cases worked (#43, M6/M7, #13) share one
+obstruction, which #50 does not have: an op that each restart pushes has to be cheap, and the
+same op can later emit more letters than it read (`S` turns one 0 into `11`, `inner` writes
+`1^{2k+2}`, `b` passes `zzp` as `pp`), so it has to be expensive. #50's emissions are bounded,
+which is why its additive cost works. #63 got past the same wall with zero-cost atoms near the
+root. In #43 the pending `S` cells are counters whose carries multiply toward the root (§4);
+in #13 cost arrives only when a restart's blocks carry all the way out of the product. Both
+read as counters, and a counter is ranked by its value, with positional weights, not by a sum
+of weights on its digits, which is all that §§3–7 tried. (Synthesis, not tested.)
+
+What looks most promising, in order:
+
+1. **#13, a positional or lexicographic potential on products.** Its formulation is done and
+   exact (`chain_iff`), the data is clean (least layer costs 4, 7, 11, 14, 20, 23, 30, 37), and
+   a potential only has to bound cost from below and rise once per layer. It could also aim at
+   `Missing` directly: a potential below the least weight of a word that runs the product
+   (`Runs.le` is one such with `costOf`), which is weaker than `Escapes`.
+2. **#43, the counter's value.** The lazy-`S` stack of §4 is exact, well-founded on every
+   input tried, and its arithmetic is simple (an even `S_{2j}` becomes `F S_0^{j+1}`, an odd
+   `S_{2j+1}` sends `1^{j+2} 0` down). Reading it as a number with carries, by hand, is the
+   short probe most likely to show what the ranking is; M6/M7 would follow by the same shape.
+3. **#21 and the other tagged holes** need a branching continuation (`Run(kB, kD)`, §2), and
+   their additive versions fail as the word costs did. They come after the tag-free ones.
